@@ -203,11 +203,6 @@ All items are ✅ built. This section is reference only — not a to-do list.
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
 
-### Phase 140 — PWA install fix
-- On Android Chrome: long-press the old home-screen icon → remove it
-- Open the site in Chrome → ⋮ menu → should say **Install app** (not just "Add to home screen") → install
-- Launch from the app drawer → opens full-screen with NO Chrome address bar; app appears in Android Settings → Apps
-
 ### Supplement Chip Picker Upgrade
 - Open Supplements → "+ Add" → verify nutrient section shows "+ Add nutrients" dashed button instead of text input rows
 - Click button → picker opens with Minerals (blue), Vitamins (purple), Other (green) chips
@@ -973,7 +968,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
   - `/privacy` page (Play Console asks even for internal testing); Data safety form answers.
   - `assetlinks.json` once the package name + signing fingerprint exist.
 - No LLC needed; $25 personal dev account + ID verification. 12-testers/14-days rule only applies to a public production release.
-- **First test whether the Chrome-installed PWA (fixed in Phase 140) is good enough** — user may not need the Play Store at all.
+- **2026-12-02: Chrome-installed PWA confirmed working full-screen on Android (Phase 140)** — Play Store wrapper now optional; revisit only if user still wants a store listing.
 
 ---
 
