@@ -8,6 +8,12 @@ const PUBLIC_PATHS = [
   '/_next/',
   '/favicon',
   '/exercises/',
+  // Chrome fetches the manifest and icons without cookies; gating them breaks PWA install
+  '/manifest.json',
+  '/sw.js',
+  '/icons/',
+  '/offline',
+  '/.well-known/',
 ]
 
 export function proxy(request) {

@@ -203,6 +203,11 @@ All items are ✅ built. This section is reference only — not a to-do list.
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
 
+### Phase 140 — PWA install fix
+- On Android Chrome: long-press the old home-screen icon → remove it
+- Open the site in Chrome → ⋮ menu → should say **Install app** (not just "Add to home screen") → install
+- Launch from the app drawer → opens full-screen with NO Chrome address bar; app appears in Android Settings → Apps
+
 ### Supplement Chip Picker Upgrade
 - Open Supplements → "+ Add" → verify nutrient section shows "+ Add nutrients" dashed button instead of text input rows
 - Click button → picker opens with Minerals (blue), Vitamins (purple), Other (green) chips
@@ -955,6 +960,20 @@ Phase M (Push Notifications + Three-Brief System)  ← build last
 **Status tags:** 💬 Discussed | 📋 Fully Specced | ⏳ Pending Build
 
 Build order is listed within each section. The overall priority is: Goals Setup expansion → Nutrition intelligence → Stretching & Mobility → remaining Workout improvements.
+
+---
+
+### 💬 Google Play Store release (private, internal testing) — Discussed 2026-12-02
+- Goal: install from the real Play Store for owner + ~3 friends; stay private (Play Console **Internal testing** track, no production release) for years.
+- Approach: Trusted Web Activity wrapper (PWABuilder or Bubblewrap) around the live Vercel site; requires `/.well-known/assetlinks.json` with the signing SHA-256 or Android shows a URL bar. `/.well-known/` already public in `proxy.js` (Phase 140).
+- Unbuilt sub-items:
+  - Per-user `life_hub_enabled` flag on `profiles` (owner on, friends off) → proxy/page redirect `/life-hub` → `/study-hub`, hide Life Hub card + nav; toggle in owner admin panel. Fitness code/tables are NOT deleted.
+  - Git tag `fitness-snapshot-*` before the change.
+  - Manifest rename (store-safe name, not leading with CCNA/CompTIA trademarks), start_url → `/study-hub`.
+  - `/privacy` page (Play Console asks even for internal testing); Data safety form answers.
+  - `assetlinks.json` once the package name + signing fingerprint exist.
+- No LLC needed; $25 personal dev account + ID verification. 12-testers/14-days rule only applies to a public production release.
+- **First test whether the Chrome-installed PWA (fixed in Phase 140) is good enough** — user may not need the Play Store at all.
 
 ---
 
@@ -3400,6 +3419,12 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 140 — Fix PWA install (manifest/SW/icons were behind the hub gate) — Complete
+- **Problem:** installing from Chrome on Android opened in a browser tab with the Chrome bar instead of full-screen. Root cause: `src/proxy.js` redirected `/manifest.json`, `/sw.js`, `/icons/*`, `/offline` to `/` when the `hub_gate` cookie was absent. Chrome fetches the manifest + icons WITHOUT cookies, so it got the home page HTML ("Line 1, column 1, Syntax error" manifest parse) and could only offer a plain home-screen shortcut. SW registration also failed on any page before the hub gate was set (SW scripts can't redirect).
+- **Fix:** added `/manifest.json`, `/sw.js`, `/icons/`, `/offline`, `/.well-known/` to `PUBLIC_PATHS` (`.well-known` pre-added for the future Play Store `assetlinks.json`).
+- **Verified:** without cookies all four now return 200 with correct content types; Chromium `Page.getAppManifest` reports zero parse errors and `getInstallabilityErrors` is empty.
+- Files: src/proxy.js
 
 ### Phase 139 — Theme backgrounds redesigned by color theory — Complete
 - **Problem (user feedback):** each theme's background was a darkened version of its own accent (dark yellow-brown for Sunshine, dark pink-maroon for Bubblegum), which read muddy — "a tint over black," not a designed theme.
