@@ -199,11 +199,18 @@ All items are ✅ built. This section is reference only — not a to-do list.
 | 38 | generate-flashcards session.user.id crash fix | ✅ Built | Was `session.user.id` (undefined) — fixed to `user.id` — Phase Audit |
 | 39 | Old 2FA recovery codes invalidated on re-enroll | ✅ Built | `2fa/generate-recovery` deletes prior codes with the service role (user-client delete was a silent no-op) — Phase 141 |
 | 40 | Signed-out redirect | ✅ Built | `proxy.js` → `/login` when no `sb-*-auth-token` cookie (UX only; RLS/getUser remain the boundary) — Phase 141 |
+| 41 | SECURITY DEFINER RPC ownership | ✅ Built | `assert_caller_is(uuid)` in upsert_topic_performance / increment_rate_limit / upsert_steps_hourly / bump_my_food_recency; anon EXECUTE revoked — Phase 142 |
+| 42 | Invite-only signup enforced server-side | ✅ Built (needs dashboard toggle) | `POST /api/invite/signup` claims code → admin createUser; requires public signups OFF in Supabase Auth — Phase 142 |
 
 ---
 
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
+
+### Phase 142 — Invite signup + RPC lockdown
+- After turning off public signups: generate an invite in Settings → open `/join?code=…` in a private window → create an account → you land signed in; the code shows as used; reusing it says "Invalid or already used"
+- Take a practice test and finish it → readiness/domain stats still update (RPC ownership check allows your own id)
+- Practice: answer Q1–Q3, tap the Q1 dot, press Next → Q2 shows already revealed with your answer
 
 ### Phase 141 — Study-only mode, mobile layout, audit fixes
 - Open the installed app → lands on Study Hub; typing `/life-hub` in the address bar bounces back to Study Hub; Settings shows no Workouts/Goals/Google Health rows
@@ -984,13 +991,12 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Open findings from the Phase 141 study-side audit — not fixed yet (need a decision or a DB change)
-- **Invite-only signup is client-side only:** `/join` validates the code then calls `supabase.auth.signUp` from the browser, so anyone with the public anon key can create an account without a code. Fix = server route (validate → admin `createUser` → redeem in one request) + turn OFF public signups in Supabase Auth dashboard (user action).
-- **`upsert_topic_performance(p_user_id, …)` is SECURITY DEFINER with no `p_user_id = auth.uid()` check** — any signed-in user can edit another user's topic stats via RPC. Fix = migration adding the check (or drop the param and use `auth.uid()`).
-- **Settings → Disable 2FA** still deletes `recovery_codes` with the user client (no-op). Harmless now (re-enroll wipes old codes via service role, and codes do nothing without factors) but leaves stale rows.
-- **Practice mode jump-back:** clicking an earlier dot then Next shows later already-answered questions unrevealed, so they can be re-answered after seeing feedback.
-- Minor: some reads still rely on RLS only (flashcards/page.js, StudySession.js) — add `.eq('user_id')`.
+### ⚠️ Open findings from the Phase 141/142 audits — not fixed yet
+- (Signup bypass, SECURITY DEFINER RPC checks, practice jump-back, flashcard reads → fixed in Phase 142.)
+- **USER ACTION:** turn OFF "Allow new users to sign up" in Supabase Auth — the server-side invite route (Phase 142) only closes the hole once public signup is disabled.
+- **Settings → Disable 2FA** still deletes `recovery_codes` with the user client (no-op). Harmless (re-enroll wipes old codes via service role; codes do nothing without factors) but leaves stale rows.
 - Push notifications for Life Hub types (morning brief, hydration, etc.) still fire from the `daily-push` Edge Function if their preference is on — UI hides them in study-only mode but stored prefs are untouched.
+- Life Hub (parked): `api/nutrition/meal-insight` calls `increment_rate_limit` with an extra `p_hour…` argument that matches no function signature — the RPC errors. Fix when Life Hub is re-enabled.
 
 ---
 
@@ -3436,6 +3442,14 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 142 — Security: server-side invite signup + SECURITY DEFINER RPC ownership checks — Complete
+- **DB migration `secdef_rpcs_require_self_or_service_role` (applied via Supabase MCP):** `upsert_topic_performance`, `increment_rate_limit`, `upsert_steps_hourly`, `bump_my_food_recency` were SECURITY DEFINER, took a caller-supplied user id, and were executable by `anon` — anyone could write another user's topic stats/steps/food recency or burn their AI rate limits. New helper `public.assert_caller_is(uuid)` raises 42501 unless the id = `auth.uid()` or the JWT role is `service_role` (Edge Functions + admin routes keep working). EXECUTE revoked from `public`/`anon`, granted to `authenticated`/`service_role`; `search_path` pinned. Function bodies otherwise unchanged. Verified in a rolled-back transaction: own id allowed, other id blocked, service role allowed.
+- **Invite-only signup enforced on the server:** new `POST /api/invite/signup` { code, email, password } — IP rate limit (`check_join_rate_limit` + `join_attempts`), length/format caps, atomically CLAIMS the code (`used_at` set where `used_by`/`used_at` null) before `admin.auth.admin.createUser`, releases the claim if creation fails, then sets `used_by`. Accounts are created with `email_confirm: true` (the invite code stands in for email verification; admin-created users get no confirmation email). `/join` now calls this route then signs the user straight in. Old `/api/invite/redeem` route + its LIMITS entry removed (client-side signUp → redeem flow was bypassable with the anon key). Tested locally: bad email/short password/wrong code → 400, valid → 200 + code marked used, reuse → 400, duplicate email → 409 with the code released.
+  - **User action required:** Supabase Dashboard → Authentication → Sign In / Providers → turn OFF "Allow new users to sign up". Until then the old client-side `signUp` path still works for anyone holding the anon key.
+- Practice mode: pressing Next after jumping back via a dot now keeps later already-answered questions revealed (they could be re-answered after seeing feedback).
+- Flashcards landing + StudySession progress reads carry explicit `.eq('user_id')`.
+- Files: api/invite/signup/route.js (new), api/invite/redeem/route.js (deleted), join/page.js, lib/rateLimit.js, study-hub/test/page.js, study-hub/flashcards/{page,StudySession}.js
 
 ### Phase 141 — Study-only app mode + mobile layout pass + study-side bug audit — Complete
 - **Life Hub parked (nothing deleted):** `src/lib/features.js` `LIFE_HUB_ENABLED` (env `NEXT_PUBLIC_LIFE_HUB_ENABLED=true` to restore). When off: `proxy.js` redirects `/` and `/life-hub/*` → `/study-hub` (sets `hub_gate`); Settings hides Workouts/Goals/Health Tracking resets, Google Health "Connected Apps", and every notification type except `study_streak`. Manifest `start_url` → `/study-hub`, description study-only, `theme_color` → `#0D0D0D`.

@@ -22,7 +22,6 @@ const LIMITS = {
   'life-hub/daily-brief': 2,
   'life-hub/monthly-wrap': 2,
   'nutrition/encyclopedia': 5,
-  'invite/redeem': 10,
   '2fa/use-recovery': 5,
 }
 

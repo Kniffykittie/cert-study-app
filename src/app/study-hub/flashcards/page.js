@@ -29,9 +29,11 @@ export default function FlashcardsPage() {
 
   async function loadStats() {
     const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setLoading(false); return }
     const [{ data: cards }, { data: progress }] = await Promise.all([
       supabase.from('flashcards').select('cert, id'),
-      supabase.from('flashcard_progress').select('flashcard_id, mastered, consecutive_correct')
+      supabase.from('flashcard_progress').select('flashcard_id, mastered, consecutive_correct').eq('user_id', user.id)
     ])
 
     const progMap = {}

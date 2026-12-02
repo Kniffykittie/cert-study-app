@@ -835,9 +835,12 @@ function TestPageInner() {
     if (savingRef.current) return
     const finalAnswers = { ...answers, [current]: selectedAnswer }
     if (current < questions.length - 1) {
-      setCurrent(c => c + 1)
-      setSelectedAnswer(null)
-      setRevealed(false)
+      // After jumping back via a dot, later questions may already be answered — keep them revealed
+      const nextIdx = current + 1
+      const already = finalAnswers[nextIdx]
+      setCurrent(nextIdx)
+      setSelectedAnswer(already ?? null)
+      setRevealed(already !== undefined && already !== null)
     } else {
       manualPausedRef.current = true
       localStorage.removeItem('interruptedTest')

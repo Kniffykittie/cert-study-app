@@ -249,7 +249,7 @@ src/
           reset-2fa/route.js           POST — owner only; deletes all TOTP factors for a user via admin client + clears their recovery codes
       invite/
         validate/route.js              GET ?code= — public; checks if code exists and unused; IP-based brute force protection (5 failed attempts/hr blocks IP); records attempts in join_attempts table
-        redeem/route.js                POST — authenticated; rate-limited (10/hr); unified error message to prevent code enumeration; marks invite code used_by + used_at
+        signup/route.js                POST { code, email, password } — public; THE only account-creation path (public signups OFF in Supabase Auth); IP rate limit via check_join_rate_limit + join_attempts; atomically claims the code (used_at) → admin createUser (email_confirm: true) → sets used_by; releases the claim if creation fails (Phase 142)
       lab-summary/route.js             AI lab completion summary (3 sections); uses getUser() + is_disabled check; prompt injection protected
       delete-account/route.js          POST — full cascade delete across all tables + supabase admin auth user removal; uses getUser()
       push/
@@ -336,7 +336,7 @@ src/
         page.js                        Nutrition dashboard — `today` uses `toLocaleDateString('en-CA')` (local timezone, not UTC); TDEE + macro targets, calorie ring, food log by meal slot, Supplements tab, TDEE calibration card, micronutrient panel; Micronutrient Daily Awareness card (Phase 79) between TDEE card and food log — surfaces up to 3 callouts (over 150% DV = red, under 20% DV after 3pm = orange, absent 3+ days = purple); hidden when no callouts fire; imports 6 extracted components from src/components/nutrition/ and shared utils from src/lib/nutritionUtils.js
         meal-plan/page.js              Weekly Meal Plan — Mon–Sun grid, meal slot rows, food search, AI insight analysis (typed callouts citing specific days and foods)
     join/
-      page.js                          Invite-only signup — requires valid invite code + email + password; validates code, creates Supabase auth user, redeems code
+      page.js                          Invite-only signup — invite code + email + password → POST /api/invite/signup (server creates the account), then signs the user in and redirects home
     update-password/
       page.js                          Password reset landing — listens for PASSWORD_RECOVERY auth event; strength bar, match indicator, show/hide toggles; invalid/expired state if no token; redirects to /login on success
     study-hub/
@@ -749,6 +749,8 @@ src/
 ---
 
 ## Gotchas
+- **Any SECURITY DEFINER function that takes a user id must start with `perform public.assert_caller_is(<that id>);`** and have EXECUTE revoked from `public`/`anon` — SECURITY DEFINER bypasses RLS, so without the check any caller can write another user's rows. The helper allows `auth.uid()` or the `service_role` JWT (Edge Functions/admin routes) (Phase 142).
+- **Never create accounts with client-side `supabase.auth.signUp`** — public signups are OFF in Supabase Auth; `/api/invite/signup` (admin createUser after claiming an invite code) is the only path (Phase 142).
 - **Life Hub is parked behind `LIFE_HUB_ENABLED` (`src/lib/features.js`)** — off unless `NEXT_PUBLIC_LIFE_HUB_ENABLED=true` (Vercel env + redeploy). When off, `proxy.js` sends `/` and `/life-hub/*` to `/study-hub` and Settings hides Life Hub resets/notifications/Google Health. Nothing was deleted. New Life Hub-only UI outside `/life-hub` must also be gated on this flag (Phase 141).
 - **Phone layout uses shared classes from `globals.css`, not per-page media queries** — inline styles can't hold `@media`, so tag the element: `m-stack` (grid → 1 col), `m-2col`/`m-2up` (2 col), `m-col` (flex row → column, buttons full width), `m-wrap`, `m-pad` (16px card padding), `m-tight`/`m-cards` (tables), `m-only`/`m-hide`, `m-fab-2`/`m-fab-panel` (secondary floating buttons above the chat bubble). A flex child holding wide content (exhibits, `<pre>`) needs `minWidth: 0` or it stretches the page sideways. Inline font sizes <12px are auto-floored to 12px on phones — don't fight it with !important (Phase 141).
 - **Render question stems with `<QuestionText>`, not a bare `<p>{q.question}</p>`** — it keeps line breaks and turns ```fenced``` CLI output/scripts into monospace panels (Phase 141).

@@ -18,31 +18,22 @@ function JoinPageInner() {
     setLoading(true)
     setError('')
 
-    const validateRes = await fetch(`/api/invite/validate?code=${encodeURIComponent(code.trim())}`)
-    const validateJson = await validateRes.json()
-    if (!validateJson.valid) {
-      setError(validateJson.error || 'Invalid invite code')
+    const res = await fetch('/api/invite/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code.trim(), email: email.trim(), password }),
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok || !json.ok) {
+      setError(json.error || 'Something went wrong — try again')
       setLoading(false)
       return
     }
 
     const supabase = createClient()
-    const { error: signUpError } = await supabase.auth.signUp({ email: email.trim(), password })
-    if (signUpError) {
-      setError(signUpError.message)
-      setLoading(false)
-      return
-    }
-
-    const redeemRes = await fetch('/api/invite/redeem', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code.trim() }),
-    })
-    const redeemJson = await redeemRes.json()
-    if (!redeemJson.ok) {
-      setError(redeemJson.error || 'Failed to redeem invite code')
-      setLoading(false)
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (!signInError) {
+      router.push('/')
       return
     }
 
@@ -63,7 +54,7 @@ function JoinPageInner() {
           <div style={{ backgroundColor: 'var(--surface)', border: '1px solid rgba(46,204,113,0.4)', borderRadius: '12px', padding: '28px', textAlign: 'center' }}>
             <div style={{ fontSize: '40px', marginBottom: '16px' }}>✅</div>
             <h2 style={{ color: 'var(--success)', fontSize: '18px', fontWeight: '700', marginBottom: '8px' }}>Account Created!</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>Check your email to confirm your account, then sign in.</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>Your account is ready — sign in with the email and password you just chose.</p>
             <button
               onClick={() => router.push('/login')}
               style={{ backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '12px 28px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}

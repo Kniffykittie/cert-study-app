@@ -51,9 +51,11 @@ export default function StudySession({ cert, label, color }) {
 
   async function loadCards() {
     const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setLoading(false); return }
     const [{ data: allCards }, { data: allProg }] = await Promise.all([
       supabase.from('flashcards').select('*').eq('cert', cert),
-      supabase.from('flashcard_progress').select('*')
+      supabase.from('flashcard_progress').select('*').eq('user_id', user.id)
     ])
 
     const progMap = {}
