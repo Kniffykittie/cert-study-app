@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import DailyStreak from '@/components/DailyStreak'
+import { aggregateTopicRows, weightOf, getDomains } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERT_KEYS = ['ccna', 'network-plus', 'security-plus']
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
@@ -10,31 +12,6 @@ const CERT_FULL = { ccna: 'Cisco Certified Network Associate', 'network-plus': '
 const CERT_COLORS = { ccna: 'var(--accent-blue)', 'network-plus': 'var(--accent-purple)', 'security-plus': 'var(--error)' }
 const CERT_HREF = { ccna: '/study-hub/ccna', 'network-plus': '/study-hub/network-plus', 'security-plus': '/study-hub/security-plus' }
 const PASSING_PCT = { ccna: 82.5, 'network-plus': 80, 'security-plus': 83.3 }
-
-const DOMAIN_WEIGHTS = {
-  ccna: {
-    'Network Fundamentals': 20,
-    'Network Access': 20,
-    'IP Connectivity': 25,
-    'IP Services': 10,
-    'Security Fundamentals': 15,
-    'Automation & Programmability': 10,
-  },
-  'network-plus': {
-    'Networking Concepts': 23,
-    'Network Implementation': 20,
-    'Network Operations': 19,
-    'Network Security': 14,
-    'Network Troubleshooting': 24,
-  },
-  'security-plus': {
-    'General Security Concepts': 12,
-    'Threats, Vulnerabilities & Mitigations': 22,
-    'Security Architecture': 18,
-    'Security Operations': 28,
-    'Security Program Management & Oversight': 20,
-  },
-}
 
 function scoreColor(pct) {
   if (pct === null) return 'var(--text-secondary)'
@@ -50,17 +27,12 @@ function accuracy(rows) {
   return total ? Math.round((correct / total) * 100) : null
 }
 
-// topic_performance.topic is stored as "1.0 Network Fundamentals"; weights are keyed by the bare name
-function weightFor(cert, topic) {
-  return DOMAIN_WEIGHTS[cert]?.[String(topic).replace(/^\d+\.\d+\s+/, '')]
-}
-
-function predicted(rows, cert) {
+function predicted(rows, cert, versionId) {
   if (!rows?.length) return null
-  const covered = rows.filter(r => weightFor(cert, r.topic) && r.total_seen >= 3)
+  const covered = rows.filter(r => weightOf(cert, versionId, r.topic) && r.total_seen >= 3)
   if (!covered.length) return null
-  const num = covered.reduce((s, r) => s + weightFor(cert, r.topic) * (r.total_correct / r.total_seen), 0)
-  const den = covered.reduce((s, r) => s + weightFor(cert, r.topic), 0)
+  const num = covered.reduce((s, r) => s + weightOf(cert, versionId, r.topic) * (r.total_correct / r.total_seen), 0)
+  const den = covered.reduce((s, r) => s + weightOf(cert, versionId, r.topic), 0)
   return den ? Math.round((num / den) * 100) : null
 }
 
@@ -72,6 +44,7 @@ function daysUntil(dateStr) {
 }
 
 export default function StudyHubPage() {
+  const { versionFor } = useExamVersions()
   const [topicPerf, setTopicPerf] = useState({})
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -118,27 +91,29 @@ export default function StudyHubPage() {
     load()
   }, [])
 
-  const totalQuestions = Object.values(topicPerf).flat().reduce((s, r) => s + r.total_seen, 0)
+  // Rows from older blueprints are merged into each cert's selected version
+  const perfByCert = Object.fromEntries(CERT_KEYS.map(c => [c, aggregateTopicRows(c, versionFor(c), topicPerf[c])]))
+  const totalQuestions = Object.values(perfByCert).flat().reduce((s, r) => s + r.total_seen, 0)
   const testsTaken = sessions.length
 
-  const weakTopics = Object.values(topicPerf).flat()
+  const weakTopics = Object.values(perfByCert).flat()
     .filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.6)
 
   const recentSessions = sessions.slice(0, 5)
 
   const certCards = CERT_KEYS.map(cert => {
-    const rows = topicPerf[cert]
+    const rows = perfByCert[cert]
     return {
       cert,
       acc: accuracy(rows),
-      pred: predicted(rows, cert),
+      pred: predicted(rows, cert, versionFor(cert)),
       weakCount: (rows ?? []).filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.65).length,
-      domainCount: Object.keys(DOMAIN_WEIGHTS[cert]).length,
-      coveredDomains: (rows ?? []).filter(r => weightFor(cert, r.topic) && r.total_seen >= 3).length,
+      domainCount: getDomains(cert, versionFor(cert)).length,
+      coveredDomains: (rows ?? []).filter(r => weightOf(cert, versionFor(cert), r.topic) && r.total_seen >= 3).length,
     }
   })
 
-  const allWeak = Object.values(topicPerf).flat()
+  const allWeak = Object.values(perfByCert).flat()
     .filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.65)
     .sort((a, b) => (a.total_correct / a.total_seen) - (b.total_correct / b.total_seen))
   const worstTopic = allWeak[0] ?? null

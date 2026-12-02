@@ -8,9 +8,10 @@ export const maxDuration = 120
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'CompTIA Network+', 'security-plus': 'CompTIA Security+' }
 
 const CARD_TOPICS = {
-  ccna: `Network Fundamentals, Network Access (VLANs, STP, EtherChannel), IP Connectivity (routing, OSPF, static routes), IP Services (DHCP, DNS, NAT, NTP, SNMP), Security Fundamentals (ACLs, port security, VPNs), Automation & Programmability (REST APIs, JSON, Ansible, Python)`,
+  // CCNA 200-301 v2.0 blueprint (src/data/examVersions.js) — the app's default CCNA target
+  ccna: `Network Infrastructure and Connectivity (cabling/interface troubleshooting, IPv4/IPv6 addressing and subnetting, virtualization, wired/wireless client and DHCPv4 troubleshooting), Switching and Network Access (VLANs, 802.1Q trunks, EtherChannel, Rapid PVST+, CDP/LLDP, wireless architectures), IP Routing (routing table, static routes, OSPFv2/OSPFv3, HSRP/VRRP), Network Services and Security (AAA with TACACS+/RADIUS, NAT, ACLs, port security, DHCP snooping, DAI, NTP, SSH), AI and Network Operations and Management (agentic AI, generative AI prompts, SNMP, syslog, Ansible)`,
   'network-plus': `Networking Concepts (OSI model, protocols, ports), Network Implementation (VLANs, wireless, routing protocols), Network Operations (monitoring, documentation, policies), Network Security (firewalls, IDS/IPS, attacks, hardening), Network Troubleshooting (methodology, tools, common issues)`,
-  'security-plus': `General Security Concepts (controls, cryptography basics, PKI), Threats Vulnerabilities & Mitigations (malware, attacks, threat intelligence), Security Architecture (network segmentation, cloud security, zero trust), Security Operations (IAM, endpoint security, incident response, SIEM), Security Program Management (risk management, compliance, frameworks, data privacy)`,
+  'security-plus': `General Security Concepts (controls, cryptography basics, PKI), Threats, Vulnerabilities, and Attacks (malware, attacks, threat intelligence, AI security risks), Security Architecture (network segmentation, cloud security, zero trust), Security Operations (IAM, endpoint security, incident response, SIEM), Security Program Management (risk management, compliance, frameworks, data privacy)`,
 }
 
 const OWNER_EMAIL = 'sethproper40@yahoo.com'

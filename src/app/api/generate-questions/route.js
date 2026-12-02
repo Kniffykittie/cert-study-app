@@ -1,30 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { fillTemplate } from '@/lib/fillTemplate'
-
-export const DOMAINS = {
-  ccna: [
-    { id: '1.0', name: 'Network Fundamentals', weight: 20 },
-    { id: '2.0', name: 'Network Access', weight: 20 },
-    { id: '3.0', name: 'IP Connectivity', weight: 25 },
-    { id: '4.0', name: 'IP Services', weight: 10 },
-    { id: '5.0', name: 'Security Fundamentals', weight: 15 },
-    { id: '6.0', name: 'Automation & Programmability', weight: 10 },
-  ],
-  'network-plus': [
-    { id: '1.0', name: 'Networking Concepts', weight: 23 },
-    { id: '2.0', name: 'Network Implementation', weight: 20 },
-    { id: '3.0', name: 'Network Operations', weight: 19 },
-    { id: '4.0', name: 'Network Security', weight: 14 },
-    { id: '5.0', name: 'Network Troubleshooting', weight: 24 },
-  ],
-  'security-plus': [
-    { id: '1.0', name: 'General Security Concepts', weight: 12 },
-    { id: '2.0', name: 'Threats, Vulnerabilities & Mitigations', weight: 22 },
-    { id: '3.0', name: 'Security Architecture', weight: 18 },
-    { id: '4.0', name: 'Security Operations', weight: 28 },
-    { id: '5.0', name: 'Security Program Management & Oversight', weight: 20 },
-  ],
-}
+import { EXAM_VERSIONS, getDomains, resolveVersionId, mapTopic, sourceTopics, aggregateTopicRows, domainKey } from '@/data/examVersions'
 
 // Build weighted domain list: given selected domains and total count,
 // return array of { domain, count } respecting official weight ratios
@@ -51,17 +27,19 @@ export async function POST(request) {
   const { data: profile } = await supabase.from('profiles').select('is_disabled').eq('id', user.id).single()
   if (profile?.is_disabled) return Response.json({ error: 'Account disabled' }, { status: 403 })
 
-  const { cert, count, topics, difficulty = 'hard', difficulties = null, personalize = true } = await request.json()
+  const { cert, count, topics, difficulty = 'hard', difficulties = null, personalize = true, version } = await request.json()
 
-  if (!DOMAINS[cert]) return Response.json({ error: 'Invalid cert' }, { status: 400 })
+  if (!EXAM_VERSIONS[cert]) return Response.json({ error: 'Invalid cert' }, { status: 400 })
+  const versionId = resolveVersionId(cert, version)
   if (!count || typeof count !== 'number' || count < 1 || count > 150) {
     return Response.json({ error: 'count must be between 1 and 150' }, { status: 400 })
   }
 
-  const allDomains = DOMAINS[cert]
-
-  const activeDomains = topics?.length
-    ? allDomains.filter(d => topics.includes(`${d.id} ${d.name}`))
+  const allDomains = getDomains(cert, versionId)
+  // Accept topic keys from any version (e.g. Mixed mode or an older saved selection) — map onto this one
+  const wanted = new Set((Array.isArray(topics) ? topics : []).slice(0, 20).map(t => mapTopic(cert, versionId, String(t))).filter(Boolean))
+  const activeDomains = wanted.size
+    ? allDomains.filter(d => wanted.has(domainKey(d)))
     : allDomains
 
   // Spaced repetition: boost weak domains in selection
@@ -71,8 +49,9 @@ export async function POST(request) {
     .eq('cert', cert)
     .eq('user_id', user.id)
 
+  // History recorded under older blueprint names still counts toward the mapped domain
   const perfMap = {}
-  for (const row of topicPerf ?? []) {
+  for (const row of aggregateTopicRows(cert, versionId, topicPerf)) {
     perfMap[row.topic] = row.total_seen > 0 ? row.total_correct / row.total_seen : null
   }
 
@@ -92,7 +71,8 @@ export async function POST(request) {
   })
 
   const distribution = weightedDistribution(spacedDomains, count)
-  const domainNames = activeDomains.map(d => `${d.id} ${d.name}`)
+  // Templates are stored under whichever blueprint they were written for; pull every alias
+  const domainNames = [...new Set(activeDomains.flatMap(d => sourceTopics(cert, versionId, domainKey(d))))]
 
   let poolQuery = supabase
     .from('question_templates')
@@ -106,8 +86,11 @@ export async function POST(request) {
     : poolQuery.eq('difficulty', difficulty)
   const { data: poolTemplates } = await poolQuery
 
-  const pool = (poolTemplates ?? []).sort(() => Math.random() - 0.5)
-  if (!pool.length) return Response.json({ questions: [] })
+  // Normalise each template's domain to the selected version so distribution + recorded topics line up
+  const pool = (poolTemplates ?? [])
+    .map(t => ({ ...t, domain: mapTopic(cert, versionId, t.domain) ?? t.domain }))
+    .sort(() => Math.random() - 0.5)
+  if (!pool.length) return Response.json({ questions: [], version: versionId })
 
   const usedDomainCounts = {}
   const questions = []
@@ -132,5 +115,5 @@ export async function POST(request) {
     }
   }
 
-  return Response.json({ questions })
+  return Response.json({ questions, version: versionId })
 }

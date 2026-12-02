@@ -90,7 +90,7 @@ A personal command center combining a study platform for CCNA, CompTIA Network+,
 ### User & Auth
 | Table | Purpose |
 |-------|---------|
-| `profiles` | User display name, exam_dates JSONB, daily_goal INT, default_cert TEXT, is_disabled BOOLEAN, settings_pin_hash TEXT (bcrypt), authenticator_name TEXT, notification_preferences JSONB (10 boolean keys; briefs default true, nudges default false), notification_times JSONB (per-type "HH:MM" custom send-time overrides; unset = derived default), timezone TEXT (IANA tz for local-time notification firing) |
+| `profiles` | User display name, exam_dates JSONB, daily_goal INT, default_cert TEXT, is_disabled BOOLEAN, settings_pin_hash TEXT (bcrypt), authenticator_name TEXT, notification_preferences JSONB (10 boolean keys; briefs default true, nudges default false), notification_times JSONB (per-type "HH:MM" custom send-time overrides; unset = derived default), timezone TEXT (IANA tz for local-time notification firing), exam_versions JSONB NOT NULL DEFAULT '{}' (per-cert exam blueprint, e.g. {"ccna":"v2.0"}; unset = app default — Phase 143) |
 | `invite_codes` | Single-use signup codes — code TEXT UNIQUE, created_by, used_by, used_at TIMESTAMPTZ; null = unused |
 | `join_attempts` | IP brute force tracking for /join — ip TEXT, attempted_at, success BOOLEAN; `check_join_rate_limit(ip)` Postgres function |
 | `recovery_codes` | 2FA recovery codes — user_id, code_hash TEXT (bcrypt), used_at TIMESTAMPTZ (null = unused); RLS user-scoped |
@@ -991,11 +991,15 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### 💬 Exam blueprint versions (CCNA v2.0, Security+ V8, Network+ N10-010) — Discussed 2026-12-02, awaiting user decision
+### ⚠️ Exam blueprint versions — version system BUILT (Phase 143); remaining items:
+- Replace `provisional` sub-objectives in `examObjectives.js` with official wording once the Cisco CCNA v2.0 topics PDF and CompTIA SY0-801 objectives PDF are available (user can upload them, or allow learningcontent.cisco.com / partners.comptia.org in the environment from a computer).
+- Add Network+ N10-010 to `examVersions.js` when CompTIA publishes official objectives/weights.
+- Home `/` page CERT_CONFIG still v1.1 (unreachable while Life Hub is parked) — switch to examVersions when Life Hub returns.
+- Background (kept for reference):
 - **CCNA 200-301 v2.0** — official (Cisco v2.0 exam topics PDF): v1.1 last day 2027-02-02, v2.0 from 2027-02-03. 5 domains: 1.0 Network Infrastructure and Connectivity 25%, 2.0 Switching and Network Access 25%, 3.0 IP Routing 20%, 4.0 Network Services and Security 20%, 5.0 AI, and Network Operations and Management 10%. More troubleshoot-style objectives. App currently models v1.1 (6 domains).
 - **Security+ SY0-801 (V8)** — launched 2026-11-17 (comptia.org V8 page). General Security Concepts 16%, Threats, Vulnerabilities, and Attacks 24%, Security Architecture 19%, Security Operations 27%, Security Program Management and Oversight 14%; new AI-risk objective. V7 (SY0-701) retirement reported as 2027-06-11 (third-party, unverified). App currently models V7.
 - **Network+ N10-010** — draft only, no official date/weights; keep N10-009 until CompTIA publishes.
-- Proposed design: per-cert exam VERSION (not merged domain lists) — version-specific domain names + weights + sub-objectives in one shared module; old→new domain mapping so existing templates + topic_performance carry over; user picks target version per cert (default from exam date). Domain lists are currently duplicated across ~8 files (cert pages, study hub, home, test page, generate-questions, examObjectives.js, templates, cert-guide) — centralize first.
+- Design chosen + built in Phase 143 (per-cert versions with old→new mapping; user picked CCNA v2.0 as target).
 - Official objective PDFs could not be fetched (session network blocks cisco.com/comptia.org; user declined a new environment) — user may upload the PDFs.
 - Related: user wants more live CLI (type-the-commands) questions — the `cli` question type + `iosCliEngine` already exist (Phase log), only 1 CLI template is live. CLI engine is Cisco IOS only; Windows/Linux command PBQs for Net+/Sec+ would be a new feature.
 - Template generation via Claude Code session (not the app button) approved: go straight live, triple-checked (independent answer-key review + duplicate check), tag `sub_objective`, fill easy/medium gaps (pool is ~97% hard as of 2026-12-02).
@@ -3453,6 +3457,19 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 143 — Exam blueprint versions: CCNA v2.0 + Security+ V8 as defaults — Complete
+- **New single source of truth `src/data/examVersions.js`:** every cert's versions, domains + official weights, and translation between blueprints (`from` = old keys a domain absorbs, `legacy` = its older counterpart). Helpers: `getDomains`, `mapTopic`, `sourceTopics`, `aggregateTopicRows`, `weightOf`, `weightsByName`, `versionOfDomain`, `resolveVersionId`.
+  - CCNA: v1.1 (6 domains, last day 2027-02-02) and **v2.0 default** (from 2027-02-03): 1.0 Network Infrastructure and Connectivity 25 ← v1.1 1.0 · 2.0 Switching and Network Access 25 ← 2.0 · 3.0 IP Routing 20 ← 3.0 IP Connectivity · 4.0 Network Services and Security 20 ← 4.0 IP Services + 5.0 Security Fundamentals · 5.0 AI, and Network Operations and Management 10 ← 6.0 Automation & Programmability.
+  - Security+: SY0-701 and **SY0-801 default** (launched 2026-11-17): 16/24/19/27/14; "Threats, Vulnerabilities & Mitigations" → "Threats, Vulnerabilities, and Attacks"; "Program Management & Oversight" → "and Oversight".
+  - Network+: N10-009 only (N10-010 still a draft).
+- **Nothing in the DB is renamed.** Old topic/domain strings are mapped on read, so all past answers, topic_performance and the 166 existing templates count toward the selected version. New answers record the selected version's domain key.
+- **DB:** `profiles.exam_versions JSONB NOT NULL DEFAULT '{}'` (migration `profiles_exam_versions`) — per-cert choice; unset = default.
+- **`src/lib/useExamVersions.js`** hook (one profile fetch per page load, `examversionschange` broadcast) + **`ExamVersionPicker`** in Settings → Study (version buttons, note, ⚠ warning when the exam date falls before a version starts / after it retires).
+- **Wired:** generate-questions (accepts `version`, maps topics/templates/spaced-rep), generate-templates (dedup across aliases, blueprint label in prompt, rejects unknown domains), test page (domains, Fix My Weaknesses, weak-domain picker, Mixed overlap mapped per version, pass estimate, version label), CCNA/Net+/Sec+ pages (aggregated rows, weights, version label under title), Study Hub cards, Progress heatmap, DomainTrend, lab set domain chips/strength, flashcards weak domains, templates page (counts/coverage folded across aliases, provisional markers), Study Mode (cards show mapped domain; v2.0/V8-only cards: HSRP & VRRP, AAA TACACS+ vs RADIUS, Agentic AI, SNMP & Syslog, Ansible, AI Security Risks; SDN/REST card now v1.1-only), Cert Guide (domains from module, exam codes updated), generate-flashcards CCNA/Sec+ topic text.
+- **`examObjectives.js`:** CCNA v2.0 lists (16 objectives confirmed from Cisco's v2.0 topics incl. all of 5.1–5.6; rest marked `provisional`, ids `N.P#`), Security+ V8 lists (V7 objectives carried as provisional + new `2.AI` AI-risk objective). Replace provisional items when the official PDFs are loaded.
+- Verified: version helpers unit-checked (mapping both directions, aggregation, weights sum to 100); production build passes; question API returns v2.0/V8 keys for default, v1.1/V7 keys when requested, handles comma-containing domain names; 36-state phone sweep clean (no overflow/errors).
+- Not touched: home `/` two-door page (unreachable while Life Hub is parked) still has v1.1 weights.
 
 ### Phase 142 — Security: server-side invite signup + SECURITY DEFINER RPC ownership checks — Complete
 - **DB migration `secdef_rpcs_require_self_or_service_role` (applied via Supabase MCP):** `upsert_topic_performance`, `increment_rate_limit`, `upsert_steps_hourly`, `bump_my_food_recency` were SECURITY DEFINER, took a caller-supplied user id, and were executable by `anon` — anyone could write another user's topic stats/steps/food recency or burn their AI rate limits. New helper `public.assert_caller_is(uuid)` raises 42501 unless the id = `auth.uid()` or the JWT role is `service_role` (Edge Functions + admin routes keep working). EXECUTE revoked from `public`/`anon`, granted to `authenticated`/`service_role`; `search_path` pinned. Function bodies otherwise unchanged. Verified in a rolled-back transaction: own id allowed, other id blocked, service role allowed.

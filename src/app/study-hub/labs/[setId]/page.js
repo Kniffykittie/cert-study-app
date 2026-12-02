@@ -3,6 +3,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { getLabSet } from '@/data/labs/index'
 import { createClient } from '@/lib/supabase/client'
+import { aggregateTopicRows, mapTopic } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const DIFF_COLOR = { beginner: 'var(--success)', intermediate: 'var(--warning)', advanced: 'var(--error)' }
 const DIFF_BG = { beginner: 'var(--success)', intermediate: 'var(--warning)', advanced: 'var(--error)' }
@@ -24,7 +26,16 @@ export default function LabSetPage() {
   const { setId } = useParams()
   const router = useRouter()
   const set = getLabSet(setId)
-  const [domainAccuracy, setDomainAccuracy] = useState({})
+  const [perfRows, setPerfRows] = useState([])
+  const { versionFor } = useExamVersions()
+  const versionId = set ? versionFor(set.cert) : null
+  // Lab files tag domains by the v1.1/V7 names; both sides are mapped onto the selected blueprint
+  const domainAccuracy = {}
+  if (set) {
+    for (const r of aggregateTopicRows(set.cert, versionId, perfRows)) {
+      if (r.total_seen >= 3) domainAccuracy[r.topic] = Math.round((r.total_correct / r.total_seen) * 100)
+    }
+  }
 
   useEffect(() => {
     async function loadAccuracy() {
@@ -32,21 +43,16 @@ export default function LabSetPage() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from('topic_performance').select('topic, total_correct, total_seen').eq('user_id', user.id).eq('cert', set.cert).gte('total_seen', 3)
-      if (!data) return
-      const acc = {}
-      for (const d of data) {
-        acc[d.topic.toLowerCase()] = Math.round((d.total_correct / d.total_seen) * 100)
-      }
-      setDomainAccuracy(acc)
+      const { data } = await supabase.from('topic_performance').select('topic, total_correct, total_seen').eq('user_id', user.id).eq('cert', set.cert)
+      setPerfRows(data ?? [])
     }
     loadAccuracy()
   }, [set])
 
   function getDomainStrength(domainName) {
-    const key = Object.keys(domainAccuracy).find(k => domainName.toLowerCase().includes(k) || k.includes(domainName.toLowerCase()))
-    if (!key) return null
-    const pct = domainAccuracy[key]
+    const key = mapTopic(set.cert, versionId, domainName)
+    const pct = key ? domainAccuracy[key] : undefined
+    if (pct === undefined) return null
     if (pct < 65) return { label: 'weak', color: 'var(--error)', bg: 'rgba(204,0,0,0.1)', border: 'rgba(204,0,0,0.3)', pct }
     if (pct < 80) return { label: 'avg', color: 'var(--warning)', bg: 'rgba(241,196,15,0.1)', border: 'rgba(241,196,15,0.3)', pct }
     return { label: 'strong', color: 'var(--success)', bg: 'rgba(46,204,113,0.1)', border: 'rgba(46,204,113,0.3)', pct }
@@ -87,7 +93,7 @@ export default function LabSetPage() {
 
       <div style={{ display: 'grid', gap: '12px' }}>
         {set.labs.map((lab, idx) => {
-          const domainStrengths = lab.domains.map(d => ({ domain: d, strength: getDomainStrength(d) }))
+          const domainStrengths = [...new Set(lab.domains.map(d => mapTopic(set.cert, versionId, d) ?? d))].map(d => ({ domain: d, strength: getDomainStrength(d) }))
           const hasWeak = domainStrengths.some(ds => ds.strength?.label === 'weak')
           const hasData = domainStrengths.some(ds => ds.strength !== null)
           return (

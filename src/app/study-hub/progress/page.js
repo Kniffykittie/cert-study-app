@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { aggregateTopicRows, EXAM_VERSIONS } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERT_ORDER = ['ccna', 'network-plus', 'security-plus', 'mixed']
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+', mixed: 'Mixed' }
@@ -174,7 +176,13 @@ function DailyVolumeChart({ dailyCounts }) {
 
 export default function ProgressPage() {
   const [sessions, setSessions] = useState([])
-  const [topicPerf, setTopicPerf] = useState([])
+  const [rawTopicPerf, setTopicPerf] = useState([])
+  const { versionFor } = useExamVersions()
+  // Per-cert rows merged into the selected blueprint; Mixed rows have no blueprint and pass through
+  const topicPerf = [
+    ...Object.keys(EXAM_VERSIONS).flatMap(c => aggregateTopicRows(c, versionFor(c), rawTopicPerf.filter(r => r.cert === c))),
+    ...rawTopicPerf.filter(r => !EXAM_VERSIONS[r.cert]),
+  ]
   const [dailyCounts, setDailyCounts] = useState([])
   const [totalQuestions, setTotalQuestions] = useState(0)
   const [totalStudySeconds, setTotalStudySeconds] = useState(null)

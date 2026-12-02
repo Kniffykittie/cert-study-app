@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { showToast } from '@/components/Toast'
 import { createClient } from '@/lib/supabase/client'
+import { aggregateTopicRows, EXAM_VERSIONS } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERTS = [
   { key: 'ccna', label: 'CCNA', full: 'Cisco Certified Network Associate', color: 'var(--accent-blue)', href: '/study-hub/flashcards/ccna' },
@@ -16,7 +18,15 @@ export default function FlashcardsPage() {
   const [stats, setStats] = useState({})
   const [generating, setGenerating] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [weakDomains, setWeakDomains] = useState([])
+  const [weakRows, setWeakDomains] = useState([])
+  const { versionFor } = useExamVersions()
+  const weakDomains = Object.keys(EXAM_VERSIONS)
+    .flatMap(c => aggregateTopicRows(c, versionFor(c), weakRows.filter(r => r.cert === c)))
+    .filter(d => d.total_seen >= 3)
+    .map(d => ({ cert: d.cert, topic: d.topic, accuracy: Math.round((d.total_correct / d.total_seen) * 100) }))
+    .filter(d => d.accuracy < 65)
+    .sort((a, b) => a.accuracy - b.accuracy)
+    .slice(0, 6)
   const [isOwner, setIsOwner] = useState(false)
 
   useEffect(() => { loadStats(); loadWeakDomains(); checkOwner() }, [])
@@ -54,14 +64,10 @@ export default function FlashcardsPage() {
 
   async function loadWeakDomains() {
     const supabase = createClient()
-    const { data } = await supabase.from('topic_performance').select('cert, topic, total_correct, total_seen').gte('total_seen', 3)
-    if (!data) return
-    const weak = data
-      .map(d => ({ cert: d.cert, topic: d.topic, accuracy: Math.round((d.total_correct / d.total_seen) * 100) }))
-      .filter(d => d.accuracy < 65)
-      .sort((a, b) => a.accuracy - b.accuracy)
-      .slice(0, 6)
-    setWeakDomains(weak)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data } = await supabase.from('topic_performance').select('cert, topic, total_correct, total_seen').eq('user_id', user.id)
+    setWeakDomains(data ?? [])
   }
 
   async function addMoreCards(cert) {

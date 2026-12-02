@@ -9,33 +9,9 @@ import AnswerArea from '@/components/study/AnswerArea'
 import { scoreAnswer, isAnswered } from '@/lib/scoreAnswer'
 import { showToast } from '@/components/Toast'
 import FloatingReferencePanel from '@/components/FloatingReferencePanel'
+import { getDomains, getVersion, mapTopic, aggregateTopicRows, domainKey, weightOf } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
-const DOMAINS = {
-  ccna: [
-    { id: '1.0', name: 'Network Fundamentals', weight: 20 },
-    { id: '2.0', name: 'Network Access', weight: 20 },
-    { id: '3.0', name: 'IP Connectivity', weight: 25 },
-    { id: '4.0', name: 'IP Services', weight: 10 },
-    { id: '5.0', name: 'Security Fundamentals', weight: 15 },
-    { id: '6.0', name: 'Automation & Programmability', weight: 10 },
-  ],
-  'network-plus': [
-    { id: '1.0', name: 'Networking Concepts', weight: 23 },
-    { id: '2.0', name: 'Network Implementation', weight: 20 },
-    { id: '3.0', name: 'Network Operations', weight: 19 },
-    { id: '4.0', name: 'Network Security', weight: 14 },
-    { id: '5.0', name: 'Network Troubleshooting', weight: 24 },
-  ],
-  'security-plus': [
-    { id: '1.0', name: 'General Security Concepts', weight: 12 },
-    { id: '2.0', name: 'Threats, Vulnerabilities & Mitigations', weight: 22 },
-    { id: '3.0', name: 'Security Architecture', weight: 18 },
-    { id: '4.0', name: 'Security Operations', weight: 28 },
-    { id: '5.0', name: 'Security Program Management & Oversight', weight: 20 },
-  ],
-}
-
-const domainKey = d => `${d.id} ${d.name}`
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+', mixed: 'Mixed — All Certs' }
 const CERT_COLORS = { ccna: 'var(--accent-blue)', 'network-plus': 'var(--accent-purple)', 'security-plus': 'var(--error)', mixed: 'var(--success)' }
 const COUNTS = [10, 25, 50]
@@ -76,11 +52,11 @@ function explForResult(q) {
 
 // Honest pass-likelihood estimate: accuracy weighted by official domain %, vs the pass threshold.
 // Returns null when there isn't enough signal to be meaningful.
-function passEstimate(cert, domainBreakdown) {
-  const domains = DOMAINS[cert]
-  if (!domains) return null
+function passEstimate(cert, domainBreakdown, versionId) {
+  const domains = getDomains(cert, versionId)
+  if (!domains.length) return null
   const covered = Object.entries(domainBreakdown)
-    .map(([topic, s]) => ({ w: domains.find(d => `${d.id} ${d.name}` === topic)?.weight, acc: s.correct / s.total, total: s.total }))
+    .map(([topic, s]) => ({ w: weightOf(cert, versionId, topic), acc: s.correct / s.total, total: s.total }))
     .filter(d => d.w != null)
   if (!covered.length) return null
   const totalSample = covered.reduce((s, d) => s + d.total, 0)
@@ -91,7 +67,7 @@ function passEstimate(cert, domainBreakdown) {
   return { weighted: Math.round(weighted), threshold, totalSample, domainsCovered, totalDomains }
 }
 
-// Overlap domains used for Mixed mode — maps each cert to its shared-topic domains
+// Overlap domains used for Mixed mode (v1.1/V7 keys) — mapped onto each cert's selected version at use time
 const MIXED_DOMAINS = {
   ccna: ['1.0 Network Fundamentals', '3.0 IP Connectivity', '5.0 Security Fundamentals'],
   'network-plus': ['1.0 Networking Concepts', '4.0 Network Security', '5.0 Network Troubleshooting'],
@@ -268,6 +244,9 @@ function RealExam({ cert, questions, answers, setAnswers, current, setCurrent, s
 }
 
 function TestPageInner() {
+  const { versionFor } = useExamVersions()
+  const domainsFor = c => getDomains(c, versionFor(c))
+  const mixedTopicsFor = c => [...new Set((MIXED_DOMAINS[c] ?? []).map(t => mapTopic(c, versionFor(c), t)).filter(Boolean))]
   const [cert, setCert] = useState(null)
   const [count, setCount] = useState(10)
   const [selectedTopics, setSelectedTopics] = useState([])
@@ -541,12 +520,10 @@ function TestPageInner() {
     if (!cert) return
     setWeakLoading(true)
     const supabase = createClient()
-    const { data } = await supabase.from('topic_performance').select('topic, total_seen, total_correct').eq('cert', cert)
-    const weak = (data ?? []).filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.65)
-    const domains = DOMAINS[cert] ?? []
-    const matched = domains.filter(d =>
-      weak.some(w => w.topic.toLowerCase().includes(d.name.toLowerCase()) || d.name.toLowerCase().includes(w.topic.toLowerCase()))
-    )
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data } = user ? await supabase.from('topic_performance').select('topic, total_seen, total_correct').eq('user_id', user.id).eq('cert', cert) : { data: [] }
+    const weak = aggregateTopicRows(cert, versionFor(cert), data).filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.65)
+    const matched = domainsFor(cert).filter(d => weak.some(w => w.topic === domainKey(d)))
     if (matched.length > 0) {
       setSelectedTopics(matched.map(d => domainKey(d)))
     } else {
@@ -633,10 +610,11 @@ function TestPageInner() {
     setWeaknessLoading(true)
     setWeaknessSummary(null)
     const supabase = createClient()
-    const { data } = await supabase.from('topic_performance').select('cert, topic, total_seen, total_correct')
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data } = user ? await supabase.from('topic_performance').select('cert, topic, total_seen, total_correct').eq('user_id', user.id) : { data: [] }
     const weakByCert = {}
     for (const c of ['ccna', 'network-plus', 'security-plus']) {
-      const rows = (data ?? []).filter(r => r.cert === c && r.total_seen >= 5)
+      const rows = aggregateTopicRows(c, versionFor(c), data).filter(r => r.total_seen >= 5)
       weakByCert[c] = rows.filter(r => (r.total_correct / r.total_seen) < 0.65)
     }
     const [targetCert] = Object.entries(weakByCert).sort((a, b) => b[1].length - a[1].length)
@@ -646,7 +624,7 @@ function TestPageInner() {
       return
     }
     const [targetCertKey, weakRows] = targetCert
-    const domains = DOMAINS[targetCertKey] ?? []
+    const domains = domainsFor(targetCertKey)
     const matched = domains
       .filter(d => weakRows.some(w => w.topic === domainKey(d)))
       .sort((a, b) => {
@@ -725,7 +703,7 @@ function TestPageInner() {
           fetch('/api/generate-questions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cert: c, count: perCert, topics: MIXED_DOMAINS[c], difficulty })
+            body: JSON.stringify({ cert: c, count: perCert, topics: mixedTopicsFor(c), difficulty, version: versionFor(c) })
           }).then(r => r.json()).then(data => ({ ...data, _cert: c }))
         ))
         for (const res of results) {
@@ -743,8 +721,8 @@ function TestPageInner() {
         // Real Exam: all domains (official weighting), no personalization, medium+hard blend (authentic level, not hard-only)
         const actualTopics = mode === 'real' ? [] : selectedTopics
         const body = mode === 'real'
-          ? { cert, count: actualCount, topics: actualTopics, difficulties: ['medium', 'hard'], personalize: false }
-          : { cert, count: actualCount, topics: actualTopics, difficulty, personalize: true }
+          ? { cert, count: actualCount, topics: actualTopics, difficulties: ['medium', 'hard'], personalize: false, version: versionFor(cert) }
+          : { cert, count: actualCount, topics: actualTopics, difficulty, personalize: true, version: versionFor(cert) }
         const res = await fetch('/api/generate-questions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1012,7 +990,7 @@ function TestPageInner() {
             <h2 style={{ color: 'var(--success)', fontSize: '14px', fontWeight: '600', marginBottom: '4px' }}>Overlap Domains — Locked</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '14px' }}>Questions are pulled evenly from all 3 certs using only the shared overlap domains. Results are tracked separately and won't affect your individual cert stats.</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {Object.entries(MIXED_DOMAINS).map(([c, domains]) => (
+              {Object.keys(MIXED_DOMAINS).map(c => [c, mixedTopicsFor(c)]).map(([c, domains]) => (
                 <div key={c}>
                   <div style={{ color: CERT_COLORS[c], fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>{CERT_LABELS[c]}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
@@ -1028,10 +1006,10 @@ function TestPageInner() {
           </div>
         ) : cert ? (
           <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px', marginBottom: '24px', opacity: mode === 'real' ? 0.4 : 1, pointerEvents: mode === 'real' ? 'none' : 'auto' }}>
-            <h2 style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600', marginBottom: '4px' }}>{mode === 'real' ? 'Exam Domains — All domains covered (fixed)' : 'Exam Domains'}</h2>
+            <h2 style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600', marginBottom: '4px' }}>{mode === 'real' ? 'Exam Domains — All domains covered (fixed)' : 'Exam Domains'} <span style={{ color: 'var(--text-secondary)', fontWeight: '400' }}>· {getVersion(cert, versionFor(cert))?.label}</span></h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '12px' }}>Leave all unselected to cover all domains weighted by official exam percentages, or pick specific domains to drill.</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {DOMAINS[cert].map(d => {
+              {domainsFor(cert).map(d => {
                 const key = domainKey(d)
                 const isSelected = selectedTopics.includes(key)
                 return (
@@ -1193,7 +1171,7 @@ function TestPageInner() {
 
         {/* Pass-likelihood estimate — weighted by official domain %, honest (not a real scaled score) */}
         {(() => {
-          const est = passEstimate(cert, domainBreakdown)
+          const est = passEstimate(cert, domainBreakdown, versionFor(cert))
           if (!est) return null
           const gap = est.weighted - est.threshold
           const verdict = gap >= 2 ? { c: 'var(--success)', t: 'On track to pass', bg: 'rgba(46,204,113,0.08)', bd: 'var(--success-border)' }

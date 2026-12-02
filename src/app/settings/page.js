@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import ThemePicker from '@/components/ThemePicker'
 import { LIFE_HUB_ENABLED } from '@/lib/features'
+import ExamVersionPicker from '@/components/ExamVersionPicker'
 
 const OWNER_EMAIL = 'sethproper40@yahoo.com'
 const PIN_SESSION_KEY = 'ownerPinExpiry'
@@ -974,6 +975,8 @@ function SettingsPageInner() {
         {activeTab === 'study' && (
           <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px' }}>
             <h2 style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600', marginBottom: '20px' }}>Study Preferences</h2>
+
+            <ExamVersionPicker examDates={examDates} />
 
             <div style={{ marginBottom: '24px' }}>
               <div style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '600', letterSpacing: '0.05em', marginBottom: '12px' }}>TARGET EXAM DATES</div>

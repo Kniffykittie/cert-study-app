@@ -5,17 +5,12 @@ import { createClient } from '@/lib/supabase/client'
 import PausedTests from '@/components/PausedTests'
 import ScoreChart from '@/components/ScoreChart'
 import DomainTrend from '@/components/DomainTrend'
+import { aggregateTopicRows, weightsByName, getVersion } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERT = 'security-plus'
 const ACCENT = 'var(--error)'
 const PASSING = { score: 750, outOf: 900, pct: 83.3 }
-const DOMAIN_WEIGHTS = {
-  'General Security Concepts': 12,
-  'Threats, Vulnerabilities & Mitigations': 22,
-  'Security Architecture': 18,
-  'Security Operations': 28,
-  'Security Program Management & Oversight': 20,
-}
 
 function scoreColor(pct) {
   if (pct >= 80) return 'var(--success)'
@@ -24,7 +19,12 @@ function scoreColor(pct) {
 }
 
 export default function SecurityPlusPage() {
-  const [topicRows, setTopicRows] = useState([])
+  const [rawTopicRows, setTopicRows] = useState([])
+  const { versionFor } = useExamVersions()
+  const versionId = versionFor(CERT)
+  const DOMAIN_WEIGHTS = weightsByName(CERT, versionId)
+  // History from older blueprints is merged into the selected version's domains
+  const topicRows = aggregateTopicRows(CERT, versionId, rawTopicRows)
   const [sessions, setSessions] = useState([])
   const [personalBest, setPersonalBest] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -77,11 +77,11 @@ export default function SecurityPlusPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="m-col" style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
         <div>
           <Link href="/study-hub" style={{ color: 'var(--text-secondary)', fontSize: '13px', textDecoration: 'none', display: 'block', marginBottom: '8px' }}>← Study Hub</Link>
           <h1 style={{ color: ACCENT, fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Security+</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>CompTIA Security+</p>
+          <p style={{ color: 'var(--text-secondary)' }}>CompTIA Security+ · <span style={{ color: ACCENT }}>{getVersion(CERT, versionId)?.label}</span></p>
         </div>
         <Link href="/study-hub/test">
           <button style={{ backgroundColor: ACCENT, color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '10px 20px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>

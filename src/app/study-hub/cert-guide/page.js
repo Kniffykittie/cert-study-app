@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { getDomains } from '@/data/examVersions'
 
 const TABS = ['Overview', 'Overlap', 'Exam Details', 'Career & Value', 'Study Roadmap']
 
@@ -11,7 +12,7 @@ const CERTS = {
     vendor: 'Cisco',
     color: 'var(--accent-blue)',
     colorHex: '#0080FF',
-    exam: '200-301',
+    exam: '200-301 v2.0 (from Feb 3, 2027 — v1.1 until Feb 2, 2027)',
     questions: '100–120',
     time: '120 min',
     passing: '825 / 1000 (82.5%)',
@@ -23,14 +24,7 @@ const CERTS = {
     difficulty: 3,
     studyHours: '200–300 hrs',
     summary: 'The CCNA is Cisco\'s entry-level networking certification, focused on configuring and troubleshooting Cisco routers and switches. It goes deeper than Network+ on routing protocols, VLANs, and hands-on CLI work. It\'s vendor-specific — everything is Cisco IOS.',
-    domains: [
-      { name: 'Network Fundamentals', weight: 20 },
-      { name: 'Network Access', weight: 20 },
-      { name: 'IP Connectivity', weight: 25 },
-      { name: 'IP Services', weight: 10 },
-      { name: 'Security Fundamentals', weight: 15 },
-      { name: 'Automation & Programmability', weight: 10 },
-    ],
+    domains: getDomains('ccna'),
     roles: ['Network Administrator', 'Network Engineer', 'Systems Administrator', 'Network Technician'],
     dod: ['IAT Level II (combined with Security+)', 'CSSP Infrastructure Support'],
     salaryRange: '$55,000 – $85,000',
@@ -55,13 +49,7 @@ const CERTS = {
     difficulty: 2,
     studyHours: '100–200 hrs',
     summary: 'Network+ is a vendor-neutral certification covering fundamental networking concepts. It\'s broader and shallower than CCNA — no CLI, no Cisco-specific config. It\'s the standard entry point for IT support and helpdesk roles and pairs naturally with Security+.',
-    domains: [
-      { name: 'Networking Concepts', weight: 23 },
-      { name: 'Network Implementation', weight: 20 },
-      { name: 'Network Operations', weight: 19 },
-      { name: 'Network Security', weight: 14 },
-      { name: 'Network Troubleshooting', weight: 24 },
-    ],
+    domains: getDomains('network-plus'),
     roles: ['Help Desk Technician', 'Network Technician', 'IT Support Specialist', 'Junior Network Admin'],
     dod: ['IAT Level I', 'CSSP Infrastructure Support'],
     salaryRange: '$45,000 – $70,000',
@@ -74,7 +62,7 @@ const CERTS = {
     vendor: 'CompTIA',
     color: 'var(--error)',
     colorHex: '#CC0000',
-    exam: 'SY0-701',
+    exam: 'SY0-801 (V8, launched Nov 17, 2026)',
     questions: 'Up to 90',
     time: '90 min',
     passing: '750 / 900 (83.3%)',
@@ -86,13 +74,7 @@ const CERTS = {
     difficulty: 2,
     studyHours: '150–250 hrs',
     summary: 'Security+ is the most widely recognized entry-level cybersecurity certification. It\'s vendor-neutral, DoD-mandated for many government and military IT roles, and a common baseline requirement for security analyst positions. It covers threats, architecture, operations, and compliance.',
-    domains: [
-      { name: 'General Security Concepts', weight: 12 },
-      { name: 'Threats, Vulnerabilities & Mitigations', weight: 22 },
-      { name: 'Security Architecture', weight: 18 },
-      { name: 'Security Operations', weight: 28 },
-      { name: 'Security Program Management & Oversight', weight: 20 },
-    ],
+    domains: getDomains('security-plus'),
     roles: ['Security Analyst', 'SOC Analyst', 'IT Security Specialist', 'Security Administrator', 'Cybersecurity Technician'],
     dod: ['IAT Level II', 'IAM Level I', 'CSSP Analyst', 'CSSP Incident Responder', 'CSSP Auditor'],
     salaryRange: '$60,000 – $95,000',

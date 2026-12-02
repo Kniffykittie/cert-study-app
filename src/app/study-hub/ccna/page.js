@@ -5,18 +5,12 @@ import { createClient } from '@/lib/supabase/client'
 import PausedTests from '@/components/PausedTests'
 import ScoreChart from '@/components/ScoreChart'
 import DomainTrend from '@/components/DomainTrend'
+import { aggregateTopicRows, weightsByName, getVersion } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERT = 'ccna'
 const ACCENT = 'var(--accent-blue)'
 const PASSING = { score: 825, outOf: 1000, pct: 82.5 }
-const DOMAIN_WEIGHTS = {
-  'Network Fundamentals': 20,
-  'Network Access': 20,
-  'IP Connectivity': 25,
-  'IP Services': 10,
-  'Security Fundamentals': 15,
-  'Automation & Programmability': 10,
-}
 
 function scoreColor(pct) {
   if (pct >= 80) return 'var(--success)'
@@ -25,7 +19,12 @@ function scoreColor(pct) {
 }
 
 export default function CCNAPage() {
-  const [topicRows, setTopicRows] = useState([])
+  const [rawTopicRows, setTopicRows] = useState([])
+  const { versionFor } = useExamVersions()
+  const versionId = versionFor(CERT)
+  const DOMAIN_WEIGHTS = weightsByName(CERT, versionId)
+  // History from older blueprints is merged into the selected version's domains
+  const topicRows = aggregateTopicRows(CERT, versionId, rawTopicRows)
   const [sessions, setSessions] = useState([])
   const [personalBest, setPersonalBest] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -77,11 +76,11 @@ export default function CCNAPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="m-col" style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
         <div>
           <Link href="/study-hub" style={{ color: 'var(--text-secondary)', fontSize: '13px', textDecoration: 'none', display: 'block', marginBottom: '8px' }}>← Study Hub</Link>
           <h1 style={{ color: ACCENT, fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>CCNA</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Cisco Certified Network Associate</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Cisco Certified Network Associate · <span style={{ color: ACCENT }}>{getVersion(CERT, versionId)?.label}</span></p>
         </div>
         <Link href="/study-hub/test">
           <button style={{ backgroundColor: ACCENT, color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '10px 20px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>

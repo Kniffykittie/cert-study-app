@@ -1,10 +1,14 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { mapTopic } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 export default function DomainTrend({ cert }) {
   const [data, setData] = useState(null)
   const [selected, setSelected] = useState(null)
+  const { versionFor, loaded: versionsLoaded } = useExamVersions()
+  const versionId = versionFor(cert)
 
   useEffect(() => {
     async function load() {
@@ -29,6 +33,8 @@ export default function DomainTrend({ cert }) {
         if (data.length < 1000) break
       }
       answers.reverse()
+      // Answers saved under an older blueprint's domain names trend under the selected version's domains
+      for (const a of answers) a.topic = mapTopic(cert, versionId, a.topic) ?? a.topic
 
       if (!answers || answers.length === 0) return
 
@@ -62,8 +68,8 @@ export default function DomainTrend({ cert }) {
       setData({ weeks, series })
       if (topics.length > 0) setSelected(topics[0])
     }
-    load()
-  }, [cert])
+    if (versionsLoaded) load()
+  }, [cert, versionId, versionsLoaded])
 
   if (!data || data.series.length === 0) return null
 

@@ -6,6 +6,8 @@ import QuestionExhibit from '@/components/QuestionExhibit'
 import QuestionText from '@/components/QuestionText'
 import AnswerArea from '@/components/study/AnswerArea'
 import { isAnswered } from '@/lib/scoreAnswer'
+import { mapTopic } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
 
@@ -19,7 +21,13 @@ const CONCEPTS = {
     { domain: '3.0 IP Connectivity', title: 'Subnetting', bullets: ['/24 = 256 addresses, 254 usable | /25 = 128 | /26 = 64 | /27 = 32', '/28 = 16 | /29 = 8 | /30 = 4 (2 usable) | /31 = 2 (point-to-point)', 'Broadcast = last address in subnet, Network = first address', 'VLSM allows different subnet sizes on the same major network'] },
     { domain: '4.0 IP Services', title: 'NAT & PAT', bullets: ['NAT translates private IPs to public IPs for internet access', 'PAT (NAT overload) maps multiple private IPs to one public IP using port numbers', 'Static NAT: one-to-one mapping | Dynamic NAT: pool of public IPs', '"ip nat inside" on LAN interface, "ip nat outside" on WAN interface'] },
     { domain: '5.0 Security Fundamentals', title: 'Access Control Lists', bullets: ['ACLs filter traffic based on source/dest IP, protocol, port number', 'Standard ACLs (1-99): match on source IP only — place close to destination', 'Extended ACLs (100-199): match source, dest, protocol, port — place close to source', 'Implicit deny at end: traffic not matched by any rule is dropped'] },
-    { domain: '6.0 Automation & Programmability', title: 'SDN & Automation', bullets: ['SDN separates control plane (decisions) from data plane (forwarding)', 'REST APIs use HTTP methods: GET (read), POST (create), PUT (update), DELETE (remove)', 'JSON and XML are common data formats for network automation', 'Ansible, Puppet, Chef are configuration management tools'] },
+    { domain: '6.0 Automation & Programmability', versions: ['v1.1'], title: 'SDN & Automation', bullets: ['SDN separates control plane (decisions) from data plane (forwarding)', 'REST APIs use HTTP methods: GET (read), POST (create), PUT (update), DELETE (remove)', 'JSON and XML are common data formats for network automation', 'Ansible, Puppet, Chef are configuration management tools'] },
+    // CCNA v2.0 additions (new blueprint topics)
+    { domain: '3.0 IP Routing', versions: ['v2.0'], title: 'HSRP & VRRP', bullets: ['First hop redundancy protocols give hosts one virtual default-gateway IP shared by two or more routers', 'HSRP (Cisco): Active/Standby roles, default priority 100, preemption OFF by default, v1 virtual MAC 0000.0c07.acXX', 'VRRP (open standard): Master/Backup roles, default priority 100, preemption ON by default, virtual MAC 0000.5e00.01XX', 'Troubleshoot with "show standby brief" / "show vrrp brief": check state, priority, preempt and the virtual IP'] },
+    { domain: '4.0 Network Services and Security', versions: ['v2.0'], title: 'AAA: TACACS+ vs RADIUS', bullets: ['AAA = Authentication (who are you), Authorization (what can you do), Accounting (what did you do)', 'TACACS+ (Cisco): TCP 49, encrypts the whole payload, separates the three A\'s — preferred for device administration', 'RADIUS (open standard): UDP 1812/1813, encrypts only the password, combines authentication + authorization — common for 802.1X and VPN access', 'Keep a local fallback: "aaa authentication login default group tacacs+ local" uses local usernames if the server is unreachable'] },
+    { domain: '5.0 AI, and Network Operations and Management', versions: ['v2.0'], title: 'Agentic AI in Network Ops', bullets: ['Agentic AI plans and takes multi-step actions (query devices, correlate logs, propose or apply changes) instead of answering one prompt', 'Common uses: summarizing alarms and syslog, suggesting root causes, drafting configs, running read-only show commands', 'Keep a human in the loop: verify AI output with your own show commands before approving changes; give it least-privilege (read-only by default) access', 'Effective prompts are specific — device, symptom, scope and output format (e.g. "list interfaces on R1 with input errors > 0 as a table")'] },
+    { domain: '5.0 AI, and Network Operations and Management', versions: ['v2.0'], title: 'SNMP & Syslog', bullets: ['SNMP: the manager polls agents on UDP 161; agents send traps/informs to the manager on UDP 162; data lives in the MIB, addressed by OIDs', 'SNMPv3 adds authentication and encryption (authPriv); v1/v2c send community strings in plaintext', 'Syslog severities 0–7: Emergency, Alert, Critical, Error, Warning, Notification, Informational, Debugging — lower number = more severe', 'Message format: %FACILITY-SEVERITY-MNEMONIC (e.g. %LINK-3-UPDOWN); "logging trap 4" sends severities 0 through 4 to the server'] },
+    { domain: '5.0 AI, and Network Operations and Management', versions: ['v2.0'], title: 'Ansible Basics', bullets: ['Agentless: connects to devices over SSH — nothing to install on routers/switches; push model from a control node', 'Inventory lists hosts and groups; playbooks are YAML files of plays → tasks → modules (e.g. cisco.ios.ios_command, cisco.ios.ios_config)', 'Idempotent: re-running a playbook only changes what differs from the desired state', 'Contrast: Puppet and Chef traditionally use agents and a pull model'] },
   ],
   'network-plus': [
     { domain: '1.0 Networking Concepts', title: 'IPv4 vs IPv6', bullets: ['IPv4: 32-bit, ~4.3 billion addresses, uses NAT to extend range', 'IPv6: 128-bit, written as 8 groups of 4 hex digits, :: shortens consecutive zeros', 'IPv6 has no broadcast — uses multicast and anycast instead', 'EUI-64 auto-generates IPv6 interface ID from MAC address'] },
@@ -36,6 +44,7 @@ const CONCEPTS = {
     { domain: '3.0 Security Architecture', title: 'Zero Trust', bullets: ['Never trust, always verify — no implicit trust based on network location', 'Microsegmentation: divide network into small zones, restrict lateral movement', 'MFA required for all access — even internal resources', 'Principle of least privilege: grant only permissions needed for the job'] },
     { domain: '4.0 Security Operations', title: 'Incident Response', bullets: ['NIST phases: Preparation → Detection → Containment → Eradication → Recovery → Lessons Learned', 'Chain of custody: document who handled evidence and when — critical for legal proceedings', 'SIEM: aggregates logs, correlates events, generates alerts', 'Forensics: order of volatility — capture RAM first (most volatile), then disk'] },
     { domain: '5.0 Security Program Management & Oversight', title: 'Frameworks & Compliance', bullets: ['NIST CSF: Identify, Protect, Detect, Respond, Recover', 'ISO 27001: international standard for information security management systems', 'PCI-DSS: required for organizations handling credit card data', 'GDPR: EU data protection law — breach notification within 72 hours'] },
+    { domain: '2.0 Threats, Vulnerabilities, and Attacks', versions: ['SY0-801'], title: 'AI Security Risks (V8)', bullets: ['Prompt injection: crafted input makes an AI system ignore its instructions or leak data — directly, or indirectly via documents/web pages it reads', 'Data poisoning: tampering with training or retrieval data to bias or backdoor a model', 'Model theft/extraction and sensitive-data leakage through model outputs', 'AI-enabled attacks: deepfake voice/video for social engineering and AI-written phishing at scale', 'Mitigations: input/output filtering, least-privilege tool access, human review, data provenance, monitoring'] },
   ]
 }
 
@@ -50,7 +59,10 @@ export default function StudyModePage() {
   const [bookmarked, setBookmarked] = useState({})
   const [bookmarkPending, setBookmarkPending] = useState(false)
 
-  const concepts = cert ? CONCEPTS[cert] : []
+  const { versionFor } = useExamVersions()
+  const versionId = cert ? versionFor(cert) : null
+  const conceptsFor = key => (CONCEPTS[key] ?? []).filter(c => !c.versions || c.versions.includes(versionFor(key)))
+  const concepts = cert ? conceptsFor(cert) : []
   const concept = concepts[conceptIndex % concepts.length]
 
   async function loadQuestion() {
@@ -63,7 +75,7 @@ export default function StudyModePage() {
       const res = await fetch('/api/generate-questions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cert, count: 1, topics: [concept.domain], difficulty: 'medium' })
+        body: JSON.stringify({ cert, count: 1, topics: [concept.domain], difficulty: 'medium', version: versionId })
       })
       const data = await res.json()
       if (data.questions?.[0]) setQuestion(data.questions[0])
@@ -116,7 +128,7 @@ export default function StudyModePage() {
               onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent-blue)'}
               onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}>
               <div style={{ color: 'var(--accent-blue)', fontSize: '24px', fontWeight: '700', marginBottom: '8px' }}>{label}</div>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{CONCEPTS[key].length} concept cards</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{conceptsFor(key).length} concept cards</div>
             </div>
           ))}
         </div>
@@ -137,7 +149,7 @@ export default function StudyModePage() {
         </div>
       </div>
 
-      <div style={{ color: 'var(--accent-blue)', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>{concept.domain}</div>
+      <div style={{ color: 'var(--accent-blue)', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>{mapTopic(cert, versionId, concept.domain) ?? concept.domain}</div>
 
       {phase === 'concept' && (
         <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '28px', marginBottom: '16px' }}>

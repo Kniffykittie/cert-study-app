@@ -2,32 +2,14 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { objectivesFor } from '@/data/examObjectives'
+import { EXAM_VERSIONS, domainKeys, sourceTopics, weightOf, getVersion } from '@/data/examVersions'
+import { useExamVersions } from '@/lib/useExamVersions'
 
-const CERTS = {
-  ccna: [
-    '1.0 Network Fundamentals', '2.0 Network Access', '3.0 IP Connectivity',
-    '4.0 IP Services', '5.0 Security Fundamentals', '6.0 Automation & Programmability'
-  ],
-  'network-plus': [
-    '1.0 Networking Concepts', '2.0 Network Implementation', '3.0 Network Operations',
-    '4.0 Network Security', '5.0 Network Troubleshooting'
-  ],
-  'security-plus': [
-    '1.0 General Security Concepts', '2.0 Threats, Vulnerabilities & Mitigations',
-    '3.0 Security Architecture', '4.0 Security Operations', '5.0 Security Program Management & Oversight'
-  ],
-}
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
 
-// Official domain weights (%) — used to compute weight-proportional coverage targets
-const DOMAIN_WEIGHTS = {
-  ccna: { '1.0 Network Fundamentals': 20, '2.0 Network Access': 20, '3.0 IP Connectivity': 25, '4.0 IP Services': 10, '5.0 Security Fundamentals': 15, '6.0 Automation & Programmability': 10 },
-  'network-plus': { '1.0 Networking Concepts': 23, '2.0 Network Implementation': 20, '3.0 Network Operations': 19, '4.0 Network Security': 14, '5.0 Network Troubleshooting': 24 },
-  'security-plus': { '1.0 General Security Concepts': 12, '2.0 Threats, Vulnerabilities & Mitigations': 22, '3.0 Security Architecture': 18, '4.0 Security Operations': 28, '5.0 Security Program Management & Oversight': 20 },
-}
 // Weighted coverage target per domain: heavier domains get proportionally more (matches real-exam distribution)
-function targetFor(cert, domain) {
-  const w = DOMAIN_WEIGHTS[cert]?.[domain] ?? 15
+function targetFor(cert, domain, versionId) {
+  const w = weightOf(cert, versionId, domain) ?? 15
   return Math.max(12, Math.round(w * 1.2))
 }
 
@@ -36,11 +18,22 @@ const TYPE_LABELS = { mc: 'Multiple choice', multi: 'Multi-select', ordering: 'O
 const OWNER_EMAIL = 'sethproper40@yahoo.com'
 
 export default function TemplatesPage() {
+  const { versionFor } = useExamVersions()
+  // Domains of each cert's selected blueprint; template rows stored under older names are folded in
+  const CERTS = Object.fromEntries(Object.keys(EXAM_VERSIONS).map(c => [c, domainKeys(c, versionFor(c))]))
+  const cnt = (cert, domain, diff) => sourceTopics(cert, versionFor(cert), domain).reduce((acc, t) => {
+    const x = counts[`${cert}||${t}||${diff}`]
+    if (x) { acc.total += x.total; acc.active += x.active }
+    return acc
+  }, { total: 0, active: 0 })
+  const coveredFor = (cert, domain) => new Set(sourceTopics(cert, versionFor(cert), domain).flatMap(t => [...(subCoverage[`${cert}||${t}`] ?? [])]))
   const [counts, setCounts] = useState({})
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(null)
   const [selectedCert, setSelectedCert] = useState('ccna')
-  const [selectedDomain, setSelectedDomain] = useState(CERTS['ccna'][0])
+  const [pickedDomain, setSelectedDomain] = useState(CERTS['ccna'][0])
+  // The saved blueprint may load after first render — fall back to its first domain if the pick isn't in it
+  const selectedDomain = CERTS[selectedCert]?.includes(pickedDomain) ? pickedDomain : CERTS[selectedCert]?.[0]
   const [selectedDifficulty, setSelectedDifficulty] = useState('hard')
   const [genCount, setGenCount] = useState(10)
   const [lastResult, setLastResult] = useState(null)
@@ -51,6 +44,7 @@ export default function TemplatesPage() {
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => { loadCounts(); checkOwner() }, [])
+
 
   async function checkOwner() {
     const supabase = createClient()
@@ -89,7 +83,7 @@ export default function TemplatesPage() {
 
   // active count per cert+domain (summed across difficulties) for coverage targets
   function domainActive(cert, domain) {
-    return ['easy', 'medium', 'hard'].reduce((s, d) => s + (counts[`${cert}||${domain}||${d}`]?.active ?? 0), 0)
+    return ['easy', 'medium', 'hard'].reduce((s, d) => s + cnt(cert, domain, d).active, 0)
   }
 
   async function confirmDelete() {
@@ -178,9 +172,9 @@ export default function TemplatesPage() {
                 <div key={d} onClick={() => setSelectedDomain(d)}
                   style={{ padding: '8px 12px', backgroundColor: selectedDomain === d ? 'rgba(0,128,255,0.1)' : 'var(--background)', border: `1px solid ${selectedDomain === d ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '6px', color: selectedDomain === d ? 'var(--accent-blue)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer', fontWeight: selectedDomain === d ? '600' : '400' }}>
                   {d}
-                  {counts[`${selectedCert}||${d}||${selectedDifficulty}`] && (
+                  {cnt(selectedCert, d, selectedDifficulty).total > 0 && (
                     <span style={{ marginLeft: '8px', color: 'var(--success)', fontSize: '11px' }}>
-                      {counts[`${selectedCert}||${d}||${selectedDifficulty}`].active} active
+                      {cnt(selectedCert, d, selectedDifficulty).active} active
                     </span>
                   )}
                 </div>
@@ -223,7 +217,7 @@ export default function TemplatesPage() {
         {(() => {
           const objs = objectivesFor(selectedCert, selectedDomain)
           if (!objs.length) return null
-          const covered = subCoverage[`${selectedCert}||${selectedDomain}`] || new Set()
+          const covered = coveredFor(selectedCert, selectedDomain)
           const nCov = objs.filter(o => covered.has(o.id)).length
           return (
             <div style={{ marginTop: '20px', borderTop: '1px solid var(--border)', paddingTop: '16px' }}>
@@ -237,7 +231,7 @@ export default function TemplatesPage() {
                   return (
                     <div key={o.id} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '12px' }}>
                       <span style={{ color: has ? 'var(--success)' : 'var(--text-secondary)', flexShrink: 0, fontWeight: '700', minWidth: '30px' }}>{has ? '✓' : '○'} {o.id}</span>
-                      <span style={{ color: has ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{o.title}</span>
+                      <span style={{ color: has ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{o.title}{o.provisional && <span style={{ color: 'var(--warning)', marginLeft: '6px' }}>(provisional)</span>}</span>
                     </div>
                   )
                 })}
@@ -285,7 +279,7 @@ export default function TemplatesPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {CERTS[cert].map(domain => {
                   const active = domainActive(cert, domain)
-                  const target = targetFor(cert, domain)
+                  const target = targetFor(cert, domain, versionFor(cert))
                   const pct = Math.min(100, Math.round((active / target) * 100))
                   const met = active >= target
                   const barColor = met ? 'var(--success)' : active >= target * 0.5 ? 'var(--warning)' : 'var(--error)'
@@ -314,7 +308,7 @@ export default function TemplatesPage() {
             {Object.keys(CERTS).map(cert => (
               <button key={cert} onClick={() => setDeleteTarget(cert)}
                 style={{ backgroundColor: 'var(--background)', border: '1px solid var(--error-border)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', color: 'var(--error)', cursor: 'pointer', fontWeight: '600' }}>
-                Delete {CERT_LABELS[cert]} ({['easy', 'medium', 'hard'].reduce((s, d) => s + CERTS[cert].reduce((ss, dm) => ss + (counts[`${cert}||${dm}||${d}`]?.total ?? 0), 0), 0)})
+                Delete {CERT_LABELS[cert]} ({['easy', 'medium', 'hard'].reduce((s, d) => s + CERTS[cert].reduce((ss, dm) => ss + cnt(cert, dm, d).total, 0), 0)})
               </button>
             ))}
             <button onClick={() => setDeleteTarget('all')}
@@ -332,7 +326,7 @@ export default function TemplatesPage() {
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>⚠️</div>
             <h2 style={{ color: 'var(--error)', fontSize: '18px', fontWeight: '700', marginBottom: '8px' }}>Delete {deleteTarget === 'all' ? 'ALL templates' : `all ${CERT_LABELS[deleteTarget]} templates`}?</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6, marginBottom: '24px' }}>
-              This permanently removes {deleteTarget === 'all' ? totalAll : ['easy', 'medium', 'hard'].reduce((s, d) => s + CERTS[deleteTarget].reduce((ss, dm) => ss + (counts[`${deleteTarget}||${dm}||${d}`]?.total ?? 0), 0), 0)} templates. This cannot be undone. Your test history and stats stay intact.
+              This permanently removes {deleteTarget === 'all' ? totalAll : ['easy', 'medium', 'hard'].reduce((s, d) => s + CERTS[deleteTarget].reduce((ss, dm) => ss + cnt(deleteTarget, dm, d).total, 0), 0)} templates. This cannot be undone. Your test history and stats stay intact.
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button onClick={() => setDeleteTarget(null)} disabled={deleting}

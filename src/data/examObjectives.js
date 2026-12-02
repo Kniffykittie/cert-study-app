@@ -1,6 +1,8 @@
-// Official exam sub-objective lists — current versions:
-// CCNA 200-301 (v1.1), CompTIA Network+ N10-009, CompTIA Security+ SY0-701.
-// Keyed by cert → domain (matching question_templates.domain) → [{ id, title }].
+// Official exam sub-objective lists, keyed by cert → domain key → [{ id, title, provisional? }].
+// Domain keys match src/data/examVersions.js (and question_templates.domain), so one cert can hold
+// several blueprints side by side: CCNA v1.1 + v2.0, Network+ N10-009, Security+ SY0-701 + SY0-801.
+// `provisional: true` = topic confirmed in scope but the official number/wording wasn't available
+// (cisco.com/comptia.org PDFs couldn't be fetched, 2026-12-02) — replace when the PDFs are loaded.
 // Used to (a) target UNCOVERED sub-objectives during generation and (b) show coverage.
 
 export const EXAM_OBJECTIVES = {
@@ -69,6 +71,47 @@ export const EXAM_OBJECTIVES = {
       { id: '6.5', title: 'Characteristics of REST-based APIs (CRUD, HTTP verbs, data encoding)' },
       { id: '6.6', title: 'Configuration management mechanisms (Ansible, Terraform)' },
       { id: '6.7', title: 'Interpret JSON-encoded data' },
+    ],
+    // ── CCNA 200-301 v2.0 (from 2027-02-03). Numbered items confirmed from Cisco's v2.0 exam topics. ──
+    '1.0 Network Infrastructure and Connectivity': [
+      { id: '1.1', title: 'Diagnose interface and cable issues (copper/fiber, cable types, duplex and speed mismatch, errors)' },
+      { id: '1.2', title: 'Describe the role of hypervisors, virtual machines, and containers' },
+      { id: '1.6', title: 'Troubleshoot wired and wireless client connectivity' },
+      { id: '1.7', title: 'Troubleshoot DHCPv4 client, server, and relay on Cisco IOS devices' },
+      { id: '1.P1', title: 'IPv4 addressing and subnetting (configure, verify, private ranges)', provisional: true },
+      { id: '1.P2', title: 'IPv6 addressing, prefixes and address types (GUA, ULA, link-local, EUI-64)', provisional: true },
+      { id: '1.P3', title: 'Wireless principles (channels, SSID, RF, encryption)', provisional: true },
+      { id: '1.P4', title: 'Network components and topology architectures', provisional: true },
+    ],
+    '2.0 Switching and Network Access': [
+      { id: '2.1', title: 'Configure switch-to-switch and switch-to-router connectivity (L2/L3 physical interfaces, 802.1Q trunks, LACP EtherChannel, SVIs)' },
+      { id: '2.3', title: 'Validate network documentation using CDP and LLDP' },
+      { id: '2.4', title: 'Perform basic Layer 2/Layer 3 troubleshooting using show commands' },
+      { id: '2.P1', title: 'VLANs across multiple switches (access ports, native VLAN)', provisional: true },
+      { id: '2.P2', title: 'Rapid PVST+ spanning tree (root election, port roles/states, PortFast, BPDU guard)', provisional: true },
+      { id: '2.P3', title: 'Wireless architectures, AP modes and WLC management', provisional: true },
+    ],
+    '3.0 IP Routing': [
+      { id: '3.2', title: 'Troubleshoot IPv4 and IPv6 static routing (default, network, host, floating)' },
+      { id: '3.4', title: 'Interpret the operational status of first hop redundancy protocols (HSRP and VRRP)' },
+      { id: '3.P1', title: 'Interpret the routing table and how a router makes a forwarding decision (longest match, AD, metric)', provisional: true },
+      { id: '3.P2', title: 'Single-area OSPFv2 and OSPFv3 (neighbors, network types, router ID, DR/BDR)', provisional: true },
+    ],
+    '4.0 Network Services and Security': [
+      { id: '4.1', title: 'Configure local usernames and AAA client settings (TACACS+ and RADIUS) for device management' },
+      { id: '4.P1', title: 'NAT/PAT (static, dynamic, overload) — configure and verify', provisional: true },
+      { id: '4.P2', title: 'Access control lists (standard and extended IPv4)', provisional: true },
+      { id: '4.P3', title: 'Layer 2 security (port security, DHCP snooping, dynamic ARP inspection)', provisional: true },
+      { id: '4.P4', title: 'Network services (NTP, DNS, SSH remote access, TFTP/FTP)', provisional: true },
+      { id: '4.P5', title: 'Wireless and VPN security concepts (WPA2/WPA3, site-to-site and remote-access VPN)', provisional: true },
+    ],
+    '5.0 AI, and Network Operations and Management': [
+      { id: '5.1', title: 'Describe the role of agentic AI in network operations' },
+      { id: '5.2', title: 'Select an appropriate generative AI prompt for a network operations task' },
+      { id: '5.3', title: 'Compare network management approaches' },
+      { id: '5.4', title: 'Describe the function of SNMP in network operations' },
+      { id: '5.5', title: 'Use configuration management (Ansible) to execute commands' },
+      { id: '5.6', title: 'Interpret syslog message content, severity levels, and facilities' },
     ],
   },
   'network-plus': {
@@ -148,6 +191,18 @@ export const EXAM_OBJECTIVES = {
       { id: '5.6', title: 'Security awareness practices (phishing, anomalous behavior, user training, reporting/monitoring)' },
     ],
   },
+}
+
+// Security+ SY0-801 (V8, launched 2026-11-17): domains 1.0/3.0/4.0 keep their V7 keys and lists; the two
+// renamed domains carry the V7 objectives (provisional until the V8 PDF is loaded) plus V8's new AI-risk objective.
+{
+  const sec = EXAM_OBJECTIVES['security-plus']
+  const carry = items => items.map(o => ({ ...o, provisional: true }))
+  sec['2.0 Threats, Vulnerabilities, and Attacks'] = [
+    ...carry(sec['2.0 Threats, Vulnerabilities & Mitigations']),
+    { id: '2.AI', title: 'Explain the security risks associated with artificial intelligence (prompt injection, data poisoning, model theft, AI-enabled attacks)', provisional: true },
+  ]
+  sec['5.0 Security Program Management and Oversight'] = carry(sec['5.0 Security Program Management & Oversight'])
 }
 
 export function objectivesFor(cert, domain) {

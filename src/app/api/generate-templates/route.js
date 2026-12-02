@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 import { objectivesFor } from '@/data/examObjectives'
+import { versionOfDomain, sourceTopics, getVersion } from '@/data/examVersions'
 
 const client = new Anthropic()
 
@@ -66,6 +67,10 @@ export async function POST(req) {
   try {
     const { cert, domain, difficulty = 'hard', count = 10 } = await req.json()
     if (!cert || !domain) return Response.json({ error: 'cert and domain required' }, { status: 400 })
+    const blueprint = versionOfDomain(cert, domain)
+    if (!blueprint) return Response.json({ error: 'Unknown domain for this cert' }, { status: 400 })
+    // Dedup against templates written for this domain under any blueprint (e.g. v1.1 names absorbed by v2.0)
+    const domainAliases = sourceTopics(cert, blueprint, domain)
 
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -79,7 +84,7 @@ export async function POST(req) {
       .from('question_templates')
       .select('question_template, sub_objective')
       .eq('cert', cert)
-      .eq('domain', domain)
+      .in('domain', domainAliases)
       .eq('is_retired', false)
 
     const existingList = (existing ?? []).map((t, i) => `${i + 1}. ${t.question_template}`)
@@ -131,7 +136,7 @@ Prioritize the [NOT YET COVERED] sub-objectives so the bank spans the whole doma
 - Do NOT write multi-artifact incident investigations with registry dumps and hex payloads — that is CySA+ style, not Security+. At most 1 per batch may include a short log excerpt.`,
     }
 
-    const prompt = `Generate exactly ${count} question TEMPLATES for ${cert.toUpperCase()} certification, domain: "${domain}", difficulty: ${difficulty}.${existingSection}
+    const prompt = `Generate exactly ${count} question TEMPLATES for ${cert.toUpperCase()} certification (exam blueprint: ${getVersion(cert, blueprint)?.label}), domain: "${domain}", difficulty: ${difficulty}.${existingSection}
 
 ${styleGuides[cert] ?? ''}
 ${objectiveSection}
