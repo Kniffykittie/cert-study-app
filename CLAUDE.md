@@ -805,8 +805,8 @@ src/
 ## Cost Reference (Anthropic API)
 - ~$0.003–$0.005 per question generated
 - ~$0.015–$0.025 per template generated (larger prompt)
-- 161 active templates ≈ ~$3–4 total cost to date
-- Filling all domains to 20–25 templates each ≈ ~$8–10 total
+- 161 active templates were generated via the API (≈ ~$3–4); a further 328 easy/medium templates (Phases 144–159) were written in Claude Code sessions with no API cost
+- Active pool after Phase 159: 494 templates (CCNA 164 incl. 18 live CLI, Network+ 164, Security+ 166); every v2.0 / N10-009 / SY0-801 domain now has easy, medium, and hard items
 
 ---
 
