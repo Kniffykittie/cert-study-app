@@ -74,6 +74,9 @@ const PHRASE_RULES = [
   [/^switchport\s+mode\s+tr(u(nk?)?)?$/, 'switchport mode trunk'],
   [/^switchport\s+acc(e(ss?)?)?\s+vlan\s+/, 'switchport access vlan '],
   [/^switchport\s+tr(u(nk?)?)?\s+/, 'switchport trunk '],
+  [/^ip\s+help(e(r(-(a(d(d(r(e(ss?)?)?)?)?)?)?)?)?)?\s+/, 'ip helper-address '],
+  [/^spe(ed?)?\s+/, 'speed '],
+  [/^dup(l(ex?)?)?\s+/, 'duplex '],
   [/^desc(r(i(p(t(ion?)?)?)?)?)?\s+/, 'description '],
   [/^host(n(a(me?)?)?)?\s+/, 'hostname '],
 ]
