@@ -70,10 +70,13 @@ const PHRASE_RULES = [
   [/^int(er(f(ace?)?)?)?\s+/, 'interface '],
   [/^ip\s+add(r(ess?)?)?\s+/, 'ip address '],
   [/^no\s+ip\s+add(r(ess?)?)?/, 'no ip address'],
+  [/^sw(i(t(c(h(p(o(rt?)?)?)?)?)?)?)?\s+/, 'switchport '],
   [/^switchport\s+mode\s+acc(e(ss?)?)?$/, 'switchport mode access'],
   [/^switchport\s+mode\s+tr(u(nk?)?)?$/, 'switchport mode trunk'],
   [/^switchport\s+acc(e(ss?)?)?\s+vlan\s+/, 'switchport access vlan '],
   [/^switchport\s+tr(u(nk?)?)?\s+/, 'switchport trunk '],
+  [/^switchport\s+trunk\s+nat(i(ve?)?)?\s+/, 'switchport trunk native '],
+  [/^switchport\s+trunk\s+all(o(w(ed?)?)?)?\s+/, 'switchport trunk allowed '],
   [/^ip\s+help(e(r(-(a(d(d(r(e(ss?)?)?)?)?)?)?)?)?)?\s+/, 'ip helper-address '],
   [/^spe(ed?)?\s+/, 'speed '],
   [/^dup(l(ex?)?)?\s+/, 'duplex '],
@@ -84,8 +87,13 @@ const PHRASE_RULES = [
 export function normalizeCommand(line) {
   let s = (line || '').toLowerCase().trim().replace(/\s+/g, ' ')
   if (!s) return ''
-  for (const [rx, repl] of PHRASE_RULES) {
-    if (rx.test(s)) { s = s.replace(rx, repl); break }
+  // Apply expansions until stable so stacked shorthand works ("sw mode acc" → "switchport mode access")
+  for (let pass = 0; pass < 4; pass++) {
+    const before = s
+    for (const [rx, repl] of PHRASE_RULES) {
+      if (rx.test(s)) s = s.replace(rx, repl)
+    }
+    if (s === before) break
   }
   s = canonicalizeInterfaces(s)
   return s.trim()

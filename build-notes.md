@@ -3458,6 +3458,11 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 145 — CLI engine: stacked IOS shorthand (`sw mode acc`, `sw tr nat vlan 99`) — Complete
+- `normalizeCommand` now applies PHRASE_RULES repeatedly until the line stops changing (max 4 passes) instead of stopping at the first matching rule, so stacked abbreviations expand fully. Added rules: `sw`/`swi`/… → `switchport`, `switchport trunk nat…` → `native`, `switchport trunk all…` → `allowed`.
+- Verified: existing expansions unchanged (en, conf t, int g0/1, ip add, no shut, ip helper, spe, dup, vlan N, description/hostname); both CCNA v2.0 question batches still validate; `sw mode acc` / `sw acc vlan 20` / `sw tr native vlan 99` / `interface range gi0/1-2` now accepted.
+- Domain 2.0 (Switching and Network Access) question batch is in review — logged in the next phase once inserted.
+
 ### Phase 144 — Question bank: CCNA v2.0 domain 1.0 batch (15 templates) + IOS abbreviations — Complete
 - **Written in a Claude Code session (not the app button) and inserted live** into `question_templates` for `1.0 Network Infrastructure and Connectivity` (CCNA v2.0): 9 easy + 6 medium; 11 MC (3 with exhibits: show interfaces CRC counters, Windows ipconfig APIPA, router DHCP-relay config), 1 choose-two, 1 ordering (DORA), 2 live CLI (DHCP relay, speed/duplex). Every item tagged with a v2.0 `sub_objective` (1.1, 1.2, 1.6, 1.7, 1.P1, 1.P2, 1.P3).
 - **Research basis:** Cisco's exam page — formats are multiple choice (single/multi with "choose N"), drag-and-drop, and performance-based lab items (sims/testlets retired); v2.0 shifts objectives from "describe" to "troubleshoot", so medium items lean on device output.
