@@ -3458,10 +3458,15 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 146 — Question bank: CCNA v2.0 domain 2.0 batch (18 templates) — Complete
+- **Inserted live** into `question_templates` for `2.0 Switching and Network Access` (CCNA v2.0): 10 easy + 8 medium; 13 MC (6 with exhibits: `show interfaces trunk`, `show cdp neighbors`, `show ip interface brief` SVI up/down, `show etherchannel summary` suspended member, voice-VLAN port config, `show vlan brief` missing trunk port), 1 matching (lightweight AP modes), 4 live CLI (create + name VLAN, static access port, 802.1Q trunk with native + allowed list, LACP EtherChannel via `interface range`). Sub-objectives 2.1, 2.3, 2.4, 2.P1, 2.P2, 2.P3.
+- **Triple check:** validator over all 59 filled variations (placeholders, 4 options + explanations, keys scored, CLI solvable and rejected without mode navigation); SQL overlap screen vs live CCNA pool (max Jaccard 0.37); blind reviewer solve matched every key — fixes applied: answer-length tells removed (CDP, EtherChannel, voice VLAN), native-VLAN mismatch + EtherChannel CLI relabelled easy, PVID-inconsistent + "(or is not active)" + VTP caveat + nonegotiate note added, arguable routed-port distractor replaced, `show vlan brief` exhibit made realistic (VLAN 1 port list + 1002–1005 rows).
+- Read-back verified: 18 rows, every row has a `sub_objective`, no MC without a key, no CLI without a goal.
+
 ### Phase 145 — CLI engine: stacked IOS shorthand (`sw mode acc`, `sw tr nat vlan 99`) — Complete
 - `normalizeCommand` now applies PHRASE_RULES repeatedly until the line stops changing (max 4 passes) instead of stopping at the first matching rule, so stacked abbreviations expand fully. Added rules: `sw`/`swi`/… → `switchport`, `switchport trunk nat…` → `native`, `switchport trunk all…` → `allowed`.
 - Verified: existing expansions unchanged (en, conf t, int g0/1, ip add, no shut, ip helper, spe, dup, vlan N, description/hostname); both CCNA v2.0 question batches still validate; `sw mode acc` / `sw acc vlan 20` / `sw tr native vlan 99` / `interface range gi0/1-2` now accepted.
-- Domain 2.0 (Switching and Network Access) question batch is in review — logged in the next phase once inserted.
+- Domain 2.0 (Switching and Network Access) question batch logged in Phase 146.
 
 ### Phase 144 — Question bank: CCNA v2.0 domain 1.0 batch (15 templates) + IOS abbreviations — Complete
 - **Written in a Claude Code session (not the app button) and inserted live** into `question_templates` for `1.0 Network Infrastructure and Connectivity` (CCNA v2.0): 9 easy + 6 medium; 11 MC (3 with exhibits: show interfaces CRC counters, Windows ipconfig APIPA, router DHCP-relay config), 1 choose-two, 1 ordering (DORA), 2 live CLI (DHCP relay, speed/duplex). Every item tagged with a v2.0 `sub_objective` (1.1, 1.2, 1.6, 1.7, 1.P1, 1.P2, 1.P3).
