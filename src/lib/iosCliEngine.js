@@ -50,6 +50,8 @@ function canonicalizeInterfaces(str) {
   return str.replace(/\b([a-z]+)\s*(\d[\d/.]*)\b/g, (m, letters, num, offset) => {
     // A line that starts with "vlan N" is the global-config VLAN command, not an interface name
     if (offset === 0 && /^vl(an)?$/.test(letters)) return m
+    // Hex inside an IPv6 address (2001:db8:fa1::) is not an interface name
+    if (str[offset - 1] === ':' || str[offset + m.length] === ':') return m
     for (const [rx, canon] of IF_TYPES) {
       if (rx.test(letters)) return `${canon}${num}`
     }
@@ -80,6 +82,15 @@ const PHRASE_RULES = [
   [/^ip\s+help(e(r(-(a(d(d(r(e(ss?)?)?)?)?)?)?)?)?)?\s+/, 'ip helper-address '],
   [/^spe(ed?)?\s+/, 'speed '],
   [/^dup(l(ex?)?)?\s+/, 'duplex '],
+  [/^ip\s+ro(u(te?)?)?\s+/, 'ip route '],
+  [/^ipv6\s+ro(u(te?)?)?\s+/, 'ipv6 route '],
+  [/^ipv6\s+uni(c(a(s(t(-(r(o(u(t(i(ng?)?)?)?)?)?)?)?)?)?)?)?$/, 'ipv6 unicast-routing'],
+  [/^ro(u(t(er?)?)?)?\s+os(pf?)?\s+/, 'router ospf '],
+  [/^net(w(o(rk?)?)?)?\s+/, 'network '],
+  [/^(network \S+ \S+) a(r(ea?)?)?\s+/, '$1 area '],
+  [/^stan(d(by?)?)?\s+/, 'standby '],
+  [/^(standby \d+) pri(o(r(i(ty?)?)?)?)?\s+/, '$1 priority '],
+  [/^(standby \d+) pre(e(m(pt?)?)?)?$/, '$1 preempt'],
   [/^desc(r(i(p(t(ion?)?)?)?)?)?\s+/, 'description '],
   [/^host(n(a(me?)?)?)?\s+/, 'hostname '],
 ]
