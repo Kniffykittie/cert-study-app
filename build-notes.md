@@ -991,6 +991,17 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
+### 💬 Exam blueprint versions (CCNA v2.0, Security+ V8, Network+ N10-010) — Discussed 2026-12-02, awaiting user decision
+- **CCNA 200-301 v2.0** — official (Cisco v2.0 exam topics PDF): v1.1 last day 2027-02-02, v2.0 from 2027-02-03. 5 domains: 1.0 Network Infrastructure and Connectivity 25%, 2.0 Switching and Network Access 25%, 3.0 IP Routing 20%, 4.0 Network Services and Security 20%, 5.0 AI, and Network Operations and Management 10%. More troubleshoot-style objectives. App currently models v1.1 (6 domains).
+- **Security+ SY0-801 (V8)** — launched 2026-11-17 (comptia.org V8 page). General Security Concepts 16%, Threats, Vulnerabilities, and Attacks 24%, Security Architecture 19%, Security Operations 27%, Security Program Management and Oversight 14%; new AI-risk objective. V7 (SY0-701) retirement reported as 2027-06-11 (third-party, unverified). App currently models V7.
+- **Network+ N10-010** — draft only, no official date/weights; keep N10-009 until CompTIA publishes.
+- Proposed design: per-cert exam VERSION (not merged domain lists) — version-specific domain names + weights + sub-objectives in one shared module; old→new domain mapping so existing templates + topic_performance carry over; user picks target version per cert (default from exam date). Domain lists are currently duplicated across ~8 files (cert pages, study hub, home, test page, generate-questions, examObjectives.js, templates, cert-guide) — centralize first.
+- Official objective PDFs could not be fetched (session network blocks cisco.com/comptia.org; user declined a new environment) — user may upload the PDFs.
+- Related: user wants more live CLI (type-the-commands) questions — the `cli` question type + `iosCliEngine` already exist (Phase log), only 1 CLI template is live. CLI engine is Cisco IOS only; Windows/Linux command PBQs for Net+/Sec+ would be a new feature.
+- Template generation via Claude Code session (not the app button) approved: go straight live, triple-checked (independent answer-key review + duplicate check), tag `sub_objective`, fill easy/medium gaps (pool is ~97% hard as of 2026-12-02).
+
+---
+
 ### ⚠️ Open findings from the Phase 141/142 audits — not fixed yet
 - (Signup bypass, SECURITY DEFINER RPC checks, practice jump-back, flashcard reads → fixed in Phase 142.)
 - **USER ACTION:** turn OFF "Allow new users to sign up" in Supabase Auth — the server-side invite route (Phase 142) only closes the hole once public signup is disabled.
