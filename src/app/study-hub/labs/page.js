@@ -50,14 +50,15 @@ export default function LabsPage() {
           return (
             <div
               key={set.id}
+              className="m-pad"
               onClick={() => router.push(`/study-hub/labs/${set.id}`)}
               style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px', cursor: 'pointer', transition: 'border-color 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.borderColor = set.color}
               onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-                <div style={{ flex: 1, minWidth: '200px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
                     <span style={{ backgroundColor: set.color + '22', color: set.color, border: `1px solid ${set.color}44`, borderRadius: '6px', padding: '2px 10px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.05em' }}>
                       {set.cert.toUpperCase()}
                     </span>
@@ -76,7 +77,6 @@ export default function LabsPage() {
                   {[
                     { label: 'Labs', value: set.labs.length },
                     { label: 'Est. Time', value: `~${Math.round(totalMins / 60)}h` },
-                    { label: 'Software', value: set.software },
                   ].map(stat => (
                     <div key={stat.label} style={{ textAlign: 'center' }}>
                       <div style={{ color: 'var(--text-primary)', fontSize: '18px', fontWeight: '700' }}>{stat.value}</div>
@@ -85,6 +85,11 @@ export default function LabsPage() {
                   ))}
                 </div>
               </div>
+              {set.software && (
+                <div style={{ marginTop: '12px', color: 'var(--text-secondary)', fontSize: '12px' }}>
+                  🖥️ Software: <span style={{ color: 'var(--text-primary)', fontWeight: '600' }}>{set.software}</span>
+                </div>
+              )}
               {set.tip && (
                 <div style={{ marginTop: '14px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', gap: '8px' }}>
                   <span style={{ color: 'var(--accent-blue)', flexShrink: 0 }}>💡</span>

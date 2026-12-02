@@ -47,7 +47,9 @@ const IF_TYPES = [
 
 function canonicalizeInterfaces(str) {
   // match a letter-run immediately followed by a digit (e.g. gi0/0, g0/0, fa0/1, vlan10)
-  return str.replace(/\b([a-z]+)\s*(\d[\d/.]*)\b/g, (m, letters, num) => {
+  return str.replace(/\b([a-z]+)\s*(\d[\d/.]*)\b/g, (m, letters, num, offset) => {
+    // A line that starts with "vlan N" is the global-config VLAN command, not an interface name
+    if (offset === 0 && /^vl(an)?$/.test(letters)) return m
     for (const [rx, canon] of IF_TYPES) {
       if (rx.test(letters)) return `${canon}${num}`
     }
@@ -149,7 +151,7 @@ export function runCli(payload, lines) {
         if (!satisfied[rightMode.i]) satisfied[rightMode.i] = true
         steps.push({ raw, prompt: promptBefore, status: 'ok', error: null })
       } else {
-        steps.push({ raw, prompt: promptBefore, status: 'error', error: `% Invalid input — this command belongs in ${hits[0].g.mode.replace('_', ' ')} mode.` })
+        steps.push({ raw, prompt: promptBefore, status: 'error', error: `% Invalid input — this command belongs in ${(hits[0].g.mode || 'another').replace('_', ' ')} mode.` })
       }
     }
   }

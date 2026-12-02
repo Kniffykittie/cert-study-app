@@ -109,3 +109,40 @@ body {
   color: var(--text-primary);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* Shared phone layout helpers. Inline styles can't hold media queries, so
+   grids/rows opt in via these classes instead of each page re-declaring them. */
+[style*="display: grid"] > *, [style*="display:grid"] > * { min-width: 0; }
+.m-only { display: none !important; }
+
+@media (max-width: 768px) {
+  main { min-width: 0; overflow-wrap: break-word; }
+  .m-stack { grid-template-columns: minmax(0, 1fr) !important; }
+  .m-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .m-wrap { flex-wrap: wrap !important; }
+  .m-col { flex-direction: column !important; align-items: stretch !important; }
+  .m-2up { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; }
+  .m-tight th, .m-tight td { padding: 8px 10px !important; }
+  /* Reference-style tables: each row becomes a mini card, last (description) cell on its own line */
+  .m-cards thead { display: none; }
+  .m-cards tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .m-cards td { padding: 0 !important; border: none !important; }
+  .m-cards td:first-child { font-weight: 700; }
+  .m-cards td:last-child { flex-basis: 100%; }
+  .m-only { display: block !important; }
+  .m-hide { display: none !important; }
+  /* Secondary floating buttons stack above the chat bubble (which sits at 84px on phones) */
+  .m-fab-2 { bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important; right: 28px !important; }
+  .m-fab-panel { left: 12px !important; right: 12px !important; width: auto !important; bottom: calc(204px + env(safe-area-inset-bottom, 0px)) !important; max-height: calc(100dvh - 280px) !important; }
+  .m-pad { padding: 16px !important; }
+  .m-full { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+
+  /* Floor for tiny inline font sizes (CLAUDE.md: nothing under 12px on mobile) */
+  [style*="font-size: 8px;"], [style*="font-size:8px;"], [style$="font-size:8px"],
+  [style*="font-size: 9px;"], [style*="font-size:9px;"], [style$="font-size:9px"],
+  [style*="font-size: 10px;"], [style*="font-size:10px;"], [style$="font-size:10px"],
+  [style*="font-size: 10.5px;"], [style*="font-size:10.5px;"], [style$="font-size:10.5px"],
+  [style*="font-size: 11px;"], [style*="font-size:11px;"], [style$="font-size:11px"],
+  [style*="font-size: 11.5px;"], [style*="font-size:11.5px;"], [style$="font-size:11.5px"] {
+    font-size: 12px !important;
+  }
+}

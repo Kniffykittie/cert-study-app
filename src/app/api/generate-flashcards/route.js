@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 
 const client = new Anthropic()
 
+export const maxDuration = 120
+
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'CompTIA Network+', 'security-plus': 'CompTIA Security+' }
 
 const CARD_TOPICS = {
@@ -62,22 +64,32 @@ Rules:
 - No duplicates of existing cards listed above
 - All technical details must be accurate`
 
-  const message = await client.messages.create({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 16000,
-    messages: [{ role: 'user', content: prompt }]
-  })
-
-  let text = message.content[0].text.trim()
+  let text
+  try {
+    const message = await client.messages.create({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 16000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+    text = (message.content[0]?.text ?? '').trim()
+  } catch (e) {
+    return Response.json({ error: `AI request failed: ${e.message ?? 'unknown error'}` }, { status: 502 })
+  }
   text = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim()
 
   let cards
   try {
     cards = JSON.parse(text)
   } catch {
-    const lastBrace = text.lastIndexOf('}')
-    cards = JSON.parse(text.slice(0, lastBrace + 1) + ']')
+    try {
+      // Truncated response: keep every complete card up to the last closing brace
+      const lastBrace = text.lastIndexOf('}')
+      cards = JSON.parse(text.slice(0, lastBrace + 1) + ']')
+    } catch {
+      return Response.json({ error: 'AI returned malformed cards — try again' }, { status: 502 })
+    }
   }
+  if (!Array.isArray(cards)) return Response.json({ error: 'AI returned an unexpected format — try again' }, { status: 502 })
 
   // Insert new cards into the shared deck (user_id = owner for traceability)
   const rows = cards.map(c => ({

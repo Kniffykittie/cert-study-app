@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import ThemePicker from '@/components/ThemePicker'
+import { LIFE_HUB_ENABLED } from '@/lib/features'
 
 const OWNER_EMAIL = 'sethproper40@yahoo.com'
 const PIN_SESSION_KEY = 'ownerPinExpiry'
@@ -48,7 +49,7 @@ function defaultTimeFor(item, wakeTime, bedtime) {
 
 // base = 'wake' | 'bed' | 'workout' ; offset in minutes from that anchor.
 // The Edge Function uses these exact offsets — keep in sync.
-const NOTIF_TYPES = [
+const NOTIF_TYPES_ALL = [
   {
     group: 'DAILY BRIEFS',
     items: [
@@ -80,6 +81,11 @@ const NOTIF_TYPES = [
     ],
   },
 ]
+
+const STUDY_NOTIF_KEYS = ['study_streak']
+const NOTIF_TYPES = LIFE_HUB_ENABLED
+  ? NOTIF_TYPES_ALL
+  : NOTIF_TYPES_ALL.map(g => ({ ...g, items: g.items.filter(i => STUDY_NOTIF_KEYS.includes(i.key)) })).filter(g => g.items.length)
 
 function SettingsPageInner() {
   const router = useRouter()
@@ -537,8 +543,11 @@ function SettingsPageInner() {
 
   function daysUntil(dateStr) {
     if (!dateStr) return null
-    const diff = new Date(dateStr) - new Date()
-    return Math.ceil(diff / (1000 * 60 * 60 * 24))
+    // 'YYYY-MM-DD' alone parses as UTC midnight; compare local calendar days instead
+    const exam = new Date(`${String(dateStr).slice(0, 10)}T00:00:00`)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return Math.round((exam - today) / (1000 * 60 * 60 * 24))
   }
 
   // 2FA handlers
@@ -1077,6 +1086,7 @@ function SettingsPageInner() {
               </div>
             </div>
 
+            {LIFE_HUB_ENABLED && (<>
             <div style={{ paddingTop: '16px', borderTop: '1px solid var(--border)', marginBottom: '20px' }}>
               <div style={{ color: 'var(--text-secondary)', fontSize: '11px', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '10px' }}>Workouts</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1165,6 +1175,7 @@ function SettingsPageInner() {
                 </div>
               </div>
             </div>
+            </>)}
           </div>
         )}
 
@@ -1446,7 +1457,7 @@ function SettingsPageInner() {
             )}
 
             {/* Connected Apps */}
-            {showHealthSection && (
+            {LIFE_HUB_ENABLED && showHealthSection && (
               <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px' }}>
                 <h2 style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>Connected Apps</h2>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1581,7 +1592,11 @@ function SettingsPageInner() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                  <button onClick={() => { setShowEnrollModal(false); setEnrollQR(''); setEnrollSecret('') }}
+                  <button onClick={() => {
+                    // Drop the unverified factor so a retry doesn't collide on the same friendly name
+                    if (enrollFactorId) createClient().auth.mfa.unenroll({ factorId: enrollFactorId }).catch(() => {})
+                    setEnrollFactorId(null); setShowEnrollModal(false); setEnrollQR(''); setEnrollSecret('')
+                  }}
                     style={{ backgroundColor: 'transparent', border: '1px solid var(--border)', color: 'var(--text-secondary)', borderRadius: '8px', padding: '10px 20px', fontSize: '13px', cursor: 'pointer' }}>Cancel</button>
                   <button onClick={() => { setEnrollStep(2); setEnrollCode(''); setEnrollError('') }}
                     style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#fff', borderRadius: '8px', padding: '10px 20px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>

@@ -41,11 +41,24 @@ export async function PATCH(req) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  await supabase
+  const { data: row } = await supabase
     .from('question_answers')
-    .update({ learned_at: new Date().toISOString() })
+    .select('question_text, cert')
     .eq('id', id)
     .eq('user_id', user.id)
+    .maybeSingle()
+  if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  // GET dedupes by question text, so every earlier miss of the same question must be cleared too
+  const { error } = await supabase
+    .from('question_answers')
+    .update({ learned_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+    .eq('cert', row.cert)
+    .eq('question_text', row.question_text)
+    .eq('is_correct', false)
+    .is('learned_at', null)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ ok: true })
 }

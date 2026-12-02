@@ -217,6 +217,7 @@ export default function FloatingReferencePanel({ cert }) {
       <button
         onClick={() => setOpen(o => !o)}
         title="Reference Sheet"
+        className="m-fab-2"
         style={{
           position: 'fixed', bottom: '132px', right: '20px', zIndex: 400,
           width: '44px', height: '44px', borderRadius: '50%',
@@ -230,7 +231,7 @@ export default function FloatingReferencePanel({ cert }) {
       </button>
 
       {open && (
-        <div style={{
+        <div className="m-fab-panel" style={{
           position: 'fixed', bottom: '184px', right: '20px', zIndex: 400,
           width: '380px', maxHeight: '500px',
           backgroundColor: 'var(--surface)', border: '1px solid var(--border)',

@@ -23,6 +23,8 @@ export async function POST(req) {
     .filter(m => VALID_ROLES.includes(m.role) && typeof m.content === 'string')
     .slice(-20)
     .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }))
+  // The window can open mid-conversation on an assistant turn; the API needs a user turn first
+  while (safeMessages.length && safeMessages[0].role !== 'user') safeMessages.shift()
 
   if (!safeMessages.length) return Response.json({ error: 'No valid messages provided' }, { status: 400 })
 

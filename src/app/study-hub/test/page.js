@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import BookmarkModal from '@/components/BookmarkModal'
 import QuestionExhibit from '@/components/QuestionExhibit'
+import QuestionText from '@/components/QuestionText'
 import AnswerArea from '@/components/study/AnswerArea'
 import { scoreAnswer, isAnswered } from '@/lib/scoreAnswer'
 import { showToast } from '@/components/Toast'
@@ -117,8 +118,9 @@ function ChatPanel({ cert, question, topic, options, isMobile, isOpen, onClose }
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userMsg, cert, topic, question, options })
       })
-      const data = await res.json()
-      setMessages(prev => [...prev, { role: 'assistant', text: data.reply }])
+      const data = await res.json().catch(() => ({}))
+      const text = res.ok && data.reply ? data.reply : (data.error || 'Something went wrong. Try again.')
+      setMessages(prev => [...prev, { role: 'assistant', text }])
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', text: 'Something went wrong. Try again.' }])
     }
@@ -205,17 +207,20 @@ function RealExam({ cert, questions, answers, setAnswers, current, setCurrent, s
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '12px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
             <h1 style={{ color: 'var(--accent-blue)', fontSize: '20px', fontWeight: '700' }}>{CERT_LABELS[cert]} Real Exam</h1>
             <span style={{ backgroundColor: 'rgba(204,0,0,0.15)', border: '1px solid var(--error-border)', color: 'var(--error)', fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '4px' }}>REAL EXAM</span>
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Question {current + 1} of {questions.length}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px 16px', flexWrap: 'wrap', minWidth: 0 }}>
           {templateBar}
-          <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', maxWidth: '220px' }}>
+          <div className="m-only" style={{ width: '100%', height: '6px', backgroundColor: 'var(--border)', borderRadius: '3px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${((current + 1) / questions.length) * 100}%`, backgroundColor: 'var(--accent-blue)' }} />
+          </div>
+          <div className="m-hide" style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', maxWidth: '220px' }}>
             {questions.map((_, i) => (
               <div key={i} style={{ width: '16px', height: '16px', borderRadius: '3px', backgroundColor: i === current ? 'var(--accent-blue)' : i < current ? 'var(--success)' : 'var(--border)', opacity: i <= current ? 1 : 0.3 }} />
             ))}
@@ -230,14 +235,14 @@ function RealExam({ cert, questions, answers, setAnswers, current, setCurrent, s
         </div>
       </div>
 
-      <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
+      <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
         {(q.from_template || q.source_cert) && (
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '10px' }}>
             {q.from_template && <span style={{ color: 'var(--accent-blue)', fontSize: '11px', fontWeight: '600', opacity: 0.7 }}>⚡ Template</span>}
             {q.source_cert && <span style={{ fontSize: '11px', fontWeight: '700', color: CERT_COLORS[q.source_cert], backgroundColor: 'var(--background)', border: `1px solid ${CERT_COLORS[q.source_cert]}`, borderRadius: '4px', padding: '1px 7px', opacity: 0.9 }}>{CERT_LABELS[q.source_cert]}</span>}
           </div>
         )}
-        <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: '1.6', marginBottom: '24px' }}>{q.question}</p>
+        <QuestionText text={q.question} />
         <QuestionExhibit exhibit={q.exhibit} />
         <AnswerArea question={q} value={answers[current]} onChange={letter => setAnswers(prev => ({ ...prev, [current]: letter }))} />
       </div>
@@ -312,6 +317,7 @@ function TestPageInner() {
   const modeRef = useRef('practice')
   const doneRef = useRef(false)
   const manualPausedRef = useRef(false)
+  const savingRef = useRef(false)
   const startTimeRef = useRef(null)
   const liveSecondsRef = useRef(null) // Real Exam: latest remaining seconds, mirrored from the timer
 
@@ -438,9 +444,15 @@ function TestPageInner() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [questions, done, showPauseConfirm, mode, revealed, selectedAnswer, current])
 
+  function resetPerTestState() {
+    setBookmarked({})
+    setMarkedLearned({})
+  }
+
   async function saveToSupabase(secondsLeft) {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return null
     const answeredCount = Object.keys(answers).length
     const row = {
       user_id: user.id,
@@ -458,9 +470,14 @@ function TestPageInner() {
   }
 
   async function confirmPause() {
+    const id = await saveToSupabase(pendingPauseSeconds)
+    if (!id) {
+      showToast("Couldn't save your test — check your connection and try again", 'error')
+      setShowPauseConfirm(false)
+      return
+    }
     manualPausedRef.current = true
     localStorage.removeItem('interruptedTest')
-    const id = await saveToSupabase(pendingPauseSeconds)
     setPausedTestId(id)
     setQuestions(null)
     setShowPauseConfirm(false)
@@ -482,6 +499,7 @@ function TestPageInner() {
       setCert(snap.cert)
       setSelectedAnswer(snap.answers?.[snap.current] || null)
       setRevealed(false)
+      resetPerTestState()
       setDone(false)
       setTimedOut(false)
       if (snap.mode === 'real' && snap.seconds) setInitialSeconds(snap.seconds)
@@ -490,8 +508,11 @@ function TestPageInner() {
     }
     // Resume from Supabase paused_tests (manual pause case)
     const supabase = createClient()
-    const { data } = await supabase.from('paused_tests').select('*').eq('id', testId).single()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data } = await supabase.from('paused_tests').select('*').eq('id', testId).eq('user_id', user.id).single()
     if (!data) return
+    resetPerTestState()
     setQuestions(data.questions)
     setCurrent(data.current_index)
     setAnswers(data.answers)
@@ -503,7 +524,7 @@ function TestPageInner() {
     setTimedOut(false)
     startTimeRef.current = Date.now()
     if (data.mode === 'real' && data.seconds_remaining) setInitialSeconds(data.seconds_remaining)
-    await supabase.from('paused_tests').delete().eq('id', testId)
+    await supabase.from('paused_tests').delete().eq('id', testId).eq('user_id', user.id)
     setMostRecentPaused(null)
   }
 
@@ -601,7 +622,9 @@ function TestPageInner() {
       localStorage.removeItem('interruptedTest')
     } else {
       const supabase = createClient()
-      await supabase.from('paused_tests').delete().eq('id', paused.id)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      await supabase.from('paused_tests').delete().eq('id', paused.id).eq('user_id', user.id)
     }
     setMostRecentPaused(null)
   }
@@ -675,6 +698,7 @@ function TestPageInner() {
     }
     startTimeRef.current = Date.now()
     setWeaknessSummary(null)
+    resetPerTestState()
     setQuestions(data.questions)
     setCert(wrongReviewCert)
     setMode('practice')
@@ -738,6 +762,7 @@ function TestPageInner() {
       if (!allQuestions?.length) throw new Error('No questions available. Try adding more templates for this cert and difficulty.')
       startTimeRef.current = Date.now()
       setWeaknessSummary(null)
+      resetPerTestState()
       setQuestions(allQuestions)
       setCurrent(0)
       setSelectedAnswer(null)
@@ -753,9 +778,21 @@ function TestPageInner() {
   }
 
   async function saveResults(finalAnswers) {
+    if (savingRef.current) return
+    savingRef.current = true
     setSaving(true)
+    try {
+      await persistResults(finalAnswers)
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
+
+  async function persistResults(finalAnswers) {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { showToast('Signed out — results were not saved', 'error'); return }
     const correct = questions.filter((q, i) => scoreAnswer(q, finalAnswers[i])).length
     const scorePct = Math.round((correct / questions.length) * 100)
     const durationSeconds = startTimeRef.current ? Math.round((Date.now() - startTimeRef.current) / 1000) : null
@@ -764,15 +801,16 @@ function TestPageInner() {
       user_id: user.id, cert, mode, total_questions: questions.length, correct, score_pct: scorePct, duration_seconds: durationSeconds
     }).select().single()
     if (session) {
-      await supabase.from('question_answers').insert(questions.map((q, i) => {
+      const { error: answersError } = await supabase.from('question_answers').insert(questions.map((q, i) => {
         const isCorrect = scoreAnswer(q, finalAnswers[i])
         return {
           session_id: session.id, user_id: user.id, cert, topic: q.topic,
-          question_text: q.question, correct_answer: q.correct,
+          question_text: q.question, correct_answer: q.correct ?? (q.correct_answers ? JSON.stringify(q.correct_answers) : ''),
           user_answer: Array.isArray(finalAnswers[i]) ? JSON.stringify(finalAnswers[i]) : (finalAnswers[i] || ''), is_correct: isCorrect,
           question_snapshot: isCorrect ? null : { question: q.question, options: q.options, correct: q.correct, correct_answers: q.correct_answers ?? null, question_type: q.question_type ?? 'mc', type_payload: q.type_payload ?? null, rationale: q.rationale ?? null, topic: q.topic, explanations: q.explanations ?? {}, exhibit: q.exhibit ?? null },
         }
       }))
+      if (answersError) showToast("Some answers couldn't be saved to your history", 'error')
       const topicMap = {}
       questions.forEach((q, i) => {
         if (!topicMap[q.topic]) topicMap[q.topic] = { total: 0, correct: 0 }
@@ -782,8 +820,9 @@ function TestPageInner() {
       for (const [topic, stats] of Object.entries(topicMap)) {
         await supabase.rpc('upsert_topic_performance', { p_user_id: user.id, p_cert: cert, p_topic: topic, p_total: stats.total, p_correct: stats.correct })
       }
+    } else {
+      showToast("Couldn't save this test — check your connection", 'error')
     }
-    setSaving(false)
   }
 
   function submitAnswer() {
@@ -793,6 +832,7 @@ function TestPageInner() {
   }
 
   async function nextQuestion() {
+    if (savingRef.current) return
     const finalAnswers = { ...answers, [current]: selectedAnswer }
     if (current < questions.length - 1) {
       setCurrent(c => c + 1)
@@ -813,6 +853,7 @@ function TestPageInner() {
   }
 
   async function submitSimulation() {
+    if (savingRef.current) return
     manualPausedRef.current = true
     localStorage.removeItem('interruptedTest')
     const finalAnswers = { ...answers }
@@ -886,13 +927,13 @@ function TestPageInner() {
             }
           }
         `}</style>
-        <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="m-col" style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
           <div>
             <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Take a Test</h1>
             <p style={{ color: 'var(--text-secondary)' }}>Configure your practice test or exam simulation.</p>
           </div>
           {mostRecentPaused && (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div className="m-wrap" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <button onClick={() => resumeTest(mostRecentPaused.id)}
                 style={{ backgroundColor: 'var(--warning)', color: '#0D0D0D', border: 'none', borderRadius: '8px', padding: '10px 20px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
                 ↩ Return to Test — {CERT_LABELS[mostRecentPaused.cert]} {modeLabel} ({mostRecentPaused.answered_count}/{mostRecentPaused.total_questions})
@@ -1013,7 +1054,7 @@ function TestPageInner() {
 
         {/* Fix My Weaknesses */}
         <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '16px 20px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
             <div>
               <div style={{ color: 'var(--error)', fontSize: '14px', fontWeight: '700', marginBottom: '2px' }}>🎯 Fix My Weaknesses</div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>Auto-selects your lowest-scoring domains across all certs and generates a targeted drill.</div>
@@ -1041,7 +1082,7 @@ function TestPageInner() {
 
         {/* Wrong Answer Review */}
         <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '16px 20px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
+          <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
             <div style={{ flex: 1 }}>
               <div style={{ color: 'var(--accent-purple)', fontSize: '14px', fontWeight: '700', marginBottom: '2px' }}>🔁 Wrong Answer Review</div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '12px' }}>Re-study questions you got wrong in past tests. Runs as practice mode with tutor chat and explanations.</div>
@@ -1104,7 +1145,7 @@ function TestPageInner() {
 
           <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--error-border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
             <div style={{ color: 'var(--error)', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>{rq.topic}</div>
-            <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: '1.6', marginBottom: '24px' }}>{rq.question}</p>
+            <QuestionText text={rq.question} />
             <QuestionExhibit exhibit={rq.exhibit} />
             <AnswerArea question={rq} value={rq.userAnswer} revealed explanationScope="answered" verboseMarks />
           </div>
@@ -1220,7 +1261,7 @@ function TestPageInner() {
             style={{ backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '12px 28px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
             New Test
           </button>
-          <button onClick={() => { setDone(false); setReviewMode(false); generateTest() }}
+          <button onClick={() => { setReviewMode(false); setQuestions(null); setDone(false); generateTest() }}
             style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 28px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', lineHeight: '1.3' }}>
             <div>New Test</div>
             <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '400' }}>same settings again ↺</div>
@@ -1288,21 +1329,21 @@ function TestPageInner() {
     return (
       <>
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '12px' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
                 <h1 style={{ color: 'var(--accent-blue)', fontSize: '20px', fontWeight: '700' }}>{CERT_LABELS[cert]} Simulation</h1>
                 <span style={{ backgroundColor: 'rgba(241,196,15,0.15)', border: '1px solid var(--warning-border)', color: 'var(--warning)', fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '4px' }}>EXAM MODE</span>
               </div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Question {current + 1} of {questions.length}</p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
               {templateBar}
               {progressBar}
               <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 14px', fontSize: '12px', cursor: 'pointer' }}>⏸ Pause</button>
             </div>
           </div>
-          <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
+          <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
               {(q.from_template || q.source_cert) && (
                 <span style={{ marginRight: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1313,7 +1354,7 @@ function TestPageInner() {
               <button onClick={() => setFlagModal({ questionIndex: current })}
                 style={{ background: 'none', border: '1px solid var(--border)', borderRadius: '4px', color: 'var(--text-secondary)', fontSize: '11px', padding: '2px 8px', cursor: 'pointer' }}>⚑ Flag</button>
             </div>
-            <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: '1.6', marginBottom: '24px' }}>{q.question}</p>
+            <QuestionText text={q.question} />
         <QuestionExhibit exhibit={q.exhibit} />
             <AnswerArea question={q} value={answers[current]} onChange={simSelectAnswer} />
           </div>
@@ -1348,7 +1389,7 @@ function TestPageInner() {
   return (
     <>
       <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           {isMobile ? (
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -1361,7 +1402,7 @@ function TestPageInner() {
                   <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer' }}>⏸</button>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
                 {templateBar}
                 {progressBar}
               </div>
@@ -1372,14 +1413,14 @@ function TestPageInner() {
               <h1 style={{ color: 'var(--accent-blue)', fontSize: '20px', fontWeight: '700' }}>{CERT_LABELS[cert]} Practice Test</h1>
               <p style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Question {current + 1} of {questions.length}</p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
               {templateBar}
               {progressBar}
               <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 14px', fontSize: '12px', cursor: 'pointer' }}>⏸ Pause</button>
             </div>
           </div>
           )}
-          <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
+          <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div style={{ color: 'var(--accent-blue)', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{q.topic}</div>
@@ -1395,13 +1436,13 @@ function TestPageInner() {
                   style={{ background: 'none', border: '1px solid var(--border)', borderRadius: '6px', color: 'var(--text-secondary)', fontSize: '12px', padding: '6px 10px', cursor: 'pointer' }}>⚑ Flag</button>
               </div>
             </div>
-            <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: '1.6', marginBottom: '24px' }}>{q.question}</p>
+            <QuestionText text={q.question} />
         <QuestionExhibit exhibit={q.exhibit} />
             <AnswerArea question={q} value={selectedAnswer} onChange={setSelectedAnswer} revealed={revealed} explanationScope="all" />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>1–4 to select · Enter to submit/next</span>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: isMobile ? 'flex-end' : 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {!isMobile && <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>1–4 to select · Enter to submit/next</span>}
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {revealed && q._wrongAnswerId && (
                 <button
                   onClick={() => markAsLearned(current)}
@@ -1424,9 +1465,9 @@ function TestPageInner() {
             </div>
           </div>
         </div>
-        {!isMobile && <ChatPanel cert={cert} question={q.question} topic={q.topic} options={q.options} isMobile={false} />}
+        {!isMobile && <ChatPanel cert={q.source_cert || cert} question={q.question} topic={q.topic} options={q.options} isMobile={false} />}
       </div>
-      {isMobile && <ChatPanel cert={cert} question={q.question} topic={q.topic} options={q.options} isMobile={true} isOpen={chatOpen} onClose={() => setChatOpen(false)} />}
+      {isMobile && <ChatPanel cert={q.source_cert || cert} question={q.question} topic={q.topic} options={q.options} isMobile={true} isOpen={chatOpen} onClose={() => setChatOpen(false)} />}
       {pauseModal}
       {flagModalEl}
       {bookmarkPending !== null && <BookmarkModal onSave={saveBookmark} onCancel={() => setBookmarkPending(null)} />}

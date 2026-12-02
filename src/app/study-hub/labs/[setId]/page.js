@@ -30,11 +30,13 @@ export default function LabSetPage() {
     async function loadAccuracy() {
       if (!set) return
       const supabase = createClient()
-      const { data } = await supabase.from('topic_performance').select('topic, correct_count, total_count').eq('cert', set.cert).gte('total_count', 3)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const { data } = await supabase.from('topic_performance').select('topic, total_correct, total_seen').eq('user_id', user.id).eq('cert', set.cert).gte('total_seen', 3)
       if (!data) return
       const acc = {}
       for (const d of data) {
-        acc[d.topic.toLowerCase()] = Math.round((d.correct_count / d.total_count) * 100)
+        acc[d.topic.toLowerCase()] = Math.round((d.total_correct / d.total_seen) * 100)
       }
       setDomainAccuracy(acc)
     }
@@ -68,7 +70,7 @@ export default function LabSetPage() {
       </button>
 
       <div style={{ marginBottom: '28px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
           <span style={{ backgroundColor: set.color + '22', color: set.color, border: `1px solid ${set.color}44`, borderRadius: '6px', padding: '2px 10px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.05em' }}>
             {set.cert.toUpperCase()}
           </span>
@@ -100,11 +102,11 @@ export default function LabSetPage() {
               {lab.number}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
                 <div style={{ color: 'var(--text-primary)', fontWeight: '700', fontSize: '14px' }}>{lab.title}</div>
                 {hasWeak && <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--error)', backgroundColor: 'rgba(204,0,0,0.1)', border: '1px solid rgba(204,0,0,0.3)', borderRadius: '20px', padding: '1px 7px', flexShrink: 0 }}>🎯 Needs Practice</span>}
               </div>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '8px', lineHeight: '1.5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lab.description}</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '8px', lineHeight: '1.5', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{lab.description}</div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {domainStrengths.map(({ domain, strength }) => (
                   <span key={domain} style={{

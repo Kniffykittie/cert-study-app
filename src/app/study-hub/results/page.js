@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { showToast } from '@/components/Toast'
 import EmptyState from '@/components/EmptyState'
 
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+', mixed: 'Mixed — All Certs' }
@@ -24,9 +25,12 @@ export default function ResultsPage() {
 
   async function load() {
     const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setLoading(false); return }
     const { data } = await supabase
       .from('test_sessions')
       .select('id, cert, mode, score_pct, correct, total_questions, completed_at')
+      .eq('user_id', user.id)
       .order('completed_at', { ascending: false })
     setSessions(data ?? [])
     setLoading(false)
@@ -35,10 +39,29 @@ export default function ResultsPage() {
   async function discard(id) {
     setDiscarding(id)
     const supabase = createClient()
-    // Delete related question_answers first, then the session
-    await supabase.from('question_answers').delete().eq('session_id', id)
-    await supabase.from('test_sessions').delete().eq('id', id)
-    setSessions(prev => prev.filter(s => s.id !== id))
+    const { data: { user } } = await supabase.auth.getUser()
+    const session = sessions.find(s => s.id === id)
+    if (!user || !session) { setDiscarding(null); return }
+
+    // Back the discarded answers out of topic_performance so readiness / weak domains forget this test
+    const { data: answers } = await supabase.from('question_answers').select('topic, is_correct').eq('session_id', id).eq('user_id', user.id)
+    const byTopic = {}
+    for (const a of answers ?? []) {
+      if (!byTopic[a.topic]) byTopic[a.topic] = { total: 0, correct: 0 }
+      byTopic[a.topic].total++
+      if (a.is_correct) byTopic[a.topic].correct++
+    }
+    for (const [topic, t] of Object.entries(byTopic)) {
+      await supabase.rpc('upsert_topic_performance', { p_user_id: user.id, p_cert: session.cert, p_topic: topic, p_total: -t.total, p_correct: -t.correct })
+    }
+
+    const { error: answersErr } = await supabase.from('question_answers').delete().eq('session_id', id).eq('user_id', user.id)
+    const { error: sessionErr } = await supabase.from('test_sessions').delete().eq('id', id).eq('user_id', user.id)
+    if (answersErr || sessionErr) {
+      showToast("Couldn't fully discard that test — try again", 'error')
+    } else {
+      setSessions(prev => prev.filter(s => s.id !== id))
+    }
     setDiscarding(null)
   }
 

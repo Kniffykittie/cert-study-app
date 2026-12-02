@@ -26,7 +26,9 @@ export default function PausedTests({ cert, accentColor }) {
 
   async function deleteTest(id) {
     const supabase = createClient()
-    await supabase.from('paused_tests').delete().eq('id', id)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    await supabase.from('paused_tests').delete().eq('id', id).eq('user_id', user.id)
     setTests(prev => prev.filter(t => t.id !== id))
   }
 
@@ -50,7 +52,7 @@ export default function PausedTests({ cert, accentColor }) {
       <p style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '16px' }}>Resume any unfinished test — questions and progress are saved exactly where you left off.</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {tests.map(t => (
-          <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px' }}>
+          <div key={t.id} className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '12px 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                 <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>{MODE_LABELS[t.mode]}</span>

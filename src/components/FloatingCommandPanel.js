@@ -26,6 +26,7 @@ export default function FloatingCommandPanel() {
       <button
         onClick={() => setOpen(o => !o)}
         title="IOS Command Reference"
+        className="m-fab-2"
         style={{
           position: 'fixed', bottom: '80px', right: '20px', zIndex: 400,
           width: '44px', height: '44px', borderRadius: '50%',
@@ -40,7 +41,7 @@ export default function FloatingCommandPanel() {
 
       {/* Panel */}
       {open && (
-        <div style={{
+        <div className="m-fab-panel" style={{
           position: 'fixed', bottom: '132px', right: '20px', zIndex: 400,
           width: '360px', maxHeight: '520px',
           backgroundColor: 'var(--surface)', border: '1px solid var(--border)',

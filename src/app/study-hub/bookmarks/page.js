@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import QuestionExhibit from '@/components/QuestionExhibit'
+import QuestionText from '@/components/QuestionText'
 import EmptyState from '@/components/EmptyState'
 
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
@@ -119,7 +120,7 @@ export default function BookmarksPage() {
                       </div>
                     )}
 
-                    <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: '1.6', marginBottom: '16px', whiteSpace: 'pre-wrap' }}>{b.question_text}</p>
+                    <QuestionText text={b.question_text} style={{ fontSize: '15px', marginBottom: '16px' }} />
                     <QuestionExhibit exhibit={b.exhibit} />
                     {(b.question_type === 'ordering' || b.question_type === 'matching' || b.question_type === 'cli') && (
                       <div style={{ padding: '10px 14px', backgroundColor: 'rgba(46,204,113,0.06)', border: '1px solid var(--success-border)', borderRadius: '8px', marginBottom: '12px' }}>

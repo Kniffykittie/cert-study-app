@@ -217,10 +217,13 @@ function SectionCard({ title, children }) {
   )
 }
 
+const TEXT_LAST_COLUMN = ['Description', 'One-Liner', 'Notes', 'Examples', 'Total Addresses']
+
 function RefTable({ headers, rows, colWidths }) {
+  const stackOnMobile = TEXT_LAST_COLUMN.includes(headers[headers.length - 1])
   return (
     <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+      <table className={stackOnMobile ? 'm-tight m-cards' : 'm-tight'} style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
         <thead>
           <tr>
             {headers.map((h, i) => (

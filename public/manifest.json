@@ -1,11 +1,11 @@
 {
   "name": "Cert Study App",
   "short_name": "CSA",
-  "description": "CCNA, Network+, and Security+ study platform with life tracking",
-  "start_url": "/",
+  "description": "CCNA, Network+, and Security+ study app",
+  "start_url": "/study-hub",
   "display": "standalone",
   "background_color": "#0D0D0D",
-  "theme_color": "#a78bfa",
+  "theme_color": "#0D0D0D",
   "orientation": "portrait-primary",
   "icons": [
     {

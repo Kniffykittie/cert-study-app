@@ -11,8 +11,10 @@ const CERT_CONFIG = [
 
 function daysUntil(dateStr) {
   if (!dateStr) return null
-  const diff = new Date(dateStr) - new Date()
-  return Math.ceil(diff / (1000 * 60 * 60 * 24))
+  const exam = new Date(`${dateStr.slice(0, 10)}T00:00:00`)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return Math.round((exam - today) / (1000 * 60 * 60 * 24))
 }
 
 function CountdownChip({ cert, dateStr }) {
@@ -71,29 +73,30 @@ export default function Home() {
       // Predicted scores from topic_performance
       const { data: perf } = await supabase
         .from('topic_performance')
-        .select('cert, topic, correct_count, total_count')
+        .select('cert, topic, total_correct, total_seen')
         .eq('user_id', user.id)
 
       const scores = {}
       for (const certCfg of CERT_CONFIG) {
-        const rows = (perf ?? []).filter(r => r.cert === certCfg.key && r.total_count >= 3)
+        const rows = (perf ?? []).filter(r => r.cert === certCfg.key && r.total_seen >= 3)
         if (rows.length === 0) { scores[certCfg.key] = null; continue }
         let weightedSum = 0, coveredWeight = 0
         for (const [domain, weight] of Object.entries(certCfg.domains)) {
           const row = rows.find(r => r.topic === domain)
-          if (row) { weightedSum += (row.correct_count / row.total_count) * weight; coveredWeight += weight }
+          if (row) { weightedSum += (row.total_correct / row.total_seen) * weight; coveredWeight += weight }
         }
         scores[certCfg.key] = coveredWeight > 0 ? Math.round((weightedSum / coveredWeight) * 100) : null
       }
       setCertScores(scores)
 
       // Today's question count for streak display
-      const today = new Date().toISOString().split('T')[0]
+      const localMidnight = new Date()
+      localMidnight.setHours(0, 0, 0, 0)
       const { count } = await supabase
         .from('question_answers')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id)
-        .gte('answered_at', `${today}T00:00:00`)
+        .gte('answered_at', localMidnight.toISOString())
       setStreakToday(count ?? 0)
     }
     load()
@@ -142,7 +145,7 @@ export default function Home() {
         )}
 
         {/* Two-door nav */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
 
           {/* Study Hub */}
           <Link href="/study-hub" style={{ textDecoration: 'none' }}>

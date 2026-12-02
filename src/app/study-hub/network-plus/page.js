@@ -96,14 +96,14 @@ export default function NetworkPlusPage() {
           <div style={{ color: ACCENT, fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Official Passing Score</div>
           <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>You need <strong style={{ color: 'var(--text-primary)' }}>720 out of 900</strong> to pass the real Network+ exam — that's <strong style={{ color: 'var(--text-primary)' }}>80%</strong>.</div>
         </div>
-        <div style={{ textAlign: 'right' }}>
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{ color: ACCENT, fontSize: '28px', fontWeight: '700', lineHeight: 1 }}>720</div>
           <div style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>out of 900</div>
         </div>
       </div>
 
       {/* Readiness Score */}
-      <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '32px' }}>
+      <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '32px' }} className="m-col">
         <div>
           <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '4px' }}>Your Readiness</div>
           <div style={{ color: readiness !== null ? scoreColor(readiness) : 'var(--text-secondary)', fontSize: '48px', fontWeight: '700' }}>
@@ -120,7 +120,7 @@ export default function NetworkPlusPage() {
             </div>
           )}
         </div>
-        <div style={{ display: 'flex', gap: '32px' }}>
+        <div className="m-2up" style={{ display: 'flex', gap: '32px' }}>
           {[
             { label: 'Questions Done', value: loading ? '...' : totalSeen.toLocaleString() },
             { label: 'Tests Taken', value: loading ? '...' : sessions.length },
@@ -137,7 +137,7 @@ export default function NetworkPlusPage() {
 
       {/* Predicted Readiness Score */}
       {!loading && predictedScore !== null && (
-        <div style={{ backgroundColor: 'var(--surface)', border: `1px solid ${scoreColor(predictedScore)}`, borderRadius: '10px', padding: '20px 24px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '32px' }}>
+        <div style={{ backgroundColor: 'var(--surface)', border: `1px solid ${scoreColor(predictedScore)}`, borderRadius: '10px', padding: '20px 24px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '24px' }} className="m-col">
           <div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: '600' }}>Predicted Exam Score</div>
             <div style={{ color: scoreColor(predictedScore), fontSize: '48px', fontWeight: '700', lineHeight: 1 }}>{predictedScore}%</div>
@@ -204,7 +204,7 @@ export default function NetworkPlusPage() {
       )}
 
       {/* Topic Buckets */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
         {[
           { label: 'Strong Domains', sub: '≥ 80% correct', color: 'var(--success)', borderColor: 'var(--success-border)', rows: strong },
           { label: 'Average Domains', sub: '60–79% correct', color: 'var(--warning)', borderColor: 'var(--warning-border)', rows: average },

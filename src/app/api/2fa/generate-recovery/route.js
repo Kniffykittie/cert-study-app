@@ -18,9 +18,6 @@ export async function POST() {
   const { allowed } = await checkRateLimit(supabase, user.id, '2fa/generate-recovery')
   if (!allowed) return NextResponse.json({ error: 'Too many requests — try again next hour.' }, { status: 429 })
 
-  // Delete any old recovery codes for this user
-  await supabase.from('recovery_codes').delete().eq('user_id', user.id)
-
   // Generate 10 new codes
   const plain = Array.from({ length: 10 }, generateCode)
   const rows = await Promise.all(
@@ -34,7 +31,12 @@ export async function POST() {
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   )
-  await admin.from('recovery_codes').insert(rows)
+  // recovery_codes has no client DELETE policy, so old codes must be cleared with the service role —
+  // otherwise every earlier set stays valid after re-enrolling 2FA
+  const { error: delError } = await admin.from('recovery_codes').delete().eq('user_id', user.id)
+  if (delError) return NextResponse.json({ error: 'Could not reset recovery codes' }, { status: 500 })
+  const { error: insError } = await admin.from('recovery_codes').insert(rows)
+  if (insError) return NextResponse.json({ error: 'Could not save recovery codes' }, { status: 500 })
 
   return NextResponse.json({ codes: plain })
 }

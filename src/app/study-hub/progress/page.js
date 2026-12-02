@@ -183,20 +183,41 @@ export default function ProgressPage() {
 
   useEffect(() => { load() }, [])
 
+  // PostgREST caps each response (1000 rows by default), so page through the window
+  async function fetchAllAnswerTimes(supabase, userId, sinceIso) {
+    const rows = []
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await supabase.from('question_answers').select('answered_at')
+        .eq('user_id', userId).gte('answered_at', sinceIso)
+        .order('answered_at', { ascending: false }).range(from, from + 999)
+      if (error || !data?.length) break
+      rows.push(...data)
+      if (data.length < 1000) break
+    }
+    return { data: rows }
+  }
+
   async function load() {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
 
-    const [{ data: sess }, { data: perf }, { data: answers }] = await Promise.all([
-      supabase.from('test_sessions').select('cert, score_pct, completed_at, duration_seconds').eq('user_id', user.id).order('completed_at', { ascending: true }).limit(300),
+    const since = new Date()
+    since.setHours(0, 0, 0, 0)
+    since.setDate(since.getDate() - 31)
+    // Newest 300 sessions (then oldest-first for the charts); answers limited to the 30-day window so
+    // the 1000-row API cap can't hide recent days; the all-time total comes from a count query.
+    const [{ data: sessDesc }, { data: perf }, { data: answers }, { count: answerTotal }] = await Promise.all([
+      supabase.from('test_sessions').select('cert, score_pct, completed_at, duration_seconds').eq('user_id', user.id).order('completed_at', { ascending: false }).limit(300),
       supabase.from('topic_performance').select('cert, topic, total_seen, total_correct').eq('user_id', user.id),
-      supabase.from('question_answers').select('answered_at').eq('user_id', user.id),
+      fetchAllAnswerTimes(supabase, user.id, since.toISOString()),
+      supabase.from('question_answers').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
     ])
+    const sess = [...(sessDesc ?? [])].reverse()
 
-    setSessions(sess ?? [])
+    setSessions(sess)
     setTopicPerf(perf ?? [])
-    setTotalQuestions((answers ?? []).length)
+    setTotalQuestions(answerTotal ?? (answers ?? []).length)
     const seconds = (sess ?? []).reduce((sum, s) => sum + (s.duration_seconds ?? 0), 0)
     setTotalStudySeconds(seconds)
 
@@ -222,7 +243,8 @@ export default function ProgressPage() {
   const bestScore = sessions.length ? Math.max(...sessions.map(s => s.score_pct)) : null
 
   let streak = 0
-  for (let i = dailyCounts.length - 1; i >= 0; i--) {
+  const todayMet = (dailyCounts[dailyCounts.length - 1]?.count ?? 0) >= 30
+  for (let i = dailyCounts.length - (todayMet ? 1 : 2); i >= 0; i--) {
     if (dailyCounts[i].count >= 30) streak++
     else break
   }
@@ -264,12 +286,12 @@ export default function ProgressPage() {
 
       {/* Score trend */}
       <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+        <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', gap: '10px' }}>
           <div>
             <h2 style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600', marginBottom: '2px' }}>Score Over Time</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>All certs — dashed line = 82.5% passing threshold</p>
           </div>
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '8px 16px', flexWrap: 'wrap' }}>
             {CERT_ORDER.map(c => (
               <div key={c} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <div style={{ width: '12px', height: '3px', backgroundColor: CERT_COLORS_HEX[c], borderRadius: '2px' }} />
@@ -285,9 +307,9 @@ export default function ProgressPage() {
       <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px', marginBottom: '24px' }}>
         <div style={{ marginBottom: '16px' }}>
           <h2 style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600', marginBottom: '2px' }}>Questions Per Day — Last 30 Days</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px 16px', marginTop: '6px', flexWrap: 'wrap' }}>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>Dashed line = 30q daily goal</p>
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               {[['#2ECC71', '≥ 30 (goal met)'], ['#0080FF', '1–29'], ['#2A2A2A', 'None']].map(([color, label]) => (
                 <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <div style={{ width: '10px', height: '10px', backgroundColor: color, borderRadius: '2px', opacity: color === '#2A2A2A' ? 0.6 : 0.9 }} />
@@ -306,13 +328,13 @@ export default function ProgressPage() {
 
       {/* Domain heatmap */}
       <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div className="m-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '12px' }}>
           <div>
             <h2 style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600', marginBottom: '2px' }}>Domain Accuracy Heatmap</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>All domains across every cert at a glance — needs ≥ 3 questions to show</p>
           </div>
           {/* Cert filter tabs */}
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {['all', ...CERT_ORDER].map(c => (
               <div key={c} onClick={() => setHeatmapCert(c)}
                 style={{ padding: '5px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: heatmapCert === c ? '600' : '400', cursor: 'pointer', backgroundColor: heatmapCert === c ? 'rgba(0,128,255,0.15)' : 'var(--background)', color: heatmapCert === c ? 'var(--accent-blue)' : 'var(--text-secondary)', border: `1px solid ${heatmapCert === c ? 'var(--accent-blue)' : 'var(--border)'}` }}>
@@ -338,8 +360,8 @@ export default function ProgressPage() {
                     {rows.map(r => {
                       const pct = Math.round((r.total_correct / r.total_seen) * 100)
                       return (
-                        <div key={r.topic} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 12px', backgroundColor: scoreBg(pct), border: `1px solid ${scoreColor(pct)}22`, borderRadius: '7px' }}>
-                          <span style={{ color: 'var(--text-primary)', fontSize: '13px', flex: 1 }}>{r.topic}</span>
+                        <div key={r.topic} style={{ display: 'flex', alignItems: 'center', gap: '6px 12px', flexWrap: 'wrap', padding: '8px 12px', backgroundColor: scoreBg(pct), border: `1px solid ${scoreColor(pct)}22`, borderRadius: '7px' }}>
+                          <span style={{ color: 'var(--text-primary)', fontSize: '13px', flex: '1 1 200px' }}>{r.topic}</span>
                           <div style={{ width: '120px', height: '6px', backgroundColor: 'var(--border)', borderRadius: '3px', overflow: 'hidden', flexShrink: 0 }}>
                             <div style={{ height: '100%', width: `${pct}%`, backgroundColor: scoreColor(pct), borderRadius: '3px' }} />
                           </div>

@@ -186,7 +186,7 @@ export default function StudyHubSidebar() {
       {leaveModal}
       <style>{`
         /* Hamburger button — hidden on desktop, visible on mobile */
-        .sidebar-hamburger {
+        .sidebar-hamburger, .sidebar-topbar {
           display: none;
         }
 
@@ -202,10 +202,27 @@ export default function StudyHubSidebar() {
 
         @media (max-width: 768px) {
           /* Show hamburger on mobile */
+          .sidebar-topbar {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            z-index: 199;
+            align-items: center;
+            padding-left: 64px;
+            background: var(--background);
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 17px;
+            font-weight: 700;
+          }
+
           .sidebar-hamburger {
             display: flex;
             position: fixed;
-            top: 12px;
+            top: 8px;
             left: 12px;
             z-index: 200;
             background: var(--surface);
@@ -271,13 +288,13 @@ export default function StudyHubSidebar() {
           .sidebar-backdrop {
             display: none !important;
           }
-          .sidebar-hamburger {
+          .sidebar-hamburger, .sidebar-topbar {
             display: none !important;
           }
         }
       `}</style>
 
-      {/* Hamburger button — mobile only */}
+      <div className="sidebar-topbar" aria-hidden="true">Study Hub</div>
       <button
         className="sidebar-hamburger"
         onClick={() => setMobileOpen(true)}

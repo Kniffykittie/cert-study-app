@@ -39,7 +39,7 @@ function CommandBlock({ commands }) {
   )
 }
 
-function StepCard({ step, index, completed, onToggle, isActive, onClick, docKey }) {
+function StepCard({ step, index, completed, onToggle, isActive, onClick, docKey, onDocSaved }) {
   const [showHints, setShowHints] = useState(false)
   const [revealedHints, setRevealedHints] = useState(0)
   const [stepDoc, setStepDoc] = useState('')
@@ -57,6 +57,7 @@ function StepCard({ step, index, completed, onToggle, isActive, onClick, docKey 
   async function saveStepDoc() {
     if (!docKey || !stepDoc) return
     localStorage.setItem(docKey, stepDoc)
+    onDocSaved?.(stepDoc)
     setDocSaved(true)
     setTimeout(() => setDocSaved(false), 1500)
     if (!step.document?.length) return
@@ -218,6 +219,17 @@ export default function LabPage() {
   const [summaryModal, setSummaryModal] = useState(false)
   const [summaryText, setSummaryText] = useState('')
   const [summaryLoading, setSummaryLoading] = useState(false)
+  const [docsDone, setDocsDone] = useState({})
+
+  // localStorage only exists in the browser — read saved step docs after mount, not during render
+  useEffect(() => {
+    if (!lab) return
+    const done = {}
+    for (const s of lab.steps) {
+      done[s.id] = (localStorage.getItem(`lab_step_doc_${setId}_${labId}_${s.id}`) ?? '').trim().length > 0
+    }
+    setDocsDone(done)
+  }, [lab, setId, labId])
 
   useEffect(() => {
     const supabase = createClient()
@@ -395,6 +407,7 @@ export default function LabPage() {
             isActive={activeStep === step.id}
             onClick={() => setActiveStep(a => a === step.id ? null : step.id)}
             docKey={`lab_step_doc_${setId}_${labId}_${step.id}`}
+            onDocSaved={text => setDocsDone(prev => ({ ...prev, [step.id]: text.trim().length > 0 }))}
           />
         ))}
       </div>
@@ -436,11 +449,7 @@ export default function LabPage() {
       {/* Complete Lab button — only when all steps done and documented */}
       {(() => {
         const allStepsDone = lab.steps.every(s => completedSteps[s.id])
-        const allDocsDone = lab.steps.every(s => {
-          if (!s.document?.length) return true
-          const key = `lab_step_doc_${setId}_${labId}_${s.id}`
-          return (localStorage.getItem(key) ?? '').trim().length > 0
-        })
+        const allDocsDone = lab.steps.every(s => !s.document?.length || docsDone[s.id])
         const canComplete = allStepsDone && allDocsDone
         return (
           <div style={{ marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>

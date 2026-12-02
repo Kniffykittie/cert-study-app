@@ -216,10 +216,10 @@ function OverviewTab() {
       </div>
 
       {/* Quick comparison table */}
-      <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px' }}>
+      <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px' }}>
         <h2 style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600', marginBottom: '16px' }}>Quick Comparison</h2>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+          <table className="m-tight" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
               <tr>
                 {['', 'CCNA', 'Network+', 'Security+'].map(h => (
@@ -402,7 +402,7 @@ function CareerTab() {
             <span style={{ color: cert.color, fontSize: '16px', fontWeight: '700' }}>{cert.label}</span>
             <span style={{ color: 'var(--success)', fontSize: '14px', fontWeight: '600' }}>{cert.salaryRange}</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '8px' }}>Job Roles It Qualifies For</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -486,7 +486,7 @@ function RoadmapTab() {
       {/* Study time estimates */}
       <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px 24px' }}>
         <h2 style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600', marginBottom: '16px' }}>Estimated Study Time From Zero</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
           {Object.values(CERTS).map(cert => (
             <div key={cert.key} style={{ backgroundColor: 'var(--background)', borderRadius: '8px', padding: '16px', textAlign: 'center', border: `1px solid ${cert.colorHex}` }}>
               <div style={{ color: cert.color, fontSize: '16px', fontWeight: '700', marginBottom: '4px' }}>{cert.label}</div>

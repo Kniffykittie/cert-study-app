@@ -34,9 +34,11 @@ export default function DailyStreak() {
         days.push({ key, count: dayCounts[key] ?? 0, isToday: i === 0 })
       }
 
-      // Streak: consecutive days ending today with >= DAILY_GOAL
+      // Streak: consecutive goal-met days. Today only counts once it's met, so an unfinished
+      // today doesn't wipe out yesterday's run (and the "streak on the line" nudge can show).
       let streak = 0
-      for (let i = 0; i <= 365; i++) {
+      const todayMet = (dayCounts[today.toLocaleDateString('en-CA')] ?? 0) >= DAILY_GOAL
+      for (let i = todayMet ? 0 : 1; i <= 365; i++) {
         const d = new Date(today)
         d.setDate(today.getDate() - i)
         const key = d.toLocaleDateString('en-CA')

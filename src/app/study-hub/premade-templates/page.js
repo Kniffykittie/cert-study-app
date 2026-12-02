@@ -195,7 +195,7 @@ export default function PremadeTemplatesPage() {
                       ✓ Keep Both
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     {[pair.a, pair.b].map(t => (
                       <div key={t.id} style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px', padding: '14px' }}>
                         <p style={{ color: 'var(--text-primary)', fontSize: '13px', lineHeight: '1.6', marginBottom: '12px', whiteSpace: 'pre-wrap' }}>{t.question_template}</p>
@@ -250,7 +250,7 @@ export default function PremadeTemplatesPage() {
                       ✕ Remove Approval
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     {[pair.a, pair.b].map(t => (
                       <div key={t.id} style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px', padding: '14px' }}>
                         <p style={{ color: 'var(--text-primary)', fontSize: '13px', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{t.question_template}</p>

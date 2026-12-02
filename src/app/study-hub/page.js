@@ -50,13 +50,17 @@ function accuracy(rows) {
   return total ? Math.round((correct / total) * 100) : null
 }
 
+// topic_performance.topic is stored as "1.0 Network Fundamentals"; weights are keyed by the bare name
+function weightFor(cert, topic) {
+  return DOMAIN_WEIGHTS[cert]?.[String(topic).replace(/^\d+\.\d+\s+/, '')]
+}
+
 function predicted(rows, cert) {
   if (!rows?.length) return null
-  const weights = DOMAIN_WEIGHTS[cert]
-  const covered = rows.filter(r => weights[r.topic] && r.total_seen >= 3)
+  const covered = rows.filter(r => weightFor(cert, r.topic) && r.total_seen >= 3)
   if (!covered.length) return null
-  const num = covered.reduce((s, r) => s + weights[r.topic] * (r.total_correct / r.total_seen), 0)
-  const den = covered.reduce((s, r) => s + weights[r.topic], 0)
+  const num = covered.reduce((s, r) => s + weightFor(cert, r.topic) * (r.total_correct / r.total_seen), 0)
+  const den = covered.reduce((s, r) => s + weightFor(cert, r.topic), 0)
   return den ? Math.round((num / den) * 100) : null
 }
 
@@ -79,11 +83,13 @@ export default function StudyHubPage() {
     async function load() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }] = await Promise.all([
-        supabase.from('topic_performance').select('cert, topic, total_seen, total_correct, last_seen'),
-        supabase.from('test_sessions').select('cert, score_pct, total_questions, correct, completed_at').order('completed_at', { ascending: false }).limit(20),
-        user ? supabase.from('profiles').select('exam_dates').eq('id', user.id).single() : Promise.resolve({ data: null }),
-        supabase.from('paused_tests').select('id, cert, mode, total_questions, answered_count, paused_at').order('paused_at', { ascending: false }).limit(1).maybeSingle(),
+      if (!user) { setLoading(false); return }
+      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }, { data: testDays }] = await Promise.all([
+        supabase.from('topic_performance').select('cert, topic, total_seen, total_correct, last_seen').eq('user_id', user.id),
+        supabase.from('test_sessions').select('cert, score_pct, total_questions, correct, completed_at').eq('user_id', user.id).order('completed_at', { ascending: false }).limit(20),
+        supabase.from('profiles').select('exam_dates').eq('id', user.id).single(),
+        supabase.from('paused_tests').select('id, cert, mode, total_questions, answered_count, paused_at').eq('user_id', user.id).order('paused_at', { ascending: false }).limit(1).maybeSingle(),
+        supabase.from('test_sessions').select('completed_at').eq('user_id', user.id).gte('completed_at', new Date(Date.now() - 400 * 86400000).toISOString()).order('completed_at', { ascending: false }),
       ])
       if (profile?.exam_dates) setExamDates(profile.exam_dates)
       if (paused) setPausedTest(paused)
@@ -97,7 +103,7 @@ export default function StudyHubPage() {
       const allSessions = sess ?? []
       setSessions(allSessions)
 
-      const days = new Set(allSessions.map(s => new Date(s.completed_at).toDateString()))
+      const days = new Set((testDays ?? []).map(s => new Date(s.completed_at).toDateString()))
       let s = 0
       const today = new Date()
       for (let i = 0; i < 365; i++) {
@@ -128,7 +134,7 @@ export default function StudyHubPage() {
       pred: predicted(rows, cert),
       weakCount: (rows ?? []).filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.65).length,
       domainCount: Object.keys(DOMAIN_WEIGHTS[cert]).length,
-      coveredDomains: (rows ?? []).filter(r => DOMAIN_WEIGHTS[cert][r.topic] && r.total_seen >= 3).length,
+      coveredDomains: (rows ?? []).filter(r => weightFor(cert, r.topic) && r.total_seen >= 3).length,
     }
   })
 
@@ -278,7 +284,7 @@ export default function StudyHubPage() {
           { label: 'Questions', value: totalQuestions.toLocaleString(), color: 'var(--accent-blue)' },
           { label: 'Weak Topics', value: weakTopics.length, color: weakTopics.length > 0 ? 'var(--error)' : 'var(--success)' },
           { label: 'Tests Taken', value: testsTaken, color: 'var(--accent-blue)' },
-          { label: 'Streak', value: streak === 0 ? '—' : `${streak}d`, color: streak >= 7 ? 'var(--success)' : streak >= 3 ? 'var(--warning)' : 'var(--accent-blue)' },
+          { label: 'Test Streak', value: streak === 0 ? '—' : `${streak}d`, color: streak >= 7 ? 'var(--success)' : streak >= 3 ? 'var(--warning)' : 'var(--accent-blue)' },
         ].map(stat => (
           <div key={stat.label} style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px 16px' }}>
             <div style={{ color: 'var(--text-secondary)', fontSize: '11px', marginBottom: '4px' }}>{stat.label}</div>

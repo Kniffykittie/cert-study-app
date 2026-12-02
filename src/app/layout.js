@@ -2,6 +2,7 @@ import "./globals.css";
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar'
 import TimezoneSync from '@/components/TimezoneSync'
 import MfaGate from '@/components/MfaGate'
+import ThemeColorSync from '@/components/ThemeColorSync'
 
 export const metadata = {
   title: "CSA",
@@ -15,7 +16,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme_preset');if(t&&t!=='villainous')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();` }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#a78bfa" />
+        <meta name="theme-color" content="#0D0D0D" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
         <ServiceWorkerRegistrar />
         <TimezoneSync />
         <MfaGate />
+        <ThemeColorSync />
         {children}
       </body>
     </html>

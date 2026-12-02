@@ -143,7 +143,7 @@ export default function TemplatesPage() {
       </div>
 
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '32px' }}>
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '32px' }}>
         {[
           { label: 'Active Templates', value: loading ? '...' : totalActive, color: 'var(--success)' },
           { label: 'Total (incl. retired)', value: loading ? '...' : totalAll, color: 'var(--accent-blue)' },
@@ -159,7 +159,7 @@ export default function TemplatesPage() {
       {/* Generator — owner only */}
       {isOwner ? <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '24px' }}>
         <h2 style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600', marginBottom: '20px' }}>Generate Templates</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
           <div>
             <label style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '8px' }}>CERTIFICATION</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

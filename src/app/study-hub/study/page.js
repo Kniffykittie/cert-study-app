@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import BookmarkModal from '@/components/BookmarkModal'
 import QuestionExhibit from '@/components/QuestionExhibit'
+import QuestionText from '@/components/QuestionText'
 import AnswerArea from '@/components/study/AnswerArea'
 import { isAnswered } from '@/lib/scoreAnswer'
 
@@ -57,6 +58,7 @@ export default function StudyModePage() {
     setLoadingQ(true)
     setQuestion(null)
     setSelectedAnswer(null)
+    setBookmarked({})
     try {
       const res = await fetch('/api/generate-questions', {
         method: 'POST',
@@ -85,7 +87,7 @@ export default function StudyModePage() {
     const key = conceptIndex
     const res = await fetch('/api/bookmarks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cert, topic: question.topic, question_text: question.question, options: question.options, correct_answer: question.correct, explanations: question.explanations ?? {}, difficulty: 'medium', reason, notes })
+      body: JSON.stringify({ cert, topic: question.topic, question_text: question.question, options: question.options, correct_answer: question.correct, correct_answers: question.correct_answers ?? null, question_type: question.question_type ?? 'mc', type_payload: question.type_payload ?? null, rationale: question.rationale ?? null, explanations: question.explanations ?? {}, exhibit: question.exhibit ?? null, difficulty: 'medium', reason, notes })
     })
     const data = await res.json()
     if (data.id) setBookmarked(prev => ({ ...prev, [key]: data.id }))
@@ -107,9 +109,9 @@ export default function StudyModePage() {
           <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Study Mode</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Learn concepts then test your understanding — no timer, no pressure.</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
           {Object.entries(CERT_LABELS).map(([key, label]) => (
-            <div key={key} onClick={() => { setCert(key); setConceptIndex(0); setPhase('concept') }}
+            <div key={key} onClick={() => { setCert(key); setConceptIndex(0); setBookmarked({}); setPhase('concept') }}
               style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '28px 20px', cursor: 'pointer', textAlign: 'center' }}
               onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent-blue)'}
               onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}>
@@ -176,7 +178,7 @@ export default function StudyModePage() {
                   🔖 {bookmarked[conceptIndex] ? 'Saved' : 'Save'}
                 </button>
               </div>
-              <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: '1.7', marginBottom: '20px', whiteSpace: 'pre-wrap' }}>{question.question}</p>
+              <QuestionText text={question.question} style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '20px' }} />
               <QuestionExhibit exhibit={question.exhibit} />
               <div style={{ marginBottom: '20px' }}>
                 <AnswerArea

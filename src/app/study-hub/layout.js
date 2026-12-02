@@ -10,8 +10,7 @@ export default function StudyHubLayout({ children }) {
         @media (max-width: 768px) {
           .study-hub-main {
             width: 100% !important;
-            padding-top: 64px !important;
-            padding-bottom: 72px !important;
+            padding: 72px 16px 88px !important;
           }
         }
       `}</style>

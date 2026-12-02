@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { showToast } from '@/components/Toast'
+import QuestionText from '@/components/QuestionText'
 import EmptyState from '@/components/EmptyState'
 
 const FEEDBACK_LABELS = {
@@ -38,29 +40,55 @@ export default function FlaggedPage() {
   async function dismiss(id) {
     setActing(id)
     const supabase = createClient()
-    await supabase.from('flagged_questions').update({ status: 'dismissed' }).eq('id', id)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setActing(null); return }
+    await supabase.from('flagged_questions').update({ status: 'dismissed' }).eq('id', id).eq('user_id', user.id)
     setItems(prev => prev.filter(i => i.id !== id))
     setActing(null)
   }
 
+  // question_templates is owner-write under RLS; a non-owner update silently changes 0 rows,
+  // so confirm the template actually changed before closing the flag.
   async function replace(id, templateId) {
     setActing(id)
     const supabase = createClient()
-    await supabase.from('flagged_questions').update({ status: 'replaced' }).eq('id', id)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setActing(null); return }
     if (templateId) {
-      await supabase.from('question_templates').update({ is_retired: true }).eq('id', templateId)
+      const { data: changed } = await supabase.from('question_templates').update({ is_retired: true }).eq('id', templateId).select('id')
+      if (!changed?.length) {
+        showToast('Only the app owner can retire shared questions', 'error')
+        setActing(null)
+        return
+      }
     }
+    await supabase.from('flagged_questions').update({ status: 'replaced' }).eq('id', id).eq('user_id', user.id)
     setItems(prev => prev.filter(i => i.id !== id))
     setActing(null)
+  }
+
+  // Edit the raw template (with {{placeholders}}), not the filled-in snapshot, so other variable sets still work
+  async function startEdit(item) {
+    setEditingId(item.id)
+    setEditText(item.question_snapshot?.question ?? '')
+    if (!item.template_id) return
+    const { data } = await createClient().from('question_templates').select('question_template').eq('id', item.template_id).maybeSingle()
+    if (data?.question_template) setEditText(data.question_template)
   }
 
   async function saveEdit(id, templateId) {
     if (!editText.trim() || !templateId) return
     setActing(id)
     const supabase = createClient()
-    // Update the template question text
-    await supabase.from('question_templates').update({ question_template: editText }).eq('id', templateId)
-    await supabase.from('flagged_questions').update({ status: 'fixed' }).eq('id', id)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setActing(null); return }
+    const { data: changed } = await supabase.from('question_templates').update({ question_template: editText }).eq('id', templateId).select('id')
+    if (!changed?.length) {
+      showToast('Only the app owner can edit shared questions', 'error')
+      setActing(null)
+      return
+    }
+    await supabase.from('flagged_questions').update({ status: 'fixed' }).eq('id', id).eq('user_id', user.id)
     setItems(prev => prev.filter(i => i.id !== id))
     setEditingId(null)
     setActing(null)
@@ -107,7 +135,7 @@ export default function FlaggedPage() {
                   )}
 
                   {/* Question */}
-                  <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: '1.6', marginBottom: '16px' }}>{q.question}</p>
+                  <QuestionText text={q.question} style={{ fontSize: '15px', marginBottom: '16px' }} />
 
                   {/* Options */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
@@ -141,7 +169,7 @@ export default function FlaggedPage() {
                     {!isEditing ? (
                       <>
                         {item.template_id && (
-                          <button onClick={() => { setEditingId(item.id); setEditText(q.question) }} disabled={isActing}
+                          <button onClick={() => startEdit(item)} disabled={isActing}
                             style={{ backgroundColor: 'rgba(0,128,255,0.1)', color: 'var(--accent-blue)', border: '1px solid var(--accent-blue)', borderRadius: '6px', padding: '8px 16px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
                             ✎ Fix Question
                           </button>

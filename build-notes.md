@@ -197,11 +197,24 @@ All items are ✅ built. This section is reference only — not a to-do list.
 | 36 | Search query length cap | ✅ Built | Nutrition search `q` param capped at 200 chars — Phase Audit |
 | 37 | Push endpoint URL validation | ✅ Built | Endpoint must be https:// URL ≤ 2048 chars — Phase Audit |
 | 38 | generate-flashcards session.user.id crash fix | ✅ Built | Was `session.user.id` (undefined) — fixed to `user.id` — Phase Audit |
+| 39 | Old 2FA recovery codes invalidated on re-enroll | ✅ Built | `2fa/generate-recovery` deletes prior codes with the service role (user-client delete was a silent no-op) — Phase 141 |
+| 40 | Signed-out redirect | ✅ Built | `proxy.js` → `/login` when no `sb-*-auth-token` cookie (UX only; RLS/getUser remain the boundary) — Phase 141 |
 
 ---
 
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
+
+### Phase 141 — Study-only mode, mobile layout, audit fixes
+- Open the installed app → lands on Study Hub; typing `/life-hub` in the address bar bounces back to Study Hub; Settings shows no Workouts/Goals/Google Health rows
+- Phone top bar is dark (not purple) — may take a day for Android to pick up the new manifest color; switching theme in Settings recolors it
+- Labs page: "Cisco Packet Tracer…" now a full line under the stats, nothing cut off; hamburger no longer floats over text when scrolling
+- CCNA/Net+/Sec+ pages: readiness, stats, predicted score stack cleanly; Study Hub cards show "~X% predicted" and "N/6 domains" once you have data
+- Take a practice test with an exhibit/CLI-output question → output shows as a monospace panel, answers + Submit fully on screen; Real Exam shows a thin progress bar on phones
+- Answer a multi/ordering/matching/CLI question, finish the test → it appears in Wrong Answer Review if missed (was silently not saved)
+- Discard a test in Results → that cert's readiness/weak domains change accordingly
+- Lab page: hard-refresh loads (was a server error); saving the last step's doc unlocks "Complete Lab" immediately
+- Sign out → any study page redirects to /login
 
 ### Supplement Chip Picker Upgrade
 - Open Supplements → "+ Add" → verify nutrient section shows "+ Add nutrients" dashed button instead of text input rows
@@ -961,14 +974,23 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 ### 💬 Google Play Store release (private, internal testing) — Discussed 2026-12-02
 - Goal: install from the real Play Store for owner + ~3 friends; stay private (Play Console **Internal testing** track, no production release) for years.
 - Approach: Trusted Web Activity wrapper (PWABuilder or Bubblewrap) around the live Vercel site; requires `/.well-known/assetlinks.json` with the signing SHA-256 or Android shows a URL bar. `/.well-known/` already public in `proxy.js` (Phase 140).
+- Study-only mode is built as a GLOBAL flag (Phase 141, `LIFE_HUB_ENABLED`) — the per-user `life_hub_enabled` idea is superseded unless the user later wants fitness on for themselves only.
 - Unbuilt sub-items:
-  - Per-user `life_hub_enabled` flag on `profiles` (owner on, friends off) → proxy/page redirect `/life-hub` → `/study-hub`, hide Life Hub card + nav; toggle in owner admin panel. Fitness code/tables are NOT deleted.
-  - Git tag `fitness-snapshot-*` before the change.
-  - Manifest rename (store-safe name, not leading with CCNA/CompTIA trademarks), start_url → `/study-hub`.
+  - Manifest rename (store-safe name, not leading with CCNA/CompTIA trademarks) — start_url already `/study-hub` (Phase 141).
   - `/privacy` page (Play Console asks even for internal testing); Data safety form answers.
   - `assetlinks.json` once the package name + signing fingerprint exist.
 - No LLC needed; $25 personal dev account + ID verification. 12-testers/14-days rule only applies to a public production release.
 - **2026-12-02: Chrome-installed PWA confirmed working full-screen on Android (Phase 140)** — Play Store wrapper now optional; revisit only if user still wants a store listing.
+
+---
+
+### ⚠️ Open findings from the Phase 141 study-side audit — not fixed yet (need a decision or a DB change)
+- **Invite-only signup is client-side only:** `/join` validates the code then calls `supabase.auth.signUp` from the browser, so anyone with the public anon key can create an account without a code. Fix = server route (validate → admin `createUser` → redeem in one request) + turn OFF public signups in Supabase Auth dashboard (user action).
+- **`upsert_topic_performance(p_user_id, …)` is SECURITY DEFINER with no `p_user_id = auth.uid()` check** — any signed-in user can edit another user's topic stats via RPC. Fix = migration adding the check (or drop the param and use `auth.uid()`).
+- **Settings → Disable 2FA** still deletes `recovery_codes` with the user client (no-op). Harmless now (re-enroll wipes old codes via service role, and codes do nothing without factors) but leaves stale rows.
+- **Practice mode jump-back:** clicking an earlier dot then Next shows later already-answered questions unrevealed, so they can be re-answered after seeing feedback.
+- Minor: some reads still rely on RLS only (flashcards/page.js, StudySession.js) — add `.eq('user_id')`.
+- Push notifications for Life Hub types (morning brief, hydration, etc.) still fire from the `daily-push` Edge Function if their preference is on — UI hides them in study-only mode but stored prefs are untouched.
 
 ---
 
@@ -3414,6 +3436,31 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 141 — Study-only app mode + mobile layout pass + study-side bug audit — Complete
+- **Life Hub parked (nothing deleted):** `src/lib/features.js` `LIFE_HUB_ENABLED` (env `NEXT_PUBLIC_LIFE_HUB_ENABLED=true` to restore). When off: `proxy.js` redirects `/` and `/life-hub/*` → `/study-hub` (sets `hub_gate`); Settings hides Workouts/Goals/Health Tracking resets, Google Health "Connected Apps", and every notification type except `study_streak`. Manifest `start_url` → `/study-hub`, description study-only, `theme_color` → `#0D0D0D`.
+- **Phone status/nav bar:** was bright purple (`theme_color #a78bfa`). Now matches the theme background; new `ThemeColorSync.js` (root layout) updates `<meta name="theme-color">` on load + on `themechange`.
+- **Mobile layout (verified with a 400px Playwright sweep of 36 page states incl. practice/simulation/Real Exam question screens; 0 horizontal overflow, 0 text <12px):**
+  - Shared phone helpers in `globals.css` (inline styles can't hold media queries): `m-stack`, `m-2col`, `m-2up`, `m-col`, `m-wrap`, `m-pad`, `m-tight`, `m-cards`, `m-only`/`m-hide`, `m-fab-2`/`m-fab-panel`; grid children get `min-width:0` globally; inline font sizes 8–11.5px floored to 12px on mobile via attribute selectors.
+  - Study Hub mobile top bar: hamburger now sits in a solid 56px header strip (was a floating button over page text); main padding 16px gutters.
+  - Fixed: Labs landing stats running off-card (your screenshot); lab set page 1000px grid blowout; cert pages' readiness/predicted rows squeezed to 11px columns; Progress chart legends/heatmap rows; test setup header + Fix My Weaknesses/Wrong Answer cards; practice question column overflowing (flex child missing `minWidth: 0` + wide exhibit); simulation/Real Exam headers; Real Exam 110-dot grid → thin progress bar on phones; reference tables become stacked rows on phones; command/reference floating buttons no longer hidden behind the chat bubble.
+  - New `QuestionText.js`: question stems keep line breaks and render ```fenced``` CLI output / scripts as monospace panels (was one run-on paragraph on every device). Used in test (all views), study, bookmarks, flagged.
+- **Bug fixes from 3-way code review (study side):**
+  - test: non-MC answers failed the whole `question_answers` insert (`correct_answer` NOT NULL) — now falls back to JSON of `correct_answers`; insert errors surface a toast. Double Enter on last question saved the test twice — `savingRef` single-flight. Bookmark/learned state leaked into the next test. "Same settings again" re-rendered the old test while regenerating. Mixed-mode tutor chat sent `cert='mixed'` (400) → uses `source_cert`; chat shows API errors instead of an empty bubble. Pause cleared localStorage before the save succeeded. `paused_tests` deletes now carry `.eq('user_id')`.
+  - `iosCliEngine`: `vlan 10` was canonicalized to `Vlan10` so the VLAN transition never matched; missing goal `mode` crashed the page.
+  - `wrong-answers` PATCH marks every unlearned miss of the same question (GET dedupes by text, so older copies kept resurfacing).
+  - Study Hub cards: predicted score + "X/6 domains" always empty (topic prefix `1.0 …` vs bare weight keys). Streak tile renamed "Test Streak" and computed from 400 days of sessions, not the last 20.
+  - `DailyStreak` + Progress: streak showed "—" every morning until today's goal was met — today now only counts once met.
+  - Progress: Total Questions capped at 1000 → exact count query; 30-day chart pages through answers; sessions = newest 300 (was oldest). `DomainTrend` = last 8 weeks, paged (was oldest 1000 rows).
+  - Results Discard now backs the test out of `topic_performance` (negative `upsert_topic_performance`) + user_id filters + error toast.
+  - Study Mode bookmarks now save question_type/correct_answers/type_payload/rationale/exhibit; bookmark state resets per question/cert.
+  - Lab page crashed on hard refresh (`localStorage` read during server render) and "Complete Lab" didn't unlock after saving the last doc — `docsDone` state + `onDocSaved` callback.
+  - Lab set + home page used nonexistent `correct_count/total_count` columns; home "today" count + exam countdowns used UTC (off by a day in US evenings); Settings countdown same fix.
+  - Flagged page: Retire/Edit confirm the owner-only template write actually changed a row before closing the flag; Edit now edits the raw `{{placeholder}}` template, not the filled snapshot.
+  - `generate-flashcards`: try/catch around the AI call + JSON parse, `maxDuration = 120`.
+  - `/api/chat`: drops leading assistant turns after the 20-message slice.
+  - Security: `2fa/generate-recovery` deleted old codes with the user client (no DELETE policy → silent no-op, old codes stayed valid) — now via service role. `proxy.js` sends visitors with no `sb-*-auth-token` cookie to `/login` (was empty pages forever). Settings 2FA enroll Cancel unenrolls the unverified factor.
+- Files: proxy.js, lib/features.js, lib/iosCliEngine.js, globals.css, layout.js, manifest.json, components/{QuestionText,ThemeColorSync,StudyHubSidebar,PausedTests,DailyStreak,DomainTrend,FloatingCommandPanel,FloatingReferencePanel}.js, study-hub/{layout,page,ccna,network-plus,security-plus,test,study,bookmarks,flagged,progress,results,reference,cert-guide,templates,premade-templates,labs/*}, settings/page.js, page.js, api/{chat,wrong-answers,generate-flashcards,2fa/generate-recovery}
 
 ### Phase 140 — Fix PWA install (manifest/SW/icons were behind the hub gate) — Complete
 - **Problem:** installing from Chrome on Android opened in a browser tab with the Chrome bar instead of full-screen. Root cause: `src/proxy.js` redirected `/manifest.json`, `/sw.js`, `/icons/*`, `/offline` to `/` when the `hub_gate` cookie was absent. Chrome fetches the manifest + icons WITHOUT cookies, so it got the home page HTML ("Line 1, column 1, Syntax error" manifest parse) and could only offer a plain home-screen shortcut. SW registration also failed on any page before the hub gate was set (SW scripts can't redirect).

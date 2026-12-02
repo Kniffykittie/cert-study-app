@@ -11,12 +11,24 @@ export default function DomainTrend({ cert }) {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data: answers } = await supabase
-        .from('question_answers')
-        .select('topic, is_correct, answered_at')
-        .eq('user_id', user.id)
-        .eq('cert', cert)
-        .order('answered_at', { ascending: true })
+      // Chart covers the last 8 weeks; fetch newest-first in pages so the 1000-row cap can't
+      // drop recent answers, then flip to oldest-first for the trend math below.
+      const since = new Date(Date.now() - 8 * 7 * 86400000).toISOString()
+      const answers = []
+      for (let from = 0; from < 20000; from += 1000) {
+        const { data, error } = await supabase
+          .from('question_answers')
+          .select('topic, is_correct, answered_at')
+          .eq('user_id', user.id)
+          .eq('cert', cert)
+          .gte('answered_at', since)
+          .order('answered_at', { ascending: false })
+          .range(from, from + 999)
+        if (error || !data?.length) break
+        answers.push(...data)
+        if (data.length < 1000) break
+      }
+      answers.reverse()
 
       if (!answers || answers.length === 0) return
 
