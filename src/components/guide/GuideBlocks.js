@@ -45,7 +45,7 @@ function Table({ b }) {
           <tbody>
             {b.rows.map((r, i) => (
               <tr key={i}>{r.map((cell, j) => (
-                <td key={j} style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', color: j === 0 ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: j === 0 ? '600' : '400', verticalAlign: 'top', lineHeight: 1.55, width: j === 0 && r.length === 2 ? '40%' : undefined }}>
+                <td key={j} style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', color: j === 0 ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: j === 0 ? '600' : '400', verticalAlign: 'top', lineHeight: 1.55, width: j === 0 && r.length === 2 && String(r[1]).length > 24 ? '40%' : undefined, whiteSpace: j === 0 && String(cell).length <= 24 ? 'nowrap' : 'normal' }}>
                   <RichText text={cell} />
                 </td>
               ))}</tr>

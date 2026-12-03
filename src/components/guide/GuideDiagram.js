@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 const OSI = [
   { n: 7, name: 'Application', pdu: 'Data', ex: 'HTTP, DNS, DHCP, SSH', color: 'var(--accent-purple)' },
-  { n: 6, name: 'Presentation', pdu: 'Data', ex: 'Encoding, compression, TLS', color: 'var(--accent-purple)' },
+  { n: 6, name: 'Presentation', pdu: 'Data', ex: 'Encoding, compression, encryption', color: 'var(--accent-purple)' },
   { n: 5, name: 'Session', pdu: 'Data', ex: 'RPC, NetBIOS session', color: 'var(--accent-purple)' },
   { n: 4, name: 'Transport', pdu: 'Segment / datagram', ex: 'TCP, UDP, port numbers', color: 'var(--accent-blue)' },
   { n: 3, name: 'Network', pdu: 'Packet', ex: 'IP, ICMP, routers', color: 'var(--success)' },
