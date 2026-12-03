@@ -995,6 +995,17 @@ Build order is listed within each section. The overall priority is: Goals Setup 
   - More `sub_objective`-tagged easy/medium questions per chapter — 1.1 has only 2 (ordering + matching); aim for 5–8 per chapter, through the same triple-check pipeline. Hard templates have `sub_objective = null`, so they never appear in chapter quizzes.
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
   - Optional: a chapter link from the cert pages / dashboard; more diagram types in GuideDiagram as chapters need them.
+- **Recommended upgrades before writing more chapters (proposed 2026-12-03, awaiting user pick):**
+  1. Practice inside the chapter: 1–2 quick-check questions at the end of each page plus a 10–15 question chapter quiz written to the chapter. A wrong answer links back to the page that teaches it ("Review: page 6 — ARP"). Inline checks can reuse AnswerArea (mc/matching/ordering).
+  2. Objective coverage map per chapter: every official sub-bullet → the page that teaches it, shown to the user and checked before shipping. Needs the official N10-009 objectives (examObjectives.js only has one-line titles).
+  3. Completion earned by quiz (≥80%) instead of self-marked. Record guide quiz answers into question_answers/topic_performance so weak chapters resurface in Recommended Next and spaced repetition.
+  4. Resume where you left off (last page per chapter, on the landing page and dashboard).
+  5. Interactive drills: sort devices/protocols into layers, step-through encapsulation diagram.
+  6. Packet Tracer companion activity per chapter (1.1: Simulation mode to watch ARP and encapsulation layer by layer).
+  7. Chapter flashcards built from each chapter's glossary terms (spaced review).
+  8. "Explain this differently" tutor button that sends the current page as context to the chat.
+  9. "Report a problem on this page" feedback.
+  10. Lower priority: pre-test to skip known pages; one-page printable chapter summary; split the dense Layer 2 page in two.
 - Size estimate: ~70–80 chapters across 3 certs. Every chapter goes through the blind-SME review used for the question bank.
 
 ---
