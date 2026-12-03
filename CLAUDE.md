@@ -341,7 +341,7 @@ src/
       page.js                          Password reset landing — listens for PASSWORD_RECOVERY auth event; strength bar, match indicator, show/hide toggles; invalid/expired state if no token; redirects to /login on success
     study-hub/
       layout.js                        Study Hub layout with StudyHubSidebar + FloatingChat
-      page.js                          Overview (DailyStreak component); skeleton loader while loading; "Jump back in" resume banner for a paused test; exam countdown chip per cert card (📅 Nd, red ≤14 / yellow ≤45 / green, from profiles.exam_dates)
+      page.js                          Overview (DailyStreak component); skeleton loader while loading; "Jump back in" + "Recommended Next" banners side by side on desktop; questions-answered/tests-taken in the subtitle (the old 4-card stats row was removed — weak count lives on cert cards, streak in DailyStreak); exam countdown chip per cert card (📅 Nd, red ≤14 / yellow ≤45 / green, from profiles.exam_dates)
       ccna/page.js                     CCNA cert page (DomainTrend + Recommended Focus + Predicted Score)
       network-plus/page.js             Network+ cert page
       security-plus/page.js            Security+ cert page
@@ -386,8 +386,8 @@ src/
     MfaGate.js                         App-wide (root layout) — redirects a signed-in-but-aal1-while-2FA-enrolled session to /login to complete the code; accounts without 2FA unaffected; skips public paths. UX half of 2FA enforcement (DB RLS aal2 rule is the real lock)
     TimezoneSync.js                    App-wide (root layout) — on each app open, updates profiles.timezone to the device's current IANA tz so server-side notifications auto-follow travel; writes only when changed
     (Settings → Notifications): "Wake & Bedtime" card anchors the DEFAULT send time for all 10 notification types; each notification row has its own optional time picker (notification_times override) + ⓘ explainer; no duplicate brief-time preview
-    StudyHubSidebar.js                 Nav sidebar with test-in-progress guard
-    StudyHubBottomNav.js               Mobile-only bottom tab bar (Home/Test/Cards/Labs/Progress); mirrors LifeHubBottomNav; carries test-in-progress leave-guard; mounted in study-hub/layout.js
+    StudyHubSidebar.js                 Nav sidebar with test-in-progress guard — 🏠 Dashboard link + 4 groups (Certs / Study / Test / Labs) + owner-only "Owner Tools" (template generation/library); desktop sidebar is sticky full-height; "← Home" only shows when LIFE_HUB_ENABLED; mobile overlay also opens from the `open-study-menu` window event (bottom nav Menu tab)
+    StudyHubBottomNav.js               Mobile-only bottom tab bar (Home/Test/Cards/Labs/Progress + ☰ Menu, which dispatches `open-study-menu` to open the full sidebar menu); carries test-in-progress leave-guard; mounted in study-hub/layout.js
     LifeHubSidebar.js                  Life Hub nav — section color system (overview=purple, health=green, nutrition=orange, workouts=blue, goals=teal); Overview section (Dashboard + Monthly Wrap), Goals dropdown (Overview + Measurements + Setup), Health dropdown (Overview + Step Tracker + Heart Rate + Sleep Tracker), Nutrition dropdown (Food Log + Meal Plan + Encyclopedia + Hydration + Supplements), Workouts dropdown (My Plan + History + Exercise Library + Stretching & Mobility + Stretch Library); Hydration and Supplements live under Nutrition group; auto-opens on active routes; SECTION_COLORS constant defines all section accent colors; nav links/dropdowns use 9px vertical padding for tap targets (S14 typography pass)
     LifeHubClientShell.js              'use client' shell; dynamically imports DailyLogReview + CheckInSheet (SSR disabled); fetches wake_time on mount; shows morning check-in within 60min of wake_time, afternoon at wake_time+7h; 30s delay; hasShownRef persists across Life Hub navigation; localStorage gate keys checkin_morning/afternoon_YYYY-MM-DD; mounted in life-hub/layout.js
     CheckInSheet.js                    Bottom-sheet check-in (morning=#f59e0b, afternoon=#a78bfa); energy+mood 1-5 raters; note textarea; extractSoreSpots keyword parser; assembles 8-table context on save; calls /api/checkin/insight; shows AI insight 5s then auto-closes; onInsight(proposed_actions, sore_spots) callback
@@ -422,8 +422,8 @@ src/
     ScoreChart.js                      Overall score chart
     LabTopology.js                     SVG topology renderer (router/switch/PC/server/cloud; trunk/access/redundant lines)
     FloatingCommandPanel.js            Fixed bottom-right on lab pages — searchable IOS command reference
-    FloatingReferencePanel.js          Fixed on test page (practice mode only) — cert-filtered quick reference
-    FloatingChat.js                    Fixed chat bubble on all Study Hub pages — session-only tutor chat
+    FloatingReferencePanel.js          Test page (practice mode only) — cert-filtered quick reference; desktop = bottom-right 📋 button; phones = no floating button, opened by the "📋 Reference" toolbar button via the `toggle-reference-panel` window event (keeps Submit uncovered)
+    FloatingChat.js                    Fixed chat bubble on all Study Hub pages EXCEPT /study-hub/test (practice has its own Tutor Chat; simulation/real exam stay aid-free) — session-only tutor chat
     LabTimer.js                        Per-lab persistent timer — Start/Pause/Reset, survives navigation
 ```
 

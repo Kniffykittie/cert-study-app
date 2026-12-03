@@ -173,6 +173,9 @@ function useTimer(initialSeconds, onExpire) {
   return { display: `${m}:${s}`, urgent, secondsLeft, secondsRef }
 }
 
+const PAUSE_BTN = { backgroundColor: 'var(--surface)', color: 'var(--warning)', border: '1px solid var(--warning)', borderRadius: '8px', padding: '8px 14px', minHeight: '38px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', whiteSpace: 'nowrap' }
+const TOOL_BTN = { flex: 1, backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', minHeight: '38px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }
+
 function RealExam({ cert, questions, answers, setAnswers, current, setCurrent, saving, onTimeout, onSubmit, onPause, initialSeconds, templateBar, liveSecondsRef }) {
   const { display, urgent, secondsRef } = useTimer(initialSeconds ?? REAL_EXAM[cert].minutes * 60, onTimeout)
   const q = questions[current]
@@ -206,7 +209,7 @@ function RealExam({ cert, questions, answers, setAnswers, current, setCurrent, s
               <div style={{ color: 'var(--text-secondary)', fontSize: '10px', fontWeight: '600', letterSpacing: '0.08em', marginBottom: '2px' }}>TIME LEFT</div>
               <div style={{ color: urgent ? 'var(--error)' : 'var(--text-primary)', fontSize: '22px', fontWeight: '700', fontVariantNumeric: 'tabular-nums' }}>{display}</div>
             </div>
-            <button onClick={() => onPause(secondsRef.current)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 14px', fontSize: '12px', cursor: 'pointer' }}>⏸ Pause</button>
+            <button onClick={() => onPause(secondsRef.current)} aria-label="Pause test" style={PAUSE_BTN}>⏸ Pause</button>
           </div>
         </div>
       </div>
@@ -1321,7 +1324,7 @@ function TestPageInner() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
               {templateBar}
               {progressBar}
-              <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 14px', fontSize: '12px', cursor: 'pointer' }}>⏸ Pause</button>
+              <button onClick={() => triggerPause(null)} aria-label="Pause test" style={PAUSE_BTN}>⏸ Pause</button>
             </div>
           </div>
           <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px', marginBottom: '16px' }}>
@@ -1378,10 +1381,11 @@ function TestPageInner() {
                   <h1 style={{ color: 'var(--accent-blue)', fontSize: '18px', fontWeight: '700' }}>{CERT_LABELS[cert]} Practice</h1>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>Question {current + 1} of {questions.length}</p>
                 </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <button onClick={() => setChatOpen(true)} style={{ backgroundColor: 'var(--surface)', color: 'var(--accent-blue)', border: '1px solid var(--accent-blue)', borderRadius: '6px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' }}>💬</button>
-                  <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 10px', fontSize: '12px', cursor: 'pointer' }}>⏸</button>
-                </div>
+                <button onClick={() => triggerPause(null)} aria-label="Pause test" style={PAUSE_BTN}>⏸ Pause</button>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                <button onClick={() => setChatOpen(true)} style={{ ...TOOL_BTN, color: 'var(--accent-blue)', borderColor: 'var(--accent-blue)' }}>💬 Tutor</button>
+                {cert !== 'mixed' && <button onClick={() => window.dispatchEvent(new Event('toggle-reference-panel'))} style={{ ...TOOL_BTN, color: 'var(--accent-purple)', borderColor: 'var(--accent-purple)' }}>📋 Reference</button>}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
                 {templateBar}
@@ -1397,7 +1401,7 @@ function TestPageInner() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
               {templateBar}
               {progressBar}
-              <button onClick={() => triggerPause(null)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 14px', fontSize: '12px', cursor: 'pointer' }}>⏸ Pause</button>
+              <button onClick={() => triggerPause(null)} aria-label="Pause test" style={PAUSE_BTN}>⏸ Pause</button>
             </div>
           </div>
           )}

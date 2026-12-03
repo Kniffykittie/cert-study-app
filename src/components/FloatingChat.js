@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 
 function formatText(text) {
   // Very light markdown: code blocks, inline code, bold, bullet points
@@ -65,6 +66,7 @@ export default function FloatingChat() {
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef(null)
   const inputRef = useRef(null)
+  const pathname = usePathname()
 
   useEffect(() => {
     if (open) {
@@ -93,6 +95,9 @@ export default function FloatingChat() {
     }
     setLoading(false)
   }
+
+  // Tests have their own Tutor Chat (practice) or must stay aid-free (simulation / real exam)
+  if (pathname?.startsWith('/study-hub/test')) return null
 
   return (
     <>

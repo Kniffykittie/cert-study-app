@@ -3,33 +3,36 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { LIFE_HUB_ENABLED } from '@/lib/features'
+
+const OWNER_EMAIL = 'sethproper40@yahoo.com'
 
 const SECTIONS = [
   {
-    label: 'Study Hub',
+    label: 'Certs',
     items: [
-      { label: 'Overview', href: '/study-hub' },
       { label: 'CCNA', href: '/study-hub/ccna' },
       { label: 'Network+', href: '/study-hub/network-plus' },
       { label: 'Security+', href: '/study-hub/security-plus' },
+      { label: 'Cert Guide', href: '/study-hub/cert-guide' },
     ]
   },
   {
-    label: 'Practice',
+    label: 'Study',
+    items: [
+      { label: 'Study Mode', href: '/study-hub/study' },
+      { label: 'Flashcards', href: '/study-hub/flashcards' },
+      { label: 'Reference Sheets', href: '/study-hub/reference' },
+      { label: 'Bookmarks', href: '/study-hub/bookmarks' },
+    ]
+  },
+  {
+    label: 'Test',
     items: [
       { label: 'Take a Test', href: '/study-hub/test' },
-      { label: 'Flashcards', href: '/study-hub/flashcards' },
-      { label: 'Study Mode', href: '/study-hub/study' },
-      { label: 'Bookmarks', href: '/study-hub/bookmarks' },
-      { label: 'Reference Sheets', href: '/study-hub/reference' },
-      { label: 'Progress', href: '/study-hub/progress' },
       { label: 'Results', href: '/study-hub/results' },
-    ]
-  },
-  {
-    label: 'Cert Guide',
-    items: [
-      { label: 'Cert Guide', href: '/study-hub/cert-guide' },
+      { label: 'Progress', href: '/study-hub/progress' },
+      { label: 'Flagged Questions', href: '/study-hub/flagged' },
     ]
   },
   {
@@ -41,17 +44,22 @@ const SECTIONS = [
     ]
   },
   {
-    label: 'Settings',
+    label: 'Owner Tools',
+    ownerOnly: true,
     items: [
-      { label: 'Flagged Questions', href: '/study-hub/flagged' },
       { label: 'Generate Templates', href: '/study-hub/templates' },
-      { label: 'Pre-made Templates', href: '/study-hub/premade-templates' },
+      { label: 'Template Library', href: '/study-hub/premade-templates' },
     ]
   },
 ]
 
+function navItemStyle(active) {
+  return { padding: '9px 12px 9px 20px', borderRadius: '6px', fontSize: '14px', textDecoration: 'none', display: 'block', backgroundColor: active ? 'rgba(0,128,255,0.12)' : 'transparent', color: active ? 'var(--accent-blue)' : 'var(--text-secondary)', fontWeight: active ? '600' : '400', borderLeft: active ? '2px solid var(--accent-blue)' : '2px solid transparent' }
+}
+
 export default function StudyHubSidebar() {
   const [displayName, setDisplayName] = useState('')
+  const [isOwner, setIsOwner] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [leaveTarget, setLeaveTarget] = useState(null)
   const pathname = usePathname()
@@ -99,6 +107,7 @@ export default function StudyHubSidebar() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
+      if (user.email?.toLowerCase() === OWNER_EMAIL) setIsOwner(true)
       const { data } = await supabase.from('profiles').select('display_name').eq('id', user.id).single()
       if (data?.display_name) setDisplayName(data.display_name)
     }
@@ -109,6 +118,13 @@ export default function StudyHubSidebar() {
   useEffect(() => {
     setMobileOpen(false)
   }, [pathname])
+
+  // The bottom nav's Menu tab opens the full menu
+  useEffect(() => {
+    const openMenu = () => setMobileOpen(true)
+    window.addEventListener('open-study-menu', openMenu)
+    return () => window.removeEventListener('open-study-menu', openMenu)
+  }, [])
 
   const initial = displayName ? displayName[0].toUpperCase() : '?'
 
@@ -132,13 +148,20 @@ export default function StudyHubSidebar() {
         CSA
       </div>
 
-      <Link href="/" onClick={e => handleNavClick(e, '/')} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '6px', fontSize: '13px', color: 'var(--text-secondary)', textDecoration: 'none', marginBottom: '4px' }}
-        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(0,128,255,0.08)'}
-        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
-        ← Home
+      {LIFE_HUB_ENABLED && (
+        <Link href="/" onClick={e => handleNavClick(e, '/')} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '6px', fontSize: '13px', color: 'var(--text-secondary)', textDecoration: 'none', marginBottom: '4px' }}
+          onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(0,128,255,0.08)'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>
+          ← Home
+        </Link>
+      )}
+
+      <Link href="/study-hub" onClick={e => handleNavClick(e, '/study-hub')}
+        style={{ ...navItemStyle(pathname === '/study-hub'), padding: '10px 12px', fontSize: '15px', fontWeight: pathname === '/study-hub' ? '700' : '600', color: pathname === '/study-hub' ? 'var(--accent-blue)' : 'var(--text-primary)', marginBottom: '6px' }}>
+        🏠 Dashboard
       </Link>
 
-      {SECTIONS.map(section => {
+      {SECTIONS.filter(s => !s.ownerOnly || isOwner).map(section => {
         const isOpen = open[section.label]
         const hasActive = section.items.some(i => pathname === i.href)
         return (
@@ -148,7 +171,7 @@ export default function StudyHubSidebar() {
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', marginTop: '4px', backgroundColor: hasActive && !isOpen ? 'rgba(0,128,255,0.06)' : 'transparent' }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(0,128,255,0.08)'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = hasActive && !isOpen ? 'rgba(0,128,255,0.06)' : 'transparent'}>
-              <span style={{ fontSize: '11px', color: hasActive ? 'var(--accent-blue)' : 'var(--text-secondary)', fontWeight: '700', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '12px', color: hasActive ? 'var(--accent-blue)' : 'var(--text-secondary)', fontWeight: '700', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                 {section.label}
               </span>
               <span style={{ color: 'var(--text-primary)', fontSize: '13px' }}>{isOpen ? '▾' : '▸'}</span>
@@ -159,7 +182,7 @@ export default function StudyHubSidebar() {
               const active = pathname === item.href
               return (
                 <Link key={item.href} href={item.href} onClick={e => handleNavClick(e, item.href)}
-                  style={{ padding: '7px 12px 7px 20px', borderRadius: '6px', fontSize: '13px', textDecoration: 'none', display: 'block', backgroundColor: active ? 'rgba(0,128,255,0.12)' : 'transparent', color: active ? 'var(--accent-blue)' : 'var(--text-secondary)', fontWeight: active ? '600' : '400', borderLeft: active ? '2px solid var(--accent-blue)' : '2px solid transparent' }}
+                  style={navItemStyle(active)}
                   onMouseEnter={e => { if (!active) e.currentTarget.style.backgroundColor = 'rgba(0,128,255,0.08)' }}
                   onMouseLeave={e => { if (!active) e.currentTarget.style.backgroundColor = 'transparent' }}>
                   {item.label}
@@ -310,7 +333,7 @@ export default function StudyHubSidebar() {
       />
 
       {/* Desktop sidebar (static in flow) */}
-      <div className="sidebar-desktop" style={{ position: 'relative' }}>
+      <div className="sidebar-desktop" style={{ position: 'sticky', top: 0, alignSelf: 'flex-start', height: '100dvh' }}>
         {sidebarContent}
       </div>
 

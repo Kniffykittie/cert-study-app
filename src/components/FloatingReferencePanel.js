@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const SUBNETTING = [
   { cidr: '/24', mask: '255.255.255.0',   hosts: '254'   },
@@ -207,6 +207,12 @@ export default function FloatingReferencePanel({ cert }) {
   const [open, setOpen] = useState(false)
   const [activeSection, setActiveSection] = useState(null)
 
+  useEffect(() => {
+    const toggle = () => setOpen(o => !o)
+    window.addEventListener('toggle-reference-panel', toggle)
+    return () => window.removeEventListener('toggle-reference-panel', toggle)
+  }, [])
+
   const certKey = cert === 'ccna' ? 'ccna' : cert === 'network-plus' ? 'network' : cert === 'security-plus' ? 'security' : null
   if (!certKey) return null
 
@@ -214,12 +220,18 @@ export default function FloatingReferencePanel({ cert }) {
 
   return (
     <>
+      <style>{`
+        @media (max-width: 768px) {
+          .ref-panel { left: 12px !important; right: 12px !important; width: auto !important; bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; max-height: calc(100dvh - 160px) !important; }
+        }
+      `}</style>
       <button
         onClick={() => setOpen(o => !o)}
         title="Reference Sheet"
-        className="m-fab-2"
+        aria-label="Reference sheet"
+        className="m-hide"
         style={{
-          position: 'fixed', bottom: '132px', right: '20px', zIndex: 400,
+          position: 'fixed', bottom: '24px', right: '24px', zIndex: 400,
           width: '44px', height: '44px', borderRadius: '50%',
           backgroundColor: 'var(--accent-purple)', border: 'none',
           color: '#fff', fontSize: '16px', cursor: 'pointer',
@@ -231,8 +243,8 @@ export default function FloatingReferencePanel({ cert }) {
       </button>
 
       {open && (
-        <div className="m-fab-panel" style={{
-          position: 'fixed', bottom: '184px', right: '20px', zIndex: 400,
+        <div className="ref-panel" style={{
+          position: 'fixed', bottom: '80px', right: '24px', zIndex: 400,
           width: '380px', maxHeight: '500px',
           backgroundColor: 'var(--surface)', border: '1px solid var(--border)',
           borderRadius: '12px', display: 'flex', flexDirection: 'column',

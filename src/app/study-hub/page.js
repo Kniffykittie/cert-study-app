@@ -48,7 +48,6 @@ export default function StudyHubPage() {
   const [topicPerf, setTopicPerf] = useState({})
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
-  const [streak, setStreak] = useState(0)
   const [examDates, setExamDates] = useState({})
   const [pausedTest, setPausedTest] = useState(null)
 
@@ -57,12 +56,11 @@ export default function StudyHubPage() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { setLoading(false); return }
-      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }, { data: testDays }] = await Promise.all([
+      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }] = await Promise.all([
         supabase.from('topic_performance').select('cert, topic, total_seen, total_correct, last_seen').eq('user_id', user.id),
         supabase.from('test_sessions').select('cert, score_pct, total_questions, correct, completed_at').eq('user_id', user.id).order('completed_at', { ascending: false }).limit(20),
         supabase.from('profiles').select('exam_dates').eq('id', user.id).single(),
         supabase.from('paused_tests').select('id, cert, mode, total_questions, answered_count, paused_at').eq('user_id', user.id).order('paused_at', { ascending: false }).limit(1).maybeSingle(),
-        supabase.from('test_sessions').select('completed_at').eq('user_id', user.id).gte('completed_at', new Date(Date.now() - 400 * 86400000).toISOString()).order('completed_at', { ascending: false }),
       ])
       if (profile?.exam_dates) setExamDates(profile.exam_dates)
       if (paused) setPausedTest(paused)
@@ -75,17 +73,6 @@ export default function StudyHubPage() {
       setTopicPerf(grouped)
       const allSessions = sess ?? []
       setSessions(allSessions)
-
-      const days = new Set((testDays ?? []).map(s => new Date(s.completed_at).toDateString()))
-      let s = 0
-      const today = new Date()
-      for (let i = 0; i < 365; i++) {
-        const d = new Date(today)
-        d.setDate(today.getDate() - i)
-        if (days.has(d.toDateString())) s++
-        else if (i > 0) break
-      }
-      setStreak(s)
       setLoading(false)
     }
     load()
@@ -95,9 +82,6 @@ export default function StudyHubPage() {
   const perfByCert = Object.fromEntries(CERT_KEYS.map(c => [c, aggregateTopicRows(c, versionFor(c), topicPerf[c])]))
   const totalQuestions = Object.values(perfByCert).flat().reduce((s, r) => s + r.total_seen, 0)
   const testsTaken = sessions.length
-
-  const weakTopics = Object.values(perfByCert).flat()
-    .filter(r => r.total_seen >= 3 && (r.total_correct / r.total_seen) < 0.6)
 
   const recentSessions = sessions.slice(0, 5)
 
@@ -131,9 +115,6 @@ export default function StudyHubPage() {
         <div className="sk-cert" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
           {[0, 1, 2].map(i => <div key={i} style={{ ...shimmer, height: '150px' }} />)}
         </div>
-        <div className="sk-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-          {[0, 1, 2, 3].map(i => <div key={i} style={{ ...shimmer, height: '68px' }} />)}
-        </div>
         <div style={{ ...shimmer, height: '180px' }} />
       </div>
     )
@@ -154,15 +135,18 @@ export default function StudyHubPage() {
 
       <div style={{ marginBottom: '24px' }}>
         <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Study Hub</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Your cert readiness command center.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>
+          {testsTaken > 0 ? `${totalQuestions.toLocaleString()} questions answered · ${testsTaken} test${testsTaken === 1 ? '' : 's'} taken` : 'Your cert readiness command center.'}
+        </p>
       </div>
 
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: pausedTest && worstTopic ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: '16px', marginBottom: (pausedTest || worstTopic) ? '24px' : 0 }}>
       {/* Jump back in — resume a paused test */}
       {pausedTest && (
         <Link href={`/study-hub/test?resume=${pausedTest.id}`} style={{ textDecoration: 'none' }}>
-          <div style={{ backgroundColor: 'rgba(241,196,15,0.08)', border: '1px solid var(--warning-border)', borderLeft: '4px solid var(--warning)', borderRadius: '10px', padding: '14px 20px', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', cursor: 'pointer' }}>
+          <div style={{ backgroundColor: 'rgba(241,196,15,0.08)', border: '1px solid var(--warning-border)', borderLeft: '4px solid var(--warning)', borderRadius: '10px', padding: '16px 20px', height: '100%', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', cursor: 'pointer' }}>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '3px' }}>↩ Jump back in</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>↩ Jump back in</div>
               <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>
                 Resume your {CERT_LABELS[pausedTest.cert] ?? 'Mixed'} {{ practice: 'practice test', simulation: 'simulation', real: 'real exam' }[pausedTest.mode] ?? 'test'}
                 <span style={{ color: 'var(--text-secondary)', fontWeight: '400' }}> — {pausedTest.answered_count}/{pausedTest.total_questions} answered</span>
@@ -180,12 +164,12 @@ export default function StudyHubPage() {
         const pct = Math.round((worstTopic.total_correct / worstTopic.total_seen) * 100)
         const passing = PASSING_PCT[worstTopic.cert]
         return (
-          <div style={{ backgroundColor: 'var(--surface)', border: `1px solid ${color}`, borderLeft: `4px solid ${color}`, borderRadius: '10px', padding: '16px 20px', marginBottom: '24px' }}>
+          <div style={{ backgroundColor: 'var(--surface)', border: `1px solid ${color}`, borderLeft: `4px solid ${color}`, borderRadius: '10px', padding: '16px 20px', height: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>⚡ Recommended Next</div>
+                <div style={{ fontSize: '12px', fontWeight: '700', color, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>⚡ Recommended Next</div>
                 <div style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700', marginBottom: '2px' }}>{certLabel} — {worstTopic.topic}</div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
                   {pct}% accuracy · passing is {passing}% · {worstTopic.total_seen} questions seen
                 </div>
               </div>
@@ -198,6 +182,7 @@ export default function StudyHubPage() {
           </div>
         )
       })()}
+      </div>
 
       {/* Cert Readiness Cards */}
       <div className="sh-cert-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
@@ -207,23 +192,23 @@ export default function StudyHubPage() {
           const predColor = pred !== null ? scoreColor(pred) : 'var(--text-secondary)'
           return (
             <Link key={cert} href={CERT_HREF[cert]} style={{ textDecoration: 'none' }}>
-              <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '18px', cursor: 'pointer', height: '100%', boxSizing: 'border-box' }}
+              <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px', cursor: 'pointer', height: '100%', boxSizing: 'border-box' }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = color}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
               >
                 <div className="sh-cert-card-inner" style={{ display: 'flex', flexDirection: 'column' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                      <div style={{ color, fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>{CERT_LABELS[cert]}</div>
+                      <div style={{ color, fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>{CERT_LABELS[cert]}</div>
                       {(() => {
                         const d = daysUntil(examDates[cert])
                         if (d == null) return null
                         const cc = d < 0 ? 'var(--text-secondary)' : d <= 14 ? 'var(--error)' : d <= 45 ? 'var(--warning)' : 'var(--success)'
                         const txt = d < 0 ? 'past' : d === 0 ? 'today!' : d === 1 ? 'tomorrow' : `${d}d`
-                        return <span style={{ fontSize: '11px', fontWeight: '700', color: cc, backgroundColor: `${cc}18`, border: `1px solid ${cc}40`, borderRadius: '4px', padding: '2px 7px', whiteSpace: 'nowrap', flexShrink: 0 }}>📅 {txt}</span>
+                        return <span style={{ fontSize: '12px', fontWeight: '700', color: cc, backgroundColor: `${cc}18`, border: `1px solid ${cc}40`, borderRadius: '4px', padding: '2px 7px', whiteSpace: 'nowrap', flexShrink: 0 }}>📅 {txt}</span>
                       })()}
                     </div>
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '11px', marginBottom: '10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{CERT_FULL[cert]}</div>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{CERT_FULL[cert]}</div>
                     <div className="sh-cert-score" style={{ color: accColor, fontSize: '36px', fontWeight: '800', lineHeight: 1, marginBottom: '8px' }}>
                       {acc !== null ? `${acc}%` : '—'}
                     </div>
@@ -232,18 +217,18 @@ export default function StudyHubPage() {
                     </div>
                     <div className="sh-cert-pred" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       {pred !== null && (
-                        <span style={{ fontSize: '11px', color: predColor, backgroundColor: `${predColor}18`, border: `1px solid ${predColor}40`, borderRadius: '4px', padding: '2px 6px', fontWeight: '700' }}>
+                        <span style={{ fontSize: '12px', color: predColor, backgroundColor: `${predColor}18`, border: `1px solid ${predColor}40`, borderRadius: '4px', padding: '2px 6px', fontWeight: '700' }}>
                           ~{pred}% predicted
                         </span>
                       )}
                       {weakCount > 0 && (
-                        <span style={{ fontSize: '11px', color: 'var(--error)', backgroundColor: 'rgba(204,0,0,0.1)', border: '1px solid rgba(204,0,0,0.25)', borderRadius: '4px', padding: '2px 6px' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--error)', backgroundColor: 'rgba(204,0,0,0.1)', border: '1px solid rgba(204,0,0,0.25)', borderRadius: '4px', padding: '2px 6px' }}>
                           {weakCount} weak
                         </span>
                       )}
                     </div>
                   </div>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '11px', marginTop: '10px' }}>
+                  <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '12px' }}>
                     {acc !== null ? `${coveredDomains}/${domainCount} domains · View →` : 'No data yet — take a test'}
                   </div>
                 </div>
@@ -251,21 +236,6 @@ export default function StudyHubPage() {
             </Link>
           )
         })}
-      </div>
-
-      {/* Stats Row */}
-      <div className="sh-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-        {[
-          { label: 'Questions', value: totalQuestions.toLocaleString(), color: 'var(--accent-blue)' },
-          { label: 'Weak Topics', value: weakTopics.length, color: weakTopics.length > 0 ? 'var(--error)' : 'var(--success)' },
-          { label: 'Tests Taken', value: testsTaken, color: 'var(--accent-blue)' },
-          { label: 'Test Streak', value: streak === 0 ? '—' : `${streak}d`, color: streak >= 7 ? 'var(--success)' : streak >= 3 ? 'var(--warning)' : 'var(--accent-blue)' },
-        ].map(stat => (
-          <div key={stat.label} style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px 16px' }}>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '11px', marginBottom: '4px' }}>{stat.label}</div>
-            <div style={{ color: stat.color, fontSize: '22px', fontWeight: '700' }}>{stat.value}</div>
-          </div>
-        ))}
       </div>
 
       <DailyStreak />
@@ -287,7 +257,7 @@ export default function StudyHubPage() {
                     <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{s.correct}/{s.total_questions}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>{date}</span>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{date}</span>
                     <span style={{ color, fontSize: '14px', fontWeight: '700', minWidth: '38px', textAlign: 'right' }}>{s.score_pct}%</span>
                   </div>
                 </div>

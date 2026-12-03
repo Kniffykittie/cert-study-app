@@ -69,6 +69,15 @@ export default function StudyHubBottomNav() {
             </Link>
           )
         })}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('open-study-menu'))}
+          aria-label="Open full menu"
+          style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '8px 4px 6px', background: 'none', border: 'none', borderTop: '2px solid transparent', color: 'var(--text-secondary)', cursor: 'pointer', font: 'inherit' }}
+        >
+          <span style={{ fontSize: '18px', lineHeight: 1, marginBottom: '3px' }}>☰</span>
+          <span style={{ fontSize: '10px', letterSpacing: '0.02em' }}>Menu</span>
+        </button>
       </nav>
 
       {leaveTarget && (

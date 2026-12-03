@@ -978,6 +978,16 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
+### 📋 Study Guides — chapter-style guides per cert (Discussed 2026-12-03; pilot = Network+)
+- Goal: a user can study straight from the site instead of buying a book — guide chapters with tests and labs tied to each chapter.
+- **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
+- Chapter = one official sub-objective (or a tight group): plain-English explanation + original diagrams, key terms, exam tips/traps, "check yourself" quiz served from `question_templates` filtered by `sub_objective`, related flashcards, Packet Tracer lab link where one fits, "mark complete" progress per user.
+- Size: ~70–80 chapters across 3 certs (~150–250k words). Every chapter goes through the blind-SME review pipeline used for the question bank (Phases 144–159).
+- **Pilot (user choice):** one Network+ N10-009 domain first so the user can judge the format before the rest is written.
+- Open design questions for the pilot: storage (static `src/data/guides/` files vs a DB table), progress table (needs RLS + `require_aal2_if_enrolled` policy + Settings reset row), route `/study-hub/guide/[cert]/[chapter]`.
+
+---
+
 ### 💬 Google Play Store release (private, internal testing) — Discussed 2026-12-02
 - Goal: install from the real Play Store for owner + ~3 friends; stay private (Play Console **Internal testing** track, no production release) for years.
 - Approach: Trusted Web Activity wrapper (PWABuilder or Bubblewrap) around the live Vercel site; requires `/.well-known/assetlinks.json` with the signing SHA-256 or Android shows a URL bar. `/.well-known/` already public in `proxy.js` (Phase 140).
@@ -3457,6 +3467,13 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 160 — Study Hub UI cleanup: mobile menu, visible Pause, uncovered Submit, calmer desktop — Complete
+- **User report:** desktop "extremely crowded"; on phones the main menu was hard to find and the Pause button couldn't be found during a test. Confirmed with the screenshot harness: mobile Pause was an unlabeled 12px "⏸" beside the chat icon; the chat bubble + 📋 reference button floated over "Submit Answer"; the full page list was only behind a small top-left ☰; desktop sidebar had 6 groups / 20+ links plus a "← Home" that just redirected back to the hub; dashboard had 37 text elements under 12px.
+- **Mobile:** bottom nav gains a ☰ **Menu** tab that opens the full sidebar menu (`open-study-menu` event); practice tests get a labeled **⏸ Pause** button (warning-colored, 38px tall) plus a toolbar row with **💬 Tutor** and **📋 Reference** (reference no longer floats on phones; hidden for Mixed, which has no sheet); Pause is the same labeled style in simulation and real exam; the global chat bubble no longer renders on `/study-hub/test` (practice has its own Tutor Chat; simulation/real exam should be aid-free), so nothing covers Submit.
+- **Desktop:** sidebar regrouped to 🏠 Dashboard + Certs / Study / Test / Labs (+ owner-only Owner Tools for template generation/library), 14px items with 9px padding, sticky full-height; "← Home" only shown when Life Hub is enabled. Study Hub layout caps content at 1180px with 32/40px padding. Dashboard: the two banners sit side by side, the 4-card stats row is folded into the subtitle (weak counts already on cert cards, streak in Daily Goal), labels raised from 11px to 12–13px, dead streak/weak-topic code removed.
+- **Verified:** harness screenshots at 400px and 1440px for hub, menu, test setup, practice/simulation/real exam, reference panel, cert page, progress — no horizontal overflow, no console errors; mobile pages have 0 text under 12px. ESLint on the 7 touched files shows the same 7 pre-existing findings as before (no new ones).
+- **Behavior change to note:** non-owner users no longer see Generate Templates / Template Library in the sidebar (the pages still exist and stay browsable by URL).
 
 ### Phase 159 — Question bank: Network+ domain 5.0 Network Troubleshooting batch (23 templates) — Complete; all three certs done
 - **Inserted live** into `question_templates` for `5.0 Network Troubleshooting` (the existing pool was 10 hard + 1 medium methodology-ordering item, so this batch tests methodology with scenarios instead of a second ordering item). 13 easy + 10 medium. 21 MC (3 exhibits: `show interfaces` with half duplex and late collisions → duplex mismatch; `ipconfig` with an off-subnet gateway; `tracert` with replies stopping after a public hop), 2 matching (hardware tools incl. TDR/OTDR/visual fault locator; CLI tools). Covers 5.1–5.5: methodology steps, attenuation, PoE budget, SR/LR transceiver mismatch, EMI, wrong VLAN, DNS vs gateway, jitter, AP overload, QoS, switching loop, duplicate IP, scope exhaustion, missing route, protocol analyzer.

@@ -16,8 +16,10 @@ export default function StudyHubLayout({ children }) {
       `}</style>
       <div style={{ display: 'flex', minHeight: '100vh' }}>
         <StudyHubSidebar />
-        <main className="study-hub-main" style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
-          {children}
+        <main className="study-hub-main" style={{ flex: 1, minWidth: 0, padding: '32px 40px', overflowY: 'auto' }}>
+          <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
+            {children}
+          </div>
         </main>
       </div>
       <FloatingChat />
