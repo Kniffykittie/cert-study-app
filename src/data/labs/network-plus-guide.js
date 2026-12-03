@@ -89,10 +89,10 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'Add a 2911 router, a 2960 switch, two PCs (End Devices → PC), and one server (End Devices → Server).\nClick each device, open the Config tab, and change the Display Name: R1, SW1, FrontDesk, ExamRoom, and Records.\nDisplay Name only changes the label on the canvas. You will set the router\'s and switch\'s real hostnames with a command in later steps.',
           verify: 'You should see five devices on the canvas, each labeled with its new name.',
           checkpoint: {
-            question: 'You haven\'t connected any cables yet. Which OSI layer is completely missing from this network right now?',
+            question: 'You haven\'t connected any cables yet. Which layer\'s job (carrying bits over a medium) can\'t happen at all right now, so nothing above it can work either?',
             options: ['Layer 1 — Physical', 'Layer 3 — Network', 'Layer 7 — Application', 'None of them'],
             answer: 0,
-            why: 'With no cables, there is no medium to carry bits, so nothing at layer 1 exists yet, and nothing above it can work.',
+            why: 'The network cards exist, but with no cables there is no medium to carry bits, so layer 1 can\'t do its job yet, and nothing above it can work.',
           },
           document: [
             'List each device with its type, model, and the name you gave it.',
@@ -103,7 +103,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           id: 'step-2',
           title: 'Cable the network (layer 1)',
           story: 'Dana: "Every port we use goes in the documentation. If someone unplugs the wrong cable at 7 a.m., this is what saves us."',
-          content: 'Use Copper Straight-Through cables (Connections → the solid black line):\n• FrontDesk FastEthernet0 → SW1 FastEthernet0/1\n• ExamRoom FastEthernet0 → SW1 FastEthernet0/2\n• Records FastEthernet0 → SW1 FastEthernet0/3\n• R1 GigabitEthernet0/0 → SW1 GigabitEthernet0/1\nChoose the ports from the pop-up menu instead of using the lightning-bolt auto-connect, so you know exactly which port is in use.',
+          content: 'Straight-through is the normal cable from a PC, server, or router to a switch (cable types get their own chapter, 1.5).\nUse Copper Straight-Through cables (Connections → the solid black line):\n• FrontDesk FastEthernet0 → SW1 FastEthernet0/1\n• ExamRoom FastEthernet0 → SW1 FastEthernet0/2\n• Records FastEthernet0 → SW1 FastEthernet0/3\n• R1 GigabitEthernet0/0 → SW1 GigabitEthernet0/1\nChoose the ports from the pop-up menu instead of using the lightning-bolt auto-connect, so you know exactly which port is in use.\nRouter ports start disabled until someone turns them on. Cisco calls that "administratively down", one of the layer 1 causes from the chapter ("ports that are powered off or disabled").',
           verify: 'On each PC and server link, you should see the dot at the PC/server end turn green right away. The dot at the switch end is amber for about 30 seconds, then turns green (click Fast Forward Time at the bottom left to speed this up). Both dots on the R1 ↔ SW1 link stay red.',
           hints: [
             'Amber on a switch port is normal for the first few seconds after a cable is connected. The port is checking for loops before it forwards traffic.',
@@ -124,7 +124,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           id: 'step-3',
           title: 'Bring up R1\'s LAN interface (layer 3 gateway)',
           story: 'Dana: "R1 is everyone\'s default gateway. If it\'s down, nobody gets to the internet, so let\'s give it an address and turn it on."',
-          content: 'Click R1 → CLI tab. If asked "Would you like to enter the initial configuration dialog?", type no and press Enter. When you see "Press RETURN to get started!", press Enter again to get the Router> prompt. Then enter the commands below.\nThe hostname command gives the router its real name, so the prompt changes from Router(config)# to R1(config)#.',
+          content: 'Click R1 → CLI tab. If asked "Would you like to enter the initial configuration dialog?", type no and press Enter. When you see "Press RETURN to get started!", press Enter again to get the Router> prompt. Then enter the commands below.\nCisco\'s command line has levels, and the prompt shows where you are: Router> can only look around; enable takes you to Router# (run show commands); configure terminal takes you to Router(config)# (change settings); interface … takes you to Router(config-if)# (settings for that one port). no shutdown turns the port on, end jumps back to the # prompt, and copy running-config startup-config saves the settings so they survive a restart (press Enter to accept the file name it suggests).\nThe hostname command gives the router its real name, so the prompt changes from Router(config)# to R1(config)#.',
           commandsOn: 'R1 — CLI tab',
           commands: [
             'enable',
@@ -134,11 +134,12 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'ip address 192.168.10.1 255.255.255.0',
             'no shutdown',
             'end',
+            'copy running-config startup-config',
             'show ip interface brief',
           ],
-          verify: 'After "no shutdown" you should see messages that GigabitEthernet0/0 changed state to up, the R1 end of the R1 ↔ SW1 link turns green immediately, and the SW1 end turns from amber to green after about 30 seconds. In the "show ip interface brief" output, GigabitEthernet0/0 shows 192.168.10.1 with Status up and Protocol up. The other interfaces show "administratively down".',
+          verify: 'After "no shutdown" you should see messages that GigabitEthernet0/0 changed state to up, the R1 end of the R1 ↔ SW1 link turns green immediately, and the SW1 end turns from amber to green after about 30 seconds. The copy command prints "Building configuration... [OK]". In the "show ip interface brief" output, GigabitEthernet0/0 shows 192.168.10.1 with Status up and Protocol up. Status is the physical link (layer 1); Protocol is the data link (layer 2). The other interfaces show "administratively down".',
           expectedOutput: 'Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     192.168.10.1    YES manual up                    up\nGigabitEthernet0/1     unassigned      YES unset  administratively down down\nGigabitEthernet0/2     unassigned      YES unset  administratively down down\nVlan1                  unassigned      YES unset  administratively down down',
-          hints: ['If you typed a command at the wrong prompt, look at the prompt: R1(config-if)# means you are inside the interface. Type end to go back to R1#.'],
+          hints: ['If you typed a command at the wrong prompt, look at the prompt: R1(config-if)# means you are inside the interface. Type end to go back to R1#.', 'Use Fast Forward Time, not the Power Cycle Devices button next to it. Power cycling restarts every device, and anything not saved with copy running-config startup-config is lost.'],
           checkpoint: {
             question: '"Status up / Protocol up" for GigabitEthernet0/0 tells you which two layers are working on that interface?',
             options: ['Layers 1 and 2', 'Layers 3 and 4', 'Layers 6 and 7', 'Only layer 3'],
@@ -154,7 +155,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           id: 'step-4',
           title: 'Address the PCs and the Records server',
           story: 'Dana: "We use static addresses for now. I\'ll show you DHCP later."',
-          content: 'On each device, open Desktop → IP Configuration and choose Static:\n• FrontDesk: 192.168.10.11, mask 255.255.255.0, gateway 192.168.10.1, DNS server 192.168.10.10\n• ExamRoom: 192.168.10.12, mask 255.255.255.0, gateway 192.168.10.1, DNS server 192.168.10.10\n• Records (server): 192.168.10.10, mask 255.255.255.0, gateway 192.168.10.1\nPacket Tracer saves each field as you type. Just close the window when you are done.',
+          content: 'On each device, open Desktop → IP Configuration and choose Static:\n• FrontDesk: 192.168.10.11, mask 255.255.255.0, gateway 192.168.10.1, DNS server 192.168.10.10\n• ExamRoom: 192.168.10.12, mask 255.255.255.0, gateway 192.168.10.1, DNS server 192.168.10.10\n• Records (server): 192.168.10.10, mask 255.255.255.0, gateway 192.168.10.1\nPacket Tracer saves each field as you type. Just close the window when you are done.\nThe DNS server field tells a PC which machine to ask when it needs to turn a name into an IP address. You\'ll switch that service on at Records in Lab 3.',
           verify: 'Reopen IP Configuration on each device. You should see the values you entered, still selected as Static.',
           checkpoint: {
             question: 'FrontDesk (192.168.10.11/24) sends a file to Records (192.168.10.10). Does that traffic go through R1?',
@@ -193,7 +194,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'From FrontDesk\'s Command Prompt, ping ExamRoom, Records, and R1.',
           commandsOn: 'FrontDesk — Desktop → Command Prompt',
           commands: ['ping 192.168.10.12', 'ping 192.168.10.10', 'ping 192.168.10.1'],
-          verify: 'You should see "Reply from …" lines and "Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)" for each target. If the very first reply times out, run the ping again. That was ARP finishing its lookup.',
+          verify: 'You should see "Reply from …" lines and "Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)" for each target. If the very first reply times out, run the ping again. That was ARP finishing its lookup. Your reply times may show <1ms, 0ms, or a few ms; the TTL is what matters.',
           expectedOutput: 'Pinging 192.168.10.12 with 32 bytes of data:\n\nReply from 192.168.10.12: bytes=32 time<1ms TTL=128\nReply from 192.168.10.12: bytes=32 time<1ms TTL=128\nReply from 192.168.10.12: bytes=32 time<1ms TTL=128\nReply from 192.168.10.12: bytes=32 time<1ms TTL=128\n\nPing statistics for 192.168.10.12:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),',
           hints: ['Notice the TTL in the replies: the PCs and the Records server answer with TTL=128, while R1 answers with TTL=255. Different operating systems start their TTL at different values.'],
           checkpoint: {
@@ -205,10 +206,11 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: [
             'Write a short "network by layer" summary for Dana. Layer 1: media and ports. Layer 2: switch and MAC addresses. Layer 3: IP addressing and the gateway.',
             'Record your ping results (sent/received/lost and TTL) for each target.',
+            'Count the collision domains and the broadcast domains in your topology, and explain your answer using the chapter\'s rule (each switch port is its own collision domain; a router separates broadcast domains).',
           ],
         },
       ],
-      debrief: 'You just did what network techs do on day one at a new job: rebuilt the network and documented it by layer. Keep this file. The next lab uses it to watch the traffic move.',
+      debrief: 'You just did what network techs do on day one at a new job: rebuilt the network and documented it by layer. Keep this file. The next lab uses it to watch the traffic move.\n\nR1 is the clinic\'s edge device. Its G0/1 stays administratively down until chapter 1.2, when you plug it into the internet provider.',
       tips: [
         'Save the file now (File → Save As → brightwater-1-1.pkt).',
         'Real-world habit: keep your addressing table and cable map in one shared document. It is the first thing anyone asks for during an outage.',
@@ -246,10 +248,10 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'If "clear mac address-table dynamic" is rejected, use the older form: clear mac-address-table dynamic.',
           ],
           checkpoint: {
-            question: 'Why might R1\'s MAC address show up in SW1\'s table even though you haven\'t sent any traffic?',
+            question: 'If R1\'s MAC address shows up in SW1\'s table even though you haven\'t sent any traffic, what is the most likely reason?',
             options: ['The switch copies it from the router\'s configuration', 'R1 sent a frame of its own (such as a periodic CDP message), and the switch learned its source MAC address', 'MAC addresses never age out', 'The switch learns MAC addresses from IP addresses'],
             answer: 1,
-            why: 'A switch learns from the source MAC address of every frame it receives, whoever sends it. Routers send their own periodic frames, such as CDP announcements.',
+            why: 'A switch learns from the source MAC address of every frame it receives, whoever sends it. Routers send their own periodic frames, such as CDP announcements. (CDP is a Cisco protocol that neighboring Cisco devices use to announce themselves.) If the entry doesn\'t appear, that\'s fine too.',
           },
           document: [
             'Record what SW1\'s MAC address table showed after clearing it.',
@@ -259,7 +261,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-2',
           title: 'Switch to Simulation mode and filter the traffic',
-          content: 'Click the Simulation tab at the bottom right (or press Shift+S). In the Simulation Panel, click Edit Filters. On the IPv4 tab, clear everything except ARP and ICMP (you can click Show All/None first to clear everything, then tick the two you want). This keeps the Event List uncluttered.',
+          content: 'Simulation mode freezes time: each PDU waits until you click Capture / Forward, so you can open it and read its headers. The Event List is the log of every PDU at every device it reaches.\nClick the Simulation tab at the bottom right (or press Shift+S). In the Simulation Panel, click Edit Filters. On the IPv4 tab, clear everything except ARP and ICMP (you can click Show All/None first to clear everything, then tick the two you want). This keeps the Event List uncluttered.',
           verify: 'You should see the Simulation Panel with an empty Event List and only ARP and ICMP listed under Visible Events.',
           checkpoint: {
             question: 'In Simulation mode, what does each envelope moving across the canvas represent?',
@@ -286,12 +288,13 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: [
             'List, in order, each device that received the ARP request and which device replied.',
             'Why did the ARP request reach Records and R1 even though FrontDesk wanted ExamRoom?',
+            'Did the ARP request go past R1 to any other network? Why not?',
           ],
         },
         {
           id: 'step-4',
           title: 'Open the OSI Model view at the switch and at the PC',
-          content: 'In the Event List, click the colored square of the ARP request at SW1 (or click the envelope on the canvas while it\'s at SW1). The PDU Information window opens on the OSI Model tab.\nThen find the ICMP echo request at SW1 whose Last Device is FrontDesk. That is the echo request after ARP has finished. Open it the same way and read the In Layers and the Inbound PDU Details.',
+          content: 'In the Event List, click the colored square of the ARP request at SW1 (or click the envelope on the canvas while it\'s at SW1). The PDU Information window opens on the OSI Model tab.\nThen find the first ICMP row whose Last Device is FrontDesk and At Device is SW1 (Last Device is where the PDU came from; At Device is where it is now). That is the echo request after ARP has finished. Open it the same way and read the In Layers and the Inbound PDU Details.',
           verify: 'At SW1, you should see details filled in only for Layer 1 (the port it arrived on) and Layer 2 (an Ethernet II header with the destination FFFF.FFFF.FFFF). Layers 3–7 are listed but greyed out. For the ICMP echo request at SW1, Layer 2 shows an Ethernet header from FrontDesk\'s MAC to ExamRoom\'s MAC. The Inbound PDU Details also show the IP header inside (192.168.10.11 → 192.168.10.12, ICMP echo request), which SW1 carries along without using.',
           hints: ['The Inbound PDU Details and Outbound PDU Details tabs show the actual header fields. Look for the source and destination MAC addresses and the IP addresses.'],
           checkpoint: {
@@ -324,8 +327,27 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'Ping Records once, run "show mac address-table" again, and explain what changed and why.',
           ],
         },
+        {
+          id: 'step-6',
+          title: 'Send a packet to another network',
+          story: 'Dana: "Here\'s the idea everything else rests on. Send something to an address that isn\'t in the clinic and watch who FrontDesk actually talks to."',
+          content: 'Clear FrontDesk\'s ARP cache, switch back to Simulation mode (same ARP and ICMP filters), and ping an address on another network: 10.5.5.5. Nothing has that address yet, and R1 has no route to it. That\'s fine; you\'re watching the first hop.\nStep through the ARP, then open the first ICMP echo request at SW1 and read its Layer 2 and Layer 3 headers.',
+          commandsOn: 'FrontDesk — Desktop → Command Prompt',
+          commands: ['arp -d', 'ping 10.5.5.5'],
+          verify: 'You should see FrontDesk send an ARP request for 192.168.10.1 (its default gateway), not for 10.5.5.5, and R1 answer it. In the echo request at SW1, the destination MAC address is R1\'s G0/0 MAC address, but the destination IP address is 10.5.5.5. Back in the Command Prompt the ping fails: "Destination host unreachable" replies from 192.168.10.1, or "Request timed out", because R1 doesn\'t know where 10.5.5.5 is. Lab 5 in chapter 1.2 gives R1 a route out.',
+          checkpoint: {
+            question: 'In FrontDesk\'s echo request to 10.5.5.5, what are the destination MAC and destination IP addresses?',
+            options: ['MAC: broadcast; IP: 10.5.5.5', 'MAC: R1\'s G0/0; IP: 10.5.5.5', 'MAC: R1\'s G0/0; IP: 192.168.10.1', 'MAC: 10.5.5.5\'s own MAC; IP: 10.5.5.5'],
+            answer: 1,
+            why: 'The frame is addressed to the next hop (the gateway, R1); the packet is addressed to the final destination (10.5.5.5). That\'s the chapter\'s key rule: frame to the next hop, packet to the final destination.',
+          },
+          document: [
+            'Record the destination MAC and IP of the echo request at SW1, and say which device each one points to.',
+            'Explain why FrontDesk ARPed for 192.168.10.1 instead of 10.5.5.5.',
+          ],
+        },
       ],
-      debrief: 'You watched layer 2 and layer 3 cooperate: ARP turned an IP address into a MAC address, and the switch learned ports from source addresses. These are the switch and ARP pages of chapter 1.1, happening live.',
+      debrief: 'You watched layer 2 and layer 3 cooperate: ARP turned an IP address into a MAC address, and the switch learned ports from source addresses. These are the switch and ARP pages of chapter 1.1, happening live. Notice the ARP broadcast stopped at R1: a router is the edge of a broadcast domain. And the ping to 10.5.5.5 showed the chapter\'s key rule: frame to the next hop, packet to the final destination.',
       tips: ['Simulation mode is the best study tool in Packet Tracer. Whenever a concept feels abstract, build it and step through it.'],
     },
     {
@@ -338,7 +360,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '40 min',
       domains: ['OSI Model', 'Troubleshooting', 'DNS'],
       description: 'Set up the Records web page and its name, then work three realistic help-desk tickets bottom-up through the OSI layers.',
-      briefing: `Monday, 8:02 a.m. The receptionist calls: "I can't open the patient records page, and we have a full waiting room!" Dana forwards the ticket to you with one line: "Work it bottom-up and write down every layer you check. I'll review your notes after lunch."\n\nTo practice, you'll recreate three faults Dana has seen at the clinic, one at a time, and fix each one.`,
+      briefing: `Monday, 8:02 a.m. The receptionist calls: "I can't open the patient records page, and we have a full waiting room!" Dana forwards the ticket to you with one line: "Work it bottom-up and write down every layer you check. I'll review your notes after lunch."\n\nTo practice, you'll recreate faults Dana has seen at the clinic, one at a time, and fix each one before moving on. (Some of them would hit every PC, not just the front desk. In real life, checking whether other PCs fail too is a quick way to narrow a problem down.)`,
       objectives: [
         'Publish the Records web page and give it a name with DNS',
         'Troubleshoot a layer 1 fault, a layer 3 fault, and a layer 7 fault',
@@ -368,7 +390,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-2',
           title: 'Fault 1: no link (layer 1)',
-          content: 'Break it: on SW1, shut down the port that connects to Records.\nThen, as the technician, start from FrontDesk: try the browser by name and by IP address, and ping 192.168.10.10. Look at the topology link lights.',
+          content: 'Break it: on SW1, shut down the port that connects to Records. This file comes from Lab 1, so SW1\'s prompt may still say Switch> instead of SW1>. That\'s expected.\nThen, as the technician, start from FrontDesk: try the browser by name and by IP address, and ping 192.168.10.10. Look at the topology link lights.\nFix it before moving on: on SW1, enter configure terminal, interface FastEthernet0/3, no shutdown, end. Wait for the link to turn green and confirm the page loads again.',
           commandsOn: 'SW1 CLI (to break it)',
           commands: ['enable', 'configure terminal', 'interface FastEthernet0/3', 'shutdown', 'end', 'show ip interface brief'],
           verify: 'You should see the browser fail both by name and by IP address (after a pause it reports a request timeout or that the host name can\'t be resolved, because the DNS server is unreachable too), and the ping report "Request timed out" with 100% loss. The SW1 ↔ Records link turns red. In "show ip interface brief" on SW1, FastEthernet0/3 shows "administratively down" with Protocol "down".',
@@ -381,13 +403,13 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           },
           document: [
             'Write the ticket note: symptom, the layer you identified, the evidence (link color and interface status), and the fix.',
-            'Fix it on SW1 with "configure terminal", "interface FastEthernet0/3", "no shutdown", then "end", and confirm the page loads again. Record how long the switch end of the link stayed amber before turning green (about 30 seconds).',
+            'Record how long the switch end of the link stayed amber after the fix before turning green (about 30 seconds), and why the switch waits.',
           ],
         },
         {
           id: 'step-3',
           title: 'Fault 2: a typo in the IP address (layer 3)',
-          content: 'Break it: on FrontDesk\'s IP Configuration, change the IP address to 192.168.20.11 (leave the mask and gateway as they are).\nTroubleshoot from FrontDesk again: link lights, then ipconfig, then ping.\nOptional layer 2 check: on SW1, "show mac address-table" still shows FrontDesk\'s MAC address on Fa0/1. Layer 2 is fine.',
+          content: 'Break it: on FrontDesk\'s IP Configuration, change the IP address to 192.168.20.11 (leave the mask and gateway as they are).\nTroubleshoot from FrontDesk again: link lights, then ipconfig, then ping.\nOptional layer 2 check: on SW1, "show mac address-table" usually still shows FrontDesk\'s MAC address on Fa0/1. If it\'s missing, it probably aged out (entries are removed after about 5 minutes without frames from that PC). That alone isn\'t a layer 2 fault; the green link already cleared layer 1, and the switch learned FrontDesk earlier.\nFix it before moving on: set FrontDesk\'s IP address back to 192.168.10.11 and confirm the ping and the browser work.',
           commandsOn: 'FrontDesk Command Prompt',
           commands: ['ipconfig', 'ping 192.168.10.10'],
           verify: 'You should see green link lights (layer 1 is fine), but the ping to 192.168.10.10 fails. "ipconfig" shows the address 192.168.20.11, which isn\'t on the clinic\'s 192.168.10.0/24 network.',
@@ -399,17 +421,17 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           },
           document: [
             'Write the ticket note for this fault. Which layer was it, and what evidence ruled out layers 1 and 2?',
-            'Fix the address back to 192.168.10.11 and confirm the ping and the browser work.',
+            'After the fix, which command output proves the address is right again?',
           ],
         },
         {
           id: 'step-4',
           title: 'Fault 3: works by IP address, not by name (layer 7)',
-          content: 'Break it: on Records → Services → DNS, turn the DNS Service Off.\nOn FrontDesk, try the browser with http://records.clinic.local, then with http://192.168.10.10. Also run nslookup.',
+          content: 'Break it: on Records → Services → DNS, turn the DNS Service Off.\nOn FrontDesk, try the browser with http://records.clinic.local, then with http://192.168.10.10. Also run nslookup, which asks the DNS server directly, so it tests DNS on its own, without the browser.\nFix it before moving on: turn the DNS Service back On and confirm http://records.clinic.local works.',
           commandsOn: 'FrontDesk Command Prompt',
           commands: ['nslookup records.clinic.local'],
           verify: 'You should see the page load by IP address but fail by name. The browser reports that it can\'t resolve the host or times out. nslookup can take 15–30 seconds before it prints "DNS request timed out" without returning an address. That pause is normal, not a frozen PC.',
-          hints: ['If the name still loads, close the browser and try again. FrontDesk may have reused a recent DNS answer.'],
+          hints: ['If the name still loads, FrontDesk is reusing an earlier DNS answer. Save the file, reopen it (that clears the caches), wait for green links, and try again. nslookup always asks the server directly.', 'Notice you could also have started in the middle: a ping by IP address working rules out layers 1–3 in one test. That\'s the divide-and-conquer approach.'],
           checkpoint: {
             question: 'The site works by IP address but not by name. Which of these can you now rule out?',
             options: ['Only DNS', 'Layers 1–3 and the web server itself, because the IP address works end to end', 'Nothing can be ruled out', 'Only the cable'],
@@ -418,14 +440,33 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           },
           document: [
             'Write the final ticket resolution for #1042, as if Dana will read it. Include the symptom, the layers you checked in order, the root cause, the fix, and how you verified it.',
-            'Turn DNS back On and confirm http://records.clinic.local works.',
+            'Why does a working ping by IP address let you skip checking the cable and IP settings?',
+          ],
+        },
+        {
+          id: 'step-5',
+          title: 'Bonus fault: the web service is off (layers 4–7)',
+          story: 'Dana: "One more I\'ve seen: someone turned off the web service during maintenance and forgot to turn it back on."',
+          content: 'Break it: on Records → Services → HTTP, turn HTTP Off.\nOn FrontDesk, ping 192.168.10.10, then try the browser by IP address and by name.\nFix it before moving on: turn HTTP back On and confirm the page loads by name.',
+          commandsOn: 'FrontDesk — Desktop',
+          commands: ['ping 192.168.10.10'],
+          verify: 'You should see the ping succeed but the browser fail both by IP address and by name (Request Timeout). After you turn HTTP back On, the page loads again.',
+          checkpoint: {
+            question: 'Ping works, but the page fails by IP address and by name. Where is the problem?',
+            options: ['Layer 1: the cable', 'Layer 3: the IP address', 'The web service on the server (layers 4–7): nothing is answering on TCP 80', 'DNS only'],
+            answer: 2,
+            why: 'Ping proves layers 1–3 work end to end. DNS can\'t be the only problem because the IP address fails too. What\'s left is the service that should be listening on TCP port 80.',
+          },
+          document: [
+            'Write a one-line ticket note for this fault: symptom, layer, evidence, fix.',
+            'Compare this fault with Fault 3. Which single test told them apart?',
           ],
         },
       ],
-      debrief: 'Three different faults, one method: start at the bottom, use evidence to clear each layer, and stop at the first broken one. That is the troubleshooting page of chapter 1.1, applied to a real ticket.',
+      debrief: 'Three different faults, one method: start at the bottom, use evidence to clear each layer, and stop at the first broken one. That is the troubleshooting page of chapter 1.1, applied to a real ticket.\n\nThe chapter\'s own bottom-up example ended at a firewall blocking a port. Chapter 1.2 introduces firewalls as appliances, and in its Lab 7 you\'ll turn R1 into a simple one.',
       tips: [
         'In real tickets, always write down what you ruled out. "Link up, IP correct, ping OK, DNS failing" tells the next tech exactly where you are.',
-        'Save this file as brightwater-1-1-ticket.pkt. Lab 4 uses the web page and DNS record you created here.',
+        'Save this file as brightwater-1-1-ticket.pkt, with every fault fixed (all links green, FrontDesk on 192.168.10.11, DNS and HTTP On at Records). Lab 4 uses the web page and DNS record you created here.',
       ],
     },
     {
@@ -450,7 +491,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-1',
           title: 'Set the filters for web traffic',
-          content: 'Open your Lab 3 file and wait in Realtime until every link dot is green (about 30 seconds, or click Fast Forward Time). Make sure DNS is On at Records. Close FrontDesk\'s browser if it\'s open. Switch to Simulation mode and edit the filters to show only DNS, TCP, and HTTP.',
+          content: 'Open your Lab 3 file and wait in Realtime until every link dot is green (about 30 seconds, or click Fast Forward Time). Check that everything from Lab 3 is fixed: DNS and HTTP On at Records, the SW1–Records link green, and FrontDesk\'s IP address 192.168.10.11. Close FrontDesk\'s browser if it\'s open. Switch to Simulation mode and edit the filters to show only DNS, TCP, and HTTP.',
           verify: 'You should see the Event List empty and only DNS, TCP, and HTTP selected as visible events.',
           checkpoint: {
             question: 'Before you start: which do you expect to see first when FrontDesk opens http://records.clinic.local?',
@@ -480,7 +521,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           id: 'step-3',
           title: 'Watch the TCP three-way handshake',
           content: 'Keep stepping. After the DNS response, look for the TCP events between FrontDesk and Records, and open each one.',
-          verify: 'You should see three TCP segments before any HTTP (each one appears as several Event List rows, one per device it reaches): SYN from FrontDesk to Records port 80, SYN+ACK back from Records, then ACK from FrontDesk. In the PDU Details, the TCP FLAGS field shows which flags are set. Depending on your version it is in binary or hex: SYN = 0x02 (0b00000010), SYN+ACK = 0x12 (0b00010010), ACK = 0x10 (0b00010000).',
+          verify: 'You should see three TCP segments before any HTTP (each one appears as several Event List rows, one per device it reaches): SYN from FrontDesk to Records port 80, SYN+ACK back from Records, then ACK from FrontDesk. In the PDU Details, the TCP FLAGS field shows which flags are set. Depending on your version it is in binary or hex: SYN = 0x02 (0b00000010), SYN+ACK = 0x12 (0b00010010), ACK = 0x10 (0b00010000). Compare the SYN\'s sequence number with the SYN+ACK\'s acknowledgment number: it\'s exactly one higher, the "ack = x + 1" from the chapter\'s diagram. (In some Packet Tracer versions the final ACK travels together with the HTTP request.)',
           checkpoint: {
             question: 'What is the destination port of FrontDesk\'s SYN?',
             options: ['53', '80', '443', 'The same as its source port'],
@@ -495,8 +536,8 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-4',
           title: 'Watch HTTP and read the layers',
-          content: 'Continue stepping until the HTTP request and response appear. Open the HTTP request leaving FrontDesk and look at the OSI Model tab\'s Out Layers.',
-          verify: 'You should see the HTTP request go from FrontDesk to Records, then the HTTP response come back, and the page appears in the browser. The OSI Model tab for the request lists Layer 7 (HTTP), Layer 4 (TCP, destination port 80), Layer 3 (IP 192.168.10.11 → 192.168.10.10), Layer 2 (Ethernet), and Layer 1 (FastEthernet0). Layers 6 and 5 appear but are greyed out.',
+          content: 'Continue stepping until the HTTP request and response appear. Open the HTTP request leaving FrontDesk and look at the OSI Model tab\'s Out Layers. Then find the same HTTP request arriving at Records and look at its In Layers.',
+          verify: 'You should see the HTTP request go from FrontDesk to Records, then the HTTP response come back, and the page appears in the browser. The OSI Model tab for the request lists Layer 7 (HTTP), Layer 4 (TCP, destination port 80), Layer 3 (IP 192.168.10.11 → 192.168.10.10), Layer 2 (Ethernet), and Layer 1 (FastEthernet0). Layers 6 and 5 appear but are greyed out: plain HTTP (no TLS here) handles the upper layers itself, the chapter\'s point that one TCP/IP application protocol covers OSI 5–7. With https://, TLS would add encryption. At Records, the In Layers go all the way up to layer 7, because the server unwraps every header (decapsulation); SW1 stopped at layer 2.',
           checkpoint: {
             question: 'Which layer of the HTTP request\'s PDU does SW1 read as it forwards it?',
             options: ['Layer 7, the HTTP request', 'Layer 4, the TCP port', 'Layer 2, the destination MAC address', 'Layer 3, the destination IP address'],
@@ -504,12 +545,12 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             why: 'The switch reads only the frame header. The HTTP, TCP, and IP headers ride inside untouched.',
           },
           document: [
-            'Draw (in text) the encapsulation of the HTTP request: which header wraps which, from the HTTP data out to the Ethernet frame.',
+            'Draw (in text) the encapsulation of the HTTP request: which header wraps which, from the HTTP data out to the Ethernet frame, and label each wrapper with its PDU name (data, segment, packet, frame, bits).',
             'Write the plain-English explanation Dana asked for: why the page "takes a second" (DNS lookup, TCP handshake, then HTTP).',
           ],
         },
       ],
-      debrief: 'You followed a real request through layers 7, 4, 3, 2, and 1 and back again: the encapsulation and decapsulation pages of chapter 1.1, captured live.',
+      debrief: 'You followed a real request through layers 7, 4, 3, 2, and 1 and back again: the encapsulation and decapsulation pages of chapter 1.1, captured live.\n\nComing up in chapter 1.2: every packet so far stayed inside the clinic, so no router lowered its TTL (your Lab 1 replies showed 128). In chapter 1.2 you\'ll connect R1 to a provider and watch each router lower it. You\'ll also meet the appliances that read deeper than SW1 did: firewalls that decide by port, IDS/IPS, and the proxies and load balancers that read the HTTP you just watched.',
       tips: ['Real-world tie-in: the browser developer tools (F12 → Network tab) show the same DNS, connection, and request timing for real websites.'],
     },
     {

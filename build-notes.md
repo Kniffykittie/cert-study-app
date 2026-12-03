@@ -1001,6 +1001,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 - **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
   - Network+ chapters 1.3–1.8, then domains 2.0–5.0 (23 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
+  - **Real Packet Tracer run-through of the guide labs** (1.1 and 1.2) by the user. Every lab has been reviewed blind, but none has been executed in PT. Report any screen that doesn't match its "you should see" text (open items are listed at the end of Phase 168).
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
   - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
@@ -3486,6 +3487,38 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 168 — Chapter 1.1 labs re-reviewed (Packet Tracer accuracy + chapter alignment) — Complete
+- **Request:** the user asked whether the 1.1 labs were tested, then asked for the same review the 1.2 labs got. Honest status: no lab has been run in a real Packet Tracer session (it's a desktop app, not available here). The 1.1 labs had a blind PT accuracy review in Phase 163 but not the learner-alignment review.
+- **Blind PT accuracy review (MUST FIX applied):**
+  - Lab 3's fixes lived only in `document` prompts, so skipping the write-up saved a broken file for Lab 4. Each fault step now ends with "Fix it before moving on", and Lab 4 step 1 checks the starting state.
+  - DNS cache hint: reopen the file instead of closing the browser.
+- **Blind PT accuracy review (SHOULD FIX applied):**
+  - SW1 shows `Switch>` in Lab 3 because that lab opens the Lab 1 file.
+  - `copy running-config startup-config`, plus a "don't click Power Cycle Devices" hint.
+  - MAC-table aging note.
+  - The CDP checkpoint softened to "if… most likely".
+  - "First ICMP row, Last Device FrontDesk / At Device SW1".
+  - Ping times vary.
+  - The final ACK may ride with the HTTP request in some versions.
+  - The step 1 checkpoint was reworded to be unambiguous.
+- **Blind learner-alignment review (applied):**
+  - Terms now explained in-step: CLI levels (`>` / `#` / `(config)#` / `(config-if)#`), straight-through cables, administratively down, Status = layer 1 and Protocol = layer 2, the DNS server field, Simulation mode + Event List, Last/At Device, CDP, nslookup.
+  - **New Lab 2 step 6:** ping 10.5.5.5 to see "frame to the next hop, packet to the final destination" (ARP for the gateway).
+  - **New Lab 3 step 5:** a bonus fault with the web service off (layers 4–7).
+  - Decapsulation at Records and greyed layers 5/6 explained.
+  - SYN seq vs SYN-ACK ack.
+  - PDU names in the encapsulation prompt.
+  - Collision/broadcast domain count.
+  - Divide and conquer.
+  - "Other PCs affected?" note.
+  - Debriefs now bridge to chapter 1.2 (R1 as the edge device, broadcast domain ends at R1, firewalls in Lab 7, TTL and deeper-reading appliances).
+- **Counts:** chapter 1.1 is now 4 labs, 21 steps. New steps were appended with new ids, so existing progress keeps its step ids.
+- **Still untested in real Packet Tracer** (flagged as uncertain by the reviewer, worth confirming on first run):
+  - whether CDP makes R1's MAC appear on SW1
+  - whether the PC DNS cache survives closing the browser
+  - whether the final ACK is a separate event
+  - the exact ACL-deny ping message
 
 ### Phase 167 — Study Guide: Network+ chapter 1.2 + 3 Brightwater labs — ⚠️ Partial (guide still in progress: 23 chapters left)
 - **Request:** write chapter 1.2 to the Phase 164 standard; triple-check the labs too, make sure they match what the chapter taught, and set the learner up for the next chapter.
