@@ -31,9 +31,9 @@ const ch_1_1 = {
           ['You write a birthday card: the actual message.', 'An app creates the message, such as a request for a web page.', '7 Application'],
           ['You write it in a language your friend reads, and seal the envelope so nobody else can read it.', 'Data is put into a format the other side understands, and can be compressed or encrypted.', '6 Presentation'],
           ['You text your friend: "A package is coming. I\'ll tell you when it ships, and tell me when it arrives."', 'The two sides set up their conversation and keep track of it until it\'s finished.', '5 Session'],
-          ['The gift is too big for one box, so you pack three boxes labeled "1 of 3", "2 of 3", "3 of 3" and ask for delivery confirmation.', 'Big data is split into numbered pieces; the receiver confirms what arrived, and anything missing is sent again.', '4 Transport'],
-          ['The label has your friend\'s full street address. It stays the same for the whole trip.', 'Each packet carries the final destination\'s IP address, which stays the same end to end.', '3 Network'],
-          ['Each truck only drives from one depot to the next. At every depot, the box is moved onto a different truck with a new route sticker.', 'Each frame only travels across one link. At every router the packet is put into a new frame for the next link.', '2 Data link'],
+          ['The gift is too big for one box, so you pack three boxes labeled "1 of 3", "2 of 3", "3 of 3" and ask for delivery confirmation.', 'Big data is split into numbered pieces; with TCP, the receiver confirms what arrived and anything missing is sent again (UDP skips this).', '4 Transport'],
+          ['The label has your friend\'s full street address. It stays the same for the whole trip.', 'Each packet carries the final destination\'s IP address, which normally stays the same end to end.', '3 Network'],
+          ['Each truck only drives from one depot to the next. At every depot, the box is moved onto a different truck with a new route sticker.', 'Each frame only travels across one local network, from one router or host to the next, even if it passes through several switches. At every router the packet is put into a new frame.', '2 Data link'],
           ['The roads, the trucks, the planes: whatever physically moves the box.', 'The cables, light, and radio waves that physically carry the bits.', '1 Physical'],
         ] },
         { type: 'p', text: `Notice two things. First, each step relies on the one below it: no truck, no delivery, however good the address label is. Second, each step can change without bothering the others. The courier can swap trucks for planes and you'd write your card exactly the same way. Networks work the same way: your web browser behaves identically whether the bits travel over Wi-Fi, copper, or fiber, because those lower layers do their jobs without the browser knowing the details.` },
@@ -127,8 +127,8 @@ const ch_1_1 = {
       id: 'l2',
       heading: 'Layer 2 — Data link: frames and MAC addresses',
       blocks: [
-        { type: 'p', text: `Layer 1 moves bits, but it has no idea where one message ends and the next begins, or who a message is for. The data link layer adds that structure. It moves data between devices on the same local network, one link (one "hop") at a time. A local network (often called a LAN) is the group of devices connected through the same switches or the same Wi-Fi, like everything in one office or one home.` },
-        { type: 'analogy', text: `Imagine someone reading you a long string of letters with no spaces or punctuation, "meetmeatnoonbythedoor…", and expecting you to know where each sentence starts and who it's meant for. That's what layer 1 hands to layer 2: an endless stream of bits. Framing adds the markers: "a message starts here, it's for this device, it's from that device, here's what kind of message it is, and here's a checksum to prove nothing got scrambled."` },
+        { type: 'p', text: `Layer 1 moves bits, but it has no idea where one message ends and the next begins, or who a message is for. The data link layer adds that structure. It moves data between devices on the same local network, one hop at a time (a hop is the trip from one host or router to the next; a frame may pass through several switches on the way). A local network (often called a LAN) is the group of devices connected through the same switches or the same Wi-Fi, like everything in one office or one home.` },
+        { type: 'analogy', text: `Imagine someone reading you a long string of letters with no spaces or punctuation, "meetmeatnoonbythedoor…", and expecting you to know where each sentence starts and who it's meant for. That's what layer 1 hands to layer 2: an endless stream of bits. Framing adds the markers: "a message starts here, it's for this device, it's from that device, here's what kind of message it is, and here's a check value so the receiver can tell if anything got scrambled."` },
         { type: 'p', text: `Its four main jobs:` },
         { type: 'list', items: [
           `**Framing:** packaging data into [[frame|frames]], with a [[header|header]] in front and a trailer at the end.`,
@@ -159,7 +159,7 @@ const ch_1_1 = {
       blocks: [
         { type: 'p', text: `A [[mac|MAC address]] (media access control address) is a 48-bit identifier given to a network interface, such as your laptop's Wi-Fi adapter or a desktop's Ethernet port. The manufacturer programs it into the hardware at the factory, which is why you'll also hear it called a hardware, physical, or burned-in address.` },
         { type: 'p', text: `The address belongs to the interface, not the whole device. A laptop with both Wi-Fi and an Ethernet port has two MAC addresses, one for each. A router with four ports has a MAC address on each of them.` },
-        { type: 'p', text: `**Why does every frame need one?** On a local network, many devices share the same switch or hear the same Wi-Fi channel. When a frame arrives, each network adapter compares the frame's destination MAC address with its own. If they match (or the frame is addressed to everyone), the adapter passes the frame up to the computer. If they don't match, it quietly ignores the frame. The MAC address is how a device knows "this one is for me".` },
+        { type: 'p', text: `**Why does every frame need one?** On a local network, many devices share the same switch or hear the same Wi-Fi channel. When a frame arrives, each network adapter compares the frame's destination MAC address with its own. If it matches (or it's a broadcast, or a multicast group the device has joined), the adapter passes the frame up to the computer. If not, it quietly ignores the frame. The MAC address is how a device knows "this one is for me". A switch also uses the destination MAC to pick the one port to send each frame out of, so normally only flooded frames, or Wi-Fi frames that everyone in range can hear, reach adapters that then ignore them.` },
         { type: 'p', text: `**Reading one, digit by digit.** MAC addresses are written in [[hex|hexadecimal]], a way of counting that uses 16 symbols instead of 10: 0–9, then A (10), B (11), C (12), D (13), E (14), and F (15). Each hex digit stands for exactly 4 bits, so 12 hex digits × 4 bits = 48 bits. Two hex digits make one byte (8 bits), which is why MAC addresses are written as six pairs.` },
         { type: 'table', title: 'Taking apart the address 00-1A-2B-3C-4D-5E', head: ['Part', 'Value', 'What it means'], rows: [
           ['First half: the [[oui|OUI]] (24 bits)', '00-1A-2B', 'Assigned to the manufacturer by the IEEE, the standards body for Ethernet and Wi-Fi. Look it up online and you can tell who made the adapter.'],
@@ -170,15 +170,15 @@ const ch_1_1 = {
         { type: 'table', head: ['Type', 'What it looks like', 'Who receives it', 'Example'], rows: [
           ['[[unicast|Unicast]]', 'A normal device address, like 00-1A-2B-3C-4D-5E', 'One specific interface', 'A PC sending a document to the printer'],
           ['[[broadcast|Broadcast]]', 'FF-FF-FF-FF-FF-FF (all 48 bits set to 1)', 'Every device on the local network', 'A laptop asking "who has IP address 192.168.1.20?"'],
-          ['[[multicast|Multicast]]', 'An odd first byte, such as 01-00-5E-…', 'A group of devices that have chosen to listen', 'A video stream or routing updates sent to a group'],
+          ['[[multicast|Multicast]]', 'An odd first byte (its second hex digit is 1, 3, 5, 7, 9, B, D, or F), such as 01-00-5E-… for IPv4 multicast. FF-FF-FF-FF-FF-FF is the one odd address treated as broadcast instead.', 'A group of devices that have chosen to listen', 'A video stream or routing updates sent to a group'],
         ] },
         { type: 'p', text: `Why is FF-FF-FF-FF-FF-FF the broadcast address? In hex, F is the largest digit and means all four bits are 1 (binary 1111), so twelve Fs means all 48 bits are 1. That special pattern is reserved to mean "everyone".` },
         { type: 'p', text: `**Why do we need a MAC address and an IP address?** This is one of the most common questions beginners ask, and the answer explains how networks are built.` },
-        { type: 'analogy', text: `Your MAC address is like your name, and your IP address is like your mailing address. When you move to a new city, your name stays the same but your mailing address changes. The postal service routes letters by address, because an address says where you are. Your name says who you are, but not where to find you. A laptop works the same way: it keeps its MAC address when you carry it from home to a coffee shop, but it gets a new IP address on each network. Routers find the right network using the IP address, and the final hop hands the frame to the right device using the MAC address.` },
+        { type: 'analogy', text: `Your MAC address is like your name, and your IP address is like your mailing address. When you move to a new city, your name stays the same but your mailing address changes. The postal service routes letters by address, because an address says where you are. Your name says who you are, but not where to find you. A laptop works the same way: it keeps its burned-in MAC address when you carry it from home to a coffee shop, but it gets a new IP address on each network. Routers find the right network using the IP address. On each local network along the way, MAC addresses carry the frame to the next device, and the last one delivers it to the destination itself. (Where the analogy stops: unlike your name on a letter, the MAC addresses in a frame are replaced at every router.)` },
         { type: 'table', title: 'MAC address vs. IP address', head: ['', 'MAC address', 'IP address'], rows: [
           ['OSI layer', '2 (data link)', '3 (network)'],
           ['Who assigns it', 'The manufacturer, at the factory', 'The network: an administrator, or automatically by DHCP'],
-          ['Changes when you move to another network?', 'No', 'Yes'],
+          ['Changes when you move to another network?', 'No (the burned-in address never changes, though many devices show a random one per Wi-Fi network for privacy)', 'Yes'],
           ['Structure', 'Flat: tells you who made it, not where it is', 'Hierarchical: a network part plus a device part'],
           ['Used for', 'Delivery on the local network, one hop', 'Delivery across many networks, end to end'],
         ] },
@@ -191,12 +191,12 @@ const ch_1_1 = {
             `**Linux:** run \`ip link\` and look for "link/ether".`,
             `**On the device itself:** many routers, printers, and network cards have it printed on a sticker.`,
           ] },
-          { type: 'p', text: `Try it now on the device you're using. Find the first six hex digits (the OUI), then search for "MAC address lookup" online to see which company made your network adapter.` },
+          { type: 'p', text: `Try it now on the device you're using. Find the first six hex digits (the OUI), then search for "MAC address lookup" online to see which company made your network adapter. If the lookup finds no manufacturer, your device is probably using a randomized address; those have a second hex digit of 2, 6, A, or E.` },
         ] },
         { type: 'recap', items: [
           `A MAC address is a 48-bit hardware address on each network interface, written as 12 hex digits. The first half (the OUI) identifies the manufacturer.`,
           `Frames are sent to one device (unicast), to everyone (broadcast, FF-FF-FF-FF-FF-FF), or to a group (multicast).`,
-          `MAC is like your name (stays with the device, used for the last hop). IP is like your address (changes with the network, used to route across networks).`,
+          `MAC is like your name (stays with the device, used to deliver each frame across one local network, hop by hop). IP is like your address (changes with the network, used to route across networks).`,
           `MAC addresses can be randomized or spoofed, so they identify an interface but don't prove identity.`,
         ] },
       ],
@@ -206,13 +206,13 @@ const ch_1_1 = {
       heading: 'Layer 2, continued: error detection, media access, and sublayers',
       blocks: [
         { type: 'p', text: `The previous pages covered what a frame carries and how MAC addresses work. This page covers the rest of layer 2's job: noticing damaged frames, deciding who may transmit, and the two halves (sublayers) the layer is split into.` },
-        { type: 'p', text: `**Error detection.** Before sending a frame, the NIC runs a [[crc|CRC]] calculation over it and stores the result in the FCS. The receiver does the same calculation. If the two results differ, some bits were damaged along the way and the frame is quietly thrown away. Ethernet only detects errors; it never resends a dropped frame. Recovery is left to a higher layer, such as [[tcp|TCP]]. (Wi-Fi is the exception: 802.11 acknowledges each unicast frame and resends at layer 2.)` },
+        { type: 'p', text: `**Error detection.** Before sending a frame, the NIC runs a [[crc|CRC]] calculation over it and stores the result in the FCS. The receiver does the same calculation. If the two results differ, some bits were damaged along the way and the frame is quietly thrown away. Ethernet only detects errors; it never resends a frame that fails the FCS check. Recovery is left to a higher layer, such as [[tcp|TCP]]. (Wi-Fi is the exception: 802.11 acknowledges each unicast frame and resends at layer 2.)` },
         { type: 'analogy', text: `The FCS works like a tally written on a shipping box. Before sending a box of 500 screws, the sender writes "500" on the lid. The receiver counts them, and if the count is off, they know something went wrong on the way, even though they can't tell which screws are missing. They don't fix it; they just reject the box. A CRC is a far smarter tally that catches almost any change to the bits, but the principle is the same: detect the problem, don't repair it.` },
         { type: 'p', text: `**Media access: who gets to talk?** When several devices share one medium, they need rules, or their signals collide and garble each other. A collision is exactly that: two devices transmitting at the same moment on the same wire or channel.` },
         { type: 'list', items: [
-          `**[[duplex|Half duplex vs. full duplex]].** Half duplex is like a walkie-talkie: you can talk or listen, but not both at once. Full duplex is like a phone call: both people can talk and listen at the same time. A modern switch port and the device plugged into it run full duplex, with separate wire pairs for each direction, so collisions simply can't happen.`,
+          `**[[duplex|Half duplex vs. full duplex]].** Half duplex is like a walkie-talkie: you can talk or listen, but not both at once. Full duplex is like a phone call: both people can talk and listen at the same time. A modern switch port and the device plugged into it normally negotiate full duplex: each end can send and receive at the same time, so collisions can't happen on that link.`,
           `**[[csmacd|CSMA/CD]]** (old half-duplex Ethernet, such as devices on a hub) works like polite dinner conversation: listen before you speak, and if two people start at once, both stop, wait a random moment, and try again. The random wait makes it unlikely they collide again.`,
-          `**[[csmaca|CSMA/CA]]** (Wi-Fi) works like a walkie-talkie group. While you hold the button you can't hear anyone else, so you can't detect a collision while it happens. Instead you wait for silence before talking, and the receiver says "got it" after each message. No "got it" means you assume something went wrong and send it again.`,
+          `**[[csmaca|CSMA/CA]]** (Wi-Fi) works like a walkie-talkie group. While you hold the button you can't hear anyone else, so you can't detect a collision while it happens. Instead you wait for silence, then wait an extra random moment so two people who were both waiting don't start at the same instant, before talking, and the receiver says "got it" after each message. No "got it" means you assume something went wrong and send it again.`,
         ] },
         { type: 'p', text: `**Two sublayers.** Layer 2 is split in two. The upper half is the [[llc|Logical Link Control (LLC, IEEE 802.2)]] sublayer, which faces layer 3. The lower half is the [[mac-sublayer|Media Access Control (MAC)]] sublayer, which each medium defines for itself: 802.3 for Ethernet, 802.11 for Wi-Fi. Think of a company with one front desk that always talks to customers the same way (LLC), backed by different delivery crews for different vehicles (an Ethernet crew, a Wi-Fi crew). Layer 3 only ever deals with the front desk, so it doesn't care which crew carries the data.` },
         { type: 'p', text: `**Layer 2 devices:** [[switch|switches]], [[bridge|bridges]], wireless [[ap|access points]], and network interface cards. The next page looks inside the most important one, the switch.` },
@@ -229,7 +229,7 @@ const ch_1_1 = {
       heading: 'Inside a switch: how layer 2 forwarding works',
       blocks: [
         { type: 'p', text: `The [[switch|switch]] is the classic layer 2 device. It reads each frame's destination MAC address and sends the frame only out the port where that device is connected. To know where devices are, it builds a [[mac-table|MAC address table]] automatically, by noting the source address of every frame it receives.` },
-        { type: 'analogy', text: `Think of a new receptionist on their first day, sorting internal mail. They don't know where anyone sits. When a letter arrives for Sam, they have to walk around and ask the whole office (that's flooding). But every time someone drops mail off at the front desk, the receptionist notes which desk it came from. By lunchtime they know where most people sit and deliver straight to the right desk. A switch learns exactly the same way: from the sender's address on every frame that comes in.` },
+        { type: 'analogy', text: `Think of a new receptionist on their first day, sorting internal mail. They don't know where anyone sits. When a letter arrives for Sam, they put a copy on every desk, and everyone except Sam throws theirs away (that's flooding). But every time someone drops mail off at the front desk, the receptionist notes which desk it came from. By lunchtime they know where most people sit and deliver straight to the right desk. A switch learns exactly the same way: from the sender's address on every frame that comes in.` },
         { type: 'example', title: 'Watching a switch learn', blocks: [
           { type: 'p', text: `A switch has just powered on, so its MAC address table is empty. PC A is on port 1, PC B on port 2, and PC C on port 3.` },
           { type: 'steps', items: [
@@ -282,7 +282,7 @@ const ch_1_1 = {
             `The laptop caches the answer for a while (anywhere from under a minute to hours, depending on the operating system) and sends its frame directly to that MAC address.`,
           ] },
         ] },
-        { type: 'p', text: `**What if the destination is on another network?** ARP requests are broadcasts, and routers don't forward broadcasts, so ARP never crosses a router. The laptop decides whether a destination is local by comparing the destination IP with its own IP address and [[subnet-mask|subnet mask]]; if the network portions differ, the destination is remote. For example, with the common mask 255.255.255.0, the first three numbers are the network part. 192.168.1.10 and 192.168.1.20 both start 192.168.1, so the printer is local; 10.5.5.5 doesn't match, so it's remote. (Subnet masks get a full chapter later.) In that case, the laptop doesn't ARP for that server at all. It ARPs for its [[gateway|default gateway]] instead. Then it sends the frame to the router's MAC address, with the server's IP address still inside the packet, and the router takes it from there.` },
+        { type: 'p', text: `**What if the destination is on another network?** ARP requests are broadcasts, and routers don't forward broadcasts, so ARP never crosses a router. The laptop decides whether a destination is local by comparing the destination IP with its own IP address and [[subnet-mask|subnet mask]]; if the network portions differ, the destination is remote. For example, with the common mask 255.255.255.0, the first three numbers are the network part. 192.168.1.10 and 192.168.1.20 both start 192.168.1, so the printer is local; a server at 10.5.5.5 doesn't match, so it's remote. (Subnet masks get a full chapter later.) In that case, the laptop doesn't ARP for that server at all. It ARPs for its [[gateway|default gateway]] instead. Then it sends the frame to the router's MAC address, with the server's IP address still inside the packet, and the router takes it from there.` },
         { type: 'note', text: `This is one of the most important ideas in the chapter: the frame is addressed to the next hop, but the packet is addressed to the final destination. You'll see it again in the encapsulation walkthrough.` },
         { type: 'p', text: `You can look at a computer's ARP cache with \`arp -a\` on Windows and macOS (\`ip neigh\` on modern Linux). IPv6 doesn't use ARP. It uses [[ndp|Neighbor Discovery]], which does the same job with ICMPv6 messages.` },
         { type: 'recap', items: [
@@ -296,7 +296,7 @@ const ch_1_1 = {
       id: 'l3',
       heading: 'Layer 3 — Network',
       blocks: [
-        { type: 'p', text: `Layer 2 gets a frame across one link. The network layer gets a [[packet|packet]] from the original sender all the way to the final destination, even when that means crossing many networks. It does this with logical addresses, [[ip|IP addresses]], and routers that choose the path.` },
+        { type: 'p', text: `Layer 2 gets a frame across one local network. The network layer gets a [[packet|packet]] from the original sender all the way to the final destination, even when that means crossing many networks. It does this with logical addresses, [[ip|IP addresses]], and routers that choose the path.` },
         { type: 'p', text: `An IP address identifies both the network a device is on and the device itself, a bit like a street name plus a house number. That's what makes routing possible. A router doesn't need to know every device on the internet, only how to reach each network.` },
         { type: 'analogy', text: `Routers work like postal sorting centers. A sorting center in Chicago doesn't know every house in Miami. It only knows that anything addressed to Florida goes on the southbound truck. The Florida center knows which truck goes to Miami, and the Miami center knows the streets. Each one only needs to know the next step, never the whole route. That's why the network part of an IP address matters so much: it's the "Florida" that routers sort on.` },
         { type: 'table', title: 'A simple routing table (what the router at the laptop\'s office knows)', head: ['Destination network', 'Send it to', 'Meaning'], rows: [
@@ -309,7 +309,7 @@ const ch_1_1 = {
         { type: 'steps', items: [
           `It checks the FCS, then strips off the layer 2 header and trailer.`,
           `It reads the destination IP address and looks it up in its [[routing-table|routing table]] to choose the next hop.`,
-          `It lowers the [[ttl|TTL]] (time to live, a hop counter in every packet) by 1. If the TTL reaches 0, it drops the packet and sends an [[icmp|ICMP]] "time exceeded" message back to the sender. It's like a "return if not delivered within 64 stops" rule that stops a lost packet from looping forever.`,
+          `It lowers the [[ttl|TTL]] (time to live, a hop counter in every packet) by 1. If the TTL reaches 0, it drops the packet and sends an [[icmp|ICMP]] "time exceeded" message back to the sender. It's like a parcel stamped "destroy after N stops": each depot ticks one off, and the depot that hits zero throws it away and mails the sender a short note. The starting number (usually 64 or 128) is set by the sender's operating system, and the rule stops a lost packet from looping forever.`,
           `It builds a brand-new frame for the next link, using ARP if needed to learn the next hop's MAC address, with new source and destination MACs, and sends it on its way.`,
         ] },
         { type: 'example', title: 'Same IP addresses, new MAC addresses at every hop', blocks: [
@@ -319,7 +319,7 @@ const ch_1_1 = {
             ['Router 1 → Router 2', 'Router 1', 'Router 2', '192.168.1.10', '172.16.5.50'],
             ['Router 2 → Server', 'Router 2', 'Server', '192.168.1.10', '172.16.5.50'],
           ] },
-          { type: 'p', text: `The MAC addresses change on every link, because a frame only lives for one hop. The IP addresses stay the same from end to end. The common exception is [[nat|NAT]], which rewrites IP addresses. Your home router does this for everything you send to the internet, and NAT is covered in its own chapter.` },
+          { type: 'p', text: `The MAC addresses change on every link, because a frame only lives for one hop. The IP addresses stay the same from end to end. The common exception is [[nat|NAT]], which rewrites IP addresses. Your home router does this for everything you send to the internet over IPv4, and NAT is covered in its own chapter.` },
         ] },
         { type: 'p', text: `Other things that live at layer 3:` },
         { type: 'list', items: [
@@ -341,7 +341,7 @@ const ch_1_1 = {
       heading: 'Layer 4 — Transport: ports, TCP, and UDP',
       blocks: [
         { type: 'p', text: `Layer 3 delivers a packet to the right computer. But that computer may be running a web browser, an email client, a game, and a music app all at once. The transport layer delivers data to the right application, using [[port|port numbers]].` },
-        { type: 'analogy', text: `If an IP address is the street address of an apartment building, the port number is the apartment number. The mail carrier (layer 3) gets the letter to the building; the apartment number (layer 4) gets it to the right door. Servers live in fixed, well-known apartments (a web server is always in apartment 443 for HTTPS). Your laptop, when it starts a conversation, picks a temporary apartment number just for that conversation, so the reply can find its way back to the right app.` },
+        { type: 'analogy', text: `If an IP address is the street address of an apartment building, the port number is the apartment number. The mail carrier (layer 3) gets the letter to the building; the apartment number (layer 4) gets it to the right door. Servers live in fixed, well-known apartments (a web server normally listens in apartment 443 for HTTPS). Your laptop, when it starts a conversation, picks a temporary apartment number just for that conversation, so the reply can find its way back to the right app.` },
         { type: 'p', text: `Port numbers are 16 bits, so they run from 0 to 65535:` },
         { type: 'table', head: ['Range', 'Name', 'Used for'], rows: [
           ['0–1023', 'Well-known ports', 'Standard services: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS'],
@@ -439,7 +439,7 @@ const ch_1_1 = {
       heading: 'Encapsulation: following a web request down the stack',
       blocks: [
         { type: 'p', text: `You've now met every layer. Next, follow one real request down the stack on the sending computer. Each layer takes what it received from the layer above, adds its own [[header|header]], and passes the result down. That's [[encapsulation|encapsulation]].` },
-        { type: 'analogy', text: `Picture nested packaging. Your letter (the data) goes into an envelope labelled with an apartment number (the TCP header with the port). That envelope goes into a box labelled with the street address (the IP header). The box gets a sticker for its current truck route (the frame header with MAC addresses). At every depot, workers peel off the old route sticker and put on a new one for the next truck, but nobody opens the box or the envelope. Only your friend, at the very end, unpacks all the layers. Tap through the steps below to watch each label get added.` },
+        { type: 'analogy', text: `Picture nested packaging. Your letter (the data) goes into an envelope labelled with an apartment number (the TCP header with the port). That envelope goes into a box labelled with the street address (the IP header). The box gets a sticker for its current truck route (the frame header with MAC addresses). At every depot, workers peel off the old route sticker and put on a new one for the next truck, but nobody opens the box or the envelope. (Routers do read the box's address label and tick down its TTL, and firewalls or NAT devices may look further in.) Only your friend, at the very end, unpacks all the layers. Tap through the steps below to watch each label get added.` },
         { type: 'diagram', name: 'encap-stepper' },
         { type: 'example', title: 'Sending an HTTPS request', blocks: [
           { type: 'p', text: `Your laptop (192.168.1.10) opens https://www.example.com, which DNS has resolved to 203.0.113.50. Your default gateway is 192.168.1.1.` },
@@ -452,7 +452,7 @@ const ch_1_1 = {
           ] },
         ] },
         { type: 'note', text: `Look closely at the frame as it leaves your laptop. The destination MAC belongs to your router, but the destination IP belongs to the server. Each header also contains a pointer to the layer above it: the EtherType says IPv4 is inside, the IP protocol field says TCP is inside, and the destination port says which service should get the data. Those pointers are how the receiver knows what to do next.` },
-        { type: 'p', text: `Only layer 2 adds a trailer as well as a header. Every other layer adds just a header.` },
+        { type: 'p', text: `In the standard model, only layer 2 adds a trailer as well as a header; the other layers add just a header.` },
         { type: 'recap', items: [
           `On the sender, each layer adds its own header on the way down: data → segment (TCP) → packet (IP) → frame (Ethernet header and FCS trailer) → bits.`,
           `When the destination is remote, the frame goes to the default gateway's MAC address while the packet keeps the server's IP address.`,
@@ -469,7 +469,7 @@ const ch_1_1 = {
         { type: 'example', title: 'The trip, hop by hop', blocks: [
           { type: 'steps', items: [
             `**Your switch (layer 2):** reads the destination MAC (the router's), finds it in its MAC address table, and forwards the frame out the port the router is on. It never looks inside the packet.`,
-            `**Your router (layer 3):** checks the FCS, removes the frame, reads the destination IP 203.0.113.50, finds the next hop in its routing table, lowers the TTL by 1, and wraps the packet in a new frame for the next link. (A home router also applies [[nat|NAT]] at this point.)`,
+            `**Your router (layer 3):** checks the FCS, removes the frame, reads the destination IP 203.0.113.50, finds the next hop in its routing table, lowers the TTL by 1, and wraps the packet in a new frame for the next link. (A home router also applies [[nat|NAT]] to IPv4 traffic at this point.)`,
             `**More routers:** the same thing happens at every hop: a new frame each time, while the packet inside keeps its destination IP.`,
             `**The server's NIC (layers 1–2):** receives the bits, checks the FCS, and sees its own MAC as the destination. EtherType 0x0800 means the contents go to IPv4.`,
             `**Server, layer 3:** the destination IP matches the server's own address. Protocol 6 means the contents go to TCP.`,

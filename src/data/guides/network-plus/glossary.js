@@ -47,7 +47,7 @@ const GLOSSARY = {
   frame: {
     term: 'Frame',
     def: `The layer 2 PDU: a packet wrapped in a header (with MAC addresses) and a trailer (with an FCS).`,
-    does: `Carries data across one local link, from one device to the next hop and no further.`,
+    does: `Carries data across one local network, from one device to the next hop and no further. It may pass through several switches unchanged.`,
     example: `A frame from your laptop only travels as far as your router, which builds a new frame for the next link.`,
   },
   packet: {
@@ -461,7 +461,7 @@ const GLOSSARY = {
   multicast: {
     term: 'Multicast',
     def: `Traffic sent from one device to a group of devices that have chosen to receive it.`,
-    does: `Saves bandwidth compared with sending a separate copy to each receiver. At layer 2, multicast MAC addresses have an odd first byte (IPv4 multicast uses 01-00-5E-…).`,
+    does: `Saves bandwidth compared with sending a separate copy to each receiver. At layer 2, multicast MAC addresses have an odd first byte, other than all Fs (IPv4 multicast uses 01-00-5E-…).`,
     example: `A router sending routing updates to every other router listening on the routing protocol's multicast group.`,
   },
 }
