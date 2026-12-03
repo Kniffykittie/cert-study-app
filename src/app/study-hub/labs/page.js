@@ -1,42 +1,50 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
 import { LAB_SETS } from '@/data/labs/index'
-import { createClient } from '@/lib/supabase/client'
+import useLabProgress from '@/lib/useLabProgress'
+import GuideLabPath from '@/components/labs/GuideLabPath'
 
 const DIFF_COLOR = { beginner: 'var(--success)', intermediate: 'var(--warning)', advanced: 'var(--error)' }
+const CERT_ORDER = ['network-plus', 'ccna', 'security-plus']
+const CERT_LABEL = { 'network-plus': 'Network+', ccna: 'CCNA', 'security-plus': 'Security+' }
+const SECTION_H = { color: 'var(--text-primary)', fontSize: '20px', fontWeight: '700', margin: '0 0 6px' }
+const SECTION_P = { color: 'var(--text-secondary)', fontSize: '14px', margin: '0 0 16px', lineHeight: 1.6 }
 
 export default function LabsPage() {
   const router = useRouter()
-  const [progress, setProgress] = useState({})
-
-  useEffect(() => {
-    async function loadProgress() {
-      const supabase = createClient()
-      const { data } = await supabase.from('lab_progress').select('lab_set_id, lab_id, step_id')
-      if (!data) return
-      const p = {}
-      for (const row of data) {
-        const key = `${row.lab_set_id}/${row.lab_id}`
-        if (!p[key]) p[key] = new Set()
-        p[key].add(row.step_id)
-      }
-      setProgress(p)
-    }
-    loadProgress()
-  }, [])
+  const progress = useLabProgress()
+  const guideSets = LAB_SETS.filter(set => set.guide)
+  const practiceSets = LAB_SETS.filter(set => !set.guide)
+  const certs = CERT_ORDER.filter(c => practiceSets.some(set => set.cert === c))
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
       <div style={{ marginBottom: '28px' }}>
         <h1 style={{ color: 'var(--text-primary)', fontSize: '24px', fontWeight: '700', margin: 0 }}>Packet Tracer Labs</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '6px' }}>
-          Hands-on guided labs with topology diagrams, step-by-step requirements, and built-in hints.
+          Hands-on Packet Tracer labs with topology diagrams, step-by-step instructions, and built-in hints. If you&apos;re using the Study Guide, start with its labs: they follow each chapter in order.
         </p>
       </div>
 
+      {guideSets.map(set => (
+        <section key={set.id} aria-label="Study Guide labs" style={{ marginBottom: '36px' }}>
+          <h2 style={SECTION_H}>📖 Study Guide Labs — {CERT_LABEL[set.cert] ?? set.cert}</h2>
+          <p style={SECTION_P}>
+            {set.description} Read the chapter, then do its labs from top to bottom: each one builds on the last.
+          </p>
+          <GuideLabPath set={set} progress={progress} />
+          <p style={{ ...SECTION_P, fontSize: '13px', margin: '14px 0 0' }}>More chapters&apos; labs are added as each Study Guide chapter is written.</p>
+        </section>
+      ))}
+
+      <h2 style={SECTION_H}>🧪 Practice Lab Sets</h2>
+      <p style={SECTION_P}>Standalone lab sets for extra hands-on practice, grouped by exam. Do them in any order once you know the basics.</p>
+
+      {certs.map(cert => (
+      <div key={cert} style={{ marginBottom: '24px' }}>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 10px' }}>{CERT_LABEL[cert]}</div>
       <div style={{ display: 'grid', gap: '16px' }}>
-        {LAB_SETS.map(set => {
+        {practiceSets.filter(set => set.cert === cert).map(set => {
           const difficulties = set.labs.reduce((acc, lab) => { acc[lab.difficulty] = (acc[lab.difficulty] ?? 0) + 1; return acc }, {})
           const totalMins = set.labs.reduce((sum, lab) => {
             const m = lab.duration.match(/(\d+)/)
@@ -116,6 +124,8 @@ export default function LabsPage() {
           )
         })}
       </div>
+      </div>
+      ))}
 
       {LAB_SETS.length === 0 && (
         <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-secondary)' }}>

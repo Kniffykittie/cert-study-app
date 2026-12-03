@@ -381,6 +381,23 @@ export default function LabPage() {
         <span style={{ color: 'var(--text-primary)', fontSize: '13px' }}>Lab {lab.number}</span>
       </div>
 
+      {lab.chapter && (() => {
+        const chapterLabs = set.labs.filter(l => l.chapter === lab.chapter)
+        const pos = chapterLabs.findIndex(l => l.id === lab.id) + 1
+        const from = lab.startFrom ? set.labs.find(l => l.id === lab.startFrom.lab) : null
+        const fromPos = from ? set.labs.filter(l => l.chapter === from.chapter).findIndex(l => l.id === from.id) + 1 : 0
+        return (
+          <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px', marginBottom: '16px' }}>
+            <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700' }}>Study Guide · Chapter {lab.chapter} · Lab {pos} of {chapterLabs.length}</div>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px', lineHeight: 1.6 }}>
+              {from
+                ? <>Before you start: open the file you saved at the end of <Link href={`/study-hub/labs/${setId}/${from.id}`} style={{ color: 'var(--accent-blue)', fontWeight: '600', textDecoration: 'none' }}>{from.chapter === lab.chapter ? `Lab ${fromPos}` : `Chapter ${from.chapter} Lab ${fromPos}`}: {from.title}</Link>{lab.startFrom.file ? <> (<code style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }}>{lab.startFrom.file}</code>)</> : null}.</>
+                : <>Starts from a blank Packet Tracer file.</>}
+            </div>
+          </div>
+        )
+      })()}
+
       {/* Header */}
       <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '22px 24px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
@@ -416,6 +433,7 @@ export default function LabPage() {
           </div>
         )}
       </div>
+
 
       {lab.briefing && (
         <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)', borderRadius: '12px', padding: '18px 22px', marginBottom: '16px' }}>

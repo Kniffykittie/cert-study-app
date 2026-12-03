@@ -5,6 +5,8 @@ import { getLabSet } from '@/data/labs/index'
 import { createClient } from '@/lib/supabase/client'
 import { aggregateTopicRows, mapTopic } from '@/data/examVersions'
 import { useExamVersions } from '@/lib/useExamVersions'
+import useLabProgress from '@/lib/useLabProgress'
+import GuideLabPath from '@/components/labs/GuideLabPath'
 
 const DIFF_COLOR = { beginner: 'var(--success)', intermediate: 'var(--warning)', advanced: 'var(--error)' }
 const DIFF_BG = { beginner: 'var(--success)', intermediate: 'var(--warning)', advanced: 'var(--error)' }
@@ -28,6 +30,7 @@ export default function LabSetPage() {
   const set = getLabSet(setId)
   const [perfRows, setPerfRows] = useState([])
   const { versionFor } = useExamVersions()
+  const progress = useLabProgress()
   const versionId = set ? versionFor(set.cert) : null
   // Lab files tag domains by the v1.1/V7 names; both sides are mapped onto the selected blueprint
   const domainAccuracy = {}
@@ -91,7 +94,9 @@ export default function LabSetPage() {
         )}
       </div>
 
-      <div style={{ display: 'grid', gap: '12px' }}>
+      {set.guide && <GuideLabPath set={set} progress={progress} />}
+
+      {!set.guide && <div style={{ display: 'grid', gap: '12px' }}>
         {set.labs.map((lab, idx) => {
           const domainStrengths = [...new Set(lab.domains.map(d => mapTopic(set.cert, versionId, d) ?? d))].map(d => ({ domain: d, strength: getDomainStrength(d) }))
           const hasWeak = domainStrengths.some(ds => ds.strength?.label === 'weak')
@@ -138,7 +143,7 @@ export default function LabSetPage() {
           </div>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }

@@ -3,6 +3,7 @@
 // Written for Cisco Packet Tracer 8.x: 2911 router, 2960 switch, PC-PT, Server-PT.
 // Step fields beyond the base lab format: story (narrative line), commandsOn (where to type the commands),
 // checkpoint { question, options[], answer (index), why } — a self-check that has the same answer for every learner.
+// Lab fields: chapter (guide chapter id), startFrom { lab, file } — the earlier lab whose saved .pkt this lab opens. Labs run in array order.
 
 const CLINIC_TOPOLOGY = {
   nodes: [
@@ -23,6 +24,7 @@ const CLINIC_TOPOLOGY = {
 export const NETWORK_PLUS_GUIDE_LAB_SET = {
   id: 'network-plus-guide',
   cert: 'network-plus',
+  guide: true,
   title: 'Network+ Guide Labs — Brightwater Vet Clinic',
   color: '#a78bfa',
   software: 'Packet Tracer',
@@ -183,6 +185,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       id: 'ch1-1-watch-the-conversation',
       number: 2,
       chapter: '1.1',
+      startFrom: { lab: 'ch1-1-day-one', file: 'brightwater-1-1.pkt' },
       title: 'Watch the Conversation: ARP, Ping, and the Switch\'s MAC Table',
       difficulty: 'beginner',
       duration: '30 min',
@@ -296,6 +299,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       id: 'ch1-1-ticket-1042',
       number: 3,
       chapter: '1.1',
+      startFrom: { lab: 'ch1-1-day-one', file: 'brightwater-1-1.pkt' },
       title: 'Ticket #1042: "Front Desk Can\'t Open Patient Records"',
       difficulty: 'intermediate',
       duration: '40 min',
@@ -395,6 +399,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       id: 'ch1-1-under-the-hood',
       number: 4,
       chapter: '1.1',
+      startFrom: { lab: 'ch1-1-ticket-1042', file: 'brightwater-1-1-ticket.pkt' },
       title: 'Under the Hood: DNS, the TCP Handshake, and HTTP',
       difficulty: 'intermediate',
       duration: '30 min',

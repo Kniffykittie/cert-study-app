@@ -3489,6 +3489,16 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 165 — Labs organized: Study Guide labs separated, ordered, with "Up next" — Complete
+- **Request:** organize the labs so it's obvious which are the Study Guide labs and which ones to do first.
+- **Labs landing (`/study-hub/labs`):** split into two sections:
+  - **📖 Study Guide Labs — Network+:** "read the chapter, then do its labs top to bottom". Grouped by chapter with the chapter title, "n of m labs done", and a "Read the chapter first" link.
+  - **🧪 Practice Lab Sets:** the existing cards, grouped by cert (Network+ → CCNA → Security+), "do them in any order once you know the basics".
+- **`GuideLabPath` (shared):** numbered "Lab N of M" rows with status pills (✓ Done / In progress · x/y steps / Up next / Not started). "Up next" is the first unfinished lab in path order, highlighted with Start/Continue. Each row says "starts from a blank file" or "starts from your Lab N file" (cross-chapter safe). Used on the labs landing, the Study Guide set page, and the chapter review page (filtered to that chapter).
+- **Lab page:** guide labs show "Study Guide · Chapter 1.1 · Lab 2 of 4" above the title, with "Before you start: open the file you saved at the end of Lab 1: … (brightwater-1-1.pkt)".
+- **Data:** `guide: true` on the Brightwater set, `startFrom { lab, file }` on Labs 2–4. New `src/lib/useLabProgress.js` (shared lab_progress loader + `labStatus`), now used by the landing page instead of its inline query.
+- **Verified:** harness with seeded progress (Lab 1 done, Lab 2 at 2/5) shows Done / Up next · 2/5 / Not started correctly on all 4 views at 400px and 1440px. No overflow, 0 small text on phones, no errors. `next build` passes; ESLint 0 on new and changed files (2 older findings in the lab page untouched).
+
 ### Phase 164 — Study Guide 1.1 deepened: "keep the reader in the loop" — ⚠️ Partial (guide still pilot)
 - **User feedback:** the content feels useful, not filler, but it should explain more between new bits of information. Carry analogies further (the shipping example), add more analogies and examples for other ideas, and give MAC addresses real depth, not just a tap-to-define card. Readers can't see what's coming, so they shouldn't be left not knowing what something means. More reading time is fine.
 - **Writing standard adopted (now in CLAUDE.md):** never rely on a term before explaining it in the text (cards are only for side details); what it is → how it works → why it matters; analogies mapped part by part, with "where the analogy breaks"; a second example for key ideas; a 🧠 recap ending every page; useful depth, no filler; a blind "complete beginner" reader review on every chapter in addition to the SME review.

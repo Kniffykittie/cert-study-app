@@ -361,11 +361,11 @@ src/
       flagged/page.js                  Flagged/reported questions
       templates/page.js                Generate AI templates (5 per batch); question-type breakdown (mc/multi/ordering/matching/cli active counts per cert); Coverage vs weighted Target bars (target ∝ official domain %); sub-objective coverage checklist per selected domain (✓ covered / ○ uncovered from examObjectives.js); owner Danger Zone (delete all templates per cert or globally, confirm modal) → /api/owner/delete-templates
       premade-templates/page.js        Browse/manage template library (duplicates, retired)
-      labs/page.js                     Packet Tracer Labs landing — all lab sets, per-lab progress dots
+      labs/page.js                     Packet Tracer Labs landing — two sections: 📖 Study Guide Labs (sets with `guide: true`, rendered by GuideLabPath: grouped by chapter, ordered, status + "Up next") then 🧪 Practice Lab Sets (all other sets, grouped by cert Network+ → CCNA → Security+, per-lab progress dots)
       labs/commands/page.js            IOS Command Reference — exports IOS_COMMANDS for FloatingCommandPanel
       labs/tips/page.js                Packet Tracer Tips & Tricks (50+ tips, 8 categories)
-      labs/[setId]/page.js             Lab set overview — weak domain labs highlighted in yellow
-      labs/[setId]/[labId]/page.js     Individual lab — FloatingCommandPanel mounted here
+      labs/[setId]/page.js             Lab set overview — weak domain labs highlighted in yellow; guide sets render GuideLabPath instead (chapter-grouped, ordered)
+      labs/[setId]/[labId]/page.js     Individual lab — FloatingCommandPanel mounted here; guide labs show a "Study Guide · Chapter X · Lab N of M" card above the header with "Before you start: open the file you saved at the end of Lab N (file.pkt)" from `startFrom`
   data/
     examVersions.js                  SINGLE SOURCE OF TRUTH for exam blueprints — per cert: versions, domains, official weights, `from`/`legacy` mapping between blueprints; helpers getDomains/mapTopic/sourceTopics/aggregateTopicRows/weightOf/versionOfDomain (Phase 143)
     examObjectives.js                Sub-objective lists per cert/domain key for every blueprint (CCNA v1.1 + v2.0, N10-009, SY0-701 + SY0-801); items flagged `provisional` where official wording wasn't available; `objectivesFor(cert, domain)`; drives generation targeting + coverage checklist on templates page
@@ -384,10 +384,12 @@ src/
       small-office-network.js          Small Office series — 5 labs, 27 steps — all steps have document arrays
       network-plus-fundamentals.js     Network+ lab set — 5 labs, 25 steps — all steps have document arrays
       security-plus-labs.js            Security+ lab set — 4 labs, 20 steps — all steps have document arrays
-      network-plus-guide.js            Network+ GUIDE labs — one continuing story (junior network tech at Brightwater Veterinary Clinic, mentor Dana); each lab has `chapter` (guide chapter id), `briefing` (story), `debrief`; each step adds `story`, `commandsOn` (where to type), `checkpoint` {question, options, answer index, why} with an answer that's the same for every learner, plus "you should see" verify + expectedOutput; written for Packet Tracer 8.x (2911 / 2960 / PC-PT / Server-PT) and reviewed for PT accuracy. Chapter 1.1: 4 labs, 19 steps
+      network-plus-guide.js            Network+ GUIDE labs (`guide: true`; labs run in array order; `startFrom { lab, file }` = the earlier lab whose saved .pkt this one opens) — one continuing story (junior network tech at Brightwater Veterinary Clinic, mentor Dana); each lab has `chapter` (guide chapter id), `briefing` (story), `debrief`; each step adds `story`, `commandsOn` (where to type), `checkpoint` {question, options, answer index, why} with an answer that's the same for every learner, plus "you should see" verify + expectedOutput; written for Packet Tracer 8.x (2911 / 2960 / PC-PT / Server-PT) and reviewed for PT accuracy. Chapter 1.1: 4 labs, 19 steps
       index.js labsForChapter(cert, chapterId) returns every lab tagged with that chapter (used by the guide review page)
     stretches.js                       38 stretches across 10 muscle groups; exports STRETCHES, STRETCH_MUSCLE_GROUPS, BODY_PART_TO_STRETCH_GROUPS, STRETCH_BY_ID, STRETCH_BY_GROUP, SORE_SPOT_TO_MUSCLE_GROUP, getRecommendedStretches(bodyParts, soreSpots), getTimingLabel(ideal_timing); each stretch: id, name, muscle_group, stretch_type (dynamic/static/both), ideal_timing (pre_workout/post_workout_or_bed/anytime), how_to, why (2–3 sentences), common_mistakes, contraindications, duration_seconds
   components/
+    labs/
+      GuideLabPath.js                Ordered Study Guide lab list for a `guide: true` set — groups labs by `chapter` (title from the guide), numbers them "Lab N of M", status pill (✓ Done / In progress · x/y steps / Up next / Not started; Up next = first unfinished lab in path order), "starts from your Lab N file" from `startFrom`, optional "Read the chapter first" link; used on the labs landing, the guide set page, and each chapter's review page (chapterIds filter)
     guide/
       QuestionRunner.js              One-at-a-time question runner (QuestionText + AnswerArea + Check/Next) used by pretest, page checks, and chapter quiz; returns [{question, answer, correct}]
       GuidePractice.js               PreTest ("don't worry if you don't know these yet" framing; results link each item to the page that teaches it), PageCheck (unscored), ChapterQuiz (shuffled; saves test_sessions mode 'guide' + question_answers + upsert_topic_performance + guide_progress best_score/completed_at at ≥80%; misses link to pages), CoverageMap, ChapterFlashcards (key-term flip deck, local), PageActions (🤔 Explain differently → `ask-tutor` event; ⚑ Report → guide_feedback modal)
@@ -414,6 +416,7 @@ src/
     LifeHubClientShell.js              'use client' shell; dynamically imports DailyLogReview + CheckInSheet (SSR disabled); fetches wake_time on mount; shows morning check-in within 60min of wake_time, afternoon at wake_time+7h; 30s delay; hasShownRef persists across Life Hub navigation; localStorage gate keys checkin_morning/afternoon_YYYY-MM-DD; mounted in life-hub/layout.js
     CheckInSheet.js                    Bottom-sheet check-in (morning=#f59e0b, afternoon=#a78bfa); energy+mood 1-5 raters; note textarea; extractSoreSpots keyword parser; assembles 8-table context on save; calls /api/checkin/insight; shows AI insight 5s then auto-closes; onInsight(proposed_actions, sore_spots) callback
   lib/
+    useLabProgress.js                  Client hook — loads the user's lab_progress into { 'setId/labId': Set(stepIds) }; `labStatus(progress, setId, lab)` → done/started/todo; `labKey`
     owner.js                           OWNER_EMAIL + isOwner(user) — use in new owner-only routes instead of repeating the address
     useExamVersions.js                 Client hook — user's exam blueprint per cert from profiles.exam_versions (one fetch per page load, `examversionschange` event); `saveExamVersion(cert, id)`
     features.js                        `LIFE_HUB_ENABLED` flag (env NEXT_PUBLIC_LIFE_HUB_ENABLED) — Life Hub parked/hidden when false

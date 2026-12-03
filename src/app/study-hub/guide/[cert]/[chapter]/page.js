@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getGuide, getChapter, chapterList, chapterSlug, chapterFromSlug, pageNumberOf } from '@/data/guides'
-import { labsForChapter } from '@/data/labs'
+import { labsForChapter, LAB_SETS } from '@/data/labs'
+import useLabProgress from '@/lib/useLabProgress'
+import GuideLabPath from '@/components/labs/GuideLabPath'
 import GuideBlock from '@/components/guide/GuideBlocks'
 import { TermProvider, RichText, useGuideTerms } from '@/components/guide/GuideTerms'
 import { PreTest, PageCheck, ChapterQuiz, CoverageMap, ChapterFlashcards, PageActions } from '@/components/guide/GuidePractice'
@@ -54,6 +56,7 @@ function ChapterInner() {
   const [user, setUser] = useState(null)
   const [progress, setProgress] = useState(null)
   const [tocOpen, setTocOpen] = useState(false)
+  const labProgress = useLabProgress()
 
   useEffect(() => {
     let cancelled = false
@@ -245,14 +248,10 @@ function ChapterInner() {
             {labs.length > 0 && (
               <>
                 <h2 style={{ ...H2, marginTop: '28px' }}>🖧 Practice it in Packet Tracer</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>Real jobs at Brightwater Veterinary Clinic, with &quot;you should see&quot; checks and documentation at every step. Do them in order; each one builds on the last.</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
-                  {labs.map(l => (
-                    <Link key={l.id} href={`/study-hub/labs/${l.setId}/${l.id}`} className="m-pad" style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block', padding: '16px 18px' }}>
-                      <div style={{ color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>LAB {l.number} · {l.duration} · {l.difficulty}</div>
-                      <div style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600', lineHeight: 1.4, marginBottom: '4px' }}>{l.title}</div>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.5 }}>{l.description}</div>
-                    </Link>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>Real jobs at Brightwater Veterinary Clinic, with &quot;you should see&quot; checks and documentation at every step. Do them in order, top to bottom; each one builds on the last.</p>
+                <div style={{ marginBottom: '24px' }}>
+                  {LAB_SETS.filter(set => set.guide && set.cert === cert).map(set => (
+                    <GuideLabPath key={set.id} set={set} progress={labProgress} chapterIds={[chapter.id]} showChapterLink={false} />
                   ))}
                 </div>
               </>
