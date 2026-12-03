@@ -440,6 +440,30 @@ const GLOSSARY = {
     does: `Finds the MAC addresses of neighbors on the local link, discovers routers, and helps devices configure their own IPv6 addresses.`,
     example: `An IPv6 laptop sends a neighbor solicitation to learn the router's MAC address, much as an IPv4 laptop would use ARP.`,
   },
+  hex: {
+    term: 'Hexadecimal (hex)',
+    def: `A way of writing numbers with 16 symbols: 0–9, then A (10), B (11), C (12), D (13), E (14), F (15).`,
+    does: `Each hex digit stands for exactly 4 bits, so long binary values like MAC and IPv6 addresses can be written compactly. Two hex digits make one byte.`,
+    example: `The hex byte FF is binary 11111111 (all eight bits on), which is decimal 255.`,
+  },
+  attenuation: {
+    term: 'Attenuation',
+    def: `The weakening of a signal as it travels along a cable or through the air.`,
+    does: `Sets the maximum distance of each medium. Past that point the receiver can't reliably tell a 1 from a 0, which causes errors.`,
+    example: `A twisted-pair run stretched to 140 meters, beyond the 100-meter limit, shows intermittent errors and slow transfers.`,
+  },
+  unicast: {
+    term: 'Unicast',
+    def: `Traffic sent from one device to one specific device.`,
+    does: `The normal kind of traffic. Only the addressed device processes it; on a switch it goes out just one port once the address is known.`,
+    example: `A PC sending a print job to the office printer's MAC and IP address.`,
+  },
+  multicast: {
+    term: 'Multicast',
+    def: `Traffic sent from one device to a group of devices that have chosen to receive it.`,
+    does: `Saves bandwidth compared with sending a separate copy to each receiver. At layer 2, multicast MAC addresses have an odd first byte (IPv4 multicast uses 01-00-5E-…).`,
+    example: `A router sending routing updates to every other router listening on the routing protocol's multicast group.`,
+  },
 }
 
 export default GLOSSARY

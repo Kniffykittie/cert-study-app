@@ -31,7 +31,8 @@ function RowCards({ b }) {
 }
 
 function Table({ b }) {
-  const cardsOnPhone = b.head.length > 3
+  const longest = Math.max(0, ...b.rows.flat().map(c => String(c).length))
+  const cardsOnPhone = b.head.length > 3 || (b.head.length === 3 && longest > 45)
   return (
     <div style={{ margin: '0 0 16px', minWidth: 0 }}>
       {b.title && <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700', margin: '0 0 6px' }}><RichText text={b.title} /></div>}
@@ -112,6 +113,15 @@ export default function GuideBlock({ b }) {
     return (
       <Callout icon="💭" label="Think of it like this" color="var(--accent-purple)">
         <p style={{ ...P, margin: 0 }}><RichText text={b.text} /></p>
+      </Callout>
+    )
+  }
+  if (b.type === 'recap') {
+    return (
+      <Callout icon="🧠" label="What you just learned" color="var(--accent-blue)">
+        <ul style={{ margin: 0, paddingLeft: '20px', listStyleType: 'disc' }}>
+          {b.items.map((it, i) => <li key={i} style={{ ...P, margin: '0 0 6px' }}><RichText text={it} /></li>)}
+        </ul>
       </Callout>
     )
   }

@@ -168,6 +168,25 @@ export const CHECKS = {
   ],
   "l2": [
     {
+      "q": "Which part of an Ethernet frame tells the receiver which protocol (for example IPv4) is carried inside?",
+      "options": {
+        "A": "The source MAC address",
+        "B": "The EtherType field",
+        "C": "The FCS",
+        "D": "The destination MAC address"
+      },
+      "answer": "B",
+      "explain": {
+        "A": "The source MAC address says who sent the frame, not what is inside it.",
+        "B": "Correct. EtherType values such as 0x0800 (IPv4) or 0x0806 (ARP) name the protocol inside.",
+        "C": "The FCS is the error check in the trailer.",
+        "D": "The destination MAC address says who the frame is for on this link."
+      },
+      "page": "l2"
+    }
+  ],
+  "mac": [
+    {
       "q": "What do the first 24 bits of a MAC address identify?",
       "options": {
         "A": "The manufacturer of the network interface (the OUI)",
@@ -182,7 +201,24 @@ export const CHECKS = {
         "C": "MAC addresses belong to the interface, wherever it's plugged in. The switch learns the port separately.",
         "D": "VLAN membership is set on the switch port, or carried in an 802.1Q tag, not in the MAC address."
       },
-      "page": "l2"
+      "page": "mac"
+    },
+    {
+      "q": "You carry your laptop from home to a coffee shop and join its Wi-Fi. Which address normally changes?",
+      "options": {
+        "A": "The burned-in MAC address of the Wi-Fi adapter",
+        "B": "The OUI",
+        "C": "The laptop's IP address",
+        "D": "None of them"
+      },
+      "answer": "C",
+      "explain": {
+        "A": "The burned-in MAC address stays with the adapter wherever it goes (privacy features may present a random one, but the burned-in address never changes).",
+        "B": "The OUI is part of the MAC address and identifies the manufacturer. It doesn't depend on location.",
+        "C": "Correct. The IP address belongs to the network, so the coffee shop's network gives the laptop a new one.",
+        "D": "The IP address changes, because it identifies which network the device is on."
+      },
+      "page": "mac"
     }
   ],
   "l2-more": [
@@ -818,5 +854,22 @@ export const QUIZ = [
       "D": "The application creates the data. It doesn't add a trailer."
     },
     "page": "encap"
+  },
+  {
+    "q": "A frame's destination MAC address is 01-00-5E-00-00-05. What kind of traffic is it?",
+    "options": {
+      "A": "Broadcast",
+      "B": "Unicast to one device",
+      "C": "Multicast",
+      "D": "Invalid; MAC addresses can't start with 01"
+    },
+    "answer": "C",
+    "explain": {
+      "A": "Broadcast is only FF-FF-FF-FF-FF-FF.",
+      "B": "Unicast MAC addresses have an even first byte; 01 is odd.",
+      "C": "Correct. An odd first byte marks a multicast address, and 01-00-5E-… is the IPv4 multicast range.",
+      "D": "Addresses starting with 01 are valid. They are reserved for multicast."
+    },
+    "page": "mac"
   }
 ]

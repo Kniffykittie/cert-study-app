@@ -3489,6 +3489,24 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 164 — Study Guide 1.1 deepened: "keep the reader in the loop" — ⚠️ Partial (guide still pilot)
+- **User feedback:** the content feels useful, not filler, but it should explain more between new bits of information. Carry analogies further (the shipping example), add more analogies and examples for other ideas, and give MAC addresses real depth, not just a tap-to-define card. Readers can't see what's coming, so they shouldn't be left not knowing what something means. More reading time is fine.
+- **Writing standard adopted (now in CLAUDE.md):** never rely on a term before explaining it in the text (cards are only for side details); what it is → how it works → why it matters; analogies mapped part by part, with "where the analogy breaks"; a second example for key ideas; a 🧠 recap ending every page; useful depth, no filler; a blind "complete beginner" reader review on every chapter in addition to the SME review.
+- **Chapter 1.1 changes (~5k → ~9.4k words, 70 min, 16 reading pages):**
+  - **Page 1:** a plain-English preview of every term the opening uses; the shipping analogy as a 7-row layer-by-layer table plus "where the analogy stops working".
+  - **Page 2:** why data gets a different name per layer.
+  - **Layer 1:** how bits become signals, bits per second vs. bytes, attenuation and distance limits, the hub "repeater person", and what a link light is.
+  - **Layer 2:** a framing analogy.
+  - **New page "MAC addresses up close":** burned-in and per-interface addresses, how NICs filter frames, a hex primer, an OUI breakdown table, a unicast/broadcast/multicast table, why FF…FF means everyone, a MAC vs. IP analogy and comparison table, flat vs. hierarchical, randomization and spoofing, and finding your own MAC.
+  - **Layer 2 (continued):** analogies for the FCS tally, walkie-talkie vs. phone (duplex), dinner conversation (CSMA/CD), walkie-talkie group (CSMA/CA), and front desk vs. crews (sublayers).
+  - **Switch:** receptionist learning desks; conference-call line vs. building PA (domains).
+  - **ARP:** "who's at desk 20?" and the mailroom; a worked local vs. remote example with a /24 mask.
+  - **Layer 3:** postal sorting centers, a sample routing table (connected / next hop / default route) with /24 explained, and TTL as "return after N stops".
+  - **Other pages:** ports as apartment numbers; a phone call for the handshake; numbered manuscript pages for sequencing; a conveyor belt for windowing; meeting host / translator-packer / restaurant counter for layers 5–7; nested packaging with depot stickers for encapsulation; car won't start for troubleshooting.
+  - **Recap blocks:** added on all 16 pages.
+- **Practice:** a new EtherType check (l2), the OUI check moved to the MAC page plus a "which address changes when you move networks" check, and a multicast-recognition quiz item (quiz now 21, checks 23). Glossary +4 (hex, attenuation, unicast, multicast) → 77.
+- **UI:** `recap` block type; tables with 3 wordy columns (any cell over 45 chars) also become labelled cards on phones.
+
 ### Phase 163 — Study Guide: full learning loop for chapter 1.1 + story-driven Packet Tracer labs — ⚠️ Partial (template awaiting user sign-off)
 - **Request:** build every recommended upgrade (practice in the chapter, objective coverage, earned completion, resume, drills, Packet Tracer per chapter, flashcards, explain-differently, report a problem, pre-test, printable summary, split dense page) plus story-driven labs that feel like a real job, with documentation like the existing labs and "you should see this" verification. The pre-test must say clearly that not knowing the answers yet is expected.
 - **Data reorganized:** `src/data/guides/network-plus/` (index.js builds the guide and merges practice, glossary.js, ch-1-1.js, ch-1-1-practice.js). Sections have stable ids that questions point to, so "Review: page N" links survive reordering. The dense Layer 2 page is split into "frames and MAC addresses" + "error detection, media access, sublayers" (15 reading pages + a review page).
