@@ -6,7 +6,7 @@ import { GUIDE_CERTS, getGuide, chapterList, chapterSlug } from '@/data/guides'
 
 export default function GuideLanding() {
   const [cert, setCert] = useState('network-plus')
-  const [done, setDone] = useState(new Set())
+  const [rows, setRows] = useState({})
 
   useEffect(() => {
     let cancelled = false
@@ -14,8 +14,8 @@ export default function GuideLanding() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from('guide_progress').select('cert, chapter_id').eq('user_id', user.id)
-      if (!cancelled) setDone(new Set((data ?? []).map(r => `${r.cert}:${r.chapter_id}`)))
+      const { data } = await supabase.from('guide_progress').select('cert, chapter_id, completed_at, best_score, last_page, updated_at').eq('user_id', user.id)
+      if (!cancelled) setRows(Object.fromEntries((data ?? []).map(r => [`${r.cert}:${r.chapter_id}`, r])))
     }
     load()
     return () => { cancelled = true }
@@ -23,14 +23,27 @@ export default function GuideLanding() {
 
   const guide = getGuide(cert)
   const ready = chapterList(cert).filter(c => c.ready !== false)
+  const done = new Set(Object.entries(rows).filter(([, r]) => r.completed_at).map(([k]) => k))
   const doneCount = ready.filter(c => done.has(`${cert}:${c.id}`)).length
+  const resume = ready
+    .map(c => ({ c, r: rows[`${cert}:${c.id}`] }))
+    .filter(({ r }) => r && !r.completed_at && r.last_page > 1)
+    .sort((a, b) => String(b.r.updated_at).localeCompare(String(a.r.updated_at)))[0]
 
   return (
     <div>
       <h1 style={{ color: 'var(--text-primary)', fontSize: '26px', fontWeight: '700', margin: '0 0 6px' }}>Study Guide</h1>
       <p style={{ color: 'var(--text-secondary)', fontSize: '15px', margin: '0 0 22px', lineHeight: 1.6, maxWidth: '680px' }}>
-        Read a chapter, check yourself with a short quiz, then practice it in a lab. Chapters follow the official exam objectives, one objective per chapter.
+        Each chapter teaches one official exam objective with worked examples, quick checks on every page, a chapter quiz (pass with 80% to complete it), and story-based Packet Tracer labs.
       </p>
+
+      {resume && (
+        <Link href={`/study-hub/guide/${cert}/${chapterSlug(resume.c.id)}?p=${resume.r.last_page}`} className="m-pad"
+          style={{ display: 'block', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-blue)', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px' }}>
+          <span style={{ display: 'block', color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>📖 Continue reading →</span>
+          <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600' }}>{resume.c.id} {resume.c.title} · page {resume.r.last_page} of {resume.c.sections.length + 1}</span>
+        </Link>
+      )}
 
       <div className="m-wrap" style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
         {GUIDE_CERTS.map(c => {
@@ -70,6 +83,11 @@ export default function GuideLanding() {
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', color: isReady ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '15px', fontWeight: '600' }}>{c.title}</span>
                         {isReady && c.summary && <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '13px', marginTop: '3px', lineHeight: 1.5 }}>{c.summary}</span>}
+                        {isReady && rows[`${cert}:${c.id}`] && (rows[`${cert}:${c.id}`].best_score != null || rows[`${cert}:${c.id}`].last_page > 1) && (
+                          <span style={{ display: 'block', color: isDone ? 'var(--success)' : 'var(--accent-blue)', fontSize: '13px', fontWeight: '600', marginTop: '4px' }}>
+                            {isDone ? '✓ Complete' : `In progress · page ${rows[`${cert}:${c.id}`].last_page ?? 1}`}{rows[`${cert}:${c.id}`].best_score != null ? ` · best quiz ${rows[`${cert}:${c.id}`].best_score}%` : ''}
+                          </span>
+                        )}
                         <span className="m-only" style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '6px' }}>{isReady ? `${c.sections.length + 1} pages · ${c.minutes} min →` : 'Coming soon'}</span>
                       </span>
                       <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>{isReady ? `${c.sections.length + 1} pages · ${c.minutes} min →` : 'Coming soon'}</span>

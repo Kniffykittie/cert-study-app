@@ -1,3 +1,6 @@
+'use client'
+import { useState } from 'react'
+
 const OSI = [
   { n: 7, name: 'Application', pdu: 'Data', ex: 'HTTP, DNS, DHCP, SSH', color: 'var(--accent-purple)' },
   { n: 6, name: 'Presentation', pdu: 'Data', ex: 'Encoding, compression, TLS', color: 'var(--accent-purple)' },
@@ -95,7 +98,45 @@ function Demux() {
   )
 }
 
-const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'tcp-handshake': TcpHandshake, demux: Demux }
+const STEPS = [
+  { layer: 'Layers 7–5', unit: 'Data', add: null, text: 'The browser creates an HTTP GET request, encrypted by TLS. It has no network addresses yet, just the message.' },
+  { layer: 'Layer 4', unit: 'Segment', add: 'TCP header', color: 'var(--accent-blue)', text: 'TCP adds a header: source port 51544 (ephemeral) and destination port 443, plus sequence and acknowledgment numbers.' },
+  { layer: 'Layer 3', unit: 'Packet', add: 'IP header', color: 'var(--success)', text: 'IP adds a header: source 192.168.1.10, destination 203.0.113.50, a TTL, and protocol 6 ("TCP is inside").' },
+  { layer: 'Layer 2', unit: 'Frame', add: 'Ethernet header + FCS', color: 'var(--warning)', text: 'Ethernet adds a header (destination MAC = the default gateway, source MAC = the laptop, EtherType 0x0800) and an FCS trailer at the end.' },
+  { layer: 'Layer 1', unit: 'Bits', add: null, text: 'The NIC sends the whole frame as a stream of bits: voltage on copper, light on fiber, or radio waves on Wi-Fi.' },
+]
+
+function EncapStepper() {
+  const [i, setI] = useState(0)
+  const s = STEPS[i]
+  const chip = (label, color, key) => <span key={key} style={{ fontSize: '12px', fontWeight: '700', color, border: `1px solid ${color}`, borderRadius: '5px', padding: '6px 9px', backgroundColor: 'var(--surface)', whiteSpace: 'nowrap' }}>{label}</span>
+  const parts = []
+  if (i >= 3) parts.push(chip('Ethernet header', 'var(--warning)', 'eh'))
+  if (i >= 2) parts.push(chip('IP header', 'var(--success)', 'ip'))
+  if (i >= 1) parts.push(chip('TCP header', 'var(--accent-blue)', 'tcp'))
+  parts.push(chip('Data (HTTP)', 'var(--accent-purple)', 'data'))
+  if (i >= 3) parts.push(chip('FCS', 'var(--warning)', 'fcs'))
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>{s.layer}: <span style={{ color: 'var(--accent-purple)' }}>{s.unit}</span></span>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Step {i + 1} of {STEPS.length}</span>
+      </div>
+      <div aria-live="polite" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '12px', minHeight: '32px', opacity: i === 4 ? 0.85 : 1 }}>
+        {i === 4 ? <span style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '14px', color: 'var(--text-primary)', letterSpacing: '2px', wordBreak: 'break-all' }}>0110100101001011 0100110101100010 …</span> : parts}
+      </div>
+      <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>{s.add && <strong style={{ color: s.color }}>+ {s.add}. </strong>}{s.text}</p>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <button onClick={() => setI(n => n - 1)} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
+        {i < STEPS.length - 1
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next layer down ↓</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

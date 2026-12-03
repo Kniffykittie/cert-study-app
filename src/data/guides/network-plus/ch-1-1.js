@@ -1,9 +1,8 @@
 // Original study-guide content mapped to the public CompTIA N10-009 exam objectives.
 // Never copy or closely paraphrase a published book's text, structure, figures, or questions.
-// Each section is one page in the reader. Text supports [[term-id]] / [[term-id|shown text]] (see network-plus-glossary.js),
-// **bold**, and `code`. Block types: p, list, steps, table {title?, head, rows}, diagram {name}, example {title, blocks}, analogy {text}, note {text}.
-
-import GLOSSARY from './network-plus-glossary'
+// Each section is one page in the reader (its `id` is what questions point back to). Text supports [[term-id]] / [[term-id|shown text]] (see glossary.js),
+// **bold**, and `code`. Block types: p, list, steps, table {title?, head, rows}, diagram {name}, example {title, blocks}, analogy {text}, note {text},
+// drill {title, question} (unscored interactive practice). Page checks, the pre-test, and the chapter quiz live in ch-1-1-practice.js.
 
 const ch_1_1 = {
   id: '1.1',
@@ -13,6 +12,7 @@ const ch_1_1 = {
   summary: 'The seven-layer model network pros use to describe where a device, protocol, or problem lives — and how data is wrapped and unwrapped as it crosses a network.',
   sections: [
     {
+      id: 'why',
       heading: 'What the OSI model is, and why it exists',
       blocks: [
         { type: 'p', text: `Open a web page on your phone and dozens of things happen in under a second. Radio signals carry bits to a Wi-Fi [[ap|access point]]. [[mac|Hardware (MAC) addresses]] get each frame to the next device. [[ip|IP addresses]] steer packets across the internet. [[port|Port numbers]] deliver the data to the right app. Encryption hides it from eavesdroppers. And [[http|HTTP]] asks the server for the page. Trying to understand, or troubleshoot, all of that at once is hopeless.` },
@@ -28,6 +28,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'glance',
       heading: 'The seven layers at a glance',
       blocks: [
         { type: 'diagram', name: 'osi-stack' },
@@ -46,10 +47,12 @@ const ch_1_1 = {
           `Bottom up (1 → 7): "**P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way" — Physical, Data link, Network, Transport, Session, Presentation, Application.`,
           `Top down (7 → 1): "**A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing".`,
         ] },
+        { type: 'drill', title: 'Try it: match each item to its layer', question: { type: 'matching', q: 'Match each item to the OSI layer it belongs to.', terms: ['An electrical signal on a copper cable', 'A MAC address', 'An IP address', 'A port number'], defs: ['Layer 1 — Physical', 'Layer 2 — Data link', 'Layer 3 — Network', 'Layer 4 — Transport'], why: 'Signals are layer 1, MAC addresses are layer 2, IP addresses are layer 3, and port numbers are layer 4. You will see each one in detail on the coming pages.' } },
         { type: 'note', text: `The next pages walk up the stack one layer at a time, then follow a real web request all the way down and back up again.` },
       ],
     },
     {
+      id: 'l1',
       heading: 'Layer 1 — Physical',
       blocks: [
         { type: 'p', text: `The physical layer moves raw [[bit|bits]], 1s and 0s, from one device to the next. It has no idea what the bits mean. Its only concern is representing them reliably as a physical signal and getting them across the medium.` },
@@ -81,6 +84,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'l2',
       heading: 'Layer 2 — Data link: frames and MAC addresses',
       blocks: [
         { type: 'p', text: `Layer 1 moves bits, but it has no idea where one message ends and the next begins, or who a message is for. The data link layer adds that structure. It moves data between devices on the same local network, one link (one "hop") at a time.` },
@@ -92,8 +96,6 @@ const ch_1_1 = {
           `**Media access:** deciding when a device is allowed to transmit on a shared medium.`,
         ] },
         { type: 'p', text: `**MAC addresses.** A MAC address is 48 bits, written as 12 hexadecimal (base-16: 0–9 and A–F) digits. The same address is written three common ways: 00-1A-2B-3C-4D-5E (Windows), 00:1a:2b:3c:4d:5e (Linux and macOS), and 001a.2b3c.4d5e (Cisco). The first 24 bits are the [[oui|OUI]], which identifies the manufacturer, and the manufacturer assigns the last 24. The special address FF-FF-FF-FF-FF-FF is the [[broadcast|broadcast]] address: a frame sent to it goes to every device on the local network. Many phones and laptops now use a randomized MAC address on each Wi-Fi network, so not every MAC address you see carries a real manufacturer's OUI.` },
-        { type: 'p', text: `**Error detection.** Before sending a frame, the NIC runs a [[crc|CRC]] calculation over it and stores the result in the FCS. The receiver does the same calculation. If the two results differ, some bits were damaged along the way and the frame is quietly thrown away. Ethernet only detects errors; it never resends a dropped frame. Recovery is left to a higher layer, such as [[tcp|TCP]]. (Wi-Fi is the exception: 802.11 acknowledges each unicast frame and resends at layer 2.)` },
-        { type: 'p', text: `**Media access.** Old half-duplex Ethernet used [[csmacd|CSMA/CD]]: listen, transmit, and back off if a collision is detected. Modern switched links run at [[duplex|full duplex]], so collisions can't happen. Wi-Fi uses [[csmaca|CSMA/CA]] instead, because a radio can't hear a collision while it's transmitting.` },
         { type: 'table', title: 'Inside an Ethernet frame', head: ['Part', 'What it holds'], rows: [
           ['Destination MAC', 'Who the frame is for on this link'],
           ['Source MAC', 'Who sent it'],
@@ -102,11 +104,22 @@ const ch_1_1 = {
           ['Payload', 'The packet from layer 3, normally up to 1500 bytes (the [[mtu|MTU]])'],
           ['FCS (trailer)', 'The 4-byte CRC result used to detect damage'],
         ] },
+        { type: 'p', text: `Next page: what the FCS is for, how devices take turns on a shared medium, and the two halves layer 2 is split into.` },
+      ],
+    },
+    {
+      id: 'l2-more',
+      heading: 'Layer 2, continued: error detection, media access, and sublayers',
+      blocks: [
+        { type: 'p', text: `The previous page covered what a frame carries and how MAC addresses work. This page covers the other half of layer 2's job: noticing damaged frames, deciding who may transmit, and the two sublayers the layer is split into.` },
+        { type: 'p', text: `**Error detection.** Before sending a frame, the NIC runs a [[crc|CRC]] calculation over it and stores the result in the FCS. The receiver does the same calculation. If the two results differ, some bits were damaged along the way and the frame is quietly thrown away. Ethernet only detects errors; it never resends a dropped frame. Recovery is left to a higher layer, such as [[tcp|TCP]]. (Wi-Fi is the exception: 802.11 acknowledges each unicast frame and resends at layer 2.)` },
+        { type: 'p', text: `**Media access.** Old half-duplex Ethernet used [[csmacd|CSMA/CD]]: listen, transmit, and back off if a collision is detected. Modern switched links run at [[duplex|full duplex]], so collisions can't happen. Wi-Fi uses [[csmaca|CSMA/CA]] instead, because a radio can't hear a collision while it's transmitting.` },
         { type: 'p', text: `**Two sublayers.** Layer 2 is split in two. The upper half is the [[llc|Logical Link Control (LLC, IEEE 802.2)]] sublayer, which faces layer 3. The lower half is the [[mac-sublayer|Media Access Control (MAC)]] sublayer, which each medium defines for itself: 802.3 for Ethernet, 802.11 for Wi-Fi.` },
         { type: 'p', text: `**Layer 2 devices:** [[switch|switches]], [[bridge|bridges]], wireless [[ap|access points]], and network interface cards.` },
       ],
     },
     {
+      id: 'switch',
       heading: 'Inside a switch: how layer 2 forwarding works',
       blocks: [
         { type: 'p', text: `The [[switch|switch]] is the classic layer 2 device. It reads each frame's destination MAC address and sends the frame only out the port where that device is connected. To know where devices are, it builds a [[mac-table|MAC address table]] automatically, by noting the source address of every frame it receives.` },
@@ -140,6 +153,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'arp',
       heading: 'ARP: where layer 2 meets layer 3',
       blocks: [
         { type: 'p', text: `Here's a puzzle. Software that wants to reach another host knows its IP address, but Ethernet can only deliver a frame to a MAC address. Something has to translate between the two. For IPv4, that's [[arp|ARP]], the Address Resolution Protocol.` },
@@ -160,6 +174,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'l3',
       heading: 'Layer 3 — Network',
       blocks: [
         { type: 'p', text: `Layer 2 gets a frame across one link. The network layer gets a [[packet|packet]] from the original sender all the way to the final destination, even when that means crossing many networks. It does this with logical addresses, [[ip|IP addresses]], and routers that choose the path.` },
@@ -191,6 +206,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'l4',
       heading: 'Layer 4 — Transport: ports, TCP, and UDP',
       blocks: [
         { type: 'p', text: `Layer 3 delivers a packet to the right computer. But that computer may be running a web browser, an email client, a game, and a music app all at once. The transport layer delivers data to the right application, using [[port|port numbers]].` },
@@ -222,6 +238,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'tcp',
       heading: 'Inside TCP: handshake, reliability, and flow control',
       blocks: [
         { type: 'p', text: `IP delivery is best effort: packets can be lost, duplicated, or arrive out of order. [[tcp|TCP]] turns that into a reliable, in-order stream. Here's how.` },
@@ -244,6 +261,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'upper',
       heading: 'Layers 5, 6, and 7 — Session, Presentation, Application',
       blocks: [
         { type: 'p', text: `The top three layers are often grouped together, because in the TCP/IP world one application protocol usually handles all three jobs. For the exam, you still need to know what each one is responsible for.` },
@@ -260,14 +278,16 @@ const ch_1_1 = {
             `It sends an HTTP GET for the page. (Application.) The reply's text encoding, image formats, and compression are presentation-layer concerns.`,
           ] },
         ] },
+        { type: 'drill', title: 'Try it: which upper layer does the job?', question: { type: 'matching', q: 'Match each job to the upper layer responsible for it.', terms: ['Resuming a long exchange from the last checkpoint', 'Compressing a web page before sending it', 'Sending an HTTP GET request for a page'], defs: ['Layer 5 — Session', 'Layer 6 — Presentation', 'Layer 7 — Application'], why: 'Checkpoints and managing the conversation are session-layer (5) jobs, data format and compression are presentation-layer (6) jobs, and the HTTP request itself is an application-layer (7) protocol.' } },
         { type: 'p', text: `Devices that inspect traffic at layer 7 are often called "layer 7 devices": [[waf|web application firewalls]], [[ngfw|next-generation firewalls]], [[proxy|proxies]], and application-aware [[load-balancer|load balancers]]. They read the content of the conversation, not just the addresses and ports.` },
       ],
     },
     {
+      id: 'encap',
       heading: 'Encapsulation: following a web request down the stack',
       blocks: [
         { type: 'p', text: `You've now met every layer. Next, follow one real request down the stack on the sending computer. Each layer takes what it received from the layer above, adds its own [[header|header]], and passes the result down. That's [[encapsulation|encapsulation]].` },
-        { type: 'diagram', name: 'encapsulation' },
+        { type: 'diagram', name: 'encap-stepper' },
         { type: 'example', title: 'Sending an HTTPS request', blocks: [
           { type: 'p', text: `Your laptop (192.168.1.10) opens https://www.example.com, which DNS has resolved to 203.0.113.50. Your default gateway is 192.168.1.1.` },
           { type: 'steps', items: [
@@ -283,6 +303,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'decap',
       heading: 'Decapsulation: across the network and back up the stack',
       blocks: [
         { type: 'p', text: `On the receiving side, the process runs in reverse. This is [[decapsulation|decapsulation]]. Each layer checks its own header, removes it, and uses one field in it to decide which protocol above gets the rest. Devices in the middle of the path only unwrap as far as they need to.` },
@@ -302,6 +323,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'troubleshoot',
       heading: 'Troubleshooting with the model',
       blocks: [
         { type: 'p', text: `Each layer depends on the ones below it, so a failure low in the stack breaks everything above it. A bad cable (layer 1) makes a website (layer 7) unreachable just as surely as a crashed web server does. The OSI model gives you a systematic way to narrow the problem down.` },
@@ -331,6 +353,7 @@ const ch_1_1 = {
       ],
     },
     {
+      id: 'tcpip',
       heading: 'OSI compared with the TCP/IP model',
       blocks: [
         { type: 'p', text: `The [[tcpip|TCP/IP model]] was designed alongside the protocols the internet actually uses. OSI was developed as an international standard. Its own protocols never caught on, but its seven-layer vocabulary did. Here's how the two line up:` },
@@ -345,6 +368,29 @@ const ch_1_1 = {
       ],
     },
   ],
+  objectives: [
+    { bullet: 'Layer 1 – Physical', pages: ['l1', 'troubleshoot'] },
+    { bullet: 'Layer 2 – Data link', pages: ['l2', 'l2-more', 'switch', 'arp'] },
+    { bullet: 'Layer 3 – Network', pages: ['l3', 'arp'] },
+    { bullet: 'Layer 4 – Transport', pages: ['l4', 'tcp'] },
+    { bullet: 'Layer 5 – Session', pages: ['upper'] },
+    { bullet: 'Layer 6 – Presentation', pages: ['upper'] },
+    { bullet: 'Layer 7 – Application', pages: ['upper'] },
+  ],
+  supporting: [
+    { topic: 'Encapsulation and decapsulation', pages: ['encap', 'decap'] },
+    { topic: 'Troubleshooting with the OSI model', pages: ['troubleshoot'] },
+    { topic: 'OSI compared with the TCP/IP model', pages: ['tcpip'] },
+  ],
+  cheatSheet: { head: ['Layer', 'PDU', 'Addresses / key info', 'Devices', 'Protocols and examples'], rows: [
+    ['7 Application', 'Data', '—', 'WAF, proxy, layer 7 load balancer, NGFW', 'HTTP/HTTPS, DNS, DHCP, SMTP, FTP, SSH, SNMP'],
+    ['6 Presentation', 'Data', '—', '—', 'Encoding (ASCII, UTF-8), JPEG, compression, encryption'],
+    ['5 Session', 'Data', '—', '—', 'RPC, NetBIOS session, checkpoints'],
+    ['4 Transport', 'Segment (TCP) / datagram (UDP)', 'Port numbers', 'Firewall port rules', 'TCP (reliable), UDP (best effort)'],
+    ['3 Network', 'Packet', 'IP addresses, TTL', 'Router, layer 3 switch', 'IPv4, IPv6, ICMP, IPsec, OSPF'],
+    ['2 Data link', 'Frame', 'MAC addresses, FCS', 'Switch, bridge, access point, NIC', 'Ethernet (802.3), Wi-Fi (802.11), 802.1Q, ARP'],
+    ['1 Physical', 'Bits', '—', 'Hub, repeater, media converter, modem, cables', 'Copper, fiber, radio, connectors'],
+  ] },
   tips: [
     'Learn each layer\'s PDU: bits (1), frames (2), packets (3), segments or datagrams (4), data (5–7).',
     'Tie addresses to layers: MAC = layer 2, IP = layer 3, port number = layer 4.',
@@ -360,30 +406,6 @@ const ch_1_1 = {
     'Collision vs broadcast domains: each switch port is its own collision domain, and a hub is one shared collision domain. A router (or a VLAN boundary) separates broadcast domains; a switch does not.',
   ],
   keyTerms: ['osi', 'pdu', 'encapsulation', 'decapsulation', 'frame', 'packet', 'segment', 'mac', 'fcs', 'arp', 'switch', 'router', 'collision-domain', 'broadcast-domain', 'port', 'handshake', 'tcp', 'udp'],
-  labs: [
-    { href: '/study-hub/labs/network-plus-fundamentals/lab1-network-topology', label: 'Lab 1 — Build and document a topology (cabling at layer 1, addressing at layer 3)' },
-  ],
 }
 
-const NETWORK_PLUS_GUIDE = {
-  cert: 'network-plus',
-  title: 'Network+ N10-009 Study Guide',
-  glossary: GLOSSARY,
-  domains: [
-    {
-      key: '1.0 Networking Concepts',
-      chapters: [
-        ch_1_1,
-        { id: '1.2', title: 'Networking Appliances, Applications, and Functions', ready: false },
-        { id: '1.3', title: 'Cloud Concepts and Connectivity', ready: false },
-        { id: '1.4', title: 'Ports, Protocols, Services, and Traffic Types', ready: false },
-        { id: '1.5', title: 'Transmission Media and Transceivers', ready: false },
-        { id: '1.6', title: 'Network Topologies, Architectures, and Types', ready: false },
-        { id: '1.7', title: 'IPv4 Addressing and Subnetting', ready: false },
-        { id: '1.8', title: 'Modern Network Environments', ready: false },
-      ],
-    },
-  ],
-}
-
-export default NETWORK_PLUS_GUIDE
+export default ch_1_1

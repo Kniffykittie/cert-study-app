@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
 import { getLabSet, getLab } from '@/data/labs/index'
@@ -21,13 +22,13 @@ function CopyButton({ text }) {
   )
 }
 
-function CommandBlock({ commands }) {
+function CommandBlock({ commands, label }) {
   if (!commands?.length) return null
   const text = commands.join('\n')
   return (
     <div style={{ backgroundColor: '#0D0D0D', border: '1px solid #2A2A2A', borderRadius: '8px', overflow: 'hidden', marginTop: '10px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', borderBottom: '1px solid #2A2A2A' }}>
-        <span style={{ fontSize: '10px', color: '#888', fontFamily: 'monospace', letterSpacing: '0.05em' }}>IOS COMMANDS</span>
+        <span style={{ fontSize: '10px', color: '#888', fontFamily: 'monospace', letterSpacing: '0.05em' }}>{label ? `TYPE ON: ${label.toUpperCase()}` : 'IOS COMMANDS'}</span>
         <CopyButton text={text} />
       </div>
       <pre style={{ margin: 0, padding: '12px 14px', fontSize: '12px', fontFamily: 'monospace', color: 'var(--accent-blue)', lineHeight: '1.7', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
@@ -35,6 +36,37 @@ function CommandBlock({ commands }) {
           <div key={i}>{cmd}</div>
         ))}
       </pre>
+    </div>
+  )
+}
+
+function Checkpoint({ checkpoint }) {
+  const [picked, setPicked] = useState(null)
+  const answered = picked !== null
+  const right = picked === checkpoint.answer
+  return (
+    <div style={{ marginTop: '14px', border: '1px solid var(--border)', borderLeft: '3px solid var(--accent-blue)', borderRadius: '8px', padding: '12px 14px', backgroundColor: 'var(--background)' }}>
+      <div style={{ color: 'var(--accent-blue)', fontSize: '12px', fontWeight: '700', letterSpacing: '0.06em', marginBottom: '6px' }}>✅ CHECKPOINT — DID YOU GET IT?</div>
+      <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: '1.6', margin: '0 0 10px' }}>{checkpoint.question}</p>
+      <div role="group" aria-label="Checkpoint answers" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {checkpoint.options.map((opt, i) => {
+          const isAnswer = i === checkpoint.answer
+          const isPicked = i === picked
+          const border = answered && isAnswer ? 'var(--success)' : answered && isPicked ? 'var(--error)' : 'var(--border)'
+          return (
+            <button key={i} onClick={() => !answered && setPicked(i)} disabled={answered} aria-pressed={isPicked}
+              style={{ textAlign: 'left', padding: '9px 12px', borderRadius: '6px', border: `1px solid ${border}`, backgroundColor: 'var(--surface)', color: 'var(--text-primary)', fontSize: '13px', lineHeight: '1.5', cursor: answered ? 'default' : 'pointer' }}>
+              {answered && isAnswer ? '✓ ' : answered && isPicked ? '✗ ' : ''}{opt}
+            </button>
+          )
+        })}
+      </div>
+      {answered && (
+        <p style={{ color: right ? 'var(--success)' : 'var(--warning)', fontSize: '13px', lineHeight: '1.6', margin: '10px 0 0' }}>
+          <strong>{right ? 'Correct. ' : 'Not quite. '}</strong>{checkpoint.why}
+          {!right && <> <button onClick={() => setPicked(null)} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', fontSize: '13px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>Try again</button></>}
+        </p>
+      )}
     </div>
   )
 }
@@ -108,13 +140,14 @@ function StepCard({ step, index, completed, onToggle, isActive, onClick, docKey,
 
       {isActive && (
         <div style={{ padding: '0 18px 18px', borderTop: '1px solid var(--border)' }}>
+          {step.story && <p style={{ color: 'var(--accent-purple)', fontSize: '13px', lineHeight: '1.7', margin: '14px 0 0', fontStyle: 'italic' }}>💬 {step.story}</p>}
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '1.7', margin: '14px 0 0', whiteSpace: 'pre-line' }}>{step.description ?? step.content}</p>
 
-          <CommandBlock commands={step.commands} />
+          <CommandBlock commands={step.commands} label={step.commandsOn} />
 
           {step.verify && (
             <div style={{ marginTop: '14px' }}>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '11px', fontWeight: '600', letterSpacing: '0.06em', marginBottom: '6px' }}>VERIFICATION</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '11px', fontWeight: '600', letterSpacing: '0.06em', marginBottom: '6px' }}>{step.checkpoint ? 'YOU SHOULD SEE' : 'VERIFICATION'}</div>
               <div style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                 <span style={{ color: 'var(--accent-blue)', marginRight: '6px' }}>▶</span>{step.verify}
               </div>
@@ -127,6 +160,8 @@ function StepCard({ step, index, completed, onToggle, isActive, onClick, docKey,
               <pre style={{ margin: 0, fontSize: '11px', fontFamily: 'monospace', color: 'var(--success)', lineHeight: '1.6', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{step.expectedOutput}</pre>
             </div>
           )}
+
+          {step.checkpoint && <Checkpoint checkpoint={step.checkpoint} />}
 
           {step.hints?.length > 0 && (
             <div style={{ marginTop: '14px' }}>
@@ -382,6 +417,16 @@ export default function LabPage() {
         )}
       </div>
 
+      {lab.briefing && (
+        <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)', borderRadius: '12px', padding: '18px 22px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
+            <div style={{ color: 'var(--accent-purple)', fontSize: '12px', fontWeight: '700', letterSpacing: '0.06em' }}>📋 YOUR ASSIGNMENT</div>
+            {lab.chapter && <Link href={`/study-hub/guide/${set.cert}/${lab.chapter.replace(/\./g, '-')}`} style={{ color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '600', textDecoration: 'none' }}>📖 Study Guide chapter {lab.chapter} →</Link>}
+          </div>
+          <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: '1.75', margin: 0, whiteSpace: 'pre-line' }}>{lab.briefing}</p>
+        </div>
+      )}
+
       {/* Topology */}
       {lab.topology && (
         <div style={{ marginBottom: '16px' }}>
@@ -411,6 +456,13 @@ export default function LabPage() {
           />
         ))}
       </div>
+
+      {lab.debrief && (
+        <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--success)', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px' }}>
+          <div style={{ color: 'var(--success)', fontSize: '12px', fontWeight: '700', letterSpacing: '0.06em', marginBottom: '6px' }}>🎉 WRAP-UP</div>
+          <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: '1.7', margin: 0 }}>{lab.debrief}</p>
+        </div>
+      )}
 
       {/* Tips */}
       {lab.tips?.length > 0 && (

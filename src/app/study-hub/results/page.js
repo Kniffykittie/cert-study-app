@@ -7,8 +7,8 @@ import EmptyState from '@/components/EmptyState'
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+', mixed: 'Mixed — All Certs' }
 const CERT_COLORS = { ccna: 'var(--accent-blue)', 'network-plus': 'var(--accent-purple)', 'security-plus': 'var(--error)', mixed: 'var(--success)' }
 const CERT_ORDER = ['ccna', 'network-plus', 'security-plus', 'mixed']
-const MODE_LABELS = { practice: 'Practice', simulation: 'Simulation', real: 'Real Exam' }
-const MODE_COLORS = { practice: 'var(--accent-blue)', simulation: 'var(--warning)', real: 'var(--error)' }
+const MODE_LABELS = { practice: 'Practice', simulation: 'Simulation', real: 'Real Exam', guide: 'Guide Quiz' }
+const MODE_COLORS = { practice: 'var(--accent-blue)', simulation: 'var(--warning)', real: 'var(--error)', guide: 'var(--accent-purple)' }
 
 function scoreColor(pct) {
   if (pct >= 80) return 'var(--success)'

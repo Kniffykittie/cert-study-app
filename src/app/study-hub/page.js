@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { getChapter, chapterSlug } from '@/data/guides'
 import { createClient } from '@/lib/supabase/client'
 import DailyStreak from '@/components/DailyStreak'
 import { aggregateTopicRows, weightOf, getDomains } from '@/data/examVersions'
@@ -50,20 +51,23 @@ export default function StudyHubPage() {
   const [loading, setLoading] = useState(true)
   const [examDates, setExamDates] = useState({})
   const [pausedTest, setPausedTest] = useState(null)
+  const [guideResume, setGuideResume] = useState(null)
 
   useEffect(() => {
     async function load() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { setLoading(false); return }
-      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }] = await Promise.all([
+      const [{ data: perf }, { data: sess }, { data: profile }, { data: paused }, { data: reading }] = await Promise.all([
         supabase.from('topic_performance').select('cert, topic, total_seen, total_correct, last_seen').eq('user_id', user.id),
         supabase.from('test_sessions').select('cert, score_pct, total_questions, correct, completed_at').eq('user_id', user.id).order('completed_at', { ascending: false }).limit(20),
         supabase.from('profiles').select('exam_dates').eq('id', user.id).single(),
         supabase.from('paused_tests').select('id, cert, mode, total_questions, answered_count, paused_at').eq('user_id', user.id).order('paused_at', { ascending: false }).limit(1).maybeSingle(),
+        supabase.from('guide_progress').select('cert, chapter_id, last_page').eq('user_id', user.id).is('completed_at', null).gt('last_page', 1).order('updated_at', { ascending: false }).limit(1).maybeSingle(),
       ])
       if (profile?.exam_dates) setExamDates(profile.exam_dates)
       if (paused) setPausedTest(paused)
+      if (reading) { const ch = getChapter(reading.cert, reading.chapter_id); if (ch && ch.ready !== false) setGuideResume({ ...reading, title: ch.title }) }
 
       const grouped = {}
       for (const row of perf ?? []) {
@@ -139,6 +143,16 @@ export default function StudyHubPage() {
           {testsTaken > 0 ? `${totalQuestions.toLocaleString()} questions answered · ${testsTaken} test${testsTaken === 1 ? '' : 's'} taken` : 'Your cert readiness command center.'}
         </p>
       </div>
+
+      {guideResume && (
+        <Link href={`/study-hub/guide/${guideResume.cert}/${chapterSlug(guideResume.chapter_id)}?p=${guideResume.last_page}`}
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)', borderRadius: '10px', padding: '12px 18px', marginBottom: '16px' }}>
+          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>
+            <span style={{ color: 'var(--accent-purple)', fontWeight: '700' }}>📖 Continue reading:</span> {guideResume.chapter_id} {guideResume.title} · page {guideResume.last_page}
+          </span>
+          <span style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700' }}>Open →</span>
+        </Link>
+      )}
 
       <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: pausedTest && worstTopic ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: '16px', marginBottom: (pausedTest || worstTopic) ? '24px' : 0 }}>
       {/* Jump back in — resume a paused test */}

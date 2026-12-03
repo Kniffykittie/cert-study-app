@@ -1,6 +1,13 @@
 'use client'
+import { useMemo, useState } from 'react'
 import GuideDiagram from '@/components/guide/GuideDiagram'
 import { RichText } from '@/components/guide/GuideTerms'
+import dynamic from 'next/dynamic'
+import QuestionText from '@/components/QuestionText'
+import { isAnswered, scoreAnswer } from '@/lib/scoreAnswer'
+import { toAnswerQuestion } from '@/data/guides'
+
+const AnswerArea = dynamic(() => import('@/components/study/AnswerArea'), { ssr: false })
 
 const P = { color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.75, margin: '0 0 14px' }
 const BOX_LABEL = { fontSize: '12px', fontWeight: '700', letterSpacing: '0.6px', textTransform: 'uppercase', margin: '0 0 6px' }
@@ -58,7 +65,30 @@ function Callout({ icon, label, color, children }) {
   )
 }
 
+function Drill({ b }) {
+  const question = useMemo(() => toAnswerQuestion(b.question, ''), [b])
+  const [answer, setAnswer] = useState(null)
+  const [revealed, setRevealed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const ready = isAnswered(question, answer)
+  const correct = revealed && scoreAnswer(question, answer)
+  return (
+    <Callout icon="🧩" label="Try it" color="var(--warning)">
+      <p style={{ color: 'var(--text-primary)', fontSize: '17px', fontWeight: '700', margin: '0 0 10px', lineHeight: 1.4 }}><RichText text={b.title} /></p>
+      <QuestionText text={question.question} />
+      <AnswerArea key={attempt} question={question} value={answer} onChange={setAnswer} revealed={revealed} explanationScope="all" />
+      {revealed && <p role="status" style={{ color: correct ? 'var(--success)' : 'var(--warning)', fontSize: '15px', fontWeight: '700', margin: '12px 0 0' }}>{correct ? '✓ All correct' : '✗ Not quite. Check the explanation above.'}</p>}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
+        {!revealed
+          ? <button onClick={() => setRevealed(true)} disabled={!ready} style={{ backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '14px', fontWeight: '600', cursor: ready ? 'pointer' : 'not-allowed', opacity: ready ? 1 : 0.5 }}>Check</button>
+          : <button onClick={() => { setAnswer(null); setRevealed(false); setAttempt(a => a + 1) }} style={{ backgroundColor: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Try again</button>}
+      </div>
+    </Callout>
+  )
+}
+
 export default function GuideBlock({ b }) {
+  if (b.type === 'drill') return <Drill b={b} />
   if (b.type === 'p') return <p style={P}><RichText text={b.text} /></p>
   if (b.type === 'diagram') return <GuideDiagram name={b.name} />
   if (b.type === 'table') return <Table b={b} />

@@ -20,6 +20,7 @@ export async function POST(req) {
     supabase.from('flagged_questions').delete().eq('user_id', userId),
     supabase.from('lab_progress').delete().eq('user_id', userId),
     supabase.from('guide_progress').delete().eq('user_id', userId),
+    supabase.from('guide_feedback').delete().eq('user_id', userId),
     supabase.from('lab_notes').delete().eq('user_id', userId),
     supabase.from('lab_timers').delete().eq('user_id', userId),
     supabase.from('goals_profiles').delete().eq('user_id', userId),

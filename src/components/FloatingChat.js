@@ -66,6 +66,8 @@ export default function FloatingChat() {
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef(null)
   const inputRef = useRef(null)
+  const messagesRef = useRef([])
+  const loadingRef = useRef(false)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -75,26 +77,46 @@ export default function FloatingChat() {
     }
   }, [open, messages])
 
-  async function send() {
-    const text = input.trim()
-    if (!text || loading) return
-    setInput('')
-    const newMessages = [...messages, { role: 'user', content: text }]
+  async function sendText(text, display) {
+    if (!text || loadingRef.current) return
+    loadingRef.current = true
+    const newMessages = [...messagesRef.current, { role: 'user', content: text, display }]
     setMessages(newMessages)
     setLoading(true)
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: newMessages }),
+        body: JSON.stringify({ messages: newMessages.map(({ role, content }) => ({ role, content })) }),
       })
       const data = await res.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply || 'Something went wrong.' }])
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: 'Connection error. Try again.' }])
     }
+    loadingRef.current = false
     setLoading(false)
   }
+
+  function send() {
+    const text = input.trim()
+    if (!text || loading) return
+    setInput('')
+    sendText(text)
+  }
+
+  const sendTextRef = useRef(sendText)
+  useEffect(() => { messagesRef.current = messages; sendTextRef.current = sendText })
+  useEffect(() => {
+    function onAsk(e) {
+      const { message, label } = e.detail || {}
+      if (!message) return
+      setOpen(true)
+      sendTextRef.current(String(message).slice(0, 2000), label ? String(label).slice(0, 200) : undefined)
+    }
+    window.addEventListener('ask-tutor', onAsk)
+    return () => window.removeEventListener('ask-tutor', onAsk)
+  }, [])
 
   // Tests have their own Tutor Chat (practice) or must stay aid-free (simulation / real exam)
   if (pathname?.startsWith('/study-hub/test')) return null
@@ -158,7 +180,7 @@ export default function FloatingChat() {
                   </div>
                 ) : (
                   <div style={{ maxWidth: '80%', backgroundColor: 'var(--accent-blue)', borderRadius: '10px', padding: '9px 13px', color: '#fff', fontSize: '13px', lineHeight: '1.5' }}>
-                    {m.content}
+                    {m.display ?? m.content}
                   </div>
                 )}
               </div>

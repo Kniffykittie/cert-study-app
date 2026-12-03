@@ -13,17 +13,25 @@ export default function StudyHubLayout({ children }) {
             padding: 72px 16px 88px !important;
           }
         }
+        @media print {
+          :root { --background: #ffffff; --surface: #ffffff; --border: #cccccc; --text-primary: #111111; --text-secondary: #333333; }
+          body { background: #ffffff !important; }
+          .study-hub-chrome, .no-print { display: none !important; }
+          .study-hub-main { padding: 0 !important; }
+        }
       `}</style>
       <div style={{ display: 'flex', minHeight: '100vh' }}>
-        <StudyHubSidebar />
+        <div className="study-hub-chrome" style={{ display: 'contents' }}><StudyHubSidebar /></div>
         <main className="study-hub-main" style={{ flex: 1, minWidth: 0, padding: '32px 40px', overflowY: 'auto' }}>
           <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
             {children}
           </div>
         </main>
       </div>
-      <FloatingChat />
-      <StudyHubBottomNav />
+      <div className="study-hub-chrome" style={{ display: 'contents' }}>
+        <FloatingChat />
+        <StudyHubBottomNav />
+      </div>
       <Toast />
     </>
   )

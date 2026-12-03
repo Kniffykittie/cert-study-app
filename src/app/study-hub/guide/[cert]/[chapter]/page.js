@@ -3,11 +3,11 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { getGuide, getChapter, chapterList, chapterSlug, chapterFromSlug } from '@/data/guides'
+import { getGuide, getChapter, chapterList, chapterSlug, chapterFromSlug, pageNumberOf } from '@/data/guides'
+import { labsForChapter } from '@/data/labs'
 import GuideBlock from '@/components/guide/GuideBlocks'
-import GuideQuiz from '@/components/guide/GuideQuiz'
 import { TermProvider, RichText, useGuideTerms } from '@/components/guide/GuideTerms'
-import { showToast } from '@/components/Toast'
+import { PreTest, PageCheck, ChapterQuiz, CoverageMap, ChapterFlashcards, PageActions } from '@/components/guide/GuidePractice'
 
 const H2 = { color: 'var(--text-primary)', fontSize: '21px', fontWeight: '700', margin: '0 0 14px', lineHeight: 1.3 }
 const P = { color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.75, margin: '0 0 14px' }
@@ -32,6 +32,7 @@ function PageKeys({ page, total, goTo }) {
       if (isOpen || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       const tag = e.target?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return
+      if (document.querySelector('[role="dialog"]')) return
       if (e.key === 'ArrowRight' && page < total) goTo(page + 1)
       if (e.key === 'ArrowLeft' && page > 1) goTo(page - 1)
     }
@@ -51,8 +52,7 @@ function ChapterInner() {
   const guide = getGuide(cert)
   const chapter = getChapter(cert, id)
   const [user, setUser] = useState(null)
-  const [complete, setComplete] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const [progress, setProgress] = useState(null)
   const [tocOpen, setTocOpen] = useState(false)
 
   useEffect(() => {
@@ -62,9 +62,9 @@ function ChapterInner() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user || cancelled) return
       setUser(user)
-      const { data } = await supabase.from('guide_progress').select('chapter_id')
+      const { data } = await supabase.from('guide_progress').select('completed_at, best_score, last_page')
         .eq('user_id', user.id).eq('cert', cert).eq('chapter_id', id).maybeSingle()
-      if (!cancelled) setComplete(!!data)
+      if (!cancelled) setProgress(data ?? {})
     }
     load()
     return () => { cancelled = true }
@@ -75,25 +75,22 @@ function ChapterInner() {
   const requested = parseInt(search.get('p') ?? '1', 10)
   const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), total) : 1
   const isReview = page === total
-  const pageTitle = n => (n === total ? 'Chapter review and quiz' : sections[n - 1]?.heading)
+  const pageTitle = n => (n === total ? 'Chapter review, quiz, and labs' : sections[n - 1]?.heading)
+  const complete = !!progress?.completed_at
 
   function goTo(n) {
     setTocOpen(false)
     router.replace(`${pathname}?p=${n}`, { scroll: false })
     window.scrollTo({ top: 0 })
+    if (user) {
+      createClient().from('guide_progress')
+        .upsert({ user_id: user.id, cert, chapter_id: id, last_page: n, updated_at: new Date().toISOString() })
+        .then(({ error }) => { if (!error) setProgress(p => ({ ...(p ?? {}), last_page: n })) })
+    }
   }
-
-  async function toggleComplete() {
-    if (!user || saving) return
-    setSaving(true)
-    const supabase = createClient()
-    const { error } = complete
-      ? await supabase.from('guide_progress').delete().eq('user_id', user.id).eq('cert', cert).eq('chapter_id', id)
-      : await supabase.from('guide_progress').upsert({ user_id: user.id, cert, chapter_id: id })
-    setSaving(false)
-    if (error) { showToast('Could not save progress', 'error'); return }
-    setComplete(!complete)
-    if (!complete) showToast('Chapter marked complete')
+  function goToSection(sectionId) {
+    const n = pageNumberOf(chapter, sectionId)
+    if (n) goTo(n)
   }
 
   if (!guide || !chapter) {
@@ -120,6 +117,8 @@ function ChapterInner() {
   const prevChapter = idx > 0 ? readyList[idx - 1] : null
   const nextChapter = idx >= 0 && idx < readyList.length - 1 ? readyList[idx + 1] : null
   const section = isReview ? null : sections[page - 1]
+  const labs = labsForChapter(cert, chapter.id)
+  const showResume = page === 1 && !search.get('p') && progress?.last_page > 1 && progress.last_page <= total
 
   const pagerBtn = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', cursor: 'pointer', textAlign: 'left', textDecoration: 'none' }
   const pagerHint = { color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }
@@ -175,24 +174,40 @@ function ChapterInner() {
           <span style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>Page {page} of {total}</span>
         </div>
 
+        {showResume && (
+          <button onClick={() => goTo(progress.last_page)} className="m-pad"
+            style={{ ...CARD, width: '100%', textAlign: 'left', cursor: 'pointer', borderLeft: '4px solid var(--accent-blue)', display: 'block' }}>
+            <span style={{ display: 'block', color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Continue where you left off →</span>
+            <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600' }}>Page {progress.last_page}: {pageTitle(progress.last_page)}</span>
+          </button>
+        )}
+
         {page === 1 && (
-          <div className="m-pad" style={{ ...CARD, backgroundColor: 'var(--background)' }}>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '15px', margin: '0 0 8px', lineHeight: 1.6 }}>
-              <strong style={{ color: 'var(--text-primary)' }}>Exam objective:</strong> {chapter.objective}
-            </p>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '0 0 8px' }}>{total} pages · about {chapter.minutes} minutes</p>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: 0, lineHeight: 1.6 }}>
-              Tap any <span style={{ color: 'var(--accent-purple)', fontWeight: '600', borderBottom: '1.5px dotted var(--accent-purple)' }}>highlighted term</span> for a quick definition. Use Next at the bottom of each page{' '}
-              <span className="m-hide">(or your arrow keys) </span>to move through the chapter.
-            </p>
-          </div>
+          <>
+            <div className="m-pad" style={{ ...CARD, backgroundColor: 'var(--background)' }}>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '15px', margin: '0 0 8px', lineHeight: 1.6 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Exam objective:</strong> {chapter.objective}
+              </p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '0 0 8px' }}>{total} pages · about {chapter.minutes} minutes{labs.length > 0 && ` · ${labs.length} Packet Tracer labs`}</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: 0, lineHeight: 1.6 }}>
+                Tap any <span style={{ color: 'var(--accent-purple)', fontWeight: '600', borderBottom: '1.5px dotted var(--accent-purple)' }}>highlighted term</span> for a quick definition. Each page ends with a quick check, and the last page has the chapter quiz (score 80% to complete the chapter) and the labs. Use Next at the bottom of each page{' '}
+                <span className="m-hide">(or your arrow keys) </span>to move through the chapter.
+              </p>
+            </div>
+            <PreTest chapter={chapter} goToSection={goToSection} />
+            <CoverageMap chapter={chapter} goToSection={goToSection} collapsible />
+          </>
         )}
 
         {section && (
-          <section className="m-pad" style={CARD}>
-            <h2 style={H2}><RichText text={section.heading} /></h2>
-            {section.blocks.map((b, j) => <GuideBlock key={j} b={b} />)}
-          </section>
+          <>
+            <section className="m-pad" style={CARD}>
+              <h2 style={H2}><RichText text={section.heading} /></h2>
+              {section.blocks.map((b, j) => <GuideBlock key={`${section.id}-${j}`} b={b} />)}
+            </section>
+            <PageCheck key={section.id} section={section} chapter={chapter} />
+            <PageActions cert={cert} chapter={chapter} section={section} pageNumber={page} />
+          </>
         )}
 
         {isReview && (
@@ -215,28 +230,47 @@ function ChapterInner() {
               </div>
             )}
 
-            <h2 style={{ ...H2, marginTop: '28px' }}>Check yourself</h2>
-            <GuideQuiz cert={cert} subObjective={chapter.id} />
+            <ChapterFlashcards chapter={chapter} />
 
-            <h2 style={{ ...H2, marginTop: '28px' }}>Practice it</h2>
+            <div className="m-pad" style={{ ...CARD, borderLeft: `4px solid ${complete ? 'var(--success)' : 'var(--border)'}` }}>
+              <p style={{ color: complete ? 'var(--success)' : 'var(--text-primary)', fontSize: '16px', fontWeight: '700', margin: '0 0 4px' }}>
+                {complete ? '✓ Chapter complete' : 'Finish the chapter by passing the quiz (80% or higher)'}
+              </p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: 0, lineHeight: 1.6 }}>
+                {progress?.best_score != null ? `Best quiz score: ${progress.best_score}%. ` : ''}Retake it any time. Your best score is kept.
+              </p>
+            </div>
+            <ChapterQuiz cert={cert} chapter={chapter} progress={progress} onSaved={setProgress} goToSection={goToSection} />
+
+            {labs.length > 0 && (
+              <>
+                <h2 style={{ ...H2, marginTop: '28px' }}>🖧 Practice it in Packet Tracer</h2>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>Real jobs at Brightwater Veterinary Clinic, with &quot;you should see&quot; checks and documentation at every step. Do them in order; each one builds on the last.</p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+                  {labs.map(l => (
+                    <Link key={l.id} href={`/study-hub/labs/${l.setId}/${l.id}`} className="m-pad" style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block', padding: '16px 18px' }}>
+                      <div style={{ color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>LAB {l.number} · {l.duration} · {l.difficulty}</div>
+                      <div style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600', lineHeight: 1.4, marginBottom: '4px' }}>{l.title}</div>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.5 }}>{l.description}</div>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <CoverageMap chapter={chapter} goToSection={goToSection} />
+
             <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '24px' }}>
-              {(chapter.labs ?? []).map(l => (
-                <Link key={l.href} href={l.href} style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block' }}>
-                  <div style={{ color: 'var(--accent-blue)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>🖧 PACKET TRACER LAB</div>
-                  <div style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.5 }}>{l.label}</div>
-                </Link>
-              ))}
-              <Link href={`/study-hub/flashcards/${cert}`} style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block' }}>
-                <div style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>🃏 FLASHCARDS</div>
-                <div style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.5 }}>Drill the {guide.title.split(' ')[0]} flashcard deck</div>
+              <Link href={`/study-hub/guide/${cert}/${chapterSlug(chapter.id)}/summary`} className="m-pad" style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block' }}>
+                <div style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>🖨 ONE-PAGE SUMMARY</div>
+                <div style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.5 }}>Cheat sheet, key terms, tips, and traps, ready to print</div>
+              </Link>
+              <Link href={`/study-hub/flashcards/${cert}`} className="m-pad" style={{ ...CARD, marginBottom: 0, textDecoration: 'none', display: 'block' }}>
+                <div style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700', marginBottom: '4px' }}>🃏 FULL FLASHCARD DECK</div>
+                <div style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.5 }}>Drill the whole {guide.title.split(' ')[0]} deck</div>
               </Link>
             </div>
-
-            <button onClick={toggleComplete} disabled={!user || saving} aria-pressed={complete}
-              style={{ width: '100%', padding: '14px 22px', borderRadius: '10px', fontSize: '15px', fontWeight: '700', cursor: user ? 'pointer' : 'not-allowed', marginBottom: '18px',
-                border: complete ? '1px solid var(--success)' : 'none', backgroundColor: complete ? 'transparent' : 'var(--success)', color: complete ? 'var(--success)' : '#0D0D0D' }}>
-              {complete ? '✓ Chapter completed — tap to undo' : 'Mark chapter complete'}
-            </button>
+            <PageActions cert={cert} chapter={chapter} section={{ heading: 'Chapter review', blocks: [{ type: 'list', items: [...(chapter.tips ?? []), ...(chapter.traps ?? [])] }] }} pageNumber={page} />
           </>
         )}
 

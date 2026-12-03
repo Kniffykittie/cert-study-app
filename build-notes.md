@@ -83,7 +83,8 @@ A personal command center combining a study platform for CCNA, CompTIA Network+,
 | `flagged_questions` | User-reported question issues |
 | `lab_progress` | Completed lab steps per user (user_id, lab_set_id, lab_id, step_id, completed_at) |
 | `lab_notes` | Per-lab freeform notes per user (user_id, lab_set_id, lab_id, notes, updated_at) |
-| `guide_progress` | Study Guide chapters marked complete — user_id, cert, chapter_id (sub-objective id, e.g. '1.1'), completed_at; PK (user_id, cert, chapter_id); RLS `auth.uid() = user_id` + restrictive `require_aal2_if_enrolled`; cleared by Settings per-cert / all-study reset and by account delete (Phase 161) |
+| `guide_progress` | Study Guide chapter progress — user_id, cert, chapter_id, completed_at (NULL = in progress; set when the chapter quiz is passed ≥80%), best_score SMALLINT 0–100, last_page SMALLINT (resume), updated_at; PK (user_id, cert, chapter_id); RLS `auth.uid() = user_id` + restrictive `require_aal2_if_enrolled`; cleared by Settings per-cert / all-study reset and by account delete (Phases 161, 163) |
+| `guide_feedback` | Guide "Report a problem" messages — id, user_id, cert, chapter_id, page, page_title, message (1–2000 chars), created_at; RLS insert/select/delete own + `require_aal2_if_enrolled`; owner reads all through `/api/owner/guide-feedback` (admin client), shown on the Flagged page; cleared by resets + account delete (Phase 163) |
 | `lab_timers` | Per-lab timer state — elapsed_seconds, is_running, last_started_at; unique per user+lab |
 | `flashcards` | Generated flashcard decks — saved permanently per cert |
 | `flashcard_progress` | Per-card mastery state: mastered flag, consecutive_correct count |
@@ -207,6 +208,16 @@ All items are ✅ built. This section is reference only — not a to-do list.
 
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
+
+### Phase 163 — Study Guide learning loop + labs
+- Page 1: take the warm-up with a few wrong answers → summary says which pages teach them; "Skip, start reading" works
+- Any page: Quick check → explanation shows; 🤔 Explain this differently → tutor chat opens and explains the page; ⚑ Report a problem → sends (Flagged page shows it to the owner; Dismiss removes it)
+- Page 2 and 11 drills (matching) and page 12 stepper (Next layer down)
+- Leave mid-chapter, come back → "Continue where you left off" on page 1, the guide landing, and the dashboard
+- Last page: flashcards flip / Again / Got it; chapter quiz < 80% → "Review these pages" links; ≥ 80% → chapter shows ✓ Complete; the result appears on Results as "Guide Quiz"; missed questions show in Wrong Answer Review
+- One-page summary → Print or save as PDF shows only the summary in dark-on-white
+- Labs: open each of the 4 Brightwater labs, follow them in Packet Tracer 8.x, answer the checkpoints, and confirm every "you should see" matches
+- Mixed mode test now saves (it was failing before)
 
 ### Phase 161/162 — Study Guide pilot
 - Open 1.1 → page through with Next (and ←/→ on desktop) and the ☰ Contents list; tap several purple terms → card opens, closes with × / backdrop / Escape
@@ -984,29 +995,17 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Partial — Study Guides (pilot started Phase 161; Network+ chapter 1.1 built)
-- Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and labs tied to each chapter.
+### ⚠️ Partial — Study Guides (Network+ chapter 1.1 is the finished template; Phases 161–163)
+- Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and story-based Packet Tracer labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
-- **Built (Phase 162):** paged reader (`?p=`), tap-to-define glossary terms, example/analogy/note callouts, phone table cards, chapter 1.1 expanded to about 5,000 words.
-- **Built (Phase 161):** `/study-hub/guide` landing + `/study-hub/guide/[cert]/[chapter]` reader, `src/data/guides/` content files, GuideQuiz (from `question_templates` by `sub_objective`), GuideDiagram, `guide_progress` table + resets, sidebar link; Network+ chapter 1.1 (OSI model) written and SME-reviewed.
+- **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
-  - User sign-off on the Phase 162 format (paged + terms + examples), asked 2026-12-03, before writing more chapters. Target per chapter: worked examples for each major idea, every new term in the glossary.
-  - Network+ chapters 1.2–1.8 (domain 1.0), then domains 2.0–5.0 (~25 more chapters).
-  - More `sub_objective`-tagged easy/medium questions per chapter — 1.1 has only 2 (ordering + matching); aim for 5–8 per chapter, through the same triple-check pipeline. Hard templates have `sub_objective = null`, so they never appear in chapter quizzes.
+  - User sign-off on the Phase 163 chapter (asked 2026-12-03) before writing more chapters.
+  - Network+ chapters 1.2–1.8, then domains 2.0–5.0 (about 25 more chapters), each with practice + 3–4 story labs.
+  - **Official N10-009 objectives PDF** — comptia.org is blocked by this session's network policy, so coverage maps beyond 1.1 need the user to upload the PDF or allow partners.comptia.org / www.comptia.org. Chapter 1.1's bullets (layers 1–7) are confirmed from the public objective wording.
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
-  - Optional: a chapter link from the cert pages / dashboard; more diagram types in GuideDiagram as chapters need them.
-- **Recommended upgrades before writing more chapters (proposed 2026-12-03, awaiting user pick):**
-  1. Practice inside the chapter: 1–2 quick-check questions at the end of each page plus a 10–15 question chapter quiz written to the chapter. A wrong answer links back to the page that teaches it ("Review: page 6 — ARP"). Inline checks can reuse AnswerArea (mc/matching/ordering).
-  2. Objective coverage map per chapter: every official sub-bullet → the page that teaches it, shown to the user and checked before shipping. Needs the official N10-009 objectives (examObjectives.js only has one-line titles).
-  3. Completion earned by quiz (≥80%) instead of self-marked. Record guide quiz answers into question_answers/topic_performance so weak chapters resurface in Recommended Next and spaced repetition.
-  4. Resume where you left off (last page per chapter, on the landing page and dashboard).
-  5. Interactive drills: sort devices/protocols into layers, step-through encapsulation diagram.
-  6. Packet Tracer companion activity per chapter (1.1: Simulation mode to watch ARP and encapsulation layer by layer).
-  7. Chapter flashcards built from each chapter's glossary terms (spaced review).
-  8. "Explain this differently" tutor button that sends the current page as context to the chat.
-  9. "Report a problem on this page" feedback.
-  10. Lower priority: pre-test to skip known pages; one-page printable chapter summary; split the dense Layer 2 page in two.
-- Size estimate: ~70–80 chapters across 3 certs. Every chapter goes through the blind-SME review used for the question bank.
+  - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
+- **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
 
 ---
 
@@ -3489,6 +3488,16 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 163 — Study Guide: full learning loop for chapter 1.1 + story-driven Packet Tracer labs — ⚠️ Partial (template awaiting user sign-off)
+- **Request:** build every recommended upgrade (practice in the chapter, objective coverage, earned completion, resume, drills, Packet Tracer per chapter, flashcards, explain-differently, report a problem, pre-test, printable summary, split dense page) plus story-driven labs that feel like a real job, with documentation like the existing labs and "you should see this" verification. The pre-test must say clearly that not knowing the answers yet is expected.
+- **Data reorganized:** `src/data/guides/network-plus/` (index.js builds the guide and merges practice, glossary.js, ch-1-1.js, ch-1-1-practice.js). Sections have stable ids that questions point to, so "Review: page N" links survive reordering. The dense Layer 2 page is split into "frames and MAC addresses" + "error detection, media access, sublayers" (15 reading pages + a review page).
+- **Practice (41 MC + 5 matching/ordering/multi):** 5-question pre-test, 21 page checks (1–2 on every page), 20-question chapter quiz covering 11 pages, 2 drills. Triple-checked: validator (A–D explanations, "Correct." only on the key, page ids, matching/ordering shape), answer-letter balance (A10/B13/C9/D9), and a length-tell scan (correct option uniquely longest in 4/41). Blind SME review fixed 2 ambiguous keys (direction-less MAC capture; NAT making the TCP header co-correct), giveaway stems, filler distractors, and the wrong page pointer. It also added items for broadcast domains, layer-6 encryption, failed-ping reasoning, local vs. remote, and the layer-2 trailer.
+- **Reader UI:** PreTest (framing: "Don't worry if you don't know these yet. That's exactly what this chapter will teach you."; results link each item to "you'll learn this on page N" / "you can skim page N"), PageCheck on every page, ChapterQuiz (shuffled; results recorded as `test_sessions` mode `guide` + `question_answers` + `upsert_topic_performance`, so misses feed Wrong Answer Review and weak-domain features; `guide_progress.best_score`, with `completed_at` set at ≥80% — the manual Mark complete button is gone), CoverageMap (page 1 collapsible + review page), ChapterFlashcards, PageActions (🤔 Explain this differently sends the page text to the floating tutor via an `ask-tutor` event; ⚑ Report a problem → `guide_feedback`), interactive `encap-stepper` diagram, drill blocks, resume (last_page saved on page flips → page-1 banner, landing "Continue reading", dashboard link), printable summary page (`/summary`, print CSS hides chrome). Results page shows "Guide Quiz".
+- **Labs (`src/data/labs/network-plus-guide.js`, new set "Network+ Guide Labs — Brightwater Vet Clinic"):** 4 labs / 19 steps for 1.1: Day One build + layer-by-layer documentation; Watch the Conversation (ARP/ICMP in Simulation, OSI Model tab, MAC table); Ticket #1042 (layer 1 shutdown, layer 3 IP typo, layer 7 DNS off, worked bottom-up with ticket notes); Under the Hood (DNS over UDP 53 → TCP handshake to 80 → HTTP). Each lab has a story briefing + wrap-up; each step has a story line, "type on" label, you-should-see text, expected output, a checkpoint with a learner-independent answer, and document prompts. The lab page renders the new fields; old labs are unaffected. A blind Packet Tracer 8.x review fixed: Display Name vs `hostname`, the Bluetooth Physical Address in `ipconfig /all`, the ICMP-buffered-before-ARP event order, greyed-out OSI layers, the buffered PDU without a MAC, a missing `configure terminal`, link-light timing (switch end amber about 30 s), full `show ip interface brief` output, filters, nslookup timeout, PT client ports from about 1025, and TCP flag notation.
+- **DB:** `guide_progress` += best_score, last_page, updated_at; completed_at nullable. New `guide_feedback` (RLS + aal2), owner route `/api/owner/guide-feedback` + `src/lib/owner.js`, reports on the Flagged page for the owner. Resets and account delete cover guide_feedback.
+- **Bug fixed:** `test_sessions_cert_check` didn't allow 'mixed', so every Mixed-mode test failed to save (0 mixed rows in the DB). The constraint now allows it.
+- **Verified:** content validator OK; scripted learner flow on the harness (pre-test → summary links; page check; Explain differently opens chat with a short label; report saves; chapter quiz answered 20/20 → "Passed" with test_sessions/question_answers/topic RPC/guide_progress all written; lab checkpoint) with 0 page errors. It caught and fixed a real crash (guide options passed as an object instead of the A–D array AnswerArea needs) and a hydration mismatch (drills now load AnswerArea client-only). Screenshots of 13 states at 400px and 1440px: no overflow, 0 text under 12px on phones, 0 console errors; `next build` passes; ESLint clean on new files (remaining findings in the lab, results, and flagged pages are pre-existing).
 
 ### Phase 162 — Study Guide: paged chapters, tap-to-define terms, chapter 1.1 expanded — ⚠️ Partial (format awaiting user sign-off)
 - **User feedback on Phase 161:** liked the guide but wanted more explanation per chapter: worked examples of how things actually work (cables and why you'd pick one, what happens during encapsulation and decapsulation), split into pages you tap through if needed. Also: key terms should be highlighted, and tapping one should show a card explaining what it is, what it does, and what it means.

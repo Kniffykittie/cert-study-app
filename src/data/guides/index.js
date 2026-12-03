@@ -30,3 +30,17 @@ export function chapterSlug(id) {
 export function chapterFromSlug(slug) {
   return String(slug).replace(/-/g, '.')
 }
+
+export function pageNumberOf(chapter, sectionId) {
+  const i = (chapter?.sections ?? []).findIndex(s => s.id === sectionId)
+  return i >= 0 ? i + 1 : null
+}
+
+export function toAnswerQuestion(item, topic) {
+  const type = item.type || 'mc'
+  const base = { question: item.q, question_type: type, topic, page: item.page ?? null, explanations: item.explain ?? {}, options: ['A', 'B', 'C', 'D'].filter(k => item.options?.[k] != null).map(k => item.options[k]), rationale: item.why ?? null }
+  if (type === 'multi') return { ...base, correct: null, correct_answers: item.answers }
+  if (type === 'matching') return { ...base, correct: null, correct_answers: null, type_payload: { terms: item.terms, defs: item.defs } }
+  if (type === 'ordering') return { ...base, correct: null, correct_answers: null, type_payload: { items: item.items } }
+  return { ...base, correct: item.answer, correct_answers: null }
+}

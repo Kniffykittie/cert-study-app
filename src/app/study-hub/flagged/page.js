@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
 import QuestionText from '@/components/QuestionText'
 import EmptyState from '@/components/EmptyState'
+import GuideReports from '@/components/guide/GuideReports'
 
 const FEEDBACK_LABELS = {
   wrong_answer: 'Wrong answer marked correct',
@@ -100,6 +101,8 @@ export default function FlaggedPage() {
         <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Flagged Questions</h1>
         <p style={{ color: 'var(--text-secondary)' }}>Review questions you flagged during tests. Fix, retire, or dismiss each one.</p>
       </div>
+
+      <GuideReports />
 
       {loading ? (
         <div style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Loading...</div>

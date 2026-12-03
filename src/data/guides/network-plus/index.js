@@ -1,0 +1,35 @@
+import GLOSSARY from './glossary'
+import ch_1_1 from './ch-1-1'
+import * as practice_1_1 from './ch-1-1-practice'
+
+function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
+  return {
+    ...chapter,
+    pretest: PRETEST,
+    quiz: QUIZ,
+    sections: chapter.sections.map(s => ({ ...s, check: CHECKS[s.id] ?? [] })),
+  }
+}
+
+const NETWORK_PLUS_GUIDE = {
+  cert: 'network-plus',
+  title: 'Network+ N10-009 Study Guide',
+  glossary: GLOSSARY,
+  domains: [
+    {
+      key: '1.0 Networking Concepts',
+      chapters: [
+        withPractice(ch_1_1, practice_1_1),
+        { id: '1.2', title: 'Networking Appliances, Applications, and Functions', ready: false },
+        { id: '1.3', title: 'Cloud Concepts and Connectivity', ready: false },
+        { id: '1.4', title: 'Ports, Protocols, Services, and Traffic Types', ready: false },
+        { id: '1.5', title: 'Transmission Media and Transceivers', ready: false },
+        { id: '1.6', title: 'Network Topologies, Architectures, and Types', ready: false },
+        { id: '1.7', title: 'IPv4 Addressing and Subnetting', ready: false },
+        { id: '1.8', title: 'Modern Network Environments', ready: false },
+      ],
+    },
+  ],
+}
+
+export default NETWORK_PLUS_GUIDE
