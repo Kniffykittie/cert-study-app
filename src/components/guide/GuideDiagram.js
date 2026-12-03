@@ -136,7 +136,101 @@ function EncapStepper() {
   )
 }
 
-const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux }
+const PATH = [
+  { at: 'Your laptop', job: 'Builds the request for shop.example and sends it over Wi-Fi.', color: 'var(--text-secondary)' },
+  { at: 'Access point', job: 'Bridges the Wi-Fi frame onto the wired office network (layer 2).', color: 'var(--warning)' },
+  { at: 'Switch', job: 'Forwards the frame toward the router by MAC address (layer 2).', color: 'var(--warning)' },
+  { at: 'Router + firewall', job: 'Routes the packet out to the internet; the firewall checks it against the office rules on the way out.', color: 'var(--success)' },
+  { at: 'CDN edge server', job: 'Near you. Hands back cached images and videos itself, and passes the rest of the request on to the shop\'s own servers.', color: 'var(--accent-blue)' },
+  { at: 'Firewall + IPS', job: 'At the shop. The firewall allows only web traffic in; the IPS drops anything that looks like an attack.', color: 'var(--error)' },
+  { at: 'Load balancer', job: 'Picks one healthy web server out of the pool for this request.', color: 'var(--accent-purple)' },
+  { at: 'Web server → SAN', job: 'Builds the page; the order database lives on storage the server reaches over its storage network.', color: 'var(--accent-purple)' },
+]
+
+function RequestPath() {
+  return (
+    <div role="img" aria-label="One web request passing through common appliances in order: laptop, access point, switch, router and firewall, CDN edge server, the shop's firewall and IPS, load balancer, then the web server and its SAN storage" style={{ display: 'flex', flexDirection: 'column', gap: '4px', margin: '8px 0 16px' }}>
+      {PATH.map((r, i) => (
+        <div key={i}>
+          <div className="m-wrap" style={{ display: 'flex', alignItems: 'baseline', gap: '6px 12px', padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderLeft: `4px solid ${r.color}` }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: '700', fontSize: '14px', minWidth: '140px' }}>{i + 1}. {r.at}</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '14px', flex: 1, minWidth: '180px', lineHeight: 1.5 }}>{r.job}</span>
+          </div>
+          {i < PATH.length - 1 && <div aria-hidden="true" style={{ color: 'var(--text-secondary)', fontSize: '13px', paddingLeft: '22px', lineHeight: 1.2 }}>↓</div>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function IdsIps() {
+  const node = (label, color) => <span style={{ fontSize: '13px', fontWeight: '700', color, border: `1px solid ${color}`, borderRadius: '6px', padding: '6px 10px', backgroundColor: 'var(--surface)', whiteSpace: 'nowrap' }}>{label}</span>
+  const arrow = t => <span aria-hidden="true" style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{t}</span>
+  const card = (title, color, flow, note) => (
+    <div style={{ flex: '1 1 260px', minWidth: 0, backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderTop: `4px solid ${color}`, borderRadius: '10px', padding: '14px' }}>
+      <div style={{ color, fontSize: '15px', fontWeight: '800', marginBottom: '10px' }}>{title}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>{flow}</div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.55 }}>{note}</div>
+    </div>
+  )
+  return (
+    <div role="img" aria-label="IDS versus IPS placement. An IDS sits to the side and receives a copy of the traffic from a mirrored switch port or tap, so it can only alert. An IPS sits inline, so every packet passes through it and it can drop attacks." style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', margin: '8px 0 16px' }}>
+      {card('IDS — watches a copy', 'var(--warning)',
+        <>{node('Internet', 'var(--text-secondary)')}{arrow('→')}{node('Switch', 'var(--accent-blue)')}{arrow('→')}{node('Servers', 'var(--text-secondary)')}<span style={{ flexBasis: '100%' }} />{arrow('copy ↘')}{node('IDS → alert', 'var(--warning)')}</>,
+        'Gets a copy from a mirrored switch port (SPAN) or a tap. The real traffic never waits for it, so it can\'t stop an attack, only report it.')}
+      {card('IPS — stands in the path', 'var(--error)',
+        <>{node('Internet', 'var(--text-secondary)')}{arrow('→')}{node('IPS', 'var(--error)')}{arrow('→')}{node('Switch', 'var(--accent-blue)')}{arrow('→')}{node('Servers', 'var(--text-secondary)')}</>,
+        'Every packet passes through it, so it can drop an attack before it arrives. The price: if it fails or misjudges, it can block good traffic too.')}
+    </div>
+  )
+}
+
+const TRACE = [
+  { ttl: 1, text: 'Probe 1 leaves the laptop with TTL 1. Router A lowers it to 0, drops the packet, and sends back an ICMP "time exceeded" message from its own address. Now the laptop knows hop 1 is Router A.', dies: 0 },
+  { ttl: 2, text: 'Probe 2 leaves with TTL 2. Router A lowers it to 1 and forwards it. Router B lowers it to 0, drops it, and sends back "time exceeded". Hop 2 is Router B.', dies: 1 },
+  { ttl: 3, text: 'Probe 3 leaves with TTL 3. Router A → 2, Router B → 1, Router C → 0: dropped at C, which replies. Hop 3 is Router C.', dies: 2 },
+  { ttl: 4, text: 'Probe 4 leaves with TTL 4 and arrives at the server with TTL 1 left. The server answers the probe itself, so traceroute knows it has reached the destination and stops.', dies: 3 },
+]
+
+function TtlTrace() {
+  const [i, setI] = useState(0)
+  const s = TRACE[i]
+  const hops = ['Router A', 'Router B', 'Router C', 'Server']
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>traceroute: probe sent with <span style={{ color: 'var(--accent-purple)' }}>TTL {s.ttl}</span></span>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Step {i + 1} of {TRACE.length}</span>
+      </div>
+      <div aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 10px' }}>Laptop</span>
+        {hops.map((h, j) => {
+          const reached = j <= s.dies
+          const isEnd = j === s.dies
+          const left = s.ttl - j - 1
+          const color = isEnd ? (j === 3 ? 'var(--success)' : 'var(--error)') : reached ? 'var(--accent-blue)' : 'var(--border)'
+          return (
+            <span key={h} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span aria-hidden="true" style={{ color: reached ? 'var(--text-secondary)' : 'var(--border)' }}>→</span>
+              <span style={{ fontSize: '13px', fontWeight: '700', color: reached ? 'var(--text-primary)' : 'var(--text-secondary)', border: `1px solid ${color}`, borderRadius: '6px', padding: '6px 10px', opacity: reached ? 1 : 0.5 }}>
+                {h}{reached && j < 3 && <span style={{ color, fontWeight: '800' }}> · TTL {Math.max(left, 0)}{isEnd ? ' ✕' : ''}</span>}{isEnd && j === 3 && <span style={{ color, fontWeight: '800' }}> · arrived ✓</span>}
+              </span>
+            </span>
+          )
+        })}
+      </div>
+      <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>{s.text}</p>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <button onClick={() => setI(n => n - 1)} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
+        {i < TRACE.length - 1
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next probe →</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

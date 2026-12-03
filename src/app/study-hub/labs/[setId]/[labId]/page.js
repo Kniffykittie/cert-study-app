@@ -478,7 +478,7 @@ export default function LabPage() {
       {lab.debrief && (
         <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--success)', borderRadius: '10px', padding: '16px 20px', marginBottom: '20px' }}>
           <div style={{ color: 'var(--success)', fontSize: '12px', fontWeight: '700', letterSpacing: '0.06em', marginBottom: '6px' }}>🎉 WRAP-UP</div>
-          <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: '1.7', margin: 0 }}>{lab.debrief}</p>
+          <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: '1.7', margin: 0, whiteSpace: 'pre-line' }}>{lab.debrief}</p>
         </div>
       )}
 

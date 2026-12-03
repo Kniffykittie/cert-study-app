@@ -995,12 +995,12 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Partial — Study Guides (Network+ chapter 1.1 is the finished template and user-approved 2026-12-03; Phases 161–166)
+### ⚠️ Partial — Study Guides (Network+ chapters 1.1 and 1.2 built; 1.1 user-approved 2026-12-03; Phases 161–167)
 - Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and story-based Packet Tracer labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
 - **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
-  - Network+ chapters 1.2–1.8, then domains 2.0–5.0 (24 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
+  - Network+ chapters 1.3–1.8, then domains 2.0–5.0 (23 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
   - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
@@ -3486,6 +3486,43 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 167 — Study Guide: Network+ chapter 1.2 + 3 Brightwater labs — ⚠️ Partial (guide still in progress: 23 chapters left)
+- **Request:** write chapter 1.2 to the Phase 164 standard; triple-check the labs too, make sure they match what the chapter taught, and set the learner up for the next chapter.
+- **Chapter 1.2 "Networking Appliances, Applications, and Functions"** (`src/data/guides/network-plus/ch-1-2.js`): 13 reading pages + generated review, ~9.9k words, 75 min. Pages:
+  - appliances, physical vs virtual (hypervisor, VM, virtual appliance; the AP is the exception)
+  - routers and switches as appliances
+  - firewalls (rule order, implicit deny, stateless vs stateful, NGFW, WAF, host-based)
+  - IDS vs IPS (inline vs SPAN/tap, signature vs anomaly, false positives, fail open/closed)
+  - load balancers (VIP, health checks, algorithms, persistence, L4/L7)
+  - forward vs reverse proxies (incl. HTTPS visibility)
+  - NAS vs SAN (file vs block, SMB/NFS, Fibre Channel/iSCSI, LUN)
+  - APs and wireless controllers (bridging, SSID→VLAN, roaming, lightweight vs autonomous)
+  - CDN
+  - VPN (tunnel as one more layer of encapsulation; private vs public addresses)
+  - QoS (latency/jitter/loss; classify, mark (DSCP EF), queue, shape/police)
+  - TTL (IP hop limit + traceroute; DNS TTL)
+  - choosing between look-alikes
+  - Every page ends with a recap; analogies are mapped part by part, with where they break.
+- **Practice** (`ch-1-2-practice.js`): pretest 5, page checks 25 (every page), quiz 21 (covers all 13 pages; mc/multi/matching/ordering). Letters balanced; the correct option is the unique longest in only 6 of 45.
+- **Diagrams** (`GuideDiagram.js`): `request-path` (one request through every appliance), `ids-ips` (out-of-band vs inline), and `ttl-trace` (interactive traceroute stepper).
+- **Glossary:** +36 terms (113 total).
+- **Labs** (`network-plus-guide.js`, chapter 1.2: 3 labs, 18 steps; each starts from the previous lab's saved .pkt):
+  - **Lab 5 — Going Online.** ISP router (2911) + WebHost; /30 link; default route; ping TTL 128 vs 126; tracert hops; Inbound vs Outbound PDU Details TTL.
+  - **Lab 6 — Exam Room Wi-Fi.** AccessPoint-PT with WPA2-PSK/AES; Laptop-PT with WPC300N; SW1's MAC table shows the laptop on the AP's port, proving bridging.
+  - **Lab 7 — Draw the Line.** ACLs on R1 as a stateless filter. Covers first match, echo vs echo-reply, deny by default with the implicit deny, the reply-traffic problem, and the broad source-port-80 hole. Optional: tracert's hop 2 goes to `*`.
+  - **Debriefs:** each links back to the chapter and previews chapter 1.3: VPC/internet gateway/NAT gateway, NFV, SaaS, security groups (stateful) vs security lists (stateless), hybrid, VPN vs Direct Connect.
+  - **Lab page:** debriefs keep their paragraph breaks.
+- **Reviews (all blind, all findings applied):**
+  - **SME on the pages:** 2 must-fix. (1) Not every appliance is virtual: APs need radios. (2) Wi-Fi clients land on their SSID's VLAN, not automatically the wired one. Plus 7 should-fix: stateful tracks all allowed connections, proxy HTTPS visibility, DNS TTL lowered one old-TTL ahead, FC adapters/transceivers, implicit deny mostly inbound, CDN cache TTL wording, the IPsec rule.
+  - **Beginner reader:** about 25 clarity fixes. Unexplained terms: image, NAT, VPN gateway, channel, path, private/public address. Plus a QoS idle-link contradiction, the CDN distance worked example, fail open/closed examples, and analogy breaks.
+  - **Practice blind-answer:** 0 wrong keys. 1 ambiguous stem (tap "inline"), 2 HTTPS assumptions, 7 giveaway distractors replaced.
+  - **Packet Tracer accuracy:** both ends of a half-shut link stay red; default web pages are identical, so each server now gets its own heading; Inbound/Outbound PDU Details tabs; return to Realtime; MAC aging; ACL match counts; unapplied list 110.
+  - **Learner alignment:** explain cross-over cables, /30, L routes, ACL syntax (wildcard, host, eq), and WPA2/PSK/AES in the steps; a PoE note; a practice-network caveat for private addresses; a first-match prompt; a channel prompt; 1.3 previews.
+- **Verified:**
+  - Validator OK, now also checking every official 1.2 leaf bullet against `objectives.js` (1.1 passes too).
+  - Harness learner flow on 1.2: pretest summary, page check, Explain-differently label, report, quiz 21/21 saved (test_sessions, question_answers, topic_performance, guide_progress), lab checkpoint. 0 page errors.
+  - `next build` passes. ESLint: 0 new issues; the 2 lab-page findings are pre-existing.
 
 ### Phase 166 — Official Network+ N10-009 objectives loaded (document v6.0) — Complete
 - **Source:** the user uploaded CompTIA's "Network+ N10-009 Exam Objectives" PDF, version 6.0. CompTIA's site redesign moved the file: old partners.comptia.org PDF links now open a general resources page, and the current file host is blocked for downloads from this session, so the upload was the route.
