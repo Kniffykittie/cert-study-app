@@ -3513,7 +3513,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
   - Divide and conquer.
   - "Other PCs affected?" note.
   - Debriefs now bridge to chapter 1.2 (R1 as the edge device, broadcast domain ends at R1, firewalls in Lab 7, TTL and deeper-reading appliances).
-- **Counts:** chapter 1.1 is now 4 labs, 21 steps. New steps were appended with new ids, so existing progress keeps its step ids.
+- **Counts:** chapter 1.1 is now 4 labs, 21 steps. The two new steps and the edited Lab 1 step 3 got a third blind PT check (0 must-fix; 4 wording fixes applied). New steps were appended with new ids, so existing progress keeps its step ids.
 - **Still untested in real Packet Tracer** (flagged as uncertain by the reviewer, worth confirming on first run):
   - whether CDP makes R1's MAC appear on SW1
   - whether the PC DNS cache survives closing the browser
