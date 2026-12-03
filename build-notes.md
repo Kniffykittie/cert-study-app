@@ -208,8 +208,9 @@ All items are ✅ built. This section is reference only — not a to-do list.
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
 
-### Phase 161 — Study Guide pilot
-- Sidebar → Study Guide → open 1.1 → read through on phone and desktop; take the 2-question check; tap Mark chapter complete → back on the landing page 1.1 shows ✓; undo clears it
+### Phase 161/162 — Study Guide pilot
+- Open 1.1 → page through with Next (and ←/→ on desktop) and the ☰ Contents list; tap several purple terms → card opens, closes with × / backdrop / Escape
+- Read through on phone and desktop; on the last page take the 2-question check; tap Mark chapter complete → back on the landing page 1.1 shows ✓; undo clears it
 - Settings → reset Network+ study data → 1.1 is no longer marked complete
 
 ### Phase 142 — Invite signup + RPC lockdown
@@ -986,9 +987,10 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 ### ⚠️ Partial — Study Guides (pilot started Phase 161; Network+ chapter 1.1 built)
 - Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
+- **Built (Phase 162):** paged reader (`?p=`), tap-to-define glossary terms, example/analogy/note callouts, phone table cards, chapter 1.1 expanded to about 5,000 words.
 - **Built (Phase 161):** `/study-hub/guide` landing + `/study-hub/guide/[cert]/[chapter]` reader, `src/data/guides/` content files, GuideQuiz (from `question_templates` by `sub_objective`), GuideDiagram, `guide_progress` table + resets, sidebar link; Network+ chapter 1.1 (OSI model) written and SME-reviewed.
 - **Still missing:**
-  - User sign-off on the chapter format (asked 2026-12-03) — do this before writing more chapters.
+  - User sign-off on the Phase 162 format (paged + terms + examples), asked 2026-12-03, before writing more chapters. Target per chapter: worked examples for each major idea, every new term in the glossary.
   - Network+ chapters 1.2–1.8 (domain 1.0), then domains 2.0–5.0 (~25 more chapters).
   - More `sub_objective`-tagged easy/medium questions per chapter — 1.1 has only 2 (ordering + matching); aim for 5–8 per chapter, through the same triple-check pipeline. Hard templates have `sub_objective = null`, so they never appear in chapter quizzes.
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
@@ -3476,6 +3478,15 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 162 — Study Guide: paged chapters, tap-to-define terms, chapter 1.1 expanded — ⚠️ Partial (format awaiting user sign-off)
+- **User feedback on Phase 161:** liked the guide but wanted more explanation per chapter: worked examples of how things actually work (cables and why you'd pick one, what happens during encapsulation and decapsulation), split into pages you tap through if needed. Also: key terms should be highlighted, and tapping one should show a card explaining what it is, what it does, and what it means.
+- **Reader:** each `section` is now one page. The chapter route reads `?p=N` (wrapped in `<Suspense>` for `useSearchParams`), with a segmented progress bar (each segment jumps to its page), a ☰ Contents list, large Previous/Next buttons titled with the neighbouring page, and ←/→ arrow keys on desktop (ignored while a term card is open or focus is in a field). The final page is generated: tips, traps, key terms, the quiz, practice links, and Mark complete, then Next chapter. Page 1 shows the objective, the page count and time, and a hint about highlighted terms. Landing rows show "N pages · M min".
+- **Terms:** `src/data/guides/network-plus-glossary.js` (73 entries: term / def / does / example). Chapter text links terms with `[[id]]` or `[[id|shown text]]`, and also supports `**bold**` and `` `code` ``. `GuideTerms.js`: `TermProvider` + `RichText`. Terms render purple with a dotted underline as `role="button"` spans (keyboard Enter/Space) so they wrap naturally. The card is `role="dialog"` and `aria-modal`, closes on Escape, backdrop, or ×, focuses the close button, and returns focus to the term. Review-page key terms are glossary ids.
+- **Blocks** (`GuideBlocks.js`): new `example` (🔎, nests any blocks), `analogy` (💭), and `note` (📌 key point) callouts; table `title`. Tables with 4 or more columns become one labelled card per row on phones (`m-only`), and the desktop table is `m-hide`. New diagrams: `tcp-handshake` and `demux` (EtherType → protocol → port).
+- **Chapter 1.1** rewritten: about 1,300 → about 5,000 words over 14 pages plus a review page. Worked examples include: a layer 1 fault, a copper/fiber/wireless comparison with why you'd pick each, a switch learning its MAC table, a collision/broadcast domain count, ARP locally and to the gateway, same IP but new MAC at each hop, port numbers with two browser tabs, TCP loss recovery, an HTTPS request encapsulated with real header values, a hop-by-hop decapsulation, a symptom → layer table, and a bottom-up troubleshooting case.
+- **Blind SME review:** no copying found; numbers checked. Must-fixes applied: the hop table used a private source IP crossing the internet (now an internal 172.16.5.50 server with no NAT); the collision-domain example now counts links (13); "encryption = layer 6" is softened with the IPsec (L3) and WPA2/3 (L2) exceptions. The missing-diagram finding was a timing artifact (the diagrams were added during the review). Should-fixes applied: fast retransmit needs 3 duplicate ACKs, ARP cache times vary, unicast-only 802.11 ACKs, `ip neigh`, ARP's layer, subnet-mask local/remote decision, modems at L1, RTS/CTS, ARP for the next hop, MAC randomization, native VLAN untagged, failed ping ≠ broken L3, HTTP/3 on UDP 443, DHCP relay, TLS isn't L4, a symptom row reworded, and new glossary entries (subnet mask, PoE, bridge, trunk, Neighbor Discovery).
+- **Verified:** content checker (every `[[id]]` resolves, every glossary entry used, block types and diagrams valid, tables rectangular); harness at 400px and 1440px across 13 guide states — no overflow, 0 text under 12px, 0 squeezed text after the table-card change, no console errors; arrow key moves p=9 → p=10; `next build` passes; ESLint 0 findings on guide files.
 
 ### Phase 161 — Study Guide pilot: reader, progress, and Network+ chapter 1.1 — ⚠️ Partial (format awaiting user sign-off)
 - **Request:** a book-replacement study guide per cert, with tests and Packet Tracer labs tied to chapters. Pilot = Network+ N10-009 (user choice). Content is original and follows the public exam objectives — one chapter per sub-objective.

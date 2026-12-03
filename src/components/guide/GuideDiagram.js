@@ -47,7 +47,55 @@ function Encapsulation() {
   )
 }
 
-const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation }
+const HANDSHAKE = [
+  { dir: 'right', label: 'SYN', detail: 'seq = x' },
+  { dir: 'left', label: 'SYN-ACK', detail: 'seq = y, ack = x + 1' },
+  { dir: 'right', label: 'ACK', detail: 'ack = y + 1' },
+]
+
+function TcpHandshake() {
+  const end = { color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', width: '64px', flexShrink: 0, textAlign: 'center' }
+  return (
+    <div role="img" aria-label="TCP three-way handshake: the client sends SYN, the server replies SYN-ACK, the client replies ACK" style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px 12px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+        <span style={end}>Client</span><span style={end}>Server</span>
+      </div>
+      {HANDSHAKE.map((s, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0' }}>
+          <span style={{ width: '64px', flexShrink: 0, textAlign: 'center', color: 'var(--text-secondary)', fontSize: '13px' }}>{i + 1}</span>
+          <div style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
+            <div style={{ color: 'var(--accent-blue)', fontSize: '14px', fontWeight: '700' }}>{s.dir === 'right' ? `${s.label} →` : `← ${s.label}`}</div>
+            <div style={{ height: '2px', backgroundColor: 'var(--accent-blue)', margin: '4px 0', opacity: 0.6 }} />
+            <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{s.detail}</div>
+          </div>
+          <span style={{ width: '64px', flexShrink: 0 }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const DEMUX = [
+  { pdu: 'Frame', field: 'EtherType 0x0800', to: 'IPv4', color: 'var(--warning)' },
+  { pdu: 'Packet', field: 'Protocol 6', to: 'TCP', color: 'var(--success)' },
+  { pdu: 'Segment', field: 'Destination port 443', to: 'Web server (HTTPS)', color: 'var(--accent-blue)' },
+]
+
+function Demux() {
+  return (
+    <div role="img" aria-label="On the receiver, each header points to the next protocol: EtherType 0x0800 means IPv4, IP protocol 6 means TCP, destination port 443 means the HTTPS web server" style={{ display: 'flex', flexDirection: 'column', gap: '6px', margin: '8px 0 16px' }}>
+      {DEMUX.map((r, i) => (
+        <div key={i} className="m-wrap" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderLeft: `4px solid ${r.color}` }}>
+          <span style={{ color: r.color, fontWeight: '700', fontSize: '14px', minWidth: '72px' }}>{r.pdu}</span>
+          <span style={{ color: 'var(--text-secondary)', fontSize: '13px', flex: 1, minWidth: '150px' }}>reads <strong style={{ color: 'var(--text-primary)' }}>{r.field}</strong></span>
+          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>→ {r.to}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'tcp-handshake': TcpHandshake, demux: Demux }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

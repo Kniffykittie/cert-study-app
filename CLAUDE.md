@@ -352,7 +352,7 @@ src/
       flashcards/[cert]/page.js        Per-cert flashcard study session (StudySession component)
       cert-guide/page.js               5-tab cert reference hub (Overview, Overlap, Exam Details, Career, Roadmap)
       guide/page.js                    Study Guide landing — cert tabs (only certs with a guide are selectable), domain → chapter list with ✓ from guide_progress, "Coming soon" for `ready:false` chapters (Phase 161)
-      guide/[cert]/[chapter]/page.js   Study Guide chapter reader — URL slug `1-1` ↔ chapter id `1.1`; section cards (p/list/steps/table/diagram blocks), tips, traps, key terms, GuideQuiz, lab + flashcard links, Mark complete toggle (guide_progress upsert/delete), prev/next across ready chapters
+      guide/[cert]/[chapter]/page.js   Study Guide chapter reader — URL slug `1-1` ↔ chapter id `1.1`; PAGED: each section = one page via `?p=N` (Suspense-wrapped useSearchParams), segmented progress bar, ☰ Contents, Previous/Next buttons, ←/→ keys (ignored while a term card is open); last page = generated review (tips, traps, key terms, GuideQuiz, lab + flashcard links, Mark complete via guide_progress, next chapter); wrapped in TermProvider for tap-to-define terms
       progress/page.js                 Progress tracking — stats, Score Over Time, Questions Per Day, Domain Heatmap
       results/page.js                  Past test results with mode badges, Discard button
       reference/page.js                Reference sheets (subnetting, ports, OSI, etc.)
@@ -369,7 +369,8 @@ src/
     examObjectives.js                Sub-objective lists per cert/domain key for every blueprint (CCNA v1.1 + v2.0, N10-009, SY0-701 + SY0-801); items flagged `provisional` where official wording wasn't available; `objectivesFor(cert, domain)`; drives generation targeting + coverage checklist on templates page
     guides/
       index.js                         GUIDES, GUIDE_CERTS, getGuide, chapterList, getChapter, chapterSlug/chapterFromSlug
-      network-plus.js                  Network+ N10-009 guide — ORIGINAL content, one chapter per official sub-objective; chapter 1.1 (OSI) written, 1.2–1.8 `ready:false`. Never copy or closely paraphrase a published book. New chapters go through a blind SME review before shipping
+      network-plus.js                  Network+ N10-009 guide — ORIGINAL content, one chapter per official sub-objective; chapter 1.1 (OSI, 14 pages, ~5k words) written, 1.2–1.8 `ready:false`. Text markup: `[[glossary-id]]` / `[[id|shown text]]`, `**bold**`, `` `code` ``. Blocks: p, list, steps, table {title?, head, rows}, diagram {name}, example {title, blocks}, analogy, note. Never copy or closely paraphrase a published book. New chapters go through a blind SME review before shipping; every major idea gets a worked example
+      network-plus-glossary.js         Tap-to-define terms for the Network+ guide — `{ id: { term, def, does, example } }`; every `[[id]]` in chapter text must exist here (add the term here when a chapter introduces it)
     labs/
       index.js                         Exports LAB_SETS, getLabSet(), getLab() helpers
       ccna-fundamentals.js             CCNA lab set — 8 labs, 49 steps — all steps have document arrays
@@ -380,7 +381,9 @@ src/
   components/
     guide/
       GuideQuiz.js                   Chapter "Check yourself" — up to 5 question_templates where sub_objective = chapter id, via AnswerArea + scoreAnswer; not recorded
-      GuideDiagram.js                Named diagrams for guide chapters (`osi-stack`, `encapsulation`) built from divs + CSS vars; add new names here as chapters need them
+      GuideDiagram.js                Named diagrams for guide chapters (`osi-stack`, `encapsulation`, `tcp-handshake`, `demux`) built from divs + CSS vars; add new names here as chapters need them
+      GuideBlocks.js                 Renders one content block (p/list/steps/table/diagram/example/analogy/note); tables with 4+ columns become one labelled card per row on phones (m-only) with the desktop table m-hide
+      GuideTerms.js                  `TermProvider` (glossary context + definition card: role=dialog, Escape/backdrop/× close, focus return) and `RichText` (parses [[term]] / **bold** / `code`; terms are purple dotted-underline role="button" spans)
     nutrition/
       FoodIntelCard.js               AI food intel card (glycemic load, satiety, processing level, timing, fun fact); cached in ai_food_intel_cache
       EditFoodModal.js               Edit saved food — smart nutrient UI: only shows fields with values by default; "+ Add nutrients" chip picker (Minerals blue, Vitamins purple, Other green); clicking chip adds row; × removes it; AI Fill always visible; macros always shown 2-col; all 38 fields accessible; imports TRACKED_MICRO_KEYS from nutritionUtils

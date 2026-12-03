@@ -70,8 +70,9 @@ export default function GuideLanding() {
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', color: isReady ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '15px', fontWeight: '600' }}>{c.title}</span>
                         {isReady && c.summary && <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '13px', marginTop: '3px', lineHeight: 1.5 }}>{c.summary}</span>}
+                        <span className="m-only" style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '6px' }}>{isReady ? `${c.sections.length + 1} pages · ${c.minutes} min →` : 'Coming soon'}</span>
                       </span>
-                      <span style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>{isReady ? `${c.minutes} min →` : 'Coming soon'}</span>
+                      <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>{isReady ? `${c.sections.length + 1} pages · ${c.minutes} min →` : 'Coming soon'}</span>
                     </>
                   )
                   const rowStyle = { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', borderRadius: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', textDecoration: 'none' }
