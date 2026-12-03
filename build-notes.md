@@ -995,14 +995,12 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Partial — Study Guides (Network+ chapter 1.1 is the finished template; Phases 161–163)
+### ⚠️ Partial — Study Guides (Network+ chapter 1.1 is the finished template and user-approved 2026-12-03; Phases 161–166)
 - Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and story-based Packet Tracer labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
 - **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
-  - User sign-off on the Phase 163 chapter (asked 2026-12-03) before writing more chapters.
-  - Network+ chapters 1.2–1.8, then domains 2.0–5.0 (about 25 more chapters), each with practice + 3–4 story labs.
-  - **Official N10-009 objectives PDF** — comptia.org is blocked by this session's network policy, so coverage maps beyond 1.1 need the user to upload the PDF or allow partners.comptia.org / www.comptia.org. Chapter 1.1's bullets (layers 1–7) are confirmed from the public objective wording.
+  - Network+ chapters 1.2–1.8, then domains 2.0–5.0 (24 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
   - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
@@ -3488,6 +3486,13 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 166 — Official Network+ N10-009 objectives loaded (document v6.0) — Complete
+- **Source:** the user uploaded CompTIA's "Network+ N10-009 Exam Objectives" PDF, version 6.0. CompTIA's site redesign moved the file: old partners.comptia.org PDF links now open a general resources page, and the current file host is blocked for downloads from this session, so the upload was the route.
+- **`src/data/guides/network-plus/objectives.js` (new):** all 25 official objectives (1.1–5.5) with the exact statement and the full bullet tree, as `[label, subBullets?]`. `leafBullets()` flattens a tree. Every future chapter's coverage map is checked against this.
+- **`src/data/examObjectives.js` (Network+):** the 25 titles now use the official statements with the official sub-items. The old titles had errors: 2.1 listed RIP/VRRP (not on N10-009) and missed AD/prefix length/metric/VIP/subinterfaces; 2.2 listed PoE + MAC/ARP and missed VLAN database/SVI/voice VLAN/speed/duplex; 4.1 listed zero trust + defense in depth (zero trust is 1.8) and missed certificates, geofencing, deception, compliance, segmentation; 3.1 missed life-cycle/change/configuration management. Ids unchanged, so existing templates' `sub_objective` tags stay valid. These titles drive the template generator's targeting and the coverage checklist on the templates page.
+- **Chapter 1.1 check:** its coverage map (Layers 1–7) already matched the official 1.1 bullets exactly. The guide's chapter titles 1.2–1.8 match the official numbering.
+- **User sign-off:** the user approved chapter 1.1 ("it looks good"), so the next step is chapter 1.2.
 
 ### Phase 165 — Labs organized: Study Guide labs separated, ordered, with "Up next" — Complete
 - **Request:** organize the labs so it's obvious which are the Study Guide labs and which ones to do first.
