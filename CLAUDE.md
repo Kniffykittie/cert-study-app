@@ -351,6 +351,8 @@ src/
       flashcards/page.js               Flashcard landing — per-cert deck stats + weak domain section
       flashcards/[cert]/page.js        Per-cert flashcard study session (StudySession component)
       cert-guide/page.js               5-tab cert reference hub (Overview, Overlap, Exam Details, Career, Roadmap)
+      guide/page.js                    Study Guide landing — cert tabs (only certs with a guide are selectable), domain → chapter list with ✓ from guide_progress, "Coming soon" for `ready:false` chapters (Phase 161)
+      guide/[cert]/[chapter]/page.js   Study Guide chapter reader — URL slug `1-1` ↔ chapter id `1.1`; section cards (p/list/steps/table/diagram blocks), tips, traps, key terms, GuideQuiz, lab + flashcard links, Mark complete toggle (guide_progress upsert/delete), prev/next across ready chapters
       progress/page.js                 Progress tracking — stats, Score Over Time, Questions Per Day, Domain Heatmap
       results/page.js                  Past test results with mode badges, Discard button
       reference/page.js                Reference sheets (subnetting, ports, OSI, etc.)
@@ -365,6 +367,9 @@ src/
   data/
     examVersions.js                  SINGLE SOURCE OF TRUTH for exam blueprints — per cert: versions, domains, official weights, `from`/`legacy` mapping between blueprints; helpers getDomains/mapTopic/sourceTopics/aggregateTopicRows/weightOf/versionOfDomain (Phase 143)
     examObjectives.js                Sub-objective lists per cert/domain key for every blueprint (CCNA v1.1 + v2.0, N10-009, SY0-701 + SY0-801); items flagged `provisional` where official wording wasn't available; `objectivesFor(cert, domain)`; drives generation targeting + coverage checklist on templates page
+    guides/
+      index.js                         GUIDES, GUIDE_CERTS, getGuide, chapterList, getChapter, chapterSlug/chapterFromSlug
+      network-plus.js                  Network+ N10-009 guide — ORIGINAL content, one chapter per official sub-objective; chapter 1.1 (OSI) written, 1.2–1.8 `ready:false`. Never copy or closely paraphrase a published book. New chapters go through a blind SME review before shipping
     labs/
       index.js                         Exports LAB_SETS, getLabSet(), getLab() helpers
       ccna-fundamentals.js             CCNA lab set — 8 labs, 49 steps — all steps have document arrays
@@ -373,6 +378,9 @@ src/
       security-plus-labs.js            Security+ lab set — 4 labs, 20 steps — all steps have document arrays
     stretches.js                       38 stretches across 10 muscle groups; exports STRETCHES, STRETCH_MUSCLE_GROUPS, BODY_PART_TO_STRETCH_GROUPS, STRETCH_BY_ID, STRETCH_BY_GROUP, SORE_SPOT_TO_MUSCLE_GROUP, getRecommendedStretches(bodyParts, soreSpots), getTimingLabel(ideal_timing); each stretch: id, name, muscle_group, stretch_type (dynamic/static/both), ideal_timing (pre_workout/post_workout_or_bed/anytime), how_to, why (2–3 sentences), common_mistakes, contraindications, duration_seconds
   components/
+    guide/
+      GuideQuiz.js                   Chapter "Check yourself" — up to 5 question_templates where sub_objective = chapter id, via AnswerArea + scoreAnswer; not recorded
+      GuideDiagram.js                Named diagrams for guide chapters (`osi-stack`, `encapsulation`) built from divs + CSS vars; add new names here as chapters need them
     nutrition/
       FoodIntelCard.js               AI food intel card (glycemic load, satiety, processing level, timing, fun fact); cached in ai_food_intel_cache
       EditFoodModal.js               Edit saved food — smart nutrient UI: only shows fields with values by default; "+ Add nutrients" chip picker (Minerals blue, Vitamins purple, Other green); clicking chip adds row; × removes it; AI Fill always visible; macros always shown 2-col; all 38 fields accessible; imports TRACKED_MICRO_KEYS from nutritionUtils
@@ -386,7 +394,7 @@ src/
     MfaGate.js                         App-wide (root layout) — redirects a signed-in-but-aal1-while-2FA-enrolled session to /login to complete the code; accounts without 2FA unaffected; skips public paths. UX half of 2FA enforcement (DB RLS aal2 rule is the real lock)
     TimezoneSync.js                    App-wide (root layout) — on each app open, updates profiles.timezone to the device's current IANA tz so server-side notifications auto-follow travel; writes only when changed
     (Settings → Notifications): "Wake & Bedtime" card anchors the DEFAULT send time for all 10 notification types; each notification row has its own optional time picker (notification_times override) + ⓘ explainer; no duplicate brief-time preview
-    StudyHubSidebar.js                 Nav sidebar with test-in-progress guard — 🏠 Dashboard link + 4 groups (Certs / Study / Test / Labs) + owner-only "Owner Tools" (template generation/library); desktop sidebar is sticky full-height; "← Home" only shows when LIFE_HUB_ENABLED; mobile overlay also opens from the `open-study-menu` window event (bottom nav Menu tab)
+    StudyHubSidebar.js                 Nav sidebar with test-in-progress guard — active link = longest href prefix of the path (sub-pages highlight their parent) — 🏠 Dashboard link + 4 groups (Certs / Study incl. Study Guide / Test / Labs) + owner-only "Owner Tools" (template generation/library); desktop sidebar is sticky full-height; "← Home" only shows when LIFE_HUB_ENABLED; mobile overlay also opens from the `open-study-menu` window event (bottom nav Menu tab)
     StudyHubBottomNav.js               Mobile-only bottom tab bar (Home/Test/Cards/Labs/Progress + ☰ Menu, which dispatches `open-study-menu` to open the full sidebar menu); carries test-in-progress leave-guard; mounted in study-hub/layout.js
     LifeHubSidebar.js                  Life Hub nav — section color system (overview=purple, health=green, nutrition=orange, workouts=blue, goals=teal); Overview section (Dashboard + Monthly Wrap), Goals dropdown (Overview + Measurements + Setup), Health dropdown (Overview + Step Tracker + Heart Rate + Sleep Tracker), Nutrition dropdown (Food Log + Meal Plan + Encyclopedia + Hydration + Supplements), Workouts dropdown (My Plan + History + Exercise Library + Stretching & Mobility + Stretch Library); Hydration and Supplements live under Nutrition group; auto-opens on active routes; SECTION_COLORS constant defines all section accent colors; nav links/dropdowns use 9px vertical padding for tap targets (S14 typography pass)
     LifeHubClientShell.js              'use client' shell; dynamically imports DailyLogReview + CheckInSheet (SSR disabled); fetches wake_time on mount; shows morning check-in within 60min of wake_time, afternoon at wake_time+7h; 30s delay; hasShownRef persists across Life Hub navigation; localStorage gate keys checkin_morning/afternoon_YYYY-MM-DD; mounted in life-hub/layout.js
@@ -442,6 +450,7 @@ src/
 | `profiles` | User display name, exam_dates JSONB, daily_goal INT, default_cert TEXT, is_disabled BOOLEAN (owner ban flag, checked in every AI route), settings_pin_hash TEXT (bcrypt hash for Settings page Privacy PIN), authenticator_name TEXT (e.g. "Google Authenticator" — shown on 2FA login screen), notification_preferences JSONB (10 boolean keys: morning_brief/midday_checkin/evening_wrap/workout_reminder/hydration_nudge/study_streak/supplement_reminder/weigh_in_reminder/body_measurement_reminder/wrap_ready; briefs default true, nudges default false), notification_times JSONB (per-type "HH:MM" custom send-time overrides; unset key = derived default from wake/bedtime), timezone TEXT (IANA tz — Edge Function fires notifications at the user's LOCAL time), exam_versions JSONB (per-cert exam blueprint choice, e.g. {"ccna":"v2.0"}; unset = default from examVersions.js) |
 | `lab_progress` | Completed lab steps per user (user_id, lab_set_id, lab_id, step_id, completed_at) |
 | `lab_notes` | Per-lab freeform notes per user (user_id, lab_set_id, lab_id, notes, updated_at) |
+| `guide_progress` | Study Guide chapters marked complete — user_id, cert, chapter_id, completed_at; PK (user_id, cert, chapter_id); RLS own rows + `require_aal2_if_enrolled`; cleared by per-cert/all-study reset and account delete |
 | `lab_timers` | Per-lab timer state — elapsed_seconds, is_running, last_started_at; unique per user+lab |
 | `flashcards` | Generated flashcard decks — saved permanently per cert |
 | `flashcard_progress` | Per-card mastery state: mastered flag, consecutive_correct count |

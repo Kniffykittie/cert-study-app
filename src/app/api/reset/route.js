@@ -21,6 +21,7 @@ export async function POST(req) {
       supabase.from('topic_performance').delete().eq('user_id', userId).eq('cert', cert),
       supabase.from('test_sessions').delete().eq('user_id', userId).eq('cert', cert),
       supabase.from('paused_tests').delete().eq('user_id', userId).eq('cert', cert),
+      supabase.from('guide_progress').delete().eq('user_id', userId).eq('cert', cert),
       ...(cards?.length ? [supabase.from('flashcard_progress').delete().eq('user_id', userId).in('flashcard_id', cards.map(c => c.id))] : []),
     ])
     return NextResponse.json({ ok: true })
@@ -36,6 +37,7 @@ export async function POST(req) {
       supabase.from('paused_tests').delete().eq('user_id', userId),
       supabase.from('bookmarked_questions').delete().eq('user_id', userId),
       supabase.from('flagged_questions').delete().eq('user_id', userId),
+      supabase.from('guide_progress').delete().eq('user_id', userId),
       ...(cards?.length ? [supabase.from('flashcard_progress').delete().eq('user_id', userId).in('flashcard_id', cards.map(c => c.id))] : []),
     ])
     return NextResponse.json({ ok: true })

@@ -83,6 +83,7 @@ A personal command center combining a study platform for CCNA, CompTIA Network+,
 | `flagged_questions` | User-reported question issues |
 | `lab_progress` | Completed lab steps per user (user_id, lab_set_id, lab_id, step_id, completed_at) |
 | `lab_notes` | Per-lab freeform notes per user (user_id, lab_set_id, lab_id, notes, updated_at) |
+| `guide_progress` | Study Guide chapters marked complete — user_id, cert, chapter_id (sub-objective id, e.g. '1.1'), completed_at; PK (user_id, cert, chapter_id); RLS `auth.uid() = user_id` + restrictive `require_aal2_if_enrolled`; cleared by Settings per-cert / all-study reset and by account delete (Phase 161) |
 | `lab_timers` | Per-lab timer state — elapsed_seconds, is_running, last_started_at; unique per user+lab |
 | `flashcards` | Generated flashcard decks — saved permanently per cert |
 | `flashcard_progress` | Per-card mastery state: mastered flag, consecutive_correct count |
@@ -206,6 +207,10 @@ All items are ✅ built. This section is reference only — not a to-do list.
 
 ## Untested — Needs QA
 Remove items once tested and confirmed working.
+
+### Phase 161 — Study Guide pilot
+- Sidebar → Study Guide → open 1.1 → read through on phone and desktop; take the 2-question check; tap Mark chapter complete → back on the landing page 1.1 shows ✓; undo clears it
+- Settings → reset Network+ study data → 1.1 is no longer marked complete
 
 ### Phase 142 — Invite signup + RPC lockdown
 - After turning off public signups: generate an invite in Settings → open `/join?code=…` in a private window → create an account → you land signed in; the code shows as used; reusing it says "Invalid or already used"
@@ -978,13 +983,17 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### 📋 Study Guides — chapter-style guides per cert (Discussed 2026-12-03; pilot = Network+)
-- Goal: a user can study straight from the site instead of buying a book — guide chapters with tests and labs tied to each chapter.
+### ⚠️ Partial — Study Guides (pilot started Phase 161; Network+ chapter 1.1 built)
+- Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
-- Chapter = one official sub-objective (or a tight group): plain-English explanation + original diagrams, key terms, exam tips/traps, "check yourself" quiz served from `question_templates` filtered by `sub_objective`, related flashcards, Packet Tracer lab link where one fits, "mark complete" progress per user.
-- Size: ~70–80 chapters across 3 certs (~150–250k words). Every chapter goes through the blind-SME review pipeline used for the question bank (Phases 144–159).
-- **Pilot (user choice):** one Network+ N10-009 domain first so the user can judge the format before the rest is written.
-- Open design questions for the pilot: storage (static `src/data/guides/` files vs a DB table), progress table (needs RLS + `require_aal2_if_enrolled` policy + Settings reset row), route `/study-hub/guide/[cert]/[chapter]`.
+- **Built (Phase 161):** `/study-hub/guide` landing + `/study-hub/guide/[cert]/[chapter]` reader, `src/data/guides/` content files, GuideQuiz (from `question_templates` by `sub_objective`), GuideDiagram, `guide_progress` table + resets, sidebar link; Network+ chapter 1.1 (OSI model) written and SME-reviewed.
+- **Still missing:**
+  - User sign-off on the chapter format (asked 2026-12-03) — do this before writing more chapters.
+  - Network+ chapters 1.2–1.8 (domain 1.0), then domains 2.0–5.0 (~25 more chapters).
+  - More `sub_objective`-tagged easy/medium questions per chapter — 1.1 has only 2 (ordering + matching); aim for 5–8 per chapter, through the same triple-check pipeline. Hard templates have `sub_objective = null`, so they never appear in chapter quizzes.
+  - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
+  - Optional: a chapter link from the cert pages / dashboard; more diagram types in GuideDiagram as chapters need them.
+- Size estimate: ~70–80 chapters across 3 certs. Every chapter goes through the blind-SME review used for the question bank.
 
 ---
 
@@ -3467,6 +3476,15 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 161 — Study Guide pilot: reader, progress, and Network+ chapter 1.1 — ⚠️ Partial (format awaiting user sign-off)
+- **Request:** a book-replacement study guide per cert, with tests and Packet Tracer labs tied to chapters. Pilot = Network+ N10-009 (user choice). Content is original and follows the public exam objectives — one chapter per sub-objective.
+- **Data:** `src/data/guides/network-plus.js` holds chapters as plain data (sections of `p` / `list` / `steps` / `table` / `diagram` blocks, plus `tips`, `traps`, `keyTerms`, `labs`); chapters not yet written carry `ready: false`. `src/data/guides/index.js` exports `GUIDES`, `GUIDE_CERTS`, `getGuide`, `chapterList`, `getChapter`, `chapterSlug` / `chapterFromSlug` (URLs use `1-1`, data uses `1.1`).
+- **UI:** `/study-hub/guide` (cert tabs, domain → chapter list with ✓ from `guide_progress`, "Coming soon" rows) and `/study-hub/guide/[cert]/[chapter]` (objective header, section cards, 💡 tips, ⚠️ traps, key terms, "Check yourself" quiz, lab + flashcard links, Mark complete toggle, prev/next). `GuideQuiz` serves up to 5 `question_templates` with `sub_objective` = chapter id through `AnswerArea` + `scoreAnswer`; nothing is recorded. `GuideDiagram` draws `osi-stack` and `encapsulation` with divs and CSS vars. Sidebar: "Study Guide" under Study; active-link matching now uses the longest matching prefix so sub-pages (chapters, lab sets) highlight their parent link.
+- **DB:** `guide_progress` (RLS own rows + `require_aal2_if_enrolled`), verified via SQL. Added to Settings per-cert and all-study resets (`/api/reset`) and the account-delete cascade; Settings reset descriptions mention study guide progress.
+- **Chapter 1.1 (OSI model):** blind SME review — no exam-costing errors; applied all 19 fixes: Ethernet-vs-Wi-Fi retransmission, 802.2/802.3 sublayer wording, encryption "traditionally" at layer 6 (TLS doesn't map cleanly), receiver-side header reading, hub repeats out every port except the ingress, UDP use cases + TCP 53, OUI/broadcast MAC/notations, CSMA/CD vs CSMA/CA, ARP, IPsec/TTL/fragmentation/ICMP no ports, collision vs broadcast domains, TCP teardown + header sizes, and beginner definitions (CRC, hex, VLAN, windowing, NGFW, default gateway). Originality: nothing tracks a published book.
+- **Verified:** harness at 400px and 1440px (landing, chapter, quiz, coming-soon chapter) — no horizontal overflow, 0 text under 12px, no console errors; `next build` passes; ESLint clean on the new files.
+- **Known gap:** chapter 1.1's quiz has only 2 tagged questions (see Future Features).
 
 ### Phase 160 — Study Hub UI cleanup: mobile menu, visible Pause, uncovered Submit, calmer desktop — Complete
 - **User report:** desktop "extremely crowded"; on phones the main menu was hard to find and the Pause button couldn't be found during a test. Confirmed with the screenshot harness: mobile Pause was an unlabeled 12px "⏸" beside the chat icon; the chat bubble + 📋 reference button floated over "Submit Answer"; the full page list was only behind a small top-left ☰; desktop sidebar had 6 groups / 20+ links plus a "← Home" that just redirected back to the hub; dashboard had 37 text elements under 12px.

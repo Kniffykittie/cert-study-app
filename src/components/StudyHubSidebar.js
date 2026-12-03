@@ -20,6 +20,7 @@ const SECTIONS = [
   {
     label: 'Study',
     items: [
+      { label: 'Study Guide', href: '/study-hub/guide' },
       { label: 'Study Mode', href: '/study-hub/study' },
       { label: 'Flashcards', href: '/study-hub/flashcards' },
       { label: 'Reference Sheets', href: '/study-hub/reference' },
@@ -53,6 +54,12 @@ const SECTIONS = [
   },
 ]
 
+const ALL_HREFS = SECTIONS.flatMap(s => s.items.map(i => i.href))
+
+function findActiveHref(pathname) {
+  return ALL_HREFS.filter(h => pathname === h || pathname?.startsWith(h + '/')).sort((a, b) => b.length - a.length)[0] ?? null
+}
+
 function navItemStyle(active) {
   return { padding: '9px 12px 9px 20px', borderRadius: '6px', fontSize: '14px', textDecoration: 'none', display: 'block', backgroundColor: active ? 'rgba(0,128,255,0.12)' : 'transparent', color: active ? 'var(--accent-blue)' : 'var(--text-secondary)', fontWeight: active ? '600' : '400', borderLeft: active ? '2px solid var(--accent-blue)' : '2px solid transparent' }
 }
@@ -63,6 +70,7 @@ export default function StudyHubSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [leaveTarget, setLeaveTarget] = useState(null)
   const pathname = usePathname()
+  const activeHref = findActiveHref(pathname)
   const router = useRouter()
 
   function handleNavClick(e, href) {
@@ -163,7 +171,7 @@ export default function StudyHubSidebar() {
 
       {SECTIONS.filter(s => !s.ownerOnly || isOwner).map(section => {
         const isOpen = open[section.label]
-        const hasActive = section.items.some(i => pathname === i.href)
+        const hasActive = section.items.some(i => i.href === activeHref)
         return (
           <div key={section.label}>
             {/* Section header — clickable to toggle */}
@@ -179,7 +187,7 @@ export default function StudyHubSidebar() {
 
             {/* Items */}
             {isOpen && section.items.map(item => {
-              const active = pathname === item.href
+              const active = item.href === activeHref
               return (
                 <Link key={item.href} href={item.href} onClick={e => handleNavClick(e, item.href)}
                   style={navItemStyle(active)}
