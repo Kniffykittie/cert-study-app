@@ -137,7 +137,7 @@ const GLOSSARY = {
   l3switch: {
     term: 'Layer 3 switch',
     def: `A switch that can also route between networks, usually between VLANs.`,
-    does: `Combines fast layer 2 switching with routing in one device. Common at the core of office networks.`,
+    does: `Combines fast layer 2 switching with routing in one device. Also called a multilayer switch; common at the distribution layer and in collapsed cores.`,
     example: `A layer 3 switch routes traffic between VLAN 10 (staff) and VLAN 20 (printers) without a separate router.`,
   },
   ap: {
@@ -1051,6 +1051,114 @@ const GLOSSARY = {
     def: `Internet access through a dish that talks to satellites in orbit: geostationary (GEO, about 35,800 km up) or low Earth orbit (LEO).`,
     does: `Reaches places with no cable or cell signal. GEO adds about 600 ms of round-trip delay; LEO about 25–60 ms. Needs a clear sky and can fade in heavy rain.`,
     example: `A mobile vet van uses a LEO dish at remote farms.`,
+  },
+  topology: {
+    term: 'Topology (physical and logical)',
+    def: `The shape of a network. The physical topology is how the cables and radio links actually run; the logical topology is how data actually flows.`,
+    does: `Decides what fails when one part breaks, what the network costs, how it grows, and how you troubleshoot it.`,
+    example: `The clinic is physically a star of cables around SW1, while its VPN makes R1 and the cloud logically next to each other.`,
+  },
+  spof: {
+    term: 'Single point of failure (SPOF)',
+    def: `One device or link that, if it fails, takes down everything that depends on it.`,
+    does: `Shows where a design needs redundancy (a second link, a second switch) or at least a fast recovery plan.`,
+    example: `In a star, the central switch is a single point of failure for every device cabled to it.`,
+  },
+  'star-topology': {
+    term: 'Star topology',
+    def: `A topology in which every device connects to one central device and to nothing else.`,
+    does: `Easy to grow and troubleshoot (a bad cable affects one device), but the center is a single point of failure. Most wired LANs are physical stars around a switch.`,
+    example: `Every desk PC in an office has its own cable back to the switch in the network closet.`,
+  },
+  'hub-spoke': {
+    term: 'Hub and spoke',
+    def: `A star at WAN scale: each branch site (spoke) links only to a central site (hub).`,
+    does: `Cheap and simple: one link per branch. Branch-to-branch traffic must pass through the hub, and the hub is a single point of failure.`,
+    example: `Ten branch offices each have a VPN to head office; a file sent from one branch to another travels via head office.`,
+  },
+  'point-to-point': {
+    term: 'Point-to-point link',
+    def: `A link that joins exactly two devices, with nothing else on it.`,
+    does: `Used for WAN links between sites, router-to-router links, and tunnels. Needs only a tiny subnet, such as a /30 or /31.`,
+    example: `The fiber run between the clinic and the kennel annex is a point-to-point link.`,
+  },
+  mesh: {
+    term: 'Mesh topology (full and partial)',
+    def: `A topology with multiple paths between devices. In a full mesh every device links to every other; in a partial mesh only some do.`,
+    does: `Lets traffic route around failures. A full mesh of n devices needs n × (n − 1) ÷ 2 links, so it's used only for a few critical devices; partial mesh is the usual compromise.`,
+    example: `Four core routers, each with a direct link to the other three, form a full mesh of 6 links.`,
+  },
+  'hybrid-topology': {
+    term: 'Hybrid topology',
+    def: `A network that combines two or more topologies, each where it fits best.`,
+    does: `Describes almost every real network: stars in buildings, point-to-point links between them, mesh or hub and spoke between sites.`,
+    example: `A company with switch stars on each floor, fiber between buildings, and a partial mesh between data centers.`,
+  },
+  'three-tier': {
+    term: 'Three-tier hierarchical model',
+    def: `A campus network design with three layers: access, distribution, and core.`,
+    does: `Gives each layer one job, so the network scales by adding blocks, isolates faults, and has predictable paths.`,
+    example: `A university uses access switches in every closet, a distribution pair in each building, and a core pair linking the buildings.`,
+  },
+  'access-layer': {
+    term: 'Access layer',
+    def: `The tier of the hierarchical model where end devices plug in.`,
+    does: `Provides ports for PCs, phones, and access points, plus PoE, VLAN assignment, and port security.`,
+    example: `The 48-port switch in a floor's network closet is an access switch.`,
+  },
+  'distribution-layer': {
+    term: 'Distribution layer',
+    def: `The tier that aggregates many access switches and applies policy.`,
+    does: `Routes between VLANs, enforces access lists, and gives each access switch redundant uplinks. Usually a pair of multilayer switches per building.`,
+    example: `Building A's two distribution switches route traffic between its staff and guest VLANs.`,
+  },
+  'core-layer': {
+    term: 'Core layer',
+    def: `The high-speed backbone tier that connects distribution blocks.`,
+    does: `Moves traffic between parts of the network as fast and reliably as possible, with as little policy as possible. Built as a redundant pair or more.`,
+    example: `Two core switches carry all traffic between a campus's buildings and its data center.`,
+  },
+  'collapsed-core': {
+    term: 'Collapsed core',
+    def: `A two-tier design in which the core and distribution layers are merged into one layer, usually a redundant pair of multilayer switches.`,
+    does: `Saves cost and complexity for single buildings and small campuses that don't need a separate core.`,
+    example: `A 300-person office has access switches on each floor uplinked to two multilayer switches in the main closet.`,
+  },
+  'spine-leaf': {
+    term: 'Spine and leaf',
+    def: `A two-layer data-center design: leaf switches connect servers, spine switches connect leaves, every leaf connects to every spine, and leaves and spines never connect among themselves.`,
+    does: `Gives every server-to-server path the same length (leaf → spine → leaf) and uses all links at once with ECMP. Grows by adding leaves (ports) or spines (bandwidth).`,
+    example: `A data center with 2 spines and 10 leaves has 20 uplinks, and any two racks are always three switches apart.`,
+  },
+  tor: {
+    term: 'Top-of-rack (ToR) switch',
+    def: `A switch mounted at the top of a server rack that connects that rack's servers.`,
+    does: `Keeps server cables short; in a spine-and-leaf design, ToR switches are the leaves.`,
+    example: `Each of the hospital's four racks has a ToR switch with uplinks to both spines.`,
+  },
+  ecmp: {
+    term: 'ECMP (equal-cost multipath)',
+    def: `Routing that spreads traffic across several paths of equal cost at the same time.`,
+    does: `Uses every link instead of leaving backups idle, and keeps traffic flowing over the remaining paths when one fails. Central to spine-and-leaf fabrics.`,
+    example: `A leaf with links to four spines sends traffic over all four at once.`,
+  },
+  'north-south': {
+    term: 'North-south traffic',
+    def: `Traffic that enters or leaves a network or data center, such as users or the internet reaching servers.`,
+    does: `Passes through the network's edge, so edge firewalls and load balancers see it.`,
+    example: `A customer loading the booking website from home.`,
+  },
+  'east-west': {
+    term: 'East-west traffic',
+    def: `Traffic between devices inside the same network or data center.`,
+    does: `Dominates modern data centers (servers calling databases and other services). Edge firewalls don't see it, which is why microsegmentation filters traffic between server groups.`,
+    example: `The booking web server querying its database.`,
+  },
+  'cdp-lldp': {
+    term: 'CDP and LLDP',
+    def: `Discovery protocols that let a device announce its name, model, and port to whatever is directly connected to it: CDP is Cisco's; LLDP is the vendor-neutral standard (IEEE 802.1AB).`,
+    does: `Lets you list each device's neighbors and rebuild a network map. Because the announcements reveal device details, they're often disabled on ports facing untrusted networks.`,
+    example: `"show cdp neighbors" on a switch lists the router and switches plugged into it, and which ports they use.`,
   },
 }
 

@@ -468,7 +468,115 @@ function FiberModes() {
   )
 }
 
-const DIAGRAMS = { 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const ring = (n, cx, cy, r, start = -90) => Array.from({ length: n }, (_, i) => {
+  const a = (start + (360 / n) * i) * Math.PI / 180
+  return [Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a))]
+})
+const allPairs = n => { const e = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) e.push([i, j]); return e }
+
+const TOPOLOGY_MODES = (() => {
+  const starPts = ring(6, 160, 105, 75)
+  const meshPts = ring(5, 160, 108, 78)
+  return {
+    star: {
+      label: 'Star', nodes: [{ x: 160, y: 105, t: 'Switch', hub: true }, ...starPts.map(([x, y], i) => ({ x, y, t: ['PC', 'PC', 'Printer', 'AP', 'PC', 'Server'][i] }))],
+      edges: starPts.map((_, i) => [0, i + 1]),
+      text: 'Every device has one cable to the central switch. Adding a device is one cable; a bad cable affects one device; if the switch fails, everything on it is cut off.',
+    },
+    'hub-spoke': {
+      label: 'Hub and spoke', nodes: [{ x: 160, y: 105, t: 'Head office', hub: true }, ...ring(4, 160, 105, 80, -45).map(([x, y], i) => ({ x, y, t: `Branch ${i + 1}` }))],
+      edges: [[0, 1], [0, 2], [0, 3], [0, 4]], path: [1, 0, 3],
+      text: 'Each branch links only to head office. The highlighted path shows Branch 1 reaching Branch 3: up to the hub and back out (hairpinning). Head office is a single point of failure for the whole company.',
+    },
+    p2p: {
+      label: 'Point to point', nodes: [{ x: 70, y: 105, t: 'Clinic' }, { x: 250, y: 105, t: 'Annex' }],
+      edges: [[0, 1]],
+      text: 'One link, exactly two endpoints, nothing else sharing it. WAN links, router-to-router links, and tunnels are point to point.',
+    },
+    'full-mesh': {
+      label: 'Full mesh', nodes: meshPts.map(([x, y], i) => ({ x, y, t: `Site ${i + 1}` })),
+      edges: allPairs(5),
+      text: 'Every site links directly to every other: 5 × 4 ÷ 2 = 10 links. Any link can fail and every site is still reachable, but the number of links grows very fast.',
+    },
+    'partial-mesh': {
+      label: 'Partial mesh', nodes: meshPts.map(([x, y], i) => ({ x, y, t: i < 2 ? `Main ${i + 1}` : `Branch ${i - 1}` })),
+      edges: [[0, 1], [0, 2], [1, 2], [0, 3], [1, 4], [1, 3]],
+      text: 'The main sites are interlinked and some branches have two links; others have just one. Extra links only where they matter: the usual real-world compromise.',
+    },
+    hybrid: {
+      label: 'Hybrid', nodes: [
+        { x: 85, y: 85, t: 'SW1', hub: true }, { x: 25, y: 40, t: 'PC' }, { x: 25, y: 130, t: 'PC' }, { x: 85, y: 165, t: 'Server' },
+        { x: 235, y: 85, t: 'AnnexSW', hub: true }, { x: 295, y: 50, t: 'PC' }, { x: 295, y: 130, t: 'PC' },
+        { x: 160, y: 25, t: 'Router' }, { x: 235, y: 25, t: 'ISP' },
+      ],
+      edges: [[0, 1], [0, 2], [0, 3], [4, 5], [4, 6], [0, 4], [0, 7], [7, 8]],
+      text: 'Two stars (around SW1 and AnnexSW) joined by a point-to-point fiber link, plus a point-to-point WAN link from the router to the ISP. Several shapes in one network: a hybrid.',
+    },
+  }
+})()
+
+const ARCH_MODES = (() => {
+  const row = (n, y, x0 = 40, x1 = 280) => Array.from({ length: n }, (_, i) => [Math.round(x0 + ((x1 - x0) * i) / Math.max(n - 1, 1)), y])
+  const core = row(2, 30, 110, 210), dist = row(4, 105), acc = row(4, 180)
+  return {
+    'three-tier': {
+      label: 'Three-tier', layers: [['Core', 30], ['Distribution', 105], ['Access', 180]],
+      nodes: [...core.map(([x, y]) => ({ x, y, t: 'Core', hub: true })), ...dist.map(([x, y]) => ({ x, y, t: 'Dist' })), ...acc.map(([x, y]) => ({ x, y, t: 'Access', small: true }))],
+      edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [4, 5], [6, 2], [6, 3], [7, 2], [7, 3], [8, 4], [8, 5], [9, 4], [9, 5]],
+      text: 'Access switches connect devices and each has two uplinks to a distribution pair. Distribution applies policy and routes between VLANs. The core pair moves traffic between distribution blocks as fast as possible.',
+    },
+    collapsed: {
+      label: 'Collapsed core', layers: [['Core + distribution', 50], ['Access', 170]],
+      nodes: [...row(2, 50, 110, 210).map(([x, y]) => ({ x, y, t: 'Core/Dist', hub: true })), ...row(4, 170).map(([x, y]) => ({ x, y, t: 'Access', small: true }))],
+      edges: [[0, 1], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1]],
+      text: 'Core and distribution are merged into one redundant pair of multilayer switches. Every access switch has an uplink to each. A two-tier design for one building or a small campus.',
+    },
+    'spine-leaf': {
+      label: 'Spine and leaf', layers: [['Spine', 50], ['Leaf (ToR)', 170]],
+      nodes: [...row(2, 50, 100, 220).map(([x, y]) => ({ x, y, t: 'Spine', hub: true })), ...row(4, 170).map(([x, y]) => ({ x, y, t: 'Leaf', small: true }))],
+      edges: [[2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1]], path: [2, 0, 5],
+      text: 'Every leaf links to every spine; leaves never link to leaves and spines never link to spines. The highlighted path shows a server on the first leaf reaching one on the last: leaf → spine → leaf, always the same length. Traffic uses both spines at once (ECMP).',
+    },
+  }
+})()
+
+function ShapePicker({ modes, groupLabel }) {
+  const keys = Object.keys(modes)
+  const [k, setK] = useState(keys[0])
+  const m = modes[k]
+  const onPath = (a, b) => m.path && m.path.some((n, i) => i < m.path.length - 1 && ((m.path[i] === a && m.path[i + 1] === b) || (m.path[i] === b && m.path[i + 1] === a)))
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <div role="group" aria-label={groupLabel} style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {keys.map(key => (
+          <button key={key} onClick={() => setK(key)} aria-pressed={k === key}
+            style={{ backgroundColor: k === key ? 'var(--accent-blue)' : 'transparent', color: k === key ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${k === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
+            {modes[key].label}
+          </button>
+        ))}
+      </div>
+      <svg viewBox="-10 0 340 210" width="100%" role="img" aria-label={`${m.label}: ${m.text}`} style={{ display: 'block', maxWidth: '520px', margin: '0 auto 10px' }}>
+        {(m.layers || []).map(([name, y]) => <text key={name} x="-6" y={y - 22} style={{ fill: 'var(--text-secondary)', fontSize: '12px', fontWeight: 700 }}>{name}</text>)}
+        {m.edges.map(([a, b], i) => {
+          const hot = onPath(a, b)
+          return <line key={i} x1={m.nodes[a].x} y1={m.nodes[a].y} x2={m.nodes[b].x} y2={m.nodes[b].y} style={{ stroke: hot ? 'var(--warning)' : 'var(--text-secondary)', strokeWidth: hot ? 3 : 1.5, opacity: hot ? 1 : 0.7 }} />
+        })}
+        {m.nodes.map((n, i) => (
+          <g key={i}>
+            <circle cx={n.x} cy={n.y} r={n.hub ? 13 : n.small ? 9 : 10} style={{ fill: 'var(--surface)', stroke: n.hub ? 'var(--accent-purple)' : 'var(--accent-blue)', strokeWidth: 2 }} />
+            <text x={n.x} y={n.y + (n.hub ? 28 : 24)} textAnchor="middle" style={{ fill: 'var(--text-primary)', fontSize: '12px', fontWeight: 600 }}>{n.t}</text>
+          </g>
+        ))}
+      </svg>
+      <p aria-live="polite" style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: 0 }}>{m.text}</p>
+    </div>
+  )
+}
+
+const TopologyPicker = () => <ShapePicker modes={TOPOLOGY_MODES} groupLabel="Topology" />
+const ArchitecturePicker = () => <ShapePicker modes={ARCH_MODES} groupLabel="Architecture" />
+
+const DIAGRAMS = { 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
