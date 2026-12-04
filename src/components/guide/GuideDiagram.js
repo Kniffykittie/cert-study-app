@@ -705,7 +705,129 @@ function SubnetCalculator() {
   )
 }
 
-const DIAGRAMS = { 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const VXLAN_ROWS = [
+  { name: 'What VM-A sends', note: 'An ordinary Ethernet frame', parts: [['Ethernet header', 'VM-A MAC → VM-B MAC'], ['IP header', '10.50.10.21 → 10.50.10.47'], ['TCP + data', 'the application\'s bytes']] },
+  { name: 'On the underlay (Leaf1 → Leaf4)', note: 'Wrapped by the VTEP: about 50 bytes added', parts: [['Outer Ethernet', 'Leaf1 → next hop (a spine)', 'outer'], ['Outer IP', '10.255.0.1 → 10.255.0.4', 'outer'], ['UDP', 'destination port 4789', 'outer'], ['VXLAN header', 'VNI 5010', 'vni'], ['Original frame', 'untouched inside', 'inner']] },
+  { name: 'What VM-B receives', note: 'Leaf4 strips the outer headers', parts: [['Ethernet header', 'VM-A MAC → VM-B MAC'], ['IP header', '10.50.10.21 → 10.50.10.47'], ['TCP + data', 'the application\'s bytes']] },
+]
+
+function VxlanPacket() {
+  const seg = ([label, sub, kind], i) => {
+    const outer = kind === 'outer'
+    const vni = kind === 'vni'
+    const inner = kind === 'inner'
+    return (
+      <div key={i} style={{ flex: inner ? '2 1 140px' : '1 1 100px', minWidth: 0, border: inner ? '1.5px dashed var(--accent-purple)' : `1px solid ${outer ? 'var(--accent-blue)' : vni ? 'var(--success)' : 'var(--border)'}`, borderRadius: '6px', padding: '6px 8px', backgroundColor: inner ? 'var(--background)' : 'var(--surface)' }}>
+        <div style={{ color: inner ? 'var(--accent-purple)' : outer ? 'var(--accent-blue)' : vni ? 'var(--success)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{label}</div>
+        {sub && <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4, overflowWrap: 'anywhere' }}>{sub}</div>}
+      </div>
+    )
+  }
+  return (
+    <div role="img" aria-label="VXLAN packet layout. VM-A sends an ordinary Ethernet frame to VM-B. On the underlay, Leaf1 wraps it: an outer Ethernet header to the next hop, an outer IP header from 10.255.0.1 to 10.255.0.4, a UDP header with destination port 4789, and a VXLAN header carrying VNI 5010, followed by the original frame untouched. Leaf4 strips the outer headers and VM-B receives the original frame." style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      {VXLAN_ROWS.map(t => (
+        <div key={t.name} style={{ marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '800' }}>{t.name}</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{t.note}</span>
+          </div>
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>{t.parts.map(seg)}</div>
+        </div>
+      ))}
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>{'Blue = the outer headers the underlay uses: spines route on the outer IP and spread flows across both spines by hashing the UDP source port (ECMP). Green = the segment number (VNI). Dashed = the original frame, carried unchanged; the spines never look inside it.'}</div>
+    </div>
+  )
+}
+
+export function ipv6Info(text) {
+  let s = String(text).trim().toLowerCase()
+  let prefix = null
+  const pm = s.match(/\/(\d{1,3})$/)
+  if (pm) { prefix = Number(pm[1]); s = s.slice(0, pm.index); if (prefix > 128) return { error: 'The prefix must be /0 to /128.' } }
+  if (!s) return { error: 'Type an IPv6 address, like 2001:db8:10:1::11.' }
+  const v4 = s.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (v4) {
+    const o = v4.slice(2, 6).map(Number)
+    if (o.some(x => x > 255)) return { error: 'The IPv4 part must use octets 0–255.' }
+    s = v4[1] + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16)
+  }
+  if (!/^[0-9a-f:]+$/.test(s)) return { error: 'IPv6 uses only 0–9, a–f, and colons.' }
+  if ((s.match(/::/g) || []).length > 1) return { error: '"::" can appear only once: with two, nobody can tell how many zero groups each one stands for.' }
+  if (/:::/.test(s)) return { error: 'Too many colons in a row.' }
+  let groups
+  if (s.includes('::')) {
+    const [h, t] = s.split('::')
+    const hg = h ? h.split(':') : []
+    const tg = t ? t.split(':') : []
+    const missing = 8 - hg.length - tg.length
+    if (missing < 1) return { error: 'With "::" there must be fewer than eight groups written out.' }
+    groups = [...hg, ...Array(missing).fill('0'), ...tg]
+  } else {
+    groups = s.split(':')
+    if (groups.length !== 8) return { error: `That's ${groups.length} groups; a full IPv6 address has 8 (or use "::" for a run of zero groups).` }
+  }
+  if (groups.some(g => !/^[0-9a-f]{1,4}$/.test(g))) return { error: 'Each group must be 1 to 4 hex digits.' }
+  const full = groups.map(g => g.padStart(4, '0'))
+  const short = groups.map(g => parseInt(g, 16).toString(16))
+  let best = -1, bestLen = 1
+  for (let i = 0; i < 8;) {
+    if (short[i] !== '0') { i++; continue }
+    let j = i
+    while (j < 8 && short[j] === '0') j++
+    if (j - i > bestLen) { best = i; bestLen = j - i }
+    i = j
+  }
+  const compressed = best < 0 ? short.join(':') : `${short.slice(0, best).join(':')}::${short.slice(best + bestLen).join(':')}`
+  const v = full.map(g => parseInt(g, 16))
+  let kind
+  if (v.every(x => x === 0)) kind = 'Unspecified (::): "no address yet"'
+  else if (v.slice(0, 7).every(x => x === 0) && v[7] === 1) kind = 'Loopback (::1): the device itself'
+  else if ((v[0] & 0xffc0) === 0xfe80) kind = 'Link-local (fe80::/10): this link only'
+  else if ((v[0] & 0xfe00) === 0xfc00) kind = 'Unique local (fc00::/7): private, like RFC1918'
+  else if ((v[0] & 0xff00) === 0xff00) kind = 'Multicast (ff00::/8)'
+  else if (v[0] === 0x64 && v[1] === 0xff9b && v.slice(2, 6).every(x => x === 0)) kind = `NAT64 prefix (64:ff9b::/96): stands for IPv4 ${v[6] >> 8}.${v[6] & 255}.${v[7] >> 8}.${v[7] & 255}`
+  else if (v[0] === 0x2001 && v[1] === 0xdb8) kind = 'Documentation (2001:db8::/32), inside the global unicast range'
+  else if ((v[0] & 0xe000) === 0x2000) kind = 'Global unicast (2000::/3): public, routable'
+  else kind = 'Reserved or other'
+  return { full: full.join(':'), compressed, prefix, network: full.slice(0, 4).join(':'), iface: full.slice(4).join(':'), kind }
+}
+
+function Ipv6Compress() {
+  const [text, setText] = useState('2001:0db8:0010:0001:0000:0000:0000:0011')
+  const r = ipv6Info(text)
+  const row = (k, v) => (
+    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '6px 0', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
+      <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{k}</span>
+      <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', overflowWrap: 'anywhere', minWidth: 0 }}>{v}</span>
+    </div>
+  )
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <label htmlFor="ipv6-input" style={{ display: 'block', color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginBottom: '6px' }}>IPv6 address (full or shortened)</label>
+      <input id="ipv6-input" value={text} onChange={e => setText(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false}
+        style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '16px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginBottom: '8px' }} />
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {['2001:0db8:0010:0001:0000:0000:0000:0011', 'fe80::201:42ff:fe3a:7b1c', '2001:db8:0:0:1:0:0:1', 'ff02::2', '64:ff9b::198.51.100.10', '::1'].map(x => (
+          <button key={x} onClick={() => setText(x)} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer', overflowWrap: 'anywhere', textAlign: 'left' }}>{x}</button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {r.error ? <p style={{ color: 'var(--warning)', fontSize: '14px', margin: 0 }}>{r.error}</p> : (
+          <>
+            {row('Full form', r.full)}
+            {row('Shortest form', r.compressed)}
+            {row('Network prefix (first 64 bits)', r.network)}
+            {row('Interface ID (last 64 bits)', r.iface)}
+            {row('Address type', r.kind)}
+            {r.prefix !== null && r.prefix !== 64 && row('Note', `Prefix /${r.prefix}: LANs normally use /64`)}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
