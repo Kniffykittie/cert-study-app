@@ -827,7 +827,102 @@ function Ipv6Compress() {
   )
 }
 
-const DIAGRAMS = { 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const LOOKUP_ROUTES = [
+  { code: 'C', prefix: '172.16.1.0/30', ad: 0, metric: 0, via: 'directly connected, G0/0' },
+  { code: 'C', prefix: '172.16.2.0/30', ad: 0, metric: 0, via: 'directly connected, G0/1' },
+  { code: 'S', prefix: '10.1.0.0/22', ad: 1, metric: 0, via: 'via 172.16.1.2' },
+  { code: 'D', prefix: '10.1.0.0/22', ad: 90, metric: 130816, via: 'via 172.16.1.2' },
+  { code: 'O', prefix: '10.1.2.0/24', ad: 110, metric: 2, via: 'via 172.16.1.2' },
+  { code: 'D', prefix: '10.2.0.0/24', ad: 90, metric: 130816, via: 'via 172.16.2.2' },
+  { code: 'O', prefix: '10.2.0.0/24', ad: 110, metric: 2, via: 'via 172.16.2.2' },
+  { code: 'O', prefix: '10.3.0.0/24', ad: 110, metric: 3, via: 'via 172.16.1.2' },
+  { code: 'O', prefix: '10.3.0.0/24', ad: 110, metric: 2, via: 'via 172.16.2.2' },
+  { code: 'O', prefix: '10.4.0.0/24', ad: 110, metric: 2, via: 'via 172.16.1.2' },
+  { code: 'O', prefix: '10.4.0.0/24', ad: 110, metric: 2, via: 'via 172.16.2.2' },
+  { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: 'via 203.0.113.2' },
+  { code: 'S', prefix: '0.0.0.0/0', ad: 250, metric: 0, via: 'via 192.0.2.1 (floating backup)' },
+]
+
+export function routeLookup(text) {
+  const m = String(text).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (!m) return { error: 'Type a destination IPv4 address, like 10.1.2.5.' }
+  const o = m.slice(1, 5).map(Number)
+  if (o.some(x => x > 255)) return { error: 'Each octet must be 0–255.' }
+  const ip = ipToInt(o)
+  const rows = LOOKUP_ROUTES.map(r => {
+    const [net, len] = r.prefix.split('/')
+    const p = Number(len)
+    const mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0
+    return { ...r, len: p, match: ((ip & mask) >>> 0) === ipToInt(net.split('.').map(Number)) }
+  })
+  const matches = rows.filter(r => r.match)
+  const bestLen = Math.max(...matches.map(r => r.len))
+  const byLen = matches.filter(r => r.len === bestLen)
+  const minAd = Math.min(...byLen.map(r => r.ad))
+  const byAd = byLen.filter(r => r.ad === minAd)
+  const minMetric = Math.min(...byAd.map(r => r.metric))
+  const winners = byAd.filter(r => r.metric === minMetric)
+  const out = rows.map(r => {
+    let status
+    if (!r.match) status = { kind: 'none', text: 'Doesn\'t contain this address' }
+    else if (r.len < bestLen) status = { kind: 'lose', text: `Loses on prefix length: /${r.len} is less specific than /${bestLen}` }
+    else if (r.ad > minAd) status = { kind: 'lose', text: `Loses on administrative distance: ${r.ad} vs ${minAd}` }
+    else if (r.metric > minMetric) status = { kind: 'lose', text: `Loses on metric: ${r.metric} vs ${minMetric}` }
+    else status = { kind: 'win', text: winners.length > 1 ? 'Used: equal-cost path, traffic is shared' : 'Used' }
+    return { ...r, status }
+  })
+  let decided
+  if (matches.length === 1) decided = 'Only one route contains this address, so it\'s used.'
+  else if (winners.length > 1) decided = `Rule 3 tie: ${winners.length} paths have the same metric, so the router shares traffic across them (ECMP).`
+  else if (byLen.length === 1) decided = `Rule 1 decides: the longest matching prefix, /${bestLen}, wins.`
+  else if (byAd.length === 1) decided = `Rule 2 decides: several routes to the same /${bestLen} prefix, and the lowest administrative distance (${minAd}) wins.`
+  else decided = `Rule 3 decides: same prefix and same source, so the lowest metric (${minMetric}) wins.`
+  return { ip: o.join('.'), rows: out, decided }
+}
+
+function RouteLookup() {
+  const [text, setText] = useState('10.1.2.5')
+  const r = routeLookup(text)
+  const badge = k => ({ win: { color: 'var(--success)', border: 'var(--success)' }, lose: { color: 'var(--warning)', border: 'var(--border)' }, none: { color: 'var(--text-secondary)', border: 'var(--border)' } }[k])
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <label htmlFor="route-lookup-input" style={{ display: 'block', color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginBottom: '6px' }}>Destination address</label>
+      <input id="route-lookup-input" value={text} onChange={e => setText(e.target.value)} inputMode="decimal" autoComplete="off" spellCheck={false}
+        style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '16px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginBottom: '8px' }} />
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {['10.1.2.5', '10.1.3.9', '10.2.0.7', '10.3.0.20', '10.4.0.9', '198.51.100.10', '172.16.1.2'].map(x => (
+          <button key={x} onClick={() => setText(x)} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' }}>{x}</button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {r.error ? <p style={{ color: 'var(--warning)', fontSize: '14px', margin: 0 }}>{r.error}</p> : (
+          <>
+            <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.55, margin: '0 0 10px', fontWeight: '600' }}>{r.decided}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {r.rows.map((row, i) => {
+                const b = badge(row.status.kind)
+                return (
+                  <div key={i} style={{ border: `1px solid ${b.border}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: row.status.kind === 'win' ? 'var(--surface)' : 'transparent', opacity: row.status.kind === 'none' ? 0.6 : 1 }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '14px', color: 'var(--text-primary)' }}>
+                      <strong style={{ minWidth: '22px' }}>{row.code}</strong>
+                      <span style={{ fontWeight: '700' }}>{row.prefix}</span>
+                      <span style={{ color: 'var(--text-secondary)' }}>[{row.ad}/{row.metric}]</span>
+                      <span style={{ color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>{row.via}</span>
+                    </div>
+                    <div style={{ color: b.color, fontSize: '13px', marginTop: '2px' }}>{row.status.kind === 'win' ? '✓ ' : ''}{row.status.text}</div>
+                  </div>
+                )
+              })}
+            </div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5, margin: '10px 0 0' }}>{'Codes: C connected, S static, S* static default, O OSPF, D EIGRP. [AD/metric]. A real router would list only the winning source for each prefix; the losing candidates are shown here so you can see why they lost.'}</p>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

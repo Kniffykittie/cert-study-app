@@ -15,6 +15,8 @@ import ch_1_7 from './ch-1-7'
 import * as practice_1_7 from './ch-1-7-practice'
 import ch_1_8 from './ch-1-8'
 import * as practice_1_8 from './ch-1-8-practice'
+import ch_2_1 from './ch-2-1'
+import * as practice_2_1 from './ch-2-1-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -41,6 +43,15 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_1_6, practice_1_6),
         withPractice(ch_1_7, practice_1_7),
         withPractice(ch_1_8, practice_1_8),
+      ],
+    },
+    {
+      key: '2.0 Network Implementation',
+      chapters: [
+        withPractice(ch_2_1, practice_2_1),
+        { id: '2.2', title: 'Switching Technologies and Features', ready: false },
+        { id: '2.3', title: 'Wireless Devices and Technologies', ready: false },
+        { id: '2.4', title: 'Physical Installations', ready: false },
       ],
     },
   ],
