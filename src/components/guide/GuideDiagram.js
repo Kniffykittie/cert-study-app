@@ -576,7 +576,136 @@ function ShapePicker({ modes, groupLabel }) {
 const TopologyPicker = () => <ShapePicker modes={TOPOLOGY_MODES} groupLabel="Topology" />
 const ArchitecturePicker = () => <ShapePicker modes={ARCH_MODES} groupLabel="Architecture" />
 
-const DIAGRAMS = { 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const PLACES = [128, 64, 32, 16, 8, 4, 2, 1]
+
+function BinaryOctet() {
+  const [value, setValue] = useState(192)
+  const btn = (active) => ({ minWidth: '44px', padding: '8px 4px', borderRadius: '8px', border: `1px solid ${active ? 'var(--accent-blue)' : 'var(--border)'}`, backgroundColor: active ? 'var(--accent-blue)' : 'var(--surface)', color: active ? '#E8E8E8' : 'var(--text-primary)', cursor: 'pointer', fontWeight: '700', fontSize: '15px' })
+  const on = PLACES.filter(p => value & p)
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <div role="group" aria-label="Bits of one octet" style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: '4px', marginBottom: '6px' }}>
+        {PLACES.map(p => (
+          <button key={p} onClick={() => setValue(v => v ^ p)} aria-pressed={!!(value & p)} aria-label={`Bit worth ${p}`} style={btn(value & p)}>
+            {value & p ? 1 : 0}
+          </button>
+        ))}
+      </div>
+      <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: '4px', marginBottom: '12px' }}>
+        {PLACES.map(p => <span key={p} style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '12px' }}>{p}</span>)}
+      </div>
+      <p aria-live="polite" style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>
+        <span style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontWeight: '700' }}>{value.toString(2).padStart(8, '0')}</span>
+        {' = '}{on.length ? on.join(' + ') : '0'}{on.length > 1 ? ` = ${value}` : ''}
+        {' '}<strong style={{ color: 'var(--accent-purple)' }}>({value})</strong>
+      </p>
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Examples:</span>
+        {[192, 168, 10, 37, 255, 224, 0].map(n => (
+          <button key={n} onClick={() => setValue(n)} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '6px 10px', fontSize: '14px', cursor: 'pointer' }}>{n}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const ipToInt = o => ((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]
+const intToIp = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
+
+function describeAddress(o) {
+  const [a, b] = o
+  if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return 'Private (RFC1918)'
+  if (a === 169 && b === 254) return 'APIPA (link-local: DHCP failed)'
+  if (a === 127) return 'Loopback'
+  if (a >= 224 && a <= 239) return 'Multicast (class D)'
+  if (o.every(x => x === 255)) return 'Limited broadcast (everyone on this network)'
+  if (a >= 240) return 'Experimental (class E)'
+  if (a === 100 && b >= 64 && b <= 127) return 'Carrier-grade NAT shared space'
+  const s = o.slice(0, 3).join('.')
+  if (s === '192.0.2' || s === '198.51.100' || s === '203.0.113') return 'Documentation range'
+  if (a === 0) return 'Reserved ("this network")'
+  return 'Public'
+}
+
+function classOf(a) {
+  if (a === 0 || a === 127) return 'Reserved (class A range)'
+  if (a < 128) return 'A (default /8)'
+  if (a < 192) return 'B (default /16)'
+  if (a < 224) return 'C (default /24)'
+  if (a < 240) return 'D (multicast)'
+  return 'E (experimental)'
+}
+
+export function subnetInfo(text) {
+  const m = String(text).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})$/)
+  if (!m) return { error: 'Type an address with its prefix, like 192.168.10.77/27.' }
+  const o = m.slice(1, 5).map(Number)
+  const p = Number(m[5])
+  if (o.some(x => x > 255)) return { error: 'Each octet must be 0–255.' }
+  if (p > 32) return { error: 'The prefix must be /0 to /32.' }
+  const ip = ipToInt(o)
+  const mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0
+  const net = (ip & mask) >>> 0
+  const bc = (net | (~mask >>> 0)) >>> 0
+  const usable = p === 32 ? 1 : p === 31 ? 2 : 2 ** (32 - p) - 2
+  const first = p >= 31 ? net : net + 1
+  const last = p >= 31 ? bc : bc - 1
+  const maskOctets = [mask >>> 24, (mask >>> 16) & 255, (mask >>> 8) & 255, mask & 255]
+  const interesting = maskOctets.findIndex(x => x !== 255 && x !== 0)
+  return {
+    ip: intToIp(ip), prefix: p, mask: intToIp(mask), network: intToIp(net), broadcast: intToIp(bc),
+    first: intToIp(first), last: intToIp(last), usable, total: 2 ** (32 - p),
+    block: interesting >= 0 ? `${256 - maskOctets[interesting]} (in octet ${interesting + 1})`
+      : p > 0 && p < 32 ? `1 (in octet ${p / 8}: the mask ends on an octet boundary)` : '—',
+    kind: describeAddress(o), cls: classOf(o[0]),
+    bits: o.map(x => x.toString(2).padStart(8, '0')),
+  }
+}
+
+function SubnetCalculator() {
+  const [text, setText] = useState('192.168.10.77/27')
+  const r = subnetInfo(text)
+  const row = (k, v) => (
+    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '6px 0', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
+      <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>{k}</span>
+      <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', overflowWrap: 'anywhere' }}>{v}</span>
+    </div>
+  )
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <label htmlFor="subnet-calc-input" style={{ display: 'block', color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginBottom: '6px' }}>Address / prefix</label>
+      <input id="subnet-calc-input" value={text} onChange={e => setText(e.target.value)} inputMode="decimal" autoComplete="off" spellCheck={false}
+        style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '16px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginBottom: '8px' }} />
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {['192.168.10.77/27', '172.16.45.200/20', '10.1.2.9/22', '169.254.37.12/16'].map(x => (
+          <button key={x} onClick={() => setText(x)} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' }}>{x}</button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {r.error ? <p style={{ color: 'var(--warning)', fontSize: '14px', margin: 0 }}>{r.error}</p> : (
+          <>
+            <div aria-hidden="true" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '14px' }}>
+              {r.bits.map((b, i) => (
+                <span key={i}>{b.split('').map((c, j) => <span key={j} style={{ color: i * 8 + j < r.prefix ? 'var(--accent-blue)' : 'var(--accent-purple)', fontWeight: '700' }}>{c}</span>)}</span>
+              ))}
+            </div>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px' }}>Blue = network bits ({r.prefix}), purple = host bits ({32 - r.prefix}).</div>
+            {row('Mask', r.mask)}
+            {row('Block size', r.block)}
+            {row('Network address', r.network)}
+            {row('Broadcast address', r.prefix >= 31 ? `${r.broadcast} (none on /31–/32)` : r.broadcast)}
+            {row('Usable range', `${r.first} – ${r.last}`)}
+            {row('Usable hosts', r.usable.toLocaleString())}
+            {row('Address type', r.kind)}
+            {row('Class (first octet)', r.cls)}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

@@ -1160,6 +1160,72 @@ const GLOSSARY = {
     does: `Lets you list each device's neighbors and rebuild a network map. Because the announcements reveal device details, they're often disabled on ports facing untrusted networks.`,
     example: `"show cdp neighbors" on a switch lists the router and switches plugged into it, and which ports they use.`,
   },
+  octet: {
+    term: 'Octet',
+    def: `A group of 8 bits. An IPv4 address is four octets, each written as a decimal number from 0 to 255.`,
+    does: `Makes 32-bit addresses readable: 11000000 10101000 00001010 00001011 becomes 192.168.10.11.`,
+    example: `In 192.168.10.11, the third octet is 10.`,
+  },
+  'prefix-length': {
+    term: 'Prefix length (/n)',
+    def: `The number of 1 bits in a subnet mask, written after a slash: /24 means 24 network bits.`,
+    does: `A shorter way to write the mask (/24 = 255.255.255.0). The bits left over, 32 − n, are the host bits.`,
+    example: `192.168.10.11/24 means address 192.168.10.11 with mask 255.255.255.0.`,
+  },
+  'network-address': {
+    term: 'Network address',
+    def: `The first address of a subnet, with every host bit set to 0.`,
+    does: `Names the subnet itself, in routing tables and configurations. It can't be assigned to a device.`,
+    example: `For 192.168.10.77/27, the network address is 192.168.10.64.`,
+  },
+  'broadcast-address': {
+    term: 'Broadcast address',
+    def: `The last address of a subnet, with every host bit set to 1.`,
+    does: `A packet sent to it reaches every device on the subnet. It can't be assigned to a device.`,
+    example: `For 192.168.10.77/27, the broadcast address is 192.168.10.95.`,
+  },
+  vlsm: {
+    term: 'VLSM (Variable Length Subnet Mask)',
+    def: `Dividing one address block into subnets of different sizes, each with its own prefix length.`,
+    does: `Avoids wasting addresses: a 100-host department gets a /25 while a router link gets a /30. Allocate the largest subnets first.`,
+    example: `172.16.40.0/24 split into a /25, a /26, a /27, and a /30, with space left over.`,
+  },
+  cidr: {
+    term: 'CIDR (Classless Inter-Domain Routing)',
+    def: `The 1993 replacement for classful addressing: any prefix length can be used, written with a slash (/n).`,
+    does: `Lets networks be sized to need instead of fixed class sizes, and lets routers summarize many networks into one route.`,
+    example: `A company needing about 2,000 addresses gets a /21 instead of a whole class B.`,
+  },
+  summarization: {
+    term: 'Route summarization (supernetting)',
+    def: `Advertising several neighboring networks as one shorter prefix that covers them all.`,
+    does: `Shrinks routing tables and hides changes inside a site from the rest of the network. The summary must cover exactly the right networks.`,
+    example: `10.1.0.0/24 through 10.1.3.0/24 are summarized as 10.1.0.0/22.`,
+  },
+  rfc1918: {
+    term: 'RFC1918 private addresses',
+    def: `Three IPv4 ranges reserved for private use: 10.0.0.0/8, 172.16.0.0/12 (172.16–172.31), and 192.168.0.0/16.`,
+    does: `Can be reused inside any organization because internet routers don't carry them. Reaching the internet needs NAT to a public address.`,
+    example: `Most home networks use 192.168.0.0/24 or 192.168.1.0/24.`,
+  },
+  apipa: {
+    term: 'APIPA (Automatic Private IP Addressing)',
+    def: `A self-assigned address from 169.254.0.0/16 that a device gives itself when DHCP gets no answer (also called IPv4 link-local).`,
+    does: `Lets devices on the same segment talk, but there's no gateway, so nothing beyond the local network is reachable. It's a sign that DHCP failed.`,
+    example: `A laptop plugged into a dead DHCP network shows 169.254.88.4 in ipconfig.`,
+  },
+  loopback: {
+    term: 'Loopback address (localhost)',
+    def: `The 127.0.0.0/8 range, usually 127.0.0.1, named localhost. Traffic sent to it never leaves the device.`,
+    does: `Pinging 127.0.0.1 tests the device's own TCP/IP software. Not the same as a router's loopback interface, which has a normal address.`,
+    example: `A developer tests a web app on their own laptop at http://localhost:8080.`,
+  },
+  'ip-class': {
+    term: 'IPv4 address classes',
+    def: `The original, pre-CIDR way of sizing networks by the first bits of the address: A (1–126, /8), B (128–191, /16), C (192–223, /24), D (224–239, multicast), E (240–255, experimental).`,
+    does: `Set each address's default mask. Modern networks are classless, but the names and default masks are still widely used and tested.`,
+    example: `172.16.40.130 is a class B address, even when it's used on a /26 subnet.`,
+  },
 }
 
 export default GLOSSARY

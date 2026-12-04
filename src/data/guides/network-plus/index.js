@@ -11,6 +11,8 @@ import ch_1_5 from './ch-1-5'
 import * as practice_1_5 from './ch-1-5-practice'
 import ch_1_6 from './ch-1-6'
 import * as practice_1_6 from './ch-1-6-practice'
+import ch_1_7 from './ch-1-7'
+import * as practice_1_7 from './ch-1-7-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -35,7 +37,7 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_1_4, practice_1_4),
         withPractice(ch_1_5, practice_1_5),
         withPractice(ch_1_6, practice_1_6),
-        { id: '1.7', title: 'IPv4 Addressing and Subnetting', ready: false },
+        withPractice(ch_1_7, practice_1_7),
         { id: '1.8', title: 'Modern Network Environments', ready: false },
       ],
     },
