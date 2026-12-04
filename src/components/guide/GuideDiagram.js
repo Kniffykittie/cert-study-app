@@ -390,7 +390,85 @@ function TrafficTypes() {
   )
 }
 
-const DIAGRAMS = { 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const CONNECTORS = [
+  { group: 'Copper', items: [
+    { name: 'RJ45', shape: 'rj45', medium: 'Twisted pair (Ethernet)', latch: 'Plastic latch clip', tell: '8 contacts, wider' },
+    { name: 'RJ11', shape: 'rj11', medium: 'Phone line, DSL', latch: 'Plastic latch clip', tell: '2–4 contacts, narrower' },
+    { name: 'F-type', shape: 'ftype', medium: 'Coax (cable modem, TV)', latch: 'Screws on', tell: 'Threaded; center wire is the pin' },
+    { name: 'BNC', shape: 'bnc', medium: 'Coax (cameras, test gear)', latch: 'Push and quarter twist', tell: 'Rotating collar locks onto two studs' },
+  ] },
+  { group: 'Fiber', items: [
+    { name: 'SC', shape: 'sc', medium: 'Fiber, one strand per plug', latch: 'Push in, click; pull out', tell: 'Square, larger' },
+    { name: 'LC', shape: 'lc', medium: 'Fiber, usually a clipped pair', latch: 'Latch like RJ45', tell: 'Small; fits SFPs' },
+    { name: 'ST', shape: 'st', medium: 'Fiber, older campuses', latch: 'Push and quarter twist', tell: 'Round with a key' },
+    { name: 'MPO', shape: 'mpo', medium: 'Fiber, 12 or 24 strands', latch: 'Push on, click', tell: 'Wide; a row of fibers between two guide pins' },
+  ] },
+]
+
+function ConnectorShape({ shape }) {
+  const line = 'var(--text-secondary)'
+  const box = { border: `2px solid ${line}`, backgroundColor: 'var(--background)', position: 'relative' }
+  const pins = (n, w) => <div style={{ position: 'absolute', top: '4px', left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: '3px' }}>{Array.from({ length: n }, (_, i) => <span key={i} style={{ width: w, height: '10px', backgroundColor: 'var(--warning)', borderRadius: '1px' }} />)}</div>
+  const shapes = {
+    rj45: <div style={{ ...box, width: '46px', height: '34px', borderRadius: '4px' }}>{pins(8, '2px')}</div>,
+    rj11: <div style={{ ...box, width: '32px', height: '30px', borderRadius: '4px' }}>{pins(4, '2px')}</div>,
+    ftype: <div style={{ ...box, width: '38px', height: '38px', borderRadius: '50%', borderStyle: 'double', borderWidth: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'var(--warning)' }} /></div>,
+    bnc: <div style={{ position: 'relative', width: '46px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ position: 'absolute', left: '0', top: '15px', width: '8px', height: '8px', backgroundColor: line, borderRadius: '2px' }} /><span style={{ position: 'absolute', right: '0', top: '15px', width: '8px', height: '8px', backgroundColor: line, borderRadius: '2px' }} /><div style={{ ...box, width: '34px', height: '34px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--warning)' }} /></div></div>,
+    sc: <div style={{ ...box, width: '34px', height: '34px', borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)' }} /></div>,
+    lc: <div style={{ display: 'flex', gap: '3px' }}>{[0, 1].map(i => <div key={i} style={{ ...box, width: '18px', height: '22px', borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)' }} /><span style={{ position: 'absolute', top: '-8px', left: '5px', width: '5px', height: '6px', backgroundColor: line, borderRadius: '1px' }} /></div>)}</div>,
+    st: <div style={{ ...box, width: '34px', height: '34px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ position: 'absolute', top: '-7px', left: '13px', width: '5px', height: '7px', backgroundColor: line }} /><span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)' }} /></div>,
+    mpo: <div style={{ ...box, width: '72px', height: '24px', borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}><span style={{ width: '4px', height: '4px', backgroundColor: line, marginRight: '3px' }} />{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ width: '3px', height: '3px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)' }} />)}<span style={{ width: '4px', height: '4px', backgroundColor: line, marginLeft: '3px' }} /></div>,
+  }
+  return <div aria-hidden="true" style={{ height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '6px' }}>{shapes[shape]}</div>
+}
+
+function ConnectorGallery() {
+  return (
+    <div style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      {CONNECTORS.map(g => (
+        <div key={g.group} style={{ marginBottom: '10px' }}>
+          <div style={{ color: g.group === 'Fiber' ? 'var(--accent-blue)' : 'var(--warning)', fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>{g.group} connectors</div>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '8px' }}>
+            {g.items.map(c => (
+              <li key={c.name} style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)' }}>
+                <ConnectorShape shape={c.shape} />
+                <div style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '800', textAlign: 'center' }}>{c.name}</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.45, textAlign: 'center', marginTop: '4px' }}>{c.medium}<br />{c.latch}<br /><span style={{ color: 'var(--text-primary)' }}>{c.tell}</span></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>Simplified end-on sketches to help you tell them apart, not to scale.</div>
+    </div>
+  )
+}
+
+function FiberModes() {
+  const cable = (title, sub, core, path, color) => (
+    <div style={{ marginBottom: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+        <span style={{ color, fontSize: '14px', fontWeight: '800' }}>{title}</span>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{sub}</span>
+      </div>
+      <svg viewBox="0 0 300 60" width="100%" height="60" preserveAspectRatio="none" aria-hidden="true" style={{ display: 'block' }}>
+        <rect x="0" y="4" width="300" height="52" rx="6" style={{ fill: 'var(--surface)', stroke: 'var(--border)' }} />
+        <rect x="0" y={30 - core / 2} width="300" height={core} style={{ fill: 'var(--background)', stroke: 'var(--border)' }} />
+        <polyline points={path} style={{ fill: 'none', stroke: color, strokeWidth: 2 }} vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
+  )
+  const zig = Array.from({ length: 11 }, (_, i) => `${i * 30},${i % 2 ? 46 : 14}`).join(' ')
+  return (
+    <div role="img" aria-label="Single-mode fiber has a narrow core, so the light travels in one straight path down the center. Multimode fiber has a wide core, so light rays bounce along many paths of different lengths, which spreads each pulse out over distance." style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      {cable('Single-mode', 'narrow core (~9 µm): one straight path', 10, '0,30 300,30', 'var(--warning)')}
+      {cable('Multimode', 'wide core (50 or 62.5 µm): many paths', 40, `0,30 ${zig}`, 'var(--accent-blue)')}
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>{'The outer band is the cladding; the inner band is the core. In multimode, the bouncing rays travel farther than a ray straight down the middle, so a pulse spreads out (modal dispersion). Not to scale.'}</div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
