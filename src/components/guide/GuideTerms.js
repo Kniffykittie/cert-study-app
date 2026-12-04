@@ -32,7 +32,7 @@ export function RichText({ text }) {
       )
     }
     if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: '700' }}>{part.slice(2, -2)}</strong>
+      return <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: '700' }}><RichText text={part.slice(2, -2)} /></strong>
     }
     if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) {
       return <code key={i} style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '0.92em', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '4px', padding: '1px 5px' }}>{part.slice(1, -1)}</code>

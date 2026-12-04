@@ -230,7 +230,47 @@ function TtlTrace() {
   )
 }
 
-const DIAGRAMS = { 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+function VpcLayout() {
+  const chip = (label, sub, color) => (
+    <div style={{ border: `1px solid ${color}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
+      <div style={{ color, fontSize: '13px', fontWeight: '700' }}>{label}</div>
+      {sub && <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.45, marginTop: '2px' }}>{sub}</div>}
+    </div>
+  )
+  const subnet = (title, range, color, children, note) => (
+    <div style={{ flex: '1 1 220px', minWidth: 0, border: `1px solid ${color}`, borderRadius: '10px', padding: '10px', backgroundColor: 'var(--background)' }}>
+      <div style={{ color, fontSize: '13px', fontWeight: '800', marginBottom: '2px' }}>{title}</div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginBottom: '8px' }}>{range}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{children}</div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.45, marginTop: '8px' }}>{note}</div>
+    </div>
+  )
+  const arrow = text => <div aria-hidden="true" style={{ color: 'var(--text-secondary)', fontSize: '12px', textAlign: 'center', padding: '4px 0' }}>{text}</div>
+  return (
+    <div role="img" aria-label="A VPC with address range 10.20.0.0/16 inside a cloud provider. An internet gateway connects it to the internet. The public subnet 10.20.1.0/24 holds a load balancer, two web servers, and the NAT gateway. The private subnet 10.20.2.0/24 holds the database, which reaches the internet only outbound, through the NAT gateway. The clinic connects to the VPC through a VPN tunnel to a VPN gateway." style={{ margin: '8px 0 16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>{chip('🌐 Internet', 'Customers booking appointments', 'var(--text-primary)')}</div>
+      {arrow('↕ both directions')}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>{chip('Internet gateway', 'The VPC\'s door to the internet', 'var(--accent-blue)')}</div>
+      {arrow('↕')}
+      <div style={{ border: '2px dashed var(--accent-purple)', borderRadius: '12px', padding: '12px' }}>
+        <div style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '800', marginBottom: '10px' }}>{'VPC 10.20.0.0/16 — Brightwater\'s private network inside the cloud'}</div>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          {subnet('Public subnet', '10.20.1.0/24 · default route → internet gateway', 'var(--success)',
+            <>{chip('Load balancer + 2 web servers', 'Reachable from the internet', 'var(--success)')}{chip('NAT gateway', 'Lets private servers reach out', 'var(--warning)')}</>,
+            'Reachable from the internet when a server (or its load balancer) has a public IP and the security rules allow it.')}
+          {subnet('Private subnet', '10.20.2.0/24 · default route → NAT gateway', 'var(--warning)',
+            <>{chip('Booking database', 'Not reachable from the internet', 'var(--warning)')}</>,
+            'Outbound only: updates go out through the NAT gateway; nothing outside can start a connection in.')}
+        </div>
+        <div style={{ marginTop: '10px' }}>{chip('VPN gateway', 'The cloud end of the tunnel from the clinic', 'var(--accent-blue)')}</div>
+      </div>
+      {arrow('↕ encrypted VPN tunnel over the internet (or a Direct Connect private line)')}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>{chip('🏥 Clinic network', '192.168.10.0/24 · on-premises', 'var(--text-primary)')}</div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

@@ -302,7 +302,7 @@ export default function StudyHubSidebar() {
       </div>
 
       <div id="sh-mobile-menu" className={`sidebar-mobile-overlay${mobileOpen ? ' is-open' : ''}`} style={{ position: 'fixed' }}
-        role="dialog" aria-modal="true" aria-label="Study Hub menu" inert={!mobileOpen ? true : undefined}>
+        role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen ? 'true' : undefined} aria-label={mobileOpen ? 'Study Hub menu' : undefined} inert={!mobileOpen ? true : undefined}>
         <div style={{ position: 'relative' }}>
           <button ref={closeRef} className="sidebar-close-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu"
             style={{ position: 'absolute', top: '10px', right: '8px', width: '44px', height: '44px', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '22px', cursor: 'pointer', zIndex: 1 }}>

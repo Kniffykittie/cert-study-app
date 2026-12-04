@@ -995,14 +995,15 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Partial — Study Guides (Network+ chapters 1.1 and 1.2 built; 1.1 user-approved 2026-12-03; Phases 161–167)
+### ⚠️ Partial — Study Guides (Network+ chapters 1.1–1.3 built; 1.1 user-approved 2026-12-03; Phases 161–170)
 - Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and story-based Packet Tracer labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
 - **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
-  - Network+ chapters 1.3–1.8, then domains 2.0–5.0 (23 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
-  - **Real Packet Tracer run-through of the guide labs** (1.1 and 1.2) by the user. Every lab has been reviewed blind, but none has been executed in PT. Report any screen that doesn't match its "you should see" text (open items are listed at the end of Phase 168).
+  - Network+ chapters 1.4–1.8, then domains 2.0–5.0 (22 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
+  - **Real Packet Tracer run-through of the guide labs** (1.1, 1.2 and 1.3) by the user. Highest-risk items: Lab 10's IPsec (securityk9 licence + reload, `crypto isakmp` / `crypto map` output on PT 8.x) and its named NAT ACL exemption (a numbered-101 fallback is in the hints). Every lab has been reviewed blind, but none has been executed in PT. Report any screen that doesn't match its "you should see" text (open items are listed at the end of Phase 168).
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
+  - **A11y gap found in Phase 170:** `AnswerArea` options are clickable `<div>`s without `role="button"` / `tabIndex` / keyboard handlers — apply the S14 a11y pattern (affects tests, study mode, guide practice).
   - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
 
@@ -3487,6 +3488,18 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 170 — Network+ chapter 1.3 (Cloud Concepts and Connectivity Options) + 3 story labs — Complete
+- **Request:** "continue" — build chapter 1.3 with labs, same triple-check pipeline as 1.1/1.2.
+- **Reading (`ch-1-3.js`):** 11 pages + generated review, ~6.7k words, 70 min — cloud-why (shared responsibility), service models (IaaS/PaaS/SaaS + "booking site three ways"), deployment (public/private/hybrid, cloud bursting), NFV, VPC (subnets, route tables, hotel/house mapping table), gateways (internet gateway one-to-one vs NAT gateway many-to-one, NAT worked example), security groups vs security lists (stateful vs stateless rules table, AWS/Azure/Oracle/GCP caveats), connectivity (VPN vs Direct Connect), scalability vs elasticity, multitenancy, compare. Objectives map covers all 17 official N10-009 1.3 leaf bullets with official wording.
+- **Practice (`ch-1-3-practice.js`):** pretest 5, checks 21, quiz 21; longest-option tells 4/44.
+- **Glossary:** +20 terms (133 total). **Diagram:** `vpc-layout` in GuideDiagram.js.
+- **Labs (`network-plus-guide.js`, CLOUD_TOPOLOGY):** Lab 8 A VPC of Our Own (7 steps), Lab 9 The NAT Gateway (6 steps, PAT + stateless-list bonus), Lab 10 A Private Line (7 steps, site-to-site IPsec with plain-English briefing glossary; debrief previews 1.4).
+- **Reviews (blind, all fixes applied):** SME facts (Oracle security lists can be stateful → "usually stateless"; IGW/NAT behavior qualified as AWS; Direct Connect bandwidth; NAT gateway is really PAT; subnets vs AZ/region), beginner clarity, answer keys, PT accuracy (`enable` before show/clear, NAT entry timing, digest/verify counters, no ISAKMP events once tunnel is up), lab↔chapter alignment (Lab 8 checkpoint rewritten; heading instructions reworded in labs 5/7/8).
+- **Renderer fix (`GuideTerms.js`):** `**bold**` containing a `[[term]]` printed the raw markup (6 spots across 1.1/1.2/1.3). Bold content now renders through `RichText` recursively. Scan of every guide page: 0 raw markup.
+- **Sidebar:** the phone overlay only carries `role="dialog"`/`aria-modal`/`aria-label` while open (and is `inert` when closed) so a closed overlay isn't announced as a dialog.
+- **Verified:** validator (objectives, glossary refs, diagrams), lint, `next build`, mock-harness flow (pretest, page checks, explain, report, quiz 21/21 saved to test_sessions/question_answers/topic_performance/guide_progress, lab checkpoint), screenshots at 400px and 1440px (no overflow, no text <12px), 0 page errors.
+- **Not done:** labs not executed in real Packet Tracer (see Future Features).
 
 ### Phase 169 — Study Hub workspace navigation (dashboard picker + contextual sidebar tree) — Complete
 - **Request:** organize the sidebar. The dashboard is where you pick Reading/Study, Packet Tracer, Test, or Overview; the sidebar then shows that section's pages. Study → Flashcards + Reading → certs → chapters, clickable. Double-check that it makes sense and looks good on mobile and desktop.
