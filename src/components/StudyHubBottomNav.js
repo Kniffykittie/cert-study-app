@@ -2,15 +2,11 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
-
-const ACCENT = 'var(--accent-blue)'
+import { WORKSPACES, workspaceFor } from '@/lib/studyNav'
 
 const TABS = [
-  { label: 'Home', icon: '⊞', href: '/study-hub', match: (p) => p === '/study-hub' },
-  { label: 'Test', icon: '📝', href: '/study-hub/test', match: (p) => p.startsWith('/study-hub/test') },
-  { label: 'Cards', icon: '🃏', href: '/study-hub/flashcards', match: (p) => p.startsWith('/study-hub/flashcards') },
-  { label: 'Labs', icon: '🔬', href: '/study-hub/labs', match: (p) => p.startsWith('/study-hub/labs') },
-  { label: 'Progress', icon: '📈', href: '/study-hub/progress', match: (p) => p.startsWith('/study-hub/progress') },
+  { key: 'home', label: 'Home', icon: '🏠', href: '/study-hub', color: 'var(--accent-blue)' },
+  ...WORKSPACES.map(w => ({ key: w.key, label: w.label, icon: w.icon, href: w.home, color: w.color })),
 ]
 
 export default function StudyHubBottomNav() {
@@ -43,12 +39,13 @@ export default function StudyHubBottomNav() {
           }
         }
       `}</style>
-      <nav className="sh-bottom-nav">
+      <nav className="sh-bottom-nav" aria-label="Workspaces">
         {TABS.map(tab => {
-          const active = tab.match(pathname)
+          const active = tab.key === 'home' ? pathname === '/study-hub' : workspaceFor(pathname)?.key === tab.key
           return (
             <Link
-              key={tab.href}
+              key={tab.key}
+              aria-current={active ? 'page' : undefined}
               href={tab.href}
               onClick={e => handleClick(e, tab.href)}
               style={{
@@ -59,8 +56,8 @@ export default function StudyHubBottomNav() {
                 justifyContent: 'center',
                 padding: '8px 4px 6px',
                 textDecoration: 'none',
-                color: active ? ACCENT : 'var(--text-secondary)',
-                borderTop: active ? `2px solid ${ACCENT}` : '2px solid transparent',
+                color: active ? tab.color : 'var(--text-secondary)',
+                borderTop: active ? `2px solid ${tab.color}` : '2px solid transparent',
                 transition: 'color 0.15s',
               }}
             >

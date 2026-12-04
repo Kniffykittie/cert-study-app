@@ -6,6 +6,9 @@ import { createClient } from '@/lib/supabase/client'
 import DailyStreak from '@/components/DailyStreak'
 import { aggregateTopicRows, weightOf, getDomains } from '@/data/examVersions'
 import { useExamVersions } from '@/lib/useExamVersions'
+import { WORKSPACES } from '@/lib/studyNav'
+import { LAB_SETS } from '@/data/labs'
+import useLabProgress, { labStatus } from '@/lib/useLabProgress'
 
 const CERT_KEYS = ['ccna', 'network-plus', 'security-plus']
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
@@ -52,6 +55,7 @@ export default function StudyHubPage() {
   const [examDates, setExamDates] = useState({})
   const [pausedTest, setPausedTest] = useState(null)
   const [guideResume, setGuideResume] = useState(null)
+  const labProgress = useLabProgress()
 
   useEffect(() => {
     async function load() {
@@ -106,6 +110,19 @@ export default function StudyHubPage() {
     .sort((a, b) => (a.total_correct / a.total_seen) - (b.total_correct / b.total_seen))
   const worstTopic = allWeak[0] ?? null
 
+  const guideSet = LAB_SETS.find(s => s.guide)
+  const nextLabIdx = guideSet ? guideSet.labs.findIndex(l => labStatus(labProgress, guideSet.id, l).state !== 'done') : -1
+  const nextLab = nextLabIdx >= 0 ? guideSet.labs[nextLabIdx] : null
+  const allRows = Object.values(perfByCert).flat()
+  const overallAcc = accuracy(allRows)
+  const lastSession = sessions[0]
+  const hints = {
+    study: guideResume ? `Continue ${guideResume.chapter_id} · page ${guideResume.last_page}` : 'Reading, flashcards, reference',
+    test: pausedTest ? `Paused test · ${pausedTest.answered_count}/${pausedTest.total_questions} answered` : lastSession ? `Last test: ${lastSession.score_pct}%` : 'Take your first practice test',
+    labs: nextLab ? `Up next: ${nextLab.title.split(':')[0]}` : 'Every guide lab done',
+    overview: overallAcc !== null ? `${overallAcc}% overall accuracy` : 'Progress and cert pages',
+  }
+
   if (loading) {
     const shimmer = { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', animation: 'sh-pulse 1.4s ease-in-out infinite' }
     return (
@@ -134,6 +151,11 @@ export default function StudyHubPage() {
           .sh-cert-score { font-size: 28px !important; min-width: 56px !important; }
           .sh-cert-bar { display: none !important; }
           .sh-cert-pred { display: none !important; }
+          .sh-ws-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+          .sh-ws-card { padding: 14px !important; }
+        }
+        @media (min-width: 769px) and (max-width: 1100px) {
+          .sh-ws-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         }
       `}</style>
 
@@ -143,6 +165,23 @@ export default function StudyHubPage() {
           {testsTaken > 0 ? `${totalQuestions.toLocaleString()} questions answered · ${testsTaken} test${testsTaken === 1 ? '' : 's'} taken` : 'Your cert readiness command center.'}
         </p>
       </div>
+
+      <h2 style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>Where do you want to start?</h2>
+      <nav aria-label="Workspaces" className="sh-ws-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
+        {WORKSPACES.map(w => (
+          <Link key={w.key} href={w.home} className="sh-ws-card"
+            style={{ display: 'flex', flexDirection: 'column', gap: '6px', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderTop: `4px solid ${w.color}`, borderRadius: '12px', padding: '16px', minWidth: 0 }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = w.color }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = w.color }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span aria-hidden="true" style={{ fontSize: '24px', lineHeight: 1 }}>{w.icon}</span>
+              <span style={{ color: 'var(--text-primary)', fontSize: '18px', fontWeight: '800' }}>{w.label}</span>
+            </span>
+            <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.45 }}>{w.blurb}</span>
+            <span style={{ color: w.color, fontSize: '13px', fontWeight: '700', lineHeight: 1.4, marginTop: 'auto' }}>{hints[w.key]} →</span>
+          </Link>
+        ))}
+      </nav>
 
       {guideResume && (
         <Link href={`/study-hub/guide/${guideResume.cert}/${chapterSlug(guideResume.chapter_id)}?p=${guideResume.last_page}`}

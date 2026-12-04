@@ -3488,6 +3488,26 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 169 — Study Hub workspace navigation (dashboard picker + contextual sidebar tree) — ⚠️ Partial (design + code reviews in progress)
+- **Request:** organize the sidebar. The dashboard is where you pick Reading/Study, Packet Tracer, Test, or Overview; the sidebar then shows that section's pages. Study → Flashcards + Reading → certs → chapters, clickable. Double-check that it makes sense and looks good on mobile and desktop.
+- **`src/lib/studyNav.js` (new):** 4 workspaces (Study purple, Test blue, Labs green, Overview yellow) with path-prefix ownership, plus tree builders:
+  - Reading → cert → domain → chapter (✓ when completed; unwritten chapters collapse to one "N more chapters coming soon" row)
+  - Flashcards → per-cert decks
+  - Labs → Study Guide Labs → chapter → labs (✓ / ●)
+  - Practice sets, IOS Commands, Tips
+  - Plus `findActive` and default-open logic.
+- **`StudyHubSidebar.js` (rewritten):**
+  - Layout: Dashboard link, 2×2 switcher, the current workspace's tree, and a footer with owner tools + settings.
+  - Behavior: active page highlighted in the workspace color; its ancestors auto-open.
+  - Phone: the overlay is now inert when closed and closes on Escape. The top bar shows the workspace name. Owner check uses `isOwner()` instead of a hardcoded address.
+- **`StudyHubBottomNav.js`:** Home · Study · Test · Labs · Overview · Menu.
+- **Dashboard:** a "Where do you want to start?" row of 4 workspace cards with live hints (continue chapter/page, paused test or last score, next guide lab, overall accuracy).
+- **Verified so far:**
+  - `next build` OK; ESLint 0 on changed files.
+  - Workspace/active mapping checked for chapter, summary, lab, deck, results, cert-guide, and owner paths.
+  - Screenshots at 400px and 1440px: no horizontal overflow, no new small text, 0 page errors.
+- **Pending:** blind design review + blind code/a11y review, and applying their fixes.
+
 ### Phase 168 — Chapter 1.1 labs re-reviewed (Packet Tracer accuracy + chapter alignment) — Complete
 - **Request:** the user asked whether the 1.1 labs were tested, then asked for the same review the 1.2 labs got. Honest status: no lab has been run in a real Packet Tracer session (it's a desktop app, not available here). The 1.1 labs had a blind PT accuracy review in Phase 163 but not the learner-alignment review.
 - **Blind PT accuracy review (MUST FIX applied):**
