@@ -3488,7 +3488,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
-### Phase 169 — Study Hub workspace navigation (dashboard picker + contextual sidebar tree) — ⚠️ Partial (design + code reviews in progress)
+### Phase 169 — Study Hub workspace navigation (dashboard picker + contextual sidebar tree) — Complete
 - **Request:** organize the sidebar. The dashboard is where you pick Reading/Study, Packet Tracer, Test, or Overview; the sidebar then shows that section's pages. Study → Flashcards + Reading → certs → chapters, clickable. Double-check that it makes sense and looks good on mobile and desktop.
 - **`src/lib/studyNav.js` (new):** 4 workspaces (Study purple, Test blue, Labs green, Overview yellow) with path-prefix ownership, plus tree builders:
   - Reading → cert → domain → chapter (✓ when completed; unwritten chapters collapse to one "N more chapters coming soon" row)
@@ -3506,7 +3506,33 @@ Typography/spacing pass · left-border card diversification · empty-state redes
   - `next build` OK; ESLint 0 on changed files.
   - Workspace/active mapping checked for chapter, summary, lab, deck, results, cert-guide, and owner paths.
   - Screenshots at 400px and 1440px: no horizontal overflow, no new small text, 0 page errors.
-- **Pending:** blind design review + blind code/a11y review, and applying their fixes.
+- **Blind design review (applied):**
+  - One name for the home page ("Dashboard" in the h1, sidebar, top bar, and tab).
+  - Removed the duplicate Continue-reading strip and Jump-back-in card.
+  - 40px tree rows on phones, 36–44px chevron targets, chevrons aligned with text.
+  - 44px close button clear of the logo.
+  - Bottom bar down to 5 tabs (Menu tab dropped); the top-bar title opens the menu.
+  - Indent 10px per level with a hanging number column for chapters/labs.
+  - Sidebar 272px wide.
+  - One cert order (CCNA, Network+, Security+).
+  - Overview gets its own teal (`--ws-overview`) instead of the warning yellow.
+  - Redundant workspace header removed; shorter hint; "+N chapters coming soon".
+  - "Study Guide Labs" links to its set page.
+  - Not applied: renaming Overview/Study Mode/Cert Guide. Overview is the user's own word, and the others are names the user already knows.
+- **Blind code/a11y review (applied):**
+  - MUST: the leave-test dialog was hidden behind the phone menu. Now the overlay closes and the dialog sits at zIndex 400.
+  - MUST: the phone menu is now a real modal (role=dialog, focus in/out, background inert).
+  - MUST: leave dialogs close on Escape and have role/aria.
+  - SHOULD: distinct nav landmark labels (the dashboard picker is now a section); status marks announced via `.sr-only`; one tab stop per link-less branch; stable chevron labels; no opacity on muted text.
+  - SHOULD: sidebar ticks refresh via `labprogresschange` / `guideprogresschange` events.
+  - SHOULD: the dashboard Labs hint waits for `loaded`.
+  - NIT: scoped CSS variables with `color-mix` instead of hardcoded rgba/#0A0A0A; bottom-nav `aria-current` page vs true; focus styles on dashboard cards; `useMemo` for `findActive`.
+- **Behavior test (Playwright, phone):**
+  - Opening the menu focuses ✕ and makes `main` inert; Escape closes it and restores focus to ☰.
+  - A collapsed branch stays collapsed.
+  - With a test in progress, tapping a menu link closes the menu and shows the leave dialog on top; Escape closes it and you stay on the page.
+  - 0 page errors.
+  - Screenshots at 400px and 1440px: no horizontal overflow.
 
 ### Phase 168 — Chapter 1.1 labs re-reviewed (Packet Tracer accuracy + chapter alignment) — Complete
 - **Request:** the user asked whether the 1.1 labs were tested, then asked for the same review the 1.2 labs got. Honest status: no lab has been run in a real Packet Tracer session (it's a desktop app, not available here). The 1.1 labs had a blind PT accuracy review in Phase 163 but not the learner-alignment review.

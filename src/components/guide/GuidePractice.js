@@ -146,6 +146,7 @@ export function ChapterQuiz({ cert, chapter, progress, onSaved, goToSection }) {
     setSaving(false)
     if (progErr || !session) { showToast('Couldn\'t save your quiz result — check your connection', 'error'); return }
     onSaved({ ...progress, ...row })
+    window.dispatchEvent(new Event('guideprogresschange'))
     if (pct >= PASS && !progress?.completed_at) showToast('Chapter complete!')
   }
 

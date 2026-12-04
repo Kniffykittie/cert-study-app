@@ -15,6 +15,7 @@
   --error-border: #8B0000;
   --warning: #F1C40F;
   --warning-border: #7B6000;
+  --ws-overview: #2DD4BF;
 }
 
 /* Theme presets — override chrome + accents only; semantic colors
@@ -146,3 +147,6 @@ body {
     font-size: 12px !important;
   }
 }
+
+/* Visually hidden text that screen readers still announce (nav status marks, etc.) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

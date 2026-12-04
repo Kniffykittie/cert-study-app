@@ -310,6 +310,7 @@ export default function LabPage() {
     } else {
       await supabase.from('lab_progress').delete().eq('user_id', userId).eq('lab_set_id', setId).eq('lab_id', labId).eq('step_id', stepId)
     }
+    window.dispatchEvent(new Event('labprogresschange'))
   }, [userId, completedSteps, setId, labId])
 
   const saveNotes = useCallback(async () => {

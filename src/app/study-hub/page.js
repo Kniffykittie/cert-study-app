@@ -1,14 +1,14 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { getChapter, chapterSlug } from '@/data/guides'
+import { getChapter } from '@/data/guides'
 import { createClient } from '@/lib/supabase/client'
 import DailyStreak from '@/components/DailyStreak'
 import { aggregateTopicRows, weightOf, getDomains } from '@/data/examVersions'
 import { useExamVersions } from '@/lib/useExamVersions'
 import { WORKSPACES } from '@/lib/studyNav'
 import { LAB_SETS } from '@/data/labs'
-import useLabProgress, { labStatus } from '@/lib/useLabProgress'
+import { useLabProgressState, labStatus } from '@/lib/useLabProgress'
 
 const CERT_KEYS = ['ccna', 'network-plus', 'security-plus']
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
@@ -55,7 +55,7 @@ export default function StudyHubPage() {
   const [examDates, setExamDates] = useState({})
   const [pausedTest, setPausedTest] = useState(null)
   const [guideResume, setGuideResume] = useState(null)
-  const labProgress = useLabProgress()
+  const { progress: labProgress, loaded: labsLoaded } = useLabProgressState()
 
   useEffect(() => {
     async function load() {
@@ -119,7 +119,7 @@ export default function StudyHubPage() {
   const hints = {
     study: guideResume ? `Continue ${guideResume.chapter_id} · page ${guideResume.last_page}` : 'Reading, flashcards, reference',
     test: pausedTest ? `Paused test · ${pausedTest.answered_count}/${pausedTest.total_questions} answered` : lastSession ? `Last test: ${lastSession.score_pct}%` : 'Take your first practice test',
-    labs: nextLab ? `Up next: ${nextLab.title.split(':')[0]}` : 'Every guide lab done',
+    labs: !labsLoaded ? 'Packet Tracer labs' : nextLab ? `Up next: ${nextLab.title.split(':')[0]}` : 'Every guide lab done',
     overview: overallAcc !== null ? `${overallAcc}% overall accuracy` : 'Progress and cert pages',
   }
 
@@ -129,7 +129,7 @@ export default function StudyHubPage() {
       <div>
         <style>{`@keyframes sh-pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.5 } } @media (max-width:768px){ .sk-cert{ grid-template-columns:1fr !important } .sk-stats{ grid-template-columns:repeat(2,1fr) !important } }`}</style>
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Study Hub</h1>
+          <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Dashboard</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Your cert readiness command center.</p>
         </div>
         <div style={{ ...shimmer, height: '72px', marginBottom: '24px' }} />
@@ -160,19 +160,22 @@ export default function StudyHubPage() {
       `}</style>
 
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Study Hub</h1>
+        <h1 style={{ color: 'var(--accent-blue)', fontSize: '28px', fontWeight: '700', marginBottom: '4px' }}>Dashboard</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
           {testsTaken > 0 ? `${totalQuestions.toLocaleString()} questions answered · ${testsTaken} test${testsTaken === 1 ? '' : 's'} taken` : 'Your cert readiness command center.'}
         </p>
       </div>
 
-      <h2 style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>Where do you want to start?</h2>
-      <nav aria-label="Workspaces" className="sh-ws-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
+      <section aria-labelledby="ws-heading">
+      <h2 id="ws-heading" style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>Where do you want to start?</h2>
+      <div className="sh-ws-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
         {WORKSPACES.map(w => (
           <Link key={w.key} href={w.home} className="sh-ws-card"
             style={{ display: 'flex', flexDirection: 'column', gap: '6px', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderTop: `4px solid ${w.color}`, borderRadius: '12px', padding: '16px', minWidth: 0 }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = w.color }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = w.color }}>
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = w.color }}
+            onFocus={e => { e.currentTarget.style.borderColor = w.color }}
+            onBlur={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = w.color }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span aria-hidden="true" style={{ fontSize: '24px', lineHeight: 1 }}>{w.icon}</span>
               <span style={{ color: 'var(--text-primary)', fontSize: '18px', fontWeight: '800' }}>{w.label}</span>
@@ -181,35 +184,11 @@ export default function StudyHubPage() {
             <span style={{ color: w.color, fontSize: '13px', fontWeight: '700', lineHeight: 1.4, marginTop: 'auto' }}>{hints[w.key]} →</span>
           </Link>
         ))}
-      </nav>
+      </div>
+      </section>
 
-      {guideResume && (
-        <Link href={`/study-hub/guide/${guideResume.cert}/${chapterSlug(guideResume.chapter_id)}?p=${guideResume.last_page}`}
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)', borderRadius: '10px', padding: '12px 18px', marginBottom: '16px' }}>
-          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>
-            <span style={{ color: 'var(--accent-purple)', fontWeight: '700' }}>📖 Continue reading:</span> {guideResume.chapter_id} {guideResume.title} · page {guideResume.last_page}
-          </span>
-          <span style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700' }}>Open →</span>
-        </Link>
-      )}
 
-      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: pausedTest && worstTopic ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: '16px', marginBottom: (pausedTest || worstTopic) ? '24px' : 0 }}>
-      {/* Jump back in — resume a paused test */}
-      {pausedTest && (
-        <Link href={`/study-hub/test?resume=${pausedTest.id}`} style={{ textDecoration: 'none' }}>
-          <div style={{ backgroundColor: 'rgba(241,196,15,0.08)', border: '1px solid var(--warning-border)', borderLeft: '4px solid var(--warning)', borderRadius: '10px', padding: '16px 20px', height: '100%', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', cursor: 'pointer' }}>
-            <div>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>↩ Jump back in</div>
-              <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>
-                Resume your {CERT_LABELS[pausedTest.cert] ?? 'Mixed'} {{ practice: 'practice test', simulation: 'simulation', real: 'real exam' }[pausedTest.mode] ?? 'test'}
-                <span style={{ color: 'var(--text-secondary)', fontWeight: '400' }}> — {pausedTest.answered_count}/{pausedTest.total_questions} answered</span>
-              </div>
-            </div>
-            <span style={{ backgroundColor: 'var(--warning)', color: '#0D0D0D', borderRadius: '8px', padding: '9px 16px', fontSize: '13px', fontWeight: '700', whiteSpace: 'nowrap' }}>Resume →</span>
-          </div>
-        </Link>
-      )}
-
+      <div style={{ marginBottom: worstTopic ? '24px' : 0 }}>
       {/* Recommended Focus — top of page */}
       {worstTopic && (() => {
         const certLabel = CERT_LABELS[worstTopic.cert]
