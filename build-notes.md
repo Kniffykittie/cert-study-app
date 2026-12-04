@@ -995,14 +995,15 @@ Build order is listed within each section. The overall priority is: Goals Setup 
 
 ---
 
-### ⚠️ Partial — Study Guides (Network+ chapters 1.1–1.3 built; 1.1 user-approved 2026-12-03; Phases 161–170)
+### ⚠️ Partial — Study Guides (Network+ chapters 1.1–1.4 built; 1.1 user-approved 2026-12-03; Phases 161–171)
 - Goal: a user can study straight from the site instead of buying a book — guide chapters with quizzes and story-based Packet Tracer labs tied to each chapter.
 - **Copyright constraint (decided):** content is ORIGINAL, organized by the public official exam objectives. Never copy or closely paraphrase the user's books (Odom/Lammle/Meyers/Messer etc.) — no text, chapter structure, figures, or practice questions from them.
 - **Built:** paged reader + resume, tap-to-define glossary, worked examples/analogies/drills/stepper, pre-test, page checks, 20-question chapter quiz with recorded results and earned completion, coverage map, cheat sheet + printable summary, key-term flashcards, Explain-differently, Report-a-problem (+ owner view), 4 story labs for 1.1. Chapter 1.1 is the template for every chapter (see the chapter checklist in CLAUDE.md).
 - **Still missing:**
-  - Network+ chapters 1.4–1.8, then domains 2.0–5.0 (22 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
-  - **Real Packet Tracer run-through of the guide labs** (1.1, 1.2 and 1.3) by the user. Highest-risk items: Lab 10's IPsec (securityk9 licence + reload, `crypto isakmp` / `crypto map` output on PT 8.x) and its named NAT ACL exemption (a numbered-101 fallback is in the hints). Every lab has been reviewed blind, but none has been executed in PT. Report any screen that doesn't match its "you should see" text (open items are listed at the end of Phase 168).
+  - Network+ chapters 1.5–1.8, then domains 2.0–5.0 (21 more chapters), each with practice + 3–4 story labs. Each chapter's `objectives` map must cover every top-level bullet of its official objective in `src/data/guides/network-plus/objectives.js` (Phase 166).
+  - **Real Packet Tracer run-through of the guide labs** (1.1–1.4) by the user. Chapter 1.4 items most likely to differ in PT: the MIB Browser tree path and version setting, `show ntp status/associations` output, `logging` vs `logging host`, whether console log lines carry timestamps, and Simulation filter names (HTTPS, SSH, Syslog). Highest-risk items: Lab 10's IPsec (securityk9 licence + reload, `crypto isakmp` / `crypto map` output on PT 8.x) and its named NAT ACL exemption (a numbered-101 fallback is in the hints). Every lab has been reviewed blind, but none has been executed in PT. Report any screen that doesn't match its "you should see" text (open items are listed at the end of Phase 168).
   - CCNA v2.0 and Security+ SY0-801 guides (tabs show "soon").
+  - Optional lab idea from the Phase 171 review: a short Simulation step that captures the IPsec handshake (UDP 500) and ESP packets from the Lab 10 tunnel, to reinforce chapter 1.4's tunnels page.
   - **A11y gap found in Phase 170:** `AnswerArea` options are clickable `<div>`s without `role="button"` / `tabIndex` / keyboard handlers — apply the S14 a11y pattern (affects tests, study mode, guide practice).
   - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
@@ -3488,6 +3489,20 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 171 — Network+ chapter 1.4 (Ports, Protocols, Services, and Traffic Types) + 3 story labs — Complete
+- **Request:** "Continue" — next chapter in the guide, same triple-check pipeline.
+- **Reading (`ch-1-4.js`):** 13 pages + generated review, ~8.4k words, 80 min. Ports-map (service vs protocol vs port, IANA ranges, request/reply swap, reading a firewall-log ticket), ip-types (protocol field numbers, which services use UDP and why, ICMP messages), remote access, file transfer, web + email, DNS/DHCP/NTP, SNMP + syslog (with severity table and %FACILITY-SEVERITY-MNEMONIC), directories + SQL Server, SIP/RTP, tunnels (GRE, IKE/AH/ESP, NAT traversal, VPN firewall rules), traffic types, secure pairs (incl. exceptions: SFTP shares 22, SNMPv3 keeps 161/162, SMTP 25 stays between servers), full port table with memory tricks and look-alikes. All 31 official leaf bullets mapped with official wording.
+- **Practice (`ch-1-4-practice.js`):** pretest 5, checks 25 (incl. multi, DHCP DORA ordering, port matching), quiz 21 (incl. IP-protocol-number matching); longest-option tells 3/44 (all one-character differences).
+- **Glossary:** +24 terms (157 total). **Diagrams:** `port-pair`, `tunnel-packets`, `traffic-types` (interactive).
+- **Labs (`network-plus-guide.js`):** Lab 11 Every Door Has a Number (6 steps), Lab 12 Doors Only Where Needed (7 steps), Lab 13 Keeping Watch (6 steps). Checkpoint answers spread 5/4/5/5 across positions with no length giveaways.
+- **Reviews (blind, all fixes applied):**
+  - SME: the summary wrongly said IKE has no ports; DHCP "only service with two ports" (SNMP also); "secure versions sit higher" now notes the SSH 22 exception; STARTTLS between servers is optional; ICMP port unreachable applies to UDP only; "twenty entries / 23 numbers"; syslog buffer and SNMP default strings qualified; anycast is "closest in routing terms"; LDAP StartTLS note; IPsec glossary definition (AH doesn't encrypt); ESP trailer drawn as encrypted.
+  - Beginner: IP:port notation, IANA ranges, key/fingerprint, analogy "where it breaks" for FTP and traffic types, NAT-T tied to PAT, why GRE carries multicast, SRTP, booking-server rules table simplified.
+  - Answer keys: VPN rule question now states "no NAT between them"; the "most commonly confused" stem reworded; the QUIC-arguable distractor replaced; lab checkpoint positions (16/19 were index 1) and length giveaways fixed; ambiguous Lab 11 step 1 checkpoint rewritten.
+  - Packet Tracer + alignment: no blockers; `enable` added to Lab 13 steps 2–4 (console timeout); `show ntp associations` + expected output; `logging 192.168.10.10` as the main form; Lab 12 step 7 now shows the internet reaching R1's login before access-class; commandsOn and command lists completed; SCP / "secure syslog" (not taught) removed; DHCP added to the service inventory; FTP passive-mode note.
+- **Verified:** validator (objectives, glossary refs, diagrams), lab validator (startFrom order, document arrays, checkpoint indexes), lint, `next build`, mock-harness flow (pretest, page check with ordering, explain, report, quiz 21/21 saved to test_sessions/question_answers/topic_performance/guide_progress, lab checkpoint), screenshots at 400px and 1440px (no overflow, no text <12px on phones), 0 page errors.
+- **Not done:** labs not run in real Packet Tracer (see Future Features).
 
 ### Phase 170 — Network+ chapter 1.3 (Cloud Concepts and Connectivity Options) + 3 story labs — Complete
 - **Request:** "continue" — build chapter 1.3 with labs, same triple-check pipeline as 1.1/1.2.

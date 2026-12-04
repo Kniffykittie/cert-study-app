@@ -270,7 +270,127 @@ function VpcLayout() {
   )
 }
 
-const DIAGRAMS = { 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+function PortPair() {
+  const end = (title, addr, port, portNote) => (
+    <div style={{ flex: '1 1 0%', minWidth: 0, border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</div>
+      <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginTop: '2px', overflowWrap: 'anywhere' }}>{addr}<span style={{ color: 'var(--accent-purple)' }}>:{port}</span></div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px' }}>{portNote}</div>
+    </div>
+  )
+  const row = (label, color, a, b) => (
+    <div style={{ marginBottom: '10px' }}>
+      <div style={{ color, fontSize: '13px', fontWeight: '800', marginBottom: '6px' }}>{label}</div>
+      <div className="m-col" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        {a}
+        <span aria-hidden="true" className="m-hide" style={{ color, fontSize: '18px', fontWeight: '800' }}>→</span>
+        <span aria-hidden="true" className="m-only" style={{ color, fontSize: '18px', fontWeight: '800', textAlign: 'center', lineHeight: 1 }}>↓</span>
+        {b}
+      </div>
+    </div>
+  )
+  return (
+    <div role="img" aria-label="Request: from FrontDesk 192.168.10.11 port 51544, an ephemeral port, to the booking server 10.20.1.10 port 443, HTTPS. Reply: from 10.20.1.10 port 443 back to 192.168.10.11 port 51544. The reply swaps the source and destination." style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      {row('1. Request (TCP)', 'var(--accent-blue)',
+        end('Source: FrontDesk', '192.168.10.11', '51544', 'Ephemeral: picked for this one connection'),
+        end('Destination: booking server', '10.20.1.10', '443', 'Well-known: HTTPS listens here'))}
+      {row('2. Reply (TCP)', 'var(--success)',
+        end('Source: booking server', '10.20.1.10', '443', 'Replies come from the service port'),
+        end('Destination: FrontDesk', '192.168.10.11', '51544', 'Back to the same ephemeral port'))}
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>The reply swaps source and destination. The ephemeral port is how FrontDesk knows which of its connections the reply belongs to.</div>
+    </div>
+  )
+}
+
+const TUNNELS = [
+  { name: 'Original packet', note: 'What Records sends', parts: [['IP header', '192.168.10.10 → 10.20.2.10'], ['TCP', 'port 1433'], ['Data', 'patient record']] },
+  { name: 'GRE (protocol 47)', note: 'Wrapped, but anyone can read it', parts: [['New IP header', '203.0.113.1 → 203.0.113.6 · protocol 47', 'outer'], ['GRE', ''], ['IP header', '192.168.10.10 → 10.20.2.10'], ['TCP', 'port 1433'], ['Data', 'patient record']] },
+  { name: 'IPsec AH (protocol 51)', note: 'Signed against changes, still readable', parts: [['New IP header', '203.0.113.1 → 203.0.113.6 · protocol 51', 'outer'], ['AH', 'integrity check'], ['IP header', '192.168.10.10 → 10.20.2.10'], ['TCP', 'port 1433'], ['Data', 'patient record']] },
+  { name: 'IPsec ESP (protocol 50)', note: 'Encrypted and checked: the original packet is hidden', parts: [['New IP header', '203.0.113.1 → 203.0.113.6 · protocol 50', 'outer'], ['ESP header', ''], ['IP header', 'hidden', 'lock'], ['TCP', 'hidden', 'lock'], ['Data', 'hidden', 'lock'], ['ESP trailer', 'hidden', 'lock'], ['Integrity check', '']] },
+]
+
+function TunnelPackets() {
+  const seg = ([label, sub, kind], i) => {
+    const outer = kind === 'outer'
+    const lock = kind === 'lock'
+    return (
+      <div key={i} style={{ flex: outer ? '2 1 160px' : '1 1 80px', minWidth: 0, border: lock ? '1.5px dashed var(--accent-purple)' : `1px solid ${outer ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '6px', padding: '6px 8px', backgroundColor: lock ? 'var(--background)' : 'var(--surface)' }}>
+        <div style={{ color: lock ? 'var(--accent-purple)' : outer ? 'var(--accent-blue)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{lock ? '🔒 ' : ''}{label}</div>
+        {sub && <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4, overflowWrap: 'anywhere' }}>{sub}</div>}
+      </div>
+    )
+  }
+  return (
+    <div role="img" aria-label="Four packet layouts. The original packet: IP header from 192.168.10.10 to 10.20.2.10, TCP, data. GRE adds a new outer IP header between the tunnel ends with protocol 47 and a GRE header, and everything inside stays readable. AH adds an outer header with protocol 51 and an authentication header; the inside is protected against changes but still readable. ESP adds an outer header with protocol 50 and an ESP header, encrypts the original IP header, TCP, data, and ESP trailer, and adds an integrity check at the end." style={{ margin: '8px 0 16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      {TUNNELS.map(t => (
+        <div key={t.name} style={{ marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '800' }}>{t.name}</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{t.note}</span>
+          </div>
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>{t.parts.map(seg)}</div>
+        </div>
+      ))}
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>{'Blue = the outer header that routers on the internet read. 🔒 = encrypted. None of the tunnel headers has a port: the outer header\'s protocol field says what\'s inside.'}</div>
+    </div>
+  )
+}
+
+const TRAFFIC = {
+  unicast: {
+    label: 'Unicast', sender: 'FrontDesk',
+    text: 'FrontDesk sends one packet to one address, the Records server. The switch delivers it out just Records\' port; nobody else even sees it.',
+    to: [['Records server', 'yes', 'the destination'], ['ExamRoom PC', 'no', 'not sent here'], ['VetLaptop', 'no', 'not sent here'], ['Router R1', 'no', 'not sent here'], ['Networks beyond R1', 'no', 'not sent here']],
+  },
+  broadcast: {
+    label: 'Broadcast', sender: 'FrontDesk',
+    text: 'An ARP request ("who has 192.168.10.1?") goes to FF-FF-FF-FF-FF-FF. The switch floods it to every device on the local network, and each one has to look at it. R1 receives it too, but routers never forward broadcasts.',
+    to: [['Records server', 'yes', 'receives and checks it'], ['ExamRoom PC', 'yes', 'receives and checks it'], ['VetLaptop', 'yes', 'receives and checks it'], ['Router R1', 'yes', 'receives it (it owns .1, so it answers)'], ['Networks beyond R1', 'stop', 'stopped at the router']],
+  },
+  multicast: {
+    label: 'Multicast', sender: 'Training server',
+    text: 'A training video goes to the group address 239.1.1.1. Only devices that joined the group (with IGMP) get it; with IGMP snooping, the switch sends it only to their ports. The server sends each packet once, however many viewers there are.',
+    to: [['ExamRoom PC', 'yes', 'joined the group'], ['VetLaptop', 'yes', 'joined the group'], ['Records server', 'no', 'didn\'t join, so not sent'], ['FrontDesk', 'no', 'didn\'t join, so not sent'], ['Other networks', 'no', 'only if routers are set up to forward the group']],
+  },
+  anycast: {
+    label: 'Anycast', sender: 'Laptop in Chicago',
+    text: 'The public DNS address 1.1.1.1 is announced from many cities at once. Routers deliver the laptop\'s query along the shortest path, so the nearest copy answers. If Chicago went offline, the same query would simply reach the next nearest site.',
+    to: [['1.1.1.1 in Chicago', 'yes', 'nearest, so it answers'], ['1.1.1.1 in London', 'no', 'same address, farther away'], ['1.1.1.1 in Tokyo', 'no', 'same address, farther away']],
+  },
+}
+
+function TrafficTypes() {
+  const [type, setType] = useState('unicast')
+  const t = TRAFFIC[type]
+  const mark = { yes: ['✓', 'var(--success)'], no: ['–', 'var(--text-secondary)'], stop: ['✕', 'var(--error)'] }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+      <div role="group" aria-label="Traffic type" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {Object.entries(TRAFFIC).map(([key, v]) => (
+          <button key={key} onClick={() => setType(key)} aria-pressed={type === key}
+            style={{ backgroundColor: type === key ? 'var(--accent-blue)' : 'transparent', color: type === key ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${type === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginBottom: '8px' }}>Sender: {t.sender}</div>
+        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '6px' }}>
+          {t.to.map(([name, state, note]) => (
+            <li key={name} style={{ border: `1px solid ${state === 'yes' ? 'var(--success)' : state === 'stop' ? 'var(--error)' : 'var(--border)'}`, borderRadius: '8px', padding: '7px 10px', backgroundColor: 'var(--surface)', opacity: state === 'no' ? 0.7 : 1 }}>
+              <span aria-hidden="true" style={{ color: mark[state][1], fontWeight: '800', marginRight: '6px' }}>{mark[state][0]}</span>
+              <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '600' }}>{name}</span>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px' }}>{note}</div>
+            </li>
+          ))}
+        </ul>
+        <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: 0 }}>{t.text}</p>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
