@@ -1351,7 +1351,111 @@ function LayerViews() {
   )
 }
 
-const DIAGRAMS = { 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function snmpUtilization(first, second, seconds, speedMbps, bits = 32) {
+  const a = Number(first), b = Number(second), t = Number(seconds), sp = Number(speedMbps)
+  if (![a, b, t, sp].every(n => Number.isFinite(n)) || a < 0 || b < 0 || t <= 0 || sp <= 0) return null
+  const wrapped = b < a
+  const delta = wrapped ? b + 2 ** bits - a : b - a
+  const bps = (delta * 8) / t
+  return { delta, bps, pct: (bps / (sp * 1e6)) * 100, wrapped }
+}
+
+const fmtBps = bps => bps >= 1e9 ? `${(bps / 1e9).toFixed(2)} Gbps` : bps >= 1e6 ? `${(bps / 1e6).toFixed(2)} Mbps` : bps >= 1e3 ? `${(bps / 1e3).toFixed(1)} kbps` : `${bps.toFixed(0)} bps`
+
+const SNMP_EXAMPLES = [
+  { label: 'Backbone, 5 minutes', v: ['1200000000', '1275000000', '300', 100, 32] },
+  { label: 'Counter wrapped', v: ['4200000000', '105032704', '300', 100, 32] },
+]
+
+function SnmpUtilization() {
+  const [v, setV] = useState(SNMP_EXAMPLES[0].v)
+  const [first, second, secs, speed, bits] = v
+  const r = snmpUtilization(first, second, secs, speed, bits)
+  const set = (i, x) => setV(v.map((o, k) => k === i ? x : o))
+  const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', marginBottom: '10px' }}>
+        <label htmlFor="snmp-first" style={lab}>First ifInOctets<input id="snmp-first" inputMode="numeric" value={first} onChange={e => set(0, e.target.value.replace(/[^0-9]/g, ''))} style={field} /></label>
+        <label htmlFor="snmp-second" style={lab}>Second ifInOctets<input id="snmp-second" inputMode="numeric" value={second} onChange={e => set(1, e.target.value.replace(/[^0-9]/g, ''))} style={field} /></label>
+        <label htmlFor="snmp-seconds" style={lab}>Seconds between<input id="snmp-seconds" inputMode="numeric" value={secs} onChange={e => set(2, e.target.value.replace(/[^0-9]/g, ''))} style={field} /></label>
+        <label style={lab}>Link speed<select value={speed} onChange={e => set(3, Number(e.target.value))} style={field}>{[100, 1000, 10000].map(x => <option key={x} value={x}>{x >= 1000 ? `${x / 1000} Gbps` : `${x} Mbps`}</option>)}</select></label>
+        <label style={lab}>Counter size<select value={bits} onChange={e => set(4, Number(e.target.value))} style={field}><option value={32}>32-bit (ifInOctets)</option><option value={64}>64-bit (ifHCInOctets)</option></select></label>
+      </div>
+      <div role="group" aria-label="Try an example" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {SNMP_EXAMPLES.map(ex => { const on = ex.v.every((x, i) => x === v[i]); return <button key={ex.label} onClick={() => setV(ex.v)} aria-pressed={on} style={btn(on)}>{ex.label}</button> })}
+      </div>
+      <div aria-live="polite" style={{ fontSize: '14px', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+        {r ? (
+          <>
+            <div>Change: <strong>{r.delta.toLocaleString('en-US')} bytes</strong>{r.wrapped ? ` (the counter wrapped past ${(Number(bits) === 64 ? '18,446,744,073,709,551,616' : '4,294,967,296')} and restarted)` : ''}</div>
+            <div>Rate: <strong>{fmtBps(r.bps)}</strong> = {r.delta.toLocaleString('en-US')} × 8 ÷ {Number(secs).toLocaleString('en-US')} s</div>
+            <div>Utilisation: <strong style={{ color: r.pct > 90 ? 'var(--error)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }}>{r.pct < 0.1 ? r.pct.toFixed(3) : r.pct.toFixed(1)}%</strong> of {speed >= 1000 ? `${speed / 1000} Gbps` : `${speed} Mbps`}</div>
+            {r.pct > 100 && <div style={{ color: 'var(--error)' }}>Over 100% is impossible: the readings, interval, or link speed are wrong, or the counter wrapped more than once.</div>}
+          </>
+        ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter two counter readings and the seconds between them.</p>}
+      </div>
+    </div>
+  )
+}
+
+export const BASELINE_DATA = {
+  mean: [5, 5, 5, 5, 5, 5, 8, 20, 45, 60, 64, 66, 62, 64, 66, 63, 55, 40, 20, 12, 10, 8, 6, 5],
+  sd: [2, 2, 2, 2, 2, 2, 3, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3, 3, 2, 2, 2],
+  today: [6, 4, 5, 35, 5, 6, 9, 22, 48, 63, 70, 74, 60, 68, 92, 65, 58, 38, 22, 13, 10, 9, 7, 5],
+}
+
+export function baselineAlerts(mode, value) {
+  const { mean, sd, today } = BASELINE_DATA
+  const limit = h => mode === 'static' ? value : mean[h] + value * sd[h]
+  return today.map((t, h) => (t > limit(h) ? h : -1)).filter(h => h >= 0)
+}
+
+function BaselineAlert() {
+  const [mode, setMode] = useState('static')
+  const [staticV, setStaticV] = useState(70)
+  const [k, setK] = useState(3)
+  const value = mode === 'static' ? staticV : k
+  const hits = baselineAlerts(mode, value)
+  const { mean, sd, today } = BASELINE_DATA
+  const W = 480, H = 200, x0 = 30, y0 = 170, bw = (W - x0 - 10) / 24
+  const y = p => y0 - (p / 100) * 150
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const hh = h => `${String(h).padStart(2, '0')}:00`
+  const limitPath = mode === 'static' ? `M ${x0} ${y(staticV)} L ${W - 10} ${y(staticV)}` : mean.map((m, h) => `${h ? 'L' : 'M'} ${x0 + h * bw + bw / 2} ${y(Math.min(100, m + k * sd[h]))}`).join(' ')
+  const band = mean.map((m, h) => `${x0 + h * bw + bw / 2},${y(m + sd[h])}`).join(' ') + ' ' + [...mean].map((m, h) => [m, h]).reverse().map(([m, h]) => `${x0 + h * bw + bw / 2},${y(Math.max(0, m - sd[h]))}`).join(' ')
+  const missed3 = !hits.includes(3)
+  const summary = hits.length === 0 ? 'No alerts.' : `Alerts at ${hits.map(hh).join(', ')} (${hits.length}).`
+  const note = mode === 'static'
+    ? (missed3 ? ' The 3 a.m. jump to 35% (normally 5%) is missed, because 35% is below the fixed line.' : '') + (hits.length > 4 ? ' So many alerts on ordinary busy hours would cause alert fatigue.' : '')
+    : (hits.includes(3) ? ' The 3 a.m. jump is caught because it is far above that hour\'s normal.' : '') + (hits.length > 4 ? ' A low multiplier flags ordinary variation too.' : '')
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Threshold type" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
+        <button onClick={() => setMode('static')} aria-pressed={mode === 'static'} style={btn(mode === 'static')}>Static threshold</button>
+        <button onClick={() => setMode('dynamic')} aria-pressed={mode === 'dynamic'} style={btn(mode === 'dynamic')}>Dynamic (baseline)</button>
+      </div>
+      {mode === 'static'
+        ? <label htmlFor="baseline-static" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: 'var(--text-primary)', fontSize: '14px', marginBottom: '8px' }}>Alert above {staticV}% utilisation<input id="baseline-static" type="range" min="20" max="95" step="5" value={staticV} onChange={e => setStaticV(Number(e.target.value))} style={{ flex: '1 1 160px' }} /></label>
+        : <label htmlFor="baseline-k" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: 'var(--text-primary)', fontSize: '14px', marginBottom: '8px' }}>Alert above normal + {k} × standard deviation<input id="baseline-k" type="range" min="1" max="4" step="0.5" value={k} onChange={e => setK(Number(e.target.value))} style={{ flex: '1 1 160px' }} /></label>}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Today's hourly utilisation against the baseline. ${summary}`} style={{ width: '100%', maxWidth: '600px', display: 'block', margin: '0 auto' }}>
+        <polygon points={band} fill="var(--accent-blue)" fillOpacity="0.15" />
+        {today.map((t, h) => <rect key={h} x={x0 + h * bw + 2} y={y(t)} width={bw - 4} height={y0 - y(t)} fill={hits.includes(h) ? 'var(--error)' : 'var(--text-secondary)'} fillOpacity={hits.includes(h) ? 0.9 : 0.5} />)}
+        <path d={limitPath} fill="none" stroke="var(--warning)" strokeWidth="2" strokeDasharray="5 4" />
+        <line x1={x0} y1={y0} x2={W - 10} y2={y0} stroke="var(--border)" />
+        {[0, 50, 100].map(p => <text key={p} x={x0 - 4} y={y(p) + 4} textAnchor="end" fontSize="12" fill="var(--text-secondary)">{p}</text>)}
+        {[0, 6, 12, 18].map(h => <text key={h} x={x0 + h * bw + bw / 2} y={y0 + 16} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">{hh(h)}</text>)}
+      </svg>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '6px 0 0' }}>Bars: today&apos;s utilisation (%). Shaded band: normal for each hour (average ± 1 standard deviation). Dashed line: the alert threshold. Red bars alert.</p>
+      <p aria-live="polite" style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>{summary}{note}</p>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

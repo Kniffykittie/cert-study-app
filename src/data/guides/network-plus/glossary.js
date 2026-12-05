@@ -1928,6 +1928,84 @@ const GLOSSARY = {
     does: `Builds new devices consistently and is the reference production configurations are audited against.`,
     example: `Every access switch must have the banner, timeouts, syslog, and BPDU guard from the golden template.`,
   },
+  'mib': {
+    term: `MIB (management information base)`,
+    def: `The catalogue of values an SNMP agent can report, each identified by an OID (object identifier) in a worldwide numbered tree.`,
+    does: `Tells the manager what it can ask for, such as interface counters (ifInOctets), uptime (sysUpTime), or the hostname (sysName).`,
+    example: `sysName is OID 1.3.6.1.2.1.1.5.0 in the standard MIB-2 branch.`,
+  },
+  'community-string': {
+    term: `Community string`,
+    def: `The shared word SNMP v1 and v2c use to identify a manager, with read-only or read-write rights.`,
+    does: `Grants access to an agent, but travels in cleartext; the defaults "public" and "private" must be changed or removed.`,
+    example: `A switch answers read-only queries for the community Br1ght-mon only from the monitoring server.`,
+  },
+  'snmpv3': {
+    term: `SNMPv3`,
+    def: `The secure version of SNMP, using individual users with authentication (a hash such as HMAC-SHA) and optional privacy (AES encryption).`,
+    does: `Prevents forged and readable SNMP traffic; the recommended level is authPriv.`,
+    example: `The monitoring server polls switches as user nms with authPriv.`,
+  },
+  'flow-data': {
+    term: `Flow data`,
+    def: `Records of network conversations (source and destination IPs and ports, protocol, interface) with packet and byte counts, exported by routers and switches (NetFlow, IPFIX, sFlow).`,
+    does: `Shows who talked to whom, how much, and on which ports, without capturing payloads.`,
+    example: `Flow data reveals a back-office PC sending 300 GB a day to a cloud backup service.`,
+  },
+  'packet-capture': {
+    term: `Packet capture`,
+    def: `Recording whole packets, headers and payload, into a file (pcap) for decoding in tools such as Wireshark or tcpdump.`,
+    does: `Shows exactly what is in the traffic, for problems that counters and flows can't explain.`,
+    example: `A capture shows a server answering a TCP connection attempt with a reset.`,
+  },
+  'network-tap': {
+    term: `Network tap`,
+    def: `A hardware device installed in a link that copies every bit passing through to a monitoring port.`,
+    does: `Gives a complete copy, including errored frames, without loading the switch; must be installed in the link.`,
+    example: `A fiber tap on the internet uplink feeds the intrusion detection system.`,
+  },
+  'baseline': {
+    term: `Baseline`,
+    def: `A record of normal values for a metric, usually by time of day and day of week, built from weeks of data.`,
+    does: `Lets you spot anomalies and set sensible thresholds; must be re-measured after big changes.`,
+    example: `The backbone normally runs at 5% at night and 60% at 11 a.m.`,
+  },
+  'anomaly-alert': {
+    term: `Anomaly alerting`,
+    def: `Raising an alert and notifying people when a metric moves outside its expected range.`,
+    does: `Catches problems early; needs severities, duration rules, and suppression to avoid alert fatigue.`,
+    example: `A text goes to the on-call engineer when 3 a.m. traffic is far above its baseline.`,
+  },
+  'syslog-collector': {
+    term: `Syslog collector`,
+    def: `A server that receives, stores, and searches syslog messages from many devices.`,
+    does: `Keeps logs safe from reboots, failures, and tampering, and puts every device's messages in one timeline.`,
+    example: `MonitorServer collects syslog from CoreSW and IDF2SW on UDP 514.`,
+  },
+  'siem': {
+    term: `SIEM (security information and event management)`,
+    def: `A system that collects logs from many sources, normalises them, correlates related events, and raises security alerts.`,
+    does: `Turns individually harmless events into recognised incidents, and keeps logs for investigations and compliance.`,
+    example: `Failed logins, a foreign login, and a large download are linked into one incident.`,
+  },
+  'webhook': {
+    term: `Webhook`,
+    def: `A call one system makes to another system's web API as soon as something happens.`,
+    does: `Lets monitoring open tickets or post chat alerts automatically.`,
+    example: `The monitoring tool calls the help desk system's API to open a ticket when a tunnel goes down.`,
+  },
+  'network-discovery': {
+    term: `Network discovery`,
+    def: `Finding what is connected to the network, and how, using ping sweeps, SNMP, CDP/LLDP, ARP and MAC tables, or port scans.`,
+    does: `Keeps inventory and diagrams accurate and reveals unknown or rogue devices; run ad hoc or on a schedule.`,
+    example: `A weekly scan finds a home router plugged into a spare jack.`,
+  },
+  'synthetic-monitoring': {
+    term: `Synthetic transaction`,
+    def: `A scripted test the monitoring system runs on a schedule, such as loading a web page or resolving a name, measuring success and response time.`,
+    does: `Finds problems before users do, and measures availability and performance from a user's point of view.`,
+    example: `Every minute the monitor loads the booking page and alerts if it takes over 3 seconds.`,
+  },
 }
 
 export default GLOSSARY
