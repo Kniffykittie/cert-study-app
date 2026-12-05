@@ -19,8 +19,10 @@ import ch_2_1 from './ch-2-1'
 import * as practice_2_1 from './ch-2-1-practice'
 import ch_2_2 from './ch-2-2'
 import ch_2_3 from './ch-2-3'
+import ch_2_4 from './ch-2-4'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
+import * as practice_2_4 from './ch-2-4-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -55,7 +57,7 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_2_1, practice_2_1),
         withPractice(ch_2_2, practice_2_2),
         withPractice(ch_2_3, practice_2_3),
-        { id: '2.4', title: 'Physical Installations', ready: false },
+        withPractice(ch_2_4, practice_2_4),
       ],
     },
   ],

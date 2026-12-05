@@ -1730,6 +1730,102 @@ const GLOSSARY = {
     does: `Carries configuration from the controller to the AP and, in local mode, tunnels client traffic to the controller.`,
     example: `A new AP gets an address by DHCP, finds the controller, and builds a CAPWAP tunnel to download its settings.`,
   },
+  'structured-cabling': {
+    term: 'Structured cabling',
+    def: `A standard, organised way of wiring a building: permanent horizontal and backbone cables ending on panels in closets, with patch cords for every connection that changes.`,
+    does: `Keeps the cables in walls and risers fixed, so moves and changes are patch-cord swaps, and every jack can be labelled and documented.`,
+    example: `A desk move is done by moving one patch cord in IDF-2, not by pulling new cable.`,
+  },
+  mdf: {
+    term: 'MDF (main distribution frame)',
+    def: `A building's main network room, where the provider's demarc, the core equipment, and every backbone cable from the floor closets meet.`,
+    does: `Connects the whole building to the outside world and to each IDF.`,
+    example: `The North clinic's ground-floor network room holds the demarc, CoreSW, the wireless controller, and the firewall.`,
+  },
+  idf: {
+    term: 'IDF (intermediate distribution frame)',
+    def: `A smaller network closet serving one floor or area, with access switches and the patch panels for that area's horizontal cables.`,
+    does: `Keeps every wall jack within the 90 m horizontal copper limit and connects back to the MDF over backbone cabling.`,
+    example: `IDF-2 on the second floor holds a 24-port switch and patch panel, with fiber back to the MDF.`,
+  },
+  demarc: {
+    term: 'Demarc (demarcation point)',
+    def: `The point where a service provider's responsibility ends, usually near where its line enters the building.`,
+    does: `Marks who fixes what: the provider up to the demarc, the organisation everything after it. Usually in the MDF.`,
+    example: `The fiber provider's box on the MDF wall is the demarc; the cable from it to the router is the clinic's.`,
+  },
+  'rack-unit': {
+    term: 'Rack unit (U)',
+    def: `The standard unit of height in an equipment rack: 1.75 inches (44.45 mm).`,
+    does: `Lets you plan a rack by adding up device heights; a common full-height rack is 42U.`,
+    example: `A 1U switch, a 1U patch panel, and a 2U UPS take 4U of rack space.`,
+  },
+  'patch-panel': {
+    term: 'Patch panel',
+    def: `A rack-mounted panel of numbered jacks where horizontal cables are permanently terminated (punched down) at the back.`,
+    does: `Lets short patch cords connect each wall jack to a switch port, so the solid in-wall cable never moves and every port is labelled.`,
+    example: `Panel port 2A-07 connects to room 214, jack 1.`,
+  },
+  'fiber-panel': {
+    term: 'Fiber distribution panel (FDP)',
+    def: `A rack enclosure where backbone fiber strands are terminated, usually by splicing to pigtails in splice trays, with LC or SC adapters on the front.`,
+    does: `Secures the cable, protects splices and fiber bend radius, keeps connectors clean, and gives patch cords a place to connect.`,
+    example: `The riser fiber from the MDF ends in a 1U FDP in IDF-2, with a duplex LC patch cord to the switch's optic.`,
+  },
+  'hot-cold-aisle': {
+    term: 'Hot aisle / cold aisle',
+    def: `A room layout where rack fronts face each other across cold aisles (supplied with cool air) and rack backs face each other across hot aisles (where exhaust is collected).`,
+    does: `Stops equipment from breathing other equipment's hot exhaust, so cooling works efficiently.`,
+    example: `Every server takes air in from the cold aisle and blows it into the hot aisle behind the rack.`,
+  },
+  'port-side-airflow': {
+    term: 'Port-side intake / port-side exhaust',
+    def: `The two airflow directions a switch can be ordered with: air entering at the port side (intake) or leaving at the port side (exhaust).`,
+    does: `Lets the switch match how it's mounted: ports facing the cold aisle need port-side intake; ports facing the hot aisle need port-side exhaust.`,
+    example: `A top-of-rack switch with its ports at the rear, next to the servers' cables, is ordered as port-side exhaust.`,
+  },
+  ups: {
+    term: 'UPS (uninterruptible power supply)',
+    def: `A battery-backed device that keeps equipment powered through outages and protects it from sags, surges, and noise.`,
+    does: `Bridges short outages until a generator starts or systems shut down cleanly. Types: standby, line-interactive, and online (double conversion).`,
+    example: `A 1,000 VA line-interactive UPS keeps IDF-2's switch running for about 15 minutes.`,
+  },
+  pdu: {
+    term: 'PDU (power distribution unit)',
+    def: `A rack-mounted strip of outlets that distributes power from one input to the devices in a rack.`,
+    does: `Feeds the rack; metered and monitored PDUs show the load, and switched PDUs can turn outlets on and off remotely. Two PDUs on separate circuits give A and B feeds.`,
+    example: `A switched PDU lets IT power-cycle a frozen device from home.`,
+  },
+  'power-load': {
+    term: 'Power load',
+    def: `How much power equipment draws, in watts, and the current (amps) that results at a given voltage: amps = watts ÷ volts.`,
+    does: `Must stay within the circuit's limits; continuous loads are kept to 80% of the breaker rating.`,
+    example: `2,400 W at 120 V is 20 A, too much for a 20 A circuit's 16 A continuous limit.`,
+  },
+  esd: {
+    term: 'ESD (electrostatic discharge)',
+    def: `A sudden discharge of static electricity, which can damage electronic components.`,
+    does: `Becomes more likely when the air is too dry; prevented with humidity control, anti-static wrist straps, and grounded work surfaces.`,
+    example: `A technician touches a module in a dry winter closet and a spark damages it.`,
+  },
+  'pre-action': {
+    term: 'Pre-action sprinkler',
+    def: `A sprinkler system whose pipes stay dry until a detector raises an alarm, and that only releases water where a sprinkler head has also opened from heat.`,
+    does: `Needs two triggers, so an accidental knock or a single fault doesn't soak the equipment; common in IT rooms.`,
+    example: `The MDF gets a pre-action zone while the rest of the building keeps wet-pipe sprinklers.`,
+  },
+  'clean-agent': {
+    term: 'Clean-agent fire suppression',
+    def: `A system that floods a sealed room with a gas, such as FM-200, FK-5-1-12, or an inert-gas blend, to put out a fire without water or residue.`,
+    does: `Protects equipment that water would destroy; alarms warn people to leave before release.`,
+    example: `A server room's clean-agent system puts out a burning power supply, and the other servers keep running.`,
+  },
+  epo: {
+    term: 'EPO (emergency power off)',
+    def: `A button, usually by the door of an equipment room, that cuts all power to the room at once.`,
+    does: `Makes the room safe for firefighters or in an electrical emergency. It's often covered so nobody presses it by accident.`,
+    example: `A firefighter presses the EPO before entering the smoke-filled MDF.`,
+  },
 }
 
 export default GLOSSARY

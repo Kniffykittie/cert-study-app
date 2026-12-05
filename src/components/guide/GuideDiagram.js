@@ -1105,7 +1105,115 @@ function ChannelOverlap() {
   )
 }
 
-const DIAGRAMS = { 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function airflowCheck(portsFace, model) {
+  const portSideIsIntake = model === 'intake'
+  const intakeAisle = portSideIsIntake ? portsFace : (portsFace === 'cold' ? 'hot' : 'cold')
+  return { ok: intakeAisle === 'cold', intakeAisle, exhaustAisle: intakeAisle === 'cold' ? 'hot' : 'cold' }
+}
+
+function AirflowCheck() {
+  const [face, setFace] = useState('hot')
+  const [model, setModel] = useState('exhaust')
+  const r = airflowCheck(face, model)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const portsX = face === 'cold' ? 150 : 270
+  const psuX = face === 'cold' ? 270 : 150
+  const inX = r.intakeAisle === 'cold' ? 60 : 360
+  const outX = r.intakeAisle === 'cold' ? 360 : 60
+  const label = `Rack with the cold aisle on the left and the hot aisle on the right. The switch's ports face the ${face} aisle and it is a port-side ${model} model, so it takes air in from the ${r.intakeAisle} aisle and blows it into the ${r.exhaustAisle} aisle. ${r.ok ? 'Correct airflow.' : 'Wrong airflow: it breathes hot exhaust.'}`
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Which aisle do the switch ports face?" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '8px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Ports face the:</span>
+        <button onClick={() => setFace('cold')} aria-pressed={face === 'cold'} style={btn(face === 'cold')}>Cold aisle</button>
+        <button onClick={() => setFace('hot')} aria-pressed={face === 'hot'} style={btn(face === 'hot')}>Hot aisle</button>
+      </div>
+      <div role="group" aria-label="Which switch model?" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Model:</span>
+        <button onClick={() => setModel('intake')} aria-pressed={model === 'intake'} style={btn(model === 'intake')}>Port-side intake</button>
+        <button onClick={() => setModel('exhaust')} aria-pressed={model === 'exhaust'} style={btn(model === 'exhaust')}>Port-side exhaust</button>
+      </div>
+      <svg viewBox="0 0 420 200" role="img" aria-label={label} style={{ width: '100%', maxWidth: '520px', display: 'block', margin: '0 auto' }}>
+        <rect x="10" y="20" width="110" height="160" rx="8" fill="var(--accent-blue)" fillOpacity="0.15" />
+        <rect x="300" y="20" width="110" height="160" rx="8" fill="var(--error)" fillOpacity="0.15" />
+        <text x="65" y="40" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--accent-blue)">Cold aisle</text>
+        <text x="355" y="40" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--error)">Hot aisle</text>
+        <rect x="140" y="80" width="140" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+        <text x="210" y="106" textAnchor="middle" fontSize="12" fill="var(--text-primary)">switch</text>
+        <text x={portsX} y="142" textAnchor="middle" fontSize="12" fill="var(--text-secondary)">ports</text>
+        <text x={psuX} y="142" textAnchor="middle" fontSize="12" fill="var(--text-secondary)">fans/PSU</text>
+        <line x1={inX} y1="102" x2={inX < 210 ? 136 : 284} y2="102" stroke={r.intakeAisle === 'cold' ? 'var(--accent-blue)' : 'var(--error)'} strokeWidth="4" markerEnd="url(#af-arrow)" />
+        <line x1={outX < 210 ? 136 : 284} y1="102" x2={outX} y2="102" stroke="var(--warning)" strokeWidth="4" markerEnd="url(#af-arrow)" />
+        <text x={inX} y="72" textAnchor="middle" fontSize="12" fill="var(--text-primary)">air in</text>
+        <text x={outX} y="72" textAnchor="middle" fontSize="12" fill="var(--text-primary)">air out</text>
+        <defs><marker id="af-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--text-primary)" /></marker></defs>
+      </svg>
+      <p aria-live="polite" style={{ color: r.ok ? 'var(--success)' : 'var(--error)', fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>
+        {r.ok ? `Correct: it breathes in from the cold aisle and exhausts into the hot aisle.` : `Wrong: it breathes in from the hot aisle, so it pulls in other equipment's exhaust and runs hot.`}
+      </p>
+    </div>
+  )
+}
+
+export function powerLoad(watts, volts, breaker) {
+  const w = Number(watts), v = Number(volts), b = Number(breaker)
+  if (!(w > 0) || !(v > 0) || !(b > 0)) return null
+  const amps = w / v
+  const limit = b * 0.8
+  const pct = (amps / limit) * 100
+  return { amps, limit, pct, btu: w * 3.412, status: pct > 100 ? 'over' : pct > 90 ? 'near' : 'ok' }
+}
+
+const LOAD_EXAMPLES = [[2400, 120, 20], [2400, 208, 20], [1560, 120, 15], [420, 120, 15]]
+
+function PowerLoad() {
+  const [watts, setWatts] = useState('2400')
+  const [volts, setVolts] = useState(120)
+  const [breaker, setBreaker] = useState(20)
+  const r = powerLoad(watts, volts, breaker)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
+  const same = ex => Number(watts) === ex[0] && volts === ex[1] && breaker === ex[2]
+  const color = r ? { ok: 'var(--success)', near: 'var(--warning)', over: 'var(--error)' }[r.status] : 'var(--text-secondary)'
+  const verdict = r ? { ok: 'Fits within the continuous limit.', near: 'Close to the limit: little room to add equipment.', over: 'Over the continuous limit: split the load across circuits or use a higher voltage.' }[r.status] : 'Enter the total watts.'
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div className="m-col" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+        <label htmlFor="power-watts" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-primary)', fontSize: '14px' }}>Total load (W)
+          <input id="power-watts" inputMode="numeric" value={watts} onChange={e => setWatts(e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...field, width: '90px' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-primary)', fontSize: '14px' }}>Voltage
+          <select value={volts} onChange={e => setVolts(Number(e.target.value))} style={field}>{[120, 208, 230].map(v => <option key={v} value={v}>{v} V</option>)}</select>
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-primary)', fontSize: '14px' }}>Breaker
+          <select value={breaker} onChange={e => setBreaker(Number(e.target.value))} style={field}>{[15, 20, 30].map(b => <option key={b} value={b}>{b} A</option>)}</select>
+        </label>
+      </div>
+      <div role="group" aria-label="Try an example" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {LOAD_EXAMPLES.map(ex => <button key={ex.join()} onClick={() => { setWatts(String(ex[0])); setVolts(ex[1]); setBreaker(ex[2]) }} aria-pressed={same(ex)} style={btn(same(ex))}>{`${ex[0]} W · ${ex[1]} V · ${ex[2]} A`}</button>)}
+      </div>
+      <div aria-live="polite">
+        {r && (
+          <>
+            <div style={{ height: '14px', borderRadius: '7px', background: 'var(--surface)', border: '1px solid var(--border)', overflow: 'hidden' }} aria-hidden="true">
+              <div style={{ width: `${Math.min(r.pct, 100)}%`, height: '100%', background: color }} />
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginTop: '8px', fontSize: '14px', color: 'var(--text-primary)' }}>
+              <span>Current: <strong>{r.amps.toFixed(1)} A</strong></span>
+              <span>Continuous limit (80%): <strong>{r.limit.toFixed(0)} A</strong></span>
+              <span>Used: <strong style={{ color }}>{r.pct.toFixed(0)}%</strong></span>
+              <span>Heat: <strong>{Math.round(r.btu).toLocaleString('en-US')} BTU/h</strong></span>
+            </div>
+          </>
+        )}
+        <p style={{ color, fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>{verdict}</p>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
