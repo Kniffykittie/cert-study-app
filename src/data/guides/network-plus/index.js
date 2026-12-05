@@ -18,7 +18,9 @@ import * as practice_1_8 from './ch-1-8-practice'
 import ch_2_1 from './ch-2-1'
 import * as practice_2_1 from './ch-2-1-practice'
 import ch_2_2 from './ch-2-2'
+import ch_2_3 from './ch-2-3'
 import * as practice_2_2 from './ch-2-2-practice'
+import * as practice_2_3 from './ch-2-3-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -52,7 +54,7 @@ const NETWORK_PLUS_GUIDE = {
       chapters: [
         withPractice(ch_2_1, practice_2_1),
         withPractice(ch_2_2, practice_2_2),
-        { id: '2.3', title: 'Wireless Devices and Technologies', ready: false },
+        withPractice(ch_2_3, practice_2_3),
         { id: '2.4', title: 'Physical Installations', ready: false },
       ],
     },

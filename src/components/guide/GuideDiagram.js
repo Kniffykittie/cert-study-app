@@ -1032,7 +1032,80 @@ function StpElection() {
   )
 }
 
-const DIAGRAMS = { 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function channelOverlap(chs) {
+  const pairs = []
+  for (let i = 0; i < chs.length; i++) for (let j = i + 1; j < chs.length; j++) {
+    const gap = Math.abs(chs[i] - chs[j])
+    pairs.push({ i, j, gap, kind: gap === 0 ? 'co' : gap < 5 ? 'adjacent' : 'clear' })
+  }
+  const worst = pairs.some(p => p.kind === 'adjacent') ? 'adjacent' : pairs.some(p => p.kind === 'co') ? 'co' : 'clear'
+  return { pairs, worst }
+}
+
+const CH_PRESETS = [[1, 6, 11], [1, 3, 6], [6, 6, 6], [1, 5, 9], [2, 7, 11]]
+
+function ChannelOverlap() {
+  const [chs, setChs] = useState([1, 6, 11])
+  const r = channelOverlap(chs)
+  const colors = ['var(--accent-blue)', 'var(--accent-purple)', 'var(--success)']
+  const kindText = { co: 'same channel: they take turns (co-channel interference)', adjacent: 'overlapping: their signals interfere (adjacent-channel interference)', clear: 'no overlap' }
+  const kindColor = { co: 'var(--warning)', adjacent: 'var(--error)', clear: 'var(--success)' }
+  const verdict = { clear: 'Clean plan: all three APs can transmit at the same time.', co: 'Workable but slower: APs on the same channel share its airtime.', adjacent: 'Poor plan: overlapping channels corrupt frames and force retries for every AP involved.' }
+  const W = 420, H = 170, x0 = 20, x1 = 400
+  const fx = mhz => x0 + ((mhz - 2401) / (2473 - 2401)) * (x1 - x0)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const same = p => p.every((c, k) => c === chs[k])
+  const label = `2.4 GHz spectrum with three access points on channels ${chs.join(', ')}. ` + r.pairs.map(p => `AP ${p.i + 1} and AP ${p.j + 1}: ${kindText[p.kind]}.`).join(' ')
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+        {chs.map((c, k) => (
+          <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-primary)', fontSize: '14px' }}>
+            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: colors[k] }} aria-hidden="true" />
+            AP {k + 1} channel
+            <select value={c} onChange={e => setChs(chs.map((v, m) => m === k ? Number(e.target.value) : v))} style={{ background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '4px 6px', fontSize: '14px' }}>
+              {Array.from({ length: 11 }, (_, n) => n + 1).map(n => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div role="group" aria-label="Try a channel plan" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {CH_PRESETS.map(p => <button key={p.join()} onClick={() => setChs(p)} aria-pressed={same(p)} style={btn(same(p))}>{p.join(', ')}</button>)}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: '100%', maxWidth: '520px', display: 'block', margin: '0 auto' }}>
+        <line x1={x0} y1={130} x2={x1} y2={130} stroke="var(--border)" strokeWidth="2" />
+        {Array.from({ length: 11 }, (_, n) => n + 1).map(n => {
+          const x = fx(2412 + 5 * (n - 1))
+          return (
+            <g key={n}>
+              <line x1={x} y1={130} x2={x} y2={136} stroke="var(--text-secondary)" />
+              <text x={x} y={152} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">{n}</text>
+            </g>
+          )
+        })}
+        <text x={W / 2} y={168} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">channel (centres 5 MHz apart, each signal about 20 MHz wide)</text>
+        {chs.map((c, k) => {
+          const mid = 2412 + 5 * (c - 1)
+          const a = fx(mid - 10), b = fx(mid + 10), top = 40 + k * 22
+          return <path key={k} d={`M ${a} 130 C ${a + 6} ${top}, ${b - 6} ${top}, ${b} 130`} fill={colors[k]} fillOpacity="0.25" stroke={colors[k]} strokeWidth="2" />
+        })}
+        {chs.map((c, k) => <text key={k} x={fx(2412 + 5 * (c - 1))} y={36 + k * 22} textAnchor="middle" fontSize="12" fontWeight="700" fill={colors[k]}>AP {k + 1}</text>)}
+      </svg>
+      <div aria-live="polite" style={{ marginTop: '8px' }}>
+        {r.pairs.map(p => (
+          <div key={`${p.i}${p.j}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '6px 0', borderBottom: '1px solid var(--border)', fontSize: '14px', color: 'var(--text-primary)' }}>
+            <strong style={{ minWidth: '120px' }}>AP {p.i + 1} ({chs[p.i]}) – AP {p.j + 1} ({chs[p.j]})</strong>
+            <span style={{ color: kindColor[p.kind] }}>{kindText[p.kind]}</span>
+          </div>
+        ))}
+        <p style={{ color: kindColor[r.worst], fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>{verdict[r.worst]}</p>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
