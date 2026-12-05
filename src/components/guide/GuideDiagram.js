@@ -1455,7 +1455,132 @@ function BaselineAlert() {
   )
 }
 
-const DIAGRAMS = { 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function drCheck(intervalH, restoreH, rpoH, rtoH) {
+  const [i, r, p, t] = [intervalH, restoreH, rpoH, rtoH].map(Number)
+  if (![i, r, p, t].every(n => Number.isFinite(n) && n >= 0) || i <= 0) return null
+  return { worstLoss: i, meetsRpo: i <= p, meetsRto: r <= t }
+}
+
+const fmtHours = h => {
+  const n = Number(h)
+  if (n < 1) return `${Math.round(n * 60)} min`
+  if (n >= 48 && n % 24 === 0) return `${n / 24} days`
+  return `${Number.isInteger(n) ? n : n.toFixed(1)} h`
+}
+
+const DR_EXAMPLES = [
+  { label: 'Records: nightly backup', v: ['24', '6', '1', '8'] },
+  { label: 'Records: hourly replication', v: ['1', '6', '1', '8'] },
+  { label: 'Booking: weekly backup, slow restore', v: ['168', '30', '0.25', '4'] },
+]
+
+function RpoRtoCheck() {
+  const [v, setV] = useState(DR_EXAMPLES[0].v)
+  const [interval, restore, rpo, rto] = v
+  const r = drCheck(interval, restore, rpo, rto)
+  const set = (k, x) => setV(v.map((o, j) => j === k ? x.replace(/[^0-9.]/g, '') : o))
+  const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
+  const W = 480, H = 130, mid = W / 2
+  const span = r ? Math.max(Number(interval), Number(rpo), Number(restore), Number(rto), 1) : 1
+  const sx = h => (h / span) * (mid - 30)
+  const ok = good => good ? 'var(--success)' : 'var(--error)'
+  const label = r ? `Timeline: last backup ${fmtHours(interval)} before the disaster against an RPO of ${fmtHours(rpo)}; service restored ${fmtHours(restore)} after it against an RTO of ${fmtHours(rto)}. RPO ${r.meetsRpo ? 'met' : 'missed'}, RTO ${r.meetsRto ? 'met' : 'missed'}.` : 'Enter the four values to draw the timeline.'
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div className="m-2col" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px', marginBottom: '10px' }}>
+        <label htmlFor="dr-interval" style={lab}>Hours between backups<input id="dr-interval" inputMode="decimal" value={interval} onChange={e => set(0, e.target.value)} style={field} /></label>
+        <label htmlFor="dr-restore" style={lab}>Hours to restore<input id="dr-restore" inputMode="decimal" value={restore} onChange={e => set(1, e.target.value)} style={field} /></label>
+        <label htmlFor="dr-rpo" style={lab}>RPO target (hours)<input id="dr-rpo" inputMode="decimal" value={rpo} onChange={e => set(2, e.target.value)} style={field} /></label>
+        <label htmlFor="dr-rto" style={lab}>RTO target (hours)<input id="dr-rto" inputMode="decimal" value={rto} onChange={e => set(3, e.target.value)} style={field} /></label>
+      </div>
+      <div role="group" aria-label="Try a system" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {DR_EXAMPLES.map(ex => { const on = ex.v.every((x, j) => x === v[j]); return <button key={ex.label} onClick={() => setV(ex.v)} aria-pressed={on} style={btn(on)}>{ex.label}</button> })}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: '100%', maxWidth: '600px', display: 'block', margin: '0 auto' }}>
+        <line x1="10" y1="60" x2={W - 10} y2="60" stroke="var(--border)" strokeWidth="2" />
+        {r && <>
+          <rect x={mid - sx(Number(interval))} y="48" width={sx(Number(interval))} height="24" fill={ok(r.meetsRpo)} fillOpacity="0.35" />
+          <rect x={mid} y="48" width={sx(Number(restore))} height="24" fill={ok(r.meetsRto)} fillOpacity="0.35" />
+          <line x1={mid - sx(Number(rpo))} y1="38" x2={mid - sx(Number(rpo))} y2="82" stroke="var(--warning)" strokeWidth="2" strokeDasharray="4 3" />
+          <line x1={mid + sx(Number(rto))} y1="38" x2={mid + sx(Number(rto))} y2="82" stroke="var(--warning)" strokeWidth="2" strokeDasharray="4 3" />
+          <text x={mid - sx(Number(rpo))} y="32" textAnchor="middle" fontSize="12" fill="var(--warning)">RPO</text>
+          <text x={mid + sx(Number(rto))} y="32" textAnchor="middle" fontSize="12" fill="var(--warning)">RTO</text>
+          <text x={Math.max(40, mid - sx(Number(interval)))} y="100" textAnchor="middle" fontSize="12" fill="var(--text-secondary)">last backup</text>
+          <text x={Math.min(W - 40, mid + sx(Number(restore)))} y="100" textAnchor="middle" fontSize="12" fill="var(--text-secondary)">restored</text>
+        </>}
+        <line x1={mid} y1="30" x2={mid} y2="90" stroke="var(--error)" strokeWidth="3" />
+        <text x={mid} y="118" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--error)">disaster</text>
+      </svg>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '6px 0 0' }}>Left of the disaster: data lost back to the last backup. Right: time until service is restored. Dashed lines: the targets. Green fits the target; red misses it. Real recovery time also includes noticing the failure and declaring the disaster.</p>
+      <div aria-live="polite" style={{ fontSize: '14px', color: 'var(--text-primary)', lineHeight: 1.6, marginTop: '8px' }}>
+        {r ? (
+          <>
+            <div>Worst-case data loss: <strong>{fmtHours(r.worstLoss)}</strong> (a failure just before the next backup) against an RPO of {fmtHours(rpo)}: <strong style={{ color: ok(r.meetsRpo) }}>{r.meetsRpo ? 'RPO met' : 'RPO missed: back up or replicate more often'}</strong></div>
+            <div>Time to restore: <strong>{fmtHours(restore)}</strong> against an RTO of {fmtHours(rto)}: <strong style={{ color: ok(r.meetsRto) }}>{r.meetsRto ? 'RTO met' : 'RTO missed: a faster method, a standby, or a hotter site is needed'}</strong></div>
+          </>
+        ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter hours between backups (more than 0), restore time, and both targets.</p>}
+      </div>
+    </div>
+  )
+}
+
+export function availabilityCalc(mtbf, mttr, units = 1) {
+  const b = Number(mtbf), r = Number(mttr)
+  if (!Number.isFinite(b) || !Number.isFinite(r) || b <= 0 || r < 0) return null
+  const single = b / (b + r)
+  const a = units === 2 ? 1 - (1 - single) ** 2 : single
+  return { availability: a * 100, downtimeHours: (1 - a) * 8760, failuresPerYear: 8760 / b, single: single * 100 }
+}
+
+const fmtDowntime = h => h * 3600 < 1 ? 'under 1 second' : h >= 1 ? `${h.toFixed(1)} hours` : h * 60 >= 1 ? `${(h * 60).toFixed(0)} minutes` : `${(h * 3600).toFixed(0)} seconds`
+const fmtPct = p => p >= 100 ? '100' : p >= 99.9999 ? '>99.9999' : p >= 99.99 ? p.toFixed(4) : p >= 99.9 ? p.toFixed(3) : p.toFixed(2)
+
+const MTBF_EXAMPLES = [
+  { label: 'Switch, next-day replacement', v: ['50000', '30'] },
+  { label: 'Switch, spare on the shelf', v: ['50000', '2'] },
+  { label: 'Ageing UPS battery', v: ['8760', '48'] },
+]
+
+function MtbfAvailability() {
+  const [v, setV] = useState(MTBF_EXAMPLES[0].v)
+  const [units, setUnits] = useState(1)
+  const [mtbf, mttr] = v
+  const r = availabilityCalc(mtbf, mttr, units)
+  const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px', marginBottom: '10px' }}>
+        <label htmlFor="mtbf-input" style={lab}>MTBF (hours)<input id="mtbf-input" inputMode="decimal" value={mtbf} onChange={e => setV([e.target.value.replace(/[^0-9.]/g, ''), mttr])} style={field} /></label>
+        <label htmlFor="mttr-input" style={lab}>MTTR (hours)<input id="mttr-input" inputMode="decimal" value={mttr} onChange={e => setV([mtbf, e.target.value.replace(/[^0-9.]/g, '')])} style={field} /></label>
+      </div>
+      <div role="group" aria-label="Try an example" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '8px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {MTBF_EXAMPLES.map(ex => { const on = ex.v.every((x, j) => x === v[j]); return <button key={ex.label} onClick={() => setV(ex.v)} aria-pressed={on} style={btn(on)}>{ex.label}</button> })}
+      </div>
+      <div role="group" aria-label="How many units" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Units:</span>
+        <button onClick={() => setUnits(1)} aria-pressed={units === 1} style={btn(units === 1)}>One device</button>
+        <button onClick={() => setUnits(2)} aria-pressed={units === 2} style={btn(units === 2)}>Two in parallel</button>
+      </div>
+      <div aria-live="polite" style={{ fontSize: '14px', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+        {r ? (
+          <>
+            <div>Availability: <strong>{fmtPct(r.availability)}%</strong>{units === 2 ? ` = 1 − (1 − ${fmtPct(r.single)}%)² for two independent units` : ` = ${Number(mtbf).toLocaleString('en-US')} ÷ (${Number(mtbf).toLocaleString('en-US')} + ${Number(mttr).toLocaleString('en-US')})`}</div>
+            <div>Expected downtime: <strong>{fmtDowntime(r.downtimeHours)} a year</strong> on average</div>
+            <div>Failures: about <strong>{r.failuresPerYear < 1 ? `one every ${(1 / r.failuresPerYear).toFixed(1)} years` : `${r.failuresPerYear.toFixed(1)} a year`}</strong> per device{units === 2 ? ', but the service only stops when both are down at once' : ''}</div>
+          </>
+        ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter an MTBF above 0 and an MTTR of 0 or more.</p>}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
