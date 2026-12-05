@@ -20,9 +20,11 @@ import * as practice_2_1 from './ch-2-1-practice'
 import ch_2_2 from './ch-2-2'
 import ch_2_3 from './ch-2-3'
 import ch_2_4 from './ch-2-4'
+import ch_3_1 from './ch-3-1'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
 import * as practice_2_4 from './ch-2-4-practice'
+import * as practice_3_1 from './ch-3-1-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -58,6 +60,16 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_2_2, practice_2_2),
         withPractice(ch_2_3, practice_2_3),
         withPractice(ch_2_4, practice_2_4),
+      ],
+    },
+    {
+      key: '3.0 Network Operations',
+      chapters: [
+        withPractice(ch_3_1, practice_3_1),
+        { id: '3.2', title: 'Network Monitoring Technologies', ready: false },
+        { id: '3.3', title: 'Disaster Recovery Concepts', ready: false },
+        { id: '3.4', title: 'IPv4 and IPv6 Network Services', ready: false },
+        { id: '3.5', title: 'Network Access and Management Methods', ready: false },
       ],
     },
   ],

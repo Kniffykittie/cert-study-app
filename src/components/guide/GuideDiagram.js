@@ -1213,7 +1213,145 @@ function PowerLoad() {
   )
 }
 
-const DIAGRAMS = { 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function uptimeDowntime(pct) {
+  if (pct === '' || pct == null) return null
+  const p = Number(pct)
+  if (!(p >= 0 && p <= 100)) return null
+  const down = 1 - p / 100
+  return { year: down * 365 * 86400, month: down * 30 * 86400, week: down * 7 * 86400 }
+}
+
+export function fmtDuration(sec) {
+  if (sec < 1) return `${(sec * 1000).toFixed(0)} ms`
+  if (sec < 60) return `${sec.toFixed(sec < 10 ? 1 : 0)} s`
+  const m = sec / 60
+  if (m < 60) return `${m.toFixed(m < 10 ? 1 : 0)} min`
+  const h = m / 60
+  if (h < 48) return `${h.toFixed(h < 10 ? 2 : 1)} h`
+  return `${(h / 24).toFixed(2)} days`
+}
+
+function UptimeCalc() {
+  const [text, setText] = useState('99.9')
+  const r = uptimeDowntime(text)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <label htmlFor="uptime-input" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: 'var(--text-primary)', fontSize: '14px', marginBottom: '8px' }}>
+        Availability (%)
+        <input id="uptime-input" inputMode="decimal" value={text} onChange={e => setText(e.target.value.replace(/[^0-9.]/g, ''))} style={{ background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px', width: '100px' }} />
+      </label>
+      <div role="group" aria-label="Try an availability" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Try:</span>
+        {['99', '99.9', '99.95', '99.99', '99.999'].map(v => <button key={v} onClick={() => setText(v)} aria-pressed={text === v} style={btn(text === v)}>{v}%</button>)}
+      </div>
+      <div aria-live="polite" style={{ fontSize: '14px', color: 'var(--text-primary)' }}>
+        {r ? (
+          <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+            {[['Per year', r.year], ['Per 30-day month', r.month], ['Per week', r.week]].map(([k, v]) => (
+              <div key={k} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px' }}>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{k}</div>
+                <div style={{ fontWeight: 700, fontSize: '16px' }}>{fmtDuration(v)}</div>
+              </div>
+            ))}
+          </div>
+        ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter a percentage between 0 and 100.</p>}
+        <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5, margin: '8px 0 0' }}>Allowed downtime = (100% − availability) × the period. Each extra nine allows ten times less.</p>
+      </div>
+    </div>
+  )
+}
+
+export const LAYER_VIEWS = {
+  l1: {
+    label: 'Layer 1',
+    blurb: 'Devices, ports, media, and speeds. No VLANs or addresses.',
+    nodes: [
+      { id: 'CoreSW', x: 235, y: 40, sub: '3560-24PS' }, { id: 'IDF2SW', x: 390, y: 110, sub: '2960' },
+      { id: 'StaffPC2', x: 75, y: 180, sub: 'Fa0/1 · Cat 6 · 100M' }, { id: 'ExamPC2', x: 235, y: 180, sub: 'Fa0/2 · Cat 6 · 100M' }, { id: 'Floor2PC', x: 390, y: 195, sub: 'Fa0/1 · Cat 6 · 100M' },
+    ],
+    links: [
+      { a: 'CoreSW', b: 'StaffPC2', label: '' }, { a: 'CoreSW', b: 'ExamPC2', label: '' },
+      { a: 'CoreSW', b: 'IDF2SW', label: 'Gi0/2–Gi0/1 · fiber 1G' }, { a: 'IDF2SW', b: 'Floor2PC', label: '' },
+    ],
+  },
+  l2: {
+    label: 'Layer 2',
+    blurb: 'VLANs, access ports, and trunks. No cable types or addresses.',
+    nodes: [
+      { id: 'CoreSW', x: 235, y: 40, sub: 'VLANs 10, 20, 50' }, { id: 'IDF2SW', x: 390, y: 110, sub: 'VLANs 10, 20, 50' },
+      { id: 'StaffPC2', x: 75, y: 180, sub: 'access VLAN 10' }, { id: 'ExamPC2', x: 235, y: 180, sub: 'access VLAN 20' }, { id: 'Floor2PC', x: 390, y: 195, sub: 'VLAN 10 + voice 50' },
+    ],
+    links: [
+      { a: 'CoreSW', b: 'StaffPC2', label: '', color: 'var(--accent-blue)' }, { a: 'CoreSW', b: 'ExamPC2', label: '', color: 'var(--success)' },
+      { a: 'CoreSW', b: 'IDF2SW', label: 'trunk 10,20,50', color: 'var(--accent-purple)', wide: true }, { a: 'IDF2SW', b: 'Floor2PC', label: '', color: 'var(--accent-blue)' },
+    ],
+  },
+  l3: {
+    label: 'Layer 3',
+    blurb: 'Subnets, addresses, and the gateway that routes between them. Switch ports and IDF2SW drop out: it doesn\'t route, so it adds no subnet (its management address is just a host entry in IPAM). The voice subnet 10.61.50.0/24 is left off to keep the view small.',
+    groups: [
+      { x: 5, y: 120, w: 310, h: 95, label: '10.61.10.0/24 (VLAN 10)', color: 'var(--accent-blue)' },
+      { x: 318, y: 120, w: 148, h: 95, label: '10.61.20.0/24', color: 'var(--success)' },
+    ],
+    nodes: [
+      { id: 'CoreSW', x: 235, y: 40, sub: 'gateway .10.1 and .20.1' },
+      { id: 'StaffPC2', x: 80, y: 180, sub: '10.61.10.10' }, { id: 'Floor2PC', x: 230, y: 180, sub: '10.61.10.21' }, { id: 'ExamPC2', x: 392, y: 180, sub: '10.61.20.10' },
+    ],
+    links: [
+      { a: 'CoreSW', b: 'StaffPC2', label: '', color: 'var(--accent-blue)' }, { a: 'CoreSW', b: 'Floor2PC', label: '', color: 'var(--accent-blue)' },
+      { a: 'CoreSW', b: 'ExamPC2', label: '', color: 'var(--success)' },
+    ],
+  },
+}
+
+function LayerViews() {
+  const [k, setK] = useState('l1')
+  const v = LAYER_VIEWS[k]
+  const pos = id => v.nodes.find(n => n.id === id)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer' })
+  const aria = `${v.label} view of the North clinic. ${v.blurb} ` + v.nodes.map(n => `${n.id}: ${n.sub}.`).join(' ') + ' ' + v.links.filter(l => l.label).map(l => `${l.a} to ${l.b}: ${l.label}.`).join(' ')
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Choose a layer" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {Object.entries(LAYER_VIEWS).map(([key, val]) => <button key={key} onClick={() => setK(key)} aria-pressed={k === key} style={btn(k === key)}>{val.label}</button>)}
+      </div>
+      <svg viewBox="0 0 470 235" role="img" aria-label={aria} style={{ width: '100%', maxWidth: '560px', display: 'block', margin: '0 auto' }}>
+        {(v.groups || []).map(g => (
+          <g key={g.label}>
+            <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="14" fill={g.color} fillOpacity="0.1" stroke={g.color} strokeDasharray="5 4" />
+            <text x={g.x + 10} y={g.y + 16} fontSize="12" fontWeight="700" fill={g.color}>{g.label}</text>
+          </g>
+        ))}
+        {v.links.map(l => {
+          const A = pos(l.a), B = pos(l.b)
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2
+          return (
+            <g key={l.a + l.b}>
+              <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={l.color || 'var(--text-secondary)'} strokeWidth={l.wide ? 5 : 2.5} />
+              {l.label && <text x={mx + (B.x >= A.x ? 6 : -6)} y={my - 4} textAnchor={B.x >= A.x ? 'start' : 'end'} fontSize="12" fill="var(--text-primary)">{l.label}</text>}
+            </g>
+          )
+        })}
+        {v.nodes.map(n => (
+          <g key={n.id}>
+            <rect x={n.x - 68} y={n.y - 16} width="136" height="32" rx="7" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
+            <text x={n.x} y={n.y - 1} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text-primary)">{n.id}</text>
+            <text x={n.x} y={n.y + 12} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">{n.sub.length > 22 ? '' : n.sub}</text>
+          </g>
+        ))}
+      </svg>
+      <div aria-live="polite" style={{ marginTop: '8px', fontSize: '14px', color: 'var(--text-primary)', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 6px' }}><strong>{v.label}:</strong> {v.blurb}</p>
+        <ul style={{ margin: 0, paddingLeft: '18px', color: 'var(--text-secondary)' }}>
+          {v.nodes.filter(n => n.sub.length > 22).map(n => <li key={n.id}>{n.id}: {n.sub}</li>)}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

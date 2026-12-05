@@ -1826,6 +1826,108 @@ const GLOSSARY = {
     does: `Makes the room safe for firefighters or in an electrical emergency. It's often covered so nobody presses it by accident.`,
     example: `A firefighter presses the EPO before entering the smoke-filled MDF.`,
   },
+  'physical-diagram': {
+    term: `Physical diagram`,
+    def: `A drawing of where network equipment actually is and how it's cabled: buildings, rooms, racks, cable runs, and ports.`,
+    does: `Helps technicians find devices, trace cables, and plan installation work.`,
+    example: `A floor plan showing IDF-2 in the second-floor storeroom with cable runs to each consulting room.`,
+  },
+  'logical-diagram': {
+    term: `Logical diagram`,
+    def: `A drawing of how traffic flows through the network: subnets, VLANs, routers, gateways, firewalls, and tunnels, regardless of physical location.`,
+    does: `Helps engineers understand reachability and plan addressing and security.`,
+    example: `A diagram showing VLAN 10 (10.61.10.0/24) and VLAN 20 joined by CoreSW's SVIs.`,
+  },
+  'rack-diagram': {
+    term: `Rack diagram (rack elevation)`,
+    def: `A drawing of a rack showing each device in its exact U position, plus patch panels, cable managers, PDUs, and the UPS.`,
+    does: `Lets people plan space, power, and airflow, and find a device remotely by position.`,
+    example: `"IDF2SW is at U5, below patch panel 2A at U6."`,
+  },
+  'cable-map': {
+    term: `Cable map`,
+    def: `A record of each cable: its label, what's at each end, type, length, and test results.`,
+    does: `Turns "this jack is dead" into a specific patch panel port and switch port to check.`,
+    example: `Room 214 jack 1 → panel 2A-07 → IDF2SW Fa0/7, Cat 6, 38 m, passed.`,
+  },
+  'asset-inventory': {
+    term: `Asset inventory`,
+    def: `The list of an organisation's IT assets with hardware, software, licensing, and warranty/support details.`,
+    does: `Supports audits, budgeting, vulnerability checks, and fast replacements.`,
+    example: `Filtering the inventory finds every switch of one model running an affected software version.`,
+  },
+  'ipam': {
+    term: `IPAM (IP address management)`,
+    def: `Tracking and planning every subnet and IP address an organisation uses, often with a tool tied to DHCP and DNS.`,
+    does: `Prevents duplicate addresses and overlapping subnets, warns when subnets fill, and keeps assignment history.`,
+    example: `The IPAM record shows 10.61.10.1–.20 for static devices and .21 upward for DHCP.`,
+  },
+  'sla': {
+    term: `SLA (service-level agreement)`,
+    def: `A written agreement defining a service's measurable levels, such as uptime and response and resolution times, and the remedies if they're missed.`,
+    does: `Sets expectations with providers and priorities for support teams; shapes redundancy decisions.`,
+    example: `An ISP promises 99.9% monthly uptime and a service credit if it falls short.`,
+  },
+  'site-survey': {
+    term: `Wireless site survey`,
+    def: `Measuring or predicting how Wi-Fi signals behave in a building: predictive (modelled), passive (listening), or active (connected and testing).`,
+    does: `Places APs and chooses channels and power so coverage and performance meet requirements.`,
+    example: `A passive survey finds a weak spot behind the X-ray room wall.`,
+  },
+  'heat-map': {
+    term: `Heat map`,
+    def: `A colour overlay on a floor plan showing a Wi-Fi measurement, such as signal strength in dBm, at every point.`,
+    does: `Makes coverage gaps, overlap, and interference easy to see.`,
+    example: `Room 218 shows red at −78 dBm until an AP is moved.`,
+  },
+  'eol': {
+    term: `EOL (end of life)`,
+    def: `The vendor milestone at which a product stops being made, sold, or developed.`,
+    does: `Signals that replacement should be planned; support usually continues for a while after.`,
+    example: `A switch model is announced EOL, with end of support three years later.`,
+  },
+  'eos': {
+    term: `EOS (end of support)`,
+    def: `The vendor milestone after which a product gets no more software fixes, security patches, technical support, or hardware replacements.`,
+    does: `Leaves the device permanently vulnerable and unsupported; replace equipment before this date.`,
+    example: `The old SW1 reaches EOS in spring, so its replacement is budgeted in January.`,
+  },
+  'firmware': {
+    term: `Firmware`,
+    def: `Low-level software stored in hardware, such as a device's boot code or an AP's or network card's internal software.`,
+    does: `Needs updating like any software to fix bugs and vulnerabilities, following the same test-and-change process.`,
+    example: `An AP firmware update fixes a roaming bug.`,
+  },
+  'decommissioning': {
+    term: `Decommissioning`,
+    def: `The controlled removal of a device from service: final backup, data erasure or sanitisation, removal from every system, and proper disposal.`,
+    does: `Prevents leaked secrets and stale records when equipment is retired.`,
+    example: `The old switch's configuration is erased and it's removed from IPAM, monitoring, and the inventory before recycling.`,
+  },
+  'change-management': {
+    term: `Change management`,
+    def: `The process that makes network changes deliberate: request, risk assessment, plan with backout, approval, scheduling, implementation, verification, and documentation.`,
+    does: `Reduces outages caused by changes and keeps a record of who changed what and why.`,
+    example: `Adding VLAN 70 goes through a ticket, CAB approval, and a Sunday maintenance window.`,
+  },
+  'backout-plan': {
+    term: `Backout plan`,
+    def: `The written steps for undoing a change if it fails, prepared before the change is made.`,
+    does: `Lets a failed change be reversed quickly and calmly.`,
+    example: `"If Floor2PC can't reach its gateway, restore the trunk's allowed list to 10,20,50."`,
+  },
+  'config-management': {
+    term: `Configuration management`,
+    def: `Tracking each device's production, backup, and approved (golden) configurations.`,
+    does: `Lets you restore after failures, standardise new devices, and detect drift.`,
+    example: `Nightly backups plus a monthly comparison of every switch with the golden template.`,
+  },
+  'golden-config': {
+    term: `Golden (baseline) configuration`,
+    def: `The approved, known-good standard configuration or template for a type of device.`,
+    does: `Builds new devices consistently and is the reference production configurations are audited against.`,
+    example: `Every access switch must have the banner, timeouts, syslog, and BPDU guard from the golden template.`,
+  },
 }
 
 export default GLOSSARY
