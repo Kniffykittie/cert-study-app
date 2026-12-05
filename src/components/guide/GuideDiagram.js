@@ -922,7 +922,117 @@ function RouteLookup() {
   )
 }
 
-const DIAGRAMS = { 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const STP_SWITCHES = [
+  { id: 'SW1', mac: '0000.0c11.1111', x: 210, y: 46 },
+  { id: 'SW2', mac: '0000.0c22.2222', x: 70, y: 220 },
+  { id: 'SW3', mac: '0000.0c33.3333', x: 350, y: 220 },
+]
+const STP_LINKS = [
+  { a: 'SW1', pa: 'G0/1', b: 'SW2', pb: 'G0/1' },
+  { a: 'SW1', pa: 'G0/2', b: 'SW3', pb: 'G0/1' },
+  { a: 'SW2', pa: 'G0/2', b: 'SW3', pb: 'G0/2' },
+]
+
+export function stpElect(rootId, slowLink) {
+  const prio = id => (id === rootId ? 4096 : 32768) + 1
+  const bid = id => [prio(id), STP_SWITCHES.find(s => s.id === id).mac]
+  const cmp = (x, y) => (x[0] - y[0]) || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0)
+  const links = STP_LINKS.map((l, i) => ({ ...l, cost: i === slowLink ? 19 : 4 }))
+  const root = STP_SWITCHES.map(s => s.id).sort((p, q) => cmp(bid(p), bid(q)))[0]
+  const dist = { [root]: 0 }
+  for (let k = 0; k < 3; k++) for (const l of links) for (const [u, v] of [[l.a, l.b], [l.b, l.a]]) if (dist[u] !== undefined && (dist[v] === undefined || dist[u] + l.cost < dist[v])) dist[v] = dist[u] + l.cost
+  const rootPort = {}
+  for (const sw of STP_SWITCHES.map(s => s.id).filter(id => id !== root)) {
+    const cands = links.filter(l => l.a === sw || l.b === sw).map(l => {
+      const nb = l.a === sw ? l.b : l.a
+      return { l, nb, total: l.cost + dist[nb], nbPort: l.a === sw ? l.pb : l.pa, myPort: l.a === sw ? l.pa : l.pb }
+    }).sort((p, q) => (p.total - q.total) || cmp(bid(p.nb), bid(q.nb)) || (p.nbPort < q.nbPort ? -1 : 1))
+    rootPort[sw] = cands[0]
+  }
+  const roles = {}
+  for (const l of links) {
+    const des = dist[l.a] < dist[l.b] ? l.a : dist[l.b] < dist[l.a] ? l.b : (cmp(bid(l.a), bid(l.b)) < 0 ? l.a : l.b)
+    for (const [sw, port] of [[l.a, l.pa], [l.b, l.pb]]) {
+      const key = `${sw} ${port}`
+      if (rootPort[sw] && rootPort[sw].myPort === port) roles[key] = 'root'
+      else if (sw === des) roles[key] = 'designated'
+      else roles[key] = 'blocked'
+    }
+  }
+  const blocked = Object.entries(roles).filter(([, r]) => r === 'blocked').map(([k]) => k)
+  return { root, dist, rootPort, roles, blocked, links, bid }
+}
+
+function StpElection() {
+  const [root, setRoot] = useState('SW1')
+  const [slow, setSlow] = useState(-1)
+  const r = stpElect(root, slow)
+  const pos = id => STP_SWITCHES.find(s => s.id === id)
+  const roleStyle = { root: { t: 'RP', c: 'var(--accent-blue)' }, designated: { t: 'DP', c: 'var(--success)' }, blocked: { t: 'BLK', c: 'var(--error)' } }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const label = `Spanning tree on three switches in a triangle. Root bridge ${r.root}. ` + r.links.map(l => `Link ${l.a} ${l.pa} to ${l.b} ${l.pb}, cost ${l.cost}: ${l.a} side ${r.roles[`${l.a} ${l.pa}`]}, ${l.b} side ${r.roles[`${l.b} ${l.pb}`]}.`).join(' ')
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Choose the root bridge" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '8px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Priority 4096 (root) on:</span>
+        {STP_SWITCHES.map(s => <button key={s.id} onClick={() => setRoot(s.id)} aria-pressed={root === s.id} style={btn(root === s.id)}>{s.id}</button>)}
+      </div>
+      <div role="group" aria-label="Slow one link to 100 Mbps" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>100 Mbps link (cost 19):</span>
+        <button onClick={() => setSlow(-1)} aria-pressed={slow === -1} style={btn(slow === -1)}>None</button>
+        {STP_LINKS.map((l, i) => <button key={i} onClick={() => setSlow(i)} aria-pressed={slow === i} style={btn(slow === i)}>{l.a}–{l.b}</button>)}
+      </div>
+      <svg viewBox="0 0 420 270" role="img" aria-label={label} style={{ width: '100%', maxWidth: '460px', display: 'block', margin: '0 auto' }}>
+        {r.links.map((l, i) => {
+          const A = pos(l.a), B = pos(l.b)
+          const isBlocked = r.roles[`${l.a} ${l.pa}`] === 'blocked' || r.roles[`${l.b} ${l.pb}`] === 'blocked'
+          const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }
+          const tag = (sw, port, P, Q) => {
+            const rs = roleStyle[r.roles[`${sw} ${port}`]]
+            const x = P.x + (Q.x - P.x) * 0.27, y = P.y + (Q.y - P.y) * 0.27
+            return (
+              <g key={sw + port}>
+                <rect x={x - 22} y={y - 11} width="44" height="22" rx="6" fill="var(--surface)" stroke={rs.c} />
+                <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fontWeight="700" fill={rs.c}>{rs.t}</text>
+              </g>
+            )
+          }
+          return (
+            <g key={i}>
+              <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={isBlocked ? 'var(--error)' : 'var(--text-secondary)'} strokeWidth={l.cost === 19 ? 2 : 4} strokeDasharray={isBlocked ? '6 6' : undefined} />
+              <text x={mid.x} y={mid.y + (i === 2 ? 22 : -8)} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">cost {l.cost}</text>
+              {tag(l.a, l.pa, A, B)}
+              {tag(l.b, l.pb, B, A)}
+            </g>
+          )
+        })}
+        {STP_SWITCHES.map(s => (
+          <g key={s.id}>
+            <rect x={s.x - 34} y={s.y - 20} width="68" height="40" rx="8" fill={s.id === r.root ? 'var(--accent-purple)' : 'var(--surface)'} stroke="var(--border)" />
+            <text x={s.x} y={s.y - 2} textAnchor="middle" fontSize="14" fontWeight="800" fill={s.id === r.root ? '#111' : 'var(--text-primary)'}>{s.id}</text>
+            <text x={s.x} y={s.y + 13} textAnchor="middle" fontSize="12" fill={s.id === r.root ? '#111' : 'var(--text-secondary)'}>{s.id === r.root ? 'ROOT' : `cost ${r.dist[s.id]}`}</text>
+          </g>
+        ))}
+      </svg>
+      <div aria-live="polite" style={{ marginTop: '8px' }}>
+        {STP_SWITCHES.map(s => {
+          const [p, mac] = r.bid(s.id)
+          const rp = r.rootPort[s.id]
+          return (
+            <div key={s.id} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '6px 0', borderBottom: '1px solid var(--border)', fontSize: '14px', color: 'var(--text-primary)' }}>
+              <strong style={{ minWidth: '40px' }}>{s.id}</strong>
+              <span style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }}>bridge ID {p}.{mac}</span>
+              <span>{s.id === r.root ? 'Root bridge: lowest bridge ID' : `Root port ${rp.myPort} (path cost ${rp.total} via ${rp.nb})`}</span>
+            </div>
+          )
+        })}
+        <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5, margin: '8px 0 0' }}>{`RP = root port, DP = designated port (forwarding), BLK = alternate port, blocking. Blocked: ${r.blocked.join(', ')}. Priorities are shown with the VLAN number (1) added, as Cisco switches do.`}</p>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

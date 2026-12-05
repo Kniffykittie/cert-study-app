@@ -1514,6 +1514,96 @@ const GLOSSARY = {
     does: `Tells the router which address bits to compare. Subtract each mask octet from 255 to get it.`,
     example: `Mask 255.255.255.252 → wildcard 0.0.0.3; network 172.16.1.0 0.0.0.3 matches 172.16.1.0 to 172.16.1.3.`,
   },
+  'vlan-database': {
+    term: 'VLAN database',
+    def: `The list of VLANs a switch knows about (ID, name, status), stored on Cisco switches in a file called vlan.dat in flash memory rather than in the running configuration.`,
+    does: `A port can only forward traffic for a VLAN that exists in the database; deleting a VLAN makes its ports inactive.`,
+    example: `show vlan brief lists VLAN 1 (default), 10 Staff, 20 Exam, and 30 Lab, with the access ports in each.`,
+  },
+  'access-port': {
+    term: 'Access port',
+    def: `A switch port that belongs to one VLAN and sends and receives ordinary untagged frames, usually for an end device such as a PC or printer.`,
+    does: `Puts whatever is plugged in into its VLAN without the device knowing VLANs exist.`,
+    example: `switchport mode access and switchport access vlan 20 put ExamPC's port in the Exam VLAN.`,
+  },
+  svi: {
+    term: 'SVI (switch virtual interface)',
+    def: `A virtual layer 3 interface on a switch for one VLAN (interface vlan 10), with its own IP address.`,
+    does: `On a layer 3 switch, SVIs act as each VLAN's default gateway and route between VLANs inside the switch. On a layer 2 switch, one SVI gives the switch a management address.`,
+    example: `interface vlan 10 with ip address 10.60.10.1 is the Staff VLAN's gateway on the core switch.`,
+  },
+  'native-vlan': {
+    term: 'Native VLAN',
+    def: `The one VLAN whose frames cross an 802.1Q trunk without a tag. It's VLAN 1 by default and must match on both ends of the trunk.`,
+    does: `Handles untagged frames on a trunk. A mismatch leaks traffic between VLANs, and leaving it on VLAN 1 helps VLAN-hopping attacks, so it's usually moved to an unused VLAN.`,
+    example: `switchport trunk native vlan 999 on both switches moves untagged trunk traffic to an empty VLAN.`,
+  },
+  'voice-vlan': {
+    term: 'Voice VLAN',
+    def: `A second VLAN on an access port for an IP phone: the phone tags its voice traffic with the voice VLAN, while the PC plugged into the phone sends untagged frames in the access VLAN.`,
+    does: `Separates voice from data on one cable so voice can get its own subnet and QoS priority.`,
+    example: `switchport access vlan 10 and switchport voice vlan 50 on the same port: the PC lands in VLAN 10, the phone in VLAN 50.`,
+  },
+  'link-aggregation': {
+    term: 'Link aggregation (LACP, EtherChannel, port channel)',
+    def: `Combining several physical links between two devices into one logical link. LACP (IEEE 802.3ad, now 802.1AX) is the standard negotiation protocol; Cisco calls the result an EtherChannel.`,
+    does: `Adds bandwidth and redundancy: traffic is spread across the members, a failed member just reduces capacity, and spanning tree sees one link, so nothing is blocked.`,
+    example: `Two 1 Gbps links between floor switches become Port-channel 1, a 2 Gbps logical trunk.`,
+  },
+  autonegotiation: {
+    term: 'Autonegotiation',
+    def: `The process two Ethernet ports use to agree on the fastest speed and duplex both support.`,
+    does: `Works when both ends negotiate. If one end is set by hand and the other negotiates, the negotiating end can guess the wrong duplex, causing a duplex mismatch.`,
+    example: `A PC and switch port both on auto settle on 1000 Mbps full duplex.`,
+  },
+  stp: {
+    term: 'STP (Spanning Tree Protocol)',
+    def: `The protocol (IEEE 802.1D) switches use to find redundant paths in a layer 2 network and block just enough ports to leave one loop-free path between any two points.`,
+    does: `Prevents broadcast storms and MAC table instability, and unblocks a backup port when an active link fails.`,
+    example: `Two cables between BldgSW and BldgSW2 form a loop, so STP blocks one of the ports.`,
+  },
+  'root-bridge': {
+    term: 'Root bridge',
+    def: `The switch at the center of a spanning tree, elected as the one with the lowest bridge ID: priority (default 32768, plus the VLAN number) first, then MAC address.`,
+    does: `Every other switch picks its best path toward the root. On each redundant link, the end farther from the root (higher path cost, or the higher bridge ID on a tie) is blocked.`,
+    example: `Setting BldgSW's priority to 4096 guarantees it wins the election.`,
+  },
+  bpdu: {
+    term: 'BPDU (bridge protocol data unit)',
+    def: `The messages switches exchange to run spanning tree, carrying the sender's bridge ID, the root's ID, and the cost to reach the root.`,
+    does: `Lets switches elect a root, choose port roles, and notice changes. A port that suddenly receives BPDUs has another switch behind it.`,
+    example: `Every 2 seconds the root sends BPDUs out its ports, and the other switches relay them.`,
+  },
+  rstp: {
+    term: 'RSTP (Rapid Spanning Tree Protocol)',
+    def: `The faster version of spanning tree (IEEE 802.1w), which moves ports to forwarding in about a second instead of 30 to 50 seconds.`,
+    does: `Keeps the same loop-free result but recovers from failures much faster, using alternate ports kept ready as backups.`,
+    example: `After spanning-tree mode rapid-pvst, losing one inter-switch link costs a ping or two instead of half a minute.`,
+  },
+  portfast: {
+    term: 'PortFast and BPDU guard',
+    def: `PortFast makes an access port forward immediately instead of waiting through spanning tree's listening and learning states; BPDU guard shuts that port down (err-disabled) if a BPDU ever arrives on it.`,
+    does: `Lets PCs connect at once while protecting the network if someone plugs a switch into a desk port.`,
+    example: `A visitor plugs a small switch into a PortFast port with BPDU guard; the port goes err-disabled instead of risking a loop.`,
+  },
+  'broadcast-storm': {
+    term: 'Broadcast storm',
+    def: `What happens when a layer 2 loop exists: broadcast frames circle forever (Ethernet frames have no TTL) and multiply until the links and switches are overwhelmed.`,
+    does: `Can take down a whole network in seconds, which is why spanning tree exists.`,
+    example: `Someone connects two wall ports with one cable and the floor's network stops responding.`,
+  },
+  'jumbo-frame': {
+    term: 'Jumbo frame',
+    def: `An Ethernet frame with a payload larger than the standard 1,500-byte MTU, typically up to 9,000 bytes.`,
+    does: `Cuts the number of frames and headers for big transfers (storage, backups, VXLAN overlays), but every device on the path must support the same larger MTU or the frames are dropped.`,
+    example: `The storage network between the servers and the SAN is set to MTU 9000 end to end.`,
+  },
+  'vlan-hopping': {
+    term: 'VLAN hopping',
+    def: `An attack that gets traffic into a VLAN the attacker isn't allowed on, either by tricking a switch into forming a trunk or by double tagging frames using the native VLAN.`,
+    does: `Is prevented by turning off trunk negotiation on access ports and by moving the native VLAN to an unused VLAN.`,
+    example: `An attacker in native VLAN 1 sends a frame with two tags; the first is stripped and the second carries it into VLAN 20.`,
+  },
 }
 
 export default GLOSSARY
