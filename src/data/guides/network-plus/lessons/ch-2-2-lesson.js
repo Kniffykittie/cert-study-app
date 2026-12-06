@@ -5,33 +5,33 @@
 // visual: { kind: 'stage', stage } draws nodes and links; { kind: 'card', heading } shows bullets.
 // show is merged beat by beat within a scene, except packets (per beat). Keys: colors {node: css var}, badges {node: text}, subs {node: second line under a PC},
 // ports [{ link, at, text, tone }], blocked [linkId], down [linkId], hidden [nodeId], table { title, head, rows },
-// legend (text under the stage); links may set labelAt (0–1 along the link); nodes may set subSide: 'right', bullets [text], packets [{ path [nodeIds], label, color, delay, stop (0–1: stop part-way along the last hop) }].
+// callouts [{ at, text ('\n' for 2 lines), side above|below|left|right, delay }] and flash [nodeIds] are per beat; legend (text under the stage); links may set labelAt (0–1 along the link); nodes may set subSide: 'right' | 'below-right', ports [{ link, at, text, tone, flip (put the pill on the other side of the link) }], a stage may set padLeft (extra room on the left for callouts), bullets [text], packets [{ path [nodeIds], label, color, delay, stop (0–1: stop part-way along the last hop) }].
 
 const SWITCH_LAN = {
   nodes: [
-    { id: 'SW', type: 'switch', x: 300, y: 80, label: 'Switch' },
-    { id: 'A', type: 'pc', x: 90, y: 250, label: 'PC A' },
-    { id: 'B', type: 'pc', x: 230, y: 250, label: 'PC B' },
-    { id: 'C', type: 'pc', x: 370, y: 250, label: 'PC C' },
-    { id: 'D', type: 'pc', x: 510, y: 250, label: 'PC D' },
+    { id: 'SW', type: 'switch', x: 300, y: 120, label: 'Switch', wide: 380 },
+    { id: 'A', type: 'pc', x: 90, y: 290, label: 'PC A' },
+    { id: 'B', type: 'pc', x: 230, y: 290, label: 'PC B' },
+    { id: 'C', type: 'pc', x: 370, y: 290, label: 'PC C' },
+    { id: 'D', type: 'pc', x: 510, y: 290, label: 'PC D' },
   ],
   links: [
-    { id: 'la', a: 'SW', b: 'A', label: 'port 1', labelAt: 0.72 },
-    { id: 'lb', a: 'SW', b: 'B', label: 'port 2', labelAt: 0.72 },
-    { id: 'lc', a: 'SW', b: 'C', label: 'port 3', labelAt: 0.72 },
-    { id: 'ld', a: 'SW', b: 'D', label: 'port 4', labelAt: 0.72 },
+    { id: 'la', a: 'SW', b: 'A', aPort: -150, aPortLabel: '1' },
+    { id: 'lb', a: 'SW', b: 'B', aPort: -50, aPortLabel: '2' },
+    { id: 'lc', a: 'SW', b: 'C', aPort: 50, aPortLabel: '3' },
+    { id: 'ld', a: 'SW', b: 'D', aPort: 150, aPortLabel: '4' },
   ],
 }
 
 const TWO_SWITCHES = {
   nodes: [
-    { id: 'SW1', type: 'switch', x: 160, y: 80, label: 'SW1' },
-    { id: 'SW2', type: 'switch', x: 440, y: 80, label: 'SW2' },
-    { id: 'A', type: 'pc', x: 60, y: 250, label: 'Staff A' },
-    { id: 'C', type: 'pc', x: 165, y: 270, label: 'Exam C' },
-    { id: 'E', type: 'pc', x: 270, y: 250, label: 'Attacker' },
-    { id: 'B', type: 'pc', x: 385, y: 270, label: 'Staff B' },
-    { id: 'D', type: 'pc', x: 530, y: 250, label: 'Exam D' },
+    { id: 'SW1', type: 'switch', x: 160, y: 110, label: 'SW1' },
+    { id: 'SW2', type: 'switch', x: 440, y: 110, label: 'SW2' },
+    { id: 'A', type: 'pc', x: 60, y: 265, label: 'Staff A' },
+    { id: 'C', type: 'pc', x: 165, y: 285, label: 'Exam C' },
+    { id: 'E', type: 'pc', x: 270, y: 265, label: 'Attacker' },
+    { id: 'B', type: 'pc', x: 385, y: 285, label: 'Staff B' },
+    { id: 'D', type: 'pc', x: 530, y: 265, label: 'Exam D' },
   ],
   links: [
     { id: 'trunk', a: 'SW1', b: 'SW2', label: 'trunk', thick: true },
@@ -44,11 +44,12 @@ const TWO_SWITCHES = {
 }
 
 const TRIANGLE = {
+  padLeft: 130,
   nodes: [
     { id: 'SW1', type: 'switch', x: 300, y: 60, label: 'SW1', sub: 'ID 32769 · …:01', subSide: 'right' },
-    { id: 'SW2', type: 'switch', x: 130, y: 220, label: 'SW2', sub: 'ID 32769 · …:02' },
+    { id: 'SW2', type: 'switch', x: 130, y: 220, label: 'SW2', sub: 'ID 32769 · …:02', subSide: 'below-right' },
     { id: 'SW3', type: 'switch', x: 470, y: 220, label: 'SW3', sub: 'ID 32769 · …:03' },
-    { id: 'PC', type: 'pc', x: 300, y: 320, label: 'PC' },
+    { id: 'PC', type: 'pc', x: 130, y: 322, label: 'PC' },
   ],
   links: [
     { id: 'l12', a: 'SW1', b: 'SW2' },
@@ -65,8 +66,8 @@ const BAD = 'var(--error)'
 const STP_LEGEND = 'Every link: 1 Gbps, cost 4 · DP = designated port (forwards) · RP = root port (forwards) · BLOCK = blocked port'
 
 const ELECTED = [
-  { link: 'l12', at: 'SW1', text: 'DP' }, { link: 'l13', at: 'SW1', text: 'DP' },
-  { link: 'l12', at: 'SW2', text: 'RP' }, { link: 'l13', at: 'SW3', text: 'RP' },
+  { link: 'l12', at: 'SW1', text: 'DP', flip: true }, { link: 'l13', at: 'SW1', text: 'DP' },
+  { link: 'l12', at: 'SW2', text: 'RP', flip: true }, { link: 'l13', at: 'SW3', text: 'RP' },
   { link: 'l23', at: 'SW2', text: 'DP' }, { link: 'l23', at: 'SW3', text: 'BLOCK', tone: 'error' },
 ]
 
@@ -97,7 +98,7 @@ const LESSON_2_2 = {
       id: 'intro',
       title: 'What this lesson covers',
       page: 'switching-basics',
-      visual: { kind: 'card', heading: 'In this lesson' },
+      visual: { kind: 'card', heading: 'In this lesson', icon: '🔀' },
       beats: [
         { say: 'Every desk, phone, and printer in a building plugs into a switch. So many exam questions are really switch problems: something\'s broken, and you pick the setting that fixes it.', show: { bullets: [] } },
         { say: 'First, we\'ll watch a switch make its decisions, frame by frame: how it learns where every device is.', show: { bullets: ['How a switch learns and forwards'] } },
@@ -112,12 +113,12 @@ const LESSON_2_2 = {
       visual: { kind: 'stage', stage: SWITCH_LAN },
       beats: [
         { say: 'Here\'s one switch with four computers, on ports one to four. Next to it is the switch\'s MAC address table: its list of which device lives on which port. The switch has just been turned on, so the table is empty.', show: { table: { title: 'MAC address table', head: ['MAC', 'Port'], rows: [] } } },
-        { say: 'PC A sends a frame to PC C. As it arrives on port one, the switch reads the source address and writes it down: A lives on port one. That\'s called learning, and it always uses the source address.', show: { table: { title: 'MAC address table', head: ['MAC', 'Port'], rows: [['A', 'port 1']] }, packets: [{ path: ['A', 'SW'], label: 'to C' }] } },
-        { say: 'Now the destination. C isn\'t in the table yet, so the switch does the only safe thing: it floods. A copy goes out every port except the one it came in on.', show: { packets: [{ path: ['SW', 'B'] }, { path: ['SW', 'C'] }, { path: ['SW', 'D'] }] } },
-        { say: 'B and D see the frame isn\'t for them, and throw it away. C keeps it.', show: {} },
-        { say: 'C replies to A. The reply arrives on port three, so the switch writes down: C lives on port three.', show: { table: { title: 'MAC address table', head: ['MAC', 'Port'], rows: [['A', 'port 1'], ['C', 'port 3']] }, packets: [{ path: ['C', 'SW'], label: 'to A' }] } },
-        { say: 'This time the switch knows exactly where A is. The reply goes out one port, and nobody else sees it.', show: { packets: [{ path: ['SW', 'A'], label: 'to A' }] } },
-        { say: 'That\'s the whole job. Learn from the source. Forward by the destination. Flood when unsure.', show: {} },
+        { say: 'PC A sends a frame to PC C. As it arrives on port one, the switch reads the source address and writes it down: A lives on port one. That\'s called learning, and it always uses the source address.', show: { flash: ['SW'], callouts: [{ at: 'SW', text: 'Learned: A is on port 1', delay: 0.9 }], table: { title: 'MAC address table', head: ['MAC', 'Port'], rows: [['A', 'port 1']] }, packets: [{ path: ['A', 'SW'], label: 'to C' }] } },
+        { say: 'Now the destination. C isn\'t in the table yet, so the switch does the only safe thing: it floods. A copy goes out every port except the one it came in on.', show: { flash: ['SW'], callouts: [{ at: 'SW', text: 'C? Not in my table.\nFlood it!' }], packets: [{ path: ['SW', 'B'] }, { path: ['SW', 'C'] }, { path: ['SW', 'D'] }] } },
+        { say: 'B and D see the frame isn\'t for them, and throw it away. C keeps it.', show: { callouts: [{ at: 'B', text: 'Not for me' }, { at: 'C', text: 'For me!' }, { at: 'D', text: 'Not for me' }] } },
+        { say: 'C replies to A. The reply arrives on port three, so the switch writes down: C lives on port three.', show: { flash: ['SW'], callouts: [{ at: 'SW', text: 'Learned: C is on port 3', delay: 0.9 }], table: { title: 'MAC address table', head: ['MAC', 'Port'], rows: [['A', 'port 1'], ['C', 'port 3']] }, packets: [{ path: ['C', 'SW'], label: 'to A' }] } },
+        { say: 'This time the switch knows exactly where A is. The reply goes out one port, and nobody else sees it.', show: { callouts: [{ at: 'SW', text: 'I know A: port 1 only' }], packets: [{ path: ['SW', 'A'], label: 'to A' }] } },
+        { say: 'That\'s the whole job. Learn from the source. Forward by the destination. Flood when unsure.', show: { callouts: [{ at: 'SW', text: 'Learn · Forward · Flood' }] } },
         { say: 'One more thing to notice. Broadcasts, like an ARP request asking "who has this IP address?", are always flooded, so every device hears them. Keep that in mind: it\'s why we split networks up.', show: { packets: [{ path: ['A', 'SW'], label: 'broadcast' }, { path: ['SW', 'B'], delay: 0.8 }, { path: ['SW', 'C'], delay: 0.8 }, { path: ['SW', 'D'], delay: 0.8 }] } },
       ],
     },
@@ -148,9 +149,9 @@ const LESSON_2_2 = {
       visual: { kind: 'stage', stage: SWITCH_LAN },
       beats: [
         { say: 'Same switch. Now we split it in two using VLANs. A VLAN, a virtual LAN, is a separate network inside a switch. A and B are staff computers in VLAN ten. C and D are exam-room computers in VLAN twenty. Watch the labels on their ports.', show: { colors: { A: STAFF, B: STAFF, C: EXAM, D: EXAM }, subs: { A: 'VLAN 10', B: 'VLAN 10', C: 'VLAN 20', D: 'VLAN 20' } } },
-        { say: 'A sends a broadcast. Watch where it goes. It reaches B, and stops. C and D never see it. Each VLAN is its own broadcast domain: its own separate network, normally with its own IP subnet.', show: { packets: [{ path: ['A', 'SW'], label: 'broadcast', color: STAFF }, { path: ['SW', 'B'], color: STAFF, delay: 0.8 }] } },
+        { say: 'A sends a broadcast. Watch where it goes. It reaches B, and stops. C and D never see it. Each VLAN is its own broadcast domain: its own separate network, normally with its own IP subnet.', show: { callouts: [{ at: 'SW', text: 'VLAN 10 only', delay: 0.8 }], packets: [{ path: ['A', 'SW'], label: 'broadcast', color: STAFF }, { path: ['SW', 'B'], color: STAFF, delay: 0.8 }] } },
         { say: 'Here\'s the clever part. The computers don\'t know VLANs exist. The switch decides by port. Port three is set to VLAN twenty. A port that belongs to just one VLAN like this is called an access port. So whatever you plug into port three joins the exam VLAN. Moving a desk to another VLAN is one command, not a new cable.', show: { subs: { C: 'access: VLAN 20' } } },
-        { say: 'To get from VLAN ten to VLAN twenty, traffic has to be routed, just like router on a stick in chapter two point one. A router can do it, or a layer three switch, which is a switch that can also route. And that\'s useful: the router is where you put the rules about who may talk to whom.', show: { packets: [{ path: ['A', 'SW'], label: 'to C: needs routing', color: STAFF }] } },
+        { say: 'To get from VLAN ten to VLAN twenty, traffic has to be routed, just like router on a stick in chapter two point one. A router can do it, or a layer three switch, which is a switch that can also route. And that\'s useful: the router is where you put the rules about who may talk to whom.', show: { callouts: [{ at: 'SW', text: 'Other VLAN:\nneeds a router', delay: 0.9 }], packets: [{ path: ['A', 'SW'], label: 'to C: needs routing', color: STAFF }] } },
         { say: 'One catch. A VLAN lives in the switch\'s VLAN database. Delete a VLAN while ports are still assigned to it, and those ports go dark until the VLAN is created again.', show: { colors: { C: BAD, D: BAD }, subs: { C: 'VLAN deleted', D: 'VLAN deleted' } } },
       ],
     },
@@ -161,10 +162,10 @@ const LESSON_2_2 = {
       visual: { kind: 'stage', stage: TWO_SWITCHES },
       beats: [
         { say: 'VLANs usually stretch across several switches. Here are two switches, each with a staff computer and an exam computer, and one cable between them, called a trunk. That cable has to carry both VLANs. So how does switch two know which VLAN a frame belongs to?', show: { hidden: ['E'], colors: { A: STAFF, B: STAFF, C: EXAM, D: EXAM }, subs: { A: 'VLAN 10', B: 'VLAN 10', C: 'VLAN 20', D: 'VLAN 20' } } },
-        { say: 'Exam computer C sends a frame. It leaves C as a plain frame, with no tag. As it enters the trunk, switch one adds a small label called a tag. The tag says: VLAN twenty.', show: { packets: [{ path: ['C', 'SW1'], label: 'no tag', color: EXAM }, { path: ['SW1', 'SW2'], label: 'tag: VLAN 20', color: EXAM, delay: 0.8 }] } },
-        { say: 'The standard for these tags is called eight oh two dot one Q. Switch two reads the twenty, removes the tag, and delivers the frame only to its VLAN twenty ports. D gets it. B, in the staff VLAN, never does. The computers never see a tag at all.', show: { packets: [{ path: ['SW2', 'D'], label: 'no tag', color: EXAM }] } },
+        { say: 'Exam computer C sends a frame. It leaves C as a plain frame, with no tag. As it enters the trunk, switch one adds a small label called a tag. The tag says: VLAN twenty.', show: { callouts: [{ at: 'SW1', text: 'Add tag: VLAN 20', delay: 0.9 }], packets: [{ path: ['C', 'SW1'], label: 'no tag', color: EXAM }, { path: ['SW1', 'SW2'], label: 'tag: VLAN 20', color: EXAM, delay: 0.8 }] } },
+        { say: 'The standard for these tags is called eight oh two dot one Q. Switch two reads the twenty, removes the tag, and delivers the frame only to its VLAN twenty ports. D gets it. B, in the staff VLAN, never does. The computers never see a tag at all.', show: { flash: ['SW2'], callouts: [{ at: 'SW2', text: 'Tag 20 → remove it,\nsend to VLAN 20 ports' }], packets: [{ path: ['SW2', 'D'], label: 'no tag', color: EXAM }] } },
         { say: 'Inside the tag, twelve bits hold the VLAN number. That allows about four thousand VLANs; two values are reserved, so usable VLANs run from one to four thousand and ninety-four. The tag also has a few priority bits, which phones use, as you\'ll see at the end.', show: { packets: [] } },
-        { say: 'Two habits for the exam and the job. Allow only the VLANs a trunk actually needs. And turn trunking on by hand at both ends, with automatic negotiation switched off. Otherwise a laptop pretending to be a switch can ask a port to become a trunk, and see every VLAN.', show: { ports: [{ link: 'trunk', at: 'SW1', text: 'allowed 10,20' }, { link: 'trunk', at: 'SW2', text: 'allowed 10,20' }] } },
+        { say: 'Two habits for the exam and the job. Allow only the VLANs a trunk actually needs. And turn trunking on by hand at both ends, with automatic negotiation switched off. Otherwise a laptop pretending to be a switch can ask a port to become a trunk, and see every VLAN.', show: { ports: [{ link: 'trunk', at: 'SW1', text: 'allowed 10,20' }, { link: 'trunk', at: 'SW2', text: 'allowed 10,20', flip: true }] } },
       ],
     },
     {
@@ -173,13 +174,13 @@ const LESSON_2_2 = {
       page: 'native-vlan',
       visual: { kind: 'stage', stage: TWO_SWITCHES },
       beats: [
-        { say: 'One VLAN on every trunk is special. Its frames cross without a tag. It\'s called the native VLAN, and unless you change it, it\'s VLAN one. Any frame that arrives on a trunk with no tag is assumed to belong to it.', show: { hidden: ['E'], colors: { A: STAFF, B: STAFF, C: EXAM, D: EXAM }, subs: { A: 'VLAN 10', B: 'VLAN 10', C: 'VLAN 20', D: 'VLAN 20' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 1' }], packets: [{ path: ['SW1', 'SW2'], label: 'no tag = native', color: PLAIN }] } },
-        { say: 'Trap one: both ends must agree. Suppose switch one says the native VLAN is one, and switch two says it\'s nine ninety-nine.', show: { ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 999', tone: 'error' }] } },
-        { say: 'Frames from VLAN one cross the trunk with no tag, and land in VLAN nine ninety-nine. Two separate networks, silently joined. Cisco switches notice this, log a native VLAN mismatch, and may block those VLANs on the trunk.', show: { packets: [{ path: ['SW1', 'SW2'], label: 'VLAN 1 → 999', color: BAD }] } },
-        { say: 'Trap two is an attack called VLAN hopping. Now both ends match, on the default, VLAN one. An attacker plugs a laptop into a spare port, which is also in VLAN one. Their software builds a frame with two tags: VLAN one on the outside, VLAN twenty hidden inside.', show: { hidden: [], colors: { E: BAD }, subs: { E: 'VLAN 1' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 1' }], packets: [{ path: ['E', 'SW1'], label: 'tags 1 + 20', color: BAD }] } },
-        { say: 'Switch one sees the outer tag is its native VLAN, so it removes that tag and sends the frame across. But the inner tag is still there.', show: { packets: [{ path: ['SW1', 'SW2'], label: 'tag 20 left', color: BAD }] } },
-        { say: 'Switch two reads that inner tag, VLAN twenty, and delivers the frame into the exam VLAN. Replies can\'t find their way back to the attacker, but they can still send traffic in, and that\'s enough to do damage.', show: { packets: [{ path: ['SW2', 'D'], label: 'into VLAN 20', color: BAD }] } },
-        { say: 'The fix is simple. On both ends of every trunk, set the native VLAN to one nobody uses, such as nine ninety-nine. And move spare ports out of VLAN one, into an unused VLAN, and shut them down.', show: { colors: { E: PLAIN }, subs: { E: 'unused VLAN, shut' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 999' }, { link: 'trunk', at: 'SW2', text: 'native 999' }] } },
+        { say: 'One VLAN on every trunk is special. Its frames cross without a tag. It\'s called the native VLAN, and unless you change it, it\'s VLAN one. Any frame that arrives on a trunk with no tag is assumed to belong to it.', show: { hidden: ['E'], colors: { A: STAFF, B: STAFF, C: EXAM, D: EXAM }, subs: { A: 'VLAN 10', B: 'VLAN 10', C: 'VLAN 20', D: 'VLAN 20' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 1', flip: true }], packets: [{ path: ['SW1', 'SW2'], label: 'no tag = native', color: PLAIN }] } },
+        { say: 'Trap one: both ends must agree. Suppose switch one says the native VLAN is one, and switch two says it\'s nine ninety-nine.', show: { ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 999', tone: 'error', flip: true }] } },
+        { say: 'Frames from VLAN one cross the trunk with no tag, and land in VLAN nine ninety-nine. Two separate networks, silently joined. Cisco switches notice this, log a native VLAN mismatch, and may block those VLANs on the trunk.', show: { callouts: [{ at: 'SW2', text: 'No tag? My native\nis 999. Into 999!', delay: 0.9 }], packets: [{ path: ['SW1', 'SW2'], label: 'VLAN 1 → 999', color: BAD }] } },
+        { say: 'Trap two is an attack called VLAN hopping. Now both ends match, on the default, VLAN one. An attacker plugs a laptop into a spare port, which is also in VLAN one. Their software builds a frame with two tags: VLAN one on the outside, VLAN twenty hidden inside.', show: { hidden: [], colors: { E: BAD }, subs: { E: 'VLAN 1' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 1' }, { link: 'trunk', at: 'SW2', text: 'native 1', flip: true }], packets: [{ path: ['E', 'SW1'], label: 'tags 1 + 20', color: BAD }] } },
+        { say: 'Switch one sees the outer tag is its native VLAN, so it removes that tag and sends the frame across. But the inner tag is still there.', show: { flash: ['SW1'], callouts: [{ at: 'SW1', text: 'Outer tag = native.\nRemove it.' }], packets: [{ path: ['SW1', 'SW2'], label: 'tag 20 left', color: BAD }] } },
+        { say: 'Switch two reads that inner tag, VLAN twenty, and delivers the frame into the exam VLAN. Replies can\'t find their way back to the attacker, but they can still send traffic in, and that\'s enough to do damage.', show: { flash: ['SW2'], callouts: [{ at: 'SW2', text: 'Tag 20? Into VLAN 20.' }], packets: [{ path: ['SW2', 'D'], label: 'into VLAN 20', color: BAD }] } },
+        { say: 'The fix is simple. On both ends of every trunk, set the native VLAN to one nobody uses, such as nine ninety-nine. And move spare ports out of VLAN one, into an unused VLAN, and shut them down.', show: { colors: { E: PLAIN }, subs: { E: 'unused VLAN, shut' }, ports: [{ link: 'trunk', at: 'SW1', text: 'native 999' }, { link: 'trunk', at: 'SW2', text: 'native 999', flip: true }] } },
       ],
     },
     {
@@ -211,7 +212,7 @@ const LESSON_2_2 = {
         { say: 'Now redundancy. Three switches, linked in a triangle, so any one cable can fail and everyone stays connected. Sounds sensible. But to a frame, a triangle is a loop.', show: {} },
         { say: 'IP packets carry a time-to-live that counts down at every router. Ethernet frames don\'t have one, so nothing ever tells a frame to give up.', show: {} },
         { say: 'Watch one broadcast. The PC sends it to switch two. Switch two floods it both ways. Switches one and three flood it on, and the copies come back around the triangle, and around again.', show: { packets: [{ path: ['PC', 'SW2'], label: 'broadcast' }, { path: ['SW2', 'SW1', 'SW3', 'SW2', 'SW1'], delay: 0.8 }, { path: ['SW2', 'SW3', 'SW1', 'SW2', 'SW3'], delay: 0.8 }] } },
-        { say: 'Every lap makes more copies. Within seconds the links are full: a broadcast storm. The MAC tables keep changing their minds, because the same computer seems to appear on different ports. Everything on those switches stops working.', show: { packets: [{ path: ['SW1', 'SW3', 'SW2', 'SW1'], color: BAD }, { path: ['SW3', 'SW2', 'SW1', 'SW3'], color: BAD }, { path: ['SW2', 'SW1', 'SW3', 'SW2'], color: BAD }, { path: ['SW1', 'SW2', 'SW3', 'SW1'], color: BAD, delay: 0.4 }, { path: ['SW3', 'SW1', 'SW2', 'SW3'], color: BAD, delay: 0.4 }] } },
+        { say: 'Every lap makes more copies. Within seconds the links are full: a broadcast storm. The MAC tables keep changing their minds, because the same computer seems to appear on different ports. Everything on those switches stops working.', show: { flash: ['SW1', 'SW2', 'SW3'], callouts: [{ at: 'SW1', text: 'Broadcast storm!', side: 'left' }], packets: [{ path: ['SW1', 'SW3', 'SW2', 'SW1'], color: BAD }, { path: ['SW3', 'SW2', 'SW1', 'SW3'], color: BAD }, { path: ['SW2', 'SW1', 'SW3', 'SW2'], color: BAD }, { path: ['SW1', 'SW2', 'SW3', 'SW1'], color: BAD, delay: 0.4 }, { path: ['SW3', 'SW1', 'SW2', 'SW3'], color: BAD, delay: 0.4 }] } },
         { say: 'The cure is a protocol called spanning tree. The switches agree on which ports to block, so there\'s exactly one path between any two points. The blocked links stay plugged in as spares, ready if an active link fails.', show: { blocked: ['l23'] } },
       ],
     },
@@ -223,13 +224,13 @@ const LESSON_2_2 = {
       beats: [
         { say: 'Here\'s how they decide. Switches swap short messages called BPDUs, that\'s B P D Us, and use them to agree in four steps. Step one: elect a root bridge. Bridge is just an old word for switch. The root is the centre of the tree.', show: { legend: STP_LEGEND } },
         { say: 'Each switch has a bridge ID: a priority number, then its MAC address. The lowest ID wins. Out of the box every switch has the same priority, so it usually comes down to the MAC address. On screen, all three show the same priority, thirty-two thousand, seven hundred and sixty-nine: that\'s Cisco\'s default plus the VLAN number.', show: {} },
-        { say: 'Switch one\'s MAC address ends in zero one, the lowest, so switch one becomes the root. All of the root\'s ports forward. On screen, D P means designated port: the forwarding port for that link.', show: { badges: { SW1: 'ROOT' }, ports: [{ link: 'l12', at: 'SW1', text: 'DP' }, { link: 'l13', at: 'SW1', text: 'DP' }] } },
+        { say: 'Switch one\'s MAC address ends in zero one, the lowest, so switch one becomes the root. All of the root\'s ports forward. On screen, D P means designated port: the forwarding port for that link.', show: { flash: ['SW1'], callouts: [{ at: 'SW1', text: 'Lowest ID:\nI\'m root', side: 'left' }], badges: { SW1: 'ROOT' }, ports: [{ link: 'l12', at: 'SW1', text: 'DP', flip: true }, { link: 'l13', at: 'SW1', text: 'DP' }] } },
         { say: 'Step two: every other switch picks one root port, its cheapest way to the root. Faster links cost less. In the classic cost table the exam uses, a gigabit link costs four.', show: {} },
-        { say: 'For switch two, the direct link costs four, and going round through switch three costs eight. So switch two\'s root port, R P on screen, faces switch one. Switch three does the same.', show: { ports: [{ link: 'l12', at: 'SW1', text: 'DP' }, { link: 'l13', at: 'SW1', text: 'DP' }, { link: 'l12', at: 'SW2', text: 'RP' }, { link: 'l13', at: 'SW3', text: 'RP' }] } },
+        { say: 'For switch two, the direct link costs four, and going round through switch three costs eight. So switch two\'s root port, R P on screen, faces switch one. Switch three does the same.', show: { callouts: [{ at: 'SW2', text: 'Direct: 4\nvia SW3: 8', side: 'left' }], ports: [{ link: 'l12', at: 'SW1', text: 'DP', flip: true }, { link: 'l13', at: 'SW1', text: 'DP' }, { link: 'l12', at: 'SW2', text: 'RP', flip: true }, { link: 'l13', at: 'SW3', text: 'RP' }] } },
         { say: 'Step three: on every link, one end is the designated port, the end closer to the root. On the link between switches two and three, both ends have a cost of four to the root. A tie. The lower bridge ID breaks it, so switch two\'s end is designated.', show: { ports: ELECTED.slice(0, 5) } },
-        { say: 'Step four: anything left over blocks. Switch three\'s port toward switch two is neither a root port nor a designated port, so it blocks. The loop is broken, and every switch can still reach every other one, through switch one.', show: { ports: ELECTED, blocked: ['l23'] } },
+        { say: 'Step four: anything left over blocks. Switch three\'s port toward switch two is neither a root port nor a designated port, so it blocks. The loop is broken, and every switch can still reach every other one, through switch one.', show: { flash: ['SW3'], callouts: [{ at: 'SW3', text: 'Not root, not designated:\nblock', side: 'below' }], ports: ELECTED, blocked: ['l23'] } },
         { say: 'Watch the broadcast now. It reaches every switch once. The copy sent toward switch three\'s blocked port is thrown away. No storm.', show: { packets: [{ path: ['PC', 'SW2', 'SW1', 'SW3'], label: 'broadcast' }, { path: ['SW2', 'SW3'], delay: 0.8, color: BAD, stop: 0.7, label: 'dropped' }] } },
-        { say: 'Now suppose the link from switch two to switch one fails. Switch three\'s blocked port opens and becomes the designated port, and switch two\'s port toward switch three becomes its new root port: it reaches the root through switch three instead. Classic spanning tree takes thirty to fifty seconds to do that. Rapid spanning tree takes about one second.', show: { down: ['l12'], blocked: [], ports: [{ link: 'l13', at: 'SW1', text: 'DP' }, { link: 'l13', at: 'SW3', text: 'RP' }, { link: 'l23', at: 'SW3', text: 'DP' }, { link: 'l23', at: 'SW2', text: 'RP' }] } },
+        { say: 'Now suppose the link from switch two to switch one fails. Switch three\'s blocked port opens and becomes the designated port, and switch two\'s port toward switch three becomes its new root port: it reaches the root through switch three instead. Classic spanning tree takes thirty to fifty seconds to do that. Rapid spanning tree takes about one second.', show: { callouts: [{ at: 'SW2', text: 'New route:\nvia SW3', side: 'left' }], down: ['l12'], blocked: [], ports: [{ link: 'l13', at: 'SW1', text: 'DP' }, { link: 'l13', at: 'SW3', text: 'RP' }, { link: 'l23', at: 'SW3', text: 'DP' }, { link: 'l23', at: 'SW2', text: 'RP' }] } },
         { say: 'One more tip. Choose your root on purpose. Give your core switch a lower priority, such as four thousand and ninety-six. Otherwise the oldest switch in some closet may win the election.', show: { down: [], ports: ELECTED, blocked: ['l23'] } },
       ],
     },
@@ -257,7 +258,7 @@ const LESSON_2_2 = {
       id: 'rapid-fire',
       title: 'Six more settings to look for',
       page: 'compare',
-      visual: { kind: 'card', heading: 'Six more settings to look for' },
+      visual: { kind: 'card', heading: 'Six more settings to look for', icon: '🧰' },
       beats: [
         { say: 'The chapter covers six more settings. Here\'s each one, tied to something you just saw, so you know what to look for when you read.', show: { bullets: [] } },
         { say: 'Voice VLAN. A phone and a PC often share one wall port. The phone puts its own traffic in a separate voice VLAN, and uses those priority bits in the tag so calls go first.', show: { bullets: RAPID.slice(0, 1) } },
@@ -272,7 +273,7 @@ const LESSON_2_2 = {
       id: 'wrap',
       title: 'Wrap-up',
       page: 'compare',
-      visual: { kind: 'card', heading: 'What to remember' },
+      visual: { kind: 'card', heading: 'What to remember', icon: '🧠' },
       beats: [
         { say: 'Let\'s wrap up. A switch learns from source addresses, forwards by destination, and floods when it\'s unsure.', show: { bullets: WRAP.slice(0, 1) } },
         { say: 'VLANs split one switch into separate networks, and an access port belongs to just one VLAN.', show: { bullets: WRAP.slice(0, 2) } },
