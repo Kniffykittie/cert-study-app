@@ -493,11 +493,13 @@ const ROGUE_AP_TOPOLOGY = {
     ...FENCE_TOPOLOGY.nodes,
     { id: 'RogueAP', type: 'switch', label: 'RogueAP (AccessPoint-PT)\nSSID FreeWiFi, open', x: 640, y: 820 },
     { id: 'VisitorLaptop', type: 'pc', label: 'VisitorLaptop (WPC300N)\nFreeWiFi', x: 820, y: 920 },
+    { id: 'VisitorPhone', type: 'pc', label: 'VisitorPhone (Smartphone-PT)\nFreeWiFi', x: 460, y: 920 },
   ],
   links: [
     ...FENCE_TOPOLOGY.links,
     { from: 'IDF2SW', to: 'RogueAP', label: 'Fa0/13 (desk port)\nPort 0', type: 'redundant' },
     { from: 'RogueAP', to: 'VisitorLaptop', label: 'Wi-Fi', type: 'access' },
+    { from: 'RogueAP', to: 'VisitorPhone', label: 'Wi-Fi', type: 'access' },
   ],
 }
 
@@ -8605,7 +8607,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'Open brightwater-4-1-fences.pkt and save a copy as brightwater-4-2-ports.pkt.\nOn CoreSW (console login dana / Dana2026!, then enable with Brightwater2026!), list the ports, check how an unused one is set up, and look at the MAC table\'s size.',
           commands: ['enable', 'show interfaces status', 'show interfaces FastEthernet0/17 switchport', 'show mac address-table count'],
           verify: 'Several ports, including Fa0/17 to Fa0/24, show notconnect. Fa0/17 reports Administrative Mode: dynamic auto, meaning it will become a trunk if the device on the other end asks. show mac address-table count shows how many entries are in use and how much space is left (if your version supports it); a MAC flooding tool could fill that space in seconds from any port.',
-          hints: ['If show mac address-table count isn\'t accepted, use show mac address-table and count the lines; the point is that the table has a fixed size.', 'Fa0/10 and Fa0/11 may also be unused (the Sniffer was removed in Lab 42). Note every notconnect port.'],
+          hints: ['If show mac address-table count isn\'t accepted, use show mac address-table and count the lines; the point is that the table has a fixed size.', 'Fa0/10 and Fa0/11 may also be unused (the Sniffer was removed in Lab 42), and Fa0/4 has been a spare desk port since Lab 31. Note every notconnect port. Fa0/4 already has BPDU guard, so a rogue switch plugged in there would have err-disabled it: compare that with Fa0/17.'],
           checkpoint: {
             question: 'What does "dynamic auto" mean for Fa0/17?',
             options: ['It is shut down and in VLAN 999', 'It is already a trunk to another switch', 'It trunks if the other end asks', 'It accepts only one MAC address'],
@@ -8628,7 +8630,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'switchport mode dynamic desirable',
             'end',
           ],
-          verify: 'On CoreSW, show interfaces trunk now lists Fa0/17: Mode auto, Encapsulation 802.1q, Status trunking, Vlans allowed 1-4094. A port meant for one desk is carrying every VLAN in the building to a device nobody approved.',
+          verify: 'On CoreSW, show interfaces trunk now lists Fa0/17: Mode auto, Encapsulation n-802.1q (the n means negotiated), Status trunking, Vlans allowed 1-1005 in Packet Tracer (1-4094 on real switches). A port meant for one desk is carrying every VLAN in the building to a device nobody approved.',
           hints: ['Run show interfaces trunk on CoreSW to check. If Fa0/17 isn\'t listed, wait for the link lights to turn green and check again.', 'This is switch spoofing: the attacker\'s device speaks DTP and asks to be a trunk.'],
           checkpoint: {
             question: 'Which VLAN hopping method did LabRogue use?',
@@ -8654,7 +8656,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'end',
           ],
           verify: 'The pings work: RoguePC is inside the management VLAN, which should only hold the jump box. The SSH attempt is refused, because access-class 15 (Lab 51) only allows 10.61.80.10. That\'s defence in depth: one control failed, and the next one held. A real attacker would still have a foothold next to every device\'s management address.',
-          hints: ['Use VLAN 10 instead of 80 to see the other side of it: set RoguePC to DHCP and it gets a staff address from CoreServices.'],
+          hints: ['The first pings may time out for about 30 seconds while spanning tree brings the new trunk and Fa0/2 up; wait for green lights or use Fast Forward Time.', 'Use VLAN 10 instead of 80 to see the other side of it: set RoguePC to DHCP and it gets a staff address from CoreServices.', 'Every switch here has the default spanning-tree priority, so LabRogue could even become the root bridge if its MAC is lowest; root guard on edge ports prevents that (chapter 4.3).'],
           checkpoint: {
             question: 'Why was the SSH attempt still refused?',
             options: ['Only the jump box may open SSH sessions', 'RoguePC was in the wrong VLAN for SSH', 'LabRogue blocks SSH traffic on its ports', 'SSH can\'t cross an 802.1Q trunk link'],
@@ -8705,6 +8707,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'switchport trunk native vlan 999',
             'end',
             'show interfaces trunk',
+            'copy running-config startup-config',
           ],
           verify: 'Gi0/2 now shows native VLAN 999 (Gi0/1 to the WLC keeps native 60, which carries the APs on purpose). Between the two changes you may see a CDP "native VLAN mismatch" message; it stops once both ends match. Floor2PC still gets its address and reaches CoreServices, because user traffic is in tagged VLANs, not the native one. No user port is in VLAN 999, so a double-tagged frame has no native VLAN to start from.',
           hints: ['Make the change on both ends in quick succession; a mismatch only affects untagged traffic, which this trunk shouldn\'t carry.', 'IDF2SW: configure terminal, vlan 999, name UNUSED, exit, interface GigabitEthernet0/1, switchport trunk native vlan 999, end.'],
@@ -8714,7 +8717,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             answer: 3,
             why: 'Double tagging needs the attacker\'s port to be in the trunk\'s native VLAN. VLAN 999 has no user ports at all.',
           },
-          document: ['Record each trunk\'s native VLAN and why it was chosen; save both switches.'],
+          document: ['Record each trunk\'s native VLAN and why it was chosen; save both switches.', 'Note that IDF2SW\'s idf2sw-golden-compliant backup (Lab 40) no longer matches: take a new backup once Lab 57 adds DHCP snooping.'],
         },
       ],
       debrief: 'A forgotten port with default settings handed a rogue switch every VLAN, including management; only the jump-box access-class stopped a login. CoreSW\'s unused ports are now locked (access, no DTP, VLAN 999, shut) and the backbone\'s native VLAN is 999. Next: lies about addresses, from a rogue DHCP server to ARP and DNS.',
@@ -8767,7 +8770,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'Add a Linksys WRT300N named HomeRouter. Connect one of its Ethernet (LAN) ports, not the Internet port, to IDF2SW Fa0/12 (Copper Straight-Through). Leave its settings at the defaults (its DHCP server is on). On Floor2PC, switch IP Configuration to Static and back to DHCP to make it ask again. Repeat a few times if needed, then try ping 10.61.10.7.',
           commands: [],
           verify: 'Within a few tries Floor2PC receives an address in the router\'s range (192.168.0.x by default) with 192.168.0.1 as its gateway, because the home router answered before CoreServices did. Its pings to 10.61.10.7 fail. That\'s the floor-wide outage: an accidental rogue DHCP server.',
-          hints: ['Whichever offer arrives first wins, and the home router is one switch closer, so it usually wins. If CoreServices keeps winning, repeat the Static/DHCP switch.', 'The WRT300N\'s own range is on its GUI tab under Setup if yours differs.'],
+          hints: ['If the link to IDF2SW stays red, use a Copper Cross-Over cable instead.', 'Whichever offer arrives first wins, and the home router is one switch closer, so it usually wins. If CoreServices keeps winning, repeat the Static/DHCP switch.', 'The WRT300N\'s own range is on its GUI tab under Setup if yours differs.'],
           checkpoint: {
             question: 'Which CIA goal did the accidental rogue DHCP server hit?',
             options: ['Availability', 'Confidentiality only', 'Integrity only', 'None, as it was an accident'],
@@ -8811,7 +8814,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'On IDF2SW, show the binding table. Compare it with Floor2PC\'s ipconfig /all. Then think through an ARP spoofing attack on floor 2 and how the switch could use this table to stop it.',
           commands: ['show ip dhcp snooping binding'],
           verify: 'The table lists Floor2PC\'s MAC, its leased IP, the lease time, VLAN 10, and FastEthernet0/1. Dynamic ARP Inspection (ip arp inspection vlan 10 on real switches) checks every ARP message on untrusted ports against this table: a reply from Fa0/12 claiming to be 10.61.10.1 matches no binding, so it would be dropped. Don\'t turn DAI on yet: devices with static addresses need entries first, or they lose their network. That\'s part of chapter 4.3.',
-          hints: ['If the table is empty, make Floor2PC renew its address again; entries are created when a lease is handed out through the switch.'],
+          hints: ['If the table is empty, make Floor2PC renew its address again; entries are created when a lease is handed out through the switch. If it still stays empty, Packet Tracer may not have recorded it: the expected columns are MAC, IP, lease, type dhcp-snooping, VLAN 10, and FastEthernet0/1.'],
           checkpoint: {
             question: 'Why must devices with static addresses be handled before DAI is enabled?',
             options: ['They don\'t use ARP at all on the network', 'DAI only checks IPv6 hosts, never IPv4 ones', 'No lease vouches for them, so they\'re dropped', 'They always sit on trunk ports'],
@@ -8868,9 +8871,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'An open door through the air',
           story: 'Dana: "Someone wanted Wi-Fi on floor 2 and bought the cheapest AP they could find."',
           commandsOn: 'Logical workspace; VisitorLaptop — Desktop',
-          content: 'Open brightwater-4-2-dhcp.pkt and save a copy as brightwater-4-2-air.pkt.\nAdd an AccessPoint-PT named RogueAP and connect its Port 0 to IDF2SW Fa0/13 (Copper Straight-Through). On its Port 1 tab, set the SSID to FreeWiFi and leave authentication Disabled. Add a Laptop-PT named VisitorLaptop, replace its wired card with a WPC300N (power off, swap, power on), and on its PC Wireless app connect to FreeWiFi. Set the laptop to DHCP and ping 10.61.10.7.',
+          content: 'Open brightwater-4-2-dhcp.pkt and save a copy as brightwater-4-2-air.pkt.\nAdd an AccessPoint-PT named RogueAP and connect its Port 0 to IDF2SW Fa0/13 (Copper Straight-Through). On its Config tab → Port 1, set the SSID to FreeWiFi and leave authentication Disabled. Add a Laptop-PT named VisitorLaptop, replace its wired card with a WPC300N (power off, swap, power on), and on its PC Wireless app connect to FreeWiFi. Add a Smartphone-PT named VisitorPhone and set its wireless SSID to FreeWiFi too. Set both to DHCP and ping 10.61.10.7 from each.',
           commands: [],
-          verify: 'VisitorLaptop gets a 10.61.10.x address from CoreServices and reaches it. The access point simply bridges the air into the staff VLAN on the port it was plugged into. DHCP snooping didn\'t stop it, because the laptop is a client asking for an address, and the real answer comes through the trusted uplink. Anyone in range, including the car park, is now effectively on a staff desk port with no password and no 802.1X.',
+          verify: 'VisitorLaptop and VisitorPhone get 10.61.10.x addresses from CoreServices and reach it. The access point simply bridges the air into the staff VLAN on the port it was plugged into. DHCP snooping didn\'t stop it, because the laptop is a client asking for an address, and the real answer comes through the trusted uplink. Anyone in range, including the car park, is now effectively on a staff desk port with no password and no 802.1X.',
           hints: ['Laptop-PT: Physical tab, power off, drag the existing module out, drag in WPC300N, power on.', 'If the laptop doesn\'t associate, check the SSID spelling on both and that RogueAP\'s Port 0 link is green.'],
           checkpoint: {
             question: 'What makes RogueAP a rogue AP rather than an evil twin?',
@@ -8885,15 +8888,16 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Find it and shut it',
           story: 'Dana: "Access points don\'t always announce themselves. The MAC table always tells the truth."',
           commandsOn: 'IDF2SW — CLI tab',
-          content: 'On IDF2SW, look for a desk port with more than one MAC address behind it, then shut it (commands below). Check VisitorLaptop again, then delete RogueAP and VisitorLaptop.',
+          content: 'Ping 10.61.10.7 once more from VisitorLaptop and VisitorPhone (MAC entries age out after about five minutes). Then, on IDF2SW, look for a desk port with more than one MAC address behind it, and shut it (commands below). Check the visitors again, then delete RogueAP, VisitorLaptop, and VisitorPhone.',
           commands: [
             'show mac address-table interface FastEthernet0/13',
             'configure terminal',
             'interface FastEthernet0/13',
             'shutdown',
             'end',
+            'copy running-config startup-config',
           ],
-          verify: 'Fa0/13 shows two or more MAC addresses (the AP and the laptop) on what should be a one-desk port. After shutdown, VisitorLaptop loses its connection. A real controller or WIPS would flag an AP it doesn\'t manage that appears on the wired network, and port security with a MAC limit would have shut the port automatically (chapter 4.3).',
+          verify: 'Fa0/13 shows two MAC addresses (the laptop and the phone) on what should be a one-desk port. Packet Tracer\'s AccessPoint-PT sends no traffic of its own, so its MAC may not appear; a real AP usually adds its own management MAC too. After shutdown, the visitors stay joined to FreeWiFi, but their pings to 10.61.10.7 fail: the AP has nowhere to send their traffic. A real controller or WIPS would flag an AP it doesn\'t manage that appears on the wired network, and port security with a MAC limit would have shut the port automatically (chapter 4.3).',
           hints: ['If the interface filter isn\'t accepted, run show mac address-table and look for Fa0/13 in the Ports column.', 'Packet Tracer\'s AccessPoint-PT doesn\'t run CDP, so show cdp neighbors won\'t reveal it. Real ones often don\'t either.'],
           checkpoint: {
             question: 'Why was Fa0/13 suspicious?',
