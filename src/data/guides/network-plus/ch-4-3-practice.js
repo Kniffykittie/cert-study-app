@@ -219,7 +219,7 @@ export const CHECKS = {
         A: 'Standard ACLs don\'t check ports or destinations.',
         B: 'Correct. Placed near the source, a source-only rule would block that host from everything.',
         C: 'ACLs are applied per interface and per direction.',
-        D: 'ACLs are applied to routed interfaces, not trunk ports.',
+        D: 'Placement depends on where traffic flows; router ACLs go on layer 3 interfaces (routed ports, subinterfaces, SVIs), and "only on trunk ports" isn\'t a rule.',
       },
       page: 'acls',
     },
@@ -302,7 +302,7 @@ export const QUIZ = [
       A: 'Correct.',
       B: 'DTP on user ports enables switch spoofing.',
       C: 'Correct.',
-      D: 'VLAN 1 for anything is a weakness, not hardening.',
+      D: 'Using VLAN 1 for management or user data is discouraged, not a hardening step.',
     },
     page: 'hardening',
   },
@@ -457,7 +457,7 @@ export const QUIZ = [
     page: 'acls',
   },
   {
-    q: 'Why does a router ACL protecting a server often need the `established` keyword or extra lines for replies?',
+    q: 'Why does an inbound router ACL on an internet link often need the `established` keyword or extra lines so replies to inside users get back in?',
     options: { A: 'Stateless ACLs judge each packet alone', B: 'It encrypts the session between the hosts', C: 'Routers drop all TCP without it', D: 'It makes the ACL stateful like a firewall' },
     answer: 'A',
     explain: {

@@ -37,7 +37,7 @@ const ch_4_3 = {
         { type: 'p', text: `**1. Disable unused ports and services.**` },
         { type: 'list', items: [
           `**Unused switch ports:** shut them down, make them fixed access ports with trunk negotiation off, and park them in an unused "parking" VLAN (Lab 56). Someone who plugs into a dead jack gets nothing.`,
-          `**Unused services:** each running service is software that could have a vulnerability and a port that answers. On network devices that means turning off the web server if you manage by SSH (\`no ip http server\`), Telnet (\`transport input ssh\`), and anything else nobody uses. On servers, uninstall roles you don't need: a file server shouldn't also be running FTP and a test web site.`,
+          `**Unused services:** each running service is software that could have a vulnerability and a port that answers. On network devices that means turning off the web server if you manage by SSH (\`no ip http server\`, plus \`no ip http secure-server\` for the HTTPS version), Telnet (\`transport input ssh\`), and anything else nobody uses. On servers, uninstall roles you don't need: a file server shouldn't also be running FTP and a test web site.`,
           `**Find them first:** \`show running-config\`, a port scan of your own devices (with permission, chapter 3.2), or \`netstat\` on a server shows what's listening.`,
         ] },
         { type: 'p', text: `**2. Change [[default-credentials|default passwords]].** Many devices ship with a username and password printed in the manual (admin/admin, admin/password, or none). Those manuals are online, and attackers' tools try every known default automatically; botnets of hijacked cameras were built almost entirely this way. Change every default before the device touches the network, use a unique password per device (stored in a password vault), and where possible replace local accounts with central AAA (chapter 4.1).` },
@@ -66,7 +66,7 @@ const ch_4_3 = {
       heading: 'Port security',
       blocks: [
         { type: 'p', text: `**Network access control (NAC)** is the family of features that decide **who may connect** to the network at all. The objective names three: port security, 802.1X, and MAC filtering. Port security is the simplest.` },
-        { type: 'p', text: `**[[port-security|Port security]]** lets a switch port accept frames only from a limited number of MAC addresses. It directly stops MAC flooding (chapter 4.2): once the maximum is reached, every one of the flooding tool's fake source MACs is a violation. It also makes plugging a hub, a home router, or a rogue AP into a desk port fail, and in restrict or shutdown mode, alerts IT.` },
+        { type: 'p', text: `**[[port-security|Port security]]** lets a switch port accept frames only from a limited number of MAC addresses. It directly stops MAC flooding (chapter 4.2): once the maximum is reached, every one of the flooding tool's fake source MACs is a violation. It also makes plugging a hub, a small switch, or a bridging AP into a desk port fail, and in restrict or shutdown mode, alerts IT. (A home router doing NAT shows the switch only one MAC, so it's caught only if it replaces a MAC the port has already learned.)` },
         { type: 'steps', items: [
           `You set a **maximum** number of MAC addresses for the port: often 1 for a single PC, 2 or 3 for a desk with an IP phone (the phone and the PC behind it).`,
           `The switch learns the first addresses it sees, up to the maximum. With **[[sticky-mac|sticky learning]]**, it also writes them into the running configuration, so once you save the configuration (\`copy running-config startup-config\`) they survive a reboot. Non-sticky addresses are simply relearned after a reboot.`,
@@ -187,7 +187,7 @@ const ch_4_3 = {
           ['Example', 'access-class 15: only the jump box may open vty sessions', 'IOT-IN: cameras may send TCP 554 to the recorder only'],
         ] },
         { type: 'diagram', name: 'acl-eval' },
-        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword, which lets in TCP segments that belong to a connection already under way, with the ACK or RST bit set, as in Lab 55's DECOY-IN). A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Firewall rules follow the same top-down, first-match, default-deny logic.` },
+        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword, which lets in TCP segments that belong to a connection already under way, with the ACK or RST bit set, as in Lab 55's DECOY-IN). It's only a rough stand-in for state: a forged packet with ACK set passes, and it can't help UDP or ICMP. A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Most firewall rule bases follow the same top-down, first-match, default-deny logic (cloud security groups, chapter 1.3, are an exception: they apply every allow rule with no order).` },
         { type: 'p', text: `**Writing good rules:** start from what each zone needs (least privilege, chapter 4.1); permit exactly that; end with an explicit \`deny ip any any\` so denied traffic shows a match counter in \`show access-lists\` (the implicit deny has none) and can be logged with \`log\`; comment each rule with why it exists and who asked for it; and review the list regularly, because rules nobody remembers are how holes survive.` },
         { type: 'recap', items: [
           `ACLs are checked top-down; the first match wins; anything unmatched hits the implicit deny.`,
@@ -201,7 +201,7 @@ const ch_4_3 = {
       heading: 'URL filtering and content filtering',
       blocks: [
         { type: 'p', text: `ACLs decide by address and port. But most web traffic is HTTPS on TCP 443 to addresses that change constantly (content delivery networks and cloud hosting move sites around, and many sites share one address), so an ACL can't tell a news site from a phishing page. Two higher-layer controls fill the gap.` },
-        { type: 'p', text: `**[[url-filtering|URL filtering]]** allows or blocks web requests by **where they're going**: the domain name or full web address.` },
+        { type: 'p', text: `**[[url-filtering|URL filtering]]** allows or blocks web requests by **where they're going**: the domain name or full web address (for HTTPS, a filter sees only the name unless it does TLS inspection, below).` },
         { type: 'list', items: [
           `**Categories:** the filter vendor sorts millions of sites into categories (malware, phishing, gambling, adult, social media…), and you block whole categories.`,
           `**Reputation:** brand-new or suspicious domains (registered yesterday, linked to past attacks) can be blocked or warned on.`,
@@ -222,7 +222,7 @@ const ch_4_3 = {
           `**DNS filtering:** the DNS resolver refuses to look up blocked domains, or answers with the address of a block page explaining why.`,
           `A **[[dns-sinkhole|DNS sinkhole]]** is a special case of DNS filtering: known malware domains resolve to an address you control, so infected machines that try to reach them show up in your logs.`,
         ] },
-        { type: 'p', text: `**The HTTPS problem.** With HTTPS, a filter in the path can see the destination name (from DNS and the TLS handshake) but not the page or the file. To inspect content it must do **[[tls-inspection|TLS inspection]]**: decrypt, inspect, and re-encrypt, using its own certificate authority that company devices are set to trust (chapter 4.1). That works, but it's a deliberate on-path position: it needs a clear policy, it's usually skipped for banking and healthcare sites for privacy, and it doesn't work on devices that don't trust the company CA (such as guests' phones).` },
+        { type: 'p', text: `**The HTTPS problem.** With HTTPS, a filter in the path can usually see the destination name (from DNS and the server name sent at the start of the TLS handshake), but not the full web address, the page, or the file. Encrypted DNS and Encrypted Client Hello, now enabled in the main browsers, can hide even the name. To inspect content it must do **[[tls-inspection|TLS inspection]]**: decrypt, inspect, and re-encrypt, using its own certificate authority that company devices are set to trust (chapter 4.1). That works, but it's a deliberate on-path position: it needs a clear policy, it's usually skipped for banking and healthcare sites for privacy, and it doesn't work on devices that don't trust the company CA (such as guests' phones).` },
         { type: 'example', title: 'Worked example: two policies, one clinic', blocks: [
           { type: 'list', items: [
             `**Staff network:** block malware, phishing, newly registered domains, and adult categories; scan downloads; block executable downloads except from the IT software portal; TLS inspection on except for banking and health sites; log everything.`,
@@ -241,7 +241,7 @@ const ch_4_3 = {
       id: 'zones',
       heading: 'Zones: trusted, untrusted, and the screened subnet',
       blocks: [
-        { type: 'p', text: `A **[[security-zone|security zone]]** is a group of networks with the same level of trust, and firewalls are configured by zone: each pair of zones has a policy, and the default between zones is deny. The objective names two ideas.` },
+        { type: 'p', text: `A **[[security-zone|security zone]]** is a group of networks with the same level of trust, and firewalls are configured by zone: each pair of zones has a policy, and the default between zones is deny (traffic within one zone is often allowed by default). The objective names two ideas.` },
         { type: 'p', text: `**Trusted vs untrusted.** A **trusted** zone holds systems you manage and control: staff PCs, servers, management. An **untrusted** zone holds anything you don't control: the internet above all, but also guest Wi-Fi and BYOD. Traffic from untrusted to trusted is denied unless a rule allows it; traffic from trusted to untrusted is usually allowed outbound (through filtering) with replies let back in by the stateful firewall. Zero trust (chapter 1.8) adds that even "trusted" zones shouldn't be trusted blindly, but the zone model is still how firewalls are built.` },
         { type: 'p', text: `**The [[screened-subnet|screened subnet]]** (still widely called a **DMZ**, demilitarised zone) is a zone **between** the internet and the inside network for servers the public must reach: the booking web site, a public mail relay, a VPN portal. The logic, step by step:` },
         { type: 'steps', items: [
@@ -377,7 +377,7 @@ const ch_4_3 = {
   traps: [
     'MAC filtering and port security both trust a MAC address that can be copied.',
     'An ACL with only deny lines blocks everything.',
-    'URL filtering can\'t see inside HTTPS; content filtering needs TLS inspection to do that.',
+    'Without TLS inspection, filters see only an HTTPS site\'s name, not the full URL or the content.',
     'A rotated shared key must change on both ends at the same time.',
   ],
   keyTerms: ['device-hardening', 'default-credentials', 'port-security', 'sticky-mac', 'err-disabled', 'dot1x', 'mab', 'mac-filtering', 'key-management', 'acl', 'implicit-deny', 'url-filtering', 'content-filtering', 'secure-web-gateway', 'dns-sinkhole', 'tls-inspection', 'security-zone', 'screened-subnet'],

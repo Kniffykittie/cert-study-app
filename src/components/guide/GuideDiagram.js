@@ -2012,11 +2012,11 @@ export function portSecurity(max, mode, count) {
   return {
     devices,
     portState: shut ? 'err-disabled' : 'up',
-    violations: over === 0 ? 0 : mode === 'protect' ? 0 : mode === 'shutdown' ? 1 : over,
+    violations: over === 0 ? '0' : mode === 'protect' ? '0' : mode === 'shutdown' ? '1' : 'Rising',
     logged: over > 0 && mode !== 'protect',
     note: over === 0 ? 'Every device is within the limit, so the port forwards normally.'
       : mode === 'protect' ? 'Frames from the extra devices are dropped silently. Nobody is told, so the violation may never be noticed.'
-      : mode === 'restrict' ? 'Frames from the extra devices are dropped, the violation counter rises with each one, and a syslog message (and SNMP trap) tells IT. Allowed devices keep working.'
+      : mode === 'restrict' ? 'Frames from the extra devices are dropped, the violation counter rises with every frame from an extra device, and a syslog message (and SNMP trap) tells IT. Allowed devices keep working.'
       : 'The port goes err-disabled: every device on it, including the allowed ones, is cut off until IT re-enables the port.',
   }
 }
@@ -2048,7 +2048,7 @@ function PortSecuritySim() {
           {r.devices.map(d => <span key={d.name} style={{ border: `1px solid ${d.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', color: 'var(--text-primary)' }}><span aria-hidden="true" style={{ color: d.ok ? 'var(--success)' : 'var(--error)' }}>{d.ok ? '✓ ' : '✕ '}</span>{d.name}<span className="sr-only">{d.ok ? ': forwarded' : ': blocked'}</span></span>)}
         </div>
         <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
-          {[['Port state', r.portState, r.portState === 'up' ? 'var(--success)' : 'var(--error)'], ['Violation counter', String(r.violations), 'var(--text-primary)'], ['Logged / alerted', r.logged ? 'Yes' : 'No', r.logged ? 'var(--success)' : 'var(--text-secondary)']].map(([k, v, c]) => (
+          {[['Port state', r.portState, r.portState === 'up' ? 'var(--success)' : 'var(--error)'], ['Violation counter', r.violations, 'var(--text-primary)'], ['Logged / alerted', r.logged ? 'Yes' : 'No', r.logged ? 'var(--success)' : 'var(--text-secondary)']].map(([k, v, c]) => (
             <div key={k} style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
               <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{k}</div>
               <div style={{ color: c, fontSize: '15px', fontWeight: 700 }}>{v}</div>
@@ -2122,7 +2122,7 @@ function AclEval() {
         <button onClick={() => setOrder('good')} aria-pressed={order === 'good'} style={btn(order === 'good')}>Correct order</button>
         <button onClick={() => setOrder('bad')} aria-pressed={order === 'bad'} style={btn(order === 'bad')}>Anti-spoof rule moved down</button>
       </div>
-      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px', overflowWrap: 'anywhere' }}>Packet: {packet.proto.toUpperCase()} from {packet.src} to {ACL_SERVER} port {packet.port}. The ACL is applied inbound on the internet-facing interface.</div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px', overflowWrap: 'anywhere' }}>Packet: {packet.proto.toUpperCase()} from {packet.src} to {ACL_SERVER} port {packet.port}. The ACL is applied inbound on an internet-facing link that serves only the booking server.</div>
       <ol aria-live="polite" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {r.lines.map(l => (
           <li key={l.n} style={{ border: `${l.status === 'match' ? 2 : 1}px solid ${col(l.status)}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', opacity: l.status === 'skipped' ? 0.55 : 1 }}>
