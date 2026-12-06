@@ -2282,6 +2282,72 @@ const GLOSSARY = {
     does: `Elects a grandmaster clock and corrects for delays inside switches (boundary and transparent clocks).`,
     example: `Power grid relays, trading systems, 5G networks, and broadcast studios use PTP.`,
   },
+  'site-to-site-vpn': {
+    term: `Site-to-site VPN`,
+    def: `An encrypted tunnel between two networks, built and kept up by a gateway (router or firewall) at each site.`,
+    does: `Lets every device at one site reach the other across the internet without running any VPN software; usually IPsec. The sites' address ranges must not overlap (unless NAT translates one side).`,
+    example: `NorthR and EdgeR keep an IPsec tunnel up so North clinic PCs (10.62.0.0/16) reach the records server (10.61.10.20).`,
+  },
+  'client-to-site-vpn': {
+    term: `Client-to-site VPN`,
+    def: `A remote access VPN that connects one device to a network through a VPN headend (firewall or VPN concentrator), after the user signs in.`,
+    does: `Gives a home or travelling user an address from a VPN pool and a tunnel to the company network, using IPsec or SSL/TLS (TCP 443).`,
+    example: `Dr. Patel's laptop runs the VPN client from home and reaches the records application as if she were in the clinic.`,
+  },
+  'clientless-vpn': {
+    term: `Clientless VPN`,
+    def: `Remote access through a web browser portal over HTTPS, with no VPN software installed.`,
+    does: `Publishes specific web applications (or remote desktop/SSH sessions in the browser) without giving the user a full network connection.`,
+    example: `The X-ray vendor's engineer signs in to the portal and sees only the machine's status page.`,
+  },
+  'full-tunnel': {
+    term: `Full tunnel`,
+    def: `A VPN setting where all of the client's traffic, including internet browsing, goes through the tunnel.`,
+    does: `Lets the company's firewall, filters, and logs see every connection, at the cost of speed and office bandwidth.`,
+    example: `A default route (0.0.0.0/0) into the VPN sends even a news website visit through the clinic.`,
+  },
+  'split-tunnel': {
+    term: `Split tunnel`,
+    def: `A VPN setting where only traffic for the company's networks goes through the tunnel and everything else uses the local internet connection.`,
+    does: `Speeds up internet use and saves office bandwidth, but internet traffic isn't inspected by the company; internal DNS must still work.`,
+    example: `Only routes for 10.61.0.0/16 and 10.62.0.0/16 are pushed into the tunnel; video calls go straight out of the home router.`,
+  },
+  'console-port': {
+    term: `Console port`,
+    def: `A serial management port on a network device that gives direct access to its command line without any network.`,
+    does: `Used with a rollover or USB console cable and a terminal emulator at 9600 bits per second, 8 data bits, no parity, 1 stop bit, for first setup, password recovery, and lockouts.`,
+    example: `Dana plugs a console cable into CoreSW to fix a broken management access list.`,
+  },
+  'gui-management': {
+    term: `GUI management`,
+    def: `Managing a device or controller through a graphical web interface.`,
+    does: `Makes status visual and occasional tasks easy; should always use HTTPS, never HTTP.`,
+    example: `Creating a WLAN on the wireless controller's web pages.`,
+  },
+  'jump-box': {
+    term: `Jump box (jump host, bastion host)`,
+    def: `A hardened computer that is the only allowed source of management connections to network devices or servers.`,
+    does: `Concentrates MFA, logging, and patching on one entry point; devices enforce it with management ACLs.`,
+    example: `CoreSW's vty lines accept SSH only from the jump box at 10.61.80.10.`,
+  },
+  'in-band-management': {
+    term: `In-band management`,
+    def: `Managing devices over the same production network that carries user traffic, even when management has its own VLAN.`,
+    does: `Is cheap and simple, but fails whenever the production network fails.`,
+    example: `SSH to CoreSW's VLAN 80 address across the normal switches.`,
+  },
+  'out-of-band-management': {
+    term: `Out-of-band management`,
+    def: `Managing devices over a separate path that doesn't depend on the production network.`,
+    does: `Keeps devices reachable during outages through dedicated management ports, console servers, and separate or cellular links; needs strong authentication because it bypasses normal defences.`,
+    example: `A console server with a cellular modem lets Dana reach CoreSW's console from home when the network is down.`,
+  },
+  'console-server': {
+    term: `Console server`,
+    def: `A device with many serial ports, cabled to the console ports of nearby network devices, that administrators reach remotely.`,
+    does: `Provides out-of-band console access to every device in a rack, often over its own network or cellular link.`,
+    example: `A console server in the MDF connects to the consoles of CoreSW, EdgeR, and EdgeR2.`,
+  },
 }
 
 export default GLOSSARY

@@ -1707,7 +1707,92 @@ function DnsLookup() {
   )
 }
 
-const DIAGRAMS = { 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const TUNNEL_DESTS = [
+  { id: 'records', label: 'Records server', addr: '10.61.10.20', company: true },
+  { id: 'north', label: 'North clinic PC', addr: '10.62.10.10', company: true },
+  { id: 'news', label: 'A news website', addr: 'public internet', company: false },
+  { id: 'video', label: 'Video-call service', addr: 'public internet', company: false },
+]
+
+export function tunnelRoute(mode, destId) {
+  const d = TUNNEL_DESTS.find(x => x.id === destId)
+  if (!d) return null
+  const viaTunnel = mode === 'full' || d.company
+  return { viaTunnel, inspected: viaTunnel, hops: viaTunnel ? (d.company ? ['Laptop', 'VPN tunnel', 'Clinic network', d.label] : ['Laptop', 'VPN tunnel', 'Clinic firewall', 'Internet', d.label]) : ['Laptop', 'Home router', 'Internet', d.label] }
+}
+
+function SplitTunnel() {
+  const [mode, setMode] = useState('full')
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="VPN mode" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <button onClick={() => setMode('full')} aria-pressed={mode === 'full'} style={btn(mode === 'full')}>Full tunnel</button>
+        <button onClick={() => setMode('split')} aria-pressed={mode === 'split'} style={btn(mode === 'split')}>Split tunnel</button>
+      </div>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 10px' }}>{mode === 'full' ? 'Routes pushed to the laptop: a default route (0.0.0.0/0) into the tunnel. Everything goes to the clinic first.' : 'Routes pushed to the laptop: 10.61.0.0/16 and 10.62.0.0/16 into the tunnel. Everything else uses the home connection.'}</p>
+      <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {TUNNEL_DESTS.map(d => {
+          const r = tunnelRoute(mode, d.id)
+          const color = r.viaTunnel ? 'var(--accent-purple)' : 'var(--success)'
+          return (
+            <div key={d.id} style={{ border: '1px solid var(--border)', borderLeft: `4px solid ${color}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+              <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}>{d.label} <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>({d.addr})</span></div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '4px', fontSize: '13px', color: 'var(--text-primary)' }}>
+                {r.hops.map((h, j) => <span key={j} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>{j > 0 && <span aria-hidden="true" style={{ color: 'var(--text-secondary)' }}>→</span>}<span style={{ border: `1px solid ${h === 'VPN tunnel' ? 'var(--accent-purple)' : 'var(--border)'}`, borderRadius: '6px', padding: '2px 6px' }}>{h}</span></span>)}
+              </div>
+              <div style={{ color, fontSize: '12px', fontWeight: 700, marginTop: '4px' }}>{r.viaTunnel ? 'Through the tunnel · seen by the clinic\'s security tools' : 'Direct · faster, but the clinic doesn\'t see it'}</div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+const MGMT_METHODS = [
+  { id: 'ssh', label: 'SSH from the jump box', path: 'in-band' },
+  { id: 'gui', label: 'Controller GUI over HTTPS', path: 'in-band' },
+  { id: 'oob', label: 'Console server over cellular', path: 'out-of-band' },
+  { id: 'local', label: 'Console cable, standing in the closet', path: 'local' },
+]
+
+export function mgmtReach(scenario, methodId) {
+  const m = MGMT_METHODS.find(x => x.id === methodId)
+  if (!m) return null
+  if (scenario === 'normal') return { ok: true, note: m.path === 'local' ? 'Works, but someone has to be on site.' : 'Works.' }
+  if (m.path === 'in-band') return { ok: false, note: 'Fails: it reaches CoreSW over the network, through the management address the bad change broke.' }
+  if (m.path === 'out-of-band') return { ok: true, note: 'Works from anywhere: its own cellular link reaches the device\'s console.' }
+  return { ok: true, note: 'Works, after the drive to the clinic.' }
+}
+
+function MgmtPaths() {
+  const [scenario, setScenario] = useState('normal')
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Situation" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <button onClick={() => setScenario('normal')} aria-pressed={scenario === 'normal'} style={btn(scenario === 'normal')}>Normal day</button>
+        <button onClick={() => setScenario('down')} aria-pressed={scenario === 'down'} style={btn(scenario === 'down')}>Bad change: CoreSW unreachable</button>
+      </div>
+      <div aria-live="polite" className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
+        {MGMT_METHODS.map(m => {
+          const r = mgmtReach(scenario, m.id)
+          const color = r.ok ? 'var(--success)' : 'var(--error)'
+          return (
+            <div key={m.id} style={{ border: `1px solid ${color}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
+              <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}><span aria-hidden="true" style={{ color }}>{r.ok ? '✓ ' : '✕ '}</span>{m.label}</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{m.path}</div>
+              <div style={{ color: 'var(--text-primary)', fontSize: '13px', marginTop: '4px', lineHeight: 1.5 }}><span className="sr-only">{r.ok ? 'Reachable. ' : 'Not reachable. '}</span>{r.note}</div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

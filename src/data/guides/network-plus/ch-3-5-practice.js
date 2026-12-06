@@ -1,0 +1,503 @@
+// Practice for chapter 3.5 (Network Access and Management Methods). Written to the chapter's own pages and examples.
+// mc: { q, options {A–D}, answer, explain {A–D}, page } · multi: { type:'multi', q, options, answers, explain, page }
+// matching: { type:'matching', q, terms, defs, why, page } · ordering: { type:'ordering', q, items (correct order), why, page }
+
+export const PRETEST = [
+  {
+    q: 'Brightwater wants the North clinic\'s whole network permanently connected to headquarters across the internet, without staff running any software. Which option fits?',
+    options: { A: 'A clientless VPN portal', B: 'A site-to-site VPN', C: 'A client-to-site VPN on every PC', D: 'Out-of-band management' },
+    answer: 'B',
+    explain: {
+      A: 'A clientless portal gives individual users browser access to chosen apps.',
+      B: 'Correct. Gateways at each site keep a permanent tunnel between the two networks.',
+      C: 'That would make every user run a VPN client, which is exactly what\'s not wanted.',
+      D: 'Out-of-band management is a separate path for administrators to manage devices.',
+    },
+    page: 'site-to-site',
+  },
+  {
+    q: 'A remote user\'s VPN sends only traffic for the company\'s networks through the tunnel, while web browsing goes straight out of the home connection. What is this called?',
+    options: { A: 'Full tunnel', B: 'Clientless access', C: 'Split tunnel', D: 'In-band management' },
+    answer: 'C',
+    explain: {
+      A: 'A full tunnel sends everything through the VPN.',
+      B: 'Clientless is about using a browser instead of a VPN client, not about routing.',
+      C: 'Correct. A split tunnel divides traffic: company networks through the tunnel, the rest direct.',
+      D: 'In-band management is about how administrators reach devices.',
+    },
+    page: 'split-tunnel',
+  },
+  {
+    q: 'Which management method still works when a switch has no IP address configured at all?',
+    options: { A: 'SSH', B: 'The web GUI', C: 'A REST API', D: 'The console' },
+    answer: 'D',
+    explain: {
+      A: 'SSH needs an IP address and a network path to the switch.',
+      B: 'The GUI is reached over the network by IP address.',
+      C: 'APIs are reached over the network too.',
+      D: 'Correct. The console is a direct serial connection that needs no network or address.',
+    },
+    page: 'ssh-console',
+  },
+  {
+    q: 'Administrators must connect to one hardened, logged server first, and network devices only accept management sessions from that server. What is that server?',
+    options: { A: 'A jump box', B: 'A VPN concentrator', C: 'A console port', D: 'A DNS resolver' },
+    answer: 'A',
+    explain: {
+      A: 'Correct. A jump box (or bastion host) is the single controlled entry point for management.',
+      B: 'A VPN concentrator terminates remote users\' VPNs; it doesn\'t control access to device logins.',
+      C: 'A console port is a physical port on each device.',
+      D: 'A DNS resolver looks up names.',
+    },
+    page: 'jump-box',
+  },
+  {
+    q: 'What is the main advantage of out-of-band management?',
+    options: { A: 'It costs less to run than in-band management', B: 'It needs no authentication', C: 'It replaces the need for SSH', D: 'It works when the main network is down' },
+    answer: 'D',
+    explain: {
+      A: 'It usually costs more: extra devices and connections.',
+      B: 'It needs strong authentication, because it bypasses normal defences.',
+      C: 'SSH is often still used, over the separate path.',
+      D: 'Correct. A separate path keeps devices reachable during outages.',
+    },
+    page: 'in-band-oob',
+  },
+]
+
+export const CHECKS = {
+  'access-intro': [
+    {
+      q: 'Which of these is a management task rather than an access task?',
+      options: { A: 'A vet at home opening the booking system', B: 'An engineer reaching the X-ray machine\'s status page', C: 'Dana changing CoreSW\'s configuration', D: 'North clinic PCs reaching the records server' },
+      answer: 'C',
+      explain: {
+        A: 'A user reaching a resource is access (a VPN).',
+        B: 'A vendor reaching one application is access (a clientless portal).',
+        C: 'Correct. An administrator talking to a network device is management.',
+        D: 'An office reaching another office\'s resources is access (a site-to-site VPN).',
+      },
+      page: 'access-intro',
+    },
+  ],
+  'site-to-site': [
+    {
+      q: 'North clinic PCs can\'t reach headquarters through a new site-to-site VPN. The tunnel is up, but North was given the same subnet as headquarters\' staff VLAN. Why does that break it?',
+      options: { A: 'IPsec can\'t encrypt private addresses', B: 'PCs treat the server as local and never use the gateway', C: 'Overlapping subnets disable IKE', D: 'The gateways need different pre-shared keys for each subnet' },
+      answer: 'B',
+      explain: {
+        A: 'IPsec encrypts private addresses all the time.',
+        B: 'Correct. With the same subnet on both sides, a PC treats the remote server as local and never routes the packet to the VPN gateway.',
+        C: 'IKE can still build the tunnel; the traffic just never reaches it.',
+        D: 'One key per peer is normal; subnets don\'t need separate keys.',
+      },
+      page: 'site-to-site',
+    },
+    {
+      q: 'In a policy-based site-to-site VPN, what decides which packets are encrypted?',
+      options: { A: 'An access list naming the "interesting traffic"', B: 'The DHCP scope on each site\'s gateway', C: 'The console speed of the router', D: 'Which user signed in to the VPN client software first' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. Packets matching the list (for example 10.61.0.0/16 to 10.62.0.0/16) go into the tunnel.',
+        B: 'DHCP scopes hand out addresses; they don\'t select tunnel traffic.',
+        C: 'Console settings have nothing to do with VPN traffic.',
+        D: 'Site-to-site VPNs have no user sign-in.',
+      },
+      page: 'site-to-site',
+    },
+  ],
+  'client-to-site': [
+    {
+      q: 'Why do SSL/TLS VPNs get through hotel and café networks more reliably than IPsec?',
+      options: { A: 'They don\'t encrypt anything, so firewalls ignore them', B: 'They use TCP 443, like ordinary web traffic', C: 'They use the console port instead of the network', D: 'They need no authentication' },
+      answer: 'B',
+      explain: {
+        A: 'SSL/TLS VPNs are fully encrypted.',
+        B: 'Correct. Networks that allow web browsing allow TCP 443, so the VPN gets through.',
+        C: 'VPNs always travel over the network.',
+        D: 'Users still sign in, usually with MFA.',
+      },
+      page: 'client-to-site',
+    },
+    {
+      q: 'A vendor\'s engineer needs one web application from a laptop Brightwater doesn\'t manage, with nothing installed. What should Brightwater provide?',
+      options: { A: 'A full-tunnel clientful VPN', B: 'A site-to-site VPN to the vendor\'s office', C: 'A clientless VPN portal', D: 'A console server login' },
+      answer: 'C',
+      explain: {
+        A: 'A clientful VPN needs installed software and gives a full network connection, far more than one app.',
+        B: 'A permanent tunnel to the vendor\'s whole network is far more access than needed.',
+        C: 'Correct. A clientless portal needs only a browser and exposes just the chosen application.',
+        D: 'A console server gives device console access, not application access.',
+      },
+      page: 'client-to-site',
+    },
+  ],
+  'split-tunnel': [
+    {
+      q: 'Remote staff on a full-tunnel VPN complain that video calls stutter, and the office internet link is saturated. Which change helps most while keeping company resources protected?',
+      options: { A: 'Switch everyone to a clientless VPN portal instead', B: 'Turn off the VPN when not needed', C: 'Exclude the video service from the tunnel', D: 'Move all staff to out-of-band management' },
+      answer: 'C',
+      explain: {
+        A: 'Clientless access wouldn\'t support their full desktop work.',
+        B: 'Turning the VPN off breaks access to company resources.',
+        C: 'Correct. Sending the video service direct removes the detour and the load on the office link.',
+        D: 'Out-of-band management is for administrators reaching devices.',
+      },
+      page: 'split-tunnel',
+    },
+    {
+      q: 'After moving to a split tunnel, home users can reach the records server by IP address but not by name. What is the most likely cause?',
+      options: { A: 'Internal names aren\'t sent to the clinic\'s DNS', B: 'The tunnel is using the wrong pre-shared key', C: 'The records server\'s console port has been disabled', D: 'The VPN pool has run out of addresses' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. Internal names such as brightwater.internal must still be resolved by the clinic\'s DNS through the tunnel.',
+        B: 'A wrong key would stop the tunnel entirely, not just names.',
+        C: 'Console ports don\'t affect name resolution.',
+        D: 'Without an address, they couldn\'t reach the server by IP either.',
+      },
+      page: 'split-tunnel',
+    },
+  ],
+  'ssh-console': [
+    {
+      q: 'Which terminal settings are the classic default for a Cisco console connection?',
+      options: { A: '115200 bps, 7 data bits, even parity, 2 stop bits', B: '9600 bps, 8 data bits, no parity, 1 stop bit', C: 'TCP port 22 with password authentication', D: '1200 bps, 8 data bits, odd parity, 1 stop bit' },
+      answer: 'B',
+      explain: {
+        A: 'Some newer devices use faster speeds, but 7-E-2 isn\'t the default.',
+        B: 'Correct. 9600 8N1 with no flow control.',
+        C: 'That\'s SSH, a network method, not a console setting.',
+        D: 'Too slow, and the wrong parity.',
+      },
+      page: 'ssh-console',
+    },
+    {
+      q: 'Why is SSH preferred over Telnet for remote command-line management?',
+      options: { A: 'SSH works without an IP address', B: 'SSH needs less bandwidth than Telnet on WANs', C: 'SSH encrypts the session, login included', D: 'SSH runs over a serial console cable' },
+      answer: 'C',
+      explain: {
+        A: 'SSH needs an IP address and a network path.',
+        B: 'Speed isn\'t the reason; encryption is.',
+        C: 'Correct. Telnet sends everything, passwords included, in plain text.',
+        D: 'That describes the console.',
+      },
+      page: 'ssh-console',
+    },
+  ],
+  'gui-api': [
+    {
+      q: 'Brightwater needs to apply the same configuration to 200 switch ports exactly and keep a record of what changed. Which method suits this best?',
+      options: { A: 'A script using the devices\' API', B: 'The web GUI, one port at a time', C: 'A console cable to each switch', D: 'A clientless VPN portal' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. An API-driven script applies the same tested change everywhere, and the script records it.',
+        B: 'Clicking 200 times is slow and error-prone.',
+        C: 'Console access is for setup and recovery, not bulk changes.',
+        D: 'A clientless portal is for remote user access to applications.',
+      },
+      page: 'gui-api',
+    },
+    {
+      q: 'Which setting should be used for a device\'s web management page?',
+      options: { A: 'HTTP on port 80, for compatibility', B: 'Telnet on port 23', C: 'HTTP with the default password', D: 'HTTPS, with HTTP disabled' },
+      answer: 'D',
+      explain: {
+        A: 'HTTP sends the login in plain text.',
+        B: 'Telnet is a plain-text command line, not a web interface.',
+        C: 'HTTP and default passwords are two problems at once.',
+        D: 'Correct. HTTPS encrypts the session; turning HTTP off removes the plain-text option.',
+      },
+      page: 'gui-api',
+    },
+  ],
+  'jump-box': [
+    {
+      q: 'An attacker takes over a receptionist\'s PC and tries to SSH into CoreSW. CoreSW\'s vty lines only accept connections from the jump box. What happens?',
+      options: { A: 'The attacker gets a password prompt and can try to guess', B: 'The connection is refused before any password prompt', C: 'CoreSW reloads to protect itself', D: 'The jump box automatically blocks the PC\'s internet access' },
+      answer: 'B',
+      explain: {
+        A: 'The source-address check happens first; the PC never reaches a prompt.',
+        B: 'Correct. The access list on the vty lines rejects any source other than the jump box.',
+        C: 'Switches don\'t reload in response to refused logins.',
+        D: 'The jump box isn\'t involved in this connection at all.',
+      },
+      page: 'jump-box',
+    },
+  ],
+  'in-band-oob': [
+    {
+      q: 'Brightwater puts all management traffic in VLAN 80 on its normal switches. Is that out-of-band management?',
+      options: { A: 'Yes, because the VLAN keeps its traffic separate', B: 'Yes, because only administrators use it', C: 'No, because it shares the production switches', D: 'No, because VLANs can\'t carry SSH traffic' },
+      answer: 'C',
+      explain: {
+        A: 'A separate VLAN isn\'t a separate path: it fails when those switches fail.',
+        B: 'Who uses it doesn\'t change the path.',
+        C: 'Correct. Out-of-band needs a physically separate path, such as a console server on a cellular link.',
+        D: 'VLANs carry SSH perfectly well.',
+      },
+      page: 'in-band-oob',
+    },
+  ],
+  'secure-management': [
+    {
+      q: 'Why should each administrator have an individual account instead of sharing one admin login?',
+      options: { A: 'Devices slow down when many people share a login', B: 'Logs show who did what; leavers are easy to remove', C: 'Devices can only store one shared account', D: 'Individual accounts can skip passwords on the console' },
+      answer: 'B',
+      explain: {
+        A: 'Login speed isn\'t the issue.',
+        B: 'Correct. Individual accounts make the audit trail meaningful and simplify removing access.',
+        C: 'Devices store many accounts, or use a central server.',
+        D: 'Every account needs strong authentication.',
+      },
+      page: 'secure-management',
+    },
+  ],
+  compare: [
+    {
+      q: 'A help desk technician wants to see which access point each staff laptop is connected to, on a floor map. Which management method fits best?',
+      options: { A: 'Console', B: 'API script', C: 'GUI', D: 'Site-to-site VPN' },
+      answer: 'C',
+      explain: {
+        A: 'The console gives a text command line on one device.',
+        B: 'A script could gather the data, but a person looking at a map wants the GUI.',
+        C: 'Correct. The controller\'s graphical interface shows clients and maps visually.',
+        D: 'A site-to-site VPN connects networks; it isn\'t a management interface.',
+      },
+      page: 'compare',
+    },
+  ],
+}
+
+export const QUIZ = [
+  {
+    q: 'What does a client-to-site VPN connect?',
+    options: { A: 'Two whole office networks', B: 'One device to a network', C: 'A router\'s console to a console server', D: 'A switch to its management VLAN' },
+    answer: 'B',
+    explain: {
+      A: 'That\'s a site-to-site VPN.',
+      B: 'Correct. A client-to-site (remote access) VPN connects one device, after the user signs in.',
+      C: 'That\'s out-of-band console access.',
+      D: 'A management VLAN is part of the switch configuration, not a VPN.',
+    },
+    page: 'client-to-site',
+  },
+  {
+    q: 'Which statement about a site-to-site VPN is true?',
+    options: { A: 'Each user must sign in to a VPN client', B: 'It needs a web browser on every PC', C: 'It only works between devices on the same subnet', D: 'Gateways at each site build and keep the tunnel' },
+    answer: 'D',
+    explain: {
+      A: 'Users don\'t sign in; the gateways handle the tunnel.',
+      B: 'No browser or client is involved for users.',
+      C: 'It joins different subnets; overlapping subnets break it.',
+      D: 'Correct. A router or firewall at each site keeps the tunnel up permanently.',
+    },
+    page: 'site-to-site',
+  },
+  {
+    type: 'ordering',
+    q: 'Put the journey of a packet from a North clinic PC to the records server over a site-to-site VPN in order.',
+    items: [
+      'The PC sends the packet to its default gateway, NorthR',
+      'NorthR matches it as tunnel traffic and encrypts it',
+      'The encrypted packet crosses the internet between the two public addresses',
+      'EdgeR decrypts it',
+      'EdgeR forwards the original packet to the records server',
+    ],
+    why: 'The PC behaves normally; the gateways encrypt, carry, and decrypt the packet transparently.',
+    page: 'site-to-site',
+  },
+  {
+    q: 'Which protocols does a typical IPsec site-to-site VPN use?',
+    options: { A: 'IKE on UDP 500 (or 4500) and ESP for the data', B: 'Telnet on TCP 23 and HTTP on TCP 80', C: 'DHCP on UDP 67 and DNS on UDP 53 for the tunnel', D: 'SNMP on UDP 161 and syslog on UDP 514' },
+    answer: 'A',
+    explain: {
+      A: 'Correct. IKE agrees keys and identity; ESP carries the encrypted packets.',
+      B: 'Telnet and HTTP are unencrypted management and web protocols.',
+      C: 'Those are addressing and naming services.',
+      D: 'Those are monitoring protocols.',
+    },
+    page: 'site-to-site',
+  },
+  {
+    type: 'matching',
+    q: 'Match each remote access option to its description.',
+    terms: ['Clientful VPN', 'Clientless VPN', 'Full tunnel', 'Split tunnel'],
+    defs: ['Installed client software gives a full network connection', 'A browser portal publishes chosen applications', 'All traffic, including browsing, goes through the VPN', 'Only company-bound traffic goes through the VPN'],
+    why: 'Clientful vs clientless is about software; full vs split is about which traffic uses the tunnel.',
+    page: 'split-tunnel',
+  },
+  {
+    q: 'A security policy says remote staff\'s internet traffic must be inspected by the company firewall. Which tunnel setting does that require?',
+    options: { A: 'Split tunnel', B: 'Clientless portal', C: 'Full tunnel', D: 'An exclude list for every website' },
+    answer: 'C',
+    explain: {
+      A: 'Split tunnels send internet traffic directly, skipping the firewall.',
+      B: 'Clientless portals don\'t route general browsing.',
+      C: 'Correct. A full tunnel sends everything through the company network.',
+      D: 'Excluding websites is split tunnelling, the opposite of the requirement.',
+    },
+    page: 'split-tunnel',
+  },
+  {
+    type: 'multi',
+    q: 'Which are disadvantages of a full-tunnel VPN compared with a split tunnel? (Choose two.)',
+    options: { A: 'Internet traffic takes a longer path through the office', B: 'The company can\'t inspect remote users\' traffic', C: 'The office internet link carries remote users\' browsing', D: 'Users can\'t reach internal resources' },
+    answers: ['A', 'C'],
+    explain: {
+      A: 'Correct. Browsing detours home → office → internet → office → home.',
+      B: 'That\'s a disadvantage of split tunnelling; full tunnels let the company inspect everything.',
+      C: 'Correct. Every remote user\'s internet traffic crosses the office link twice.',
+      D: 'Internal resources work fine over a full tunnel.',
+    },
+    page: 'split-tunnel',
+  },
+  {
+    q: 'Which situation calls for a clientless VPN rather than a clientful one?',
+    options: { A: 'A full-time remote employee using many internal applications', B: 'A branch office connecting to headquarters', C: 'An administrator configuring a switch with no IP address', D: 'A contractor using one web app from an unmanaged device' },
+    answer: 'D',
+    explain: {
+      A: 'A full-time employee with many apps needs a clientful VPN.',
+      B: 'That\'s a site-to-site VPN.',
+      C: 'That needs the console.',
+      D: 'Correct. Clientless access gives one application through a browser, with nothing installed.',
+    },
+    page: 'client-to-site',
+  },
+  {
+    q: 'A new Cisco router has just been unboxed and has no IP addresses configured. How do you start configuring it?',
+    options: { A: 'SSH to its management address', B: 'Use a console cable and a terminal emulator', C: 'Send requests to its REST API', D: 'Browse to its management address over HTTPS' },
+    answer: 'B',
+    explain: {
+      A: 'There is no address to connect to yet, and SSH isn\'t set up.',
+      B: 'Correct. The console needs no network, so it\'s how first setup is done.',
+      C: 'An API needs an address to send requests to.',
+      D: 'There is no address to browse to yet.',
+    },
+    page: 'ssh-console',
+  },
+  {
+    type: 'matching',
+    q: 'Match each management method to its key fact.',
+    terms: ['SSH', 'GUI', 'API', 'Console'],
+    defs: ['Encrypted command line on TCP 22', 'Web pages for visual management over HTTPS', 'Programs send requests and receive structured data', 'Serial cable at 9600 8N1, no network needed'],
+    why: 'SSH = encrypted CLI; GUI = web interface; API = programmatic; console = serial, works without a network.',
+    page: 'gui-api',
+  },
+  {
+    q: 'What is the main weakness of the console as a management method?',
+    options: { A: 'Someone has to be physically next to the device', B: 'It sends passwords in plain text over the network', C: 'It needs the device to have an IP address first', D: 'It can\'t be used for password recovery' },
+    answer: 'A',
+    explain: {
+      A: 'Correct. The console is a local serial connection; console servers extend it remotely.',
+      B: 'A console connection doesn\'t cross the network at all.',
+      C: 'The console works without the network; that\'s its strength.',
+      D: 'Password recovery needs the console.',
+    },
+    page: 'ssh-console',
+  },
+  {
+    q: 'An automation script uses an API token to manage switches. What is the best practice for that token?',
+    options: { A: 'Share one administrator token across every script and person', B: 'Store it in a shared file so others can reuse it', C: 'Give the script its own least-privilege token', D: 'Disable logging so the token isn\'t recorded' },
+    answer: 'C',
+    explain: {
+      A: 'Shared tokens hide who did what and give too much power.',
+      B: 'Tokens in shared files are easy to steal.',
+      C: 'Correct. Least privilege: each script\'s token can do only its own job.',
+      D: 'Logging what tokens do is essential.',
+    },
+    page: 'gui-api',
+  },
+  {
+    q: 'How do network devices enforce a jump box design?',
+    options: { A: 'By allowing management only from its address', B: 'By routing all user traffic through the jump box', C: 'By turning off SSH on every device', D: 'By giving the jump box a DHCP reservation' },
+    answer: 'A',
+    explain: {
+      A: 'Correct. A management ACL (access-class on Cisco vty lines) permits only the jump box as a source.',
+      B: 'User traffic doesn\'t go through the jump box; only management does.',
+      C: 'SSH stays on, from the jump box.',
+      D: 'A reservation keeps its address stable, but doesn\'t restrict access to the devices.',
+    },
+    page: 'jump-box',
+  },
+  {
+    type: 'multi',
+    q: 'Which practices protect a jump box? (Choose two.)',
+    options: { A: 'Multifactor authentication for every administrator', B: 'One shared account for the whole team', C: 'Using it for email and web browsing', D: 'Logging and recording every session' },
+    answers: ['A', 'D'],
+    explain: {
+      A: 'Correct. A stolen password alone shouldn\'t open the management door.',
+      B: 'Shared accounts destroy the audit trail.',
+      C: 'Email and browsing invite malware onto the most sensitive machine.',
+      D: 'Correct. Logs show who connected to what, and when.',
+    },
+    page: 'jump-box',
+  },
+  {
+    q: 'A bad change makes CoreSW unreachable over the network. Which management path still works from home?',
+    options: { A: 'SSH from the jump box', B: 'The controller\'s web GUI', C: 'A console server with its own cellular link', D: 'An API script running on the monitoring server' },
+    answer: 'C',
+    explain: {
+      A: 'SSH travels through the broken network.',
+      B: 'The GUI is in-band too.',
+      C: 'Correct. Out-of-band access over a separate cellular link reaches CoreSW\'s console.',
+      D: 'API calls also travel in-band.',
+    },
+    page: 'in-band-oob',
+  },
+  {
+    q: 'Why does out-of-band management need especially strong authentication?',
+    options: { A: 'It\'s slower than the in-band management path', B: 'It\'s a back door around the main firewall', C: 'It only supports Telnet, never SSH', D: 'Its sessions can\'t be recorded or audited' },
+    answer: 'B',
+    explain: {
+      A: 'Speed isn\'t the security issue.',
+      B: 'Correct. Anyone who gets into the OOB path reaches device consoles directly.',
+      C: 'OOB paths should use SSH and encrypted connections.',
+      D: 'OOB sessions can and should be logged.',
+    },
+    page: 'in-band-oob',
+  },
+  {
+    q: 'Which of these is an example of in-band management?',
+    options: { A: 'A console server reached over a cellular modem', B: 'SSH to a switch across the normal production network', C: 'A laptop plugged into a router\'s console port', D: 'A separate management switch with its own internet line' },
+    answer: 'B',
+    explain: {
+      A: 'A cellular console server is out-of-band.',
+      B: 'Correct. Management traffic over the production network is in-band, even in a management VLAN.',
+      C: 'A local console connection doesn\'t use the network at all.',
+      D: 'A separate management network with its own line is out-of-band.',
+    },
+    page: 'in-band-oob',
+  },
+  {
+    q: 'Dana is about to make a risky change to a remote router over SSH. Which command gives her an automatic way back if she locks herself out?',
+    options: { A: 'reload in 10, cancelled with reload cancel if all is well', B: 'transport input telnet, so a second session can be opened', C: 'no ip http server', D: 'show running-config' },
+    answer: 'A',
+    explain: {
+      A: 'Correct. The router restarts with its saved configuration in 10 minutes unless she cancels, undoing an unsaved mistake (at the cost of a few minutes\' outage while it restarts).',
+      B: 'Enabling Telnet adds risk and doesn\'t help after a lockout.',
+      C: 'Turning off HTTP is good hardening, but it isn\'t a safety net.',
+      D: 'Showing the configuration changes nothing.',
+    },
+    page: 'in-band-oob',
+  },
+  {
+    q: 'Which pair of commands stops a Cisco device accepting plain-text login sessions (CLI and web)?',
+    options: { A: 'ip ssh version 1 and ip http server', B: 'transport input telnet and ip http server', C: 'login local and transport input all', D: 'transport input ssh and no ip http server' },
+    answer: 'D',
+    explain: {
+      A: 'ip http server turns the plain-text web server on.',
+      B: 'Both allow plain-text sessions.',
+      C: 'transport input all allows Telnet too.',
+      D: 'Correct. Only SSH on the vty lines, and no plain HTTP web server.',
+    },
+    page: 'secure-management',
+  },
+  {
+    type: 'matching',
+    q: 'Match each scenario to the best method.',
+    terms: ['Branch network always connected to HQ', 'New switch with no configuration', 'One hardened, logged entry point for administrators', 'Fix devices while the network is down'],
+    defs: ['Site-to-site VPN', 'Console', 'Jump box', 'Out-of-band management'],
+    why: 'Whole networks → site-to-site; no configuration → console; controlled entry → jump box; network down → out-of-band.',
+    page: 'compare',
+  },
+]
