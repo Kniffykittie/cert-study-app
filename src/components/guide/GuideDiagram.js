@@ -1896,7 +1896,112 @@ function SegmentRules() {
   )
 }
 
-const DIAGRAMS = { 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DDOS_PRESETS = [
+  { id: 'direct', label: 'Direct flood', bots: 1000, mbps: 2, factor: 1 },
+  { id: 'dns', label: 'DNS amplification', bots: 1000, mbps: 2, factor: 50 },
+  { id: 'small', label: 'Small botnet, amplified', bots: 50, mbps: 2, factor: 50 },
+]
+
+export function ddosLoad(bots, mbpsPerBot, factor, linkMbps) {
+  const b = Number(bots), m = Number(mbpsPerBot), f = Number(factor), l = Number(linkMbps)
+  if (!(b > 0) || !(m > 0) || !(f >= 1) || !(l > 0)) return null
+  const sent = b * m
+  const arriving = sent * f
+  return { sent, arriving, pct: (arriving / l) * 100, saturated: arriving >= l }
+}
+
+function fmtMbps(v) {
+  return v >= 1000 ? `${(v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })} Gbps` : `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })} Mbps`
+}
+
+function DdosAmplify() {
+  const [bots, setBots] = useState(1000)
+  const [mbps, setMbps] = useState(2)
+  const [factor, setFactor] = useState(1)
+  const [link, setLink] = useState(1000)
+  const r = ddosLoad(bots, mbps, factor, link)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const field = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', width: '100%', boxSizing: 'border-box' }
+  const lab = { color: 'var(--text-secondary)', fontSize: '13px', display: 'block', marginBottom: '4px' }
+  const active = DDOS_PRESETS.find(p => p.bots === bots && p.mbps === mbps && p.factor === factor)
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Examples" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {DDOS_PRESETS.map(p => <button key={p.id} onClick={() => { setBots(p.bots); setMbps(p.mbps); setFactor(p.factor) }} aria-pressed={active?.id === p.id} style={btn(active?.id === p.id)}>{p.label}</button>)}
+      </div>
+      <div className="m-2col" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px', marginBottom: '12px' }}>
+        <div style={{ minWidth: 0 }}><label htmlFor="ddos-bots" style={lab}>Bots</label><input id="ddos-bots" type="number" min="1" value={bots} onChange={e => setBots(Number(e.target.value))} style={field} /></div>
+        <div style={{ minWidth: 0 }}><label htmlFor="ddos-mbps" style={lab}>Mbps per bot</label><input id="ddos-mbps" type="number" min="0.1" step="0.1" value={mbps} onChange={e => setMbps(Number(e.target.value))} style={field} /></div>
+        <div style={{ minWidth: 0 }}><label htmlFor="ddos-factor" style={lab}>Amplification</label><select id="ddos-factor" value={factor} onChange={e => setFactor(Number(e.target.value))} style={field}><option value={1}>None (×1)</option><option value={50}>DNS (about ×50)</option><option value={500}>Old NTP servers (up to ×500)</option></select></div>
+        <div style={{ minWidth: 0 }}><label htmlFor="ddos-link" style={lab}>Victim's link</label><select id="ddos-link" value={link} onChange={e => setLink(Number(e.target.value))} style={field}><option value={100}>100 Mbps</option><option value={1000}>1 Gbps</option><option value={10000}>10 Gbps</option></select></div>
+      </div>
+      <div aria-live="polite">
+        {r ? (
+          <>
+            <div style={{ height: '14px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '999px', overflow: 'hidden' }} aria-hidden="true">
+              <div style={{ width: `${Math.min(100, r.pct)}%`, height: '100%', backgroundColor: r.saturated ? 'var(--error)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }} />
+            </div>
+            <div style={{ color: 'var(--text-primary)', fontSize: '14px', marginTop: '8px', lineHeight: 1.6 }}>
+              The bots send <strong>{fmtMbps(r.sent)}</strong>{factor > 1 ? <> of small requests with the victim's address forged; the servers reflect <strong>{fmtMbps(r.arriving)}</strong> of replies at the victim</> : <> straight at the victim</>}. That's <strong style={{ color: r.saturated ? 'var(--error)' : 'var(--text-primary)' }}>{Math.round(r.pct).toLocaleString('en-US')}%</strong> of a {fmtMbps(link)} link.
+            </div>
+            <div style={{ color: r.saturated ? 'var(--error)' : 'var(--success)', fontSize: '13px', fontWeight: 700, marginTop: '4px' }}>
+              {r.saturated ? 'Link saturated: real users can\'t get through, and the clinic\'s own firewall can\'t help because the link is already full.' : 'The link copes, though the extra traffic still costs capacity.'}
+            </div>
+          </>
+        ) : <div style={{ color: 'var(--error)', fontSize: '14px' }}>Enter numbers above zero.</div>}
+      </div>
+    </div>
+  )
+}
+
+const ARP_HOSTS = {
+  pc: { name: 'StaffPC2', ip: '10.61.10.10', mac: '0050.0f10.0010' },
+  gw: { name: 'Gateway (CoreSW)', ip: '10.61.10.1', mac: '00d0.ba10.0001' },
+  att: { name: 'Attacker', ip: '10.61.10.66', mac: '00e0.f766.0066' },
+}
+
+export function arpState(mode) {
+  const { pc, gw, att } = ARP_HOSTS
+  if (mode === 'poisoned') return { pcEntry: { ip: gw.ip, mac: att.mac, bad: true }, gwEntry: { ip: pc.ip, mac: att.mac, bad: true }, path: [pc.name, att.name, gw.name], note: 'Both caches now point at the attacker. StaffPC2\'s traffic to the gateway goes to the attacker first, who reads it and forwards it, so nothing looks broken.' }
+  if (mode === 'dai') return { pcEntry: { ip: gw.ip, mac: gw.mac, bad: false }, gwEntry: { ip: pc.ip, mac: pc.mac, bad: false }, path: [pc.name, gw.name], note: 'Dynamic ARP Inspection compares each ARP reply on a user port with the DHCP snooping table. The attacker\'s replies don\'t match, so the switch drops them and the caches stay correct.' }
+  if (mode === 'normal') return { pcEntry: { ip: gw.ip, mac: gw.mac, bad: false }, gwEntry: { ip: pc.ip, mac: pc.mac, bad: false }, path: [pc.name, gw.name], note: 'Each device has the other\'s real MAC address, so frames go straight between them.' }
+  return null
+}
+
+function ArpPoison() {
+  const [mode, setMode] = useState('normal')
+  const s = arpState(mode)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const card = (title, entry) => (
+    <div style={{ border: `1px solid ${entry.bad ? 'var(--error)' : 'var(--border)'}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '4px' }}>{title}</div>
+      <div style={{ fontFamily: 'monospace', fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{entry.ip} → <span style={{ color: entry.bad ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>{entry.mac}</span>{entry.bad ? <span className="sr-only"> (the attacker's MAC: poisoned)</span> : null}</div>
+    </div>
+  )
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Situation" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <button onClick={() => setMode('normal')} aria-pressed={mode === 'normal'} style={btn(mode === 'normal')}>Normal</button>
+        <button onClick={() => setMode('poisoned')} aria-pressed={mode === 'poisoned'} style={btn(mode === 'poisoned')}>After ARP spoofing</button>
+        <button onClick={() => setMode('dai')} aria-pressed={mode === 'dai'} style={btn(mode === 'dai')}>Spoofing with DAI on</button>
+      </div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px', lineHeight: 1.5 }}>Real MACs: StaffPC2 {ARP_HOSTS.pc.mac} · gateway {ARP_HOSTS.gw.mac} · attacker {ARP_HOSTS.att.mac}</div>
+      <div aria-live="polite">
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
+          {card('StaffPC2\'s ARP cache: the gateway is at…', s.pcEntry)}
+          {card('The gateway\'s ARP cache: StaffPC2 is at…', s.gwEntry)}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginTop: '10px', fontSize: '14px', color: 'var(--text-primary)' }}>
+          <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Path:</span>
+          {s.path.map((h, i) => <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>{i > 0 && <span aria-hidden="true" style={{ color: 'var(--text-secondary)' }}>→</span>}<span style={{ border: `1px solid ${h === 'Attacker' ? 'var(--error)' : 'var(--border)'}`, borderRadius: '6px', padding: '2px 8px' }}>{h}</span></span>)}
+        </div>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 0' }}>{s.note}</p>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
