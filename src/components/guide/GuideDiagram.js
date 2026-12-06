@@ -2001,6 +2001,134 @@ function ArpPoison() {
   )
 }
 
+export const COUNTER_SCENARIOS = [
+  { id: 'healthy', label: 'Healthy link', counters: [['Input errors', 12, 12], ['CRC', 12, 12], ['Runts', 0, 0], ['Giants', 0, 0], ['Output drops', 3, 3], ['Late collisions', 0, 0]], cause: 'Nothing is rising. The 12 old CRC errors happened some time before the first reading (perhaps when a cable was reseated) and aren\'t a current problem.', fix: 'No action needed. If users still complain, look above layer 1.' },
+  { id: 'cable', label: 'Damaged cable or noise', counters: [['Input errors', 4210, 5874], ['CRC', 4210, 5874], ['Runts', 0, 0], ['Giants', 0, 0], ['Output drops', 0, 0], ['Late collisions', 0, 0]], cause: 'Only CRC errors are rising: frames arrive damaged. The link coming into this port is corrupting them: a bad cable or termination, interference, or a failing transceiver at the far end.', fix: 'Test or replace the cable and patch cords, look for nearby noise sources, check the far end\'s port or optic.' },
+  { id: 'duplex', label: 'Duplex mismatch', counters: [['Input errors', 980, 2416], ['CRC', 871, 2150], ['Runts', 109, 266], ['Giants', 0, 0], ['Output drops', 0, 0], ['Late collisions', 0, 0]], cause: 'CRC errors and runts are rising together on this (full-duplex) side; the other end, running half duplex, would be logging late collisions. One side was hard-set while the other autonegotiated.', fix: 'Set both ends to auto (or both to the same fixed speed and duplex), then clear the counters and check again.' },
+  { id: 'mtu', label: 'MTU mismatch', counters: [['Input errors', 0, 1530], ['CRC', 0, 0], ['Runts', 0, 0], ['Giants', 0, 1530], ['Output drops', 0, 0], ['Late collisions', 0, 0]], cause: 'Giants are rising: the device on this port is sending frames bigger than the port accepts, typically after jumbo frames were enabled on a server but not on the switch.', fix: 'Make the MTU match on every hop (enable jumbo frames end to end, or turn them off on the server).' },
+  { id: 'congestion', label: 'Congested port', counters: [['Input errors', 0, 0], ['CRC', 0, 0], ['Runts', 0, 0], ['Giants', 0, 0], ['Output drops', 18200, 31750], ['Late collisions', 0, 0]], cause: 'Only output drops are rising, and there are no errors: the frames are fine, but more traffic is arriving for this port than it can send, so its queue overflows.', fix: 'Not a cable fault: upgrade the link, spread the traffic, or use QoS so important traffic is dropped last (chapter 5.4).' },
+]
+
+export function counterScenario(id) {
+  const s = COUNTER_SCENARIOS.find(x => x.id === id)
+  if (!s) return null
+  const rows = s.counters.map(([name, first, second]) => ({ name, first, second, delta: second - first }))
+  return { ...s, rows, rising: rows.filter(r => r.delta > 0).map(r => r.name) }
+}
+
+function CounterReader() {
+  const [id, setId] = useState('cable')
+  const r = counterScenario(id)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', fontSize: '14px', color: 'var(--text-primary)', textAlign: 'right' }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Scenario" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {COUNTER_SCENARIOS.map(s => <button key={s.id} onClick={() => setId(s.id)} aria-pressed={id === s.id} style={btn(id === s.id)}>{s.label}</button>)}
+      </div>
+      <div aria-live="polite">
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '300px' }}>
+            <caption className="sr-only">Interface counters at two readings five minutes apart</caption>
+            <thead><tr>{['Counter', 'First reading', '5 min later', 'Change'].map((h, i) => <th key={h} scope="col" style={{ ...cell, color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, textAlign: i === 0 ? 'left' : 'right' }}>{h}</th>)}</tr></thead>
+            <tbody>
+              {r.rows.map(row => (
+                <tr key={row.name}>
+                  <th scope="row" style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{row.name}</th>
+                  <td style={cell}>{row.first.toLocaleString('en-US')}</td>
+                  <td style={cell}>{row.second.toLocaleString('en-US')}</td>
+                  <td style={{ ...cell, color: row.delta > 0 ? 'var(--error)' : 'var(--text-secondary)', fontWeight: row.delta > 0 ? 700 : 400 }}>{row.delta > 0 ? `+${row.delta.toLocaleString('en-US')}` : 'no change'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 4px' }}><strong>Rising:</strong> {r.rising.length ? r.rising.join(', ') : 'nothing'}{r.rising.includes('Input errors') ? ' (input errors is the total of all receive errors, so it rises with them)' : ''}. {r.cause}</p>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: 0 }}><strong>Next step:</strong> {r.fix}</p>
+      </div>
+    </div>
+  )
+}
+
+export const POE_SWITCHES = [
+  { id: 'af', label: '802.3af switch (370 W)', budget: 370, perPort: 15.4, std: '802.3af' },
+  { id: 'at', label: 'PoE+ switch (370 W)', budget: 370, perPort: 30, std: '802.3at (PoE+)' },
+  { id: 'bt', label: '802.3bt switch (1,440 W)', budget: 1440, perPort: 90, std: '802.3bt' },
+]
+
+export const POE_DEVICES = [
+  { id: 'phone', label: 'Desk phone', need: 7, std: '802.3af class 2' },
+  { id: 'camera', label: 'Fixed camera', need: 15.4, std: '802.3af class 3' },
+  { id: 'ap', label: 'Wi-Fi AP', need: 30, std: '802.3at (PoE+)' },
+  { id: 'ptz', label: 'PTZ camera', need: 60, std: '802.3bt Type 3' },
+]
+
+export function poeBudget(switchId, deviceIds) {
+  const sw = POE_SWITCHES.find(s => s.id === switchId)
+  if (!sw || !Array.isArray(deviceIds) || deviceIds.some(d => !POE_DEVICES.find(x => x.id === d))) return null
+  let used = 0
+  const items = deviceIds.map((d, i) => {
+    const dev = POE_DEVICES.find(x => x.id === d)
+    if (dev.need > sw.perPort) {
+      if (used + sw.perPort > sw.budget) return { n: i + 1, ...dev, status: 'denied' }
+      used += sw.perPort
+      return { n: i + 1, ...dev, status: 'standard' }
+    }
+    if (used + dev.need > sw.budget) return { n: i + 1, ...dev, status: 'denied' }
+    used += dev.need
+    return { n: i + 1, ...dev, status: 'powered' }
+  })
+  return { sw, used: Math.round(used * 10) / 10, remaining: Math.round((sw.budget - used) * 10) / 10, items }
+}
+
+function PoeBudget() {
+  const [sw, setSw] = useState('af')
+  const [devs, setDevs] = useState(['phone', 'phone', 'camera', 'ap'])
+  const r = poeBudget(sw, devs)
+  const btn = { background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 10px', fontSize: '14px', cursor: 'pointer' }
+  const pct = Math.min(100, (r.used / r.sw.budget) * 100)
+  const add = (id, n) => setDevs(d => [...d, ...Array(n).fill(id)].slice(0, 24))
+  const statusText = { powered: 'Powered', denied: 'Denied: budget used up', standard: `Underpowered (incorrect standard): port gives only ${r.sw.perPort} W` }
+  const statusColor = { powered: 'var(--success)', denied: 'var(--error)', standard: 'var(--warning)' }
+  const shown = r.items.length > 12 ? r.items.slice(-12) : r.items
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <label htmlFor="poe-switch" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Switch</label>
+        <select id="poe-switch" value={sw} onChange={e => setSw(e.target.value)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', maxWidth: '100%' }}>
+          {POE_SWITCHES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+        </select>
+      </div>
+      <div role="group" aria-label="Plug in devices" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {POE_DEVICES.map(d => <button key={d.id} onClick={() => add(d.id, 1)} disabled={devs.length >= 24} style={btn}>+ {d.label} ({d.need} W)</button>)}
+        <button onClick={() => add('ap', 10)} disabled={devs.length >= 24} style={btn}>+ 10 Wi-Fi APs</button>
+        <button onClick={() => setDevs(d => d.slice(0, -1))} disabled={!devs.length} style={btn}>− Unplug last</button>
+        <button onClick={() => setDevs([])} style={btn}>Reset</button>
+      </div>
+      <div aria-live="polite">
+        <div style={{ color: 'var(--text-primary)', fontSize: '14px', marginBottom: '4px' }}>{r.items.length}/24 ports in use · Budget used: <strong>{r.used} W</strong> of {r.sw.budget} W ({r.remaining} W left) · {r.sw.std}, up to {r.sw.perPort} W per port</div>
+        <div aria-hidden="true" style={{ height: '12px', borderRadius: '6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', overflow: 'hidden', marginBottom: '10px' }}>
+          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: pct > 90 ? 'var(--error)' : pct > 70 ? 'var(--warning)' : 'var(--success)' }} />
+        </div>
+        {r.items.length === 0 ? <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: 0 }}>Nothing plugged in yet.</p> : (
+          <>
+            {r.items.length > 12 && <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 6px' }}>Showing the last 12 of {r.items.length} devices, in the order they were plugged in.</p>}
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '4px' }}>
+              {shown.map(it => (
+                <li key={it.n} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline', fontSize: '14px', color: 'var(--text-primary)' }}>
+                  <span style={{ color: 'var(--text-secondary)', minWidth: '28px' }}>#{it.n}</span>
+                  <span style={{ flex: 1, minWidth: '140px' }}>{it.label} <span style={{ color: 'var(--text-secondary)' }}>({it.std}, {it.need} W)</span></span>
+                  <span style={{ color: statusColor[it.status], fontWeight: 700 }}>{statusText[it.status]}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const FLOW_STEPS = [
   { n: 1, title: 'Identify the problem', ask: 'What exactly is wrong, for whom, since when, and what changed?', do: ['Gather information (tickets, monitoring, logs, documentation)', 'Question users and identify symptoms', 'Determine if anything has changed', 'Duplicate the problem, if possible', 'Approach multiple problems individually'], out: 'A problem statement and its scope', loop: null },
   { n: 2, title: 'Establish a theory of probable cause', ask: 'What is the most likely cause?', do: ['Question the obvious', 'Walk the OSI model top-to-bottom or bottom-to-top', 'Or divide and conquer from the middle (a ping)'], out: 'Ranked, testable theories', loop: null },
@@ -2252,7 +2380,7 @@ function AclEval() {
   )
 }
 
-const DIAGRAMS = { 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DIAGRAMS = { 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
