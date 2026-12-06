@@ -1792,7 +1792,106 @@ function MgmtPaths() {
   )
 }
 
-const DIAGRAMS = { 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const CERT_SCENARIOS = [
+  { id: 'public', label: 'Public website', site: 'booking.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: false, trusted: true, revoked: false },
+  { id: 'internal', label: 'Internal CA, staff laptop', site: 'wlc1.brightwater.internal', subject: 'wlc1.brightwater.internal', issuer: 'Brightwater Internal CA', expired: false, trusted: true, revoked: false },
+  { id: 'self', label: 'Self-signed', site: 'wlc1.brightwater.internal', subject: 'wlc1.brightwater.internal', issuer: 'Itself (self-signed)', expired: false, trusted: false, revoked: false },
+  { id: 'expired', label: 'Expired', site: 'booking.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: true, trusted: true, revoked: false },
+  { id: 'wrong-name', label: 'Wrong name', site: 'records.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: false, trusted: true, revoked: false },
+]
+
+export function certCheck(scenarioId) {
+  const s = CERT_SCENARIOS.find(x => x.id === scenarioId)
+  if (!s) return null
+  const checks = [
+    { label: 'Name matches the address bar', ok: s.subject === s.site, note: s.subject === s.site ? `The certificate lists ${s.subject}.` : `The certificate is for ${s.subject}, but you asked for ${s.site}.` },
+    { label: 'Today is inside the valid dates', ok: !s.expired, note: s.expired ? 'The valid-to date has passed.' : 'Issued recently and not yet expired.' },
+    { label: 'Signature chain reaches a trusted root', ok: s.trusted, note: s.trusted ? `Signed by ${s.issuer}, which chains to a root this device trusts.` : 'Signed by its own key. No trusted authority vouches for it.' },
+    { label: 'Not revoked', ok: !s.revoked, note: 'The CA hasn\'t listed it as revoked.' },
+  ]
+  return { scenario: s, checks, trusted: checks.every(c => c.ok) }
+}
+
+function CertCheck() {
+  const [id, setId] = useState('public')
+  const r = certCheck(id)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Certificate to check" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {CERT_SCENARIOS.map(s => <button key={s.id} onClick={() => setId(s.id)} aria-pressed={id === s.id} style={btn(id === s.id)}>{s.label}</button>)}
+      </div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '10px', lineHeight: 1.5, overflowWrap: 'anywhere' }}>You browse to <strong style={{ color: 'var(--text-primary)' }}>https://{r.scenario.site}</strong>. The server presents a certificate for <strong style={{ color: 'var(--text-primary)' }}>{r.scenario.subject}</strong>, issued by {r.scenario.issuer}.</div>
+      <ol aria-live="polite" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {r.checks.map((c, i) => (
+          <li key={i} style={{ border: `1px solid ${c.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+            <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}><span aria-hidden="true" style={{ color: c.ok ? 'var(--success)' : 'var(--error)' }}>{c.ok ? '✓ ' : '✕ '}</span>{i + 1}. {c.label}<span className="sr-only">{c.ok ? ': passed' : ': failed'}</span></div>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '2px', lineHeight: 1.5 }}>{c.note}</div>
+          </li>
+        ))}
+      </ol>
+      <div style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', border: `1px solid ${r.trusted ? 'var(--success)' : 'var(--warning)'}`, color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.5 }}>
+        {r.trusted ? '🔒 Padlock: the browser trusts the public key and sets up the encrypted session.' : '⚠️ Warning page: "Your connection is not private." The traffic could still be encrypted, but the browser can\'t tell whether it\'s talking to the real server.'}
+      </div>
+    </div>
+  )
+}
+
+const SEG_ZONES = [
+  { id: 'staff', label: 'Staff PCs' },
+  { id: 'servers', label: 'Servers (incl. video recorder)' },
+  { id: 'guest', label: 'Guest Wi-Fi' },
+  { id: 'byod', label: 'BYOD phones' },
+  { id: 'iot', label: 'IoT cameras' },
+  { id: 'internet', label: 'Internet' },
+]
+
+const SEG_RULES = {
+  staff: { staff: ['allow', 'Same zone: normal office traffic.'], servers: ['allow', 'Staff need the records, booking, and file servers.'], guest: ['deny', 'No reason for staff PCs to reach visitors\' devices.'], byod: ['deny', 'Personal devices are kept apart from managed PCs.'], iot: ['deny', 'Only the video recorder manages the cameras.'], internet: ['allow', 'Web browsing, through the firewall and web filter.'] },
+  servers: { staff: ['allow', 'Replies and server-started jobs such as software updates.'], servers: ['allow', 'Servers talk to each other (database, backups).'], guest: ['deny', 'Servers never need guest devices.'], byod: ['deny', 'Servers don\'t start connections to personal devices.'], iot: ['limited', 'Only the video recorder, to manage and pull video from the cameras.'], internet: ['limited', 'Only update and backup destinations.'] },
+  guest: { staff: ['deny', 'Visitors must never reach internal devices.'], servers: ['deny', 'Visitors must never reach internal servers.'], guest: ['deny', 'Client isolation: guests can\'t see each other.'], byod: ['deny', 'Guest and BYOD are separate zones.'], iot: ['deny', 'Cameras are invisible to guests.'], internet: ['allow', 'Internet only, after the captive portal.'] },
+  byod: { staff: ['deny', 'Personal devices don\'t reach staff PCs.'], servers: ['limited', 'Only email and the booking app, through the portal.'], guest: ['deny', 'Separate zones.'], byod: ['deny', 'Client isolation between personal devices.'], iot: ['deny', 'No access to cameras.'], internet: ['allow', 'Internet access.'] },
+  iot: { staff: ['deny', 'A compromised camera can\'t reach staff PCs.'], servers: ['limited', 'Only the video recorder, to send video.'], guest: ['deny', 'No reason to reach guests.'], byod: ['deny', 'No reason to reach personal devices.'], iot: ['deny', 'Cameras don\'t need to talk to each other.'], internet: ['limited', 'Only the maker\'s update server, if the cameras need it; otherwise none.'] },
+  internet: { staff: ['deny', 'Unsolicited inbound connections are dropped (replies to staff requests are allowed by the stateful firewall).'], servers: ['limited', 'Only published services such as the booking website, ideally in a screened subnet (chapter 4.3).'], guest: ['deny', 'Unsolicited inbound connections are dropped.'], byod: ['deny', 'Unsolicited inbound connections are dropped.'], iot: ['deny', 'Cameras must never be reachable from the internet.'], internet: ['allow', 'Not Brightwater\'s traffic.'] },
+}
+
+export function segmentReach(from, to) {
+  const r = SEG_RULES[from]?.[to]
+  return r ? { verdict: r[0], why: r[1] } : null
+}
+
+function SegmentRules() {
+  const [from, setFrom] = useState('iot')
+  const [to, setTo] = useState('staff')
+  const r = segmentReach(from, to)
+  const color = v => v === 'allow' ? 'var(--success)' : v === 'limited' ? 'var(--warning)' : 'var(--error)'
+  const word = v => v === 'allow' ? 'Allowed' : v === 'limited' ? 'Limited' : 'Denied'
+  const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', maxWidth: '100%' }
+  const zoneLabel = id => SEG_ZONES.find(z => z.id === id).label
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <label htmlFor="seg-from" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>From</label>
+        <select id="seg-from" value={from} onChange={e => setFrom(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
+        <label htmlFor="seg-to" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>To</label>
+        <select id="seg-to" value={to} onChange={e => setTo(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
+      </div>
+      <div aria-live="polite" style={{ border: `2px solid ${color(r.verdict)}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)' }}>
+        <div style={{ color: color(r.verdict), fontSize: '15px', fontWeight: 700 }}>{word(r.verdict)}: {zoneLabel(from)} → {zoneLabel(to)}</div>
+        <div style={{ color: 'var(--text-primary)', fontSize: '14px', marginTop: '4px', lineHeight: 1.5 }}>{r.why}</div>
+      </div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '12px 0 6px' }}>Everything {zoneLabel(from)} may start a connection to:</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+        {SEG_ZONES.map(z => {
+          const v = segmentReach(from, z.id).verdict
+          return <span key={z.id} style={{ border: `1px solid ${color(v)}`, color: 'var(--text-primary)', borderRadius: '999px', padding: '3px 10px', fontSize: '13px' }}><span aria-hidden="true" style={{ color: color(v) }}>{v === 'allow' ? '✓ ' : v === 'limited' ? '◐ ' : '✕ '}</span>{z.label}<span className="sr-only">: {word(v)}</span></span>
+        })}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

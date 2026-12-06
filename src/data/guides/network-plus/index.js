@@ -25,6 +25,7 @@ import ch_3_2 from './ch-3-2'
 import ch_3_3 from './ch-3-3'
 import ch_3_4 from './ch-3-4'
 import ch_3_5 from './ch-3-5'
+import ch_4_1 from './ch-4-1'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
 import * as practice_2_4 from './ch-2-4-practice'
@@ -33,6 +34,7 @@ import * as practice_3_2 from './ch-3-2-practice'
 import * as practice_3_3 from './ch-3-3-practice'
 import * as practice_3_4 from './ch-3-4-practice'
 import * as practice_3_5 from './ch-3-5-practice'
+import * as practice_4_1 from './ch-4-1-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -78,6 +80,14 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_3_3, practice_3_3),
         withPractice(ch_3_4, practice_3_4),
         withPractice(ch_3_5, practice_3_5),
+      ],
+    },
+    {
+      key: '4.0 Network Security',
+      chapters: [
+        withPractice(ch_4_1, practice_4_1),
+        { id: '4.2', title: 'Types of Attacks and Their Impact', ready: false },
+        { id: '4.3', title: 'Network Security Features, Defense Techniques, and Solutions', ready: false },
       ],
     },
   ],
