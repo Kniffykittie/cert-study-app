@@ -1,0 +1,136 @@
+"""Record a guide lesson's narration with the free Kokoro voice model.
+
+Setup (once per machine, all free, no API key):
+  python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile
+  npm pack kokoro-q8-shards kokoro-local-runtime   (weights + voices; Hugging Face may be blocked)
+  cat package/kokoro-q8.part{0..5}.bin > model_q8.onnx
+    sha256 must be fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478
+  vocab: kokoro_onnx/config.json "vocab" (inside the kokoro-onnx wheel) saved as vocab.json
+  voices: package/voices/<name>.bin from kokoro-local-runtime
+
+Run:
+  node scripts/lesson-audio/dump.mjs src/data/guides/<cert>/lessons/<file>.js > lesson.json
+  ./venv/bin/python -I scripts/lesson-audio/generate.py lesson.json <model dir> <public out dir> <audio module .js> heart,michael
+
+Each beat becomes <out>/<voice>/<sceneId>-<beatIdx>.mp3. The module records, per voice and beat,
+a hash of the caption text, the clip length and the start time of every caption word, so the
+player highlights in step with the voice and ignores a clip whose caption text has changed.
+"""
+import json, re, subprocess, sys, tempfile, os
+import numpy as np, soundfile as sf, onnxruntime as ort
+from kokoro_onnx.tokenizer import Tokenizer
+
+SR = 24000
+VOICES = {'heart': ('af_heart', 'Heart'), 'michael': ('am_michael', 'Michael')}
+SPOKEN = [
+    (r'\bVLANs\b', 'vee-lans'), (r'\bVLAN\b', 'vee-lan'),
+    (r'\bBPDUs\b', "B P D U's"), (r'\bB P D Us\b', "B P D U's"),
+    (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
+]
+PAUSE_AFTER = re.compile(r'[,;:—–]$')
+SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')
+
+
+def fnv1a(text):
+    h = 0x811C9DC5
+    for b in text.encode('utf-8'):
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return format(h, '08x')
+
+
+def spoken(text):
+    for pat, rep in SPOKEN:
+        text = re.sub(pat, rep, text)
+    return text
+
+
+class Voice:
+    def __init__(self, model_dir):
+        self.vocab = json.load(open(os.path.join(model_dir, 'vocab.json')))
+        self.tok = Tokenizer()
+        self.sess = ort.InferenceSession(os.path.join(model_dir, 'model_q8.onnx'), providers=['CPUExecutionProvider'])
+        self.dir = model_dir
+        self.cache = {}
+
+    def phonemes(self, text):
+        if text not in self.cache:
+            self.cache[text] = self.tok.phonemize(text, 'en-us')
+        return self.cache[text]
+
+    def say(self, text, name):
+        ids = [self.vocab[c] for c in self.phonemes(text) if c in self.vocab][:510]
+        style = np.fromfile(os.path.join(self.dir, 'voices', f'{name}.bin'), dtype=np.float32).reshape(-1, 1, 256)[len(ids)]
+        wav = self.sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': style, 'speed': np.array([1.0], dtype=np.float32)})[0]
+        return wav.reshape(-1)
+
+
+def speech_span(wav, thresh=0.012):
+    loud = np.where(np.abs(wav) > thresh)[0]
+    if not len(loud):
+        return 0, len(wav)
+    return max(0, loud[0] - int(0.02 * SR)), min(len(wav), loud[-1] + int(0.04 * SR))
+
+
+def record_beat(v, say, name):
+    words = say.split()
+    sentences, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(i)
+        if SENTENCE_END.search(w) or i == len(words) - 1:
+            sentences.append(cur)
+            cur = []
+    pieces, starts, t = [np.zeros(int(0.08 * SR), np.float32)], [0.0] * len(words), 0.08
+    for si, idx in enumerate(sentences):
+        wav = v.say(spoken(' '.join(words[i] for i in idx)), name)
+        a, b = speech_span(wav)
+        wav = wav[a:b]
+        weights = []
+        for i in idx:
+            core = re.sub(r'[^\w\'’-]', '', words[i]) or words[i]
+            weights.append(max(2, len(v.phonemes(spoken(core)))) + (4 if PAUSE_AFTER.search(words[i]) else 0))
+        span = len(wav) / SR
+        acc = 0
+        for k, i in enumerate(idx):
+            starts[i] = t + span * acc / sum(weights)
+            acc += weights[k]
+        pieces.append(wav)
+        t += span
+        gap = 0.3 if si < len(sentences) - 1 else 0.35
+        pieces.append(np.zeros(int(gap * SR), np.float32))
+        t += gap
+    audio = np.concatenate(pieces)
+    speech = audio[np.abs(audio) > 0.012]
+    rms = float(np.sqrt(np.mean(speech ** 2))) if len(speech) else 1
+    audio = np.clip(audio * min(0.11 / max(rms, 1e-4), 0.97 / max(1e-4, float(np.max(np.abs(audio))))), -1, 1)
+    return audio, [round(s, 2) for s in starts], round(len(audio) / SR, 2)
+
+
+def main():
+    lesson_path, model_dir, out_dir, module_path, voice_ids = sys.argv[1:6]
+    lesson = json.load(open(lesson_path))
+    v = Voice(model_dir)
+    data = {}
+    for vid in voice_ids.split(','):
+        name, _ = VOICES[vid]
+        os.makedirs(os.path.join(out_dir, vid), exist_ok=True)
+        beats = {}
+        for scene in lesson['scenes']:
+            for bi, beat in enumerate(scene['beats']):
+                key = f"{scene['id']}-{bi}"
+                audio, starts, dur = record_beat(v, beat['say'], name)
+                with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
+                    sf.write(tmp.name, audio, SR)
+                    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp.name, '-ac', '1', '-b:a', '40k', os.path.join(out_dir, vid, key + '.mp3')], check=True)
+                beats[key] = {'h': fnv1a(beat['say']), 'd': dur, 'w': starts}
+                print(vid, key, dur, flush=True)
+        data[vid] = beats
+    base = '/' + os.path.relpath(out_dir, 'public').replace(os.sep, '/')
+    voices = [{'id': vid, 'label': VOICES[vid][1]} for vid in voice_ids.split(',')]
+    body = json.dumps({'base': base, 'voices': voices, 'beats': data}, separators=(',', ':'), ensure_ascii=False)
+    with open(module_path, 'w') as f:
+        f.write('// Generated by scripts/lesson-audio/generate.py: recorded narration timings. Re-run it after changing any `say` text.\n')
+        f.write(f'const AUDIO = {body}\nexport default AUDIO\n')
+
+
+if __name__ == '__main__':
+    main()

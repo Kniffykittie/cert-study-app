@@ -51,6 +51,26 @@ export function beatSeconds(text, rate = 1) {
 
 const noopSubscribe = () => () => {}
 
+export function textHash(text) {
+  let h = 0x811c9dc5
+  for (const b of new TextEncoder().encode(text)) h = Math.imul(h ^ b, 0x01000193) >>> 0
+  return h.toString(16).padStart(8, '0')
+}
+
+const NARRATOR_KEY = 'lesson_narrator'
+function readNarrator() { try { return localStorage.getItem(NARRATOR_KEY) } catch { return null } }
+function useNarrator(audio) {
+  const saved = useSyncExternalStore(
+    cb => { window.addEventListener('narratorchange', cb); window.addEventListener('storage', cb); return () => { window.removeEventListener('narratorchange', cb); window.removeEventListener('storage', cb) } },
+    readNarrator,
+    () => null,
+  )
+  const ids = audio?.voices.map(v => v.id) || []
+  const narrator = ids.includes(saved) ? saved : ids[0] || null
+  const setNarrator = id => { try { localStorage.setItem(NARRATOR_KEY, id) } catch {} window.dispatchEvent(new Event('narratorchange')) }
+  return [narrator, setNarrator]
+}
+
 function useReducedMotion() {
   return useSyncExternalStore(
     cb => { const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)'); mq?.addEventListener?.('change', cb); return () => mq?.removeEventListener?.('change', cb) },
@@ -330,11 +350,23 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const reduced = useReducedMotion()
   const tokenRef = useRef(0)
   const hasSpeech = useSyncExternalStore(noopSubscribe, () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function', () => false)
+  const audio = lesson.audio || null
+  const [narrator, setNarrator] = useNarrator(audio)
+  const audioRef = useRef(null)
+  const preloadRef = useRef(null)
+  const pausedRef = useRef(null)
 
   const scene = scenes[sceneIdx]
   const beat = scene.beats[beatIdx]
   const state = useMemo(() => lessonState(scene, beatIdx), [scene, beatIdx])
-  const speaking = voiceOn && hasSpeech && !speechBroken
+  const clipFor = (sIdx, bIdx) => {
+    const sc = scenes[sIdx], bt = sc?.beats[bIdx]
+    const c = bt && audio && narrator ? audio.beats[narrator]?.[`${sc.id}-${bIdx}`] : null
+    return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${narrator}/${sc.id}-${bIdx}.mp3`, key: `${narrator}/${sc.id}-${bIdx}` } : null
+  }
+  const clip = voiceOn ? clipFor(sceneIdx, beatIdx) : null
+  const speaking = voiceOn && !audio && hasSpeech && !speechBroken
+  const voiced = speaking || !!clip
 
   useEffect(() => {
     if (!hasSpeech) return
@@ -374,6 +406,32 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     }, 120)
     timers.push(tick)
     const clearAll = () => timers.forEach(t => { clearTimeout(t); clearInterval(t) })
+    if (clip) {
+      boundary = true
+      const el = startClip(clip)
+      const onTime = () => {
+        if (tokenRef.current !== token) return
+        const t = el.currentTime + 0.04
+        let k = 0
+        while (k + 1 < clip.w.length && clip.w[k + 1] <= t) k++
+        setWordPos(k)
+      }
+      const onEnd = () => { clearAll(); el.removeEventListener('ended', onEnd); done() }
+      const onErr = () => { if (tokenRef.current === token) timers.push(setTimeout(done, est * 1000)) }
+      el.addEventListener('ended', onEnd)
+      el.addEventListener('error', onErr)
+      timers.push(setInterval(onTime, 60))
+      timers.push(setTimeout(() => { if (tokenRef.current === token) done() }, (clip.d / rate) * 1000 + 8000))
+      const next = beatIdx + 1 < scene.beats.length ? clipFor(sceneIdx, beatIdx + 1) : clipFor(sceneIdx + 1, 0)
+      if (next) { const p = new Audio(); p.preload = 'auto'; p.src = next.src; preloadRef.current = p }
+      const tokens = tokenRef
+      return () => {
+        clearAll(); tokens.current++
+        el.removeEventListener('ended', onEnd); el.removeEventListener('error', onErr)
+        if (!el.ended && el.currentTime > 0) pausedRef.current = { key: clip.key, t: el.currentTime }
+        el.pause()
+      }
+    }
     if (!speaking) { timers.push(setTimeout(done, est * 1000)); return clearAll }
     const synth = window.speechSynthesis
     synth.cancel()
@@ -400,7 +458,22 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     timers.push(setTimeout(() => { if (tokenRef.current === token) { synth.cancel(); done() } }, est * 2500 + 4000))
     const tokens = tokenRef
     return () => { clearAll(); tokens.current++; synth.cancel() }
-  }, [playing, phase, sceneIdx, beatIdx, speaking, rate, voiceName, runId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playing, phase, sceneIdx, beatIdx, speaking, rate, voiceName, runId, clip?.key]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function startClip(c) {
+    if (!audioRef.current) audioRef.current = new Audio()
+    const el = audioRef.current
+    if (el.src.endsWith(c.src) && !el.paused && !el.ended) { el.playbackRate = rate; return el }
+    if (!el.src.endsWith(c.src)) { el.src = c.src; el.load() }
+    const resume = pausedRef.current
+    pausedRef.current = null
+    if (resume?.key === c.key) el.currentTime = resume.t
+    else if (el.ended || el.currentTime > 0) el.currentTime = 0
+    el.playbackRate = rate
+    el.play().catch(err => { if (err?.name === 'NotAllowedError') setPlaying(false) })
+    return el
+  }
+  useEffect(() => () => { audioRef.current?.pause() }, [])
 
   useEffect(() => {
     if (!theater) return
@@ -433,9 +506,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     if (phase === 'done') { goScene(0); setPlaying(true); return }
     if (phase === 'question') return
     if (playing) setWordPos(-1)
+    else if (clip) startClip(clip)
     setPlaying(!playing)
   }
-  function replayBeat() { setPhase('beats'); setRunId(r => r + 1); setPlaying(true) }
+  function replayBeat() { pausedRef.current = null; if (clip) { audioRef.current && (audioRef.current.currentTime = 0); startClip(clip) } setPhase('beats'); setRunId(r => r + 1); setPlaying(true) }
   function afterQuestion() {
     if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setPhase('beats'); setPlaying(true) } else { setPhase('done') }
   }
@@ -521,7 +595,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
 
             {phase === 'beats' && (
               <div className="lp-cap" style={{ marginTop: '14px', padding: '12px 14px', backgroundColor: 'color-mix(in srgb, var(--background) 82%, transparent)', borderRadius: '12px', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)' }}>
-                <Caption text={beat.say} wordPos={playing ? wordPos : -1} speaking={speaking} />
+                <Caption text={beat.say} wordPos={playing ? wordPos : -1} speaking={voiced} />
               </div>
             )}
           </div>
@@ -539,7 +613,14 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
             <button onClick={togglePlay} disabled={phase === 'question'} style={{ ...PRIMARY, minWidth: '110px', opacity: phase === 'question' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : sceneIdx === 0 && beatIdx === 0 ? '▶ Play' : '▶ Resume'}</button>
             <button onClick={() => goScene(sceneIdx + 1)} disabled={sceneIdx === scenes.length - 1} aria-label="Next scene" style={{ ...BTN, opacity: sceneIdx === scenes.length - 1 ? 0.5 : 1 }}>⏭</button>
             <button onClick={replayBeat} disabled={phase !== 'beats'} aria-label="Replay this part" style={{ ...BTN, opacity: phase !== 'beats' ? 0.5 : 1 }}>↺</button>
-            {hasSpeech && !speechBroken && <button onClick={() => setVoiceOn(v => !v)} aria-pressed={voiceOn} style={BTN}>{voiceOn ? '🔊 Voice on' : '🔇 Captions only'}</button>}
+            {(audio || (hasSpeech && !speechBroken)) && <button onClick={() => setVoiceOn(v => !v)} aria-pressed={voiceOn} style={BTN}>{voiceOn ? '🔊 Voice on' : '🔇 Captions only'}</button>}
+            {audio && audio.voices.length > 1 && (
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Voice
+                <select value={narrator || ''} onChange={e => { pausedRef.current = null; setNarrator(e.target.value) }} style={FIELD}>
+                  {audio.voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
+                </select>
+              </label>
+            )}
             <button onClick={toggleTheater} aria-pressed={theater} style={BTN}>{theater ? '✕ Exit full screen' : '⛶ Full screen'}</button>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Speed
               <select value={rate} onChange={e => setRate(Number(e.target.value))} style={FIELD}>
@@ -554,7 +635,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
               </label>
             )}
           </div>
-          {(!hasSpeech || speechBroken) && (
+          {!audio && (!hasSpeech || speechBroken) && (
             <p className="lp-note" style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '10px 0 0' }}>Your browser isn&apos;t speaking aloud here, so the lesson plays as captions. Each part moves on automatically; use Speed to slow it down.</p>
           )}
         </div>
