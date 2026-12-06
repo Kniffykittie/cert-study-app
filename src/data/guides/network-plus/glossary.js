@@ -2603,7 +2603,7 @@ const GLOSSARY = {
   'evil-twin': {
     term: `Evil twin`,
     def: `An attacker's access point that copies the SSID of a real network to lure devices into connecting.`,
-    does: `Puts the attacker on-path over the air; isn't connected to your wired network. Defended by 802.1X with certificate checks, PMF, WIPS, and VPNs.`,
+    does: `Puts the attacker on-path over the air; usually isn't connected to your wired network. Defended by 802.1X with certificate checks, PMF, WIPS, and VPNs.`,
     example: `A stronger AP named Brightwater-Guest in the car park pulls phones away from the real guest network.`,
   },
   'on-path-attack': {

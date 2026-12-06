@@ -1933,7 +1933,7 @@ function DdosAmplify() {
         <div style={{ minWidth: 0 }}><label htmlFor="ddos-bots" style={lab}>Bots</label><input id="ddos-bots" type="number" min="1" value={bots} onChange={e => setBots(Number(e.target.value))} style={field} /></div>
         <div style={{ minWidth: 0 }}><label htmlFor="ddos-mbps" style={lab}>Mbps per bot</label><input id="ddos-mbps" type="number" min="0.1" step="0.1" value={mbps} onChange={e => setMbps(Number(e.target.value))} style={field} /></div>
         <div style={{ minWidth: 0 }}><label htmlFor="ddos-factor" style={lab}>Amplification</label><select id="ddos-factor" value={factor} onChange={e => setFactor(Number(e.target.value))} style={field}><option value={1}>None (×1)</option><option value={50}>DNS (about ×50)</option><option value={500}>Old NTP servers (up to ×500)</option></select></div>
-        <div style={{ minWidth: 0 }}><label htmlFor="ddos-link" style={lab}>Victim's link</label><select id="ddos-link" value={link} onChange={e => setLink(Number(e.target.value))} style={field}><option value={100}>100 Mbps</option><option value={1000}>1 Gbps</option><option value={10000}>10 Gbps</option></select></div>
+        <div style={{ minWidth: 0 }}><label htmlFor="ddos-link" style={lab}>{"Victim's link"}</label><select id="ddos-link" value={link} onChange={e => setLink(Number(e.target.value))} style={field}><option value={100}>100 Mbps</option><option value={1000}>1 Gbps</option><option value={10000}>10 Gbps</option></select></div>
       </div>
       <div aria-live="polite">
         {r ? (
@@ -1942,10 +1942,10 @@ function DdosAmplify() {
               <div style={{ width: `${Math.min(100, r.pct)}%`, height: '100%', backgroundColor: r.saturated ? 'var(--error)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }} />
             </div>
             <div style={{ color: 'var(--text-primary)', fontSize: '14px', marginTop: '8px', lineHeight: 1.6 }}>
-              The bots send <strong>{fmtMbps(r.sent)}</strong>{factor > 1 ? <> of small requests with the victim's address forged; the servers reflect <strong>{fmtMbps(r.arriving)}</strong> of replies at the victim</> : <> straight at the victim</>}. That's <strong style={{ color: r.saturated ? 'var(--error)' : 'var(--text-primary)' }}>{Math.round(r.pct).toLocaleString('en-US')}%</strong> of a {fmtMbps(link)} link.
+              The bots send <strong>{fmtMbps(r.sent)}</strong>{factor > 1 ? <>{" of small requests with the victim's address forged; the servers reflect "} <strong>{fmtMbps(r.arriving)}</strong> of replies at the victim</> : <> straight at the victim</>}. {"That's"} <strong style={{ color: r.saturated ? 'var(--error)' : 'var(--text-primary)' }}>{Math.round(r.pct).toLocaleString('en-US')}%</strong> of a {fmtMbps(link)} link.
             </div>
             <div style={{ color: r.saturated ? 'var(--error)' : 'var(--success)', fontSize: '13px', fontWeight: 700, marginTop: '4px' }}>
-              {r.saturated ? 'Link saturated: real users can\'t get through, and the clinic\'s own firewall can\'t help because the link is already full.' : 'The link copes, though the extra traffic still costs capacity.'}
+              {r.saturated ? 'Link saturated: real users can\'t get through, and the clinic\'s own firewall can\'t help because the link is already full.' : r.pct > 70 ? 'The link is close to full: real traffic is already slowing down.' : 'The link copes, though the extra traffic still costs capacity.'}
             </div>
           </>
         ) : <div style={{ color: 'var(--error)', fontSize: '14px' }}>Enter numbers above zero.</div>}
@@ -1963,7 +1963,7 @@ const ARP_HOSTS = {
 export function arpState(mode) {
   const { pc, gw, att } = ARP_HOSTS
   if (mode === 'poisoned') return { pcEntry: { ip: gw.ip, mac: att.mac, bad: true }, gwEntry: { ip: pc.ip, mac: att.mac, bad: true }, path: [pc.name, att.name, gw.name], note: 'Both caches now point at the attacker. StaffPC2\'s traffic to the gateway goes to the attacker first, who reads it and forwards it, so nothing looks broken.' }
-  if (mode === 'dai') return { pcEntry: { ip: gw.ip, mac: gw.mac, bad: false }, gwEntry: { ip: pc.ip, mac: pc.mac, bad: false }, path: [pc.name, gw.name], note: 'Dynamic ARP Inspection compares each ARP reply on a user port with the DHCP snooping table. The attacker\'s replies don\'t match, so the switch drops them and the caches stay correct.' }
+  if (mode === 'dai') return { pcEntry: { ip: gw.ip, mac: gw.mac, bad: false }, gwEntry: { ip: pc.ip, mac: pc.mac, bad: false }, path: [pc.name, gw.name], note: 'Dynamic ARP Inspection (with DHCP snooping enabled on the VLAN) compares each ARP message on an untrusted port with the DHCP snooping table. The attacker\'s replies don\'t match, so the switch drops them and the caches stay correct.' }
   if (mode === 'normal') return { pcEntry: { ip: gw.ip, mac: gw.mac, bad: false }, gwEntry: { ip: pc.ip, mac: pc.mac, bad: false }, path: [pc.name, gw.name], note: 'Each device has the other\'s real MAC address, so frames go straight between them.' }
   return null
 }
@@ -1975,7 +1975,7 @@ function ArpPoison() {
   const card = (title, entry) => (
     <div style={{ border: `1px solid ${entry.bad ? 'var(--error)' : 'var(--border)'}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
       <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '4px' }}>{title}</div>
-      <div style={{ fontFamily: 'monospace', fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{entry.ip} → <span style={{ color: entry.bad ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>{entry.mac}</span>{entry.bad ? <span className="sr-only"> (the attacker's MAC: poisoned)</span> : null}</div>
+      <div style={{ fontFamily: 'monospace', fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{entry.ip} → <span style={{ color: entry.bad ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>{entry.mac}</span>{entry.bad ? <span className="sr-only">{" (the attacker's MAC: poisoned)"}</span> : null}</div>
     </div>
   )
   return (

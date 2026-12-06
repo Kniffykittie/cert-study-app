@@ -69,13 +69,13 @@ export const CHECKS = {
   'attack-intro': [
     {
       q: 'Why do so many network attacks work at all?',
-      options: { A: 'Most networks still use hubs instead of switches', B: 'Many protocols, and people, trust what they hear by default', C: 'Encryption is illegal on most networks', D: 'Attackers nearly always have physical access to the core switch' },
+      options: { A: 'Most networks still use hubs instead of switches', B: 'Many protocols, and people, trust by default', C: 'Most traffic still crosses the network unencrypted', D: 'Switches and routers rarely receive security patches' },
       answer: 'B',
       explain: {
         A: 'Modern networks use switches; MAC flooding even targets them.',
         B: 'Correct. ARP, DHCP, switch learning, and helpful staff all trust by default, and attacks abuse that.',
-        C: 'Encryption is legal and widely used.',
-        D: 'Many attacks work from a desk port, over Wi-Fi, or by email.',
+        C: 'Much traffic is encrypted today, and tricks like rogue DHCP or ARP spoofing work regardless.',
+        D: 'Patching matters, but these attacks abuse normal protocol behaviour, not bugs.',
       },
       page: 'attack-intro',
     },
@@ -95,13 +95,13 @@ export const CHECKS = {
     },
     {
       q: 'Brightwater\'s internet link is completely full of attack traffic. Why can\'t the clinic\'s own firewall fix it?',
-      options: { A: 'Firewalls can\'t read UDP traffic', B: 'Firewalls only inspect traffic moving between internal VLANs', C: 'The link is full before traffic reaches the firewall', D: 'Firewalls are turned off during attacks' },
+      options: { A: 'Firewalls can only filter traffic by port, not by source', B: 'Firewalls only inspect traffic moving between internal VLANs', C: 'The link is full before traffic reaches the firewall', D: 'Too many rules would slow the firewall down' },
       answer: 'C',
       explain: {
-        A: 'Firewalls filter UDP routinely.',
+        A: 'Firewalls can filter by source too; the problem is where the traffic is dropped.',
         B: 'Firewalls filter traffic in both directions at the edge.',
         C: 'Correct. Dropping packets at the firewall doesn\'t free a link that\'s already saturated; the ISP or a scrubbing service must filter upstream.',
-        D: 'Nothing turns the firewall off; it just can\'t help.',
+        D: 'Rule count isn\'t the issue; the link is full before the firewall can act.',
       },
       page: 'dos',
     },
@@ -161,13 +161,13 @@ export const CHECKS = {
   'arp-attacks': [
     {
       q: 'What is the difference between ARP spoofing and ARP poisoning?',
-      options: { A: 'Spoofing affects IPv6; poisoning affects IPv4', B: 'Spoofing is the forged reply; poisoning is the cached result', C: 'Spoofing is done by DHCP servers; poisoning by DNS servers', D: 'There is no difference; they are separate names for DNS attacks' },
+      options: { A: 'Spoofing targets switches; poisoning targets routers', B: 'Spoofing is the forged reply; poisoning is the cached result', C: 'Spoofing changes switch MAC tables; poisoning changes DNS caches', D: 'Spoofing is passive listening; poisoning is active' },
       answer: 'B',
       explain: {
-        A: 'ARP is an IPv4 protocol; IPv6 uses NDP.',
+        A: 'Both concern ARP caches on any IPv4 host, routers and PCs alike.',
         B: 'Correct. The lie (spoofing) causes the corrupted cache (poisoning).',
-        C: 'Neither involves DHCP or DNS servers.',
-        D: 'They are ARP attacks, and the exam distinguishes the act from the result.',
+        C: 'MAC tables and DNS caches belong to other attacks (MAC flooding, DNS poisoning).',
+        D: 'Both are active: the attacker sends forged replies.',
       },
       page: 'arp-attacks',
     },
@@ -199,13 +199,13 @@ export const CHECKS = {
     },
     {
       q: 'Which control lets a resolver verify that DNS answers really come from the zone\'s owner?',
-      options: { A: 'Port security', B: 'DHCP snooping', C: 'DNSSEC', D: 'An access control vestibule' },
+      options: { A: 'Port security', B: 'DHCP snooping', C: 'DNSSEC', D: 'DNS over HTTPS (DoH)' },
       answer: 'C',
       explain: {
         A: 'Port security limits MAC addresses on switch ports.',
         B: 'DHCP snooping blocks rogue DHCP servers.',
         C: 'Correct. DNSSEC signatures let resolvers check that records are genuine.',
-        D: 'Vestibules stop tailgating.',
+        D: 'DoH encrypts the client-to-resolver path but doesn\'t prove the records are genuine.',
       },
       page: 'dns-attacks',
     },
@@ -213,7 +213,7 @@ export const CHECKS = {
   'rogue-devices': [
     {
       q: 'Users on one floor suddenly get 192.168.0.x addresses and can\'t reach clinic systems. What should the network team suspect first?',
-      options: { A: 'A worm scanning for file shares', B: 'An evil twin in the car park', C: 'A SYN flood aimed at the clinic\'s DHCP server', D: 'A rogue DHCP server, such as a home router' },
+      options: { A: 'A worm scanning for file shares', B: 'An evil twin in the car park', C: 'A SYN flood aimed at the clinic\'s DHCP server', D: 'A rogue DHCP server answering first' },
       answer: 'D',
       explain: {
         A: 'A worm scans and spreads; it doesn\'t hand out addresses.',
@@ -239,13 +239,13 @@ export const CHECKS = {
   'evil-twin': [
     {
       q: 'What makes an evil twin different from a rogue AP?',
-      options: { A: 'It uses 5 GHz, while a rogue AP uses 2.4 GHz', B: 'It always needs a DHCP server running on your network', C: 'It copies your SSID and isn\'t on your wired network', D: 'It has been approved by the IT team' },
+      options: { A: 'It uses 5 GHz, while a rogue AP uses 2.4 GHz', B: 'It always needs a DHCP server running on your network', C: 'It copies your SSID and isn\'t on your wired network', D: 'It is managed by your wireless controller' },
       answer: 'C',
       explain: {
         A: 'Either can use any band.',
         B: 'An evil twin runs its own network, not yours.',
         C: 'Correct. A rogue AP is plugged into your network; an evil twin impersonates it.',
-        D: 'Neither is approved.',
+        D: 'A twin isn\'t managed by your controller; that\'s how WIPS can spot it.',
       },
       page: 'evil-twin',
     },
@@ -279,13 +279,13 @@ export const CHECKS = {
   'social-engineering': [
     {
       q: 'A caller claiming to be from IT asks a receptionist to read out the code from her authenticator app. What is this?',
-      options: { A: 'Dumpster diving', B: 'Shoulder surfing at reception', C: 'Tailgating into the office', D: 'Vishing (phishing by phone)' },
+      options: { A: 'Dumpster diving', B: 'Smishing', C: 'Tailgating', D: 'Vishing' },
       answer: 'D',
       explain: {
         A: 'Dumpster diving searches rubbish.',
-        B: 'Shoulder surfing watches the screen or keyboard.',
+        B: 'Smishing uses text messages; this was a phone call.',
         C: 'Tailgating follows someone through a door.',
-        D: 'Correct. A phone-based pretext using authority to steal the second factor.',
+        D: 'Correct. Vishing is phishing by phone: a pretext using authority to steal the second factor.',
       },
       page: 'social-engineering',
     },
@@ -305,13 +305,13 @@ export const CHECKS = {
   malware: [
     {
       q: 'Every file on the shared drive is suddenly encrypted, with a note demanding payment. What best limits the damage?',
-      options: { A: 'Port security on every desk port', B: 'Offline or immutable backups', C: 'DNSSEC on the public zone', D: 'A stronger Wi-Fi passphrase' },
+      options: { A: 'Port security on every desk port', B: 'Offline or immutable backups', C: 'Shutting down the file server at once', D: 'Paying the ransom as quickly as possible' },
       answer: 'B',
       explain: {
         A: 'Port security limits MACs; it doesn\'t restore encrypted files.',
         B: 'Correct. Tested backups the ransomware can\'t reach let you restore without paying.',
-        C: 'DNSSEC protects DNS answers.',
-        D: 'Wi-Fi passphrases don\'t affect files already encrypted.',
+        C: 'Containment helps stop more damage, but the files are already encrypted; only backups bring them back.',
+        D: 'Paying doesn\'t guarantee recovery and funds the attackers.',
       },
       page: 'malware',
     },
@@ -320,7 +320,7 @@ export const CHECKS = {
       options: { A: 'A normal NTP sync with a time server', B: 'A rogue DHCP server on the LAN', C: 'A bot phoning home to its controller', D: 'A MAC flooding attack on the switch' },
       answer: 'C',
       explain: {
-        A: 'NTP goes to known time servers and isn\'t this frequent by default.',
+        A: 'NTP goes to configured, identifiable time servers on UDP 123; an unknown destination contacted on a fixed schedule day and night is the classic beacon pattern.',
         B: 'A rogue DHCP server hands out addresses on the LAN.',
         C: 'Correct. Regular "phone home" connections are a classic sign of a bot.',
         D: 'MAC flooding happens on the local switch, not to an internet address.',
@@ -380,7 +380,7 @@ export const QUIZ = [
       A: 'Port security works inside the LAN.',
       B: 'DHCP snooping stops rogue DHCP servers.',
       C: 'Correct. The flood must be filtered before it reaches the link it would fill.',
-      D: 'The link is full before the firewall sees the traffic, and there are too many sources to block.',
+      D: 'Blocking at the firewall doesn\'t free a link that\'s already full, and there are too many sources to block.',
     },
     page: 'dos',
   },
@@ -411,7 +411,7 @@ export const QUIZ = [
   },
   {
     q: 'Why doesn\'t double tagging let the attacker hold a two-way conversation with a host in the target VLAN?',
-    options: { A: 'Hosts in the target VLAN don\'t understand 802.1Q tags', B: 'Replies are sent normally, without the tag trick', C: 'The attacker\'s frames are encrypted', D: 'Spanning tree blocks the return path' },
+    options: { A: 'Hosts in the target VLAN don\'t understand 802.1Q tags', B: 'The reply stays in VLAN 20 with no way back', C: 'The attacker\'s frames are encrypted', D: 'Spanning tree blocks the return path' },
     answer: 'B',
     explain: {
       A: 'Hosts don\'t need to understand tags; switches add and remove them.',
@@ -423,13 +423,13 @@ export const QUIZ = [
   },
   {
     q: '`arp -a` on a PC shows the default gateway 10.61.10.1 and another PC 10.61.10.66 with the same MAC address. What does this indicate?',
-    options: { A: 'Normal behaviour on a busy VLAN', B: 'A DHCP lease has expired', C: 'ARP spoofing: .66 claims the gateway\'s IP', D: 'The switch is in the wrong spanning tree mode' },
+    options: { A: 'Normal: busy VLANs often share MACs', B: 'A DHCP lease expired on one of the PCs', C: 'ARP spoofing: .66 claims the gateway\'s IP', D: 'Spanning tree reconverged and moved the MACs' },
     answer: 'C',
     explain: {
-      A: 'Two IPs sharing one MAC on the same subnet is a classic warning sign.',
+      A: 'Two IPs sharing one MAC on a subnet is a warning sign, not normal.',
       B: 'Lease expiry doesn\'t change ARP mappings like this.',
       C: 'Correct. The attacker\'s MAC now answers for the gateway: the cache is poisoned.',
-      D: 'Spanning tree doesn\'t change ARP entries.',
+      D: 'Spanning tree changes which switch port is used, not ARP mappings.',
     },
     page: 'arp-attacks',
   },
@@ -455,10 +455,10 @@ export const QUIZ = [
   },
   {
     q: 'A malicious DHCP server gives clients correct-looking addresses but names the attacker as gateway and DNS server. What is the main impact?',
-    options: { A: 'Clients can\'t reach anything, so it\'s quickly noticed', B: 'The switch\'s MAC table overflows', C: 'Traffic and lookups pass through the attacker', D: 'The VLAN becomes a trunk' },
+    options: { A: 'Clients get addresses from a different, unusable range', B: 'The switch\'s MAC address table overflows', C: 'Traffic and lookups pass through the attacker', D: 'The access port becomes an 802.1Q trunk' },
     answer: 'C',
     explain: {
-      A: 'That describes an accidental rogue with a different range; a malicious one keeps things working.',
+      A: 'That describes an accidental rogue; a malicious one hands out correct-looking addresses.',
       B: 'DHCP doesn\'t fill the MAC table.',
       C: 'Correct. The attacker is on-path and can spoof DNS answers.',
       D: 'DHCP doesn\'t change port modes.',
@@ -504,13 +504,13 @@ export const QUIZ = [
   },
   {
     q: 'An attacker on-path tries to force browsers from HTTPS down to plain HTTP. Which defence makes browsers refuse?',
-    options: { A: 'HSTS', B: 'Port security', C: 'DHCP snooping', D: 'Band steering' },
+    options: { A: 'HSTS', B: 'Port security', C: 'DHCP snooping', D: 'DNSSEC on the site\'s zone' },
     answer: 'A',
     explain: {
       A: 'Correct. HTTP Strict Transport Security tells browsers to use only HTTPS for that site.',
       B: 'Port security limits MACs on switch ports.',
       C: 'DHCP snooping stops rogue DHCP servers.',
-      D: 'Band steering moves Wi-Fi clients between bands.',
+      D: 'DNSSEC protects DNS answers, not the downgrade from HTTPS to HTTP.',
     },
     page: 'on-path',
   },
@@ -560,13 +560,13 @@ export const QUIZ = [
   },
   {
     q: 'A worm is spreading through port 445 on one VLAN. Which design limits how far it can go?',
-    options: { A: 'Segmentation with rules between zones', B: 'A larger DHCP scope for the exam-room VLAN', C: 'A stronger Wi-Fi passphrase', D: 'A longer DNS TTL' },
+    options: { A: 'Segmentation with rules between zones', B: 'Rebooting every PC on the affected VLAN', C: 'Antivirus installed only on the file server', D: 'Blocking port 445 at the internet firewall only' },
     answer: 'A',
     explain: {
       A: 'Correct. If zones can only reach the servers they need, the worm can\'t scan its way into them.',
-      B: 'DHCP scope size doesn\'t affect spreading.',
-      C: 'The worm is already inside the wired network.',
-      D: 'DNS TTLs don\'t affect worm traffic.',
+      B: 'Rebooting doesn\'t remove the worm or stop it spreading.',
+      C: 'The worm spreads between PCs, not just to the file server.',
+      D: 'The worm is already inside; the internet firewall doesn\'t see traffic between internal VLANs.',
     },
     page: 'malware',
   },
@@ -584,13 +584,13 @@ export const QUIZ = [
   },
   {
     q: 'Users report that an AP named Brightwater-Staff appears in the car park, but the wireless controller says it isn\'t one of the clinic\'s APs. Which tool is designed to detect this?',
-    options: { A: 'DHCP snooping on the access switches', B: 'A WIPS (wireless intrusion prevention)', C: 'Port security on the desk ports', D: 'SYN cookies on the wireless controller' },
+    options: { A: 'DHCP snooping on the access switches', B: 'A WIPS (wireless intrusion prevention)', C: 'Port security on the desk ports', D: 'An IDS watching the main internet link' },
     answer: 'B',
     explain: {
       A: 'DHCP snooping works on wired switch ports.',
       B: 'Correct. WIPS scans the air and flags APs broadcasting your SSIDs that aren\'t yours.',
       C: 'Port security limits MACs on wired ports.',
-      D: 'SYN cookies protect servers from SYN floods.',
+      D: 'An IDS on the internet link can\'t hear radio signals in the car park.',
     },
     page: 'evil-twin',
   },

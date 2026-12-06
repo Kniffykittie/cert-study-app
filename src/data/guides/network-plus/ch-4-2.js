@@ -43,19 +43,19 @@ const ch_4_2 = {
         { type: 'p', text: `DDoS attacks fall into three families, depending on what they exhaust:` },
         { type: 'table', title: 'Three kinds of DoS', head: ['Kind', 'What it exhausts', 'Example'], rows: [
           ['**Volumetric**', 'The bandwidth of the victim\'s internet link', 'A flood of UDP packets far larger than the link can carry'],
-          ['**Protocol**', 'Connection tables in servers, firewalls, and load balancers', 'A [[syn-flood|SYN flood]]'],
+          ['**Protocol**', 'Connection tables in servers, firewalls, and load balancers: the attack abuses the state a protocol makes the target remember', 'A [[syn-flood|SYN flood]]'],
           ['**Application layer**', 'The web server or application itself', 'Thousands of bots requesting the slowest search page over and over'],
         ] },
         { type: 'p', text: `**A SYN flood, step by step.** Chapter 1.1's TCP handshake is SYN → SYN-ACK → ACK. The server has to remember each half-finished handshake while it waits for the final ACK.` },
         { type: 'steps', items: [
           `The attacker sends thousands of SYNs per second, each with a fake (spoofed) source address.`,
-          `The server answers each with a SYN-ACK to the fake address and keeps a slot open, waiting.`,
+          `The server answers each with a SYN-ACK to the fake address and keeps a slot open, waiting. (The fake addresses are usually ones that don't exist; a real host would reply with a reset and free the slot.)`,
           `The ACKs never come. Within seconds every slot is full of half-open connections.`,
           `A real customer's SYN arrives and there's no slot left for it: the website is "down" though the server itself is fine.`,
         ] },
-        { type: 'p', text: `**Amplification (reflection).** An attacker with modest bandwidth can multiply it. They send small requests to public servers (open DNS resolvers, misconfigured NTP or memcached servers) with the **victim's** address forged as the source. Each server sends its much larger reply to the victim. A 60-byte DNS query that triggers a 3,000-byte answer multiplies the attacker's traffic by 50.` },
+        { type: 'p', text: `**Amplification (reflection).** An attacker with modest bandwidth can multiply it. The trick relies on three facts. First, UDP has no handshake, so a server answers a UDP request without checking that the source address is real (with TCP, the handshake would fail because the reply goes to the real owner of the address). Second, some services send replies far bigger than the request: a short DNS query can ask for a large set of records. Third, many servers on the internet answer anyone: **open DNS resolvers** (resolvers that accept queries from the whole internet, not just their own users) and badly configured NTP servers. So the attacker sends small requests with the **victim's** address forged as the source, and each server sends its much larger reply to the victim. A 60-byte DNS query that triggers a 3,000-byte answer multiplies the attacker's traffic by 50.` },
         { type: 'diagram', name: 'ddos-amplify' },
-        { type: 'p', text: `**Defences.** A volumetric attack fills your internet link before your firewall sees it, so the fix has to be upstream: your ISP or a cloud **DDoS scrubbing service** absorbs the flood and passes on only clean traffic. Content delivery networks and anycast (chapter 1.4) spread an attack across many locations. Closer to home: rate limiting, SYN cookies (the server stores nothing until the handshake completes), firewalls that drop spoofed source addresses, and not running open resolvers that others can use against someone else.` },
+        { type: 'p', text: `**Defences.** A volumetric attack fills the link between your ISP and you, so dropping packets at your own firewall frees no capacity: the fix has to be upstream: your ISP or a cloud **DDoS scrubbing service** absorbs the flood and passes on only clean traffic. During an attack, your traffic is redirected to the scrubber (by changing DNS records or internet routing announcements), filtered there, and sent on to you over a clean connection. Content delivery networks and anycast (chapter 1.4) spread an attack across many locations. Closer to home: rate limiting; SYN cookies (the server stores nothing until the handshake completes, because the details it needs are encoded into the SYN-ACK's sequence number and checked when the ACK comes back); **ingress and egress filtering**, where routers and firewalls drop packets whose source address can't be right for the interface they arrived on (your own internal range arriving from the internet, or an outside address leaving your network). Egress filtering by every ISP and network (known as BCP 38) is what really stops spoofing, because it blocks forged packets at the source; the victim can't tell a random forged source from a real one. And not running open resolvers that others can use against someone else.` },
         { type: 'example', title: 'Worked example: the booking site goes dark', blocks: [
           { type: 'p', text: `On a Monday morning Brightwater's booking site stops responding. Monitoring (chapter 3.2) shows the internet link at 100% inbound while outbound is nearly idle, and the firewall logs thousands of DNS replies from servers around the world that nobody at Brightwater asked anything. That pattern means a reflected DNS amplification flood. Brightwater can't filter it locally because the link itself is full. Dana calls the ISP, who diverts the clinic's traffic through a scrubbing service; the site returns within an hour. The follow-up: a DDoS protection contract, and the booking site moved behind a CDN.` },
         ] },
@@ -74,7 +74,7 @@ const ch_4_2 = {
         { type: 'p', text: `**[[mac-flooding|MAC flooding]]** turns that learning against the switch:` },
         { type: 'steps', items: [
           `An attacker plugs a laptop into a desk port and runs a tool that sends tens of thousands of frames per second, each with a different made-up source MAC address.`,
-          `The switch dutifully learns every one. Its table has a fixed size (a few thousand to tens of thousands of entries), so it fills up within seconds.`,
+          `The switch dutifully learns every one. Its table has a fixed size (thousands to hundreds of thousands of entries, but always finite), so it fills up within seconds or minutes.`,
           `Real devices' entries age out and can't be relearned, because the table is full of junk.`,
           `With no entry for real destinations, the switch floods their frames out of every port in the VLAN, including the attacker's.`,
           `The switch is now behaving like an old hub: the attacker captures colleagues' traffic without ever touching their PCs.`,
@@ -85,9 +85,9 @@ const ch_4_2 = {
           ['A prankster signs in thousands of fake names until the book is full', 'The attacker sends frames with thousands of fake source MACs'],
           ['Now when a parcel arrives, the receptionist shouts the name down every corridor', 'Unknown destinations are flooded out of every port'],
           ['Anyone in a corridor hears whose parcel it is', 'The attacker receives frames meant for others'],
-          ['Where it breaks', 'A receptionist would notice; a switch has no judgement unless you configure a limit'],
         ] },
-        { type: 'p', text: `**Impact:** confidentiality (traffic exposed) and some availability (flooding slows the whole VLAN). **Defence:** **port security** limits how many MAC addresses a port may learn (for example two: a phone and a PC) and shuts or restricts the port when the limit is broken. 802.1X (chapter 2.3) stops unknown devices using the port at all. Chapter 4.3 configures both.` },
+        { type: 'p', text: `Where the analogy breaks: a receptionist would notice something odd long before the book filled up. A switch has no judgement and keeps learning until you configure a limit.` },
+        { type: 'p', text: `**Impact:** confidentiality (traffic exposed) and some availability (flooding slows the whole VLAN). **Defence:** **port security** limits how many MAC addresses a port may learn (for example two: a phone and a PC) and either shuts the port down or, in "restrict" mode, simply drops frames from any extra addresses when the limit is broken. 802.1X, the same login you met on Wi-Fi in chapter 2.3, also works on wired switch ports and stops unknown devices using the port at all. Chapter 4.3 configures both.` },
         { type: 'recap', items: [
           `MAC flooding fills the switch's MAC table with fake addresses.`,
           `Once full, the switch floods traffic out of every port, so the attacker can capture it.`,
@@ -100,7 +100,7 @@ const ch_4_2 = {
       heading: 'VLAN hopping: escaping your VLAN',
       blocks: [
         { type: 'p', text: `VLANs are meant to keep traffic apart (chapter 2.2). **[[vlan-hopping|VLAN hopping]]** gets an attacker's traffic into a VLAN they shouldn't reach, without going through the router or firewall that enforces the rules between VLANs (chapter 4.1). There are two methods.` },
-        { type: 'p', text: `**Method 1: [[switch-spoofing|switch spoofing]].** Cisco switch ports can negotiate whether to become trunks, using **DTP** (Dynamic Trunking Protocol). Many ports default to a "willing to trunk if asked" mode.` },
+        { type: 'p', text: `**Method 1: [[switch-spoofing|switch spoofing]].** Cisco switch ports can negotiate whether to become trunks, using **DTP** (Dynamic Trunking Protocol). On many Catalyst switches a port's default is **dynamic auto**: it forms a trunk if the other side asks (dynamic desirable or trunk), though two "auto" ports never trunk with each other.` },
         { type: 'steps', items: [
           `The attacker connects a device that speaks DTP (a laptop with the right tool, or a small switch) to a desk port left at its default mode.`,
           `It sends DTP messages saying "let's be a trunk".`,
@@ -109,15 +109,16 @@ const ch_4_2 = {
         ] },
         { type: 'p', text: `**Method 2: [[double-tagging|double tagging]].** This one abuses the **native VLAN**, the one VLAN a trunk carries without a tag (chapter 2.2).` },
         { type: 'steps', items: [
-          `The attacker is on an access port in VLAN 1, which is also the native VLAN of the trunk between two switches.`,
+          `The attacker is on an access port in VLAN 1, which is also the native VLAN of the trunk between two switches. (Both conditions matter: the attacker's VLAN must equal the trunk's native VLAN, and the target must be on the far side of that trunk.)`,
           `They send a frame with two 802.1Q tags: an outer tag for VLAN 1 and an inner tag for the target, VLAN 20.`,
-          `The first switch removes the outer tag (it's the native VLAN, so it goes on the trunk untagged) and sends the frame across with the inner tag still on.`,
+          `The first switch reads the outer tag, treats the frame as VLAN 1, and removes that tag.`,
+          `VLAN 1 is the trunk's native VLAN, and native-VLAN frames cross the trunk without a tag of their own. So the frame goes across with only the inner tag (VLAN 20) left showing.`,
           `The second switch sees a frame tagged VLAN 20 and delivers it into VLAN 20.`,
         ] },
-        { type: 'p', text: `Double tagging only works one way: the target can't reply back through the same trick. It's still enough to send a malicious packet, or to start a denial-of-service attack, inside a VLAN the attacker shouldn't reach.` },
+        { type: 'p', text: `Double tagging only works one way: the target's reply is an ordinary frame in VLAN 20, with no trick to carry it back into VLAN 1. It's still enough to send a malicious packet, or to start a denial-of-service attack, inside a VLAN the attacker shouldn't reach.` },
         { type: 'table', title: 'Defences', head: ['Attack', 'Defence'], rows: [
           ['Switch spoofing', 'Make every user port a hard access port (`switchport mode access`) and turn DTP off (`switchport nonegotiate`); shut down unused ports and put them in an unused VLAN'],
-          ['Double tagging', 'Set the trunks\' native VLAN to an unused VLAN that no user port is in (for example 999), or tag the native VLAN too; never put users in VLAN 1'],
+          ['Double tagging', 'Set the trunks\' native VLAN to an unused VLAN that no user port is in (for example 999), or configure the switches to tag native-VLAN frames too (so there\'s no untagged frame to exploit); never put users in VLAN 1'],
         ] },
         { type: 'recap', items: [
           `VLAN hopping gets traffic into a forbidden VLAN without passing the router or firewall.`,
@@ -131,18 +132,18 @@ const ch_4_2 = {
       heading: 'ARP spoofing and ARP poisoning',
       blocks: [
         { type: 'p', text: `Before a PC can send an IP packet to its gateway, it needs the gateway's MAC address. It asks with an **[[arp|ARP]]** broadcast ("who has 10.61.10.1?"), and stores the reply in its **ARP cache**. ARP has no authentication, and most systems accept an ARP reply even if they never asked, simply updating their cache. That's the weakness.` },
-        { type: 'p', text: `**[[arp-spoofing|ARP spoofing]]** is the act: the attacker sends forged ARP replies claiming that an IP address (usually the default gateway) belongs to the attacker's MAC address. **[[arp-poisoning|ARP poisoning]]** is the result: victims' ARP caches now hold the false entry. The exam lists both; think of spoofing as the lie and poisoning as the damage it does to the cache.` },
+        { type: 'p', text: `**[[arp-spoofing|ARP spoofing]]** is the act: the attacker sends forged ARP replies claiming that an IP address (usually the default gateway) belongs to the attacker's MAC address. **[[arp-poisoning|ARP poisoning]]** is the result: victims' ARP caches now hold the false entry. The exam lists both, and many sources use the terms interchangeably; this guide treats spoofing as the lie and poisoning as the damage it does to the cache.` },
         { type: 'steps', items: [
-          `The attacker on VLAN 10 sends StaffPC2 a reply: "10.61.10.1 is at" the attacker's MAC.`,
+          `The attacker on VLAN 10 sends StaffPC2 (10.61.10.10) a reply: "10.61.10.1 is at" the attacker's MAC.`,
           `It sends the gateway a matching lie: "10.61.10.10 is at" the attacker's MAC.`,
           `It repeats these every few seconds so the real entries never come back.`,
-          `StaffPC2 now sends everything meant for the internet or other VLANs to the attacker, who reads it and forwards it to the real gateway. Replies come back the same way.`,
+          `StaffPC2 now sends everything meant for the internet or other VLANs to the attacker, who reads it and forwards it to the real gateway. Replies come back the same way. (If the attacker didn't forward the traffic, StaffPC2 would simply lose its connection: a denial of service.)`,
           `The user notices nothing: web pages still load. The attacker is now **on-path** (the on-path page) and can read or change any traffic that isn't encrypted.`,
         ] },
         { type: 'diagram', name: 'arp-poison' },
-        { type: 'p', text: `**Spotting it:** two IP addresses in an ARP cache that map to the same MAC (\`arp -a\` on a PC, \`show ip arp\` on a router), or the gateway's MAC suddenly changing. **Defences:**` },
+        { type: 'p', text: `**Spotting it:** two IP addresses in an ARP cache that map to the same MAC (the gateway's IP and the attacker's own IP, unless it's a known router using proxy ARP or several addresses) (\`arp -a\` on a PC, \`show ip arp\` on a router), or the gateway's MAC suddenly changing. **Defences:**` },
         { type: 'list', items: [
-          `**[[dynamic-arp-inspection|Dynamic ARP Inspection (DAI)]]**: the switch checks every ARP message on user ports against a table of which IP really belongs to which MAC on which port, and drops lies. That table comes from **[[dhcp-snooping|DHCP snooping]]** (the rogue DHCP page), so the two are deployed together.`,
+          `**[[dynamic-arp-inspection|Dynamic ARP Inspection (DAI)]]**: the switch checks every ARP message on user ports against a table of which IP really belongs to which MAC on which port, and drops lies. That table comes from **[[dhcp-snooping|DHCP snooping]]**: the switch watches DHCP and records which IP address was given to which MAC on which port (more on the rogue DHCP page), so the two are deployed together.`,
           `Static ARP entries for a few critical devices (practical only at small scale).`,
           `Encryption (TLS, SSH, VPN) so that an on-path attacker sees only scrambled data.`,
           `Small, segmented VLANs: ARP only works inside one subnet, so the attacker can only poison neighbours.`,
@@ -161,19 +162,19 @@ const ch_4_2 = {
         { type: 'p', text: `Chapter 3.4 showed a DNS lookup: the client asks its resolver, the resolver asks other servers, and the answer is cached for its TTL. If an attacker can control the answer, every user who asks is sent to the wrong address, even though they typed the right name. That's why DNS attacks hit **integrity** so hard: the user does everything right.` },
         { type: 'p', text: `**[[dns-spoofing|DNS spoofing]]** means forging a DNS answer. Two common ways:` },
         { type: 'list', items: [
-          `**On-path:** an attacker who is already on-path (after ARP poisoning, a rogue DHCP server, or an evil twin) answers the client's DNS queries directly with fake addresses.`,
+          `**On-path:** an attacker who is already on-path (after ARP poisoning, or a rogue DHCP server or evil twin, both coming up) answers the client's DNS queries directly with fake addresses.`,
           `**Rogue DNS server:** a rogue DHCP server (next page) or malware changes the client's DNS server setting to one the attacker runs. Every lookup now goes to the attacker.`,
         ] },
         { type: 'p', text: `**[[dns-poisoning|DNS poisoning]]** means getting a false record stored where it will be reused:` },
         { type: 'list', items: [
-          `**Cache poisoning:** the attacker tricks a **resolver** into caching a fake record, for example by racing the real answer with forged replies that guess the query's ID and port. Every user of that resolver gets the fake answer until the TTL runs out.`,
+          `**Cache poisoning:** the attacker tricks a **resolver** into caching a fake record, A resolver accepts the first reply whose **transaction ID** (a number it put in its question) and port match its question. So the attacker makes the resolver ask about a name, then floods it with forged replies guessing the ID and port, hoping one arrives before the real answer. Every user of that resolver gets the fake answer until the TTL runs out.`,
           `**Hosts file poisoning:** malware adds lines to a computer's hosts file (chapter 3.4), which is checked before DNS, so that one machine is redirected however good the DNS servers are.`,
         ] },
-        { type: 'p', text: `The difference matters for impact: spoofing an answer to one client affects that client; poisoning a resolver's cache affects everyone who uses that resolver.` },
+        { type: 'p', text: `The difference matters for impact: a forged answer to one client affects that client, and a rogue DNS server affects every client pointed at it; a poisoned resolver cache affects everyone who uses that resolver, until the record expires.` },
         { type: 'example', title: 'Worked example: the fake booking page', blocks: [
-          { type: 'p', text: `A poisoned record sends booking.brightwater.example to the attacker's server, which shows a perfect copy of the booking login page. Staff type their passwords, the page says "server busy, try later", and the attacker now has working credentials. HTTPS helps here: the attacker can't present a valid certificate for booking.brightwater.example, so a browser shows a warning (chapter 4.1). That's one more reason staff must never click through certificate warnings.` },
+          { type: 'p', text: `A poisoned record sends booking.brightwater.example to the attacker's server, which shows a perfect copy of the booking login page. Staff who click past the browser's warning type their passwords, the page says "server busy, try later", and the attacker now has working credentials. HTTPS is what raised that warning: the attacker can't present a valid certificate for booking.brightwater.example, so the browser objects (chapter 4.1). That's one more reason staff must never click through certificate warnings.` },
         ] },
-        { type: 'p', text: `**Defences:** **DNSSEC** (chapter 3.4) lets resolvers verify that answers are signed by the real zone owner; modern resolvers randomise query IDs and source ports so forged answers are almost impossible to guess; DoH/DoT protect the path between client and resolver; DHCP snooping stops rogue DHCP servers handing out rogue DNS settings; endpoint protection watches the hosts file; and HTTPS with certificate checking catches most redirects.` },
+        { type: 'p', text: `**Defences:** **DNSSEC** (chapter 3.4) lets resolvers verify that answers are signed by the real zone owner; modern, patched resolvers randomise query IDs and source ports so forged answers are far harder to guess; DoH/DoT protect the path between client and resolver; DHCP snooping stops rogue DHCP servers handing out rogue DNS settings; endpoint protection watches the hosts file; and HTTPS with certificate checking catches most redirects.` },
         { type: 'recap', items: [
           `DNS spoofing forges answers (on-path, or by making clients use a rogue DNS server).`,
           `DNS poisoning stores a false record: in a resolver's cache (affects everyone using it) or in a hosts file (one machine).`,
@@ -193,10 +194,11 @@ const ch_4_2 = {
           ['Impact', 'Availability: clients can\'t reach anything', 'Confidentiality and integrity: everything goes through the attacker (on-path), DNS can be spoofed'],
           ['Symptom', 'Users on one switch get odd addresses; tickets say "no network"', 'Often none, which is what makes it dangerous'],
         ] },
+        { type: 'p', text: `A related trick is **DHCP starvation**: the attacker requests leases with thousands of fake MAC addresses until the real server's pool is empty, then answers new clients with its own rogue server. Port security and DHCP snooping's rate limits stop it.` },
         { type: 'p', text: `**Defence: [[dhcp-snooping|DHCP snooping]].** The switch sorts its ports into **trusted** (the uplinks towards the real DHCP server) and **untrusted** (every user port). DHCP offers and acknowledgements arriving on an untrusted port are dropped, so a rogue server can't answer anyone. As a bonus, the switch records which IP it saw handed to which MAC on which port: the binding table that Dynamic ARP Inspection uses.` },
         { type: 'p', text: `**[[rogue-ap|Rogue access point]].** An access point plugged into the wired network without permission. An employee might do it to get Wi-Fi in a dead spot, or an attacker might hide one under a desk. Either way it creates a wireless way into the wired network that skips your Wi-Fi security: if it's open, or uses a weak shared password, anyone in the car park is effectively plugged into a desk port.` },
         { type: 'list', items: [
-          `**Find them:** wireless controllers and wireless intrusion detection/prevention systems (**WIDS/WIPS**) scan the air and flag access points that aren't theirs but are seen on the wired network; switch MAC tables reveal new devices on ports (chapter 3.2's discovery tools).`,
+          `**Find them:** wireless controllers and wireless intrusion detection/prevention systems (**WIDS/WIPS**) scan the air and flag access points that aren't theirs; by matching MAC addresses heard over the air against those in the switches' MAC tables, they can tell which unknown APs are actually plugged into the wired network; switch MAC tables reveal new devices on ports (chapter 3.2's discovery tools).`,
           `**Stop them:** 802.1X and port security on wired ports (chapter 4.3), shut unused ports, and a written rule that only IT connects network equipment.`,
         ] },
         { type: 'recap', items: [
@@ -210,28 +212,28 @@ const ch_4_2 = {
       id: 'evil-twin',
       heading: 'Evil twin: a fake network with a familiar name',
       blocks: [
-        { type: 'p', text: `An **[[evil-twin|evil twin]]** is an access point the attacker controls that **copies the name (SSID) of a real network**. It isn't connected to your wired network at all, which is the key difference from a rogue AP. Instead it tempts your users' devices to connect to it.` },
+        { type: 'p', text: `An **[[evil-twin|evil twin]]** is an access point the attacker controls that **copies the name (SSID) of a real network**. It usually isn't connected to your wired network at all (it gives victims internet access through the attacker's own connection); what defines it is impersonating a real SSID. Instead of letting outsiders into your network, it tempts your users' devices to connect to it. (Some sources, including Security+ material, treat an evil twin as a special kind of rogue AP.)` },
         { type: 'steps', items: [
           `The attacker sets up an AP in the car park with the SSID Brightwater-Guest, the same as the clinic's guest Wi-Fi, and makes its signal stronger than the real one near the waiting room.`,
-          `Optionally, they send forged **deauthentication** frames that knock devices off the real AP, so they reconnect, often to the stronger twin.`,
+          `Optionally, they send forged **deauthentication** frames. These are **management frames**, the Wi-Fi control messages that handle joining and leaving; a deauthentication frame tells a client to disconnect. In WPA2 they aren't authenticated, so anyone can forge one that appears to come from the real AP. Devices disconnect and reconnect, often to the stronger twin.`,
           `Phones that have joined Brightwater-Guest before see the familiar name and connect automatically.`,
           `All their traffic now passes through the attacker's equipment: an on-path position over the air. A fake captive portal might also ask for a "login" and collect passwords.`,
         ] },
         { type: 'table', title: 'Rogue AP vs evil twin', head: ['', 'Rogue AP', 'Evil twin'], rows: [
-          ['Connected to your wired network?', 'Yes', 'No'],
+          ['Connected to your wired network?', 'Yes', 'Usually not'],
           ['Network name', 'Any (often its own)', 'A copy of your real SSID'],
           ['The danger', 'Outsiders get into your network', 'Your users get pulled into the attacker\'s network'],
         ] },
-        { type: 'p', text: `**Why open and shared-password networks are vulnerable:** with an open network, nothing proves which AP is genuine. With a shared passphrase (WPA2-Personal), anyone who knows the passphrase (a guest, an ex-employee) can set up a twin that devices accept.` },
+        { type: 'p', text: `**Why open and shared-password networks are vulnerable:** with an open network, nothing proves which AP is genuine. With a shared passphrase (WPA2- or WPA3-Personal), the key only proves that both sides know the passphrase, not which AP is genuine, so anyone who knows it (a guest, an ex-employee) can set up a twin that devices accept.` },
         { type: 'p', text: `**Defences:**` },
         { type: 'list', items: [
           `**802.1X (WPA2/WPA3-Enterprise) with certificate checking:** the device checks the network's certificate before sending credentials, so a twin without the real certificate is rejected. Devices must be configured to verify the certificate, or users will just click Accept.`,
-          `**Protected Management Frames** (802.11w, required by WPA3): forged deauthentication frames are ignored.`,
+          `**Protected Management Frames** (802.11w, required by WPA3): management frames are authenticated, so forged deauthentication frames are ignored, on networks that use it (WPA3, or WPA2 with PMF turned on; an open guest network gets it only with Enhanced Open, also called OWE). It doesn't stop radio jamming.`,
           `**WIPS** spots an AP broadcasting your SSID that isn't one of yours.`,
           `**Users:** treat public and guest Wi-Fi as hostile, use the company VPN (chapter 3.5), and never enter work passwords into a Wi-Fi login page.`,
         ] },
         { type: 'recap', items: [
-          `An evil twin copies a real SSID to lure devices onto the attacker's AP; it isn't on your wired network.`,
+          `An evil twin copies a real SSID to lure devices onto the attacker's AP; it usually isn't on your wired network.`,
           `Deauthentication frames can push devices toward the twin.`,
           `Defences: 802.1X with certificate checking, PMF (WPA3), WIPS, and a VPN on untrusted networks.`,
         ] },
@@ -257,7 +259,17 @@ const ch_4_2 = {
           `**Downgrade:** try to push a connection from HTTPS to plain HTTP (SSL stripping) or to weaker encryption.`,
           `**Hijack:** steal a session cookie and take over a logged-in session.`,
         ] },
-        { type: 'p', text: `**Defences** come in two layers. First, stop attackers getting on-path: DAI, DHCP snooping, DNSSEC, 802.1X, and WIPS. Second, make the position useless: encrypt with protocols that **authenticate the other end** (TLS with certificate checking, SSH host keys, IPsec), use HSTS so browsers refuse to drop back to HTTP, and use VPNs on networks you don't control. Encryption without authentication isn't enough: an attacker in the middle can set up two encrypted sessions, one with each side.` },
+        { type: 'p', text: `**Defences** come in two layers. First, stop attackers getting on-path: DAI, DHCP snooping, DNSSEC, 802.1X, and WIPS. Second, make the position useless: encrypt with protocols that **authenticate the other end** (TLS with certificate checking, SSH host keys, IPsec), use HSTS so browsers refuse to drop back to HTTP, and use VPNs on networks you don't control. The steps below show why the authentication part matters. Encryption without authentication isn't enough. Here's why:` },
+        { type: 'steps', items: [
+          `The client starts an encrypted session, but the attacker on-path answers instead of the server, so the client's encrypted session ends at the attacker.`,
+          `The attacker opens a second encrypted session to the real server.`,
+          `Between the two, the attacker decrypts, reads, and re-encrypts everything. Both sessions are encrypted, yet nothing is private.`,
+          `Authentication breaks this: the attacker can't present the server's genuine certificate (or SSH host key), so a client that checks it refuses to continue.`,
+        ] },
+        { type: 'p', text: `**SSL stripping and HSTS.** When a user types a site name without https://, the first request is often plain HTTP and the site redirects to HTTPS. An on-path attacker can intercept that first request and keep the user on HTTP while talking HTTPS to the real site. **HTTP Strict Transport Security (HSTS)** fixes it: the site tells browsers to use only HTTPS for it from then on (after the first HTTPS visit, or from the very first visit if the site is on the browsers' built-in preload list), so there's no plain-HTTP request to hijack.` },
+        { type: 'example', title: 'Worked example: the café laptop', blocks: [
+          { type: 'p', text: `Dr. Patel opens her laptop in a café on Wi-Fi called CafeFree, which is really an evil twin. Her browser asks for the records site; the attacker tries to keep her on HTTP, but HSTS makes the browser insist on HTTPS. The attacker then presents a fake certificate, and the browser shows a full-page warning. She closes the laptop and connects to her phone's hotspot with the clinic VPN instead. Two authentication checks (HSTS and the certificate) turned an on-path position into nothing.` },
+        ] },
         { type: 'recap', items: [
           `On-path is a position between two parties; ARP poisoning, rogue DHCP, DNS spoofing, and evil twins are ways in.`,
           `From there an attacker can read, change, replay, downgrade, or hijack traffic.`,
@@ -280,7 +292,7 @@ const ch_4_2 = {
         { type: 'example', title: 'Worked example: one afternoon, three attempts', blocks: [
           { type: 'list', items: [
             `**14:05** A caller claiming to be "IT support from head office" asks the receptionist to read out the code from her authenticator app "to fix a sync problem". (Vishing with authority and urgency: the code is the second factor.)`,
-            `**14:40** A man in a courier vest walks in behind a vet carrying boxes and heads for the stairs. (Tailgating; the boxes make holding the door feel polite.)`,
+            `**14:40** A man in a courier vest walks in behind a vet carrying boxes and heads for the stairs. (Piggybacking, a form of tailgating: the boxes make holding the door feel polite.)`,
             `**15:10** An email "from Dana" asks staff to log in at brightwater-it-support.com to keep their accounts. (Phishing with a look-alike domain.)`,
           ] },
           { type: 'p', text: `The right responses: never share MFA codes with anyone, ever; challenge or escort anyone without a badge; check the sender's real address and report the email. Every one of these attacks fails when staff know that IT will never ask for their password or code.` },
@@ -308,7 +320,7 @@ const ch_4_2 = {
           ['**Logic bomb**', 'Code that waits for a trigger (a date, an account being deleted) before acting', 'Sudden damage, often from an insider'],
         ] },
         { type: 'p', text: `**What it looks like on the network** (chapter 3.2's monitoring pays off): a machine suddenly scanning many addresses (a worm), regular small outbound connections to the same unknown address (a bot "phoning home" to its **command-and-control** server), unusual outbound volume at night (data being stolen), or a file server's activity spiking as files are rewritten (ransomware).` },
-        { type: 'p', text: `**Defences in layers:** patch quickly (worms need unpatched services); endpoint protection (EDR) on every computer; email and web filtering (chapter 4.3); least privilege so malware can't reach every share; segmentation so it can't spread between zones (chapter 4.1); tested, offline or immutable backups so ransomware can't hold you hostage (chapter 3.3); and monitoring that alerts on the patterns above.` },
+        { type: 'p', text: `**Defences in layers:** patch quickly (worms need unpatched services); endpoint protection, such as endpoint detection and response (EDR) software, on every computer; email and web filtering (chapter 4.3); least privilege so malware can't reach every share; segmentation so it can't spread between zones (chapter 4.1); tested, offline or immutable backups so ransomware can't hold you hostage (chapter 3.3); and monitoring that alerts on the patterns above.` },
         { type: 'example', title: 'Worked example: containing a worm', blocks: [
           { type: 'p', text: `At 09:12 the monitoring server alerts: ExamPC2 is trying to connect to port 445 on every address in 10.61.0.0/16, hundreds per second. That's a worm looking for unpatched file sharing. Dana shuts ExamPC2's switch port (containment), and because the exam-room VLAN only allows the servers it needs, the scan never reached the staff or management VLANs. The clean-up: rebuild ExamPC2 from a known-good image, patch every machine for the flaw, and check logs for any other machine that answered.` },
         ] },
@@ -336,7 +348,7 @@ const ch_4_2 = {
           ['Users on one switch get 192.168.0.x addresses', 'Rogue DHCP (often accidental)', 'DHCP snooping'],
           ['An unknown AP is seen on the wired network', 'Rogue AP', 'WIPS, 802.1X, port security'],
           ['Your SSID broadcast by an AP you don\'t own', 'Evil twin', '802.1X with certificate checks, PMF, WIPS'],
-          ['Traffic secretly relayed through a third party', 'On-path attack', 'Authenticated encryption, the techniques\' own defences'],
+          ['Traffic secretly relayed through a third party', 'On-path attack', 'Authenticated encryption, plus DAI, DHCP snooping, DNSSEC, and 802.1X'],
           ['Urgent email asking staff to log in on a look-alike site', 'Phishing', 'Training, filtering, MFA'],
           ['A stranger follows staff through a badge door', 'Tailgating', 'Vestibules, badges, challenge culture'],
           ['A PC scanning port 445 across every subnet', 'Worm (malware)', 'Patching, segmentation, EDR'],
@@ -426,7 +438,7 @@ const ch_4_2 = {
     'A volumetric DDoS must be stopped upstream: your own link is already full.',
   ],
   traps: [
-    'An evil twin isn\'t plugged into your wired network.',
+    'An evil twin is defined by copying your SSID, not by being plugged into your network.',
     'Encryption without authenticating the other end doesn\'t stop an on-path attacker.',
     'A worm spreads without any user action; a virus needs someone to run it.',
     'Piggybacking is when the employee knowingly holds the door; tailgating is when they don\'t notice.',
