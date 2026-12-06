@@ -2001,7 +2001,142 @@ function ArpPoison() {
   )
 }
 
-const DIAGRAMS = { 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const PS_DEVICES = ['Desk PC', 'IP phone', 'Visitor laptop', 'Second laptop']
+
+export function portSecurity(max, mode, count) {
+  const m = Number(max), c = Number(count)
+  if (!(m >= 1) || !(c >= 1) || !['protect', 'restrict', 'shutdown'].includes(mode)) return null
+  const over = Math.max(0, c - m)
+  const shut = mode === 'shutdown' && over > 0
+  const devices = PS_DEVICES.slice(0, c).map((name, i) => ({ name, ok: !shut && i < m }))
+  return {
+    devices,
+    portState: shut ? 'err-disabled' : 'up',
+    violations: over === 0 ? 0 : mode === 'protect' ? 0 : mode === 'shutdown' ? 1 : over,
+    logged: over > 0 && mode !== 'protect',
+    note: over === 0 ? 'Every device is within the limit, so the port forwards normally.'
+      : mode === 'protect' ? 'Frames from the extra devices are dropped silently. Nobody is told, so the violation may never be noticed.'
+      : mode === 'restrict' ? 'Frames from the extra devices are dropped, the violation counter rises with each one, and a syslog message (and SNMP trap) tells IT. Allowed devices keep working.'
+      : 'The port goes err-disabled: every device on it, including the allowed ones, is cut off until IT re-enables the port.',
+  }
+}
+
+function PortSecuritySim() {
+  const [max, setMax] = useState(2)
+  const [mode, setMode] = useState('restrict')
+  const [count, setCount] = useState(2)
+  const r = portSecurity(max, mode, count)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px' }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <label htmlFor="ps-max" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Maximum MACs</label>
+          <select id="ps-max" value={max} onChange={e => setMax(Number(e.target.value))} style={sel}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select>
+        </span>
+        <div role="group" aria-label="Violation mode" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {['protect', 'restrict', 'shutdown'].map(m => <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} style={btn(mode === m)}>{m[0].toUpperCase() + m.slice(1)}</button>)}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <button onClick={() => setCount(c => Math.min(4, c + 1))} disabled={count >= 4} style={btn(false)}>+ Plug in another device</button>
+        <button onClick={() => setCount(c => Math.max(1, c - 1))} disabled={count <= 1} style={btn(false)}>− Unplug one</button>
+      </div>
+      <div aria-live="polite">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+          {r.devices.map(d => <span key={d.name} style={{ border: `1px solid ${d.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', color: 'var(--text-primary)' }}><span aria-hidden="true" style={{ color: d.ok ? 'var(--success)' : 'var(--error)' }}>{d.ok ? '✓ ' : '✕ '}</span>{d.name}<span className="sr-only">{d.ok ? ': forwarded' : ': blocked'}</span></span>)}
+        </div>
+        <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+          {[['Port state', r.portState, r.portState === 'up' ? 'var(--success)' : 'var(--error)'], ['Violation counter', String(r.violations), 'var(--text-primary)'], ['Logged / alerted', r.logged ? 'Yes' : 'No', r.logged ? 'var(--success)' : 'var(--text-secondary)']].map(([k, v, c]) => (
+            <div key={k} style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{k}</div>
+              <div style={{ color: c, fontSize: '15px', fontWeight: 700 }}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 0' }}>{r.note}</p>
+      </div>
+    </div>
+  )
+}
+
+const ACL_SERVER = '203.0.113.80'
+const ACL_BASE = [
+  { n: 'A', action: 'deny', proto: 'ip', src: '10.0.0.0/8', port: null, text: 'deny ip 10.0.0.0 0.255.255.255 any', why: 'Drops packets claiming a private (inside) source: they can\'t really come from the internet.' },
+  { n: 'B', action: 'permit', proto: 'tcp', src: 'any', port: 443, text: `permit tcp any host ${ACL_SERVER} eq 443`, why: 'Customers may use the booking site over HTTPS.' },
+  { n: 'C', action: 'permit', proto: 'tcp', src: 'any', port: 80, text: `permit tcp any host ${ACL_SERVER} eq 80`, why: 'Plain HTTP is allowed only so the site can redirect to HTTPS.' },
+  { n: 'D', action: 'permit', proto: 'tcp', src: '192.0.2.25/32', port: 22, text: `permit tcp host 192.0.2.25 host ${ACL_SERVER} eq 22`, why: 'Only the hosting vendor\'s address may use SSH.' },
+  { n: 'E', action: 'deny', proto: 'ip', src: 'any', port: null, text: 'deny ip any any log', why: 'Everything else is dropped, counted, and logged.' },
+]
+
+const ACL_PACKETS = [
+  { id: 'customer', label: 'Customer, HTTPS', src: '198.51.100.77', proto: 'tcp', port: 443 },
+  { id: 'vendor', label: 'Vendor, SSH', src: '192.0.2.25', proto: 'tcp', port: 22 },
+  { id: 'stranger', label: 'Stranger, SSH', src: '198.51.100.99', proto: 'tcp', port: 22 },
+  { id: 'spoofed', label: 'Spoofed inside source, HTTPS', src: '10.61.10.10', proto: 'tcp', port: 443 },
+  { id: 'dns', label: 'DNS query', src: '198.51.100.77', proto: 'udp', port: 53 },
+]
+
+function aclIpToInt(ip) {
+  const p = String(ip).trim().split('.')
+  if (p.length !== 4 || p.some(x => !/^\d{1,3}$/.test(x) || Number(x) > 255)) return null
+  return p.reduce((a, x) => a * 256 + Number(x), 0)
+}
+
+function srcMatches(spec, ip) {
+  if (spec === 'any') return true
+  const [net, len] = spec.split('/')
+  const a = aclIpToInt(ip), b = aclIpToInt(net)
+  if (a === null || b === null) return false
+  const size = 2 ** (32 - Number(len))
+  return Math.floor(a / size) === Math.floor(b / size)
+}
+
+export function aclEval(packet, order = 'good') {
+  if (!packet || aclIpToInt(packet.src) === null) return null
+  const lines = order === 'bad' ? [...ACL_BASE.slice(1, 4), ACL_BASE[0], ACL_BASE[4]] : ACL_BASE
+  let hit = null
+  const results = lines.map(l => {
+    if (hit) return { ...l, status: 'skipped' }
+    const ok = srcMatches(l.src, packet.src) && (l.proto === 'ip' || l.proto === packet.proto) && (l.port === null || l.port === Number(packet.port))
+    if (ok) { hit = l; return { ...l, status: 'match' } }
+    return { ...l, status: 'no-match' }
+  })
+  return { lines: results, action: hit ? hit.action : 'deny', line: hit ? hit.n : null }
+}
+
+function AclEval() {
+  const [pid, setPid] = useState('customer')
+  const [order, setOrder] = useState('good')
+  const packet = ACL_PACKETS.find(p => p.id === pid)
+  const r = aclEval(packet, order)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const col = s => s === 'match' ? 'var(--accent-blue)' : s === 'no-match' ? 'var(--border)' : 'var(--border)'
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Packet arriving from the internet" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
+        {ACL_PACKETS.map(p => <button key={p.id} onClick={() => setPid(p.id)} aria-pressed={pid === p.id} style={btn(pid === p.id)}>{p.label}</button>)}
+      </div>
+      <div role="group" aria-label="Rule order" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <button onClick={() => setOrder('good')} aria-pressed={order === 'good'} style={btn(order === 'good')}>Correct order</button>
+        <button onClick={() => setOrder('bad')} aria-pressed={order === 'bad'} style={btn(order === 'bad')}>Anti-spoof rule moved down</button>
+      </div>
+      <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px', overflowWrap: 'anywhere' }}>Packet: {packet.proto.toUpperCase()} from {packet.src} to {ACL_SERVER} port {packet.port}. The ACL is applied inbound on the internet-facing interface.</div>
+      <ol aria-live="polite" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {r.lines.map(l => (
+          <li key={l.n} style={{ border: `${l.status === 'match' ? 2 : 1}px solid ${col(l.status)}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', opacity: l.status === 'skipped' ? 0.55 : 1 }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '13px', color: l.action === 'permit' ? 'var(--success)' : 'var(--error)', overflowWrap: 'anywhere' }}>{l.text}</div>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px' }}>{l.status === 'match' ? `Matches: ${l.action.toUpperCase()}. ${l.why}` : l.status === 'no-match' ? 'Checked: no match, try the next line.' : 'Not checked: an earlier line already matched.'}</div>
+          </li>
+        ))}
+      </ol>
+      <div style={{ marginTop: '10px', fontSize: '14px', fontWeight: 700, color: r.action === 'permit' ? 'var(--success)' : 'var(--error)' }}>{r.action === 'permit' ? 'Permitted' : 'Denied'}{order === 'bad' && pid === 'spoofed' ? ': the HTTPS permit matched first, so the spoofed packet got in. Specific rules must sit above general ones.' : '.'}</div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

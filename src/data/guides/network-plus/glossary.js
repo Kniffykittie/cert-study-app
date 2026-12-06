@@ -2660,6 +2660,102 @@ const GLOSSARY = {
     does: `Destroys availability across every share it can reach; offline or immutable backups, segmentation, and least privilege limit the damage.`,
     example: `Every file on the clinic's shared drive is renamed with a new extension and a ransom note appears.`,
   },
+  'device-hardening': {
+    term: `Device hardening`,
+    def: `Reducing a device's attack surface by turning off unused ports, services, and accounts, changing defaults, patching, and locking down management.`,
+    does: `Leaves attackers fewer doors to try; the result is saved as a golden configuration and audited for drift.`,
+    example: `A new switch gets its unused ports shut, its web server turned off, and its default login replaced before it's connected.`,
+  },
+  'default-credentials': {
+    term: `Default credentials`,
+    def: `The username and password a device ships with, usually published in its manual (for example admin/admin).`,
+    does: `Are tried automatically by attack tools and botnets; must be changed to a unique password before the device joins the network.`,
+    example: `A camera still using its printed default password is taken over within hours of reaching the internet.`,
+  },
+  'port-security': {
+    term: `Port security`,
+    def: `A switch feature that limits how many MAC addresses a port will accept and acts when the limit is broken.`,
+    does: `Stops MAC flooding and extra devices on desk ports; violation modes are protect (silent drop), restrict (drop and log), and shutdown (err-disabled). A copied MAC still gets through.`,
+    example: `A desk port allows two MACs (phone and PC); a third device triggers a violation.`,
+  },
+  'sticky-mac': {
+    term: `Sticky MAC learning`,
+    def: `A port security option that records the MAC addresses a port learns into the running configuration.`,
+    does: `Lets the allowed addresses survive a reboot once the configuration is saved, without typing each MAC by hand.`,
+    example: `show running-config shows "switchport port-security mac-address sticky" followed by Floor2PC's MAC.`,
+  },
+  'err-disabled': {
+    term: `Err-disabled`,
+    def: `A switch port state where the switch has shut the port because of an error or security violation.`,
+    does: `Cuts off every device on the port until an administrator runs shutdown and no shutdown, or automatic recovery re-enables it.`,
+    example: `A second laptop on a port-security port in shutdown mode puts the port into err-disabled.`,
+  },
+  mab: {
+    term: `MAC Authentication Bypass (MAB)`,
+    def: `An 802.1X fallback where the switch sends a device's MAC address to the RADIUS server as its identity when the device can't log in itself.`,
+    does: `Lets printers, cameras, and old phones onto an 802.1X network, usually into a restricted VLAN; a copied MAC can still pass.`,
+    example: `The floor-2 printer has no 802.1X client, so the switch authenticates it by MAC.`,
+  },
+  'mac-filtering': {
+    term: `MAC filtering`,
+    def: `An allow list or block list of MAC addresses on an access point or switch.`,
+    does: `Adds a light extra layer, but MACs are visible, easy to change, and randomised by modern phones, so it isn't authentication.`,
+    example: `A home-office AP allows only five listed MACs; a neighbour who copies one of them is let in.`,
+  },
+  'key-management': {
+    term: `Key management`,
+    def: `How cryptographic keys and other secrets are generated, distributed, stored, used, rotated, revoked, and destroyed.`,
+    does: `Keeps encryption strong in practice: keys live in vaults, HSMs, or KMS services and are rotated on a schedule and after leaks or departures.`,
+    example: `When an engineer leaves, Brightwater rotates the VPN pre-shared key and the RADIUS shared secrets.`,
+  },
+  acl: {
+    term: `Access control list (ACL)`,
+    def: `An ordered list of permit and deny rules applied to traffic on an interface of a router, layer 3 switch, or firewall.`,
+    does: `Is checked top-down; the first matching line wins and unmatched traffic hits the implicit deny. Standard ACLs match the source only; extended ACLs match protocol, addresses, and ports.`,
+    example: `IOT-IN lets cameras send TCP 554 to the recorder and denies everything else.`,
+  },
+  'url-filtering': {
+    term: `URL filtering`,
+    def: `Allowing or blocking web requests by destination: domain or address, category, and reputation.`,
+    does: `Stops users reaching malware, phishing, and policy-banned sites; runs on web gateways, NGFWs, cloud services, or DNS.`,
+    example: `Staff are blocked from newly registered domains and the gambling category.`,
+  },
+  'content-filtering': {
+    term: `Content filtering`,
+    def: `Inspecting what traffic contains: file types, malware, keywords, or sensitive data.`,
+    does: `Blocks dangerous downloads and data leaks; inspecting HTTPS content needs TLS inspection.`,
+    example: `Executable downloads from the web are blocked and email attachments are scanned for malware.`,
+  },
+  'secure-web-gateway': {
+    term: `Secure web gateway (SWG)`,
+    def: `A proxy or cloud service that all web traffic passes through so it can apply URL filtering, content filtering, and malware scanning.`,
+    does: `Enforces one browsing policy for every user, in the office or (as a cloud service) anywhere.`,
+    example: `Brightwater's laptops send all browsing through a cloud SWG, even from home.`,
+  },
+  'dns-sinkhole': {
+    term: `DNS sinkhole`,
+    def: `A DNS filtering technique that answers lookups for known-bad domains with an address the defenders control.`,
+    does: `Stops infected machines reaching malware servers and shows which machines tried, in the sinkhole's logs.`,
+    example: `A lookup for a known malware domain returns the monitoring server's address, and the PC that asked is flagged.`,
+  },
+  'tls-inspection': {
+    term: `TLS inspection`,
+    def: `A filter decrypting HTTPS traffic, inspecting it, and re-encrypting it, using a company CA that managed devices trust.`,
+    does: `Lets content filtering see inside encrypted web traffic; needs a clear policy, privacy exceptions (banking, health), and doesn't work on devices that don't trust the CA.`,
+    example: `The web gateway scans a download from an HTTPS site for malware before passing it on.`,
+  },
+  'security-zone': {
+    term: `Security zone (trusted vs untrusted)`,
+    def: `A group of networks with the same level of trust; trusted zones hold systems you control, untrusted zones hold the internet, guests, and BYOD.`,
+    does: `Lets firewalls apply a policy for each pair of zones, with deny as the default between them.`,
+    example: `Traffic from the guest zone to the staff zone is denied; staff browsing to the internet is allowed through filtering.`,
+  },
+  'screened-subnet': {
+    term: `Screened subnet (DMZ)`,
+    def: `A zone between the internet and the inside network for servers the public must reach.`,
+    does: `Limits the damage when a public server is compromised: the internet reaches only its published ports, and it reaches the inside only on named connections.`,
+    example: `The booking web server sits in a screened subnet off EdgeR's third interface.`,
+  },
 }
 
 export default GLOSSARY
