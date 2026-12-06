@@ -2025,7 +2025,7 @@ function TroubleshootFlow() {
         <div style={{ color: 'var(--text-secondary)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Step {s.n} of 7</div>
         <div style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 700, margin: '2px 0 6px' }}>{s.title}</div>
         <p style={{ color: 'var(--text-primary)', fontSize: '14px', margin: '0 0 6px' }}><strong>Asks:</strong> {s.ask}</p>
-        <ul style={{ margin: '0 0 6px', paddingLeft: '20px', color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6 }}>
+        <ul style={{ margin: '0 0 6px', paddingLeft: '20px', listStyle: 'disc', color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6 }}>
           {s.do.map(d => <li key={d}>{d}</li>)}
         </ul>
         <p style={{ color: 'var(--text-primary)', fontSize: '14px', margin: 0 }}><strong>Comes out with:</strong> {s.out}</p>
@@ -2110,7 +2110,7 @@ function OsiApproach() {
           ))}
         </ol>
         <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 0' }}>
-          Fault located at <strong>layer {r.found}</strong> ({r.fault.label.toLowerCase()}) after <strong>{r.count} {r.count === 1 ? 'test' : 'tests'}</strong>. Try the same fault with the other approaches: each is fastest for different faults.
+          Fault located at <strong>layer {r.found}</strong> ({r.fault.label}) after <strong>{r.count} {r.count === 1 ? 'test' : 'tests'}</strong>. Try the same fault with the other approaches: each is fastest for different faults.
         </p>
       </div>
     </div>
