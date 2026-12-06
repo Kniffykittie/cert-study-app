@@ -2001,6 +2001,128 @@ function ArpPoison() {
   )
 }
 
+export const PATH_SEGMENTS = [
+  { name: 'Laptop Wi-Fi (real throughput)', options: [50, 150, 300] },
+  { name: 'Access switch to core', options: [100, 1000, 10000] },
+  { name: 'Core switch to edge router', options: [100, 1000, 10000] },
+  { name: 'Firewall inspection', options: [200, 500, 2000] },
+  { name: 'Internet line', options: [100, 500, 1000] },
+]
+
+export function pathThroughput(caps, demand) {
+  const d = Number(demand)
+  if (!Array.isArray(caps) || !caps.length || caps.some(c => !(Number(c) > 0)) || !(d > 0)) return null
+  const min = Math.min(...caps.map(Number))
+  const bottlenecks = caps.map((c, i) => (Number(c) === min ? i : -1)).filter(i => i >= 0)
+  const bottleneck = bottlenecks[0]
+  const throughput = Math.min(d, min)
+  const rows = caps.map((c, i) => ({ cap: Number(c), util: Math.round((throughput / Number(c)) * 100), queue: i === bottleneck && d > min }))
+  return { throughput, bottleneck, bottlenecks, limited: d > min, rows }
+}
+
+const bnFmt = m => (m >= 1000 ? `${m / 1000} Gbps` : `${m} Mbps`)
+
+function BottleneckPath() {
+  const [caps, setCaps] = useState([150, 1000, 100, 500, 500])
+  const [demand, setDemand] = useState(300)
+  const r = pathThroughput(caps, demand)
+  const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '4px 6px', fontSize: '14px' }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <label htmlFor="bn-demand" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>A file copy that could use</label>
+        <select id="bn-demand" value={demand} onChange={e => setDemand(Number(e.target.value))} style={sel}>
+          {[50, 100, 300, 1000].map(v => <option key={v} value={v}>{bnFmt(v)}</option>)}
+        </select>
+      </div>
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
+        {PATH_SEGMENTS.map((s, i) => {
+          const row = r.rows[i]
+          const isB = r.bottlenecks.includes(i)
+          return (
+            <li key={s.name} style={{ border: `1px solid ${isB ? 'var(--error)' : 'var(--border)'}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <label htmlFor={`bn-seg-${i}`} style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600 }}>{i + 1}. {s.name}</label>
+                <select id={`bn-seg-${i}`} value={caps[i]} onChange={e => setCaps(c => c.map((x, j) => (j === i ? Number(e.target.value) : x)))} style={sel}>
+                  {s.options.map(v => <option key={v} value={v}>{bnFmt(v)}</option>)}
+                </select>
+              </div>
+              <div aria-hidden="true" style={{ height: '8px', borderRadius: '4px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', overflow: 'hidden', margin: '6px 0 2px' }}>
+                <div style={{ width: `${Math.min(100, row.util)}%`, height: '100%', backgroundColor: row.util >= 95 ? 'var(--error)' : row.util >= 70 ? 'var(--warning)' : 'var(--success)' }} />
+              </div>
+              <div style={{ color: isB ? 'var(--error)' : 'var(--text-secondary)', fontSize: '13px' }}>{row.util}% used{isB ? (row.queue ? ' · bottleneck: the queue builds here (latency rises, then drops)' : ' · the slowest part of the path') : ''}</div>
+            </li>
+          )
+        })}
+      </ol>
+      <p aria-live="polite" style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 0' }}>
+        The copy gets <strong>{bnFmt(r.throughput)}</strong>. {!r.limited ? 'The path has room to spare: the copy is limited by what it asks for, not by the network.' : r.bottlenecks.length > 1 ? `It's limited by steps ${r.bottlenecks.map(i => i + 1).join(' and ')}, which are equally slow: all of them must be upgraded before the copy gets faster.` : `It's limited by step ${r.bottleneck + 1} (${PATH_SEGMENTS[r.bottleneck].name.toLowerCase()}): upgrading anything else changes nothing.`}
+      </p>
+    </div>
+  )
+}
+
+export const CALL_PRESETS = [
+  { id: 'lan', label: 'Wired call inside the clinic', lat: 5, jit: 2, loss: 0 },
+  { id: 'busy', label: 'During the backup, no QoS', lat: 60, jit: 45, loss: 2 },
+  { id: 'sat', label: 'Over a GEO satellite link', lat: 300, jit: 10, loss: 0.5 },
+  { id: 'vpnwifi', label: 'Home Wi-Fi through the VPN', lat: 120, jit: 35, loss: 1.5 },
+]
+
+export function callQuality(latency, jitter, loss) {
+  const l = Number(latency), j = Number(jitter), p = Number(loss)
+  if (![l, j, p].every(x => Number.isFinite(x) && x >= 0)) return null
+  const grade = (v, good, fair) => (v <= good ? 'good' : v <= fair ? 'fair' : 'poor')
+  const metrics = [
+    { key: 'latency', label: 'One-way latency', value: `${l} ms`, target: '150 ms or less (up to about 300 ms is usable with care)', status: grade(l, 150, 300), fix: 'Shorten the path (local breakout, split tunnel), avoid satellite for calls, and stop queues building (QoS).' },
+    { key: 'jitter', label: 'Jitter', value: `${j} ms`, target: '30 ms or less', status: grade(j, 30, 50), fix: 'Give voice a priority queue (QoS) so it never waits behind bulk traffic; fix Wi-Fi retries.' },
+    { key: 'loss', label: 'Packet loss', value: `${p}%`, target: '1% or less', status: grade(p, 1, 3), fix: 'Find where packets drop: congested links, CRC errors, or weak Wi-Fi.' },
+  ]
+  const order = { good: 0, fair: 1, poor: 2 }
+  const overall = metrics.reduce((w, m) => (order[m.status] > order[w] ? m.status : w), 'good')
+  return { metrics, overall, worst: metrics.filter(m => m.status === overall && overall !== 'good').map(m => m.key) }
+}
+
+function CallQuality() {
+  const [v, setV] = useState({ lat: 60, jit: 45, loss: 2 })
+  const r = callQuality(v.lat, v.jit, v.loss)
+  const color = { good: 'var(--success)', fair: 'var(--warning)', poor: 'var(--error)' }
+  const verdict = { good: 'Clear call', fair: 'Noticeable problems', poor: 'Poor call' }
+  const btn = { background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 10px', fontSize: '14px', cursor: 'pointer' }
+  const slider = (key, id, label, max, step, unit) => (
+    <div key={key} style={{ minWidth: 0 }}>
+      <label htmlFor={id} style={{ color: 'var(--text-secondary)', fontSize: '13px', display: 'block' }}>{label}: <strong style={{ color: 'var(--text-primary)' }}>{v[key]}{unit}</strong></label>
+      <input id={id} type="range" min="0" max={max} step={step} value={v[key]} onChange={e => setV(s => ({ ...s, [key]: Number(e.target.value) }))} style={{ width: '100%' }} />
+    </div>
+  )
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Presets" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {CALL_PRESETS.map(p => <button key={p.id} onClick={() => setV({ lat: p.lat, jit: p.jit, loss: p.loss })} style={btn}>{p.label}</button>)}
+      </div>
+      <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', marginBottom: '10px' }}>
+        {slider('lat', 'cq-latency', 'One-way latency', 400, 5, ' ms')}
+        {slider('jit', 'cq-jitter', 'Jitter', 100, 1, ' ms')}
+        {slider('loss', 'cq-loss', 'Packet loss', 10, 0.1, '%')}
+      </div>
+      <div aria-live="polite">
+        <p style={{ color: color[r.overall], fontSize: '16px', fontWeight: 700, margin: '0 0 8px' }}>{verdict[r.overall]}</p>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
+          {r.metrics.map(m => (
+            <li key={m.key} style={{ border: `1px solid ${m.status === 'good' ? 'var(--border)' : color[m.status]}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', fontSize: '14px' }}>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{m.label}: {m.value} <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>(target {m.target})</span></span>
+                <span style={{ color: color[m.status], fontWeight: 700 }}>{m.status === 'good' ? 'Good' : m.status === 'fair' ? 'Fair' : 'Poor'}</span>
+              </div>
+              {m.status !== 'good' && <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '2px' }}>{m.fix}</div>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 const HC_VLAN_NET = '10.61.10.0'
 const HC_ROUTER = '10.61.10.1'
 const HC_TAKEN = { '10.61.10.1': 'CoreSW (the gateway)', '10.61.10.5': 'AuthServer', '10.61.10.6': 'MonitorServer', '10.61.10.7': 'CoreServices', '10.61.10.10': 'StaffPC2', '10.61.10.140': 'Floor2PC' }
@@ -2489,7 +2611,7 @@ function AclEval() {
   )
 }
 
-const DIAGRAMS = { 'host-config-check': HostConfigCheck, 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DIAGRAMS = { 'bottleneck-path': BottleneckPath, 'call-quality': CallQuality, 'host-config-check': HostConfigCheck, 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

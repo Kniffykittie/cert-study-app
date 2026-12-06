@@ -1,0 +1,366 @@
+// Original study-guide content mapped to the public CompTIA N10-009 exam objectives (objective 5.4).
+// Never copy or closely paraphrase a published book's text, structure, figures, or questions.
+// Same block types and markup as ch-1-1.js. Page checks, the pre-test, and the chapter quiz live in ch-5-4-practice.js.
+
+const ch_5_4 = {
+  id: '5.4',
+  title: 'Performance Issues',
+  objective: 'Given a scenario, troubleshoot common performance issues.',
+  minutes: 95,
+  summary: `When the network works but badly: congestion and contention, bottlenecks, bandwidth vs throughput, latency, packet loss, and jitter, and the wireless problems that cause most "the Wi-Fi is slow" tickets: interference and channel overlap, weak signal, poor coverage, clients dropping off, and roaming that's set up wrong.`,
+  sections: [
+    {
+      id: 'perf-intro',
+      heading: '"It\'s slow": turning a feeling into numbers',
+      blocks: [
+        { type: 'p', text: `Chapters 5.2 and 5.3 dealt with things that are broken. Performance problems are different: everything works, just not well enough. Pages load slowly, video calls stutter, a backup that took an hour now takes four. "Slow" is a symptom (chapter 5.1), and the first job is to turn it into measurements.` },
+        { type: 'table', title: 'The five measurements', head: ['Measure', 'What it is', 'Unit', 'Users notice'], rows: [
+          ['[[bandwidth|Bandwidth]]', 'The capacity of a link: the most it can carry', 'Mbps, Gbps', 'How long big downloads and backups take'],
+          ['[[throughput|Throughput]]', 'How much data actually gets through', 'Mbps', '"The 1 Gbps link copies at 300 Mbps"'],
+          ['[[latency|Latency]]', 'How long a packet takes to arrive (often measured as round-trip time, RTT)', 'ms', 'Sluggish web pages, delay on calls'],
+          ['[[jitter|Jitter]]', 'How much the latency varies from packet to packet', 'ms', 'Choppy or robotic voice and video'],
+          ['[[packet-loss|Packet loss]]', 'The share of packets that never arrive', '%', 'Gaps in calls, frozen video, slow transfers (TCP resends)'],
+        ] },
+        { type: 'analogy', text: `Think of a road to the city. **Bandwidth** is the number of lanes; **throughput** is the number of cars that actually arrive per hour; **latency** is how long the trip takes; **jitter** is how much the trip time changes from car to car; **packet loss** is cars that never arrive. **Congestion** is rush hour, and a **bottleneck** is the one-lane bridge that limits the whole route however wide the rest is. Where it breaks: lost cars don't get sent again, but lost TCP segments do, which is why loss on a network slows transfers down instead of just losing data.` },
+        { type: 'p', text: `**Different applications care about different measures.** A backup or a large download cares mostly about throughput; a few hundred milliseconds of extra latency hardly matter. A voice or video call needs very little bandwidth but suffers badly from latency, jitter, and loss. Typical targets for voice: one-way latency under about 150 ms, jitter under about 30 ms, and loss under 1%. Ping shows the **round trip**, so halve it for a rough one-way figure: a 200 ms ping is about 100 ms each way.` },
+        { type: 'p', text: `**Compare with the [[baseline]]** (chapter 3.2). "Latency is 40 ms" means nothing on its own: it's normal to a cloud service in another country and terrible inside one building. Monitoring graphs from before the complaint tell you what changed and when.` },
+        { type: 'recap', items: [
+          `Turn "slow" into numbers: bandwidth, throughput, latency, jitter, packet loss.`,
+          `Bulk transfers care about throughput; real-time voice and video care about latency, jitter, and loss.`,
+          `Always compare with the baseline to see what changed.`,
+        ] },
+      ],
+    },
+    {
+      id: 'throughput',
+      heading: 'Bandwidth and throughput capacity',
+      blocks: [
+        { type: 'p', text: `**Bandwidth** is the rate a link is built for: 1 Gbps Ethernet, a 500 Mbps internet plan, a Wi-Fi connection at 866 Mbps. **Throughput** is what you actually get, and it's always lower. The objective calls it **throughput capacity**: how much useful data the path can really move.` },
+        { type: 'p', text: `**Why throughput is lower than bandwidth:**` },
+        { type: 'list', items: [
+          `**Overhead:** every frame carries headers (Ethernet, IP, TCP, sometimes VPN or VXLAN wrappers, chapters 1.8 and 3.5), so not every bit on the wire is your data.`,
+          `**Shared and half-duplex media:** Wi-Fi is half duplex and every client shares the airtime (chapter 2.3), so real throughput is often about half the advertised connection rate, and less again with many clients.`,
+          `**The slowest part of the path:** a 1 Gbps PC behind a 100 Mbps link can't do better than 100 Mbps (next page).`,
+          `**TCP and distance:** a single TCP connection can only have so much unacknowledged data in flight (its window, chapter 1.1). The sender sends one window's worth, then waits a full round trip for the acknowledgment, so per round trip it moves at most one window. With a 64 KB window and an 80 ms round trip: 64 KB × 8 ≈ 524,000 bits every 0.08 s ≈ 6.5 Mbps, however big the link. Modern systems scale the window up, but long-distance transfers are still limited by latency, not just bandwidth.`,
+          `**The end devices:** a slow disk, a busy server, an old network card, or a firewall that can only inspect so much traffic.`,
+        ] },
+        { type: 'p', text: `**How to measure it:** a speed test, or iPerf (a free tool you run on two computers that sends test traffic between them and reports the throughput, chapter 5.5), measures real throughput; interface counters and SNMP graphs (chapter 3.2) show how full each link is (utilisation). Measure across the path, not just at the user's end, so you know where the limit is.` },
+        { type: 'example', title: 'Worked example: "We pay for 500 Mbps!"', blocks: [
+          { type: 'p', text: `A speed test from a staff laptop on Wi-Fi shows 140 Mbps on a 500 Mbps internet plan. The same test from a wired PC in the server room shows 480 Mbps. So the internet line delivers what was promised, and the limit is the laptop's Wi-Fi: half-duplex airtime shared with 20 other clients, at the edge of the access point's range. The fix is better Wi-Fi coverage or a wired connection, not a faster internet plan.` },
+        ] },
+        { type: 'recap', items: [
+          `Bandwidth = capacity; throughput = what actually gets through, always lower.`,
+          `Overhead, shared Wi-Fi airtime, the slowest link, TCP windows over distance, and slow end devices all reduce throughput.`,
+          `Measure at several points along the path to find where the limit is.`,
+        ] },
+      ],
+    },
+    {
+      id: 'congestion',
+      heading: 'Congestion, contention, and bottlenecks',
+      blocks: [
+        { type: 'p', text: `**[[congestion|Congestion]]** happens when more traffic arrives for a link than the link can send. Every interface has a queue (a buffer): memory where frames wait their turn to be sent. When frames arrive faster than the link can send them, the queue grows; waiting adds latency, the queue's ups and downs add jitter, and when the queue is full, frames are dropped (output drops, chapter 5.2). Congestion is usually **time-based**: the morning log-in rush, the 9 p.m. backup, a software update pushed to every PC at once. Example: three PCs each send 400 Mbps towards one 1 Gbps uplink; 1.2 Gbps arrives and 1 Gbps leaves, so the queue grows until it's full and frames drop.` },
+        { type: 'p', text: `**Contention** is many devices competing for something shared: Wi-Fi airtime, where only one device can transmit on a channel at a time (CSMA/CA, chapter 2.3); a half-duplex link; or an [[oversubscription|oversubscribed]] uplink. Oversubscription is normal and deliberate (an access switch with 48 × 1 Gbps ports and 2 × 10 Gbps uplinks has 48 Gbps of desk ports vs 20 Gbps of uplinks: 48 : 20, about 2.4 : 1, because users rarely all transmit at full speed at once), but it becomes contention when they do. The difference: congestion is one link with more traffic than it can send; contention is many devices taking turns on one shared medium. Both show as slowness at busy times, and the objective groups them.` },
+        { type: 'p', text: `A **[[bottleneck|bottleneck]]** is the part of the path with the lowest capacity; it limits the whole path, however fast everything else is. Common bottlenecks: a WAN or internet link much slower than the LAN, an old 100 Mbps port on a fast path, a firewall whose inspection throughput is lower than its interfaces, a VPN gateway, a busy server or its disk.` },
+        { type: 'diagram', name: 'bottleneck-path' },
+        { type: 'p', text: `**Finding it:** utilisation graphs for each hop (the bottleneck runs near 100% while the others don't), output drops rising on the interface that sends onto the slow link, and latency that climbs only when the link is busy. A traceroute shows the path, so you know which links to check.` },
+        { type: 'table', title: 'Fixes for congestion and bottlenecks', head: ['Fix', 'When it fits'], rows: [
+          ['Add capacity (a faster link, link aggregation, chapter 2.2)', 'The link is genuinely too small for normal traffic'],
+          ['Move or schedule traffic (backups and updates at night)', 'Congestion at predictable times from traffic that can wait'],
+          ['QoS: prioritise voice and critical apps, limit the rest', 'Mixed traffic where some matters more (page 5)'],
+          ['Traffic shaping or policing', 'One application or user shouldn\'t be able to fill the link. Shaping holds traffic above a set rate in a queue and sends it later (adds delay, little loss); policing drops or re-marks traffic above the rate (no delay, but loss)'],
+          ['Caching or a CDN (chapter 1.2)', 'Many users fetching the same content'],
+          ['Fix the device (a firewall licence that unlocks more inspection throughput, a server upgrade)', 'The bottleneck is a box, not a link'],
+        ] },
+        { type: 'recap', items: [
+          `Congestion: more traffic than a link can send, so queues fill (latency, jitter, then drops).`,
+          `Contention: many devices sharing one medium or an oversubscribed uplink.`,
+          `A bottleneck is the slowest part of the path; find it with per-hop utilisation and output drops.`,
+        ] },
+      ],
+    },
+    {
+      id: 'latency',
+      heading: 'Latency',
+      blocks: [
+        { type: 'p', text: `**Latency** is the time a packet takes to cross the network. \`ping\` measures round-trip time (RTT): there and back. It has four parts:` },
+        { type: 'table', title: 'Where latency comes from', head: ['Part', 'What causes it', 'Example'], rows: [
+          ['Propagation', 'Distance: signals travel through fiber at about 200,000 km/s, about 5 ms per 1,000 km', 'London to New York ≈ 5,600 km ≈ 28 ms one way, before anything else'],
+          ['Serialization', 'Putting the bits on the wire: slower links take longer per frame', '1,500 bytes = 12,000 bits; ÷ 1,000,000 bits/s = 12 ms at 1 Mbps, 0.012 ms at 1 Gbps'],
+          ['Processing', 'Each router, firewall, or VPN gateway examining the packet', 'Usually tiny; large for deep inspection or a struggling device'],
+          ['Queuing', 'Waiting in buffers behind other traffic', 'Near zero on an idle link; tens or hundreds of ms on a congested one'],
+        ] },
+        { type: 'p', text: `**What's normal** (ping, round trip): under 1 ms inside a LAN; a few to 40 ms to a server in the same country; 70–90 ms across the Atlantic (more than twice the 28 ms one-way figure, because real routes are longer than a straight line and every hop adds a little); around 600 ms over a geostationary satellite link (chapter 1.5), much less over low-orbit satellites. **To tell queuing from distance,** ping at a quiet time and a busy time, and use traceroute to see at which hop the delay jumps.` },
+        { type: 'p', text: `**Causes of high latency:**` },
+        { type: 'list', items: [
+          `**Queuing from congestion:** latency that rises only at busy times. Very large buffers can make it worse (bufferbloat): instead of dropping early, a device queues hundreds of milliseconds, sometimes seconds, of traffic, so everything behind it waits. (TCP senders slow down when they see a drop, so early drops keep queues short.)`,
+          `**A long or poor path:** traffic sent the long way round, for example through a VPN to headquarters and back out to a cloud service next door (full tunnel, chapter 3.5), or a routing problem (chapter 5.3).`,
+          `**Satellite or cellular links**, whose distance or radio scheduling adds delay.`,
+          `**An overloaded device** that answers slowly (a router at 100% CPU, or a server).`,
+          `**Wi-Fi retries:** each lost frame resent over the air adds delay.`,
+        ] },
+        { type: 'example', title: 'Worked example: slow only through the VPN', blocks: [
+          { type: 'p', text: `North clinic staff say the cloud booking system is slow. From NorthPC, ping to the booking service averages 95 ms; from headquarters it's 18 ms. A tracert from North shows every packet going through the IPsec tunnel to headquarters, then out of EdgeR to the internet: a long detour. A split tunnel (only company networks through the VPN) or a local internet breakout at North would cut the delay (chapter 3.5).` },
+        ] },
+        { type: 'recap', items: [
+          `Latency = propagation + serialization + processing + queuing; ping shows the round trip.`,
+          `Latency that rises with load is queuing (congestion); latency that's always high is distance or path.`,
+          `Know rough normal values: LAN < 1 ms, same country tens of ms, transatlantic 70–90 ms, GEO satellite about 600 ms.`,
+        ] },
+      ],
+    },
+    {
+      id: 'loss-jitter',
+      heading: 'Packet loss and jitter',
+      blocks: [
+        { type: 'p', text: `**Packet loss** is the share of packets that never arrive. \`ping -n 100\` (Windows; \`ping -c 100\` on Linux and macOS) reports it as a percentage; interface counters show where it happens. Causes:` },
+        { type: 'list', items: [
+          `**Congestion:** queues full, frames dropped (output drops, chapter 5.2).`,
+          `**Errors:** damaged frames discarded (CRC errors from cables, noise, or a duplex mismatch, chapter 5.2).`,
+          `**Wireless:** interference and weak signals cause frames to be lost over the air (pages 6–8).`,
+          `**Policing:** a provider or a QoS policy dropping traffic above an agreed rate.`,
+          `**Failing hardware:** a dying port, optic, or line card.`,
+        ] },
+        { type: 'p', text: `TCP resends lost data, so loss shows up as **slower transfers**, not missing data: even 1% loss can cut a single TCP connection's throughput sharply, because TCP treats a loss as a sign the path is congested, roughly halves its sending rate, then speeds up again only slowly. Real-time traffic (voice and video over UDP) doesn't resend, so loss shows up as **gaps**.` },
+        { type: 'p', text: `**Jitter** is the variation in latency: one packet takes 20 ms, the next 70 ms, the next 25 ms. It comes from queues filling and emptying, Wi-Fi retries, and route changes. A voice phone keeps a small **jitter buffer** that holds packets briefly so it can play them at an even pace; if packets arrive later than the buffer allows, they're as good as lost, and the call sounds choppy or robotic. A bigger buffer hides more jitter but adds delay to every word.` },
+        { type: 'p', text: `**The fix for real-time traffic is [[qos|QoS]]** (quality of service, chapter 1.2). Mark voice packets: DSCP is the priority label in the IP header (layer 3; voice uses EF, value 46), and CoS is the 3-bit priority in the VLAN tag (layer 2; voice uses 5 on the voice VLAN, chapter 2.2). **Trust** those markings at the phone's switch port (by default a switch may reset markings from end devices, because any PC could mark itself urgent). Then give marked traffic a **priority queue**: one that's always emptied first, with a cap so it can't starve everything else. QoS doesn't create bandwidth; it decides who waits when there isn't enough, so voice stays smooth and the backup absorbs the delay.` },
+        { type: 'example', title: 'Worked example: choppy at 2 p.m.', blocks: [
+          { type: 'p', text: `Calls between reception and the vets sound choppy only during the 2 p.m. image upload to the cloud. Ping during the upload varies from 20 to 150 ms, with 2% loss. After QoS trusts the phones' markings and gives voice a priority queue on the uplink, jitter during the upload drops to about 5 ms and the calls are clear; the upload takes a few seconds longer.` },
+        ] },
+        { type: 'diagram', name: 'call-quality' },
+        { type: 'recap', items: [
+          `Loss comes from congestion, errors, wireless problems, policing, and failing hardware; TCP turns it into slowness, real-time traffic into gaps.`,
+          `Jitter is variation in delay; beyond the jitter buffer it sounds like loss.`,
+          `QoS marks and prioritises real-time traffic so it doesn't queue behind bulk traffic.`,
+        ] },
+      ],
+    },
+    {
+      id: 'wifi-interference',
+      heading: 'Wireless interference and channel overlap',
+      blocks: [
+        { type: 'p', text: `Wi-Fi is half duplex and shared: on any channel, only one device transmits at a time, and everything else waits (chapter 2.3). Anything else using the same frequencies makes everyone wait longer, or corrupts frames so they must be sent again. That's why Wi-Fi interference shows up as slowness and retries long before it shows up as disconnections.` },
+        { type: 'p', text: `**Channel overlap** comes in two forms:` },
+        { type: 'list', items: [
+          `**[[co-channel-interference|Co-channel interference]]:** nearby access points on the **same** channel. They can hear each other, so they take turns: two APs on channel 6 in the same area share one channel's airtime between all their clients.`,
+          `**[[adjacent-channel-interference|Adjacent-channel interference]]:** APs on **overlapping** channels (for example 2.4 GHz channels 3 and 6). They usually can't decode each other's frames, so they don't reliably take turns; their signals corrupt each other, which is worse.`,
+        ] },
+        { type: 'p', text: `In 2.4 GHz, channels are only 5 MHz apart but each signal is about 20 MHz wide, so only channels 1, 6, and 11 don't overlap (in most regions), so a good plan uses only those and reuses them so that neighbouring APs differ. 5 and 6 GHz offer many more non-overlapping 20 MHz channels, but wide channels use several at once: an 80 MHz channel uses four 20 MHz channels, so 5 GHz's roughly 25 channels become only about six, and a dense building runs out of clean channels quickly (chapter 2.3).` },
+        { type: 'diagram', name: 'channel-overlap' },
+        { type: 'p', text: `**Non-Wi-Fi interference:** microwave ovens, older cordless phones, Bluetooth, wireless cameras, and baby monitors in 2.4 GHz; radar in parts of 5 GHz, which forces APs on DFS channels to change channel (chapter 2.3). A **Wi-Fi analyser** sees only Wi-Fi (SSIDs, channels, signal); a **spectrum analyser** sees all radio energy, so it's the tool that finds a microwave or a baby monitor (chapter 5.5). An AP's own statistics show channel utilisation (the percentage of time the channel is busy) and retry rates (the percentage of frames that had to be resent).` },
+        { type: 'example', title: 'Worked example: the lunchtime Wi-Fi', blocks: [
+          { type: 'p', text: `Staff laptops in the break room crawl from 12:00 to 13:00 every day, but only on 2.4 GHz. The AP's statistics show channel utilisation jumping to 90% and retries soaring at lunch; a spectrum view shows a wide burst of noise across channels 6–11 whenever the microwave runs. Moving that AP to channel 1, and steering capable clients to 5 GHz (band steering, chapter 2.3), ends the complaints.` },
+        ] },
+        { type: 'recap', items: [
+          `Co-channel: same channel, APs take turns (shared airtime). Adjacent-channel: overlapping channels, frames corrupt each other.`,
+          `2.4 GHz: use only 1, 6, and 11; 5 and 6 GHz have more room, but wide channels use it up.`,
+          `Watch for non-Wi-Fi sources (microwaves, Bluetooth, radar on DFS channels) with an analyser.`,
+        ] },
+      ],
+    },
+    {
+      id: 'wifi-signal',
+      heading: 'Wireless signal degradation or loss',
+      blocks: [
+        { type: 'p', text: `A wireless signal weakens with distance and with everything it passes through. Signal strength is measured as **[[rssi|RSSI]]** (received signal strength) in dBm (chapter 5.2): closer to zero is stronger, so −50 dBm is excellent and −80 dBm is weak. What matters just as much is **[[snr|SNR]]** (signal-to-noise ratio): how far the signal is above the **noise floor**, the background radio noise where you are with no Wi-Fi transmitting (for example −95 dBm in a quiet office). SNR = signal − noise: a −65 dBm signal over a −95 dBm noise floor gives −65 − (−95) = 30 dB, which is good; the same signal over −75 dBm of noise gives only 10 dB, which is poor. (As in chapter 5.2, subtracting two dBm levels gives a difference in dB.)` },
+        { type: 'table', title: 'Rough targets', head: ['Use', 'Signal (RSSI)', 'SNR'], rows: [
+          ['Voice and video calls', '−67 dBm or stronger', '25 dB or more'],
+          ['General data, web, email', '−70 dBm or stronger', '20 dB or more'],
+          ['Barely connected', 'Around −80 dBm', 'Under 10–15 dB'],
+        ] },
+        { type: 'p', text: `**What weakens it:**` },
+        { type: 'list', items: [
+          `**Distance:** signal falls off quickly as you move away from the AP.`,
+          `**Absorption and blocking:** walls absorb signal; concrete and brick absorb a lot, water absorbs heavily (fish tanks, drains, people), and metal reflects or blocks almost all of it (lift shafts, filing cabinets, steel cages).`,
+          `**Reflection and multipath:** signals bouncing off metal and glass arrive slightly out of step and can cancel each other in places.`,
+          `**Antennas:** a directional antenna pointed the wrong way, or the wrong antenna type for the space (chapter 2.3).`,
+          `**The client's own radio:** an AP may transmit at around 100 mW and a phone at a fraction of that, so a small device may hear the AP fine but can't be heard back.`,
+        ] },
+        { type: 'p', text: `**What users see:** as the signal weakens, the AP and client step down to slower, sturdier data rates (**rate shifting**, say from 400 Mbps to 24 Mbps), more frames need resending, and throughput falls long before the connection is lost. A slow frame takes far longer to send, so one weak client uses up airtime everyone on that AP shares. Fixes: move or add APs, use the right antenna, remove or route around obstacles, or move the user or device. Turning AP power up can make things worse (page 8).` },
+        { type: 'example', title: 'Worked example: the reception tablet', blocks: [
+          { type: 'p', text: `The reception check-in tablet is slow. The controller shows it at −76 dBm, SNR 12 dB, connected at 24 Mbps with 30% of frames retried. A metal filing cabinet stands between it and the AP. Moving the cabinet (or mounting the AP on the other side of it) restores −62 dBm and the tablet's speed.` },
+        ] },
+        { type: 'recap', items: [
+          `RSSI is signal strength in dBm (closer to 0 is stronger); SNR is signal above noise in dB.`,
+          `Aim for about −67 dBm and 25 dB SNR for voice; distance, walls, metal, and water weaken signal.`,
+          `Weak signal shows as lower data rates and retries before it shows as a disconnect.`,
+        ] },
+      ],
+    },
+    {
+      id: 'wifi-coverage',
+      heading: 'Insufficient wireless coverage',
+      blocks: [
+        { type: 'p', text: `Coverage is about whether there's a usable signal everywhere people need it. **Insufficient coverage** means dead spots (no signal) or weak spots (a signal too weak for the job), and it's a design problem more than a fault.` },
+        { type: 'p', text: `**How it happens:** too few APs for the space; APs placed for convenience (in a ceiling near the closet) rather than where people work; a building change (a new wall, a moved rack of metal shelving); or a plan made for laptops and email that now has to carry voice calls, which need stronger signals and more overlap.` },
+        { type: 'p', text: `**Find it with a survey** (chapter 3.1): walk the area with a survey tool and produce a **[[heat-map|heat map]]** of signal strength; the colours the tool's legend marks as below target show where coverage is too weak. An AP's client list also helps: clients that keep connecting at very low data rates are telling you where coverage is thin.` },
+        { type: 'p', text: `**Coverage vs capacity.** Bigger isn't always better. One loud AP covering a whole floor creates a cell where dozens of clients share one channel's airtime (contention, page 3), and its loud signal reaches clients whose weaker replies can't make it back. Good designs use more APs at moderate power, so each cell holds fewer clients (capacity: how many clients and how much traffic one AP can serve), and neighbouring cells overlap by roughly 15–20% so devices can roam (page 10): where one cell's signal falls to the target (say −67 dBm), the next AP's signal is already at or above it, so a device always has somewhere to move.` },
+        { type: 'example', title: 'Worked example: the kennel dead spot', blocks: [
+          { type: 'p', text: `Vets' tablets lose Wi-Fi at the far end of the kennel block. A survey shows −82 dBm there: the only AP is in the corridor, behind two tiled, concrete walls and a run of steel cages. Turning that AP's power up helps the tablets hear it, but the tablets' replies still can't reach it. Adding a second AP inside the kennel block at moderate power, on a non-overlapping channel, gives −60 dBm everywhere and leaves room for the next device.` },
+        ] },
+        { type: 'recap', items: [
+          `Insufficient coverage = dead or weak spots, found with a survey and heat map.`,
+          `More APs at moderate power beat one loud AP: smaller cells, less contention, two-way reach.`,
+          `Plan about 15–20% overlap between cells for roaming.`,
+        ] },
+      ],
+    },
+    {
+      id: 'wifi-disassoc',
+      heading: 'Client disassociation issues',
+      blocks: [
+        { type: 'p', text: `A wireless client first **associates** with an AP (joins it), then authenticates and gets an address. [[disassociation|Disassociation]] is the client leaving, or being told to leave, and users experience it as "the Wi-Fi keeps dropping". Both the client and the AP can end the association, and the AP's or controller's log usually records a **reason code** that says why (for example reason 4: disassociated for inactivity; reason 15: the security handshake timed out, often a wrong passphrase). A **deauthentication** also removes the client but ends its authentication too, so it must log in again.` },
+        { type: 'table', title: 'Why clients drop off', head: ['Cause', 'Clue'], rows: [
+          ['Weak signal or interference', 'Drops in particular places; low RSSI or high retries in the client list'],
+          ['The AP or controller moving clients', 'Band steering or load balancing (the controller pushing clients off a crowded AP) kicked the client (chapter 2.3); a minimum-RSSI setting set too high does the same (page 10)'],
+          ['Idle or session timeouts', 'Drops after a set time, often on idle devices (a session timeout is a maximum connection time, after which the client must log in again)'],
+          ['Authentication failures', 'After a password change, a certificate expiry, or a RADIUS server outage (chapter 4.1)'],
+          ['DHCP problems after association', 'Still associated, but users report it as a drop: "connected, no internet", APIPA, or an exhausted pool (chapter 5.3)'],
+          ['Power-saving and driver bugs', 'One model of device drops; others are fine; a driver update fixes it'],
+          ['An AP rebooting or changing channel', 'Everyone on one AP drops at once; a DFS radar event or a firmware crash'],
+          ['A deauthentication attack', 'Many clients repeatedly disconnected; forged deauth frames (chapter 4.2)'],
+        ] },
+        { type: 'p', text: `**How to troubleshoot:** find the pattern first: one user or many, one place or everywhere, one device type or all, a time of day? Then read the controller's client details (RSSI, SNR, data rate, retries, the AP it's on) and the log's reason codes for that client's MAC address. Protected management frames (PMF, 802.11w, required by WPA3) stop forged deauthentication frames (chapter 4.2).` },
+        { type: 'example', title: 'Worked example: every tablet at 9:15', blocks: [
+          { type: 'p', text: `All the exam-room tablets drop at about 9:15 each morning, then reconnect. Laptops don't. The controller log shows a reason code meaning "disassociated due to inactivity" for the tablets: they're used for check-in until about 9:10, then sit idle, and 5 minutes later the WLAN's idle timeout removes them. Laptops stay in use, so they never hit it. Raising the idle timeout for that WLAN stops the drops; the tablets' power-saving settings were also changed to keep Wi-Fi awake.` },
+        ] },
+        { type: 'recap', items: [
+          `Disassociation: the client leaves or is removed; logs record a reason code.`,
+          `Causes: signal, steering, timeouts, authentication, DHCP, drivers, AP events, and attacks.`,
+          `Find the pattern (who, where, which device, when), then read client details and reason codes.`,
+        ] },
+      ],
+    },
+    {
+      id: 'wifi-roaming',
+      heading: 'Roaming misconfiguration',
+      blocks: [
+        { type: 'p', text: `[[roaming|Roaming]] is a client moving from one AP to another as it moves around, ideally without the user noticing. The **client** decides when to roam, usually when the current AP's signal drops below a threshold, and the network's job is to make the move quick and seamless. Misconfigurations break that:` },
+        { type: 'list', items: [
+          `**APs that don't match:** the same SSID but a different passphrase, security type (WPA2 vs WPA3, PSK vs 802.1X), or settings on one AP. Clients fail to join the new AP or prompt for a password.`,
+          `**Different VLANs or subnets per AP** without a mobility setup that keeps the client's address (either every AP puts that SSID's clients on the same VLAN, or the controller carries the client's traffic back to its original VLAN). The client gets a new IP address mid-session, and calls and remote sessions drop.`,
+          `**Too little overlap:** cells don't overlap enough, so the client loses the old AP before it can find the next (page 8).`,
+          `**Too much power: [[sticky-client|sticky clients]].** If APs are very loud, a client can still hear its old AP from far away and doesn't roam, even when a much better AP is right beside it. It hangs on at a low data rate, and its slow frames use up the airtime everyone on that AP shares. Moderate power and a minimum RSSI setting (which nudges weak clients off) help.`,
+          `**Slow security on every move:** with 802.1X, a full login is many messages to the RADIUS server and can take hundreds of milliseconds or more, while a call needs the move done in well under a tenth of a second. **[[fast-roaming|Fast roaming]]** standards fix this: 802.11r (fast transition: keys are set up in advance so the move is quick), 802.11k (the AP tells the client which neighbours to consider, so it doesn't have to scan every channel itself), and 802.11v (the network can suggest a better AP). All APs must enable them consistently, and the clients must support them too; some older clients can't join a WLAN with 802.11r required, so many networks use a mixed or adaptive mode.`,
+        ] },
+        { type: 'example', title: 'Worked example: calls drop in the corridor', blocks: [
+          { type: 'p', text: `Vets' Wi-Fi phones drop calls when they walk from the exam rooms to the pharmacy. The controller shows the phones roaming from LAP1 to the new pharmacy AP and then doing a full 802.1X login that takes almost two seconds. The new AP had been joined to the controller but placed in a different AP group, whose copy of the staff WLAN didn't have 802.11r (fast transition) enabled. Moving it into the same AP group, so every AP has identical WLAN and 802.11r settings, cuts the roam to a few tens of milliseconds.` },
+        ] },
+        { type: 'recap', items: [
+          `Clients decide when to roam; the network makes it fast and seamless.`,
+          `Mismatched SSID settings, changing subnets, poor overlap, too much power (sticky clients), and slow re-authentication break roaming.`,
+          `802.11r/k/v speed roaming up; every AP must be configured the same way.`,
+        ] },
+      ],
+    },
+    {
+      id: 'compare',
+      heading: 'Putting it together: symptom to cause',
+      blocks: [
+        { type: 'table', title: 'Scenario → likely cause', head: ['The scenario says…', 'Likely cause'], rows: [
+          ['Slow every evening during the backups; output drops on the WAN interface', 'Congestion'],
+          ['A 1 Gbps LAN, a 100 Mbps link in the middle, and transfers never exceed 100 Mbps', 'Bottlenecking'],
+          ['"We pay for 500 Mbps" but Wi-Fi laptops get 140 Mbps; wired PCs get 480', 'Throughput capacity limited by Wi-Fi, not the line'],
+          ['Ping (round trip) is always 600 ms to the branch', 'Latency from the path (for example a GEO satellite link)'],
+          ['Ping rises from 2 ms to 200 ms only at busy times', 'Latency from queuing (congestion)'],
+          ['Choppy, robotic voice; delay varies wildly between packets', 'Jitter'],
+          ['Gaps in calls; ping -n 100 shows 4% loss', 'Packet loss'],
+          ['Wi-Fi crawls at lunch on 2.4 GHz near the kitchen', 'Interference (microwave)'],
+          ['Two nearby APs both on channel 6', 'Channel overlap (co-channel)'],
+          ['Tablets at the far end of a building get −82 dBm', 'Signal degradation, or insufficient coverage'],
+          ['A heat map shows red patches in a new extension', 'Insufficient wireless coverage'],
+          ['One device model keeps dropping; reason code "inactivity"', 'Client disassociation (timeouts or power saving)'],
+          ['Calls drop when walking between areas; new IP address after moving', 'Roaming misconfiguration (different subnets per AP)'],
+          ['A laptop stays on a distant AP at a low data rate', 'Sticky client (AP power too high, no minimum RSSI)'],
+        ] },
+        { type: 'p', text: `**Look-alikes to separate:**` },
+        { type: 'list', items: [
+          `**Bandwidth vs throughput:** the capacity vs what you actually get.`,
+          `**Congestion vs bottleneck:** too much traffic at a moment vs the slowest part of the path; a bottleneck is where congestion tends to happen.`,
+          `**Latency vs jitter:** how long vs how much it varies.`,
+          `**Co-channel vs adjacent-channel:** same channel (taking turns) vs overlapping channels (corrupting each other).`,
+          `**Signal degradation vs insufficient coverage:** something between the AP and the client (distance, walls, metal, interference, an antenna) weakens the signal in an area the design meant to cover vs the design never put enough APs there (a new extension, gaps on the heat map).`,
+          `**Disassociation vs roaming:** dropping off the network vs moving badly between APs.`,
+        ] },
+        { type: 'drill', title: 'Read the numbers', question: {
+          q: 'A video call is choppy. Ping to the far end shows times of 22, 91, 30, 140, and 25 ms, with no loss. Bandwidth is plentiful. Which measurement explains the problem?',
+          options: { A: 'Packet loss', B: 'Throughput capacity', C: 'Jitter', D: 'Signal strength' },
+          answer: 'C',
+          explain: {
+            A: 'The pings show no loss.',
+            B: 'Bandwidth is plentiful, and video needs relatively little.',
+            C: 'Correct. The delay varies from 22 to 140 ms: high jitter makes real-time audio and video choppy.',
+            D: 'Nothing points to Wi-Fi signal.',
+          },
+        } },
+        { type: 'drill', title: 'Read the Wi-Fi', question: {
+          q: 'Staff laptops near three ceiling APs are slow. A Wi-Fi analyser shows the APs on channels 1, 3, and 6 in 2.4 GHz. What is the best fix?',
+          options: { A: 'Raise all three APs to maximum power', B: 'Move the APs to channels 1, 6, and 11', C: 'Give each AP a different SSID', D: 'Turn off WPA2 to speed things up' },
+          answer: 'B',
+          explain: {
+            A: 'More power spreads the overlap further.',
+            B: 'Correct. Channel 3 overlaps 1 and 6 (adjacent-channel interference); 1, 6, and 11 don\'t overlap.',
+            C: 'Different SSIDs break roaming and don\'t remove the overlap.',
+            D: 'Security isn\'t the cause, and turning it off is never the answer.',
+          },
+        } },
+        { type: 'recap', items: [
+          `Wired performance: throughput, congestion, bottlenecks, latency, loss, jitter.`,
+          `Wireless performance: interference and channel overlap, signal, coverage, disassociation, roaming.`,
+          `Measure, compare with the baseline, find where on the path the problem is, then fix that part.`,
+        ] },
+      ],
+    },
+  ],
+  objectives: [
+    { bullet: 'Congestion/contention', pages: ['congestion'] },
+    { bullet: 'Bottlenecking', pages: ['congestion'] },
+    { bullet: 'Throughput capacity', pages: ['throughput'] },
+    { bullet: 'Latency', pages: ['latency'] },
+    { bullet: 'Packet loss', pages: ['loss-jitter'] },
+    { bullet: 'Jitter', pages: ['loss-jitter'] },
+    { bullet: 'Channel overlap', pages: ['wifi-interference'] },
+    { bullet: 'Signal degradation or loss', pages: ['wifi-signal'] },
+    { bullet: 'Insufficient wireless coverage', pages: ['wifi-coverage'] },
+    { bullet: 'Client disassociation issues', pages: ['wifi-disassoc'] },
+    { bullet: 'Roaming misconfiguration', pages: ['wifi-roaming'] },
+  ],
+  supporting: [
+    { topic: 'The five performance measurements', pages: ['perf-intro'] },
+    { topic: 'Wireless interference (non-Wi-Fi sources)', pages: ['wifi-interference'] },
+    { topic: 'TCP windows and distance', pages: ['throughput'] },
+    { topic: 'QoS for voice and video', pages: ['loss-jitter'] },
+    { topic: 'Coverage vs capacity', pages: ['wifi-coverage'] },
+    { topic: 'Fast roaming (802.11r/k/v)', pages: ['wifi-roaming'] },
+    { topic: 'Choosing the cause for a scenario', pages: ['compare'] },
+  ],
+  cheatSheet: { head: ['Issue', 'Symptom', 'Measure / check', 'Fix'], rows: [
+    ['Congestion / contention', 'Slow at busy times; drops', 'Utilisation, output drops', 'Capacity, scheduling, QoS, shaping'],
+    ['Bottlenecking', 'Never faster than one link', 'Per-hop utilisation, link speeds', 'Upgrade the slowest part'],
+    ['Throughput capacity', 'Less than the link rate', 'Speed test / iPerf at several points', 'Fix the limiting part (often Wi-Fi)'],
+    ['Latency', 'Sluggish; delay on calls', 'ping RTT vs baseline', 'Shorter path, less queuing, split tunnel'],
+    ['Packet loss', 'Slow TCP; gaps in calls', 'ping -n 100, interface counters', 'Fix congestion, errors, Wi-Fi'],
+    ['Jitter', 'Choppy voice/video', 'Variation in ping times', 'QoS priority for real-time traffic'],
+    ['Channel overlap / interference', 'Slow Wi-Fi, retries', 'Analyser, channel utilisation', '1/6/11, 5–6 GHz, remove sources'],
+    ['Signal degradation', 'Low data rates, drops', 'RSSI, SNR', 'Move or add APs, antennas'],
+    ['Insufficient coverage', 'Dead or weak spots', 'Survey, heat map', 'More APs at moderate power'],
+    ['Client disassociation', '"Keeps dropping"', 'Client details, reason codes', 'Signal, timeouts, auth, drivers, PMF'],
+    ['Roaming misconfiguration', 'Drops when moving; new IP', 'Controller roaming logs', 'Same settings everywhere, 802.11r/k/v'],
+  ] },
+  tips: [
+    'Bandwidth is capacity; throughput is what you actually get.',
+    'Latency that rises with load is queuing; latency that is always high is distance or path.',
+    'Jitter is variation in delay; voice needs it under about 30 ms.',
+    'In 2.4 GHz, use only channels 1, 6, and 11.',
+    'Voice over Wi-Fi needs about −67 dBm and 25 dB SNR.',
+  ],
+  traps: [
+    'Turning AP power up can make coverage and roaming worse (sticky clients, one-way reach).',
+    'QoS doesn\'t add bandwidth; it decides who waits.',
+    'A faster internet plan won\'t help if the bottleneck is Wi-Fi or an internal link.',
+    'Adjacent-channel overlap is worse than co-channel.',
+  ],
+  keyTerms: ['bandwidth', 'throughput', 'latency', 'jitter', 'packet-loss', 'congestion', 'oversubscription', 'bottleneck', 'qos', 'co-channel-interference', 'adjacent-channel-interference', 'rssi', 'snr', 'heat-map', 'disassociation', 'roaming', 'sticky-client', 'fast-roaming'],
+}
+
+export default ch_5_4

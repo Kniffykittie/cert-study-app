@@ -659,7 +659,7 @@ const GLOSSARY = {
   jitter: {
     term: 'Jitter',
     def: `Variation in latency from one packet to the next.`,
-    does: `Makes voice and video choppy, because packets arrive unevenly. QoS and jitter buffers (short waiting areas in phones) reduce it.`,
+    does: `Makes voice and video choppy, because packets arrive unevenly. QoS reduces it; jitter buffers (short waiting areas in phones) hide it, at the cost of a little extra delay.`,
     example: `Packets that arrive 20 ms, then 90 ms, then 25 ms apart cause robotic-sounding audio.`,
   },
   dscp: {
@@ -3007,6 +3007,84 @@ const GLOSSARY = {
     def: `A DHCP scope with every address already leased, so new clients get no address.`,
     does: `Leaves new or rebooted devices with APIPA (169.254.x.x) while devices with existing leases keep working.`,
     example: `After an adoption day, the guest scope is full of week-old leases and new visitors' phones get 169.254 addresses.`,
+  },
+  bandwidth: {
+    term: `Bandwidth`,
+    def: `The maximum rate a link can carry, such as 1 Gbps for Gigabit Ethernet or 500 Mbps for an internet plan.`,
+    does: `Sets the ceiling for throughput; real traffic always gets somewhat less.`,
+    example: `A 100 Mbps link can never move a file faster than 100 Mbps, however fast the PCs at each end are.`,
+  },
+  throughput: {
+    term: `Throughput`,
+    def: `The rate at which data actually gets through a link or path.`,
+    does: `Shows real performance: it is lower than bandwidth because of overhead, sharing, the slowest link, and the end devices.`,
+    example: `A laptop on a busy Wi-Fi network measures 140 Mbps on a 500 Mbps internet plan.`,
+  },
+  'packet-loss': {
+    term: `Packet loss`,
+    def: `The share of packets that are sent but never arrive.`,
+    does: `Slows TCP transfers (lost data is resent and TCP backs off) and leaves gaps in voice and video, which don't resend.`,
+    example: `ping -n 100 to the branch shows 4% loss during the evening backup.`,
+  },
+  congestion: {
+    term: `Congestion`,
+    def: `More traffic arriving for a link than it can send, so packets queue in its buffer.`,
+    does: `Adds latency and jitter while the queue fills, then packet loss when it overflows.`,
+    example: `The WAN link is congested every night at 9 p.m., when all the servers start their backups.`,
+  },
+  oversubscription: {
+    term: `Oversubscription`,
+    def: `Connecting more potential traffic to a link than it can carry if everyone transmitted at full speed at once.`,
+    does: `Is a normal, cost-saving design because users rarely transmit together, but it causes contention when they do.`,
+    example: `48 × 1 Gbps desk ports sharing 2 × 10 Gbps uplinks is about 2.4 : 1 oversubscribed.`,
+  },
+  bottleneck: {
+    term: `Bottleneck`,
+    def: `The part of a path with the lowest capacity, which limits the throughput of the whole path.`,
+    does: `Tells you which link or device to upgrade; congestion and queuing build up in front of it.`,
+    example: `A 100 Mbps link between two 1 Gbps networks caps every transfer across it at 100 Mbps.`,
+  },
+  'co-channel-interference': {
+    term: `Co-channel interference`,
+    def: `Nearby access points (and their clients) on the same Wi-Fi channel, sharing its airtime.`,
+    does: `Makes the APs take turns, so each gets only part of the channel's capacity.`,
+    example: `Two corridor APs both on channel 6 halve each other's available airtime.`,
+  },
+  'adjacent-channel-interference': {
+    term: `Adjacent-channel interference`,
+    def: `Nearby access points on overlapping but different channels, whose signals corrupt each other.`,
+    does: `Causes errors and retries because the APs usually can't decode each other's frames, so they don't reliably take turns; worse than co-channel interference.`,
+    example: `APs on 2.4 GHz channels 3 and 6 interfere; moving them to 1 and 6 fixes it.`,
+  },
+  rssi: {
+    term: `RSSI`,
+    def: `Received signal strength indicator: how strong a wireless signal is at the receiver, usually shown in dBm.`,
+    does: `Tells you whether a client is close enough to an AP; closer to zero is stronger (−50 dBm is excellent, −80 dBm is weak).`,
+    example: `Voice over Wi-Fi needs about −67 dBm or stronger at every desk.`,
+  },
+  snr: {
+    term: `SNR`,
+    def: `Signal-to-noise ratio: how far a signal is above the background noise, in dB.`,
+    does: `Decides how fast and reliably data can be sent; a strong signal is useless if the noise is nearly as strong.`,
+    example: `A −65 dBm signal over a −95 dBm noise floor gives an SNR of 30 dB.`,
+  },
+  disassociation: {
+    term: `Disassociation`,
+    def: `A wireless client leaving, or being removed from, its access point.`,
+    does: `Is what users experience as "the Wi-Fi keeps dropping"; the AP or controller logs a reason code saying why.`,
+    example: `Tablets are disassociated after 5 minutes idle because of the WLAN's idle timeout.`,
+  },
+  'sticky-client': {
+    term: `Sticky client`,
+    def: `A wireless client that stays connected to a distant AP instead of roaming to a closer, better one.`,
+    does: `Drags its AP down to low data rates for everyone; moderate AP power and a minimum RSSI setting help.`,
+    example: `A laptop in the pharmacy stays on the exam-room AP at −78 dBm while the pharmacy AP is right overhead.`,
+  },
+  'fast-roaming': {
+    term: `Fast roaming (802.11r/k/v)`,
+    def: `Standards that make moving between APs quick: 802.11r sets up keys in advance, 802.11k lists neighbour APs, 802.11v lets the network suggest a better AP.`,
+    does: `Keeps voice calls and sessions alive when 802.1X logins would otherwise make each roam too slow.`,
+    example: `With 802.11r enabled on every AP, a Wi-Fi phone roams between rooms in a few tens of milliseconds.`,
   },
 }
 
