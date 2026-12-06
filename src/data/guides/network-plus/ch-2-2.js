@@ -62,10 +62,10 @@ const ch_2_2 = {
             `Now ExamPC (Fa0/2) and StaffPC (Fa0/1) share the switch but not a broadcast domain: an ARP from ExamPC never reaches StaffPC.`,
           ] },
         ] },
-        { type: 'note', text: `**A port in a missing VLAN goes dark.** If you assign a port to VLAN 30 but VLAN 30 doesn't exist in the database (or someone deletes it), the port becomes inactive and its device loses its connection. It comes back as soon as the VLAN is recreated. You'll see this in this chapter's first lab.` },
+        { type: 'note', text: `**A port in a missing VLAN goes dark.** If someone deletes VLAN 30 from the database while ports are still assigned to it, those ports become inactive and their devices lose their connection. They come back as soon as the VLAN is recreated. (Assigning a port to a VLAN that doesn't exist yet is different: a Cisco switch in its default VTP mode creates the VLAN for you, with a default name such as VLAN0030.) You'll see this in this chapter's first lab.` },
         { type: 'recap', items: [
           `A VLAN is a separate layer 2 network (broadcast domain) on shared switches, normally one IP subnet each.`,
-          `The VLAN database (vlan.dat on Cisco) lists the VLANs; ports in a VLAN that doesn't exist stop working.`,
+          `The VLAN database (vlan.dat on Cisco) lists the VLANs; ports in a deleted VLAN stop working until it's recreated.`,
           `Access ports carry one VLAN, untagged, to an end device. VLAN 1 is the default; use 2–1001 for real traffic.`,
         ] },
       ],

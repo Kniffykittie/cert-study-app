@@ -10,6 +10,7 @@ import GuideLabPath from '@/components/labs/GuideLabPath'
 import GuideBlock from '@/components/guide/GuideBlocks'
 import { TermProvider, RichText, useGuideTerms } from '@/components/guide/GuideTerms'
 import { PreTest, PageCheck, ChapterQuiz, CoverageMap, ChapterFlashcards, PageActions } from '@/components/guide/GuidePractice'
+import { getLesson } from '@/data/guides/lessons'
 
 const H2 = { color: 'var(--text-primary)', fontSize: '21px', fontWeight: '700', margin: '0 0 14px', lineHeight: 1.3 }
 const P = { color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.75, margin: '0 0 14px' }
@@ -197,6 +198,13 @@ function ChapterInner() {
                 <span className="m-hide">(or your arrow keys) </span>to move through the chapter.
               </p>
             </div>
+            {getLesson(cert, chapter.id) && (
+              <Link href={`/study-hub/guide/${cert}/${chapterSlug(chapter.id)}/lesson`} className="m-pad" style={{ ...CARD, display: 'block', textDecoration: 'none', borderLeft: '4px solid var(--accent-purple)' }}>
+                <span style={{ display: 'block', color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>▶ Watch the lesson first · about {getLesson(cert, chapter.id).minutes} minutes</span>
+                <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>{getLesson(cert, chapter.id).title}</span>
+                <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>{getLesson(cert, chapter.id).blurb}</span>
+              </Link>
+            )}
             <PreTest chapter={chapter} goToSection={goToSection} />
             <CoverageMap chapter={chapter} goToSection={goToSection} collapsible />
           </>
