@@ -2001,6 +2001,92 @@ function ArpPoison() {
   )
 }
 
+export const TOOL_QUESTIONS = [
+  { id: 'reach', q: 'Can this PC reach the server at all?', tool: 'ping', cmd: 'ping 10.61.10.7', where: 'The PC (or any host or router)', layer: 'Layer 3 (ICMP)', why: 'A reply proves layers 1–3 work end to end; no reply narrows it down but doesn\'t prove much, because firewalls often drop ICMP.' },
+  { id: 'path', q: 'Where along the path do packets stop?', tool: 'traceroute / tracert', cmd: 'tracert 198.51.100.10', where: 'The PC or a router', layer: 'Layer 3 (TTL)', why: 'Each router that answers is a hop that works; the last one that answers shows where to look next.' },
+  { id: 'config', q: 'What address, mask, gateway, and DNS server does this PC have?', tool: 'ipconfig / ip / ifconfig', cmd: 'ipconfig /all   (Linux: ip addr and ip route)', where: 'The PC itself', layer: 'Layer 3 settings', why: 'Most "can\'t reach anything" tickets are a wrong or missing setting: APIPA, a wrong gateway, a wrong DNS server.' },
+  { id: 'arp', q: 'Which MAC address does this PC have for its gateway?', tool: 'arp', cmd: 'arp -a', where: 'The PC (show ip arp on a router)', layer: 'Layer 2 to 3 mapping', why: 'Shows whether ARP worked, and spots a duplicate IP or a spoofed gateway (the MAC changes).' },
+  { id: 'dns', q: 'Does the name resolve, and to what?', tool: 'nslookup / dig', cmd: 'nslookup booking.brightwater.internal   (dig on Linux/macOS)', where: 'The PC', layer: 'Layer 7 (DNS)', why: 'Separates a name problem from a network problem: if the IP works and the name doesn\'t, it\'s DNS.' },
+  { id: 'ports', q: 'Is the server listening on port 443, and who is connected?', tool: 'netstat (ss on Linux)', cmd: 'netstat -an   (Linux: ss -tln)', where: 'The server itself', layer: 'Layer 4 (ports and connection states)', why: 'If nothing is LISTENING on the port, no amount of network fixing will help.' },
+  { id: 'inside', q: 'What exactly is inside the traffic?', tool: 'Protocol analyzer (Wireshark) / tcpdump', cmd: 'tcpdump -i eth0 -n host 10.61.10.7 and port 53', where: 'A host in the conversation, a SPAN port, or a tap', layer: 'Every layer, decoded', why: 'Shows the real packets: resets, retransmissions, wrong answers, and who said what.' },
+  { id: 'scan', q: 'Which hosts and open ports are on this subnet?', tool: 'Nmap (with written permission)', cmd: 'nmap -sn 10.61.10.0/24   then   nmap 10.61.10.7', where: 'An admin PC or the jump box', layer: 'Layers 3–4 (and 7 with -sV)', why: 'Finds unknown devices and services that shouldn\'t be open, from the network\'s point of view.' },
+  { id: 'neighbor', q: 'What device and port is on the other end of this cable?', tool: 'CDP / LLDP', cmd: 'show cdp neighbors detail   (or show lldp neighbors)', where: 'The switch or router', layer: 'Layer 2', why: 'Names the neighbour, its model, its port, and often its IP address: the fastest way to map links.' },
+  { id: 'speed', q: 'How much throughput does the path really deliver?', tool: 'Speed tester / iPerf', cmd: 'iperf3 -c 10.61.10.7   (with iperf3 -s on the far end)', where: 'Two hosts, one at each end of the path', layer: 'Layer 4 throughput', why: 'Measures what applications actually get, not the link rate on the label.' },
+  { id: 'port', q: 'Which switch port is this PC plugged into?', tool: 'show mac address-table (with show arp)', cmd: 'show mac address-table address 0060.5c3a.11b2', where: 'Each switch along the way', layer: 'Layer 2', why: 'Follow the MAC from switch to switch until it is learned on an access port instead of an uplink.' },
+  { id: 'toner', q: 'Which wall jack goes to which patch panel port?', tool: 'Toner and probe', cmd: '(hardware) toner on the jack, probe at the patch panel', where: 'Both ends of the cable', layer: 'Layer 1', why: 'Finds one unlabelled cable among hundreds without a single command.' },
+  { id: 'cable', q: 'Is this copper cable wired correctly, and how long is it?', tool: 'Cable tester', cmd: '(hardware) main unit on one end, remote on the other', where: 'Both ends of the cable, unplugged from equipment', layer: 'Layer 1', why: 'Shows opens, shorts, crossed or split pairs, and the length to a fault.' },
+  { id: 'vfl', q: 'Where is this fiber broken or bent too tightly?', tool: 'Visual fault locator (VFL)', cmd: '(hardware) red laser into one end; look for the glow along the run', where: 'One end of the fiber, with the run visible', layer: 'Layer 1', why: 'Red light leaks out at breaks, tight bends, and bad connectors, so you can see the fault.' },
+  { id: 'wifi', q: 'Which channels are the nearby APs on, and how strong are they?', tool: 'Wi-Fi analyzer', cmd: '(app) a Wi-Fi analyzer on a laptop or phone', where: 'Where the users are', layer: 'Layer 1–2 (802.11)', why: 'Shows SSIDs, BSSIDs, channels, signal (RSSI), and overlap where people actually work.' },
+  { id: 'power', q: 'Is this PoE device getting power?', tool: 'show power inline', cmd: 'show power inline FastEthernet0/3', where: 'The PoE switch', layer: 'Layer 1 (power)', why: 'Shows whether the port is delivering power, how many watts, and what is left in the budget.' },
+]
+
+export function pickTool(id) {
+  return TOOL_QUESTIONS.find(t => t.id === id) || null
+}
+
+function ToolPicker() {
+  const [id, setId] = useState('reach')
+  const t = pickTool(id)
+  const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', maxWidth: '100%' }
+  const row = (k, v, mono) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 110px) minmax(0, 1fr)', gap: '8px', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+      <dt style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{k}</dt>
+      <dd style={{ margin: 0, color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.5, fontFamily: mono ? 'monospace' : 'inherit', overflowWrap: 'anywhere' }}>{v}</dd>
+    </div>
+  )
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <label htmlFor="tp-question" style={{ color: 'var(--text-secondary)', fontSize: '13px', display: 'block', marginBottom: '6px' }}>What do you need to know?</label>
+      <select id="tp-question" value={id} onChange={e => setId(e.target.value)} style={{ ...sel, width: '100%' }}>
+        {TOOL_QUESTIONS.map(q => <option key={q.id} value={q.id}>{q.q}</option>)}
+      </select>
+      <dl aria-live="polite" style={{ margin: '10px 0 0' }}>
+        {row('Tool', <strong>{t.tool}</strong>)}
+        {row('Try', t.cmd, true)}
+        {row('Run it on', t.where)}
+        {row('Layer', t.layer)}
+        {row('Why', t.why)}
+      </dl>
+    </div>
+  )
+}
+
+export const OUTPUT_SAMPLES = [
+  { id: 'ping-timeout', tool: 'ping', label: 'ping: Request timed out', output: 'Pinging 10.61.40.10 with 32 bytes of data:\nRequest timed out.\nRequest timed out.\nRequest timed out.\nRequest timed out.\n\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss)', meaning: 'Nothing came back in time. The target may be off, a firewall or ACL may be dropping ICMP, or the reply can\'t find its way back (a missing return route).', next: 'Ping the gateway and other hosts to find where reachability stops; check the target\'s firewall and the route back.' },
+  { id: 'ping-unreach', tool: 'ping', label: 'ping: Destination host unreachable', output: 'Pinging 10.61.10.150 with 32 bytes of data:\nReply from 10.61.10.101: Destination host unreachable.\nReply from 10.61.10.101: Destination host unreachable.\n\nPackets: Sent = 2, Received = 2, Lost = 0 (0% loss)', meaning: 'The "reply" comes from this PC\'s own address (10.61.10.101): the target is on the same subnet, the PC asked for its MAC address with ARP, and nothing answered. (When a router\'s address appears instead, that router couldn\'t deliver the packet.) "0% loss" is misleading, because Windows counts these error messages as received.', next: 'Check the target is powered on, plugged in, in the right VLAN, and using the address you think.' },
+  { id: 'ping-ttl', tool: 'ping', label: 'ping: TTL expired in transit', output: 'Pinging 203.0.113.60 with 32 bytes of data:\nReply from 10.61.99.6: TTL expired in transit.\nReply from 10.61.99.6: TTL expired in transit.', meaning: 'The packet was passed around until its TTL reached zero: almost always a routing loop between two routers.', next: 'Run tracert to see the two routers repeating, then check their routes for the destination (chapter 5.3).' },
+  { id: 'trace-gap', tool: 'tracert', label: 'tracert: one hop of stars', output: '  1    1 ms    1 ms    1 ms  10.61.10.1\n  2     *       *       *     Request timed out.\n  3    3 ms    2 ms    3 ms  198.51.100.10\n\nTrace complete.', meaning: 'Hop 2 forwarded the probes (hop 3 answered) but didn\'t send its own "time exceeded" replies: it is set not to, or it rate-limits them. The path works.', next: 'Nothing, if the destination answers. Stars in the middle of a working trace are normal.' },
+  { id: 'trace-stop', tool: 'tracert', label: 'tracert: stars to the end', output: '  1    1 ms    1 ms    1 ms  10.61.10.1\n  2    2 ms    1 ms    2 ms  10.61.99.2\n  3     *       *       *     Request timed out.\n  4     *       *       *     Request timed out.\n ...\n 30     *       *       *     Request timed out.', meaning: 'Everything up to 10.61.99.2 works; after it, nothing answers. The next link, the next router, or a firewall that drops the probes is the place to look, or the destination simply doesn\'t answer tracert.', next: 'Log in to the last router that answered: check its route to the destination, its next interface, and any ACL.' },
+  { id: 'ns-nx', tool: 'nslookup', label: 'nslookup: Non-existent domain', output: 'Server:  coreservices.brightwater.internal\nAddress:  10.61.10.7\n\n*** coreservices.brightwater.internal can\'t find bookng.brightwater.internal: Non-existent domain', meaning: 'The DNS server answered: there is no such name (an NXDOMAIN reply). The network and the DNS server are fine; the name is wrong (here a typo) or the record is missing.', next: 'Check the spelling, then the zone on the DNS server for the record.' },
+  { id: 'ns-timeout', tool: 'nslookup', label: 'nslookup: DNS request timed out', output: 'DNS request timed out.\n    timeout was 2 seconds.\nServer:  UnKnown\nAddress:  10.61.10.70\n\nDNS request timed out.\n    timeout was 2 seconds.', meaning: 'No DNS server answered at 10.61.10.70. The PC is using the wrong DNS server (here a typo for .7), the server is down, or UDP 53 is blocked. ("UnKnown" only means the server\'s own name couldn\'t be looked up.)', next: 'Check the DNS server address in ipconfig /all, then try nslookup name 10.61.10.7 to ask the right server directly.' },
+  { id: 'ns-loopback', tool: 'netstat', label: 'netstat: listening on 127.0.0.1 only', output: '  Proto  Local Address          Foreign Address        State\n  TCP    0.0.0.0:22             0.0.0.0:0              LISTENING\n  TCP    127.0.0.1:8443         0.0.0.0:0              LISTENING', meaning: 'The service on port 8443 only listens on the loopback address, so only programs on this same server can connect. Port 22 listens on 0.0.0.0, which means every interface.', next: 'Change the service to listen on the server\'s real address or 0.0.0.0, then check the host firewall.' },
+  { id: 'synsent', tool: 'netstat', label: 'netstat: stuck in SYN_SENT', output: '  Proto  Local Address          Foreign Address        State\n  TCP    10.61.10.101:50312     172.16.50.10:443       SYN_SENT', meaning: 'This PC sent the first step of the TCP handshake (SYN) to 172.16.50.10 on port 443 and got nothing back: a firewall or ACL is dropping it silently, or the server is down. (A refused port would answer with a reset instead.)', next: 'Check ACLs and firewalls on the path for TCP 443, then whether the server is up and listening.' },
+  { id: 'nmap-states', tool: 'nmap', label: 'nmap: open, closed, and filtered', output: 'PORT    STATE    SERVICE\n22/tcp  closed   ssh\n80/tcp  open     http\n443/tcp filtered https', meaning: 'open: something is listening. closed: the host answered with a reset, so it is reachable but nothing listens there. filtered: no answer at all, so a firewall is most likely dropping the probes.', next: 'Compare with what should be open: here HTTPS is being filtered on the way, which is worth a look at the ACL.' },
+]
+
+export function decodeOutput(id) {
+  return OUTPUT_SAMPLES.find(s => s.id === id) || null
+}
+
+function OutputDecoder() {
+  const [id, setId] = useState('ping-unreach')
+  const s = decodeOutput(id)
+  const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', width: '100%', maxWidth: '100%' }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <label htmlFor="od-sample" style={{ color: 'var(--text-secondary)', fontSize: '13px', display: 'block', marginBottom: '6px' }}>Pick an output to read</label>
+      <select id="od-sample" value={id} onChange={e => setId(e.target.value)} style={sel}>
+        {OUTPUT_SAMPLES.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+      <div aria-live="polite" style={{ minWidth: 0 }}>
+        <pre style={{ margin: '10px 0', padding: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '13px', lineHeight: 1.5, overflowX: 'auto', whiteSpace: 'pre' }}>{s.output}</pre>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '0 0 6px' }}><strong>What it means:</strong> {s.meaning}</p>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: 0 }}><strong>Next step:</strong> {s.next}</p>
+      </div>
+    </div>
+  )
+}
+
 export const PATH_SEGMENTS = [
   { name: 'Laptop Wi-Fi (real throughput)', options: [50, 150, 300] },
   { name: 'Access switch to core', options: [100, 1000, 10000] },
@@ -2611,7 +2697,7 @@ function AclEval() {
   )
 }
 
-const DIAGRAMS = { 'bottleneck-path': BottleneckPath, 'call-quality': CallQuality, 'host-config-check': HostConfigCheck, 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DIAGRAMS = { 'tool-picker': ToolPicker, 'output-decoder': OutputDecoder, 'bottleneck-path': BottleneckPath, 'call-quality': CallQuality, 'host-config-check': HostConfigCheck, 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

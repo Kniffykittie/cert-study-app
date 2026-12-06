@@ -3086,6 +3086,72 @@ const GLOSSARY = {
     does: `Keeps voice calls and sessions alive when 802.1X logins would otherwise make each roam too slow.`,
     example: `With 802.11r enabled on every AP, a Wi-Fi phone roams between rooms in a few tens of milliseconds.`,
   },
+  nslookup: {
+    term: `nslookup`,
+    def: `A command on Windows, macOS, and Linux that asks a DNS server to look up a name and shows which server answered and the result.`,
+    does: `Separates name problems from network problems, and can ask a specific server or for a specific record type.`,
+    example: `"nslookup booking.brightwater.internal 10.61.10.7" asks the clinic's DNS server directly for the booking site's address.`,
+  },
+  dig: {
+    term: `dig`,
+    def: `A DNS lookup tool (on macOS and most Linux systems, an extra install on Windows) that prints the whole DNS reply: status, flags, answer records with their TTLs, and the server that answered.`,
+    does: `Checks exactly what a given DNS server returns, including record types, reverse lookups (-x), and the full lookup path (+trace).`,
+    example: `"dig @10.61.10.7 booking.brightwater.internal" shows status NOERROR and the A record with its TTL.`,
+  },
+  netstat: {
+    term: `netstat`,
+    def: `A command that lists the TCP and UDP connections and listening ports on the computer it runs on, with their states.`,
+    does: `Proves whether a service is listening, on which address, and what is connected; ss is the modern Linux equivalent.`,
+    example: `"netstat -an" on a server shows TCP 0.0.0.0:443 LISTENING, so the web service is up.`,
+  },
+  'protocol-analyzer': {
+    term: `Protocol analyzer`,
+    def: `Software (or a device) that captures network traffic and decodes each packet layer by layer into readable fields, such as Wireshark.`,
+    does: `Shows what really happened in a conversation: handshakes, resets, retransmissions, DNS answers, and errors.`,
+    example: `Wireshark shows a PC's SYN to port 443 answered by a reset, so the server isn't listening there.`,
+  },
+  tcpdump: {
+    term: `tcpdump`,
+    def: `A command-line packet capture tool for Linux and macOS that prints packets on screen or writes them to a pcap file.`,
+    does: `Captures on servers without a screen, using filters such as host, port, and protocol to record only what you need.`,
+    example: `"tcpdump -i eth0 -n port 53" shows every DNS query and reply on the server's interface.`,
+  },
+  nmap: {
+    term: `Nmap`,
+    def: `A free network scanner that finds which hosts are up and which ports are open, and can identify services and operating systems.`,
+    does: `Tells "nothing listening" (closed) apart from "blocked on the way" (filtered); only to be used with permission.`,
+    example: `"nmap -p 8080 172.16.50.10" from a staff PC shows 8080 filtered, pointing at an ACL on the path.`,
+  },
+  'speed-test': {
+    term: `Speed tester`,
+    def: `A tool that measures the real throughput (and usually latency) of a path: an internet speed test site or app, or iPerf between two chosen devices.`,
+    does: `Shows what a path actually delivers, and with iPerf's UDP mode also jitter and loss, so you can compare parts of the path.`,
+    example: `iPerf between a wired PC on a gigabit port and a server shows about 940 Mbps, so the slow speeds on the laptops come from the Wi-Fi.`,
+  },
+  'toner-probe': {
+    term: `Toner and probe`,
+    def: `A two-part tool: the toner puts an audible tone signal on a cable, and the probe picks it up from the outside of the cable at the other end.`,
+    does: `Finds one unlabelled cable among many at a patch panel or in a bundle.`,
+    example: `With the toner on the jack in room 214, the probe beeps loudest at patch panel port 2A-14.`,
+  },
+  'cable-tester': {
+    term: `Cable tester`,
+    def: `A handheld tool, used with a remote unit on the far end, that checks a copper cable's wire map and usually its length.`,
+    does: `Finds opens, shorts, crossed and split pairs, and the distance to a fault; certifiers also prove category performance.`,
+    example: `The tester shows "pair 3 open at 37 m", so the cable is damaged in the ceiling, not at the jack.`,
+  },
+  'wifi-analyzer': {
+    term: `Wi-Fi analyzer`,
+    def: `An app or handheld device that lists the Wi-Fi networks around it with their SSID, BSSID, band, channel, width, security, and signal strength.`,
+    does: `Shows channel overlap and coverage where users work; a spectrum analyzer is needed for non-Wi-Fi interference.`,
+    example: `A Wi-Fi analyzer in the lobby shows three APs on channels 1, 3, and 6: the AP on 3 overlaps both of the others.`,
+  },
+  'visual-fault-locator': {
+    term: `Visual fault locator (VFL)`,
+    def: `A pen-sized tool that shines bright red visible laser light into a fiber so it glows wherever the light leaks out.`,
+    does: `Finds breaks, tight bends, and bad connectors nearby, checks continuity, and identifies strands; never look into the fiber.`,
+    example: `The VFL makes a crushed patch cord glow red inside the closet, where a ladder pinned it.`,
+  },
 }
 
 export default GLOSSARY
