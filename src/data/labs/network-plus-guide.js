@@ -532,8 +532,8 @@ const DMZ_TOPOLOGY = {
 const TRAIN_TOPOLOGY = {
   nodes: [
     ...DMZ_TOPOLOGY.nodes,
-    { id: 'TrainSW', type: 'switch', label: 'TrainSW (training room 220, 2960)', x: 330, y: 860 },
-    { id: 'TrainPC', type: 'pc', label: 'TrainPC\nVLAN 10, DHCP', x: 330, y: 990 },
+    { id: 'TrainSW', type: 'switch', label: 'TrainSW (training room 220, 2960)', x: 230, y: 860 },
+    { id: 'TrainPC', type: 'pc', label: 'TrainPC\nVLAN 10, DHCP', x: 230, y: 990 },
   ],
   links: [
     ...DMZ_TOPOLOGY.links,
@@ -9772,17 +9772,17 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Open a port and add the switch',
           story: `Dana: "Fa0/23 was locked in Lab 59. We're unlocking it on purpose, with a ticket, for the training room."`,
           commandsOn: 'IDF2SW — CLI tab; TrainSW — CLI tab',
-          content: `Open brightwater-5-1-north.pkt and save a copy as brightwater-5-2-cables.pkt.\n1. Add a 2960 switch named TrainSW below IDF2SW (Display Name and hostname TrainSW).\n2. On IDF2SW (Console2026!, then enable with Brightwater2026!), turn Fa0/23 into a trunk for the training room (commands below).\n3. On TrainSW: enable, configure terminal, hostname TrainSW, vlan 10, name STAFF, exit, then the same interface commands for its own Fa0/23.\nDon't cable them yet.`,
-          commands: ['configure terminal', 'interface FastEthernet0/23', 'description Training room switch TrainSW', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'no shutdown', 'end'],
+          content: `Open brightwater-5-1-north.pkt and save a copy as brightwater-5-2-cables.pkt.\n1. Add a 2960 switch named TrainSW below IDF2SW (Display Name and hostname TrainSW).\n2. On IDF2SW (Console2026!, then enable with Brightwater2026!), turn Fa0/23 into a trunk for the training room (commands below).\n3. On TrainSW: enable, configure terminal, hostname TrainSW, vlan 10, name STAFF, vlan 999, name UNUSED, exit, spanning-tree vlan 10 priority 61440 (keeps this small access switch out of the root election), then the same interface commands for its own Fa0/23, with description Uplink to IDF2SW Fa0/23 (TrainSW's port has no old desk settings, so the three "no"/disable lines are harmless there).\nDon't cable them yet.`,
+          commands: ['configure terminal', 'interface FastEthernet0/23', 'description Training room switch TrainSW', 'no switchport voice vlan', 'no spanning-tree portfast', 'spanning-tree bpduguard disable', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'no shutdown', 'end'],
           verify: `show interfaces status on IDF2SW lists Fa0/23 as notconnect (enabled, but nothing plugged in) instead of disabled. That difference matters: disabled means shut down; notconnect means no signal.`,
-          hints: ['If switchport mode trunk is rejected because the port still has port security, it doesn\'t: Lab 59 locked Fa0/13–24 without it. Check show running-config interface fa0/23.'],
+          hints: ['Fa0/23 still has the desk settings from Labs 35 and 40 (voice VLAN 50, PortFast, BPDU guard). An uplink to another switch must not keep BPDU guard, or the port shuts down the moment TrainSW sends its first BPDU. If spanning-tree bpduguard disable isn\'t accepted, use no spanning-tree bpduguard enable. If Fa0/23 already shows err-disabled, run shutdown, then no shutdown.'],
           checkpoint: {
             question: 'Before cabling, Fa0/23 shows "notconnect". What does that tell you?',
             options: ['Someone typed shutdown on it', 'It is enabled but has no signal yet', 'It was shut by port security', 'It is suspended from a bundle'],
             answer: 1,
             why: 'Notconnect is a port that is enabled but receiving no signal. "Disabled" would mean a shutdown command, and "err-disabled" a switch-detected fault.',
           },
-          document: ['Record the change: Fa0/23 unlocked for the training room, its trunk settings, and the ticket number.'],
+          document: ['Record the change: Fa0/23 unlocked for the training room, its trunk settings, and the ticket number.', 'Record Fa0/23–24 as an approved exception to the golden checklist\'s BPDU guard rule (switch uplink).'],
         },
         {
           id: 'step-2',
@@ -9825,7 +9825,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'IDF2SW and TrainSW — CLI tab; TrainPC — Command Prompt',
           content: `1. On IDF2SW, hard-set Fa0/23 to 100 Mbps full duplex (first commands below). Leave TrainSW's Fa0/23 on auto.\n2. Wait a minute, then run show interfaces status on both switches and watch both consoles for messages. Run ping -t 10.61.10.7 on TrainPC for 20 seconds (Ctrl+C), then show interfaces fa0/23 on both switches and look at the error lines.\n3. Fix it: set IDF2SW's Fa0/23 back to auto (last commands).`,
           commands: ['configure terminal', 'interface FastEthernet0/23', 'speed 100', 'duplex full', 'end', 'show interfaces status', 'show interfaces FastEthernet0/23', 'configure terminal', 'interface FastEthernet0/23', 'speed auto', 'duplex auto', 'end'],
-          verify: `After step 1, IDF2SW shows Fa0/23 as full / 100 while TrainSW shows a-half / a-100: TrainSW detected the speed but, with no autonegotiation from the other side, fell back to half duplex. The consoles log %CDP-4-DUPLEX_MISMATCH messages. Pings still work: a duplex mismatch slows a link and adds errors rather than breaking it. On a real switch, CRC errors and runts would climb on IDF2SW (the full-duplex side) and late collisions on TrainSW. After the fix, both sides show a-full / a-100 and the messages stop.`,
+          verify: `After step 1, IDF2SW shows Fa0/23 as full / 100 while TrainSW shows a-half / a-100: TrainSW detected the speed but, with no autonegotiation from the other side, fell back to half duplex. The consoles log %CDP-4-DUPLEX_MISMATCH messages. Pings still work: a duplex mismatch slows a link and adds errors rather than breaking it. On a real switch, CRC errors and runts would climb on IDF2SW (the full-duplex side) and late collisions on TrainSW. After the fix, both sides show a-full / a-100 and the messages stop. After each speed or duplex change the link bounces and spanning tree takes up to 30 seconds, so the first pings may time out.`,
           hints: ['Packet Tracer may leave the error counters at 0; the CDP message and the a-half / full pair in show interfaces status are the evidence here.', 'The rule: set both ends to auto, or both ends to the same fixed speed and duplex. Never one of each.'],
           checkpoint: {
             question: 'One end was hard-set to full duplex and the other left on auto. What did the auto end choose?',
@@ -9840,9 +9840,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Read the installer\'s report',
           story: `Dana: "Six red lines. For each one, tell me the cause and what we ask the installer to do."`,
           commandsOn: 'Your documentation',
-          content: `The installer's test report for room 220 lists six failed runs. For each, name the cause from chapter 5.2 and the fix:\n• 220-01: length 118 m, insertion loss fail.\n• 220-02: Cat 5e, planned for a 10 Gbps access point uplink, fails the 10GBASE-T test.\n• 220-03: passes on the bench; errors in use. It runs in the same conduit as the lift motor's power cable.\n• 220-04: near-end crosstalk fail; the photo shows about 4 cm of untwisted wire at the jack.\n• 220-05: passes the continuity (wire map) test; fails crosstalk; pins 3 and 6 use the blue pair's wires.\n• 220-06: the projector closet fiber: the patch cord is yellow, the optics are 10GBASE-SR.\nThen add the TrainSW link to the cable map and label IDF2SW Fa0/23.`,
+          content: `The installer's test report for room 220 lists six failed runs. For each, name the cause from chapter 5.2 and the fix:\n• 220-01: length 118 m, insertion loss fail.\n• 220-02: Cat 5e, planned for a 10 Gbps access point uplink, fails the 10GBASE-T test.\n• 220-03: passes on the bench; errors in use. It runs in the same conduit as the lift motor's power cable.\n• 220-04: near-end crosstalk fail; the photo shows about 4 cm of untwisted wire at the jack.\n• 220-05: passes the continuity (wire map) test; fails crosstalk; pin 3 is on the green pair and pin 6 on the blue pair.\n• 220-06: the projector closet fiber: the patch cord is yellow, the optics are 10GBASE-SR.\nThen add the TrainSW link to the cable map and label IDF2SW Fa0/23.`,
           commands: [],
-          verify: `220-01: attenuation (over the 100 m limit): re-route shorter or add a switch or fiber. 220-02: cable category too low: re-run in Cat 6a. 220-03: interference (EMI): re-route away from the motor's power cable or use shielded cable or fiber. 220-04: improper termination causing crosstalk: re-terminate with the twists kept within about 13 mm. 220-05: split pair: re-terminate both ends to one standard, keeping each pair together. 220-06: single-mode patch cord with multimode optics: use multimode (aqua or orange) patch cords.`,
+          verify: `220-01: attenuation (over the 100 m limit): re-route shorter or add a switch or fiber. 220-02: cable category too low: re-run in Cat 6a. 220-03: interference (EMI): re-route away from the motor's power cable or use shielded cable or fiber. 220-04: improper termination causing crosstalk: re-terminate with the twists kept within about 13 mm. 220-05: split pair: re-terminate both ends to one standard, keeping each pair together. 220-06: single-mode patch cord with multimode optics: use multimode patch cords (aqua OM3/OM4: older orange OM1/OM2 reach only 33–82 m at 10 Gbps).`,
           hints: ['Look for the one detail in each line that points to its cause: a length, a category, a neighbour, a photo, a wire map, a colour.'],
           checkpoint: {
             question: 'Run 220-05 passes the wire map test but fails crosstalk. What is it?',
@@ -9885,7 +9885,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'IDF2SW — CLI tab',
           content: `Open brightwater-5-2-cables.pkt and save a copy as brightwater-5-2-ports.pkt.\nOn IDF2SW, run the commands below and find one example of each state: a connected port, a notconnect port, and a disabled port. Then compare how show ip interface brief shows the same ports.`,
           commands: ['show interfaces status', 'show ip interface brief'],
-          verify: `connected: Fa0/1 (Floor2PC), Fa0/10 (Printer2), Fa0/23 (TrainSW). notconnect: desk ports with nothing plugged in (for example Fa0/3). disabled: the ports locked in Lab 59 (Fa0/13–22 and Fa0/24). In show ip interface brief, disabled ports show "administratively down / down" and notconnect ports show "down / down".`,
+          verify: `connected: Gi0/1 (the backbone), Fa0/1 (Floor2PC), Fa0/10 (Printer2), Fa0/23 (TrainSW). notconnect: desk ports with nothing plugged in (for example Fa0/3). disabled: the ports locked in Lab 59 (Fa0/13–22 and Fa0/24). In show ip interface brief, disabled ports show "administratively down / down" and notconnect ports show "down / down".`,
           hints: ['The description column (Name) helps: ports with descriptions were set up on purpose.'],
           checkpoint: {
             question: 'Fa0/20 shows "disabled". What does that mean?',
@@ -9900,7 +9900,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'The trainee\'s "second cable"',
           story: `Dana: "He patched TrainSW into the nearest desk jack. The desk port protected itself."`,
           commandsOn: 'IDF2SW — CLI tab; Logical workspace',
-          content: `1. Make sure desk port Fa0/9 follows the desk standard with BPDU guard (commands below; harmless if it's already set).\n2. Connect TrainSW Fa0/24 to IDF2SW Fa0/9 with a Copper Cross-Over cable, as the trainee did.\n3. Watch IDF2SW's console, then check the port.\n4. Recover properly: delete the cable first, then shutdown and no shutdown on Fa0/9.`,
+          content: `1. Confirm desk port Fa0/9 follows the desk standard (commands below). Both settings are already on Fa0/9 from Labs 35 and 40; typing them again is harmless and confirms the standard.\n2. Connect TrainSW Fa0/24 to IDF2SW Fa0/9 with a Copper Cross-Over cable, as the trainee did.\n3. Watch IDF2SW's console, then check the port.\n4. Recover properly: delete the cable first, then shutdown and no shutdown on Fa0/9.`,
           commands: ['configure terminal', 'interface FastEthernet0/9', 'spanning-tree portfast', 'spanning-tree bpduguard enable', 'end', 'show interfaces status err-disabled', 'show interfaces FastEthernet0/9'],
           verify: `Within seconds the console logs %SPANTREE-2-BLOCK_BPDUGUARD (a BPDU, a switch's spanning tree message, arrived on a BPDU guard port) and %PM-4-ERR_DISABLE, and Fa0/9 shows err-disabled. After the cable is removed and the port is reset, it shows notconnect again: ready for a desk PC.`,
           hints: ['If you reset Fa0/9 with the switch still attached, it goes err-disabled again within seconds: always remove the cause first.', 'If show interfaces status err-disabled isn\'t accepted, use show interfaces status and look for err-disabled in the Status column.'],
@@ -9918,9 +9918,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           story: `Dana: "If the trainer really needs two links, we bundle them, so spanning tree doesn't block one."`,
           commandsOn: 'IDF2SW and TrainSW — CLI tab; Logical workspace',
           content: `1. On IDF2SW and on TrainSW, configure Fa0/23 and Fa0/24 identically and put both in an LACP bundle (commands below, on each switch).\n2. Connect IDF2SW Fa0/24 to TrainSW Fa0/24 with a Copper Cross-Over cable.\n3. Check the bundle on both switches.`,
-          commands: ['configure terminal', 'interface range FastEthernet0/23 - 24', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'channel-group 1 mode active', 'no shutdown', 'end', 'show etherchannel summary'],
+          commands: ['configure terminal', 'interface range FastEthernet0/23 - 24', 'no switchport voice vlan', 'no spanning-tree portfast', 'spanning-tree bpduguard disable', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'channel-group 1 mode active', 'no shutdown', 'interface port-channel 1', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'end', 'show etherchannel summary'],
           verify: `show etherchannel summary lists Po1(SU) (layer 2, in use) with Fa0/23(P) and Fa0/24(P): both bundled. TrainPC still pings 10.61.10.7. Spanning tree now sees one logical link instead of blocking one of two.`,
-          hints: ['Give it up to a minute; LACP and spanning tree both need a moment. If a member shows (I) (stand-alone), check that both switches have channel-group 1 on both ports.', 'If IDF2SW complains about Fa0/24\'s VLAN 999 access setting, the trunk commands above replace it.'],
+          hints: ['Give it up to a minute; LACP and spanning tree both need a moment. If a member shows (I) (stand-alone), check that both switches have channel-group 1 on both ports.', 'If Fa0/24 goes err-disabled when you cable it, BPDU guard from Lab 40 is still on it: check the three lines before switchport mode trunk.', 'While only IDF2SW is configured, Fa0/23 may show (I) or (s) and TrainPC may lose the network briefly; it returns once TrainSW matches.'],
           checkpoint: {
             question: 'Why bundle the two links instead of just adding a second cable?',
             options: ['A second cable needs a third switch', 'Unbundled, spanning tree blocks one of them', 'LACP doubles each link\'s speed', 'Bundles don\'t need matching settings'],
@@ -9936,7 +9936,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'IDF2SW — CLI tab',
           content: `Hard-set the speed on just one member (first commands below), then check the bundle. Then put it back (last commands) and check again.`,
           commands: ['configure terminal', 'interface FastEthernet0/24', 'speed 10', 'end', 'show etherchannel summary', 'show interfaces status', 'configure terminal', 'interface FastEthernet0/24', 'speed auto', 'end', 'show etherchannel summary'],
-          verify: `With one member at a different speed, it no longer matches the bundle: a real switch marks it (s) suspended, and Packet Tracer may show it as (s), (D), or (I) instead. Either way it's out of the bundle, while Po1 stays up on Fa0/23 alone and TrainPC keeps working, just with half the capacity. After speed auto, both members show (P) again.`,
+          verify: `With one member at a different speed, it no longer matches the bundle: a real switch marks it (s) suspended, and Packet Tracer may show it as (s), (D), or (I) instead. Either way it's out of the bundle, while Po1 stays up on Fa0/23 alone and TrainPC keeps working, just with half the capacity. TrainSW's end of Fa0/24 drops out too, and you may see duplex messages; real IOS logs %EC-5-CANNOT_BUNDLE2, and some versions take the link down instead of suspending it. After speed auto, both members show (P) again.`,
           hints: ['A suspended member is easy to miss: users don\'t notice until the remaining link is busy. Check show etherchannel summary whenever a bundle carries less than it should.'],
           checkpoint: {
             question: 'Why did TrainPC keep working while Fa0/24 was out of the bundle?',
@@ -9954,7 +9954,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: `1. On IDF2SW, run clear counters FastEthernet0/1 (confirm with Enter), run ping -t 10.61.10.7 on Floor2PC for 30 seconds, then show interfaces FastEthernet0/1 and find the input errors, CRC, runts, giants, and output drops lines.\n2. Then read three outputs Dana saved from other sites (two readings, 10 minutes apart):\n• Site A: CRC 1,204 → 3,877; everything else flat.\n• Site B: giants 0 → 2,310 after a backup server was upgraded; everything else flat.\n• Site C: output drops 55,000 → 98,600 at 9 a.m.; no errors; the port feeds a 100 Mbps link from a 1 Gbps uplink.`,
           commands: ['clear counters FastEthernet0/1', 'show interfaces FastEthernet0/1'],
           verify: `Fa0/1's packet counts rise while its error counters stay at 0 (a healthy link; Packet Tracer doesn't simulate noise). Site A: CRC rising alone = damaged frames on the incoming link: test the cable, look for interference, check the far-end port. Site B: giants after an upgrade = an MTU mismatch (jumbo frames turned on): make the MTU match. Site C: output drops with no errors = congestion: a capacity problem, not a cable one (chapter 5.4).`,
-          hints: ['If clear counters asks to confirm, press Enter.'],
+          hints: ['If clear counters asks to confirm, press Enter. If the command isn\'t accepted (or only clear counters with no interface works), note the counters before the ping and compare the two readings instead.'],
           checkpoint: {
             question: 'Site C\'s output drops are rising with no errors. What is it?',
             options: ['Congestion on the port', 'A damaged cable', 'A duplex mismatch', 'An MTU mismatch'],
@@ -10013,7 +10013,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'Your documentation (use the PoE budget diagram in chapter 5.2)',
           content: `The kennel wing's purchase list: 6 fixed cameras (802.3af, 15.4 W each), 2 Wi-Fi 6 access points (PoE+, 30 W each), 1 PTZ camera (802.3bt, 60 W), and 10 desk phones (about 7 W each). For each device type, decide whether CoreSW can power it and why; total the power for the ones it can; then write the plan for the rest.`,
           commands: [],
-          verify: `Cameras: 6 × 15.4 = 92.4 W. Phones: 10 × 7 = 70 W. Together 162.4 W, which fits in 370 W alongside today's load. The access points need PoE+ (30 W): an incorrect standard on 802.3af ports, so they'd start in a reduced mode or not at all. The PTZ camera needs 802.3bt (60 W): it won't run at all. Plan: a small PoE+ switch for the access points (or PoE+ injectors), and an 802.3bt injector for the PTZ camera; recheck the UPS load for the new kit. (Ports also matter: CoreSW has only a few free ports, so a new access switch for the wing may be the better answer.)`,
+          verify: `Cameras: 6 × 15.4 = 92.4 W. Phones: 10 × 7 = 70 W. Together 162.4 W, which fits in 370 W alongside today's load. The access points need PoE+ (30 W): an incorrect standard on 802.3af ports, so they'd start in a reduced mode or not at all. The PTZ camera needs 802.3bt (60 W): it won't run at all. Plan: a small PoE+ switch for the access points (or PoE+ injectors), and an 802.3bt injector for the PTZ camera; recheck the UPS load for the new kit. Power total: today's load (a phone at about 6–7 W plus two APs at up to 15.4 W) + 162.4 W ≈ 200 W of 370 W. (Ports decide it too: CoreSW has 24 Fast Ethernet ports and almost all are taken or locked, so the practical answer is a new PoE+ access switch for the wing, uplinked to CoreSW.)`,
           hints: ['Try the purchase list in the chapter\'s PoE budget diagram: pick the 802.3af switch and plug the devices in.'],
           checkpoint: {
             question: 'Why can\'t CoreSW power the new access points properly?',
@@ -10031,7 +10031,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: `Turn off PoE on LAP2's port (first commands), then check the port, the power table, and StaffLaptop's connection. Then turn PoE back on (last commands) and check again.`,
           commands: ['configure terminal', 'interface FastEthernet0/6', 'power inline never', 'end', 'show power inline', 'show interfaces status', 'configure terminal', 'interface FastEthernet0/6', 'power inline auto', 'end'],
           verify: `With power inline never, show power inline lists Fa0/6 as off, LAP2 goes dark, and Fa0/6 shows notconnect: from the switch's side, a powerless device looks just like an unplugged cable. Wireless clients near LAP2 move to LAP1 if they can hear it. With power inline auto, LAP2 powers up, rejoins the WLC after a minute or two, and Fa0/6 shows connected.`,
-          hints: ['If LAP2 stays up, it has a power adapter in your file (Lab 33 allowed either). Remove the adapter in its Physical tab, or read this step as a description.'],
+          hints: ['If LAP2 stays up, it has a power adapter in your file (Lab 33 allowed either). Remove the adapter in its Physical tab, or read this step as a description.', 'If power inline never isn\'t accepted, unplug LAP2\'s cable for the same effect on the switch side (Fa0/6 notconnect); on real switches the command is the clean way to do it.'],
           checkpoint: {
             question: 'A powered device has no link and its port says notconnect. What should you check before replacing the cable?',
             options: ['The device\'s VLAN', 'The port\'s PoE state in show power inline', 'The trunk\'s native VLAN', 'The switch\'s MTU'],
@@ -10045,9 +10045,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Light for the North fiber',
           story: `Dana: "The carrier quoted 6 km of single-mode to North. Pick the optics and prove the link will work before we sign."`,
           commandsOn: 'Your documentation',
-          content: `1. Choose the optic type for 6 km of single-mode fiber at 1 Gbps (SX = multimode, short; LX = single-mode, up to 10 km).\n2. The chosen optic transmits −1 dBm, and its receiver needs at least −14.4 dBm. Losses: 0.4 dB per km of fiber, 6 connectors at 0.5 dB each, 3 splices at 0.1 dB each. Calculate the loss budget, the total loss, the expected receive power, and the margin.\n3. Diagnose three faults from the carrier's test day:\n• Both ends down; both optics LX; a light meter shows light arriving on each switch's transmit strand.\n• Link down; HQ has an LX optic, North an SX one.\n• Link up but flapping; receive power −14.0 dBm; the far-end connector looks smudged.`,
+          content: `1. Choose the optic type for 6 km of single-mode fiber at 10 Gbps (SR = multimode, a few hundred metres at most; LR = single-mode, up to 10 km). (The carrier's route came in shorter than the chapter's 8 km estimate.)\n2. The chosen optic transmits −1 dBm, and its receiver needs at least −14.4 dBm. Losses: 0.4 dB per km of fiber, 6 connectors at 0.5 dB each, 3 splices at 0.1 dB each. Calculate the loss budget, the total loss, the expected receive power, and the margin.\n3. Diagnose three faults from the carrier's test day:\n• Both ends down; both optics LR; a light meter shows the far end's light on the strand plugged into each switch's transmit port.\n• Link down; HQ has an LR optic, North an SR one.\n• Link up but flapping; receive power −14.0 dBm; the far-end connector looks smudged.`,
           commands: [],
-          verify: `1. 1000BASE-LX (single-mode). 2. Budget = −1 − (−14.4) = 13.4 dB. Loss = 2.4 (fiber) + 3.0 (connectors) + 0.3 (splices) = 5.7 dB. Expected receive power = −1 − 5.7 = −6.7 dBm, a margin of 7.7 dB: comfortably above 3 dB. 3. TX/RX transposed: swap the strands at one end. Transceiver mismatch: use LX at both ends. Low signal strength right at the receiver's limit: clean and inspect the connectors (then check bends and splices).`,
+          verify: `1. 10GBASE-LR (single-mode, 1310 nm). 2. Budget = −1 − (−14.4) = 13.4 dB. Loss = 2.4 (fiber) + 3.0 (connectors) + 0.3 (splices) = 5.7 dB. Expected receive power = −1 − 5.7 = −6.7 dBm, a margin of 7.7 dB: comfortably above 3 dB. 3. TX/RX transposed: swap the strands at one end. Transceiver mismatch: use LR at both ends. Low signal strength right at the receiver's limit: clean and inspect the connectors (then check bends and splices).`,
           hints: ['Losses subtract from the transmit power: start at −1 dBm and take away every dB of loss.', 'On a real switch, show interfaces transceiver shows the transmit and receive power so you can compare them with these numbers.'],
           checkpoint: {
             question: 'What receive power should the North link show?',
