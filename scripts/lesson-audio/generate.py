@@ -26,6 +26,12 @@ SPOKEN = [
     (r'\bVLANs\b', 'vee-lans'), (r'\bVLAN\b', 'vee-lan'),
     (r'\bBPDUs\b', "B P D U's"), (r'\bB P D Us\b', "B P D U's"),
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
+    (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
+    (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
+    (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
+    (r'(^|[.!?:]\s+)A (lives|sends|replies|is on|and B|can|can\'t|gets)\b', r'\1eh \2'),
+    (r'\blives\b', 'livs'),
+    (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to) use\b', r'\1 yooz'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
 SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')

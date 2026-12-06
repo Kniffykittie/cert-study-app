@@ -51,6 +51,26 @@ export function beatSeconds(text, rate = 1) {
 
 const noopSubscribe = () => () => {}
 
+const CUE_STOP = new Set(['the', 'and', 'how', 'what', 'step', 'with', 'your', 'its', 'for', 'from', 'into', 'one'])
+const cueNorm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '')
+
+export function bulletCues(prevCount, bullets, say) {
+  const words = say.split(/\s+/).map(cueNorm)
+  const fresh = bullets.slice(prevCount)
+  const keys = fresh.map(b => b.split(/\s+/).map(cueNorm).filter(w => w.length > 2 && !CUE_STOP.has(w)))
+  const claimed = new Map()
+  keys.forEach((k, j) => k.forEach(w => { if (!claimed.has(w)) claimed.set(w, j) }))
+  let from = 0
+  return fresh.map((_, j) => {
+    const mine = keys[j].filter(w => claimed.get(w) === j)
+    let i = words.findIndex((w, idx) => idx >= from && mine.includes(w))
+    if (i < 0) i = words.findIndex((w, idx) => idx >= from && keys[j].includes(w))
+    if (i < 0) i = Math.min(words.length - 1, Math.max(from, Math.round((words.length * (j + 1)) / (fresh.length + 1))))
+    from = i
+    return i
+  })
+}
+
 export function textHash(text) {
   let h = 0x811c9dc5
   for (const b of new TextEncoder().encode(text)) h = Math.imul(h ^ b, 0x01000193) >>> 0
@@ -344,7 +364,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const [voiceName, setVoiceName] = useState('')
   const [speechBroken, setSpeechBroken] = useState(false)
   const [runId, setRunId] = useState(0)
-  const [wordPos, setWordPos] = useState(-1)
+  const [wordPos, setWordPos] = useState({ k: '', i: -1 })
   const [theater, setTheater] = useState(false)
   const frameRef = useRef(null)
   const reduced = useReducedMotion()
@@ -359,6 +379,11 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const scene = scenes[sceneIdx]
   const beat = scene.beats[beatIdx]
   const state = useMemo(() => lessonState(scene, beatIdx), [scene, beatIdx])
+  const beatKey = `${sceneIdx}-${beatIdx}-${runId}`
+  const pos = wordPos.k === beatKey ? wordPos.i : (playing ? 0 : -1)
+  const prevBullets = useMemo(() => (beatIdx > 0 ? lessonState(scene, beatIdx - 1).bullets.length : 0), [scene, beatIdx])
+  const cues = useMemo(() => bulletCues(prevBullets, state.bullets, beat.say), [prevBullets, state.bullets, beat.say])
+  const shownBullets = pos < 0 ? state.bullets : state.bullets.slice(0, prevBullets + cues.filter(c => c <= pos).length)
   const clipFor = (sIdx, bIdx) => {
     const sc = scenes[sIdx], bt = sc?.beats[bIdx]
     const c = bt && audio && narrator ? audio.beats[narrator]?.[`${sc.id}-${bIdx}`] : null
@@ -402,7 +427,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     let boundary = false
     const tick = setInterval(() => {
       if (tokenRef.current !== token || boundary) return
-      setWordPos(Math.min(words.length - 1, Math.floor(words.length * ((Date.now() - t0) / 1000) / est)))
+      setWordPos({ k: beatKey, i: Math.min(words.length - 1, Math.floor(words.length * ((Date.now() - t0) / 1000) / est)) })
     }, 120)
     timers.push(tick)
     const clearAll = () => timers.forEach(t => { clearTimeout(t); clearInterval(t) })
@@ -414,7 +439,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
         const t = el.currentTime + 0.04
         let k = 0
         while (k + 1 < clip.w.length && clip.w[k + 1] <= t) k++
-        setWordPos(k)
+        setWordPos({ k: beatKey, i: k })
       }
       const onEnd = () => { clearAll(); el.removeEventListener('ended', onEnd); done() }
       const onErr = () => { if (tokenRef.current === token) timers.push(setTimeout(done, est * 1000)) }
@@ -446,7 +471,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
       boundary = true
       let k = 0
       while (k + 1 < starts.length && starts[k + 1] <= e.charIndex) k++
-      setWordPos(k)
+      setWordPos({ k: beatKey, i: k })
     }
     u.onend = () => { clearAll(); done() }
     u.onerror = e => {
@@ -500,13 +525,12 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     setSceneIdx(Math.max(0, Math.min(scenes.length - 1, i)))
     setBeatIdx(0)
     setPhase('beats')
-    setWordPos(-1)
+    setWordPos({ k: '', i: -1 })
   }
   function togglePlay() {
     if (phase === 'done') { goScene(0); setPlaying(true); return }
     if (phase === 'question') return
-    if (playing) setWordPos(-1)
-    else if (clip) startClip(clip)
+    if (!playing && clip) startClip(clip)
     setPlaying(!playing)
   }
   function replayBeat() { pausedRef.current = null; if (clip) { audioRef.current && (audioRef.current.currentTime = 0); startClip(clip) } setPhase('beats'); setRunId(r => r + 1); setPlaying(true) }
@@ -572,7 +596,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
                     {state.legend && <p style={{ color: 'var(--text-secondary)', fontSize: '13px', textAlign: 'center', margin: '6px 0 0' }}>{state.legend}</p>}
                   </>
                 ) : (
-                  <CardVisual heading={scene.visual.heading} bullets={state.bullets} question={!!scene.question} icon={scene.visual.icon} />
+                  <CardVisual heading={scene.visual.heading} bullets={shownBullets} question={!!scene.question} icon={scene.visual.icon} />
                 )}
               </div>
               {showTable && (
@@ -595,7 +619,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
 
             {phase === 'beats' && (
               <div className="lp-cap" style={{ marginTop: '14px', padding: '12px 14px', backgroundColor: 'color-mix(in srgb, var(--background) 82%, transparent)', borderRadius: '12px', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)' }}>
-                <Caption text={beat.say} wordPos={playing ? wordPos : -1} speaking={voiced} />
+                <Caption text={beat.say} wordPos={playing ? pos : -1} speaking={voiced} />
               </div>
             )}
           </div>
