@@ -23,12 +23,14 @@ import ch_2_4 from './ch-2-4'
 import ch_3_1 from './ch-3-1'
 import ch_3_2 from './ch-3-2'
 import ch_3_3 from './ch-3-3'
+import ch_3_4 from './ch-3-4'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
 import * as practice_2_4 from './ch-2-4-practice'
 import * as practice_3_1 from './ch-3-1-practice'
 import * as practice_3_2 from './ch-3-2-practice'
 import * as practice_3_3 from './ch-3-3-practice'
+import * as practice_3_4 from './ch-3-4-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -72,7 +74,7 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_3_1, practice_3_1),
         withPractice(ch_3_2, practice_3_2),
         withPractice(ch_3_3, practice_3_3),
-        { id: '3.4', title: 'IPv4 and IPv6 Network Services', ready: false },
+        withPractice(ch_3_4, practice_3_4),
         { id: '3.5', title: 'Network Access and Management Methods', ready: false },
       ],
     },

@@ -1580,7 +1580,134 @@ function MtbfAvailability() {
   )
 }
 
-const DIAGRAMS = { 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+export function leaseTimers(hours) {
+  const h = Number(hours)
+  if (!Number.isFinite(h) || h <= 0) return null
+  return { renew: h * 0.5, rebind: h * 0.875, expire: h }
+}
+
+const fmtLease = h => {
+  if (h < 1) return `${Math.round(h * 60)} min`
+  if (h >= 48) return `${+(h / 24).toFixed(h % 24 === 0 ? 0 : 1)} days`
+  return `${+h.toFixed(h % 1 === 0 ? 0 : 1)} h`
+}
+
+const LEASE_EXAMPLES = [
+  { label: 'Guest Wi-Fi: 2 hours', h: '2' },
+  { label: 'Cisco IOS default: 1 day', h: '24' },
+  { label: 'Windows Server default: 8 days', h: '192' },
+]
+
+function DhcpLease() {
+  const [hours, setHours] = useState('24')
+  const r = leaseTimers(hours)
+  const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px', width: '120px' }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const W = 480
+  const x = f => 20 + f * (W - 40)
+  const label = r ? `Lease timeline for a ${fmtLease(r.expire)} lease: renew with the same server at ${fmtLease(r.renew)}, rebind with any server at ${fmtLease(r.rebind)}, address expires at ${fmtLease(r.expire)}.` : 'Enter a lease time in hours.'
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '10px' }}>
+        <label htmlFor="lease-hours" style={{ display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px' }}>Lease time (hours)<input id="lease-hours" inputMode="decimal" value={hours} onChange={e => setHours(e.target.value.replace(/[^0-9.]/g, ''))} style={field} /></label>
+        <div role="group" aria-label="Example lease times" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {LEASE_EXAMPLES.map(ex => <button key={ex.h} onClick={() => setHours(ex.h)} aria-pressed={hours === ex.h} style={btn(hours === ex.h)}>{ex.label}</button>)}
+        </div>
+      </div>
+      <svg viewBox={`0 0 ${W} 96`} role="img" aria-label={label} style={{ width: '100%', maxWidth: '600px', display: 'block', margin: '0 auto' }}>
+        <rect x={x(0)} y="34" width={x(0.5) - x(0)} height="20" fill="var(--success)" fillOpacity="0.35" />
+        <rect x={x(0.5)} y="34" width={x(0.875) - x(0.5)} height="20" fill="var(--warning)" fillOpacity="0.35" />
+        <rect x={x(0.875)} y="34" width={x(1) - x(0.875)} height="20" fill="var(--error)" fillOpacity="0.35" />
+        {[[0, 'lease granted'], [0.5, 'renew (T1)'], [0.875, 'rebind (T2)'], [1, 'expires']].map(([f, t], j) => (
+          <g key={t}>
+            <line x1={x(f)} y1="28" x2={x(f)} y2="60" stroke="var(--text-secondary)" strokeWidth="2" />
+            <text x={x(f)} y={j % 2 ? 80 : 20} textAnchor={f === 0 ? 'start' : f === 1 ? 'end' : 'middle'} fontSize="12" fill="var(--text-primary)">{t}</text>
+          </g>
+        ))}
+      </svg>
+      <div aria-live="polite" style={{ fontSize: '14px', color: 'var(--text-primary)', lineHeight: 1.6, marginTop: '6px' }}>
+        {r ? (
+          <>
+            <div><strong style={{ color: 'var(--success)' }}>Renew at {fmtLease(r.renew)}</strong>: the client asks its own server directly (unicast). Normally the lease restarts here.</div>
+            <div><strong style={{ color: 'var(--warning)' }}>Rebind at {fmtLease(r.rebind)}</strong>: still no answer, so it broadcasts to any DHCP server.</div>
+            <div><strong style={{ color: 'var(--error)' }}>Expires at {fmtLease(r.expire)}</strong>: it must stop using the address and start again with Discover (then APIPA if nobody answers).</div>
+            <div style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>So if the DHCP server dies just after a client renews, that client keeps working for about {fmtLease(r.expire)}; every client that has been renewing normally has at least half a lease ({fmtLease(r.renew)}) left.</div>
+          </>
+        ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter a lease time greater than 0.</p>}
+      </div>
+    </div>
+  )
+}
+
+const DNS_ACTORS = [
+  { id: 'pc', name: 'Laptop', sub: 'stub resolver' },
+  { id: 'res', name: 'Resolver', sub: 'recursive (CoreServices)' },
+  { id: 'root', name: 'Root server', sub: '"."' },
+  { id: 'tld', name: 'TLD server', sub: '.example' },
+  { id: 'auth', name: 'Authoritative', sub: 'brightwater.example' },
+]
+
+export function dnsLookupSteps(cached) {
+  const q = 'booking.brightwater.example A?'
+  const first = [{ from: 'pc', to: 'res', kind: 'query', text: `The laptop checks its hosts file and its own cache, finds nothing, and sends a recursive query to its resolver: "${q} Please find the answer for me."` }]
+  if (cached) {
+    return [...first, { from: 'res', to: 'pc', kind: 'answer', text: 'The resolver already has the answer in its cache from an earlier lookup, and the TTL hasn\'t run out. It replies at once: 198.51.100.10. Because it came from a cache, it\'s a non-authoritative answer. No other server was asked.' }]
+  }
+  return [
+    ...first,
+    { from: 'res', to: 'root', kind: 'query', text: `Nothing in the resolver's cache, so it starts at the top, with an iterative query to a root server: "${q}"` },
+    { from: 'root', to: 'res', kind: 'referral', text: 'The root doesn\'t know booking.brightwater.example, but it knows who runs .example. It replies with a referral: "ask the .example TLD servers" (their NS records and addresses).' },
+    { from: 'res', to: 'tld', kind: 'query', text: 'The resolver asks a .example TLD server the same question.' },
+    { from: 'tld', to: 'res', kind: 'referral', text: 'Another referral: "brightwater.example is run by ns1 and ns2.brightwater.example; ask them." These are the NS records for the delegation.' },
+    { from: 'res', to: 'auth', kind: 'query', text: 'The resolver asks Brightwater\'s authoritative server.' },
+    { from: 'auth', to: 'res', kind: 'answer', text: 'The authoritative server holds the zone, so it gives an authoritative answer: booking.brightwater.example A 198.51.100.10, TTL 300 seconds.' },
+    { from: 'res', to: 'pc', kind: 'answer', text: 'The resolver caches the answer for 300 seconds (and the referrals for their own TTLs), then passes it to the laptop. To the laptop, it\'s a non-authoritative answer: it came from the resolver, not the zone owner. The laptop caches it too and connects to 198.51.100.10.' },
+  ]
+}
+
+function DnsLookup() {
+  const [cached, setCached] = useState(false)
+  const [i, setI] = useState(0)
+  const steps = dnsLookupSteps(cached)
+  const s = steps[Math.min(i, steps.length - 1)]
+  const idx = id => DNS_ACTORS.findIndex(a => a.id === id)
+  const color = s.kind === 'answer' ? 'var(--success)' : s.kind === 'referral' ? 'var(--warning)' : 'var(--accent-blue)'
+  const pick = c => { setCached(c); setI(0) }
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const kindLabel = s.kind === 'answer' ? 'Answer' : s.kind === 'referral' ? 'Referral' : 'Query'
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Which lookup" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <button onClick={() => pick(false)} aria-pressed={!cached} style={btn(!cached)}>First lookup (nothing cached)</button>
+        <button onClick={() => pick(true)} aria-pressed={cached} style={btn(cached)}>Asked again within the TTL</button>
+      </div>
+      <div className="m-2col" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '6px', marginBottom: '10px' }}>
+        {DNS_ACTORS.map(a => {
+          const isFrom = a.id === s.from, isTo = a.id === s.to
+          return (
+            <div key={a.id} style={{ border: `2px solid ${isFrom || isTo ? color : 'var(--border)'}`, borderRadius: '8px', padding: '8px', backgroundColor: isTo ? 'color-mix(in srgb, var(--surface) 70%, transparent)' : 'var(--surface)', minWidth: 0 }}>
+              <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}>{a.name}</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4 }}>{a.sub}</div>
+              {(isFrom || isTo) && <div style={{ color, fontSize: '12px', fontWeight: 800, marginTop: '4px' }}>{isFrom ? 'sends' : 'receives'}</div>}
+            </div>
+          )
+        })}
+      </div>
+      <div aria-live="polite">
+        <div style={{ color, fontSize: '13px', fontWeight: 800, marginBottom: '4px' }}>Step {Math.min(i, steps.length - 1) + 1} of {steps.length} · {kindLabel}: {DNS_ACTORS[idx(s.from)].name} → {DNS_ACTORS[idx(s.to)].name}</div>
+        <p style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>{s.text}</p>
+      </div>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <button onClick={() => setI(n => Math.max(0, n - 1))} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
+        {i < steps.length - 1
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next step →</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMS = { 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
