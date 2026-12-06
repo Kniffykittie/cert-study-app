@@ -2756,6 +2756,96 @@ const GLOSSARY = {
     does: `Limits the damage when a public server is compromised: the internet reaches only its published ports, and it reaches the inside only on named connections.`,
     example: `The booking web server sits in a screened subnet off EdgeR's third interface.`,
   },
+  'troubleshooting-methodology': {
+    term: `Troubleshooting methodology`,
+    def: `A fixed order of steps for solving problems: identify, theorise, test, plan, implement or escalate, verify and prevent, and document throughout.`,
+    does: `Stops technicians jumping to fixes that cause new outages, and makes the work repeatable and easy to hand over.`,
+    example: `Instead of rebooting the core switch, the technician asks what fails, finds only one site is affected, and fixes its DNS record.`,
+  },
+  symptom: {
+    term: `Symptom`,
+    def: `Something you can observe about a problem, such as an error message, a slow page, or a dead link light.`,
+    does: `Describes the problem in facts (what, who, where, since when) so theories can be checked against it.`,
+    example: `"Floor 2 can't open the booking site by name since 8 a.m.; other sites work" is a set of symptoms, not a cause.`,
+  },
+  'root-cause': {
+    term: `Root cause`,
+    def: `The underlying reason a problem happened, as opposed to the symptom you see or the immediate failure.`,
+    does: `Is what preventive measures target, so the problem doesn't return after the fix.`,
+    example: `The symptom is a dead link; the failure is a crushed cable; the root cause is a cable running under a chair.`,
+  },
+  'probable-cause': {
+    term: `Theory of probable cause`,
+    def: `The most likely explanation for a problem that fits every symptom and can be tested.`,
+    does: `Gives step 3 something specific to confirm or rule out, instead of trying random fixes.`,
+    example: `"Only this PC fails, and it just moved desks, so its new wall port is probably in the wrong VLAN."`,
+  },
+  'top-to-bottom': {
+    term: `Top-to-bottom (OSI) approach`,
+    def: `Troubleshooting that starts at the application layer and works down the OSI model.`,
+    does: `Finds application-specific faults quickly when everything else works.`,
+    example: `One site fails: try it by name, then by IP address, then test its port, before looking at cables.`,
+  },
+  'bottom-to-top': {
+    term: `Bottom-to-top (OSI) approach`,
+    def: `Troubleshooting that starts at the physical layer and works up the OSI model.`,
+    does: `Finds physical and basic connectivity faults first; suits "nothing works" and new installations.`,
+    example: `Check the link light and interface status, then the VLAN, then the IP settings, then the application.`,
+  },
+  'divide-and-conquer': {
+    term: `Divide and conquer`,
+    def: `Troubleshooting that starts with a test in the middle of the OSI model, usually a ping, and moves up or down depending on the result.`,
+    does: `Rules out half the layers with one test.`,
+    example: `The PC pings its gateway, so layers 1 to 3 work locally; the technician tests the application's port next.`,
+  },
+  'known-good': {
+    term: `Known-good`,
+    def: `A part, cable, device, or configuration that is known to work, used for comparison or substitution.`,
+    does: `Turns "is this part faulty?" into a quick test: swap it, or compare it, and see what changes.`,
+    example: `Swapping the user's patch cable for a known-good one brings the link up, so the old cable was faulty.`,
+  },
+  escalation: {
+    term: `Escalation`,
+    def: `Handing a problem, with the evidence gathered so far, to someone with more knowledge, access, or responsibility.`,
+    does: `Gets faults outside your skills, rights, or ownership to the person who can fix them, within the time the SLA allows.`,
+    example: `North's internet circuit is down; the technician escalates to the ISP with the circuit ID, timeline, and test results.`,
+  },
+  'plan-of-action': {
+    term: `Plan of action`,
+    def: `The written fix: what will change, where, how, by whom, when, how it will be verified, and how it can be backed out.`,
+    does: `Makes the fix deliberate and exposes its side effects before anything is changed.`,
+    example: `"Now (the printer is already down): set IDF2SW Fa0/10 to VLAN 70, renew the printer's address, print from two PCs; backout: restore the old VLAN."`,
+  },
+  'maintenance-window': {
+    term: `Maintenance window`,
+    def: `An agreed time, usually outside working hours, when changes that may disrupt service are allowed.`,
+    does: `Keeps planned disruptions (reloads, upgrades, reconvergence) away from the busiest times, with users warned in advance.`,
+    example: `The core switch upgrade is booked for Sunday 6–8 a.m., when the clinic is closed.`,
+  },
+  'preventive-measure': {
+    term: `Preventive measure`,
+    def: `A change made after a fix to stop the same problem happening again, by dealing with its root cause.`,
+    does: `Turns a one-off repair into a lasting improvement.`,
+    example: `After removing a rogue DHCP server, the team enables DHCP snooping on every access switch.`,
+  },
+  'trouble-ticket': {
+    term: `Trouble ticket`,
+    def: `The record of one reported problem in a help desk or ticketing system, from the report to the closure.`,
+    does: `Holds the timeline, findings, actions, and outcome, and lets the work be tracked against the SLA and handed over.`,
+    example: `Ticket 2001: "Floor 2 can't print", with every test and change timestamped.`,
+  },
+  'knowledge-base': {
+    term: `Knowledge base`,
+    def: `A searchable collection of articles describing known problems, their causes, and their fixes.`,
+    does: `Turns one technician's hard-won fix into a quick answer for everyone else.`,
+    example: `"PC can't find servers by name after a desk move: check for a typed-in DNS server."`,
+  },
+  'lessons-learned': {
+    term: `Lessons learned`,
+    def: `What a problem taught the team: what would have prevented it, found it sooner, or fixed it faster.`,
+    does: `Feeds process changes, checklists, monitoring, and training so the next fault goes better.`,
+    example: `"The port was changed without a change request; add port descriptions and a monthly drift check."`,
+  },
 }
 
 export default GLOSSARY

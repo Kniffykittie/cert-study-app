@@ -2001,6 +2001,122 @@ function ArpPoison() {
   )
 }
 
+export const FLOW_STEPS = [
+  { n: 1, title: 'Identify the problem', ask: 'What exactly is wrong, for whom, since when, and what changed?', do: ['Gather information (tickets, monitoring, logs, documentation)', 'Question users and identify symptoms', 'Determine if anything has changed', 'Duplicate the problem, if possible', 'Approach multiple problems individually'], out: 'A problem statement and its scope', loop: null },
+  { n: 2, title: 'Establish a theory of probable cause', ask: 'What is the most likely cause?', do: ['Question the obvious', 'Walk the OSI model top-to-bottom or bottom-to-top', 'Or divide and conquer from the middle (a ping)'], out: 'Ranked, testable theories', loop: null },
+  { n: 3, title: 'Test the theory to determine the cause', ask: 'Is that really the cause?', do: ['Run tests that change as little as possible', 'Confirmed: determine the next steps to resolve it', 'Not confirmed: establish a new theory or escalate'], out: 'A confirmed cause', loop: 'Not confirmed? Back to step 2 with a new theory, or escalate.' },
+  { n: 4, title: 'Establish a plan of action and identify potential effects', ask: 'How will we fix it, and what else could the fix affect?', do: ['Write the exact change, timing, and verification', 'List side effects (reloads, reconvergence, caches)', 'Prepare a backout plan; get change approval'], out: 'An approved plan with a way back', loop: null },
+  { n: 5, title: 'Implement the solution or escalate as necessary', ask: 'Can we carry out the plan ourselves?', do: ['One change at a time, recorded as you go', 'Keep a way back in (console, reload in)', 'Escalate if it needs someone else\'s access or equipment'], out: 'The fix applied, or handed over', loop: 'Fix failed? Back it out and return to step 2.' },
+  { n: 6, title: 'Verify full system functionality and implement preventive measures', ask: 'Does everything work, and how do we stop a repeat?', do: ['Test what the user actually does, from their side', 'Check anything else the fix touched', 'Fix the root cause so it doesn\'t return'], out: 'A confirmed, lasting fix', loop: 'Still not fully working? Back to step 1.' },
+  { n: 7, title: 'Document findings, actions, outcomes, and lessons learned', ask: 'What should the next person know?', do: ['Write notes throughout, with timestamps', 'Record ruled-out theories too', 'Update the knowledge base, diagrams, and backups'], out: 'A complete record', loop: 'Happens throughout, not only at the end.' },
+]
+
+function TroubleshootFlow() {
+  const [step, setStep] = useState(1)
+  const s = FLOW_STEPS[step - 1]
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div role="group" aria-label="Troubleshooting step" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+        {FLOW_STEPS.map(f => (
+          <button key={f.n} onClick={() => setStep(f.n)} aria-pressed={step === f.n} aria-label={`Step ${f.n}: ${f.title}`} style={{ minWidth: '40px', minHeight: '40px', borderRadius: '999px', border: `1px solid ${step === f.n ? 'var(--accent-blue)' : 'var(--border)'}`, background: step === f.n ? 'var(--accent-blue)' : 'transparent', color: step === f.n ? '#E8E8E8' : 'var(--text-primary)', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }}>{f.n}</button>
+        ))}
+      </div>
+      <div aria-live="polite" style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '12px', backgroundColor: 'var(--surface)' }}>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Step {s.n} of 7</div>
+        <div style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 700, margin: '2px 0 6px' }}>{s.title}</div>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', margin: '0 0 6px' }}><strong>Asks:</strong> {s.ask}</p>
+        <ul style={{ margin: '0 0 6px', paddingLeft: '20px', color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6 }}>
+          {s.do.map(d => <li key={d}>{d}</li>)}
+        </ul>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', margin: 0 }}><strong>Comes out with:</strong> {s.out}</p>
+        {s.loop && <p style={{ color: 'var(--warning)', fontSize: '14px', margin: '8px 0 0' }}><span aria-hidden="true">↺ </span>{s.loop}</p>}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '10px' }}>
+        <button onClick={() => setStep(x => Math.max(1, x - 1))} disabled={step === 1} style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer', opacity: step === 1 ? 0.5 : 1 }}>← Previous step</button>
+        <button onClick={() => setStep(x => Math.min(7, x + 1))} disabled={step === 7} style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer', opacity: step === 7 ? 0.5 : 1 }}>Next step →</button>
+      </div>
+    </div>
+  )
+}
+
+export const OSI_TESTS = [
+  { layer: 1, name: 'Physical', test: 'Link light on; show interfaces status says connected' },
+  { layer: 2, name: 'Data link', test: 'The PC\'s MAC is in the switch\'s MAC table, in the right VLAN' },
+  { layer: 3, name: 'Network', test: 'Ping the default gateway, then the server by IP address' },
+  { layer: 4, name: 'Transport', test: 'Connect to the server\'s TCP 443 by IP address' },
+  { layer: 7, name: 'Application', test: 'Open the site by name in a browser (DNS, then HTTPS)' },
+]
+
+export const OSI_FAULTS = [
+  { id: 'cable', layer: 1, label: 'Unplugged patch cable' },
+  { id: 'vlan', layer: 2, label: 'Switch port in the wrong VLAN' },
+  { id: 'gateway', layer: 3, label: 'Wrong default gateway on the PC' },
+  { id: 'filter', layer: 4, label: 'A firewall rule blocks TCP 443' },
+  { id: 'dns', layer: 7, label: 'Wrong DNS server on the PC' },
+]
+
+export function osiApproach(faultId, approach) {
+  const fault = OSI_FAULTS.find(f => f.id === faultId)
+  if (!fault || !['bottom-up', 'top-down', 'divide'].includes(approach)) return null
+  const steps = []
+  const run = L => { const ok = L < fault.layer; steps.push({ ...OSI_TESTS.find(t => t.layer === L), ok }); return ok }
+  let found = null
+  if (approach === 'bottom-up') {
+    for (const L of [1, 2, 3, 4, 7]) if (!run(L)) { found = L; break }
+  } else if (approach === 'top-down') {
+    let lowestFail = null
+    for (const L of [7, 4, 3, 2, 1]) { if (run(L)) break; lowestFail = L }
+    found = lowestFail
+  } else {
+    const up = run(3)
+    for (const L of up ? [4, 7] : [1, 2]) if (!run(L)) { found = L; break }
+    if (found === null) found = 3
+  }
+  return { fault, steps, found, count: steps.length, correct: found === fault.layer }
+}
+
+const APPROACHES = [
+  { id: 'bottom-up', label: 'Bottom-to-top', blurb: 'Start at layer 1 and stop at the first test that fails.' },
+  { id: 'top-down', label: 'Top-to-bottom', blurb: 'Start at the application and work down; the fault is the lowest layer that fails.' },
+  { id: 'divide', label: 'Divide and conquer', blurb: 'Start with a ping (layer 3). If it works, test upwards; if it fails, check the lower layers from layer 1.' },
+]
+
+function OsiApproach() {
+  const [fault, setFault] = useState('dns')
+  const [approach, setApproach] = useState('divide')
+  const r = osiApproach(fault, approach)
+  const a = APPROACHES.find(x => x.id === approach)
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+        <label htmlFor="osi-fault" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Hidden fault</label>
+        <select id="osi-fault" value={fault} onChange={e => setFault(e.target.value)} style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', maxWidth: '100%' }}>
+          {OSI_FAULTS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
+        </select>
+      </div>
+      <div role="group" aria-label="Approach" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
+        {APPROACHES.map(x => <button key={x.id} onClick={() => setApproach(x.id)} aria-pressed={approach === x.id} style={btn(approach === x.id)}>{x.label}</button>)}
+      </div>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 10px' }}>{a.blurb} The symptom is the same every time: the user can&apos;t open the booking site.</p>
+      <div aria-live="polite">
+        <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
+          {r.steps.map((s, i) => (
+            <li key={s.layer} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', border: `1px solid ${s.ok ? 'var(--border)' : 'var(--error)'}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+              <span style={{ color: 'var(--text-secondary)', fontSize: '13px', minWidth: '52px' }}>Test {i + 1}</span>
+              <span style={{ flex: 1, minWidth: 0, color: 'var(--text-primary)', fontSize: '14px' }}><strong>Layer {s.layer} {s.name}:</strong> {s.test}</span>
+              <span style={{ color: s.ok ? 'var(--success)' : 'var(--error)', fontSize: '14px', fontWeight: 700, whiteSpace: 'nowrap' }}>{s.ok ? 'Passed' : 'Failed'}</span>
+            </li>
+          ))}
+        </ol>
+        <p style={{ color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.6, margin: '10px 0 0' }}>
+          Fault located at <strong>layer {r.found}</strong> ({r.fault.label.toLowerCase()}) after <strong>{r.count} {r.count === 1 ? 'test' : 'tests'}</strong>. Try the same fault with the other approaches: each is fastest for different faults.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 const PS_DEVICES = ['Desk PC', 'IP phone', 'Visitor laptop', 'Second laptop']
 
 export function portSecurity(max, mode, count) {
@@ -2136,7 +2252,7 @@ function AclEval() {
   )
 }
 
-const DIAGRAMS = { 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DIAGRAMS = { 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

@@ -28,6 +28,7 @@ import ch_3_5 from './ch-3-5'
 import ch_4_1 from './ch-4-1'
 import ch_4_2 from './ch-4-2'
 import ch_4_3 from './ch-4-3'
+import ch_5_1 from './ch-5-1'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
 import * as practice_2_4 from './ch-2-4-practice'
@@ -39,6 +40,7 @@ import * as practice_3_5 from './ch-3-5-practice'
 import * as practice_4_1 from './ch-4-1-practice'
 import * as practice_4_2 from './ch-4-2-practice'
 import * as practice_4_3 from './ch-4-3-practice'
+import * as practice_5_1 from './ch-5-1-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -92,6 +94,16 @@ const NETWORK_PLUS_GUIDE = {
         withPractice(ch_4_1, practice_4_1),
         withPractice(ch_4_2, practice_4_2),
         withPractice(ch_4_3, practice_4_3),
+      ],
+    },
+    {
+      key: '5.0 Network Troubleshooting',
+      chapters: [
+        withPractice(ch_5_1, practice_5_1),
+        { id: '5.2', title: 'Cabling and Physical Interface Issues', ready: false },
+        { id: '5.3', title: 'Network Service Issues', ready: false },
+        { id: '5.4', title: 'Performance Issues', ready: false },
+        { id: '5.5', title: 'Troubleshooting Tools and Protocols', ready: false },
       ],
     },
   ],
