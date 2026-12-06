@@ -1798,6 +1798,7 @@ const CERT_SCENARIOS = [
   { id: 'self', label: 'Self-signed', site: 'wlc1.brightwater.internal', subject: 'wlc1.brightwater.internal', issuer: 'Itself (self-signed)', expired: false, trusted: false, revoked: false },
   { id: 'expired', label: 'Expired', site: 'booking.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: true, trusted: true, revoked: false },
   { id: 'wrong-name', label: 'Wrong name', site: 'records.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: false, trusted: true, revoked: false },
+  { id: 'revoked', label: 'Revoked', site: 'booking.brightwater.example', subject: 'booking.brightwater.example', issuer: 'A public CA (intermediate)', expired: false, trusted: true, revoked: true },
 ]
 
 export function certCheck(scenarioId) {
@@ -1807,7 +1808,7 @@ export function certCheck(scenarioId) {
     { label: 'Name matches the address bar', ok: s.subject === s.site, note: s.subject === s.site ? `The certificate lists ${s.subject}.` : `The certificate is for ${s.subject}, but you asked for ${s.site}.` },
     { label: 'Today is inside the valid dates', ok: !s.expired, note: s.expired ? 'The valid-to date has passed.' : 'Issued recently and not yet expired.' },
     { label: 'Signature chain reaches a trusted root', ok: s.trusted, note: s.trusted ? `Signed by ${s.issuer}, which chains to a root this device trusts.` : 'Signed by its own key. No trusted authority vouches for it.' },
-    { label: 'Not revoked', ok: !s.revoked, note: 'The CA hasn\'t listed it as revoked.' },
+    { label: 'Not revoked', ok: !s.revoked && s.trusted, note: s.revoked ? 'The CA has revoked it, for example because its private key leaked.' : s.trusted ? 'The CA hasn\'t listed it as revoked.' : 'There is no CA to check revocation with.' },
   ]
   return { scenario: s, checks, trusted: checks.every(c => c.ok) }
 }
@@ -1831,7 +1832,7 @@ function CertCheck() {
         ))}
       </ol>
       <div style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', border: `1px solid ${r.trusted ? 'var(--success)' : 'var(--warning)'}`, color: 'var(--text-primary)', fontSize: '14px', lineHeight: 1.5 }}>
-        {r.trusted ? '🔒 Padlock: the browser trusts the public key and sets up the encrypted session.' : '⚠️ Warning page: "Your connection is not private." The traffic could still be encrypted, but the browser can\'t tell whether it\'s talking to the real server.'}
+        {r.trusted ? '🔒 Padlock: the browser trusts the certificate, and the server proves it holds the matching private key while they agree session keys.' : '⚠️ Warning page: "Your connection is not private." The traffic could still be encrypted, but the browser can\'t tell whether it\'s talking to the real server.'}
       </div>
     </div>
   )
@@ -1848,11 +1849,11 @@ const SEG_ZONES = [
 
 const SEG_RULES = {
   staff: { staff: ['allow', 'Same zone: normal office traffic.'], servers: ['allow', 'Staff need the records, booking, and file servers.'], guest: ['deny', 'No reason for staff PCs to reach visitors\' devices.'], byod: ['deny', 'Personal devices are kept apart from managed PCs.'], iot: ['deny', 'Only the video recorder manages the cameras.'], internet: ['allow', 'Web browsing, through the firewall and web filter.'] },
-  servers: { staff: ['allow', 'Replies and server-started jobs such as software updates.'], servers: ['allow', 'Servers talk to each other (database, backups).'], guest: ['deny', 'Servers never need guest devices.'], byod: ['deny', 'Servers don\'t start connections to personal devices.'], iot: ['limited', 'Only the video recorder, to manage and pull video from the cameras.'], internet: ['limited', 'Only update and backup destinations.'] },
+  servers: { staff: ['limited', 'Only specific management jobs such as software deployment; replies to staff requests are allowed by the stateful firewall.'], servers: ['allow', 'Servers talk to each other (database, backups).'], guest: ['deny', 'Servers never need guest devices.'], byod: ['deny', 'Servers don\'t start connections to personal devices.'], iot: ['limited', 'Only the video recorder, to manage and pull video from the cameras.'], internet: ['limited', 'Only update and backup destinations.'] },
   guest: { staff: ['deny', 'Visitors must never reach internal devices.'], servers: ['deny', 'Visitors must never reach internal servers.'], guest: ['deny', 'Client isolation: guests can\'t see each other.'], byod: ['deny', 'Guest and BYOD are separate zones.'], iot: ['deny', 'Cameras are invisible to guests.'], internet: ['allow', 'Internet only, after the captive portal.'] },
   byod: { staff: ['deny', 'Personal devices don\'t reach staff PCs.'], servers: ['limited', 'Only email and the booking app, through the portal.'], guest: ['deny', 'Separate zones.'], byod: ['deny', 'Client isolation between personal devices.'], iot: ['deny', 'No access to cameras.'], internet: ['allow', 'Internet access.'] },
   iot: { staff: ['deny', 'A compromised camera can\'t reach staff PCs.'], servers: ['limited', 'Only the video recorder, to send video.'], guest: ['deny', 'No reason to reach guests.'], byod: ['deny', 'No reason to reach personal devices.'], iot: ['deny', 'Cameras don\'t need to talk to each other.'], internet: ['limited', 'Only the maker\'s update server, if the cameras need it; otherwise none.'] },
-  internet: { staff: ['deny', 'Unsolicited inbound connections are dropped (replies to staff requests are allowed by the stateful firewall).'], servers: ['limited', 'Only published services such as the booking website, ideally in a screened subnet (chapter 4.3).'], guest: ['deny', 'Unsolicited inbound connections are dropped.'], byod: ['deny', 'Unsolicited inbound connections are dropped.'], iot: ['deny', 'Cameras must never be reachable from the internet.'], internet: ['allow', 'Not Brightwater\'s traffic.'] },
+  internet: { staff: ['deny', 'Unsolicited inbound connections are dropped (replies to staff requests are allowed by the stateful firewall).'], servers: ['limited', 'Only published services such as the booking website, ideally in a screened subnet (chapter 4.3).'], guest: ['deny', 'Unsolicited inbound connections are dropped.'], byod: ['deny', 'Unsolicited inbound connections are dropped.'], iot: ['deny', 'Cameras must never be reachable from the internet.'], internet: ['deny', 'Not Brightwater\'s traffic: it never passes through the clinic.'] },
 }
 
 export function segmentReach(from, to) {
@@ -1871,10 +1872,14 @@ function SegmentRules() {
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
-        <label htmlFor="seg-from" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>From</label>
-        <select id="seg-from" value={from} onChange={e => setFrom(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
-        <label htmlFor="seg-to" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>To</label>
-        <select id="seg-to" value={to} onChange={e => setTo(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+          <label htmlFor="seg-from" style={{ color: 'var(--text-secondary)', fontSize: '13px', width: '36px' }}>From</label>
+          <select id="seg-from" value={from} onChange={e => setFrom(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+          <label htmlFor="seg-to" style={{ color: 'var(--text-secondary)', fontSize: '13px', width: '36px' }}>To</label>
+          <select id="seg-to" value={to} onChange={e => setTo(e.target.value)} style={sel}>{SEG_ZONES.map(z => <option key={z.id} value={z.id}>{z.label}</option>)}</select>
+        </span>
       </div>
       <div aria-live="polite" style={{ border: `2px solid ${color(r.verdict)}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)' }}>
         <div style={{ color: color(r.verdict), fontSize: '15px', fontWeight: 700 }}>{word(r.verdict)}: {zoneLabel(from)} → {zoneLabel(to)}</div>

@@ -8,17 +8,17 @@ const GLOSSARY = {
     does: `Gives everyone a shared vocabulary. Saying "layer 2" or "layer 3" pinpoints where a device, protocol, or problem lives.`,
     example: `"The cabling is fine, it's a layer 3 problem" tells a teammate to look at IP addressing or routing, not cables.`,
   },
-  tcpip: {
-    term: 'TCP/IP model and suite',
-    def: `The four-layer model and the family of protocols (IP, TCP, UDP, and many more) that the internet actually runs on.`,
-    does: `Describes the real protocols in use. The OSI model is the language people use to talk about them.`,
-    example: `Your phone runs a TCP/IP stack. Nobody installs "OSI".`,
-  },
   pdu: {
     term: 'PDU (protocol data unit)',
     def: `The name for a chunk of data at a particular layer.`,
     does: `Lets you say exactly which wrapper you mean: bits (layer 1), frame (2), packet (3), segment or datagram (4), data (5–7).`,
     example: `"The switch dropped the frame" and "the router dropped the packet" describe failures at different layers.`,
+  },
+  tcpip: {
+    term: 'TCP/IP model and suite',
+    def: `The four-layer model and the family of protocols (IP, TCP, UDP, and many more) that the internet actually runs on.`,
+    does: `Describes the real protocols in use. The OSI model is the language people use to talk about them.`,
+    example: `Your phone runs a TCP/IP stack. Nobody installs "OSI".`,
   },
   encapsulation: {
     term: 'Encapsulation',
@@ -878,12 +878,6 @@ const GLOSSARY = {
     does: `Lets one account and password work across many systems, and decides who may access what. Applications query it with LDAP.`,
     example: `Staff sign into any clinic PC with the same username and password.`,
   },
-  ldap: {
-    term: 'LDAP (Lightweight Directory Access Protocol)',
-    def: `The protocol for querying and updating a directory such as Active Directory, on TCP 389.`,
-    does: `Answers questions like "does this user exist, and which groups is she in?" Plain LDAP is not encrypted.`,
-    example: `An app asks the directory whether a nurse belongs to the Nurses group before showing her screens.`,
-  },
   ldaps: {
     term: 'LDAPS (LDAP over SSL/TLS)',
     def: `LDAP inside an encrypted TLS connection, on TCP 636.`,
@@ -1694,12 +1688,6 @@ const GLOSSARY = {
     does: `Blocks a device until a central server approves its login. Roles: supplicant (device), authenticator (AP or switch), authentication server (RADIUS).`,
     example: `A nurse's laptop joins the staff Wi-Fi with the nurse's own directory username and password.`,
   },
-  radius: {
-    term: 'RADIUS',
-    def: `A protocol and server that checks login credentials for network access (authentication on UDP 1812, accounting on 1813).`,
-    does: `Acts as the authentication server in 802.1X, often checking users against a directory such as Active Directory, and can assign a VLAN per user.`,
-    example: `The controller forwards each staff login to the RADIUS server, which replies accept or reject.`,
-  },
   eap: {
     term: 'EAP (Extensible Authentication Protocol)',
     def: `The framework that carries the login conversation in 802.1X, with methods such as PEAP (server certificate only; password login inside a TLS tunnel) and EAP-TLS (certificates on both sides).`,
@@ -1790,7 +1778,7 @@ const GLOSSARY = {
     does: `Bridges short outages until a generator starts or systems shut down cleanly. Types: standby, line-interactive, and online (double conversion).`,
     example: `A 1,000 VA line-interactive UPS keeps IDF-2's switch running for about 15 minutes.`,
   },
-  pdu: {
+  'power-pdu': {
     term: 'PDU (power distribution unit)',
     def: `A rack-mounted strip of outlets that distributes power from one input to the devices in a rack.`,
     does: `Feeds the rack; metered and monitored PDUs show the load, and switched PDUs can turn outlets on and off remotely. Two PDUs on separate circuits give A and B feeds.`,
@@ -2412,7 +2400,7 @@ const GLOSSARY = {
     term: `Identity and access management (IAM)`,
     def: `The processes and systems that decide who someone is and what they may do.`,
     does: `Covers authentication, authorization, and accounting (AAA), account creation and removal, and access reviews.`,
-    example: `When a vet joins, IAM adds her account to the Vet role; when she leaves, one change removes all her access.`,
+    example: `When a vet joins, IAM adds her account to the Vet role; when she leaves, one change stops her signing in anywhere.`,
   },
   mfa: {
     term: `Multifactor authentication (MFA)`,
@@ -2429,13 +2417,13 @@ const GLOSSARY = {
   radius: {
     term: `RADIUS`,
     def: `Remote Authentication Dial-In User Service: a protocol that lets devices check logins against a central server, on UDP 1812 (authentication) and 1813 (accounting).`,
-    does: `Controls network access such as 802.1X Wi-Fi and VPN logins; encrypts only the password field.`,
+    does: `Controls network access such as 802.1X Wi-Fi and VPN logins, often checking users against a directory, and can assign a VLAN per user; encrypts only the password field.`,
     example: `The wireless controller sends each staff login to AuthServer by RADIUS.`,
   },
   'tacacs-plus': {
     term: `TACACS+`,
     def: `Terminal Access Controller Access-Control System Plus: a central AAA protocol for administrator logins to network devices, on TCP 49.`,
-    does: `Encrypts the whole message and handles authentication, authorization, and accounting separately, so it can approve and log each command.`,
+    does: `Encrypts the whole message body and handles authentication, authorization, and accounting separately, so it can approve and log each command.`,
     example: `EdgeR checks every admin login against the TACACS+ server instead of a local account.`,
   },
   ldap: {
@@ -2447,7 +2435,7 @@ const GLOSSARY = {
   sso: {
     term: `Single sign-on (SSO)`,
     def: `Signing in once to a trusted identity provider and then reaching many applications without signing in again.`,
-    does: `Replaces many passwords with one strong login plus MFA, and lets one account change remove access everywhere.`,
+    does: `Replaces many passwords with one strong login plus MFA, and lets one account change stop sign-ins everywhere.`,
     example: `A vet signs in at 8 a.m. and opens booking, records, and email without another password prompt.`,
   },
   saml: {
@@ -2494,7 +2482,7 @@ const GLOSSARY = {
   },
   'data-locality': {
     term: `Data locality`,
-    def: `Rules about where data is physically stored and processed (also called data residency or sovereignty).`,
+    def: `Rules about where data is physically stored and processed; closely related to data residency (where it's stored) and data sovereignty (whose laws apply to it).`,
     does: `Restricts which countries or cloud regions data may live in or move to.`,
     example: `Brightwater's cloud backups are kept in a region inside the country to meet its records rules.`,
   },

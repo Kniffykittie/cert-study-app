@@ -242,7 +242,7 @@ const ch_2_4 = {
       id: 'power',
       heading: 'PDUs, power load, and voltage',
       blocks: [
-        { type: 'p', text: `**What a [[pdu|PDU]] is.** A power distribution unit is a rack-mounted strip of outlets that feeds power to every device in the rack, from one larger input cable. It looks like a heavy-duty power strip, but rack PDUs come in grades:` },
+        { type: 'p', text: `**What a [[power-pdu|PDU]] is.** A power distribution unit is a rack-mounted strip of outlets that feeds power to every device in the rack, from one larger input cable. It looks like a heavy-duty power strip, but rack PDUs come in grades:` },
         { type: 'table', title: 'PDU types', head: ['Type', 'Adds', 'Why you\'d pay for it'], rows: [
           ['Basic', 'Outlets only', 'Cheapest; fine for a small closet'],
           ['Metered', 'A display of the total current', 'See how close the circuit is to its limit before adding equipment'],
@@ -437,7 +437,7 @@ const ch_2_4 = {
     'Both power supplies on one PDU doesn\'t protect against losing that PDU.',
     'Horizontal copper is limited to 90 m in the walls, not 100 m.',
   ],
-  keyTerms: ['mdf', 'idf', 'demarc', 'rack-unit', 'patch-panel', 'fiber-panel', 'hot-cold-aisle', 'port-side-airflow', 'ups', 'pdu', 'power-load', 'esd', 'pre-action', 'clean-agent'],
+  keyTerms: ['mdf', 'idf', 'demarc', 'rack-unit', 'patch-panel', 'fiber-panel', 'hot-cold-aisle', 'port-side-airflow', 'ups', 'power-pdu', 'power-load', 'esd', 'pre-action', 'clean-agent'],
 }
 
 export default ch_2_4

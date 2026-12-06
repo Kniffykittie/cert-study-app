@@ -14,7 +14,7 @@ const ch_4_1 = {
       heading: 'What security protects, and the words for what goes wrong',
       blocks: [
         { type: 'p', text: `Domain 3 kept Brightwater's network running. Domain 4 keeps it **safe**. Before any tool or setting, you need the vocabulary security people use, because every exam question in this domain (and every security meeting at work) is phrased in it.` },
-        { type: 'p', text: `**The [[cia-triad|CIA triad]]** names the three things security protects. Every control you will meet protects at least one of them:` },
+        { type: 'p', text: `**The [[cia-triad|CIA triad]]** names the three things security protects. Every **control** you will meet (any safeguard: a setting, a lock, a rule, or a process) protects at least one of them:` },
         { type: 'table', title: 'The CIA triad', head: ['Goal', 'Means', 'At Brightwater', 'Broken by'], rows: [
           ['**Confidentiality**', 'Only the right people can read the data', 'Patient records are seen only by staff who treat the animal', 'A stolen laptop, an eavesdropper on Wi-Fi, a password shared on a sticky note'],
           ['**Integrity**', 'Data isn\'t changed without anyone noticing', 'A dosage in a record is exactly what the vet typed', 'An attacker editing a record, a file corrupted in transit'],
@@ -29,9 +29,16 @@ const ch_4_1 = {
           `**[[risk]]** is how much it matters: the **likelihood** that a threat uses a vulnerability, multiplied by the **impact** if it does. Risk is what managers decide about; the other three are facts.`,
         ] },
         { type: 'example', title: 'Worked example: one problem, four words', blocks: [
-          { type: 'p', text: `The waiting-room PC still has the vendor's default admin password. That's the **vulnerability**. Anyone in the waiting room (a curious client, a thief) is a **threat**. Typing the published default password is the **exploit**. The **risk** is fairly high: the likelihood is real (the PC is in a public room and default passwords are listed online) and the impact is serious (that PC can reach the booking system). Changing the password removes the vulnerability, which lowers the risk without changing the threat at all.` },
+          { type: 'p', text: `The waiting-room PC still has the vendor's default admin password. That's the **vulnerability**. Anyone in the waiting room (a curious client, a thief) is a **threat**. Typing the published default password is the **exploit**. The **risk** is fairly high: the likelihood is real (the PC is in a public room and default passwords are listed online) and the impact is serious (that PC can reach the booking system). On a simple 1–5 scale for each, likelihood 4 × impact 4 = 16 out of 25: high enough to fix this week. Changing the password removes the vulnerability, which lowers the risk without changing the threat at all.` },
         ] },
-        { type: 'p', text: `**What you can do about a risk.** Organisations choose one of four responses: **reduce** it (fix the weakness, add a control), **transfer** it (buy insurance, outsource), **avoid** it (stop doing the risky thing), or **accept** it (document that the cost of fixing is higher than the harm). Security work is mostly reducing risks to a level the business has agreed to accept.` },
+        { type: 'p', text: `**What you can do about a risk.** Organisations choose one of four responses. Here they are applied to the waiting-room PC:` },
+        { type: 'list', items: [
+          `**Reduce** it: change the password and remove the PC's access to the booking system (fix the weakness or add a control).`,
+          `**Transfer** it: buy cyber insurance, or pay a managed IT company that takes contractual responsibility for securing the PC. Someone else carries the cost if it goes wrong.`,
+          `**Avoid** it: remove the PC from the waiting room altogether.`,
+          `**Accept** it: decide the cost of fixing is higher than the likely harm, and write that decision down.`,
+        ] },
+        { type: 'p', text: `Security work is mostly reducing risks to a level the business has agreed to accept.` },
         { type: 'recap', items: [
           `CIA: confidentiality (only the right people read it), integrity (it isn't changed unnoticed), availability (it's there when needed).`,
           `Vulnerability = weakness; threat = who or what could cause harm; exploit = the method that uses the weakness; risk = likelihood × impact.`,
@@ -43,7 +50,7 @@ const ch_4_1 = {
       id: 'encryption',
       heading: 'Encryption: data in transit and data at rest',
       blocks: [
-        { type: 'p', text: `**Encryption** scrambles data with a mathematical recipe and a **key** (a long secret number) so that only someone with the right key can turn it back into readable form. It's the main tool for confidentiality, and with a check value added it also protects integrity.` },
+        { type: 'p', text: `**Encryption** scrambles data with a mathematical recipe and a **key** (a long secret number) so that only someone with the right key can turn it back into readable form. It's the main tool for confidentiality, and combined with a hash (explained below) it also protects integrity.` },
         { type: 'p', text: `**Two kinds of encryption you need to tell apart:**` },
         { type: 'table', title: 'Symmetric vs asymmetric encryption', head: ['', 'Symmetric', 'Asymmetric (public key)'], rows: [
           ['Keys', 'One shared secret key locks and unlocks', 'A key pair: a public key anyone may have, and a private key only the owner keeps'],
@@ -51,6 +58,7 @@ const ch_4_1 = {
           ['Problem it has', 'How do two strangers share the secret key safely?', 'Slow, and you must be sure a public key really belongs to who it claims (the next page)'],
           ['Examples', 'AES (used by WPA2/WPA3, IPsec, TLS for the data)', 'RSA, elliptic curve (used by TLS and SSH to agree keys and prove identity)'],
         ] },
+        { type: 'p', text: `**How a key pair works.** The two keys are a matched set: what one locks, only the other can unlock. Anyone may lock a message with your **public** key, but only your **private** key opens it, so strangers can send you secrets without ever meeting. **Signing** runs the other way: you lock a fingerprint of a message with your private key, and anyone can check it with your public key, which proves the message came from you and wasn't changed. That's how two strangers solve the key-sharing problem in the table: browser and server run a key exchange that produces a fresh shared key, and the server signs its part with its private key, so the browser can check with the server's public key that it's talking to the real server. (Older TLS versions instead locked the new key with the server's public key; either way, the asymmetric keys protect the setup.)` },
         { type: 'p', text: `Real protocols use both: asymmetric keys to agree a fresh symmetric key, then fast symmetric encryption for everything after. That's exactly what happened in chapter 3.5's IPsec tunnel (IKE agrees keys, ESP encrypts) and every time a browser opens an HTTPS page.` },
         { type: 'p', text: `**[[data-in-transit|Data in transit]]** is data moving across a network. It's exposed to anyone who can capture packets on the path (chapter 3.2 showed how easy a capture is). Protect it with encrypted protocols:` },
         { type: 'table', title: 'Plain-text protocols and their encrypted replacements', head: ['Job', 'Plain text (avoid)', 'Encrypted'], rows: [
@@ -69,10 +77,10 @@ const ch_4_1 = {
           `**Encrypted backups**, so a lost backup drive or a copy in the cloud can't be read.`,
           `**Hashed passwords** on network devices: \`enable secret\` and \`username … secret\` store a one-way hash (a fingerprint that can't be turned back into the password), never the password itself.`,
         ] },
-        { type: 'note', text: `**Hashing isn't encryption.** Encryption can be reversed with the key; a hash can't be reversed at all. That's why devices store password hashes: at login they hash what you type and compare fingerprints. Cisco's old \`service password-encryption\` (type 7) is neither: it's a weak, reversible scramble that only stops someone reading a password over your shoulder.` },
+        { type: 'note', text: `**Hashing isn't encryption.** A **hash** turns any data into a short fixed-length fingerprint. The same input always gives the same fingerprint, and changing even one character gives a completely different one, so comparing hashes shows whether a file was changed: that's how hashing protects **integrity** (chapter 3.1 checked software images this way). Encryption can be reversed with the key; a hash can't be reversed at all. That's why devices store password hashes: at login they hash what you type and compare fingerprints. Cisco's old \`service password-encryption\` (type 7) is neither: it's a weak, reversible scramble that only stops someone reading a password over your shoulder.` },
         { type: 'p', text: `**The key is everything.** Strong encryption with a key taped to the monitor protects nothing. Keys must be generated randomly, stored securely, rotated, and revoked when someone leaves. Chapter 4.3 covers key management in depth.` },
         { type: 'example', title: 'Worked example: the TFTP backup', blocks: [
-          { type: 'p', text: `In chapter 3.1, Brightwater started saving every switch configuration to MonitorServer by TFTP. Check both states. **In transit:** TFTP sends the file in plain text, so anyone capturing on VLAN 10 sees the whole configuration, including the SNMP community and any type 7 passwords. Fix: use SCP or SFTP where the device supports it, or run backups only across the management network. **At rest:** the files sit unencrypted on MonitorServer's disk. Fix: store them in an encrypted folder and restrict who can open it. The device hashes protect the enable secret even in a stolen backup; the type 7 passwords don't.` },
+          { type: 'p', text: `In chapter 3.1, Brightwater started saving every switch configuration to MonitorServer by TFTP. Check both states. **In transit:** TFTP sends the file in plain text, so anyone capturing on VLAN 10 sees the whole configuration, including the SNMP community and any type 7 passwords. Fix: use SFTP or SCP (file copy over SSH) where the device supports it, or run backups only across the management network. **At rest:** the files sit unencrypted on MonitorServer's disk. Fix: store them in an encrypted folder and restrict who can open it. The hashed enable secret is far safer than the type 7 passwords in a stolen backup, but a weak password can still be cracked offline from an old type 5 (MD5) hash, so prefer type 9 (scrypt) or 8 (PBKDF2), for example \`enable algorithm-type scrypt secret …\`.` },
         ] },
         { type: 'recap', items: [
           `Symmetric encryption (one shared key, fast) carries the data; asymmetric (public/private key pair, slow) swaps keys and proves identity.`,
@@ -91,7 +99,7 @@ const ch_4_1 = {
           `The **subject**: who it belongs to (for a website, its DNS names, such as booking.brightwater.example).`,
           `The subject's **public key**.`,
           `The **issuer**: the certificate authority that vouched for it.`,
-          `**Valid from / to** dates (public website certificates now last about a year or less).`,
+          `**Valid from / to** dates (public website certificates are now limited to about 200 days, and that limit keeps shrinking).`,
           `The issuer's **digital signature**: a value only the issuer's private key could have produced, which anyone can check with the issuer's public key.`,
         ] },
         { type: 'p', text: `**[[pki|Public key infrastructure (PKI)]]** is the whole system that makes certificates trustworthy: the authorities, the rules, and the lists. Its main parts:` },
@@ -100,7 +108,7 @@ const ch_4_1 = {
           ['**Root CA**', 'The top authority. Its own certificate is pre-installed in operating systems and browsers as a "trusted root". Usually kept offline'],
           ['**Intermediate CA**', 'Signed by the root; does the day-to-day signing, so the root\'s private key stays locked away'],
           ['**Certificate signing request (CSR)**', 'What a server sends to the CA: its name and public key (never its private key)'],
-          ['**Revocation (CRL, OCSP)**', 'How a CA announces that a certificate must no longer be trusted, for example after its private key leaked'],
+          ['**Revocation (CRL, OCSP)**', 'How a CA announces that a certificate must no longer be trusted, for example after its private key leaked. A certificate revocation list (CRL) is a published list of cancelled certificates; the Online Certificate Status Protocol (OCSP) lets a browser ask the CA about one certificate'],
         ] },
         { type: 'p', text: `**How a browser checks a certificate, step by step** (the **chain of trust**):` },
         { type: 'steps', items: [
@@ -109,7 +117,7 @@ const ch_4_1 = {
           `It checks the dates: is today inside the valid period?`,
           `It checks the signature with the intermediate's public key, then the intermediate's signature with the root's public key, until it reaches a root it already trusts.`,
           `It checks the certificate hasn't been revoked.`,
-          `Only if every check passes does it show the padlock and use the server's public key to set up the encrypted session.`,
+          `Only if every check passes does it show the padlock, and it uses the server's public key to confirm the server really holds the private key while the two agree session keys.`,
         ] },
         { type: 'diagram', name: 'cert-check' },
         { type: 'p', text: `**[[self-signed-cert|Self-signed certificates]].** A self-signed certificate is signed by its own private key instead of a CA. It encrypts traffic just as well, but nothing outside vouches for it, so browsers show a warning such as "Your connection is not private". Network devices create one automatically for their HTTPS management page (chapter 3.5's \`ip http secure-server\` does this on Cisco).` },
@@ -118,10 +126,11 @@ const ch_4_1 = {
           ['Internal (private) CA', 'Only devices you\'ve told to trust your own root, for example company laptops', 'Internal sites, device management pages, Wi-Fi 802.1X (EAP-TLS), VPN logins'],
           ['Self-signed', 'Nobody, until each user accepts it', 'Labs, a device\'s first boot; avoid in production'],
         ] },
-        { type: 'note', text: `**Why the warning matters.** If staff get used to clicking "Accept the risk and continue" on self-signed management pages, they will click it the day an attacker sits in the middle with a fake certificate. Replacing self-signed certificates with ones from an internal CA removes the habit.` },
+        { type: 'note', text: `**Why the warning matters.** If staff get used to clicking "Accept the risk and continue" on self-signed management pages, they will click it the day an attacker places themselves between staff and the device (an on-path attack, chapter 4.2) with a fake certificate. The fake produces exactly the same warning, so staff can't tell the two apart. Replacing self-signed certificates with ones from an internal CA removes the habit.` },
         { type: 'analogy', text: `A certificate works like a passport.` },
         { type: 'table', title: 'The passport, mapped', head: ['Passport', 'Certificate'], rows: [
           ['Your name and photo', 'The subject name and public key'],
+          ['The guard checks your face matches the photo', 'The server proves it holds the private key that matches the certificate\'s public key, so a copied certificate is useless to anyone else'],
           ['Issued by a government that checked your identity', 'Signed by a CA that checked you control the name'],
           ['Border staff trust the government, so they trust the passport', 'Browsers trust the root, so they trust certificates it vouches for'],
           ['Expiry date; reported stolen = cancelled', 'Valid-to date; revocation'],
@@ -148,18 +157,18 @@ const ch_4_1 = {
         { type: 'p', text: `**Authentication factors.** Proof comes in different kinds, called factors:` },
         { type: 'table', title: 'Authentication factors', head: ['Factor', 'Examples', 'Weakness'], rows: [
           ['Something you **know**', 'Password, PIN', 'Guessed, phished, reused on other sites'],
-          ['Something you **have**', 'Phone app code, hardware security key, smart card', 'Lost or stolen'],
+          ['Something you **have**', 'Phone app code or push approval, hardware security key, smart card', 'Lost or stolen'],
           ['Something you **are**', 'Fingerprint, face', 'Can\'t be changed if copied'],
           ['**Somewhere** you are', 'Your location (the geofencing page)', 'Spoofed with a VPN or fake GPS'],
         ] },
         { type: 'p', text: `**[[mfa|Multifactor authentication (MFA)]]** requires two or more **different** factors. A password plus a code from a phone app is MFA. A password plus a second password is not: both are something you know, so one phishing email steals both. MFA matters because stolen passwords are the most common way in; with MFA, a stolen password alone isn't enough.` },
         { type: 'p', text: `**[[time-based-auth|Time-based authentication]]** turns up in two forms, and the exam can mean either:` },
         { type: 'list', items: [
-          `**Time-based one-time passwords (TOTP).** An authenticator app and the server share a secret seed. Every 30 seconds both combine the seed with the current time to produce the same six-digit code. A code is useless a minute later, so a shoulder-surfed code expires before it can be reused. This only works if both clocks agree, one more reason chapter 3.4's NTP matters.`,
+          `**Time-based one-time passwords (TOTP).** An authenticator app and the server share a secret seed, copied once at setup (usually by scanning a QR code). Every 30 seconds both combine the seed with the current time to produce the same six-digit code. Each code is valid only briefly (one 30-second step, plus a small allowance for clock drift), and a well-built server refuses a code that has already been used, so a shoulder-surfed code is worthless almost at once. This only works if both clocks agree, one more reason chapter 3.4's NTP matters.`,
           `**Time-of-day restrictions.** An account may log in only during certain hours: reception staff 7 a.m. to 7 p.m., a contractor only during the agreed maintenance window. A login at 3 a.m. is refused, and it's also a useful alert.`,
         ] },
         { type: 'example', title: 'Worked example: the phished password', blocks: [
-          { type: 'p', text: `A vet receives a convincing "your mailbox is full" email and types her password into a fake page. Without MFA, the attacker logs in to webmail and the VPN that afternoon. With MFA, the attacker has the password but not her phone, so both logins stop at the code prompt, and the failed attempts appear in the logs. One caution: if her phone receives a push prompt she didn't start, she must deny it. Attackers send repeated prompts hoping someone taps Approve ("MFA fatigue").` },
+          { type: 'p', text: `A vet receives a convincing "your mailbox is full" email and types her password into a fake page. Without MFA, the attacker logs in to webmail and the VPN that afternoon. With MFA, the attacker has the password but not her phone, so both logins stop at the code prompt, and the failed attempts appear in the logs. One caution: if her phone receives a push prompt she didn't start, she must deny it. Attackers send repeated prompts hoping someone taps Approve ("MFA fatigue"). A better-built fake page can also ask for her code and use it instantly; **phishing-resistant MFA** (FIDO2 security keys and passkeys, which only work with the real site) stops that.` },
         ] },
         { type: 'recap', items: [
           `AAA: authentication (who), authorization (what), accounting (what you did).`,
@@ -176,25 +185,25 @@ const ch_4_1 = {
         { type: 'p', text: `**[[radius|RADIUS]]** (Remote Authentication Dial-In User Service) is the all-rounder. A device (called the RADIUS client, even though it's a switch or access point) sends the user's credentials to the RADIUS server and gets back accept or reject, plus optional settings such as a VLAN to put the user in.` },
         { type: 'steps', items: [
           `A vet's laptop joins the staff Wi-Fi with 802.1X (chapter 2.3). The controller is the RADIUS client.`,
-          `The controller sends an Access-Request to the RADIUS server on UDP 1812. The two share a **secret key**, set on both sides, which protects the password field.`,
-          `The server checks the user (often against Active Directory through LDAP) and answers Access-Accept, perhaps with "put this user in VLAN 10", or Access-Reject.`,
+          `The controller sends an Access-Request to the RADIUS server on UDP 1812, carrying the 802.1X (EAP) login over several request and challenge messages. The two share a **secret key**, set on both sides, which proves the messages are genuine; for a plain username-and-password login (a VPN, a device login) it also hides the password field.`,
+          `The server checks the user, often against the company's user directory, such as Microsoft [[active-directory|Active Directory]], using LDAP (explained below), and answers Access-Accept, perhaps with "put this user in VLAN 10", or Access-Reject.`,
           `The controller lets the laptop on and sends accounting records (start, stop, data used) on UDP 1813.`,
         ] },
         { type: 'p', text: `**[[tacacs-plus|TACACS+]]** (Terminal Access Controller Access-Control System Plus) was built by Cisco for **device administration**: logging in to switches and routers. It differs from RADIUS in three ways that matter:` },
         { type: 'table', title: 'RADIUS vs TACACS+', head: ['', 'RADIUS', 'TACACS+'], rows: [
-          ['Transport', 'UDP 1812 (authentication), 1813 (accounting)', 'TCP 49'],
+          ['Transport', 'UDP 1812 (authentication), 1813 (accounting); older equipment, and Cisco IOS by default, uses 1645/1646', 'TCP 49'],
           ['What is encrypted', 'Only the password field', 'The whole message body'],
           ['AAA handling', 'Authentication and authorization combined in one reply', 'Authentication, authorization, and accounting handled separately'],
           ['Command authorization', 'Not designed for it', 'Can approve or refuse **each command** an admin types, and log it'],
           ['Typical use', 'Network access: Wi-Fi 802.1X, VPN logins, wired port authentication', 'Admin logins to network devices'],
           ['Standard', 'Open standard; every vendor', 'Started at Cisco, now published openly; widely supported'],
         ] },
-        { type: 'p', text: `A simple way to remember it: **RADIUS lets users onto the network; TACACS+ lets administrators into the devices.** Many organisations run both, often on the same server.` },
-        { type: 'p', text: `**[[ldap|LDAP]]** (Lightweight Directory Access Protocol) is different: it isn't a login protocol for network devices, it's how programs **look things up in a directory**: users, groups, email addresses, which group someone belongs to. Microsoft Active Directory speaks LDAP. A RADIUS server, a VPN, or a web application uses LDAP to ask the directory "is this password right for this user, and which groups is she in?" Plain LDAP uses TCP 389; **LDAPS** (LDAP over TLS) uses TCP 636 and should be used whenever passwords are checked.` },
-        { type: 'note', text: `**Always keep a way in.** When devices log in through a central server, configure a local fallback account for when the server can't be reached (Cisco: \`aaa authentication login default group tacacs+ local\`). The local account is used only if the server doesn't answer, not if it says "wrong password". Keep that account's password in a sealed envelope or password vault.` },
+        { type: 'p', text: `Why the separation matters: because TACACS+ handles authorization on its own, a router can ask the server "may dana run this command?" every time she presses Enter, which is what makes per-command control possible. A simple way to remember the split: **RADIUS lets users onto the network; TACACS+ lets administrators into the devices.** Many organisations run both, often on the same server.` },
+        { type: 'p', text: `**[[ldap|LDAP]]** (Lightweight Directory Access Protocol) is different: it isn't a login protocol for network devices, it's how programs **look things up in a directory**: users, groups, email addresses, which group someone belongs to. Microsoft Active Directory speaks LDAP. A RADIUS server, a VPN, or a web application uses LDAP to ask the directory "is this password right for this user, and which groups is she in?" Plain LDAP uses TCP 389; **LDAPS** (LDAP over TLS) uses TCP 636. Whenever passwords are checked, use LDAPS (or StartTLS, which upgrades a 389 connection to TLS).` },
+        { type: 'note', text: `**Always keep a way in.** When devices log in through a central server, configure a local fallback account for when the server can't be reached. On Cisco, \`aaa authentication login default group tacacs+ local\` means "for logins, try the TACACS+ servers first, then the local accounts". The local account is used only if the server doesn't answer, not if it says "wrong password". Keep that account's password in a sealed envelope or password vault.` },
         { type: 'recap', items: [
           `RADIUS (UDP 1812/1813, encrypts the password only) mostly controls network access such as Wi-Fi and VPNs.`,
-          `TACACS+ (TCP 49, encrypts everything, per-command authorization) mostly controls admin logins to devices.`,
+          `TACACS+ (TCP 49, encrypts the whole message body, per-command authorization) mostly controls admin logins to devices.`,
           `LDAP (389, LDAPS 636) looks users and groups up in a directory such as Active Directory; keep a local fallback login on every device.`,
         ] },
       ],
@@ -212,12 +221,12 @@ const ch_4_1 = {
         { type: 'p', text: `**[[saml|SAML]]** (Security Assertion Markup Language) is a common standard for passing the login result between them, especially for web applications. It works through the user's browser:` },
         { type: 'steps', items: [
           `A vet opens the booking system. It has no session for her, so it redirects her browser to the IdP.`,
-          `The IdP asks for her password and MFA code (or sees she's already signed in today and skips this).`,
-          `The IdP creates a **SAML assertion**: an XML statement saying "this is dana@brightwater.example, in the group Vets, authenticated at 08:02", **digitally signed** with the IdP's private key.`,
+          `The IdP asks for her password and MFA code. If she already signed in today, the IdP recognises the session (a cookie her browser holds) and skips this; that remembered session is what makes it single sign-on.`,
+          `The IdP creates a **SAML assertion**: an XML (a tagged text format) statement saying "this is patel@brightwater.example, in the group Vets, authenticated at 08:02", **digitally signed** with the IdP's private key.`,
           `Her browser carries the assertion back to the booking system.`,
           `The booking system checks the signature with the IdP's public key (set up in advance, when the two were connected). If it's valid and fresh, she's in.`,
         ] },
-        { type: 'p', text: `Notice what never happens: the booking system never sees her password. That's the security win. The application can't leak a password it never had, and disabling her one IdP account cuts off every application at once.` },
+        { type: 'p', text: `Notice what never happens: the booking system never sees her password. That's the security win. The application can't leak a password it never had, and disabling her one IdP account stops her signing in to any of them (sessions already open end when they time out, or at once if the applications support single logout).` },
         { type: 'table', title: 'SSO: the trade-off', head: ['Benefits', 'Risks and how they\'re handled'], rows: [
           ['One strong password plus MFA instead of many weak ones', 'One stolen login opens everything: so MFA on the IdP is essential'],
           ['Leavers are removed in one place', 'If the IdP is down, nobody can sign in anywhere: it needs high availability'],
@@ -246,7 +255,7 @@ const ch_4_1 = {
         ] },
         { type: 'p', text: `**[[rbac|Role-based access control (RBAC)]]** is how least privilege is managed at scale. Instead of granting permissions to each person, you define **roles** that match jobs, give each role its permissions, and put people into roles:` },
         { type: 'table', title: 'Brightwater\'s roles', head: ['Role', 'Members', 'Network devices', 'Applications'], rows: [
-          ['Network admin', 'Dana, you', 'Full configuration (privilege 15) via TACACS+', 'Admin consoles for the controller and monitoring'],
+          ['Network admin', 'Dana, you', 'Full configuration (privilege 15, Cisco\'s top admin level) via TACACS+', 'Admin consoles for the controller and monitoring'],
           ['Help desk', 'Front-office IT helper', 'Read-only show commands', 'Reset user passwords, view monitoring'],
           ['Vet', 'All vets', 'None', 'Records (read/write), booking'],
           ['Reception', 'Front desk', 'None', 'Booking, payments; records read-only'],
@@ -267,11 +276,14 @@ const ch_4_1 = {
       blocks: [
         { type: 'p', text: `**[[geofencing|Geofencing]]** draws a virtual boundary on a map and makes a security decision based on whether a device is inside it. Location comes from GPS on phones, from which Wi-Fi networks are nearby, or from the IP address a request arrives from (the country or region it's registered to).` },
         { type: 'list', items: [
-          `**Conditional access:** the records application allows logins only from inside the country (or asks for extra MFA from anywhere else). A login attempt from abroad is blocked and raises an alert.`,
+          `**Conditional access** (login rules that check conditions such as location or device before allowing access): the records application allows logins only from inside the country (or asks for extra MFA from anywhere else). A login attempt from abroad is blocked and raises an alert.`,
           `**Mobile device management (MDM):** a clinic tablet locks itself or disables its camera when it leaves the clinic grounds; a lost phone reports where it is.`,
           `**Physical areas:** a badge works only on the site where the person works.`,
         ] },
         { type: 'p', text: `Geofencing is a **useful extra signal, not proof**. IP location can be wrong, and a VPN or fake GPS can make a device appear somewhere else. Combine it with MFA, never use it instead.` },
+        { type: 'example', title: 'Worked example: the login from abroad', blocks: [
+          { type: 'p', text: `At 2 a.m. the records application sees a login for Dr. Patel from an address registered in another continent. The password is correct. Conditional access blocks it because the location is outside the allowed country, and an alert goes to Dana. Dr. Patel is asleep at home, so the password has been stolen: Dana resets it and checks the account's recent activity. If Dr. Patel were really travelling, she would have registered the trip, and the rule would have asked for MFA instead of blocking.` },
+        ] },
         { type: 'p', text: `**Physical security.** Every network control assumes nobody can simply pick up the equipment. Someone with a console cable and five minutes can reset a switch's passwords (chapter 2.4's password recovery); someone who walks out with a backup drive has your data at rest. The objective names two controls:` },
         { type: 'table', title: 'Physical controls', head: ['Control', 'Types', 'What it does well', 'Watch out for'], rows: [
           ['**Locks**', 'Key locks, keypad/PIN, badge (smart card) readers, biometric readers; locking rack cabinets; cable locks for laptops', 'Prevent access; badge systems also log who opened which door and when', 'Shared PINs, propped doors, keys never collected from leavers'],
@@ -290,7 +302,7 @@ const ch_4_1 = {
       heading: 'Deception: honeypots and honeynets',
       blocks: [
         { type: 'p', text: `Most security tools try to keep attackers out. **Deception technologies** do the opposite: they put something attractive in the attacker's path and watch what happens.` },
-        { type: 'p', text: `A **[[honeypot]]** is a fake system that looks valuable but has no real job: a server named "finance-backup" with an open file share, or a fake admin login page. Because no legitimate user or system ever needs it, **any connection to it is suspicious**. That makes honeypots unusually reliable alarms: they have almost no false positives (chapter 3.2's alert fatigue problem).` },
+        { type: 'p', text: `A **[[honeypot]]** is a fake system that looks valuable but has no real job: a server named "finance-backup" with an open file share, or a fake admin login page. Because no legitimate user or system ever needs it, **any connection to it is suspicious**. That makes honeypots unusually reliable alarms: they have almost no **false positives** (alerts when nothing bad happened: chapter 3.2's alert fatigue problem).` },
         { type: 'p', text: `A **[[honeynet]]** is a whole network of honeypots: fake servers, workstations, and even fake network devices, often with realistic-looking traffic between them, so an attacker can wander around while defenders record every step.` },
         { type: 'table', title: 'What deception gives you', head: ['Benefit', 'How'], rows: [
           ['Early warning', 'An attacker who has got inside and is exploring touches the decoy before reaching anything real'],
@@ -306,7 +318,7 @@ const ch_4_1 = {
         ] },
         { type: 'p', text: `Related ideas use the same logic on a smaller scale: **honeytokens** (a fake admin account or a fake record that should never be used, so any use is an alarm) and **honeyfiles** (a document called "passwords.xlsx" that alerts when opened).` },
         { type: 'example', title: 'Worked example: the decoy file server', blocks: [
-          { type: 'p', text: `Dana sets up a small server in its own VLAN, named "records-archive", with a file share full of meaningless documents, and sends its logs to the monitoring server. Nobody at Brightwater has any reason to touch it. Six months later it logs a scan of every port, then a login attempt with the username "admin" from the reception PC. Nobody at reception scans servers, so that's either malware or a person who shouldn't be there. The decoy gave the warning before anything real was reached.` },
+          { type: 'p', text: `Dana sets up a small server in its own VLAN, named "records-archive", with a file share full of meaningless documents, and sends its logs to the monitoring server. Nobody at Brightwater has any reason to touch it. Six months later it logs a scan of every port, then a login attempt with the username "admin" from the reception PC. Nobody at reception scans servers, so that's either malware or a person who shouldn't be there. The decoy gave the warning before anything real was reached. Dana shuts the reception PC's switch port and starts the investigation.` },
         ] },
         { type: 'recap', items: [
           `A honeypot is a decoy system; a honeynet is a network of decoys.`,
@@ -321,20 +333,23 @@ const ch_4_1 = {
       blocks: [
         { type: 'p', text: `Some security rules aren't optional. Laws and industry standards require certain controls, and **audits** check that you really have them. The objective names three items.` },
         { type: 'p', text: `**[[pci-dss|PCI DSS]] (Payment Card Industry Data Security Standard)** applies to anyone who stores, processes, or sends payment card data. It's set by the card companies (not a government), and enforced through contracts with the bank that handles your card payments. Its requirements cover, among others: firewalls around card data, no vendor default passwords, encrypting card data in transit and at rest, access on a need-to-know basis with unique IDs and MFA, logging and monitoring, regular vulnerability scans, and a written security policy.` },
-        { type: 'p', text: `**Network design shrinks PCI DSS.** Every system that can reach card data is "in scope" and must meet every requirement. If Brightwater's card terminals sit on the staff VLAN, every staff PC is in scope. Put the terminals in their own segment with strict rules (the next page), and only that segment is in scope: a far smaller audit.` },
-        { type: 'p', text: `**[[gdpr|GDPR]] (General Data Protection Regulation)** is a European Union law protecting **personal data** of people in the EU: anything that identifies a person, such as names, emails, IP addresses, and health details. It applies to any organisation handling that data, wherever the organisation is based. Key points:` },
+        { type: 'p', text: `**Network design shrinks PCI DSS.** Every system that can reach card data, or can affect its security (such as the directory or jump box that manages those systems), is "in scope" and must meet every requirement. If Brightwater's card terminals sit on the staff VLAN, every staff PC is in scope. Put the terminals in their own segment with strict rules (the next page), and only that segment (plus whatever manages it) is in scope: a far smaller audit. The assessor will test that the segmentation really holds.` },
+        { type: 'p', text: `**[[gdpr|GDPR]] (General Data Protection Regulation)** is a European Union law protecting **personal data** of people in the EU: anything that identifies a person, such as names, emails, IP addresses, and health details. It applies to organisations based in the EU, and to organisations anywhere that offer goods or services to people in the EU or monitor their behaviour. Key points:` },
         { type: 'list', items: [
           `A lawful reason is needed to collect data, and only what's needed may be kept (data minimisation).`,
           `People have rights: to see their data, correct it, have it deleted, and take it elsewhere.`,
           `Data must be protected with appropriate security (encryption is named as an example).`,
           `Breaches that risk people's rights must be reported to the regulator within **72 hours** of discovery.`,
-          `Fines can reach **€20 million or 4% of worldwide annual turnover**, whichever is higher.`,
+          `Fines can reach **€20 million or 4% of worldwide annual turnover (total revenue)**, whichever is higher.`,
         ] },
-        { type: 'p', text: `**[[data-locality|Data locality]]** (also called data residency or sovereignty) means rules about **where** data is physically stored and processed. Some laws require that certain data stays inside a country or region, or may leave only to places with equivalent protection; GDPR limits transfers outside the EU, and many governments require citizens' health or tax records to stay in-country. For network engineers this matters whenever data moves: which cloud **region** a backup lands in (chapter 1.3), where a SaaS provider keeps its data centres, and which CDN locations cache content.` },
+        { type: 'p', text: `**[[data-locality|Data locality]]** (closely related to data residency, where data is stored, and data sovereignty, whose laws apply to it) means rules about **where** data is physically stored and processed. Some laws require that certain data stays inside a country or region, or may leave only to places with equivalent protection; GDPR limits transfers outside the EU, and many governments require citizens' health or tax records to stay in-country. For network engineers this matters whenever data moves: which cloud **region** a backup lands in (chapter 1.3), where a SaaS provider keeps its data centres, and which CDN locations cache content.` },
         { type: 'table', title: 'The three at a glance', head: ['', 'PCI DSS', 'GDPR', 'Data locality'], rows: [
           ['What it protects', 'Payment card data', 'Personal data of people in the EU', 'Control over where data lives'],
           ['Who sets it', 'Card industry (contract)', 'EU law', 'Many national and regional laws'],
           ['Network impact', 'Segment card systems; encrypt; log; scan', 'Encrypt; minimise; report breaches in 72 h', 'Choose cloud regions and backup sites carefully'],
+        ] },
+        { type: 'example', title: 'Worked example: does this apply to us?', blocks: [
+          { type: 'p', text: `Brightwater's new booking site lets clients from a nearby country book online, including a family who live in the EU. Their names, email addresses, and their dog's medical notes are now personal data under GDPR, so Brightwater needs a lawful reason for each item, must protect it, and must be able to show or delete it on request. The site takes card payments through the payment provider's own page, so card numbers never touch Brightwater's servers, which keeps its PCI DSS scope small. And the nightly backup of the booking database must go to a cloud region that the data locality rules allow, not the cheapest one.` },
         ] },
         { type: 'p', text: `**Audits** come in two kinds: **internal** (your own team checks against the rules) and **external** (an independent assessor, for example a PCI Qualified Security Assessor). Both need evidence, which is where earlier chapters pay off: diagrams, asset inventory, change records (chapter 3.1), logs (chapter 3.2), and tested backups (chapter 3.3).` },
         { type: 'recap', items: [
@@ -348,11 +363,11 @@ const ch_4_1 = {
       id: 'segmentation',
       heading: 'Segmentation enforcement: IoT, OT, guests, and BYOD',
       blocks: [
-        { type: 'p', text: `**[[network-segmentation|Network segmentation]]** divides a network into zones and controls what may cross between them. You already know the tools: VLANs separate devices at layer 2 (chapter 2.2), and access lists or firewalls decide what may pass between VLANs at layer 3. The word **enforcement** in the objective is the important part: a VLAN on its own only separates traffic; the rules between VLANs are what stop an attacker moving from a weak device to a valuable one (called **lateral movement**).` },
+        { type: 'p', text: `**[[network-segmentation|Network segmentation]]** divides a network into zones and controls what may cross between them. You already know the tools: VLANs separate devices at layer 2 (chapter 2.2), and access lists or firewalls decide what may pass between VLANs at layer 3. The word **enforcement** in the objective is the important part. VLANs keep traffic apart at layer 2, but the moment a layer 3 switch or router routes between them (chapter 2.2's SVIs), every VLAN can reach every other VLAN by default. The rules at that routing point are what put the walls back and stop an attacker moving from a weak device to a valuable one (called **lateral movement**).` },
         { type: 'p', text: `The objective names four kinds of device that should almost always be fenced off. Each is risky for a different reason:` },
         { type: 'table', title: 'Four device groups that need their own segments', head: ['Group', 'What it is', 'Why it\'s risky', 'Typical rule'], rows: [
           ['**[[iot|IoT and IIoT]]**', 'Internet of Things: cameras, smart TVs, thermostats, badge readers. Industrial IoT: sensors and controllers in factories and buildings', 'Weak or default passwords, rarely patched, often talk to the vendor\'s cloud', 'May reach only its own controller or recorder (and the vendor cloud if needed); nothing else'],
-          ['**[[ics-scada|SCADA, ICS, OT]]**', 'Operational technology: systems that control physical things. ICS = industrial control systems; SCADA = supervisory control and data acquisition, which monitors and controls spread-out sites (power, water, pipelines)', 'Built for reliability, not security; can\'t be patched or restarted easily; a fault can hurt people or equipment', 'Strictly separated from IT, often by a firewall and a buffer zone; changes only through approved paths'],
+          ['**[[ics-scada|SCADA, ICS, OT]]**', 'Operational technology: systems that control physical things. ICS = industrial control systems; SCADA = supervisory control and data acquisition, which monitors and controls spread-out sites (power, water, pipelines)', 'Built for reliability, not security; can\'t be patched or restarted easily; a fault can hurt people or equipment', 'Strictly separated from IT, often by a firewall and a buffer zone (a separate in-between network, like a DMZ); changes only through approved paths'],
           ['**Guest**', 'Visitors\' phones and laptops', 'Unknown devices with unknown malware', 'Internet only; client isolation; no internal addresses (chapter 2.3)'],
           ['**[[byod|BYOD]]**', 'Bring your own device: staff using personal phones and laptops for work', 'The organisation doesn\'t control patches, antivirus, or who else uses the device', 'Its own SSID/VLAN; access to email and a few apps through a portal or MDM; not to servers directly'],
         ] },
@@ -366,7 +381,7 @@ const ch_4_1 = {
         ] },
         { type: 'diagram', name: 'segment-rules' },
         { type: 'example', title: 'Worked example: the camera that phoned home', blocks: [
-          { type: 'p', text: `Brightwater installs four IP cameras for the car park and MDF door. Out of the box they sit on the staff VLAN, can reach every PC and server, and send video to the maker's cloud. Then a security bulletin announces a flaw in that camera model that lets anyone on the network take it over. On the staff VLAN, a compromised camera is a foothold next to the records server. Dana moves the cameras to VLAN 40, IoT, with one rule: they may send video to the recorder and nothing else. The flaw still exists until a patch arrives, but the camera can no longer reach anything worth stealing: the vulnerability stays, the risk drops.` },
+          { type: 'p', text: `Brightwater installs four IP cameras for the car park and MDF door. Out of the box they sit on the staff VLAN, can reach every PC and server, and send video to the maker's cloud. Then a security bulletin announces a flaw in that camera model that lets anyone on the network take it over. On the staff VLAN, a compromised camera is a foothold next to the records server. Dana moves the cameras to VLAN 40, IoT, with one rule: they may send video to the recorder and nothing else, which also stops them sending video to the maker's cloud (Dana decides the clinic doesn't need that). The flaw still exists until a patch arrives, but the camera can no longer reach anything worth stealing: the vulnerability stays, the risk drops.` },
         ] },
         { type: 'recap', items: [
           `Segmentation = zones (VLANs/subnets) plus enforced rules between them (ACLs, firewalls); the rules stop lateral movement.`,
@@ -491,7 +506,7 @@ const ch_4_1 = {
     ['Time-based authentication', 'TOTP codes or time-of-day rules', '30-second codes; needs accurate clocks', 'Accounting'],
     ['SSO / SAML', 'Sign in once / signed XML assertion', 'IdP and SP; the app never sees the password', 'LDAP'],
     ['RADIUS', 'Central AAA for network access', 'UDP 1812/1813; encrypts the password only', 'TACACS+'],
-    ['TACACS+', 'Central AAA for device admin', 'TCP 49; encrypts everything; per-command authorization', 'RADIUS'],
+    ['TACACS+', 'Central AAA for device admin', 'TCP 49; encrypts the message body; per-command authorization', 'RADIUS'],
     ['LDAP', 'Directory lookups', 'TCP 389; LDAPS 636; Active Directory', 'SAML'],
     ['Least privilege / RBAC', 'Minimum access / permissions by role', 'Access reviews stop privilege creep', 'Authentication'],
     ['Geofencing', 'Decisions based on location', 'GPS, Wi-Fi, IP; a signal, not proof', 'Segmentation'],
@@ -509,7 +524,7 @@ const ch_4_1 = {
   ],
   traps: [
     'Two passwords are not MFA.',
-    'RADIUS encrypts only the password; TACACS+ encrypts the whole message.',
+    'RADIUS encrypts only the password; TACACS+ encrypts the whole message body.',
     'Hashing isn\'t encryption, and Cisco type 7 isn\'t real encryption.',
     'A self-signed certificate still encrypts; the problem is trust.',
     'PCI DSS comes from the card industry, not a government; GDPR is EU law.',

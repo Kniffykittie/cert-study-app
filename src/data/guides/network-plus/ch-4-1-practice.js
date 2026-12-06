@@ -110,7 +110,7 @@ export const CHECKS = {
       options: { A: 'A hash can\'t be turned back into the password', B: 'Hashes are shorter, so they save memory on the switch', C: 'Cisco devices don\'t support any kind of encryption', D: 'A hash can be decrypted quickly at each login' },
       answer: 'A',
       explain: {
-        A: 'Correct. At login the device hashes what you type and compares the fingerprints; the password itself is never stored.',
+        A: 'Correct. At login the device hashes what you type and compares the fingerprints. (Weak passwords can still be guessed by hashing candidates, which is why types 8 and 9 beat type 5.)',
         B: 'Size isn\'t the reason.',
         C: 'Cisco devices support encryption (SSH, IPsec); this is about storing passwords safely.',
         D: 'Hashes can\'t be decrypted at all; that\'s the point.',
@@ -185,13 +185,13 @@ export const CHECKS = {
     },
     {
       q: 'Brightwater\'s VPN must check passwords and group membership against Active Directory. Which protocol does the lookup, and on which secure port?',
-      options: { A: 'LDAPS on TCP 636', B: 'SAML on TCP 389', C: 'TACACS+ on UDP 1812', D: 'LDAP on UDP 49' },
+      options: { A: 'LDAPS on TCP 636', B: 'SAML on TCP 443', C: 'RADIUS on UDP 1812', D: 'TACACS+ on TCP 49' },
       answer: 'A',
       explain: {
         A: 'Correct. LDAP over TLS (LDAPS) uses TCP 636.',
-        B: 'SAML isn\'t a directory lookup protocol, and 389 is plain LDAP.',
-        C: 'TACACS+ is TCP 49; UDP 1812 is RADIUS.',
-        D: 'LDAP is TCP 389 (636 for LDAPS).',
+        B: 'SAML carries web sign-in results; it doesn\'t query the directory.',
+        C: 'RADIUS is how a device asks an AAA server; the AAA server then uses LDAP to reach the directory.',
+        D: 'TACACS+ handles device admin logins, not directory lookups.',
       },
       page: 'aaa-servers',
     },
@@ -199,12 +199,12 @@ export const CHECKS = {
   'sso-saml': [
     {
       q: 'In a SAML sign-in, what does the application (the service provider) receive?',
-      options: { A: 'The user\'s password, encrypted so only the app can read it', B: 'A copy of the directory', C: 'An LDAP query result', D: 'A signed XML assertion from the identity provider' },
+      options: { A: 'The user\'s password, encrypted so only the app can read it', B: 'An LDAP lookup of the user\'s groups', C: 'A TACACS+ authorization reply', D: 'A signed XML assertion from the identity provider' },
       answer: 'D',
       explain: {
         A: 'The application never sees the password.',
-        B: 'The application doesn\'t get the directory.',
-        C: 'LDAP isn\'t part of the SAML exchange between IdP and SP.',
+        B: 'The IdP may use LDAP internally, but the application receives the assertion.',
+        C: 'TACACS+ is for device administration, not web sign-in.',
         D: 'Correct. It checks the IdP\'s signature on the assertion and lets the user in.',
       },
       page: 'sso-saml',
@@ -251,13 +251,13 @@ export const CHECKS = {
     },
     {
       q: 'What do cameras do that locks don\'t?',
-      options: { A: 'Prevent anyone from entering the room', B: 'Encrypt data at rest', C: 'Record evidence and deter people', D: 'Replace badge readers' },
+      options: { A: 'Prevent anyone from entering the room', B: 'Log every badge swipe at the door', C: 'Record evidence and deter people', D: 'Stop tailgaters at the door' },
       answer: 'C',
       explain: {
         A: 'Cameras don\'t stop anyone; locks prevent entry.',
-        B: 'Cameras don\'t encrypt data.',
+        B: 'Badge locks already log swipes.',
         C: 'Correct. Cameras deter and record, but don\'t physically prevent access.',
-        D: 'Badge readers control and log doors; cameras complement them.',
+        D: 'A camera records tailgating but doesn\'t stop it.',
       },
       page: 'geofence-physical',
     },
@@ -279,13 +279,13 @@ export const CHECKS = {
   compliance: [
     {
       q: 'Brightwater wants to reduce how many of its systems fall under PCI DSS. What should it do?',
-      options: { A: 'Put card systems in their own segment with strict rules', B: 'Keep card numbers on every staff PC so they\'re in one scope', C: 'Move the booking system to a different cloud region', D: 'Turn off MFA so card staff can log in more quickly' },
+      options: { A: 'Put card systems in their own segment with strict rules', B: 'Encrypt the card numbers stored on every one of the staff PCs', C: 'Move the booking system to a different cloud region', D: 'Add MFA to every staff login across the network' },
       answer: 'A',
       explain: {
         A: 'Correct. Only systems that can reach card data are in scope; segmentation shrinks that set.',
-        B: 'That would put every PC in scope.',
+        B: 'Encryption is required, but PCs that hold card data are still in scope.',
         C: 'Cloud region is a data locality question.',
-        D: 'PCI DSS requires MFA for access to card data environments.',
+        D: 'MFA is good practice, but it doesn\'t remove any systems from scope.',
       },
       page: 'compliance',
     },
@@ -367,13 +367,13 @@ export const QUIZ = [
   },
   {
     q: 'Which pair shows a plain-text protocol and its encrypted replacement for the same job?',
-    options: { A: 'FTP and SFTP', B: 'HTTPS and TLS', C: 'SSH and SNMPv3', D: 'LDAPS and LDAP' },
+    options: { A: 'FTP and SFTP', B: 'HTTPS and TLS', C: 'SSH and SNMPv3', D: 'TFTP and FTP' },
     answer: 'A',
     explain: {
       A: 'Correct. FTP sends files in plain text; SFTP carries file transfer over SSH.',
       B: 'HTTPS is HTTP inside TLS; both are the secure side.',
       C: 'These do different jobs, and both are encrypted.',
-      D: 'This pair is the wrong way round: LDAPS is the secure one.',
+      D: 'Both are plain-text file transfer protocols.',
     },
     page: 'encryption',
   },
@@ -404,9 +404,9 @@ export const QUIZ = [
   },
   {
     type: 'ordering',
-    q: 'Put a browser\'s certificate checks in a sensible order, starting when the server sends its certificate.',
-    items: ['Receive the server\'s certificate and its intermediate', 'Check the name matches the address bar', 'Check today is inside the valid dates', 'Follow the signatures up to a trusted root', 'Show the padlock and set up the encrypted session'],
-    why: 'The browser receives the chain, checks the name and dates, verifies the signature chain to a trusted root (and revocation), and only then trusts the key.',
+    q: 'Put the start of an HTTPS session in order.',
+    items: ['The server sends its certificate and the intermediate that signed it', 'The browser checks the name, dates, chain to a trusted root, and revocation', 'The browser and server agree a fresh session key, the server proving it holds its private key', 'Both sides encrypt the page data with the symmetric session key'],
+    why: 'Trust comes first (certificate checks), then the asymmetric key exchange, then fast symmetric encryption for the data.',
     page: 'certificates',
   },
   {
@@ -423,13 +423,13 @@ export const QUIZ = [
   },
   {
     q: 'Which statement about a self-signed certificate is correct?',
-    options: { A: 'It can\'t encrypt traffic, so it sends plain text', B: 'It\'s the best choice for public websites', C: 'It encrypts, but nothing trusted vouches for it', D: 'It must be renewed every 30 seconds' },
+    options: { A: 'It can\'t encrypt traffic, so it sends plain text', B: 'It\'s the best choice for public websites', C: 'It encrypts, but nothing trusted vouches for it', D: 'It can only be used on IPv6 networks' },
     answer: 'C',
     explain: {
       A: 'It encrypts as well as any certificate.',
       B: 'Public sites need a certificate from a public CA.',
       C: 'Correct. The weakness is trust, and warnings teach users to click through.',
-      D: 'That describes TOTP codes, not certificates.',
+      D: 'Certificates work the same over IPv4 and IPv6.',
     },
     page: 'certificates',
   },
@@ -439,7 +439,7 @@ export const QUIZ = [
     answer: 'B',
     explain: {
       A: 'Geofencing uses location, not time.',
-      B: 'Correct. Time-of-day restrictions are one form of time-based authentication.',
+      B: 'Correct. Time-of-day restrictions are one form of time-based authentication; TOTP codes are the other.',
       C: 'Data locality is about where data is stored.',
       D: 'RBAC assigns permissions by role, not by time.',
     },
@@ -479,10 +479,10 @@ export const QUIZ = [
   },
   {
     q: 'Which is the main security benefit of SAML-based single sign-on for Brightwater\'s web applications?',
-    options: { A: 'Each application stores its own copy of every single user\'s password', B: 'Apps never see passwords; one change removes access everywhere', C: 'It removes the need for MFA', D: 'It encrypts data at rest' },
+    options: { A: 'Each application can enforce its own separate, stricter password rules', B: 'Apps never see passwords; one change blocks sign-in everywhere', C: 'It removes the need for MFA', D: 'It encrypts data at rest' },
     answer: 'B',
     explain: {
-      A: 'The opposite: applications don\'t store passwords at all.',
+      A: 'With SSO, applications stop handling passwords at all; the IdP enforces one policy.',
       B: 'Correct. The IdP does the login; applications trust its signed assertion.',
       C: 'SSO makes MFA on the IdP more important, not less.',
       D: 'SSO is about sign-in, not stored data.',
@@ -491,10 +491,10 @@ export const QUIZ = [
   },
   {
     q: 'What is the biggest risk SSO introduces, and how is it handled?',
-    options: { A: 'Users have more passwords to remember; handle it with a password manager app', B: 'Applications become slower; handle it with caching', C: 'Every application needs its own MFA; handle it with SMS codes', D: 'One stolen IdP login opens everything; protect it with MFA and redundancy' },
+    options: { A: 'Applications stop working offline; handle it by caching sessions for longer', B: 'Applications become slower; handle it with caching', C: 'Every application needs its own MFA; handle it with SMS codes', D: 'One stolen IdP login opens everything; protect it with MFA and redundancy' },
     answer: 'D',
     explain: {
-      A: 'SSO reduces the number of passwords.',
+      A: 'Offline use isn\'t the main risk, and longer sessions would weaken security.',
       B: 'Speed isn\'t the main risk.',
       C: 'MFA happens once, at the IdP.',
       D: 'Correct. The IdP concentrates risk, so it needs strong protection and redundancy.',
@@ -540,13 +540,13 @@ export const QUIZ = [
   },
   {
     q: 'Dana builds a fake "records-archive" server. Which rule is most important when running it?',
-    options: { A: 'Fill it with real patient records so it looks convincing', B: 'Isolate it from real systems and monitor it', C: 'Give it the same administrator password as the real servers', D: 'Use it to attack back at anyone who connects' },
+    options: { A: 'Fill it with real patient records so it looks convincing', B: 'Isolate it from real systems and monitor it', C: 'Put it on the staff VLAN so it looks like a normal server', D: 'Copy a real server\'s user accounts onto it for realism' },
     answer: 'B',
     explain: {
       A: 'A decoy must never hold real data.',
       B: 'Correct. An isolated, monitored decoy warns without becoming a stepping stone.',
-      C: 'Real credentials on a decoy hand attackers the real systems.',
-      D: 'Attacking back is never acceptable and may be illegal.',
+      C: 'On the staff VLAN a compromised decoy could reach real systems; it needs its own isolated segment.',
+      D: 'Real accounts on a decoy hand attackers working credentials.',
     },
     page: 'deception',
   },
@@ -589,8 +589,8 @@ export const QUIZ = [
   {
     type: 'ordering',
     q: 'Put the steps for building segmentation rules in order.',
-    items: ['List the zones and give each its own VLAN and subnet', 'Write down what each zone genuinely needs to reach', 'Allow exactly those flows and deny everything else', 'Apply the rules where traffic crosses zones', 'Test both directions and log denied traffic'],
-    why: 'Zones first, then needs, then least-privilege rules, then where to enforce them, then test and watch.',
+    items: ['List the zones and give each its own VLAN and subnet', 'Write down what each zone genuinely needs to reach', 'Apply rules that allow only those flows where the zones meet', 'Test both directions and log denied traffic'],
+    why: 'Zones first, then what each needs, then least-privilege rules at the boundaries, then test and watch.',
     page: 'segmentation',
   },
 ]
