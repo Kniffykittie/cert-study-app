@@ -14,7 +14,7 @@ const ch_4_3 = {
       heading: 'From attacks to defences',
       blocks: [
         { type: 'p', text: `Chapter 4.2 was the attacker's catalogue. This chapter is the defender's toolbox. The objective starts with "given a scenario, apply", so exam questions describe a situation (a rogue device on a desk port, a public web server, staff browsing malicious sites) and ask which feature fixes it. For each tool you need three answers: **what it stops**, **how it works**, and **what it can't do**.` },
-        { type: 'p', text: `No single control is enough. **Defence in depth** layers controls so that when one fails, the next still holds; you saw it in Lab 56, where a rogue switch reached the management VLAN but the jump-box access list still refused its login. The layers in this chapter, from the edge of a device outwards:` },
+        { type: 'p', text: `No single control is enough. **Defence in depth** layers controls so that when one fails, the next still holds; you saw it in Lab 56, where a rogue switch reached the management VLAN but the jump-box access list still refused its login. The layers in this chapter (categories, not distances):` },
         { type: 'table', title: 'The defender\'s toolbox', head: ['Layer', 'Tools', 'Stops (from chapter 4.2)'], rows: [
           ['The device itself', 'Hardening: unused ports and services off, default passwords changed', 'Easy entry through forgotten doors and published passwords'],
           ['Who may plug in', 'Network access control: port security, 802.1X, MAC filtering', 'MAC flooding, rogue devices, unknown laptops'],
@@ -33,10 +33,10 @@ const ch_4_3 = {
       id: 'hardening',
       heading: 'Device hardening',
       blocks: [
-        { type: 'p', text: `**[[device-hardening|Device hardening]]** means reducing a device's **attack surface**: every port, service, and account an attacker could try. Anything that's on but not needed is a door nobody watches. The objective names two hardening steps, and they're the two most often missed.` },
+        { type: 'p', text: `**[[device-hardening|Device hardening]]** means reducing a device's **attack surface**: every port, service, and account an attacker could try. (Here "port" means two things: the physical switch ports people plug into, and the network ports a service listens on, such as TCP 23 for Telnet.) Anything that's on but not needed is a door nobody watches. The objective names two hardening steps, and they're the two most often missed.` },
         { type: 'p', text: `**1. Disable unused ports and services.**` },
         { type: 'list', items: [
-          `**Unused switch ports:** shut them down, make them fixed access ports with trunk negotiation off, and park them in an unused VLAN (Lab 56). Someone who plugs into a dead jack gets nothing.`,
+          `**Unused switch ports:** shut them down, make them fixed access ports with trunk negotiation off, and park them in an unused "parking" VLAN (Lab 56). Someone who plugs into a dead jack gets nothing.`,
           `**Unused services:** each running service is software that could have a vulnerability and a port that answers. On network devices that means turning off the web server if you manage by SSH (\`no ip http server\`), Telnet (\`transport input ssh\`), and anything else nobody uses. On servers, uninstall roles you don't need: a file server shouldn't also be running FTP and a test web site.`,
           `**Find them first:** \`show running-config\`, a port scan of your own devices (with permission, chapter 3.2), or \`netstat\` on a server shows what's listening.`,
         ] },
@@ -51,8 +51,9 @@ const ch_4_3 = {
           `Save the result as a golden configuration and audit for drift (chapter 3.1).`,
         ] },
         { type: 'example', title: 'Worked example: the new camera', blocks: [
-          { type: 'p', text: `A technician delivers a new IP camera. Before it's plugged in: change the admin password from the printed default; update the firmware; turn off its built-in Telnet and UPnP services; disable its cloud "easy remote viewing" if Brightwater doesn't use it; then connect it to VLAN 40 (IoT) behind IOT-IN (chapter 4.1). The camera does exactly the same job, but most of chapter 4.2's attacks now have nothing to work with.` },
+          { type: 'p', text: `A technician delivers a new IP camera. Before it's plugged in: change the admin password from the printed default; update the firmware; turn off its built-in Telnet service and UPnP (a feature that lets devices open holes in the router's firewall by themselves); disable its cloud "easy remote viewing" if Brightwater doesn't use it; then connect it to VLAN 40 (IoT) behind IOT-IN (chapter 4.1). The camera does exactly the same job, but most of chapter 4.2's attacks now have nothing to work with.` },
         ] },
+        { type: 'p', text: `**What hardening can't do:** it doesn't protect the services you must leave running; a flaw in the booking web server is still a flaw. That's why patching, filtering, and zones follow.` },
         { type: 'recap', items: [
           `Hardening shrinks the attack surface: fewer ports, services, and accounts.`,
           `Disable unused ports (shut, access, no DTP, parking VLAN) and unused services (web, Telnet, extra roles).`,
@@ -65,10 +66,10 @@ const ch_4_3 = {
       heading: 'Port security',
       blocks: [
         { type: 'p', text: `**Network access control (NAC)** is the family of features that decide **who may connect** to the network at all. The objective names three: port security, 802.1X, and MAC filtering. Port security is the simplest.` },
-        { type: 'p', text: `**[[port-security|Port security]]** lets a switch port accept frames only from a limited number of MAC addresses. It directly stops MAC flooding (chapter 4.2) and makes plugging a hub, a home router, or a rogue AP into a desk port noisy and visible.` },
+        { type: 'p', text: `**[[port-security|Port security]]** lets a switch port accept frames only from a limited number of MAC addresses. It directly stops MAC flooding (chapter 4.2): once the maximum is reached, every one of the flooding tool's fake source MACs is a violation. It also makes plugging a hub, a home router, or a rogue AP into a desk port fail, and in restrict or shutdown mode, alerts IT.` },
         { type: 'steps', items: [
           `You set a **maximum** number of MAC addresses for the port: often 1 for a single PC, 2 or 3 for a desk with an IP phone (the phone and the PC behind it).`,
-          `The switch learns the first addresses it sees, up to the maximum. With **[[sticky-mac|sticky learning]]**, it also writes them into the running configuration, so they survive a reboot once saved.`,
+          `The switch learns the first addresses it sees, up to the maximum. With **[[sticky-mac|sticky learning]]**, it also writes them into the running configuration, so once you save the configuration (\`copy running-config startup-config\`) they survive a reboot. Non-sticky addresses are simply relearned after a reboot.`,
           `A frame from any additional MAC is a **violation**. What happens next depends on the violation mode you chose.`,
         ] },
         { type: 'table', title: 'Violation modes', head: ['Mode', 'Frames from the extra MAC', 'Port', 'Logged and counted?'], rows: [
@@ -78,7 +79,7 @@ const ch_4_3 = {
         ] },
         { type: 'p', text: `**Choosing the mode:** shutdown is the strongest signal but turns one mistake (a user plugging in a second laptop) into a help-desk call; restrict keeps the user working while still alerting IT; protect is rarely a good choice because nobody finds out. An err-disabled port stays down until someone runs \`shutdown\` then \`no shutdown\` on it, or until automatic recovery (\`errdisable recovery cause psecure-violation\`) brings it back after a set time.` },
         { type: 'diagram', name: 'port-security' },
-        { type: 'p', text: `**Limits:** port security trusts the MAC address, and a MAC address is easy to change. An attacker who unplugs the PC and copies its MAC onto a laptop is accepted (Lab 59 shows this). Port security stops accidents and noisy attacks; it doesn't prove identity. That's 802.1X's job.` },
+        { type: 'p', text: `**Limits:** port security trusts the MAC address, and a MAC address is easy to change. An attacker who unplugs the PC and copies its MAC onto a laptop is accepted (you'll see this in Lab 59). Port security stops accidents and noisy attacks; it doesn't prove identity. That's 802.1X's job.` },
         { type: 'recap', items: [
           `Port security limits how many MACs a port accepts; sticky learning saves them in the config.`,
           `Violations: protect (silent drop), restrict (drop + log), shutdown (err-disabled, the default).`,
@@ -107,11 +108,11 @@ const ch_4_3 = {
         { type: 'table', title: 'Port security vs 802.1X', head: ['', 'Port security', '802.1X'], rows: [
           ['Decides on', 'MAC address only', 'Credentials: password or certificate'],
           ['Needs', 'Nothing beyond the switch', 'A RADIUS server, supplicants, and planning'],
-          ['A copied MAC', 'Accepted', 'Rejected (no valid credentials)'],
+          ['A copied MAC', 'Accepted', 'Rejected (no valid credentials), unless MAB is enabled on that port'],
           ['Can assign a VLAN per user or device', 'No', 'Yes'],
           ['Best for', 'Quick, cheap protection on any switch', 'Proving identity on every port'],
         ] },
-        { type: 'p', text: `**Posture assessment.** Full NAC products can also check a device's **health** before admitting it: is antivirus running, is it patched, is the disk encrypted? A device that fails is put in a remediation VLAN where it can only reach update servers.` },
+        { type: 'p', text: `**Posture assessment.** Full NAC products can also check a device's **health** before admitting it, usually through an agent installed on the device that reports its status (this is a NAC product feature working alongside 802.1X, not part of the 802.1X standard): is antivirus running, is it patched, is the disk encrypted? A device that fails is put in a remediation VLAN where it can only reach update servers.` },
         { type: 'recap', items: [
           `802.1X: supplicant (device), authenticator (switch/AP), authentication server (RADIUS).`,
           `The port passes only EAPOL until RADIUS accepts; then it opens, often with a VLAN assignment.`,
@@ -125,7 +126,7 @@ const ch_4_3 = {
       blocks: [
         { type: 'p', text: `**[[mac-filtering|MAC filtering]]** is a list of MAC addresses that an access point or switch allows (an allow list) or blocks (a block list). It's easy to set up and almost every home router offers it. It's also the weakest of the three NAC tools:` },
         { type: 'list', items: [
-          `**MAC addresses are visible.** On Wi-Fi they travel unencrypted in every frame header, so anyone nearby can list the allowed addresses in a minute.`,
+          `**MAC addresses are visible.** On Wi-Fi they travel unencrypted in every frame header, even on WPA2/WPA3 networks, because only the payload is encrypted, so anyone nearby can list the allowed addresses in a minute.`,
           `**MAC addresses are changeable.** One setting on most devices replaces the factory MAC with any value.`,
           `**Phones change them on purpose.** Modern phones and laptops use a random "private" MAC for each Wi-Fi network (and sometimes change it over time), which breaks allow lists and annoys users.`,
           `**Lists don't scale.** Every new device, repair, or replaced network card means editing lists on every AP.`,
@@ -149,12 +150,12 @@ const ch_4_3 = {
       id: 'key-management',
       heading: 'Key management',
       blocks: [
-        { type: 'p', text: `Every encrypted connection in this book depends on a secret: the Wi-Fi passphrase, the RADIUS shared secret, the IPsec pre-shared key, each device's SSH key, each certificate's private key, each script's API token. **[[key-management|Key management]]** is how those secrets are created, stored, shared, changed, and destroyed. Strong encryption with badly managed keys is weak encryption.` },
+        { type: 'p', text: `Every secure connection in this book depends on a secret: the Wi-Fi passphrase, the RADIUS shared secret, the IPsec pre-shared key, each device's SSH key, each certificate's private key, each script's API token. **[[key-management|Key management]]** is how those secrets are created, stored, shared, changed, and destroyed. Strong encryption with badly managed keys is weak encryption.` },
         { type: 'table', title: 'The key lifecycle', head: ['Stage', 'Good practice', 'Brightwater example'], rows: [
-          ['**Generate**', 'Long, random keys from a proper generator; enough key length (e.g. 2048-bit RSA or more)', 'SSH keys made with 2048 bits, not 1024'],
-          ['**Distribute**', 'Over a secure channel, never in email or chat', 'The VPN pre-shared key is read out by phone, not emailed'],
-          ['**Store**', 'In a password vault, a hardware security module (HSM), a cloud key management service (KMS), or a device\'s TPM chip; never in a script or shared file', 'RADIUS secrets kept in the vault, not in the lab notebook'],
-          ['**Use**', 'Least privilege: each system or script gets its own key', 'One API token per monitoring script'],
+          ['**Generate**', 'Long, random keys from a proper generator; enough key length (e.g. 2048-bit RSA or more)', 'SSH keys made with 2048 bits (the labs used 1024 for speed; production needs 2048 or more)'],
+          ['**Distribute**', 'Over a secure channel, never in email or chat (distribute and store go together: a key is never left lying around between the two)', 'The VPN pre-shared key is read out by phone, not emailed'],
+          ['**Store**', 'In a password vault (encrypted storage for secrets, with access control and logging), a hardware security module (HSM: a tamper-resistant device that does the cryptography so the key never leaves it), a cloud key management service (KMS: the same idea as a cloud service), or a device\'s TPM chip (a small HSM built into a computer); never in a script or shared file', 'RADIUS secrets kept in the vault, not in the lab notebook'],
+          ['**Use**', 'One key per system or script, so a leaked key opens only that one thing', 'One API token per monitoring script'],
           ['**Rotate**', 'Change keys on a schedule and immediately after a suspected leak or a staff departure', 'Wi-Fi guest passphrase changed monthly; all shared secrets changed when an engineer leaves'],
           ['**Revoke and destroy**', 'Revoke certificates whose private keys may be exposed; securely delete old keys', 'An old laptop\'s VPN certificate is revoked when it\'s retired'],
         ] },
@@ -178,16 +179,16 @@ const ch_4_3 = {
           `If not, it tries the next line, and so on.`,
           `If no line matches, the invisible last line, the **[[implicit-deny|implicit deny]]**, drops the packet.`,
         ] },
-        { type: 'p', text: `Three consequences follow. **Order matters**: put specific rules above general ones, or the general rule wins first. **An ACL with only deny lines blocks everything**, because the implicit deny catches whatever the denies don't. And **an empty ACL that's applied** behaves differently on different platforms, so never apply one you haven't finished.` },
+        { type: 'p', text: `Three consequences follow. **Order matters**: put specific rules above general ones, or the general rule wins first. **An ACL with only deny lines blocks everything**, because the implicit deny catches whatever the denies don't. And on Cisco IOS, an ACL that's applied to an interface but doesn't exist yet (or has no lines) permits everything, so write the rules first, then apply the list, then test it.` },
         { type: 'table', title: 'Standard vs extended ACLs (Cisco)', head: ['', 'Standard', 'Extended'], rows: [
           ['Matches on', 'Source address only', 'Protocol, source and destination address, and ports'],
           ['Numbers', '1–99 (and 1300–1999)', '100–199 (and 2000–2699); named ACLs can be either'],
-          ['Where to place', 'Close to the **destination**, since it can\'t tell where traffic is going', 'Close to the **source**, to drop unwanted traffic early'],
+          ['Where to place', 'Close to the **destination**: it can\'t tell where traffic is going, so near the source it would block that host from every destination', 'Close to the **source**, to drop unwanted traffic early'],
           ['Example', 'access-class 15: only the jump box may open vty sessions', 'IOT-IN: cameras may send TCP 554 to the recorder only'],
         ] },
         { type: 'diagram', name: 'acl-eval' },
-        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword for TCP, as in Lab 55's DECOY-IN). A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Firewall rules follow the same top-down, first-match, default-deny logic.` },
-        { type: 'p', text: `**Writing good rules:** start from what each zone needs (least privilege, chapter 4.1); permit exactly that; end with an explicit \`deny ip any any\` so denied traffic is counted (and logged if you add \`log\`); comment each rule with why it exists and who asked for it; and review the list regularly, because rules nobody remembers are how holes survive.` },
+        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword, which lets in TCP segments that belong to a connection already under way, with the ACK or RST bit set, as in Lab 55's DECOY-IN). A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Firewall rules follow the same top-down, first-match, default-deny logic.` },
+        { type: 'p', text: `**Writing good rules:** start from what each zone needs (least privilege, chapter 4.1); permit exactly that; end with an explicit \`deny ip any any\` so denied traffic shows a match counter in \`show access-lists\` (the implicit deny has none) and can be logged with \`log\`; comment each rule with why it exists and who asked for it; and review the list regularly, because rules nobody remembers are how holes survive.` },
         { type: 'recap', items: [
           `ACLs are checked top-down; the first match wins; anything unmatched hits the implicit deny.`,
           `Standard ACLs match source only (place near the destination); extended match protocol, addresses, and ports (place near the source).`,
@@ -199,7 +200,7 @@ const ch_4_3 = {
       id: 'url-content',
       heading: 'URL filtering and content filtering',
       blocks: [
-        { type: 'p', text: `ACLs decide by address and port. But most web traffic is HTTPS on TCP 443 to addresses that change constantly, so an ACL can't tell a news site from a phishing page. Two higher-layer controls fill the gap.` },
+        { type: 'p', text: `ACLs decide by address and port. But most web traffic is HTTPS on TCP 443 to addresses that change constantly (content delivery networks and cloud hosting move sites around, and many sites share one address), so an ACL can't tell a news site from a phishing page. Two higher-layer controls fill the gap.` },
         { type: 'p', text: `**[[url-filtering|URL filtering]]** allows or blocks web requests by **where they're going**: the domain name or full web address.` },
         { type: 'list', items: [
           `**Categories:** the filter vendor sorts millions of sites into categories (malware, phishing, gambling, adult, social media…), and you block whole categories.`,
@@ -213,7 +214,14 @@ const ch_4_3 = {
           `Spotting keywords or sensitive data leaving the network, such as card numbers in an outgoing email (data loss prevention).`,
           `Removing risky parts of web pages, such as active scripts on unknown sites.`,
         ] },
-        { type: 'p', text: `**Where they run:** a **[[secure-web-gateway|secure web gateway]]** or web proxy that all browsing passes through; a next-generation firewall (chapter 1.2); a cloud service (SASE, chapter 1.8) that follows laptops anywhere; or **DNS filtering**, where the DNS resolver refuses to resolve blocked domains, or answers with the address of a block page or a **[[dns-sinkhole|sinkhole]]** (an address you control, so infected machines that try to reach a known malware domain show up in your logs).` },
+        { type: 'p', text: `**Where they run:**` },
+        { type: 'list', items: [
+          `A **[[secure-web-gateway|secure web gateway]]** or web proxy that all browsing passes through.`,
+          `A next-generation firewall (chapter 1.2).`,
+          `A cloud service (SASE, chapter 1.8) that follows laptops anywhere.`,
+          `**DNS filtering:** the DNS resolver refuses to look up blocked domains, or answers with the address of a block page explaining why.`,
+          `A **[[dns-sinkhole|DNS sinkhole]]** is a special case of DNS filtering: known malware domains resolve to an address you control, so infected machines that try to reach them show up in your logs.`,
+        ] },
         { type: 'p', text: `**The HTTPS problem.** With HTTPS, a filter in the path can see the destination name (from DNS and the TLS handshake) but not the page or the file. To inspect content it must do **[[tls-inspection|TLS inspection]]**: decrypt, inspect, and re-encrypt, using its own certificate authority that company devices are set to trust (chapter 4.1). That works, but it's a deliberate on-path position: it needs a clear policy, it's usually skipped for banking and healthcare sites for privacy, and it doesn't work on devices that don't trust the company CA (such as guests' phones).` },
         { type: 'example', title: 'Worked example: two policies, one clinic', blocks: [
           { type: 'list', items: [
@@ -250,6 +258,7 @@ const ch_4_3 = {
           ['Inside → screened subnet', 'Management from the jump box; users to the published services'],
           ['Screened subnet → internet', 'Only what the servers need, such as updates'],
         ] },
+        { type: 'p', text: `**What a screened subnet can't do:** it doesn't stop an attack that arrives through an allowed port, such as a flaw in the booking web application exploited over TCP 443. It limits what happens next, which is why the hatch rules (and a web application firewall, chapter 1.2) matter.` },
         { type: 'p', text: `**Two common designs:** a **three-legged firewall** (one firewall with inside, outside, and screened-subnet interfaces, the cheaper and more common choice) or **two firewalls** with the screened subnet between them (an attacker must defeat both, ideally from different vendors).` },
         { type: 'analogy', text: `A screened subnet is like a clinic's reception area.` },
         { type: 'table', title: 'The reception area, mapped', head: ['Clinic', 'Network'], rows: [
@@ -292,8 +301,8 @@ const ch_4_3 = {
           `**Port security vs 802.1X:** a count of MACs vs a real login with credentials.`,
           `**ACL vs URL filtering:** addresses and ports vs web destinations by name and category.`,
           `**URL filtering vs content filtering:** where the traffic is going vs what it contains.`,
-          `**Screened subnet vs guest network:** a zone for your public servers vs a zone for untrusted visitors; both untrusted-ish, very different rules.`,
-          `**Standard vs extended ACL:** source only (near the destination) vs full five-tuple (near the source).`,
+          `**Screened subnet vs guest network:** a zone for your public servers vs a zone for untrusted visitors: the DMZ accepts inbound connections from the internet to your servers; the guest zone allows visitors only outbound browsing.`,
+          `**Standard vs extended ACL:** source only (near the destination) vs the full five-tuple: protocol, source and destination address, source and destination port (near the source).`,
         ] },
         { type: 'drill', title: 'Apply the control', question: {
           q: 'A clinic wants its booking web site reachable from the internet, but if the web server is ever compromised, the attacker must not be able to reach the records server. What should it do?',
