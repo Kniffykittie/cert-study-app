@@ -2960,6 +2960,54 @@ const GLOSSARY = {
     does: `Shows a weakening fiber link before it fails; read it with show interfaces transceiver.`,
     example: `Receive power on the North link has drifted from −7 to −12 dBm in a month: time to clean the connectors.`,
   },
+  'mac-flapping': {
+    term: `MAC address flapping`,
+    def: `A switch seeing the same source MAC address arrive on two different ports in turn, so it keeps moving it in its MAC table.`,
+    does: `Is the classic sign of a layer 2 loop; the log message names the two ports, which leads you to the loop.`,
+    example: `"Host 0050.56a1.2b3c in vlan 10 is flapping between port Fa0/2 and port Fa0/3": the two training-room jacks were patched together.`,
+  },
+  'bridge-id': {
+    term: `Bridge ID`,
+    def: `A switch's spanning tree identity: a priority (default 32768, plus the VLAN number on Cisco switches) followed by its MAC address.`,
+    does: `Decides the root bridge: the lowest bridge ID wins, so the priority is how you choose the root on purpose.`,
+    example: `CoreSW at priority 4096 beats every switch left at 32768, whatever their MAC addresses.`,
+  },
+  'root-port': {
+    term: `Root port`,
+    def: `On a non-root switch, the port with the best path to the root bridge.`,
+    does: `Is the one port each non-root switch uses to reach the root; it forwards.`,
+    example: `IDF2SW's backbone uplink to CoreSW is its root port once CoreSW is the root.`,
+  },
+  'designated-port': {
+    term: `Designated port`,
+    def: `The forwarding port on each link segment, on the switch closest to the root bridge.`,
+    does: `Forwards traffic onto the segment; every port on the root bridge is designated.`,
+    example: `Once CoreSW is the root, its Gi0/2 is the designated port on the backbone link to IDF2SW.`,
+  },
+  'alternate-port': {
+    term: `Alternate port`,
+    def: `A port with a backup path to the root bridge through another switch, kept blocking.`,
+    does: `Takes over if the root port fails; a blocked alternate port is normal, not a fault.`,
+    example: `With two uplinks to different core switches, the slower one is an alternate port and shows Altn BLK.`,
+  },
+  'duplicate-ip': {
+    term: `Duplicate IP address`,
+    def: `Two devices on the same network configured with the same IP address.`,
+    does: `Causes intermittent failures for both, as neighbours' ARP caches switch between their MACs; operating systems warn of a conflict.`,
+    example: `A printer set by hand to 10.61.10.120 clashes with a PC that DHCP gave the same address.`,
+  },
+  'gratuitous-arp': {
+    term: `Gratuitous ARP`,
+    def: `An ARP message a device sends about its own address without being asked.`,
+    does: `Announces or updates an IP-to-MAC mapping (for example after an FHRP failover) and helps detect duplicate addresses.`,
+    example: `When the standby router takes over the virtual IP, it sends a gratuitous ARP so switches learn which port the virtual MAC is on now.`,
+  },
+  'pool-exhaustion': {
+    term: `Address pool exhaustion`,
+    def: `A DHCP scope with every address already leased, so new clients get no address.`,
+    does: `Leaves new or rebooted devices with APIPA (169.254.x.x) while devices with existing leases keep working.`,
+    example: `After an adoption day, the guest scope is full of week-old leases and new visitors' phones get 169.254 addresses.`,
+  },
 }
 
 export default GLOSSARY

@@ -2001,6 +2001,115 @@ function ArpPoison() {
   )
 }
 
+const HC_VLAN_NET = '10.61.10.0'
+const HC_ROUTER = '10.61.10.1'
+const HC_TAKEN = { '10.61.10.1': 'CoreSW (the gateway)', '10.61.10.5': 'AuthServer', '10.61.10.6': 'MonitorServer', '10.61.10.7': 'CoreServices', '10.61.10.10': 'StaffPC2', '10.61.10.140': 'Floor2PC' }
+export const HC_DESTS = [
+  { name: 'CoreServices', addr: '10.61.10.7' },
+  { name: 'Floor2PC', addr: '10.61.10.140' },
+  { name: 'Printer2 (VLAN 70)', addr: '10.61.70.101' },
+  { name: 'CloudApp (internet)', addr: '198.51.100.10' },
+]
+export const HC_PRESETS = [
+  { id: 'ok', label: 'Correct', ip: '10.61.10.120', prefix: 24, gw: '10.61.10.1' },
+  { id: 'gw', label: 'Wrong gateway', ip: '10.61.10.120', prefix: 24, gw: '10.61.10.254' },
+  { id: 'subnet', label: 'IP in the wrong subnet', ip: '10.61.20.120', prefix: 24, gw: '10.61.10.1' },
+  { id: 'dup', label: 'Duplicate IP', ip: '10.61.10.7', prefix: 24, gw: '10.61.10.1' },
+  { id: 'big', label: 'Mask too big (/16)', ip: '10.61.10.120', prefix: 16, gw: '10.61.10.1' },
+  { id: 'small', label: 'Mask too small (/25)', ip: '10.61.10.120', prefix: 25, gw: '10.61.10.1' },
+]
+
+function hcToInt(ip) {
+  const p = String(ip).trim().split('.')
+  if (p.length !== 4 || p.some(x => !/^\d{1,3}$/.test(x) || Number(x) > 255)) return null
+  return p.reduce((n, x) => n * 256 + Number(x), 0)
+}
+const hcMask = prefix => prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0
+const hcNet = (n, prefix) => (n & hcMask(prefix)) >>> 0
+
+export function hostConfigCheck(ip, prefix, gw) {
+  const pf = Number(prefix)
+  const a = hcToInt(ip), g = hcToInt(gw)
+  if (a === null || g === null || !(pf >= 8 && pf <= 30)) return null
+  const vlanNet = hcToInt(HC_VLAN_NET), router = hcToInt(HC_ROUTER)
+  const inVlan = x => hcNet(x, 24) === vlanNet
+  const hostNet = hcNet(a, pf)
+  const bcast = (hostNet | (~hcMask(pf) >>> 0)) >>> 0
+  const notes = []
+  const dupOf = HC_TAKEN[ip.trim()]
+  if (a === hostNet || a === bcast) notes.push({ tone: 'fail', text: `${ip} is the ${a === hostNet ? 'network' : 'broadcast'} address of its own subnet, so it can't be used by a host.` })
+  if (!inVlan(a)) notes.push({ tone: 'fail', text: `This host is plugged into VLAN 10 (10.61.10.0/24), but ${ip} isn't in that subnet. Neighbours and the gateway won't treat it as local.` })
+  if (dupOf) notes.push({ tone: 'warn', text: `${ip} is already used by ${dupOf}: a duplicate IP address. Both devices will fail intermittently.` })
+  const gwLocal = hcNet(g, pf) === hostNet
+  if (!gwLocal) notes.push({ tone: 'fail', text: `The gateway ${gw} is outside this host's subnet (${hcFmt(hostNet)}/${pf}), so the host can't reach it.` })
+  else if (g !== router) notes.push({ tone: 'fail', text: `Nothing answers at ${gw}: the VLAN's router is ${HC_ROUTER}.` })
+  const broken = notes.some(n => n.tone === 'fail' && !n.text.startsWith('The gateway') && !n.text.startsWith('Nothing answers'))
+  const rows = HC_DESTS.map(d => {
+    const x = hcToInt(d.addr)
+    if (d.addr === ip.trim()) return { ...d, verdict: 'fail', why: 'That\'s this PC\'s own address, so it talks to itself and can never reach the real device.' }
+    if (broken) return { ...d, verdict: 'fail', why: 'The host\'s own address is unusable here, so nothing works reliably.' }
+    if (dupOf) return { ...d, verdict: 'warn', why: 'Works sometimes: replies may go to the other device with the same address.' }
+    const local = hcNet(x, pf) === hostNet
+    if (local) {
+      if (inVlan(x)) return { ...d, verdict: 'ok', why: 'Same subnet: sent directly after an ARP.' }
+      return { ...d, verdict: 'fail', why: 'The mask makes it look local, so the host ARPs for it directly, but it\'s in another subnet and nothing answers (unless the router does proxy ARP).' }
+    }
+    if (!gwLocal || g !== router) return { ...d, verdict: 'fail', why: 'Needs the default gateway, which is wrong or unreachable.' }
+    if (inVlan(x)) return { ...d, verdict: 'warn', why: 'The mask makes it look remote, so it goes via the gateway, which sends it back into the same VLAN: it works, inefficiently, and some devices drop it.' }
+    return { ...d, verdict: 'ok', why: `Different subnet: sent to the gateway ${HC_ROUTER}, which routes it.` }
+  })
+  return { hostNet: `${hcFmt(hostNet)}/${pf}`, notes, rows }
+}
+
+function hcFmt(n) { return [24, 16, 8, 0].map(s => (n >>> s) & 255).join('.') }
+
+function HostConfigCheck() {
+  const [ip, setIp] = useState('10.61.10.120')
+  const [prefix, setPrefix] = useState(24)
+  const [gw, setGw] = useState('10.61.10.1')
+  const r = hostConfigCheck(ip, prefix, gw)
+  const inp = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '15px', width: '150px', maxWidth: '100%' }
+  const lab = { color: 'var(--text-secondary)', fontSize: '13px', display: 'block', marginBottom: '2px' }
+  const btn = { background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 10px', fontSize: '14px', cursor: 'pointer' }
+  const color = { ok: 'var(--success)', warn: 'var(--warning)', fail: 'var(--error)' }
+  const word = { ok: 'Works', warn: 'Unreliable', fail: 'Fails' }
+  return (
+    <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 10px' }}>A PC on a VLAN 10 desk port (subnet 10.61.10.0/24, router 10.61.10.1). Try a preset or type your own settings.</p>
+      <div role="group" aria-label="Presets" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        {HC_PRESETS.map(p => <button key={p.id} onClick={() => { setIp(p.ip); setPrefix(p.prefix); setGw(p.gw) }} style={btn}>{p.label}</button>)}
+      </div>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '10px' }}>
+        <span><label htmlFor="hc-ip" style={lab}>IP address</label><input id="hc-ip" value={ip} onChange={e => setIp(e.target.value)} style={inp} inputMode="decimal" /></span>
+        <span><label htmlFor="hc-prefix" style={lab}>Subnet mask</label>
+          <select id="hc-prefix" value={prefix} onChange={e => setPrefix(Number(e.target.value))} style={{ ...inp, width: 'auto' }}>
+            {[[16, '255.255.0.0 (/16)'], [23, '255.255.254.0 (/23)'], [24, '255.255.255.0 (/24)'], [25, '255.255.255.128 (/25)'], [26, '255.255.255.192 (/26)']].map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+          </select></span>
+        <span><label htmlFor="hc-gw" style={lab}>Default gateway</label><input id="hc-gw" value={gw} onChange={e => setGw(e.target.value)} style={inp} inputMode="decimal" /></span>
+      </div>
+      <div aria-live="polite">
+        {!r ? <p style={{ color: 'var(--warning)', fontSize: '14px', margin: 0 }}>Enter a valid IP address and gateway (four numbers from 0 to 255).</p> : (
+          <>
+            <p style={{ color: 'var(--text-primary)', fontSize: '14px', margin: '0 0 6px' }}>With this mask the host thinks its subnet is <strong>{r.hostNet}</strong>.</p>
+            {r.notes.map(n => <p key={n.text} style={{ color: color[n.tone], fontSize: '14px', margin: '0 0 6px' }}>{n.text}</p>)}
+            <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: '6px' }}>
+              {r.rows.map(row => (
+                <li key={row.addr} style={{ border: `1px solid ${row.verdict === 'ok' ? 'var(--border)' : color[row.verdict]}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600 }}>{row.name} · {row.addr}</span>
+                    <span style={{ color: color[row.verdict], fontSize: '14px', fontWeight: 700 }}>{word[row.verdict]}</span>
+                  </div>
+                  <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '2px' }}>{row.why}</div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const COUNTER_SCENARIOS = [
   { id: 'healthy', label: 'Healthy link', counters: [['Input errors', 12, 12], ['CRC', 12, 12], ['Runts', 0, 0], ['Giants', 0, 0], ['Output drops', 3, 3], ['Late collisions', 0, 0]], cause: 'Nothing is rising. The 12 old CRC errors happened some time before the first reading (perhaps when a cable was reseated) and aren\'t a current problem.', fix: 'No action needed. If users still complain, look above layer 1.' },
   { id: 'cable', label: 'Damaged cable or noise', counters: [['Input errors', 4210, 5874], ['CRC', 4210, 5874], ['Runts', 0, 0], ['Giants', 0, 0], ['Output drops', 0, 0], ['Late collisions', 0, 0]], cause: 'Only CRC errors are rising: frames arrive damaged. The link coming into this port is corrupting them: a bad cable or termination, interference, or a failing transceiver at the far end.', fix: 'Test or replace the cable and patch cords, look for nearby noise sources, check the far end\'s port or optic.' },
@@ -2380,7 +2489,7 @@ function AclEval() {
   )
 }
 
-const DIAGRAMS = { 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
+const DIAGRAMS = { 'host-config-check': HostConfigCheck, 'counter-reader': CounterReader, 'poe-budget': PoeBudget, 'troubleshoot-flow': TroubleshootFlow, 'osi-approach': OsiApproach, 'port-security': PortSecuritySim, 'acl-eval': AclEval, 'ddos-amplify': DdosAmplify, 'arp-poison': ArpPoison, 'cert-check': CertCheck, 'segment-rules': SegmentRules, 'split-tunnel': SplitTunnel, 'mgmt-paths': MgmtPaths, 'dhcp-lease': DhcpLease, 'dns-lookup': DnsLookup, 'rpo-rto-check': RpoRtoCheck, 'mtbf-availability': MtbfAvailability, 'snmp-utilization': SnmpUtilization, 'baseline-alert': BaselineAlert, 'uptime-calc': UptimeCalc, 'layer-views': LayerViews, 'airflow-check': AirflowCheck, 'power-load': PowerLoad, 'channel-overlap': ChannelOverlap, 'stp-election': StpElection, 'route-lookup': RouteLookup, 'vxlan-packet': VxlanPacket, 'ipv6-compress': Ipv6Compress, 'binary-octet': BinaryOctet, 'subnet-calculator': SubnetCalculator, 'topology-picker': TopologyPicker, 'architecture-picker': ArchitecturePicker, 'connector-gallery': ConnectorGallery, 'fiber-modes': FiberModes, 'port-pair': PortPair, 'tunnel-packets': TunnelPackets, 'traffic-types': TrafficTypes, 'vpc-layout': VpcLayout, 'osi-stack': OsiStack, encapsulation: Encapsulation, 'encap-stepper': EncapStepper, 'tcp-handshake': TcpHandshake, demux: Demux, 'request-path': RequestPath, 'ids-ips': IdsIps, 'ttl-trace': TtlTrace }
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]

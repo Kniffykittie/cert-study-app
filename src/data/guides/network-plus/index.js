@@ -30,6 +30,7 @@ import ch_4_2 from './ch-4-2'
 import ch_4_3 from './ch-4-3'
 import ch_5_1 from './ch-5-1'
 import ch_5_2 from './ch-5-2'
+import ch_5_3 from './ch-5-3'
 import * as practice_2_2 from './ch-2-2-practice'
 import * as practice_2_3 from './ch-2-3-practice'
 import * as practice_2_4 from './ch-2-4-practice'
@@ -43,6 +44,7 @@ import * as practice_4_2 from './ch-4-2-practice'
 import * as practice_4_3 from './ch-4-3-practice'
 import * as practice_5_1 from './ch-5-1-practice'
 import * as practice_5_2 from './ch-5-2-practice'
+import * as practice_5_3 from './ch-5-3-practice'
 
 function withPractice(chapter, { PRETEST = [], CHECKS = {}, QUIZ = [] }) {
   return {
@@ -103,7 +105,7 @@ const NETWORK_PLUS_GUIDE = {
       chapters: [
         withPractice(ch_5_1, practice_5_1),
         withPractice(ch_5_2, practice_5_2),
-        { id: '5.3', title: 'Network Service Issues', ready: false },
+        withPractice(ch_5_3, practice_5_3),
         { id: '5.4', title: 'Performance Issues', ready: false },
         { id: '5.5', title: 'Troubleshooting Tools and Protocols', ready: false },
       ],
