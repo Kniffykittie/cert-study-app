@@ -791,7 +791,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const showTable = state.table && phase === 'beats' && scene.visual.kind === 'stage'
   const sceneNo = String(sceneIdx + 1).padStart(2, '0')
   const vis = scene.visual
-  const chunks = phraseChunks(beat.say, portrait ? 8 : 11)
+  const chunks = phraseChunks(beat.say, portrait ? 8 : 9)
   const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
@@ -875,14 +875,15 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                   <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} prev={prevAnim} />
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
-                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
+                  // pin.at 'top' | 'bottom' puts the card in the empty band so it doesn't cover what it talks about
+                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: beat.pin.at === 'top' ? 'flex-start' : beat.pin.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: '4% 6%', background: beat.pin.at ? `linear-gradient(to ${beat.pin.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 92%, transparent) 0%, color-mix(in srgb, var(--background) 80%, transparent) 45%, transparent 75%)` : 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
                     <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(pinCard(beat))} hrefFor={cardHref} big /></div>
                   </div>
                 )}
               </div>
               {ccOn && (
                 <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
-                  {phase === 'beats' && !showResume && beat.say && !beat.pin && (
+                  {phase === 'beats' && !showResume && beat.say && (
                     <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px' }}>{subtitle}</p>
                   )}
                 </div>

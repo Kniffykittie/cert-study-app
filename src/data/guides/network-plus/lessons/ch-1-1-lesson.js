@@ -180,7 +180,7 @@ const LESSON_1_1 = {
       id: 'wrap',
       title: 'Watching a request get wrapped',
       page: 'encap',
-      visual: { kind: 'anim', name: 'encap-lane', enter: 'cut' },
+      visual: { kind: 'anim', name: 'encap-lane', enter: 'match' },
       beats: [
         {
           say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',
@@ -231,7 +231,7 @@ const LESSON_1_1 = {
         {
           say: 'Now let\'s freeze one of those frames on the cable between the front desk PC and the switch, and look inside it.',
           cues: { freeze: 'freeze', inside: 'inside' },
-          sfx: [['freeze', 'freeze'], ['whoosh', 'inside']],
+          sfx: [['freeze', '#0', 1.45], ['whoosh', 'inside']],
         },
         {
           say: 'The first fourteen bytes are the Ethernet header. The first six of those are the destination MAC address: the hardware address of the device this frame is headed to, on this link.',
@@ -255,7 +255,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Want to go deeper? MAC addresses up close is on page five of this chapter. It shows how the forty-eight bits are built, and who hands them out.',
-          pin: { type: 'page', page: 'mac' },
+          pin: { type: 'page', page: 'mac', at: 'top' },
         },
       ],
     },
@@ -286,7 +286,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'On the exam: a frame headed to another network carries the router\'s MAC address, not the server\'s.',
-          pin: { type: 'exam', text: 'A frame headed to another network carries the router\'s MAC address. MAC addresses change at every hop; IP addresses stay the same end to end.' },
+          pin: { type: 'exam', at: 'top', text: 'A frame headed to another network carries the router\'s MAC address. MAC addresses change at every hop; IP addresses stay the same end to end.' },
         },
       ],
       question: {

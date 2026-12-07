@@ -202,7 +202,7 @@ function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, dead
 function Device({ type, x, y, label, s = 1, glow = 0, glowColor = 'var(--warning)', stroke, fs = 22, o = 1, t, reduced, dx = 0, labelSide, deadLed }) {
   const hh = DEV_HH[type] * s
   return (
-    <g opacity={o}>
+    <g opacity={o} data-obj={label || type}>
       {glow > 0 && <circle cx={x} cy={y - 4} r={hh + 6} fill={glowColor} opacity={0.3 * glow} />}
       <g transform={`translate(${x + dx} ${y}) scale(${s})`}><DevShape type={type} stroke={stroke} t={t} reduced={reduced} deadLed={deadLed} /></g>
       {label && (labelSide === 'right'
@@ -376,8 +376,8 @@ function MediaIcon({ kind, t = 0, reduced, full }) {
 // The Brightwater clinic as drawn in every scene that shows it (one canonical layout per orientation).
 function clinic(P) {
   return P
-    ? { PC: [90, 330], SW: [270, 330], R: [450, 330], NET: [450, 190], SRV: [270, 505], ST: [160, 185], TK: [16, 30], SWT: [430, 520], ps: 1.5 }
-    : { PC: [120, 290], SW: [420, 290], R: [660, 290], NET: [850, 290], SRV: [420, 450], ST: [250, 160], TK: [24, 32], SWT: [580, 450], ps: 1.2 }
+    ? { PC: [90, 330], SW: [270, 330], R: [450, 330], NET: [450, 190], SRV: [270, 505], ST: [160, 185], TK: [28, 38], SWT: [430, 520], ps: 1.5 }
+    : { PC: [120, 290], SW: [420, 290], R: [660, 290], NET: [850, 290], SRV: [420, 450], ST: [250, 160], TK: [40, 40], SWT: [580, 450], ps: 1.2 }
 }
 
 function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [], deadLed }) {
@@ -501,10 +501,10 @@ function TitleScene({ A, P, scene }) {
       {[7, 6, 5, 4, 3, 2, 1].map((n, i) => {
         const r = rowRect(P, 'center', n)
         const k = A.p('#0', 0.7, 0.3 + i * 0.85)
-        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.08 * k} />
+        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.14 * k} />
       })}
-      <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.5, 0.2)}>{v.kicker}</Txt>
-      <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.3))})`} opacity={A.p('#0', 0.6, 0.3)}>
+      <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
+      <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
         <Txt x={W / 2} y={H * 0.36 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
       </g>
       {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6)}>{l}</Txt>)}
@@ -515,8 +515,8 @@ function TitleScene({ A, P, scene }) {
 function Ladder({ A, P, scene }) {
   const items = scene.visual.items
   const L = P
-    ? { rx: [80, 180], ys: [560, 450, 340, 230], top: 130, lx: 212, tk: [270, 20], why: [130, 54] }
-    : { rx: [300, 420], ys: [460, 370, 280, 190], top: 100, lx: 460, tk: [560, 34], why: [150, 120] }
+    ? { rx: [80, 180], ys: [560, 450, 340, 230], top: 130, lx: 212, tk: [270, 32], why: [130, 54] }
+    : { rx: [300, 420], ys: [460, 370, 280, 190], top: 100, lx: 460, tk: [560, 40], why: [150, 120] }
   const mid = (L.rx[0] + L.rx[1]) / 2
   const draw = A.p('#0', 0.7, 0, easeOut)
   const keys = ['r1', 'r2', 'r3', 'r4']
@@ -576,7 +576,7 @@ function Island({ x, y, rx, ry, name, glyph, o = 1, sh = 0, P }) {
   if (o <= 0.001) return null
   const minis = [[-0.45, -0.15], [0, 0.3], [0.45, -0.15]]
   return (
-    <g opacity={o} transform={`translate(${sh} 0)`}>
+    <g opacity={o} transform={`translate(${sh} 0)`} data-obj={name}>
       <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={tint('var(--text-secondary)', 14)} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="10 6" />
       {minis.map(([a, b], i) => (
         <g key={i}>
@@ -602,8 +602,8 @@ function Bubble({ x, y, w = 40, h = 26, tail = 1, color = 'var(--text-secondary)
 
 function VendorIslands({ A, P }) {
   const L = P
-    ? { IBM: [130, 140], DEC: [410, 140], XRX: [130, 478], rx: 100, ry: 56, tags: [232, 297, 362], tagX: 270, tagW: 260, bp: [270, 292], bw: 130, bh: 160, tl: { y: 598, x0: 50, k: 22 }, chip: [430, 468] }
-    : { IBM: [180, 165], DEC: [780, 165], XRX: [290, 362], rx: 120, ry: 66, tags: [100, 170, 240], tagX: 480, tagW: 270, bp: [480, 172], bw: 150, bh: 180, tl: { y: 466, x0: 120, k: 36 }, chip: [790, 338] }
+    ? { IBM: [130, 140], DEC: [410, 140], XRX: [130, 478], rx: 100, ry: 56, tags: [232, 297, 362], tagX: 270, tagW: 260, bp: [270, 292], bw: 130, bh: 160, tl: { y: 598, x0: 50, k: 22 }, chip: [430, 438] }
+    : { IBM: [180, 165], DEC: [780, 165], XRX: [290, 362], rx: 120, ry: 66, tags: [100, 170, 240], tagX: 480, tagW: 270, bp: [480, 172], bw: 150, bh: 180, tl: { y: 466, x0: 120, k: 36 }, chip: [790, 308] }
   const yr = y => L.tl.x0 + (y - 1970) * L.tl.k
   const fadeAll = 1 - A.p('map', 0.6)
   const conn = A.p('connect', 0.8, 0, easeInOut)
@@ -613,7 +613,7 @@ function VendorIslands({ A, P }) {
   const plugA = [L.IBM[0] + L.rx * 0.9, L.IBM[1]], plugB = [L.DEC[0] - L.rx * 0.9, L.DEC[1]]
   const tip = [mix(plugA[0], plugB[0] - 16, conn), plugA[1]]
   const sag = 34 * (A.b >= 2 ? 1 : fail)
-  const tl = A.p('seventies', 0.6)
+  const tl = A.p('#0', 0.6, 0.1)
   const tags = [
     { k: 'cables', a: <g><line x1="-90" y1="0" x2="-58" y2="0" stroke="var(--text-primary)" strokeWidth="4" /><rect x="-58" y="-11" width="22" height="22" rx="2" fill="var(--text-primary)" /><line x1="-36" y1="-6" x2="-28" y2="-6" stroke="var(--text-primary)" strokeWidth="3" /><line x1="-36" y1="6" x2="-28" y2="6" stroke="var(--text-primary)" strokeWidth="3" /></g>, b: <g><circle cx="50" cy="0" r="16" fill="none" stroke="var(--text-primary)" strokeWidth="3" /><circle cx="44" cy="-4" r="3" fill="var(--text-primary)" /><circle cx="56" cy="-4" r="3" fill="var(--text-primary)" /><circle cx="50" cy="7" r="3" fill="var(--text-primary)" /></g> },
     { k: 'addresses', a: <Txt x={-56} y={7} s={P ? 18 : 19} w={700} mono>A7-0042</Txt>, b: <Txt x={58} y={7} s={P ? 18 : 19} w={700} mono>1.1023</Txt> },
@@ -726,7 +726,8 @@ function OsiStack({ A, P }) {
   if (A.b === 4) { act[7] = 1; act[1] = 1 }
   if (A.b >= 5) [1, 2, 3, 4, 7].forEach((n, i) => { act[n] = A.p('main', 0.4, i * 0.18) })
   const quiet = A.b >= 5 ? A.p('quiet', 0.5) : 0
-  const stackO = A.b === 3 ? 1 - 0.95 * A.p('ask', 0.5) : A.b === 4 ? mix(0.05, 1, A.p('#4', 0.5)) : 1
+  // the stack stays faintly visible behind Dana's bubble so the frame is never empty
+  const stackO = A.b === 3 ? 1 - 0.75 * A.p('ask', 0.5) : A.b === 4 ? mix(0.25, 1, A.p('#4', 0.5)) : 1
   const alert = A.b === 6 ? A.p('one', 0.3) : 0
   const sh = A.b === 6 ? shake(A.since('one'), 6) : 0
   const shift = P ? 0 : (A.b === 4 ? -130 * A.p('#4', 0.6, 0, easeInOut) : A.b === 5 ? -130 * (1 - A.p('#5', 0.6, 0, easeInOut)) : 0)
@@ -799,7 +800,7 @@ const SEG_LAYER = { eth: 2, ip: 3, tcp: 4, data: 7, fcs: 2 }
 const SEG_KEY = { data: 'req', tcp: 'hdr4', ip: 'hdr3', eth: 'hdr2', fcs: 'fcs' }
 
 function EncapLane({ A, P }) {
-  const mode = A.p('#0', 0.8, 0, easeInOut)
+  const mode = A.p('#0', 0.8, MATCH_FADE, easeInOut)
   const sideRow = n => { const r = rowRect(P, 'side', n); return P ? r : { ...r, w: 280 } }
   const row = n => mixRect(rowRect(P, 'center', n), sideRow(n), mode)
   const cur = A.b === 0 ? (A.on('l7') ? 7 : 0) : A.b === 1 ? (A.on('l4') ? 4 : 0) : A.b === 2 ? 4 : A.b === 3 ? 3 : A.b === 4 ? 2 : A.b === 5 ? (A.on('l1') ? 1 : 2) : 1
@@ -899,7 +900,7 @@ function EncapLane({ A, P }) {
           </g>
         )
       })()}
-      {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 592 : 575) + i * 28} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4)}>{d.text}</Txt>)}
+      {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 588 : 575) + i * 26} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4)}>{d.text}</Txt>)}
       {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1)}>{d.text}</Txt>)}
       {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 628 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
       {turn > 0 && (
@@ -918,12 +919,13 @@ function typed(text, p) { return text.slice(0, Math.round(text.length * p)) }
 function FrameXray({ A, P }) {
   const t = A.t
   const L = P
-    ? { net: { PC: [70, 64], SW: [270, 64], SRV: [470, 64], y: 64 }, bar: { x: 33, y: 150, h: 64 }, widths: { eth: 96, ip: 82, tcp: 82, data: 150, fcs: 56 }, hex: { x: 32, y: 254, w: 34 }, panel: { x: 16, y: 306, w: 508 } }
+    ? { net: { PC: [86, 64], SW: [270, 64], SRV: [454, 64], y: 64 }, bar: { x: 33, y: 150, h: 64 }, widths: { eth: 96, ip: 82, tcp: 82, data: 150, fcs: 56 }, hex: { x: 32, y: 254, w: 34 }, panel: { x: 16, y: 306, w: 508 } }
     : { net: { PC: [110, 64], SW: [420, 64], SRV: [730, 64], y: 64 }, bar: { x: 70, y: 150, h: 64 }, widths: { eth: 170, ip: 150, tcp: 150, data: 268, fcs: 82 }, hex: { x: 70, y: 244, w: 44 }, panel: { x: 70, y: 300, w: 820 } }
   const n = L.net
-  const freezeS = A.since('freeze')
-  const loopK = s => ((s * 0.55) % 1)
-  const frozenAt = A.on('freeze') ? (Number.isFinite(freezeS) ? loopK(t - freezeS) : 0.55) : loopK(t)
+  // The frame arrives by the match cut and lands frozen on the cable at LAND seconds (no travelling loop).
+  const frozenAt = 0.55
+  const LAND = 1.45
+  const landS = A.b === 0 ? A.since('#0') - LAND : Infinity
   const fx = mix(n.PC[0] + 40, n.SW[0] - 62, frozenAt), fy = n.y
   const zoom = A.p('inside', 0.8, 0, easeInOut)
   const order = ['eth', 'ip', 'tcp', 'data', 'fcs']
@@ -944,7 +946,7 @@ function FrameXray({ A, P }) {
     { key: 'eth', layer: 2, title: 'Ethernet II · layer 2', open: ethOpen, rows: [
       { f: 'Destination MAC', v: '00:0c:85:9e:22:0a', k: 'dst', note: '← the records server', nk: 'note' },
       { f: 'Source MAC', v: '00:0c:85:4a:11:0b', k: 'src', note: '← the front desk PC', nk: 'src' },
-      { f: 'Type', v: 'IPv4', k: 'typ', vk: 'here' },
+      { f: 'Type', v: 'IPv4 (0x0800)', k: 'typ', vk: 'here' },
     ] },
     { key: 'ip', layer: 3, title: 'Internet Protocol · layer 3', show: ipShow, open: true, rows: [
       { f: 'Source IP', v: '192.168.10.11', k: 'ipad', vk: 'a11' },
@@ -980,7 +982,7 @@ function FrameXray({ A, P }) {
     })
   })
   const paneH = Math.max(56, y - pane.y - (P ? 18 : 14))
-  const dim = A.p('freeze', 0.4)
+  const dim = A.b === 0 ? clamp(landS / 0.4) : 1
   // Match cut from the wrap scene: its finished frame starts exactly where wrap left it, then shrinks onto the cable and
   // becomes the little frame travelling to the switch.
   const mi = A.b === 0 ? A.p('#0', 1.1, 0.35, easeInOut) : 1
@@ -1002,7 +1004,7 @@ function FrameXray({ A, P }) {
         return (
           <g key={c.k}>
             <rect x={tx} y={ty} width={tw} height={th} rx={mix(8, 3, mi)} fill={tint(col, 34)} stroke={col} strokeWidth={mix(3, 1.5, mi)} />
-            {mi < 0.35 && <Txt x={tx + tw / 2} y={ty + th / 2 + 7} s={P ? 19 : 18} w={800} mono={c.k === 'data'} o={1 - mi / 0.35}>{S0[c.k].t + (P ? '' : S0[c.k].more || '')}</Txt>}
+            {mi < 0.5 && <Txt x={tx + tw / 2} y={ty + th / 2 + 7} s={P ? 19 : 18} w={800} mono={c.k === 'data'} o={1 - clamp((mi - 0.3) / 0.2)}>{S0[c.k].t + (P ? '' : S0[c.k].more || '')}</Txt>}
           </g>
         )
       })}
@@ -1018,8 +1020,8 @@ function FrameXray({ A, P }) {
         <Device type="switch" x={n.SW[0]} y={n.y} label="Switch" s={0.8} fs={P ? 18 : 19} t={0} reduced />
         <Device type="server" x={n.SRV[0]} y={n.y} label="Records" s={0.75} fs={P ? 18 : 19} glow={Math.max(bump(A.since('note'), 1.2), bump(A.since('card'), 1.2))} glowColor="var(--success)" t={0} reduced />
       </g>
-      {A.on('freeze') && freezeS < 0.5 && <rect x="0" y="0" width={P ? 540 : 960} height="130" fill="var(--text-primary)" opacity={0.12 * (1 - freezeS / 0.5)} />}
-      {A.b === 0 && A.on('freeze') && zoom < 0.05 && <circle cx={fx} cy={fy} r={30 + 6 * Math.sin(A.since('freeze') * 6)} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={A.p('freeze', 0.3)} />}
+      {landS >= 0 && landS < 0.5 && <rect x="0" y="0" width={P ? 540 : 960} height="130" fill="var(--text-primary)" opacity={0.12 * (1 - landS / 0.5)} />}
+      {A.b === 0 && landS >= 0 && zoom < 0.05 && <circle cx={fx} cy={fy} r={30 + 6 * Math.sin(landS * 6)} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={A.p('freeze', 0.3)} />}
       <rect x={fr.x} y={fr.y} width={fr.w} height={fr.h} rx={mix(5, 10, zoom)} fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="3" opacity={zoom > 0.98 ? 0 : mi < 1 ? clamp((mi - 0.7) / 0.3) : 1} />
       {zoom > 0.6 && bars.map(b => {
         const hi = segLayer[b.k] === hiLayer && b.k !== 'fcs'
@@ -1183,9 +1185,9 @@ function MiniChecks({ x, y, A, P }) {
 // The recap is a callback montage: the three pictures the video built, small, each with its one-line takeaway.
 function RecapMontage({ A, P }) {
   const items = [
-    { k: 'r1', cap: 'Seven layers, numbered from the bottom up' },
-    { k: 'r2', cap: 'Data → segment → packet → frame → bits' },
-    { k: 'r3', cap: 'Every hop: a new MAC, the same IP' },
+    { k: 'r1', cap: 'Seven layers, numbered bottom up' },
+    { k: 'r2', cap: 'Segment → packet → frame → bits' },
+    { k: 'r3', cap: 'Every hop: new MAC, same IP' },
   ]
   const stack = (p, cx, cy) => {
     const rh = P ? 21 : 26, g = P ? 3 : 4, w = P ? 200 : 214
@@ -1203,12 +1205,12 @@ function RecapMontage({ A, P }) {
   }
   const nest = (p, cx, cy) => {
     // gaps leave room for each outline: crate (pad 12) starts left of IP and ends right of Data, box (pad 6) wraps TCP + Data
-    const chips = [['Eth', 2, 40, 16], ['IP', 3, 30, 10], ['TCP', 4, 42, 3], ['Data', 7, 48, 16], ['FCS', 2, 40, 0]]
+    const chips = [['Eth', 2, 40, 14], ['IP', 3, 30, 9], ['TCP', 4, 42, 3], ['Data', 7, 48, 14], ['FCS', 2, 40, 0]]
     const total = chips.reduce((s, c) => s + c[2] + c[3], 0)
     let x = cx - total / 2
     const pos = chips.map(c => { const r = { t: c[0], n: c[1], x, w: c[2] }; x += c[2] + c[3]; return r })
     const h = 38
-    const br = [['box', 2, 3, 6, 0.5], ['crate', 1, 3, 12, 0.75], ['ship', 0, 4, 18, 1.0]]
+    const br = [['box', 2, 3, 5, 0.5], ['crate', 1, 3, 10, 0.75], ['ship', 0, 4, 14, 1.0]]
     return (
       <g>
         {pos.map((c, i) => <g key={c.t} opacity={A.p('r2', 0.3, 0.25 + i * 0.07)}>
@@ -1224,17 +1226,18 @@ function RecapMontage({ A, P }) {
     )
   }
   const hop = (p, cx, cy) => {
-    const cw = P ? 92 : 96, rh = 40
-    const cols = [cx - cw * 1.5, cx - cw * 0.5, cx + cw * 0.5]
+    const rh = 40
+    const cols = [cx - 108, cx - 18, cx + 88]
     const rows = [['', 'Hop 1', 'Hop 2'], ['MAC', 'Router', 'Server'], ['IP', '.10', '.10']]
     const neq = A.p('r3', 0.35, 0.8), eq = A.p('r3', 0.35, 1.1)
+    const mid = (cols[1] + cols[2]) / 2
     return (
       <g>
         {rows.map((r, ri) => r.map((c, ci) => c && (
-          <Txt key={ri + '-' + ci} x={cols[ci] + cw / 2} y={cy - rh + ri * rh + 7} s={ri === 0 ? 19 : 21} w={ri === 0 || ci === 0 ? 700 : 800} fill={ri === 0 || ci === 0 ? 'var(--text-secondary)' : 'var(--text-primary)'} o={A.p('r3', 0.3, 0.25 + ri * 0.15)}>{c}</Txt>
+          <Txt key={ri + '-' + ci} x={cols[ci]} y={cy - rh + ri * rh + 7} s={ri === 0 ? 19 : 21} w={ri === 0 || ci === 0 ? 700 : 800} fill={ri === 0 || ci === 0 ? 'var(--text-secondary)' : 'var(--text-primary)'} o={A.p('r3', 0.3, 0.25 + ri * 0.15)}>{c}</Txt>
         )))}
-        <Txt x={cols[2]} y={cy + 7} s={26} w={900} fill="var(--warning)" o={neq}>≠</Txt>
-        <Txt x={cols[2]} y={cy + rh + 7} s={26} w={900} o={eq}>=</Txt>
+        <Txt x={mid} y={cy + 7} s={26} w={900} fill="var(--warning)" o={neq}>≠</Txt>
+        <Txt x={mid} y={cy + rh + 7} s={26} w={900} o={eq}>=</Txt>
       </g>
     )
   }
@@ -1277,7 +1280,7 @@ function CaseClosed({ A, P }) {
   const out = A.p('thru', 1.6, 0, easeInOut), back = A.p('thru', 1.4, 1.9, easeInOut)
   const reqPath = [[L.PC[0], L.PC[1]], L.SW, [L.SRV[0], L.SRV[1] - 50]]
   const [lx, ly] = back > 0 ? along([...reqPath].reverse(), back) : along(reqPath, out)
-  const checks = P ? [16, 466] : [700, 394]
+  const checks = P ? [28, 466] : [700, 380]
   // The payoff gets its own composed shot: the ticket slides to the centre and grows while the map steps back.
   const tkMove = A.b >= 4 ? A.p('#4', 0.8, 0, easeInOut) : 0
   const tkTo = P ? { x: 70, y: 210, s: 1.6 } : { x: 222, y: 150, s: 1.4 }
@@ -1285,7 +1288,7 @@ function CaseClosed({ A, P }) {
   return (
     <g>
       <g opacity={1 - recap}>
-        <g opacity={1 - 0.8 * tkMove}>
+        <g opacity={1 - 0.9 * tkMove}>
         <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
         {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
         {mag > 0 && (
@@ -1364,20 +1367,17 @@ export function camera(A, P, moves) {
 }
 const HOME = {}
 ClickOpen.cam = (A, P) => camera(A, P, P
-  ? [['req', { x: 160, y: 210, z: 1.35 }, 1.0], ['go', HOME, 1.4]]
+  ? [['req', { x: 186, y: 232, z: 1.45 }, 1.0], ['go', HOME, 1.4]]
   : [['req', { x: 300, y: 200, z: 1.6 }, 1.0], ['go', HOME, 1.4], ['c1', { x: 500, y: 400, z: 1.7 }, 0.9], ['#3', HOME, 1.0]])
 TitleScene.cam = (A, P) => camera(A, P, [['#0', { z: 1.07 }, 9]])
-VendorIslands.cam = (A, P) => camera(A, P, P
-  ? [['connect', { x: 270, y: 220, z: 1.25 }, 1.0], ['#3', HOME, 1.0]]
-  : [['connect', { x: 480, y: 210, z: 1.2 }, 1.0], ['#3', HOME, 1.0]])
 EncapLane.cam = (A, P) => camera(A, P, P ? [] : [['e1', { x: 645, y: 360, z: 1.52 }, 0.9], ['bits', HOME, 1.0]])
 FrameXray.cam = (A, P) => camera(A, P, P
-  ? [['freeze', { x: 170, y: 64, z: 1.6 }, 0.8], ['inside', HOME, 0.8]]
-  : [['freeze', { x: 265, y: 70, z: 1.8 }, 0.8], ['inside', HOME, 0.8]])
-MacHop.cam = (A, P) => camera(A, P, P ? [] : [['off', { x: 385, y: 200, z: 1.33 }, 0.9], ['hop', HOME, 1.1]])
+  ? [['#0', { x: 170, y: 64, z: 1.6 }, 1.0, 1.45], ['inside', HOME, 0.8]]
+  : [['#0', { x: 265, y: 70, z: 1.8 }, 1.0, 1.45], ['inside', HOME, 0.8]])
+MacHop.cam = (A, P) => camera(A, P, P ? [] : [['off', { x: 600, y: 193, z: 1.4 }, 0.9], ['hop', HOME, 1.1]])
 CaseClosed.cam = (A, P) => camera(A, P, P
   ? [['look', { x: 0, y: 400, z: 1.25 }, 1.0], ['cable', HOME, 1.0]]
-  : [['look', { x: 395, y: 330, z: 2.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2]])
+  : [['look', { x: 395, y: 290, z: 2.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2]])
 
 export const LESSON_ANIMS = {
   'click-open': ClickOpen,
@@ -1428,7 +1428,7 @@ function DotGrid({ cam, W, H }) {
 // 'match' = a MATCH CUT: the new scene starts by drawing the previous scene's hero object exactly where it ended, at full
 // strength, while the rest of the old scene fades off on top of it (MATCH_FADE). The object then moves on: wrap's finished
 // frame shrinks onto the cable and becomes the frame the X-ray freezes.
-const XFADE = 0.6
+const XFADE = 0.45
 const MATCH_FADE = 0.45
 
 export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey, portrait, reduced, ctx, prev }) {
@@ -1450,8 +1450,12 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
   const enter = scene.visual.enter
   const mixing = prev && prev.scene?.visual?.kind === 'anim' && b === 0 && !reduced && enter !== 'cut'
   const match = mixing && enter === 'match'
-  const fadeIn = mixing ? easeInOut(clamp(t / (match ? MATCH_FADE : XFADE))) : 1
+  const span = match ? MATCH_FADE : XFADE
+  const fadeIn = mixing ? clamp(t / span) : 1
   const prevA = fadeIn < 1 ? makeA({ cues: prev.cues, b: prev.scene.beats.length - 1, t: prev.t, reduced }) : null
+  // fade-through overlaps a little (old out over 0–0.3 s, new in over 0.15–0.45 s) so no frame is ever empty
+  const prevO = match ? 1 - easeInOut(fadeIn) : 1 - easeInOut(clamp(t / 0.3))
+  const newO = match ? 1 : easeInOut(clamp((t - 0.15) / 0.3))
   const cam = reduced ? { x: W / 2, y: H / 2, z: 1 } : camView(scene, A, portrait, W, H)
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} data-xfade={fadeIn < 1 ? '1' : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
@@ -1460,12 +1464,12 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
         {match ? (
           <>
             <CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} />
-            {prevA && <g opacity={1 - fadeIn}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
+            {prevA && <g opacity={prevO}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
           </>
         ) : (
           <>
-            {prevA && fadeIn < 0.5 && <g opacity={1 - fadeIn * 2}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
-            <g opacity={clamp(fadeIn * 2 - 1)}><CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} /></g>
+            {prevA && prevO > 0 && <g opacity={prevO}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
+            <g opacity={newO}><CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} /></g>
           </>
         )}
       </MinFont.Provider>
