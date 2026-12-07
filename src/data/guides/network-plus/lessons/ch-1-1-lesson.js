@@ -408,7 +408,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'gw']],
         },
         {
-          say: 'The router reads the destination IP address, and checks its routing table: a short list of networks, and where to send each one.',
+          say: 'The router reads the destination IP address, and checks its routing table: a short list of networks, like the clinic\'s own network and its North branch, and where to send each one.',
           cues: { read: 'reads', tbl: 'table', list: 'list' },
           sfx: [['tick', 'list']],
         },
@@ -429,7 +429,7 @@ const LESSON_1_1 = {
           sfx: [['tick', '#7', 0.5], ['tick', '#7', 1.2], ['buzz', 'zero', 1.6]],
         },
         {
-          say: 'On the exam: routers are layer three devices. They forward packets by IP address, and every router lowers the time to live by one.',
+          say: 'On the exam: routers are layer three devices that join different networks, and the PDU at layer three is called a packet.',
           pin: { type: 'exam', at: 'top' },
         },
       ],
@@ -441,13 +441,14 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'mac-hop' },
       beats: [
         {
-          say: 'Here\'s the detail that cracks a lot of tickets. Picture the server on another network, behind a router.',
+          say: 'Here\'s the detail that cracks a lot of tickets. Back to the booking site, on another network, behind a router.',
           cues: { other: 'another', rtr: 'router' },
         },
         {
           say: 'The PC can\'t put the server\'s hardware address in the frame. It addresses the frame to the router instead, while the IP packet inside still says: deliver to the server.',
           cues: { cant: 'cant', go: 'router', ip: 'ip' },
           sfx: [['whoosh', 'go']],
+          predict: { id: 'hop-change', q: 'At the router, the frame gets rebuilt for the next hop. What changes?', options: ['The MAC addresses', 'The IP addresses', 'Both of them'], answer: 0, reveal: 'The MAC addresses. A frame only lives for one hop; the IP packet inside keeps the same addresses end to end.' },
         },
         {
           say: 'At the router, the old Ethernet header comes off, and a brand new one goes on, addressed to the server.',
@@ -490,8 +491,8 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'pc']],
         },
         {
-          say: 'Layer four uses port numbers. If the IP address is the building, the port is the apartment door. Secure web pages use door four forty-three. Sending email uses twenty-five. File sharing, four forty-five.',
-          cues: { port: 'port', bld: 'building', door: 'door', p443: 'forty-three', p25: 'twenty-five', p445: 'forty-five' },
+          say: 'Layer four uses port numbers. If the IP address is the building, the port is the apartment door. Web pages use door eighty, or four forty-three when they\'re secure. Sending email uses twenty-five. File sharing, four forty-five.',
+          cues: { port: 'port', bld: 'building', door: 'door', p80: 'eighty', p443: 'forty-three', p25: 'twenty-five', p445: 'forty-five' },
           sfx: [['click', 'p443'], ['click', 'p25'], ['click', 'p445']],
         },
         {
@@ -500,7 +501,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'reply']],
         },
         {
-          say: 'Layer four has two main protocols. TCP is the careful one. Before any data moves, it does a three-way handshake: SYN, SYN-ACK, ACK.',
+          say: 'Layer four has two main protocols. TCP is the careful one. Before any data moves, it does a three-way handshake: SYN, short for synchronize, then SYN-ACK, then ACK, for acknowledge.',
           cues: { tcp: 'tcp', hs: 'handshake', syn: 'syn', synack: 'syn-ack', ack: 'ack' },
           sfx: [['tick', 'syn'], ['tick', 'synack'], ['tick', 'ack']],
         },
@@ -513,10 +514,10 @@ const LESSON_1_1 = {
           say: 'UDP skips all of that. No handshake, no acknowledgments, no resending. It just sends, which makes it faster and lighter.',
           cues: { udp: 'udp', no: 'no', just: 'just', fast: 'faster' },
           sfx: [['whoosh', 'just']],
-          predict: { id: 'udp-call', q: 'A live video call loses one tiny piece of audio. Which is better?', options: ['TCP: resend it, even if it arrives late', 'UDP: skip it and keep the call moving'], answer: 1, reveal: 'UDP. Hearing a word two seconds late only makes a live call worse, so live calls skip the lost piece and keep going.' },
+          predict: { id: 'udp-call', q: 'A live video call loses one tiny piece of audio. Which is better?', options: ['TCP: resend the lost piece', 'UDP: skip the lost piece'], answer: 1, reveal: 'UDP. A resent piece would arrive seconds late, and hearing a word late only makes a live call worse, so live calls skip it and keep going.' },
         },
         {
-          say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls and quick DNS lookups ride on UDP.',
+          say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls and quick DNS lookups, on port fifty-three, ride on UDP.',
           cues: { tcpL: 'web', udpL: 'live', dns: 'dns' },
           sfx: [['pop', 'tcpL'], ['pop', 'udpL']],
         },
@@ -567,11 +568,11 @@ const LESSON_1_1 = {
         {
           say: 'Now a trick question that catches a lot of people.',
           cues: { trick: 'trick' },
-          predict: { id: 'browser', q: 'Your web browser. Which layer is it at?', options: ['Layer 7', 'Layer 6', 'None: it\'s a program. The HTTP it speaks is layer 7'], answer: 2, reveal: 'The browser is a program, so it isn\'t in any layer. Layer seven is the protocol it speaks, like HTTP.' },
+          predict: { id: 'browser', q: 'Your web browser. Which layer is it at?', options: ['Layer 7', 'Layer 6', 'No layer at all'], answer: 2, reveal: 'No layer at all. The browser is a program. Layer seven is the protocol it speaks, like HTTP.' },
         },
         {
           say: 'On the exam: encryption, compression, and formats like JPEG are layer six. Layer seven is the protocol, like HTTP or DNS, never the program.',
-          pin: { type: 'exam' },
+          pin: { type: 'exam', at: 'top' },
         },
       ],
     },
@@ -583,7 +584,7 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'encap-lane' },
       beats: [
         {
-          say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',
+          say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser asks for the records page, so at layer seven, HTTP writes the request.',
           cues: { l7: 'seven', req: 'request' },
           sfx: [['pop', 'req']],
         },
@@ -693,8 +694,8 @@ const LESSON_1_1 = {
           predict: { id: 'switch-depth', q: 'A switch in the middle of the path. How far does it unwrap the frame?', options: ['Only the frame header: layer 2', 'Up to the IP packet: layer 3', 'All the way to the data'], answer: 0, reveal: 'Only the frame. A switch decides on MAC addresses. A router goes one layer deeper and reads the IP address.' },
         },
         {
-          say: 'On the exam: each device decides at the highest layer it understands. A switch reads MAC addresses, a router reads IP addresses, and a firewall rule can read ports.',
-          pin: { type: 'exam' },
+          say: 'On the exam: each device decides at the highest layer it understands. A switch reads MAC addresses, a router reads IP addresses, and a firewall, which filters traffic, can read ports too.',
+          pin: { type: 'exam', at: 'top' },
         },
       ],
     },
@@ -711,7 +712,7 @@ const LESSON_1_1 = {
           sfx: [['buzz', 'cable']],
         },
         {
-          say: 'So you check in order. Bottom-up starts at the cable and climbs. Top-down starts at the app and works down. Divide and conquer starts in the middle, usually with a ping.',
+          say: 'So you check in order. Bottom-up starts at the cable and climbs: best when you have no idea where the fault is. Top-down starts at the app: best when just one app is failing. Divide and conquer starts in the middle, usually with a ping, a quick are-you-there test at layer three.',
           cues: { bu: 'bottom-up', td: 'top-down', dc: 'divide', ping: 'ping' },
           sfx: [['whoosh', 'bu'], ['whoosh', 'td'], ['whoosh', 'dc']],
         },
@@ -726,18 +727,23 @@ const LESSON_1_1 = {
           sfx: [['click', 'l47']],
         },
         {
-          say: 'It works by IP address, but not by name? That\'s DNS, at layer seven.',
-          cues: { ipok: 'ip', name: 'name', dns: 'dns' },
+          say: 'It works by IP address, but not by name?',
+          cues: { ipok: 'ip', name: 'name' },
+          predict: { id: 'dns', q: 'It works by IP address, but not by name. What\'s broken?', options: ['DNS', 'The cable', 'ARP'], answer: 0, reveal: 'DNS, the service that turns names into IP addresses. The cable is fine, because the IP address works.' },
+        },
+        {
+          say: 'That\'s DNS, at layer seven.',
+          cues: { dns: 'dns' },
           sfx: [['click', 'dns']],
         },
         {
           say: 'Try one yourself.',
           cues: { try: 'try' },
-          predict: { id: 'subnet', q: 'A PC reaches the printers on its own network, but nothing on any other network. Which layer do you check first?', options: ['Layer 1: the cable', 'Layer 3: its gateway, mask, and routes', 'Layer 7: DNS'], answer: 1, reveal: 'Layer three. Local traffic works, so the cable and the switch are fine. Leaving the network needs the default gateway, the subnet mask, and a route.' },
+          predict: { id: 'subnet', q: 'A PC reaches the printers on its own network, but nothing on any other network. Which layer do you check first?', options: ['Layer 1: the cable', 'Layer 3: its gateway, mask, and routes', 'Layer 7: DNS'], answer: 1, reveal: 'Layer three. Local traffic works, so the cable and the switch are fine. Leaving the network is layer three\'s job, so check the default gateway first.' },
         },
         {
-          say: 'On the exam: no link light is layer one. Can\'t leave the local network is layer three. Works by IP address but not by name is DNS.',
-          pin: { type: 'exam' },
+          say: 'On the exam: fix the lowest broken layer first. A fault at layer one breaks every layer above it.',
+          pin: { type: 'exam', at: 'top' },
         },
       ],
       question: {
@@ -775,7 +781,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'cable']],
         },
         {
-          say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the browser.',
+          say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the app.',
           cues: { plug: 'plug', light: 'light', thru: 'through', f: 'frame', p: 'packet', s: 'segment' },
           sfx: [['click', 'plug'], ['whoosh', 'thru'], ['chime', 'thru', 3.75]],
         },
@@ -804,13 +810,13 @@ const LESSON_1_1 = {
           sfx: [['click', 'app'], ['click', 'tr'], ['click', 'inet'], ['click', 'na']],
         },
         {
-          say: 'So which numbers do people mean when they talk about layers?',
-          cues: { nums: 'numbers' },
-          predict: { id: 'numbering', q: 'A colleague says, "That\'s a layer three problem." Which model\'s numbering do they mean?', options: ['OSI', 'TCP/IP'], answer: 0, reveal: 'OSI. Everyone talks in OSI layer numbers, even though TCP/IP is what actually runs.' },
+          say: 'Now put the two models together.',
+          cues: { pair: 'together' },
+          predict: { id: 'router-tcpip', q: 'A router works at OSI layer three. Which TCP/IP layer is that?', options: ['Internet', 'Transport', 'Network access'], answer: 0, reveal: 'Internet. OSI layer three, the network layer, is the TCP/IP internet layer: IP addresses and routing.' },
         },
         {
-          say: 'On the exam: TCP/IP\'s application layer covers OSI layers five to seven. A bare layer number means the OSI layer.',
-          pin: { type: 'exam' },
+          say: 'On the exam: TCP/IP\'s application layer covers OSI layers five to seven. A bare layer number, like layer three, means the OSI layer.',
+          pin: { type: 'exam', at: 'top' },
         },
       ],
       question: {
@@ -848,13 +854,13 @@ const LESSON_1_1 = {
           sfx: [['pop', 'r3'], ['pop', 'r4']],
         },
         {
-          say: 'And when something breaks, start at the bottom, and climb.',
-          cues: { brk: 'breaks', bot: 'bottom', climb: 'climb' },
-          sfx: [['chime', 'climb', 1.0]],
+          say: 'And when you have no idea where a fault is, start at the bottom, and climb.',
+          cues: { brk: 'fault', bot: 'bottom', climb: 'climb' },
+          sfx: [['chime', 'bot', 1.7]],
         },
         {
           say: 'Next, take the chapter quiz to lock this in. Then open Lab one, Day One, and build the clinic in Packet Tracer.',
-          pin: { type: 'lab', lab: 'ch1-1-day-one' },
+          pin: { type: 'lab', lab: 'ch1-1-day-one', at: 'top' },
         },
       ],
     },
