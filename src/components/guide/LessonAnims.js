@@ -153,7 +153,7 @@ function Txt({ x, y, s = 22, w = 700, fill = 'var(--text-primary)', anchor = 'mi
 
 // ---------- shared drawings ----------
 
-const DEV_HH = { pc: 28, switch: 20, router: 30, server: 34, cloud: 30 }
+const DEV_HH = { pc: 28, switch: 20, hub: 20, router: 30, server: 34, cloud: 30 }
 function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, deadLed }) {
   if (type === 'pc') return (
     <g>
@@ -170,6 +170,12 @@ function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, dead
         ? <rect key={dx} x={dx - 4} y="5" width="8" height="6" rx="1" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="1.5" />
         : <rect key={dx} x={dx - 3} y="6" width="6" height="4" rx="1" fill="var(--success)" opacity={reduced ? 0.8 : 0.35 + 0.6 * Math.abs(Math.sin(t * (2 + (i % 3)) + i))} />)}
       <line x1="-40" y1="-6" x2="40" y2="-6" stroke={stroke} strokeWidth="2" opacity="0.5" />
+    </g>
+  )
+  if (type === 'hub') return (
+    <g>
+      <rect x="-48" y="-20" width="96" height="40" rx="8" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
+      {[-30, -15, 0, 15, 30].map(dx => <rect key={dx} x={dx - 5} y="-4" width="10" height="10" rx="1.5" fill="var(--background)" stroke={stroke} strokeWidth="1.5" />)}
     </g>
   )
   if (type === 'router') return (
@@ -1333,6 +1339,427 @@ function CaseClosed({ A, P }) {
   )
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// FULL 1.1 VIDEO, FIRST HALF (layer 1, layer 2, switch learning, ARP). Shared bits for these scenes:
+// Chip = a small multi-part label that travels along links (frames, ARP messages); MiniStack = the seven rows in small.
+const L1_BITS = '1011001011'
+function Chip({ x, y, parts, h = 34, o = 1, s = 1 }) {
+  if (o <= 0.001) return null
+  const total = parts.reduce((a, p) => a + p.w, 0) + (parts.length - 1) * 3
+  let cx = -total / 2
+  return (
+    <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
+      {parts.map((p, i) => {
+        const el = (
+          <g key={i}>
+            <rect x={cx} y={-h / 2} width={p.w} height={h} rx="7" fill={p.c ? tint(p.c, 30) : 'var(--surface)'} stroke={p.c || 'var(--text-secondary)'} strokeWidth="2.5" />
+            <Txt x={cx + p.w / 2} y={7} s={18} w={800} mono={p.mono}>{p.t}</Txt>
+          </g>
+        )
+        cx += p.w + 3
+        return el
+      })}
+    </g>
+  )
+}
+function MiniStack({ x, y, w, rh = 22, gap = 3, rowO = () => 1, rowFill = () => null }) {
+  return (
+    <g>
+      {[7, 6, 5, 4, 3, 2, 1].map((n, i) => {
+        const yy = y + i * (rh + gap)
+        const f = rowFill(n)
+        return (
+          <g key={n} opacity={rowO(n)}>
+            <rect x={x} y={yy} width={w} height={rh} rx="5" fill={f || tint(layerColor(n), 26)} stroke={f ? 'var(--error)' : layerColor(n)} strokeWidth="2" />
+            <Txt x={x + 10} y={yy + rh / 2 + 7} s={19} w={800} anchor="start">{`${n} ${LAYER_NAMES[n]}`}</Txt>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+const hubPts = (a, b, k0 = 0.22, k1 = 0.78) => [[mix(a[0], b[0], k0), mix(a[1], b[1], k0)], [mix(a[0], b[0], k1), mix(a[1], b[1], k1)]]
+
+function LayerOne({ A, P }) {
+  const t = A.t, b = A.b
+  const L = P
+    ? { pc: [100, 300], sw: [440, 300], x0: 40, x1: 500, lanes: [215, 365, 515], digY: 120, labDy: -52, cap: [270, 615], hub: [270, 330], hA: [270, 140], hB: [100, 520], hC: [270, 520], hD: [440, 520], gear: [[100, 140], [270, 140], [440, 140]], gearLab: 205, port: [270, 330], onTxt: [270, 432], stack: [160, 470, 220] }
+    : { pc: [140, 290], sw: [820, 290], x0: 250, x1: 900, lanes: [175, 295, 415], digY: 112, labDy: 7, cap: [575, 486], hub: [480, 300], hA: [160, 300], hB: [790, 150], hC: [790, 300], hD: [790, 450], gear: [[230, 150], [480, 150], [730, 150]], gearLab: 215, port: [320, 370], onTxt: [470, 362], stack: [780, 300, 140] }
+  const cell = (L.x1 - L.x0) / L1_BITS.length
+  // stage 1 (b0): one wire with bits on it
+  const wireO = b === 0 ? 1 : b === 1 ? 1 - A.p('cu', 0.5) : 0
+  // stage 2 (b1–b2): one lane per medium, each on its word
+  const laneOut = b >= 3 ? 1 - A.p('#3', 0.5) : 1
+  const laneIn = [['cu', 0], ['fi', 1], ['wi', 2]].map(([k]) => (b === 1 ? A.p(k, 0.6, 0, easeOut) : b === 2 ? 1 : b > 2 ? 1 : 0))
+  const dimLanes = b === 2 ? 1 - 0.55 * A.p('idea', 0.4) * (1 - A.p('sig', 0.4)) : 1
+  const band = A.reduced ? -1 : L.x0 + ((t * (b === 2 && A.on('sig') ? 260 : 140)) % (L.x1 - L.x0))
+  // stage 3 (b3): hub repeats to everyone
+  const hubO = b === 3 ? A.p('#3', 0.5, 0.3) : b === 4 ? 1 - A.p('#4', 0.4) : 0
+  const comes = A.p('comes', 0.9, 0, easeInOut), rep = A.p('rep', 0.9, 0, easeInOut)
+  // stage 4 (b4): layer 1 gear + the link light
+  const gearO = b === 4 ? 1 : b > 4 ? 1 : 0
+  const ledOn = b === 4 && A.on('on') && !A.on('off')
+  const stackIn = b === 4 ? A.p('off', 0.5) : b > 4 ? 1 : 0
+  const above = b === 4 ? A.p('above', 0.6) : b > 4 ? 1 : 0
+  const laneLabels = ['Copper', 'Fiber', 'Wi-Fi']
+  const wave = i => {
+    const ly = L.lanes[i]
+    if (i === 0) {
+      let d = ''
+      L1_BITS.split('').forEach((c, k) => { const y = ly + (c === '1' ? -24 : 24); const x = L.x0 + k * cell; d += `${k ? 'L' : 'M'} ${x} ${y} L ${x + cell} ${y} ` })
+      return <path d={d} fill="none" stroke="var(--warning)" strokeWidth="4" strokeLinejoin="round" />
+    }
+    if (i === 1) return (
+      <g>
+        <line x1={L.x0} y1={ly} x2={L.x1} y2={ly} stroke="var(--text-secondary)" strokeWidth="2" opacity="0.4" />
+        {L1_BITS.split('').map((c, k) => c === '1' && <rect key={k} x={L.x0 + k * cell + 6} y={ly - 10} width={cell - 12} height="20" rx="10" fill="var(--text-primary)" opacity="0.9" />)}
+      </g>
+    )
+    let pts = ''
+    for (let x = L.x0; x <= L.x1; x += 3) { const k = Math.min(L1_BITS.length - 1, Math.floor((x - L.x0) / cell)); const amp = L1_BITS[k] === '1' ? 26 : 8; pts += `${x},${(ly - amp * Math.sin(((x - L.x0) / cell) * Math.PI * 4)).toFixed(1)} ` }
+    return <polyline points={pts} fill="none" stroke="var(--accent-blue)" strokeWidth="3" />
+  }
+  return (
+    <g>
+      {wireO > 0 && (
+        <g opacity={wireO}>
+          <line x1={L.pc[0] + 40} y1={L.pc[1]} x2={L.sw[0] - 60} y2={L.sw[1]} stroke="var(--text-secondary)" strokeWidth="5" />
+          <Device type="pc" x={L.pc[0]} y={L.pc[1]} label="Front desk" t={t} reduced={A.reduced} />
+          <Device type="switch" x={L.sw[0]} y={L.sw[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} glow={bump(A.since('next'), 1)} glowColor="var(--success)" />
+          <clipPath id="l1-wire"><rect x={L.pc[0] + 40} y={L.pc[1] - 40} width={L.sw[0] - L.pc[0] - 100} height="80" /></clipPath>
+          <g clipPath="url(#l1-wire)" opacity={A.p('bits', 0.4)}>
+            {(L1_BITS + L1_BITS).split('').map((c, i) => {
+              const span = (L.sw[0] - L.pc[0] - 100)
+              const x = L.pc[0] + 40 + ((i * (span / 12) + (A.reduced ? 0 : t * 110)) % (span + 40)) - 20
+              return <Txt key={i} x={x} y={L.pc[1] - 12} s={24} w={900} mono fill={c === '1' ? 'var(--text-primary)' : 'var(--text-secondary)'}>{c}</Txt>
+            })}
+          </g>
+        </g>
+      )}
+      {laneOut > 0 && b >= 1 && (
+        <g opacity={laneOut}>
+          <g opacity={laneIn[0]}>{L1_BITS.split('').map((c, k) => <Txt key={k} x={L.x0 + k * cell + cell / 2} y={L.digY} s={22} w={900} mono fill={c === '1' ? 'var(--text-primary)' : 'var(--text-secondary)'}>{c}</Txt>)}</g>
+          {[0, 1, 2].map(i => (
+            <g key={i} opacity={laneIn[i] * dimLanes}>
+              <clipPath id={`l1-lane-${i}`}><rect x={L.x0 - 6} y={L.lanes[i] - 40} width={(L.x1 - L.x0 + 12) * laneIn[i]} height="80" /></clipPath>
+              <g clipPath={`url(#l1-lane-${i})`}>{wave(i)}</g>
+              <Txt x={P ? L.x0 : 50} y={L.lanes[i] + L.labDy} s={22} w={800} anchor="start">{laneLabels[i]}</Txt>
+            </g>
+          ))}
+          {band >= 0 && <rect x={band - 10} y={L.lanes[0] - 40} width="20" height={L.lanes[2] - L.lanes[0] + 80} rx="10" fill="var(--text-primary)" opacity={0.07 * Math.min(...laneIn)} />}
+          {b === 2 && <Qmark x={(L.x0 + L.x1) / 2} y={L.digY - 50} s={A.p('idea', 0.35, 0, backOut)} o={1 - A.p('sig', 0.3)} />}
+          {b === 2 && A.on('addr') && (
+            <g opacity={A.p('addr', 0.35) * (1 - A.p('sig', 0.3, 0.6))}>
+              <rect x={L.cap[0] - 130} y={L.cap[1] - 22} width="260" height="40" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="6 5" />
+              <Txt x={L.cap[0]} y={L.cap[1] + 5} s={20} w={700} fill="var(--text-secondary)">To: Records server</Txt>
+              <line x1={L.cap[0] - 110} y1={L.cap[1] - 2} x2={L.cap[0] + 110} y2={L.cap[1] - 2} stroke="var(--text-secondary)" strokeWidth="3" />
+            </g>
+          )}
+        </g>
+      )}
+      {hubO > 0 && (
+        <g opacity={hubO}>
+          {[L.hA, L.hB, L.hC, L.hD].map((p, i) => <line key={i} x1={L.hub[0]} y1={L.hub[1]} x2={p[0]} y2={p[1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />)}
+          <Device type="hub" x={L.hub[0]} y={L.hub[1]} label="Hub" />
+          {[['A', L.hA], ['B', L.hB], ['C', L.hC], ['D', L.hD]].map(([n, p], i) => <Device key={n} type="pc" x={p[0]} y={p[1]} label={n} glow={i ? bump(A.since('every') - i * 0.12, 1) : 0} glowColor="var(--success)" t={t} reduced={A.reduced} labelSide={!P && i ? 'right' : undefined} />)}
+          {A.on('comes') && !A.on('rep') && (() => { const [x, y] = along(hubPts(L.hA, L.hub), comes); return <Chip x={x} y={y} parts={[{ t: '1011', w: 64, mono: true }]} /> })()}
+          {A.on('rep') && [L.hB, L.hC, L.hD].map((p, i) => { const [x, y] = along(hubPts(L.hub, p), rep); return <Chip key={i} x={x} y={y} parts={[{ t: '1011', w: 64, mono: true }]} o={1 - A.p('every', 0.4, 0.5)} /> })}
+          <Txt x={L.hub[0]} y={L.hub[1] + (P ? -52 : 76)} s={21} w={700} fill="var(--text-secondary)" o={A.p('rep', 0.4)}>repeats to every port</Txt>
+        </g>
+      )}
+      {gearO > 0 && (
+        <g>
+          {[['cab', 'Cables'], ['con', 'Connectors'], ['rptr', 'Repeaters']].map(([k, label], i) => {
+            const p = A.p(k, 0.4, 0, backOut)
+            if (p <= 0) return null
+            const [gx, gy] = L.gear[i]
+            return (
+              <g key={k} opacity={Math.min(1, p)}>
+                <g transform={`translate(${gx} ${gy}) scale(${Math.min(1.1, p) * 1.2})`}>
+                  {i === 0 && <MediaIcon kind="copper" />}
+                  {i === 1 && <g><rect x="-16" y="-14" width="32" height="30" rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />{[-10, -6, -2, 2, 6, 10].map(d => <line key={d} x1={d} y1="-12" x2={d} y2="-4" stroke="var(--warning)" strokeWidth="1.6" />)}<rect x="-6" y="16" width="12" height="8" rx="2" fill="var(--text-secondary)" /></g>}
+                  {i === 2 && <g><rect x="-22" y="-14" width="44" height="28" rx="5" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" /><path d="M -38 0 L -24 0 M 24 0 L 38 0 M 32 -6 L 38 0 L 32 6" stroke="var(--text-primary)" strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
+                </g>
+                <Txt x={gx} y={L.gearLab} s={21} w={800}>{label}</Txt>
+              </g>
+            )
+          })}
+          {A.on('link') && (
+            <g opacity={A.p('link', 0.4)}>
+              <rect x={L.port[0] - 110} y={L.port[1] - 55} width="220" height="110" rx="12" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+              <rect x={L.port[0] - 36} y={L.port[1] - 22} width="72" height="50" rx="4" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+              <rect x={L.port[0] - 14} y={L.port[1] + 20} width="28" height="8" fill="var(--text-secondary)" />
+              {ledOn && <circle cx={L.port[0] + 66} cy={L.port[1] - 30} r="22" fill="var(--success)" opacity="0.25" />}
+              <circle cx={L.port[0] + 66} cy={L.port[1] - 30} r="9" fill={ledOn ? 'var(--success)' : 'var(--background)'} stroke={ledOn ? 'var(--success)' : 'var(--text-secondary)'} strokeWidth="2.5" />
+              <Txt x={L.port[0]} y={L.port[1] - 68} s={20} w={700} fill="var(--text-secondary)">Link light</Txt>
+              <Txt x={L.onTxt[0]} y={L.onTxt[1]} s={22} w={800} anchor={P ? 'middle' : 'start'} o={A.p('on', 0.3) * (1 - A.p('off', 0.25))}>On: layer 1 is alive</Txt>
+              <Txt x={L.onTxt[0]} y={L.onTxt[1]} s={22} w={800} anchor={P ? 'middle' : 'start'} fill="var(--error-text)" o={A.p('off', 0.3)}>Off: nothing above works</Txt>
+            </g>
+          )}
+          {stackIn > 0 && (
+            <g opacity={stackIn}>
+              <MiniStack x={L.stack[0]} y={L.stack[1]} w={L.stack[2]} rowO={n => (n === 1 ? 1 : 1 - 0.7 * above)} rowFill={n => (n === 1 ? tint('var(--error)', 35) : null)} />
+            </g>
+          )}
+        </g>
+      )}
+    </g>
+  )
+}
+
+function FrameAnatomy({ A, P }) {
+  const t = A.t, b = A.b
+  const L = P
+    ? { fy: 118, fh: 60, title: 74, hdr: [30, 200], data: [233, 200], chk: [436, 74], macLab: 214, card: [270, 300], bytes: { x: 39, w: 72, g: 6, y: 330 }, cap: 282, br: 392, brLab: 428, dev: { y: 540, xs: [70, 170, 270, 370, 470] }, fp1: [470, 280], fp2: [470, 420], zap: [333, 118], bin: [430, 600] }
+    : { fy: 130, fh: 62, title: 86, hdr: [100, 300], data: [403, 330], chk: [736, 124], macLab: 0, card: [300, 340], bytes: { x: 180, w: 92, g: 8, y: 330 }, cap: 280, br: 392, brLab: 430, dev: { y: 468, xs: [250, 365, 480, 595, 710] }, fp1: [798, 290], fp2: [798, 420], zap: [568, 130], bin: [880, 470] }
+  const seg = (x, w, label, c, o, extra = {}) => o > 0 && (
+    <g opacity={o}>
+      <rect x={x} y={L.fy - L.fh / 2} width={w} height={L.fh} rx="8" fill={tint(c, extra.hot ? 50 : 28)} stroke={extra.stroke || c} strokeWidth={extra.stroke ? 4 : 3} />
+      <Txt x={x + w / 2} y={L.fy + 8} s={P ? 20 : 22} w={800}>{label}</Txt>
+    </g>
+  )
+  const c2 = layerColor(2)
+  const split = A.b >= 1 ? A.p('going', 0.5) : 0
+  const drop = b === 4 ? A.p('drop', 0.9, 0.1, easeIn) : 0
+  const frameO = 1 - drop
+  const mac = ['00', '0C', '85', '4A', '11', '0B']
+  const bytesO = b === 2 ? A.p('bits48', 0.4) : b === 3 ? 1 - A.p('#4', 0.3) : 0
+  const ff = b === 3 ? mac.map((_, i) => A.p('allf', 0.3, i * 0.08)) : mac.map(() => 0)
+  const half = (i0, label, k, kl) => {
+    const x0 = L.bytes.x + i0 * (L.bytes.w + L.bytes.g), x1 = x0 + 3 * L.bytes.w + 2 * L.bytes.g
+    const o = b === 2 ? A.p(k, 0.35) : 0
+    return o > 0 && (
+      <g opacity={o}>
+        <path d={`M ${x0} ${L.br - 8} L ${x0} ${L.br} L ${x1} ${L.br} L ${x1} ${L.br - 8}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
+        <Txt x={(x0 + x1) / 2} y={L.brLab} s={P ? 19 : 21} w={800} o={A.p(kl, 0.35)}>{label}</Txt>
+      </g>
+    )
+  }
+  const fp = (x, y, o, rot, bad) => o > 0 && (
+    <g opacity={o} transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <circle r="34" fill="var(--surface)" stroke={bad ? 'var(--error)' : 'var(--text-secondary)'} strokeWidth="2.5" />
+      {[8, 15, 22].map(r => <path key={r} d={`M ${-r} 4 A ${r} ${r} 0 0 1 ${r} 4`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />)}
+      <line x1="0" y1="4" x2="0" y2="22" stroke="var(--text-primary)" strokeWidth="2.5" />
+    </g>
+  )
+  const fpIn = b === 4 ? A.p('fp', 0.4) : 0
+  const zap = b === 4 ? A.p('dmg', 0.25) : 0
+  const bad = b === 4 ? A.p('nomatch', 0.35) : 0
+  const devs = b === 3 ? A.p('read', 0.3) : 0
+  return (
+    <g>
+      <g opacity={frameO} transform={`translate(${(L.bin[0] - (L.hdr[0] + (L.chk[0] + L.chk[1] - L.hdr[0]) / 2)) * drop * 0.6} ${(L.bin[1] - L.fy) * drop}) rotate(${12 * drop} ${L.hdr[0]} ${L.fy})`}>
+        <Txt x={(L.hdr[0] + L.chk[0] + L.chk[1]) / 2} y={L.title} s={P ? 26 : 28} w={900} o={A.p('frames', 0.4)}>Frame</Txt>
+        {split < 1 && seg(L.hdr[0], L.hdr[1], 'Header', c2, A.p('hdr', 0.4) * (1 - split))}
+        {split > 0 && seg(L.hdr[0], L.hdr[1] / 2 - 2, 'To', c2, split, { hot: b === 1 && !A.on('came') })}
+        {split > 0 && seg(L.hdr[0] + L.hdr[1] / 2 + 2, L.hdr[1] / 2 - 2, 'From', c2, b >= 1 ? A.p('came', 0.4) : 0)}
+        {seg(L.data[0], L.data[1], 'Data', 'var(--warning)', A.p('data', 0.4))}
+        {seg(L.chk[0], L.chk[1], 'Check', c2, A.p('chk', 0.4), { stroke: b === 4 && A.on('fcs') ? 'var(--text-primary)' : null })}
+        {zap > 0 && <rect x={L.data[0] + L.data[1] * 0.45} y={L.fy - L.fh / 2 + 6} width="22" height={L.fh - 12} rx="3" fill="var(--error)" opacity={0.85 * zap} />}
+      </g>
+      {b === 1 && A.on('mac') && (
+        <g opacity={A.p('mac', 0.4) * (1 - A.p('#2', 0.3))}>
+          <path d={`M ${L.hdr[0]} ${L.fy + L.fh / 2 + 8} L ${L.hdr[0]} ${L.fy + L.fh / 2 + 16} L ${L.hdr[0] + L.hdr[1]} ${L.fy + L.fh / 2 + 16} L ${L.hdr[0] + L.hdr[1]} ${L.fy + L.fh / 2 + 8}`} fill="none" stroke={c2} strokeWidth="2.5" />
+          <Txt x={L.hdr[0] + L.hdr[1] / 2} y={L.fy + L.fh / 2 + 44} s={21} w={800} fill={c2}>MAC addresses</Txt>
+        </g>
+      )}
+      {b === 1 && A.on('card') && (
+        <g opacity={A.p('card', 0.4)} transform={`translate(${L.card[0]} ${L.card[1] + 20})`}>
+          <rect x="-90" y="-40" width="180" height="70" rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <rect x="-60" y="30" width="120" height="12" fill="var(--warning)" opacity="0.6" />
+          <rect x="-70" y="-26" width="44" height="34" rx="4" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" />
+          <Txt x={22} y={-6} s={19} w={800} mono>NIC</Txt>
+          <Txt x={0} y={74} s={20} w={700} fill="var(--text-secondary)" o={A.p('fac', 0.4)}>MAC set at the factory</Txt>
+        </g>
+      )}
+      {bytesO > 0 && (
+        <g opacity={bytesO}>
+          <Txt x={270 * (P ? 1 : 0) + (P ? 0 : 480)} y={L.cap} s={P ? 21 : 23} w={800}>{`48 bits${A.on('twelve') || b > 2 ? ' = 12 hex digits' : ''}`}</Txt>
+          {mac.map((h, i) => {
+            const x = L.bytes.x + i * (L.bytes.w + L.bytes.g)
+            const f = ff[i]
+            return (
+              <g key={i} transform={`translate(${x + L.bytes.w / 2} ${L.bytes.y}) scale(1 ${f > 0 && f < 1 ? Math.abs(1 - 2 * f) : 1}) translate(${-(x + L.bytes.w / 2)} ${-L.bytes.y})`}>
+                <rect x={x} y={L.bytes.y - 26} width={L.bytes.w} height="52" rx="6" fill={tint(f >= 0.5 ? 'var(--text-primary)' : c2, f >= 0.5 ? 18 : 24)} stroke={f >= 0.5 ? 'var(--text-primary)' : c2} strokeWidth="2.5" />
+                <Txt x={x + L.bytes.w / 2} y={L.bytes.y + 9} s={P ? 24 : 28} w={800} mono>{f >= 0.5 ? 'FF' : h}</Txt>
+              </g>
+            )
+          })}
+          {half(0, P ? 'Who made it' : 'Company that made it', 'first', 'made')}
+          {half(3, 'This one card', 'second', 'one')}
+          {b === 3 && <Txt x={P ? 270 : 480} y={L.brLab} s={P ? 24 : 26} w={900} o={A.p('every', 0.35)}>{A.on('bc') ? 'Broadcast: everyone' : 'Everyone'}</Txt>}
+        </g>
+      )}
+      {b === 3 && devs > 0 && L.dev.xs.map((x, i) => (
+        <g key={i} opacity={devs * (1 - A.p('#4', 0.3))}>
+          <Device type="pc" x={x} y={L.dev.y} s={0.7} glow={bump(A.since('read') - i * 0.1, 1.1)} glowColor="var(--success)" t={t} reduced={A.reduced} />
+        </g>
+      ))}
+      {fp(L.fp1[0], L.fp1[1], fpIn * (1 - drop * 0.6), 0, false)}
+      {b === 4 && <Txt x={L.fp1[0] - (P ? 0 : 0)} y={L.fp1[1] + 62} s={20} w={700} fill="var(--text-secondary)" o={fpIn * (1 - drop * 0.6)}>sent</Txt>}
+      {fp(L.fp2[0], L.fp2[1], bad * (1 - drop * 0.6), 40, true)}
+      {b === 4 && <Txt x={L.fp2[0]} y={L.fp2[1] + 62} s={20} w={700} fill="var(--error-text)" o={bad * (1 - drop * 0.6)}>arrived</Txt>}
+      {b === 4 && <Txt x={L.fp1[0] - 70} y={(L.fp1[1] + L.fp2[1]) / 2 + 10} s={34} w={900} fill="var(--error-text)" o={bad * (1 - drop * 0.6)}>≠</Txt>}
+      {zap > 0 && <path transform={`translate(${L.zap[0]} ${L.zap[1] - 70})`} d="M 6 -26 L -10 4 L 2 4 L -6 30 L 14 -4 L 2 -4 Z" fill="var(--error)" opacity={zap * (1 - A.p('nomatch', 0.4, 0.6))} />}
+      {b === 4 && A.on('drop') && (
+        <g opacity={A.p('drop', 0.3)} transform={`translate(${L.bin[0]} ${L.bin[1]})`}>
+          <path d="M -26 -18 L 26 -18 L 20 28 L -20 28 Z" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <line x1="-30" y1="-24" x2="30" y2="-24" stroke="var(--text-secondary)" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+    </g>
+  )
+}
+
+function SwitchLearn({ A, P }) {
+  const t = A.t, b = A.b
+  const L = P
+    ? { sw: [270, 310], A: [90, 150], B: [450, 150], C: [90, 460], D: [450, 460], table: { x: 120, y: 540, w: 300, h: 118 }, cmp: [270, 62], peek: [270, 230] }
+    : { sw: [400, 290], A: [130, 150], B: [670, 150], C: [130, 430], D: [670, 430], table: { x: 755, y: 160, w: 170, h: 200 }, cmp: [400, 62], peek: [400, 205] }
+  const ports = { A: 1, B: 2, C: 3, D: 4 }
+  const pts = (from, to) => hubPts(from, to, 0.18, 0.82)
+  const chipAB = [{ t: 'To B', w: 64, c: layerColor(2) }, { t: 'From A', w: 84 }]
+  const chipBA = [{ t: 'To A', w: 64, c: layerColor(2) }, { t: 'From B', w: 84 }]
+  const row1 = b === 2 ? A.p('note', 0.4, 0, backOut) : b > 2 ? 1 : 0
+  const row2 = b === 3 ? A.p('learnB', 0.4, 0, backOut) : b > 3 ? 1 : 0
+  const tableO = b === 1 ? A.p('table', 0.4) : b > 1 ? 1 : 0
+  const priv = b >= 4 ? A.p('priv', 0.4) : 0
+  const linkO = k => (priv > 0 && (k === 'C' || k === 'D') ? 1 - 0.65 * priv : 1)
+  const move = (k, dur = 0.9, delay = 0) => A.p(k, dur, delay, easeInOut)
+  const sendP = b === 2 ? move('send') : 0
+  const floodP = b === 3 ? move('flood') : 0
+  const ansP = b === 3 ? move('ans') : 0
+  const onlyP = b === 3 ? move('onlyA') : 0
+  const T = L.table
+  return (
+    <g>
+      {['A', 'B', 'C', 'D'].map(k => (
+        <g key={k} opacity={linkO(k)}>
+          <line x1={L.sw[0]} y1={L.sw[1]} x2={L[k][0]} y2={L[k][1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
+          {(() => { const [x, y] = along([L.sw, L[k]], 0.3); return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
+        </g>
+      ))}
+      {b === 0 && A.on('only') && <line x1={L.sw[0]} y1={L.sw[1]} x2={L.B[0]} y2={L.B[1]} stroke="var(--text-primary)" strokeWidth="4" strokeDasharray="10 8" strokeDashoffset={-t * 40} opacity={A.p('only', 0.3)} />}
+      {priv > 0 && ['A', 'B'].map((k, i) => {
+        const ph = A.reduced ? 0.5 : (t * 0.8 + i * 0.5) % 1
+        const [x, y] = along(i ? [L.sw, L[k]] : [L[k], L.sw], ph)
+        return <circle key={k} cx={x} cy={y} r="7" fill="var(--text-primary)" opacity={priv} />
+      })}
+      <Device type="switch" x={L.sw[0]} y={L.sw[1]} label="Switch" labelSide={P ? undefined : 'below'} t={t} reduced={A.reduced} />
+      {['A', 'B', 'C', 'D'].map(k => (
+        <g key={k} opacity={linkO(k)}>
+          <Device type="pc" x={L[k][0]} y={L[k][1]} label={`PC ${k}`} t={t} reduced={A.reduced} glow={k === 'B' && b === 3 ? bump(A.since('flood') - 0.9, 1) : 0} glowColor="var(--success)" />
+        </g>
+      ))}
+      {b === 0 && A.on('reads') && <Chip x={L.peek[0]} y={L.peek[1]} parts={chipAB} o={A.p('reads', 0.4)} />}
+      {b === 2 && A.on('send') && (() => { const [x, y] = along(pts(L.A, L.sw), sendP); return <Chip x={x} y={y} parts={chipAB} o={1 - A.p('note', 0.3, 0.6)} /> })()}
+      {b === 3 && A.on('flood') && !A.on('ans') && ['B', 'C', 'D'].map(k => { const [x, y] = along(pts(L.sw, L[k]), floodP); return <Chip key={k} x={x} y={y} parts={chipAB} s={0.85} o={k === 'B' ? 1 : 1 - A.p('flood', 0.4, 1.1)} /> })}
+      {b === 3 && A.on('flood') && ['C', 'D'].map(k => <Txt key={k} x={L[k][0]} y={L[k][1] - (P ? 52 : 50)} s={19} w={700} fill="var(--text-secondary)" o={A.p('flood', 0.3, 1.0) * (1 - A.p('ans', 0.3))}>not for me</Txt>)}
+      {b === 3 && A.on('ans') && !A.on('onlyA') && (() => { const [x, y] = along(pts(L.B, L.sw), ansP); return <Chip x={x} y={y} parts={chipBA} /> })()}
+      {b === 3 && A.on('onlyA') && (() => { const [x, y] = along(pts(L.sw, L.A), onlyP); return <Chip x={x} y={y} parts={chipBA} o={1 - A.p('onlyA', 0.3, 1.2)} /> })()}
+      {tableO > 0 && (
+        <g opacity={tableO}>
+          <rect x={T.x} y={T.y} width={T.w} height={T.h} rx="12" fill="var(--background)" stroke="var(--border)" strokeWidth="1.5" />
+          <Txt x={T.x + T.w / 2} y={T.y + 30} s={21} w={900}>MAC table</Txt>
+          {P ? (
+            <>
+              {row1 > 0 && <Txt x={T.x + T.w / 2} y={T.y + 66} s={21} w={800} o={Math.min(1, row1)}>Port 1 → A</Txt>}
+              {row2 > 0 && <Txt x={T.x + T.w / 2} y={T.y + 98} s={21} w={800} o={Math.min(1, row2)}>Port 2 → B</Txt>}
+            </>
+          ) : (
+            <>
+              <Txt x={T.x + 24} y={T.y + 64} s={19} w={700} anchor="start" fill="var(--text-secondary)">Port</Txt>
+              <Txt x={T.x + 96} y={T.y + 64} s={19} w={700} anchor="start" fill="var(--text-secondary)">MAC</Txt>
+              {row1 > 0 && <g opacity={Math.min(1, row1)} transform={`translate(${16 * (1 - Math.min(1, row1))} 0)`}><Txt x={T.x + 38} y={T.y + 104} s={22} w={800}>1</Txt><Txt x={T.x + 96} y={T.y + 104} s={22} w={800} anchor="start">A</Txt></g>}
+              {row2 > 0 && <g opacity={Math.min(1, row2)} transform={`translate(${16 * (1 - Math.min(1, row2))} 0)`}><Txt x={T.x + 38} y={T.y + 142} s={22} w={800}>2</Txt><Txt x={T.x + 96} y={T.y + 142} s={22} w={800} anchor="start">B</Txt></g>}
+            </>
+          )}
+          {b === 1 && <Txt x={T.x + T.w / 2} y={T.y + (P ? 80 : 110)} s={20} w={700} fill="var(--text-secondary)" o={A.p('empty', 0.4)}>(empty)</Txt>}
+        </g>
+      )}
+      {b >= 4 && A.on('beats') && (
+        <g opacity={A.p('beats', 0.4)}>
+          <rect x={L.cmp[0] - (P ? 240 : 270)} y={L.cmp[1] - 24} width={P ? 480 : 540} height="48" rx="24" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          <Txt x={L.cmp[0]} y={L.cmp[1] + 8} s={P ? 19 : 21} w={800}>Hub: every port. Switch: just the right one.</Txt>
+        </g>
+      )}
+    </g>
+  )
+}
+
+function ArpAsk({ A, P }) {
+  const t = A.t, b = A.b
+  const L = P
+    ? { pc: [130, 120], sw: [270, 300], srv: [100, 470], ex: [270, 470], lob: [440, 470], think: [380, 110], bub: [270, 612], cache: [380, 118], recap: [200, 320, 440] }
+    : { pc: [190, 290], sw: [450, 290], srv: [770, 140], ex: [770, 290], lob: [770, 440], think: [190, 150], bub: [450, 64], cache: [190, 430], recap: [170, 270, 370] }
+  const fade = b === 4 ? 1 - 0.85 * A.p('#4', 0.5) : 1
+  const others = [['srv', 'Records .10', 'server'], ['ex', 'Exam PC .12', 'pc'], ['lob', 'Lobby PC .13', 'pc']]
+  const seg2 = (a, c) => hubPts(a, c, 0.2, 0.8)
+  const bcast = b === 1 ? A.p('bc', 0.8, 0, easeInOut) : b > 1 ? 1 : 0
+  const bcast2 = b === 1 ? A.p('bc', 0.9, 0.8, easeInOut) : b > 1 ? 1 : 0
+  const reply = b === 2 ? A.p('only', 1.4, 0, easeInOut) : b > 2 ? 1 : 0
+  const go = b === 3 ? A.p('go', 1.4, 0, easeInOut) : 0
+  const bubbleTxt = b === 1 ? (A.on('tell') ? 'Who has .10? Tell .11' : A.on('who') ? 'Who has .10?' : '') : b === 2 ? (A.on('me') ? 'That\'s me: 00:0C:85:9E:22:0A' : '') : ''
+  const bubO = b === 1 ? A.p('who', 0.3) : b === 2 ? A.p('me', 0.3) : 0
+  const thinkO = b === 0 ? A.p('ten', 0.4) : b === 1 ? 1 - A.p('#1', 0.4, 0.8) : 0
+  const cacheO = b === 3 ? A.p('cache', 0.4) : 0
+  return (
+    <g>
+      <g opacity={fade}>
+        {[L.pc, L.srv, L.ex, L.lob].map((p, i) => <line key={i} x1={L.sw[0]} y1={L.sw[1]} x2={p[0]} y2={p[1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />)}
+        {b === 1 && bcast2 > 0 && bcast2 < 1 && !A.reduced && <circle cx={L.sw[0]} cy={L.sw[1]} r={30 + 120 * bcast2} fill="none" stroke="var(--text-primary)" strokeWidth="2" opacity={0.5 * (1 - bcast2)} />}
+        <Device type="switch" x={L.sw[0]} y={L.sw[1]} label="Switch" labelSide={P ? 'right' : 'below'} t={t} reduced={A.reduced} />
+        <Device type="pc" x={L.pc[0]} y={L.pc[1]} label="Front desk .11" t={t} reduced={A.reduced} />
+        {others.map(([k, label, type], i) => (
+          <Device key={k} type={type} x={L[k][0]} y={L[k][1]} label={label} fs={P ? 19 : 21} t={t} reduced={A.reduced}
+            glow={b === 2 ? bump(A.since('hears') - i * 0.1, 1.1) : b === 3 && k === 'srv' ? bump(A.since('go') - 1.3, 1) : 0} glowColor="var(--success)" />
+        ))}
+        {b === 2 && ['ex', 'lob'].map(k => <Txt key={k} x={L[k][0]} y={L[k][1] - 50} s={19} w={700} fill="var(--text-secondary)" o={A.p('only', 0.3) * (1 - A.p('me', 0.3, 1.5))}>not me</Txt>)}
+      </g>
+      {thinkO > 0 && (
+        <g opacity={thinkO}>
+          <rect x={L.think[0] - 110} y={L.think[1] - 44} width="220" height="84" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          {!P && <path d={`M ${L.think[0] - 10} ${L.think[1] + 40} L ${L.think[0]} ${L.think[1] + 62} L ${L.think[0] + 10} ${L.think[1] + 40}`} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />}
+          <Txt x={L.think[0] - 90} y={L.think[1] - 10} s={22} w={800} anchor="start">IP: .10 ✓</Txt>
+          <Txt x={L.think[0] - 90} y={L.think[1] + 24} s={22} w={800} anchor="start" o={A.p('mac', 0.35)}>MAC: ?</Txt>
+          {b === 0 && <circle cx={L.think[0] + 34} cy={L.think[1] + 16} r={22 + 4 * bump(A.since('where'), 0.6)} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={A.p('where', 0.3)} />}
+        </g>
+      )}
+      {b === 1 && A.on('arp') && bcast < 1 && (() => { const [x, y] = along(seg2(L.pc, L.sw), bcast); return <Chip x={x} y={y} parts={[{ t: 'ARP', w: 70, c: layerColor(2) }]} o={A.p('arp', 0.3)} /> })()}
+      {b === 1 && bcast >= 1 && bcast2 < 1 && others.map(([k]) => { const [x, y] = along(seg2(L.sw, L[k]), bcast2); return <Chip key={k} x={x} y={y} parts={[{ t: 'ARP', w: 70, c: layerColor(2) }]} s={0.85} /> })}
+      {b === 2 && A.on('only') && reply < 1 && (() => { const [x, y] = along([seg2(L.srv, L.sw)[0], L.sw, seg2(L.sw, L.pc)[1]], reply); return <Chip x={x} y={y} parts={[{ t: 'Reply', w: 84, c: layerColor(2) }]} /> })()}
+      {bubO > 0 && bubbleTxt && (
+        <g opacity={bubO}>
+          <rect x={L.bub[0] - (P ? 240 : 230)} y={L.bub[1] - 26} width={P ? 480 : 460} height="52" rx="26" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          <Txt x={L.bub[0]} y={L.bub[1] + 8} s={P ? 20 : 22} w={800} mono={b === 2}>{bubbleTxt}</Txt>
+        </g>
+      )}
+      {cacheO > 0 && (
+        <g opacity={cacheO}>
+          <rect x={L.cache[0] - (P ? 140 : 150)} y={L.cache[1] - 40} width={P ? 280 : 300} height={P ? 96 : 78} rx="12" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2" />
+          <Txt x={L.cache[0]} y={L.cache[1] - 12} s={20} w={800} fill="var(--text-secondary)">ARP cache</Txt>
+          {P
+            ? <><Txt x={L.cache[0]} y={L.cache[1] + 18} s={20} w={800} mono>.10 →</Txt><Txt x={L.cache[0]} y={L.cache[1] + 44} s={20} w={800} mono>00:0C:85:9E:22:0A</Txt></>
+            : <Txt x={L.cache[0]} y={L.cache[1] + 20} s={19} w={800} mono>.10 → 00:0C:85:9E:22:0A</Txt>}
+        </g>
+      )}
+      {b === 3 && A.on('go') && go < 1 && (() => { const [x, y] = along([seg2(L.pc, L.sw)[0], L.sw, seg2(L.sw, L.srv)[1]], go); return <Chip x={x} y={y} parts={[{ t: 'To 9E:22:0A', w: 140, c: layerColor(2), mono: true }]} /> })()}
+      {b === 4 && [['r1', 'Layer 1: bits', 1], ['r2', 'Layer 2: frames + MAC addresses', 2], ['r3', 'ARP: IP address → MAC address', 2]].map(([k, text, n], i) => {
+        const p = A.p(k, 0.45, 0, backOut)
+        if (p <= 0) return null
+        const w = P ? 470 : 600, cx = P ? 270 : 480, y = L.recap[i]
+        return (
+          <g key={k} opacity={Math.min(1, p)} transform={`translate(${cx} ${y}) scale(${0.9 + 0.1 * Math.min(1.1, p)})`}>
+            <rect x={-w / 2} y="-34" width={w} height="68" rx="16" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
+            <rect x={-w / 2} y="-34" width="10" height="68" rx="4" fill={layerColor(n)} />
+            <Txt x={-w / 2 + 30} y={9} s={P ? 21 : 25} w={800} anchor="start">{text}</Txt>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 // Payoff burst: a ring and short rays that fire once when a moment lands (✓, NEW, CLOSED). `s` = seconds since the cue.
 // `up` fires only upward rays (no ring), for a tag that sits right above other text.
 function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.45, reduced, up }) {
@@ -1389,6 +1816,10 @@ export const LESSON_ANIMS = {
   'frame-xray': FrameXray,
   'mac-hop': MacHop,
   'case-closed': CaseClosed,
+  'layer-one': LayerOne,
+  'frame-anatomy': FrameAnatomy,
+  'switch-learn': SwitchLearn,
+  'arp-ask': ArpAsk,
 }
 
 // Renders one animated scene at 60 fps while playing (reads the playback clock each frame) or frozen at `frozenT`.

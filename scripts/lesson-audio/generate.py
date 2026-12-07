@@ -26,7 +26,7 @@ SPOKEN = [
     (r'\bVLANs\b', 'vee-lans'), (r'\bVLAN\b', 'vee-lan'),
     (r'\bBPDUs\b', "B P D U's"), (r'\bB P D Us\b', "B P D U's"),
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
-    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'),
+    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'), (r'\bARP\b', 'arp'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
@@ -117,6 +117,15 @@ def main():
     lesson = json.load(open(lesson_path))
     v = Voice(model_dir)
     data = {}
+    # Reuse a beat's recording when its text hasn't changed (same hash in the existing module) and its mp3 is in out_dir,
+    # so adding scenes only records the new lines.
+    old = {}
+    if os.path.exists(module_path):
+        try:
+            src = open(module_path).read()
+            old = json.loads(src[src.index('{'):src.rindex('}') + 1]).get('beats', {})
+        except Exception:
+            old = {}
     for vid in voice_ids.split(','):
         name, _ = VOICES[vid]
         os.makedirs(os.path.join(out_dir, vid), exist_ok=True)
@@ -126,6 +135,11 @@ def main():
                 if not beat.get('say'):
                     continue
                 key = f"{scene['id']}-{bi}"
+                prev = old.get(vid, {}).get(key)
+                if prev and prev.get('h') == fnv1a(beat['say']) and os.path.exists(os.path.join(out_dir, vid, key + '.mp3')):
+                    beats[key] = prev
+                    print(vid, key, 'reused', flush=True)
+                    continue
                 audio, starts, dur = record_beat(v, beat['say'], name)
                 with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
                     sf.write(tmp.name, audio, SR)

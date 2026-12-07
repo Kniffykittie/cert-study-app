@@ -18,14 +18,15 @@
 // - beat.cues = { key: 'word' | 'word#2' (2nd time it's spoken) | seconds }. The scene's animation reads those keys.
 // Narration rules: spell numbers as spoken, say "switch one" not SW1, never name colours (themes change them), explain a
 // label before it appears, one idea per beat, and say a term out loud before it appears on screen.
-// SAMPLE: only the first part of the lesson is written so far (for the user's approval of style before the full script).
+// FULL VIDEO (approved outline, 2026-12-07): built in two halves, each reviewed (motion designer + two learners) before the
+// next. First half = the preview's opening + layer 1, layer 2, switch learning, ARP. Something to do every 4–5 minutes.
 
 const LESSON_1_1 = {
   id: 'np-1-1',
   version: 2,
   title: 'The OSI Model: Following One Click Through Seven Layers',
-  blurb: 'Preview: the opening of the full lesson. Where the seven-layer model came from, what each layer actually adds to your data, and why the hardware address in a frame changes at every hop.',
-  minutes: 7,
+  blurb: 'Where the seven-layer model came from, what each layer actually adds to your data, how switches and ARP work at layer two, and why the hardware address in a frame changes at every hop.',
+  minutes: 12,
   scenes: [
     {
       id: 'open',
@@ -175,12 +176,171 @@ const LESSON_1_1 = {
           pin: { type: 'exam', text: 'Many questions really ask one thing: which layer is this? Put the device, address, or symptom on the right layer and the answer follows.' },
         },
       ],
+      question: {
+        type: 'ordering',
+        q: 'Your turn. Put the seven layers in order, from layer one at the bottom to layer seven at the top.',
+        items: ['Physical', 'Data link', 'Network', 'Transport', 'Session', 'Presentation', 'Application'],
+        why: 'Bottom to top: 1 Physical, 2 Data link, 3 Network, 4 Transport, 5 Session, 6 Presentation, 7 Application.',
+        page: 'glance',
+      },
+    },
+    {
+      id: 'layer1',
+      title: 'Layer 1: just bits',
+      page: 'l1',
+      visual: { kind: 'anim', name: 'layer-one' },
+      beats: [
+        {
+          say: 'Let\'s climb. Layer one, physical, has exactly one job: move bits, the ones and zeros, from one device to the next.',
+          cues: { one: 'one', bits: 'bits', next: 'next' },
+          sfx: [['whoosh', 'bits']],
+        },
+        {
+          say: 'On copper, a one and a zero are two different voltages. On fiber, they\'re flashes of light. Over Wi-Fi, they\'re tiny changes in a radio wave.',
+          cues: { cu: 'copper', fi: 'fiber', wi: 'wifi' },
+          sfx: [['tick', 'cu'], ['tick', 'fi'], ['tick', 'wi']],
+        },
+        {
+          say: 'Layer one has no idea what the bits mean. It doesn\'t read addresses. It just moves the signal.',
+          cues: { idea: 'idea', addr: 'addresses', sig: 'signal' },
+        },
+        {
+          say: 'That makes a hub a layer one device. A hub takes whatever comes in on one port and repeats it out of every other port, to everyone.',
+          cues: { hub: 'hub', comes: 'comes', rep: 'repeats', every: 'everyone' },
+          sfx: [['whoosh', 'rep']],
+        },
+        {
+          say: 'The same goes for cables, connectors, and repeaters. And there\'s one thing you\'ll check a hundred times a week: the link light. Light on means layer one is alive. Light off means nothing above it can work.',
+          cues: { cab: 'cables', con: 'connectors', rptr: 'repeaters', link: 'link', on: 'on', off: 'off', above: 'above' },
+          sfx: [['click', 'on'], ['buzz', 'off']],
+        },
+        {
+          say: 'On the exam: hubs, repeaters, cables, and connectors are layer one. They move bits without reading a single address.',
+          pin: { type: 'exam' },
+        },
+      ],
+    },
+    {
+      id: 'layer2',
+      title: 'Layer 2: frames and MAC addresses',
+      page: 'l2',
+      visual: { kind: 'anim', name: 'frame-anatomy' },
+      beats: [
+        {
+          say: 'Layer two, data link, is where bits become frames. A frame is a package with a header at the front, the data in the middle, and a check at the very end.',
+          cues: { two: 'two', frames: 'frames', hdr: 'header', data: 'data', chk: 'check' },
+          sfx: [['click', 'hdr'], ['click', 'chk']],
+        },
+        {
+          say: 'The header carries two hardware addresses: where the frame is going, and where it came from. These are MAC addresses. Every network card has one, set at the factory.',
+          cues: { going: 'going', came: 'came', mac: 'mac', card: 'card', fac: 'factory' },
+        },
+        {
+          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. The first half usually identifies the company that made the card. The second half is a number that company gives that one card.',
+          cues: { bits48: 'fortyeight', twelve: 'twelve', first: 'first', made: 'made', second: 'second', one: 'one' },
+          sfx: [['tick', 'first'], ['tick', 'second']],
+        },
+        {
+          say: 'One special address, all F\'s, means everyone. That\'s a broadcast. Every device on the local network has to stop and read it.',
+          cues: { allf: 'fs', every: 'everyone', bc: 'broadcast', read: 'read' },
+          sfx: [['whoosh', 'bc']],
+        },
+        {
+          say: 'And the check at the end, the frame check sequence, is a math fingerprint of the whole frame. If even one bit gets damaged on the way, the fingerprint won\'t match, and the receiver quietly throws the frame away.',
+          cues: { fcs: 'sequence', fp: 'fingerprint', dmg: 'damaged', nomatch: 'match', drop: 'throws' },
+          sfx: [['buzz', 'nomatch'], ['thud', 'drop']],
+        },
+        {
+          say: 'Want to go deeper? MAC addresses up close is on page five of this chapter. It shows how the forty-eight bits are built, and who hands them out.',
+          pin: { type: 'page', page: 'mac', at: 'top' },
+        },
+      ],
+    },
+    {
+      id: 'switch',
+      title: 'How a switch learns',
+      page: 'switch',
+      visual: { kind: 'anim', name: 'switch-learn' },
+      beats: [
+        {
+          say: 'A switch is a layer two device, and it\'s a lot smarter than a hub. It reads the destination MAC address, and sends the frame only where it needs to go.',
+          cues: { sw: 'switch', reads: 'reads', only: 'only' },
+        },
+        {
+          say: 'But a brand new switch doesn\'t know where anyone is. Its MAC address table starts out empty.',
+          cues: { table: 'table', empty: 'empty' },
+        },
+        {
+          say: 'So it learns by listening. When PC A sends a frame, the switch writes down the source address: A lives on port one.',
+          cues: { send: 'sends', note: 'writes', port: 'one' },
+          sfx: [['whoosh', 'send'], ['click', 'note']],
+        },
+        {
+          say: 'It doesn\'t know where B is yet, so it floods the frame out of every other port. When B answers, the switch learns B\'s port too, and sends the answer only to A.',
+          cues: { flood: 'floods', ans: 'answers', learnB: 'learns', onlyA: 'only' },
+          sfx: [['whoosh', 'flood'], ['click', 'learnB']],
+        },
+        {
+          say: 'From then on, A and B talk privately, port to port. That table is the whole reason a switch beats a hub.',
+          cues: { priv: 'privately', beats: 'beats' },
+          sfx: [['chime', 'beats', 0.3]],
+        },
+        {
+          say: 'On the exam: a switch learns from the source MAC address of each frame. A frame for an unknown address is flooded out of every port except the one it came in on.',
+          pin: { type: 'exam', at: 'top' },
+        },
+      ],
+    },
+    {
+      id: 'arp',
+      title: 'ARP: from an IP address to a MAC address',
+      page: 'arp',
+      visual: { kind: 'anim', name: 'arp-ask' },
+      beats: [
+        {
+          say: 'One puzzle left at this level. The front desk PC knows the records server\'s IP address, point ten. But to build a frame, it needs the server\'s MAC address. Where does that come from?',
+          cues: { ip: 'ten', mac: 'mac', where: 'where' },
+          sfx: [['pop', 'where']],
+        },
+        {
+          say: 'It asks. ARP, the Address Resolution Protocol, sends a broadcast to everyone on the local network: who has point ten? Tell point eleven.',
+          cues: { arp: 'arp', bc: 'broadcast', who: 'who', tell: 'tell' },
+          sfx: [['whoosh', 'bc']],
+        },
+        {
+          say: 'Every device hears it, but only the server answers, straight back to the PC: that\'s me, and here\'s my MAC address.',
+          cues: { hears: 'hears', only: 'only', me: 'me' },
+          sfx: [['whoosh', 'only']],
+        },
+        {
+          say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. Now the frame can go.',
+          cues: { cache: 'cache', go: 'go' },
+          sfx: [['click', 'cache'], ['chime', 'go', 0.2]],
+        },
+        {
+          say: 'Quick check before we climb higher. Layer one moves bits. Layer two moves frames between neighbors, using MAC addresses. And ARP is the bridge from an IP address to a MAC address.',
+          cues: { r1: 'one', r2: 'two', r3: 'arp' },
+          sfx: [['pop', 'r1'], ['pop', 'r2'], ['pop', 'r3']],
+        },
+      ],
+      question: {
+        q: 'The front desk PC knows the records server\'s IP address, but not its MAC address. Both are on the same local network. What does the PC send first?',
+        options: { A: 'An ARP request, broadcast to every device on the local network', B: 'A DNS query to look up the server\'s name', C: 'A frame addressed to the switch\'s own MAC address', D: 'A frame addressed to the default gateway\'s MAC address' },
+        answer: 'A',
+        explain: {
+          A: 'Correct. ARP asks "who has this IP address?" as a broadcast, and the owner replies with its MAC address.',
+          B: 'DNS turns names into IP addresses. The PC already has the IP address; it needs the MAC address.',
+          C: 'A switch forwards frames without being their destination, so frames aren\'t addressed to it.',
+          D: 'The gateway is only used for other networks. The server is on the same local network, so the PC needs the server\'s own MAC.',
+        },
+        page: 'arp',
+      },
     },
     {
       id: 'wrap',
       title: 'Watching a request get wrapped',
       page: 'encap',
-      visual: { kind: 'anim', name: 'encap-lane', enter: 'match' },
+      visual: { kind: 'anim', name: 'encap-lane' },
       beats: [
         {
           say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',
@@ -252,10 +412,6 @@ const LESSON_1_1 = {
         {
           say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
           cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
-        },
-        {
-          say: 'Want to go deeper? MAC addresses up close is on page five of this chapter. It shows how the forty-eight bits are built, and who hands them out.',
-          pin: { type: 'page', page: 'mac', at: 'top' },
         },
       ],
     },

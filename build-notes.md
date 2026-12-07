@@ -3529,6 +3529,12 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 202 — Full 1.1 video, first half (layer 1, layer 2, switch learning, ARP)
+- **Request:** after approving the full-video outline, the user said "do what you think is best… for the best opportunity to learn and pass", and suggested adding a second learner to the review team "knowing some people learn differently". The review team for the full video is now: motion designer + first-time career-changer learner + a second, hands-on learner (22, watches on a phone, loses focus in long explanations, learns by doing).
+- **Built (first half of the outline):** an ordering pause question after the seven-layer scene, then four new scenes with new animations in LessonAnims.js: `layer-one`, `frame-anatomy`, `switch-learn`, `arp-ask` (details in CLAUDE.md). Device type `hub`; shared `Chip` and `MiniStack`. Two narrated exam cards (layer 1 gear; switch learning/flooding) and the narrated page-5 card moved from the X-ray scene to the layer 2 scene. ARP ends with a three-card mini-recap and a pause question (what the PC sends first: an ARP broadcast). The lesson is now 13 scenes, ~10 minutes; `minutes` 12.
+- **Recording:** generate.py now reuses unchanged lines (49 reused, 23 recorded); ARP pronunciation fixed ("arp"). The 23 new mp3s uploaded to the `lessons` bucket through the temporary upload policy, dropped straight after (verified 0 left).
+- **Checks:** build passes; every cue word is spoken in its beat. Frame capture + lint and the three-reviewer pass on this half are running next; fixes follow in the next commit.
+
 ### Phase 201 — Video lessons v2: animation engine + rebuilt 1.1 preview (after two reviewer passes)
 - **Round 6 reviews (after the polish pass):** learner: "the first version where I never had to rewind… I'd watch 25–30 minutes if it's broken into chunks with things for me to do". Motion designer: "the engine and template are ready for the full video, once four systemic problems are fixed" (they repeat per scene, so they'd multiply across ~35 scenes). Fixed in the engine:
   1. Empty scene openings: fade-through now overlaps (0.45 s total); history draws its timeline from the first frame; title appears at once; the seven scene keeps the stack at 25% behind Dana's bubble. New lint: BLANK frame.
