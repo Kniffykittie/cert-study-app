@@ -4,8 +4,11 @@
 // LESSON TEMPLATE (version 2, agreed 2026-12-07 after two reviewer passes): every scene has ONE purpose-built "hero"
 // animation (visual { kind: 'anim', name } → src/components/guide/LessonAnims.js) instead of notes or cards. Rules:
 // - At most one main thing moving at a time; nothing appears before the narrator says it (use cues).
-// - No cards while the narrator talks. Exam tips, chapter pages and Packet Tracer labs go in a silent PIN beat at the end of
-//   a scene: { pin: { type: 'exam' | 'page' | 'lab', text, page?, lab? } } (held long enough to read, see pinSeconds).
+// - No cards while the narrator talks about something else. Exam tips, chapter pages and Packet Tracer labs go in a PIN
+//   beat at the end of a scene: { pin: { type: 'exam' | 'page' | 'lab', page?, lab? }, say }. EVERY pin is NARRATED (user,
+//   2026-12-07: "make sure the narrator is reading those things as they come up") and the card shows exactly what is said
+//   (exam pins drop the leading "On the exam:"). Page pins say the page number; lab pins say the lab number and name.
+//   A pin with no `say` falls back to a silent card held for pinSeconds; don't write new ones.
 // - A question from Dana is set up by the narrator and shown as Dana's speech bubble inside the animation.
 // - Subtitles show one short phrase at a time; the full transcript sits under the player.
 // - Sound effects only for physical events: beat.sfx = [[kind, cueKey]] with kind whoosh | click | thud | freeze | tick | pop | buzz.
@@ -210,7 +213,10 @@ const LESSON_1_1 = {
           cues: { turn: 'turn' },
           tryit: { diagram: 'encap-stepper', page: 'encap', prompt: 'Tap through the steps and watch each layer add its header. (The stepper follows an HTTPS request on port 443; the layers work exactly the same way.) Press Continue when you\'re done.' },
         },
-        { pin: { type: 'lab', lab: 'ch1-1-under-the-hood', text: 'In Packet Tracer\'s Simulation mode you\'ll open real packets from this exact request and see every layer.' } },
+        {
+          say: 'You\'ll do this for real in Lab four, Under the Hood. Packet Tracer\'s Simulation mode lets you open the packets from this exact request and see every layer.',
+          pin: { type: 'lab', lab: 'ch1-1-under-the-hood' },
+        },
       ],
     },
     {
@@ -244,7 +250,10 @@ const LESSON_1_1 = {
           say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
           cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
         },
-        { pin: { type: 'page', page: 'mac', text: 'MAC addresses up close: how the 48 bits are built, and who hands them out.' } },
+        {
+          say: 'Want to go deeper? MAC addresses up close is on page five of this chapter. It shows how the forty-eight bits are built, and who hands them out.',
+          pin: { type: 'page', page: 'mac' },
+        },
       ],
     },
     {

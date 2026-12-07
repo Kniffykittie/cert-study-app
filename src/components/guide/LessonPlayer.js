@@ -517,7 +517,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const clipFor = (sIdx, bIdx, who = narrator) => {
     const sc = scenes[sIdx], bt = sc?.beats[bIdx]
     const c = bt?.say && audio && who ? audio.beats[who]?.[`${sc.id}-${bIdx}`] : null
-    return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${who}/${sc.id}-${bIdx}.mp3`, key: `${who}/${sc.id}-${bIdx}` } : null
+    return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${who}/${sc.id}-${bIdx}${audio.hashed ? `-${c.h}` : ''}.mp3`, key: `${who}/${sc.id}-${bIdx}` } : null
   }
   const timingFor = (sIdx, bIdx) => {
     const bt = scenes[sIdx].beats[bIdx]
@@ -796,11 +796,11 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
 
   // A narrated exam card always shows exactly what the narrator says (minus "On the exam:").
   const pinCard = b => {
-    if (!b.say || b.pin.type !== 'exam') return b.pin
+    if (!b.say) return b.pin
     const text = b.say.replace(/^On the exam:\s*/i, '')
     return { ...b.pin, text: text.charAt(0).toUpperCase() + text.slice(1) }
   }
-  const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && (b.pin.type === 'page' || b.pin.type === 'lab')).map(b => cardFor(b.pin)))
+  const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && (b.pin.type === 'page' || b.pin.type === 'lab')).map(b => cardFor(pinCard(b))))
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
