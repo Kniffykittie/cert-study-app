@@ -31,7 +31,7 @@ const LESSON_1_1 = {
         { say: 'Every time you load a web page, your computer does something slightly absurd.', cues: { click: 'load' }, sfx: [['tick', 'click']] },
         {
           say: 'It takes one tiny request, "show me this page," and wraps it in envelope after envelope: a letter, mailed inside a box, inside a crate, inside a shipping container.',
-          cues: { req: 'request', box: 'box', crate: 'crate', ship: 'container' },
+          cues: { req: 'request', let: 'letter', box: 'box', crate: 'crate', ship: 'container' },
           sfx: [['pop', 'req'], ['click', 'box'], ['click', 'crate'], ['thud', 'ship']],
         },
         {
@@ -41,7 +41,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'On your first morning at Brightwater Veterinary Clinic, Dana drops a ticket on your desk. The front desk can\'t open patient records.',
-          cues: { ticket: 'ticket' },
+          cues: { clinic: 'brightwater', ticket: 'ticket' },
           sfx: [['whoosh', 'ticket']],
         },
         {
@@ -49,7 +49,7 @@ const LESSON_1_1 = {
           cues: { q1: 'cable', q2: 'switch', q3: 'server', broke: 'broke' },
           sfx: [['pop', 'q1'], ['pop', 'q2'], ['pop', 'q3']],
         },
-        { say: 'By the end of this video, you\'ll know exactly where to look, and more importantly, why. Let\'s go.', cues: { wrapup: 'go' }, sfx: [['whoosh', 'wrapup']] },
+        { say: 'By the end of this video, you\'ll know exactly where to look, and more importantly, why. Let\'s go.', cues: { look: 'look', wrapup: 'go' }, sfx: [['whoosh', 'wrapup']] },
       ],
     },
     {
@@ -98,7 +98,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Each one worked fine, as long as everything came from the same company. Try to connect an IBM machine to a DEC machine, and they just didn\'t understand each other.',
-          cues: { connect: 'connect', didnt: 'didnt' },
+          cues: { fine: 'fine', connect: 'connect', didnt: 'didnt' },
           sfx: [['buzz', 'didnt']],
         },
         {
@@ -108,12 +108,12 @@ const LESSON_1_1 = {
         },
         {
           say: 'So, starting in the late seventies, the International Organization for Standardization worked on a common model, and in nineteen eighty-four it published it: the Open Systems Interconnection reference model. OSI.',
-          cues: { model: 'model', pub: 'eightyfour', osi: 'osi' },
+          cues: { late: 'seventies', model: 'model', pub: 'eightyfour', open: 'open', osi: 'osi' },
           sfx: [['click', 'osi']],
         },
         {
           say: 'Here\'s the twist. The software protocols built for OSI mostly lost. The network that grew into the internet had already switched to a different family, TCP/IP, back in nineteen eighty-three.',
-          cues: { proto: 'protocols', lost: 'lost', tcp: 'tcpip', y83: 'eightythree' },
+          cues: { proto: 'protocols', lost: 'lost', inet: 'internet', tcp: 'tcpip', y83: 'eightythree' },
           sfx: [['thud', 'tcp']],
         },
         {
@@ -152,7 +152,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Because each layer does one job, and doesn\'t care how the others do theirs. Your browser works the same over Wi-Fi, copper, or fiber. Swap the bottom layer, and the top never notices.',
-          cues: { wifi: 'wifi', cu2: 'copper', fi: 'fiber', calm: 'notices' },
+          cues: { job: 'job', wifi: 'wifi', cu2: 'copper', fi: 'fiber', calm: 'notices' },
           sfx: [['tick', 'wifi'], ['tick', 'cu2'], ['tick', 'fi']],
         },
         {
@@ -197,7 +197,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Layer two adds the hardware addresses, called MAC addresses, for the next hop. Plus a checksum at the very end, the frame check sequence, so the receiver can spot damage. Now it\'s a frame.',
-          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', nfrm: 'frame#2' },
+          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', dmg: 'damage', nfrm: 'frame#2' },
           sfx: [['click', 'hdr2'], ['click', 'fcs']],
         },
         {
@@ -226,11 +226,11 @@ const LESSON_1_1 = {
         },
         {
           say: 'The first fourteen bytes are the Ethernet header. The first six of those are the destination MAC address: the hardware address of the device this frame is headed to, on this link.',
-          cues: { hex: 'fourteen', six: 'six', dst: 'destination' },
+          cues: { hex: 'fourteen', six: 'six', dst: 'destination', link: 'link' },
         },
         {
           say: 'The records server is on the same local network, so that\'s the server\'s own network card.',
-          cues: { note: 'records' },
+          cues: { note: 'records', card: 'card' },
         },
         {
           say: 'The next six bytes are the source: the front desk PC itself. Then two bytes that say what\'s inside. Here, it\'s IPv4.',
@@ -259,7 +259,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'The PC can\'t put the server\'s hardware address in the frame. It addresses the frame to the router instead, while the IP packet inside still says: deliver to the server.',
-          cues: { go: 'router', ip: 'ip' },
+          cues: { cant: 'cant', go: 'router', ip: 'ip' },
           sfx: [['whoosh', 'go']],
         },
         {
@@ -298,7 +298,7 @@ const LESSON_1_1 = {
       beats: [
         {
           say: 'Back to Dana\'s ticket. The front desk can\'t open patient records. A pro works bottom-up, one layer at a time, starting at layer one.',
-          cues: { tk: 'ticket', up: 'bottom-up', l1: 'one#2' },
+          cues: { tk: 'ticket', rec: 'records', up: 'bottom-up', l1: 'one#2' },
           sfx: [['whoosh', 'tk']],
         },
         {
@@ -308,7 +308,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Behind the server, the cable is hanging half out of its port. Someone bumped it. That\'s a physical problem: layer one.',
-          cues: { cable: 'cable', half: 'half' },
+          cues: { cable: 'cable', half: 'half', phys: 'physical' },
           sfx: [['whoosh', 'cable']],
         },
         {

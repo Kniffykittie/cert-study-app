@@ -3592,6 +3592,20 @@ Typography/spacing pass · left-border card diversification · empty-state redes
   - zones that end before the router;
   - the new case-closed scene: bottom-up, dark link light, a magnifier on the half-out cable, plug in, CLOSED stamp, three recap cards.
   - New layout rules: one clinic layout (`clinic(P)`), Device labels on one baseline, glows as soft fills, layer colours only for layers.
+- **Static-stretch pass:** the harness flagged 27 spots with more than 4 s between cues. The busiest got small motions on words already in the narration, so nothing had to be re-recorded:
+  - the letter pulses;
+  - a "Brightwater Veterinary Clinic" banner appears;
+  - the "?" marks pulse on "look";
+  - the islands outline on "fine";
+  - the late-1970s band and the blueprint glow;
+  - a cloud appears at 1983;
+  - the stack rows pulse on "one job";
+  - the FCS pulses on "damage";
+  - the link lights up on "link";
+  - a crossed-out "MAC → Server" appears on "can't";
+  - the Records glow;
+  - the layer-1 check pulses on "physical".
+  - Lint-driven fixes: the Switch label sits above the icon (the link to Records ran through it); the CLOSED stamp sits under the ticket text; the NEW tag is bigger on phones.
 - **Capture harness** (scratchpad `harness/capture11v2.js` + `sched11.mjs`):
   - seeks the paused player to exact moments, ~0.75 s after every cue word and at the end of every beat;
   - writes `lints.json` per frame: text overlapping text, text outside the frame, text rendered under 12.5 px, and the visible words, so on-screen words that were never spoken can be checked;
