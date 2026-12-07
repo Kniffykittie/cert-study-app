@@ -78,7 +78,7 @@ A personal command center combining a study platform for CCNA, CompTIA Network+,
 | `topic_performance` | Aggregated accuracy per cert+topic — drives spaced repetition and weak domain features |
 | `test_sessions` | Completed test records — cert, mode, score_pct, correct, total_questions, duration_seconds, completed_at |
 | `paused_tests` | In-progress tests saved as JSON with full state for resume |
-| `question_templates` | Template library with variable_sets and is_retired flag |
+| `question_templates` | Template library with variable_sets and is_retired flag; `source_ref` TEXT (Phase 198, partial unique index): where an imported row came from, e.g. `np-guide:1.7:<hash>` for a Network+ study-guide question; NULL for generated/hand-written templates |
 | `bookmarked_questions` | Bookmarks with reason, notes, and full question snapshot |
 | `flagged_questions` | User-reported question issues |
 | `lab_progress` | Completed lab steps per user (user_id, lab_set_id, lab_id, step_id, completed_at) |
@@ -1018,7 +1018,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
   - Optional lab idea from the Phase 171 review: a short Simulation step that captures the IPsec handshake (UDP 500) and ESP packets from the Lab 10 tunnel, to reinforce chapter 1.4's tunnels page.
   - **A11y gap found in Phase 170:** `AnswerArea` options are clickable `<div>`s without `role="button"` / `tabIndex` / keyboard handlers — apply the S14 a11y pattern (affects tests, study mode, guide practice).
   - **Exam-readiness follow-ups from the Phase 197 audit (recommended next, before more videos):**
-    - **Feed the guide's ~1,250 practice questions into Take a Test** (`question_templates`, tagged with domain + sub_objective). The live Network+ pool is only ~164 templates, so a learner who finishes the book quickly runs out of fresh questions. Keep the guide copies as the source of truth, and import them with a script, not by hand. **Difficulty plan (discussed 2026-12-07, not decided yet):** don't put everything in easy. Pretests and page checks go to **easy**. Each chapter-quiz item gets graded against the generator's own rubric (`generate-templates` DIFFICULTY_GUIDE: medium = THE real-exam level, a short scenario applying one concept with plausible distractors). An item goes to **medium** only if it meets that rubric, and to **hard** only if it has a correct-in-another-context distractor; everything else goes to easy. Real Exam mode stays medium + hard only, so easy imports never reach it. Before import, strip story/page references (Brightwater, Dana, "this page"), dedupe against the pool, and tag domain + sub_objective. Current Network+ pool: easy 80, medium 35, hard 49, so medium, the exam level, is the thinnest.
+    - ✅ Guide questions in Take a Test — built Phase 198 (owner "Sync study-guide questions" button on the Templates page; see the Phase Log).
     - **Phase C trainers:** a random-problem subnetting trainer (network/broadcast/first/last/hosts, any octet, VLSM fit, summarization; answers checked with the same logic as `subnetInfo`), then port-number, OSI-layer, and acronym drills with spaced repetition across days. Chapter flashcards are still in-session only.
     - **Full-length mock exams** built from the guide pool at N10-009 weights (23/20/19/14/24), 90 questions in 90 minutes, with more exhibit and PBQ-style items (the domain 5 exhibits are the start).
     - **App-wide contrast:** the rest of the app (test page, dashboard, settings) still uses white text on accent buttons; switch it to `var(--on-accent)` like the guide (Phase 197).
@@ -3506,6 +3506,34 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 198 — Network+ study-guide questions in Take a Test, sorted by difficulty
+- **Request:** "do we add those questions to easy mode? and make sure medium is still on exam difficulty?" then "yes go ahead with that sorting".
+- **Grading:** all 1,252 guide questions were extracted. Six graders checked every item stood on its own without the chapter, and graded each chapter-quiz item against the generator's own rubric (`generate-templates` DIFFICULTY_GUIDE: medium = THE real exam level; hard = medium + a distractor that's correct in another context). Pretests and page checks stay easy. Result: 1,041 easy, 191 medium, 14 hard. 23 stems were rewritten so they don't lean on the chapter ("this page", Lab names), and 6 items were dropped (they only make sense inside the chapter). The grades live in `src/data/guides/network-plus/bank.js` (`BANK[ref] = { d: 'M'|'H', stem?, drop? }`; anything not listed is easy).
+- **Import:** `src/lib/guideBank.js` `buildGuideBank()` turns every guide question into a `question_templates` row:
+  - domain = the guide's domain key, `sub_objective` = chapter id;
+  - mc/multi options become `"A. …"`, matching/ordering use `type_payload` + `rationale`;
+  - fenced exhibits stay in the stem (QuestionText renders them);
+  - `source_ref` = `np-guide:<chapter>:<sha1(q + options/items/terms)[:12]>`;
+  - near-duplicates inside the guide keep the harder copy (10 removed).
+- **Sync route:** owner-only `POST /api/owner/sync-guide-bank`, rate-limited 5/hr, using the admin client.
+  - It reads all Network+ templates (paged past 1,000).
+  - It skips guide items that are near-duplicates (Jaccard ≥ 0.55 on stem + options) of a generated template.
+  - It inserts new rows and updates matching ones by id. It never changes `is_retired` on an existing row, so a manual retire sticks.
+  - It retires (never deletes) guide rows whose question no longer exists.
+  - It returns counts by difficulty.
+  - Button: Templates page → "📖 Network+ study guide questions" → **Sync study-guide questions** (owner only).
+- **Real Exam mode** still draws only medium + hard, so the easy recall items never reach it, and the medium pool goes from 35 to about 225.
+- **Migration:** `question_templates_source_ref` adds `source_ref TEXT` with a partial unique index. A second migration to make it a full UNIQUE constraint was proposed but timed out waiting for approval; it isn't needed, because updates match by id.
+- **Also:** fixed a pre-existing lint error on the Templates page (unescaped quotes).
+- **Verified:** dry run of `buildGuideBank()` (1,246 kept after drops; 1,236 after dedupe: 1,032 easy, 190 medium, 14 hard); eslint; production build.
+- **To test:**
+  - After the deploy, open Templates (as the owner) and press **Sync study-guide questions**. The message should report about 1,200 added, with easy/medium/hard counts.
+  - The Network+ coverage bars should jump.
+  - Take a Network+ Medium practice test: questions should be short scenarios (some with command output).
+  - Take an Easy test: recall and page-check style.
+  - Press Sync again: everything should be "updated", nothing added.
+- **Keep in sync:** when a chapter's practice questions change, grade any new quiz items in `bank.js` (a changed question gets a new hash and imports as easy until graded), then press Sync again.
 
 ### Phase 197 — Network+ guide audit: Phase A (automated) + Phase B (reviewers and fixes)
 - **Request:** "can we have some readers go through everything written, report all the things that are factually incorrect, everything that is confusing, everything that needs more detail … maybe any of the graphs? maybe … subnetting" and then "go ahead with phase A then B … make sure everything that a user will be tested on is in the book … trying our very best to make sure a user will pass their exam".

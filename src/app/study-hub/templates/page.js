@@ -41,6 +41,7 @@ export default function TemplatesPage() {
   const [typeCounts, setTypeCounts] = useState({})
   const [subCoverage, setSubCoverage] = useState({})
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [syncing, setSyncing] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => { loadCounts(); checkOwner() }, [])
@@ -102,6 +103,22 @@ export default function TemplatesPage() {
     }
     setDeleting(false)
     setDeleteTarget(null)
+  }
+
+  async function syncGuideBank() {
+    setSyncing(true)
+    setLastResult(null)
+    try {
+      const res = await fetch('/api/owner/sync-guide-bank', { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      const d = data.byDifficulty
+      setLastResult(`📖 Study guide synced: ${data.inserted} added, ${data.updated} updated, ${data.retired} retired, ${data.skippedDuplicates} skipped as duplicates. In the bank: ${d.easy} easy, ${d.medium} medium, ${d.hard} hard.`)
+      await loadCounts()
+    } catch (e) {
+      setLastResult(`✗ Sync failed: ${e.message}`)
+    }
+    setSyncing(false)
   }
 
   async function generate() {
@@ -236,7 +253,7 @@ export default function TemplatesPage() {
                   )
                 })}
               </div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '11px', margin: '10px 0 0' }}>Generation prioritizes ○ uncovered sub-objectives so the bank spans the whole domain — this is what prevents "brand new" questions on the real exam.</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '11px', margin: '10px 0 0' }}>Generation prioritizes ○ uncovered sub-objectives so the bank spans the whole domain — this is what prevents &ldquo;brand new&rdquo; questions on the real exam.</p>
             </div>
           )
         })()}
@@ -296,6 +313,17 @@ export default function TemplatesPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {isOwner && !loading && (
+        <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
+          <h2 style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginBottom: '4px' }}>📖 Network+ study guide questions</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 12px' }}>Copies every pretest, page-check and chapter-quiz question from the Network+ guide into the test bank. Page checks and pretests are easy; quiz items use their graded difficulty (medium = real exam level). Safe to run again after the chapters change: matching rows are updated, removed questions are retired.</p>
+          <button onClick={syncGuideBank} disabled={syncing}
+            style={{ backgroundColor: 'var(--accent-blue)', color: 'var(--on-accent)', border: 'none', borderRadius: '8px', padding: '9px 16px', fontSize: '13px', fontWeight: '600', cursor: syncing ? 'wait' : 'pointer', opacity: syncing ? 0.7 : 1 }}>
+            {syncing ? 'Syncing…' : 'Sync study-guide questions'}
+          </button>
         </div>
       )}
 

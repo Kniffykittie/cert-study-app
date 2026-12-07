@@ -1,4 +1,5 @@
 const LIMITS = {
+  'owner/sync-guide-bank': 5,
   'chat': 30,
   'test-chat': 30,
   'lab-doc-feedback': 15,
