@@ -174,7 +174,7 @@ const LESSON_1_1 = {
       id: 'wrap',
       title: 'Watching a request get wrapped',
       page: 'encap',
-      visual: { kind: 'anim', name: 'encap-lane' },
+      visual: { kind: 'anim', name: 'encap-lane', enter: 'cut' },
       beats: [
         {
           say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',

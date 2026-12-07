@@ -250,7 +250,7 @@ function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
       <Txt x={24} y={32} s={22} w={900} anchor="start" fill="var(--warning)">Ticket #1042</Txt>
       {lines.map((l, i) => <Txt key={l} x={24} y={60 + i * 24} s={19} w={600} anchor="start">{l}</Txt>)}
       {stamp > 0 && (
-        <g opacity={Math.min(1, stamp)} transform={`translate(${w * 0.74} ${h * 0.72}) rotate(-10) scale(${mix(2.6, 1.25, Math.min(1, stamp))})`}>
+        <g opacity={Math.min(1, stamp)} transform={`translate(${w * (P ? 0.6 : 0.78)} ${h + (P ? 38 : 24)}) rotate(-10) scale(${mix(2.6, 1.25, Math.min(1, stamp))})`}>
           <rect x="-80" y="-25" width="160" height="50" rx="7" fill="color-mix(in srgb, var(--background) 88%, transparent)" stroke="var(--text-primary)" strokeWidth="4" />
           <rect x="-73" y="-18" width="146" height="36" rx="4" fill="none" stroke="var(--text-primary)" strokeWidth="1.5" />
           <Txt x={0} y={9} s={24} w={900}>CLOSED ✓</Txt>
@@ -785,7 +785,7 @@ function OsiStack({ A, P }) {
           <Txt x={0} y={8} s={22} w={900}>✓</Txt>
         </g>
       )}
-      {A.b === 4 && <Burst x={P ? s7[0] - 70 : big.brw[0] + 90} y={P ? s7[1] : big.brw[1] - 44} s={A.since('calm') - 0.15} reduced={A.reduced} />}
+      {A.b === 4 && <Burst x={P ? s7[0] - 70 : big.brw[0] + 90} y={P ? s7[1] : big.brw[1] - 44} r={14} s={A.since('calm') - 0.15} reduced={A.reduced} />}
       <DanaBubble P={P} x={P ? 270 : 480} y={P ? 300 : 230} w={P ? 440 : 560} lines={P ? ['Why seven layers', 'at all?'] : ['Why seven layers at all?']} s={bubble} o={Math.min(1, bubble)} />
     </g>
   )
@@ -1043,7 +1043,9 @@ function MacHop({ A, P }) {
   const off = A.p('off', 0.8, 0, easeOut), on = A.p('on', 0.45, 0, backOut)
   const frameO = A.b >= 1 ? A.p('go', 0.3) : 0
   const swapped = A.b >= 2 && A.on('off')
-  const panelO = A.b >= 1 ? A.p('go', 0.4) : 0
+  // While the camera is in close on the router the table steps out (its edge would cut words); it returns on the pull-back.
+  const pushP = P ? 0 : A.p('off', 0.9, -0.2, easeInOut) * (1 - A.p('hop', 1.1, -0.2, easeInOut))
+  const panelO = (A.b >= 1 ? A.p('go', 0.4) : 0) * (1 - pushP)
   const [px, py, pw, ph] = L.panel
   const macRing = A.p('mac', 0.4), ipRing = A.p('ipsame', 0.4)
   const zone = (z, label, o, c) => (
@@ -1062,7 +1064,7 @@ function MacHop({ A, P }) {
     <g opacity={extra.o ?? 1} transform={`translate(${extra.dx || 0} ${extra.dy || 0}) rotate(${extra.rot || 0} ${x + w / 2} ${cy})`}>
       <rect x={x} y={cy - chipH / 2} width={w} height={chipH} rx="8" fill={tint(c, 34)} stroke={extra.stroke || c} strokeWidth={extra.stroke ? 4 : 3} />
       <Txt x={x + w / 2} y={cy + 7} s={L.fs} w={800}>{label}</Txt>
-      {extra.tag && <g opacity={extra.tag}><rect x={x + w / 2 - 32} y={cy - chipH / 2 - 32} width="64" height="28" rx="14" fill="var(--text-primary)" /><Txt x={x + w / 2} y={cy - chipH / 2 - 12} s={19} w={900} fill="var(--background)">NEW</Txt></g>}
+      {extra.tag && <g opacity={extra.tag} transform={`translate(${x + w / 2} ${cy - chipH / 2 - 18}) scale(${1 + 0.08 * bump(A.since('on') - 0.3, 0.35)}) translate(${-(x + w / 2)} ${-(cy - chipH / 2 - 18)})`}><rect x={x + w / 2 - 32} y={cy - chipH / 2 - 32} width="64" height="28" rx="14" fill="var(--text-primary)" /><Txt x={x + w / 2} y={cy - chipH / 2 - 12} s={19} w={900} fill="var(--background)">NEW</Txt></g>}
     </g>
   )
   const newTag = A.b === 2 ? A.p('on', 0.3) : A.b === 3 ? 1 - A.p('#3', 0.4, 1.2) : 0
@@ -1166,10 +1168,15 @@ function CaseClosed({ A, P }) {
   const out = A.p('thru', 1.6, 0, easeInOut), back = A.p('thru', 1.4, 1.9, easeInOut)
   const reqPath = [[L.PC[0], L.PC[1]], L.SW, [L.SRV[0], L.SRV[1] - 50]]
   const [lx, ly] = back > 0 ? along([...reqPath].reverse(), back) : along(reqPath, out)
-  const checks = P ? [12, 466] : [700, 394]
+  const checks = P ? [16, 466] : [700, 394]
+  // The payoff gets its own composed shot: the ticket slides to the centre and grows while the map steps back.
+  const tkMove = A.b >= 4 ? A.p('#4', 0.8, 0, easeInOut) : 0
+  const tkTo = P ? { x: 70, y: 210, s: 1.6 } : { x: 222, y: 150, s: 1.4 }
+  const tkFrom = { x: L.TK[0], y: L.TK[1], s: P ? 0.95 : 0.9 }
   return (
     <g>
-      <g opacity={1 - 0.95 * recap}>
+      <g opacity={1 - recap}>
+        <g opacity={1 - 0.8 * tkMove}>
         <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
         {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
         {mag > 0 && (
@@ -1205,9 +1212,9 @@ function CaseClosed({ A, P }) {
           </g>
         )}
         <MiniChecks x={checks[0]} y={checks[1]} A={A} P={P} />
-        <Ticket P={P} x={L.TK[0]} y={L.TK[1]} rot={-3} s={P ? 0.95 : 0.9} o={A.p('tk', 0.4)} stamp={A.p('closed', 0.4, 0, easeIn)} />
+        </g>
+        <Ticket P={P} x={mix(tkFrom.x, tkTo.x, tkMove) + (A.reduced ? 0 : shake(A.since('closed') - 0.4, 5, 0.25))} y={mix(tkFrom.y, tkTo.y, tkMove)} rot={mix(-3, -1.5, tkMove)} s={mix(tkFrom.s, tkTo.s, tkMove)} o={A.p('tk', 0.4)} stamp={A.p('closed', 0.4, 0, easeIn)} />
         {A.b === 3 && <Burst x={L.PC[0] + (P ? 40 : 10) + 44} y={L.PC[1] - (P ? 78 : 86) - 24} r={18} s={A.since('thru') - 3.75} reduced={A.reduced} />}
-        {A.b === 4 && <Burst x={P ? 194 : 270} y={P ? 98 : 86} r={48} s={A.since('closed') - 0.38} reduced={A.reduced} />}
       </g>
       {recap > 0 && [['r1', 'Seven layers, numbered from the bottom up'], ['r2', 'Segment → packet → frame → bits'], ['r3', 'Every hop: a new MAC, the same IP']].map(([k, text], i) => {
         const p = A.p(k, 0.45, 0, backOut)
@@ -1234,7 +1241,7 @@ function CaseClosed({ A, P }) {
 
 // Payoff burst: a ring and short rays that fire once when a moment lands (✓, NEW, CLOSED). `s` = seconds since the cue.
 // `up` fires only upward rays (no ring), for a tag that sits right above other text.
-function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.75, reduced, up }) {
+function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.45, reduced, up }) {
   if (reduced || !(s >= 0 && s <= dur)) return null
   const p = easeOut(s / dur)
   const angles = up ? [215, 243, 270, 297, 325] : [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]
@@ -1243,7 +1250,7 @@ function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.75, red
       {!up && <circle cx={x} cy={y} r={r * (1 + 0.9 * p)} fill="none" stroke={color} strokeWidth={3 * (1 - p) + 1} />}
       {angles.map(a => {
         const c = Math.cos((a * Math.PI) / 180), sn = Math.sin((a * Math.PI) / 180)
-        const r1 = r * (1.25 + 0.7 * p), r2 = r * (1.55 + 1.1 * p)
+        const r1 = r * (1.25 + 0.45 * p), r2 = r * (1.5 + 0.7 * p)
         return <line key={a} x1={x + c * r1} y1={y + sn * r1} x2={x + c * r2} y2={y + sn * r2} stroke={color} strokeWidth="3" strokeLinecap="round" />
       })}
     </g>
@@ -1257,7 +1264,7 @@ export function camera(A, P, moves) {
   const W = P ? 540 : 960, H = P ? 675 : 540
   let cur = { x: W / 2, y: H / 2, z: 1 }
   if (A.reduced) return cur
-  for (const [k, to, dur = 1.2, delay = 0] of moves) {
+  for (const [k, to, dur = 1.2, delay = -0.2] of moves) {
     const p = A.p(k, dur, delay, easeInOut)
     if (p <= 0) continue
     cur = { x: mix(cur.x, to.x ?? W / 2, p), y: mix(cur.y, to.y ?? H / 2, p), z: mix(cur.z, to.z ?? 1, p) }
@@ -1266,22 +1273,20 @@ export function camera(A, P, moves) {
 }
 const HOME = {}
 ClickOpen.cam = (A, P) => camera(A, P, P
-  ? [['req', { x: 160, y: 210, z: 1.35 }, 1.0], ['go', HOME, 1.4], ['q1', { x: 270, y: 430, z: 1.2 }, 1.6], ['look', HOME, 1.0]]
-  : [['req', { x: 300, y: 200, z: 1.6 }, 1.0], ['go', HOME, 1.4], ['q1', { x: 430, y: 400, z: 1.3 }, 1.6], ['look', HOME, 1.0]])
+  ? [['req', { x: 160, y: 210, z: 1.35 }, 1.0], ['go', HOME, 1.4]]
+  : [['req', { x: 300, y: 200, z: 1.6 }, 1.0], ['go', HOME, 1.4], ['c1', { x: 500, y: 400, z: 1.7 }, 0.9], ['#3', HOME, 1.0]])
 TitleScene.cam = (A, P) => camera(A, P, [['#0', { z: 1.07 }, 9]])
 VendorIslands.cam = (A, P) => camera(A, P, P
   ? [['connect', { x: 270, y: 220, z: 1.25 }, 1.0], ['#3', HOME, 1.0]]
-  : [['connect', { x: 480, y: 185, z: 1.35 }, 1.0], ['#3', HOME, 1.0]])
+  : [['connect', { x: 480, y: 210, z: 1.2 }, 1.0], ['#3', HOME, 1.0]])
 EncapLane.cam = (A, P) => camera(A, P, P ? [] : [['e1', { x: 645, y: 360, z: 1.52 }, 0.9], ['bits', HOME, 1.0]])
 FrameXray.cam = (A, P) => camera(A, P, P
   ? [['freeze', { x: 170, y: 64, z: 1.6 }, 0.8], ['inside', HOME, 0.8]]
   : [['freeze', { x: 265, y: 70, z: 1.8 }, 0.8], ['inside', HOME, 0.8]])
-MacHop.cam = (A, P) => camera(A, P, P
-  ? [['off', { x: 270, y: 330, z: 1.25 }, 0.9], ['hop', HOME, 1.1]]
-  : [['off', { x: 480, y: 175, z: 1.6 }, 0.9], ['hop', HOME, 1.1]])
+MacHop.cam = (A, P) => camera(A, P, P ? [] : [['off', { x: 385, y: 200, z: 1.33 }, 0.9], ['hop', HOME, 1.1]])
 CaseClosed.cam = (A, P) => camera(A, P, P
-  ? [['look', { x: 0, y: 400, z: 1.25 }, 1.0], ['cable', HOME, 1.0], ['thru', HOME, 1.2], ['closed', { x: 200, y: 150, z: 1.3 }, 0.7], ['#5', HOME, 0.8]]
-  : [['look', { x: 600, y: 380, z: 1.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2], ['closed', { x: 200, y: 120, z: 1.4 }, 0.7], ['#5', HOME, 0.8]])
+  ? [['look', { x: 0, y: 400, z: 1.25 }, 1.0], ['cable', HOME, 1.0]]
+  : [['look', { x: 395, y: 330, z: 2.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2]])
 
 export const LESSON_ANIMS = {
   'click-open': ClickOpen,
@@ -1306,9 +1311,11 @@ function CamScene({ sc, A, P, ctx, W, H }) {
   return <g data-zoom={c.z.toFixed(2)} transform={`translate(${W / 2} ${H / 2}) scale(${c.z}) translate(${-x} ${-y})`}><Comp A={A} P={P} scene={sc} ctx={ctx} /></g>
 }
 
-// TRANSITIONS. Unless a scene sets `visual.enter: 'cut'`, its first 0.7 s dissolves from the previous scene's last frame
-// (`prev` = { scene, cues, t: length of its last beat }), so one scene flows into the next instead of jumping.
-const XFADE = 0.7
+// TRANSITIONS. Unless a scene sets `visual.enter: 'cut'`, its first 0.8 s fades through: the previous scene's last frame
+// (`prev` = { scene, cues, t: length of its last beat }) fades out, then the new scene fades in. The two are never on screen
+// at full strength together (a straight cross-fade doubled shared labels: "AApplication"). Use 'cut' when the new scene
+// opens on the same picture the last one ended on (seven → wrap: the same stack), so the cut is invisible.
+const XFADE = 0.6
 
 export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey, portrait, reduced, ctx, prev }) {
   const [live, setLive] = useState({ k: '', t: 0 })
@@ -1331,8 +1338,8 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} data-xfade={fadeIn < 1 ? '1' : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
       <MinFont.Provider value={portrait ? 19 : 0}>
-        {prevA && <g opacity={1 - fadeIn}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
-        <g opacity={fadeIn}><CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} /></g>
+        {prevA && fadeIn < 0.5 && <g opacity={1 - fadeIn * 2}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
+        <g opacity={clamp(fadeIn * 2 - 1)}><CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} /></g>
       </MinFont.Provider>
     </svg>
   )
