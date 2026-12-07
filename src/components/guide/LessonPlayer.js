@@ -789,6 +789,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
+  const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && (b.pin.type === 'page' || b.pin.type === 'lab')).map(b => cardFor(b.pin)))
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
@@ -798,6 +799,12 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                       <Link href={quizHref} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Take the chapter quiz</Link>
                       {firstLab && <Link href={firstLab.href} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Start Lab {firstLab.number}</Link>}
                     </div>
+                    {pinLinks.length > 0 && (
+                      <div style={{ marginTop: '16px' }}>
+                        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>From this video</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>{pinLinks.map((c, i) => <BeatCard key={i} card={c} hrefFor={cardHref} />)}</div>
+                      </div>
+                    )}
                   </div>
   )
   const questionBlock = scene.question && (
@@ -833,14 +840,14 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     <div>
       <style>{LESSON_CSS}</style>
       <div ref={frameRef} onKeyDown={onFrameKey} className={theater ? 'lp-theater' : undefined} role={theater ? 'dialog' : 'region'} aria-modal={theater ? 'true' : undefined} aria-label={`Lesson: ${lesson.title}`} style={theater ? { position: 'fixed', inset: 0, zIndex: 1000, overflowY: 'auto', backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column' } : { borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)', boxShadow: '0 12px 40px color-mix(in srgb, var(--accent-purple) 18%, transparent)', marginBottom: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', minHeight: '50px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)', flexWrap: v2 ? 'nowrap' : 'wrap' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.6px', color: playing ? 'var(--error-text)' : 'var(--text-secondary)', border: `1px solid ${playing ? 'var(--error)' : 'var(--border)'}` }}>
             <span aria-hidden="true" className="lp-anim" style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: playing ? 'var(--error)' : 'var(--text-secondary)', animation: playing ? 'lp-blink 1.2s ease-in-out infinite' : undefined }} />
             {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' || phase === 'tryit' ? 'YOUR TURN' : 'PAUSED'}
           </span>
           <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700 }}>Scene {sceneIdx + 1} of {scenes.length}</span>
-          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0 }}>{phase === 'done' ? 'Lesson complete' : scene.title}</span>
-          {scene.page && phase !== 'done' && <Link href={readHref} style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 800, color: 'var(--purple-text)', textDecoration: 'none', border: '1px solid var(--accent-purple)', borderRadius: '999px', padding: '3px 10px' }}>📖 Chapter {chapter.id} · p.{pageOf(scene.page)}</Link>}
+          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0, ...(v2 ? { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}) }}>{phase === 'done' ? 'Lesson complete' : scene.title}</span>
+          {scene.page && phase !== 'done' && <Link href={readHref} aria-label={`Open chapter ${chapter.id}, page ${pageOf(scene.page)}`} style={{ marginLeft: 'auto', flex: '0 0 auto', fontSize: '13px', fontWeight: 800, color: 'var(--purple-text)', textDecoration: 'none', border: '1px solid var(--accent-purple)', borderRadius: '999px', padding: '3px 10px', whiteSpace: 'nowrap' }}>📖 <span className="m-hide">Chapter {chapter.id} · </span>p.{pageOf(scene.page)}</Link>}
         </div>
 
         {v2 ? (
@@ -856,14 +863,14 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                   <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} />
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
-                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 66%, transparent)', animation: 'lp-in 0.45s ease-out', zIndex: 4 }}>
+                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
                     <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(beat.pin)} hrefFor={cardHref} big /></div>
                   </div>
                 )}
               </div>
               {ccOn && (
                 <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
-                  {phase === 'beats' && !showResume && beat.say && !vis.hideSubs && (
+                  {phase === 'beats' && !showResume && beat.say && !beat.pin && (
                     <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px' }}>{subtitle}</p>
                   )}
                 </div>

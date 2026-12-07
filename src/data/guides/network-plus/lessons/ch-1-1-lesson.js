@@ -19,7 +19,7 @@ const LESSON_1_1 = {
   version: 2,
   title: 'The OSI Model: Following One Click Through Seven Layers',
   blurb: 'Preview: the opening of the full lesson. Where the seven-layer model came from, what each layer actually adds to your data, and why the hardware address in a frame changes at every hop.',
-  minutes: 6,
+  minutes: 7,
   scenes: [
     {
       id: 'open',
@@ -36,7 +36,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Every layer of wrapping has its own job, its own address, and its own rules. Off it goes. At the far end, the server unwraps it in reverse: container, crate, box, and finally the letter. All in a few thousandths of a second.',
-          cues: { go: 'off', c1: 'container', c2: 'crate', c3: 'box', c4: 'letter', ms: 'thousandths' },
+          cues: { job: 'job', addr: 'address', rules: 'rules', go: 'off', c1: 'container', c2: 'crate', c3: 'box', c4: 'letter', ms: 'thousandths' },
           sfx: [['whoosh', 'go'], ['tick', 'c1'], ['tick', 'c2'], ['tick', 'c3'], ['pop', 'c4']],
         },
         {
@@ -49,14 +49,14 @@ const LESSON_1_1 = {
           cues: { q1: 'cable', q2: 'switch', q3: 'server', broke: 'broke' },
           sfx: [['pop', 'q1'], ['pop', 'q2'], ['pop', 'q3']],
         },
-        { say: 'By the end of this video, you\'ll know exactly where to look, and more importantly, why. Let\'s go.', cues: { wrapup: 'go' } },
+        { say: 'By the end of this video, you\'ll know exactly where to look, and more importantly, why. Let\'s go.', cues: { wrapup: 'go' }, sfx: [['whoosh', 'wrapup']] },
       ],
     },
     {
       id: 'title',
       title: 'The OSI model',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title', hideSubs: true, kicker: 'Network+ · Chapter 1.1', title: 'The OSI Model', sub: 'Seven layers, one click, and how to know which layer to blame.' },
+      visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1', title: 'The OSI Model', sub: 'Seven layers, one click, and how to know which layer to blame.' },
       beats: [
         { say: 'This is chapter one point one: the OSI model. It\'s the first chapter for a reason. Almost everything else in Network+ hangs off it.', sfx: [['whoosh', '#0']] },
       ],
@@ -77,7 +77,7 @@ const LESSON_1_1 = {
       beats: [
         {
           say: 'Here\'s the plan. First, why anyone bothered to invent a seven-layer model. Then we climb it, rung by rung: the physical wire, frames, packets, and the ports that steer data to the right app.',
-          cues: { why: 'why', r1: 'wire', r2: 'frames', r3: 'packets', r4: 'ports' },
+          cues: { why: 'why', top: 'seven-layer', r1: 'wire', r2: 'frames', r3: 'packets', r4: 'ports' },
           sfx: [['tick', 'r1'], ['tick', 'r2'], ['tick', 'r3'], ['tick', 'r4']],
         },
         {
@@ -118,10 +118,13 @@ const LESSON_1_1 = {
         },
         {
           say: 'But the model itself, the map of seven layers, won. Engineers still use it every day to describe where a problem lives.',
-          cues: { map: 'map', won: 'won' },
-          sfx: [['whoosh', 'map']],
+          cues: { map: 'map', won: 'won', probl: 'problem' },
+          sfx: [['whoosh', 'map'], ['pop', 'probl']],
         },
-        { pin: { type: 'exam', text: 'OSI is a reference model, a shared vocabulary, not software you install. Real networks run TCP/IP; the chapter\'s last page lines the two up.' } },
+        {
+          say: 'On the exam: OSI is a reference model, a shared vocabulary, not software you install. Real networks run TCP/IP.',
+          pin: { type: 'exam', text: 'OSI is a reference model, a shared vocabulary, not software you install. Real networks run TCP/IP.' },
+        },
       ],
     },
     {
@@ -130,7 +133,10 @@ const LESSON_1_1 = {
       page: 'glance',
       visual: { kind: 'anim', name: 'osi-stack' },
       beats: [
-        { say: 'So what is the model? Seven layers, numbered from the bottom up.', cues: { build: 'numbered' } },
+        {
+          say: 'So what is the model? Seven layers, numbered from the bottom up: physical, data link, network, transport, session, presentation, and application.',
+          cues: { build: 'numbered', n1: 'physical', n2: 'data', n3: 'network', n4: 'transport', n5: 'session', n6: 'presentation', n7: 'application' },
+        },
         {
           say: 'Layer one is the physical stuff: copper, light, and radio waves.',
           cues: { l1: 'one', cu: 'copper', li: 'light', ra: 'radio' },
@@ -158,7 +164,10 @@ const LESSON_1_1 = {
           cues: { one: 'problem', cable: 'cable' },
           sfx: [['buzz', 'one']],
         },
-        { pin: { type: 'exam', text: 'Many Network+ questions really ask one thing: which layer is this? Put the device, address, or symptom on the right layer and the answer follows.' } },
+        {
+          say: 'On the exam: many questions really ask one thing. Which layer is this? Put the device, the address, or the symptom on the right layer, and the answer follows.',
+          pin: { type: 'exam', text: 'Many questions really ask one thing: which layer is this? Put the device, address, or symptom on the right layer and the answer follows.' },
+        },
       ],
     },
     {
@@ -188,16 +197,17 @@ const LESSON_1_1 = {
         },
         {
           say: 'Layer two adds the hardware addresses, called MAC addresses, for the next hop. Plus a checksum at the very end, the frame check sequence, so the receiver can spot damage. Now it\'s a frame.',
-          cues: { l2: 'two', hdr2: 'hardware', fcs: 'end', nfrm: 'frame#2' },
+          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', nfrm: 'frame#2' },
           sfx: [['click', 'hdr2'], ['click', 'fcs']],
         },
         {
-          say: 'And layer one turns the whole thing into pulses on the wire: ones and zeros. Envelope, inside envelope, inside envelope.',
-          cues: { l1: 'one', bits: 'pulses', nbits: 'ones', e1: 'envelope', e2: 'envelope#2', e3: 'envelope#3' },
-          sfx: [['whoosh', 'bits'], ['click', 'e1'], ['click', 'e2'], ['thud', 'e3']],
+          say: 'So it\'s envelope, inside envelope, inside envelope. Then layer one turns the whole thing into pulses on the wire: ones and zeros.',
+          cues: { e1: 'envelope', e2: 'envelope#2', e3: 'envelope#3', l1: 'one', bits: 'pulses', nbits: 'ones' },
+          sfx: [['click', 'e1'], ['click', 'e2'], ['thud', 'e3'], ['whoosh', 'bits']],
         },
         {
           say: 'Your turn. Step through it yourself, and watch each header get added.',
+          cues: { turn: 'turn' },
           tryit: { diagram: 'encap-stepper', page: 'encap', prompt: 'Tap through the steps and watch each layer add its header. (The stepper follows an HTTPS request on port 443; the layers work exactly the same way.) Press Continue when you\'re done.' },
         },
         { pin: { type: 'lab', lab: 'ch1-1-under-the-hood', text: 'In Packet Tracer\'s Simulation mode you\'ll open real packets from this exact request and see every layer.' } },
@@ -263,10 +273,9 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'hop']],
         },
         {
-          say: 'Keep that in your back pocket. It\'s the clue that cracks Dana\'s ticket, later in the full lesson.',
-          cues: { ticket: 'ticket' },
+          say: 'On the exam: a frame headed to another network carries the router\'s MAC address, not the server\'s.',
+          pin: { type: 'exam', text: 'A frame headed to another network carries the router\'s MAC address. MAC addresses change at every hop; IP addresses stay the same end to end.' },
         },
-        { pin: { type: 'exam', text: 'A frame headed to another network carries the router\'s MAC address. MAC addresses change at every hop; IP addresses stay the same end to end.' } },
       ],
       question: {
         q: 'The front desk PC sends a frame to a server on a different network. Which MAC address goes in the frame\'s destination field?',
@@ -280,6 +289,44 @@ const LESSON_1_1 = {
         },
         page: 'l2',
       },
+    },
+    {
+      id: 'case',
+      title: 'Case closed',
+      page: 'troubleshoot',
+      visual: { kind: 'anim', name: 'case-closed' },
+      beats: [
+        {
+          say: 'Back to Dana\'s ticket. The front desk can\'t open patient records. A pro works bottom-up, one layer at a time, starting at layer one.',
+          cues: { tk: 'ticket', up: 'bottom-up', l1: 'one#2' },
+          sfx: [['whoosh', 'tk']],
+        },
+        {
+          say: 'Layer one: is there a link? Look at the switch port for the records server. Its link light is dark.',
+          cues: { look: 'look', dark: 'dark' },
+          sfx: [['buzz', 'dark']],
+        },
+        {
+          say: 'Behind the server, the cable is hanging half out of its port. Someone bumped it. That\'s a physical problem: layer one.',
+          cues: { cable: 'cable', half: 'half' },
+          sfx: [['whoosh', 'cable']],
+        },
+        {
+          say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the browser.',
+          cues: { plug: 'plug', light: 'light', thru: 'through' },
+          sfx: [['click', 'plug'], ['whoosh', 'thru']],
+        },
+        {
+          say: 'Ticket closed, in about two minutes, because you knew where to look.',
+          cues: { closed: 'closed' },
+          sfx: [['thud', 'closed']],
+        },
+        {
+          say: 'Quick recap. Seven layers, numbered from the bottom up. Each layer wraps the data in its own header, so it becomes a segment, a packet, a frame, and finally bits. And at every hop, the hardware address changes, while the IP address goes end to end.',
+          cues: { r1: 'seven', r2: 'segment', r3: 'hop' },
+          sfx: [['pop', 'r1'], ['pop', 'r2'], ['pop', 'r3']],
+        },
+      ],
     },
   ],
 }

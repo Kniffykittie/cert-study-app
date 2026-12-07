@@ -3563,6 +3563,39 @@ Typography/spacing pass · left-border card diversification · empty-state redes
     - "layers five and six mostly ride along";
     - "encapsulation" is said before it's shown;
     - a new hop scene shows the frame re-addressed at the router.
+- **Review round 2** (same two reviewers, 126 frames taken right after each cue word). Verdict: "clearly better". Text pile-ups and the height jumps were fixed, and the wrapping scene and the Hop 1 ≠ Hop 2 table were rated the best moments. Still wrong:
+  - pin cards were see-through, and the holds added up to ~32 s of silence;
+  - the nesting replaced each parcel instead of showing one inside another;
+  - the layer-1 swap happened in a 60 px slot;
+  - failures were visible for only ~0.6 s;
+  - overlaps: ticket, Dana bubble, lower-thirds and glow rings;
+  - unspoken on-screen words (HTTP, layer names, page numbers);
+  - green meant both "layer 4" and "new/success";
+  - the hop frame was three tiny unlabelled blocks;
+  - the ticket was never paid off.
+- **User decisions (2026-12-07):** solve Ticket 1042 inside the preview and end with a recap; narrate the exam tips.
+- **Round 3 build:**
+  - narrated exam pins plus short silent page/lab pins on a solid scrim, with the links repeated on the end screen;
+  - captions on the title;
+  - no lower-thirds;
+  - one-line phone header;
+  - see-through nested parcels that light up on "job / address / rules";
+  - failures that persist with a red ✕;
+  - the seven names narrated and built one by one;
+  - a big-panel layer-1 swap with a ✓;
+  - parcels flying onto their matching headers before the bits;
+  - a clipped bit stream;
+  - rows 6/5 light as the data passes;
+  - "Your turn ▶" on the try-it line;
+  - the IP group kept open and "GET /records" instead of HTTP;
+  - a close-up frame in the hop scene, with the old MAC + FCS peeling off and NEW ones going on;
+  - zones that end before the router;
+  - the new case-closed scene: bottom-up, dark link light, a magnifier on the half-out cable, plug in, CLOSED stamp, three recap cards.
+  - New layout rules: one clinic layout (`clinic(P)`), Device labels on one baseline, glows as soft fills, layer colours only for layers.
+- **Capture harness** (scratchpad `harness/capture11v2.js` + `sched11.mjs`):
+  - seeks the paused player to exact moments, ~0.75 s after every cue word and at the end of every beat;
+  - writes `lints.json` per frame: text overlapping text, text outside the frame, text rendered under 12.5 px, and the visible words, so on-screen words that were never spoken can be checked;
+  - flags any stretch over 4 s with no cue.
 - 
 
 ### Phase 200 — Video lesson player upgrade + chapter 1.1 preview
