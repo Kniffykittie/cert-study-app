@@ -1010,6 +1010,25 @@ Build order is listed within each section. The overall priority is: Goals Setup 
     - Validation: the Packet Tracer run-through of every lab (see the item above; option: the user installs PT on their own computer and Claude drives it through computer use, since a headless cloud container can't easily run PT or its Cisco account login), one human expert read-through if possible, and opt-in reporting of real exam results to calibrate the Predicted Score.
     - **Agreed order (user, 2026-12-06):** (1) finish every Network+ chapter (done, Phase 196), (2) make the chapter video lessons, (3) then Claude runs every lab in Packet Tracer on the user's computer (computer use) to test and fix them, (4) then build Packet Tracer lab walkthrough videos from the screenshots of that verified run. Don't start the PT run-through or lab videos before the chapters and chapter videos are done.
   - **Narrated video lessons: ⚠️ pilot built and approved (Phases 183–186, chapter 2.2 only). The user's decision (Phase 187): "its looking good, lets finish our book, then we can concern ourselves with the rest of the videos" — no new lessons until every Network+ chapter is written.** Still missing:
+    - **Video lesson spec agreed with the user (2026-12-07), before building 1.1:**
+      - **One longer video per chapter.** Don't split into parts, even for 1.1 (16 pages, about 25 min).
+      - **Seekable like YouTube:** one timeline across the whole lesson (all beats laid end to end), click or drag anywhere to jump, ±10 s buttons, ←/→ keys, chapter markers on the bar for each scene, and the time shown as elapsed / total.
+      - **Tone:** detailed and genuinely interesting for a 30–40-year-old, not corporate training. Documentary/podcast-explainer voice: real stories and history (why the thing exists, what broke), concrete numbers, "here's what actually happens on the wire", curiosity hooks before answers. Light humour only. Never "In this module you will learn…".
+      - **Every lesson follows the same structure:**
+        - cold open (a Brightwater moment);
+        - roadmap card listing the topics with the chapter pages they match;
+        - scenes that carry a 📖 page badge you can tap;
+        - pointers to the chapter's interactive diagrams;
+        - 🧪 lab cards naming and linking the Packet Tracer lab that practises the idea;
+        - "On the exam" trap cards;
+        - 3–4 pause questions written new for the video;
+        - a recap;
+        - an outro: next steps (quiz, labs, next chapter).
+      - **One visual vocabulary everywhere:** new router / server / cloud / AP / firewall icons (each device type always looks the same), fixed envelope styles for frame / packet / segment, theme-safe colours. New visual kinds: an OSI stack with header wrap/unwrap, a terminal that types commands and output, a split-screen compare, and a chapter-page preview card.
+      - **Sound effects:** subtle packet "whoosh" and error buzz, with a mute toggle that is remembered. No background music.
+      - **Audio hosting:** move the lesson mp3s from public/ to a public Supabase Storage bucket (~7.6 MB per lesson × 25). The user approved this.
+      - **2.2 pilot:** retrofit it to the new template after the player upgrade.
+      - **Build order:** (1) player upgrade, (2) 1.1 for user approval, (3) the rest in chapter order.
     - Lessons for the other 24 chapters (every chapter except the 2.2 pilot: 1.1–2.1 and 2.3–5.5), each an original listening script + animation data + SME and beginner-listener review (about 2 hours per chapter).
     - Recorded narration (Phase 185) for every new lesson: run scripts/lesson-audio/generate.py with heart,michael and register the audio module in lessons.js. Audio is ~7.6 MB per lesson (both voices) in public/; if the repo grows too heavy, move the mp3s to a public Supabase Storage bucket and point `base` at it.
     - Optional MP4 export of a lesson (same script + rendered frames + the Kokoro audio we already record, stitched with ffmpeg): no paid voice needed any more; still needs a hosting decision (Supabase Storage or unlisted YouTube).
