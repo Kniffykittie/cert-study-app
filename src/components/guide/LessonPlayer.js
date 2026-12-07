@@ -544,6 +544,11 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     return c && c.h === textHash(bt.say) ? c.d : beatSeconds(bt.say, 1)
   }), [scenes, audio, narrator])
   const animCues = useMemo(() => (v2 && scene.visual.kind === 'anim' ? resolveCues(scene, b => timingFor(sceneIdx, b)) : {}), [v2, scene, sceneIdx, narrator, voiceOn]) // eslint-disable-line react-hooks/exhaustive-deps
+  const prevAnim = useMemo(() => {
+    const ps = v2 && sceneIdx > 0 ? scenes[sceneIdx - 1] : null
+    if (!ps || ps.visual.kind !== 'anim') return null
+    return { scene: ps, cues: resolveCues(ps, b => timingFor(sceneIdx - 1, b)), t: timingFor(sceneIdx - 1, ps.beats.length - 1).dur }
+  }, [v2, scenes, sceneIdx, narrator, voiceOn]) // eslint-disable-line react-hooks/exhaustive-deps
   const seg = timeline.segs.find(x => x.s === sceneIdx && x.b === beatIdx)
   const elapsed = phase === 'done' ? timeline.total : (seg ? seg.start + Math.min(beatT, seg.dur) : 0)
   const markers = useMemo(() => scenes.map((sc, i) => ({ t: timeline.segs.find(x => x.s === i)?.start ?? 0, title: sc.title, question: !!sc.question })), [scenes, timeline])
@@ -866,7 +871,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 {phase === 'done' || showResume ? (
                   <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowY: 'auto' }}>{phase === 'done' ? doneBlock : resumeBlock}</div>
                 ) : vis.kind === 'anim' ? (
-                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} />
+                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} prev={prevAnim} />
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
                   <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>

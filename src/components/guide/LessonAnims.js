@@ -785,6 +785,7 @@ function OsiStack({ A, P }) {
           <Txt x={0} y={8} s={22} w={900}>✓</Txt>
         </g>
       )}
+      {A.b === 4 && <Burst x={P ? s7[0] - 70 : big.brw[0] + 90} y={P ? s7[1] : big.brw[1] - 44} s={A.since('calm') - 0.15} reduced={A.reduced} />}
       <DanaBubble P={P} x={P ? 270 : 480} y={P ? 300 : 230} w={P ? 440 : 560} lines={P ? ['Why seven layers', 'at all?'] : ['Why seven layers at all?']} s={bubble} o={Math.min(1, bubble)} />
     </g>
   )
@@ -1094,6 +1095,7 @@ function MacHop({ A, P }) {
           {!swapped && chip(xs.mac, chipW.mac, 'MAC → Router', 'var(--accent-blue)')}
           {swapped && off < 1 && chip(xs.mac, chipW.mac, 'MAC → Router', 'var(--accent-blue)', { dy: -70 * off, dx: -30 * off, rot: -18 * off, o: 1 - off })}
           {swapped && A.on('on') && chip(xs.mac, chipW.mac, 'MAC → Server', 'var(--accent-blue)', { dx: -90 * (1 - on), o: Math.min(1, on), stroke: 'var(--text-primary)', tag: newTag })}
+          {A.b === 2 && <Burst x={xs.mac + chipW.mac / 2} y={cy - chipH / 2 - 18} r={30} up s={A.since('on') - 0.35} reduced={A.reduced} />}
           {chip(xs.ip, chipW.ip, 'IP → .10', 'var(--accent-purple)', { o: A.p('ip', 0.4) * 0.6 + 0.4, dy: -4 * ipGlow })}
           {chip(xs.data, chipW.data, '···', 'var(--text-secondary)')}
           {!swapped && chip(xs.fcs, chipW.fcs, 'FCS', 'var(--accent-blue)')}
@@ -1204,6 +1206,8 @@ function CaseClosed({ A, P }) {
         )}
         <MiniChecks x={checks[0]} y={checks[1]} A={A} P={P} />
         <Ticket P={P} x={L.TK[0]} y={L.TK[1]} rot={-3} s={P ? 0.95 : 0.9} o={A.p('tk', 0.4)} stamp={A.p('closed', 0.4, 0, easeIn)} />
+        {A.b === 3 && <Burst x={L.PC[0] + (P ? 40 : 10) + 44} y={L.PC[1] - (P ? 78 : 86) - 24} r={18} s={A.since('thru') - 3.75} reduced={A.reduced} />}
+        {A.b === 4 && <Burst x={P ? 194 : 270} y={P ? 98 : 86} r={48} s={A.since('closed') - 0.38} reduced={A.reduced} />}
       </g>
       {recap > 0 && [['r1', 'Seven layers, numbered from the bottom up'], ['r2', 'Segment → packet → frame → bits'], ['r3', 'Every hop: a new MAC, the same IP']].map(([k, text], i) => {
         const p = A.p(k, 0.45, 0, backOut)
@@ -1228,6 +1232,57 @@ function CaseClosed({ A, P }) {
   )
 }
 
+// Payoff burst: a ring and short rays that fire once when a moment lands (✓, NEW, CLOSED). `s` = seconds since the cue.
+// `up` fires only upward rays (no ring), for a tag that sits right above other text.
+function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.75, reduced, up }) {
+  if (reduced || !(s >= 0 && s <= dur)) return null
+  const p = easeOut(s / dur)
+  const angles = up ? [215, 243, 270, 297, 325] : [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]
+  return (
+    <g opacity={1 - s / dur} aria-hidden="true">
+      {!up && <circle cx={x} cy={y} r={r * (1 + 0.9 * p)} fill="none" stroke={color} strokeWidth={3 * (1 - p) + 1} />}
+      {angles.map(a => {
+        const c = Math.cos((a * Math.PI) / 180), sn = Math.sin((a * Math.PI) / 180)
+        const r1 = r * (1.25 + 0.7 * p), r2 = r * (1.55 + 1.1 * p)
+        return <line key={a} x1={x + c * r1} y1={y + sn * r1} x2={x + c * r2} y2={y + sn * r2} stroke={color} strokeWidth="3" strokeLinecap="round" />
+      })}
+    </g>
+  )
+}
+
+// CAMERA. A scene's static `cam(A, P)` returns { x, y, z }: the point the camera looks at and its zoom. Moves are cue-timed
+// [cueKey, { x, y, z }, seconds, delay] steps applied in order, each easing from wherever the camera was; `{}` = home (whole
+// frame). AnimScreen clamps the view so the frame is always filled, and reduced motion keeps the camera at home.
+export function camera(A, P, moves) {
+  const W = P ? 540 : 960, H = P ? 675 : 540
+  let cur = { x: W / 2, y: H / 2, z: 1 }
+  if (A.reduced) return cur
+  for (const [k, to, dur = 1.2, delay = 0] of moves) {
+    const p = A.p(k, dur, delay, easeInOut)
+    if (p <= 0) continue
+    cur = { x: mix(cur.x, to.x ?? W / 2, p), y: mix(cur.y, to.y ?? H / 2, p), z: mix(cur.z, to.z ?? 1, p) }
+  }
+  return cur
+}
+const HOME = {}
+ClickOpen.cam = (A, P) => camera(A, P, P
+  ? [['req', { x: 160, y: 210, z: 1.35 }, 1.0], ['go', HOME, 1.4], ['q1', { x: 270, y: 430, z: 1.2 }, 1.6], ['look', HOME, 1.0]]
+  : [['req', { x: 300, y: 200, z: 1.6 }, 1.0], ['go', HOME, 1.4], ['q1', { x: 430, y: 400, z: 1.3 }, 1.6], ['look', HOME, 1.0]])
+TitleScene.cam = (A, P) => camera(A, P, [['#0', { z: 1.07 }, 9]])
+VendorIslands.cam = (A, P) => camera(A, P, P
+  ? [['connect', { x: 270, y: 220, z: 1.25 }, 1.0], ['#3', HOME, 1.0]]
+  : [['connect', { x: 480, y: 185, z: 1.35 }, 1.0], ['#3', HOME, 1.0]])
+EncapLane.cam = (A, P) => camera(A, P, P ? [] : [['e1', { x: 645, y: 360, z: 1.52 }, 0.9], ['bits', HOME, 1.0]])
+FrameXray.cam = (A, P) => camera(A, P, P
+  ? [['freeze', { x: 170, y: 64, z: 1.6 }, 0.8], ['inside', HOME, 0.8]]
+  : [['freeze', { x: 265, y: 70, z: 1.8 }, 0.8], ['inside', HOME, 0.8]])
+MacHop.cam = (A, P) => camera(A, P, P
+  ? [['off', { x: 270, y: 330, z: 1.25 }, 0.9], ['hop', HOME, 1.1]]
+  : [['off', { x: 480, y: 175, z: 1.6 }, 0.9], ['hop', HOME, 1.1]])
+CaseClosed.cam = (A, P) => camera(A, P, P
+  ? [['look', { x: 0, y: 400, z: 1.25 }, 1.0], ['cable', HOME, 1.0], ['thru', HOME, 1.2], ['closed', { x: 200, y: 150, z: 1.3 }, 0.7], ['#5', HOME, 0.8]]
+  : [['look', { x: 600, y: 380, z: 1.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2], ['closed', { x: 200, y: 120, z: 1.4 }, 0.7], ['#5', HOME, 0.8]])
+
 export const LESSON_ANIMS = {
   'click-open': ClickOpen,
   title: TitleScene,
@@ -1241,7 +1296,21 @@ export const LESSON_ANIMS = {
 }
 
 // Renders one animated scene at 60 fps while playing (reads the playback clock each frame) or frozen at `frozenT`.
-export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey, portrait, reduced, ctx }) {
+function CamScene({ sc, A, P, ctx, W, H }) {
+  const Comp = LESSON_ANIMS[sc.visual.name]
+  if (!Comp) return <Txt x={W / 2} y={H / 2} s={24}>{sc.title}</Txt>
+  const c = Comp.cam ? Comp.cam(A, P) : null
+  if (!c || c.z <= 1.001) return <Comp A={A} P={P} scene={sc} ctx={ctx} />
+  const hw = W / (2 * c.z), hh = H / (2 * c.z)
+  const x = clamp(c.x, hw, W - hw), y = clamp(c.y, hh, H - hh)
+  return <g data-zoom={c.z.toFixed(2)} transform={`translate(${W / 2} ${H / 2}) scale(${c.z}) translate(${-x} ${-y})`}><Comp A={A} P={P} scene={sc} ctx={ctx} /></g>
+}
+
+// TRANSITIONS. Unless a scene sets `visual.enter: 'cut'`, its first 0.7 s dissolves from the previous scene's last frame
+// (`prev` = { scene, cues, t: length of its last beat }), so one scene flows into the next instead of jumping.
+const XFADE = 0.7
+
+export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey, portrait, reduced, ctx, prev }) {
   const [live, setLive] = useState({ k: '', t: 0 })
   useEffect(() => {
     if (!playing) return
@@ -1256,12 +1325,14 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
   }, [playing, beatKey, clockRef])
   const t = playing && live.k === beatKey ? live.t : frozenT
   const A = makeA({ cues, b, t, reduced })
-  const Comp = LESSON_ANIMS[scene.visual.name]
   const W = portrait ? 540 : 960, H = portrait ? 675 : 540
+  const fadeIn = prev && prev.scene?.visual?.kind === 'anim' && b === 0 && !reduced && scene.visual.enter !== 'cut' ? easeInOut(clamp(t / XFADE)) : 1
+  const prevA = fadeIn < 1 ? makeA({ cues: prev.cues, b: prev.scene.beats.length - 1, t: prev.t, reduced }) : null
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} data-xfade={fadeIn < 1 ? '1' : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
       <MinFont.Provider value={portrait ? 19 : 0}>
-        {Comp ? <Comp A={A} P={portrait} scene={scene} ctx={ctx} /> : <Txt x={W / 2} y={H / 2} s={24}>{scene.title}</Txt>}
+        {prevA && <g opacity={1 - fadeIn}><CamScene sc={prev.scene} A={prevA} P={portrait} ctx={ctx} W={W} H={H} /></g>}
+        <g opacity={fadeIn}><CamScene sc={scene} A={A} P={portrait} ctx={ctx} W={W} H={H} /></g>
       </MinFont.Provider>
     </svg>
   )
