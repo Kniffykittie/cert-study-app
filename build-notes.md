@@ -3658,6 +3658,15 @@ Typography/spacing pass · left-border card diversification · empty-state redes
     - phone magnifier moved off the router label;
     - the letter rides on the line, not over the Switch label.
   - Lint: 0 flagged frames (desktop + phone).
+- **Review round 4:** first-time viewer: "Yes, with small fixes… what's left is timing and polish, not structure." Fixed:
+  - copper/fiber each held ≥1 s;
+  - X-ray Type/port values on "Here"/"destination";
+  - the phone's colour-coded legend added on desktop;
+  - "GET /records" padding;
+  - Dana bubble background dimmed further;
+  - phone "Encapsulation" moved up;
+  - case checklist bottom margin;
+  - wider phone MAC chip.
 - **Capture harness** (scratchpad `harness/capture11v2.js` + `sched11.mjs`):
   - seeks the paused player to exact moments, ~0.75 s after every cue word and at the end of every beat;
   - writes `lints.json` per frame: text overlapping text, text outside the frame, text rendered under 12.5 px, and the visible words, so on-screen words that were never spoken can be checked;

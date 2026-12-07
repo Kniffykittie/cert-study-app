@@ -234,7 +234,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'The next six bytes are the source: the front desk PC itself. Then two bytes that say what\'s inside. Here, it\'s IPv4.',
-          cues: { src: 'source', typ: 'inside', v4: 'ipv4' },
+          cues: { src: 'source', typ: 'inside', here: 'here', v4: 'ipv4' },
         },
         {
           say: 'Inside the frame sits the packet, with the IP addresses: from point eleven to point ten.',
@@ -242,7 +242,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
-          cues: { seg: 'segment', p80: 'eighty' },
+          cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
         },
         { pin: { type: 'page', page: 'mac', text: 'MAC addresses up close: how the 48 bits are built, and who hands them out.' } },
       ],

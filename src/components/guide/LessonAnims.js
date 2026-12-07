@@ -713,7 +713,7 @@ function OsiStack({ A, P }) {
   if (A.b === 4) { act[7] = 1; act[1] = 1 }
   if (A.b >= 5) [1, 2, 3, 4, 7].forEach((n, i) => { act[n] = A.p('main', 0.4, i * 0.18) })
   const quiet = A.b >= 5 ? A.p('quiet', 0.5) : 0
-  const stackO = A.b === 3 ? 1 - 0.88 * A.p('ask', 0.5) : A.b === 4 ? mix(0.12, 1, A.p('#4', 0.5)) : 1
+  const stackO = A.b === 3 ? 1 - 0.95 * A.p('ask', 0.5) : A.b === 4 ? mix(0.05, 1, A.p('#4', 0.5)) : 1
   const alert = A.b === 6 ? A.p('one', 0.3) : 0
   const sh = A.b === 6 ? shake(A.since('one'), 6) : 0
   const shift = P ? 0 : (A.b === 4 ? -130 * A.p('#4', 0.6, 0, easeInOut) : A.b === 5 ? -130 * (1 - A.p('#5', 0.6, 0, easeInOut)) : 0)
@@ -753,8 +753,12 @@ function OsiStack({ A, P }) {
         </g>
       )}
       {A.b === 4 && cyc.map(([k, cue], i) => {
-        const enter = A.p(cue, 0.3, 0.15, easeOut)
-        const exit = i < 2 ? A.p(cyc[i + 1][1], 0.15, 0, easeIn) : 0
+        // each medium stays on screen at least ~1 s even when the narrator says them quickly
+        const gap = j => A.since(cyc[0][1]) - A.since(cyc[j][1])
+        const lag = [0, Math.max(0, 1.1 - gap(1))]
+        lag[2] = Math.max(0, gap(1) + lag[1] + 1.1 - gap(2))
+        const enter = A.p(cue, 0.3, 0.15 + lag[i], easeOut)
+        const exit = i < 2 ? A.p(cyc[i + 1][1], 0.15, lag[i + 1], easeIn) : 0
         if (enter <= 0 || exit >= 1) return null
         return (
           <g key={k} opacity={enter * (1 - exit)}>
@@ -775,7 +779,7 @@ function OsiStack({ A, P }) {
 }
 
 const SEG = {
-  L: { eth: { t: 'Ethernet', more: ' MAC', w: 144 }, ip: { t: 'IP', more: ' .11→.10', w: 116 }, tcp: { t: 'TCP', more: ' :80', w: 90 }, data: { t: 'GET /records', w: 136 }, fcs: { t: 'FCS', w: 56 } },
+  L: { eth: { t: 'Ethernet', more: ' MAC', w: 136 }, ip: { t: 'IP', more: ' .11→.10', w: 116 }, tcp: { t: 'TCP', more: ' :80', w: 90 }, data: { t: 'GET /records', w: 146 }, fcs: { t: 'FCS', w: 56 } },
   P: { eth: { t: 'Eth', w: 60 }, ip: { t: 'IP', w: 56 }, tcp: { t: 'TCP', w: 62 }, data: { t: 'GET /records', w: 156 }, fcs: { t: 'FCS', w: 60 } },
 }
 const SEG_LAYER = { eth: 2, ip: 3, tcp: 4, data: 7, fcs: 2 }
@@ -883,7 +887,8 @@ function EncapLane({ A, P }) {
         )
       })()}
       {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 592 : 575) + i * 28} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4)}>{d.text}</Txt>)}
-      {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 660 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
+      {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1)}>{d.text}</Txt>)}
+      {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 628 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
       {turn > 0 && (
         <g transform={`translate(${P ? 270 : 627} ${P ? 380 : 170}) scale(${turn * (1 + 0.05 * Math.sin(A.t * 5))})`}>
           <rect x="-110" y="-30" width="220" height="60" rx="30" fill="var(--accent-blue)" />
@@ -926,14 +931,14 @@ function FrameXray({ A, P }) {
     { key: 'eth', layer: 2, title: 'Ethernet II · layer 2', open: ethOpen, rows: [
       { f: 'Destination MAC', v: '00:0c:85:9e:22:0a', k: 'dst', note: '← the records server', nk: 'note' },
       { f: 'Source MAC', v: '00:0c:85:4a:11:0b', k: 'src', note: '← the front desk PC', nk: 'src' },
-      { f: 'Type', v: 'IPv4', k: 'typ', vk: 'v4' },
+      { f: 'Type', v: 'IPv4', k: 'typ', vk: 'here' },
     ] },
     { key: 'ip', layer: 3, title: 'Internet Protocol · layer 3', show: ipShow, open: true, rows: [
       { f: 'Source IP', v: '192.168.10.11', k: 'ipad', vk: 'a11' },
       { f: 'Destination IP', v: '192.168.10.10', k: 'ipad', vk: 'a10' },
     ] },
     { key: 'tcp', layer: 4, title: 'TCP · layer 4', show: tcpShow, open: true, rows: [
-      { f: 'Destination port', v: '80 (web)', k: 'seg', vk: 'p80' },
+      { f: 'Destination port', v: '80 (web)', k: 'seg', vk: 'dport' },
     ] },
   ]
   const pane = L.panel
@@ -1034,7 +1039,7 @@ function MacHop({ A, P }) {
       <Txt x={z[0] + 16} y={z[1] + 28} s={P ? 18 : 20} w={800} anchor="start" fill="var(--text-secondary)">{label}</Txt>
     </g>
   )
-  const chipW = P ? { mac: 140, ip: 100, data: 36, fcs: 58 } : { mac: 170, ip: 120, data: 50, fcs: 64 }
+  const chipW = P ? { mac: 160, ip: 96, data: 34, fcs: 56 } : { mac: 176, ip: 120, data: 50, fcs: 64 }
   const chipH = P ? 44 : 50
   const totalW = chipW.mac + chipW.ip + chipW.data + chipW.fcs + 9
   const x0 = L.pdu.cx - totalW / 2
@@ -1107,7 +1112,7 @@ function MacHop({ A, P }) {
 
 function MiniChecks({ x, y, A, P }) {
   const rows = [4, 3, 2, 1]
-  const h = P ? 32 : 31, w = P ? 170 : 210
+  const h = P ? 32 : 29, w = P ? 170 : 210
   const up = { 2: A.p('f', 0.3), 3: A.p('p', 0.3), 4: A.p('s', 0.3) }
   const q = A.p('l1', 0.3), bad = A.p('dark', 0.3), good = A.p('light', 0.3)
   const physP = bump(A.since('phys'), 0.8)
@@ -1147,7 +1152,7 @@ function CaseClosed({ A, P }) {
   const out = A.p('thru', 1.6, 0, easeInOut), back = A.p('thru', 1.4, 1.9, easeInOut)
   const reqPath = [[L.PC[0], L.PC[1]], L.SW, [L.SRV[0], L.SRV[1] - 50]]
   const [lx, ly] = back > 0 ? along([...reqPath].reverse(), back) : along(reqPath, out)
-  const checks = P ? [12, 470] : [700, 400]
+  const checks = P ? [12, 466] : [700, 394]
   return (
     <g>
       <g opacity={1 - 0.88 * recap}>
