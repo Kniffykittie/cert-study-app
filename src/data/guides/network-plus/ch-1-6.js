@@ -21,6 +21,7 @@ const ch_1_6 = {
           `**The logical topology** is how data actually flows: which device talks to which, and through what.`,
         ] },
         { type: 'p', text: `The two can look very different. Physically, the clinic is a star of cables around SW1, and R1 reaches the cloud through ISP's router and the internet. Logically, the VPN tunnel from chapter 1.3 makes R1 and CloudGW direct neighbors: as far as the encrypted traffic is concerned, there's one link between them. Exam questions use this distinction: if a question describes how things are cabled, it's asking about the physical topology; if it describes how data travels, it's asking about the logical one.` },
+        { type: 'p', text: `A second example closer to home: ten PCs plugged into one switch are a physical star. Split them into a staff VLAN and a guest VLAN (chapter 2.2) and they become, logically, two separate networks that can only reach each other through a router, even though the cables haven't moved.` },
         { type: 'p', text: `**Why the shape matters.** The topology decides four things you'll care about on the job:` },
         { type: 'table', title: 'What the shape decides', head: ['Question', 'Why it depends on the shape'], rows: [
           ['What happens when something breaks?', 'Some shapes have one device or link everything depends on: a [[spof|single point of failure]]. Others have spare paths'],
@@ -28,7 +29,7 @@ const ch_1_6 = {
           ['How easily does it grow?', 'Adding a device to some shapes is one cable; to others it\'s many'],
           ['How do you troubleshoot it?', 'If you know the shape, you know which links a packet must have crossed'],
         ] },
-        { type: 'p', text: `**Finding the shape of a network you didn't build.** On the job you'll often inherit a network with no up-to-date diagram. Devices can help. Cisco equipment runs [[cdp-lldp|CDP]] (Cisco Discovery Protocol), and most vendors, Cisco included, also support a separate vendor-neutral standard that does the same job: LLDP (Link Layer Discovery Protocol, IEEE 802.1AB). Every minute or so, each switch, router, IP phone, or access point that runs one of them announces its name, model, and port to whatever is plugged into it. A command like "show cdp neighbors" then lists every directly connected device that runs CDP:` },
+        { type: 'p', text: `**Finding the shape of a network you didn't build.** On the job you'll often inherit a network with no up-to-date diagram. Devices can help. Cisco equipment runs [[cdp-lldp|CDP]] (Cisco Discovery Protocol), and most vendors, Cisco included, also support a separate vendor-neutral standard that does the same job: LLDP (Link Layer Discovery Protocol, IEEE 802.1AB). Every 30 to 60 seconds (CDP every 60 by default, LLDP every 30), each switch, router, IP phone, or access point that runs one of them announces its name, model, and port to whatever is plugged into it. A command like "show cdp neighbors" then lists every directly connected device that runs CDP:` },
         { type: 'table', title: 'Reading "show cdp neighbors" on SW1 (simplified)', head: ['Device ID', 'Local interface', 'Capability', 'Platform', 'Port ID'], rows: [
           ['R1', 'Gig 0/1', 'R (router)', '2911', 'Gig 0/0'],
           ['ClinicFiber', 'Fas 0/5', 'S (switch)', 'PT-Switch', 'Fas 0/1'],
@@ -73,7 +74,7 @@ const ch_1_6 = {
         ] },
         { type: 'note', text: `**For the exam:** CompTIA lists "star/hub and spoke" as one item, so questions may use either name for the same shape. In everyday use, "star" usually describes a LAN around a switch and "hub and spoke" a WAN around a central site, but you won't be asked to choose between the two names.` },
         { type: 'example', title: 'Brightwater as a star', blocks: [
-          { type: 'p', text: `The clinic's LAN is a textbook physical star: FrontDesk, ExamRoom, Records, and the exam-room access point each have one cable to SW1. When SW1's power supply failed one Saturday, every one of them went offline at once.` },
+          { type: 'p', text: `The clinic's LAN is a textbook physical star: FrontDesk, ExamRoom, Records, and the exam-room access point each have one cable to SW1. When SW1's power supply unit (PSU) failed one Saturday, every one of them went offline at once.` },
           { type: 'p', text: `Dana's fix wasn't to change the shape (a star is still the right design for desks); it was to put SW1 on a UPS (battery backup) and keep a spare switch on the shelf, reducing the impact of that single point of failure.` },
         ] },
         { type: 'recap', items: [
@@ -307,7 +308,7 @@ const ch_1_6 = {
             `**With microsegmentation:** rules around each group of servers say the web server may reach the database only on its database port (chapter 1.4), and nothing else. The attacker's attempts to reach Records and the backups are dropped and logged.`,
             `In the cloud, those rules are the security groups from chapter 1.3: one around the web servers, one around the database, each allowing only what's needed.`,
           ] },
-          { type: 'p', text: `(Segmentation returns in objective 4.3, and the "never trust, always verify" idea behind it, zero trust, in objective 1.8.)` },
+          { type: 'p', text: `(Segmentation returns in objectives 4.1 and 4.3, and the "never trust, always verify" idea behind it, zero trust, in objective 1.8.)` },
         ] },
         { type: 'example', title: 'Brightwater\'s traffic, by direction', blocks: [
           { type: 'list', items: [

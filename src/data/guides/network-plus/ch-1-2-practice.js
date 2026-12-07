@@ -321,7 +321,7 @@ export const CHECKS = {
   ],
   qos: [
     {
-      q: 'What does QoS do on a link that is not congested?',
+      q: 'What does QoS priority queuing do on a link that is not congested (no shaping or policing configured)?',
       options: { A: 'It still reserves half of the link for voice traffic anyway', B: 'It drops low-priority traffic to save room', C: 'Very little, because there is no queue to reorder', D: 'It encrypts voice so it can\'t be delayed' },
       answer: 'C',
       explain: {

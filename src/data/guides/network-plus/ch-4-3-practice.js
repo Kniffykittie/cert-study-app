@@ -82,6 +82,18 @@ export const CHECKS = {
   ],
   hardening: [
     {
+      q: 'A home-office router has a strong WPA2 passphrase, but its WPS PIN feature is still turned on. Why should it be turned off?',
+      options: { A: 'The PIN can be brute-forced in hours, exposing the key', B: 'WPS forces every client down to the slower 2.4 GHz band', C: 'WPS turns off encryption whenever a new device joins', D: 'WPS opens a port to the internet for each new device' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. The WPS PIN is checked in two halves, so it can be brute-forced quickly, and the router then hands over the Wi-Fi passphrase.',
+        B: 'WPS has nothing to do with which band a client uses.',
+        C: 'Devices that join with WPS still use WPA2 encryption.',
+        D: 'That describes UPnP, another feature to turn off, not WPS.',
+      },
+      page: 'hardening',
+    },
+    {
       q: 'A router is managed only by SSH, but `ip http server` is still enabled. Why turn it off?',
       options: { A: 'It slows down routing for every user', B: 'It is an unused service attackers could target', C: 'SSH can\'t run properly while it is turned on', D: 'It uses the same TCP port that SSH sessions use' },
       answer: 'B',
@@ -199,6 +211,18 @@ export const CHECKS = {
     },
   ],
   acls: [
+    {
+      q: 'An edge ACL has line 10 `deny ip 10.0.0.0 0.255.255.255 any` and line 20 `permit tcp any host 203.0.113.80 eq 443`. A packet from 10.5.5.5 to 203.0.113.80 on TCP 443 arrives. What happens?',
+      options: { A: 'Denied by line 10, because the first matching line decides', B: 'Permitted by line 20, because a permit always beats a deny', C: 'Permitted, because the more specific line 20 is preferred', D: 'Denied by the implicit deny, because two lines match' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. ACLs stop at the first match. Line 10 matches the 10.x source, so line 20 is never checked.',
+        B: 'There is no "permit wins" rule; order decides.',
+        C: 'ACLs don\'t use longest match like routing tables do; the first match wins.',
+        D: 'The implicit deny applies only when nothing matches. Here line 10 matches.',
+      },
+      page: 'acls',
+    },
     {
       q: 'An extended ACL permits TCP 443 from any source to the web server, and a later line denies traffic from 10.0.0.0/8. A spoofed packet from 10.61.10.10 to TCP 443 arrives. What happens?',
       options: { A: 'Denied, because deny lines always outrank permits', B: 'Permitted, because the first match is a permit', C: 'Denied by the implicit deny at the end', D: 'Logged and then dropped' },
@@ -353,7 +377,7 @@ export const QUIZ = [
   {
     type: 'ordering',
     q: 'Put the steps of a wired 802.1X login in order.',
-    items: ['The PC connects and the port passes only EAPOL messages', 'The supplicant presents its credentials through EAP', 'The switch relays the exchange to the RADIUS server', 'RADIUS accepts and may assign a VLAN', 'The port is authorised and normal traffic flows'],
+    items: ['The PC connects and the port passes only EAPoL messages', 'The supplicant presents its credentials through EAP', 'The switch relays the exchange to the RADIUS server', 'RADIUS accepts and may assign a VLAN', 'The port is authorised and normal traffic flows'],
     why: 'Blocked port → credentials via EAP → relayed to RADIUS → accept (with VLAN) → port opens.',
     page: 'dot1x',
   },
@@ -462,8 +486,8 @@ export const QUIZ = [
     answer: 'A',
     explain: {
       A: 'Correct. A stateless ACL doesn\'t know a reply belongs to an allowed connection unless a rule says so.',
-      B: 'Routing works without it.',
-      C: 'established doesn\'t encrypt anything.',
+      B: 'established doesn\'t encrypt anything; it only checks TCP flags.',
+      C: 'Routing works without it; the ACL, not the router, drops the replies.',
       D: 'established only checks TCP flags (ACK or RST); the ACL still keeps no state.',
     },
     page: 'acls',

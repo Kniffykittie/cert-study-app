@@ -52,7 +52,7 @@ export default function GuideLanding() {
             <button key={c.key} onClick={() => c.available && setCert(c.key)} disabled={!c.available} aria-pressed={active}
               style={{ padding: '9px 16px', borderRadius: '20px', fontSize: '14px', fontWeight: '600', cursor: c.available ? 'pointer' : 'not-allowed',
                 border: `1px solid ${active ? 'var(--accent-blue)' : 'var(--border)'}`, backgroundColor: active ? 'var(--accent-blue)' : 'var(--surface)',
-                color: active ? '#E8E8E8' : c.available ? 'var(--text-primary)' : 'var(--text-secondary)', opacity: c.available ? 1 : 0.6 }}>
+                color: active ? 'var(--on-accent)' : c.available ? 'var(--text-primary)' : 'var(--text-secondary)', opacity: c.available ? 1 : 0.6 }}>
               {c.label}{!c.available && ' · soon'}
             </button>
           )
@@ -65,6 +65,14 @@ export default function GuideLanding() {
             <h2 style={{ color: 'var(--text-primary)', fontSize: '19px', fontWeight: '700', margin: 0 }}>{guide.title}</h2>
             <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>{doneCount} of {ready.length} available chapter{ready.length === 1 ? '' : 's'} complete</span>
           </div>
+
+          {cert === 'network-plus' && (
+            <Link href="/study-hub/guide/network-plus/acronyms" className="m-pad"
+              style={{ display: 'block', textDecoration: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '12px 16px', marginBottom: '22px' }}>
+              <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '600' }}>📇 Official acronym list</span>
+              <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '13px', marginTop: '3px' }}>All 198 acronyms CompTIA lists for N10-009, with plain-English meanings, where each is taught, and a quiz →</span>
+            </Link>
+          )}
 
           {guide.domains.map(d => (
             <div key={d.key} style={{ marginBottom: '28px' }}>

@@ -434,7 +434,7 @@ export const QUIZ = [
   },
   {
     type: 'multi',
-    q: 'Which TWO are good physical protections for an MDF?',
+    q: 'Which TWO protect the MDF without creating a new problem?',
     options: { A: 'Badge access that logs entry', B: 'A shared door key with no record of holders', C: 'Lockable cabinets with perforated doors', D: 'A cabinet with solid, sealed doors' },
     answers: ['A', 'C'],
     explain: {

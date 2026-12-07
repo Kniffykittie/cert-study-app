@@ -64,7 +64,7 @@ const ch_1_1 = {
           ['7 Application', 'Network services that applications use', 'Data', '—'],
           ['6 Presentation', 'Data format, encoding, compression, encryption', 'Data', '—'],
           ['5 Session', 'Set up, manage, and end conversations (for example, one video call or one file transfer)', 'Data', '—'],
-          ['4 Transport', 'Deliver data to the right application', '[[segment|Segment]] (TCP) or [[datagram|datagram]] (UDP)', 'Port numbers'],
+          ['4 Transport', 'Split data into segments, deliver it to the right application (ports), and reassemble it', '[[segment|Segment]] (TCP) or [[datagram|datagram]] (UDP)', 'Port numbers'],
           ['3 Network', 'Deliver packets between networks', 'Packet', 'IP addresses'],
           ['2 Data link', 'Deliver frames across the local network', 'Frame', 'MAC addresses'],
           ['1 Physical', 'Move bits as signals', 'Bits', '—'],
@@ -212,7 +212,7 @@ const ch_1_1 = {
         { type: 'analogy', text: `The FCS works like a tally written on a shipping box. Before sending a box of 500 screws, the sender writes "500" on the lid. The receiver counts them, and if the count is off, they know something went wrong on the way, even though they can't tell which screws are missing. They don't fix it; they just reject the box. A CRC is a far smarter tally that catches almost any change to the bits, but the principle is the same: detect the problem, don't repair it.` },
         { type: 'p', text: `**Media access: who gets to talk?** When several devices share one medium, they need rules, or their signals collide and garble each other. A collision is exactly that: two devices transmitting at the same moment on the same wire or channel.` },
         { type: 'list', items: [
-          `**[[duplex|Half duplex vs. full duplex]].** Half duplex is like a walkie-talkie: you can talk or listen, but not both at once. Full duplex is like a phone call: both people can talk and listen at the same time. A modern switch port and the device plugged into it normally negotiate full duplex: each end can send and receive at the same time, so collisions can't happen on that link.`,
+          `**[[duplex|Half duplex vs. full duplex]].** Half duplex is like a walkie-talkie: you can talk or listen, but not both at once. Full duplex is like a phone call: both people can talk and listen at the same time. A modern switch port and the device plugged into it normally negotiate full duplex: each end can send and receive at the same time, so collisions can't happen on that link. If one end is hard-set to full duplex and the other ends up half duplex (a **duplex mismatch**), the link still works but slowly, with rising CRC errors and late collisions; the fix is to set both ends the same, usually both to auto (chapter 5.2).`,
           `**[[csmacd|CSMA/CD]]** (old half-duplex Ethernet, such as devices on a hub) works like polite dinner conversation: listen before you speak, and if two people start at once (because both heard silence at the same instant), both stop, wait a random moment, and try again. The random wait makes it unlikely they collide again.`,
           `**[[csmaca|CSMA/CA]]** (Wi-Fi) works like a walkie-talkie group. While you hold the button you can't hear anyone else, so you can't detect a collision while it happens. Instead you wait for silence, then wait an extra random moment so two people who were both waiting don't start at the same instant, before talking, and the receiver says "got it" after each message. No "got it" means you assume something went wrong and send it again. (Wi-Fi is half duplex, like the walkie-talkie above.)`,
         ] },
@@ -264,7 +264,7 @@ const ch_1_1 = {
           { type: 'list', items: [
             `**Collision domains:** count each link once. 5 + 6 PC links, plus the switch-to-switch link, plus the switch-to-router link = **13**. (Counting both ends of a link twice is the classic mistake.)`,
             `**Broadcast domains:** the switches forward broadcasts to each other, so every device on both switches is in **one** broadcast domain on the LAN side. The router's internet-facing interface is a separate broadcast domain of its own.`,
-            `So the answer is **13 collision domains** and **1 broadcast domain** on the office side (2 if you also count the router's internet side).`,
+            `So the answer is **13 collision domains** and **1 broadcast domain** on the office side (14 and 2 if you also count the router's internet link).`,
             `Connect Switch 2 to a different router interface instead of to Switch 1, and the office side becomes **two** broadcast domains, because the router doesn't pass broadcasts between its interfaces. As a rule of thumb, the number of broadcast domains equals the number of router interfaces (or VLANs) in use.`,
           ] },
         ] },
@@ -326,7 +326,7 @@ const ch_1_1 = {
           ['172.16.5.0/24', 'Router 2 (next hop 10.0.0.2)', 'The other company site is reached through Router 2.'],
           ['0.0.0.0/0', 'The internet provider', 'Anything not listed above, called the default route.'],
         ] },
-        { type: 'p', text: `The "/24" after each network means the first 24 bits (the first three numbers) are the network part, and a network address ends in .0 because it names the whole network, not one device. "G0/0" is simply the router's name for its first port. The router picks the most specific line that matches the packet's destination, meaning the line that matches the most of the address. 0.0.0.0/0 matches everything, so it's only the last resort. You'll learn to read these fully in the subnetting chapter; for now, notice that a handful of lines can cover the whole internet.` },
+        { type: 'p', text: `An IPv4 address is 32 bits long, written as four numbers of 8 bits each (chapter 1.7 shows the bits). The "/24" after each network means the first 24 bits (the first three numbers) are the network part, and a network address ends in .0 because it names the whole network, not one device. "G0/0" is simply the router's name for its first port. The router picks the most specific line that matches the packet's destination, meaning the line that matches the most of the address. 0.0.0.0/0 matches everything, so it's only the last resort. You'll learn to read these fully in the subnetting chapter; for now, notice that a handful of lines can cover the whole internet.` },
         { type: 'p', text: `What a [[router|router]] does with each frame it receives:` },
         { type: 'steps', items: [
           `It checks the FCS, then strips off the layer 2 header and trailer.`,
@@ -364,6 +364,7 @@ const ch_1_1 = {
       heading: 'Layer 4 — Transport: ports, TCP, and UDP',
       blocks: [
         { type: 'p', text: `Layer 3 delivers a packet to the right computer. But that computer may be running a web browser, an email client, a game, and a music app all at once. The transport layer delivers data to the right application, using [[port|port numbers]].` },
+        { type: 'p', text: `Layer 4 has three more jobs you'll see named on the exam. **Segmentation:** it cuts the application's data into pieces small enough to fit in packets (segments) and numbers them. **Reassembly:** the receiver puts the pieces back in order. **Multiplexing:** it keeps many applications' conversations apart on one connection by giving each its own port. (This is not *network* segmentation, which splits a network into zones; that's chapter 4.1.)` },
         { type: 'analogy', text: `If an IP address is the street address of an apartment building, the port number is the apartment number. The mail carrier (layer 3) gets the letter to the building; the apartment number (layer 4) gets it to the right door. Servers live in fixed, well-known apartments (a web server normally listens in apartment 443 for HTTPS). Your laptop, when it starts a conversation, picks a temporary apartment number just for that conversation, so the reply can find its way back to the right app.` },
         { type: 'p', text: `Port numbers are 16 bits, so they run from 0 to 65535:` },
         { type: 'table', head: ['Range', 'Name', 'Used for'], rows: [
@@ -445,7 +446,7 @@ const ch_1_1 = {
         { type: 'example', title: 'One web visit, three upper layers', blocks: [
           { type: 'steps', items: [
             `Your browser asks [[dns|DNS]] for the address of www.example.com. (Application.)`,
-            `After TCP's three-way handshake to port 443, it sets up a [[tls|TLS]] session so everything that follows is encrypted. (Encryption is a presentation-layer job; creating and keeping that session is a session-layer idea.)`,
+            `After TCP's three-way handshake to port 443, it sets up a [[tls|TLS]] (Transport Layer Security, the encryption behind HTTPS, which replaced the older SSL) session so everything that follows is encrypted. (Encryption is a presentation-layer job; creating and keeping that session is a session-layer idea.)`,
             `It sends an HTTP GET for the page. (Application.) The reply's text encoding, image formats, and compression are presentation-layer concerns.`,
           ] },
         ] },
@@ -585,7 +586,7 @@ const ch_1_1 = {
     ['5 Session', 'Data', '—', '—', 'RPC, NetBIOS session, checkpoints'],
     ['4 Transport', 'Segment (TCP) / datagram (UDP)', 'Port numbers', 'Firewall port rules', 'TCP (reliable), UDP (best effort)'],
     ['3 Network', 'Packet', 'IP addresses, TTL', 'Router, layer 3 switch', 'IPv4, IPv6, ICMP, IPsec, OSPF'],
-    ['2 Data link', 'Frame', 'MAC addresses, FCS', 'Switch, bridge, access point, NIC', 'Ethernet (802.3), Wi-Fi (802.11), 802.1Q, ARP'],
+    ['2 Data link', 'Frame', 'MAC addresses, FCS', 'Switch, bridge, access point, NIC', 'Ethernet (802.3), Wi-Fi (802.11), 802.1Q, ARP, STP, LACP, 802.1X/EAPoL'],
     ['1 Physical', 'Bits', '—', 'Hub, repeater, media converter, modem, cables', 'Copper, fiber, radio, connectors'],
   ] },
   tips: [

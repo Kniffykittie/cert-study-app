@@ -4,7 +4,7 @@ import AnswerArea from '@/components/study/AnswerArea'
 import QuestionText from '@/components/QuestionText'
 import { isAnswered, scoreAnswer } from '@/lib/scoreAnswer'
 
-const PRIMARY = { backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '11px 22px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }
+const PRIMARY = { backgroundColor: 'var(--accent-blue)', color: 'var(--on-accent)', border: 'none', borderRadius: '8px', padding: '11px 22px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }
 
 export default function QuestionRunner({ questions, onDone, label = 'Question', finishLabel = 'See results' }) {
   const [i, setI] = useState(0)

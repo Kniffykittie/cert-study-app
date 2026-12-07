@@ -17,7 +17,7 @@ const ch_2_1 = {
         { type: 'p', text: `**The routing table.** A router keeps a [[routing-table|routing table]]: a list of destination networks (each a prefix such as 10.2.0.0/24) and, for each one, where to send packets: a **next hop** (the next router's IP address) or an **exit interface**. When a packet arrives, the router looks at its destination IP address, finds the best matching entry, and forwards the packet accordingly. Then the next router does the same, hop by hop, until the packet reaches a router directly connected to the destination's network.` },
         { type: 'p', text: `**Where routes come from.** Every entry has a source, shown by a code letter at the start of the line in show ip route:` },
         { type: 'table', title: 'Route sources on a Cisco router', head: ['Code', 'Source', 'How it gets there'], rows: [
-          ['C / L', 'Connected and local', 'Automatic: every interface with an address and up/up adds its network (C) and its own address as a /32 (L)'],
+          ['C / L', 'Connected and local', 'Automatic: every interface with an address and up/up (Status and Protocol both "up" in show ip interface brief) adds its network (C) and its own address as a /32 (L)'],
           ['S', 'Static', 'An administrator typed it with ip route'],
           ['S*', 'Static default route', 'A static route for 0.0.0.0/0, the gateway of last resort'],
           ['O', 'OSPF', 'Learned from neighbors running OSPF'],
@@ -28,7 +28,7 @@ const ch_2_1 = {
           { type: 'p', text: `O 10.2.0.0/24 [110/2] via 172.16.2.2, 00:04:11, GigabitEthernet0/1` },
           { type: 'list', items: [
             `**O**: learned from OSPF.`,
-            `**10.2.0.0/24**: the destination network (South's LAN). (In the labs South's LAN is a loopback, which OSPF advertises as a /32 by default, as the OSPF page explains; a real LAN interface appears with its normal prefix, like this.)`,
+            `**10.2.0.0/24**: the destination network (South's LAN).`,
             `**[110/2]**: two numbers explained on the route selection page: 110 is the administrative distance (how much the router trusts OSPF) and 2 is the metric (OSPF's cost for this path).`,
             `**via 172.16.2.2**: the next hop. **GigabitEthernet0/1**: the exit interface. **00:04:11**: how long ago the route was learned.`,
           ] },
@@ -41,6 +41,7 @@ const ch_2_1 = {
           ['"Anything else goes to the national hub"', 'The default route'],
           ['Where it breaks', 'A sorting office\'s rules are written by people; most routers learn and update their rules themselves by talking to other routers (dynamic routing). And a router only ever chooses the next hop, never the whole path'],
         ] },
+        { type: 'note', text: `One router, several separate tables: **VRF** (virtual routing and forwarding) gives a router more than one routing table, each in its own instance, so two customers or departments can even use the same addresses without seeing each other. Providers use it to keep customers apart, much as VLANs keep groups apart on a switch.` },
         { type: 'recap', items: [
           `A router forwards each packet by matching its destination against the routing table and sending it to a next hop or out an interface.`,
           `Routes come from connected interfaces, static configuration, or dynamic routing protocols (OSPF, EIGRP, BGP).`,
@@ -60,7 +61,7 @@ const ch_2_1 = {
           `**Light:** no routing protocol messages on the links and no CPU spent calculating paths.`,
           `**Safe at the edge:** nobody can inject false routes into a router that isn't listening to a routing protocol.`,
         ] },
-        { type: 'p', text: `**Weaknesses:** a static route never adapts. In Lab 18 you saw that when HQ went down, North's routes still pointed at it. Every new network means visiting every router that needs to reach it, and a typo can send traffic into a loop or a black hole. With three routers that's manageable; with fifty it isn't.` },
+        { type: 'p', text: `**Weaknesses:** a static route never adapts. If HQ goes down, North's static routes still point at it until someone edits them (you'll see this in Lab 18). Every new network means visiting every router that needs to reach it, and a typo can send traffic into a loop or a black hole. With three routers that's manageable; with fifty it isn't.` },
         { type: 'p', text: `**Floating static routes: a cheap backup.** You can give a static route a higher administrative distance (a trust ranking, explained on the route selection page) by adding a number at the end: ip route 0.0.0.0 0.0.0.0 192.0.2.1 250. While the main default route (distance 1) exists, the router ignores the backup, because the lower distance wins. If the main route disappears (its exit interface goes down), the backup "floats" into the routing table and takes over. That's a [[floating-static|floating static route]], and you'll build one to Brightwater's backup internet provider in this chapter's second lab.` },
         { type: 'note', text: `A static route is removed only when the router can tell its path is gone, usually because the exit interface went down. If the link stays up but something further away breaks (the provider's router fails behind a working cable modem), the route stays and traffic is lost. Real networks add tracking (Cisco IP SLA, for example) that tests the path and removes the route when the test fails.` },
         { type: 'table', title: 'When to use static routes', head: ['Situation', 'Why static fits'], rows: [
@@ -91,7 +92,7 @@ const ch_2_1 = {
         { type: 'p', text: `**Three ways to classify routing protocols:**` },
         { type: 'list', items: [
           `**Where they work:** an [[igp|IGP]] (interior gateway protocol) routes inside one organization: OSPF and EIGRP. An **EGP** (exterior gateway protocol) routes between organizations across the internet: BGP.`,
-          `**How they share information.** [[distance-vector|Distance vector]] routers tell neighbors "here are the networks I can reach and how far away they are," and each router trusts its neighbors' summaries without seeing the whole map. RIP is the classic example (its metric is hop count, with a 15-hop limit: 16 means unreachable, which stops a looping route from counting up forever); EIGRP is an advanced version. [[link-state|Link state]] routers share details of their own links with every router in the area, so each one builds a complete map and calculates its own paths. OSPF is the exam's example. **Path vector** routers share routes along with the list of autonomous systems (the AS path) each route passes through; that's BGP, covered on its own page.`,
+          `**How they share information.** [[distance-vector|Distance vector]] routers tell neighbors "here are the networks I can reach and how far away they are," and each router trusts its neighbors' summaries without seeing the whole map. RIP is the classic example (its metric is hop count, with a 15-hop limit: 16 means unreachable, which stops a looping route from counting up forever); EIGRP is an advanced version. [[link-state|Link state]] routers share details of their own links with every router in the area, so each one builds a complete map and calculates its own paths. OSPF is the exam's example; IS-IS (Intermediate System to Intermediate System), a link-state protocol used mostly inside large internet providers, works the same way. **Path vector** routers share routes along with the list of autonomous systems (the AS path) each route passes through; that's BGP, covered on its own page.`,
           `**What they measure:** each protocol has its own [[metric|metric]], the number it uses to compare paths: hop count for RIP, cost for OSPF, bandwidth and delay for EIGRP, and a set of policy attributes for BGP.`,
         ] },
         { type: 'analogy', text: `Distance vector is like asking for directions in a town where nobody has a map: each person points you to a neighbor who "knows the way" and says how far it is. Link state is like giving every driver the same full road map, so each one plans their own route.` },
@@ -133,7 +134,7 @@ const ch_2_1 = {
           ] },
         ] },
         { type: 'p', text: `**Areas.** Large OSPF networks are divided into **areas** so that each router keeps a detailed map of only its own area. Every area connects to the backbone, **area 0**, through an **area border router (ABR)**: a router with interfaces in two areas that passes summaries of each area's networks to the other. Small networks (like the three clinics) use area 0 alone.` },
-        { type: 'p', text: `**Telling OSPF which interfaces to use.** On a Cisco router, the network command lists address ranges using a [[wildcard-mask|wildcard mask]], the inverse of a subnet mask (subtract each octet from 255), in which a 0 bit means "this bit must match" and a 1 bit means "any value": network 172.16.1.0 0.0.0.3 area 0 means "run OSPF on any interface whose address is in 172.16.1.0/30, in area 0." A wildcard of 0.0.0.255 matches a /24.` },
+        { type: 'p', text: `**Telling OSPF which interfaces to use.** On a Cisco router, the network command lists address ranges using a [[wildcard-mask|wildcard mask]], the inverse of a subnet mask (subtract each octet from 255), in which a 0 bit means "this bit must match" and a 1 bit means "any value": network 172.16.1.0 0.0.0.3 area 0 means "run OSPF on any interface whose address is in 172.16.1.0/30, in area 0." A wildcard of 0.0.0.255 matches a /24. One more, worked: a /27 mask is 255.255.255.224; 255 − 224 = 31, so the wildcard is 0.0.0.31, matching the 32 addresses .0 to .31 of the block.` },
         { type: 'table', title: 'OSPF at a glance', head: ['Feature', 'OSPF'], rows: [
           ['Type', 'Link state, open standard, IGP'],
           ['Metric', 'Cost (based on bandwidth by default)'],
@@ -277,7 +278,7 @@ const ch_2_1 = {
         { type: 'p', text: `**The words for the addresses.** NAT talks about **inside** (your network) and **outside** (the internet), and **local** (the address as seen from inside) and **global** (as seen from outside). The two you'll use most: the **inside local** address is a device's real private address (192.168.10.11); the **inside global** address is the public address it appears as on the internet. The other two describe the remote device: **outside global** is its real public address (the web server's 198.51.100.10), and **outside local** is how it appears to inside hosts, which is usually the same address.` },
         { type: 'list', items: [
           `**Static NAT (one-to-one).** One private address always maps to one public address. Used for a server that the outside must reach at a fixed address. It needs one public address per server.`,
-          `**Dynamic NAT (pool).** Inside devices borrow a public address from a pool while they're active and give it back afterwards. Still one public address per active device: a pool of 203.0.113.10 to 203.0.113.19 serves 10 PCs at a time, and an 11th has to wait until one is returned.`,
+          `**Dynamic NAT (pool).** Inside devices borrow a public address from a pool while they're active and give it back afterwards. Still one public address per active device: a pool of 203.0.113.10 to 203.0.113.19 serves 10 PCs at a time, and an 11th device's traffic is dropped until an address is released and times out.`,
           `**[[pat|PAT]] (port address translation, NAT overload).** Many inside devices share one public address at the same time. The router tells their conversations apart by port number (for ICMP, the query ID), recording each one in a translation table. This is what nearly every home and office router does.`,
         ] },
         { type: 'example', title: 'Worked example: two PCs, one public address', blocks: [
@@ -316,7 +317,7 @@ const ch_2_1 = {
         ] },
         { type: 'table', title: 'The common FHRPs', head: ['Protocol', 'Who made it', 'Roles', 'Notes'], rows: [
           ['[[hsrp|HSRP]] (Hot Standby Router Protocol)', 'Cisco', 'Active and standby', 'Preemption off by default; the one you\'ll configure in the third lab'],
-          ['VRRP (Virtual Router Redundancy Protocol)', 'Open standard', 'Master and backup', 'Works across vendors; preemption on by default'],
+          ['VRRP (Virtual Router Redundancy Protocol)', 'Open standard', 'Master and backup (newer documents say active and backup)', 'Works across vendors; preemption on by default'],
           ['GLBP (Gateway Load Balancing Protocol)', 'Cisco', 'One virtual IP, several forwarding routers', 'Shares traffic across routers instead of leaving the standby idle'],
         ] },
         { type: 'p', text: `**Virtual IPs elsewhere.** A VIP is any address that isn't tied to one physical device. You met one in chapter 1.2: a load balancer's VIP receives traffic for a service and passes it to whichever server is healthy. FHRP's VIP does the same job for the gateway: the address stays put while the device answering for it can change.` },
@@ -349,6 +350,7 @@ const ch_2_1 = {
             ['G0/0.20', '20 (Exam rooms)', '172.16.40.129/26', '172.16.40.128/26'],
             ['G0/0.30', '30 (Lab equipment)', '172.16.40.193/27', '172.16.40.192/27'],
           ] },
+          { type: 'note', text: `The FHRP page uses 172.16.40.1 as a virtual IP. In the lab, NewBldg's G0/0.10 moves from .1 to .125, so .1 can become the virtual address the hosts already use as their gateway, without touching a single PC.` },
           { type: 'steps', items: [
             `StaffPC (VLAN 10) pings LabPC (VLAN 30). It sends the packet to its gateway, 172.16.40.1.`,
             `The switch tags the frame VLAN 10 and sends it up the trunk. The router receives it on G0/0.10.`,

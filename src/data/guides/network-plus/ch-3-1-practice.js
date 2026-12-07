@@ -604,4 +604,28 @@ export const QUIZ = [
     why: 'Each answers a different question: where cables go, what service is promised, how changes happen, and what "correct" looks like.',
     page: 'compare',
   },
+  {
+    q: 'A contractor will receive Brightwater\'s network diagrams to plan new cabling. Which agreement keeps them from sharing the diagrams?',
+    options: { A: 'A service-level agreement', B: 'A non-disclosure agreement', C: 'A memorandum of understanding', D: 'An acceptable use policy' },
+    answer: 'B',
+    explain: {
+      A: 'An SLA sets measurable service targets, not confidentiality.',
+      B: 'Correct. An NDA is a promise to keep shared information confidential.',
+      C: 'An MOU records intentions between parties; it isn\'t a confidentiality promise.',
+      D: 'An AUP tells users how they may use the network.',
+    },
+    page: 'sla',
+  },
+  {
+    q: 'An SLA promises 99.9% monthly uptime, excluding maintenance windows. The link was down 50 minutes, 20 of them inside a window. Was the SLA breached?',
+    options: { A: 'Yes, 50 minutes is over the limit', B: 'No, 30 counted minutes is under 43.2', C: 'Yes, any outage breaches a 99.9% SLA', D: 'No, outages under an hour never count' },
+    answer: 'B',
+    explain: {
+      A: 'The 20 minutes in the maintenance window are excluded, so only 30 count.',
+      B: 'Correct. 99.9% of a 30-day month allows 43.2 minutes; only the 30 minutes outside the window count.',
+      C: '99.9% allows about 43 minutes of downtime a month.',
+      D: 'What counts depends on the agreed percentage and exclusions, not a one-hour rule.',
+    },
+    page: 'sla',
+  },
 ]

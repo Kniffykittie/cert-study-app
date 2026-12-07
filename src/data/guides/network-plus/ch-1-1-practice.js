@@ -822,7 +822,7 @@ export const QUIZ = [
     "page": "troubleshoot"
   },
   {
-    "q": "A PC at 192.168.1.10 with subnet mask 255.255.255.0 sends a packet to 192.168.1.200. What does it do first?",
+    "q": "A PC at 192.168.1.10 with subnet mask 255.255.255.0 sends a packet to 192.168.1.200 and has no ARP entry for it yet. Whose MAC address does it look for?",
     "options": {
       "A": "ARPs for its default gateway's MAC address",
       "B": "ARPs for 192.168.1.200 itself (same network)",

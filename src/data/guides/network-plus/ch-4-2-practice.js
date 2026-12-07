@@ -212,6 +212,18 @@ export const CHECKS = {
   ],
   'rogue-devices': [
     {
+      q: 'A tool requests thousands of DHCP leases, each with a different made-up client address inside the request but always from the same source MAC. Which control stops it?',
+      options: { A: 'DHCP snooping with rate limits and an address check', B: 'Port security limited to two MAC addresses per port', C: 'Changing the DHCP lease time to eight days instead', D: 'A standard ACL that permits only the DHCP server' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. Snooping limits DHCP messages per second on user ports and can drop requests whose client address doesn\'t match the frame\'s source MAC.',
+        B: 'Port security sees only one source MAC here, so it never triggers.',
+        C: 'Longer leases make the pool empty for longer; they don\'t stop the flood.',
+        D: 'A standard ACL on a router doesn\'t see DHCP broadcasts inside the VLAN.',
+      },
+      page: 'rogue-devices',
+    },
+    {
       q: 'Users on one floor suddenly get 192.168.0.x addresses and can\'t reach clinic systems. What should the network team suspect first?',
       options: { A: 'A worm scanning for file shares', B: 'An evil twin in the car park', C: 'A SYN flood aimed at the clinic\'s DHCP server', D: 'A rogue DHCP server answering first' },
       answer: 'D',
@@ -304,7 +316,7 @@ export const CHECKS = {
   ],
   malware: [
     {
-      q: 'Every file on the shared drive is suddenly encrypted, with a note demanding payment. What best limits the damage?',
+      q: 'Every file on the shared drive is suddenly encrypted, with a note demanding payment. What lets the clinic get its files back without paying?',
       options: { A: 'Port security on every desk port', B: 'Offline or immutable backups', C: 'Shutting down the file server at once', D: 'Paying the ransom as quickly as possible' },
       answer: 'B',
       explain: {

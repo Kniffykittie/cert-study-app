@@ -62,6 +62,7 @@ const ch_2_2 = {
             `Now ExamPC (Fa0/2) and StaffPC (Fa0/1) share the switch but not a broadcast domain: an ARP from ExamPC never reaches StaffPC.`,
           ] },
         ] },
+        { type: 'note', text: `**VTP, briefly.** [[vtp|VTP]] (VLAN Trunking Protocol) is Cisco's way of copying the VLAN database from a server switch to client switches over trunks. Clients can't create VLANs themselves; switches in transparent mode keep their own list and just pass VTP messages along. The danger: a switch with a higher revision number can overwrite every switch's VLAN list, so many networks run VTP in transparent mode or turn it off. Brightwater's switches are left in the default mode, which is why a VLAN can appear on its own.` },
         { type: 'note', text: `**A port in a missing VLAN goes dark.** If someone deletes VLAN 30 from the database while ports are still assigned to it, those ports become inactive and their devices lose their connection. They come back as soon as the VLAN is recreated. (Assigning a port to a VLAN that doesn't exist yet is different: a Cisco switch in its default VTP mode creates the VLAN for you, with a default name such as VLAN0030.) You'll see this in this chapter's first lab.` },
         { type: 'recap', items: [
           `A VLAN is a separate layer 2 network (broadcast domain) on shared switches, normally one IP subnet each.`,
@@ -89,6 +90,12 @@ const ch_2_2 = {
           `The second switch reads VID 20, strips the tag, and delivers the frame out its own VLAN 20 access ports (or floods it within VLAN 20).`,
         ] },
         { type: 'p', text: `**Configuring a trunk.** On a Cisco switch: switchport mode trunk on the port. By default a trunk carries every VLAN; best practice is to list only the VLANs it needs with switchport trunk allowed vlan 10,20,30, which keeps unnecessary broadcasts (and attack paths) off the link. show interfaces trunk shows each trunk, its native VLAN, and the VLANs it's carrying.` },
+        { type: 'table', title: 'Tagged and untagged, in the words other vendors use', head: ['Cisco setting', 'Generic description'], rows: [
+          ['Access port in VLAN 10', 'Untagged member of VLAN 10'],
+          ['Trunk allowing VLANs 10, 20, 30', 'Tagged member of VLANs 10, 20, and 30'],
+          ['Native VLAN on a trunk', 'The one untagged VLAN on that port (some vendors call it the PVID)'],
+          ['Voice VLAN on an access port', 'Untagged for the PC\'s data VLAN, tagged for the phone\'s voice VLAN'],
+        ] },
         { type: 'note', text: `Cisco switches can also negotiate trunks automatically with DTP (Dynamic Trunking Protocol). It's convenient but risky: a device that pretends to be a switch could negotiate a trunk and see every VLAN. Best practice is to set every port explicitly to access or trunk and turn negotiation off (switchport nonegotiate).` },
         { type: 'recap', items: [
           `802.1Q inserts a 4-byte tag (TPID 0x8100, 3-bit priority, 12-bit VLAN ID) on frames crossing a trunk.`,
@@ -125,7 +132,7 @@ const ch_2_2 = {
         { type: 'p', text: `**The answer.** A [[voice-vlan|voice VLAN]] gives the access port a second VLAN just for the phone:` },
         { type: 'steps', items: [
           `The switch port is configured with an access VLAN for data (switchport access vlan 10) and a voice VLAN (switchport voice vlan 50).`,
-          `The phone is plugged in and powers up over the same cable from a PoE switch port ([[poe|Power over Ethernet]], chapter 1.5).`,
+          `The phone is plugged in and powers up over the same cable from a PoE switch port ([[poe|Power over Ethernet]], chapters 1.2 and 5.2).`,
           `The switch tells the phone which voice VLAN to use, through CDP (Cisco's discovery protocol from chapter 1.6) or LLDP-MED (Media Endpoint Discovery, an extension of the standard LLDP for phones that also hands over QoS priority and power needs).`,
           `The phone tags its own voice frames with VLAN 50 and a high priority: the 3-bit priority field from the trunking page, called **CoS** (class of service), set to 5. The switch queues those frames ahead of data.`,
           `The phone asks DHCP for an address in the voice VLAN's subnet. Frames from the PC behind the phone pass through untagged and land in access VLAN 10, where the PC gets its own address.`,
@@ -332,7 +339,7 @@ const ch_2_2 = {
           ['Can\'t SSH to a layer 2 switch from another subnet', 'Missing SVI address or ip default-gateway'],
           ['A second link between switches added no bandwidth', 'Spanning tree is blocking it; use link aggregation'],
           ['Slow transfers, CRC errors, late collisions', 'Duplex mismatch'],
-          ['Whole network floods and freezes after a cable was added', 'A loop where spanning tree is off or BPDUs are filtered (BPDU guard on edge ports would have err-disabled the port)'],
+          ['Whole network floods and freezes after a cable was added', 'A loop where spanning tree is off or BPDUs are filtered. With spanning tree running and BPDU guard on the edge ports, the switch\'s own BPDUs would have come back through the cable and err-disabled the port'],
           ['Pings work, large transfers hang', 'MTU mismatch (jumbo frames on some hops only)'],
         ] },
         { type: 'p', text: `**Look-alikes that cost points:**` },

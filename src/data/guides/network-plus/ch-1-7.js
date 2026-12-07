@@ -7,7 +7,7 @@ const ch_1_7 = {
   id: '1.7',
   title: 'IPv4 Addressing and Subnetting',
   objective: 'Given a scenario, use appropriate IPv4 network addressing.',
-  minutes: 100,
+  minutes: 115,
   summary: 'How an IPv4 address and its mask divide into network and host, binary you actually need, finding the network, broadcast, and usable range for any address, subnetting and VLSM, CIDR and summarization, public vs private (RFC1918) addresses, APIPA and loopback, and the five old address classes.',
   sections: [
     {
@@ -21,7 +21,7 @@ const ch_1_7 = {
           `The **network part** says which network the device is on. Every device on the same network shares it.`,
           `The **host part** says which device it is on that network. Each device on the network has a different one.`,
         ] },
-        { type: 'p', text: `For FrontDesk, 192.168.10.11 with the usual clinic settings, the network part is 192.168.10 and the host part is 11. ExamRoom (192.168.10.12) shares the network part, so it's a neighbor; WebHost (198.51.100.10) doesn't, so FrontDesk must send to its default gateway to reach it. That decision, "is this address on my network or not?", is made constantly by every networked device, for every packet it sends, and it depends entirely on where the line between the two parts falls.` },
+        { type: 'p', text: `For FrontDesk, 192.168.10.11 with the clinic's mask (explained below), the network part is 192.168.10 and the host part is 11. ExamRoom (192.168.10.12) shares the network part, so it's a neighbor; WebHost (198.51.100.10) doesn't, so FrontDesk must send to its default gateway to reach it. That decision, "is this address on my network or not?", is made constantly by every networked device, for every packet it sends, and it depends entirely on where the line between the two parts falls.` },
         { type: 'p', text: `**The subnet mask draws the line.** The address alone doesn't say where the network part ends. The [[subnet-mask|subnet mask]] does: another 32-bit number written next to the address, with **1 bits covering the network part and 0 bits covering the host part**. The clinic's mask is 255.255.255.0 (each 255 is eight 1 bits in a row; the next page shows why), which means "the first three octets are network, the last is host." It's usually written in a shorter form called a **[[prefix-length|prefix length]]**: /24, meaning "the first 24 bits are network." 192.168.10.11/24 says everything at once.` },
         { type: 'analogy', text: `Think of a phone number like (555) 867-5309. The area code says which region; the rest says which phone. A phone in the same area code is a local call. An IP address works the same way: the network part is the area code, the host part is the line, and the subnet mask is the rule that says how many digits make up the area code.` },
         { type: 'table', title: 'The phone analogy, mapped', head: ['Phone number', 'IPv4 address'], rows: [
@@ -85,11 +85,15 @@ const ch_1_7 = {
       blocks: [
         { type: 'p', text: `A mask written in dotted decimal and a prefix length are two ways of writing the same thing. /24 means 24 one-bits followed by 8 zero-bits: 11111111.11111111.11111111.00000000, which is 255.255.255.0.` },
         { type: 'p', text: `**Converting a prefix to a mask.** Take /26. Every full group of 8 ones is a 255. 26 = 8 + 8 + 8 + 2, so three octets of 255 and then an octet with 2 ones: 11000000 = 192. The mask is **255.255.255.192**. For /20: 20 = 8 + 8 + 4, so 255.255, then 4 ones (11110000 = 240), then 0: **255.255.240.0**.` },
-        { type: 'p', text: `**Host bits = 32 − prefix.** Whatever bits the mask doesn't cover belong to the host part. A /26 leaves 32 − 26 = 6 host bits, which can count 2^6 = 64 addresses. The "usable" count in the table is always 2 fewer than that, for a reason the next page explains.` },
+        { type: 'p', text: `**Host bits = 32 − prefix.** Whatever bits the mask doesn't cover belong to the host part. A /26 leaves 32 − 26 = 6 host bits, which can count 2^6 = 64 addresses. The "usable" count in the table is 2 fewer for every prefix up to /30, for a reason the next page explains (/31 and /32 are special cases, also on the next page). To go the other way, from a dotted mask to a prefix, count the ones: 255.255.248.0 = 8 + 8 + 5 + 0 = /21.` },
         { type: 'table', title: 'Common prefixes', head: ['Prefix', 'Mask', 'Host bits', 'Usable hosts'], rows: [
           ['/8', '255.0.0.0', '24', '16,777,214'],
           ['/16', '255.255.0.0', '16', '65,534'],
+          ['/17', '255.255.128.0', '15', '32,766'],
+          ['/18', '255.255.192.0', '14', '16,382'],
+          ['/19', '255.255.224.0', '13', '8,190'],
           ['/20', '255.255.240.0', '12', '4,094'],
+          ['/21', '255.255.248.0', '11', '2,046'],
           ['/22', '255.255.252.0', '10', '1,022'],
           ['/23', '255.255.254.0', '9', '510'],
           ['/24', '255.255.255.0', '8', '254'],
@@ -134,7 +138,7 @@ const ch_1_7 = {
         { type: 'p', text: `**Usable hosts = 2^h − 2**` },
         { type: 'example', title: 'Worked example: 192.168.10.77/27', blocks: [
           { type: 'steps', items: [
-            `**Mask:** /27 = 255.255.255.224. The interesting octet is the fourth (the only one that isn't 255 or 0).`,
+            `**Mask:** /27 = 255.255.255.224. The interesting octet is the fourth (the only one that isn't 255 or 0). If every octet of a mask is 255 or 0 (/8, /16, /24), there's no interesting octet: keep the 255 octets, and use 0s for the network and 255s for the broadcast.`,
             `**Block size:** 256 − 224 = **32**. Subnets in that octet start at multiples of 32: 0, 32, 64, 96, 128, 160, 192, 224.`,
             `**Why 32?** 224 is 11100000: the last network bit in that octet is the 32s place, so the network part can only change in steps of 32. You can check with the AND from the last page: 77 = 01001101; AND 11100000 = 01000000 = **64**.`,
             `**Which block holds 77?** It's between 64 and 96, so it's in the block starting at 64.`,
@@ -171,7 +175,7 @@ const ch_1_7 = {
         { type: 'p', text: `**Why split a network at all?** One big network has drawbacks. Every broadcast (ARP requests, DHCP) reaches every device, so a network of 1,000 devices is noisy. Everyone can reach everyone directly, so there's nowhere to put a firewall rule between, say, staff PCs and the payment terminals. And when something goes wrong, the problem can be anywhere. Splitting it into [[subnet|subnets]] gives smaller broadcast domains, natural places for security rules (the router between subnets), and smaller areas to troubleshoot.` },
         { type: 'p', text: `**How: borrow host bits.** To subnet, you move the line between network and host to the right, "borrowing" host bits to number the subnets. Each borrowed bit doubles the number of subnets and halves the size of each:` },
         { type: 'list', items: [
-          `**Subnets created = 2^b**, where b is the number of bits borrowed.`,
+          `**Subnets created = 2^b**, where b is the number of bits borrowed: b = new prefix − original prefix (so /24 to /26 borrows 2; /16 to /20 borrows 4).`,
           `**Usable hosts per subnet = 2^h − 2**, with the host bits that remain.`,
         ] },
         { type: 'example', title: 'Worked example: 192.168.10.0/24 into four subnets', blocks: [
@@ -218,7 +222,7 @@ const ch_1_7 = {
         { type: 'steps', items: [
           `List every network you need, with its host count.`,
           `Sort them **largest first**.`,
-          `For each, pick the longest prefix (the smallest subnet) that still fits: the smallest h with 2^h − 2 ≥ hosts.`,
+          `For each, pick the longest prefix (the smallest subnet) that still fits: the smallest h with 2^h − 2 ≥ hosts. (A longer prefix means more network bits, fewer host bits, and so a smaller subnet.) Count the router interface as one of the hosts.`,
           `Allocate them in order from the start of the block, each starting right where the last one ended. Because each block is a power of two and you go largest first, every subnet starts on a valid boundary and nothing overlaps.`,
         ] },
         { type: 'example', title: 'Worked example: Brightwater\'s new building, 172.16.40.0/24', blocks: [
@@ -234,7 +238,7 @@ const ch_1_7 = {
             `Exam rooms, 50 hosts: /26 (62). It starts at the next free address, .128, and uses 64: .128 to .191.`,
             `Lab equipment, 20 hosts: /27 (30). It starts at .192 and uses 32: .192 to .223.`,
             `The link, 2 hosts: /30. It starts at .224 and uses 4: .224 to .227.`,
-            `**.228 to .255 is still free** for future growth. Equal-sized subnets couldn't do this: a /26 is too small for Staff, and /25s (big enough for Staff) give only two subnets. VLSM fit all four with room to spare.`,
+            `**.228 to .255 is still free** for future growth (a new subnet placed there must still start on its own boundary; the patterns page shows how). Equal-sized subnets couldn't do this: a /26 is too small for Staff, and /25s (big enough for Staff) give only two subnets. VLSM fit all four with room to spare.`,
           ] },
         ] },
         { type: 'p', text: `**Boundaries.** A subnet's network address must be a multiple of its block size; that starting point is its **boundary**. A /25 (block 128) can start only at .0 or .128; a /26 (block 64) only at .0, .64, .128, or .192; a /30 (block 4) at any multiple of 4.` },
@@ -265,7 +269,7 @@ const ch_1_7 = {
           `**Right-sized allocations.** The company needing 2,000 addresses can be given a /21 (2,046 usable) instead of a whole class B.`,
           `**[[summarization|Summarization]] (supernetting).** A router can advertise several neighboring networks as one larger prefix, so other routers need just one route instead of many.`,
         ] },
-        { type: 'p', text: `**How to summarize.** Write the networks in binary and find how many leading bits they all share; that count is the summary's prefix length. The shortcut: summarize only a block of networks that's a power of two in size and starts on a matching boundary.` },
+        { type: 'p', text: `**How to summarize.** Write the networks in binary and find how many leading bits they all share; that count is the summary's prefix length. The shortcut: summarize only a block of networks that's a power of two in size and starts on a matching boundary. For N consecutive /24 networks, the summary is /24 minus the bits needed to count N (4 → /22, 8 → /21, 16 → /20), and the first network's third octet must be a multiple of N: 192.168.16.0 to 192.168.23.0 is 192.168.16.0/21.` },
         { type: 'example', title: 'Worked example: four branch networks into one route', blocks: [
           { type: 'p', text: `The North clinic has four LANs: 10.1.0.0/24, 10.1.1.0/24, 10.1.2.0/24, and 10.1.3.0/24.` },
           { type: 'steps', items: [
@@ -304,7 +308,7 @@ const ch_1_7 = {
           ['172.16.0.0 – 172.31.255.255', '172.16.0.0/12', 'About 1 million addresses', 'Medium networks'],
           ['192.168.0.0 – 192.168.255.255', '192.168.0.0/16', '65,536 addresses', 'Homes and small offices (the clinic uses 192.168.10.0/24)'],
         ] },
-        { type: 'note', text: `**The 172 range is the trap.** 172.16.0.0/12 runs from 172.**16** to 172.**31**. So 172.20.5.1 is private, but 172.32.0.1 and 172.15.0.1 are public. Exam questions love this boundary.` },
+        { type: 'note', text: `**The 172 range is the trap.** 172.16.0.0/12 runs from 172.**16** to 172.**31** (a /12 is mask 255.240.0.0: block 256 − 240 = 16 in the second octet, so the block that starts at 16 ends at 31). So 172.20.5.1 is private, but 172.32.0.1 and 172.15.0.1 are public. Exam questions love this boundary.` },
         { type: 'p', text: `**Other special ranges you've already used.** A few more ranges aren't RFC1918 but aren't ordinary public addresses either:` },
         { type: 'table', head: ['Range', 'Purpose'], rows: [
           ['192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24', 'Documentation ranges (RFC 5737): reserved for examples and labs, never used on the real internet. The labs used them to stand in for public addresses (ISP, WebHost, BackupISP)'],
@@ -392,6 +396,101 @@ const ch_1_7 = {
       ],
     },
     {
+      id: 'patterns',
+      heading: 'Subnetting workout: every exam pattern',
+      blocks: [
+        { type: 'p', text: `Subnetting questions come in a handful of patterns. Each one uses the same few tools you already have: host bits (h = 32 − prefix), borrowed bits (b = new prefix − original prefix), the block size (256 minus the mask octet that isn't 255 or 0), and powers of two. This page works through every pattern once, with the numbers shown, so nothing on the exam looks new. Work each one on paper before you read the answer.` },
+        { type: 'table', title: 'Powers of two you\'ll need beyond the first table', head: ['n', '13', '14', '15', '16'], rows: [
+          ['2^n', '8,192', '16,384', '32,768', '65,536'],
+        ] },
+        { type: 'example', title: 'Pattern 1: "How big a subnet for N hosts?" with large numbers', blocks: [
+          { type: 'steps', items: [
+            `**500 hosts.** Find the smallest h with 2^h − 2 ≥ 500. 2^8 − 2 = 254 is too few; 2^9 − 2 = 510 is enough. So h = 9 and the prefix is 32 − 9 = **/23** (255.255.254.0).`,
+            `**1,000 hosts.** 2^9 − 2 = 510 is too few; 2^10 − 2 = 1,022 is enough. h = 10, so **/22** (255.255.252.0).`,
+            `**Count every device that needs an address, including the router's interface (the gateway), and leave room to grow.** 30 PCs plus the router is 31 addresses. A /27 gives 2^5 − 2 = 30: one short. You need a /26 (62).`,
+          ] },
+        ] },
+        { type: 'example', title: 'Pattern 2: network, first, last, and broadcast when the mask octet is the third', blocks: [
+          { type: 'p', text: `Find everything about 10.20.37.5/21.` },
+          { type: 'steps', items: [
+            `**Mask.** 21 = 8 + 8 + 5, so 255.255, then five ones (11111000 = 248), then 0: **255.255.248.0**. The mask octet that isn't 255 or 0 is the third.`,
+            `**Block size** = 256 − 248 = **8**, counted in the third octet: blocks start at 0, 8, 16, 24, 32, 40…`,
+            `**Which block?** The third octet is 37, which falls in the block 32–39.`,
+            `**Network** = 10.20.32.0. **Broadcast** = the last address before the next block (40): **10.20.39.255**. The fourth octet is 0 in the network and 255 in the broadcast, because it sits entirely in the host part.`,
+            `**First usable** = 10.20.32.1. **Last usable** = 10.20.39.254. **Hosts** = 2^11 − 2 = 2,046 (32 − 21 = 11 host bits).`,
+          ] },
+          { type: 'p', text: `One more, quickly: 172.30.200.9/19. Mask 255.255.224.0, block 256 − 224 = 32 in the third octet (blocks 160, 192, 224…). 200 is in 192–223, so the network is 172.30.192.0 and the broadcast 172.30.223.255, with 2^13 − 2 = 8,190 hosts.` },
+        ] },
+        { type: 'example', title: 'Pattern 3: the mask octet is the second, or every octet is 255 or 0', blocks: [
+          { type: 'steps', items: [
+            `**10.100.5.1/12.** 12 = 8 + 4, so the mask is 255.240.0.0. Block size 256 − 240 = 16, counted in the **second** octet: 0, 16, 32, 48, 64, 80, 96, 112… 100 is in 96–111. Network **10.96.0.0**, broadcast **10.111.255.255**.`,
+            `This is exactly why the private range 172.16.0.0/12 runs from 172.16 to 172.31: block 16 in the second octet, starting at 16, ends at 16 + 16 − 1 = 31. And 100.64.0.0/10 (carrier-grade NAT) has mask 255.192.0.0, block 64 in the second octet: 100.64.0.0 to 100.127.255.255.`,
+            `**172.20.9.9/16.** Every mask octet is 255 or 0, so there's no block size to compute. Keep the 255 octets (172.20), then use 0s for the network and 255s for the broadcast: network **172.20.0.0**, broadcast **172.20.255.255**. The same rule works for /8 and /24.`,
+          ] },
+        ] },
+        { type: 'example', title: 'Pattern 4: given a dotted mask instead of a prefix', blocks: [
+          { type: 'p', text: `Real devices and many questions show the mask in dotted form. Count the ones: 255 = 8, and the binary table on page 2 gives the rest (254 = 7, 252 = 6, 248 = 5, 240 = 4, 224 = 3, 192 = 2, 128 = 1).` },
+          { type: 'steps', items: [
+            `255.255.248.0 = 8 + 8 + 5 + 0 = **/21**.`,
+            `So host 10.1.77.9 with mask 255.255.248.0: block 8 in the third octet, 77 is in 72–79, network **10.1.72.0**, broadcast **10.1.79.255**.`,
+            `**A mask must be all ones followed by all zeros.** 255.255.255.250 is not a valid mask: 250 is 11111010, with a zero in the middle of the ones. 255.255.0.255 isn't valid either. Only the nine values 0, 128, 192, 224, 240, 248, 252, 254, 255 can appear in a mask octet.`,
+          ] },
+        ] },
+        { type: 'example', title: 'Pattern 5: is this address usable?', blocks: [
+          { type: 'p', text: `A host is given 10.5.11.255/22. Usable or not? /22 = 255.255.252.0, block 4 in the third octet (8–11). The network is 10.5.8.0 and the broadcast is **10.5.11.255**, so this address is the broadcast: not usable.` },
+          { type: 'p', text: `But 10.5.10.255/22 **is** usable. It ends in 255, which looks like a broadcast, but the broadcast of this /22 is 10.5.11.255. In a subnet bigger than /24, addresses ending in .255 and .0 can be ordinary host addresses. Always work out the real network and broadcast; never judge by the last number alone.` },
+        ] },
+        { type: 'example', title: 'Pattern 6: how many subnets, when you don\'t start from a /24', blocks: [
+          { type: 'steps', items: [
+            `**172.16.0.0/16 split into /20s.** Borrowed bits b = 20 − 16 = 4, so 2^4 = **16 subnets**. Host bits = 32 − 20 = 12, so each has 2^12 − 2 = **4,094** hosts.`,
+            `**Listing them.** /20 = 255.255.240.0, block 16 in the third octet: 172.16.0.0, 172.16.16.0, 172.16.32.0, 172.16.48.0… The third subnet is **172.16.32.0/20**, and the last is 172.16.240.0/20.`,
+            `**172.16.0.0/16 for subnets of at least 500 hosts.** 500 hosts needs a /23 (pattern 1). b = 23 − 16 = 7, so 2^7 = **128 subnets**: 172.16.0.0/23, 172.16.2.0/23, 172.16.4.0/23… The first one's usable range is 172.16.0.1 to 172.16.1.254.`,
+            `**How many /26s fit in a /22?** 2^(26 − 22) = 2^4 = 16.`,
+          ] },
+          { type: 'p', text: `Older material sometimes subtracts 2 from the subnet count too (2^b − 2), because early routers couldn't use the first and last subnets ("subnet zero"). Modern equipment uses them all, and so does the exam: subnets = 2^b.` },
+        ] },
+        { type: 'example', title: 'Pattern 7: subnets and hosts at the same time', blocks: [
+          { type: 'p', text: `You have 192.168.1.0/24 and need **6 subnets of at least 25 hosts** each, all the same size.` },
+          { type: 'steps', items: [
+            `Subnets first: the smallest b with 2^b ≥ 6 is 3 (8 subnets). Prefix = 24 + 3 = /27.`,
+            `Now check hosts: a /27 has 32 − 27 = 5 host bits, 2^5 − 2 = 30 ≥ 25. It works, with two spare subnets.`,
+          ] },
+          { type: 'p', text: `Change it to **6 subnets of at least 40 hosts**. 40 hosts needs h = 6 (62 hosts), a /26, but a /24 holds only 2^2 = 4 /26s. Six won't fit at equal size. The answer is a bigger block (for example a /23), or VLSM if the subnets don't all need 40.` },
+        ] },
+        { type: 'example', title: 'Pattern 8: the classful "default mask" question', blocks: [
+          { type: 'p', text: `Some questions start from the class: "A class B network uses the mask 255.255.255.0. How many subnets?" The class B default is /16, the mask is /24, so b = 24 − 16 = 8: **256 subnets** of 254 hosts. The class tells you the starting prefix; the rest is pattern 6.` },
+        ] },
+        { type: 'example', title: 'Pattern 9: summarizing a group of networks', blocks: [
+          { type: 'p', text: `**Shortcut for N consecutive /24 networks:** the summary is /24 minus the number of bits needed to count N (2 networks → /23, 4 → /22, 8 → /21, 16 → /20), and it only works if the first network's third octet is a multiple of N.` },
+          { type: 'steps', items: [
+            `192.168.16.0 to 192.168.23.0 is 8 networks; 16 is a multiple of 8, so the summary is **192.168.16.0/21**.`,
+            `172.16.8.0 to 172.16.15.0: 8 networks starting at 8, so **172.16.8.0/21**.`,
+            `10.1.1.0 to 10.1.4.0 is 4 networks, but 1 isn't a multiple of 4: no single /22 covers exactly those four. 10.1.0.0/22 covers 0–3 (missing 4, adding 0); you'd need several routes (the cidr page worked this one).`,
+          ] },
+        ] },
+        { type: 'example', title: 'Pattern 10: placing a new subnet in leftover space', blocks: [
+          { type: 'p', text: `After the VLSM plan on page 6, 172.16.40.228 to .255 is free. A new room needs 12 devices: a /28 (14 hosts, block 16). Free space isn't enough: **a block must start on a multiple of its own size**. 228 isn't a multiple of 16, so .228/28 isn't a real subnet (it would really be .224/28, which overlaps the link at .224/30). The first /28 boundary in the free space is **.240**, so the subnet is 172.16.40.240/28 (.241 to .254 usable).` },
+        ] },
+        { type: 'drill', title: 'Try it', question: {
+          q: 'A host has the address 172.18.45.200 with mask 255.255.240.0. What is its broadcast address?',
+          options: { A: '172.18.47.255', B: '172.18.63.255', C: '172.18.45.255', D: '172.18.32.255' },
+          answer: 'A',
+          explain: {
+            A: 'Correct. 255.255.240.0 is /20, block 16 in the third octet. 45 is in 32–47, so the network is 172.18.32.0 and the broadcast 172.18.47.255.',
+            B: '172.18.63.255 would be the broadcast of a /19 (block 32), but this mask is /20.',
+            C: 'That treats the mask as a /24; the third octet is part of the host bits here.',
+            D: '172.18.32.255 is an ordinary host address inside the subnet, not its last address.',
+          },
+        } },
+        { type: 'recap', items: [
+          `Find h (32 − prefix), b (new prefix − original prefix), and the block size; every pattern is built from those.`,
+          `The block can sit in the second, third, or fourth octet; octets after it are 0 in the network and 255 in the broadcast.`,
+          `Count the router as a host; a subnet must start on a multiple of its block size; subnets = 2^b.`,
+          `For N consecutive /24s, the summary is /24 minus log2(N), only if the first third octet is a multiple of N.`,
+        ] },
+      ],
+    },
+    {
       id: 'scenarios',
       heading: 'Putting it together: addressing scenarios',
       blocks: [
@@ -458,7 +557,7 @@ const ch_1_7 = {
         { type: 'p', text: `**The method for any subnet question, in five steps:**` },
         { type: 'steps', items: [
           `Write the mask in dotted decimal (prefix → mask).`,
-          `Find the interesting octet (not 255, not 0) and the block size (256 − that octet).`,
+          `Find the interesting octet (not 255, not 0) and the block size (256 − that octet). If every octet is 255 or 0, the network has 0s and the broadcast 255s in the host octets.`,
           `Count in blocks to find the block containing the address: that's the network address.`,
           `Broadcast = next block − 1 (with 255 in any later octets).`,
           `Usable = network + 1 to broadcast − 1; hosts = 2^h − 2.`,
@@ -521,6 +620,7 @@ const ch_1_7 = {
     { topic: 'Prefix lengths, masks, and the AND operation', pages: ['masks-cidr-notation'] },
     { topic: 'Network, broadcast, and usable addresses; block size', pages: ['network-broadcast'] },
     { topic: 'Subnetting by borrowing bits', pages: ['subnetting'] },
+    { topic: 'Every subnetting pattern, worked', pages: ['patterns'] },
     { topic: 'Given-a-scenario troubleshooting', pages: ['scenarios'] },
   ],
   cheatSheet: { head: ['Item', 'What it is', 'Key facts', 'Confused with'], rows: [

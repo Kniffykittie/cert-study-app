@@ -38,9 +38,19 @@ const ch_4_3 = {
         { type: 'list', items: [
           `**Unused switch ports:** shut them down, make them fixed access ports with trunk negotiation off, and park them in an unused "parking" VLAN (Lab 56). Someone who plugs into a dead jack gets nothing.`,
           `**Unused services:** each running service is software that could have a vulnerability and a port that answers. On network devices that means turning off the web server if you manage by SSH (\`no ip http server\`, plus \`no ip http secure-server\` for the HTTPS version), Telnet (\`transport input ssh\`), and anything else nobody uses. On servers, uninstall roles you don't need: a file server shouldn't also be running FTP and a test web site.`,
+          `**Risky convenience features:** turn off **WPS** (Wi-Fi Protected Setup, the push-button or 8-digit PIN way to join Wi-Fi; the PIN can be guessed in hours) and **UPnP** (Universal Plug and Play, which lets any inside device ask the router to open a port to the internet).`,
           `**Find them first:** \`show running-config\`, a port scan of your own devices (with permission, chapter 3.2), or \`netstat\` on a server shows what's listening.`,
         ] },
-        { type: 'p', text: `**2. Change [[default-credentials|default passwords]].** Many devices ship with a username and password printed in the manual (admin/admin, admin/password, or none). Those manuals are online, and attackers' tools try every known default automatically; botnets of hijacked cameras were built almost entirely this way. Change every default before the device touches the network, use a unique password per device (stored in a password vault), and where possible replace local accounts with central AAA (chapter 4.1).` },
+        { type: 'p', text: `**2. Change [[default-credentials|default passwords]].** Many devices ship with a username and password printed in the manual (admin/admin, admin/password, or none). Those manuals are online, and attackers' tools try every known default automatically; botnets of hijacked cameras were built almost entirely this way. Defaults aren't only passwords: SNMP community strings left as public and private, the factory Wi-Fi passphrase printed on a sticker, and a default SSID that tells attackers the model. Change every default before the device touches the network, use a unique password per device (stored in a password vault), and where possible replace local accounts with central AAA (chapter 4.1).` },
+        { type: 'example', title: 'What "disable unused ports" looks like on a Cisco switch', blocks: [
+          { type: 'table', head: ['Command', 'What it does'], rows: [
+            ['`interface range fa0/17 - 24`', 'Selects all eight unused ports at once'],
+            ['`switchport mode access`', 'Makes them plain access ports that can never become trunks'],
+            ['`switchport nonegotiate`', 'Turns off DTP, so a plugged-in device can\'t even try to negotiate a trunk'],
+            ['`switchport access vlan 999`', 'Parks them in an unused VLAN with no gateway and no other devices'],
+            ['`shutdown`', 'Turns them off; someone must deliberately enable a port before it carries traffic'],
+          ] },
+        ] },
         { type: 'p', text: `**The rest of a hardening checklist** (useful in scenario questions even though the objective names only two items):` },
         { type: 'list', items: [
           `Patch firmware and software (chapter 3.1).`,
@@ -98,7 +108,7 @@ const ch_4_3 = {
           ['**Authentication server**', 'A RADIUS server (chapter 4.1)', 'Checks the credentials, often against the directory, and says accept or reject'],
         ] },
         { type: 'steps', items: [
-          `A PC connects. The port is **unauthorised**: the switch passes only login messages (EAP over LAN, called EAPOL) and drops everything else.`,
+          `A PC connects. The port is **unauthorised**: the switch passes only login messages (EAP over LAN, called EAPoL) and drops everything else.`,
           `The switch asks the PC who it is; the supplicant answers using an EAP method such as PEAP (password inside a TLS tunnel) or EAP-TLS (certificates on both sides).`,
           `The switch relays the exchange to the RADIUS server.`,
           `The server checks the credentials and replies Access-Accept, often with instructions such as "put this device in VLAN 10", or Access-Reject.`,
@@ -115,7 +125,7 @@ const ch_4_3 = {
         { type: 'p', text: `**Posture assessment.** Full NAC products can also check a device's **health** before admitting it, usually through an agent installed on the device that reports its status (this is a NAC product feature working alongside 802.1X, not part of the 802.1X standard): is antivirus running, is it patched, is the disk encrypted? A device that fails is put in a remediation VLAN where it can only reach update servers.` },
         { type: 'recap', items: [
           `802.1X: supplicant (device), authenticator (switch/AP), authentication server (RADIUS).`,
-          `The port passes only EAPOL until RADIUS accepts; then it opens, often with a VLAN assignment.`,
+          `The port passes only EAPoL until RADIUS accepts; then it opens, often with a VLAN assignment.`,
           `MAB admits devices without supplicants by MAC; posture checks add device health.`,
         ] },
       ],
@@ -159,7 +169,7 @@ const ch_4_3 = {
           ['**Rotate**', 'Change keys on a schedule and immediately after a suspected leak or a staff departure', 'Wi-Fi guest passphrase changed monthly; all shared secrets changed when an engineer leaves'],
           ['**Revoke and destroy**', 'Revoke certificates whose private keys may be exposed; securely delete old keys', 'An old laptop\'s VPN certificate is revoked when it\'s retired'],
         ] },
-        { type: 'p', text: `**Why rotation matters:** a key that never changes is valid forever for anyone who ever saw it: a former employee, a contractor, an old backup file (chapter 4.1's TFTP backups held type 7 passwords and a VPN key). Rotation limits how long a leaked key is useful. The catch is that a shared key must change on **both ends at once**, or the connection breaks, so rotations are planned changes with a backout plan (chapter 3.1).` },
+        { type: 'p', text: `**Why rotation matters:** a key that never changes is valid forever for anyone who ever saw it: a former employee, a contractor, an old backup file (the TFTP backups in chapters 1.4 and 4.1 held type 7 passwords, the SNMP community, and a VPN key). Rotation limits how long a leaked key is useful. The catch is that a shared key must change on **both ends at once**, or the connection breaks, so rotations are planned changes with a backout plan (chapter 3.1).` },
         { type: 'p', text: `**Certificates make this easier.** With a shared key, every device that knows it must be updated when one person leaves. With certificates (chapter 4.1), each device has its own private key; you revoke one certificate and nobody else is affected. That's why larger networks move from pre-shared keys to certificates for VPNs and 802.1X.` },
         { type: 'recap', items: [
           `Key management covers generate, distribute, store, use, rotate, revoke, and destroy.`,
@@ -187,7 +197,23 @@ const ch_4_3 = {
           ['Example', 'access-class 15: only the jump box may open vty sessions', 'IOT-IN: cameras may send TCP 554 to the recorder only'],
         ] },
         { type: 'diagram', name: 'acl-eval' },
-        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword, which lets in TCP segments that belong to a connection already under way, with the ACK or RST bit set, as in Lab 55's DECOY-IN). It's only a rough stand-in for state: a forged packet with ACK set passes, and it can't help UDP or ICMP. A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Most firewall rule bases follow the same top-down, first-match, default-deny logic (cloud security groups, chapter 1.3, are an exception: they apply every allow rule with no order).` },
+        { type: 'p', text: `**In or out?** An ACL is applied to an interface in one direction. **In** checks packets as they arrive on that interface, before the router decides where to send them. **Out** checks packets as they leave, after routing. The address parts use wildcard masks (chapter 2.1): 0.255.255.255 means "any value in the last three numbers".` },
+        { type: 'example', title: 'Worked example: three packets against one ACL', blocks: [
+          { type: 'p', text: `This extended ACL is applied **in** on an edge router's internet interface, in front of a web server at 203.0.113.80.` },
+          { type: 'table', head: ['Line', 'Rule', 'Meaning'], rows: [
+            ['10', '`deny ip 10.0.0.0 0.255.255.255 any`', 'Private source addresses can\'t really come from the internet: drop them (anti-spoofing)'],
+            ['20', '`permit tcp any host 203.0.113.80 eq 443`', 'Anyone may reach the web server on HTTPS'],
+            ['30', '`permit tcp host 198.51.100.7 host 203.0.113.80 eq 22`', 'Only the support company\'s address may SSH to it'],
+            ['40', '`permit icmp any host 203.0.113.80 echo-reply`', 'Replies to the admins\' own pings may come back'],
+            ['50', '`deny ip any any`', 'Everything else is dropped and counted'],
+          ] },
+          { type: 'table', head: ['Packet', 'Deciding line', 'Result'], rows: [
+            ['192.0.2.44 → 203.0.113.80, TCP 443', '20 (line 10 doesn\'t match the source)', 'Permitted'],
+            ['10.5.5.5 → 203.0.113.80, TCP 443', '10, even though line 20 would allow it: the first match wins', 'Denied'],
+            ['192.0.2.44 → 203.0.113.80, TCP 22', '50 (line 30 needs source 198.51.100.7)', 'Denied, and the counter on line 50 rises'],
+          ] },
+        ] },
+        { type: 'p', text: `**Stateless vs stateful.** A router ACL is **stateless**: each packet is judged alone, so replies need their own permit lines (or the \`established\` keyword, which lets in TCP segments that belong to a connection already under way, with the ACK or RST bit set, as in Lab 55's DECOY-IN). It's only a rough stand-in for state: a forged packet with ACK set passes, and it can't help UDP or ICMP. A **stateful firewall** remembers connections it allowed out and lets the replies back automatically (chapter 1.2). Most firewall rule bases follow the same top-down, first-match, default-deny logic (Amazon's security groups, chapter 1.3, are an exception: allow rules only, all considered together, with no order. Microsoft's network security groups use numbered priorities, lowest number first).` },
         { type: 'p', text: `**Writing good rules:** start from what each zone needs (least privilege, chapter 4.1); permit exactly that; end with an explicit \`deny ip any any\` so denied traffic shows a match counter in \`show access-lists\` (the implicit deny has none) and can be logged with \`log\`; comment each rule with why it exists and who asked for it; and review the list regularly, because rules nobody remembers are how holes survive.` },
         { type: 'recap', items: [
           `ACLs are checked top-down; the first match wins; anything unmatched hits the implicit deny.`,
@@ -219,6 +245,7 @@ const ch_4_3 = {
           `A **[[secure-web-gateway|secure web gateway]]** or web proxy that all browsing passes through.`,
           `A next-generation firewall (chapter 1.2).`,
           `A cloud service (SASE, chapter 1.8) that follows laptops anywhere.`,
+          `A **UTM** (unified threat management) appliance: one box that combines a firewall, IPS, VPN, and web and content filtering, common in small offices like Brightwater's.`,
           `**DNS filtering:** the DNS resolver refuses to look up blocked domains, or answers with the address of a block page explaining why.`,
           `A **[[dns-sinkhole|DNS sinkhole]]** is a special case of DNS filtering: known malware domains resolve to an address you control, so infected machines that try to reach them show up in your logs.`,
         ] },
@@ -228,7 +255,7 @@ const ch_4_3 = {
             `**Staff network:** block malware, phishing, newly registered domains, and adult categories; scan downloads; block executable downloads except from the IT software portal; TLS inspection on except for banking and health sites; log everything.`,
             `**Guest network:** DNS filtering blocks malware, phishing, and adult categories; no TLS inspection (guests' devices don't trust Brightwater's CA, and inspecting them would be a privacy problem); bandwidth limits.`,
           ] },
-          { type: 'p', text: `Both policies are written down and shown in the guest Wi-Fi terms and the staff acceptable-use policy, so filtering is never a surprise.` },
+          { type: 'p', text: `Both policies are written down and shown in the guest Wi-Fi terms and the staff acceptable use policy (AUP: the rules staff sign for using company systems), so filtering is never a surprise.` },
         ] },
         { type: 'recap', items: [
           `URL filtering decides by destination (categories, reputation, lists); content filtering decides by what's inside (file types, malware, sensitive data).`,
@@ -243,7 +270,7 @@ const ch_4_3 = {
       blocks: [
         { type: 'p', text: `A **[[security-zone|security zone]]** is a group of networks with the same level of trust, and firewalls are configured by zone: each pair of zones has a policy, and the default between zones is deny (traffic within one zone is often allowed by default). The objective names two ideas.` },
         { type: 'p', text: `**Trusted vs untrusted.** A **trusted** zone holds systems you manage and control: staff PCs, servers, management. An **untrusted** zone holds anything you don't control: the internet above all, but also guest Wi-Fi and BYOD. Traffic from untrusted to trusted is denied unless a rule allows it; traffic from trusted to untrusted is usually allowed outbound (through filtering) with replies let back in by the stateful firewall. Zero trust (chapter 1.8) adds that even "trusted" zones shouldn't be trusted blindly, but the zone model is still how firewalls are built.` },
-        { type: 'p', text: `**The [[screened-subnet|screened subnet]]** (still widely called a **DMZ**, demilitarised zone) is a zone **between** the internet and the inside network for servers the public must reach: the booking web site, a public mail relay, a VPN portal. The logic, step by step:` },
+        { type: 'p', text: `**The [[screened-subnet|screened subnet]]** (still widely called a **DMZ**, demilitarised zone, and sometimes a perimeter network) is a zone **between** the internet and the inside network for servers the public must reach: the booking web site, a public mail relay, a VPN portal. The logic, step by step:` },
         { type: 'steps', items: [
           `Public servers must accept connections from the internet, so they're the systems most likely to be attacked and compromised.`,
           `If one sat on the inside network, a compromised server would be an attacker's foothold next to the records server.`,
@@ -302,6 +329,7 @@ const ch_4_3 = {
           `**ACL vs URL filtering:** addresses and ports vs web destinations by name and category.`,
           `**URL filtering vs content filtering:** where the traffic is going vs what it contains.`,
           `**Screened subnet vs guest network:** a zone for your public servers vs a zone for untrusted visitors: the DMZ accepts inbound connections from the internet to your servers; the guest zone allows visitors only outbound browsing.`,
+          `**Trusted zone vs a DHCP snooping trusted port:** a zone is a part of the network with a security level; a snooping trusted port is a single switch port allowed to send DHCP server replies. Same word, different things.`,
           `**Standard vs extended ACL:** source only (near the destination) vs the full five-tuple: protocol, source and destination address, source and destination port (near the source).`,
         ] },
         { type: 'drill', title: 'Apply the control', question: {
@@ -358,7 +386,7 @@ const ch_4_3 = {
   cheatSheet: { head: ['Control', 'What it is', 'Key facts', 'Confused with'], rows: [
     ['Device hardening', 'Shrinking the attack surface', 'Unused ports/services off, defaults changed, patch, encrypt management', 'Patching alone'],
     ['Port security', 'Limit MACs per switch port', 'Max + sticky; protect / restrict / shutdown (err-disabled)', 'MAC filtering'],
-    ['802.1X', 'Port-based login', 'Supplicant, authenticator, RADIUS server; EAPOL; VLAN assignment; MAB fallback', 'Port security'],
+    ['802.1X', 'Port-based login', 'Supplicant, authenticator, RADIUS server; EAPoL; VLAN assignment; MAB fallback', 'Port security'],
     ['MAC filtering', 'Allow/block list of MACs', 'Visible, spoofable, randomised MACs; weak', 'Authentication'],
     ['Key management', 'Lifecycle of secrets', 'Generate, distribute, store (vault/HSM/KMS/TPM), rotate, revoke, destroy', 'Encryption itself'],
     ['ACL', 'Ordered permit/deny rules', 'Top-down, first match, implicit deny; standard near destination, extended near source', 'URL filtering'],

@@ -96,7 +96,7 @@ const ch_4_1 = {
         { type: 'p', text: `Asymmetric encryption has one big weakness. When your browser receives a public key that claims to belong to brightwater.example, how does it know an attacker didn't swap in their own? The answer is a **[[digital-certificate|digital certificate]]**: a small file that binds a public key to a name, signed by someone the browser already trusts.` },
         { type: 'p', text: `**What a certificate contains:**` },
         { type: 'list', items: [
-          `The **subject**: who it belongs to (for a website, its DNS names, such as booking.brightwater.example).`,
+          `The **subject**: who it belongs to (for a website, its fully qualified domain names (FQDNs), such as booking.brightwater.example).`,
           `The subject's **public key**.`,
           `The **issuer**: the certificate authority that vouched for it.`,
           `**Valid from / to** dates (public website certificates are now limited to about 200 days, and that limit keeps shrinking).`,
@@ -286,7 +286,7 @@ const ch_4_1 = {
         ] },
         { type: 'p', text: `**Physical security.** Every network control assumes nobody can simply pick up the equipment. Someone with a console cable and five minutes can reset a switch's passwords (chapter 2.4's password recovery); someone who walks out with a backup drive has your data at rest. The objective names two controls:` },
         { type: 'table', title: 'Physical controls', head: ['Control', 'Types', 'What it does well', 'Watch out for'], rows: [
-          ['**Locks**', 'Key locks, keypad/PIN, badge (smart card) readers, biometric readers; locking rack cabinets; cable locks for laptops', 'Prevent access; badge systems also log who opened which door and when', 'Shared PINs, propped doors, keys never collected from leavers'],
+          ['**Locks**', 'Key locks, keypad/PIN, badge readers (RFID proximity cards or smart cards), biometric readers; locking rack cabinets; cable locks for laptops', 'Prevent access; badge systems also log who opened which door and when', 'Shared PINs, propped doors, keys never collected from leavers'],
           ['**Cameras**', 'Fixed and pan-tilt-zoom IP cameras, recorded to a network video recorder (NVR)', 'Deter, and give evidence of who did what afterwards', 'They record, they don\'t stop anyone; blind spots; the cameras are network devices that need their own segment'],
         ] },
         { type: 'p', text: `**Layers work together.** At Brightwater the MDF is behind a badge door (logged), the rack cabinet is locked with keys held by IT only, and a camera covers the door. A thief would have to defeat all three, and the camera would show them doing it. One classic trick beats locks entirely: **tailgating**, following an authorised person through a door before it closes (chapter 4.2 covers it with the other social engineering attacks).` },
@@ -331,7 +331,7 @@ const ch_4_1 = {
       id: 'compliance',
       heading: 'Audits and regulatory compliance',
       blocks: [
-        { type: 'p', text: `Some security rules aren't optional. Laws and industry standards require certain controls, and **audits** check that you really have them. The objective names three items.` },
+        { type: 'p', text: `Some security rules aren't optional. Laws and industry standards require certain controls, and **audits** check that you really have them. The objective names three items. (Auditors and contractors who see this information usually sign a non-disclosure agreement, or NDA, first.)` },
         { type: 'p', text: `**[[pci-dss|PCI DSS]] (Payment Card Industry Data Security Standard)** applies to anyone who stores, processes, or sends payment card data. It's set by the card companies (not a government), and enforced through contracts with the bank that handles your card payments. Its requirements cover, among others: firewalls around card data, no vendor default passwords, encrypting card data in transit and at rest, access on a need-to-know basis with unique IDs and MFA, logging and monitoring, regular vulnerability scans, and a written security policy.` },
         { type: 'p', text: `**Network design shrinks PCI DSS.** Every system that can reach card data, or can affect its security (such as the directory or jump box that manages those systems), is "in scope" and must meet every requirement. If Brightwater's card terminals sit on the staff VLAN, every staff PC is in scope. Put the terminals in their own segment with strict rules (the next page), and only that segment (plus whatever manages it) is in scope: a far smaller audit. The assessor will test that the segmentation really holds.` },
         { type: 'p', text: `**[[gdpr|GDPR]] (General Data Protection Regulation)** is a European Union law protecting **personal data** of people in the EU: anything that identifies a person, such as names, emails, IP addresses, and health details. It applies to organisations based in the EU, and to organisations anywhere that offer goods or services to people in the EU or monitor their behaviour. Key points:` },
@@ -369,7 +369,7 @@ const ch_4_1 = {
           ['**[[iot|IoT and IIoT]]**', 'Internet of Things: cameras, smart TVs, thermostats, badge readers. Industrial IoT: sensors and controllers in factories and buildings', 'Weak or default passwords, rarely patched, often talk to the vendor\'s cloud', 'May reach only its own controller or recorder (and the vendor cloud if needed); nothing else'],
           ['**[[ics-scada|SCADA, ICS, OT]]**', 'Operational technology: systems that control physical things. ICS = industrial control systems; SCADA = supervisory control and data acquisition, which monitors and controls spread-out sites (power, water, pipelines)', 'Built for reliability, not security; can\'t be patched or restarted easily; a fault can hurt people or equipment', 'Strictly separated from IT, often by a firewall and a buffer zone (a separate in-between network, like a DMZ); changes only through approved paths'],
           ['**Guest**', 'Visitors\' phones and laptops', 'Unknown devices with unknown malware', 'Internet only; client isolation; no internal addresses (chapter 2.3)'],
-          ['**[[byod|BYOD]]**', 'Bring your own device: staff using personal phones and laptops for work', 'The organisation doesn\'t control patches, antivirus, or who else uses the device', 'Its own SSID/VLAN; access to email and a few apps through a portal or MDM; not to servers directly'],
+          ['**[[byod|BYOD]]**', 'Bring your own device: staff using personal phones and laptops for work', 'The organisation doesn\'t control patches, antivirus, or who else uses the device', 'Its own SSID/VLAN; access to email and a few apps through a portal or MDM; not to servers directly; staff sign an acceptable use policy (AUP) and enrol in MDM'],
         ] },
         { type: 'p', text: `**How a rule set is built, step by step:**` },
         { type: 'steps', items: [

@@ -10,7 +10,7 @@ import { showToast } from '@/components/Toast'
 const CARD = { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '22px 24px', marginBottom: '18px' }
 const H3 = { color: 'var(--text-primary)', fontSize: '18px', fontWeight: '700', margin: '0 0 8px' }
 const BODY = { color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.65, margin: '0 0 14px' }
-const PRIMARY = { backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '11px 22px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }
+const PRIMARY = { backgroundColor: 'var(--accent-blue)', color: 'var(--on-accent)', border: 'none', borderRadius: '8px', padding: '11px 22px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }
 const GHOST = { backgroundColor: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }
 const LINK_BTN = { background: 'none', border: 'none', padding: 0, color: 'var(--accent-blue)', fontSize: '14px', fontWeight: '600', cursor: 'pointer', textAlign: 'left' }
 

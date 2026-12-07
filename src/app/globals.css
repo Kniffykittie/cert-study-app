@@ -16,6 +16,9 @@
   --warning: #F1C40F;
   --warning-border: #7B6000;
   --ws-overview: #2DD4BF;
+  --on-accent: #0B0B0F;
+  --error-text: #FF6B6B;
+  --purple-text: #B48AE6;
 }
 
 /* Theme presets — override chrome + accents only; semantic colors
@@ -25,6 +28,7 @@
    complementary/harmonious dark hue, never a darkened version of the accent
    itself (that reads muddy). Charcoal is used where a complement would fight. */
 :root[data-theme="midnight"] {
+  --purple-text: var(--accent-purple);
   --background: #0A0F1A;   /* cool navy — analogous to sky-blue accent */
   --surface: #131B2E;
   --border: #24304A;
@@ -34,6 +38,7 @@
   --text-secondary: #8496B0;
 }
 :root[data-theme="amethyst"] {
+  --purple-text: var(--accent-purple);
   --background: #0E0D15;   /* cool neutral charcoal, faint blue lean */
   --surface: #191722;
   --border: #2B2836;
@@ -43,6 +48,7 @@
   --text-secondary: #948CA6;
 }
 :root[data-theme="slate"] {
+  --purple-text: var(--accent-purple);
   --background: #10141A;   /* neutral graphite */
   --surface: #1B222C;
   --border: #2C3644;
@@ -52,6 +58,7 @@
   --text-secondary: #94A3B8;
 }
 :root[data-theme="rosegold"] {
+  --purple-text: var(--accent-purple);
   --background: #0E1512;   /* very dark desaturated green — luxe rose-gold-on-green */
   --surface: #18211D;
   --border: #29342E;
@@ -61,6 +68,7 @@
   --text-secondary: #A99A92;
 }
 :root[data-theme="acid"] {
+  --purple-text: var(--accent-purple);
   --background: #0C0E10;   /* neutral graphite — lime's complement (magenta) would fight */
   --surface: #16191C;
   --border: #262A2F;
@@ -70,6 +78,7 @@
   --text-secondary: #8D9A83;
 }
 :root[data-theme="sunshine"] {
+  --purple-text: var(--accent-purple);
   --background: #0D1020;   /* deep indigo-navy — yellow's complement, the showcase pairing */
   --surface: #171B2E;
   --border: #2A3047;
@@ -79,6 +88,7 @@
   --text-secondary: #9198AE;
 }
 :root[data-theme="bubblegum"] {
+  --purple-text: var(--accent-purple);
   --background: #0E0D12;   /* cool graphite — pink+green would be too loud */
   --surface: #1A1820;
   --border: #2C2834;

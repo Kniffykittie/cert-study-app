@@ -78,7 +78,7 @@ const ch_1_2 = {
         { type: 'drill', title: 'Try it: router or switch?', question: { q: 'Brightwater is adding a second floor with 20 new computers that will be on the same network as the first floor. What should Dana add?', options: { A: 'A router, because there are new computers', B: 'A switch, connected to the existing switch', C: 'A hub, because it is cheaper', D: 'A second internet connection' }, answer: 'B', explain: { A: 'A router joins different networks. These computers join the same network, so no routing is needed.', B: 'Correct. More devices on the same network means more switch ports. Linking a new switch to the existing one extends the network.', C: 'Hubs repeat every signal out every port and share one collision domain. They are obsolete; switches replaced them.', D: 'More internet capacity doesn\'t give the new computers anywhere to plug in.' } } },
         { type: 'recap', items: [
           `Switches connect devices within one network by MAC address; routers connect different networks by IP address.`,
-          `A home "router" is really a router, switch, access point, and firewall in one box. Businesses usually buy them separately.`,
+          `A home "router" is really a router, switch, access point, basic firewall, and often a modem in one box. Businesses usually buy them separately.`,
           `Virtual switches connect VMs inside a host; virtual routers route for VMs and cloud networks.`,
         ] },
       ],
@@ -98,7 +98,7 @@ const ch_1_2 = {
         { type: 'p', text: `Each rule ends with an action: **allow** or **deny**. At the end of most rule lists sits a rule you don't see: deny everything else. It's called the [[implicit-deny|implicit deny]]. So traffic coming in from the internet gets through only if a rule explicitly allows it. (Outbound is often different: many firewalls, including most home routers, allow all outgoing traffic by default.)` },
         { type: 'table', title: 'Brightwater\'s firewall rules for traffic coming in from the internet', head: ['#', 'Source', 'Destination', 'Protocol / port', 'Action'], rows: [
           ['1', 'Any', 'Clinic web server', 'TCP 443 (HTTPS)', 'Allow'],
-          ['2', 'Any', 'Clinic VPN gateway (the entry point for encrypted remote connections; page 10)', 'UDP 500 and 4500 (IPsec VPN; chapter 1.4 covers the details)', 'Allow'],
+          ['2', 'Any', 'Clinic VPN gateway (the entry point for encrypted remote connections; page 10)', 'UDP 500 and 4500, plus IP protocol 50 (ESP) (IPsec VPN; chapter 1.4 explains why all three)', 'Allow'],
           ['3', 'Any', 'Records server', 'Any', 'Deny'],
           ['(implicit)', 'Any', 'Any', 'Any', 'Deny'],
         ] },
@@ -124,7 +124,7 @@ const ch_1_2 = {
         ] },
         { type: 'p', text: `Almost every modern firewall is stateful. Two more kinds look deeper:` },
         { type: 'list', items: [
-          `A [[ngfw|next-generation firewall (NGFW)]] identifies the actual application and user, not just the port. It can allow web browsing but block one game, even though both use TCP 443. It often includes the intrusion prevention you'll meet on the next page.`,
+          `A [[ngfw|next-generation firewall (NGFW)]] identifies the actual application and user, not just the port. It can allow web browsing but block one game, even though both use TCP 443. It often includes the intrusion prevention you'll meet on the next page. Small offices often buy a **UTM (unified threat management)** appliance instead: one box that combines a firewall, intrusion prevention, VPN, web filtering, and anti-malware.`,
           `A [[waf|web application firewall (WAF)]] protects one web application by inspecting the web requests themselves for attacks, for example a request that hides database commands in a search box (called SQL injection), which a port-based firewall would wave through on 443.`,
         ] },
         { type: 'p', text: `**Physical, virtual, and host-based.** A physical firewall guards the edge of a building's network. A virtual firewall runs as a VM to guard traffic in a data center or cloud, including traffic between VMs that never leaves one host. A **host-based** firewall is software on a single computer, such as the firewall built into Windows, and protects only that computer.` },
@@ -200,11 +200,11 @@ const ch_1_2 = {
           ['A regular asking for "their" waiter', 'Session persistence'],
           ['Where it breaks', 'The host seats a whole party once. A load balancer makes the choice for every new connection, thousands of times a second'],
         ] },
-        { type: 'p', text: `**Layer 4 or layer 7.** A layer 4 load balancer chooses using only IP addresses and port numbers. It's fast and simple. A layer 7 load balancer reads the request itself, so it can send requests for /video to the video servers and /checkout to the payment servers. (That's the path: the part of a web address after the site name, as in book.brightwater.example/checkout.) To read the request, a layer 7 load balancer must decrypt it, so it usually does the encryption work for the servers too. That's called TLS offloading, and it means each server has less work to do.` },
+        { type: 'p', text: `**Layer 4 or layer 7.** A layer 4 load balancer chooses using only IP addresses and port numbers. It's fast and simple. A layer 7 load balancer reads the request itself, so it can send requests for /video to the video servers and /checkout to the payment servers. (That's the path: the part of a web address after the site name, as in booking.brightwater.example/checkout.) To read the request, a layer 7 load balancer must decrypt it, so it usually does the encryption work for the servers too. That's called TLS offloading, and it means each server has less work to do.` },
         { type: 'note', text: `The load balancer itself could become the new single point of failure. That's why they're almost always deployed in pairs: if the active one fails, its partner takes over the same virtual IP address. (Chapter 3.3 covers active-active and active-passive designs.)` },
         { type: 'p', text: `**Physical and virtual.** Large sites use physical load balancers, sometimes called application delivery controllers. Most businesses now use a virtual load balancer or the load-balancing service their cloud provider sells.` },
         { type: 'example', title: 'A server dies at 9:00 a.m.', blocks: [
-          { type: 'p', text: `Brightwater's booking site runs on two web servers behind a load balancer at the address book.brightwater.example.` },
+          { type: 'p', text: `Brightwater's booking site runs on two web servers behind a load balancer at the address booking.brightwater.example.` },
           { type: 'steps', items: [
             `At 8:59, traffic is spread across both servers.`,
             `At 9:00, server 2 crashes. Its next health check, a few seconds later, gets no answer.`,
@@ -223,7 +223,7 @@ const ch_1_2 = {
       id: 'proxy',
       heading: 'Proxies: a middleman for requests',
       blocks: [
-        { type: 'p', text: `**What it is.** A [[proxy|proxy server]] makes requests on behalf of someone else. Instead of talking directly to each other, the two sides each talk to the proxy. The proxy receives a request, decides whether to allow it, makes its own new request to the real destination, gets the answer, and passes it back. That's two separate connections, one on each side of the proxy, and the proxy sees the requests in between. One catch: with encrypted (HTTPS) traffic, a proxy can see only which site is being visited, not the pages themselves, unless the organization sets it up to decrypt and re-encrypt the traffic. That needs a special certificate installed on every staff computer, so the computers trust the proxy.` },
+        { type: 'p', text: `**What it is.** A [[proxy|proxy server]] makes requests on behalf of someone else. Instead of talking directly to each other, the two sides each talk to the proxy. The proxy receives a request, decides whether to allow it, makes its own new request to the real destination, gets the answer, and passes it back. That's two separate connections, one on each side of the proxy, and the proxy sees the requests in between. One catch: with encrypted (HTTPS) traffic, a proxy can see only which site is being visited, not the pages themselves, unless the organization sets it up to decrypt and re-encrypt the traffic. That needs a special certificate (a digital ID that proves who a server is; chapter 4.1 explains them) installed on every staff computer, so the computers trust the proxy. Like the other appliances, a proxy can be a physical box, a virtual machine, or a cloud service (the secure web gateway in chapter 1.8).` },
         { type: 'p', text: `Because it handles the actual requests (the web pages, not just the packets), a proxy works at layer 7. Proxies come in two directions, and the exam expects you to tell them apart.` },
         { type: 'p', text: `**Forward proxy: in front of the users.** Staff computers send their web requests to the forward proxy, and it fetches pages from the internet for them. Organizations use one to:` },
         { type: 'list', items: [
@@ -252,7 +252,7 @@ const ch_1_2 = {
         { type: 'example', title: 'One clinic, both kinds', blocks: [
           { type: 'steps', items: [
             `Staff computers browse through a **forward proxy** that blocks known malware sites and caches the veterinary drug database's large daily download.`,
-            `The booking site's two web servers sit behind a **reverse proxy**. Customers connect to book.brightwater.example, which is the proxy, and never learn the servers' addresses. It's the same box as the load balancer on page 5: many products do both jobs.`,
+            `The booking site's two web servers sit behind a **reverse proxy**. Customers connect to booking.brightwater.example, which is the proxy, and never learn the servers' addresses. It's the same box as the load balancer on page 5: many products do both jobs.`,
           ] },
         ] },
         { type: 'recap', items: [
@@ -296,6 +296,7 @@ const ch_1_2 = {
             `The cloud provider hosting the booking site runs thousands of VMs, and each VM's disk must be fast and must be able to move between hosts. Because each disk lives on the SAN rather than inside one host, any host can pick up the VM. That's servers needing disk-like storage on a dedicated network: a **SAN**.`,
           ] },
         ] },
+        { type: 'p', text: `**Physical or virtual.** Storage comes in both forms too: a NAS can be a dedicated box or NAS software in a virtual machine, a "virtual SAN" (software-defined storage) pools the disks inside the hypervisor hosts, and cloud providers sell file (NAS-like) and block (SAN-like) storage as services.` },
         { type: 'recap', items: [
           `File-level storage hands out named files; block-level storage hands out raw blocks that the server formats itself.`,
           `A NAS is a file-sharing appliance on the normal LAN, reached with SMB or NFS.`,
@@ -307,9 +308,9 @@ const ch_1_2 = {
       id: 'wireless',
       heading: 'Wireless: access points and controllers',
       blocks: [
-        { type: 'p', text: `**The access point.** A wireless [[ap|access point (AP)]] has a radio on one side and an Ethernet port on the other. It takes frames from wireless devices and puts them onto the wired network, and the other way round. Passing frames between two kinds of network at layer 2 like this is called **bridging**. It's a layer 2 job, like a switch's: the AP doesn't route, so it doesn't create a new network. A laptop that joins through an AP lands on whichever network (VLAN) that wireless network is assigned to, often the same one the wired PCs use, with an IP address from the same range. A guest Wi-Fi network is usually assigned to a separate VLAN, so guests can't reach staff computers.` },
+        { type: 'p', text: `**The access point.** A wireless [[ap|access point (AP, also written WAP)]] has a radio on one side and an Ethernet port on the other. It takes frames from wireless devices and puts them onto the wired network, and the other way round. Passing frames between two kinds of network at layer 2 like this is called **bridging**. It's a layer 2 job, like a switch's: the AP doesn't route, so it doesn't create a new network. A laptop that joins through an AP lands on whichever network (VLAN) that wireless network is assigned to, often the same one the wired PCs use, with an IP address from the same range. A guest Wi-Fi network is usually assigned to a separate VLAN, so guests can't reach staff computers.` },
         { type: 'p', text: `Each wireless network has a name, its [[ssid|SSID (service set identifier)]]: the name you pick from the list on your phone. One AP covers a limited area (roughly a few rooms, depending on walls), so a building needs several. When all the APs broadcast the same SSID with the same security settings, a phone walking down the corridor can switch from one AP to the next without dropping its connection. That's called [[roaming|roaming]].` },
-        { type: 'p', text: `**The management problem.** Picture 60 APs across a hospital. Each needs the same SSIDs and security settings. Neighboring APs must use different radio channels so they don't drown each other out. (A channel is a slice of the radio band, like a lane on a road: two nearby APs in the same lane talk over each other.) and each AP's power must be set so the coverage overlaps a little but not too much. Configuring all of that by logging into 60 APs one at a time is slow, and mistakes are inevitable.` },
+        { type: 'p', text: `**The management problem.** Picture 60 APs across a hospital. Each needs the same SSIDs and security settings. Neighboring APs must use different radio channels so they don't drown each other out. (A channel is a slice of the radio band, like a lane on a road: two nearby APs in the same lane talk over each other.) Each AP's power must be set so the coverage overlaps a little but not too much. Configuring all of that by logging into 60 APs one at a time is slow, and mistakes are inevitable.` },
         { type: 'p', text: `**The controller.** A [[wlc|wireless LAN controller (WLC)]] manages many APs from one place:` },
         { type: 'list', items: [
           `**Pushes one configuration** (SSIDs, passwords, security) to every AP, so they always match.`,
@@ -417,14 +418,14 @@ const ch_1_2 = {
         { type: 'p', text: `**The problem.** When a link has more traffic than it can carry, packets queue up and wait, and when the queue overflows, some are thrown away. For a big download, that's fine: it takes a bit longer, and the lost pieces are resent. For a phone call over the network, it's terrible. Three measurements explain why:` },
         { type: 'list', items: [
           `[[latency|Latency]]: how long a packet takes to arrive. Over about 150 ms one way, people on a call start talking over each other.`,
-          `[[jitter|Jitter]]: how much the latency varies from packet to packet. Voice packets arriving unevenly make speech choppy.`,
-          `**Packet loss**: packets that never arrive. Resending a lost bit of voice is pointless; by then, the moment has passed, so the audio just drops out.`,
+          `[[jitter|Jitter]]: how much the latency varies from packet to packet. Voice packets arriving unevenly make speech choppy; voice needs it under about 30 ms.`,
+          `**Packet loss**: packets that never arrive. Resending a lost bit of voice is pointless; by then, the moment has passed, so the audio just drops out. Voice needs loss under about 1%.`,
         ] },
         { type: 'p', text: `**What it is.** [[qos|Quality of service (QoS)]] is a set of tools that treats different kinds of traffic differently when the network is busy. The goal: keep latency, jitter, and loss low for the traffic that needs it (voice, video calls, payment terminals), and let traffic that can wait (backups, updates) take whatever's left.` },
         { type: 'p', text: `**How it works.** Four steps, usually configured on switches, routers, and firewalls:` },
         { type: 'steps', items: [
           `**Classify:** recognize what each packet is, by its port numbers, its addresses, or the application.`,
-          `**Mark:** label it, so the next devices along the path don't have to classify it again. At layer 3, the label is the [[dscp|DSCP]] value in the IP header; voice is commonly marked EF ("expedited forwarding"). At layer 2, it's a priority value in the VLAN tag.`,
+          `**Mark:** label it, so the next devices along the path don't have to classify it again. At layer 3, the label is the [[dscp|DSCP]] value in the IP header; voice is commonly marked EF ("expedited forwarding", value 46). At layer 2, it's the CoS (class of service) value, 0–7, in the VLAN tag; voice is CoS 5.`,
           `**Queue:** when the link is busy, put voice in a priority queue that's always sent first, give video a guaranteed share, and let everything else share the rest.`,
           `**Shape or police:** limit how much bandwidth some traffic can use. Shaping holds the excess back and sends it a little later, which suits traffic you'd rather delay than lose, like backups. Policing drops or re-marks the excess; it's how internet providers enforce the speed you paid for.`,
         ] },
@@ -451,7 +452,7 @@ const ch_1_2 = {
         { type: 'recap', items: [
           `Voice and video need low latency, low jitter, and low packet loss; downloads and backups can wait.`,
           `QoS classifies traffic, marks it (DSCP), queues it by priority, and shapes or polices the rest.`,
-          `QoS only matters when a link is congested, and it shares bandwidth out; it doesn't add any.`,
+          `QoS priority queuing only matters when a link is congested (shaping and policing limits apply all the time), and it shares bandwidth out; it doesn't add any.`,
         ] },
       ],
     },
@@ -473,7 +474,7 @@ const ch_1_2 = {
           ] },
           { type: 'p', text: `This is a clue, not proof: the starting value can be changed. But it's a quick, handy guess during troubleshooting.` },
         ] },
-        { type: 'p', text: `**2. DNS TTL: a limit on time.** When you look up a name like book.brightwater.example, your computer and the DNS servers along the way remember (cache) the answer so they don't ask again for every click. Each DNS record carries a TTL in **seconds**: how long others may keep the answer before asking again. A TTL of 3600 means "trust this answer for one hour".` },
+        { type: 'p', text: `**2. DNS TTL: a limit on time.** When you look up a name like booking.brightwater.example, your computer and the DNS servers along the way remember (cache) the answer so they don't ask again for every click. Each DNS record carries a TTL in **seconds**: how long others may keep the answer before asking again. A TTL of 3600 means "trust this answer for one hour".` },
         { type: 'list', items: [
           `**Long TTL:** fewer lookups and faster browsing, but if the address changes, people keep using the old one until their cached copy expires.`,
           `**Short TTL:** changes take effect quickly, but every computer has to ask more often.`,
@@ -588,7 +589,7 @@ const ch_1_2 = {
     'Forward and reverse proxies are named for who they serve: forward = inside users going out; reverse = servers receiving visitors.',
     'A CDN is not a load balancer. A load balancer shares visitors across servers in one place; a CDN copies content to many places near users.',
     'An access point doesn\'t route, so it creates no new network. Wireless clients land on the VLAN their SSID is assigned to, often the same one as the wired PCs (guest Wi-Fi is usually separate).',
-    'QoS doesn\'t add bandwidth; it only decides who waits when a link is congested, and it does nothing on an idle link.',
+    'QoS doesn\'t add bandwidth. Its priority queuing only decides who waits when a link is congested; shaping and policing limits, if configured, apply all the time.',
     'A stateful firewall lets replies to allowed connections through automatically; you don\'t need an inbound rule for traffic that started inside.',
   ],
   keyTerms: ['appliance', 'virtual-appliance', 'hypervisor', 'firewall', 'stateful', 'implicit-deny', 'ids', 'ips', 'port-mirroring', 'load-balancer', 'vip', 'proxy', 'reverse-proxy', 'nas', 'san', 'block-storage', 'wlc', 'cdn', 'vpn', 'qos', 'jitter', 'ttl'],

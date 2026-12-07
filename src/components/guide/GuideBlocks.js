@@ -81,7 +81,7 @@ function Drill({ b }) {
       {revealed && <p role="status" style={{ color: correct ? 'var(--success)' : 'var(--warning)', fontSize: '15px', fontWeight: '700', margin: '12px 0 0' }}>{correct ? '✓ All correct' : '✗ Not quite. Check the explanation above.'}</p>}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
         {!revealed
-          ? <button onClick={() => setRevealed(true)} disabled={!ready} style={{ backgroundColor: 'var(--accent-blue)', color: '#E8E8E8', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '14px', fontWeight: '600', cursor: ready ? 'pointer' : 'not-allowed', opacity: ready ? 1 : 0.5 }}>Check</button>
+          ? <button onClick={() => setRevealed(true)} disabled={!ready} style={{ backgroundColor: 'var(--accent-blue)', color: 'var(--on-accent)', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '14px', fontWeight: '600', cursor: ready ? 'pointer' : 'not-allowed', opacity: ready ? 1 : 0.5 }}>Check</button>
           : <button onClick={() => { setAnswer(null); setRevealed(false); setAttempt(a => a + 1) }} style={{ backgroundColor: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Try again</button>}
       </div>
     </Callout>

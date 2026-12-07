@@ -255,6 +255,42 @@ export const CHECKS = {
   ],
   ipv6: [
     {
+      q: 'A host uses EUI-64 with the MAC address 3c:52:82:1a:9f:07. What is its interface ID?',
+      options: { A: '3c52:82ff:fe1a:9f07', B: '3e52:82ff:fe1a:9f07', C: '3e52:82fe:ff1a:9f07', D: '3c52:821a:fffe:9f07' },
+      answer: 'B',
+      explain: {
+        A: 'The seventh bit must be flipped: 3c (0011 1100) becomes 3e (0011 1110).',
+        B: 'Correct. Split the MAC, insert ff:fe in the middle, and flip the bit worth 2 in the first byte: 3c → 3e.',
+        C: 'The inserted bytes are ff then fe, in that order.',
+        D: 'ff:fe goes in the middle of the MAC, after the first three bytes.',
+      },
+      page: 'ipv6',
+    },
+    {
+      q: 'Which of these is a valid IPv6 address?',
+      options: { A: '2001:db8::1::5', B: '2001:db8:12345::1', C: '2001:db8:0:0:1::1', D: 'fe80::g1' },
+      answer: 'C',
+      explain: {
+        A: ':: may appear only once.',
+        B: 'A group holds at most four hex digits.',
+        C: 'Correct. Six groups are written, so the :: stands for two zero groups; everything else is legal.',
+        D: 'g is not a hex digit.',
+      },
+      page: 'ipv6',
+    },
+    {
+      q: 'A small site is given 2001:db8:44:ab00::/56. How many /64 subnets can it make?',
+      options: { A: '256', B: '65,536', C: '16', D: '64' },
+      answer: 'A',
+      explain: {
+        A: 'Correct. 2^(64 − 56) = 2^8 = 256.',
+        B: '65,536 is the number of /64s in a /48.',
+        C: '16 is the number of /64s in a /60.',
+        D: 'The count is 2^(64 − prefix), not the prefix itself.',
+      },
+      page: 'ipv6',
+    },
+    {
       q: 'What is the shortest form of 2001:0db8:0000:0000:0000:0000:0000:0010?',
       options: { A: '2001:db8::1', B: '2001:db8:0::10', C: '2001:db8::10', D: '2001:db8::0010' },
       answer: 'C',
@@ -584,5 +620,41 @@ export const QUIZ = [
       D: 'SLAAC is how hosts build IPv6 addresses.',
     },
     page: 'ipv6-transition',
+  },
+  {
+    q: 'What is the full (expanded) form of 2001:db8::a:0:5?',
+    options: { A: '2001:0db8:0000:000a:0000:0000:0000:0005', B: '2001:0db8:0000:0000:0000:000a:0000:0005', C: '2001:0db8:000a:0000:0005:0000:0000:0000', D: '2001:0db8:0000:0000:000a:0000:0000:0005' },
+    answer: 'B',
+    explain: {
+      A: 'The zeros from :: go where the :: is, before a:0:5, not after a.',
+      B: 'Correct. Five groups are written, so :: stands for three zero groups, placed between db8 and a.',
+      C: 'The :: sits between db8 and a, so the zeros go there, not at the end.',
+      D: 'That puts only two zero groups at the :: and adds an extra zero group between a and 5.',
+    },
+    page: 'ipv6',
+  },
+  {
+    q: 'Which IPv6 delivery method is NOT available?',
+    options: { A: 'Unicast', B: 'Multicast', C: 'Anycast', D: 'Broadcast' },
+    answer: 'D',
+    explain: {
+      A: 'Unicast (one sender to one receiver) is the normal IPv6 delivery.',
+      B: 'Multicast replaces broadcast in IPv6; NDP uses it.',
+      C: 'Anycast assigns one address to several devices; the nearest answers.',
+      D: 'Correct. IPv6 has no broadcast; multicast does those jobs.',
+    },
+    page: 'ipv6',
+  },
+  {
+    q: 'Which address is a link-local address?',
+    options: { A: 'fd12:3456::1', B: 'ff02::1', C: 'fe90::1', D: '2001:db8::fe80' },
+    answer: 'C',
+    explain: {
+      A: 'fd00::/8 is unique local (private), not link-local.',
+      B: 'ff02::1 is the all-nodes multicast group.',
+      C: 'Correct. fe80::/10 covers fe80 through febf, so fe90::1 is inside it (in practice hosts use fe80::/64).',
+      D: 'This is a documentation (global-style) address; fe80 here is just its last group.',
+    },
+    page: 'ipv6',
   },
 ]

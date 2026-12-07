@@ -21,7 +21,7 @@ const ch_3_3 = {
           ['Malicious', 'Ransomware encrypts the servers; an attacker wipes the configuration of every switch'],
         ] },
         { type: 'p', text: `(**Ransomware** is malicious software that encrypts an organisation's files so they can't be read, then demands payment for the key.)` },
-        { type: 'p', text: `**[[disaster-recovery|Disaster recovery (DR)]]** is the plan and the technology for getting IT systems and data back after such an event. It sits inside a bigger idea, **[[business-continuity|business continuity]]**: keeping the whole organisation working, including people, buildings, paper processes, and suppliers. At Brightwater, business continuity says how the vets keep seeing animals during an outage (paper forms, phones); disaster recovery says how the network and the records server come back.` },
+        { type: 'p', text: `**[[disaster-recovery|Disaster recovery (DR)]]** is the plan and the technology for getting IT systems and data back after such an event. It sits inside a bigger idea, **[[business-continuity|business continuity]]** (the planning for it is called business continuity planning, BCP): keeping the whole organisation working, including people, buildings, paper processes, and suppliers. At Brightwater, business continuity says how the vets keep seeing animals during an outage (paper forms, phones); disaster recovery says how the network and the records server come back.` },
         { type: 'p', text: `Two related ideas are easy to mix up with DR, and the rest of the chapter uses all three:` },
         { type: 'list', items: [
           `**Backups** are copies of data and configurations. They are the raw material of recovery, but a backup nobody has ever restored is only a hope.`,
@@ -93,7 +93,7 @@ const ch_3_3 = {
           { type: 'p', text: `The same switch fails on average once every 50,000 ÷ 8,760 ≈ 5.7 years, but averages can mislead: it could fail next week. MTBF describes a large population, not a promise about one device.` },
         ] },
         { type: 'p', text: `**Two in parallel.** If two independent devices can each carry the load, the service stops only when both are down at the same moment. Step by step: (1) one device is down a fraction 1 − A of the time; for 99% that's 0.01. (2) Both are down at once 0.01 × 0.01 = 0.0001 of the time, because the failures are independent. (3) Availability = 1 − 0.0001 = 99.99%. That's the formula 1 − (1 − A)², the same arithmetic chapter 3.1 used for SLAs. It assumes the switch to the survivor is instant and that one unit can carry everything (the active-active page shows what happens when it can't). "Independent" matters: two switches on the same power circuit share a failure.` },
-        { type: 'p', text: `A second example: two IDF switches at 99.94% each give 1 − 0.0006² = 99.99996%, about 10 seconds of expected downtime a year. Try both in the calculator.` },
+        { type: 'p', text: `A second example: two IDF switches at 99.94% each give 1 − 0.0006² = 99.99996%, about 11 seconds of expected downtime a year. Try both in the calculator.` },
         { type: 'diagram', name: 'mtbf-availability' },
         { type: 'recap', items: [
           `MTBF = average running time between failures (total hours ÷ failures); it describes a population, not one device.`,
@@ -142,7 +142,7 @@ const ch_3_3 = {
         { type: 'example', title: 'Worked example: Brightwater\'s three systems', blocks: [
           { type: 'list', items: [
             `**Online booking (RTO 4 hours, RPO 15 minutes):** already runs at a cloud provider (chapter 1.3) in two regions (separate data-centre locations) with replication, which acts as a hot site.`,
-            `**Records server (RTO 8 hours, RPO 1 hour):** a warm site: a spare server and switch at the North clinic, with hourly replicated backups. On the day, the team restores the latest hourly copy onto the spare server (about 6 hours, inside the 8-hour RTO) and points staff at it.`,
+            `**Records server (RTO 8 hours, RPO 1 hour):** a warm site: a spare server and switch at the North clinic, with hourly replicated backups. On the day, the team restores the latest hourly copy onto the spare server and points staff at it. The restore now takes about 4 hours instead of 6, because the hourly copies are already at North: nothing has to cross the WAN first. That leaves time for detection and decisions inside the 8-hour RTO.`,
             `**Training room PCs (RTO 2 weeks):** no site at all; a contract with a supplier to deliver replacements, effectively a cold option.`,
           ] },
         ] },
@@ -162,7 +162,7 @@ const ch_3_3 = {
         { type: 'p', text: `The cheapest disaster is the one that never becomes an outage. **[[high-availability|High availability (HA)]]** means designing so that a single failure is absorbed automatically, usually with no one noticing. The tool is **redundancy**: two or more of anything whose failure would stop the service, each able to carry the load, with an automatic way to switch between them.` },
         { type: 'p', text: `You've already built much of this in earlier chapters. Listing it by layer shows what HA covers and where gaps remain:` },
         { type: 'table', title: 'Redundancy by layer', head: ['What fails', 'Redundancy', 'Chapter'], rows: [
-          ['Power from the building', 'UPS, generator, dual power supplies fed from separate A and B circuits', '2.4'],
+          ['Power from the building', 'UPS, generator, dual power supply units (PSUs) fed from separate A and B circuits', '2.4'],
           ['A cable or port', 'Link aggregation (several links act as one)', '2.2'],
           ['A switch-to-switch link', 'Redundant links; spanning tree unblocks the backup path it held in reserve', '2.2'],
           ['The default gateway router', 'First hop redundancy (HSRP, VRRP) with a virtual IP', '2.1'],
@@ -172,7 +172,7 @@ const ch_3_3 = {
         ] },
         { type: 'p', text: `**HA terms you'll meet:**` },
         { type: 'list', items: [
-          `**[[failover|Failover]]**: the automatic switch from a failed component to a working one, and the **failover time** it takes (under a second for link aggregation, about a second for rapid spanning tree, around 30 seconds for classic spanning tree, and about 10 seconds with HSRP's default timers: 3-second hellos, 10-second hold time, chapter 2.1).`,
+          `**[[failover|Failover]]**: the automatic switch from a failed component to a working one, and the **failover time** it takes (under a second for link aggregation, about a second for rapid spanning tree, 30 to 50 seconds for classic spanning tree, and about 10 seconds with HSRP's default timers: 3-second hellos, 10-second hold time, chapter 2.1).`,
           `**[[failback|Failback]]**: returning to the original component once it's repaired. It can be automatic (HSRP with preemption configured; it's off by default) or a planned step, which is often safer for databases.`,
           `**N+1**: one more component than the load needs, so any one can fail. Three servers where two can carry the load is N+1; a pair where either unit can carry the whole load is N+1 with N = 1. The active-active page shows what goes wrong when it can't.`,
           `**Single point of failure (SPOF, chapter 1.6)**: anything with no redundancy. HA design is largely the hunt for SPOFs, and deciding which ones are worth removing.`,
@@ -245,7 +245,7 @@ const ch_3_3 = {
           `Applications, tested by a few users before everyone is told to return.`,
         ] },
         { type: 'example', title: 'Worked example: the order against the clock', blocks: [
-          { type: 'p', text: `The MDF floods at 6 a.m.; the records RTO is 8 hours. 6:00–7:00 detect and declare. 7:00–8:00 power up the North clinic's spare switch and router and check the WAN link. 8:00–8:30 DHCP and DNS. 8:30–9:00 authentication. 9:00–13:00 restore the records database from the 5 a.m. copy. 13:00–13:30 five staff test, then everyone moves. Total 7.5 hours: inside the RTO with 30 minutes to spare. Restoring the records application first would only have produced "cannot resolve server name" and login failures.` },
+          { type: 'p', text: `The MDF floods at 6 a.m.; the records RTO is 8 hours. 6:00–7:00 detect and declare. 7:00–8:00 power up the North clinic's spare switch and router and check the WAN link. 8:00–8:30 DHCP and DNS. 8:30–9:00 authentication. 9:00–13:00 restore the records database from the 5 a.m. copy already at North (about 4 hours, as planned on the DR sites page). 13:00–13:30 five staff test, then everyone moves. Total 7.5 hours: inside the RTO with 30 minutes to spare. Restoring the records application first would only have produced "cannot resolve server name" and login failures.` },
         ] },
         { type: 'p', text: `**Communication.** The plan lists who to call (staff, management, vendors, the ISP, sometimes customers and regulators) and **how**, assuming email and the chat server may be down: phone trees (each person rings the next few on a list), personal mobile numbers, a status page hosted elsewhere. It also names who may speak to the outside world.` },
         { type: 'p', text: `**Runbooks.** Each recovery task has a step-by-step runbook written so a competent colleague, not just its author, can follow it at 3 a.m.: "restore IDF2SW: take the spare 2960, cable Gi0/1 to CoreSW Gi0/2, set the management address, copy the backup from MonitorServer, recreate the VLANs, test Floor2PC." Labs 44 and 45 write and test exactly this kind of runbook.` },
@@ -331,7 +331,7 @@ const ch_3_3 = {
           },
         } },
         { type: 'drill', title: 'Read the numbers', question: {
-          q: 'A server is backed up every night at midnight and takes 3 hours to restore. It fails at 6 p.m. The business set an RPO of 4 hours and an RTO of 6 hours. Which statement is true?',
+          q: 'A server is backed up every night at midnight and takes 3 hours to restore. It fails at 6 p.m.; the failure is detected at once and the restore starts immediately. The business set an RPO of 4 hours and an RTO of 6 hours. Which statement is true?',
           options: { A: 'Both objectives are met', B: 'The RTO is met but the RPO is not', C: 'The RPO is met but the RTO is not', D: 'Neither objective is met' },
           answer: 'B',
           explain: {

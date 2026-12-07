@@ -184,10 +184,10 @@ export const CHECKS = {
   plan: [
     {
       q: 'A technician plans to reload a switch to apply a fix. Which "potential effect" belongs in the plan?',
-      options: { A: 'The switch\'s serial number will change', B: 'Users on other switches will all need new IP addresses afterwards', C: 'Everything on that switch, PoE phones included, drops for minutes', D: 'The ISP will have to be contacted' },
+      options: { A: 'The switch keeps forwarding during the reload, so nobody notices', B: 'Users on other switches will all need new IP addresses afterwards', C: 'Everything on that switch, PoE phones included, drops for minutes', D: 'The ISP will have to be contacted' },
       answer: 'C',
       explain: {
-        A: 'A reload doesn\'t change hardware identifiers.',
+        A: 'A switch forwards nothing while it reloads; everything connected to it drops until it\'s back.',
         B: 'Other switches\' users keep their addresses.',
         C: 'Correct. A reload interrupts everything on the switch, so the plan schedules it and warns users.',
         D: 'A local switch reload doesn\'t involve the ISP.',
@@ -400,12 +400,12 @@ export const QUIZ = [
   },
   {
     q: 'Which item belongs in an escalation package?',
-    options: { A: 'The technician\'s opinion of the user', B: 'The tests already run and their results', C: 'A copy of the user\'s password', D: 'A guess at the vendor\'s release schedule' },
+    options: { A: 'Only the user\'s original description of the fault', B: 'The tests already run and their results', C: 'The device\'s admin password so the next tier can log in', D: 'A guess at the vendor\'s release schedule' },
     answer: 'B',
     explain: {
-      A: 'Opinions of users don\'t help solve the fault.',
+      A: 'The user\'s report helps, but on its own it forces the next tier to start over.',
       B: 'Correct. Tests and results stop the next person repeating work.',
-      C: 'Passwords are never shared in tickets.',
+      C: 'Credentials never go in a ticket; the next tier uses its own access.',
       D: 'Speculation about the vendor isn\'t evidence.',
     },
     page: 'test-theory',
@@ -425,13 +425,13 @@ export const QUIZ = [
   {
     q: 'Which TWO items are potential effects that a plan of action should identify?',
     type: 'multi',
-    options: { A: 'Reloading the switch drops its PoE phones', B: 'The user\'s preferred browser', C: 'A new trunk allowed list may cut off other VLANs', D: 'The colour of the patch cables' },
+    options: { A: 'Reloading the switch drops its PoE phones', B: 'Reloading the switch changes its IOS version', C: 'A new trunk allowed list may cut off other VLANs', D: 'Users on the switch will need new IP addresses' },
     answers: ['A', 'C'],
     explain: {
       A: 'Correct. A reload interrupts everything on the switch.',
-      B: 'The browser choice isn\'t a side effect of the fix.',
+      B: 'A reload boots the same image unless someone changed the boot settings.',
       C: 'Correct. Replacing an allowed list can drop every VLAN that isn\'t named.',
-      D: 'Cable colours don\'t change the effect of the fix.',
+      D: 'DHCP clients keep their leases through a short outage, so addresses don\'t change.',
     },
     page: 'plan',
   },
@@ -473,13 +473,13 @@ export const QUIZ = [
   },
   {
     q: 'Which is the best example of a preventive measure after fixing a broadcast storm caused by a looped cable?',
-    options: { A: 'Unplugging the looped cable from the wall port', B: 'Enabling BPDU guard on access ports', C: 'Rebooting the affected switch', D: 'Apologising to the users' },
+    options: { A: 'Unplugging the looped cable from the wall port', B: 'Enabling BPDU guard on access ports', C: 'Rebooting the affected switch', D: 'Adding a second uplink between the switches' },
     answer: 'B',
     explain: {
       A: 'Unplugging the cable is the fix for this occurrence.',
       B: 'Correct. BPDU guard err-disables an access port that receives a BPDU (a switch\'s spanning tree message), which stops the next accidental loop. Storm control is another option.',
       C: 'A reboot doesn\'t stop it recurring.',
-      D: 'Communication matters, but it doesn\'t prevent a repeat.',
+      D: 'A second uplink adds redundancy, but it\'s another loop for spanning tree to block; it does nothing about loops at wall ports.',
     },
     page: 'verify',
   },
@@ -569,5 +569,41 @@ export const QUIZ = [
       D: 'Hourly reloads would cause outages and hide the fault.',
     },
     page: 'changes',
+  },
+  {
+    q: 'A technician has asked users what fails, who is affected, and when it started. Following the troubleshooting method, what should the technician do NEXT?',
+    options: { A: 'Establish a theory of probable cause', B: 'Determine whether anything has changed', C: 'Escalate the problem to the next tier', D: 'Implement a fix for the likeliest cause' },
+    answer: 'B',
+    explain: {
+      A: 'A theory comes in step 2; step 1 isn\'t finished until changes have been checked.',
+      B: 'Correct. Determining if anything has changed is still part of identifying the problem, and recent changes are the commonest cause.',
+      C: 'There\'s no reason to escalate before any theory has been formed or tested.',
+      D: 'Nothing has been confirmed or planned yet.',
+    },
+    page: 'changes',
+  },
+  {
+    q: 'A fix has been applied, full functionality verified with the user, and a preventive measure put in place. What should the technician do NEXT?',
+    options: { A: 'Close the ticket and tell the user it\'s fixed', B: 'Test the theory again to be sure of the real cause', C: 'Document findings, actions, outcomes, and lessons', D: 'Establish a new theory of probable cause for it' },
+    answer: 'C',
+    explain: {
+      A: 'Closing without documenting leaves the next person nothing to learn from.',
+      B: 'The cause is confirmed and fixed; there\'s nothing left to test.',
+      C: 'Correct. Step 7 records what happened, what was done, how it was verified, and what was learned.',
+      D: 'A new theory is only needed when a test fails or a problem remains.',
+    },
+    page: 'document',
+  },
+  {
+    q: 'Tests show the clinic\'s internet circuit is down at the provider\'s end: the router\'s WAN interface is down/down and the provider\'s box shows no signal. What should the technician do NEXT?',
+    options: { A: 'Replace the router\'s WAN interface module with a spare', B: 'Establish a new theory of probable cause for the outage', C: 'Reload the router and the provider\'s box to clear the fault', D: 'Escalate to the provider with the circuit ID and evidence' },
+    answer: 'D',
+    explain: {
+      A: 'Nothing points at the router; the provider\'s box has no signal either.',
+      B: 'The theory is confirmed; the cause is outside the technician\'s control.',
+      C: 'A reload won\'t bring back a provider\'s signal and adds an outage.',
+      D: 'Correct. When the confirmed cause is outside your control, escalate with an escalation package: circuit ID, tests, times, and impact.',
+    },
+    page: 'test-theory',
   },
 ]

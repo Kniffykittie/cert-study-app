@@ -17,7 +17,7 @@ export const PRETEST = [
     page: 'service-models',
   },
   {
-    q: 'Servers in a private cloud subnet need to download updates but must never be reachable from the internet. What should they use?',
+    q: 'Servers in a VPC\'s private subnet need to download updates but must never be reachable from the internet. What should they use?',
     options: { A: 'An internet gateway', B: 'A NAT gateway', C: 'A load balancer', D: 'A CDN' },
     answer: 'B',
     explain: {
@@ -211,7 +211,7 @@ export const CHECKS = {
       options: { A: 'In the private subnet it serves', B: 'At the customer\'s office', C: 'In a public subnet', D: 'Inside each server' },
       answer: 'C',
       explain: {
-        A: 'In AWS it can\'t: it needs the public subnet\'s route to the internet gateway. (Azure does attach its NAT gateway to the private subnet itself.)',
+        A: 'An internet-facing (public) NAT gateway can\'t: it needs the public subnet\'s route to the internet gateway. (Azure does attach its NAT gateway to the private subnet itself.)',
         B: 'It\'s a cloud component inside the VPC, not office equipment.',
         C: 'Correct. The NAT gateway lives in a public subnet; private subnets route their internet traffic to it.',
         D: 'It\'s a separate managed component, not software on each server.',

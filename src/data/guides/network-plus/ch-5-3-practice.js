@@ -82,13 +82,13 @@ export const CHECKS = {
   'stp-loops': [
     {
       q: 'What should a technician do first when MAC flap messages show a storm between Fa0/2 and Fa0/3?',
-      options: { A: 'Reload every switch in the building', B: 'Change the VLAN\'s subnet mask', C: 'Shut or unplug one of the two ports', D: 'Raise the DHCP lease time' },
+      options: { A: 'Reload every switch in the building', B: 'Change the VLAN\'s subnet mask', C: 'Shut or unplug one of the two ports', D: 'Clear the MAC address table on both switches' },
       answer: 'C',
       explain: {
         A: 'Reloading spreads the outage and the loop returns when they come back.',
         B: 'Addressing has nothing to do with a layer 2 loop.',
         C: 'Correct. Breaking one side of the loop stops the storm within seconds.',
-        D: 'Leases don\'t affect a loop.',
+        D: 'The looping frames refill the table within milliseconds; the flapping goes on until the loop is broken.',
       },
     },
     {
@@ -117,13 +117,13 @@ export const CHECKS = {
     },
     {
       q: 'Which feature stops a newly connected access switch from becoming the root bridge?',
-      options: { A: 'Root guard on ports facing access switches', B: 'PortFast and BPDU filter on all the uplinks', C: 'A longer DHCP lease', D: 'A floating static route' },
+      options: { A: 'Root guard on ports facing access switches', B: 'PortFast and BPDU filter on all the uplinks', C: 'BPDU guard on the core switch\'s uplinks', D: 'A lower bridge priority on the new access switch' },
       answer: 'A',
       explain: {
         A: 'Correct. Root guard blocks a port if a better BPDU arrives on it.',
         B: 'PortFast on uplinks is risky and doesn\'t protect the root.',
-        C: 'DHCP has nothing to do with spanning tree.',
-        D: 'Routing doesn\'t affect the layer 2 election.',
+        C: 'Switches send BPDUs on uplinks, so BPDU guard there would err-disable them.',
+        D: 'A lower priority helps the new switch win, the opposite of the goal.',
       },
     },
   ],
@@ -520,7 +520,7 @@ export const QUIZ = [
     answer: 'D',
     explain: {
       A: 'Without the relay, no client in that VLAN reaches the server.',
-      B: 'A down server affects every client renewing.',
+      B: 'A down server affects every client: new ones at once, the rest as their leases expire.',
       C: 'Snooping blocking offers affects every client.',
       D: 'Correct. Exhaustion leaves clients with existing leases working; here everyone fails.',
     },
@@ -552,5 +552,65 @@ export const QUIZ = [
     items: ['Run ipconfig /all on the PC', 'Ping the default gateway', 'Ping a host in another subnet by IP', 'Look up a name with nslookup'],
     why: 'Start with the PC\'s own settings, then its gateway, then routing beyond it, and only then names.',
     page: 'compare',
+  },
+  {
+    q: 'A user on VLAN 10 (10.61.10.0/24, router 10.61.10.1) can reach Floor2PC at 10.61.10.140, but not CoreServices at 10.61.10.7 or anything on the internet.\n\n```\nC:\\> ipconfig /all\n\nEthernet adapter Ethernet:\n\n   DHCP Enabled. . . . . . . . . . . : No\n   IPv4 Address. . . . . . . . . . . : 10.61.10.145(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.128\n   Default Gateway . . . . . . . . . : 10.61.10.1\n   DNS Servers . . . . . . . . . . . : 10.61.10.7\n```\n\nWhat is wrong?',
+    options: { A: 'The DNS server address on the PC is set incorrectly', B: 'The mask is too small, so the gateway is off-subnet', C: 'The PC\'s address duplicates another host on VLAN 10', D: 'The default gateway should be 10.61.10.254 instead' },
+    answer: 'B',
+    explain: {
+      A: '10.61.10.7 is the right DNS server, and pings by address fail too.',
+      B: 'Correct. With /25, the PC thinks its subnet is 10.61.10.128 to .255, so it reaches .140 directly but can\'t ARP for .7 or for its gateway, .1, which sits outside that range. Set the mask to 255.255.255.0.',
+      C: 'A duplicate address causes intermittent problems, not this clean split at .128.',
+      D: 'The router\'s address on VLAN 10 is .1; the gateway value is right, the mask isn\'t.',
+    },
+    page: 'ip-mask',
+  },
+  {
+    q: 'An access switch shows this for VLAN 10:\n\n```\nIDF2SW# show spanning-tree vlan 10\n\nVLAN0010\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    4106\n             Address     0001.4321.8a01\n             Cost        4\n             Port        25 (GigabitEthernet0/1)\n  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)\n             Address     0060.70aa.1c02\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- -----------\nFa0/1               Desg FWD 19        128.1    P2p Edge\nGi0/1               Root FWD 4         128.25   P2p\nGi0/2               Altn BLK 4         128.26   P2p\n```\n\nWhich statement is correct?',
+    options: { A: 'IDF2SW is the root bridge for VLAN 10 on this network', B: 'Gi0/2 was err-disabled by BPDU guard on the uplink', C: 'Gi0/2 is a backup uplink, blocked to stop a loop', D: 'Fa0/1 is blocked until its PC sends a BPDU' },
+    answer: 'C',
+    explain: {
+      A: 'The root\'s priority is 4106; IDF2SW\'s own is 32778, and it reaches the root through Gi0/1.',
+      B: 'An err-disabled port drops out of the table; Altn BLK is a normal spanning tree state.',
+      C: 'Correct. Gi0/1 is the root port; Gi0/2 is an alternate port, blocking so there\'s no loop, ready to take over if Gi0/1 fails.',
+      D: 'Fa0/1 is a forwarding edge (PortFast) port; PCs don\'t send BPDUs.',
+    },
+    page: 'stp-roles-states',
+  },
+  {
+    q: 'A trainee connects a lab switch to IDF2SW Fa0/23 and sets the lab switch\'s priority to 0. IDF2SW then shows:\n\n```\nIDF2SW# show spanning-tree vlan 10 | begin Interface\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- ------------------\nGi0/1               Root FWD 4         128.25   P2p\nFa0/23              Desg BKN*19        128.23   P2p *ROOT_Inc\n```\n\nWhat happened?',
+    options: { A: 'BPDU guard err-disabled Fa0/23 until someone resets it', B: 'The lab switch became the new root bridge for VLAN 10', C: 'Root guard blocked Fa0/23 until the better BPDUs stop', D: 'Fa0/23 is a normal alternate port, blocking to stop a loop' },
+    answer: 'C',
+    explain: {
+      A: 'BPDU guard would show the port as err-disabled, not BKN with ROOT_Inc.',
+      B: 'Root guard stopped that: Gi0/1 is still the root port toward the real root.',
+      C: 'Correct. ROOT_Inc (root inconsistent) means root guard received a superior BPDU and blocked the port. Unlike err-disabled, it recovers by itself when the superior BPDUs stop.',
+      D: 'An alternate port shows Altn BLK; BKN* and ROOT_Inc mean a guard feature blocked it.',
+    },
+    page: 'stp-root',
+  },
+  {
+    q: 'Part of a router\'s table:\n\n```\nRouter# show ip route\nGateway of last resort is 10.61.99.2 to network 0.0.0.0\n\n     10.0.0.0/8 is variably subnetted, 5 subnets, 3 masks\nS       10.62.0.0/16 [1/0] via 10.61.99.2\nO       10.62.10.0/24 [110/3] via 10.61.99.6, 00:12:41, FastEthernet0/12\nC       10.61.10.0/24 is directly connected, Vlan10\nC       10.61.99.0/30 is directly connected, FastEthernet0/9\nC       10.61.99.4/30 is directly connected, FastEthernet0/12\nS*   0.0.0.0/0 [1/0] via 10.61.99.2\n```\n\nWhere does the router send a packet for 10.62.10.10?',
+    options: { A: 'To 10.61.99.2, because the static route\'s AD of 1 beats 110', B: 'To 10.61.99.6, because the /24 is the longest matching prefix', C: 'To both next hops, load-balanced across the two routes', D: 'To 10.61.99.2 by the default route, the gateway of last resort' },
+    answer: 'B',
+    explain: {
+      A: 'Administrative distance only decides between routes to the SAME prefix. Here the prefixes differ.',
+      B: 'Correct. Longest prefix match comes first: 10.62.10.0/24 is more specific than 10.62.0.0/16, so the OSPF route wins for this destination.',
+      C: 'Load balancing needs equal routes to the same prefix.',
+      D: 'The default route is used only when nothing more specific matches.',
+    },
+    page: 'routing-table',
+  },
+  {
+    q: 'A router learns 192.168.50.0/24 from OSPF (AD 110) and from EIGRP (AD 90). An admin also adds a static route to 192.168.50.0/24 with no distance set. Which route is installed?',
+    options: { A: 'The OSPF route, because OSPF uses link cost', B: 'The EIGRP route, because its AD is lower than OSPF\'s', C: 'The static route, because its AD of 1 is the lowest', D: 'All three, load-balanced because the prefixes are equal' },
+    answer: 'C',
+    explain: {
+      A: 'Metrics are only compared within one source; between sources, AD decides.',
+      B: 'EIGRP beats OSPF, but the static route\'s default AD of 1 beats both.',
+      C: 'Correct. Same prefix length, so the lowest administrative distance wins: static (1) beats EIGRP (90) and OSPF (110).',
+      D: 'Routes from different sources aren\'t load-balanced; one is chosen.',
+    },
+    page: 'routing-table',
   },
 ]

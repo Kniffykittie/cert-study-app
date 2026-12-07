@@ -575,7 +575,7 @@ export const QUIZ = [
     options: { A: 'They look like an attack and trigger alarms', B: 'They reveal every password stored on the host', C: 'Every firewall blocks them unless approved', D: 'They only work from inside a SIEM server' },
     answer: 'A',
     explain: {
-      A: 'Correct. IDS and SIEM rules treat scans as reconnaissance.',
+      A: 'Correct. IDS and SIEM rules treat scans as reconnaissance, and scanning without permission can break company policy or the law.',
       B: 'A scan shows open ports and services, not passwords.',
       C: 'Many firewalls let scans through; that\'s why they are useful to attackers too.',
       D: 'Scanners such as Nmap run from any computer.',
@@ -612,5 +612,17 @@ export const QUIZ = [
     items: ['The router builds a record per conversation', 'The record is exported over UDP', 'The collector stores it', 'An analyser reports top talkers'],
     why: 'Exporters create and send flow records, collectors store them, and analysers turn them into reports.',
     page: 'flow',
+  },
+  {
+    q: 'A switch has logging trap warnings set. Which of these messages reaches the syslog collector?',
+    options: { A: '%SYS-5-CONFIG_I: Configured from console', B: '%LINK-3-UPDOWN: Gi0/2 changed state to down', C: '%SYS-6-LOGGINGHOST_STARTSTOP: Logging started', D: 'A level 7 debug message about OSPF hellos' },
+    answer: 'B',
+    explain: {
+      A: 'Level 5 (notification) is less serious than warnings (4), so it isn\'t sent.',
+      B: 'Correct. Level 3 (error) is more serious than 4, so it\'s forwarded.',
+      C: 'Level 6 (informational) is below the warnings threshold.',
+      D: 'Debugging (7) is the least serious level and isn\'t forwarded.',
+    },
+    page: 'logs',
   },
 ]

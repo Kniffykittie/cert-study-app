@@ -137,7 +137,7 @@ const ch_3_2 = {
         ] },
         { type: 'p', text: `**What flow data can't tell you.** Flow records contain no payload, so you can see that StaffPC2 sent 40 MB to a cloud server on TCP 443, but not what was in it. When you need the contents, you need packet capture (next page).` },
         { type: 'example', title: 'Worked example: the slow afternoon', blocks: [
-          { type: 'p', text: `Every afternoon the North clinic's 100 Mbps internet link hits 95%. SNMP shows **that** it's full; flow data shows **why**: one back-office PC sends about 120 GB to a cloud backup service on TCP 443 between 1 and 5 p.m. (120 GB × 8 ÷ 14,400 s ≈ 67 Mbps, on top of about 28 Mbps of normal traffic), from a new backup schedule nobody announced. Moving the backup to 11 p.m. fixes it, with no packet capture needed.` },
+          { type: 'p', text: `Every afternoon the main clinic's 100 Mbps internet link hits 95%. SNMP shows **that** it's full; flow data shows **why**: one back-office PC sends about 120 GB to a cloud backup service on TCP 443 between 1 and 5 p.m. (120 GB × 8 ÷ 14,400 s ≈ 67 Mbps, on top of about 28 Mbps of normal traffic), from a new backup schedule nobody announced. Moving the backup to 11 p.m. fixes it, with no packet capture needed.` },
           { type: 'p', text: `Flow data also catches odd behaviour: a printer that normally talks only to the print server suddenly has flows to 200 internet addresses on TCP 445, a sign it's been compromised.` },
         ] },
         { type: 'recap', items: [
@@ -259,7 +259,7 @@ const ch_3_2 = {
       id: 'logs',
       heading: 'Log aggregation: syslog collectors and SIEM',
       blocks: [
-        { type: 'p', text: `Every device writes log messages: interfaces going up and down, logins, configuration changes, errors. Chapter 1.4 covered syslog and its eight severity levels (0 emergency to 7 debug). **Log aggregation** means gathering those messages from every device into one place.` },
+        { type: 'p', text: `Every device writes log messages: interfaces going up and down, logins, configuration changes, errors. Chapter 1.4 covered syslog and its eight severity levels (0 emergency to 7 debugging). **Log aggregation** means gathering those messages from every device into one place.` },
         { type: 'p', text: `**Why aggregate instead of reading each device's log?**` },
         { type: 'list', items: [
           `A device's local log buffer is small and often cleared at reboot, exactly when you need it most.`,
@@ -268,6 +268,7 @@ const ch_3_2 = {
           `An attacker who breaks into a device may erase its local log, but not the copy already sent away.`,
           `Regulations often require keeping logs for a set period.`,
         ] },
+        { type: 'p', text: `**Choosing which levels to send.** Each device is told the least serious level it should forward, and it sends that level and everything more serious (lower numbers). On Cisco, \`logging host 10.61.10.6\` names the collector and \`logging trap warnings\` (level 4) sends levels 0 to 4. A link going down (%LINK-3-UPDOWN, level 3) gets through; a "configured from console" message (%SYS-5-CONFIG_I, level 5) doesn't. The default is informational (6). Setting 7 (debugging) floods the collector; setting 2 (critical) would miss interface-down errors at level 3. Most networks send 6 or 5 to the collector and keep debugging local and temporary.` },
         { type: 'p', text: `**A [[syslog-collector|syslog collector]]** is a server that receives syslog messages (traditionally on UDP 514; when delivery matters, over TCP, often 514 or 601; and when privacy matters, over TLS on TCP 6514), stores them, and lets you search and filter them. For a timeline to make sense, every device must have the correct time, which is why NTP (chapter 1.4) and timestamps on every message go together.` },
         { type: 'example', title: 'Worked example: one timeline', blocks: [
           { type: 'p', text: `07:40:02 CoreSW: Gi0/2 down. 07:40:05 WLC1: an access point on floor 2 disconnected. Nothing from IDF2SW, because it can no longer reach the collector. Sorted together, the messages show the backbone failure caused the rest, and the silence from IDF2SW is itself a clue.` },
@@ -350,7 +351,7 @@ const ch_3_2 = {
           ['Traffic analysis', 'Who and what is using the network?', 'Top talkers, top applications, conversations between sites, unusual destinations', 'Flow data, packet capture, port mirroring'],
           ['Performance monitoring', 'How well is it working?', 'Utilisation, latency, jitter, packet loss, interface errors and discards, CPU, memory, temperature', 'SNMP polling, synthetic tests, flow, APIs'],
           ['Availability monitoring', 'Is it up?', 'Ping and SNMP up/down checks, interface status, sysUpTime (reboots), service checks such as "does the web page load?", uptime % for SLAs', 'Polling, traps, synthetic transactions'],
-          ['Configuration monitoring', 'Has it changed, and is it still compliant?', 'Configuration change messages (such as %SYS-5-CONFIG_I: Configured from vty0 by dana), scheduled backups compared with the golden configuration, compliance rules', 'Syslog, config backups, APIs'],
+          ['Configuration monitoring', 'Has it changed, and is it still compliant?', 'Configuration change messages (such as %SYS-5-CONFIG_I: Configured from console by dana on vty0 (10.61.80.10)), scheduled backups compared with the golden configuration, compliance rules', 'Syslog, config backups, APIs'],
         ] },
         { type: 'example', title: 'Worked example: one problem, four views', blocks: [
           { type: 'p', text: `Vets report that video consultations break up every afternoon. **Performance monitoring** shows jitter on the internet link rising to 45 ms at 2 p.m. (voice and video want under about 30 ms). **Traffic analysis** (flow data) shows a server downloading large software updates at that time, filling the link. **Availability monitoring** shows the link never actually went down, which is why nobody was paged. **Configuration monitoring** shows a QoS change on the edge router three weeks earlier removed the video priority (the nightly backup stopped matching the golden configuration); nobody noticed until the update downloads made video compete for the link. The fix: restore the QoS policy through change management, and reschedule the updates.` },
@@ -386,6 +387,7 @@ const ch_3_2 = {
           ['Trap vs inform', 'Unacknowledged vs acknowledged'],
           ['Community string vs SNMPv3 user', 'Shared cleartext word vs username with authentication and encryption'],
           ['Flow data vs packet capture', 'Who talked to whom and how much vs the full contents'],
+          ['Baseline metrics vs baseline configuration', 'Normal performance measured over time vs the approved device settings (chapter 3.1)'],
           ['Port mirroring vs tap', 'Switch copies traffic (may drop, hides errors) vs hardware in the link copies everything'],
           ['Syslog collector vs SIEM', 'Stores and searches logs vs also normalises, correlates, and alerts for security'],
           ['Static vs dynamic threshold', 'Fixed number vs compared with the baseline for that time'],

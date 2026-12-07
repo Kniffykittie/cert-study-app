@@ -511,7 +511,7 @@ export const QUIZ = [
     answer: 'B',
     explain: {
       A: 'A mismatch slows one link; it doesn\'t freeze a floor.',
-      B: 'Correct. Without spanning tree blocking the loop (STP turned off or BPDUs filtered), frames circle and multiply. BPDU guard would shut the port at once.',
+      B: 'Correct. Without spanning tree blocking the loop (STP turned off or BPDUs filtered), frames circle and multiply. With spanning tree running (and no BPDU filtering), BPDU guard on the desk ports would have shut one of them at once.',
       C: 'That joins two VLANs; it doesn\'t freeze everything.',
       D: 'That stops off-subnet traffic for one device.',
     },

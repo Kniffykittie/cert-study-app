@@ -10,7 +10,7 @@ const GLOSSARY = {
   },
   pdu: {
     term: 'PDU (protocol data unit)',
-    def: `The name for a chunk of data at a particular layer.`,
+    def: `The name for a chunk of data at a particular layer. (Not to be confused with a power distribution unit, the rack power strip, which CompTIA's acronym list means by PDU.)`,
     does: `Lets you say exactly which wrapper you mean: bits (layer 1), frame (2), packet (3), segment or datagram (4), data (5–7).`,
     example: `"The switch dropped the frame" and "the router dropped the packet" describe failures at different layers.`,
   },
@@ -141,10 +141,16 @@ const GLOSSARY = {
     example: `A layer 3 switch routes traffic between VLAN 10 (staff) and VLAN 20 (printers) without a separate router.`,
   },
   ap: {
-    term: 'Wireless access point (AP)',
+    term: 'Wireless access point (AP, also WAP)',
     def: `A device that connects wireless clients to a wired network.`,
     does: `Bridges Wi-Fi frames onto the wired Ethernet LAN, which is a layer 2 job.`,
     example: `An access point on the ceiling lets the laptops in a meeting room join the office LAN.`,
+  },
+  vtp: {
+    term: 'VTP (VLAN Trunking Protocol)',
+    def: `A Cisco protocol that copies the VLAN database from a server switch to client switches over trunks.`,
+    does: `Saves creating each VLAN on every switch, but a switch with a higher revision number can overwrite everyone's VLANs, so many networks run it in transparent mode (each switch keeps its own list) or off.`,
+    example: `A spare switch from another office, plugged in as a VTP server with a higher revision, wipes the clinic's VLANs 20 and 30.`,
   },
   vlan: {
     term: 'VLAN (virtual LAN)',
@@ -334,7 +340,7 @@ const GLOSSARY = {
   },
   dns: {
     term: 'DNS (Domain Name System)',
-    def: `The service that translates names like www.example.com into IP addresses.`,
+    def: `The service that translates names like www.example.com into IP addresses. A complete name down to the root, such as booking.brightwater.example, is a fully qualified domain name (FQDN).`,
     does: `Lets people use names instead of numbers. It mostly uses UDP 53, with TCP 53 for zone transfers and large replies.`,
     example: `If you can reach a site by its IP address but not by its name, suspect DNS.`,
   },
@@ -390,7 +396,7 @@ const GLOSSARY = {
     term: 'NGFW (next-generation firewall)',
     def: `A firewall that inspects traffic up to layer 7, identifying applications and users, not just IP addresses and ports.`,
     does: `Can allow general web browsing while blocking one specific app, even though both use TCP 443.`,
-    example: `An NGFW allows a company's video-conferencing app but blocks personal file-sharing services.`,
+    example: `An NGFW allows a company's video-conferencing app but blocks personal file-sharing services. Small-office boxes that bundle firewall, IPS, VPN, filtering, and anti-malware are sold as UTM (unified threat management).`,
   },
   waf: {
     term: 'WAF (web application firewall)',
@@ -425,7 +431,7 @@ const GLOSSARY = {
   bridge: {
     term: 'Bridge',
     def: `An older layer 2 device that joins two LAN segments and forwards frames between them by MAC address.`,
-    does: `Splits one collision domain into two. A switch is essentially a bridge with many ports.`,
+    does: `Splits one collision domain into two. A switch is essentially a bridge with many ports. A point-to-point wireless link that joins two buildings' LANs is also called a (wireless) bridge.`,
     example: `Wireless access points are often described as bridging wireless clients onto the wired LAN.`,
   },
   trunk: {
@@ -461,7 +467,7 @@ const GLOSSARY = {
   multicast: {
     term: 'Multicast',
     def: `Traffic sent from one device to a group of devices that have chosen to receive it.`,
-    does: `Saves bandwidth compared with sending a separate copy to each receiver. At layer 2, multicast MAC addresses have an odd first byte, other than all Fs (IPv4 multicast uses 01-00-5E-…).`,
+    does: `Saves bandwidth compared with sending a separate copy to each receiver. IPv4 multicast uses 224.0.0.0–239.255.255.255 (class D); on Ethernet these map to MAC addresses starting 01-00-5E.`,
     example: `A router sending routing updates to every other router listening on the routing protocol's multicast group.`,
   },
   appliance: {
@@ -540,7 +546,7 @@ const GLOSSARY = {
     term: 'VIP (virtual IP address)',
     def: `An IP address that isn't tied to one physical device or server.`,
     does: `Lets a load balancer (or a pair of redundant devices) receive traffic for a service, then hand it to whichever server or device is active.`,
-    example: `book.brightwater.example points to the load balancer's VIP; behind it sit two web servers.`,
+    example: `booking.brightwater.example points to the load balancer's VIP; behind it sit two web servers.`,
   },
   'health-check': {
     term: 'Health check',
@@ -558,7 +564,7 @@ const GLOSSARY = {
     term: 'Reverse proxy',
     def: `A proxy that sits in front of servers and receives requests from outside visitors on their behalf.`,
     does: `Hides and protects the servers, handles encryption, caches pages, and often shares load among them.`,
-    example: `Internet visitors connect to the reverse proxy at book.brightwater.example; the real web servers' addresses stay private.`,
+    example: `Internet visitors connect to the reverse proxy at booking.brightwater.example; the real web servers' addresses stay private.`,
   },
   'block-storage': {
     term: 'Block-level storage',
@@ -635,7 +641,7 @@ const GLOSSARY = {
   vpn: {
     term: 'VPN (virtual private network)',
     def: `An encrypted tunnel across a public network that makes remote devices act as if they were on the private network.`,
-    does: `Protects traffic crossing the internet by encrypting each packet and wrapping it in a new one addressed between the two VPN endpoints. Site-to-site or client-to-site.`,
+    does: `Protects traffic crossing the internet by encrypting each packet and wrapping it in a new one addressed between the two VPN endpoints. Site-to-site or client-to-site. The old PPTP (Point-to-Point Tunneling Protocol) is broken and must not be used.`,
     example: `A vet at home connects with VPN software and opens files on the clinic's NAS.`,
   },
   tunnel: {
@@ -809,7 +815,7 @@ const GLOSSARY = {
   rdp: {
     term: 'RDP (Remote Desktop Protocol)',
     def: `Microsoft's protocol for using another Windows computer's full graphical desktop over the network, on TCP 3389.`,
-    does: `Lets help desks and admins work on PCs and servers remotely. It's encrypted but heavily attacked, so it should never be open to the internet.`,
+    does: `Lets help desks and admins work on PCs and servers remotely. It's encrypted but heavily attacked, so it should never be open to the internet. VNC (Virtual Network Computing, usually TCP 5900) does a similar job across operating systems, often without encryption.`,
     example: `An admin connects to the Records server's desktop from her office, over the clinic network.`,
   },
   ftp: {
@@ -819,7 +825,7 @@ const GLOSSARY = {
     example: `A web designer uploads site files to an old hosting account over FTP.`,
   },
   sftp: {
-    term: 'SFTP (SSH File Transfer Protocol)',
+    term: 'SFTP (Secure File Transfer Protocol; also called SSH File Transfer Protocol)',
     def: `File transfer that runs inside an encrypted SSH session, on TCP 22.`,
     does: `Replaces FTP when files and logins must be protected. It is a different protocol from FTPS, which is FTP wrapped in TLS.`,
     example: `A lab system sends its nightly results file to the clinic's server over SFTP.`,
@@ -843,7 +849,7 @@ const GLOSSARY = {
     example: `The clinic's mail server delivers a reminder to a pet owner's email provider over TCP 25.`,
   },
   smtps: {
-    term: 'SMTPS (secure mail submission)',
+    term: 'SMTPS (Simple Mail Transfer Protocol Secure)',
     def: `Sending email from your device to your own mail server with a login and encryption. Network+ lists it as TCP 587.`,
     does: `Stops strangers from sending mail through your server and protects your password. Strictly, 587 is the submission port (encryption starts with STARTTLS) and 465 is SMTP with encryption from the start.`,
     example: `A phone's mail app is set to send through smtp.example.com on port 587 with the user's account.`,
@@ -911,8 +917,8 @@ const GLOSSARY = {
   ike: {
     term: 'IKE (Internet Key Exchange)',
     def: `The IPsec handshake protocol that authenticates the two ends and agrees on keys, on UDP 500 (UDP 4500 when NAT is in the path).`,
-    does: `Builds the security associations that ESP or AH then use to protect data.`,
-    example: `In Lab 10, the crypto isakmp commands configured IKE.`,
+    does: `Builds the security associations (the agreed keys and algorithms for each direction of the tunnel) that ESP or AH then use to protect data.`,
+    example: `In Lab 10 (chapter 1.3), the crypto isakmp commands configured IKE.`,
   },
   ah: {
     term: 'AH (Authentication Header)',
@@ -1082,6 +1088,12 @@ const GLOSSARY = {
     does: `Lets traffic route around failures. A full mesh of n devices needs n × (n − 1) ÷ 2 links, so it's used only for a few critical devices; partial mesh is the usual compromise.`,
     example: `Four core routers, each with a direct link to the other three, form a full mesh of 6 links.`,
   },
+  'wireless-mesh': {
+    term: 'Wireless mesh',
+    def: `A Wi-Fi design in which access points relay traffic to each other over the air, with only one or a few root APs cabled to the network.`,
+    does: `Covers areas where running cable is hard, and heals itself: if one AP fails, the others find another path. Each wireless hop costs airtime, so throughput drops with every hop.`,
+    example: `A kennel yard is covered by two mesh APs on poles, relaying through a root AP on the clinic wall.`,
+  },
   'hybrid-topology': {
     term: 'Hybrid topology',
     def: `A network that combines two or more topologies, each where it fits best.`,
@@ -1122,7 +1134,7 @@ const GLOSSARY = {
     term: 'Spine and leaf',
     def: `A two-layer data-center design: leaf switches connect servers, spine switches connect leaves, every leaf connects to every spine, and leaves and spines never connect among themselves.`,
     does: `Gives every server-to-server path the same length (leaf → spine → leaf) and uses all links at once with ECMP. Grows by adding leaves (ports) or spines (bandwidth).`,
-    example: `A data center with 2 spines and 10 leaves has 20 uplinks, and any two racks are always three switches apart.`,
+    example: `A data center with 2 spines and 10 leaves has 20 uplinks, and traffic between any two racks always passes through exactly three switches (leaf → spine → leaf).`,
   },
   tor: {
     term: 'Top-of-rack (ToR) switch',
@@ -1300,13 +1312,13 @@ const GLOSSARY = {
   },
   sase: {
     term: 'SASE (Secure Access Service Edge)',
-    def: `A cloud-delivered service that combines SD-WAN networking with security services (secure web gateway, CASB, ZTNA, firewall as a service), delivered from provider sites close to users. The exam objective spells it "Secure Access Secure Edge."`,
+    def: `A cloud-delivered service that combines SD-WAN networking with security services (secure web gateway, CASB (cloud access security broker: controls and logs use of cloud apps), ZTNA, and FWaaS (firewall as a service: a cloud-hosted firewall)), delivered from provider sites close to users. The exam objective spells it "Secure Access Secure Edge."`,
     does: `Applies the same security policy to every user and site from the nearest provider point of presence, instead of sending all traffic back through headquarters.`,
     example: `A clinic's SD-WAN box and a traveling vet's laptop both connect to the same SASE provider, which filters their web traffic with one policy.`,
   },
   sse: {
     term: 'SSE (Security Service Edge)',
-    def: `The security half of SASE: cloud-delivered secure web gateway, CASB, ZTNA, and usually firewall as a service, without the SD-WAN networking part.`,
+    def: `The security half of SASE: cloud-delivered secure web gateway, CASB (controls cloud app use), ZTNA, and usually FWaaS (a cloud-hosted firewall), without the SD-WAN networking part.`,
     does: `Gives organizations cloud security for users and apps while they keep whatever WAN they already have.`,
     example: `A company with an existing SD-WAN from one vendor buys SSE from another to protect remote workers.`,
   },
@@ -1348,7 +1360,7 @@ const GLOSSARY = {
   },
   ipv6: {
     term: 'IPv6',
-    def: `Version 6 of the Internet Protocol: 128-bit addresses written as eight groups of four hexadecimal digits, such as 2001:db8:10:1::10.`,
+    def: `Version 6 of the Internet Protocol: 128-bit addresses written as eight groups of four hexadecimal digits (2001:0db8:0010:0001:0000:0000:0000:0010), usually shortened by dropping leading zeros and replacing one run of zero groups with :: (2001:db8:10:1::10).`,
     does: `Provides enough addresses for every device to have its own globally unique one, removing the shortage that made IPv4 depend on NAT.`,
     example: `The clinic LAN gets the prefix 2001:db8:10:1::/64, and FrontDesk builds its own address inside it.`,
   },
@@ -1421,7 +1433,7 @@ const GLOSSARY = {
   'link-state': {
     term: 'Link state',
     def: `A routing-protocol style in which every router shares details of its own links, so all routers build the same complete map and each calculates its own best paths.`,
-    does: `Converges quickly and avoids loops because every router sees the whole topology, at the cost of more memory and CPU. OSPF is the exam's example.`,
+    does: `Converges quickly and avoids loops because every router sees the whole topology, at the cost of more memory and CPU. OSPF is the exam's example; IS-IS (Intermediate System to Intermediate System) is another, used mostly by large service providers.`,
     example: `Every clinic router knows every link and its cost, and runs the same shortest-path calculation.`,
   },
   ospf: {
@@ -1486,7 +1498,7 @@ const GLOSSARY = {
   },
   hsrp: {
     term: 'HSRP and VRRP',
-    def: `Two first hop redundancy protocols: HSRP (Hot Standby Router Protocol) is Cisco's; VRRP (Virtual Router Redundancy Protocol) is the open standard. Both elect an active router that owns a shared virtual IP.`,
+    def: `Two first hop redundancy protocols: HSRP (Hot Standby Router Protocol) is Cisco's; VRRP (Virtual Router Redundancy Protocol) is the open standard. Both elect one router (active in HSRP, master in VRRP) that owns a shared virtual IP.`,
     does: `One router forwards for the virtual IP while the others stand by; if hellos from the active router stop, a standby takes over the virtual IP and MAC.`,
     example: `standby 1 ip 172.16.40.1 on two routers makes them an HSRP group for that gateway address.`,
   },
@@ -1524,7 +1536,7 @@ const GLOSSARY = {
     term: 'SVI (switch virtual interface)',
     def: `A virtual layer 3 interface on a switch for one VLAN (interface vlan 10), with its own IP address.`,
     does: `On a layer 3 switch, SVIs act as each VLAN's default gateway and route between VLANs inside the switch. On a layer 2 switch, one SVI gives the switch a management address.`,
-    example: `interface vlan 10 with ip address 10.60.10.1 is the Staff VLAN's gateway on the core switch.`,
+    example: `interface vlan 10 with ip address 10.61.10.1 is the Staff VLAN's gateway on the core switch.`,
   },
   'native-vlan': {
     term: 'Native VLAN',
@@ -1553,13 +1565,13 @@ const GLOSSARY = {
   stp: {
     term: 'STP (Spanning Tree Protocol)',
     def: `The protocol (IEEE 802.1D) switches use to find redundant paths in a layer 2 network and block just enough ports to leave one loop-free path between any two points.`,
-    does: `Prevents broadcast storms and MAC table instability, and unblocks a backup port when an active link fails.`,
+    does: `Prevents broadcast storms and MAC table instability, and unblocks a backup port when an active link fails. (In cabling, STP means shielded twisted pair instead.)`,
     example: `Two cables between BldgSW and BldgSW2 form a loop, so STP blocks one of the ports.`,
   },
   'root-bridge': {
     term: 'Root bridge',
     def: `The switch at the center of a spanning tree, elected as the one with the lowest bridge ID: priority (default 32768, plus the VLAN number) first, then MAC address.`,
-    does: `Every other switch picks its best path toward the root. On each redundant link, the end farther from the root (higher path cost, or the higher bridge ID on a tie) is blocked.`,
+    does: `Every other switch picks one root port, its best path toward the root. On each link the end nearer the root is the designated port; any port that is neither a root port nor designated is blocked (alternate).`,
     example: `Setting BldgSW's priority to 4096 guarantees it wins the election.`,
   },
   bpdu: {
@@ -1667,7 +1679,7 @@ const GLOSSARY = {
   wpa3: {
     term: 'WPA3 (Wi-Fi Protected Access 3)',
     def: `The Wi-Fi security standard from 2018 that replaces WPA2-Personal's pre-shared-key setup with SAE (the 4-way handshake still follows) and requires protected management frames.`,
-    does: `Stops offline password guessing, adds forward secrecy, and offers a 192-bit Enterprise mode; required on 6 GHz.`,
+    does: `Stops offline password guessing, adds forward secrecy (a stolen passphrase can't decrypt traffic recorded earlier), and offers a stronger 192-bit Enterprise mode; required on 6 GHz. Transition mode runs WPA2 and WPA3 on one SSID.`,
     example: `New tablets join the staff network with WPA3; older devices use WPA2 through transition mode.`,
   },
   sae: {
@@ -1680,12 +1692,12 @@ const GLOSSARY = {
     term: 'PSK (pre-shared key)',
     def: `Wi-Fi authentication in which everyone uses the same passphrase (WPA2/WPA3-Personal).`,
     does: `Is simple and needs only the AP, but can't identify individual users, and removing one person means changing the passphrase everywhere.`,
-    example: `A home network where the passphrase is printed on the router.`,
+    example: `A home network where the passphrase is printed on the router. Its WPS (Wi-Fi Protected Setup) button or PIN should be turned off: the PIN can be brute-forced.`,
   },
   dot1x: {
     term: '802.1X',
     def: `The IEEE standard for port-based network access control, used by WPA2/WPA3-Enterprise.`,
-    does: `Blocks a device until a central server approves its login. Roles: supplicant (device), authenticator (AP or switch), authentication server (RADIUS).`,
+    does: `Blocks a device until a central server approves its login. Roles: supplicant (device), authenticator (AP or switch), authentication server (RADIUS). The device and authenticator exchange EAP messages directly over the link (EAPoL, EAP over LAN) before the port opens.`,
     example: `A nurse's laptop joins the staff Wi-Fi with the nurse's own directory username and password.`,
   },
   eap: {
@@ -1708,7 +1720,7 @@ const GLOSSARY = {
   },
   'lightweight-ap': {
     term: 'Lightweight AP',
-    def: `An access point that gets its configuration from a wireless LAN controller and splits the work with it (split MAC).`,
+    def: `An access point that gets its configuration from a wireless LAN controller and splits the work with it (split MAC: the AP handles time-critical radio tasks, the controller handles management and policy).`,
     does: `Handles the radio work while the controller handles configuration, channel and power planning, roaming, and security.`,
     example: `Forty APs in a school all receive the same SSIDs from one controller.`,
   },
@@ -1728,7 +1740,7 @@ const GLOSSARY = {
     term: 'MDF (main distribution frame)',
     def: `A building's main network room, where the provider's demarc, the core equipment, and every backbone cable from the floor closets meet.`,
     does: `Connects the whole building to the outside world and to each IDF.`,
-    example: `The North clinic's ground-floor network room holds the demarc, CoreSW, the wireless controller, and the firewall.`,
+    example: `The main clinic's ground-floor network room holds the demarc, CoreSW, the wireless controller, and the edge router.`,
   },
   idf: {
     term: 'IDF (intermediate distribution frame)',
@@ -1780,7 +1792,7 @@ const GLOSSARY = {
   },
   'power-pdu': {
     term: 'PDU (power distribution unit)',
-    def: `A rack-mounted strip of outlets that distributes power from one input to the devices in a rack.`,
+    def: `A rack-mounted strip of outlets that distributes power from one input to the devices in a rack. (In OSI terms PDU also means protocol data unit; the context tells you which.)`,
     does: `Feeds the rack; metered and monitored PDUs show the load, and switched PDUs can turn outlets on and off remotely. Two PDUs on separate circuits give A and B feeds.`,
     example: `A switched PDU lets IT power-cycle a frozen device from home.`,
   },
@@ -1841,7 +1853,7 @@ const GLOSSARY = {
   'asset-inventory': {
     term: `Asset inventory`,
     def: `The list of an organisation's IT assets with hardware, software, licensing, and warranty/support details.`,
-    does: `Supports audits, budgeting, vulnerability checks, and fast replacements.`,
+    does: `Supports audits, budgeting, vulnerability checks, and fast replacements. Licensing records include each product's EULA (end-user license agreement), the terms accepted when installing it.`,
     example: `Filtering the inventory finds every switch of one model running an affected software version.`,
   },
   'ipam': {
@@ -1853,7 +1865,7 @@ const GLOSSARY = {
   'sla': {
     term: `SLA (service-level agreement)`,
     def: `A written agreement defining a service's measurable levels, such as uptime and response and resolution times, and the remedies if they're missed.`,
-    does: `Sets expectations with providers and priorities for support teams; shapes redundancy decisions.`,
+    does: `Sets expectations with providers and priorities for support teams; shapes redundancy decisions. Related documents: an MOU (memorandum of understanding) records an agreement in principle, usually not legally binding; an NDA (non-disclosure agreement) obliges confidentiality; an AUP (acceptable use policy) sets the rules users accept.`,
     example: `An ISP promises 99.9% monthly uptime and a service credit if it falls short.`,
   },
   'site-survey': {
@@ -1938,7 +1950,7 @@ const GLOSSARY = {
     term: `Flow data`,
     def: `Records of network conversations (source and destination IPs and ports, protocol, interface) with packet and byte counts, exported by routers and switches (NetFlow, IPFIX, sFlow).`,
     does: `Shows who talked to whom, how much, and on which ports, without capturing payloads.`,
-    example: `Flow data reveals a back-office PC sending 300 GB a day to a cloud backup service.`,
+    example: `Flow data reveals a back-office PC sending about 120 GB between 1 and 5 p.m. to a cloud backup service.`,
   },
   'packet-capture': {
     term: `Packet capture`,
@@ -2070,7 +2082,7 @@ const GLOSSARY = {
     term: `High availability (HA)`,
     def: `Designing systems so a single failure is absorbed automatically, using redundant components and failover.`,
     does: `Avoids outages from component failures; it doesn't protect against site-wide disasters or bad changes copied to every unit.`,
-    example: `Two power supplies on separate circuits, two links in an EtherChannel, and an HSRP pair of gateways.`,
+    example: `Two power supply units (PSUs) on separate circuits, two links in an EtherChannel, and an HSRP pair of gateways.`,
   },
   'failover': {
     term: `Failover`,
@@ -2267,7 +2279,7 @@ const GLOSSARY = {
   ptp: {
     term: `Precision Time Protocol (PTP)`,
     def: `IEEE 1588: a time protocol that reaches sub-microsecond accuracy using hardware timestamps and PTP-aware switches.`,
-    does: `Elects a grandmaster clock and corrects for delays inside switches (boundary and transparent clocks).`,
+    does: `Elects the best clock as the grandmaster; PTP-aware switches either re-time the signal (boundary clocks) or add how long each packet waited inside them (transparent clocks).`,
     example: `Power grid relays, trading systems, 5G networks, and broadcast studios use PTP.`,
   },
   'site-to-site-vpn': {
@@ -2477,7 +2489,7 @@ const GLOSSARY = {
   gdpr: {
     term: `GDPR`,
     def: `General Data Protection Regulation: the European Union law protecting the personal data of people in the EU.`,
-    does: `Requires lawful use, data minimisation, security, individual rights, and breach reports within 72 hours; fines reach 4% of turnover.`,
+    does: `Requires lawful use, data minimisation, security, individual rights, and breach reports within 72 hours; fines reach €20 million or 4% of worldwide annual turnover, whichever is higher.`,
     example: `A clinic with clients in the EU must be able to show and delete a client's data on request.`,
   },
   'data-locality': {
@@ -2603,7 +2615,7 @@ const GLOSSARY = {
   'evil-twin': {
     term: `Evil twin`,
     def: `An attacker's access point that copies the SSID of a real network to lure devices into connecting.`,
-    does: `Puts the attacker on-path over the air; usually isn't connected to your wired network. Defended by 802.1X with certificate checks, PMF, WIPS, and VPNs.`,
+    does: `Puts the attacker on-path over the air; usually isn't connected to your wired network. Defended by 802.1X with certificate checks, PMF (protected management frames, which stop forged disconnect messages), WIPS, and VPNs.`,
     example: `A stronger AP named Brightwater-Guest in the car park pulls phones away from the real guest network.`,
   },
   'on-path-attack': {
@@ -2640,7 +2652,7 @@ const GLOSSARY = {
     term: `Tailgating`,
     def: `Following an authorised person through a secured door before it closes; called piggybacking when the person knowingly lets them in.`,
     does: `Defeats locks and badge readers; stopped by access control vestibules, turnstiles, visible badges, and challenging strangers.`,
-    example: `A man carrying boxes follows a vet through the staff door.`,
+    example: `A man slips through the staff door behind a vet before it closes; she never notices him. (Badge readers often use RFID, radio frequency identification, cards.)`,
   },
   malware: {
     term: `Malware`,
@@ -2855,7 +2867,7 @@ const GLOSSARY = {
   'shielded-twisted-pair': {
     term: `Shielded twisted pair (STP)`,
     def: `Twisted-pair cable with foil or braided shielding around the pairs or the whole cable.`,
-    does: `Blocks electrical noise in noisy places, but only when the shield is continuous and grounded through shielded jacks, panels, and the rack.`,
+    does: `Blocks electrical noise in noisy places, but only when the shield is continuous and grounded through shielded jacks, panels, and the rack. Here STP means shielded twisted pair, not Spanning Tree Protocol.`,
     example: `A run past a workshop's welding equipment uses grounded shielded cable instead of UTP.`,
   },
   'crossover-cable': {
@@ -2940,7 +2952,7 @@ const GLOSSARY = {
     term: `Transceiver mismatch`,
     def: `Optics that don't agree: different standards or speeds at each end, the wrong fiber type, or a module the port doesn't support.`,
     does: `Leaves the link down or error-prone; both ends must match in speed, wavelength, and fiber type.`,
-    example: `A 10GBASE-SR optic at one end and a 10GBASE-LR optic at the other never link.`,
+    example: `A 10GBASE-SR optic at one end and a 10GBASE-LR optic at the other give no link, or an unreliable one.`,
   },
   dbm: {
     term: `dBm`,
@@ -3132,12 +3144,12 @@ const GLOSSARY = {
     term: `Toner and probe`,
     def: `A two-part tool: the toner puts an audible tone signal on a cable, and the probe picks it up from the outside of the cable at the other end.`,
     does: `Finds one unlabelled cable among many at a patch panel or in a bundle.`,
-    example: `With the toner on the jack in room 214, the probe beeps loudest at patch panel port 2A-14.`,
+    example: `With the toner on the jack in room 216, the probe beeps loudest at patch panel port 2A-14.`,
   },
   'cable-tester': {
     term: `Cable tester`,
     def: `A handheld tool, used with a remote unit on the far end, that checks a copper cable's wire map and usually its length.`,
-    does: `Finds opens, shorts, crossed and split pairs, and the distance to a fault; certifiers also prove category performance.`,
+    does: `Finds opens, shorts, and crossed pairs and the distance to a fault; split pairs need a tester that measures crosstalk (NEXT), such as a qualifier or certifier, which also proves category performance.`,
     example: `The tester shows "pair 3 open at 37 m", so the cable is damaged in the ceiling, not at the jack.`,
   },
   'wifi-analyzer': {

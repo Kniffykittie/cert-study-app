@@ -111,7 +111,7 @@ const ch_5_3 = {
         { type: 'p', text: `**Faults that show up here:**` },
         { type: 'list', items: [
           `**"The uplink is blocked!"** An alternate or backup port in blocking is normal: it's the redundant path waiting its turn. It's only a fault if the wrong port is blocked (for example, the fast link blocked and the slow one forwarding), which usually means the root is in the wrong place (previous page) or a port cost was changed by hand.`,
-          `**PCs get 169.254 addresses after a reboot, then work a minute later.** With classic spanning tree, a port that has just come up spends 15 s listening and 15 s learning (30 s) before it forwards; a blocked port taking over after an indirect failure first waits up to 20 s for old information to expire (max age), so up to 50 s. The PC sends its DHCP requests into a port that isn't forwarding yet, gives up, and falls back to APIPA. Fix: **PortFast** on access ports (chapter 2.2), which makes them edge ports that forward at once. Rapid STP agrees a port's role with the neighbouring switch directly instead of waiting on timers, which speeds up switch-to-switch links to about a second, but a PC can't take part in that exchange, so a host port without PortFast still waits about 30 seconds.`,
+          `**PCs get 169.254 addresses after a reboot, then work a minute later.** With classic spanning tree, a port that has just come up spends 15 s listening and 15 s learning (30 s) before it forwards; a blocked port taking over after an indirect failure first waits up to 20 s for old information to expire (max age), so up to 50 s. The PC sends its DHCP requests into a port that isn't forwarding yet, gives up, and falls back to APIPA. Fix: **PortFast** on access ports (chapter 2.2), which makes them edge ports that forward at once. Rapid STP agrees a port's role with the neighbouring switch directly instead of waiting on timers, which speeds up switch-to-switch links to about a second, but a PC can't take part in that exchange: it never answers the switch's proposal, so a host port without PortFast falls back to the timers and still waits about 30 seconds (15 s discarding, then 15 s learning).`,
           `**Short outages whenever a device is plugged in.** MAC table entries normally last 5 minutes. After a topology change, switches age them out in 15 seconds so they relearn along the new paths, and meanwhile frames for unknown MACs are flooded to every port. On a large VLAN with frequent changes (desk ports without PortFast going up and down), that causes floods and brief slowdowns. PortFast ports don't generate topology changes.`,
           `**A port stuck in "root inconsistent" or "BKN" (broken).** Root guard or another spanning tree protection has blocked it on purpose; find the device sending the unexpected BPDUs.`,
         ] },
@@ -278,7 +278,7 @@ const ch_5_3 = {
         { type: 'example', title: 'Worked example: Saturday adoption day', blocks: [
           { type: 'p', text: `Brightwater holds an adoption day. By 11 a.m. visitors say the guest Wi-Fi "connects but has no internet". Their phones show 169.254 addresses. At a partner clinic with the same setup, the guest scope has 100 addresses and was left on an 8-day default lease, so every phone that visited since last weekend still holds one. Short term: clear the leases held by phones that have already left, and enlarge the scope. Long term: a short lease on the guest network (Brightwater's own guest scope uses 2 hours, chapter 3.4), so addresses return to the pool soon after visitors leave.` },
         ] },
-        { type: 'p', text: `Don't confuse exhaustion with other APIPA causes: no DHCP server reachable (a missing relay, a wrong VLAN, a server that's down), the client's port not forwarding yet (spanning tree, page 4: only clients booting at that moment, and they recover), or DHCP snooping dropping offers from an untrusted port. The difference: with exhaustion, the server is reachable, renews existing leases, and its statistics show 100% leased. With an unreachable server, new clients fail at once and existing ones fail later, at renewal or expiry, and the server sees no requests from that VLAN at all.` },
+        { type: 'p', text: `Don't confuse exhaustion with other APIPA causes: no DHCP server reachable (a missing relay, a wrong VLAN, a server that's down), the client's port not forwarding yet (spanning tree, page 4: only clients booting at that moment, and they recover), or DHCP snooping dropping offers from an untrusted port. The difference: with exhaustion, the server is reachable, renews existing leases, and its statistics show 100% leased. With an unreachable server, new clients fail at once, and existing ones keep working until their leases expire: renewing (at 50%) and rebinding (at 87.5%) fail quietly, and a client keeps using its address until 100% of the lease. The server sees no requests from that VLAN at all.` },
         { type: 'recap', items: [
           `Pool exhaustion: existing clients work, new ones get APIPA.`,
           `Check leased vs total on the DHCP server; look for long leases, small scopes, and starvation attacks.`,
@@ -310,7 +310,7 @@ const ch_5_3 = {
         { type: 'list', items: [
           `**Wrong VLAN vs wrong IP:** a wrong VLAN gives a valid address from the wrong subnet (via DHCP); a wrong IP is usually a static typo in the right VLAN.`,
           `**Wrong gateway vs missing default route:** a host problem (one host can't leave its subnet) vs a router problem (nobody can reach the internet).`,
-          `**Pool exhaustion vs no DHCP reachable:** a reachable server that's 100% leased (existing leases still renew) vs a server that never sees the requests (new clients fail now, existing ones at renewal).`,
+          `**Pool exhaustion vs no DHCP reachable:** a reachable server that's 100% leased (existing leases still renew) vs a server that never sees the requests (new clients fail now, existing ones when their leases expire).`,
           `**Loop vs root problem:** a loop makes everything fail at once; a misplaced root makes paths slow but working.`,
           `**Blocked alternate port vs fault:** blocked ports are normal; only the wrong port blocked is a problem.`,
         ] },
@@ -327,13 +327,13 @@ const ch_5_3 = {
         } },
         { type: 'drill', title: 'Read the switch', question: {
           q: 'Users on floor 3 get 169.254 addresses when they boot their PCs in the morning, but a minute later a renew works. Nothing else is wrong. What should the technician enable on the access ports?',
-          options: { A: 'Root guard', B: 'A longer DHCP lease', C: 'PortFast', D: 'A floating static route' },
+          options: { A: 'Root guard', B: 'BPDU guard on its own', C: 'PortFast', D: 'Rapid PVST+ on the switches' },
           answer: 'C',
           explain: {
             A: 'Root guard protects the root bridge; it doesn\'t speed up access ports.',
-            B: 'Lease length doesn\'t help a port that isn\'t forwarding yet.',
+            B: 'BPDU guard shuts a port that receives BPDUs; it doesn\'t make the port forward sooner. It\'s normally enabled together with PortFast.',
             C: 'Correct. Without PortFast, classic STP holds the port for about 30 seconds, so the PC\'s DHCP requests are lost.',
-            D: 'Routing has nothing to do with a port coming up.',
+            D: 'Rapid STP speeds up switch-to-switch links, but a PC can\'t answer its proposal, so a host port without PortFast still waits about 30 seconds.',
           },
         } },
         { type: 'recap', items: [

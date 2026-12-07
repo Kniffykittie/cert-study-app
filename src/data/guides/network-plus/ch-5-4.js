@@ -61,7 +61,7 @@ const ch_5_4 = {
       blocks: [
         { type: 'p', text: `**[[congestion|Congestion]]** happens when more traffic arrives for a link than the link can send. Every interface has a queue (a buffer): memory where frames wait their turn to be sent. When frames arrive faster than the link can send them, the queue grows; waiting adds latency, the queue's ups and downs add jitter, and when the queue is full, frames are dropped (output drops, chapter 5.2). Congestion is usually **time-based**: the morning log-in rush, the 9 p.m. backup, a software update pushed to every PC at once. Example: three PCs each send 400 Mbps towards one 1 Gbps uplink; 1.2 Gbps arrives and 1 Gbps leaves, so the queue grows until it's full and frames drop.` },
         { type: 'p', text: `**Contention** is many devices competing for something shared: Wi-Fi airtime, where only one device can transmit on a channel at a time (CSMA/CA, chapter 2.3); a half-duplex link; or an [[oversubscription|oversubscribed]] uplink. Oversubscription is normal and deliberate (an access switch with 48 × 1 Gbps ports and 2 × 10 Gbps uplinks has 48 Gbps of desk ports vs 20 Gbps of uplinks: 48 : 20, about 2.4 : 1, because users rarely all transmit at full speed at once), but it becomes contention when they do. The difference: congestion is one link with more traffic than it can send; contention is many devices taking turns on one shared medium. Both show as slowness at busy times, and the objective groups them.` },
-        { type: 'p', text: `A **[[bottleneck|bottleneck]]** is the part of the path with the lowest capacity; it limits the whole path, however fast everything else is. Common bottlenecks: a WAN or internet link much slower than the LAN, an old 100 Mbps port on a fast path, a firewall whose inspection throughput is lower than its interfaces, a VPN gateway, a busy server or its disk.` },
+        { type: 'p', text: `A **[[bottleneck|bottleneck]]** is the part of the path with the lowest capacity; it limits the whole path, however fast everything else is. Common bottlenecks: a WAN or internet link much slower than the LAN, an old 100 Mbps port on a fast path, a firewall whose inspection throughput is lower than its interfaces (a UTM appliance, unified threat management, which runs firewall, IPS, antivirus, and web filtering in one box, slows down most when every feature is on), a VPN gateway, a busy server or its disk.` },
         { type: 'diagram', name: 'bottleneck-path' },
         { type: 'p', text: `**Finding it:** utilisation graphs for each hop (the bottleneck runs near 100% while the others don't), output drops rising on the interface that sends onto the slow link, and latency that climbs only when the link is busy. A traceroute shows the path, so you know which links to check.` },
         { type: 'table', title: 'Fixes for congestion and bottlenecks', head: ['Fix', 'When it fits'], rows: [
@@ -100,7 +100,7 @@ const ch_5_4 = {
           `**Wi-Fi retries:** each lost frame resent over the air adds delay.`,
         ] },
         { type: 'example', title: 'Worked example: slow only through the VPN', blocks: [
-          { type: 'p', text: `North clinic staff say the cloud booking system is slow. From NorthPC, ping to the booking service averages 95 ms; from headquarters it's 18 ms. A tracert from North shows every packet going through the IPsec tunnel to headquarters, then out of EdgeR to the internet: a long detour. A split tunnel (only company networks through the VPN) or a local internet breakout at North would cut the delay (chapter 3.5).` },
+          { type: 'p', text: `North clinic staff say the cloud booking system is slow. From NorthPC, ping to the booking service averages 95 ms; from headquarters it's 18 ms. A tracert from North shows every packet going through the IPsec tunnel to headquarters, then out of EdgeR to the internet: a long detour. A **local internet breakout** at North would cut the delay: internet-bound traffic leaves through North's own internet link and firewall, and only company traffic uses the tunnel. (For individual remote users on a client VPN, the same idea is a split tunnel, chapter 3.5; North's site-to-site tunnel is chosen by an access list instead.)` },
         ] },
         { type: 'recap', items: [
           `Latency = propagation + serialization + processing + queuing; ping shows the round trip.`,
@@ -142,10 +142,10 @@ const ch_5_4 = {
         { type: 'p', text: `Wi-Fi is half duplex and shared: on any channel, only one device transmits at a time, and everything else waits (chapter 2.3). Anything else using the same frequencies makes everyone wait longer, or corrupts frames so they must be sent again. That's why Wi-Fi interference shows up as slowness and retries long before it shows up as disconnections.` },
         { type: 'p', text: `**Channel overlap** comes in two forms:` },
         { type: 'list', items: [
-          `**[[co-channel-interference|Co-channel interference]]:** nearby access points on the **same** channel. They can hear each other, so they take turns: two APs on channel 6 in the same area share one channel's airtime between all their clients.`,
+          `**[[co-channel-interference|Co-channel interference]]:** nearby access points (APs; CompTIA's acronym list also calls them WAPs, wireless access points) on the **same** channel. They can hear each other, so they take turns: two APs on channel 6 in the same area share one channel's airtime between all their clients.`,
           `**[[adjacent-channel-interference|Adjacent-channel interference]]:** APs on **overlapping** channels (for example 2.4 GHz channels 3 and 6). They usually can't decode each other's frames, so they don't reliably take turns; their signals corrupt each other, which is worse.`,
         ] },
-        { type: 'p', text: `In 2.4 GHz, channels are only 5 MHz apart but each signal is about 20 MHz wide, so only channels 1, 6, and 11 don't overlap (in most regions), so a good plan uses only those and reuses them so that neighbouring APs differ. 5 and 6 GHz offer many more non-overlapping 20 MHz channels, but wide channels use several at once: an 80 MHz channel uses four 20 MHz channels, so 5 GHz's roughly 25 channels become only about six, and a dense building runs out of clean channels quickly (chapter 2.3).` },
+        { type: 'p', text: `In 2.4 GHz, channels are only 5 MHz apart but each signal is about 20 MHz wide, so only channels 1, 6, and 11 don't overlap (in the U.S., where channels 1 to 11 are allowed), so a good plan uses only those and reuses them so that neighbouring APs differ. 5 and 6 GHz offer many more non-overlapping 20 MHz channels, but wide channels use several at once: an 80 MHz channel uses four 20 MHz channels, so 5 GHz's roughly 25 channels become only about six, and a dense building runs out of clean channels quickly (chapter 2.3).` },
         { type: 'diagram', name: 'channel-overlap' },
         { type: 'p', text: `**Non-Wi-Fi interference:** microwave ovens, older cordless phones, Bluetooth, wireless cameras, and baby monitors in 2.4 GHz; radar in parts of 5 GHz, which forces APs on DFS channels to change channel (chapter 2.3). A **Wi-Fi analyser** sees only Wi-Fi (SSIDs, channels, signal); a **spectrum analyser** sees all radio energy, so it's the tool that finds a microwave or a baby monitor (chapter 5.5). An AP's own statistics show channel utilisation (the percentage of time the channel is busy) and retry rates (the percentage of frames that had to be resent).` },
         { type: 'example', title: 'Worked example: the lunchtime Wi-Fi', blocks: [
@@ -241,7 +241,7 @@ const ch_5_4 = {
           `**Different VLANs or subnets per AP** without a mobility setup that keeps the client's address (either every AP puts that SSID's clients on the same VLAN, or the controller carries the client's traffic back to its original VLAN). The client gets a new IP address mid-session, and calls and remote sessions drop.`,
           `**Too little overlap:** cells don't overlap enough, so the client loses the old AP before it can find the next (page 8).`,
           `**Too much power: [[sticky-client|sticky clients]].** If APs are very loud, a client can still hear its old AP from far away and doesn't roam, even when a much better AP is right beside it. It hangs on at a low data rate, and its slow frames use up the airtime everyone on that AP shares. Moderate power and a minimum RSSI setting (which nudges weak clients off) help.`,
-          `**Slow security on every move:** with 802.1X, a full login is many messages to the RADIUS server and can take hundreds of milliseconds or more, while a call needs the move done in well under a tenth of a second. **[[fast-roaming|Fast roaming]]** standards fix this: 802.11r (fast transition: keys are set up in advance so the move is quick), 802.11k (the AP tells the client which neighbours to consider, so it doesn't have to scan every channel itself), and 802.11v (the network can suggest a better AP). All APs must enable them consistently, and the clients must support them too; some older clients can't join a WLAN with 802.11r required, so many networks use a mixed or adaptive mode.`,
+          `**Slow security on every move:** with 802.1X, a full login is many messages: EAP over LAN (EAPoL) between the client and the AP, then RADIUS between the controller and the RADIUS server, and can take hundreds of milliseconds or more, while a call needs the move done in well under a tenth of a second. **[[fast-roaming|Fast roaming]]** standards fix this: 802.11r (fast transition: keys are set up in advance so the move is quick), 802.11k (the AP tells the client which neighbours to consider, so it doesn't have to scan every channel itself), and 802.11v (the network can suggest a better AP). All APs must enable them consistently, and the clients must support them too; some older clients can't join a WLAN with 802.11r required, so many networks use a mixed or adaptive mode.`,
         ] },
         { type: 'example', title: 'Worked example: calls drop in the corridor', blocks: [
           { type: 'p', text: `Vets' Wi-Fi phones drop calls when they walk from the exam rooms to the pharmacy. The controller shows the phones roaming from LAP1 to the new pharmacy AP and then doing a full 802.1X login that takes almost two seconds. The new AP had been joined to the controller but placed in a different AP group, whose copy of the staff WLAN didn't have 802.11r (fast transition) enabled. Moving it into the same AP group, so every AP has identical WLAN and 802.11r settings, cuts the roam to a few tens of milliseconds.` },
@@ -295,13 +295,13 @@ const ch_5_4 = {
         } },
         { type: 'drill', title: 'Read the Wi-Fi', question: {
           q: 'Staff laptops near three ceiling APs are slow. A Wi-Fi analyser shows the APs on channels 1, 3, and 6 in 2.4 GHz. What is the best fix?',
-          options: { A: 'Raise all three APs to maximum power', B: 'Move the APs to channels 1, 6, and 11', C: 'Give each AP a different SSID', D: 'Turn off WPA2 to speed things up' },
+          options: { A: 'Raise all three APs to maximum power', B: 'Move the APs to channels 1, 6, and 11', C: 'Give each AP a different SSID', D: 'Switch the APs to 40 MHz channels' },
           answer: 'B',
           explain: {
             A: 'More power spreads the overlap further.',
             B: 'Correct. Channel 3 overlaps 1 and 6 (adjacent-channel interference); 1, 6, and 11 don\'t overlap.',
             C: 'Different SSIDs break roaming and don\'t remove the overlap.',
-            D: 'Security isn\'t the cause, and turning it off is never the answer.',
+            D: 'Wider channels in 2.4 GHz overlap even more of the band, making interference worse.',
           },
         } },
         { type: 'recap', items: [
@@ -338,7 +338,7 @@ const ch_5_4 = {
     ['Congestion / contention', 'Slow at busy times; drops', 'Utilisation, output drops', 'Capacity, scheduling, QoS, shaping'],
     ['Bottlenecking', 'Never faster than one link', 'Per-hop utilisation, link speeds', 'Upgrade the slowest part'],
     ['Throughput capacity', 'Less than the link rate', 'Speed test / iPerf at several points', 'Fix the limiting part (often Wi-Fi)'],
-    ['Latency', 'Sluggish; delay on calls', 'ping RTT vs baseline', 'Shorter path, less queuing, split tunnel'],
+    ['Latency', 'Sluggish; delay on calls', 'ping RTT vs baseline', 'Shorter path, less queuing, local breakout or split tunnel'],
     ['Packet loss', 'Slow TCP; gaps in calls', 'ping -n 100, interface counters', 'Fix congestion, errors, Wi-Fi'],
     ['Jitter', 'Choppy voice/video', 'Variation in ping times', 'QoS priority for real-time traffic'],
     ['Channel overlap / interference', 'Slow Wi-Fi, retries', 'Analyser, channel utilisation', '1/6/11, 5–6 GHz, remove sources'],

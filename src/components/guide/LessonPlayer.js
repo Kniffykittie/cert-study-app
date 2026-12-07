@@ -6,7 +6,7 @@ import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
 
 const W = 600, H = 380, HOP = 0.9
 const BTN = { background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 12px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', minHeight: '40px' }
-const PRIMARY = { ...BTN, backgroundColor: 'var(--accent-blue)', borderColor: 'var(--accent-blue)', color: '#E8E8E8' }
+const PRIMARY = { ...BTN, backgroundColor: 'var(--accent-blue)', borderColor: 'var(--accent-blue)', color: 'var(--on-accent)' }
 const FIELD = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', minHeight: '40px', maxWidth: '100%' }
 const SCREEN_BG = 'radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--accent-purple) 26%, transparent), transparent 60%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--accent-blue) 22%, transparent), transparent 55%), var(--background)'
 

@@ -55,7 +55,9 @@ const ch_1_4 = {
           ['47', '[[gre|GRE]]', 'No', 'Tunnels page'],
           ['50', '[[esp|ESP]] (IPsec)', 'No', 'Tunnels page'],
           ['51', '[[ah|AH]] (IPsec)', 'No', 'Tunnels page'],
+          ['132', 'SCTP', 'Yes', 'This page (below)'],
         ] },
+        { type: 'p', text: `**SCTP (IP protocol 132)** is a lesser-known transport you may see in an answer list. Like TCP it's reliable, and like UDP it keeps messages separate instead of one byte stream; it can also use several network paths at once (multi-homing). It's used mostly inside phone-company networks, not on everyday office networks.` },
         { type: 'p', text: `**Why "has ports?" matters.** A firewall rule for TCP or UDP names a port. A rule for ICMP, GRE, ESP, or AH can't: those protocols have no port field at all, so the rule names the protocol itself ("permit icmp", "permit esp"). People who think "everything is a port" get stuck trying to open "the port for ping." There isn't one.` },
         { type: 'p', text: `**TCP and UDP, revisited.** Chapter 1.1 compared the two: TCP is connection-oriented and reliable (a three-way handshake, acknowledgments, resending lost data); UDP just sends, with no handshake and no resending. Here's the question that matters for this chapter: why does each service pick the one it does?` },
         { type: 'list', items: [
@@ -79,7 +81,7 @@ const ch_1_4 = {
         { type: 'table', head: ['ICMP message', 'Sent when', 'You see it in'], rows: [
           ['Echo request / echo reply', 'Someone asks "are you there?" and the target answers', '[[ping|ping]]'],
           ['Time exceeded', 'A router drops a packet whose TTL reached 0', '[[traceroute|traceroute]] (chapter 1.2)'],
-          ['Destination unreachable', 'A router has no route, or a host has nothing listening on a UDP port', '"Destination host unreachable" in ping output'],
+          ['Destination unreachable', 'Several codes: net unreachable (a router has no route to that network), host unreachable (the last router can\'t deliver to the host on its own subnet), port unreachable (nothing is listening on that UDP port)', '"Destination net unreachable" or "Destination host unreachable" in ping output'],
         ] },
         { type: 'example', title: 'Why ping can fail when the web page works', blocks: [
           { type: 'p', text: `A tech pings a company's public web server and gets "Request timed out" every time, yet the website loads fine in a browser.` },
@@ -102,7 +104,7 @@ const ch_1_4 = {
       blocks: [
         { type: 'p', text: `Network devices and servers live in closets and data centers. You manage them from your desk, over the network, with a remote access protocol. There are two kinds: a **command line** (you type commands, it prints text) and a **graphical desktop** (you see the remote screen and use its mouse and keyboard).` },
         { type: 'p', text: `**[[telnet|Telnet]], TCP 23: the original, and the one to avoid.** Telnet gives you a remote command line, and it was designed in an era when networks were trusted. It sends everything as plain, readable text: every command, every response, and your username and password. Anyone who can capture the traffic (with a packet-capture program like Wireshark on a shared network, or a compromised switch) reads the password straight off the screen.` },
-        { type: 'p', text: `**[[ssh|SSH]], TCP 22: the secure replacement.** Secure Shell does the same job as Telnet, but before anything else, the two ends set up an encrypted session. Only then does the login happen, so the password crosses the network encrypted, and so does everything after it. SSH also checks the server's identity. Every SSH server has a **key**, a long secret number used for encryption, and a **fingerprint**, a short summary of that key that works like an ID number. The first time you connect, SSH shows the server's fingerprint and remembers it, so a different server pretending to be the same one later triggers a warning. Administrators can log in with a password or with a key pair instead of a password.` },
+        { type: 'p', text: `**[[ssh|SSH]], TCP 22: the secure replacement.** Secure Shell does the same job as Telnet, but before anything else, the two ends set up an encrypted session. Only then does the login happen, so the password crosses the network encrypted, and so does everything after it. SSH also checks the server's identity. Every SSH server has a **host key pair**: a private key that never leaves the server, and a public key it shows to anyone who connects. The server proves its identity by using its private key during the connection setup. The **fingerprint** is a short summary of the public key that works like an ID number. The first time you connect, SSH shows the server's fingerprint and remembers it, so a different server pretending to be the same one later triggers a warning. Administrators can log in with a password or with a key pair instead of a password.` },
         { type: 'analogy', text: `Telnet is a postcard: the mail carrier, the sorting office, and anyone who handles it can read it. SSH is a sealed letter in a tamper-evident envelope, and you check the seal (the server's fingerprint) before trusting what's inside.` },
         { type: 'table', title: 'The postcard analogy, mapped', head: ['Mail', 'Remote access'], rows: [
           ['A postcard anyone can read', 'Telnet: commands and password in plain text'],
@@ -112,6 +114,7 @@ const ch_1_4 = {
         ] },
         { type: 'p', text: `**One port, two jobs.** SSH also carries file transfers: [[sftp|SFTP]] (the next page) runs inside an SSH session, so it uses the same TCP 22. If a question lists both SSH and SFTP on port 22, that's not a mistake.` },
         { type: 'p', text: `**[[rdp|RDP]], TCP 3389: a whole remote desktop.** Remote Desktop Protocol, built into Windows, shows you another computer's full graphical desktop. Help desks use it to fix users' PCs, and admins use it for Windows servers. It runs on TCP 3389 (and can also use UDP 3389 to make the display smoother). RDP is encrypted, but it's one of the most attacked services on the internet: attackers constantly scan for 3389 and try passwords. The rule in every security guide is the same: never leave RDP open to the internet. Reach it through a VPN, or through a gateway that adds stronger checks.` },
+        { type: 'p', text: `**VNC, TCP 5900: remote desktop for any system.** Virtual Network Computing shares a graphical desktop like RDP, but it works on Windows, macOS, and Linux alike. Its built-in protection is weak in many versions, so it's normally reached through an SSH tunnel or a VPN rather than exposed directly. If an exam question mentions remote desktop on a non-Windows system, or port 5900, think VNC.` },
         { type: 'example', title: 'Dana\'s management rules for the clinic', blocks: [
           { type: 'list', items: [
             `Switches and routers: SSH only. Telnet is turned off on every device.`,
@@ -124,6 +127,7 @@ const ch_1_4 = {
           `Telnet (TCP 23) is a remote command line in plain text, password included. Avoid it.`,
           `SSH (TCP 22) is the encrypted replacement and also carries SFTP, so both use port 22.`,
           `RDP (TCP 3389) gives a full Windows desktop. It's encrypted but heavily attacked, so never expose it to the internet.`,
+          `VNC (TCP 5900) is a cross-platform remote desktop; reach it through SSH or a VPN, never straight from the internet.`,
         ] },
       ],
     },
@@ -140,10 +144,10 @@ const ch_1_4 = {
         { type: 'analogy', text: `FTP is like ordering from a warehouse by phone. You call the front desk (port 21) and stay on the line to place orders. Each order then arrives on a separate delivery truck (the data connection). In active mode, the warehouse sends the truck to your door unannounced, and your building's security often turns it away. In passive mode, the warehouse tells you which loading bay to collect from, and you drive there yourself. Where it breaks: a real warehouse's phone line is private, but FTP's control connection is plain text, so anyone on the path can read your orders, password included.` },
         { type: 'p', text: `The big weakness: FTP sends the username, the password, and the files in plain text, just like Telnet. Its secure cousins fix that in two different ways, and the names are confusingly similar:` },
         { type: 'table', head: ['Name', 'What it actually is', 'Port'], rows: [
-          ['[[sftp|SFTP]] (SSH File Transfer Protocol)', 'A completely different protocol that runs inside an SSH session', 'TCP 22'],
+          ['[[sftp|SFTP]] (SSH File Transfer Protocol; CompTIA\'s list calls it Secure File Transfer Protocol)', 'A completely different protocol that runs inside an SSH session', 'TCP 22'],
           ['FTPS (FTP Secure)', 'Ordinary FTP wrapped in TLS encryption', 'Usually 21 (or 990); not on this objective\'s list'],
         ] },
-        { type: 'p', text: `So SFTP is not "FTP with security added." It's SSH doing file transfer, and that's why it shares SSH's single port 22, with no separate data connection. If you remember one thing: **SFTP = SSH = 22**.` },
+        { type: 'p', text: `So SFTP is not "FTP with security added." It's SSH doing file transfer, and that's why it shares SSH's single port 22, with no separate data connection. If you remember one thing: **SFTP = SSH = 22**. The exam objective spells SFTP out as "Secure File Transfer Protocol"; it's the same protocol, and the answer is still port 22.` },
         { type: 'p', text: `**[[tftp|TFTP]], UDP 69: trivial on purpose.** Trivial File Transfer Protocol is a stripped-down file mover with no login at all, no folder listings, and no encryption. You can only get a file by its exact name or put one. That sounds useless until you see who needs it: devices that are just starting up. A network switch updating its firmware, an IP phone downloading its settings, or a computer booting from the network with [[pxe|PXE]] has very little software running yet, and TFTP is small enough to work at that stage. Admins also use it to back up router configurations to a server, as you'll do in this chapter's first lab. Because it has no login, TFTP belongs only on trusted internal networks.` },
         { type: 'p', text: `**[[smb|SMB]], TCP 445: Windows file sharing.** Server Message Block (which older Windows versions ran over NetBIOS on ports 137–139 instead) is the protocol behind every mapped drive and shared folder on a Windows network, and behind most NAS devices (chapter 1.2). Unlike FTP, it lets you open and edit a file where it sits, lock it so two people can't save over each other, and share printers. Modern SMB can encrypt traffic. SMB should never be reachable from the internet: in 2017 the WannaCry ransomware spread worldwide by attacking computers that left port 445 exposed.` },
         { type: 'note', text: `**443 and 445 are next to each other and easy to mix up.** 443 is HTTPS, the secure web. 445 is SMB, Windows file sharing. One way to keep them apart: 443 is the padlock (the secure web, hiding behind every https:// address); 445 is the folder (shared drives).` },
@@ -178,11 +182,11 @@ const ch_1_4 = {
         { type: 'p', text: `**The web.** [[http|HTTP]] (Hypertext Transfer Protocol) on TCP 80 is how browsers ask for pages and servers send them back, as you watched in chapter 1.1's lab. On its own it's plain text: anyone in the path can read or change the page. HTTPS is the same HTTP carried inside a [[tls|TLS]] encrypted session, on TCP 443.` },
         { type: 'steps', items: [
           `The browser connects to TCP 443.`,
-          `TLS starts: the server sends its **certificate**, a digital ID card that proves it really is booking.brightwatervet.example and not an impostor. The browser checks it was issued by an authority it trusts and hasn't expired.`,
+          `TLS starts: the server sends its **certificate**, a digital ID card that proves it really is booking.brightwater.example and not an impostor. The browser checks it was issued by an authority it trusts and hasn't expired.`,
           `The two sides agree on encryption keys.`,
           `Only now does ordinary HTTP happen, inside the encrypted session. The padlock in the address bar means all of this worked.`,
         ] },
-        { type: 'p', text: `Today almost all websites use HTTPS. Port 80 is still open on most web servers, but usually just to answer "use HTTPS instead" and redirect the visitor to 443.` },
+        { type: 'p', text: `The program that answers these requests is web server software: Apache, nginx, or Microsoft's IIS (Internet Information Services) are the common ones. Today almost all websites use HTTPS. Port 80 is still open on most web servers, but usually just to answer "use HTTPS instead" and redirect the visitor to 443.` },
         { type: 'note', text: `You may read that the newest version of HTTP, HTTP/3, runs over UDP 443. That's true: it uses a newer protocol called QUIC instead of TCP. For Network+, HTTPS is TCP 443.` },
         { type: 'p', text: `**Email is two separate jobs.** Sending a message and reading your inbox use different protocols. This objective covers the sending side:` },
         { type: 'list', items: [
@@ -194,7 +198,7 @@ const ch_1_4 = {
             `Dana writes "Max is due for his rabies shot" on her phone and taps Send.`,
             `The phone connects to the clinic's mail server on **TCP 587**, logs in with Dana's account, and the connection is encrypted. The message is submitted.`,
             `The clinic's mail server looks up the recipient's domain in [[dns|DNS]] to find their mail server, then connects to it on **TCP 25** and hands the message over.`,
-            `The owner later opens their inbox with a different protocol (one for reading mail, outside this objective's list).`,
+            `The owner later opens their inbox with a different protocol: IMAP (TCP 143, or 993 encrypted) or the older POP3 (TCP 110, or 995 encrypted). These aren't on the N10-009 list, but they appear as wrong answers, so know that they read mail and SMTP sends it.`,
           ] },
           { type: 'p', text: `Why doesn't Dana's phone just use port 25? Because many internet providers block port 25 from homes and phones, to stop infected computers sending spam directly. Port 587, with a required login, means only real customers can send.` },
         ] },
@@ -211,7 +215,7 @@ const ch_1_4 = {
       heading: 'The services every network runs: DNS 53, DHCP 67/68, NTP 123',
       blocks: [
         { type: 'p', text: `Three services work in the background on almost every network. Users never think about them, until one breaks and everything seems to break at once.` },
-        { type: 'p', text: `**[[dns|DNS]], port 53: names to addresses.** You met DNS in chapter 1.1: it turns names like records.clinic.local into IP addresses. What's new here is its unusual use of **both** transports:` },
+        { type: 'p', text: `**[[dns|DNS]], port 53: names to addresses.** You met DNS in chapter 1.1: it turns names like records.clinic.local (the name you set up in chapter 1.1's labs) into IP addresses. A complete name like that, written all the way up to the top-level domain, is called a **fully qualified domain name** (FQDN). (Chapter 3.4 explains why a real network should end its internal names in .internal rather than .local; the later labs switch to brightwater.internal.) What's new here is its unusual use of **both** transports:` },
         { type: 'list', items: [
           `**UDP 53 for ordinary lookups.** One small question, one small answer. If the answer is lost, the client asks again.`,
           `**TCP 53 for zone transfers and big answers.** A **zone transfer** copies a whole set of DNS records from a main DNS server to a backup one. That's a lot of data that must arrive complete, so it uses TCP. TCP is also used when an answer is too large for one UDP message.`,
@@ -278,6 +282,7 @@ const ch_1_4 = {
           ['6', 'Informational', 'An access list blocked a packet'],
           ['7', 'Debugging', 'Detailed troubleshooting output'],
         ] },
+        { type: 'note', text: `A memory aid for levels 0 to 7, in order: **E**very **A**wesome **C**isco **E**ngineer **W**ill **N**eed **I**ce cream **D**aily (Emergency, Alert, Critical, Error, Warning, Notification, Informational, Debugging). Lower number = more serious.` },
         { type: 'p', text: `Cisco devices print the severity inside each message, in the form %FACILITY-SEVERITY-MNEMONIC: text. In "%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down", LINK is the part of the system reporting (the facility), 3 is the severity (error), and UPDOWN is a short name for the event. One way to remember the order: lower numbers wake people up at night; higher numbers are for reading later.` },
         { type: 'example', title: 'One switch port failing, seen two ways', blocks: [
           { type: 'p', text: `At 2:14 a.m., the cable to the exam-room access point fails.` },
@@ -357,7 +362,9 @@ const ch_1_4 = {
       blocks: [
         { type: 'p', text: `In chapter 1.2 you learned the idea of a [[tunnel|tunnel]]: a whole packet wrapped inside another packet, so it can cross a network that would otherwise not carry it. Two IP types on the list exist to build tunnels: GRE, and the IPsec family. And unlike the services on the previous seven pages, most of them have no port numbers.` },
         { type: 'p', text: `**[[gre|GRE]] (Generic Routing Encapsulation), IP protocol 47.** GRE is the simplest possible tunnel. It takes a packet, adds a small GRE header, and puts the result inside a new IP packet addressed to the far end of the tunnel. The outer packet's protocol field says 47. That's all: **GRE doesn't encrypt anything.** Anyone in the path who strips the outer header can read the original packet.` },
-        { type: 'p', text: `So why use it? Because GRE can carry things that IPsec on its own handles poorly. An IPsec tunnel carries ordinary one-to-one traffic between the two sites' addresses, but group traffic, such as multicast and the routing updates routers send each other (the next page covers multicast), needs GRE's general-purpose wrapper. A common design is **GRE inside IPsec**: GRE does the carrying, and IPsec does the protecting.` },
+        { type: 'p', text: `So why use it? Because GRE can carry things that IPsec on its own handles poorly. A **policy-based** IPsec tunnel (an access list picks which traffic goes in, as in Lab 10) carries only ordinary one-to-one traffic between the two sites' addresses, but group traffic, such as multicast and the routing updates routers send each other (the next page covers multicast), needs GRE's general-purpose wrapper. A common design is **GRE inside IPsec**: GRE does the carrying, and IPsec does the protecting. (Chapter 3.5 shows the other modern answer, a route-based IPsec tunnel interface.)`
+        },
+        { type: 'p', text: `**An older tunnel you should recognise: PPTP.** The Point-to-Point Tunneling Protocol used TCP 1723 for control and GRE to carry the data. Its encryption is broken, so it's obsolete. If PPTP appears in an answer, it's almost always the wrong (insecure) choice.` },
         { type: 'p', text: `**[[ipsec|IPsec]]: three protocols working together.** IPsec isn't one protocol but a framework. You built an IPsec VPN in chapter 1.3's last lab; here are the names and numbers behind the commands you typed:` },
         { type: 'table', title: 'The three IPsec pieces', head: ['Piece', 'Number', 'Job', 'Encrypts?'], rows: [
           ['[[ike|IKE]] (Internet Key Exchange)', 'UDP 500 (UDP 4500 when NAT is in the path)', 'The handshake: the two ends prove who they are and agree on keys and settings', 'Protects its own handshake'],
@@ -370,6 +377,7 @@ const ch_1_4 = {
         ] },
         { type: 'diagram', name: 'tunnel-packets' },
         { type: 'p', text: `**AH versus ESP.** AH guarantees who sent a packet and that it wasn't altered, but anyone can still read it. ESP guarantees both of those things and also hides the contents, which is why nearly every VPN today uses ESP, including the one you built. AH also has a practical problem: its integrity check covers the outer IP addresses, so when a [[nat|NAT]] device changes an address on the way, the check fails and the packet is rejected. ESP's check doesn't include those addresses, and IPsec has a trick for NAT: once IKE notices a NAT device in the path, both ends move to UDP 4500 and wrap each ESP packet in UDP. Why does that help? PAT (chapter 1.3) tells conversations apart by their port numbers, and ESP has none, so giving it a UDP header with ports lets the NAT device track it like any other conversation. That's called **NAT traversal**.` },
+        { type: 'p', text: `**Tunnel mode versus transport mode.** IPsec can protect a packet two ways. In **tunnel mode**, the whole original packet, its IP header included, is encrypted and wrapped in a new outer IP header between the two gateways. That's what site-to-site VPNs like Lab 10's use, because the gateways protect traffic for other devices behind them. In **transport mode**, only the payload is protected and the original IP header stays in place. That's used when two hosts protect their own conversation end to end (for example, GRE traffic between two routers, protected by IPsec in transport mode).` },
         { type: 'example', title: 'The firewall rules for a site-to-site VPN', blocks: [
           { type: 'p', text: `Brightwater's VPN from Lab 10 must pass through a firewall at the clinic's edge. Which rules does it need between 203.0.113.1 (R1) and 203.0.113.6 (the cloud end)?` },
           { type: 'list', items: [
@@ -383,6 +391,7 @@ const ch_1_4 = {
           `GRE (IP protocol 47) wraps packets in a tunnel with no encryption. It's often run inside IPsec.`,
           `IPsec uses IKE (UDP 500, or 4500 with NAT traversal) to set up keys, then protects data with ESP (protocol 50, encrypts) or AH (protocol 51, authenticates only).`,
           `ESP, AH, and GRE have no ports: firewall rules must allow the protocol itself. AH breaks when NAT changes addresses; ESP can cross NAT inside UDP 4500.`,
+          `Tunnel mode wraps the whole original packet (site-to-site VPNs); transport mode protects only the payload between two hosts.`,
         ] },
       ],
     },
@@ -407,7 +416,7 @@ const ch_1_4 = {
           `Video streamed to many screens at once, such as a training session shown in every room, or IPTV.`,
           `Pushing one disk image to fifty computers at the same time.`,
         ] },
-        { type: 'p', text: `IPv4 multicast addresses run from **224.0.0.0 to 239.255.255.255** (224.0.0.0/4). Hosts tell their local router which groups they want with a protocol called [[igmp|IGMP]] (IPv6 does the same job with MLD), and switches that support **IGMP snooping** listen in, so they send each group only to the ports with members instead of flooding it everywhere.` },
+        { type: 'p', text: `IPv4 multicast addresses run from **224.0.0.0 to 239.255.255.255** (224.0.0.0/4): any address whose first number is 224 through 239 is a group address, not a single host. Hosts tell their local router which groups they want with a protocol called [[igmp|IGMP]] (IPv6 does the same job with MLD), and switches that support **IGMP snooping** listen in, so they send each group only to the ports with members instead of flooding it everywhere.` },
         { type: 'p', text: `**[[anycast|Anycast]]: one address, many places; the nearest one answers.** Here several servers in different parts of the world share the **same** IP address. Routers simply deliver each packet along the shortest path, so it reaches whichever copy is closest in routing terms (usually, but not always, the nearest one geographically). The sender doesn't choose and usually can't tell.` },
         { type: 'list', items: [
           `The internet's DNS root servers: each root's address is served from many locations worldwide.`,

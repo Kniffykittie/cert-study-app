@@ -2,13 +2,13 @@
 import { useState } from 'react'
 
 const OSI = [
-  { n: 7, name: 'Application', pdu: 'Data', ex: 'HTTP, DNS, DHCP, SSH', color: 'var(--accent-purple)' },
-  { n: 6, name: 'Presentation', pdu: 'Data', ex: 'Encoding, compression, encryption', color: 'var(--accent-purple)' },
-  { n: 5, name: 'Session', pdu: 'Data', ex: 'RPC, NetBIOS session', color: 'var(--accent-purple)' },
+  { n: 7, name: 'Application', pdu: 'Data', ex: 'HTTP, DNS, DHCP, SSH', color: 'var(--purple-text)' },
+  { n: 6, name: 'Presentation', pdu: 'Data', ex: 'Encoding, compression, encryption', color: 'var(--purple-text)' },
+  { n: 5, name: 'Session', pdu: 'Data', ex: 'RPC, NetBIOS session', color: 'var(--purple-text)' },
   { n: 4, name: 'Transport', pdu: 'Segment / datagram', ex: 'TCP, UDP, port numbers', color: 'var(--accent-blue)' },
   { n: 3, name: 'Network', pdu: 'Packet', ex: 'IP, ICMP, routers', color: 'var(--success)' },
   { n: 2, name: 'Data link', pdu: 'Frame', ex: 'MAC, switches, 802.1Q', color: 'var(--warning)' },
-  { n: 1, name: 'Physical', pdu: 'Bits', ex: 'Cables, signals, hubs', color: 'var(--error)' },
+  { n: 1, name: 'Physical', pdu: 'Bits', ex: 'Cables, signals, hubs', color: 'var(--error-text)' },
 ]
 
 function OsiStack() {
@@ -114,12 +114,12 @@ function EncapStepper() {
   if (i >= 3) parts.push(chip('Ethernet header', 'var(--warning)', 'eh'))
   if (i >= 2) parts.push(chip('IP header', 'var(--success)', 'ip'))
   if (i >= 1) parts.push(chip('TCP header', 'var(--accent-blue)', 'tcp'))
-  parts.push(chip('Data (HTTP)', 'var(--accent-purple)', 'data'))
+  parts.push(chip('Data (HTTP)', 'var(--purple-text)', 'data'))
   if (i >= 3) parts.push(chip('FCS', 'var(--warning)', 'fcs'))
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>{s.layer}: <span style={{ color: 'var(--accent-purple)' }}>{s.unit}</span></span>
+        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>{s.layer}: <span style={{ color: 'var(--purple-text)' }}>{s.unit}</span></span>
         <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Step {i + 1} of {STEPS.length}</span>
       </div>
       <div aria-live="polite" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '12px', minHeight: '32px', opacity: i === 4 ? 0.85 : 1 }}>
@@ -129,8 +129,8 @@ function EncapStepper() {
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button onClick={() => setI(n => n - 1)} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
         {i < STEPS.length - 1
-          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next layer down ↓</button>
-          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next layer down ↓</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
       </div>
     </div>
   )
@@ -142,9 +142,9 @@ const PATH = [
   { at: 'Switch', job: 'Forwards the frame toward the router by MAC address (layer 2).', color: 'var(--warning)' },
   { at: 'Router + firewall', job: 'Routes the packet out to the internet; the firewall checks it against the office rules on the way out.', color: 'var(--success)' },
   { at: 'CDN edge server', job: 'Near you. Hands back cached images and videos itself, and passes the rest of the request on to the shop\'s own servers.', color: 'var(--accent-blue)' },
-  { at: 'Firewall + IPS', job: 'At the shop. The firewall allows only web traffic in; the IPS drops anything that looks like an attack.', color: 'var(--error)' },
-  { at: 'Load balancer', job: 'Picks one healthy web server out of the pool for this request.', color: 'var(--accent-purple)' },
-  { at: 'Web server → SAN', job: 'Builds the page; the order database lives on storage the server reaches over its storage network.', color: 'var(--accent-purple)' },
+  { at: 'Firewall + IPS', job: 'At the shop. The firewall allows only web traffic in; the IPS drops anything that looks like an attack.', color: 'var(--error-text)' },
+  { at: 'Load balancer', job: 'Picks one healthy web server out of the pool for this request.', color: 'var(--purple-text)' },
+  { at: 'Web server → SAN', job: 'Builds the page; the order database lives on storage the server reaches over its storage network.', color: 'var(--purple-text)' },
 ]
 
 function RequestPath() {
@@ -178,8 +178,8 @@ function IdsIps() {
       {card('IDS — watches a copy', 'var(--warning)',
         <>{node('Internet', 'var(--text-secondary)')}{arrow('→')}{node('Switch', 'var(--accent-blue)')}{arrow('→')}{node('Servers', 'var(--text-secondary)')}<span style={{ flexBasis: '100%' }} />{arrow('copy ↘')}{node('IDS → alert', 'var(--warning)')}</>,
         'Gets a copy from a mirrored switch port (SPAN) or a tap. The real traffic never waits for it, so it can\'t stop an attack, only report it.')}
-      {card('IPS — stands in the path', 'var(--error)',
-        <>{node('Internet', 'var(--text-secondary)')}{arrow('→')}{node('IPS', 'var(--error)')}{arrow('→')}{node('Switch', 'var(--accent-blue)')}{arrow('→')}{node('Servers', 'var(--text-secondary)')}</>,
+      {card('IPS — stands in the path', 'var(--error-text)',
+        <>{node('Internet', 'var(--text-secondary)')}{arrow('→')}{node('IPS', 'var(--error-text)')}{arrow('→')}{node('Switch', 'var(--accent-blue)')}{arrow('→')}{node('Servers', 'var(--text-secondary)')}</>,
         'Every packet passes through it, so it can drop an attack before it arrives. The price: if it fails or misjudges, it can block good traffic too.')}
     </div>
   )
@@ -199,7 +199,7 @@ function TtlTrace() {
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>traceroute: probe sent with <span style={{ color: 'var(--accent-purple)' }}>TTL {s.ttl}</span></span>
+        <span style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: '700' }}>traceroute: probe sent with <span style={{ color: 'var(--purple-text)' }}>TTL {s.ttl}</span></span>
         <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Step {i + 1} of {TRACE.length}</span>
       </div>
       <div aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
@@ -208,7 +208,7 @@ function TtlTrace() {
           const reached = j <= s.dies
           const isEnd = j === s.dies
           const left = s.ttl - j - 1
-          const color = isEnd ? (j === 3 ? 'var(--success)' : 'var(--error)') : reached ? 'var(--accent-blue)' : 'var(--border)'
+          const color = isEnd ? (j === 3 ? 'var(--success)' : 'var(--error-text)') : reached ? 'var(--accent-blue)' : 'var(--border)'
           return (
             <span key={h} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <span aria-hidden="true" style={{ color: reached ? 'var(--text-secondary)' : 'var(--border)' }}>→</span>
@@ -223,8 +223,8 @@ function TtlTrace() {
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button onClick={() => setI(n => n - 1)} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
         {i < TRACE.length - 1
-          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next probe →</button>
-          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next probe →</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
       </div>
     </div>
   )
@@ -253,7 +253,7 @@ function VpcLayout() {
       <div style={{ display: 'flex', justifyContent: 'center' }}>{chip('Internet gateway', 'The VPC\'s door to the internet', 'var(--accent-blue)')}</div>
       {arrow('↕')}
       <div style={{ border: '2px dashed var(--accent-purple)', borderRadius: '12px', padding: '12px' }}>
-        <div style={{ color: 'var(--accent-purple)', fontSize: '13px', fontWeight: '800', marginBottom: '10px' }}>{'VPC 10.20.0.0/16 — Brightwater\'s private network inside the cloud'}</div>
+        <div style={{ color: 'var(--purple-text)', fontSize: '13px', fontWeight: '800', marginBottom: '10px' }}>{'VPC 10.20.0.0/16 — Brightwater\'s private network inside the cloud'}</div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           {subnet('Public subnet', '10.20.1.0/24 · default route → internet gateway', 'var(--success)',
             <>{chip('Load balancer + 2 web servers', 'Reachable from the internet', 'var(--success)')}{chip('NAT gateway', 'Lets private servers reach out', 'var(--warning)')}</>,
@@ -274,7 +274,7 @@ function PortPair() {
   const end = (title, addr, port, portNote) => (
     <div style={{ flex: '1 1 0%', minWidth: 0, border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
       <div style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</div>
-      <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginTop: '2px', overflowWrap: 'anywhere' }}>{addr}<span style={{ color: 'var(--accent-purple)' }}>:{port}</span></div>
+      <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: '700', marginTop: '2px', overflowWrap: 'anywhere' }}>{addr}<span style={{ color: 'var(--purple-text)' }}>:{port}</span></div>
       <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px' }}>{portNote}</div>
     </div>
   )
@@ -315,7 +315,7 @@ function TunnelPackets() {
     const lock = kind === 'lock'
     return (
       <div key={i} style={{ flex: outer ? '2 1 160px' : '1 1 80px', minWidth: 0, border: lock ? '1.5px dashed var(--accent-purple)' : `1px solid ${outer ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '6px', padding: '6px 8px', backgroundColor: lock ? 'var(--background)' : 'var(--surface)' }}>
-        <div style={{ color: lock ? 'var(--accent-purple)' : outer ? 'var(--accent-blue)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{lock ? '🔒 ' : ''}{label}</div>
+        <div style={{ color: lock ? 'var(--purple-text)' : outer ? 'var(--accent-blue)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{lock ? '🔒 ' : ''}{label}</div>
         {sub && <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4, overflowWrap: 'anywhere' }}>{sub}</div>}
       </div>
     )
@@ -368,7 +368,7 @@ function TrafficTypes() {
       <div role="group" aria-label="Traffic type" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
         {Object.entries(TRAFFIC).map(([key, v]) => (
           <button key={key} onClick={() => setType(key)} aria-pressed={type === key}
-            style={{ backgroundColor: type === key ? 'var(--accent-blue)' : 'transparent', color: type === key ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${type === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
+            style={{ backgroundColor: type === key ? 'var(--accent-blue)' : 'transparent', color: type === key ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${type === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
             {v.label}
           </button>
         ))}
@@ -550,7 +550,7 @@ function ShapePicker({ modes, groupLabel }) {
       <div role="group" aria-label={groupLabel} style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
         {keys.map(key => (
           <button key={key} onClick={() => setK(key)} aria-pressed={k === key}
-            style={{ backgroundColor: k === key ? 'var(--accent-blue)' : 'transparent', color: k === key ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${k === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
+            style={{ backgroundColor: k === key ? 'var(--accent-blue)' : 'transparent', color: k === key ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${k === key ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>
             {modes[key].label}
           </button>
         ))}
@@ -580,7 +580,7 @@ const PLACES = [128, 64, 32, 16, 8, 4, 2, 1]
 
 function BinaryOctet() {
   const [value, setValue] = useState(192)
-  const btn = (active) => ({ minWidth: '44px', padding: '8px 4px', borderRadius: '8px', border: `1px solid ${active ? 'var(--accent-blue)' : 'var(--border)'}`, backgroundColor: active ? 'var(--accent-blue)' : 'var(--surface)', color: active ? '#E8E8E8' : 'var(--text-primary)', cursor: 'pointer', fontWeight: '700', fontSize: '15px' })
+  const btn = (active) => ({ minWidth: '44px', padding: '8px 4px', borderRadius: '8px', border: `1px solid ${active ? 'var(--accent-blue)' : 'var(--border)'}`, backgroundColor: active ? 'var(--accent-blue)' : 'var(--surface)', color: active ? 'var(--on-accent)' : 'var(--text-primary)', cursor: 'pointer', fontWeight: '700', fontSize: '15px' })
   const on = PLACES.filter(p => value & p)
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
@@ -597,7 +597,7 @@ function BinaryOctet() {
       <p aria-live="polite" style={{ color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 12px' }}>
         <span style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontWeight: '700' }}>{value.toString(2).padStart(8, '0')}</span>
         {' = '}{on.length ? on.join(' + ') : '0'}{on.length > 1 ? ` = ${value}` : ''}
-        {' '}<strong style={{ color: 'var(--accent-purple)' }}>({value})</strong>
+        {' '}<strong style={{ color: 'var(--purple-text)' }}>({value})</strong>
       </p>
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Examples:</span>
@@ -686,7 +686,7 @@ function SubnetCalculator() {
           <>
             <div aria-hidden="true" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '14px' }}>
               {r.bits.map((b, i) => (
-                <span key={i}>{b.split('').map((c, j) => <span key={j} style={{ color: i * 8 + j < r.prefix ? 'var(--accent-blue)' : 'var(--accent-purple)', fontWeight: '700' }}>{c}</span>)}</span>
+                <span key={i}>{b.split('').map((c, j) => <span key={j} style={{ color: i * 8 + j < r.prefix ? 'var(--accent-blue)' : 'var(--purple-text)', fontWeight: '700' }}>{c}</span>)}</span>
               ))}
             </div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '8px' }}>Blue = network bits ({r.prefix}), purple = host bits ({32 - r.prefix}).</div>
@@ -718,7 +718,7 @@ function VxlanPacket() {
     const inner = kind === 'inner'
     return (
       <div key={i} style={{ flex: inner ? '2 1 140px' : '1 1 100px', minWidth: 0, border: inner ? '1.5px dashed var(--accent-purple)' : `1px solid ${outer ? 'var(--accent-blue)' : vni ? 'var(--success)' : 'var(--border)'}`, borderRadius: '6px', padding: '6px 8px', backgroundColor: inner ? 'var(--background)' : 'var(--surface)' }}>
-        <div style={{ color: inner ? 'var(--accent-purple)' : outer ? 'var(--accent-blue)' : vni ? 'var(--success)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{label}</div>
+        <div style={{ color: inner ? 'var(--purple-text)' : outer ? 'var(--accent-blue)' : vni ? 'var(--success)' : 'var(--text-primary)', fontSize: '13px', fontWeight: '700' }}>{label}</div>
         {sub && <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4, overflowWrap: 'anywhere' }}>{sub}</div>}
       </div>
     )
@@ -969,7 +969,7 @@ function StpElection() {
   const r = stpElect(root, slow)
   const pos = id => STP_SWITCHES.find(s => s.id === id)
   const roleStyle = { root: { t: 'RP', c: 'var(--accent-blue)' }, designated: { t: 'DP', c: 'var(--success)' }, blocked: { t: 'BLK', c: 'var(--error)' } }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const label = `Spanning tree on three switches in a triangle. Root bridge ${r.root}. ` + r.links.map(l => `Link ${l.a} ${l.pa} to ${l.b} ${l.pb}, cost ${l.cost}: ${l.a} side ${r.roles[`${l.a} ${l.pa}`]}, ${l.b} side ${r.roles[`${l.b} ${l.pb}`]}.`).join(' ')
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1053,7 +1053,7 @@ function ChannelOverlap() {
   const verdict = { clear: 'Clean plan: all three APs can transmit at the same time.', co: 'Workable but slower: APs on the same channel share its airtime.', adjacent: 'Poor plan: overlapping channels corrupt frames and force retries for every AP involved.' }
   const W = 420, H = 170, x0 = 20, x1 = 400
   const fx = mhz => x0 + ((mhz - 2401) / (2473 - 2401)) * (x1 - x0)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const same = p => p.every((c, k) => c === chs[k])
   const label = `2.4 GHz spectrum with three access points on channels ${chs.join(', ')}. ` + r.pairs.map(p => `AP ${p.i + 1} and AP ${p.j + 1}: ${kindText[p.kind]}.`).join(' ')
   return (
@@ -1115,7 +1115,7 @@ function AirflowCheck() {
   const [face, setFace] = useState('hot')
   const [model, setModel] = useState('exhaust')
   const r = airflowCheck(face, model)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const portsX = face === 'cold' ? 150 : 270
   const psuX = face === 'cold' ? 270 : 150
   const inX = r.intakeAisle === 'cold' ? 60 : 360
@@ -1148,7 +1148,7 @@ function AirflowCheck() {
         <text x={outX} y="72" textAnchor="middle" fontSize="12" fill="var(--text-primary)">air out</text>
         <defs><marker id="af-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--text-primary)" /></marker></defs>
       </svg>
-      <p aria-live="polite" style={{ color: r.ok ? 'var(--success)' : 'var(--error)', fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>
+      <p aria-live="polite" style={{ color: r.ok ? 'var(--success)' : 'var(--error-text)', fontSize: '14px', fontWeight: 600, lineHeight: 1.5, margin: '8px 0 0' }}>
         {r.ok ? `Correct: it breathes in from the cold aisle and exhausts into the hot aisle.` : `Wrong: it breathes in from the hot aisle, so it pulls in other equipment's exhaust and runs hot.`}
       </p>
     </div>
@@ -1171,10 +1171,10 @@ function PowerLoad() {
   const [volts, setVolts] = useState(120)
   const [breaker, setBreaker] = useState(20)
   const r = powerLoad(watts, volts, breaker)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
   const same = ex => Number(watts) === ex[0] && volts === ex[1] && breaker === ex[2]
-  const color = r ? { ok: 'var(--success)', near: 'var(--warning)', over: 'var(--error)' }[r.status] : 'var(--text-secondary)'
+  const color = r ? { ok: 'var(--success)', near: 'var(--warning)', over: 'var(--error-text)' }[r.status] : 'var(--text-secondary)'
   const verdict = r ? { ok: 'Fits within the continuous limit.', near: 'Close to the limit: little room to add equipment.', over: 'Over the continuous limit: split the load across circuits or use a higher voltage.' }[r.status] : 'Enter the total watts.'
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1234,7 +1234,7 @@ export function fmtDuration(sec) {
 function UptimeCalc() {
   const [text, setText] = useState('99.9')
   const r = uptimeDowntime(text)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <label htmlFor="uptime-input" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: 'var(--text-primary)', fontSize: '14px', marginBottom: '8px' }}>
@@ -1284,7 +1284,7 @@ export const LAYER_VIEWS = {
     ],
     links: [
       { a: 'CoreSW', b: 'StaffPC2', label: '', color: 'var(--accent-blue)' }, { a: 'CoreSW', b: 'ExamPC2', label: '', color: 'var(--success)' },
-      { a: 'CoreSW', b: 'IDF2SW', label: 'trunk 10,20,50', color: 'var(--accent-purple)', wide: true }, { a: 'IDF2SW', b: 'Floor2PC', label: '', color: 'var(--accent-blue)' },
+      { a: 'CoreSW', b: 'IDF2SW', label: 'trunk 10,20,50', color: 'var(--purple-text)', wide: true }, { a: 'IDF2SW', b: 'Floor2PC', label: '', color: 'var(--accent-blue)' },
     ],
   },
   l3: {
@@ -1309,7 +1309,7 @@ function LayerViews() {
   const [k, setK] = useState('l1')
   const v = LAYER_VIEWS[k]
   const pos = id => v.nodes.find(n => n.id === id)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer' })
   const aria = `${v.label} view of the North clinic. ${v.blurb} ` + v.nodes.map(n => `${n.id}: ${n.sub}.`).join(' ') + ' ' + v.links.filter(l => l.label).map(l => `${l.a} to ${l.b}: ${l.label}.`).join(' ')
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1373,7 +1373,7 @@ function SnmpUtilization() {
   const r = snmpUtilization(first, second, secs, speed, bits)
   const set = (i, x) => setV(v.map((o, k) => k === i ? x : o))
   const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1393,8 +1393,8 @@ function SnmpUtilization() {
           <>
             <div>Change: <strong>{r.delta.toLocaleString('en-US')} bytes</strong>{r.wrapped ? ` (the counter wrapped past ${(Number(bits) === 64 ? '18,446,744,073,709,551,616' : '4,294,967,296')} and restarted)` : ''}</div>
             <div>Rate: <strong>{fmtBps(r.bps)}</strong> = {r.delta.toLocaleString('en-US')} × 8 ÷ {Number(secs).toLocaleString('en-US')} s</div>
-            <div>Utilisation: <strong style={{ color: r.pct > 90 ? 'var(--error)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }}>{r.pct < 0.1 ? r.pct.toFixed(3) : r.pct.toFixed(1)}%</strong> of {speed >= 1000 ? `${speed / 1000} Gbps` : `${speed} Mbps`}</div>
-            {r.pct > 100 && <div style={{ color: 'var(--error)' }}>Over 100% is impossible: the readings, interval, or link speed are wrong, or the counter wrapped more than once.</div>}
+            <div>Utilisation: <strong style={{ color: r.pct > 90 ? 'var(--error-text)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }}>{r.pct < 0.1 ? r.pct.toFixed(3) : r.pct.toFixed(1)}%</strong> of {speed >= 1000 ? `${speed / 1000} Gbps` : `${speed} Mbps`}</div>
+            {r.pct > 100 && <div style={{ color: 'var(--error-text)' }}>Over 100% is impossible: the readings, interval, or link speed are wrong, or the counter wrapped more than once.</div>}
           </>
         ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter two counter readings and the seconds between them.</p>}
       </div>
@@ -1423,7 +1423,7 @@ function BaselineAlert() {
   const { mean, sd, today } = BASELINE_DATA
   const W = 480, H = 200, x0 = 30, y0 = 170, bw = (W - x0 - 10) / 24
   const y = p => y0 - (p / 100) * 150
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const hh = h => `${String(h).padStart(2, '0')}:00`
   const limitPath = mode === 'static' ? `M ${x0} ${y(staticV)} L ${W - 10} ${y(staticV)}` : mean.map((m, h) => `${h ? 'L' : 'M'} ${x0 + h * bw + bw / 2} ${y(Math.min(100, m + k * sd[h]))}`).join(' ')
   const band = mean.map((m, h) => `${x0 + h * bw + bw / 2},${y(m + sd[h])}`).join(' ') + ' ' + [...mean].map((m, h) => [m, h]).reverse().map(([m, h]) => `${x0 + h * bw + bw / 2},${y(Math.max(0, m - sd[h]))}`).join(' ')
@@ -1480,7 +1480,7 @@ function RpoRtoCheck() {
   const r = drCheck(interval, restore, rpo, rto)
   const set = (k, x) => setV(v.map((o, j) => j === k ? x.replace(/[^0-9.]/g, '') : o))
   const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
   const W = 480, H = 130, mid = W / 2
   const span = r ? Math.max(Number(interval), Number(rpo), Number(restore), Number(rto), 1) : 1
@@ -1550,7 +1550,7 @@ function MtbfAvailability() {
   const [mtbf, mttr] = v
   const r = availabilityCalc(mtbf, mttr, units)
   const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px' }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const lab = { display: 'flex', flexDirection: 'column', gap: '4px', color: 'var(--text-primary)', fontSize: '14px', minWidth: 0 }
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1602,7 +1602,7 @@ function DhcpLease() {
   const [hours, setHours] = useState('24')
   const r = leaseTimers(hours)
   const field = { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 8px', fontSize: '15px', width: '120px' }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const W = 480
   const x = f => 20 + f * (W - 40)
   const label = r ? `Lease timeline for a ${fmtLease(r.expire)} lease: renew with the same server at ${fmtLease(r.renew)}, rebind with any server at ${fmtLease(r.rebind)}, address expires at ${fmtLease(r.expire)}.` : 'Enter a lease time in hours.'
@@ -1630,7 +1630,7 @@ function DhcpLease() {
           <>
             <div><strong style={{ color: 'var(--success)' }}>Renew at {fmtLease(r.renew)}</strong>: the client asks its own server directly (unicast). Normally the lease restarts here.</div>
             <div><strong style={{ color: 'var(--warning)' }}>Rebind at {fmtLease(r.rebind)}</strong>: still no answer, so it broadcasts to any DHCP server.</div>
-            <div><strong style={{ color: 'var(--error)' }}>Expires at {fmtLease(r.expire)}</strong>: it must stop using the address and start again with Discover (then APIPA if nobody answers).</div>
+            <div><strong style={{ color: 'var(--error-text)' }}>Expires at {fmtLease(r.expire)}</strong>: it must stop using the address and start again with Discover (then APIPA if nobody answers).</div>
             <div style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>So if the DHCP server dies just after a client renews, that client keeps working for about {fmtLease(r.expire)}; every client that has been renewing normally has at least half a lease ({fmtLease(r.renew)}) left.</div>
           </>
         ) : <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Enter a lease time greater than 0.</p>}
@@ -1673,7 +1673,7 @@ function DnsLookup() {
   const idx = id => DNS_ACTORS.findIndex(a => a.id === id)
   const color = s.kind === 'answer' ? 'var(--success)' : s.kind === 'referral' ? 'var(--warning)' : 'var(--accent-blue)'
   const pick = c => { setCached(c); setI(0) }
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 10px', fontSize: '13px', cursor: 'pointer' })
   const kindLabel = s.kind === 'answer' ? 'Answer' : s.kind === 'referral' ? 'Referral' : 'Query'
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -1700,8 +1700,8 @@ function DnsLookup() {
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button onClick={() => setI(n => Math.max(0, n - 1))} disabled={i === 0} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-primary)', borderRadius: '8px', padding: '9px 14px', fontSize: '14px', fontWeight: '600', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.5 : 1 }}>← Back</button>
         {i < steps.length - 1
-          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next step →</button>
-          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: '#E8E8E8', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
+          ? <button onClick={() => setI(n => n + 1)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Next step →</button>
+          : <button onClick={() => setI(0)} style={{ backgroundColor: 'var(--accent-blue)', border: 'none', color: 'var(--on-accent)', borderRadius: '8px', padding: '9px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>↺ Start over</button>}
       </div>
     </div>
   )
@@ -1723,7 +1723,7 @@ export function tunnelRoute(mode, destId) {
 
 function SplitTunnel() {
   const [mode, setMode] = useState('full')
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div role="group" aria-label="VPN mode" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -1734,7 +1734,7 @@ function SplitTunnel() {
       <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {TUNNEL_DESTS.map(d => {
           const r = tunnelRoute(mode, d.id)
-          const color = r.viaTunnel ? 'var(--accent-purple)' : 'var(--success)'
+          const color = r.viaTunnel ? 'var(--purple-text)' : 'var(--success)'
           return (
             <div key={d.id} style={{ border: '1px solid var(--border)', borderLeft: `4px solid ${color}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
               <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}>{d.label} <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>({d.addr})</span></div>
@@ -1768,7 +1768,7 @@ export function mgmtReach(scenario, methodId) {
 
 function MgmtPaths() {
   const [scenario, setScenario] = useState('normal')
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div role="group" aria-label="Situation" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -1778,7 +1778,7 @@ function MgmtPaths() {
       <div aria-live="polite" className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
         {MGMT_METHODS.map(m => {
           const r = mgmtReach(scenario, m.id)
-          const color = r.ok ? 'var(--success)' : 'var(--error)'
+          const color = r.ok ? 'var(--success)' : 'var(--error-text)'
           return (
             <div key={m.id} style={{ border: `1px solid ${color}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
               <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}><span aria-hidden="true" style={{ color }}>{r.ok ? '✓ ' : '✕ '}</span>{m.label}</div>
@@ -1816,7 +1816,7 @@ export function certCheck(scenarioId) {
 function CertCheck() {
   const [id, setId] = useState('public')
   const r = certCheck(id)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div role="group" aria-label="Certificate to check" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -1826,7 +1826,7 @@ function CertCheck() {
       <ol aria-live="polite" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {r.checks.map((c, i) => (
           <li key={i} style={{ border: `1px solid ${c.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
-            <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}><span aria-hidden="true" style={{ color: c.ok ? 'var(--success)' : 'var(--error)' }}>{c.ok ? '✓ ' : '✕ '}</span>{i + 1}. {c.label}<span className="sr-only">{c.ok ? ': passed' : ': failed'}</span></div>
+            <div style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700 }}><span aria-hidden="true" style={{ color: c.ok ? 'var(--success)' : 'var(--error-text)' }}>{c.ok ? '✓ ' : '✕ '}</span>{i + 1}. {c.label}<span className="sr-only">{c.ok ? ': passed' : ': failed'}</span></div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '2px', lineHeight: 1.5 }}>{c.note}</div>
           </li>
         ))}
@@ -1865,7 +1865,7 @@ function SegmentRules() {
   const [from, setFrom] = useState('iot')
   const [to, setTo] = useState('staff')
   const r = segmentReach(from, to)
-  const color = v => v === 'allow' ? 'var(--success)' : v === 'limited' ? 'var(--warning)' : 'var(--error)'
+  const color = v => v === 'allow' ? 'var(--success)' : v === 'limited' ? 'var(--warning)' : 'var(--error-text)'
   const word = v => v === 'allow' ? 'Allowed' : v === 'limited' ? 'Limited' : 'Denied'
   const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', maxWidth: '100%' }
   const zoneLabel = id => SEG_ZONES.find(z => z.id === id).label
@@ -1920,7 +1920,7 @@ function DdosAmplify() {
   const [factor, setFactor] = useState(1)
   const [link, setLink] = useState(1000)
   const r = ddosLoad(bots, mbps, factor, link)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   const field = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px', width: '100%', boxSizing: 'border-box' }
   const lab = { color: 'var(--text-secondary)', fontSize: '13px', display: 'block', marginBottom: '4px' }
   const active = DDOS_PRESETS.find(p => p.bots === bots && p.mbps === mbps && p.factor === factor)
@@ -1942,13 +1942,13 @@ function DdosAmplify() {
               <div style={{ width: `${Math.min(100, r.pct)}%`, height: '100%', backgroundColor: r.saturated ? 'var(--error)' : r.pct > 70 ? 'var(--warning)' : 'var(--success)' }} />
             </div>
             <div style={{ color: 'var(--text-primary)', fontSize: '14px', marginTop: '8px', lineHeight: 1.6 }}>
-              The bots send <strong>{fmtMbps(r.sent)}</strong>{factor > 1 ? <>{" of small requests with the victim's address forged; the servers reflect "} <strong>{fmtMbps(r.arriving)}</strong> of replies at the victim</> : <> straight at the victim</>}. {"That's"} <strong style={{ color: r.saturated ? 'var(--error)' : 'var(--text-primary)' }}>{Math.round(r.pct).toLocaleString('en-US')}%</strong> of a {fmtMbps(link)} link.
+              The bots send <strong>{fmtMbps(r.sent)}</strong>{factor > 1 ? <>{" of small requests with the victim's address forged; the servers reflect "} <strong>{fmtMbps(r.arriving)}</strong> of replies at the victim</> : <> straight at the victim</>}. {"That's"} <strong style={{ color: r.saturated ? 'var(--error-text)' : 'var(--text-primary)' }}>{Math.round(r.pct).toLocaleString('en-US')}%</strong> of a {fmtMbps(link)} link.
             </div>
-            <div style={{ color: r.saturated ? 'var(--error)' : 'var(--success)', fontSize: '13px', fontWeight: 700, marginTop: '4px' }}>
+            <div style={{ color: r.saturated ? 'var(--error-text)' : 'var(--success)', fontSize: '13px', fontWeight: 700, marginTop: '4px' }}>
               {r.saturated ? 'Link saturated: real users can\'t get through, and the clinic\'s own firewall can\'t help because the link is already full.' : r.pct > 70 ? 'The link is close to full: real traffic is already slowing down.' : 'The link copes, though the extra traffic still costs capacity.'}
             </div>
           </>
-        ) : <div style={{ color: 'var(--error)', fontSize: '14px' }}>Enter numbers above zero.</div>}
+        ) : <div style={{ color: 'var(--error-text)', fontSize: '14px' }}>Enter numbers above zero.</div>}
       </div>
     </div>
   )
@@ -1971,11 +1971,11 @@ export function arpState(mode) {
 function ArpPoison() {
   const [mode, setMode] = useState('normal')
   const s = arpState(mode)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   const card = (title, entry) => (
     <div style={{ border: `1px solid ${entry.bad ? 'var(--error)' : 'var(--border)'}`, borderRadius: '8px', padding: '10px', backgroundColor: 'var(--surface)', minWidth: 0 }}>
       <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '4px' }}>{title}</div>
-      <div style={{ fontFamily: 'monospace', fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{entry.ip} → <span style={{ color: entry.bad ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>{entry.mac}</span>{entry.bad ? <span className="sr-only">{" (the attacker's MAC: poisoned)"}</span> : null}</div>
+      <div style={{ fontFamily: 'monospace', fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{entry.ip} → <span style={{ color: entry.bad ? 'var(--error-text)' : 'var(--success)', fontWeight: 700 }}>{entry.mac}</span>{entry.bad ? <span className="sr-only">{" (the attacker's MAC: poisoned)"}</span> : null}</div>
     </div>
   )
   return (
@@ -2136,7 +2136,7 @@ function BottleneckPath() {
               <div aria-hidden="true" style={{ height: '8px', borderRadius: '4px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', overflow: 'hidden', margin: '6px 0 2px' }}>
                 <div style={{ width: `${Math.min(100, row.util)}%`, height: '100%', backgroundColor: row.util >= 95 ? 'var(--error)' : row.util >= 70 ? 'var(--warning)' : 'var(--success)' }} />
               </div>
-              <div style={{ color: isB ? 'var(--error)' : 'var(--text-secondary)', fontSize: '13px' }}>{row.util}% used{isB ? (row.queue ? ' · bottleneck: the queue builds here (latency rises, then drops)' : ' · the slowest part of the path') : ''}</div>
+              <div style={{ color: isB ? 'var(--error-text)' : 'var(--text-secondary)', fontSize: '13px' }}>{row.util}% used{isB ? (row.queue ? ' · bottleneck: the queue builds here (latency rises, then drops)' : ' · the slowest part of the path') : ''}</div>
             </li>
           )
         })}
@@ -2336,7 +2336,7 @@ export function counterScenario(id) {
 function CounterReader() {
   const [id, setId] = useState('cable')
   const r = counterScenario(id)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', fontSize: '14px', color: 'var(--text-primary)', textAlign: 'right' }
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -2354,7 +2354,7 @@ function CounterReader() {
                   <th scope="row" style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{row.name}</th>
                   <td style={cell}>{row.first.toLocaleString('en-US')}</td>
                   <td style={cell}>{row.second.toLocaleString('en-US')}</td>
-                  <td style={{ ...cell, color: row.delta > 0 ? 'var(--error)' : 'var(--text-secondary)', fontWeight: row.delta > 0 ? 700 : 400 }}>{row.delta > 0 ? `+${row.delta.toLocaleString('en-US')}` : 'no change'}</td>
+                  <td style={{ ...cell, color: row.delta > 0 ? 'var(--error-text)' : 'var(--text-secondary)', fontWeight: row.delta > 0 ? 700 : 400 }}>{row.delta > 0 ? `+${row.delta.toLocaleString('en-US')}` : 'no change'}</td>
                 </tr>
               ))}
             </tbody>
@@ -2463,7 +2463,7 @@ function TroubleshootFlow() {
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div role="group" aria-label="Troubleshooting step" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
         {FLOW_STEPS.map(f => (
-          <button key={f.n} onClick={() => setStep(f.n)} aria-pressed={step === f.n} aria-label={`Step ${f.n}: ${f.title}`} style={{ minWidth: '40px', minHeight: '40px', borderRadius: '999px', border: `1px solid ${step === f.n ? 'var(--accent-blue)' : 'var(--border)'}`, background: step === f.n ? 'var(--accent-blue)' : 'transparent', color: step === f.n ? '#E8E8E8' : 'var(--text-primary)', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }}>{f.n}</button>
+          <button key={f.n} onClick={() => setStep(f.n)} aria-pressed={step === f.n} aria-label={`Step ${f.n}: ${f.title}`} style={{ minWidth: '40px', minHeight: '40px', borderRadius: '999px', border: `1px solid ${step === f.n ? 'var(--accent-blue)' : 'var(--border)'}`, background: step === f.n ? 'var(--accent-blue)' : 'transparent', color: step === f.n ? 'var(--on-accent)' : 'var(--text-primary)', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }}>{f.n}</button>
         ))}
       </div>
       <div aria-live="polite" style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '12px', backgroundColor: 'var(--surface)' }}>
@@ -2531,7 +2531,7 @@ function OsiApproach() {
   const [approach, setApproach] = useState('divide')
   const r = osiApproach(fault, approach)
   const a = APPROACHES.find(x => x.id === approach)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
@@ -2550,7 +2550,7 @@ function OsiApproach() {
             <li key={s.layer} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', border: `1px solid ${s.ok ? 'var(--border)' : 'var(--error)'}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)' }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: '13px', minWidth: '52px' }}>Test {i + 1}</span>
               <span style={{ flex: 1, minWidth: 0, color: 'var(--text-primary)', fontSize: '14px' }}><strong>Layer {s.layer} {s.name}:</strong> {s.test}</span>
-              <span style={{ color: s.ok ? 'var(--success)' : 'var(--error)', fontSize: '14px', fontWeight: 700, whiteSpace: 'nowrap' }}>{s.ok ? 'Passed' : 'Failed'}</span>
+              <span style={{ color: s.ok ? 'var(--success)' : 'var(--error-text)', fontSize: '14px', fontWeight: 700, whiteSpace: 'nowrap' }}>{s.ok ? 'Passed' : 'Failed'}</span>
             </li>
           ))}
         </ol>
@@ -2587,7 +2587,7 @@ function PortSecuritySim() {
   const [mode, setMode] = useState('restrict')
   const [count, setCount] = useState(2)
   const r = portSecurity(max, mode, count)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   const sel = { backgroundColor: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 8px', fontSize: '14px' }
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -2606,7 +2606,7 @@ function PortSecuritySim() {
       </div>
       <div aria-live="polite">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-          {r.devices.map(d => <span key={d.name} style={{ border: `1px solid ${d.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', color: 'var(--text-primary)' }}><span aria-hidden="true" style={{ color: d.ok ? 'var(--success)' : 'var(--error)' }}>{d.ok ? '✓ ' : '✕ '}</span>{d.name}<span className="sr-only">{d.ok ? ': forwarded' : ': blocked'}</span></span>)}
+          {r.devices.map(d => <span key={d.name} style={{ border: `1px solid ${d.ok ? 'var(--success)' : 'var(--error)'}`, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', color: 'var(--text-primary)' }}><span aria-hidden="true" style={{ color: d.ok ? 'var(--success)' : 'var(--error-text)' }}>{d.ok ? '✓ ' : '✕ '}</span>{d.name}<span className="sr-only">{d.ok ? ': forwarded' : ': blocked'}</span></span>)}
         </div>
         <div className="m-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
           {[['Port state', r.portState, r.portState === 'up' ? 'var(--success)' : 'var(--error)'], ['Violation counter', r.violations, 'var(--text-primary)'], ['Logged / alerted', r.logged ? 'Yes' : 'No', r.logged ? 'var(--success)' : 'var(--text-secondary)']].map(([k, v, c]) => (
@@ -2672,7 +2672,7 @@ function AclEval() {
   const [order, setOrder] = useState('good')
   const packet = ACL_PACKETS.find(p => p.id === pid)
   const r = aclEval(packet, order)
-  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? '#E8E8E8' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
+  const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '14px', cursor: 'pointer' })
   const col = s => s === 'match' ? 'var(--accent-blue)' : s === 'no-match' ? 'var(--border)' : 'var(--border)'
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
@@ -2687,12 +2687,12 @@ function AclEval() {
       <ol aria-live="polite" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {r.lines.map(l => (
           <li key={l.n} style={{ border: `${l.status === 'match' ? 2 : 1}px solid ${col(l.status)}`, borderRadius: '8px', padding: '8px 10px', backgroundColor: 'var(--surface)', opacity: l.status === 'skipped' ? 0.55 : 1 }}>
-            <div style={{ fontFamily: 'monospace', fontSize: '13px', color: l.action === 'permit' ? 'var(--success)' : 'var(--error)', overflowWrap: 'anywhere' }}>{l.text}</div>
+            <div style={{ fontFamily: 'monospace', fontSize: '13px', color: l.action === 'permit' ? 'var(--success)' : 'var(--error-text)', overflowWrap: 'anywhere' }}>{l.text}</div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '2px' }}>{l.status === 'match' ? `Matches: ${l.action.toUpperCase()}. ${l.why}` : l.status === 'no-match' ? 'Checked: no match, try the next line.' : 'Not checked: an earlier line already matched.'}</div>
           </li>
         ))}
       </ol>
-      <div style={{ marginTop: '10px', fontSize: '14px', fontWeight: 700, color: r.action === 'permit' ? 'var(--success)' : 'var(--error)' }}>{r.action === 'permit' ? 'Permitted' : 'Denied'}{order === 'bad' && pid === 'spoofed' ? ': the HTTPS permit matched first, so the spoofed packet got in. Specific rules must sit above general ones.' : '.'}</div>
+      <div style={{ marginTop: '10px', fontSize: '14px', fontWeight: 700, color: r.action === 'permit' ? 'var(--success)' : 'var(--error-text)' }}>{r.action === 'permit' ? 'Permitted' : 'Denied'}{order === 'bad' && pid === 'spoofed' ? ': the HTTPS permit matched first, so the spoofed packet got in. Specific rules must sit above general ones.' : '.'}</div>
     </div>
   )
 }
@@ -2701,5 +2701,5 @@ const DIAGRAMS = { 'tool-picker': ToolPicker, 'output-decoder': OutputDecoder, '
 
 export default function GuideDiagram({ name }) {
   const D = DIAGRAMS[name]
-  return D ? <D /> : null
+  return D ? <div data-diagram={name} style={{ display: 'contents' }}><D /></div> : null
 }

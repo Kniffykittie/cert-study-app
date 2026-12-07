@@ -29,7 +29,9 @@ function readingTree(guideDone) {
     return {
       id: `read-${c.key}`,
       label: c.label,
-      children: guide.domains.map(d => ({
+      children: [
+        ...(c.key === 'network-plus' ? [{ id: `read-${c.key}-acronyms`, label: 'Acronym list', href: `/study-hub/guide/${c.key}/acronyms` }] : []),
+        ...guide.domains.map(d => ({
         id: `read-${c.key}-${d.key}`,
         label: d.key,
         openByDefault: d.chapters.some(ch => ch.ready !== false),
@@ -44,6 +46,7 @@ function readingTree(guideDone) {
           ...(d.chapters.some(ch => ch.ready === false) ? [{ id: `read-${c.key}-${d.key}-soon`, label: `+${d.chapters.filter(ch => ch.ready === false).length} chapters coming soon`, muted: true }] : []),
         ],
       })),
+      ],
       openByDefault: true,
     }
   })

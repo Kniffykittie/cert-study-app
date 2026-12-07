@@ -883,7 +883,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           id: 'step-1',
           title: 'Set up the Records page and its name (so there is something to break)',
           story: 'Dana: "Staff type records.clinic.local in the browser. That name has to resolve to the server, or nobody gets in."',
-          content: 'Open your Lab 1 file and wait in Realtime until every link dot is green (about 30 seconds, or click Fast Forward Time).\n1. Click Records → Services → HTTP. Make sure HTTP is On (it usually is by default).\n2. Click Services → DNS. Turn DNS Service On. Under Resource Records, enter Name: records.clinic.local, Type: A Record, Address: 192.168.10.10, and click Add.\n3. On FrontDesk, open Desktop → Web Browser, enter http://records.clinic.local and click Go.',
+          content: 'Open your Lab 1 file (brightwater-1-1.pkt) and save a copy as brightwater-1-1-ticket.pkt. Wait in Realtime until every link dot is green (about 30 seconds, or click Fast Forward Time).\n1. Click Records → Services → HTTP. Make sure HTTP is On (it usually is by default).\n2. Click Services → DNS. Turn DNS Service On. Under Resource Records, enter Name: records.clinic.local, Type: A Record, Address: 192.168.10.10, and click Add.\n3. On FrontDesk, open Desktop → Web Browser, enter http://records.clinic.local and click Go.',
           verify: 'You should see the Records server\'s default Packet Tracer web page in FrontDesk\'s browser. Also try http://192.168.10.10. It should show the same page.',
           hints: ['If the name doesn\'t work but the IP address does, check FrontDesk\'s DNS server setting (Desktop → IP Configuration). It must be 192.168.10.10.'],
           checkpoint: {
@@ -2303,7 +2303,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Management from the clinic only',
           story: 'Dana: "One more door to narrow. Nobody outside the clinic should even get a login prompt."',
           commandsOn: 'R1 — CLI tab, then WebHost and FrontDesk — Command Prompt',
-          content: 'First, see the problem: from WebHost\'s Command Prompt (out on the internet), run ssh -l admin 203.0.113.1. You get a Password: prompt, so anyone on the internet can try to log into R1. Don\'t log in: enter a wrong password until the session closes.\nNow fix it. A standard access list names the clinic network; "access-class" applies it to the vty lines, so only those source addresses may start a remote login.\nThen test from WebHost again, and from FrontDesk.',
+          content: 'First, see the problem: from WebHost\'s Command Prompt (out on the internet), run ssh -l admin 203.0.113.1. You get a Password: prompt, so anyone on the internet can try to log into R1. (In the story, the clinic\'s new firewall should already block this from outside. The practice file has no firewall, and locking R1\'s own login lines as well is defense in depth: if a firewall rule is ever wrong, R1 is still protected.) Don\'t log in: enter a wrong password until the session closes.\nNow fix it. A standard access list names the clinic network; "access-class" applies it to the vty lines, so only those source addresses may start a remote login.\nThen test from WebHost again, and from FrontDesk.',
           commands: [
             'enable',
             'configure terminal',
@@ -2792,7 +2792,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Finish the media map',
           story: 'Dana: "One table, every link. That\'s what I take to the budget meeting."',
           content: 'Complete your media map with every link in the file: the clinic\'s copper links, the uplink to R1, the fiber to the annex, R1\'s links to ISP and to the cable modem, the coax to CableCo, and the Wi-Fi link. For each, write the medium, the real-world connector, the speed or standard, and its distance limit.',
-          verify: 'Your map should include: copper twisted pair with RJ45 (100BASE-TX or 1000BASE-T, 100 m); fiber to the annex (single-mode, LC, 10GBASE-LR in the real spec, 10 km; the one link that couldn\'t be twisted pair at 250 m); coax to CableCo (RG-6, F-type); Wi-Fi (the standard both ExamAP and VetLaptop support, 2.4 GHz, tens of meters indoors).',
+          verify: 'Your map should include: copper twisted pair with RJ45 (100BASE-TX or 1000BASE-T, 100 m), including R1\'s link to ISP (in the file it\'s a copper cable standing in for the provider\'s fiber line from Lab 15, which in real life ends at the provider\'s own box, an ONT or media converter, with an RJ45 cord from there to R1); fiber to the annex (single-mode, LC, 10GBASE-LR in the real spec, 10 km; the one link that couldn\'t be twisted pair at 250 m); coax to CableCo (RG-6, F-type); Wi-Fi (the standard both ExamAP and VetLaptop support, 2.4 GHz, tens of meters indoors).',
           checkpoint: {
             question: 'In this file, what is KennelPC\'s best-case speed to Records?',
             options: ['1 Gbps (the fiber link speed)', '10 Gbps (the LR optic in the spec)', '100 Mbps (the copper hops)', '54 Mbps (the Wi-Fi link)'],
@@ -2802,7 +2802,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: ['Save the completed media map, and add one recommendation for the Wi-Fi upgrade based on chapter 1.5.'],
         },
       ],
-      debrief: 'You now have a media map of the whole clinic: twisted-pair links at 100 Mbps and 1 Gbps, a fiber link to the annex, a coax backup line, and Wi-Fi limited to the standard both the access point and laptop share. You saw autonegotiation at work, what happens when one end is set by hand, and that a path is only as fast as its slowest link.\n\nComing up in chapter 1.6: step back from single links to the shape of the whole network. Look at your map: the clinic LAN is a star (hub and spoke) around SW1, the annex hangs off it over a point-to-point fiber run, and together they form a hybrid. Chapter 1.6 also covers mesh, the three-tier core/distribution/access model and the collapsed core that small sites use instead, spine-and-leaf data centers, and the difference between north-south traffic (in and out of the network, like R1\'s two internet lines) and east-west traffic (inside it, like KennelPC reaching Records).',
+      debrief: 'You now have a media map of the whole clinic: twisted-pair links at 100 Mbps and 1 Gbps, a fiber link to the annex, a coax backup line, and Wi-Fi limited to the standard both the access point and laptop share. You saw autonegotiation at work, what happens when one end is set by hand, and that a path is only as fast as its slowest link.\n\nComing up in chapter 1.6: step back from single links to the shape of the whole network. Look at your map: the clinic LAN is a star around SW1, the annex hangs off it over a point-to-point fiber run, and together they form a hybrid. Chapter 1.6 also covers mesh, the three-tier core/distribution/access model and the collapsed core that small sites use instead, spine-and-leaf data centers, and the difference between north-south traffic (in and out of the network, like R1\'s two internet lines) and east-west traffic (inside it, like KennelPC reaching Records).',
       tips: [
         'Save the file as brightwater-1-5-survey.pkt.',
         'Real-world tie-in: a cable certifier tests a run against its category (for example, that a Cat 6 run really passes Cat 6 tests) and prints a report. Installers hand over these reports when a building is cabled.',
@@ -2912,6 +2912,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'R1 — CLI tab, then ISP — CLI tab',
           content: 'Turn CDP off on R1\'s internet-facing interfaces only; it stays on toward SW1. Then check ISP\'s neighbor list. A neighbor disappears only when its holdtime runs out, so keep clicking Fast Forward Time until R1\'s Holdtme column would have reached 0 (about 3 simulated minutes).',
           commands: [
+            'enable',
             'configure terminal',
             'interface GigabitEthernet0/1',
             'no cdp enable',
@@ -2932,7 +2933,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       ],
       debrief: 'You rebuilt the clinic\'s map from the devices themselves, named every shape on it (stars, point-to-point links, a hub and spoke, and a hybrid overall), marked the single points of failure, and sorted the traffic into north-south and east-west. You also closed a small information leak by turning CDP off toward the internet.\n\nNext: Dana wants to see what happens when Brightwater links up with its two sister clinics, first as hub and spoke, then as a mesh.',
       tips: [
-        'Save the file as brightwater-1-6-map.pkt. The next two labs use new files; chapter 1.7\'s labs continue from this one.',
+        'Save the file as brightwater-1-6-map.pkt. The next two labs use new files; chapter 1.7\'s first lab (Lab 20) continues from this one.',
         'Real-world tie-in: network monitoring tools use CDP and LLDP the same way to draw network maps automatically.',
       ],
     },
@@ -3148,8 +3149,8 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           ],
           verify: 'When all four routers and both servers are configured, every link turns green and "show ip interface brief" on each router shows its interfaces up/up with the planned addresses.',
           hints: [
-            'Leaf2: G0/0 10.255.1.6 255.255.255.252, G0/1 10.255.2.6 255.255.255.252, G0/2 10.10.2.1 255.255.255.0 (no shutdown on each).',
-            'Spine1: G0/0 10.255.1.1 255.255.255.252, G0/1 10.255.1.5 255.255.255.252. Spine2: G0/0 10.255.2.1 255.255.255.252, G0/1 10.255.2.5 255.255.255.252 (no shutdown on each).',
+            'Leaf2: configure terminal, then for each interface: interface GigabitEthernet0/0, ip address 10.255.1.6 255.255.255.252, no shutdown; interface GigabitEthernet0/1, ip address 10.255.2.6 255.255.255.252, no shutdown; interface GigabitEthernet0/2, ip address 10.10.2.1 255.255.255.0, no shutdown; end.',
+            'Spine1: configure terminal, interface GigabitEthernet0/0, ip address 10.255.1.1 255.255.255.252, no shutdown, interface GigabitEthernet0/1, ip address 10.255.1.5 255.255.255.252, no shutdown, end. Spine2: the same with 10.255.2.1 on G0/0 and 10.255.2.5 on G0/1.',
           ],
           checkpoint: {
             question: 'How many separate /30 networks does this fabric use for leaf–spine links?',
@@ -3175,9 +3176,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           verify: 'On Leaf1, "show ip route" lists 10.10.2.0/24 as a static route (S) with two next hops: via 10.255.1.1 and via 10.255.2.1. (You won\'t necessarily see traffic alternate: like real routers, Packet Tracer may keep each conversation on one path, while different conversations spread across both.)',
           hints: [
             'The commands above are for Leaf1.',
-            'Leaf2: ip route 10.10.1.0 255.255.255.0 10.255.1.5 and ip route 10.10.1.0 255.255.255.0 10.255.2.5.',
-            'Spine1: ip route 10.10.1.0 255.255.255.0 10.255.1.2 and ip route 10.10.2.0 255.255.255.0 10.255.1.6.',
-            'Spine2: ip route 10.10.1.0 255.255.255.0 10.255.2.2 and ip route 10.10.2.0 255.255.255.0 10.255.2.6.',
+            'Leaf2: configure terminal, ip route 10.10.1.0 255.255.255.0 10.255.1.5, ip route 10.10.1.0 255.255.255.0 10.255.2.5, end.',
+            'Spine1: configure terminal, ip route 10.10.1.0 255.255.255.0 10.255.1.2, ip route 10.10.2.0 255.255.255.0 10.255.1.6, end.',
+            'Spine2: configure terminal, ip route 10.10.1.0 255.255.255.0 10.255.2.2, ip route 10.10.2.0 255.255.255.0 10.255.2.6, end.',
           ],
           checkpoint: {
             question: 'What do Leaf1\'s two routes to 10.10.2.0/24 give it?',
@@ -3372,7 +3373,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '50 min',
       domains: ['Subnetting', 'VLSM', 'Troubleshooting'],
       description: 'Build the chapter\'s VLSM plan for 172.16.40.0/24: a /25, a /26, and a /27 on one router, plus a /30 kept on paper for the link back to the clinic. Check each subnet with pings and the routing table, then create and fix a wrong-mask fault.',
-      briefing: `Brightwater is opening a new building next door. The internet provider for the merger gave Dana 172.16.40.0/24 for it. "Staff need about 100 addresses, the exam rooms 50, the lab equipment 20, and we need a link back to the clinic. Equal-sized subnets don't fit that. You worked the VLSM plan in chapter 1.7; now build it."\n\nThis lab uses a new file. One 2911 router stands for the building, and one PC stands for each department. In the real building each router port would feed a switch full of devices.`,
+      briefing: `Brightwater is opening a new building next door. Dana has set aside 172.16.40.0/24 for it, from the private 172.16.0.0/12 range the merged clinics use. "Staff need about 100 addresses, the exam rooms 50, the lab equipment 20, and we need a link back to the clinic. Equal-sized subnets don't fit that. You worked the VLSM plan in chapter 1.7; now build it."\n\nThis lab uses a new file. One 2911 router stands for the building, and one PC stands for each department. In the real building each router port would feed a switch full of devices.`,
       objectives: [
         'Turn a VLSM plan into router interface addresses and masks',
         'Give each PC an address, mask, and gateway from its own subnet',
@@ -3512,7 +3513,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         'Add three networks on North and see HQ can\'t reach them',
         'Work out the summary that covers four /24 networks',
         'Replace one specific route with a CIDR summary route',
-        'See what a summary that is too short misses, and summarize on a second router',
+        'See what a summary that is too long (too specific) misses, and summarize on a second router',
       ],
       topology: SUMMARY_TOPOLOGY,
       steps: [
@@ -3583,7 +3584,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         },
         {
           id: 'step-4',
-          title: 'The summary that\'s too short',
+          title: 'The summary that\'s too long (too specific)',
           story: 'Dana: "A classic slip: someone counts the bits wrong and types /23."',
           commandsOn: 'HQ — CLI tab',
           content: 'Swap the /22 for a /23 (255.255.254.0) and ping North\'s four networks again. Then put the /22 back.',
@@ -3644,7 +3645,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: ['Record both traceroutes.', 'South will grow to eight /24 networks, 10.2.0.0 through 10.2.7.0. Write the summary HQ and North would use for them.'],
         },
       ],
-      debrief: 'You replaced a route per network with one CIDR summary: HQ reaches four North networks through a single /22, and South does the same over its direct link. A /23 summary was too short and missed half of them, and the routing table\'s classful headings showed that the routes themselves are classless. With that, you\'ve built everything chapter 1.7 covers: address types, APIPA, loopback, classes, subnetting, VLSM, and CIDR.\n\nComing up in chapter 1.8: modern network environments. You typed every route in these labs by hand. Chapter 1.8 covers the tools that stop people doing that: software-defined networking (SDN) and SD-WAN, which manage many devices from one controller; VXLAN, which stretches layer 2 networks across a routed data-center fabric like the one in Lab 19; zero trust architecture (ZTA) and SASE/SSE for security; and infrastructure as code (IaC). It also covers IPv6, the answer to IPv4 running out of addresses (the reason RFC1918 and NAT exist): IPv6 addressing, plus tunneling, dual stack, and NAT64 for running IPv4 and IPv6 side by side.',
+      debrief: 'You replaced a route per network with one CIDR summary: HQ reaches four North networks through a single /22, and South does the same over its direct link. A /23 summary was too long (too specific) and missed half of them, and the routing table\'s classful headings showed that the routes themselves are classless. With that, you\'ve built everything chapter 1.7 covers: address types, APIPA, loopback, classes, subnetting, VLSM, and CIDR.\n\nComing up in chapter 1.8: modern network environments. You typed every route in these labs by hand. Chapter 1.8 covers the tools that stop people doing that: software-defined networking (SDN) and SD-WAN, which manage many devices from one controller; VXLAN, which stretches layer 2 networks across a routed data-center fabric like the one in Lab 19; zero trust architecture (ZTA) and SASE/SSE for security; and infrastructure as code (IaC). It also covers IPv6, the answer to IPv4 running out of addresses (the reason RFC1918 and NAT exist): IPv6 addressing, plus tunneling, dual stack, and NAT64 for running IPv4 and IPv6 side by side.',
       tips: [
         'Save the file as brightwater-1-7-summary.pkt.',
         'Real-world tie-in: summarization is why companies give each site a contiguous block (for example 10.1.0.0/16 for one region): routers elsewhere then need only one route per site or region.',
@@ -4139,8 +4140,8 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           ],
           verify: 'After North and South are configured (click Fast Forward Time if needed), HQ lists two neighbors, 2.2.2.2 and 3.3.3.3, each in state FULL (shown as FULL/DR or FULL/BDR, because routers elect a designated router on each Ethernet link). The console also logs a message like "%OSPF-5-ADJCHG: … from LOADING to FULL".',
           hints: [
-            'North: configure terminal, router ospf 1, router-id 2.2.2.2, network 172.16.1.0 0.0.0.3 area 0, network 172.16.3.0 0.0.0.3 area 0, network 10.1.0.0 0.0.3.255 area 0, end.',
-            'South: configure terminal, router ospf 1, router-id 3.3.3.3, network 172.16.2.0 0.0.0.3 area 0, network 172.16.3.0 0.0.0.3 area 0, network 10.2.0.0 0.0.0.255 area 0, end.',
+            'North: enable, configure terminal, router ospf 1, router-id 2.2.2.2, network 172.16.1.0 0.0.0.3 area 0, network 172.16.3.0 0.0.0.3 area 0, network 10.1.0.0 0.0.3.255 area 0, end.',
+            'South: enable, configure terminal, router ospf 1, router-id 3.3.3.3, network 172.16.2.0 0.0.0.3 area 0, network 172.16.3.0 0.0.0.3 area 0, network 10.2.0.0 0.0.0.255 area 0, end.',
             'If a neighbor never appears, check both ends\' network statements cover the link\'s addresses and are in area 0.',
           ],
           checkpoint: {
@@ -4237,7 +4238,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'show ip route',
           ],
           verify: 'Before the change, every gigabit interface shows cost 1 (100 Mbps reference ÷ 1,000 Mbps, rounded up to the minimum of 1). After it, HQ\'s path to South goes through North again, even with the direct link up: through North costs 3, directly costs 10 + 1 = 11. show ip route shows O 10.2.0.1/32 [110/3] via 172.16.1.2. Routing in each direction is decided separately: on South, show ip route still lists O 10.0.0.1/32 [110/2] via 172.16.2.1 (HQ\'s loopback over the direct link), because South\'s own costs didn\'t change.',
-          hints: ['If "brief" isn\'t accepted, use show ip ospf interface GigabitEthernet0/1 and read the Cost field.', 'To undo it before the next lab: configure terminal, interface GigabitEthernet0/1, no ip ospf cost, end.'],
+          hints: ['If "brief" isn\'t accepted, use show ip ospf interface GigabitEthernet0/1 and read the Cost field.', 'To put the default cost back later: configure terminal, interface GigabitEthernet0/1, no ip ospf cost, end. (No later lab reopens this file, so it\'s optional.)'],
           checkpoint: {
             question: 'Why did HQ\'s traffic to South move to the path through North?',
             options: ['The direct link went down again', 'OSPF always prefers more hops', 'North has the higher router ID', 'The direct path now costs more'],
@@ -4263,7 +4264,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '50 min',
       domains: ['Static Routing', 'Administrative Distance', 'NAT/PAT'],
       description: 'Make Brightwater\'s backup internet line take over by itself with a floating static route, discover why the clinic\'s private addresses still can\'t use it, fix that with PAT, read the translation table, and watch everything fall back when the main line returns.',
-      briefing: `In chapter 1.5 you cabled a backup internet line through a cable modem to BackupISP, and found it did nothing without a route. "Last month the main line was down for two hours and nobody could reach the booking system," Dana says. "I want the backup to take over on its own, and I want to understand why it works."\n\nIn this lab, BackupISP's test server (192.0.2.200) stands in for "the internet through the backup provider". It belongs to the backup provider, so only the backup path can reach it.`,
+      briefing: `In chapter 1.5 you cabled a backup internet line through a cable modem to BackupISP, and found it did nothing without a route. "Remember the backhoe? The main line was down for a whole day and nobody could reach the booking system," Dana says. "I want the backup to take over on its own, and I want to understand why it works."\n\nIn this lab, BackupISP's test server (192.0.2.200) stands in for "the internet through the backup provider". It belongs to the backup provider, so only the backup path can reach it.`,
       objectives: [
         'Read a static route\'s administrative distance and metric',
         'Add a floating static default route that takes over when the main route disappears',
@@ -4535,7 +4536,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'A second router behind the same gateway',
           story: 'Dana: "Staff can\'t lose their gateway if one router dies. Two routers, one virtual address."',
           commandsOn: 'BldgSW, NewBldg, and BldgR2 — CLI tabs',
-          content: 'Add a 2911 router (Display Name BldgR2) and connect its G0/0 to BldgSW G0/2 with a straight-through cable. On BldgSW, make G0/2 a trunk (interface GigabitEthernet0/2, switchport mode trunk).\nThe PCs\' gateway, 172.16.40.1, becomes the HSRP virtual IP. Each router gets its own real address instead: NewBldg .125 and BldgR2 .126. Configure NewBldg with the commands below (higher priority, so it\'s active), then BldgR2 from the hint.',
+          content: 'Add a 2911 router (Display Name BldgR2) and connect its G0/0 to BldgSW G0/2 with a straight-through cable. On BldgSW, make G0/2 a trunk (configure terminal, interface GigabitEthernet0/2, switchport mode trunk, end).\nThe PCs\' gateway, 172.16.40.1, becomes the HSRP virtual IP. Each router gets its own real address instead: NewBldg .125 and BldgR2 .126. Configure NewBldg with the commands below (higher priority, so it\'s active), then BldgR2 from the hint.',
           commands: [
             'configure terminal',
             'interface GigabitEthernet0/0.10',
@@ -4688,7 +4689,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           ],
           verify: 'Vlan99 on BldgSW shows up/up as soon as VLAN 99 exists, because trunk Gi0/1 carries it (the VLAN has an active port). Once NewBldg has its .233 subinterface, StaffPC can ping 172.16.40.234.',
           hints: [
-            'NewBldg: configure terminal, interface GigabitEthernet0/0.99, encapsulation dot1Q 99, ip address 172.16.40.233 255.255.255.248, end.',
+            'NewBldg: enable, configure terminal, interface GigabitEthernet0/0.99, encapsulation dot1Q 99, ip address 172.16.40.233 255.255.255.248, end.',
             'If Vlan99 stays down, check that VLAN 99 exists in show vlan brief and the trunk is up.',
           ],
           checkpoint: {
@@ -4740,7 +4741,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'show interfaces trunk',
           ],
           verify: 'show interfaces trunk lists Native vlan 999 for Gi0/1 and Gi0/2. Pings between the PCs and to the switch still work, because all their traffic is tagged.',
-          hints: ['NewBldg and BldgR2: configure terminal, interface GigabitEthernet0/0.999, encapsulation dot1Q 999 native, end. The subinterface needs no IP address: it just tells the router that untagged frames belong to VLAN 999.'],
+          hints: ['NewBldg and BldgR2: enable (if the prompt ends in >), configure terminal, interface GigabitEthernet0/0.999, encapsulation dot1Q 999 native, end. The subinterface needs no IP address: it just tells the router that untagged frames belong to VLAN 999.'],
           checkpoint: {
             question: 'Why use an unused VLAN as the native VLAN?',
             options: ['No device lives there to start double tagging', 'Unused VLANs get jumbo frames automatically on trunks', 'It makes the trunk carry IPv6 traffic', 'It raises the trunk\'s negotiated speed'],
@@ -4815,7 +4816,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'end',
           ],
           verify: 'Once both ends are configured and the links are green (amber while spanning tree settles, then green), ImagingPC can ping its gateway 172.16.40.193 and LabPC (172.16.40.194).',
-          hints: ['BldgSW: configure terminal, interface range FastEthernet0/23 - 24, switchport mode trunk, switchport trunk native vlan 999, end.', 'A port\'s light stays amber for about 30 seconds while spanning tree listens and learns. Click Fast Forward Time to skip the wait.'],
+          hints: ['BldgSW: enable, configure terminal, interface range FastEthernet0/23 - 24, switchport mode trunk, switchport trunk native vlan 999, end.', 'A port\'s light stays amber for about 30 seconds while spanning tree listens and learns. Click Fast Forward Time to skip the wait.'],
           checkpoint: {
             question: 'Why did BldgSW2 need VLANs 10, 20, 30, 99, and 999 created by hand?',
             options: ['Trunks only work with exactly five VLANs', 'Each switch has its own VLAN database', 'VLANs are copied only through CDP', 'BldgSW2 can\'t use VLAN 1'],
@@ -5255,6 +5256,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab',
           content: 'Open brightwater-2-2-core.pkt and save a copy as brightwater-2-3-wlc.pkt. Delete RogueSW if it\'s still there.\nOn CoreSW, create VLAN 60 with an SVI and a DHCP scope for the APs, make Fa0/5 and Fa0/6 access ports for the APs, and make Gi0/1 a trunk for the controller with VLAN 60 untagged (native) and VLAN 10 tagged.',
           commands: [
+            'enable',
             'configure terminal',
             'vlan 60',
             'name WLAN-Mgmt',
@@ -5404,6 +5406,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab; AuthServer — Services tab',
           content: 'Open brightwater-2-3-wlc.pkt and save a copy as brightwater-2-3-secure.pkt.\nAdd a Server-PT with the Display Name AuthServer. Connect its FastEthernet0 to CoreSW Fa0/7 and put that port in VLAN 10 (commands below). Give AuthServer 10.61.10.5/24 with gateway 10.61.10.1.\nOn AuthServer → Services → AAA: turn the service On. Under Network Configuration add a client: Client Name WLC1, Client IP 10.61.60.2, Secret Rad1usKey!, ServerType Radius. Under User Setup add two users: dana / Dana2026! and vet1 / Vet2026!.',
           commands: [
+            'enable',
             'configure terminal',
             'interface FastEthernet0/7',
             'switchport mode access',
@@ -5428,7 +5431,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'In the controller\'s web page, open Security → AAA → RADIUS → Authentication → New. Enter server IP 10.61.10.5, shared secret Rad1usKey! (and confirm), port 1812. Apply.',
           commands: [],
           verify: 'The RADIUS Authentication Servers list shows 10.61.10.5, port 1812, enabled.',
-          hints: ['The shared secret must match AuthServer\'s exactly, or every login will be rejected.'],
+          hints: ['The shared secret must match AuthServer\'s exactly, or every login will be rejected.', 'The port must match AuthServer\'s Radius Port (Services → AAA). If AuthServer shows 1645, the older default many devices still use, enter 1645 here instead; 1812 is the official port.'],
           checkpoint: {
             question: 'Which UDP port does the controller use to send logins to RADIUS?',
             options: ['5246', '1812', '161', '514'],
@@ -5582,6 +5585,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab',
           content: 'Add a 2960 switch with the Display Name IDF2SW. Connect IDF2SW GigabitEthernet0/1 to CoreSW GigabitEthernet0/2 with a Copper Cross-Over cable (switch to switch).\nOn CoreSW, make Gi0/2 a trunk carrying the staff, exam, and voice VLANs.',
           commands: [
+            'enable',
             'configure terminal',
             'interface GigabitEthernet0/2',
             'description Backbone to IDF-2',
@@ -5827,6 +5831,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab; IDF2SW — CLI tab; MonitorServer — Services tab',
           content: 'Open brightwater-2-4-power.pkt and save a copy as brightwater-2-4-healthy.pkt.\nAdd a Server-PT with the Display Name MonitorServer on CoreSW Fa0/8 (Copper Straight-Through). Give it 10.61.10.6/24, gateway 10.61.10.1. On MonitorServer → Services → SYSLOG, make sure the service is On.\nOn CoreSW, put Fa0/8 in VLAN 10 and send logs to MonitorServer (the commands below). Then on IDF2SW, give the switch a management address in VLAN 10 so it can send logs too: configure terminal, interface vlan 10, ip address 10.61.10.3 255.255.255.0, no shutdown, exit, ip default-gateway 10.61.10.1, service timestamps log datetime msec, logging 10.61.10.6, end.',
           commands: [
+            'enable',
             'configure terminal',
             'interface FastEthernet0/8',
             'switchport mode access',
@@ -6655,7 +6660,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Remove the session; SPAN or tap?',
           story: 'Dana: "Mirror sessions left running are how desk ports go missing. Clean up, then decide what we\'d use on the cloud link."',
           commandsOn: 'CoreSW — CLI tab; your notes',
-          content: 'Remove the mirror session and confirm it\'s gone. Then write which you would use, SPAN or a network tap, for each case:\n• a quick look at one PC\'s traffic today\n• a permanent feed of every frame on the EdgeR link to an IDS\n• hunting CRC errors on the backbone\n• a fully loaded Gigabit link, both directions\nThen delete the Sniffer and its cable, and shut Fa0/11 like the other unused ports (it\'s back in VLAN 1, its default).',
+          content: 'Remove the mirror session and confirm it\'s gone. Then write which you would use, SPAN or a network tap, for each case:\n• a quick look at one PC\'s traffic today\n• a permanent feed of every frame on the EdgeR link to an IDS\n• hunting CRC errors on the backbone\n• a fully loaded Gigabit link, both directions\nThen delete the Sniffer and its cable. Fa0/11 is now an ordinary unused port again, in VLAN 1, its default (chapter 4.2 shows how to lock unused ports properly).',
           commands: ['enable', 'configure terminal', 'no monitor session 1', 'end', 'show monitor session 1'],
           verify: 'show monitor session 1 reports no session (or an empty one), and Fa0/11 is a normal port again. Sensible choices: SPAN for the quick look (nothing to install); a tap for the permanent IDS feed, the CRC hunt (switches drop errored frames before mirroring), and the full Gigabit link (a 1 Gbps SPAN port can\'t carry 2 Gbps of both directions, so it drops copies).',
           hints: ['Taps are passive hardware placed in the cable; they copy everything, errors included, and keep working even if the switch is busy.'],
@@ -6864,7 +6869,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Numbers from the business',
           story: 'Dana: "These are the practice manager\'s answers from the business impact analysis. Turn them into targets, then see which ones we already miss."',
           commandsOn: 'Your notes',
-          content: 'From the BIA notes, write each system\'s RPO and RTO, then compare with how it\'s protected today:\n• Records server: "We can re-enter an hour of records from paper, not more. We can manage for a working day (8 hours)." Today: nightly backup at 1 a.m.; a full restore takes 6 hours.\n• Online booking (cloud): "Losing more than 15 minutes of bookings means double bookings. Down more than 4 hours and clients go elsewhere." Today: the provider replicates every 5 minutes to a second region and can switch within 1 hour.\n• Floor 2 network (IDF2SW): "Floor 2 can work from floor 1 for an hour, no longer." Today: configuration backups to MonitorServer after changes; no spare switch.\nFor each, state whether the RPO and RTO are met.',
+          content: 'This step is on paper; you\'ll open the Packet Tracer file in step 2.\nFrom the BIA notes, write each system\'s RPO and RTO, then compare with how it\'s protected today:\n• Records server: "We can re-enter an hour of records from paper, not more. We can manage for a working day (8 hours)." Today: nightly backup at 1 a.m.; a full restore takes 6 hours.\n• Online booking (cloud): "Losing more than 15 minutes of bookings means double bookings. Down more than 4 hours and clients go elsewhere." Today: the provider replicates every 5 minutes to a second region and can switch within 1 hour.\n• Floor 2 network (IDF2SW): "Floor 2 can work from floor 1 for an hour, no longer." Today: configuration backups to MonitorServer after changes; no spare switch.\nFor each, state whether the RPO and RTO are met.',
           commands: [],
           verify: 'Records: RPO 1 h, RTO 8 h. Worst-case loss is about 24 hours (a failure just before 1 a.m.), so the RPO is missed; the 6-hour restore meets the RTO. Booking: RPO 15 min, RTO 4 h; 5-minute replication and a 1-hour switch meet both. Floor 2: RTO 1 h; without a spare, a replacement takes at least a day, so the RTO is missed. Its RPO is "the last change", and only holds if every change is backed up.',
           hints: ['RPO looks back from the failure to the newest copy; RTO looks forward to working again.'],
@@ -7278,7 +7283,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'Add a Server-PT named CloudBackup on CloudSW Fa0/4 (Copper Straight-Through) with 198.51.100.20/24, gateway 198.51.100.1, and its TFTP service On. Then copy the running configuration of CoreSW, IDF2SW, EdgeR, and EdgeR2 to 198.51.100.20 (name each file after the device, for example coresw-offsite). Finally, list the single points of failure that remain.',
           commands: ['enable', 'copy running-config tftp:'],
           verify: 'Each copy reports [OK] and CloudBackup\'s TFTP list shows all four files. Remaining SPOFs: CoreSW (every VLAN\'s gateway and both edge links), CloudSW, MonitorServer, and the MDF\'s single UPS. CoreSW is the biggest: if it fails, the whole building stops, so a spare 3560 with a current backup, or a second core switch, goes on the plan.',
-          hints: ['IDF2SW reaches 198.51.100.20 through its default gateway; if its copy times out, check it can ping 198.51.100.20.', 'IDF2SW and the other devices still ask for passwords at login: Console2026! and Brightwater2026! on IDF2SW.'],
+          hints: ['IDF2SW reaches 198.51.100.20 through its default gateway; if its copy times out, check it can ping 198.51.100.20.', 'IDF2SW still asks for passwords at login: Console2026!, then enable with Brightwater2026!.'],
           checkpoint: {
             question: 'Which remaining single point of failure would stop the most at once?',
             options: ['CloudSW on the cloud side', 'Printer2 on the second floor', 'MonitorServer in the MDF', 'CoreSW in the MDF'],
@@ -7335,7 +7340,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Build CoreServices',
           story: 'Dana: "The server that hands out addresses can\'t get its own from DHCP. Static, and inside the excluded range."',
           commandsOn: 'Logical workspace; CoreServices — Desktop; CoreSW — CLI tab',
-          content: 'Add a Server-PT with the Display Name CoreServices and cable it to CoreSW Fa0/13 (Copper Straight-Through). On CoreServices, Desktop → IP Configuration (Static): IP 10.61.10.7, mask 255.255.255.0, gateway 10.61.10.1, DNS server 10.61.10.7 (itself; DNS arrives in Lab 48). Then make Fa0/13 an access port in VLAN 10 with the same edge-port protection as the other server ports.',
+          content: 'Add a Server-PT with the Display Name CoreServices and cable it to CoreSW Fa0/13 (Copper Straight-Through). On CoreServices, Desktop → IP Configuration (Static): IP 10.61.10.7, mask 255.255.255.0, gateway 10.61.10.1, DNS server 10.61.10.7 (itself; DNS arrives in Lab 48). Then make Fa0/13 an access port in VLAN 10 with PortFast and BPDU guard (server ports connect to one device, never a switch).',
           commands: [
             'configure terminal',
             'interface FastEthernet0/13',
@@ -7347,7 +7352,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'end',
           ],
           verify: 'Fa0/13 turns green. From CoreServices\' Command Prompt, ping 10.61.10.1 (CoreSW) and ping 10.61.10.6 (MonitorServer) both reply.',
-          hints: ['10.61.10.7 is inside the excluded range .1 to .20, so no DHCP server will ever lease it to anything else.', 'PortFast and BPDU guard on server ports match the golden configuration from Lab 40.'],
+          hints: ['10.61.10.7 is inside the excluded range .1 to .20, so no DHCP server will ever lease it to anything else.', 'PortFast and BPDU guard suit any port with a single server or PC behind it. (The older server ports aren\'t all set this way: AuthServer\'s Fa0/7 has PortFast only and MonitorServer\'s Fa0/8 has neither. That\'s drift worth a change request.)'],
           checkpoint: {
             question: 'Why is 10.61.10.7 a safe address for CoreServices?',
             options: ['It\'s outside the 10.61.10.0/24 subnet', 'Servers can\'t have address conflicts', 'It\'s inside the range excluded from DHCP', 'DHCP never leases odd-numbered addresses'],
@@ -7540,6 +7545,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab; IDF2SW — CLI tab',
           content: 'On CoreSW, point name lookups at CoreServices and ping by name (commands below). On IDF2SW, don\'t use DNS: add a local entry instead (configure terminal, ip host monitor 10.61.10.6, end), then ping monitor and run show hosts.',
           commands: [
+            'enable',
             'configure terminal',
             'ip domain-lookup',
             'ip name-server 10.61.10.7',
@@ -7746,7 +7752,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Build the North clinic',
           story: 'Dana: "In the lab, CloudSW\'s 198.51.100.0/24 network stands in for the internet. NorthR\'s outside port goes there, like a clinic plugging into its ISP."',
           commandsOn: 'Logical workspace; NorthR — CLI tab; NorthPC — Desktop',
-          content: 'Open brightwater-3-4-time.pkt and save a copy as brightwater-3-5-north.pkt.\nAdd a 2911 named NorthR and a PC-PT named NorthPC. Cable NorthR G0/1 to CloudSW Fa0/5 (Copper Straight-Through) and NorthR G0/0 to NorthPC (Copper Cross-Over). On NorthR, answer no to the initial configuration dialog and run the commands below. Give NorthPC 10.62.10.10, mask 255.255.255.0, gateway 10.62.10.1, DNS server 10.61.10.7. On CloudSW, add interface FastEthernet0/5 to its PortFast ports (configure terminal, interface fa0/5, spanning-tree portfast, end).',
+          content: 'Open brightwater-3-4-time.pkt and save a copy as brightwater-3-5-north.pkt.\nAdd a 2911 named NorthR and a PC-PT named NorthPC. Cable NorthR G0/1 to CloudSW Fa0/5 (Copper Straight-Through) and NorthR G0/0 to NorthPC (Copper Cross-Over). On NorthR, answer no to the initial configuration dialog and run the commands below. Give NorthPC 10.62.10.10, mask 255.255.255.0, gateway 10.62.10.1, DNS server 10.61.10.7. On CloudSW, add interface FastEthernet0/5 to its PortFast ports (enable, configure terminal, interface fa0/5, spanning-tree portfast, end).',
           commands: [
             'enable',
             'configure terminal',
@@ -7761,8 +7767,8 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'ip route 0.0.0.0 0.0.0.0 198.51.100.1',
             'end',
           ],
-          verify: 'NorthPC can ping its gateway (10.62.10.1) and CloudApp (198.51.100.10), which is "on the internet". It can\'t reach headquarters (ping 10.61.10.7 fails): the request may even arrive, but nothing at headquarters knows how to send the reply back to 10.62.10.0/24, and on the real internet, providers drop packets with private 10.x addresses anyway.',
-          hints: ['A router\'s port to a PC needs a crossover cable in Packet Tracer; router-to-switch and PC-to-switch use straight-through.', 'If NorthPC can\'t reach CloudApp, check NorthR\'s default route points at 198.51.100.1 (the HSRP virtual address from Lab 46).'],
+          verify: 'NorthPC can ping its gateway (10.62.10.1), and NorthR itself can ping CloudApp (198.51.100.10), which is "on the internet", because NorthR\'s pings come from its public address 198.51.100.30. A ping from NorthPC to CloudApp fails for now: CloudApp sends the reply to its gateway, EdgeR, which has no route back to 10.62.0.0/16 until step 4. NorthPC can\'t reach headquarters (ping 10.61.10.7 fails): the request may even arrive, but nothing at headquarters knows how to send the reply back to 10.62.10.0/24, and on the real internet, providers drop packets with private 10.x addresses anyway.',
+          hints: ['A router\'s port to a PC needs a crossover cable in Packet Tracer; router-to-switch and PC-to-switch use straight-through.', 'If NorthR can\'t ping CloudApp, check NorthR G0/1 is up with 198.51.100.30 and its default route points at 198.51.100.1 (the HSRP virtual address from Lab 46). NorthPC reaching CloudApp has to wait for EdgeR\'s route in step 4.'],
           checkpoint: {
             question: 'Why does North use 10.62.0.0/16 instead of reusing 10.61.10.0/24?',
             options: ['IPsec only works between networks with different second octets', 'Every site must use a different address class so routers can tell them apart', 'Overlapping subnets would make PCs treat remote hosts as local', 'Packet Tracer allows only one router on each /24 subnet'],
@@ -7786,7 +7792,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'reload',
           ],
           verify: 'After each router restarts, show version lists securityk9 in its technology package section. EdgeR returns as the HSRP active router (priority 110 with preemption), and its addresses, routes, HSRP, IP SLA, NetFlow, and NTP settings are still there because you saved first.',
-          hints: ['If the router asks to save the configuration before reloading, type no (you already saved). Press Enter at "Proceed with reload? [confirm]".', 'NorthR and EdgeR have no passwords yet; Lab 51 adds them.'],
+          hints: ['If the router asks to save the configuration before reloading, type no (you already saved). Press Enter at "Proceed with reload? [confirm]".', 'NorthR and EdgeR have no login passwords yet. Lab 51 secures EdgeR (and CoreSW); NorthR stays unprotected in this practice file.'],
           checkpoint: {
             question: 'Why save before reloading?',
             options: ['The licence command only works after the old configuration has been erased', 'Saving activates the licence straight away without a restart', 'It makes the reload faster because less has to be loaded', 'Reload starts from the saved configuration; unsaved changes vanish'],
@@ -8269,7 +8275,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'copy running-config startup-config',
           ],
           verify: 'With Dana2026! you reach CoreSW> (then enable with Brightwater2026!). On a real device the old local password is now refused: AuthServer answered "reject", and a rejection is final, so the local account isn\'t tried. (If Packet Tracer accepts Dana-Admin-2026 here, note that real IOS wouldn\'t.) The vty lines still accept only JumpHost (access-class 15 from Lab 51).',
-          hints: ['If CoreSW rejects the aaa or radius-server commands, do this RADIUS half on EdgeR2 instead (add it on AuthServer as client 10.61.99.6, Radius) and continue.', 'After aaa new-model the console uses the same default list, so DanaLaptop\'s terminal and the CLI tab may now ask for a username: use dana / Dana2026!.', 'The console logs out after about 10 idle minutes; press Enter now and then. If it does log out, dana / Dana2026! still works through AuthServer.', 'If no login works at all, use the open CLI tab: no aaa new-model puts everything back.'],
+          hints: ['IOS sends RADIUS to port 1645 unless told otherwise, which matches AuthServer\'s default Radius Port. If you changed AuthServer to 1812 in Lab 34, add auth-port 1812 before key in the radius-server host line (or set the server back to 1645).', 'If CoreSW rejects the aaa or radius-server commands, do this RADIUS half on EdgeR2 instead (add it on AuthServer as client 10.61.99.6, Radius) and continue.', 'After aaa new-model the console uses the same default list, so DanaLaptop\'s terminal and the CLI tab may now ask for a username: use dana / Dana2026!.', 'The console logs out after about 10 idle minutes; press Enter now and then. If it does log out, dana / Dana2026! still works through AuthServer.', 'If no login works at all, use the open CLI tab: no aaa new-model puts everything back.'],
           checkpoint: {
             question: 'Why was the old local password refused even though "local" is in the list?',
             options: ['The server rejected it, so local isn\'t tried', 'aaa new-model deleted all the local accounts', 'RADIUS logins only work on routers, not switches', 'The local password was too short to be accepted'],
@@ -8337,7 +8343,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: ['Write the AAA plan: second server, MFA locations, time-based rules, accounting, roles, and the break-glass account procedure.'],
         },
       ],
-      debrief: 'Admin logins on CoreSW (RADIUS) and EdgeR (TACACS+) now come from one account on AuthServer, the same account as the staff Wi-Fi, with a local account kept only for when the server is unreachable. You saw RADIUS on UDP 1812 and TACACS+ on TCP 49, and planned MFA, accounting, and roles. Next: protecting the data itself.',
+      debrief: 'Admin logins on CoreSW (RADIUS) and EdgeR (TACACS+) now come from one account on AuthServer, the same account as the staff Wi-Fi, with a local account kept only for when the server is unreachable. You saw RADIUS on UDP (port 1645 in Packet Tracer; 1812 is the official port) and TACACS+ on TCP 49, and planned MFA, accounting, and roles. Next: protecting the data itself.',
       tips: [
         'Save the file as brightwater-4-1-aaa.pkt.',
         'Real-world tie-in: most organisations run two AAA servers, use TACACS+ for device admin and RADIUS for network access, and back the accounts with Active Directory through LDAPS.',
@@ -8404,7 +8410,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'On CoreSW and on IDF2SW, show the secret and password lines in the configuration (commands below). On CoreSW and EdgeR, also show the AAA keys from Lab 53 with show running-config | include key. IDF2SW asks for its console password, Console2026!, and enable secret Brightwater2026! (Lab 37).',
           commands: ['enable', 'show running-config | include secret', 'show running-config | include password', 'show running-config | include key'],
           verify: 'enable secret and username … secret lines show a type 5 or 9 hash: a one-way fingerprint. IDF2SW\'s line passwords show "password 7 …" because Lab 37 turned on service password-encryption. Type 7 can be reversed in seconds with free tools, so it only stops someone reading over your shoulder. IDF2SW\'s password search also prints the service password-encryption line itself. The include key search shows the RADIUS and TACACS+ keys on CoreSW and EdgeR, in plain text or type 7: anyone with the configuration has them.',
-          hints: ['Since Lab 53, CoreSW\'s console asks for a username: dana / Dana2026! (checked by AuthServer), then enable with Brightwater2026!.'],
+          hints: ['Since Lab 53, CoreSW\'s console asks for a username: dana / Dana2026! (checked by AuthServer), then enable with Brightwater2026!. EdgeR\'s does too: dana / Dana2026! (checked by TACACS+), then Brightwater2026!.'],
           checkpoint: {
             question: 'Which stored value is safest if a configuration file leaks?',
             options: ['A type 7 line password', 'A plain-text RADIUS key on CoreSW', 'A type 5 or 9 enable secret', 'An SNMP community string'],
@@ -8480,6 +8486,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'Logical workspace; CoreSW — CLI tab; Camera1 — Command Prompt',
           content: 'Open brightwater-4-1-data.pkt and save a copy as brightwater-4-1-fences.pkt.\nAdd a PC-PT named Camera1 (standing in for an IP camera) on CoreSW Fa0/15 (Copper Straight-Through). Put Fa0/15 in VLAN 10 for now (commands below) and give Camera1 10.61.10.30, mask 255.255.255.0, gateway 10.61.10.1. From Camera1, ping StaffPC2 (10.61.10.10), AuthServer (10.61.10.5), and EdgeR (10.61.99.2).',
           commands: [
+            'enable',
             'configure terminal',
             'interface FastEthernet0/15',
             'switchport mode access',
@@ -8781,7 +8788,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           document: ['Record each trunk\'s native VLAN and why it was chosen; save both switches.', 'Note that IDF2SW\'s idf2sw-golden-compliant backup (Lab 40) no longer matches: take a new backup once Lab 57 adds DHCP snooping.'],
         },
       ],
-      debrief: 'A forgotten port with default settings handed a rogue switch every VLAN, including management; only the jump-box access-class stopped a login. CoreSW\'s unused ports are now locked (access, no DTP, VLAN 999, shut) and the backbone\'s native VLAN is 999. Next: lies about addresses, from a rogue DHCP server to ARP and DNS.',
+      debrief: 'A forgotten port with default settings handed a rogue switch every VLAN, including management; only the jump-box access-class stopped a login. CoreSW\'s spare ports Fa0/17 to Fa0/24 (and any other unused ports you found) are now locked (access, no DTP, VLAN 999, shut) and the backbone\'s native VLAN is 999. Next: lies about addresses, from a rogue DHCP server to ARP and DNS.',
       tips: [
         'Save the file as brightwater-4-2-ports.pkt.',
         'Real-world tie-in: many organisations apply the unused-port template automatically and run a weekly report of any port in VLAN 1 or in dynamic mode.',
@@ -8811,7 +8818,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'What normal looks like',
           story: 'Dana: "You can\'t spot wrong until you\'ve written down right."',
           commandsOn: 'Floor2PC — Desktop → Command Prompt',
-          content: 'Open brightwater-4-2-ports.pkt and save a copy as brightwater-4-2-dhcp.pkt.\nOn Floor2PC, record its configuration, ping the gateway, and look at its ARP cache.',
+          content: 'Open brightwater-4-2-ports.pkt and save a copy as brightwater-4-2-dhcp.pkt.\nOn Floor2PC, first renew its address so it comes from CoreServices (Desktop → IP Configuration → Static, then DHCP): it may still hold an older lease from CoreSW. Then record its configuration, ping the gateway, and look at its ARP cache.',
           commands: ['ipconfig /all', 'ping 10.61.10.1', 'arp -a'],
           verify: 'Floor2PC has a 10.61.10.x address from the staff scope (.101 upwards), gateway 10.61.10.1, and DNS server 10.61.10.7 (CoreServices). After the ping, arp -a shows 10.61.10.1 with CoreSW\'s Vlan10 MAC address. Write the MAC down: if it ever changes without a hardware change, suspect ARP spoofing.',
           hints: ['If ipconfig /all shows no DHCP server line, use the IP Configuration window instead; it shows the same addresses.'],
@@ -8847,6 +8854,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'IDF2SW — CLI tab; Floor2PC — IP Configuration',
           content: 'On IDF2SW (Console2026!, then Brightwater2026!), turn on DHCP snooping for the floor\'s VLANs and trust only the uplink to CoreSW (commands below). Then make Floor2PC ask again (Static, then DHCP).',
           commands: [
+            'enable',
             'configure terminal',
             'ip dhcp snooping',
             'ip dhcp snooping vlan 10,20,50,70',
@@ -8959,7 +8967,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'copy running-config startup-config',
           ],
           verify: 'Fa0/13 shows two MAC addresses (the laptop and the phone) on what should be a one-desk port. Packet Tracer\'s AccessPoint-PT sends no traffic of its own, so its MAC may not appear; a real AP usually adds its own management MAC too. After shutdown, the visitors stay joined to FreeWiFi, but their pings to 10.61.10.7 fail: the AP has nowhere to send their traffic. A real controller or WIPS would flag an AP it doesn\'t manage that appears on the wired network, and port security with a MAC limit would have shut the port automatically (chapter 4.3).',
-          hints: ['If the interface filter isn\'t accepted, run show mac address-table and look for Fa0/13 in the Ports column.', 'Packet Tracer\'s AccessPoint-PT doesn\'t run CDP, so show cdp neighbors won\'t reveal it. Real ones often don\'t either.'],
+          hints: ['If the interface filter isn\'t accepted, run show mac address-table and look for Fa0/13 in the Ports column.', 'Packet Tracer\'s AccessPoint-PT doesn\'t run CDP, so show cdp neighbors won\'t reveal it. Real ones often don\'t either.', 'IDF2SW asks for its console password, Console2026!, then enable with Brightwater2026!.'],
           checkpoint: {
             question: 'Why was Fa0/13 suspicious?',
             options: ['It had become a trunk port overnight', 'It was parked in VLAN 999', 'Several MACs on a one-desk port', 'It carried the most traffic'],
@@ -9358,6 +9366,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab (stay logged in); AuthServer — Services → AAA; JumpHost — Command Prompt',
           content: 'Keep CoreSW\'s CLI tab logged in throughout. On AuthServer, edit the CoreSW client and change its secret to CoreRad1us-2027! (Save). Immediately, on CoreSW, replace the key (commands below). Then SSH from JumpHost to 10.61.80.1 as dana with Dana2026!. (If you used EdgeR2 for RADIUS in Lab 53, rotate the EdgeR2 client and EdgeR2\'s radius-server line instead, and test with ssh -l dana 10.61.99.6.)',
           commands: [
+            'enable',
             'configure terminal',
             'radius-server host 10.61.10.5 key CoreRad1us-2027!',
             'end',
@@ -9794,7 +9803,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Open a port and add the switch',
           story: `Dana: "Fa0/23 was locked in Lab 59. We're unlocking it on purpose, with a ticket, for the training room."`,
           commandsOn: 'IDF2SW — CLI tab; TrainSW — CLI tab',
-          content: `Open brightwater-5-1-north.pkt and save a copy as brightwater-5-2-cables.pkt.\n1. Add a 2960 switch named TrainSW below IDF2SW (Display Name and hostname TrainSW).\n2. On IDF2SW (Console2026!, then enable with Brightwater2026!), turn Fa0/23 into a trunk for the training room (commands below).\n3. On TrainSW: enable, configure terminal, hostname TrainSW, vlan 10, name STAFF, vlan 999, name UNUSED, exit, spanning-tree vlan 10 priority 61440 (keeps this small access switch out of the root election), then the same interface commands for its own Fa0/23, with description Uplink to IDF2SW Fa0/23 (TrainSW's port has no old desk settings, so the three "no"/disable lines are harmless there).\nDon't cable them yet.`,
+          content: `Open brightwater-5-1-north.pkt and save a copy as brightwater-5-2-cables.pkt.\n1. Add a 2960 switch named TrainSW below IDF2SW (Display Name and hostname TrainSW).\n2. On IDF2SW (Console2026!, then enable with Brightwater2026!), turn Fa0/23 into a trunk for the training room (commands below).\n3. On TrainSW: enable, configure terminal, hostname TrainSW, vlan 10, name Staff, vlan 999, name UNUSED, exit, spanning-tree vlan 10 priority 61440 (keeps this small access switch out of the root election), then the same interface commands for its own Fa0/23, with description Uplink to IDF2SW Fa0/23 (TrainSW's port has no old desk settings, so the three "no"/disable lines are harmless there).\nDon't cable them yet.`,
           commands: ['configure terminal', 'interface FastEthernet0/23', 'description Training room switch TrainSW', 'no switchport voice vlan', 'no spanning-tree portfast', 'spanning-tree bpduguard disable', 'switchport mode trunk', 'switchport nonegotiate', 'switchport trunk native vlan 999', 'switchport trunk allowed vlan 10', 'no shutdown', 'end'],
           verify: `show interfaces status on IDF2SW lists Fa0/23 as notconnect (enabled, but nothing plugged in) instead of disabled. That difference matters: disabled means shut down; notconnect means no signal.`,
           hints: ['Fa0/23 still has the desk settings from Labs 35 and 40 (voice VLAN 50, PortFast, BPDU guard). An uplink to another switch must not keep BPDU guard, or the port shuts down the moment TrainSW sends its first BPDU. If spanning-tree bpduguard disable isn\'t accepted, use no spanning-tree bpduguard enable. If Fa0/23 already shows err-disabled, run shutdown, then no shutdown.'],
@@ -10256,7 +10265,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           story: `Dana: "Now the gateway's right but the mask is /16. Predict before you ping."`,
           commandsOn: 'CoreSW — CLI tab; TrainPC — Desktop',
           content: `1. On CoreSW, turn off proxy ARP on Vlan10 (first commands): it's a good hardening step anyway, and with it on, the router would quietly cover up the fault you're about to make.\n2. On TrainPC, keep the address and set gateway 10.61.10.1 but mask 255.255.0.0. Predict which of the three pings will fail, then run them.\n3. Run arp -a on TrainPC.`,
-          commands: ['configure terminal', 'interface vlan 10', 'no ip proxy-arp', 'end', 'ping 10.61.10.7', 'ping 10.61.70.101', 'ping 198.51.100.10', 'arp -a'],
+          commands: ['enable', 'configure terminal', 'interface vlan 10', 'no ip proxy-arp', 'end', 'ping 10.61.10.7', 'ping 10.61.70.101', 'ping 198.51.100.10', 'arp -a'],
           verify: `CoreServices answers (inside the /24 and the /16). CloudApp answers (outside 10.61.0.0/16, so it goes to the gateway). Printer2 (10.61.70.101) fails: with a /16 mask it looks local, so TrainPC ARPs for it directly on VLAN 10, and nobody answers. arp -a shows no entry for 10.61.70.101.`,
           hints: ['The first command block runs on CoreSW; the rest on TrainPC\'s Command Prompt.', 'If Printer2 still answers, proxy ARP is still on: check show ip interface vlan 10 on CoreSW for "Proxy ARP is disabled".'],
           checkpoint: {
@@ -10289,7 +10298,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'An empty pool',
           story: `Dana: "Saturday's adoption day filled the pool. Let's make that happen on purpose."`,
           commandsOn: 'CoreServices — Services → DHCP; TrainPC and StaffLaptop — Desktop',
-          content: `1. On CoreServices → Services → DHCP, select serverPool and write down its settings (Start IP 10.61.10.101, Maximum Number of Users 100).\n2. Change Maximum Number of Users to 1 and click Save: the pool now has one address, almost certainly already leased.\n3. Set TrainPC back to DHCP. What does it get?\n4. Restore Maximum Number of Users to 100, Save, and renew TrainPC (Static, then DHCP).`,
+          content: `1. On CoreServices → Services → DHCP, select serverPool and write down its settings (Start IP 10.61.10.101, Maximum Number of Users 100).\n2. Change Maximum Number of Users to 1 and click Save: the pool now has one address, almost certainly already leased.\n3. Set TrainPC back to DHCP. What does it get?\n4. Restore the pool (Start IP 10.61.10.101 if you changed it, and Maximum Number of Users 100), Save, and renew TrainPC (Static, then DHCP).`,
           commands: ['ipconfig /all'],
           verify: `With one address in the pool, TrainPC gets 169.254.x.x (or 0.0.0.0): pool exhaustion. Devices that already had leases (Floor2PC, for example) keep working, which is what separates exhaustion from a dead DHCP server or a missing relay, where every client renewing fails. After the restore, TrainPC gets a 10.61.10.x address again.`,
           hints: ['If TrainPC still gets an address, Packet Tracer isn\'t counting the existing leases, or TrainPC itself was given .101 earlier. Set the Start IP to 10.61.10.200 with Maximum Number of Users 1, renew one PC (it takes .200), then renew TrainPC.', 'On a Cisco router serving DHCP, show ip dhcp pool shows total vs leased addresses.'],
@@ -10306,7 +10315,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Four tickets, four patterns',
           story: `Dana: "Now write the cheat sheet the help desk will actually use."`,
           commandsOn: 'TrainPC — Desktop; your documentation',
-          content: `Set TrainPC back to DHCP and confirm it works. Then write a one-page "address problems" guide: for each fault from this lab, the user's words, the pattern of what works and what doesn't, the evidence, and the fix. Save the file.`,
+          content: `Set TrainPC back to DHCP (Static, then DHCP, so it asks again) and confirm it works. Then write a one-page "address problems" guide: for each fault from this lab, the user's words, the pattern of what works and what doesn't, the evidence, and the fix. Save the file.`,
           commands: ['ipconfig /release', 'ipconfig /renew', 'ipconfig /all'],
           verify: `A good guide: wrong gateway → "the internet's down", own subnet works, everything else fails, ipconfig shows the wrong gateway → set DHCP or correct it. Mask too big → "can't print", some internal subnets fail, ARP for remote addresses → correct the mask. Duplicate → "keeps dropping", the same IP with two MACs → change one, keep statics outside DHCP. Exhaustion → "no network" for new devices only, APIPA → free addresses, shorten leases, enlarge the scope.`,
           hints: ['If ipconfig /release isn\'t accepted, switch IP Configuration to Static and back to DHCP.'],
@@ -10622,7 +10631,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'The "helpful" training room AP',
           story: `Dana: "A trainer brought in his own access point and called it Brightwater-Staff 'so laptops would just work'. Let's see."`,
           commandsOn: 'TrainSW — CLI tab; TrainAP — Config; Physical workspace; StaffLaptop',
-          content: `1. Add an AccessPoint-PT named TrainAP and connect it to TrainSW Fa0/4 (Copper Straight-Through). On TrainSW, make Fa0/4 an access port in VLAN 10 (first commands below).\n2. On TrainAP → Config → Port 1: SSID Brightwater-Staff, Authentication WPA2-PSK, passphrase Training2026.\n3. In the Physical workspace, move TrainAP away from LAP1 and LAP2, then move StaffLaptop next to TrainAP and away from the LAPs' coverage.\n4. Watch StaffLaptop's connection, and open its PC Wireless → Connect to see what it can hear.\n5. Remove the misconfiguration: delete TrainAP (or, in real life, replace it with a controller-managed AP), then put TrainSW Fa0/4 back in the unused VLAN and shut it (last commands below).`,
+          content: `1. Add an AccessPoint-PT named TrainAP and connect it to TrainSW Fa0/4 (Copper Straight-Through). On TrainSW, make Fa0/4 an access port in VLAN 10 (first commands below).\n2. On TrainAP → Config → Port 1: SSID Brightwater-Staff, Authentication WPA2-PSK, passphrase Training2026.\n3. In the Physical workspace, move TrainAP away from LAP1 and LAP2, then move StaffLaptop next to TrainAP and away from the LAPs' coverage.\n4. Watch StaffLaptop's connection, and open its PC Wireless → Connect to see what it can hear.\n5. Remove the misconfiguration: delete TrainAP (or, in real life, replace it with a controller-managed AP), then move TrainSW Fa0/4 into the unused VLAN 999 and shut it (last commands below).`,
           commands: ['enable', 'configure terminal', 'interface FastEthernet0/4', 'switchport mode access', 'switchport access vlan 10', 'end', '! after deleting TrainAP:', 'configure terminal', 'interface FastEthernet0/4', 'switchport access vlan 999', 'shutdown', 'end'],
           verify: `Near TrainAP, StaffLaptop can't use it. Connect lists Brightwater-Staff from TrainAP with WPA2-Personal (PSK) security, but the laptop's profile is WPA2-Enterprise (802.1X), so it can't join even though the name and signal look perfect. Without TrainAP the laptop would have no Wi-Fi here anyway; the point is that an AP advertising the staff SSID is right there and can't take it. In real overlap areas, clients hear the louder, mismatched AP, skip it or fail on it, and drop when the LAP fades. Same SSID, different security = a roaming misconfiguration. Every AP that advertises an SSID must use the same settings; the fix is one controller-managed AP or none.`,
           hints: ['Packet Tracer may simply leave the laptop disconnected rather than show an error; that\'s the symptom users report as "the Wi-Fi drops near the training room".', 'TrainAP is also a rogue AP on the staff VLAN (chapter 4.2): a second reason to remove it.'],
@@ -10957,7 +10966,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'CoreSW — CLI tab',
           content: `1. Read CoreSW's routing table, then ask it which route it would use for the DMZ server.\n2. Make a small change: add a description to Fa0/13 (CoreServices' port).\n3. Compare the running and startup configurations, then save.`,
           commands: ['show ip route', 'show ip route 172.16.50.10', 'configure terminal', 'interface FastEthernet0/13', 'description CoreServices DHCP DNS NTP 10.61.10.7', 'end', 'show running-config | include description', 'show startup-config | include description', 'copy running-config startup-config'],
-          verify: `show ip route lists the C routes for each VLAN and the two /30 links to the edge routers, the S routes (10.62.0.0/16 and 172.16.50.0/24 via 10.61.99.2, 198.51.100.0/24 via both edge routers), and the default route via 10.61.99.2 that sets the gateway of last resort (Lab 70; the floating backup via 10.61.99.6 stays hidden while the main one works). show ip route 172.16.50.10 picks the 172.16.50.0/24 route. The older descriptions (for example Fa0/9's BOTTLENECK note) appear in both; only the new Fa0/13 line is missing from the startup configuration until you copy it: that difference is exactly what an unsaved change looks like after a reboot (chapter 3.1). The objective's "show config" is an old name for showing the saved configuration.`,
+          verify: `show ip route lists the C routes for each VLAN and the two /30 links to the edge routers, the S routes (10.62.0.0/16 and 172.16.50.0/24 via 10.61.99.2, 198.51.100.0/24 via both edge routers), and the default route via 10.61.99.2 that sets the gateway of last resort (Lab 70; the floating backup via 10.61.99.6 stays hidden while the main one works). show ip route 172.16.50.10 picks the 172.16.50.0/24 route. Descriptions saved long ago (for example Gi0/2's "Backbone to IDF-2") appear in both. The new Fa0/13 line appears only in the running configuration, and so does Fa0/9's BOTTLENECK note: CoreSW was last saved in Lab 70, so Lab 71's description and load-interval and Lab 73's QoS settings are unsaved too. The copy at the end saves them all. That difference between running and startup is exactly what unsaved changes look like: a reboot now would lose them (chapter 3.1). The objective's "show config" is an old name for showing the saved configuration.`,
           hints: ['If show ip route with an address isn\'t accepted, read the full table and pick the longest matching route yourself.', 'If | include isn\'t accepted on show startup-config, scroll through it instead.'],
           checkpoint: {
             question: 'The description shows in show running-config but not show startup-config. What happens if CoreSW reloads now?',
@@ -11032,8 +11041,8 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Mirror a port to a Sniffer',
           story: `Dana: "You can't capture CoreServices' traffic from your desk. Make the switch copy it to you."`,
           commandsOn: 'CoreSW — CLI tab; Sniffer — GUI tab; LobbyPC — Command Prompt',
-          content: `1. Back in Realtime mode, add a Sniffer device and cable it to CoreSW Fa0/11 (Copper Straight-Through).\n2. On CoreSW, bring Fa0/11 up (it has been shut since Lab 42; a SPAN destination ignores its access VLAN), then mirror Fa0/13 (CoreServices) to Fa0/11 (first commands below).\n3. On LobbyPC, run nslookup booking.brightwater.internal twice, then look at the Sniffer's GUI tab.\n4. Clean up: remove the session, delete the Sniffer, and lock Fa0/11 like the other unused ports (last commands).`,
-          commands: ['configure terminal', 'interface FastEthernet0/11', 'no shutdown', 'exit', 'monitor session 1 source interface FastEthernet0/13 both', 'monitor session 1 destination interface FastEthernet0/11', 'end', 'show monitor session 1', '! after the test:', 'configure terminal', 'no monitor session 1', 'interface FastEthernet0/11', 'switchport mode access', 'switchport nonegotiate', 'switchport access vlan 999', 'shutdown', 'end'],
+          content: `1. Back in Realtime mode, add a Sniffer device and cable it to CoreSW Fa0/11 (Copper Straight-Through).\n2. On CoreSW, bring Fa0/11 up with no shutdown (harmless if it\'s already up, and needed if you locked it in Lab 56; a SPAN destination ignores its access VLAN), then mirror Fa0/13 (CoreServices) to Fa0/11 (first commands below).\n3. On LobbyPC, run nslookup booking.brightwater.internal twice, then look at the Sniffer's GUI tab.\n4. Clean up: remove the session, delete the Sniffer, and lock Fa0/11 like the other unused ports (last commands).`,
+          commands: ['enable', 'configure terminal', 'interface FastEthernet0/11', 'no shutdown', 'exit', 'monitor session 1 source interface FastEthernet0/13 both', 'monitor session 1 destination interface FastEthernet0/11', 'end', 'show monitor session 1', '! after the test:', 'configure terminal', 'no monitor session 1', 'interface FastEthernet0/11', 'switchport mode access', 'switchport nonegotiate', 'switchport access vlan 999', 'shutdown', 'end'],
           verify: `show monitor session 1 lists source Fa0/13 (both directions) and destination Fa0/11. The Sniffer lists the DNS queries arriving at CoreServices and its replies, though they came from LobbyPC on another port: the switch copied them. On Linux the same capture would be tcpdump -i eth0 -n port 53, and in Wireshark the display filter dns. Afterwards Fa0/11 is back to the unused-port standard from Lab 56: access, nonegotiate, VLAN 999, shut.`,
           hints: ['On the Sniffer\'s GUI tab, make sure the service is on; it lists PDUs as they arrive.', 'If your version has no Sniffer or rejects monitor session, use Simulation mode with a DNS filter instead, as in Lab 42.'],
           checkpoint: {

@@ -15,7 +15,7 @@ const ch_3_1 = {
       blocks: [
         { type: 'p', text: `Domain 2 was about building the network. Domain 3, Network Operations, is about running it, day after day, without surprises. This chapter covers the processes and documents that make that possible. They can sound like bureaucracy until you picture the alternative.` },
         { type: 'example', title: 'The 2 a.m. call', blocks: [
-          { type: 'p', text: `A storm knocks out power at the North clinic overnight. When it returns, the second floor has no network. The on-call technician has never been to North. Compare two versions of the same night:` },
+          { type: 'p', text: `A storm knocks out power at the main clinic overnight. When it returns, the second floor has no network. The on-call technician has never been inside the building. Compare two versions of the same night:` },
           { type: 'table', head: ['Without documentation', 'With documentation'], rows: [
             ['Guesses which closet serves the second floor', 'The diagram shows IDF-2, the rack position of IDF2SW, and the backbone port on CoreSW'],
             ['Doesn\'t know what the switch\'s configuration should be', 'A backup from last night is on the server, and the golden configuration shows the standard settings'],
@@ -115,6 +115,7 @@ const ch_3_1 = {
           ['Warranty support', 'Warranty end date, support contract, service level (next business day, 24×7 with 4-hour replacement), contract number, vendor contact', 'Knowing whether a failed device will be replaced, and how fast'],
         ] },
         { type: 'p', text: `**Licensing in more detail.** Network software and features are licensed in several ways. A **perpetual** license is bought once and kept (support usually still costs extra each year). A **subscription** license must be renewed, often yearly, and features may stop working if it lapses. Licenses can be counted **per device**, **per user**, or **per feature** (for example, a switch's routing or security features unlocked by a license). Using more than you've paid for is a compliance problem that audits find; paying for licenses nobody uses wastes money. The inventory is how you tell which is happening. A lapsed subscription can bite quietly: if a firewall's threat-signature subscription expires, it keeps passing traffic but stops recognising new attacks.` },
+        { type: 'p', text: `**The EULA.** Most software comes with an **end user license agreement (EULA)**: the legal terms you accept when installing it, such as how many devices it may run on, whether it can be moved to new hardware, and what the vendor is responsible for. The inventory's licensing record should note anything in the EULA that limits how you use the product.` },
         { type: 'p', text: `**Warranty and support contracts.** A warranty is the manufacturer's promise to repair or replace faulty hardware for a period. A support contract adds things like software updates, access to the vendor's support engineers, and faster hardware replacement. When a device fails, the RMA process (return merchandise authorisation: the vendor approves a return and ships a replacement) depends on having the serial number and contract details at hand.` },
         { type: 'example', title: 'Worked example: a vulnerability announcement', blocks: [
           { type: 'p', text: `A switch vendor announces a serious vulnerability affecting the 3560 running software versions below 15.2(7). (Versions are compared part by part: 15.2(4) is older than 15.2(7), and 15.1 is older than both.) With an inventory, Brightwater filters on that model and version in a minute: one switch, CoreSW, affected, and under a support contract that includes software updates. Without one, someone would have to log into every device at three sites to find out.` },
@@ -141,7 +142,7 @@ const ch_3_1 = {
           `They prevent overlapping subnets when new networks are planned.`,
         ] },
         { type: 'example', title: 'Worked example: the duplicate address', blocks: [
-          { type: 'p', text: `A new label printer at North is given 10.61.10.40 by hand, because "it looked free." But 10.61.10.40 is inside CoreSW's DHCP pool, and a tablet already has that lease. Now both devices answer ARP requests for .40, so traffic flips between them and both drop off the network intermittently. The IPAM record for 10.61.10.0/24 would have shown that .1–.20 are excluded for static devices and .21 upward belong to DHCP. The fix: give the printer a free static address below .21 (say .12) and record it.` },
+          { type: 'p', text: `A new label printer at the main clinic is given 10.61.10.40 by hand, because "it looked free." But 10.61.10.40 is inside CoreSW's DHCP pool, and a tablet already has that lease. Now both devices answer ARP requests for .40, so traffic flips between them and both drop off the network intermittently. The IPAM record for 10.61.10.0/24 would have shown that .1–.20 are excluded for static devices and .21 upward belong to DHCP. The fix: give the printer a free static address below .21 (say .12) and record it.` },
         ] },
         { type: 'recap', items: [
           `IPAM tracks subnets, purposes, gateways, DHCP scopes, and every static or reserved address.`,
@@ -182,6 +183,15 @@ const ch_3_1 = {
           ['Where it breaks', 'A free pizza doesn\'t rescue a ruined party, and a service credit doesn\'t cover what an outage cost the business. The promise sets expectations; it doesn\'t prevent the failure.'],
         ] },
         { type: 'note', text: `Look closely at what an SLA counts. Scheduled maintenance is often excluded, the measurement period matters (a month vs a year), and service credits are usually small compared with what an outage costs the business. An SLA describes the provider's promise, not a guarantee that nothing goes wrong.` },
+        { type: 'p', text: `**Worked example: does the outage count?** The internet provider's SLA promises 99.9% per month, excluding the agreed maintenance window (Sundays 01:00–03:00). Last month the link was down for 50 minutes: 20 of them on Sunday at 02:00, during the window, and 30 on a Wednesday afternoon. Only the 30 minutes count, and 30 is less than the 43.2 minutes 99.9% allows, so the SLA wasn't breached, even though users suffered. If you want maintenance downtime counted, it has to be negotiated into the agreement.` },
+        { type: 'table', title: 'Other agreements you may be asked to tell apart', head: ['Agreement', 'Between', 'What it does'], rows: [
+          ['SLA (service-level agreement)', 'Provider and customer', 'Promises measurable service levels, with remedies if they\'re missed'],
+          ['MOU (memorandum of understanding)', 'Two parties, often departments or partner organisations', 'Records what each side intends to do; usually less formal and less binding than a contract'],
+          ['NDA (non-disclosure agreement)', 'An organisation and a contractor, vendor, or employee', 'Promises to keep shared information, such as network diagrams, confidential'],
+          ['AUP (acceptable use policy)', 'An organisation and its users', 'States what users may and may not do with the network and devices; users usually agree to it before getting access'],
+          ['EULA (end user license agreement)', 'Software vendor and user', 'The terms for using a piece of software (inventory page)'],
+        ] },
+        { type: 'note', text: `Some MOUs set out service expectations between departments; an internal agreement like that is sometimes called an operational-level agreement. On the exam, the cue words are: measurable targets and credits → SLA; intentions between partners → MOU; keep it secret → NDA; rules for users → AUP.` },
         { type: 'recap', items: [
           `An SLA defines measurable service (uptime, response and resolution times, performance) and remedies.`,
           `99.9% ≈ 43 minutes of downtime per 30-day month; 99.99% ≈ 4.3 minutes; each extra nine is ten times stricter.`,
@@ -208,7 +218,7 @@ const ch_3_1 = {
         ] },
         { type: 'p', text: `Signal alone isn't enough: the **signal-to-noise ratio** (SNR, how far the signal stands above background radio noise, in dB) matters too, and around 25 dB or more is a common target for good performance. Example: signal −65 dBm, noise −90 dBm, so SNR = 25 dB. Survey tools also produce heat maps of SNR, channel overlap, and expected data rate.` },
         { type: 'example', title: 'Worked example: the second floor', blocks: [
-          { type: 'p', text: `Before the North clinic's second floor opens, a predictive survey suggests three APs. A passive survey after installation shows a red patch (−78 dBm) in consulting room 218, behind the X-ray room's lead-lined wall. Moving one AP 4 m and re-surveying brings room 218 to −64 dBm. An active survey then confirms that a Wi-Fi phone call stays clear while walking the corridor. The final heat maps go into the documentation as the baseline for future checks. Re-survey whenever walls, shelving, or how a room is used change, because the radio environment changes with them.` },
+          { type: 'p', text: `Before the main clinic's second floor opens, a predictive survey suggests three APs. A passive survey after installation shows a red patch (−78 dBm) in consulting room 218, behind the X-ray room's lead-lined wall. Moving one AP 4 m and re-surveying brings room 218 to −64 dBm. An active survey then confirms that a Wi-Fi phone call stays clear while walking the corridor. The final heat maps go into the documentation as the baseline for future checks. Re-survey whenever walls, shelving, or how a room is used change, because the radio environment changes with them.` },
         ] },
         { type: 'recap', items: [
           `Predictive surveys model coverage before install; passive surveys listen; active surveys connect and measure performance.`,
@@ -364,6 +374,8 @@ const ch_3_1 = {
           ['Rack diagram vs cable map', 'Device positions in a rack vs each cable\'s two ends'],
           ['Layer 2 vs layer 3 diagram', 'VLANs, trunks, spanning tree vs subnets, gateways, routing'],
           ['EOL vs EOS', 'No longer sold or developed vs no longer supported or patched'],
+          ['Baseline metrics vs baseline configuration', 'Normal performance measured over time (chapter 3.2) vs the approved device settings (golden configuration)'],
+          ['SLA vs MOU vs NDA', 'Measurable service promise vs statement of intentions vs promise to keep information confidential'],
           ['Patch vs firmware', 'A fix to software vs the low-level software inside hardware'],
           ['Service request vs change', 'A user\'s standard request vs any modification to the network (both tracked)'],
           ['Backup vs golden configuration', 'A copy of what was running vs the approved standard'],

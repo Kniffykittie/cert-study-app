@@ -404,7 +404,7 @@ export const QUIZ = [
   },
   {
     type: 'ordering',
-    q: 'Put the start of an HTTPS session in order.',
+    q: 'Put the start of an HTTPS session in order, as this chapter describes it (the classic TLS 1.2 handshake).',
     items: ['The server sends its certificate and the intermediate that signed it', 'The browser checks the name, dates, chain to a trusted root, and revocation', 'The browser and server agree a fresh session key, the server proving it holds its private key', 'Both sides encrypt the page data with the symmetric session key'],
     why: 'Trust comes first (certificate checks), then the asymmetric key exchange, then fast symmetric encryption for the data.',
     page: 'certificates',

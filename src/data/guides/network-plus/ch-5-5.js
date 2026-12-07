@@ -124,7 +124,7 @@ const ch_5_5 = {
           ['Answer', '`booking.brightwater.example. 300 IN A 198.51.100.10`', 'Name, TTL in seconds, class, type, and the address'],
           ['Footer', '`;; Query time: 2 msec` and `;; SERVER: 10.61.10.7#53`', 'How long it took and which server answered (on port 53)'],
         ] },
-        { type: 'p', text: `**Reading dig output:** the header line shows \`status:\`, which is NOERROR (it worked), NXDOMAIN (no such name), or SERVFAIL (the server couldn't get an answer, often a DNSSEC or upstream problem). The flags include \`aa\` when the answer is authoritative. The ANSWER section lists each record with its TTL, and the footer shows which server answered and how long it took.` },
+        { type: 'p', text: `**Reading dig output:** names end with a dot, such as booking.brightwater.example. (the final dot is the DNS root; a name written all the way up to it is a fully qualified domain name, or FQDN). The header line shows \`status:\`, which is NOERROR (it worked), NXDOMAIN (no such name), or SERVFAIL (the server couldn't get an answer, often a DNSSEC or upstream problem). The flags include \`aa\` when the answer is authoritative. The ANSWER section lists each record with its TTL, and the footer shows which server answered and how long it took.` },
         { type: 'example', title: 'Worked example: two answers for one name', blocks: [
           { type: 'p', text: `After the booking site moves to a new address, some staff reach the new site and some the old one. \`dig +short booking.brightwater.example\` on two PCs gives two different addresses. \`dig @\` against the company's authoritative server returns the new address, but a full \`dig\` against the PCs' resolver returns the old one, with a TTL still counting down from 86,400 seconds (a day). The record was changed correctly; the resolver is serving its cached copy until the TTL runs out. The lesson from chapter 3.4: lower the TTL before a move.` },
         ] },
@@ -158,7 +158,7 @@ const ch_5_5 = {
           `**CLOSE_WAIT:** the other side sent its FIN, but the local program hasn't closed its end. Many of them point to a program bug, not the network.`,
         ] },
         { type: 'example', title: 'Worked example: the reporting site nobody can reach', blocks: [
-          { type: 'p', text: `A new reporting web site works when the vendor tests it on the server itself, but no PC can reach it. Ping works, so layer 3 is fine. On the server, \`netstat -an\` shows \`TCP 127.0.0.1:8443 0.0.0.0:0 LISTENING\` (a listening port has no foreign address yet, so it shows 0.0.0.0:0). The service only listens on the loopback address, so only the server can reach it. The vendor changes it to listen on the server's own address, and the PCs connect. The network was never the problem.` },
+          { type: 'p', text: `A new reporting web site, hosted in IIS (Internet Information Services, Microsoft's web server software), works when the vendor tests it on the server itself, but no PC can reach it. Ping works, so layer 3 is fine. On the server, \`netstat -an\` shows \`TCP 127.0.0.1:8443 0.0.0.0:0 LISTENING\` (a listening port has no foreign address yet, so it shows 0.0.0.0:0). The service only listens on the loopback address, so only the server can reach it. The vendor changes it to listen on the server's own address, and the PCs connect. The network was never the problem.` },
         ] },
         { type: 'recap', items: [
           `netstat lists listening ports and connections on the computer you run it on: it proves whether a service is there.`,
@@ -171,7 +171,7 @@ const ch_5_5 = {
       id: 'capture',
       heading: 'Protocol analyzers, tcpdump, and where to capture',
       blocks: [
-        { type: 'p', text: `When counters and pings can't explain a problem, look at the packets themselves. A **[[protocol-analyzer|protocol analyzer]]** captures traffic and **decodes** it: every frame is broken into its Ethernet, IP, TCP or UDP, and application fields, in plain words (chapter 3.2 introduced packet capture). Wireshark is the best-known free analyzer. **[[tcpdump]]** is the command-line capture tool on Linux and macOS, ideal on servers with no screen.` },
+        { type: 'p', text: `When counters and pings can't explain a problem, look at the packets themselves. A **[[protocol-analyzer|protocol analyzer]]** (also called a packet sniffer or packet analyzer) captures traffic and **decodes** it: every frame is broken into its Ethernet, IP, TCP or UDP, and application fields, in plain words (chapter 3.2 introduced packet capture). Wireshark is the best-known free analyzer. **[[tcpdump]]** is the command-line capture tool on Linux and macOS, ideal on servers with no screen.` },
         { type: 'p', text: `**tcpdump** in practice (capturing needs administrator rights; \`eth0\` is the usual Linux name for the first Ethernet interface, and \`ip link\` lists them):` },
         { type: 'table', title: 'tcpdump commands', head: ['Command', 'What it does'], rows: [
           ['`tcpdump -i eth0 -n`', 'Capture on interface eth0 and show addresses as numbers'],
@@ -213,7 +213,7 @@ const ch_5_5 = {
           ['`nmap 10.61.10.7`', 'Scans the 1,000 most common TCP ports'],
           ['`nmap -p 22,80,443 10.61.10.7`', 'Only the ports you name (`-p-` means all 65,535)'],
           ['`nmap -sU -p 53,161 10.61.10.7`', 'UDP ports (slower and less certain than TCP)'],
-          ['`nmap -sV 10.61.10.7`', 'Asks each open port what software and version it runs'],
+          ['`nmap -sV 10.61.10.7`', 'Asks each open port what software and version it runs (for example, that port 5900 is a VNC remote desktop server, and which version)'],
           ['`nmap -O 10.61.10.7`', 'Guesses the operating system'],
         ] },
         { type: 'p', text: `**The three port states you'll see most** come straight from how TCP answers a connection attempt. (Nmap has a few more, such as open|filtered, which UDP scans often show: UDP has no handshake, so a silent UDP port can't be told apart from a filtered one.)` },
@@ -238,7 +238,7 @@ const ch_5_5 = {
       id: 'discovery-speed',
       heading: 'CDP, LLDP, and speed testers',
       blocks: [
-        { type: 'p', text: `**[[cdp-lldp|CDP and LLDP]]** are discovery protocols (chapter 1.6): every few seconds, each device sends a small layer 2 message out of each port saying who it is. The device at the other end of the cable keeps a list of its neighbours. That list answers "what is plugged into this port?" without walking to the closet.` },
+        { type: 'p', text: `**[[cdp-lldp|CDP and LLDP]]** are discovery protocols (chapter 1.6): every 30 to 60 seconds (CDP every 60 by default, LLDP every 30), each device sends a small layer 2 message out of each port saying who it is. The device at the other end of the cable keeps a list of its neighbours. That list answers "what is plugged into this port?" without walking to the closet.` },
         { type: 'table', title: 'CDP vs LLDP', head: ['', 'CDP', 'LLDP'], rows: [
           ['Who made it', 'Cisco (Cisco devices and some others)', 'IEEE 802.1AB: the vendor-neutral standard'],
           ['On by default?', 'Yes on Cisco devices', 'Often off on Cisco (turn on with `lldp run`); on by default on many other vendors'],
@@ -467,7 +467,7 @@ const ch_5_5 = {
     ['nslookup / dig', 'What does DNS say about this name?', 'nslookup name 10.61.10.7 · dig @server name'],
     ['netstat', 'What is this computer listening on and connected to?', 'netstat -ano · ss -tlnp'],
     ['Protocol analyzer / tcpdump', 'What is inside the traffic?', 'tcpdump -i eth0 -n port 53'],
-    ['Nmap', 'Which hosts are up and which ports are open?', 'nmap -sn 10.61.10.0/24'],
+    ['Nmap (network mapper)', 'Which hosts are up and which ports are open?', 'nmap -sn 10.61.10.0/24'],
     ['CDP / LLDP', 'What is on the other end of this port?', 'show cdp neighbors detail'],
     ['Speed tester / iPerf', 'What throughput does the path deliver?', 'iperf3 -c 10.61.10.7'],
     ['Toner and probe', 'Which cable is this?', 'Tone the jack, probe the panel'],

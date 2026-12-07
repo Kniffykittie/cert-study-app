@@ -1017,7 +1017,12 @@ Build order is listed within each section. The overall priority is: Goals Setup 
     - Real-device check of the recorded voices (headless tests confirm playback, timing and controls, but nobody has listened on a phone yet), especially iPhone Safari: first Play unlocks audio, playback continues from beat to beat, and the screen-locked/background behaviour.
   - Optional lab idea from the Phase 171 review: a short Simulation step that captures the IPsec handshake (UDP 500) and ESP packets from the Lab 10 tunnel, to reinforce chapter 1.4's tunnels page.
   - **A11y gap found in Phase 170:** `AnswerArea` options are clickable `<div>`s without `role="button"` / `tabIndex` / keyboard handlers — apply the S14 a11y pattern (affects tests, study mode, guide practice).
-  - Optional: insert guide quiz questions into `question_templates` (tagged by sub_objective) so they also appear in Take a Test; spaced repetition across days for chapter flashcards (currently in-session only).
+  - **Exam-readiness follow-ups from the Phase 197 audit (recommended next, before more videos):**
+    - **Feed the guide's ~1,250 practice questions into Take a Test** (`question_templates`, tagged with domain + sub_objective). The live Network+ pool is only ~164 templates, so a learner who finishes the book quickly runs out of fresh questions. Keep the guide copies as the source of truth, and import them with a script, not by hand.
+    - **Phase C trainers:** a random-problem subnetting trainer (network/broadcast/first/last/hosts, any octet, VLSM fit, summarization; answers checked with the same logic as `subnetInfo`), then port-number, OSI-layer, and acronym drills with spaced repetition across days. Chapter flashcards are still in-session only.
+    - **Full-length mock exams** built from the guide pool at N10-009 weights (23/20/19/14/24), 90 questions in 90 minutes, with more exhibit and PBQ-style items (the domain 5 exhibits are the start).
+    - **App-wide contrast:** the rest of the app (test page, dashboard, settings) still uses white text on accent buttons; switch it to `var(--on-accent)` like the guide (Phase 197).
+    - Remaining Phase 197 review nits: in 1.1, define host/subnet/next hop/Ethernet before first use and add "where it breaks" to four analogies; APU (official acronym list) is only on the acronym page.
 - **Related audit (found while writing the 1.1 labs):** the older `network-plus-fundamentals.js` Lab 1 tells learners to use a 2911 router on `Fa0/0` — a 2911 has `GigabitEthernet0/0`. Older lab sets should get the same Packet Tracer accuracy review the guide labs got.
 
 ---
@@ -3501,6 +3506,45 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 197 — Network+ guide audit: Phase A (automated) + Phase B (reviewers and fixes)
+- **Request:** "can we have some readers go through everything written, report all the things that are factually incorrect, everything that is confusing, everything that needs more detail … maybe any of the graphs? maybe … subnetting" and then "go ahead with phase A then B … make sure everything that a user will be tested on is in the book … trying our very best to make sure a user will pass their exam".
+- **Phase A (automated):**
+  - Every interactive diagram's calculator was unit-tested against Python (ipaddress, plus hand-worked cases): subnet calculator, IPv6, route lookup, STP election, channel overlap, uptime, power load, SNMP utilisation, baselines, RPO/RTO, MTBF, DHCP lease, DDoS load, ACL, port security, host config, bottleneck, call quality, OSI approach. All were correct.
+  - A screenshot/contrast sweep of all 53 diagram uses across 4 themes found white text on light accents (Sunshine/Acid/Bubblegum) and dark-red/purple text that was unreadable on dark themes. Three new CSS vars fix it in `globals.css`: `--on-accent` (text on accent fills), `--error-text`, `--purple-text`; every theme block sets `--purple-text`. All guide components (GuideDiagram, GuideBlocks, GuidePractice, LessonPlayer, QuestionRunner, guide landing) now use them. Issues dropped from 260 to 26 (the remainder are minor overlaps in dense SVGs). `GuideDiagram`'s default export wraps each diagram in `<div data-diagram={name} style={{display:'contents'}}>` so tests can find it.
+  - Acronym audit against the official N10-009 acronym list (198 entries): 20 were never used in the guide and 29 were never spelled out. New `src/data/guides/network-plus/acronyms.js` (all 198, CompTIA expansion plus an original plain meaning) and page `/study-hub/guide/network-plus/acronyms`: search, "where it's taught" links, and a flip-card quiz with a remembered "known" set. Linked from the guide landing and the Study sidebar. Every missing acronym except APU is now explained in a chapter where it fits (UTM, WAP, PPTP, SCTP, VNC, IIS, FQDN, IS-IS, VRF, WPS, EAPoL, PSU, AUP, EULA, MOU, NDA, RFID).
+  - Objective coverage: every official leaf bullet was already mapped; the glossary check found no duplicate keys. The glossary has 527 terms (new: `wireless-mesh`, `vtp`).
+- **Phase B (12 reviewers + 2 lab continuity walks):** two blind SMEs, two complete-beginner readers, one glossary reviewer, five domain auditors, and lab walks over Labs 1–30 and 31–76. No answer key was wrong; the reports are kept in the session scratchpad. Fixes applied:
+  - **Wrong or conflicting facts:**
+    - 4.3 `established` explanations were swapped; 1.2 Brightwater VPN rule now includes ESP.
+    - 1.3 stateless list rows now let the NAT-gateway update replies back in.
+    - QSFP28/QSFP+ and 25GBASE-CR are correct; UPC is described as 0°, slightly domed (1.5, 5.2); plenum vs conduit is explained.
+    - BPDU guard wording fixed in 2.2; CDP/LLDP timers are 30–60 s.
+    - The North clinic vs main clinic naming is consistent (2.4, 3.1, 3.2, 3.5); classic STP failover is 30–50 s.
+    - 5.1 now gives a realistic reason a lease was reused and treats VLAN 20 as static; DHCP clients only fail at lease expiry (5.3).
+    - SR/LR mismatch reads "no link, or an unreliable one"; ICMP net vs host unreachable is distinguished; IPsec is policy-based vs route-based; 1.6 segmentation now points to 4.1 and 4.3.
+  - **New depth:**
+    - 1.7 has a new page, `patterns` (Subnetting workout: 10 worked patterns, 4 page checks and 6 quiz items, all checked with Python ipaddress), plus /17–/21 rows, dotted-mask → prefix, all-255/0 masks, octet-2 blocks, the summarization shortcut, and router-counts-as-host.
+    - 1.8 IPv6 gained a hex → bits table, expansion and invalid-address examples, /64 counts, an anycast row and EUI-64 step by step, with 6 new items.
+    - 1.4 gained IMAP/POP3, tunnel vs transport mode, the syslog memory aid, and multicast 224–239.
+    - 1.5 gained Cat 3, 25/40GBASE-T, OM1–OM4 reach, and A-to-B polarity.
+    - 2.2 gained VTP and a tagged/untagged table; 2.3 gained rogue AP vs evil twin and WPS.
+    - 2.4 gained extinguisher classes; 3.x gained the SLA/MOU/NDA/AUP/EULA table, `logging trap`, and a maintenance-window SLA item.
+    - Domain 5 gained about 20 output-exhibit questions (```fenced``` ping, tracert, nslookup, netstat, nmap, ipconfig, show interfaces / spanning-tree / power inline / ip route) and replaced weak distractors with plausible ones.
+  - **Labs:**
+    - Added `enable` wherever a hint starts at the `>` prompt (about 15 steps).
+    - Lab 21's address block now comes from the private plan; Lab 22's /23 is "too long".
+    - Lab 50 step 1 verify was fixed; Lab 57 renews Floor2PC; Lab 75 notes the unsaved Lab 71/73 changes.
+    - RADIUS 1645 vs 1812 is explained (Labs 34, 53); the Fa0/11 story is consistent (Labs 42, 56, 76).
+    - Lab 69 restores the start IP; plus the remaining nits.
+  - A blind SME then answered every newly added question without the key, to check it (see Verified).
+- **Verified:** guide validator OK (all 25 chapters, glossary 527, no unused terms); lab validator OK; tell scan (new items are never the unique longest option); eslint; production build; diagram contrast re-sweep.
+- **Not done (Future Features):** importing the guide's ~1,250 questions into Take a Test, random-problem trainers (subnetting first), the white-on-accent contrast fix outside the guide, and the remaining beginner-review nits (a few 1.1 terms used before they're defined, "where the analogy breaks" for four 1.1 analogies).
+- **To test:**
+  - Read 1.7's new "Subnetting workout" page and 1.8's IPv6 page.
+  - Open the Acronym list (Study → Reading, or the guide landing): search, follow a "taught in" link, run the quiz.
+  - Try a domain 5 chapter quiz with exhibits on a phone.
+  - Switch to the Sunshine and Acid themes and open a few diagrams (buttons and pills must be readable).
 
 ### Phase 196 — Network+ chapter 5.5 Troubleshooting Tools and Protocols + Labs 74–76 (Network+ guide complete)
 - **Request:** "Continue" — the next and last chapter (5.5). With it, every chapter of the Network+ guide is written (domains 1.0–5.0).
