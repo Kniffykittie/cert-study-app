@@ -2778,6 +2778,15 @@ export const LESSON_ANIMS = {
   'final-recap': FinalRecap,
 }
 
+// CHAPTER FILES: each chapter's own scenes live in src/components/guide/lessonAnims/<cert>-<chapter>.js. They import the
+// shared drawings from KIT (so every chapter speaks the same visual language) and add themselves with registerAnims().
+// LessonPlayer imports each chapter file once, after this module, so there is no import cycle.
+export const KIT = {
+  Txt, Device, DevShape, Pill, Check, Arrow, Chip, Burst, Ring, XBadge, Qmark, DanaBubble, Firewall, Parcel, MiniStack, StackRow, rowRect,
+  tint, clamp, mix, bump, shake, typed, along, wrapText, edgeSeg, camera, HOME,
+}
+export function registerAnims(map) { Object.assign(LESSON_ANIMS, map) }
+
 // Renders one animated scene at 60 fps while playing (reads the playback clock each frame) or frozen at `frozenT`.
 // The view a scene's camera asks for, clamped so the frame is always filled.
 function camView(sc, A, P, W, H) {

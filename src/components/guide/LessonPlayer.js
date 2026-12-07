@@ -6,6 +6,9 @@ import QuestionRunner from '@/components/guide/QuestionRunner'
 import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
 import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
+// each chapter's own animation scenes register themselves with LessonAnims when imported
+import '@/components/guide/lessonAnims/np-1-2'
+import '@/components/guide/lessonAnims/np-1-2b'
 import useEscapeKey from '@/lib/useEscapeKey'
 
 const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
