@@ -1029,6 +1029,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
       - **Audio hosting:** move the lesson mp3s from public/ to a public Supabase Storage bucket (~7.6 MB per lesson × 25). The user approved this.
       - **2.2 pilot:** retrofit it to the new template after the player upgrade.
       - **Build order:** (1) player upgrade, (2) 1.1 for user approval, (3) the rest in chapter order.
+      - **Camera + continuity upgrade (decision pending, user will decide after watching the 1.1 preview):** camera pushes/pans (into the cable at "freeze", into the switch port, along the wire per hop), objects carried across scenes (the wrap frame becomes the X-ray frame becomes the hop frame), scaled/held payoff moments and a stronger type hierarchy. Also optional: recap cards built from the real scene drawings (mini stack, nested parcel, Hop 1/Hop 2 table) instead of icon + sentence.
       - **Template v2 (Phase 201, after the user's "too much pops up at once" feedback and two reviewer passes):** every scene gets one purpose-built animation in LessonAnims.js (not notes or cards); at most one main thing moving at a time; nothing appears before it's spoken (word cues); one-phrase subtitles; exam/page/lab cards only as silent end-of-scene pins; Dana's questions as a speech bubble set up by the narrator; sound effects only for physical events; the same motion vocabulary in every chapter (header slides in from the left and clicks on, trailer from the right, failure = red + shake + buzz). **Keep running the reviewer pair (motion designer + first-time 30s/40s learner) on frame captures after every round of changes (user, 2026-12-07); ask the user before adding more reviewers.**
     - Lessons for the other 24 chapters (every chapter except the 2.2 pilot: 1.1–2.1 and 2.3–5.5), each an original listening script + animation data + SME and beginner-listener review (about 2 hours per chapter).
     - Recorded narration (Phase 185) for every new lesson: run scripts/lesson-audio/generate.py with heart,michael and register the audio module in lessons.js. Audio is ~7.6 MB per lesson (both voices) in public/; if the repo grows too heavy, move the mp3s to a public Supabase Storage bucket and point `base` at it.
@@ -3667,6 +3668,22 @@ Typography/spacing pass · left-border card diversification · empty-state redes
   - phone "Encapsulation" moved up;
   - case checklist bottom margin;
   - wider phone MAC chip.
+- **Review round 4, motion designer:** "Yes, with small fixes". Fixed:
+  - the case checklist clipped at the bottom;
+  - the SUBTITLE CHUNKER (template code): long sentences now split evenly, colons are soft breaks, a chunk never ends on a weak word (the/of/its/…) and never leaves a 1–3 word orphan; a scratchpad chunk check flags orphans;
+  - bracket tab icons fade after drawing, and the stack is narrowed so the outer bracket clears it;
+  - the CLOSED stamp lands on the ticket, padded, ~1.25×;
+  - the stopwatch has a crown;
+  - Wi-Fi shows as soon as the swap panel opens, and each medium is held ≥1.2 s;
+  - the browser bar stays full and pulses at "never notices";
+  - glows stop above labels;
+  - the recap scene fades to 5%;
+  - the history morph label hides as the morph starts;
+  - the title subtitle fades in on "Almost";
+  - the network flickers on "something broke";
+  - the ticket fades out at "Let's go".
+  - The harness lint now also fails on shapes (incl. stroke) within 2 px of the frame edge. Final run: 0 flagged frames (desktop + phone). Real-playback smoke test passes.
+- **Shipped to main for the user to watch (2026-12-07).** Next decision (user): whether to build the camera pushes/pans + carrying objects between scenes before the full 1.1 lesson.
 - **Capture harness** (scratchpad `harness/capture11v2.js` + `sched11.mjs`):
   - seeks the paused player to exact moments, ~0.75 s after every cue word and at the end of every beat;
   - writes `lints.json` per frame: text overlapping text, text outside the frame, text rendered under 12.5 px, and the visible words, so on-screen words that were never spoken can be checked;

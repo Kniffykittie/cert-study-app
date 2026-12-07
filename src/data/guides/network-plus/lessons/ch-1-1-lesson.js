@@ -58,7 +58,7 @@ const LESSON_1_1 = {
       noIntro: true,
       visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1', title: 'The OSI Model', sub: 'Almost everything else in Network+ hangs off it.' },
       beats: [
-        { say: 'This is chapter one point one: the OSI model. It\'s the first chapter for a reason. Almost everything else in Network+ hangs off it.', sfx: [['whoosh', '#0']] },
+        { say: 'This is chapter one point one: the OSI model. It\'s the first chapter for a reason. Almost everything else in Network+ hangs off it.', cues: { almost: 'almost' }, sfx: [['whoosh', '#0']] },
       ],
     },
     {

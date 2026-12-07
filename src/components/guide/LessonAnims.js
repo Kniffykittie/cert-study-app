@@ -90,23 +90,33 @@ export function makeA({ cues, b, t, reduced }) {
   return { b, t, since, p, on: (key, d = 0) => since(key) >= d, reduced }
 }
 
-// Subtitles show one short phrase at a time (never the whole paragraph).
+// Subtitles show one short phrase at a time (never the whole paragraph). Sentences longer than `max` words are cut into
+// even pieces, preferring a comma, never ending on a weak word ("the", "of", "its"…) and never leaving a 1–3 word orphan.
+const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|their|is|are|was|by|as|into|than|this|these|those|it's)$/i
 export function phraseChunks(say, max = 11) {
   const words = String(say || '').split(/\s+/).filter(Boolean)
   const out = []
+  const runs = []
   let start = 0
-  for (let i = 0; i < words.length; i++) {
-    const len = i - start + 1
-    const w = words[i]
-    const hard = /[.?!:;]["”’)]*$/.test(w)
-    const soft = /[,—–]["”’)]*$/.test(w) && len >= 5
-    const next = words[i + 1]
-    if (i === words.length - 1 || hard || soft || len >= max || (len >= max - 2 && next && /^(and|but|so|then|because|which|while|or)$/i.test(next))) {
-      out.push({ start, end: i, text: words.slice(start, i + 1).join(' ') })
-      start = i + 1
+  words.forEach((w, i) => { if (/[.?!;]["”’)]*$/.test(w) || i === words.length - 1) { runs.push([start, i]); start = i + 1 } })
+  for (const [s0, s1] of runs) {
+    const len = s1 - s0 + 1
+    if (len <= max + 2) { out.push([s0, s1]); continue }
+    const n = Math.ceil(len / max)
+    const size = Math.ceil(len / n)
+    let from = s0
+    for (let k = 1; k < n; k++) {
+      let cut = Math.min(s1 - 1, from + size - 1)
+      const comma = [0, -1, 1, -2, 2, -3, 3].map(d => cut + d).find(c => c > from + 2 && c < s1 - 3 && /[,:—–]["”’)]*$/.test(words[c]))
+      if (comma != null) cut = comma
+      while (cut > from + 3 && WEAK_END.test(words[cut].replace(/[^\w’']/g, ''))) cut--
+      if (s1 - cut <= 3) break
+      out.push([from, cut])
+      from = cut + 1
     }
+    out.push([from, s1])
   }
-  return out
+  return out.map(([s, e]) => ({ start: s, end: e, text: words.slice(s, e + 1).join(' ') }))
 }
 
 function along(pts, p) {
@@ -193,7 +203,7 @@ function Device({ type, x, y, label, s = 1, glow = 0, glowColor = 'var(--warning
   const hh = DEV_HH[type] * s
   return (
     <g opacity={o}>
-      {glow > 0 && <circle cx={x} cy={y} r={hh + 14} fill={glowColor} opacity={0.3 * glow} />}
+      {glow > 0 && <circle cx={x} cy={y - 4} r={hh + 6} fill={glowColor} opacity={0.3 * glow} />}
       <g transform={`translate(${x + dx} ${y}) scale(${s})`}><DevShape type={type} stroke={stroke} t={t} reduced={reduced} deadLed={deadLed} /></g>
       {label && (labelSide === 'right'
         ? <Txt x={x + 40 * s + 10} y={y + fs * 0.35} s={fs} anchor="start">{label}</Txt>
@@ -240,8 +250,9 @@ function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
       <Txt x={24} y={32} s={22} w={900} anchor="start" fill="var(--warning)">Ticket #1042</Txt>
       {lines.map((l, i) => <Txt key={l} x={24} y={60 + i * 24} s={19} w={600} anchor="start">{l}</Txt>)}
       {stamp > 0 && (
-        <g opacity={Math.min(1, stamp)} transform={`translate(${w - 96} ${h + 38}) rotate(-8) scale(${mix(2.8, 1.4, Math.min(1, stamp))})`}>
-          <rect x="-62" y="-22" width="124" height="44" rx="6" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="4" />
+        <g opacity={Math.min(1, stamp)} transform={`translate(${w * 0.74} ${h * 0.72}) rotate(-10) scale(${mix(2.6, 1.25, Math.min(1, stamp))})`}>
+          <rect x="-80" y="-25" width="160" height="50" rx="7" fill="color-mix(in srgb, var(--background) 88%, transparent)" stroke="var(--text-primary)" strokeWidth="4" />
+          <rect x="-73" y="-18" width="146" height="36" rx="4" fill="none" stroke="var(--text-primary)" strokeWidth="1.5" />
           <Txt x={0} y={9} s={24} w={900}>CLOSED ✓</Txt>
         </g>
       )}
@@ -307,7 +318,7 @@ function StackRow({ r, n, text = 1, nameO = 1, on = 0, o = 1, alert = 0, dx = 0 
 }
 
 // small media / app icons drawn in a 60×44 box centred on 0,0
-function MediaIcon({ kind, t = 0, reduced }) {
+function MediaIcon({ kind, t = 0, reduced, full }) {
   if (kind === 'copper') return (
     <g fill="none" strokeWidth="4" strokeLinecap="round">
       <path d="M -28 0 C -18 -14, -8 14, 2 0 S 22 -14, 30 0" stroke="var(--warning)" />
@@ -331,7 +342,7 @@ function MediaIcon({ kind, t = 0, reduced }) {
     </g>
   )
   if (kind === 'browser') {
-    const k = reduced ? 0.7 : (t * 0.55) % 1
+    const k = full ? 1 : reduced ? 0.7 : (t * 0.55) % 1
     return (
       <g>
         <rect x="-36" y="-24" width="72" height="48" rx="6" fill="var(--surface)" stroke="var(--warning)" strokeWidth="3" />
@@ -437,7 +448,9 @@ function ClickOpen({ A, P }) {
   const swO = A.p('ms', 0.3) * (1 - A.p('#3', 0.4))
   return (
     <g>
-      <ClinicMap L={L} P={P} A={A} t={t} glowPC={bump(clickS, 0.8)} glowSRV={bump(A.since('c4'), 1.4)} used={traveling ? ['PCSW', 'SWSRV'] : []} />
+      <g opacity={1 - 0.55 * bump(A.since('broke'), 0.5)}>
+        <ClinicMap L={L} P={P} A={A} t={t} glowPC={bump(clickS, 0.8)} glowSRV={bump(A.since('c4'), 1.4)} used={traveling ? ['PCSW', 'SWSRV'] : []} />
+      </g>
       {A.on('req') && (
         <g>
           <Parcel kind="letter" x={bx} y={by + p4 * 50} s={bs} o={1 - p4} outline hl={hl('let')} />
@@ -468,7 +481,7 @@ function ClickOpen({ A, P }) {
           <Txt x={0} y={9} s={P ? 22 : 26} w={900}>Brightwater Veterinary Clinic</Txt>
         </g>
       )}
-      <Ticket P={P} x={mix(-380, L.TK[0], tk)} y={L.TK[1] - shrink * 14} rot={mix(-16, -3, tk)} s={mix(1, 0.8, shrink)} o={A.on('ticket') ? 1 : 0} />
+      <Ticket P={P} x={mix(-380, L.TK[0], tk)} y={L.TK[1] - shrink * 14} rot={mix(-16, -3, tk)} s={mix(1, 0.85, shrink)} o={A.on('ticket') ? 1 - A.p('wrapup', 0.5, 0.4) : 0} />
       {showCursor && (
         <g transform={`translate(${mix(L.PC[0] - 150, L.PC[0] + 6, cursorP)} ${mix(L.PC[1] + 160, L.PC[1] - 6, cursorP)}) scale(${1 - 0.15 * bump(clickS, 0.25)})`}>
           <path d="M 0 0 L 0 30 L 8 22 L 14 36 L 20 33 L 14 20 L 25 20 Z" fill="var(--text-primary)" stroke="var(--background)" strokeWidth="2" strokeLinejoin="round" />
@@ -494,7 +507,7 @@ function TitleScene({ A, P, scene }) {
       <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.3))})`} opacity={A.p('#0', 0.6, 0.3)}>
         <Txt x={W / 2} y={H * 0.36 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
       </g>
-      {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('#0', 0.6, 0.8)}>{l}</Txt>)}
+      {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6)}>{l}</Txt>)}
     </g>
   )
 }
@@ -503,7 +516,7 @@ function Ladder({ A, P, scene }) {
   const items = scene.visual.items
   const L = P
     ? { rx: [80, 180], ys: [560, 450, 340, 230], top: 130, lx: 212, tk: [270, 20], why: [130, 54] }
-    : { rx: [300, 420], ys: [460, 370, 280, 190], top: 100, lx: 460, tk: [560, 20], why: [150, 120] }
+    : { rx: [300, 420], ys: [460, 370, 280, 190], top: 100, lx: 460, tk: [560, 34], why: [150, 120] }
   const mid = (L.rx[0] + L.rx[1]) / 2
   const draw = A.p('#0', 0.7, 0, easeOut)
   const keys = ['r1', 'r2', 'r3', 'r4']
@@ -689,7 +702,7 @@ function VendorIslands({ A, P }) {
         )
       })}
       {bpU > 0 && (
-        <g opacity={1 - morph}>
+        <g opacity={clamp(1 - morph * 4)}>
           <rect x={L.bp[0] - L.bw / 2} y={L.bp[1] - L.bh / 2} width={L.bw} height={L.bh * bpU} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth={3 + 3 * bpGlow} strokeDasharray="8 5" />
           <Txt x={L.bp[0]} y={L.bp[1] + L.bh / 2 + 30} s={P ? 22 : 24} w={900} o={A.p('osi', 0.4)}>OSI model</Txt>
         </g>
@@ -743,22 +756,21 @@ function OsiStack({ A, P }) {
         })}
         {A.b >= 5 && <g transform={`translate(${s1[0]} ${s1[1]}) scale(${P ? 0.8 : 0.85})`} opacity={A.b === 6 ? 1 - A.p('cable', 0.25) : 1}><MediaIcon kind="fiber" t={t} reduced={A.reduced} /></g>}
         {A.b === 6 && A.on('cable') && <g transform={`translate(${s1[0]} ${s1[1]}) rotate(${A.reduced ? 0 : 7 * Math.sin(t * 9)})`} opacity={A.p('cable', 0.3)}><MediaIcon kind="unplugged" /></g>}
-        {A.b >= 2 && A.on('web') && (A.b !== 4 || P) && <g transform={`translate(${s7[0]} ${s7[1]}) scale(${A.p('web', 0.35, 0, backOut) * (P ? 0.8 : 0.85)})`}><MediaIcon kind="browser" t={A.b === 4 ? t : 0} reduced={A.reduced || A.b !== 4} /></g>}
+        {A.b >= 2 && A.on('web') && (A.b !== 4 || P) && <g transform={`translate(${s7[0]} ${s7[1]}) scale(${A.p('web', 0.35, 0, backOut) * (P ? 0.8 : 0.85)})`}><MediaIcon kind="browser" full={A.b === 4} reduced /></g>}
       </g>
       {panels > 0 && !P && (
         <g opacity={panels}>
           {[[r7, big.brw], [r1, big.med]].map(([r, c], i) => <line key={i} x1={r.x + r.w + shift + 6} y1={r.y + r.h / 2} x2={c[0] - 80} y2={c[1]} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="6 6" />)}
-          <g transform={`translate(${big.brw[0]} ${big.brw[1]}) scale(1.9)`}><MediaIcon kind="browser" t={t} reduced={A.reduced} /></g>
+          <g transform={`translate(${big.brw[0]} ${big.brw[1]}) scale(${1.9 * (1 + 0.08 * bump(A.since('calm'), 0.6))})`}><MediaIcon kind="browser" full /></g>
           <rect x={big.med[0] - 80} y={big.med[1] - 54} width="160" height="108" rx="14" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
         </g>
       )}
       {A.b === 4 && cyc.map(([k, cue], i) => {
-        // each medium stays on screen at least ~1 s even when the narrator says them quickly
-        const gap = j => A.since(cyc[0][1]) - A.since(cyc[j][1])
-        const lag = [0, Math.max(0, 1.1 - gap(1))]
-        lag[2] = Math.max(0, gap(1) + lag[1] + 1.1 - gap(2))
-        const enter = A.p(cue, 0.3, 0.15 + lag[i], easeOut)
-        const exit = i < 2 ? A.p(cyc[i + 1][1], 0.15, lag[i + 1], easeIn) : 0
+        // Wi-Fi shows as soon as the panel opens; each medium then stays on screen ≥1.2 s even when the narrator lists them quickly
+        const fiLag = Math.max(0, 1.2 - (A.since('cu2') - A.since('fi')))
+        const starts = [['#4', 0.5], ['cu2', 0], ['fi', fiLag]]
+        const enter = A.p(starts[i][0], 0.3, starts[i][1], easeOut)
+        const exit = i < 2 ? A.p(starts[i + 1][0], 0.15, starts[i + 1][1] - 0.15, easeIn) : 0
         if (enter <= 0 || exit >= 1) return null
         return (
           <g key={k} opacity={enter * (1 - exit)}>
@@ -779,7 +791,7 @@ function OsiStack({ A, P }) {
 }
 
 const SEG = {
-  L: { eth: { t: 'Ethernet', more: ' MAC', w: 136 }, ip: { t: 'IP', more: ' .11→.10', w: 116 }, tcp: { t: 'TCP', more: ' :80', w: 90 }, data: { t: 'GET /records', w: 146 }, fcs: { t: 'FCS', w: 56 } },
+  L: { eth: { t: 'Ethernet', more: ' MAC', w: 134 }, ip: { t: 'IP', more: ' .11→.10', w: 112 }, tcp: { t: 'TCP', more: ' :80', w: 88 }, data: { t: 'GET /records', w: 146 }, fcs: { t: 'FCS', w: 52 } },
   P: { eth: { t: 'Eth', w: 60 }, ip: { t: 'IP', w: 56 }, tcp: { t: 'TCP', w: 62 }, data: { t: 'GET /records', w: 156 }, fcs: { t: 'FCS', w: 60 } },
 }
 const SEG_LAYER = { eth: 2, ip: 3, tcp: 4, data: 7, fcs: 2 }
@@ -787,7 +799,7 @@ const SEG_KEY = { data: 'req', tcp: 'hdr4', ip: 'hdr3', eth: 'hdr2', fcs: 'fcs' 
 
 function EncapLane({ A, P }) {
   const mode = A.p('#0', 0.8, 0, easeInOut)
-  const sideRow = n => { const r = rowRect(P, 'side', n); return P ? r : { ...r, w: 300 } }
+  const sideRow = n => { const r = rowRect(P, 'side', n); return P ? r : { ...r, w: 280 } }
   const row = n => mixRect(rowRect(P, 'center', n), sideRow(n), mode)
   const cur = A.b === 0 ? (A.on('l7') ? 7 : 0) : A.b === 1 ? (A.on('l4') ? 4 : 0) : A.b === 2 ? 4 : A.b === 3 ? 3 : A.b === 4 ? 2 : A.b === 5 ? (A.on('l1') ? 1 : 2) : 1
   const rowY = n => { const r = row(n); return r.y + r.h / 2 }
@@ -838,7 +850,7 @@ function EncapLane({ A, P }) {
         return (
           <g key={k} opacity={1 - 0.6 * bits}>
             <rect x={x0} y={pduY - segH / 2 - pad} width={(x1 - x0) * p} height={segH + pad * 2} rx={10 + pad / 2} fill="none" stroke={c} strokeWidth="3" />
-            <Parcel kind={kind} x={x0 + 18} y={pduY - segH / 2 - pad} s={0.32} o={p} />
+            <Parcel kind={kind} x={x0 + 18} y={pduY - segH / 2 - pad} s={0.32} o={p * (1 - A.p(k, 0.4, 1.0))} />
           </g>
         )
       })}
@@ -890,7 +902,7 @@ function EncapLane({ A, P }) {
       {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1)}>{d.text}</Txt>)}
       {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 628 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
       {turn > 0 && (
-        <g transform={`translate(${P ? 270 : 627} ${P ? 380 : 170}) scale(${turn * (1 + 0.05 * Math.sin(A.t * 5))})`}>
+        <g transform={`translate(${P ? 270 : 627} ${P ? 380 : 270}) scale(${turn * (1 + 0.05 * Math.sin(A.t * 5))})`}>
           <rect x="-110" y="-30" width="220" height="60" rx="30" fill="var(--accent-blue)" />
           <Txt x={0} y={9} s={26} w={900} fill="var(--on-accent)">Your turn ▶</Txt>
         </g>
@@ -1155,7 +1167,7 @@ function CaseClosed({ A, P }) {
   const checks = P ? [12, 466] : [700, 394]
   return (
     <g>
-      <g opacity={1 - 0.88 * recap}>
+      <g opacity={1 - 0.95 * recap}>
         <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
         {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
         {mag > 0 && (
@@ -1182,6 +1194,8 @@ function CaseClosed({ A, P }) {
         )}
         {swDone > 0 && (
           <g opacity={swDone} transform={`translate(${P ? 330 : 440} ${P ? 74 : 70})`}>
+            <rect x="-6" y="-36" width="12" height="8" rx="2" fill="var(--text-secondary)" />
+            <line x1="18" y1="-20" x2="24" y2="-26" stroke="var(--text-secondary)" strokeWidth="4" strokeLinecap="round" />
             <circle r="26" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" />
             <line x1="0" y1="0" x2="0" y2="-18" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
             <line x1="0" y1="0" x2="13" y2="0" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
