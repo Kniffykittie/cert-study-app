@@ -1550,6 +1550,7 @@ function FrameAnatomy({ A, P }) {
     <g>
       <g opacity={frameO} transform={`translate(${(L.bin[0] - (L.hdr[0] + (L.chk[0] + L.chk[1] - L.hdr[0]) / 2)) * drop * 0.6} ${(L.bin[1] - L.fy) * drop}) rotate(${12 * drop} ${L.hdr[0]} ${L.fy})`}>
         <rect x={L.hdr[0]} y={L.fy - L.fh / 2} width={L.chk[0] + L.chk[1] - L.hdr[0]} height={L.fh} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 7" opacity={0.6 * (1 - A.p('chk', 0.4))} />
+        <Txt x={(L.hdr[0] + L.chk[0] + L.chk[1]) / 2} y={L.fy + 8} s={P ? 21 : 23} w={800} fill="var(--text-secondary)" o={1 - A.p('hdr', 0.3)}>Layer 2 · Data link</Txt>
         <Txt x={(L.hdr[0] + L.chk[0] + L.chk[1]) / 2} y={L.title} s={P ? 26 : 28} w={900} o={A.p('frames', 0.4)}>Frame</Txt>
         {split < 1 && seg(L.hdr[0], L.hdr[1], 'Header', c2, A.p('hdr', 0.4) * (1 - split))}
         {split > 0 && seg(L.hdr[0], L.hdr[1] / 2 - 2, 'To', c2, split, { hot: b === 1 && !A.on('came') })}
@@ -1616,7 +1617,7 @@ function SwitchLearn({ A, P }) {
   const t = A.t, b = A.b
   const L = P
     ? { sw: [270, 310], A: [90, 150], B: [450, 150], C: [90, 460], D: [450, 460], table: { x: 120, y: 540, w: 300, h: 118 }, cmp: [270, 62], peek: [270, 230] }
-    : { sw: [400, 290], A: [130, 150], B: [670, 150], C: [130, 430], D: [670, 430], table: { x: 755, y: 160, w: 170, h: 200 }, cmp: [400, 62], peek: [400, 205] }
+    : { sw: [400, 290], A: [130, 150], B: [670, 150], C: [130, 430], D: [670, 430], table: { x: 755, y: 160, w: 170, h: 200 }, cmp: [400, 62], peek: [400, 118] }
   const ports = { A: 1, B: 2, C: 3, D: 4 }
   const pts = (from, to) => hubPts(from, to, 0.18, 0.82)
   const chipAB = [{ t: 'To B', w: 64, c: layerColor(2) }, { t: 'From A', w: 84 }]
@@ -1637,7 +1638,7 @@ function SwitchLearn({ A, P }) {
       {['A', 'B', 'C', 'D'].map(k => (
         <g key={k} opacity={linkO(k)}>
           <line x1={L.sw[0]} y1={L.sw[1]} x2={L[k][0]} y2={L[k][1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
-          {(() => { const [x0, y0] = along([L.sw, L[k]], 0.3); const dx = L[k][0] - L.sw[0], dy = L[k][1] - L.sw[1], n = Math.hypot(dx, dy) || 1; const x = x0 - (dy / n) * 32, y = y0 + (dx / n) * 32; return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
+          {(() => { const [x0, y0] = along([L.sw, L[k]], 0.3); const dx = L[k][0] - L.sw[0], dy = L[k][1] - L.sw[1], n = Math.hypot(dx, dy) || 1; const x = x0 - (dy / n) * 50, y = y0 + (dx / n) * 50; return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
         </g>
       ))}
       {b === 0 && A.on('only') && <line x1={L.sw[0]} y1={L.sw[1]} x2={L.B[0]} y2={L.B[1]} stroke="var(--text-primary)" strokeWidth="4" strokeDasharray="10 8" strokeDashoffset={-t * 40} opacity={A.p('only', 0.3)} />}
