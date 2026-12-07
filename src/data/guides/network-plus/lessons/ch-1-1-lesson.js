@@ -19,14 +19,17 @@
 // Narration rules: spell numbers as spoken, say "switch one" not SW1, never name colours (themes change them), explain a
 // label before it appears, one idea per beat, and say a term out loud before it appears on screen.
 // FULL VIDEO (approved outline, 2026-12-07): built in two halves, each reviewed (motion designer + two learners) before the
-// next. First half = the preview's opening + layer 1, layer 2, switch learning, ARP. Something to do every 4–5 minutes.
+// next. First half = the preview's opening + layer 1, layer 2, switch learning, ARP. Second half = layer 3 (routing table,
+// default gateway, TTL), the hop, layer 4 (ports, TCP handshake and resends, UDP), layers 5–7, wrapping + X-ray as a recap
+// of every layer, unwrapping at the server, troubleshooting by layer, the ticket solve, OSI vs TCP/IP, and a final recap.
+// Something to do every 1–2 minutes: `predict` beats (tap an answer, see why) plus scene pause `question`s.
 
 const LESSON_1_1 = {
   id: 'np-1-1',
   version: 2,
   title: 'The OSI Model: Following One Click Through Seven Layers',
-  blurb: 'Where the seven-layer model came from, what each layer actually adds to your data, how switches and ARP work at layer two, and why the hardware address in a frame changes at every hop.',
-  minutes: 12,
+  blurb: 'Where the seven-layer model came from, what each layer actually adds to your data, how switches, ARP, routers, ports, and TCP do their jobs, how a server unwraps it all, and how to use the layers to find a fault fast.',
+  minutes: 25,
   scenes: [
     {
       id: 'open',
@@ -378,82 +381,56 @@ const LESSON_1_1 = {
       },
     },
     {
-      id: 'wrap',
-      title: 'Watching a request get wrapped',
-      short: 'Wrapping a request',
-      page: 'encap',
-      visual: { kind: 'anim', name: 'encap-lane' },
+      id: 'layer3',
+      title: 'Layer 3: across networks',
+      short: 'Layer 3: routing',
+      page: 'l3',
+      visual: { kind: 'anim', name: 'ip-route' },
       beats: [
         {
-          say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',
-          cues: { l7: 'seven', req: 'request' },
-          sfx: [['pop', 'req']],
+          say: 'Layer two moves frames between neighbors on one local network. But the clinic\'s booking site lives out on the internet, on a different network. Getting there is the job of layer three, the network layer.',
+          cues: { nb: 'neighbors', bk: 'booking', l3: 'three' },
+          sfx: [['whoosh', 'bk']],
         },
         {
-          say: 'Layers six and five mostly pass it along. Down at layer four, transport, it gets its first header: port numbers. Port eighty tells the server this is for its web service.',
-          cues: { pass: 'six', l4: 'four', hdr4: 'header', p80: 'eighty' },
-          sfx: [['click', 'hdr4']],
+          say: 'Layer three uses IP addresses, and an IP address has two parts. The first part names the network, like a street. The last part names the device, like a house number.',
+          cues: { ip: 'ip', two: 'two', st: 'street', hs: 'house' },
+          sfx: [['click', 'st'], ['click', 'hs']],
         },
         {
-          say: 'Wrapping data in a header like this is called encapsulation, and the bundle gets a new name: a segment.',
-          cues: { enc: 'encapsulation', nseg: 'segment' },
+          say: 'Every device on the front desk\'s network starts with the same three numbers: one ninety-two, one sixty-eight, ten. The booking site starts with two oh three, so it\'s on another network.',
+          cues: { same: 'same', bks: 'booking', other: 'another' },
+          sfx: [['buzz', 'other']],
         },
         {
-          say: 'Layer three adds the IP addresses: from the front desk, point eleven, to the records server, point ten. Now it\'s a packet.',
-          cues: { l3: 'three', hdr3: 'addresses', a11: 'eleven', a10: 'ten', npkt: 'now' },
-          sfx: [['click', 'hdr3']],
+          say: 'The PC can\'t reach another network on its own, so it sends the packet to its default gateway: the router.',
+          cues: { gw: 'gateway', rtr: 'router' },
+          sfx: [['whoosh', 'gw']],
         },
         {
-          say: 'Layer two adds the hardware addresses, called MAC addresses, for the next hop. Plus a checksum at the very end, the frame check sequence, so the receiver can spot damage. Now it\'s a frame.',
-          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', dmg: 'damage', nfrm: 'now' },
-          sfx: [['click', 'hdr2'], ['click', 'fcs']],
+          say: 'The router reads the destination IP address, and checks its routing table: a short list of networks, and where to send each one.',
+          cues: { read: 'reads', tbl: 'table', list: 'list' },
+          sfx: [['tick', 'list']],
         },
         {
-          say: 'So it\'s envelope, inside envelope, inside envelope. Then layer one turns the whole thing into pulses on the wire: ones and zeros.',
-          cues: { e1: 'envelope', e2: 'envelope#2', e3: 'envelope#3', l1: 'one', bits: 'pulses', nbits: 'ones' },
-          sfx: [['click', 'e1'], ['click', 'e2'], ['thud', 'e3'], ['whoosh', 'bits']],
+          say: 'Two oh three isn\'t on the list, so it matches the last line: anything else goes to the internet. That line is called the default route.',
+          cues: { last: 'last', inet: 'internet', dflt: 'default' },
+          sfx: [['click', 'last'], ['whoosh', 'inet']],
         },
         {
-          say: 'Your turn. Step through it yourself, and watch each header get added.',
-          cues: { turn: 'turn' },
-          tryit: { diagram: 'encap-stepper', page: 'encap', prompt: 'Tap through the steps and watch each layer add its header. (The stepper follows an HTTPS request on port 443; the layers work exactly the same way.) Press Continue when you\'re done.' },
+          say: 'Every packet also carries a hop counter, called time to live. Each router it passes lowers it by one.',
+          cues: { ttl: 'time', one: 'one' },
+          sfx: [['tick', 'one', 1.3]],
+          predict: { id: 'ttl', q: 'The packet left with a time to live of 64, and it crosses three routers in total. What does it read when it arrives?', options: ['64', '61', '3'], answer: 1, reveal: 'Sixty-one. Each router takes one off: 63, 62, 61.' },
         },
         {
-          say: 'You\'ll do this for real in Lab four, Under the Hood. Packet Tracer\'s Simulation mode lets you open the packets from this exact request and see every layer.',
-          pin: { type: 'lab', lab: 'ch1-1-under-the-hood' },
-        },
-      ],
-    },
-    {
-      id: 'xray',
-      title: 'X-ray: inside one frame',
-      page: 'l2',
-      visual: { kind: 'anim', name: 'frame-xray', enter: 'match' },
-      beats: [
-        {
-          say: 'Now let\'s freeze one of those frames on the cable between the front desk PC and the switch, and look inside it.',
-          cues: { freeze: 'freeze', inside: 'inside' },
-          sfx: [['freeze', '#0', 1.45], ['whoosh', 'inside']],
+          say: 'Sixty-one. And if the counter ever reaches zero, the router throws the packet away. So a packet can never loop forever, even when two routers point at each other by mistake.',
+          cues: { done: 'sixty-one', zero: 'zero', loop: 'loop' },
+          sfx: [['tick', '#7', 0.5], ['tick', '#7', 1.2], ['buzz', 'zero', 1.6]],
         },
         {
-          say: 'The first fourteen bytes are the Ethernet header. The first six of those are the destination MAC address: the hardware address of the device this frame is headed to, on this link.',
-          cues: { hex: 'fourteen', six: 'six', dst: 'destination', link: 'link' },
-        },
-        {
-          say: 'The records server is on the same local network, so that\'s the server\'s own network card.',
-          cues: { note: 'records', card: 'card' },
-        },
-        {
-          say: 'The next six bytes are the source: the front desk PC itself. Then two bytes that say what\'s inside. Here, it\'s IPv4.',
-          cues: { src: 'source', typ: 'inside', here: 'here', v4: 'ipv4' },
-        },
-        {
-          say: 'Inside the frame sits the packet, with the IP addresses: from point eleven to point ten.',
-          cues: { pkt: 'packet', ipad: 'addresses', a11: 'eleven', a10: 'ten' },
-        },
-        {
-          say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
-          cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
+          say: 'On the exam: routers are layer three devices. They forward packets by IP address, and every router lowers the time to live by one.',
+          pin: { type: 'exam', at: 'top' },
         },
       ],
     },
@@ -464,7 +441,7 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'mac-hop' },
       beats: [
         {
-          say: 'Now, here\'s the detail that cracks a lot of tickets. What if the server were on another network, behind a router?',
+          say: 'Here\'s the detail that cracks a lot of tickets. Picture the server on another network, behind a router.',
           cues: { other: 'another', rtr: 'router' },
         },
         {
@@ -501,6 +478,282 @@ const LESSON_1_1 = {
       },
     },
     {
+      id: 'layer4',
+      title: 'Layer 4: ports, TCP, and UDP',
+      short: 'Layer 4: ports',
+      page: 'l4',
+      visual: { kind: 'anim', name: 'ports-tcp' },
+      beats: [
+        {
+          say: 'Layer three gets the packet to the right computer. But one server can run lots of services at once: a website, email, file sharing. So which one gets the data? That\'s layer four, transport.',
+          cues: { pc: 'computer', web: 'website', mail: 'email', file: 'file', which: 'which', l4: 'four' },
+          sfx: [['whoosh', 'pc']],
+        },
+        {
+          say: 'Layer four uses port numbers. If the IP address is the building, the port is the apartment door. Secure web pages use door four forty-three. Sending email uses twenty-five. File sharing, four forty-five.',
+          cues: { port: 'port', bld: 'building', door: 'door', p443: 'forty-three', p25: 'twenty-five', p445: 'forty-five' },
+          sfx: [['click', 'p443'], ['click', 'p25'], ['click', 'p445']],
+        },
+        {
+          say: 'Your side picks a temporary port too, a big number like fifty-one thousand, so the reply finds its way back to the right browser tab.',
+          cues: { tmp: 'temporary', big: 'big', reply: 'reply' },
+          sfx: [['whoosh', 'reply']],
+        },
+        {
+          say: 'Layer four has two main protocols. TCP is the careful one. Before any data moves, it does a three-way handshake: SYN, SYN-ACK, ACK.',
+          cues: { tcp: 'tcp', hs: 'handshake', syn: 'syn', synack: 'syn-ack', ack: 'ack' },
+          sfx: [['tick', 'syn'], ['tick', 'synack'], ['tick', 'ack']],
+        },
+        {
+          say: 'Then it numbers every piece of data, and the other side acknowledges what it got. If a piece goes missing, TCP sends it again.',
+          cues: { num: 'numbers', acks: 'acknowledges', miss: 'missing', again: 'again' },
+          sfx: [['buzz', 'miss'], ['whoosh', 'again'], ['chime', 'again', 1.2]],
+        },
+        {
+          say: 'UDP skips all of that. No handshake, no acknowledgments, no resending. It just sends, which makes it faster and lighter.',
+          cues: { udp: 'udp', no: 'no', just: 'just', fast: 'faster' },
+          sfx: [['whoosh', 'just']],
+          predict: { id: 'udp-call', q: 'A live video call loses one tiny piece of audio. Which is better?', options: ['TCP: resend it, even if it arrives late', 'UDP: skip it and keep the call moving'], answer: 1, reveal: 'UDP. Hearing a word two seconds late only makes a live call worse, so live calls skip the lost piece and keep going.' },
+        },
+        {
+          say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls and quick DNS lookups ride on UDP.',
+          cues: { tcpL: 'web', udpL: 'live', dns: 'dns' },
+          sfx: [['pop', 'tcpL'], ['pop', 'udpL']],
+        },
+        {
+          say: 'On the exam: TCP is connection-oriented and reliable, with a handshake and acknowledgments. UDP is connectionless and best effort.',
+          pin: { type: 'exam', at: 'top' },
+        },
+      ],
+      question: {
+        q: 'A server runs a website, an email service, and file sharing. Which part of the incoming data tells it which service should get it?',
+        options: { A: 'The destination port number', B: 'The destination IP address', C: 'The destination MAC address', D: 'The time to live' },
+        answer: 'A',
+        explain: {
+          A: 'Correct. The port number (layer 4) picks the service, like an apartment number picks the door.',
+          B: 'The IP address gets the packet to the right server, but every service on that server shares it.',
+          C: 'The MAC address only gets the frame to the right network card on the local link.',
+          D: 'The time to live is a hop counter that stops loops. It says nothing about the service.',
+        },
+        page: 'l4',
+      },
+    },
+    {
+      id: 'upper',
+      title: 'Layers 5, 6, and 7',
+      short: 'Layers 5–7',
+      page: 'upper',
+      visual: { kind: 'anim', name: 'upper-three' },
+      beats: [
+        {
+          say: 'Above transport sit the top three layers, where the network meets your application. Real protocols often do all three jobs at once, but the exam asks about each one by name.',
+          cues: { top: 'three', app: 'application', exam: 'exam' },
+        },
+        {
+          say: 'Layer five, session, starts the conversation, keeps track of it, and ends it, a bit like the host of an online meeting. It can also keep save points, so a long transfer picks up where it stopped.',
+          cues: { l5: 'five', start: 'starts', ends: 'ends', host: 'host', save: 'save', resume: 'picks' },
+          sfx: [['click', 'save'], ['whoosh', 'resume']],
+        },
+        {
+          say: 'Layer six, presentation, makes sure the data arrives in a form the other side can read: text encoding, image formats like JPEG, compression, and encryption.',
+          cues: { l6: 'six', form: 'form', enc: 'encoding', jpg: 'jpeg', zip: 'compression', lock: 'encryption' },
+          sfx: [['pop', 'enc'], ['pop', 'jpg'], ['pop', 'zip'], ['click', 'lock']],
+        },
+        {
+          say: 'Layer seven, application, is the set of protocols that apps use to talk: HTTP for web pages, DNS for names, DHCP for addresses, and SMTP for email.',
+          cues: { l7: 'seven', http: 'http', dns: 'dns', dhcp: 'dhcp', smtp: 'smtp' },
+          sfx: [['pop', 'http'], ['pop', 'dns'], ['pop', 'dhcp'], ['pop', 'smtp']],
+        },
+        {
+          say: 'Now a trick question that catches a lot of people.',
+          cues: { trick: 'trick' },
+          predict: { id: 'browser', q: 'Your web browser. Which layer is it at?', options: ['Layer 7', 'Layer 6', 'None: it\'s a program. The HTTP it speaks is layer 7'], answer: 2, reveal: 'The browser is a program, so it isn\'t in any layer. Layer seven is the protocol it speaks, like HTTP.' },
+        },
+        {
+          say: 'On the exam: encryption, compression, and formats like JPEG are layer six. Layer seven is the protocol, like HTTP or DNS, never the program.',
+          pin: { type: 'exam' },
+        },
+      ],
+    },
+    {
+      id: 'wrap',
+      title: 'Watching a request get wrapped',
+      short: 'Wrapping a request',
+      page: 'encap',
+      visual: { kind: 'anim', name: 'encap-lane' },
+      beats: [
+        {
+          say: 'Let\'s watch the wrapping happen for real. The front desk\'s browser, up at layer seven, writes a request: get me the records page.',
+          cues: { l7: 'seven', req: 'request' },
+          sfx: [['pop', 'req']],
+        },
+        {
+          say: 'Layers six and five mostly pass it along. Down at layer four, transport, it gets its first header: port numbers. Port eighty tells the server this is for its web service.',
+          cues: { pass: 'six', l4: 'four', hdr4: 'header', p80: 'eighty' },
+          sfx: [['click', 'hdr4']],
+        },
+        {
+          say: 'Wrapping data in a header like this is called encapsulation, and the bundle gets a new name: a segment.',
+          cues: { enc: 'encapsulation', nseg: 'segment' },
+        },
+        {
+          say: 'Layer three adds the IP addresses: from the front desk, point eleven, to the records server, point ten. Now it\'s a packet.',
+          cues: { l3: 'three', hdr3: 'addresses', a11: 'eleven', a10: 'ten', npkt: 'now' },
+          sfx: [['click', 'hdr3']],
+        },
+        {
+          say: 'Layer two adds the MAC addresses for the next hop, plus the frame check sequence at the very end. Now it\'s a frame.',
+          cues: { l2: 'two', hdr2: 'adds', mac: 'mac', fcs: 'end', dmg: 'check', nfrm: 'now' },
+          sfx: [['click', 'hdr2'], ['click', 'fcs']],
+        },
+        {
+          say: 'So it\'s envelope, inside envelope, inside envelope. Then layer one turns the whole thing into pulses on the wire: ones and zeros.',
+          cues: { e1: 'envelope', e2: 'envelope#2', e3: 'envelope#3', l1: 'one', bits: 'pulses', nbits: 'ones' },
+          sfx: [['click', 'e1'], ['click', 'e2'], ['thud', 'e3'], ['whoosh', 'bits']],
+        },
+        {
+          say: 'Your turn. Step through it yourself, and watch each header get added.',
+          cues: { turn: 'turn' },
+          tryit: { diagram: 'encap-stepper', page: 'encap', prompt: 'Tap through the steps and watch each layer add its header. (The stepper follows an HTTPS request on port 443; the layers work exactly the same way.) Press Continue when you\'re done.' },
+        },
+        {
+          say: 'You\'ll do this for real in Lab four, Under the Hood. Packet Tracer\'s Simulation mode lets you open the packets from this exact request and see every layer.',
+          pin: { type: 'lab', lab: 'ch1-1-under-the-hood' },
+        },
+      ],
+    },
+    {
+      id: 'xray',
+      title: 'X-ray: inside one frame',
+      page: 'l2',
+      visual: { kind: 'anim', name: 'frame-xray', enter: 'match' },
+      beats: [
+        {
+          say: 'Now let\'s freeze the frame we just built, on the cable between the front desk PC and the switch, and look inside it.',
+          cues: { freeze: 'freeze', inside: 'inside' },
+          sfx: [['freeze', '#0', 1.45], ['whoosh', 'inside']],
+        },
+        {
+          say: 'The first fourteen bytes are the Ethernet header, and the first six of those are the destination MAC address, for this link.',
+          cues: { hex: 'fourteen', six: 'six', dst: 'destination', link: 'link' },
+        },
+        {
+          say: 'The records server is on the same local network, so that\'s the server\'s own network card.',
+          cues: { note: 'records', card: 'card' },
+        },
+        {
+          say: 'The next six bytes are the source: the front desk PC itself. Then two bytes that say what\'s inside. Here, it\'s IPv4.',
+          cues: { src: 'source', typ: 'inside', here: 'here', v4: 'ipv4' },
+        },
+        {
+          say: 'Inside the frame sits the packet, with the IP addresses: from point eleven to point ten.',
+          cues: { pkt: 'packet', ipad: 'addresses', a11: 'eleven', a10: 'ten' },
+        },
+        {
+          say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
+          cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
+        },
+      ],
+    },
+    {
+      id: 'decap',
+      title: 'Unwrapping at the server',
+      short: 'Unwrapping',
+      page: 'decap',
+      visual: { kind: 'anim', name: 'decap-server' },
+      beats: [
+        {
+          say: 'Now follow that frame to the records server, and watch it unwrap. That\'s called decapsulation. Each layer reads its own header, takes it off, and passes the rest up.',
+          cues: { srv: 'server', unwrap: 'unwrap', dec: 'decapsulation', pass: 'up' },
+          sfx: [['whoosh', 'srv']],
+        },
+        {
+          say: 'Layer two checks the fingerprint at the end, and the destination MAC address. It\'s for me. A type field says IPv4 is inside, so up it goes.',
+          cues: { fcs: 'fingerprint', mac: 'mac', me2: 'me', type: 'type', up2: 'up' },
+          sfx: [['chime', 'me2'], ['whoosh', 'up2']],
+        },
+        {
+          say: 'Layer three checks the destination IP address. That\'s me too. Its protocol field says TCP, so up to layer four.',
+          cues: { ip: 'ip', me3: 'me', proto: 'protocol', up3: 'up' },
+          sfx: [['chime', 'me3'], ['whoosh', 'up3']],
+        },
+        {
+          say: 'Layer four reads destination port eighty, and hands the data to the web service. TCP sends back an acknowledgment.',
+          cues: { port: 'port', p80: 'eighty', web: 'web', ack: 'acknowledgment' },
+          sfx: [['click', 'p80'], ['whoosh', 'ack']],
+        },
+        {
+          say: 'The web service reads the request and builds the records page. Then the reply makes the whole trip again, the other way.',
+          cues: { req: 'request', page: 'page', reply: 'reply' },
+          sfx: [['pop', 'page'], ['whoosh', 'reply']],
+        },
+        {
+          say: 'The devices along the way unwrap too, but only as far as they need.',
+          cues: { way: 'way', need: 'need' },
+          predict: { id: 'switch-depth', q: 'A switch in the middle of the path. How far does it unwrap the frame?', options: ['Only the frame header: layer 2', 'Up to the IP packet: layer 3', 'All the way to the data'], answer: 0, reveal: 'Only the frame. A switch decides on MAC addresses. A router goes one layer deeper and reads the IP address.' },
+        },
+        {
+          say: 'On the exam: each device decides at the highest layer it understands. A switch reads MAC addresses, a router reads IP addresses, and a firewall rule can read ports.',
+          pin: { type: 'exam' },
+        },
+      ],
+    },
+    {
+      id: 'troubleshoot',
+      title: 'Troubleshooting by layer',
+      short: 'Troubleshooting',
+      page: 'troubleshoot',
+      visual: { kind: 'anim', name: 'layer-detective' },
+      beats: [
+        {
+          say: 'Here\'s where the model really pays off. Each layer depends on the ones below it. So a broken cable takes down the website just as surely as a crashed server does.',
+          cues: { dep: 'depends', cable: 'cable', web: 'website', crash: 'crashed' },
+          sfx: [['buzz', 'cable']],
+        },
+        {
+          say: 'So you check in order. Bottom-up starts at the cable and climbs. Top-down starts at the app and works down. Divide and conquer starts in the middle, usually with a ping.',
+          cues: { bu: 'bottom-up', td: 'top-down', dc: 'divide', ping: 'ping' },
+          sfx: [['whoosh', 'bu'], ['whoosh', 'td'], ['whoosh', 'dc']],
+        },
+        {
+          say: 'And symptoms point to layers. No link light? Layer one.',
+          cues: { sym: 'symptoms', link: 'link', l1: 'one' },
+          sfx: [['click', 'l1']],
+        },
+        {
+          say: 'Ping works, but the web page won\'t load? Look at layers four to seven: a blocked port, or a service that\'s down.',
+          cues: { pw: 'works', l47: 'four', port: 'port', svc: 'service' },
+          sfx: [['click', 'l47']],
+        },
+        {
+          say: 'It works by IP address, but not by name? That\'s DNS, at layer seven.',
+          cues: { ipok: 'ip', name: 'name', dns: 'dns' },
+          sfx: [['click', 'dns']],
+        },
+        {
+          say: 'Try one yourself.',
+          cues: { try: 'try' },
+          predict: { id: 'subnet', q: 'A PC reaches the printers on its own network, but nothing on any other network. Which layer do you check first?', options: ['Layer 1: the cable', 'Layer 3: its gateway, mask, and routes', 'Layer 7: DNS'], answer: 1, reveal: 'Layer three. Local traffic works, so the cable and the switch are fine. Leaving the network needs the default gateway, the subnet mask, and a route.' },
+        },
+        {
+          say: 'On the exam: no link light is layer one. Can\'t leave the local network is layer three. Works by IP address but not by name is DNS.',
+          pin: { type: 'exam' },
+        },
+      ],
+      question: {
+        q: 'One app on a PC won\'t connect, while every other app on the same PC works normally. Which troubleshooting approach fits best?',
+        options: { A: 'Top-down, starting at the application', B: 'Bottom-up, starting at the cable', C: 'Replace the network cable first', D: 'Restart the switch the PC is connected to' },
+        answer: 'A',
+        explain: {
+          A: 'Correct. Other apps work, so the lower layers are fine. Start where the problem is: the app, its port, and its service.',
+          B: 'Bottom-up is a good default when you have no idea where the fault is. Here the working apps already prove layers 1 to 3.',
+          C: 'A bad cable would break every app, not just one.',
+          D: 'The switch is carrying the other apps\' traffic fine, so restarting it only causes an outage.',
+        },
+        page: 'troubleshoot',
+      },
+    },
+    {
       id: 'case',
       title: 'Case closed',
       page: 'troubleshoot',
@@ -531,10 +784,77 @@ const LESSON_1_1 = {
           cues: { closed: 'closed', mins: 'minutes' },
           sfx: [['thud', 'closed']],
         },
+      ],
+    },
+    {
+      id: 'tcpip',
+      title: 'OSI and the TCP/IP model',
+      short: 'OSI vs TCP/IP',
+      page: 'tcpip',
+      visual: { kind: 'anim', name: 'osi-tcpip' },
+      beats: [
         {
-          say: 'Quick recap. Seven layers, numbered from the bottom up. Each layer wraps the data in its own header, so it becomes a segment, a packet, a frame, and finally bits. And at every hop, the hardware address changes, while the IP address goes end to end.',
-          cues: { r1: 'seven', r2: 'segment', r3: 'hop' },
-          sfx: [['pop', 'r1'], ['pop', 'r2'], ['pop', 'r3']],
+          say: 'One last piece. OSI isn\'t the only model. The internet actually runs on TCP/IP, and its model has just four layers.',
+          cues: { osi: 'osi', tcpip: 'tcp/ip', four: 'four' },
+          sfx: [['whoosh', 'tcpip']],
+        },
+        {
+          say: 'Its application layer covers OSI layers five, six, and seven. Transport is layer four. Internet is layer three. And network access covers layers one and two.',
+          cues: { app: 'application', tr: 'transport', inet: 'internet', na: 'access' },
+          sfx: [['click', 'app'], ['click', 'tr'], ['click', 'inet'], ['click', 'na']],
+        },
+        {
+          say: 'So which numbers do people mean when they talk about layers?',
+          cues: { nums: 'numbers' },
+          predict: { id: 'numbering', q: 'A colleague says, "That\'s a layer three problem." Which model\'s numbering do they mean?', options: ['OSI', 'TCP/IP'], answer: 0, reveal: 'OSI. Everyone talks in OSI layer numbers, even though TCP/IP is what actually runs.' },
+        },
+        {
+          say: 'On the exam: TCP/IP\'s application layer covers OSI layers five to seven. A bare layer number means the OSI layer.',
+          pin: { type: 'exam' },
+        },
+      ],
+      question: {
+        q: 'In the four-layer TCP/IP model, which layer covers the work of OSI layers 1 and 2?',
+        options: { A: 'Network access', B: 'Internet', C: 'Transport', D: 'Application' },
+        answer: 'A',
+        explain: {
+          A: 'Correct. Network access (sometimes called link) covers the physical and data link layers: Ethernet and Wi-Fi.',
+          B: 'The internet layer matches OSI layer 3: IP addresses and routing.',
+          C: 'Transport matches OSI layer 4: TCP and UDP.',
+          D: 'The TCP/IP application layer covers OSI layers 5, 6, and 7.',
+        },
+        page: 'tcpip',
+      },
+    },
+    {
+      id: 'final',
+      title: 'Lock it in',
+      page: 'glance',
+      visual: { kind: 'anim', name: 'final-recap' },
+      beats: [
+        {
+          say: 'Let\'s lock it in. Seven layers, numbered from the bottom up: physical, data link, network, transport, session, presentation, application.',
+          cues: { r1: 'seven' },
+          sfx: [['pop', 'r1']],
+        },
+        {
+          say: 'On the way down, each layer wraps the data in its own header: segment, packet, frame, bits. On the way up, each layer takes its own header off.',
+          cues: { r2: 'wraps' },
+          sfx: [['pop', 'r2']],
+        },
+        {
+          say: 'MAC addresses change at every hop. IP addresses go end to end. And ports pick the app.',
+          cues: { r3: 'mac', r4: 'ports' },
+          sfx: [['pop', 'r3'], ['pop', 'r4']],
+        },
+        {
+          say: 'And when something breaks, start at the bottom, and climb.',
+          cues: { brk: 'breaks', bot: 'bottom', climb: 'climb' },
+          sfx: [['chime', 'climb', 1.0]],
+        },
+        {
+          say: 'Next, take the chapter quiz to lock this in. Then open Lab one, Day One, and build the clinic in Packet Tracer.',
+          pin: { type: 'lab', lab: 'ch1-1-day-one' },
         },
       ],
     },

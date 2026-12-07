@@ -1892,6 +1892,741 @@ function ArpAsk({ A, P }) {
   )
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// FULL 1.1 VIDEO, SECOND HALF (layer 3, layer 4, layers 5–7, unwrapping, troubleshooting, OSI vs TCP/IP, final recap).
+// Same rules as the first half: the set is drawn from the first frame, one main thing moves at a time, and nothing appears
+// before its word is spoken.
+
+function Pill({ x, y, text, o = 1, s = 21, c = 'var(--text-secondary)', fill = 'var(--surface)', anchor = 'middle', w }) {
+  if (o <= 0.001) return null
+  const width = w || Math.round(String(text).length * s * 0.56 + 28)
+  const x0 = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2
+  return (
+    <g opacity={o}>
+      <rect x={x0} y={y - s * 0.95} width={width} height={s * 1.55} rx={s * 0.75} fill={fill} stroke={c} strokeWidth="2" />
+      <Txt x={x0 + width / 2} y={y + s * 0.12} s={s} w={800}>{text}</Txt>
+    </g>
+  )
+}
+function Check({ x, y, o = 1, s = 1, bad }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={Math.min(1, o)} transform={`translate(${x} ${y}) scale(${s})`}>
+      <circle r="16" fill="var(--background)" stroke={bad ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" />
+      <Txt x={0} y={7} s={19} w={900} fill={bad ? 'var(--error-text)' : 'var(--text-primary)'}>{bad ? '✕' : '✓'}</Txt>
+    </g>
+  )
+}
+function Arrow({ x1, y1, x2, y2, p = 1, c = 'var(--text-primary)', w = 3, label, ls = 20, lo = 1, dash }) {
+  if (p <= 0.001) return null
+  const ex = mix(x1, x2, p), ey = mix(y1, y2, p)
+  const a = Math.atan2(y2 - y1, x2 - x1)
+  const hx = ex - 14 * Math.cos(a), hy = ey - 14 * Math.sin(a)
+  return (
+    <g>
+      <line x1={x1} y1={y1} x2={hx} y2={hy} stroke={c} strokeWidth={w} strokeDasharray={dash} strokeLinecap="round" />
+      <path d={`M ${ex} ${ey} L ${hx - 8 * Math.sin(a)} ${hy + 8 * Math.cos(a)} L ${hx + 8 * Math.sin(a)} ${hy - 8 * Math.cos(a)} Z`} fill={c} />
+      {label && <Txt x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 12} s={ls} w={800} o={lo * clamp(p * 2 - 1)}>{label}</Txt>}
+    </g>
+  )
+}
+
+// Layer 3: the clinic map, the address split into network + device, the router's table, then the TTL hop counter.
+function IpRoute({ A, P }) {
+  const t = A.t, b = A.b
+  const L = clinic(P)
+  const mapO = b <= 5 ? 1 : b === 6 ? 1 - A.p('#6', 0.5) : 0
+  const zoneO = b === 0 ? A.p('nb', 0.5) : b <= 5 ? 1 : 0
+  const bkO = b === 0 ? A.p('bk', 0.4) : b <= 5 ? 1 : 0
+  const tagO = b === 0 ? A.p('l3', 0.4) : b === 1 ? 1 - A.p('ip', 0.3) : 0
+  const cardO = b === 1 ? A.p('ip', 0.4) : b === 2 ? 1 : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const stO = b === 1 ? A.p('st', 0.4) : b === 2 || b === 3 ? 1 : 0
+  const hsO = b === 1 ? A.p('hs', 0.4) : b === 2 || b === 3 ? 1 : 0
+  const sameO = b === 2 ? A.p('same', 0.4) : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const ipTags = b === 2 ? A.p('same', 0.4) : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const bkTag = b === 2 ? A.p('bks', 0.4) : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const other = b === 2 ? A.p('other', 0.35) : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const gwO = b === 3 ? A.p('gw', 0.4) : b === 4 ? 1 - A.p('#4', 0.3) : 0
+  const tblO = b === 4 ? A.p('tbl', 0.45) : b === 5 ? 1 : 0
+  const rowP = i => (b === 4 ? A.p('list', 0.35, i * 0.35) : b === 5 ? 1 : 0)
+  const pick = b === 5 ? A.p('last', 0.35) : 0
+  const dfltO = b === 5 ? A.p('dflt', 0.4) : 0
+  // the packet: front desk → switch → router (b3), waits while the router reads (b4), then out to the internet (b5)
+  const pIn = b === 3 ? A.p('gw', 1.5, 0, easeInOut) : b > 3 ? 1 : 0
+  const pOut = b === 5 ? A.p('inet', 1.1, 0, easeInOut) : 0
+  const pkt = b >= 3 && b <= 5 && (b > 3 || A.on('gw'))
+  const R = [L.R[0], L.R[1]]
+  const p0 = [L.PC[0] + (P ? 60 : 44), L.PC[1] - 40], p1 = [L.SW[0], L.SW[1] - 40], p2 = [P ? 400 : R[0] - 10, R[1] - 46]
+  // out to the internet: along the link on desktop, fading as it reaches the cloud; on phones it fades where it is
+  const [kx, ky] = pOut > 0 && !P ? along([p2, [R[0] + 50, R[1]], [L.NET[0] - 60, R[1]]], pOut) : along([p0, p1, p2], pIn)
+  const pktO = pOut > 0 ? 1 - clamp((pOut - (P ? 0 : 0.7)) / (P ? 0.6 : 0.3)) : 1
+  const zone = P ? [30, 272, 330, 318] : [40, 196, 500, 330]
+  const card = P ? { cx: 270, y: 100, w: 470, fs: 36, cut: 300, lab: 19 } : { cx: 480, y: 112, w: 640, fs: 44, cut: 505, lab: 21 }
+  const tbl = P ? { x: 30, y: 26, w: 480, h: 128, rows: [78, 106, 134], c2: 300, tt: 50 } : { x: 560, y: 36, w: 360, h: 140, rows: [96, 128, 160], c2: 760, tt: 62 }
+  const rows = [['192.168.10.x', 'this network'], ['10.62.x.x', 'North clinic'], ['anything else', 'the internet']]
+  // TTL chain (b6–b8)
+  const chainO = b === 6 ? A.p('#6', 0.5, 0.2) : b >= 7 ? 1 : 0
+  const C = P
+    ? { y: 250, xs: [56, 160, 262, 364, 466], s: 0.8, chipY: 186, fs: 19, loopY: 470, lx: [170, 370] }
+    : { y: 270, xs: [110, 290, 480, 670, 850], s: 1, chipY: 196, fs: 20, loopY: 440, lx: [380, 580] }
+  const stops = [C.xs[0] + 40, C.xs[1], (C.xs[1] + C.xs[2]) / 2, C.xs[2], C.xs[3], C.xs[4] - 46]
+  let cx = stops[0], ttl = 64
+  if (b === 6) {
+    const m1 = A.p('one', 1.3, 0, easeInOut), m2 = A.p('one', 0.7, 1.5, easeInOut)
+    cx = m2 > 0 ? mix(stops[1], stops[2], m2) : mix(stops[0], stops[1], m1)
+    ttl = A.on('one', 1.3) ? 63 : 64
+  } else if (b >= 7) {
+    const s7 = A.since('#7')
+    const seg = (a, z, from, to) => (s7 <= a ? from : s7 >= z ? to : mix(from, to, easeInOut((s7 - a) / (z - a))))
+    cx = b > 7 ? stops[5] : s7 < 0.5 ? seg(0, 0.5, stops[2], stops[3]) : s7 < 1.2 ? seg(0.5, 1.2, stops[3], stops[4]) : seg(1.2, 1.7, stops[4], stops[5])
+    ttl = b > 7 ? 61 : s7 >= 1.2 ? 61 : s7 >= 0.5 ? 62 : 63
+  }
+  const chipShow = b === 6 ? A.p('ttl', 0.4) : b >= 7 ? 1 : 0
+  const arrived = b === 7 ? A.p('#7', 0.4, 1.7, backOut) : b > 7 ? 1 : 0
+  // TTL loop (b7 'zero' onward): two routers bounce a packet whose counter runs out
+  const loopO = b === 7 ? A.p('zero', 0.4) : b > 7 ? 1 : 0
+  const ls = b === 7 ? A.since('zero') : 99
+  const hopIdx = Math.max(0, Math.min(3, Math.floor(ls / 0.5)))
+  const lttl = 3 - hopIdx
+  const dropped = ls >= 1.6
+  const lp = clamp((ls % 0.5) / 0.5)
+  const lFrom = hopIdx % 2 === 0 ? C.lx[0] + 40 : C.lx[1] - 40, lTo = hopIdx % 2 === 0 ? C.lx[1] - 40 : C.lx[0] + 40
+  const lxPos = dropped ? C.lx[1] - 40 : mix(lFrom, lTo, easeInOut(lp))
+  return (
+    <g>
+      <g opacity={mapO}>
+        {zoneO > 0 && (
+          <g opacity={zoneO}>
+            <rect x={zone[0]} y={zone[1]} width={zone[2]} height={zone[3]} rx="20" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
+            <Txt x={zone[0] + 16} y={zone[1] + zone[3] - 14} s={19} w={700} anchor="start" fill="var(--text-secondary)">Local network</Txt>
+          </g>
+        )}
+        <ClinicMap L={L} P={P} A={A} t={t} used={pkt && pIn < 1 ? ['PCSW', 'SWR'] : pOut > 0 && pOut < 1 ? ['RNET'] : []} />
+        {bkO > 0 && <Txt x={P ? 410 : L.NET[0]} y={P ? 196 : L.NET[1] - 54} s={P ? 19 : 21} w={800} anchor={P ? 'end' : 'middle'} o={bkO}>Booking site</Txt>}
+        {gwO > 0 && <Pill x={P ? 420 : R[0]} y={R[1] - (P ? 58 : 62)} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
+        <circle cx={R[0]} cy={R[1] - 4} r={44} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={b === 4 ? A.p('read', 0.3) * (1 - A.p('tbl', 0.3, 0.6)) : b === 3 ? A.p('rtr', 0.3) * (1 - A.p('rtr', 0.3, 1)) : 0} />
+        {ipTags > 0 && (
+          <g opacity={ipTags}>
+            <g transform={`translate(${P ? 30 : L.PC[0] - 74} ${P ? 414 : L.PC[1] + 92})`}>
+              <Txt x={0} y={0} s={19} w={800} anchor="start" mono fill={sameO > 0.5 ? 'var(--purple-text)' : 'var(--text-primary)'}>192.168.10</Txt>
+              <Txt x={P ? 115 : 115} y={0} s={19} w={800} anchor="start" mono>.11</Txt>
+            </g>
+            <g transform={`translate(${P ? 205 : L.SRV[0] + 54} ${P ? 600 : L.SRV[1] + 8})`}>
+              <Txt x={0} y={0} s={19} w={800} anchor="start" mono fill={sameO > 0.5 ? 'var(--purple-text)' : 'var(--text-primary)'}>192.168.10</Txt>
+              <Txt x={115} y={0} s={19} w={800} anchor="start" mono>.10</Txt>
+            </g>
+          </g>
+        )}
+        {bkTag > 0 && (
+          <g opacity={bkTag}>
+            <rect x={P ? 352 : L.NET[0] - 82} y={P ? 258 : L.NET[1] + 72} width="164" height="32" rx="8" fill="var(--surface)" stroke={other > 0.5 ? 'var(--warning)' : 'var(--border)'} strokeWidth="2.5" />
+            <Txt x={P ? 434 : L.NET[0]} y={P ? 280 : L.NET[1] + 94} s={19} w={800} mono>203.0.113.50</Txt>
+            <Txt x={P ? 334 : L.NET[0] - 104} y={P ? 282 : L.NET[1] + 96} s={26} w={900} fill="var(--warning)" o={other}>≠</Txt>
+          </g>
+        )}
+        {pkt && pktO > 0 && <Chip x={kx} y={ky} o={pktO} s={P ? 1 : 0.9} parts={[{ t: 'To 203.0.113.50', w: 182, c: layerColor(3), mono: true }]} />}
+        {P && b === 5 && <Ring x={L.NET[0]} y={L.NET[1]} s={A.since('inet') - 0.3} reduced={A.reduced} />}
+        {tblO > 0 && (
+          <g opacity={tblO} transform={`translate(0 ${-10 * (1 - tblO)})`}>
+            <rect x={tbl.x} y={tbl.y} width={tbl.w} height={tbl.h} rx="14" fill="var(--surface)" stroke="var(--accent-purple)" strokeWidth="2.5" />
+            <Txt x={tbl.x + 16} y={tbl.tt} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={P ? 1 - dfltO : 1}>Routing table</Txt>
+            {P && dfltO > 0 && <Txt x={tbl.x + 16} y={tbl.tt} s={19} w={800} anchor="start" fill="var(--purple-text)" o={dfltO}>Last line = the default route</Txt>}
+            {rows.map(([d, h], i) => {
+              const hl = i === 2 ? pick : 0
+              const dim = i < 2 ? 1 - 0.55 * pick : 1
+              return (
+                <g key={d} opacity={rowP(i) * dim}>
+                  {hl > 0 && <rect x={tbl.x + 8} y={tbl.rows[i] - 23} width={tbl.w - 16} height="32" rx="8" fill={tint('var(--accent-purple)', 30)} stroke="var(--accent-purple)" strokeWidth="2" opacity={hl} />}
+                  <Txt x={tbl.x + 18} y={tbl.rows[i]} s={19} w={800} anchor="start" mono={i < 2}>{d}</Txt>
+                  <Txt x={tbl.c2} y={tbl.rows[i]} s={19} w={700} anchor="start">{`→ ${h}`}</Txt>
+                </g>
+              )
+            })}
+            {dfltO > 0 && !P && <Pill x={tbl.x + 4} y={tbl.y + 170} anchor="start" text="the default route" s={19} o={dfltO} c="var(--accent-purple)" />}
+          </g>
+        )}
+        {tagO > 0 && <Pill x={P ? 270 : 480} y={P ? 60 : 64} text="Layer 3 · Network" s={22} o={tagO} c={layerColor(3)} />}
+        {cardO > 0 && (
+          <g opacity={cardO}>
+            <rect x={card.cx - card.w / 2} y={card.y - 62} width={card.w} height={P ? 128 : 124} rx="16" fill="var(--surface)" stroke={layerColor(3)} strokeWidth="2.5" />
+            <Txt x={card.cut} y={card.y} s={card.fs} w={900} anchor="end" mono fill={stO > 0.5 ? 'var(--purple-text)' : 'var(--text-primary)'}>192.168.10</Txt>
+            <Txt x={card.cut + 8} y={card.y} s={card.fs} w={900} anchor="start" mono>.11</Txt>
+            <line x1={card.cut - (P ? 228 : 262)} y1={card.y + 14} x2={card.cut} y2={card.y + 14} stroke={layerColor(3)} strokeWidth="4" opacity={stO} />
+            <line x1={card.cut + 10} y1={card.y + 14} x2={card.cut + (P ? 76 : 88)} y2={card.y + 14} stroke="var(--text-primary)" strokeWidth="4" opacity={hsO} />
+            <Txt x={card.cut - (P ? 114 : 131)} y={card.y + 44} s={card.lab} w={800} o={stO}>Network: the street</Txt>
+            <Txt x={card.cut + (P ? 80 : 30)} y={card.y + 44} s={card.lab} w={800} o={hsO} anchor="start">{P ? 'Device' : 'Device: the house'}</Txt>
+          </g>
+        )}
+      </g>
+      {chainO > 0 && (
+        <g opacity={chainO}>
+          <line x1={C.xs[0]} y1={C.y} x2={C.xs[4]} y2={C.y} stroke="var(--text-secondary)" strokeWidth="4" strokeOpacity="0.55" />
+          <Device type="pc" x={C.xs[0]} y={C.y} s={C.s} label={P ? 'PC' : 'Front desk'} fs={C.fs} />
+          {[1, 2, 3].map(i => (
+            <g key={i}>
+              <Device type="router" x={C.xs[i]} y={C.y} s={C.s} label={P ? `R${i}` : `Router ${i}`} fs={C.fs} />
+              <Ring x={C.xs[i]} y={C.y} s={b === 6 && i === 1 ? A.since('one') - 1.3 : b === 7 ? A.since('#7') - (i === 2 ? 0.5 : i === 3 ? 1.2 : 9) : -1} reduced={A.reduced} />
+            </g>
+          ))}
+          <Device type="server" x={C.xs[4]} y={C.y} s={C.s} label={P ? 'Booking' : 'Booking site'} fs={C.fs} glow={arrived} glowColor="var(--success)" />
+          {chipShow > 0 && <Chip x={cx} y={C.chipY} o={chipShow} parts={[{ t: `TTL ${ttl}`, w: P ? 98 : 110, c: layerColor(3), mono: true }]} />}
+          {b === 7 && <Burst x={stops[5]} y={C.chipY} r={22} s={A.since('#7') - 1.7} reduced={A.reduced} />}
+        </g>
+      )}
+      {loopO > 0 && (
+        <g opacity={loopO}>
+          <Device type="router" x={C.lx[0]} y={C.loopY} s={0.85} />
+          <Device type="router" x={C.lx[1]} y={C.loopY} s={0.85} />
+          <path d={`M ${C.lx[0] + 34} ${C.loopY - 30} Q ${(C.lx[0] + C.lx[1]) / 2} ${C.loopY - 74} ${C.lx[1] - 34} ${C.loopY - 30}`} fill="none" stroke="var(--text-secondary)" strokeWidth="3" strokeDasharray="6 6" />
+          <path d={`M ${C.lx[1] - 34} ${C.loopY + 30} Q ${(C.lx[0] + C.lx[1]) / 2} ${C.loopY + 74} ${C.lx[0] + 34} ${C.loopY + 30}`} fill="none" stroke="var(--text-secondary)" strokeWidth="3" strokeDasharray="6 6" />
+          {!dropped && <Chip x={lxPos} y={C.loopY - (hopIdx % 2 === 0 ? 62 : -62)} s={P ? 1 : 0.85} parts={[{ t: `TTL ${lttl}`, w: 96, c: lttl === 0 ? 'var(--error)' : layerColor(3), mono: true }]} />}
+          {dropped && (
+            <g opacity={A.p('zero', 0.3, 1.6)}>
+              <XBadge x={C.lx[1] + 64} y={C.loopY - 6} />
+              <Txt x={C.lx[1] + 92} y={C.loopY + 2} s={20} w={800} anchor="start" fill="var(--error-text)">TTL 0: dropped</Txt>
+            </g>
+          )}
+        </g>
+      )}
+    </g>
+  )
+}
+
+// Layer 4: a server as an apartment building with service doors, the temporary client port, then TCP vs UDP.
+function PortsTcp({ A, P }) {
+  const t = A.t, b = A.b
+  const bldO = b <= 2 ? 1 : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const G = P
+    ? { pc: [100, 96], bx: [40, 200, 460, 430], rooms: [282, 400, 518], rx: 150, rw: 330, door: [60, 120], hdrY: 236, chipY: 170 }
+    : { pc: [120, 290], bx: [430, 64, 470, 430], rooms: [150, 274, 398], rx: 540, rw: 330, door: [446, 524], hdrY: 100, chipY: 290 }
+  const rooms = [['web', 'Website', '443', 'p443'], ['mail', 'Email', '25', 'p25'], ['file', 'File sharing', '445', 'p445']]
+  const roomO = k => (b === 0 ? A.p(k, 0.35, 0, backOut) : 1)
+  const doorO = k => (b === 1 ? A.p(k, 0.35, 0, backOut) : b >= 2 ? 1 : 0)
+  const doorX = (G.door[0] + G.door[1]) / 2
+  // the request: front desk → the building wall (b0), into door 443 (b1); the reply goes back (b2)
+  const wall = P ? [270, G.bx[1] - 24] : [G.bx[0] - 60, G.chipY]
+  const start = P ? [G.pc[0] + 120, G.pc[1] + 20] : [G.pc[0] + 60, G.chipY]
+  const inP = b === 0 ? A.p('pc', 1.2, 0, easeInOut) : 1
+  const doorP = b === 1 ? A.p('p443', 0.9, 0, easeInOut) : b > 1 ? 1 : 0
+  const at443 = [doorX, G.rooms[0]]
+  const [qx0, qy] = doorP > 0 ? along([wall, at443], doorP) : along([start, wall], inP)
+  // the chip vanishes into its door, so the door number and the building header stay readable
+  const qO = doorP > 0.7 ? 1 - (doorP - 0.7) / 0.3 : 1
+  const qx = P ? Math.max(qx0, 118) : qx0
+  const portPart = b === 1 ? (A.on('p443') ? 'Port 443' : A.on('port') ? 'Port ?' : null) : b >= 1 ? 'Port 443' : null
+  const reqParts = [{ t: 'To .10', w: P ? 78 : 84, c: layerColor(3), mono: true }, ...(portPart ? [{ t: portPart, w: P ? 100 : 108, c: layerColor(4) }] : [])]
+  const repP = b === 2 ? A.p('reply', 1.3, 0, easeInOut) : 0
+  const [rx0, ry] = along([at443, wall, start], repP)
+  const rx = P ? Math.max(rx0, 100) : rx0
+  const rO = clamp(repP / 0.2)
+  const tmpO = b === 2 ? A.p('tmp', 0.4) : 0
+  const bldLab = b === 1 ? A.p('bld', 0.4) : b === 2 ? 1 : 0
+  // TCP ladder (b3–b4)
+  const T = P
+    ? { cl: 110, sv: 430, top: 80, bot: 560, hs: [[130, 172], [196, 238], [262, 304]], dy: 360, tray: [166, 490, 52], ack: 440 }
+    : { cl: 250, sv: 650, top: 70, bot: 470, hs: [[110, 150], [170, 210], [230, 270]], dy: 330, tray: [690, 380, 46], ack: 410 }
+  const tcpO = b === 3 ? A.p('#3', 0.5, 0.2) : b === 4 ? 1 : b === 5 ? 1 - A.p('#5', 0.5) : 0
+  const arrowP = k => (b === 3 ? A.p(k, 0.6, 0, easeInOut) : b >= 4 ? 1 : 0)
+  const segs = [1, 2, 3, 4, 5]
+  const segP = i => (b === 4 ? A.p('num', 1.1, i * 0.32, easeInOut) : b > 4 ? 1 : 0)
+  const lostP = b === 4 ? A.p('miss', 0.6, 0, easeIn) : b > 4 ? 1 : 0
+  const againP = b === 4 ? A.p('again', 0.9, 0, easeInOut) : b > 4 ? 1 : 0
+  const ackP = b === 4 ? A.p('acks', 0.9, 0, easeInOut) : b > 4 ? 1 : 0
+  const trayX = i => (P ? T.tray[0] + i * T.tray[2] : T.tray[0] + i * T.tray[2])
+  const trayY = P ? T.tray[1] : T.tray[1]
+  // UDP (b5) and the two columns (b6)
+  const udpO = b === 5 ? A.p('udp', 0.4) : b === 6 ? 1 - A.p('#6', 0.4) : 0
+  const U = P ? { y: 480, x0: 110, x1: 430 } : { y: 300, x0: 250, x1: 650 }
+  const colO = b === 6 ? A.p('#6', 0.4, 0.2) : b > 6 ? 1 : 0
+  const K = P ? { x: [140, 400], y0: 120, dy: 74 } : { x: [270, 690], y0: 150, dy: 82 }
+  const tcpItems = ['Web pages', 'Email', 'File transfers'], udpItems = ['Live calls', 'DNS lookups']
+  const itemO = (col, i) => (b === 6 ? (col === 0 ? A.p('tcpL', 0.35, i * 0.3) : i === 0 ? A.p('udpL', 0.35) : A.p('dns', 0.35)) : b > 6 ? 1 : 0)
+  return (
+    <g>
+      {bldO > 0 && (
+        <g opacity={bldO}>
+          <rect x={G.bx[0]} y={G.bx[1]} width={G.bx[2]} height={G.bx[3]} rx="16" fill={tint('var(--text-secondary)', 6)} stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <Txt x={G.bx[0] + G.bx[2] / 2} y={G.hdrY - (P ? 0 : 6)} s={21} w={800} fill="var(--text-secondary)" o={1 - bldLab}>Server · 192.168.10.10</Txt>
+          <Txt x={G.bx[0] + G.bx[2] / 2} y={G.hdrY - (P ? 0 : 6)} s={21} w={800} o={bldLab}>IP address = the building</Txt>
+          {rooms.map(([k, name, num, cue], i) => {
+            const y = G.rooms[i]
+            const o = roomO(k)
+            return (
+              <g key={k} opacity={Math.min(1, o)}>
+                <rect x={G.rx} y={y - 40} width={G.rw} height="80" rx="12" fill="var(--surface)" stroke={i === 0 && doorP >= 1 ? layerColor(4) : 'var(--border)'} strokeWidth={i === 0 && doorP >= 1 ? 3 : 2} />
+                <Txt x={G.rx + G.rw / 2} y={y + 8} s={22} w={800}>{name}</Txt>
+                <rect x={G.door[0]} y={y - 30} width={G.door[1] - G.door[0]} height="60" rx="8" fill={tint(layerColor(4), 26 * doorO(cue))} stroke={layerColor(4)} strokeWidth="2.5" opacity={0.4 + 0.6 * doorO(cue)} />
+                <Txt x={doorX} y={y + 8} s={22} w={900} mono o={doorO(cue)}>{num}</Txt>
+              </g>
+            )
+          })}
+          <Device type="pc" x={G.pc[0]} y={G.pc[1]} label="Front desk" labelSide={P ? 'right' : undefined} t={t} reduced={A.reduced} glow={b === 2 ? bump(A.since('reply') - 1.3, 0.8) : 0} glowColor="var(--success)" />
+          {b === 0 && A.on('which') && <Qmark x={wall[0] + (P ? 110 : 0)} y={wall[1] - (P ? 6 : 56)} s={0.8} o={A.p('which', 0.3)} />}
+          {b <= 1 && (b === 1 || A.on('pc')) && qO > 0 && <Chip x={qx} y={qy} o={qO} s={P ? 1 : 0.9} parts={reqParts} />}
+          {b === 1 && <Burst x={at443[0]} y={at443[1]} r={28} s={A.since('p443') - 0.9} reduced={A.reduced} />}
+          {tmpO > 0 && <Pill x={P ? G.pc[0] + 50 : 40} y={P ? G.pc[1] + 64 : G.pc[1] + 100} anchor="start" text="Your side: port 51544" s={19} o={tmpO} c={layerColor(4)} />}
+          {b === 2 && A.on('reply') && repP < 1 && <Chip x={rx} y={ry} o={rO} s={P ? 1 : 0.9} parts={[{ t: 'To port 51544', w: 150, c: layerColor(4) }]} />}
+          {b === 0 && <Pill x={P ? 270 : 480} y={P ? 44 : 46} text="Layer 4 · Transport" s={21} c={layerColor(4)} o={A.p('l4', 0.4)} />}
+        </g>
+      )}
+      {tcpO > 0 && (
+        <g opacity={tcpO}>
+          <Pill x={P ? 270 : 110} y={P ? 46 : 48} text="TCP" s={22} c={layerColor(4)} o={1} />
+          {[[T.cl, 'Front desk'], [T.sv, 'Server']].map(([x, l]) => (
+            <g key={l}>
+              <Txt x={x} y={T.top + (P ? 14 : 0)} s={20} w={800} fill="var(--text-secondary)">{l}</Txt>
+              <line x1={x} y1={T.top + 18} x2={x} y2={T.bot} stroke="var(--text-secondary)" strokeWidth="3" strokeOpacity="0.6" />
+            </g>
+          ))}
+          {[['syn', 'SYN', 1], ['synack', 'SYN-ACK', -1], ['ack', 'ACK', 1]].map(([k, l, dir], i) => {
+            const [y1, y2] = T.hs[i]
+            const a = dir > 0 ? [T.cl, T.sv] : [T.sv, T.cl]
+            return <Arrow key={k} x1={a[0] + (dir > 0 ? 6 : -6)} y1={y1} x2={a[1] - (dir > 0 ? 6 : -6)} y2={y2} p={arrowP(k)} c={layerColor(4)} label={l} ls={20} />
+          })}
+          {b >= 4 && segs.map((n, i) => {
+            const p = segP(i)
+            if (p <= 0) return null
+            const lost = n === 3
+            const y = T.dy + (P ? 0 : 0)
+            let x = mix(T.cl + 30, lost ? (T.cl + T.sv) / 2 : T.sv - 30, lost ? Math.min(p, 1) : p)
+            let yy = y + (lost ? 120 * lostP : 0)
+            let o = lost ? 1 - lostP : p < 1 ? 1 : 0
+            if (lost && lostP >= 1) o = 0
+            return <g key={n} opacity={o}><Chip x={x} y={yy} s={P ? 1 : 0.8} parts={[{ t: String(n), w: 40, c: layerColor(4) }]} /></g>
+          })}
+          {b >= 4 && A.on('miss') && lostP >= 1 && againP <= 0 && <XBadge x={(T.cl + T.sv) / 2} y={T.dy + (P ? 30 : 40)} o={1} />}
+          {againP > 0 && againP < 1 && <Chip x={mix(T.cl + 30, T.sv - 30, againP)} y={T.dy} s={P ? 1 : 0.8} parts={[{ t: '3', w: 40, c: layerColor(4) }]} />}
+          {b >= 4 && (
+            <g>
+              {segs.map((n, i) => {
+                const got = n === 3 ? againP >= 1 : segP(i) >= 1
+                return (
+                  <g key={n}>
+                    <rect x={trayX(i) - 20} y={trayY - 20} width="40" height="40" rx="7" fill={got ? tint(layerColor(4), 34) : 'none'} stroke={n === 3 && !got ? 'var(--error)' : layerColor(4)} strokeWidth="2.5" strokeDasharray={got ? undefined : '5 5'} />
+                    {got && <Txt x={trayX(i)} y={trayY + 7} s={19} w={900}>{n}</Txt>}
+                  </g>
+                )
+              })}
+              <Txt x={trayX(2)} y={trayY + (P ? 52 : 50)} s={19} w={700} fill="var(--text-secondary)">Received</Txt>
+              {againP >= 1 && <Check x={trayX(4) + 46} y={trayY} o={A.p('again', 0.3, 0.9, backOut)} />}
+            </g>
+          )}
+          {b >= 4 && <Arrow x1={T.sv - 6} y1={T.ack} x2={T.cl + 6} y2={T.ack + (P ? 0 : 0)} p={ackP} c="var(--text-primary)" label="Got 1 and 2" ls={19} dash="8 6" />}
+        </g>
+      )}
+      {udpO > 0 && (
+        <g opacity={udpO}>
+          <Pill x={P ? 270 : 110} y={P ? 400 : 230} text="UDP" s={22} c={layerColor(4)} />
+          <line x1={U.x0} y1={U.y + 30} x2={U.x1} y2={U.y + 30} stroke="var(--text-secondary)" strokeWidth="2" strokeOpacity="0.5" />
+          {[0, 1, 2, 3, 4, 5].map(i => {
+            const s = A.since('just') - i * 0.28
+            if (!(s >= 0)) return null
+            const p = A.reduced ? 1 : clamp(s / 0.9)
+            const lost = i === 3
+            if (p >= 1 && !lost) return null
+            const x = mix(U.x0 + 20, U.x1 - 20, lost ? Math.min(p, 0.5) : p)
+            const o = lost ? 1 - clamp((s - 0.45) / 0.3) : 1
+            return <g key={i} opacity={o}><Chip x={x} y={U.y} s={P ? 1 : 0.75} parts={[{ t: '•', w: 36, c: layerColor(4) }]} /></g>
+          })}
+          <Txt x={(U.x0 + U.x1) / 2} y={U.y + 70} s={P ? 19 : 21} w={800} o={A.p('no', 0.4)}>{P ? 'No handshake · no acks' : 'No handshake · no acknowledgments · no resends'}</Txt>
+          {P && <Txt x={270} y={U.y + 100} s={19} w={800} o={A.p('no', 0.4)}>no resends</Txt>}
+          <Pill x={P ? 270 : U.x1 + 120} y={P ? U.y + 150 : U.y + 8} text="Faster, lighter" s={20} o={A.p('fast', 0.4)} c="var(--text-primary)" />
+        </g>
+      )}
+      {colO > 0 && (
+        <g opacity={colO}>
+          {[['TCP', tcpItems], ['UDP', udpItems]].map(([h, items], c) => (
+            <g key={h}>
+              <Pill x={K.x[c]} y={K.y0} text={h} s={24} c={layerColor(4)} />
+              {items.map((it, i) => (
+                <g key={it} opacity={itemO(c, i)} transform={`translate(0 ${8 * (1 - itemO(c, i))})`}>
+                  <rect x={K.x[c] - (P ? 120 : 150)} y={K.y0 + 40 + i * K.dy} width={P ? 240 : 300} height="56" rx="12" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+                  <Txt x={K.x[c]} y={K.y0 + 76 + i * K.dy} s={22} w={800}>{it}</Txt>
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
+    </g>
+  )
+}
+
+// Layers 5–7: a stack on one side, one panel per layer on the other.
+function UpperThree({ A, P }) {
+  const t = A.t, b = A.b
+  const S = P ? { x: 20, w: 500, y0: 30, h: 30, g: 4 } : { x: 40, w: 300, y0: 60, h: 52, g: 8 }
+  const row = n => ({ x: S.x, y: S.y0 + (7 - n) * (S.h + S.g), w: S.w, h: S.h })
+  const on = n => {
+    if (b === 0) return n >= 5 ? A.p('top', 0.4) : 0
+    if (b === 1) return n === 5 ? 1 : 0
+    if (b === 2) return n === 6 ? 1 : 0
+    if (b === 3) return n === 7 ? 1 : 0
+    return n >= 5 ? 0.6 : 0
+  }
+  const dim = n => (n <= 4 ? (b === 0 ? 1 - 0.55 * A.p('top', 0.4) : 0.45) : 1)
+  const panel = P ? { x: 20, y: 280, w: 500, h: 370, cx: 270 } : { x: 380, y: 60, w: 540, h: 420, cx: 650 }
+  const pO = k => (b === k ? A.p(`#${k}`, 0.4, 0.15) : 0)
+  const title = (txt, o, n) => <Pill x={panel.cx} y={panel.y + 38} text={txt} s={22} c={layerColor(n)} o={o} />
+  // b1 session bars
+  const bar1 = P ? { x0: 80, x1: 480, y: panel.y + 140 } : { x0: 440, x1: 880, y: 210 }
+  const bar2 = P ? { x0: 80, x1: 480, y: panel.y + 280 } : { x0: 440, x1: 880, y: 380 }
+  const fill1 = b === 1 ? A.p('start', 1.4, 0, easeInOut) * (A.on('ends') ? 1 : 0.85) : 0
+  const endO = b === 1 ? A.p('ends', 0.3) : 0
+  const saveO = b === 1 ? A.p('save', 0.35, 0, backOut) : 0
+  const resume = b === 1 ? A.since('resume') : -1
+  let fill2 = b === 1 ? A.p('save', 1.0, 0, easeInOut) * 0.75 : 0
+  const broke = b === 1 && A.on('save', 1.1)
+  if (resume >= 0) fill2 = A.reduced ? 1 : resume < 0.3 ? 0.5 : mix(0.5, 1, clamp((resume - 0.3) / 1.2))
+  // b2 presentation tiles
+  const tiles = [['enc', 'Encoding', 'A → 01000001'], ['jpg', 'Image format', 'JPEG'], ['zip', 'Compression', 'big → small'], ['lock', 'Encryption', '🔒']]
+  const tile = i => P
+    ? { x: 20 + (i % 2) * 254, y: panel.y + 76 + Math.floor(i / 2) * 150, w: 246, h: 140 }
+    : { x: 400 + (i % 2) * 262, y: 120 + Math.floor(i / 2) * 176, w: 250, h: 162 }
+  // b3 protocol chips
+  const protos = [['http', 'HTTP', 'web pages'], ['dns', 'DNS', 'names'], ['dhcp', 'DHCP', 'addresses'], ['smtp', 'SMTP', 'email']]
+  const pr = i => P ? { x: 40, y: panel.y + 80 + i * 72, w: 460 } : { x: 420, y: 128 + i * 86, w: 460 }
+  const quizO = b === 4 ? A.p('trick', 0.4) : b === 5 ? 1 : 0
+  return (
+    <g>
+      {[7, 6, 5, 4, 3, 2, 1].map(n => <StackRow key={n} r={row(n)} n={n} on={on(n)} o={dim(n)} />)}
+      {b === 0 && A.on('app') && <g opacity={A.p('app', 0.4)} transform={`translate(${panel.cx} ${P ? 450 : 270}) scale(${1.6 * A.p('app', 0.45, 0, backOut)})`}><MediaIcon kind="browser" full t={t} reduced /></g>}
+      {b === 1 && (
+        <g opacity={pO(1)}>
+          {title('Layer 5 · Session', 1, 5)}
+          <g opacity={A.p('host', 0.35)}>
+            <circle cx={bar1.x0 + 18} cy={bar1.y - 62} r="12" fill="none" stroke="var(--text-primary)" strokeWidth="3" />
+            <path d={`M ${bar1.x0} ${bar1.y - 30} q 18 -26 36 0`} fill="none" stroke="var(--text-primary)" strokeWidth="3" />
+            <Txt x={bar1.x0 + 48} y={bar1.y - 40} s={20} w={800} anchor="start">The host</Txt>
+          </g>
+          <rect x={bar1.x0} y={bar1.y - 12} width={bar1.x1 - bar1.x0} height="24" rx="12" fill="none" stroke="var(--border)" strokeWidth="2" opacity={A.p('start', 0.3)} />
+          <rect x={bar1.x0} y={bar1.y - 12} width={(bar1.x1 - bar1.x0) * fill1} height="24" rx="12" fill={tint(layerColor(5), 50)} />
+          <Txt x={bar1.x0} y={bar1.y + 44} s={19} w={800} anchor="start" o={A.p('start', 0.3)}>Start</Txt>
+          <Txt x={bar1.x1} y={bar1.y + 44} s={19} w={800} anchor="end" o={endO}>End</Txt>
+          <g opacity={saveO > 0 ? 1 : 0}>
+            <Txt x={bar2.x0} y={bar2.y - 26} s={19} w={800} anchor="start" fill="var(--text-secondary)">Long transfer</Txt>
+            <rect x={bar2.x0} y={bar2.y - 12} width={bar2.x1 - bar2.x0} height="24" rx="12" fill="none" stroke="var(--border)" strokeWidth="2" />
+            <rect x={bar2.x0} y={bar2.y - 12} width={(bar2.x1 - bar2.x0) * fill2} height="24" rx="12" fill={tint(layerColor(5), 50)} />
+            <g transform={`translate(${mix(bar2.x0, bar2.x1, 0.5)} ${bar2.y - 12}) scale(${Math.min(1.15, saveO)})`}>
+              <line x1="0" y1="0" x2="0" y2="-30" stroke="var(--text-primary)" strokeWidth="3" />
+              <path d="M 0 -30 L 22 -24 L 0 -18 Z" fill="var(--text-primary)" />
+            </g>
+            <Txt x={mix(bar2.x0, bar2.x1, 0.5)} y={bar2.y + 44} s={19} w={800} o={saveO}>Save point</Txt>
+            {broke && resume < 0.3 && <XBadge x={mix(bar2.x0, bar2.x1, 0.75)} y={bar2.y} o={A.p('save', 0.2, 1.1)} s={0.8} />}
+            {resume >= 1.5 && <Check x={bar2.x1 + (P ? -16 : 22)} y={bar2.y - (P ? 34 : 0)} o={clamp((resume - 1.5) / 0.3)} />}
+          </g>
+        </g>
+      )}
+      {b === 2 && (
+        <g opacity={pO(2)}>
+          {title('Layer 6 · Presentation', 1, 6)}
+          {tiles.map(([k, h, v], i) => {
+            const r = tile(i)
+            const o = A.p(k, 0.35, 0, backOut)
+            return o > 0 && (
+              <g key={k} opacity={Math.min(1, o)} transform={`translate(${r.x + r.w / 2} ${r.y + r.h / 2}) scale(${0.92 + 0.08 * Math.min(1.1, o)}) translate(${-(r.x + r.w / 2)} ${-(r.y + r.h / 2)})`}>
+                <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+                <Txt x={r.x + r.w / 2} y={r.y + 40} s={20} w={800} fill="var(--text-secondary)">{h}</Txt>
+                {k === 'lock'
+                  ? <g transform={`translate(${r.x + r.w / 2} ${r.y + r.h / 2 + 26})`}><rect x="-20" y="-12" width="40" height="32" rx="6" fill={tint(layerColor(6), 40)} stroke="var(--text-primary)" strokeWidth="3" /><path d="M -12 -12 v -10 a 12 12 0 0 1 24 0 v 10" fill="none" stroke="var(--text-primary)" strokeWidth="3" /></g>
+                  : k === 'zip'
+                  ? <g transform={`translate(${r.x + r.w / 2} ${r.y + r.h / 2 + 26})`}><rect x="-62" y="-22" width="44" height="44" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="3" /><Txt x={0} y={7} s={20} w={900}>→</Txt><rect x="26" y="-12" width="24" height="24" rx="4" fill="none" stroke="var(--text-primary)" strokeWidth="3" /></g>
+                  : <Txt x={r.x + r.w / 2} y={r.y + r.h / 2 + 34} s={k === 'jpg' ? 30 : 22} w={900} mono={k === 'enc'}>{v}</Txt>}
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {b === 3 && (
+        <g opacity={pO(3)}>
+          {title('Layer 7 · Application', 1, 7)}
+          {protos.map(([k, n, d], i) => {
+            const r = pr(i)
+            const o = A.p(k, 0.35, 0, backOut)
+            return o > 0 && (
+              <g key={k} opacity={Math.min(1, o)} transform={`translate(${12 * (1 - Math.min(1, o))} 0)`}>
+                <rect x={r.x} y={r.y} width={r.w} height="60" rx="12" fill="var(--surface)" stroke={layerColor(7)} strokeWidth="2.5" />
+                <Txt x={r.x + 22} y={r.y + 39} s={24} w={900} anchor="start" mono>{n}</Txt>
+                <Txt x={r.x + r.w - 22} y={r.y + 39} s={21} w={700} anchor="end" fill="var(--text-secondary)">{d}</Txt>
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {quizO > 0 && (
+        <g opacity={quizO}>
+          <g transform={`translate(${panel.cx} ${P ? 430 : 250}) scale(2)`}><MediaIcon kind="browser" full t={t} reduced /></g>
+          <Qmark x={panel.cx + (P ? 110 : 130)} y={P ? 360 : 170} s={0.9} o={quizO} />
+          <Txt x={panel.cx} y={P ? 560 : 390} s={22} w={800}>Your web browser</Txt>
+        </g>
+      )}
+    </g>
+  )
+}
+
+// Unwrapping at the server: the frame climbs the server's stack and each layer takes its own header off.
+function DecapServer({ A, P }) {
+  const t = A.t, b = A.b
+  const S = P ? { x: 20, w: 214, y0: 58, h: 54, g: 8 } : { x: 40, w: 280, y0: 66, h: 56, g: 8 }
+  const row = n => ({ x: S.x, y: S.y0 + (7 - n) * (S.h + S.g), w: S.w, h: S.h })
+  const yOf = n => row(n).y + S.h / 2
+  const W = P ? { eth: 50, ip: 40, tcp: 50, data: 62, fcs: 48 } : { eth: 70, ip: 60, tcp: 70, data: 96, fcs: 64 }
+  const cx = P ? 382 : 560
+  // which headers are still on, and which row the bundle sits at
+  const peel2 = b === 1 ? A.p('up2', 0.6, 0, easeIn) : b > 1 ? 1 : 0
+  const peel3 = b === 2 ? A.p('up3', 0.6, 0, easeIn) : b > 2 ? 1 : 0
+  const peel4 = b === 3 ? A.p('web', 0.6, 0, easeIn) : b > 3 ? 1 : 0
+  const arrive = b === 0 ? A.p('srv', 1.2, 0, easeInOut) : 1
+  let level = 1
+  if (b === 1) level = mix(1, 2, A.p('#1', 0.5, 0, easeInOut)) + (A.on('up2') ? A.p('up2', 0.7, 0.3, easeInOut) : 0)
+  else if (b === 2) level = 3 + A.p('up3', 0.7, 0.3, easeInOut)
+  else if (b === 3) level = 4 + 3 * A.p('web', 0.9, 0.3, easeInOut)
+  else if (b >= 4) level = 7
+  const yb = mix(yOf(Math.floor(level)), yOf(Math.min(7, Math.ceil(level))), level - Math.floor(level))
+  const parts = [['eth', 'Eth', 2, peel2], ['ip', 'IP', 3, peel3], ['tcp', 'TCP', 4, peel4], ['data', b >= 4 && A.on('req') ? 'GET' : 'Data', 7, 0], ['fcs', 'FCS', 2, peel2]]
+  const live = parts.filter(p => p[3] < 1)
+  const totalW = live.reduce((s, p) => s + W[p[0]] + 4, -4)
+  let x = cx - totalW / 2 + (1 - arrive) * (P ? 260 : 420)
+  const hl = k => (k === 'fcs' ? (b === 1 ? A.p('fcs', 0.3) * (1 - A.p('mac', 0.3)) : 0) : k === 'eth' ? (b === 1 ? A.p('mac', 0.3) : 0) : k === 'ip' ? (b === 2 ? A.p('ip', 0.3) : 0) : k === 'tcp' ? (b === 3 ? A.p('port', 0.3) : 0) : 0)
+  const bundleO = b === 4 ? 1 - A.p('page', 0.3) : 1
+  const noteAt = P ? { x: 270, y: 560 } : { x: 760, y: 0 }
+  const note = b === 1 ? ['Type: IPv4', A.p('type', 0.4) * (1 - A.p('up2', 0.3))] : b === 2 ? ['Protocol: TCP', A.p('proto', 0.4) * (1 - A.p('up3', 0.3))] : b === 3 ? ['Port 80: web service', A.p('p80', 0.4) * (1 - A.p('web', 0.3, 0.4))] : null
+  const me = b === 1 ? A.p('me2', 0.35, 0, backOut) * (1 - A.p('up2', 0.3)) : b === 2 ? A.p('me3', 0.35, 0, backOut) * (1 - A.p('up3', 0.3)) : 0
+  const pageO = b === 4 ? A.p('page', 0.4, 0, backOut) : b >= 5 ? 1 : 0
+  const replyP = b === 4 ? A.p('reply', 1.6, 0, easeInOut) : 0
+  const ackP = b === 3 ? A.p('ack', 1.0, 0, easeInOut) : 0
+  const midO = b === 5 ? A.p('way', 0.4) : b > 5 ? 1 : 0
+  const M = P ? { sw: [150, 590], rt: [390, 590] } : { sw: [560, 420], rt: [780, 420] }
+  return (
+    <g>
+      <Txt x={S.x + S.w / 2} y={S.y0 - (P ? 12 : 14)} s={19} w={800} fill="var(--text-secondary)">{P ? 'Records server' : 'Inside the records server'}</Txt>
+      {[7, 6, 5, 4, 3, 2, 1].map(n => {
+        const cur = Math.round(level) === n && b <= 4 && b >= 0 && arrive >= 1
+        return <StackRow key={n} r={row(n)} n={n} on={cur ? 1 : 0} o={1} />
+      })}
+      <Pill x={P ? 382 : 760} y={P ? 46 : 50} text="Decapsulation" s={22} c="var(--text-primary)" o={b === 0 ? A.p('dec', 0.4) : b <= 4 ? 1 : 0} />
+      {bundleO > 0 && b <= 4 && (
+        <g opacity={bundleO}>
+          {parts.map(([k, label, n, peel]) => {
+            const w = W[k]
+            const myX = x
+            if (peel < 1) x += w + 4
+            const c = n === 7 ? 'var(--warning)' : layerColor(n)
+            const fly = peel > 0 ? peel : 0
+            if (peel >= 1) return null
+            return (
+              <g key={k} opacity={1 - fly} transform={`translate(${fly * (P ? 60 : 120)} ${-fly * 30})`}>
+                <rect x={myX} y={yb - 22} width={w} height="44" rx="7" fill={tint(c, 30 + 30 * hl(k))} stroke={hl(k) > 0.5 ? 'var(--text-primary)' : c} strokeWidth={hl(k) > 0.5 ? 3.5 : 2.5} />
+                <Txt x={myX + w / 2} y={yb + 7} s={19} w={800} mono={label === 'GET'}>{label}</Txt>
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {me > 0 && <Pill x={P ? 382 : cx} y={yb - 48} text="It's for me" s={19} o={Math.min(1, me)} c="var(--success)" />}
+      {note && note[1] > 0 && <Pill x={P ? 382 : cx} y={yb + 56} text={note[0]} s={19} o={note[1]} c="var(--text-secondary)" />}
+      {ackP > 0 && ackP < 1 && <Chip x={P ? 470 : 860} y={mix(yOf(4), yOf(1), ackP)} o={1 - clamp((ackP - 0.7) / 0.3)} s={P ? 1 : 0.8} parts={[{ t: 'ACK', w: 64, c: layerColor(4) }]} />}
+      {pageO > 0 && (
+        <g opacity={Math.min(1, pageO) * (b === 4 ? 1 - 0.6 * A.p('reply', 0.4) : 0.4)} transform={`translate(${P ? 382 : cx} ${yOf(7)})`}>
+          <rect x="-56" y="-34" width="112" height="68" rx="8" fill="var(--surface)" stroke="var(--warning)" strokeWidth="3" />
+          <Txt x={0} y={-6} s={19} w={800}>Records</Txt>
+          <Txt x={0} y={20} s={19} w={800}>page</Txt>
+        </g>
+      )}
+      {replyP > 0 && replyP < 1 && (
+        <Chip x={P ? 382 : cx} y={mix(yOf(7), yOf(1), replyP)} s={P ? 0.78 : 0.85} parts={[{ t: 'Eth', w: 54, c: layerColor(2) }, { t: 'IP', w: 44, c: layerColor(3) }, { t: 'TCP', w: 54, c: layerColor(4) }, { t: 'Page', w: 64, c: 'var(--warning)' }, { t: 'FCS', w: 52, c: layerColor(2) }]} />
+      )}
+      {midO > 0 && (
+        <g opacity={midO}>
+          <Device type="switch" x={M.sw[0]} y={M.sw[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} fs={20} />
+          <Device type="router" x={M.rt[0]} y={M.rt[1]} label="Router" labelSide="above" fs={20} />
+          {b === 5 && <Qmark x={(M.sw[0] + M.rt[0]) / 2} y={M.sw[1] - 10} s={0.7} o={A.p('need', 0.3)} />}
+          {b >= 6 && <Pill x={M.sw[0]} y={M.sw[1] + 50} text="reads MAC" s={19} c={layerColor(2)} />}
+          {b >= 6 && <Pill x={M.rt[0]} y={M.rt[1] + 50} text="reads IP" s={19} c={layerColor(3)} />}
+        </g>
+      )}
+    </g>
+  )
+}
+
+// Troubleshooting: what breaks at the bottom breaks everything above; three ways to search; symptoms land on layers.
+function LayerDetective({ A, P }) {
+  const t = A.t, b = A.b
+  const S = P ? { x: 20, w: 224, y0: 36, h: 52, g: 8 } : { x: 40, w: 300, y0: 46, h: 56, g: 8 }
+  const row = n => ({ x: S.x, y: S.y0 + (7 - n) * (S.h + S.g), w: S.w, h: S.h })
+  const yOf = n => row(n).y + S.h / 2
+  const crack = b === 0 ? A.p('cable', 0.3) : 0
+  const gone = n => (b === 0 ? A.p('cable', 0.25, 0.25 + (n - 2) * 0.14) : 0)
+  const R = P ? { x: 262, w: 256 } : { x: 400, w: 500 }
+  const cardsO = b === 0 ? 1 : 0
+  // b1: three search orders with a marker running over the stack
+  const legO = b === 1 ? A.p('bu', 0.4) : 0
+  const marker = () => {
+    if (b !== 1) return null
+    const run = (k, from, to) => { const p = A.p(k, 1.4, 0.1, easeInOut); return p > 0 && p < 1 ? mix(yOf(from), yOf(to), p) : null }
+    const dc = A.since('dc')
+    let y = run('bu', 1, 7)
+    if (A.on('td')) y = run('td', 7, 1)
+    if (A.on('dc')) y = dc < 0.2 ? yOf(3) : dc < 1.2 ? mix(yOf(3), yOf(4), easeInOut(clamp((dc - 0.2) / 0.8))) : null
+    return y == null ? null : <circle cx={S.x + S.w + 22} cy={y} r="10" fill="var(--text-primary)" />
+  }
+  const legend = [['bu', '↑', 'Bottom-up', 'from the cable'], ['td', '↓', 'Top-down', 'from the app'], ['dc', '↕', 'Divide and conquer', 'from the middle (ping)']]
+  // b2–b4: symptom cards land on their layers
+  const sym = [
+    { k: 'l1', bt: 2, text: 'No link light', n: [1], label: 'Layer 1' },
+    { k: 'l47', bt: 3, text: P ? 'Ping works, page won’t load' : 'Ping works, page won’t load', n: [4, 7], label: 'Layers 4–7' },
+    { k: 'dns', bt: 4, text: P ? 'Works by IP, not by name' : 'Works by IP, not by name', n: [7], label: 'DNS · layer 7' },
+  ]
+  const symO = i => (b < sym[i].bt ? 0 : b === sym[i].bt ? A.p(sym[i].k, 0.45, 0, backOut) : b < 5 ? 1 : b === 5 ? 1 - A.p('try', 0.35) : 0)
+  const symIntro = i => (b === sym[i].bt ? A.p(`#${sym[i].bt}`, 0.4) : b > sym[i].bt ? 1 : 0)
+  const cardY = i => (P ? [470, 300, 140][i] : [yOf(1), (yOf(4) + yOf(5)) / 2, yOf(7)][i])
+  const lit = n => {
+    let v = 0
+    sym.forEach((s, i) => { if (s.n.length === 1 ? s.n[0] === n : n >= s.n[0] && n <= s.n[1]) v = Math.max(v, b === s.bt ? A.p(s.k, 0.3) : 0) })
+    if (b === 6) v = n === 3 ? A.p('#6', 0.4) : 0
+    return v
+  }
+  const quizO = b === 5 ? A.p('try', 0.4) : b === 6 ? 1 : 0
+  return (
+    <g>
+      {[7, 6, 5, 4, 3, 2, 1].map(n => {
+        const r = row(n)
+        return <StackRow key={n} r={r} n={n} on={lit(n)} o={n === 1 ? 1 : 1 - 0.65 * gone(n)} alert={n === 1 ? crack : 0} dx={n === 1 && b === 0 ? shake(A.since('cable'), 6) : 0} />
+      })}
+      {cardsO > 0 && (
+        <g>
+          {[['crash', P ? 150 : yOf(6), 'server'], ['cable', P ? 430 : yOf(2), 'unplugged']].map(([k, y, kind]) => {
+            const o = A.p(k, 0.4, k === 'cable' ? 1.1 : 0)
+            return o > 0 && (
+              <g key={k} opacity={o}>
+                <rect x={R.x} y={y - (P ? 60 : 46)} width={R.w} height={P ? 120 : 92} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+                <g transform={`translate(${R.x + (P ? 62 : 70)} ${y - (kind === 'server' ? 12 : 4)}) scale(${kind === 'server' ? 0.6 : P ? 0.8 : 0.9})`}>{kind === 'server' ? <DevShape type="server" /> : <MediaIcon kind="unplugged" />}</g>
+                <Txt x={R.x + (P ? 128 : 170)} y={y + 8} s={26} w={900}>→</Txt>
+                <g transform={`translate(${R.x + R.w - (P ? 64 : 110)} ${y}) scale(0.9)`}><MediaIcon kind="browser" reduced /></g>
+                <XBadge x={R.x + R.w - (P ? 30 : 64)} y={y - (P ? 34 : 28)} o={o} s={0.8} />
+                <Txt x={R.x + (P ? 62 : 70)} y={y + (P ? 50 : 40)} s={19} w={700} fill="var(--text-secondary)">{kind === 'server' ? 'Server crashed' : 'Cable out'}</Txt>
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {marker()}
+      {legO > 0 && (
+        <g opacity={legO}>
+          {legend.map(([k, g, name, how], i) => {
+            const o = A.p(k, 0.35)
+            const y = P ? 510 + i * 52 : 150 + i * 110
+            return (
+              <g key={k} opacity={o} transform={`translate(${10 * (1 - o)} 0)`}>
+                <Txt x={P ? 40 : R.x + 30} y={y} s={P ? 28 : 34} w={900}>{g}</Txt>
+                <Txt x={P ? 70 : R.x + 70} y={y - (P ? 0 : 4)} s={P ? 20 : 24} w={800} anchor="start">{P ? `${name}: ${how}` : name}</Txt>
+                {!P && <Txt x={R.x + 70} y={y + 26} s={20} w={700} anchor="start" fill="var(--text-secondary)">{`Starts ${how}`}</Txt>}
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {sym.map((s, i) => {
+        const o = symO(i)
+        if (o <= 0) return null
+        const y = cardY(i)
+        const ty = s.n.length === 1 ? yOf(s.n[0]) : (yOf(s.n[0]) + yOf(s.n[1])) / 2
+        return (
+          <g key={s.k} opacity={Math.min(1, o) * (i === 0 || symIntro(i) > 0 ? 1 : 0)} transform={`translate(${16 * (1 - Math.min(1, o))} 0)`}>
+            {s.n.length > 1 && <path d={`M ${S.x + S.w + 10} ${yOf(s.n[1]) - 18} h 12 V ${yOf(s.n[0]) + 18} h -12`} fill="none" stroke="var(--text-primary)" strokeWidth="3" />}
+            <line x1={S.x + S.w + (s.n.length > 1 ? 22 : 8)} y1={ty} x2={R.x} y2={y} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 6" />
+            <rect x={R.x} y={y - (P ? 44 : 34)} width={R.w} height={P ? 88 : 68} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+            {(P ? wrapText(s.text, 18) : [s.text]).map((l, j, arr) => <Txt key={l} x={R.x + 18} y={y - (P ? 12 + (arr.length - 1) * 12 : 2) + j * 24} s={P ? 19 : 22} w={800} anchor="start">{l}</Txt>)}
+            <Txt x={R.x + 18} y={y + (P ? 32 : 24)} s={19} w={800} anchor="start" fill="var(--text-secondary)">{`→ ${s.label}`}</Txt>
+          </g>
+        )
+      })}
+      {quizO > 0 && (
+        <g opacity={quizO}>
+          <rect x={R.x} y={P ? 200 : 190} width={R.w} height={P ? 160 : 150} rx="14" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
+          <Txt x={R.x + 22} y={P ? 242 : 236} s={P ? 20 : 22} w={800} anchor="start">{P ? 'Own network:' : 'Printers on its own network:'}</Txt>
+          <Check x={R.x + R.w - 36} y={P ? 235 : 229} />
+          <Txt x={R.x + 22} y={P ? 296 : 290} s={P ? 20 : 22} w={800} anchor="start">{P ? 'Other networks:' : 'Anything on other networks:'}</Txt>
+          <Check x={R.x + R.w - 36} y={P ? 289 : 283} bad />
+          <Txt x={R.x + 22} y={P ? 342 : 324} s={19} w={700} anchor="start" fill="var(--text-secondary)">Which layer first?</Txt>
+        </g>
+      )}
+    </g>
+  )
+}
+
+// OSI next to TCP/IP: the four TCP/IP layers line up against the seven OSI rows.
+function OsiTcpip({ A, P }) {
+  const b = A.b
+  const S = P ? { x: 20, w: 236, y0: 80, h: 58, g: 8, tx: 292, tw: 228 } : { x: 60, w: 330, y0: 80, h: 48, g: 8, tx: 560, tw: 330 }
+  const row = n => ({ x: S.x, y: S.y0 + (7 - n) * (S.h + S.g), w: S.w, h: S.h })
+  const blocks = [['app', 'Application', 7, 5, 5], ['tr', 'Transport', 4, 4, 4], ['inet', 'Internet', 3, 3, 3], ['na', 'Network access', 2, 1, 2]]
+  const shellP = i => (b === 0 ? A.p('four', 0.4, i * 0.15, backOut) : 1)
+  const nameP = k => (b === 1 ? A.p(k, 0.35) : b > 1 ? 1 : 0)
+  const osiHi = b === 0 ? A.p('osi', 0.4) * (1 - A.p('tcpip', 0.3)) : 0
+  const l3 = b === 2 ? A.p('nums', 0.4) : b === 3 ? 1 : 0
+  const bubble = b === 2 ? A.p('#2', 0.45, 0, backOut) : b === 3 ? 1 : 0
+  return (
+    <g>
+      <Txt x={S.x + S.w / 2} y={S.y0 - 22} s={22} w={900} o={1}>OSI · 7 layers</Txt>
+      <Txt x={S.tx + S.tw / 2} y={S.y0 - 22} s={22} w={900} o={b === 0 ? A.p('tcpip', 0.4) : 1}>TCP/IP · 4 layers</Txt>
+      {[7, 6, 5, 4, 3, 2, 1].map(n => <StackRow key={n} r={row(n)} n={n} on={Math.max(osiHi, n === 3 ? l3 : 0)} o={1} />)}
+      {blocks.map(([k, name, top, bot, cn], i) => {
+        const p = shellP(i)
+        if (p <= 0) return null
+        const y0 = row(top).y, y1 = row(bot).y + S.h
+        const n = nameP(k)
+        const c = layerColor(cn)
+        return (
+          <g key={k} opacity={Math.min(1, p)}>
+            <rect x={S.tx} y={y0} width={S.tw} height={y1 - y0} rx="12" fill={tint(c, 6 + 22 * n)} stroke={n > 0.5 ? c : 'var(--border)'} strokeWidth={n > 0.5 ? 3 : 2} />
+            <Txt x={S.tx + S.tw / 2} y={(y0 + y1) / 2 + 8} s={P ? 20 : 24} w={800} o={n}>{name}</Txt>
+            <path d={`M ${S.x + S.w + 8} ${y0 + 6} h 10 V ${y1 - 6} h -10`} fill="none" stroke={c} strokeWidth="3" opacity={n} />
+            <line x1={S.x + S.w + 18} y1={(y0 + y1) / 2} x2={S.tx - 6} y2={(y0 + y1) / 2} stroke={c} strokeWidth="2.5" strokeDasharray="6 6" opacity={n} />
+          </g>
+        )
+      })}
+      {bubble > 0 && (
+        <g opacity={Math.min(1, bubble)} transform={`translate(${P ? 270 : 480} ${P ? 612 : 500}) scale(${Math.min(1.05, bubble)})`}>
+          <rect x={P ? -230 : -250} y="-28" width={P ? 460 : 500} height="52" rx="18" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
+          <Txt x={0} y={8} s={22} w={800}>“That’s a layer 3 problem.”</Txt>
+        </g>
+      )}
+    </g>
+  )
+}
+
+// Final recap: the three callback panels, then "start at the bottom and climb".
+function FinalRecap({ A, P }) {
+  const b = A.b
+  const panelsO = b <= 2 ? 1 : b === 3 ? 1 - A.p('#3', 0.4) : 0
+  const climbO = b === 3 ? A.p('#3', 0.4, 0.2) : b > 3 ? 1 : 0
+  const r = n => rowRect(P, 'center', n)
+  const climb = b === 3 ? A.p('climb', 1.6, 0, easeInOut) : b > 3 ? 1 : 0
+  const startO = b === 3 ? A.p('bot', 0.35, 0, backOut) : b > 3 ? 1 : 0
+  const y1 = r(1).y + r(1).h / 2, y7 = r(7).y + r(7).h / 2
+  const dotY = mix(y1, y7, climb)
+  const mx = r(1).x + r(1).w + (P ? -34 : 40)
+  return (
+    <g>
+      {panelsO > 0 && <g opacity={panelsO}><RecapMontage A={A} P={P} /></g>}
+      {climbO > 0 && (
+        <g opacity={climbO}>
+          {[7, 6, 5, 4, 3, 2, 1].map(n => {
+            const ry = r(n).y + r(n).h / 2
+            const reached = climb > 0 && dotY <= ry + 2
+            return <StackRow key={n} r={r(n)} n={n} on={n === 1 ? startO : reached ? 1 : 0} />
+          })}
+          {startO > 0 && <Pill x={P ? 270 : r(1).x - 100} y={P ? r(1).y + r(1).h + 40 : y1 + 7} text="Start here" s={20} o={Math.min(1, startO)} c="var(--text-primary)" />}
+          {climb > 0 && <line x1={mx} y1={y1} x2={mx} y2={dotY} stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" />}
+          {climb > 0 && <circle cx={mx} cy={dotY} r="11" fill="var(--text-primary)" />}
+          {b === 3 && <Burst x={mx} y={y7} r={20} s={A.since('climb') - 1.6} reduced={A.reduced} />}
+        </g>
+      )}
+    </g>
+  )
+}
+
 // Payoff burst: a ring and short rays that fire once when a moment lands (✓, NEW, CLOSED). `s` = seconds since the cue.
 // `up` fires only upward rays (no ring), for a tag that sits right above other text.
 function Burst({ x, y, s, r = 26, color = 'var(--text-primary)', dur = 0.45, reduced, up }) {
@@ -1968,6 +2703,13 @@ export const LESSON_ANIMS = {
   'frame-anatomy': FrameAnatomy,
   'switch-learn': SwitchLearn,
   'arp-ask': ArpAsk,
+  'ip-route': IpRoute,
+  'ports-tcp': PortsTcp,
+  'upper-three': UpperThree,
+  'decap-server': DecapServer,
+  'layer-detective': LayerDetective,
+  'osi-tcpip': OsiTcpip,
+  'final-recap': FinalRecap,
 }
 
 // Renders one animated scene at 60 fps while playing (reads the playback clock each frame) or frozen at `frozenT`.
