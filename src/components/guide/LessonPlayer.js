@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic'
 import QuestionRunner from '@/components/guide/QuestionRunner'
 import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
+import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
+import useEscapeKey from '@/lib/useEscapeKey'
 
 const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
 
@@ -26,6 +28,8 @@ const LESSON_CSS = `
 @keyframes lp-type { from { max-width: 0 } to { max-width: 100% } }
 @keyframes lp-fade { to { opacity: 1 } }
 @keyframes lp-card { from { opacity: 0; transform: translateY(10px) scale(0.97) } to { opacity: 1; transform: none } }
+@keyframes lp-in { from { opacity: 0 } to { opacity: 1 } }
+@media (max-width: 600px) { .lp-note { display: none } }
 @media (prefers-reduced-motion: reduce) { .lp-anim { animation: none !important } }
 @media (max-height: 560px) and (orientation: landscape) {
   .lp-theater .lp-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: center }
@@ -442,6 +446,26 @@ function useSfx() {
   return [on, set]
 }
 
+const CC_KEY = 'lesson_cc'
+function readCc() { try { return localStorage.getItem(CC_KEY) !== 'off' } catch { return true } }
+function useCc() {
+  const on = useSyncExternalStore(
+    cb => { window.addEventListener('ccchange', cb); window.addEventListener('storage', cb); return () => { window.removeEventListener('ccchange', cb); window.removeEventListener('storage', cb) } },
+    readCc,
+    () => true,
+  )
+  const set = v => { try { localStorage.setItem(CC_KEY, v ? 'on' : 'off') } catch {} window.dispatchEvent(new Event('ccchange')) }
+  return [on, set]
+}
+
+function usePortrait() {
+  return useSyncExternalStore(
+    cb => { const mq = window.matchMedia?.('(max-width: 600px)'); mq?.addEventListener?.('change', cb); return () => mq?.removeEventListener?.('change', cb) },
+    () => !!window.matchMedia?.('(max-width: 600px)').matches,
+    () => false,
+  )
+}
+
 function useSavedPosition(key) {
   return useSyncExternalStore(
     cb => { window.addEventListener('storage', cb); return () => window.removeEventListener('storage', cb) },
@@ -466,7 +490,13 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const [beatT, setBeatT] = useState(0)
   const [started, setStarted] = useState(false)
   const [theater, setTheater] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const frameRef = useRef(null)
+  const clockRef = useRef(null)
+  const v2 = lesson.version === 2
+  const portrait = usePortrait()
+  const [ccOn, setCcOn] = useCc()
+  useEscapeKey(menuOpen ? () => setMenuOpen(false) : null)
   const reduced = useReducedMotion()
   const tokenRef = useRef(0)
   const hasSpeech = useSyncExternalStore(noopSubscribe, () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function', () => false)
@@ -484,23 +514,36 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const beat = scene.beats[beatIdx]
   const state = useMemo(() => lessonState(scene, beatIdx), [scene, beatIdx])
   const beatKey = `${sceneIdx}-${beatIdx}-${runId}`
-  const pos = wordPos.k === beatKey ? wordPos.i : (playing ? 0 : -1)
-  const prevBullets = useMemo(() => (beatIdx > 0 ? lessonState(scene, beatIdx - 1).bullets.length : 0), [scene, beatIdx])
-  const cues = useMemo(() => bulletCues(prevBullets, state.bullets, beat.say), [prevBullets, state.bullets, beat.say])
-  const shownBullets = pos < 0 ? state.bullets : state.bullets.slice(0, prevBullets + cues.filter(c => c <= pos).length)
   const clipFor = (sIdx, bIdx, who = narrator) => {
     const sc = scenes[sIdx], bt = sc?.beats[bIdx]
-    const c = bt && audio && who ? audio.beats[who]?.[`${sc.id}-${bIdx}`] : null
+    const c = bt?.say && audio && who ? audio.beats[who]?.[`${sc.id}-${bIdx}`] : null
     return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${who}/${sc.id}-${bIdx}.mp3`, key: `${who}/${sc.id}-${bIdx}` } : null
   }
+  const timingFor = (sIdx, bIdx) => {
+    const bt = scenes[sIdx].beats[bIdx]
+    if (!bt.say) return { words: [], dur: pinSeconds(bt) }
+    const c = voiceOn ? clipFor(sIdx, bIdx) : null
+    if (c) return { words: c.w, dur: c.d }
+    const dur = beatSeconds(bt.say, 1)
+    const n = bt.say.split(/\s+/).length
+    return { words: Array.from({ length: n }, (_, i) => (i * dur) / n), dur }
+  }
+  const pausedPos = () => { const w = beat.say && v2 ? timingFor(sceneIdx, beatIdx).words : []; let k = -1; while (k + 1 < w.length && w[k + 1] <= beatT) k++; return k }
+  const pos = wordPos.k === beatKey ? wordPos.i : (playing ? 0 : pausedPos())
+  const prevBullets = useMemo(() => (beatIdx > 0 ? lessonState(scene, beatIdx - 1).bullets.length : 0), [scene, beatIdx])
+  const cues = useMemo(() => bulletCues(prevBullets, state.bullets, beat.say || ''), [prevBullets, state.bullets, beat.say])
+  const shownBullets = pos < 0 ? state.bullets : state.bullets.slice(0, prevBullets + cues.filter(c => c <= pos).length)
   const clip = voiceOn ? clipFor(sceneIdx, beatIdx) : null
   const speaking = voiceOn && !audio && hasSpeech && !speechBroken
   const voiced = speaking || !!clip
 
   const timeline = useMemo(() => lessonTimeline(scenes, (s, b) => {
+    const bt = scenes[s].beats[b]
+    if (!bt.say) return pinSeconds(bt)
     const c = audio && narrator ? audio.beats[narrator]?.[`${scenes[s].id}-${b}`] : null
-    return c && c.h === textHash(scenes[s].beats[b].say) ? c.d : beatSeconds(scenes[s].beats[b].say, 1)
+    return c && c.h === textHash(bt.say) ? c.d : beatSeconds(bt.say, 1)
   }), [scenes, audio, narrator])
+  const animCues = useMemo(() => (v2 && scene.visual.kind === 'anim' ? resolveCues(scene, b => timingFor(sceneIdx, b)) : {}), [v2, scene, sceneIdx, narrator, voiceOn]) // eslint-disable-line react-hooks/exhaustive-deps
   const seg = timeline.segs.find(x => x.s === sceneIdx && x.b === beatIdx)
   const elapsed = phase === 'done' ? timeline.total : (seg ? seg.start + Math.min(beatT, seg.dur) : 0)
   const markers = useMemo(() => scenes.map((sc, i) => ({ t: timeline.segs.find(x => x.s === i)?.start ?? 0, title: sc.title, question: !!sc.question })), [scenes, timeline])
@@ -526,6 +569,16 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     if (!playing || phase !== 'beats' || !sfxOn) return
     const show = beat.show || {}
     const timers = []
+    if (v2) {
+      if (!Array.isArray(beat.sfx)) return
+      const from = beatT
+      beat.sfx.forEach(([kind, key]) => {
+        const ct = cueTime(scene, animCues, beatIdx, key)
+        if (ct == null || ct < from - 0.05) return
+        timers.push(setTimeout(() => playSfx(kind), Math.max(0, ((ct - from) / rate) * 1000)))
+      })
+      return () => timers.forEach(clearTimeout)
+    }
     ;(show.packets || []).forEach(p => timers.push(setTimeout(() => playSfx('whoosh'), (p.delay || 0) * 1000)))
     if (beat.card) timers.push(setTimeout(() => playSfx('pop'), 150))
     if ((show.down && show.down.length && !(scene.beats[beatIdx - 1]?.show?.down?.length)) || beat.sfx === 'buzz') timers.push(setTimeout(() => playSfx('buzz'), 300))
@@ -552,14 +605,16 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     const token = ++tokenRef.current
     const timers = []
     const done = () => { if (tokenRef.current === token) advanceRef.current() }
-    const estContent = beatSeconds(beat.say, 1)
-    const words = beat.say.split(/\s+/)
+    const silent = !beat.say
+    const estContent = silent ? pinSeconds(beat) : beatSeconds(beat.say, 1)
+    const words = silent ? [] : beat.say.split(/\s+/)
     const starts = []; let cpos = 0
     words.forEach(w => { starts.push(cpos); cpos += w.length + 1 })
     const seek = seekRef.current && seekRef.current.key === `${sceneIdx}-${beatIdx}` ? seekRef.current.off : 0
     const clearAll = () => timers.forEach(t => { clearTimeout(t); clearInterval(t) })
     if (clip) {
       const el = startClip(clip)
+      clockRef.current = { k: beatKey, f: () => el.currentTime }
       const onTime = () => {
         if (tokenRef.current !== token) return
         const t = el.currentTime + 0.04
@@ -584,9 +639,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
         el.pause()
       }
     }
-    if (!speaking) {
+    if (!speaking || silent) {
       seekRef.current = null
       const t0 = Date.now()
+      clockRef.current = { k: beatKey, f: () => seek + ((Date.now() - t0) / 1000) * rate }
       const tick = setInterval(() => {
         if (tokenRef.current !== token) return
         const ct = seek + ((Date.now() - t0) / 1000) * rate
@@ -606,6 +662,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     if (v) { u.voice = v; u.lang = v.lang }
     let begun = false, boundary = false
     const t0 = Date.now()
+    clockRef.current = { k: beatKey, f: () => ((Date.now() - t0) / 1000) * rate }
     timers.push(setInterval(() => {
       if (tokenRef.current !== token) return
       const ct = ((Date.now() - t0) / 1000) * rate
@@ -728,8 +785,50 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const showTable = state.table && phase === 'beats' && scene.visual.kind === 'stage'
   const sceneNo = String(sceneIdx + 1).padStart(2, '0')
   const vis = scene.visual
+  const chunks = phraseChunks(beat.say)
+  const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
+  const doneBlock = (
+                  <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
+                    <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
+                    <div style={{ color: 'var(--text-primary)', fontSize: '25px', fontWeight: 800, marginBottom: '14px' }}>Where to go next</div>
+                    <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <Link href={`/study-hub/guide/${cert}/${slug}`} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Read the chapter</Link>
+                      <Link href={quizHref} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Take the chapter quiz</Link>
+                      {firstLab && <Link href={firstLab.href} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Start Lab {firstLab.number}</Link>}
+                    </div>
+                  </div>
+  )
+  const questionBlock = scene.question && (
+                  <div style={{ padding: '6px 2px', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--warning)' }} className="m-pad">
+                    <div style={{ color: 'var(--warning)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', margin: '10px 12px' }}>⏸ Pause and answer</div>
+                    <div style={{ padding: '0 12px 12px' }}>
+                      <QuestionRunner key={scene.id} questions={[toAnswerQuestion(scene.question, chapter.title)]} onDone={afterQuestion} label="Question" finishLabel={sceneIdx + 1 < scenes.length ? 'Continue the lesson →' : 'Finish'} />
+                      <button onClick={afterQuestion} style={{ ...BTN, marginTop: '10px', border: 'none', color: 'var(--text-secondary)' }}>Skip this question</button>
+                    </div>
+                  </div>
+  )
+  const tryitBlock = beat.tryit && (
+                  <div style={{ padding: '12px', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--success)' }} className="m-pad">
+                    <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px' }}>✋ Your turn: try it</div>
+                    {beat.tryit.prompt && <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.5, margin: '0 0 10px' }}>{beat.tryit.prompt}</p>}
+                    <div style={{ minWidth: 0 }}><GuideDiagram name={beat.tryit.diagram} /></div>
+                    <div className="m-col" style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+                      <button onClick={continueAfterTry} style={PRIMARY}>▶ Continue the video</button>
+                      {beat.tryit.page && <Link href={`/study-hub/guide/${cert}/${slug}?p=${pageOf(beat.tryit.page)}`} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>📖 It&apos;s also on page {pageOf(beat.tryit.page)}</Link>}
+                    </div>
+                  </div>
+  )
+  const resumeBlock = (
+                  <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '12px', textAlign: 'center' }}>
+                    <div style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 800 }}>Pick up where you left off?</div>
+                    <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                      <button onClick={() => { seekTo(savedPos); setPlaying(true) }} style={PRIMARY}>▶ Resume at {fmtTime(savedPos)}</button>
+                      <button onClick={() => { setStarted(true); setPlaying(true) }} style={BTN}>Start from the beginning</button>
+                    </div>
+                  </div>
+  )
   return (
     <div>
       <style>{LESSON_CSS}</style>
@@ -739,11 +838,39 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
             <span aria-hidden="true" className="lp-anim" style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: playing ? 'var(--error)' : 'var(--text-secondary)', animation: playing ? 'lp-blink 1.2s ease-in-out infinite' : undefined }} />
             {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' || phase === 'tryit' ? 'YOUR TURN' : 'PAUSED'}
           </span>
-          <span style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700 }}>Scene {sceneIdx + 1} of {scenes.length}</span>
+          <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700 }}>Scene {sceneIdx + 1} of {scenes.length}</span>
           <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0 }}>{phase === 'done' ? 'Lesson complete' : scene.title}</span>
           {scene.page && phase !== 'done' && <Link href={readHref} style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 800, color: 'var(--purple-text)', textDecoration: 'none', border: '1px solid var(--accent-purple)', borderRadius: '999px', padding: '3px 10px' }}>📖 Chapter {chapter.id} · p.{pageOf(scene.page)}</Link>}
         </div>
 
+        {v2 ? (
+          phase === 'question' || phase === 'tryit' ? (
+            <div style={{ background: SCREEN_BG, padding: '18px 20px', flex: theater ? '1 0 auto' : undefined }} className="m-pad">{phase === 'question' ? questionBlock : tryitBlock}</div>
+          ) : (
+            <div style={{ flex: theater ? '1 0 auto' : undefined, display: 'flex', flexDirection: 'column', justifyContent: 'center', backgroundColor: 'var(--background)' }}>
+              <div style={{ position: 'relative', width: theater ? `min(100%, calc((100dvh - 230px) * ${portrait ? '0.8' : '1.7778'}))` : '100%', margin: '0 auto', aspectRatio: portrait ? '4 / 5' : '16 / 9', background: SCREEN_BG, overflow: 'hidden' }}>
+                <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.45, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />
+                {phase === 'done' || showResume ? (
+                  <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowY: 'auto' }}>{phase === 'done' ? doneBlock : resumeBlock}</div>
+                ) : vis.kind === 'anim' ? (
+                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} />
+                ) : null}
+                {phase === 'beats' && !showResume && beat.pin && (
+                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 66%, transparent)', animation: 'lp-in 0.45s ease-out', zIndex: 4 }}>
+                    <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(beat.pin)} hrefFor={cardHref} big /></div>
+                  </div>
+                )}
+              </div>
+              {ccOn && (
+                <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
+                  {phase === 'beats' && !showResume && beat.say && !vis.hideSubs && (
+                    <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px' }}>{subtitle}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        ) : (
         <div style={{ position: 'relative', background: SCREEN_BG, padding: '18px 20px', flex: theater ? '1 0 auto' : undefined, display: theater ? 'flex' : undefined, flexDirection: 'column', justifyContent: 'center' }} className="m-pad lp-screen">
           <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.5, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />
           {phase === 'beats' && beatIdx === 0 && playing && beatT < 1.2 && !reduced && !scene.noIntro && (
@@ -756,43 +883,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
           <div className="lp-body" style={{ position: 'relative', zIndex: 1 }}>
             <div className="m-stack lp-stage" style={{ display: 'grid', gridTemplateColumns: showTable ? 'minmax(0, 2fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: '14px', alignItems: 'center' }}>
               <div style={{ minWidth: 0 }}>
-                {phase === 'done' ? (
-                  <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
-                    <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
-                    <div style={{ color: 'var(--text-primary)', fontSize: '25px', fontWeight: 800, marginBottom: '14px' }}>Where to go next</div>
-                    <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <Link href={`/study-hub/guide/${cert}/${slug}`} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Read the chapter</Link>
-                      <Link href={quizHref} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Take the chapter quiz</Link>
-                      {firstLab && <Link href={firstLab.href} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Start Lab {firstLab.number}</Link>}
-                    </div>
-                  </div>
-                ) : phase === 'question' ? (
-                  <div style={{ padding: '6px 2px', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--warning)' }} className="m-pad">
-                    <div style={{ color: 'var(--warning)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', margin: '10px 12px' }}>⏸ Pause and answer</div>
-                    <div style={{ padding: '0 12px 12px' }}>
-                      <QuestionRunner key={scene.id} questions={[toAnswerQuestion(scene.question, chapter.title)]} onDone={afterQuestion} label="Question" finishLabel={sceneIdx + 1 < scenes.length ? 'Continue the lesson →' : 'Finish'} />
-                      <button onClick={afterQuestion} style={{ ...BTN, marginTop: '10px', border: 'none', color: 'var(--text-secondary)' }}>Skip this question</button>
-                    </div>
-                  </div>
-                ) : phase === 'tryit' ? (
-                  <div style={{ padding: '12px', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--success)' }} className="m-pad">
-                    <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px' }}>✋ Your turn: try it</div>
-                    {beat.tryit.prompt && <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.5, margin: '0 0 10px' }}>{beat.tryit.prompt}</p>}
-                    <div style={{ minWidth: 0 }}><GuideDiagram name={beat.tryit.diagram} /></div>
-                    <div className="m-col" style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
-                      <button onClick={continueAfterTry} style={PRIMARY}>▶ Continue the video</button>
-                      {beat.tryit.page && <Link href={`/study-hub/guide/${cert}/${slug}?p=${pageOf(beat.tryit.page)}`} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>📖 It&apos;s also on page {pageOf(beat.tryit.page)}</Link>}
-                    </div>
-                  </div>
-                ) : showResume ? (
-                  <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '12px', textAlign: 'center' }}>
-                    <div style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 800 }}>Pick up where you left off?</div>
-                    <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                      <button onClick={() => { seekTo(savedPos); setPlaying(true) }} style={PRIMARY}>▶ Resume at {fmtTime(savedPos)}</button>
-                      <button onClick={() => { setStarted(true); setPlaying(true) }} style={BTN}>Start from the beginning</button>
-                    </div>
-                  </div>
-                ) : vis.kind === 'stage' ? (
+                {phase === 'done' ? doneBlock : phase === 'question' ? questionBlock : phase === 'tryit' ? tryitBlock : showResume ? resumeBlock : vis.kind === 'stage' ? (
                   <>
                     <Stage stage={vis.stage} state={state} animKey={`${sceneIdx}-${beatIdx}-${runId}`} reduced={reduced} maxHeight={theater ? 'calc(100vh - 340px)' : '400px'} />
                     {state.legend && <p style={{ color: 'var(--text-secondary)', fontSize: '13px', textAlign: 'center', margin: '6px 0 0' }}>{state.legend}</p>}
@@ -839,38 +930,45 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
             )}
           </div>
         </div>
-
+        )}
         <div className="m-pad" style={{ padding: '12px 16px 14px', backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
           <SeekBar elapsed={elapsed} total={timeline.total} markers={markers} onSeek={seekTo} />
-          <div className="m-wrap" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => seekTo(elapsed - 10)} aria-label="Back 10 seconds" style={BTN}>↺ 10</button>
-            <button onClick={togglePlay} disabled={phase === 'question' || phase === 'tryit'} style={{ ...PRIMARY, minWidth: '110px', opacity: phase === 'question' || phase === 'tryit' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : elapsed < 0.5 ? '▶ Play' : '▶ Resume'}</button>
+            <button onClick={togglePlay} disabled={phase === 'question' || phase === 'tryit'} style={{ ...PRIMARY, minWidth: '100px', opacity: phase === 'question' || phase === 'tryit' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : elapsed < 0.5 ? '▶ Play' : '▶ Resume'}</button>
             <button onClick={() => seekTo(elapsed + 10)} aria-label="Forward 10 seconds" style={BTN}>10 ↻</button>
-            <button onClick={() => goScene(sceneIdx - 1)} disabled={sceneIdx === 0} aria-label="Previous scene" style={{ ...BTN, opacity: sceneIdx === 0 ? 0.5 : 1 }}>⏮</button>
-            <button onClick={() => goScene(sceneIdx + 1)} disabled={sceneIdx === scenes.length - 1} aria-label="Next scene" style={{ ...BTN, opacity: sceneIdx === scenes.length - 1 ? 0.5 : 1 }}>⏭</button>
-            {(audio || (hasSpeech && !speechBroken)) && <button onClick={() => setVoiceOn(v => !v)} aria-pressed={voiceOn} style={BTN}>{voiceOn ? '🔊 Voice on' : '🔇 Captions only'}</button>}
-            <button onClick={() => setSfxOn(!sfxOn)} aria-pressed={sfxOn} style={BTN}>{sfxOn ? '✨ Effects on' : '✨ Effects off'}</button>
-            {audio && audio.voices.length > 1 && (
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Voice
-                <select value={narrator || ''} onChange={e => { pausedRef.current = null; setNarrator(e.target.value); setBeatT(0); setRunId(r => r + 1) }} style={FIELD}>
-                  {audio.voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
-                </select>
-              </label>
-            )}
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Speed
-              <select value={rate} onChange={e => setRate(Number(e.target.value))} style={FIELD}>
-                {[0.85, 1, 1.15, 1.3, 1.5, 1.75].map(r => <option key={r} value={r}>{r}×</option>)}
-              </select>
-            </label>
-            {speaking && englishVoices.length > 1 && (
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px', minWidth: 0 }}>Voice
-                <select value={voiceName} onChange={e => setVoiceName(e.target.value)} style={{ ...FIELD, width: '200px' }}>
-                  {englishVoices.map(v => <option key={v.name} value={v.name}>{v.name}</option>)}
-                </select>
-              </label>
-            )}
-            <button onClick={toggleTheater} aria-pressed={theater} style={BTN}>{theater ? '✕ Exit full screen' : '⛶ Full screen'}</button>
+            <button className="m-hide" onClick={() => goScene(sceneIdx - 1)} disabled={sceneIdx === 0} aria-label="Previous scene" style={{ ...BTN, opacity: sceneIdx === 0 ? 0.5 : 1 }}>⏮</button>
+            <button className="m-hide" onClick={() => goScene(sceneIdx + 1)} disabled={sceneIdx === scenes.length - 1} aria-label="Next scene" style={{ ...BTN, opacity: sceneIdx === scenes.length - 1 ? 0.5 : 1 }}>⏭</button>
+            <span style={{ flex: 1 }} />
+            {v2 && <button onClick={() => setCcOn(!ccOn)} aria-pressed={ccOn} aria-label="Subtitles" title="Subtitles" style={{ ...BTN, fontWeight: 800, color: ccOn ? 'var(--text-primary)' : 'var(--text-secondary)', borderColor: ccOn ? 'var(--text-primary)' : 'var(--border)' }}>CC</button>}
+            <button onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen} aria-controls="lp-settings" aria-label="Settings" title="Settings" style={BTN}>⚙</button>
+            <button onClick={toggleTheater} aria-pressed={theater} aria-label={theater ? 'Exit full screen' : 'Full screen'} title={theater ? 'Exit full screen' : 'Full screen'} style={BTN}>{theater ? '✕' : '⛶'}</button>
           </div>
+          {menuOpen && (
+            <div id="lp-settings" className="m-col" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginTop: '10px', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--background)' }}>
+              {(audio || (hasSpeech && !speechBroken)) && <button onClick={() => setVoiceOn(v => !v)} aria-pressed={voiceOn} style={BTN}>{voiceOn ? '🔊 Voice on' : '🔇 Captions only'}</button>}
+              {audio && audio.voices.length > 1 && (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Narrator
+                  <select value={narrator || ''} onChange={e => { pausedRef.current = null; setNarrator(e.target.value); setBeatT(0); setRunId(r => r + 1) }} style={FIELD}>
+                    {audio.voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
+                  </select>
+                </label>
+              )}
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Speed
+                <select value={rate} onChange={e => setRate(Number(e.target.value))} style={FIELD}>
+                  {[0.85, 1, 1.15, 1.3, 1.5, 1.75].map(r => <option key={r} value={r}>{r}×</option>)}
+                </select>
+              </label>
+              <button onClick={() => setSfxOn(!sfxOn)} aria-pressed={sfxOn} style={BTN}>{sfxOn ? '✨ Sound effects on' : '✨ Sound effects off'}</button>
+              {speaking && englishVoices.length > 1 && (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px', minWidth: 0 }}>Voice
+                  <select value={voiceName} onChange={e => setVoiceName(e.target.value)} style={{ ...FIELD, width: '200px' }}>
+                    {englishVoices.map(v => <option key={v.name} value={v.name}>{v.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
           <p className="lp-note" style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '10px 0 0' }}>Tip: click the bar to jump. Keys: space = play/pause, ←/→ = 5 seconds, J/L = 10 seconds.{!audio && (!hasSpeech || speechBroken) ? ' Your browser isn’t speaking aloud here, so the lesson plays as captions.' : ''}</p>
         </div>
       </div>
@@ -905,7 +1003,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
               return (
                 <button key={bi} onClick={() => seekTo(sg.start)} style={{ display: 'flex', gap: '10px', width: '100%', textAlign: 'left', background: cur ? 'var(--background)' : 'transparent', border: 'none', borderRadius: '6px', padding: '4px 6px', cursor: 'pointer', color: cur ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6 }}>
                   <span style={{ minWidth: '44px', fontVariantNumeric: 'tabular-nums', color: 'var(--purple-text)' }}>{fmtTime(sg.start)}</span>
-                  <span>{b.say}</span>
+                  <span style={b.say ? undefined : { fontStyle: 'italic' }}>{b.say || `📌 ${b.pin?.text || ''}`}</span>
                 </button>
               )
             })}

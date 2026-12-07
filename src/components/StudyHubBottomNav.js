@@ -16,6 +16,7 @@ export default function StudyHubBottomNav() {
   const [leaveTarget, setLeaveTarget] = useState(null)
   const closeLeave = useCallback(() => setLeaveTarget(null), [])
   useEscapeKey(leaveTarget ? closeLeave : null)
+  if (pathname?.endsWith('/lesson')) return null
 
   function handleClick(e, href) {
     if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('testInProgress')) {

@@ -1029,6 +1029,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
       - **Audio hosting:** move the lesson mp3s from public/ to a public Supabase Storage bucket (~7.6 MB per lesson × 25). The user approved this.
       - **2.2 pilot:** retrofit it to the new template after the player upgrade.
       - **Build order:** (1) player upgrade, (2) 1.1 for user approval, (3) the rest in chapter order.
+      - **Template v2 (Phase 201, after the user's "too much pops up at once" feedback and two reviewer passes):** every scene gets one purpose-built animation in LessonAnims.js (not notes or cards); at most one main thing moving at a time; nothing appears before it's spoken (word cues); one-phrase subtitles; exam/page/lab cards only as silent end-of-scene pins; Dana's questions as a speech bubble set up by the narrator; sound effects only for physical events; the same motion vocabulary in every chapter (header slides in from the left and clicks on, trailer from the right, failure = red + shake + buzz). **Keep running the reviewer pair (motion designer + first-time 30s/40s learner) on frame captures after every round of changes (user, 2026-12-07); ask the user before adding more reviewers.**
     - Lessons for the other 24 chapters (every chapter except the 2.2 pilot: 1.1–2.1 and 2.3–5.5), each an original listening script + animation data + SME and beginner-listener review (about 2 hours per chapter).
     - Recorded narration (Phase 185) for every new lesson: run scripts/lesson-audio/generate.py with heart,michael and register the audio module in lessons.js. Audio is ~7.6 MB per lesson (both voices) in public/; if the repo grows too heavy, move the mp3s to a public Supabase Storage bucket and point `base` at it.
     - Optional MP4 export of a lesson (same script + rendered frames + the Kokoro audio we already record, stitched with ffmpeg): no paid voice needed any more; still needs a hosting decision (Supabase Storage or unlisted YouTube).
@@ -3526,6 +3527,43 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 201 — Video lessons v2: animation engine + rebuilt 1.1 preview (after two reviewer passes)
+- **Request:** the user liked the direction of the 1.1 preview but found it "a little confusing because there can be a lot pop up on the screen all at one time". They asked for a reviewer to watch it and recommend animation changes: where a topic needs a specific, more detailed animation "rather than just the notes", so it looks good, entertains and makes sense. The user said yes to all the recommendations, asked for the reviewers to check again after each round ("we can keep checking as we go"), and said more reviewers are fine if we talk about it first.
+- **Review round 1:** two reviewers looked at 66 frames with the exact narration:
+  - an explainer-video motion designer;
+  - a 38-year-old first-time learner.
+  - They agreed on four causes:
+    1. Three text channels change at once (stage labels + card + a 2–4 line caption), and the cards mostly repeat the narration.
+    2. Cards sat in the page flow, so the player jumped between 659 and 901 px tall.
+    3. Visuals appeared before they were spoken (✕ on the link before "something broke", all vendor links crossed out at "rewind").
+    4. The key ideas were notes, not motion: the nesting metaphor, vendor lock-in, swapping layer 1, encapsulation, and MAC-changes-per-hop.
+- **Built:**
+  - `src/components/guide/LessonAnims.js`: a time-based animation engine.
+    - Frames are a pure function of (beat, seconds into it) driven by the playback clock.
+    - Word cues come from the recorded word timings.
+    - Landscape and portrait layouts.
+    - Shared drawings.
+    - 8 scene animations.
+  - LessonPlayer `version: 2` mode:
+    - fixed 16:9 / 4:5 frame;
+    - one-phrase subtitles with a CC toggle;
+    - silent end-of-scene pins for exam/page/lab cards;
+    - lower-third scene titles;
+    - cue-timed sound effects (new click, thud, freeze, tick);
+    - ⚙ settings menu;
+    - correct frame and subtitle when paused after a seek.
+  - The Study bottom nav is hidden on lesson pages.
+  - Seek-bar pointer capture is guarded.
+  - The generator skips silent beats and says DEC as "Deck".
+- **1.1 preview rewritten:** 8 scenes, about 6 minutes, re-recorded in both voices.
+  - The roadmap is cut to a ~12 s ladder.
+  - History has 2 dates, no unspoken labels, and no longer suggests OSI connected the vendors.
+  - New narration:
+    - "layers five and six mostly ride along";
+    - "encapsulation" is said before it's shown;
+    - a new hop scene shows the frame re-addressed at the router.
+- 
 
 ### Phase 200 — Video lesson player upgrade + chapter 1.1 preview
 - **Request:** start the chapter videos from 1.1. They should be detailed, consistent, entertaining and conversational ("not company training"), with history and detail, references back to the chapter pages and Packet Tracer labs, and YouTube-style seeking. The user chose: one longer video per chapter, sound effects with a mute toggle, light humour, the audio move to Supabase Storage, and no second voice; the narrator sets up questions on screen instead. Try-it pauses: yes. A 3–4 minute sample first for approval.

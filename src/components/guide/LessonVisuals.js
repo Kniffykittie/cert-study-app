@@ -148,7 +148,7 @@ const CARD_STYLE = {
 }
 
 // Overlay cards that point back to the chapter and labs, flag exam traps, and set up questions.
-export function BeatCard({ card, hrefFor }) {
+export function BeatCard({ card, hrefFor, big }) {
   const s = CARD_STYLE[card.type] || CARD_STYLE.page
   const href = hrefFor(card)
   const body = (
@@ -158,12 +158,12 @@ export function BeatCard({ card, hrefFor }) {
         <span style={{ display: 'block', color: s.c === 'var(--accent-purple)' ? 'var(--purple-text)' : s.c, fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px' }}>{card.label || s.label}</span>
         {card.type === 'term'
           ? <span style={{ display: 'block' }}><span style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 900 }}>{card.term}</span>{card.text && <span style={{ color: 'var(--text-secondary)', fontSize: '16px' }}> — {card.text}</span>}</span>
-          : <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: card.type === 'ask' ? '20px' : '16px', fontWeight: card.type === 'ask' ? 800 : 600, lineHeight: 1.4 }}>{card.text}</span>}
+          : <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: card.type === 'ask' || big ? '19px' : '16px', fontWeight: card.type === 'ask' ? 800 : 600, lineHeight: 1.4 }}>{card.text}</span>}
       </span>
       {href && <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 800 }}>→</span>}
     </>
   )
-  const style = { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px', borderRadius: '12px', border: `1px solid ${s.c}`, borderLeft: `5px solid ${s.c}`, backgroundColor: tint(s.c, 16), textDecoration: 'none', animation: 'lp-card 0.5s cubic-bezier(.2,.8,.2,1)' }
+  const style = { display: 'flex', alignItems: 'center', gap: '12px', padding: big ? '16px 18px' : '10px 14px', borderRadius: '12px', border: `1px solid ${s.c}`, borderLeft: `5px solid ${s.c}`, backgroundColor: tint(s.c, 16), textDecoration: 'none', animation: 'lp-card 0.5s cubic-bezier(.2,.8,.2,1)' }
   return href
     ? <Link href={href} className="lp-anim" style={style}>{body}</Link>
     : <div className="lp-anim" style={style}>{body}</div>
@@ -179,7 +179,8 @@ function audioCtx() {
   return ctx
 }
 
-// Small synthesized effects (no audio files): a soft whoosh for moving data, a pop for cards, a low buzz for failures.
+// Small synthesized effects (no audio files): whoosh = data moving, pop = something appears, click = a header locks on,
+// thud = something heavy lands, tick = a small step, freeze = the picture stops, buzz = a failure.
 export function playSfx(kind, volume = 0.18) {
   const ac = audioCtx()
   if (!ac) return
@@ -201,6 +202,24 @@ export function playSfx(kind, volume = 0.18) {
     o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(990, t + 0.08)
     out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(volume * 0.6, t + 0.01); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
     o.connect(out); o.start(t); o.stop(t + 0.18)
+  } else if (kind === 'click' || kind === 'tick') {
+    const o = ac.createOscillator(); o.type = kind === 'click' ? 'square' : 'sine'
+    o.frequency.setValueAtTime(kind === 'click' ? 1500 : 2400, t)
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3200
+    const v = kind === 'click' ? volume * 0.45 : volume * 0.3
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(v, t + 0.004); out.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'click' ? 0.05 : 0.035))
+    o.connect(f); f.connect(out); o.start(t); o.stop(t + 0.07)
+  } else if (kind === 'thud') {
+    const o = ac.createOscillator(); o.type = 'sine'
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.25)
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(volume * 1.3, t + 0.01); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.32)
+    o.connect(out); o.start(t); o.stop(t + 0.34)
+  } else if (kind === 'freeze') {
+    const o = ac.createOscillator(); o.type = 'sawtooth'
+    o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.42)
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1200
+    out.gain.setValueAtTime(volume * 0.35, t); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.45)
+    o.connect(f); f.connect(out); o.start(t); o.stop(t + 0.46)
   } else if (kind === 'buzz') {
     const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = 110
     const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600
@@ -224,7 +243,7 @@ export function SeekBar({ elapsed, total, markers, onSeek }) {
   }
   const onPointerDown = e => {
     const el = e.currentTarget
-    el.setPointerCapture?.(e.pointerId)
+    try { el.setPointerCapture?.(e.pointerId) } catch {}
     onSeek(fromEvent(e, el))
     const move = ev => onSeek(fromEvent(ev, el))
     const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up) }

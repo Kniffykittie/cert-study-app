@@ -26,7 +26,7 @@ SPOKEN = [
     (r'\bVLANs\b', 'vee-lans'), (r'\bVLAN\b', 'vee-lan'),
     (r'\bBPDUs\b', "B P D U's"), (r'\bB P D Us\b', "B P D U's"),
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
-    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'),
+    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
@@ -123,6 +123,8 @@ def main():
         beats = {}
         for scene in lesson['scenes']:
             for bi, beat in enumerate(scene['beats']):
+                if not beat.get('say'):
+                    continue
                 key = f"{scene['id']}-{bi}"
                 audio, starts, dur = record_beat(v, beat['say'], name)
                 with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
