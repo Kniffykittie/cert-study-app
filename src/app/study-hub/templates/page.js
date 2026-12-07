@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client'
 import { objectivesFor } from '@/data/examObjectives'
 import { EXAM_VERSIONS, domainKeys, sourceTopics, weightOf, getVersion } from '@/data/examVersions'
 import { useExamVersions } from '@/lib/useExamVersions'
+import { fetchAll } from '@/lib/fetchAll'
 
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
 
@@ -55,9 +56,10 @@ export default function TemplatesPage() {
 
   async function loadCounts() {
     const supabase = createClient()
-    const { data } = await supabase
+    const { data } = await fetchAll(() => supabase
       .from('question_templates')
       .select('cert, domain, difficulty, is_retired, question_type, sub_objective')
+      .order('id'))
     const c = {}
     const tc = {}
     const sc = {}

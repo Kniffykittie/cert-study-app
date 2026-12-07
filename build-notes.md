@@ -3507,6 +3507,25 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 199 — Paginate question_templates reads (the bank passed 1,000 rows)
+- **Problem:** after the Phase 198 sync, the user's Templates screenshot showed Network+ 1.0 at 350 when the database holds 429 active questions there. PostgREST caps every response at 1,000 rows, and `question_templates` now has about 1,700, so any read covering the whole table or a whole cert came back cut short. The worst case was the Network+ **easy** pool in `generate-questions`, about 1,100 rows: tests could only ever draw from the first 1,000.
+- **Fix:** new `src/lib/fetchAll.js` keeps requesting 1,000-row pages, ordered by id, until a short page comes back. It's now used by:
+  - the Templates page coverage counts;
+  - the premade-templates browse page;
+  - the `generate-questions` pool;
+  - the `generate-templates` existing-template dedup;
+  - the `flag-question` replacement pool.
+- **Generator prompt:** the "existing templates to avoid" hint is now capped at 120 stems (same difficulty first), because one domain can hold 400+ imported guide questions. Server-side Jaccard dedup still checks every existing template.
+- **Sync result (as run by the user):** Network+ active by domain, guide + generated:
+  - 1.0: 395 + 34
+  - 2.0: 202 + 33
+  - 3.0: 236 + 32
+  - 4.0: 142 + 31
+  - 5.0: 256 + 34
+  - Medium is now 190 from the guide + 35 generated. Hard is still thin (14 guide + 49 generated), especially in domains 1–4.
+- **Not changed:** `premade-templates/page.js` has 3 older react-hooks lint errors (load/checkOwner used before they're declared, setState in an effect). Left as they were; worth a cleanup.
+- **To test:** reload Templates. Network+ 1.0 should read about 429 (2.0 about 235, 3.0 about 268, 4.0 about 173, 5.0 about 290). Run a Network+ Easy practice test a few times; questions should come from every chapter.
+
 ### Phase 198 — Network+ study-guide questions in Take a Test, sorted by difficulty
 - **Request:** "do we add those questions to easy mode? and make sure medium is still on exam difficulty?" then "yes go ahead with that sorting".
 - **Grading:** all 1,252 guide questions were extracted. Six graders checked every item stood on its own without the chapter, and graded each chapter-quiz item against the generator's own rubric (`generate-templates` DIFFICULTY_GUIDE: medium = THE real exam level; hard = medium + a distractor that's correct in another context). Pretests and page checks stay easy. Result: 1,041 easy, 191 medium, 14 hard. 23 stems were rewritten so they don't lean on the chapter ("this page", Lab names), and 6 items were dropped (they only make sense inside the chapter). The grades live in `src/data/guides/network-plus/bank.js` (`BANK[ref] = { d: 'M'|'H', stem?, drop? }`; anything not listed is easy).

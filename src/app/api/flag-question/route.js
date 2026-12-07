@@ -9,6 +9,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { fillTemplate } from '@/lib/fillTemplate'
+import { fetchAll } from '@/lib/fetchAll'
 
 const VALID_FEEDBACK_TYPES = ['wrong_answer', 'unclear', 'outdated', 'duplicate', 'other']
 const VALID_CERTS = ['ccna', 'network-plus', 'security-plus']
@@ -43,16 +44,17 @@ export async function POST(req) {
     }
 
     // Pull a replacement from the template pool
-    let query = supabase
-      .from('question_templates')
-      .select('*')
-      .eq('cert', cert)
-      .eq('difficulty', difficulty)
-      .eq('is_retired', false)
-
-    if (domain) query = query.eq('domain', domain)
-
-    const { data: pool } = await query
+    const { data: pool } = await fetchAll(() => {
+      let query = supabase
+        .from('question_templates')
+        .select('*')
+        .eq('cert', cert)
+        .eq('difficulty', difficulty)
+        .eq('is_retired', false)
+        .order('id')
+      if (domain) query = query.eq('domain', domain)
+      return query
+    })
     const available = (pool ?? []).filter(t =>
       !exclude_template_ids.includes(t.id) &&
       t.id !== question_snapshot.template_id

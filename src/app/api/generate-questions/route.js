@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { fillTemplate } from '@/lib/fillTemplate'
 import { EXAM_VERSIONS, getDomains, resolveVersionId, mapTopic, sourceTopics, aggregateTopicRows, domainKey } from '@/data/examVersions'
+import { fetchAll } from '@/lib/fetchAll'
 
 // Build weighted domain list: given selected domains and total count,
 // return array of { domain, count } respecting official weight ratios
@@ -74,17 +75,20 @@ export async function POST(request) {
   // Templates are stored under whichever blueprint they were written for; pull every alias
   const domainNames = [...new Set(activeDomains.flatMap(d => sourceTopics(cert, versionId, domainKey(d))))]
 
-  let poolQuery = supabase
-    .from('question_templates')
-    .select('*')
-    .eq('cert', cert)
-    .eq('is_retired', false)
-    .in('domain', domainNames)
-  // Real Exam passes a difficulty blend (medium+hard); everything else a single difficulty
-  poolQuery = Array.isArray(difficulties) && difficulties.length
-    ? poolQuery.in('difficulty', difficulties)
-    : poolQuery.eq('difficulty', difficulty)
-  const { data: poolTemplates } = await poolQuery
+  const buildPool = () => {
+    const q = supabase
+      .from('question_templates')
+      .select('*')
+      .eq('cert', cert)
+      .eq('is_retired', false)
+      .in('domain', domainNames)
+      .order('id')
+    // Real Exam passes a difficulty blend (medium+hard); everything else a single difficulty
+    return Array.isArray(difficulties) && difficulties.length
+      ? q.in('difficulty', difficulties)
+      : q.eq('difficulty', difficulty)
+  }
+  const { data: poolTemplates } = await fetchAll(buildPool)
 
   // Normalise each template's domain to the selected version so distribution + recorded topics line up
   const pool = (poolTemplates ?? [])

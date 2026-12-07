@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 import { objectivesFor } from '@/data/examObjectives'
 import { versionOfDomain, sourceTopics, getVersion } from '@/data/examVersions'
+import { fetchAll } from '@/lib/fetchAll'
 
 const client = new Anthropic()
 
@@ -20,6 +21,7 @@ function jaccard(a, b) {
   return inter / new Set([...a, ...b]).size
 }
 const DUP_THRESHOLD = 0.55
+const PROMPT_HINT_MAX = 120
 
 // concrete instance of a template (first variable set) for fact-checking
 function fillFirst(t) {
@@ -80,14 +82,17 @@ export async function POST(req) {
     }
 
     // Fetch existing templates for this domain (ALL difficulties) — for the prompt hint AND server-side dedup
-    const { data: existing } = await supabase
+    const { data: existing } = await fetchAll(() => supabase
       .from('question_templates')
-      .select('question_template, sub_objective')
+      .select('question_template, sub_objective, difficulty')
       .eq('cert', cert)
       .in('domain', domainAliases)
       .eq('is_retired', false)
+      .order('id'))
 
-    const existingList = (existing ?? []).map((t, i) => `${i + 1}. ${t.question_template}`)
+    // The prompt hint is capped (a domain can hold hundreds of imported guide questions); dedup below still checks every one
+    const promptHint = [...(existing ?? [])].sort((a, b) => (b.difficulty === difficulty) - (a.difficulty === difficulty)).slice(0, PROMPT_HINT_MAX)
+    const existingList = promptHint.map((t, i) => `${i + 1}. ${t.question_template}`)
     const existingTokens = (existing ?? []).map(t => tokenize(t.question_template))
 
     // Sub-objective coverage: steer generation toward UNCOVERED objectives (fixes the "brand new question" gap)

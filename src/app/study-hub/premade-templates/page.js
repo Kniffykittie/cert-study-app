@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { fetchAll } from '@/lib/fetchAll'
 
 const CERT_LABELS = { ccna: 'CCNA', 'network-plus': 'Network+', 'security-plus': 'Security+' }
 const CERT_COLORS = { ccna: 'var(--accent-blue)', 'network-plus': 'var(--accent-green, #00c896)', 'security-plus': 'var(--error)' }
@@ -74,12 +75,13 @@ export default function PremadeTemplatesPage() {
 
   async function load() {
     const supabase = createClient()
-    const { data } = await supabase
+    const { data } = await fetchAll(() => supabase
       .from('question_templates')
       .select('*')
       .order('cert')
       .order('domain')
       .order('created_at', { ascending: false })
+      .order('id'))
     setTemplates(data ?? [])
     setLoading(false)
   }
