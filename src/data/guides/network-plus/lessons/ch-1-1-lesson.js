@@ -11,7 +11,10 @@
 //   A pin with no `say` falls back to a silent card held for pinSeconds; don't write new ones.
 // - A question from Dana is set up by the narrator and shown as Dana's speech bubble inside the animation.
 // - Subtitles show one short phrase at a time; the full transcript sits under the player.
-// - Sound effects only for physical events: beat.sfx = [[kind, cueKey]] with kind whoosh | click | thud | freeze | tick | pop | buzz.
+// - Sound effects only for physical events and payoffs: beat.sfx = [[kind, cueKey, delaySeconds?]] with kind whoosh | click |
+//   thud | freeze | tick | pop | buzz | chime (chime = a payoff landing, e.g. a ✓).
+// - Scene entry: fade-through by default; visual.enter 'cut' when the scene opens on the same picture; 'match' when it opens
+//   on the previous scene's hero object exactly where it ended (the X-ray opens on the wrap scene's finished frame).
 // - beat.cues = { key: 'word' | 'word#2' (2nd time it's spoken) | seconds }. The scene's animation reads those keys.
 // Narration rules: spell numbers as spoken, say "switch one" not SW1, never name colours (themes change them), explain a
 // label before it appears, one idea per beat, and say a term out loud before it appears on screen.
@@ -156,7 +159,7 @@ const LESSON_1_1 = {
         {
           say: 'Because each layer does one job, and doesn\'t care how the others do theirs. Your browser works the same over Wi-Fi, copper, or fiber. Swap the bottom layer, and the top never notices.',
           cues: { job: 'job', wifi: 'wifi', cu2: 'copper', fi: 'fiber', calm: 'notices' },
-          sfx: [['tick', 'wifi'], ['tick', 'cu2'], ['tick', 'fi']],
+          sfx: [['tick', 'wifi'], ['tick', 'cu2'], ['tick', 'fi'], ['chime', 'calm', 0.15]],
         },
         {
           say: 'Layers five and six mostly ride along quietly. The ones you\'ll lean on most are one through four, plus seven.',
@@ -223,7 +226,7 @@ const LESSON_1_1 = {
       id: 'xray',
       title: 'X-ray: inside one frame',
       page: 'l2',
-      visual: { kind: 'anim', name: 'frame-xray' },
+      visual: { kind: 'anim', name: 'frame-xray', enter: 'match' },
       beats: [
         {
           say: 'Now let\'s freeze one of those frames on the cable between the front desk PC and the switch, and look inside it.',
@@ -274,7 +277,7 @@ const LESSON_1_1 = {
         {
           say: 'At the router, the old Ethernet header comes off, and a brand new one goes on, addressed to the server.',
           cues: { off: 'off', on: 'new' },
-          sfx: [['tick', 'off'], ['click', 'on']],
+          sfx: [['tick', 'off'], ['click', 'on'], ['pop', 'on', 0.35]],
         },
         {
           say: 'Then the frame makes its last hop. Hardware addresses change at every hop. The IP addresses normally stay the same, from end to end.',
@@ -323,7 +326,7 @@ const LESSON_1_1 = {
         {
           say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the browser.',
           cues: { plug: 'plug', light: 'light', thru: 'through', f: 'frame', p: 'packet', s: 'segment' },
-          sfx: [['click', 'plug'], ['whoosh', 'thru']],
+          sfx: [['click', 'plug'], ['whoosh', 'thru'], ['chime', 'thru', 3.75]],
         },
         {
           say: 'Ticket closed, in about two minutes, because you knew where to look.',

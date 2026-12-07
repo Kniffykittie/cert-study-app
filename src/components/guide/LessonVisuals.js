@@ -214,6 +214,15 @@ export function playSfx(kind, volume = 0.18) {
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.25)
     out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(volume * 1.3, t + 0.01); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.32)
     o.connect(out); o.start(t); o.stop(t + 0.34)
+  } else if (kind === 'chime') {
+    // payoff: two quick rising notes
+    ;[[880, 0], [1320, 0.09]].forEach(([f, d]) => {
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f
+      const g = ac.createGain(); g.connect(out)
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(volume * 0.5, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.28)
+      o.connect(g); o.start(t + d); o.stop(t + d + 0.3)
+    })
+    out.gain.value = 1
   } else if (kind === 'freeze') {
     const o = ac.createOscillator(); o.type = 'sawtooth'
     o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.42)

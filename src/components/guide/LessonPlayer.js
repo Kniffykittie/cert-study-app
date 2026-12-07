@@ -577,8 +577,9 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     if (v2) {
       if (!Array.isArray(beat.sfx)) return
       const from = beatT
-      beat.sfx.forEach(([kind, key]) => {
-        const ct = cueTime(scene, animCues, beatIdx, key)
+      beat.sfx.forEach(([kind, key, delay = 0]) => {
+        const c0 = cueTime(scene, animCues, beatIdx, key)
+        const ct = c0 == null ? null : c0 + delay
         if (ct == null || ct < from - 0.05) return
         timers.push(setTimeout(() => playSfx(kind), Math.max(0, ((ct - from) / rate) * 1000)))
       })
@@ -867,7 +868,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
           ) : (
             <div style={{ flex: theater ? '1 0 auto' : undefined, display: 'flex', flexDirection: 'column', justifyContent: 'center', backgroundColor: 'var(--background)' }}>
               <div style={{ position: 'relative', width: theater ? `min(100%, calc((100dvh - 230px) * ${portrait ? '0.8' : '1.7778'}))` : '100%', margin: '0 auto', aspectRatio: portrait ? '4 / 5' : '16 / 9', background: SCREEN_BG, overflow: 'hidden' }}>
-                <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.45, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />
+                {(phase === 'done' || showResume || vis.kind !== 'anim') && <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.45, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />}
                 {phase === 'done' || showResume ? (
                   <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowY: 'auto' }}>{phase === 'done' ? doneBlock : resumeBlock}</div>
                 ) : vis.kind === 'anim' ? (
