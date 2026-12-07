@@ -55,6 +55,7 @@ const LESSON_1_1 = {
           say: 'Is it the cable? The switch? The server? Somewhere in those layers of wrapping, something broke.',
           cues: { q1: 'cable', q2: 'switch', q3: 'server', broke: 'broke' },
           sfx: [['pop', 'q1'], ['pop', 'q2'], ['pop', 'q3']],
+          predict: { id: 'ticket-guess', q: 'Your first day. Where would you look first?', options: ['The cable', 'The switch', 'The server'], answer: null, reveal: 'Hold on to that guess. We\'ll check it at the end of the video.' },
         },
         { say: 'By the end of this video, you\'ll know exactly where to look, and more importantly, why. Let\'s go.', cues: { look: 'look', wrapup: 'go' }, sfx: [['whoosh', 'wrapup']] },
       ],
@@ -96,6 +97,7 @@ const LESSON_1_1 = {
     {
       id: 'history',
       title: 'Why layers? The vendor islands',
+      short: 'Why layers?',
       page: 'why',
       visual: { kind: 'anim', name: 'vendor-islands' },
       beats: [
@@ -143,6 +145,7 @@ const LESSON_1_1 = {
         {
           say: 'So what is the model? Seven layers, numbered from the bottom up: physical, data link, network, transport, session, presentation, and application.',
           cues: { build: 'numbered', n1: 'physical', n2: 'data', n3: 'network', n4: 'transport', n5: 'session', n6: 'presentation', n7: 'application' },
+          predict: { id: 'cable-layer', q: 'A copper network cable. Which layer is it?', options: ['Layer 1', 'Layer 2', 'Layer 3', 'Layer 7'], answer: 0, reveal: 'Layer 1, physical: the cables, light, and radio that carry the bits.' },
         },
         {
           say: 'Layer one is the physical stuff: copper, light, and radio waves.',
@@ -205,8 +208,13 @@ const LESSON_1_1 = {
           cues: { idea: 'idea', addr: 'addresses', sig: 'signal' },
         },
         {
-          say: 'That makes a hub a layer one device. A hub takes whatever comes in on one port and repeats it out of every other port, to everyone.',
-          cues: { hub: 'hub', comes: 'comes', rep: 'repeats', every: 'everyone' },
+          say: 'That makes a hub a layer one device. Picture PC A sending some data to PC B, through a hub.',
+          cues: { hub: 'hub', send: 'sending' },
+          predict: { id: 'hub', multi: true, q: 'PC A sends data to PC B through the hub. Which PCs receive it?', options: ['PC B', 'PC C', 'PC D'], answer: [0, 1, 2], reveal: 'All three. A hub can\'t read addresses, so it repeats everything out of every other port.' },
+        },
+        {
+          say: 'A hub takes whatever comes in on one port, and repeats it out of every other port, to everyone.',
+          cues: { comes: 'comes', rep: 'repeats', every: 'everyone' },
           sfx: [['whoosh', 'rep']],
         },
         {
@@ -223,6 +231,7 @@ const LESSON_1_1 = {
     {
       id: 'layer2',
       title: 'Layer 2: frames and MAC addresses',
+      short: 'Layer 2: frames',
       page: 'l2',
       visual: { kind: 'anim', name: 'frame-anatomy' },
       beats: [
@@ -236,19 +245,34 @@ const LESSON_1_1 = {
           cues: { going: 'going', came: 'came', mac: 'mac', card: 'card', fac: 'factory' },
         },
         {
-          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. The first half usually identifies the company that made the card. The second half is a number that company gives that one card.',
-          cues: { bits48: 'fortyeight', twelve: 'twelve', first: 'first', made: 'made', second: 'second', one: 'one' },
+          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. Hexadecimal counts zero to nine, then A to F, so one digit stands for four bits.',
+          cues: { bits48: 'fortyeight', twelve: 'twelve', hex: 'hexadecimal#2', af: 'f', four: 'four' },
+        },
+        {
+          say: 'The first half usually identifies the company that made the card. The second half is a number that company gives that one card.',
+          cues: { first: 'first', made: 'made', second: 'second', one: 'one' },
           sfx: [['tick', 'first'], ['tick', 'second']],
         },
         {
-          say: 'One special address, all F\'s, means everyone. That\'s a broadcast. Every device on the local network has to stop and read it.',
-          cues: { allf: 'fs', every: 'everyone', bc: 'broadcast', read: 'read' },
-          sfx: [['whoosh', 'bc']],
+          say: 'One special address, all F\'s, means everyone. That\'s a broadcast.',
+          cues: { allf: 'fs', every: 'everyone', bc: 'broadcast' },
+          predict: { id: 'bcast', q: 'A frame is sent to the broadcast address, all F\'s. Who has to read it?', options: ['Only the switch', 'Only the records server', 'Every device on the local network'], answer: 2, reveal: 'Every device on the local network.' },
         },
         {
-          say: 'And the check at the end, the frame check sequence, is a math fingerprint of the whole frame. If even one bit gets damaged on the way, the fingerprint won\'t match, and the receiver quietly throws the frame away.',
-          cues: { fcs: 'sequence', fp: 'fingerprint', dmg: 'damaged', nomatch: 'match', drop: 'throws' },
-          sfx: [['buzz', 'nomatch'], ['thud', 'drop']],
+          say: 'Every device on the local network has to stop and read it.',
+          cues: { read: 'read' },
+          sfx: [['whoosh', 'read']],
+        },
+        {
+          say: 'And the check at the end, the frame check sequence, is a math fingerprint of the whole frame. The sender works it out before the frame leaves.',
+          cues: { fcs: 'sequence', fp: 'fingerprint', leaves: 'leaves' },
+          sfx: [['whoosh', 'leaves'], ['buzz', 'leaves', 1.5]],
+          predict: { id: 'fcs', q: 'On the way, one bit gets damaged. What does the receiver do?', options: ['Fixes the bit', 'Throws the frame away', 'Passes it on anyway'], answer: 1, reveal: 'It throws the frame away. Ethernet doesn\'t repair frames; a higher layer can ask for the data again.' },
+        },
+        {
+          say: 'The receiver works out the fingerprint again. One damaged bit, and it won\'t match, so the frame gets quietly thrown away.',
+          cues: { again: 'again', nomatch: 'match', drop: 'thrown' },
+          sfx: [['buzz', 'nomatch'], ['thud', 'drop', 0.6]],
         },
         {
           say: 'Want to go deeper? MAC addresses up close is on page five of this chapter. It shows how the forty-eight bits are built, and who hands them out.',
@@ -269,6 +293,7 @@ const LESSON_1_1 = {
         {
           say: 'But a brand new switch doesn\'t know where anyone is. Its MAC address table starts out empty.',
           cues: { table: 'table', empty: 'empty' },
+          predict: { id: 'flood', multi: true, q: 'The table is empty. PC A sends a frame to PC B. Which PCs get it?', options: ['PC B', 'PC C', 'PC D'], answer: [0, 1, 2], reveal: 'All three, for now. The switch doesn\'t know where B is yet, so it floods the frame. Watch what it learns.' },
         },
         {
           say: 'So it learns by listening. When PC A sends a frame, the switch writes down the source address: A lives on port one.',
@@ -276,13 +301,19 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'send'], ['click', 'note']],
         },
         {
-          say: 'It doesn\'t know where B is yet, so it floods the frame out of every other port. When B answers, the switch learns B\'s port too, and sends the answer only to A.',
-          cues: { flood: 'floods', ans: 'answers', learnB: 'learns', onlyA: 'only' },
+          say: 'It doesn\'t know where B is yet, so it floods the frame out of every other port. When B answers, the switch learns B\'s port too.',
+          cues: { flood: 'floods', ans: 'answers', learnB: 'learns' },
           sfx: [['whoosh', 'flood'], ['click', 'learnB']],
+          predict: { id: 'learned', multi: true, q: 'Now B\'s answer goes back to A. Which PCs get it?', options: ['PC A', 'PC C', 'PC D'], answer: [0], reveal: 'Only PC A. The switch already learned that A lives on port one.' },
         },
         {
-          say: 'From then on, A and B talk privately, port to port. That table is the whole reason a switch beats a hub.',
-          cues: { priv: 'privately', beats: 'beats' },
+          say: 'So the answer goes only to A. From then on, A and B talk privately, port to port.',
+          cues: { onlyA: 'only', priv: 'privately' },
+          sfx: [['whoosh', 'onlyA']],
+        },
+        {
+          say: 'That table is the whole reason a switch beats a hub.',
+          cues: { beats: 'beats' },
           sfx: [['chime', 'beats', 0.3]],
         },
         {
@@ -294,11 +325,20 @@ const LESSON_1_1 = {
     {
       id: 'arp',
       title: 'ARP: from an IP address to a MAC address',
+      short: 'ARP',
       page: 'arp',
       visual: { kind: 'anim', name: 'arp-ask' },
       beats: [
         {
-          say: 'One puzzle left at this level. The front desk PC knows the records server\'s IP address, point ten. But to build a frame, it needs the server\'s MAC address. Where does that come from?',
+          say: 'First, the other kind of address. A MAC address is a network card\'s factory ID, and it only matters on the local network. An IP address is a layer three address, like a street address. The network gives it to a device, and it works across networks.',
+          cues: { idMac: 'mac', local: 'local', idIp: 'ip', street: 'street', across: 'across' },
+        },
+        {
+          say: 'Every device here has an IP address that starts the same way, so we\'ll just say the last part: point ten for the records server, point eleven for the front desk.',
+          cues: { same: 'same', ten: 'ten', eleven: 'eleven' },
+        },
+        {
+          say: 'Now the puzzle. The front desk PC knows the server\'s IP address, point ten. But to build a frame, it needs the server\'s MAC address. Where does that come from?',
           cues: { ip: 'ten', mac: 'mac', where: 'where' },
           sfx: [['pop', 'where']],
         },
@@ -306,11 +346,12 @@ const LESSON_1_1 = {
           say: 'It asks. ARP, the Address Resolution Protocol, sends a broadcast to everyone on the local network: who has point ten? Tell point eleven.',
           cues: { arp: 'arp', bc: 'broadcast', who: 'who', tell: 'tell' },
           sfx: [['whoosh', 'bc']],
+          predict: { id: 'arp-who', q: 'Every device hears the question. Who answers?', options: ['Every device', 'Only the records server', 'The switch'], answer: 1, reveal: 'Only the device that owns .10. Everyone else ignores it.' },
         },
         {
           say: 'Every device hears it, but only the server answers, straight back to the PC: that\'s me, and here\'s my MAC address.',
-          cues: { hears: 'hears', only: 'only', me: 'me' },
-          sfx: [['whoosh', 'only']],
+          cues: { hears: 'hears', answers: 'answers', me: 'me' },
+          sfx: [['whoosh', 'answers']],
         },
         {
           say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. Now the frame can go.',
@@ -339,6 +380,7 @@ const LESSON_1_1 = {
     {
       id: 'wrap',
       title: 'Watching a request get wrapped',
+      short: 'Wrapping a request',
       page: 'encap',
       visual: { kind: 'anim', name: 'encap-lane' },
       beats: [

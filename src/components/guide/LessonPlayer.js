@@ -479,6 +479,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const [sceneIdx, setSceneIdx] = useState(0)
   const [beatIdx, setBeatIdx] = useState(0)
   const [phase, setPhase] = useState('beats')
+  // PREDICT pauses: { pick: [option indexes], done } for the current beat, and every answer so far by predict id
+  // (scenes can read ctx.answers, e.g. the case scene shows the guess made in the cold open)
+  const [predict, setPredict] = useState({ pick: [], done: false })
+  const [answers, setAnswers] = useState({})
   const [playing, setPlaying] = useState(false)
   const [voiceOn, setVoiceOn] = useState(true)
   const [rate, setRate] = useState(1)
@@ -600,6 +604,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     try { localStorage.removeItem(posKey) } catch {}
   }
   function advance() {
+    if (beat.predict && phase === 'beats') { setPredict({ pick: [], done: false }); setPhase('predict'); setPlaying(false); return }
     if (beat.tryit) { setPhase('tryit'); setPlaying(false); return }
     nextBeat()
   }
@@ -755,12 +760,30 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   }
   function togglePlay() {
     if (phase === 'done') { seekTo(0); setPlaying(true); return }
-    if (phase === 'question' || phase === 'tryit') return
+    if (phase === 'question' || phase === 'tryit' || phase === 'predict') return
     setStarted(true)
     if (!playing && clip) startClip(clip)
     setPlaying(!playing)
   }
   function continueAfterTry() { setPhase('beats'); nextBeat(); setPlaying(true) }
+  function continueAfterPredict() {
+    if (beat.tryit) { setPhase('tryit'); return }
+    setPhase('beats'); nextBeat(); setPlaying(true)
+  }
+  function choosePredict(i) {
+    const pr = beat.predict
+    if (!pr || predict.done) return
+    if (pr.multi) { setPredict(p => ({ ...p, pick: p.pick.includes(i) ? p.pick.filter(x => x !== i) : [...p.pick, i] })); return }
+    checkPredict([i])
+  }
+  function checkPredict(pick) {
+    const pr = beat.predict
+    const ans = pr.answer
+    const right = ans == null ? null : Array.isArray(ans) ? ans.length === pick.length && ans.every(i => pick.includes(i)) : pick[0] === ans
+    setPredict({ pick, done: true })
+    setAnswers(a => ({ ...a, [pr.id || beatKey]: pick.map(i => pr.options[i]) }))
+    if (sfxOn) playSfx(right === false ? 'tick' : right ? 'chime' : 'pop')
+  }
   function afterQuestion() {
     if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); setPhase('beats'); setPlaying(true) } else { setPhase('done'); try { localStorage.removeItem(posKey) } catch {} }
   }
@@ -855,10 +878,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', minHeight: '50px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)', flexWrap: v2 ? 'nowrap' : 'wrap' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.6px', color: playing ? 'var(--error-text)' : 'var(--text-secondary)', border: `1px solid ${playing ? 'var(--error)' : 'var(--border)'}` }}>
             <span aria-hidden="true" className="lp-anim" style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: playing ? 'var(--error)' : 'var(--text-secondary)', animation: playing ? 'lp-blink 1.2s ease-in-out infinite' : undefined }} />
-            {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' || phase === 'tryit' ? 'YOUR TURN' : 'PAUSED'}
+            {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' || phase === 'tryit' || phase === 'predict' ? 'YOUR TURN' : 'PAUSED'}
           </span>
           <span className="m-hide" style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700 }}>Scene {sceneIdx + 1} of {scenes.length}</span>
-          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0, ...(v2 ? { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}) }}>{phase === 'done' ? 'Lesson complete' : scene.title}</span>
+          <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0, ...(v2 ? { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : {}) }}>{phase === 'done' ? 'Lesson complete' : portrait && scene.short ? scene.short : scene.title}</span>
           {scene.page && phase !== 'done' && <Link href={readHref} aria-label={`Open chapter ${chapter.id}, page ${pageOf(scene.page)}`} style={{ marginLeft: 'auto', flex: '0 0 auto', fontSize: '13px', fontWeight: 800, color: 'var(--purple-text)', textDecoration: 'none', border: '1px solid var(--accent-purple)', borderRadius: '999px', padding: '3px 10px', whiteSpace: 'nowrap' }}>📖 <span className="m-hide">Chapter {chapter.id} · </span>p.{pageOf(scene.page)}</Link>}
         </div>
 
@@ -872,14 +895,59 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 {phase === 'done' || showResume ? (
                   <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowY: 'auto' }}>{phase === 'done' ? doneBlock : resumeBlock}</div>
                 ) : vis.kind === 'anim' ? (
-                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf }} prev={prevAnim} />
+                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf, answers }} prev={prevAnim} />
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
                   // pin.at 'top' | 'bottom' puts the card in the empty band so it doesn't cover what it talks about
                   <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: beat.pin.at === 'top' ? 'flex-start' : beat.pin.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: '4% 6%', background: beat.pin.at ? `linear-gradient(to ${beat.pin.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 92%, transparent) 0%, color-mix(in srgb, var(--background) 80%, transparent) 45%, transparent 75%)` : 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
-                    <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(pinCard(beat))} hrefFor={cardHref} big /></div>
+                    <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)', position: 'relative' }}>
+                      <BeatCard card={cardFor(pinCard(beat))} hrefFor={cardHref} big />
+                      <button onClick={() => advanceRef.current()} aria-label="Skip this card" style={{ ...BTN, minHeight: '32px', padding: '4px 12px', fontSize: '13px', marginTop: '8px', backgroundColor: 'var(--surface)', float: 'right' }}>Skip ▸</button>
+                    </div>
                   </div>
                 )}
+                {phase === 'predict' && beat.predict && (() => {
+                  const pr = beat.predict
+                  const ans = pr.answer
+                  const isAns = i => (Array.isArray(ans) ? ans.includes(i) : ans === i)
+                  const right = !predict.done || ans == null ? null : Array.isArray(ans) ? ans.length === predict.pick.length && ans.every(i => predict.pick.includes(i)) : predict.pick[0] === ans
+                  return (
+                    <div role="group" aria-label="Your turn: make a prediction" className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: pr.at === 'top' ? 'flex-start' : pr.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: portrait ? '3%' : '3% 5%', background: pr.at ? `linear-gradient(to ${pr.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 94%, transparent) 0%, color-mix(in srgb, var(--background) 82%, transparent) 50%, transparent 85%)` : 'color-mix(in srgb, var(--background) 70%, transparent)', zIndex: 5, overflowY: 'auto', animation: 'lp-in 0.3s ease-out' }}>
+                      <div style={{ width: 'min(640px, 100%)', background: 'var(--surface)', border: '2px solid var(--accent-blue)', borderRadius: '16px', padding: portrait ? '12px' : '14px 18px', boxShadow: '0 10px 30px color-mix(in srgb, var(--background) 60%, transparent)' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 900, color: 'var(--accent-blue)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>⚡ Your turn: predict</div>
+                        <div style={{ fontSize: portrait ? '16px' : '19px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 10px', lineHeight: 1.3 }}>{pr.q}</div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          {pr.options.map((o, i) => {
+                            const on = predict.pick.includes(i)
+                            const good = predict.done && ans != null && isAns(i)
+                            const bad = predict.done && on && ans != null && !isAns(i)
+                            return (
+                              <button key={o} onClick={() => choosePredict(i)} aria-pressed={on} disabled={predict.done}
+                                style={{ ...BTN, flex: portrait ? '1 1 45%' : '1 1 150px', minHeight: '44px', fontSize: portrait ? '15px' : '16px', fontWeight: 800, cursor: predict.done ? 'default' : 'pointer', backgroundColor: on ? 'color-mix(in srgb, var(--accent-blue) 18%, var(--surface))' : 'var(--background)', borderWidth: '2px', borderColor: good ? 'var(--success)' : bad ? 'var(--error)' : on ? 'var(--accent-blue)' : 'var(--border)' }}>
+                                {good ? '✓ ' : bad ? '✕ ' : ''}{o}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {!predict.done ? (
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', justifyContent: 'flex-end' }}>
+                            {pr.multi && <button onClick={() => checkPredict(predict.pick)} disabled={!predict.pick.length} style={{ ...PRIMARY, opacity: predict.pick.length ? 1 : 0.5 }}>Check</button>}
+                            <button onClick={continueAfterPredict} style={BTN}>Skip</button>
+                          </div>
+                        ) : (
+                          <div style={{ marginTop: '10px' }}>
+                            <p aria-live="polite" style={{ margin: '0 0 10px', color: 'var(--text-primary)', fontSize: portrait ? '15px' : '16px', lineHeight: 1.4 }}>
+                              {right === true && <strong style={{ color: 'var(--success)' }}>Right! </strong>}
+                              {right === false && <strong style={{ color: 'var(--warning)' }}>Not quite. </strong>}
+                              {pr.reveal}
+                            </p>
+                            <button onClick={continueAfterPredict} style={PRIMARY} autoFocus>Continue ▶</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })()}
               </div>
               {ccOn && (
                 <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
@@ -955,7 +1023,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
           <SeekBar elapsed={elapsed} total={timeline.total} markers={markers} onSeek={seekTo} />
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => seekTo(elapsed - 10)} aria-label="Back 10 seconds" style={BTN}>↺ 10</button>
-            <button onClick={togglePlay} disabled={phase === 'question' || phase === 'tryit'} style={{ ...PRIMARY, minWidth: '100px', opacity: phase === 'question' || phase === 'tryit' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : elapsed < 0.5 ? '▶ Play' : '▶ Resume'}</button>
+            <button onClick={togglePlay} disabled={phase === 'question' || phase === 'tryit' || phase === 'predict'} style={{ ...PRIMARY, minWidth: '100px', opacity: phase === 'question' || phase === 'tryit' || phase === 'predict' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : elapsed < 0.5 ? '▶ Play' : '▶ Resume'}</button>
             <button onClick={() => seekTo(elapsed + 10)} aria-label="Forward 10 seconds" style={BTN}>10 ↻</button>
             <button className="m-hide" onClick={() => goScene(sceneIdx - 1)} disabled={sceneIdx === 0} aria-label="Previous scene" style={{ ...BTN, opacity: sceneIdx === 0 ? 0.5 : 1 }}>⏮</button>
             <button className="m-hide" onClick={() => goScene(sceneIdx + 1)} disabled={sceneIdx === scenes.length - 1} aria-label="Next scene" style={{ ...BTN, opacity: sceneIdx === scenes.length - 1 ? 0.5 : 1 }}>⏭</button>
