@@ -595,7 +595,7 @@ export const QUIZ = [
     page: 'port-status',
   },
   {
-    q: 'A new camera (class 3, needs 15.4 W) is plugged into Fa0/21 and stays dark. Part of the switch\'s output:\n\n```\nCoreSW# show power inline\nAvailable:370.0(w)  Used:362.6(w)  Remaining:7.4(w)\n\nInterface Admin  Oper       Power   Device              Class Max\n                            (Watts)\n--------- ------ ---------- ------- ------------------- ----- ----\nFa0/20    auto   on         15.4    Ieee PD             3     15.4\nFa0/21    auto   off        0.0     n/a                 n/a   15.4\n```\n\nWhat is the MOST likely reason the camera has no power?',
+    q: 'A new camera (class 3, needs 15.4 W) is plugged into Fa0/21 of a 48-port PoE access switch and stays dark. Part of the switch\'s output:\n\n```\nAccessSW48# show power inline\nAvailable:370.0(w)  Used:362.6(w)  Remaining:7.4(w)\n\nInterface Admin  Oper       Power   Device              Class Max\n                            (Watts)\n--------- ------ ---------- ------- ------------------- ----- ----\nFa0/20    auto   on         15.4    Ieee PD             3     15.4\nFa0/21    auto   off        0.0     n/a                 n/a   15.4\n```\n\nWhat is the MOST likely reason the camera has no power?',
     options: { A: 'Fa0/21 has PoE turned off in its config', B: 'The camera needs 802.3bt, which this switch lacks', C: 'The switch\'s PoE power budget is used up', D: 'The cable to the camera is longer than 100 m' },
     answer: 'C',
     explain: {

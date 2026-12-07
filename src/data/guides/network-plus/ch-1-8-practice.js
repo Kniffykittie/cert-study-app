@@ -647,13 +647,13 @@ export const QUIZ = [
   },
   {
     q: 'Which address is a link-local address?',
-    options: { A: 'fd12:3456::1', B: 'ff02::1', C: 'fe90::1', D: '2001:db8::fe80' },
+    options: { A: 'fd12:3456::1', B: 'ff05::2', C: 'fe80::5a1:2bff:fe3c:1', D: '2001:db8:0:fe80::1:abcd' },
     answer: 'C',
     explain: {
       A: 'fd00::/8 is unique local (private), not link-local.',
-      B: 'ff02::1 is the all-nodes multicast group.',
-      C: 'Correct. fe80::/10 covers fe80 through febf, so fe90::1 is inside it (in practice hosts use fe80::/64).',
-      D: 'This is a documentation (global-style) address; fe80 here is just its last group.',
+      B: 'ff00::/8 is multicast; ff05::2 is the site-wide all-routers group.',
+      C: 'Correct. Link-local addresses start fe80:: (fe80::/10, used as fe80::/64 in practice).',
+      D: 'This is a documentation (global-style) address; fe80 here is just one of its groups, not the start.',
     },
     page: 'ipv6',
   },

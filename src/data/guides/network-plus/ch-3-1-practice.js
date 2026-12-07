@@ -193,7 +193,7 @@ export const CHECKS = {
       answer: 'B',
       explain: {
         A: 'That\'s 99.99%.',
-        B: 'Correct. 0.1% of 43,200 minutes is 43.2 minutes.',
+        B: 'Correct. A 30-day month has 43,200 minutes; 0.1% of that is 43.2 minutes.',
         C: 'That\'s 99%.',
         D: 'That\'s 99% over a whole year.',
       },

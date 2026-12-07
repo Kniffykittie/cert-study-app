@@ -722,7 +722,7 @@ export const QUIZ = [
     page: 'patterns',
   },
   {
-    q: 'A class B network, 172.16.0.0, is subnetted with the mask 255.255.255.0. How many subnets does that create?',
+    q: 'A class B network, 172.16.0.0, is subnetted with the mask 255.255.255.0, and every subnet (including subnet zero) may be used. How many subnets does that create?',
     options: { A: '254', B: '16', C: '65,536', D: '256' },
     answer: 'D',
     explain: {

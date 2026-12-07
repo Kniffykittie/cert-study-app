@@ -3537,7 +3537,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
     - Lab 50 step 1 verify was fixed; Lab 57 renews Floor2PC; Lab 75 notes the unsaved Lab 71/73 changes.
     - RADIUS 1645 vs 1812 is explained (Labs 34, 53); the Fa0/11 story is consistent (Labs 42, 56, 76).
     - Lab 69 restores the start IP; plus the remaining nits.
-  - A blind SME then answered every newly added question without the key, to check it (see Verified).
+  - A blind SME then answered all 69 newly added questions without the key: every key matched. Fixed from that pass: an impossible `show power inline` budget (now a 48-port access switch), a trick link-local option (fe90::1 → fe80::…), a 1.1 ARP item whose option gave the answer away, BPDU guard as a defensible distractor for root protection (now loop guard), "subnet zero allowed", "mask too long", "which TCP ports", and a 30-day-month note.
 - **Verified:** guide validator OK (all 25 chapters, glossary 527, no unused terms); lab validator OK; tell scan (new items are never the unique longest option); eslint; production build; diagram contrast re-sweep.
 - **Not done (Future Features):** importing the guide's ~1,250 questions into Take a Test, random-problem trainers (subnetting first), the white-on-accent contrast fix outside the guide, and the remaining beginner-review nits (a few 1.1 terms used before they're defined, "where the analogy breaks" for four 1.1 analogies).
 - **To test:**

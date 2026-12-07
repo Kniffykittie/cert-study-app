@@ -824,17 +824,17 @@ export const QUIZ = [
   {
     "q": "A PC at 192.168.1.10 with subnet mask 255.255.255.0 sends a packet to 192.168.1.200 and has no ARP entry for it yet. Whose MAC address does it look for?",
     "options": {
-      "A": "ARPs for its default gateway's MAC address",
-      "B": "ARPs for 192.168.1.200 itself (same network)",
-      "C": "Sends the frame to FF-FF-FF-FF-FF-FF",
-      "D": "Asks DNS for the MAC address"
+      "A": "The default gateway router's own MAC address",
+      "B": "192.168.1.200's own MAC address",
+      "C": "The DHCP server's MAC address",
+      "D": "The DNS server's MAC address"
     },
     "answer": "B",
     "explain": {
       "A": "The gateway is only used for destinations on other networks. With a /24 mask, 192.168.1.200 is local.",
       "B": "Correct. Comparing the address and mask shows the same network, so it resolves the destination's MAC address itself.",
-      "C": "Only the ARP request is broadcast. The data frame goes to the destination's own MAC address.",
-      "D": "DNS turns names into IP addresses. It never provides MAC addresses."
+      "C": "The DHCP server hands out addresses; it plays no part in delivering this packet.",
+      "D": "DNS turns names into IP addresses, and the destination is already an address. The frame needs the destination's own MAC."
     },
     "page": "arp"
   },

@@ -117,12 +117,12 @@ export const CHECKS = {
     },
     {
       q: 'Which feature stops a newly connected access switch from becoming the root bridge?',
-      options: { A: 'Root guard on ports facing access switches', B: 'PortFast and BPDU filter on all the uplinks', C: 'BPDU guard on the core switch\'s uplinks', D: 'A lower bridge priority on the new access switch' },
+      options: { A: 'Root guard on ports facing access switches', B: 'PortFast and BPDU filter on all the uplinks', C: 'Loop guard on the core switch\'s uplinks', D: 'A lower bridge priority on the new access switch' },
       answer: 'A',
       explain: {
         A: 'Correct. Root guard blocks a port if a better BPDU arrives on it.',
         B: 'PortFast on uplinks is risky and doesn\'t protect the root.',
-        C: 'Switches send BPDUs on uplinks, so BPDU guard there would err-disable them.',
+        C: 'Loop guard stops a blocked port from forwarding when BPDUs stop arriving; it doesn\'t reject a better root.',
         D: 'A lower priority helps the new switch win, the opposite of the goal.',
       },
     },
@@ -486,7 +486,7 @@ export const QUIZ = [
       A: 'The switch forwards whatever the host sends.',
       B: 'With a /25, .140 is outside .0–.127, so the host doesn\'t treat it as local.',
       C: 'The addresses are different.',
-      D: 'Correct. A mask that\'s too small makes local hosts look remote, so traffic detours through the router.',
+      D: 'Correct. A mask that\'s too long (a subnet that\'s too small) makes local hosts look remote, so traffic detours through the router.',
     },
     page: 'ip-mask',
   },
@@ -555,7 +555,7 @@ export const QUIZ = [
   },
   {
     q: 'A user on VLAN 10 (10.61.10.0/24, router 10.61.10.1) can reach Floor2PC at 10.61.10.140, but not CoreServices at 10.61.10.7 or anything on the internet.\n\n```\nC:\\> ipconfig /all\n\nEthernet adapter Ethernet:\n\n   DHCP Enabled. . . . . . . . . . . : No\n   IPv4 Address. . . . . . . . . . . : 10.61.10.145(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.128\n   Default Gateway . . . . . . . . . : 10.61.10.1\n   DNS Servers . . . . . . . . . . . : 10.61.10.7\n```\n\nWhat is wrong?',
-    options: { A: 'The DNS server address on the PC is set incorrectly', B: 'The mask is too small, so the gateway is off-subnet', C: 'The PC\'s address duplicates another host on VLAN 10', D: 'The default gateway should be 10.61.10.254 instead' },
+    options: { A: 'The DNS server address on the PC is set incorrectly', B: 'The mask is too long (/25), so the gateway is off-subnet', C: 'The PC\'s address duplicates another host on VLAN 10', D: 'The default gateway should be 10.61.10.254 instead' },
     answer: 'B',
     explain: {
       A: '10.61.10.7 is the right DNS server, and pings by address fail too.',

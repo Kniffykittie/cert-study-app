@@ -389,7 +389,7 @@ export const CHECKS = {
 
 export const QUIZ = [
   {
-    q: 'A customer browsing to http://booking.brightwater.example is immediately sent to an https:// address. Which ports are involved, in order?',
+    q: 'A customer browsing to http://booking.brightwater.example is immediately sent to an https:// address. Which TCP ports are involved, in order?',
     options: { A: 'TCP 443, then TCP 80', B: 'TCP 80, then TCP 443', C: 'TCP 80, then TCP 445', D: 'UDP 53 only' },
     answer: 'B',
     explain: {
