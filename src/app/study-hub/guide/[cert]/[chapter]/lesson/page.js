@@ -22,8 +22,8 @@ export default function ChapterLessonPage() {
     )
   }
 
-  const lab = labsForChapter(cert, chapter.id)[0]
-  const firstLab = lab ? { number: lab.number, href: `/study-hub/labs/${lab.setId}/${lab.id}` } : null
+  const labs = labsForChapter(cert, chapter.id).map(l => ({ id: l.id, number: l.number, title: l.title, href: `/study-hub/labs/${l.setId}/${l.id}` }))
+  const firstLab = labs[0] || null
 
   return (
     <div style={{ maxWidth: '980px' }}>
@@ -31,7 +31,7 @@ export default function ChapterLessonPage() {
       <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', margin: '14px 0 4px' }}>{guide.title} · Chapter {chapter.id} · Video lesson</div>
       <h1 style={{ color: 'var(--text-primary)', fontSize: '26px', fontWeight: 700, margin: '0 0 6px' }}>{lesson.title}</h1>
       <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 16px' }}>{lesson.blurb} About {lesson.minutes} minutes.</p>
-      <LessonPlayer lesson={lesson} chapter={chapter} cert={cert} firstLab={firstLab} />
+      <LessonPlayer lesson={lesson} chapter={chapter} cert={cert} firstLab={firstLab} labs={labs} />
     </div>
   )
 }

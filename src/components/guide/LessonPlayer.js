@@ -1,8 +1,12 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import QuestionRunner from '@/components/guide/QuestionRunner'
 import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
+import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
+
+const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
 
 const W = 600, H = 380, HOP = 0.9
 const BTN = { background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 12px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', minHeight: '40px' }
@@ -16,6 +20,12 @@ const LESSON_CSS = `
 @keyframes lp-slide { from { opacity: 0; transform: translateX(-14px) } to { opacity: 1; transform: none } }
 @keyframes lp-drift { from { background-position: 0 0 } to { background-position: 40px 40px } }
 @keyframes lp-pop { from { opacity: 0; transform: scale(0.85) } to { opacity: 1; transform: none } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+@keyframes lp-wrap { from { opacity: 0; transform: scaleX(0.2) translateY(-30px) } to { opacity: 1; transform: none } }
+@keyframes lp-zoom { from { opacity: 0; transform: scale(0.35); filter: blur(6px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes lp-type { from { max-width: 0 } to { max-width: 100% } }
+@keyframes lp-fade { to { opacity: 1 } }
+@keyframes lp-card { from { opacity: 0; transform: translateY(10px) scale(0.97) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .lp-anim { animation: none !important } }
 @media (max-height: 560px) and (orientation: landscape) {
   .lp-theater .lp-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: center }
@@ -28,20 +38,33 @@ const LESSON_CSS = `
 `
 
 export function lessonState(scene, beatIdx) {
-  const s = { colors: {}, badges: {}, subs: {}, ports: [], blocked: [], down: [], hidden: [], table: null, bullets: [], legend: null }
+  const s = { colors: {}, badges: {}, subs: {}, ports: [], blocked: [], down: [], hidden: [], table: null, bullets: [], legend: null, stack: null, xray: null, term: null, upto: null }
+  if (beatIdx < 0) return s
   scene.beats.slice(0, beatIdx + 1).forEach(b => {
     const sh = b.show || {}
     if (sh.colors) s.colors = { ...s.colors, ...sh.colors }
     if (sh.badges) s.badges = { ...s.badges, ...sh.badges }
     if (sh.subs) s.subs = { ...s.subs, ...sh.subs }
-    ;['ports', 'blocked', 'down', 'hidden', 'table', 'bullets', 'legend'].forEach(k => { if (sh[k] !== undefined) s[k] = sh[k] })
+    ;['ports', 'blocked', 'down', 'hidden', 'table', 'bullets', 'legend', 'stack', 'xray', 'term', 'upto'].forEach(k => { if (sh[k] !== undefined) s[k] = sh[k] })
   })
   const cur = scene.beats[beatIdx]?.show || {}
   s.packets = cur.packets || []
   s.callouts = cur.callouts || []
   s.flash = cur.flash || []
   s.newRow = !!cur.table && (scene.beats[beatIdx - 1]?.show?.table?.rows?.length ?? 0) < (cur.table.rows?.length ?? 0)
+  const prev = beatIdx > 0 ? lessonState(scene, beatIdx - 1) : null
+  const mark = (arr, prevArr, same) => (arr || []).map((it, i) => ({ ...it, fresh: same && i >= (prevArr?.length ?? 0) }))
+  if (s.stack) s.stack = { ...s.stack, wrap: mark(s.stack.wrap, prev?.stack?.wrap, cur.stack !== undefined) }
+  if (s.xray) s.xray = { ...s.xray, enter: !prev?.xray, rows: mark(s.xray.rows, prev?.xray?.rows, cur.xray !== undefined) }
+  if (s.term) s.term = { ...s.term, lines: mark(s.term.lines, prev?.term?.lines, cur.term !== undefined) }
   return s
+}
+
+export function lessonTimeline(scenes, durOf) {
+  const segs = []
+  let t = 0
+  scenes.forEach((sc, s) => sc.beats.forEach((bt, b) => { const d = durOf(s, b); segs.push({ s, b, start: t, dur: d }); t += d }))
+  return { segs, total: t }
 }
 
 export function beatSeconds(text, rate = 1) {
@@ -99,7 +122,50 @@ function useReducedMotion() {
   )
 }
 
-const box = n => n.type === 'switch' ? (n.wide ? { hw: n.wide / 2, hh: 30 } : { hw: 54, hh: 23 }) : { hw: 30, hh: 24 }
+const BOXES = { router: { hw: 30, hh: 30 }, server: { hw: 26, hh: 32 }, cloud: { hw: 58, hh: 30 }, ap: { hw: 30, hh: 22 }, firewall: { hw: 32, hh: 24 } }
+const box = n => n.type === 'switch' ? (n.wide ? { hw: n.wide / 2, hh: 30 } : { hw: 54, hh: 23 }) : BOXES[n.type] || { hw: 30, hh: 24 }
+
+function DeviceShape({ n, stroke, color, reduced }) {
+  const { x, y } = n
+  const fill = color ? `color-mix(in srgb, ${color} 30%, var(--surface))` : 'var(--surface)'
+  if (n.type === 'router') return (
+    <g>
+      <circle cx={x} cy={y} r="28" fill={fill} stroke={stroke} strokeWidth="2.5" />
+      {[[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy], i) => (
+        <g key={i} stroke={stroke} strokeWidth="3" strokeLinecap="round" fill="none">
+          <line x1={x + dx * 6} y1={y + dy * 6} x2={x + dx * 18} y2={y + dy * 18} />
+          <path d={`M ${x + dx * 18 + dy * 5} ${y + dy * 18 - dx * 5} L ${x + dx * 22} ${y + dy * 22} L ${x + dx * 18 - dy * 5} ${y + dy * 18 + dx * 5}`} />
+        </g>
+      ))}
+    </g>
+  )
+  if (n.type === 'server') return (
+    <g>
+      <rect x={x - 24} y={y - 32} width="48" height="64" rx="6" fill={fill} stroke={stroke} strokeWidth="2.5" />
+      {[-18, -2, 14].map((dy, i) => (
+        <g key={i}>
+          <rect x={x - 17} y={y + dy} width="34" height="10" rx="2" fill="var(--background)" stroke={stroke} strokeWidth="1.2" />
+          <circle cx={x + 11} cy={y + dy + 5} r="2.2" fill="var(--success)">{!reduced && <animate attributeName="opacity" values="1;0.2;1" dur={`${0.9 + i * 0.4}s`} repeatCount="indefinite" />}</circle>
+        </g>
+      ))}
+    </g>
+  )
+  if (n.type === 'cloud') return <path d={`M ${x - 40} ${y + 24} Q ${x - 62} ${y + 22} ${x - 56} ${y + 2} Q ${x - 60} ${y - 22} ${x - 32} ${y - 20} Q ${x - 22} ${y - 40} ${x + 2} ${y - 30} Q ${x + 24} ${y - 42} ${x + 36} ${y - 18} Q ${x + 62} ${y - 14} ${x + 56} ${y + 8} Q ${x + 58} ${y + 26} ${x + 36} ${y + 24} Z`} fill={fill} stroke={stroke} strokeWidth="2.5" />
+  if (n.type === 'ap') return (
+    <g>
+      <rect x={x - 28} y={y - 4} width="56" height="22" rx="8" fill={fill} stroke={stroke} strokeWidth="2.5" />
+      {[12, 22].map((r, i) => <path key={r} d={`M ${x - r} ${y - 10} A ${r} ${r} 0 0 1 ${x + r} ${y - 10}`} fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round">{!reduced && <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin={`${i * 0.4}s`} repeatCount="indefinite" />}</path>)}
+    </g>
+  )
+  if (n.type === 'firewall') return (
+    <g>
+      <rect x={x - 32} y={y - 24} width="64" height="48" rx="4" fill={fill} stroke={stroke} strokeWidth="2.5" />
+      {[-8, 8].map(dy => <line key={dy} x1={x - 32} y1={y + dy} x2={x + 32} y2={y + dy} stroke={stroke} strokeWidth="1.5" />)}
+      {[[-24, -16], [0, -16], [-12, 0], [12, 0], [-24, 16], [0, 16]].map(([dx, dy], i) => <line key={i} x1={x + dx + 12} y1={y + dy - 8} x2={x + dx + 12} y2={y + dy + 8} stroke={stroke} strokeWidth="1.5" />)}
+    </g>
+  )
+  return null
+}
 
 function socketPoint(n, link) {
   const dx = link.a === n.id ? link.aPort : link.b === n.id ? link.bPort : undefined
@@ -139,7 +205,7 @@ function Node({ n, color, badge, sub, flash, reduced, sockets = [] }) {
     return (
       <g>
         {ring}
-        {badge && <g><rect x={n.x - 38} y={n.y - 56} width="76" height="28" rx="14" fill="var(--success)" /><text x={n.x} y={n.y - 36} textAnchor="middle" fontSize="18" fontWeight="800" fill="#0D0D0D">{badge}</text></g>}
+        {badge && <g><rect x={n.x - 38} y={n.y - 56} width="76" height="28" rx="14" fill="var(--success)" /><text x={n.x} y={n.y - 36} textAnchor="middle" fontSize="18" fontWeight="800" fill="var(--on-accent)">{badge}</text></g>}
         <rect x={n.x - box(n).hw} y={n.y - box(n).hh} width={box(n).hw * 2} height={box(n).hh * 2} rx="9" fill="var(--surface)" stroke={stroke} strokeWidth="2.5" />
         <text x={n.wide ? n.x - box(n).hw + 16 : n.x} y={n.wide ? n.y - 4 : n.y + 4} textAnchor={n.wide ? 'start' : 'middle'} fontSize="21" fontWeight="800" fill="var(--text-primary)">{n.label}</text>
         {sockets.map(sk => (
@@ -158,6 +224,18 @@ function Node({ n, color, badge, sub, flash, reduced, sockets = [] }) {
           : n.subSide === 'below-right'
           ? <text x={n.x + 12} y={n.y + 46} textAnchor="start" fontSize="20" fill="var(--text-secondary)">{n.sub}</text>
           : <text x={n.x} y={n.y + 46} textAnchor="middle" fontSize="20" fill="var(--text-secondary)">{n.sub}</text>)}
+      </g>
+    )
+  }
+  if (BOXES[n.type]) {
+    const hh = box(n).hh
+    return (
+      <g>
+        {ring}
+        {badge && <g><rect x={n.x - 38} y={n.y - hh - 36} width="76" height="28" rx="14" fill="var(--success)" /><text x={n.x} y={n.y - hh - 16} textAnchor="middle" fontSize="18" fontWeight="800" fill="var(--on-accent)">{badge}</text></g>}
+        <DeviceShape n={n} stroke={stroke} color={color} reduced={reduced} />
+        <text x={n.x} y={n.y + hh + 24} textAnchor="middle" fontSize="21" fontWeight="700" fill="var(--text-primary)">{n.label}</text>
+        {(sub || n.sub) && <text x={n.x} y={n.y + hh + 47} textAnchor="middle" fontSize="19" fontWeight="700" fill={color || 'var(--text-secondary)'}>{sub || n.sub}</text>}
       </g>
     )
   }
@@ -352,7 +430,27 @@ function pickVoice(list) {
   return pool[0]?.name || ''
 }
 
-export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
+const SFX_KEY = 'lesson_sfx'
+function readSfx() { try { return localStorage.getItem(SFX_KEY) !== 'off' } catch { return true } }
+function useSfx() {
+  const on = useSyncExternalStore(
+    cb => { window.addEventListener('sfxchange', cb); window.addEventListener('storage', cb); return () => { window.removeEventListener('sfxchange', cb); window.removeEventListener('storage', cb) } },
+    readSfx,
+    () => true,
+  )
+  const set = v => { try { localStorage.setItem(SFX_KEY, v ? 'on' : 'off') } catch {} window.dispatchEvent(new Event('sfxchange')) }
+  return [on, set]
+}
+
+function useSavedPosition(key) {
+  return useSyncExternalStore(
+    cb => { window.addEventListener('storage', cb); return () => window.removeEventListener('storage', cb) },
+    () => { try { return Number(localStorage.getItem(key)) || 0 } catch { return 0 } },
+    () => 0,
+  )
+}
+
+export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [] }) {
   const scenes = lesson.scenes
   const [sceneIdx, setSceneIdx] = useState(0)
   const [beatIdx, setBeatIdx] = useState(0)
@@ -365,6 +463,8 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const [speechBroken, setSpeechBroken] = useState(false)
   const [runId, setRunId] = useState(0)
   const [wordPos, setWordPos] = useState({ k: '', i: -1 })
+  const [beatT, setBeatT] = useState(0)
+  const [started, setStarted] = useState(false)
   const [theater, setTheater] = useState(false)
   const frameRef = useRef(null)
   const reduced = useReducedMotion()
@@ -372,9 +472,13 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const hasSpeech = useSyncExternalStore(noopSubscribe, () => 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function', () => false)
   const audio = lesson.audio || null
   const [narrator, setNarrator] = useNarrator(audio)
+  const [sfxOn, setSfxOn] = useSfx()
   const audioRef = useRef(null)
   const preloadRef = useRef(null)
   const pausedRef = useRef(null)
+  const seekRef = useRef(null)
+  const posKey = `lesson_pos:${cert}:${chapter.id}`
+  const savedPos = useSavedPosition(posKey)
 
   const scene = scenes[sceneIdx]
   const beat = scene.beats[beatIdx]
@@ -384,14 +488,27 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   const prevBullets = useMemo(() => (beatIdx > 0 ? lessonState(scene, beatIdx - 1).bullets.length : 0), [scene, beatIdx])
   const cues = useMemo(() => bulletCues(prevBullets, state.bullets, beat.say), [prevBullets, state.bullets, beat.say])
   const shownBullets = pos < 0 ? state.bullets : state.bullets.slice(0, prevBullets + cues.filter(c => c <= pos).length)
-  const clipFor = (sIdx, bIdx) => {
+  const clipFor = (sIdx, bIdx, who = narrator) => {
     const sc = scenes[sIdx], bt = sc?.beats[bIdx]
-    const c = bt && audio && narrator ? audio.beats[narrator]?.[`${sc.id}-${bIdx}`] : null
-    return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${narrator}/${sc.id}-${bIdx}.mp3`, key: `${narrator}/${sc.id}-${bIdx}` } : null
+    const c = bt && audio && who ? audio.beats[who]?.[`${sc.id}-${bIdx}`] : null
+    return c && c.h === textHash(bt.say) ? { ...c, src: `${audio.base}/${who}/${sc.id}-${bIdx}.mp3`, key: `${who}/${sc.id}-${bIdx}` } : null
   }
   const clip = voiceOn ? clipFor(sceneIdx, beatIdx) : null
   const speaking = voiceOn && !audio && hasSpeech && !speechBroken
   const voiced = speaking || !!clip
+
+  const timeline = useMemo(() => lessonTimeline(scenes, (s, b) => {
+    const c = audio && narrator ? audio.beats[narrator]?.[`${scenes[s].id}-${b}`] : null
+    return c && c.h === textHash(scenes[s].beats[b].say) ? c.d : beatSeconds(scenes[s].beats[b].say, 1)
+  }), [scenes, audio, narrator])
+  const seg = timeline.segs.find(x => x.s === sceneIdx && x.b === beatIdx)
+  const elapsed = phase === 'done' ? timeline.total : (seg ? seg.start + Math.min(beatT, seg.dur) : 0)
+  const markers = useMemo(() => scenes.map((sc, i) => ({ t: timeline.segs.find(x => x.s === i)?.start ?? 0, title: sc.title, question: !!sc.question })), [scenes, timeline])
+
+  useEffect(() => {
+    if (!started || phase === 'done') return
+    try { localStorage.setItem(posKey, String(Math.floor(elapsed))) } catch {}
+  }, [Math.floor(elapsed / 5), started]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!hasSpeech) return
@@ -405,11 +522,27 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     return () => { window.speechSynthesis.removeEventListener?.('voiceschanged', load); window.speechSynthesis.cancel() }
   }, [hasSpeech])
 
-  function advance() {
-    if (beatIdx + 1 < scene.beats.length) { setBeatIdx(b => b + 1); return }
+  useEffect(() => {
+    if (!playing || phase !== 'beats' || !sfxOn) return
+    const show = beat.show || {}
+    const timers = []
+    ;(show.packets || []).forEach(p => timers.push(setTimeout(() => playSfx('whoosh'), (p.delay || 0) * 1000)))
+    if (beat.card) timers.push(setTimeout(() => playSfx('pop'), 150))
+    if ((show.down && show.down.length && !(scene.beats[beatIdx - 1]?.show?.down?.length)) || beat.sfx === 'buzz') timers.push(setTimeout(() => playSfx('buzz'), 300))
+    if (beat.sfx === 'whoosh') playSfx('whoosh')
+    return () => timers.forEach(clearTimeout)
+  }, [beatKey, playing, phase, sfxOn]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function nextBeat() {
+    if (beatIdx + 1 < scene.beats.length) { setBeatIdx(b => b + 1); setBeatT(0); return }
     if (scene.question) { setPhase('question'); setPlaying(false); return }
-    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); return }
+    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); return }
     setPhase('done'); setPlaying(false)
+    try { localStorage.removeItem(posKey) } catch {}
+  }
+  function advance() {
+    if (beat.tryit) { setPhase('tryit'); setPlaying(false); return }
+    nextBeat()
   }
   const advanceRef = useRef(advance)
   useEffect(() => { advanceRef.current = advance })
@@ -419,20 +552,13 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     const token = ++tokenRef.current
     const timers = []
     const done = () => { if (tokenRef.current === token) advanceRef.current() }
-    const est = beatSeconds(beat.say, rate)
+    const estContent = beatSeconds(beat.say, 1)
     const words = beat.say.split(/\s+/)
-    const starts = []; let pos = 0
-    words.forEach(w => { starts.push(pos); pos += w.length + 1 })
-    const t0 = Date.now()
-    let boundary = false
-    const tick = setInterval(() => {
-      if (tokenRef.current !== token || boundary) return
-      setWordPos({ k: beatKey, i: Math.min(words.length - 1, Math.floor(words.length * ((Date.now() - t0) / 1000) / est)) })
-    }, 120)
-    timers.push(tick)
+    const starts = []; let cpos = 0
+    words.forEach(w => { starts.push(cpos); cpos += w.length + 1 })
+    const seek = seekRef.current && seekRef.current.key === `${sceneIdx}-${beatIdx}` ? seekRef.current.off : 0
     const clearAll = () => timers.forEach(t => { clearTimeout(t); clearInterval(t) })
     if (clip) {
-      boundary = true
       const el = startClip(clip)
       const onTime = () => {
         if (tokenRef.current !== token) return
@@ -440,32 +566,53 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
         let k = 0
         while (k + 1 < clip.w.length && clip.w[k + 1] <= t) k++
         setWordPos({ k: beatKey, i: k })
+        setBeatT(el.currentTime)
       }
       const onEnd = () => { clearAll(); el.removeEventListener('ended', onEnd); done() }
-      const onErr = () => { if (tokenRef.current === token) timers.push(setTimeout(done, est * 1000)) }
+      const onErr = () => { if (tokenRef.current === token) timers.push(setTimeout(done, (estContent / rate) * 1000)) }
       el.addEventListener('ended', onEnd)
       el.addEventListener('error', onErr)
       timers.push(setInterval(onTime, 60))
-      timers.push(setTimeout(() => { if (tokenRef.current === token) done() }, (clip.d / rate) * 1000 + 8000))
+      timers.push(setTimeout(() => { if (tokenRef.current === token) done() }, ((clip.d - seek) / rate) * 1000 + 8000))
       const next = beatIdx + 1 < scene.beats.length ? clipFor(sceneIdx, beatIdx + 1) : clipFor(sceneIdx + 1, 0)
       if (next) { const p = new Audio(); p.preload = 'auto'; p.src = next.src; preloadRef.current = p }
       const tokens = tokenRef
       return () => {
         clearAll(); tokens.current++
         el.removeEventListener('ended', onEnd); el.removeEventListener('error', onErr)
-        if (!el.ended && el.currentTime > 0) pausedRef.current = { key: clip.key, t: el.currentTime }
+        if (!seekRef.current && !el.ended && el.currentTime > 0) pausedRef.current = { key: clip.key, t: el.currentTime }
         el.pause()
       }
     }
-    if (!speaking) { timers.push(setTimeout(done, est * 1000)); return clearAll }
+    if (!speaking) {
+      seekRef.current = null
+      const t0 = Date.now()
+      const tick = setInterval(() => {
+        if (tokenRef.current !== token) return
+        const ct = seek + ((Date.now() - t0) / 1000) * rate
+        setBeatT(ct)
+        setWordPos({ k: beatKey, i: Math.min(words.length - 1, Math.floor((words.length * ct) / estContent)) })
+      }, 120)
+      timers.push(tick)
+      timers.push(setTimeout(done, Math.max(0.2, (estContent - seek) / rate) * 1000))
+      return clearAll
+    }
+    seekRef.current = null
     const synth = window.speechSynthesis
     synth.cancel()
     const u = new window.SpeechSynthesisUtterance(beat.say)
     u.rate = rate
     const v = voices.find(x => x.name === voiceName)
     if (v) { u.voice = v; u.lang = v.lang }
-    let started = false
-    u.onstart = () => { started = true }
+    let begun = false, boundary = false
+    const t0 = Date.now()
+    timers.push(setInterval(() => {
+      if (tokenRef.current !== token) return
+      const ct = ((Date.now() - t0) / 1000) * rate
+      setBeatT(ct)
+      if (!boundary) setWordPos({ k: beatKey, i: Math.min(words.length - 1, Math.floor((words.length * ct) / estContent)) })
+    }, 120))
+    u.onstart = () => { begun = true }
     u.onboundary = e => {
       if (tokenRef.current !== token || e.name === 'sentence') return
       boundary = true
@@ -479,8 +626,8 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
       setSpeechBroken(true)
     }
     synth.speak(u)
-    timers.push(setTimeout(() => { if (!started && tokenRef.current === token) { synth.cancel(); setSpeechBroken(true) } }, 2500))
-    timers.push(setTimeout(() => { if (tokenRef.current === token) { synth.cancel(); done() } }, est * 2500 + 4000))
+    timers.push(setTimeout(() => { if (!begun && tokenRef.current === token) { synth.cancel(); setSpeechBroken(true) } }, 2500))
+    timers.push(setTimeout(() => { if (tokenRef.current === token) { synth.cancel(); done() } }, (estContent / rate) * 2500 + 4000))
     const tokens = tokenRef
     return () => { clearAll(); tokens.current++; synth.cancel() }
   }, [playing, phase, sceneIdx, beatIdx, speaking, rate, voiceName, runId, clip?.key]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -488,11 +635,15 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
   function startClip(c) {
     if (!audioRef.current) audioRef.current = new Audio()
     const el = audioRef.current
-    if (el.src.endsWith(c.src) && !el.paused && !el.ended) { el.playbackRate = rate; return el }
+    const seek = seekRef.current
+    const target = seek && c.key.endsWith(`/${scenes[seek.s]?.id}-${seek.b}`) ? seek.off : null
+    seekRef.current = null
     if (!el.src.endsWith(c.src)) { el.src = c.src; el.load() }
+    else if (target == null && !el.paused && !el.ended) { el.playbackRate = rate; return el }
     const resume = pausedRef.current
     pausedRef.current = null
-    if (resume?.key === c.key) el.currentTime = resume.t
+    if (target != null) el.currentTime = target
+    else if (resume?.key === c.key) el.currentTime = resume.t
     else if (el.ended || el.currentTime > 0) el.currentTime = 0
     el.playbackRate = rate
     el.play().catch(err => { if (err?.name === 'NotAllowedError') setPlaying(false) })
@@ -521,50 +672,83 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
     frameRef.current?.requestFullscreen?.().catch(() => {})
   }
 
-  function goScene(i) {
-    setSceneIdx(Math.max(0, Math.min(scenes.length - 1, i)))
-    setBeatIdx(0)
-    setPhase('beats')
+  function seekTo(t) {
+    const target = Math.max(0, Math.min(timeline.total - 0.05, t))
+    const sg = timeline.segs.find(x => target < x.start + x.dur) || timeline.segs[timeline.segs.length - 1]
+    const off = Math.max(0, target - sg.start)
+    seekRef.current = { key: `${sg.s}-${sg.b}`, s: sg.s, b: sg.b, off }
+    pausedRef.current = null
+    setSceneIdx(sg.s); setBeatIdx(sg.b); setPhase('beats'); setBeatT(off); setStarted(true)
     setWordPos({ k: '', i: -1 })
+    setRunId(r => r + 1)
+    if (playing && clipFor(sg.s, sg.b) && voiceOn) {
+      const el = audioRef.current
+      if (el) el.pause()
+    }
+  }
+  function goScene(i) {
+    const idx = Math.max(0, Math.min(scenes.length - 1, i))
+    seekTo(timeline.segs.find(x => x.s === idx)?.start ?? 0)
   }
   function togglePlay() {
-    if (phase === 'done') { goScene(0); setPlaying(true); return }
-    if (phase === 'question') return
+    if (phase === 'done') { seekTo(0); setPlaying(true); return }
+    if (phase === 'question' || phase === 'tryit') return
+    setStarted(true)
     if (!playing && clip) startClip(clip)
     setPlaying(!playing)
   }
-  function replayBeat() { pausedRef.current = null; if (clip) { audioRef.current && (audioRef.current.currentTime = 0); startClip(clip) } setPhase('beats'); setRunId(r => r + 1); setPlaying(true) }
+  function continueAfterTry() { setPhase('beats'); nextBeat(); setPlaying(true) }
   function afterQuestion() {
-    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setPhase('beats'); setPlaying(true) } else { setPhase('done') }
+    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); setPhase('beats'); setPlaying(true) } else { setPhase('done'); try { localStorage.removeItem(posKey) } catch {} }
+  }
+  function onFrameKey(e) {
+    const tag = e.target?.tagName
+    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A'].includes(tag) || e.target?.getAttribute?.('role') === 'slider') return
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay() }
+    else if (e.key === 'ArrowLeft' || e.key === 'j') { e.preventDefault(); seekTo(elapsed - (e.key === 'j' ? 10 : 5)) }
+    else if (e.key === 'ArrowRight' || e.key === 'l') { e.preventDefault(); seekTo(elapsed + (e.key === 'l' ? 10 : 5)) }
   }
 
   const slug = chapterSlug(chapter.id)
-  const readHref = scene.page ? `/study-hub/guide/${cert}/${slug}?p=${pageNumberOf(chapter, scene.page)}` : `/study-hub/guide/${cert}/${slug}`
+  const pageOf = id => pageNumberOf(chapter, id)
+  const readHref = scene.page ? `/study-hub/guide/${cert}/${slug}?p=${pageOf(scene.page)}` : `/study-hub/guide/${cert}/${slug}`
   const quizHref = `/study-hub/guide/${cert}/${slug}?p=${chapter.sections.length + 1}`
-  const totalBeats = scenes.reduce((n, s) => n + s.beats.length, 0)
-  const doneBeats = scenes.slice(0, sceneIdx).reduce((n, s) => n + s.beats.length, 0) + (phase === 'done' ? 0 : beatIdx + (phase === 'question' ? 1 : 0))
+  const labOf = id => labs.find(l => l.id === id)
+  const cardHref = card => {
+    if (card.type === 'page' && card.page) return `/study-hub/guide/${cert}/${slug}?p=${pageOf(card.page)}`
+    if (card.type === 'lab' && card.lab) return labOf(card.lab)?.href || null
+    return null
+  }
+  const cardFor = card => {
+    if (card.type === 'page' && !card.label && card.page) return { ...card, label: `Chapter ${chapter.id} · Page ${pageOf(card.page)}` }
+    if (card.type === 'lab' && card.lab && !card.label) { const l = labOf(card.lab); return l ? { ...card, label: `Lab ${l.number}: ${l.title}` } : card }
+    return card
+  }
   const englishVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang))
   const showTable = state.table && phase === 'beats' && scene.visual.kind === 'stage'
   const sceneNo = String(sceneIdx + 1).padStart(2, '0')
+  const vis = scene.visual
+  const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
   return (
     <div>
       <style>{LESSON_CSS}</style>
-      <div ref={frameRef} className={theater ? 'lp-theater' : undefined} role={theater ? 'dialog' : undefined} aria-modal={theater ? 'true' : undefined} aria-label={theater ? `Lesson: ${lesson.title}` : undefined} style={theater ? { position: 'fixed', inset: 0, zIndex: 1000, overflowY: 'auto', backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column' } : { borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)', boxShadow: '0 12px 40px color-mix(in srgb, var(--accent-purple) 18%, transparent)', marginBottom: '14px' }}>
+      <div ref={frameRef} onKeyDown={onFrameKey} className={theater ? 'lp-theater' : undefined} role={theater ? 'dialog' : 'region'} aria-modal={theater ? 'true' : undefined} aria-label={`Lesson: ${lesson.title}`} style={theater ? { position: 'fixed', inset: 0, zIndex: 1000, overflowY: 'auto', backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column' } : { borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)', boxShadow: '0 12px 40px color-mix(in srgb, var(--accent-purple) 18%, transparent)', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.6px', color: playing ? 'var(--error)' : 'var(--text-secondary)', border: `1px solid ${playing ? 'var(--error)' : 'var(--border)'}` }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.6px', color: playing ? 'var(--error-text)' : 'var(--text-secondary)', border: `1px solid ${playing ? 'var(--error)' : 'var(--border)'}` }}>
             <span aria-hidden="true" className="lp-anim" style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: playing ? 'var(--error)' : 'var(--text-secondary)', animation: playing ? 'lp-blink 1.2s ease-in-out infinite' : undefined }} />
-            {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' ? 'YOUR TURN' : 'PAUSED'}
+            {playing ? 'PLAYING' : phase === 'done' ? 'FINISHED' : phase === 'question' || phase === 'tryit' ? 'YOUR TURN' : 'PAUSED'}
           </span>
           <span style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700 }}>Scene {sceneIdx + 1} of {scenes.length}</span>
           <span style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 700, minWidth: 0 }}>{phase === 'done' ? 'Lesson complete' : scene.title}</span>
+          {scene.page && phase !== 'done' && <Link href={readHref} style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 800, color: 'var(--purple-text)', textDecoration: 'none', border: '1px solid var(--accent-purple)', borderRadius: '999px', padding: '3px 10px' }}>📖 Chapter {chapter.id} · p.{pageOf(scene.page)}</Link>}
         </div>
 
         <div style={{ position: 'relative', background: SCREEN_BG, padding: '18px 20px', flex: theater ? '1 0 auto' : undefined, display: theater ? 'flex' : undefined, flexDirection: 'column', justifyContent: 'center' }} className="m-pad lp-screen">
           <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.5, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />
-          {phase === 'beats' && !reduced && (
-            <div key={`intro-${sceneIdx}`} aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, zIndex: 3, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', padding: '20px', background: 'color-mix(in srgb, var(--background) 88%, transparent)', animation: 'lp-intro 1.8s ease-out forwards', pointerEvents: 'none' }}>
-              <div style={{ color: 'var(--accent-purple)', fontSize: '44px', fontWeight: 900, lineHeight: 1 }}>{sceneNo}</div>
+          {phase === 'beats' && beatIdx === 0 && playing && beatT < 1.2 && !reduced && !scene.noIntro && (
+            <div key={`intro-${sceneIdx}-${runId}`} aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, zIndex: 3, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', padding: '20px', background: 'color-mix(in srgb, var(--background) 88%, transparent)', animation: 'lp-intro 1.8s ease-out forwards', pointerEvents: 'none' }}>
+              <div style={{ color: 'var(--purple-text)', fontSize: '44px', fontWeight: 900, lineHeight: 1 }}>{sceneNo}</div>
               <div style={{ color: 'var(--text-primary)', fontSize: '24px', fontWeight: 800, marginTop: '8px' }}>{scene.title}</div>
             </div>
           )}
@@ -590,13 +774,41 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
                       <button onClick={afterQuestion} style={{ ...BTN, marginTop: '10px', border: 'none', color: 'var(--text-secondary)' }}>Skip this question</button>
                     </div>
                   </div>
-                ) : scene.visual.kind === 'stage' ? (
+                ) : phase === 'tryit' ? (
+                  <div style={{ padding: '12px', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--success)' }} className="m-pad">
+                    <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px' }}>✋ Your turn: try it</div>
+                    {beat.tryit.prompt && <p style={{ color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.5, margin: '0 0 10px' }}>{beat.tryit.prompt}</p>}
+                    <div style={{ minWidth: 0 }}><GuideDiagram name={beat.tryit.diagram} /></div>
+                    <div className="m-col" style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+                      <button onClick={continueAfterTry} style={PRIMARY}>▶ Continue the video</button>
+                      {beat.tryit.page && <Link href={`/study-hub/guide/${cert}/${slug}?p=${pageOf(beat.tryit.page)}`} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>📖 It&apos;s also on page {pageOf(beat.tryit.page)}</Link>}
+                    </div>
+                  </div>
+                ) : showResume ? (
+                  <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '12px', textAlign: 'center' }}>
+                    <div style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 800 }}>Pick up where you left off?</div>
+                    <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                      <button onClick={() => { seekTo(savedPos); setPlaying(true) }} style={PRIMARY}>▶ Resume at {fmtTime(savedPos)}</button>
+                      <button onClick={() => { setStarted(true); setPlaying(true) }} style={BTN}>Start from the beginning</button>
+                    </div>
+                  </div>
+                ) : vis.kind === 'stage' ? (
                   <>
-                    <Stage stage={scene.visual.stage} state={state} animKey={`${sceneIdx}-${beatIdx}-${runId}`} reduced={reduced} maxHeight={theater ? 'calc(100vh - 300px)' : undefined} />
+                    <Stage stage={vis.stage} state={state} animKey={`${sceneIdx}-${beatIdx}-${runId}`} reduced={reduced} maxHeight={theater ? 'calc(100vh - 340px)' : '400px'} />
                     {state.legend && <p style={{ color: 'var(--text-secondary)', fontSize: '13px', textAlign: 'center', margin: '6px 0 0' }}>{state.legend}</p>}
                   </>
+                ) : vis.kind === 'title' ? (
+                  <TitleVisual kicker={vis.kicker} title={vis.title} sub={vis.sub} />
+                ) : vis.kind === 'roadmap' ? (
+                  <RoadmapVisual heading={vis.heading} items={vis.items} upto={state.upto} cert={cert} slug={slug} pageOf={pageOf} />
+                ) : vis.kind === 'stack' ? (
+                  <StackVisual key={`${sceneIdx}-${beatIdx}-${runId}`} st={state.stack || {}} />
+                ) : vis.kind === 'xray' ? (
+                  <XrayVisual key={`${sceneIdx}-${beatIdx}-${runId}`} x={{ title: vis.title, ...(state.xray || {}) }} />
+                ) : vis.kind === 'terminal' ? (
+                  <TerminalVisual key={`${sceneIdx}-${beatIdx}-${runId}`} t={{ title: vis.title, prompt: vis.prompt, ...(state.term || {}) }} />
                 ) : (
-                  <CardVisual heading={scene.visual.heading} bullets={shownBullets} question={!!scene.question} icon={scene.visual.icon} />
+                  <CardVisual heading={vis.heading} bullets={shownBullets} question={!!scene.question} icon={vis.icon} />
                 )}
               </div>
               {showTable && (
@@ -617,8 +829,11 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
               )}
             </div>
 
-            {phase === 'beats' && (
-              <div className="lp-cap" style={{ marginTop: '14px', padding: '12px 14px', backgroundColor: 'color-mix(in srgb, var(--background) 82%, transparent)', borderRadius: '12px', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)' }}>
+            {phase === 'beats' && !showResume && beat.card && (
+              <div key={`card-${beatKey}`} style={{ marginTop: '12px' }}><BeatCard card={cardFor(beat.card)} hrefFor={cardHref} /></div>
+            )}
+            {phase === 'beats' && !showResume && (
+              <div className="lp-cap" style={{ marginTop: '12px', padding: '12px 14px', backgroundColor: 'color-mix(in srgb, var(--background) 82%, transparent)', borderRadius: '12px', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)' }}>
                 <Caption text={beat.say} wordPos={playing ? pos : -1} speaking={voiced} />
               </div>
             )}
@@ -626,29 +841,25 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
         </div>
 
         <div className="m-pad" style={{ padding: '12px 16px 14px', backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
-          <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={totalBeats} aria-valuenow={phase === 'done' ? totalBeats : doneBeats} style={{ display: 'flex', gap: '3px', height: '6px', marginBottom: '12px' }}>
-            {scenes.map((s, i) => {
-              const fill = i < sceneIdx || phase === 'done' ? 1 : i > sceneIdx ? 0 : (phase === 'question' ? 1 : (beatIdx + 1) / s.beats.length)
-              return <div key={s.id} style={{ flex: s.beats.length, backgroundColor: 'var(--border)', borderRadius: '3px', overflow: 'hidden' }}><div style={{ width: `${fill * 100}%`, height: '100%', backgroundColor: s.question ? 'var(--warning)' : 'var(--accent-purple)', transition: 'width 0.3s' }} /></div>
-            })}
-          </div>
+          <SeekBar elapsed={elapsed} total={timeline.total} markers={markers} onSeek={seekTo} />
           <div className="m-wrap" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => seekTo(elapsed - 10)} aria-label="Back 10 seconds" style={BTN}>↺ 10</button>
+            <button onClick={togglePlay} disabled={phase === 'question' || phase === 'tryit'} style={{ ...PRIMARY, minWidth: '110px', opacity: phase === 'question' || phase === 'tryit' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : elapsed < 0.5 ? '▶ Play' : '▶ Resume'}</button>
+            <button onClick={() => seekTo(elapsed + 10)} aria-label="Forward 10 seconds" style={BTN}>10 ↻</button>
             <button onClick={() => goScene(sceneIdx - 1)} disabled={sceneIdx === 0} aria-label="Previous scene" style={{ ...BTN, opacity: sceneIdx === 0 ? 0.5 : 1 }}>⏮</button>
-            <button onClick={togglePlay} disabled={phase === 'question'} style={{ ...PRIMARY, minWidth: '110px', opacity: phase === 'question' ? 0.5 : 1 }}>{phase === 'done' ? '↺ Watch again' : playing ? '⏸ Pause' : sceneIdx === 0 && beatIdx === 0 ? '▶ Play' : '▶ Resume'}</button>
             <button onClick={() => goScene(sceneIdx + 1)} disabled={sceneIdx === scenes.length - 1} aria-label="Next scene" style={{ ...BTN, opacity: sceneIdx === scenes.length - 1 ? 0.5 : 1 }}>⏭</button>
-            <button onClick={replayBeat} disabled={phase !== 'beats'} aria-label="Replay this part" style={{ ...BTN, opacity: phase !== 'beats' ? 0.5 : 1 }}>↺</button>
             {(audio || (hasSpeech && !speechBroken)) && <button onClick={() => setVoiceOn(v => !v)} aria-pressed={voiceOn} style={BTN}>{voiceOn ? '🔊 Voice on' : '🔇 Captions only'}</button>}
+            <button onClick={() => setSfxOn(!sfxOn)} aria-pressed={sfxOn} style={BTN}>{sfxOn ? '✨ Effects on' : '✨ Effects off'}</button>
             {audio && audio.voices.length > 1 && (
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Voice
-                <select value={narrator || ''} onChange={e => { pausedRef.current = null; setNarrator(e.target.value) }} style={FIELD}>
+                <select value={narrator || ''} onChange={e => { pausedRef.current = null; setNarrator(e.target.value); setBeatT(0); setRunId(r => r + 1) }} style={FIELD}>
                   {audio.voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
                 </select>
               </label>
             )}
-            <button onClick={toggleTheater} aria-pressed={theater} style={BTN}>{theater ? '✕ Exit full screen' : '⛶ Full screen'}</button>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px' }}>Speed
               <select value={rate} onChange={e => setRate(Number(e.target.value))} style={FIELD}>
-                {[0.85, 1, 1.15, 1.3, 1.5].map(r => <option key={r} value={r}>{r}×</option>)}
+                {[0.85, 1, 1.15, 1.3, 1.5, 1.75].map(r => <option key={r} value={r}>{r}×</option>)}
               </select>
             </label>
             {speaking && englishVoices.length > 1 && (
@@ -658,39 +869,47 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab }) {
                 </select>
               </label>
             )}
+            <button onClick={toggleTheater} aria-pressed={theater} style={BTN}>{theater ? '✕ Exit full screen' : '⛶ Full screen'}</button>
           </div>
-          {!audio && (!hasSpeech || speechBroken) && (
-            <p className="lp-note" style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '10px 0 0' }}>Your browser isn&apos;t speaking aloud here, so the lesson plays as captions. Each part moves on automatically; use Speed to slow it down.</p>
-          )}
+          <p className="lp-note" style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '10px 0 0' }}>Tip: click the bar to jump. Keys: space = play/pause, ←/→ = 5 seconds, J/L = 10 seconds.{!audio && (!hasSpeech || speechBroken) ? ' Your browser isn’t speaking aloud here, so the lesson plays as captions.' : ''}</p>
         </div>
       </div>
 
       <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px', marginBottom: '14px' }}>
-        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Scenes</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Chapters in this video</div>
         <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {scenes.map((s, i) => {
             const current = i === sceneIdx && phase !== 'done'
             return (
               <li key={s.id}>
-                <button onClick={() => { goScene(i); setPlaying(false) }} aria-current={current ? 'step' : undefined}
-                  style={{ ...BTN, width: '100%', textAlign: 'left', border: 'none', backgroundColor: current ? 'var(--background)' : 'transparent', color: current ? 'var(--accent-purple)' : 'var(--text-primary)', fontWeight: current ? 700 : 500, display: 'flex', gap: '10px' }}>
-                  <span style={{ color: 'var(--text-secondary)', minWidth: '22px' }}>{i + 1}.</span>
-                  <span>{s.question ? '⏸ ' : ''}{s.title}</span>
+                <button onClick={() => goScene(i)} aria-current={current ? 'step' : undefined}
+                  style={{ ...BTN, width: '100%', textAlign: 'left', border: 'none', backgroundColor: current ? 'var(--background)' : 'transparent', color: current ? 'var(--purple-text)' : 'var(--text-primary)', fontWeight: current ? 700 : 500, display: 'flex', gap: '10px' }}>
+                  <span style={{ color: 'var(--text-secondary)', minWidth: '44px', fontVariantNumeric: 'tabular-nums' }}>{fmtTime(markers[i].t)}</span>
+                  <span style={{ flex: 1 }}>{s.question ? '⏸ ' : ''}{s.title}</span>
+                  {s.page && <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>p.{pageOf(s.page)}</span>}
                 </button>
               </li>
             )
           })}
         </ol>
-        {phase === 'beats' && <Link href={readHref} style={{ display: 'inline-block', marginTop: '10px', color: 'var(--accent-blue)', fontSize: '14px', fontWeight: 600, textDecoration: 'none' }}>Read this part in the chapter →</Link>}
       </div>
 
       <details className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px' }}>
-        <summary style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }}>Read the full transcript</summary>
-        {scenes.map(s => (
+        <summary style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }}>Read the transcript (tap a line to jump there)</summary>
+        {scenes.map((s, si) => (
           <div key={s.id} style={{ marginTop: '14px' }}>
             <div style={{ color: 'var(--text-primary)', fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>{s.title}</div>
-            {s.beats.map((b, i) => <p key={i} style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 6px' }}>{b.say}</p>)}
-            {s.question && <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 6px', fontStyle: 'italic' }}>Question: {s.question.q}</p>}
+            {s.beats.map((b, bi) => {
+              const sg = timeline.segs.find(x => x.s === si && x.b === bi)
+              const cur = si === sceneIdx && bi === beatIdx && phase === 'beats'
+              return (
+                <button key={bi} onClick={() => seekTo(sg.start)} style={{ display: 'flex', gap: '10px', width: '100%', textAlign: 'left', background: cur ? 'var(--background)' : 'transparent', border: 'none', borderRadius: '6px', padding: '4px 6px', cursor: 'pointer', color: cur ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6 }}>
+                  <span style={{ minWidth: '44px', fontVariantNumeric: 'tabular-nums', color: 'var(--purple-text)' }}>{fmtTime(sg.start)}</span>
+                  <span>{b.say}</span>
+                </button>
+              )
+            })}
+            {s.question && <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 6px 60px', fontStyle: 'italic' }}>Question: {s.question.q}</p>}
           </div>
         ))}
       </details>

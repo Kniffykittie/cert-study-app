@@ -3527,6 +3527,41 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 200 — Video lesson player upgrade + chapter 1.1 preview
+- **Request:** start the chapter videos from 1.1. They should be detailed, consistent, entertaining and conversational ("not company training"), with history and detail, references back to the chapter pages and Packet Tracer labs, and YouTube-style seeking. The user chose: one longer video per chapter, sound effects with a mute toggle, light humour, the audio move to Supabase Storage, and no second voice; the narrator sets up questions on screen instead. Try-it pauses: yes. A 3–4 minute sample first for approval.
+- **Player:**
+  - YouTube-style navigation:
+    - one seekable timeline across the whole lesson, with click/drag, ±10 s buttons, keyboard shortcuts and scene markers;
+    - elapsed/total time;
+    - a chapter list with timestamps;
+    - a clickable transcript;
+    - resume where you left off.
+  - Teaching cards:
+    - 📖 page badge in the top bar, and page cards that link into the chapter;
+    - 🧪 lab cards that link to the lab;
+    - 🎯 exam cards, ❓ question set-ups, 🔤 term cards, 📜 history cards.
+  - Try-it pauses that embed the chapter's interactive diagram.
+  - New icons: router, server, cloud, AP, firewall.
+  - New visuals: title, roadmap, OSI stack with header-by-header wrapping, Wireshark-style frame X-ray with zoom-in, terminal.
+  - Synthesized sound effects (whoosh, pop, buzz) with a remembered toggle.
+  - The stage is capped at 400 px tall outside full screen.
+  - Components are in `src/components/guide/LessonVisuals.js`.
+- **1.1 preview** (`ch-1-1-lesson.js`, about 5 min, 7 scenes, 30 beats, recorded in both voices):
+  - cold open with Ticket 1042;
+  - title and roadmap;
+  - the 1970s vendor islands and OSI's history;
+  - seven layers with a Dana question set-up;
+  - encapsulation with a try-it pause (encap-stepper);
+  - an X-ray of a real front-desk frame;
+  - a gateway-MAC pause question.
+  - The generator got pronunciation fixes: OSI, TCP/IP, IPv4/IPv6, MAC.
+- **Not done yet:** moving lesson audio to Supabase Storage. Uploading needs a Storage key in this environment; set one up when the remaining lessons are recorded. The audio is ~3 MB per 5 minutes, so public/ is fine for a few lessons. Also not done: the 2.2 retrofit to the new template, and the rest of 1.1.
+- **Verified:**
+  - Playwright on desktop and phone: play; scene jumps; a click at 50% lands at 2:21 of 4:42; −10 s works; the try-it pause appears at the end of the beat and Continue moves to the next scene; no page errors; no horizontal overflow.
+  - Element screenshots of every scene were reviewed. X-ray rows now wrap on phones.
+  - eslint and production build pass.
+- **To test:** open Chapter 1.1 → ▶ Watch the lesson. Try the seek bar, ±10, J/L/arrow keys, the effects toggle and the try-it pause. Leave and come back to see "Resume at…". Then judge the tone, pacing and animations before the full script is written.
+
 ### Phase 199 — Paginate question_templates reads (the bank passed 1,000 rows)
 - **Problem:** after the Phase 198 sync, the user's Templates screenshot showed Network+ 1.0 at 350 when the database holds 429 active questions there. PostgREST caps every response at 1,000 rows, and `question_templates` now has about 1,700, so any read covering the whole table or a whole cert came back cut short. The worst case was the Network+ **easy** pool in `generate-questions`, about 1,100 rows: tests could only ever draw from the first 1,000.
 - **Fix:** new `src/lib/fetchAll.js` keeps requesting 1,000-row pages, ordered by id, until a short page comes back. It's now used by:
