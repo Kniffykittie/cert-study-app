@@ -1428,9 +1428,9 @@ function LayerOne({ A, P }) {
           <Device type="switch" x={L.sw[0]} y={L.sw[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} glow={bump(A.since('next'), 1)} glowColor="var(--success)" />
           <clipPath id="l1-wire"><rect x={L.pc[0] + 40} y={L.pc[1] - 40} width={L.sw[0] - L.pc[0] - 100} height="80" /></clipPath>
           <g clipPath="url(#l1-wire)" opacity={A.p('bits', 0.4)}>
-            {(L1_BITS + L1_BITS).split('').map((c, i) => {
-              const span = (L.sw[0] - L.pc[0] - 100)
-              const x = L.pc[0] + 40 + ((i * (span / 12) + (A.reduced ? 0 : t * 110)) % (span + 40)) - 20
+            {(L1_BITS + '10').split('').map((c, i) => {
+              const span = (L.sw[0] - L.pc[0] - 100) + 40
+              const x = L.pc[0] + 40 + ((i * (span / 12) + (A.reduced ? 0 : t * 110)) % span) - 20
               return <Txt key={i} x={x} y={L.pc[1] - 12} s={24} w={900} mono fill={c === '1' ? 'var(--text-primary)' : 'var(--text-secondary)'}>{c}</Txt>
             })}
           </g>
@@ -1464,7 +1464,7 @@ function LayerOne({ A, P }) {
           {[['A', L.hA], ['B', L.hB], ['C', L.hC], ['D', L.hD]].map(([n, p], i) => <Device key={n} type="pc" x={p[0]} y={p[1]} label={n} glow={i ? bump(A.since('every') - i * 0.12, 1) : 0} glowColor="var(--success)" t={t} reduced={A.reduced} labelSide={!P && i ? 'right' : undefined} />)}
           {A.on('comes') && !A.on('rep') && (() => { const [x, y] = along(hubPts(L.hA, L.hub), comes); return <Chip x={x} y={y} parts={[{ t: '1011', w: 64, mono: true }]} /> })()}
           {A.on('rep') && [L.hB, L.hC, L.hD].map((p, i) => { const [x, y] = along(hubPts(L.hub, p), rep); return <Chip key={i} x={x} y={y} parts={[{ t: '1011', w: 64, mono: true }]} o={1 - A.p('every', 0.4, 0.5)} /> })}
-          <Txt x={L.hub[0]} y={L.hub[1] + (P ? -52 : 76)} s={21} w={700} fill="var(--text-secondary)" o={A.p('rep', 0.4)}>repeats to every port</Txt>
+          <Txt x={L.hub[0]} y={L.hub[1] + (P ? -52 : 104)} s={21} w={700} fill="var(--text-secondary)" o={A.p('rep', 0.4)}>repeats to every port</Txt>
         </g>
       )}
       {gearO > 0 && (
@@ -1510,8 +1510,8 @@ function LayerOne({ A, P }) {
 function FrameAnatomy({ A, P }) {
   const t = A.t, b = A.b
   const L = P
-    ? { fy: 118, fh: 60, title: 74, hdr: [30, 200], data: [233, 200], chk: [436, 74], macLab: 214, card: [270, 300], bytes: { x: 39, w: 72, g: 6, y: 330 }, cap: 282, br: 392, brLab: 428, dev: { y: 540, xs: [70, 170, 270, 370, 470] }, fp1: [470, 280], fp2: [470, 420], zap: [333, 118], bin: [430, 600] }
-    : { fy: 130, fh: 62, title: 86, hdr: [100, 300], data: [403, 330], chk: [736, 124], macLab: 0, card: [300, 340], bytes: { x: 180, w: 92, g: 8, y: 330 }, cap: 280, br: 392, brLab: 430, dev: { y: 468, xs: [250, 365, 480, 595, 710] }, fp1: [798, 290], fp2: [798, 420], zap: [568, 130], bin: [880, 470] }
+    ? { fy: 118, fh: 60, title: 74, hdr: [30, 200], data: [233, 200], chk: [436, 74], macLab: 214, card: [270, 300], bytes: { x: 39, w: 72, g: 6, y: 330 }, cap: 282, br: 392, brLab: 428, dev: { y: 540, xs: [70, 170, 270, 370, 470] }, fp1: [470, 280], fp2: [470, 420], zap: [393, 118], bin: [430, 600] }
+    : { fy: 130, fh: 62, title: 86, hdr: [100, 300], data: [403, 330], chk: [736, 124], macLab: 0, card: [300, 340], bytes: { x: 180, w: 92, g: 8, y: 330 }, cap: 280, br: 392, brLab: 430, dev: { y: 468, xs: [250, 365, 480, 595, 710] }, fp1: [798, 290], fp2: [798, 420], zap: [683, 130], bin: [880, 470] }
   const seg = (x, w, label, c, o, extra = {}) => o > 0 && (
     <g opacity={o}>
       <rect x={x} y={L.fy - L.fh / 2} width={w} height={L.fh} rx="8" fill={tint(c, extra.hot ? 50 : 28)} stroke={extra.stroke || c} strokeWidth={extra.stroke ? 4 : 3} />
@@ -1549,13 +1549,14 @@ function FrameAnatomy({ A, P }) {
   return (
     <g>
       <g opacity={frameO} transform={`translate(${(L.bin[0] - (L.hdr[0] + (L.chk[0] + L.chk[1] - L.hdr[0]) / 2)) * drop * 0.6} ${(L.bin[1] - L.fy) * drop}) rotate(${12 * drop} ${L.hdr[0]} ${L.fy})`}>
+        <rect x={L.hdr[0]} y={L.fy - L.fh / 2} width={L.chk[0] + L.chk[1] - L.hdr[0]} height={L.fh} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 7" opacity={0.6 * (1 - A.p('chk', 0.4))} />
         <Txt x={(L.hdr[0] + L.chk[0] + L.chk[1]) / 2} y={L.title} s={P ? 26 : 28} w={900} o={A.p('frames', 0.4)}>Frame</Txt>
         {split < 1 && seg(L.hdr[0], L.hdr[1], 'Header', c2, A.p('hdr', 0.4) * (1 - split))}
         {split > 0 && seg(L.hdr[0], L.hdr[1] / 2 - 2, 'To', c2, split, { hot: b === 1 && !A.on('came') })}
         {split > 0 && seg(L.hdr[0] + L.hdr[1] / 2 + 2, L.hdr[1] / 2 - 2, 'From', c2, b >= 1 ? A.p('came', 0.4) : 0)}
         {seg(L.data[0], L.data[1], 'Data', 'var(--warning)', A.p('data', 0.4))}
         {seg(L.chk[0], L.chk[1], 'Check', c2, A.p('chk', 0.4), { stroke: b === 4 && A.on('fcs') ? 'var(--text-primary)' : null })}
-        {zap > 0 && <rect x={L.data[0] + L.data[1] * 0.45} y={L.fy - L.fh / 2 + 6} width="22" height={L.fh - 12} rx="3" fill="var(--error)" opacity={0.85 * zap} />}
+        {zap > 0 && <rect x={L.data[0] + L.data[1] * 0.8} y={L.fy - L.fh / 2 + 6} width="22" height={L.fh - 12} rx="3" fill="var(--error)" opacity={0.85 * zap} />}
       </g>
       {b === 1 && A.on('mac') && (
         <g opacity={A.p('mac', 0.4) * (1 - A.p('#2', 0.3))}>
@@ -1636,7 +1637,7 @@ function SwitchLearn({ A, P }) {
       {['A', 'B', 'C', 'D'].map(k => (
         <g key={k} opacity={linkO(k)}>
           <line x1={L.sw[0]} y1={L.sw[1]} x2={L[k][0]} y2={L[k][1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
-          {(() => { const [x, y] = along([L.sw, L[k]], 0.3); return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
+          {(() => { const [x0, y0] = along([L.sw, L[k]], 0.3); const dx = L[k][0] - L.sw[0], dy = L[k][1] - L.sw[1], n = Math.hypot(dx, dy) || 1; const x = x0 - (dy / n) * 32, y = y0 + (dx / n) * 32; return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
         </g>
       ))}
       {b === 0 && A.on('only') && <line x1={L.sw[0]} y1={L.sw[1]} x2={L.B[0]} y2={L.B[1]} stroke="var(--text-primary)" strokeWidth="4" strokeDasharray="10 8" strokeDashoffset={-t * 40} opacity={A.p('only', 0.3)} />}
@@ -1694,14 +1695,14 @@ function ArpAsk({ A, P }) {
     : { pc: [190, 290], sw: [450, 290], srv: [770, 140], ex: [770, 290], lob: [770, 440], think: [190, 150], bub: [450, 64], cache: [190, 430], recap: [170, 270, 370] }
   const fade = b === 4 ? 1 - 0.85 * A.p('#4', 0.5) : 1
   const others = [['srv', 'Records .10', 'server'], ['ex', 'Exam PC .12', 'pc'], ['lob', 'Lobby PC .13', 'pc']]
-  const seg2 = (a, c) => hubPts(a, c, 0.2, 0.8)
+  const seg2 = (a, c) => hubPts(a, c, P && a === L.pc ? 0.4 : 0.2, P && c === L.pc ? 0.6 : 0.8)
   const bcast = b === 1 ? A.p('bc', 0.8, 0, easeInOut) : b > 1 ? 1 : 0
   const bcast2 = b === 1 ? A.p('bc', 0.9, 0.8, easeInOut) : b > 1 ? 1 : 0
   const reply = b === 2 ? A.p('only', 1.4, 0, easeInOut) : b > 2 ? 1 : 0
   const go = b === 3 ? A.p('go', 1.4, 0, easeInOut) : 0
   const bubbleTxt = b === 1 ? (A.on('tell') ? 'Who has .10? Tell .11' : A.on('who') ? 'Who has .10?' : '') : b === 2 ? (A.on('me') ? 'That\'s me: 00:0C:85:9E:22:0A' : '') : ''
   const bubO = b === 1 ? A.p('who', 0.3) : b === 2 ? A.p('me', 0.3) : 0
-  const thinkO = b === 0 ? A.p('ten', 0.4) : b === 1 ? 1 - A.p('#1', 0.4, 0.8) : 0
+  const thinkO = b === 0 ? A.p('ip', 0.4) : b === 1 ? 1 - A.p('#1', 0.4, 0.8) : 0
   const cacheO = b === 3 ? A.p('cache', 0.4) : 0
   return (
     <g>
