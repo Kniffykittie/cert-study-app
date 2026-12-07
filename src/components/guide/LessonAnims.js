@@ -55,7 +55,6 @@ export function resolveCues(scene, timing) {
     const tm = timing(b)
     for (const [key, spec] of Object.entries(cues)) {
       if (typeof spec === 'number') { out[key] = { b, t: spec }; continue }
-      if (spec === 'end') { out[key] = { b, t: tm.dur }; continue }
       const i = bt.say ? cueIndex(bt.say, spec) : -1
       out[key] = { b, t: i >= 0 ? (tm.words[i] ?? 0) : 0, missing: i < 0 }
     }
@@ -219,7 +218,7 @@ function Parcel({ kind, x, y, s = 1, rot = 0, o = 1 }) {
 
 function Ticket({ x, y, s = 1, rot = 0, o = 1, P }) {
   if (o <= 0.001) return null
-  const w = P ? 250 : 300, h = P ? 100 : 84
+  const w = P ? 250 : 370, h = P ? 100 : 84
   const lines = P ? ['Front desk can’t', 'open patient records'] : ['Front desk can’t open patient records']
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={o}>
@@ -529,8 +528,8 @@ function Glyph({ kind, x, y, s = 1, color = 'var(--text-primary)' }) {
 
 function VendorIslands({ A, P }) {
   const L = P
-    ? { IBM: [130, 150], DEC: [410, 150], XRX: [270, 520], rx: 100, ry: 58, tags: [240, 305, 370], tagX: 270, tagW: 260, bp: [270, 295], bw: 130, bh: 170, tl: { y: 628, x0: 50, k: 22 }, chip: [440, 265] }
-    : { IBM: [180, 175], DEC: [780, 175], XRX: [480, 405], rx: 120, ry: 70, tags: [110, 182, 254], tagX: 480, tagW: 270, bp: [480, 185], bw: 150, bh: 190, tl: { y: 505, x0: 120, k: 36 }, chip: [665, 190] }
+    ? { IBM: [130, 150], DEC: [410, 150], XRX: [150, 505], rx: 100, ry: 58, tags: [240, 305, 370], tagX: 270, tagW: 260, bp: [270, 295], bw: 130, bh: 170, tl: { y: 628, x0: 50, k: 22 }, chip: [440, 265] }
+    : { IBM: [180, 175], DEC: [780, 175], XRX: [290, 395], rx: 120, ry: 70, tags: [110, 182, 254], tagX: 480, tagW: 270, bp: [480, 185], bw: 150, bh: 190, tl: { y: 505, x0: 120, k: 36 }, chip: [665, 190] }
   const yr = y => L.tl.x0 + (y - 1970) * L.tl.k
   const fadeAll = 1 - A.p('map', 0.6)
   const conn = A.p('connect', 0.8, 0, easeInOut) * (1 - A.p('didnt', 0.35, 0.25, easeOut))
@@ -736,12 +735,12 @@ function EncapLane({ A, P }) {
         const wy = P ? 520 : pduY + segH / 2 + 28
         const x0 = P ? 0 : 400, x1 = P ? 540 : 960
         const str = '1011001011100100110101100010'
-        const sp = A.since('bits')
+        const sp = Number.isFinite(A.since('bits')) ? A.since('bits') : A.t + 8
         return (
           <g opacity={bits}>
             <line x1={x0} y1={wy} x2={x1} y2={wy} stroke="var(--text-secondary)" strokeWidth="3" />
             {str.split('').map((ch, i) => {
-              const x = x0 + ((i * 22 + (A.reduced ? 0 : sp * 170)) % (x1 - x0))
+              const x = x0 + ((i * ((x1 - x0) / str.length) + (A.reduced ? 0 : sp * 170)) % (x1 - x0))
               return <Txt key={i} x={x} y={wy - 8} s={P ? 20 : 20} w={800} mono fill={ch === '1' ? 'var(--accent-blue)' : 'var(--text-secondary)'}>{ch}</Txt>
             })}
           </g>
@@ -772,7 +771,7 @@ function FrameXray({ A, P }) {
   const t = A.t
   const L = P
     ? { net: { PC: [70, 64], SW: [270, 64], SRV: [470, 64], y: 64 }, bar: { x: 20, y: 150, h: 60 }, widths: { eth: 100, ip: 86, tcp: 86, data: 160, fcs: 56 }, hex: { x: 32, y: 250, w: 34 }, panel: { x: 16, y: 300, w: 508, h: 360 } }
-    : { net: { PC: [110, 68], SW: [420, 68], SRV: [730, 68], y: 68 }, bar: { x: 70, y: 150, h: 64 }, widths: { eth: 170, ip: 150, tcp: 150, data: 290, fcs: 60 }, hex: { x: 70, y: 244, w: 44 }, panel: { x: 70, y: 300, w: 820, h: 220 } }
+    : { net: { PC: [110, 68], SW: [420, 68], SRV: [730, 68], y: 68 }, bar: { x: 70, y: 150, h: 64 }, widths: { eth: 170, ip: 150, tcp: 150, data: 268, fcs: 82 }, hex: { x: 70, y: 244, w: 44 }, panel: { x: 70, y: 300, w: 820, h: 220 } }
   const n = L.net
   const freezeS = A.since('freeze')
   const loopK = s => ((s * 0.55) % 1)
@@ -885,7 +884,7 @@ function MacHop({ A, P }) {
   const start = P ? [L.PC[0], L.PC[1] + 52] : [L.PC[0] + 56, L.PC[1]]
   const atR = P ? [L.R[0], L.R[1] - 50] : [L.R[0] - 66, L.R[1]]
   const atR2 = P ? [L.R[0], L.R[1] + 50] : [L.R[0] + 66, L.R[1]]
-  const end = P ? [L.SRV[0], L.SRV[1] - 58] : [L.SRV[0] - 64, L.SRV[1]]
+  const end = P ? [L.SRV[0], L.SRV[1] - 66] : [L.SRV[0] - 100, L.SRV[1]]
   let [fx, fy] = A.b >= 3 ? along([atR2, end], leg2) : A.b === 2 ? along([atR, atR2], A.p('on', 0.8, 0.5, easeInOut)) : A.on('go') ? along([start, atR], leg1) : start
   const off = A.p('off', 0.6, 0, easeOut), on = A.p('on', 0.45, 0, backOut)
   const frameO = A.b >= 1 ? A.p('go', 0.3) : 0

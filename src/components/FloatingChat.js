@@ -126,7 +126,8 @@ export default function FloatingChat() {
       <style>{`
         @media (max-width: 768px) {
           .fc-bubble { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
-          .fc-panel { bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
+          .fc-panel { bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }${pathname?.endsWith('/lesson') ? `
+          .fc-bubble { display: none !important; }` : ''}
         }
       `}</style>
       {/* Chat panel */}

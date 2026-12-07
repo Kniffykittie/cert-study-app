@@ -3553,7 +3553,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
     - cue-timed sound effects (new click, thud, freeze, tick);
     - ⚙ settings menu;
     - correct frame and subtitle when paused after a seek.
-  - The Study bottom nav is hidden on lesson pages.
+  - The Study bottom nav is hidden on lesson pages, and so is the chat bubble on phones.
   - Seek-bar pointer capture is guarded.
   - The generator skips silent beats and says DEC as "Deck".
 - **1.1 preview rewritten:** 8 scenes, about 6 minutes, re-recorded in both voices.
