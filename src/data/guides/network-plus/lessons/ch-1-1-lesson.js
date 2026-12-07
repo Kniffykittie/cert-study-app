@@ -520,6 +520,7 @@ const LESSON_1_1 = {
           say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls and quick DNS lookups, on port fifty-three, ride on UDP.',
           cues: { tcpL: 'web', udpL: 'live', dns: 'dns' },
           sfx: [['pop', 'tcpL'], ['pop', 'udpL']],
+          predict: { id: 'port-match', kind: 'match', q: 'Match each port to the service behind its door.', itemLabel: 'Port', items: ['25', '443', '53', '80', '445'], targets: ['Plain web pages', 'Secure web pages', 'Sending email', 'File sharing', 'DNS lookups'], answer: [2, 1, 4, 0, 3], reveal: 'Eighty is plain web and four forty-three is secure web. Twenty-five sends email, four forty-five is file sharing, and DNS lookups use fifty-three.' },
         },
         {
           say: 'On the exam: TCP is connection-oriented and reliable, with a handshake and acknowledgments. UDP is connectionless and best effort.',
@@ -633,6 +634,7 @@ const LESSON_1_1 = {
           say: 'Now let\'s freeze the frame we just built, on the cable between the front desk PC and the switch, and look inside it.',
           cues: { freeze: 'freeze', inside: 'inside' },
           sfx: [['freeze', '#0', 1.45], ['whoosh', 'inside']],
+          predict: { id: 'mac-bytes', kind: 'bytes', multi: true, q: 'These are the first fourteen bytes of the frame. Tap the six bytes that make up the destination MAC address.', options: ['00', '0c', '85', '9e', '22', '0a', '00', '0c', '85', '4a', '11', '0b', '08', '00'], answer: [0, 1, 2, 3, 4, 5], reveal: 'The first six. An Ethernet frame starts with the destination, then the source in the next six, then two bytes that say what\'s inside. Notice both addresses start 00:0C:85: the same maker\'s first half.' },
         },
         {
           say: 'The first fourteen bytes are the Ethernet header, and the first six of those are the destination MAC address, for this link.',

@@ -435,6 +435,107 @@ function pickVoice(list) {
 }
 
 const SFX_KEY = 'lesson_sfx'
+// Drag-to-match pause (predict kind 'match'): drag a chip onto its target, or tap a chip and then a target (keyboard: the
+// same with Enter). One chip per target; tapping a filled target with nothing selected sends its chip back to the tray.
+function MatchTask({ pr, done, onCheck, portrait }) {
+  const [assign, setAssign] = useState({})
+  const [sel, setSel] = useState(null)
+  const [drag, setDragState] = useState(null)
+  const startRef = useRef(null)
+  const draggedRef = useRef(false)
+  // the drop reads the drag from a ref: a fast drag can end before React has re-rendered with the latest state
+  const dragRef = useRef(null)
+  const setDrag = d => { dragRef.current = d; setDragState(d) }
+  const place = (i, t) => setAssign(a => {
+    const n = { ...a }
+    for (const k of Object.keys(n)) if (n[k] === t) delete n[k]
+    n[i] = t
+    return n
+  })
+  const itemIn = t => { const k = Object.keys(assign).find(k => assign[k] === t); return k == null ? null : Number(k) }
+  const allPlaced = pr.items.every((_, i) => assign[i] != null)
+  const chipStyle = (on, extra = {}) => ({ ...BTN, minHeight: '44px', minWidth: '64px', padding: '6px 14px', fontSize: '17px', fontWeight: 900, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', touchAction: 'none', backgroundColor: on ? 'color-mix(in srgb, var(--accent-blue) 22%, var(--surface))' : 'var(--background)', borderWidth: '2px', borderColor: on ? 'var(--accent-blue)' : 'var(--border)', cursor: done ? 'default' : 'grab', ...extra })
+  const onDown = (e, i) => {
+    if (done) return
+    if (e.pointerType === 'mouse') e.preventDefault()
+    startRef.current = { i, x: e.clientX, y: e.clientY }
+    draggedRef.current = false
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
+  }
+  const onMove = e => {
+    const s = startRef.current
+    if (!s) return
+    if (dragRef.current || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 6) setDrag({ i: s.i, x: e.clientX, y: e.clientY })
+  }
+  const onUp = e => {
+    const s = startRef.current
+    startRef.current = null
+    if (!s || !dragRef.current) return
+    draggedRef.current = true
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-match-target]')
+    if (el) place(s.i, Number(el.getAttribute('data-match-target')))
+    setDrag(null)
+    setSel(null)
+  }
+  const onChipClick = i => {
+    if (done) return
+    if (draggedRef.current) { draggedRef.current = false; return }
+    setSel(s => (s === i ? null : i))
+  }
+  const onTargetClick = t => {
+    if (done) return
+    if (sel != null) { place(sel, t); setSel(null); return }
+    const k = itemIn(t)
+    if (k != null) setAssign(a => { const n = { ...a }; delete n[k]; return n })
+  }
+  const chip = i => (
+    <button key={i} type="button" aria-label={`${pr.itemLabel || 'Item'} ${pr.items[i]}`} aria-pressed={sel === i} disabled={done}
+      onPointerDown={e => onDown(e, i)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { startRef.current = null; setDrag(null) }}
+      onClick={() => onChipClick(i)} style={chipStyle(sel === i, drag?.i === i ? { opacity: 0.35 } : {})}>
+      {pr.items[i]}
+    </button>
+  )
+  const tray = pr.items.map((_, i) => i).filter(i => assign[i] == null)
+  return (
+    <div style={{ userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <p style={{ margin: portrait ? '0 0 6px' : '0 0 8px', fontSize: '13px', color: 'var(--text-secondary)' }}>{done ? 'Here is how you matched them:' : 'Drag each one onto its match, or tap it and then tap the match.'}</p>
+      {!done && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '48px', marginBottom: '10px' }}>
+          {tray.length ? tray.map(chip) : <span style={{ fontSize: '14px', color: 'var(--text-secondary)', alignSelf: 'center' }}>All placed. Tap a match to take its chip back.</span>}
+        </div>
+      )}
+      <div style={{ display: 'grid', gridTemplateColumns: portrait ? '1fr' : '1fr 1fr', gap: portrait ? '5px' : '8px' }}>
+        {pr.targets.map((tName, t) => {
+          const k = itemIn(t)
+          const correctItem = pr.answer.indexOf(t)
+          const ok = done && k != null && pr.answer[k] === t
+          const bad = done && !ok
+          return (
+            <button key={tName} type="button" data-match-target={t} onClick={() => onTargetClick(t)} disabled={done}
+              aria-label={`${tName}: ${k == null ? 'empty' : `${pr.itemLabel || 'item'} ${pr.items[k]}`}`}
+              style={{ ...BTN, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: portrait ? '44px' : '52px', padding: portrait ? '3px 10px' : '6px 10px', textAlign: 'left', backgroundColor: 'var(--background)', borderWidth: '2px', borderStyle: k == null && !done ? 'dashed' : 'solid', borderColor: ok ? 'var(--success)' : bad ? 'var(--error)' : sel != null ? 'var(--accent-blue)' : 'var(--border)', cursor: done ? 'default' : 'pointer' }}>
+              <span style={{ fontSize: portrait ? '15px' : '16px', fontWeight: 800, color: 'var(--text-primary)' }}>{tName}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 900, fontSize: '16px' }}>
+                {k != null && <span style={{ padding: portrait ? '2px 10px' : '4px 10px', borderRadius: '8px', border: '2px solid var(--accent-blue)', color: 'var(--text-primary)' }}>{pr.items[k]}</span>}
+                {ok && <span aria-hidden="true" style={{ color: 'var(--success)' }}>✓</span>}
+                {bad && <span style={{ color: 'var(--error-text)', fontSize: '14px' }}><span aria-hidden="true">✕ </span>{pr.items[correctItem]}</span>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {drag && (
+        <div aria-hidden="true" style={{ position: 'fixed', left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)', pointerEvents: 'none', zIndex: 50, padding: '8px 16px', borderRadius: '10px', border: '2px solid var(--accent-blue)', background: 'var(--surface)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 900, fontSize: '17px', boxShadow: '0 6px 18px color-mix(in srgb, var(--background) 60%, transparent)' }}>{pr.items[drag.i]}</div>
+      )}
+      {!done && (
+        <div style={{ display: 'flex', gap: '8px', marginTop: '10px', justifyContent: 'flex-end' }}>
+          <button type="button" onClick={() => onCheck(assign)} disabled={!allPlaced} style={{ ...PRIMARY, opacity: allPlaced ? 1 : 0.5 }}>Check</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function readSfx() { try { return localStorage.getItem(SFX_KEY) !== 'off' } catch { return true } }
 function useSfx() {
   const on = useSyncExternalStore(
@@ -784,6 +885,13 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     setAnswers(a => ({ ...a, [pr.id || beatKey]: pick.map(i => pr.options[i]) }))
     if (sfxOn) playSfx(right === false ? 'tick' : right ? 'chime' : 'pop')
   }
+  function checkMatch(assign) {
+    const pr = beat.predict
+    const right = pr.items.every((_, i) => assign[i] === pr.answer[i])
+    setPredict({ pick: [], done: true, assign })
+    setAnswers(a => ({ ...a, [pr.id || beatKey]: pr.items.map((it, i) => `${it} → ${pr.targets[assign[i]]}`) }))
+    if (sfxOn) playSfx(right ? 'chime' : 'tick')
+  }
   function afterQuestion() {
     if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); setPhase('beats'); setPlaying(true) } else { setPhase('done'); try { localStorage.removeItem(posKey) } catch {} }
   }
@@ -910,25 +1018,28 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                   const pr = beat.predict
                   const ans = pr.answer
                   const isAns = i => (Array.isArray(ans) ? ans.includes(i) : ans === i)
-                  const right = !predict.done || ans == null ? null : Array.isArray(ans) ? ans.length === predict.pick.length && ans.every(i => predict.pick.includes(i)) : predict.pick[0] === ans
+                  const isMatch = pr.kind === 'match', isBytes = pr.kind === 'bytes'
+                  const right = !predict.done || ans == null ? null : isMatch ? pr.items.every((_, i) => predict.assign?.[i] === ans[i]) : Array.isArray(ans) ? ans.length === predict.pick.length && ans.every(i => predict.pick.includes(i)) : predict.pick[0] === ans
                   return (
                     <div role="group" aria-label="Your turn: make a prediction" className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: pr.at === 'top' ? 'flex-start' : pr.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: portrait ? '3%' : '3% 5%', background: pr.at ? `linear-gradient(to ${pr.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 94%, transparent) 0%, color-mix(in srgb, var(--background) 82%, transparent) 50%, transparent 85%)` : 'color-mix(in srgb, var(--background) 70%, transparent)', zIndex: 5, overflowY: 'auto', animation: 'lp-in 0.3s ease-out' }}>
                       <div style={{ width: 'min(640px, 100%)', background: 'var(--surface)', border: '2px solid var(--accent-blue)', borderRadius: '16px', padding: portrait ? '12px' : '14px 18px', boxShadow: '0 10px 30px color-mix(in srgb, var(--background) 60%, transparent)' }}>
-                        <div style={{ fontSize: '12px', fontWeight: 900, color: 'var(--accent-blue)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>⚡ Your turn: predict</div>
+                        <div style={{ fontSize: '12px', fontWeight: 900, color: 'var(--accent-blue)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{isMatch ? '⚡ Your turn: match them up' : isBytes ? '⚡ Your turn: tap the bytes' : '⚡ Your turn: predict'}</div>
                         <div style={{ fontSize: portrait ? '16px' : '19px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 10px', lineHeight: 1.3 }}>{pr.q}</div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {isMatch ? <MatchTask key={beatKey} pr={pr} done={predict.done} onCheck={checkMatch} portrait={portrait} /> : (
+                        <div style={isBytes ? { display: 'grid', gridTemplateColumns: `repeat(${portrait ? 7 : 14}, minmax(0, 1fr))`, gap: portrait ? '5px' : '6px' } : { display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                           {pr.options.map((o, i) => {
                             const on = predict.pick.includes(i)
                             const good = predict.done && ans != null && isAns(i)
                             const bad = predict.done && on && ans != null && !isAns(i)
                             return (
-                              <button key={o} onClick={() => choosePredict(i)} aria-pressed={on} disabled={predict.done}
-                                style={{ ...BTN, flex: portrait ? '1 1 45%' : '1 1 150px', minHeight: '44px', fontSize: portrait ? '15px' : '16px', fontWeight: 800, cursor: predict.done ? 'default' : 'pointer', backgroundColor: on ? 'color-mix(in srgb, var(--accent-blue) 18%, var(--surface))' : 'var(--background)', borderWidth: '2px', borderColor: good ? 'var(--success)' : bad ? 'var(--error)' : on ? 'var(--accent-blue)' : 'var(--border)' }}>
-                                {good ? '✓ ' : bad ? '✕ ' : ''}{o}
+                              <button key={`${i}-${o}`} onClick={() => choosePredict(i)} aria-pressed={on} disabled={predict.done} aria-label={isBytes ? `Byte ${i + 1}: ${o}` : undefined}
+                                style={{ ...BTN, ...(isBytes ? { padding: '4px 0', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: portrait ? '15px' : '17px', fontWeight: 900, minHeight: '44px', textTransform: 'uppercase', outline: predict.done && isAns(i) && !on ? '2px dashed var(--success)' : undefined, outlineOffset: '-4px' } : { flex: portrait ? '1 1 45%' : '1 1 150px', minHeight: '44px', fontSize: portrait ? '15px' : '16px', fontWeight: 800 }), cursor: predict.done ? 'default' : 'pointer', backgroundColor: on ? 'color-mix(in srgb, var(--accent-blue) 18%, var(--surface))' : 'var(--background)', borderWidth: '2px', borderColor: good ? 'var(--success)' : bad ? 'var(--error)' : on ? 'var(--accent-blue)' : 'var(--border)' }}>
+                                {isBytes ? o : <>{good ? '✓ ' : bad ? '✕ ' : ''}{o}</>}
                               </button>
                             )
                           })}
-                        </div>
+                        </div>)}
+                        {isBytes && !predict.done && <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>{predict.pick.length} of {pr.answer.length} picked</p>}
                         {!predict.done ? (
                           <div style={{ display: 'flex', gap: '8px', marginTop: '10px', justifyContent: 'flex-end' }}>
                             {pr.multi && <button onClick={() => checkPredict(predict.pick)} disabled={!predict.pick.length} style={{ ...PRIMARY, opacity: predict.pick.length ? 1 : 0.5 }}>Check</button>}
