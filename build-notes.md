@@ -1029,7 +1029,6 @@ Build order is listed within each section. The overall priority is: Goals Setup 
       - **2.2 pilot:** retrofit it to the new template after the player upgrade.
       - **Build order:** (1) player upgrade, (2) 1.1 for user approval, (3) the rest in chapter order.
       - **Still open after round 6 (do while writing the full 1.1 video):** auto-frame per beat (camera fitted to the content so long videos don't show empty bottoms: X-ray b1–b3, hop b0); desktop wrap labels next to their chips (learner); match cut xray → hop; light sweeps / soft shadows on hero objects.
-      - **From the round-9 review, not built yet:** cutting the X-ray from six beats to about three (both learners found the hex dump the least useful part). (The drag-to-match and tap-the-bytes taps were built in Phase 205.)
       - **Full 25–30 min 1.1 video plan (from round 6):** keep the Ticket 1042 story coming back; a "Your turn" try-it or a pause question every 4–5 minutes; a mini-recap after each section; 2–3 "pause and answer" questions before the final recap; new settings/tickets so the stack-and-chips look doesn't get samey.
       - **Template v2 (Phase 201, after the user's "too much pops up at once" feedback and two reviewer passes):** every scene gets one purpose-built animation in LessonAnims.js (not notes or cards); at most one main thing moving at a time; nothing appears before it's spoken (word cues); one-phrase subtitles; exam/page/lab cards only as silent end-of-scene pins; Dana's questions as a speech bubble set up by the narrator; sound effects only for physical events; the same motion vocabulary in every chapter (header slides in from the left and clicks on, trailer from the right, failure = red + shake + buzz). **Keep running the reviewer pair (motion designer + first-time 30s/40s learner) on frame captures after every round of changes (user, 2026-12-07); ask the user before adding more reviewers.**
     - Lessons for the other 24 chapters (every chapter except the 2.2 pilot: 1.1–2.1 and 2.3–5.5), each an original listening script + animation data + SME and beginner-listener review (about 2 hours per chapter).
@@ -3529,6 +3528,12 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 206 — 1.1 video: X-ray cut to three beats
+- **Request:** the last open item from the round-9 review: both test learners found the frame X-ray's hex dump the least useful part of the video. User: "Yes, trim the X-ray and I'll watch it."
+- **Changed:** the X-ray scene went from six beats to three: (1) freeze the frame and the tap-the-destination-MAC-bytes pause (unchanged), (2) one beat for the whole Ethernet header (destination MAC = the records server's card for this link, source = the front desk PC, two bytes say IPv4), (3) one beat for the packet (.11 → .10) and the TCP segment to port 80. The animation's beat checks were renumbered to match (Ethernet fields on beat 1; IP and TCP on beat 2, TCP highlighted on "segment"). The scene is about 25 seconds shorter.
+- **Audio:** the two new beats were recorded with the Heart voice (all other beats reused) and uploaded to the `lessons` bucket; the temporary upload policy was dropped straight after (verified 0 policies).
+- **Checks:** build passes, every cue word is spoken in its beat, clean capture lint on desktop and phone frames, playback/pin/try-it test, drag-to-match and byte-tap tests, and the new mp3s return 206 from Supabase Storage.
 
 ### Phase 205 — Full 1.1 video: drag-to-match and tap-the-bytes
 - **Request:** "Go ahead and add the drag-to-match and X-ray taps" (asked for by the phone learner in the round-9 review).

@@ -937,7 +937,7 @@ function FrameXray({ A, P }) {
   const order = ['eth', 'ip', 'tcp', 'data', 'fcs']
   const labels = P ? { eth: ['Eth', '14'], ip: ['IP', '20'], tcp: ['TCP', '20'], data: ['GET', ''], fcs: ['FCS', '4'] } : { eth: ['Ethernet', '14 bytes'], ip: ['IP', '20 bytes'], tcp: ['TCP', '20 bytes'], data: ['GET /records', ''], fcs: ['FCS', '4 bytes'] }
   const segLayer = { eth: 2, ip: 3, tcp: 4, data: 7, fcs: 2 }
-  const hiLayer = A.b >= 5 ? 4 : A.b === 4 ? 3 : A.b >= 1 ? 2 : 0
+  const hiLayer = A.b >= 2 ? (A.on('seg') ? 4 : 3) : A.b === 1 ? 2 : 0
   let bx = L.bar.x
   const bars = order.map(k => { const r = { k, x: bx, w: L.widths[k] }; bx += L.widths[k] + 2; return r })
   const barW = bx - 2 - L.bar.x
@@ -945,9 +945,9 @@ function FrameXray({ A, P }) {
   const hexIn = A.p('hex', 0.5)
   const lit = i => (i < 6 ? A.p('six', 0.3) : i < 12 ? A.p('src', 0.3) : A.p('typ', 0.3))
   const v4Pulse = bump(A.since('v4'), 1.0)
-  const ethOpen = A.b < 4 || !A.on('pkt')
-  const ipShow = A.b >= 4 && A.on('pkt')
-  const tcpShow = A.b >= 5 && A.on('seg')
+  const ethOpen = A.b < 2 || !A.on('pkt')
+  const ipShow = A.b >= 2 && A.on('pkt')
+  const tcpShow = A.b >= 2 && A.on('seg')
   const groups = [
     { key: 'eth', layer: 2, title: 'Ethernet II · layer 2', open: ethOpen, rows: [
       { f: 'Destination MAC', v: '00:0c:85:9e:22:0a', k: 'dst', note: '← the records server', nk: 'note' },
@@ -1046,7 +1046,7 @@ function FrameXray({ A, P }) {
         const on = lit(i)
         const pulse = i >= 12 ? v4Pulse : 0
         return (
-          <g key={i} opacity={hexIn * (A.b >= 4 ? 0.35 : 1)}>
+          <g key={i} opacity={hexIn * (A.b >= 2 ? 0.35 : 1)}>
             <rect x={L.hex.x + i * L.hex.w - 3 * pulse} y={L.hex.y - 3 * pulse} width={L.hex.w - 3 + 6 * pulse} height={34 + 6 * pulse} rx="4" fill={on ? tint('var(--accent-blue)', 20 + 40 * on) : 'var(--surface)'} stroke={on > 0.5 ? 'var(--accent-blue)' : 'var(--border)'} strokeWidth={2 + 2 * pulse} />
             <Txt x={L.hex.x + i * L.hex.w + (L.hex.w - 3) / 2} y={L.hex.y + 24} s={18} w={700} mono>{h}</Txt>
           </g>

@@ -637,24 +637,12 @@ const LESSON_1_1 = {
           predict: { id: 'mac-bytes', kind: 'bytes', multi: true, q: 'These are the first fourteen bytes of the frame. Tap the six bytes that make up the destination MAC address.', options: ['00', '0c', '85', '9e', '22', '0a', '00', '0c', '85', '4a', '11', '0b', '08', '00'], answer: [0, 1, 2, 3, 4, 5], reveal: 'The first six. An Ethernet frame starts with the destination, then the source in the next six, then two bytes that say what\'s inside. Notice both addresses start 00:0C:85: the same maker\'s first half.' },
         },
         {
-          say: 'The first fourteen bytes are the Ethernet header, and the first six of those are the destination MAC address, for this link.',
-          cues: { hex: 'fourteen', six: 'six', dst: 'destination', link: 'link' },
+          say: 'So the first six bytes are the destination MAC for this link: the records server\'s own network card, because it\'s on the same local network. The next six are the source, the front desk PC. Then two bytes say what\'s inside: IPv4.',
+          cues: { hex: 0, six: 'six', dst: 'destination', link: 'link', note: 'records', card: 'card', src: 'source', typ: 'two', here: 'inside', v4: 'ipv4' },
         },
         {
-          say: 'The records server is on the same local network, so that\'s the server\'s own network card.',
-          cues: { note: 'records', card: 'card' },
-        },
-        {
-          say: 'The next six bytes are the source: the front desk PC itself. Then two bytes that say what\'s inside. Here, it\'s IPv4.',
-          cues: { src: 'source', typ: 'inside', here: 'here', v4: 'ipv4' },
-        },
-        {
-          say: 'Inside the frame sits the packet, with the IP addresses: from point eleven to point ten.',
-          cues: { pkt: 'packet', ipad: 'addresses', a11: 'eleven', a10: 'ten' },
-        },
-        {
-          say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
-          cues: { seg: 'segment', dport: 'destination', p80: 'eighty' },
+          say: 'Inside the frame sits the packet, from point eleven to point ten. And inside that, the TCP segment, to port eighty: the web service on the records server.',
+          cues: { pkt: 'packet', ipad: 'packet', a11: 'eleven', a10: 'ten', seg: 'segment', dport: 'port', p80: 'eighty' },
         },
       ],
     },
