@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 // Video-lesson animation engine (Phase 201). Every frame is a pure function of (beat index, seconds into the beat), so
 // seeking, pausing, speed changes and reduced motion all just work. Lessons name their timing with CUES: a beat's
@@ -134,14 +134,17 @@ function wrapText(str, max) {
   return lines
 }
 
+// Phones get a 19-unit floor (≈12.5 px on a 390 px screen) so no label drops below 12 px.
+const MinFont = createContext(0)
 function Txt({ x, y, s = 22, w = 700, fill = 'var(--text-primary)', anchor = 'middle', o = 1, mono, children }) {
-  return <text x={x} y={y} fontSize={s} fontWeight={w} fill={fill} textAnchor={anchor} opacity={o} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}>{children}</text>
+  const min = useContext(MinFont)
+  return <text x={x} y={y} fontSize={Math.max(s, min)} fontWeight={w} fill={fill} textAnchor={anchor} opacity={o} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}>{children}</text>
 }
 
 // ---------- shared drawings ----------
 
 const DEV_HH = { pc: 28, switch: 20, router: 30, server: 34, cloud: 30 }
-function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced }) {
+function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, deadLed }) {
   if (type === 'pc') return (
     <g>
       <rect x="-32" y="-26" width="64" height="42" rx="5" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
@@ -153,7 +156,9 @@ function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced }) {
   if (type === 'switch') return (
     <g>
       <rect x="-54" y="-20" width="108" height="40" rx="8" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
-      {[-36, -24, -12, 0, 12, 24, 36].map((dx, i) => <rect key={dx} x={dx - 3} y="6" width="6" height="4" rx="1" fill="var(--success)" opacity={reduced ? 0.8 : 0.35 + 0.6 * Math.abs(Math.sin(t * (2 + (i % 3)) + i))} />)}
+      {[-36, -24, -12, 0, 12, 24, 36].map((dx, i) => dx === deadLed
+        ? <rect key={dx} x={dx - 4} y="5" width="8" height="6" rx="1" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="1.5" />
+        : <rect key={dx} x={dx - 3} y="6" width="6" height="4" rx="1" fill="var(--success)" opacity={reduced ? 0.8 : 0.35 + 0.6 * Math.abs(Math.sin(t * (2 + (i % 3)) + i))} />)}
       <line x1="-40" y1="-6" x2="40" y2="-6" stroke={stroke} strokeWidth="2" opacity="0.5" />
     </g>
   )
@@ -184,12 +189,12 @@ function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced }) {
 }
 
 // Labels sit on one baseline per row (whatever the icon's height); a glow is a soft fill behind the icon, never a ring through the label.
-function Device({ type, x, y, label, s = 1, glow = 0, glowColor = 'var(--warning)', stroke, fs = 22, o = 1, t, reduced, dx = 0, labelSide }) {
+function Device({ type, x, y, label, s = 1, glow = 0, glowColor = 'var(--warning)', stroke, fs = 22, o = 1, t, reduced, dx = 0, labelSide, deadLed }) {
   const hh = DEV_HH[type] * s
   return (
     <g opacity={o}>
       {glow > 0 && <circle cx={x} cy={y} r={hh + 14} fill={glowColor} opacity={0.3 * glow} />}
-      <g transform={`translate(${x + dx} ${y}) scale(${s})`}><DevShape type={type} stroke={stroke} t={t} reduced={reduced} /></g>
+      <g transform={`translate(${x + dx} ${y}) scale(${s})`}><DevShape type={type} stroke={stroke} t={t} reduced={reduced} deadLed={deadLed} /></g>
       {label && (labelSide === 'right'
         ? <Txt x={x + 40 * s + 10} y={y + fs * 0.35} s={fs} anchor="start">{label}</Txt>
         : labelSide === 'above'
@@ -235,7 +240,7 @@ function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
       <Txt x={24} y={32} s={22} w={900} anchor="start" fill="var(--warning)">Ticket #1042</Txt>
       {lines.map((l, i) => <Txt key={l} x={24} y={60 + i * 24} s={19} w={600} anchor="start">{l}</Txt>)}
       {stamp > 0 && (
-        <g opacity={Math.min(1, stamp)} transform={`translate(${w - 70} ${h + 26}) rotate(-8) scale(${mix(2.2, 1, Math.min(1, stamp))})`}>
+        <g opacity={Math.min(1, stamp)} transform={`translate(${w - 96} ${h + 38}) rotate(-8) scale(${mix(2.8, 1.4, Math.min(1, stamp))})`}>
           <rect x="-62" y="-22" width="124" height="44" rx="6" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="4" />
           <Txt x={0} y={9} s={24} w={900}>CLOSED ✓</Txt>
         </g>
@@ -276,7 +281,7 @@ function DanaBubble({ x, y, w, lines, s = 1, o = 1, P }) {
 
 const STACK_LAYOUT = {
   center: { L: { x: 250, w: 460, y0: 46, h: 56, g: 8 }, P: { x: 40, w: 460, y0: 30, h: 66, g: 8 } },
-  side: { L: { x: 24, w: 360, y0: 46, h: 56, g: 8 }, P: { x: 20, w: 500, y0: 14, h: 40, g: 6 } },
+  side: { L: { x: 40, w: 300, y0: 46, h: 56, g: 8 }, P: { x: 20, w: 500, y0: 14, h: 44, g: 5 } },
 }
 function rowRect(P, mode, n) {
   const l = STACK_LAYOUT[mode][P ? 'P' : 'L']
@@ -364,7 +369,7 @@ function clinic(P) {
     : { PC: [120, 290], SW: [420, 290], R: [660, 290], NET: [850, 290], SRV: [420, 450], ST: [250, 160], TK: [24, 32], SWT: [580, 450], ps: 1.2 }
 }
 
-function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [] }) {
+function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [], deadLed }) {
   const links = [['PC', 'SW'], ['SW', 'R'], ['R', 'NET'], ['SW', 'SRV']]
   return (
     <g>
@@ -379,7 +384,7 @@ function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [] }) 
         )
       })}
       <Device type="pc" x={L.PC[0]} y={L.PC[1]} label="Front desk" glow={glowPC} t={t} reduced={A.reduced} />
-      <Device type="switch" x={L.SW[0]} y={L.SW[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} />
+      <Device type="switch" x={L.SW[0]} y={L.SW[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} deadLed={deadLed} />
       <Device type="router" x={L.R[0]} y={L.R[1]} label="Router" />
       <Device type="cloud" x={L.NET[0]} y={L.NET[1]} label="Internet" s={P ? 0.8 : 1} />
       <Device type="server" x={L.SRV[0]} y={L.SRV[1]} label="Records" glow={glowSRV} glowColor="var(--success)" t={t} reduced={A.reduced} />
@@ -419,7 +424,6 @@ function ClickOpen({ A, P }) {
   const tk = A.p('ticket', 0.55, 0, backOut)
   const shrink = A.p('wrapup', 0.7, 0, easeInOut)
   const qFade = 1 - A.p('wrapup', 0.4)
-  const brokeOn = A.b >= 4 ? A.p('broke', 0.3) * qFade : 0
   const qShake = shake(A.since('broke'), 5, 0.6)
   const lookPulse = bump(A.since('look'), 0.7)
   const banner = A.b === 3 ? A.p('clinic', 0.5) * (1 - A.p('ticket', 0.4)) : 0
@@ -433,7 +437,7 @@ function ClickOpen({ A, P }) {
   const swO = A.p('ms', 0.3) * (1 - A.p('#3', 0.4))
   return (
     <g>
-      <ClinicMap L={L} P={P} A={A} t={t} glowPC={bump(clickS, 0.8)} glowSRV={bump(A.since('c4'), 1.4)} used={traveling ? ['PCSW', 'SWSRV'] : []} linkSRV={brokeOn > 0 ? { color: 'var(--error)' } : null} />
+      <ClinicMap L={L} P={P} A={A} t={t} glowPC={bump(clickS, 0.8)} glowSRV={bump(A.since('c4'), 1.4)} used={traveling ? ['PCSW', 'SWSRV'] : []} />
       {A.on('req') && (
         <g>
           <Parcel kind="letter" x={bx} y={by + p4 * 50} s={bs} o={1 - p4} outline hl={hl('let')} />
@@ -445,6 +449,10 @@ function ClickOpen({ A, P }) {
       {A.b === 1 && (
         <Txt x={bx} y={by - 30 * bs - 10} s={P ? 21 : 22} w={700} fill="var(--warning)" o={A.p('req', 0.3, 0.5) * (1 - A.p('box', 0.3))}>“show me this page”</Txt>
       )}
+      {A.b === 1 && [['let', 'letter', 'box'], ['box', 'box', 'crate'], ['crate', 'crate', 'ship'], ['ship', 'container', null]].map(([k, word, next]) => {
+        const o = A.p(k, 0.3) * (next ? 1 - A.p(next, 0.25) : 1)
+        return o > 0 && <Txt key={k} x={bx} y={by + 42 * bs + 30} s={P ? 22 : 24} w={800} o={o}>{word}</Txt>
+      })}
       {swO > 0 && (
         <g opacity={swO} transform={`translate(${L.SWT[0]} ${L.SWT[1]})`}>
           <circle r="30" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" />
@@ -453,7 +461,6 @@ function ClickOpen({ A, P }) {
           <Txt x={44} y={9} s={24} w={800} anchor="start" mono>{`0.00${Math.round(mix(0, 3, msP))} s`}</Txt>
         </g>
       )}
-      <XBadge x={mid[0] - 30} y={mid[1]} o={brokeOn} s={mix(1.6, 1, A.p('broke', 0.3, 0, backOut))} />
       {qm.map(q => <Qmark key={q.k} x={q.at[0] + qShake} y={q.at[1]} s={A.p(q.k, 0.35, 0, backOut) * (1 + 0.25 * lookPulse)} o={qFade} />)}
       {banner > 0 && (
         <g opacity={banner} transform={`translate(${P ? 270 : 480} ${(P ? 110 : 90) - 14 * (1 - banner)})`}>
@@ -481,7 +488,7 @@ function TitleScene({ A, P, scene }) {
       {[7, 6, 5, 4, 3, 2, 1].map((n, i) => {
         const r = rowRect(P, 'center', n)
         const k = A.p('#0', 0.7, 0.3 + i * 0.85)
-        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.16 * k} />
+        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.08 * k} />
       })}
       <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.5, 0.2)}>{v.kicker}</Txt>
       <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.3))})`} opacity={A.p('#0', 0.6, 0.3)}>
@@ -618,7 +625,7 @@ function VendorIslands({ A, P }) {
           <line x1={yr(1970)} y1={L.tl.y} x2={yr(1990)} y2={L.tl.y} stroke="var(--text-secondary)" strokeWidth="3" />
           <rect x={yr(1970)} y={L.tl.y - 7} width={yr(1980) - yr(1970)} height="14" rx="7" fill={tint('var(--text-secondary)', 55)} />
           {lateP > 0 && <rect x={yr(1976)} y={L.tl.y - 11} width={yr(1980) - yr(1976)} height="22" rx="11" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={lateP} />}
-          {cloudO > 0 && <g opacity={cloudO}><Device type="cloud" x={yr(1983) - (P ? 70 : 110)} y={L.tl.y - (P ? 40 : 46)} s={P ? 0.55 : 0.6} /></g>}
+          {cloudO > 0 && <g opacity={cloudO}><Device type="cloud" x={yr(1983) - (P ? 76 : 120)} y={L.tl.y - (P ? 52 : 50)} s={P ? 0.55 : 0.6} /><Txt x={yr(1983) - (P ? 76 : 120)} y={L.tl.y - (P ? 52 : 50) + 40} s={19} w={700} fill="var(--text-secondary)">internet</Txt></g>}
           <Txt x={(yr(1970) + yr(1980)) / 2} y={L.tl.y + 34} s={20} w={700} fill="var(--text-secondary)">the 1970s</Txt>
           {[1970, 1980, 1990].map(y => <line key={y} x1={yr(y)} y1={L.tl.y - 10} x2={yr(y)} y2={L.tl.y + 10} stroke="var(--text-secondary)" strokeWidth="3" />)}
           <g opacity={A.p('pub', 0.4)}>
@@ -749,7 +756,12 @@ function OsiStack({ A, P }) {
         const enter = A.p(cue, 0.3, 0.15, easeOut)
         const exit = i < 2 ? A.p(cyc[i + 1][1], 0.15, 0, easeIn) : 0
         if (enter <= 0 || exit >= 1) return null
-        return <g key={k} opacity={enter * (1 - exit)} transform={`translate(${big.med[0] + 30 * (1 - enter) - 30 * exit} ${big.med[1]}) scale(${P ? 1.5 : 2})`}><MediaIcon kind={k} t={t} reduced={A.reduced} /></g>
+        return (
+          <g key={k} opacity={enter * (1 - exit)}>
+            <g transform={`translate(${big.med[0] + 30 * (1 - enter) - 30 * exit} ${big.med[1]}) scale(${P ? 1.5 : 2})`}><MediaIcon kind={k} t={t} reduced={A.reduced} /></g>
+            <Txt x={big.med[0]} y={big.med[1] - (P ? 50 : 66)} s={P ? 22 : 24} w={900}>{{ radio: 'Wi-Fi', copper: 'Copper', fiber: 'Fiber' }[k]}</Txt>
+          </g>
+        )
       })}
       {ok > 0 && (
         <g transform={`translate(${P ? s7[0] - 70 : big.brw[0] + 90} ${P ? s7[1] : big.brw[1] - 44}) scale(${Math.min(1.2, ok)})`}>
@@ -763,7 +775,7 @@ function OsiStack({ A, P }) {
 }
 
 const SEG = {
-  L: { eth: { t: 'Ethernet', more: ' MACs', w: 150 }, ip: { t: 'IP', more: ' .11→.10', w: 124 }, tcp: { t: 'TCP', more: ' :80', w: 94 }, data: { t: 'GET /records', w: 144 }, fcs: { t: 'FCS', w: 56 } },
+  L: { eth: { t: 'Ethernet', more: ' MAC', w: 144 }, ip: { t: 'IP', more: ' .11→.10', w: 116 }, tcp: { t: 'TCP', more: ' :80', w: 90 }, data: { t: 'GET /records', w: 136 }, fcs: { t: 'FCS', w: 56 } },
   P: { eth: { t: 'Eth', w: 60 }, ip: { t: 'IP', w: 56 }, tcp: { t: 'TCP', w: 62 }, data: { t: 'GET /records', w: 156 }, fcs: { t: 'FCS', w: 60 } },
 }
 const SEG_LAYER = { eth: 2, ip: 3, tcp: 4, data: 7, fcs: 2 }
@@ -788,26 +800,22 @@ function EncapLane({ A, P }) {
   const grow = Object.fromEntries(order.map(k => [k, A.p(SEG_KEY[k], 0.5, 0, easeInOut)]))
   const gap = 3
   const total = order.reduce((s, k) => s + (S[k].w + gap) * grow[k], 0) - gap
-  const right = P ? 270 + total / 2 : 920
+  const right = P ? 270 + total / 2 : 912
   let cursor = right - total
   const pos = {}
   order.forEach(k => { pos[k] = cursor; cursor += (S[k].w + gap) * grow[k] })
   const segH = P ? 60 : 56
   const bits = A.p('bits', 0.6)
-  const names = [['req', 'Data'], ['nseg', 'Segment'], ['npkt', 'Packet'], ['nfrm', 'Frame'], ['nbits', 'Bits']]
+  // While a header is being added the old name dims, so the label never claims the wrong name; the new one lands on its word.
+  const naming = [['req', 'Data'], ['hdr4', null], ['nseg', 'Segment'], ['hdr3', null], ['npkt', 'Packet'], ['hdr2', null], ['nfrm', 'Frame'], ['bits', null], ['nbits', 'Bits']]
+  let curName = null, pending = false, nameKey = 'req'
+  naming.forEach(([k, label]) => { if (A.on(k)) { if (label) { curName = label; pending = false; nameKey = k } else pending = true } })
   const nameX = P ? 270 : 627
-  const nameY = P ? 418 : Math.max(64, pduY - segH / 2 - 22)
+  const nameY = P ? (A.b >= 5 ? 404 : 418) : Math.max(64, pduY - segH / 2 - (A.b >= 5 ? 40 : 22))
   const detail = [
     { k: 'p80', text: 'TCP: to port 80 (web)', c: 4 },
     { k: 'a10', text: 'IP: from .11 to .10', c: 3 },
     { k: 'hdr2', text: 'Ethernet: MAC addresses + FCS', c: 2 },
-  ]
-  const launch = P ? [270, 360] : [627, 120]
-  const flights = [
-    { kind: 'letter', key: 'e1', seg: 'data' },
-    { kind: 'box', key: 'e1', seg: 'tcp', d: 0.15 },
-    { kind: 'crate', key: 'e2', seg: 'ip' },
-    { kind: 'ship', key: 'e3', seg: 'eth' },
   ]
   const turn = A.b === 6 ? A.p('turn', 0.4, 0, backOut) : 0
   return (
@@ -817,9 +825,18 @@ function EncapLane({ A, P }) {
         const passed = cur && n > cur
         return <StackRow key={n} r={row(n)} n={n} on={on} o={!cur && !on ? 1 : on > 0.3 ? 1 : passed && (n === 5 || n === 6) ? 0.35 : 0.6} />
       })}
-      {names.map(([k, label], i) => {
-        const o = A.p(k, 0.35) * (i < names.length - 1 ? 1 - A.p(names[i + 1][0], 0.3) : 1)
-        return o > 0 && <Txt key={k} x={nameX} y={nameY + 8 * (1 - A.p(k, 0.35))} s={P ? 30 : 32} w={900} o={o}>{label}</Txt>
+      {curName && <Txt key={nameKey} x={nameX} y={nameY + 8 * (1 - A.p(nameKey, 0.3))} s={P ? 30 : 32} w={900} o={A.p(nameKey, 0.3) * (pending ? 0.3 : 1)}>{pending ? `${curName} …` : curName}</Txt>}
+      {A.b >= 5 && [['e1', 'box', 'tcp', 'data', 6], ['e2', 'crate', 'ip', 'data', 13], ['e3', 'ship', 'eth', 'fcs', 20]].map(([k, kind, from, to, pad]) => {
+        const p = A.p(k, 0.55, 0, easeOut)
+        if (p <= 0) return null
+        const x0 = pos[from] - pad, x1 = pos[to] + S[to].w + pad
+        const c = PARCEL[kind].c
+        return (
+          <g key={k} opacity={1 - 0.6 * bits}>
+            <rect x={x0} y={pduY - segH / 2 - pad} width={(x1 - x0) * p} height={segH + pad * 2} rx={10 + pad / 2} fill="none" stroke={c} strokeWidth="3" />
+            <Parcel kind={kind} x={x0 + 18} y={pduY - segH / 2 - pad} s={0.32} o={p} />
+          </g>
+        )
       })}
       <g opacity={1 - 0.6 * bits}>
         {order.map(k => {
@@ -835,8 +852,7 @@ function EncapLane({ A, P }) {
           const s = S[k]
           const moreP = k === 'tcp' ? A.p('p80', 0.4) : k === 'ip' ? A.p('a11', 0.3) * 0.45 + A.p('a10', 0.3) * 0.55 : k === 'eth' ? A.p('mac', 0.4) : 0
           const more = s.more && !P ? s.more.slice(0, Math.round(s.more.length * moreP)) : ''
-          const land = flights.find(f => f.seg === k)
-          const pulse = land ? bump(A.since(land.key) - 0.55 - (land.d || 0), 0.5) : k === 'fcs' ? bump(A.since('dmg'), 0.7) : 0
+          const pulse = k === 'fcs' ? bump(A.since('dmg'), 0.7) : 0
           return (
             <g key={k} opacity={k === 'data' ? g : 1}>
               <rect x={x - 4 * pulse} y={y - segH / 2 - 4 * pulse} width={s.w + 8 * pulse} height={segH + 8 * pulse} rx="8" fill={tint(c, 34)} stroke={c} strokeWidth="3" />
@@ -845,18 +861,9 @@ function EncapLane({ A, P }) {
           )
         })}
       </g>
-      {A.b >= 5 && bits < 1 && flights.map(f => {
-        const p = A.p(f.key, 0.55, f.d || 0, easeInOut)
-        if (p <= 0) return null
-        const tx = pos[f.seg] + S[f.seg].w / 2, ty = pduY
-        const x = mix(launch[0], tx, p), y = mix(launch[1], ty, p) - 70 * Math.sin(Math.PI * p)
-        const sc = mix(1.2, (segH - 6) / PARCEL[f.kind].h, p)
-        const merged = clamp((A.since(f.key) - (f.d || 0) - 1.1) / 0.5)
-        if (merged >= 1) return null
-        return <Parcel key={f.kind} kind={f.kind} x={x} y={y} s={sc} o={(1 - merged) * (1 - bits)} outline />
-      })}
+
       {bits > 0 && (() => {
-        const wy = P ? 528 : Math.min(512, pduY + segH / 2 + 26)
+        const wy = P ? 548 : Math.min(512, pduY + segH / 2 + 26)
         const x0 = P ? 24 : 340, x1 = P ? 516 : 920
         const str = '1011001011100100110101100010'
         const sp = Number.isFinite(A.since('bits')) ? A.since('bits') : A.t + 8
@@ -875,7 +882,7 @@ function EncapLane({ A, P }) {
           </g>
         )
       })()}
-      {P && detail.map((d, i) => <Txt key={d.k} x={270} y={575 + i * 30} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4)}>{d.text}</Txt>)}
+      {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 592 : 575) + i * 28} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4)}>{d.text}</Txt>)}
       {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 660 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
       {turn > 0 && (
         <g transform={`translate(${P ? 270 : 627} ${P ? 380 : 170}) scale(${turn * (1 + 0.05 * Math.sin(A.t * 5))})`}>
@@ -919,14 +926,14 @@ function FrameXray({ A, P }) {
     { key: 'eth', layer: 2, title: 'Ethernet II · layer 2', open: ethOpen, rows: [
       { f: 'Destination MAC', v: '00:0c:85:9e:22:0a', k: 'dst', note: '← the records server', nk: 'note' },
       { f: 'Source MAC', v: '00:0c:85:4a:11:0b', k: 'src', note: '← the front desk PC', nk: 'src' },
-      { f: 'Type', v: 'IPv4', k: 'v4' },
+      { f: 'Type', v: 'IPv4', k: 'typ', vk: 'v4' },
     ] },
     { key: 'ip', layer: 3, title: 'Internet Protocol · layer 3', show: ipShow, open: true, rows: [
-      { f: 'Source IP', v: '192.168.10.11', k: 'a11' },
-      { f: 'Destination IP', v: '192.168.10.10', k: 'a10' },
+      { f: 'Source IP', v: '192.168.10.11', k: 'ipad', vk: 'a11' },
+      { f: 'Destination IP', v: '192.168.10.10', k: 'ipad', vk: 'a10' },
     ] },
     { key: 'tcp', layer: 4, title: 'TCP · layer 4', show: tcpShow, open: true, rows: [
-      { f: 'Destination port', v: '80 (web)', k: 'p80' },
+      { f: 'Destination port', v: '80 (web)', k: 'seg', vk: 'p80' },
     ] },
   ]
   const pane = L.panel
@@ -939,8 +946,8 @@ function FrameXray({ A, P }) {
     y += P ? 34 : 32
     if (!g.open) return
     g.rows.forEach(r => {
-      const p = A.p(r.k, 0.6, 0, x => x)
-      if (p <= 0) return
+      if (!A.on(r.k)) return
+      const p = A.p(r.vk || r.k, r.vk ? 0.15 : 0.35, 0, x => x)
       const note = r.note && A.p(r.nk, 0.4)
       if (P) {
         rowsOut.push(<Txt key={r.f} x={pane.x + 34} y={y} s={18} w={600} anchor="start" fill="var(--text-secondary)">{r.f}</Txt>)
@@ -959,13 +966,14 @@ function FrameXray({ A, P }) {
   return (
     <g>
       <g opacity={1 - 0.45 * dim}>
-        <line x1={n.PC[0]} y1={n.y} x2={n.SW[0]} y2={n.y} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
-        <line x1={n.SW[0]} y1={n.y} x2={n.SRV[0]} y2={n.y} stroke={A.b === 1 && A.on('link') ? 'var(--accent-blue)' : 'var(--text-secondary)'} strokeWidth={A.b === 1 && A.on('link') ? 6 : 4} opacity={A.b === 1 && A.on('link') ? 1 : 0.55} />
+        <line x1={n.PC[0]} y1={n.y} x2={n.SW[0]} y2={n.y} stroke={A.b === 1 && A.on('link') ? 'var(--accent-blue)' : 'var(--text-secondary)'} strokeWidth={A.b === 1 && A.on('link') ? 6 : 4} opacity={A.b === 1 && A.on('link') ? 1 : 0.55} />
+        <line x1={n.SW[0]} y1={n.y} x2={n.SRV[0]} y2={n.y} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
         <Device type="pc" x={n.PC[0]} y={n.y} label="Front desk" s={0.8} fs={P ? 18 : 19} glow={bump(A.since('src'), 1.2)} t={0} reduced />
         <Device type="switch" x={n.SW[0]} y={n.y} label="Switch" s={0.8} fs={P ? 18 : 19} t={0} reduced />
         <Device type="server" x={n.SRV[0]} y={n.y} label="Records" s={0.75} fs={P ? 18 : 19} glow={Math.max(bump(A.since('note'), 1.2), bump(A.since('card'), 1.2))} glowColor="var(--success)" t={0} reduced />
       </g>
       {A.on('freeze') && freezeS < 0.5 && <rect x="0" y="0" width={P ? 540 : 960} height="130" fill="var(--text-primary)" opacity={0.12 * (1 - freezeS / 0.5)} />}
+      {A.b === 0 && A.on('freeze') && zoom < 0.05 && <circle cx={fx} cy={fy} r={30 + 6 * Math.sin(A.since('freeze') * 6)} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={A.p('freeze', 0.3)} />}
       <rect x={fr.x} y={fr.y} width={fr.w} height={fr.h} rx={mix(5, 10, zoom)} fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="3" opacity={zoom > 0.98 ? 0 : 1} />
       {zoom > 0.6 && bars.map(b => {
         const hi = segLayer[b.k] === hiLayer && b.k !== 'fcs'
@@ -975,16 +983,16 @@ function FrameXray({ A, P }) {
           <g key={b.k} opacity={clamp((zoom - 0.6) / 0.4)}>
             <rect x={b.x} y={L.bar.y} width={b.w} height={L.bar.h} rx="6" fill={tint(c, hi ? 55 : 22)} stroke={hi ? c : 'var(--border)'} strokeWidth={hi ? 3 : 1.5} />
             <Txt x={b.x + b.w / 2} y={L.bar.y + (l2 ? L.bar.h / 2 - 2 : L.bar.h / 2 + 7)} s={P ? 19 : 20} w={800} mono={b.k === 'data'}>{l1}</Txt>
-            {l2 && <Txt x={b.x + b.w / 2} y={L.bar.y + L.bar.h / 2 + 22} s={P ? 18 : 17} w={600} fill="var(--text-secondary)">{l2}</Txt>}
+            {l2 && <Txt x={b.x + b.w / 2} y={L.bar.y + L.bar.h / 2 + 22} s={P ? 18 : 17} w={hi ? 800 : 600} fill={hi ? 'var(--text-primary)' : 'var(--text-secondary)'}>{l2}</Txt>}
           </g>
         )
       })}
       {P && zoom > 0.9 && <Txt x={270} y={L.bar.y + L.bar.h + 26} s={18} w={600} fill="var(--text-secondary)">numbers = size in bytes</Txt>}
-      {hexIn > 0 && A.b <= 3 && HEX.map((h, i) => {
+      {hexIn > 0 && HEX.map((h, i) => {
         const on = lit(i)
         const pulse = i >= 12 ? v4Pulse : 0
         return (
-          <g key={i} opacity={hexIn}>
+          <g key={i} opacity={hexIn * (A.b >= 4 ? 0.35 : 1)}>
             <rect x={L.hex.x + i * L.hex.w - 3 * pulse} y={L.hex.y - 3 * pulse} width={L.hex.w - 3 + 6 * pulse} height={34 + 6 * pulse} rx="4" fill={on ? tint('var(--accent-blue)', 20 + 40 * on) : 'var(--surface)'} stroke={on > 0.5 ? 'var(--accent-blue)' : 'var(--border)'} strokeWidth={2 + 2 * pulse} />
             <Txt x={L.hex.x + i * L.hex.w + (L.hex.w - 3) / 2} y={L.hex.y + 24} s={18} w={700} mono>{h}</Txt>
           </g>
@@ -1002,13 +1010,13 @@ function FrameXray({ A, P }) {
 
 function MacHop({ A, P }) {
   const L = P
-    ? { zA: [20, 14, 500, 132], zB: [20, 268, 500, 120], PC: [180, 84], R: [180, 207], SRV: [180, 330], lab: 'right', pdu: { cx: 270, y: 440 }, panel: [16, 488, 508, 178], cols: [30, 220, 380], rows: [522, 574, 626], fs: 18 }
+    ? { zA: [20, 14, 500, 132], zB: [20, 268, 500, 120], PC: [290, 84], R: [290, 207], SRV: [290, 330], lab: 'right', pdu: { cx: 270, y: 440 }, panel: [16, 488, 508, 178], cols: [30, 220, 380], rows: [522, 574, 626], fs: 18 }
     : { zA: [20, 26, 412, 196], zB: [528, 26, 412, 196], PC: [130, 120], R: [480, 120], SRV: [830, 120], lab: 'below', pdu: { cx: 480, y: 280 }, panel: [40, 334, 880, 180], cols: [70, 430, 690], rows: [372, 424, 478], fs: 20 }
   const t = A.t
   const zoneB = A.p('other', 0.5), rtr = A.p('rtr', 0.4, 0, backOut)
   const leg1 = A.p('go', 1.3, 0, easeInOut), leg2 = A.p('hop', 1.2, 0, easeInOut)
   const vert = !!P
-  const off1 = vert ? [0, 40] : [50, 0], off2 = vert ? [0, -46] : [-50, 0]
+  const off1 = vert ? [0, 46] : [74, 0], off2 = vert ? [0, -48] : [-74, 0]
   const start = [L.PC[0] + off1[0], L.PC[1] + off1[1]]
   const atR = [L.R[0] + off2[0], L.R[1] + off2[1]]
   const atR2 = [L.R[0] + off1[0], L.R[1] + off1[1]]
@@ -1087,9 +1095,9 @@ function MacHop({ A, P }) {
           <Txt x={L.cols[1]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('ip', 0.35)}>Server .10</Txt>
           <Txt x={L.cols[2]} y={L.rows[1]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('on', 0.35)}>Server</Txt>
           <Txt x={L.cols[2]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('on', 0.35)}>Server .10</Txt>
-          {macRing > 0 && [1, 2].map(c => <rect key={c} x={L.cols[c] - 10} y={L.rows[1] - (P ? 24 : 26)} width={P ? 128 : 150} height={P ? 34 : 36} rx="8" fill="none" stroke="var(--error)" strokeWidth="3" opacity={macRing} />)}
+          {macRing > 0 && [1, 2].map(c => <rect key={c} x={L.cols[c] - 10} y={L.rows[1] - (P ? 24 : 26)} width={P ? 128 : 150} height={P ? 34 : 36} rx="8" fill="none" stroke="var(--warning)" strokeWidth="3" opacity={macRing} />)}
           {ipRing > 0 && [1, 2].map(c => <rect key={c} x={L.cols[c] - 10} y={L.rows[2] - (P ? 24 : 26)} width={P ? 128 : 150} height={P ? 34 : 36} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={ipRing} />)}
-          {macRing > 0 && <Txt x={P ? L.cols[2] - 20 : L.cols[2] - 50} y={L.rows[1]} s={24} w={900} fill="var(--error-text)" o={macRing}>≠</Txt>}
+          {macRing > 0 && <Txt x={P ? L.cols[2] - 20 : L.cols[2] - 50} y={L.rows[1]} s={24} w={900} fill="var(--warning)" o={macRing}>≠</Txt>}
           {ipRing > 0 && <Txt x={P ? L.cols[2] - 20 : L.cols[2] - 50} y={L.rows[2]} s={24} w={900} o={ipRing}>=</Txt>}
         </g>
       )}
@@ -1099,7 +1107,8 @@ function MacHop({ A, P }) {
 
 function MiniChecks({ x, y, A, P }) {
   const rows = [4, 3, 2, 1]
-  const h = P ? 32 : 27, w = P ? 160 : 170
+  const h = P ? 32 : 31, w = P ? 170 : 210
+  const up = { 2: A.p('f', 0.3), 3: A.p('p', 0.3), 4: A.p('s', 0.3) }
   const q = A.p('l1', 0.3), bad = A.p('dark', 0.3), good = A.p('light', 0.3)
   const physP = bump(A.since('phys'), 0.8)
   return (
@@ -1110,9 +1119,10 @@ function MiniChecks({ x, y, A, P }) {
         const one = n === 1
         const stroke = one && good > 0 ? 'var(--text-primary)' : one && bad > 0 ? 'var(--error)' : layerColor(n)
         return (
-          <g key={n} opacity={one ? 1 : 0.55}>
+          <g key={n} opacity={one || up[n] > 0 ? 1 : 0.55}>
             <rect x={r.x - (one ? 6 * physP : 0)} y={r.y} width={r.w + (one ? 12 * physP : 0)} height={r.h} rx="8" fill={tint(layerColor(n), one && q > 0 ? 30 : 10)} stroke={stroke} strokeWidth={one && q > 0 ? 3 : 2} />
-            <Txt x={r.x + 14} y={r.y + h / 2 + 7} s={P ? 18 : 19} w={800} anchor="start">{`${n} ${LAYER_NAMES[n]}`}</Txt>
+            <Txt x={r.x + 14} y={r.y + h / 2 + 8} s={P ? 19 : 22} w={800} anchor="start">{`${n} ${LAYER_NAMES[n]}`}</Txt>
+            {!one && up[n] > 0 && <Txt x={r.x + w - 16} y={r.y + h / 2 + 8} s={22} w={900} o={up[n]}>✓</Txt>}
             {one && <Txt x={r.x + w - 16} y={r.y + h / 2 + 8} s={22} w={900} fill={good > 0 ? 'var(--text-primary)' : bad > 0 ? 'var(--error-text)' : 'var(--warning)'} o={q}>{good > 0 ? '✓' : bad > 0 ? '✕' : '?'}</Txt>}
           </g>
         )
@@ -1126,30 +1136,27 @@ function CaseClosed({ A, P }) {
   const t = A.t
   const recap = A.b === 5 ? A.p('#5', 0.5) : 0
   const ledOff = A.b >= 1 && !A.on('light')
+  const swDone = A.b === 4 ? A.p('mins', 0.3) : 0
+  const browserUp = A.b === 3 ? A.p('thru', 0.4, 3.4, backOut) : A.b === 4 ? 1 : 0
   const fixedP = A.p('plug', 0.5, 0, easeInOut)
   const mag = A.b === 2 ? A.p('cable', 0.5, 0, backOut) : A.b === 3 ? 1 - A.p('thru', 0.4) : 0
   const half = A.b === 2 ? A.p('half', 0.6, 0, easeInOut) : A.b === 3 ? 1 - fixedP : 0
-  const magC = P ? [440, 440] : [570, 440]
+  const magC = P ? [440, 568] : [570, 440]
   const portPt = [L.SRV[0], L.SRV[1] - 34]
-  const led = [L.SW[0] + 30, L.SW[1] + 26]
+  const led = [L.SW[0], L.SW[1] + 8]
   const out = A.p('thru', 1.6, 0, easeInOut), back = A.p('thru', 1.4, 1.9, easeInOut)
   const reqPath = [[L.PC[0], L.PC[1]], L.SW, [L.SRV[0], L.SRV[1] - 50]]
   const [lx, ly] = back > 0 ? along([...reqPath].reverse(), back) : along(reqPath, out)
-  const checks = P ? [12, 470] : [740, 394]
+  const checks = P ? [12, 470] : [700, 400]
   return (
     <g>
       <g opacity={1 - 0.88 * recap}>
-        <ClinicMap L={L} P={P} A={A} t={t} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
-        {A.b >= 1 && (
-          <g>
-            <circle cx={led[0]} cy={led[1]} r="7" fill={ledOff ? 'var(--background)' : 'var(--success)'} stroke={ledOff ? 'var(--text-secondary)' : 'var(--success)'} strokeWidth="2.5" />
-            {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
-          </g>
-        )}
+        <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
+        {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
         {mag > 0 && (
           <g opacity={Math.min(1, mag)}>
             <line x1={portPt[0]} y1={portPt[1]} x2={magC[0]} y2={magC[1]} stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="5 5" />
-            <circle cx={magC[0]} cy={magC[1]} r={72 * Math.min(1, mag)} fill="var(--background)" stroke="var(--text-primary)" strokeWidth="3" />
+            <circle cx={magC[0]} cy={magC[1]} r={(P ? 62 : 72) * Math.min(1, mag)} fill="var(--background)" stroke="var(--text-primary)" strokeWidth="3" />
             <g transform={`translate(${magC[0]} ${magC[1]}) scale(${Math.min(1, mag)})`}>
               <rect x="-6" y="-24" width="48" height="48" rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" />
               <rect x="2" y="-12" width="30" height="24" rx="3" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" />
@@ -1160,7 +1167,22 @@ function CaseClosed({ A, P }) {
             </g>
           </g>
         )}
-        {A.b === 3 && A.on('thru') && back < 1 && <Parcel kind="letter" x={lx} y={ly - 30} s={1.1} />}
+        {A.b === 3 && A.on('thru') && back < 1 && <Parcel kind="letter" x={lx} y={ly} s={1.1} />}
+        {browserUp > 0 && (
+          <g transform={`translate(${L.PC[0] + (P ? 40 : 10)} ${L.PC[1] - (P ? 78 : 86)}) scale(${Math.min(1.2, browserUp) * 1.1})`}>
+            <MediaIcon kind="browser" t={t} reduced />
+            <circle cx="40" cy="-22" r="13" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2.5" />
+            <Txt x={40} y={-15} s={18} w={900}>✓</Txt>
+          </g>
+        )}
+        {swDone > 0 && (
+          <g opacity={swDone} transform={`translate(${P ? 330 : 440} ${P ? 74 : 70})`}>
+            <circle r="26" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" />
+            <line x1="0" y1="0" x2="0" y2="-18" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="0" x2="13" y2="0" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            <Txt x={38} y={9} s={24} w={800} anchor="start" mono>2:00</Txt>
+          </g>
+        )}
         <MiniChecks x={checks[0]} y={checks[1]} A={A} P={P} />
         <Ticket P={P} x={L.TK[0]} y={L.TK[1]} rot={-3} s={P ? 0.95 : 0.9} o={A.p('tk', 0.4)} stamp={A.p('closed', 0.4, 0, easeIn)} />
       </g>
@@ -1174,8 +1196,11 @@ function CaseClosed({ A, P }) {
         return (
           <g key={k} opacity={Math.min(1, p)} transform={`translate(${P ? 270 : 480} ${y}) scale(${Math.min(1.05, p)})`}>
             <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-            <circle cx={-w / 2 + 34} cy={0} r="18" fill="var(--text-primary)" />
-            <Txt x={-w / 2 + 34} y={8} s={20} w={900} fill="var(--background)">{i + 1}</Txt>
+            <g transform={`translate(${-w / 2 + 34} 0)`}>
+              {i === 0 && [7, 6, 5, 4, 3, 2, 1].map((n, j) => <rect key={n} x="-16" y={-17 + j * 5} width="32" height="4" rx="1" fill={layerColor(n)} />)}
+              {i === 1 && [2, 3, 4, 7].map((n, j) => <rect key={n} x={-20 + j * 10} y="-10" width="9" height="20" rx="2" fill={n === 7 ? 'var(--warning)' : layerColor(n)} />)}
+              {i === 2 && <><Txt x={-8} y={8} s={22} w={900} fill="var(--warning)">≠</Txt><Txt x={12} y={8} s={22} w={900}>=</Txt></>}
+            </g>
             {lines.map((l, j) => <Txt key={l} x={-w / 2 + 66} y={-h / 2 + 40 + j * 34} s={P ? 24 : 28} w={800} anchor="start">{l}</Txt>)}
           </g>
         )
@@ -1216,7 +1241,9 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
   const W = portrait ? 540 : 960, H = portrait ? 675 : 540
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
-      {Comp ? <Comp A={A} P={portrait} scene={scene} ctx={ctx} /> : <Txt x={W / 2} y={H / 2} s={24}>{scene.title}</Txt>}
+      <MinFont.Provider value={portrait ? 19 : 0}>
+        {Comp ? <Comp A={A} P={portrait} scene={scene} ctx={ctx} /> : <Txt x={W / 2} y={H / 2} s={24}>{scene.title}</Txt>}
+      </MinFont.Provider>
     </svg>
   )
 }

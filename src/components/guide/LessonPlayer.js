@@ -789,6 +789,12 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
+  // A narrated exam card always shows exactly what the narrator says (minus "On the exam:").
+  const pinCard = b => {
+    if (!b.say || b.pin.type !== 'exam') return b.pin
+    const text = b.say.replace(/^On the exam:\s*/i, '')
+    return { ...b.pin, text: text.charAt(0).toUpperCase() + text.slice(1) }
+  }
   const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && (b.pin.type === 'page' || b.pin.type === 'lab')).map(b => cardFor(b.pin)))
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
@@ -864,7 +870,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
                   <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6%', background: 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
-                    <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(beat.pin)} hrefFor={cardHref} big /></div>
+                    <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)' }}><BeatCard card={cardFor(pinCard(beat))} hrefFor={cardHref} big /></div>
                   </div>
                 )}
               </div>

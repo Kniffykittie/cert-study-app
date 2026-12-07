@@ -56,7 +56,7 @@ const LESSON_1_1 = {
       id: 'title',
       title: 'The OSI model',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1', title: 'The OSI Model', sub: 'Seven layers, one click, and how to know which layer to blame.' },
+      visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1', title: 'The OSI Model', sub: 'Almost everything else in Network+ hangs off it.' },
       beats: [
         { say: 'This is chapter one point one: the OSI model. It\'s the first chapter for a reason. Almost everything else in Network+ hangs off it.', sfx: [['whoosh', '#0']] },
       ],
@@ -192,12 +192,12 @@ const LESSON_1_1 = {
         },
         {
           say: 'Layer three adds the IP addresses: from the front desk, point eleven, to the records server, point ten. Now it\'s a packet.',
-          cues: { l3: 'three', hdr3: 'addresses', a11: 'eleven', a10: 'ten', npkt: 'packet' },
+          cues: { l3: 'three', hdr3: 'addresses', a11: 'eleven', a10: 'ten', npkt: 'now' },
           sfx: [['click', 'hdr3']],
         },
         {
           say: 'Layer two adds the hardware addresses, called MAC addresses, for the next hop. Plus a checksum at the very end, the frame check sequence, so the receiver can spot damage. Now it\'s a frame.',
-          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', dmg: 'damage', nfrm: 'frame#2' },
+          cues: { l2: 'two', hdr2: 'hardware', mac: 'mac', fcs: 'end', dmg: 'damage', nfrm: 'now' },
           sfx: [['click', 'hdr2'], ['click', 'fcs']],
         },
         {
@@ -238,7 +238,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Inside the frame sits the packet, with the IP addresses: from point eleven to point ten.',
-          cues: { pkt: 'packet', a11: 'eleven', a10: 'ten' },
+          cues: { pkt: 'packet', ipad: 'addresses', a11: 'eleven', a10: 'ten' },
         },
         {
           say: 'And inside that, the TCP segment, with destination port eighty: the web service on the records server.',
@@ -313,12 +313,12 @@ const LESSON_1_1 = {
         },
         {
           say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the browser.',
-          cues: { plug: 'plug', light: 'light', thru: 'through' },
+          cues: { plug: 'plug', light: 'light', thru: 'through', f: 'frame', p: 'packet', s: 'segment' },
           sfx: [['click', 'plug'], ['whoosh', 'thru']],
         },
         {
           say: 'Ticket closed, in about two minutes, because you knew where to look.',
-          cues: { closed: 'closed' },
+          cues: { closed: 'closed', mins: 'minutes' },
           sfx: [['thud', 'closed']],
         },
         {

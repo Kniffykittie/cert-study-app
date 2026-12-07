@@ -3606,6 +3606,58 @@ Typography/spacing pass · left-border card diversification · empty-state redes
   - the Records glow;
   - the layer-1 check pulses on "physical".
   - Lint-driven fixes: the Switch label sits above the icon (the link to Records ran through it); the CLOSED stamp sits under the ticket text; the NEW tag is bigger on phones.
+- **Review round 3.**
+  - Motion designer: "solid course-platform quality, not yet top YouTube channel".
+  - First-time viewer: "clearly better… close", and would watch a 25–30 min chapter built this way.
+  - MUSTs:
+    - the hop exam card said more than the narration;
+    - "on this link" lit the wrong cable;
+    - the PDU name lagged the narration.
+  - Also asked for:
+    - red only for faults;
+    - no spoiler ✕ in the cold open;
+    - bigger case-scene payoffs (bottom-up ticks for frame/packet/segment, a browser opening, a big stamp);
+    - the hop wire frame clear of the router icon;
+    - the destination IP shown on its word;
+    - a fuller X-ray scene;
+    - a safe area;
+    - callback icons not covering text;
+    - phone text ≥12 px and three phone overlaps fixed;
+    - a labelled Wi-Fi/copper/fiber swap;
+    - an "internet" label in history;
+    - recap cards with mini visuals.
+  - Bigger ideas for "YouTube level": camera pushes/pans, objects carried across scenes, scaled payoffs.
+- **User decision (2026-12-07):** do all the fixes now, re-review, then put it live so the user can watch it themselves. Decide on the camera/continuity upgrade after that.
+- **Round 4 build:**
+  - Narration and cue fixes:
+    - exam cards derived from the narration;
+    - the PC–switch link lights at "this link";
+    - PDU names that dim with "…" while a header is added and change on "Now it's a…";
+    - X-ray rows that appear on "IP addresses" / "inside", with values typed on their word.
+  - Cold open and scene payoffs:
+    - no fault marking in the cold open;
+    - parcel names under the nest;
+    - nested coloured brackets for "envelope inside envelope";
+    - a ✓ for layers 2–4 on "frame, packet, segment";
+    - the front desk browser opens with a ✓;
+    - a 2:00 stopwatch;
+    - a 1.4× CLOSED stamp;
+    - recap cards with a mini stack, mini PDU, and ≠/= icons;
+    - Wi-Fi/Copper/Fiber labels on the swap;
+    - an "internet" label in history.
+  - Colour, layout and phone:
+    - "changes" is amber, not red, in the hop table;
+    - the dead LED sits on the switch port the Records cable uses;
+    - the hop wire frame stops clear of the router;
+    - "20 bytes" readable on highlighted chips;
+    - a freeze ring before the X-ray zoom;
+    - hex strip kept (dimmed);
+    - a 19-unit phone font floor;
+    - taller phone stack rows;
+    - phone hop devices moved off the zone labels;
+    - phone magnifier moved off the router label;
+    - the letter rides on the line, not over the Switch label.
+  - Lint: 0 flagged frames (desktop + phone).
 - **Capture harness** (scratchpad `harness/capture11v2.js` + `sched11.mjs`):
   - seeks the paused player to exact moments, ~0.75 s after every cue word and at the end of every beat;
   - writes `lints.json` per frame: text overlapping text, text outside the frame, text rendered under 12.5 px, and the visible words, so on-screen words that were never spoken can be checked;
