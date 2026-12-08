@@ -1410,7 +1410,7 @@ function LayerOne({ A, P }) {
   const laneO = b === 1 ? A.p('#1', 0.45, 0.2) : b === 2 ? 1 : b === 3 ? 1 - A.p('#3', 0.45) : 0
   const fill = ['cu', 'fi', 'wi'].map(k => (b === 1 ? A.p(k, 0.7, 0, easeOut) : b >= 2 ? 1 : 0))
   const dimLanes = b === 2 ? 1 - 0.5 * A.p('idea', 0.4) * (1 - A.p('sig', 0.4)) : 1
-  const hubO = b === 3 ? A.p('#3', 0.45, 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('#5', 0.4) : 0
+  const hubO = b === 3 ? A.p('#3', 0.45, 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('cab', 0.4) : 0
   const comes = b === 4 ? A.p('comes', 0.9, 0, easeInOut) : 0, rep = b === 4 ? A.p('rep', 0.9, 0, easeInOut) : 0
   const gearO = b >= 5 ? 1 : 0
   const ledOn = b === 5 && A.on('on') && !A.on('off')
@@ -1773,7 +1773,7 @@ function ArpAsk({ A, P }) {
   const L = P
     ? { think: [405, 215], card: [270, 610], cache: [270, 610], cardIp: [[270, 200], [270, 380]], ipList: [270, 300], recap: null }
     : { think: [190, 150], card: [410, 478], cache: [190, 430], cardIp: [[480, 170], [480, 330]], ipList: [480, 260], recap: null }
-  const lanO = b >= 2 ? (b === 2 ? A.p('#2', 0.5) : b === 6 ? 1 - A.p('#6', 0.5) : 1) : 0
+  const lanO = b >= 2 ? (b === 2 ? A.p('#2', 0.5) : b === 6 ? 1 - A.p('r1', 0.45) : 1) : 0
   const devs = [['B', 'Records .10', 'server'], ['C', 'Exam PC .12', 'pc'], ['D', 'Lobby PC .13', 'pc']]
   const pad = (k, isMid) => (isMid ? 60 : k === 'B' ? 40 : 46) + 40
   const seg = (a, ka, c, kc) => edgeSeg(a, c, pad(ka, ka === 'mid'), pad(kc, kc === 'mid'))
@@ -1810,7 +1810,7 @@ function ArpAsk({ A, P }) {
   }
   return (
     <g>
-      {b === 0 && idCard(0, L.cardIp[0], 'MAC address', '00:0C:85:4A:11:0B', 'the card\'s factory ID · local network only', A.p('idMac', 0.4))}
+      {b === 0 && idCard(0, L.cardIp[0], 'MAC address', '00:0C:85:4A:11:0B', 'the card\'s factory ID · local network only', A.p('#0', 0.4))}
       {b === 0 && idCard(1, L.cardIp[1], 'IP address · layer 3', '192.168.10.11', 'like a street address · works across networks', A.p('idIp', 0.4))}
       {b === 0 && A.on('across') && (
         <g opacity={A.p('across', 0.4)} transform={`translate(${P ? 270 : 840} ${P ? 500 : 330})`}>
