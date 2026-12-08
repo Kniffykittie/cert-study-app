@@ -1029,6 +1029,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
       - **2.2 pilot:** retrofit it to the new template after the player upgrade.
       - **Build order:** (1) player upgrade, (2) 1.1 for user approval, (3) the rest in chapter order.
       - **Still open after round 6 (do while writing the full 1.1 video):** auto-frame per beat (camera fitted to the content so long videos don't show empty bottoms: X-ray b1–b3, hop b0); desktop wrap labels next to their chips (learner); match cut xray → hop; light sweeps / soft shadows on hero objects.
+      - **Pace (Phase 209, waiting on the user):** narration is ~170 wpm with no pause between beats. Options: (a) a ~0.6 s breath between beats in the player (no re-recording), (b) longer sentence gaps (0.3 → 0.45 s) and the voice at ~0.92× speed (re-record 1.1 + 1.2), (c) both. The ⚙ menu already offers 0.85×.
       - **Full 25–30 min 1.1 video plan (from round 6):** keep the Ticket 1042 story coming back; a "Your turn" try-it or a pause question every 4–5 minutes; a mini-recap after each section; 2–3 "pause and answer" questions before the final recap; new settings/tickets so the stack-and-chips look doesn't get samey.
       - **Template v2 (Phase 201, after the user's "too much pops up at once" feedback and two reviewer passes):** every scene gets one purpose-built animation in LessonAnims.js (not notes or cards); at most one main thing moving at a time; nothing appears before it's spoken (word cues); one-phrase subtitles; exam/page/lab cards only as silent end-of-scene pins; Dana's questions as a speech bubble set up by the narrator; sound effects only for physical events; the same motion vocabulary in every chapter (header slides in from the left and clicks on, trailer from the right, failure = red + shake + buzz). **Keep running the reviewer pair (motion designer + first-time 30s/40s learner) on frame captures after every round of changes (user, 2026-12-07); ask the user before adding more reviewers.**
     - Lessons for the other 22 chapters (1.1 and 1.2 are built, Phases 203–207; still to do: 1.3–2.1 and 2.3–5.5, plus retrofitting the 2.2 pilot), each an original listening script + animation data + SME and beginner-listener review (about 2 hours per chapter).
@@ -3528,6 +3529,13 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 209 — Lesson videos: no more black flash between scenes
+- **Report (user):** "a quarter second black screen every now and then, between screens".
+- **Cause, measured:** a script recorded how much of the frame is visible on every animation frame across scene cuts. With the old fade-through (old scene out over 0–0.3 s, new in over 0.15–0.45 s, both eased) the frame fell to 5–12% for ~0.15 s, about 0.25–0.35 s after every cut. Separately, three 1.2 scenes drew nothing until a cue word: router-switch stayed empty for over half a second (its whole network waited for "switch"), appliances waited for "one network job", storage started nearly empty.
+- **Fix:** AnimScreen now dissolves: new opacity = smoothstep(t / 0.4), old = 1 − new, so the frame never dips (a brief, faint double exposure replaces the black). Router-switch, appliances and storage draw their picture from the first frame; only the details still arrive on their words.
+- **Checks:** syntax check of the changed files; a full-length flash scan of both videos (`dipscan.js` in the scratchpad) is running and its findings go in the next phase.
+- **Pace (user: "are the chapters going a little fast?"):** measured 171 wpm (1.1) and 167 wpm (1.2) with almost no pause between lines; narrated teaching is usually ~130–150. Options are in Future Features until the user picks one.
 
 ### Phase 208 — 1.2 video: fixes from the first review
 - **Review:** motion designer, career-changer learner and hands-on phone learner (the agreed team) reviewed the Phase 207 frames and script.

@@ -280,8 +280,8 @@ function NasSan({ A, P }) {
     : { L: { x: 40, y: 80 }, R: { x: 520, y: 80 }, div: [[480, 64], [480, 500]] }
   const nasO = b === 1 ? A.p('nas', 0.5) : b > 1 ? 1 : 0
   const sanO = b === 2 ? A.p('san', 0.5) : b > 2 ? 1 : 0
-  const fileO = (b === 0 ? A.p('file', 0.4) : 1) * (1 - nasO)
-  const blockO = (b === 0 ? A.p('block', 0.4) : 1) * (1 - sanO)
+  const fileO = (b === 0 ? 0.3 + 0.7 * A.p('file', 0.4) : 1) * (1 - nasO)
+  const blockO = (b === 0 ? 0.3 + 0.7 * A.p('block', 0.4) : 1) * (1 - sanO)
   const N = P
     ? { pcs: [[90, 120], [90, 250]], sw: [250, 185], nas: [420, 185], proto: [270, 300], files: [140, 130], grid: { x: 150, y: 440 } }
     : { pcs: [[110, 180], [240, 160], [370, 180]], sw: [240, 290], nas: [170, 410], proto: [236, 392], files: [240, 170], grid: { x: 610, y: 150 } }
@@ -297,13 +297,13 @@ function NasSan({ A, P }) {
       <Txt x={H.L.x} y={H.L.y} s={P ? 21 : 22} w={900} anchor="start" o={b === 0 ? 0.35 + 0.65 * A.p('file', 0.4) : 1}>{nasO > 0.5 ? 'NAS · file-level' : 'File-level'}</Txt>
       <Txt x={H.R.x} y={H.R.y} s={P ? 21 : 22} w={900} anchor="start" o={b === 0 ? 0.35 + 0.65 * A.p('block', 0.4) : 1}>{sanO > 0.5 ? 'SAN · block-level' : 'Block-level'}</Txt>
       {fileO > 0 && ['xray-0412.jpg', 'invoice.pdf', 'notes.docx'].map((f, i) => (
-        <Pill key={f} x={P ? 270 : N.files[0]} y={(P ? 130 : N.files[1]) + i * (P ? 52 : 60)} text={`📄 ${f}`} s={sz} o={fileO * A.p('named', 0.35, i * 0.15)} />
+        <Pill key={f} x={P ? 270 : N.files[0]} y={(P ? 130 : N.files[1]) + i * (P ? 52 : 60)} text={`📄 ${f}`} s={sz} o={fileO * (b === 0 ? 0.4 + 0.6 * A.p('named', 0.35, i * 0.15) : 1)} />
       ))}
       {blockO > 0 && (
         <g opacity={blockO}>
           {Array.from({ length: 24 }, (_, i) => {
             const gx = (P ? N.grid.x + 20 : N.grid.x) + (i % 8) * 30, gy = (P ? N.grid.y : N.grid.y) + Math.floor(i / 8) * 30
-            return <rect key={i} x={gx} y={gy} width="24" height="24" rx="3" fill={tint('var(--accent-blue)', fmtP > (i / 24) ? 60 : 18)} stroke="var(--border)" strokeWidth="1.2" opacity={A.p('raw', 0.3, (i % 8) * 0.04)} />
+            return <rect key={i} x={gx} y={gy} width="24" height="24" rx="3" fill={tint('var(--accent-blue)', fmtP > (i / 24) ? 60 : 18)} stroke="var(--border)" strokeWidth="1.2" opacity={b === 0 ? 0.4 + 0.6 * A.p('raw', 0.3, (i % 8) * 0.04) : 1} />
           })}
           <Txt x={(P ? N.grid.x + 20 : N.grid.x) + 120} y={(P ? N.grid.y : N.grid.y) + 120} s={sz} w={700} fill="var(--text-secondary)" o={A.p('fmt', 0.4)}>The server formats them</Txt>
         </g>

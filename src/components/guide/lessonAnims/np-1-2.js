@@ -258,8 +258,8 @@ function PhysVirt({ A, P }) {
   const virt = b === 2 ? A.p('virt', 0.45) : b > 2 ? 1 : 0
   const titleL = intro > 0.5 ? 'General-purpose server' : 'Physical appliance'
   const titleR = intro > 0.5 ? 'Appliance' : 'Virtual appliance'
-  const tLo = intro > 0.5 ? A.p('gp', 0.4) * (b === 0 ? 1 : (intro - 0.5) * 2) : phys
-  const tRo = intro > 0.5 ? A.p('one', 0.4) * (b === 0 ? 1 : (intro - 0.5) * 2) : virt
+  const tLo = intro > 0.5 ? (b === 0 ? 1 : (intro - 0.5) * 2) : phys
+  const tRo = intro > 0.5 ? (b === 0 ? 1 : (intro - 0.5) * 2) : virt
   const apps = ['Mail', 'Files', 'Web', 'Database']
   const R = L.rack, Hs = L.host
   const rackSlot = i => ({ x: R.x + 14, y: R.y + 20 + i * ((R.h - 30) / 4), w: R.w - 28, h: (R.h - 30) / 4 - 8 })
@@ -278,9 +278,9 @@ function PhysVirt({ A, P }) {
       <Txt x={L.rx} y={L.ty} s={P ? 19 : 22} w={900} o={tRo}>{titleR}</Txt>
       {intro > 0 && (
         <g opacity={intro}>
-          <Device type="server" x={L.lx} y={P ? 170 : 200} t={t} reduced={A.reduced} o={A.p('gp', 0.4)} />
+          <Device type="server" x={L.lx} y={P ? 170 : 200} t={t} reduced={A.reduced} />
           {apps.map((a, i) => <Pill key={a} x={L.lx + (i % 2 ? 1 : -1) * (P ? 55 : 64)} y={(P ? 262 : 300) + Math.floor(i / 2) * (P ? 46 : 48)} text={a} s={P ? 19 : 20} o={A.p('gp', 0.35, 0.25 + i * 0.18)} />)}
-          <g opacity={A.p('one', 0.4)}><Firewall x={L.rx} y={P ? 170 : 200} label="" /></g>
+          <g><Firewall x={L.rx} y={P ? 170 : 200} label="" /></g>
           <Pill x={L.rx} y={P ? 262 : 300} text={A.on('fw') ? 'Firewall only' : 'One job'} s={P ? 19 : 20} o={A.p('one', 0.4, 0.3)} c="var(--text-primary)" />
         </g>
       )}
@@ -342,7 +342,7 @@ function HomeRouter({ A, P }) {
     : { net1: { cx: 245, cy: 260, rx: 205, ry: 165 }, pcs: [[135, 190], [245, 170], [355, 190]], sw: [245, 320], rt: [520, 320], net2: { cx: 790, cy: 300, rx: 150, ry: 150 }, srv: [790, 300], macP: [245, 470], ipP: [520, 470],
         home: [480, 160], parts: [[140, 380], [310, 380], [480, 380], [650, 380], [820, 380]] }
   const netO = b <= 1 ? 1 : b === 2 ? 1 - A.p('#2', 0.4) : 0
-  const swO = b === 0 ? A.p('sw', 0.4) : 1
+  const swO = 1
   const rtO = b === 1 ? A.p('rt', 0.4, 0, backOut) : b > 1 ? 1 : 0
   const homeO = b === 2 ? A.p('home', 0.45, 0, backOut) : b === 3 ? 1 : b === 4 ? 1 - A.p('biz', 0.5) : 0
   const openP = b === 3 ? A.p('open', 0.5, 0, easeInOut) : b > 3 ? 1 : 0

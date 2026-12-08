@@ -2817,14 +2817,14 @@ function DotGrid({ cam, W, H }) {
   )
 }
 
-// TRANSITIONS. Unless a scene sets `visual.enter: 'cut'`, its first 0.8 s fades through: the previous scene's last frame
-// (`prev` = { scene, cues, t: length of its last beat }) fades out, then the new scene fades in. The two are never on screen
-// at full strength together (a straight cross-fade doubled shared labels: "AApplication"). Use 'cut' when the new scene
+// TRANSITIONS. Unless a scene sets `visual.enter: 'cut'`, its first 0.4 s DISSOLVES: the previous scene's last frame
+// (`prev` = { scene, cues, t: length of its last beat }) fades out while the new scene fades in, their opacities always
+// summing to 1 so the frame never dips to black. Every scene must therefore draw its set from its first frame. Use 'cut' when the new scene
 // opens on the same picture the last one ended on (seven → wrap: the same stack), so the cut is invisible.
 // 'match' = a MATCH CUT: the new scene starts by drawing the previous scene's hero object exactly where it ended, at full
 // strength, while the rest of the old scene fades off on top of it (MATCH_FADE). The object then moves on: wrap's finished
 // frame shrinks onto the cable and becomes the frame the X-ray freezes.
-const XFADE = 0.45
+const XFADE = 0.4
 const MATCH_FADE = 0.45
 
 export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey, portrait, reduced, ctx, prev }) {
@@ -2849,9 +2849,12 @@ export function AnimScreen({ scene, b, cues, clockRef, frozenT, playing, beatKey
   const span = match ? MATCH_FADE : XFADE
   const fadeIn = mixing ? clamp(t / span) : 1
   const prevA = fadeIn < 1 ? makeA({ cues: prev.cues, b: prev.scene.beats.length - 1, t: prev.t, reduced }) : null
-  // fade-through overlaps a little (old out over 0–0.3 s, new in over 0.15–0.45 s) so no frame is ever empty
-  const prevO = match ? 1 - easeInOut(fadeIn) : 1 - easeInOut(clamp(t / 0.3))
-  const newO = match ? 1 : easeInOut(clamp((t - 0.15) / 0.3))
+  // DISSOLVE (Phase 209): the new scene fades in exactly as the old one fades out (the two always add up to 1), so the
+  // frame never dips. The old fade-through (old out over 0–0.3 s, new in over 0.15–0.45 s) left both under 10% visible
+  // for ~0.15 s, which read as a black flash between scenes.
+  const mixA = fadeIn * fadeIn * (3 - 2 * fadeIn)
+  const prevO = match ? 1 - easeInOut(fadeIn) : 1 - mixA
+  const newO = match ? 1 : mixA
   const cam = reduced ? { x: W / 2, y: H / 2, z: 1 } : camView(scene, A, portrait, W, H)
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Animation: ${scene.title}`} data-xfade={fadeIn < 1 ? '1' : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
