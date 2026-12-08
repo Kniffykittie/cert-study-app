@@ -2836,7 +2836,8 @@ function Marks({ sc, A, P }) {
         if (!on) return null
         const p = A.reduced ? 1 : A.p(m.cue, 0.55, m.delay || 0, easeInOut)
         // once a newer mark starts drawing, older ones step back so the board doesn't get cluttered
-        const newer = ms.slice(i + 1).some(n => !(P && n.p === null) && A.on(n.cue, n.delay || 0))
+        const started = n => A.since(n.cue) - (n.delay || 0)
+        const newer = ms.some((n, j) => j !== i && !(P && n.p === null) && A.on(n.cue, n.delay || 0) && started(n) < started(m))
         const o = (m.out ? 1 - A.p(m.out, 0.3) : 1) * (newer ? 0.45 : 1)
         if (o <= 0.001) return null
         const d = markPath(m, i * 1.3 + 0.7)

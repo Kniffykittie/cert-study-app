@@ -34,7 +34,7 @@ const LESSON_1_2 = {
           sfx: [['click', 'allow'], ['click', 'att'], ['click', 'pick'], ['pop', 'build']],
         },
         {
-          say: 'Each of those boxes does one job. And the exam loves to describe a job and ask you to name the box. By the end of this video, you\'ll name every one.',
+          say: 'Each of those boxes does one job. And the exam loves to describe a job and ask you to name the box. By the end of this video, you\'ll name every one, and I\'ll give you the one question that makes it easy.',
           cues: { job: 'job', exam: 'exam', name: 'name', guess: 'end' },
         },
       ],
@@ -55,12 +55,12 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'job-map' },
       beats: [
         {
-          say: 'Here\'s the plan: what an appliance is, routers and switches, then the gatekeepers: firewalls, intrusion detection, load balancers, and proxies.',
+          say: 'Here\'s how we\'ll go: what an appliance is, routers and switches, then the gatekeepers: firewalls, intrusion detection, load balancers, and proxies.',
           cues: { app: 'appliance', rs: 'routers', fw: 'firewalls', ids: 'intrusion', lb: 'load', px: 'proxies' },
           sfx: [['tick', 'app'], ['tick', 'rs'], ['tick', 'fw'], ['tick', 'ids'], ['tick', 'lb'], ['tick', 'px']],
         },
         {
-          say: 'Then storage, Wi-Fi, content delivery networks, VPNs, keeping phone calls clear, and the two very different things called TTL.',
+          say: 'Then storage, Wi-Fi, content delivery networks, VPNs, keeping phone calls clear, and the two very different things called TTL. That\'s a lot of boxes, so don\'t try to hold them all at once. We\'ll take them one job at a time.',
           cues: { st: 'storage', wifi: 'wi-fi', cdn: 'content', vpn: 'vpns', qos: 'calls', ttl: 'ttl' },
           sfx: [['tick', 'st'], ['tick', 'wifi'], ['tick', 'cdn'], ['tick', 'vpn'], ['tick', 'qos'], ['tick', 'ttl']],
         },
@@ -73,7 +73,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'phys-virt' },
       beats: [
         {
-          say: 'An appliance is a device built for one network job. A general-purpose server runs whatever you install on it. A firewall appliance just runs the firewall.',
+          say: 'Let\'s start with a word you\'ll hear constantly. An appliance is a device built for one network job. A general-purpose server runs whatever you install on it. A firewall appliance just runs the firewall.',
           cues: { one: 'one', gp: 'general-purpose', fw: 'firewall' },
         },
         {
@@ -91,7 +91,7 @@ const LESSON_1_2 = {
           cues: { need: 'two', clinic: 'clinic', site: 'booking', ans: 'physical' },
         },
         {
-          say: 'Same job, same rules. Only where it runs changes. The one exception is the Wi-Fi access point: it needs a real radio, so it\'s always physical.',
+          say: 'Same job, same rules. Only where it runs changes. The one exception is the Wi-Fi access point: it needs a real radio, so it\'s always physical. That exception is a classic exam trap.',
           cues: { same: 'same', runs: 'runs', ap: 'exception', radio: 'radio' },
         },
       ],
@@ -104,7 +104,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'home-router' },
       beats: [
         {
-          say: 'Two appliances you met in chapter one point one. A switch connects devices within one network, using MAC addresses.',
+          say: 'Quick review first: two appliances you met in chapter one point one. A switch connects devices within one network, using MAC addresses.',
           cues: { sw: 'switch', within: 'within', mac: 'mac' },
         },
         {
@@ -134,7 +134,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'fw-rules' },
       beats: [
         {
-          say: 'Next, the firewall. It sits at the edge and checks every packet against a list of rules, read from the top down.',
+          say: 'Next, the firewall, and this one\'s worth slowing down for. It sits at the edge and checks every packet against a list of rules, read from the top down.',
           cues: { fw: 'firewall', edge: 'edge', rules: 'rules', top: 'top' },
         },
         {
@@ -148,13 +148,13 @@ const LESSON_1_2 = {
           sfx: [['whoosh', 'pkt2'], ['buzz', 'deny']],
         },
         {
-          say: 'A third packet tries remote desktop to a front desk PC, port thirty-three eighty-nine. No rule mentions it.',
+          say: 'A third packet tries remote desktop to a front desk PC, port thirty-three eighty-nine. No rule mentions it. So what happens to it? Think about it for a second.',
           cues: { pkt3: 'third', rdp: 'remote', none: 'no' },
           sfx: [['whoosh', 'pkt3']],
           predict: { id: 'implicit', q: 'No rule mentions port 3389. What happens to the packet?', options: ['It\'s allowed, because no rule blocks it', 'It\'s denied', 'The firewall asks an admin'], answer: 1, reveal: 'Denied. Every rule list ends with an invisible last rule, the implicit deny: anything that matched nothing is dropped.' },
         },
         {
-          say: 'Every rule list ends with an invisible last line: the implicit deny. Anything that matched nothing is dropped.',
+          say: 'Here\'s the part people forget. Every rule list ends with an invisible last line: the implicit deny. Anything that matched nothing is dropped.',
           cues: { inv: 'invisible', imp: 'implicit', drop: 'dropped' },
           sfx: [['buzz', 'drop']],
         },
@@ -182,7 +182,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'ids-ips' },
       beats: [
         {
-          say: 'Firewalls decide by addresses and ports. But some attacks come through doors you have to keep open.',
+          say: 'Here\'s the catch with firewalls. They decide by addresses and ports. But some attacks come through doors you have to keep open.',
           cues: { addr: 'addresses', doors: 'doors', open: 'open' },
         },
         {
@@ -222,17 +222,17 @@ const LESSON_1_2 = {
           cues: { two: 'two', one: 'one#2', lb: 'balancer' },
         },
         {
-          say: 'It hands each new visitor to the next server in turn. That\'s called round robin. Or it picks whichever server is least busy: least connections.',
+          say: 'It hands each new visitor to the next server in turn. That\'s called round robin. Or it picks whichever server is least busy: least connections. Those two names are the ones to know.',
           cues: { turn: 'turn', rr: 'robin', least: 'least', lc: 'connections' },
           sfx: [['tick', 'turn']],
         },
         {
-          say: 'Every few seconds, it checks that each server still answers. That\'s a health check.',
+          say: 'Every few seconds, it checks that each server still answers. That\'s a health check. Remember it, because it\'s about to save the day.',
           cues: { chk: 'checks', hc: 'health' },
           sfx: [['tick', 'chk']],
         },
         {
-          say: 'At nine o\'clock, server two crashes.',
+          say: 'At nine o\'clock, server two crashes. Watch what the load balancer does.',
           cues: { nine: 'nine', crash: 'crashes' },
           sfx: [['buzz', 'crash']],
           predict: { id: 'lb-crash', q: 'Server two crashes at 9:00. What happens to new visitors?', options: ['They get an error page until Dana fixes it', 'The next health check fails, and new visitors go to server one', 'Half of them get errors from then on'], answer: 1, reveal: 'Its next health check gets no answer, so the load balancer stops sending anyone to server two. A few requests may fail in the seconds before that check; after it, customers notice nothing.' },
@@ -260,7 +260,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'proxies' },
       beats: [
         {
-          say: 'A proxy makes requests on someone else\'s behalf, so the two sides never talk directly.',
+          say: 'Next, proxies. They trip people up, because they come in two directions. A proxy makes requests on someone else\'s behalf, so the two sides never talk directly.',
           cues: { proxy: 'proxy', behalf: 'behalf', never: 'never' },
         },
         {
@@ -269,7 +269,7 @@ const LESSON_1_2 = {
           sfx: [['buzz', 'block']],
         },
         {
-          say: 'A reverse proxy stands in for servers. Customers connect to the proxy and never learn the web servers\' real addresses. The booking site\'s load balancer works exactly this way, so it\'s a reverse proxy too.',
+          say: 'A reverse proxy stands in for servers. Customers connect to the proxy and never learn the web servers\' real addresses. The booking site\'s load balancer works exactly this way, so it\'s a reverse proxy too. That surprises people, and the exam knows it.',
           cues: { rev: 'reverse', cust: 'customers', hide: 'never', lbal: 'balancer' },
         },
         {
@@ -293,7 +293,7 @@ const LESSON_1_2 = {
           cues: { two: 'two', file: 'file-level', named: 'named', block: 'block-level', raw: 'raw', fmt: 'formats' },
         },
         {
-          say: 'A NAS, network attached storage, is a file-sharing appliance on the normal office network. PCs open folders on it, using SMB on Windows or NFS on Linux.',
+          say: 'Now two acronyms that look alike and do very different jobs. A NAS, network attached storage, is a file-sharing appliance on the normal office network. PCs open folders on it, using SMB on Windows or NFS on Linux.',
           cues: { nas: 'nas', office: 'office', smb: 'smb', nfs: 'nfs' },
         },
         {
@@ -322,7 +322,7 @@ const LESSON_1_2 = {
           cues: { ap: 'access', join: 'joins', which: 'which' },
         },
         {
-          say: 'The same one as the wired PCs. The access point bridges: it just passes frames between the air and the cable, like one more switch port. It doesn\'t route, so it doesn\'t create a new network.',
+          say: 'The same one as the wired PCs. The access point bridges: it just passes frames between the air and the cable, like one more switch port. It doesn\'t route, so it doesn\'t create a new network. This is where people go wrong: an access point is not a router.',
           cues: { same: 'same', bridge: 'bridges', route: 'route' },
         },
         {
@@ -348,7 +348,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'cdn-edge' },
       beats: [
         {
-          say: 'The booking site lives in one data center. A visitor on the other side of the world waits for every image to cross an ocean.',
+          say: 'Here\'s a problem you can feel. The booking site lives in one data center. A visitor on the other side of the world waits for every image to cross an ocean.',
           cues: { one: 'one', world: 'world', ocean: 'ocean' },
         },
         {
@@ -383,7 +383,7 @@ const LESSON_1_2 = {
           cues: { vpn: 'vpn', act: 'act', pub: 'public' },
         },
         {
-          say: 'It takes the original packet, encrypts it, and wraps it inside a new packet, addressed between the two ends of the tunnel. Anyone in the middle sees only the outer packet.',
+          say: 'It takes the original packet, encrypts it, and wraps it inside a new packet, addressed between the two ends of the tunnel. Anyone in the middle sees only the outer packet. That\'s the whole idea: lock it, then wrap it.',
           cues: { orig: 'original', enc: 'encrypts', wrap: 'wraps', ends: 'ends', mid: 'middle' },
           sfx: [['click', 'enc'], ['click', 'wrap'], ['whoosh', 'ends']],
         },
@@ -422,7 +422,7 @@ const LESSON_1_2 = {
           cues: { shape: 'shape', sixty: 'sixty', holds: 'holds', police: 'policing' },
         },
         {
-          say: 'Notice that QoS didn\'t make the line any faster. It only changed who waits.',
+          say: 'Notice that QoS didn\'t make the line any faster. It only changed who waits. If you remember one thing about QoS, make it that.',
           cues: { faster: 'faster', waits: 'waits' },
         },
         {
@@ -438,11 +438,11 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'two-ttls' },
       beats: [
         {
-          say: 'Last, two completely different things share one name: TTL, time to live.',
+          say: 'Last, a classic trick: two completely different things share one name, TTL, time to live.',
           cues: { two: 'two', ttl: 'ttl' },
         },
         {
-          say: 'In an IP packet, TTL counts hops. Every router lowers it by one. At zero, the packet is dropped, and the sender gets a message back: time exceeded. That\'s what stops a packet from looping forever.',
+          say: 'In an IP packet, TTL counts hops. Every router lowers it by one. At zero, the packet is dropped, and the sender gets a message back: time exceeded. That\'s what stops a packet from looping forever. You saw that in chapter one point one.',
           cues: { hops: 'hops', one: 'one', zero: 'zero', exc: 'exceeded', loop: 'looping' },
           sfx: [['buzz', 'zero']],
         },
@@ -482,7 +482,7 @@ const LESSON_1_2 = {
           sfx: [['click', 'fw'], ['click', 'ips'], ['click', 'lb'], ['pop', 'srv'], ['chime', 'cdn']],
         },
         {
-          say: 'For any question that asks which device, ask what the scenario needs done. A firewall allows or blocks by address and port. An IPS blocks attacks inline, while an IDS only alerts, from a copy. A load balancer shares the load, and a CDN keeps copies near the visitors. Try it on the next exam question you see.',
+          say: 'Here\'s the question I promised you. For any question that asks which device, ask what the scenario needs done. A firewall allows or blocks by address and port. An IPS blocks attacks inline, while an IDS only alerts, from a copy. A load balancer shares the load, and a CDN keeps copies near the visitors. Try it on the next exam question you see.',
           cues: { done: 'done', try: 'try' },
           predict: { id: 'final-match', kind: 'match', q: 'Match each box to the job it does.', itemLabel: 'Box', items: ['CDN', 'IPS', 'Load balancer', 'Firewall', 'IDS'], targets: ['Allows or blocks by address and port', 'Blocks attacks it spots inside allowed traffic', 'Shares visitors across servers', 'Serves copies near the visitors', 'Alerts on attacks without touching traffic'], answer: [3, 1, 2, 0, 4], reveal: 'Firewall: allow or block by address and port. IPS: blocks attacks inline. IDS: only alerts, from a copy. Load balancer: shares the load. CDN: copies near the visitors.' },
         },

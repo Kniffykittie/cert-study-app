@@ -28,7 +28,10 @@
 // TEACHER VOICE (Phase 213, user 2026-12-08: "make it feel like an actual teacher trying to teach you"). Every lesson:
 // - speaks in the first person to one learner ("let me show you", "I want you to notice", "watch closely");
 // - names the hard parts out loud ("this is the part people mix up") and the common wrong instinct before correcting it;
-// - checks in before a big step ("let's lock that in"), and asks the learner to guess before it shows the answer;
+// - checks in before a big step ("let's lock that in"), and asks the learner to guess before it shows the answer —
+//   but only a few times per video (about three), always spoken and rhetorical ("think about it for a second") with the
+//   answer in the very next line; never add pauses, clicks or quizzes for small points (user, 2026-12-08: "not too many
+//   interactive things… for smaller things");
 // - gives study advice: what to memorize (with a memory aid) and what can wait ("layers five and six ride along quietly");
 // - normalizes struggle without filler ("nobody gets it all in one sitting"), and praises the method, not luck;
 // - opens with the chapter map (`part-map`, lessonAnims/teach.js) and ends with `readyCheck` (3–5 questions, each with

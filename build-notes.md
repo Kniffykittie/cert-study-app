@@ -3542,6 +3542,13 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 216 — Teacher voice for 1.1 Part 2 and 1.2
+- **Request (user):** "convert Part 2 and 1.2 to the teacher voice but reminder not to make me do too many interactive things, im really not loving those for smaller things".
+- **Narration:** 35 lines in Part 2 and 23 in 1.2 rewritten in the teacher voice: names the parts people mix up ("this is the part people mix up", "here's the part people forget"), says what to memorize and what can wait ("those two numbers, six and seventeen, are worth memorizing", "don't try to memorize every port today"), explains why it matters (UDP for calls: a late piece of voice is useless anyway), and checks in. 1.2's open now promises "the one question that makes it easy", paid off in the final scene. Every animation and mark cue word kept in place (cue context check + merged cue check); every predict's answer is still spoken. Re-recorded only the changed lines (Kokoro, Heart) and uploaded them (temporary policy dropped, verified 0 remaining).
+- **No new interaction:** no pauses, questions or end-of-video checks added (1.2 still has no ready check). Spoken guesses are rare and rhetorical, answered in the next line: Part 2 has two ("what does it read?" for TTL, "one I want you to think about" for DNS), 1.2 has one (the implicit deny). The rule is now in the ch-1-1-lesson.js TEACHER VOICE header: about three spoken guesses per video, never pauses or clicks for small points.
+- **Stillness after the longer lines:** the new sentences opened 15 quiet stretches in Part 2 (longest 9.6 s) and 4 in 1.2 (7.0 s); 42 more teacher marks (34 + 8) on the new spoken words fill them (generated into the -marks.js files; 7 are desktop-only where the phone layout doesn't show the label). Marks now dim by spoken order (cue time) rather than array order, so a mark added later in the file can't dim a newer one.
+- Videos are now ~15.4 min (Part 2) and ~15.6 min (1.2) of narration.
+
 ### Phase 215 — Fixed the still stretches in 1.1 Part 1, 1.1 Part 2 and 1.2
 - **Request (user):** "go ahead and fix the flagged spots" (the stillness check from Phase 214).
 - **Teacher marks on the quiet stretches:** 188 hand-drawn circles / underlines / boxes, each drawn on the word the narrator is saying (1.1 Part 1: 56, Part 2: 61, 1.2: 71), in generated files `ch-1-1-marks.js`, `ch-1-1b-marks.js`, `ch-1-2-marks.js` merged by `withMarks` in src/data/guides/lessons.js. Positions come from probes of what is actually on screen at that moment, with phone positions (or desktop-only when the thing isn't shown on phones). Older marks dim to 45% when a newer one draws.
