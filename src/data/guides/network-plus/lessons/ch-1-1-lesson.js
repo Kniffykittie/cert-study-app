@@ -367,6 +367,10 @@ const LESSON_1_1 = {
         {
           say: 'The first half usually identifies the company that made the card. The second half is a number that company gives that one card. Together, they\'re meant to be unique in the world.',
           cues: { first: 'first', made: 'made', second: 'second', one: 'one' },
+          marks: [
+            { cue: 'made', kind: 'underline', delay: 0.2, x: 214, y: 389, w: 220, h: 24, p: { x: 94, y: 387, w: 114, h: 22 } },
+            { cue: 'one', kind: 'underline', delay: 0.2, x: 568, y: 389, w: 136, h: 24, p: { x: 328, y: 387, w: 124, h: 22 } },
+          ],
           sfx: [['tick', 'first'], ['tick', 'second']],
         },
         {
@@ -427,6 +431,7 @@ const LESSON_1_1 = {
         {
           say: 'First come six bytes of destination MAC: the records server\'s card. The destination always comes first, so a switch can start deciding before the rest of the frame arrives. Then six bytes of source MAC: the front desk PC.',
           cues: { dst: 'destination', always: 'always', src: 'source' },
+          marks: [{ cue: 'always', kind: 'circle', x: 344, y: 166, w: 205, h: 24, p: { x: 244, y: 173, w: 195, h: 23 }, out: 'src' }],
           sfx: [['click', 'dst'], ['click', 'src']],
         },
         {
@@ -463,6 +468,7 @@ const LESSON_1_1 = {
         {
           say: 'Watch closely, because this is the part people mix up. The switch learns by listening. When PC A sends a frame, the switch writes down the source address, not the destination: A lives on port one.',
           cues: { send: 'sends', note: 'writes', port: 'one' },
+          marks: [{ cue: 'note', kind: 'circle', delay: 1.1, x: 120, y: 432, w: 112, h: 24, p: { x: 114, y: 609, w: 113, h: 25 } }],
           sfx: [['whoosh', 'send'], ['click', 'note']],
         },
         {

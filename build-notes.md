@@ -3544,7 +3544,8 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ### Phase 213 — Teacher-style pilot on 1.1 Part 1 (IN PROGRESS, not yet on main)
 - **Request (user):** "make it feel like an actual teacher trying to teach you", plus the 8 support ideas (chapter map, learning path, big picture first, name the hard parts, warm-up bridges, end-of-part ready check, worked-example videos for math, 12–20 minute parts).
 - **Done so far (work-in-progress commit on the feature branch):** Part 1 narration rewritten in a teacher voice (~45 lines, every cue word kept); new `part-map` scene (lessonAnims/teach.js) in both parts; `readyCheck` (5 questions with rewatch links) on both parts; teacher `marks` layer in LessonAnims.js; `LearningPath` checklist on chapter page 1 (lessons.js `PATHS` / `getLearningPath`; per-device `lesson_done` / `guide_maxpage` flags).
-- **Still to do before main:** finish recording + upload the new lines, place the first marks, build + capture lint + blank-frame scan, browser check of the path and the ready check, then ask the user to watch Part 1.
+- **Since then:** new lines recorded and uploaded (temporary upload policy dropped, verified 0); first teacher marks placed (circle on the destination MAC in the Ethernet header, circle on the switch's first table row, underlines under the maker half / this-card half of a MAC address), checked in desktop + phone screenshots.
+- **Still to do before main:** capture lint + blank-frame scan results, browser check of the path and the ready check, then ask the user to watch Part 1.
 
 ### Phase 212 — 1.1 video split into two parts, with headers up close
 - **Request (user):** split 1.1 into two videos, teach each idea more deeply with more than one example (e.g. what's actually inside each header), pause less, more varied animation.
