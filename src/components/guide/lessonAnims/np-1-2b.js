@@ -83,11 +83,12 @@ function IdsIps({ A, P }) {
           </g>
         )}
       </g>
+      {b === 4 && <Pill x={P ? 270 : 470} y={P ? 620 : 482} text="“Without affecting traffic” = IDS" s={P ? 19 : 20} o={A.p('without', 0.45)} c="var(--text-primary)" />}
       {cards > 0 && (
         <g opacity={cards}>
           {[
-            { k: 'sig', title: 'Signatures', sub: 'Match known attacks', note: 'like antivirus', cue2: 'known' },
-            { k: 'anom', title: 'Anomaly detection', sub: 'Flags anything unusual', note: 'more false alarms', cue2: 'false' },
+            { k: 'sig', title: 'Signatures', sub: 'Match known attacks', note: 'like antivirus', note2: 'misses new ones: false negative', cue3: 'fn', cue2: 'known' },
+            { k: 'anom', title: 'Anomaly detection', sub: 'Flags anything unusual', note: 'more false alarms', note2: 'false alarm = false positive', cue3: 'fp', cue2: 'false' },
           ].map((c, i) => {
             const x = P ? 40 : 60 + i * 440, y = P ? 80 + i * 290 : 110, w = P ? 460 : 400, h = P ? 260 : 320
             const o = A.p(c.k, 0.45, 0, backOut)
@@ -115,7 +116,7 @@ function IdsIps({ A, P }) {
                         {show >= 0.8 && <circle cx={pts[7][0]} cy={pts[7][1]} r="11" fill="none" stroke="var(--warning)" strokeWidth="3" />}
                       </g>
                     })()}
-                <Txt x={x + w - 22} y={y + h - 20} s={P ? 19 : 19} w={700} anchor="end" fill="var(--text-secondary)" o={A.p(c.cue2, 0.4)}>{c.note}</Txt>
+                <Txt x={x + w - 22} y={y + h - 20} s={P ? 19 : 19} w={700} anchor="end" fill="var(--text-secondary)" o={A.p(c.cue2, 0.4)}>{c.cue3 && A.on(c.cue3) ? c.note2 : c.note}</Txt>
               </g>
             )
           })}
@@ -262,6 +263,7 @@ function Proxies({ A, P }) {
           <Device type="pc" x={L.cu[0]} y={L.cu[1]} s={0.75} label="Customer" fs={sz} />
           <Appl x={L.rp[0]} y={L.rp[1]} kind="swap" />
           <Txt x={L.rp[0]} y={L.rp[1] + 50} s={sz} w={800}>Reverse proxy</Txt>
+          <Txt x={L.rp[0]} y={L.rp[1] + 76} s={sz} w={700} fill="var(--text-secondary)" o={b === 2 ? A.p('lbal', 0.4) : 1}>(the load balancer)</Txt>
           {[L.w1, L.w2].map((w, i) => <g key={i}><Device type="server" x={w[0]} y={w[1]} s={0.62} t={t} reduced={A.reduced} /><Txt x={P ? w[0] : w[0] + 30} y={P ? w[1] + 46 : w[1] + 7} s={sz} w={700} anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)" o={hideO}>{P ? '?.?.?.?' : 'address hidden'}</Txt></g>)}
           {b === 2 && custP > 0 && <Pkt x={along([L.cu, L.rp], custP)[0]} y={along([L.cu, L.rp], custP)[1] - 38} t="Book" c="var(--accent-blue)" o={1 - A.p('cust', 0.3, 1.2)} />}
           <Txt x={P ? 40 : 90} y={L.revY} s={sz} w={700} anchor="start" fill="var(--text-secondary)">Sees only the proxy</Txt>
@@ -589,13 +591,14 @@ function QosQueue({ A, P }) {
       {(b === 0 || b === 1) && <Pill x={P ? 270 : 520} y={L.info} text="12:30 p.m." s={sz} o={b === 0 ? A.p('noon', 0.4) : 1} c="var(--text-primary)" />}
       {b === 1 && <Pill x={P ? 270 : 520} y={L.info + 52} text="Voice can't wait" s={sz} o={A.p('wait', 0.4)} />}
       {b === 1 && <Pill x={P ? 270 : 520} y={L.info + 104} text="Backup fills the line" s={sz} o={A.p('fills', 0.4)} c="var(--warning)" />}
-      {b === 2 && [['classify', 'Classify: voice'], ['mark', 'Mark: DSCP priority tag'], ['queue', 'Queue: voice first']].map(([k, s], i) => <Pill key={k} x={P ? 270 : 520} y={L.info + i * 52} text={s} s={sz} o={A.p(k, 0.4)} c="var(--text-primary)" />)}
+      {b === 2 && [['classify', 'Classify: voice'], ['mark', A.on('ef') ? 'Mark: DSCP EF for voice' : 'Mark: DSCP priority tag'], ['queue', 'Queue: voice first']].map(([k, s], i) => <Pill key={k} x={P ? 270 : 520} y={L.info + i * 52} text={s} s={sz} o={A.p(k, 0.4)} c="var(--text-primary)" />)}
       {b >= 3 && (
         <g>
           <Txt x={P ? 270 : 520} y={L.info - 6} s={sz} w={800}>Backup shaped to 60% of the line</Txt>
           <rect x={P ? 90 : 340} y={L.info + 14} width={P ? 360 : 360} height="26" rx="6" fill="var(--background)" stroke="var(--border)" strokeWidth="2" />
           <rect x={P ? 92 : 342} y={L.info + 16} width={356 * (b === 3 ? mix(1, 0.6, A.p('sixty', 0.8)) : 0.6)} height="22" rx="5" fill={tint('var(--accent-purple)', 55)} />
           <Txt x={P ? 270 : 520} y={L.info + 76} s={sz} w={700} fill="var(--text-secondary)" o={b >= 4 ? (b === 4 ? A.p('faster', 0.4) : 1) : 0}>The line is still the same speed</Txt>
+          {b === 3 && <Txt x={P ? 270 : 520} y={L.info + 76} s={sz} w={700} fill="var(--text-secondary)" o={A.p('holds', 0.4)}>{A.on('police') ? 'Policing would drop the extra' : 'The extra waits in a queue'}</Txt>}
         </g>
       )}
     </g>

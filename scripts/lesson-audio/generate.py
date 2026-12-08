@@ -26,7 +26,7 @@ SPOKEN = [
     (r'\bVLANs\b', 'vee-lans'), (r'\bVLAN\b', 'vee-lan'),
     (r'\bBPDUs\b', "B P D U's"), (r'\bB P D Us\b', "B P D U's"),
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
-    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'), (r'\bARP\b', 'arp'), (r'\bSYN\b', 'sin'), (r'\bACK\b', 'ack'), (r'\bA to F\b', 'eh to F'), (r'\bIDS\b', 'I D S'), (r'\bIPS\b', 'I P S'), (r'\bQoS\b', 'Q O S'),
+    (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'), (r'\bARP\b', 'arp'), (r'\bSYN\b', 'sin'), (r'\bACK\b', 'ack'), (r'\bA to F\b', 'eh to F'), (r'\bIDS\b', 'I D S'), (r'\bIPS\b', 'I P S'), (r'\bQoS\b', 'Q O S'), (r'\bEF\b', 'E F'), (r'\bSQL\b', 'S Q L'), (r'\bSSL\b', 'S S L'), (r'\bTLS\b', 'T L S'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),

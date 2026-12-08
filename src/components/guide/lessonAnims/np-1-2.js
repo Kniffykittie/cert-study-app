@@ -264,7 +264,7 @@ function PhysVirt({ A, P }) {
   const R = L.rack, Hs = L.host
   const rackSlot = i => ({ x: R.x + 14, y: R.y + 20 + i * ((R.h - 30) / 4), w: R.w - 28, h: (R.h - 30) / 4 - 8 })
   const vmY = i => Hs.y + 12 + i * (P ? 44 : 50)
-  const tags = b >= 3 ? (b === 3 ? 0 : A.p('#4', 0.8, 0, easeInOut)) : 0
+  const tags = b >= 3 ? (b === 3 ? A.p('ans', 0.8, 0.4, easeInOut) : 1) : 0
   const tagO = b === 3 ? A.p('clinic', 0.4) : b > 3 ? 1 : 0
   const tag2O = b === 3 ? A.p('site', 0.4) : b > 3 ? 1 : 0
   const cX = mix(P ? 170 : 410, L.lx, tags), sX = mix(P ? 370 : 560, L.rx, tags)
@@ -315,8 +315,8 @@ function PhysVirt({ A, P }) {
         <g>
           <Pill x={cX} y={tY} text="Clinic" s={P ? 19 : 20} o={tagO} c="var(--text-primary)" />
           <Pill x={sX} y={tY} text="Booking site" s={P ? 19 : 20} o={tag2O} c="var(--text-primary)" />
-          {b === 3 && <><Qmark x={cX} y={tY - 44} s={0.6} o={tagO} /><Qmark x={sX} y={tY - 44} s={0.6} o={tag2O} /></>}
-          {b > 3 && <><Check x={cX + (P ? 52 : 58)} y={tY - 6} o={A.p('#4', 0.3, 0.8)} /><Check x={sX + (P ? 84 : 90)} y={tY - 6} o={A.p('#4', 0.3, 0.8)} /></>}
+          {b === 3 && <><Qmark x={cX} y={tY - 44} s={0.6} o={tagO * (1 - A.p('ans', 0.3))} /><Qmark x={sX} y={tY - 44} s={0.6} o={tag2O * (1 - A.p('ans', 0.3))} /></>}
+          {(b > 3 || (b === 3 && A.on('ans', 1.2))) && <><Check x={cX + (P ? 52 : 58)} y={tY - 6} o={b === 3 ? A.p('ans', 0.3, 1.2) : 1} /><Check x={sX + (P ? 84 : 90)} y={tY - 6} o={b === 3 ? A.p('ans', 0.3, 1.2) : 1} /></>}
         </g>
       )}
       {sameO > 0 && <Pill x={P ? 270 : 480} y={P ? 420 : 250} text={P ? 'Same job, same rules' : 'Same job'} s={P ? 19 : 20} o={sameO} c="var(--text-primary)" />}
@@ -403,6 +403,7 @@ function HomeRouter({ A, P }) {
         )
       })}
       {b === 4 && <Pill x={P ? 270 : 480} y={P ? 120 : 160} text="Business: one box per job" s={P ? 20 : 22} o={A.p('sep', 0.4, 0.2)} c="var(--text-primary)" />}
+      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 628 : 506} text="Layer 3 switch = switching + routing" s={P ? 19 : 20} o={A.p('hybrid', 0.45)} c="var(--text-primary)" />}
     </g>
   )
 }
@@ -427,7 +428,7 @@ function FwRules({ A, P }) {
   const scan = (cue, upto, d = 0.28) => { const s = A.since(cue); if (!(s >= 0)) return -1; return Math.min(upto, Math.floor(s / d)) }
   let lit = -1, litBad = false, litOk = false, scanning = -1, noMatch = 0
   if (b === 1 && A.on('r1')) { lit = 0; litOk = A.on('ok') }
-  if (b === 2 && A.on('p445')) { const s = scan('p445', 2, 0.35); if (s === 2 && A.on('r3')) { lit = 2; litBad = true } else scanning = s; noMatch = Math.min(s, 2) }
+  if (b === 2 && A.on('p445')) { if (A.on('r3')) { lit = 2; litBad = true; noMatch = 2 } else if (A.on('s2')) { scanning = 1; noMatch = 1 } else if (A.on('s1')) { scanning = 0; noMatch = 0 } }
   if (b === 3 && A.on('none')) { const s = scan('none', 3, 0.35); scanning = s < 3 ? s : -1; noMatch = Math.min(s, 3) }
   if (b === 4) { noMatch = 3; if (A.on('imp')) { lit = 3; litBad = true } else scanning = 3 }
   // packets
@@ -445,7 +446,7 @@ function FwRules({ A, P }) {
   const st = b === 5
   const stO = st ? A.p('st', 0.4) : 0
   const slP = st ? A.p('sl', 0.4) : 0
-  const outPos = st ? along([L.pc, L.fw, L.net], A.p('st', 1.2, 0.3, easeInOut)) : null
+  const outPos = st ? along([L.pc, L.fw, L.net], A.p('ask', 1.2, 0.3, easeInOut)) : null
   const repPos = st ? along([L.net, L.fw, L.pc], A.p('rep', 1.1, -0.4, easeInOut)) : null
   const rep2 = st ? along([L.net, [L.fw[0] - (P ? 64 : 74), L.fw[1]]], A.p('alone', 0.8, -0.6, easeInOut)) : null
   const devO = 1
@@ -504,7 +505,7 @@ function FwRules({ A, P }) {
       )}
       {st && (
         <g>
-          <Pkt x={outPos[0]} y={outPos[1]} t="Request" o={A.p('st', 0.3, 0.3) * (1 - A.p('rem', 0.3, 0.6))} c="var(--accent-blue)" />
+          <Pkt x={outPos[0]} y={outPos[1]} t="Request" o={A.p('ask', 0.3, 0.3) * (1 - A.p('rem', 0.3, 0.6))} c="var(--accent-blue)" />
           <Pill x={L.fw[0] + (P ? 110 : 0)} y={P ? L.fw[1] - 6 : L.fw[1] + 70} text={slP > 0.5 ? 'Stateless' : 'Stateful'} s={P ? 19 : 20} o={stO} c="var(--text-primary)" anchor={P ? 'start' : 'middle'} />
           <g opacity={A.p('rem', 0.4) * (1 - slP)}>
             <rect x={P ? 40 : 60} y={P ? 400 : 330} width={P ? 460 : 300} height="78" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
@@ -532,6 +533,7 @@ function FwRules({ A, P }) {
           <g>
             <g opacity={ng}><Chip x={P ? 270 : 205} y={P ? 50 : 160} parts={[{ t: 'App: booking', w: P ? 150 : 158, c: 'var(--warning)' }, { t: 'User: dana', w: P ? 128 : 136, c: 'var(--accent-purple)' }]} /><Txt x={P ? 300 : 205} y={P ? 137 : 126} s={P ? 19 : 19} w={800} anchor={P ? 'start' : 'middle'} fill="var(--text-secondary)">{P ? 'Next-gen firewall' : 'Next-generation: sees the app and user'}</Txt></g>
             <g opacity={wf}><g transform={`translate(${wpos[0]} ${wpos[1]}) scale(0.62) translate(${-wpos[0]} ${-wpos[1]})`}><Firewall x={wpos[0]} y={wpos[1]} label="" /></g><Pill x={wpos[0] + (P ? -6 : 0)} y={wpos[1] + (P ? 40 : 38)} text="Web app firewall" s={P ? 19 : 19} c="var(--text-primary)" /></g>
+            <Pill x={P ? 270 : 720} y={P ? 430 : 206} text="WAF: blocks SQL injection" s={P ? 19 : 20} o={A.p('sql', 0.4)} c="var(--warning)" />
             <g opacity={hs}><g transform={`translate(${hpos[0]} ${hpos[1]}) scale(0.55) translate(${-hpos[0]} ${-hpos[1]})`}><Firewall x={hpos[0]} y={hpos[1]} label="" /></g><Txt x={P ? hpos[0] - 30 : hpos[0] + 26} y={P ? hpos[1] - 26 : hpos[1] + 7} s={P ? 19 : 19} w={800} anchor={P ? 'middle' : 'start'}>Host-based</Txt></g>
           </g>
         )

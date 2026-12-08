@@ -9,7 +9,7 @@ const LESSON_1_2 = {
   version: 2,
   title: 'Appliances: The Boxes in the Path, and the One Job Each Does',
   blurb: 'Physical and virtual appliances, routers and switches, firewalls, IDS and IPS, load balancers, proxies, NAS and SAN, access points and controllers, CDNs, VPNs, QoS, and the two kinds of TTL, each through one Brightwater moment.',
-  minutes: 18,
+  minutes: 17,
   scenes: [
     {
       id: 'open',
@@ -34,9 +34,8 @@ const LESSON_1_2 = {
           sfx: [['click', 'allow'], ['click', 'att'], ['click', 'pick'], ['pop', 'build']],
         },
         {
-          say: 'Each of those boxes does one job. And the exam loves to describe a job and ask you to name the box. Take a guess now.',
-          cues: { job: 'job', exam: 'exam', name: 'name', guess: 'guess' },
-          predict: { id: 'guess-boxes', kind: 'match', q: 'Just guess: which box does which job?', itemLabel: 'Box', items: ['Load balancer', 'Firewall', 'IPS'], targets: ['Is it allowed in?', 'Is it an attack?', 'Which server answers?'], answer: [2, 0, 1], reveal: 'The firewall decides what\'s allowed in. The IPS, an intrusion prevention system, looks inside for attacks. The load balancer picks the server. You\'ll meet each of them properly in this video.' },
+          say: 'Each of those boxes does one job. And the exam loves to describe a job and ask you to name the box. By the end of this video, you\'ll name every one.',
+          cues: { job: 'job', exam: 'exam', name: 'name', guess: 'end' },
         },
       ],
     },
@@ -88,9 +87,8 @@ const LESSON_1_2 = {
           sfx: [['pop', 'vm']],
         },
         {
-          say: 'Dana needs two firewalls: one at the clinic, where the internet line comes in, and one in front of the booking site, which runs in a cloud provider\'s data center.',
-          cues: { need: 'two', clinic: 'clinic', site: 'booking' },
-          predict: { id: 'two-fw', q: 'Which kind of firewall goes in front of the booking site, in the cloud provider\'s data center?', options: ['A physical box', 'A virtual appliance'], answer: 1, reveal: 'Virtual. Dana can\'t walk into the provider\'s data center and plug in a box, so she starts a firewall virtual machine in the same cloud. The clinic gets a physical one, where its cables are.' },
+          say: 'Dana needs two firewalls: one at the clinic, where the internet line comes in, and one in front of the booking site, which runs in a cloud provider\'s data center. The clinic gets a physical box, right where its cables are. But Dana can\'t walk into the provider\'s data center and plug in a box, so the booking site gets a virtual one.',
+          cues: { need: 'two', clinic: 'clinic', site: 'booking', ans: 'physical' },
         },
         {
           say: 'Same job, same rules. Only where it runs changes. The one exception is the Wi-Fi access point: it needs a real radio, so it\'s always physical.',
@@ -116,7 +114,6 @@ const LESSON_1_2 = {
         {
           say: 'Now, the box your internet company gave you at home is called a router. But what\'s actually inside it?',
           cues: { home: 'home', inside: 'inside' },
-          predict: { id: 'home-router', multi: true, q: 'Which jobs does a typical home "router" do? Pick all that apply.', options: ['Routing', 'Switching', 'Wi-Fi access point', 'Firewall', 'Hosting websites'], answer: [0, 1, 2, 3], reveal: 'Four of them. A home router is a router, a small switch, an access point, and a basic firewall in one box, often with a modem as well. Hosting websites is a server\'s job.' },
         },
         {
           say: 'Open it up, and you\'ll find a router, a small switch, a Wi-Fi access point, and a basic firewall, often with a modem as well, which turns the cable or phone-line signal into network traffic.',
@@ -124,8 +121,8 @@ const LESSON_1_2 = {
           sfx: [['click', 'r'], ['click', 's'], ['click', 'ap'], ['click', 'fw'], ['click', 'modem']],
         },
         {
-          say: 'Businesses buy each of those as a separate box, so each one can be bigger and faster, and be replaced on its own.',
-          cues: { biz: 'businesses', sep: 'separate', bigger: 'bigger' },
+          say: 'Businesses buy each of those as a separate box, so each one can be bigger and faster, and be replaced on its own. And one hybrid you\'ll meet in bigger buildings: the layer three switch. It switches inside each department\'s network, and routes between them, all in one box.',
+          cues: { biz: 'businesses', sep: 'separate', bigger: 'bigger', hybrid: 'hybrid', l3: 'layer' },
         },
       ],
     },
@@ -141,13 +138,13 @@ const LESSON_1_2 = {
           cues: { fw: 'firewall', edge: 'edge', rules: 'rules', top: 'top' },
         },
         {
-          say: 'The first rule that matches wins, and the firewall stops reading. Here, a customer\'s browser asks for the booking site on port four forty-three, secure web. Rule one matches: allowed.',
+          say: 'The first rule that matches wins, and the firewall stops reading. Here, a customer\'s browser asks for the booking site on port four forty-three, secure web. Rule one says: allow port four forty-three to the booking site. It matches: allowed.',
           cues: { first: 'first', wins: 'wins', pkt1: 'browser', p443: 'four', r1: 'one', ok: 'allowed' },
           sfx: [['whoosh', 'pkt1'], ['chime', 'ok']],
         },
         {
-          say: 'A second packet tries to reach the Records server on port four forty-five, Windows file sharing. Rule three matches: denied.',
-          cues: { pkt2: 'second', p445: 'four', r3: 'three', deny: 'denied' },
+          say: 'A second packet tries to reach the Records server on port four forty-five, Windows file sharing. Rule one is for port four forty-three. Rule two is for port eighty. No match. Rule three says: deny port four forty-five, to anything. It matches: denied.',
+          cues: { pkt2: 'second', p445: 'four', s1: 'one', s2: 'two', r3: 'three', deny: 'denied' },
           sfx: [['whoosh', 'pkt2'], ['buzz', 'deny']],
         },
         {
@@ -162,13 +159,13 @@ const LESSON_1_2 = {
           sfx: [['buzz', 'drop']],
         },
         {
-          say: 'One more trick. A stateful firewall remembers connections that started inside, and lets their replies back in automatically. A stateless one judges every packet alone, so the replies need their own rule.',
-          cues: { st: 'stateful', rem: 'remembers', rep: 'replies', sl: 'stateless', alone: 'alone', own: 'own' },
+          say: 'One more trick: state. Say the front desk PC asks a website for a page. A stateful firewall remembers that conversation started inside, so when the reply comes back, it\'s let straight in. A stateless firewall judges every packet alone. To it, the reply is just a packet from the internet that no rule allows, so it\'s dropped. With a stateless filter, replies need their own rule.',
+          cues: { ask: 'asks', st: 'stateful', rem: 'remembers', rep: 'reply', sl: 'stateless', alone: 'alone', own: 'own' },
           sfx: [['whoosh', 'rem'], ['chime', 'rep']],
         },
         {
-          say: 'Fancier firewalls see more. A next-generation firewall knows which app and which user each packet belongs to. A web application firewall guards one website, say, against someone typing database commands into the booking form. And a host-based firewall runs on a single computer.',
-          cues: { ngfw: 'next-generation', waf: 'web', host: 'host-based' },
+          say: 'Fancier firewalls see more. A next-generation firewall knows which app and which user each packet belongs to, so one rule can allow the booking app and block file-sharing apps, even though both use port four forty-three. A web application firewall guards one website. It reads each request and blocks attacks like SQL injection, where someone types database commands into the booking form. And a host-based firewall runs on a single computer, like the front desk PC, so it still protects that PC on any network.',
+          cues: { ngfw: 'next-generation', waf: 'web', sql: 'sql', host: 'host-based' },
           sfx: [['pop', 'ngfw'], ['pop', 'waf'], ['pop', 'host']],
         },
         {
@@ -176,18 +173,6 @@ const LESSON_1_2 = {
           pin: { type: 'exam', at: 'top' },
         },
       ],
-      question: {
-        q: 'A firewall allows TCP 443 to the web server and denies TCP 445 to any address. A packet arrives for TCP 22 (SSH) to the web server. What happens?',
-        options: { A: 'It\'s allowed, because no rule denies port 22', B: 'It\'s dropped by the implicit deny', C: 'It\'s allowed, because the web server already accepts port 443', D: 'The firewall sends it to the IPS to decide' },
-        answer: 'B',
-        explain: {
-          A: 'Firewalls don\'t allow by default. Traffic needs a rule that permits it.',
-          B: 'Correct. No rule matches TCP 22, so it falls through to the implicit deny at the end of the list.',
-          C: 'Rules match on the port too. Allowing 443 says nothing about port 22.',
-          D: 'A firewall decides on its own rules. An IPS may inspect traffic the firewall allowed, but it isn\'t asked to break ties.',
-        },
-        page: 'firewall',
-      },
     },
     {
       id: 'ids-ips',
@@ -216,13 +201,12 @@ const LESSON_1_2 = {
           sfx: [['thud', 'blocks']],
         },
         {
-          say: 'Here\'s how the exam likes to phrase it.',
-          cues: { exam: 'exam' },
-          predict: { id: 'ids-or-ips', q: 'A question asks for a device that watches for attacks "without affecting traffic". IDS or IPS?', options: ['IDS', 'IPS'], answer: 0, reveal: 'IDS. It only sees a copy, so it can never slow or block real traffic. The price: it can only alert. An IPS can block, but when it guesses wrong it blocks real users too.' },
+          say: 'On the exam, watch for the words without affecting traffic. That\'s an IDS: it only sees a copy, so it can never slow anything down. The price is that it can only alert. An IPS can block, but when it guesses wrong, it blocks a real customer.',
+          cues: { exam: 'exam', without: 'without', ids2: 'ids', ips2: 'ips' },
         },
         {
-          say: 'How do they recognise an attack? Signatures match the patterns of known attacks, like antivirus. Anomaly detection learns what normal looks like and flags anything unusual. It catches new attacks, but it raises more false alarms.',
-          cues: { sig: 'signatures', known: 'known', anom: 'anomaly', normal: 'normal', false: 'false' },
+          say: 'How do they recognise an attack? Signatures match the patterns of known attacks, like antivirus. Anomaly detection learns what normal looks like and flags anything unusual. It catches new attacks, but it raises more false alarms. A false alarm is called a false positive: normal traffic flagged as an attack. The opposite, a real attack that slips past, is a false negative, and that\'s the risk signatures run with brand-new attacks.',
+          cues: { sig: 'signatures', known: 'known', anom: 'anomaly', normal: 'normal', false: 'false', fp: 'positive', fn: 'negative' },
         },
       ],
     },
@@ -267,18 +251,6 @@ const LESSON_1_2 = {
           pin: { type: 'exam', at: 'top' },
         },
       ],
-      question: {
-        q: 'The booking site\'s load balancer checks each web server every five seconds. What does it do when one server stops answering?',
-        options: { A: 'Restarts the failed server', B: 'Stops sending new visitors to it until it passes its checks again', C: 'Sends an alert and keeps sending visitors to it', D: 'Moves the server\'s IP address to the other server' },
-        answer: 'B',
-        explain: {
-          A: 'A load balancer doesn\'t fix servers. Someone (or another system) has to repair it.',
-          B: 'Correct. A failed health check takes the server out of the pool; it rejoins once it answers again.',
-          C: 'Sending visitors to a dead server is exactly what health checks prevent.',
-          D: 'Visitors use the load balancer\'s own address (the virtual IP), so no server address needs to move.',
-        },
-        page: 'load-balancer',
-      },
     },
     {
       id: 'proxy',
@@ -297,17 +269,16 @@ const LESSON_1_2 = {
           sfx: [['buzz', 'block']],
         },
         {
-          say: 'A reverse proxy stands in for servers. Customers connect to the proxy and never learn the web servers\' real addresses.',
-          cues: { rev: 'reverse', cust: 'customers', hide: 'never' },
+          say: 'A reverse proxy stands in for servers. Customers connect to the proxy and never learn the web servers\' real addresses. The booking site\'s load balancer works exactly this way, so it\'s a reverse proxy too.',
+          cues: { rev: 'reverse', cust: 'customers', hide: 'never', lbal: 'balancer' },
         },
         {
-          say: 'One more pair. An explicit proxy is set in the browser\'s settings. A transparent proxy catches traffic on its way out, with nothing set on the computer at all.',
+          say: 'One more pair. An explicit proxy is set in the browser\'s settings. A transparent proxy sits in the path, usually at the firewall or the gateway, and catches traffic on its way out, with nothing set on the computer at all.',
           cues: { exp: 'explicit', set: 'settings', trans: 'transparent', nothing: 'nothing' },
         },
         {
-          say: 'Quick check: four kinds of proxy, four jobs.',
-          cues: { q: 'quick' },
-          predict: { id: 'which-proxy', kind: 'match', q: 'Match each kind of proxy to what it does.', itemLabel: 'Proxy', items: ['Transparent', 'Reverse', 'Forward', 'Explicit'], targets: ['Stands in for staff going out', 'Stands in for the web servers', 'Set in the browser\'s settings', 'Catches traffic with nothing set'], answer: [3, 1, 0, 2], reveal: 'Proxies are named for who they serve: forward serves inside users going out, reverse serves the servers. Explicit is set in the browser; transparent needs no settings at all.' },
+          say: 'So: forward for staff going out, reverse for the servers, and explicit or transparent, depending on whether the computer knows the proxy is there.',
+          cues: { q: 'forward' },
         },
       ],
     },
@@ -318,7 +289,7 @@ const LESSON_1_2 = {
       visual: { kind: 'anim', name: 'nas-san' },
       beats: [
         {
-          say: 'Where does the data live? Storage is handed out two ways. File-level storage hands out named files. Block-level storage hands out raw blocks of disk, and the server formats them itself, the way you\'d format a new hard drive.',
+          say: 'Where does the data live? Storage is handed out two ways. File-level storage hands out named files. Block-level storage hands out raw blocks of disk, and the server formats them itself, the way you\'d format a new hard drive. Ask a file-level box for the March invoice, and it hands you that file. A block-level box just hands you blank disk space.',
           cues: { two: 'two', file: 'file-level', named: 'named', block: 'block-level', raw: 'raw', fmt: 'formats' },
         },
         {
@@ -326,13 +297,12 @@ const LESSON_1_2 = {
           cues: { nas: 'nas', office: 'office', smb: 'smb', nfs: 'nfs' },
         },
         {
-          say: 'A SAN, a storage area network, is a separate network just for storage. It\'s built with Fibre Channel, its own special cabling, or with iSCSI, which carries storage over normal Ethernet. The servers see its storage as if it were a local disk.',
+          say: 'A SAN, a storage area network, is a separate network just for storage. It\'s built with Fibre Channel, its own special cabling, or with iSCSI, which carries storage over normal Ethernet. The servers see its storage as if it were a local disk. That\'s why databases and virtual machine hosts sit on a SAN, while shared office folders live on a NAS.',
           cues: { san: 'san', sep: 'separate', fc: 'fibre', disk: 'disk' },
         },
         {
-          say: 'Your turn.',
-          cues: { turn: 'turn' },
-          predict: { id: 'nas-san', kind: 'match', q: 'Match each term to what it means.', itemLabel: 'Term', items: ['iSCSI', 'NAS', 'SMB', 'SAN'], targets: ['A file-sharing box on the office network', 'Its own network that gives servers disk-like storage', 'How a Windows PC opens folders on a NAS', 'Carries SAN storage over normal Ethernet'], answer: [3, 0, 2, 1], reveal: 'A NAS shares files on the normal network, and Windows PCs reach it with SMB. A SAN is a separate storage network, built with Fibre Channel or with iSCSI over Ethernet.' },
+          say: 'At Brightwater, the records database will live on a SAN, for fast, disk-like storage. The shared folder of scanned forms lives on the NAS.',
+          cues: { turn: 'records' },
         },
         {
           say: 'On the exam: a NAS is file-level storage on the normal network. A SAN is block-level storage on its own network.',
@@ -350,7 +320,6 @@ const LESSON_1_2 = {
         {
           say: 'Wi-Fi. An access point connects wireless devices to the wired network. So when a vet\'s laptop joins, which network does it land on?',
           cues: { ap: 'access', join: 'joins', which: 'which' },
-          predict: { id: 'ap-network', q: 'A vet\'s laptop joins the Wi-Fi through the corridor access point. Which network does it land on?', options: ['A new Wi-Fi network that the access point creates', 'The same network as the wired PCs'], answer: 1, reveal: 'The same one. An access point bridges, it doesn\'t route. (Guest Wi-Fi is usually kept on its own network on purpose.)' },
         },
         {
           say: 'The same one as the wired PCs. The access point bridges: it just passes frames between the air and the cable, like one more switch port. It doesn\'t route, so it doesn\'t create a new network.',
@@ -362,8 +331,8 @@ const LESSON_1_2 = {
           sfx: [['pop', 'three']],
         },
         {
-          say: 'Past a handful of access points, you add a wireless LAN controller. It configures every access point from one place, picks channels so neighbouring access points don\'t talk over each other, and watches the air.',
-          cues: { wlc: 'controller', conf: 'configures', chan: 'channels', air: 'air' },
+          say: 'Past a handful of access points, you add a wireless LAN controller. It configures every access point from one place and watches the air. It also picks channels. A channel is one slice of the radio band, and two neighbouring access points on the same channel have to take turns, so the controller gives neighbours different ones. Access points run this way are called lightweight.',
+          cues: { wlc: 'controller', conf: 'configures', air: 'air', chan: 'channels', light: 'lightweight' },
         },
         {
           say: 'Lab six, Exam Room Wi-Fi, has you add an access point in Packet Tracer and prove that it bridges.',
@@ -388,7 +357,7 @@ const LESSON_1_2 = {
           sfx: [['pop', 'edge']],
         },
         {
-          say: 'If the nearby edge has the file, that\'s a hit: it\'s served right there. If not, that\'s a miss: the edge fetches it from the origin once, then keeps it until its time to live runs out.',
+          say: 'If the nearby edge has the file, that\'s a hit: it\'s served right there. If not, that\'s a miss: the edge fetches it from the origin once, then keeps it until its time to live, a timer in seconds you\'ll meet again at the end, runs out.',
           cues: { hit: 'hit', miss: 'miss', fetch: 'fetches', keeps: 'keeps', ttl: 'live' },
           sfx: [['chime', 'hit'], ['whoosh', 'fetch']],
         },
@@ -397,9 +366,8 @@ const LESSON_1_2 = {
           cues: { personal: 'personal', same: 'same' },
         },
         {
-          say: 'These two get mixed up a lot.',
-          cues: { mixed: 'mixed' },
-          predict: { id: 'cdn-or-lb', q: 'Pages are slow for visitors far from the data center. Dana wants copies of the images near every visitor. Load balancer or CDN?', options: ['Load balancer', 'CDN'], answer: 1, reveal: 'CDN. A load balancer shares visitors between servers in one place. A CDN copies content to many places, near the visitors.' },
+          say: 'Don\'t mix a CDN up with a load balancer. A load balancer shares visitors between servers in one place. A CDN copies content to many places, near the visitors.',
+          cues: { mixed: 'mix' },
         },
       ],
     },
@@ -420,13 +388,12 @@ const LESSON_1_2 = {
           sfx: [['click', 'enc'], ['click', 'wrap'], ['whoosh', 'ends']],
         },
         {
-          say: 'A site-to-site VPN joins two whole networks, like the clinic and a second branch. A client-to-site VPN joins one device, like Dana\'s laptop at home.',
+          say: 'A site-to-site VPN joins two whole networks, like the clinic and a second branch. A client-to-site VPN joins one device, like Dana\'s laptop at home. Site-to-site tunnels are usually built with IPsec. Remote users often get an SSL or TLS VPN, which runs over port four forty-three, the same port as secure web.',
           cues: { s2s: 'site-to-site', branch: 'branch', c2s: 'client-to-site', laptop: 'laptop' },
         },
         {
-          say: 'Now, Brightwater opens a second clinic across town.',
+          say: 'So when Brightwater opens a second clinic across town, the two clinics\' routers keep a site-to-site tunnel up all day, and nobody has to log in.',
           cues: { sun: 'second' },
-          predict: { id: 'vpn-type', q: 'The new clinic\'s whole network must reach the records server, all day, with nobody logging in. Which kind of VPN?', options: ['Site-to-site', 'Client-to-site'], answer: 0, reveal: 'Site-to-site: the two clinics\' routers or firewalls keep a tunnel up between whole networks. Client-to-site is for one device, like Dana\'s laptop.' },
         },
       ],
     },
@@ -446,36 +413,23 @@ const LESSON_1_2 = {
           cues: { voice: 'voice', wait: 'wait', backup: 'backup', fills: 'fills' },
         },
         {
-          say: 'Quality of service, or QoS, fixes the order. First, classify: these packets are voice. Then mark them, with a priority tag called DSCP. Then queue: marked voice jumps to the front.',
-          cues: { qos: 'quality', classify: 'classify', mark: 'mark', dscp: 'dscp', queue: 'queue', front: 'front' },
+          say: 'Quality of service, or QoS, fixes the order. First, classify: these packets are voice. Then mark them, with a priority tag called DSCP. Voice usually gets the top mark, called EF, expedited forwarding. Then queue: marked voice jumps to the front.',
+          cues: { qos: 'quality', classify: 'classify', mark: 'mark', dscp: 'dscp', ef: 'expedited', queue: 'queue', front: 'front' },
           sfx: [['click', 'mark'], ['whoosh', 'front']],
         },
         {
-          say: 'And shape the backup, which means capping it at sixty percent of the line, so it can never fill it again.',
-          cues: { shape: 'shape', sixty: 'sixty' },
+          say: 'And shape the backup, which means capping it at sixty percent of the line, so it can never fill it again. Shaping holds the extra backup traffic in a queue and sends it a little later. Policing, its stricter cousin, simply drops the extra.',
+          cues: { shape: 'shape', sixty: 'sixty', holds: 'holds', police: 'policing' },
         },
         {
-          say: 'Notice that QoS didn\'t make the line any faster. It only changed who waits. Your turn: match each step to what it does.',
+          say: 'Notice that QoS didn\'t make the line any faster. It only changed who waits.',
           cues: { faster: 'faster', waits: 'waits' },
-          predict: { id: 'qos-steps', kind: 'match', q: 'Match each QoS step to what it does.', itemLabel: 'Step', items: ['Queue', 'Shape', 'Classify', 'Mark'], targets: ['Spot that the packets are voice', 'Tag them with a DSCP priority', 'Send voice first', 'Cap the backup at 60%'], answer: [2, 3, 0, 1], reveal: 'Classify, mark, queue, shape. None of them adds bandwidth: they only decide who waits when the line is busy.' },
         },
         {
           say: 'On the exam: QoS doesn\'t add bandwidth. Its priority queue only matters when a link is congested.',
           pin: { type: 'exam', at: 'top' },
         },
       ],
-      question: {
-        q: 'Calls on the clinic\'s VoIP phones break up whenever a large upload runs. Which fix addresses the cause?',
-        options: { A: 'Configure QoS so voice is marked and sent from a priority queue', B: 'Add a load balancer in front of the phones', C: 'Lower the DNS TTL on the phone server\'s name', D: 'Move the phones to a NAS' },
-        answer: 'A',
-        explain: {
-          A: 'Correct. Voice waits behind the upload in the router\'s queue; QoS marks voice and lets it go first.',
-          B: 'A load balancer shares visitors across servers. It doesn\'t decide who waits on a busy line.',
-          C: 'DNS TTL controls how long name answers are cached. It has nothing to do with call quality.',
-          D: 'A NAS stores files. The problem is the order traffic leaves the router in.',
-        },
-        page: 'qos',
-      },
     },
     {
       id: 'ttl',
@@ -511,18 +465,6 @@ const LESSON_1_2 = {
           pin: { type: 'lab', lab: 'ch1-2-going-online', at: 'top' },
         },
       ],
-      question: {
-        q: 'Dana will move the booking site to a new IP address next week. Its DNS record has a TTL of 86,400 seconds (one day). What should she do first?',
-        options: { A: 'Lower the record\'s TTL a day or more before the move', B: 'Raise the TTL so the record is cached longer', C: 'Lower the IP TTL on the web servers', D: 'Nothing; DNS changes reach everyone instantly' },
-        answer: 'A',
-        explain: {
-          A: 'Correct. Resolvers may keep the old answer for up to a day, so lowering the TTL ahead of time means the new address spreads quickly.',
-          B: 'A longer TTL makes resolvers keep the old address even longer.',
-          C: 'The IP TTL counts router hops. It has nothing to do with how long DNS answers are cached.',
-          D: 'Cached answers stay until their TTL runs out, so changes are not instant.',
-        },
-        page: 'ttl',
-      },
     },
     {
       id: 'final',
