@@ -28,3 +28,32 @@ export function getLesson(cert, chapterId, part = 1) {
   const n = Math.min(Math.max(1, Number(part) || 1), all.length)
   return all.length ? { ...all[n - 1], part: n, parts: all.length } : null
 }
+
+// LEARNING PATHS (Phase 213): the order a chapter's pieces are best done in, shown on the chapter's first page. Steps:
+// { kind: 'video', part } · { kind: 'pages', from, to } · { kind: 'labs', ids: [labId…] } · { kind: 'quiz' }.
+// Split each multi-part chapter so every video part is followed by the pages and labs it prepares you for. A chapter
+// with no entry here gets the default: every video part, then all pages, then all labs, then the quiz.
+const PATHS = {
+  'network-plus': {
+    '1.1': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 8 },
+      { kind: 'labs', ids: ['ch1-1-day-one', 'ch1-1-watch-the-conversation'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 9, to: 16 },
+      { kind: 'labs', ids: ['ch1-1-ticket-1042', 'ch1-1-under-the-hood'] },
+      { kind: 'quiz' },
+    ],
+  },
+}
+
+export function getLearningPath(cert, chapterId, { parts = 0, pages = 0, labs = [] } = {}) {
+  const custom = PATHS[cert]?.[chapterId]
+  if (custom) return custom
+  const steps = []
+  for (let p = 1; p <= parts; p++) steps.push({ kind: 'video', part: p })
+  if (pages) steps.push({ kind: 'pages', from: 1, to: pages })
+  if (labs.length) steps.push({ kind: 'labs', ids: labs })
+  steps.push({ kind: 'quiz' })
+  return steps
+}

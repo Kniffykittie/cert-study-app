@@ -2796,12 +2796,70 @@ function camView(sc, A, P, W, H) {
   return { x: clamp(c.x, hw, W - hw), y: clamp(c.y, hh, H - hh), z: c.z }
 }
 
+// TEACHER MARKS (Phase 213): the narrator "draws" on the picture like a teacher at a whiteboard. A beat may carry
+// `marks: [{ cue, kind: 'circle' | 'underline' | 'box' | 'arrow', x, y, w, h, from?, to?, p?: { …phone overrides }, out?, delay? }]`
+// in scene coordinates (960×540, or 540×675 with `p`). Each mark draws itself in over ~0.55 s from its cue word and stays
+// until the beat ends (or fades on `out`). Drawn in the teacher's pen colour (--purple-text), inside the camera so it
+// tracks zooms. Use marks to point at the ONE thing being talked about, never to decorate.
+function markPath(m, seed) {
+  if (m.kind === 'underline') {
+    const y = m.y + m.h + 6
+    return `M ${m.x - 4} ${y + 2} Q ${m.x + m.w / 2} ${y + 7} ${m.x + m.w + 6} ${y}`
+  }
+  if (m.kind === 'box') {
+    const x0 = m.x - 10, y0 = m.y - 8, x1 = m.x + m.w + 10, y1 = m.y + m.h + 8
+    return `M ${x0 + 12} ${y0} L ${x1 - 10} ${y0 + 2} Q ${x1} ${y0} ${x1 + 1} ${y0 + 12} L ${x1 - 1} ${y1 - 10} Q ${x1} ${y1} ${x1 - 12} ${y1} L ${x0 + 10} ${y1 - 1} Q ${x0} ${y1} ${x0 + 1} ${y1 - 12} L ${x0 - 1} ${y0 + 14} Q ${x0} ${y0} ${x0 + 16} ${y0 - 1}`
+  }
+  if (m.kind === 'arrow') {
+    const [ax, ay] = m.from, [bx, by] = m.to
+    const mx = (ax + bx) / 2 - (by - ay) * 0.18, my = (ay + by) / 2 + (bx - ax) * 0.18
+    return `M ${ax} ${ay} Q ${mx} ${my} ${bx} ${by}`
+  }
+  const cx = m.x + m.w / 2, cy = m.y + m.h / 2, rx = m.w / 2 + 14, ry = m.h / 2 + 10
+  const pts = []
+  for (let i = 0; i <= 52; i++) {
+    const th = -0.5 + (i / 52) * (Math.PI * 2 + 0.75)
+    const k = 1 + 0.035 * Math.sin(2 * th + seed) + (i / 52) * 0.05
+    pts.push(`${(cx + Math.cos(th) * rx * k).toFixed(1)} ${(cy + Math.sin(th) * ry * k).toFixed(1)}`)
+  }
+  return 'M ' + pts.join(' L ')
+}
+function Marks({ sc, A, P }) {
+  const ms = sc.beats[A.b]?.marks
+  if (!ms) return null
+  return (
+    <g aria-hidden="true" data-marks="1">
+      {ms.map((raw, i) => {
+        const m = P && raw.p ? { ...raw, ...raw.p } : raw
+        const on = A.on(m.cue, m.delay || 0)
+        if (!on) return null
+        const p = A.reduced ? 1 : A.p(m.cue, 0.55, m.delay || 0, easeInOut)
+        const o = m.out ? 1 - A.p(m.out, 0.3) : 1
+        if (o <= 0.001) return null
+        const d = markPath(m, i * 1.3 + 0.7)
+        const head = m.kind === 'arrow' && p > 0.85 ? (() => {
+          const [ax, ay] = m.from, [bx, by] = m.to
+          const ang = Math.atan2(by - ay, bx - ax), L = 16
+          return `M ${bx - L * Math.cos(ang - 0.45)} ${by - L * Math.sin(ang - 0.45)} L ${bx} ${by} L ${bx - L * Math.cos(ang + 0.45)} ${by - L * Math.sin(ang + 0.45)}`
+        })() : null
+        return (
+          <g key={i} opacity={o}>
+            <path d={d} pathLength="1" strokeDasharray="1" strokeDashoffset={1 - p} fill="none" stroke="var(--purple-text)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity="0.92" />
+            {head && <path d={head} fill="none" stroke="var(--purple-text)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 function CamScene({ sc, A, P, ctx, W, H }) {
   const Comp = LESSON_ANIMS[sc.visual.name]
   if (!Comp) return <Txt x={W / 2} y={H / 2} s={24}>{sc.title}</Txt>
   const c = camView(sc, A, P, W, H)
-  if (c.z <= 1.001) return <Comp A={A} P={P} scene={sc} ctx={ctx} />
-  return <g data-zoom={c.z.toFixed(2)} transform={`translate(${W / 2} ${H / 2}) scale(${c.z}) translate(${-c.x} ${-c.y})`}><Comp A={A} P={P} scene={sc} ctx={ctx} /></g>
+  const body = <><Comp A={A} P={P} scene={sc} ctx={ctx} /><Marks sc={sc} A={A} P={P} /></>
+  if (c.z <= 1.001) return body
+  return <g data-zoom={c.z.toFixed(2)} transform={`translate(${W / 2} ${H / 2}) scale(${c.z}) translate(${-c.x} ${-c.y})`}>{body}</g>
 }
 
 // PARALLAX: the dot grid sits "further away" than the scene, so it follows the camera at 30% of its move and zoom.

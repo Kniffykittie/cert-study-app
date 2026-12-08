@@ -10,7 +10,7 @@ import GuideLabPath from '@/components/labs/GuideLabPath'
 import GuideBlock from '@/components/guide/GuideBlocks'
 import { TermProvider, RichText, useGuideTerms } from '@/components/guide/GuideTerms'
 import { PreTest, PageCheck, ChapterQuiz, CoverageMap, ChapterFlashcards, PageActions } from '@/components/guide/GuidePractice'
-import { getLessonParts } from '@/data/guides/lessons'
+import LearningPath from '@/components/guide/LearningPath'
 
 const H2 = { color: 'var(--text-primary)', fontSize: '21px', fontWeight: '700', margin: '0 0 14px', lineHeight: 1.3 }
 const P = { color: 'var(--text-primary)', fontSize: '16px', lineHeight: 1.75, margin: '0 0 14px' }
@@ -81,6 +81,14 @@ function ChapterInner() {
   const isReview = page === total
   const pageTitle = n => (n === total ? 'Chapter review, quiz, and labs' : sections[n - 1]?.heading)
   const complete = !!progress?.completed_at
+
+  useEffect(() => {
+    if (!chapter) return
+    try {
+      const k = `guide_maxpage:${cert}:${chapter.id}`
+      if (page > (Number(localStorage.getItem(k)) || 0)) { localStorage.setItem(k, String(page)); window.dispatchEvent(new Event('guidepagechange')) }
+    } catch {}
+  }, [page, cert, chapter])
 
   function goTo(n) {
     setTocOpen(false)
@@ -198,13 +206,7 @@ function ChapterInner() {
                 <span className="m-hide">(or your arrow keys) </span>to move through the chapter.
               </p>
             </div>
-            {getLessonParts(cert, chapter.id).map((l, i, all) => (
-              <Link key={i} href={`/study-hub/guide/${cert}/${chapterSlug(chapter.id)}/lesson${i ? `?part=${i + 1}` : ''}`} className="m-pad" style={{ ...CARD, display: 'block', textDecoration: 'none', borderLeft: '4px solid var(--accent-purple)' }}>
-                <span style={{ display: 'block', color: 'var(--purple-text)', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>▶ {i ? 'Then' : 'Watch the lesson first'}{all.length > 1 ? ` · Part ${i + 1} of ${all.length}` : ''} · about {l.minutes} minutes</span>
-                <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>{l.title}</span>
-                <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>{l.blurb}</span>
-              </Link>
-            ))}
+            <LearningPath cert={cert} chapter={chapter} progress={progress} labs={labs} labProgress={labProgress} />
             <PreTest chapter={chapter} goToSection={goToSection} />
             <CoverageMap chapter={chapter} goToSection={goToSection} collapsible />
           </>

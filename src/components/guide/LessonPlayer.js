@@ -7,6 +7,7 @@ import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
 import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
 // each chapter's own animation scenes register themselves with LessonAnims when imported
+import '@/components/guide/lessonAnims/teach'
 import '@/components/guide/lessonAnims/np-1-1'
 import '@/components/guide/lessonAnims/np-1-2'
 import '@/components/guide/lessonAnims/np-1-2b'
@@ -579,6 +580,43 @@ function useSavedPosition(key) {
   )
 }
 
+// END-OF-PART CHECK (Phase 213): `lesson.readyCheck` = practice-format questions, each with `rewatch: sceneId`. Shown when
+// the part ends, before "Next part". Nothing is saved; a miss offers a jump straight back to the scene that teaches it.
+function ReadyCheck({ items, chapterTitle, scenes, onRewatch, nextLabel }) {
+  const [res, setRes] = useState(null)
+  const qs = useMemo(() => items.map(q => toAnswerQuestion(q, chapterTitle)), [items, chapterTitle])
+  if (!res) {
+    return (
+      <div style={{ marginBottom: '18px' }}>
+        <div style={{ color: 'var(--purple-text)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px' }}>Before you move on</div>
+        <div style={{ color: 'var(--text-primary)', fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>Ready for {nextLabel || 'the next step'}?</div>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.5, margin: '0 0 12px' }}>{items.length} quick questions on this part. Nothing is saved. If one trips you up, you&apos;ll get a link back to the exact moment that teaches it.</p>
+        <QuestionRunner questions={qs} onDone={setRes} label="Check" finishLabel="See how you did" />
+        <button onClick={() => setRes([])} style={{ ...BTN, marginTop: '10px', border: 'none', color: 'var(--text-secondary)' }}>Skip the check</button>
+      </div>
+    )
+  }
+  if (!res.length) return null
+  const missed = items.filter((_, i) => res[i] && !res[i].correct)
+  const right = items.length - missed.length
+  return (
+    <div role="status" style={{ marginBottom: '18px' }}>
+      <div style={{ color: 'var(--text-primary)', fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>{right} of {items.length}{missed.length ? '' : '. You\'ve got this part.'}</div>
+      {missed.length > 0 ? (
+        <>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.5, margin: '0 0 10px' }}>That&apos;s normal on a first pass. These are worth a second look before {nextLabel || 'you move on'}:</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {missed.map((q, i) => {
+              const si = scenes.findIndex(s => s.id === q.rewatch)
+              return si < 0 ? null : <button key={i} onClick={() => onRewatch(si)} style={{ ...BTN, textAlign: 'left', backgroundColor: 'var(--surface)' }}>▶ Rewatch: {scenes[si].title}</button>
+            })}
+          </div>
+        </>
+      ) : <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.5, margin: 0 }}>Nice work. Take a short break if you need one, then keep going.</p>}
+    </div>
+  )
+}
+
 export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [], nextPart = null }) {
   const scenes = lesson.scenes
   const [sceneIdx, setSceneIdx] = useState(0)
@@ -707,6 +745,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); return }
     setPhase('done'); setPlaying(false)
     try { localStorage.removeItem(posKey) } catch {}
+    markPartDone()
+  }
+  function markPartDone() {
+    try { localStorage.setItem(`lesson_done:${cert}:${chapter.id}:p${lesson.part || 1}`, '1'); window.dispatchEvent(new Event('lessonprogresschange')) } catch {}
   }
   function advance() {
     if (beat.predict && phase === 'beats') { setPredict({ pick: [], done: false }); setPhase('predict'); setPlaying(false); return }
@@ -897,7 +939,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     if (sfxOn) playSfx(right ? 'chime' : 'tick')
   }
   function afterQuestion() {
-    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); setPhase('beats'); setPlaying(true) } else { setPhase('done'); try { localStorage.removeItem(posKey) } catch {} }
+    if (sceneIdx + 1 < scenes.length) { setSceneIdx(s => s + 1); setBeatIdx(0); setBeatT(0); setPhase('beats'); setPlaying(true) } else { setPhase('done'); try { localStorage.removeItem(posKey) } catch {} markPartDone() }
   }
   function onFrameKey(e) {
     const tag = e.target?.tagName
@@ -940,6 +982,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
+                    {lesson.readyCheck?.length > 0 && <ReadyCheck items={lesson.readyCheck} chapterTitle={chapter.title} scenes={scenes} nextLabel={nextPart ? `Part ${lesson.part + 1}` : 'the chapter quiz'} onRewatch={i => { goScene(i); setPlaying(true) }} />}
                     <div style={{ color: 'var(--text-primary)', fontSize: '25px', fontWeight: 800, marginBottom: '14px' }}>Where to go next</div>
                     <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       {nextPart && <Link href={nextPart.href} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>▶ Next: {nextPart.label}</Link>}

@@ -1,13 +1,102 @@
 // Narrated video lesson for chapter 1.1, PART 2 of 2 (layers 3–7). Same version 2 template as Part 1 (see the header of
 // ch-1-1-lesson.js). Story continues from Part 1: Records (.10) is local; the booking site (203.0.113.50) is on another network.
 
+import { CHAPTER_1_1_MAP } from './ch-1-1-lesson'
+
 const LESSON_1_1B = {
   id: 'np-1-1b',
   version: 2,
   title: 'The OSI Model, Part 2: Across Networks and Back Up the Stack',
   partTitle: 'Across networks and back up the stack',
   blurb: 'IP addresses and routing, the IP header field by field, what changes at every hop, ports and sockets, the TCP header field by field and UDP, the top three layers, one request wrapped and unwrapped, troubleshooting by layer, and TCP/IP.',
-  minutes: 16,
+  minutes: 17,
+  readyCheck: [
+    {
+      "q": "A packet leaves with a time to live of 64 and crosses four routers. What does it read when it arrives?",
+      "options": {
+        "A": "64",
+        "B": "60",
+        "C": "4",
+        "D": "68"
+      },
+      "answer": "B",
+      "explain": {
+        "A": "Every router lowers the time to live by one.",
+        "B": "Right. Four routers, four off: 63, 62, 61, 60.",
+        "C": "Time to live counts down from where it started, not up from zero.",
+        "D": "It only ever goes down."
+      },
+      "rewatch": "layer3"
+    },
+    {
+      "q": "A frame crosses a router on its way to the booking site. What changes?",
+      "options": {
+        "A": "The source and destination IP addresses",
+        "B": "Nothing at all",
+        "C": "The MAC addresses, and the time to live drops by one",
+        "D": "The port numbers"
+      },
+      "answer": "C",
+      "explain": {
+        "A": "The IP addresses stay the same from end to end (unless NAT is involved, which comes later).",
+        "B": "The router builds a brand new frame for the next link.",
+        "C": "Right. New MAC addresses for every link, the same IP addresses end to end, and one less hop on the counter.",
+        "D": "Port numbers live at layer four, and routers leave them alone."
+      },
+      "rewatch": "hop"
+    },
+    {
+      "q": "A live video call needs speed more than perfect delivery. Which transport fits it best?",
+      "options": {
+        "A": "UDP",
+        "B": "TCP",
+        "C": "ARP",
+        "D": "IP"
+      },
+      "answer": "A",
+      "explain": {
+        "A": "Right. UDP has no handshake and no resends, so a lost piece is simply skipped instead of holding up the call.",
+        "B": "TCP would resend lost pieces, and the call would stutter while it waits.",
+        "C": "ARP finds MAC addresses. It doesn't carry data.",
+        "D": "IP is layer three. The choice here is a layer four one."
+      },
+      "rewatch": "layer4"
+    },
+    {
+      "q": "Every website fails to load, but you can ping the website's IP address. Which layer would you check next?",
+      "options": {
+        "A": "Layer one, the cable",
+        "B": "Layer two, the switch",
+        "C": "Layer three, the router",
+        "D": "Layer seven, the name lookup (DNS)"
+      },
+      "answer": "D",
+      "explain": {
+        "A": "The ping works, so the cable is fine.",
+        "B": "The ping crossed the switch, so layer two works too.",
+        "C": "The ping reached the address, so routing works.",
+        "D": "Right. The layers below are proven by the ping. Names failing while addresses work points at DNS."
+      },
+      "rewatch": "troubleshoot"
+    },
+    {
+      "q": "In the TCP/IP model, which layer does a router work at?",
+      "options": {
+        "A": "Network access",
+        "B": "Internet",
+        "C": "Transport",
+        "D": "Application"
+      },
+      "answer": "B",
+      "explain": {
+        "A": "Network access covers OSI layers one and two: switches and cables.",
+        "B": "Right. TCP/IP's internet layer matches OSI layer three, where routers work.",
+        "C": "Transport is ports, TCP, and UDP.",
+        "D": "Application covers OSI layers five to seven."
+      },
+      "rewatch": "tcpip"
+    }
+  ],
   scenes: [
     {
       id: 'title2',
@@ -17,6 +106,16 @@ const LESSON_1_1B = {
       beats: [
         { say: 'Part two of the OSI model. In part one, everything stayed on one local network: bits, frames, MAC addresses, switches, and ARP. Now the request has to leave the building.', cues: { almost: 'part' }, sfx: [['whoosh', '#0']] },
         { say: 'Here\'s the puzzle: MAC addresses only work on the local network. So how does a frame from the front desk ever reach a booking site out on the internet? By the end of this video, you\'ll know, and you\'ll follow one request all the way down the stack and back up.', cues: { puzzle: 'puzzle' } },
+      ],
+    },
+    {
+      id: 'map2',
+      title: 'Your map for this chapter',
+      short: 'The map',
+      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 1 },
+      beats: [
+        { say: 'Here\'s the map again. Part one is behind you, and you\'re here, in part two.', cues: { here: 'here' }, sfx: [['pop', 'here']] },
+        { say: 'In this part, we stay with the same request as it climbs: layer three and routers, layer four and ports, then the top three layers. Then we follow the whole trip, and troubleshoot it layer by layer. If part one still feels shaky, that\'s fine. Every idea from it comes back here, in a new setting.', cues: { items: 'stay' } },
       ],
     },
     {
