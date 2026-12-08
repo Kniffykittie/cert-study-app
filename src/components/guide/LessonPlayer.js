@@ -982,7 +982,6 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
-                    {lesson.readyCheck?.length > 0 && <ReadyCheck items={lesson.readyCheck} chapterTitle={chapter.title} scenes={scenes} nextLabel={nextPart ? `Part ${lesson.part + 1}` : 'the chapter quiz'} onRewatch={i => { goScene(i); setPlaying(true) }} />}
                     <div style={{ color: 'var(--text-primary)', fontSize: '25px', fontWeight: 800, marginBottom: '14px' }}>Where to go next</div>
                     <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       {nextPart && <Link href={nextPart.href} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>▶ Next: {nextPart.label}</Link>}
@@ -1049,7 +1048,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
               <div style={{ position: 'relative', width: theater ? `min(100%, calc((100dvh - 230px) * ${portrait ? '0.8' : '1.7778'}))` : '100%', margin: '0 auto', aspectRatio: portrait ? '4 / 5' : '16 / 9', background: SCREEN_BG, overflow: 'hidden' }}>
                 {(phase === 'done' || showResume || vis.kind !== 'anim') && <div aria-hidden="true" className="lp-anim" style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px, transparent 1px)', backgroundSize: '20px 20px', opacity: 0.45, animation: 'lp-drift 12s linear infinite', pointerEvents: 'none' }} />}
                 {phase === 'done' || showResume ? (
-                  <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowY: 'auto' }}>{phase === 'done' ? doneBlock : resumeBlock}</div>
+                  <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}><div style={{ margin: 'auto 0' }}>{phase === 'done' ? doneBlock : resumeBlock}</div></div>
                 ) : vis.kind === 'anim' ? (
                   <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf, answers }} prev={prevAnim} />
                 ) : null}
@@ -1219,6 +1218,12 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
           <p className="lp-note" style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '10px 0 0' }}>Tip: click the bar to jump. Keys: space = play/pause, ←/→ = 5 seconds, J/L = 10 seconds.{!audio && (!hasSpeech || speechBroken) ? ' Your browser isn’t speaking aloud here, so the lesson plays as captions.' : ''}</p>
         </div>
       </div>
+
+      {phase === 'done' && lesson.readyCheck?.length > 0 && (
+        <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '4px solid var(--accent-purple)', borderRadius: '12px', padding: '16px 20px', marginBottom: '14px' }}>
+          <ReadyCheck items={lesson.readyCheck} chapterTitle={chapter.title} scenes={scenes} nextLabel={nextPart ? `Part ${lesson.part + 1}` : 'the chapter quiz'} onRewatch={i => { goScene(i); setPlaying(true); document.querySelector('[aria-label^="Lesson:"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />
+        </div>
+      )}
 
       <div className="m-pad" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px', marginBottom: '14px' }}>
         <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Chapters in this video</div>

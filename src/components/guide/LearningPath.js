@@ -43,7 +43,7 @@ export default function LearningPath({ cert, chapter, progress, labs, labProgres
       return { state, href: `${base}/lesson${st.part > 1 ? `?part=${st.part}` : ''}`, title: parts.length > 1 ? `Watch Part ${st.part}: ${l.partTitle || l.title}` : `Watch the lesson: ${l.title}`, sub: `Video · about ${l.minutes} min` }
     }
     if (st.kind === 'pages') {
-      const state = maxPage >= st.to || progress?.completed_at ? 'done' : maxPage >= st.from ? 'started' : 'todo'
+      const state = maxPage >= st.to || progress?.completed_at ? 'done' : maxPage > st.from || (st.from > 1 && maxPage === st.from) ? 'started' : 'todo'
       const resume = maxPage >= st.from && maxPage < st.to ? maxPage : st.from
       return { state, href: `${base}?p=${resume}`, title: `Read pages ${st.from}–${st.to}`, sub: `${sectionTitle(st.from)} → ${sectionTitle(st.to)} · each page ends with a quick check` }
     }
