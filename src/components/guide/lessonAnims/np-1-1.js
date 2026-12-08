@@ -1,0 +1,177 @@
+'use client'
+// Chapter 1.1 video scenes added when the lesson was split into two parts (Phase 211):
+// - `header-fields`: a header "up close", built as a table one field at a time, with a second example beside it and the
+//   fields that differ outlined. Data-driven from scene.visual, so later chapters reuse it (802.1Q tag, UDP, IPv6…).
+// - `domains`: collision domains vs broadcast domains on a hub, a switch, and a router.
+import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
+
+const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
+
+// visual: {
+//   caption, total?, totalCue?,
+//   fields: [{ k, label, size?, cue, dim? }]        row + first example value appear on the field's cue
+//   cols:   [{ name, vals: { k: text } }, { name, cue, vals }]   2nd column appears on its cue; differing values are outlined
+//   notes:  [{ cue, text }]                          lines under the table (a common mistake, an exam twist)
+// }
+function HeaderFields({ A, P, scene }) {
+  const v = scene.visual
+  const F = v.fields
+  const C = v.cols || []
+  const n = F.length
+  const W = P ? 540 : 960
+  const top = P ? 150 : 150
+  const rh = P ? Math.min(70, 400 / n) : Math.min(58, 300 / n)
+  const lx = P ? 28 : 52
+  const lw = P ? 190 : 262
+  const has2 = C.length > 1
+  const c2cue = has2 ? C[1].cue : null
+  const c2 = has2 ? A.p(c2cue, 0.5) : 0
+  const colX = P ? [lx + lw + 14, lx + lw + 14] : [lx + lw + 18, lx + lw + 18 + 318]
+  const colW = P ? W - 36 - colX[0] : 280
+  const sz = P ? 19 : 20
+  const bottom = top + n * rh
+  const diff = k => has2 && C[1].vals[k] !== undefined && C[1].vals[k] !== C[0].vals[k]
+  const headO = k => (P && has2 ? (k === 0 ? 1 - c2 : c2) : k === 0 ? 1 : c2)
+  return (
+    <g>
+      <Txt x={lx} y={P ? 60 : 70} s={P ? 24 : 28} w={900} anchor="start">{v.caption}</Txt>
+      {v.total && <Txt x={P ? lx : W - lx} y={P ? 94 : 70} s={sz} w={800} anchor={P ? 'start' : 'end'} fill="var(--text-secondary)" o={v.totalCue ? A.p(v.totalCue, 0.4) : 1}>{v.total}</Txt>}
+      {C.map((c, ci) => (
+        <Txt key={ci} x={colX[ci] + 12} y={top - 18} s={P ? 19 : 19} w={800} anchor="start" fill="var(--purple-text)" o={headO(ci)}>{c.name}</Txt>
+      ))}
+      {F.map((f, i) => {
+        const p = A.p(f.cue, 0.45, 0, backOut)
+        if (p <= 0.001) return null
+        const y = top + i * rh
+        const slide = -36 * (1 - Math.min(1, p))
+        const v0 = String(C[0]?.vals[f.k] ?? '')
+        const v1 = has2 ? String(C[1].vals[f.k] ?? '') : ''
+        const t0 = typed(v0, A.p(f.cue, 0.6, 0.25))
+        const changed = diff(f.k)
+        const dO = changed ? A.p(c2cue, 0.4, 0.5 + i * 0.12) : 0
+        const valY = y + rh / 2 + 6
+        return (
+          <g key={f.k} opacity={Math.min(1, p * 1.4)} transform={`translate(${slide} 0)`}>
+            <rect x={lx - 12} y={y + 4} width={W - 2 * lx + 24} height={rh - 8} rx="10" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
+            <Txt x={lx + 4} y={f.size ? y + rh / 2 - 2 : valY} s={sz} w={800} anchor="start" fill={f.dim ? 'var(--text-secondary)' : 'var(--text-primary)'}>{f.label}</Txt>
+            {f.size && <Txt x={lx + 4} y={y + rh / 2 + 20} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{f.size}</Txt>}
+            <g opacity={P && has2 ? 1 - c2 : 1}>
+              <Txt x={colX[0] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{t0}</Txt>
+            </g>
+            {has2 && c2 > 0 && (
+              <g opacity={P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
+                {changed && <rect x={colX[1]} y={y + 9} width={colW} height={rh - 18} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2.5" opacity={dO} />}
+                <Txt x={colX[1] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{v1}</Txt>
+                {changed && <Txt x={colX[1] + colW - 12} y={valY} s={sz} w={900} anchor="end" fill="var(--warning)" o={dO}>≠</Txt>}
+              </g>
+            )}
+          </g>
+        )
+      })}
+      {(v.notes || []).map((nt, i) => {
+        const nextCue = (v.notes[i + 1] || {}).cue
+        const o = A.p(nt.cue, 0.45) * (nextCue ? 1 - A.p(nextCue, 0.3) : 1)
+        if (o <= 0.001) return null
+        const lines = wrapText(nt.text, P ? 38 : 72)
+        const y0 = bottom + 34
+        return (
+          <g key={i} opacity={o}>
+            {lines.map((l, j) => <Txt key={j} x={W / 2} y={y0 + j * (P ? 27 : 28)} s={sz} w={800} fill={nt.warn ? 'var(--warning)' : 'var(--text-primary)'}>{l}</Txt>)}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+// ---------- collision domains vs broadcast domains ----------
+function Domains({ A, P }) {
+  const b = A.b, t = A.t
+  const L1 = P
+    ? { hub: [270, 300], pcs: [[100, 170], [440, 170], [100, 440], [440, 440]], lbl: 600 }
+    : { hub: [480, 250], pcs: [[260, 150], [700, 150], [260, 360], [700, 360]], lbl: 476 }
+  const L2 = P
+    ? { a: [270, 190], b: [270, 500], r: [270, 345], pa: [[100, 110], [440, 110]], pb: [[100, 585], [440, 585]], lbl: 345 }
+    : { a: [250, 250], b: [710, 250], r: [480, 250], pa: [[110, 150], [110, 360]], pb: [[850, 150], [850, 360]], lbl: 470 }
+  const routerP = b >= 3 ? (b === 3 ? A.p('#3', 0.6, 0, easeInOut) : 1) : 0
+  const devType = b === 0 || (b === 1 && !A.on('sw')) ? 'hub' : 'switch'
+  const collOne = b === 0 ? A.p('coll', 0.5) : b === 1 ? 1 - A.p('sw', 0.4) : 0
+  const perPort = b === 1 ? A.p('each', 0.5) : b === 2 ? 1 : 0
+  const bdom = b === 2 ? A.p('bdom', 0.5) : 0
+  const bc = b === 2 ? A.p('bc', 1.0, 0, easeInOut) : 0
+  const sz = P ? 19 : 20
+  const H = L1.hub
+  const ell = (cx, cy, rx, ry, o, dash, c = 'var(--text-secondary)') => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={tint(c, 10)} fillOpacity="0.5" stroke={c} strokeWidth="2.5" strokeDasharray={dash} opacity={o} />
+  const L1o = 1 - routerP
+  return (
+    <g>
+      {L1o > 0.001 && (
+        <g opacity={L1o}>
+          {collOne > 0 && ell(H[0], H[1], P ? 230 : 330, P ? 220 : 170, collOne, '9 7', 'var(--error)')}
+          {bdom > 0 && ell(H[0], H[1], P ? 238 : 340, P ? 230 : 176, bdom, '3 6', 'var(--accent-blue)')}
+          {L1.pcs.map(([x, y], i) => {
+            const mx = mix(x, H[0], 0.42), my = mix(y, H[1], 0.42)
+            return (
+              <g key={i}>
+                <line x1={x} y1={y} x2={H[0]} y2={H[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.55" />
+                {perPort > 0 && <ellipse cx={mx} cy={my} rx={P ? 70 : 140} ry={P ? 42 : 64} transform={`rotate(${(Math.atan2(H[1] - y, H[0] - x) * 180) / Math.PI} ${mx} ${my})`} fill="none" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="9 7" opacity={Math.min(1, A.p('each', 0.4, i * 0.15)) * (b === 2 ? 0.5 : 1)} />}
+                <Device type="pc" x={x} y={y} s={0.7} />
+              </g>
+            )
+          })}
+          <g opacity={1}>
+            <Device type={devType} x={H[0]} y={H[1]} s={0.9} t={t} reduced={A.reduced} />
+            <Txt x={H[0]} y={H[1] + (P ? 48 : 50)} s={sz} w={800}>{devType === 'hub' ? 'Hub' : 'Switch'}</Txt>
+          </g>
+          {b === 2 && bc > 0 && bc < 1 && L1.pcs.slice(1).map(([x, y], i) => {
+            const pos = along([L1.pcs[0], H, [x, y]], bc)
+            return <circle key={i} cx={pos[0]} cy={pos[1]} r="9" fill="var(--warning)" />
+          })}
+          {b === 0 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Hub: 1 collision domain for everyone" s={sz} o={A.p('coll', 0.45, 0.3)} c="var(--error)" />}
+          {b === 1 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Switch: 1 collision domain per port" s={sz} o={A.p('each', 0.45, 0.6)} c="var(--error)" />}
+          {b === 2 && <Pill x={P ? 270 : 480} y={L1.lbl} text="…but 1 broadcast domain" s={sz} o={A.p('bdom', 0.45, 0.3)} c="var(--accent-blue)" />}
+        </g>
+      )}
+      {routerP > 0.001 && (
+        <g opacity={routerP * (b >= 4 ? 1 - 0.75 * A.p('#4', 0.4) : 1)}>
+          {[['a', 'pa'], ['b', 'pb']].map(([s, ps], gi) => {
+            const S = L2[s]
+            const ctr = P ? [270, gi ? 540 : 150] : [gi ? 780 : 180, 250]
+            const split = b === 3 ? A.p('stops', 0.5) : 1
+            return (
+              <g key={s}>
+                {ell(ctr[0], ctr[1], P ? 250 : 165, P ? 118 : 190, split, '3 6', 'var(--accent-blue)')}
+                <line x1={S[0]} y1={S[1]} x2={L2.r[0]} y2={L2.r[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.55" />
+                {L2[ps].map(([x, y], i) => <g key={i}><line x1={x} y1={y} x2={S[0]} y2={S[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.55" /><Device type="pc" x={x} y={y} s={0.65} /></g>)}
+                <Device type="switch" x={S[0]} y={S[1]} s={0.8} t={t} reduced={A.reduced} />
+              </g>
+            )
+          })}
+          <Device type="router" x={L2.r[0]} y={L2.r[1]} s={0.85} />
+          <Txt x={P ? L2.r[0] + 56 : L2.r[0]} y={P ? L2.r[1] + 8 : L2.r[1] + 52} s={sz} w={800} anchor={P ? 'start' : 'middle'}>Router</Txt>
+          {b === 3 && (() => {
+            const p = A.p('bc2', 0.9, 0, easeInOut)
+            const from = L2.pa[0], sw = L2.a
+            const pos = p < 0.6 ? along([from, sw], p / 0.6) : along([sw, L2.r], (p - 0.6) / 0.4)
+            const stopped = A.on('stops')
+            return !stopped || A.since('stops') < 0.8 ? <circle cx={pos[0]} cy={pos[1]} r="9" fill="var(--warning)" opacity={stopped ? 1 - clamp(A.since('stops') / 0.8) : 1} /> : null
+          })()}
+          <Pill x={P ? 270 : 480} y={P ? 652 : L2.lbl} text="Router: 2 broadcast domains" s={sz} o={b === 3 ? A.p('stops', 0.45, 0.4) : 1} c="var(--accent-blue)" />
+        </g>
+      )}
+      {b >= 4 && (
+        <g opacity={A.p('#4', 0.4)}>
+          <rect x={P ? 24 : 200} y={P ? 236 : 150} width={P ? 492 : 560} height={P ? 200 : 210} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          {[['Hub', 'one collision domain, shared'], ['Switch', 'a collision domain per port'], ['Router', 'a broadcast domain per interface']].map(([d, r], i) => (
+            <g key={d} opacity={A.p('#4', 0.4, 0.3 + i * 0.4)}>
+              <Txt x={P ? 46 : 226} y={(P ? 286 : 200) + i * (P ? 56 : 62)} s={sz} w={900} anchor="start">{d}:</Txt>
+              <Txt x={P ? 136 : 336} y={(P ? 286 : 200) + i * (P ? 56 : 62)} s={sz} w={700} anchor="start">{r}</Txt>
+            </g>
+          ))}
+        </g>
+      )}
+    </g>
+  )
+}
+
+registerAnims({ 'header-fields': HeaderFields, domains: Domains })

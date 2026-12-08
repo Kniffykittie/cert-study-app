@@ -909,12 +909,9 @@ function EncapLane({ A, P }) {
       {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 588 : 575) + i * 26} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (1 - Math.min(1, turn))}>{d.text}</Txt>)}
       {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1)}>{d.text}</Txt>)}
       {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 628 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
-      {turn > 0 && (
-        <g transform={`translate(${P ? 270 : 627} ${P ? 612 : 270}) scale(${turn * (1 + 0.05 * Math.sin(A.t * 5))})`}>
-          <rect x="-110" y="-30" width="220" height="60" rx="30" fill="var(--accent-blue)" />
-          <Txt x={0} y={9} s={26} w={900} fill="var(--on-accent)">Your turn ▶</Txt>
-        </g>
-      )}
+      {turn > 0 && [['lt', 'Letter = data'], ['bx', 'Box = segment'], ['cr', 'Crate = packet'], ['ct', 'Container = frame']].map(([k, text], i) => (
+        <Pill key={k} x={P ? (i % 2 ? 400 : 140) : 627} y={P ? 592 + Math.floor(i / 2) * 44 : 186 + i * 46} text={text} s={P ? 19 : 20} o={Math.min(1, A.p(k, 0.4, 0, backOut))} c="var(--text-primary)" />
+      ))}
     </g>
   )
 }
@@ -1253,8 +1250,9 @@ function RecapMontage({ A, P }) {
     <g>
       {items.map((it, i) => {
         const p = A.p(it.k, 0.45, 0, backOut)
-        if (p <= 0) return null
         const box = P ? { x: 20, y: 22 + i * 214, w: 500, h: 200 } : { x: 40 + i * 300, y: 96, w: 280, h: 350 }
+        // the empty panels are the scene's set: drawn from the first frame, so the cut into the recap never goes blank
+        if (p <= 0) return <rect key={it.k} x={box.x} y={box.y} width={box.w} height={box.h} rx="18" fill="var(--surface)" fillOpacity="0.5" stroke="var(--border)" strokeWidth="1.5" strokeDasharray="8 8" />
         const vc = P ? [box.x + 145, box.y + box.h / 2 - (i === 2 ? 20 : 0)] : [box.x + box.w / 2, box.y + 150]
         const lines = wrapText(it.cap, P ? 16 : 20)
         return (
@@ -2033,8 +2031,9 @@ function IpRoute({ A, P }) {
             <Txt x={tbl.x + 16} y={tbl.tt} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={P ? 1 - dfltO : 1}>Routing table</Txt>
             {P && dfltO > 0 && <Txt x={tbl.x + 16} y={tbl.tt} s={19} w={800} anchor="start" fill="var(--purple-text)" o={dfltO}>Last line = the default route</Txt>}
             {rows.map(([d, h], i) => {
-              const hl = i === 2 ? pick : 0
-              const dim = i < 2 ? 1 - 0.55 * pick : 1
+              const northHl = b === 5 ? A.p('north', 0.35) : 0
+              const hl = i === 2 ? pick * (1 - 0.6 * northHl) : i === 1 ? northHl : 0
+              const dim = i < 2 ? 1 - 0.55 * pick * (i === 1 ? 1 - northHl : 1) : 1
               return (
                 <g key={d} opacity={rowP(i) * dim}>
                   {hl > 0 && <rect x={tbl.x + 8} y={tbl.rows[i] - 23} width={tbl.w - 16} height="32" rx="8" fill={tint('var(--accent-purple)', 30)} stroke="var(--accent-purple)" strokeWidth="2" opacity={hl} />}
@@ -2630,7 +2629,7 @@ function OsiTcpip({ A, P }) {
   const osiHi = b === 0 ? A.p('osi', 0.4) * (1 - A.p('tcpip', 0.3)) : 0
   const l3 = b === 2 ? A.p('pair', 0.4) : b === 3 ? 1 : 0
   const rtrO = b === 2 ? A.p('pair', 0.45, 0, backOut) : b === 3 ? 1 : 0
-  const inetRing = b === 3 ? A.p('#3', 0.4) : 0
+  const inetRing = b === 2 ? A.p('inet2', 0.4) : b === 3 ? 1 : 0
   return (
     <g>
       <Txt x={S.x + S.w / 2} y={S.y0 - 22} s={22} w={900} o={1}>OSI · 7 layers</Txt>
@@ -2654,7 +2653,7 @@ function OsiTcpip({ A, P }) {
       {rtrO > 0 && (
         <g opacity={Math.min(1, rtrO)}>
           <Device type="router" x={P ? 270 : 480} y={P ? 604 : 494} s={0.75} />
-          {b === 2 && <Qmark x={(P ? 270 : 480) + 46} y={(P ? 604 : 494) - 14} s={0.55} o={rtrO} />}
+          {b === 2 && <Qmark x={(P ? 270 : 480) + 46} y={(P ? 604 : 494) - 14} s={0.55} o={rtrO * (1 - A.p('inet2', 0.3))} />}
         </g>
       )}
       {inetRing > 0 && (() => { const y0 = row(3).y, y1 = y0 + S.h; return <rect x={S.tx - 6} y={y0 - 6} width={S.tw + 12} height={y1 - y0 + 12} rx="16" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={inetRing} /> })()}

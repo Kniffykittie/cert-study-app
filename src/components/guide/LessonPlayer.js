@@ -7,6 +7,7 @@ import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
 import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
 // each chapter's own animation scenes register themselves with LessonAnims when imported
+import '@/components/guide/lessonAnims/np-1-1'
 import '@/components/guide/lessonAnims/np-1-2'
 import '@/components/guide/lessonAnims/np-1-2b'
 import useEscapeKey from '@/lib/useEscapeKey'
@@ -578,7 +579,7 @@ function useSavedPosition(key) {
   )
 }
 
-export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [] }) {
+export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [], nextPart = null }) {
   const scenes = lesson.scenes
   const [sceneIdx, setSceneIdx] = useState(0)
   const [beatIdx, setBeatIdx] = useState(0)
@@ -615,7 +616,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const preloadRef = useRef(null)
   const pausedRef = useRef(null)
   const seekRef = useRef(null)
-  const posKey = `lesson_pos:${cert}:${chapter.id}`
+  const posKey = `lesson_pos:${cert}:${chapter.id}${lesson.part > 1 ? `:p${lesson.part}` : ''}`
   const savedPos = useSavedPosition(posKey)
 
   const scene = scenes[sceneIdx]
@@ -941,7 +942,8 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
                     <div style={{ color: 'var(--text-primary)', fontSize: '25px', fontWeight: 800, marginBottom: '14px' }}>Where to go next</div>
                     <div className="m-col" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <Link href={`/study-hub/guide/${cert}/${slug}`} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Read the chapter</Link>
+                      {nextPart && <Link href={nextPart.href} style={{ ...PRIMARY, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>▶ Next: {nextPart.label}</Link>}
+                      <Link href={`/study-hub/guide/${cert}/${slug}`} style={{ ...(nextPart ? BTN : PRIMARY), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', ...(nextPart ? { backgroundColor: 'var(--surface)' } : {}) }}>Read the chapter</Link>
                       <Link href={quizHref} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Take the chapter quiz</Link>
                       {firstLab && <Link href={firstLab.href} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Start Lab {firstLab.number}</Link>}
                     </div>
