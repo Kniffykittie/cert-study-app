@@ -456,7 +456,7 @@ const LESSON_1_2 = {
           cues: { dns: 'dns', sec: 'seconds', cache: 'cached', lower: 'lower' },
         },
         {
-          say: 'Here\'s a handy trick. A ping reply comes back with a TTL of one hundred eighteen.',
+          say: 'Here\'s a handy trick. A ping reply comes back with a TTL of one hundred eighteen. Replies usually start at sixty-four, one twenty-eight, or two fifty-five, so this one probably started at one twenty-eight, and crossed about ten routers. It\'s a clue, not proof, because the starting value can be changed.',
           cues: { ping: 'ping', n118: 'eighteen' },
           predict: { id: 'ttl-118', q: 'A ping reply shows TTL=118. Replies usually start at 64, 128, or 255. About how many routers did it cross?', options: ['8', '10', '118', '128'], answer: 1, reveal: 'About ten. 118 is just under 128, so it probably started at 128 (often a Windows machine), and 128 − 118 = 10. It\'s a clue, not proof: the starting value can be changed.' },
         },
@@ -482,7 +482,7 @@ const LESSON_1_2 = {
           sfx: [['click', 'fw'], ['click', 'ips'], ['click', 'lb'], ['pop', 'srv'], ['chime', 'cdn']],
         },
         {
-          say: 'For any question that asks which device, ask what the scenario needs done. Try it.',
+          say: 'For any question that asks which device, ask what the scenario needs done. A firewall allows or blocks by address and port. An IPS blocks attacks inline, while an IDS only alerts, from a copy. A load balancer shares the load, and a CDN keeps copies near the visitors. Try it on the next exam question you see.',
           cues: { done: 'done', try: 'try' },
           predict: { id: 'final-match', kind: 'match', q: 'Match each box to the job it does.', itemLabel: 'Box', items: ['CDN', 'IPS', 'Load balancer', 'Firewall', 'IDS'], targets: ['Allows or blocks by address and port', 'Blocks attacks it spots inside allowed traffic', 'Shares visitors across servers', 'Serves copies near the visitors', 'Alerts on attacks without touching traffic'], answer: [3, 1, 2, 0, 4], reveal: 'Firewall: allow or block by address and port. IPS: blocks attacks inline. IDS: only alerts, from a copy. Load balancer: shares the load. CDN: copies near the visitors.' },
         },

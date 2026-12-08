@@ -552,6 +552,20 @@ function useSfx() {
   return [on, set]
 }
 
+// In-video "Your turn" pauses are OFF by default (user, 2026-12-08: fewer interactive questions); a learner can turn them
+// back on in the settings menu. The narration answers each question in the next line either way.
+const PAUSES_KEY = 'lesson_pauses'
+function readPauses() { try { return localStorage.getItem(PAUSES_KEY) === 'on' } catch { return false } }
+function usePauses() {
+  const on = useSyncExternalStore(
+    cb => { window.addEventListener('pauseschange', cb); window.addEventListener('storage', cb); return () => { window.removeEventListener('pauseschange', cb); window.removeEventListener('storage', cb) } },
+    readPauses,
+    () => false,
+  )
+  const set = v => { try { localStorage.setItem(PAUSES_KEY, v ? 'on' : 'off') } catch {} window.dispatchEvent(new Event('pauseschange')) }
+  return [on, set]
+}
+
 const CC_KEY = 'lesson_cc'
 function readCc() { try { return localStorage.getItem(CC_KEY) !== 'off' } catch { return true } }
 function useCc() {
@@ -650,6 +664,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const audio = lesson.audio || null
   const [narrator, setNarrator] = useNarrator(audio)
   const [sfxOn, setSfxOn] = useSfx()
+  const [pausesOn, setPausesOn] = usePauses()
   const audioRef = useRef(null)
   const preloadRef = useRef(null)
   const pausedRef = useRef(null)
@@ -751,7 +766,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     try { localStorage.setItem(`lesson_done:${cert}:${chapter.id}:p${lesson.part || 1}`, '1'); window.dispatchEvent(new Event('lessonprogresschange')) } catch {}
   }
   function advance() {
-    if (beat.predict && phase === 'beats') { setPredict({ pick: [], done: false }); setPhase('predict'); setPlaying(false); return }
+    if (beat.predict && phase === 'beats' && pausesOn) { setPredict({ pick: [], done: false }); setPhase('predict'); setPlaying(false); return }
     if (beat.tryit) { setPhase('tryit'); setPlaying(false); return }
     nextBeat()
   }
@@ -1206,6 +1221,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 </select>
               </label>
               <button onClick={() => setSfxOn(!sfxOn)} aria-pressed={sfxOn} style={BTN}>{sfxOn ? '✨ Sound effects on' : '✨ Sound effects off'}</button>
+              <button onClick={() => setPausesOn(!pausesOn)} aria-pressed={pausesOn} style={BTN}>{pausesOn ? '⚡ Pause for questions: on' : '⚡ Pause for questions: off'}</button>
               {speaking && englishVoices.length > 1 && (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '14px', minWidth: 0 }}>Voice
                   <select value={voiceName} onChange={e => setVoiceName(e.target.value)} style={{ ...FIELD, width: '200px' }}>

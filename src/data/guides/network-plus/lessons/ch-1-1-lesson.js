@@ -520,7 +520,7 @@ const LESSON_1_1 = {
           sfx: [['thud', 'stops']],
         },
         {
-          say: 'So here\'s the rule of thumb. Collision domains: one per switch port. Broadcast domains: one per side of a router. Now you try it.',
+          say: 'So here\'s the rule of thumb. Collision domains: one per switch port. Broadcast domains: one per side of a router. So a switch with four PCs and a link to a router has five collision domains, because the router link uses a port too, and just one broadcast domain.',
           cues: { rule: 'rule' },
           predict: { id: 'domains-count', q: 'A switch has four PCs plugged in, plus one link to a router. How many collision domains does the switch have, and how many broadcast domains?', options: ['5 collision, 1 broadcast', '1 collision, 1 broadcast', '4 collision, 4 broadcast', '5 collision, 5 broadcast'], answer: 0, reveal: 'Five collision domains: one per switch port, and the router link uses a port too. One broadcast domain: the switch passes broadcasts everywhere, and only the router stops them.' },
         },
