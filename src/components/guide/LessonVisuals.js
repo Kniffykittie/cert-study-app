@@ -155,7 +155,7 @@ export function BeatCard({ card, hrefFor, big }) {
     <>
       <span aria-hidden="true" style={{ fontSize: '22px', flex: '0 0 auto' }}>{s.icon}</span>
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', color: s.c === 'var(--accent-purple)' ? 'var(--purple-text)' : s.c, fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px' }}>{card.label || s.label}</span>
+        <span style={{ display: 'block', color: s.c === 'var(--accent-purple)' ? 'var(--purple-text)' : s.c, fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px', paddingRight: big ? '64px' : 0 }}>{card.label || s.label}</span>
         {card.type === 'term'
           ? <span style={{ display: 'block' }}><span style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 900 }}>{card.term}</span>{card.text && <span style={{ color: 'var(--text-secondary)', fontSize: '16px' }}> — {card.text}</span>}</span>
           : <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: card.type === 'ask' || big ? '19px' : '16px', fontWeight: card.type === 'ask' ? 800 : 600, lineHeight: 1.4 }}>{card.text}</span>}

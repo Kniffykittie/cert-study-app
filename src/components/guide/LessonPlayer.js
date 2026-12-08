@@ -918,7 +918,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   }
   const cardFor = card => {
     if (card.type === 'page' && !card.label && card.page) return { ...card, label: `Chapter ${chapter.id} · Page ${pageOf(card.page)}` }
-    if (card.type === 'lab' && card.lab && !card.label) { const l = labOf(card.lab); return l ? { ...card, label: `Lab ${l.number}: ${l.title}` } : card }
+    if (card.type === 'lab' && card.lab && !card.label) { const l = labOf(card.lab); return l ? { ...card, label: `Lab ${l.number}: ${String(l.title).split(':')[0]}` } : card }
     return card
   }
   const englishVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang))
@@ -1010,7 +1010,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
                   // pin.at 'top' | 'bottom' puts the card in the empty band so it doesn't cover what it talks about
-                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: beat.pin.at === 'top' ? 'flex-start' : beat.pin.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: '4% 6%', background: beat.pin.at ? `linear-gradient(to ${beat.pin.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 92%, transparent) 0%, color-mix(in srgb, var(--background) 80%, transparent) 45%, transparent 75%)` : 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
+                  <div key={`pin-${beatKey}`} className="lp-anim" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: beat.pin.at === 'top' ? 'flex-start' : beat.pin.at === 'bottom' ? 'flex-end' : 'center', justifyContent: 'center', padding: '4% 6%', background: beat.pin.at ? `linear-gradient(to ${beat.pin.at === 'top' ? 'bottom' : 'top'}, color-mix(in srgb, var(--background) 94%, transparent) 0%, color-mix(in srgb, var(--background) 90%, transparent) 45%, color-mix(in srgb, var(--background) 55%, transparent) 100%)` : 'color-mix(in srgb, var(--background) 82%, transparent)', animation: 'lp-in 0.35s ease-out', zIndex: 4 }}>
                     <div className="lp-anim" style={{ width: 'min(600px, 100%)', animation: 'lp-card 0.55s cubic-bezier(.2,.8,.2,1)', position: 'relative' }}>
                       <BeatCard card={cardFor(pinCard(beat))} hrefFor={cardHref} big />
                       <button onClick={() => advanceRef.current()} aria-label="Skip this card" style={{ ...BTN, minHeight: '32px', padding: '4px 12px', fontSize: '13px', backgroundColor: 'var(--surface)', position: 'absolute', top: '8px', right: '8px' }}>Skip ▸</button>

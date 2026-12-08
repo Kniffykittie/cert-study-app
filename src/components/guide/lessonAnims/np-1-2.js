@@ -140,7 +140,7 @@ function PathScene({ A, P, final }) {
       <rect x={B.x} y={B.y} width={B.w} height={B.h} rx="18" fill={closedO > 0.01 ? `color-mix(in srgb, var(--surface) ${Math.round(100 * closedO)}%, transparent)` : 'none'} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray={open > 0.5 ? '10 8' : undefined} />
       {closedO > 0.01 && <g opacity={closedO}><Txt x={B.x + B.w / 2} y={B.y + B.h / 2 - 4} s={P ? 26 : 30} w={900}>Brightwater</Txt><Txt x={B.x + B.w / 2} y={B.y + B.h / 2 + (P ? 30 : 34)} s={P ? 24 : 26} w={700} fill="var(--text-secondary)">booking site</Txt></g>}
       <Txt x={L.boxLbl[0]} y={L.boxLbl[1]} s={P ? 19 : 20} w={800} anchor={L.boxLbl[2]} fill="var(--text-secondary)" o={open}>Brightwater booking site</Txt>
-      {(() => { const e = P ? [L.FW[0], B.y] : [B.x, L.NET[1]]; return <line x1={L.NET[0]} y1={L.NET[1]} x2={open > 0.5 ? L.FW[0] : e[0]} y2={open > 0.5 ? L.FW[1] : e[1]} stroke="var(--text-secondary)" strokeWidth="4" strokeOpacity="0.55" /> })()}
+      {(() => { const e = P ? [L.FW[0], B.y] : [B.x, L.NET[1]]; return <line x1={P ? L.NET[0] - 34 : L.NET[0]} y1={P ? L.NET[1] + 16 : L.NET[1]} x2={open > 0.5 ? L.FW[0] : e[0]} y2={open > 0.5 ? L.FW[1] : e[1]} stroke="var(--text-secondary)" strokeWidth="4" strokeOpacity="0.55" /> })()}
       <g opacity={open}>
         {seg('FW', 'IPS')}{seg('IPS', 'LB')}{seg('LB', 'W1')}{seg('LB', 'W2')}
         <Firewall x={L.FW[0]} y={L.FW[1]} label="" />
@@ -155,7 +155,7 @@ function PathScene({ A, P, final }) {
       {lbl('LB', 'Load balancer', L.side, 26, 38)}
       {lbl('W1', 'Web 1', 'below', 26, 20)}
       {lbl('W2', 'Web 2', 'below', 26, 20)}
-      {lbRp > 0 && <Txt x={P ? L.LB[0] - 48 : L.LB[0]} y={P ? L.LB[1] + 30 : L.LB[1] + 74} s={P ? 19 : 19} w={700} anchor={P ? 'end' : 'middle'} fill="var(--purple-text)" o={lbRp}>+ reverse proxy</Txt>}
+      {lbRp > 0 && <Txt x={P ? L.LB[0] - 48 : L.LB[0]} y={P ? L.LB[1] - 24 : L.LB[1] + 74} s={P ? 19 : 19} w={700} anchor={P ? 'end' : 'middle'} fill="var(--purple-text)" o={lbRp}>+ reverse proxy</Txt>}
       {['FW', 'IPS', 'LB', 'W1', 'W2'].map(k => qOf(k) > 0.001 && <Qmark key={k} x={P && k[0] !== 'W' ? L[k][0] - 62 : L[k][0]} y={P && k[0] !== 'W' ? L[k][1] : L[k][1] - (k[0] === 'W' ? 52 : 48)} s={(0.8 + 0.25 * qPulse) * Math.min(1, qOf(k))} o={qOf(k) * open} />)}
       {jobs.map(j => {
         const [x, y, anchor] = L.job[j.k]
@@ -183,7 +183,7 @@ function Title12({ A, P, scene }) {
   const icons = [['pc'], ['cloud'], ['fw'], ['stop'], ['fork'], ['server'], ['globe']]
   const n = icons.length
   const x0 = P ? 60 : 130, x1 = P ? 480 : 830
-  const subLines = wrapText(v.sub || '', P ? 30 : 48)
+  const subLines = wrapText(v.sub || '', P ? 30 : 56)
   return (
     <g>
       {icons.map(([k], i) => {
@@ -207,9 +207,9 @@ function Title12({ A, P, scene }) {
 
 const JOBS = [
   { n: 'Appliances', g: 'vm', cue: 'app', b: 0 }, { n: 'Routers & switches', g: 'router', cue: 'rs', b: 0 },
-  { n: 'Firewalls', g: 'fw', cue: 'fw', b: 1 }, { n: 'IDS and IPS', g: 'eye', cue: 'ids', b: 1 }, { n: 'Load balancers', g: 'fork', cue: 'lb', b: 1 }, { n: 'Proxies', g: 'swap', cue: 'px', b: 1 },
-  { n: 'NAS and SAN', g: 'disks', cue: 'st', b: 2 }, { n: 'Wi-Fi', g: 'wifi', cue: 'wifi', b: 2 }, { n: 'CDNs', g: 'globe', cue: 'cdn', b: 2 }, { n: 'VPNs', g: 'lock', cue: 'vpn', b: 2 },
-  { n: 'QoS', g: 'queue', cue: 'qos', b: 3 }, { n: 'Two TTLs', g: 'ttl', cue: 'ttl', b: 3 },
+  { n: 'Firewalls', g: 'fw', cue: 'fw', b: 0 }, { n: 'IDS and IPS', g: 'eye', cue: 'ids', b: 0 }, { n: 'Load balancers', g: 'fork', cue: 'lb', b: 0 }, { n: 'Proxies', g: 'swap', cue: 'px', b: 0 },
+  { n: 'NAS and SAN', g: 'disks', cue: 'st', b: 1 }, { n: 'Wi-Fi', g: 'wifi', cue: 'wifi', b: 1 }, { n: 'CDNs', g: 'globe', cue: 'cdn', b: 1 }, { n: 'VPNs', g: 'lock', cue: 'vpn', b: 1 },
+  { n: 'QoS', g: 'queue', cue: 'qos', b: 1 }, { n: 'Two TTLs', g: 'ttl', cue: 'ttl', b: 1 },
 ]
 function JobMap({ A, P }) {
   const cols = P ? 3 : 4
@@ -263,7 +263,7 @@ function PhysVirt({ A, P }) {
   const apps = ['Mail', 'Files', 'Web', 'Database']
   const R = L.rack, Hs = L.host
   const rackSlot = i => ({ x: R.x + 14, y: R.y + 20 + i * ((R.h - 30) / 4), w: R.w - 28, h: (R.h - 30) / 4 - 8 })
-  const vmY = i => Hs.y + 16 + i * 50
+  const vmY = i => Hs.y + 12 + i * (P ? 44 : 50)
   const tags = b >= 3 ? (b === 3 ? 0 : A.p('#4', 0.8, 0, easeInOut)) : 0
   const tagO = b === 3 ? A.p('clinic', 0.4) : b > 3 ? 1 : 0
   const tag2O = b === 3 ? A.p('site', 0.4) : b > 3 ? 1 : 0
@@ -302,8 +302,8 @@ function PhysVirt({ A, P }) {
             const o = isFw ? (b === 2 ? A.p('vm', 0.4, 0, backOut) : 1) : (b === 2 ? A.p('virt', 0.4, 0.2 + i * 0.15) : 1)
             return (
               <g key={v} opacity={Math.min(1, o)}>
-                <rect x={Hs.x + 16} y={vmY(i)} width={Hs.w - 32} height="40" rx="6" fill={isFw ? 'var(--surface)' : 'none'} stroke={isFw ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={isFw ? 2.5 : 1.5} strokeDasharray="6 4" />
-                <Txt x={Hs.x + Hs.w / 2} y={vmY(i) + 27} s={19} w={isFw ? 900 : 700} fill={isFw ? 'var(--text-primary)' : 'var(--text-secondary)'}>{v}</Txt>
+                <rect x={Hs.x + 16} y={vmY(i)} width={Hs.w - 32} height={P ? 36 : 40} rx="6" fill={isFw ? 'var(--surface)' : 'none'} stroke={isFw ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={isFw ? 2.5 : 1.5} strokeDasharray="6 4" />
+                <Txt x={Hs.x + Hs.w / 2} y={vmY(i) + (P ? 25 : 27)} s={19} w={isFw ? 900 : 700} fill={isFw ? 'var(--text-primary)' : 'var(--text-secondary)'}>{v}</Txt>
               </g>
             )
           })}
@@ -361,7 +361,7 @@ function HomeRouter({ A, P }) {
       {netO > 0 && (
         <g opacity={netO}>
           <ellipse cx={L.net1.cx} cy={L.net1.cy} rx={L.net1.rx} ry={L.net1.ry} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 8" opacity={swO} />
-          <Txt x={L.net1.cx} y={L.net1.cy + L.net1.ry - (P ? 12 : 16)} s={P ? 19 : 20} w={700} fill="var(--text-secondary)" o={swO}>Network 1</Txt>
+          <Txt x={P ? 66 : L.net1.cx} y={P ? 252 : L.net1.cy + L.net1.ry - 16} s={P ? 19 : 20} w={700} anchor={P ? 'start' : 'middle'} fill="var(--text-secondary)" o={swO}>Network 1</Txt>
           {L.pcs.map(([x, y], i) => <g key={i}><line x1={x} y1={y} x2={L.sw[0]} y2={L.sw[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity={0.55 * swO} /><Device type="pc" x={x} y={y} s={0.75} o={swO} /></g>)}
           <Device type="switch" x={L.sw[0]} y={L.sw[1]} t={t} reduced={A.reduced} o={swO} glow={b === 0 ? bump(A.since('within'), 1.2) : 0} />
           <Pill x={L.macP[0]} y={L.macP[1]} text="Switch: MAC addresses" s={P ? 19 : 20} o={b === 0 ? A.p('mac', 0.4) : 1} c="var(--text-primary)" />
@@ -396,6 +396,7 @@ function HomeRouter({ A, P }) {
         return (
           <g key={pt.k} opacity={Math.min(1, pop * 1.5)}>
             {sep > 0 && <rect x={tx - (P ? 70 : 76)} y={ty - 52} width={P ? 140 : 152} height="140" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" opacity={sep} />}
+            {b === 3 && <line x1={H[0]} y1={H[1] + 26} x2={x} y2={y - 40} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 7" opacity={0.6 * (1 - A.p('#4', 0.4))} />}
             <g transform={`translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`}>{pt.draw(x, y)}</g>
             <Txt x={x} y={y + 64} s={P ? 19 : 20} w={800}>{pt.name}</Txt>
           </g>
@@ -424,13 +425,13 @@ function FwRules({ A, P }) {
   const impO = b === 4 ? A.p('inv', 0.45, 0, backOut) : b > 4 ? 1 : 0
   // which rule row is lit (scanning top-down) for each packet
   const scan = (cue, upto, d = 0.28) => { const s = A.since(cue); if (!(s >= 0)) return -1; return Math.min(upto, Math.floor(s / d)) }
-  let lit = -1, litBad = false, litOk = false
+  let lit = -1, litBad = false, litOk = false, scanning = -1, noMatch = 0
   if (b === 1 && A.on('r1')) { lit = 0; litOk = A.on('ok') }
-  if (b === 2 && A.on('p445')) { lit = scan('p445', 2, 0.35); litBad = lit === 2 && A.on('r3') }
-  if (b === 3 && A.on('none')) lit = scan('none', 3, 0.3) === 3 ? -1 : scan('none', 3, 0.3)
-  if (b === 4 && A.on('imp')) { lit = 3; litBad = true }
+  if (b === 2 && A.on('p445')) { const s = scan('p445', 2, 0.35); if (s === 2 && A.on('r3')) { lit = 2; litBad = true } else scanning = s; noMatch = Math.min(s, 2) }
+  if (b === 3 && A.on('none')) { const s = scan('none', 3, 0.35); scanning = s < 3 ? s : -1; noMatch = Math.min(s, 3) }
+  if (b === 4) { noMatch = 3; if (A.on('imp')) { lit = 3; litBad = true } else scanning = 3 }
   // packets
-  const fwIn = [L.fw[0] - (P ? 64 : 74), L.fw[1]]
+  const fwIn = [L.fw[0] - (P ? 80 : 96), L.fw[1]]
   const inPath = (cue, delay = 0) => along([L.net, fwIn], A.p(cue, 0.9, delay, easeInOut))
   let pkt = null
   if (b === 1) {
@@ -439,7 +440,7 @@ function FwRules({ A, P }) {
   }
   if (b === 2) pkt = { pos: inPath('pkt2'), t: 'TCP 445', o: A.p('pkt2', 0.3) * (A.on('deny') ? 1 - A.p('deny', 0.5, 0.4) : 1), bad: A.on('deny'), sh: shake(A.since('deny')) }
   if (b === 3) pkt = { pos: inPath('pkt3'), t: 'TCP 3389', o: A.p('pkt3', 0.3), q: A.on('none', 1.2) }
-  if (b === 4) pkt = { pos: fwIn, t: 'TCP 3389', o: 1 - A.p('drop', 0.5, 0.3), bad: A.on('drop'), sh: shake(A.since('drop')) }
+  if (b === 4) pkt = { pos: A.on('imp') ? along([fwIn, [fwIn[0], fwIn[1] + (P ? 0 : 0)]], 1) : fwIn, t: 'TCP 3389', o: 1 - A.p('drop', 0.5, 0.3), bad: A.on('drop'), sh: shake(A.since('drop')) }
   // stateful / stateless (beat 5)
   const st = b === 5
   const stO = st ? A.p('st', 0.4) : 0
@@ -447,7 +448,7 @@ function FwRules({ A, P }) {
   const outPos = st ? along([L.pc, L.fw, L.net], A.p('st', 1.2, 0.3, easeInOut)) : null
   const repPos = st ? along([L.net, L.fw, L.pc], A.p('rep', 1.1, -0.4, easeInOut)) : null
   const rep2 = st ? along([L.net, [L.fw[0] - (P ? 64 : 74), L.fw[1]]], A.p('alone', 0.8, -0.6, easeInOut)) : null
-  const devO = b === 6 ? 1 - A.p('#6', 0.4) * 0.9 : 1
+  const devO = 1
   const fwGlow = b === 0 ? bump(A.since('edge'), 1.2) : 0
   const cards = [
     { k: 'ngfw', t: 'Next-generation firewall', s: 'Knows the app and the user' },
@@ -476,13 +477,15 @@ function FwRules({ A, P }) {
             const on = lit === i
             const bad = on && (litBad || (r.imp && b >= 4))
             const good = on && litOk
+            const sc = scanning === i && !on
+            const miss = !on && !r.imp && i < noMatch && (b === 2 || b === 3 || b === 4)
             return (
               <g key={r.n} opacity={Math.min(1, o)}>
-                <rect x={T.x} y={y - T.rh / 2 - 4} width={T.w} height={T.rh - 6} rx="8" fill={on ? tint(bad ? 'var(--error)' : 'var(--accent-blue)', 30) : 'var(--surface)'} stroke={on ? (bad ? 'var(--error)' : 'var(--text-primary)') : 'var(--border)'} strokeWidth={on ? 2.5 : 1.5} strokeDasharray={r.imp ? '7 5' : undefined} />
+                <rect x={T.x} y={y - T.rh / 2 - 4} width={T.w} height={T.rh - 6} rx="8" fill={on ? tint(bad ? 'var(--error)' : 'var(--accent-blue)', 30) : 'var(--surface)'} stroke={on ? (bad ? 'var(--error)' : 'var(--text-primary)') : sc ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={on || sc ? 2.5 : 1.5} strokeDasharray={r.imp || sc ? '7 5' : undefined} opacity={miss ? 0.55 : 1} />
                 {!good && !bad && <Txt x={L.cols[0]} y={y + 4} s={P ? 19 : 20} w={900} anchor="middle">{r.n}</Txt>}
                 <Txt x={L.cols[1]} y={y + 4} s={P ? 19 : 20} w={800} anchor="start">{r.act}</Txt>
                 <Txt x={L.cols[2]} y={y + 4} s={P ? 19 : 20} w={700} anchor="start" mono={!r.imp}>{r.port}</Txt>
-                <Txt x={L.cols[3]} y={y + 4} s={P ? 19 : 20} w={700} anchor="start" fill="var(--text-secondary)">{r.to}</Txt>
+                <Txt x={L.cols[3]} y={y + 4} s={P ? 19 : 20} w={700} anchor="start" fill="var(--text-secondary)">{miss && b === 3 ? 'no match' : r.to}</Txt>
                 {good && <Check x={L.cols[0]} y={y - 3} o={A.p('ok', 0.3)} s={P ? 1 : 0.85} />}
                 {bad && <Check x={L.cols[0]} y={y - 3} o={1} s={P ? 1 : 0.85} bad />}
                 {r.imp && <Txt x={T.x + T.w / 2} y={y + T.rh / 2 + 18} s={P ? 19 : 19} w={700} fill="var(--purple-text)">the implicit deny</Txt>}
@@ -502,7 +505,7 @@ function FwRules({ A, P }) {
       {st && (
         <g>
           <Pkt x={outPos[0]} y={outPos[1]} t="Request" o={A.p('st', 0.3, 0.3) * (1 - A.p('rem', 0.3, 0.6))} c="var(--accent-blue)" />
-          <Pill x={L.fw[0] + (P ? 150 : 0)} y={P ? L.fw[1] - 6 : L.fw[1] + 70} text={slP > 0.5 ? 'Stateless' : 'Stateful'} s={P ? 19 : 20} o={stO} c="var(--text-primary)" anchor={P ? 'start' : 'middle'} />
+          <Pill x={L.fw[0] + (P ? 110 : 0)} y={P ? L.fw[1] - 6 : L.fw[1] + 70} text={slP > 0.5 ? 'Stateless' : 'Stateful'} s={P ? 19 : 20} o={stO} c="var(--text-primary)" anchor={P ? 'start' : 'middle'} />
           <g opacity={A.p('rem', 0.4) * (1 - slP)}>
             <rect x={P ? 40 : 60} y={P ? 400 : 330} width={P ? 460 : 300} height="78" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
             <Txt x={P ? 60 : 78} y={P ? 432 : 362} s={P ? 19 : 19} w={800} anchor="start" fill="var(--text-secondary)">Remembers</Txt>
@@ -521,17 +524,18 @@ function FwRules({ A, P }) {
           )}
         </g>
       )}
-      {b === 6 && cards.map((c, i) => {
-        const o = A.p(c.k, 0.45, 0, backOut)
-        const x = P ? 40 : 300, w = P ? 460 : 600, y = (P ? 330 : 120) + i * (P ? 100 : 118)
+      {b === 6 && (() => {
+        const ng = Math.min(1, A.p('ngfw', 0.45, 0, backOut)), wf = Math.min(1, A.p('waf', 0.45, 0, backOut)), hs = Math.min(1, A.p('host', 0.45, 0, backOut))
+        const wpos = along([L.fw, L.bk], 0.4)
+        const hpos = P ? [L.pc[0] + 52, L.pc[1] - 30] : [L.pc[0] + 66, L.pc[1]]
         return (
-          <g key={c.k} opacity={Math.min(1, o)} transform={`translate(${24 * (1 - Math.min(1, o))} 0)`}>
-            <rect x={x} y={y} width={w} height={P ? 86 : 96} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-            <Txt x={x + 20} y={y + (P ? 36 : 40)} s={P ? 20 : 22} w={900} anchor="start">{c.t}</Txt>
-            <Txt x={x + 20} y={y + (P ? 66 : 74)} s={P ? 19 : 20} w={600} anchor="start" fill="var(--text-secondary)">{c.s}</Txt>
+          <g>
+            <g opacity={ng}><Chip x={P ? 270 : 205} y={P ? 50 : 160} parts={[{ t: 'App: booking', w: P ? 150 : 158, c: 'var(--warning)' }, { t: 'User: dana', w: P ? 128 : 136, c: 'var(--accent-purple)' }]} /><Txt x={P ? 300 : 205} y={P ? 137 : 126} s={P ? 19 : 19} w={800} anchor={P ? 'start' : 'middle'} fill="var(--text-secondary)">{P ? 'Next-gen firewall' : 'Next-generation: sees the app and user'}</Txt></g>
+            <g opacity={wf}><g transform={`translate(${wpos[0]} ${wpos[1]}) scale(0.62) translate(${-wpos[0]} ${-wpos[1]})`}><Firewall x={wpos[0]} y={wpos[1]} label="" /></g><Pill x={wpos[0] + (P ? -6 : 0)} y={wpos[1] + (P ? 40 : 38)} text="Web app firewall" s={P ? 19 : 19} c="var(--text-primary)" /></g>
+            <g opacity={hs}><g transform={`translate(${hpos[0]} ${hpos[1]}) scale(0.55) translate(${-hpos[0]} ${-hpos[1]})`}><Firewall x={hpos[0]} y={hpos[1]} label="" /></g><Txt x={P ? hpos[0] - 30 : hpos[0] + 26} y={P ? hpos[1] - 26 : hpos[1] + 7} s={P ? 19 : 19} w={800} anchor={P ? 'middle' : 'start'}>Host-based</Txt></g>
           </g>
         )
-      })}
+      })()}
     </g>
   )
 }
