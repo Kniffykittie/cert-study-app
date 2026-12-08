@@ -457,7 +457,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'Here\'s a handy trick. A ping reply comes back with a TTL of one hundred eighteen. Replies usually start at sixty-four, one twenty-eight, or two fifty-five, so this one probably started at one twenty-eight, and crossed about ten routers. It\'s a clue, not proof, because the starting value can be changed.',
-          cues: { ping: 'ping', n118: 'eighteen' },
+          cues: { ping: 'ping', n118: 'eighteen', s64: 'sixty-four', s128: 'twenty-eight', s255: 'fifty-five', prob: 'probably', crossed: 'crossed' },
           predict: { id: 'ttl-118', q: 'A ping reply shows TTL=118. Replies usually start at 64, 128, or 255. About how many routers did it cross?', options: ['8', '10', '118', '128'], answer: 1, reveal: 'About ten. 118 is just under 128, so it probably started at 128 (often a Windows machine), and 128 − 118 = 10. It\'s a clue, not proof: the starting value can be changed.' },
         },
         {

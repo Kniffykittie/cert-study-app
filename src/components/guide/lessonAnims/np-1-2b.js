@@ -675,7 +675,14 @@ function TwoTtls({ A, P }) {
           <rect x={card.x} y={card.y} width={card.w} height={card.h} rx="12" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2" />
           <Txt x={card.x + 20} y={card.y + 44} s={P ? 19 : 20} w={700} anchor="start" mono>{P ? 'Reply from 198.51.100.10:' : 'Reply from 198.51.100.10: time=24ms'}</Txt>
           <Txt x={card.x + 20} y={card.y + 86} s={P ? 22 : 24} w={900} anchor="start" mono o={A.p('n118', 0.3)}>TTL=118</Txt>
-          {b === 5 && <Txt x={card.x + 20} y={card.y + 126} s={sz} w={800} anchor="start" fill="var(--purple-text)">Started at 128? 128 − 118 = about 10 hops</Txt>}
+          {!P && <Txt x={card.x + 268} y={card.y + 86} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={b === 5 ? 1 : A.p('s64', 0.3)}>Usual starts:</Txt>}
+          {[['s64', '64'], ['s128', '128'], ['s255', '255']].map(([k, t], i) => {
+            const o = b === 5 ? 1 : A.p(k, 0.3)
+            const hot = b === 5 || A.on('prob')
+            return <Pill key={k} x={(P ? 250 : card.x + 460) + i * (P ? 82 : 84)} y={card.y + 86} s={P ? 19 : 20} w={P ? 66 : 70} text={t}
+              o={o * (hot && t !== '128' ? 0.4 : 1)} c={hot && t === '128' ? 'var(--accent-blue)' : 'var(--text-secondary)'} fill={hot && t === '128' ? tint('var(--accent-blue)', 22) : 'var(--surface)'} />
+          })}
+          {(b === 5 || A.on('crossed')) && <Txt x={card.x + 20} y={card.y + 126} s={sz} w={800} anchor="start" fill="var(--purple-text)" o={b === 5 ? 1 : A.p('crossed', 0.4)}>{P ? '128 − 118 = about 10 hops' : 'Started at 128? 128 − 118 = about 10 hops'}</Txt>}
         </g>
       )}
     </g>

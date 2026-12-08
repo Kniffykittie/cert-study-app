@@ -2830,11 +2830,14 @@ function Marks({ sc, A, P }) {
   return (
     <g aria-hidden="true" data-marks="1">
       {ms.map((raw, i) => {
+        if (P && raw.p === null) return null
         const m = P && raw.p ? { ...raw, ...raw.p } : raw
         const on = A.on(m.cue, m.delay || 0)
         if (!on) return null
         const p = A.reduced ? 1 : A.p(m.cue, 0.55, m.delay || 0, easeInOut)
-        const o = m.out ? 1 - A.p(m.out, 0.3) : 1
+        // once a newer mark starts drawing, older ones step back so the board doesn't get cluttered
+        const newer = ms.slice(i + 1).some(n => !(P && n.p === null) && A.on(n.cue, n.delay || 0))
+        const o = (m.out ? 1 - A.p(m.out, 0.3) : 1) * (newer ? 0.45 : 1)
         if (o <= 0.001) return null
         const d = markPath(m, i * 1.3 + 0.7)
         const head = m.kind === 'arrow' && p > 0.85 ? (() => {

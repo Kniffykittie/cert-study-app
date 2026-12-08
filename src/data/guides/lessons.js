@@ -6,12 +6,34 @@ import LESSON_NP_1_1B from './network-plus/lessons/ch-1-1b-lesson'
 import AUDIO_NP_1_1B from './network-plus/lessons/ch-1-1b-audio'
 import LESSON_NP_1_2 from './network-plus/lessons/ch-1-2-lesson'
 import AUDIO_NP_1_2 from './network-plus/lessons/ch-1-2-audio'
+import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
+import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
+import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
+
+// Teacher marks found by the stillness check (Phase 215) live in a generated <lesson>-marks.js next to each lesson:
+// { 'sceneId-beatIdx': { cues, marks } }, merged into the beats here so the lesson scripts stay readable.
+function withMarks(lesson, marks) {
+  return {
+    ...lesson,
+    scenes: lesson.scenes.map(sc => ({
+      ...sc,
+      beats: sc.beats.map((b, i) => {
+        const m = marks[`${sc.id}-${i}`]
+        if (!m) return b
+        // cue names are shared by the whole scene, so prefix them with the beat or a later beat's marks would steal the timing
+        const key = k => `b${i}:${k}`
+        const cues = Object.fromEntries(Object.entries(m.cues).map(([k, v]) => [key(k), v]))
+        return { ...b, cues: { ...(b.cues || {}), ...cues }, marks: [...(b.marks || []), ...m.marks.map(mk => ({ ...mk, cue: key(mk.cue), ...(mk.out ? { out: key(mk.out) } : {}) }))] }
+      }),
+    })),
+  }
+}
 
 // A chapter's entry is one lesson, or an array of lessons when the chapter is split into parts (Part 1, Part 2…).
 const LESSONS = {
   'network-plus': {
-    '1.1': [{ ...LESSON_NP_1_1, audio: AUDIO_NP_1_1 }, { ...LESSON_NP_1_1B, audio: AUDIO_NP_1_1B }],
-    '1.2': { ...LESSON_NP_1_2, audio: AUDIO_NP_1_2 },
+    '1.1': [{ ...withMarks(LESSON_NP_1_1, MARKS_NP_1_1), audio: AUDIO_NP_1_1 }, { ...withMarks(LESSON_NP_1_1B, MARKS_NP_1_1B), audio: AUDIO_NP_1_1B }],
+    '1.2': { ...withMarks(LESSON_NP_1_2, MARKS_NP_1_2), audio: AUDIO_NP_1_2 },
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
