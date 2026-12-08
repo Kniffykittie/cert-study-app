@@ -30,7 +30,7 @@ function IdsIps({ A, P }) {
   const L = P
     ? { at: [100, 100], fw: [100, 215], sw: [100, 330], ips: [100, 440], srv: [100, 565], ids: [360, 410], side: 'right', alert: { x: 250, y: 150, w: 262 }, clock: [400, 100], cnt: [300, 572], ipsPill: [150, 482] }
     : { at: [90, 180], fw: [245, 180], sw: [400, 180], ips: [560, 180], srv: [760, 180], ids: [400, 375], side: 'below', alert: { x: 470, y: 330, w: 300 }, clock: [90, 92], cnt: [760, 84], ipsPill: [560, 268] }
-  const cards = b === 5 ? A.p('#5', 0.5) : 0
+  const cards = b === 5 ? A.p('sig', 0.45) : 0
   const pathO = 1 - cards
   const ipsO = b === 3 ? A.p('ips', 0.45, 0, backOut) : b > 3 ? 1 : 0
   const idsO = b === 2 ? A.p('ids', 0.45, 0, backOut) : b > 2 ? 1 : 0
