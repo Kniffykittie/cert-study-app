@@ -1298,7 +1298,7 @@ const MARKS = {
      "w": 40,
      "h": 25
     },
-    "delay": 0.1
+    "delay": 1.3
    },
    {
     "cue": "mt1_2",

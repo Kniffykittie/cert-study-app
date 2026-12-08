@@ -3548,6 +3548,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 - **No new interaction:** no pauses, questions or end-of-video checks added (1.2 still has no ready check). Spoken guesses are rare and rhetorical, answered in the next line: Part 2 has two ("what does it read?" for TTL, "one I want you to think about" for DNS), 1.2 has one (the implicit deny). The rule is now in the ch-1-1-lesson.js TEACHER VOICE header: about three spoken guesses per video, never pauses or clicks for small points.
 - **Stillness after the longer lines:** the new sentences opened 15 quiet stretches in Part 2 (longest 9.6 s) and 4 in 1.2 (7.0 s); 42 more teacher marks (34 + 8) on the new spoken words fill them (generated into the -marks.js files; 7 are desktop-only where the phone layout doesn't show the label). Marks now dim by spoken order (cue time) rather than array order, so a mark added later in the file can't dim a newer one.
 - Videos are now ~15.4 min (Part 2) and ~15.6 min (1.2) of narration.
+- **Verified:** stillscan 0 stretches of 6 s or more in both videos (longest 5.7 s, was 9.6 s / 7.0 s); markverify 95/95 (Part 2) and 79/79 (1.2) marks on visible targets after delaying the 445 circle 1.2 s so the number has faded in; capture lint: no overlaps.
 
 ### Phase 215 — Fixed the still stretches in 1.1 Part 1, 1.1 Part 2 and 1.2
 - **Request (user):** "go ahead and fix the flagged spots" (the stillness check from Phase 214).
