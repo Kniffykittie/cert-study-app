@@ -92,9 +92,9 @@ export function classPlan(cert, chapter, labs = [], part = 1) {
   const rows = []
   for (const st of steps) {
     if (st.kind === 'video') rows.push({ kind: 'video', part: st.part, label: parts.length > 1 ? `Class: video part ${st.part}` : 'Class: this video', sub: parts.length > 1 ? parts[st.part - 1]?.partTitle || '' : '' })
-    else if (st.kind === 'pages') rows.push({ kind: 'pages', from: st.from, to: st.to, label: st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`, sub: 'in the chapter' })
-    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${String(l.title).split(':')[0].trim()}`, sub: 'in Packet Tracer' }) }
-    else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter' })
+    else if (st.kind === 'pages') rows.push({ kind: 'pages', from: st.from, to: st.to, label: st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`, sub: 'in the chapter', desc: [chapter.sections[st.from - 1]?.heading, st.to > st.from ? chapter.sections[st.to - 1]?.heading : null].filter(Boolean).join(' → ') })
+    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) { const [name, ...rest] = String(l.title).split(':'); rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${name.trim()}`, sub: 'in Packet Tracer', desc: rest.join(':').trim() }) } }
+    else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter', desc: 'Covers every page; pass with 80% to finish the chapter' })
   }
   const current = rows.findIndex(r => r.kind === 'video' && r.part === part)
   const nextVid = rows.findIndex((r, i) => i > current && r.kind === 'video')
@@ -102,7 +102,7 @@ export function classPlan(cert, chapter, labs = [], part = 1) {
   const list = chapterList(cert)
   const nc = list.slice(list.findIndex(c => c.id === chapter.id) + 1).find(c => c.ready !== false)
   const next = nextVid >= 0
-    ? { kind: 'next', label: `Next class: video part ${part + 1}`, sub: parts[part]?.partTitle || '' }
-    : nc ? { kind: 'next', label: `Next class: chapter ${nc.id}`, sub: nc.title } : null
+    ? { kind: 'next', label: `Next class: video part ${part + 1}`, sub: parts[part]?.partTitle || '', desc: parts[part]?.partTitle || '' }
+    : nc ? { kind: 'next', label: `Next class: chapter ${nc.id}`, sub: nc.title, desc: nc.title } : null
   return { rows, current, homework, next }
 }

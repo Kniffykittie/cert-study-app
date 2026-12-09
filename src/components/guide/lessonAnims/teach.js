@@ -71,7 +71,7 @@ function ClassPlan({ A, P, scene, ctx }) {
   const W = P ? 540 : 960
   const x0 = P ? 24 : 40, w = W - 2 * x0
   const top = P ? 118 : 116, bottom = P ? 640 : 512
-  const rh = Math.min(P ? (homework ? 74 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
+  const rh = Math.min(P ? (homework ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
   const two = P && rh >= 54
   const sz = P ? 19 : 20
   let prevO = 1
@@ -80,6 +80,18 @@ function ClassPlan({ A, P, scene, ctx }) {
     prevO = o
     return o
   })
+  // the row being talked about: the last one whose cue has been spoken. A thin bar runs along it until the teacher
+  // moves on (to the next row's cue in the same beat, else over 9 s), so the frame keeps moving while a row is explained
+  let active = -1
+  rows.forEach((r, i) => { if (cues[i] && A.on(cues[i])) active = i })
+  let bar = 0
+  if (active >= 0) {
+    const s0 = A.since(cues[active])
+    const nxt = cues.slice(active + 1).find(Boolean)
+    const sN = nxt ? A.since(nxt) : -Infinity
+    const span = Number.isFinite(sN) && sN < 0 ? s0 - sN : 9
+    bar = !Number.isFinite(s0) ? 1 : clamp(s0 / Math.max(1, span))
+  }
   const title = v.title || (homework ? 'Your homework' : 'How this chapter works')
   const sub = v.sub || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
   return (
@@ -96,13 +108,22 @@ function ClassPlan({ A, P, scene, ctx }) {
         const h = rh - (P ? 8 : 8)
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
+        const allDesc = homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
+        const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
+        const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
+        const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))
+        let left = descChars
+        const shown = descLines.map(l => { const t = l.slice(0, Math.max(0, left)); left -= l.length + 1; return t })
+        const labelY = descLines.length ? y + (P ? 24 : 26) : two ? y + h / 2 - 4 : cy + 7
         return (
           <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
-            <Txt x={x0 + 58} y={two ? y + h / 2 - 4 : cy + 7} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
-            {r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
-            {r.sub && !P && !isToday && <Txt x={x0 + w - 18} y={cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{r.sub}</Txt>}
+            <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+              : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
+            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{r.sub}</Txt>}
+            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 14} y={y + h - 7} width={(w - 28) * bar} height="3.5" rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>
         )
