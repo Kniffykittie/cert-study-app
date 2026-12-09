@@ -24,87 +24,6 @@ const MARKS = {
    }
   ]
  },
- "title2-1": {
-  "cues": {
-   "mk1_1": "puzzle",
-   "mk1_2": "internet",
-   "mk1_3": "follow",
-   "mt1_1": "only",
-   "mt1_2": "request"
-  },
-  "marks": [
-   {
-    "cue": "mk1_1",
-    "kind": "circle",
-    "x": 186,
-    "y": 213,
-    "w": 588,
-    "h": 81,
-    "p": {
-     "x": 49,
-     "y": 265,
-     "w": 442,
-     "h": 59
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk1_2",
-    "kind": "underline",
-    "x": 210,
-    "y": 312,
-    "w": 540,
-    "h": 28,
-    "p": {
-     "x": 115,
-     "y": 347,
-     "w": 310,
-     "h": 27
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk1_3",
-    "kind": "underline",
-    "x": 372,
-    "y": 346,
-    "w": 216,
-    "h": 28,
-    "p": null,
-    "delay": 0.1
-   },
-   {
-    "cue": "mt1_1",
-    "kind": "underline",
-    "x": 186,
-    "y": 213,
-    "w": 588,
-    "h": 81,
-    "p": {
-     "x": 49,
-     "y": 265,
-     "w": 442,
-     "h": 59
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mt1_2",
-    "kind": "underline",
-    "x": 210,
-    "y": 312,
-    "w": 540,
-    "h": 28,
-    "p": {
-     "x": 115,
-     "y": 347,
-     "w": 310,
-     "h": 27
-    },
-    "delay": 0.1
-   }
-  ]
- },
  "map2-1": {
   "cues": {
    "mk1_1": "three",
@@ -1837,7 +1756,9 @@ const MARKS = {
  "layer3-7": {
   "cues": {
    "mu7_1": "exceeded",
-   "mu7_2": "forever"
+   "mu7_2": "forever",
+   "mw7_1": "every",
+   "mw7_2": "counter"
   },
   "marks": [
    {
@@ -1858,12 +1779,37 @@ const MARKS = {
     "kind": "note",
     "text": "TTL hits 0 → dropped: no endless loops",
     "x": 480,
-    "y": 505,
+    "y": 146,
     "p": {
      "x": 270,
      "y": 620,
      "s": 19
     },
+    "delay": 0.1
+   },
+   {
+    "cue": "mw7_1",
+    "kind": "circle",
+    "x": 772,
+    "y": 187,
+    "w": 64,
+    "h": 21,
+    "p": {
+     "x": 386,
+     "y": 175,
+     "w": 68,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mw7_2",
+    "kind": "box",
+    "x": 249,
+    "y": 309,
+    "w": 462,
+    "h": 24,
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -2090,6 +2036,27 @@ const MARKS = {
      "anchor": "start",
      "s": 19,
      "text": "…and why a failed ping\nproves little"
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "title2-1": {
+  "cues": {
+   "mw1_1": "follow"
+  },
+  "marks": [
+   {
+    "cue": "mw1_1",
+    "kind": "note",
+    "text": "Today: one request, down the stack and back up",
+    "x": 480,
+    "y": 505,
+    "p": {
+     "x": 270,
+     "y": 600,
+     "s": 19,
+     "text": "Today: one request,\ndown the stack and back up"
     },
     "delay": 0.1
    }

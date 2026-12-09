@@ -10,6 +10,7 @@ const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
 // visual: {
 //   caption, total?, totalCue?,
 //   fields: [{ k, label, size?, cue, dim? }]
+//   cols[1].mark?: [fieldKey]                      optional: only these rows get the ≠ outline (default: every value that differs)
 //   cols[1].valCues?: { fieldKey: cue }            optional: that second-column value fades in on its own cue (not with the column)        row + first example value appear on the field's cue
 //   cols:   [{ name, vals: { k: text } }, { name, cue, vals }]   2nd column appears on its cue; differing values are outlined
 //   notes:  [{ cue, text }]                          lines under the table (a common mistake, an exam twist)
@@ -31,7 +32,7 @@ function HeaderFields({ A, P, scene }) {
   const colW = P ? W - 36 - colX[0] : 280
   const sz = P ? 19 : 20
   const bottom = top + n * rh
-  const diff = k => has2 && C[1].vals[k] !== undefined && C[1].vals[k] !== C[0].vals[k]
+  const diff = k => has2 && (C[1].mark ? C[1].mark.includes(k) : C[1].vals[k] !== undefined && C[1].vals[k] !== C[0].vals[k])
   const headO = k => (P && has2 ? (k === 0 ? 1 - c2 : c2) : k === 0 ? 1 : c2)
   return (
     <g>

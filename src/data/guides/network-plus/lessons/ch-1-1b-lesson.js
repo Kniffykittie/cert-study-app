@@ -102,10 +102,10 @@ const LESSON_1_1B = {
       id: 'title2',
       title: 'Part two: across networks',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1 · Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
+      visual: { kind: 'anim', name: 'title', puzzle: true, kicker: 'Network+ · Chapter 1.1 · Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
       beats: [
         { say: 'Welcome to part two of the OSI model. In part one, everything stayed on one local network: bits, frames, MAC addresses, switches, and ARP. Now the request has to leave the building, and that\'s where it gets interesting.', cues: { almost: 'part' }, sfx: [['whoosh', '#0']] },
-        { say: 'Here\'s the puzzle I want you to carry through this whole video: MAC addresses only work on the local network. So how does the front desk\'s request ever reach a booking site out on the internet? By the end of this video, you\'ll know, and you\'ll follow one request all the way down the stack and back up.', cues: { puzzle: 'puzzle' } },
+        { say: 'Here\'s the puzzle I want you to carry through this whole video: MAC addresses only work on the local network. So how does the front desk\'s request ever reach a booking site out on the internet? By the end of this video, you\'ll know, and you\'ll follow one request all the way down the stack and back up.', cues: { puzzle: 'puzzle', pz: 'puzzle', mac: 'mac', reach: 'reach' } },
       ],
     },
     {
@@ -163,7 +163,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Two oh three isn\'t on the list, so it matches the last line: anything else goes to the internet. That line is called the default route, written zero zero zero zero slash zero. Now a packet for the North clinic. It matches two lines: the North line, and the default, which matches everything. A lot of people think the default wins. It doesn\'t. The router picks the most specific match, the North line, and the default only as a last resort.',
-          cues: { last: 'last', inet: 'internet', dflt: 'default', north: 'north' },
+          cues: { last: 'last', inet: 'internet', dflt: 'default', north: 'north', two: 'two', spec: 'specific' },
           sfx: [['click', 'last'], ['whoosh', 'inet']],
         },
         {
@@ -246,7 +246,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'This is the part people mix up. Your instinct says: put the server\'s MAC address in the frame. The PC can\'t. ARP only works on the local network, and this server isn\'t local. So it addresses the frame to the router instead, while the IP packet inside still says: deliver to the server. To learn the router\'s MAC address, the PC uses ARP, asking for its default gateway.',
-          cues: { cant: 'cant', go: 'router', ip: 'ip' },
+          cues: { cant: 'cant', go: 'router', ip: 'ip', arp: 'arp#2' },
           sfx: [['whoosh', 'go']],
           predict: { id: 'hop-change', q: 'At the router, the frame gets rebuilt for the next hop. What changes?', options: ['The MAC addresses', 'The IP addresses', 'Both of them'], answer: 0, reveal: 'The MAC addresses. A frame only lives for one hop; the IP packet inside keeps the same addresses end to end.' },
         },
@@ -285,7 +285,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Your side picks a temporary port too, called an ephemeral port, a big number like fifty-one thousand, so the reply finds its way back to the right browser tab. Open two tabs to the same site, and each tab gets its own. An IP address plus a port is called a socket. The two sockets, plus the protocol, identify one conversation.',
-          cues: { tmp: 'temporary', big: 'big', reply: 'reply' },
+          cues: { tmp: 'temporary', big: 'big', reply: 'reply', tabs: 'tabs', sock: 'socket', conv: 'conversation' },
           sfx: [['whoosh', 'reply']],
         },
         {
@@ -336,7 +336,7 @@ const LESSON_1_1B = {
         ],
         cols: [
           { name: 'Front desk: SYN', vals: { sp: '51544', dp: '80', seq: '1000', ack: '—', flags: 'SYN', win: '64,240' } },
-          { name: 'Server: SYN-ACK', cue: 'reply', vals: { sp: '80', dp: '51544', seq: '7000', ack: '1001', flags: 'SYN, ACK', win: '65,535' } },
+          { name: 'Server: SYN-ACK', cue: 'reply', mark: ['sp', 'dp', 'ack'], valCues: { sp: 'c2p', dp: 'c2p', ack: 'c2a' }, vals: { sp: '80', dp: '51544', seq: '7000', ack: '1001', flags: 'SYN, ACK', win: '65,535' } },
         ],
         notes: [
           { cue: 'tiny', text: 'UDP header: two ports, a length, a checksum. 8 bytes.' },
@@ -361,7 +361,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Now the server\'s reply, the SYN-ACK. The ports have swapped: from eighty, back to fifty-one thousand five forty-four. And its acknowledgment number, one thousand and one, says: I got your number one thousand, send the next one.',
-          cues: { reply: 'reply' },
+          cues: { reply: 'reply', c2p: 'swapped', c2a: 'acknowledgment' },
           sfx: [['whoosh', 'reply']],
         },
         {
@@ -388,7 +388,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Layer six, presentation, makes sure the data arrives in a form the other side can read: text encoding, image formats like JPEG, compression, and encryption. Your phone compressing a photo before it sends it is presentation at work. And the encryption inside HTTPS counts as a layer six job in the model, even though HTTPS itself is a layer seven protocol.',
-          cues: { l6: 'six', form: 'form', enc: 'encoding', jpg: 'jpeg', zip: 'compression', lock: 'encryption' },
+          cues: { l6: 'six', form: 'form', enc: 'encoding', jpg: 'jpeg', zip: 'compression', lock: 'encryption', https: 'https', job: 'job' },
           sfx: [['pop', 'enc'], ['pop', 'jpg'], ['pop', 'zip'], ['click', 'lock']],
         },
         {
@@ -398,7 +398,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Here\'s a trick that catches a lot of people. Your browser isn\'t at any layer: it\'s a program. Layer seven is the protocol it speaks, like HTTP.',
-          cues: { trick: 'trick' },
+          cues: { trick: 'trick', prog: 'program', http: 'http' },
         },
         {
           say: 'On the exam: encryption, compression, and formats like JPEG are layer six. Layer seven is the protocol, like HTTP or DNS, never the program.',
@@ -508,7 +508,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Here\'s the part people miss. On a longer trip, the devices along the way unwrap too, but only as far as they need. A switch stops at the frame, layer two. A router opens the packet, layer three.',
-          cues: { way: 'way', need: 'need' },
+          cues: { way: 'way', need: 'need', sw: 'switch', rt: 'router' },
         },
         {
           say: 'On the exam: each device decides at the highest layer it understands. A switch reads MAC addresses, a router reads IP addresses, and a firewall, which filters traffic, can read ports too.',

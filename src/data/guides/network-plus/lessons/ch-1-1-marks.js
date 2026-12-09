@@ -602,9 +602,7 @@ const MARKS = {
  "domains-0": {
   "cues": {
    "mk0_1": "collision",
-   "mk0_2": "hub",
-   "mk0_3": "devices",
-   "mk0_4": "same"
+   "mk0_2": "hub"
   },
   "marks": [
    {
@@ -633,36 +631,6 @@ const MARKS = {
      "x": 227,
      "y": 282,
      "w": 86,
-     "h": 36
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk0_3",
-    "kind": "circle",
-    "x": 238,
-    "y": 132,
-    "w": 44,
-    "h": 36,
-    "p": {
-     "x": 78,
-     "y": 152,
-     "w": 44,
-     "h": 36
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk0_4",
-    "kind": "circle",
-    "x": 678,
-    "y": 132,
-    "w": 44,
-    "h": 36,
-    "p": {
-     "x": 418,
-     "y": 152,
-     "w": 44,
      "h": 36
     },
     "delay": 0.1
@@ -742,8 +710,7 @@ const MARKS = {
  "arp-0": {
   "cues": {
    "mk0_1": "mac",
-   "mk0_2": "factory",
-   "mk0_3": "local"
+   "mk0_2": "factory"
   },
   "marks": [
    {
@@ -775,21 +742,6 @@ const MARKS = {
      "h": 23
     },
     "delay": 0.1
-   },
-   {
-    "cue": "mk0_3",
-    "kind": "underline",
-    "x": 210,
-    "y": 193,
-    "w": 384,
-    "h": 24,
-    "p": {
-     "x": 60,
-     "y": 225,
-     "w": 364,
-     "h": 22
-    },
-    "delay": 0.1
    }
   ]
  },
@@ -797,7 +749,7 @@ const MARKS = {
   "cues": {
    "mk6_1": "ip",
    "mk6_2": "local",
-   "mk6_3": "routers"
+   "mw6_1": "network#2"
   },
   "marks": [
    {
@@ -826,17 +778,15 @@ const MARKS = {
     "delay": 0.1
    },
    {
-    "cue": "mk6_3",
-    "kind": "circle",
-    "x": 742,
-    "y": 241,
-    "w": 88,
-    "h": 20,
+    "cue": "mw6_1",
+    "kind": "note",
+    "text": "Another network → ARP for the gateway",
+    "x": 480,
+    "y": 470,
     "p": {
-     "x": 116,
-     "y": 567,
-     "w": 88,
-     "h": 22
+     "x": 270,
+     "y": 632,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -846,7 +796,6 @@ const MARKS = {
   "cues": {
    "mk2_1": "physical",
    "mk2_2": "guessed",
-   "mk2_3": "method",
    "mu2_1": "method#2",
    "mu2_2": "lab"
   },
@@ -878,21 +827,6 @@ const MARKS = {
      "y": 581,
      "w": 18,
      "h": 25
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_3",
-    "kind": "underline",
-    "x": 700,
-    "y": 353,
-    "w": 111,
-    "h": 21,
-    "p": {
-     "x": 28,
-     "y": 439,
-     "w": 111,
-     "h": 22
     },
     "delay": 0.1
    },
@@ -1308,6 +1242,26 @@ const MARKS = {
      "anchor": "start",
      "s": 19,
      "text": "Keep brightwater-1-1.pkt:\nLabs 2 and 3 open it"
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "arp-5": {
+  "cues": {
+   "mw5_1": "arp#2"
+  },
+  "marks": [
+   {
+    "cue": "mw5_1",
+    "kind": "note",
+    "text": "arp -a shows the cache",
+    "x": 190,
+    "y": 486,
+    "p": {
+     "x": 270,
+     "y": 62,
+     "s": 19
     },
     "delay": 0.1
    }

@@ -132,7 +132,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'Businesses buy each of those as a separate box, so each one can be bigger and faster, and be replaced on its own. And one hybrid you\'ll meet in bigger buildings: the layer three switch. It switches inside each department\'s network, and routes between them, all in one box.',
-          cues: { biz: 'businesses', sep: 'separate', bigger: 'bigger', hybrid: 'hybrid', l3: 'layer' },
+          cues: { biz: 'businesses', sep: 'separate', bigger: 'bigger', hybrid: 'hybrid', l3: 'layer', sws: 'switches', rts: 'routes' },
         },
       ],
     },
@@ -175,7 +175,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'Fancier firewalls see more, and today you only need their names and jobs. A next-generation firewall knows which app and which user each packet belongs to, so its rules can allow the booking app and block file-sharing apps, even though both use port four forty-three. A web application firewall guards one website. It reads each request and blocks attacks like SQL injection, where someone types database commands into the booking form. And a host-based firewall runs on a single computer, like the front desk PC, so it still protects that PC on any network, even café Wi-Fi.',
-          cues: { ngfw: 'next-generation', waf: 'web', sql: 'sql', host: 'host-based' },
+          cues: { ngfw: 'next-generation', waf: 'web', sql: 'sql', host: 'host-based', allow: 'allow', blk: 'block', any: 'any' },
           sfx: [['pop', 'ngfw'], ['pop', 'waf'], ['pop', 'host']],
         },
         {
@@ -261,7 +261,11 @@ const LESSON_1_2 = {
           cues: { stay: 'stay', half: 'halfway', pers: 'persistence', sticky: 'sticky' },
         },
         {
-          say: 'On the exam: a load balancer adds capacity and removes the single web server as a point of failure. But the load balancer becomes one itself, so they\'re deployed in pairs.',
+          say: 'But now the load balancer is the one box everything goes through, so it becomes the single point of failure. That\'s why load balancers are deployed in pairs: if one fails, its partner takes over.',
+          cues: { pairs: 'pairs' },
+        },
+        {
+          say: 'On the exam: a load balancer adds capacity and removes the single web server as a point of failure, and load balancers themselves come in pairs.',
           pin: { type: 'exam', at: 'top' },
         },
       ],
@@ -346,7 +350,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'With three access points, Dana could set each one up by hand; those are called autonomous. But a second clinic opens next year, so she adds a wireless LAN controller now. It configures every access point from one place and watches the air. It also picks channels. A channel is one slice of the radio band, and two neighbouring access points on the same channel have to take turns, so the controller gives neighbours different ones. Access points run by a controller are called lightweight. Autonomous and lightweight: that\'s the exam pair.',
-          cues: { wlc: 'controller', conf: 'configures', air: 'air', chan: 'channels', light: 'lightweight' },
+          cues: { wlc: 'controller', conf: 'configures', air: 'air', chan: 'channels', light: 'lightweight', auto: 'autonomous', turns: 'turns', diff: 'different' },
         },
         {
           say: 'Lab six, Exam Room Wi-Fi, has you add an access point in Packet Tracer and prove that it bridges.',
@@ -381,7 +385,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'Don\'t mix a CDN up with a load balancer. A load balancer shares visitors between servers in one place. A CDN copies content to many places, near the visitors.',
-          cues: { mixed: 'mix' },
+          cues: { mixed: 'mix', one: 'one', cdn2: 'cdn#2', many: 'many' },
         },
       ],
     },

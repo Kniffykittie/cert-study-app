@@ -383,6 +383,7 @@ function HomeRouter({ A, P }) {
   ]
   const sep = b === 4 ? A.p('sep', 0.5) : 0
   const big = b === 4 ? A.p('bigger', 0.5, 0, backOut) : 0
+  const merge = b === 4 ? A.p('l3', 0.8, 0, easeInOut) : 0
   const H = L.home
   return (
     <g>
@@ -418,11 +419,12 @@ function HomeRouter({ A, P }) {
       )}
       {b >= 3 && parts.map((pt, i) => {
         const pop = b === 3 ? A.p(pt.k, 0.45, 0, backOut) : 1
+        if (merge > 0 && i <= 1) return null
         const [tx, ty] = L.parts[i]
         const x = mix(H[0], tx, Math.min(1, pop)), y = mix(H[1], ty, Math.min(1, pop))
         const s = 1 + 0.12 * Math.min(1, big)
         return (
-          <g key={pt.k} opacity={Math.min(1, pop * 1.5)}>
+          <g key={pt.k} opacity={Math.min(1, pop * 1.5) * (1 - merge)}>
             {sep > 0 && <rect x={tx - (P ? 70 : 76)} y={ty - 52} width={P ? 140 : 152} height="140" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" opacity={sep} />}
             {b === 3 && <line x1={H[0]} y1={H[1] + 26} x2={x} y2={y - 40} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 7" opacity={0.6 * (1 - A.p('#4', 0.4))} />}
             <g transform={`translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`}>{pt.draw(x, y)}</g>
@@ -430,8 +432,24 @@ function HomeRouter({ A, P }) {
           </g>
         )
       })}
-      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 120 : 160} text="Business: one box per job" s={P ? 20 : 22} o={A.p('sep', 0.4, 0.2)} c="var(--text-primary)" />}
-      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 628 : 506} text="Layer 3 switch = switching + routing" s={P ? 19 : 20} o={A.p('l3', 0.45)} c="var(--text-primary)" />}
+      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 120 : 160} text="Business: one box per job" s={P ? 20 : 22} o={A.p('sep', 0.4, 0.2) * (1 - merge)} c="var(--text-primary)" />}
+      {merge > 0 && (() => {
+        // the router and switch tiles slide together into one box: the layer 3 switch
+        const mx = P ? 270 : 480, my = L.parts[0][1]
+        const rx = mix(L.parts[0][0], mx - 40, merge), sx = mix(L.parts[1][0], mx + 40, merge)
+        const ry = mix(L.parts[0][1], my, merge), sy = mix(L.parts[1][1], my, merge)
+        const tileO = clamp((merge - 0.6) / 0.4)
+        return (
+          <g>
+            <rect x={mx - 120} y={my - 52} width="240" height="140" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" opacity={tileO} />
+            <Device type="router" x={rx} y={ry} s={0.75} />
+            <Device type="switch" x={sx} y={sy} s={0.7} t={t} reduced={A.reduced} />
+            <Txt x={mx} y={my + 64} s={P ? 20 : 21} w={900} o={tileO}>Layer 3 switch</Txt>
+            <Txt x={mx} y={my + (P ? 112 : 104)} s={19} w={700} fill="var(--text-secondary)" o={A.p('sws', 0.35)}>switches inside each network</Txt>
+            <Txt x={mx} y={my + (P ? 140 : 130)} s={19} w={700} fill="var(--text-secondary)" o={A.p('rts', 0.35)}>+ routes between them</Txt>
+          </g>
+        )
+      })()}
     </g>
   )
 }
@@ -554,15 +572,38 @@ function FwRules({ A, P }) {
         </g>
       )}
       {b === 6 && (() => {
-        const ng = Math.min(1, A.p('ngfw', 0.45, 0, backOut)), wf = Math.min(1, A.p('waf', 0.45, 0, backOut)), hs = Math.min(1, A.p('host', 0.45, 0, backOut))
+        // three short scenes that clear before the next: NGFW (same port, two apps), WAF (a SQL injection stopped), host-based
+        const ng = Math.min(1, A.p('ngfw', 0.45, 0, backOut)) * (1 - A.p('waf', 0.4)), wf = Math.min(1, A.p('waf', 0.45, 0, backOut)) * (1 - A.p('host', 0.4)), hs = Math.min(1, A.p('host', 0.45, 0, backOut))
         const wpos = along([L.fw, L.bk], 0.4)
         const hpos = P ? [L.pc[0] + 52, L.pc[1] - 30] : [L.pc[0] + 66, L.pc[1]]
+        const inP = k => along([L.net, fwIn], A.p(k, 0.9, 0.3, easeInOut))
+        const okPos = A.on('allow') ? along([fwIn, L.fw, L.bk], A.p('allow', 0.9, 0, easeInOut)) : inP('ngfw')
+        const badPos = inP('ngfw').map((v, k) => v + (k === 1 ? -48 : 0))
+        const sqlP = A.p('sql', 1.0, 0, easeInOut)
+        const sqlPos = along([L.net, L.fw, along([L.fw, wpos], 0.6)], sqlP)
         return (
           <g>
-            <g opacity={ng}><Chip x={P ? 270 : 205} y={P ? 50 : 160} parts={[{ t: 'App: booking', w: P ? 150 : 158, c: 'var(--warning)' }, { t: 'User: dana', w: P ? 128 : 136, c: 'var(--accent-purple)' }]} /><Txt x={P ? 300 : 205} y={P ? 137 : 126} s={P ? 19 : 19} w={800} anchor={P ? 'start' : 'middle'} fill="var(--text-secondary)">{P ? 'Next-gen firewall' : 'Next-generation: sees the app and user'}</Txt></g>
-            <g opacity={wf}><g transform={`translate(${wpos[0]} ${wpos[1]}) scale(0.62) translate(${-wpos[0]} ${-wpos[1]})`}><Firewall x={wpos[0]} y={wpos[1]} label="" /></g><Pill x={wpos[0] + (P ? -6 : 0)} y={wpos[1] + (P ? 40 : 38)} text="Web app firewall" s={P ? 19 : 19} c="var(--text-primary)" /></g>
-            <Pill x={P ? 270 : 720} y={P ? 430 : 206} text="WAF: blocks SQL injection" s={P ? 19 : 20} o={A.p('sql', 0.4)} c="var(--warning)" />
-            <g opacity={hs}><g transform={`translate(${hpos[0]} ${hpos[1]}) scale(0.55) translate(${-hpos[0]} ${-hpos[1]})`}><Firewall x={hpos[0]} y={hpos[1]} label="" /></g><Txt x={P ? hpos[0] - 30 : hpos[0] + 26} y={P ? hpos[1] - 26 : hpos[1] + 7} s={P ? 19 : 19} w={800} anchor={P ? 'middle' : 'start'}>Host-based</Txt></g>
+            <g opacity={ng}>
+              <Txt x={P ? 270 : 205} y={P ? 50 : 126} s={19} w={800} fill="var(--text-secondary)">{P ? 'Next-gen: sees the app' : 'Next-generation: sees the app and user'}</Txt>
+              <Pkt x={okPos[0]} y={okPos[1] - 6} t="Booking · 443" w={P ? 150 : 156} c="var(--accent-blue)" o={A.p('ngfw', 0.3, 0.3) * (A.since('allow') > 1.0 ? 1 - clamp((A.since('allow') - 1.0) / 0.4) : 1)} />
+              {A.on('allow', 0.9) && <Check x={L.bk[0] + (P ? 44 : 0)} y={L.bk[1] - (P ? 0 : 48)} o={A.p('allow', 0.3, 0.9)} />}
+              <g transform={`translate(${shake(A.since('blk'))} 0)`}>
+                <Pkt x={badPos[0]} y={badPos[1]} t="File share · 443" w={P ? 170 : 176} c={A.on('blk') ? 'var(--error)' : 'var(--accent-blue)'} o={A.p('ngfw', 0.3, 0.8)} />
+                {A.on('blk') && <XBadge x={badPos[0]} y={badPos[1] - 40} o={A.p('blk', 0.3)} />}
+              </g>
+            </g>
+            <g opacity={wf}>
+              <g transform={`translate(${wpos[0]} ${wpos[1]}) scale(0.62) translate(${-wpos[0]} ${-wpos[1]})`}><Firewall x={wpos[0]} y={wpos[1]} label="" /></g>
+              <Pill x={wpos[0] + (P ? 70 : -40)} y={wpos[1] - (P ? 0 : 40)} text="Web app firewall" s={19} c="var(--text-primary)" anchor={P ? 'start' : 'middle'} />
+              {A.on('sql') && <Pkt x={sqlPos[0]} y={sqlPos[1] - 8} t="' OR 1=1 --" w={128} c={sqlP >= 1 ? 'var(--error)' : 'var(--warning)'} o={1} />}
+              {sqlP >= 1 && <XBadge x={sqlPos[0]} y={sqlPos[1] - 48} o={A.p('sql', 0.3, 1.0)} />}
+              <Pill x={P ? 270 : 720} y={P ? 430 : 206} text="WAF: blocks SQL injection" s={P ? 19 : 20} o={A.p('sql', 0.4)} c="var(--warning)" />
+            </g>
+            <g opacity={hs}>
+              <g transform={`translate(${hpos[0]} ${hpos[1]}) scale(0.55) translate(${-hpos[0]} ${-hpos[1]})`}><Firewall x={hpos[0]} y={hpos[1]} label="" /></g>
+              <Txt x={P ? hpos[0] - 30 : hpos[0] + 26} y={P ? hpos[1] - 26 : hpos[1] + 7} s={19} w={800} anchor={P ? 'middle' : 'start'}>Host-based</Txt>
+              <Pill x={P ? 270 : hpos[0] + 26} y={P ? 430 : hpos[1] + 48} anchor={P ? 'middle' : 'start'} text="Still protected on café Wi-Fi" s={19} o={A.p('any', 0.4)} c="var(--text-primary)" />
+            </g>
           </g>
         )
       })()}

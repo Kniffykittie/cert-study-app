@@ -386,7 +386,7 @@ function clinic(P) {
     : { PC: [120, 290], SW: [420, 290], R: [660, 290], NET: [850, 290], SRV: [420, 450], ST: [250, 160], TK: [40, 40], SWT: [580, 450], ps: 1.2 }
 }
 
-function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [], deadLed }) {
+function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, srvColor = 'var(--success)', linkSRV, used = [], deadLed }) {
   const links = [['PC', 'SW'], ['SW', 'R'], ['R', 'NET'], ['SW', 'SRV']]
   return (
     <g>
@@ -404,7 +404,7 @@ function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, linkSRV, used = [], de
       <Device type="switch" x={L.SW[0]} y={L.SW[1]} label="Switch" labelSide="above" t={t} reduced={A.reduced} deadLed={deadLed} />
       <Device type="router" x={L.R[0]} y={L.R[1]} label="Router" />
       <Device type="cloud" x={L.NET[0]} y={L.NET[1]} label="Internet" s={P ? 0.8 : 1} />
-      <Device type="server" x={L.SRV[0]} y={L.SRV[1]} label="Records" glow={glowSRV} glowColor="var(--success)" t={t} reduced={A.reduced} />
+      <Device type="server" x={L.SRV[0]} y={L.SRV[1]} label="Records" glow={glowSRV} glowColor={srvColor} t={t} reduced={A.reduced} />
     </g>
   )
 }
@@ -502,18 +502,37 @@ function TitleScene({ A, P, scene }) {
   const v = scene.visual
   const W = P ? 540 : 960, H = P ? 675 : 540
   const subLines = wrapText(v.sub || '', P ? 30 : 48)
+  // optional puzzle (visual.puzzle, beat 1): the title moves up and a frame stops at the router, the internet a "?"
+  const pz = v.puzzle && A.b >= 1 ? (A.b === 1 ? A.p('pz', 0.7, 0, easeInOut) : 1) : 0
+  const lift = -(P ? 150 : 120) * pz
+  const py = P ? 470 : 400, xs = P ? [96, 270, 446] : [230, 480, 730]
+  const macP = A.b === 1 ? A.p('mac', 1.0, 0, easeInOut) : A.b > 1 ? 1 : 0
   return (
     <g>
       {[7, 6, 5, 4, 3, 2, 1].map((n, i) => {
         const r = rowRect(P, 'center', n)
         const k = A.p('#0', 0.7, 0.3 + i * 0.85)
-        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.14 * k} />
+        return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.14 * k * (1 - 0.6 * pz)} />
       })}
-      <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
-      <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
-        <Txt x={W / 2} y={H * 0.36 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
+      <g transform={`translate(0 ${lift})`}>
+        <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
+        <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
+          <Txt x={W / 2} y={H * 0.36 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
+        </g>
+        {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6) * (1 - pz)}>{l}</Txt>)}
       </g>
-      {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6)}>{l}</Txt>)}
+      {pz > 0 && (
+        <g opacity={pz}>
+          <rect x={xs[0] - (P ? 76 : 110)} y={py - 70} width={(xs[1] - xs[0]) + (P ? 76 : 110) + 40} height="150" rx="18" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
+          <Txt x={xs[0] - (P ? 62 : 96)} y={py - 46} s={19} w={700} anchor="start" fill="var(--text-secondary)">Local network</Txt>
+          <line x1={xs[0]} y1={py} x2={xs[2]} y2={py} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
+          <Device type="pc" x={xs[0]} y={py} s={0.8} label="Front desk" fs={P ? 19 : 20} />
+          <Device type="router" x={xs[1]} y={py} s={0.8} label="Router" fs={P ? 19 : 20} />
+          <Device type="cloud" x={xs[2]} y={py} s={0.8} label="Booking site" fs={P ? 19 : 20} />
+          {macP > 0 && <Chip x={mix(xs[0] + 40, xs[1] - 60, macP)} y={py - 46} s={P ? 1 : 0.9} parts={[{ t: 'MAC → ?', w: 100, c: layerColor(2) }]} />}
+          {A.b === 1 && A.on('reach') && <Qmark x={(xs[1] + xs[2]) / 2} y={py - 50} s={0.75 * A.p('reach', 0.35, 0, backOut)} o={A.p('reach', 0.3)} c="var(--warning)" />}
+        </g>
+      )}
     </g>
   )
 }
@@ -757,6 +776,12 @@ function OsiStack({ A, P }) {
           const jobP = A.b === 4 ? bump(A.since('job') - (7 - n) * 0.12, 0.45) : 0
           return <StackRow key={n} r={r} n={n} text={A.p('build', 0.35, (n - 1) * 0.1, backOut)} nameO={A.p(`n${n}`, 0.35)} on={Math.max(on, jobP)} o={Math.max(dim, jobP)} alert={n === 1 ? alert : 0} dx={(n === 1 ? sh : 0) + 8 * jobP} />
         })}
+        {A.b <= 1 && ['Please', 'Do', 'Not', 'Throw', 'Sausage', 'Pizza', 'Away'].map((w, i) => {
+          // the memory sentence, one word beside each layer as it is spoken (layer 1 first)
+          const r = rowRect(P, 'center', i + 1)
+          const o = A.b === 0 ? A.p(`m${i + 1}`, 0.3) : 1 - A.p('#1', 0.4)
+          return o > 0 && <Txt key={w} x={P ? r.x + r.w - 14 : r.x + r.w + 22} y={r.y + r.h / 2 + 7} s={P ? 19 : 21} w={900} anchor={P ? 'end' : 'start'} fill="var(--purple-text)" o={o}>{w}</Txt>
+        })}
         {trioO > 0 && trio.map(([k, cue], i) => {
           const p = A.p(cue, 0.35, 0, backOut)
           return p > 0 && <g key={k} opacity={trioO} transform={`translate(${s1[0] - (2 - i) * (P ? 66 : 74)} ${s1[1]}) scale(${p * (P ? 0.78 : 0.8)})`}><MediaIcon kind={k} t={t} reduced={A.reduced} /></g>
@@ -907,7 +932,7 @@ function EncapLane({ A, P }) {
         )
       })()}
       {P && detail.map((d, i) => <Txt key={d.k} x={270} y={(A.b >= 5 ? 588 : 575) + i * 26} s={20} w={700} fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (1 - Math.min(1, turn))}>{d.text}</Txt>)}
-      {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1)}>{d.text}</Txt>)}
+      {!P && detail.map((d, i) => <Txt key={d.k} x={912} y={96 + i * 32} s={21} w={700} anchor="end" fill={layerColor(d.c)} o={A.p(d.k, 0.4) * (pduY < 150 ? 0 : 1) * (1 - Math.min(1, turn))}>{d.text}</Txt>)}
       {A.b === 2 && <Txt x={P ? 270 : 627} y={P ? 628 : pduY + 92} s={P ? 30 : 36} w={900} fill="var(--purple-text)" o={A.p('enc', 0.5)}>Encapsulation</Txt>}
       {turn > 0 && [['lt', 'Letter = data'], ['bx', 'Box = segment'], ['cr', 'Crate = packet'], ['ct', 'Container = frame']].map(([k, text], i) => (
         <Pill key={k} x={P ? (i % 2 ? 400 : 140) : 627} y={P ? 592 + Math.floor(i / 2) * 44 : 186 + i * 46} text={text} s={P ? 19 : 20} o={Math.min(1, A.p(k, 0.4, 0, backOut))} c="var(--text-primary)" />
@@ -1119,6 +1144,12 @@ function MacHop({ A, P }) {
           <rect x="14" y="-12" width="18" height="24" rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
         </g>
       )}
+      {A.b === 1 && A.on('arp') && (
+        <g>
+          <Pill x={P ? 40 : 270} y={P ? 150 : 196} anchor={P ? 'start' : 'middle'} text="ARP: who's the gateway?" s={19} o={A.p('arp', 0.3)} c="var(--accent-blue)" />
+          <Pill x={P ? 40 : 480} y={P ? 240 : 238} anchor={P ? 'start' : 'middle'} text="Router: here's my MAC" s={19} o={A.p('arp', 0.3, 1.3)} c="var(--text-primary)" />
+        </g>
+      )}
       {A.b === 1 && !A.on('go') && A.on('cant') && (
         <g opacity={A.p('cant', 0.4)}>
           {chip(xs.mac, chipW.mac, 'MAC → Server', 'var(--accent-blue)', { o: 0.6 })}
@@ -1294,7 +1325,7 @@ function CaseClosed({ A, P }) {
     <g>
       <g opacity={1 - recap}>
         <g opacity={1 - 0.9 * tkMove}>
-        <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} />
+        <ClinicMap L={L} P={P} A={A} t={t} deadLed={ledOff ? 0 : undefined} linkSRV={ledOff ? { color: 'var(--text-secondary)', dashed: true } : null} used={A.b >= 3 && A.on('thru') && back < 1 ? ['PCSW', 'SWSRV'] : []} glowSRV={A.b === 3 ? bump(A.since('thru') - 1.6, 1) : A.b === 0 ? bump(A.since('rec'), 1.2) : 0} srvColor={A.b === 0 ? 'var(--text-primary)' : 'var(--success)'} />
         {A.b === 1 && <circle cx={led[0]} cy={led[1]} r={14 + 6 * bump(A.since('look'), 1)} fill="none" stroke={A.on('dark') ? 'var(--error)' : 'var(--text-primary)'} strokeWidth="3" opacity={A.p('look', 0.3)} />}
         {mag > 0 && (
           <g opacity={Math.min(1, mag)}>
@@ -1529,7 +1560,7 @@ function FrameAnatomy({ A, P }) {
   const t = A.t, b = A.b
   const L = P
     ? { fy: 160, fh: 70, title: 104, hdr: [24, 190], data: [217, 210], chk: [430, 86], card: [270, 330], bytes: { x: 33, w: 74, g: 6, y: 330 }, cap1: 410, cap2: 446, br: 368, brLab: 404, dev: { y: 540, xs: [70, 170, 270, 370, 470] }, snd: [80, 470], rcv: [460, 470], fpY: 360, bin: [460, 590], mini: 0.5 }
-    : { fy: 210, fh: 76, title: 148, hdr: [91, 300], data: [394, 340], chk: [737, 132], card: [480, 400], bytes: { x: 172, w: 96, g: 8, y: 330 }, cap1: 410, cap2: 452, br: 372, brLab: 408, dev: { y: 470, xs: [250, 365, 480, 595, 710] }, snd: [130, 400], rcv: [830, 400], fpY: 290, bin: [830, 482], mini: 0.42 }
+    : { fy: 210, fh: 76, title: 148, hdr: [91, 300], data: [394, 340], chk: [737, 132], card: [480, 400], bytes: { x: 172, w: 96, g: 8, y: 330 }, cap1: 410, cap2: 452, br: 372, brLab: 408, dev: { y: 470, xs: [250, 365, 480, 595, 710] }, snd: [130, 400], rcv: [830, 400], fpY: 290, bin: [700, 478], mini: 0.42 }
   const c2 = layerColor(2)
   const frameX0 = L.hdr[0], frameX1 = L.chk[0] + L.chk[1], frameMid = (frameX0 + frameX1) / 2
   const seg = (x, w, label, c, o, extra = {}) => o > 0 && (
@@ -1638,9 +1669,9 @@ function FrameAnatomy({ A, P }) {
           <Device type="pc" x={L.snd[0]} y={L.snd[1]} label="Sender" t={t} reduced={A.reduced} />
           <Device type="pc" x={L.rcv[0]} y={L.rcv[1]} label="Receiver" t={t} reduced={A.reduced} />
           {fp(L.snd[0], L.fpY, b === 6 ? A.p('fp', 0.4) : 1, 0, false)}
-          <Txt x={L.snd[0]} y={L.fpY - 46} s={20} w={700} fill="var(--text-secondary)" o={b === 6 ? A.p('fp', 0.4) : 1}>sent</Txt>
+          <Txt x={L.snd[0]} y={L.fpY + 54} s={20} w={700} fill="var(--text-secondary)" o={b === 6 ? A.p('fp', 0.4) : 1}>sent</Txt>
           {b === 7 && fp(L.rcv[0], L.fpY, A.p('again', 0.4, 0.8), 40, A.on('nomatch'))}
-          {b === 7 && <Txt x={L.rcv[0]} y={L.fpY - 46} s={20} w={700} fill={A.on('nomatch') ? 'var(--error-text)' : 'var(--text-secondary)'} o={A.p('again', 0.4, 0.8)}>arrived</Txt>}
+          {b === 7 && <Txt x={L.rcv[0]} y={L.fpY + 54} s={20} w={700} fill={A.on('nomatch') ? 'var(--error-text)' : 'var(--text-secondary)'} o={A.p('again', 0.4, 0.8)}>arrived</Txt>}
           {b === 7 && <Txt x={(L.snd[0] + L.rcv[0]) / 2} y={L.fpY + 12} s={40} w={900} fill="var(--error-text)" o={A.p('nomatch', 0.35)}>≠</Txt>}
           {b === 7 && A.on('drop') && (
             <g opacity={A.p('drop', 0.3)} transform={`translate(${L.bin[0]} ${L.bin[1]})`}>
@@ -1955,7 +1986,10 @@ function IpRoute({ A, P }) {
   const pOut = b === 5 ? A.p('inet', 1.1, 0, easeInOut) : 0
   const pkt = b >= 3 && b <= 5 && (b > 3 || A.on('gw'))
   const R = [L.R[0], L.R[1]]
-  const p0 = [L.PC[0] + (P ? 60 : 44), L.PC[1] - 40], p1 = [L.SW[0], L.SW[1] - 40], p2 = [P ? 400 : R[0] - 10, R[1] - 46]
+  const p0 = [L.PC[0] + (P ? 60 : 44), L.PC[1] - 40], p1 = P ? [L.SW[0] + 40, L.SW[1] + 46] : [L.SW[0], L.SW[1] - 40], p2 = P ? [430, R[1] + 104] : [R[0] - 10, R[1] - 46]
+  const NO = P ? [450, 486] : [810, 450]
+  const northO = b === 5 ? A.p('#5', 0.4) : 0
+  const northP = b === 5 ? A.p('north', 1.1, 0, easeInOut) : 0
   // out to the internet: along the link on desktop, fading as it reaches the cloud; on phones it fades where it is
   const [kx, ky] = pOut > 0 && !P ? along([p2, [R[0] + 50, R[1]], [L.NET[0] - 60, R[1]]], pOut) : along([p0, p1, p2], pIn)
   const pktO = pOut > 0 ? 1 - clamp((pOut - (P ? 0 : 0.7)) / (P ? 0.6 : 0.3)) : 1
@@ -1970,21 +2004,19 @@ function IpRoute({ A, P }) {
     : { y: 270, xs: [110, 290, 480, 670, 850], s: 1, chipY: 196, fs: 20, loopY: 440, lx: [380, 580] }
   const stops = [C.xs[0] + 40, C.xs[1], (C.xs[1] + C.xs[2]) / 2, C.xs[2], C.xs[3], C.xs[4] - 46]
   let cx = stops[0], ttl = 64
-  if (b === 6) {
-    const m1 = A.p('one', 1.3, 0, easeInOut), m2 = A.p('one', 0.7, 1.5, easeInOut)
-    cx = m2 > 0 ? mix(stops[1], stops[2], m2) : mix(stops[0], stops[1], m1)
-    ttl = A.on('one', 1.3) ? 63 : 64
-  } else if (b >= 7) {
+  // b6: the counter waits at the front desk while the question is asked; b7: it runs the three routers on "Sixty-one"
+  if (b >= 7) {
     const s7 = A.since('#7')
     const seg = (a, z, from, to) => (s7 <= a ? from : s7 >= z ? to : mix(from, to, easeInOut((s7 - a) / (z - a))))
-    cx = b > 7 ? stops[5] : s7 < 0.5 ? seg(0, 0.5, stops[2], stops[3]) : s7 < 1.2 ? seg(0.5, 1.2, stops[3], stops[4]) : seg(1.2, 1.7, stops[4], stops[5])
-    ttl = b > 7 ? 61 : s7 >= 1.2 ? 61 : s7 >= 0.5 ? 62 : 63
+    cx = b > 7 ? stops[5] : s7 < 0.4 ? seg(0, 0.4, stops[0], stops[1]) : s7 < 0.8 ? seg(0.4, 0.8, stops[1], stops[3]) : s7 < 1.2 ? seg(0.8, 1.2, stops[3], stops[4]) : seg(1.2, 1.6, stops[4], stops[5])
+    ttl = b > 7 ? 61 : s7 >= 1.0 ? 61 : s7 >= 0.6 ? 62 : s7 >= 0.25 ? 63 : 64
   }
+  const minusO = i => (b === 6 ? A.p('one', 0.35, 0.15 + i * 0.25) : b >= 7 ? 1 : 0)
   const chipShow = b === 6 ? A.p('ttl', 0.4) : b >= 7 ? 1 : 0
-  const arrived = b === 7 ? A.p('#7', 0.4, 1.7, backOut) : b > 7 ? 1 : 0
+  const arrived = b === 7 ? A.p('#7', 0.4, 1.6, backOut) : b > 7 ? 1 : 0
   // TTL loop (b7 'zero' onward): two routers bounce a packet whose counter runs out
-  const loopO = b === 7 ? A.p('zero', 0.4) : b > 7 ? 1 : 0
-  const ls = b === 7 ? A.since('zero') : 99
+  const loopO = b === 7 ? A.p('loop', 0.4) : b > 7 ? 1 : 0
+  const ls = b === 7 ? A.since('loop') : 99
   const hopIdx = Math.max(0, Math.min(3, Math.floor(ls / 0.5)))
   const lttl = 3 - hopIdx
   const dropped = ls >= 1.6
@@ -2002,7 +2034,14 @@ function IpRoute({ A, P }) {
         )}
         <ClinicMap L={L} P={P} A={A} t={t} used={pkt && pIn < 1 ? ['PCSW', 'SWR'] : pOut > 0 && pOut < 1 ? ['RNET'] : []} />
         {bkO > 0 && <Txt x={P ? 402 : L.NET[0]} y={P ? 196 : L.NET[1] - 54} s={P ? 19 : 21} w={800} anchor={P ? 'end' : 'middle'} o={bkO}>Booking site</Txt>}
-        {gwO > 0 && <Pill x={P ? 420 : R[0]} y={R[1] - (P ? 96 : 104)} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
+        {northO > 0 && (
+          <g opacity={northO}>
+            <line x1={R[0]} y1={R[1]} x2={NO[0]} y2={NO[1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" strokeDasharray="10 8" />
+            <Device type="router" x={NO[0]} y={NO[1]} s={0.8} label="North clinic" fs={P ? 19 : 20} />
+            {northP > 0 && northP < 1 && <Chip x={mix(R[0], NO[0], northP)} y={mix(R[1], NO[1], northP) - 30} s={P ? 1 : 0.9} parts={[{ t: 'To 10.62.x.x', w: 150, c: layerColor(3), mono: true }]} />}
+          </g>
+        )}
+        {gwO > 0 && <Pill x={P ? 370 : R[0]} y={P ? R[1] + 54 : R[1] - 104} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
         <circle cx={R[0]} cy={R[1] - 4} r={44} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={b === 4 ? A.p('read', 0.3) * (1 - A.p('tbl', 0.3, 0.6)) : b === 3 ? A.p('rtr', 0.3) * (1 - A.p('rtr', 0.3, 1)) : 0} />
         {ipTags > 0 && (
           <g opacity={ipTags}>
@@ -2032,7 +2071,8 @@ function IpRoute({ A, P }) {
             {P && dfltO > 0 && <Txt x={tbl.x + 16} y={tbl.tt} s={19} w={800} anchor="start" fill="var(--purple-text)" o={dfltO}>Last line = the default route</Txt>}
             {rows.map(([d, h], i) => {
               const northHl = b === 5 ? A.p('north', 0.35) : 0
-              const hl = i === 2 ? pick * (1 - 0.6 * northHl) : i === 1 ? northHl : 0
+              const spec = b === 5 ? A.p('spec', 0.35) : 0
+              const hl = i === 2 ? pick * (1 - 0.6 * spec) : i === 1 ? northHl : 0
               const dim = i < 2 ? 1 - 0.55 * pick * (i === 1 ? 1 - northHl : 1) : 1
               return (
                 <g key={d} opacity={rowP(i) * dim}>
@@ -2065,12 +2105,13 @@ function IpRoute({ A, P }) {
           {[1, 2, 3].map(i => (
             <g key={i}>
               <Device type="router" x={C.xs[i]} y={C.y} s={C.s} label={P ? `R${i}` : `Router ${i}`} fs={C.fs} />
-              <Ring x={C.xs[i]} y={C.y} s={b === 6 && i === 1 ? A.since('one') - 1.3 : b === 7 ? A.since('#7') - (i === 2 ? 0.5 : i === 3 ? 1.2 : 9) : -1} reduced={A.reduced} />
+              <Ring x={C.xs[i]} y={C.y} s={b === 7 ? A.since('#7') - (i === 1 ? 0.25 : i === 2 ? 0.6 : 1.0) : -1} reduced={A.reduced} />
+              <Txt x={C.xs[i]} y={C.y + (P ? 78 : 84)} s={19} w={900} fill="var(--warning)" o={minusO(i)}>−1</Txt>
             </g>
           ))}
           <Device type="cloud" x={C.xs[4]} y={C.y} s={C.s * 0.85} label={P ? 'Booking' : 'Booking site'} fs={C.fs} glow={arrived} glowColor="var(--success)" />
           {chipShow > 0 && <Chip x={cx} y={C.chipY} o={chipShow} parts={[{ t: `TTL ${ttl}`, w: P ? 98 : 110, c: layerColor(3), mono: true }]} />}
-          {b === 7 && <Burst x={stops[5]} y={C.chipY} r={22} s={A.since('#7') - 1.7} reduced={A.reduced} />}
+          {b === 7 && <Burst x={stops[5]} y={C.chipY} r={22} s={A.since('#7') - 1.6} reduced={A.reduced} />}
         </g>
       )}
       {loopO > 0 && (
@@ -2167,7 +2208,20 @@ function PortsTcp({ A, P }) {
           {b === 0 && A.on('which') && <Qmark x={wall[0] + (P ? 110 : 0)} y={wall[1] - (P ? 6 : 56)} s={0.8} o={A.p('which', 0.3)} />}
           {b <= 1 && (b === 1 || A.on('pc')) && qO > 0 && <Chip x={qx} y={qy} o={qO} s={P ? 1 : 0.9} parts={reqParts} />}
           {b === 1 && <Burst x={at443[0]} y={at443[1]} r={28} s={A.since('p443') - 0.9} reduced={A.reduced} />}
-          {tmpO > 0 && <Pill x={P ? G.pc[0] + 50 : 40} y={P ? G.pc[1] + 64 : G.pc[1] + 100} anchor="start" text="Your side: port 51544" s={19} o={tmpO} c={layerColor(4)} />}
+          {tmpO > 0 && (() => {
+            const tabsO = b === 2 ? A.p('tabs', 0.3) : 0, sockO = b === 2 ? A.p('sock', 0.3) : 0, convO = b === 2 ? A.p('conv', 0.4) : 0
+            const text = sockO > 0.5 ? (P ? 'Socket: .11 : 51544' : 'Socket: 192.168.10.11 : 51544') : tabsO > 0.5 ? 'Tab 2 gets port 51545' : 'Your side: port 51544'
+            const px = P ? G.pc[0] + 50 : 40, py = P ? G.pc[1] + 64 : G.pc[1] + 100
+            const sx = G.bx[0] + G.bx[2] / 2, sy = P ? 600 : 484
+            return (
+              <g>
+                <Pill x={px} y={py} anchor="start" text={text} s={19} o={tmpO} c={layerColor(4)} />
+                {sockO > 0 && <Txt x={sx} y={sy} s={19} w={800} mono o={sockO}>{P ? 'Socket: .10 : 443' : 'Socket: 192.168.10.10 : 443'}</Txt>}
+                {convO > 0 && !P && <line x1={px + 150} y1={py + 22} x2={sx - 150} y2={sy - 6} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" opacity={convO} />}
+                {convO > 0 && <Txt x={P ? sx : (px + sx) / 2 - 60} y={P ? sy + 28 : (py + sy) / 2 + 34} s={19} w={800} fill="var(--purple-text)" o={convO}>{P ? '↔ one conversation' : 'one conversation'}</Txt>}
+              </g>
+            )
+          })()}
           {b === 2 && A.on('reply') && repP < 1 && <Chip x={rx} y={ry} o={rO} s={P ? 1 : 0.9} parts={[{ t: 'To port 51544', w: 150, c: layerColor(4) }]} />}
           {b === 0 && <Pill x={P ? 270 : 480} y={50} text="Layer 4 · Transport" s={21} c={layerColor(4)} o={A.p('l4', 0.4)} />}
         </g>
@@ -2279,6 +2333,7 @@ function UpperThree({ A, P }) {
     if (b === 1) return n === 5 ? 1 : 0
     if (b === 2) return n === 6 ? 1 : 0
     if (b === 3) return n === 7 ? 1 : 0
+    if (b === 4 && n === 7 && A.on('http', 0.6)) return 1
     return n >= 5 ? 0.6 : 0
   }
   const dim = n => (n <= 4 ? (b === 0 ? 1 - 0.55 * A.p('top', 0.4) : 0.45) : 1)
@@ -2337,6 +2392,20 @@ function UpperThree({ A, P }) {
       {b === 2 && (
         <g opacity={pO(2)}>
           {title('Layer 6 · Presentation', 1, 6)}
+          {A.on('https') && (() => {
+            const r7 = row(7), r6 = row(6)
+            const hx = r7.x + r7.w - (P ? 60 : 58)
+            const lockP = A.p('job', 0.6, 0, easeInOut)
+            return (
+              <g opacity={A.p('https', 0.3)}>
+                <Pill x={hx} y={r7.y + r7.h / 2} text="HTTPS" s={19} c={layerColor(7)} />
+                <g transform={`translate(${hx - (P ? 70 : 64)} ${mix(r7.y + r7.h / 2, r6.y + r6.h / 2, lockP)})`}>
+                  <rect x="-11" y="-6" width="22" height="18" rx="4" fill={tint(layerColor(6), 50)} stroke="var(--text-primary)" strokeWidth="2.5" />
+                  <path d="M -7 -6 v -5 a 7 7 0 0 1 14 0 v 5" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
+                </g>
+              </g>
+            )
+          })()}
           {tiles.map(([k, h, v], i) => {
             const r = tile(i)
             const o = A.p(k, 0.35, 0, backOut)
@@ -2373,8 +2442,14 @@ function UpperThree({ A, P }) {
       {quizO > 0 && (
         <g opacity={quizO}>
           <g transform={`translate(${panel.cx} ${P ? 430 : 250}) scale(2)`}><MediaIcon kind="browser" full t={t} reduced c="var(--text-primary)" /></g>
-          <Qmark x={panel.cx + (P ? 110 : 130)} y={P ? 360 : 170} s={0.9} o={quizO} />
+          <Qmark x={panel.cx + (P ? 110 : 130)} y={P ? 360 : 170} s={0.9} o={quizO * (b === 4 ? 1 - A.p('prog', 0.3) : 0)} />
           <Txt x={panel.cx} y={P ? 560 : 390} s={22} w={800}>Your web browser</Txt>
+          <Pill x={panel.cx} y={P ? 600 : 430} text="a program, not a layer" s={19} c="var(--text-primary)" o={b === 4 ? A.p('prog', 0.35) : 1} />
+          {b === 4 && A.on('http') && (() => {
+            const r7 = row(7), p = A.p('http', 0.6, 0, easeInOut)
+            const [hx, hy] = along([[panel.cx, P ? 430 : 250], [r7.x + r7.w - 60, r7.y + r7.h / 2]], p)
+            return <Chip x={hx} y={hy} s={P ? 1 : 0.9} parts={[{ t: 'HTTP', w: 70, c: layerColor(7), mono: true }]} />
+          })()}
         </g>
       )}
     </g>
@@ -2443,7 +2518,9 @@ function DecapServer({ A, P }) {
         {[7, 6, 5, 4, 3, 2, 1].map(n => {
           const active = b <= 4 && arrive >= 1 && cur === n
           const done = trail.some(([tn, , o]) => tn === n && o > 0.5)
-          return <StackRow key={n} r={row(n)} n={n} on={active ? 1 : 0} o={active || done || b > 4 ? 1 : 0.55} />
+          // how far each device on the way unwraps: switch → 2, router → 3, firewall → 4
+          const depth = b === 5 ? (A.on('rt') ? 3 : A.on('sw') ? 2 : 0) : b >= 6 ? 4 : 0
+          return <StackRow key={n} r={row(n)} n={n} on={active || (depth && n <= depth) ? 1 : 0} o={active || done || b > 4 ? 1 : 0.55} />
         })}
         {trail.map(([n, text, o]) => o > 0 && b < 6 && (
           <g key={n} opacity={o * (b === 5 ? 1 - A.p('#5', 0.4) : 1)}>
@@ -2476,7 +2553,7 @@ function DecapServer({ A, P }) {
         ? <Pill x={cx} y={yb - 48} text={note[0]} s={19} o={note[1]} c="var(--text-secondary)" />
         : <Pill x={cx + totalW / 2 + 14} y={yb} anchor="start" text={note[0]} s={19} o={note[1]} c="var(--text-secondary)" />)}
       {webO > 0 && <Pill x={P ? cx : cx + 60} y={P ? yOf(7) + 50 : yOf(7)} anchor={P ? 'middle' : 'start'} text="→ Web service" s={19} o={webO} c="var(--warning)" />}
-      {ackP > 0 && ackP < 1 && <Chip x={sideX} y={mix(yOf(4), yOf(1), ackP)} o={1 - clamp((ackP - 0.75) / 0.25)} s={P ? 1 : 0.85} parts={[{ t: 'ACK', w: 64, c: layerColor(4) }]} />}
+      {ackP > 0 && ackP < 1 && <Chip x={P ? sideX - 20 : sideX - 70} y={mix(yOf(4), yOf(1), ackP)} o={1 - clamp((ackP - 0.85) / 0.15)} s={P ? 1 : 1.05} parts={[{ t: P ? 'ACK →' : 'ACK → front desk', w: P ? 84 : 170, c: 'var(--success)' }]} />}
       {pageO > 0 && (
         <g opacity={Math.min(1, pageO)} transform={`translate(${cx} ${yOf(7)})`}>
           <rect x="-80" y="-26" width="160" height="52" rx="8" fill="var(--surface)" stroke="var(--warning)" strokeWidth="3" />
@@ -2493,10 +2570,9 @@ function DecapServer({ A, P }) {
         <g opacity={midO}>
           <Device type="switch" x={M.xs[0]} y={M.y} label="Switch" labelSide="above" t={t} reduced={A.reduced} fs={20} />
           <Device type="router" x={M.xs[1]} y={M.y} label="Router" labelSide="above" fs={20} />
-          <Firewall x={M.xs[2]} y={M.y} label="Firewall" />
-          {b === 5 && <Qmark x={(M.xs[0] + M.xs[1]) / 2} y={M.y - 6} s={0.6} o={A.p('need', 0.3)} />}
-          <Pill x={M.xs[0]} y={M.y + 52} text="reads MAC" s={19} c={layerColor(2)} o={readsO} />
-          <Pill x={M.xs[1]} y={M.y + 52} text="reads IP" s={19} c={layerColor(3)} o={readsO} />
+          <Firewall x={M.xs[2]} y={M.y} label="Firewall" o={readsO} />
+          <Pill x={M.xs[0]} y={M.y + 52} text="reads MAC" s={19} c={layerColor(2)} o={b === 5 ? A.p('sw', 0.35) : readsO} />
+          <Pill x={M.xs[1]} y={M.y + 52} text="reads IP" s={19} c={layerColor(3)} o={b === 5 ? A.p('rt', 0.35) : readsO} />
           <Pill x={M.xs[2]} y={M.y + 52} text="reads ports" s={19} c={layerColor(4)} o={readsO} />
         </g>
       )}
@@ -2728,7 +2804,7 @@ export function camera(A, P, moves) {
 }
 const HOME = {}
 ClickOpen.cam = (A, P) => camera(A, P, P
-  ? [['req', { x: 186, y: 232, z: 1.45 }, 1.0], ['go', HOME, 1.4]]
+  ? []
   : [['req', { x: 300, y: 200, z: 1.6 }, 1.0], ['go', HOME, 1.4], ['c1', { x: 500, y: 400, z: 1.7 }, 0.9], ['#3', HOME, 1.0]])
 TitleScene.cam = (A, P) => camera(A, P, [['#0', { z: 1.07 }, 9]])
 EncapLane.cam = (A, P) => camera(A, P, P ? [] : [['e1', { x: 645, y: 360, z: 1.52 }, 0.9], ['bits', HOME, 1.0]])
@@ -2750,10 +2826,9 @@ CaseClosed.hud = ({ A, P, ctx }) => {
   )
 }
 SwitchLearn.cam = (A, P) => camera(A, P, P ? [] : [['note', { x: 330, y: 380, z: 1.3 }, 0.9], ['#3', HOME, 0.9]])
-ArpAsk.cam = (A, P) => camera(A, P, P ? [] : [['cache', { x: 300, y: 360, z: 1.48 }, 0.9], ['go', HOME, 1.0]])
 MacHop.cam = (A, P) => camera(A, P, P ? [] : [['off', { x: 600, y: 193, z: 1.4 }, 0.9], ['hop', HOME, 1.1]])
 CaseClosed.cam = (A, P) => camera(A, P, P
-  ? [['look', { x: 0, y: 400, z: 1.25 }, 1.0], ['cable', HOME, 1.0]]
+  ? []
   : [['look', { x: 395, y: 290, z: 2.3 }, 1.0], ['cable', { x: 600, y: 400, z: 1.4 }, 1.0], ['thru', HOME, 1.2]])
 
 export const LESSON_ANIMS = {

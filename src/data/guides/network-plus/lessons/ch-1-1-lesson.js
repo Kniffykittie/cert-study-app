@@ -283,7 +283,7 @@ const LESSON_1_1 = {
       beats: [
         {
           say: 'So what is the model? Seven layers, numbered from the bottom up: physical, data link, network, transport, session, presentation, and application. You will need that order, so here\'s a way to remember it: Please Do Not Throw Sausage Pizza Away. One word per layer, starting at the bottom.',
-          cues: { build: 'numbered', n1: 'physical', n2: 'data', n3: 'network', n4: 'transport', n5: 'session', n6: 'presentation', n7: 'application' },
+          cues: { build: 'numbered', n1: 'physical', n2: 'data', n3: 'network', n4: 'transport', n5: 'session', n6: 'presentation', n7: 'application', m1: 'please', m2: 'do', m3: 'not', m4: 'throw', m5: 'sausage', m6: 'pizza', m7: 'away' },
         },
         {
           say: 'Layer one is the physical stuff: copper, light, and radio waves.',

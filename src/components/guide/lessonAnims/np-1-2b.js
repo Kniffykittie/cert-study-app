@@ -154,7 +154,7 @@ function LoadBalance({ A, P }) {
   const pingP = b === 2 ? ((A.since('chk') * 0.8) % 1) : -1
   const w2Bad = (b === 4 && A.on('no')) && !A.on('rejoin')
   const stickyO = b === 5 ? A.p('sticky', 0.4) : 0
-  const lb2O = b === 6 ? A.p('#6', 0.5) : 0
+  const lb2O = b === 6 ? A.p('pairs', 0.5) : b > 6 ? 1 : 0
   return (
     <g>
       {L.v.map(([x, y], i) => <g key={i}>{ln([x, y], L.lb, 0.35, 3)}<Device type="pc" x={x} y={y} s={0.7} /></g>)}
@@ -361,6 +361,10 @@ function ApRoam({ A, P }) {
   const sameO = b === 1 ? A.p('same', 0.4) : 0
   const wlcO = b === 3 ? A.p('wlc', 0.45, 0, backOut) : b > 3 ? 1 : 0
   const chans = ['Ch 1', 'Ch 6', 'Ch 11']
+  // two neighbours on the same channel take turns until the controller gives them different ones
+  const fixed = b > 3 || (b === 3 && A.on('diff'))
+  const taking = b === 3 && A.on('turns') && !A.on('diff')
+  const turnOn = taking ? Math.floor(A.since('turns') * 2) % 2 : -1
   const devO = b === 0 ? A.p('join', 0.4) : b === 2 ? (A.on('roam') ? 1 : A.p('six', 0.4)) : 1
   return (
     <g>
@@ -379,9 +383,10 @@ function ApRoam({ A, P }) {
           <g key={i} opacity={Math.min(1, o)}>
             {ln(L.sw, [x, y], 0.45, 3)}
             {wlcO > 0 && <line x1={L.wlc[0]} y1={L.wlc[1]} x2={x} y2={y} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 8" strokeDashoffset={A.reduced ? 0 : -t * 30} opacity={wlcO * (b === 3 ? A.p('conf', 0.4) : 0.6)} />}
-            {(b >= 3 || (b === 2 && A.on('roam'))) && !A.reduced && <circle cx={x} cy={y} r={50 + 30 * ((t * 0.7 + i / 3) % 1)} fill="none" stroke="var(--text-secondary)" strokeWidth="2" opacity={(b === 3 && A.on('air') ? 0.7 : 0.25) * (1 - ((t * 0.7 + i / 3) % 1))} />}
+            {(b >= 3 || (b === 2 && A.on('roam'))) && !A.reduced && <circle cx={x} cy={y} r={50 + 30 * ((t * 0.7 + i / 3) % 1)} fill="none" stroke={taking && i < 2 ? 'var(--warning)' : 'var(--text-secondary)'} strokeWidth="2" opacity={(taking && i < 2 ? (turnOn === i ? 0.9 : 0.05) : b === 3 && A.on('air') ? 0.7 : 0.25) * (1 - ((t * 0.7 + i / 3) % 1))} />}
             <Appl x={x} y={y} kind="wifi" s={0.8} glow={i === apUsed && b !== 3 ? 0.6 : 0} />
-            {b >= 3 && <Txt x={x} y={y + 44} s={sz} w={800} o={b === 3 ? A.p('chan', 0.4, i * 0.2) : 1}>{chans[i]}</Txt>}
+            {b >= 3 && <Txt x={x} y={y + 44} s={sz} w={800} fill={!fixed && i < 2 ? 'var(--warning)' : 'var(--text-primary)'} o={b === 3 ? A.p('chan', 0.4, i * 0.2) : 1}>{fixed ? chans[i] : ['Ch 6', 'Ch 6', 'Ch 11'][i]}</Txt>}
+            {b >= 3 && <Txt x={x} y={y + 68} s={19} w={700} fill="var(--text-secondary)" o={b === 3 ? A.p('auto', 0.4) : 1}>{b > 3 || A.on('light') ? 'Lightweight' : 'Autonomous'}</Txt>}
           </g>
         )
       })}
@@ -466,6 +471,39 @@ function CdnEdge({ A, P }) {
           </> : <Pill x={480} y={500} text="Personal: from the origin · Same for all: from the edge" s={20} o={A.p('same', 0.4, 0.6)} c="var(--text-primary)" />}
         </g>
       )}
+      {b === 4 && (() => {
+        // don't mix them up: one place with many servers vs copies in many places
+        const sp = A.p('mixed', 0.5)
+        const W = P ? 540 : 960, H = P ? 675 : 540
+        const cards = P ? [{ x: 30, y: 40, w: 480, h: 290 }, { x: 30, y: 350, w: 480, h: 290 }] : [{ x: 50, y: 70, w: 410, h: 400 }, { x: 500, y: 70, w: 410, h: 400 }]
+        const [c1, c2] = cards
+        const oneG = bump(A.since('one'), 1.2), manyG = A.on('many') ? A.p('many', 0.4) : 0
+        return (
+          <g opacity={sp}>
+            <rect x="0" y="0" width={W} height={H} fill="var(--background)" opacity="0.97" />
+            <rect x={c1.x} y={c1.y} width={c1.w} height={c1.h} rx="16" fill={tint('var(--text-primary)', 6 + 10 * oneG)} stroke="var(--text-primary)" strokeWidth={2 + 1.5 * oneG} strokeDasharray="9 7" />
+            <Txt x={c1.x + c1.w / 2} y={c1.y + 40} s={P ? 20 : 22} w={900}>Load balancer</Txt>
+            <Txt x={c1.x + c1.w / 2} y={c1.y + 68} s={19} w={700} fill="var(--text-secondary)">one place, many servers</Txt>
+            <Appl x={c1.x + c1.w / 2} y={c1.y + (P ? 130 : 170)} kind="fork" s={0.8} />
+            {[-1, 1].map(d => (
+              <g key={d}>
+                {ln([c1.x + c1.w / 2, c1.y + (P ? 130 : 170)], [c1.x + c1.w / 2 + d * (P ? 110 : 100), c1.y + (P ? 230 : 300)], 0.45, 3)}
+                <Device type="server" x={c1.x + c1.w / 2 + d * (P ? 110 : 100)} y={c1.y + (P ? 230 : 300)} s={0.6} t={t} reduced={A.reduced} />
+              </g>
+            ))}
+            <rect x={c2.x} y={c2.y} width={c2.w} height={c2.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" opacity={A.p('cdn2', 0.4)} />
+            <g opacity={A.p('cdn2', 0.4)}>
+              <Txt x={c2.x + c2.w / 2} y={c2.y + 40} s={P ? 20 : 22} w={900}>CDN</Txt>
+              <Txt x={c2.x + c2.w / 2} y={c2.y + 68} s={19} w={700} fill="var(--text-secondary)">copies in many places, near the visitors</Txt>
+              {(P ? [[110, 170], [270, 230], [430, 170]] : [[110, 180], [205, 300], [300, 180]]).map(([dx, dy], i) => (
+                <g key={i} transform={`translate(${c2.x + dx} ${c2.y + dy}) scale(${1 + 0.15 * manyG * Math.abs(Math.sin(A.t * 3 + i))}) translate(${-(c2.x + dx)} ${-(c2.y + dy)})`}>
+                  <Appl x={c2.x + dx} y={c2.y + dy} kind="globe" s={0.75} />
+                </g>
+              ))}
+            </g>
+          </g>
+        )
+      })()}
     </g>
   )
 }
