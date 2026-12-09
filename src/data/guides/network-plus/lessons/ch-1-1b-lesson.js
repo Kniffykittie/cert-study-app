@@ -119,6 +119,17 @@ const LESSON_1_1B = {
       ],
     },
     {
+      id: 'plan2',
+      title: 'Today\'s class and your homework',
+      short: 'The plan',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['v1', 'p1', 'l1', 'l2', 'today', 'p2', 'l3', 'l4', 'quiz'] },
+      beats: [
+        { say: 'Quick check on the plan. Before this class, you watched part one, read pages one to eight, and did Labs one and two.', cues: { v1: 'watched', p1: 'eight', l1: 'labs', l2: 'two' } },
+        { say: 'If you haven\'t done the labs yet, that\'s okay. Watch this anyway, and just do them before the quiz.' },
+        { say: 'Today\'s class is part two. Your homework after it is pages nine to sixteen, then Labs three and four, and then the chapter quiz.', cues: { today: 'two', p2: 'sixteen', l3: 'three', l4: 'four', quiz: 'quiz' }, sfx: [['pop', 'two']] },
+      ],
+    },
+    {
       id: 'layer3',
       title: 'Layer 3: across networks',
       short: 'Layer 3: routing',
@@ -605,10 +616,17 @@ const LESSON_1_1B = {
           cues: { brk: 'fault', bot: 'bottom', climb: 'climb' },
           sfx: [['chime', 'bot', 1.7]],
         },
-        {
-          say: 'Next, take the chapter quiz to lock this in. Then open Lab three, Ticket ten forty-two, and fix faults at three different layers in Packet Tracer.',
-          pin: { type: 'lab', lab: 'ch1-1-ticket-1042', at: 'top' },
-        },
+      ],
+    },
+    {
+      id: 'homework2',
+      title: 'Your homework',
+      short: 'Homework',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'homework', rowCues: ['p2', 'l3', 'l4', 'quiz', 'next'] },
+      beats: [
+        { say: 'Here\'s your homework. Read pages nine to sixteen first. They go deeper on everything from today, with worked examples you can take at your own pace.', cues: { p2: 'sixteen' } },
+        { say: 'Then two labs. Lab three, Ticket ten forty-two, has you fix faults at three different layers, working bottom-up, the way you just learned. Lab four, Under the Hood, follows a real web request: DNS, the TCP handshake, and HTTP.', cues: { l3: 'ticket', l4: 'hood' } },
+        { say: 'Last, take the chapter quiz. Score eighty percent, and chapter one point one is done. Next up is chapter one point two: the boxes that sit in a network\'s path, like firewalls and load balancers. I\'ll see you in the next class.', cues: { quiz: 'quiz', next: 'next' } },
       ],
     },
   ],

@@ -197,6 +197,18 @@ const LESSON_1_1 = {
       ],
     },
     {
+      id: 'plan',
+      title: 'How this chapter works',
+      short: 'The plan',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p1', 'l1', 'l2', 'v2', 'p2', 'l3', 'l4', 'quiz'] },
+      beats: [
+        { say: 'Here\'s how every chapter works. Think of this video as the class. And today\'s class is part one.', cues: { today: 'one' }, sfx: [['pop', 'one']] },
+        { say: 'After class comes your homework. You read pages one to eight in the chapter, then you do two labs in Packet Tracer: Lab one, Day One, and Lab two, Watch the Conversation.', cues: { p1: 'eight', l1: 'day', l2: 'watch' } },
+        { say: 'Then you come back for part two, and do the same again: pages nine to sixteen, then Labs three and four.', cues: { v2: 'back', p2: 'sixteen', l3: 'labs', l4: 'four' } },
+        { say: 'Last, the chapter quiz. Score eighty percent or better, and the chapter is done. So that\'s the rhythm: class, then homework, then a quick check. The checklist on the chapter\'s first page keeps track of it for you.', cues: { quiz: 'quiz' } },
+      ],
+    },
+    {
       id: 'roadmap',
       title: 'The plan',
       visual: {
@@ -615,10 +627,17 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1 · Coming up in Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
       beats: [
         { say: 'That\'s part one, and that was a lot, so give yourself some credit: bits, frames, MAC addresses, switches, and ARP, all on one local network. In part two, the request leaves the building: IP addresses and routers, ports and TCP, and then the whole trip down the stack and back up.', cues: { almost: 'part' }, sfx: [['whoosh', '#0']] },
-        {
-          say: 'Before part two, I\'d really like you to try Lab two, Watch the Conversation. It has you watch ARP and the switch\'s MAC table in Packet Tracer, starting from your Lab one file. Seeing it happen for yourself makes part two much easier.',
-          pin: { type: 'lab', lab: 'ch1-1-watch-the-conversation' },
-        },
+      ],
+    },
+    {
+      id: 'homework',
+      title: 'Your homework',
+      short: 'Homework',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'homework', rowCues: ['p1', 'l1', 'l2', 'next'] },
+      beats: [
+        { say: 'So here\'s your homework before part two. First, read pages one to eight. You\'ve met every idea on them today, so this is where it really sinks in.', cues: { p1: 'eight' } },
+        { say: 'Then open Packet Tracer for Lab one, Day One, where you build the clinic network and map it layer by layer. Then Lab two, Watch the Conversation, where you watch ARP and the switch\'s MAC table fill in for yourself. It starts from the file you save in Lab one.', cues: { l1: 'day', l2: 'watch' } },
+        { say: 'Please don\'t skip the labs. Seeing it happen with your own eyes makes part two much easier. When you\'re done, come back for part two, across networks. I\'ll see you there.', cues: { next: 'come' } },
       ],
     },
   ],

@@ -67,6 +67,16 @@ const LESSON_1_2 = {
       ],
     },
     {
+      id: 'plan',
+      title: 'How this chapter works',
+      short: 'The plan',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l5', 'l6', 'l7', 'quiz'] },
+      beats: [
+        { say: 'And here\'s how this chapter works. This video is today\'s class. After it comes your homework: read all thirteen pages of the chapter.', cues: { today: 'class', p: 'thirteen' }, sfx: [['pop', 'class']] },
+        { say: 'Then three labs in Packet Tracer: Lab five, Going Online. Lab six, Exam Room Wi-Fi. And Lab seven, Draw the Line. Then the chapter quiz to finish.', cues: { l5: 'going', l6: 'exam', l7: 'draw', quiz: 'quiz' } },
+      ],
+    },
+    {
       id: 'appliances',
       title: 'Physical or virtual',
       page: 'appliances',
@@ -486,10 +496,17 @@ const LESSON_1_2 = {
           cues: { done: 'done', try: 'try' },
           predict: { id: 'final-match', kind: 'match', q: 'Match each box to the job it does.', itemLabel: 'Box', items: ['CDN', 'IPS', 'Load balancer', 'Firewall', 'IDS'], targets: ['Allows or blocks by address and port', 'Blocks attacks it spots inside allowed traffic', 'Shares visitors across servers', 'Serves copies near the visitors', 'Alerts on attacks without touching traffic'], answer: [3, 1, 2, 0, 4], reveal: 'Firewall: allow or block by address and port. IPS: blocks attacks inline. IDS: only alerts, from a copy. Load balancer: shares the load. CDN: copies near the visitors.' },
         },
-        {
-          say: 'Next, take the chapter quiz to lock this in. Then open Lab seven, Draw the Line, and write your first firewall rules.',
-          pin: { type: 'lab', lab: 'ch1-2-draw-the-line' },
-        },
+      ],
+    },
+    {
+      id: 'homework',
+      title: 'Your homework',
+      short: 'Homework',
+      visual: { kind: 'anim', name: 'class-plan', mode: 'homework', rowCues: ['p', 'l5', 'l6', 'l7', 'quiz', 'next'] },
+      beats: [
+        { say: 'Now, your homework. Start with the chapter\'s thirteen pages. They have every rule table and example from today, at your own pace.', cues: { p: 'thirteen' } },
+        { say: 'Then the labs. In Lab five, Going Online, you connect the clinic to its provider and watch the TTL drop. In Lab six, Exam Room Wi-Fi, you add an access point and prove that it bridges. And in Lab seven, Draw the Line, you write your first firewall rules.', cues: { l5: 'going', l6: 'exam', l7: 'draw' } },
+        { say: 'Then take the chapter quiz. Next class is chapter one point three: the cloud, where all of these boxes can run as software. I\'ll see you there.', cues: { quiz: 'quiz', next: 'next' } },
       ],
     },
   ],

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import QuestionRunner from '@/components/guide/QuestionRunner'
 import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
+import { classPlan } from '@/data/guides/lessons'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
 import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
 // each chapter's own animation scenes register themselves with LessonAnims when imported
@@ -675,6 +676,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const scene = scenes[sceneIdx]
   const beat = scene.beats[beatIdx]
   const state = useMemo(() => lessonState(scene, beatIdx), [scene, beatIdx])
+  const plan = useMemo(() => classPlan(cert, chapter, labs, lesson.part || 1), [cert, chapter, labs, lesson.part])
   const beatKey = `${sceneIdx}-${beatIdx}-${runId}`
   const clipFor = (sIdx, bIdx, who = narrator) => {
     const sc = scenes[sIdx], bt = sc?.beats[bIdx]
@@ -993,7 +995,8 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
     const text = b.say.replace(/^On the exam:\s*/i, '')
     return { ...b.pin, text: text.charAt(0).toUpperCase() + text.slice(1) }
   }
-  const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && (b.pin.type === 'page' || b.pin.type === 'lab')).map(b => cardFor(pinCard(b))))
+  const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && b.pin.type === 'page').map(b => cardFor(pinCard(b))))
+  const homeworkHref = r => r.kind === 'pages' ? `/study-hub/guide/${cert}/${slug}?p=${r.from}` : r.kind === 'lab' ? r.href : r.kind === 'quiz' ? quizHref : null
   const doneBlock = (
                   <div style={{ minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 8px' }}>
                     <div style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>✓ Lesson complete</div>
@@ -1004,6 +1007,23 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                       <Link href={quizHref} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Take the chapter quiz</Link>
                       {firstLab && <Link href={firstLab.href} style={{ ...BTN, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--surface)' }}>Start Lab {firstLab.number}</Link>}
                     </div>
+                    {plan.homework.length > 0 && (
+                      <div style={{ marginTop: '16px' }}>
+                        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Your homework</div>
+                        <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          {plan.homework.map((r, i) => {
+                            const href = homeworkHref(r)
+                            const body = <><span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{i + 1}. {r.label}</span>{r.sub && <span style={{ color: 'var(--text-secondary)' }}> · {r.sub}</span>}</>
+                            return (
+                              <li key={i}>
+                                {href ? <Link href={href} style={{ display: 'block', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', fontSize: '15px', textDecoration: 'none' }}>{body} <span aria-hidden="true" style={{ color: 'var(--accent-blue)' }}>→</span></Link>
+                                  : <div style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', fontSize: '15px' }}>{body}</div>}
+                              </li>
+                            )
+                          })}
+                        </ol>
+                      </div>
+                    )}
                     {pinLinks.length > 0 && (
                       <div style={{ marginTop: '16px' }}>
                         <div style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>From this video</div>
@@ -1065,7 +1085,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                 {phase === 'done' || showResume ? (
                   <div style={{ position: 'absolute', inset: 0, padding: '4% 6%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}><div style={{ margin: 'auto 0' }}>{phase === 'done' ? doneBlock : resumeBlock}</div></div>
                 ) : vis.kind === 'anim' ? (
-                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf, answers }} prev={prevAnim} />
+                  <AnimScreen scene={scene} sceneNo={sceneNo} b={beatIdx} cues={animCues} clockRef={clockRef} frozenT={beatT} playing={playing} beatKey={beatKey} portrait={portrait} reduced={reduced} ctx={{ pageOf, answers, plan }} prev={prevAnim} />
                 ) : null}
                 {phase === 'beats' && !showResume && beat.pin && (
                   // pin.at 'top' | 'bottom' puts the card in the empty band so it doesn't cover what it talks about

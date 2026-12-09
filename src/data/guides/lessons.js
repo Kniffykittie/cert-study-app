@@ -9,6 +9,7 @@ import AUDIO_NP_1_2 from './network-plus/lessons/ch-1-2-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
+import { chapterList } from './index'
 
 // Teacher marks found by the stillness check (Phase 215) live in a generated <lesson>-marks.js next to each lesson:
 // { 'sceneId-beatIdx': { cues, marks } }, merged into the beats here so the lesson scripts stay readable.
@@ -78,4 +79,30 @@ export function getLearningPath(cert, chapterId, { parts = 0, pages = 0, labs = 
   if (labs.length) steps.push({ kind: 'labs', ids: labs })
   steps.push({ kind: 'quiz' })
   return steps
+}
+
+// THE CLASS PLAN (Phase 217, user: "the video is the class session, the book and Packet Tracer are the homework"). The
+// learning path expanded into rows the `class-plan` lesson scene draws and the lesson's end screen links to, so the
+// teacher's spoken plan, the homework list and the chapter checklist always come from the same data. `labs` are the
+// lesson page's lab objects ({ id, number, title, href }). homework = the rows between this part's video and the next
+// video (or the end), next = the next part, else the next written chapter.
+export function classPlan(cert, chapter, labs = [], part = 1) {
+  const parts = getLessonParts(cert, chapter.id)
+  const steps = getLearningPath(cert, chapter.id, { parts: parts.length, pages: chapter.sections.length, labs: labs.map(l => l.id) })
+  const rows = []
+  for (const st of steps) {
+    if (st.kind === 'video') rows.push({ kind: 'video', part: st.part, label: parts.length > 1 ? `Class: video part ${st.part}` : 'Class: this video', sub: parts.length > 1 ? parts[st.part - 1]?.partTitle || '' : '' })
+    else if (st.kind === 'pages') rows.push({ kind: 'pages', from: st.from, to: st.to, label: st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`, sub: 'in the chapter' })
+    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${String(l.title).split(':')[0].trim()}`, sub: 'in Packet Tracer' }) }
+    else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter' })
+  }
+  const current = rows.findIndex(r => r.kind === 'video' && r.part === part)
+  const nextVid = rows.findIndex((r, i) => i > current && r.kind === 'video')
+  const homework = rows.slice(current + 1, nextVid < 0 ? rows.length : nextVid)
+  const list = chapterList(cert)
+  const nc = list.slice(list.findIndex(c => c.id === chapter.id) + 1).find(c => c.ready !== false)
+  const next = nextVid >= 0
+    ? { kind: 'next', label: `Next class: video part ${part + 1}`, sub: parts[part]?.partTitle || '' }
+    : nc ? { kind: 'next', label: `Next class: chapter ${nc.id}`, sub: nc.title } : null
+  return { rows, current, homework, next }
 }

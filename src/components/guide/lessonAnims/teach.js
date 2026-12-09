@@ -3,9 +3,14 @@
 // - `part-map`: the chapter's map at the start of each part, so a learner always knows how big the topic is, where they
 //   are in it, and what this part will (and won't) cover. visual: { chapter, parts: [{ title, minutes, items: [..] }],
 //   current (0-based) }. Cues it reads (all optional): 'here' (the "You are here" tag), 'items' (this part's list starts).
+// - `class-plan` (Phase 217): the class-and-homework plan, drawn from the chapter's real learning path (ctx.plan, built
+//   by classPlan() in src/data/guides/lessons.js, so it always matches the chapter checklist). visual: { mode: 'intro' |
+//   'homework', rowCues: [cueKey, …] } — one cue key per drawn row, in order (intro = every row; homework = this part's
+//   homework rows + a "Next class" row). A row whose cue is missing appears with the row before it. Intro highlights
+//   today's video and dims what came before it.
 import { KIT, registerAnims, backOut } from '@/components/guide/LessonAnims'
 
-const { Txt, Pill, tint, wrapText } = KIT
+const { Txt, Pill, tint, wrapText, clamp } = KIT
 
 function PartMap({ A, P, scene }) {
   const v = scene.visual
@@ -47,4 +52,63 @@ function PartMap({ A, P, scene }) {
   )
 }
 
-registerAnims({ 'part-map': PartMap })
+function PlanIcon({ kind, x, y, c }) {
+  const st = { fill: 'none', stroke: c, strokeWidth: 2.4, strokeLinejoin: 'round', strokeLinecap: 'round' }
+  if (kind === 'video') return <g><circle cx={x} cy={y} r="13" {...st} /><path d={`M ${x - 4} ${y - 6} L ${x + 7} ${y} L ${x - 4} ${y + 6} Z`} fill={c} /></g>
+  if (kind === 'pages') return <g><path d={`M ${x} ${y - 9} C ${x - 4} ${y - 12} ${x - 10} ${y - 12} ${x - 13} ${y - 10} L ${x - 13} ${y + 10} C ${x - 10} ${y + 8} ${x - 4} ${y + 8} ${x} ${y + 11} C ${x + 4} ${y + 8} ${x + 10} ${y + 8} ${x + 13} ${y + 10} L ${x + 13} ${y - 10} C ${x + 10} ${y - 12} ${x + 4} ${y - 12} ${x} ${y - 9} Z M ${x} ${y - 9} L ${x} ${y + 11}`} {...st} /></g>
+  if (kind === 'lab') return <g><rect x={x - 13} y={y - 11} width="26" height="17" rx="3" {...st} /><path d={`M ${x - 6} ${y + 12} L ${x + 6} ${y + 12} M ${x} ${y + 6} L ${x} ${y + 12}`} {...st} /></g>
+  if (kind === 'quiz') return <g><circle cx={x} cy={y} r="13" {...st} /><path d={`M ${x - 6} ${y} L ${x - 1} ${y + 5} L ${x + 7} ${y - 5}`} {...st} /></g>
+  return <path d={`M ${x - 11} ${y} L ${x + 10} ${y} M ${x + 3} ${y - 7} L ${x + 10} ${y} L ${x + 3} ${y + 7}`} {...st} />
+}
+
+function ClassPlan({ A, P, scene, ctx }) {
+  const v = scene.visual
+  const plan = ctx?.plan
+  if (!plan) return null
+  const homework = v.mode === 'homework'
+  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])] : plan.rows
+  const cues = v.rowCues || []
+  const W = P ? 540 : 960
+  const x0 = P ? 24 : 40, w = W - 2 * x0
+  const top = P ? 118 : 116, bottom = P ? 640 : 512
+  const rh = Math.min(P ? (homework ? 74 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
+  const two = P && rh >= 54
+  const sz = P ? 19 : 20
+  let prevO = 1
+  const os = rows.map((r, i) => {
+    const o = cues[i] ? A.p(cues[i], 0.4) : i === 0 ? 1 : prevO
+    prevO = o
+    return o
+  })
+  const title = v.title || (homework ? 'Your homework' : 'How this chapter works')
+  const sub = v.sub || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
+  return (
+    <g>
+      <Txt x={x0} y={P ? 64 : 62} s={P ? 24 : 27} w={900} anchor="start">{title}</Txt>
+      <Txt x={x0} y={P ? 94 : 92} s={P ? 19 : 19} w={700} anchor="start" fill="var(--text-secondary)">{sub}</Txt>
+      {rows.map((r, i) => {
+        const o = os[i]
+        if (o <= 0.001) return null
+        const isToday = !homework && i === plan.current
+        const earlier = !homework && i < plan.current
+        const isNext = r.kind === 'next'
+        const y = top + i * rh
+        const h = rh - (P ? 8 : 8)
+        const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
+        const cy = y + h / 2
+        return (
+          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
+            <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
+            <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
+            <Txt x={x0 + 58} y={two ? y + h / 2 - 4 : cy + 7} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
+            {r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
+            {r.sub && !P && !isToday && <Txt x={x0 + w - 18} y={cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{r.sub}</Txt>}
+            {isToday && <Pill x={x0 + w - 16} y={cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+registerAnims({ 'part-map': PartMap, 'class-plan': ClassPlan })
