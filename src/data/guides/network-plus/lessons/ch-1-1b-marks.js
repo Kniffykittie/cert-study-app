@@ -30,7 +30,7 @@ const MARKS = {
    "mk1_2": "internet",
    "mk1_3": "follow",
    "mt1_1": "only",
-   "mt1_2": "frame"
+   "mt1_2": "request"
   },
   "marks": [
    {
@@ -259,10 +259,10 @@ const MARKS = {
  "layer3-5": {
   "cues": {
    "mk5_1": "matches#2",
-   "mk5_2": "best",
+   "mk5_2": "specific",
    "mk5_3": "default#2",
    "mt5_1": "people",
-   "mt5_2": "first",
+   "mt5_2": "wins",
    "mt5_3": "last#2"
   },
   "marks": [
@@ -353,7 +353,10 @@ const MARKS = {
    "mk3_1": "sixtyone",
    "mk3_2": "checksum",
    "mk3_3": "source",
-   "mk3_4": "destination"
+   "mk3_4": "destination",
+   "mu3_1": "source",
+   "mu3_2": "private",
+   "mu3_3": "nat"
   },
   "marks": [
    {
@@ -405,6 +408,45 @@ const MARKS = {
     "h": 24,
     "p": null,
     "delay": 0.1
+   },
+   {
+    "cue": "mu3_1",
+    "kind": "circle",
+    "x": 662,
+    "y": 312,
+    "w": 180,
+    "h": 24,
+    "p": {
+     "x": 244,
+     "y": 371,
+     "w": 171,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_2",
+    "kind": "underline",
+    "x": 344,
+    "y": 312,
+    "w": 156,
+    "h": 24,
+    "p": null,
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_3",
+    "kind": "note",
+    "text": "NAT: the private source becomes a public IP",
+    "x": 480,
+    "y": 480,
+    "p": {
+     "x": 270,
+     "y": 600,
+     "s": 19,
+     "text": "NAT: private source\nbecomes a public IP"
+    },
+    "delay": 0.1
    }
   ]
  },
@@ -412,7 +454,8 @@ const MARKS = {
   "cues": {
    "mk1_1": "deliver",
    "mk1_2": "learn",
-   "mk1_3": "gateway"
+   "mk1_3": "gateway",
+   "mu1_1": "mix"
   },
   "marks": [
    {
@@ -459,6 +502,21 @@ const MARKS = {
      "h": 56
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mu1_1",
+    "kind": "circle",
+    "x": 446,
+    "y": 165,
+    "w": 68,
+    "h": 24,
+    "p": {
+     "x": 340,
+     "y": 197,
+     "w": 61,
+     "h": 22
+    },
+    "delay": 0.1
    }
   ]
  },
@@ -467,7 +525,10 @@ const MARKS = {
    "mk3_1": "same",
    "mk3_2": "hop#3",
    "mk3_3": "two",
-   "mk3_4": "both"
+   "mk3_4": "answer",
+   "mu3_1": "puzzle",
+   "mu3_2": "builds",
+   "mu3_3": "destination"
   },
   "marks": [
    {
@@ -518,6 +579,46 @@ const MARKS = {
      "w": 14,
      "h": 26
     },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_1",
+    "kind": "circle",
+    "x": 446,
+    "y": 165,
+    "w": 68,
+    "h": 24,
+    "p": {
+     "x": 340,
+     "y": 197,
+     "w": 61,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_2",
+    "kind": "circle",
+    "x": 277,
+    "y": 268,
+    "w": 139,
+    "h": 24,
+    "p": {
+     "x": 93,
+     "y": 430,
+     "w": 132,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_3",
+    "kind": "underline",
+    "x": 70,
+    "y": 459,
+    "w": 129,
+    "h": 24,
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -794,7 +895,7 @@ const MARKS = {
  },
  "upper-2": {
   "cues": {
-   "mk2_1": "shrinking",
+   "mk2_1": "compressing",
    "mk2_2": "https",
    "mk2_3": "six#2",
    "mk2_4": "seven"
@@ -994,12 +1095,7 @@ const MARKS = {
     "y": 326,
     "w": 93,
     "h": 22,
-    "p": {
-     "x": 75,
-     "y": 184,
-     "w": 93,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1009,12 +1105,7 @@ const MARKS = {
     "y": 296,
     "w": 96,
     "h": 20,
-    "p": {
-     "x": 75,
-     "y": 160,
-     "w": 95,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1024,12 +1115,7 @@ const MARKS = {
     "y": 266,
     "w": 92,
     "h": 20,
-    "p": {
-     "x": 75,
-     "y": 136,
-     "w": 91,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1039,12 +1125,7 @@ const MARKS = {
     "y": 236,
     "w": 104,
     "h": 22,
-    "p": {
-     "x": 75,
-     "y": 112,
-     "w": 105,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1054,12 +1135,7 @@ const MARKS = {
     "y": 206,
     "w": 89,
     "h": 20,
-    "p": {
-     "x": 75,
-     "y": 88,
-     "w": 89,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1069,12 +1145,7 @@ const MARKS = {
     "y": 176,
     "w": 131,
     "h": 20,
-    "p": {
-     "x": 75,
-     "y": 64,
-     "w": 131,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -1084,12 +1155,7 @@ const MARKS = {
     "y": 146,
     "w": 118,
     "h": 22,
-    "p": {
-     "x": 75,
-     "y": 40,
-     "w": 119,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -1129,7 +1195,8 @@ const MARKS = {
  },
  "layer3-2": {
   "cues": {
-   "mt2_1": "numbers"
+   "mt2_1": "numbers",
+   "mu2_1": "part"
   },
   "marks": [
    {
@@ -1144,6 +1211,21 @@ const MARKS = {
      "y": 67,
      "w": 217,
      "h": 42
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 279,
+    "y": 137,
+    "w": 190,
+    "h": 24,
+    "p": {
+     "x": 100,
+     "y": 127,
+     "w": 173,
+     "h": 22
     },
     "delay": 0.1
    }
@@ -1206,7 +1288,8 @@ const MARKS = {
  "ip-fields-0": {
   "cues": {
    "mt0_1": "packet",
-   "mt0_2": "fields"
+   "mt0_2": "fields",
+   "mu0_1": "wireshark"
   },
   "marks": [
    {
@@ -1238,13 +1321,27 @@ const MARKS = {
      "h": 26
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mu0_1",
+    "kind": "note",
+    "text": "Wireshark = a capture tool",
+    "x": 480,
+    "y": 320,
+    "p": {
+     "x": 270,
+     "y": 400,
+     "s": 19
+    },
+    "delay": 0.1
    }
   ]
  },
  "ip-fields-1": {
   "cues": {
    "mt1_1": "tcp",
-   "mt1_2": "numbers"
+   "mt1_2": "numbers",
+   "mu1_1": "windows"
   },
   "marks": [
    {
@@ -1274,6 +1371,19 @@ const MARKS = {
      "y": 298,
      "w": 77,
      "h": 21
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_1",
+    "kind": "note",
+    "text": "Windows PCs start at TTL 128",
+    "x": 480,
+    "y": 330,
+    "p": {
+     "x": 270,
+     "y": 420,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -1320,7 +1430,9 @@ const MARKS = {
  "layer4-6": {
   "cues": {
    "mt6_1": "udp",
-   "mt6_2": "voice"
+   "mt6_2": "voice",
+   "mu6_1": "dns",
+   "mu6_2": "names"
   },
   "marks": [
    {
@@ -1350,6 +1462,34 @@ const MARKS = {
      "y": 176,
      "w": 100,
      "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu6_1",
+    "kind": "circle",
+    "x": 622,
+    "y": 288,
+    "w": 136,
+    "h": 25,
+    "p": {
+     "x": 332,
+     "y": 250,
+     "w": 136,
+     "h": 26
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu6_2",
+    "kind": "note",
+    "text": "DNS: names → IP addresses",
+    "x": 688,
+    "y": 370,
+    "p": {
+     "x": 270,
+     "y": 450,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -1396,7 +1536,9 @@ const MARKS = {
  "tcp-fields-2": {
   "cues": {
    "mt2_1": "sender",
-   "mt2_2": "flag"
+   "mt2_2": "flags",
+   "mu2_1": "window",
+   "mu2_2": "flow"
   },
   "marks": [
    {
@@ -1426,6 +1568,35 @@ const MARKS = {
      "y": 453,
      "w": 150,
      "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 344,
+    "y": 412,
+    "w": 72,
+    "h": 24,
+    "p": {
+     "x": 244,
+     "y": 504,
+     "w": 69,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "note",
+    "text": "Flow control: a busy receiver shrinks its window",
+    "x": 480,
+    "y": 490,
+    "p": {
+     "x": 270,
+     "y": 600,
+     "s": 19,
+     "text": "Flow control: a busy\nreceiver shrinks its window"
     },
     "delay": 0.1
    }
@@ -1539,7 +1710,8 @@ const MARKS = {
   "cues": {
    "mt1_1": "middle",
    "mt1_2": "quick",
-   "mt1_3": "bottomup#2"
+   "mt1_3": "bottomup#2",
+   "mu1_1": "firewalls"
   },
   "marks": [
    {
@@ -1576,12 +1748,21 @@ const MARKS = {
     "h": 28,
     "p": null,
     "delay": 0.1
+   },
+   {
+    "cue": "mu1_1",
+    "kind": "note",
+    "text": "A failed ping isn't proof: firewalls block it",
+    "x": 620,
+    "y": 470,
+    "p": null,
+    "delay": 0.1
    }
   ]
  },
  "tcpip-0": {
   "cues": {
-   "mt0_1": "confusion",
+   "mt0_1": "application",
    "mt0_2": "only"
   },
   "marks": [
@@ -1612,6 +1793,303 @@ const MARKS = {
      "y": 96,
      "w": 175,
      "h": 423
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "plan2-1": {
+  "cues": {
+   "mu1_1": "labs",
+   "mu1_2": "before"
+  },
+  "marks": [
+   {
+    "cue": "mu1_1",
+    "kind": "underline",
+    "x": 98,
+    "y": 210,
+    "w": 145,
+    "h": 24,
+    "p": {
+     "x": 82,
+     "y": 238,
+     "w": 138,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_2",
+    "kind": "note",
+    "text": "Do Lab 1 before Lab 3:\nLab 3 opens your Lab 1 file",
+    "x": 480,
+    "y": 380,
+    "p": {
+     "x": 270,
+     "y": 470,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "layer3-7": {
+  "cues": {
+   "mu7_1": "exceeded",
+   "mu7_2": "forever"
+  },
+  "marks": [
+   {
+    "cue": "mu7_1",
+    "kind": "note",
+    "text": "The router sends back: time exceeded",
+    "x": 480,
+    "y": 110,
+    "p": {
+     "x": 270,
+     "y": 330,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu7_2",
+    "kind": "note",
+    "text": "TTL hits 0 → dropped: no endless loops",
+    "x": 480,
+    "y": 505,
+    "p": {
+     "x": 270,
+     "y": 620,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "hop-2": {
+  "cues": {
+   "mu2_1": "router#2",
+   "mu2_2": "destination"
+  },
+  "marks": [
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 446,
+    "y": 165,
+    "w": 68,
+    "h": 23,
+    "p": {
+     "x": 340,
+     "y": 197,
+     "w": 61,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "circle",
+    "x": 755,
+    "y": 160,
+    "w": 150,
+    "h": 24,
+    "p": {
+     "x": 340,
+     "y": 320,
+     "w": 135,
+     "h": 21
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "tcp-fields-1": {
+  "cues": {
+   "mu1_1": "eighty",
+   "mu1_2": "with"
+  },
+  "marks": [
+   {
+    "cue": "mu1_1",
+    "kind": "circle",
+    "x": 344,
+    "y": 212,
+    "w": 24,
+    "h": 24,
+    "p": {
+     "x": 244,
+     "y": 238,
+     "w": 23,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_2",
+    "kind": "note",
+    "text": "Port + IP address = a socket",
+    "x": 480,
+    "y": 330,
+    "p": {
+     "x": 270,
+     "y": 400,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "wrap-0": {
+  "cues": {
+   "mu0_1": "trip",
+   "mu0_2": "page"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "note",
+    "text": "Short trip: front desk → records server",
+    "x": 690,
+    "y": 200,
+    "p": {
+     "x": 270,
+     "y": 420,
+     "s": 19,
+     "text": "Front desk → records server"
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu0_2",
+    "kind": "note",
+    "text": "Same local network, no router",
+    "x": 690,
+    "y": 244,
+    "p": {
+     "x": 270,
+     "y": 460,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "final-1": {
+  "cues": {
+   "mu1_1": "trailer",
+   "mu1_2": "segment",
+   "mu1_3": "up"
+  },
+  "marks": [
+   {
+    "cue": "mu1_1",
+    "kind": "note",
+    "text": "Layer 2 adds a\ntrailer: the FCS",
+    "x": 779,
+    "y": 230,
+    "p": {
+     "x": 270,
+     "y": 500,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_2",
+    "kind": "underline",
+    "x": 363,
+    "y": 363,
+    "w": 234,
+    "h": 27,
+    "p": null,
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_3",
+    "kind": "note",
+    "text": "On the way up,\nheaders come off",
+    "x": 779,
+    "y": 330,
+    "p": {
+     "x": 270,
+     "y": 580,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "final-2": {
+  "cues": {
+   "mu2_1": "ports",
+   "mu2_2": "hardest"
+  },
+  "marks": [
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 651,
+    "y": 314,
+    "w": 42,
+    "h": 24,
+    "p": {
+     "x": 36,
+     "y": 597,
+     "w": 43,
+     "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "underline",
+    "x": 663,
+    "y": 363,
+    "w": 234,
+    "h": 27,
+    "p": null,
+    "delay": 0.1
+   }
+  ]
+ },
+ "homework2-0": {
+  "cues": {
+   "mu0_1": "closes",
+   "mu0_2": "ping"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "note",
+    "text": "The pages add: how TCP closes a connection",
+    "x": 64,
+    "y": 240,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 260,
+     "anchor": "start",
+     "s": 19,
+     "text": "Pages add: how TCP\ncloses a connection"
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu0_2",
+    "kind": "note",
+    "text": "…and why a failed ping proves little",
+    "x": 64,
+    "y": 284,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 330,
+     "anchor": "start",
+     "s": 19,
+     "text": "…and why a failed ping\nproves little"
     },
     "delay": 0.1
    }

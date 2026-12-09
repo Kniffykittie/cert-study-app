@@ -570,7 +570,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
   guide: true,
   title: 'Network+ Guide Labs — Brightwater Vet Clinic',
   color: '#a78bfa',
-  software: 'Packet Tracer',
+  software: 'Cisco Packet Tracer 8.x (free at netacad.com)',
   description: 'Story-driven labs that go with each Network+ study guide chapter. You are the new junior network tech at Brightwater Veterinary Clinic, and every lab is a real task from your job.',
   tip: 'Save your Packet Tracer file after every lab (File → Save As, for example brightwater-1-1.pkt). Later labs build on the same network.',
   labs: [

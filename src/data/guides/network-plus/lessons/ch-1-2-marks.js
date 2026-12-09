@@ -6,7 +6,6 @@ const MARKS = {
   "cues": {
    "mk3_1": "right",
    "mk3_2": "cables",
-   "mk3_3": "providers#2",
    "mk3_4": "plug"
   },
   "marks": [
@@ -36,21 +35,6 @@ const MARKS = {
      "x": 55,
      "y": 57,
      "w": 170,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk3_3",
-    "kind": "circle",
-    "x": 630,
-    "y": 320,
-    "w": 140,
-    "h": 20,
-    "p": {
-     "x": 320,
-     "y": 262,
-     "w": 140,
      "h": 22
     },
     "delay": 0.1
@@ -183,8 +167,7 @@ const MARKS = {
  "firewall-2": {
   "cues": {
    "mk2_1": "second",
-   "mk2_2": "records",
-   "mk2_3": "sharing"
+   "mk2_2": "records"
   },
   "marks": [
    {
@@ -214,21 +197,6 @@ const MARKS = {
      "y": 304,
      "w": 76,
      "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_3",
-    "kind": "circle",
-    "x": 680,
-    "y": 247,
-    "w": 84,
-    "h": 24,
-    "p": {
-     "x": 196,
-     "y": 506,
-     "w": 80,
-     "h": 23
     },
     "delay": 0.1
    }
@@ -294,7 +262,8 @@ const MARKS = {
    "mk6_2": "user",
    "mk6_3": "block",
    "mk6_4": "hostbased",
-   "mk6_5": "single"
+   "mk6_5": "single",
+   "mu6_1": "any"
   },
   "marks": [
    {
@@ -365,6 +334,15 @@ const MARKS = {
      "w": 98,
      "h": 73
     },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu6_1",
+    "kind": "note",
+    "text": "…even on café Wi-Fi",
+    "x": 800,
+    "y": 470,
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -507,8 +485,7 @@ const MARKS = {
  "ids-ips-5": {
   "cues": {
    "mk5_1": "positive",
-   "mk5_2": "normal#2",
-   "mk5_3": "opposite"
+   "mk5_2": "normal#2"
   },
   "marks": [
    {
@@ -537,21 +514,6 @@ const MARKS = {
      "x": 62,
      "y": 429,
      "w": 212,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk5_3",
-    "kind": "circle",
-    "x": 82,
-    "y": 167,
-    "w": 201,
-    "h": 24,
-    "p": {
-     "x": 62,
-     "y": 139,
-     "w": 191,
      "h": 22
     },
     "delay": 0.1
@@ -632,8 +594,7 @@ const MARKS = {
   "cues": {
    "mk4_1": "forward",
    "mk4_2": "reverse",
-   "mk4_3": "explicit",
-   "mk4_4": "knows"
+   "mk4_3": "explicit"
   },
   "marks": [
    {
@@ -678,21 +639,6 @@ const MARKS = {
      "y": 130,
      "w": 48,
      "h": 73
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk4_4",
-    "kind": "underline",
-    "x": 90,
-    "y": 333,
-    "w": 189,
-    "h": 24,
-    "p": {
-     "x": 40,
-     "y": 369,
-     "w": 179,
-     "h": 22
     },
     "delay": 0.1
    }
@@ -757,7 +703,9 @@ const MARKS = {
    "mk2_1": "fibre",
    "mk2_2": "ethernet",
    "mk2_3": "databases",
-   "mk2_4": "folders"
+   "mk2_4": "folders",
+   "mu2_1": "switches",
+   "mu2_2": "iscsi"
   },
   "marks": [
    {
@@ -819,32 +767,47 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 768,
+    "y": 393,
+    "w": 120,
+    "h": 24,
+    "p": {
+     "x": 373,
+     "y": 544,
+     "w": 114,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "circle",
+    "x": 646,
+    "y": 447,
+    "w": 149,
+    "h": 22,
+    "p": {
+     "x": 214,
+     "y": 559,
+     "w": 149,
+     "h": 22
+    },
+    "delay": 0.1
    }
   ]
  },
  "cdn-4": {
   "cues": {
-   "mk4_1": "one",
    "mk4_2": "copies",
    "mk4_3": "many",
-   "mk4_4": "near"
+   "mk4_4": "near",
+   "mu4_1": "shares"
   },
   "marks": [
-   {
-    "cue": "mk4_1",
-    "kind": "circle",
-    "x": 81,
-    "y": 285,
-    "w": 58,
-    "h": 24,
-    "p": {
-     "x": 142,
-     "y": 100,
-     "w": 56,
-     "h": 21
-    },
-    "delay": 0.1
-   },
    {
     "cue": "mk4_2",
     "kind": "circle",
@@ -889,6 +852,15 @@ const MARKS = {
      "h": 21
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mu4_1",
+    "kind": "note",
+    "text": "Load balancer: one place, many servers",
+    "x": 480,
+    "y": 490,
+    "p": null,
+    "delay": 0.1
    }
   ]
  },
@@ -896,10 +868,7 @@ const MARKS = {
   "cues": {
    "mk2_1": "clienttosite",
    "mk2_2": "laptop",
-   "mk2_3": "sitetosite#2",
-   "mk2_4": "ipsec",
-   "mk2_5": "ssl",
-   "mk2_6": "secure"
+   "mk2_3": "sitetosite#2"
   },
   "marks": [
    {
@@ -939,51 +908,6 @@ const MARKS = {
      "y": 190,
      "w": 232,
      "h": 21
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_4",
-    "kind": "circle",
-    "x": 76,
-    "y": 223,
-    "w": 68,
-    "h": 24,
-    "p": {
-     "x": 37,
-     "y": 284,
-     "w": 66,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_5",
-    "kind": "circle",
-    "x": 86,
-    "y": 381,
-    "w": 48,
-    "h": 39,
-    "p": {
-     "x": 46,
-     "y": 451,
-     "w": 48,
-     "h": 39
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_6",
-    "kind": "circle",
-    "x": 411,
-    "y": 437,
-    "w": 139,
-    "h": 24,
-    "p": {
-     "x": 204,
-     "y": 539,
-     "w": 133,
-     "h": 22
     },
     "delay": 0.1
    }
@@ -1081,108 +1005,6 @@ const MARKS = {
    }
   ]
  },
- "final-2": {
-  "cues": {
-   "mk2_1": "firewall",
-   "mk2_2": "ips",
-   "mk2_3": "balancer",
-   "mk2_4": "cdn",
-   "mt2_1": "question",
-   "mt2_2": "device"
-  },
-  "marks": [
-   {
-    "cue": "mk2_1",
-    "kind": "circle",
-    "x": 353,
-    "y": 247,
-    "w": 74,
-    "h": 24,
-    "p": {
-     "x": 235,
-     "y": 264,
-     "w": 70,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_2",
-    "kind": "circle",
-    "x": 504,
-    "y": 333,
-    "w": 32,
-    "h": 24,
-    "p": {
-     "x": 191,
-     "y": 400,
-     "w": 31,
-     "h": 21
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_3",
-    "kind": "circle",
-    "x": 587,
-    "y": 333,
-    "w": 136,
-    "h": 24,
-    "p": {
-     "x": 93,
-     "y": 495,
-     "w": 129,
-     "h": 21
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_4",
-    "kind": "circle",
-    "x": 130,
-    "y": 100,
-    "w": 96,
-    "h": 24,
-    "p": {
-     "x": 191,
-     "y": 170,
-     "w": 91,
-     "h": 21
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mt2_1",
-    "kind": "underline",
-    "x": 333,
-    "y": 123,
-    "w": 234,
-    "h": 24,
-    "p": {
-     "x": 58,
-     "y": 229,
-     "w": 223,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mt2_2",
-    "kind": "box",
-    "x": 353,
-    "y": 247,
-    "w": 370,
-    "h": 110,
-    "p": {
-     "x": 93,
-     "y": 264,
-     "w": 212,
-     "h": 252
-    },
-    "delay": 0.1
-   }
-  ]
- },
  "vpn-3": {
   "cues": {
    "mk3_1": "second",
@@ -1225,7 +1047,7 @@ const MARKS = {
   "cues": {
    "mk3_1": "database",
    "mk3_2": "disklike",
-   "mk3_3": "shared"
+   "mk3_3": "nas"
   },
   "marks": [
    {
@@ -1354,7 +1176,7 @@ const MARKS = {
  "proxy-2": {
   "cues": {
    "mt2_1": "balancer",
-   "mt2_2": "surprises"
+   "mt2_2": "hides"
   },
   "marks": [
    {
@@ -1385,6 +1207,38 @@ const MARKS = {
      "w": 130,
      "h": 22
     },
+    "delay": 0.1
+   }
+  ]
+ },
+ "load-balancer-0": {
+  "cues": {
+   "mu0_1": "crash"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "note",
+    "text": "One server = a single point of failure",
+    "x": 600,
+    "y": 470,
+    "p": null,
+    "delay": 0.1
+   }
+  ]
+ },
+ "vpn-0": {
+  "cues": {
+   "mu0_1": "home"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "note",
+    "text": "Dana at home → Records at the clinic",
+    "x": 480,
+    "y": 90,
+    "p": null,
     "delay": 0.1
    }
   ]

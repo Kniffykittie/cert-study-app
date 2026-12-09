@@ -40,7 +40,7 @@ function IdsIps({ A, P }) {
   const pts = [L.at, L.fw, L.sw, L.ips, L.srv]
   const stop = blocked ? 0.74 : 1
   const timeTxt = b >= 3 && A.on(b === 3 ? 't301' : '#4') ? '3:01 a.m.' : '3:00 a.m.'
-  const alertO = b === 2 ? A.p('alert', 0.45, 0, backOut) : b === 3 || b === 4 ? 0.9 : 0
+  const alertO = b === 2 ? A.p('alert', 0.45, 0, backOut) : b === 3 ? 0.9 - 0.55 * A.p('ips', 0.4) : b === 4 ? 0.35 : 0
   const ah = P ? 124 : 96
   return (
     <g>
@@ -78,8 +78,8 @@ function IdsIps({ A, P }) {
           <g opacity={Math.min(1, alertO)}>
             <rect x={L.alert.x} y={L.alert.y} width={L.alert.w} height={ah} rx="12" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
             {P
-              ? <><Txt x={L.alert.x + 16} y={L.alert.y + 32} s={19} w={900} anchor="start">⚠ IDS alert</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 62} s={19} w={700} anchor="start">4,000 failed sign-ins</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 96} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={b === 2 ? A.p('bf', 0.4) : 1}>Read at 7:30 a.m.</Txt></>
-              : <><Txt x={L.alert.x + 16} y={L.alert.y + 34} s={20} w={900} anchor="start">⚠ Alert: 4,000 failed sign-ins</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 68} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={b === 2 ? A.p('bf', 0.4) : 1}>Dana reads it at 7:30 a.m.</Txt></>}
+              ? <><Txt x={L.alert.x + 16} y={L.alert.y + 32} s={19} w={900} anchor="start">⚠ IDS alert</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 62} s={19} w={700} anchor="start">4,000 sign-in tries</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 96} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={b === 2 ? A.p('bf', 0.4) : 1}>Read at 7:30 a.m.</Txt></>
+              : <><Txt x={L.alert.x + 16} y={L.alert.y + 34} s={20} w={900} anchor="start">⚠ IDS alone: 4,000 sign-in tries</Txt><Txt x={L.alert.x + 16} y={L.alert.y + 68} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={b === 2 ? A.p('bf', 0.4) : 1}>Dana reads it at 7:30 a.m.</Txt></>}
           </g>
         )}
       </g>
@@ -247,14 +247,14 @@ function Proxies({ A, P }) {
         <g opacity={explO}>
           <rect x={L.card.x} y={L.card.y} width={L.card.w} height="76" rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
           <Txt x={L.card.x + 18} y={L.card.y + 32} s={sz} w={900} anchor="start">Explicit: set in the browser</Txt>
-          <Txt x={L.card.x + 18} y={L.card.y + 60} s={sz} w={600} anchor="start" fill="var(--text-secondary)" mono>Proxy: 10.61.10.30 : 8080</Txt>
+          <Txt x={L.card.x + 18} y={L.card.y + 60} s={sz} w={600} anchor="start" fill="var(--text-secondary)" mono>Proxy: 192.168.10.30 : 8080</Txt>
         </g>
       )}
       {transO > 0 && (
         <g opacity={transO}>
           <rect x={L.card.x} y={L.card.y} width={L.card.w} height="76" rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
           <Txt x={L.card.x + 18} y={L.card.y + 32} s={sz} w={900} anchor="start">Transparent: catches it on the way</Txt>
-          <Txt x={L.card.x + 18} y={L.card.y + 60} s={sz} w={600} anchor="start" fill="var(--text-secondary)">Nothing set on the computer</Txt>
+          <Txt x={L.card.x + 18} y={L.card.y + 60} s={sz} w={600} anchor="start" fill="var(--text-secondary)" o={A.b === 3 ? A.p('nothing', 0.4) : 1}>Nothing set on the computer</Txt>
         </g>
       )}
       {revO > 0 && (
@@ -333,7 +333,7 @@ function NasSan({ A, P }) {
           <Appl x={S.arr[0]} y={S.arr[1]} kind="disks" glow={b === 2 ? bump(A.since('san'), 1.2) : 0} />
           <Lbl x={S.arr[0]} y={S.arr[1]} text="SAN storage" side={P ? 'below' : 'right'} hh={26} hw={38} s={sz} />
           <Pill x={S.fc[0]} y={S.fc[1]} text="Fibre Channel or iSCSI" s={sz} o={b === 2 ? A.p('fc', 0.4) : 1} />
-          <Pill x={P ? S.disk[0] + 60 : S.disk[0]} y={P ? S.disk[1] - 52 : S.disk[1]} text="Looks like a local disk" s={sz} anchor={P ? 'middle' : 'middle'} o={b === 2 ? A.p('disk', 0.4) : 1} c="var(--text-primary)" />
+          <Pill x={P ? 118 : S.disk[0]} y={P ? 512 : S.disk[1]} text={P ? 'Like a local disk' : 'Looks like a local disk'} s={sz} anchor={P ? 'middle' : 'middle'} o={b === 2 ? A.p('disk', 0.4) : 1} c="var(--text-primary)" />
         </g>
       )}
     </g>
@@ -395,8 +395,8 @@ function ApRoam({ A, P }) {
       {sameO > 0 && (
         <g opacity={sameO}>
           {[...L.pcs, dev].map(([x, y], i) => <Pill key={i} x={x} y={y + (i < 2 ? (P ? 50 : 52) : (P ? 74 : 78))} text="Staff network" s={P ? 19 : 19} c="var(--text-primary)" />)}
-          <Txt x={L.aps[1][0] + (P ? 0 : 140)} y={L.aps[1][1] + (P ? -40 : 46)} s={sz} w={800} anchor={P ? 'middle' : 'start'} o={A.p('bridge', 0.4)}>Bridges · layer 2</Txt>
-          <Txt x={L.aps[1][0] + (P ? 0 : 140)} y={L.aps[1][1] + (P ? -14 : 72)} s={sz} w={700} anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)" o={A.p('route', 0.4)}>Doesn't route</Txt>
+          <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 40 : 46)} s={sz} w={800} anchor="start" o={A.p('bridge', 0.4)}>Bridges</Txt>
+          <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 66 : 72)} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('route', 0.4)}>Doesn't route</Txt>
         </g>
       )}
       {b >= 2 && <Pill x={L.ssid[0]} y={L.ssid[1]} text="SSID: Brightwater-Staff" s={sz} o={b === 2 ? A.p('ssid', 0.4) : 1} c="var(--text-primary)" />}
@@ -460,7 +460,10 @@ function CdnEdge({ A, P }) {
         <g>
           {persP > 0 && persP < 1 && <Pkt x={mix(L.org[0], L.vis[0], persP)} y={mix(L.org[1], L.vis[1], persP) - 30} t="Your booking" c="var(--accent-blue)" />}
           {sameP > 0 && sameP < 1 && <Pkt x={mix(nearE[0], L.vis[0], sameP)} y={mix(nearE[1], L.vis[1], sameP) - 30} t="photos" c="var(--success)" />}
-          <Pill x={P ? 270 : 480} y={P ? 640 : 500} text="Personal: from the origin · Same for all: from the edge" s={P ? 19 : 20} o={A.p('same', 0.4, 0.6)} c="var(--text-primary)" />
+          {P ? <>
+            <Pill x={270} y={572} text="Personal → from the origin" s={19} o={A.p('same', 0.4, 0.6)} c="var(--text-primary)" />
+            <Pill x={270} y={616} text="Same for all → from the edge" s={19} o={A.p('same', 0.4, 0.9)} c="var(--text-primary)" />
+          </> : <Pill x={480} y={500} text="Personal: from the origin · Same for all: from the edge" s={20} o={A.p('same', 0.4, 0.6)} c="var(--text-primary)" />}
         </g>
       )}
     </g>
@@ -507,7 +510,7 @@ function VpnTunnel({ A, P }) {
         <g>
           {travel <= 0 && (
             <g>
-              <Chip x={chipX} y={L.chips} parts={[{ t: 'To: Records', w: P ? 150 : 160, c: 'var(--accent-purple)' }, { t: encP > 0.5 ? '🔒 ••••••' : 'Data', w: P ? 120 : 130, c: encP > 0.5 ? 'var(--text-secondary)' : 'var(--warning)' }]} o={A.p('orig', 0.4)} />
+              <Chip x={chipX} y={L.chips} parts={[{ t: encP > 0.5 ? '🔒 ••••••' : 'To: Records', w: P ? 150 : 160, c: encP > 0.5 ? 'var(--text-secondary)' : 'var(--accent-purple)' }, { t: encP > 0.5 ? '🔒 ••••••' : 'Data', w: P ? 120 : 130, c: encP > 0.5 ? 'var(--text-secondary)' : 'var(--warning)' }]} o={A.p('orig', 0.4)} />
               {wrapP > 0 && <g opacity={Math.min(1, wrapP)}><rect x={chipX - (P ? 248 : 268)} y={L.chips - 30} width={P ? 496 : 536} height="60" rx="12" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" /><Txt x={chipX - (P ? 236 : 256)} y={L.chips - 38} s={P ? 19 : 19} w={800} anchor="start">New packet: home → clinic</Txt></g>}
             </g>
           )}
@@ -529,9 +532,11 @@ function VpnTunnel({ A, P }) {
           <Firewall x={L.gw2[0]} y={L.gw2[1]} label="" />
           <Lbl x={L.gw2[0]} y={L.gw2[1]} text="Clinic" side="below" hh={26} s={sz} />
           <Pill x={(L.br[0] + L.gw2[0]) / 2} y={L.br[1] - (P ? 46 : 46)} text="Site-to-site: two networks" s={sz} c="var(--text-primary)" />
+          <Pill x={(L.br[0] + L.gw2[0]) / 2} y={L.br[1] + 40} text="IPsec" s={sz} o={b === 2 ? A.p('ipsecS', 0.4) : 1} c="var(--accent-purple)" />
         </g>
       )}
       {c2sLbl > 0 && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - (P ? 46 : 46)} text="Client-to-site: one device" s={sz} o={c2sLbl} c="var(--text-primary)" />}
+      {b >= 2 && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - 90} text="SSL/TLS · TCP 443" s={sz} o={b === 2 ? A.p('tlsS', 0.4) : 1} c="var(--accent-purple)" />}
     </g>
   )
 }
@@ -634,7 +639,7 @@ function TwoTtls({ A, P }) {
   const secs = b === 3 ? (lowered ? 300 : Math.max(0, 3600 - Math.floor(A.since('sec') * 40))) : 3600
   return (
     <g>
-      <Txt x={P ? 30 : 90} y={y - (P ? 78 : 74)} s={P ? 20 : 22} w={900} anchor="start" o={b === 0 ? A.p('ttl', 0.4) : 1}>IP TTL: counts hops</Txt>
+      <Txt x={P ? 30 : 90} y={y - (P ? 96 : 94)} s={P ? 20 : 22} w={900} anchor="start" o={b === 0 ? A.p('ttl', 0.4) : 1}>IP TTL: counts hops</Txt>
       <g opacity={topO}>
         {xs.slice(0, -1).map((x, i) => <line key={i} x1={x} y1={y} x2={xs[i + 1]} y2={y} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.5" />)}
         {nodes.map(([type, name], i) => (
@@ -673,7 +678,7 @@ function TwoTtls({ A, P }) {
       {pingO > 0 && (
         <g opacity={pingO}>
           <rect x={card.x} y={card.y} width={card.w} height={card.h} rx="12" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2" />
-          <Txt x={card.x + 20} y={card.y + 44} s={P ? 19 : 20} w={700} anchor="start" mono>{P ? 'Reply from 198.51.100.10:' : 'Reply from 198.51.100.10: time=24ms'}</Txt>
+          <Txt x={card.x + 20} y={card.y + 44} s={P ? 19 : 20} w={700} anchor="start" mono>{P ? 'Reply from 192.0.2.80:' : 'Reply from 192.0.2.80: time=24ms'}</Txt>
           <Txt x={card.x + 20} y={card.y + 86} s={P ? 22 : 24} w={900} anchor="start" mono o={A.p('n118', 0.3)}>TTL=118</Txt>
           {!P && <Txt x={card.x + 268} y={card.y + 86} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={b === 5 ? 1 : A.p('s64', 0.3)}>Usual starts:</Txt>}
           {[['s64', '64'], ['s128', '128'], ['s255', '255']].map(([k, t], i) => {

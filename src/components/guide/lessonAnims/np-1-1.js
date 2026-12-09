@@ -9,7 +9,8 @@ const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
 
 // visual: {
 //   caption, total?, totalCue?,
-//   fields: [{ k, label, size?, cue, dim? }]        row + first example value appear on the field's cue
+//   fields: [{ k, label, size?, cue, dim? }]
+//   cols[1].valCues?: { fieldKey: cue }            optional: that second-column value fades in on its own cue (not with the column)        row + first example value appear on the field's cue
 //   cols:   [{ name, vals: { k: text } }, { name, cue, vals }]   2nd column appears on its cue; differing values are outlined
 //   notes:  [{ cue, text }]                          lines under the table (a common mistake, an exam twist)
 // }
@@ -48,7 +49,8 @@ function HeaderFields({ A, P, scene }) {
         const v1 = has2 ? String(C[1].vals[f.k] ?? '') : ''
         const t0 = typed(v0, A.p(f.cue, 0.6, 0.25))
         const changed = diff(f.k)
-        const dO = changed ? A.p(c2cue, 0.4, 0.5 + i * 0.12) : 0
+        const vc = has2 && C[1].valCues ? C[1].valCues[f.k] : null
+        const dO = changed ? (vc ? A.p(vc, 0.4, 0.3) : A.p(c2cue, 0.4, 0.5 + i * 0.12)) : 0
         const valY = y + rh / 2 + 6
         return (
           <g key={f.k} opacity={Math.min(1, p * 1.4)} transform={`translate(${slide} 0)`}>
@@ -59,7 +61,7 @@ function HeaderFields({ A, P, scene }) {
               <Txt x={colX[0] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{t0}</Txt>
             </g>
             {has2 && c2 > 0 && (
-              <g opacity={P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
+              <g opacity={vc ? A.p(vc, 0.4) : P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
                 {changed && <rect x={colX[1]} y={y + 9} width={colW} height={rh - 18} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2.5" opacity={dO} />}
                 <Txt x={colX[1] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{v1}</Txt>
                 {changed && <Txt x={colX[1] + colW - 12} y={valY} s={sz} w={900} anchor="end" fill="var(--warning)" o={dO}>≠</Txt>}
@@ -107,14 +109,14 @@ function Domains({ A, P }) {
     <g>
       {L1o > 0.001 && (
         <g opacity={L1o}>
-          {collOne > 0 && ell(H[0], H[1], P ? 230 : 330, P ? 220 : 170, collOne, '9 7', 'var(--error)')}
+          {collOne > 0 && ell(H[0], H[1], P ? 230 : 330, P ? 220 : 170, collOne, '9 7', 'var(--warning)')}
           {bdom > 0 && ell(H[0], H[1], P ? 238 : 340, P ? 230 : 176, bdom, '3 6', 'var(--accent-blue)')}
           {L1.pcs.map(([x, y], i) => {
             const mx = mix(x, H[0], 0.42), my = mix(y, H[1], 0.42)
             return (
               <g key={i}>
                 <line x1={x} y1={y} x2={H[0]} y2={H[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.55" />
-                {perPort > 0 && <ellipse cx={mx} cy={my} rx={P ? 70 : 140} ry={P ? 42 : 64} transform={`rotate(${(Math.atan2(H[1] - y, H[0] - x) * 180) / Math.PI} ${mx} ${my})`} fill="none" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="9 7" opacity={Math.min(1, A.p('each', 0.4, i * 0.15)) * (b === 2 ? 0.5 : 1)} />}
+                {perPort > 0 && <ellipse cx={mx} cy={my} rx={P ? 70 : 140} ry={P ? 42 : 64} transform={`rotate(${(Math.atan2(H[1] - y, H[0] - x) * 180) / Math.PI} ${mx} ${my})`} fill="none" stroke="var(--warning)" strokeWidth="2.5" strokeDasharray="9 7" opacity={Math.min(1, A.p('each', 0.4, i * 0.15)) * (b === 2 ? 0.5 : 1)} />}
                 <Device type="pc" x={x} y={y} s={0.7} />
               </g>
             )
@@ -127,8 +129,8 @@ function Domains({ A, P }) {
             const pos = along([L1.pcs[0], H, [x, y]], bc)
             return <circle key={i} cx={pos[0]} cy={pos[1]} r="9" fill="var(--warning)" />
           })}
-          {b === 0 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Hub: 1 collision domain for everyone" s={sz} o={A.p('coll', 0.45, 0.3)} c="var(--error)" />}
-          {b === 1 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Switch: 1 collision domain per port" s={sz} o={A.p('each', 0.45, 0.6)} c="var(--error)" />}
+          {b === 0 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Hub: 1 collision domain for everyone" s={sz} o={A.p('coll', 0.45, 0.3)} c="var(--warning)" />}
+          {b === 1 && <Pill x={P ? 270 : 480} y={L1.lbl} text="Switch: 1 collision domain per port" s={sz} o={A.p('each', 0.45, 0.6)} c="var(--warning)" />}
           {b === 2 && <Pill x={P ? 270 : 480} y={L1.lbl} text="…but 1 broadcast domain" s={sz} o={A.p('bdom', 0.45, 0.3)} c="var(--accent-blue)" />}
         </g>
       )}
@@ -161,13 +163,38 @@ function Domains({ A, P }) {
       )}
       {b >= 4 && (
         <g opacity={A.p('#4', 0.4)}>
-          <rect x={P ? 24 : 200} y={P ? 236 : 150} width={P ? 492 : 560} height={P ? 200 : 210} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-          {[['Hub', 'one collision domain, shared'], ['Switch', 'a collision domain per port'], ['Router', 'a broadcast domain per interface']].map(([d, r], i) => (
+          <rect x={P ? 24 : 200} y={P ? 176 : 96} width={P ? 492 : 560} height={P ? 200 : 210} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          {[['Hub', 'one collision domain, shared'], ['Switch', 'one collision domain per port'], ['Router', 'a broadcast domain per interface']].map(([d, r], i) => (
             <g key={d} opacity={A.p('#4', 0.4, 0.3 + i * 0.4)}>
-              <Txt x={P ? 46 : 226} y={(P ? 286 : 200) + i * (P ? 56 : 62)} s={sz} w={900} anchor="start">{d}:</Txt>
-              <Txt x={P ? 136 : 336} y={(P ? 286 : 200) + i * (P ? 56 : 62)} s={sz} w={700} anchor="start">{r}</Txt>
+              <Txt x={P ? 46 : 226} y={(P ? 226 : 146) + i * (P ? 56 : 62)} s={sz} w={900} anchor="start">{d}:</Txt>
+              <Txt x={P ? 136 : 336} y={(P ? 226 : 146) + i * (P ? 56 : 62)} s={sz} w={700} anchor="start">{r}</Txt>
             </g>
           ))}
+          {(() => {
+            const c = A.p('five', 0.5)
+            if (c <= 0) return null
+            const sw = P ? [270, 470] : [440, 400]
+            const ends = P ? [[70, 560], [170, 590], [370, 590], [470, 560], [270, 630]] : [[240, 470], [340, 490], [540, 490], [640, 470], [760, 400]]
+            return (
+              <g opacity={c}>
+                <ellipse cx={P ? 270 : 470} cy={P ? 555 : 440} rx={P ? 252 : 340} ry={P ? 92 : 78} fill="none" stroke="var(--accent-blue)" strokeWidth="2.5" strokeDasharray="3 6" opacity={A.p('one', 0.4)} />
+                {ends.map(([x, y], i) => {
+                  const [mx, my] = along([sw, [x, y]], 0.55)
+                  return (
+                    <g key={i}>
+                      <line x1={sw[0]} y1={sw[1]} x2={x} y2={y} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.55" />
+                      <Device type={i === 4 ? 'router' : 'pc'} x={x} y={y} s={i === 4 ? 0.55 : 0.48} />
+                      <g opacity={A.p('five', 0.3, 0.2 + i * 0.25)}>
+                        <circle cx={mx} cy={my} r="15" fill="var(--background)" stroke="var(--warning)" strokeWidth="2.5" />
+                        <Txt x={mx} y={my + 7} s={19} w={900}>{i + 1}</Txt>
+                      </g>
+                    </g>
+                  )
+                })}
+                <Device type="switch" x={sw[0]} y={sw[1]} s={0.6} t={t} reduced={A.reduced} />
+              </g>
+            )
+          })()}
         </g>
       )}
     </g>

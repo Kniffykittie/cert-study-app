@@ -40,7 +40,7 @@ function PartMap({ A, P, scene }) {
             {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)">{`about ${pt.minutes} min`}</Txt>}
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start">{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
-              const o = isCur ? A.p(itemsAt, 0.35, j * 0.45) : 1
+              const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : A.p(itemsAt, 0.35, j * 0.45)) : 1
               const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + j * (P ? 34 : 36)
               return <Txt key={j} x={c.x + 24} y={y} s={sz} w={isCur ? 700 : 600} anchor="start" fill={isCur ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o}>{`• ${it}`}</Txt>
             })}
@@ -124,7 +124,7 @@ function ClassPlan({ A, P, scene, ctx }) {
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
             {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{r.sub}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 14} y={y + h - 7} width={(w - 28) * bar} height="3.5" rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
-            {isToday && <Pill x={x0 + w - 16} y={cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
+            {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>
         )
       })}

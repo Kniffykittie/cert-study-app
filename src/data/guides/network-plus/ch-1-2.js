@@ -466,7 +466,7 @@ const ch_1_2 = {
         { type: 'p', text: `**Traceroute turns TTL into a map.** The [[traceroute|traceroute]] tool (tracert on Windows) deliberately sends probes with TTL 1, then 2, then 3. Each probe dies one hop further along, and each router that drops one reveals itself by sending back "time exceeded". Step through it:` },
         { type: 'diagram', name: 'ttl-trace' },
         { type: 'example', title: 'Reading the TTL in a ping reply', blocks: [
-          { type: 'p', text: `You ping a server and see "Reply from 198.51.100.10: bytes=32 time=24ms TTL=118". What can you tell?` },
+          { type: 'p', text: `You ping a server and see "Reply from 192.0.2.80: bytes=32 time=24ms TTL=118". What can you tell?` },
           { type: 'steps', items: [
             `Replies start with one of the common values: 64, 128, or 255.`,
             `118 is just under 128, so the server most likely started at 128 (very possibly Windows).`,

@@ -127,8 +127,10 @@ function PathScene({ A, P, final }) {
   const lbRp = final && b >= 1 ? (b === 1 ? A.p('rp', 0.4) : 1) : 0
   const cdnO = final && b >= 1 ? (b === 1 ? A.p('cdn', 0.45, 0, backOut) : 1) : 0
   const closedO = 1 - open
+  const qCard = final && b === 2 ? A.p('done', 0.45) : 0
   return (
     <g>
+      <g opacity={1 - 0.75 * qCard}>
       {seg('C', 'NET')}
       <Device type="pc" x={L.C[0]} y={L.C[1]} label="Customer" fs={P ? 19 : 21} s={0.9} glow={b === 0 ? bump(A.since('tap'), 1) : 0} t={t} reduced={A.reduced} />
       <Device type="cloud" x={L.NET[0]} y={L.NET[1]} label="Internet" fs={P ? 19 : 21} s={P ? 0.8 : 0.9} />
@@ -169,6 +171,32 @@ function PathScene({ A, P, final }) {
         </g>
       )}
       <Pkt x={pos[0]} y={pos[1] - (P ? 0 : 0)} t="Book" o={reqO} c="var(--accent-blue)" />
+      </g>
+      {qCard > 0 && (() => {
+        const rows = [['Allow or block by address + port', 'Firewall', 'q1'], ['Block attacks inline', 'IPS', 'q2'], ['Alert from a copy', 'IDS', 'q3'], ['Share the load', 'Load balancer', 'q4'], ['Copies near the visitors', 'CDN', 'q5']]
+        const C = P ? { x: 24, y: 96, w: 492, h: 500, r0: 196, dy: 78 } : { x: 130, y: 70, w: 700, h: 400, r0: 170, dy: 58 }
+        return (
+          <g opacity={qCard}>
+            <rect x={C.x} y={C.y} width={C.w} height={C.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+            <Txt x={C.x + C.w / 2} y={C.y + 52} s={P ? 22 : 26} w={900}>{P ? 'What does it need done?' : 'What does the scenario need done?'}</Txt>
+            {rows.map(([job, box, cue], i) => {
+              const o = A.p(cue, 0.4)
+              const y = C.r0 + i * C.dy
+              return P ? (
+                <g key={box} opacity={o} transform={`translate(${12 * (1 - o)} 0)`}>
+                  <Txt x={C.x + 24} y={y} s={19} w={700} anchor="start" fill="var(--text-secondary)">{job}</Txt>
+                  <Txt x={C.x + 24} y={y + 28} s={21} w={900} anchor="start">{`→ ${box}`}</Txt>
+                </g>
+              ) : (
+                <g key={box} opacity={o} transform={`translate(${12 * (1 - o)} 0)`}>
+                  <Txt x={C.x + 36} y={y} s={21} w={700} anchor="start" fill="var(--text-secondary)">{job}</Txt>
+                  <Txt x={C.x + C.w - 36} y={y} s={22} w={900} anchor="end">{`→ ${box}`}</Txt>
+                </g>
+              )
+            })}
+          </g>
+        )
+      })()}
     </g>
   )
 }
@@ -403,7 +431,7 @@ function HomeRouter({ A, P }) {
         )
       })}
       {b === 4 && <Pill x={P ? 270 : 480} y={P ? 120 : 160} text="Business: one box per job" s={P ? 20 : 22} o={A.p('sep', 0.4, 0.2)} c="var(--text-primary)" />}
-      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 628 : 506} text="Layer 3 switch = switching + routing" s={P ? 19 : 20} o={A.p('hybrid', 0.45)} c="var(--text-primary)" />}
+      {b === 4 && <Pill x={P ? 270 : 480} y={P ? 628 : 506} text="Layer 3 switch = switching + routing" s={P ? 19 : 20} o={A.p('l3', 0.45)} c="var(--text-primary)" />}
     </g>
   )
 }
@@ -411,9 +439,9 @@ function HomeRouter({ A, P }) {
 // ---------- firewall rules ----------
 
 const RULES = [
-  { n: '1', act: 'Allow', port: 'TCP 443', to: 'Booking site' },
-  { n: '2', act: 'Allow', port: 'TCP 80', to: 'Booking site' },
-  { n: '3', act: 'Deny', port: 'TCP 445', to: 'Any' },
+  { n: '1', act: 'Allow', port: 'TCP 443', to: 'Web server' },
+  { n: '2', act: 'Allow', port: 'IPsec', to: 'VPN gateway' },
+  { n: '3', act: 'Deny', port: 'Any', to: 'Records' },
 ]
 function FwRules({ A, P }) {
   const b = A.b, t = A.t
@@ -463,7 +491,7 @@ function FwRules({ A, P }) {
         <Device type="cloud" x={L.net[0]} y={L.net[1]} s={P ? 0.75 : 0.9} label="Internet" fs={P ? 19 : 20} />
         {fwGlow > 0 && <rect x={L.fw[0] - 44} y={L.fw[1] - 34} width="88" height="68" rx="12" fill="var(--warning)" opacity={0.3 * fwGlow} />}
         <Firewall x={L.fw[0]} y={L.fw[1]} label="Firewall" />
-        <Device type="server" x={L.bk[0]} y={L.bk[1]} s={0.68} t={t} reduced={A.reduced} label="Booking site" fs={P ? 19 : 19} glow={b === 1 ? bump(A.since('ok') - 0.8, 1) : 0} glowColor="var(--success)" />
+        <Device type="server" x={L.bk[0]} y={L.bk[1]} s={0.68} t={t} reduced={A.reduced} label="Web server" fs={P ? 19 : 19} glow={b === 1 ? bump(A.since('ok') - 0.8, 1) : 0} glowColor="var(--success)" />
         <Device type="server" x={L.rec[0]} y={L.rec[1]} s={0.68} t={t} reduced={A.reduced} label="Records" fs={P ? 19 : 19} />
         <Device type="pc" x={L.pc[0]} y={L.pc[1]} s={0.75} label="Front desk" fs={P ? 19 : 19} glow={st ? bump(A.since('st'), 1) : 0} />
       </g>

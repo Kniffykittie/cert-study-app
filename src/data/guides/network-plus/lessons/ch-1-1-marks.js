@@ -346,7 +346,9 @@ const MARKS = {
   "cues": {
    "mk3_1": "sending",
    "mk3_2": "b",
-   "mk3_3": "through"
+   "mk3_3": "through",
+   "mu3_1": "hub",
+   "mu3_2": "bits"
   },
   "marks": [
    {
@@ -391,6 +393,34 @@ const MARKS = {
      "y": 288,
      "w": 43,
      "h": 24
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_1",
+    "kind": "circle",
+    "x": 459,
+    "y": 330,
+    "w": 42,
+    "h": 25,
+    "p": {
+     "x": 320,
+     "y": 288,
+     "w": 43,
+     "h": 24
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu3_2",
+    "kind": "note",
+    "text": "Hub = layer 1: bits only",
+    "x": 300,
+    "y": 450,
+    "p": {
+     "x": 270,
+     "y": 600,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -816,7 +846,9 @@ const MARKS = {
   "cues": {
    "mk2_1": "physical",
    "mk2_2": "guessed",
-   "mk2_3": "method"
+   "mk2_3": "method",
+   "mu2_1": "method#2",
+   "mu2_2": "lab"
   },
   "marks": [
    {
@@ -863,6 +895,35 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 700,
+    "y": 353,
+    "w": 111,
+    "h": 21,
+    "p": {
+     "x": 28,
+     "y": 439,
+     "w": 111,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "note",
+    "text": "Lab 3: you fix it yourself",
+    "x": 300,
+    "y": 70,
+    "p": {
+     "x": 400,
+     "y": 100,
+     "s": 19,
+     "anchor": "middle"
+    },
+    "delay": 0.1
    }
   ]
  },
@@ -899,6 +960,354 @@ const MARKS = {
      "y": 347,
      "w": 310,
      "h": 27
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "map-0": {
+  "cues": {
+   "mu0_1": "map",
+   "mu0_2": "two"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "underline",
+    "x": 40,
+    "y": 51,
+    "w": 347,
+    "h": 29,
+    "p": {
+     "x": 28,
+     "y": 46,
+     "w": 293,
+     "h": 26
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu0_2",
+    "kind": "circle",
+    "x": 512,
+    "y": 129,
+    "w": 56,
+    "h": 24,
+    "p": null,
+    "delay": 0.1
+   }
+  ]
+ },
+ "history-4": {
+  "cues": {
+   "mu4_1": "twist",
+   "mu4_2": "protocol"
+  },
+  "marks": [
+   {
+    "cue": "mu4_1",
+    "kind": "circle",
+    "x": 421,
+    "y": 270,
+    "w": 118,
+    "h": 27,
+    "p": {
+     "x": 216,
+     "y": 382,
+     "w": 108,
+     "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu4_2",
+    "kind": "note",
+    "text": "Protocol = agreed rules\nfor how devices talk",
+    "x": 740,
+    "y": 360,
+    "p": {
+     "x": 400,
+     "y": 470,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "layer1-5": {
+  "cues": {
+   "mu5_1": "repeaters",
+   "mu5_2": "habit"
+  },
+  "marks": [
+   {
+    "cue": "mu5_1",
+    "kind": "circle",
+    "x": 667,
+    "y": 172,
+    "w": 106,
+    "h": 25,
+    "p": {
+     "x": 387,
+     "y": 162,
+     "w": 106,
+     "h": 26
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu5_2",
+    "kind": "note",
+    "text": "Habit: check the link light first",
+    "x": 480,
+    "y": 300,
+    "p": {
+     "x": 270,
+     "y": 340,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "layer2-0": {
+  "cues": {
+   "mu0_1": "check",
+   "mu0_2": "ethernet"
+  },
+  "marks": [
+   {
+    "cue": "mu0_1",
+    "kind": "circle",
+    "x": 767,
+    "y": 196,
+    "w": 73,
+    "h": 27,
+    "p": {
+     "x": 442,
+     "y": 148,
+     "w": 63,
+     "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu0_2",
+    "kind": "note",
+    "text": "Wired layer 2 = Ethernet",
+    "x": 480,
+    "y": 330,
+    "p": {
+     "x": 270,
+     "y": 330,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "layer2-7": {
+  "cues": {
+   "mu7_1": "thrown#2",
+   "mu7_2": "tcp",
+   "mv7_1": "damaged#2",
+   "mv7_2": "notices"
+  },
+  "marks": [
+   {
+    "cue": "mu7_1",
+    "kind": "note",
+    "text": "Damaged frame: thrown away, not fixed",
+    "x": 480,
+    "y": 462,
+    "p": {
+     "x": 230,
+     "y": 556,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu7_2",
+    "kind": "note",
+    "text": "Resending is TCP's job (layer 4)",
+    "x": 480,
+    "y": 500,
+    "p": {
+     "x": 230,
+     "y": 600,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mv7_1",
+    "kind": "circle",
+    "x": 469,
+    "y": 266,
+    "w": 22,
+    "h": 44,
+    "p": {
+     "x": 259,
+     "y": 336,
+     "w": 23,
+     "h": 45
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mv7_2",
+    "kind": "circle",
+    "x": 784,
+    "y": 440,
+    "w": 93,
+    "h": 25,
+    "p": {
+     "x": 414,
+     "y": 510,
+     "w": 92,
+     "h": 25
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "eth-fields-2": {
+  "cues": {
+   "mu2_1": "hex",
+   "mu2_2": "three"
+  },
+  "marks": [
+   {
+    "cue": "mu2_1",
+    "kind": "circle",
+    "x": 344,
+    "y": 282,
+    "w": 156,
+    "h": 24,
+    "p": {
+     "x": 244,
+     "y": 313,
+     "w": 149,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu2_2",
+    "kind": "note",
+    "text": "0x0800 = an IPv4 packet (layer 3) inside",
+    "x": 480,
+    "y": 380,
+    "p": {
+     "x": 270,
+     "y": 470,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "switch-5": {
+  "cues": {
+   "mu5_1": "physical",
+   "mu5_2": "numbers"
+  },
+  "marks": [
+   {
+    "cue": "mu5_1",
+    "kind": "note",
+    "text": "Port here = a socket on the switch",
+    "x": 480,
+    "y": 500,
+    "p": null,
+    "delay": 0.1,
+    "out": "mu5_2"
+   },
+   {
+    "cue": "mu5_2",
+    "kind": "note",
+    "text": "Port at layer 4 = a number, like 80",
+    "x": 480,
+    "y": 500,
+    "p": null,
+    "delay": 0.1
+   }
+  ]
+ },
+ "homework-1": {
+  "cues": {
+   "mu1_1": "free",
+   "mu1_2": "empty",
+   "mu1_3": "thirtyfive"
+  },
+  "marks": [
+   {
+    "cue": "mu1_1",
+    "kind": "note",
+    "text": "Packet Tracer: free from Cisco (netacad.com)",
+    "x": 64,
+    "y": 300,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 350,
+     "anchor": "start",
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_2",
+    "kind": "note",
+    "text": "Start with a new, empty file",
+    "x": 64,
+    "y": 344,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 400,
+     "anchor": "start",
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mu1_3",
+    "kind": "note",
+    "text": "About 35 min · save as brightwater-1-1.pkt",
+    "x": 64,
+    "y": 388,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 450,
+     "anchor": "start",
+     "s": 19,
+     "text": "About 35 min\nSave as brightwater-1-1.pkt"
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "homework-2": {
+  "cues": {
+   "mu2_1": "keep"
+  },
+  "marks": [
+   {
+    "cue": "mu2_1",
+    "kind": "note",
+    "text": "Keep brightwater-1-1.pkt: Labs 2 and 3 open it",
+    "x": 64,
+    "y": 344,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 400,
+     "anchor": "start",
+     "s": 19,
+     "text": "Keep brightwater-1-1.pkt:\nLabs 2 and 3 open it"
     },
     "delay": 0.1
    }

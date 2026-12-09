@@ -44,8 +44,8 @@
 export const CHAPTER_1_1_MAP = {
   chapter: 'Chapter 1.1 · The OSI model',
   parts: [
-    { title: 'Seven layers and the local network', minutes: 15, items: ['Why seven layers?', 'Layer 1: bits on the wire', 'Layer 2: frames and MAC addresses', 'How a switch learns', 'Collision and broadcast domains', 'ARP, then Dana\'s ticket'] },
-    { title: 'Across networks', minutes: 17, items: ['Layer 3: IP addresses and routers', 'Layer 4: ports, TCP, and UDP', 'Layers 5, 6, and 7', 'The whole trip down and back up', 'Troubleshooting by layer', 'OSI and TCP/IP side by side'] },
+    { title: 'Seven layers and the local network', minutes: 17, items: ['Why seven layers?', 'Layer 1: bits on the wire', 'Layer 2: frames and MAC addresses', 'How a switch learns', 'Collision and broadcast domains', 'ARP, then Dana\'s ticket'] },
+    { title: 'Across networks', minutes: 18, items: ['Layer 3: IP addresses and routers', 'Layer 4: ports, TCP, and UDP', 'Layers 5, 6, and 7', 'The whole trip down and back up', 'Troubleshooting by layer', 'OSI and TCP/IP side by side'] },
   ],
 }
 
@@ -55,7 +55,7 @@ const LESSON_1_1 = {
   title: 'The OSI Model, Part 1: Seven Layers and the Local Network',
   partTitle: 'Seven layers and the local network',
   blurb: 'Why the seven-layer model exists, what each layer does, layer 1 bits, the Ethernet frame field by field, how a switch learns, collision and broadcast domains, and ARP, ending with Dana\'s ticket solved.',
-  minutes: 15,
+  minutes: 17,
   readyCheck: [
     {
       "q": "PC A sends a frame to PC B through a hub. Who receives it?",
@@ -158,12 +158,12 @@ const LESSON_1_1 = {
           sfx: [['pop', 'req'], ['click', 'box'], ['click', 'crate'], ['thud', 'ship']],
         },
         {
-          say: 'Every layer of wrapping has its own job, its own address, and its own rules. Off it goes. At the far end, the server unwraps it in reverse: container, crate, box, and finally the letter. All in a few thousandths of a second. Don\'t worry about the details yet. That picture is all I want you to hold on to for now.',
+          say: 'Every layer of wrapping has its own job, usually its own address, and its own rules. Off it goes. At the far end, the server unwraps it in reverse: container, crate, box, and finally the letter. All in a few thousandths of a second. Don\'t worry about the details yet. That picture is all I want you to hold on to for now.',
           cues: { job: 'job', addr: 'address', rules: 'rules', go: 'off', c1: 'container', c2: 'crate', c3: 'box', c4: 'letter', ms: 'thousandths' },
           sfx: [['whoosh', 'go'], ['tick', 'c1'], ['tick', 'c2'], ['tick', 'c3'], ['pop', 'c4']],
         },
         {
-          say: 'Now, picture your first morning at Brightwater Veterinary Clinic. Dana, the senior tech, drops a ticket on your desk. The front desk can\'t open patient records.',
+          say: 'Now, picture your first morning at Brightwater Veterinary Clinic. Dana, the clinic\'s IT lead, drops a ticket on your desk. The front desk can\'t open patient records.',
           cues: { clinic: 'brightwater', ticket: 'ticket' },
           sfx: [['whoosh', 'ticket']],
         },
@@ -189,17 +189,17 @@ const LESSON_1_1 = {
       id: 'map',
       title: 'Your map for this chapter',
       short: 'The map',
-      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 0 },
+      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 0, itemCues: ['i0', 'i1', 'i2', 'i3', 'i4', 'i5'] },
       beats: [
         { say: 'Before we start, let me show you the whole map, so you always know where you are. This chapter comes in two parts, and right now, you\'re here, in part one.', cues: { here: 'here' }, sfx: [['pop', 'here']] },
-        { say: 'In this part, we stay on one local network: why the layers exist, then layer one, layer two, how a switch learns, and ARP. Then you\'ll use all of it to solve a real ticket.', cues: { items: 'stay' } },
+        { say: 'In this part, we stay on one local network: why the layers exist, then layer one, layer two, how a switch learns, collision and broadcast domains, and ARP. Then you\'ll use all of it to solve a real ticket.', cues: { items: 'stay', i0: 'exist', i1: 'one#2', i2: 'two', i3: 'learns', i4: 'collision', i5: 'arp' } },
         { say: 'And I\'ll be straight with you. This is a big chapter, and everything after it is built on it. Nobody gets it all in one sitting. If something feels fuzzy at first, that\'s normal, and it doesn\'t mean you\'re behind. We\'ll come back to every idea more than once.' },
       ],
     },
     {
       id: 'plan',
       title: 'How this chapter works',
-      short: 'The plan',
+      short: 'Class plan',
       visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p1', 'l1', 'l2', 'v2', 'p2', 'l3', 'l4', 'quiz'] },
       beats: [
         { say: 'Here\'s how every chapter works. Think of this video as the class. And today\'s class is part one.', cues: { today: 'one' }, sfx: [['pop', 'one']] },
@@ -210,7 +210,7 @@ const LESSON_1_1 = {
     },
     {
       id: 'roadmap',
-      title: 'The plan',
+      title: 'The climb',
       visual: {
         kind: 'anim',
         name: 'ladder',
@@ -223,7 +223,7 @@ const LESSON_1_1 = {
       },
       beats: [
         {
-          say: 'Here\'s how we\'ll climb. First, why anyone bothered to invent a seven-layer model at all. Then we go up it, rung by rung. In this part, we cover the physical wire and frames. Part two climbs to packets, and to the ports that steer data to the right app.',
+          say: 'Here\'s how we\'ll climb. First, why anyone bothered to invent a seven-layer model at all. Then up it, rung by rung: the physical wire and frames today, and in part two, packets, and the ports that steer data to the right app.',
           cues: { why: 'why', top: 'seven-layer', r1: 'wire', r2: 'frames', r3: 'packets', r4: 'ports' },
           sfx: [['tick', 'r1'], ['tick', 'r2'], ['tick', 'r3'], ['tick', 'r4']],
         },
@@ -260,7 +260,7 @@ const LESSON_1_1 = {
           sfx: [['click', 'osi']],
         },
         {
-          say: 'Now here\'s the twist, and it trips a lot of people up. The software protocols built for OSI mostly lost. The network that grew into the internet had already switched to a different family, TCP/IP, back in nineteen eighty-three.',
+          say: 'Now here\'s the twist, and it trips a lot of people up. A protocol is just an agreed set of rules for how two devices talk. The software protocols built for OSI mostly lost. The network that grew into the internet had already switched to a different family, TCP/IP, back in nineteen eighty-three. You\'ll meet TCP/IP properly in part two.',
           cues: { proto: 'protocols', lost: 'lost', inet: 'internet', tcp: 'tcpip', y83: 'eightythree' },
           sfx: [['thud', 'tcp']],
         },
@@ -290,7 +290,7 @@ const LESSON_1_1 = {
           cues: { l1: 'one', cu: 'copper', li: 'light', ra: 'radio' },
         },
         {
-          say: 'Layer seven, at the top, is closest to you: the network services your apps use, like the web.',
+          say: 'Layer seven, at the top, is closest to you: the network services your apps use, like the web. In between, every layer has its own job. Layer two moves frames between neighbors. Layer three moves packets from one network to another. And layer four hands the data to the right app, and can resend anything that goes missing.',
           cues: { l7: 'seven', web: 'web' },
         },
         {
@@ -299,16 +299,16 @@ const LESSON_1_1 = {
           sfx: [['pop', 'q']],
         },
         {
-          say: 'Because each layer does one job, and doesn\'t care how the others do theirs. Your browser works the same over Wi-Fi, copper, or fiber. Swap the bottom layer, and the top never notices. That\'s the whole trick.',
+          say: 'Because each layer does one job, and doesn\'t care how the others do theirs. Your browser works the same over Wi-Fi, copper, or fiber. Swap the bottom layers, and the top never notices. That\'s the whole trick.',
           cues: { job: 'job', wifi: 'wifi', cu2: 'copper', fi: 'fiber', calm: 'notices' },
           sfx: [['tick', 'wifi'], ['tick', 'cu2'], ['tick', 'fi'], ['chime', 'calm', 0.15]],
         },
         {
-          say: 'Here\'s a study tip. Layers five and six mostly ride along quietly, so don\'t spend your energy there yet. The ones you\'ll lean on most are one through four, plus seven.',
+          say: 'Here\'s a study tip. Layers five and six do quieter jobs: five keeps a conversation going, and six handles formats, like a JPEG photo, and encryption. They get their full turn in part two. Day to day, you\'ll lean most on one through four, plus seven.',
           cues: { quiet: 'five', main: 'lean' },
         },
         {
-          say: 'That\'s why people in this field talk in layer numbers. When a coworker says, "it\'s a layer one problem," they mean: check the cable first.',
+          say: 'That\'s why people in this field talk in layer numbers. When a coworker says, "it\'s a layer one problem," they mean: check the cable first. And that\'s how good techs troubleshoot a dead connection: start at layer one and climb, one layer at a time. Hold on to that. You\'ll use it on Dana\'s ticket.',
           cues: { one: 'problem', cable: 'cable' },
           sfx: [['buzz', 'one']],
         },
@@ -339,7 +339,7 @@ const LESSON_1_1 = {
           cues: { idea: 'idea', addr: 'addresses', sig: 'signal' },
         },
         {
-          say: 'That makes a hub a layer one device. Let\'s test that idea. Picture PC A sending some data to PC B, through a hub. Before I show you, which PCs do you think receive it?',
+          say: 'A hub is a simple box that joins several cables, and it only handles bits. That makes a hub a layer one device. Let\'s test that idea. Picture PC A sending some data to PC B, through a hub. Watch which PCs receive it.',
           cues: { hub: 'hub', send: 'sending' },
           predict: { id: 'hub', multi: true, q: 'PC A sends data to PC B through the hub. Which PCs receive it?', options: ['PC B', 'PC C', 'PC D'], answer: [0, 1, 2], reveal: 'All three. A hub can\'t read addresses, so it repeats everything out of every other port.' },
         },
@@ -349,7 +349,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'rep']],
         },
         {
-          say: 'The same goes for cables, connectors, and repeaters. And here\'s a habit I want you to build, because you\'ll use it a hundred times a week: the link light. Light on means layer one is alive. Light off means nothing above it can work.',
+          say: 'The same goes for cables, connectors, and repeaters, which just boost a weak signal so it can travel farther. And here\'s a habit I want you to build, because you\'ll use it a hundred times a week: the link light, the little LED beside a network port. Light on means the two ends can hear each other. Light off means nothing above it can work. In Packet Tracer, it\'s the coloured dot at each end of a cable, and you\'ll see it in Lab one.',
           cues: { cab: 'cables', con: 'connectors', rptr: 'repeaters', link: 'link', on: 'on', off: 'off', above: 'above' },
           sfx: [['click', 'on'], ['buzz', 'off']],
         },
@@ -367,20 +367,20 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'frame-anatomy' },
       beats: [
         {
-          say: 'Layer two, data link, is where bits become frames. A frame is a package with a header at the front, the data in the middle, and a check at the very end.',
-          cues: { two: 'two', frames: 'frames', hdr: 'header', data: 'data', chk: 'check' },
+          say: 'Layer two, data link, is where bits become frames. A frame is a package with a header at the front, the data in the middle, and a check at the very end. On wired networks, layer two is almost always Ethernet, so from here on, a frame means an Ethernet frame.',
+          cues: { two: 'two', frames: 'frames', hdr: 'header', data: 'data#2', chk: 'check' },
           sfx: [['click', 'hdr'], ['click', 'chk']],
         },
         {
-          say: 'The header carries two hardware addresses: where the frame is going, and where it came from. These are MAC addresses. Every network card has one, set at the factory.',
+          say: 'The header carries two hardware addresses: where the frame is going, and where it came from. These are MAC addresses. Every network card, or interface, has one, set at the factory.',
           cues: { going: 'going', came: 'came', mac: 'mac', card: 'card', fac: 'factory' },
         },
         {
-          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. If hexadecimal is new to you, don\'t panic. It just counts zero to nine, then A to F, so one digit stands for four bits. Eight bits make a byte, so a MAC address is six bytes, written as six pairs of digits.',
+          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. If hexadecimal is new to you, don\'t panic. It just counts zero to nine, then A to F: sixteen digits. Four bits make exactly sixteen patterns, so one digit stands for four bits. Eight bits make a byte, so a MAC address is six bytes, written as six pairs of digits.',
           cues: { bits48: 'fortyeight', twelve: 'twelve', hex: 'hexadecimal#2', af: 'f', four: 'four' },
         },
         {
-          say: 'The first half usually identifies the company that made the card. The second half is a number that company gives that one card. Together, they\'re meant to be unique in the world.',
+          say: 'The first half, called the OUI, usually identifies the company that made the card. The second half is a number that company gives that one card. Together, they\'re meant to be unique in the world.',
           cues: { first: 'first', made: 'made', second: 'second', one: 'one' },
           marks: [
             { cue: 'made', kind: 'underline', delay: 0.2, x: 214, y: 389, w: 220, h: 24, p: { x: 94, y: 387, w: 114, h: 22 } },
@@ -403,7 +403,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'leaves'], ['buzz', 'leaves', 1.5]],
         },
         {
-          say: 'The receiver works out the fingerprint again. One damaged bit, and it won\'t match, so the frame gets quietly thrown away. Notice what I said: thrown away, not fixed. Ethernet catches damage, but it never sends anything again.',
+          say: 'The receiver works out the fingerprint again. One damaged bit, and it won\'t match, so the frame gets quietly thrown away. Notice what I said: thrown away, not fixed. Ethernet never resends a damaged frame. If the data really has to arrive, a higher layer notices the gap and asks for it again. That\'s TCP, in part two.',
           cues: { again: 'again', nomatch: 'match', drop: 'thrown' },
           sfx: [['buzz', 'nomatch'], ['thud', 'drop', 0.6]],
         },
@@ -432,14 +432,14 @@ const LESSON_1_1 = {
           { k: 'fcs', label: 'FCS', size: '4 bytes', cue: 'fcs' },
         ],
         cols: [
-          { name: 'Front desk → Records', vals: { dst: '00:0C:85:9E:22:0A', src: '00:0C:85:4A:11:0B', type: '0800 (IPv4)', data: 'the IP packet', fcs: 'A1 3F 09 7C' } },
-          { name: 'An ARP broadcast', cue: 'arpf', vals: { dst: 'FF:FF:FF:FF:FF:FF', src: '00:0C:85:4A:11:0B', type: '0806 (ARP)', data: 'the ARP question', fcs: '5E 02 B8 11' } },
+          { name: 'Front desk → Records', vals: { dst: '00:0C:85:9E:22:0A', src: '00:0C:85:4A:11:0B', type: '0x0800 (IPv4)', data: 'the IP packet', fcs: 'A1 3F 09 7C' } },
+          { name: 'An ARP broadcast', cue: 'arpf', valCues: { dst: 'c2dst', src: 'c2dst', type: 'c2type', data: 'c2type', fcs: 'c2type' }, vals: { dst: 'FF:FF:FF:FF:FF:FF', src: '00:0C:85:4A:11:0B', type: '0x0806 (ARP)', data: 'the ARP question', fcs: '5E 02 B8 11' } },
         ],
         notes: [{ cue: 'always', text: 'Destination first, then source.', warn: true }],
       },
       beats: [
         {
-          say: 'Let\'s open a frame up and read it, field by field, the way you will in a capture tool. This is the one the front desk PC sends to the records server.',
+          say: 'Let\'s open a frame up and read it, field by field, the way Packet Tracer shows it in Lab two. This is the one the front desk PC sends to the records server.',
           cues: { open: 'open' },
           sfx: [['whoosh', 'open']],
         },
@@ -450,17 +450,17 @@ const LESSON_1_1 = {
           sfx: [['click', 'dst'], ['click', 'src']],
         },
         {
-          say: 'Then two bytes of type, which say what\'s inside. Zero eight hundred means an IPv4 packet. Then the data itself, from forty-six up to fifteen hundred bytes. And last, the frame check sequence, the four-byte fingerprint. That\'s fourteen bytes of header in front, and four bytes behind. That number, fourteen, is worth memorizing.',
+          say: 'Then two bytes of type, called the EtherType, which say what\'s inside. Hex zero eight zero zero means an IPv4 packet: the layer three package, with IP addresses on it, which you\'ll open in part two. Then the data itself, from forty-six up to fifteen hundred bytes. And last, the frame check sequence, the four-byte fingerprint. That\'s fourteen bytes of header in front, and four bytes behind. That number, fourteen, is worth memorizing.',
           cues: { type: 'type', data: 'data', fcs: 'frame', fourteen: 'fourteen' },
           sfx: [['click', 'type'], ['click', 'data'], ['click', 'fcs']],
         },
         {
-          say: 'Now a second frame, so you can see the same fields doing a different job. When the PC needs a MAC address, it sends an ARP broadcast, which you\'ll meet in a minute. Same three header fields, different contents: the destination is all F\'s, everyone, and the type is zero eight zero six, ARP.',
-          cues: { arpf: 'second', every: 'everyone' },
+          say: 'Now a second frame, so you can see the same fields doing a different job. When the PC needs a MAC address, it sends an ARP broadcast, which you\'ll meet in a minute. Same three header fields, different contents: the destination is all F\'s, everyone, and the type is hex zero eight zero six, ARP.',
+          cues: { arpf: 'second', every: 'everyone', c2dst: 'destination', c2type: 'six' },
           sfx: [['whoosh', 'arpf']],
         },
         {
-          say: 'On the exam: an Ethernet header is fourteen bytes: destination MAC, source MAC, and type. The four-byte frame check sequence rides at the very end, as a trailer.',
+          say: 'On the exam: an untagged Ethernet header is fourteen bytes: destination MAC, source MAC, and type. The four-byte frame check sequence rides at the very end, as a trailer.',
           pin: { type: 'exam', at: 'bottom' },
         },
       ],
@@ -472,11 +472,11 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'switch-learn' },
       beats: [
         {
-          say: 'A switch is a layer two device, and it\'s a lot smarter than a hub. It reads the destination MAC address, and sends the frame only where it needs to go.',
+          say: 'A switch is a layer two device, and it\'s a lot smarter than a hub. Once it knows where everyone is, it reads the destination MAC address, and sends the frame only where it needs to go.',
           cues: { sw: 'switch', reads: 'reads', only: 'only' },
         },
         {
-          say: 'But here\'s a puzzle. A brand new switch doesn\'t know where anyone is. Its MAC address table starts out empty. So what happens to the very first frame?',
+          say: 'But a brand new switch doesn\'t know where anyone is. Its MAC address table starts out empty. So the very first frame is a special case. Watch what the switch does with it.',
           cues: { table: 'table', empty: 'empty' },
           predict: { id: 'flood', multi: true, q: 'The table is empty. PC A sends a frame to PC B. Which PCs get it?', options: ['PC B', 'PC C', 'PC D'], answer: [0, 1, 2], reveal: 'All three, for now. The switch doesn\'t know where B is yet, so it floods the frame. Watch what it learns.' },
         },
@@ -492,7 +492,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'flood'], ['click', 'learnB']],
         },
         {
-          say: 'So the answer goes only to A. From then on, A and B talk privately, port to port.',
+          say: 'So the answer goes only to A. From then on, A and B talk privately, port to port. And if a device goes quiet for a few minutes, its entry ages out, so a laptop moved to another port is simply learned again.',
           cues: { onlyA: 'only', priv: 'privately' },
           sfx: [['whoosh', 'onlyA']],
         },
@@ -520,27 +520,27 @@ const LESSON_1_1 = {
           sfx: [['buzz', 'coll']],
         },
         {
-          say: 'A switch gives every port its own lane, so frames on different ports never collide. Each switch port is its own collision domain.',
+          say: 'A switch gives every port its own lane, so frames on different ports never collide. Each switch port, with its cable, is its own collision domain.',
           cues: { sw: 'switch', each: 'each' },
           sfx: [['click', 'each']],
         },
         {
-          say: 'But, and this is the key part, a broadcast still goes out of every port. So everything on a switch shares one broadcast domain.',
+          say: 'But, and this is the key part, a broadcast still goes out of every port. So everything on a switch shares one broadcast domain, unless it\'s split into VLANs, which you\'ll meet in chapter two point two.',
           cues: { bc: 'broadcast', bdom: 'shares' },
           sfx: [['whoosh', 'bc']],
         },
         {
-          say: 'A router stops broadcasts. Each side of a router is its own broadcast domain. You\'ll meet routers properly in part two.',
+          say: 'A router stops broadcasts. Each router interface is its own broadcast domain. You\'ll meet routers properly in part two.',
           cues: { bc2: 'router', stops: 'stops' },
           sfx: [['thud', 'stops']],
         },
         {
-          say: 'So here\'s the rule of thumb. Collision domains: one per switch port. Broadcast domains: one per side of a router. So a switch with four PCs and a link to a router has five collision domains, because the router link uses a port too, and just one broadcast domain.',
-          cues: { rule: 'rule' },
-          predict: { id: 'domains-count', q: 'A switch has four PCs plugged in, plus one link to a router. How many collision domains does the switch have, and how many broadcast domains?', options: ['5 collision, 1 broadcast', '1 collision, 1 broadcast', '4 collision, 4 broadcast', '5 collision, 5 broadcast'], answer: 0, reveal: 'Five collision domains: one per switch port, and the router link uses a port too. One broadcast domain: the switch passes broadcasts everywhere, and only the router stops them.' },
+          say: 'So here\'s the rule of thumb. Collision domains: one per cable plugged into a switch port. Broadcast domains: one per router interface. So a switch with four PCs and a link to a router has five collision domains, one per cable, and just one broadcast domain. And a cable between two switches counts once, not twice.',
+          cues: { rule: 'rule', five: 'five', one: 'one#4' },
+          predict: { id: 'domains-count', q: 'A switch has four PCs plugged in, plus one link to a router. How many collision domains does the switch have, and how many broadcast domains?', options: ['5 collision, 1 broadcast', '1 collision, 1 broadcast', '4 collision, 4 broadcast', '5 collision, 5 broadcast'], answer: 0, reveal: 'Five collision domains: one per cable, and the router\'s cable counts too. One broadcast domain: the switch passes broadcasts everywhere, and only the router stops them.' },
         },
         {
-          say: 'On the exam: a hub is one big collision domain, every switch port is its own collision domain, and routers split broadcast domains.',
+          say: 'On the exam: a hub is one big collision domain, every switch port and its cable is its own collision domain, and routers and VLANs split broadcast domains.',
           pin: { type: 'exam', at: 'top' },
         },
       ],
@@ -576,14 +576,18 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'answers']],
         },
         {
-          say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. Now the frame can go.',
+          say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. On a PC, the command arp dash a shows you that cache. Now the frame can go.',
           cues: { cache: 'cache', go: 'go' },
           sfx: [['click', 'cache'], ['chime', 'go', 0.2]],
         },
         {
-          say: 'Let\'s lock that in before we climb higher. Layer one moves bits. Layer two moves frames between neighbors, using MAC addresses. And ARP is the bridge from an IP address to a MAC address, but only on the local network. To reach another network, a PC asks for its router\'s MAC address instead. That\'s part two.',
+          say: 'Let\'s lock that in before we climb higher. Layer one moves bits. Layer two moves frames between neighbors, using MAC addresses. And ARP is the bridge from an IP address to a MAC address, but only on the local network. To reach another network, a PC asks for its router\'s MAC address instead, because the router is its default gateway. That\'s part two.',
           cues: { r1: 'one', r2: 'two', r3: 'arp' },
           sfx: [['pop', 'r1'], ['pop', 'r2'], ['pop', 'r3']],
+        },
+        {
+          say: 'On the exam: an ARP request is a broadcast to all F\'s, and the reply comes straight back to whoever asked. To reach another network, a PC ARPs for its default gateway.',
+          pin: { type: 'exam', text: 'An ARP request is a broadcast to all F\'s, and the reply comes straight back to whoever asked. To reach another network, a PC ARPs for its default gateway.' },
         },
       ],
     },
@@ -594,7 +598,7 @@ const LESSON_1_1 = {
       visual: { kind: 'anim', name: 'case-closed' },
       beats: [
         {
-          say: 'Now let\'s go back to Dana\'s ticket, and this time, you drive. The front desk can\'t open patient records. A pro works bottom-up, one layer at a time, starting at layer one.',
+          say: 'Now let\'s go back to Dana\'s ticket, and this time, you drive. The front desk can\'t open patient records. Bottom-up is a good method here: one layer at a time, starting at layer one.',
           cues: { tk: 'ticket', rec: 'records', up: 'bottom-up', l1: 'one#2' },
           sfx: [['whoosh', 'tk']],
         },
@@ -604,12 +608,12 @@ const LESSON_1_1 = {
           sfx: [['buzz', 'dark']],
         },
         {
-          say: 'Behind the server, the cable is hanging half out of its port. Someone bumped it. That\'s a physical problem: layer one. If you guessed the cable at the start, nice instinct. If you didn\'t, that\'s fine. The method found it, and the method is what you just learned.',
+          say: 'Behind the server, the cable is hanging half out of its port. Someone bumped it. That\'s a physical problem: layer one. Whatever you guessed at the start, the method found it, and the method is what you just learned. You\'ll fix this exact cable yourself in Lab three, after part two, plus a couple of nastier faults.',
           cues: { cable: 'cable', half: 'half', phys: 'physical' },
           sfx: [['whoosh', 'cable']],
         },
         {
-          say: 'Plug it back in, and the light comes on. Now the request gets through: frame, packet, segment, all the way up to the app.',
+          say: 'Plug it back in, and the light comes on. Now the request gets through: the frame at layer two, the packet at three, the segment at four, all the way up to the app. You\'ll name those wrappers properly in part two.',
           cues: { plug: 'plug', light: 'light', thru: 'through', f: 'frame', p: 'packet', s: 'segment' },
           sfx: [['click', 'plug'], ['whoosh', 'thru'], ['chime', 'thru', 3.75]],
         },
@@ -626,7 +630,7 @@ const LESSON_1_1 = {
       noIntro: true,
       visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1 · Coming up in Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
       beats: [
-        { say: 'That\'s part one, and that was a lot, so give yourself some credit: bits, frames, MAC addresses, switches, and ARP, all on one local network. In part two, the request leaves the building: IP addresses and routers, ports and TCP, and then the whole trip down the stack and back up.', cues: { almost: 'part' }, sfx: [['whoosh', '#0']] },
+        { say: 'That\'s part one, and that was a lot, so give yourself some credit: bits, frames, MAC addresses, switches, and ARP, all on one local network. In part two, the request leaves the building: IP addresses and routers, ports and TCP, and then the whole trip down the stack and back up.', cues: { almost: 'part#2' }, sfx: [['whoosh', '#0']] },
       ],
     },
     {
@@ -635,9 +639,10 @@ const LESSON_1_1 = {
       short: 'Homework',
       visual: { kind: 'anim', name: 'class-plan', mode: 'homework', rowCues: ['p1', 'l1', 'l2', 'next'] },
       beats: [
-        { say: 'So here\'s your homework before part two. First, read pages one to eight. You\'ve met every idea on them today, so this is where it really sinks in.', cues: { p1: 'eight' } },
-        { say: 'Then open Packet Tracer for Lab one, Day One, where you build the clinic network and map it layer by layer. Then Lab two, Watch the Conversation, where you watch ARP and the switch\'s MAC table fill in for yourself. It starts from the file you save in Lab one.', cues: { l1: 'day', l2: 'watch' } },
-        { say: 'Please don\'t skip the labs. Seeing it happen with your own eyes makes part two much easier. When you\'re done, come back for part two, across networks. I\'ll see you there.', cues: { next: 'come' } },
+        { say: 'So here\'s your homework before part two. First, read pages one to eight. Most of it you met today, and the pages add a few new ideas too, like full and half duplex, how devices take turns on a shared wire, and multicast. Give page six a little extra time.', cues: { p1: 'eight' } },
+        { say: 'Then Lab one, Day One, where you build the clinic network and map it layer by layer. You\'ll find it under Labs, in Study Guide Labs, and on this chapter\'s checklist. You do the labs in Packet Tracer, Cisco\'s free network simulator, and the Labs page says where to get it. Start a new, empty file. The lab walks you through every click, including a few router commands we haven\'t covered yet. Give it about thirty-five minutes, and save it as brightwater one dash one.', cues: { l1: 'day' } },
+        { say: 'Then Lab two, Watch the Conversation, where you watch ARP and the switch\'s MAC table fill in for yourself. It opens that same file, and so does Lab three later, so keep it.', cues: { l2: 'watch' } },
+        { say: 'Please don\'t skip the labs. Seeing it happen with your own eyes makes part two much easier. When you\'re done, come back for part two, across networks. The chapter quiz comes after part two\'s homework. I\'ll see you there.', cues: { next: 'come' } },
       ],
     },
   ],

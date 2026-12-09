@@ -1087,7 +1087,7 @@ function MacHop({ A, P }) {
       <Txt x={z[0] + 16} y={z[1] + 28} s={P ? 18 : 20} w={800} anchor="start" fill="var(--text-secondary)">{label}</Txt>
     </g>
   )
-  const chipW = P ? { mac: 160, ip: 96, data: 34, fcs: 56 } : { mac: 176, ip: 120, data: 50, fcs: 64 }
+  const chipW = P ? { mac: 160, ip: 124, data: 34, fcs: 56 } : { mac: 176, ip: 144, data: 50, fcs: 64 }
   const chipH = P ? 44 : 50
   const totalW = chipW.mac + chipW.ip + chipW.data + chipW.fcs + 9
   const x0 = L.pdu.cx - totalW / 2
@@ -1109,7 +1109,7 @@ function MacHop({ A, P }) {
       <line x1={L.PC[0]} y1={L.PC[1]} x2={L.R[0]} y2={L.R[1]} stroke="var(--text-secondary)" strokeWidth="4" opacity={0.55 * rtr} />
       <line x1={L.R[0]} y1={L.R[1]} x2={L.SRV[0]} y2={L.SRV[1]} stroke="var(--text-secondary)" strokeWidth="4" opacity={0.55 * Math.min(rtr, zoneB)} />
       <Device type="pc" x={L.PC[0]} y={L.PC[1]} label="Front desk PC" labelSide={L.lab === 'right' ? 'right' : undefined} fs={P ? 19 : 21} o={A.p('#0', 0.5)} t={t} reduced={A.reduced} />
-      <Device type="server" x={L.SRV[0]} y={L.SRV[1]} label="Booking site" labelSide={L.lab === 'right' ? 'right' : undefined} fs={P ? 19 : 21} o={zoneB} t={t} reduced={A.reduced} glow={A.b === 3 ? bump(A.since('hop') - 1.1, 1.2) : 0} glowColor="var(--text-primary)" />
+      <Device type="server" x={L.SRV[0]} y={L.SRV[1]} label="Imaging server" labelSide={L.lab === 'right' ? 'right' : undefined} fs={P ? 19 : 21} o={zoneB} t={t} reduced={A.reduced} glow={A.b === 3 ? bump(A.since('hop') - 1.1, 1.2) : 0} glowColor="var(--text-primary)" />
       {rtr > 0 && <g transform={`translate(${L.R[0]} ${L.R[1]}) scale(${rtr}) translate(${-L.R[0]} ${-L.R[1]})`}><Device type="router" x={L.R[0]} y={L.R[1]} /></g>}
       {rtr > 0 && <Txt x={P ? L.R[0] + 50 : L.R[0]} y={P ? L.R[1] + 7 : L.R[1] + 64} s={P ? 19 : 21} w={800} anchor={P ? 'start' : 'middle'} o={Math.min(1, rtr)}>Router</Txt>}
       {frameO > 0 && (
@@ -1131,7 +1131,7 @@ function MacHop({ A, P }) {
           {swapped && off < 1 && chip(xs.mac, chipW.mac, 'MAC → Router', 'var(--accent-blue)', { dy: -70 * off, dx: -30 * off, rot: -18 * off, o: 1 - off })}
           {swapped && A.on('on') && chip(xs.mac, chipW.mac, 'MAC → Server', 'var(--accent-blue)', { dx: -90 * (1 - on), o: Math.min(1, on), stroke: 'var(--text-primary)', tag: newTag })}
           {A.b === 2 && <Burst x={xs.mac + chipW.mac / 2} y={cy - chipH / 2 - 18} r={30} up s={A.since('on') - 0.35} reduced={A.reduced} />}
-          {chip(xs.ip, chipW.ip, 'IP → .50', 'var(--accent-purple)', { o: A.p('ip', 0.4) * 0.6 + 0.4, dy: -4 * ipGlow })}
+          {chip(xs.ip, chipW.ip, 'IP → Server', 'var(--accent-purple)', { o: A.p('ip', 0.4) * 0.6 + 0.4, dy: -4 * ipGlow })}
           {chip(xs.data, chipW.data, '···', 'var(--text-secondary)')}
           {!swapped && chip(xs.fcs, chipW.fcs, 'FCS', 'var(--accent-blue)')}
           {swapped && off < 1 && chip(xs.fcs, chipW.fcs, 'FCS', 'var(--accent-blue)', { dy: -70 * off, dx: 30 * off, rot: 18 * off, o: 1 - off })}
@@ -1146,9 +1146,9 @@ function MacHop({ A, P }) {
           <Txt x={L.cols[0]} y={L.rows[1]} s={P ? 19 : 21} w={800} anchor="start" fill="var(--accent-blue)">{P ? 'MAC to' : 'Ethernet, MAC to:'}</Txt>
           <Txt x={L.cols[0]} y={L.rows[2]} s={P ? 19 : 21} w={800} anchor="start" fill="var(--purple-text)" o={A.p('ip', 0.4)}>{P ? 'IP to' : 'IP, deliver to:'}</Txt>
           <Txt x={L.cols[1]} y={L.rows[1]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('go', 0.35)}>Router</Txt>
-          <Txt x={L.cols[1]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('ip', 0.35)}>Server .10</Txt>
+          <Txt x={L.cols[1]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('ip', 0.35)}>Server</Txt>
           <Txt x={L.cols[2]} y={L.rows[1]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('on', 0.35)}>Server</Txt>
-          <Txt x={L.cols[2]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('on', 0.35)}>Server .10</Txt>
+          <Txt x={L.cols[2]} y={L.rows[2]} s={P ? 20 : 22} w={800} anchor="start" o={A.p('on', 0.35)}>Server</Txt>
           {macRing > 0 && [1, 2].map(c => <rect key={c} x={L.cols[c] - 10} y={L.rows[1] - (P ? 24 : 26)} width={P ? 128 : 150} height={P ? 34 : 36} rx="8" fill="none" stroke="var(--warning)" strokeWidth="3" opacity={macRing} />)}
           {ipRing > 0 && [1, 2].map(c => <rect key={c} x={L.cols[c] - 10} y={L.rows[2] - (P ? 24 : 26)} width={P ? 128 : 150} height={P ? 34 : 36} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={ipRing} />)}
           {macRing > 0 && <Txt x={P ? L.cols[2] - 20 : L.cols[2] - 50} y={L.rows[1]} s={24} w={900} fill="var(--warning)" o={macRing}>≠</Txt>}
@@ -1231,7 +1231,7 @@ function RecapMontage({ A, P }) {
   const hop = (p, cx, cy) => {
     const rh = 40
     const cols = [cx - 108, cx - 18, cx + 88]
-    const rows = [['', 'Hop 1', 'Hop 2'], ['MAC', 'Router', 'Server'], ['IP', '.50', '.50'], ['Port', '443', '443']]
+    const rows = [['', 'Hop 1', 'Hop 2'], ['MAC', 'Router', 'Server'], ['IP', 'Server', 'Server'], ['Port', '80', '80']]
     const neq = A.p('r3', 0.35, 0.8), eq = A.p('r3', 0.35, 1.1)
     const mid = (cols[1] + cols[2]) / 2
     return (
@@ -1701,11 +1701,11 @@ function SwitchLearn({ A, P }) {
   )
   return (
     <g>
-      <g opacity={1 - 0.88 * split}>
+      <g opacity={1 - split}>
         {['A', 'B', 'C', 'D'].map(k => (
           <g key={k} opacity={linkO(k)}>
             <line x1={S.mid[0]} y1={S.mid[1]} x2={S[k][0]} y2={S[k][1]} stroke="var(--text-secondary)" strokeWidth="4" opacity="0.55" />
-            {(() => { const [x0, y0] = along([S.mid, S[k]], 0.32); const dx = S[k][0] - S.mid[0], dy = S[k][1] - S.mid[1], n = Math.hypot(dx, dy) || 1; const x = x0 + (dy / n) * 44, y = y0 - (dx / n) * 44; return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
+            {(() => { const [x, y] = along([S.mid, S[k]], 0.42); return <g><circle cx={x} cy={y} r="15" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={x} y={y + 7} s={19} w={800}>{ports[k]}</Txt></g> })()}
           </g>
         ))}
         {b === 0 && A.on('only') && <line x1={S.mid[0]} y1={S.mid[1]} x2={S.B[0]} y2={S.B[1]} stroke="var(--text-primary)" strokeWidth="4" strokeDasharray="10 8" strokeDashoffset={-t * 40} opacity={A.p('only', 0.3)} />}
@@ -1733,8 +1733,8 @@ function SwitchLearn({ A, P }) {
             {b === 1 && <Txt x={T.x + T.w / 2} y={T.y + (P ? 80 : 76)} s={20} w={700} fill="var(--text-secondary)" o={A.p('empty', 0.4)}>(empty)</Txt>}
           </g>
         )}
-        {rowTxt(1, row1, 'Port 1 → A')}
-        {rowTxt(2, row2, 'Port 2 → B')}
+        {rowTxt(1, row1, 'MAC A → port 1')}
+        {rowTxt(2, row2, 'MAC B → port 2')}
       </g>
       {split > 0 && (
         <g opacity={split}>
@@ -2002,7 +2002,7 @@ function IpRoute({ A, P }) {
         )}
         <ClinicMap L={L} P={P} A={A} t={t} used={pkt && pIn < 1 ? ['PCSW', 'SWR'] : pOut > 0 && pOut < 1 ? ['RNET'] : []} />
         {bkO > 0 && <Txt x={P ? 402 : L.NET[0]} y={P ? 196 : L.NET[1] - 54} s={P ? 19 : 21} w={800} anchor={P ? 'end' : 'middle'} o={bkO}>Booking site</Txt>}
-        {gwO > 0 && <Pill x={P ? 420 : R[0]} y={R[1] - (P ? 58 : 62)} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
+        {gwO > 0 && <Pill x={P ? 420 : R[0]} y={R[1] - (P ? 96 : 104)} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
         <circle cx={R[0]} cy={R[1] - 4} r={44} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={b === 4 ? A.p('read', 0.3) * (1 - A.p('tbl', 0.3, 0.6)) : b === 3 ? A.p('rtr', 0.3) * (1 - A.p('rtr', 0.3, 1)) : 0} />
         {ipTags > 0 && (
           <g opacity={ipTags}>
@@ -2082,8 +2082,8 @@ function IpRoute({ A, P }) {
           {!dropped && <Chip x={lxPos} y={C.loopY - (hopIdx % 2 === 0 ? 62 : -62)} s={P ? 1 : 0.85} parts={[{ t: `TTL ${lttl}`, w: 96, c: lttl === 0 ? 'var(--error)' : layerColor(3), mono: true }]} />}
           {dropped && (
             <g opacity={A.p('zero', 0.3, 1.6)}>
-              <XBadge x={C.lx[1] + 64} y={C.loopY - 6} />
-              <Txt x={C.lx[1] + 92} y={C.loopY + 2} s={20} w={800} anchor="start" fill="var(--error-text)">TTL 0: dropped</Txt>
+              <XBadge x={P ? (C.lx[0] + C.lx[1]) / 2 - 92 : C.lx[1] + 64} y={P ? C.loopY + 112 : C.loopY - 6} />
+              <Txt x={P ? (C.lx[0] + C.lx[1]) / 2 - 64 : C.lx[1] + 92} y={P ? C.loopY + 120 : C.loopY + 2} s={20} w={800} anchor="start" fill="var(--error-text)">TTL 0: dropped</Txt>
             </g>
           )}
         </g>
@@ -2209,7 +2209,7 @@ function PortsTcp({ A, P }) {
                 const got = n === 3 ? againP >= 1 : segP(i) >= 1
                 return (
                   <g key={n}>
-                    <rect x={trayX(i) - 20} y={trayY - 20} width="40" height="40" rx="7" fill={got ? tint(layerColor(4), 34) : 'none'} stroke={n === 3 && !got ? 'var(--error)' : layerColor(4)} strokeWidth="2.5" strokeDasharray={got ? undefined : '5 5'} />
+                    <rect x={trayX(i) - 20} y={trayY - 20} width="40" height="40" rx="7" fill={got ? tint(layerColor(4), 34) : 'none'} stroke={n === 3 && !got && A.on('miss') ? 'var(--error)' : layerColor(4)} strokeWidth="2.5" strokeDasharray={got ? undefined : '5 5'} />
                     {got && <Txt x={trayX(i)} y={trayY + 7} s={19} w={900}>{n}</Txt>}
                   </g>
                 )
@@ -2242,7 +2242,7 @@ function PortsTcp({ A, P }) {
             const got = n !== 3 && (A.reduced || A.since('just') - k * 0.25 >= 0.8)
             return (
               <g key={n}>
-                <rect x={trayX(k) - 20} y={trayY - 20} width="40" height="40" rx="7" fill={got ? tint(layerColor(4), 34) : 'none'} stroke={n === 3 ? 'var(--error)' : layerColor(4)} strokeWidth="2.5" strokeDasharray={got ? undefined : '5 5'} />
+                <rect x={trayX(k) - 20} y={trayY - 20} width="40" height="40" rx="7" fill={got ? tint(layerColor(4), 34) : 'none'} stroke={n === 3 && A.on('just', 0.9) ? 'var(--error)' : layerColor(4)} strokeWidth="2.5" strokeDasharray={got ? undefined : '5 5'} />
                 {got && <Txt x={trayX(k)} y={trayY + 7} s={19} w={900}>{n}</Txt>}
               </g>
             )
@@ -2545,7 +2545,8 @@ function LayerDetective({ A, P }) {
     if (b === 7) v = n === 3 ? A.p('#7', 0.4) : 0
     return v
   }
-  const quizO = b === 6 ? A.p('try', 0.4) : b === 7 ? 1 : 0
+  const quizO = b === 6 ? A.p('try', 0.4) : b >= 7 ? 1 : 0
+  const quizAns = b === 6 ? A.p('l3', 0.4) : b >= 7 ? 1 : 0
   const dnsKnown = b >= 5 ? (b === 5 ? A.p('dns', 0.3) : 1) : 0
   return (
     <g>
@@ -2607,11 +2608,12 @@ function LayerDetective({ A, P }) {
       {quizO > 0 && (
         <g opacity={quizO}>
           <rect x={R.x} y={P ? 200 : 190} width={R.w} height={P ? 160 : 150} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-          <Txt x={R.x + 22} y={P ? 242 : 236} s={P ? 20 : 22} w={800} anchor="start">{P ? 'Own network:' : 'Printers on its own network:'}</Txt>
+          <Txt x={R.x + 22} y={P ? 242 : 236} s={P ? 20 : 22} w={800} anchor="start">{P ? 'Own network:' : 'Everything on its own network:'}</Txt>
           <Check x={R.x + R.w - 36} y={P ? 235 : 229} />
           <Txt x={R.x + 22} y={P ? 296 : 290} s={P ? 20 : 22} w={800} anchor="start">{P ? 'Other networks:' : 'Anything on other networks:'}</Txt>
           <Check x={R.x + R.w - 36} y={P ? 289 : 283} bad />
-          <Txt x={R.x + 22} y={P ? 342 : 324} s={19} w={700} anchor="start" fill="var(--text-secondary)">Which layer first?</Txt>
+          <Txt x={R.x + 22} y={P ? 342 : 324} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={1 - quizAns}>Which layer first?</Txt>
+          <Txt x={R.x + 22} y={P ? 342 : 324} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={quizAns}>{P ? '→ Layer 3 · gateway' : '→ Layer 3 · check the default gateway'}</Txt>
         </g>
       )}
     </g>
@@ -2840,6 +2842,17 @@ function Marks({ sc, A, P }) {
         const newer = ms.some((n, j) => j !== i && !(P && n.p === null) && A.on(n.cue, n.delay || 0) && started(n) < started(m))
         const o = (m.out ? 1 - A.p(m.out, 0.3) : 1) * (newer ? 0.45 : 1)
         if (o <= 0.001) return null
+        // a board note: a short line the teacher writes on the frame (numbers or facts the picture doesn't show)
+        if (m.kind === 'note') {
+          const lines = String(m.text).split('\n')
+          const total = lines.join(' ').length
+          let left = Math.round(total * (A.reduced ? 1 : clamp((A.since(m.cue) - (m.delay || 0)) / 0.9)))
+          return (
+            <g key={i} opacity={o}>
+              {lines.map((l, j) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s && <Txt key={j} x={m.x} y={m.y + j * (m.s ? m.s + 8 : 28)} s={m.s || 20} w={800} anchor={m.anchor || 'middle'} fill="var(--purple-text)">{s}</Txt> })}
+            </g>
+          )
+        }
         const d = markPath(m, i * 1.3 + 0.7)
         const head = m.kind === 'arrow' && p > 0.85 ? (() => {
           const [ax, ay] = m.from, [bx, by] = m.to

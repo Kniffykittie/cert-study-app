@@ -9,7 +9,7 @@ const LESSON_1_1B = {
   title: 'The OSI Model, Part 2: Across Networks and Back Up the Stack',
   partTitle: 'Across networks and back up the stack',
   blurb: 'IP addresses and routing, the IP header field by field, what changes at every hop, ports and sockets, the TCP header field by field and UDP, the top three layers, one request wrapped and unwrapped, troubleshooting by layer, and TCP/IP.',
-  minutes: 17,
+  minutes: 18,
   readyCheck: [
     {
       "q": "A packet leaves with a time to live of 64 and crosses four routers. What does it read when it arrives?",
@@ -29,7 +29,7 @@ const LESSON_1_1B = {
       "rewatch": "layer3"
     },
     {
-      "q": "A frame crosses a router on its way to the booking site. What changes?",
+      "q": "A frame crosses a router inside the clinic's network. What changes?",
       "options": {
         "A": "The source and destination IP addresses",
         "B": "Nothing at all",
@@ -63,7 +63,7 @@ const LESSON_1_1B = {
       "rewatch": "layer4"
     },
     {
-      "q": "Every website fails to load, but you can ping the website's IP address. Which layer would you check next?",
+      "q": "Websites load when you type their IP address, but not their name. Which layer would you check next?",
       "options": {
         "A": "Layer one, the cable",
         "B": "Layer two, the switch",
@@ -72,10 +72,10 @@ const LESSON_1_1B = {
       },
       "answer": "D",
       "explain": {
-        "A": "The ping works, so the cable is fine.",
-        "B": "The ping crossed the switch, so layer two works too.",
-        "C": "The ping reached the address, so routing works.",
-        "D": "Right. The layers below are proven by the ping. Names failing while addresses work points at DNS."
+        "A": "The site loads by its address, so the cable is fine.",
+        "B": "Traffic crosses the switch, so layer two works too.",
+        "C": "The address works, so routing works.",
+        "D": "Right. The address works, so the layers below are fine. Names failing while addresses work points at DNS."
       },
       "rewatch": "troubleshoot"
     },
@@ -105,17 +105,17 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1 · Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
       beats: [
         { say: 'Welcome to part two of the OSI model. In part one, everything stayed on one local network: bits, frames, MAC addresses, switches, and ARP. Now the request has to leave the building, and that\'s where it gets interesting.', cues: { almost: 'part' }, sfx: [['whoosh', '#0']] },
-        { say: 'Here\'s the puzzle I want you to carry through this whole video: MAC addresses only work on the local network. So how does a frame from the front desk ever reach a booking site out on the internet? By the end of this video, you\'ll know, and you\'ll follow one request all the way down the stack and back up.', cues: { puzzle: 'puzzle' } },
+        { say: 'Here\'s the puzzle I want you to carry through this whole video: MAC addresses only work on the local network. So how does the front desk\'s request ever reach a booking site out on the internet? By the end of this video, you\'ll know, and you\'ll follow one request all the way down the stack and back up.', cues: { puzzle: 'puzzle' } },
       ],
     },
     {
       id: 'map2',
       title: 'Your map for this chapter',
       short: 'The map',
-      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 1 },
+      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 1, itemCues: ['i0', 'i1', 'i2', 'i3', 'i4', 'i5'] },
       beats: [
         { say: 'Here\'s the map again. Part one is behind you, and you\'re here, in part two.', cues: { here: 'here' }, sfx: [['pop', 'here']] },
-        { say: 'In this part, we stay with the same request as it climbs: layer three and routers, layer four and ports, then the top three layers. Then we follow the whole trip, and troubleshoot it layer by layer. If part one still feels shaky, that\'s fine. Every idea from it comes back here, in a new setting.', cues: { items: 'stay' } },
+        { say: 'In this part, we follow the front desk\'s requests as we climb: layer three and routers, layer four and ports, then the top three layers. Then we follow one whole trip, troubleshoot it layer by layer, and finish by lining OSI up with TCP/IP. If part one still feels shaky, that\'s fine. Every idea from it comes back here, in a new setting.', cues: { items: 'follow', i0: 'three', i1: 'four', i2: 'top', i3: 'trip', i4: 'troubleshoot', i5: 'osi' } },
       ],
     },
     {
@@ -125,7 +125,7 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['v1', 'p1', 'l1', 'l2', 'today', 'p2', 'l3', 'l4', 'quiz'] },
       beats: [
         { say: 'Quick check on the plan. Before this class, you watched part one, read pages one to eight, and did Labs one and two.', cues: { v1: 'watched', p1: 'eight', l1: 'labs', l2: 'two' } },
-        { say: 'If you haven\'t done the labs yet, that\'s okay. Watch this anyway, and just do them before the quiz.' },
+        { say: 'If you haven\'t done the labs yet, that\'s okay. Watch this anyway. Just do Lab one before Lab three, because Lab three opens the file you saved at the end of Lab one.' },
         { say: 'Today\'s class is part two. Your homework after it is pages nine to sixteen, then Labs three and four, and then the chapter quiz.', cues: { today: 'two', p2: 'sixteen', l3: 'three', l4: 'four', quiz: 'quiz' }, sfx: [['pop', 'two']] },
       ],
     },
@@ -147,7 +147,7 @@ const LESSON_1_1B = {
           sfx: [['click', 'st'], ['click', 'hs']],
         },
         {
-          say: 'So look at the numbers. Every device on the front desk\'s network starts with the same three numbers: one ninety-two, one sixty-eight, ten. The booking site starts with two oh three, so it\'s on another network.',
+          say: 'So look at the numbers. On this network, the first three numbers are the network part: one ninety-two, one sixty-eight, ten. Every device here has the same ones. The booking site starts with two oh three, so it\'s on another network.',
           cues: { same: 'same', bks: 'booking', other: 'another' },
           sfx: [['buzz', 'other']],
         },
@@ -157,23 +157,23 @@ const LESSON_1_1B = {
           sfx: [['whoosh', 'gw']],
         },
         {
-          say: 'The router reads the destination IP address, and checks its routing table: a short list of networks, like the clinic\'s own network and its North branch, and where to send each one.',
+          say: 'The router reads the destination IP address, and checks its routing table: a short list of networks, like the clinic\'s own network and its North clinic, and where to send each one.',
           cues: { read: 'reads', tbl: 'table', list: 'list' },
           sfx: [['tick', 'list']],
         },
         {
-          say: 'Two oh three isn\'t on the list, so it matches the last line: anything else goes to the internet. That line is called the default route. Compare a packet for the North branch: it matches the North line, and goes out the link to North. The router always picks the line that matches best, and uses the default only when nothing else does. People often get that backwards, so say it to yourself once: best match first, the default only as a last resort.',
+          say: 'Two oh three isn\'t on the list, so it matches the last line: anything else goes to the internet. That line is called the default route, written zero zero zero zero slash zero. Now a packet for the North clinic. It matches two lines: the North line, and the default, which matches everything. A lot of people think the default wins. It doesn\'t. The router picks the most specific match, the North line, and the default only as a last resort.',
           cues: { last: 'last', inet: 'internet', dflt: 'default', north: 'north' },
           sfx: [['click', 'last'], ['whoosh', 'inet']],
         },
         {
-          say: 'Every packet also carries a hop counter, called time to live. Each router it passes lowers it by one. So if it leaves the PC at sixty-four and crosses three routers, what does it read? Think about it for a second.',
+          say: 'Every packet also carries a hop counter, called time to live. Each router it passes lowers it by one. So if it leaves the PC at sixty-four and crosses three routers, what does it read? Count it down with me.',
           cues: { ttl: 'time', one: 'one' },
           sfx: [['tick', 'one', 1.3]],
           predict: { id: 'ttl', q: 'The packet left with a time to live of 64, and it crosses three routers in total. What does it read when it arrives?', options: ['64', '61', '3'], answer: 1, reveal: 'Sixty-one. Each router takes one off: 63, 62, 61.' },
         },
         {
-          say: 'Sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists.',
+          say: 'Sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away, and sends the sender a message called time exceeded. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists.',
           cues: { done: 'sixty-one', zero: 'zero', loop: 'loop' },
           sfx: [['tick', '#7', 0.5], ['tick', '#7', 1.2], ['buzz', 'zero', 1.6]],
         },
@@ -204,27 +204,27 @@ const LESSON_1_1B = {
         ],
         cols: [
           { name: 'Leaving the front desk', vals: { ver: '4', ttl: '64', proto: '6 (TCP)', src: '192.168.10.11', dst: '203.0.113.50', other: 'checksum 1C4E' } },
-          { name: 'Three routers later', cue: 'later', vals: { ver: '4', ttl: '61', proto: '6 (TCP)', src: '192.168.10.11', dst: '203.0.113.50', other: 'checksum 1F4E' } },
+          { name: 'Three routers later', cue: 'later', vals: { ver: '4', ttl: '61', proto: '6 (TCP)', src: 'Public IP (NAT)', dst: '203.0.113.50', other: 'checksum 1F4E' } },
         ],
       },
       beats: [
         {
-          say: 'Now let\'s look at what layer three actually writes on the packet, the way you\'ll see it in a capture tool. There are lots of fields, but only five matter for this course, so that\'s where we\'ll focus.',
+          say: 'Now let\'s look at what layer three actually writes on the packet, the way you\'ll see it in a capture tool, a program like Wireshark that records the traffic on a network. There are lots of fields, but only five matter for this course, so that\'s where we\'ll focus.',
           cues: { five: 'five' },
           sfx: [['whoosh', '#0']],
         },
         {
-          say: 'Version: four, for IPv4. Time to live: sixty-four, the hop counter you just watched. Protocol says what\'s inside: six means TCP, and seventeen means UDP. Those two numbers, six and seventeen, are worth memorizing.',
+          say: 'Version: four, for IPv4. Time to live: sixty-four here, the hop counter you just watched. Windows PCs, like the ones in your labs, start at one twenty-eight. Protocol says what\'s inside: six means TCP, and seventeen means UDP. Those two numbers, six and seventeen, are worth memorizing.',
           cues: { ver: 'version', ttl: 'time', proto: 'protocol' },
           sfx: [['click', 'ver'], ['click', 'ttl'], ['click', 'proto']],
         },
         {
-          say: 'Then the source address, the front desk, and the destination address, the booking site. Add a few housekeeping fields, like a length and a checksum, and that\'s twenty bytes.',
+          say: 'Then the source address, the front desk, and the destination address, the booking site. Add a few housekeeping fields, like a length and a checksum, a quick self-check like the frame\'s fingerprint, and that\'s twenty bytes, with no options.',
           cues: { src: 'source', dst: 'destination', other: 'housekeeping', twenty: 'twenty' },
           sfx: [['click', 'src'], ['click', 'dst']],
         },
         {
-          say: 'Now the same packet, three routers later. The time to live is down to sixty-one, and each router redid the checksum to match. But the source and destination addresses haven\'t changed at all. Hang on to that, because the next scene depends on it.',
+          say: 'Now the same packet, three routers later. The time to live is down to sixty-one, and each router redid the checksum to match. The destination hasn\'t changed. The source has, once: on the way out to the internet, the clinic\'s router swaps its private address for a public one. That\'s called NAT, and it gets its own chapter. Inside a private network, both addresses stay the same.',
           cues: { later: 'later', same: 'changed' },
           sfx: [['whoosh', 'later']],
         },
@@ -237,27 +237,27 @@ const LESSON_1_1B = {
     {
       id: 'hop',
       title: 'Every hop, a new frame',
-      page: 'l2',
+      page: 'l3',
       visual: { kind: 'anim', name: 'mac-hop' },
       beats: [
         {
-          say: 'Here\'s the detail that cracks a lot of tickets, so slow down with me here. Back to the booking site, on another network, behind a router.',
+          say: 'Here\'s the detail that cracks a lot of tickets, so slow down with me here. Take a server on another network inside the clinic, just one router away: the imaging server in the new building.',
           cues: { other: 'another', rtr: 'router' },
         },
         {
-          say: 'This is the part people mix up. The PC can\'t put the server\'s hardware address in the frame. It addresses the frame to the router instead, while the IP packet inside still says: deliver to the server. To learn the router\'s MAC address, the PC uses ARP, asking for its default gateway, not for the server.',
+          say: 'This is the part people mix up. Your instinct says: put the server\'s MAC address in the frame. The PC can\'t. ARP only works on the local network, and this server isn\'t local. So it addresses the frame to the router instead, while the IP packet inside still says: deliver to the server. To learn the router\'s MAC address, the PC uses ARP, asking for its default gateway.',
           cues: { cant: 'cant', go: 'router', ip: 'ip' },
           sfx: [['whoosh', 'go']],
           predict: { id: 'hop-change', q: 'At the router, the frame gets rebuilt for the next hop. What changes?', options: ['The MAC addresses', 'The IP addresses', 'Both of them'], answer: 0, reveal: 'The MAC addresses. A frame only lives for one hop; the IP packet inside keeps the same addresses end to end.' },
         },
         {
-          say: 'At the router, the old Ethernet header comes off, and a brand new one goes on. Its source is now the router\'s own MAC address, and its destination is the server\'s.',
+          say: 'At the router, the old Ethernet header comes off, and a brand new one goes on. Its source is now the MAC address of the router port it leaves from, and its destination is the server\'s.',
           cues: { off: 'off', on: 'new' },
           sfx: [['tick', 'off'], ['click', 'on'], ['pop', 'on', 0.35]],
         },
         {
-          say: 'Then the frame makes its last hop. Hardware addresses change at every hop. The IP addresses normally stay the same, from end to end. Hop one: from the PC\'s MAC to the router\'s. Hop two: from the router\'s MAC to the server\'s. Both times, the same IP addresses inside.',
-          cues: { hop: 'last', mac: 'hardware', ipsame: 'ip' },
+          say: 'Then the frame makes its last hop. MAC addresses change at every hop. The IP addresses stay the same, from end to end. Hop one: from the PC\'s MAC to the router\'s. Hop two: from the router\'s MAC to the server\'s. And that\'s the answer to our puzzle: a frame only ever reaches the next router. Each router builds a new one, and the destination IP address carries the packet the whole way, even out to a booking site on the internet.',
+          cues: { hop: 'last', mac: 'mac', ipsame: 'ip' },
           sfx: [['whoosh', 'hop']],
         },
         {
@@ -274,7 +274,7 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'ports-tcp' },
       beats: [
         {
-          say: 'Layer three gets the packet to the right computer. But think about this: one server can run lots of services at once, a website, email, file sharing. So which one gets the data? That\'s layer four, transport.',
+          say: 'Layer three gets the packet to the right computer. Let\'s use the one down the hall, the records server. One server can run lots of services at once, a website, email, file sharing. So which one gets the data? That\'s layer four, transport.',
           cues: { pc: 'computer', web: 'website', mail: 'email', file: 'file', which: 'which', l4: 'four' },
           sfx: [['whoosh', 'pc']],
         },
@@ -284,7 +284,7 @@ const LESSON_1_1B = {
           sfx: [['click', 'p443'], ['click', 'p25'], ['click', 'p445']],
         },
         {
-          say: 'Your side picks a temporary port too, a big number like fifty-one thousand, so the reply finds its way back to the right browser tab. Open two tabs to the same site, and each tab gets its own temporary port. An IP address plus a port is called a socket, and your socket plus the server\'s socket identify one conversation.',
+          say: 'Your side picks a temporary port too, called an ephemeral port, a big number like fifty-one thousand, so the reply finds its way back to the right browser tab. Open two tabs to the same site, and each tab gets its own. An IP address plus a port is called a socket. The two sockets, plus the protocol, identify one conversation.',
           cues: { tmp: 'temporary', big: 'big', reply: 'reply' },
           sfx: [['whoosh', 'reply']],
         },
@@ -305,7 +305,7 @@ const LESSON_1_1B = {
           predict: { id: 'udp-call', q: 'A live video call loses one tiny piece of audio. Which is better?', options: ['TCP: resend the lost piece', 'UDP: skip the lost piece'], answer: 1, reveal: 'UDP. A resent piece would arrive seconds late, and hearing a word late only makes a live call worse, so live calls skip it and keep going.' },
         },
         {
-          say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls and quick DNS lookups, on port fifty-three, ride on UDP. On a call, a late piece of voice is useless anyway, so resending it would only make things worse.',
+          say: 'That\'s why web pages, email, and file transfers ride on TCP, while live calls ride on UDP, and so do most DNS lookups, on port fifty-three. DNS is the service that turns names into IP addresses. On a call, a late piece of voice is useless anyway, so resending it would only make things worse.',
           cues: { tcpL: 'web', udpL: 'live', dns: 'dns' },
           sfx: [['pop', 'tcpL'], ['pop', 'udpL']],
         },
@@ -319,7 +319,7 @@ const LESSON_1_1B = {
       id: 'tcp-fields',
       title: 'Inside a TCP segment',
       short: 'TCP header up close',
-      page: 'l4',
+      page: 'tcp',
       visual: {
         kind: 'anim',
         name: 'header-fields',
@@ -340,7 +340,7 @@ const LESSON_1_1B = {
         ],
         notes: [
           { cue: 'tiny', text: 'UDP header: two ports, a length, a checksum. 8 bytes.' },
-          { cue: 'names', text: 'TCP bundle = segment · UDP bundle = datagram' },
+          { cue: 'names', text: 'TCP → segment · UDP → datagram' },
         ],
       },
       beats: [
@@ -350,12 +350,12 @@ const LESSON_1_1B = {
           sfx: [['whoosh', '#0']],
         },
         {
-          say: 'Two bytes of source port: the front desk\'s temporary port, fifty-one thousand five forty-four. Two bytes of destination port: eighty, the web service.',
+          say: 'Two bytes of source port: the front desk\'s temporary port, fifty-one thousand five forty-four. Two bytes of destination port: eighty, the web service. That port, with the front desk\'s IP address, is its socket.',
           cues: { sp: 'source', dp: 'destination' },
           sfx: [['click', 'sp'], ['click', 'dp']],
         },
         {
-          say: 'Then a sequence number, which numbers the data, so the other side can put it back in order and spot a gap. An acknowledgment number, which says: I\'ve got everything up to here. Flags mark special segments, like SYN, ACK, and FIN, to finish. And the window says how much the sender may send before it waits for an acknowledgment. You don\'t need every flag. Those three are the ones you\'ll actually see.',
+          say: 'Then a sequence number, which numbers the data, so the other side can put it back in order and spot a gap. An acknowledgment number, which says: I\'ve got everything up to here. Flags say what a segment is doing: SYN to start, ACK to acknowledge, FIN to finish. And the window is how much this side can take in before the other side must wait. That\'s flow control: a busy receiver shrinks its window, and the sender slows down.',
           cues: { seq: 'sequence', ack: 'acknowledgment', flags: 'flags', win: 'window' },
           sfx: [['click', 'seq'], ['click', 'ack'], ['click', 'flags'], ['click', 'win']],
         },
@@ -365,7 +365,7 @@ const LESSON_1_1B = {
           sfx: [['whoosh', 'reply']],
         },
         {
-          say: 'UDP\'s header is tiny by comparison: two ports, a length, and a checksum. Eight bytes, against TCP\'s twenty. That\'s part of why UDP is lighter. And the names differ: a TCP bundle is a segment, and a UDP bundle is a datagram. That one\'s an easy exam point, so lock it in.',
+          say: 'UDP\'s header is tiny by comparison: two ports, a length, and a checksum. Eight bytes, against at least twenty for TCP. That\'s part of why UDP is lighter. And the names differ: a TCP bundle is a segment, and a UDP bundle is a datagram. That one\'s an easy exam point, so lock it in.',
           cues: { tiny: 'tiny', twenty: 'twenty', names: 'names' },
         },
       ],
@@ -387,7 +387,7 @@ const LESSON_1_1B = {
           sfx: [['click', 'save'], ['whoosh', 'resume']],
         },
         {
-          say: 'Layer six, presentation, makes sure the data arrives in a form the other side can read: text encoding, image formats like JPEG, compression, and encryption. Your phone shrinking a photo before it sends it is presentation at work. And the encryption inside HTTPS counts as a layer six job in the model, even though HTTPS itself is a layer seven protocol.',
+          say: 'Layer six, presentation, makes sure the data arrives in a form the other side can read: text encoding, image formats like JPEG, compression, and encryption. Your phone compressing a photo before it sends it is presentation at work. And the encryption inside HTTPS counts as a layer six job in the model, even though HTTPS itself is a layer seven protocol.',
           cues: { l6: 'six', form: 'form', enc: 'encoding', jpg: 'jpeg', zip: 'compression', lock: 'encryption' },
           sfx: [['pop', 'enc'], ['pop', 'jpg'], ['pop', 'zip'], ['click', 'lock']],
         },
@@ -414,7 +414,7 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'encap-lane' },
       beats: [
         {
-          say: 'Now let\'s put it all together, and watch the wrapping happen for real. The front desk\'s browser asks for the records page, so at layer seven, HTTP writes the request.',
+          say: 'Now let\'s put it all together. This is usually where it clicks. We\'ll take a short trip: the front desk asks the records server, right here on the local network, for its records page. So at layer seven, HTTP writes the request.',
           cues: { l7: 'seven', req: 'request' },
           sfx: [['pop', 'req']],
         },
@@ -447,7 +447,7 @@ const LESSON_1_1B = {
           cues: { turn: 'remember', lt: 'letter#2', bx: 'box#2', cr: 'crate#2', ct: 'container#2' },
         },
         {
-          say: 'You\'ll do this for real in Lab four, Under the Hood. Packet Tracer\'s Simulation mode lets you open the packets from this exact request and see every layer.',
+          say: 'You\'ll do this for real in Lab four, Under the Hood. Packet Tracer\'s Simulation mode lets you open this same kind of request and see every layer. Your numbers will look a little different, and that\'s normal.',
           pin: { type: 'lab', lab: 'ch1-1-under-the-hood' },
         },
       ],
@@ -459,13 +459,13 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'frame-xray', enter: 'match' },
       beats: [
         {
-          say: 'Now let\'s freeze the frame we just built, on the cable between the front desk PC and the switch, and look inside it. This is exactly what a capture tool shows you.',
+          say: 'Now let\'s freeze the frame we just built, on the cable between the front desk PC and the switch, and look inside it. This is the view a capture tool gives you.',
           cues: { freeze: 'freeze', inside: 'inside' },
           sfx: [['freeze', '#0', 1.45], ['whoosh', 'inside']],
           predict: { id: 'mac-bytes', kind: 'bytes', multi: true, q: 'These are the first fourteen bytes of the frame. Tap the six bytes that make up the destination MAC address.', options: ['00', '0c', '85', '9e', '22', '0a', '00', '0c', '85', '4a', '11', '0b', '08', '00'], answer: [0, 1, 2, 3, 4, 5], reveal: 'The first six. An Ethernet frame starts with the destination, then the source in the next six, then two bytes that say what\'s inside. Notice both addresses start 00:0C:85: the same maker\'s first half.' },
         },
         {
-          say: 'So the first six bytes are the destination MAC for this link: the records server\'s own network card, because it\'s on the same local network. The next six are the source, the front desk PC. Then two bytes say what\'s inside: IPv4.',
+          say: 'So the first six bytes are the destination MAC for this link: the records server\'s own network card, because it\'s on the same local network. The next six are the source, the front desk PC. Then two bytes say what\'s inside: IPv4. If this frame were headed to another network, those first six bytes would be the router\'s MAC instead.',
           cues: { hex: 0, six: 'six', dst: 'destination', link: 'link', note: 'records', card: 'card', src: 'source', typ: 'two', here: 'inside', v4: 'ipv4' },
         },
         {
@@ -487,7 +487,7 @@ const LESSON_1_1B = {
           sfx: [['whoosh', 'srv']],
         },
         {
-          say: 'Layer two checks the fingerprint at the end, and the destination MAC address. It\'s for me. A type field says IPv4 is inside, so up it goes.',
+          say: 'Layer two checks the frame check sequence, the fingerprint at the end, and the destination MAC address. It\'s for me. A type field says IPv4 is inside, so up it goes.',
           cues: { fcs: 'fingerprint', mac: 'mac', me2: 'me', type: 'type', up2: 'up' },
           sfx: [['chime', 'me2'], ['whoosh', 'up2']],
         },
@@ -507,7 +507,7 @@ const LESSON_1_1B = {
           sfx: [['pop', 'page'], ['whoosh', 'reply']],
         },
         {
-          say: 'Here\'s the part people miss. The devices along the way unwrap too, but only as far as they need. A switch stops at the frame, layer two. A router opens the packet, layer three.',
+          say: 'Here\'s the part people miss. On a longer trip, the devices along the way unwrap too, but only as far as they need. A switch stops at the frame, layer two. A router opens the packet, layer three.',
           cues: { way: 'way', need: 'need' },
         },
         {
@@ -529,7 +529,7 @@ const LESSON_1_1B = {
           sfx: [['buzz', 'cable']],
         },
         {
-          say: 'So you check in order. Bottom-up starts at the cable and climbs: best when you have no idea where the fault is. Top-down starts at the app: best when just one app is failing. Divide and conquer starts in the middle, usually with a ping, a quick are-you-there test at layer three. If you\'re ever unsure which to use, bottom-up is never wrong. It\'s just slower.',
+          say: 'So you check in order. Bottom-up starts at the cable and climbs: best when you have no idea where the fault is. Top-down starts at the app: best when just one app is failing. Divide and conquer starts in the middle, usually with a ping, a quick are-you-there test at layer three. Just remember that some firewalls block ping, so a failed ping isn\'t proof on its own. If you\'re ever unsure which to use, bottom-up is the safe default. It\'s just slower.',
           cues: { bu: 'bottom-up', td: 'top-down', dc: 'divide', ping: 'ping' },
           sfx: [['whoosh', 'bu'], ['whoosh', 'td'], ['whoosh', 'dc']],
         },
@@ -544,7 +544,7 @@ const LESSON_1_1B = {
           sfx: [['click', 'l47']],
         },
         {
-          say: 'Now one I want you to think about. It works by IP address, but not by name?',
+          say: 'Now one for you. It works by IP address, but not by name?',
           cues: { ipok: 'ip', name: 'name' },
           predict: { id: 'dns', q: 'It works by IP address, but not by name. What\'s broken?', options: ['DNS', 'The cable', 'ARP'], answer: 0, reveal: 'DNS, the service that turns names into IP addresses. The cable is fine, because the IP address works.' },
         },
@@ -555,11 +555,15 @@ const LESSON_1_1B = {
         },
         {
           say: 'Try this one: a PC reaches everything on its own network, but nothing beyond it. Local works, remote fails: that points to layer three, usually a wrong default gateway.',
-          cues: { try: 'try' },
+          cues: { try: 'try', l3: 'three' },
         },
         {
           say: 'On the exam: fix the lowest broken layer first. A fault at layer one breaks every layer above it.',
           pin: { type: 'exam', at: 'top' },
+        },
+        {
+          say: 'You\'ll work these symptoms yourself in Lab three, Ticket ten forty-two: a dead link, a wrong address, and a name that won\'t resolve.',
+          pin: { type: 'lab', lab: 'ch1-1-ticket-1042' },
         },
       ],
     },
@@ -571,7 +575,7 @@ const LESSON_1_1B = {
       visual: { kind: 'anim', name: 'osi-tcpip' },
       beats: [
         {
-          say: 'One last piece, and it clears up a lot of confusion. OSI isn\'t the only model. The internet actually runs on TCP/IP, and its model has just four layers.',
+          say: 'One last piece, and it explains why people say application layer and mean different things. OSI isn\'t the only model. The internet actually runs on TCP/IP, and its model has just four layers.',
           cues: { osi: 'osi', tcpip: 'tcp/ip', four: 'four' },
           sfx: [['whoosh', 'tcpip']],
         },
@@ -602,17 +606,17 @@ const LESSON_1_1B = {
           sfx: [['pop', 'r1']],
         },
         {
-          say: 'On the way down, each layer wraps the data in its own header: segment, packet, frame, bits. On the way up, each layer takes its own header off.',
-          cues: { r2: 'wraps' },
+          say: 'On the way down, each layer adds its own header, and layer two adds a trailer too: segment, packet, frame, then bits. On the way up, each layer takes its own header off.',
+          cues: { r2: 'adds' },
           sfx: [['pop', 'r2']],
         },
         {
-          say: 'MAC addresses change at every hop. IP addresses go end to end. And ports pick the app. If that makes sense to you now, you\'ve understood the hardest idea in this chapter.',
+          say: 'And the puzzle: MAC addresses change at every hop, while the destination IP address goes end to end. And ports pick the app. If that makes sense to you now, you\'ve understood the hardest idea in this chapter. If it isn\'t clicking yet, watch the hop scene again before the labs.',
           cues: { r3: 'mac', r4: 'ports' },
           sfx: [['pop', 'r3'], ['pop', 'r4']],
         },
         {
-          say: 'And when you have no idea where a fault is, start at the bottom, and climb. You did exactly that with Dana\'s ticket, and it works on every ticket after it.',
+          say: 'And when you have no idea where a fault is, start at the bottom, and climb. You did exactly that with Dana\'s ticket in part one, and tonight, in Lab three, you\'ll do it yourself.',
           cues: { brk: 'fault', bot: 'bottom', climb: 'climb' },
           sfx: [['chime', 'bot', 1.7]],
         },
@@ -624,8 +628,8 @@ const LESSON_1_1B = {
       short: 'Homework',
       visual: { kind: 'anim', name: 'class-plan', mode: 'homework', rowCues: ['p2', 'l3', 'l4', 'quiz', 'next'] },
       beats: [
-        { say: 'Here\'s your homework. Read pages nine to sixteen first. They go deeper on everything from today, with worked examples you can take at your own pace.', cues: { p2: 'sixteen' } },
-        { say: 'Then two labs. Lab three, Ticket ten forty-two, has you fix faults at three different layers, working bottom-up, the way you just learned. Lab four, Under the Hood, follows a real web request: DNS, the TCP handshake, and HTTP.', cues: { l3: 'ticket', l4: 'hood' } },
+        { say: 'Here\'s your homework. Read pages nine to sixteen first. They go deeper on everything from today, and they add a few things the quiz asks about: what a router sends back when the time to live runs out, how TCP closes a connection, and why a failed ping doesn\'t prove layer three is broken.', cues: { p2: 'sixteen' } },
+        { say: 'Then two labs. Lab three, Ticket ten forty-two, opens your Lab one file and hides faults at three different layers. You fix each one bottom-up, the way you just learned. Lab four, Under the Hood, opens the file you save in Lab three, and follows a real web request: DNS, the TCP handshake, and HTTP.', cues: { l3: 'ticket', l4: 'hood' } },
         { say: 'Last, take the chapter quiz. Score eighty percent, and chapter one point one is done. Next up is chapter one point two: the boxes that sit in a network\'s path, like firewalls and load balancers. I\'ll see you in the next class.', cues: { quiz: 'quiz', next: 'next' } },
       ],
     },
