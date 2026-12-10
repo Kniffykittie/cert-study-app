@@ -792,9 +792,8 @@ function gwPts(P) {
     igwOut: [[410, 190], [395, 160], [340, 118]],
     talk: [[250, 285], [250, 346], [420, 346], [420, 400]],
     ex: [[[150, 395], [150, 346], [495, 346], [495, 295], [467, 284]], [[230, 395], [230, 346], [495, 346], [495, 295], [467, 284]]],
-    trial: [[420, 392], [420, 300], [412, 206], [410, 190], [395, 160]],
+    trial: [[422, 392], [440, 322], [440, 250], [412, 206], [410, 190], [395, 160]],
     sends: [[437, 420], [495, 400], [495, 295], [472, 285]],
-    link: [[402, 205], [380, 300]],
     custIgw: [[212, 92], [290, 158], [395, 162], [410, 176]],
     reply: [[330, 122], [330, 166]],
     card: { w: 218, top: [150, 150] },
@@ -940,7 +939,7 @@ function NatGw({ A, P }) {
   const findO = b === G.b1b ? A.p('find', 0.5) : (b === G.b2 ? 1 - A.p('#3', 0.4) : 0)
   // web server's address line: "10.20.1.10" → "private 10.20.1.10" → "public address"
   const keepP = A.p('keep', 0.4), ownP = A.p('own', 0.4)
-  const webGlow = (b === G.b1b ? bump(A.since('own'), 1.6) : 0) + (b === G.b2 ? A.p('web', 0.4) * (1 - A.p('reply', 0.4, 0.8)) : 0)
+  const webGlow = (b === G.b1b ? bump(A.since('own'), 1.6) : 0) + (b === G.b2 ? A.p('web', 0.4) * (1 - A.p('reply', 0.4, 0.8)) : 0) + (P && b === G.b2b ? bump(A.since('only'), 1.8) : 0)
   const updGlow = b === G.b2 ? bump(A.since('updates'), 1.4) : 0
   const wallO = A.p('nobody', 0.4) * (1 - A.p('#5', 0.4))
   const askO = A.p('ask', 0.4, 0, backOut) * (1 - A.p('only', 0.4))
@@ -950,7 +949,8 @@ function NatGw({ A, P }) {
   const replyP = b === G.b2 ? 0.5 * A.p('reply', 0.8) : (b >= G.b2b ? 0.5 + 0.5 * A.p('noback', 0.6) : 0)
   const replyO = 1 - A.p('#5', 0.4)
   const noBackX = A.p('noback', 0.3, 0.6) * replyO
-  const linkO = A.p('only', 0.5) * (1 - A.p('#5', 0.4))
+  // desktop: a line from the internet gateway to the web server's public address; phone: the tag glows instead
+  const linkO = P ? 0 : A.p('only', 0.5) * (1 - A.p('#5', 0.4))
   const noPubO = A.p('doesnt', 0.4, 0, backOut) * (1 - A.p('step', 0.4))
   const lab8O = A.p('eight', 0.4) * (1 - A.p('step', 0.4))
   const expandO = A.p('translation', 0.3) * (1 - A.p('translation', 0.3, 2.0))
@@ -1112,7 +1112,7 @@ function NatGw({ A, P }) {
   })()
 
   const D = P ? {
-    head: [270, 512], nums: [[376, 164], [440, 244]], both: [410, 143, 410, 174], one: [362, 172],
+    head: [270, 512], nums: [[376, 164], [440, 244]], both: [410, 143, 410, 174], one: [366, 152],
     updGlow: [420, 117, 80, 26], wall: [300, 344, 200, 6], ask: [120, 414],
     noPub: [150, 444], lab8: [24, 528, 492, 56], expand: [36, 610], route: [36, 612],
     eph: [300, 446], hidden: [236, 412], still: [150, 446], pubRow: [36, 598],
