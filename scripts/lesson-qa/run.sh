@@ -2,7 +2,7 @@
 # One command for every automated video check. From the repo root:
 #   scripts/lesson-qa/run.sh <chapter> [part] [--no-build] [--only static|capture|marks|still] [--accept]
 #   e.g. scripts/lesson-qa/run.sh 1.3        scripts/lesson-qa/run.sh 1.1 2 --no-build
-# Runs: static checks → (build with the mock Supabase) → fresh `next start` on :3123 → capture lint + mark audit +
+# Runs: static checks + eslint on the lesson code → (build with the mock Supabase) → fresh `next start` on :3123 → capture lint + mark audit +
 # stillness scan in parallel → one report (PASS/FAIL) in $QA_OUT/<tag>/report.txt (default /tmp/lesson-qa).
 # Network+ only for now (CERT env to override). Needs the preinstalled Playwright + Chromium.
 set -uo pipefail
@@ -15,6 +15,8 @@ QA=scripts/lesson-qa; NODE="node --no-warnings --import ./$QA/register.mjs"
 TAG="$CERT-${CH/./-}-p$PART"; OUT="${QA_OUT:-/tmp/lesson-qa}/$TAG"; mkdir -p "$OUT"
 echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" | tee "$OUT/static.log" | grep -v '^warn'
 grep -q '^PASS' "$OUT/static.log" || { echo "static checks failed: fix these first (no point capturing)"; exit 1; }
+echo "== lint (lesson player + animations)"
+npx eslint src/components/guide/LessonAnims.js src/components/guide/lessonAnims src/components/guide/LessonPlayer.js src/components/guide/LessonVisuals.js src/data/guides/lessons.js > "$OUT/lint.log" 2>&1 || { cat "$OUT/lint.log"; echo "lint failed"; exit 1; }
 [[ $ONLY == static ]] && exit 0
 $NODE $QA/prep.mjs "$CERT" "$CH" "$PART" "$OUT" || exit 1
 URL=$(node -e "console.log(require('$OUT/meta.json').url)")

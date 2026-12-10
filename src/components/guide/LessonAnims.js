@@ -1418,18 +1418,18 @@ const L1_BITS = '1011001011'
 function Chip({ x, y, parts, h = 34, o = 1, s = 1 }) {
   if (o <= 0.001) return null
   const total = parts.reduce((a, p) => a + p.w, 0) + (parts.length - 1) * 3
-  let cx = -total / 2
+  // each part starts where the previous ones end
+  const starts = parts.map((_, i) => -total / 2 + parts.slice(0, i).reduce((a, p) => a + p.w + 3, 0))
   return (
     <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
       {parts.map((p, i) => {
-        const el = (
+        const cx = starts[i]
+        return (
           <g key={i}>
             <rect x={cx} y={-h / 2} width={p.w} height={h} rx="7" fill={p.c ? tint(p.c, 30) : 'var(--surface)'} stroke={p.c || 'var(--text-secondary)'} strokeWidth="2.5" />
             <Txt x={cx + p.w / 2} y={7} s={18} w={800} mono={p.mono}>{p.t}</Txt>
           </g>
         )
-        cx += p.w + 3
-        return el
       })}
     </g>
   )

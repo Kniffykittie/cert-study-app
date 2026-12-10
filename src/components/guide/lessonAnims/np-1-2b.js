@@ -431,14 +431,14 @@ function ApRoam({ A, P }) {
       <g opacity={devO}>
         <line x1={dev[0]} y1={dev[1] - 20} x2={L.aps[apUsed][0]} y2={L.aps[apUsed][1] + 20} stroke="var(--accent-blue)" strokeWidth="3" strokeDasharray="4 6" />
         <Device type="pc" x={dev[0]} y={dev[1]} s={0.6} />
-        {b < 2 && <Txt x={dev[0]} y={dev[1] + (P ? 40 : 42)} s={sz} w={800}>Vet's laptop</Txt>}
+        {b < 2 && <Txt x={dev[0]} y={dev[1] + (P ? 40 : 42)} s={sz} w={800}>{"Vet's laptop"}</Txt>}
       </g>
       {b === 0 && <Qmark x={dev[0] + 54} y={dev[1] - 30} s={0.7 * A.p('which', 0.4, 0, backOut)} o={A.p('which', 0.3)} />}
       {sameO > 0 && (
         <g opacity={sameO}>
           {[...L.pcs, dev].map(([x, y], i) => <Pill key={i} x={x} y={y + (i < 2 ? (P ? 50 : 52) : (P ? 74 : 78))} text="Staff network" s={P ? 19 : 19} c="var(--text-primary)" />)}
           <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 40 : 46)} s={sz} w={800} anchor="start" o={A.p('bridge', 0.4)}>Bridges</Txt>
-          <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 66 : 72)} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('route', 0.4)}>Doesn't route</Txt>
+          <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 66 : 72)} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('route', 0.4)}>{"Doesn't route"}</Txt>
         </g>
       )}
       {/* phone has no room for a second label under each AP, so the AP type is said once in the bottom pill */}
@@ -581,7 +581,7 @@ function VpnTunnel({ A, P }) {
       <Lbl x={L.home[0]} y={L.home[1]} text={P ? 'Dana' : 'Dana at home'} side="below" hh={28} s={sz} />
       <Firewall x={L.gw[0]} y={L.gw[1]} label="" />
       <Lbl x={L.gw[0]} y={L.gw[1]} text="Clinic" side="below" hh={26} s={sz} />
-      {privO > 0 && <Txt x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] + (P ? 104 : 108)} s={sz} w={800} o={privO * (1 - encP)}>Acts as if it's inside</Txt>}
+      {privO > 0 && <Txt x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] + (P ? 104 : 108)} s={sz} w={800} o={privO * (1 - encP)}>{"Acts as if it's inside"}</Txt>}
       {b === 1 && (
         <g>
           {travel <= 0 && (

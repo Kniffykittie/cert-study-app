@@ -56,15 +56,18 @@ function PartMap({ A, P, scene }) {
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
               const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
-              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + j * (P ? 34 : 36)
+              // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
+              const two = !P && n === 1 && (pt.items || []).length > 6, half = Math.ceil((pt.items || []).length / 2)
+              const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
+              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + row * (P ? 34 : 36)
               const done = isCur && v.doneCues?.[j] ? A.p(v.doneCues[j], 0.3, 0.12 * j) : 0
               const lit = !isCur && i === cur + 1 && v.nextItemCues?.[j] ? A.p(v.nextItemCues[j], 0.35, 0.15 * j) : 0
               return (
                 <g key={j}>
-                  {lit > 0 && <rect x={c.x + 12} y={y - (P ? 24 : 25)} width={c.w - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
-                  {lit > 0 && lit < 1 && <circle cx={c.x + 29} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
-                  <Txt x={c.x + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
-                  {done > 0 && done < 1 && <circle cx={c.x + 29} cy={y - 6} r={6 + 10 * done} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - done} />}
+                  {lit > 0 && <rect x={ix + 12} y={y - (P ? 24 : 25)} width={iw - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
+                  {lit > 0 && lit < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
+                  <Txt x={ix + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
+                  {done > 0 && done < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * done} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - done} />}
                 </g>
               )
             })}
@@ -98,12 +101,9 @@ function ClassPlan({ A, P, scene, ctx }) {
   const rh = Math.min(P ? (homework ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
   const two = P && rh >= 54
   const sz = P ? 19 : 20
-  let prevO = 1
-  const os = rows.map((r, i) => {
-    const o = cues[i] ? A.p(cues[i], 0.4) : i === 0 ? 1 : prevO
-    prevO = o
-    return o
-  })
+  // a row without its own cue appears with the row before it
+  const os = []
+  rows.forEach((r, i) => { os.push(cues[i] ? A.p(cues[i], 0.4) : i === 0 ? 1 : os[i - 1]) })
   // the row being talked about: the last one whose cue has been spoken. A thin bar runs along it until the teacher
   // moves on (to the next row's cue in the same beat, else over 9 s), so the frame keeps moving while a row is explained
   let active = -1
