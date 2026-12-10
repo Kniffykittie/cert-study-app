@@ -94,6 +94,10 @@ export function makeA({ cues, b, t, reduced }) {
 // Subtitles show one short phrase at a time (never the whole paragraph). Sentences longer than `max` words are cut into
 // even pieces, preferring a comma, never ending on a weak word ("the", "of", "its"…) and never leaving a 1–3 word orphan.
 const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|their|is|are|was|by|as|into|than|this|these|those|it's)$/i
+const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
+// true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
+const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && NUM_WORD.test(words[i + 1]) && !/[,:;.]["”’)]*$/.test(words[i])
+
 export function phraseChunks(say, max = 11) {
   const words = String(say || '').split(/\s+/).filter(Boolean)
   const out = []
@@ -111,6 +115,14 @@ export function phraseChunks(say, max = 11) {
       const comma = [0, -1, 1, -2, 2, -3, 3].map(d => cut + d).find(c => c > from + 2 && c < s1 - 3 && /[,:—–]["”’)]*$/.test(words[c]))
       if (comma != null) cut = comma
       while (cut > from + 3 && WEAK_END.test(words[cut].replace(/[^\w’']/g, ''))) cut--
+      // a spoken address or port ("ten dot twenty dot two…", "five four three two") is never split across two phrases:
+      // move the cut to just before the number run, or to its end if the run starts too close to the phrase start
+      if (numInside(words, cut)) {
+        let a = cut; while (a > from && NUM_WORD.test(words[a - 1]) && !/[,:;.]["”’)]*$/.test(words[a - 1])) a--
+        let z = cut + 1; while (z < s1 && NUM_WORD.test(words[z + 1]) && !/[,:;.]["”’)]*$/.test(words[z])) z++
+        if (a - 1 >= from + 1) cut = a - 1
+        else cut = z
+      }
       if (s1 - cut <= 3) break
       out.push([from, cut])
       from = cut + 1
