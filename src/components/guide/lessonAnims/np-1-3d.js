@@ -78,7 +78,7 @@ function Moon({ x, y, o = 1 }) {
 
 // ---------- RuleRows: a numbered rule list read top down (the 1.2 firewall table's row-scan look) ----------
 // Each row: { n, t1 (plain meaning), t2 (exact match text, already typed), o, st, struck, tick, nm, hi: [x0, x1, amount],
-// glow (soft warning wash on the whole row), box: [x0, x1, amount] (neutral outline round part of t2), tag (end text) }
+// glow (soft warning wash on the whole row), box: [x0, x1, amount] (neutral wash behind part of t2), tag (end text) }
 // st: 'scan' = being checked (dashed outline) · 'miss' = checked, no match (dashed) · 'match' = the rule that applies
 // (fill + ✓) · 'fault' = a real failure (red fill + red ✕) · 'blocked' = a rule doing its job on an attacker (neutral fill)
 function RuleRows({ L, top, rows }) {
@@ -99,8 +99,8 @@ function RuleRows({ L, top, rows }) {
           : st === 'fault' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} bad />
             : <T x={L.numX} y={l1} w={900}>{r.n}</T>}
         <T x={L.txtX} y={l1} w={800} anchor="start">{r.t1}</T>
+        {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 3} y={l2 - 16} width={r.box[1] - r.box[0] + 6} height="20" rx="5" fill="var(--text-primary)" opacity={0.22 * r.box[2]} />}
         {r.t2 && <T x={L.txtX} y={l2} w={700} anchor="start">{r.t2}</T>}
-        {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 4} y={l2 - 18} width={r.box[1] - r.box[0] + 8} height="24" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 4" opacity={r.box[2]} />}
         {r.tag && r.tag[1] > 0.001 && <T x={L.x + L.w - 12} y={l2} w={800} anchor="end" o={r.tag[1]}>{r.tag[0]}</T>}
         {r.nm > 0.001 && <T x={L.x + L.w - 12} y={r.t2 ? l2 : l1} w={800} anchor="end" o={r.nm}>no match</T>}
         {r.tick > 0.001 && <Check x={L.x + L.w - 22} y={l2 - 6} s={L.rh > 48 ? 0.95 : 0.7} o={r.tick} />}
@@ -366,7 +366,7 @@ function SgList({ A, P, scene }) {
         <g>
           {A.on('pass') && (
             <g opacity={1 - A.p('atk', 0.3)}>
-              <path d={P ? 'M 318 326 L 372 360 L 448 404' : 'M 700 250 L 700 322 L 744 358'} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeDasharray={`${300 * A.p('pass', 1.0)} 400`} />
+              <path d={P ? 'M 318 326 L 372 360 L 448 404' : 'M 700 262 L 700 322 L 744 358'} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeDasharray={`${300 * A.p('pass', 1.0)} 400`} />
               <T x={P ? 300 : 728} y={P ? 292 : 291} w={800} anchor="start" o={A.p('pass', 0.4, 0.6)}>must pass both</T>
             </g>
           )}
@@ -508,7 +508,7 @@ function SgList({ A, P, scene }) {
         </g>
       )}
       {/* phone tags under the outbound rules */}
-      {P && b === 9 && <Pill x={270} y={600} text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4)} />}
+      {P && b === 9 && <Pill x={270} y={600} text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4) * (1 - inView)} />}
       {P && b === 9 && <Pill x={270} y={637} text="✓ follow the reply" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('habit', 0.4)} />}
       {P && b === 10 && <Pill x={270} y={642} text="Stateless = write the reply rule too" s={19} c="var(--text-primary)" o={A.p('write', 0.4)} />}
       {P && b === 10 && A.on('bonus') && (
@@ -686,7 +686,7 @@ function VpnDx({ A, P, scene }) {
   const vg = [S.vgw[0], S.vgw[1] + vpcY]
   const G = P
     ? {
-      tun: [[190, 118], [300, 150], [vg[0] + 21, vg[1] - 34]],
+      tun: [[190, 118], [335, 126], [vg[0] + 21, vg[1] - 34]],
       dx: [[142, 116], [120, 150], [120, 230], [120, 282], [vg[0] - 14, vg[1] - 18]],
       box: [100, 256, 120, 52], rec: S.clinic.records, r1: S.clinic.r1,
       q: [202, 282], qStop: [172, 266], dbChk: [470, 378],
@@ -699,7 +699,7 @@ function VpnDx({ A, P, scene }) {
       q: [640, 178], qStop: [478, 392], dbChk: [736, 340],
       vMeter: [340, 300], dMeter: [420, 492], lock: [176, 392],
     }
-  const R = P ? { x: 318, r: [164, 188, 212, 236, 260] } : { x: 34, r: [50, 78, 106, 130] }
+  const R = P ? { x: 330, r: [164, 188, 212, 236, 260] } : { x: 34, r: [50, 78, 106, 130] }
   // ----- the two paths -----
   const vgwO = A.p('gateway', 0.4)
   const tunP = b === 1 ? A.p('between', 1.4, 0, easeInOut) : b > 1 ? 1 : 0
@@ -713,11 +713,14 @@ function VpnDx({ A, P, scene }) {
   const dxO = (1 - 0.75 * chooseP) * dxDim
   const road = b === 6 ? A.p('road', 0.8, 0, easeInOut) : 0
   const boxO = b === 4 ? A.p('carrier', 0.4) : b > 4 ? 1 : 0
+  // the fact cards (b3–b7) sit over the VPC, whose contents step back while they're up
+  const cardsO = b === 3 ? A.p('set', 0.5) : b > 3 && b < 8 ? 1 : b === 8 ? 1 - A.p('ten', 0.5) : 0
+  const vin = 1 - (P ? 1 : 0.85) * cardsO
   // ----- map -----
-  const cloudO = (P ? A.p(sh.cue, 0.5, 0.4) : 1) * (b === 4 ? 1 - 0.6 * A.p('never', 0.5) : b === 5 || b === 6 ? 0.4 : b === 7 ? 0.4 + 0.6 * A.p('#7', 0.5) : b === 8 && !P ? 1 - 0.7 * A.p('exam', 0.4) : 1)
+  const cloudO = (P ? A.p(sh.cue, 0.5, 0.4) : 1) * (b === 4 ? 1 - 0.6 * A.p('never', 0.5) : b === 5 || b === 6 ? 0.4 : b === 7 ? 0.4 + 0.6 * A.p('#7', 0.5) : b === 8 ? 1 - 0.7 * A.p('ten', 0.5) : 1)
   const recGlow = pulse(A, 'records', 1.6)
-  const o = { clinic: A.p('hybrid', 0.5, P ? 0.5 : 0), cloud: cloudO, vpc: 1, pub: 1, priv: 1, lb: 1, web: 1, nat: P ? 1 : 0.25, igw: 1, db: 1, gate: 1, door: 1, vgw: vgwO }
-  const lbl = { clinicNames: A.p('hybrid', 0.5, P ? 0.5 : 0), igw: P ? sp : 0, lb: 1, web: 1, nat: P ? 1 : 0.25, db: 1, dbAddr: 1, vgw: vgwO, update: 0 }
+  const o = { clinic: A.p('hybrid', 0.5, P ? 0.5 : 0), cloud: cloudO, vpc: 1, pub: vin, priv: vin, lb: vin, web: vin, nat: (P ? 1 : 0.25) * vin, igw: 1, db: vin, gate: P ? 0 : vin, door: vin, vgw: vgwO }
+  const lbl = { clinicNames: A.p('hybrid', 0.5, P ? 0.5 : 0), igw: P ? sp : 0, lb: vin, web: vin, nat: (P ? 1 : 0.25) * vin, db: vin, dbAddr: vin, vgw: vgwO, update: 0 }
   const hi = { vgw: Math.max(pulse(A, 'gateway', 1.4), pulse(A, 'cr7', 1.4)), web: pulse(A, 'look', 1.4) }
   // the "?" query from the web server, then its stop at the VPC edge
   const qO = b === 0 ? A.p('look', 0.4) : b === 1 ? 1 : b === 2 ? 1 - A.p('tables', 0.4, 1.0) : 0
@@ -762,9 +765,9 @@ function VpnDx({ A, P, scene }) {
   // meters
   const wob = A.reduced ? 0.4 : 0.42 + 0.18 * Math.sin(t * 3.1) + 0.08 * Math.sin(t * 7.3)
   const capO = b === 3 ? A.p('caps', 0.4) : b > 3 && b < 8 ? 1 : 0
-  const vMeterO = b === 3 ? A.p('vary', 0.4) : b > 3 && b < 8 ? 1 : b === 8 ? 1 - A.p(P ? '#8' : 'exam', 0.4) : 0
+  const vMeterO = b === 3 ? A.p('vary', 0.4) : b > 3 && b < 8 ? 1 : b === 8 ? 1 - A.p('ten', 0.4) : 0
   const vV = capO > 0.5 ? Math.min(wob, 0.56) : wob
-  const dMeterO = b === 5 ? A.p('steady', 0.4) : b === 6 || b === 7 ? 1 : b === 8 ? 1 - A.p('#8', 0.4) : 0
+  const dMeterO = b === 5 ? A.p('steady', 0.4) : b === 6 || b === 7 ? 1 : b === 8 ? 1 - A.p('ten', 0.4) : 0
   const bothHi = b === 5 ? pulse(A, 'variable', 1.8) : 0
   // b5 encryption on the circuit
   const openO = b === 5 ? A.p('enc5', 0.4) * (1 - A.p('top5', 0.3)) : 0
@@ -774,6 +777,8 @@ function VpnDx({ A, P, scene }) {
   const vpcOver = (
     <g transform={`translate(0 ${vpcY})`}>
       {vgwO < 1 && <rect x={S.vgw[0] - 18} y={S.vgw[1] - 15} width="36" height="30" rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 4" opacity={1 - vgwO} />}
+      {/* phone: the security list's gate sits right of the private subnet's title (as in sg-lists) */}
+      {P && <GateIcon x={372} y={S.gate[1]} o={vin} s={0.9} />}
       {/* desktop: Lab 10 tunnels only the private subnet */}
       {!P && labPriv > 0.001 && (
         <g opacity={labPriv}>
@@ -814,7 +819,7 @@ function VpnDx({ A, P, scene }) {
         </g>
       )}
       {boxO > 0.001 && (
-        <g opacity={boxO * dxO} data-obj="carrier">
+        <g opacity={boxO * dxO * (b === 8 && P ? 1 - A.p('ten', 0.4) : 1)} data-obj="carrier">
           <rect x={G.box[0] - G.box[2] / 2} y={G.box[1] - G.box[3] / 2} width={G.box[2]} height={G.box[3]} rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
           {P
             ? <><T x={G.box[0]} y={G.box[1] - 5} w={800}>Carrier</T><T x={G.box[0]} y={G.box[1] + 17} w={700} o={A.p('telecom', 0.4)}>a telecom</T></>
@@ -824,8 +829,8 @@ function VpnDx({ A, P, scene }) {
       {!P && boxO > 0 && <T x={G.box[0]} y={508} w={700} o={A.p('telecom', 0.4) * dxO}>telecom company</T>}
       {/* the VPN tunnel */}
       <Tube pts={G.tun} p={tunP} dash={backup > 0.5 ? '10 8' : undefined} glow={tunGlow} />
-      {b === 1 && A.on('encrypted') && <Icon kind="lock" x={P ? 236 : 348} y={P ? 131 : 225} o={A.p('encrypted', 0.4)} />}
-      {b > 1 && <Icon kind="lock" x={P ? 236 : 348} y={P ? 131 : 225} o={1 - backup * 0.5} />}
+      {b === 1 && A.on('encrypted') && <Icon kind="lock" x={P ? 252 : 348} y={P ? 121 : 225} o={A.p('encrypted', 0.4)} />}
+      {b > 1 && <Icon kind="lock" x={P ? 252 : 348} y={P ? 121 : 225} o={1 - backup * 0.5} />}
       {locked && (
         <g opacity={lockedO}>
           <rect x={locked[0] - 16} y={locked[1] - 12} width="32" height="24" rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
@@ -855,22 +860,102 @@ function VpnDx({ A, P, scene }) {
       {vpcOver}
     </g>
   )
-  // ----- labels and tags (desktop: the top band + spots beside the paths; phone: the middle band's left / right parts
-  // and the bottom strip) -----
+  // ----- the two fact cards (b3–b7): VPN above, Direct Connect below, over the dimmed VPC on desktop; side by side in
+  // a strip over the VPC's lower part on phones. Row labels are shared, so matching rows line up -----
+  const dxCardO = (b === 3 ? A.p('dedicated', 0.5) : b > 3 ? 1 : 0) * cardsO
+  const FC = P
+    ? { vpn: [124, 172], dx: [302, 212], y: 452, h: 194, vpnH: 194, dxY: 452, dxH: 194, title: 476, dxTitle: 476, sub: [500, 522], rows: [552, 580, 608, 636], dxRows: [552, 580, 608, 636], lx: 28 }
+    : { vpn: [490, 426], dx: [490, 426], y: 80, vpnH: 148, dxY: 244, dxH: 172, title: 106, dxTitle: 270, sub: [294], rows: [138, 164, 190, 216], dxRows: [324, 350, 376, 402], lx: 506, vx: 616 }
+  const ROWS = ['Setup', 'Cost', 'Speed', 'Encrypted']
+  const memo = A.p('memorize', 0.4)
+  const vpnVals = [
+    [typed('hours', A.p('afternoon', 0.5)), Math.max(pulse(A, 'afternoon', 1.4), pulse(A, 'aft6', 1.8))],
+    [typed(P ? 'already paid' : 'line you already pay for', A.p('pay', 0.7)), pulse(A, 'nothing', 1.8)],
+    [typed('varies', A.p('vary', 0.4)) + typed(P ? ', capped' : ', capped per tunnel', A.p('caps', 0.7)), Math.max(bothHi, pulse(A, 'caps', 1.6))],
+    ['yes', 0],
+  ]
+  const dxVals = [
+    [typed('weeks', A.p('weeks', 0.4)), pulse(A, 'weeks', 1.4)],
+    [typed('$$$', A.p('costs', 0.3)), pulse(A, 'costs', 1.4)],
+    [null, Math.max(bothHi, pulse(A, 'constant', 1.6))],
+    [typed('not by default', A.p('enc5', 0.6)) + (P ? '' : typed(' · add a VPN', A.p('vpn', 0.6))), pulse(A, 'enc5', 1.8)],
+  ]
+  const speedDx = (x, y) => (
+    <g>
+      <T19 x={x} y={y} o={A.p('steady', 0.4)}>steady,</T19>
+      <T19 x={x + 69} y={y} o={A.p('fifty', 0.4) * (1 - 0.45 * memo)}>{P ? '50M–100G+' : '50 Mbps–100 Gbps+'}</T19>
+    </g>
+  )
+  const card = (key, cx, cw, cy, ch, o, glow, children) => o > 0.001 && (
+    <g key={key} opacity={o} data-obj={key}>
+      {glow > 0.001 && <rect x={cx - 5} y={cy - 5} width={cw + 10} height={ch + 10} rx="14" fill="var(--warning)" opacity={0.25 * glow} />}
+      <rect x={cx} y={cy} width={cw} height={ch} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      {children}
+    </g>
+  )
+  const rowGlow = (x, w, y, g) => g > 0.001 && <rect x={x} y={y - 19} width={w} height="26" rx="6" fill="var(--warning)" opacity={0.35 * g} />
+  const vx = P ? null : FC.vx
+  const facts = cardsO > 0.001 && (
+    <g>
+      {/* phone: a backdrop so the VPC's lower border doesn't run through the strip */}
+      {P && <rect x={20} y={444} width={500} height={207} fill="var(--background)" opacity={0.97 * cardsO} />}
+      {card('vpn facts', FC.vpn[0], FC.vpn[1], FC.y, FC.vpnH, cardsO, chooseP * (1 - backup), (
+        <g>
+          <T19 x={FC.vpn[0] + 12} y={FC.title} w={900}>{P ? 'VPN' : 'Site-to-site VPN'}</T19>
+          {!P && b === 7 && <Pill x={FC.vpn[0] + FC.vpn[1] - 10} y={FC.title - 6} anchor="end" text="Dana's choice ✓" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('chooses', 0.4)} />}
+          {vpnVals.map(([v, g], i) => (
+            <g key={i}>
+              {rowGlow(P ? FC.vpn[0] + 4 : FC.vpn[0] + 6, P ? FC.vpn[1] - 8 : FC.vpn[1] - 12, FC.rows[i], g)}
+              {!P && <T19 x={FC.lx} y={FC.rows[i]} w={700} fill="var(--text-secondary)">{ROWS[i]}</T19>}
+              <T19 x={P ? FC.vpn[0] + 10 : vx} y={FC.rows[i]}>{v}</T19>
+            </g>
+          ))}
+        </g>
+      ))}
+      {card('direct connect facts', FC.dx[0], FC.dx[1], FC.dxY, FC.dxH, dxCardO * (1 - 0.5 * chooseP), 0, (
+        <g>
+          <T19 x={FC.dx[0] + 12} y={FC.dxTitle} w={900} o={b === 3 || (b === 4 && !A.on('direct')) ? 1 : 0}>Dedicated circuit</T19>
+          <T19 x={FC.dx[0] + 12} y={FC.dxTitle} w={900} o={b === 4 ? A.p('direct', 0.4) : b > 4 ? 1 : 0}>Direct Connect (AWS)</T19>
+          {P
+            ? <><T19 x={FC.dx[0] + 12} y={FC.sub[0]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4)}>ExpressRoute /</T19><T19 x={FC.dx[0] + 12} y={FC.sub[1]} w={700} fill="var(--text-secondary)" o={A.p('interconnect', 0.4)}>Cloud Interconnect</T19></>
+            : <T19 x={FC.dx[0] + 12} y={FC.sub[0]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4)}>{'ExpressRoute' + typed(' / Cloud Interconnect', A.p('interconnect', 0.6))}</T19>}
+          {dxVals.map(([v, g], i) => (
+            <g key={i}>
+              {rowGlow(P ? FC.dx[0] + 4 : FC.dx[0] + 6, P ? FC.dx[1] - 8 : FC.dx[1] - 12, FC.dxRows[i], g)}
+              {!P && <T19 x={FC.lx} y={FC.dxRows[i]} w={700} fill="var(--text-secondary)">{ROWS[i]}</T19>}
+              {i === 2 ? speedDx(P ? FC.dx[0] + 10 : vx, FC.dxRows[i]) : <T19 x={P ? FC.dx[0] + 10 : vx} y={FC.dxRows[i]} fill={i === 3 ? 'var(--warning)' : undefined}>{v}</T19>}
+            </g>
+          ))}
+        </g>
+      ))}
+      {/* phone: the shared row labels in the gutter left of the two cards */}
+      {P && ROWS.map((r, i) => <T19 key={r} x={FC.lx} y={FC.rows[i]} w={700} fill="var(--text-secondary)" o={cardsO}>{r}</T19>)}
+    </g>
+  )
+  // ----- labels and tags (desktop: the top band + spots beside the paths; phone: the right column beside the internet
+  // and the left column under the clinic) -----
   const upO = slotsO + (b === 1 ? A.p('sitetosite', 0.4) : b > 1 ? 1 : 0)
   const upText = b === 0 || (b === 1 && !A.on('sitetosite')) ? 'through the internet' : 'Site-to-site VPN'
   const upFade = b === 1 ? (A.on('sitetosite') ? A.p('sitetosite', 0.3) : 1 - A.p('sitetosite', 0.2)) : 1
-  const dxLblText = b <= 2 ? 'private' : b === 3 ? 'dedicated circuit (next)' : (b === 4 && !A.on('direct')) ? 'dedicated circuit (next)' : 'Direct Connect (AWS)'
+  // the lower slot is only a "?" until the second option is introduced (it isn't more private than the VPN)
+  const dxLblText = b <= 2 ? '?' : b === 3 ? 'dedicated circuit (next)' : (b === 4 && !A.on('direct')) ? 'dedicated circuit (next)' : 'Direct Connect (AWS)'
   const dxLblO = (b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : b === 3 ? A.p('dedicated', 0.4) : b === 4 ? (A.on('direct') ? A.p('direct', 0.4) : 1 - A.p('circuit', 0.3)) : 1) * (b === 8 && P ? 1 - A.p('exam', 0.4) : 1) * (b === 7 ? 1 - 0.6 * chooseP : 1)
   const tagsO = (k, end) => A.p(k, 0.4) * (end ? 1 - A.p(end, 0.4) : 1)
   const sz = 19
+  const brk = b === 6 && (
+    <g>
+      <T19 x={P ? 36 : 226} y={P ? 392 : 372} o={tagsO('breaks')}>Where it breaks:</T19>
+      <T19 x={P ? 36 : 226} y={P ? 416 : 396} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
+      {P && <path d="M 100 374 L 136 302" stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="4 4" fill="none" opacity={tagsO('breaks')} />}
+    </g>
+  )
   const labels = P
     ? (
       <g>
         {/* right part */}
         <T19 x={R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
-        {b === 1 && <Pill x={350} y={R.r[1] + 2} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
-        {b === 1 && <g opacity={tagsO('clienttosite')}><Icon kind="laptop" x={332} y={R.r[2] - 6} /><T19 x={350} y={R.r[2]}>client-to-site (3.5)</T19></g>}
+        {b === 1 && <Pill x={R.x + 32} y={R.r[1] + 2} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
+        {b === 1 && <T19 x={R.x} y={R.r[2]} o={tagsO('clienttosite')}>client-to-site (3.5)</T19>}
         {rtO > 0.001 && (
           <g opacity={rtO}>
             <T19 x={R.x} y={R.r[1]}>Both subnets:</T19>
@@ -879,32 +964,7 @@ function VpnDx({ A, P, scene }) {
             <T19 x={R.x} y={R.r[3]} w={700}>{rtGo}</T19>
           </g>
         )}
-        {b === 3 && <T19 x={306} y={R.r[4]} o={tagsO('dedicated')}>dedicated circuit (next)</T19>}
-        {b >= 4 && <T19 x={R.x} y={R.r[1]} o={dxLblO * (b === 4 ? A.p('direct', 0.4) : 1)}>Direct Connect (AWS)</T19>}
-        {b === 4 && (
-          <g>
-            <T19 x={R.x} y={R.r[2]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4) * (1 - A.p('carrier', 0.2))}>Azure: ExpressRoute</T19>
-            <T19 x={R.x} y={R.r[2]} w={700} o={A.p('carrier', 0.3, 0.2)}>or shared data center</T19>
-            <T19 x={R.x} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Google:</T19>
-            <T19 x={R.x} y={R.r[4]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Cloud Interconnect</T19>
-          </g>
-        )}
-        {b === 5 && (
-          <g>
-            <T19 x={R.x} y={R.r[2]} o={tagsO('fifty') * (1 - 0.65 * A.p('memorize', 0.4))}>50 Mbps – 100 Gbps+</T19>
-            <T19 x={R.x} y={R.r[3]} w={700} fill="var(--text-secondary)" o={A.p('memorize', 0.4) * (1 - A.p('enc5', 0.2))}>can wait</T19>
-            <T19 x={R.x} y={R.r[4]} o={tagsO('costs')}>$$$</T19>
-            <Icon kind="cal" x={386} y={R.r[4] - 6} o={tagsO('weeks')} />
-            <T19 x={402} y={R.r[4]} o={tagsO('weeks')}>Weeks</T19>
-            <Pill x={R.x} y={R.r[3]} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={A.p('enc5', 0.3, 0.2)} />
-          </g>
-        )}
-        {b === 6 && (
-          <g>
-            <T19 x={R.x} y={R.r[2]} o={tagsO('breaks')}>Where it breaks</T19>
-            <T19 x={R.x} y={R.r[3]} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
-          </g>
-        )}
+        {b >= 4 && <T19 x={R.x} y={R.r[1]} o={dxLblO * (b === 4 ? A.p('direct', 0.4) : 1)}>Direct Connect</T19>}
         {b === 7 && (
           <g>
             <T19 x={R.x} y={R.r[2]} o={tagsO('lookups')}>a few hundred / day</T19>
@@ -914,22 +974,22 @@ function VpnDx({ A, P, scene }) {
         )}
         {b === 8 && A.on('exam') && (
           <g opacity={A.p('exam', 0.4)}>
-            <rect x={306} y={148} width={206} height={130} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-            <T19 x={316} y={170} w={900}>exam: what</T19>
-            <T19 x={316} y={192} w={900}>each piece does</T19>
-            {['isakmp policy', 'transform-set', 'crypto map'].map((l, i) => {
+            <rect x={330} y={148} width={184} height={154} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={340} y={170} w={900}>exam: what</T19>
+            <T19 x={340} y={192} w={900}>each piece does</T19>
+            {['isakmp policy', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
               const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
               return (
                 <g key={l}>
-                  {h > 0 && <rect x={310} y={202 + i * 24} width="196" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
-                  <T x={316} y={219 + i * 24} w={700} anchor="start" mono>{l}</T>
+                  {h > 0 && <rect x={334} y={202 + i * 24} width="176" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={340} y={219 + i * 24} w={700} anchor="start" mono>{l}</T>
                 </g>
               )
             })}
           </g>
         )}
         {/* left part */}
-        <T19 x={32} y={196} w={700} o={b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : 0}>private</T19>
+        <T19 x={32} y={196} w={700} o={b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : 0}>?</T19>
         {rtO > 0.001 && (
           <g opacity={rtO}>
             <T19 x={30} y={228}>R1:</T19>
@@ -937,8 +997,8 @@ function VpnDx({ A, P, scene }) {
             <T19 x={30} y={276} w={700}>{r1Go}</T19>
           </g>
         )}
-        {b === 3 && <g opacity={tagsO('caps')}><T19 x={28} y={186}>per-tunnel cap</T19><T19 x={28} y={210} w={700}>(set by the provider)</T19></g>}
         {b === 4 && <T19 x={28} y={314} o={tagsO('never')}>no internet</T19>}
+        {brk}
         {b === 8 && (() => {
           const notes = [['access', ['Lab:', 'access list 150']], ['private', ['Lab:', 'private subnet']], ['hardest', ['advanced', '~70 min']], ['english', ['every piece', 'explained ✓']]]
           return notes.map(([k, ls], i) => {
@@ -948,70 +1008,24 @@ function VpnDx({ A, P, scene }) {
           })
         })()}
         {b === 8 && <T19 x={28} y={314} o={tagsO('cr7')}>Lab: CloudGW</T19>}
-        {/* bottom strip */}
-        {b >= 3 && b <= 7 && (
-          <g>
-            <Icon kind="wrench" x={44} y={639} o={tagsO('set')} />
-            <T19 x={60} y={645} o={tagsO('set')}>set up</T19>
-            <Icon kind="clock" x={150} y={639} o={tagsO('afternoon')} />
-            <T19 x={166} y={645} o={tagsO('afternoon')}>Hours</T19>
-            {b === 7 && pulse(A, 'aft6', 1.6) > 0 && <rect x={136} y={624} width="92" height="28" rx="8" fill="var(--warning)" opacity={0.35 * pulse(A, 'aft6', 1.6)} />}
-            <T19 x={250} y={645} o={tagsO('pay') * (b === 7 ? 1 - A.p('nothing', 0.4) : 1)}>$ already paid</T19>
-            {b === 7 && <T19 x={250} y={645} o={A.p('nothing', 0.4, 0.4)}>$ ≈ 0 extra</T19>}
-          </g>
-        )}
+        {facts}
         {b === 8 && <Pill x={270} y={640} text="Lab 10 · A Private Line to the Cloud" s={sz} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
       </g>
     )
     : (
       <g>
-        {/* row 1: the path name */}
-        <T x={330} y={R.r[0]} w={800} o={upO * upFade}>{upText}</T>
+        {/* row 1: the path name (gives the top band to the lab header in b7) */}
+        <T x={330} y={R.r[0]} w={800} o={upO * upFade * (b === 8 ? 1 - A.p('ten', 0.4) : 1)}>{upText}</T>
         {b === 1 && <Pill x={436} y={R.r[0]} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
-        {b === 7 && <T19 x={34} y={R.r[0]} o={tagsO('chooses')}>Dana&apos;s choice ✓</T19>}
-        {/* row 2: what the VPN costs and takes */}
-        {b >= 3 && b <= 7 && (
-          <g>
-            <Icon kind="wrench" x={44} y={R.r[1] - 6} o={tagsO('set')} />
-            <T19 x={60} y={R.r[1]} o={tagsO('set')}>set up</T19>
-            {b === 7 && pulse(A, 'aft6', 1.6) > 0 && <rect x={134} y={R.r[1] - 21} width="94" height="28" rx="8" fill="var(--warning)" opacity={0.35 * pulse(A, 'aft6', 1.6)} />}
-            <Icon kind="clock" x={150} y={R.r[1] - 6} o={tagsO('afternoon')} />
-            <T19 x={166} y={R.r[1]} o={tagsO('afternoon')}>Hours</T19>
-            <T19 x={250} y={R.r[1]} o={tagsO('pay') * (b === 7 ? 1 - A.p('nothing', 0.4) : 1)}>$ already paid</T19>
-            {b === 7 && <T19 x={250} y={R.r[1]} o={A.p('nothing', 0.4, 0.4)}>$ ≈ 0 extra</T19>}
-          </g>
-        )}
-        {/* rows 3–4 */}
         {b === 1 && <g opacity={tagsO('clienttosite', '#3')}><Icon kind="laptop" x={46} y={R.r[2] - 6} /><T19 x={64} y={R.r[2]}>client-to-site (3.5)</T19></g>}
-        {b === 4 && <T19 x={34} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('expressroute')}>Azure: ExpressRoute</T19>}
-        {b === 4 && <T19 x={34} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Google: Cloud Interconnect</T19>}
-        {b === 5 && (
-          <g>
-            <T19 x={34} y={R.r[2]} o={tagsO('fifty') * (1 - 0.65 * A.p('memorize', 0.4))}>50 Mbps – 100 Gbps+</T19>
-            <T19 x={244} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('memorize')}>can wait</T19>
-            <T19 x={34} y={R.r[3]} o={tagsO('costs')}>$$$</T19>
-            <Icon kind="cal" x={96} y={R.r[3] - 6} o={tagsO('weeks')} />
-            <T19 x={112} y={R.r[3]} o={tagsO('weeks')}>Weeks</T19>
-            <Pill x={186} y={R.r[3]} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
-          </g>
-        )}
-        {b === 6 && (
-          <g>
-            <T19 x={34} y={R.r[2]} o={tagsO('breaks')}>Where it breaks</T19>
-            <T19 x={34} y={R.r[3]} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
-          </g>
-        )}
-        {b === 8 && <Pill x={34} y={R.r[2]} anchor="start" text="Lab 10 · A Private Line to the Cloud" s={sz} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
-        {b === 8 && <Pill x={34} y={R.r[3] + 4} anchor="start" text="advanced · ~70 min" s={sz} c="var(--text-primary)" o={tagsO('hardest')} />}
         {/* the lower path's name */}
         <T x={300} y={426} w={800} o={dxLblO}>{dxLblText}</T>
         {b === 4 && <T19 x={196} y={398} o={tagsO('never', '#5')}>no internet</T19>}
-        {/* the VPN's caveats, its use, its lab */}
-        {b === 3 && <g opacity={tagsO('caps')}><T x={320} y={338} w={800}>per-tunnel cap</T><T x={320} y={360} w={700}>(set by the provider)</T></g>}
+        {brk}
         {b === 7 && <T x={320} y={344} w={800} o={tagsO('lookups', 'chooses')}>a few hundred / day</T>}
         {b === 7 && <T19 x={214} y={304} o={tagsO('backup')}>backup</T19>}
         {b === 8 && <T x={420} y={354} w={800} anchor="end" o={tagsO('cr7')}>Lab: CloudGW</T>}
-        {/* both subnets' route tables (one card above the VPC) and R1's route */}
+        {/* both subnets' route tables (one card above the VPC) */}
         {rtO > 0.001 && (
           <g opacity={rtO}>
             <T19 x={476} y={52}>Route tables:</T19>
@@ -1019,36 +1033,40 @@ function VpnDx({ A, P, scene }) {
             <T19 x={608} y={52} w={700}>{rtNet(0) + (A.on('goes') ? ' ' : '') + rtGo}</T19>
           </g>
         )}
-        {/* R1's route */}
+        {/* R1's route; in b7 the lab's access list takes over, in the top band with a leader to R1 */}
         {rtO > 0.001 && (
-          <g opacity={rtO}>
-            {labAcl > 0 && <rect x={28} y={174} width="164" height="52" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" opacity={labAcl} />}
-            <g opacity={clamp(1 - 2 * labAcl)}>
-              <T19 x={34} y={192}>{'R1: ' + r1Net}</T19>
-              <T19 x={34} y={216} w={700}>{r1Go}</T19>
-            </g>
-            <g opacity={clamp(2 * labAcl - 1)}>
-              <T19 x={38} y={194}>Lab:</T19>
-              <T19 x={38} y={217}>access list 150</T19>
-            </g>
+          <g opacity={rtO * (1 - labAcl)}>
+            <T19 x={34} y={192}>{'R1: ' + r1Net}</T19>
+            <T19 x={34} y={216} w={700}>{r1Go}</T19>
           </g>
         )}
-        {/* the exam card over the dimmed internet */}
+        {labAcl > 0.001 && (
+          <g opacity={labAcl}>
+            <path d="M 44 162 L 100 290" stroke="var(--warning)" strokeWidth="2" strokeDasharray="5 4" fill="none" />
+            <rect x={28} y={114} width="172" height="48" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" />
+            <T19 x={40} y={134}>Lab:</T19>
+            <T19 x={40} y={156}>access list 150</T19>
+          </g>
+        )}
+        {b === 8 && <TagPill x={34} y={50} w={348} text="Lab 10 · A Private Line to the Cloud" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
+        {b === 8 && <TagPill x={34} y={86} w={204} text="advanced · ~70 min" o={tagsO('hardest')} />}
+        {facts}
+        {/* the command card over the dimmed internet, clear of R1, Records and the tunnel's clinic end */}
         {b === 8 && A.on('exam') && (
           <g opacity={A.p('exam', 0.4)}>
-            <rect x={216} y={142} width="236" height="192" rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-            <T19 x={228} y={166} w={900}>exam:</T19>
-            <T19 x={228} y={190}>what each piece does</T19>
+            <rect x={232} y={104} width="222" height="200" rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={244} y={128} w={900}>Exam: what each</T19>
+            <T19 x={244} y={150} w={900}>piece does</T19>
             {['isakmp policy 10', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
               const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
               return (
                 <g key={l}>
-                  {h > 0 && <rect x={222} y={204 + i * 24} width="224" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
-                  <T x={228} y={221 + i * 24} w={700} anchor="start" mono>{l}</T>
+                  {h > 0 && <rect x={238} y={162 + i * 24} width="210" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={244} y={179 + i * 24} w={700} anchor="start" mono>{l}</T>
                 </g>
               )
             })}
-            <T x={334} y={322} w={800} o={A.p('english', 0.4)}>✓ every piece explained</T>
+            <T19 x={244} y={290} o={A.p('english', 0.4)}>✓ lab explains each</T19>
           </g>
         )}
       </g>

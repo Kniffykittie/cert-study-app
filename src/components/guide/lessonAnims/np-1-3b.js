@@ -6,7 +6,7 @@
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 
-const { Txt, DevShape, Device, Pill, Check, Arrow, Burst, Firewall, tint, clamp, mix, bump, typed, along } = KIT
+const { Txt, DevShape, Device, Pill, Check, Arrow, Burst, Firewall, XBadge, tint, clamp, mix, bump, typed, along } = KIT
 
 const tw = (text, s) => String(text).length * s * 0.56
 const fadeOut = (A, key, dur = 0.4, delay = 0) => 1 - A.p(key, dur, delay)
@@ -598,8 +598,8 @@ function deployL(P) {
       // public
       pub: { bx: 60, by: 196, bw: 220, bh: 196, mid: 170, slab: [40, 404, 260], pool: [170, 448], meter: [400, 384] },
       priv: { org: [150, 177], bx: 80, by: 230, bw: 140, bh: 160, tiles: [[300, 222], [356, 222]], hx: 300, hy: 345, hw: 90, hh: 78, ded: [345, 310], db: [450, 505], why: [44, 498], whyBox: [32, 472, 380, 64] },
-      hyb: { b: [140, 300], cloud: [380, 295], cs: 1.2, link: [176, 312, 309], lblY: 380, house: [130, 500], hotel: [400, 500], path: [158, 372, 508], linkLbl: [265, 484] },
-      corner: [462, 192], caps: { x: 500, y: [244, 272, 300], anchor: 'end' },
+      hyb: { b: [140, 300], cloud: [380, 295], cs: 1.2, link: [176, 312, 309], lblY: 380, house: [130, 500], hotel: [400, 500], icon: 1.8, path: [180, 352, 508], linkLbl: [266, 482] },
+      corner: [420, 495], iconS: 1.8, caps: { x: 500, y: [244, 272, 300], anchor: 'end' },
     }
   }
   return { panels: [40, 340, 640], top: 118, h: 382, w: 280 }
@@ -645,12 +645,21 @@ function DeployModels({ A, P }) {
     return p > 0.001 && <Txt key={k} x={c.x} y={c.y} s={fs} w={800} anchor={c.anchor}>{typed(text, p)}</Txt>
   }
   const b2Fade = fadeOut(A, 'stay', 0.4)
+  const iconS = isDesk ? 0.8 : D.iconS
+  const bigIcon = (k, settleK, settleD, center, bigS, small) => {
+    const rise = A.p(k, 0.5, 0, backOut), settle = A.p(settleK, 0.7, settleD, easeInOut)
+    return {
+      x: mix(center[0], small[0], settle), y: mix(center[1], small[1], settle),
+      s: mix(bigS * (0.6 + 0.4 * rise), iconS, settle), o: clamp(rise), dim: 1 - 0.75 * clamp(rise) * (1 - settle),
+    }
+  }
 
   const publicPanel = (x0, y0) => {
     const L = isDesk
       ? { bx: x0 + 50, by: y0 + 70, bw: 180, bh: 152, mid: x0 + 140, slab: [x0 + 28, y0 + 232, 224], pool: [x0 + 140, y0 + 270], meter: [x0 + 256, y0 + 180] }
       : D.pub
-    const many = A.p('many', 0.4)
+    const hot = bigIcon('hotel', 'night', 0.6, [L.bx + L.bw / 2, L.by + L.bh / 2], isDesk ? 2.6 : 3.2, corner(0, x0))
+    const many = A.p('many', 0.4) * hot.dim
     const tenants = ['A', 'B', 'Brightwater', 'C']
     const pay = A.p('pay', 0.4, 0, backOut)
     return (
@@ -667,7 +676,7 @@ function DeployModels({ A, P }) {
           </g>
         )}
         <Meter x={L.meter[0]} y={L.meter[1]} s={P ? 1.6 : 0.9} o={pay} a={0.2 + 0.6 * clamp(A.since('pay') / 2.5)} />
-        <Hotel x={corner(0, x0)[0]} y={corner(0, x0)[1]} s={P ? 0.9 : 0.8} o={A.p('hotel', 0.4, 0, backOut)} />
+        <Hotel x={hot.x} y={hot.y} s={hot.s} o={hot.o} />
         {capTxt(0, x0, 'anyone books', 'anyone')}
         {capTxt(1, x0, 'maintained for you', 'maintained')}
         {capTxt(2, x0, 'pay per night', 'night')}
@@ -684,12 +693,13 @@ function DeployModels({ A, P }) {
     const whyQ = A.p('why', 0.4) * fadeOut(A, 'rules', 0.3)
     const whyR = A.p('rules', 0.4, 0.15)
     const whyBoxO = A.p('why', 0.4) * b2Fade
+    const hs = bigIcon('house', 'every', 1.0, [L.bx + L.bw / 2, L.by + L.bh / 2], isDesk ? 2.4 : 2.8, corner(1, x0))
     return (
       <g data-obj="private panel">
         {isDesk && <Txt x={x0 + 20} y={y0 + 34} s={24} w={900} anchor="start" o={A.p('private', 0.4)}>Private</Txt>}
-        <Building x={L.bx} y={L.by} w={L.bw} h={L.bh} floors={4} o={A.p('organization', 0.4)} hi={allHi} fill={(i, cy) => i < 2 && <rect x={L.bx + 14} y={cy - 9} width={L.bw * 0.45} height="18" rx="4" fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="2" />} />
+        <Building x={L.bx} y={L.by} w={L.bw} h={L.bh} floors={4} o={A.p('organization', 0.4) * hs.dim} hi={allHi} fill={(i, cy) => i < 2 && <rect x={L.bx + 14} y={cy - 9} width={L.bw * 0.45} height="18" rx="4" fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="2" />} />
         <g transform={`translate(${L.org[0]} ${L.org[1]}) scale(${1 + 0.12 * only}) translate(${-L.org[0]} ${-L.org[1]})`}>
-          <Pill x={L.org[0]} y={L.org[1] + 7 - 16 * (1 - A.p('organization', 0.5, 0, backOut))} text="One org" s={fs} c="var(--accent-blue)" fill={tint('var(--accent-blue)', 30)} o={A.p('organization', 0.4)} />
+          <Pill x={L.org[0]} y={L.org[1] + 7 - 16 * (1 - A.p('organization', 0.5, 0, backOut))} text="One org" s={fs} c="var(--accent-blue)" fill={tint('var(--accent-blue)', 30)} o={A.p('organization', 0.4) * hs.dim} />
         </g>
         {L.tiles.map(([x, y], i) => <MiniTile key={i} x={x + 40 * (1 - A.p('selfservice', 0.5, i * 0.2, easeInOut))} y={y} kind={i ? 'elastic' : 'self'} s={P ? 1 : 0.9} o={A.p('selfservice', 0.4, i * 0.2) * b2Fade} />)}
         <Building x={L.hx} y={L.hy} w={L.hw} h={L.hh} floors={3} o={A.p('hosted', 0.45)} />
@@ -706,7 +716,7 @@ function DeployModels({ A, P }) {
           <g transform={`translate(${L.db[0]} ${L.db[1]}) scale(0.5)`}><DevShape type="db" stroke="var(--text-primary)" /></g>
           <Lock x={L.db[0] + 18} y={L.db[1] + 10} s={0.7} />
         </g>
-        <House x={corner(1, x0)[0]} y={corner(1, x0)[1]} s={P ? 0.9 : 0.8} o={A.p('house', 0.4, 0, backOut)} />
+        <House x={hs.x} y={hs.y} s={hs.s} o={hs.o} />
         {capTxt(0, x0, 'all yours', 'yours')}
         {capTxt(1, x0, 'pay for every room', 'every')}
       </g>
@@ -728,8 +738,8 @@ function DeployModels({ A, P }) {
         <Building x={L.b[0] - 30} y={L.b[1] - 38} w={60} h={78} floors={2} o={A.p('onprem', 0.45)} />
         <Txt x={L.b[0]} y={L.lblY} s={fs} w={800} o={A.p('onprem', 0.45, 0.2)}>On-prem</Txt>
         {lk > 0.001 && <line x1={L.link[0]} y1={L.link[1]} x2={mix(L.link[0], L.link[2], lk)} y2={L.link[1]} stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" data-obj="hybrid link" />}
-        <House x={L.house[0]} y={L.house[1]} s={0.8} o={A.p('own2', 0.4, 0, backOut)} />
-        <Hotel x={L.hotel[0]} y={L.hotel[1]} s={0.8} o={A.p('holidays', 0.4, 0, backOut)} />
+        <House x={L.house[0]} y={L.house[1]} s={L.icon || 0.8} o={A.p('own2', 0.4, 0, backOut)} />
+        <Hotel x={L.hotel[0]} y={L.hotel[1]} s={L.icon || 0.8} o={A.p('holidays', 0.4, 0, backOut)} />
         {walk > 0.001 && (
           <g data-obj="the link">
             <line x1={px0} y1={py} x2={mix(px0, px1, walk)} y2={py} stroke="var(--text-primary)" strokeWidth="3" strokeDasharray="3 7" strokeLinecap="round" />
@@ -957,13 +967,14 @@ function NfvBoxes({ A, P }) {
 
   // ----- b0: from one virtual appliance to a whole network -----
   const L0 = P
-    ? { fw: [150, 290], rt: [390, 290], vy: 190, tw: 130, th: 56, lblY: 244, tag: [220, 314], row: [[120, 430], [270, 430], [420, 430]], rw: 110 }
-    : { fw: [380, 300], rt: [600, 300], vy: 190, tw: 130, th: 56, lblY: 244, tag: [444, 320], row: [[300, 420], [490, 420], [680, 420]], rw: 120 }
+    ? { fw: [165, 290], rt: [375, 290], vy: 190, tw: 130, th: 56, lblY: 244, row: [[120, 440], [270, 440], [420, 440]], rw: 110 }
+    : { fw: [380, 300], rt: [600, 300], vy: 190, tw: 130, th: 56, lblY: 244, row: [[300, 420], [490, 420], [680, 420]], rw: 120 }
   const b0O = fadeOut(A, '#1', 0.4)
   const drop = (k, d = 0) => A.p(k, 0.5, d, backOut)
   const fwMorph = A.p('virtual', 0.7, 0, easeInOut)
   const rtMorph = A.p('router', 0.7, 0.7, easeInOut)
-  const ghostO = fadeOut(A, 'box', 0.6)
+  // phone: b0 is drawn 1.1× and centred in the frame; b3–b4 zoom the server 1.3× once b2's comparison has gone
+  const zoom0 = P ? 'translate(270 372) scale(1.1) translate(-270 -315)' : undefined
 
   // ----- b1: the old way, three boxes in a branch rack -----
   const L1 = P
@@ -997,6 +1008,13 @@ function NfvBoxes({ A, P }) {
   const visitGlow = i => bump(A.since(['rtr3', 'fw3', 'opt3'][i]) - 0.3, 0.9)
   const chain = A.p('chaining', 0.9, 0, easeInOut) * fadeOut(A, '#5', 0.5)
 
+  const zp = P ? A.p('#3', 0.8, 0, easeInOut) : 0
+  const zoomS = P && zp > 0.001 ? `translate(${mix(198, 250, zp)} ${mix(240, 300, zp)}) scale(${1 + 0.3 * zp}) translate(-198 -240)` : undefined
+  // phone b4 pieces sit in screen space below the zoomed server
+  const S4 = P
+    ? { clone: [250, 500], cloneW: 260, pill: 1, clock: [100, 594], mins: [126, 601], weeks: [270, 601], head: [440, 138], arrow: [[488, 152], [455, 298]] }
+    : { clone: [S.clone[0], S.ys[1]], cloneW: S.cloneW, pill: 1, clock: S.clock, mins: S.mins, weeks: S.weeks, head: S.head, arrow: S.arrow }
+
   // b4: copies and updates
   const second = A.p('second', 0.4) * fadeOut(A, 'shut', 0.5)
   const cloneP = A.p('copy', 0.45, 0, backOut) * fadeOut(A, 'shut', 0.7)
@@ -1006,14 +1024,22 @@ function NfvBoxes({ A, P }) {
   const C5 = P
     ? { bolt: [176, 148], inst: [250, 156], con: [40, 176, 290, 154], btn: [185, 282], person: [430, 262], rack: [60, 370, 420, 156], rackLbl: [270, 360], rows: [412, 482], tiles: [120, 220, 320, 420], gw: 3, nfv: [270, 572], sdn: [270, 620], full: true }
     : { bolt: [96, 128], inst: [170, 136], con: [60, 170, 320, 200], btn: [220, 296], person: [490, 290], rack: [600, 170, 310, 240], rackLbl: [755, 156], rows: [222, 300, 378], tiles: [660, 755, 850], gw: 2, nfv: [290, 478], sdn: [690, 478], full: false }
-  const b5O = A.p('#5', 0.5, 0.3)
+  const halfO = A.p('half', 0.5, 0, easeInOut)
+  const b5O = A.p('#5', 0.5, 0.3) * (1 - 0.8 * halfO)
+  // the four named items are timed by word position between «half» (word 0) and «onedesign» (word 24)
+  const span = A.since('half') - A.since('onedesign')
+  const wordAt = i => (Number.isFinite(span) && span > 0 ? span : 9) * i / 24
+  const HALF = [['What the cloud is', 4], ['Who\'s responsible', 8], ['Service + deployment models', 13], ['NFV', 18]]
+  const H5 = P
+    ? { card: [32, 136, 476, 490], head: [270, 188], hs: 24, x: 74, tx: 100, ys: [248, 296, 344, 392], ls: 21, next: [[270, 462], [270, 492]], vpc: [190, 520, 160, 76] }
+    : { card: [170, 120, 620, 380], head: [480, 168], hs: 26, x: 232, tx: 262, ys: [222, 266, 310, 354], ls: 22, next: [[480, 446]], vpc: [628, 232, 120, 110] }
   const click = A.p('create', 0.5, 0.3, easeInOut)
   const pressed = bump(A.since('create') - 0.8, 0.5)
 
   return (
     <g>
       {/* the title area (the set) */}
-      <rect x={P ? 32 : 150} y={P ? 28 : 30} width={P ? 476 : 660} height={P ? 82 : 62} rx="14" fill="none" stroke="var(--border)" strokeWidth="2" strokeDasharray={A.p('nfv', 0.3) > 0.5 ? undefined : '7 6'} data-obj="title" />
+      {A.p('nfv', 0.3) > 0.001 && <rect x={P ? 32 : 150} y={P ? 28 : 30} width={P ? 476 : 660} height={P ? 82 : 62} rx="14" fill="none" stroke="var(--border)" strokeWidth="2" opacity={A.p('nfv', 0.3)} data-obj="title" />}
       {P ? (
         <g>
           <Txt x={270} y={62} s={25} w={900}>{typed('Network functions', A.p('nfv', 0.7))}</Txt>
@@ -1025,13 +1051,12 @@ function NfvBoxes({ A, P }) {
 
       {/* b0 */}
       {b0O > 0.001 && (
-        <g opacity={b0O}>
-          {/* firewall: the 1.2 appliance, then a VM tile above its ghost */}
+        <g opacity={b0O} transform={zoom0}>
+          {/* firewall: the 1.2 appliance, then the same job as a VM tile (the 1.2 tag moves with it) */}
           <g opacity={drop('idea')} transform={`translate(0 ${-40 * (1 - drop('idea'))})`}>
             <Firewall x={L0.fw[0]} y={L0.fw[1]} label="Firewall" o={1 - clamp(fwMorph * 2)} />
-            {fwMorph > 0.001 && <rect x={L0.fw[0] - 34} y={L0.fw[1] - 24} width="68" height="48" rx="5" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={fwMorph * ghostO} data-obj="ghost box" />}
-            <Pill x={L0.tag[0]} y={L0.tag[1]} text="1.2" s={19} c="var(--text-primary)" o={A.p('chapter', 0.4, 0, backOut) * ghostO} />
           </g>
+          <Pill x={L0.fw[0] + mix(70, 0, fwMorph)} y={mix(L0.fw[1] + 30, L0.vy - 40, fwMorph)} text="1.2" s={19} c="var(--text-primary)" o={A.p('chapter', 0.4, 0, backOut) * drop('idea')} />
           <JobBox x={L0.fw[0]} y={mix(L0.fw[1], L0.vy, fwMorph)} w={L0.tw} h={L0.th} kind="firewall" vm={1} vmTag={1} o={fwMorph} />
           <Txt x={L0.fw[0]} y={L0.lblY} s={fs} w={800} o={A.p('virtual', 0.4, 0.5)}>Firewall (software)</Txt>
           {/* router: the same */}
@@ -1040,7 +1065,6 @@ function NfvBoxes({ A, P }) {
             <g transform={`translate(${L0.rt[0]} ${L0.rt[1]})`}><JobGlyph kind="router" s={0.95} /></g>
             <Txt x={L0.rt[0]} y={L0.rt[1] - 36} s={20}>Router</Txt>
           </g>
-          {rtMorph > 0.001 && <rect x={L0.rt[0] - 34} y={L0.rt[1] - 24} width="68" height="48" rx="5" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={rtMorph * ghostO} data-obj="ghost box" />}
           <JobBox x={L0.rt[0]} y={mix(L0.rt[1], L0.vy, rtMorph)} w={L0.tw} h={L0.th} kind="router" vm={1} vmTag={1} o={rtMorph} />
           <Txt x={L0.rt[0]} y={L0.lblY} s={fs} w={800} o={A.p('router', 0.4, 1.2)}>Router (software)</Txt>
           {/* the whole network: three more appliances turning into VM tiles */}
@@ -1066,6 +1090,7 @@ function NfvBoxes({ A, P }) {
           {[0, 1].map(i => <line key={i} x1={L1.rack[0] + 8 + i * (L1.rack[2] - 16)} y1={L1.rack[1] + 6} x2={L1.rack[0] + 8 + i * (L1.rack[2] - 16)} y2={L1.rack[1] + L1.rack[3] - 6} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="2 6" />)}
         </g>
       )}
+      <g transform={zoomS}>
       {srvO > 0.001 && (
         <g opacity={srvO} data-obj="standard server">
           <rect x={S.srv[0]} y={S.srv[1]} width={S.srv[2]} height={S.srv[3]} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="3" />
@@ -1166,23 +1191,24 @@ function NfvBoxes({ A, P }) {
           <Txt x={S.chainLbl[0]} y={S.chainLbl[1]} s={20} w={900} anchor={P ? 'middle' : 'start'} o={A.p('chaining', 0.4, 0.5) * fadeOut(A, '#4', 0.4)}>service chaining</Txt>
         </g>
       )}
+      {b >= 4 && <Check x={S.tick[0]} y={S.tick[1]} s={0.8} o={A.p('pushed', 0.4, 0, backOut) * b4O} />}
+      </g>
 
       {/* b4 a second firewall in minutes, updates pushed, copies shut */}
       {b >= 4 && b4O > 0.001 && (
         <g opacity={b4O}>
-          <JobBox x={S.clone[0]} y={S.ys[1]} w={S.cloneW} h={S.th} kind="firewall" vm={1} name="firewall" pill={P ? 0 : 1} o={clamp(cloneP)} s={0.8 + 0.2 * clamp(A.p('copy', 0.45, 0, backOut))} />
-          <Burst x={S.clone[0]} y={S.ys[1]} s={A.since('copy')} r={30} reduced={A.reduced} />
-          <Clock x={S.clock[0]} y={S.clock[1]} o={A.p('minutes', 0.4)} t={A.reduced ? 0 : clamp(A.since('minutes'), 0, 30)} />
-          <Txt x={S.mins[0]} y={S.mins[1]} s={20} w={900} anchor="start" o={A.p('minutes', 0.4, 0.15)}>minutes</Txt>
+          <JobBox x={S4.clone[0]} y={S4.clone[1]} w={S4.cloneW} h={S.th} kind="firewall" vm={1} name="firewall" pill={S4.pill} o={clamp(cloneP)} s={0.8 + 0.2 * clamp(A.p('copy', 0.45, 0, backOut))} />
+          <Burst x={S4.clone[0]} y={S4.clone[1]} s={A.since('copy')} r={30} reduced={A.reduced} />
+          <Clock x={S4.clock[0]} y={S4.clock[1]} o={A.p('minutes', 0.4)} t={A.reduced ? 0 : clamp(A.since('minutes'), 0, 30)} />
+          <Txt x={S4.mins[0]} y={S4.mins[1]} s={20} w={900} anchor="start" o={A.p('minutes', 0.4, 0.15)}>minutes</Txt>
           {A.p('minutes', 0.4, 0.5) > 0.001 && (
             <g opacity={A.p('minutes', 0.4, 0.5)}>
-              <Txt x={S.weeks[0]} y={S.weeks[1]} s={20} w={800} anchor="start" fill="var(--text-secondary)">weeks</Txt>
-              <line x1={S.weeks[0] - 4} y1={S.weeks[1] - 7} x2={S.weeks[0] - 4 + (tw('weeks', 20) + 8) * A.p('minutes', 0.5, 0.8)} y2={S.weeks[1] - 7} stroke="var(--text-primary)" strokeWidth="3" />
+              <Txt x={S4.weeks[0]} y={S4.weeks[1]} s={20} w={800} anchor="start" fill="var(--text-secondary)">weeks</Txt>
+              <line x1={S4.weeks[0] - 4} y1={S4.weeks[1] - 7} x2={S4.weeks[0] - 4 + (tw('weeks', 20) + 8) * A.p('minutes', 0.5, 0.8)} y2={S4.weeks[1] - 7} stroke="var(--text-primary)" strokeWidth="3" />
             </g>
           )}
-          <Pill x={S.head[0]} y={S.head[1]} text="Head office" s={fs} c="var(--text-primary)" o={A.p('update', 0.4)} />
-          <Arrow x1={S.arrow[0][0]} y1={S.arrow[0][1]} x2={S.arrow[1][0]} y2={S.arrow[1][1]} p={A.p('update', 0.8, 0.3, easeInOut)} c="var(--accent-blue)" w={3.5} />
-          <Check x={S.tick[0]} y={S.tick[1]} s={0.8} o={A.p('pushed', 0.4, 0, backOut)} />
+          <Pill x={S4.head[0]} y={S4.head[1]} text="Head office" s={fs} c="var(--text-primary)" o={A.p('update', 0.4)} />
+          <Arrow x1={S4.arrow[0][0]} y1={S4.arrow[0][1]} x2={S4.arrow[1][0]} y2={S4.arrow[1][1]} p={A.p('update', 0.8, 0.3, easeInOut)} c="var(--accent-blue)" w={3.5} />
         </g>
       )}
 
@@ -1202,7 +1228,8 @@ function NfvBoxes({ A, P }) {
               <path d="M 0 0 L 0 22 L 6 16 L 10 25 L 14 23 L 10 14 L 18 14 Z" fill="var(--text-primary)" stroke="var(--surface)" strokeWidth="1.5" transform={`translate(${mix(C5.con[0] + C5.con[2] - 40, C5.btn[0] + 40, click)} ${mix(C5.con[1] + C5.con[3] - 30, C5.btn[1] + 8, click)})`} />
             </g>
           )}
-          <Person x={C5.person[0]} y={C5.person[1]} s={1.1} o={A.p('nobody', 0.3) * (1 - 0.6 * A.p('nobody', 0.6, 0.6))} c={A.p('nobody', 0.6, 0.6) > 0.5 ? 'var(--text-secondary)' : 'var(--text-primary)'} />
+          <Person x={C5.person[0]} y={C5.person[1]} s={1.1} o={A.p('nobody', 0.3) * (1 - 0.8 * A.p('nobody', 0.5, 0.5))} />
+          <XBadge x={C5.person[0] + 6} y={C5.person[1] - 4} s={1.2} tone="neutral" o={A.p('nobody', 0.35, 0.6, backOut)} />
           {A.p('starts', 0.4) > 0.001 && (
             <g opacity={A.p('starts', 0.4)} data-obj="shared rack">
               <Txt x={C5.rackLbl[0]} y={C5.rackLbl[1]} s={fs} w={800}>Provider&apos;s shared servers</Txt>
@@ -1224,6 +1251,35 @@ function NfvBoxes({ A, P }) {
           )}
           <Pill x={C5.nfv[0]} y={C5.nfv[1]} text="NFV = functions as software" s={20} c="var(--text-primary)" w={C5.full ? 470 : undefined} o={A.p('sdn', 0.4)} />
           <Pill x={C5.sdn[0]} y={C5.sdn[1]} text="SDN = central control (1.8)" s={20} c="var(--accent-blue)" w={C5.full ? 470 : undefined} o={A.p('sdn', 0.4, 0.5)} />
+        </g>
+      )}
+
+      {/* b5 half time: what today covered so far, then what comes next */}
+      {halfO > 0.001 && (
+        <g opacity={halfO} transform={`translate(0 ${14 * (1 - halfO)})`} data-obj="half-time card">
+          <rect x={H5.card[0]} y={H5.card[1]} width={H5.card[2]} height={H5.card[3]} rx="18" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <Txt x={H5.head[0]} y={H5.head[1]} s={H5.hs} w={900}>{typed('First half: done', A.p('half', 0.7, 0.2))}</Txt>
+          {HALF.map(([text, i], k) => {
+            const lp = A.p('half', 0.6, wordAt(i))
+            return lp > 0.001 && (
+              <g key={k}>
+                <Check x={H5.x} y={H5.ys[k] - 7} s={0.85} o={A.p('half', 0.35, wordAt(i) + 0.3, backOut)} />
+                <Txt x={H5.tx} y={H5.ys[k]} s={H5.ls} w={800} anchor="start">{typed(text, lp)}</Txt>
+              </g>
+            )
+          })}
+          {A.p('onedesign', 0.4) > 0.001 && (
+            <g data-obj="next">
+              <line x1={H5.card[0] + 30} y1={H5.next[0][1] - 40} x2={H5.card[0] + H5.card[2] - 30} y2={H5.next[0][1] - 40} stroke="var(--border)" strokeWidth="2" opacity={A.p('onedesign', 0.4)} />
+              {(P ? ['Next: one design,', 'built step by step'] : ['Next: one design, built step by step']).map((l, k) => (
+                <Txt key={k} x={H5.next[k][0]} y={H5.next[k][1]} s={22} w={900} fill="var(--accent-blue)">{typed(l, A.p('onedesign', 0.8, k * 0.6))}</Txt>
+              ))}
+              <rect x={H5.vpc[0]} y={H5.vpc[1]} width={H5.vpc[2]} height={H5.vpc[3]} rx="12" fill="none" stroke="var(--accent-blue)" strokeWidth="2.5" strokeDasharray="7 5" pathLength="100" opacity={A.p('onedesign', 0.4, 0.3)} />
+              {[0, 1].map(k => (
+                <rect key={k} x={H5.vpc[0] + 12 + k * (H5.vpc[2] - 24) / 2} y={H5.vpc[1] + 14} width={(H5.vpc[2] - 36) / 2} height={H5.vpc[3] - 28} rx="7" fill={tint('var(--accent-blue)', 20)} stroke="var(--accent-blue)" strokeWidth="2" opacity={A.p('onedesign', 0.4, 0.8 + k * 0.35, backOut)} />
+              ))}
+            </g>
+          )}
         </g>
       )}
     </g>

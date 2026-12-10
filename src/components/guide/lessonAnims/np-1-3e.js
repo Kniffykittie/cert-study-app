@@ -181,6 +181,18 @@ function Tube({ pts, w = 26, o = 1 }) {
   )
 }
 
+// a database that isn't there: a dashed cylinder outline
+function GhostDb({ x, y, rx, h, o = 1 }) {
+  if (o <= 0.001) return null
+  const ry = rx * 0.32, top = y - h / 2, bot = y + h / 2
+  return (
+    <g opacity={o} data-obj="ghost database" fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="6 5">
+      <ellipse cx={x} cy={top} rx={rx} ry={ry} />
+      <path d={`M ${x - rx} ${top} L ${x - rx} ${bot} A ${rx} ${ry} 0 0 0 ${x + rx} ${bot} L ${x + rx} ${top}`} />
+    </g>
+  )
+}
+
 function LockBadge({ x, y, o = 1 }) {
   if (o <= 0.001) return null
   return (
@@ -977,7 +989,10 @@ function CloudDay({ A, P }) {
   const vpcL = lit('vpc'), recL = lit('records'), vpnL = lit('vpn')
   const nvP = b === 5 ? A.p('nv5', 0.6) : 0
   const dimNv = 1 - 0.65 * nvP
-  const dz = b >= 7 ? mix(0.3, 0.07, A.p('exam', 0.5)) : b === 6 ? mix(1, 0.3, A.p('#6', 0.5)) : 1
+  // b6: the map steps back before «Out, but never in» lands (phone: almost gone under the problem cards); b7: gone under
+  // the table so no map label shows through its rows
+  const dz6 = P ? mix(0.3, 0.06, A.p('both', 0.4)) : 0.15
+  const dz = b >= 7 ? mix(dz6, 0, A.p('exam', 0.5)) : b === 6 ? mix(1, dz6, A.p('#6', 0.3)) : 1
 
   const updO = A.p('downloads', 0.5) * until(A, 5)
   const vgwHi = A.p('vgw3', 0.4) * until(A, 4)
@@ -987,7 +1002,7 @@ function CloudDay({ A, P }) {
     web: 0, nat: vpcL * dimNv, priv: vpcL * dimNv, db: vpcL * dimNv,
   }
   // phone: the gateway's name sits where the b3 route card and the b5 "blocked" ✕ land, so it steps aside for them
-  const igwAside = P ? Math.max(b === 3 ? A.p('route', 0.4) : 0, b === 5 ? A.p('way', 0.3, 0.5) * until(A, 6) : 0) : 0
+  const igwAside = P && b === 3 ? A.p('route', 0.4) : 0
   const lbl = { clinicNames: recL * dimNv, web: 0, webAddr: 0, dbAddr: 0, update: updO, igw: vpcL * (1 - igwAside) }
 
   // web servers: two, fanning out to six in b1, back to two at nine p.m.
@@ -1054,10 +1069,14 @@ function CloudDay({ A, P }) {
   const scanO = b === 5 ? A.p('scans', 0.3) * (1 - A.p('scans', 0.4, 1.8)) : 0
   const att = P ? [395, 100] : [300, 204]
   const attO = b === 5 ? A.p('scans', 0.4) * until(A, 6) : 0
-  const probeEnd = P ? [472, 282] : [446, 250]
-  const probeStart = P ? [420, 140] : [322, 216]
-  const probeP = A.p('way', 0.8, 0, easeInOut)
-  const xAt = P ? [478, 290] : [460, 250]
+  // the probe goes where a public database would answer: a ghost outline, never anything at the gateway
+  const ghost = P ? [320, 222] : [125, 118]
+  const probeStart = P ? [395, 130] : [280, 214]
+  const probeEnd = [ghost[0], ghost[1] - (P ? 22 : 26)]
+  const probeP = A.p('scans', 0.9, 1.4, easeInOut)
+  const ghostO = b === 5 ? A.p('scans', 0.4, 1.4) : 0
+  const nfO = b === 5 ? A.p('scans', 0.3, 2.3) : 0
+  const npaO = b === 5 ? A.p('way', 0.4, -1.2) : 0 // ≈ «public», 1.2 s before «way»
 
   // ---- b6 / b7
   const payO = b === 6 ? 1 : b === 7 ? 1 - A.p('#7', 0.4) : 0
@@ -1135,9 +1154,10 @@ function CloudDay({ A, P }) {
         {scanO > 0.001 && (P
           ? <rect x={S.vpc[0]} y={mix(334, 584, scanP)} width={S.vpc[2]} height="36" fill="var(--text-secondary)" opacity={0.2 * scanO} />
           : <rect x={mix(462, 884, scanP)} y={74} width="44" height="422" fill="var(--text-secondary)" opacity={0.2 * scanO} />)}
-        {b === 5 && probeP > 0.001 && <Dot x={mix(probeStart[0], probeEnd[0], probeP)} y={mix(probeStart[1], probeEnd[1], probeP)} o={1 - A.p('way', 0.3, 1.2)} c="var(--text-primary)" />}
-        {b === 5 && <XBadge x={xAt[0]} y={xAt[1]} tone="neutral" o={A.p('way', 0.3, 0.8) * until(A, 6)} />}
-        {b === 5 && <Txt x={P ? 478 : 440} y={P ? 262 : 224} s={19} w={800} anchor={P ? 'middle' : 'end'} o={A.p('way', 0.3, 0.9) * until(A, 6)}>blocked</Txt>}
+        {b === 5 && probeP > 0.001 && <Dot x={mix(probeStart[0], probeEnd[0], probeP)} y={mix(probeStart[1], probeEnd[1], probeP)} o={1 - A.p('scans', 0.3, 2.3)} c="var(--text-primary)" />}
+        {ghostO > 0.001 && <GhostDb x={ghost[0]} y={ghost[1]} rx={P ? 18 : 22} h={P ? 30 : 36} o={ghostO} />}
+        <Txt x={ghost[0]} y={ghost[1] + (P ? 44 : 52)} s={19} w={800} o={nfO}>not found:</Txt>
+        <Txt x={ghost[0]} y={ghost[1] + (P ? 68 : 76)} s={19} w={700} o={npaO}>no public address</Txt>
         {nvP > 0.001 && (
           <g opacity={nvP} data-obj="attacker's view">
             {P ? <>
@@ -1174,9 +1194,9 @@ function CloudDay({ A, P }) {
       {/* b6: out, but never in ✓; both cold-open problems solved */}
       {payO > 0.001 && (
         <g opacity={payO}>
-          <OutPill x={P ? 270 : 480} y={P ? 172 : 112} s={P ? 26 : 30} P={P} o={A.p('out', 0.3)} p={A.p('out', 0.8, 0, lin)} />
-          <Check x={P ? 432 : 676} y={P ? 166 : 104} o={A.p('out', 0.3, 0.8)} s={1.1} />
-          <Burst x={P ? 432 : 676} y={P ? 166 : 104} s={A.since('solved')} r={26} reduced={R} />
+          <OutPill x={P ? 270 : 480} y={P ? 172 : 82} s={P ? 26 : 30} P={P} o={A.p('out', 0.3, 0.15)} p={A.p('out', 0.8, 0.15, lin)} />
+          <Check x={P ? 432 : 676} y={P ? 166 : 74} o={A.p('out', 0.3, 0.95)} s={1.1} />
+          <Burst x={P ? 432 : 676} y={P ? 166 : 74} s={A.since('solved')} r={26} reduced={R} />
           {[0, 1].map(k => {
             const op = thumbO(k)
             if (op <= 0.001) return null
@@ -1201,7 +1221,10 @@ function CloudDay({ A, P }) {
           {CLUES.map((_, i) => {
             const y = P ? 184 + 90 * i : 196 + 62 * i
             const so = A.p('exam', 0.4, 0.3 + 0.12 * i) * 0.5
-            return so > 0.001 && <rect key={`slot${i}`} x={P ? 28 : 44} y={P ? y - 28 : y - 30} width={P ? 484 : 872} height={P ? 70 : 44} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" opacity={so} />
+            return so > 0.001 && <g key={`slot${i}`}>
+              <rect x={P ? 28 : 44} y={P ? y - 28 : y - 30} width={P ? 484 : 872} height={P ? 70 : 44} rx="10" fill="var(--surface)" opacity={2 * so} />
+              <rect x={P ? 28 : 44} y={P ? y - 28 : y - 30} width={P ? 484 : 872} height={P ? 70 : 44} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" opacity={so} />
+            </g>
           })}
           <g opacity={A.p('exam', 0.4, 0.4)}>
             <Txt x={P ? 40 : 60} y={P ? 134 : 146} s={19} w={900} anchor="start" fill="var(--text-secondary)">Clue</Txt>

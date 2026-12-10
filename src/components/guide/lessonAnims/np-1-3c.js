@@ -55,10 +55,14 @@ function DoubleArrow({ x1, y1, x2, y2, c = 'var(--text-primary)' }) {
   )
 }
 
+// Phone: the NAT gateway sits 20 units right of VpcMap's slot in these two scenes so the web server's address
+// (x 280–394) has clear space before it; the gateways comparison card covers the map before sg-lists takes over.
+const natXY = (P, S) => (P ? [S.nat[0] + 20, S.nat[1]] : S.nat)
+
 // the empty, dashed NAT gateway slot (vpc b6 onwards, gateways until «fix»): the Appl box's size, no glyph
-function EmptySlot({ S, o = 1, glow = 0 }) {
+function EmptySlot({ S, P, o = 1, glow = 0 }) {
   if (o <= 0.001) return null
-  const [x, y] = S.nat, w = 76 * S.s, h = 52 * S.s
+  const [x, y] = natXY(P, S), w = 76 * S.s, h = 52 * S.s
   return (
     <g opacity={o} data-obj="nat slot">
       {glow > 0 && <rect x={x - w / 2 - 8} y={y - h / 2 - 8} width={w + 16} height={h + 16} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
@@ -91,7 +95,7 @@ function baseSet({ P, S, t, reduced, o = {}, lbl = {}, hi = {}, emptyO = 1, empt
   return (
     <g>
       <VpcMap P={P} t={t} reduced={reduced} o={o} lbl={lbl} hi={hi} />
-      <EmptySlot S={S} o={emptyO} glow={emptyGlow} />
+      <EmptySlot S={S} P={P} o={emptyO} glow={emptyGlow} />
       <DbLock P={P} o={lockO} glint={lockGlint} />
       <Person P={P} S={S} who="customer" o={custO} glow={custGlow} />
     </g>
@@ -135,6 +139,31 @@ function Card({ P, x, y, w, lab, val, o = 1, glow = 0, oldVal, oldO = 0, strike 
         </g>
       )}
       {val && <Txt x={vx} y={vy} s={fs} w={700} mono anchor="start">{val}</Txt>}
+    </g>
+  )
+}
+
+// The packet itself in the NAT walkthrough (gateways b5–b8): a narrow three-row chip (From/To · address · :port) that
+// travels on the map and is rewritten where it stands. old = { ip, port } being struck out; hl = highlight the port row.
+const CHIP_W = 156, CHIP_H = 76
+function PktChip({ x, y, lab, labAlt, altO = 0, ip, port, o = 1, glow = 0, old, oldO = 0, strike = 0, hlO = 0, hlC = 'var(--warning)' }) {
+  if (o <= 0.001) return null
+  const x0 = x - CHIP_W / 2, tx = x0 + 12, cw = 19 * 0.6
+  const row = (text, yy, k) => <Txt key={k} x={tx} y={yy} s={19} w={700} mono anchor="start">{text}</Txt>
+  return (
+    <g opacity={o} data-obj="packet">
+      {glow > 0.001 && <rect x={x0 - 7} y={y - CHIP_H / 2 - 7} width={CHIP_W + 14} height={CHIP_H + 14} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
+      <rect x={x0} y={y - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+      <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={1 - altO}>{lab}</Txt>
+      {labAlt && altO > 0.001 && <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--warning)" o={altO}>{labAlt}</Txt>}
+      {hlO > 0.001 && <rect x={tx - 3} y={y + 12} width={(port.length) * cw + 6} height={22} rx="4" fill={tint(hlC, 40)} opacity={hlO} />}
+      {old && oldO > 0.001 && (
+        <g opacity={oldO}>
+          {row(old.ip, y + 7, 'oi')}{row(old.port, y + 29, 'op')}
+          {strike > 0 && [[old.ip, y + 1], [old.port, y + 23]].map(([s, yy], i) => <line key={i} x1={tx} y1={yy} x2={tx + s.length * cw * strike} y2={yy} stroke="var(--warning)" strokeWidth="3" strokeLinecap="round" />)}
+        </g>
+      )}
+      {row(ip, y + 7, 'ip')}{row(port, y + 29, 'pt')}
     </g>
   )
 }
@@ -722,46 +751,41 @@ function Chip10({ x, y }) {
 const G = { b0: 0, b1: 1, b1b: 2, b2: 3, b2b: 4, b3: 5, b4: 6, b5: 7, b6: 8, b7: 9, b8: 10, b9: 11 }
 
 function gwPts(P) {
+  // chip: where the packet chip rests (beside the DB, docked left of the NAT gateway, out on the internet) and the
+  // paths between those resting places (chip centres)
   return P ? {
-    custWeb: [[104, 96], [320, 120], [400, 172], [410, 190], [400, 232], [300, 232], [258, 262]],
+    custWeb: [[212, 92], [290, 158], [395, 162], [410, 190], [300, 238], [140, 262], [110, 282], [180, 282], [250, 282]],
     webOut: [[258, 262], [300, 232], [400, 232], [410, 190]],
     igwOut: [[410, 190], [395, 160], [340, 118]],
     talk: [[250, 285], [250, 346], [420, 346], [420, 400]],
-    dbNat: [[437, 420], [495, 400], [495, 295], [447, 284], [420, 282]],
-    natIgw: [[420, 282], [412, 205], [410, 190]],
-    igwUpd: [[410, 190], [380, 150], [330, 114]],
-    attNat: [[104, 150], [250, 150], [380, 160], [410, 190], [416, 240], [420, 270]],
-    ex: [[[150, 395], [150, 346], [495, 346], [495, 295], [447, 284]], [[230, 395], [230, 346], [495, 346], [495, 295], [447, 284]]],
+    ex: [[[150, 395], [150, 346], [495, 346], [495, 295], [467, 284]], [[230, 395], [230, 346], [495, 346], [495, 295], [467, 284]]],
     trial: [[420, 392], [420, 300], [412, 206], [410, 190], [395, 160]],
-    sends: [[437, 420], [495, 400], [495, 295], [452, 285]],
-    link: [[402, 205], [366, 266]],
-    custIgw: [[104, 96], [320, 120], [400, 172], [410, 190]],
+    sends: [[437, 420], [495, 400], [495, 295], [472, 285]],
+    link: [[402, 205], [380, 300]],
+    custIgw: [[212, 92], [290, 158], [395, 162], [410, 176]],
     reply: [[330, 122], [330, 166]],
-    card: { w: 218, top: [150, 150], nat: [150, 280] },
+    card: { w: 218, top: [150, 150] },
+    chip: { db: [190, 422], dock: [300, 290], net: [170, 148] },
+    dbDock: [[190, 422], [334, 352], [300, 290]],
+    dockNet: [[300, 290], [404, 238], [410, 190], [330, 150], [170, 148]],
+    attDock: [[270, 150], [395, 168], [404, 238], [300, 290]],
   } : {
-    custWeb: [[118, 118], [300, 140], [440, 150], [460, 160], [480, 145], [690, 145], [700, 160]],
+    custWeb: [[118, 108], [250, 86], [456, 86], [460, 160], [555, 178], [700, 178]],
     webOut: [[700, 160], [690, 145], [480, 145], [460, 160]],
     igwOut: [[460, 160], [430, 178], [400, 186]],
     talk: [[722, 178], [770, 200], [770, 330], [718, 355]],
-    dbNat: [[700, 360], [790, 284], [895, 284], [895, 178], [850, 178]],
-    natIgw: [[850, 178], [850, 146], [480, 146], [460, 160]],
-    igwUpd: [[460, 160], [440, 178], [420, 205]],
-    attNat: [[118, 195], [300, 200], [440, 170], [460, 160], [480, 146], [850, 146], [850, 170]],
     ex: [[[575, 350], [575, 284], [895, 284], [895, 178], [850, 178]], [[845, 350], [845, 284], [895, 284], [895, 178], [850, 178]]],
     trial: [[700, 342], [640, 284], [475, 284], [475, 175], [460, 160], [425, 182]],
     sends: [[700, 345], [790, 284], [895, 284], [895, 178], [882, 178]],
-    link: [[476, 172], [476, 262], [600, 262], [618, 250]],
-    custIgw: [[118, 118], [300, 140], [440, 150], [460, 160]],
+    link: [[476, 172], [476, 140], [770, 140], [770, 158]],
+    custIgw: [[118, 108], [250, 86], [456, 86], [460, 145]],
     reply: [[420, 214], [452, 180]],
     card: { w: 300, at: [220, 304] },
+    chip: { db: [588, 368], dock: [734, 178], net: [230, 304] },
+    dbDock: [[588, 368], [734, 284], [734, 178]],
+    dockNet: [[734, 178], [600, 150], [470, 162], [430, 290], [230, 304]],
+    attDock: [[230, 304], [430, 290], [470, 162], [600, 150], [734, 178]],
   }
-}
-
-// phone: the card sits left of the path, at the database's level (dot low) or under the internet (dot high). It fades
-// out and back in while the dot crosses the public subnet, so it never slides across the device labels there.
-function phoneCard(dy) {
-  if (dy >= 235) return [150, 424, clamp((dy - 235) / 25)]
-  return [150, 150, clamp((235 - dy) / 25)]
 }
 
 function NatGw({ A, P }) {
@@ -770,30 +794,36 @@ function NatGw({ A, P }) {
   const K = gwPts(P)
   const fs = 19
 
-  // b9 dims the map to 15% under the comparison card; overlays go away
+  // b9: the comparison card covers the map, which fades out fully (at 15% its VPC edge peeked out like a stray card)
   const cols = A.p('cols', 0.6)
-  const mo = 1 - 0.85 * cols
+  const mo = 1 - cols
   const ov = 1 - cols
-  // phone: the load balancer and web stack step back during b2–b6 so the vertical path reads cleanly
-  const dimP = P ? 1 - 0.6 * (A.p('#3', 0.6) - A.p('#9', 0.6)) : 1
+  // the load balancer and web stack step back while the NAT walkthrough runs (b3–b6: the packet chip docks over the
+  // web server's spot); phone already steps them back from b2 so the vertical path reads cleanly
+  const walk = A.p('#5', 0.6) - A.p('#9', 0.6)
+  const dimP = P ? 1 - 0.6 * (A.p('#3', 0.6) - A.p('#9', 0.6)) - 0.25 * walk : 1 - 0.8 * walk
   const myWebLbl = A.on('keep')
+  const [nx, ny] = natXY(P, S)
 
   const igwPulse = (b === G.b0 ? bump(A.since('doors'), 1.4) : 0) + (b === G.b1 ? bump(A.since('internet'), 1.2) : 0)
-  const o = { ...SET_O, cloud: mo, update: mo, vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP, extras: A.p('share', 0.5) * mo }
-  const lbl = { ...SET_LBL, update: mo, igw: A.p('internet', 0.4) * mo, lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP, webAddr: myWebLbl ? 0 : mo * dimP }
+  // phone b8: the Lab 9 card covers the top band (customer, internet, the gateway's label)
+  const topCover = P ? A.p('nine', 0.4) * ov : 0
+  const o = { ...SET_O, cloud: mo * (1 - topCover), update: mo * (1 - topCover), vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP, extras: A.p('share', 0.5) * mo }
+  const lbl = { ...SET_LBL, update: mo * (1 - topCover), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP, webAddr: myWebLbl ? 0 : mo * dimP }
   const hi = { igw: igwPulse, db: b === G.b2 ? A.p('database', 0.4) : (b === G.b5 ? bump(A.since('delivers'), 1.2) : 0) }
 
   // NAT gateway: an empty slot until b2b «fix», then the box drops in
   const fix = A.p('fix', 0.6, 0, backOut)
-  const natGlow = b === G.b3 ? bump(A.since('nat'), 1.2) : 0
+  const natGlow = (b === G.b3 ? bump(A.since('rewrites'), 1.2) : 0) + (b === G.b5 ? bump(A.since('looks'), 1.2) : 0)
   const emptyO = mo * (1 - A.p('fix', 0.3))
   const emptyGlow = b === G.b0 ? bump(A.since('doors'), 1.4) : 0
 
-  // ---- dot + card per beat ----
+  // ---- dot (b0–b1b) / card (b1b) / packet chip (b3–b6) per beat ----
   let dot = null, dotO = 0
   let card = null
+  let chip = null
   const cw = K.card.w
-  const cardAt = pos => (P ? phoneCard(pos[1]) : [...K.card.at, 1])
+  const C = K.chip
   if (b === G.b0) {
     const s = A.since('talk')
     if (s >= 0 && s < 3.2) {
@@ -807,8 +837,8 @@ function NatGw({ A, P }) {
       dot = along([...K.custWeb].reverse(), A.p('replies', 2.2, 0, easeInOut))
       dotO = 1 - A.p('replies', 0.4, 2.2)
     } else if (A.on('come')) {
-      dot = along(K.custWeb, A.p('come', 2.4, 0, easeInOut))
-      dotO = A.p('come', 0.2) * (1 - A.p('come', 0.3, 2.5))
+      dot = along(K.custWeb, A.p('come', 2.6, 0, easeInOut))
+      dotO = A.p('come', 0.2) * (1 - A.p('come', 0.3, 2.8))
     }
   }
   if (b === G.b1b) {
@@ -825,49 +855,46 @@ function NatGw({ A, P }) {
       card = { at: top, lab: 'From', val: flip > 0.5 ? 'public address' : 'private address', o: A.p('swaps', 0.3), glow: bump(A.since('swaps') - 1.1, 0.8) }
     }
   }
-  const pathOut = [K.natIgw, K.igwUpd]
+  // b3: the chip appears beside the database, rides to the NAT gateway on «nat» and is rewritten there
   if (b === G.b3 && A.on('step')) {
-    dot = A.on('nat') ? along(K.dbNat, A.p('nat', 1.0, 0, easeInOut)) : K.dbNat[0]
-    dotO = A.p('step', 0.3)
     const struck = A.on('rewrites')
-    const newV = typed('203.0.113.9', A.p('address', 2.5, 0, lin)) + typed(':61001', A.p('port', 0.6, 0, lin))
-    card = {
-      at: cardAt(dot), lab: 'From',
-      val: struck ? newV : '10.20.2.10' + typed(':50123', A.p('five', 0.6, 0, lin)),
-      oldVal: struck ? '10.20.2.10:50123' : null, oldO: 1 - A.p('rewrites', 0.4, 0.6), strike: A.p('rewrites', 0.4),
-      o: A.p('step', 0.4), glow: bump(A.since('nat') - 1.0, 0.8),
+    chip = {
+      at: along(K.dbDock, A.p('nat', 0.7, 0, easeInOut)), lab: 'From',
+      ip: struck ? typed('203.0.113.9', A.p('address', 2.5, 0, lin)) : '10.20.2.10',
+      port: struck ? typed(':61001', A.p('port', 0.6, 0, lin)) : typed(':50123', A.p('five', 0.6, 0, lin)),
+      old: struck ? { ip: '10.20.2.10', port: ':50123' } : null, oldO: 1 - A.p('rewrites', 0.4, 0.7), strike: A.p('rewrites', 0.4, 0.05),
+      o: A.p('step', 0.4), glow: bump(A.since('rewrites'), 1.0),
     }
   }
+  // b4: the same chip leaves: NAT gateway → internet gateway → internet (arriving on the second "internet")
   if (b === G.b4) {
-    dot = onChain(pathOut, [A.p('path', 1.6, 0.6, easeInOut), A.p('inet4', 0.9, -0.4, easeInOut)])
-    dotO = 1
-    card = { at: cardAt(dot), lab: 'From', val: '203.0.113.9:61001', o: 1, glow: A.p('sees', 0.4) * (1 - A.p('never', 0.6, 0.4)), note: P ? 'all it sees' : null, noteO: A.p('sees', 0.4) }
-  }
-  if (b === G.b5) {
-    const back = [[...K.igwUpd].reverse(), [...K.natIgw].reverse()]
-    if (A.on('delivers')) {
-      dot = along([...K.dbNat].reverse(), A.p('delivers', 0.8, -0.2, easeInOut))
-    } else if (A.on('rep5')) {
-      dot = onChain(back, [A.p('rep5', 0.8, 0, easeInOut), A.p('rep5', 1.2, 0.8, easeInOut)])
-    } else dot = K.igwUpd[K.igwUpd.length - 1]
-    dotO = A.on('rep5') ? 1 - A.p('delivers', 0.4, 1.4) : 0
-    const rw = A.on('rw5')
-    card = {
-      at: cardAt(dot), lab: 'To',
-      val: rw ? typed('10.20.2.10:50123', A.p('rw5', 0.9, 0, lin)) : '203.0.113.9:61001',
-      hl: rw ? null : [11, 17], hlO: A.p('port5', 0.4) * (1 - A.p('rw5', 0.3)),
-      o: A.p('rep5', 0.4) * (1 - A.p('delivers', 0.4, 1.6)),
+    const seg = [K.dockNet.slice(0, 3), K.dockNet.slice(2)]
+    chip = {
+      at: onChain(seg, [A.p('inet4', 1.3, -1.8, easeInOut), A.p('inet4', 1.1, -0.4, easeInOut)]), lab: 'From', ip: '203.0.113.9', port: ':61001',
+      labAlt: 'all it sees', altO: A.p('sees', 0.4) * (1 - A.p('#7', 0.4)),
+      glow: Math.max(bump(A.since('path'), 1.0), A.p('sees', 0.4) * (1 - A.p('never', 0.6, 0.4))),
     }
   }
+  // b5: the reply chip comes back to the NAT gateway, the destination is rewritten there, then it goes down to the DB
+  if (b === G.b5 && A.on('rep5')) {
+    const rw = A.on('rw5')
+    const pos = A.on('delivers') ? along([...K.dbDock].reverse(), A.p('delivers', 0.8, -0.3, easeInOut)) : along([...K.dockNet].reverse(), A.p('looks', 1.4, -1.6, easeInOut))
+    chip = {
+      at: pos, lab: 'To',
+      ip: rw ? typed('10.20.2.10', A.p('rw5', 0.7, 0.6, lin)) : '203.0.113.9',
+      port: rw ? typed(':50123', A.p('rw5', 0.4, 1.3, lin)) : ':61001',
+      old: rw ? { ip: '203.0.113.9', port: ':61001' } : null, oldO: 1 - A.p('rw5', 0.25, 0.35), strike: A.p('rw5', 0.3),
+      hlO: rw ? 0 : A.p('port5', 0.4),
+      o: A.p('rep5', 0.4) * (1 - A.p('delivers', 0.4, 1.6)), glow: bump(A.since('rw5'), 1.0),
+    }
+  }
+  // b6: an attacker's chip from the internet docks at the NAT gateway, finds no line in the table and is dropped
   if (b === G.b6 && A.on('attacker')) {
-    dot = along(K.attNat, A.p('attacker', 2.2, 0.2, easeInOut))
-    const drop = A.p('dropped', 0.7, 0.2, easeInOut)
-    dot = [dot[0], dot[1] + 60 * drop]
-    dotO = A.p('attacker', 0.3) * (1 - drop)
-    card = {
-      at: P ? K.card.nat : K.card.at, lab: 'To', val: '203.0.113.9:4444',
-      hl: [11, 16], hlO: A.p('port6', 0.4),
-      o: A.p('attacker', 0.4) * (1 - A.p('dropped', 0.5, 0.6)),
+    const drop = A.p('dropped', 0.6, 0.1, easeInOut)
+    const at = along(K.attDock, A.p('attacker', 1.9, 0.3, easeInOut))
+    chip = {
+      at: [at[0], at[1] + 40 * drop], lab: 'To', ip: '203.0.113.9', port: ':4444',
+      hlO: A.p('port6', 0.4), o: A.p('attacker', 0.4) * (1 - A.p('dropped', 0.4, 0.1)),
     }
   }
 
@@ -884,6 +911,7 @@ function NatGw({ A, P }) {
   const updGlow = b === G.b2 ? bump(A.since('updates'), 1.4) : 0
   const wallO = A.p('nobody', 0.4) * (1 - A.p('#5', 0.4))
   const askO = A.p('ask', 0.4, 0, backOut) * (1 - A.p('only', 0.4))
+  const praiseO = A.p('reasoned', 0.4, 0, backOut) * (1 - A.p('only', 0.4))
   const trialP = A.p('trial', 1.2, 0, easeInOut)
   const trialO = (1 - A.p('fix', 0.4))
   const replyP = b === G.b2 ? 0.5 * A.p('reply', 0.8) : (b >= G.b2b ? 0.5 + 0.5 * A.p('noback', 0.6) : 0)
@@ -896,12 +924,13 @@ function NatGw({ A, P }) {
   const routeRowO = A.p('route', 0.4) * (1 - A.p('step', 0.4))
   const routeFlash = b === G.b2b ? bump(A.since('route'), 1.2) : 0
   const sendsP = A.p('sends', 1.0, 0, easeInOut)
-  const sendsO = 1 - A.p('#7', 0.4)
+  const sendsO = 1 - A.p('nat', 0.4)
   const tenO = b === G.b3 ? bump(A.since('ten'), 1.6) : 0
   const ephO = A.p('ephemeral', 0.4, 0, backOut) * (1 - A.p('nat', 0.4))
-  const tableO = A.p('writes', 0.5) * (1 - A.p('plays', 0.4) * (P ? 1 : 0)) * ov
-  const row1O = A.p('line', 0.4)
-  const allSeesO = P ? 0 : A.p('sees', 0.4) * (1 - A.p('#7', 0.4))
+  // «writes»: the table appears, then the new line flies from the chip at the NAT gateway into it
+  const tableO = A.p('writes', 0.5) * ov
+  const flyP = b === G.b3 ? A.p('writes', 0.8, 0.3, easeInOut) : 0
+  const row1O = A.p('writes', 0.2, 1.05)
   const hiddenO = A.p('never', 0.4, 0, backOut) * (1 - A.p('#7', 0.4))
   const livesO = A.p('lives', 0.4) * (1 - A.p('#7', 0.4))
   const pubRowO = b === G.b4 ? A.p('needs', 0.4) : 0
@@ -916,7 +945,7 @@ function NatGw({ A, P }) {
   const scanS = b === G.b6 ? A.since('scan6') : -1
   const scanO = scanS >= 0 ? (scanS < 1.2 ? 1 : 0) : 0
   const noMatchO = b === G.b6 ? A.p('no', 0.4, 0, backOut) : 0
-  const dropX = b === G.b6 ? A.p('dropped', 0.3, 0, backOut) : 0
+  const dropX = b === G.b6 ? A.p('dropped', 0.3, 0.5, backOut) : 0
   const bannerO = A.p('trick', 0.5, P ? 0.5 : 0) * (1 - A.p('nine', 0.4)) * ov
   const bannerP = A.p('trick', 1.0, P ? 0.5 : 0, lin)
   const startedO = A.p('started', 0.4) * (1 - A.p('nine', 0.4)) * ov
@@ -934,66 +963,71 @@ function NatGw({ A, P }) {
   const addrO = A.p('addr8', 0.4) * ov
   const ipDur = Math.max(0.6, A.since('ip8') - A.since('six'))
   const ip = typed('203.0.113.6', b === G.b8 ? (Number.isFinite(ipDur) ? clamp(A.since('ip8') / ipDur) : 0) : (b > G.b8 ? 1 : 0))
-  const globalP = A.p('global', 0.4), localP = A.p('local', 0.4)
-  const changeO = A.p('change', 0.4, 0, backOut) * ov
-  const freePulse = b === G.b8 ? bump(A.since('free'), 1.2) : 0
+  const namesO = A.p('names10', 0.5) * ov
+  // phone: the Lab 9 card takes the top band (over the customer and the internet) so the table stays visible below
+  const lab9P = topCover
   const trickRows = A.p('trick', 0.5, 0, easeInOut)
 
   // ---- translation table ----
   const T = P
     ? { x: 24, w: 492, y: mix(495, 528, trickRows), c1: 36, c2: 170 }
-    : { x: 40, w: 390, y: 352, c1: 56, c2: 190 }
+    : { x: 40, w: 390, y: mix(352, 334, A.p('nine', 0.5, 0, easeInOut)), c1: 56, c2: 190 }
   const tHdr = T.y + 21, tRow = i => T.y + 49 + 28 * i
   const tH = 30 + 28 * rowsN + 6
-  const hdr1 = globalP > 0.5 ? 'Inside global' : 'Public port'
-  const hdr2 = localP > 0.5 ? 'Inside local' : 'Belongs to'
   const rows = [['61001', '10.20.2.10:50123', row1O], ['61002', 'server 2', row2O], ['61003', 'server 3', row3O]]
   const transTable = tableO > 0.001 && (
     <g opacity={tableO} data-obj="translation table">
       <rect x={T.x} y={T.y} width={T.w} height={tH} rx="10" fill={tint('var(--text-secondary)', 8)} stroke="var(--text-secondary)" strokeWidth="2" />
       {portColO > 0.001 && <rect x={T.x + 6} y={T.y + 30} width={T.c2 - T.x - 18} height={28 * rowsN + 2} rx="6" fill={tint('var(--accent-blue)', 25)} opacity={portColO} />}
-      <Txt x={T.c1} y={tHdr} s={fs} w={800} anchor="start" fill="var(--text-secondary)">{hdr1}</Txt>
-      <Txt x={T.c2} y={tHdr} s={fs} w={800} anchor="start" fill="var(--text-secondary)">{hdr2}</Txt>
+      <Txt x={T.c1} y={tHdr} s={fs} w={800} anchor="start" fill="var(--text-secondary)">Public port</Txt>
+      <Txt x={T.c2} y={tHdr} s={fs} w={800} anchor="start" fill="var(--text-secondary)">Belongs to</Txt>
       {rows.map(([port, who, ro], i) => ro > 0.001 && (
         <g key={port} opacity={ro}>
           {i === 0 && (lookO > 0.001 || watchPulse > 0.001) && <rect x={T.x + 4} y={tRow(0) - 21} width={T.w - 8} height={28} rx="6" fill={tint('var(--warning)', 30)} opacity={Math.max(lookO, watchPulse)} />}
           {i > 0 && watchPulse > 0.001 && <rect x={T.x + 4} y={tRow(i) - 21} width={T.w - 8} height={28} rx="6" fill={tint('var(--warning)', 30)} opacity={watchPulse} />}
           {i === 0 && findCell > 0.001 && <rect x={T.c2 - 8} y={tRow(0) - 21} width={T.x + T.w - T.c2 + 2} height={28} rx="6" fill={tint('var(--success)', 35)} opacity={findCell} />}
-          {i === 0 && freePulse > 0.001 && <rect x={T.c1 - 8} y={tRow(0) - 21} width={T.c2 - T.c1 - 6} height={28} rx="6" fill={tint('var(--warning)', 40)} opacity={freePulse} />}
           {i === 0 && scanO > 0.001 && <rect x={T.x + 4} y={tRow(0) - 21} width={T.w - 8} height={28} rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 4" opacity={scanO} />}
-          <Txt x={T.c1} y={tRow(i)} s={fs} w={700} mono anchor="start">{i === 0 ? typed(port, A.p('line', 0.5, 0, lin)) : port}</Txt>
-          <Txt x={T.c2} y={tRow(i)} s={fs} w={700} mono={i === 0} anchor="start">{i === 0 ? typed(who, A.p('line', 1.0, 0.3, lin)) : who}</Txt>
+          <Txt x={T.c1} y={tRow(i)} s={fs} w={700} mono anchor="start">{port}</Txt>
+          <Txt x={T.c2} y={tRow(i)} s={fs} w={700} mono={i === 0} anchor="start">{who}</Txt>
         </g>
       ))}
     </g>
   )
 
-  // ---- web server's own label (from «keep») ----
+  const fly = flyP > 0.001 && flyP < 0.999 && (() => {
+    const [x0, y0] = [K.chip.dock[0] - 60, K.chip.dock[1] + 8]
+    return (
+      <g transform={`translate(${mix(x0, T.c1, flyP)} ${mix(y0, tRow(0), flyP)})`} opacity={clamp(flyP * 5) * tableO} data-obj="new table line">
+        <rect x={-8} y={-21} width={T.w - 24} height={28} rx="6" fill={tint('var(--warning)', 30)} />
+        <Txt x={0} y={0} s={fs} w={700} mono anchor="start">61001</Txt>
+        <Txt x={T.c2 - T.c1} y={0} s={fs} w={700} mono anchor="start">10.20.2.10:50123</Txt>
+      </g>
+    )
+  })()
+
+  // ---- web server's own label (from «keep»): its private address stays; «own» ADDS a public one beside it ----
   const [wx, wy] = S.web
   const webLabel = myWebLbl && (P ? (
     <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0)} data-obj="web address">
-      <Txt x={wx} y={327} s={fs} w={700}>Booking web</Txt>
-      {webGlow > 0.001 && <rect x={274} y={259} width={92} height={46} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
-      <g opacity={1 - ownP}>
-        <Txt x={280} y={276} s={fs} w={800} anchor="start" o={keepP}>private</Txt>
-        <Txt x={280} y={mix(287, 298, keepP)} s={fs} w={600} mono anchor="start" fill={keepP > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'}>10.20.1.10</Txt>
-      </g>
-      <g opacity={ownP}>
-        <Txt x={280} y={276} s={fs} w={800} anchor="start">public</Txt>
-        <Txt x={280} y={298} s={fs} w={800} anchor="start">address</Txt>
-      </g>
+      <Txt x={wx} y={330} s={fs} w={700}>Booking web</Txt>
+      <Txt x={280} y={mix(287, 265, keepP)} s={fs} w={800} anchor="start" o={keepP}>private</Txt>
+      <Txt x={280} y={mix(287, 286, keepP)} s={fs} w={600} mono anchor="start" fill={keepP > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'}>10.20.1.10</Txt>
+      {webGlow > 0.001 && <rect x={274} y={290} width={92} height={26} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
+      <Txt x={280} y={307} s={fs} w={800} anchor="start" o={ownP}>+ public</Txt>
     </g>
   ) : (
-    <g opacity={mo} data-obj="web address">
+    <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0)} data-obj="web address">
       <Txt x={wx} y={228} s={fs} w={700}>Booking web</Txt>
-      {webGlow > 0.001 && <rect x={wx - 85} y={232} width={170} height={26} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
-      <Txt x={wx} y={250} s={fs} w={700} o={1 - ownP}>{keepP > 0.5 ? 'private 10.20.1.10' : '10.20.1.10'}</Txt>
-      <Txt x={wx} y={250} s={fs} w={800} o={ownP}>public address</Txt>
+      <Txt x={wx} y={250} s={fs} w={700}>{keepP > 0.5 ? 'private 10.20.1.10' : '10.20.1.10'}</Txt>
+      {webGlow > 0.001 && <rect x={730} y={152} width={86} height={50} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
+      <g opacity={ownP}>
+        <Txt x={736} y={172} s={fs} w={800} anchor="start">+ public</Txt>
+        <Txt x={736} y={194} s={fs} w={800} anchor="start">address</Txt>
+      </g>
     </g>
   ))
 
   // ---- NAT gateway box + label ----
-  const [nx, ny] = S.nat
   const natO = clamp(fix * 2) * mo
   const nat = natO > 0.001 && (
     <g data-obj="nat gateway">
@@ -1006,7 +1040,7 @@ function NatGw({ A, P }) {
   // ---- the comparison card (b9) ----
   const cmp = (() => {
     if (cols <= 0.001) return null
-    const rowsC = [['Direction', 'ig1', 'Both ways', 'na1', 'Out only'], ['Translation', 'ig2', '1 to 1', 'na2', 'Many to 1'], ['Used by', 'ig3', 'Public subnets', 'na3', 'Private subnets'], ['Typical use', 'ig4', 'Websites', 'na4', 'Updates'], [P ? ['Internet can', 'start one?'] : ['Internet can', 'start one?'], 'ig5', P ? 'Yes, if allowed' : 'Yes (if rules allow)', 'na5', 'No']]
+    const rowsC = [['Direction', 'ig1', 'Both ways', 'na1', P ? ['Out only', '(+ replies)'] : 'Out only (+ replies)'], ['Translation', 'ig2', '1 to 1', 'na2', 'Many to 1'], ['Used by', 'ig3', 'Public subnets', 'na3', 'Private subnets'], ['Typical use', 'ig4', 'Websites', 'na4', 'Updates'], [P ? ['Internet can', 'start one?'] : ['Internet can', 'start one?'], 'ig5', P ? 'Yes, if allowed' : 'Yes (if rules allow)', 'na5', 'No']]
     const C = P
       ? { x: 24, y: 120, w: 492, hh: 70, rh: 70, lx: 36, c1: 259.5, c2: 430.5, colX: [174, 345], hs: 19, vs: 19 }
       : { x: 40, y: 44, w: 880, hh: 70, rh: 76, lx: 60, c1: 455, c2: 765, colX: [300, 610], hs: 24, vs: 22 }
@@ -1035,38 +1069,34 @@ function NatGw({ A, P }) {
               ? label.map((l, j) => <Txt key={j} x={C.lx} y={cy(i) - 4 + (j - 0.5) * 24 + 4} s={P ? 19 : 21} w={800} anchor="start">{l}</Txt>)
               : <Txt x={C.lx} y={cy(i) + 7} s={P ? 19 : 21} w={800} anchor="start">{label}</Txt>}
             <Txt x={C.c1} y={cy(i) + 7} s={C.vs} w={P ? 700 : 800} o={A.p(k1, 0.4)}>{v1}</Txt>
-            <Txt x={C.c2} y={cy(i) + 7} s={C.vs} w={P ? 700 : 800} o={A.p(k2, 0.4)}>{v2}</Txt>
+            {Array.isArray(v2)
+              ? v2.map((l, j) => <Txt key={j} x={C.c2} y={cy(i) + (j - 0.5) * 24 + 7} s={C.vs} w={700} o={A.p(k2, 0.4)}>{l}</Txt>)
+              : <Txt x={C.c2} y={cy(i) + 7} s={C.vs} w={P ? 700 : 800} o={A.p(k2, 0.4)}>{v2}</Txt>}
           </g>
         ))}
       </g>
     )
   })()
 
-  // ---- desktop leader from the card to the dot ----
-  const cardPos = card ? card.at : null
-  const leader = !P && card && dot && dotO > 0.05 && card.o > 0.05 && (
-    <line x1={cardPos[0] + cw / 2} y1={cardPos[1]} x2={dot[0]} y2={dot[1]} stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="4 4" opacity={Math.min(dotO, card.o) * 0.8} />
-  )
-
   const D = P ? {
-    head: [270, 512], nums: [[376, 164], [458, 244]], both: [410, 143, 410, 174], one: [362, 172],
-    updGlow: [420, 117, 80, 26], wall: [300, 344, 200, 6], ask: [335, 318],
+    head: [270, 512], nums: [[376, 164], [440, 244]], both: [410, 143, 410, 174], one: [362, 172],
+    updGlow: [420, 117, 80, 26], wall: [300, 344, 200, 6], ask: [120, 414],
     noPub: [150, 444], lab8: [24, 528, 492, 56], expand: [36, 610], route: [36, 612],
     eph: [300, 446], hidden: [236, 412], still: [150, 446], pubRow: [36, 598],
-    noMatch: [270, 600], dropX: [470, 240], okDb: [478, 372], noBackX: [330, 160],
+    noMatch: [270, 600], dropX: K.chip.dock, okDb: [478, 372], noBackX: [330, 160],
     banner: [270, 508], started: [24, 150], fw: [150, 148], pat: [24, 44],
   } : {
     head: [44, 56], nums: [[460, 50], [850, 140]], both: [432, 194, 488, 194], one: [460, 60],
     updGlow: [330, 222, 96, 32], wall: [580, 292, 240, 7], ask: [540, 340],
     noPub: [805, 368], lab8: [40, 346, 390, 58], expand: [220, 304], route: [40, 280],
     eph: [330, 344], hidden: [762, 439], still: [676, 340], pubRow: [40, 462],
-    noMatch: [235, 462], dropX: [850, 132], okDb: [770, 345], noBackX: [436, 196],
+    noMatch: [235, 462], dropX: K.chip.dock, okDb: [770, 345], noBackX: [436, 196],
     banner: [235, 300], started: [235, 336], fw: [100, 236], pat: [695, 46],
   }
 
   return (
     <g>
-      {baseSet({ P, S, t, reduced: R, o, lbl, hi, emptyO, emptyGlow, lockO: mo, lockGlint, custO: mo, custGlow: b === G.b1 ? bump(A.since('come'), 1.2) : 0 })}
+      {baseSet({ P, S, t, reduced: R, o, lbl, hi, emptyO, emptyGlow, lockO: mo, lockGlint, custO: mo * (1 - lab9P), custGlow: b === G.b1 ? bump(A.since('come'), 1.2) : 0 })}
       {webLabel}
       {nat}
       {/* b0 */}
@@ -1095,11 +1125,13 @@ function NatGw({ A, P }) {
       {updGlow > 0.001 && <ellipse cx={D.updGlow[0]} cy={D.updGlow[1]} rx={D.updGlow[2]} ry={D.updGlow[3]} fill="var(--warning)" opacity={0.3 * updGlow * mo} />}
       {wallO > 0.001 && <rect x={D.wall[0]} y={D.wall[1]} width={D.wall[2]} height={D.wall[3]} rx="3" fill="var(--text-secondary)" opacity={wallO} data-obj="wall" />}
       <Qmark x={D.ask[0]} y={D.ask[1]} s={P ? 0.7 : 0.8} o={askO} />
+      {/* b2b «reasoned»: praise for thinking about the reply (no red) */}
+      <Check x={D.ask[0] + (P ? 26 : 30)} y={D.ask[1] - (P ? 16 : 18)} o={praiseO} />
       {trialP > 0.001 && trialO > 0.001 && <polyline points={ptsStr(partial(K.trial, trialP))} fill="none" stroke="var(--warning)" strokeWidth="3" strokeDasharray="8 6" strokeLinecap="round" opacity={trialO * mo} />}
       {replyP > 0.001 && replyO > 0.001 && (
         <g opacity={replyO * mo}>
           <Arrow x1={K.reply[0][0]} y1={K.reply[0][1]} x2={mix(K.reply[0][0], K.reply[1][0], replyP)} y2={mix(K.reply[0][1], K.reply[1][1], replyP)} w={3} c="var(--text-primary)" />
-          {noBackX > 0.001 && <g opacity={noBackX}><XBadge x={D.noBackX[0]} y={D.noBackX[1]} /></g>}
+          {noBackX > 0.001 && <g opacity={noBackX}><XBadge x={D.noBackX[0]} y={D.noBackX[1]} tone="neutral" /></g>}
         </g>
       )}
       {linkO > 0.001 && <polyline points={ptsStr(K.link)} fill="none" stroke="var(--text-secondary)" strokeWidth="2" opacity={linkO * mo} />}
@@ -1145,9 +1177,8 @@ function NatGw({ A, P }) {
         : <rect x={640} y={423} width={120} height={24} rx="7" fill="var(--warning)" opacity={0.35 * tenO} />)}
       <Pill x={D.eph[0]} y={D.eph[1]} text="1.1" s={19} c="var(--text-secondary)" o={ephO} />
       {transTable}
-      {allSeesO > 0.001 && <Pill x={50} y={262} text="all it sees" anchor="start" s={19} c="var(--warning)" fill={tint('var(--warning)', 18)} o={allSeesO} />}
       <Pill x={D.hidden[0]} y={D.hidden[1]} text="hidden" anchor={P ? 'end' : 'start'} s={19} c="var(--text-primary)" o={hiddenO * mo} />
-      {livesO > 0.001 && <rect x={S.nat[0] - 42} y={S.nat[1] - 30} width={84} height={60} rx="14" fill="none" stroke="var(--warning)" strokeWidth="3" opacity={livesO * mo} />}
+      {livesO > 0.001 && <rect x={nx - 42} y={ny - 30} width={84} height={60} rx="14" fill="none" stroke="var(--warning)" strokeWidth="3" opacity={livesO * mo} />}
       {pubRowO > 0.001 && (
         <g opacity={pubRowO * (1 - A.p('notpub', 0.4, 1.0))} data-obj="public route row">
           <Txt x={D.pubRow[0] + (P ? 0 : 4)} y={D.pubRow[1]} s={19} w={700} anchor="start" fill="var(--text-secondary)">Public route table</Txt>
@@ -1163,8 +1194,9 @@ function NatGw({ A, P }) {
       {noMatchO > 0.001 && <Pill x={D.noMatch[0]} y={D.noMatch[1]} text="no match" s={19} c="var(--text-primary)" o={noMatchO} />}
       {dropX > 0.001 && <g opacity={dropX}><XBadge x={D.dropX[0]} y={D.dropX[1]} tone="neutral" /><Txt x={D.dropX[0] - 26} y={D.dropX[1] + (P ? 7 : 20)} s={19} w={800} anchor="end">blocked</Txt></g>}
       {exDots.map((d, i) => <Dot key={i} pos={d.pos} o={d.o} />)}
-      {leader}
       <Dot pos={dot} o={dotO * mo} />
+      {chip && <PktChip x={chip.at[0]} y={chip.at[1]} lab={chip.lab} labAlt={chip.labAlt} altO={chip.altO || 0} ip={chip.ip} port={chip.port} o={(chip.o ?? 1) * mo} glow={chip.glow || 0} old={chip.old} oldO={chip.oldO || 0} strike={chip.strike || 0} hlO={chip.hlO || 0} />}
+      {fly}
       {card && <Card P={P} x={card.at[0]} y={card.at[1]} w={cw} lab={card.lab} val={card.val} o={card.o * mo * (card.at[2] ?? 1)} glow={card.glow || 0} oldVal={card.oldVal} oldO={card.oldO || 0} strike={card.strike || 0} hl={card.hl} hlO={card.hlO || 0} note={card.note} noteO={card.noteO || 0} />}
       {/* b7: out, but never in */}
       {bannerO > 0.001 && <OutPill x={D.banner[0]} y={D.banner[1]} o={bannerO} p={bannerP} P={P} />}
@@ -1185,33 +1217,37 @@ function NatGw({ A, P }) {
           <Txt x={D.pat[0]} y={D.pat[1] + 22} s={19} w={900} anchor="start">translation (2.1)</Txt>
         </g>
       ) : <Pill x={D.pat[0]} y={D.pat[1]} text="PAT = port address translation (2.1)" s={19} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={patO} />)}
-      {/* b8: Lab 9 */}
+      {/* b8: Lab 9 (phone: a card over the top band, so the translation table stays visible below the map) */}
       {lab9O > 0.001 && (P ? (
-        <g opacity={lab9O} data-obj="lab 9 strip">
-          <Txt x={24} y={514} s={20} w={900} anchor="start">Lab 9 · The NAT Gateway</Txt>
-          <Router x={312} y={507} s={0.5} o={cgwO} />
-          {cgwO > 0.001 && <Txt x={334} y={514} s={19} w={800} anchor="start" o={cgwO}>CloudGW</Txt>}
-          {playsO > 0.001 && <Txt x={24} y={552} s={19} w={800} anchor="start" o={playsO * (1 - changeO)}>In the lab: CloudGW = the edge</Txt>}
-          {changeO > 0.001 && <Txt x={24} y={552} s={19} w={800} anchor="start" o={changeO * (0.75 + 0.25 * freePulse)}>the port may stay the same</Txt>}
-          {addrO > 0.001 && <Txt x={24} y={582} s={19} w={800} anchor="start" o={addrO}>Public: <tspan fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{ip}</tspan></Txt>}
-          {globalP > 0.001 && <Txt x={24} y={612} s={19} w={800} anchor="start" o={globalP * ov}>Inside global = public</Txt>}
-          {localP > 0.001 && <Txt x={24} y={642} s={19} w={800} anchor="start" o={localP * ov}>Inside local = the DB</Txt>}
+        <g opacity={lab9O} data-obj="lab 9 card">
+          <rect x={24} y={28} width={492} height={140} rx="12" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
+          <Txt x={40} y={54} s={20} w={900} anchor="start">Lab 9 · The NAT Gateway</Txt>
+          <Router x={378} y={47} s={0.5} o={cgwO} />
+          {cgwO > 0.001 && <Txt x={400} y={54} s={19} w={800} anchor="start" o={cgwO}>CloudGW</Txt>}
+          {playsO > 0.001 && <Txt x={40} y={80} s={19} w={800} anchor="start" o={playsO}>In the lab: CloudGW = the edge</Txt>}
+          {addrO > 0.001 && <Txt x={40} y={105} s={19} w={800} anchor="start" o={addrO}>Public: <tspan fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{ip}</tspan></Txt>}
+          {namesO > 0.001 && (
+            <g opacity={namesO}>
+              <Txt x={40} y={131} s={19} w={700} anchor="start">Router&apos;s names: inside global = public</Txt>
+              <Txt x={40} y={154} s={19} w={700} anchor="start">inside local = private</Txt>
+            </g>
+          )}
         </g>
       ) : (
         <g opacity={lab9O} data-obj="lab 9 strip">
-          <rect x={40} y={280} width={390} height={64} rx="12" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
-          <Txt x={56} y={304} s={19} w={900} anchor="start">Lab 9 · The NAT Gateway</Txt>
-          <Router x={326} y={298} s={0.5} o={cgwO} />
-          {cgwO > 0.001 && <Txt x={346} y={305} s={19} w={800} anchor="start" o={cgwO}>CloudGW</Txt>}
-          {addrO > 0.001 && <Txt x={56} y={332} s={19} w={800} anchor="start" o={addrO}>Public address: <tspan fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{ip}</tspan></Txt>}
+          <rect x={40} y={262} width={390} height={64} rx="12" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
+          <Txt x={56} y={286} s={19} w={900} anchor="start">Lab 9 · The NAT Gateway</Txt>
+          <Router x={326} y={280} s={0.5} o={cgwO} />
+          {cgwO > 0.001 && <Txt x={346} y={287} s={19} w={800} anchor="start" o={cgwO}>CloudGW</Txt>}
+          {addrO > 0.001 && <Txt x={56} y={314} s={19} w={800} anchor="start" o={addrO}>Public address: <tspan fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{ip}</tspan></Txt>}
         </g>
       ))}
       {!P && playsO > 0.001 && <Pill x={695} y={46} text="In the lab: CloudGW plays the whole edge" s={19} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={playsO} />}
-      {!P && changeO > 0.001 && (
-        <g opacity={changeO}>
-          <rect x={40} y={196} width={160} height={58} rx="10" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
-          <Txt x={120} y={220} s={19} w={800}>the port may</Txt>
-          <Txt x={120} y={243} s={19} w={800}>stay the same</Txt>
+      {!P && namesO > 0.001 && (
+        <g opacity={namesO} data-obj="router names note">
+          <rect x={40} y={462} width={390} height={50} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+          <Txt x={54} y={482} s={19} w={700} anchor="start">Router&apos;s names: inside global = public</Txt>
+          <Txt x={54} y={504} s={19} w={700} anchor="start">inside local = private</Txt>
         </g>
       )}
       {cmp}
