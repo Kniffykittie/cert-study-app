@@ -12,7 +12,7 @@
 //   today's video and dims what came before it.
 import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
 
-const { Txt, Pill, tint, wrapText, clamp } = KIT
+const { Txt, Pill, Arrow, tint, wrapText, clamp } = KIT
 
 function PartMap({ A, P, scene }) {
   const v = scene.visual
@@ -56,11 +56,11 @@ function PartMap({ A, P, scene }) {
             {compact
               ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{`Part ${i + 1}: ${tlC[0]}`}</Txt>
               : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{n === 1 ? "Today's class" : `Part ${i + 1}`}</Txt>}
-            {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo}>{`about ${pt.minutes} min`}</Txt>}
+            {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo * (v.minutesCue && A.has(v.minutesCue) ? A.p(v.minutesCue, 0.4) : 1)}>{`about ${pt.minutes} min`}</Txt>}
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
               // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
-              const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.12) : 0
+              const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.5) : 0
               const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
               const two = !P && n === 1 && (pt.items || []).length > 6, half = Math.ceil((pt.items || []).length / 2)
@@ -124,12 +124,28 @@ function ClassPlan({ A, P, scene, ctx }) {
     const span = Number.isFinite(sN) && sN < 0 ? s0 - sN : 9
     bar = !Number.isFinite(s0) ? 1 : clamp(s0 / Math.max(1, span))
   }
+  // visual.labSlots { cue, numCue?, chainCue? } (intro): the lab rows' places show as dashed outlines first, get numbers,
+  // and are linked by small chain arrows (each lab opens the file the last one saved), before each row fills on its cue
+  const ls = v.labSlots
+  const labIdx = rows.map((r, i) => (r.kind === 'lab' ? i : -1)).filter(i => i >= 0)
+  const slotO = ls && A.has(ls.cue) ? A.p(ls.cue, 0.4) : 0
   const title = v.title || (homework ? 'Your homework' : 'How this chapter works')
   const sub = v.sub || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
   return (
     <g>
       <Txt x={x0} y={P ? 64 : 62} s={P ? 24 : 27} w={900} anchor="start">{title}</Txt>
       <Txt x={x0} y={P ? 94 : 92} s={P ? 19 : 19} w={700} anchor="start" fill="var(--text-secondary)">{sub}</Txt>
+      {slotO > 0 && labIdx.map((i, n) => {
+        const y = top + i * rh, h = rh - 8, fill = os[i]
+        if (fill >= 0.999) return null
+        return (
+          <g key={`slot${i}`} opacity={slotO * (1 - fill)}>
+            <rect x={x0} y={y} width={w} height={h} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 6" />
+            {ls.numCue && A.has(ls.numCue) && <Txt x={x0 + 30} y={y + h / 2 + 7} s={sz} w={900} fill="var(--text-secondary)" o={A.p(ls.numCue, 0.3, n * 0.2)}>{n + 1}</Txt>}
+            {ls.chainCue && A.has(ls.chainCue) && n < labIdx.length - 1 && <Arrow x1={x0 + 30} y1={y + h - 2} x2={x0 + 30} y2={y + rh + 4} p={A.p(ls.chainCue, 0.5, n * 0.25)} c="var(--text-secondary)" w={2.5} />}
+          </g>
+        )
+      })}
       {rows.map((r, i) => {
         const o = os[i]
         if (o <= 0.001) return null
@@ -140,18 +156,38 @@ function ClassPlan({ A, P, scene, ctx }) {
         const h = rh - (P ? 8 : 8)
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
-        // homework lab rows also say which file the lab opens: phone puts it on the first description line, desktop on the right
-        // phone lab rows: line 1 "opens <file>" (or "new empty file"), line 2 "~time · what the lab is for"
         // phone lab rows (both modes): line 1 "~time · what the lab is for" (the narration says it first), line 2 the start file
         const phoneLab = P && r.kind === 'lab' && r.file !== undefined
         const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${r.desc}`, 40) : []
         const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
-        const allDesc = phoneLab && r.desc ? labLines : homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
+        // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
+        const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
+        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && r.desc ? labLines : homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
+        // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
+        const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
+        const typeOn = k => (k && A.has(k) ? clamp(A.since(k) / 1.4) : null)
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
-        const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))
-        let left = descChars
-        const shown = descLines.map(l => { const t = l.slice(0, Math.max(0, left)); left -= l.length + 1; return t })
+        let shown
+        if (pagesParts) {
+          let n = 0
+          pagesParts.forEach(([txt, k], j) => { const q = A.on(k) ? clamp(A.since(k) / 1.0) : 0; if (q > 0) n = pagesParts.slice(0, j).reduce((a, x) => a + x[0].length + 3, 0) + Math.round(txt.length * q) })
+          let left = n
+          shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
+        } else if (lc && phoneLab) {
+          const ps = [typeOn(lc.desc), typeOn(lc.opens)]
+          shown = descLines.map((l, j) => l.slice(0, Math.round(l.length * (ps[j] ?? clamp(typedP)))))
+        } else if (lc && !P) {
+          const pd = typeOn(lc.desc)
+          shown = descLines.map(l => l.slice(0, Math.round(l.length * (pd ?? clamp(typedP)))))
+        } else {
+          const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))
+          let left = descChars
+          shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
+        }
+        // desktop right-hand text: homework "Packet Tracer · ~time · opens <file>"; intro lab rows "~time · opens <file>"
+        const rightText = homework && r.opens ? r.opens : !homework && r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
+        const rightP = lc && !P ? typeOn(lc.opens) : null
         const labelY = descLines.length ? y + (P ? 24 : 26) : two ? y + h / 2 - 4 : cy + 7
         return (
           <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
@@ -160,7 +196,7 @@ function ClassPlan({ A, P, scene, ctx }) {
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
-            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{homework && r.opens ? r.opens : r.sub}</Txt>}
+            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 14} y={y + h - 7} width={(w - 28) * bar} height="3.5" rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>

@@ -418,12 +418,14 @@ function ClinicMap({ L, P, A, t, glowPC = 0, glowSRV = 0, srvColor = 'var(--succ
   )
 }
 
-function XBadge({ x, y, o = 1, s = 1 }) {
+// tone 'neutral': a rule doing its job (a blocked attacker) — red is kept for real faults only
+function XBadge({ x, y, o = 1, s = 1, tone }) {
   if (o <= 0.001) return null
+  const n = tone === 'neutral'
   return (
     <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
-      <circle r="17" fill="var(--background)" stroke="var(--error)" strokeWidth="3" />
-      <Txt x={0} y={8} s={22} w={900} fill="var(--error-text)">✕</Txt>
+      <circle r="17" fill="var(--background)" stroke={n ? 'var(--text-primary)' : 'var(--error)'} strokeWidth="3" />
+      <Txt x={0} y={8} s={22} w={900} fill={n ? 'var(--text-primary)' : 'var(--error-text)'}>✕</Txt>
     </g>
   )
 }
