@@ -366,8 +366,8 @@ function Autoscale({ A, P }) {
       )}
 
       {/* b0: the definition under the title, gone when the two panels arrive */}
-      {b === 0 && A.p('work0', 0.4) > 0.001 && (() => {
-        const dO = A.p('work0', 0.4) * (1 - A.p('ways', 0.4))
+      {b === 0 && A.p('scalability', 0.4, 0.5) > 0.001 && (() => {
+        const dO = A.p('scalability', 0.4, 0.5) * (1 - A.p('ways', 0.4))
         const cx = P ? 270 : 480, y1 = P ? 210 : 190, y2 = P ? 252 : 234, sy0 = P ? 380 : 350
         return <g opacity={dO} data-obj="definition">
           <Txt x={cx} y={y1} s={P ? 26 : 30} w={900}>Handle more work</Txt>
@@ -382,13 +382,14 @@ function Autoscale({ A, P }) {
       })()}
 
       {/* b3: before the chart, the two halves of the definition big in the middle */}
-      {b === 3 && A.p('automatically', 0.4) > 0.001 && (() => {
-        const cO = 1 - A.p('watches', 0.5)
+      {b === 3 && (() => {
+        // dim from the first frame of the beat, each lights on its word
+        const cO = A.p('#3', 0.4) * (1 - A.p('watches', 0.5))
         const gx = P ? 170 : 340, ux = P ? 370 : 620, gy = P ? 300 : 260
         return <g opacity={cO} data-obj="elasticity parts">
-          <Gear x={gx} y={gy} r={P ? 40 : 46} rot={R ? 0 : t * 90} o={A.p('automatically', 0.4)} />
+          <Gear x={gx} y={gy} r={P ? 40 : 46} rot={R ? 0 : t * 90 * A.p('automatically', 0.4)} o={0.3 + 0.7 * A.p('automatically', 0.4)} />
           <Txt x={gx} y={gy + (P ? 90 : 100)} s={P ? 24 : 26} w={900} o={A.p('automatically', 0.4)}>automatic</Txt>
-          <g transform={`translate(${ux} ${gy}) scale(2.6) translate(${-ux} ${-gy})`}><UpDown x={ux} y={gy} o={A.p('both', 0.4)} /></g>
+          <g transform={`translate(${ux} ${gy}) scale(2.6) translate(${-ux} ${-gy})`}><UpDown x={ux} y={gy} o={0.3 + 0.7 * A.p('both', 0.4)} /></g>
           <Txt x={ux} y={gy + (P ? 90 : 100)} s={P ? 24 : 26} w={900} o={A.p('both', 0.4)}>both directions</Txt>
         </g>
       })()}

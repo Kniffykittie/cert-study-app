@@ -622,6 +622,13 @@ function VpcBuild({ A, P }) {
         </g>
       )}
       {mySolidO > 0.001 && <rect x={vx} y={vy} width={vw} height={vh} rx="16" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={mySolidO} />}
+      {/* b1: what a VPC is, said inside the fence as it's spoken */}
+      {b === V.b1 && A.p('isolated', 0.4) * (1 - A.p('careful', 0.4)) > 0.001 && (
+        <g opacity={A.p('isolated', 0.4) * (1 - A.p('careful', 0.4))} data-obj="vpc meaning">
+          <Txt x={vx + vw / 2} y={vy + vh / 2 - 8} s={P ? 24 : 26} w={900}>isolated network</Txt>
+          <Txt x={vx + vw / 2} y={vy + vh / 2 + 30} s={P ? 21 : 22} w={800} fill="var(--text-secondary)" o={A.p('define', 0.4)}>you define it</Txt>
+        </g>
+      )}
       <Shield x={P ? 470 : 700} y={P ? 480 : 500} o={shieldO} />
       {swTagO > 0.001 && <Txt x={P ? 508 : 918} y={P ? 450 : 490} s={fs} w={800} anchor="end" o={swTagO}>software wall</Txt>}
       {qTagO > 0.001 && <Txt x={lx} y={ly} s={fs} w={800} mono anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)" o={qTagO}>10.20.?.?</Txt>}
