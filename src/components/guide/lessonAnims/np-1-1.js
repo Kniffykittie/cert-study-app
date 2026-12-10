@@ -5,7 +5,7 @@
 // - `domains`: collision domains vs broadcast domains on a hub, a switch, and a router.
 import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
 
-const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
+const { Txt, Device, Pill, Arrow, tint, clamp, mix, typed, wrapText, along } = KIT
 
 // visual: {
 //   caption, total?, totalCue?,
@@ -14,6 +14,10 @@ const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
 //   cols[1].valCues?: { fieldKey: cue }            optional: that second-column value fades in on its own cue (not with the column)        row + first example value appear on the field's cue
 //   cols:   [{ name, vals: { k: text } }, { name, cue, vals }]   2nd column appears on its cue; differing values are outlined
 //   notes:  [{ cue, text }]                          lines under the table (a common mistake, an exam twist)
+//   cols[1].swap?: { cue, from: { fieldKey: fromFieldKey } }   desktop: on cue, column 1's value in row `from` flies into
+//           column 2's row (the ports swapping in a reply); the arriving values appear when the flight lands
+//   cols[1].arrow?: { cue, from, to, label }       desktop: an arrow from column 1's `from` cell to column 2's `to` cell
+//   cols[1].was?: { fieldKey: text }               phone (one column at a time): a small "was …" line under that value
 //   preview?: { cue, n?, keep? }   empty row slots that appear on cue before any field is named (n slots, default = fields);
 //           on `keep` the extra slots fall away and the rest settle where the real rows will land ("lots of fields, five matter")
 //   ruler?: { cue, out?, rows: [{ label, cue, groups: [[name, bytes]] }] }   byte-for-byte size comparison drawn over the
@@ -71,8 +75,12 @@ function HeaderFields({ A, P, scene }) {
         const v1 = has2 ? String(C[1].vals[f.k] ?? '') : ''
         const t0 = typed(v0, A.p(f.cue, 0.6, 0.25))
         const changed = diff(f.k)
-        const vc = has2 && C[1].valCues ? C[1].valCues[f.k] : null
-        const dO = changed ? (vc ? A.p(vc, 0.4, 0.3) : A.p(c2cue, 0.4, 0.5 + i * 0.12)) : 0
+        const vcRaw = has2 && C[1].valCues ? C[1].valCues[f.k] : null
+        const swapped = !P && has2 && C[1].swap && C[1].swap.from[f.k]
+        // a swapped value waits for its flight to land
+        const vc = vcRaw
+        const vcDelay = swapped ? 0.75 : 0
+        const dO = changed ? (vc ? A.p(vc, 0.4, 0.3 + vcDelay) : A.p(c2cue, 0.4, 0.5 + i * 0.12)) : 0
         const valY = y + rh / 2 + 6
         return (
           <g key={f.k} opacity={Math.min(1, p * 1.4)} transform={`translate(${slide} 0)`}>
@@ -83,15 +91,31 @@ function HeaderFields({ A, P, scene }) {
               <Txt x={colX[0] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{t0}</Txt>
             </g>
             {has2 && c2 > 0 && (
-              <g opacity={vc ? A.p(vc, 0.4) : P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
+              <g opacity={vc ? A.p(vc, 0.4, vcDelay) : P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
                 {changed && <rect x={colX[1]} y={y + 9} width={colW} height={rh - 18} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2.5" opacity={dO} />}
                 <Txt x={colX[1] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{v1}</Txt>
                 {changed && <Txt x={colX[1] + colW - 12} y={valY} s={sz} w={900} anchor="end" fill="var(--warning)" o={dO}>≠</Txt>}
+                {P && C[1].was && C[1].was[f.k] && <Txt x={colX[1] + 12} y={valY + 18} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={dO}>{C[1].was[f.k]}</Txt>}
               </g>
             )}
           </g>
         )
       })}
+      {!P && has2 && C[1].swap && A.on(C[1].swap.cue) && (() => {
+        const sp = A.p(C[1].swap.cue, 0.7, 0, easeInOut)
+        if (sp >= 1) return null
+        return Object.entries(C[1].swap.from).map(([k, fk]) => {
+          const ti = F.findIndex(f => f.k === k), fi = F.findIndex(f => f.k === fk)
+          const y0 = top + fi * rh + rh / 2 + 6, y1 = top + ti * rh + rh / 2 + 6
+          return <Txt key={k} x={mix(colX[0] + 12, colX[1] + 12, sp)} y={mix(y0, y1, sp) - 18 * Math.sin(Math.PI * sp)} s={sz} w={900} anchor="start" mono fill="var(--warning)">{String(C[0].vals[fk])}</Txt>
+        })
+      })()}
+      {!P && has2 && C[1].arrow && A.on(C[1].arrow.cue) && (() => {
+        const ar = C[1].arrow
+        const fi = F.findIndex(f => f.k === ar.from), ti = F.findIndex(f => f.k === ar.to)
+        const y0 = top + fi * rh + rh / 2, y1 = top + ti * rh + rh / 2
+        return <Arrow x1={colX[0] + 110} y1={y0} x2={colX[1] + 4} y2={y1} p={A.p(ar.cue, 0.7, 0.3, easeInOut)} c="var(--text-primary)" w={3} label={ar.label} ls={sz} />
+      })()}
       </g>
       {rul > 0.001 && <Ruler A={A} P={P} R={v.ruler} o={rul} top={top} bottom={bottom} W={W} />}
       {(v.notes || []).map((nt, i) => {

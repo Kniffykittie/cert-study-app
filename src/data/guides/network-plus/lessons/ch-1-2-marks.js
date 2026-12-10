@@ -303,8 +303,7 @@ const MARKS = {
  "proxy-3": {
   "cues": {
    "mk3_3": "nothing",
-   "mk3_4": "computer",
-   "mx3_1": "firewall"
+   "mk3_4": "computer"
   },
   "marks": [
    {
@@ -334,19 +333,6 @@ const MARKS = {
      "y": 130,
      "w": 48,
      "h": 73
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mx3_1",
-    "kind": "note",
-    "text": "Usually on the firewall or gateway",
-    "x": 560,
-    "y": 300,
-    "p": {
-     "x": 270,
-     "y": 425,
-     "s": 19
     },
     "delay": 0.1
    }

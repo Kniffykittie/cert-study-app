@@ -163,7 +163,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Two oh three isn\'t on the list, so it matches the last line: anything else goes to the internet. That line is called the default route, written zero zero zero zero slash zero. Now a packet for the North clinic. It matches two lines: the North line, and the default, which matches everything. A lot of people think the default wins. It doesn\'t. The router picks the most specific match, the North line, and the default only as a last resort.',
-          cues: { last: 'last', inet: 'internet', dflt: 'default', north: 'north', two: 'two', spec: 'specific' },
+          cues: { last: 'last', inet: 'internet', dflt: 'default', zeros: 'zero', north: 'north', two: 'two', spec: 'specific' },
           sfx: [['click', 'last'], ['whoosh', 'inet']],
         },
         {
@@ -173,7 +173,7 @@ const LESSON_1_1B = {
           predict: { id: 'ttl', q: 'The packet left with a time to live of 64, and it crosses three routers in total. What does it read when it arrives?', options: ['64', '61', '3'], answer: 1, reveal: 'Sixty-one. Each router takes one off: 63, 62, 61.' },
         },
         {
-          say: 'Sixty-three, sixty-two, sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away, and sends the sender a message called time exceeded. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists.',
+          say: 'Sixty-three, sixty-two, sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away, and sends the sender a message called time exceeded. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists. You\'ll watch real routers lower it in Lab five, at the start of chapter one point two.',
           cues: { r63: 'sixty-three', r62: 'sixty-two', r61: 'sixty-one', zero: 'zero', loop: 'loop' },
           sfx: [['tick', 'r63'], ['tick', 'r62'], ['tick', 'r61'], ['buzz', 'zero', 1.6]],
         },
@@ -337,7 +337,7 @@ const LESSON_1_1B = {
         ],
         cols: [
           { name: 'Front desk: SYN', vals: { sp: '51544', dp: '80', seq: '1000', ack: '—', flags: 'SYN', win: '64,240' } },
-          { name: 'Server: SYN-ACK', cue: 'reply', mark: ['sp', 'dp', 'ack'], valCues: { sp: 'c2p', dp: 'c2p', ack: 'c2a' }, vals: { sp: '80', dp: '51544', seq: '7000', ack: '1001', flags: 'SYN, ACK', win: '65,535' } },
+          { name: 'Server: SYN-ACK', cue: 'reply', mark: ['sp', 'dp', 'ack'], valCues: { sp: 'c2p', dp: 'c2p', ack: 'c2a' }, swap: { cue: 'c2p', from: { sp: 'dp', dp: 'sp' } }, arrow: { cue: 'c2a', from: 'seq', to: 'ack', label: '+1' }, was: { sp: 'was 51544', dp: 'was 80', ack: 'your 1000 + 1' }, vals: { sp: '80', dp: '51544', seq: '7000', ack: '1001', flags: 'SYN, ACK', win: '65,535' } },
         ],
         notes: [
           { cue: 'tiny', text: 'UDP: two ports, a length (Len), a checksum (Sum)' },

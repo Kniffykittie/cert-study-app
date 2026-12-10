@@ -1845,7 +1845,8 @@ function ArpAsk({ A, P }) {
     ? { think: [405, 215], card: [270, 610], cache: [270, 610], cardIp: [[270, 200], [270, 380]], ipList: [270, 300], recap: null }
     : { think: [190, 150], card: [410, 478], cache: [190, 430], cardIp: [[480, 170], [480, 330]], ipList: [480, 260], recap: null }
   const lanO = b >= 2 ? (b === 2 ? A.p('#2', 0.5) : b === 6 ? 1 - A.p('r1', 0.45) : 1) : 0
-  const devs = [['B', 'Records .10', 'server'], ['C', 'Exam PC .12', 'pc'], ['D', 'Lobby PC .13', 'pc']]
+  // named like the Lab 2 topology (ExamRoom .12, router R1 .1), so the Simulation-mode run looks like the video
+  const devs = [['B', 'Records .10', 'server'], ['C', 'Exam room .12', 'pc'], ['D', 'Router R1 .1', 'router']]
   const pad = (k, isMid) => (isMid ? 60 : k === 'B' ? 40 : 46) + 40
   const seg = (a, ka, c, kc) => edgeSeg(a, c, pad(ka, ka === 'mid'), pad(kc, kc === 'mid'))
   const toSw = b === 3 ? A.p('bc', 0.8, 0, easeInOut) : b > 3 ? 1 : 0
@@ -1953,7 +1954,10 @@ function ArpAsk({ A, P }) {
           {recapPanel(2, 'r3', 'ARP: IP address → MAC address', (x, y) => (
             <g>
               <rect x={x - 100} y={y - 44} width="200" height="34" rx="17" fill="var(--surface)" stroke={layerColor(3)} strokeWidth="2.5" />
-              <Txt x={x} y={y - 20} s={19} w={800}>Who has .10?</Txt>
+              {/* "another network → ask for the router": the question changes on "router's" and the gateway appears */}
+              <Txt x={x} y={y - 20} s={19} w={800} o={1 - A.p('gw', 0.3)}>Who has .10?</Txt>
+              <Txt x={x} y={y - 20} s={19} w={800} o={A.p('gw', 0.3, 0.2)}>Who has .1?</Txt>
+              {!P && A.on('gw') && <g opacity={A.p('gw', 0.4, 0.2)}><Device type="router" x={x - 60} y={y - 92} s={0.55} label="Gateway .1" labelSide="right" fs={19} /></g>}
               <rect x={x - 100} y={y + 8} width="200" height="34" rx="17" fill="var(--surface)" stroke={layerColor(2)} strokeWidth="2.5" />
               <Txt x={x} y={y + 32} s={19} w={800}>That&apos;s me</Txt>
             </g>
@@ -2123,7 +2127,9 @@ function IpRoute({ A, P }) {
               return (
                 <g key={d} opacity={rowP(i) * dim}>
                   {hl > 0 && <rect x={tbl.x + 8} y={tbl.rows[i] - 23} width={tbl.w - 16} height="32" rx="8" fill={tint('var(--accent-purple)', 30)} stroke="var(--accent-purple)" strokeWidth="2" opacity={hl} />}
-                  <Txt x={tbl.x + 18} y={tbl.rows[i]} s={19} w={800} anchor="start" mono={i < 2}>{d}</Txt>
+                  {i === 2 && b >= 5
+                    ? <><Txt x={tbl.x + 18} y={tbl.rows[i]} s={19} w={800} anchor="start" o={b === 5 ? 1 - A.p('zeros', 0.3) : 0}>{d}</Txt><Txt x={tbl.x + 18} y={tbl.rows[i]} s={19} w={800} anchor="start" mono o={b === 5 ? A.p('zeros', 0.3, 0.2) : 1}>0.0.0.0/0</Txt></>
+                    : <Txt x={tbl.x + 18} y={tbl.rows[i]} s={19} w={800} anchor="start" mono={i < 2}>{d}</Txt>}
                   <Txt x={tbl.c2} y={tbl.rows[i]} s={19} w={700} anchor="start">{`→ ${h}`}</Txt>
                 </g>
               )
@@ -2256,12 +2262,14 @@ function PortsTcp({ A, P }) {
           {b === 1 && <Burst x={at443[0]} y={at443[1]} r={28} s={A.since('p80') - 0.9} reduced={A.reduced} />}
           {tmpO > 0 && (() => {
             const tabsO = b === 2 ? A.p('tabs', 0.3) : 0, sockO = b === 2 ? A.p('sock', 0.3) : 0, convO = b === 2 ? A.p('conv', 0.4) : 0
-            const text = sockO > 0.5 ? (P ? 'Socket: .11 : 51544' : 'Socket: 192.168.10.11 : 51544') : tabsO > 0.5 ? 'Tab 2 gets port 51545' : 'Your side: port 51544'
+            const twoTabs = !P && tabsO > 0.5 && sockO < 0.5
+            const text = sockO > 0.5 ? (P ? 'Socket: .11 : 51544' : 'Socket: 192.168.10.11 : 51544') : tabsO > 0.5 ? (P ? 'Tabs: 51544 and 51545' : 'Tab 1 → port 51544') : 'Your side: port 51544'
             const px = P ? G.pc[0] + 50 : 40, py = P ? G.pc[1] + 64 : G.pc[1] + 100
             const sx = G.bx[0] + G.bx[2] / 2, sy = P ? 600 : 484
             return (
               <g>
                 <Pill x={px} y={py} anchor="start" text={text} s={19} o={tmpO} c={layerColor(4)} />
+                {twoTabs && <Pill x={px} y={py + 40} anchor="start" text="Tab 2 → port 51545" s={19} o={tmpO * clamp(tabsO * 2 - 1)} c={layerColor(4)} />}
                 {sockO > 0 && <Txt x={sx} y={sy} s={19} w={800} mono o={sockO}>{P ? 'Socket: .10 : 80' : 'Socket: 192.168.10.10 : 80'}</Txt>}
                 {convO > 0 && !P && <line x1={px + 150} y1={py + 22} x2={sx - 150} y2={sy - 6} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" opacity={convO} />}
                 {convO > 0 && <Txt x={P ? sx : (px + sx) / 2 - 60} y={P ? sy + 28 : (py + sy) / 2 + 34} s={19} w={800} fill="var(--purple-text)" o={convO}>{P ? '↔ one conversation' : 'one conversation'}</Txt>}

@@ -8,7 +8,7 @@
 //   'homework', rowCues: [cueKey, …] } — one cue key per drawn row, in order (intro = every row; homework = this part's
 //   homework rows + a "Next class" row). A row whose cue is missing appears with the row before it. Intro highlights
 //   today's video and dims what came before it.
-import { KIT, registerAnims, backOut } from '@/components/guide/LessonAnims'
+import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
 
 const { Txt, Pill, tint, wrapText, clamp } = KIT
 
@@ -20,6 +20,10 @@ function PartMap({ A, P, scene }) {
   const sz = P ? 19 : 20
   const here = A.p('here', 0.45, 0, backOut)
   const itemsAt = 'items'
+  // closing recap (visual.doneCues / moveCue / nextItemCues): the current part's topics tick off as they're named, then
+  // "You are here" moves to the next part and its topics light up
+  const mv = v.moveCue ? A.p(v.moveCue, 0.6, 0, easeInOut) : 0
+  const act = i => (i === cur ? 1 - mv : i === cur + 1 ? mv : 0)
   const W = P ? 540 : 960
   const cards = P
     ? parts.map((_, i) => (i === cur ? { x: 28, y: 104, w: 484, h: 380 } : { x: 28, y: 0, w: 484, h: 62 }))
@@ -34,17 +38,24 @@ function PartMap({ A, P, scene }) {
         const compact = P && !isCur
         const tl = wrapText(pt.title, compact ? 40 : P ? 34 : Math.max(18, Math.floor(c.w / 12)))
         return (
-          <g key={i} opacity={isCur ? 1 : 0.62}>
-            <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={isCur ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isCur ? 2.5 : 1.5} />
+          <g key={i} opacity={isCur ? 1 - 0.3 * mv : 0.62 + 0.38 * act(i)}>
+            <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur && !mv ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={act(i) > 0.5 ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={act(i) > 0.5 ? 2.5 : 1.5} />
             <Txt x={c.x + 20} y={c.y + (compact ? 38 : 36)} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'}>{`Part ${i + 1}${compact ? `: ${tl[0]}` : ''}`}</Txt>
             {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)">{`about ${pt.minutes} min`}</Txt>}
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start">{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
-              const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : A.p(itemsAt, 0.35, j * 0.45)) : 1
+              const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
               const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + j * (P ? 34 : 36)
-              return <Txt key={j} x={c.x + 24} y={y} s={sz} w={isCur ? 700 : 600} anchor="start" fill={isCur ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o}>{`• ${it}`}</Txt>
+              const done = isCur && v.doneCues?.[j] ? A.p(v.doneCues[j], 0.3, 0.12 * j) : 0
+              const lit = !isCur && i === cur + 1 && v.nextItemCues?.[j] ? A.p(v.nextItemCues[j], 0.35, 0.15 * j) : 0
+              return (
+                <g key={j}>
+                  <Txt x={c.x + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
+                  {done > 0 && done < 1 && <circle cx={c.x + 29} cy={y - 6} r={6 + 10 * done} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - done} />}
+                </g>
+              )
             })}
-            {isCur && here > 0 && <Pill x={c.x + c.w - 20} y={c.y - 2} text="You are here" s={P ? 19 : 19} anchor="end" o={Math.min(1, here)} c="var(--purple-text)" />}
+            {(isCur ? 1 - mv : act(i)) > 0.01 && here > 0 && <Pill x={c.x + c.w - 20} y={c.y - 2} text="You are here" s={P ? 19 : 19} anchor="end" o={Math.min(1, here) * (isCur ? 1 - mv : act(i))} c="var(--purple-text)" />}
           </g>
         )
       })}

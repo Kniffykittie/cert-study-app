@@ -349,7 +349,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'rep']],
         },
         {
-          say: 'The same goes for cables, connectors, and repeaters, which just boost a weak signal so it can travel farther. And here\'s a habit I want you to build, because you\'ll use it a hundred times a week: the link light, the little LED beside a network port. Light on means the two ends can hear each other. Light off means nothing above it can work. In Packet Tracer, it\'s the coloured dot at each end of a cable, and you\'ll see it in Lab one.',
+          say: 'The same goes for cables, connectors, and repeaters, which just boost a weak signal so it can travel farther. And here\'s a habit I want you to build, because you\'ll use it a hundred times a week: the link light, the little LED beside a network port. Light on means the two ends can hear each other. Light off means nothing above it can work. In Packet Tracer, it\'s the coloured dot at each end of a cable: green is up, red is down, and amber for the first thirty seconds or so is normal, while a switch port gets ready. You\'ll see all three in Lab one.',
           cues: { cab: 'cables', con: 'connectors', rptr: 'repeaters', link: 'link', on: 'on', off: 'off', above: 'above' },
           sfx: [['click', 'on'], ['buzz', 'off']],
         },
@@ -376,7 +376,7 @@ const LESSON_1_1 = {
           cues: { going: 'going', came: 'came', mac: 'mac', card: 'card', fac: 'factory' },
         },
         {
-          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. If hexadecimal is new to you, don\'t panic. It just counts zero to nine, then A to F: sixteen digits. Four bits make exactly sixteen patterns, so one digit stands for four bits. Eight bits make a byte, so a MAC address is six bytes, written as six pairs of digits.',
+          say: 'A MAC address is forty-eight bits, written as twelve hexadecimal digits. If hexadecimal is new to you, don\'t panic. It just counts zero to nine, then A to F: sixteen digits. Four bits make exactly sixteen patterns, so one digit stands for four bits. Eight bits make a byte, so a MAC address is six bytes, written as six pairs of digits. Cisco devices write the same address as three groups of four, with dots in between. That\'s the form you\'ll copy down in Lab one.',
           cues: { bits48: 'fortyeight', twelve: 'twelve', hex: 'hexadecimal#2', af: 'f', four: 'four' },
         },
         {
@@ -583,7 +583,7 @@ const LESSON_1_1 = {
         },
         {
           say: 'Let\'s lock that in before we climb higher. Layer one moves bits. Layer two moves frames between neighbors, using MAC addresses. And ARP is the bridge from an IP address to a MAC address, but only on the local network. To reach another network, a PC asks for its router\'s MAC address instead, because the router is its default gateway. That\'s part two.',
-          cues: { r1: 'one', r2: 'two', r3: 'arp' },
+          cues: { r1: 'one', r2: 'two', r3: 'arp', gw: 'router\'s' },
           sfx: [['pop', 'r1'], ['pop', 'r2'], ['pop', 'r3']],
         },
         {
@@ -629,9 +629,9 @@ const LESSON_1_1 = {
       id: 'next',
       title: 'Coming up in part two',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title', kicker: 'Network+ · Chapter 1.1 · Coming up in Part 2', title: 'Across Networks', sub: 'IP addresses, routers, ports, TCP, and the trip back up the stack.' },
+      visual: { kind: 'anim', name: 'part-map', ...CHAPTER_1_1_MAP, current: 0, doneCues: ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], moveCue: 'mv', nextItemCues: ['n0', 'n1', 'n1', 'n3', 'n3', 'n3'] },
       beats: [
-        { say: 'That\'s part one, and that was a lot, so give yourself some credit: bits, frames, MAC addresses, switches, and ARP, all on one local network. In part two, the request leaves the building: IP addresses and routers, ports and TCP, and then the whole trip down the stack and back up.', cues: { almost: 'part#2' }, sfx: [['whoosh', '#0']] },
+        { say: 'That\'s part one, and that was a lot, so give yourself some credit: bits, frames, MAC addresses, switches, and ARP, all on one local network. In part two, the request leaves the building: IP addresses and routers, ports and TCP, and then the whole trip down the stack and back up.', cues: { here: 0, d0: 'credit', d1: 'bits', d2: 'frames', d3: 'switches', d4: 'switches', d5: 'arp', mv: 'part#2', n0: 'ip', n1: 'ports', n3: 'trip' }, sfx: [['whoosh', '#0'], ['pop', 'd5'], ['whoosh', 'mv']] },
       ],
     },
     {

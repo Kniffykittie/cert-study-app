@@ -136,7 +136,8 @@ const MARKS = {
    "mk2_3": "byte",
    "mk2_4": "six",
    "mx2_1": "nine",
-   "mx2_2": "patterns"
+   "mx2_2": "patterns",
+   "my2_1": "dots"
   },
   "marks": [
    {
@@ -198,6 +199,20 @@ const MARKS = {
     "cue": "mx2_2",
     "kind": "note",
     "text": "4 bits = 16 patterns = 1 hex digit",
+    "x": 480,
+    "y": 496,
+    "p": {
+     "x": 270,
+     "y": 512,
+     "s": 19
+    },
+    "delay": 0.1,
+    "out": "my2_1"
+   },
+   {
+    "cue": "my2_1",
+    "kind": "note",
+    "text": "Cisco writes it 000c.859e.220a",
     "x": 480,
     "y": 496,
     "p": {
@@ -412,28 +427,6 @@ const MARKS = {
    }
   ]
  },
- "next-0": {
-  "cues": {
-   "mk0_1": "building"
-  },
-  "marks": [
-   {
-    "cue": "mk0_1",
-    "kind": "underline",
-    "x": 186,
-    "y": 213,
-    "w": 588,
-    "h": 81,
-    "p": {
-     "x": 49,
-     "y": 265,
-     "w": 442,
-     "h": 59
-    },
-    "delay": 0.1
-   }
-  ]
- },
  "map-0": {
   "cues": {
    "mu0_1": "map",
@@ -502,7 +495,8 @@ const MARKS = {
  "layer1-5": {
   "cues": {
    "mu5_1": "repeaters",
-   "mu5_2": "habit"
+   "mu5_2": "habit",
+   "my5_1": "amber"
   },
   "marks": [
    {
@@ -512,7 +506,8 @@ const MARKS = {
     "x": 290,
     "y": 482,
     "p": null,
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "my5_1"
    },
    {
     "cue": "mu5_1",
@@ -521,6 +516,15 @@ const MARKS = {
     "y": 172,
     "w": 106,
     "h": 25,
+    "p": null,
+    "delay": 0.1
+   },
+   {
+    "cue": "my5_1",
+    "kind": "note",
+    "text": "Green up · amber getting ready · red down",
+    "x": 290,
+    "y": 482,
     "p": null,
     "delay": 0.1
    }

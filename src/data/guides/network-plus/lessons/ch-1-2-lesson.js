@@ -206,7 +206,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'An intrusion detection system, or IDS, watches a copy of the traffic. The switch can send it a copy of everything, which is called port mirroring, or a small device called a tap copies it off the cable. The IDS spots the pattern and sends an alert. Dana reads it over breakfast.',
-          cues: { ids: 'detection', copy: 'copy', spot: 'spots', alert: 'alert', bf: 'breakfast' },
+          cues: { ids: 'detection', copy: 'copy', tapc: 'tap', spot: 'spots', alert: 'alert', bf: 'breakfast' },
           sfx: [['pop', 'alert']],
         },
         {
@@ -216,7 +216,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'On the exam, watch for the words without affecting traffic. That\'s an IDS: it only sees a copy, so it can never slow anything down. The price is that it can only alert. An IPS can block, but when it guesses wrong, it blocks a real customer.',
-          cues: { exam: 'exam', without: 'without', ids2: 'ids', ips2: 'ips' },
+          cues: { exam: 'exam', without: 'without', ids2: 'ids', ips2: 'ips', cust: 'customer' },
         },
         {
           say: 'How do they recognise an attack? Signatures match the patterns of known attacks, like antivirus. Anomaly detection learns what normal looks like and flags anything unusual. It catches new attacks, but it raises more false alarms. Remember that blocked customer? A false alarm is called a false positive: normal traffic flagged as an attack. The opposite, a real attack that slips past, is a false negative, and that\'s the risk signatures run with brand-new attacks.',
@@ -292,7 +292,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'One more pair. An explicit proxy is set in the browser\'s settings. A transparent proxy sits in the path, usually at the firewall or the gateway, and catches traffic on its way out, with nothing set on the computer at all.',
-          cues: { exp: 'explicit', set: 'settings', trans: 'transparent', nothing: 'nothing' },
+          cues: { exp: 'explicit', set: 'settings', trans: 'transparent', fwq: 'firewall', nothing: 'nothing' },
         },
         {
           say: 'So: forward for staff going out, reverse for the servers, and explicit or transparent, depending on whether the computer knows the proxy is there.',

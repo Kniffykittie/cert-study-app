@@ -74,6 +74,29 @@ function IdsIps({ A, P }) {
             <Lbl x={L.ids[0]} y={L.ids[1]} text="IDS (gets a copy)" side={P ? 'above' : 'left'} hh={26} hw={38} s={P ? 19 : 20} />
           </g>
         )}
+        {/* the tap: a small box spliced into the cable, copying everything that passes to the IDS */}
+        {(b === 2 ? A.on('tapc') : b === 3 || b === 4) && (() => {
+          const tp = along([L.fw, L.sw], 0.5)
+          const o = b === 2 ? A.p('tapc', 0.4, 0, backOut) : 1
+          return (
+            <g opacity={Math.min(1, o)}>
+              <line x1={tp[0]} y1={tp[1]} x2={L.ids[0] - (P ? 30 : 0)} y2={L.ids[1] - (P ? 0 : 30)} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="4 6" />
+              <rect x={tp[0] - 15} y={tp[1] - 11} width="30" height="22" rx="5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+              <Txt x={P ? tp[0] + 26 : tp[0]} y={P ? tp[1] + 7 : tp[1] - 22} s={19} w={800} anchor={P ? 'start' : 'middle'}>Tap</Txt>
+            </g>
+          )
+        })()}
+        {/* an IPS that guesses wrong blocks a real customer */}
+        {b === 4 && A.on('cust') && (() => {
+          const cp = A.p('cust', 1.0, 0, easeInOut)
+          const pos = along([L.at, L.fw, L.sw, L.ips], 0.88 * cp)
+          return (
+            <g>
+              <Pkt x={pos[0]} y={pos[1] - (P ? 0 : 34)} t="Real customer" c="var(--success)" />
+              {cp >= 1 && <XBadge x={pos[0] + (P ? 92 : 0)} y={pos[1] - (P ? 0 : 74)} o={A.p('cust', 0.3, 1.0)} />}
+            </g>
+          )
+        })()}
         {alertO > 0 && (
           <g opacity={Math.min(1, alertO)}>
             <rect x={L.alert.x} y={L.alert.y} width={L.alert.w} height={ah} rx="12" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
@@ -255,6 +278,17 @@ function Proxies({ A, P }) {
           <rect x={L.card.x} y={L.card.y} width={L.card.w} height="76" rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
           <Txt x={L.card.x + 18} y={L.card.y + 32} s={sz} w={900} anchor="start">Transparent: catches it on the way</Txt>
           <Txt x={L.card.x + 18} y={L.card.y + 60} s={sz} w={600} anchor="start" fill="var(--text-secondary)" o={A.b === 3 ? A.p('nothing', 0.4) : 1}>Nothing set on the computer</Txt>
+          {/* where a transparent proxy lives: in the path, on the firewall or gateway */}
+          {(A.b > 3 || A.on('fwq')) && (() => {
+            const m = along([L.pc, L.px], 0.5)
+            const o = A.b === 3 ? A.p('fwq', 0.4, 0, backOut) : 1
+            return (
+              <g opacity={Math.min(1, o)}>
+                <g transform={`translate(${m[0]} ${m[1]}) scale(0.5) translate(${-m[0]} ${-m[1]})`}><Firewall x={m[0]} y={m[1]} label="" /></g>
+                <Txt x={m[0]} y={m[1] - 30} s={19} w={800}>Firewall / gateway</Txt>
+              </g>
+            )
+          })()}
         </g>
       )}
       {revO > 0 && (
@@ -602,6 +636,11 @@ function QosQueue({ A, P }) {
   const slotW = Q.w / 8
   // voice packets: stuck at the back of the queue (no QoS) or flowing through the priority lane
   const vT = (t * 0.6) % 1
+  // voice packets carry their DSCP mark from the word "expedited" on, and stay amber in the priority queue
+  const efOn = (b === 2 && A.on('ef')) || b > 2
+  // policing drops the extra instead of holding it: blocks fall from the queue into a bin
+  const binO = b === 3 ? A.p('police', 0.4) : 0
+  const bin = [Q.x + Q.w - 30, Q.y + Q.h + (P ? 52 : 50)]
   return (
     <g>
       {ln(L.ph, L.rt)}{ln(L.bk, L.rt, backupOn ? 0.55 : 0.25)}{ln([Q.x + Q.w, L.net[1]], L.net)}
@@ -618,19 +657,29 @@ function QosQueue({ A, P }) {
       {nB > 0 && <Txt x={Q.x + Q.w - (nB * slotW) / 2} y={Q.y + Q.h / 2 + 7} s={P ? 19 : 19} w={900}>Backup</Txt>}
       {/* voice */}
       {b <= 1 && !backupOn && <Pkt x={mix(Q.x + 20, Q.x + Q.w - 20, vT)} y={Q.y + Q.h / 2} t="📞" w={40} />}
-      {backupOn && jump < 1 && [0, 1].map(i => <g key={i} opacity={1 - jump}><Pkt x={Q.x + Q.w - (nB * slotW) - 24 - i * 44} y={Q.y + Q.h / 2} t="📞" w={40} />{clsO > 0 && <Txt x={Q.x + Q.w - (nB * slotW) - 24 - i * 44} y={Q.y - 10} s={P ? 19 : 19} w={900} o={clsO * (i === 0 ? 1 : 0)}>Voice</Txt>}</g>)}
+      {backupOn && jump < 1 && [0, 1].map(i => <g key={i} opacity={1 - jump}><Pkt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? 66 : 44)} y={Q.y + Q.h / 2} t={efOn ? '📞 EF' : '📞'} w={efOn ? 62 : 40} />{clsO > 0 && <Txt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? 66 : 44)} y={Q.y - 10} s={P ? 19 : 19} w={900} o={clsO * (i === 0 ? 1 : 0)}>Voice</Txt>}</g>)}
       {pqO > 0 && (
         <g opacity={pqO}>
           {ln(L.rt, [PQ.x, PQ.y + PQ.h / 2], 0.55, 3)}{ln([PQ.x + PQ.w, PQ.y + PQ.h / 2], L.net, 0.55, 3)}
           <rect x={PQ.x} y={PQ.y} width={PQ.w} height={PQ.h} rx="8" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2.5" />
           <Txt x={PQ.x + 8} y={PQ.y - 10} s={sz} w={800} anchor="start">Priority queue</Txt>
-          {jump > 0 && [0, 1, 2].map(i => { const p = A.reduced ? (i + 1) / 4 : (vT + i / 3) % 1; return <g key={i} opacity={jump}><Pkt x={mix(PQ.x + 22, PQ.x + PQ.w - 22, p)} y={PQ.y + PQ.h / 2} t="📞" w={40} c="var(--text-primary)" />{markO > 0 && <Txt x={mix(PQ.x, PQ.x + PQ.w, p)} y={PQ.y + PQ.h / 2 + 6} s={P ? 19 : 19} w={900}>{' '}</Txt>}</g> })}
+          {jump > 0 && [0, 1, 2].map(i => { const p = A.reduced ? (i + 1) / 4 : (vT + i / 3) % 1; return <g key={i} opacity={jump}><Pkt x={mix(PQ.x + 34, PQ.x + PQ.w - 34, p)} y={PQ.y + PQ.h / 2} t="📞 EF" w={62} />{markO > 0 && <Txt x={mix(PQ.x, PQ.x + PQ.w, p)} y={PQ.y + PQ.h / 2 + 6} s={P ? 19 : 19} w={900}>{' '}</Txt>}</g> })}
         </g>
       )}
       {b <= 2 && choppy > 0 && (
         <g opacity={choppy}>
           <path d={`M ${L.ph[0] + 46} ${L.ph[1] - 10} l 10 -14 l 8 22 l 8 -26 l 8 18 l 8 -8`} fill="none" stroke="var(--error)" strokeWidth="3" strokeLinejoin="round" />
           <Txt x={L.ph[0] + 46} y={L.ph[1] + 22} s={sz} w={800} anchor="start" fill="var(--error-text)">robotic</Txt>
+        </g>
+      )}
+      {binO > 0 && (
+        <g opacity={binO}>
+          {[0, 1].map(i => {
+            const f = A.reduced ? 1 : ((A.since('police') * 0.9 + i * 0.5) % 1)
+            return <rect key={i} x={bin[0] - 8} y={mix(Q.y + 10, bin[1] - 8, f)} width="16" height="14" rx="3" fill={tint('var(--accent-purple)', 55)} stroke="var(--accent-purple)" strokeWidth="1.5" opacity={1 - 0.6 * f} />
+          })}
+          <path d={`M ${bin[0] - 16} ${bin[1] - 6} L ${bin[0] + 16} ${bin[1] - 6} L ${bin[0] + 12} ${bin[1] + 20} L ${bin[0] - 12} ${bin[1] + 20} Z`} fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <Txt x={bin[0] - 26} y={bin[1] + 14} s={sz} w={700} anchor="end" fill="var(--text-secondary)">Dropped</Txt>
         </g>
       )}
       {(b === 0 || b === 1) && <Pill x={P ? 270 : 520} y={L.info} text="12:30 p.m." s={sz} o={b === 0 ? A.p('noon', 0.4) : 1} c="var(--text-primary)" />}

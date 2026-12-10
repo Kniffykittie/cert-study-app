@@ -159,8 +159,9 @@ export function BeatCard({ card, hrefFor, big }) {
         {card.type === 'term'
           ? <span style={{ display: 'block' }}><span style={{ color: 'var(--text-primary)', fontSize: '22px', fontWeight: 900 }}>{card.term}</span>{card.text && <span style={{ color: 'var(--text-secondary)', fontSize: '16px' }}> — {card.text}</span>}</span>
           : <span style={{ display: 'block', color: 'var(--text-primary)', fontSize: card.type === 'ask' || big ? '19px' : '16px', fontWeight: card.type === 'ask' ? 800 : 600, lineHeight: 1.4 }}>{card.text}</span>}
+        {/* a visible action, not just an arrow: reviewers missed that the card is a link */}
+        {href && <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 12px', borderRadius: '999px', border: `1px solid ${s.c}`, color: 'var(--text-primary)', fontSize: '14px', fontWeight: 800 }}>{card.type === 'lab' ? `Open ${String(card.label || 'the lab').split(':')[0]} ▸` : card.type === 'page' ? 'Read this page ▸' : 'Open ▸'}</span>}
       </span>
-      {href && <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 800 }}>→</span>}
     </>
   )
   const style = { display: 'flex', alignItems: 'center', gap: '12px', padding: big ? '16px 18px' : '10px 14px', borderRadius: '12px', border: `1px solid ${s.c}`, borderLeft: `5px solid ${s.c}`, backgroundColor: tint(s.c, 16), textDecoration: 'none', animation: 'lp-card 0.5s cubic-bezier(.2,.8,.2,1)' }
