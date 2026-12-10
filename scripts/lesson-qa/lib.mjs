@@ -35,14 +35,23 @@ export function cueTime(beat, spec, au) {
   const i = cueIndex(beat.say, spec)
   return i >= 0 ? au.w[i] : null
 }
+// A beat's word times: the recording when its hash matches the narration, else the player's own estimate (2.6 words a
+// second, as LessonPlayer's beatSeconds), so a lesson can be captured and checked BEFORE it is recorded (draft mode).
+export function beatTiming(L, sc, bi) {
+  const b = sc.beats[bi]
+  if (!b.say) return null
+  const a = L.audio?.beats?.heart?.[`${sc.id}-${bi}`]
+  if (a && a.h === textHash(b.say)) return { w: a.w, d: a.d, recorded: true }
+  const n = b.say.trim().split(/\s+/).length, d = Math.max(3, n / 2.6)
+  return { w: Array.from({ length: n }, (_, i) => (i * d) / n), d, recorded: false }
+}
 export const pinSeconds = b => b.hold || Math.max(3.5, Math.min(4.5, String(b.pin?.text || '').split(/\s+/).length / 3.5 + 1.2))
 
 // Capture schedule: for every beat, sample times just after each cue word and near the beat end.
 export function schedule(L) {
-  const audio = L.audio.beats.heart
   let t = 0; const shots = [], gaps = []
   L.scenes.forEach(sc => sc.beats.forEach((b, bi) => {
-    const c = b.say ? audio[`${sc.id}-${bi}`] : null
+    const c = beatTiming(L, sc, bi)
     const dur = b.say ? (c ? c.d : 3) : pinSeconds(b)
     const times = new Set()
     if (!b.say || !c) times.add(Math.min(1.2, dur / 2))
@@ -66,7 +75,6 @@ export function schedule(L) {
 
 // Every merged teacher mark with the absolute video time it finishes drawing and its beat's end.
 export function markList(L, sched) {
-  const A = L.audio.beats.heart
   const start = {}
   for (const s of sched.shots) start[`${s.scene}-${s.beat}`] ??= s.abs - s.at
   const keys = Object.keys(start).sort((a, b) => start[a] - start[b])
@@ -75,7 +83,7 @@ export function markList(L, sched) {
   for (const sc of L.scenes) sc.beats.forEach((b, bi) => {
     const key = `${sc.id}-${bi}`
     ;(b.marks || []).forEach((m, mi) => {
-      const t = cueTime(b, (b.cues || {})[m.cue], A[key])
+      const t = cueTime(b, (b.cues || {})[m.cue], beatTiming(L, sc, bi))
       if (t == null || start[key] == null) return
       const { p, ...d } = m
       out.push({ sc: sc.id, b: bi, mi, kind: m.kind, cue: m.cue, n: (b.marks || []).length, abs: start[key] + t + (m.delay || 0) + 0.75, end: endOf(key), d, p: p === null ? null : p ? { ...d, ...p } : d })

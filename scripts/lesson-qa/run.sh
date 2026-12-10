@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # One command for every automated video check. From the repo root:
-#   scripts/lesson-qa/run.sh <chapter> [part] [--no-build] [--only static|capture|marks|still] [--accept]
+#   scripts/lesson-qa/run.sh <chapter> [part] [--no-build] [--only static|capture|marks|still] [--accept] [--draft]
+# --draft = before recording: missing recordings are warnings and every timing is the player's estimate (2.6 words/s),
+# so the visuals can be captured, linted and fixed before any narration is recorded.
 #   e.g. scripts/lesson-qa/run.sh 1.3        scripts/lesson-qa/run.sh 1.1 2 --no-build
 # Runs: static checks + eslint on the lesson code → (build with the mock Supabase) → fresh `next start` on :3123 → capture lint + mark audit +
 # stillness scan in parallel → one report (PASS/FAIL) in $QA_OUT/<tag>/report.txt (default /tmp/lesson-qa).
 # Network+ only for now (CERT env to override). Needs the preinstalled Playwright + Chromium.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+# bash reads a script as it runs, so editing run.sh mid-run breaks the running check: run from a private copy
+if [[ -z ${QA_RUN_COPY:-} ]]; then c=$(mktemp /tmp/lesson-qa-run.XXXXXX.sh); cp "$0" "$c"; QA_RUN_COPY=1 QA_REPO="$(cd "$(dirname "$0")/../.." && pwd)" exec bash "$c" "$@"; fi
+cd "${QA_REPO:-$(dirname "$0")/../..}"
 CERT=${CERT:-network-plus}; CH=${1:?chapter, e.g. 1.3}; shift
 PART=1; if [[ ${1:-} =~ ^[0-9]+$ ]]; then PART=$1; shift; fi
-BUILD=1; ONLY=""; ACCEPT=""
-while [[ $# -gt 0 ]]; do case $1 in --no-build) BUILD=0;; --only) ONLY=$2; shift;; --accept) ACCEPT=--accept;; esac; shift; done
+BUILD=1; ONLY=""; ACCEPT=""; DRAFT=""
+while [[ $# -gt 0 ]]; do case $1 in --no-build) BUILD=0;; --only) ONLY=$2; shift;; --accept) ACCEPT=--accept;; --draft) DRAFT=--draft;; esac; shift; done
 QA=scripts/lesson-qa; NODE="node --no-warnings --import ./$QA/register.mjs"
 TAG="$CERT-${CH/./-}-p$PART"; OUT="${QA_OUT:-/tmp/lesson-qa}/$TAG"; mkdir -p "$OUT"
-echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" | tee "$OUT/static.log" | grep -v '^warn'
+echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" $DRAFT | tee "$OUT/static.log" | grep -v '^warn'
 grep -q '^PASS' "$OUT/static.log" || { echo "static checks failed: fix these first (no point capturing)"; exit 1; }
 echo "== lint (lesson player + animations)"
 npx eslint src/components/guide/LessonAnims.js src/components/guide/lessonAnims src/components/guide/LessonPlayer.js src/components/guide/LessonVisuals.js src/data/guides/lessons.js > "$OUT/lint.log" 2>&1 || { cat "$OUT/lint.log"; echo "lint failed"; exit 1; }

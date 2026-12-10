@@ -25,6 +25,10 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'modem') return <g {...st}><path d="M -18 0 Q -12 -11 -6 0 T 6 0 T 18 0" /></g>
   if (kind === 'vm') return <g><rect x="-18" y="-13" width="36" height="26" rx="4" fill="none" stroke={c} strokeWidth="2.5" strokeDasharray="5 4" /><Txt x={0} y={7} s={19} w={900}>VM</Txt></g>
   if (kind === 'ttl') return <Txt x={0} y={7} s={18} w={900} mono>TTL</Txt>
+  // chapter 1.3: internet gateway (an arched door), NAT gateway (many arrows merging into one), WAN optimizer (squeeze)
+  if (kind === 'door') return <g {...st}><path d="M -11 15 L -11 -4 A 11 11 0 0 1 11 -4 L 11 15" /><line x1="-17" y1="15" x2="17" y2="15" /><circle cx="5" cy="5" r="1.8" fill={c} stroke="none" /></g>
+  if (kind === 'nat') return <g {...st}><path d="M -19 -11 L -4 0 M -19 0 L -4 0 M -19 11 L -4 0 M -4 0 L 16 0 M 10 -6 L 16 0 L 10 6" /></g>
+  if (kind === 'compress') return <g {...st}><path d="M -19 -12 L -6 -4 L 6 -4 L 19 -12 M -19 12 L -6 4 L 6 4 L 19 12" /><line x1="-6" y1="0" x2="6" y2="0" /></g>
   return null
 }
 

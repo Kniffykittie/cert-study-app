@@ -154,7 +154,7 @@ function Txt({ x, y, s = 22, w = 700, fill = 'var(--text-primary)', anchor = 'mi
 
 // ---------- shared drawings ----------
 
-const DEV_HH = { pc: 28, switch: 20, hub: 20, router: 30, server: 34, cloud: 30 }
+const DEV_HH = { pc: 28, switch: 20, hub: 20, router: 30, server: 34, cloud: 30, db: 34 }
 function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, deadLed }) {
   if (type === 'pc') return (
     <g>
@@ -199,6 +199,14 @@ function DevShape({ type, stroke = 'var(--text-secondary)', t = 0, reduced, dead
           <circle cx="11" cy={dy + 5} r="2.2" fill="var(--success)" opacity={reduced ? 1 : 0.3 + 0.7 * Math.abs(Math.sin(t * (1.5 + i * 0.7)))} />
         </g>
       ))}
+    </g>
+  )
+  // database: a cylinder (Phase 222, chapter 1.3's booking database)
+  if (type === 'db') return (
+    <g>
+      <path d="M -26 -24 L -26 24 A 26 9 0 0 0 26 24 L 26 -24" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
+      <ellipse cx="0" cy="-24" rx="26" ry="9" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
+      <path d="M -26 -6 A 26 9 0 0 0 26 -6 M -26 10 A 26 9 0 0 0 26 10" fill="none" stroke={stroke} strokeWidth="2" opacity="0.6" />
     </g>
   )
   if (type === 'cloud') return <path d="M -40 24 Q -62 22 -56 2 Q -60 -22 -32 -20 Q -22 -40 2 -30 Q 24 -42 36 -18 Q 62 -14 56 8 Q 58 26 36 24 Z" fill="var(--surface)" stroke={stroke} strokeWidth="3" />
