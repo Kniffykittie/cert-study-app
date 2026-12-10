@@ -47,6 +47,8 @@ for n, sc in enumerate(order):
         ph.sort(key=lambda f: (int(re.search(r'-b(\d+)-', f).group(1)), float(re.search(r'-([\d.]+)\.png$', f).group(1))))
         sheet([(f, f.replace('phone-', '').replace('.png', 's')) for f in ph], 6, 0.5, os.path.join(out, f'phone-{n:02d}-{sc}.png'))
 open(os.path.join(out, 'frames.txt'), 'w').write('\n'.join(lines) + '\n')
-shutil.copy(transcript, os.path.join(out, 'transcript.txt'))
-shutil.copy(stats, os.path.join(out, 'stats.txt'))
+for src, name in ((transcript, 'transcript.txt'), (stats, 'stats.txt')):
+    dst = os.path.join(out, name)
+    if os.path.abspath(src) != os.path.abspath(dst):  # pack.sh writes them straight into the pack
+        shutil.copy(src, dst)
 print(out, len(order), 'scenes', len(man), 'desktop frames')
