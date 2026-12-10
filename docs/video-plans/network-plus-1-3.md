@@ -1,8 +1,9 @@
 # Network+ 1.3 Cloud Concepts and Connectivity Options — video plan
 
-Status: REVISED v2 — awaiting reviewer confirmation · Standard: docs/video-build-standard.md · v1 reviewed 2026-12-10 by
-the SME, master teacher, motion designer, blind beginner and phone learner (reviews: /tmp/lesson-review/plan-1-3/).
-v2 applies every MUST-FIX from all five reviews and most SHOULD-FIX items (see the Review log at the end).
+Status: APPROVED v3 — 2026-12-10 (SME, teacher, motion, blind beginner, phone learner; changes applied, no further round
+requested) · Standard: docs/video-build-standard.md · Round 1 reviews and round 2 confirmations:
+/tmp/lesson-review/plan-1-3/ (review-*.md, confirm-*.md). v2 applied every round-1 MUST-FIX; v3 applies every change the
+five confirmations requested (see the Review log at the end).
 
 ## Goals
 - Make all 17 official leaf bullets understood (objective 1.3): NFV; VPC; network security groups; network security
@@ -24,13 +25,14 @@ v2 applies every MUST-FIX from all five reviews and most SHOULD-FIX items (see t
     site-to-site IPsec R1 ↔ CloudGW; access list 150 picks 192.168.10.0/24 ↔ 10.20.2.0/24; tested Records → BookingDB.
 
 ## Length
-About **5,690 words of narration ≈ 37.9 minutes** at 150 words a minute (counted by script from the SAY lines; the 5
-exam pins are narrated, so they are inside the count), 119 beats. One video: under the ~40-minute ceiling, and the additions are all teaching (public vs
+About **5,720 words of narration** (counted by script from the SAY lines; the 5 exam pins are narrated, so they are
+inside the count), 119 beats. At the planning rate of 150 words a minute that is ≈ 38 minutes; the Heart voice actually
+runs at 170–180 words a minute (measured from the 1.1 and 1.2 recordings), so the **recording will be ≈ 32–34 minutes**. One video: under the ~40-minute ceiling, and the additions are all teaching (public vs
 private addresses, three spoken guesses with answers, the business-park picture, the bus/road picture, the reasons to
 choose private, the Lab 10 bridge). To stay under 38 minutes, v2 also cut repetition: availability zones (not on the
 objective or in the quiz), the duplicated "lists allow the wider one", "type carefully", a longer check-in, and
-shorter Lab 9 / Lab 10 heads-ups. The map narration does not speak a number ("a little over half an hour"); the
-part-map `minutes` is set from the recorded audio.
+shorter Lab 9 / Lab 10 heads-ups. The map narration speaks no duration at all ("one class, the longest so far"); the
+part-map `minutes` label is set from the recorded audio and fades in on «longest».
 
 Per-scene word counts and minutes are in the Scenes table (counted from the SAY lines below).
 
@@ -47,6 +49,8 @@ Per-scene word counts and minutes are in the Scenes table (counted from the SAY 
   198.51.100.x the labs use is .1–.30); the attacker packet drawn in sg-lists b11 comes from **198.51.100.200**
   (on screen only, never spoken).
 - Clinic LAN 192.168.10.0/24; R1 and the Records server on-prem.
+- No per-tunnel bandwidth figure is spoken or shown (v3, SME N1): "the provider caps each tunnel's bandwidth, far below
+  what a dedicated circuit can carry" stays true when AWS changes its quotas.
 - The VPN gateway has a fixed slot on the VPC's left edge (VpcMap, below); BOTH subnet route tables get
   "192.168.10.0/24 → VPN gateway". Lab 10 instead selects the tunnel's traffic with access list 150 and tunnels only the
   private subnet; connectivity b7 says so.
@@ -60,7 +64,9 @@ Per-scene word counts and minutes are in the Scenes table (counted from the SAY 
 4. ch-1-3.js page 2 PaaS sentence: "the platform runs, patches, and scales them" → "the platform runs your application on
    servers it patches and scales" (the customer still owns the application).
 5. ch-1-3-practice.js: no conflicting addresses (only 10.20.0.0/16 in Q7); no change.
-6. Lab 8's briefing says "the booking site is moving to the cloud"; the video says it "runs in the cloud, and this week
+6. Optional, same build: chapter page 8's "(about 1.25 Gbps for a standard tunnel in AWS)" may stay, but add "at the
+   time of writing" if the page is touched (the video no longer quotes the figure).
+7. Lab 8's briefing says "the booking site is moving to the cloud"; the video says it "runs in the cloud, and this week
    Dana is building its network there properly". Compatible; no lab change.
 
 ## Story
@@ -82,22 +88,22 @@ Per-scene word counts and minutes are in the Scenes table (counted from the SAY 
 |---|---|---|---|---|---|---|---|
 | 1 | open | Two problems for Dana | 168 | 1.1 | cloud-why | `cloud-rush` (new) | — |
 | 2 | title | The Cloud | 11 | 0.1 | — | `title-cloud` (new, small) | — |
-| 3 | map | The chapter map | 111 | 0.7 | — | `part-map` (reused; single-part changes) | — |
+| 3 | map | The chapter map | 104 | 0.7 | — | `part-map` (reused; single-part changes) | — |
 | 4 | plan | Class plan | 68 | 0.5 | — | `class-plan` intro (reused; `opens` in intro) | — |
 | 5 | cloud-why | What the cloud actually is | 237 | 1.6 | cloud-why | `cloud-what` (new) | — |
 | 6 | shared | Whose job is it? | 166 | 1.1 | cloud-why | `shared-resp` (new) | — |
-| 7 | service-models | IaaS, PaaS, SaaS | 488 | 3.3 | service-models | `resp-stack` (new) | exam pin |
+| 7 | service-models | IaaS, PaaS, SaaS | 490 | 3.3 | service-models | `resp-stack` (new) | exam pin |
 | 8 | deployment | Public, private, hybrid | 413 | 2.8 | deployment | `deploy-models` (new) | — |
 | 9 | nfv | Network functions as software | 296 | 2.0 | nfv | `nfv-boxes` (new) | — |
-| 10 | vpc | Your own network in someone else's cloud | 651 | 4.3 | vpc | `vpc-build` (new; VpcMap) | exam pin, Lab 8 |
-| 11 | gateways | Internet and NAT gateways | 648 | 4.3 | gateways | `nat-gw` (new; VpcMap) | Labs 8, 9 |
-| 12 | sg-lists | Security groups and lists | 752 | 5.0 | sg-lists | `sg-list` (new; VpcMap) | Labs 7, 9 |
-| 13 | connectivity | VPN or Direct Connect | 525 | 3.5 | connectivity | `vpn-dx` (new; VpcMap) | exam pin, Lab 10 |
-| 14 | scaling | Scalability and elasticity | 373 | 2.5 | scaling | `autoscale` (new; MiniChart) | exam pin |
+| 10 | vpc | Your own network in someone else's cloud | 670 | 4.5 | vpc | `vpc-build` (new; VpcMap) | exam pin, Lab 8 |
+| 11 | gateways | Internet and NAT gateways | 650 | 4.3 | gateways | `nat-gw` (new; VpcMap) | Labs 8, 9 |
+| 12 | sg-lists | Security groups and lists | 766 | 5.1 | sg-lists | `sg-list` (new; VpcMap) | Labs 7, 9 |
+| 13 | connectivity | VPN or Direct Connect | 516 | 3.4 | connectivity | `vpn-dx` (new; VpcMap) | exam pin, Lab 10 |
+| 14 | scaling | Scalability and elasticity | 384 | 2.6 | scaling | `autoscale` (new; MiniChart) | exam pin |
 | 15 | multitenancy | Sharing the building | 309 | 2.1 | multitenancy | `tenants` (new) | — |
 | 16 | final | A day in Brightwater's cloud | 291 | 1.9 | compare | `cloud-day` (new; VpcMap) | — |
 | 17 | homework | Homework | 181 | 1.2 | — | `class-plan` homework (reused) | — |
-| | | **total** | **≈ 5,690** | **≈ 37.9** | | | |
+| | | **total** | **≈ 5,720** | **≈ 38.1 at 150 wpm (≈ 32–34 recorded)** | | | |
 
 New components live in `src/components/guide/lessonAnims/np-1-3.js` and `np-1-3b.js` (split at the VpcMap scenes:
 np-1-3.js = open … nfv + scaling + multitenancy; np-1-3b.js = VpcMap + vpc … connectivity + final), reusing KIT
@@ -112,7 +118,8 @@ wrapText, camera) and np-1-2.js's `Appl`, `Glyph`, `Pkt`, `Lbl`, plus np-1-2b's 
   final `solved`.
 - **Colour rule:** red only for a real fault (something that should work and fails: a reply with no way back, the
   timed-out query, a failed server, an open remote-login port). A blocked attacker or a rule doing its job gets a
-  neutral grey ✕ (text-secondary) and a "blocked" tag, never red. Amber = "this changes / trap". No layer colours
+  neutral ✕ drawn in `--text-primary` (XBadge `tone: 'neutral'`, component change 10) with a "blocked" tag at full text
+  colour, never red and never faint grey (it must stay readable on a map dimmed to 40%). Amber = "this changes / trap". No layer colours
   anywhere in this chapter (nothing here is an OSI layer).
 - "Phone:" lines give the 540×675 layout (labels ≥ 19 units, full text colour for content). A beat without a Phone
   line uses the scene's phone set with the same events.
@@ -120,51 +127,79 @@ wrapText, camera) and np-1-2.js's `Appl`, `Glyph`, `Pkt`, `Lbl`, plus np-1-2b's 
   chip, a pulse).
 
 ### VpcMap — the one shared network drawing (vpc, gateways, sg-lists, connectivity, final)
-Fixed slots; scenes differ only in which slots are visible and in a `Comp.cam` camera move that starts at the previous
-scene's last view and eases to the new framing over 0.8 s on the scene's first cue (`visual.enter: 'cut'` is then
-honest, because the first frame equals the previous scene's last frame).
+Fixed slots (one merged table, below). Scenes differ only in which slots are visible, in overlays, and in one prop,
+`shift`, because the engine's camera cannot pan at zoom 1 (`camView` returns HOME for z ≤ 1):
+- `shift: { y, part: 'map' | 'vpc', cue }` translates either the whole map group (`'map'`) or only the VPC group
+  (`'vpc'`) by `y` units, eased with `A.p(cue, 0.8, 0, easeInOut)`. Each scene starts at the previous VpcMap scene's
+  shift and eases to its own on its first cue. Phone only: sg-lists `{ y: -160, part: 'map' }`; connectivity and final
+  `{ y: +140, part: 'vpc' }` (the clinic inset and the internet cloud stay put). Desktop never shifts.
+- Panels, bands and cards that must not move (sg-lists' lower rule panel, the phone bottom band, the desktop free-area
+  cards) are drawn OUTSIDE the shifted group, in the scene root or `Comp.hud`.
+- `Comp.cam` is used only for real zooms (none are planned in these scenes).
+- Transitions: vpc → gateways is a true `enter: 'cut'` (vpc b9 fades its overlays so its last frame IS the gateways
+  set). gateways → sg-lists and sg-lists → connectivity use the default **dissolve** (stated explicitly in each
+  visual): the map geometry and shift are identical across the boundary, so only the overlays cross-fade, no double
+  image. final follows multitenancy, so it dissolves too.
 
 | Slot | Desktop 960×540 | Phone 540×675 |
 |---|---|---|
-| Clinic (R1, Records, "Clinic 192.168.10.0/24") | x 30–210; R1 (120,300); Records (120,400); label (120,250) | inset x 20–200, y 50–170; R1 (65,110), Records (155,110); visible only with the VPN |
-| Internet cloud (+ "Update server / 198.51.100.10" inside) | centred (330,200), x 220–440, y 130–270 | x 290–500, y 45–165; update server (420,105) |
+| Clinic (R1, Records, "Clinic 192.168.10.0/24") | x 30–210; R1 (120,300); Records (120,400); label (120,250) | inset x 20–200, y 45–160; **Records (65,100), R1 (155,100)** (R1 next to the internet); visible only with the VPN |
+| Internet cloud (+ "Update server / 198.51.100.10" inside) | centred (330,200), x 220–440, y 130–270 | x 290–500, y 45–165; update server (420,100) |
 | Customer / attacker entry point | (90,110) / (90,190), only when the clinic is hidden | (80,90) / (80,150), only when the clinic is hidden |
-| VPC box + label "VPC 10.20.0.0/16" | x 460–930, y 70–500; label (480,92) | x 20–520, y 200–470; label (36,222) |
-| Internet gateway (IGW, door glyph) | VPC left edge (460,175) | VPC top edge (410,200) |
-| VPN gateway (VGW, lock glyph), fixed slot | VPC left edge (460,385) | VPC top edge (170,200) |
-| Public subnet | x 490–910, y 110–260 | x 36–504, y 235–335 |
-| Load balancer (Appl 'fork') | (560,185) | (90,285) |
-| Web stack (two, front labelled "Booking web / 10.20.1.10") | (690,185) | (230,285) |
-| NAT gateway slot (new glyph 'nat') | (845,185) | (410,285) |
-| Private subnet | x 490–910, y 300–480 | x 36–504, y 355–460 |
-| Booking DB (DevShape 'db', "Booking DB / 10.20.2.10") | (700,390) | (410,410), straight under NAT and IGW |
-| Security list gate (on the private subnet's top border) | (700,300) | (300,355) |
-| Security group door (badge reader on the DB) | (760,390) | (460,410) |
-| Free area (tables, notes, route rows) | x 30–440, y 290–520 when the clinic is hidden | bottom band y 485–660 |
+| VPC box | x 460–930, y 70–500 | x 20–520, y 190–480 |
+| VPC label "VPC 10.20.0.0/16" (one line) | (480,92) | centred (290,212), between the two edge glyphs |
+| Internet gateway (IGW, Glyph 'door') | VPC left edge (460,160); label "Internet gateway" right-aligned at x 445, y 112 (in the gap above the cloud, left of the VPC label) | VPC top edge (410,190), glyph ±14; label two lines "Internet" / "gateway" left-aligned at x 428, baselines 186 / 206 |
+| VPN gateway (VGW, Glyph 'lock'), fixed slot | VPC left edge (460,400); label "VPN gateway" right-aligned at x 420, y 382, with a 20-unit leader line (sits between the tunnel and the DX line; lint with both drawn) | VPC top edge (170,190), glyph ±14; label two lines "VPN" / "gateway" right-aligned at x 152, baselines 186 / 206 |
+| Public subnet + title | x 490–910, y 105–268; title one line "Public subnet · 10.20.1.0/24" at (505,128) | x 36–504, y 222–340; title one line "Public subnet · 10.20.1.0/24" at (52,244) (ends x ≈ 340, left of the NAT) |
+| Load balancer (Appl 'fork') | (555,178), scale 0.8; label "Load / balancer", baselines 228 / 250 | (110,282), scale 0.65; one-line label "Load balancer" at baseline 327 (x 40–180) |
+| Web stack (two; front one labelled) | (700,178), 0.8; label "Booking web / 10.20.1.10", baselines 228 / 250 | (250,282); one-line "Booking web" at baseline 327 (x 188–312); address tag "10.20.1.10" to its right at x 280–390, y 287 |
+| NAT gateway slot (Glyph 'nat') | (850,178), 0.8; label "NAT / gateway", baselines 228 / 250 | (420,282); one-line "NAT gateway" at baseline 327 (x 358–482) |
+| Private subnet + title | x 490–910, y 300–485; title "Private subnet · 10.20.2.0/24" at the BOTTOM-left (505,472) | x 36–504, y 352–470; title one line at (52,374) |
+| Booking DB (DevShape 'db') | (700,368), 0.8; label "Booking DB / 10.20.2.10", baselines 417 / 439 | (420,412); name "Booking DB" at baseline 457; address tag "10.20.2.10" to its LEFT at x 290–398, y 417 |
+| Security list gate (private subnet's top border) | (700,300), drawn small (±14) | (300,352) |
+| Security group door (badge reader on the DB) | (765,368) | (470,412) |
+| gateways b7 extra servers (no labels) | (575,368), (845,368) | (150,412), (230,412) |
+| Free area / bottom band | x 40–430, y 290–520 when the clinic is hidden: a "packet card" at y 290–330 (mono 20) linked to the moving packet by a thin leader, tables at y 350–500 | bottom band y 490–660 (170 units), outside the shifted group |
 
-Phone device scale 0.65, two-line labels at 19 units. Long packet chips are clamped to x ∈ [24 + w/2, 516 − w/2] and
-on phone are two lines ("From" / "203.0.113.9:61001") anchored with their right edge at x 390, left of the vertical
-NAT path.
+Packets: on desktop a travelling packet is a small dot; whenever it pauses at a device, its chip appears as the
+**packet card** in the free area (linked by a leader line) and re-types there, so no ~280-unit chip ever sits at the
+NAT slot (x 850) or over the subnet labels. In sg-lists (where the list card owns x 24–452) desktop chips ride to the
+RIGHT of the web → gate → DB path in short form (":51544 → :5432", ≈ 170 wide, x 715–890). On phone chips are two lines
+("From" / "203.0.113.9:61001") with their right edge at x 390, left of the vertical DB → NAT → IGW path (x 410–420),
+clamped to x ∈ [24 + w/2, 516 − w/2].
+
+After the phone shifts: sg-lists puts the subnets at y 62–310; connectivity / final put the VPC at y 330–620, leaving
+a middle band y 170–325 between the clinic inset / cloud and the VPC (its IGW / VGW labels move with the VPC group).
+
+How the two reviewers' coordinates were merged (round 2): desktop is the motion designer's table (the phone reviewer
+proposed no desktop numbers). Phone takes the phone reviewer's vertical budget (subnets 222–340 / 352–470, one-line
+device names, address tags beside the devices, DB name at 457, bottom band 490–660, extra servers at x 150 / 230) and
+the motion designer's label placements for the VPC label and the IGW / VGW labels (centred VPC label; edge-glyph labels
+beside the glyphs), because the phone reviewer's VPC label at (36,208) would sit under the VGW glyph at x 170 (motion
+finding 6). The VPC top moves from 185 to 190 so the two-line edge labels clear the cloud (bottom 165) and the clinic
+inset (bottom 160). The clinic inset swaps R1 and Records (phone N5).
 
 ---
 
 ### 1 · open — Two problems for Dana (`cloud-rush`, new)
 
-Set from frame 1: an empty chart frame (desktop plot x 60–620, y 130–440; phone y 70–300) with a faint baseline. Right
-side (desktop x 660–920) empty.
-Phone set: chart frame full width at the top (y 70–300); the lower half (y 320–640) is where problem 2 will draw.
+Set from frame 1: an empty chart frame (desktop plot x 60–620, y 130–440) with a faint baseline.
+Phone set: in b0–b1 the chart uses the full height (frame y 90–520, plot x 110–516; 52 bars ≈ 7.5 units each, month
+initials fit); the left gutter x 24–100 is where b1's server and room sit, at peak height, so the capacity line starts at
+the server. On «second» (b2) the chart (with the server) shrinks up to y 60–250 and problem 2 fills y 290–640.
 
 b0 SAY: "Let me start with two problems Dana has to solve this week. The first one is a calendar problem. Every spring, vaccination season hits, and bookings on the clinic's website triple. For six weeks, the phones and the website are slammed. Then it calms right back down."
-- SHOW: «two» two slim headers appear, "Problem 1" above the chart and "Problem 2" (greyed) above the right panel;
+- SHOW: «two» two slim headers appear, "Problem 1" above the chart and "Problem 2" (greyed) above a dashed grey panel
+  outline at the right (desktop x 660–920) holding a large faint "?" (so the right third reads "coming next", not empty);
   «calendar» the Jan–Dec axis ticks in left to right (1 s) while 52 low weekly bars rise to their normal height;
   «spring» six March–April bars grow to three times the others (1 s); «triple» a "×3" pill lands on the tallest;
   «six» a bracket "6 weeks" under those bars; «calms» the bars after them settle (small bounce).
-- Phone: headers stacked ("Problem 1" over the chart, "Problem 2" over the empty lower half); month initials
+- Phone: only "Problem 1" shows (the "Problem 2" header arrives with its panel on b2's "second"); month initials
   "J F M A M J J A S O N D" at 19 units.
 
 b1 SAY: "If the booking site ran on a server in the back office, that server would have to be big enough for the busiest week of the year. Which means for the other forty-six weeks, it would mostly sit there idle. Paid for, powered on, and bored."
-- SHOW: «server» a rack server icon appears above the chart's top-left; «office» a small back-office room outline draws
-  around it; «busiest» a dashed capacity line draws left →
+- SHOW: «server» a rack server icon appears above the chart's top-left (phone: in the left gutter at peak height);
+  «office» a small back-office room outline draws around it; «busiest» a dashed capacity line draws left →
   right across the whole year at peak height (1 s); «year» a "peak" label at its right end; «forty-six» the gap between
   the low bars and the line fills with a hatched band, label "idle: 46 weeks" inside the band; «paid» a small $ meter
   ticks; «powered» the server's power LED blinks; «bored» "zzz" floats off the server.
@@ -173,7 +208,7 @@ b2 SAY: "The second problem is a security problem. The booking database holds ev
 - SHOW: «second» "Problem 2" ungreys and the chart shrinks a little (desktop x 40–560); «database» a database icon with
   a lock appears in the right panel; «phone» two chips under it, "phone numbers" and "pet records"; «updates» an OUT
   arrow starts drawing from the database to a small cloud "Updates"; «two→am» a moon + "2:00 a.m." pill; «nobody» an
-  IN arrow from the internet toward the database stops at a wall, grey ✕ + "no way in" (neutral: the rule working);
+  IN arrow from the internet toward the database stops at a wall, neutral ✕ + "no way in" (neutral: the rule working);
   «out» the pill "Out, but never in" types under the database.
 - Phone: the chart shrinks UP to y 60–250; the security panel fills y 290–640 (database centre, chips under it, the
   OUT arrow up-right to "Updates", the IN arrow from the left to the wall, the pill at the bottom).
@@ -199,8 +234,9 @@ recording>, items: ['What the cloud really is', 'IaaS, PaaS, and SaaS', 'Public,
 'Scaling and elasticity', 'Multitenancy'] }], current: 0, previewCue: 'preview', minutesCue: 'mins', itemCues: ['i1' … 'i10'].
 Card header "Today's class" (single part).
 
-b0 SAY: "Here's the map for today: one class, a little over half an hour, and the longest so far, because the cloud brings a lot of new vocabulary, and I want you to really understand each piece."
-- SHOW: «map→here» card + "You are here"; «half→mins» "about N min" fades in (part-map `minutesCue`);
+b0 SAY: "Here's the map for today: one class, the longest so far, because the cloud brings a lot of new vocabulary, and I want you to really understand each piece."
+- SHOW: «map→here» card + "You are here"; «longest→mins» "about N min" (the recorded figure) fades in (part-map
+  `minutesCue`);
   «lot→preview~5s» the ten items fade in at 35% one by one, 0.5 s apart (5 s in all), a preview of how much is
   coming.
 - Phone: card y 104–580 (single-part height), items one column at 34-unit spacing.
@@ -217,10 +253,11 @@ b0 SAY: "And here's how this chapter works, same as always. This video is today'
 - SHOW: «video→today» today's video row highlighted; «eleven→p» pages row.
 
 b1 SAY: "Then three labs in Packet Tracer, in order, each one opening the file the last one saved: Lab eight, A VPC of Our Own. Lab nine, The NAT Gateway. And Lab ten, A Private Line to the Cloud. Then the chapter quiz to finish."
-- SHOW: «eight→l8», «nine→l9», «ten→l10», «quiz» rows appear; each lab row shows "~45 min · opens
-  brightwater-1-2-firewall.pkt" etc. on the right (desktop). The pages row's moving progress bar runs until «eight».
-- Phone: lab rows are two lines: "opens brightwater-1-2-firewall.pkt" / "~45 min · Public and Private Subnets"
-  (same as the homework rows). The pages row's bar (9 s) covers the run from "eleven" to "eight".
+- SHOW: «three» three empty dashed lab-row outlines appear; «order» they get small numbers 1–3; «saved» small chain arrows link them (each lab opens the
+  last one's file); then «eight→l8», «nine→l9», «ten→l10» fill the rows and «quiz» adds the quiz row; each lab row shows
+  "~45 min · opens brightwater-1-2-firewall.pkt" etc. on the right (desktop).
+- Phone: lab rows are two lines, purpose first: "~45 min · Public and Private Subnets" / "opens
+  brightwater-1-2-firewall.pkt" (same as the homework rows); intro rows are 80 tall on phone (6 × 80 = 480 ≤ 522).
 
 ### 5 · cloud-why — What the cloud actually is (`cloud-what`, new)
 
@@ -306,8 +343,9 @@ Provider cells = grey with a light hatch.
 Phone set: short row labels in a 156-unit column x 24–180 ("Facilities", "Virtualization", "OS + runtime",
 "Application", "Data + access", 19 units); four 84-unit columns x 180–516 with headings "On-prem · IaaS · PaaS · SaaS";
 NO words in the cells (You = purple-tint fill, Provider = grey hatch) and a legend at the top ("▮ You   ▨ Provider");
-rows 5 × 58 from y 150. Example tags, chips and small definitions appear one at a time in a single full-width caption
-band (y 520–620), each replacing the one before.
+rows 5 × 58 from y 150. The legend stays on screen for the whole scene. Example tags, chips, small definitions and every
+other text wider than a column ("provider stops here", "Brightwater: IaaS", the NaaS chip) appear one at a time in a
+single full-width caption band (y 520–620), each replacing the one before.
 
 b0 SAY: "Running any application takes a stack of layers. At the bottom, the building, the servers, the storage and the network. On top of that, virtualization: software called a hypervisor splits each server into virtual machines. Then the operating system and the runtime, the engine the app's code runs on, like Java or Python. Then the application. And on top, your data and who's allowed to see it."
 - SHOW: rows draw bottom-up, each on its word: «building», «virtualization», «operating», «application#2→app», «data»;
@@ -320,7 +358,8 @@ b1 SAY: "On-premises, every layer is yours. You buy it, you run it, you patch it
 
 b2 SAY: "Now the first model: IaaS, infrastructure as a service. The provider gives you raw building blocks: virtual machines, storage and networks. Everything from the operating system up is still yours to install and patch. Most control, most work."
 - SHOW: «IaaS» heading "IaaS"; «provider→prov2» the bottom two cells "Provider"; «everything» the top three "You";
-  «control» the amber step settles between virtualization and OS, text "provider stops here".
+  «control» the amber step settles between virtualization and OS, text "provider stops here" (phone: in the caption
+  band).
 
 b3 SAY: "PaaS, platform as a service. The provider also runs the operating system and the runtime. You bring the application and your data. The platform runs your app on servers it patches itself, and can add capacity when it's busy. A managed database service is a good example: you create the tables, but you never log in to the server underneath."
 - SHOW: «PaaS» heading; «also» three Provider cells; «bring» two You cells; «patches» the PaaS step sits one row higher
@@ -335,26 +374,28 @@ b5 SAY: "Notice the top row. In every single column, it says you. Your data and 
 - SHOW: «top» one long rounded ring across the four top-row You cells; «single» the four cells pulse in turn; «always»
   a pill "Always yours" at the row's right (phone: in the caption band); «trap» an amber "exam trap" tag.
 
-b6 SAY: "Let me make it concrete with one booking site, built three ways. With IaaS, Dana rents a virtual machine and installs Linux, a web server and a database herself, and patches all three every month. With PaaS, she uploads the site's code and stores bookings in a managed database: the provider patches the operating systems. With SaaS, she just subscribes to ready-made veterinary booking software, sets the opening hours, and manages the staff logins."
-- SHOW: «site» a small booking-site icon with "×3" appears above the chip band; «Dana» a Dana icon at the IaaS
-  column's foot; the chips type in parts under their columns: «installs» "Installs OS, / web, DB", «month» "+ patches monthly";
-  «uploads» "Uploads code", «managed» "+ managed DB"; «subscribes» "Subscribes", «hours» "Sets hours", «logins»
-  "+ staff logins".
-- Phone: one chip line at a time in the caption band; the column it belongs to gets a thin outline while it shows.
-
-b7 SAY: "So which one does Dana actually pick for Brightwater? She wants full control, so she rents virtual machines and patches their operating systems herself, including the database server's updates at two in the morning. Which model is that? Think about where the line falls."
-- SHOW: «pick» the b6 chips fade to 25% (so the answer isn't already on screen); «rents» a "Dana?" tag hovers over the
-  four headings; «herself» a wrench joins the tag; «two» a small moon lands on the OS row; «line» the staircase steps blink once.
+b6 SAY: "So which one does Dana actually pick for Brightwater? She wants full control, so she rents virtual machines and patches their operating systems herself, including the database server's updates at two in the morning. Which model is that? Think about where the line falls."
+- SHOW: «pick» a "Dana?" tag hovers over the four headings; «rents» a small VM icon joins it; «herself» a wrench joins the tag; «two» a small moon lands
+  on the OS row; «line» the staircase steps blink once. (Played straight after b5, before the worked example, so nothing
+  on screen or in the narration has answered it yet.)
 - (Spoken guess G1. The answer is the next beat.)
 
-b8 SAY: "The operating system is hers, so it's IaaS. That's the design we'll build for the rest of today's class."
-- SHOW: «hers» a ✓ on the IaaS heading with a chime; «build» a tag "Brightwater: IaaS" settles under the IaaS column.
+b7 SAY: "The operating system is hers, so it's IaaS. That's the design we'll build for the rest of today's class."
+- SHOW: «hers» a ✓ on the IaaS heading with a chime; «build» a tag "Brightwater: IaaS" settles under the IaaS column
+  (phone: in the caption band, then a small ✓ stays on the IaaS heading).
+
+b8 SAY: "Now let me make it concrete: one booking site, built three ways. With IaaS, Dana's pick, she rents a virtual machine and installs Linux, a web server and a database herself, and patches all three every month. With PaaS, she uploads the site's code and stores bookings in a managed database: the provider patches the operating systems. With SaaS, she just subscribes to ready-made veterinary booking software, sets the opening hours, and manages the staff logins."
+- SHOW: «concrete» the chip band under the grid outlines; «site» a small booking-site icon with "×3" appears above it; «Dana's» a Dana icon at the IaaS
+  column's foot, beside the "Brightwater: IaaS" tag; the chips type in parts under their columns: «installs»
+  "Installs OS, / web, DB", «month» "+ patches monthly"; «uploads» "Uploads code", «managed» "+ managed DB";
+  «subscribes» "Subscribes", «hours» "Sets hours", «logins» "+ staff logins".
+- Phone: one chip line at a time in the caption band; the column it belongs to gets a thin outline while it shows.
 
 b9 SAY: "To remember it: infrastructure, platform, software. As you go from I, to P, to S, you hand over more of the stack. Less control, but less work. On the job, this decides who patches what. When a new operating-system flaw is announced, an IaaS customer patches it that night; a PaaS or SaaS customer waits for the provider. Outside the objective list, you may also hear NaaS, network as a service: the same idea, applied to things like firewalls."
 - SHOW: «remember» an arrow along the headings "I → P → S"; the headings glow in turn on «infrastructure», «platform»,
   «software»; «hand» the staircase steps light I → P → S; «less» "more control" under I and "less work" under S;
   «job» a tag "Who patches?"; «flaw» an amber badge "new OS flaw!" pops above the grid; «night» a moon + wrench on the IaaS OS cell; «waits» an hourglass on the PaaS and SaaS
-  headings; «NaaS» a grey chip "NaaS: network as a service (not on the objective)".
+  headings; «NaaS» a grey chip "NaaS: network as a service (not on the objective)" (phone: two lines in the caption band).
 - Phone: the arrow runs along the headings; "more control" / "less work" under the end headings.
 
 b10 PIN exam SAY: "On the exam: most control over the operating system means IaaS. Developers just deploying code means PaaS. Least management, a ready-made app in the browser, means SaaS."
@@ -369,6 +410,7 @@ crossfade on «public», «private», «hybrid».
 b0 SAY: "Service models answer: how much do I rent? Deployment models answer a different question: whose cloud is it, and who else is using it?"
 - SHOW: «rent» a small label "Service models: how much do I rent?" types; «deployment» it slides up and dims (not
   crossed out); «whose» "Deployment models: whose cloud is it? Who else uses it?" types under it.
+- Phone: the two heading lines use y 40–125 and fade on b1's "public", before the panel tabs (y 102–150) appear.
 
 b1 SAY: "A public cloud is run by a provider and shared by many customers over the internet. Each customer's things are kept separate, but they sit on the same pool of hardware. Huge scale, and you pay only for what you use."
 - SHOW: «public» panel 1 "Public"; «many» one big building fills with tenant badges (A, B, Brightwater, C);
@@ -391,7 +433,8 @@ b4 SAY: "Think of it like a place to stay. Public cloud is a hotel: anyone can b
   books", «maintained» "maintained for you", «night» "pay per night"; «house» house icon, «yours» "all yours",
   «every» "pay for every room"; «owning#2→own2» a house icon starts in panel 3; «holidays» a hotel joins it; «dinner» a dotted walking path between them labelled
   "the link".
-- Phone: the current panel's icon sits at its top-right with its captions stacked under it.
+- Phone: the «stay» caption goes on the tab row; the panels switch again in this beat on «hotel» (Public), «house»
+  (Private) and «owning#2→own2» (Hybrid), each showing its icon at the top-right with its captions stacked under it.
 
 b5 SAY: "Brightwater is going hybrid. The booking website runs in a public cloud, where customers can reach it from anywhere and it can grow in the spring. Patient records stay in the clinic, on-prem. And a secure link joins the two, so the booking system can check a pet's vaccinations in the records. Public cloud plus on-prem, connected: that makes Brightwater a hybrid cloud."
 - SHOW: the three panels slide away; a Brightwater picture in the SAME orientation as VpcMap: the clinic (R1 + Records)
@@ -459,10 +502,14 @@ b5 SAY: "This is also why cloud networking feels instant. When you create a gate
 
 Set: a large outline "Provider's public cloud" spanning the frame, with faint other-tenant blocks. The VPC is built
 directly at its VpcMap slot (desktop x 460–930; phone x 20–520, y 200–470), so nothing has to slide into place later;
-the left area (desktop x 30–440) / bottom band (phone y 485–660) is a **workbench** for the ruler, the checklist, the
-route tables and the conditions.
-Phone set: the provider outline and tenant blocks as a band at y 60–190; title "Virtual private cloud (VPC)" at y 95
-with "Azure: VNet" as a small pill on the line below; device labels on two lines.
+the left area (desktop x 30–440) / bottom band (phone y 490–660) is a **workbench**. Desktop workbench rows (they must
+not collide with the internet cloud's slot, x 220–440, y 130–270, which b2b uses): checklist strip y 70–110; ruler
+y 300–360; range + count y 380–440. On b5 «table» the ruler and range fade and the two route tables use y 120–400 (the
+cloud has gone by then); b7's three conditions use y 410–512. The checklist strip stays until b8 «where».
+Phone set: the provider outline and tenant blocks as a band at y 150–185; a two-line title "Virtual private cloud" /
+"(VPC)" at x 24, y 72 / 98 (≤ 240 wide) with the "Azure: VNet" pill at (24,128); title and pill fade on b2 «range», when
+the VPC label takes over, so the internet cloud's slot (x 290–500, y 45–165) is free for b2b. Phone workbench: one-row
+checklist strip "1 Range · 2 Subnets · 3 Routes · 4 Rules" (≈ 380 units) at its top, the ruler block under it.
 
 b0 SAY: "Now let's build. Brightwater's booking servers will sit on hardware shared with thousands of other customers. So how does Dana give them their own network, with her own addresses and her own rules, that nobody else can see? With a virtual private cloud: a VPC. Microsoft calls it a VNet."
 - SHOW: «thousands» the tenant blocks pulse; «own» an empty fenced outline draws at the VPC slot; «addresses» a faint
@@ -474,7 +521,7 @@ b1 SAY: "A VPC is a private, isolated network that you define inside the provide
   "!" beside the title; «not» an amber pill "VPC ≠ private cloud"; «shared» the tenant blocks flash
   under the fence; «software» the fence becomes a dashed "software wall".
 
-b1b SAY: "Think of a business park. The provider owns the land; you lease a fenced plot and lay out your own roads. The VPC is your plot, subnets are areas inside it, and route tables are the road signs. Where it breaks: a real fence is visible. A VPC's walls are software, and one wrong route or rule can quietly open a door."
+b1b SAY: "Think of a business park. The provider owns the land; you lease a fenced plot and lay out your own roads. The VPC is your plot, the areas inside it will be your subnets, and the road signs will be your route tables. Where it breaks: a real fence is visible. A VPC's walls are software, and one wrong route or rule can quietly open a door."
 - SHOW: «park» the provider outline gets a "business park" tag; «plot» a small "your plot" sign on the fence; «roads»
   faint road lines inside; «areas» two dashed area outlines ghost in (the future subnets); «signs» an arrow sign icon
   at the boundary between them; «breaks» a "Where it breaks" tag; «visible» a small solid fence icon "real fence"; «walls» the VPC's dashed
@@ -487,15 +534,17 @@ b2 SAY: "Dana makes four decisions. First, an address range for the whole VPC: t
   «address#2→ruler» a four-box ruler `10 . 20 . x . x` draws, unlocked; «fixed» a caption "/n = how much is fixed"; «fixes» the
   first two boxes lock (shaded); «runs» "10.20.0.0" types; «way» "– 10.20.255.255" types; «sixty-five» "65,536
   addresses"; «memorize» that number dims with a "no need to memorize" tag; «big» a tag "/16 = the big range".
-- Phone: the ruler is four 70-unit boxes in the workbench, the range and count under it.
+- Phone: the strip at the workbench top, the ruler (four 70-unit boxes) under it, the range and count under that
+  (32 + 70 + 24 + 24 = 150 of 170 units).
 
 b2b SAY: "Notice what kind of addresses these are. Ten dot anything is a private range. It's meant for inside networks, and routers on the internet won't carry it. To be reached from the internet, a machine needs a public address, one that's unique in the whole world. Chapter one point seven lists the private ranges. For today, remember: ten dot twenty is private."
 - SHOW: «Notice» the VPC label glows; «anything» a "10.x.x.x" tag; «private» it becomes "private: inside networks
   only", attached to the VPC label; «carry» an internet cloud draws in
-  its VpcMap slot and a "10.20.x.x" packet bounces off its edge (grey ✕: the rule working); «public» a globe chip
+  its VpcMap slot and a "10.20.x.x" packet bounces off its edge (neutral ✕: the rule working); «public» a globe chip
   "public = unique worldwide" beside the internet cloud; «seven» a chip "private ranges + /n: chapter 1.7"; «remember»
   a pill "10.20 = private" on the VPC label.
-- Phone: the private tag under the VPC label; the internet cloud and globe chip in the band above the VPC.
+- Phone: the private tag goes in the workbench (the public subnet box would cover it under the VPC label in b3); the
+  internet cloud draws at its slot (the title has gone) and the globe chip sits beside it.
 
 b3 SAY: "Second, split it into subnets. A public subnet, ten dot twenty dot one dot zero slash twenty-four. Slash twenty-four fixes three numbers, so that's two hundred and fifty-six addresses. And a private subnet, ten dot twenty dot two dot zero slash twenty-four."
 - SHOW: the internet cloud fades (it returns in b8); «second» checklist chip 1 ✓, chip 2 highlights; «public→pub3» the
@@ -506,16 +555,16 @@ b3 SAY: "Second, split it into subnets. A public subnet, ten dot twenty dot one 
 
 b4 SAY: "Third decision: route tables. Fourth: security rules. We'll do the route tables right now, because they're the whole secret."
 - SHOW: «third» checklist chip 2 ✓, chip 3 highlights; «fourth» chip 4 outlines; «secret» chip 3 pulses.
-- Phone: the checklist is a 2×2 chip grid in the workbench.
+- Phone: the one-row checklist strip (no 2×2 grid); it fades on b5's "table".
 
 b5 SAY: "Every subnet has a route table. Each line reads: traffic for this destination goes to this target. Here's the public subnet's table. Line one: ten dot twenty dot zero dot zero slash sixteen goes to local. Anything inside the VPC stays inside the VPC. That line always exists. Line two: zero dot zero dot zero dot zero slash zero, which means anything else, goes to the internet gateway, the VPC's door to the internet."
 - SHOW: «table» an empty table frame "Public route table" in the workbench, tinted like the public subnet;
   «destination» header "Destination → Target"; «one» row 1 starts, «ten» "10.20.0.0/16" types, «local» "local";
   «stays» a dot packet bounces inside the public subnet and back off the VPC edge; «always» a pin icon on row 1;
-  «two» row 2 starts, «zero» "0.0.0.0/0" types; «else» a small tag "= anything else"; «gateway» "→ Internet gateway" and
+  «two» row 2 starts, «zero#3» "0.0.0.0/0" types; «else» a small tag "= anything else"; «gateway» "→ Internet gateway" and
   the IGW door draws in its slot on the VPC edge; «door» the door opens and closes once.
-- Phone: both tables will stack in the workbench (4 rows of "0.0.0.0/0 → Internet gateway" ≈ 310 units fit); the IGW
-  on the VPC top edge.
+- Phone: both tables stack in the workbench under one shared header (24 + 2 × (24 + 2 × 24) = 168 of 170 units); the
+  IGW on the VPC top edge.
 
 b6 SAY: "Now the private subnet's table. Line one, exactly the same: local. Line two: anything else goes to the NAT gateway, a second kind of door, one that only lets traffic out. More on it in the next scene. And that's it: that one line is the only difference between a public subnet and a private one."
 - SHOW: «private→ptab» the "Private route table" frame under the public one; «same» row 1 (10.20.0.0/16 → local);
@@ -524,7 +573,7 @@ b6 SAY: "Now the private subnet's table. Line one, exactly the same: local. Line
   pulse together with "≠"; «difference» an amber ≠ outline on the two row-2 TARGET cells only (the destinations are
   identical).
 
-b7 SAY: "This is the part people mix up. A public subnet isn't a setting on the server. It's the subnet's route. A server is reachable from the internet only if its subnet routes to the internet gateway, it has a public address, and the security rules allow it."
+b7 SAY: "This is the part people mix up. Being public isn't a setting on the server. It comes from the subnet's route. A server is reachable from the internet only if its subnet routes to the internet gateway, it has a public address, and the security rules allow it."
 - SHOW: «mix» an amber "mix-up" tag; «server» a ghost server outline in the public subnet with a crossed-out toggle "Public: ON" (amber); «route»
   the public table's row 2 flashes; the three conditions type in the workbench: «routes» "Route to the internet
   gateway ✓", «address» "A public address ✓", «allow» "Rules allow it ✓".
@@ -536,10 +585,10 @@ b8 SAY: "So where does everything go? The load balancer and the booking web serv
   the web stack of two ("Booking web / 10.20.1.10" on the front one); «database» "Booking DB / 10.20.2.10" with a lock
   in the private subnet; «never» the lock glints.
 
-b9 SAY: "In Lab eight, you'll build a small model of this, with one router standing in for the cloud, and prove that the public subnet can be reached and the private one can't. The lab reaches the web server by its private address, a shortcut the lab explains."
+b9 SAY: "In Lab eight, you'll build a small model of this, with one router standing in for the cloud, and prove that the public subnet can be reached and the private one can't. The lab reaches the web server by its private address. That's a shortcut: the lab's 'internet' is just one more router you control, and the lab explains it."
 - SHOW: «eight» a lab strip "Lab 8 · A VPC of Our Own" at the bottom-left; «router» a small router icon "CloudGW" on
-  the strip; «reached» a ✓ on the public subnet; «can't» a grey ✕ on the private subnet; «shortcut» a tag "model
-  shortcut" on the strip. All of it fades on the beat's last word, so the scene ends on the gateways set.
+  the strip; «reached» a ✓ on the public subnet; «can't» a neutral ✕ on the private subnet; «shortcut» a tag "model
+  shortcut" on the strip; «control» a small router icon "ISP (you control it)". All of it fades on the beat's last word, so the scene ends on the gateways set.
 - Phone: the lab strip full width in the bottom band.
 
 b10 PIN exam SAY: "On the exam: a VPC is an isolated network inside a public cloud. Public subnets route to the internet gateway. Private subnets don't."
@@ -548,50 +597,55 @@ b10 PIN exam SAY: "On the exam: a VPC is an isolated network inside a public clo
 
 Set: VpcMap: internet cloud with the update server, IGW, public subnet (LB + web stack), the EMPTY dashed NAT slot,
 private subnet (DB). Customer entry point at (90,110). visual.enter: 'cut' (identical to vpc's last frame).
-Phone set: VpcMap phone slots; the translation table and notes live in the bottom band (y 485–660); during b2–b6 the
-LB and web stack dim to 40% so the vertical DB → NAT → IGW → internet path and its chips read cleanly.
+Phone set: VpcMap phone slots; the translation table and notes live in the bottom band (y 490–660); during b2–b6 the
+LB and web stack dim to 40% so the vertical DB → NAT → IGW → internet path and its chips read cleanly. Desktop: packet
+chips are packet cards in the free area (VpcMap "Packets").
 
 b0 SAY: "A VPC on its own is sealed. Its servers can talk to each other, but nothing else. Gateways are the doors. The exam calls them cloud gateways, and names two."
 - SHOW: «sealed» the VPC edge thickens; «talk» a packet bounces web ↔ DB; «doors» the IGW and the empty NAT slot pulse
-  (no NAT label yet); «cloud» heading "Cloud gateways"; «two» the two door positions get small numbers 1 and 2.
+  (no NAT label yet); «cloud» heading "Cloud gateways" (phone: in the bottom band, empty at b0); «two» the two door positions get small
+  numbers 1 and 2.
 
 b1 SAY: "The internet gateway connects the VPC to the internet, in both directions. Customers come in to the booking web server, and its replies go out."
 - SHOW: «internet» the IGW gets its label "Internet gateway"; «both» ↔ arrows on it; «come» a customer packet travels
   customer → internet → IGW → "Booking web 10.20.1.10" (the LB stays still); «replies» the reply travels back out.
 
 b1b SAY: "Inside the VPC, servers keep their private addresses. In Amazon's cloud, on the way out, the gateway swaps a server's private address for a public address the provider gave that server, one to one, and back again on the way in. Because the server has its own public address, the internet can find it."
-- SHOW: «keep» a chip "private address" sits on the web server; «swaps» a reply packet's chip flips "private address" →
-  "public address" as it crosses the IGW; «one» a "1 : 1" label on the IGW; «back» the next inbound packet's chip flips
-  "public address" → "private address" crossing in; «own» the web server's "public address" chip glows; «find» the customer → IGW path glows ✓.
+- SHOW: «keep» the web server's address line becomes "private 10.20.1.10" (desktop label line 2; phone address tag);
+  «swaps» a reply packet's chip flips "private address" → "public address" as it crosses the IGW; «one» a "1 : 1" label on the IGW; «back» the next inbound packet's chip flips
+  "public address" → "private address" crossing in; «own» the web server's address line flips to "public address" and glows; «find» the customer → IGW path glows ✓.
 
 b2 SAY: "But the database is different. It needs to reach out for updates, and nobody must reach in. So let me ask you: why can't it just send its request out through the internet gateway, like the web servers do? Think about what address the update server would reply to."
 - SHOW: «database» the DB highlights; «updates» the update server pulses in the cloud; «nobody» a grey wall at the
   DB's subnet edge; «ask» a "?" pops between the DB and the IGW; «internet→trial» a dashed trial
-  path DB → IGW → internet draws; «web» the web stack's "public address" chip glows for contrast; «reply» a return arrow from "Update server
+  path DB → IGW → internet draws; «web» the web stack's "public address" line glows for contrast; «reply» a return arrow from "Update server
   198.51.100.10" starts back.
 - (Spoken guess G2. The answer is the next beat.)
 
 b2b SAY: "The internet gateway only works for servers that have their own public address, and the database deliberately doesn't have one. So there's no address the reply could come back to. You'll hit exactly this wall at the end of Lab eight. The fix is a NAT gateway, NAT for network address translation: it swaps addresses on packets as they pass. The private subnet's route sends anything bound for the internet to it."
 - SHOW: «only» the IGW and the web server's public chip link with a thin line; «doesn't» a chip "no public address"
   on the DB; «back→noback» the return arrow stops in the internet cloud with
-  a red ✕ (a real fault: the design as drawn doesn't work); «eight» a lab chip "Lab 8 · step 7: the private subnet's
-  other problem"; «fix» the NAT gateway box drops into its slot with its label "NAT gateway"; «translation» a label
-  "NAT = network address translation" beside it for 2 s; «route» the private route row "0.0.0.0/0 → NAT gateway"
+  a red ✕ (a real fault: the design as drawn doesn't work); «eight» a lab chip on two lines "Lab 8 · step 7:" / "the
+  private subnet's other problem" (desktop: free area; phone: bottom band); «fix» the NAT gateway box drops into its
+  slot with its label "NAT gateway"; «translation» "NAT = network address translation" on the free area's top line
+  for 2 s (it doesn't fit beside the NAT slot); «route» the private route row "0.0.0.0/0 → NAT gateway"
   flashes in the free area; «sends» the path DB → NAT draws.
-- Phone: the lab chip is a full-width strip in the bottom band; the NAT label on two lines ("NAT = network / address
-  translation").
+- Phone: both texts in the bottom band, two lines each ("Lab 8 · step 7:" / "the private subnet's other problem";
+  "NAT = network" / "address translation").
 
 b3 SAY: "Watch one update request, step by step. The database, ten dot twenty dot two dot ten, sends from a temporary port it picked, five oh one two three, the ephemeral port idea from chapter one point one. The NAT gateway rewrites the source to its own public address, two oh three dot zero dot one one three dot nine, port six one zero zero one, and it writes one line in its translation table."
-- SHOW: «step» a packet chip "From 10.20.2.10" appears at the DB; «ten» the DB's address under it glows; «five» ":50123"
+- SHOW (desktop: the dot moves, its packet card re-types in the free area): «step» a packet chip "From 10.20.2.10"
+  appears at the DB; «ten» the DB's address under it glows; «five» ":50123"
   types onto the chip; «ephemeral» a small "1.1" tag; «NAT» the packet moves to the NAT gateway and pauses; «rewrites»
   the old source strikes out and fades (amber); «address» "203.0.113.9" types digit by digit over ~2.5 s;
-  «port#3→port» ":61001" types; «writes» the translation table appears in the free area, header "Public port | Belongs
-  to"; «line» its first row types "61001 | 10.20.2.10:50123".
+  «port#3→port» ":61001" types; «writes» the translation table appears in the free area (y 350–500, under the packet card), header
+  "Public port | Belongs to"; «line» its first row types "61001 | 10.20.2.10:50123".
 - Phone: two-line chip left of the path ("From" / "203.0.113.9:61001"); the table in the bottom band.
 
-b4 SAY: "The full path out is: database, to the NAT gateway, to the internet gateway, to the internet. The packet already carries the NAT gateway's public address, so the internet gateway just passes it through. That's why, in Amazon's cloud, the NAT gateway lives in a public subnet: it needs that subnet's route to the internet gateway. That doesn't make the database public. It's still in the private subnet, with no public address."
-- SHOW: «path» the packet continues NAT → IGW → internet → "Update server 198.51.100.10"; «internet#2→inet4» the packet reaches the update server; «carries» the chip glows,
-  unchanged, as it crosses the IGW (no flip); «through» a ✓ on the IGW; «lives» a ring on the NAT gateway's position in
+b4 SAY: "The full path out is: database, to the NAT gateway, to the internet gateway, to the internet. Whatever happens on the way, the update server only ever sees the NAT gateway's public address, never the database's. That's why, in Amazon's cloud, the NAT gateway lives in a public subnet: it needs that subnet's route to the internet gateway. That doesn't make the database public. It's still in the private subnet, with no public address."
+- SHOW: «path» the packet continues NAT → IGW → internet → "Update server 198.51.100.10"; «internet#2→inet4» the packet reaches the update server; «sees» the packet card
+  "From 203.0.113.9:61001" glows with a small tag "all it sees"; «never» the DB's "10.20.2.10" (faint, back at the DB)
+  gets a neutral "hidden" tag; «lives» a ring on the NAT gateway's position in
   the public subnet; «needs» the public route row "0.0.0.0/0 → Internet gateway" flashes; «doesn't→notpub» the DB's
   lock glints with a "still private" tag; «still» the private subnet's outline glows.
 
@@ -602,7 +656,7 @@ b5 SAY: "The update server replies to two oh three dot zero dot one one three do
 
 b6 SAY: "Now an attacker sends a packet to the same public address, on a port that isn't in the table. No matching line. Dropped."
 - SHOW: «attacker» an attacker packet "To 203.0.113.9:4444" travels from the attacker point to the NAT; «port→port6» its ":4444" glows amber; «table→scan6»
-  the table scans its rows with a dashed outline; «no» "no match"; «dropped» a grey ✕ (blocked, the gateway doing its
+  the table scans its rows with a dashed outline; «no» "no match"; «dropped» a neutral ✕ (blocked, the gateway doing its
   job) and the packet falls away.
 
 b7 SAY: "That's the whole trick. A NAT gateway only lets conversations that started inside get back in. It's the same remember-the-conversation idea as the stateful firewall from chapter one point two. And since many private servers share its one public address, told apart by port numbers, it's really a kind of NAT that uses ports, called port address translation, PAT. Chapter two point one covers that in depth."
@@ -628,27 +682,33 @@ b9 SAY: "Let's lock it in, side by side. Internet gateway: both directions, one 
 - SHOW: the map fades to 15% and a comparison card builds COLUMN BY COLUMN: «lock→cols» the two column headings and the
   row labels (Direction / Translation / Used by / Typical use / Internet can start one?); Internet gateway cells on
   «both→ig1» "Both ways", «one→ig2» "1 to 1", «public→ig3» "Public subnets", «customers→ig4» "Websites"; NAT gateway
-  cells on «outbound→na1» "Out only", «many→na2» "Many to 1", «private→na3» "Private subnets», «downloading→na4»
+  cells on «outbound→na1» "Out only", «many→na2» "Many to 1", «private→na3» "Private subnets", «downloading→na4»
   "Updates"; last row: «start→q5» the row label highlights, «yes→ig5» "Yes (if rules allow)", «never→na5» "No".
-- Phone: the card fills y 120–560: label column 150 wide, two value columns 171 wide, cells ≤ 15 characters, the last
-  label on two lines ("Internet can" / "start one?"), rows 52 tall.
+- Phone: the card fills y 120–560: label column 150 wide, two value columns 171 wide, cells ≤ 15 characters ("Yes, if
+  allowed" instead of "Yes (if rules allow)"), the last label on two lines ("Internet can" / "start one?"), rows 52
+  tall.
 
 ### 12 · sg-lists — Security groups and lists (`sg-list`, new; VpcMap)
 
+visual.enter: default dissolve (gateways ends on its comparison card over a dimmed map, so a cut would jump).
 Set: VpcMap with the internet cloud and clinic hidden. A gate on the private subnet's top border (security list) and a
 badge-reader door on the DB (security group), both unlabelled. Desktop: the list card lives at x 24–452, y 70–520;
 every rule is TWO lines (line 1 "100 · Deny · known attackers" in full text colour with the rule number in a fixed
 50-unit column; line 2 the exact match text, typed only when the rule is read), 52 units per rule; Inbound header +
 4 rules on top, Outbound header + 3 rules under it (unfolds later). Row scans reuse 1.2's FwRules look (dashed outline
 = checked, no match; fill = match), extracted as a shared `RuleRows` helper.
-Phone set: the camera pans up 160 units so the subnets sit at y 40–310 (web server ~y 85, gate ~y 195, DB ~y 250); the
-lower panel y 345–660 shows ONE direction at a time: header "Inbound · read top down" or "Outbound · read top down"
+Phone set: VpcMap `shift: { y: -160, part: 'map', cue: first cue }` puts the subnets at y 62–310 (web server ~y 122,
+gate ~y 192, DB ~y 252); the lower panel y 345–660 is drawn outside the shifted group and shows ONE direction at a
+time: header "Inbound · read top down" or "Outbound · read top down"
 with a dim tab for the other direction; rules two lines each, 56 units per rule (Inbound 34 + 4 × 56 = 258 units).
-Packet chips ride to the LEFT of the vertical web → gate → DB path, clamped inside x 24–516.
+Packet chips ride to the LEFT of the vertical web → gate → DB path, clamped inside x 24–516. The gate and the door keep
+only their glyphs on phone; their names are the lower panel's title ("Security group · on the server" in b1, "Security
+list · on the subnet" above the Inbound header from b2). Desktop chips ride to the RIGHT of the path in short form
+(":51544 → :5432", x 715–890).
 
 b0 SAY: "There's no physical firewall in a VPC to point at. Instead, providers give you two kinds of software rule sets, and the exam wants you to tell them apart. Both match traffic by address, protocol and port, like the firewall rules in chapter one point two. They differ in two ways: where they apply, and whether they remember."
 - SHOW: «physical» a ghost 1.2 Firewall outline appears in the free area and fades; «two» the gate and the door pulse
-  (no labels yet); «apart» each gets a "?" outline; «address», «protocol», «port» three chips type under them ("address · protocol · port»);
+  (no labels yet); «apart» each gets a "?" outline; «address», «protocol», «port» three chips type under them ("address · protocol · port");
   «rules» a thumbnail of the 1.2 rule table, tagged "1.2", slides in and out; «where» a tag "Where?"; «remember» a tag
   "Memory?".
 
@@ -662,10 +722,11 @@ b1 SAY: "A network security group is attached to individual resources, like one 
 - SHOW: «individual» the door's label "Security group (on the server)"; «stateful» a memory chip "Stateful: remembers";
   «in» an in-arrow passes the door ✓; «automatically» a reply arrow goes out by itself; «denied» "else: denied" as the
   rule card's last line; «five» the rule card types "Allow TCP 5432"; «web-servers» "from web-servers group".
-- Phone: the rule card ("Allow TCP 5432" / "from web-servers") sits in the lower panel for this beat.
+- Phone: the lower panel's title "Security group · on the server" and the rule card ("Allow TCP 5432" / "from
+  web-servers") sit in the lower panel for this beat.
 
 b2 SAY: "A network security list, often called a network ACL, an access control list, applies to a whole subnet. It's just like the access list you built on R1 in Lab seven. Every packet entering or leaving the subnet is checked. In the most common design, it's stateless: each packet is judged on its own. Rules are numbered, read in order, and the first match wins."
-- SHOW: «subnet» the gate's label "Security list (on the subnet)"; «access» a chip "ACL = access control list»;
+- SHOW: «subnet» the gate's label "Security list (on the subnet)"; «access» a chip "ACL = access control list";
   «seven» a "Lab 7" tag on it; «entering» an in-dot and an out-dot both get checked at the gate; «stateless» a chip
   "Stateless: no memory"; «numbered» the inbound rules appear in PLAIN form only: "100 · Deny · known attackers",
   "200 · Allow · database queries from the public subnet", "300 · Allow · replies to the database's requests",
@@ -674,9 +735,12 @@ b2 SAY: "A network security list, often called a network ACL, an access control 
   panel shows "Inbound · read top down".
 
 b3 SAY: "This is the trickiest part of the chapter, so let's go slowly. If it doesn't click the first time, that's normal: rewind it, and Lab nine will make it concrete. Let's follow one database query in, and its reply back out. The web server, ten dot twenty dot one dot ten, sends a query from its port five one five four four to the database on port five four three two."
-- SHOW: «trickiest» an amber tag "trickiest part"; «slowly» a small "½×" slow-motion tag top-right; «normal» a tag "normal to rewind ↺"; «nine» a small "Lab 9"
-  chip; «follow» the web server highlights; «query» a packet appears at the web server; «reply→rb3» a ghost reply arrow shows the way back out; «ten» "10.20.1.10" types on its
+- SHOW: the meta tags share ONE tag slot (desktop: above the list card, y 50), each replacing the last: «trickiest»
+  an amber "trickiest part"; «slowly» "step by step" (no "½×", which looks like the player's speed badge); «normal»
+  "normal to rewind ↺"; «nine» "Lab 9 makes it concrete"; «follow» the web server highlights; «query» a packet appears at the web server; «reply→rb3» a ghost reply arrow shows the way back out; «ten» "10.20.1.10" types on its
   chip; «five→src3» ":51544" types; «database#2→dst3» "→ :5432" types.
+- Phone: one line under the four inbound rules (y 603–660) types "Trickiest part" on «trickiest», adds "· step by step"
+  on «slowly», and becomes "Normal to rewind ↺" on «normal»; no Lab 9 chip on phone (b9 has the Lab 9 strip).
 
 b4 SAY: "Entering the private subnet, the list is read top down. Rule one hundred blocks a range of addresses known for attacks. Our web server isn't in it, so no match. Rule two hundred: TCP five four three two from the public subnet. Match. Allowed."
 - SHOW: «entering→ent4» the packet arrives at the gate; «top» the inbound card highlights; «blocks» row 100's exact
@@ -714,37 +778,40 @@ b9 SAY: "The same is true the other way round. At two in the morning, when the d
   a pill "Stateless = write the reply rule too"; «bonus» a lab chip "Lab 9 · bonus: a security list".
 - Phone: Outbound on «HTTPS», Inbound on «three»; the lab chip as a full-width strip.
 
-b10 SAY: "So why ports ten twenty-four and up? Different operating systems pick their temporary ports from different ranges, some starting at forty-nine thousand, some lower, so subnet lists usually allow the wider range. You don't need these ranges for this exam."
+b10 SAY: "So why ports ten twenty-four and up? Different operating systems pick their temporary ports from different ranges, some starting at forty-nine thousand, some lower, so subnet lists usually allow the wider range. That wide range can wait; the one worth knowing is chapter one point one's, from forty-nine thousand up."
 - SHOW: the card dims to 40%; «ports→nl» a number line 0–65535; «different» three small operating-system icons; «forty-nine» a narrow band 49152–65535 "some systems";
-  «lower» a second band starting lower; «wider» a wide band 1024–65535 "lists allow this"; «need» a "can wait" tag.
+  «lower» a second band starting lower; «wider» a wide band 1024–65535 "lists allow this"; «wait» that wide band gets a "can wait" tag; «worth» the 49152
+  band glows "know this (1.1)".
 - Phone: the number line replaces the lower panel.
 
 b11 SAY: "Using both is called defense in depth: two independent layers, so one mistake doesn't expose the server. And traffic has to pass both. A packet from that known-attacker range is stopped at the subnet's edge; the server's group never even sees it. Group on the server, stateful. List on the subnet, stateless."
 - SHOW: «both→both11» the gate and the door light together; «defense» a tag "Defense in depth"; «mistake» the gate
   flickers off for 0.6 s while the door stays lit ✓; «pass» an arrow runs through the gate and then the door, tag
   "must pass both"; «range→atk» an attacker packet "from 198.51.100.200" reaches the
-  gate, row 100 fills and the packet stops with a grey ✕ (blocked: the rule doing its job); «sees» the door stays idle,
+  gate, row 100 fills and the packet stops with a neutral ✕ (blocked: the rule doing its job); «sees» the door stays idle,
   tag "never reached"; «group#2→g11» summary line "Group: on the server · stateful"; «list» "List: on the subnet ·
   stateless".
 
-b12 SAY: "One note, because the names vary. The objective's network security group is Microsoft's and Oracle's term; Amazon just says security group, and Microsoft's can attach to a subnet too. The stateless subnet list is Amazon's network ACL. For the exam, remember the contrast: groups, on resources, stateful. Lists, on subnets, typically stateless."
+b12 SAY: "One note, because the names vary. The objective's network security group is Microsoft's and Oracle's term; Amazon just says security group, and Microsoft's can attach to a subnet too, but it's still stateful. The stateless subnet list is Amazon's network ACL. For the exam, remember the contrast: groups, on resources, stateful. Lists, on subnets, typically stateless."
 - SHOW: «names» three blank chip outlines and a "names vary" tag; «Microsoft's» a chip "Microsoft / Oracle: network security group" (Microsoft half lit); «Oracle's» the Oracle
   half lights; «Amazon» a chip "Amazon: security group"; «subnet→sub12» a small note "(Azure's can also go on a
-  subnet)"; «ACL» a chip "Amazon: network ACL (the stateless list)"; «remember→rem12» the b11 summary lines re-glow.
+  subnet)"; «still» it adds "· still stateful"; «ACL» a chip "Amazon: network ACL (the stateless list)"; «remember→rem12» the b11 summary lines re-glow.
 - Phone: three two-line rows in the lower panel ("Microsoft, Oracle" / "network security group"; "Amazon" / "security
   group"; "Amazon" / "network ACL (the stateless list)").
 
 ### 13 · connectivity — VPN or Direct Connect (`vpn-dx`, new; VpcMap)
 
+visual.enter: default dissolve (sg-lists ends with its rule card where the clinic and cloud now draw).
 Set: VpcMap with the clinic (R1, Records, "Clinic 192.168.10.0/24") and the internet cloud; the VPN gateway slot is a
-dashed, unlabelled outline. The camera eases from sg-lists' framing to the full map on the first cue. Desktop: the
+dashed, unlabelled outline. Desktop: the
 Direct Connect path runs R1 → a carrier box at (300,450) → the VGW; route rows sit as small chips in each subnet's
 bottom-right corner (public at y≈245, private at y≈465) and under R1 as two lines.
-Phone set: the camera pans the map DOWN 140 units (VPC y 340–610), freeing a middle band y 175–330 between the clinic
-inset (top-left) / internet cloud (top-right) and the VPC. The VGW sits on the VPC top edge at (170,340). The VPN
-tunnel runs R1 → the cloud's left side → down to the VGW (middle band, right half); route rows use the middle band's
-left half as two-line chips; from b4 the Direct Connect path runs straight down the left half (clinic → carrier box
-(110,255) → VGW).
+Phone set: VpcMap `shift: { y: +140, part: 'vpc', cue: first cue }` (from sg-lists' −160 map shift) moves only the VPC
+group to y 330–620; the clinic inset (Records left, R1 right) and the internet cloud stay at the top, leaving a middle
+band y 170–325. The VGW sits on the VPC top edge at (170,330). The VPN tunnel is two straight segments, R1 (155,100) →
+the cloud's lower-left (300,150) → the VGW (170,330), crossing the middle band's centre. The left part (x 24–160) and
+the right part (x 320–510) stay clear of it for chips; from b4 the Direct Connect path runs down the left part (clinic
+→ carrier box (90,255) → VGW), after the route chips have faded.
 
 b0 SAY: "A hybrid cloud only works if the clinic and the VPC can talk privately. The booking system needs to look things up in Records, without exposing either one to the internet. The objective names two ways to connect."
 - SHOW: «hybrid» the clinic draws in; «privately» a dotted "?" line between the clinic and the VPC; «Records» Records
@@ -762,14 +829,16 @@ b2 SAY: "Traffic finds the tunnel through the route tables. Each subnet's table 
   subnets; «line» a new row starts in each; «one» "192.168.10.0/24"
   types in the public subnet's chip, then the private one's 0.3 s later; «goes» "→ VPN gateway" types in both;
   «matching» under R1: "10.20.0.0/16"; «sixteen» "→ tunnel" types under it.
-- Phone: two two-line chips in the middle band's left half: "Both subnets:" / "192.168.10.0/24 → VPN gw" near the VPC,
-  "R1:" / "10.20.0.0/16 → tunnel" near the clinic.
+- Phone: "R1:" / "10.20.0.0/16" / "→ tunnel" (three lines) in the left part under the clinic inset (x 24–160,
+  y 185–250); "Both subnets:" / "192.168.10.0/24" / "→ VPN gateway" (three lines, ≈ 170 wide) in the right part
+  (x 320–510, y 205–300). Neither crosses the tunnel; both fade on b4's "Option".
 
-b3 SAY: "You can set it up in an afternoon, using the internet line you already pay for. The catch: the internet is shared, so speed and delay vary, and each tunnel has a limit, about one and a quarter gigabits a second for a standard tunnel in Amazon's cloud."
+b3 SAY: "You can set it up in an afternoon, using the internet line you already pay for. The catch: the internet is shared, so speed and delay vary, and the provider caps each tunnel's bandwidth, far below what a dedicated circuit can carry."
 - SHOW: «set» a small wrench "set up"; «afternoon» a clock "Hours"; «pay» a tag "$ already paid"; «shared» other traffic dots flow through the cloud
-  beside the tunnel; «vary» a speed meter on the tunnel whose needle wobbles; «limit» the meter gets a ceiling line;
-  «quarter» a tag "≈1.25 Gbps per standard tunnel (AWS)".
-- Phone: tags two-line under the cloud ("≈1.25 Gbps" / "per standard tunnel (AWS)").
+  beside the tunnel; «vary» a speed meter on the tunnel whose needle wobbles; «caps» the meter gets a ceiling line + tag
+  "per-tunnel cap (set by the provider)"; «dedicated» a faint dashed outline of the lower path, "dedicated circuit
+  (next)".
+- Phone: the cap tag two-line under the cloud ("per-tunnel cap" / "(set by the provider)").
 
 b4 SAY: "Option two: a dedicated private circuit, called Direct Connect in Amazon's cloud. Microsoft calls it ExpressRoute, and Google calls it Cloud Interconnect. It's a physical circuit from your network to the provider's, through a carrier, meaning a telecom company, or a shared data center, and it never touches the public internet."
 - SHOW: «Option» (phone) the route chips fade; «circuit» a solid line starts from R1 along the lower slot; «Direct» the
@@ -778,7 +847,7 @@ b4 SAY: "Option two: a dedicated private circuit, called Direct Connect in Amazo
   center" draws on the line; «telecom» its sublabel "telecom company"; «never» the internet cloud dims and a "no
   internet" tag sits on the line.
 
-b5 SAY: "It's steady and fast, from about fifty megabits through a partner up to a hundred gigabits or more. Don't memorize those speeds; remember steady versus variable. But it costs more, it takes weeks to order and install, and here's the trap: it isn't encrypted by default. If you need encryption, you add it on top, for example by running a VPN across it."
+b5 SAY: "It's steady and fast, from about fifty megabits up to a hundred gigabits or more. Don't memorize those speeds; remember steady versus variable. But it costs more, it takes weeks to order and install, and here's the trap: it isn't encrypted by default. If you need encryption, you add it on top, for example by running a VPN across it."
 - SHOW: «steady» a still meter on the lower path; «fifty» "50 Mbps – 100 Gbps+"; «memorize» the speed tags dim, "can
   wait"; «variable» both meters highlight side by side (still vs wobbling); «costs» "$$$"; «weeks» a calendar "Weeks";
   «encrypted→enc5» an open padlock with an amber "not by default" pill; «top→top5» a lock icon lands on top of the circuit line; «VPN» a small lock
@@ -787,7 +856,7 @@ b5 SAY: "It's steady and fast, from about fifty megabits through a partner up to
 b5b SAY: "A picture to keep: a VPN is valuables in a locked case on a public bus: cheap and ready today, but sometimes stuck in traffic. Direct Connect is your own private road: slow and expensive to build, but always clear. Where it breaks: the road is private because it's separate, not because anything is locked."
 - SHOW: «valuables» a locked case appears on the upper path; «bus» a bus picks it up; «traffic» other cars bunch
   around the bus; «road» the lower path widens into a road; «clear» a car speeds along it; «breaks» a "Where it breaks"
-  tag; «separate» the road glows "separate"; «locked» the road shows no lock icon, tag "separate, not locked".
+  tag; «separate» the road glows "separate"; «locked#2» the road shows no lock icon, tag "separate, not locked".
 
 b6 SAY: "Brightwater's booking system makes a few hundred small lookups a day into Records. A VPN costs almost nothing extra and is ready by the afternoon, so Dana chooses the VPN. If the clinic ever moved all its records to the cloud and needed fast, constant access, Direct Connect would be worth it, and many companies keep a VPN as its backup."
 - SHOW: «lookups» small packets trickle along the tunnel, tag "a few hundred / day"; «nothing» "$ ≈ 0 extra";
@@ -801,7 +870,10 @@ b7 SAY: "You'll build this tunnel in Lab ten, between the clinic's router and th
   "Lab: access list 150"; «private» the private subnet glows as the tunnel's far end, tag "Lab: private subnet";
   «test» a ping packet Records → tunnel → Booking DB ✓; «hardest» a tag "advanced · ~70 min" on the strip; «exam» a
   faint CLI card with "exam: what each piece does"; «piece» its lines highlight one by one; «English» a ✓ "every piece explained".
-- Phone: the lab strip full width at the bottom.
+- Phone: the bottom strip holds only "Lab 10 · A Private Line to the Cloud". The route chips faded at b4, so instead
+  of R1's chip morphing, the DX path dims to 20% and the middle band's left part shows the lab notes one at a time:
+  "Lab: access list 150" («access»), "Lab: private subnet" («private»), "advanced · ~70 min" («hardest»), then the
+  "exam: what each piece does" CLI card («exam»).
 
 b8 PIN exam SAY: "On the exam: a site-to-site VPN is quick, cheap and encrypted, over the internet. Direct Connect is private, consistent and costly, and not encrypted by default."
 
@@ -831,10 +903,10 @@ b3 SAY: "Elasticity is something more. It's scaling that happens automatically, 
   «automatically» an "auto" gear; «both» ↑↓ arrows; «watches» the chart's axes draw; «busy» y-axis label "how busy
   (CPU %)"; «threshold» the 70% line "add"; «falls» the 30% line "remove"; «autoscaling» a chip "autoscaling".
 
-b4 SAY: "Here's Dana's rule for vaccination season. If the servers average over seventy percent busy for five minutes, add one. If they're under thirty percent for fifteen minutes, remove one. Never fewer than two, never more than eight. Why never fewer than two? New servers take a minute or two to start, so Dana keeps a spare running."
+b4 SAY: "Here's Dana's rule for vaccination season. If the servers average over seventy percent busy for five minutes, add one. If they're under thirty percent for fifteen minutes, remove one. Never fewer than two, never more than eight. Why never fewer than two? If one server fails, the other keeps the site up, and since new servers take a minute or two to start, a spare is already running."
 - SHOW: the rule card types line by line: «seventy» "> 70% for 5 min → add one", «thirty» "< 30% for 15 min → remove
   one", «fewer» "min 2" and the 8 slot outlines appear with 2 filled; «eight→max8» "· max 8"; «why» a "?" on the two filled
-  slots; «start» an empty slot shows a loading
+  slots; «fails» one of the two gets scaling b2's red ✕; «other→oth» the other glows, tag "site still up"; «new» an empty dashed slot outlines, "new server"; «start» an empty slot shows a loading
   spinner "1–2 min to start"; «spare» the second filled slot glows "spare".
 
 b5 SAY: "Now, the first Monday of spring, eight in the morning. Bookings surge. Load climbs past seventy, and servers are added. By eight twenty, there are six. By early afternoon, the rush is over, and the group shrinks back to two."
@@ -900,8 +972,10 @@ b5 SAY: "And it isn't only virtual machines. A SaaS booking app might serve two 
 
 Set: the full design on VpcMap: clinic (R1, Records), internet cloud, VPC (IGW, LB, web stack, NAT gateway, DB, VGW)
 with the VPN tunnel; both subnets carry the "192.168.10.0/24 → VPN gateway" route chip (dim). A clock pill at the top.
-Phone set: connectivity's framing (map panned down 140, clinic inset top-left, cloud top-right); web servers as a 3×2
-grid of small unlabelled icons with one count chip "Web ×2" / "Web ×6"; the clock pill top-centre.
+visual.enter: default dissolve (follows multitenancy).
+Phone set: connectivity's layout (VpcMap `shift: { y: +140, part: 'vpc' }` from the first frame, clinic inset top-left,
+cloud top-right); web servers as a 3×2 grid of small unlabelled icons with one count chip "Web ×2" / "Web ×6"; the clock
+pill at (88,205) under the clinic inset (final draws no route chip or DX path there).
 
 b0 SAY: "Let's put the whole thing together with one day in Brightwater's cloud. Here's the full design: the booking site in a VPC in the public cloud, the records in the clinic, and a VPN between them. That's a hybrid cloud."
 - SHOW: «day» the clock appears; the design lights region by region: «VPC», «records», «VPN»; «hybrid» a tag "Hybrid
@@ -916,10 +990,12 @@ b2 SAY: "Nine at night. A customer books an appointment. The request comes in th
   it moves on «gateway» (→ IGW), «balancer» (→ LB), «server» (→ web); «database» web → DB; «never» a "stays inside"
   tag on that hop.
 
-b3 SAY: "Before confirming, the booking system checks the pet's vaccination record. The web server's route table sends the clinic's network to the VPN gateway, so the lookup goes through the tunnel to the Records server in the clinic, and the answer comes back the same way."
+b3 SAY: "Before confirming, the booking system checks the pet's vaccination record. The public subnet's route table sends the clinic's network to the VPN gateway, so the lookup goes through the tunnel to the Records server in the clinic, and the answer comes back the same way."
 - SHOW: «vaccination» a packet "Vaccinated?" appears at the web server; «route» the public subnet's route chip
   "192.168.10.0/24 → VPN gateway" flashes; «gateway→vgw3» the VGW glows; «tunnel» the packet travels web → VGW → tunnel → R1 → Records; «answer»
   "✓ Up to date" returns the same way.
+- Phone: the route chip shows in the middle band's right part (x 320–500, y 200–320, clear of the tunnel) as three
+  lines: "Public subnet:" / "192.168.10.0/24" / "→ VPN gateway".
 
 b4 SAY: "Two in the morning. The database downloads its security updates. Out through the NAT gateway, with the gateway's public address, and the replies come back to it."
 - SHOW: «two» clock "2:00 a.m."; «downloads» an update packet leaves the DB; «NAT» it reaches the NAT gateway;
@@ -928,7 +1004,7 @@ b4 SAY: "Two in the morning. The database downloads its security updates. Out th
 
 b5 SAY: "Three in the morning. An attacker scans the internet looking for databases. Brightwater's has no public address and no way in. It never even shows up."
 - SHOW: «three» clock "3:00 a.m."; «scans» an attacker's scan sweeps across the VPC; «way» a probe toward the DB stops
-  at the edge with a grey ✕ (blocked, as designed); «never→nv5» a dashed "attacker's view" outline shows only the IGW
+  at the edge with a neutral ✕ (blocked, as designed); «never→nv5» a dashed "attacker's view" outline shows only the IGW
   and the load balancer; the DB stays dim inside it.
 
 b6 SAY: "Out, but never in. That's Dana's second problem from the start of class, solved. Both problems, one design."
@@ -947,8 +1023,9 @@ b7 SAY: "On the exam, most questions in this objective are 'which one fits?'. So
 
 ### 17 · homework (`class-plan` homework)
 rowCues: ['p', 'l8', 'l9', 'l10', 'quiz', 'next']. The pages row's description types in parts on cues
-(`pagesDesc: [['Route tables p5', 'tables'], ['NAT step by step p6', 'translated'], ['Security list p7', 'security'],
-['Review p11: which one fits?', 'p11']]`); each lab row's two lines type on their own cues (`lineCues`, component
+(`pagesDesc: [['Route tables p5', 'tables'], ['NAT steps p6', 'translated'], ['Security list p7', 'security'],
+['Review p11', 'p11']]`, which wraps to exactly two phone lines: "Route tables p5 · NAT steps p6 ·" / "Security list
+p7 · Review p11"); each lab row's two lines type on their own cues (`lineCues`, component
 change 2).
 
 b0 SAY: "That's today's class. Here's your homework. First, read all eleven pages of chapter one point three. The route tables, the update request translated step by step, and the security list's rules are all there to study slowly. Page eleven's 'which one fits' table is the one to review right before the quiz."
@@ -960,9 +1037,9 @@ b1 SAY: "Then the labs, in order. Lab eight, A VPC of Our Own, about forty-five 
   "opens brightwater-1-2-firewall.pkt" line types; «nine→l9», «out→d9», «opens#2→o9» the same for Lab 9; «ten→l10»,
   «seventy→d10», «opens#3→o10» for Lab 10 («clinic→g10» its subtitle glows); «longest» Lab 10's
   "~70 min" pulses. Desktop shows the opens text at the row's right and the subtitle under the label.
-- Phone: each lab row is two lines: "opens brightwater-1-2-firewall.pkt" / "~45 min · Public and Private Subnets";
-  "opens brightwater-1-3-cloud.pkt" / "~35 min · Out, But Never In"; "opens brightwater-1-3-nat.pkt" / "~70 min ·
-  Site-to-Site VPN".
+- Phone: each lab row is two lines in the narration's order, time + purpose first: "~45 min · Public and Private
+  Subnets" / "opens brightwater-1-2-firewall.pkt"; "~35 min · Out, But Never In" / "opens brightwater-1-3-cloud.pkt";
+  "~70 min · Site-to-Site VPN" / "opens brightwater-1-3-nat.pkt".
 
 b2 SAY: "Then take the chapter quiz. Score eighty percent, and chapter one point three is done. Next class is chapter one point four: ports, protocols, and the services behind them. I'll see you there."
 - SHOW: «quiz» the quiz row; «eighty» its "80% finishes the chapter" pulses; «next» the next row ("Next class:
@@ -970,7 +1047,7 @@ b2 SAY: "Then take the chapter quiz. Score eighty percent, and chapter one point
 
 ## Class plan rows
 - Intro (plan scene): today's video → read pages 1–11 → Lab 8 → Lab 9 → Lab 10 → quiz. Lab rows show "~time · opens
-  <file>" (desktop right) / "opens <file>" + "~time · <subtitle>" (phone two lines).
+  <file>" (desktop right) / "~time · <subtitle>" + "opens <file>" (phone two lines, 80-unit rows).
 - Homework (last scene): pages 1–11 (desc override "Route tables p5 · NAT step by step p6 · security list p7 · review
   p11"), Lab 8 (45 min, opens brightwater-1-2-firewall.pkt, "Public and Private Subnets"), Lab 9 (35 min, opens
   brightwater-1-3-cloud.pkt, "Out, But Never In"), Lab 10 (70 min, opens brightwater-1-3-nat.pkt, "Site-to-Site VPN"),
@@ -980,8 +1057,9 @@ b2 SAY: "Then take the chapter quiz. Score eighty percent, and chapter one point
   and b9 (bonus step), Lab 7 callback at sg-lists b2, Lab 10 at connectivity b7.
 
 ## Predicts (spoken guesses; pauses stay off, each answered aloud in the NEXT beat)
-- **G1** service-models b7 → b8: "Which model is that?" → "The operating system is hers, so it's IaaS." (b6's chips fade
-  to 25% first so the answer isn't on screen.) Also settles the story: Brightwater runs IaaS.
+- **G1** service-models b6 → b7: "Which model is that?" → "The operating system is hers, so it's IaaS." It plays right
+  after b5, BEFORE the worked "three ways" example (now b8), so neither the screen nor the narration has answered it.
+  Also settles the story: Brightwater runs IaaS.
 - **G2** gateways b2 → b2b: "Why can't it just send its request out through the internet gateway?" → "The internet
   gateway only works for servers that have their own public address… no address the reply could come back to."
 - **G3** sg-lists b7 → b8: "I delete that one outbound rule… Does it still work?" → "The query gets in fine. But the
@@ -1006,12 +1084,12 @@ stillness scan skips pins; class-plan's bar moves continuously). A cue written �
 changing for 5 s (the map's staggered preview), counted as an event every second. It also confirms every cue word is spoken in its beat
 and that no cue key repeats within a scene. Result: all cue words found, no duplicate keys.
 
-| Scene | Longest stretch after fixes | Where (words between events) | v1 |
+| Scene | Longest stretch in v3 (at 150 wpm; ×0.85 at the real voice rate) | Where (words between events) | v1 |
 |---|---|---|---|
 | open | 5.2 s (13 words) | b0 «two» → «calendar» | 10 s (b1) |
 | title | 2.4 s | start → «cloud»; icons draw from frame 1 | — |
 | map | 5.6 s | b1 «building» → «gateway» | 11 s (b0) |
-| plan | 9.2 s raw, ≈ 0 s effective | b0 «eleven» → b1 «eight»: the pages row's progress bar moves for 9 s | 9.6 s |
+| plan | 4.0 s | start → «video» (b1's «three» / «order» / «saved» lab-row outlines fill the old 23-word run) | 9.6 s |
 | cloud-why | 5.6 s | b2 «five» → «NIST» | 10 s (b4) + empty half-frame (b0) |
 | shared | 5.2 s | b2 «remote-login» → b3 «line» | 8.8 s |
 | service-models | 5.6 s | b0 «runtime» → «application#2» (and four more 14-word runs) | 8 s (b6) |
@@ -1020,14 +1098,16 @@ and that no cue key repeats within a scene. Result: all cue words found, no dupl
 | vpc | 5.6 s | b3 «public→pub3» → «three» | 10 s (b5) |
 | gateways | 5.6 s | b2b «only» → «doesn't» | 14 s (b7) |
 | sg-lists | 5.6 s | b0 «two» → «apart» | 15 s (b0) |
-| connectivity | 5.6 s | b5b «locked» → b6 «lookups» | 12 s (b6) |
-| scaling | 5.6 s | b0 «words» → «same» | 14 s (b3) |
+| connectivity | 4.8 s | b0 «hybrid» → «privately» | 12 s (b6) |
+| scaling | 5.6 s | b0 «words» → «same»; b4 now has «fails», «other», «new» | 14 s (b3) |
 | multitenancy | 5.6 s | b1 «identity» → «touch» | 9 s (b1) |
 | final | 5.2 s | b0 «day» → «VPC» | 9 s (b7) |
 | homework | 5.2 s | b1 «eight» → «subnets» (rows, lines typing on cues, moving bar) | 19.6 s (b0) |
 
-Every scene is under 6 s on paper (25 runs sit at exactly 14 words = 5.6 s, so a narrator slower than 150 words a
-minute could push some over; the stillness scan after recording is the real gate). Other motion rules applied: one main
+Every scene is under 6 s on paper. The seconds above use the planning rate of 150 words a minute; the Heart voice
+actually runs at 170–180 words a minute (measured from the 1.1 and 1.2 recordings: a 14-word span takes 4.5–4.8 s at
+the median, 5.5–5.7 s at the 90th percentile), so **14 words ≈ 4.8 s** and the recording will be ≈ 32–34 minutes. The
+rule stays: at most 14 spoken words between events. The stillness scan after recording is the real gate. Other motion rules applied: one main
 mover per beat (scaling b5 ties servers and clock to the chart line); the set is drawn from each scene's first frame
 (open's chart frame, cloud-why's cloud + "?", nfv's title area, scaling's stage); every transition dissolves, VpcMap
 scenes use `enter: 'cut'` from identical frames plus a camera move on the first cue.
@@ -1037,13 +1117,13 @@ IaaS, PaaS, SaaS, NaaS (target "eye-as", "pass", "sass", "nass"; add SPOKEN fixe
 ("nist"), VPC, VPCs ("V P C's"), VNet ("vee-net"), VNF, NFV, NAT ("nat"), PAT ("pat"), ACL ("A C L"), IAM (written
 "I A M" in the narration), SDN, HTTPS, WAN ("wan"), ExpressRoute, Interconnect, CloudGW ("cloud G W"), Linux, Java,
 Python, Oracle's, Microsoft's, telecom, ephemeral, hypervisor, multitenancy, on-prem, on-premises, site-to-site,
-client-to-site, remote-login, web-servers, Gbps/Mbps (never written; the narration says "gigabits"/"megabits"), the
+client-to-site, remote-login, web-servers, "megabits"/"gigabits" (written out; no Gbps/Mbps in the narration), the
 spoken numbers ("five oh one two three", "six one zero zero one", "two oh three dot zero dot one one three dot nine").
 
 ## Component changes (shared components; every chapter's frames that use them must be re-checked)
 1. **part-map** (teach.js `PartMap`):
-   - `visual.previewCue`: on that cue the current part's items fade in to 35% opacity, staggered 0.3 s apart; itemCues
-     then take each one to full.
+   - `visual.previewCue`: on that cue the current part's items fade in to 35% opacity, staggered 0.5 s apart (5 s for
+     ten items; the stillness count assumes 5 s); itemCues then take each one to full.
    - Single part (`parts.length === 1`): card header "Today's class" instead of "Part 1"; phone card height fits its
      items, h = 70 + 28 × titleLines + 18 + 34 × items + 24 (476 here, card y 104–580) instead of the fixed 380; desktop
      two columns at x c.x+24 and c.x+c.w/2+24, 44-unit row spacing.
@@ -1052,9 +1132,14 @@ spoken numbers ("five oh one two three", "six one zero zero one", "two oh three 
 2. **class-plan** (teach.js `ClassPlan`):
    - Intro mode shows lab rows' `opens` too: desktop "~45 min · opens <file>" at the row's right (in place of "in
      Packet Tracer"); phone rows become two lines like homework.
-   - Phone lab rows (intro and homework): line 1 "opens <file>" (no "Packet Tracer ·", never trimmed to a bare file
-     name), line 2 "~<duration> · <desc>". Remove the "drop ' · opens '" trimming. Re-check 1.1 and 1.2's homework
-     frames.
+   - Rows already carry `file` and `time` (lessons.js `classPlan()`), so the phone lab rows are built from those, in the
+     narration's order: line 1 "~<time> · <desc>", line 2 "opens <file>" (never trimmed to a bare file name; "new empty
+     file" when the lab starts fresh). The working-tree teach.js may already have this order: verify, don't redo.
+   - Phone intro rows use rh = 80 when any lab row has a file (6 × 80 = 480 ≤ 522 available). Re-check 1.1 and 1.2's
+     homework frames: line 2 at y+68 touches a 72-unit box; if the capture lint flags it, use label y+22 and lines y+43
+     and y+63.
+   - `visual.labSlots: { cue, chainCue }` (intro): three empty dashed lab-row outlines on `cue` and chain arrows between
+     them on `chainCue`, before the rows fill on their own cues (plan b1 «three» / «saved»).
    - `visual.pagesDesc: [[text, cueKey], …]`: the pages row's description types part by part, each part on its cue
      (joined with " · "; phone wraps to two lines). Without it, phone shows the joined headings as "From: …" / "To: …"
      (phone NICE 16).
@@ -1065,32 +1150,39 @@ spoken numbers ("five oh one two three", "six one zero zero one", "two oh three 
    `Title12` with `visual.icons` (here cloud, server, Appl 'fork', door, Appl 'lock', VM tile) and the sub fading on
    cue key `almost`. TitleScene is left alone (it draws OSI layer bars, which would break "layer colours mean layers
    only" here). Later chapters can reuse `title-cloud` with their own icons; rename to `title-icons` if one does.
-4. **VpcMap** (new shared drawing in np-1-3b.js, used by five scenes): the fixed slots in the VpcMap table above, props
-   `{ show: Set(slotIds), dim: {slot: opacity}, labels, chips }`, and per-scene `Comp.cam` framings: vpc / gateways =
-   home; sg-lists = desktop home with cloud hidden, phone pan up 160; connectivity / final = desktop home with clinic,
-   phone pan down 140. Build and capture-lint it ALONE with every slot visible (desktop + phone) before any scene uses it.
-5. **np-1-2.js `Glyph` / `Appl`**: add glyph 'door' (internet gateway) and 'nat' (two arrows merging into one; NOT
-   'swap', which is 1.2's proxy); add `DevShape` 'db' (cylinder). 'disks' stays NAS/SAN.
+4. **VpcMap** (new shared drawing in np-1-3b.js, used by five scenes): the merged slot table above (including the label
+   slots), props `{ show: Set(slotIds), dim: {slot: opacity}, labels, chips, shift: { y, part, cue } }`. No camera pans
+   (the engine can't pan at zoom 1): phone sg-lists shifts the whole map −160, phone connectivity / final shift only the
+   VPC group +140; desktop never shifts; overlays that must stay put live outside the shifted group. Build and
+   capture-lint it ALONE with every slot visible (desktop + phone, with the tunnel AND the DX line drawn) before any
+   scene uses it.
+5. **Generic pieces ALREADY BUILT** (made before approval as generic parts; check they match this plan, don't rebuild):
+   `DevShape` 'db' (cylinder, LessonAnims.js) and Glyphs 'door' (internet gateway), 'nat' (two arrows merging into one;
+   NOT 'swap', which is 1.2's proxy) and 'compress' (WAN optimizer). 'disks' stays NAS/SAN.
 6. **np-1-2b.js**: export the tunnel tube `tun()` (or move it to KIT) for connectivity and final.
 7. **np-1-2.js `FwRules`**: extract its row-scan look as a shared `RuleRows` helper (rule-number column, two-line rows,
-   dashed scan = checked/no match, fill = match, red fill for a real fault, grey for a blocked attacker) for sg-lists.
+   dashed scan = checked/no match, fill = match, red fill for a real fault, a `tone: 'neutral'` fill + text-primary ✕
+   for a blocked attacker) for sg-lists.
 8. **MiniChart** (new helper in np-1-3.js): the cold-open year chart (bars, capacity line, hatched band) at any size,
    with `mode: 'flat' | 'stepped'`; used by open, cloud-why b4, shared b0, scaling b6, final b6 so the callback is
    literally the same drawing.
 9. **"Out, but never in" pill**: one component instance (np-1-3.js `OutPill`) used by open b2, gateways b7 and final b6.
+10. **KIT `XBadge`**: add a `tone` prop. `tone: 'neutral'` draws the ✕ in `--text-primary` on a surface fill with a
+    `--text-primary` outline, for "blocked, as designed" (open b2, vpc b2b and b9, gateways b6, sg-lists b11, final b5);
+    the default stays red (`--error`) for real faults.
 
 ## New components (build risk and what each reuses)
 
 | Component | Scene | Risk | Reuses / notes |
 |---|---|---|---|
-| VpcMap (shared) | vpc, gateways, sg-lists, connectivity, final | **High** | Appl 'fork' (LB), 'lock' (VGW), new 'door', 'nat', DevShape 'db'; Lbl; build + lint alone first |
+| VpcMap (shared) | vpc, gateways, sg-lists, connectivity, final | **High** | Appl 'fork' (LB), 'lock' (VGW), the already-built 'door', 'nat' and DevShape 'db'; Lbl; `shift` prop; build + lint alone first |
 | `cloud-rush` | open | Medium | MiniChart, OutPill, DanaBubble, XBadge (grey) |
 | `title-cloud` | title | Low | Title12 pattern, DevShape, Appl |
 | `cloud-what` | cloud-why | Medium | Qmark, DevShape server/cloud, MiniChart; phone list layout |
 | `shared-resp` | shared | Medium | split out of cloud-what so no component juggles four layouts; table cards + two bands |
 | `resp-stack` | service-models | Medium-high | 4 × 5 grid with an amber staircase; phone legend layout; NO layerColor |
 | `deploy-models` | deployment | Medium | three panels (phone one at a time) → hybrid picture → bursting → trap cards |
-| `nfv-boxes` | nfv | Low-medium | KIT Firewall, Device router, Appl + new 'compress' glyph, Glyph 'vm', Pkt |
+| `nfv-boxes` | nfv | Low-medium | KIT Firewall, Device router, Appl + the already-built 'compress' glyph, Glyph 'vm', Pkt |
 | `vpc-build` | vpc | **High** | builds at the VpcMap slot (no slide); header-fields' cell + ≠ look for the route tables (extracted helper) |
 | `nat-gw` | gateways | Medium-high | Pkt/Chip with re-typing fields, RuleRows-style scan for the attacker, OutPill, KIT Firewall callback; comparison card column by column |
 | `sg-list` | sg-lists | **High** | RuleRows, VpcMap camera framing, phone one-direction panel, number line |
@@ -1208,7 +1300,7 @@ as written in each scene), 16 (pages row "From/To" on phone, as a component defa
 - **Map b0 "not just memorize names":** trimmed for length and stillness; "I want you to really understand each piece"
   keeps the teacher's intent.
 
-### Judgement calls made by the plan editor (for the reviewers to confirm)
+### Judgement calls made by the plan editor (round 1; all five reviewers agreed with calls 1–5 in round 2, and call 6's cut order was changed to the teacher's)
 1. Blocked attackers (cold open wall, gateways b6, sg-lists b11, final b5) use a neutral grey ✕, not red, to follow
    "red only for faults" (decision 8). The motion designer had accepted red there on the 1.2 precedent; the teacher
    asked for neutral. Red stays for the reply with no way back (gateways b2b), the timed-out query (sg-lists b8), the
@@ -1222,8 +1314,77 @@ as written in each scene), 16 (pages row "From/To" on phone, as a component defa
    speech).
 5. Lab 9 heads-up includes "the router often keeps the original port", so Lab 9's 1025 ↔ 1025 output isn't alarming
    (phone SHOULD 4 CHECK). SME to confirm the wording.
-6. Length: ≈ 37.9 minutes (5,688 words, 119 beats). The largest additions (business park ~65 words, bus/road ~50
-   words, NaaS ~25 words, Lab 10 bridge ~45 words) are SHOULD-FIX teaching depth; if the recorded length passes 40
-   minutes, cut the bus/road beat (connectivity b5b) first, then the NaaS sentence.
+6. Length: 5,688 words in v2 (≈ 37.9 min at 150 wpm; ≈ 32–34 min at the Heart voice's real rate). Cut order if a
+   recording ever passes 40 minutes (round 2, the teacher's order): sg-lists b10 with b6's "more on why that range in a
+   moment" clause and its tag first, then the NaaS sentence, and the bus/road beat (connectivity b5b) LAST.
 
-APPROVED: pending reviewer confirmation of v2.
+### Round 2 (confirmation of v2, 2026-12-10)
+
+Verdicts: **all five APPROVE WITH CHANGES**, and none asks for another round once its changes are in.
+- **SME:** 296 claims re-checked (152 new or rewritten: 146 correct, 6 imprecise, 0 wrong); all round-1 WRONG items fixed;
+  six one-line narration edits (N1–N6).
+- **Master teacher:** every round-1 MUST-FIX resolved except G1, which the line before it answered; four required
+  narration edits (N1–N4), three optional (N5–N7), and a different cut order.
+- **Motion designer:** every round-1 item fixed or justified; five MUST (engine can't pan at zoom 1, two false cuts, two
+  cue traps, VpcMap label collisions, vpc workbench vs cloud) and seven SHOULD items, all layout or cue changes.
+- **Blind beginner:** all round-1 findings fixed; would now answer all 42 quiz items without guessing; two wording edits.
+- **Phone learner:** five MUST (phone VpcMap budget, vpc workbench, intro row height, lab line order, connectivity
+  collisions) and eight SHOULD items, all placements or shorter strings.
+
+| Reviewer | Item | Requested | How v3 applies it |
+|---|---|---|---|
+| SME | N1 | Drop the 1.25 Gbps figure | connectivity b3: "the provider caps each tunnel's bandwidth, far below what a dedicated circuit can carry"; «caps» tag "per-tunnel cap (set by the provider)"; «dedicated» added; «quarter» removed; chapter alignment item 6 (optional "at the time of writing") |
+| SME | N2 | gateways b4 "just passes it through" may be wrong | b4 now says "Whatever happens on the way, the update server only ever sees the NAT gateway's public address, never the database's."; «sees» "all it sees", «never» "hidden" tag; "no flip" and the IGW ✓ dropped |
+| SME | N3 | final b3 "The web server's route table" | "The public subnet's route table sends…" (merged with teacher N3: the same wording) |
+| SME | N4 | scaling b4: availability is the main reason for min 2 | "If one server fails, the other keeps the site up, and since new servers take a minute or two to start, a spare is already running."; «fails» red ✕, «other», «new», «start», «spare» |
+| SME | N5 | sg-lists b10 "You don't need these ranges" too broad | Kept b10 with the SME's wording: "That wide range can wait; the one worth knowing is chapter one point one's, from forty-nine thousand up."; «wait», «worth». Decision vs teacher N5 (cut b10): keep it, because b6 promises "more on why that range in a moment" and the beginner asked for that answer; it is FIRST in the cut order if length ever matters |
+| SME | N6 | map "a little over half an hour" is imprecise | Merged with teacher N2: no duration spoken at all ("one class, the longest so far"); the recorded minutes appear on screen on «longest». At the real voice rate (≈ 32–34 min) any spoken phrase would risk being wrong again |
+| Teacher | N1 | G1 answered by b6 | Reordered: the guess (now b6) and its answer (b7) play straight after b5; the worked example is now b8 and opens "Now let me make it concrete… With IaaS, Dana's pick, she rents…"; the "chips fade" event is gone (cue «Dana's»; new «concrete», «pick» events keep the gaps ≤ 14 words) |
+| Teacher | N2 | map "one class, the longest so far…", `minutesCue` on «longest» | Applied (see SME N6) |
+| Teacher | N3 | final b3 "The public subnet's route table" | Applied |
+| Teacher | N4 | vpc b7 "Being public isn't a setting on the server. It comes from the subnet's route." | Applied; cues unchanged |
+| Teacher | Cut order | sg-lists b10 → NaaS → bus/road last | Judgement call 6 rewritten to that order |
+| Teacher | N5 (opt.) | Cut sg-lists b10 | Not cut (see SME N5); first in the cut order |
+| Teacher | N6 (opt.) | Softer business-park mapping | Applied: "the areas inside it will be your subnets, and the road signs will be your route tables" |
+| Teacher | N7 (opt.) | "through a partner" unexplained | Applied: dropped ("from about fifty megabits up to a hundred gigabits or more") |
+| Motion | N1 | No camera pans at z = 1 | VpcMap `shift: { y, part, cue }` prop (phone sg-lists whole map −160; phone connectivity/final VPC group only +140); fixed overlays outside the shifted group; `Comp.cam` only for real zooms; component change 4 rewritten |
+| Motion | N2 | Two false cuts | gateways → sg-lists and sg-lists → connectivity dissolve (stated in each visual); vpc → gateways stays a cut; final dissolves |
+| Motion | N3 | «zero», «locked» fire early | vpc b5 «zero#3»; connectivity b5b «locked#2» |
+| Motion | N4 | VpcMap label collisions | Merged slot table with label slots (desktop: motion's numbers; phone: see the merge note under the table) |
+| Motion | N5 | vpc workbench vs cloud; phone title vs cloud | Desktop workbench rows (strip y 70–110, ruler 300–360, range 380–440; tables 120–400 and conditions 410–512 after the cloud leaves); phone two-line title at x 24, y 72/98, VNet pill (24,128), both fading on «range» (merged with phone N2) |
+| Motion | N6 | Desktop chips run off the frame at the NAT | Desktop packets are dots with a "packet card" in the free area (y 290–330) and the table under it (y 350–500); sg-lists desktop chips ride right of the path in short form |
+| Motion | N7 | Phone route chips cross the tunnel | Tunnel as two straight segments; "R1:" chip left part, "Both subnets:" three-line chip right part (merged with phone N5) |
+| Motion | N8 | open: empty area for ~40 s | Desktop dashed "Problem 2" outline + faint "?" on «two»; phone chart full height in b0–b1 (merged with phone N10) |
+| Motion | N9 | Phone final clock has no room | Clock at (88,205) under the clinic inset |
+| Motion | N10 | Grey ✕: no XBadge grey; too faint | Component change 10: XBadge `tone: 'neutral'` drawn in `--text-primary`; RuleRows the same; the colour rule and every "grey ✕" in the scenes now say neutral ✕ at full text colour |
+| Motion | N11 | plan b1 run carried only by the bar | «three» dashed lab-row outlines, «order» numbers, «saved» chain arrows (`labSlots` class-plan option); the plan scene's longest run is now 10 words |
+| Motion | N12 | map stagger mismatch | 0.5 s apart (5 s) in both the scene and component change 1 |
+| Motion | N12 | sg-lists b3 meta tags; "½×" | One tag slot (desktop above the list card, y 50), tags replace each other; "½×" replaced by "step by step"; phone one line (merged with phone N8) |
+| Motion | N12 | gateways b1b chip has no spot | The web label's address line becomes "private 10.20.1.10" and flips to "public address" on «own» |
+| Motion | N12 | gateways b2b texts too wide | NAT expansion on the free area's top line; lab chip on two lines |
+| Motion | N12 | Three » typos | Fixed (sg-lists b0, sg-lists b2, gateways b9) |
+| Motion | N12 | Length at the real voice rate | Length section and Motion plan check: ≈ 32–34 min recorded; 14 words ≈ 4.8 s; the ≤ 14-word rule kept |
+| Motion | N12 | DevShape 'db' already exists | Component change 5: 'db', 'door', 'nat', 'compress' are already built; verify against the plan, don't rebuild |
+| Beginner | 1 | vpc b9 lab shortcut | "The lab reaches the web server by its private address. That's a shortcut: the lab's 'internet' is just one more router you control, and the lab explains it."; «control» event |
+| Beginner | 2 | sg-lists b12 group on a subnet | "…and Microsoft's can attach to a subnet too, but it's still stateful."; «still» adds "· still stateful" |
+| Beginner | opt. | Move inside global / local to the homework row | Not applied: the SME and the phone learner both confirmed the gateways b8 bridge to Lab 9's columns as correct and useful; it stays where Lab 9 is introduced |
+| Phone | N1 | Phone VpcMap budget | Merged table: VPC 190–480, one-line subnet titles, one-line device names, address tags beside web and DB, DB name at 457, extra servers x 150 / 230, bottom band 490–660 |
+| Phone | N2 | vpc phone workbench / title | One-row checklist strip (no 2×2 grid), fades on b5 "table"; title fades on «range»; b2b private tag in the workbench |
+| Phone | N3 | Intro rows too short | Component change 2: phone intro rows 80 tall when a lab row has a file; plan b1 Phone line says so |
+| Phone | N4 | Lab line order | Time + purpose first, "opens <file>" second, in plan b1, homework b1 and component change 2 (rows already carry `file`/`time`) |
+| Phone | N5 | connectivity phone collisions | Records/R1 swapped in the inset; three-line chips in the left/right parts clear of the tunnel; b7 lab notes shown one at a time in the left part instead of a morph |
+| Phone | N6 | final b3 route chip | Middle band right part, three lines "Public subnet:" / "192.168.10.0/24" / "→ VPN gateway" |
+| Phone | N7 | Two texts too wide | gateways b2b lab chip on two lines; b9 cell "Yes, if allowed" |
+| Phone | N8 | sg-lists phone labels and tags | Group/list names become the lower panel's titles; b3 tags as one line under the rules; no Lab 9 chip on phone |
+| Phone | N9 | service-models texts wider than a column | "provider stops here", "Brightwater: IaaS" and the NaaS chip go to the caption band; the legend stays for the whole scene |
+| Phone | N10 | open b1 server has no room | Server and room in the left gutter at peak height; plot from x 110 |
+| Phone | N11 | deployment phone b0 / b4 | Heading fades on b1 "public"; b4 switches panels on «hotel», «house», «own2»; "Where to stay?" on the tab row |
+| Phone | N12 | pagesDesc truncated | Parts shortened to "Route tables p5 · NAT steps p6 · Security list p7 · Review p11" (two phone lines) |
+| Phone | N13 | gateways b0 heading on phone | In the bottom band |
+
+Checks re-run on v3 (scripts in the session scratchpad: plancheck.mjs, gaps.mjs): every cue word is spoken in its
+beat, every cue is one word, no cue key repeats within a scene, and no run between events is longer than 14 words in
+any scene. 5,720 words, 119 beats.
+
+APPROVED v3 — 2026-12-10 by the SME, master teacher, motion designer, blind beginner and phone learner (changes applied;
+no further round requested).
