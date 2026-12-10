@@ -8,11 +8,16 @@ Files are stored as <cert>/<chapter>/<voice>/<sceneId>-<beatIdx>-<text hash>.mp3
 and is never served stale from a cache (files already in the bucket are skipped). The module gets
 `base` = the bucket URL and `hashed: true`, which tells LessonPlayer to add the hash to each file name.
 
-The bucket is read-only for clients. To upload, the build session briefly allows anon inserts into this bucket only,
-through the Supabase MCP, and drops the policy straight after:
-  create policy "tmp_lesson_audio_upload" on storage.objects for insert to anon with check (bucket_id = 'lessons');
+The bucket is read-only for clients. Uploads go through a permanent, GATED policy that is shut by default
+(created 2026-12-10; replaces the old create-then-drop temporary policy, so no destructive SQL is ever needed):
+  policy "lesson_audio_upload_gated" on storage.objects for insert to anon
+    with check (bucket_id = 'lessons' and public.lesson_upload_open())
+public.lesson_upload_open() (SECURITY DEFINER) is true only while a row in private.lesson_upload_window
+(no client access) has open_until in the future. To upload, open a window with ONE insert via the Supabase MCP
+(a CHECK caps it at 30 minutes), then run this script; the window closes by itself:
+  insert into private.lesson_upload_window (open_until) values (now() + interval '10 minutes');
   ... run this script with SUPABASE_ANON_KEY set to the project's anon (publishable) key ...
-  drop policy if exists "tmp_lesson_audio_upload" on storage.objects;
+There is no need to close it early; let it expire (never DROP the policy or the function).
 The session's network must allow the project's Supabase host (the cert-study-app cloud environment does).
 """
 import json, os, re, subprocess, sys
