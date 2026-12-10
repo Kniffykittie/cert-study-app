@@ -238,7 +238,8 @@ function CloudRush({ A, P }) {
   const fs = P ? 19 : 20
   // ---- b0: the year chart ----
   const hdr1 = A.p('two', 0.45)
-  const mentor = A.p('mentor', 0.45, 0, backOut) * (1 - A.p('calendar', 0.5))
+  const mentor = A.p('mentor', 0.45, 0, backOut)
+  const mentorOut = A.p('calendar', 0.5)
   const grow = A.p('calendar', 1.2, 0, easeInOut)
   const axis = A.p('calendar', 1.0)
   const spike = A.p('spring', 1.0, 0, easeInOut)
@@ -379,7 +380,7 @@ function CloudRush({ A, P }) {
       <OutPill x={S.pill[0]} y={S.pill[1]} o={pillO} p={pillP} s={21} P={P} />
 
       {/* ---- b0: who Dana is (gone again as the chart grows) ---- */}
-      <Pop x={P ? 390 : 400} y={P ? 42 : 44} p={mentor}><DanaTag x={P ? 390 : 400} y={P ? 42 : 44} w={P ? 236 : 248} text="Dana · your mentor" /></Pop>
+      {mentorOut < 1 && <g opacity={1 - mentorOut}><Pop x={P ? 384 : 400} y={P ? 42 : 44} p={mentor}><DanaTag x={P ? 384 : 400} y={P ? 42 : 44} w={256} text="Dana · your mentor" /></Pop></g>}
 
       {/* ---- b3 ---- */}
       <Qmark x={P ? 162 : C.x + 140} y={P ? 38 : 37} s={0.6 * popScale(q1)} o={Math.min(1, q1)} />
@@ -831,7 +832,7 @@ function CloudWhat({ A, P }) {
             <g transform={`translate(${L.band.cloud[0]} ${L.band.cloud[1]}) scale(0.4)`}><DevShape type="cloud" stroke="var(--text-primary)" /></g>
           </g>
           <Txt x={L.band.cloud[0]} y={L.band.lblY} s={19} w={800}>Cloud</Txt>
-          <Pop x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} p={solved}><Check x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} s={0.85} /></Pop>
+          <Pop x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} p={solved}><Check x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} /></Pop>
           <Burst x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} s={A.since('hour') - 2.2} r={18} reduced={A.reduced} />
         </g>
       )}

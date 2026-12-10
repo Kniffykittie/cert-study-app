@@ -12,12 +12,20 @@ const { Txt, Device, Pill, Check, Arrow, Burst, Ring, XBadge, Qmark, Firewall, t
 // fade in on one cue, out on another (either may be a '#k' beat start)
 const io = (A, a, b, d = 0.4) => A.p(a, d) * (b ? 1 - A.p(b, d) : 1)
 const pulse = (A, k, d = 1.2, delay = 0) => (A.reduced ? 0 : bump(A.since(k) - delay, d))
-// items that share one slot, each replacing the last (the next one starts only after the previous is gone)
-const slotO = (A, keys, i, end) => A.p(keys[i], 0.3, i ? 0.15 : 0) * (i < keys.length - 1 ? 1 - A.p(keys[i + 1], 0.15) : 1) * (end ? 1 - A.p(end, 0.3) : 1)
 const T = props => <Txt s={19} {...props} />
 const T19 = props => <Txt s={19} w={800} anchor="start" {...props} />
 
 // the packet's position on the map is a faint dot (never covers a label); what it carries is the chip beside it
+// a pill whose text is start-anchored, so text typed into it grows to the right instead of from the centre
+function TagPill({ x, y, w, text, c = 'var(--text-primary)', fill = 'var(--surface)', o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o}>
+      <rect x={x} y={y - 18} width={w} height="29" rx="14" fill={fill} stroke={c} strokeWidth="2" />
+      <T x={x + 14} y={y + 2} w={800} anchor="start">{text}</T>
+    </g>
+  )
+}
 function Dot({ x, y, o = 1 }) {
   if (o <= 0.001) return null
   return <circle cx={x} cy={y} r="7" fill="var(--text-primary)" opacity={0.45 * o} />
@@ -69,7 +77,8 @@ function Moon({ x, y, o = 1 }) {
 }
 
 // ---------- RuleRows: a numbered rule list read top down (the 1.2 firewall table's row-scan look) ----------
-// Each row: { n, t1 (plain meaning), t2 (exact match text, already typed), o, st, struck, tick, nm, hi: [x0, x1, amount] }
+// Each row: { n, t1 (plain meaning), t2 (exact match text, already typed), o, st, struck, tick, nm, hi: [x0, x1, amount],
+// glow (soft warning wash on the whole row), box: [x0, x1, amount] (neutral outline round part of t2), tag (end text) }
 // st: 'scan' = being checked (dashed outline) · 'miss' = checked, no match (dashed) · 'match' = the rule that applies
 // (fill + ✓) · 'fault' = a real failure (red fill + red ✕) · 'blocked' = a rule doing its job on an attacker (neutral fill)
 function RuleRows({ L, top, rows }) {
@@ -83,6 +92,7 @@ function RuleRows({ L, top, rows }) {
     const ro = r.struck ? 1 - 0.7 * r.struck : 1
     return (
       <g key={r.k || i} opacity={Math.min(1, r.o) * ro} data-obj={`rule ${r.n}`}>
+        {r.glow > 0.001 && <rect x={L.x - 5} y={y - 5} width={L.w + 10} height={L.rh + 10} rx="11" fill="var(--warning)" opacity={0.35 * r.glow} />}
         <rect x={L.x} y={y} width={L.w} height={L.rh} rx="8" fill={fill} stroke={stroke} strokeWidth={st ? (st === 'fault' ? 3 : 2.5) : 1.5} strokeDasharray={st === 'scan' || st === 'miss' ? '7 5' : undefined} />
         {r.hi && r.hi[2] > 0.001 && <rect x={L.txtX + r.hi[0] - 3} y={l2 - 18} width={r.hi[1] - r.hi[0] + 6} height="23" rx="5" fill="var(--warning)" opacity={0.4 * r.hi[2]} />}
         {st === 'match' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} />
@@ -90,6 +100,8 @@ function RuleRows({ L, top, rows }) {
             : <T x={L.numX} y={l1} w={900}>{r.n}</T>}
         <T x={L.txtX} y={l1} w={800} anchor="start">{r.t1}</T>
         {r.t2 && <T x={L.txtX} y={l2} w={700} anchor="start">{r.t2}</T>}
+        {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 4} y={l2 - 18} width={r.box[1] - r.box[0] + 8} height="24" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 4" opacity={r.box[2]} />}
+        {r.tag && r.tag[1] > 0.001 && <T x={L.x + L.w - 12} y={l2} w={800} anchor="end" o={r.tag[1]}>{r.tag[0]}</T>}
         {r.nm > 0.001 && <T x={L.x + L.w - 12} y={r.t2 ? l2 : l1} w={800} anchor="end" o={r.nm}>no match</T>}
         {r.tick > 0.001 && <Check x={L.x + L.w - 22} y={l2 - 6} s={L.rh > 48 ? 0.95 : 0.7} o={r.tick} />}
         {r.struck > 0.001 && <line x1={L.txtX - 6} y1={l1 - 6} x2={L.txtX + 6 + 340 * r.struck} y2={l1 - 6} stroke="var(--text-primary)" strokeWidth="3" />}
@@ -101,7 +113,7 @@ function RuleRows({ L, top, rows }) {
 const IN_RULES = [
   { n: '100', t1: 'Deny · known attackers', t2: 'from 198.51.100.128/25' },
   { n: '200', t1: 'Allow · DB queries from public subnet', t2: 'TCP 5432 from 10.20.1.0/24' },
-  { n: '300', t1: 'Allow · replies to DB requests', t2: 'TCP 1024–65535 from anywhere' },
+  { n: '300', t1: 'Allow · replies to the DB\'s updates', t2: 'TCP 1024–65535 from anywhere' },
   { n: '*', t1: 'Deny · everything else', t2: '' },
 ]
 const OUT_RULES = [
@@ -111,6 +123,8 @@ const OUT_RULES = [
 ]
 // text offsets (Arial bold 19) inside OUT 100's exact text, for the range glows
 const RANGE_X = [235, 341], END_X = [288, 341]
+// "from anywhere" inside IN 300's exact text (b9: the wide-open trade-off)
+const ANY_X = [154, 289]
 
 // ---------- sg-lists ----------
 function SgList({ A, P, scene }) {
@@ -125,9 +139,11 @@ function SgList({ A, P, scene }) {
   const fx = P ? 270 : 238 // free-area centre
   // ----- map points (map coordinates; on phones the whole map shifts up) -----
   const M = P
-    ? { web: [250, 302], gate: [300, 352], door: [456, 412], db: [430, 412], nat: [420, 300], att: [[480, 236], [480, 344], [312, 346]], chip: [132, 283] }
+    ? { web: [250, 302], gate: [372, 352], door: [456, 412], db: [430, 412], nat: [420, 300], att: [[480, 236], [480, 346]], chip: [132, 283] }
     : { web: [700, 206], gate: [700, 300], door: [752, 368], db: [712, 368], nat: [850, 206], att: [[470, 164], [480, 272], [690, 272]], chip: null }
-  const gateChk = P ? [330, 344] : [712, 281], doorChk = P ? [498, 384] : [790, 372]
+  const gateChk = P ? [404, 344] : [712, 281], doorChk = P ? [498, 384] : [790, 372]
+  // phone: a blocked packet's ✕ sits on the subnet boundary left of the gate (the chip's corner would land on a label)
+  const gateX = [340, 344]
   const CK = P ? 1 : 0.8 // map checks stay at least 19 units on phones
   // ----- the packet -----
   let pk = null
@@ -158,10 +174,10 @@ function SgList({ A, P, scene }) {
   }
   if (b === 10 && A.on('downloads')) {
     if (!A.on('three')) {
-      const pos = A.on('https', 1.3) ? hop([M.gate, [M.gate[0] + (P ? 60 : 90), M.gate[1] - 16], M.nat], A.p('https', 0.8, 1.3, easeInOut)) : hop([M.db, M.door, M.gate], A.p('https', 1.0, 0, easeInOut))
+      const pos = A.on('https', 1.3) ? hop([M.gate, [M.gate[0] + (P ? 30 : 90), M.gate[1] - (P ? 20 : 16)], M.nat], A.p('https', 0.8, 1.3, easeInOut)) : hop([M.db, M.door, M.gate], A.p('https', 1.0, 0, easeInOut))
       pk = { pos, l1: 'Update request', l2: '→ TCP 443', o: A.p('downloads', 0.4) * (1 - A.p('https', 0.4, 2.0)) }
     } else {
-      const pos = A.on('three', 1.5) ? hop([M.gate, M.door, M.db], A.p('three', 1.0, 1.5, easeInOut)) : hop([M.nat, [M.gate[0] + (P ? 60 : 90), M.gate[1] - 16], M.gate], A.p('three', 0.8, 0, easeInOut))
+      const pos = A.on('three', 1.5) ? hop([M.gate, M.door, M.db], A.p('three', 1.0, 1.5, easeInOut)) : hop([M.nat, [M.gate[0] + (P ? 30 : 90), M.gate[1] - (P ? 20 : 16)], M.gate], A.p('three', 0.8, 0, easeInOut))
       pk = { pos, l1: 'Update reply', l2: ':443 → :50123', o: A.p('three', 0.4) * (1 - A.p('three', 0.4, 2.8)) }
     }
   }
@@ -194,9 +210,12 @@ function SgList({ A, P, scene }) {
   const inRows = IN_RULES.map((r, i) => {
     const t2p = i === 0 ? A.p('blocks', 0.8) : i === 1 ? A.p('r200', 0.8) : i === 2 ? A.p('three', 0.8, 1.2) : 0
     return {
-      ...r, k: 'in' + i, t2: typed(r.t2, t2p), st: inSt[i], nm: inNm[i], tick: ticks * A.p('perfect', 0.3, i * 0.15),
-      o: A.p('numbered', 0.35, 0.2 + i * 0.25),
+      ...r, k: 'in' + i, t2: i === 3 ? typed('implicit deny (Lab 7)', A.p('implicit', 0.6)) : typed(r.t2, t2p), st: inSt[i], nm: inNm[i],
+      tick: ticks * A.p('perfect', 0.3, i * 0.15), o: A.p('numbered', 0.35, 0.2 + i * 0.25),
       hi: i === 0 && b === 5 ? [0, 206, pulse(A, 'blocks', 2.0, 0.4)] : null,
+      glow: i === 3 && b === 3 ? A.p('bottom', 0.4) : 0,
+      box: i === 2 && b === 10 ? [...ANY_X, A.p('tradeoff', 0.4)] : null,
+      tag: i === 2 && b === 10 ? ['wide', A.p('tradeoff', 0.4, 0.3)] : null,
     }
   })
   const outRows = OUT_RULES.map((r, i) => {
@@ -221,11 +240,11 @@ function SgList({ A, P, scene }) {
   const hlOut = Math.max(pulse(A, 'outbound', 2.0), pulse(A, 'way', 2.0), pulse(A, 'ob8', 2.0))
   // ----- map state -----
   const doorLit = Math.max(b === 1 ? A.p('badge', 0.4) * (1 - A.p('#2', 0.4)) : 0, pulse(A, 'individual', 1.4), pulse(A, 'checks', 1.6, 0.6), pulse(A, 'auto6', 1.4),
-    b === 12 && A.on('both11') ? 1 - A.p('sees', 0.3) : 0, pulse(A, 'again', 1.0, 1.2))
+    b === 12 && A.on('both11') ? 1 - A.p('sees', 0.3) : 0, pulse(A, 'again', 1.0, 1.2), pulse(A, 'tradeoff', 2.2))
   const gateGlow = Math.max(pulse(A, 'two'), pulse(A, 'subnet', 1.4), pulse(A, 'ent4', 1.4, 0.8), pulse(A, 'leaving', 1.4, 0.8), pulse(A, 'both11', 1.4), pulse(A, 'mem6', 1.2))
   const gateO = b === 12 && A.on('mistake') && A.since('mistake') < 0.6 && !A.reduced ? 0.15 : 1
   const webGlow = Math.max(pulse(A, 'follow', 1.6), pulse(A, 'web7', 1.6), b === 9 && A.on('times') ? 0.6 : 0)
-  const o = { vpc: 1, pub: 1, priv: 1, web: 1, db: 1, gate: gateO, door: 1, lb: P ? 1 - 0.75 * dimP : 1, nat: 1 - 0.75 * dimP, igw: P ? 1 - dimP : 1 - 0.7 * dimP }
+  const o = { vpc: 1, pub: 1, priv: 1, web: 1, db: 1, gate: P ? 0 : gateO, door: 1, lb: P ? 1 - 0.75 * dimP : 1, nat: 1 - 0.75 * dimP, igw: P ? 1 - dimP : 1 - 0.7 * dimP }
   const lbl = { igw: 1 - dimP, lb: P ? 1 - 0.75 * dimP : 1, nat: 1 - 0.75 * dimP, web: 1, db: 1, dbAddr: 1, webAddr: 0, vpcLabel: 1 }
   const hi = { web: webGlow, door: doorLit, db: pulse(A, 'downloads', 1.4) }
   // ----- overlays inside the map -----
@@ -264,12 +283,13 @@ function SgList({ A, P, scene }) {
   // compact security-group card + memory note (from b2), the list's stateless chip
   const sgO = A.p('subnet', 0.5, 0.2)
   const memO = A.p('rem5', 0.4)
-  const memGlow = Math.max(pulse(A, 'rem5', 1.4), pulse(A, 'auto6', 1.6), b === 13 ? pulse(A, 'still', 1.2) : 0)
+  const memGlow = Math.max(pulse(A, 'rem5', 1.4), pulse(A, 'auto6', 1.6), pulse(A, 'tradeoff', 2.2), b === 13 ? pulse(A, 'still', 1.2) : 0)
   const slO = A.p('stateless', 0.4)
   const slGlow = Math.max(pulse(A, 'stateless', 1.2), pulse(A, 'mem6', 1.4))
   const mapOver = (
     <g>
       {gateGlow > 0 && <circle cx={M.gate[0]} cy={M.gate[1]} r="30" fill="var(--warning)" opacity={0.3 * gateGlow} />}
+      {P && <GateIcon x={M.gate[0]} y={M.gate[1]} o={gateO} s={0.9} />}
       <Guard x={M.gate[0] - (P ? 38 : 40)} y={M.gate[1] - (P ? 2 : 8)} o={b === 1 ? A.p('guard', 0.4) : 0} />
       <Qmark x={M.gate[0] + (P ? 34 : -30)} y={M.gate[1] - (P ? 0 : 14)} s={0.6} o={qO} />
       <Qmark x={M.door[0] + (P ? 14 : 40)} y={M.door[1] - (P ? 40 : 30)} s={0.6} o={qO} />
@@ -283,18 +303,18 @@ function SgList({ A, P, scene }) {
       {/* the list's chip at the gate and the group's compact card at the door */}
       {slO > 0.001 && (
         <g opacity={slO} data-obj="stateless chip">
-          {slGlow > 0 && <rect x={P ? 36 : 464} y={P ? 387 : 272} width="232" height="28" rx="12" fill="var(--warning)" opacity={0.35 * slGlow} />}
-          <rect x={P ? 40 : 468} y={P ? 390 : 276} width="224" height="22" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
-          <T x={P ? 152 : 580} y={P ? 407 : 293} w={800}>Stateless: no memory</T>
+          {slGlow > 0 && <rect x={P ? 36 : 464} y={P ? 385 : 272} width="232" height="28" rx="12" fill="var(--warning)" opacity={0.35 * slGlow} />}
+          <rect x={P ? 40 : 468} y={P ? 388 : 276} width="224" height="22" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
+          <T x={P ? 152 : 580} y={P ? 405 : 293} w={800}>Stateless: no memory</T>
         </g>
       )}
       {sgO > 0.001 && (P
         ? (
           <g opacity={sgO} data-obj="security group chip">
-            {memGlow > 0 && <rect x={40} y={421} width={330} height="30" rx="12" fill="var(--warning)" opacity={0.35 * memGlow} />}
-            <rect x={40} y={424} width={194} height="24" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
-            <T x={137} y={442} w={800}>SG: 5432 from web</T>
-            <T x={238} y={442} w={800} anchor="start" o={memO}>51544 ↔ 5432</T>
+            {memGlow > 0 && <rect x={36} y={412} width={202} height={memO > 0 ? 54 : 30} rx="12" fill="var(--warning)" opacity={0.35 * memGlow} />}
+            <rect x={40} y={416} width={194} height="22" rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <T x={137} y={433} w={800}>SG: 5432 from web</T>
+            <T x={48} y={459} w={800} anchor="start" o={memO}>51544 → 5432</T>
           </g>
         )
         : (
@@ -324,7 +344,7 @@ function SgList({ A, P, scene }) {
       {b === 10 && <Check x={gateChk[0]} y={gateChk[1]} s={CK} o={A.on('three') ? A.p('three', 0.3, 1.3) : A.p('https', 0.3, 1.0) * (1 - A.p('https', 0.3, 2.2))} />}
       {/* b3: the ghost reply route back out */}
       {b === 4 && A.on('rb3') && (
-        <path d={P ? 'M 404 392 L 310 360 L 262 312' : 'M 680 346 L 680 312 L 676 214'} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" opacity={0.55 * A.p('rb3', 0.5)} />
+        <path d={P ? 'M 404 392 L 372 360 L 262 312' : 'M 680 346 L 680 312 L 676 214'} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" opacity={0.55 * A.p('rb3', 0.5)} />
       )}
       {/* b7: does it still work? b8: the web server waits until it times out */}
       <Qmark x={M.web[0] + (P ? 46 : 46)} y={M.web[1] - (P ? 20 : 62)} s={0.6} o={b === 8 ? A.p('work', 0.35) : b === 9 ? 1 - A.p('#9', 0.3) : 0} />
@@ -346,7 +366,7 @@ function SgList({ A, P, scene }) {
         <g>
           {A.on('pass') && (
             <g opacity={1 - A.p('atk', 0.3)}>
-              <path d={P ? 'M 300 312 L 300 372 L 448 404' : 'M 700 236 L 700 322 L 744 358'} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeDasharray={`${300 * A.p('pass', 1.0)} 400`} />
+              <path d={P ? 'M 318 326 L 372 360 L 448 404' : 'M 700 250 L 700 322 L 744 358'} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeDasharray={`${300 * A.p('pass', 1.0)} 400`} />
               <T x={P ? 300 : 728} y={P ? 292 : 291} w={800} anchor="start" o={A.p('pass', 0.4, 0.6)}>must pass both</T>
             </g>
           )}
@@ -358,6 +378,7 @@ function SgList({ A, P, scene }) {
             : <g opacity={A.p('sees', 0.4)}><T x={784} y={336} w={800} anchor="start">never</T><T x={784} y={358} w={800} anchor="start">reached</T></g>)}
         </g>
       )}
+      {P && b === 9 && <XBadge x={gateX[0]} y={gateX[1]} o={A.p('deny', 0.3)} />}
       {/* the packet: a faint dot on the route, its chip beside it */}
       {pk && (
         <g transform={`translate(${pk.sh || 0} 0)`}>
@@ -366,8 +387,8 @@ function SgList({ A, P, scene }) {
             <g key={i} opacity={k}>
               <line x1={pk.pos[0]} y1={pk.pos[1]} x2={cp[0] + (P ? 83 : -85)} y2={cp[1]} stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="4 4" opacity={(pk.o ?? 1) * 0.8} />
               <PChip x={cp[0]} y={cp[1]} w={P ? 166 : 170} l1={pk.x && A.on('atk', 1.5) ? 'Blocked: from' : pk.l1} l2={pk.l2} o={pk.o ?? 1} hi={pk.hi || 0} tone={pk.tone} />
-              {pk.tone === 'fault' && <XBadge x={cp[0] + (P ? 66 : 70)} y={cp[1] - 26} o={A.p('deny', 0.3)} />}
-              {pk.x && <XBadge x={cp[0] + (P ? 66 : 70)} y={cp[1] - 26} o={A.p('atk', 0.3, 1.3)} tone="neutral" />}
+              {!P && pk.tone === 'fault' && <XBadge x={cp[0] + 70} y={cp[1] - 26} o={A.p('deny', 0.3) * (pk.o ?? 1)} />}
+              {!P && pk.x && <XBadge x={cp[0] + 70} y={cp[1] - 26} o={A.p('atk', 0.3, 1.3) * (pk.o ?? 1)} tone="neutral" />}
             </g>
           ))}
         </g>
@@ -382,15 +403,14 @@ function SgList({ A, P, scene }) {
   const legO = b === 1 ? 1 : b === 2 ? 1 - A.p('individual', 0.3) : 0
   const preO = b === 3 ? A.p('access', 0.4) * (1 - A.p('numbered', 0.3)) : 0
   const listTitleO = b < 3 ? 0 : b === 3 ? A.p('subnet', 0.35, 0.35) : 1
-  const metaKeys = ['trickiest', 'slowly', 'normal', 'nine']
   const nl = b === 11
   const nlO = nl ? A.p('#11', 0.5) : b === 12 ? 1 - A.p('#12', 0.4) : 0
   const sumO = b === 12 ? A.p('g11', 0.4) : b === 13 ? 1 : 0
   const namesO = b === 13 ? A.p('names', 0.4) : 0
   const xv = v => (P ? 50 + (440 * v) / 65535 : 60 + (360 * v) / 65535)
   const NL = P
-    ? { os: 384, know: 426, some: 450, b1: [460, 22], b2: [488, 22], ax: 530, axL: 556, wide: [572, 30], wait: 630, end: 490 }
-    : { os: 150, know: 188, some: 212, b1: [222, 24], b2: [252, 24], ax: 300, axL: 326, wide: [346, 30], wait: 404, end: 420 }
+    ? { os: 384, know: 450, b1: [460, 22], b2: [488, 22], ax: 530, axL: 556, wide: [572, 30], end: 490 }
+    : { os: 150, know: 210, b1: [222, 24], b2: [252, 24], ax: 300, axL: 326, wide: [346, 30], end: 420 }
   const card = (
     <g>
       <rect x={C.x} y={C.y} width={C.w} height={C.h} rx="14" fill="var(--surface)" fillOpacity="0.55" stroke="var(--border)" strokeWidth="1.5" opacity={clamp(dimP * 1.6 - 0.6)} />
@@ -488,13 +508,13 @@ function SgList({ A, P, scene }) {
         </g>
       )}
       {/* phone tags under the outbound rules */}
-      {P && b === 7 && <T x={270} y={630} w={800} o={A.p('moment', 0.4)}>why 1024? soon</T>}
-      {P && b === 9 && <Pill x={270} y={606} text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4)} />}
+      {P && b === 9 && <Pill x={270} y={600} text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4)} />}
+      {P && b === 9 && <Pill x={270} y={637} text="✓ follow the reply" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('habit', 0.4)} />}
       {P && b === 10 && <Pill x={270} y={642} text="Stateless = write the reply rule too" s={19} c="var(--text-primary)" o={A.p('write', 0.4)} />}
       {P && b === 10 && A.on('bonus') && (
         <g opacity={A.p('bonus', 0.4)}>
           <rect x={30} y={344} width={480} height="28" rx="10" fill={tint('var(--accent-blue)', 22)} stroke="var(--text-primary)" strokeWidth="2" />
-          <T x={270} y={364} w={900}>Lab 9 · bonus: a security list</T>
+          <T x={44} y={364} w={900} anchor="start">{'Lab 9 bonus' + typed(': ping replies dropped', A.p('ping', 0.7))}</T>
         </g>
       )}
       {/* b10: the number line of temporary ports */}
@@ -502,9 +522,10 @@ function SgList({ A, P, scene }) {
         <g opacity={nlO}>
           <rect x={C.x + 8} y={C.y + (P ? 8 : 30)} width={C.w - 16} height={C.h - (P ? 16 : 60)} rx="12" fill="var(--surface)" opacity="0.97" />
           {[0, 1, 2].map(i => <g key={i} opacity={A.p('different', 0.4, i * 0.25)}><Device type="pc" x={(P ? 150 : 140) + i * (P ? 120 : 100)} y={NL.os} s={0.55} /></g>)}
-          <T x={NL.end} y={NL.know} w={900} anchor="end" o={A.p('worth', 0.4)}>know this (1.1)</T>
-          <T x={NL.end} y={NL.some} w={800} anchor="end" o={A.p('fortynine', 0.4)}>some systems</T>
-          {A.on('worth') && <rect x={xv(49152) - 6} y={NL.b1[0] - 6} width={xv(65535) - xv(49152) + 12} height={NL.b1[1] + 12} rx="8" fill="var(--warning)" opacity={0.35 * A.p('worth', 0.4)} />}
+          {/* the blue bar's label: the range on «forty-nine», "know this" on «know»; the purple bar's on «lower» */}
+          <T x={NL.end} y={NL.know} w={900} anchor="end" o={A.p('fortynine', 0.4, 0.3)}>{'49152–65535' + typed(' (know this, 1.1)', A.p('worth', 0.6))}</T>
+          <T x={xv(32768) - 8} y={NL.b2[0] + (P ? 18 : 19)} w={800} anchor="end" o={A.p('lower', 0.4, 0.3)}>others start lower</T>
+          {A.on('exam10') && <rect x={xv(49152) - 6} y={NL.b1[0] - 6} width={xv(65535) - xv(49152) + 12} height={NL.b1[1] + 12} rx="8" fill="var(--warning)" opacity={0.35 * A.p('exam10', 0.4)} />}
           <rect x={xv(49152)} y={NL.b1[0]} width={(xv(65535) - xv(49152)) * A.p('fortynine', 0.6)} height={NL.b1[1]} rx="5" fill={tint('var(--accent-blue)', 60)} stroke="var(--text-primary)" strokeWidth="1.5" />
           <rect x={xv(32768)} y={NL.b2[0]} width={(xv(60999) - xv(32768)) * A.p('lower', 0.6)} height={NL.b2[1]} rx="5" fill={tint('var(--accent-purple)', 45)} stroke="var(--text-primary)" strokeWidth="1.5" opacity={A.p('lower', 0.2)} />
           <line x1={xv(0)} y1={NL.ax} x2={xv(0) + (xv(65535) - xv(0)) * A.p('nl', 0.7, 0, easeInOut)} y2={NL.ax} stroke="var(--text-primary)" strokeWidth="3" />
@@ -518,7 +539,6 @@ function SgList({ A, P, scene }) {
               <T x={(xv(1024) + xv(65535)) / 2} y={NL.wide[0] + 21} w={800} o={A.p('wider', 0.3, 0.5)}>1024–65535 · lists allow this</T>
             </g>
           )}
-          <T x={(xv(1024) + xv(65535)) / 2} y={NL.wait} w={800} fill="var(--text-secondary)" o={A.p('wait', 0.4)}>can wait</T>
         </g>
       )}
       {/* b11–b12: the one-line summary of each */}
@@ -564,16 +584,12 @@ function SgList({ A, P, scene }) {
   // ----- desktop top slot (one tag at a time) and the top-right corner -----
   const topSlot = !P && (
     <g>
-      {b === 4 && metaKeys.map((k, i) => {
-        const txt = ['trickiest part', 'step by step', 'normal to rewind ↺', 'Lab 9 makes it concrete'][i]
-        return <Pill key={k} x={36} y={50} anchor="start" text={txt} s={19} c={i === 0 ? 'var(--warning)' : 'var(--text-primary)'} fill={i === 0 ? tint('var(--warning)', 18) : 'var(--surface)'} o={slotO(A, metaKeys, i, '#5')} />
-      })}
-      {b === 7 && <Pill x={36} y={50} anchor="start" text="why 1024? soon" s={19} c="var(--text-primary)" o={A.p('moment', 0.4)} />}
+      {b === 4 && <TagPill x={36} y={50} w={276} text={'Trickiest part' + typed(' · step by step', A.p('slowly', 0.5))} c="var(--warning)" fill={tint('var(--warning)', 18)} o={A.p('trickiest', 0.4)} />}
       {b === 9 && <Pill x={36} y={50} anchor="start" text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4)} />}
+      {b === 9 && <Pill x={470} y={50} anchor="start" text="✓ follow the reply" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('habit', 0.4)} />}
       {b === 10 && <Pill x={36} y={50} anchor="start" text="Stateless = write the reply rule too" s={19} c="var(--text-primary)" o={A.p('write', 0.4)} />}
-      {b === 10 && <Pill x={470} y={50} anchor="start" text="Lab 9 · bonus: a security list" s={19} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={A.p('bonus', 0.4)} />}
+      {b === 10 && <TagPill x={470} y={50} w={342} text={'Lab 9 bonus' + typed(': ping replies dropped', A.p('ping', 0.7))} fill={tint('var(--accent-blue)', 18)} o={A.p('bonus', 0.4)} />}
       {b === 12 && <Pill x={36} y={50} anchor="start" text="Defense in depth" s={19} c="var(--text-primary)" o={A.p('defense', 0.4)} />}
-      {b === 13 && <Pill x={36} y={50} anchor="start" text="names vary" s={19} c="var(--text-primary)" o={A.p('names', 0.4)} />}
     </g>
   )
   return (

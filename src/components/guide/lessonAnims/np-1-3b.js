@@ -197,7 +197,7 @@ function rsL(P) {
 const rowTop = (L, r) => L.top + (4 - r) * L.rh
 const colMid = (L, c) => L.x[c] + L.cw / 2
 
-function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P }) {
+function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P, txtO = 1 }) {
   if (p <= 0.001) return null
   const x = L.x[c] + (P ? 4 : 5), y = rowTop(L, r) + 3, w = L.cw - (P ? 8 : 10), h = L.rh - 6
   const k = (0.88 + 0.12 * p) * (1 + 0.06 * pulse)
@@ -208,7 +208,7 @@ function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P }) {
       {glow > 0 && <rect x={x - 7} y={y - 7} width={w + 14} height={h + 14} rx="12" fill="var(--accent-purple)" opacity={0.35 * glow} />}
       <rect x={x} y={y} width={w} height={h} rx="7" fill={you ? tint('var(--accent-purple)', 32) : tint('var(--text-secondary)', 12)} stroke={you ? 'var(--accent-purple)' : 'var(--text-secondary)'} strokeWidth="2" />
       {!you && <rect x={x} y={y} width={w} height={h} rx="7" fill="url(#rs-hatch)" />}
-      {!P && <Txt x={cx} y={cy + 7} s={19} w={800}>{you ? 'You' : 'Provider'}</Txt>}
+      <Txt x={cx} y={cy + 7} s={19} w={800} o={txtO}>{you ? 'You' : P ? 'Prov.' : 'Provider'}</Txt>
     </g>
   )
 }
@@ -285,13 +285,14 @@ function RespStack({ A, P }) {
     const group = [...RS_WHO[c]].map((w, i) => (w === who ? i : -1)).filter(i => i >= 0)
     return A.p(RS_CUE[c][who === 'P' ? 0 : 1], 0.45, group.indexOf(r) * 0.2, backOut)
   }
+  const colIn = c => (c === 0 ? 1 : A.p(RS_HEAD[c], 0.6, 0, easeInOut))
   const topPulse = c => bump(A.since('single') - c * 0.35, 0.55)
   const onlyGlow = bump(A.since('only'), 1.4)
 
   // the amber staircase: IaaS step settles, then it rises for PaaS and SaaS
   const blink = bump(A.since('line'), 0.8)
   const stepO = 1 - 0.85 * blink
-  const handGlow = i => bump(A.since('hand') - i * 0.45, 0.7)
+  const handGlow = i => bump(A.since('hand') - i * 0.45, 0.7) + (i === 0 ? bump(A.since('method'), 1.2) : 0)
   const sI = A.p('control', 0.5, 0, easeInOut)
   const stairs = [
     { pts: [[L.x[1], yI], [L.x[1] + L.cw + g2, yI]], p: 1, o: sI, dy: -26 * (1 - sI) },
@@ -302,6 +303,7 @@ function RespStack({ A, P }) {
   // b0 definition chips (desktop: in their row for 2 s; phone: caption band)
   const chipO = k => A.p(k, 0.3) * (1 - A.p(k, 0.3, 2))
   const gridMid = (L.x[0] + L.right) / 2
+  const chipX = 700
 
   // b5 ring over the top row, gone when Dana's question starts
   const ringP = A.p('top', 0.8, 0, easeInOut) * fadeOut(A, '#6')
@@ -325,22 +327,26 @@ function RespStack({ A, P }) {
   const caps = [
     { k: 'hypervisor', lines: ['hypervisor = runs the VMs'], dur: 2 },
     { k: 'runtime', lines: ['runtime = what the code runs on'], dur: 2 },
-    { k: 'control', lines: ['provider stops here'], box: 300, amber: true },
     { k: 'database', lines: ['e.g. managed database', { t: 'you: the tables', k: 'tables' }, { t: 'provider: the server', k: 'underneath' }] },
     { k: 'email', lines: ['e.g. web email'] },
     { k: 'always', lines: ['Always yours', { t: 'exam trap', k: 'trap', amber: true }] },
+    { k: 'method', lines: ['find the line →', 'read the answer'], box: 300, amber: true },
     { k: 'build', lines: ['Brightwater: IaaS'], box: 280 },
-    { k: 'site', lines: ['Booking site ×3'], icon: 'site' },
-    { k: 'danas', lines: ['Dana\'s pick: IaaS'], icon: 'dana' },
-    { k: 'installs', lines: ['Installs OS, web, DB', { t: '+ patches monthly', k: 'month' }], col: 1 },
-    { k: 'uploads', lines: ['Uploads code', { t: '+ managed DB', k: 'managed' }], col: 2 },
-    { k: 'subscribes', lines: ['Subscribes', { t: 'Sets hours', k: 'hours' }, { t: '+ staff logins', k: 'logins' }], col: 3 },
+    { k: 'site', lines: [] },
     { k: 'job', lines: ['Who patches?'] },
     { k: 'flaw', lines: ['new OS flaw!'], box: 220, amber: true },
     { k: 'naas', lines: ['NaaS: network as a service', '(not on the objective)'], box: 400 },
   ]
-  const capCur = P ? captionNow(A, caps) : -1
-  const capCol = capCur >= 0 ? caps[capCur].col : undefined
+  // phone b8: three one-liners under the grid, all visible together, cleared on «remember»
+  const waysO = fadeOut(A, 'remember', 0.4)
+  const ways = [
+    { c: 1, parts: [['IaaS: you patch the OS', 'installs'], [' monthly', 'month']] },
+    { c: 2, parts: [['PaaS: upload code', 'uploads'], [' + DB', 'managed']] },
+    { c: 3, parts: [['SaaS: subscribe', 'subscribes'], [', set hours', 'hours'], [' + logins', 'logins']] },
+  ]
+  let capCol
+  ways.forEach(wy => { if (A.since(wy.parts[0][1]) >= 0) capCol = wy.c })
+  const capColO = capCol !== undefined ? clamp(A.since(ways[capCol - 1].parts[0][1]) / 0.3) * waysO : 0
 
   return (
     <g>
@@ -361,11 +367,11 @@ function RespStack({ A, P }) {
         </g>
       )}
 
-      {/* the four empty columns (the set) */}
-      {L.x.map((x, c) => (
-        <rect key={c} x={x + (P ? 1 : 0)} y={L.top - 4} width={L.cw - (P ? 2 : 0)} height={5 * L.rh + 8} rx="10" fill="none" stroke="var(--text-secondary)" strokeOpacity="0.55" strokeWidth="2" data-obj={`${RS_COLS[c]} column`} />
+      {/* the On-prem column is the set; IaaS, PaaS and SaaS draw themselves in when each is named */}
+      {L.x.map((x, c) => colIn(c) > 0.001 && (
+        <rect key={c} x={x + (P ? 1 : 0)} y={L.top - 4} width={L.cw - (P ? 2 : 0)} height={5 * L.rh + 8} rx="10" fill="none" stroke="var(--text-secondary)" strokeOpacity="0.55" strokeWidth="2" pathLength="100" strokeDasharray={colIn(c) < 1 ? '100' : undefined} strokeDashoffset={colIn(c) < 1 ? 100 * (1 - colIn(c)) : undefined} data-obj={`${RS_COLS[c]} column`} />
       ))}
-      {P && capCol !== undefined && <rect x={L.x[capCol] + 1} y={L.top - 4} width={L.cw - 2} height={5 * L.rh + 8} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={clamp((A.since(caps[capCur].k)) / 0.3)} />}
+      {P && capColO > 0.001 && <rect x={L.x[capCol] + 1} y={L.top - 4} width={L.cw - 2} height={5 * L.rh + 8} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={capColO} />}
 
       {/* rows: label + empty slots, bottom-up on their words */}
       {RS_ROWS.map((row, r) => {
@@ -376,14 +382,15 @@ function RespStack({ A, P }) {
         return (
           <g key={r} opacity={rp} data-obj={`row ${row.m}`}>
             {lines.map((l, i) => <Txt key={i} x={L.lx} y={8 * (1 - rp) + (lines.length === 1 ? cy + 7 : cy - 4 + i * 22)} s={fs} w={800} anchor="start">{l}</Txt>)}
-            {L.x.map((x, c) => <rect key={c} x={x + (P ? 4 : 5)} y={y + 3} width={L.cw - (P ? 8 : 10)} height={L.rh - 6} rx="7" fill="none" stroke="var(--text-secondary)" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 5" />)}
+            {L.x.map((x, c) => colIn(c) > 0.001 && <rect key={c} x={x + (P ? 4 : 5)} y={y + 3} width={L.cw - (P ? 8 : 10)} height={L.rh - 6} rx="7" fill="none" stroke="var(--text-secondary)" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 5" opacity={clamp(colIn(c) * 1.5 - 0.5)} />)}
           </g>
         )
       })}
 
       {/* cells */}
       {RS_WHO.map((col, c) => [...col].map((who, r) => (
-        <Cell key={`${c}-${r}`} L={L} c={c} r={r} who={who} P={P} p={cellP(c, r)} pulse={r === 4 ? topPulse(c) : 0} glow={c === 3 && r === 4 ? onlyGlow : 0} />
+        <Cell key={`${c}-${r}`} L={L} c={c} r={r} who={who} P={P} p={cellP(c, r)} pulse={r === 4 ? topPulse(c) : 0} glow={c === 3 && r === 4 ? onlyGlow : 0}
+          txtO={P && r === 2 && c === 1 ? fadeOut(A, 'night', 0.3) : P && r === 2 && c === 2 ? fadeOut(A, 'managed', 0.3, 2.1) : 1} />
       )))}
 
       {/* headings */}
@@ -412,17 +419,23 @@ function RespStack({ A, P }) {
             </g>
           )
         })}
-        {!P && sI > 0.001 && (
-          <g opacity={sI * stepO}>
-            <line x1={346} y1={yI} x2={L.x[1]} y2={yI} stroke="var(--warning)" strokeWidth="2" strokeDasharray="6 5" />
-            <Txt x={344} y={yI + 11} s={fs} w={800} anchor="end">provider stops here</Txt>
+        {sI * fadeOut(A, 'paas', 0.4) > 0.001 && (
+          <g opacity={sI * stepO * fadeOut(A, 'paas', 0.4)} data-obj="boundary label">
+            {P ? (
+              <g>
+                <Txt x={L.x[1] + L.cw + 12} y={yI - 6} s={20} w={800} anchor="start">provider</Txt>
+                <Txt x={L.x[1] + L.cw + 12} y={yI + 19} s={20} w={800} anchor="start">stops here</Txt>
+              </g>
+            ) : (
+              <Txt x={L.x[1] + L.cw + g2 + 12} y={yI + 7} s={fs} w={800} anchor="start">provider stops here</Txt>
+            )}
           </g>
         )}
       </g>
 
       {/* b0 definitions (desktop) */}
-      {!P && <Pill x={gridMid} y={rowTop(L, 1) + L.rh / 2 + 4} text="hypervisor = runs the VMs" s={20} c="var(--text-primary)" o={chipO('hypervisor')} />}
-      {!P && <Pill x={gridMid} y={rowTop(L, 2) + L.rh / 2 + 4} text="runtime = what the code runs on" s={20} c="var(--text-primary)" o={chipO('runtime')} />}
+      {!P && <Pill x={chipX} y={rowTop(L, 1) + L.rh / 2 + 4} text="hypervisor = runs the VMs" s={20} c="var(--text-primary)" o={chipO('hypervisor')} />}
+      {!P && <Pill x={chipX} y={rowTop(L, 2) + L.rh / 2 + 4} text="runtime = what the code runs on" s={20} c="var(--text-primary)" o={chipO('runtime')} />}
 
       {/* b1 on-prem: you patch it */}
       <Wrench x={P ? 222 : 478} y={P ? 106 : 126} s={P ? 0.8 : 0.7} o={A.p('patch', 0.4)} />
@@ -441,6 +454,8 @@ function RespStack({ A, P }) {
       {/* b7 the answer: a ✓ on IaaS */}
       <Check x={P ? 306 : 600} y={P ? 106 : 128} s={P ? 0.7 : 0.9} o={A.p('hers', 0.4, 0.25, backOut)} />
       {b === 7 && <Burst x={P ? 306 : 600} y={P ? 106 : 128} s={A.since('hers') - 0.25} r={P ? 14 : 18} reduced={A.reduced} />}
+
+      {!P && <Pill x={gridMid} y={64} text="find the line → read the answer" s={20} c="var(--warning)" fill={tint('var(--warning)', 22)} o={A.p('method', 0.4, 0, backOut) * fadeOut(A, 'build', 0.35)} />}
 
       {/* desktop band: b3/b4 examples, b7 Brightwater's tag, b8 the three ways */}
       {!P && (
@@ -471,8 +486,8 @@ function RespStack({ A, P }) {
           {bandLine(colMid(L, 3), 'Sets hours', 'hours', 1)}
           {bandLine(colMid(L, 3), '+ staff', 'logins', 2)}
           {bandLine(colMid(L, 3), 'logins', 'logins', 3, 0.3)}
-          <SiteIcon x={196} y={462} o={A.p('site', 0.4, 0, backOut)} />
-          <Txt x={236} y={471} s={24} w={900} anchor="start" o={A.p('site', 0.4, 0.2)}>×3</Txt>
+          <SiteIcon x={78} y={462} o={A.p('site', 0.4, 0, backOut)} />
+          <Txt x={116} y={469} s={20} w={900} anchor="start" o={A.p('site', 0.4, 0.2)}>{typed('1 site × 3 ways', A.p('site', 0.7, 0.2))}</Txt>
           <Pill x={colMid(L, 1)} y={102} text="Brightwater: IaaS" s={19} c="var(--accent-blue)" o={bwPill} />
           {bwPill > 0.001 && (
             <g opacity={A.p('danas', 0.4, 0, backOut) * fadeOut(A, 'remember')}>
@@ -506,6 +521,30 @@ function RespStack({ A, P }) {
       <Moon x={colMid(L, 1) + (P ? -12 : 36)} y={rowTop(L, 2) + L.rh / 2} s={0.7} o={A.p('night', 0.4, 0, backOut)} />
       <Wrench x={colMid(L, 1) + (P ? 14 : 52)} y={rowTop(L, 2) + L.rh / 2} s={0.6} o={A.p('night', 0.4, 0.25)} />
       {[2, 3].map((c, i) => <Hourglass key={c} x={P ? colMid(L, c) + 34 : colMid(L, c) + 42} y={P ? 130 : 128} s={P ? 0.7 : 0.85} o={A.p('waits', 0.4, i * 0.3, backOut)} />)}
+
+      {/* phone b8: the site, Dana's pick, and the three ways together */}
+      {P && waysO > 0.001 && A.p('site', 0.4) > 0.001 && (
+        <g opacity={waysO} data-obj="three ways">
+          <SiteIcon x={140} y={486} s={0.75} o={A.p('site', 0.4, 0, backOut)} />
+          <Txt x={172} y={494} s={21} w={900} anchor="start" o={A.p('site', 0.4, 0.2)}>{typed('1 site × 3 ways', A.p('site', 0.7, 0.2))}</Txt>
+          {ways.map((wy, i) => {
+            let text = ''
+            wy.parts.forEach(([pt, k]) => { text += typed(pt, A.p(k, 0.6)) })
+            return text && (
+              <g key={i}>
+                <rect x={40} y={522 + i * 38} width="8" height="28" rx="3" fill={capCol === wy.c ? 'var(--text-primary)' : 'var(--text-secondary)'} />
+                <Txt x={60} y={543 + i * 38} s={20} w={800} anchor="start">{text}</Txt>
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {P && (
+        <g opacity={A.p('danas', 0.4, 0, backOut) * fadeOut(A, 'remember')} data-obj="dana pick">
+          <circle cx={266} cy={106} r="15" fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="2.5" />
+          <Txt x={266} y={113} s={19} w={900}>D</Txt>
+        </g>
+      )}
 
       {/* phone caption band */}
       {P && <CaptionBand A={A} items={caps} />}

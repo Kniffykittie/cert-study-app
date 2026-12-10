@@ -239,9 +239,11 @@ function loadAt(u) {
   return LOAD[LOAD.length - 1][1]
 }
 const FILL_AT = [0.36, 0.42, 0.48, 0.56] // servers 3–6 start (8:05, 8:10, 8:15, 8:20)
-const EMPTY_AT = [0.95, 0.895, 0.865, 0.83] // servers 3–6 removed (6 first) as the load stays under 30%
-const CLOCK = [[0, '8:00 a.m.'], [0.36, '8:05 a.m.'], [0.42, '8:10 a.m.'], [0.48, '8:15 a.m.'], [0.56, '8:20 a.m.'], [0.66, '10:30 a.m.'], [0.76, '12:00 p.m.'], [0.83, '12:30 p.m.'], [0.895, '1:00 p.m.']]
-const clockAt = u => CLOCK.reduce((txt, [k, s]) => (u >= k ? s : txt), CLOCK[0][1])
+const EMPTY_AT = [0.97, 0.93, 0.89, 0.85] // servers 3–6 removed (6 first), one per 15 minutes under 30%
+const CLOCK = [[0, '8:00 a.m.'], [0.36, '8:05 a.m.'], [0.42, '8:10 a.m.'], [0.48, '8:15 a.m.'], [0.56, '8:20 a.m.']]
+// from «afternoon» the clock reads 1:00 p.m. and then steps with each removal
+const PM = [[0.85, '1:15 p.m.'], [0.89, '1:30 p.m.'], [0.93, '1:45 p.m.'], [0.97, '2:00 p.m.']]
+const clockAt = (u, pm) => (pm ? PM : CLOCK).reduce((txt, [k, s]) => (u >= k ? s : txt), pm ? '1:00 p.m.' : CLOCK[0][1])
 // MiniChart's data, repeated so the glow can sit exactly on its steps
 const WEEKS = 52
 const BASE = Array.from({ length: WEEKS }, (_, i) => 0.24 + 0.05 * Math.sin(i * 1.7) + 0.03 * Math.cos(i * 0.9))
@@ -252,8 +254,14 @@ function Autoscale({ A, P }) {
   const b = A.b, t = A.t, R = A.reduced
   const fs = P ? 20 : 21
 
+  // ---- b0 opening: the cold-open year chart is back (Problem 1, the spring rush), then hands over to the two words
+  const OC = P ? { x: 50, y: 200, w: 440, h: 200, hdr: [50, 172] } : { x: 240, y: 150, w: 480, h: 180, hdr: [240, 124] }
+  const ocO = b === 0 ? (0.35 + 0.65 * A.p('back0', 0.5)) * (1 - A.p('words', 0.35)) : 0
+  const rushP = A.p('rush0', 0.5)
+  const obw = OC.w / WEEKS
+  const spk = [OC.x + 9 * obw - 4, OC.x + 15 * obw + 4]
   // ---- b0: two words, "=" becomes "≠", Scalability rises to the title
-  const cards = A.p('words', 0.5, 0, backOut)
+  const cards = A.p('words', 0.5, 0.2, backOut)
   const rise = A.p('scalability', 0.9, 0, easeInOut)
   const toEl = A.p('elasticity', 0.6)
   const tPos = P ? [270, 56] : [480, 60]
@@ -269,7 +277,8 @@ function Autoscale({ A, P }) {
   const pR = P ? [30, 356, 480, 274] : [500, 100, 420, 355]
   const upO = panO * A.p('up', 0.4), outO = panO * A.p('out', 0.4)
   const srv = P ? { x: 200, yb: 318, w: 66, h0: 82, h1: 150 } : { x: 250, yb: 415, w: 84, h0: 110, h1: 200 }
-  const srvH = mix(srv.h0, srv.h1, A.p('bigger', 1.0, 0, easeInOut))
+  // scale down (b2) takes it back one size
+  const srvH = mix(srv.h0, srv.h1, A.p('bigger', 1.0, 0, easeInOut) - 0.4 * A.p('sdown', 0.8, 0, easeInOut))
   const ceilY = srv.yb - srv.h1 - 10
   const ceilP = A.p('ceiling', 0.7, 0, easeInOut)
   const xs4 = P ? [135, 225, 315, 405] : [575, 665, 755, 845]
@@ -277,7 +286,9 @@ function Autoscale({ A, P }) {
   const lb = P ? [270, 440] : [710, 210]
   const lbO = A.p('balancer', 0.5)
   const failO = A.p('failing', 0.4)
-  const srvO = i => (i === 1 || i === 2 ? 1 : A.p('more', 0.45, i === 0 ? 0 : 0.25, backOut))
+  // scale in (b2) removes the right-hand server again
+  const srvO = i => (i === 1 || i === 2 ? 1 : A.p('more', 0.45, i === 0 ? 0 : 0.25, backOut)) * (i === 3 ? 1 - A.p('sin', 0.6, 0, easeInOut) : 1)
+  const failed = A.on('failing')
 
   // ---- b3+: elasticity title, the busy-ness chart
   const C = P ? { x0: 80, x1: 500, y0: 128, y1: 318, ylab: [80, 108], clock: [432, 108], cw: 150, time: [500, 338] } : { x0: 100, x1: 505, y0: 162, y1: 392, ylab: [100, 146], clock: [436, 140], cw: 160, time: [505, 418] }
@@ -296,7 +307,10 @@ function Autoscale({ A, P }) {
   const slotW = P ? 44 : 38, slotH = 60, srvS = P ? 0.45 : 0.55
   // b5: the morning, driven by one progress value u (the line is the one main mover; servers and clock follow it)
   const u = 0.1 * A.p('eight', 0.8, 0, lin) + 0.17 * A.p('surge', 1.2, 0, lin) + 0.07 * A.p('s70', 0.6, 0, lin) + 0.2 * A.p('added', 1.8, 0, lin)
-    + 0.06 * A.p('six', 0.6, 0, lin) + 0.32 * A.p('afternoon', 2.6, 0, lin) + 0.08 * A.p('shrinks', 0.8, 0, lin)
+    + 0.06 * A.p('six', 0.6, 0, lin) + 0.22 * A.p('afternoon', 1.4, 0, lin) + 0.18 * A.p('shrinks', 1.3, 0, lin)
+  const pm = A.on('afternoon')
+  const nOn = Array.from({ length: 8 }, (_, i) => i).filter(i => (i < 2 ? 1 : i > 5 ? 0 : (u >= FILL_AT[i - 2] && u < EMPTY_AT[i - 2]) ? 1 : 0)).length
+  const countO = A.p('#5', 0.4) * until(A, 7, 0.5)
   const filled = i => (i < 2 ? 1 : i > 5 ? 0 : clamp((u - FILL_AT[i - 2]) / 0.012) - clamp((u - EMPTY_AT[i - 2]) / 0.012))
   const b4O = until(A, 5)
   const why = A.p('why', 0.4) * (1 - A.p('fails', 0.3))
@@ -311,7 +325,8 @@ function Autoscale({ A, P }) {
   // ---- b6: the cold-open chart returns, capacity follows the bars, the bill drops
   const MC = P ? { x: 40, y: 112, w: 460, h: 196 } : { x: 60, y: 150, w: 450, h: 240 }
   const mcO = A.p('remember', 0.6, 0.2)
-  const stepped = A.p('follows', 1.4, 0, easeInOut)
+  // the "idle" label fades first so the stepped line never draws across it
+  const stepped = A.p('follows', 1.4, 0.3, easeInOut)
   const mtop = v => MC.y + MC.h - v * MC.h
   const bw = MC.w / WEEKS
   const glowSeg = (pick, o) => o > 0.001 && (
@@ -342,8 +357,17 @@ function Autoscale({ A, P }) {
 
   return (
     <g>
-      {/* b0: the stage holds two empty card outlines from the first frame (the set); the word cards land in them */}
-      {b === 0 && cards < 0.999 && [cA, cB].map(([x, y], i) => <rect key={i} x={x - 140} y={y - 42} width="280" height="84" rx="16" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" opacity={0.45 * (1 - clamp(cards))} />)}
+      {/* b0: the cold-open chart is the set from the first frame (dim), lit on «back», the spike called out on «rush» */}
+      {ocO > 0.001 && (
+        <g opacity={ocO} data-obj="problem 1 chart">
+          <Txt x={OC.hdr[0]} y={OC.hdr[1]} s={22} w={900} anchor="start" o={A.p('back0', 0.4)}>Problem 1</Txt>
+          <MiniChart x={OC.x} y={OC.y} w={OC.w} h={OC.h} grow={1} spike={1} axis={1} P={P} />
+          {rushP > 0.001 && <g opacity={rushP}>
+            <rect x={spk[0]} y={OC.y + OC.h * 0.08} width={spk[1] - spk[0]} height={OC.h * 0.92 + 4} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth={2.5 + 1.5 * bump(A.since('rush0'), 0.6)} strokeDasharray="7 5" />
+            <Pill x={spk[1] + 14} y={OC.y + OC.h * 0.32} text="spring rush" anchor="start" s={20} c="var(--text-primary)" />
+          </g>}
+        </g>
+      )}
       {/* b0: the two word cards → the title */}
       {b <= 3 && (
         <g opacity={(1 - toEl) * (b === 0 ? Math.min(1, cards) : 1)} data-obj="scalability">
@@ -352,7 +376,7 @@ function Autoscale({ A, P }) {
         </g>
       )}
       {b === 0 && cards > 0.001 && (
-        <g opacity={Math.min(1, cards) * (1 - rise)} data-obj="elasticity">
+        <g opacity={Math.min(1, cards) * (1 - A.p('scalability', 0.3))} data-obj="elasticity">
           {card(cB[0], cB[1], 1)}
           <Txt x={cB[0]} y={cB[1] + 13} s={36} w={900}>Elasticity</Txt>
         </g>
@@ -419,8 +443,9 @@ function Autoscale({ A, P }) {
         <g opacity={outO}>
           <Txt x={pR[0] + pR[2] / 2} y={pR[1] + 32} s={fs} w={800}>Scale out (horizontal)</Txt>
           {lbO > 0.001 && <g opacity={lbO}>
-            {xs4.map((x, i) => srvO(i) > 0.05 && <g key={i} opacity={0.6}>{ln(lb[0], lb[1] + (P ? 18 : 21), x, sy - (P ? 26 : 29))}</g>)}
-            {xs4.map((x, i) => (srvO(i) > 0.5 && !(i === 1 && failO > 0.5)) && Array.from({ length: 3 }, (_, k) => {
+            {xs4.map((x, i) => srvO(i) > 0.05 && <g key={i} opacity={0.6 * srvO(i) * (i === 1 ? 1 - 0.6 * failO : 1)}>{ln(lb[0], lb[1] + (P ? 18 : 21), x, sy - (P ? 26 : 29), i === 1 && failed ? { strokeDasharray: '5 6' } : {})}</g>)}
+            {/* traffic stops to the failed server the moment its ✕ lands */}
+            {xs4.map((x, i) => (srvO(i) > 0.5 && !(i === 1 && failed)) && Array.from({ length: 3 }, (_, k) => {
               const p = R ? (k + 0.5) / 3 : (t * 0.8 + k / 3 + i * 0.13) % 1
               const [px, py] = along([[lb[0], lb[1] + (P ? 18 : 21)], [x, sy - (P ? 26 : 29)]], p)
               return <circle key={`${i}-${k}`} cx={px} cy={py} r="4.5" fill="var(--accent-blue)" />
@@ -481,7 +506,7 @@ function Autoscale({ A, P }) {
           <Burst x={C.x0 + 0.3 * (C.x1 - C.x0)} y={yv(70)} s={A.since('s70') - 0.3} r={14} reduced={R} />
         </g>
       )}
-      <ClockPill x={C.clock[0]} y={C.clock[1]} w={C.cw} s={P ? 19 : 20} text={clockAt(u)} o={A.p('eight', 0.4) * (1 - A.p('remember', 0.5))} />
+      <ClockPill x={C.clock[0]} y={C.clock[1]} w={C.cw} s={P ? 19 : 20} text={clockAt(u, pm)} pop={b === 5 ? bump(A.since('afternoon'), 0.4) : 0} o={A.p('eight', 0.4) * (1 - A.p('remember', 0.5))} />
 
       {/* the autoscaling chip (b3) heads the rule card (b4) */}
       {cardO > 0.001 && (
@@ -502,6 +527,8 @@ function Autoscale({ A, P }) {
             const isNew = i === 2 && newO > 0.001
             return <g key={i}>
               <rect x={x - slotW / 2} y={slotY - slotH / 2} width={slotW} height={slotH} rx="7" fill="none" stroke={isNew ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth={isNew ? 3 : 2} strokeDasharray="6 5" opacity={isNew ? 0.6 + 0.4 * newO : 0.8} />
+              {/* a running server fills its slot with the accent, so filled and empty slots read apart */}
+              {f > 0.001 && <rect x={x - slotW / 2} y={slotY - slotH / 2} width={slotW} height={slotH} rx="7" fill={tint('var(--accent-blue)', 34)} stroke="var(--accent-blue)" strokeWidth="2.5" opacity={Math.min(1, f)} />}
               {i === 1 && (othO > 0.001 || spareP > 0.001) && <rect x={x - slotW / 2 - 4} y={slotY - slotH / 2 - 4} width={slotW + 8} height={slotH + 8} rx="9" fill="var(--warning)" opacity={0.3 * Math.max(othO, spareP * b4O) * (1 + 0.5 * bump(A.since('spare'), 0.8))} />}
               {f > 0.001 && <g opacity={Math.min(1, f)} transform={`translate(${x} ${slotY}) scale(${0.6 + 0.4 * Math.min(1, f)}) translate(${-x} ${-slotY})`}><Device type="server" x={x} y={slotY} s={srvS} t={t} reduced={R} /></g>}
             </g>
@@ -511,6 +538,7 @@ function Autoscale({ A, P }) {
           <Spinner x={slotX(2)} y={slotY} t={t} reduced={R} o={startO} />
           {/* the temporary third server that slides out on "removing" (b6) */}
           {outSrvO > 0.001 && <g opacity={outSrvO}><Device type="server" x={slotX(2) + outSlide * (P ? 140 : 160)} y={slotY} s={srvS} t={t} reduced={R} /></g>}
+          <Txt x={P ? 270 : 740} y={P ? 572 : 414} s={P ? 20 : 21} w={900} o={countO}>{`${nOn} servers`}</Txt>
         </g>
       )}
       {rowO > 0.001 && b === 4 && (
@@ -525,7 +553,7 @@ function Autoscale({ A, P }) {
       {mcO > 0.001 && (
         <g opacity={mcO}>
           <MiniChart x={MC.x} y={MC.y} w={MC.w} h={MC.h} grow={1} spike={1} cap={1} band={1} stepped={stepped} axis={1} P={P} />
-          <Txt x={MC.x + MC.w * 0.62} y={mtop(0.86) + (mtop(0.3) - mtop(0.86)) / 2 + 7} s={P ? 19 : 20} w={800} o={1 - stepped}>idle: 46 weeks</Txt>
+          <Txt x={MC.x + MC.w * 0.62} y={mtop(0.86) + (mtop(0.3) - mtop(0.86)) / 2 + 7} s={P ? 19 : 20} w={800} o={1 - A.p('follows', 0.3)}>idle: 46 weeks</Txt>
           {glowSeg(i => !SPRING(i), mostO)}
           {glowSeg(SPRING, springO)}
         </g>
