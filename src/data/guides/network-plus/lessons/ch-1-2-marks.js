@@ -796,7 +796,7 @@ const MARKS = {
  "proxy-2": {
   "cues": {
    "mt2_1": "balancer",
-   "mx2_1": "balancer"
+   "mx2_3": "reverse"
   },
   "marks": [
    {
@@ -815,17 +815,15 @@ const MARKS = {
     "delay": 0.1
    },
    {
-    "cue": "mx2_1",
-    "kind": "underline",
-    "x": 331,
-    "y": 467,
-    "w": 178,
-    "h": 24,
+    "cue": "mx2_3",
+    "kind": "note",
+    "text": "Many load balancers = reverse proxies",
+    "x": 500,
+    "y": 300,
     "p": {
-     "x": 166,
-     "y": 529,
-     "w": 168,
-     "h": 22
+     "x": 270,
+     "y": 300,
+     "s": 19
     },
     "delay": 0.1
    }

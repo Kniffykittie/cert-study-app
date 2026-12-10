@@ -135,7 +135,8 @@ const MARKS = {
    "mk2_1": "counts",
    "mk2_3": "byte",
    "mk2_4": "six",
-   "mx2_1": "nine"
+   "mx2_1": "nine",
+   "mx2_2": "patterns"
   },
   "marks": [
    {
@@ -183,6 +184,20 @@ const MARKS = {
     "cue": "mx2_1",
     "kind": "note",
     "text": "0 1 2 3 4 5 6 7 8 9 A B C D E F",
+    "x": 480,
+    "y": 496,
+    "p": {
+     "x": 270,
+     "y": 512,
+     "s": 19
+    },
+    "delay": 0.1,
+    "out": "mx2_2"
+   },
+   {
+    "cue": "mx2_2",
+    "kind": "note",
+    "text": "4 bits = 16 patterns = 1 hex digit",
     "x": 480,
     "y": 496,
     "p": {
@@ -786,7 +801,8 @@ const MARKS = {
  "map-2": {
   "cues": {
    "mx2_1": "built",
-   "mx2_2": "back"
+   "mx2_2": "back",
+   "mx2_3": "normal"
   },
   "marks": [
    {
@@ -794,10 +810,23 @@ const MARKS = {
     "kind": "note",
     "text": "Everything after this builds on it",
     "x": 480,
-    "y": 478,
+    "y": 456,
     "p": {
      "x": 270,
-     "y": 604,
+     "y": 592,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_3",
+    "kind": "note",
+    "text": "Feeling fuzzy at first is normal",
+    "x": 480,
+    "y": 484,
+    "p": {
+     "x": 270,
+     "y": 620,
      "s": 19
     },
     "delay": 0.1
@@ -807,10 +836,10 @@ const MARKS = {
     "kind": "note",
     "text": "Every idea comes back more than once",
     "x": 480,
-    "y": 508,
+    "y": 512,
     "p": {
      "x": 270,
-     "y": 634,
+     "y": 648,
      "s": 19
     },
     "delay": 0.1
