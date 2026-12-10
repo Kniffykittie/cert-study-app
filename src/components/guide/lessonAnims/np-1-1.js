@@ -14,6 +14,10 @@ const { Txt, Device, Pill, tint, clamp, mix, typed, wrapText, along } = KIT
 //   cols[1].valCues?: { fieldKey: cue }            optional: that second-column value fades in on its own cue (not with the column)        row + first example value appear on the field's cue
 //   cols:   [{ name, vals: { k: text } }, { name, cue, vals }]   2nd column appears on its cue; differing values are outlined
 //   notes:  [{ cue, text }]                          lines under the table (a common mistake, an exam twist)
+//   preview?: { cue, n?, keep? }   empty row slots that appear on cue before any field is named (n slots, default = fields);
+//           on `keep` the extra slots fall away and the rest settle where the real rows will land ("lots of fields, five matter")
+//   ruler?: { cue, out?, rows: [{ label, cue, groups: [[name, bytes]] }] }   byte-for-byte size comparison drawn over the
+//           dimmed table (one box per byte, same scale for every row), e.g. UDP's 8 bytes against TCP's 20
 // }
 function HeaderFields({ A, P, scene }) {
   const v = scene.visual
@@ -34,6 +38,7 @@ function HeaderFields({ A, P, scene }) {
   const bottom = top + n * rh
   const diff = k => has2 && (C[1].mark ? C[1].mark.includes(k) : C[1].vals[k] !== undefined && C[1].vals[k] !== C[0].vals[k])
   const headO = k => (P && has2 ? (k === 0 ? 1 - c2 : c2) : k === 0 ? 1 : c2)
+  const rul = v.ruler ? A.p(v.ruler.cue, 0.45) * (v.ruler.out ? 1 - A.p(v.ruler.out, 0.4) : 1) : 0
   return (
     <g>
       <Txt x={lx} y={P ? 60 : 70} s={P ? 24 : 28} w={900} anchor="start">{v.caption}</Txt>
@@ -41,6 +46,22 @@ function HeaderFields({ A, P, scene }) {
       {C.map((c, ci) => (
         <Txt key={ci} x={colX[ci] + 12} y={top - 18} s={P ? 19 : 19} w={800} anchor="start" fill="var(--purple-text)" o={headO(ci)}>{c.name}</Txt>
       ))}
+      {v.preview && (() => {
+        const pv = v.preview, N = pv.n || n
+        const k = pv.keep ? A.p(pv.keep, 0.7, 0, easeInOut) : 0
+        const rhN = (bottom - top) / N
+        return Array.from({ length: N }, (_, i) => {
+          const inO = A.p(pv.cue, 0.35, i * (N > 6 ? 0.06 : 0.12))
+          if (inO <= 0.001) return null
+          const kept = i < n
+          const y = kept ? mix(top + i * rhN, top + i * rh, k) : top + i * rhN + 30 * k
+          const h = kept ? mix(rhN, rh, k) : rhN
+          const filled = kept ? A.p(F[i].cue, 0.45) : 0
+          const o = inO * (kept ? 1 - filled : 1 - k) * 0.9
+          return o > 0.001 && <rect key={i} x={lx - 12} y={y + 4} width={W - 2 * lx + 24} height={Math.max(6, h - 8)} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="6 6" opacity={o} />
+        })
+      })()}
+      <g opacity={1 - 0.85 * rul}>
       {F.map((f, i) => {
         const p = A.p(f.cue, 0.45, 0, backOut)
         if (p <= 0.001) return null
@@ -71,6 +92,8 @@ function HeaderFields({ A, P, scene }) {
           </g>
         )
       })}
+      </g>
+      {rul > 0.001 && <Ruler A={A} P={P} R={v.ruler} o={rul} top={top} bottom={bottom} W={W} />}
       {(v.notes || []).map((nt, i) => {
         const nextCue = (v.notes[i + 1] || {}).cue
         const o = A.p(nt.cue, 0.45) * (nextCue ? 1 - A.p(nextCue, 0.3) : 1)
@@ -80,6 +103,44 @@ function HeaderFields({ A, P, scene }) {
         return (
           <g key={i} opacity={o}>
             {lines.map((l, j) => <Txt key={j} x={W / 2} y={y0 + j * (P ? 27 : 28)} s={sz} w={800} fill={nt.warn ? 'var(--warning)' : 'var(--text-primary)'}>{l}</Txt>)}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+// One box per byte, every row on the same scale, so the sizes compare at a glance. Boxes fill left to right on the row's cue.
+function Ruler({ A, P, R, o, top, bottom, W }) {
+  const max = Math.max(...R.rows.map(r => r.groups.reduce((n, g) => n + g[1], 0)))
+  const x0 = P ? 92 : 170
+  const bw = ((P ? W - 30 : W - 110) - x0) / max
+  const rowGap = (bottom - top - 40) / R.rows.length
+  return (
+    <g opacity={o}>
+      <rect x={P ? 14 : 70} y={top - 6} width={W - (P ? 28 : 140)} height={bottom - top + 12} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" opacity="0.96" />
+      {R.rows.map((r, ri) => {
+        const n = r.groups.reduce((t, g) => t + g[1], 0)
+        const y = top + 50 + ri * rowGap
+        const p = A.p(r.cue, 0.9)
+        const shown = Math.round(n * p)
+        let at = 0
+        return (
+          <g key={r.label} opacity={Math.min(1, p * 3)}>
+            <Txt x={x0 - 14} y={y + 8} s={P ? 21 : 24} w={900} anchor="end">{r.label}</Txt>
+            {Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * bw + 1.5} y={y - 18} width={bw - 3} height={36} rx="4" fill={i < shown ? tint('var(--accent-blue)', 40) : 'none'} stroke="var(--accent-blue)" strokeWidth="1.5" opacity={i < shown ? 1 : 0.25} />)}
+            <Txt x={x0 + n * bw + 10} y={y + 8} s={P ? 19 : 20} w={900} anchor="start" o={clamp(p * 2 - 1)}>{n}</Txt>
+            {r.groups.map(([name, b]) => {
+              const gx = x0 + at * bw
+              at += b
+              const go = clamp((shown - (at - b)) / b)
+              return (
+                <g key={name} opacity={go}>
+                  <line x1={gx + 3} y1={y + 24} x2={gx + b * bw - 3} y2={y + 24} stroke="var(--text-secondary)" strokeWidth="2" />
+                  <Txt x={gx + (b * bw) / 2} y={y + 48} s={P ? 19 : 19} w={700} fill="var(--text-secondary)">{name}</Txt>
+                </g>
+              )
+            })}
           </g>
         )
       })}
@@ -136,7 +197,7 @@ function Domains({ A, P }) {
         </g>
       )}
       {routerP > 0.001 && (
-        <g opacity={routerP * (b >= 4 ? 1 - 0.75 * A.p('#4', 0.4) : 1)}>
+        <g opacity={routerP * (b >= 4 ? 1 - A.p('#4', 0.4) : 1)}>
           {[['a', 'pa'], ['b', 'pb']].map(([s, ps], gi) => {
             const S = L2[s]
             const ctr = P ? [270, gi ? 540 : 150] : [gi ? 780 : 180, 250]
@@ -193,6 +254,7 @@ function Domains({ A, P }) {
                   )
                 })}
                 <Device type="switch" x={sw[0]} y={sw[1]} s={0.6} t={t} reduced={A.reduced} />
+                <Pill x={P ? 410 : 700} y={P ? 455 : 352} text="1 broadcast domain" s={sz} o={A.p('one', 0.4, 0.2)} c="var(--accent-blue)" />
               </g>
             )
           })()}

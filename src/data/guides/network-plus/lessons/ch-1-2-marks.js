@@ -58,26 +58,10 @@ const MARKS = {
  },
  "firewall-1": {
   "cues": {
-   "mk1_1": "secure",
    "mk1_2": "says",
    "mk1_3": "matches#2"
   },
   "marks": [
-   {
-    "cue": "mk1_1",
-    "kind": "circle",
-    "x": 104,
-    "y": 241,
-    "w": 71,
-    "h": 19,
-    "p": {
-     "x": 133,
-     "y": 120,
-     "w": 74,
-     "h": 22
-    },
-    "delay": 0.1
-   },
    {
     "cue": "mk1_2",
     "kind": "underline",
@@ -112,25 +96,9 @@ const MARKS = {
  },
  "firewall-2": {
   "cues": {
-   "mk2_1": "second",
    "mk2_2": "records"
   },
   "marks": [
-   {
-    "cue": "mk2_1",
-    "kind": "circle",
-    "x": 104,
-    "y": 241,
-    "w": 71,
-    "h": 19,
-    "p": {
-     "x": 133,
-     "y": 120,
-     "w": 74,
-     "h": 22
-    },
-    "delay": 0.1
-   },
    {
     "cue": "mk2_2",
     "kind": "circle",
@@ -204,58 +172,10 @@ const MARKS = {
  },
  "ids-ips-2": {
   "cues": {
-   "mk2_1": "intrusion",
-   "mk2_2": "mirroring",
-   "mk2_3": "tap",
    "mt2_1": "copy",
    "mt2_2": "switch"
   },
   "marks": [
-   {
-    "cue": "mk2_1",
-    "kind": "underline",
-    "x": 190,
-    "y": 363,
-    "w": 162,
-    "h": 24,
-    "p": {
-     "x": 283,
-     "y": 357,
-     "w": 154,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_2",
-    "kind": "circle",
-    "x": 362,
-    "y": 166,
-    "w": 76,
-    "h": 28,
-    "p": {
-     "x": 62,
-     "y": 316,
-     "w": 76,
-     "h": 28
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk2_3",
-    "kind": "circle",
-    "x": 362,
-    "y": 349,
-    "w": 76,
-    "h": 52,
-    "p": {
-     "x": 322,
-     "y": 384,
-     "w": 76,
-     "h": 52
-    },
-    "delay": 0.1
-   },
    {
     "cue": "mt2_1",
     "kind": "underline",
@@ -291,7 +211,6 @@ const MARKS = {
  "ids-ips-4": {
   "cues": {
    "mk4_1": "copy",
-   "mk4_2": "alert",
    "mk4_3": "block"
   },
   "marks": [
@@ -308,16 +227,6 @@ const MARKS = {
      "w": 154,
      "h": 22
     },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk4_2",
-    "kind": "underline",
-    "x": 485,
-    "y": 345,
-    "w": 274,
-    "h": 24,
-    "p": null,
     "delay": 0.1
    },
    {
@@ -339,8 +248,7 @@ const MARKS = {
  },
  "ids-ips-5": {
   "cues": {
-   "mk5_1": "positive",
-   "mk5_2": "normal#2"
+   "mk5_1": "positive"
   },
   "marks": [
    {
@@ -357,62 +265,15 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
-   },
-   {
-    "cue": "mk5_2",
-    "kind": "circle",
-    "x": 522,
-    "y": 167,
-    "w": 223,
-    "h": 24,
-    "p": {
-     "x": 62,
-     "y": 429,
-     "w": 212,
-     "h": 22
-    },
-    "delay": 0.1
    }
   ]
  },
  "proxy-3": {
   "cues": {
-   "mk3_1": "transparent",
-   "mk3_2": "firewall",
    "mk3_3": "nothing",
    "mk3_4": "computer"
   },
   "marks": [
-   {
-    "cue": "mk3_1",
-    "kind": "underline",
-    "x": 58,
-    "y": 249,
-    "w": 328,
-    "h": 24,
-    "p": {
-     "x": 48,
-     "y": 251,
-     "w": 311,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk3_2",
-    "kind": "circle",
-    "x": 251,
-    "y": 201,
-    "w": 139,
-    "h": 24,
-    "p": {
-     "x": 159,
-     "y": 183,
-     "w": 132,
-     "h": 22
-    },
-    "delay": 0.1
-   },
    {
     "cue": "mk3_3",
     "kind": "underline",
@@ -448,7 +309,6 @@ const MARKS = {
  "proxy-4": {
   "cues": {
    "mk4_1": "forward",
-   "mk4_2": "reverse",
    "mk4_3": "explicit"
   },
   "marks": [
@@ -463,21 +323,6 @@ const MARKS = {
      "x": 159,
      "y": 183,
      "w": 132,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mk4_2",
-    "kind": "circle",
-    "x": 351,
-    "y": 441,
-    "w": 138,
-    "h": 24,
-    "p": {
-     "x": 185,
-     "y": 503,
-     "w": 130,
      "h": 22
     },
     "delay": 0.1
@@ -557,10 +402,7 @@ const MARKS = {
   "cues": {
    "mk2_1": "fibre",
    "mk2_2": "ethernet",
-   "mk2_3": "databases",
-   "mk2_4": "folders",
-   "mu2_1": "switches",
-   "mu2_2": "iscsi"
+   "mk2_4": "folders"
   },
   "marks": [
    {
@@ -594,21 +436,6 @@ const MARKS = {
     "delay": 0.1
    },
    {
-    "cue": "mk2_3",
-    "kind": "circle",
-    "x": 584,
-    "y": 158,
-    "w": 32,
-    "h": 44,
-    "p": {
-     "x": 84,
-     "y": 418,
-     "w": 32,
-     "h": 44
-    },
-    "delay": 0.1
-   },
-   {
     "cue": "mk2_4",
     "kind": "circle",
     "x": 149,
@@ -619,36 +446,6 @@ const MARKS = {
      "x": 400,
      "y": 219,
      "w": 40,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mu2_1",
-    "kind": "circle",
-    "x": 768,
-    "y": 393,
-    "w": 120,
-    "h": 24,
-    "p": {
-     "x": 373,
-     "y": 544,
-     "w": 114,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mu2_2",
-    "kind": "circle",
-    "x": 646,
-    "y": 447,
-    "w": 149,
-    "h": 22,
-    "p": {
-     "x": 214,
-     "y": 559,
-     "w": 149,
      "h": 22
     },
     "delay": 0.1
@@ -708,8 +505,7 @@ const MARKS = {
   "cues": {
    "mk2_1": "one",
    "mk2_2": "two",
-   "mk2_3": "three",
-   "mk2_4": "address"
+   "mk2_3": "three"
   },
   "marks": [
    {
@@ -756,21 +552,6 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
-   },
-   {
-    "cue": "mk2_4",
-    "kind": "underline",
-    "x": 366,
-    "y": 401,
-    "w": 228,
-    "h": 24,
-    "p": {
-     "x": 162,
-     "y": 409,
-     "w": 216,
-     "h": 22
-    },
-    "delay": 0.1
    }
   ]
  },
@@ -786,12 +567,7 @@ const MARKS = {
     "y": 100,
     "w": 96,
     "h": 24,
-    "p": {
-     "x": 191,
-     "y": 170,
-     "w": 91,
-     "h": 21
-    },
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -848,12 +624,7 @@ const MARKS = {
     "y": 393,
     "w": 120,
     "h": 24,
-    "p": {
-     "x": 373,
-     "y": 544,
-     "w": 114,
-     "h": 22
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -863,12 +634,7 @@ const MARKS = {
     "y": 100,
     "w": 211,
     "h": 23,
-    "p": {
-     "x": 110,
-     "y": 374,
-     "w": 200,
-     "h": 21
-    },
+    "p": null,
     "delay": 0.1
    },
    {
@@ -966,8 +732,7 @@ const MARKS = {
  },
  "proxy-2": {
   "cues": {
-   "mt2_1": "balancer",
-   "mt2_2": "hides"
+   "mt2_1": "balancer"
   },
   "marks": [
    {
@@ -981,21 +746,6 @@ const MARKS = {
      "x": 166,
      "y": 529,
      "w": 168,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mt2_2",
-    "kind": "circle",
-    "x": 351,
-    "y": 441,
-    "w": 138,
-    "h": 24,
-    "p": {
-     "x": 185,
-     "y": 503,
-     "w": 130,
      "h": 22
     },
     "delay": 0.1
@@ -1041,6 +791,19 @@ const MARKS = {
   },
   "marks": [
    {
+    "cue": "mw6_2",
+    "kind": "note",
+    "text": "Now the single point of failure",
+    "x": 430,
+    "y": 100,
+    "p": {
+     "x": 270,
+     "y": 612,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
     "cue": "mw6_1",
     "kind": "circle",
     "x": 362,
@@ -1052,19 +815,6 @@ const MARKS = {
      "y": 324,
      "w": 129,
      "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mw6_2",
-    "kind": "note",
-    "text": "Now the single point of failure",
-    "x": 430,
-    "y": 100,
-    "p": {
-     "x": 270,
-     "y": 612,
-     "s": 19
     },
     "delay": 0.1
    }

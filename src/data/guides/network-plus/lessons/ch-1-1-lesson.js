@@ -421,6 +421,7 @@ const LESSON_1_1 = {
       visual: {
         kind: 'anim',
         name: 'header-fields',
+        preview: { cue: 'open' },
         caption: 'Ethernet frame, field by field',
         total: '14-byte header + 4-byte FCS',
         totalCue: 'fourteen',
@@ -483,7 +484,7 @@ const LESSON_1_1 = {
         {
           say: 'Watch closely, because this is the part people mix up. The switch learns by listening. When PC A sends a frame, the switch writes down the source address, not the destination: A lives on port one.',
           cues: { send: 'sends', note: 'writes', port: 'one' },
-          marks: [{ cue: 'note', kind: 'circle', delay: 1.1, x: 120, y: 432, w: 112, h: 24, p: { x: 114, y: 609, w: 113, h: 25 } }],
+          marks: [{ cue: 'note', kind: 'circle', delay: 1.1, x: 112, y: 430, w: 156, h: 28, p: { x: 104, y: 607, w: 156, h: 29 } }],
           sfx: [['whoosh', 'send'], ['click', 'note']],
         },
         {
@@ -576,7 +577,7 @@ const LESSON_1_1 = {
           sfx: [['whoosh', 'answers']],
         },
         {
-          say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. On a PC, the command arp dash a shows you that cache. Now the frame can go.',
+          say: 'The PC writes the answer in its ARP cache, so it won\'t have to ask again for a while. On a PC, the command arp dash a shows you that cache. Now the frame can go. In Lab two, you\'ll slow Packet Tracer down, watch this same ask and answer, and run arp dash a yourself.',
           cues: { cache: 'cache', go: 'go' },
           sfx: [['click', 'cache'], ['chime', 'go', 0.2]],
         },

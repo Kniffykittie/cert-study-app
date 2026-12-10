@@ -24,7 +24,7 @@ function ChapterLessonInner() {
     )
   }
 
-  const labs = labsForChapter(cert, chapter.id).map(l => ({ id: l.id, number: l.number, title: l.title, href: `/study-hub/labs/${l.setId}/${l.id}` }))
+  const labs = labsForChapter(cert, chapter.id).map(l => ({ id: l.id, number: l.number, title: l.title, file: l.startFrom?.file || null, href: `/study-hub/labs/${l.setId}/${l.id}` }))
   const firstLab = labs[0] || null
   const parts = getLessonParts(cert, chapter.id)
   const partHref = n => `/study-hub/guide/${cert}/${params.chapter}/lesson${n > 1 ? `?part=${n}` : ''}`

@@ -71,7 +71,7 @@ const Hd = P => (P ? 675 : 540)
 
 function pathL(P) {
   return P
-    ? { C: [140, 110], NET: [400, 110], box: { x: 40, y: 215, w: 460, h: 440 }, FW: [270, 315], IPS: [270, 410], LB: [270, 505], W1: [150, 590], W2: [390, 590], CDN: [150, 180], sv: 0.72, side: 'left',
+    ? { C: [140, 110], NET: [400, 110], box: { x: 40, y: 215, w: 460, h: 440 }, FW: [270, 315], IPS: [270, 410], LB: [270, 505], W1: [150, 590], W2: [390, 590], CDN: [262, 178], sv: 0.72, side: 'left',
         job: { FW: [330, 315, 'start'], IPS: [330, 410, 'start'], LB: [330, 505, 'start'], W2: [270, 612, 'middle'] }, boxLbl: [58, 246, 'start'] }
     : { C: [115, 300], NET: [240, 300], box: { x: 315, y: 110, w: 615, h: 360 }, FW: [390, 300], IPS: [520, 300], LB: [655, 300], W1: [840, 205], W2: [840, 385], CDN: [178, 150], sv: 0.78, side: 'below',
         job: { FW: [390, 505, 'middle'], IPS: [520, 505, 'middle'], LB: [655, 505, 'middle'], W2: [840, 505, 'middle'] }, boxLbl: [333, 142, 'start'] }
@@ -167,7 +167,7 @@ function PathScene({ A, P, final }) {
         <g opacity={Math.min(1, cdnO)}>
           <Appl x={L.CDN[0]} y={L.CDN[1]} kind="globe" s={0.8} />
           <Lbl x={L.CDN[0]} y={L.CDN[1]} text="CDN edge" side={P ? 'right' : 'above'} hh={21} hw={31} s={P ? 19 : 20} />
-          <Arrow x1={L.CDN[0] + (P ? 0 : -22)} y1={L.CDN[1] + 24} x2={L.C[0] + (P ? 0 : 6)} y2={L.C[1] - 34} p={b === 1 ? A.p('cdn', 0.6, 0.3) : 1} c="var(--text-primary)" w={3} />
+          <Arrow x1={L.CDN[0] + (P ? -26 : -22)} y1={L.CDN[1] + (P ? -10 : 24)} x2={L.C[0] + (P ? 38 : 6)} y2={L.C[1] + (P ? 4 : -34)} p={b === 1 ? A.p('cdn', 0.6, 0.3) : 1} c="var(--text-primary)" w={3} />
         </g>
       )}
       <Pkt x={pos[0]} y={pos[1] - (P ? 0 : 0)} t="Book" o={reqO} c="var(--accent-blue)" />
@@ -177,6 +177,7 @@ function PathScene({ A, P, final }) {
         const C = P ? { x: 24, y: 96, w: 492, h: 500, r0: 196, dy: 78 } : { x: 130, y: 70, w: 700, h: 400, r0: 170, dy: 58 }
         return (
           <g opacity={qCard}>
+            <rect x="0" y="0" width={P ? 540 : 960} height={P ? 675 : 540} fill="var(--background)" opacity="0.88" />
             <rect x={C.x} y={C.y} width={C.w} height={C.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
             <Txt x={C.x + C.w / 2} y={C.y + 52} s={P ? 22 : 26} w={900}>{P ? 'What does it need done?' : 'What does the scenario need done?'}</Txt>
             {rows.map(([job, box, cue], i) => {
@@ -574,31 +575,42 @@ function FwRules({ A, P }) {
       {b === 6 && (() => {
         // three short scenes that clear before the next: NGFW (same port, two apps), WAF (a SQL injection stopped), host-based
         const ng = Math.min(1, A.p('ngfw', 0.45, 0, backOut)) * (1 - A.p('waf', 0.4)), wf = Math.min(1, A.p('waf', 0.45, 0, backOut)) * (1 - A.p('host', 0.4)), hs = Math.min(1, A.p('host', 0.45, 0, backOut))
-        const wpos = along([L.fw, L.bk], 0.4)
         const hpos = P ? [L.pc[0] + 52, L.pc[1] - 30] : [L.pc[0] + 66, L.pc[1]]
-        const inP = k => along([L.net, fwIn], A.p(k, 0.9, 0.3, easeInOut))
-        const okPos = A.on('allow') ? along([fwIn, L.fw, L.bk], A.p('allow', 0.9, 0, easeInOut)) : inP('ngfw')
-        const badPos = inP('ngfw').map((v, k) => v + (k === 1 ? -48 : 0))
         const sqlP = A.p('sql', 1.0, 0, easeInOut)
-        const sqlPos = along([L.net, L.fw, along([L.fw, wpos], 0.6)], sqlP)
+        // the side stage: desktop uses the empty right half, phone the empty band under the map
+        const Q = P ? { x: 20, y: 352, w: 500, h: 300, fw: 330, fy: 520, sv: 462, in: 150 } : { x: 478, y: 84, w: 450, h: 400, fw: 740, fy: 300, sv: 878, in: 596 }
         return (
           <g>
-            <g opacity={ng}>
-              <Txt x={P ? 270 : 205} y={P ? 50 : 126} s={19} w={800} fill="var(--text-secondary)">{P ? 'Next-gen: sees the app' : 'Next-generation: sees the app and user'}</Txt>
-              <Pkt x={okPos[0]} y={okPos[1] - 6} t="Booking · 443" w={P ? 150 : 156} c="var(--accent-blue)" o={A.p('ngfw', 0.3, 0.3) * (A.since('allow') > 1.0 ? 1 - clamp((A.since('allow') - 1.0) / 0.4) : 1)} />
-              {A.on('allow', 0.9) && <Check x={L.bk[0] + (P ? 44 : 0)} y={L.bk[1] - (P ? 0 : 48)} o={A.p('allow', 0.3, 0.9)} />}
-              <g transform={`translate(${shake(A.since('blk'))} 0)`}>
-                <Pkt x={badPos[0]} y={badPos[1]} t="File share · 443" w={P ? 170 : 176} c={A.on('blk') ? 'var(--error)' : 'var(--accent-blue)'} o={A.p('ngfw', 0.3, 0.8)} />
-                {A.on('blk') && <XBadge x={badPos[0]} y={badPos[1] - 40} o={A.p('blk', 0.3)} />}
+            {[[ng, 'Next-generation firewall', 'sees the app and the user', 'Firewall'], [wf, 'Web application firewall', 'guards one website', 'WAF']].map(([o, h1, h2, fwLab], pi) => o > 0.001 && (
+              // each fancier firewall gets its own small stage in the empty half of the frame, so nothing lands on the map's labels
+              <g key={pi} opacity={o}>
+                <rect x={Q.x} y={Q.y} width={Q.w} height={Q.h} rx="16" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" opacity="0.9" />
+                <Txt x={Q.x + Q.w / 2} y={Q.y + 36} s={P ? 20 : 21} w={900}>{h1}</Txt>
+                <Txt x={Q.x + Q.w / 2} y={Q.y + 64} s={19} w={700} fill="var(--text-secondary)">{h2}</Txt>
+                <line x1={Q.x + 24} y1={Q.fy} x2={Q.sv} y2={Q.fy} stroke="var(--text-secondary)" strokeWidth="3" opacity="0.4" />
+                <Firewall x={Q.fw} y={Q.fy} label="" />
+                <Txt x={Q.fw} y={Q.fy + 50} s={19} w={800}>{fwLab}</Txt>
+                <Device type="server" x={Q.sv} y={Q.fy} s={0.7} label={pi ? 'Booking site' : 'Web server'} fs={19} />
               </g>
-            </g>
-            <g opacity={wf}>
-              <g transform={`translate(${wpos[0]} ${wpos[1]}) scale(0.62) translate(${-wpos[0]} ${-wpos[1]})`}><Firewall x={wpos[0]} y={wpos[1]} label="" /></g>
-              <Pill x={wpos[0] + (P ? 70 : -40)} y={wpos[1] - (P ? 0 : 40)} text="Web app firewall" s={19} c="var(--text-primary)" anchor={P ? 'start' : 'middle'} />
-              {A.on('sql') && <Pkt x={sqlPos[0]} y={sqlPos[1] - 8} t="' OR 1=1 --" w={128} c={sqlP >= 1 ? 'var(--error)' : 'var(--warning)'} o={1} />}
-              {sqlP >= 1 && <XBadge x={sqlPos[0]} y={sqlPos[1] - 48} o={A.p('sql', 0.3, 1.0)} />}
-              <Pill x={P ? 270 : 720} y={P ? 430 : 206} text="WAF: blocks SQL injection" s={P ? 19 : 20} o={A.p('sql', 0.4)} c="var(--warning)" />
-            </g>
+            ))}
+            {ng > 0.001 && (
+              <g opacity={ng}>
+                <Pkt x={mix(Q.in, Q.sv - 30, A.p('allow', 1.0, 0, easeInOut))} y={Q.fy - 46} t="Booking · 443" w={P ? 150 : 156} c="var(--accent-blue)" o={A.p('ngfw', 0.3, 0.3) * (1 - A.p('allow', 0.3, 1.0))} />
+                <Txt x={mix(Q.in, Q.sv - 30, A.p('allow', 1.0, 0, easeInOut))} y={Q.fy - 76} s={19} w={700} fill="var(--text-secondary)" o={A.p('ngfw', 0.3, 0.6) * (1 - A.p('allow', 0.3, 1.0))}>User: dana</Txt>
+                {A.on('allow', 0.9) && <Check x={Q.sv + 40} y={Q.fy - 40} o={A.p('allow', 0.3, 0.9)} />}
+                <g transform={`translate(${shake(A.since('blk'))} 0)`}>
+                  <Pkt x={Q.in} y={Q.fy + 48} t="File share · 443" w={P ? 170 : 176} c={A.on('blk') ? 'var(--error)' : 'var(--accent-blue)'} o={A.p('ngfw', 0.3, 0.8)} />
+                  {A.on('blk') && <XBadge x={Q.in} y={Q.fy + 8} o={A.p('blk', 0.3)} />}
+                </g>
+              </g>
+            )}
+            {wf > 0.001 && (
+              <g opacity={wf}>
+                {A.on('sql') && <Pkt x={mix(Q.x - 40, Q.in, sqlP)} y={Q.fy - 46} t="' OR 1=1 --" w={128} c={sqlP >= 1 ? 'var(--error)' : 'var(--warning)'} o={Math.min(1, sqlP * 4)} />}
+                {sqlP >= 1 && <XBadge x={Q.in + 82} y={Q.fy - 46} o={A.p('sql', 0.3, 1.0)} />}
+                <Txt x={Q.x + Q.w / 2} y={Q.y + Q.h - 26} s={19} w={800} fill="var(--warning)" o={A.p('sql', 0.4, 0.9)}>Blocked: SQL injection</Txt>
+              </g>
+            )}
             <g opacity={hs}>
               <g transform={`translate(${hpos[0]} ${hpos[1]}) scale(0.55) translate(${-hpos[0]} ${-hpos[1]})`}><Firewall x={hpos[0]} y={hpos[1]} label="" /></g>
               <Txt x={P ? hpos[0] - 30 : hpos[0] + 26} y={P ? hpos[1] - 26 : hpos[1] + 7} s={19} w={800} anchor={P ? 'middle' : 'start'}>Host-based</Txt>

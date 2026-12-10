@@ -386,7 +386,7 @@ function ApRoam({ A, P }) {
             {(b >= 3 || (b === 2 && A.on('roam'))) && !A.reduced && <circle cx={x} cy={y} r={50 + 30 * ((t * 0.7 + i / 3) % 1)} fill="none" stroke={taking && i < 2 ? 'var(--warning)' : 'var(--text-secondary)'} strokeWidth="2" opacity={(taking && i < 2 ? (turnOn === i ? 0.9 : 0.05) : b === 3 && A.on('air') ? 0.7 : 0.25) * (1 - ((t * 0.7 + i / 3) % 1))} />}
             <Appl x={x} y={y} kind="wifi" s={0.8} glow={i === apUsed && b !== 3 ? 0.6 : 0} />
             {b >= 3 && <Txt x={x} y={y + 44} s={sz} w={800} fill={!fixed && i < 2 ? 'var(--warning)' : 'var(--text-primary)'} o={b === 3 ? A.p('chan', 0.4, i * 0.2) : 1}>{fixed ? chans[i] : ['Ch 6', 'Ch 6', 'Ch 11'][i]}</Txt>}
-            {b >= 3 && <Txt x={x} y={y + 68} s={19} w={700} fill="var(--text-secondary)" o={b === 3 ? A.p('auto', 0.4) : 1}>{b > 3 || A.on('light') ? 'Lightweight' : 'Autonomous'}</Txt>}
+            {b >= 3 && !P && <Txt x={x} y={y + 68} s={19} w={700} fill="var(--text-secondary)" o={b === 3 ? A.p('auto', 0.4) : 1}>{b > 3 || A.on('light') ? 'Lightweight' : 'Autonomous'}</Txt>}
           </g>
         )
       })}
@@ -404,7 +404,8 @@ function ApRoam({ A, P }) {
           <Txt x={L.aps[1][0] + (P ? 46 : 140)} y={L.aps[1][1] + (P ? 66 : 72)} s={sz} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('route', 0.4)}>Doesn't route</Txt>
         </g>
       )}
-      {b >= 2 && <Pill x={L.ssid[0]} y={L.ssid[1]} text="SSID: Brightwater-Staff" s={sz} o={b === 2 ? A.p('ssid', 0.4) : 1} c="var(--text-primary)" />}
+      {/* phone has no room for a second label under each AP, so the AP type is said once in the bottom pill */}
+      {b >= 2 && <Pill x={L.ssid[0]} y={L.ssid[1]} text={P && b >= 3 && A.on('auto') ? `All 3 APs: ${b > 3 || A.on('light') ? 'Lightweight' : 'Autonomous'}` : 'SSID: Brightwater-Staff'} s={sz} o={b === 2 ? A.p('ssid', 0.4) : 1} c="var(--text-primary)" />}
       {b === 2 && A.on('roam', 3.2) && <Check x={dev[0] + 40} y={dev[1] - 34} o={A.p('roam', 0.3, 3.2)} />}
       {wlcO > 0 && (
         <g opacity={Math.min(1, wlcO)}>
@@ -456,7 +457,7 @@ function CdnEdge({ A, P }) {
       {b === 2 && (
         <g>
           {hit > 0 && hit < 1 && <Pkt x={mix(nearE[0], L.vis[0], hit)} y={mix(nearE[1], L.vis[1], hit) - 30} t="photo" c="var(--success)" />}
-          <Pill x={P ? nearE[0] - 120 : 660} y={P ? nearE[1] : 340} text={A.on('miss') ? 'Miss: fetch once' : 'Hit: served here'} s={sz} o={A.p('hit', 0.4)} c="var(--text-primary)" />
+          <Pill x={P ? nearE[0] - 100 : 660} y={P ? nearE[1] + 52 : 340} text={A.on('miss') ? 'Miss: fetch once' : 'Hit: served here'} s={sz} o={A.p('hit', 0.4)} c="var(--text-primary)" />
           {miss > 0 && miss < 1 && <Pkt x={along([nearE, L.org, nearE], miss)[0]} y={along([nearE, L.org, nearE], miss)[1] - 30} t={miss < 0.5 ? 'Request' : 'price list'} c="var(--accent-blue)" />}
           {ttlO > 0 && <Pill x={P ? nearE[0] - 120 : 660} y={P ? nearE[1] + 46 : 388} text="Kept until its TTL runs out" s={sz} o={ttlO} />}
         </g>
@@ -538,7 +539,7 @@ function VpnTunnel({ A, P }) {
       {two > 0 && <g opacity={two}><rect x={P ? 140 : 250} y={P ? 190 : 110} width={P ? 260 : 460} height={P ? 380 : 360} rx="40" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="10 10" /><Txt x={P ? 270 : 480} y={P ? 556 : 456} s={sz} w={700} fill="var(--text-secondary)">Public internet</Txt></g>}
       <Txt x={L.net[0]} y={L.net[1] - (P ? 60 : 84)} s={sz} w={700} fill="var(--text-secondary)" o={b === 0 ? A.p('pub', 0.4) * (1 - two) : 1 - two}>Public internet</Txt>
       {tun(L.home, L.gw, tunO)}
-      {privO > 0 && <rect x={L.home[0] - (P ? 50 : 60)} y={L.home[1] - (P ? 62 : 70)} width={L.gw[0] - L.home[0] + (P ? 100 : 120)} height={P ? 140 : 150} rx="24" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="10 8" opacity={0.7 * privO} />}
+      {privO > 0 && <rect x={L.home[0] - (P ? 50 : 80)} y={L.home[1] - (P ? 62 : 70)} width={L.gw[0] - L.home[0] + (P ? 100 : 140)} height={P ? 140 : 150} rx="24" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="10 8" opacity={0.7 * privO} />}
       <Device type="pc" x={L.home[0]} y={L.home[1]} s={0.75} />
       <Lbl x={L.home[0]} y={L.home[1]} text={P ? 'Dana' : 'Dana at home'} side="below" hh={28} s={sz} />
       <Firewall x={L.gw[0]} y={L.gw[1]} label="" />
@@ -574,7 +575,8 @@ function VpnTunnel({ A, P }) {
         </g>
       )}
       {c2sLbl > 0 && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - (P ? 46 : 46)} text="Client-to-site: one device" s={sz} o={c2sLbl} c="var(--text-primary)" />}
-      {b >= 2 && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - 90} text="SSL/TLS · TCP 443" s={sz} o={b === 2 ? A.p('tlsS', 0.4) : 1} c="var(--accent-purple)" />}
+      {b >= 2 && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - 90} text={b === 2 && !A.on('p443') ? 'SSL/TLS VPN' : 'SSL/TLS · TCP 443'} s={sz} o={b === 2 ? A.p('tlsS', 0.4) : 1} c="var(--accent-purple)" />}
+      {b === 2 && A.on('sweb') && <Pill x={(L.home[0] + L.gw[0]) / 2} y={L.home[1] - (P ? 132 : 136)} text="= secure web's port (HTTPS)" s={sz} o={A.p('sweb', 0.4)} c="var(--text-primary)" />}
     </g>
   )
 }
@@ -661,11 +663,13 @@ function TwoTtls({ A, P }) {
   // beat 1: one packet with TTL 3, lowered at each router, dropped at R3
   let pkt = null
   if (b === 1) {
-    const p = A.p('one', 2.4, 0, x => x)
+    // the count is the point: the chip leaves on "hops", loses one at each router, and only reaches 0 (red, ✕) at R3
+    const p = A.p('hops', 2.5, 0.2, x => x)
     const pos = along([[xs[0] + (P ? 34 : 0), y], [xs[3], y]], p)
     const passed = xs.slice(1, 4).filter(x => pos[0] >= x - 2).length
     const ttl = 3 - passed
-    pkt = { pos, ttl, dead: A.on('zero') }
+    const pop = Math.max(0, ...xs.slice(1, 4).map(x => 1 - Math.abs(pos[0] - x) / 30))
+    pkt = { pos, ttl, pop, dead: passed === 3 && A.on('zero') }
   }
   // beat 2: traceroute probes TTL 1, 2, 3
   const probes = b === 2 ? [['t1', 1], ['t2', 2], ['t3', 3]] : []
@@ -691,8 +695,8 @@ function TwoTtls({ A, P }) {
       </g>
       {pkt && (
         <g transform={`translate(${shake(A.since('zero'))} 0)`}>
-          <Chip x={pkt.pos[0]} y={y - (P ? 54 : 60)} parts={[{ t: `TTL ${Math.max(0, pkt.ttl)}`, w: P ? 86 : 92, c: pkt.dead ? 'var(--error)' : 'var(--accent-blue)', mono: true }]} o={1 - (pkt.dead ? A.p('zero', 0.5, 0.6) : 0)} />
-          {pkt.dead && <XBadge x={xs[3] + (P ? 52 : 60)} y={y - (P ? 54 : 60)} o={A.p('zero', 0.3)} />}
+          <Chip x={pkt.pos[0]} y={y - (P ? 54 : 60)} s={1 + 0.22 * pkt.pop} parts={[{ t: `TTL ${Math.max(0, pkt.ttl)}`, w: P ? 86 : 92, c: pkt.ttl <= 0 ? 'var(--error)' : 'var(--accent-blue)', mono: true }]} o={pkt.dead ? 1 - clamp((A.since('zero') - 1.6) / 0.5) : 1} />
+          {pkt.dead && <XBadge x={xs[3] + (P ? 52 : 60)} y={y - (P ? 54 : 60)} o={1} />}
         </g>
       )}
       {b === 1 && A.on('exc') && <Arrow x1={xs[3] - 10} y1={y + (P ? 104 : 116)} x2={xs[0] + 10} y2={y + (P ? 104 : 116)} p={A.p('exc', 0.9, 0, easeInOut)} c="var(--text-primary)" label="Time exceeded" ls={sz} />}

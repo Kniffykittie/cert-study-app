@@ -1013,7 +1013,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
                         <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                           {plan.homework.map((r, i) => {
                             const href = homeworkHref(r)
-                            const body = <><span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{i + 1}. {r.label}</span>{r.sub && <span style={{ color: 'var(--text-secondary)' }}> · {r.sub}</span>}</>
+                            const body = <><span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{i + 1}. {r.label}</span>{(r.opens || r.sub) && <span style={{ color: 'var(--text-secondary)' }}> · {r.opens || r.sub}</span>}</>
                             return (
                               <li key={i}>
                                 {href ? <Link href={href} style={{ display: 'block', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', fontSize: '15px', textDecoration: 'none' }}>{body} <span aria-hidden="true" style={{ color: 'var(--accent-blue)' }}>→</span></Link>
@@ -1145,7 +1145,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
               {ccOn && (
                 <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
                   {phase === 'beats' && !showResume && beat.say && (
-                    <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px' }}>{subtitle}</p>
+                    <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px', textWrap: 'balance' }}>{subtitle.replace(/(SYN|IP|802|Wi)-(?=[A-Za-z0-9])/g, '$1\u2011')}</p>
                   )}
                 </div>
               )}

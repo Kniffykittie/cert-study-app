@@ -108,7 +108,8 @@ function ClassPlan({ A, P, scene, ctx }) {
         const h = rh - (P ? 8 : 8)
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
-        const allDesc = homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
+        // homework lab rows also say which file the lab opens: phone puts it on the first description line, desktop on the right
+        const allDesc = homework && r.desc ? (P && r.opens ? [r.opens, ...wrapText(r.desc, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
         const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))
@@ -122,7 +123,7 @@ function ClassPlan({ A, P, scene, ctx }) {
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
-            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{r.sub}</Txt>}
+            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{homework && r.opens ? r.opens : r.sub}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 14} y={y + h - 7} width={(w - 28) * bar} height="3.5" rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>

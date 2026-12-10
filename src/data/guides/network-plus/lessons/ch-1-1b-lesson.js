@@ -143,7 +143,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Layer three uses IP addresses, and an IP address has two parts. The first part names the network, like a street. The last part names the device, like a house number. Hold on to that picture, because everything at this layer builds on it.',
-          cues: { ip: 'ip', two: 'two', st: 'street', hs: 'house' },
+          cues: { ip: 'ip', parts: 'two', st: 'street', hs: 'house' },
           sfx: [['click', 'st'], ['click', 'hs']],
         },
         {
@@ -173,9 +173,9 @@ const LESSON_1_1B = {
           predict: { id: 'ttl', q: 'The packet left with a time to live of 64, and it crosses three routers in total. What does it read when it arrives?', options: ['64', '61', '3'], answer: 1, reveal: 'Sixty-one. Each router takes one off: 63, 62, 61.' },
         },
         {
-          say: 'Sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away, and sends the sender a message called time exceeded. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists.',
-          cues: { done: 'sixty-one', zero: 'zero', loop: 'loop' },
-          sfx: [['tick', '#7', 0.5], ['tick', '#7', 1.2], ['buzz', 'zero', 1.6]],
+          say: 'Sixty-three, sixty-two, sixty-one: one lower for every router. And if the counter ever reaches zero, the router throws the packet away, and sends the sender a message called time exceeded. So a packet can never loop forever, even when two routers point at each other by mistake. That\'s the whole reason the counter exists.',
+          cues: { r63: 'sixty-three', r62: 'sixty-two', r61: 'sixty-one', zero: 'zero', loop: 'loop' },
+          sfx: [['tick', 'r63'], ['tick', 'r62'], ['tick', 'r61'], ['buzz', 'zero', 1.6]],
         },
         {
           say: 'On the exam: routers are layer three devices that join different networks, and the bundle at layer three, its protocol data unit or PDU, is called a packet.',
@@ -191,6 +191,7 @@ const LESSON_1_1B = {
       visual: {
         kind: 'anim',
         name: 'header-fields',
+        preview: { cue: 'lots', n: 12, keep: 'five' },
         caption: 'IP header, the fields that matter',
         total: '20 bytes',
         totalCue: 'twenty',
@@ -210,7 +211,7 @@ const LESSON_1_1B = {
       beats: [
         {
           say: 'Now let\'s look at what layer three actually writes on the packet, the way you\'ll see it in a capture tool, a program like Wireshark that records the traffic on a network. There are lots of fields, but only five matter for this course, so that\'s where we\'ll focus.',
-          cues: { five: 'five' },
+          cues: { lots: 'lots', five: 'five' },
           sfx: [['whoosh', '#0']],
         },
         {
@@ -257,8 +258,8 @@ const LESSON_1_1B = {
         },
         {
           say: 'Then the frame makes its last hop. MAC addresses change at every hop. The IP addresses stay the same, from end to end. Hop one: from the PC\'s MAC to the router\'s. Hop two: from the router\'s MAC to the server\'s. And that\'s the answer to our puzzle: a frame only ever reaches the next router. Each router builds a new one, and the destination IP address carries the packet the whole way, even out to a booking site on the internet.',
-          cues: { hop: 'last', mac: 'mac', ipsame: 'ip' },
-          sfx: [['whoosh', 'hop']],
+          cues: { hop: 'last', mac: 'mac', ipsame: 'ip', pz: 'puzzle', bld: 'builds', whole: 'whole' },
+          sfx: [['whoosh', 'hop'], ['whoosh', 'pz', 0.5], ['pop', 'whole', 0.8]],
         },
         {
           say: 'On the exam: a frame headed to another network carries the router\'s MAC address, not the server\'s.',
@@ -339,9 +340,17 @@ const LESSON_1_1B = {
           { name: 'Server: SYN-ACK', cue: 'reply', mark: ['sp', 'dp', 'ack'], valCues: { sp: 'c2p', dp: 'c2p', ack: 'c2a' }, vals: { sp: '80', dp: '51544', seq: '7000', ack: '1001', flags: 'SYN, ACK', win: '65,535' } },
         ],
         notes: [
-          { cue: 'tiny', text: 'UDP header: two ports, a length, a checksum. 8 bytes.' },
+          { cue: 'tiny', text: 'UDP: two ports, a length (Len), a checksum (Sum)' },
           { cue: 'names', text: 'TCP → segment · UDP → datagram' },
         ],
+        ruler: {
+          cue: 'tiny',
+          out: 'names',
+          rows: [
+            { label: 'UDP', cue: 'eight', groups: [['Ports', 4], ['Len', 2], ['Sum', 2]] },
+            { label: 'TCP', cue: 'twenty', groups: [['Ports', 4], ['Sequence', 4], ['Ack', 4], ['Flags, window…', 8]] },
+          ],
+        },
       },
       beats: [
         {
@@ -366,7 +375,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'UDP\'s header is tiny by comparison: two ports, a length, and a checksum. Eight bytes, against at least twenty for TCP. That\'s part of why UDP is lighter. And the names differ: a TCP bundle is a segment, and a UDP bundle is a datagram. That one\'s an easy exam point, so lock it in.',
-          cues: { tiny: 'tiny', twenty: 'twenty', names: 'names' },
+          cues: { tiny: 'tiny', eight: 'eight', twenty: 'twenty', names: 'names' },
         },
       ],
     },
@@ -398,7 +407,7 @@ const LESSON_1_1B = {
         },
         {
           say: 'Here\'s a trick that catches a lot of people. Your browser isn\'t at any layer: it\'s a program. Layer seven is the protocol it speaks, like HTTP.',
-          cues: { trick: 'trick', prog: 'program', http: 'http' },
+          cues: { trick: 'trick', prog: 'program', http4: 'http' },
         },
         {
           say: 'On the exam: encryption, compression, and formats like JPEG are layer six. Layer seven is the protocol, like HTTP or DNS, never the program.',

@@ -367,7 +367,7 @@ const LESSON_1_2 = {
       beats: [
         {
           say: 'Here\'s a problem you can feel. The booking site lives in one data center. A visitor on the other side of the world waits for every image to cross an ocean.',
-          cues: { one: 'one', world: 'world', ocean: 'ocean' },
+          cues: { one0: 'one', world: 'world', ocean: 'ocean' },
         },
         {
           say: 'A content delivery network, or CDN, keeps copies of a site\'s content on edge servers all over the world, close to the visitors. The original stays on the origin server.',
@@ -407,7 +407,7 @@ const LESSON_1_2 = {
         },
         {
           say: 'A site-to-site VPN joins two whole networks, like the clinic and a second branch. A client-to-site VPN joins one device, like Dana\'s laptop at home. Site-to-site tunnels are usually built with IPsec, a set of protocols that lock up IP packets. Remote users often get an SSL or TLS VPN, which runs over port four forty-three, the same port as secure web.',
-          cues: { s2s: 'site-to-site', branch: 'branch', c2s: 'client-to-site', laptop: 'laptop', ipsecS: 'ipsec', tlsS: 'ssl' },
+          cues: { s2s: 'site-to-site', branch: 'branch', c2s: 'client-to-site', laptop: 'laptop', ipsecS: 'ipsec', tlsS: 'ssl', p443: 'four', sweb: 'secure' },
         },
         {
           say: 'So when Brightwater opens a second clinic across town, the two clinics\' routers keep a site-to-site tunnel up all day, and nobody has to log in.',

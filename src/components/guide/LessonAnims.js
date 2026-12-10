@@ -751,8 +751,8 @@ function OsiStack({ A, P }) {
   if (A.b === 4) { act[7] = 1; act[1] = 1 }
   if (A.b >= 5) [1, 2, 3, 4, 7].forEach((n, i) => { act[n] = A.p('main', 0.4, i * 0.18) })
   const quiet = A.b >= 5 ? A.p('quiet', 0.5) : 0
-  // the stack stays faintly visible behind Dana's bubble so the frame is never empty
-  const stackO = A.b === 3 ? 1 - 0.75 * A.p('ask', 0.5) : A.b === 4 ? mix(0.25, 1, A.p('#4', 0.5)) : 1
+  // the stack clears completely for Dana's question (a faint stack under the bubble read as overprinted text)
+  const stackO = A.b === 3 ? 1 - A.p('ask', 0.5) : A.b === 4 ? A.p('#4', 0.5) : 1
   const alert = A.b === 6 ? A.p('one', 0.3) : 0
   const sh = A.b === 6 ? shake(A.since('one'), 6) : 0
   const shift = P ? 0 : (A.b === 4 ? -130 * A.p('#4', 0.6, 0, easeInOut) : A.b === 5 ? -130 * (1 - A.p('#5', 0.6, 0, easeInOut)) : 0)
@@ -867,6 +867,7 @@ function EncapLane({ A, P }) {
     { k: 'hdr2', text: 'Ethernet: MAC addresses + FCS', c: 2 },
   ]
   const turn = A.b === 6 ? A.p('turn', 0.4, 0, backOut) : 0
+  const dimBits = 1 - 0.6 * bits * (1 - Math.min(1, turn))
   return (
     <g>
       {[7, 6, 5, 4, 3, 2, 1].map(n => {
@@ -875,19 +876,22 @@ function EncapLane({ A, P }) {
         return <StackRow key={n} r={row(n)} n={n} on={on} o={!cur && !on ? 1 : on > 0.3 ? 1 : passed && (n === 5 || n === 6) ? 0.35 : 0.6} />
       })}
       {curName && <Txt key={nameKey} x={nameX} y={nameY + 8 * (1 - A.p(nameKey, 0.3))} s={P ? 30 : 32} w={900} o={A.p(nameKey, 0.3) * (pending ? 0.3 : 1)}>{pending ? `${curName} …` : curName}</Txt>}
-      {A.b >= 5 && [['e1', 'box', 'tcp', 'data', 6], ['e2', 'crate', 'ip', 'data', 13], ['e3', 'ship', 'eth', 'fcs', 20]].map(([k, kind, from, to, pad]) => {
+      {A.b >= 5 && [['e1', 'box', 'tcp', 'data', 6, 'bx'], ['e2', 'crate', 'ip', 'data', 13, 'cr'], ['e3', 'ship', 'eth', 'fcs', 20, 'ct']].map(([k, kind, from, to, pad, name]) => {
         const p = A.p(k, 0.55, 0, easeOut)
         if (p <= 0) return null
         const x0 = pos[from] - pad, x1 = pos[to] + S[to].w + pad
         const c = PARCEL[kind].c
+        // b6 calls back Part 1's parcels: each bracket gets its parcel back on its spoken name.
+        const back = A.b === 6 ? A.p(name, 0.4, 0, backOut) : 0
         return (
-          <g key={k} opacity={1 - 0.6 * bits}>
-            <rect x={x0} y={pduY - segH / 2 - pad} width={(x1 - x0) * p} height={segH + pad * 2} rx={10 + pad / 2} fill="none" stroke={c} strokeWidth="3" />
-            <Parcel kind={kind} x={x0 + 18} y={pduY - segH / 2 - pad} s={0.32} o={p * (1 - A.p(k, 0.4, 1.0))} />
+          <g key={k} opacity={dimBits}>
+            <rect x={x0} y={pduY - segH / 2 - pad} width={(x1 - x0) * p} height={segH + pad * 2} rx={10 + pad / 2} fill="none" stroke={c} strokeWidth={3 + 2 * bump(A.since(name), 0.8) * (A.b === 6 ? 1 : 0)} />
+            <Parcel kind={kind} x={x0 + 18} y={pduY - segH / 2 - pad} s={0.32 + 0.1 * Math.min(1, back)} o={Math.max(p * (1 - A.p(k, 0.4, 1.0)), Math.min(1, back))} hl={A.b === 6 ? bump(A.since(name), 0.8) : 0} />
           </g>
         )
       })}
-      <g opacity={1 - 0.6 * bits}>
+      {A.b === 6 && <Parcel kind="letter" x={pos.data + S.data.w / 2} y={pduY - segH / 2 - 2} s={0.42 * Math.min(1, A.p('lt', 0.4, 0, backOut)) || 0.001} o={Math.min(1, A.p('lt', 0.4))} hl={bump(A.since('lt'), 0.8)} />}
+      <g opacity={dimBits}>
         {order.map(k => {
           const g = A.p(SEG_KEY[k], 0.55, 0, easeInOut)
           if (g <= 0) return null
@@ -919,7 +923,7 @@ function EncapLane({ A, P }) {
         const step = 24
         const span = str.length * step
         return (
-          <g opacity={bits}>
+          <g opacity={bits * (1 - 0.7 * Math.min(1, turn))}>
             <clipPath id="lp-bits-clip"><rect x={x0} y={wy - 40} width={x1 - x0} height="60" /></clipPath>
             <line x1={x0} y1={wy} x2={x1} y2={wy} stroke="var(--text-secondary)" strokeWidth="3" />
             <g clipPath="url(#lp-bits-clip)">
@@ -1146,8 +1150,8 @@ function MacHop({ A, P }) {
       )}
       {A.b === 1 && A.on('arp') && (
         <g>
-          <Pill x={P ? 40 : 270} y={P ? 150 : 196} anchor={P ? 'start' : 'middle'} text="ARP: who's the gateway?" s={19} o={A.p('arp', 0.3)} c="var(--accent-blue)" />
-          <Pill x={P ? 40 : 480} y={P ? 240 : 238} anchor={P ? 'start' : 'middle'} text="Router: here's my MAC" s={19} o={A.p('arp', 0.3, 1.3)} c="var(--text-primary)" />
+          <Pill x={P ? 40 : 300} y={P ? 150 : 76} anchor={P ? 'start' : 'middle'} text="ARP: who's the gateway?" s={19} o={A.p('arp', 0.3)} c="var(--accent-blue)" />
+          <Pill x={P ? 40 : 480} y={P ? 240 : 200} anchor={P ? 'start' : 'middle'} text="Router: here's my MAC" s={19} o={A.p('arp', 0.3, 1.3)} c="var(--text-primary)" />
         </g>
       )}
       {A.b === 1 && !A.on('go') && A.on('cant') && (
@@ -1186,21 +1190,54 @@ function MacHop({ A, P }) {
           {ipRing > 0 && <Txt x={P ? L.cols[2] - 20 : L.cols[2] - 50} y={L.rows[2]} s={24} w={900} o={ipRing}>=</Txt>}
         </g>
       )}
+      {A.b === 3 && A.on('pz') && <PuzzleAnswer A={A} P={P} />}
+    </g>
+  )
+}
+
+// hop b3 pays off title2's puzzle on its own clean frame: a new frame (MAC) on every link, one IP the whole way to the internet
+function PuzzleAnswer({ A, P }) {
+  const o = A.p('pz', 0.45)
+  const W = P ? 540 : 960, H = P ? 675 : 540
+  const xs = P ? [70, 200, 340, 470] : [120, 360, 600, 840]
+  const y = P ? 300 : 250
+  const names = ['Front desk', 'Router 1', 'Router 2', 'Booking site']
+  const types = ['pc', 'router', 'router', 'cloud']
+  const chips = P ? ['→ R1', '→ R2', '→ site'] : ['MAC → Router 1', 'MAC → Router 2', 'MAC → next hop']
+  const go = [A.p('pz', 1.0, 0.5, easeInOut), A.p('bld', 1.0, 0, easeInOut), A.p('bld', 1.0, 1.1, easeInOut)]
+  const ip = A.p('whole', 0.9, 0, easeInOut)
+  return (
+    <g opacity={o}>
+      <rect x="0" y="0" width={W} height={H} fill="var(--background)" opacity="0.94" />
+      <Txt x={W / 2} y={P ? 120 : 92} s={P ? 22 : 26} w={900}>{P ? 'The puzzle, answered' : 'The puzzle, answered: a new frame every hop'}</Txt>
+      {P && <Txt x={W / 2} y={150} s={19} w={700} fill="var(--text-secondary)">a new frame every hop</Txt>}
+      {xs.slice(0, -1).map((x, i) => <line key={i} x1={x} y1={y} x2={xs[i + 1]} y2={y} stroke="var(--text-secondary)" strokeWidth="3.5" opacity="0.5" />)}
+      {xs.map((x, i) => <Device key={i} type={types[i]} x={x} y={y} s={P ? 0.62 : 0.8} label={P ? names[i].replace('Booking site', 'Booking').replace('Front desk', 'PC').replace('Router ', 'R') : names[i]} fs={P ? 19 : 20} />)}
+      {go.map((g, i) => g > 0 && (
+        <Chip key={i} x={mix(xs[i], xs[i + 1], mix(0.15, 0.5, g))} y={y - (P ? 56 : 62)} s={P ? 0.95 : 0.9} o={Math.min(1, g * 3)} parts={[{ t: chips[i], w: P ? 82 : 158, c: 'var(--warning)' }]} />
+      ))}
+      {ip > 0 && (
+        <g opacity={Math.min(1, ip * 2)}>
+          <rect x={xs[0] - 30} y={y + (P ? 62 : 74)} width={(xs[3] - xs[0] + 60) * ip} height="38" rx="10" fill={tint(layerColor(3), 22)} stroke={layerColor(3)} strokeWidth="2.5" />
+          <Txt x={(xs[0] + xs[3]) / 2} y={y + (P ? 88 : 100)} s={P ? 19 : 21} w={800} o={clamp(ip * 2 - 1)}>{P ? 'IP → 203.0.113.50 · same' : 'IP → 203.0.113.50 · the same, the whole way'}</Txt>
+          <Check x={xs[3] + (P ? 0 : 50)} y={y + (P ? 140 : 93)} o={clamp(ip * 2 - 1)} />
+        </g>
+      )}
     </g>
   )
 }
 
 function MiniChecks({ x, y, A, P }) {
   const rows = [4, 3, 2, 1]
-  const h = P ? 32 : 29, w = P ? 170 : 210
+  const h = P ? 32 : 28, w = P ? 170 : 210
   const up = { 2: A.p('f', 0.3), 3: A.p('p', 0.3), 4: A.p('s', 0.3) }
   const q = A.p('l1', 0.3), bad = A.p('dark', 0.3), good = A.p('light', 0.3)
   const physP = bump(A.since('phys'), 0.8)
   return (
     <g opacity={A.p('up', 0.45)}>
-      <Txt x={x} y={y - 10} s={P ? 18 : 19} w={800} anchor="start" fill="var(--text-secondary)">Bottom-up ↑</Txt>
+      <Txt x={x} y={y - 10} s={19} w={800} anchor="start" fill="var(--text-secondary)">Bottom-up ↑</Txt>
       {rows.map((n, i) => {
-        const r = { x, y: y + i * (h + 5), w, h }
+        const r = { x, y: y + i * (h + (P ? 5 : 4)), w, h }
         const one = n === 1
         const stroke = one && good > 0 ? 'var(--text-primary)' : one && bad > 0 ? 'var(--error)' : layerColor(n)
         return (
@@ -1316,7 +1353,8 @@ function CaseClosed({ A, P }) {
   const out = A.p('thru', 1.6, 0, easeInOut), back = A.p('thru', 1.4, 1.9, easeInOut)
   const reqPath = [[L.PC[0], L.PC[1]], L.SW, [L.SRV[0], L.SRV[1] - 50]]
   const [lx, ly] = back > 0 ? along([...reqPath].reverse(), back) : along(reqPath, out)
-  const checks = P ? [28, 466] : [700, 380]
+  // desktop: the empty lower-left beside Records, well away from the Router / Internet labels
+  const checks = P ? [28, 466] : [76, 392]
   // The payoff gets its own composed shot: the ticket slides to the centre and grows while the map steps back.
   const tkMove = A.b >= 4 ? A.p('#4', 0.8, 0, easeInOut) : 0
   const tkTo = P ? { x: 70, y: 210, s: 1.6 } : { x: 222, y: 150, s: 1.4 }
@@ -1526,8 +1564,10 @@ function LayerOne({ A, P }) {
             const p = A.p(k, 0.4, 0, backOut)
             if (p <= 0) return null
             const [gx, gy] = L.gear[i]
+            // phone: the icon row steps back on "link" so the link-light panel has the frame to itself
+            const away = P ? 1 - 0.85 * A.p('link', 0.4) : 1
             return (
-              <g key={k} opacity={Math.min(1, p)}>
+              <g key={k} opacity={Math.min(1, p) * away}>
                 <g transform={`translate(${gx} ${gy}) scale(${Math.min(1.1, p) * (P ? 1.5 : 1.8)})`}>
                   {i === 0 && <MediaIcon kind="copper" />}
                   {i === 1 && <g><rect x="-16" y="-14" width="32" height="30" rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />{[-10, -6, -2, 2, 6, 10].map(d => <line key={d} x1={d} y1="-12" x2={d} y2="-4" stroke="var(--warning)" strokeWidth="1.6" />)}<rect x="-6" y="16" width="12" height="8" rx="2" fill="var(--text-secondary)" /></g>}
@@ -1607,7 +1647,7 @@ function FrameAnatomy({ A, P }) {
       <g opacity={bigO}>
         <rect x={frameX0} y={L.fy - L.fh / 2} width={frameX1 - frameX0} height={L.fh} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 7" opacity={0.6 * (1 - A.p('chk', 0.4))} />
         <Txt x={P ? frameMid : frameX0 + 22} y={L.fy + 8} s={P ? 21 : 23} w={800} anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)" o={b === 0 ? 1 - A.p('hdr', 0.3) : 0}>Layer 2 · Data link</Txt>
-        <Txt x={frameMid} y={L.title} s={P ? 27 : 30} w={900} o={A.p('frames', 0.4)}>Frame</Txt>
+        <Txt x={frameMid} y={L.title} s={P ? 27 : 30} w={900} o={A.p('frames', 0.4)}>Layer 2 frame</Txt>
         {split < 1 && seg(L.hdr[0], L.hdr[1], 'Header', c2, A.p('hdr', 0.4) * (1 - split))}
         {split > 0 && seg(L.hdr[0], L.hdr[1] / 2 - 2, 'To', c2, split, { hot: (b === 1 && !A.on('came')) || b === 2 })}
         {split > 0 && seg(L.hdr[0] + L.hdr[1] / 2 + 2, L.hdr[1] / 2 - 2, 'From', c2, b >= 1 ? A.p('came', 0.4) : 0)}
@@ -2004,16 +2044,20 @@ function IpRoute({ A, P }) {
     : { y: 270, xs: [110, 290, 480, 670, 850], s: 1, chipY: 196, fs: 20, loopY: 440, lx: [380, 580] }
   const stops = [C.xs[0] + 40, C.xs[1], (C.xs[1] + C.xs[2]) / 2, C.xs[2], C.xs[3], C.xs[4] - 46]
   let cx = stops[0], ttl = 64
-  // b6: the counter waits at the front desk while the question is asked; b7: it runs the three routers on "Sixty-one"
+  // b6: the counter waits at the front desk while the question is asked; b7 counts along with the narrator: the chip
+  // reaches each router on its spoken number ("sixty-three", "sixty-two", "sixty-one"), then goes on to the booking site
   if (b >= 7) {
-    const s7 = A.since('#7')
-    const seg = (a, z, from, to) => (s7 <= a ? from : s7 >= z ? to : mix(from, to, easeInOut((s7 - a) / (z - a))))
-    cx = b > 7 ? stops[5] : s7 < 0.4 ? seg(0, 0.4, stops[0], stops[1]) : s7 < 0.8 ? seg(0.4, 0.8, stops[1], stops[3]) : s7 < 1.2 ? seg(0.8, 1.2, stops[3], stops[4]) : seg(1.2, 1.6, stops[4], stops[5])
-    ttl = b > 7 ? 61 : s7 >= 1.0 ? 61 : s7 >= 0.6 ? 62 : s7 >= 0.25 ? 63 : 64
+    const q = k => easeInOut(clamp((A.since(k) + 0.45) / 0.45))
+    if (b > 7) cx = stops[5]
+    else if (A.on('r61')) cx = mix(stops[4], stops[5], easeInOut(clamp(A.since('r61') / 0.5)))
+    else if (A.on('r62')) cx = mix(stops[3], stops[4], q('r61'))
+    else if (A.on('r63')) cx = mix(stops[1], stops[3], q('r62'))
+    else cx = mix(stops[0], stops[1], q('r63'))
+    ttl = b > 7 || A.on('r61') ? 61 : A.on('r62') ? 62 : A.on('r63') ? 63 : 64
   }
   const minusO = i => (b === 6 ? A.p('one', 0.35, 0.15 + i * 0.25) : b >= 7 ? 1 : 0)
   const chipShow = b === 6 ? A.p('ttl', 0.4) : b >= 7 ? 1 : 0
-  const arrived = b === 7 ? A.p('#7', 0.4, 1.6, backOut) : b > 7 ? 1 : 0
+  const arrived = b === 7 ? A.p('r61', 0.4, 0.5, backOut) : b > 7 ? 1 : 0
   // TTL loop (b7 'zero' onward): two routers bounce a packet whose counter runs out
   const loopO = b === 7 ? A.p('loop', 0.4) : b > 7 ? 1 : 0
   const ls = b === 7 ? A.since('loop') : 99
@@ -2041,7 +2085,7 @@ function IpRoute({ A, P }) {
             {northP > 0 && northP < 1 && <Chip x={mix(R[0], NO[0], northP)} y={mix(R[1], NO[1], northP) - 30} s={P ? 1 : 0.9} parts={[{ t: 'To 10.62.x.x', w: 150, c: layerColor(3), mono: true }]} />}
           </g>
         )}
-        {gwO > 0 && <Pill x={P ? 370 : R[0]} y={P ? R[1] + 54 : R[1] - 104} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
+        {gwO > 0 && <Pill x={P ? 420 : R[0]} y={P ? R[1] - 52 : R[1] - 104} text="Default gateway" s={19} o={gwO} c="var(--accent-purple)" />}
         <circle cx={R[0]} cy={R[1] - 4} r={44} fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={b === 4 ? A.p('read', 0.3) * (1 - A.p('tbl', 0.3, 0.6)) : b === 3 ? A.p('rtr', 0.3) * (1 - A.p('rtr', 0.3, 1)) : 0} />
         {ipTags > 0 && (
           <g opacity={ipTags}>
@@ -2140,21 +2184,21 @@ function PortsTcp({ A, P }) {
   const G = P
     ? { pc: [100, 96], bx: [40, 200, 460, 430], rooms: [282, 400, 518], rx: 150, rw: 330, door: [60, 120], hdrY: 236, chipY: 170 }
     : { pc: [120, 290], bx: [430, 84, 470, 426], rooms: [172, 294, 416], rx: 540, rw: 330, door: [446, 524], hdrY: 120, chipY: 290 }
-  const rooms = [['web', 'Website', '443', 'p443'], ['mail', 'Email', '25', 'p25'], ['file', 'File sharing', '445', 'p445']]
+  const rooms = [['web', 'Website', '80/443', 'p80'], ['mail', 'Email', '25', 'p25'], ['file', 'File sharing', '445', 'p445']]
   const roomO = k => (b === 0 ? A.p(k, 0.35, 0, backOut) : 1)
   const doorO = k => (b === 1 ? A.p(k, 0.35, 0, backOut) : b >= 2 ? 1 : 0)
   const doorX = (G.door[0] + G.door[1]) / 2
-  // the request: front desk → the building wall (b0), into door 443 (b1); the reply goes back (b2)
+  // the request: front desk → the building wall (b0), into the web door on "eighty" (b1); the reply goes back (b2)
   const wall = P ? [270, G.bx[1] - 24] : [G.bx[0] - 60, G.chipY]
   const start = P ? [G.pc[0] + 120, G.pc[1] + 20] : [G.pc[0] + 60, G.chipY]
   const inP = b === 0 ? A.p('pc', 1.2, 0, easeInOut) : 1
-  const doorP = b === 1 ? A.p('p443', 0.9, 0, easeInOut) : b > 1 ? 1 : 0
+  const doorP = b === 1 ? A.p('p80', 0.9, 0, easeInOut) : b > 1 ? 1 : 0
   const at443 = [doorX, G.rooms[0]]
   const [qx0, qy] = doorP > 0 ? along([wall, at443], doorP) : along([start, wall], inP)
   // the chip vanishes into its door, so the door number and the building header stay readable
   const qO = doorP > 0.7 ? 1 - (doorP - 0.7) / 0.3 : 1
   const qx = P ? Math.max(qx0, 118) : qx0
-  const portPart = b === 1 ? (A.on('p443') ? 'Port 443' : A.on('port') ? 'Port ?' : null) : b >= 1 ? 'Port 443' : null
+  const portPart = b === 1 ? (A.on('p80') ? 'Port 80' : A.on('port') ? 'Port ?' : null) : b >= 1 ? 'Port 80' : null
   const reqParts = [{ t: 'To .10', w: P ? 78 : 84, c: layerColor(3), mono: true }, ...(portPart ? [{ t: portPart, w: P ? 100 : 108, c: layerColor(4) }] : [])]
   const repP = b === 2 ? A.p('reply', 1.3, 0, easeInOut) : 0
   const [rx0, ry] = along([at443, wall, start], repP)
@@ -2207,7 +2251,7 @@ function PortsTcp({ A, P }) {
           <Device type="pc" x={G.pc[0]} y={G.pc[1]} label="Front desk" labelSide={P ? 'right' : undefined} t={t} reduced={A.reduced} glow={b === 2 ? bump(A.since('reply') - 1.3, 0.8) : 0} glowColor="var(--success)" />
           {b === 0 && A.on('which') && <Qmark x={wall[0] + (P ? 110 : 0)} y={wall[1] - (P ? 6 : 56)} s={0.8} o={A.p('which', 0.3)} />}
           {b <= 1 && (b === 1 || A.on('pc')) && qO > 0 && <Chip x={qx} y={qy} o={qO} s={P ? 1 : 0.9} parts={reqParts} />}
-          {b === 1 && <Burst x={at443[0]} y={at443[1]} r={28} s={A.since('p443') - 0.9} reduced={A.reduced} />}
+          {b === 1 && <Burst x={at443[0]} y={at443[1]} r={28} s={A.since('p80') - 0.9} reduced={A.reduced} />}
           {tmpO > 0 && (() => {
             const tabsO = b === 2 ? A.p('tabs', 0.3) : 0, sockO = b === 2 ? A.p('sock', 0.3) : 0, convO = b === 2 ? A.p('conv', 0.4) : 0
             const text = sockO > 0.5 ? (P ? 'Socket: .11 : 51544' : 'Socket: 192.168.10.11 : 51544') : tabsO > 0.5 ? 'Tab 2 gets port 51545' : 'Your side: port 51544'
@@ -2216,7 +2260,7 @@ function PortsTcp({ A, P }) {
             return (
               <g>
                 <Pill x={px} y={py} anchor="start" text={text} s={19} o={tmpO} c={layerColor(4)} />
-                {sockO > 0 && <Txt x={sx} y={sy} s={19} w={800} mono o={sockO}>{P ? 'Socket: .10 : 443' : 'Socket: 192.168.10.10 : 443'}</Txt>}
+                {sockO > 0 && <Txt x={sx} y={sy} s={19} w={800} mono o={sockO}>{P ? 'Socket: .10 : 80' : 'Socket: 192.168.10.10 : 80'}</Txt>}
                 {convO > 0 && !P && <line x1={px + 150} y1={py + 22} x2={sx - 150} y2={sy - 6} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" opacity={convO} />}
                 {convO > 0 && <Txt x={P ? sx : (px + sx) / 2 - 60} y={P ? sy + 28 : (py + sy) / 2 + 34} s={19} w={800} fill="var(--purple-text)" o={convO}>{P ? '↔ one conversation' : 'one conversation'}</Txt>}
               </g>
@@ -2255,7 +2299,7 @@ function PortsTcp({ A, P }) {
             if (lost && lostP >= 1) o = 0
             return <g key={n} opacity={o}><Chip x={x} y={yy} s={P ? 1 : 0.8} parts={[{ t: String(n), w: 40, c: layerColor(4) }]} /></g>
           })}
-          {b >= 4 && A.on('miss') && lostP >= 1 && againP <= 0 && <XBadge x={(T.cl + T.sv) / 2} y={T.dy + (P ? 30 : 40)} o={1} />}
+          {b >= 4 && A.on('miss') && lostP >= 1 && againP <= 0 && <XBadge x={(T.cl + T.sv) / 2} y={T.dy + (P ? 8 : 0)} o={1} />}
           {againP > 0 && againP < 1 && <Chip x={mix(T.cl + 30, T.sv - 30, againP)} y={T.dy} s={P ? 1 : 0.8} parts={[{ t: '3', w: 40, c: layerColor(4) }]} />}
           {b >= 4 && (
             <g>
@@ -2333,7 +2377,7 @@ function UpperThree({ A, P }) {
     if (b === 1) return n === 5 ? 1 : 0
     if (b === 2) return n === 6 ? 1 : 0
     if (b === 3) return n === 7 ? 1 : 0
-    if (b === 4 && n === 7 && A.on('http', 0.6)) return 1
+    if (b === 4 && n === 7 && A.on('http4', 0.6)) return 1
     return n >= 5 ? 0.6 : 0
   }
   const dim = n => (n <= 4 ? (b === 0 ? 1 - 0.55 * A.p('top', 0.4) : 0.45) : 1)
@@ -2394,12 +2438,12 @@ function UpperThree({ A, P }) {
           {title('Layer 6 · Presentation', 1, 6)}
           {A.on('https') && (() => {
             const r7 = row(7), r6 = row(6)
-            const hx = r7.x + r7.w - (P ? 60 : 58)
+            const hx = r7.x + r7.w - (P ? 60 : 72)
             const lockP = A.p('job', 0.6, 0, easeInOut)
             return (
               <g opacity={A.p('https', 0.3)}>
                 <Pill x={hx} y={r7.y + r7.h / 2} text="HTTPS" s={19} c={layerColor(7)} />
-                <g transform={`translate(${hx - (P ? 70 : 64)} ${mix(r7.y + r7.h / 2, r6.y + r6.h / 2, lockP)})`}>
+                <g transform={`translate(${P ? hx - 70 : r7.x + r7.w - 16} ${mix(r7.y + r7.h / 2, r6.y + r6.h / 2, lockP)})`}>
                   <rect x="-11" y="-6" width="22" height="18" rx="4" fill={tint(layerColor(6), 50)} stroke="var(--text-primary)" strokeWidth="2.5" />
                   <path d="M -7 -6 v -5 a 7 7 0 0 1 14 0 v 5" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
                 </g>
@@ -2445,8 +2489,8 @@ function UpperThree({ A, P }) {
           <Qmark x={panel.cx + (P ? 110 : 130)} y={P ? 360 : 170} s={0.9} o={quizO * (b === 4 ? 1 - A.p('prog', 0.3) : 0)} />
           <Txt x={panel.cx} y={P ? 560 : 390} s={22} w={800}>Your web browser</Txt>
           <Pill x={panel.cx} y={P ? 600 : 430} text="a program, not a layer" s={19} c="var(--text-primary)" o={b === 4 ? A.p('prog', 0.35) : 1} />
-          {b === 4 && A.on('http') && (() => {
-            const r7 = row(7), p = A.p('http', 0.6, 0, easeInOut)
+          {b === 4 && A.on('http4') && (() => {
+            const r7 = row(7), p = A.p('http4', 0.6, 0, easeInOut)
             const [hx, hy] = along([[panel.cx, P ? 430 : 250], [r7.x + r7.w - 60, r7.y + r7.h / 2]], p)
             return <Chip x={hx} y={hy} s={P ? 1 : 0.9} parts={[{ t: 'HTTP', w: 70, c: layerColor(7), mono: true }]} />
           })()}
@@ -2504,7 +2548,17 @@ function DecapServer({ A, P }) {
   ]
   const webO = b === 3 ? A.p('web', 0.4, 1.1) : b === 4 ? 1 - A.p('page', 0.3) : 0
   const pageO = b === 4 ? A.p('page', 0.4, 0, backOut) : b === 5 ? 1 - A.p('#5', 0.4) : 0
-  const replyP = b === 4 ? A.p('reply', 1.6, 0, easeInOut) : b > 4 ? 1 : 0
+  // The reply steps DOWN the server's stack, picking up a header at each layer (encapsulation again, the other way).
+  const RSTEP = 0.5
+  const rs = b === 4 && A.on('reply') ? A.since('reply') : b > 4 ? 99 : 0
+  const replyP = b === 4 ? clamp(rs / (4 * RSTEP + 0.3)) : b > 4 ? 1 : 0
+  const RL = [7, 4, 3, 2, 1]
+  const rk = Math.min(3, Math.floor(rs / RSTEP))
+  const rLvl = mix(RL[rk], RL[rk + 1], easeInOut(clamp((rs - rk * RSTEP) / 0.32)))
+  const rAt = Math.round(rLvl)
+  const rParts = P
+    ? [{ t: rAt >= 5 ? 'Data' : rAt === 4 ? 'Segment' : rAt === 3 ? 'Packet' : rAt === 2 ? 'Frame' : 'Bits', w: 104, c: rAt >= 5 ? 'var(--warning)' : layerColor(Math.max(1, rAt)) }]
+    : [rAt <= 2 && { t: 'Eth', w: 54, c: layerColor(2) }, rAt <= 3 && { t: 'IP', w: 44, c: layerColor(3) }, rAt <= 4 && { t: 'TCP', w: 54, c: layerColor(4) }, { t: 'Page', w: 64, c: 'var(--warning)' }, rAt <= 2 && { t: 'FCS', w: 52, c: layerColor(2) }].filter(Boolean)
   const ackP = b === 3 ? A.p('ack', 1.0, 0, easeInOut) : 0
   const sideX = P ? 470 : 860
   const midO = b === 5 ? A.p('way', 0.4) : b > 5 ? 1 : 0
@@ -2516,7 +2570,7 @@ function DecapServer({ A, P }) {
       <g opacity={stackO}>
         <Txt x={S.x + S.w / 2} y={S.y0 - (P ? 12 : 14)} s={19} w={800} fill="var(--text-secondary)">{P ? 'Records server' : 'Inside the records server'}</Txt>
         {[7, 6, 5, 4, 3, 2, 1].map(n => {
-          const active = b <= 4 && arrive >= 1 && cur === n
+          const active = b <= 4 && arrive >= 1 && (b === 4 && A.on('reply') && replyP < 1 ? rAt === n : cur === n)
           const done = trail.some(([tn, , o]) => tn === n && o > 0.5)
           // how far each device on the way unwraps: switch → 2, router → 3, firewall → 4
           const depth = b === 5 ? (A.on('rt') ? 3 : A.on('sw') ? 2 : 0) : b >= 6 ? 4 : 0
@@ -2561,11 +2615,9 @@ function DecapServer({ A, P }) {
         </g>
       )}
       {b === 4 && A.on('reply') && replyP < 1 && (
-        P
-          ? <Chip x={sideX} y={mix(yOf(7), yOf(1), replyP)} parts={[{ t: 'Reply', w: 84, c: 'var(--warning)' }]} />
-          : <Chip x={sideX - 90} y={mix(yOf(7), yOf(1), replyP)} s={0.85} parts={[{ t: 'Eth', w: 54, c: layerColor(2) }, { t: 'IP', w: 44, c: layerColor(3) }, { t: 'TCP', w: 54, c: layerColor(4) }, { t: 'Page', w: 64, c: 'var(--warning)' }, { t: 'FCS', w: 52, c: layerColor(2) }]} />
+        <Chip x={P ? sideX - 20 : sideX - 90} y={mix(yOf(Math.floor(rLvl)), yOf(Math.ceil(rLvl)), rLvl - Math.floor(rLvl))} s={P ? 1 : 0.95} parts={rParts} />
       )}
-      {replyP >= 1 && b <= 4 && <Pill x={P ? 270 : 640} y={P ? 530 : yOf(1)} text="Reply heads back to the front desk" s={19} o={b === 4 ? A.p('reply', 0.3, 1.6) : 1} c="var(--text-primary)" />}
+      {replyP >= 1 && b <= 4 && <Pill x={P ? 270 : 640} y={P ? 530 : yOf(1)} text="Reply heads back to the front desk" s={19} o={b === 4 ? A.p('reply', 0.3, 4 * RSTEP + 0.3) : 1} c="var(--text-primary)" />}
       {midO > 0 && (
         <g opacity={midO}>
           <Device type="switch" x={M.xs[0]} y={M.y} label="Switch" labelSide="above" t={t} reduced={A.reduced} fs={20} />

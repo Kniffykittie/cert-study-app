@@ -76,3 +76,16 @@ What the panel caught that our automated checks can't:
   never shown, and marks circling the wrong object.
 
 Before writing the next video, check its script against that list. Then run the panel on it.
+
+## Round 2 (Phase 220): motion + phone re-review of all three videos
+
+A re-review uses the same brief plus an addendum: the reviewer starts with a "Round 1 follow-up" table (every
+round-1 item → FIXED / PARTLY / STILL WRONG / CAN'T TELL with the tile that proves it, judged only from the new
+sheets) and then lists new problems, including ones the fixes caused. All 6 passed grading. They were worth it: the
+fixes had caused a missing HTTP row (a cue key reused in two beats of one scene), a leftover pill that contradicted
+the narration, and notes typed over headings.
+
+The round's main lesson is about teacher marks: they had become the biggest source of clutter (strike-through
+underlines, rings cutting text or circling nothing, five or more on screen). The scratchpad markaudit.js now checks
+every mark automatically, and the rule is at most 3 per beat, never on a list that already animates in, never on a
+dimmed object. Run it before sending a video to the panel, so reviewers spend their time on teaching, not on marks.

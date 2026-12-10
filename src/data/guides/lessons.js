@@ -93,8 +93,8 @@ export function classPlan(cert, chapter, labs = [], part = 1) {
   for (const st of steps) {
     if (st.kind === 'video') rows.push({ kind: 'video', part: st.part, label: parts.length > 1 ? `Class: video part ${st.part}` : 'Class: this video', sub: parts.length > 1 ? parts[st.part - 1]?.partTitle || '' : '' })
     else if (st.kind === 'pages') rows.push({ kind: 'pages', from: st.from, to: st.to, label: st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`, sub: 'in the chapter', desc: [chapter.sections[st.from - 1]?.heading, st.to > st.from ? chapter.sections[st.to - 1]?.heading : null].filter(Boolean).join(' → ') })
-    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) { const [name, ...rest] = String(l.title).split(':'); rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${name.trim()}`, sub: 'in Packet Tracer', desc: rest.join(':').trim() }) } }
-    else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter', desc: 'Covers every page; pass with 80% to finish the chapter' })
+    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) { const [name, ...rest] = String(l.title).split(':'); rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${name.trim()}`, sub: 'in Packet Tracer', desc: rest.join(':').trim(), opens: l.file === undefined ? undefined : l.file ? `Packet Tracer · opens ${l.file}` : 'Packet Tracer · new empty file' }) } }
+    else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter', desc: 'Covers every page of the chapter' })
   }
   const current = rows.findIndex(r => r.kind === 'video' && r.part === part)
   const nextVid = rows.findIndex((r, i) => i > current && r.kind === 'video')
