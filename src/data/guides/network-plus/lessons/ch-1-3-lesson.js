@@ -198,7 +198,7 @@ const LESSON_1_3 = {
     {
       id: 'plan',
       title: 'Class plan',
-      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numberCue: 'order', chainCue: 'saved' } },
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numCue: 'order', chainCue: 'saved' } },
       beats: [
         // b0
         {
