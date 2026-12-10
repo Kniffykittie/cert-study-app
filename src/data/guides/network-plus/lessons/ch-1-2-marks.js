@@ -796,7 +796,7 @@ const MARKS = {
  "proxy-2": {
   "cues": {
    "mt2_1": "balancer",
-   "mx2_3": "reverse"
+   "mx2_3": "reverse#2"
   },
   "marks": [
    {
