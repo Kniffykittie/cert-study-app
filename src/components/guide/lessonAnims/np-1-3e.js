@@ -594,8 +594,12 @@ function Autoscale({ A, P }) {
 
 const TENANTS = [
   { n: 'A', c: 'var(--accent-purple)' }, { n: 'B', c: 'var(--success)' }, { n: 'Brightwater', c: 'var(--accent-blue)' },
-  { n: 'C', c: 'var(--warning)' }, { n: 'D', c: 'var(--text-secondary)' },
+  // C is a grey-teal mixed from theme vars: yellow stays free for highlights and warnings
+  { n: 'C', c: 'color-mix(in srgb, color-mix(in srgb, var(--accent-blue), var(--success)) 60%, var(--text-secondary))' },
+  { n: 'D', c: 'var(--text-secondary)' },
 ]
+// b5: what two of the SaaS app's clinics see (cell indexes on a 4 × 2 week)
+const VIEWS = [{ name: 'Clinic 17', cells: [1, 4, 6], c: 'var(--accent-purple)' }, { name: 'Clinic 942', cells: [0, 2, 3, 5, 7], c: 'var(--success)' }]
 const BW = 2, NOISY = 3
 
 // host + VM slots in three arrangements: big (b0, b2, b3), band (b1: squeezed into the first of three layers), apt
@@ -888,13 +892,33 @@ function Tenants({ A, P }) {
           return P ? [78 + 96 * c, 296 + 64 * r] : [480 + 80 * c, 190 + 72 * r]
         })
         const appO = A.p('saas', 0.5, 0, backOut)
+        const viewO = A.p('own5', 0.4, 0.15)
         const prvO = A.p('prv5', 0.5)
         return <g>
           {appO > 0.001 && <g opacity={Math.min(1, appO)} data-obj="saas app">
             <rect x={app[0]} y={app[1]} width={app[2]} height={app[3]} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
             <rect x={app[0]} y={app[1]} width={app[2]} height="34" rx="12" fill={tint('var(--accent-blue)', 30)} />
             <Txt x={app[0] + app[2] / 2} y={app[1] + 24} s={19} w={800}>Booking app (SaaS)</Txt>
-            {Array.from({ length: 21 }, (_, i) => <rect key={i} x={app[0] + 24 + (i % 7) * 37} y={app[1] + 48 + Math.floor(i / 7) * (P ? 28 : 44)} width="28" height={P ? 20 : 32} rx="4" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" />)}
+            <g opacity={1 - A.p('own5', 0.3)}>
+              {Array.from({ length: 21 }, (_, i) => <rect key={i} x={app[0] + 24 + (i % 7) * 37} y={app[1] + 48 + Math.floor(i / 7) * (P ? 28 : 44)} width="28" height={P ? 20 : 32} rx="4" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" />)}
+            </g>
+            {/* «own»: the grid splits into two clinics' views, each with only its own bookings */}
+            {viewO > 0.001 && <g opacity={viewO} data-obj="tenant views">
+              <line x1={app[0] + app[2] / 2} y1={app[1] + 42} x2={app[0] + app[2] / 2} y2={app[1] + app[3] - 8} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 5" />
+              {VIEWS.map((v, k) => {
+                const cx = app[0] + app[2] * (k ? 0.75 : 0.25)
+                const g0 = cx - 59.5, gy = app[1] + (P ? 62 : 74)
+                const cw = 26, ch = P ? 18 : 24, gap = 5
+                return <g key={k}>
+                  <Txt x={cx} y={app[1] + (P ? 56 : 62)} s={19} w={800}>{v.name}</Txt>
+                  {Array.from({ length: 8 }, (_, i) => {
+                    const on = v.cells.includes(i) ? A.p('own5', 0.3, 0.3 + 0.12 * v.cells.indexOf(i)) : 0
+                    return <rect key={i} x={g0 + (i % 4) * (cw + gap)} y={gy + Math.floor(i / 4) * (ch + gap)} width={cw} height={ch} rx="4" fill={on > 0.001 ? tint(v.c, 25 + 45 * on) : 'none'} stroke={on > 0.5 ? v.c : 'var(--text-secondary)'} strokeWidth="1.5" />
+                  })}
+                  <Txt x={cx} y={app[1] + app[3] - (P ? 8 : 14)} s={19} w={700} o={A.p('own5', 0.4, 0.5)}>{`${v.cells.length} bookings`}</Txt>
+                </g>
+              })}
+            </g>}
           </g>}
           <Txt x={P ? 270 : 680} y={P ? 254 : 140} s={P ? 22 : 24} w={900} o={A.p('two', 0.4)}>2,000 clinics</Txt>
           {icons.map(([x, y], i) => {

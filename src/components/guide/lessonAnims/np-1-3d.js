@@ -460,7 +460,7 @@ function SgList({ A, P, scene }) {
       )}
       {/* b2 onward: the security list */}
       {listTitleO > 0.001 && (
-        <T x={36} y={L.titleY} w={900} anchor="start" o={listTitleO * (P ? (b === 10 ? 1 - A.p('bonus', 0.3) : b === 11 || b === 12 ? 1 - nlO : b === 13 ? 1 - namesO : 1) : (b === 11 || b === 12 ? 1 - 0.7 * nlO : 1))}>{P ? 'Security list · on the subnet' : 'Security list (on the subnet)'}</T>
+        <T x={36} y={L.titleY} w={900} anchor="start" o={listTitleO * (P ? (b === 10 ? 1 - A.p('bonus', 0.3) : b === 11 || b === 12 ? 1 - nlO : b === 13 ? 1 - namesO : 1) : (b === 11 || b === 12 ? 1 - 0.7 * nlO : b === 13 ? 1 - namesO : 1))}>{P ? 'Security list · on the subnet' : 'Security list (on the subnet)'}</T>
       )}
       {preO > 0.001 && (
         <g opacity={preO}>
@@ -544,41 +544,50 @@ function SgList({ A, P, scene }) {
       {/* b11–b12: the one-line summary of each */}
       {sumO > 0.001 && (
         <g opacity={sumO}>
-          {[['Group: on the server · stateful', 'g11'], ['List: on the subnet · stateless', 'list']].map(([s, k], i) => {
-            const y = P ? 596 + i * 30 : 404 + i * 40
-            const g = b === 13 ? pulse(A, 'rem12', 1.8) : 0
+          {[['Group: on the server · stateful', 'Groups: on resources · stateful', 'g11'], ['List: on the subnet · stateless', 'Lists: on subnets · typically stateless', 'list']].map(([s1, s2, k], i) => {
+            // b12: the lines drop a little on phones to make room for the names, then take the exam's wording on «remember»
+            const y = P ? mix(596, 614, b === 13 ? A.p('names', 0.6) : 0) + i * (b === 13 ? mix(30, 28, A.p('names', 0.6)) : 30) : 404 + i * 40
+            const g = b === 13 ? pulse(A, 'rem12', 2.4) : 0
+            const o1 = b === 13 ? 1 - A.p('rem12', 0.25) : 1, o2 = b === 13 ? A.p('rem12', 0.3, 0.25) : 0
             return (
               <g key={k} opacity={A.p(k, 0.4)}>
-                {g > 0 && <rect x={30} y={y - 20} width={P ? 300 : 292} height="27" rx="8" fill="var(--warning)" opacity={0.4 * g} />}
-                <T x={36} y={y} w={900} anchor="start">{s}</T>
+                {g > 0 && <rect x={30} y={y - 20} width={P ? 360 : 372} height="27" rx="8" fill="var(--warning)" opacity={0.4 * g} />}
+                <T x={36} y={y} w={900} anchor="start" o={o1}>{s1}</T>
+                <T x={36} y={y} w={900} anchor="start" o={o2}>{s2}</T>
               </g>
             )
           })}
         </g>
       )}
-      {/* b12: the names vary */}
-      {namesO > 0.001 && (
-        <g opacity={namesO}>
-          {P && <T x={36} y={L.titleY} w={900} anchor="start">Names vary</T>}
-          {(P
-            ? [[372, ['Microsoft, Oracle', 'network security group'], 'microsofts'], [458, ['Amazon', 'security group'], 'amazon'], [518, ['Amazon', 'network ACL (the stateless list)'], 'acl']]
-            : [[112, ['Microsoft / Oracle: network security group'], 'microsofts'], [214, ['Amazon: security group'], 'amazon'], [264, ['Amazon: network ACL (the stateless list)'], 'acl']]
-          ).map(([y, lines, k]) => {
-            const h = P ? 52 : 34
-            const lit = k !== 'microsofts' ? [] : P ? [[0, 85.5, A.p('microsofts', 0.4)], [96, 155, A.p('oracles', 0.4)]] : [[0, 85.5, A.p('microsofts', 0.4)], [101.3, 160.5, A.p('oracles', 0.4)]]
-            return (
-              <g key={k}>
-                <rect x={36} y={y} width={P ? 468 : 404} height={h} rx="10" fill="var(--surface)" stroke={A.on(k) ? 'var(--text-primary)' : 'var(--border)'} strokeWidth="2" strokeDasharray={A.on(k) ? undefined : '7 5'} />
-                {lit.map(([a, z, p], j) => p > 0.001 && <rect key={j} x={48 + a - 3} y={y + (P ? 4 : 6)} width={z - a + 6} height={P ? 23 : h - 12} rx="5" fill="var(--warning)" opacity={0.35 * p} />)}
-                {lines.map((s, j) => <T key={j} x={48} y={y + (P ? 21 + j * 22 : 23)} w={j ? 700 : 800} anchor="start" o={A.p(k, 0.4)}>{s}</T>)}
+      {/* b12: who calls it what — groups (stateful) above, lists below, then the exam contrast (the summary lines) */}
+      {namesO > 0.001 && (() => {
+        const Y = P
+          ? { title: 362, gh: 392, ms: 400, amz: 434, note: 484, lh: 514, acl: 522, orc: 556, h: 28, ty: 20 }
+          : { title: 92, gh: 128, ms: 140, amz: 182, note: 238, lh: 278, acl: 290, orc: 332, h: 34, ty: 23 }
+        const gO = A.p('names', 0.4, 1.6), lO = A.p('still', 0.4, 1.0)
+        const rows = [
+          [Y.ms, 'Microsoft / Oracle: network security group', A.p('microsofts', 0.4), gO],
+          [Y.amz, 'Amazon: security group', A.p('amazon', 0.4), gO],
+          [Y.acl, 'Amazon: network ACL (stateless)', A.p('acl', 0.4), lO],
+          [Y.orc, 'Oracle: security list (stateful by default)', A.p('acl', 0.4, 0.9), lO],
+        ]
+        const lit = [[0, 85.5, A.p('microsofts', 0.4)], [101.3, 160.5, A.p('oracles', 0.4)]]
+        return (
+          <g opacity={namesO} data-obj="provider names">
+            <T x={36} y={Y.title} w={900} anchor="start">Who calls it what</T>
+            <T x={36} y={Y.gh} w={900} anchor="start" o={gO}>{'Groups' + typed(' (stateful)', A.p('still', 0.5))}</T>
+            <T x={36} y={Y.lh} w={900} anchor="start" o={lO}>Lists</T>
+            {rows.map(([y, text, p, po], i) => po > 0.001 && (
+              <g key={i} opacity={po}>
+                <rect x={36} y={y} width={P ? 468 : 404} height={Y.h} rx="10" fill="var(--surface)" stroke={p > 0.5 ? 'var(--text-primary)' : 'var(--border)'} strokeWidth="2" strokeDasharray={p > 0.5 ? undefined : '7 5'} />
+                {i === 0 && lit.map(([a, z, q], j) => q > 0.001 && <rect key={j} x={48 + a - 3} y={y + (Y.h - 22) / 2} width={z - a + 6} height="22" rx="5" fill="var(--warning)" opacity={0.35 * q} />)}
+                <T x={48} y={y + Y.ty} w={800} anchor="start" o={p}>{text}</T>
               </g>
-            )
-          })}
-          {P
-            ? <T x={36} y={446} w={700} anchor="start" o={A.p('sub12', 0.4)}>{'(Azure\'s can also go on a subnet)' + typed(' · still stateful', A.p('still', 0.5))}</T>
-            : <g><T x={48} y={172} w={700} anchor="start" o={A.p('sub12', 0.4)}>{'(Azure\'s can also go on a subnet)'}</T><T x={48} y={196} w={800} anchor="start" o={A.p('still', 0.4)}>· still stateful</T></g>}
-        </g>
-      )}
+            ))}
+            <T x={48} y={Y.note} w={700} anchor="start" o={A.p('sub12', 0.4)}>(Azure&apos;s can also attach to a subnet)</T>
+          </g>
+        )
+      })()}
     </g>
   )
   // ----- desktop top slot (one tag at a time) and the top-right corner -----
