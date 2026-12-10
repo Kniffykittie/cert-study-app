@@ -641,6 +641,8 @@ function QosQueue({ A, P }) {
   const vT = (t * 0.6) % 1
   // voice packets carry their DSCP mark from the word "expedited" on, and stay amber in the priority queue
   const efOn = (b === 2 && A.on('ef')) || b > 2
+  // phone: just "EF" on a narrower chip, so three fit the short priority queue without overlapping
+  const efT = P ? 'EF' : '📞 EF', efW = P ? 44 : 62, efGap = P ? 50 : 66
   // policing drops the extra instead of holding it: blocks fall from the queue into a bin
   const binO = b === 3 ? A.p('police', 0.4) : 0
   const bin = [Q.x + Q.w - 30, Q.y + Q.h + (P ? 52 : 50)]
@@ -660,13 +662,13 @@ function QosQueue({ A, P }) {
       {nB > 0 && <Txt x={Q.x + Q.w - (nB * slotW) / 2} y={Q.y + Q.h / 2 + 7} s={P ? 19 : 19} w={900}>Backup</Txt>}
       {/* voice */}
       {b <= 1 && !backupOn && <Pkt x={mix(Q.x + 20, Q.x + Q.w - 20, vT)} y={Q.y + Q.h / 2} t="📞" w={40} />}
-      {backupOn && jump < 1 && [0, 1].map(i => <g key={i} opacity={1 - jump}><Pkt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? 66 : 44)} y={Q.y + Q.h / 2} t={efOn ? '📞 EF' : '📞'} w={efOn ? 62 : 40} />{clsO > 0 && <Txt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? 66 : 44)} y={Q.y - 10} s={P ? 19 : 19} w={900} o={clsO * (i === 0 ? 1 : 0)}>Voice</Txt>}</g>)}
+      {backupOn && jump < 1 && [0, 1].map(i => <g key={i} opacity={1 - jump}><Pkt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? efGap : 44)} y={Q.y + Q.h / 2} t={efOn ? efT : '📞'} w={efOn ? efW : 40} />{clsO > 0 && <Txt x={Q.x + Q.w - (nB * slotW) - 24 - i * (efOn ? efGap : 44)} y={Q.y - 10} s={P ? 19 : 19} w={900} o={clsO * (i === 0 ? 1 : 0)}>Voice</Txt>}</g>)}
       {pqO > 0 && (
         <g opacity={pqO}>
           {ln(L.rt, [PQ.x, PQ.y + PQ.h / 2], 0.55, 3)}{ln([PQ.x + PQ.w, PQ.y + PQ.h / 2], L.net, 0.55, 3)}
           <rect x={PQ.x} y={PQ.y} width={PQ.w} height={PQ.h} rx="8" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2.5" />
           <Txt x={PQ.x + 8} y={PQ.y - 10} s={sz} w={800} anchor="start">Priority queue</Txt>
-          {jump > 0 && [0, 1, 2].map(i => { const p = A.reduced ? (i + 1) / 4 : (vT + i / 3) % 1; return <g key={i} opacity={jump}><Pkt x={mix(PQ.x + 34, PQ.x + PQ.w - 34, p)} y={PQ.y + PQ.h / 2} t="📞 EF" w={62} />{markO > 0 && <Txt x={mix(PQ.x, PQ.x + PQ.w, p)} y={PQ.y + PQ.h / 2 + 6} s={P ? 19 : 19} w={900}>{' '}</Txt>}</g> })}
+          {jump > 0 && [0, 1, 2].map(i => { const p = A.reduced ? (i + 1) / 4 : (vT + i / 3) % 1; return <g key={i} opacity={jump}><Pkt x={mix(PQ.x + efW / 2 + 4, PQ.x + PQ.w - efW / 2 - 4, p)} y={PQ.y + PQ.h / 2} t={efT} w={efW} />{markO > 0 && <Txt x={mix(PQ.x, PQ.x + PQ.w, p)} y={PQ.y + PQ.h / 2 + 6} s={P ? 19 : 19} w={900}>{' '}</Txt>}</g> })}
         </g>
       )}
       {b <= 2 && choppy > 0 && (
@@ -679,7 +681,7 @@ function QosQueue({ A, P }) {
         <g opacity={binO}>
           {[0, 1].map(i => {
             const f = A.reduced ? 1 : ((A.since('police') * 0.9 + i * 0.5) % 1)
-            return <rect key={i} x={bin[0] - 8} y={mix(Q.y + 10, bin[1] - 8, f)} width="16" height="14" rx="3" fill={tint('var(--accent-purple)', 55)} stroke="var(--accent-purple)" strokeWidth="1.5" opacity={1 - 0.6 * f} />
+            return <rect key={i} x={bin[0] - 8} y={mix(Q.y + Q.h + 2, bin[1] - 8, f)} width="16" height="14" rx="3" fill={tint('var(--accent-purple)', 55)} stroke="var(--accent-purple)" strokeWidth="1.5" opacity={1 - 0.6 * f} />
           })}
           <path d={`M ${bin[0] - 16} ${bin[1] - 6} L ${bin[0] + 16} ${bin[1] - 6} L ${bin[0] + 12} ${bin[1] + 20} L ${bin[0] - 12} ${bin[1] + 20} Z`} fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
           <Txt x={bin[0] - 26} y={bin[1] + 14} s={sz} w={700} anchor="end" fill="var(--text-secondary)">Dropped</Txt>
