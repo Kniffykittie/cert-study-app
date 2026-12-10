@@ -34,7 +34,7 @@ export const CHAPTER_1_3_MAP = {
     {
       title: 'Cloud concepts and connectivity',
       // replaced with the recorded length after recording (the part-map shows it on the map scene's «longest» cue)
-      minutes: 33,
+      minutes: 34,
       items: ['What the cloud really is', 'IaaS, PaaS, and SaaS', 'Public, private, and hybrid', 'NFV', 'VPCs and subnets', 'Internet and NAT gateways', 'Security groups and lists', 'VPN and Direct Connect', 'Scaling and elasticity', 'Multitenancy'],
     },
   ],
@@ -45,7 +45,7 @@ const LESSON_1_3 = {
   version: 2,
   title: 'The Cloud: Building Brightwater\'s Network Where Someone Else Owns the Hardware',
   blurb: 'What makes something cloud, shared responsibility, IaaS, PaaS and SaaS, public, private and hybrid clouds, NFV, a VPC with public and private subnets, internet and NAT gateways, security groups and lists, VPN or Direct Connect, scalability versus elasticity, and multitenancy, as Dana solves two problems for the booking site.',
-  minutes: 33,
+  minutes: 34,
   readyCheck: [
     {
       q: 'A database must download updates every night, but nothing on the internet may ever be able to reach it. Where does its subnet send traffic bound for the internet?',
