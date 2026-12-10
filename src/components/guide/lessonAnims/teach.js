@@ -104,7 +104,9 @@ function ClassPlan({ A, P, scene, ctx }) {
   const W = P ? 540 : 960
   const x0 = P ? 24 : 40, w = W - 2 * x0
   const top = P ? 118 : 116, bottom = P ? 640 : 512
-  const rh = Math.min(P ? (homework ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
+  // phone lab rows carry two lines (purpose, then start file) in both modes, so their rows need the taller height
+  const phoneLabs = P && rows.some(r => r.kind === 'lab' && r.file !== undefined)
+  const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
   const two = P && rh >= 54
   const sz = P ? 19 : 20
   // a row without its own cue appears with the row before it
@@ -140,8 +142,11 @@ function ClassPlan({ A, P, scene, ctx }) {
         const cy = y + h / 2
         // homework lab rows also say which file the lab opens: phone puts it on the first description line, desktop on the right
         // phone lab rows: line 1 "opens <file>" (or "new empty file"), line 2 "~time · what the lab is for"
+        // phone lab rows (both modes): line 1 "~time · what the lab is for" (the narration says it first), line 2 the start file
         const phoneLab = P && r.kind === 'lab' && r.file !== undefined
-        const allDesc = homework && r.desc ? (phoneLab ? [r.file ? `opens ${r.file}` : 'new empty file', ...wrapText(`${r.time ? `~${r.time} · ` : ''}${r.desc}`, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
+        const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${r.desc}`, 40) : []
+        const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
+        const allDesc = phoneLab && r.desc ? labLines : homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
         const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))
