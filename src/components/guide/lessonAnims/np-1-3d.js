@@ -4,7 +4,7 @@
 // docs/video-plans/network-plus-1-3.md scenes 12 and 13. Both draw the shared VpcMap (np-1-3.js); on phones the map
 // shifts follow each scene's visual.phoneShift and start from the previous map scene's shift.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
-import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
+import { Glyph, Pkt } from '@/components/guide/lessonAnims/np-1-2'
 import { VpcMap, vpcSlots, GateIcon, BadgeReader } from '@/components/guide/lessonAnims/np-1-3'
 
 const { Txt, Device, Pill, Check, Arrow, Burst, Ring, XBadge, Qmark, Firewall, tint, clamp, mix, bump, shake, along, typed } = KIT
@@ -585,4 +585,457 @@ function SgList({ A, P, scene }) {
   )
 }
 
-registerAnims({ 'sg-list': SgList })
+// ---------- connectivity: VPN or Direct Connect ----------
+
+// the polyline up to fraction p of its length
+function partial(pts, p) {
+  if (p >= 1) return pts
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]))
+  let left = clamp(p) * seg.reduce((a, d) => a + d, 0)
+  const out = [pts[0]]
+  for (let i = 0; i < seg.length; i++) {
+    if (left >= seg[i]) { out.push(pts[i + 1]); left -= seg[i]; continue }
+    const k = seg[i] ? left / seg[i] : 0
+    out.push([mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)])
+    break
+  }
+  return out
+}
+const dOf = pts => pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ')
+// the VPN tunnel tube (1.2's tunnel look, drawn along a bent path): two walls and a tinted inside
+function Tube({ pts, p = 1, o = 1, dash, glow = 0, w = 26 }) {
+  if (o <= 0.001 || p <= 0.001) return null
+  const d = dOf(partial(pts, p))
+  const st = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
+  return (
+    <g opacity={o} data-obj="vpn tunnel">
+      {glow > 0 && <path d={d} {...st} stroke="var(--warning)" strokeWidth={w + 16} opacity={0.3 * glow} />}
+      <path d={d} {...st} stroke="var(--text-primary)" strokeWidth={w + 4} opacity="0.75" strokeDasharray={dash} />
+      <path d={d} {...st} stroke="var(--background)" strokeWidth={w - 1} />
+      <path d={d} {...st} stroke="var(--text-secondary)" strokeWidth={w - 1} opacity="0.2" />
+    </g>
+  )
+}
+// a speed meter: v = needle 0..1; cap = the provider's ceiling (shown as a bar at 60%)
+function Meter({ x, y, v, cap = 0, o = 1, hi = 0 }) {
+  if (o <= 0.001) return null
+  const pt = (f, r) => [x + r * Math.cos(Math.PI * (1 - f)), y - r * Math.sin(Math.PI * (1 - f))]
+  const [nx, ny] = pt(clamp(v), 18)
+  const [c0x, c0y] = pt(0.6, 12), [c1x, c1y] = pt(0.6, 28)
+  return (
+    <g opacity={o} data-obj="speed meter">
+      {hi > 0 && <circle cx={x} cy={y - 8} r="32" fill="var(--warning)" opacity={0.3 * hi} />}
+      <path d={`M ${x - 24} ${y} A 24 24 0 0 1 ${x + 24} ${y} Z`} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+      <line x1={x} y1={y} x2={nx} y2={ny} stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx={x} cy={y} r="3.5" fill="var(--text-primary)" />
+      {cap > 0.001 && <line x1={c0x} y1={c0y} x2={c1x} y2={c1y} stroke="var(--warning)" strokeWidth="5" strokeLinecap="round" opacity={cap} />}
+    </g>
+  )
+}
+const ico = { fill: 'none', stroke: 'var(--text-primary)', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
+function Icon({ kind, x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`}>
+      {kind === 'wrench' && <path {...ico} d="M -9 9 L 3 -3 M 3 -3 A 6 6 0 1 1 9 -9 L 5 -7 L 3 -3" />}
+      {kind === 'clock' && <g {...ico}><circle r="10" /><path d="M 0 -6 L 0 0 L 5 3" /></g>}
+      {kind === 'cal' && <g {...ico}><rect x="-10" y="-9" width="20" height="18" rx="2" /><line x1="-10" y1="-3" x2="10" y2="-3" /></g>}
+      {kind === 'laptop' && <g {...ico}><rect x="-11" y="-9" width="22" height="14" rx="2" /><path d="M -15 9 L 15 9" /></g>}
+      {kind === 'case' && <g><rect x="-12" y="-8" width="24" height="16" rx="3" fill="var(--warning)" stroke="var(--text-primary)" strokeWidth="2" /><path {...ico} strokeWidth="2" d="M -5 -8 L -5 -12 L 5 -12 L 5 -8" /></g>}
+      {kind === 'bus' && <g><rect x="-22" y="-13" width="44" height="24" rx="5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />{[-14, -4, 6].map(dx => <rect key={dx} x={dx} y="-9" width="7" height="7" rx="1" fill="var(--text-secondary)" />)}<circle cx="-12" cy="12" r="3.5" fill="var(--text-primary)" /><circle cx="12" cy="12" r="3.5" fill="var(--text-primary)" /></g>}
+      {kind === 'car' && <g><rect x="-11" y="-6" width="22" height="12" rx="4" fill="var(--text-secondary)" stroke="var(--text-primary)" strokeWidth="1.5" /></g>}
+      {kind === 'open' && <g><rect x="-11" y="-2" width="22" height="16" rx="3" fill="var(--warning)" /><path {...ico} stroke="var(--warning)" strokeWidth="3" d="M -6 -2 L -6 -10 A 6 6 0 0 1 6 -10 L 6 -14" /></g>}
+      {kind === 'lock' && <g transform="scale(0.85)"><Glyph kind="lock" c="var(--text-primary)" /></g>}
+    </g>
+  )
+}
+
+function VpnDx({ A, P, scene }) {
+  const b = A.b, t = A.t
+  const S = vpcSlots(P)
+  // phone: starts from sg-lists' −160 shift of the whole map and eases to +140 on the VPC group only
+  const sh = scene?.visual?.phoneShift || { y: 140, cue: 'hybrid' }
+  const sp = P ? A.p(sh.cue, 0.8, 0, easeInOut) : 1
+  const mapY = P ? -160 * (1 - sp) : 0, vpcY = P ? sh.y * sp : 0
+  const vg = [S.vgw[0], S.vgw[1] + vpcY]
+  const G = P
+    ? {
+      tun: [[176, 110], [300, 150], [vg[0] + 21, vg[1] - 34]],
+      dx: [[150, 124], [150, 236], [150, 276], [vg[0] - 14, vg[1] - 30]],
+      box: [100, 256, 120, 44], rec: S.clinic.records, r1: S.clinic.r1,
+      q: [202, 282], qStop: [110, 212], dbChk: [470, 378],
+      vMeter: [288, 252], dMeter: [96, 204], lock: [150, 196],
+    }
+    : {
+      tun: [[148, 290], [300, 215], [395, 235], [436, 364]],
+      dx: [[138, 322], [214, 462], [386, 462], [440, 420]],
+      box: [300, 462, 172, 50], rec: S.clinic.records, r1: S.clinic.r1,
+      q: [640, 178], qStop: [478, 392], dbChk: [736, 340],
+      vMeter: [340, 300], dMeter: [420, 492], lock: [176, 392],
+    }
+  const R = P ? { x: 312, r: [176, 200, 226, 252, 276, 300] } : { x: 34, r: [50, 78, 106, 130] }
+  // ----- the two paths -----
+  const vgwO = A.p('gateway', 0.4)
+  const tunP = b === 1 ? A.p('between', 1.4, 0, easeInOut) : b > 1 ? 1 : 0
+  const backup = b === 7 ? A.p('backup', 0.5) : 0
+  const chooseP = b === 7 ? A.p('chooses', 0.5) * (1 - A.p('worth', 0.5)) : 0
+  const tunGlow = b === 7 ? A.p('chooses', 0.4) * (1 - A.p('backup', 0.4)) : 0
+  const slotsO = b === 0 ? A.p('two', 0.4) : b === 1 ? 1 - A.p('between', 0.4) : 0
+  const lowSlotO = b === 0 ? A.p('two', 0.4) : b === 1 ? 1 : b === 2 ? 1 - A.p('#2', 0.4) : b === 3 ? A.p('dedicated', 0.5) : 0
+  const dxP = b === 4 ? (A.on('physical') ? 0.55 + 0.45 * A.p('physical', 0.8, 0, easeInOut) : 0.55 * A.p('circuit', 1.2, 0, easeInOut)) : b > 4 ? 1 : 0
+  const dxDim = b === 8 && P ? 1 - 0.8 * A.p('#8', 0.5) : 1
+  const dxO = (1 - 0.75 * chooseP) * dxDim
+  const road = b === 6 ? A.p('road', 0.8, 0, easeInOut) : 0
+  const boxO = b === 4 ? A.p('carrier', 0.4) : b > 4 ? 1 : 0
+  // ----- map -----
+  const cloudO = (P ? A.p(sh.cue, 0.5, 0.4) : 1) * (b === 4 ? 1 - 0.6 * A.p('never', 0.5) : b === 5 || b === 6 ? 0.4 : b === 7 ? 0.4 + 0.6 * A.p('#7', 0.5) : b === 8 && !P ? 1 - 0.7 * A.p('exam', 0.4) : 1)
+  const recGlow = pulse(A, 'records', 1.6)
+  const o = { clinic: A.p('hybrid', 0.5, P ? 0.5 : 0), cloud: cloudO, vpc: 1, pub: 1, priv: 1, lb: 1, web: 1, nat: P ? 1 : 0.25, igw: 1, db: 1, gate: 1, door: 1, vgw: vgwO }
+  const lbl = { clinicNames: A.p('hybrid', 0.5, P ? 0.5 : 0), igw: P ? sp : 0, lb: 1, web: 1, nat: P ? 1 : 0.25, db: 1, dbAddr: 1, vgw: vgwO, update: 0 }
+  const hi = { vgw: Math.max(pulse(A, 'gateway', 1.4), pulse(A, 'cr7', 1.4)), web: pulse(A, 'look', 1.4) }
+  // the "?" query from the web server, then its stop at the VPC edge
+  const qO = b === 0 ? A.p('look', 0.4) : b === 1 ? 1 : b === 2 ? 1 - A.p('tables', 0.4, 1.0) : 0
+  const qPos = b === 2 ? along(P ? [G.q, G.qStop] : [G.q, [628, 284], [480, 284], G.qStop], A.p('finds', 1.0, 0, easeInOut)) : G.q
+  // route rows: «tables» chip, «line» new row, «one» network, «goes» → VPN gateway; R1 «matching», «sixteen»
+  const rtO = b === 2 ? A.p('tables', 0.4) : b === 3 ? 1 : b === 4 && P ? 1 - A.p('option', 0.4) : b >= 4 && !P ? 1 : 0
+  const rtLine = A.p('line', 0.4), rtNet = d => typed('192.168.10.0/24', A.p('one', 0.7, d)), rtGo = typed('→ VPN gateway', A.p('goes', 0.6))
+  const r1Net = typed('10.20.0.0/16', A.p('matching', 0.6)), r1Go = typed('→ tunnel', A.p('sixteen', 0.5))
+  const labAcl = b === 8 ? A.p('access', 0.5) : b > 8 ? 1 : 0
+  const labPriv = b === 8 ? A.p('private', 0.5) : b > 8 ? 1 : 0
+  // ----- packets -----
+  const locked = b === 1 && A.on('tunneled') ? along(G.tun, A.p('tunneled', 2.0, 0, easeInOut)) : null
+  const lockedO = b === 1 ? A.p('tunneled', 0.3) * (1 - A.p('tunneled', 0.3, 2.1)) : 0
+  const stream = (pts, key, n, o, speed = 0.45) => {
+    if (o <= 0.001) return null
+    return (
+      <g opacity={o}>
+        {Array.from({ length: n }, (_, i) => {
+          const sk = A.since(key), el = Number.isFinite(sk) ? Math.max(0, sk) : t + 20
+          const f = A.reduced ? (i + 0.5) / n : ((el * speed + i / n) % 1)
+          const [x, y] = along(pts, f)
+          return <circle key={i} cx={x} cy={y} r="5" fill="var(--text-primary)" />
+        })}
+      </g>
+    )
+  }
+  const shared = b === 3 ? A.p('shared', 0.4) : b === 4 ? 1 - A.p('#4', 0.4) : 0
+  const sharedPts = P ? [[318, 112], [470, 112]] : [[228, 188], [436, 188]]
+  const lookups = b === 7 ? A.p('lookups', 0.4) * (1 - A.p('chooses', 0.4, 2)) : 0
+  // b5b: the locked case on a bus through traffic, and a car on a clear private road
+  const busP = b === 6 ? A.p('bus', 2.6, 0, easeInOut) : 0
+  const busPos = along(G.tun, 0.1 + 0.55 * busP)
+  const carP = b === 6 ? A.p('clear', 1.2, 0, easeInOut) : 0
+  // b6: ghost Records drifting toward the cloud
+  const ghosts = b === 7 && A.on('moved') ? [0, 0.4, 0.8].map(d => ({ p: A.p('moved', 1.6, d, easeInOut), o: A.p('moved', 0.3, d) * (1 - A.p('constant', 0.4, 0.6)) })) : []
+  // b7: the lab test ping, Records → tunnel → booking database
+  const pingPts = P
+    ? [G.rec, G.r1, ...G.tun, [vg[0] + 30, vg[1] + 30], [S.db[0] - 30, S.db[1] + vpcY]]
+    : [G.rec, G.r1, ...G.tun, [478, 430], [660, 430], [S.db[0] - 18, S.db[1] + 6]]
+  const pingP = b === 8 ? A.p('test', 2.4, 0, easeInOut) : 0
+  const pingPos = pingP > 0 ? along(pingPts, pingP) : null
+  // meters
+  const wob = A.reduced ? 0.4 : 0.42 + 0.18 * Math.sin(t * 3.1) + 0.08 * Math.sin(t * 7.3)
+  const capO = b === 3 ? A.p('caps', 0.4) : b > 3 && b < 8 ? 1 : 0
+  const vMeterO = b === 3 ? A.p('vary', 0.4) : b > 3 && b < 8 ? 1 : b === 8 ? 1 - A.p(P ? '#8' : 'exam', 0.4) : 0
+  const vV = capO > 0.5 ? Math.min(wob, 0.56) : wob
+  const dMeterO = b === 5 ? A.p('steady', 0.4) : b === 6 || b === 7 ? 1 : b === 8 ? 1 - A.p('#8', 0.4) : 0
+  const bothHi = b === 5 ? pulse(A, 'variable', 1.8) : 0
+  // b5 encryption on the circuit
+  const openO = b === 5 ? A.p('enc5', 0.4) * (1 - A.p('top5', 0.3)) : 0
+  const lockO = b === 5 ? A.p('top5', 0.4, 0.2) : b === 6 ? 1 - A.p('locked', 0.4) : 0
+  const thinTun = b === 5 ? A.p('vpn', 1.0, 0, easeInOut) : b === 6 ? 1 - A.p('road', 0.4) : 0
+  const T19 = props => <T w={800} anchor="start" {...props} />
+  // ----- overlays in map coordinates (phone: the whole layer moves with mapY; VPC things also with vpcY) -----
+  const vpcOver = (
+    <g transform={`translate(0 ${vpcY})`}>
+      {vgwO < 1 && <rect x={S.vgw[0] - 18} y={S.vgw[1] - 15} width="36" height="30" rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 4" opacity={1 - vgwO} />}
+      {/* route tables in both subnets */}
+      {rtO > 0.001 && (P ? null : (
+        <g opacity={rtO}>
+          {[[762, 200], [504, 340]].map(([x, y], i) => (
+            <g key={i} opacity={i === 1 ? 1 - labPriv : 1}>
+              <T19 x={x} y={y}>Route table</T19>
+              <rect x={x - 6} y={y + 7} width="156" height="48" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="1.5" strokeDasharray="5 4" opacity={rtLine} />
+              <T19 x={x} y={y + 24} w={700}>{rtNet(i * 0.3)}</T19>
+              <T19 x={x} y={y + 48} w={700}>{rtGo}</T19>
+            </g>
+          ))}
+          <g opacity={labPriv}>
+            <rect x={496} y={332} width="146" height="54" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" />
+            <T19 x={506} y={354}>Lab:</T19>
+            <T19 x={506} y={378}>private subnet</T19>
+          </g>
+        </g>
+      ))}
+      {labPriv > 0 && <rect x={S.priv[0]} y={S.priv[1]} width={S.priv[2]} height={S.priv[3]} rx="12" fill="var(--warning)" opacity={0.18 * labPriv * (b === 8 ? 1 - A.p('test', 0.4, 2.6) * 0.5 : 0.5)} />}
+      <Pkt x={qPos[0]} y={qPos[1]} t="?" o={qO} c="var(--warning)" />
+      {b === 8 && A.on('test', 2.4) && <Check x={G.dbChk[0]} y={G.dbChk[1]} s={P ? 1 : 0.8} o={A.p('test', 0.3, 2.4)} />}
+    </g>
+  )
+  const mapOver = (
+    <g>
+      {/* b0: can they talk privately? two empty path slots */}
+      {b === 0 && A.on('privately') && (
+        <g opacity={A.p('privately', 0.4) * (1 - A.p('two', 0.4))}>
+          <path d={P ? 'M 110 166 L 110 304' : 'M 214 345 L 456 345'} stroke="var(--text-primary)" strokeWidth="3" strokeDasharray="3 7" strokeLinecap="round" />
+          <Qmark x={P ? 110 : 330} y={P ? 236 : 345} s={0.7} />
+        </g>
+      )}
+      <path d={dOf(G.tun)} fill="none" stroke="var(--text-secondary)" strokeWidth="3" strokeDasharray="8 7" opacity={slotsO} />
+      {lowSlotO > 0.001 && <path d={dOf(P && b === 3 ? G.dx.slice(1) : G.dx)} fill="none" stroke="var(--text-secondary)" strokeWidth="3" strokeDasharray="8 7" opacity={lowSlotO * (1 - (b === 4 ? 1 : 0))} />}
+      {/* the shared internet's other traffic */}
+      {stream(sharedPts, 'shared', 6, shared, 0.35)}
+      {/* Direct Connect: the private circuit (a road in b5b) */}
+      {dxP > 0.001 && (
+        <g opacity={dxO} data-obj="direct connect">
+          {road > 0.001 && <path d={dOf(G.dx)} fill="none" stroke="var(--text-secondary)" strokeWidth={6 + 16 * road} strokeLinejoin="round" opacity="0.55" />}
+          {b === 6 && A.on('separate') && <path d={dOf(G.dx)} fill="none" stroke="var(--warning)" strokeWidth="30" strokeLinejoin="round" opacity={0.25 * A.p('separate', 0.4)} />}
+          <path d={dOf(partial(G.dx, dxP))} fill="none" stroke="var(--text-primary)" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+          {road > 0.001 && <path d={dOf(G.dx)} fill="none" stroke="var(--background)" strokeWidth="2" strokeDasharray="8 8" opacity={road} />}
+          <Tube pts={G.dx} p={thinTun} w={12} o={0.9} />
+        </g>
+      )}
+      {boxO > 0.001 && (
+        <g opacity={boxO * dxO} data-obj="carrier">
+          <rect x={G.box[0] - G.box[2] / 2} y={G.box[1] - G.box[3] / 2} width={G.box[2]} height={G.box[3]} rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+          {P
+            ? <><T x={G.box[0]} y={G.box[1] - 2} w={800}>Carrier</T><T x={G.box[0]} y={G.box[1] + 18} w={700} o={A.p('telecom', 0.4)}>a telecom</T></>
+            : <><T x={G.box[0]} y={G.box[1] - 5} w={800}>Carrier or shared</T><T x={G.box[0]} y={G.box[1] + 17} w={800}>data center</T></>}
+        </g>
+      )}
+      {!P && boxO > 0 && <T x={G.box[0]} y={508} w={700} o={A.p('telecom', 0.4) * dxO}>telecom company</T>}
+      {/* the VPN tunnel */}
+      <Tube pts={G.tun} p={tunP} dash={backup > 0.5 ? '10 8' : undefined} glow={tunGlow} />
+      {b === 1 && A.on('encrypted') && <Icon kind="lock" x={P ? 236 : 348} y={P ? 131 : 225} o={A.p('encrypted', 0.4)} />}
+      {b > 1 && <Icon kind="lock" x={P ? 236 : 348} y={P ? 131 : 225} o={1 - backup * 0.5} />}
+      {locked && (
+        <g opacity={lockedO}>
+          <rect x={locked[0] - 16} y={locked[1] - 12} width="32" height="24" rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          <Icon kind="lock" x={locked[0]} y={locked[1] - 1} />
+        </g>
+      )}
+      {stream(G.tun, 'lookups', 5, lookups, 0.3)}
+      {/* b5b bus and car */}
+      {b === 6 && A.on('valuables') && (
+        <g>
+          {A.on('bus') && <Icon kind="bus" x={busPos[0]} y={busPos[1]} o={A.p('bus', 0.3) * (1 - A.p('road', 0.4))} />}
+          {A.on('traffic') && [[-34, -14], [32, 12], [-8, 30], [30, -24]].map(([dx, dy], i) => <Icon key={i} kind="car" x={busPos[0] + dx * A.p('traffic', 0.6, i * 0.12)} y={busPos[1] + dy * A.p('traffic', 0.6, i * 0.12)} o={A.p('traffic', 0.3, i * 0.12) * (1 - A.p('road', 0.4))} />)}
+          <Icon kind="case" x={busPos[0]} y={busPos[1] - (A.on('bus') ? 20 : 0)} o={A.p('valuables', 0.4) * (1 - A.p('road', 0.4))} />
+          {A.on('clear') && <Icon kind="car" x={along(G.dx, carP)[0]} y={along(G.dx, carP)[1]} />}
+        </g>
+      )}
+      {/* meters */}
+      <Meter x={G.vMeter[0]} y={G.vMeter[1]} v={vV} cap={capO} o={vMeterO * (b === 7 ? 1 - 0.6 * chooseP : 1)} hi={bothHi} />
+      <Meter x={G.dMeter[0]} y={G.dMeter[1]} v={0.82} o={dMeterO * dxO} hi={Math.max(bothHi, pulse(A, 'constant', 1.4))} />
+      <Icon kind="open" x={G.lock[0]} y={G.lock[1]} o={openO} />
+      <Icon kind="lock" x={G.lock[0]} y={G.lock[1] + (b === 5 ? -24 * (1 - A.p('top5', 0.5, 0.2, backOut)) : 0)} o={lockO * dxO} />
+      {/* ghost Records drifting to the cloud (b6) */}
+      {ghosts.map((g, i) => <g key={i} opacity={0.4 * g.o}><Device type="server" x={mix(G.rec[0], P ? 380 : 320, g.p)} y={mix(G.rec[1], P ? 112 : 205, g.p) + i * 6} s={P ? 0.45 : 0.6} /></g>)}
+      {/* the test ping */}
+      {pingPos && <circle cx={pingPos[0]} cy={pingPos[1]} r="8" fill="var(--warning)" opacity={0.5 * (1 - A.p('test', 0.3, 2.5))} />}
+      {recGlow > 0 && <circle cx={G.rec[0]} cy={G.rec[1]} r={P ? 26 : 34} fill="var(--warning)" opacity={0.3 * recGlow} />}
+      {!A.reduced && b === 1 && <Ring x={G.r1[0]} y={G.r1[1]} s={A.since('router')} r={P ? 24 : 32} />}
+      {vpcOver}
+    </g>
+  )
+  // ----- labels and tags (desktop: the top band + spots beside the paths; phone: the middle band's left / right parts
+  // and the bottom strip) -----
+  const upO = slotsO + (b === 1 ? A.p('sitetosite', 0.4) : b > 1 ? 1 : 0)
+  const upText = b === 0 || (b === 1 && !A.on('sitetosite')) ? 'through the internet' : 'Site-to-site VPN'
+  const upFade = b === 1 ? (A.on('sitetosite') ? A.p('sitetosite', 0.3) : 1 - A.p('sitetosite', 0.2)) : 1
+  const dxLblText = b <= 2 ? 'private' : b === 3 ? 'dedicated circuit (next)' : (b === 4 && !A.on('direct')) ? 'dedicated circuit (next)' : 'Direct Connect (AWS)'
+  const dxLblO = (b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : b === 3 ? A.p('dedicated', 0.4) : b === 4 ? (A.on('direct') ? A.p('direct', 0.4) : 1 - A.p('circuit', 0.3)) : 1) * (b === 8 && P ? 1 - A.p('exam', 0.4) : 1) * (b === 7 ? 1 - 0.6 * chooseP : 1)
+  const tagsO = (k, end) => A.p(k, 0.4) * (end ? 1 - A.p(end, 0.4) : 1)
+  const sz = 19
+  const labels = P
+    ? (
+      <g>
+        {/* right part */}
+        <T19 x={R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
+        {b === 1 && <Pill x={340} y={204} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
+        {b === 1 && <g opacity={tagsO('clienttosite')}><Icon kind="laptop" x={326} y={234} /><T19 x={344} y={240}>client-to-site (3.5)</T19></g>}
+        {rtO > 0.001 && (
+          <g opacity={rtO}>
+            <T19 x={326} y={220}>Both subnets:</T19>
+            <rect x={320} y={227} width="160" height="48" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="1.5" strokeDasharray="5 4" opacity={rtLine} />
+            <T19 x={326} y={244} w={700}>{rtNet(0)}</T19>
+            <T19 x={326} y={268} w={700}>{rtGo}</T19>
+          </g>
+        )}
+        {b === 3 && <T19 x={300} y={300} o={tagsO('dedicated')}>dedicated circuit (next)</T19>}
+        {b >= 4 && <T19 x={R.x} y={R.r[1]} o={dxLblO}>Direct Connect (AWS)</T19>}
+        {b === 4 && (
+          <g>
+            <T19 x={R.x} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('expressroute')}>Azure: ExpressRoute</T19>
+            <T19 x={R.x} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Google:</T19>
+            <T19 x={R.x} y={R.r[4]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Cloud Interconnect</T19>
+            <T19 x={R.x} y={R.r[5]} w={700} o={tagsO('carrier')}>or a shared data center</T19>
+          </g>
+        )}
+        {b === 5 && (
+          <g>
+            <T19 x={R.x} y={R.r[2]} o={tagsO('fifty') * (1 - 0.65 * A.p('memorize', 0.4))}>50 Mbps – 100 Gbps+</T19>
+            <T19 x={R.x} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('memorize')}>can wait</T19>
+            <T19 x={R.x} y={R.r[4]} o={tagsO('costs')}>$$$</T19>
+            <Icon kind="cal" x={380} y={R.r[4] - 6} o={tagsO('weeks')} />
+            <T19 x={396} y={R.r[4]} o={tagsO('weeks')}>Weeks</T19>
+            <Pill x={R.x} y={298} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
+          </g>
+        )}
+        {b === 6 && (
+          <g>
+            <T19 x={R.x} y={R.r[2]} o={tagsO('breaks')}>Where it breaks</T19>
+            <T19 x={R.x} y={R.r[3]} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
+          </g>
+        )}
+        {b === 7 && (
+          <g>
+            <T19 x={R.x} y={R.r[2]} o={tagsO('lookups')}>a few hundred / day</T19>
+            <T19 x={R.x} y={R.r[3]} o={tagsO('chooses')}>Dana&apos;s choice ✓</T19>
+            <T19 x={R.x} y={R.r[4]} o={tagsO('backup')}>backup</T19>
+          </g>
+        )}
+        {b === 8 && A.on('exam') && (
+          <g opacity={A.p('exam', 0.4)}>
+            <rect x={304} y={168} width={208} height={134} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={316} y={192} w={900}>exam: what</T19>
+            <T19 x={316} y={214} w={900}>each piece does</T19>
+            {['isakmp policy', 'transform-set', 'crypto map'].map((l, i) => {
+              const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
+              return (
+                <g key={l}>
+                  {h > 0 && <rect x={310} y={224 + i * 24} width="196" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={316} y={241 + i * 24} w={700} anchor="start" mono>{l}</T>
+                </g>
+              )
+            })}
+          </g>
+        )}
+        {/* left part */}
+        <T19 x={32} y={196} w={700} o={b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : 0}>private</T19>
+        {rtO > 0.001 && (
+          <g opacity={rtO}>
+            <T19 x={30} y={228}>R1:</T19>
+            <T19 x={30} y={252} w={700}>{r1Net}</T19>
+            <T19 x={30} y={276} w={700}>{r1Go}</T19>
+          </g>
+        )}
+        {b === 3 && <g opacity={tagsO('caps')}><T19 x={28} y={186}>per-tunnel cap</T19><T19 x={28} y={210} w={700}>(set by the provider)</T19></g>}
+        {b === 4 && <T19 x={32} y={196} o={tagsO('never')}>no internet</T19>}
+        {b === 8 && (() => {
+          const notes = [['access', ['Lab:', 'access list 150']], ['private', ['Lab:', 'private subnet']], ['hardest', ['advanced', '~70 min']], ['english', ['every piece', 'explained ✓']]]
+          return notes.map(([k, ls], i) => {
+            const next = notes[i + 1]?.[0]
+            const op = A.p(k, 0.3, i ? 0.15 : 0) * (next ? 1 - A.p(next, 0.15) : 1)
+            return op > 0.001 && <g key={k} opacity={op}><T19 x={28} y={196}>{ls[0]}</T19><T19 x={28} y={220} w={700}>{ls[1]}</T19></g>
+          })
+        })()}
+        {b === 8 && <T19 x={28} y={300} o={tagsO('cr7')}>Lab: CloudGW</T19>}
+        {/* bottom strip */}
+        {b >= 3 && b <= 7 && (
+          <g>
+            <Icon kind="wrench" x={44} y={639} o={tagsO('set')} />
+            <T19 x={60} y={645} o={tagsO('set')}>set up</T19>
+            <Icon kind="clock" x={150} y={639} o={tagsO('afternoon')} />
+            <T19 x={166} y={645} o={tagsO('afternoon')}>Hours</T19>
+            {b === 7 && pulse(A, 'aft6', 1.6) > 0 && <rect x={136} y={624} width="92" height="28" rx="8" fill="var(--warning)" opacity={0.35 * pulse(A, 'aft6', 1.6)} />}
+            <T19 x={250} y={645} o={tagsO('pay') * (b === 7 ? 1 - A.p('nothing', 0.4) : 1)}>$ already paid</T19>
+            {b === 7 && <T19 x={250} y={645} o={A.p('nothing', 0.4, 0.4)}>$ ≈ 0 extra</T19>}
+          </g>
+        )}
+        {b === 8 && <Pill x={270} y={640} text="Lab 10 · A Private Line to the Cloud" s={sz} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
+      </g>
+    )
+    : (
+      <g>
+        {/* row 1: the path name */}
+        <T x={330} y={R.r[0]} w={800} o={upO * upFade}>{upText}</T>
+        {b === 1 && <Pill x={436} y={R.r[0]} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
+        {b === 7 && <T19 x={34} y={R.r[0]} o={tagsO('chooses')}>Dana&apos;s choice ✓</T19>}
+        {/* row 2: what the VPN costs and takes */}
+        {b >= 3 && b <= 7 && (
+          <g>
+            <Icon kind="wrench" x={44} y={R.r[1] - 6} o={tagsO('set')} />
+            <T19 x={60} y={R.r[1]} o={tagsO('set')}>set up</T19>
+            {b === 7 && pulse(A, 'aft6', 1.6) > 0 && <rect x={134} y={R.r[1] - 21} width="94" height="28" rx="8" fill="var(--warning)" opacity={0.35 * pulse(A, 'aft6', 1.6)} />}
+            <Icon kind="clock" x={150} y={R.r[1] - 6} o={tagsO('afternoon')} />
+            <T19 x={166} y={R.r[1]} o={tagsO('afternoon')}>Hours</T19>
+            <T19 x={250} y={R.r[1]} o={tagsO('pay') * (b === 7 ? 1 - A.p('nothing', 0.4) : 1)}>$ already paid</T19>
+            {b === 7 && <T19 x={250} y={R.r[1]} o={A.p('nothing', 0.4, 0.4)}>$ ≈ 0 extra</T19>}
+          </g>
+        )}
+        {/* rows 3–4 */}
+        {b === 1 && <g opacity={tagsO('clienttosite', '#3')}><Icon kind="laptop" x={46} y={R.r[2] - 6} /><T19 x={64} y={R.r[2]}>client-to-site (3.5)</T19></g>}
+        {b === 4 && <T19 x={34} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('expressroute')}>Azure: ExpressRoute</T19>}
+        {b === 4 && <T19 x={34} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Google: Cloud Interconnect</T19>}
+        {b === 5 && (
+          <g>
+            <T19 x={34} y={R.r[2]} o={tagsO('fifty') * (1 - 0.65 * A.p('memorize', 0.4))}>50 Mbps – 100 Gbps+</T19>
+            <T19 x={244} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('memorize')}>can wait</T19>
+            <T19 x={34} y={R.r[3]} o={tagsO('costs')}>$$$</T19>
+            <Icon kind="cal" x={96} y={R.r[3] - 6} o={tagsO('weeks')} />
+            <T19 x={112} y={R.r[3]} o={tagsO('weeks')}>Weeks</T19>
+            <Pill x={30} y={494} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
+          </g>
+        )}
+        {b === 6 && (
+          <g>
+            <T19 x={34} y={R.r[2]} o={tagsO('breaks')}>Where it breaks</T19>
+            <T19 x={34} y={R.r[3]} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
+          </g>
+        )}
+        {b === 8 && <Pill x={34} y={R.r[2]} anchor="start" text="Lab 10 · A Private Line to the Cloud" s={sz} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
+        {b === 8 && <Pill x={34} y={R.r[3] + 4} anchor="start" text="advanced · ~70 min" s={sz} c="var(--text-primary)" o={tagsO('hardest')} />}
+        {/* the lower path's name */}
+        <T x={300} y={426} w={800} o={dxLblO}>{dxLblText}</T>
+        {b === 4 && <T19 x={196} y={398} o={tagsO('never', '#5')}>no internet</T19>}
+        {/* the VPN's caveats, its use, its lab */}
+        {b === 3 && <g opacity={tagsO('caps')}><T x={320} y={338} w={800}>per-tunnel cap</T><T x={320} y={360} w={700}>(set by the provider)</T></g>}
+        {b === 7 && <T x={320} y={344} w={800} o={tagsO('lookups', 'chooses')}>a few hundred / day</T>}
+        {b === 7 && <T19 x={214} y={304} o={tagsO('backup')}>backup</T19>}
+        {b === 8 && <T x={420} y={354} w={800} anchor="end" o={tagsO('cr7')}>Lab: CloudGW</T>}
+        {/* R1's route */}
+        {rtO > 0.001 && (
+          <g opacity={rtO}>
+            {labAcl > 0 && <rect x={28} y={174} width="164" height="52" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" opacity={labAcl} />}
+            <g opacity={1 - labAcl}>
+              <T19 x={34} y={192}>{'R1: ' + r1Net}</T19>
+              <T19 x={34} y={216} w={700}>{r1Go}</T19>
+            </g>
+            <g opacity={labAcl}>
+              <T19 x={38} y={194}>Lab:</T19>
+              <T19 x={38} y={217}>access list 150</T19>
+            </g>
+          </g>
+        )}
+        {/* the exam card over the dimmed internet */}
+        {b === 8 && A.on('exam') && (
+          <g opacity={A.p('exam', 0.4)}>
+            <rect x={216} y={142} width="236" height="192" rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={228} y={166} w={900}>exam:</T19>
+            <T19 x={228} y={190}>what each piece does</T19>
+            {['isakmp policy 10', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
+              const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
+              return (
+                <g key={l}>
+                  {h > 0 && <rect x={222} y={204 + i * 24} width="224" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={228} y={221 + i * 24} w={700} anchor="start" mono>{l}</T>
+                </g>
+              )
+            })}
+            <T x={334} y={322} w={800} o={A.p('english', 0.4)}>✓ every piece explained</T>
+          </g>
+        )}
+      </g>
+    )
+  return (
+    <g>
+      <g transform={`translate(0 ${mapY})`}>
+                <VpcMap P={P} t={t} reduced={A.reduced} o={o} hi={hi} lbl={lbl} shiftY={vpcY} shiftPart="vpc" mapChildren={mapOver} />
+      </g>
+      {labels}
+    </g>
+  )
+}
+
+registerAnims({ 'sg-list': SgList, 'vpn-dx': VpnDx })
