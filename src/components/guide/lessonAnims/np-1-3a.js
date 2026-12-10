@@ -7,7 +7,7 @@ import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/Lesso
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { MiniChart, OutPill } from '@/components/guide/lessonAnims/np-1-3'
 
-const { Txt, Device, DevShape, Pill, Arrow, Burst, XBadge, Qmark, DanaBubble, tint, clamp, mix, bump, typed, wrapText } = KIT
+const { Txt, Device, DevShape, Pill, Arrow, Burst, XBadge, Qmark, Check, tint, clamp, mix, bump, typed, wrapText } = KIT
 
 // rough text width (the house fonts run ≈ 0.55 em per character at weight 700–800)
 const tw = (text, s) => String(text).length * s * 0.55
@@ -186,6 +186,20 @@ const Pop = ({ x, y, p, children }) => p > 0.001 && (
 
 // ---------- 1 · open: two problems for Dana (cloud-rush) ----------
 
+// Dana's badge (the D disc from DanaBubble) + one line of text in a pill, centred on x
+function DanaTag({ x, y, w, text, o = 1, fs = 20 }) {
+  if (o <= 0.001) return null
+  const l = x - w / 2
+  return (
+    <g opacity={Math.min(1, o)} data-obj="dana">
+      <rect x={l} y={y - 20} width={w} height={40} rx="20" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
+      <circle cx={l + 22} cy={y} r={13} fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="2" />
+      <Txt x={l + 22} y={y + 7} s={19} w={900}>D</Txt>
+      <Txt x={l + 44} y={y + 7} s={fs} w={800} anchor="start">{text}</Txt>
+    </g>
+  )
+}
+
 const SPIKE_I = 12 // the tallest vaccination-season week in MiniChart's data
 const SPIKE_V = 0.852 // its height at 3× (fraction of the chart height)
 const PEAK_V = 0.86 // MiniChart's flat capacity line
@@ -224,6 +238,7 @@ function CloudRush({ A, P }) {
   const fs = P ? 19 : 20
   // ---- b0: the year chart ----
   const hdr1 = A.p('two', 0.45)
+  const mentor = A.p('mentor', 0.45, 0, backOut) * (1 - A.p('calendar', 0.5))
   const grow = A.p('calendar', 1.2, 0, easeInOut)
   const axis = A.p('calendar', 1.0)
   const spike = A.p('spring', 1.0, 0, easeInOut)
@@ -363,19 +378,15 @@ function CloudRush({ A, P }) {
       <Txt x={S.noway[0]} y={S.noway[1]} s={19} w={800} o={noway}>no way in</Txt>
       <OutPill x={S.pill[0]} y={S.pill[1]} o={pillO} p={pillP} s={21} P={P} />
 
+      {/* ---- b0: who Dana is (gone again as the chart grows) ---- */}
+      <Pop x={P ? 390 : 400} y={P ? 42 : 44} p={mentor}><DanaTag x={P ? 390 : 400} y={P ? 42 : 44} w={P ? 236 : 248} text="Dana · your mentor" /></Pop>
+
       {/* ---- b3 ---- */}
       <Qmark x={P ? 162 : C.x + 140} y={P ? 38 : 37} s={0.6 * popScale(q1)} o={Math.min(1, q1)} />
       <Qmark x={S.q2[0]} y={S.q2[1]} s={0.6 * popScale(q2)} o={Math.min(1, q2)} />
       <Pop x={P ? 322 : 420} y={44} p={cls}><Pill x={P ? 322 : 420} y={44} text="Today's class" s={P ? 19 : 20} c="var(--accent-blue)" /></Pop>
-      {!P && <DanaBubble x={560} y={225} w={230} lines={['How do I', 'solve both?']} s={0.75 * popScale(dana, 0.8)} o={Math.min(1, dana)} />}
-      {P && dana > 0.001 && (
-        <g opacity={Math.min(1, dana)} data-obj="dana">
-          <rect x={40} y={250} width={370} height={40} rx="20" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
-          <circle cx={62} cy={270} r={13} fill={tint('var(--accent-blue)', 40)} stroke="var(--accent-blue)" strokeWidth="2" />
-          <Txt x={62} y={277} s={19} w={900}>D</Txt>
-          <Txt x={84} y={277} s={20} w={800} anchor="start">Dana: how do I solve both?</Txt>
-        </g>
-      )}
+      {/* desktop: in the empty band under the headers, above the chart; phone: centred between the two panels */}
+      <Pop x={P ? 270 : 360} y={P ? 265 : 100} p={dana}><DanaTag x={P ? 270 : 360} y={P ? 265 : 100} w={P ? 370 : 380} text="Dana: how do I solve both?" fs={P ? 20 : 22} /></Pop>
       {P && cloud > 0.001 && (
         <g opacity={cloud} data-obj="cloud badge">
           <rect x={410} y={26} width={102} height={34} rx="12" fill={tint('var(--accent-blue)', 30)} stroke="var(--accent-blue)" strokeWidth="2" />
@@ -587,8 +598,9 @@ function TileBody({ P, i, R, st, t, reduced }) {
     return (
       <g>
         {elasticServers(st.elastic, [84, 100, 116], gy, 0.3, t, reduced)}
-        {st.spring > 0.001 && <MiniChart x={138} y={y + 36} w={190} h={26} cap={1} band={1} o={st.spring} />}
-        <Txt x={342} y={y + 56} s={19} w={800} anchor="start" o={st.later}>→ later today</Txt>
+        {/* no mini chart on phones: at row height it can't be read */}
+        <Txt x={138} y={y + 56} s={19} w={800} anchor="start" o={st.spring}>{"Dana's spring rush"}</Txt>
+        <Txt x={326} y={y + 56} s={19} w={800} anchor="start" o={st.later}>→ later today</Txt>
       </g>
     )
   }
@@ -715,6 +727,9 @@ function CloudWhat({ A, P }) {
   const bandO = clamp(col * 1.6 - 0.6)
   const nist = A.p('nist', 0.45, 0, backOut)
   const st = tileState(A)
+  // all five tiles done (b5, before «electricity»): the header's "?" resolves, the cloud gets its tick
+  const solved = A.p('hour', 0.45, 2.2, backOut)
+  const qDim = 1 - 0.65 * clamp(solved)
 
   const cPos = [mix(mix(L.cloud0[0], L.cloud1[0], buy), L.dcIcon[0], rent), mix(mix(L.cloud0[1], L.cloud1[1], buy), L.dcIcon[1], rent)]
   const cS = mix(mix(L.cloudS0, L.cloudS1, buy), P ? 0.28 : 0.32, rent)
@@ -791,7 +806,7 @@ function CloudWhat({ A, P }) {
 
       {/* ---- b2 ---- */}
       {pop > 0.001 && (
-        <g data-obj="somebody else's server">
+        <g data-obj="somebody else's server" opacity={qDim}>
           <Pop x={mid[0]} y={mid[1]} p={pop}>
             <Device type="server" x={mid[0]} y={mid[1]} s={midS} t={t} reduced={A.reduced} />
             <Qmark x={mid[0] + 26 * midS / 0.7} y={mid[1] - 34 * midS / 0.7} s={0.55} />
@@ -816,6 +831,8 @@ function CloudWhat({ A, P }) {
             <g transform={`translate(${L.band.cloud[0]} ${L.band.cloud[1]}) scale(0.4)`}><DevShape type="cloud" stroke="var(--text-primary)" /></g>
           </g>
           <Txt x={L.band.cloud[0]} y={L.band.lblY} s={19} w={800}>Cloud</Txt>
+          <Pop x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} p={solved}><Check x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} s={0.85} /></Pop>
+          <Burst x={L.band.cloud[0] + 34} y={L.band.cloud[1] - 22} s={A.since('hour') - 2.2} r={18} reduced={A.reduced} />
         </g>
       )}
       <Tiles P={P} st={st} t={t} reduced={A.reduced} />
