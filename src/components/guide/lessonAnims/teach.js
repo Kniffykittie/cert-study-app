@@ -112,6 +112,9 @@ function ClassPlan({ A, P, scene, ctx }) {
   // a row without its own cue appears with the row before it
   const os = []
   rows.forEach((r, i) => { os.push(cues[i] ? A.p(cues[i], 0.4) : i === 0 ? 1 : os[i - 1]) })
+  // visual.previewRows: every row shows faintly (35%) from the first frame and lights fully on its cue, so a long first
+  // row isn't alone on an empty frame
+  const pre = v.previewRows ? 0.35 : 0
   // the row being talked about: the last one whose cue has been spoken. A thin bar runs along it until the teacher
   // moves on (to the next row's cue in the same beat, else over 9 s), so the frame keeps moving while a row is explained
   let active = -1
@@ -147,7 +150,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         )
       })}
       {rows.map((r, i) => {
-        const o = os[i]
+        const o = Math.max(os[i], pre)
         if (o <= 0.001) return null
         const isToday = !homework && i === plan.current
         const earlier = !homework && i < plan.current
@@ -158,11 +161,14 @@ function ClassPlan({ A, P, scene, ctx }) {
         const cy = y + h / 2
         // phone lab rows (both modes): line 1 "~time · what the lab is for" (the narration says it first), line 2 the start file
         const phoneLab = P && r.kind === 'lab' && r.file !== undefined
-        const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${r.desc}`, 40) : []
+        // visual.labDesc { labId: text }: what the lab is for, as the teacher says it (replaces the lab's subtitle);
+        // a phone quiz row also carries its pass mark, which desktop shows on the right
+        const rDesc = (r.kind === 'lab' && v.labDesc?.[r.id]) || (P && r.kind === 'quiz' && r.sub && r.desc ? `${r.sub} · ${r.desc.charAt(0).toLowerCase()}${r.desc.slice(1)}` : r.desc)
+        const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${rDesc}`, 40) : []
         const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
         // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
-        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && r.desc ? labLines : homework && r.desc ? wrapText(r.desc, P ? 40 : 86) : []
+        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && rDesc ? labLines : homework && rDesc ? wrapText(rDesc, P ? 40 : 86) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
         const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
@@ -198,7 +204,7 @@ function ClassPlan({ A, P, scene, ctx }) {
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
             {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
-            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 14} y={y + h - 7} width={(w - 28) * bar} height="3.5" rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
+            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 5} y={y + 8} width="3.5" height={(h - 16) * bar} rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>
         )

@@ -198,7 +198,7 @@ const LESSON_1_3 = {
     {
       id: 'plan',
       title: 'Class plan',
-      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numCue: 'order', chainCue: 'saved' } },
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numCue: 'order', chainCue: 'saved' }, labDesc: { 'ch1-3-a-vpc-of-our-own': 'Build both subnets; prove only the public one is reachable', 'ch1-3-the-nat-gateway': 'The database gets its way out', 'ch1-3-a-private-line': 'The tunnel back to the clinic' } },
       beats: [
         // b0
         {
@@ -714,7 +714,7 @@ const LESSON_1_3 = {
         // b0
         {
           say: 'Now back to Dana\'s first problem, the spring rush. To solve it, you need two words that people use as if they mean the same thing. The exam doesn\'t. Scalability is a system\'s ability to handle more work by adding resources. There are two ways to add them.',
-          cues: { words: 'words', same: 'same', doesnt: 'doesn\'t', scalability: 'scalability', work0: 'work', adding0: 'adding', ways: 'two#2' },
+          cues: { back0: 'back', rush0: 'rush', words: 'words', same: 'same', doesnt: 'doesn\'t', scalability: 'scalability', work0: 'work', adding0: 'adding', ways: 'two#2' },
         },
         // b1
         {
@@ -855,6 +855,12 @@ const LESSON_1_3 = {
         rowCues: ['p', 'l8', 'l9', 'l10', 'quiz', 'next'],
         pagesDesc: [['Route tables p5', 'tables'], ['NAT steps p6', 'translated'], ['Security list p7', 'security'], ['Review p11', 'p11']],
         lineCues: { l8: { desc: 'd8', opens: 'o8' }, l9: { desc: 'd9', opens: 'o9' }, l10: { desc: 'd10', opens: 'o10' } },
+        previewRows: true,
+        labDesc: {
+          'ch1-3-a-vpc-of-our-own': 'Build both subnets; prove only the public one is reachable',
+          'ch1-3-the-nat-gateway': 'The database gets its way out',
+          'ch1-3-a-private-line': 'The tunnel back to the clinic',
+        },
       },
       beats: [
         // b0
