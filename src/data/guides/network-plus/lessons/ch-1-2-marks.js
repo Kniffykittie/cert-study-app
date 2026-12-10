@@ -217,8 +217,10 @@ const MARKS = {
     "x": 740,
     "y": 330,
     "p": {
-     "x": 390,
-     "y": 240,
+     "text": "Port mirroring:\nswitch sends a copy",
+     "x": 300,
+     "y": 212,
+     "anchor": "start",
      "s": 19
     },
     "delay": 0.1,
@@ -231,8 +233,10 @@ const MARKS = {
     "x": 740,
     "y": 362,
     "p": {
-     "x": 390,
-     "y": 272,
+     "text": "Tap: a small box\non the cable, copies",
+     "x": 300,
+     "y": 280,
+     "anchor": "start",
      "s": 19
     },
     "delay": 0.1,
@@ -328,12 +332,7 @@ const MARKS = {
     "y": 151,
     "w": 48,
     "h": 73,
-    "p": {
-     "x": 56,
-     "y": 130,
-     "w": 48,
-     "h": 73
-    },
+    "p": null,
     "delay": 0.1
    }
   ]

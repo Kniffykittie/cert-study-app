@@ -86,14 +86,17 @@ function IdsIps({ A, P }) {
             </g>
           )
         })()}
-        {/* an IPS that guesses wrong blocks a real customer */}
-        {b === 4 && A.on('cust') && (() => {
-          const cp = A.p('cust', 1.0, 0, easeInOut)
+        {/* an IPS that guesses wrong blocks a real customer (b4, on "guesses"); it stays blocked into b5's first line and
+            comes back on "Remember that blocked customer?" */}
+        {((b === 4 && A.on('cust')) || b === 5) && (() => {
+          const cp = b === 4 ? A.p('cust', 1.0, 0, easeInOut) : 1
+          const o = b === 4 ? 1 : Math.max(1 - A.p('#5', 0.4, 2.4), A.on('rem') ? A.p('rem', 0.35) * (1 - A.p('fp', 0.4, 1.2)) : 0)
+          if (o <= 0.001) return null
           const pos = along([L.at, L.fw, L.sw, L.ips], 0.88 * cp)
           return (
-            <g>
-              <Pkt x={pos[0]} y={pos[1] - (P ? 0 : 34)} t="Real customer" c="var(--success)" />
-              {cp >= 1 && <XBadge x={pos[0] + (P ? 92 : 0)} y={pos[1] - (P ? 0 : 74)} o={A.p('cust', 0.3, 1.0)} />}
+            <g opacity={o}>
+              <Pkt x={pos[0]} y={pos[1] - (P ? 0 : 58)} t="Real customer" c="var(--success)" />
+              {cp >= 1 && <XBadge x={pos[0] + (P ? 92 : 0)} y={pos[1] - (P ? 0 : 98)} o={b === 4 ? A.p('cust', 0.3, 1.0) : 1} />}
             </g>
           )
         })()}
@@ -491,7 +494,7 @@ function CdnEdge({ A, P }) {
       {b === 2 && (
         <g>
           {hit > 0 && hit < 1 && <Pkt x={mix(nearE[0], L.vis[0], hit)} y={mix(nearE[1], L.vis[1], hit) - 30} t="photo" c="var(--success)" />}
-          <Pill x={P ? nearE[0] - 100 : 660} y={P ? nearE[1] + 52 : 340} text={A.on('miss') ? 'Miss: fetch once' : 'Hit: served here'} s={sz} o={A.p('hit', 0.4)} c="var(--text-primary)" />
+          <Pill x={P ? nearE[0] - 100 : 660} y={P ? nearE[1] + 52 : 340} text={A.on('miss') ? 'Miss: fetch once' : 'Hit: served here'} s={sz} o={A.p('hit', 0.4) * (P ? 1 - ttlO : 1)} c="var(--text-primary)" />
           {miss > 0 && miss < 1 && <Pkt x={along([nearE, L.org, nearE], miss)[0]} y={along([nearE, L.org, nearE], miss)[1] - 30} t={miss < 0.5 ? 'Request' : 'price list'} c="var(--accent-blue)" />}
           {ttlO > 0 && <Pill x={P ? nearE[0] - 120 : 660} y={P ? nearE[1] + 46 : 388} text="Kept until its TTL runs out" s={sz} o={ttlO} />}
         </g>

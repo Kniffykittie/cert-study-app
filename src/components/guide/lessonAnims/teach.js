@@ -25,24 +25,35 @@ function PartMap({ A, P, scene }) {
   const mv = v.moveCue ? A.p(v.moveCue, 0.6, 0, easeInOut) : 0
   const act = i => (i === cur ? 1 - mv : i === cur + 1 ? mv : 0)
   const W = P ? 540 : 960
+  // phone: the focused part's card on top, expanded, and one-line cards for the rest below it. When "You are here"
+  // moves (moveCue), the layouts blend: the next part slides up and opens with its topics, the current one folds below.
+  const phoneLayout = f => { let y = 104 + 380 + 16; return parts.map((_, i) => { if (i === f) return { x: 28, y: 104, w: 484, h: 380 }; const c = { x: 28, y, w: 484, h: 62 }; y += 62 + 12; return c }) }
+  const lerp = (a, b, k) => a + (b - a) * k
   const cards = P
-    ? parts.map((_, i) => (i === cur ? { x: 28, y: 104, w: 484, h: 380 } : { x: 28, y: 0, w: 484, h: 62 }))
+    ? (() => { const a = phoneLayout(cur), b = v.moveCue && cur + 1 < n ? phoneLayout(cur + 1) : a; return a.map((c, i) => ({ x: c.x, w: c.w, y: lerp(c.y, b[i].y, mv), h: lerp(c.h, b[i].h, mv) })) })()
     : parts.map((_, i) => { const gap = 24, w = (W - 80 - gap * (n - 1)) / n; return { x: 40 + i * (w + gap), y: 112, w, h: 372 } })
-  if (P) { let y = 104 + 380 + 16; parts.forEach((_, i) => { if (i !== cur) { cards[i].y = y; y += 62 + 12 } }) }
+  // how open each card is on the phone (1 = full card with topics, 0 = one line)
+  const open = i => (!P ? 1 : i === cur ? (v.moveCue && cur + 1 < n ? 1 - mv : 1) : i === cur + 1 && v.moveCue ? mv : 0)
   return (
     <g>
       <Txt x={P ? 28 : 40} y={P ? 66 : 74} s={P ? 22 : 26} w={900} anchor="start">{v.chapter}</Txt>
       {parts.map((pt, i) => {
         const c = cards[i]
         const isCur = i === cur
-        const compact = P && !isCur
-        const tl = wrapText(pt.title, compact ? 40 : P ? 34 : Math.max(18, Math.floor(c.w / 12)))
+        const e = open(i)
+        const compact = e < 0.5
+        const tl = wrapText(pt.title, P ? 34 : Math.max(18, Math.floor(c.w / 12)))
+        const tlC = wrapText(pt.title, 40)
+        // the card's text only shows once it has (nearly) finished resizing, so nothing spills over its edge mid-move
+        const fo = clamp((e - 0.8) * 5, 0, 1), co = clamp((0.2 - e) * 5, 0, 1)
         return (
           <g key={i} opacity={isCur ? 1 - 0.3 * mv : 0.62 + 0.38 * act(i)}>
             <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur && !mv ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={act(i) > 0.5 ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={act(i) > 0.5 ? 2.5 : 1.5} />
-            <Txt x={c.x + 20} y={c.y + (compact ? 38 : 36)} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'}>{`Part ${i + 1}${compact ? `: ${tl[0]}` : ''}`}</Txt>
-            {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)">{`about ${pt.minutes} min`}</Txt>}
-            {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start">{l}</Txt>)}
+            {compact
+              ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{`Part ${i + 1}: ${tlC[0]}`}</Txt>
+              : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{`Part ${i + 1}`}</Txt>}
+            {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo}>{`about ${pt.minutes} min`}</Txt>}
+            {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
               const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
               const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + j * (P ? 34 : 36)
@@ -50,7 +61,9 @@ function PartMap({ A, P, scene }) {
               const lit = !isCur && i === cur + 1 && v.nextItemCues?.[j] ? A.p(v.nextItemCues[j], 0.35, 0.15 * j) : 0
               return (
                 <g key={j}>
-                  <Txt x={c.x + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
+                  {lit > 0 && <rect x={c.x + 12} y={y - (P ? 24 : 25)} width={c.w - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
+                  {lit > 0 && lit < 1 && <circle cx={c.x + 29} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
+                  <Txt x={c.x + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
                   {done > 0 && done < 1 && <circle cx={c.x + 29} cy={y - 6} r={6 + 10 * done} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - done} />}
                 </g>
               )
@@ -120,7 +133,9 @@ function ClassPlan({ A, P, scene, ctx }) {
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
         // homework lab rows also say which file the lab opens: phone puts it on the first description line, desktop on the right
-        const allDesc = homework && r.desc ? (P && r.opens ? [r.opens, ...wrapText(r.desc, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
+        // (phone drops the "Packet Tracer · " prefix, and "opens" too when the file name is long, so the line fits)
+        const phoneOpens = r.opens ? (s => (s.length > 38 ? s.replace(' · opens ', ' · ') : s))(r.opens.replace(/^Packet Tracer · /, '')) : null
+        const allDesc = homework && r.desc ? (P && phoneOpens ? [phoneOpens, ...wrapText(r.desc, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
         const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))

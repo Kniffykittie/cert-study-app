@@ -1030,9 +1030,25 @@ const MARKS = {
   "cues": {
    "mu7_1": "exceeded",
    "mu7_2": "zero",
-   "mw7_1": "every"
+   "mw7_1": "every",
+   "ml7_1": "lab"
   },
   "marks": [
+   {
+    "cue": "ml7_1",
+    "kind": "note",
+    "text": "Lab 5 (chapter 1.2):\nwatch the TTL drop live",
+    "x": 46,
+    "y": 440,
+    "anchor": "start",
+    "p": {
+     "x": 40,
+     "y": 580,
+     "anchor": "start",
+     "s": 19
+    },
+    "delay": 0.1
+   },
    {
     "cue": "mu7_1",
     "kind": "note",
@@ -1064,6 +1080,7 @@ const MARKS = {
      "w": 68,
      "h": 23
     },
+    "out": "ml7_1",
     "delay": 0.1
    }
   ]

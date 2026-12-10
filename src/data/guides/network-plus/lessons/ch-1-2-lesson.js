@@ -216,11 +216,11 @@ const LESSON_1_2 = {
         },
         {
           say: 'On the exam, watch for the words without affecting traffic. That\'s an IDS: it only sees a copy, so it can never slow anything down. The price is that it can only alert. An IPS can block, but when it guesses wrong, it blocks a real customer.',
-          cues: { exam: 'exam', without: 'without', ids2: 'ids', ips2: 'ips', cust: 'customer' },
+          cues: { exam: 'exam', without: 'without', ids2: 'ids', ips2: 'ips', cust: 'guesses' },
         },
         {
           say: 'How do they recognise an attack? Signatures match the patterns of known attacks, like antivirus. Anomaly detection learns what normal looks like and flags anything unusual. It catches new attacks, but it raises more false alarms. Remember that blocked customer? A false alarm is called a false positive: normal traffic flagged as an attack. The opposite, a real attack that slips past, is a false negative, and that\'s the risk signatures run with brand-new attacks.',
-          cues: { sig: 'signatures', known: 'known', anom: 'anomaly', normal: 'normal', false: 'false', fp: 'positive', fn: 'negative' },
+          cues: { sig: 'signatures', known: 'known', anom: 'anomaly', normal: 'normal', rem: 'remember', false: 'false', fp: 'positive', fn: 'negative' },
         },
       ],
     },

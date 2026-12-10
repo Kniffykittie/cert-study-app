@@ -17,7 +17,7 @@ const { Txt, Device, Pill, Arrow, tint, clamp, mix, typed, wrapText, along } = K
 //   cols[1].swap?: { cue, from: { fieldKey: fromFieldKey } }   desktop: on cue, column 1's value in row `from` flies into
 //           column 2's row (the ports swapping in a reply); the arriving values appear when the flight lands
 //   cols[1].arrow?: { cue, from, to, label }       desktop: an arrow from column 1's `from` cell to column 2's `to` cell
-//   cols[1].was?: { fieldKey: text }               phone (one column at a time): a small "was …" line under that value
+//   cols[1].was?: { fieldKey: text }               phone (one column at a time): a small "was …" note inside that value's cell, right-aligned before the ≠
 //   preview?: { cue, n?, keep? }   empty row slots that appear on cue before any field is named (n slots, default = fields);
 //           on `keep` the extra slots fall away and the rest settle where the real rows will land ("lots of fields, five matter")
 //   ruler?: { cue, out?, rows: [{ label, cue, groups: [[name, bytes]] }] }   byte-for-byte size comparison drawn over the
@@ -95,7 +95,7 @@ function HeaderFields({ A, P, scene }) {
                 {changed && <rect x={colX[1]} y={y + 9} width={colW} height={rh - 18} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2.5" opacity={dO} />}
                 <Txt x={colX[1] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{v1}</Txt>
                 {changed && <Txt x={colX[1] + colW - 12} y={valY} s={sz} w={900} anchor="end" fill="var(--warning)" o={dO}>≠</Txt>}
-                {P && C[1].was && C[1].was[f.k] && <Txt x={colX[1] + 12} y={valY + 18} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={dO}>{C[1].was[f.k]}</Txt>}
+                {P && C[1].was && C[1].was[f.k] && <Txt x={colX[1] + colW - 40} y={valY} s={19} w={700} anchor="end" fill="var(--text-secondary)" o={dO}>{C[1].was[f.k]}</Txt>}
               </g>
             )}
           </g>
