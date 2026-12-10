@@ -1,0 +1,12 @@
+[
+ "cdn-b4|hidden|Edge server",
+ "cdn-b4|hidden|Origin",
+ "cdn-b4|hidden|Visitor far away",
+ "cdn-b4|hidden|ocean",
+ "cdn-b4|over|Edge server \u2715 CDN",
+ "phone cdn-b4|hidden|Edge server",
+ "phone cdn-b4|hidden|Origin",
+ "phone cdn-b4|hidden|Visitor far away",
+ "phone cdn-b4|hidden|ocean",
+ "phone cdn-b4|over|Origin \u2715 one place, many servers"
+]

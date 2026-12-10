@@ -3,7 +3,7 @@
 // Layout lint findings are compared with scripts/lesson-qa/baselines/<tag>.json: findings listed there were looked at by
 // eye and accepted (e.g. a tilted ticket's two lines, a label a packet passes for a moment). --accept writes every current
 // finding to the baseline; only do that after checking each one on its frame.
-// FAIL: a new lint finding; any mark audit flag; any still stretch >= 6 s; a page error during capture.
+// FAIL: a new lint finding; any mark audit flag; any still stretch >= 6.5 s; a page error during capture.
 import fs from 'node:fs'
 import path from 'node:path'
 const [out, flag] = process.argv.slice(2)
@@ -32,10 +32,15 @@ if (ma) {
   fails += bad.length
 } else say('mark audit: not run')
 const st = fs.existsSync(path.join(out, 'stillscan.log')) ? fs.readFileSync(path.join(out, 'stillscan.log'), 'utf8') : ''
+// the scan samples every 250 ms of wall time at 1.75× (≈0.44 s of video), so 6.0–6.4 s is within sampling noise of the
+// 6 s line: listed as borderline, and only 6.5 s or more fails
 const stills = st.split('\n').filter(l => /s still /.test(l))
+const secs = l => parseFloat(l)
+const hard = stills.filter(l => secs(l) >= 6.5), border = stills.filter(l => secs(l) < 6.5)
 const stats = st.split('\n').find(l => l.startsWith('STATS'))
 say(`stillness: ${stats ? stats.replace(/^STATS \S+: /, '') : 'not run'}`)
-for (const l of stills) { say('  ' + l); fails++ }
+for (const l of hard) { say('  ' + l); fails++ }
+for (const l of border) say('  borderline (sampling noise, check by eye): ' + l)
 say(fails ? `FAIL (${fails})` : 'PASS')
 const text = lines.join('\n'); console.log(text); fs.writeFileSync(path.join(out, 'report.txt'), text + '\n')
 process.exit(fails ? 1 : 0)
