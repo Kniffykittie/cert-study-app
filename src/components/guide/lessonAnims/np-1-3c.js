@@ -628,8 +628,10 @@ function VpcBuild({ A, P }) {
       {!vpcSwap && A.on('range') && (
         <g data-obj="vpc label">
           {labelGlow > 0.001 && <ellipse cx={P ? 290 : 563} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}
-          {slashHl > 0.001 && <rect x={P ? 339 : 613} y={ly - 19} width={36} height={26} rx="6" fill={tint('var(--warning)', 45)} opacity={slashHl} />}
-          <Txt x={lx} y={ly} s={fs} w={900} anchor={P ? 'middle' : 'start'}>{labelText}</Txt>
+          {/* "/16" lights up in the label itself (a box behind it would need the font's exact width) */}
+          <Txt x={lx} y={ly} s={fs} w={900} anchor={P ? 'middle' : 'start'}>{slashHl > 0.001 && labelText.endsWith('/16')
+            ? <>{labelText.slice(0, -3)}<tspan fill="var(--warning)" opacity={0.4 + 0.6 * slashHl} textDecoration="underline">/16</tspan></>
+            : labelText}</Txt>
         </g>
       )}
       {vpcSwap && labelGlow > 0.001 && <ellipse cx={P ? 290 : 563} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}

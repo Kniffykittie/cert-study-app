@@ -698,7 +698,7 @@ function VpnDx({ A, P, scene }) {
   const qO = b === 0 ? A.p('look', 0.4) : b === 1 ? 1 : b === 2 ? 1 - A.p('tables', 0.4, 1.0) : 0
   const qPos = b === 2 ? along(P ? [G.q, G.qStop] : [G.q, [628, 284], [480, 284], G.qStop], A.p('finds', 1.0, 0, easeInOut)) : G.q
   // route rows: «tables» chip, «line» new row, «one» network, «goes» → VPN gateway; R1 «matching», «sixteen»
-  const rtO = b === 2 ? A.p('tables', 0.4) : b === 3 ? 1 : b === 4 && P ? 1 - A.p('option', 0.4) : b >= 4 && !P ? 1 : 0
+  const rtO = b === 2 ? A.p('tables', 0.4) : b === 3 ? (P ? 1 - A.p('caps', 0.4) : 1) : b === 4 && P ? 1 - A.p('option', 0.4) : b >= 4 && !P ? 1 : 0
   const rtLine = A.p('line', 0.4), rtNet = d => typed('192.168.10.0/24', A.p('one', 0.7, d)), rtGo = typed('→ VPN gateway', A.p('goes', 0.6))
   const r1Net = typed('10.20.0.0/16', A.p('matching', 0.6)), r1Go = typed('→ tunnel', A.p('sixteen', 0.5))
   const labAcl = b === 8 ? A.p('access', 0.5) : b > 8 ? 1 : 0

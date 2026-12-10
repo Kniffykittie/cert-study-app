@@ -185,8 +185,9 @@ function ClassPlan({ A, P, scene, ctx }) {
           let left = descChars
           shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
         }
-        // desktop right-hand text: homework "Packet Tracer · ~time · opens <file>"; intro lab rows "~time · opens <file>"
-        const rightText = homework && r.opens ? r.opens : !homework && r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
+        // desktop right-hand text on lab rows: "~time · opens <file>" (the row's icon already says Packet Tracer, and a long
+        // lab title would run into the full "Packet Tracer · …" text)
+        const rightText = r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
         const rightP = lc && !P ? typeOn(lc.opens) : null
         const labelY = descLines.length ? y + (P ? 24 : 26) : two ? y + h / 2 - 4 : cy + 7
         return (

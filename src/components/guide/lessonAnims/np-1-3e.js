@@ -365,6 +365,34 @@ function Autoscale({ A, P }) {
         </g>
       )}
 
+      {/* b0: the definition under the title, gone when the two panels arrive */}
+      {b === 0 && A.p('work0', 0.4) > 0.001 && (() => {
+        const dO = A.p('work0', 0.4) * (1 - A.p('ways', 0.4))
+        const cx = P ? 270 : 480, y1 = P ? 210 : 190, y2 = P ? 252 : 234, sy0 = P ? 380 : 350
+        return <g opacity={dO} data-obj="definition">
+          <Txt x={cx} y={y1} s={P ? 26 : 30} w={900}>Handle more work</Txt>
+          <Txt x={cx} y={y2} s={P ? 24 : 26} w={800} o={A.p('adding0', 0.4)}>by adding resources</Txt>
+          {[-1, 0, 1].map(k => {
+            const o = A.p('adding0', 0.45, 0.3 + 0.25 * (k + 1), backOut)
+            const x = cx + k * (P ? 90 : 110)
+            return o > 0.001 && <g key={k} transform={`translate(${x} ${sy0}) scale(${Math.max(0.01, o)}) translate(${-x} ${-sy0})`}><Device type="server" x={x} y={sy0} s={P ? 0.75 : 0.85} t={t} reduced={R} /></g>
+          })}
+          <Txt x={cx} y={sy0 + (P ? 70 : 78)} s={P ? 22 : 24} w={900} o={A.p('adding0', 0.4, 1.0)}>+ resources</Txt>
+        </g>
+      })()}
+
+      {/* b3: before the chart, the two halves of the definition big in the middle */}
+      {b === 3 && A.p('automatically', 0.4) > 0.001 && (() => {
+        const cO = 1 - A.p('watches', 0.5)
+        const gx = P ? 170 : 340, ux = P ? 370 : 620, gy = P ? 300 : 260
+        return <g opacity={cO} data-obj="elasticity parts">
+          <Gear x={gx} y={gy} r={P ? 40 : 46} rot={R ? 0 : t * 90} o={A.p('automatically', 0.4)} />
+          <Txt x={gx} y={gy + (P ? 90 : 100)} s={P ? 24 : 26} w={900} o={A.p('automatically', 0.4)}>automatic</Txt>
+          <g transform={`translate(${ux} ${gy}) scale(2.6) translate(${-ux} ${-gy})`}><UpDown x={ux} y={gy} o={A.p('both', 0.4)} /></g>
+          <Txt x={ux} y={gy + (P ? 90 : 100)} s={P ? 24 : 26} w={900} o={A.p('both', 0.4)}>both directions</Txt>
+        </g>
+      })()}
+
       {/* b0–b2: scale up (left / top) and scale out (right / bottom) */}
       {panO > 0.001 && (
         <g opacity={panO}>
@@ -411,10 +439,13 @@ function Autoscale({ A, P }) {
       {/* b3+: the elasticity title, gear and arrows */}
       {toEl > 0.001 && (
         <g opacity={toEl} data-obj="elasticity title">
-          {P ? <>
-            <Txt x={270} y={44} s={26} w={900}>Elasticity =</Txt>
-            <Txt x={270} y={74} s={23} w={800}>automatic, both directions</Txt>
-          </> : <Txt x={480} y={60} s={28} w={900}>Elasticity = automatic, both directions</Txt>}
+          {(() => {
+            const tail = b > 3 ? 'automatic, both directions' : typed('automatic', A.p('automatically', 0.5, 0, lin)) + typed(', both directions', A.p('both', 0.6, 0, lin))
+            return P ? <>
+              <Txt x={270} y={44} s={26} w={900}>Elasticity =</Txt>
+              <Txt x={118} y={74} s={23} w={800} anchor="start">{tail}</Txt>
+            </> : <Txt x={176} y={60} s={28} w={900} anchor="start">{`Elasticity = ${tail}`}</Txt>
+          })()}
         </g>
       )}
       <Gear x={P ? 402 : 834} y={P ? 36 : 50} r={P ? 12 : 13} rot={R ? 0 : t * 90} o={A.p('automatically', 0.4)} />
@@ -893,7 +924,7 @@ function CloudDay({ A, P }) {
   const vpcL = lit('vpc'), recL = lit('records'), vpnL = lit('vpn')
   const nvP = b === 5 ? A.p('nv5', 0.6) : 0
   const dimNv = 1 - 0.65 * nvP
-  const dz = b >= 7 ? mix(0.3, 0.15, A.p('exam', 0.5)) : b === 6 ? mix(1, 0.3, A.p('#6', 0.5)) : 1
+  const dz = b >= 7 ? mix(0.3, 0.07, A.p('exam', 0.5)) : b === 6 ? mix(1, 0.3, A.p('#6', 0.5)) : 1
 
   const updO = A.p('downloads', 0.5) * until(A, 5)
   const vgwHi = A.p('vgw3', 0.4) * until(A, 4)
@@ -1114,7 +1145,12 @@ function CloudDay({ A, P }) {
         <g data-obj="clue table">
           <Txt x={P ? 270 : 480} y={P ? 52 : 60} s={P ? 28 : 30} w={900}>{typed('Which one fits?', A.p('exam', 0.8, 0, lin))}</Txt>
           <Txt x={P ? 270 : 480} y={P ? 92 : 100} s={P ? 21 : 22} w={800} o={A.p('habit', 0.4)}>Clue word → answer</Txt>
-          <g opacity={A.p('clue', 0.4)}>
+          {CLUES.map((_, i) => {
+            const y = P ? 184 + 90 * i : 196 + 62 * i
+            const so = A.p('exam', 0.4, 0.3 + 0.12 * i) * 0.5
+            return so > 0.001 && <rect key={`slot${i}`} x={P ? 28 : 44} y={P ? y - 28 : y - 30} width={P ? 484 : 872} height={P ? 70 : 44} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" opacity={so} />
+          })}
+          <g opacity={A.p('exam', 0.4, 0.4)}>
             <Txt x={P ? 40 : 60} y={P ? 134 : 146} s={19} w={900} anchor="start" fill="var(--text-secondary)">Clue</Txt>
             <Txt x={P ? 500 : 600} y={P ? 134 : 146} s={19} w={900} anchor={P ? 'end' : 'start'} fill="var(--text-secondary)">{P ? '→ Answer' : 'Answer'}</Txt>
           </g>

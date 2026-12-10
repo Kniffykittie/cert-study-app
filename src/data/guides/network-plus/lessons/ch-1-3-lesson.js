@@ -714,7 +714,7 @@ const LESSON_1_3 = {
         // b0
         {
           say: 'These next two words appear together so often that people use them as if they mean the same thing. The exam doesn\'t. Scalability is a system\'s ability to handle more work by adding resources. There are two ways to add them.',
-          cues: { words: 'words', same: 'same', doesnt: 'doesn\'t', scalability: 'scalability', ways: 'two#2' },
+          cues: { words: 'words', same: 'same', doesnt: 'doesn\'t', scalability: 'scalability', work0: 'work', adding0: 'adding', ways: 'two#2' },
         },
         // b1
         {
