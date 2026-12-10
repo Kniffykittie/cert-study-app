@@ -6,7 +6,7 @@
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 
-const { Txt, DevShape, Device, Pill, Check, Arrow, Burst, Chip, tint, clamp, mix, bump, typed, along } = KIT
+const { Txt, DevShape, Device, Pill, Check, Arrow, Burst, Chip, Firewall, tint, clamp, mix, bump, typed, along } = KIT
 
 const tw = (text, s) => String(text).length * s * 0.56
 const fadeOut = (A, key, dur = 0.4, delay = 0) => 1 - A.p(key, dur, delay)
@@ -941,14 +941,15 @@ function NfvBoxes({ A, P }) {
   // b3: a packet down the lane, visiting each function in order
   const visit = ['rtr3', 'fw3', 'opt3'].map(k => A.p(k, 0.6, -0.2, easeInOut))
   const sSt = A.since('steered')
-  const lanePts = [[S.lane, S.srv[1] - 24], ...S.ys.map(y => [S.lane, y]), [S.lane, S.srv[1] + S.srv[3] + 18]]
+  // stops: above the server, inside its top edge, then each function's row, then out at the bottom
+  const top0 = [S.lane, S.srv[1] - (P ? 12 : 24)], top1 = [S.lane, S.srv[1] + 8]
+  const stops = [top1, ...S.ys.map(y => [S.lane, y]), [S.lane, S.srv[1] + S.srv[3] + 18]]
   let pk = null
   if (b === 3 && sSt >= 0) {
-    const enter = easeInOut(clamp(sSt / 0.6))
-    let pos = along([lanePts[0], [S.lane, S.srv[1] + 8]], enter)
-    for (let i = 0; i < 3; i++) if (visit[i] > 0) pos = along([i === 0 ? [S.lane, S.srv[1] + 8] : lanePts[i], lanePts[i + 1]], visit[i])
+    let pos = along([top0, top1], easeInOut(clamp(sSt / 0.6)))
+    visit.forEach((v, i) => { if (v > 0) pos = along([stops[i], stops[i + 1]], v) })
     const exit = A.p('opt3', 0.7, 0.9, easeInOut)
-    if (exit > 0) pos = along([lanePts[3], lanePts[4]], exit)
+    if (exit > 0) pos = along([stops[3], stops[4]], exit)
     pk = { pos, o: clamp(sSt / 0.3) * (1 - A.p('opt3', 0.3, 1.5)) }
   }
   const visitGlow = i => bump(A.since(['rtr3', 'fw3', 'opt3'][i]) - 0.3, 0.9)
