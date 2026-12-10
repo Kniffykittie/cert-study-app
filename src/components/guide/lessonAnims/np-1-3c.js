@@ -324,7 +324,7 @@ function VpcBuild({ A, P }) {
   const breaksO = A.p('breaks', 0.4) * (1 - four)
   const realO = A.p('visible', 0.4) * (1 - four)
   const plotO = A.p('plot', 0.4, 0, backOut) * (1 - four)
-  const swTagO = A.p('software', 0.5) * (1 - four)
+  const swTagO = A.p('software', 0.5) * (1 - A.p('areas', 0.4))
 
   // ---- b2 workbench: checklist, ruler, range ----
   const stripO = A.p('four', 0.4, 0.25) * (P ? 1 - table : wb)
@@ -532,11 +532,11 @@ function VpcBuild({ A, P }) {
     const o = A.p(k, 0.4) * condO * (b >= V.b7 ? 1 : 0)
     if (o <= 0.001) return null
     const y = L.conds[i]
-    const cx = P ? L.condCheck : 44 + text.length * 10.8 + 28
+    const cx = P ? L.condCheck : 404
     return (
       <g key={k} opacity={o}>
         <Txt x={P ? 24 : 44} y={y} s={20} w={800} anchor="start">{typed(text, A.p(k, 0.7, 0, lin))}</Txt>
-        <Check x={cx} y={y - 7} o={A.p(k, 0.3, 0.6)} />
+        <Check x={cx} y={y - 7} o={A.p(k, 0.3, 0.8)} />
       </g>
     )
   })
@@ -574,7 +574,7 @@ function VpcBuild({ A, P }) {
         </g>
       ))}
       {bangO > 0.001 && (
-        <g opacity={bangO} transform={`translate(${P ? 96 : 150} ${P ? 91 : 173})`}>
+        <g opacity={bangO} transform={`translate(${P ? 112 : 158} ${P ? 91 : 173})`}>
           <circle r={P ? 13 : 15} fill={tint('var(--warning)', 35)} stroke="var(--warning)" strokeWidth="2.5" />
           <Txt x={0} y={7} s={20} w={900}>!</Txt>
         </g>
@@ -591,7 +591,7 @@ function VpcBuild({ A, P }) {
       )}
       {areasO > 0.001 && [S.pub, S.priv].map((r, i) => <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" opacity={areasO} />)}
       <RoadSign x={P ? 300 : 600} y={P ? 352 : 290} o={signO} />
-      {signO > 0.001 && <Txt x={P ? 318 : 620} y={P ? 374 : 291} s={fs} w={700} anchor="start" o={signO}>= route tables</Txt>}
+      {signO > 0.001 && <Txt x={P ? 318 : 620} y={P ? 374 : 258} s={fs} w={700} anchor="start" o={signO}>= route tables</Txt>}
       <Pill x={P ? 24 : 44} y={P ? 522 : 312} text="Where it breaks" anchor="start" s={19} c="var(--warning)" fill={tint('var(--warning)', 18)} o={breaksO} />
       <FenceIcon x={P ? 240 : 264} y={P ? 516 : 306} o={realO} />
       {realO > 0.001 && <Txt x={P ? 272 : 296} y={P ? 523 : 313} s={fs} w={800} anchor="start" o={realO}>real fence</Txt>}
@@ -627,12 +627,12 @@ function VpcBuild({ A, P }) {
       {qTagO > 0.001 && <Txt x={lx} y={ly} s={fs} w={800} mono anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)" o={qTagO}>10.20.?.?</Txt>}
       {!vpcSwap && A.on('range') && (
         <g data-obj="vpc label">
-          {labelGlow > 0.001 && <ellipse cx={P ? 290 : 554} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}
-          {slashHl > 0.001 && <rect x={P ? 334 : 598} y={ly - 19} width={36} height={26} rx="6" fill={tint('var(--warning)', 45)} opacity={slashHl} />}
+          {labelGlow > 0.001 && <ellipse cx={P ? 290 : 563} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}
+          {slashHl > 0.001 && <rect x={P ? 339 : 613} y={ly - 19} width={36} height={26} rx="6" fill={tint('var(--warning)', 45)} opacity={slashHl} />}
           <Txt x={lx} y={ly} s={fs} w={900} anchor={P ? 'middle' : 'start'}>{labelText}</Txt>
         </g>
       )}
-      {vpcSwap && labelGlow > 0.001 && <ellipse cx={P ? 290 : 554} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}
+      {vpcSwap && labelGlow > 0.001 && <ellipse cx={P ? 290 : 563} cy={ly - 7} rx={P ? 100 : 96} ry={20} fill="var(--warning)" opacity={0.35 * labelGlow} />}
 
       {/* b2b: private vs public addresses */}
       {anyO > 0.001 && (
@@ -642,7 +642,7 @@ function VpcBuild({ A, P }) {
         </g>
       )}
       <Pill x={P ? 270 : 695} y={P ? 312 : 196} text="private ranges + /n: chapter 1.7" s={19} c="var(--text-secondary)" o={sevenO} />
-      <Pill x={P ? 270 : 650} y={P ? 356 : 92} text="10.20 = private" anchor={P ? 'middle' : 'start'} s={19} c="var(--text-primary)" fill={tint('var(--accent-blue)', 20)} o={remO} />
+      <Pill x={P ? 270 : 664} y={P ? 356 : 92} text="10.20 = private" anchor={P ? 'middle' : 'start'} s={19} c="var(--text-primary)" fill={tint('var(--accent-blue)', 20)} o={remO} />
       {globeO > 0.001 && (P ? (
         <g opacity={globeO} data-obj="public address chip">
           <rect x={24} y={58} width={232} height={62} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
@@ -658,7 +658,7 @@ function VpcBuild({ A, P }) {
         </g>
       ))}
       {bounce && <g opacity={bounce.o}><Chip10 x={bounce.x} y={bounce.y} /></g>}
-      {xO > 0.001 && <g opacity={xO * (b === V.b2b ? 1 : 0)}><XBadge x={P ? 468 : 430} y={P ? 124 : 236} tone="neutral" /></g>}
+      {xO > 0.001 && <g opacity={xO * (b === V.b2b ? 1 : 0)}><XBadge x={P ? 468 : 418} y={P ? 124 : 230} tone="neutral" /></g>}
 
       {/* checklist + workbench */}
       <Checklist P={P} A={A} o={stripO} />
@@ -671,7 +671,7 @@ function VpcBuild({ A, P }) {
         ? <Txt x={nx} y={327} s={fs} w={700} o={natTagO}>NAT gateway</Txt>
         : <g opacity={natTagO}><Txt x={nx} y={228} s={fs} w={700}>NAT</Txt><Txt x={nx} y={250} s={fs} w={700}>gateway</Txt></g>)}
       {oneWayO > 0.001 && <g opacity={oneWayO}><Arrow x1={nx - 18} y1={ny} x2={nx + 18} y2={ny} w={3} /></g>}
-      {nextO > 0.001 && <Txt x={P ? 390 : nx} y={P ? 296 : 148} s={fs} w={800} anchor={P ? 'end' : 'middle'} o={nextO}>→ next scene</Txt>}
+      {nextO > 0.001 && <Txt x={P ? 386 : nx - 10} y={P ? 296 : 148} s={fs} w={800} anchor={P ? 'end' : 'middle'} o={nextO}>→ next scene</Txt>}
       {neqMapO > 0.001 && <Txt x={P ? 455 : 655} y={P ? 248 : 180} s={34} w={900} fill="var(--warning)" o={neqMapO}>≠</Txt>}
 
       {/* b7: public is not a setting */}
@@ -718,31 +718,31 @@ function gwPts(P) {
     webOut: [[258, 262], [300, 232], [400, 232], [410, 190]],
     igwOut: [[410, 190], [395, 160], [340, 118]],
     talk: [[250, 285], [250, 346], [420, 346], [420, 400]],
-    dbNat: [[420, 400], [420, 282]],
+    dbNat: [[437, 420], [495, 400], [495, 295], [447, 284], [420, 282]],
     natIgw: [[420, 282], [412, 205], [410, 190]],
     igwUpd: [[410, 190], [380, 150], [330, 114]],
     attNat: [[104, 150], [250, 150], [380, 160], [410, 190], [416, 240], [420, 270]],
-    ex: [[[150, 395], [150, 346], [420, 346], [420, 300]], [[230, 395], [230, 346], [420, 346], [420, 300]]],
+    ex: [[[150, 395], [150, 346], [495, 346], [495, 295], [447, 284]], [[230, 395], [230, 346], [495, 346], [495, 295], [447, 284]]],
     trial: [[420, 392], [420, 300], [412, 206], [410, 190], [395, 160]],
-    sends: [[420, 392], [420, 310]],
+    sends: [[437, 420], [495, 400], [495, 295], [452, 285]],
     link: [[402, 205], [366, 266]],
     custIgw: [[104, 96], [320, 120], [400, 172], [410, 190]],
     reply: [[330, 122], [330, 166]],
     card: { w: 218, top: [150, 150], nat: [150, 280] },
   } : {
-    custWeb: [[118, 118], [300, 150], [440, 160], [460, 160], [480, 145], [690, 145], [700, 160]],
+    custWeb: [[118, 118], [300, 140], [440, 150], [460, 160], [480, 145], [690, 145], [700, 160]],
     webOut: [[700, 160], [690, 145], [480, 145], [460, 160]],
     igwOut: [[460, 160], [430, 178], [400, 186]],
     talk: [[722, 178], [770, 200], [770, 330], [718, 355]],
-    dbNat: [[722, 350], [790, 284], [895, 284], [895, 178], [850, 178]],
+    dbNat: [[700, 360], [790, 284], [895, 284], [895, 178], [850, 178]],
     natIgw: [[850, 178], [850, 146], [480, 146], [460, 160]],
     igwUpd: [[460, 160], [440, 178], [420, 205]],
     attNat: [[118, 195], [300, 200], [440, 170], [460, 160], [480, 146], [850, 146], [850, 170]],
     ex: [[[575, 350], [575, 284], [895, 284], [895, 178], [850, 178]], [[845, 350], [845, 284], [895, 284], [895, 178], [850, 178]]],
     trial: [[700, 342], [640, 284], [475, 284], [475, 175], [460, 160], [425, 182]],
-    sends: [[722, 350], [790, 284], [895, 284], [895, 178], [882, 178]],
+    sends: [[700, 345], [790, 284], [895, 284], [895, 178], [882, 178]],
     link: [[476, 172], [476, 262], [600, 262], [618, 250]],
-    custIgw: [[118, 118], [300, 150], [440, 160], [460, 160]],
+    custIgw: [[118, 118], [300, 140], [440, 150], [460, 160]],
     reply: [[420, 214], [452, 180]],
     card: { w: 300, at: [220, 304] },
   }
@@ -1047,10 +1047,10 @@ function NatGw({ A, P }) {
     noMatch: [270, 600], dropX: [470, 240], okDb: [478, 372], noBackX: [330, 160],
     banner: [270, 508], started: [24, 150], fw: [150, 148], pat: [24, 44],
   } : {
-    head: [44, 56], nums: [[432, 128], [850, 140]], both: [432, 194, 488, 194], one: [460, 60],
+    head: [44, 56], nums: [[460, 50], [850, 140]], both: [432, 194, 488, 194], one: [460, 60],
     updGlow: [330, 222, 96, 32], wall: [580, 292, 240, 7], ask: [540, 340],
-    noPub: [800, 368], lab8: [40, 346, 390, 58], expand: [220, 304], route: [40, 280],
-    eph: [360, 268], hidden: [762, 439], still: [676, 340], pubRow: [40, 462],
+    noPub: [805, 368], lab8: [40, 346, 390, 58], expand: [220, 304], route: [40, 280],
+    eph: [330, 344], hidden: [762, 439], still: [676, 340], pubRow: [40, 462],
     noMatch: [235, 462], dropX: [850, 132], okDb: [770, 345], noBackX: [436, 196],
     banner: [235, 300], started: [235, 336], fw: [100, 236], pat: [695, 46],
   }

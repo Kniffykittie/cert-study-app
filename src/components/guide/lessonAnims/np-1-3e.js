@@ -342,6 +342,8 @@ function Autoscale({ A, P }) {
 
   return (
     <g>
+      {/* b0: the stage holds two empty card outlines from the first frame (the set); the word cards land in them */}
+      {b === 0 && cards < 0.999 && [cA, cB].map(([x, y], i) => <rect key={i} x={x - 140} y={y - 42} width="280" height="84" rx="16" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" opacity={0.45 * (1 - clamp(cards))} />)}
       {/* b0: the two word cards → the title */}
       {b <= 3 && (
         <g opacity={(1 - toEl) * (b === 0 ? Math.min(1, cards) : 1)} data-obj="scalability">
@@ -900,7 +902,9 @@ function CloudDay({ A, P }) {
     clinic: recL * dimNv, cloud: vpcL, vpc: vpcL * dimNv, igw: vpcL, vgw: vpnL * dimNv, pub: vpcL * dimNv, lb: vpcL,
     web: 0, nat: vpcL * dimNv, priv: vpcL * dimNv, db: vpcL * dimNv,
   }
-  const lbl = { clinicNames: recL * dimNv, web: 0, webAddr: 0, dbAddr: 0, update: updO }
+  // phone: the gateway's name sits where the b3 route card and the b5 "blocked" ✕ land, so it steps aside for them
+  const igwAside = P ? Math.max(b === 3 ? A.p('route', 0.4) : 0, b === 5 ? A.p('way', 0.3, 0.5) * until(A, 6) : 0) : 0
+  const lbl = { clinicNames: recL * dimNv, web: 0, webAddr: 0, dbAddr: 0, update: updO, igw: vpcL * (1 - igwAside) }
 
   // web servers: two, fanning out to six in b1, back to two at nine p.m.
   const webK = b === 1 ? A.p('multiply', 1.0, 0, easeInOut) : b === 2 ? 1 - A.p('nine', 0.8, 0, easeInOut) : 0

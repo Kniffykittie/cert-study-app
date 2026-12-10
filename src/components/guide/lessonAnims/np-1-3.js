@@ -99,7 +99,8 @@ export function VpcMap({ P, t, reduced, o = {}, hi = {}, lbl = {}, shiftY = 0, s
       {(o.clinic || 0) > 0.001 && (
         <g opacity={o.clinic}>
           <rect x={S.clinic.box[0]} y={S.clinic.box[1]} width={S.clinic.box[2]} height={S.clinic.box[3]} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" />
-          <Txt x={S.clinic.label[0]} y={S.clinic.label[1]} s={fs} w={800} fill="var(--text-secondary)">{P ? 'Clinic' : 'Clinic 192.168.10.0/24'}</Txt>
+          <Txt x={S.clinic.label[0]} y={S.clinic.label[1]} s={fs} w={800} fill="var(--text-secondary)">Clinic</Txt>
+          {!P && <Txt x={S.clinic.label[0]} y={S.clinic.box[1] + S.clinic.box[3] + 26} s={18} w={600} mono fill="var(--text-secondary)">192.168.10.0/24</Txt>}
           <Device type="router" x={S.clinic.r1[0]} y={S.clinic.r1[1]} s={P ? 0.55 : 0.75} />
           <Device type="server" x={S.clinic.records[0]} y={S.clinic.records[1]} s={P ? 0.5 : 0.7} t={t} reduced={reduced} />
           {L('clinicNames') > 0.001 && <>
@@ -130,11 +131,11 @@ export function VpcMap({ P, t, reduced, o = {}, hi = {}, lbl = {}, shiftY = 0, s
         {sub(S.priv, 'Private subnet · 10.20.2.0/24', S.privTitle, 'priv')}
         <EdgeGate x={S.igw[0]} y={S.igw[1]} kind="door" o={o.igw || 0} glow={hi.igw || 0} />
         {L('igw') > 0.001 && (P
-          ? lines2(false, 'Internet', 'gateway').map((p, i) => <Txt key={i} x={428} y={186 + i * 20} s={fs} w={700} anchor="start" o={L('igw')}>{p}</Txt>)
+          ? lines2(false, 'Internet', 'gateway').map((p, i) => <Txt key={i} x={432} y={158 + i * 20} s={fs} w={700} anchor="start" o={L('igw')}>{p}</Txt>)
           : <Txt x={445} y={112} s={fs} w={700} anchor="end" o={L('igw')}>Internet gateway</Txt>)}
         <EdgeGate x={S.vgw[0]} y={S.vgw[1]} kind="lock" o={o.vgw || 0} glow={hi.vgw || 0} />
         {L('vgw') > 0.001 && (P
-          ? ['VPN', 'gateway'].map((p, i) => <Txt key={i} x={152} y={186 + i * 20} s={fs} w={700} anchor="end" o={L('vgw')}>{p}</Txt>)
+          ? <Txt x={146} y={215} s={fs} w={700} anchor="end" o={L('vgw')}>VPN gateway</Txt>
           : <g opacity={L('vgw')}><line x1={422} y1={378} x2={442} y2={394} stroke="var(--text-secondary)" strokeWidth="2" /><Txt x={420} y={382} s={fs} w={700} anchor="end">VPN gateway</Txt></g>)}
         {/* public subnet: load balancer, web stack, NAT gateway */}
         <Appl x={S.lb[0]} y={S.lb[1]} kind="fork" s={s} o={o.lb || 0} glow={hi.lb || 0} />

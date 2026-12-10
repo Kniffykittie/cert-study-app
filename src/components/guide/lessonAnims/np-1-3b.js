@@ -318,7 +318,7 @@ function RespStack({ A, P }) {
     const lp = A.p(k, 0.5, d)
     return lp > 0.001 && o > 0.001 && <Txt key={`${x}-${row}`} x={x} y={BY[row]} s={fs} w={800} o={o}>{typed(text, lp)}</Txt>
   }
-  const bwTag = A.p('build', 0.45) * fadeOut(A, 'concrete', 0.35)
+  const bwTag = A.p('build', 0.45) * fadeOut(A, 'concrete', 0.25)
   const bwPill = A.p('concrete', 0.45, 0.25) * fadeOut(A, 'remember')
 
   // phone captions (one at a time)
@@ -459,7 +459,7 @@ function RespStack({ A, P }) {
             </g>
           )}
           {A.p('concrete', 0.8) > 0.001 && (
-            <rect x={340} y={420} width={566} height={93} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" opacity={A.p('concrete', 0.3)} />
+            <rect x={340} y={420} width={566} height={93} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" opacity={A.p('concrete', 0.3, 0.25)} />
           )}
           {bandLine(colMid(L, 1), 'Installs OS,', 'installs', 0)}
           {bandLine(colMid(L, 1), 'web, DB', 'installs', 1, 0.35)}
@@ -501,6 +501,8 @@ function RespStack({ A, P }) {
           <Pill x={470} y={52} text="NaaS: network as a service (not on the objective)" s={19} c="var(--text-secondary)" o={A.p('naas', 0.45, 0.3)} />
         </g>
       )}
+      {/* b8 "the provider patches the operating systems" (PaaS): no cue key on that word, so timed 2.1 s after «managed» */}
+      <Wrench x={P ? colMid(L, 2) : colMid(L, 2) + 49} y={P ? rowTop(L, 2) + L.rh / 2 : rowTop(L, 2) + 14} s={P ? 0.7 : 0.5} o={A.p('managed', 0.4, 2.1, backOut)} />
       <Moon x={colMid(L, 1) + (P ? -12 : 36)} y={rowTop(L, 2) + L.rh / 2} s={0.7} o={A.p('night', 0.4, 0, backOut)} />
       <Wrench x={colMid(L, 1) + (P ? 14 : 52)} y={rowTop(L, 2) + L.rh / 2} s={0.6} o={A.p('night', 0.4, 0.25)} />
       {[2, 3].map((c, i) => <Hourglass key={c} x={P ? colMid(L, c) + 34 : colMid(L, c) + 42} y={P ? 130 : 128} s={P ? 0.7 : 0.85} o={A.p('waits', 0.4, i * 0.3, backOut)} />)}
@@ -592,7 +594,7 @@ function DeployModels({ A, P }) {
       <Txt x={480} y={88} s={24} w={900}>{typed('Deployment models: whose cloud is it? Who else uses it?', A.p('whose', 1.6))}</Txt>
     </g>
   )
-  const stayO = A.p('stay', 0.6) * (1 - away)
+  const stayO = A.p('stay', 0.5, 0.35) * (1 - away)
 
   // ----- panel contents (shared by desktop columns and the phone's one-at-a-time panel) -----
   const isDesk = !P
@@ -703,12 +705,13 @@ function DeployModels({ A, P }) {
   // phone: which panel is showing (crossfades on «public», «private», «hybrid», then «hotel», «house», «own2»)
   const phoneW = [0, 0, 0]
   if (P) {
-    let cur = 0, prev = 0, mp = 1
+    let cur = 0, prev = 0, mp = Infinity
     for (const [k, i] of [['public', 0], ['private', 1], ['hybrid', 2], ['hotel', 0], ['house', 1], ['own2', 2]]) {
-      if (A.since(k) >= 0) { prev = cur; cur = i; mp = A.p(k, 0.5, 0, easeInOut) }
+      if (A.since(k) >= 0) { prev = cur; cur = i; mp = A.since(k) }
     }
-    phoneW[cur] += mp
-    if (prev !== cur) phoneW[prev] += 1 - mp
+    // the old panel is gone before the new one is readable (their labels share the same places)
+    phoneW[cur] += A.reduced ? 1 : easeInOut(clamp((mp - 0.2) / 0.35))
+    if (prev !== cur && !A.reduced) phoneW[prev] += 1 - clamp(mp / 0.25)
   }
   const TAB = ['Public', 'Private', 'Hybrid']
   const TABK = ['public', 'private', 'hybrid']
@@ -757,8 +760,8 @@ function DeployModels({ A, P }) {
   return (
     <g>
       {heads}
-      {!P && <Txt x={480} y={80} s={26} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7))}</Txt>}
-      {P && <Txt x={270} y={78} s={22} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7))}</Txt>}
+      {!P && <Txt x={480} y={80} s={26} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7, 0.35))}</Txt>}
+      {P && <Txt x={270} y={78} s={22} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7, 0.35))}</Txt>}
 
       {/* the three panels */}
       {panelsO > 0.001 && (
