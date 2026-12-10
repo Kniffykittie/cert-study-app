@@ -311,8 +311,7 @@ const MARKS = {
  "arp-6": {
   "cues": {
    "mk6_2": "local",
-   "mw6_1": "network#2",
-   "mx6_1": "routers"
+   "mw6_1": "network#2"
   },
   "marks": [
    {
@@ -342,21 +341,6 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
-   },
-   {
-    "cue": "mx6_1",
-    "kind": "circle",
-    "x": 289,
-    "y": 451,
-    "w": 383,
-    "h": 24,
-    "p": {
-     "x": 88,
-     "y": 615,
-     "w": 364,
-     "h": 22
-    },
-    "delay": 0.1
    }
   ]
  },
@@ -371,8 +355,8 @@ const MARKS = {
     "cue": "mu2_2",
     "kind": "note",
     "text": "Lab 3: you fix it yourself",
-    "x": 300,
-    "y": 70,
+    "x": 720,
+    "y": 130,
     "p": {
      "x": 400,
      "y": 100,
@@ -510,13 +494,9 @@ const MARKS = {
     "cue": "mu5_2",
     "kind": "note",
     "text": "Habit: check the link light first",
-    "x": 480,
-    "y": 300,
-    "p": {
-     "x": 270,
-     "y": 340,
-     "s": 19
-    },
+    "x": 290,
+    "y": 482,
+    "p": null,
     "delay": 0.1
    },
    {
@@ -626,15 +606,18 @@ const MARKS = {
    {
     "cue": "mu2_2",
     "kind": "note",
-    "text": "0x0800 = an IPv4 packet (layer 3) inside",
-    "x": 480,
-    "y": 380,
+    "text": "= IPv4 packet inside",
+    "x": 650,
+    "y": 302,
     "p": {
      "x": 270,
-     "y": 470,
-     "s": 19
+     "y": 640,
+     "s": 19,
+     "anchor": "middle",
+     "text": "0x0800 = an IPv4 packet (layer 3) inside"
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "anchor": "start"
    },
    {
     "cue": "mu2_1",
@@ -874,8 +857,7 @@ const MARKS = {
  },
  "arp-0": {
   "cues": {
-   "mx0_1": "mac",
-   "mx0_2": "factory"
+   "mx0_1": "mac"
   },
   "marks": [
    {
@@ -890,21 +872,6 @@ const MARKS = {
      "y": 162,
      "w": 135,
      "h": 25
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mx0_2",
-    "kind": "circle",
-    "x": 210,
-    "y": 163,
-    "w": 225,
-    "h": 26,
-    "p": {
-     "x": 60,
-     "y": 196,
-     "w": 205,
-     "h": 23
     },
     "delay": 0.1
    }

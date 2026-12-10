@@ -175,7 +175,8 @@ const MARKS = {
    "mt2_1": "copy",
    "mt2_2": "switch",
    "mx2_1": "mirroring",
-   "mx2_2": "tap"
+   "mx2_2": "tap",
+   "mxo": "alert"
   },
   "marks": [
    {
@@ -220,7 +221,8 @@ const MARKS = {
      "y": 240,
      "s": 19
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mxo"
    },
    {
     "cue": "mx2_2",
@@ -233,7 +235,8 @@ const MARKS = {
      "y": 272,
      "s": 19
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mxo"
    }
   ]
  },
@@ -338,11 +341,11 @@ const MARKS = {
     "cue": "mx3_1",
     "kind": "note",
     "text": "Usually on the firewall or gateway",
-    "x": 222,
+    "x": 560,
     "y": 300,
     "p": {
-     "x": 204,
-     "y": 304,
+     "x": 270,
+     "y": 425,
      "s": 19
     },
     "delay": 0.1
@@ -793,8 +796,7 @@ const MARKS = {
  "proxy-2": {
   "cues": {
    "mt2_1": "balancer",
-   "mx2_1": "balancer",
-   "mx2_2": "reverse#2"
+   "mx2_1": "balancer"
   },
   "marks": [
    {
@@ -823,21 +825,6 @@ const MARKS = {
      "x": 166,
      "y": 529,
      "w": 168,
-     "h": 22
-    },
-    "delay": 0.1
-   },
-   {
-    "cue": "mx2_2",
-    "kind": "circle",
-    "x": 351,
-    "y": 441,
-    "w": 138,
-    "h": 24,
-    "p": {
-     "x": 185,
-     "y": 503,
-     "w": 130,
      "h": 22
     },
     "delay": 0.1

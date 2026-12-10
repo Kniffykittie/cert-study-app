@@ -484,7 +484,7 @@ const LESSON_1_1 = {
         {
           say: 'Watch closely, because this is the part people mix up. The switch learns by listening. When PC A sends a frame, the switch writes down the source address, not the destination: A lives on port one.',
           cues: { send: 'sends', note: 'writes', port: 'one' },
-          marks: [{ cue: 'note', kind: 'circle', delay: 1.1, x: 112, y: 430, w: 156, h: 28, p: { x: 104, y: 607, w: 156, h: 29 } }],
+          marks: [{ cue: 'note', kind: 'circle', delay: 1.1, x: 104, y: 428, w: 196, h: 32, p: { x: 98, y: 605, w: 196, h: 33 } }],
           sfx: [['whoosh', 'send'], ['click', 'note']],
         },
         {
