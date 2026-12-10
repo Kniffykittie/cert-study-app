@@ -3,6 +3,8 @@
 // - `part-map`: the chapter's map at the start of each part, so a learner always knows how big the topic is, where they
 //   are in it, and what this part will (and won't) cover. visual: { chapter, parts: [{ title, minutes, items: [..] }],
 //   current (0-based) }. Cues it reads (all optional): 'here' (the "You are here" tag), 'items' (this part's list starts).
+//   Optional: itemCues [cue per item], previewCue (all items at 35% first), doneCues / moveCue / nextItemCues (closing
+//   recap). A single-part chapter shows "Today's class", two columns of items on desktop, and a card that fits them on phones.
 // - `class-plan` (Phase 217): the class-and-homework plan, drawn from the chapter's real learning path (ctx.plan, built
 //   by classPlan() in src/data/guides/lessons.js, so it always matches the chapter checklist). visual: { mode: 'intro' |
 //   'homework', rowCues: [cueKey, …] } — one cue key per drawn row, in order (intro = every row; homework = this part's
@@ -27,7 +29,9 @@ function PartMap({ A, P, scene }) {
   const W = P ? 540 : 960
   // phone: the focused part's card on top, expanded, and one-line cards for the rest below it. When "You are here"
   // moves (moveCue), the layouts blend: the next part slides up and opens with its topics, the current one folds below.
-  const phoneLayout = f => { let y = 104 + 380 + 16; return parts.map((_, i) => { if (i === f) return { x: 28, y: 104, w: 484, h: 380 }; const c = { x: 28, y, w: 484, h: 62 }; y += 62 + 12; return c }) }
+  // a single-part chapter's card grows to fit all its topics (title lines + 34 units per topic)
+  const soloH = n === 1 ? 70 + 28 * Math.min(2, wrapText(parts[0].title, 34).length) + 18 + 34 * (parts[0].items || []).length + 24 : 380
+  const phoneLayout = f => { let y = 104 + soloH + 16; return parts.map((_, i) => { if (i === f) return { x: 28, y: 104, w: 484, h: soloH }; const c = { x: 28, y, w: 484, h: 62 }; y += 62 + 12; return c }) }
   const lerp = (a, b, k) => a + (b - a) * k
   const cards = P
     ? (() => { const a = phoneLayout(cur), b = v.moveCue && cur + 1 < n ? phoneLayout(cur + 1) : a; return a.map((c, i) => ({ x: c.x, w: c.w, y: lerp(c.y, b[i].y, mv), h: lerp(c.h, b[i].h, mv) })) })()
@@ -51,11 +55,13 @@ function PartMap({ A, P, scene }) {
             <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur && !mv ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={act(i) > 0.5 ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={act(i) > 0.5 ? 2.5 : 1.5} />
             {compact
               ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{`Part ${i + 1}: ${tlC[0]}`}</Txt>
-              : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{`Part ${i + 1}`}</Txt>}
+              : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{n === 1 ? "Today's class" : `Part ${i + 1}`}</Txt>}
             {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo}>{`about ${pt.minutes} min`}</Txt>}
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
-              const o = isCur ? (v.itemCues?.[j] ? A.p(v.itemCues[j], 0.35) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
+              // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
+              const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.12) : 0
+              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
               const two = !P && n === 1 && (pt.items || []).length > 6, half = Math.ceil((pt.items || []).length / 2)
               const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
@@ -133,9 +139,9 @@ function ClassPlan({ A, P, scene, ctx }) {
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
         // homework lab rows also say which file the lab opens: phone puts it on the first description line, desktop on the right
-        // (phone drops the "Packet Tracer · " prefix, and "opens" too when the file name is long, so the line fits)
-        const phoneOpens = r.opens ? (s => (s.length > 38 ? s.replace(' · opens ', ' · ') : s))(r.opens.replace(/^Packet Tracer · /, '')) : null
-        const allDesc = homework && r.desc ? (P && phoneOpens ? [phoneOpens, ...wrapText(r.desc, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
+        // phone lab rows: line 1 "opens <file>" (or "new empty file"), line 2 "~time · what the lab is for"
+        const phoneLab = P && r.kind === 'lab' && r.file !== undefined
+        const allDesc = homework && r.desc ? (phoneLab ? [r.file ? `opens ${r.file}` : 'new empty file', ...wrapText(`${r.time ? `~${r.time} · ` : ''}${r.desc}`, 40)] : wrapText(r.desc, P ? 40 : 86)) : []
         const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
         const descChars = Math.round(descLines.join(' ').length * (Number.isFinite(typedP) ? typedP : 1))

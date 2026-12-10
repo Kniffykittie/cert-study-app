@@ -503,6 +503,9 @@ function TitleScene({ A, P, scene }) {
   const v = scene.visual
   const W = P ? 540 : 960, H = P ? 675 : 540
   const subLines = wrapText(v.sub || '', P ? 30 : 48)
+  // long titles wrap (54 / 72 units per glyph row would run off the frame); the sub moves down with them
+  const titleLines = wrapText(v.title || '', P ? 16 : 22)
+  const extra = (titleLines.length - 1) * (P ? 58 : 76)
   // optional puzzle (visual.puzzle, beat 1): the title moves up and a frame stops at the router, the internet a "?"
   const pz = v.puzzle && A.b >= 1 ? (A.b === 1 ? A.p('pz', 0.7, 0, easeInOut) : 1) : 0
   const lift = -(P ? 150 : 120) * pz
@@ -510,7 +513,9 @@ function TitleScene({ A, P, scene }) {
   const macP = A.b === 1 ? A.p('mac', 1.0, 0, easeInOut) : A.b > 1 ? 1 : 0
   return (
     <g>
-      {[7, 6, 5, 4, 3, 2, 1].map((n, i) => {
+      {/* the OSI layer bars belong to chapter 1.1; other chapters pass visual.bars: false and may set art: 'cloud' */}
+      {v.art === 'cloud' && <g opacity={0.16 * A.p('#0', 0.9, 0.2)}><Device type="cloud" x={W / 2} y={H * 0.5} s={P ? 4.2 : 5.5} /></g>}
+      {v.bars !== false && [7, 6, 5, 4, 3, 2, 1].map((n, i) => {
         const r = rowRect(P, 'center', n)
         const k = A.p('#0', 0.7, 0.3 + i * 0.85)
         return <rect key={n} x={r.x} y={r.y + 30 * (1 - k)} width={r.w} height={r.h} rx="10" fill={layerColor(n)} opacity={0.14 * k * (1 - 0.6 * pz)} />
@@ -518,9 +523,9 @@ function TitleScene({ A, P, scene }) {
       <g transform={`translate(0 ${lift})`}>
         <Txt x={W / 2} y={H * 0.36} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
         <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
-          <Txt x={W / 2} y={H * 0.36 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
+          {titleLines.map((l, i) => <Txt key={i} x={W / 2} y={H * 0.36 + (P ? 70 : 84) + i * (P ? 58 : 76)} s={P ? 54 : 72} w={900}>{l}</Txt>)}
         </g>
-        {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6) * (1 - pz)}>{l}</Txt>)}
+        {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.36 + (P ? 125 : 140) + extra + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} fill="var(--text-secondary)" o={A.p('almost', 0.6) * (1 - pz)}>{l}</Txt>)}
       </g>
       {pz > 0 && (
         <g opacity={pz}>
