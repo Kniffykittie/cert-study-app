@@ -1,5 +1,10 @@
 # Network+ (N10-009) video plan: one video or two per chapter
 
+> **Updated 2026-12-10 (user):** one video per chapter up to about 40 minutes; teach thoroughly and take the time an idea
+> needs. Split only beyond ~40 minutes. The two-part splits below (except 1.1, already built in two parts) are kept as a
+> reference for scene order and content; the scene lists, cold opens and payoffs still apply to the single video. Every
+> video now follows docs/video-build-standard.md.
+
 Read-only planning pass over `src/data/guides/network-plus/` (chapter files, practice files, `objectives.js`). No repo files were changed.
 
 ## How the numbers were made

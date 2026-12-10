@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# One command for every automated video check. From the repo root:
+#   scripts/lesson-qa/run.sh <chapter> [part] [--no-build] [--only static|capture|marks|still] [--accept]
+#   e.g. scripts/lesson-qa/run.sh 1.3        scripts/lesson-qa/run.sh 1.1 2 --no-build
+# Runs: static checks → (build with the mock Supabase) → fresh `next start` on :3123 → capture lint + mark audit +
+# stillness scan in parallel → one report (PASS/FAIL) in $QA_OUT/<tag>/report.txt (default /tmp/lesson-qa).
+# Network+ only for now (CERT env to override). Needs the preinstalled Playwright + Chromium.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+CERT=${CERT:-network-plus}; CH=${1:?chapter, e.g. 1.3}; shift
+PART=1; if [[ ${1:-} =~ ^[0-9]+$ ]]; then PART=$1; shift; fi
+BUILD=1; ONLY=""; ACCEPT=""
+while [[ $# -gt 0 ]]; do case $1 in --no-build) BUILD=0;; --only) ONLY=$2; shift;; --accept) ACCEPT=--accept;; esac; shift; done
+QA=scripts/lesson-qa; NODE="node --no-warnings --import ./$QA/register.mjs"
+TAG="$CERT-${CH/./-}-p$PART"; OUT="${QA_OUT:-/tmp/lesson-qa}/$TAG"; mkdir -p "$OUT"
+echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" | tee "$OUT/static.log" | grep -v '^warn'
+grep -q '^PASS' "$OUT/static.log" || { echo "static checks failed: fix these first (no point capturing)"; exit 1; }
+[[ $ONLY == static ]] && exit 0
+$NODE $QA/prep.mjs "$CERT" "$CH" "$PART" "$OUT" || exit 1
+URL=$(node -e "console.log(require('$OUT/meta.json').url)")
+pgrep -f "lesson-qa/browser/mock.js" >/dev/null || (nohup node $QA/browser/mock.js > "$OUT/mock.log" 2>&1 &)
+ENVV="NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon-key"
+if [[ $BUILD == 1 ]]; then
+  echo "== build"; pkill -f next-server; sleep 1
+  env $ENVV npx next build > "$OUT/build.log" 2>&1 || { tail -30 "$OUT/build.log"; echo "build failed"; exit 1; }
+fi
+# the server process is named next-server: a leftover one keeps serving an old build (static chunks 500), so always replace it
+if [[ $BUILD == 1 ]] || ! curl -s -o /dev/null localhost:3123/login; then
+  pkill -f next-server; sleep 1
+  (env $ENVV nohup npx next start -p 3123 > "$OUT/server.log" 2>&1 &)
+  for i in $(seq 1 60); do curl -s -o /dev/null -w '%{http_code}' localhost:3123/login | grep -q 200 && break; sleep 1; done
+fi
+B=$QA/browser; echo "== browser checks ($URL)"
+[[ -z $ONLY || $ONLY == capture ]] && (node $B/capture.js "$OUT/cap" "$OUT/sched.json" "$URL" > "$OUT/capture.log" 2>&1; cp "$OUT/cap/lints.json" "$OUT/lints.json" 2>/dev/null) &
+[[ -z $ONLY || $ONLY == marks ]] && node $B/markaudit.js "$OUT/marks.json" "$OUT/sched.json" "$URL" "$OUT/markaudit.json" > "$OUT/markaudit.log" 2>&1 &
+[[ -z $ONLY || $ONLY == still ]] && node $B/stillscan.js "$URL" > "$OUT/stillscan.log" 2>&1 &
+wait
+[[ -f $OUT/lints.json ]] || echo '[]' > "$OUT/lints.json"
+echo "== report"; node $QA/report.mjs "$OUT" $ACCEPT

@@ -202,7 +202,7 @@ const LESSON_1_1 = {
       short: 'Class plan',
       visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p1', 'l1', 'l2', 'v2', 'p2', 'l3', 'l4', 'quiz'] },
       beats: [
-        { say: 'Here\'s how every chapter works. Think of this video as the class. And today\'s class is part one.', cues: { today: 'one' }, sfx: [['pop', 'one']] },
+        { say: 'Here\'s how every chapter works. Think of this video as the class. And today\'s class is part one.', cues: { today: 'one' }, sfx: [['pop', 'today']] },
         { say: 'After class comes your homework. You read pages one to eight in the chapter, then you do two labs in Packet Tracer: Lab one, Day One, and Lab two, Watch the Conversation.', cues: { p1: 'eight', l1: 'day', l2: 'watch' } },
         { say: 'Then you come back for part two, and do the same again: pages nine to sixteen, then Labs three and four.', cues: { v2: 'back', p2: 'sixteen', l3: 'labs', l4: 'four' } },
         { say: 'Last, the chapter quiz. Score eighty percent or better, and the chapter is done. So that\'s the rhythm: class, then homework, then a quick check. The checklist on the chapter\'s first page keeps track of it for you.', cues: { quiz: 'quiz' } },

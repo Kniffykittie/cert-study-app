@@ -72,7 +72,7 @@ const LESSON_1_2 = {
       short: 'The plan',
       visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l5', 'l6', 'l7', 'quiz'] },
       beats: [
-        { say: 'And here\'s how this chapter works. This video is today\'s class. After it comes your homework: read all thirteen pages of the chapter.', cues: { today: 'class', p: 'thirteen' }, sfx: [['pop', 'class']] },
+        { say: 'And here\'s how this chapter works. This video is today\'s class. After it comes your homework: read all thirteen pages of the chapter.', cues: { today: 'class', p: 'thirteen' }, sfx: [['pop', 'today']] },
         { say: 'Then three labs in Packet Tracer: Lab five, Going Online. Lab six, Exam Room Wi-Fi. And Lab seven, Draw the Line. Then the chapter quiz to finish.', cues: { l5: 'going', l6: 'exam', l7: 'draw', quiz: 'quiz' } },
       ],
     },

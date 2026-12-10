@@ -126,7 +126,7 @@ const LESSON_1_1B = {
       beats: [
         { say: 'Quick check on the plan. Before this class, you watched part one, read pages one to eight, and did Labs one and two.', cues: { v1: 'watched', p1: 'eight', l1: 'labs', l2: 'two' } },
         { say: 'If you haven\'t done the labs yet, that\'s okay. Watch this anyway. Just do Lab one before Lab three, because Lab three opens the file you saved at the end of Lab one.' },
-        { say: 'Today\'s class is part two. Your homework after it is pages nine to sixteen, then Labs three and four, and then the chapter quiz.', cues: { today: 'two', p2: 'sixteen', l3: 'three', l4: 'four', quiz: 'quiz' }, sfx: [['pop', 'two']] },
+        { say: 'Today\'s class is part two. Your homework after it is pages nine to sixteen, then Labs three and four, and then the chapter quiz.', cues: { today: 'two', p2: 'sixteen', l3: 'three', l4: 'four', quiz: 'quiz' }, sfx: [['pop', 'today']] },
       ],
     },
     {

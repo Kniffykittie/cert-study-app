@@ -39,6 +39,11 @@ const LESSONS = {
   },
 }
 
+// Every recorded lesson: [{ cert, chapter, parts }] (used by scripts/lesson-qa to check them all)
+export function lessonIndex() {
+  return Object.entries(LESSONS).flatMap(([cert, chs]) => Object.entries(chs).map(([chapter, v]) => ({ cert, chapter, parts: Array.isArray(v) ? v.length : 1 })))
+}
+
 export function getLessonParts(cert, chapterId) {
   const entry = LESSONS[cert]?.[chapterId]
   if (!entry) return []
