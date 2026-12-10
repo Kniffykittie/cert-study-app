@@ -177,10 +177,11 @@ function LockBadge({ x, y, s = 1, o = 1 }) {
   )
 }
 
-const popScale = (p, k = 0.35) => (p >= 1 ? 1 : mix(k, 1, p))
-// a group that pops in (backOut progress) around its own centre
+const popScale = (p, k = 0.8) => (p >= 1 ? 1 : mix(k, 1, p))
+// a group that pops in (backOut progress) around its own centre; it stays faint until it is nearly full size, so a
+// label is never readable while it is still small
 const Pop = ({ x, y, p, children }) => p > 0.001 && (
-  <g opacity={Math.min(1, p * 1.5)} transform={`translate(${x} ${y}) scale(${popScale(p)}) translate(${-x} ${-y})`}>{children}</g>
+  <g opacity={clamp(p * 1.6 - 0.2)} transform={`translate(${x} ${y}) scale(${popScale(p)}) translate(${-x} ${-y})`}>{children}</g>
 )
 
 // ---------- 1 · open: two problems for Dana (cloud-rush) ----------
@@ -199,9 +200,9 @@ function rushChart(P, k) {
 
 // the problem-2 panel's contents (desktop: after the panel has grown to x 590–924)
 const SEC = {
-  D: { hdr: [44], db: [700, 262], dbS: 0.9, lock: [724, 284], chips: [[700, 336], [700, 377]], upd: [860, 142], updS: 0.75, updLbl: [860, 192],
-    out: [730, 236, 822, 172], moon: [618, 132], am: [700, 132], wall: [795, 226, 10, 80], inA: [902, 268, 813, 268], net: [902, 248, 'end'],
-    x: [800, 268], noway: [858, 302], pill: [757, 446], q2: [730, 37] },
+  D: { db: [690, 268], dbS: 1, lock: [716, 292], chips: [[690, 350], [690, 391]], upd: [866, 130], updS: 0.75, updLbl: [866, 180],
+    out: [716, 238, 826, 152], moon: [630, 132], am: [706, 132], wall: [785, 256, 10, 84], inA: [905, 298, 802, 298], net: [905, 278, 'end'],
+    x: [790, 298], noway: [862, 326], pill: [757, 450], q2: [730, 37] },
   P: { db: [270, 425], dbS: 0.85, lock: [292, 446], chips: [[270, 500], [270, 540]], upd: [440, 405], updS: 0.6, updLbl: [440, 450],
     out: [298, 410, 398, 404], moon: [342, 326], am: [420, 326], wall: [170, 393, 10, 64], inA: [44, 425, 163, 425], net: [44, 405, 'start'],
     x: [175, 425], noway: [110, 470], pill: [270, 604], q2: [190, 323] },
@@ -265,7 +266,7 @@ function CloudRush({ A, P }) {
   const splitX = C.x + 15 * C.bw
   // server + back office: desktop above the chart's top-left, phone in the left gutter at peak height
   const sv = P ? { x: 62, y: C.peakY, s: 0.5, room: [32, C.peakY - 36, 60, 72] } : { x: C.x + 38, y: 97, s: 0.55, room: [C.x + 4, 62, 68, 66] }
-  const mt = P ? [62, C.peakY + 80] : [C.x + 112, 96]
+  const mt = P ? [62, C.peakY + 80] : [C.x + 42, 150]
   const roomLen = 2 * (sv.room[2] + sv.room[3])
   const spikeTop = C.base - SPIKE_V * C.h * (spike >= 1 ? 1 : (1 + 2 * spike) / 3)
   const x9 = C.x + 9 * C.bw, x15 = C.x + 15 * C.bw
@@ -286,16 +287,18 @@ function CloudRush({ A, P }) {
         <line x1={C.x} y1={C.y} x2={C.x} y2={C.base} stroke="var(--border)" strokeWidth="2" opacity="0.7" />
         {bounce === 0 ? <MiniChart x={C.x} {...chartProps} /> : (
           <>
+            {/* «calms»: only the bars after the rush bounce; the month labels and baseline stay put (drawn once) */}
             <defs>
               <clipPath id="cr-left"><rect x={0} y={0} width={splitX} height={P ? 675 : 540} /></clipPath>
               <clipPath id="cr-right"><rect x={splitX} y={0} width={P ? 540 : 960} height={P ? 675 : 540} /></clipPath>
             </defs>
-            <g clipPath="url(#cr-left)"><MiniChart x={C.x} {...chartProps} /></g>
-            <g clipPath="url(#cr-right)"><g transform={`translate(0 ${C.base}) scale(1 ${1 - bounce}) translate(0 ${-C.base})`}><MiniChart x={C.x} {...chartProps} /></g></g>
+            <MiniChart x={C.x} {...chartProps} grow={0} />
+            <g clipPath="url(#cr-left)"><MiniChart x={C.x} {...chartProps} axis={0} /></g>
+            <g clipPath="url(#cr-right)"><g transform={`translate(0 ${C.base}) scale(1 ${1 - bounce}) translate(0 ${-C.base})`}><MiniChart x={C.x} {...chartProps} axis={0} /></g></g>
           </>
         )}
         {/* ×3 on the tallest spring week, "6 weeks" under the rush */}
-        <Pop x={C.bar(SPIKE_I)} y={spikeTop - 20} p={x3}><Pill x={C.bar(SPIKE_I)} y={spikeTop - 20 + 6} text="×3" s={fs} c="var(--text-primary)" /></Pop>
+        <Pop x={C.bar(SPIKE_I)} y={spikeTop - 30} p={x3}><Pill x={C.bar(SPIKE_I)} y={spikeTop - 24} text="×3" s={fs} c="var(--text-primary)" /></Pop>
         {six > 0.001 && (
           <g opacity={six * (P ? 1 - k : 1)}>
             <path d={`M ${x9} ${brY} L ${x9} ${brY + 6} L ${x15} ${brY + 6} L ${x15} ${brY}`} fill="none" stroke="var(--warning)" strokeWidth="3" strokeLinecap="round" />
@@ -306,7 +309,7 @@ function CloudRush({ A, P }) {
         {/* the back-office server, sized for the busiest week */}
         {room > 0.001 && <rect x={sv.room[0]} y={sv.room[1]} width={sv.room[2]} height={sv.room[3]} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray={`${roomLen * room} ${roomLen}`} data-obj="back office" />}
         <Pop x={sv.x} y={sv.y} p={srv}>
-          <Device type="server" x={sv.x} y={sv.y} s={sv.s} t={t} reduced={A.reduced} label={undefined} />
+          <Device type="server" x={sv.x} y={sv.y} s={sv.s} t={t} reduced={A.reduced} />
           <circle cx={sv.x - 12 * sv.s} cy={sv.y - 26 * sv.s} r={4} fill={ledOn > 0 ? 'var(--success)' : 'var(--text-secondary)'} opacity={ledOn > 0 ? ledOn : 0.5} />
           {led >= 0 && led < 0.6 && !A.reduced && <circle cx={sv.x - 12 * sv.s} cy={sv.y - 26 * sv.s} r={4 + 14 * (led / 0.6)} fill="none" stroke="var(--success)" strokeWidth="2" opacity={1 - led / 0.6} />}
         </Pop>
@@ -315,7 +318,10 @@ function CloudRush({ A, P }) {
           const s = zs - i * 0.35
           if (s < 0) return null
           const f = clamp(s / 1.6)
-          return <Txt key={i} x={sv.x + 18 + f * 22 + i * 7} y={sv.y - 22 - f * 26 - i * 4} s={19 + i * 2} w={900} o={f < 0.75 ? 1 : (1 - f) * 4}>{z}</Txt>
+          // desktop drifts right (the "Problem 1" header sits right above the server); phone drifts up the gutter
+          const zx = P ? sv.x + 16 + i * 16 + f * 14 : sv.x + 22 + i * 28 + f * 50
+          const zy = P ? sv.y - 24 - i * 14 - f * 20 : 84 - i * 3 - f * 12
+          return <Txt key={i} x={zx} y={zy} s={19 + i * 2} w={900} o={f < 0.75 ? 1 : (1 - f) * 4}>{z}</Txt>
         })}
       </g>
 
@@ -335,7 +341,7 @@ function CloudRush({ A, P }) {
       )}
       <Arrow x1={S.out[0]} y1={S.out[1]} x2={S.out[2]} y2={S.out[3]} p={outArr} c="var(--success)" w={4} label="out" ls={fs} />
       <Pop x={S.db[0]} y={S.db[1]} p={db}>
-        <Device type="db" x={S.db[0]} y={S.db[1]} s={S.dbS} label={undefined} />
+        <Device type="db" x={S.db[0]} y={S.db[1]} s={S.dbS} />
         <LockBadge x={S.lock[0]} y={S.lock[1]} s={P ? 0.9 : 1} o={clamp(db * 2 - 1)} />
       </Pop>
       <Pop x={S.chips[0][0]} y={S.chips[0][1]} p={chip1}><Pill x={S.chips[0][0]} y={S.chips[0][1]} text="phone numbers" s={19} c="var(--text-primary)" /></Pop>
@@ -372,9 +378,9 @@ function CloudRush({ A, P }) {
       )}
       {P && cloud > 0.001 && (
         <g opacity={cloud} data-obj="cloud badge">
-          <rect x={414} y={26} width={98} height={34} rx="12" fill={tint('var(--accent-blue)', 30)} stroke="var(--accent-blue)" strokeWidth="2" />
-          <g transform="translate(436 43) scale(0.28)"><DevShape type="cloud" stroke="var(--text-primary)" /></g>
-          <Txt x={456} y={50} s={19} w={800} anchor="start">Cloud</Txt>
+          <rect x={410} y={26} width={102} height={34} rx="12" fill={tint('var(--accent-blue)', 30)} stroke="var(--accent-blue)" strokeWidth="2" />
+          <g transform="translate(428 43) scale(0.28)"><DevShape type="cloud" stroke="var(--text-primary)" /></g>
+          <Txt x={448} y={50} s={19} w={800} anchor="start">Cloud</Txt>
         </g>
       )}
     </g>
@@ -464,7 +470,7 @@ function TileBody({ P, i, R, st, t, reduced }) {
   if (!P) {
     const cx = x + R.w / 2
     if (i === 0) {
-      const cur = [mix(x + 150, x + 112, st.cursor), mix(y + 196, y + 146, st.cursor)]
+      const cur = [mix(x + 152, x + 122, st.cursor), mix(y + 198, y + 150, st.cursor)]
       return (
         <g>
           {st.button > 0.001 && (
@@ -531,19 +537,19 @@ function TileBody({ P, i, R, st, t, reduced }) {
   // phone: a 64-tall row; name on line 1 (drawn by Tiles), the animation on line 2 (y + 36 … y + 62)
   const gx = 100, gy = y + 32, ly = y + 49
   if (i === 0) {
-    const cur = [mix(310, 276, st.cursor), mix(y + 70, y + 47, st.cursor)]
+    const cur = [mix(318, 290, st.cursor), mix(y + 66, y + 46, st.cursor)]
     return (
       <g>
         {st.name[0] > 0.001 && <g opacity={st.name[0]}><rect x={gx - 14} y={gy - 14} width="28" height="28" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" /><path d={`M ${gx - 7} ${gy} L ${gx + 7} ${gy} M ${gx} ${gy - 7} L ${gx} ${gy + 7}`} stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" /></g>}
         {st.button > 0.001 && (
           <g opacity={st.button}>
-            <rect x={138} y={y + 35} width={152} height={26} rx="8" fill={tint('var(--accent-blue)', 10 + 40 * st.pressed)} stroke="var(--text-primary)" strokeWidth={2 + 2 * st.click} />
-            <Txt x={214} y={y + 54} s={19} w={800}>Create server</Txt>
+            <rect x={138} y={y + 35} width={162} height={26} rx="8" fill={tint('var(--accent-blue)', 10 + 40 * st.pressed)} stroke="var(--text-primary)" strokeWidth={2 + 2 * st.click} />
+            <Txt x={211} y={y + 54} s={19} w={800}>Create server</Txt>
             <path d={CURSOR} transform={`translate(${cur[0]} ${cur[1]}) scale(${0.75 - 0.1 * st.click})`} fill="var(--text-primary)" stroke="var(--surface)" strokeWidth="1.5" />
           </g>
         )}
-        <Pop x={326} y={ly} p={st.yourself}><Device type="server" x={326} y={ly} s={0.33} t={t} reduced={reduced} /></Pop>
-        <Mobile x={372} y={ly} s={0.65} o={st.phone} grey={st.grey} />
+        <Pop x={332} y={ly} p={st.yourself}><Device type="server" x={332} y={ly} s={0.33} t={t} reduced={reduced} /></Pop>
+        <Mobile x={376} y={ly} s={0.65} o={st.phone} grey={st.grey} />
       </g>
     )
   }
@@ -610,7 +616,7 @@ function Tiles({ P, st, t, reduced, k = 0, pulse = [] }) {
         const isCur = st.cur === i && k < 0.5
         const outlined = named || (i === 0 && st.first > 0.5)
         const stroke = isCur ? 'var(--text-primary)' : outlined ? 'var(--text-secondary)' : 'var(--border)'
-        const inner = 1 - clamp(k * 2.5)
+        const inner = 1 - clamp(k * 5)
         const stripO = clamp(k * 2 - 1)
         const zs = Math.min(R1.w / R0.w, R1.h / R0.h)
         const scale = mix(1, zs, k)
@@ -704,8 +710,8 @@ function CloudWhat({ A, P }) {
   const tagsGone = P ? A.p('onpremises', 0.4) : 0
   // ---- b2: somebody else's server, then everything folds into a band and the five tiles appear ----
   const pop = A.p('somebody', 0.45, P ? 0.3 : 0, backOut)
-  const col = A.p('somebody', 0.8, P ? 0 : 0.9, easeInOut)
-  const panelO = 1 - clamp(col * 1.6)
+  const col = A.p('somebody', 0.8, P ? 0 : 1.1, easeInOut)
+  const panelO = 1 - clamp(col * 4)
   const bandO = clamp(col * 1.6 - 0.6)
   const nist = A.p('nist', 0.45, 0, backOut)
   const st = tileState(A)
@@ -747,7 +753,12 @@ function CloudWhat({ A, P }) {
       {panelO > 0.001 && dcO > 0.001 && (
         <g opacity={panelO * dcO} transform={col > 0 ? toBand(D, L.band.cloud) : undefined} data-obj="data center">
           <rect x={D.x} y={D.y} width={D.w} height={D.h} rx="14" fill={tint('var(--accent-blue)', 8)} stroke="var(--text-primary)" strokeWidth="3" />
-          <Txt x={L.dcTitle[0]} y={L.dcTitle[1]} s={P ? 20 : 22} w={900} anchor="start" o={prov}>Cloud provider</Txt>
+          {P
+            ? <Txt x={L.dcTitle[0]} y={L.dcTitle[1]} s={20} w={900} anchor="start" fill={prov > 0 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={clamp(dcO * 2 - 0.5)}>{prov > 0 ? typed("Cloud provider's data center", mix(12 / 28, 1, prov)) : 'Data center'}</Txt>
+            : <>
+                <Txt x={L.dcTitle[0]} y={L.dcTitle[1]} s={22} w={900} anchor="start" fill="var(--text-secondary)" o={clamp(dcO * 2 - 0.5)}>Data center</Txt>
+                <Txt x={D.x + D.w / 2} y={86} s={24} w={900} o={prov}>Cloud provider</Txt>
+              </>}
           {L.racks.map(([x, y], i) => <RackCol key={i} x={x} y={y} w={L.rackW} h={L.rackH} t={t} reduced={A.reduced} o={clamp(dcO * 2 - 0.4 - i * 0.15)} />)}
           {fence > 0.001 && <rect x={L.fence.x} y={L.fence.y} width={L.fence.w} height={L.fence.h} rx="10" fill="none" stroke="var(--warning)" strokeWidth="3" strokeDasharray={fence < 1 ? `${fenceLen * fence} ${fenceLen}` : '9 6'} />}
           <Pop x={L.book[0]} y={L.book[1]} p={book}><Device type="server" x={L.book[0]} y={L.book[1]} s={L.bookS} t={t} reduced={A.reduced} /></Pop>
@@ -757,8 +768,8 @@ function CloudWhat({ A, P }) {
         </g>
       )}
       {/* the cloud: a big "?" cloud, then it slides aside and becomes the provider's badge */}
-      {(panelO > 0.001 || col <= 0) && (
-        <g opacity={panelO} data-obj="cloud">
+      {panelO > 0.001 && (
+        <g opacity={panelO} transform={col > 0 ? toBand(D, L.band.cloud) : undefined} data-obj="cloud">
           <g transform={`translate(${cPos[0]} ${cPos[1]}) scale(${cS})`}><DevShape type="cloud" stroke={rent > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} /></g>
           <Qmark x={cPos[0]} y={cPos[1] - 4} s={P ? 1.5 : 1.8} o={1 - A.p('buying', 0.4)} />
         </g>
@@ -768,7 +779,7 @@ function CloudWhat({ A, P }) {
         const pin = buzzIn(i)
         if (pin <= 0.001 || buzzOut >= 1) return null
         const dir = x < (P ? 270 : 480) ? -1 : x > (P ? 270 : 480) ? 1 : 0
-        return <Pop key={w} x={x} y={y} p={pin}><g opacity={1 - buzzOut} transform={`translate(${dir * 160 * buzzOut} ${(dir === 0 ? 120 : -20) * buzzOut})`}><Pill x={x} y={y} text={w} s={P ? 19 : 21} c="var(--text-secondary)" /></g></Pop>
+        return <Pop key={w} x={x} y={y} p={pin}><g opacity={(1 - buzzOut) ** 2} transform={`translate(${dir * 80 * buzzOut} ${(dir === 0 ? 60 : -12) * buzzOut})`}><Pill x={x} y={y} text={w} s={P ? 19 : 21} c="var(--text-secondary)" /></g></Pop>
       })}
       {/* b0 tags under the data center (phone: cleared at the start of b1 to make room for b1's tags) */}
       {panelO > 0.001 && (
@@ -789,7 +800,7 @@ function CloudWhat({ A, P }) {
             ? ['Somebody', "else's server?"].map((l, i) => <Txt key={l} x={270} y={L.band.midLbl[1] - 22 + i * 22} s={19} w={800} o={pop}>{l}</Txt>)
             : <>
                 {['Somebody', "else's server?"].map((l, i) => <Txt key={l} x={L.qLbl[i][0]} y={L.qLbl[i][1]} s={19} w={800} o={Math.min(1, pop) * (1 - clamp(col * 2))}>{l}</Txt>)}
-                <Txt x={L.band.midLbl[0]} y={L.band.midLbl[1]} s={19} w={800} o={bandO}>Somebody else's server?</Txt>
+                <Txt x={L.band.midLbl[0]} y={L.band.midLbl[1]} s={19} w={800} o={bandO}>{"Somebody else's server?"}</Txt>
               </>}
         </g>
       )}
@@ -827,13 +838,14 @@ function SharedResp({ A, P }) {
   // ---- b0 ----
   const k = A.p('holding', 0.8, 0, easeInOut)
   const fac = A.p('factory', 0.5, 0, backOut)
-  const gen = A.p('generator', 0.45, 0, backOut)
+  const gen = A.p(P ? 'factory' : 'generator', 0.45, 0, backOut) // phone has no factory art, so its generator arrives on «factory»
   const tag = A.p('bought', 0.5, 0, backOut), wr = A.p('fixed', 0.5, 0, backOut)
   const grid = A.p('grid', 0.7, 0, easeInOut)
   const flash = A.p('busiest', 0.3) * (1 - A.p('grid', 0.4))
   const fam = bump(A.since('familiar'), 0.7)
   const meter = A.p('pays', 0.45, 0, backOut)
-  const meterAng = -120 + 60 * Math.sin(Math.max(0, A.since('pays')) * 2)
+  const mts = A.since('pays')
+  const meterAng = -120 + 60 * Math.sin(clamp(mts, 0, 3) * 2)
   const hdrL = A.p('generator', 0.4), hdrR = A.p('onprem', 0.4)
   const pulse5 = bump(A.since('measured'), 1.0)
   // ---- b1 ----
@@ -851,11 +863,11 @@ function SharedResp({ A, P }) {
   const doorTxt = A.p('remotelogin', 0.4, 0.2)
   const xo = A.p('remotelogin', 0.35, 0.7, backOut)
   const ls = A.since('line')
-  const amp = P ? 12 : 24
+  const amp = P ? 12 : 18
   const lineOff = !A.reduced && ls >= 0 && ls <= 2.4 ? -amp * Math.sin((2 * Math.PI * ls) / 2.4) : 0
   const linePulse = bump(ls, 2.4)
 
-  const B = P ? { x: 40, y: 130, w: 460, h: 152, div: 206 } : { x: 140, y: 150, w: 680, h: 250, div: 275 }
+  const B = P ? { x: 40, y: 160, w: 460, h: 152, div: 236 } : { x: 140, y: 150, w: 680, h: 250, div: 275 }
   const div = B.div + lineOff
   const barLen = 2 * (B.w + B.h)
 
@@ -877,7 +889,7 @@ function SharedResp({ A, P }) {
           {gen > 0.001 && (
             <g opacity={Math.min(1, gen) * (1 - grid)}>
               {!P && <line x1={200} y1={307} x2={222} y2={307} stroke="var(--text-secondary)" strokeWidth="3" />}
-              <Pop x={G.gen[0]} y={G.gen[1]} p={gen}><Generator x={G.gen[0]} y={G.gen[1]} /></Pop>
+              <Pop x={G.gen[0]} y={G.gen[1]} p={gen}><g transform={P ? `translate(${G.gen[0]} ${G.gen[1]}) scale(1.3) translate(${-G.gen[0]} ${-G.gen[1]})` : undefined}><Generator x={G.gen[0]} y={G.gen[1]} /></g></Pop>
               <PriceTag x={G.tag[0]} y={G.tag[1]} o={tag} s={popScale(tag)} />
               <Wrench x={G.wr[0]} y={G.wr[1]} o={wr} s={popScale(wr)} />
             </g>
@@ -959,20 +971,20 @@ function SharedResp({ A, P }) {
       {/* ---- b2: the shared responsibility bar ---- */}
       {bar > 0.001 && (
         <g data-obj="shared responsibility">
-          <Txt x={P ? 270 : 480} y={P ? 108 : 122} s={P ? 24 : 28} w={900} o={title}>Shared responsibility</Txt>
+          <Txt x={P ? 270 : 480} y={P ? 132 : 122} s={P ? 24 : 28} w={900} o={title}>Shared responsibility</Txt>
           {you > 0.001 && <rect x={B.x} y={B.y} width={B.w} height={div - B.y} rx="0" fill={tint('var(--accent-blue)', 16)} opacity={you} />}
           {prov > 0.001 && <rect x={B.x} y={div} width={B.w} height={B.y + B.h - div} fill={tint('var(--text-secondary)', 14)} opacity={prov} />}
           <rect x={B.x} y={B.y} width={B.w} height={B.h} rx="14" fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeDasharray={bar < 1 ? `${barLen * bar} ${barLen}` : undefined} />
           {bar > 0.6 && <line x1={B.x} y1={div} x2={mix(B.x, B.x + B.w, clamp((bar - 0.6) / 0.4))} y2={div} stroke="var(--warning)" strokeWidth={4 + 3 * linePulse} strokeLinecap="round" data-obj="responsibility line" />}
           {/* the "You" band (top) */}
           {P
-            ? ['You: what you build', 'and configure'].map((l, i) => <Txt key={l} x={60} y={162 + i * 26} s={20} w={i === 0 ? 900 : 800} anchor="start" o={you}>{l}</Txt>)
+            ? ['You: what you build', 'and configure'].map((l, i) => <Txt key={l} x={60} y={190 + i * 25} s={20} w={i === 0 ? 900 : 800} anchor="start" o={you}>{l}</Txt>)
             : <Txt x={160} y={186} s={22} w={900} anchor="start" o={you}>You: what you build and configure</Txt>}
           {/* the provider band (bottom), its examples typed on their words */}
           {P
             ? <>
-                <Txt x={60} y={238} s={20} w={900} anchor="start" o={prov}>{`Provider:${ex[0] > 0 ? ' ' + typed('buildings,', ex[0]) : ''}`}</Txt>
-                <Txt x={60} y={264} s={20} w={800} anchor="start" o={Math.min(1, ex[1] * 3)}>{`${typed('hardware,', ex[1])}${ex[2] > 0 ? ' ' + typed('their software', ex[2]) : ''}`}</Txt>
+                <Txt x={60} y={268} s={20} w={900} anchor="start" o={prov}>{`Provider:${ex[0] > 0 ? ' ' + typed('buildings,', ex[0]) : ''}`}</Txt>
+                <Txt x={60} y={294} s={20} w={800} anchor="start" o={Math.min(1, ex[1] * 3)}>{`${typed('hardware,', ex[1])}${ex[2] > 0 ? ' ' + typed('their software', ex[2]) : ''}`}</Txt>
               </>
             : <>
                 <Txt x={160} y={320} s={22} w={900} anchor="start" o={prov}>Provider</Txt>
@@ -981,18 +993,20 @@ function SharedResp({ A, P }) {
           {/* the two examples: a power failure (provider's), an open remote-login port (yours: a real misconfiguration) */}
           {bolt > 0.001 && (
             <g opacity={Math.min(1, bolt)} transform={`translate(0 ${-30 * (1 - Math.min(1, bolt))})`} data-obj="power failure">
-              <Bolt x={P ? 66 : 640} y={P ? 330 : 356} s={1.2} />
-              <Txt x={P ? 92 : 664} y={P ? 337 : 363} s={19} w={800} anchor="start">{P ? "Power fails: provider's job" : 'power fails'}</Txt>
+              {P && <rect x={40} y={350} width={460} height={64} rx="12" fill={tint('var(--text-secondary)', 10)} stroke="var(--text-secondary)" strokeWidth="2" />}
+              <Bolt x={P ? 72 : 640} y={P ? 382 : 356} s={1.2} />
+              <Txt x={P ? 100 : 664} y={P ? 389 : 363} s={P ? 20 : 19} w={800} anchor="start">{P ? "Power fails: provider's job" : 'power fails'}</Txt>
             </g>
           )}
           {door > 0.001 && (
             <g data-obj="open remote-login port">
-              <g transform={`translate(0 ${-30 * (1 - Math.min(1, door))})`}><OpenDoor x={P ? 66 : 178} y={P ? 410 : 226} s={P ? 1 : 0.9} o={door} /></g>
+              {P && <rect x={40} y={430} width={460} height={78} rx="12" fill={tint('var(--accent-blue)', 12)} stroke="var(--accent-blue)" strokeWidth="2" opacity={Math.min(1, door)} />}
+              <g transform={`translate(0 ${-30 * (1 - Math.min(1, door))})`}><OpenDoor x={P ? 72 : 178} y={P ? 469 : 226} s={P ? 1 : 0.9} o={door} /></g>
               {P
-                ? ['Remote-login port open', 'to everyone: yours'].map((l, i) => <Txt key={l} x={92} y={402 + i * 24} s={19} w={800} anchor="start" o={doorTxt}>{l}</Txt>)
+                ? ['Remote-login port open', 'to everyone: yours'].map((l, i) => <Txt key={l} x={100} y={463 + i * 25} s={20} w={800} anchor="start" o={doorTxt}>{l}</Txt>)
                 : <Txt x={204} y={233} s={20} w={800} anchor="start" o={doorTxt}>Remote-login port open to everyone</Txt>}
-              <XBadge x={P ? 352 : 594} y={P ? 410 : 226} o={Math.min(1, xo)} s={popScale(xo)} />
-              <Burst x={P ? 352 : 594} y={P ? 410 : 226} s={A.since('remotelogin') - 0.7} r={20} color="var(--error)" reduced={A.reduced} />
+              <XBadge x={P ? 448 : 612} y={P ? 469 : 226} o={Math.min(1, xo)} s={popScale(xo)} />
+              <Burst x={P ? 448 : 612} y={P ? 469 : 226} s={A.since('remotelogin') - 0.7} r={20} color="var(--error)" reduced={A.reduced} />
             </g>
           )}
         </g>
