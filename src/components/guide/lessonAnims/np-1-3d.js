@@ -663,7 +663,7 @@ function VpnDx({ A, P, scene }) {
       tun: [[176, 110], [300, 150], [vg[0] + 21, vg[1] - 34]],
       dx: [[150, 124], [150, 236], [150, 276], [vg[0] - 14, vg[1] - 30]],
       box: [100, 256, 120, 44], rec: S.clinic.records, r1: S.clinic.r1,
-      q: [202, 282], qStop: [110, 212], dbChk: [470, 378],
+      q: [202, 282], qStop: [172, 266], dbChk: [470, 378],
       vMeter: [288, 252], dMeter: [96, 204], lock: [150, 196],
     }
     : {
@@ -673,7 +673,7 @@ function VpnDx({ A, P, scene }) {
       q: [640, 178], qStop: [478, 392], dbChk: [736, 340],
       vMeter: [340, 300], dMeter: [420, 492], lock: [176, 392],
     }
-  const R = P ? { x: 312, r: [176, 200, 226, 252, 276, 300] } : { x: 34, r: [50, 78, 106, 130] }
+  const R = P ? { x: 312, r: [172, 196, 220, 244, 268, 292] } : { x: 34, r: [50, 78, 106, 130] }
   // ----- the two paths -----
   const vgwO = A.p('gateway', 0.4)
   const tunP = b === 1 ? A.p('between', 1.4, 0, easeInOut) : b > 1 ? 1 : 0
@@ -852,7 +852,7 @@ function VpnDx({ A, P, scene }) {
       <g>
         {/* right part */}
         <T19 x={R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
-        {b === 1 && <Pill x={340} y={204} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
+        {b === 1 && <Pill x={340} y={R.r[1] + 2} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
         {b === 1 && <g opacity={tagsO('clienttosite')}><Icon kind="laptop" x={326} y={234} /><T19 x={344} y={240}>client-to-site (3.5)</T19></g>}
         {rtO > 0.001 && (
           <g opacity={rtO}>
@@ -862,14 +862,14 @@ function VpnDx({ A, P, scene }) {
             <T19 x={326} y={268} w={700}>{rtGo}</T19>
           </g>
         )}
-        {b === 3 && <T19 x={300} y={300} o={tagsO('dedicated')}>dedicated circuit (next)</T19>}
+        {b === 3 && <T19 x={300} y={R.r[5]} o={tagsO('dedicated')}>dedicated circuit (next)</T19>}
         {b >= 4 && <T19 x={R.x} y={R.r[1]} o={dxLblO}>Direct Connect (AWS)</T19>}
         {b === 4 && (
           <g>
             <T19 x={R.x} y={R.r[2]} w={700} fill="var(--text-secondary)" o={tagsO('expressroute')}>Azure: ExpressRoute</T19>
             <T19 x={R.x} y={R.r[3]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Google:</T19>
             <T19 x={R.x} y={R.r[4]} w={700} fill="var(--text-secondary)" o={tagsO('interconnect')}>Cloud Interconnect</T19>
-            <T19 x={R.x} y={R.r[5]} w={700} o={tagsO('carrier')}>or a shared data center</T19>
+            <T19 x={R.x} y={R.r[5]} w={700} o={tagsO('carrier')}>or shared data center</T19>
           </g>
         )}
         {b === 5 && (
@@ -879,7 +879,7 @@ function VpnDx({ A, P, scene }) {
             <T19 x={R.x} y={R.r[4]} o={tagsO('costs')}>$$$</T19>
             <Icon kind="cal" x={380} y={R.r[4] - 6} o={tagsO('weeks')} />
             <T19 x={396} y={R.r[4]} o={tagsO('weeks')}>Weeks</T19>
-            <Pill x={R.x} y={298} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
+            <Pill x={R.x} y={R.r[5]} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
           </g>
         )}
         {b === 6 && (
@@ -975,7 +975,7 @@ function VpnDx({ A, P, scene }) {
             <T19 x={34} y={R.r[3]} o={tagsO('costs')}>$$$</T19>
             <Icon kind="cal" x={96} y={R.r[3] - 6} o={tagsO('weeks')} />
             <T19 x={112} y={R.r[3]} o={tagsO('weeks')}>Weeks</T19>
-            <Pill x={30} y={494} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
+            <Pill x={186} y={R.r[3]} anchor="start" text="not by default" s={sz} c="var(--warning)" fill={tint('var(--warning)', 18)} o={tagsO('enc5')} />
           </g>
         )}
         {b === 6 && (
@@ -998,11 +998,11 @@ function VpnDx({ A, P, scene }) {
         {rtO > 0.001 && (
           <g opacity={rtO}>
             {labAcl > 0 && <rect x={28} y={174} width="164" height="52" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" opacity={labAcl} />}
-            <g opacity={1 - labAcl}>
+            <g opacity={clamp(1 - 2 * labAcl)}>
               <T19 x={34} y={192}>{'R1: ' + r1Net}</T19>
               <T19 x={34} y={216} w={700}>{r1Go}</T19>
             </g>
-            <g opacity={labAcl}>
+            <g opacity={clamp(2 * labAcl - 1)}>
               <T19 x={38} y={194}>Lab:</T19>
               <T19 x={38} y={217}>access list 150</T19>
             </g>
