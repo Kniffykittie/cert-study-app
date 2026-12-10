@@ -173,7 +173,9 @@ const MARKS = {
  "ids-ips-2": {
   "cues": {
    "mt2_1": "copy",
-   "mt2_2": "switch"
+   "mt2_2": "switch",
+   "mx2_1": "mirroring",
+   "mx2_2": "tap"
   },
   "marks": [
    {
@@ -189,7 +191,8 @@ const MARKS = {
      "w": 154,
      "h": 22
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mx2_2"
    },
    {
     "cue": "mt2_2",
@@ -203,6 +206,32 @@ const MARKS = {
      "y": 320,
      "w": 61,
      "h": 21
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_1",
+    "kind": "note",
+    "text": "Port mirroring: the switch sends a copy",
+    "x": 740,
+    "y": 330,
+    "p": {
+     "x": 390,
+     "y": 240,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_2",
+    "kind": "note",
+    "text": "Tap: a small box on the cable that copies",
+    "x": 740,
+    "y": 362,
+    "p": {
+     "x": 390,
+     "y": 272,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -271,7 +300,8 @@ const MARKS = {
  "proxy-3": {
   "cues": {
    "mk3_3": "nothing",
-   "mk3_4": "computer"
+   "mk3_4": "computer",
+   "mx3_1": "firewall"
   },
   "marks": [
    {
@@ -301,6 +331,19 @@ const MARKS = {
      "y": 130,
      "w": 48,
      "h": 73
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx3_1",
+    "kind": "note",
+    "text": "Usually on the firewall or gateway",
+    "x": 222,
+    "y": 300,
+    "p": {
+     "x": 204,
+     "y": 304,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -402,7 +445,8 @@ const MARKS = {
   "cues": {
    "mk2_1": "fibre",
    "mk2_2": "ethernet",
-   "mk2_4": "folders"
+   "mk2_4": "folders",
+   "mx2_1": "switches"
   },
   "marks": [
    {
@@ -418,7 +462,8 @@ const MARKS = {
      "w": 206,
      "h": 21
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mk2_4"
    },
    {
     "cue": "mk2_2",
@@ -447,6 +492,21 @@ const MARKS = {
      "y": 219,
      "w": 40,
      "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_1",
+    "kind": "circle",
+    "x": 682,
+    "y": 286,
+    "w": 76,
+    "h": 28,
+    "p": {
+     "x": 242,
+     "y": 496,
+     "w": 76,
+     "h": 28
     },
     "delay": 0.1
    }
@@ -732,7 +792,9 @@ const MARKS = {
  },
  "proxy-2": {
   "cues": {
-   "mt2_1": "balancer"
+   "mt2_1": "balancer",
+   "mx2_1": "balancer",
+   "mx2_2": "reverse#2"
   },
   "marks": [
    {
@@ -746,6 +808,36 @@ const MARKS = {
      "x": 166,
      "y": 529,
      "w": 168,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_1",
+    "kind": "underline",
+    "x": 331,
+    "y": 467,
+    "w": 178,
+    "h": 24,
+    "p": {
+     "x": 166,
+     "y": 529,
+     "w": 168,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_2",
+    "kind": "circle",
+    "x": 351,
+    "y": 441,
+    "w": 138,
+    "h": 24,
+    "p": {
+     "x": 185,
+     "y": 503,
+     "w": 130,
      "h": 22
     },
     "delay": 0.1
@@ -815,6 +907,50 @@ const MARKS = {
      "y": 324,
      "w": 129,
      "h": 22
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "roadmap-1": {
+  "cues": {
+   "mx1_1": "ttl"
+  },
+  "marks": [
+   {
+    "cue": "mx1_1",
+    "kind": "circle",
+    "x": 781,
+    "y": 394,
+    "w": 92,
+    "h": 24,
+    "p": {
+     "x": 392,
+     "y": 554,
+     "w": 88,
+     "h": 21
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "firewall-6": {
+  "cues": {
+   "mx6_1": "front"
+  },
+  "marks": [
+   {
+    "cue": "mx6_1",
+    "kind": "circle",
+    "x": 361,
+    "y": 461,
+    "w": 99,
+    "h": 21,
+    "p": {
+     "x": 381,
+     "y": 307,
+     "w": 98,
+     "h": 21
     },
     "delay": 0.1
    }

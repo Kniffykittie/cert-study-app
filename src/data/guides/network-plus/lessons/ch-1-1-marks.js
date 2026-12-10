@@ -134,7 +134,8 @@ const MARKS = {
   "cues": {
    "mk2_1": "counts",
    "mk2_3": "byte",
-   "mk2_4": "six"
+   "mk2_4": "six",
+   "mx2_1": "nine"
   },
   "marks": [
    {
@@ -145,7 +146,8 @@ const MARKS = {
     "w": 460,
     "h": 25,
     "p": null,
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mk2_4"
    },
    {
     "cue": "mk2_3",
@@ -174,6 +176,19 @@ const MARKS = {
      "y": 316,
      "w": 429,
      "h": 29
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_1",
+    "kind": "note",
+    "text": "0 1 2 3 4 5 6 7 8 9 A B C D E F",
+    "x": 480,
+    "y": 496,
+    "p": {
+     "x": 270,
+     "y": 512,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -296,7 +311,8 @@ const MARKS = {
  "arp-6": {
   "cues": {
    "mk6_2": "local",
-   "mw6_1": "network#2"
+   "mw6_1": "network#2",
+   "mx6_1": "routers"
   },
   "marks": [
    {
@@ -323,6 +339,21 @@ const MARKS = {
      "x": 99,
      "y": 515,
      "w": 122,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx6_1",
+    "kind": "circle",
+    "x": 289,
+    "y": 451,
+    "w": 383,
+    "h": 24,
+    "p": {
+     "x": 88,
+     "y": 615,
+     "w": 364,
      "h": 22
     },
     "delay": 0.1
@@ -742,6 +773,138 @@ const MARKS = {
      "x": 270,
      "y": 62,
      "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "map-1": {
+  "cues": {
+   "mx1_1": "ticket"
+  },
+  "marks": [
+   {
+    "cue": "mx1_1",
+    "kind": "circle",
+    "x": 64,
+    "y": 389,
+    "w": 233,
+    "h": 24,
+    "p": {
+     "x": 52,
+     "y": 373,
+     "w": 222,
+     "h": 22
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "map-2": {
+  "cues": {
+   "mx2_1": "built",
+   "mx2_2": "back"
+  },
+  "marks": [
+   {
+    "cue": "mx2_1",
+    "kind": "note",
+    "text": "Everything after this builds on it",
+    "x": 480,
+    "y": 478,
+    "p": {
+     "x": 270,
+     "y": 604,
+     "s": 19
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_2",
+    "kind": "note",
+    "text": "Every idea comes back more than once",
+    "x": 480,
+    "y": 508,
+    "p": {
+     "x": 270,
+     "y": 634,
+     "s": 19
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "domains-4": {
+  "cues": {
+   "mx4_1": "port",
+   "mx4_2": "interface"
+  },
+  "marks": [
+   {
+    "cue": "mx4_1",
+    "kind": "circle",
+    "x": 336,
+    "y": 189,
+    "w": 280,
+    "h": 24,
+    "p": {
+     "x": 136,
+     "y": 265,
+     "w": 267,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx4_2",
+    "kind": "circle",
+    "x": 336,
+    "y": 251,
+    "w": 314,
+    "h": 24,
+    "p": {
+     "x": 136,
+     "y": 321,
+     "w": 299,
+     "h": 22
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "arp-0": {
+  "cues": {
+   "mx0_1": "mac",
+   "mx0_2": "factory"
+  },
+  "marks": [
+   {
+    "cue": "mx0_1",
+    "kind": "circle",
+    "x": 210,
+    "y": 131,
+    "w": 147,
+    "h": 26,
+    "p": {
+     "x": 60,
+     "y": 162,
+     "w": 135,
+     "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx0_2",
+    "kind": "circle",
+    "x": 210,
+    "y": 163,
+    "w": 225,
+    "h": 26,
+    "p": {
+     "x": 60,
+     "y": 196,
+     "w": 205,
+     "h": 23
     },
     "delay": 0.1
    }

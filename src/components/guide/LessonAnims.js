@@ -87,7 +87,8 @@ export function makeA({ cues, b, t, reduced }) {
     if (reduced) return 1
     return ease(clamp(s / dur))
   }
-  return { b, t, since, p, on: (key, d = 0) => since(key) >= d, reduced }
+  // has(key): the scene defines this cue (for optional cues a shared component can use when a scene provides them)
+  return { b, t, since, p, on: (key, d = 0) => since(key) >= d, has: key => !!cues[key], reduced }
 }
 
 // Subtitles show one short phrase at a time (never the whole paragraph). Sentences longer than `max` words are cut into
@@ -1264,7 +1265,8 @@ function RecapMontage({ A, P }) {
     const rh = P ? 21 : 26, g = P ? 3 : 4, w = P ? 200 : 214
     const top = cy - (7 * (rh + g) - g) / 2
     return [1, 2, 3, 4, 5, 6, 7].map((n, i) => {
-      const q = A.p('r1', 0.3, 0.25 + i * 0.09)
+      // rows land on their spoken names when the scene cues them (l1…l7); otherwise they build together on r1
+      const q = A.has('l1') ? A.p(`l${n}`, 0.3) : A.p('r1', 0.3, 0.25 + i * 0.09)
       const y = top + (7 - n) * (rh + g)
       return (
         <g key={n} opacity={q} transform={`translate(${-14 * (1 - q)} 0)`}>

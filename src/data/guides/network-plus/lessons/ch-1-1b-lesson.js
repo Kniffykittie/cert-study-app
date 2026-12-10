@@ -611,7 +611,7 @@ const LESSON_1_1B = {
       beats: [
         {
           say: 'Let\'s lock it in. Seven layers, numbered from the bottom up: physical, data link, network, transport, session, presentation, application.',
-          cues: { r1: 'seven' },
+          cues: { r1: 'seven', l1: 'physical', l2: 'data', l3: 'network', l4: 'transport', l5: 'session', l6: 'presentation', l7: 'application' },
           sfx: [['pop', 'r1']],
         },
         {

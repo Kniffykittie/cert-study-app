@@ -70,7 +70,9 @@ const MARKS = {
  },
  "layer3-5": {
   "cues": {
-   "mk5_1": "matches#2"
+   "mk5_1": "matches#2",
+   "mx5_1": "default#2",
+   "mx5_2": "wins"
   },
   "marks": [
    {
@@ -87,6 +89,34 @@ const MARKS = {
      "h": 22
     },
     "delay": 0.1
+   },
+   {
+    "cue": "mx5_1",
+    "kind": "circle",
+    "x": 578,
+    "y": 143,
+    "w": 121,
+    "h": 22,
+    "p": {
+     "x": 48,
+     "y": 117,
+     "w": 121,
+     "h": 22
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx5_2",
+    "kind": "note",
+    "text": "Most specific match wins",
+    "x": 610,
+    "y": 500,
+    "p": {
+     "x": 270,
+     "y": 640,
+     "s": 19
+    },
+    "delay": 0.1
    }
   ]
  },
@@ -94,7 +124,9 @@ const MARKS = {
   "cues": {
    "mk3_1": "sixtyone",
    "mu3_2": "private",
-   "mu3_3": "nat"
+   "mu3_3": "nat",
+   "mx3_1": "destination",
+   "mx3_2": "source"
   },
   "marks": [
    {
@@ -124,7 +156,8 @@ const MARKS = {
      "w": 23,
      "h": 23
     },
-    "delay": 0.1
+    "delay": 0.1,
+    "out": "mu3_2"
    },
    {
     "cue": "mu3_2",
@@ -134,6 +167,32 @@ const MARKS = {
     "w": 156,
     "h": 24,
     "p": null,
+    "delay": 0.1
+   },
+   {
+    "cue": "mx3_1",
+    "kind": "circle",
+    "x": 662,
+    "y": 362,
+    "w": 144,
+    "h": 24,
+    "p": null,
+    "delay": 0.1,
+    "out": "mu3_3"
+   },
+   {
+    "cue": "mx3_2",
+    "kind": "circle",
+    "x": 662,
+    "y": 312,
+    "w": 180,
+    "h": 24,
+    "p": {
+     "x": 244,
+     "y": 371,
+     "w": 171,
+     "h": 23
+    },
     "delay": 0.1
    }
   ]
@@ -830,7 +889,8 @@ const MARKS = {
  },
  "upper-0": {
   "cues": {
-   "mt0_1": "protocols"
+   "mt0_1": "protocols",
+   "mx0_1": "exam"
   },
   "marks": [
    {
@@ -845,6 +905,19 @@ const MARKS = {
      "y": 35,
      "w": 103,
      "h": 21
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx0_1",
+    "kind": "note",
+    "text": "Exam: name the layer for each job",
+    "x": 640,
+    "y": 470,
+    "p": {
+     "x": 270,
+     "y": 620,
+     "s": 19
     },
     "delay": 0.1
    }
@@ -972,7 +1045,7 @@ const MARKS = {
  "layer3-7": {
   "cues": {
    "mu7_1": "exceeded",
-   "mu7_2": "forever",
+   "mu7_2": "zero",
    "mw7_1": "every"
   },
   "marks": [
@@ -1147,7 +1220,9 @@ const MARKS = {
  },
  "final-2": {
   "cues": {
-   "mu2_1": "ports"
+   "mu2_1": "ports",
+   "mx2_1": "ports",
+   "mx2_2": "hardest"
   },
   "marks": [
    {
@@ -1163,6 +1238,31 @@ const MARKS = {
      "w": 43,
      "h": 25
     },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_1",
+    "kind": "circle",
+    "x": 651,
+    "y": 314,
+    "w": 42,
+    "h": 24,
+    "p": {
+     "x": 36,
+     "y": 597,
+     "w": 43,
+     "h": 25
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx2_2",
+    "kind": "circle",
+    "x": 663,
+    "y": 363,
+    "w": 234,
+    "h": 57,
+    "p": null,
     "delay": 0.1
    }
   ]
@@ -1223,6 +1323,82 @@ const MARKS = {
      "y": 600,
      "s": 19,
      "text": "Today: one request,\ndown the stack and back up"
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "map2-1": {
+  "cues": {
+   "mx1_1": "tcpip"
+  },
+  "marks": [
+   {
+    "cue": "mx1_1",
+    "kind": "circle",
+    "x": 516,
+    "y": 389,
+    "w": 278,
+    "h": 24,
+    "p": {
+     "x": 52,
+     "y": 373,
+     "w": 264,
+     "h": 22
+    },
+    "delay": 0.1
+   }
+  ]
+ },
+ "hop-3": {
+  "cues": {
+   "mx3_1": "same",
+   "mx3_2": "one",
+   "mx3_3": "two"
+  },
+  "marks": [
+   {
+    "cue": "mx3_1",
+    "kind": "circle",
+    "x": 633,
+    "y": 456,
+    "w": 14,
+    "h": 27,
+    "p": {
+     "x": 353,
+     "y": 605,
+     "w": 14,
+     "h": 26
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx3_2",
+    "kind": "circle",
+    "x": 430,
+    "y": 404,
+    "w": 72,
+    "h": 25,
+    "p": {
+     "x": 220,
+     "y": 556,
+     "w": 64,
+     "h": 23
+    },
+    "delay": 0.1
+   },
+   {
+    "cue": "mx3_3",
+    "kind": "circle",
+    "x": 690,
+    "y": 404,
+    "w": 69,
+    "h": 25,
+    "p": {
+     "x": 380,
+     "y": 556,
+     "w": 62,
+     "h": 23
     },
     "delay": 0.1
    }
