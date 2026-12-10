@@ -36,7 +36,7 @@ const LESSONS = {
   'network-plus': {
     '1.1': [{ ...withMarks(LESSON_NP_1_1, MARKS_NP_1_1), audio: AUDIO_NP_1_1 }, { ...withMarks(LESSON_NP_1_1B, MARKS_NP_1_1B), audio: AUDIO_NP_1_1B }],
     '1.2': { ...withMarks(LESSON_NP_1_2, MARKS_NP_1_2), audio: AUDIO_NP_1_2 },
-    '1.3': { ...LESSON_NP_1_3 },
+    '1.3': { ...LESSON_NP_1_3, draft: true },
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
@@ -46,9 +46,15 @@ export function lessonIndex() {
   return Object.entries(LESSONS).flatMap(([cert, chs]) => Object.entries(chs).map(([chapter, v]) => ({ cert, chapter, parts: Array.isArray(v) ? v.length : 1 })))
 }
 
+// A lesson marked `draft: true` is still being built: hidden from learners unless the build sets
+// NEXT_PUBLIC_DRAFT_LESSONS=1 (scripts/lesson-qa/run.sh does, so drafts can be captured and checked before they ship).
+// Remove `draft` when the video passes its checks and the panel.
+const SHOW_DRAFTS = process.env.NEXT_PUBLIC_DRAFT_LESSONS === '1'
+
 export function getLessonParts(cert, chapterId) {
   const entry = LESSONS[cert]?.[chapterId]
   if (!entry) return []
+  if ((Array.isArray(entry) ? entry[0] : entry).draft && !SHOW_DRAFTS) return []
   return Array.isArray(entry) ? entry : [entry]
 }
 

@@ -25,7 +25,7 @@ npx eslint src/components/guide/LessonAnims.js src/components/guide/lessonAnims 
 $NODE $QA/prep.mjs "$CERT" "$CH" "$PART" "$OUT" || exit 1
 URL=$(node -e "console.log(require('$OUT/meta.json').url)")
 pgrep -f "lesson-qa/browser/mock.js" >/dev/null || (nohup node $QA/browser/mock.js > "$OUT/mock.log" 2>&1 &)
-ENVV="NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon-key"
+ENVV="NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon-key NEXT_PUBLIC_DRAFT_LESSONS=1"
 if [[ $BUILD == 1 ]]; then
   echo "== build"; pkill -f next-server; sleep 1
   env $ENVV npx next build > "$OUT/build.log" 2>&1 || { tail -30 "$OUT/build.log"; echo "build failed"; exit 1; }
