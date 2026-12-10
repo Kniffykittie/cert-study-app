@@ -864,8 +864,8 @@ function VpnDx({ A, P, scene }) {
   // a strip over the VPC's lower part on phones. Row labels are shared, so matching rows line up -----
   const dxCardO = (b === 3 ? A.p('dedicated', 0.5) : b > 3 ? 1 : 0) * cardsO
   const FC = P
-    ? { vpn: [124, 172], dx: [302, 212], y: 452, h: 194, vpnH: 194, dxY: 452, dxH: 194, title: 476, dxTitle: 476, sub: [500, 522], rows: [552, 580, 608, 636], dxRows: [552, 580, 608, 636], lx: 28 }
-    : { vpn: [490, 426], dx: [490, 426], y: 80, vpnH: 148, dxY: 244, dxH: 172, title: 106, dxTitle: 270, sub: [294], rows: [138, 164, 190, 216], dxRows: [324, 350, 376, 402], lx: 506, vx: 616 }
+    ? { vpn: [130, 168], dx: [304, 210], y: 452, vpnH: 194, dxY: 452, dxH: 194, title: 476, dxTitle: 476, sub: [500, 522], rows: [552, 580, 608, 636], dxRows: [552, 580, 608, 636], lx: 26 }
+    : { vpn: [490, 426], dx: [490, 426], y: 104, vpnH: 146, dxY: 262, dxH: 170, title: 130, dxTitle: 288, sub: [312], rows: [160, 186, 212, 238], dxRows: [340, 366, 392, 418], lx: 506, vx: 616 }
   const ROWS = ['Setup', 'Cost', 'Speed', 'Encrypted']
   const memo = A.p('memorize', 0.4)
   const vpnVals = [
@@ -944,8 +944,8 @@ function VpnDx({ A, P, scene }) {
   const sz = 19
   const brk = b === 6 && (
     <g>
-      <T19 x={P ? 36 : 226} y={P ? 392 : 372} o={tagsO('breaks')}>Where it breaks:</T19>
-      <T19 x={P ? 36 : 226} y={P ? 416 : 396} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
+      <T19 x={P ? 36 : 226} y={P ? 392 : 336} o={tagsO('breaks')}>Where it breaks:</T19>
+      <T19 x={P ? 36 : 226} y={P ? 416 : 360} o={tagsO('separate')}>{'separate' + typed(', not locked', A.p('locked', 0.5))}</T19>
       {P && <path d="M 100 374 L 136 302" stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="4 4" fill="none" opacity={tagsO('breaks')} />}
     </g>
   )
@@ -955,7 +955,7 @@ function VpnDx({ A, P, scene }) {
         {/* right part */}
         <T19 x={R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
         {b === 1 && <Pill x={R.x + 32} y={R.r[1] + 2} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
-        {b === 1 && <T19 x={R.x} y={R.r[2]} o={tagsO('clienttosite')}>client-to-site (3.5)</T19>}
+        {b === 1 && <T19 x={R.x} y={R.r[3]} o={tagsO('clienttosite')}>client-to-site (3.5)</T19>}
         {rtO > 0.001 && (
           <g opacity={rtO}>
             <T19 x={R.x} y={R.r[1]}>Both subnets:</T19>
@@ -974,15 +974,15 @@ function VpnDx({ A, P, scene }) {
         )}
         {b === 8 && A.on('exam') && (
           <g opacity={A.p('exam', 0.4)}>
-            <rect x={330} y={148} width={184} height={154} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-            <T19 x={340} y={170} w={900}>exam: what</T19>
-            <T19 x={340} y={192} w={900}>each piece does</T19>
+            <rect x={330} y={132} width={184} height={154} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={340} y={154} w={900}>exam: what</T19>
+            <T19 x={340} y={176} w={900}>each piece does</T19>
             {['isakmp policy', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
               const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
               return (
                 <g key={l}>
-                  {h > 0 && <rect x={334} y={202 + i * 24} width="176" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
-                  <T x={340} y={219 + i * 24} w={700} anchor="start" mono>{l}</T>
+                  {h > 0 && <rect x={334} y={186 + i * 24} width="176" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={340} y={203 + i * 24} w={700} anchor="start" mono>{l}</T>
                 </g>
               )
             })}
