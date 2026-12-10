@@ -344,7 +344,7 @@ function VpcBuild({ A, P }) {
   const vnetO = A.p('vnet', 0.4) * (1 - A.p('range', 0.4))
   const notO = A.p('not', 0.4, 0, backOut) * (1 - A.p('range', 0.4))
   const parkO = A.p('park', 0.4) * (P ? 1 - A.p('range', 0.4) : 1 - A.p('four', 0.25))
-  const othersO = A.p('thousands', 0.4) * (1 - four) * tenDim
+  const othersO = A.p('thousands', 0.4) * (1 - four) * tenDim * (1 - A.p('breaks', 0.4))
   const shieldO = A.p('rules', 0.4, 0, backOut) * (1 - four)
   const qTagO = 0.6 * A.p('addresses', 0.4) * (1 - A.p('range', 0.2))
   const roadsO = A.p('roads', 0.6) * (1 - four)
@@ -415,7 +415,8 @@ function VpcBuild({ A, P }) {
   const conds = [['routes', 'Route to the internet gateway'], ['address', 'A public address'], ['allow', 'Rules allow it']]
 
   // ---- b9 lab strip (fades on the beat's last words) ----
-  const labOut = A.p('control', 0.4, 1.6)
+  // the strip stays until the closing "public one", then clears before the exam pin
+  const labOut = A.p('real', 0.4, 2.3)
   const labO = b === V.b9 ? A.p('eight', 0.5) * (1 - labOut) : 0
   const okO = b === V.b9 ? A.p('reached', 0.4, 0, backOut) * (1 - labOut) : 0
   const noO = b === V.b9 ? A.p('cant', 0.4, 0, backOut) * (1 - labOut) : 0
@@ -428,7 +429,7 @@ function VpcBuild({ A, P }) {
   } : {
     pubTab: [40, 118, 400, 150], pubTitle: 142, pubHdr: 172, pubRows: [204, 236], elseY: 258, privTab: [40, 278, 400, 126], privTitle: 302, privHdr: 330, privRows: [360, 390],
     destX: 56, arrX: 236, tgtX: 262, pin: [424, 198],
-    conds: [434, 466, 498], condCheck: 0,
+    conds: [431, 459, 487], condCheck: 0,
   }
   const rowDest = (y, text, o, k) => o > 0.001 && <Txt key={k} x={L.destX} y={y} s={fs} w={700} mono anchor="start" o={o}>{text}</Txt>
   const rowTgt = (y, text, o, k) => o > 0.001 && <g key={k} opacity={o}><Txt x={L.arrX} y={y} s={fs} w={800} anchor="middle" fill="var(--text-secondary)">→</Txt><Txt x={L.tgtX} y={y} s={fs} w={800} anchor="start">{text}</Txt></g>
@@ -533,30 +534,61 @@ function VpcBuild({ A, P }) {
     </g>
   )
 
-  // b9 lab strip
+  // b2: the whole /16 drawn as one ruler across the VPC (first to last address), gone when the subnets are cut in b3
+  const vRulerO = A.p('runs', 0.5) * (1 - A.p('second', 0.5))
+  const vFill = A.p('way', 1.8, -0.2, easeInOut)
+  const vGlow = b === V.b2 ? bump(A.since('sixtyfive'), 1.4) + bump(A.since('big'), 1.2) : 0
+  const VR = P ? { x0: 44, x1: 496, y: 404, h: 24, ly: 454 } : { x0: 500, x1: 890, y: 292, h: 26, ly: 346 }
+  const vpcRuler = vRulerO > 0.001 && (
+    <g opacity={vRulerO} data-obj="vpc address ruler">
+      {vGlow > 0.001 && <rect x={VR.x0 - 6} y={VR.y - 6} width={VR.x1 - VR.x0 + 12} height={VR.h + 12} rx="10" fill="var(--warning)" opacity={0.3 * vGlow} />}
+      <rect x={VR.x0} y={VR.y} width={VR.x1 - VR.x0} height={VR.h} rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      {vFill > 0.001 && <rect x={VR.x0 + 2} y={VR.y + 2} width={(VR.x1 - VR.x0 - 4) * vFill} height={VR.h - 4} rx="5" fill={tint('var(--accent-blue)', 45)} />}
+      {[0, 0.25, 0.5, 0.75, 1].map(k => <line key={k} x1={mix(VR.x0, VR.x1, k)} y1={VR.y + VR.h} x2={mix(VR.x0, VR.x1, k)} y2={VR.y + VR.h + 8} stroke="var(--text-secondary)" strokeWidth="2" />)}
+      <Txt x={VR.x0} y={VR.ly} s={19} w={700} mono anchor="start">10.20.0.0</Txt>
+      <Txt x={VR.x1} y={VR.ly} s={19} w={700} mono anchor="end" o={A.p('way', 0.4, 1.4)}>10.20.255.255</Txt>
+    </g>
+  )
+
+  // b9 lab strip: the two routers, then the shortcut (reach the web server by its private address) beside what a real
+  // cloud does (its public address, on «real»)
+  const rtrO = A.p('router', 0.4), ctlO = A.p('control', 0.4)
+  const privLineO = A.p('control', 0.4, 3.2)
+  const shortO = A.p('shortcut', 0.4, 0, backOut)
+  const realLineO = A.p('real', 0.4)
+  // «shortcut»: the lab line is tinted and its "Lab:" becomes "Shortcut:"
+  const shortLine = (x, y, w) => (
+    <g opacity={privLineO}>
+      {shortO > 0.001 && <rect x={x - 8} y={y - 21} width={w} height={29} rx="7" fill={tint('var(--warning)', 30)} opacity={shortO} />}
+      <Txt x={x} y={y} s={19} w={800} anchor="start" o={1 - shortO}>Lab: web by its private address</Txt>
+      <Txt x={x} y={y} s={19} w={800} anchor="start" o={shortO}>Shortcut: web by its private address</Txt>
+    </g>
+  )
   const labStrip = labO > 0.001 && (P ? (
     <g opacity={labO} data-obj="lab 8 strip">
       <rect x={24} y={494} width={492} height={154} rx="12" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
-      <Txt x={40} y={522} s={20} w={900} anchor="start">Lab 8 · A VPC of Our Own</Txt>
-      <Router x={60} y={570} s={0.55} o={A.p('router', 0.4)} />
-      {A.p('router', 0.4) > 0.001 && <Txt x={88} y={577} s={19} w={800} anchor="start" o={A.p('router', 0.4)}>CloudGW</Txt>}
-      <Router x={270} y={570} s={0.55} o={A.p('control', 0.4)} />
-      {A.p('control', 0.4) > 0.001 && <Txt x={298} y={577} s={19} w={800} anchor="start" o={A.p('control', 0.4)}>ISP (you control it)</Txt>}
-      <Pill x={40} y={626} text="model shortcut" anchor="start" s={19} c="var(--warning)" o={A.p('shortcut', 0.4, 0, backOut)} />
+      <Txt x={40} y={521} s={20} w={900} anchor="start">Lab 8 · A VPC of Our Own</Txt>
+      <Router x={50} y={549} s={0.45} o={rtrO} />
+      {rtrO > 0.001 && <Txt x={70} y={556} s={19} w={800} anchor="start" o={rtrO}>CloudGW</Txt>}
+      <Router x={232} y={549} s={0.45} o={ctlO} />
+      {ctlO > 0.001 && <Txt x={252} y={556} s={19} w={800} anchor="start" o={ctlO}>ISP (you control it)</Txt>}
+      {privLineO > 0.001 && shortLine(40, 592, 468)}
+      {realLineO > 0.001 && <Txt x={40} y={624} s={19} w={800} anchor="start" o={realLineO}>Real cloud: its public address</Txt>}
     </g>
   ) : (
     <g opacity={labO} data-obj="lab 8 strip">
       <rect x={40} y={292} width={390} height={214} rx="12" fill="var(--surface)" stroke="var(--accent-blue)" strokeWidth="2.5" />
-      <Txt x={60} y={326} s={20} w={900} anchor="start">Lab 8 · A VPC of Our Own</Txt>
-      <Pill x={60} y={366} text="model shortcut" anchor="start" s={19} c="var(--warning)" o={A.p('shortcut', 0.4, 0, backOut)} />
-      <Router x={120} y={420} s={0.7} o={A.p('router', 0.4)} />
-      {A.p('router', 0.4) > 0.001 && <Txt x={120} y={468} s={19} w={800} o={A.p('router', 0.4)}>CloudGW</Txt>}
-      <Router x={310} y={420} s={0.7} o={A.p('control', 0.4)} />
-      {A.p('control', 0.4) > 0.001 && <g opacity={A.p('control', 0.4)}><Txt x={310} y={468} s={19} w={800}>ISP</Txt><Txt x={310} y={490} s={19} w={700}>(you control it)</Txt></g>}
+      <Txt x={60} y={324} s={20} w={900} anchor="start">Lab 8 · A VPC of Our Own</Txt>
+      <Router x={76} y={364} s={0.5} o={rtrO} />
+      {rtrO > 0.001 && <Txt x={100} y={371} s={19} w={800} anchor="start" o={rtrO}>CloudGW = the cloud</Txt>}
+      <Router x={76} y={404} s={0.5} o={ctlO} />
+      {ctlO > 0.001 && <Txt x={100} y={411} s={19} w={800} anchor="start" o={ctlO}>ISP (you control it)</Txt>}
+      {privLineO > 0.001 && shortLine(60, 450, 360)}
+      {realLineO > 0.001 && <Txt x={60} y={484} s={19} w={800} anchor="start" o={realLineO}>Real cloud: its public address</Txt>}
     </g>
   ))
 
-  const [nx, ny] = S.nat
+  const [nx, ny] = natXY(P, S)
   const condRows = conds.map(([k, text], i) => {
     const o = A.p(k, 0.4) * condO * (b >= V.b7 ? 1 : 0)
     if (o <= 0.001) return null
@@ -698,6 +730,7 @@ function VpcBuild({ A, P }) {
       {bounce && <g opacity={bounce.o}><Chip10 x={bounce.x} y={bounce.y} /></g>}
       {xO > 0.001 && <g opacity={xO * (b === V.b2b ? 1 : 0)}><XBadge x={P ? 468 : 418} y={P ? 124 : 230} tone="neutral" /></g>}
 
+      {vpcRuler}
       {/* checklist + workbench */}
       <Checklist P={P} A={A} o={stripO} />
       {workbench2}
@@ -770,7 +803,7 @@ function gwPts(P) {
     dockNet: [[300, 290], [404, 238], [410, 190], [330, 150], [170, 148]],
     attDock: [[270, 150], [395, 168], [404, 238], [300, 290]],
   } : {
-    custWeb: [[118, 108], [250, 86], [456, 86], [460, 160], [555, 178], [700, 178]],
+    custWeb: [[118, 108], [250, 86], [462, 86], [460, 160], [555, 178], [700, 178]],
     webOut: [[700, 160], [690, 145], [480, 145], [460, 160]],
     igwOut: [[460, 160], [430, 178], [400, 186]],
     talk: [[722, 178], [770, 200], [770, 330], [718, 355]],
@@ -778,7 +811,7 @@ function gwPts(P) {
     trial: [[700, 342], [640, 284], [475, 284], [475, 175], [460, 160], [425, 182]],
     sends: [[700, 345], [790, 284], [895, 284], [895, 178], [882, 178]],
     link: [[476, 172], [476, 140], [770, 140], [770, 158]],
-    custIgw: [[118, 108], [250, 86], [456, 86], [460, 145]],
+    custIgw: [[118, 108], [250, 86], [462, 86], [461, 143]],
     reply: [[420, 214], [452, 180]],
     card: { w: 300, at: [220, 304] },
     chip: { db: [588, 368], dock: [734, 178], net: [230, 304] },
@@ -1126,7 +1159,7 @@ function NatGw({ A, P }) {
       {wallO > 0.001 && <rect x={D.wall[0]} y={D.wall[1]} width={D.wall[2]} height={D.wall[3]} rx="3" fill="var(--text-secondary)" opacity={wallO} data-obj="wall" />}
       <Qmark x={D.ask[0]} y={D.ask[1]} s={P ? 0.7 : 0.8} o={askO} />
       {/* b2b «reasoned»: praise for thinking about the reply (no red) */}
-      <Check x={D.ask[0] + (P ? 26 : 30)} y={D.ask[1] - (P ? 16 : 18)} o={praiseO} />
+      <Check x={D.ask[0] + (P ? 32 : 38)} y={D.ask[1]} o={praiseO} />
       {trialP > 0.001 && trialO > 0.001 && <polyline points={ptsStr(partial(K.trial, trialP))} fill="none" stroke="var(--warning)" strokeWidth="3" strokeDasharray="8 6" strokeLinecap="round" opacity={trialO * mo} />}
       {replyP > 0.001 && replyO > 0.001 && (
         <g opacity={replyO * mo}>
