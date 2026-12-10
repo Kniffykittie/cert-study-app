@@ -144,8 +144,8 @@ const LESSON_1_3 = {
       beats: [
         // b0
         {
-          say: 'Let me start with two problems Dana has to solve this week. The first one is a calendar problem. Every spring, vaccination season hits, and bookings on the clinic\'s website triple. For six weeks, the phones and the website are slammed. Then it calms right back down.',
-          cues: { two: 'two', calendar: 'calendar', spring: 'spring', triple: 'triple', six: 'six', calms: 'calms' },
+          say: 'Let me start with two problems Dana, your mentor at Brightwater, has to solve this week. The first one is a calendar problem. Every spring, vaccination season hits, and bookings on the clinic\'s website triple. For six weeks, the phones and the website are slammed. Then it calms right back down.',
+          cues: { two: 'two', mentor: 'mentor', calendar: 'calendar', spring: 'spring', triple: 'triple', six: 'six', calms: 'calms' },
         },
         // b1
         {
@@ -190,8 +190,8 @@ const LESSON_1_3 = {
         },
         // b1
         {
-          say: 'First the big ideas: what the cloud really is, the three service models, and the three deployment models. Then a short stop at network functions as software. Then the hands-on part: building Brightwater\'s own network inside the cloud, with its subnets, its two kinds of gateway, and its two kinds of security rules. Then how the clinic connects to it, how it grows and shrinks, and what it means to share a building with strangers.',
-          cues: { i1: 'really', i2: 'service', i3: 'deployment', i4: 'software', i5: 'building', i6: 'gateway', i7: 'rules', i8: 'connects', i9: 'grows', i10: 'strangers' },
+          say: 'First the big ideas: what the cloud really is, the three service models, and the three deployment models. Then a short stop at network functions as software. Then the building part: designing Brightwater\'s own network inside the cloud, with its subnets, its two kinds of gateway, and its two kinds of security rules. Then how the clinic connects to it, how it grows and shrinks, and what it means to share a building with strangers.',
+          cues: { i1: 'really', i2: 'service', i3: 'deployment', i4: 'software', i5: 'subnets', i6: 'gateway', i7: 'rules', i8: 'connects', i9: 'grows', i10: 'strangers' },
         },
       ],
     },
@@ -322,8 +322,8 @@ const LESSON_1_3 = {
         },
         // b7
         {
-          say: 'The operating system is hers, so it\'s IaaS. That\'s the design we\'ll build for the rest of today\'s class.',
-          cues: { hers: 'hers', build: 'build' },
+          say: 'The operating system is hers, so it\'s IaaS. If you found the line first and then read the answer off it, that\'s exactly the method the exam rewards. That\'s the design we\'ll build for the rest of today\'s class.',
+          cues: { hers: 'hers', method: 'method', build: 'build' },
           sfx: [['chime', 'hers']],
         },
         // b8
@@ -422,8 +422,8 @@ const LESSON_1_3 = {
         },
         // b5
         {
-          say: 'This is also why cloud networking feels instant. When you create a gateway or a load balancer in a cloud console, nobody walks into a data center with a box. The provider\'s software starts it on shared servers. NFV is often paired with SDN, software-defined networking, which controls the network centrally. That\'s chapter one point eight.',
-          cues: { instant: 'instant', create: 'create', nobody: 'nobody', starts: 'starts', sdn: 'sdn' },
+          say: 'This is also why cloud networking feels instant. When you create a gateway or a load balancer in a cloud console, nobody walks into a data center with a box. The provider\'s software starts it on shared servers. NFV is often paired with SDN, software-defined networking, which controls the network centrally. That\'s chapter one point eight. And that\'s the first half of today done: what the cloud is, who\'s responsible for what, the service and deployment models, and NFV. From here on, it\'s one design, built step by step.',
+          cues: { instant: 'instant', create: 'create', nobody: 'nobody', starts: 'starts', sdn: 'sdn', half: 'half', onedesign: 'design' },
         },
       ],
     },
@@ -476,12 +476,12 @@ const LESSON_1_3 = {
         },
         // b6
         {
-          say: 'Now the private subnet\'s table. Line one, exactly the same: local. Line two: anything else goes to the NAT gateway, a second kind of door, one that only lets traffic out. More on it in the next scene. And that\'s it: that one line is the only difference between a public subnet and a private one.',
+          say: 'Now the private subnet\'s table. Line one, exactly the same: local. Line two: anything else goes to the NAT gateway, a second kind of door, one where conversations can only start from the inside. More on it in the next scene. And that\'s it: that one line is the only difference between a public subnet and a private one.',
           cues: { ptab: 'private', same: 'same', nat: 'nat', only: 'only', next: 'next', difference: 'difference' },
         },
         // b7
         {
-          say: 'This is the part people mix up. Being public isn\'t a setting on the server. It comes from the subnet\'s route. A server is reachable from the internet only if its subnet routes to the internet gateway, it has a public address, and the security rules allow it.',
+          say: 'This is the part people mix up. A public subnet isn\'t a setting on the server: it comes from the subnet\'s route. And a server in it is reachable from the internet only if its subnet routes to the internet gateway, it has a public address, and the security rules allow it.',
           cues: { mix: 'mix', server: 'server', route: 'route', routes: 'routes', address: 'address', allow: 'allow' },
         },
         // b8
@@ -491,8 +491,8 @@ const LESSON_1_3 = {
         },
         // b9
         {
-          say: 'In Lab eight, you\'ll build a small model of this, with one router standing in for the cloud, and prove that the public subnet can be reached and the private one can\'t. The lab reaches the web server by its private address. That\'s a shortcut: the lab\'s \'internet\' is just one more router you control, and the lab explains it.',
-          cues: { eight: 'eight', router: 'router', reached: 'reached', cant: 'can\'t', shortcut: 'shortcut', control: 'control' },
+          say: 'In Lab eight, you\'ll build a small model of this, with one router standing in for the cloud, and prove that the public subnet can be reached and the private one can\'t. In the lab, that router, one more you control, also plays the whole internet, so you\'ll reach the web server by its private address. That\'s a shortcut: in a real cloud, customers would use its public one.',
+          cues: { eight: 'eight', router: 'router', reached: 'reached', cant: 'can\'t', shortcut: 'shortcut', control: 'control', real: 'real' },
         },
         // b10
         { pin: { type: 'exam' }, say: 'On the exam: a VPC is an isolated network inside a public cloud. Public subnets route to the internet gateway. Private subnets don\'t.' },
@@ -513,7 +513,7 @@ const LESSON_1_3 = {
         },
         // b1
         {
-          say: 'The internet gateway connects the VPC to the internet, in both directions. Customers come in to the booking web server, and its replies go out.',
+          say: 'The internet gateway connects the VPC to the internet, in both directions. Customers come in through the load balancer to the booking web servers, and their replies go out.',
           cues: { internet: 'internet', both: 'both', come: 'come', replies: 'replies' },
         },
         // b1b
@@ -528,8 +528,8 @@ const LESSON_1_3 = {
         },
         // b2b
         {
-          say: 'The internet gateway only works for servers that have their own public address, and the database deliberately doesn\'t have one. So there\'s no address the reply could come back to. You\'ll hit exactly this wall at the end of Lab eight. The fix is a NAT gateway, NAT for network address translation: it swaps addresses on packets as they pass. The private subnet\'s route sends anything bound for the internet to it.',
-          cues: { only: 'only', doesnt: 'doesn\'t', noback: 'back', eight: 'eight', fix: 'fix', translation: 'translation', route: 'route', sends: 'sends' },
+          say: 'If you thought about where the reply would go, you reasoned it out the right way. The internet gateway only works for servers that have their own public address, and the database deliberately doesn\'t have one. So there\'s no address the reply could come back to. You\'ll hit exactly this wall at the end of Lab eight. The fix is a NAT gateway, NAT for network address translation: it swaps addresses on packets as they pass. The private subnet\'s route sends anything bound for the internet to it.',
+          cues: { reasoned: 'reasoned', only: 'only', doesnt: 'doesn\'t', noback: 'back', eight: 'eight', fix: 'fix', translation: 'translation', route: 'route', sends: 'sends' },
         },
         // b3
         {
@@ -558,8 +558,8 @@ const LESSON_1_3 = {
         },
         // b8
         {
-          say: 'In Lab nine you\'ll set this up and watch the translation table yourself. One heads-up: in the lab, one router, CloudGW, plays the cloud\'s whole edge, so the public address you\'ll see is its own, two oh three dot zero dot one one three dot six. The router calls that the inside global address, and the database\'s own address the inside local. If the port number doesn\'t change, that\'s fine: the router keeps it when it\'s free.',
-          cues: { nine: 'nine', watch: 'watch', cloudgw: 'cloudgw', plays: 'plays', addr8: 'address', ip8: 'two', six: 'six', global: 'global', local: 'local', change: 'change', free: 'free' },
+          say: 'In Lab nine you\'ll set this up and watch the translation table yourself. One heads-up: in the lab, one router, CloudGW, plays the cloud\'s whole edge, so the public address you\'ll see is its own, two oh three dot zero dot one one three dot six. The lab walks you through the names the router gives each address.',
+          cues: { nine: 'nine', watch: 'watch', cloudgw: 'cloudgw', plays: 'plays', addr8: 'address', ip8: 'two', six: 'six', names10: 'names' },
         },
         // b9
         {
@@ -578,7 +578,7 @@ const LESSON_1_3 = {
       beats: [
         // b0
         {
-          say: 'There\'s no physical firewall in a VPC to point at. Instead, providers give you two kinds of software rule sets, and the exam wants you to tell them apart. Both match traffic by address, protocol and port, like the firewall rules in chapter one point two. They differ in two ways: where they apply, and whether they remember.',
+          say: 'There\'s no physical firewall in a VPC to point at. Instead, providers give you two kinds of software rule sets, and the exam wants you to tell them apart. Both match traffic by address, protocol and port, like the firewall rules in chapter one point two. They differ in two ways: where they apply, and whether they remember. One is called a security group, the other a security list.',
           cues: { physical: 'physical', two: 'two', apart: 'apart', address: 'address', protocol: 'protocol', port: 'port', rules: 'rules', where: 'where', remember: 'remember' },
         },
         // b0b
@@ -593,8 +593,8 @@ const LESSON_1_3 = {
         },
         // b2
         {
-          say: 'A network security list, often called a network ACL, an access control list, applies to a whole subnet. It\'s just like the access list you built on R1 in Lab seven. Every packet entering or leaving the subnet is checked. In the most common design, it\'s stateless: each packet is judged on its own. Rules are numbered, read in order, and the first match wins.',
-          cues: { subnet: 'subnet', access: 'access', seven: 'seven', entering: 'entering', stateless: 'stateless', numbered: 'numbered', first: 'first' },
+          say: 'A network security list, often called a network ACL, an access control list, applies to a whole subnet. It\'s just like the access list you built on R1 in Lab seven. Every packet entering or leaving the subnet is checked. In the most common design, it\'s stateless: each packet is judged on its own. Rules are numbered, read in order, and the first match wins. And at the very bottom there\'s one last rule: anything that matched nothing is denied. That\'s the same implicit deny you met in Lab seven.',
+          cues: { subnet: 'subnet', access: 'access', seven: 'seven', entering: 'entering', stateless: 'stateless', numbered: 'numbered', first: 'first', bottom: 'bottom', implicit: 'implicit' },
         },
         // b3
         {
@@ -613,8 +613,8 @@ const LESSON_1_3 = {
         },
         // b6
         {
-          say: 'Now the reply, from port five four three two back to port five one five four four. The security group lets it out automatically. It remembered. But the list has no memory. Leaving the subnet, it checks the reply like any other packet. Outbound rule one hundred: TCP to the public subnet on ports ten twenty-four to sixty-five thousand five hundred and thirty-five. Five one five four four is in that range, more on why that range in a moment. Allowed.',
-          cues: { reply: 'reply', back: 'back', auto6: 'automatically', mem6: 'memory', leaving: 'leaving', outbound: 'outbound', o100: 'hundred', pub6: 'public', twentyfour: 'twenty-four', thirtyfive: 'thirty-five', range: 'range', moment: 'moment', ok6: 'allowed' },
+          say: 'Now the reply, from port five four three two back to port five one five four four. The security group lets it out automatically. It remembered. But the list has no memory. Leaving the subnet, it checks the reply like any other packet. Outbound rule one hundred: TCP to the public subnet on ports ten twenty-four to sixty-five thousand five hundred and thirty-five. Five one five four four is in that range, so: allowed.',
+          cues: { reply: 'reply', back: 'back', auto6: 'automatically', mem6: 'memory', leaving: 'leaving', outbound: 'outbound', o100: 'hundred', pub6: 'public', twentyfour: 'twenty-four', thirtyfive: 'thirty-five', range: 'range', ok6: 'allowed' },
         },
         // b7
         {
@@ -623,18 +623,18 @@ const LESSON_1_3 = {
         },
         // b8
         {
-          say: 'The query gets in fine. But the reply hits the final deny on its way out, and the web server just waits until it times out, even though every inbound rule was right. On the job, when a cloud app times out and the inbound rules look perfect, check the list\'s outbound rules first.',
-          cues: { fine: 'fine', deny: 'deny', times: 'times', job: 'job', perfect: 'perfect', ob8: 'outbound' },
+          say: 'The query gets in fine. But the reply hits the final deny on its way out, and the web server just waits until it times out, even though every inbound rule was right. On the job, when a cloud app times out and the inbound rules look perfect, check the list\'s outbound rules first. If you followed the reply packet instead of the request, that\'s the habit that solves these questions.',
+          cues: { fine: 'fine', deny: 'deny', times: 'times', job: 'job', perfect: 'perfect', ob8: 'outbound', habit: 'habit' },
         },
         // b9
         {
-          say: 'The same is true the other way round. At two in the morning, when the database downloads its updates, outbound rule two hundred lets the HTTPS request out, and inbound rule three hundred has to let the replies back in. Stateless means: write the reply rule too. You\'ll trip over this yourself in the bonus step of Lab nine.',
-          cues: { same: 'same', am2: 'two', downloads: 'downloads', https: 'https', three: 'three', write: 'write', bonus: 'bonus' },
+          say: 'The same is true the other way round. At two in the morning, when the database downloads its updates, outbound rule two hundred lets the HTTPS request out, and inbound rule three hundred has to let the replies back in. Stateless means: write the reply rule too. That rule looks wide open, and it is a trade-off, one reason the database still keeps its own security group. You\'ll trip over the same trap in Lab nine\'s bonus step, when the web server\'s ping replies get dropped.',
+          cues: { same: 'same', am2: 'two', downloads: 'downloads', https: 'https', three: 'three', write: 'write', tradeoff: 'trade-off', bonus: 'bonus', ping: 'ping' },
         },
         // b10
         {
-          say: 'So why ports ten twenty-four and up? Different operating systems pick their temporary ports from different ranges, some starting at forty-nine thousand, some lower, so subnet lists usually allow the wider range. That wide range can wait; the one worth knowing is chapter one point one\'s, from forty-nine thousand up.',
-          cues: { nl: 'ports', different: 'different', fortynine: 'forty-nine', lower: 'lower', wider: 'wider', wait: 'wait', worth: 'worth' },
+          say: 'So why does that rule allow everything from ten twenty-four up, when chapter one point one said temporary ports start at forty-nine one fifty-two? Because different operating systems pick from different ranges, some lower, so subnet lists allow the wider range to be safe. For the exam, the range to know is still chapter one point one\'s: forty-nine one fifty-two and up.',
+          cues: { nl: 'ten', different: 'different', fortynine: 'forty-nine', lower: 'lower', wider: 'wider', exam10: 'exam', worth: 'know' },
         },
         // b11
         {
@@ -643,7 +643,7 @@ const LESSON_1_3 = {
         },
         // b12
         {
-          say: 'One note, because the names vary. The objective\'s network security group is Microsoft\'s and Oracle\'s term; Amazon just says security group, and Microsoft\'s can attach to a subnet too, but it\'s still stateful. The stateless subnet list is Amazon\'s network ACL. For the exam, remember the contrast: groups, on resources, stateful. Lists, on subnets, typically stateless.',
+          say: 'One note, because the names vary by provider. For groups: the objective\'s network security group is Microsoft\'s and Oracle\'s term, and Amazon just says security group. Microsoft\'s can attach to a subnet too, but it\'s still stateful. For lists: Amazon calls its stateless subnet list a network ACL, and Oracle\'s own security lists are stateful by default. For the exam, remember the contrast: groups, on resources, stateful. Lists, on subnets, typically stateless.',
           cues: { names: 'names', microsofts: 'microsoft\'s', oracles: 'oracle\'s', amazon: 'amazon', sub12: 'subnet', still: 'still', acl: 'acl', rem12: 'remember' },
         },
       ],
@@ -697,7 +697,7 @@ const LESSON_1_3 = {
         },
         // b7
         {
-          say: 'You\'ll build this tunnel in Lab ten, between the clinic\'s router and the cloud router. There, the routers pick the tunnel\'s traffic with an access list instead of a route, the tunnel covers the private subnet, and you\'ll test it from Records to the booking database. It\'s the hardest lab so far, but the exam only asks what each piece does, and the lab explains every piece in plain English.',
+          say: 'You\'ll build this tunnel in Lab ten, between the clinic\'s router and the cloud router. There, the routers pick the tunnel\'s traffic with an access list instead of a route, the tunnel covers only the private subnet, a smaller version of the real design, and you\'ll test it from Records to the booking database. It\'s the hardest lab so far, but the exam only asks what each piece does, and the lab explains every piece in plain English.',
           cues: { ten: 'ten', cr7: 'cloud', access: 'access', private: 'private', test: 'test', hardest: 'hardest', exam: 'exam', piece: 'piece', english: 'english' },
         },
         // b8
@@ -713,7 +713,7 @@ const LESSON_1_3 = {
       beats: [
         // b0
         {
-          say: 'These next two words appear together so often that people use them as if they mean the same thing. The exam doesn\'t. Scalability is a system\'s ability to handle more work by adding resources. There are two ways to add them.',
+          say: 'Now back to Dana\'s first problem, the spring rush. To solve it, you need two words that people use as if they mean the same thing. The exam doesn\'t. Scalability is a system\'s ability to handle more work by adding resources. There are two ways to add them.',
           cues: { words: 'words', same: 'same', doesnt: 'doesn\'t', scalability: 'scalability', work0: 'work', adding0: 'adding', ways: 'two#2' },
         },
         // b1
@@ -864,7 +864,7 @@ const LESSON_1_3 = {
         },
         // b1
         {
-          say: 'Then the labs, in order. Lab eight, A VPC of Our Own, about forty-five minutes: you build the two subnets and prove only the public one can be reached. It opens the file you saved at the end of Lab seven. Lab nine, The NAT Gateway, about thirty-five minutes: the database gets its way out. It opens the file Lab eight saved. And Lab ten, A Private Line to the Cloud, about seventy minutes: the tunnel back to the clinic. It opens Lab nine\'s file. That one is the longest, so give it a full sitting.',
+          say: 'Then the labs, in order. Lab eight, A VPC of Our Own, about forty-five minutes: you build the two subnets and prove only the public one can be reached. It opens the file you saved at the end of Lab seven; if you don\'t have it, do Lab seven first. Lab nine, The NAT Gateway, about thirty-five minutes: the database gets its way out. It opens the file Lab eight saved. And Lab ten, A Private Line to the Cloud, about seventy minutes: the tunnel back to the clinic. It opens Lab nine\'s file. That one is the longest, so give it a full sitting.',
           cues: { l8: 'eight', d8: 'subnets', o8: 'opens', l9: 'nine', d9: 'out', o9: 'opens#2', l10: 'ten', d10: 'seventy', o10: 'opens#3', g10: 'clinic', longest: 'longest' },
         },
         // b2
