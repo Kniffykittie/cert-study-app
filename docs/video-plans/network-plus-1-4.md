@@ -1,6 +1,6 @@
 # Network+ 1.4 Ports, Protocols, Services, and Traffic Types — video plan
 
-Status: IN REVIEW v2 — 2026-12-11 (round 1 reviews applied; waiting for the confirmation round; NOT approved) · Standard: docs/video-build-standard.md ·
+Status: APPROVED v3 — 2026-12-11 (round 1 applied in v2; the confirmation round's changes applied in v3; see the Review log) · Standard: docs/video-build-standard.md ·
 Model: docs/video-plans/network-plus-1-3.md (same conventions, same Review-log lessons applied up front).
 
 ## Goals
@@ -73,11 +73,12 @@ unicast, broadcast → P1 dns-dhcp b5 (named) + P2 traffic-types · multicast, a
 again in P2 port-list.
 
 ## Length
-Counted by script from the SAY lines below (pins included, they are narrated; 7 exam pins in all). v2 numbers:
-- **Part 1 = 4,288 words**, 18 scenes, 93 beats → ≈ 28.6 min at the 150 wpm planning rate, **≈ 24–25 min recorded**
+Counted by script from the SAY lines below (pins included, they are narrated; 7 exam pins in all). v3 numbers:
+- **Part 1 = 4,293 words**, 18 scenes, 93 beats → ≈ 28.6 min at the 150 wpm planning rate, **≈ 24–25 min recorded**
   (the Heart voice runs 170–180 wpm, measured on 1.1–1.3).
-- **Part 2 = 3,937 words**, 16 scenes, 83 beats → ≈ 26.2 min planning, **≈ 22–23 min recorded**.
-- Together **8,225 words ≈ 46–48 minutes recorded** (v1 was 7,747; round 1 added ≈ 480 words, almost all requested
+- **Part 2 = 3,953 words**, 16 scenes, 83 beats → ≈ 26.4 min planning, **≈ 22–23 min recorded**.
+- Together **8,246 words ≈ 46–48 minutes recorded** (v1 was 7,747; round 1 added ≈ 480 words and the confirmation round
+  21 more, almost all requested
   teaching: check-ins, first-person lines, the "where it breaks" lines, NAT and key-pair glosses, the recall line in
   map2, the multicast-vs-anycast contrast, the Lab 11 pointers). Well over the ~40-minute ceiling, so the chapter is
   **two parts**, as the standard says ("split into parts only beyond ~40 min"). All five reviewers agreed with the split.
@@ -174,7 +175,7 @@ closing map (doneCues / moveCue) and class-plan homework, as in chapter 1.1's tw
 | 3 | map | The chapter map | 120 | — | `part-map` (reused; two parts; `peekCues` new) | — |
 | 4 | plan | Class plan | 75 | — | `class-plan` intro (reused; compact other-part rows) | Lab 11 |
 | 5 | ports-map | Service, protocol, port | 374 | ports-map | `port-doors` (new; DoorBuilding) | — |
-| 6 | port-pair | The reply swaps the ports | 282 | ports-map | `pair-rule` (reused HeaderFields + a rule card) | exam pin, Lab 11 |
+| 6 | port-pair | The reply swaps the ports | 287 | ports-map | `pair-rule` (reused HeaderFields + a rule card) | exam pin, Lab 11 |
 | 7 | ticket | Ten seconds | 177 | ports-map | `log-read` (new; LogLines) | — |
 | 8 | proto-field | Under the ports | 170 | ip-types | `proto-field` (new; PacketBar) | — |
 | 9 | tcp-udp | Why TCP or UDP? | 289 | ip-types | `tcp-udp-pick` (new) | exam pin |
@@ -187,7 +188,7 @@ closing map (doneCues / moveCue) and class-plan homework, as in chapter 1.1's tw
 | 16 | log-final | Reading Dana's log | 194 | — | `log-read` (reused from ticket) | — |
 | 17 | next1 | Part one, done | 57 | — | `part-map` closing (reused) | — |
 | 18 | homework1 | Homework | 131 | — | `class-plan` homework (reused) | Lab 11 |
-| | | **Part 1 total** (93 beats) | **4,288** | ≈ 28.6 min at 150 wpm · **≈ 24–25 min recorded** | | |
+| | | **Part 1 total** (93 beats) | **4,293** | ≈ 28.6 min at 150 wpm · **≈ 24–25 min recorded** | | |
 
 ### Part 2 — "Watching, tunnels, and who gets the packet" (pages 7–13)
 
@@ -201,15 +202,15 @@ closing map (doneCues / moveCue) and class-plan homework, as in chapter 1.1's tw
 | 6 | syslog | Syslog 514 and its severities | 294 | monitoring | `syslog-sev` (new) | Lab 13 |
 | 7 | directory | Directories and databases | 264 | directory-db | `ldap-sql` (new) | — |
 | 8 | voice | Voice: SIP 5060 and 5061 | 312 | voice | `sip-rtp` (new; MsgLadder) | — |
-| 9 | gre | Protocols with no ports: GRE | 218 | tunnels | `gre-wrap` (new; PacketBar) | — |
-| 10 | ipsec | IPsec: IKE, AH, ESP | 589 | tunnels | `ipsec-parts` (new; RuleRows, PacketBar) | exam pin |
+| 9 | gre | Protocols with no ports: GRE | 214 | tunnels | `gre-wrap` (new; PacketBar) | — |
+| 10 | ipsec | IPsec: IKE, AH, ESP | 596 | tunnels | `ipsec-parts` (new; RuleRows, PacketBar) | exam pin |
 | 11 | traffic-types | Who gets the packet | 511 | traffic-types | `cast-types` (new) | — |
-| 12 | secure-pairs | The secure version of everything | 440 | secure-pairs | `secure-pairs` (new; DoorBuilding) | Lab 12 |
-| 13 | port-list | The whole list in one place | 344 | compare | `port-memory` (new) | exam pin |
+| 12 | secure-pairs | The secure version of everything | 452 | secure-pairs | `secure-pairs` (new; DoorBuilding) | Lab 12 |
+| 13 | port-list | The whole list in one place | 345 | compare | `port-memory` (new) | exam pin |
 | 14 | final2 | Two tickets, closed | 108 | — | `two-tickets` closing mode | — |
 | 15 | next2 | The map, complete | 25 | — | `part-map` closing (reused) | — |
 | 16 | homework2 | Homework | 136 | — | `class-plan` homework (reused) | Labs 12, 13 |
-| | | **Part 2 total** (83 beats) | **3,937** | ≈ 26.2 min at 150 wpm · **≈ 22–23 min recorded** | | |
+| | | **Part 2 total** (83 beats) | **3,953** | ≈ 26.4 min at 150 wpm · **≈ 22–23 min recorded** | | |
 
 (Word counts per scene are counted by script from the SAY lines, pins included; see "Motion plan check".)
 
@@ -248,7 +249,8 @@ parallel (the 1.3 tooling lesson).
 slot · internet · cloud (VPC, the booking server inside with a "VPC · public subnet" roof tag). Fixed slots from
 `edgeSlots(P)`: desktop clinic x 40–250, firewall x 330, internet x 470–640, cloud x 700–920, all at y 300; phone a
 column at x 100 (VPC y 120, internet 260, firewall 400, clinic 560) so x 190–516 is free for text, with a per-scene
-`shiftY` (ipsec uses +120). Per-slot opacity and labels, like VpcMap. Used in open, voice b4, ipsec and secure-pairs
+`shiftY` (ipsec uses +120). v3 (phone C3b): a scene may pass its own `slots` (the open does on phones, because its
+full-width policy card doesn't fit beside the column). Per-slot opacity and labels, like VpcMap. Used in open, voice b4, ipsec and secure-pairs
 b5–b7 (ping-fail is "a company's" network on purpose and keeps its own column).
 
 **DoorBuilding** — a server drawn as a building, extracted from 1.1's `PortsTcp` building (same tinted rx16 outline and
@@ -259,8 +261,10 @@ no door); `shut` = closed door; `open` = door ajar; `lit` = warm fill behind the
 - Desktop (v2, motion 17): building x 560–900; door glyph at x 590; plate at x 626 (mono 22; "TCP 3389" ≈ 106 → 732);
   name at x 744, ≤ 12 chars (ends ≤ 876); 62-unit pitch; height = 80 + 62 × doors from y_top (never drawn taller than its
   doors).
-- Phone (v2, phone 3): building x 296–516, y 270–650; roof plate on two lines at y 280–322; doors from y 332 at a 52-unit
-  pitch (plate baseline +20 at mono 20, name baseline +42 at 19); six doors end at y 644.
+- Phone (v2, phone 3; v3 `y_top`, phone N10): building x 296–516 from the scene's `y_top`; phone height = 62 + 52 ×
+  doors (roof plate y_top+10 … y_top+52, first door at y_top+62, 52-unit pitch: plate baseline +20 at mono 20, name
+  baseline +42 at 19). Six doors from y_top 270 end at y 644. Scenes give `y_top`: open 270, ports-map 300 (3 doors →
+  518, 4 → 570), remote-access 260, web-email 200, secure-pairs 270.
 - Packets entering a door shrink into it and vanish (the 1.1 rule: a chip never covers a plate). Lint it ALONE with six
   doors and every state, desktop + phone, before any scene uses it.
 
@@ -295,51 +299,49 @@ bottom band, desktop y 450–510 / phone y 600–650).
 
 ### P1-1 · open — The line in the log (`log-open`, new)
 
-Set from frame 1: the shared **EdgeStrip** (np-1-4.js, motion S1; the chapter's VpcMap): clinic (KIT `clinic(P)` look:
-FrontDesk, switch, R1) · firewall slot · internet · cloud (VPC, booking server inside with a "VPC · public subnet" roof
-tag). Desktop slots: clinic x 40–250, firewall x 330, internet x 470–640, cloud x 700–920, all at y 300; the firewall
-slot is empty until b0. The same strip is reused in voice b4, ipsec and secure-pairs b7, so the edge looks the same
-every time.
-v2 layout (motion 3, phone 12):
-- Desktop: policy card x 560–920, y 60–200; log window y 230–300; ticket x 40–300, y 440–510. On b3 «idea» the policy
-  card and the ticket fade out (they return in the ticket scene), the log strip moves to y 36–92, the cloud shrinks to
-  a "cloud (VPC)" tag on the building's roof, and the building takes x 560–900, y 120–326 (3 doors).
-- Phone: clock chip x 24–150, y 36–72; cloud y 50–130; policy card x 24–516, y 150–270 (title + 3 rows at 34; the
-  "contractor" tag under it at y 285); firewall y 300–350; clinic y 380–640 with FrontDesk at (420,520). b1: the ticket
-  types in the clinic's LEFT half (x 24–330, y 410–500) so FrontDesk's spinner and ✕ stay visible; on «log» everything
-  dims to 25%, the ticket shrinks to a chip at y 600–640 and the log opens at y 400–496 in the 3-line LogLines format.
-  b3 «idea»: cloud and policy card fade, the log strip moves to y 40–136; «service»: the building at x 296–516,
-  y 270–648 (DoorBuilding v2 phone geometry); firewall and clinic shrink into x 24–260, y 300–600.
+Set from frame 1: the shared **EdgeStrip** (np-1-4.js; the chapter's VpcMap): clinic (KIT `clinic(P)` look: FrontDesk,
+switch, R1) · firewall slot · internet · cloud (VPC, booking server inside with a "VPC · public subnet" roof tag). The
+firewall slot is empty until b0. The same strip is reused in voice b4, ipsec and secure-pairs b5–b7.
+- **Desktop:** the standard `edgeSlots(P)` (clinic x 40–250, firewall x 330, internet x 470–640, cloud x 700–920, all
+  y 300); clock chip top-left; policy card x 560–920, y 60–200; log window y 230–300; ticket x 40–300, y 440–510.
+- **Phone (v3, phone C3b):** this scene passes its OWN `slots` to EdgeStrip (the x 100 column can't hold the full-width
+  policy card): clock chip x 24–150, y 36–72; cloud y 50–130; policy card x 24–516, y 150–270 (title + 3 rows at 34;
+  the "contractor" tag under it at y 285); firewall y 300–350; clinic y 380–640 with FrontDesk at (420,520).
 
 b0 SAY: "Monday morning at Brightwater. The clinic has a brand-new firewall at its edge, and Dana's job this week is to write its first real policy. Here's a secret about firewall policies: in the end, they're mostly lists of port numbers."
-- SHOW: «Monday» a clock chip "Mon 9:00" top-left; «brand-new» a KIT Firewall drops into the edge slot with a NEW tag;
-  «Dana's» Dana bubble "First real policy"; «policy» an empty card "Firewall policy v1" slides in at the top right
-  (desktop x 560–920, y 60–200; phone y 190–290 between cloud and firewall); «secret» a small "psst" tag on the card;
-  «lists» three empty rows draw in the card; «numbers» each row gets a dashed number slot "___".
+- SHOW: «Monday» a clock chip "Mon 9:00"; «brand-new» a KIT Firewall drops into the firewall slot with a NEW tag;
+  «Dana's» Dana bubble "First real policy"; «policy» an empty card "Firewall policy v1" slides into its slot (see Set);
+  «secret» a small "psst" tag on the card; «lists» three empty rows draw in the card; «numbers» each row gets a dashed
+  number slot "___".
 
 b1 SAY: "At five past nine, the first ticket arrives. Front desk can't load the booking site. Dana opens the firewall's log, and finds this line."
-- SHOW: «nine» clock → "Mon 9:05"; «ticket» a TicketCard "Front desk can't load the booking site" types (desktop
-  bottom-left; phone over the clinic); «load» FrontDesk's screen shows a spinner, then a small red ✕ (a real fault);
-  «log» the map dims to 25% and the LogLines window opens across the middle; «finds» the entry types `DENY  TCP
-  192.168.10.11:51544 → 10.20.1.10:443` over ~2 s (motion S8: starts on «finds» so it is done before b2); «line» the
-  finished entry glows once.
+- SHOW: «nine» clock → "Mon 9:05"; «ticket» a TicketCard "Front desk can't load the booking site" types (desktop x
+  40–300, y 440–510; phone in the clinic's LEFT half, x 24–330, y 410–500, so FrontDesk's spinner and ✕ stay visible);
+  «load» FrontDesk's screen shows a spinner, then a small red ✕ (a real fault); «log» everything dims to 25% and the
+  LogLines window opens (desktop y 230–300; phone y 400–496, three-line format; the ticket shrinks to a chip at y
+  600–640); «finds» the entry types `DENY  TCP  192.168.10.11:51544 → 10.20.1.10:443` over ~2 s (it starts on «finds» so
+  it is done before b2); «line» the finished entry glows once.
 
 b2 SAY: "Right now, that might look like noise. By the end of today's class, you'll read it in about ten seconds: who is asking, what they're asking for, and why the firewall said no. You'll also spot the mistake in the one rule the old contractor left behind: allow TCP from source port four forty-three."
-- SHOW: «noise» the entry's characters flicker once; «ten» a stopwatch "10 s" beside the window; «who» a bracket under
-  the source socket with "Who?"; «what» a bracket under the destination socket with "What?"; «no» a bracket under DENY
-  with "Why?"; «mistake» the policy card's row 1 outlines with an amber "?" (no explanation
-  yet); «contractor» a small tag "left by the old contractor" on the row; «allow» the row types `Allow TCP from source
-  port 443`; «forty-three» the "443" in that row glows.
-- Phone (phone 4): the entry is three lines (`DENY   TCP` / `192.168.10.11:51544` / `→ 10.20.1.10:443`, mono 19, 32 per
-  line) and each label sits to the RIGHT of its own line from x 280: "← Why?" beside line 1, "← Who?" beside line 2,
-  "← What?" beside line 3. The stopwatch sits in the window's top-right corner (x 444–508).
+- SHOW: «noise» the entry's characters flicker once; «ten» a stopwatch "10 s" (desktop beside the window; phone in the
+  window's top-right corner, x 444–508); «who» a bracket under the source socket with "Who?"; «what» a bracket under the
+  destination socket with "What?"; «no» a bracket under DENY with "Why?"; «mistake» the policy card's row 1 outlines with
+  an amber "?" (no explanation yet); «contractor» a small tag "left by the old contractor" on the row; «allow» the row
+  types `Allow TCP from source port 443`; «forty-three» the "443" in that row glows.
+- Phone: the entry is three lines (`DENY   TCP` / `192.168.10.11:51544` / `→ 10.20.1.10:443`, mono 19, 32 per line) and
+  each label sits to the RIGHT of its own line from x 280: "← Why?" beside line 1, "← Who?" beside line 2, "← What?"
+  beside line 3.
 
 b3 SAY: "Here's the big idea for the whole chapter. Every service on a network listens behind a door with a number on it. A firewall is a list of which doors are open, and to whom. So let's learn the doors."
-- SHOW: «idea» the log window shrinks to a strip at the top (desktop y 60–100; phone y 40–110 two lines); «service» a
-  DoorBuilding "Booking server / 10.20.1.10" builds at the right with three shut doors; «door» door 1 swings open;
-  «number» the three plates show "?" (no numbers yet); «firewall» the firewall glows; «open» door 2 opens, door 3 stays
-  shut; «whom» a dotted arrow from the clinic to door 1; «doors#2→learn» the three "?" plates pulse once.
-- Phone: the building at its phone slot (x 296–516), the firewall and clinic at left (x 24–260).
+- SHOW: «idea» the policy card, the ticket and the clock chip fade out (they return in the ticket scene), and the log
+  window shrinks to a strip at the top (desktop y 36–92; phone y 40–136, three lines); the cloud slot becomes a "cloud
+  (VPC)" tag that waits for the building's roof; «service» the EdgeStrip's internet slot fades to 0 (motion A3) and a
+  DoorBuilding "Booking server / 10.20.1.10" builds on the cleared space with three shut doors (desktop x 560–900, y
+  120–326; phone x 296–516, `y_top` 270 → y 270–488), the "cloud (VPC)" tag landing on its roof; «door» door 1 swings
+  open; «number» the three plates show "?" (no numbers yet); «firewall» the firewall glows; «open» door 2 opens, door 3
+  stays shut; «whom» a dotted arrow runs clinic → firewall → door 1 across the cleared gap; «doors#2→learn» the three "?"
+  plates pulse once.
+- Phone: on «service» the firewall and clinic shrink into x 24–260, y 300–600; the arrow runs from them to door 1.
 
 ### P1-2 · title — Every Door Has a Number (`title-icons`)
 visual: `{ kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.4 · Part 1', title: 'Every Door Has a Number', sub: 'Ports, protocols, services, and traffic types: how ports work, and the services everyone uses.', icons: ['door', 'server', 'lock', 'pc', 'globe', 'router'] }`, cues `{ almost: 'types' }`.
@@ -436,22 +438,26 @@ b3 SAY: "Who decides the numbers? An organization called IANA keeps the official
 
 b4 SAY: "Don't memorize those edges today; the chapter's first page has them. What matters is the pattern. The server waits on a fixed, famous number. The client comes from a temporary one it picked a moment ago."
 - SHOW: «edges» the segment edges dim with a "page 1" tag; «pattern» the strip slides down and shrinks (desktop y
-  470–500; phone y 600–640) and the building and FrontDesk return; «server→srv4» Records lit, a star badge "fixed,
+  470–500; phone y 200–240, under the merged line and the "Always" pill) and the building and FrontDesk (phone (90,560))
+  return; «server→srv4» Records lit, a star badge "fixed,
   famous" on door 1; «client» FrontDesk glows with a chip ":51544"; «picked» a small dice icon spins once on the chip.
 
 b5 SAY: "And fixed doesn't mean forced. A port number is a convention, not a law. Port eighty means web only because servers agree to listen there. An admin can run a web server on eighty-eighty, and it works exactly the same. That's why next-generation firewalls look at the traffic itself. For the exam, always assume the standard ports."
 - SHOW: «forced» the star badge dims; «convention» a tag "convention, not law"; «eighty→e80b5» door 1 "TCP 80 · web" glows;
   «agree» a small handshake icon on its plate; «admin» an admin icon beside the building; «eighty-eighty» a fourth door "TCP
-  8080 · web" grows the building (desktop to y 388; phone to y 570, FrontDesk moves to (90,610)) and lights; «same» ✓ on both web doors; «next-generation» chip "NGFW
+  8080 · web" grows the building downward (desktop to y 388; phone to y 570 on the right, x 296–516; FrontDesk stays at
+  (90,560)) and lights; «same» ✓ on both web doors; «next-generation» chip "NGFW
   (1.2): inspects the traffic"; «standard→std5» pill "Exam: assume standard ports".
 - (v2, teacher S4: moved here from the ticket scene, as the second angle on "fixed, famous number".)
+- Phone (v3, phone C8 + motion A4): on «forced» the b4 strip fades to 0; the "convention, not law" tag, the NGFW chip
+  and the exam pill appear one after another in y 200–290.
 
 ### P1-6 · port-pair — The reply swaps the ports (`pair-rule` = `header-fields` + rule card)
 visual: `{ kind: 'anim', name: 'pair-rule', caption: 'One HTTPS request and its reply', sub: 'FrontDesk → booking server',
 preview: { cue: 'field', n: 5 }, fields: [{ k: 'sa', label: 'From address', cue: 'from' }, { k: 'sp', label: 'From port',
 cue: 'temporary' }, { k: 'da', label: 'To address', cue: 'to' }, { k: 'dp', label: 'To port', cue: 'well-known' }, { k:
 'tr', label: 'Transport', cue: 'tcp' }], cols: [{ name: 'Request', vals: { sa: '192.168.10.11', sp: '51544', da:
-'10.20.1.10', dp: '443', tr: 'TCP' } }, { name: 'Reply', cue: 'answers', mark: ['sp', 'dp'], valCues: { sa: 'answers', da:
+'10.20.1.10', dp: '443', tr: 'TCP' } }, { name: 'Reply', cue: 'answers', phoneCue: 'swaps', mark: ['sp', 'dp'], valCues: { sa: 'answers', da:
 'answers', tr: 'answers', sp: 'swaps', dp: 'swaps' }, swap: { cue: 'swaps', from: { sp: 'dp', dp: 'sp' } }, was: { sp:
 'was 51544', dp: 'was 443' }, vals: { sa: '10.20.1.10', sp: '443', da: '192.168.10.11', dp: '51544', tr: 'TCP' } }] }`.
 v2 (motion 1, phone 5): column 2's VALUES do not appear with the column: the addresses and transport fade in quietly on
@@ -473,26 +479,29 @@ b1 SAY: "An address and a port together make a socket, and these two sockets nam
   address and transport values fade in, its two port cells empty; «think» a thinking icon by the header; «source→qs» an
   amber "?" in the reply's From-port cell; «destination→qd» "?" in its To-port cell.
 - (Spoken guess G1. The answer is the next beat. The two numbers the learner must swap, 51544 and 443, stay visible.)
-- Phone: column 1 STAYS on screen through b1 (no crossfade). The socket outlines are tinted bands behind rows 1–2 and
+- Phone: column 1 STAYS on screen through b1: `phoneCue: 'swaps'` (component change 5) moves the phone crossfade to
+  b2. The socket outlines are tinted bands behind rows 1–2 and
   3–4 with a "socket" pill at the right end of the address row (x 420–510). On «answers» a small "Reply →" pill at the
   top right; on «source→qs» / «destination→qd» an amber "reply: ?" pill at the right end of the From-port / To-port
   rows (x 400–516; the values end near x 300).
 
-b2 SAY: "The reply simply swaps them. It comes from four forty-three, back to five one five four four, the exact door FrontDesk is waiting at. If you worked it out from who's answering whom, that's the right way to think about it. In Lab eleven, you'll step through this exact exchange and watch the swap yourself."
+b2 SAY: "The reply simply swaps them. It comes from four forty-three, back to five one five four four, the exact door FrontDesk is waiting at. If you worked it out from who's answering whom, that's the right way to think about it. In Lab eleven, you'll step through the same kind of exchange, FrontDesk to Records, and watch the swap yourself."
 - SHOW: «swaps» the two port values fly from column 1 into column 2's crossed rows (`swap`); «forty-three» the reply's
   From port "443" lands with a pop; «back» its To port "51544" lands; «waiting» the "was …" notes appear inside the two
   cells (desktop: drawn by the wrapper, right-aligned inside the cell, before the ≠); «worked» a chip "who answers
   whom?" under the table (desktop y 450); «whom» it gains a ✓; «eleven» the chip makes way for a LabStrip "Lab 11 ·
-  watch the swap" (desktop y 450–510; phone y 600–650); «swap→swap2» the strip's swap icon turns once.
-- Phone: on «swaps» the view crossfades to column 2 as the ports land.
+  watch the swap" (desktop y 450–510; phone y 600–650); «Records» a small Records icon joins the strip; «swap→swap2» the strip's swap icon turns once.
+- Phone: on «swaps» the view crossfades to column 2 (`phoneCue`) as the ports land.
 
 b3 SAY: "Let's lock that in, because that swap explains how firewall rules are written. The only number you know in advance is the server's port. The client's port is random. So a rule that lets the clinic reach the booking site says: allow TCP to port four forty-three. Not from it. To it."
 - SHOW: «lock» the LabStrip fades; «firewall» a small firewall icon beside the table; «advance» the request's 443 cell
   rings (text-primary ring: "the one you know"); «random» the 51544 cell gets a dice + amber outline; «allow» the table
   drops to 15% and the rule card draws OVER it (desktop x 120–840, y 170–430): line 1 at y 220 types "Allow TCP to
   10.20.1.10 port 443"; «Not» a struck variant "from port 443" (amber strike) at y 262; «To#2→to3» "to" in line 1 glows.
-- Phone: on «allow» rows 1, 3 and 5 fade out, the two port rows slide up to y 150–290, and the rule card takes y 320–640
-  (one item per line; "Allow TCP to 10.20.1.10 port 443" ≈ 340 units).
+- Phone (v3, phone C2): on «firewall» the whole HeaderFields group fades to 0 and the wrapper draws its OWN two-row mini
+  table at y 150–290 (row rectangles from `hfLayout`): "Server port · 443 (you know it)" and "Client port · 51544
+  (random)"; «advance» rings row 1, «random» puts the dice on row 2; on «allow» the rule card takes y 320–640, one item
+  per line ("Allow TCP to 10.20.1.10 port 443" ≈ 340 units). HeaderFields itself never moves rows.
 
 b4 SAY: "What about the replies coming back from four forty-three? A stateful firewall, from chapter one point two, remembers the request and lets its reply back in automatically. A stateless filter, like the security list from chapter one point three, has no memory, so it needs a second rule for the replies."
 - SHOW: one reply lane (desktop y 350; phone y 470) with a tag at each end: «replies» a reply chip "from :443" enters
@@ -548,7 +557,7 @@ b0 SAY: "Ports live inside TCP and UDP headers. But TCP and UDP are only two of 
   fields; «things» the payload empties to a "?"; «receiver» a server icon at the right edge with "?"; «field» the
   Protocol field glows; «cargo» a "?" types in it.
 - v2: «next» a small grey tag "IPv6: next header" (SME 8). Layout (motion S10, phone 9): desktop PacketBar x 60–760 with
-  the "receiver ?" server at x 850; phone: the receiver at (470,70) above the vertical bar, and after «cargo» the bar
+  the "receiver ?" server at x 850; phone: the receiver at (470,70) above the vertical bar; on «cargo» the receiver fades and the bar
   compresses to y 110–250 ("IP header · Protocol = ?" + payload).
 
 b1 SAY: "Six means TCP. Seventeen means UDP. One means ICMP, the network's own message service. Network Plus calls these the IP types. In part two, you'll meet three more that build tunnels: forty-seven, fifty, and fifty-one."
@@ -564,6 +573,8 @@ b2 SAY: "Here's the part people get wrong. Only TCP and UDP have ports. ICMP has
 - SHOW: «wrong» an amber "mix-up" tag; «Only» a "Has ports?" column fills "Yes" on the TCP and UDP rows; «ICMP→icmp2»
   "No" on ICMP and on the three part-2 rows; «ping» a chip "ping → port ?" with the "port ?" struck (amber); «permit» a
   rule chip "permit icmp"; «stop» the struck chip pops away.
+- Phone (v3, phone C9): from «wrong» the bar dims to 25% and the "mix-up" tag and the two chips ("ping → port ?",
+  "permit icmp") sit in the bar's band (y 110–250); they pop on «stop», so b3's lab strip has y 40–96 to itself.
 
 b3 SAY: "The table on the chapter's second page also lists a rarer one, SCTP, that you may see as a wrong answer. And in Lab eleven, you'll read this protocol field on real packets."
 - SHOW: «table» the IP types table glows; «SCTP» a grey row "132 · SCTP (page 2)" joins the table, dim; «answer» it gets a small "distractor" tag;
@@ -589,8 +600,7 @@ b2 SAY: "Reason two: when the exchange is tiny, or late is as bad as lost, use U
 
 b3 SAY: "Reason three: when there's nobody to shake hands with yet. A device asking for an address with DHCP doesn't know who the server is, so it calls out to everyone. TCP needs one known partner, so it can't work that way."
 - SHOW: «nobody» reason card 3 "No partner yet → UDP"; «DHCP» a DHCP chip drops into UDP; «everyone» a ripple from a
-  PC icon on the chip; «partner» the TCP bin's handshake mini shows "?" at the far end with an amber ✕.
-- v2 (motion S4): the TCP handshake's far end shows "?" with a NEUTRAL ✕ ("can't: no partner"), never amber.
+  PC icon on the chip; «partner» the TCP bin's handshake mini shows "?" at the far end with a neutral ✕ ("can't: no partner").
 
 b4 SAY: "Reason four: simple devices sending lots of small updates, where losing one isn't a disaster: time sync, which is NTP; monitoring, which is SNMP; and log messages, which is syslog. That gives you the set to learn. DNS, DHCP, TFTP, NTP, SNMP and syslog run over UDP. TFTP is a tiny file mover you'll meet in a few minutes. SIP, for phone calls, can use either. Almost everything else is TCP."
 - SHOW: «simple» reason card 4 "Small, constant updates → UDP"; «time» NTP chip → UDP; «monitoring» SNMP chip →
@@ -631,8 +641,8 @@ b0 SAY: "Now ICMP. It doesn't carry your data. It carries reports about the netw
 b1 SAY: "Echo request and echo reply: that's ping, asking are you there, and getting yes back. Time exceeded: a router dropped a packet whose time to live ran out, which is how traceroute maps a path. And destination unreachable: a router has no route to that network, or can't deliver to the host."
 - SHOW: «Echo» card 1 "Echo request / reply → ping"; «are» an echo chip travels laptop → server (no firewall rule yet:
   the firewall is drawn open); «yes» a reply chip returns ✓; «Time» card 2 "Time exceeded → traceroute"; «dropped» a packet falls off a mini three-hop path; «traceroute» a
-  mini path of three hops with a TTL counter 3 → 2 → 1 → 0 under the top band; «destination» card 3 "Destination
-  unreachable"; «route» a router glyph on the mini path shows "no route" with an amber ✕; «host» a host icon beside it gets
+  mini path of three hops with a TTL counter 3 → 2 → 1 → 0 inside card 2; «destination» card 3 "Destination
+  unreachable"; «route» a router glyph on the mini path shows "no route" with a neutral ✕; «host» a host icon beside it gets
   "can't deliver".
 
 b2 SAY: "Here's a puzzle I've seen fool a lot of new techs. You ping a company's web server, and every ping times out. Yet the website loads perfectly in your browser. Is the server down? No."
@@ -651,20 +661,22 @@ b4 SAY: "In Lab eleven, you'll open a ping in Packet Tracer and see it for yours
 
 ### P1-11 · remote-access — Remote access: 22, 23, 3389 (`remote-doors`, new)
 Set: Dana's desk PC at the left (desktop (110,300)); R1 in a "closet" outline at the right (desktop x 700–900, y
-200–400) drawn as a DoorBuilding variant with a door column (empty); a switch midpoint (430,300) on the path. Phone:
-Dana's PC (90,580), switch (270,470), R1 closet (296–516, 120–400) with its door column; top band y 40–110 for tags.
+200–400) drawn as a DoorBuilding variant with a door column (empty); a switch midpoint (430,300) on the path. Phone
+layout: see the b0 layout note (the only phone instruction for this scene).
 
 b0 SAY: "First job: managing devices from your desk. Routers and servers live in closets, and you reach them over the network. Either as a command line, where you type and it prints text, or as a whole graphical desktop."
 - SHOW: «desk» Dana's PC glows; «closets» the closet outline draws; «network» the path draws PC → switch → R1;
   «command» a terminal window "R1>" over the PC; «prints» a line of text types in it; «desktop» a small desktop window
   thumbnail beside it.
-- v2 layout (motion 13, phone 15): Phone: closet x 300–516, y 260–560 (3–4 doors at 52); Dana's PC (80,600) with the
-  terminal window above it (x 24–250, y 480–570); switch (180,420); eavesdropper + capture window at x 24–280,
-  y 280–370 with the text on two lines ("Password:" / "Spring2026"); b3's fingerprint card and warning use the top band
-  (y 40–110) one after the other. b5 (its own set): desktop cloud top-centre (x 380–620, y 40–140), scanner dots run
-  down-right to door 3, rule chip x 560–900 at y 160, the "home" laptop at (450,470) with its tube; phone cloud y
-  40–120, rule chip x 24–360, y 150–190, home laptop (80,300) with its tube, switch and terminal fade. The b5 swap and
-  the b7 clear happen on the beat's first cue word (motion S6).
+- Layout (v3; motion 13 / A12, phone 15 / C13): Phone: closet x 300–516, `y_top` 260 (3–4 doors at 52); Dana's PC
+  (80,600) with the terminal window above it (x 24–250, y 480–570); switch (180,430); the switch → closet path runs
+  HORIZONTALLY into the closet's left edge at y 430, so it never crosses the capture window; eavesdropper + capture
+  window at x 24–280, y 280–370 with the text on two lines ("Password:" / "Spring2026"); b3's fingerprint card and
+  warning use the top band (y 40–110) one after the other. b5 (its own set, swapped on the beat's first cue word):
+  desktop cloud top-centre (x 380–620, y 40–140), scanner dots run down-right to door 3, rule chip x 560–900 at y 160,
+  the "home" laptop at (450,470) with its tube; phone: the switch, terminal, eavesdropper and capture window all fade on
+  the first cue word, then cloud y 40–120, rule chip x 24–360, y 150–190, home laptop (80,300) with its tube to the
+  closet. The b7 clear also happens on its first cue word.
 
 b1 SAY: "The original command-line tool is Telnet, on TCP twenty-three. It comes from a time when networks were trusted, so it sends everything as plain text: every command, and your username and password. Anyone capturing traffic on the path reads the password straight off the screen."
 - SHOW: «Telnet» door 1 on R1 "TCP 23 · Telnet"; «twenty-three» its plate types; «trusted» a faded "1969" tag on the
@@ -695,7 +707,6 @@ b5 SAY: "Now the graphical one. RDP, the Remote Desktop Protocol, is built into 
   «encrypted→enc5» a small lock on the door; «attacked» an internet cloud appears at the far side with scanner dots; «Attackers» the dots
   move toward 3389; «guess» "***" password chips bounce; «never» a firewall rule chip "deny TCP 3389 from the internet"
   stops them (neutral ✕); «VPN» a laptop at "home" connects through a VPN tube, its RDP chip passes ✓.
-- Phone: the internet cloud takes the top band; the firewall chip sits between it and the server.
 
 b6 SAY: "You may also see VNC, on fifty-nine hundred: a remote desktop that works on any operating system. Its built-in protection is weak, so it's normally reached through SSH or a VPN, too."
 - SHOW: «VNC» a grey door "TCP 5900 · VNC (page 3)"; «any» three OS icons; «weak» an amber "weak" tag; «SSH→ssh6» a small
@@ -711,10 +722,11 @@ b7 SAY: "Put together, that's Dana's management policy. Switches and routers: SS
 ### P1-12 · file-transfer — Moving files: 20/21, 22, 69, 445 (`file-movers`, new; MsgLadder)
 v2 (motion 8, phone 13): no comparison card in the Set. The scene runs in four stages; each new stage starts on a beat
 cue and dissolves in while the old one dissolves out:
-- **Stage A (b0–b3b) FTP ladder.** Header pill row (the three questions) at desktop y 40–80; a "tracker" of four small
-  chips at the top right (x 620–920, y 40–80) that collects the protocol names as they are taught (replaces "1 2 3 4"
-  headers); ladder client x 170 / FTP server x 790, lanes y 110–330. Phone: tracker chips in a row at y 40–80 (4 × 110),
-  question line at y 405, ladder lanes from y 110, actors x 90 / 450; the USER/PASS, LIST and RETR chips ride ON the
+- **Stage A (b0–b3b) FTP ladder.** Header pill row (the three questions) at desktop y 40–80; a "tracker" of four
+  two-line chips at the top right (desktop 75 × 52 each, x 600–920, y 36–88; name on line 1, port on line 2 in mono 19,
+  e.g. "SFTP" / "TCP 22") that collects the protocols as they are taught; ladder client x 170 / FTP server x 790, lanes
+  y 110–330. Phone (v3, phone C10): tracker chips 110 × 52 in a row at y 36–88, question line at y 405, actor heads from
+  y 96, ladder lanes from y 110, actors x 90 / 450; the USER/PASS, LIST and RETR chips ride ON the
   control arrow one after another (each replaces the last), so the phone ladder has 4 rows: control (y 120), active :20
   (178), "use a high port" chip (236), passive (294).
 - **Stage B (b4–b6) TFTP.** IP phone x 170 and TFTP server x 790 as a two-arrow ladder at y 160–300; booting devices row
@@ -732,7 +744,7 @@ b0 SAY: "We're about halfway through today. Next job: moving files. Four protoco
   «login» "Login?"; «encrypted» "Encrypted?"; «UDP» "TCP or UDP?".
 
 b1 SAY: "FTP, the File Transfer Protocol, is old and still everywhere, and it's odd: it uses two connections. The control connection goes to TCP twenty-one. You log in there, and send commands: list this folder, get this file. That connection stays open for the whole session."
-- SHOW: «FTP» tracker chip 1 "FTP"; «old» a dusty "old" tag on it; «odd» an amber "odd" tag; «two» two empty lanes
+- SHOW: «FTP» tracker chip 1 "FTP" (its line 2 "TCP 20/21" types on «twenty-one»); «old» a dusty "old" tag on it; «odd» an amber "odd" tag; «two» two empty lanes
   "control" / "data"; «control» arrow client → server "TCP 21 · control"; «log» a "USER / PASS" chip rides it; «list»
   "LIST" chip; «get→get1» "RETR file" chip; «open» lane 1 stays lit; «session» a session bar runs along lane 1.
 
@@ -750,7 +762,7 @@ b3 SAY: "And the big weakness: FTP sends the login and the files as plain text, 
   outlines; «TLS» it fills "FTP + TLS"; «web» a small "TLS: see web, next" tag; «objective's» tag "not on the list".
 
 b3b SAY: "If you remember one line, make it this one: SFTP, SSH, twenty-two. Same door."
-- SHOW: «line» pill "SFTP = SSH = 22"; «twenty-two» tracker chip 2 "SFTP · TCP 22"; «door» a door icon "22" rings.
+- SHOW: «line» pill "SFTP = SSH = 22"; «twenty-two» tracker chip 2 "SFTP" / "TCP 22"; «door» a door icon "22" rings.
 
 b4 SAY: "Here's a quick one before the next protocol. A brand-new IP phone powers on, and it has to download its settings file from a server before it can do anything. It has no account anywhere. Which file protocol could it use?"
 - SHOW: stage B dissolves in on «quick»; «phone» an IP phone with a spinner; «settings» a file icon "phone.cfg" at the
@@ -759,7 +771,7 @@ b4 SAY: "Here's a quick one before the next protocol. A brand-new IP phone power
 - (Spoken guess G2. The answer is the next beat.)
 
 b5 SAY: "TFTP, the Trivial File Transfer Protocol, on UDP sixty-nine. Nice work if you got there by ruling out everything that needs a login. TFTP has no login at all, no folder listings, and no encryption. You can only get a file by its exact name, or put one. That's exactly why booting devices use it: a phone fetching its settings, a switch loading firmware, a computer starting up from the network. And admins use it to back up router configurations."
-- SHOW: «TFTP» tracker chip 3 "TFTP"; «sixty-nine» "UDP 69"; «ruling» FTP and SFTP chips dim with their "login" tags;
+- SHOW: «TFTP» tracker chip 3 "TFTP"; «sixty-nine» chip 3's line 2 "UDP 69"; «ruling» FTP and SFTP chips dim with their "login" tags;
   «login#2→nologin» a tag "no login" on chip 3; «listings» a struck "LIST" chip; «encryption» tag "no encryption";
   «get→get5» a "get phone.cfg" arrow server → phone ✓; «put» a "put" arrow the other way; «booting» a boot icon on the
   phone; «settings→set5» its spinner stops ✓; «firmware» a switch icon in the devices row gets a file; «network» a PC
@@ -771,7 +783,7 @@ b6 SAY: "Because anyone who knows a file's name can fetch it, TFTP belongs only 
   amber "!".
 
 b7 SAY: "Last file mover: SMB, Server Message Block, on TCP four forty-five. It's Windows file sharing: every mapped drive and shared folder, and most NAS boxes. You open and edit a file right where it sits, and it locks the file so two people can't save over each other. Never let four forty-five reach the internet. In twenty seventeen, the WannaCry ransomware spread worldwide through exactly that door."
-- SHOW: stage C dissolves in on «Last»; «SMB» tracker chip 4 "SMB"; «forty-five» "TCP 445"; «Windows» a folder icon "S:
+- SHOW: stage C dissolves in on «Last»; «SMB» tracker chip 4 "SMB"; «forty-five» chip 4's line 2 "TCP 445"; «Windows» a folder icon "S:
   shared drive"; «NAS» a NAS glyph; «edit» a document opens in place; «locks» a lock badge on it, a second user sees
   "read-only"; «Never» a rule chip "deny TCP 445 from the internet"; «WannaCry» the world strip: a worm hops between
   exposed PCs in **red** (infected machines).
@@ -795,10 +807,14 @@ b10 PIN exam SAY: "On the exam: SFTP runs inside SSH on twenty-two. FTPS is FTP 
 Set: a browser (desktop x 170, y 300) and the booking server as a two-door DoorBuilding (x 700–900, y 200–386; doors
 empty). v2 (motion S2): NOT a third ladder. b1's TLS steps are four numbered beads along a TLS tube between them
 (desktop tube y 300, beads at x 300 / 420 / 540 / 660; the certificate card hangs under bead 2 at x 330–630, y 330–450).
-Phone (phone 14): browser (90,300), server x 300–516, y 200–360; the two door plates in the top band at the right
-(x 300–516, y 40–110, one per line, right-aligned at 516); the address bar in the top band at the left (x 24–280); tube
-y 300 with beads at x 150 / 210 / 270 / 330; the certificate card rides bead 2 at 200×100 (y 380–480), then shrinks to a
-chip "✓ booking site" beside the browser on «Three».
+Phone (v3; phone 14 / C7, motion A14): browser (90,300); server = DoorBuilding x 300–516, `y_top` 200 (2 doors → y
+200–366); the two door plates in the top band at the right (x 300–516, y 40–110, one per line, right-aligned at 516);
+the address bar in the top band at the left (x 24–280); tube y 300 with beads at x 140 / 185 / 230 / 275 (all left of
+the server); only the CURRENT bead's label shows, in one label slot above the tube (y 262, centred on x 207), each label
+replacing the last while earlier beads keep their numbers; the certificate card is 220 × 130 at x 120–340, y 380–510,
+four lines: "Certificate", "booking site ✓", "trusted CA ✓", "valid until 2027 ✓" (the phone types "booking site", not
+the full name), and it shrinks to a chip "✓ booking site" beside the browser on b1's "Three". Desktop beads keep their
+labels.
 
 b0 SAY: "Next, the web. HTTP, on TCP eighty, is how a browser asks for pages and a server sends them back. On its own it's plain text: anyone in the path can read the page, or even change it. HTTPS is the same HTTP, carried inside an encrypted TLS session, on TCP four forty-three. Here's what happens when you connect."
 - SHOW: «HTTP» door 1 "TCP 80 · HTTP"; «asks» a "GET /" chip browser → server; «back» a page chip returns; «plain» the
@@ -873,19 +889,19 @@ b3 SAY: "I want you to watch a new exam-room PC join. It has no address yet, so 
 - v2 phone: the two other PCs sit right of the PC actor's head (x 170 / 230, y 130), inside the ripple.
 
 b4 SAY: "Offer: a server answers, on port sixty-eight: you can have dot one hundred. Request: the PC broadcasts, I'll take it, so any other server that made an offer knows it wasn't chosen. And Acknowledge: the server confirms, and the PC starts using the address. Discover, Offer, Request, Acknowledge: DORA."
-- SHOW: «Offer» arrow 2 "Offer: 192.168.10.100" to ":68"; «Request» arrow 3 "Request: I'll take it"; «broadcasts» a
+- SHOW: «Offer» arrow 2 "Offer" (bare); «Request» arrow 3 "Request: I'll take it"; «broadcasts» a
   broadcast ripple on it; «other» a ghost second server fades in at the far right;
   «chosen» the ghost server gets "not chosen"; «Acknowledge» arrow 4 "Acknowledge"; «using» the PC's
   label "192.168.10.100" ✓; «DORA» the four arrows' initials glow and a pill "D · O · R · A".
-- v2 (motion S3): on «Offer» arrow 2 is bare "Offer"; «hundred» its address "192.168.10.100" lands; «sixty-eight→o68»
-  ":68" lands. Phone: the ghost server at (450,610) with "not chosen" under it.
+- v2 (motion S3): «hundred» arrow 2's address "192.168.10.100" lands; «sixty-eight→o68» ":68" lands. Phone: the ghost
+  server at (450,610) with "not chosen" under it, and the DHCP server's lifeline ends at y 560 (phone C4).
 
 b5 SAY: "Keep one word from that: broadcast. Ordinary one-to-one traffic, like a web request, is called unicast. A broadcast goes to every device on the local network, and routers don't pass it on. That's why a DHCP server on another network needs a router set up as a DHCP relay, which passes the request on to the server. In Lab eleven, you'll watch an ARP broadcast flood the clinic and stop at R1. Part two covers all four traffic types."
 - SHOW: «broadcast→bc5» a word card "broadcast"; «unicast» a single arrow PC → server with a card "unicast"; «routers»
-  a ripple stops at a router wall (neutral); «another» a second network outline with a DHCP server beyond the router; «relay» the router gets a "DHCP relay" tag and forwards one unicast arrow to
+  a ripple stops at a router wall (neutral); «another» the sketch's second network glows; «relay» the router gets a "DHCP relay" tag and forwards one unicast arrow to
   a remote DHCP server; «four» a chip "four traffic types: part 2".
 - v2 (motion 15): on «Keep» the ladder dissolves into a two-network sketch: [exam PC + switch] | router | [remote DHCP
-  server] (desktop y 200–440; phone a column: LAN top, router middle, remote server bottom), the same small-LAN drawing
+  server] (desktop y 200–440; phone tiers: LAN (PC + switch) y 120–240, router y 330, remote DHCP server y 470–540; motion A13), the same small-LAN drawing
   traffic-types uses. «passes» the relay's forwarded unicast arrow reaches the server; «eleven» a LabStrip "Lab 11 · ARP
   broadcast vs ping" (desktop y 450–510; phone y 600–650); «flood» a ripple floods the sketch's LAN and stops at the
   router.
@@ -925,15 +941,15 @@ b4 SAY: "Time. The repair shop replaced the motherboard battery, and the clock n
   list "HTTPS fails · HTTP works" (words, not ✓/✗); «share» a chip "what do they share?"; «troubleshooting» it gets a ✓.
 - v2 layout (motion 11, phone SHOULD): phone pyramid at x 24–230 with tier labels to its right (x 250–516): "0 · atomic
   clock / GPS", "1 · a server wired to it", "2 · learns from 1"; Records takes the level-1 slot labelled "plays the top
-  clock" (teacher S9). b3: card 3 shrinks to y 110–220; the laptop large at (270,280) with the warning page as its
-  screen (220 × 140); "HTTP page ✓ · other PCs ✓ · DNS ✓" as three word chips at y 540–600. b4: card 3 at y 500–640
-  ("Certificate valid from 2025" / "Laptop clock: Jan 2001 ≠").
+  clock" (teacher S9). b3 (v3, phone C15): card 3 shrinks to y 110–220; the laptop centred at (270,310) (screen 220 × 140,
+  y 240–380) with the warning page as its screen; "HTTP page ✓ · other PCs ✓ · DNS ✓" as three word chips at y
+  420–470. b4: on "dates" the word chips fade, then card 3 lands at y 500–640 ("Certificate valid from 2025" / "Laptop
+  clock: Jan 2001 ≠"); the "spotted" list and the "share" chip use y 110–220 (free once card 3 has moved down).
 
 ### P1-16 · log-final — Reading Dana's log (`log-read`, reused)
 Set from frame 1: the LogLines window with the first entry (the fixed booking line, now `ALLOW` with ✓) and four empty
 entry rows. Desktop entries 60 units apart (y 120 / 180 / 240 / 300 / 360) with a decode band at y 420–500 for the active
-entry; phone: two lines per entry, five entries would not fit, so the phone shows the ACTIVE entry large (y 130–220) with
-the earlier ones as one-line summaries above it ("3389 · RDP probe · denied ✓") and the decode band at y 560–650.
+entry. Phone: see the b0 layout note (the only phone instruction for this scene).
 
 b0 SAY: "Let's finish where we started, with Dana's firewall log, because by now you can read all of it. Here are four more lines from Monday."
 - SHOW: «finish» the first entry glows ("ALLOW … :443" ✓); «read» it settles; «four» the four entries type quickly
@@ -948,7 +964,7 @@ b0 SAY: "Let's finish where we started, with Dana's firewall log, because by now
 b1 SAY: "Line one. From a stranger on the internet, to the clinic's address on the internet, on TCP thirty-three eighty-nine. That's someone knocking on Remote Desktop, hoping it's open. Denied, and it should stay denied."
 - SHOW: «one→l1» entry 1 becomes active; «stranger» a bracket under the source "internet stranger"; «internet#2→inet» a bracket
   under the destination "clinic (R1)"; «thirty-three» it adds "3389 = RDP"; «knocking» a knock icon; «Denied» a neutral
-  ✕ in the decode slot + "keep it" ✓.
+  ✕ in the decode slot + "blocked (good)".
 
 b2 SAY: "Line two. The same stranger, now trying TCP four forty-five. Padlock or folder? Folder: Windows file sharing, the WannaCry door. Denied. Good."
 - SHOW: «two→l2» entry 2 active; «forty-five» bracket "445"; «Padlock» a padlock and a folder icon flash side by side;
@@ -982,21 +998,24 @@ b1 SAY: "Next class, part two: monitoring with SNMP and syslog, directories and 
 rowCues: ['p', 'l11', 'next']; pagesDesc: [['Port pair p1', 'pair'], ['TCP or UDP p2', 'table'], ['DORA p6', 'dhcp']];
 lineCues: { l11: { desc: 'd11', opens: 'o11' } }; previewRows: true; labDesc as in the plan scene.
 v2 (motion 5, phone 2): three rows alone leave the lower half empty, so a **labPanel** "What you'll catch in Lab 11"
-(component change 2) fills it: a numbered checklist that types on the spoken words. Desktop rows y 116–332 (3 × 72),
-panel x 40–920, y 344–510 (two columns of 3 items, 46 per item); phone rows y 118–358 (3 × 80), panel y 376–644 (5 items
-+ 1 note, 44 per line). No extra tags inside the Lab 11 row; the moving bar is not counted as motion (motion CHECK).
+(component change 2) fills it: a numbered checklist that types on the spoken words. v3 geometry (motion A5 desktop,
+phone C6): desktop rows y 116–332 (3 × 72); panel title at y 362, then two columns × 4 slots at a 36-unit pitch
+(column 1 = items 1–4; column 2 = item 5 and the three note lines), last baseline 496 ≤ 510. Phone rows y 118–358
+(3 × 80); NO panel title (the Lab 11 row names the lab); 5 items at 34 + 3 note lines at 30 from y 384 (ends 644). Note
+lines on both layouts: "→ saves brightwater-1-4-ports.pkt" (≈ 350 units), "(Lab 12 opens it)", "Step 1's syslog port:
+page 2". No extra tags inside the Lab 11 row; the moving bar is not counted as motion (motion CHECK).
 
 b0 SAY: "That's today's class. Your homework: read the first six pages of the chapter. The port pair, the TCP or UDP table on page two, and the DHCP steps are all there to study slowly."
 - SHOW: «class» the rows' frame; «six→p» the pages row; its description types part by part on «pair», «table»,
   «DHCP→dhcp»; «slowly» the panel's outline draws (empty) under the rows.
 
 b1 SAY: "Then Lab eleven, Every Door Has a Number, about forty-five minutes. You'll take an inventory of the Records server's services, then catch HTTPS, FTP, TFTP, a ping and a broadcast on the wire, and read the ports in each. It opens the file Lab ten saved, and saves its own copy for Lab twelve. Its first step also asks for one port from part two, syslog's: you'll find it in the table on page two, with the other UDP services."
-- SHOW: «eleven→l11» the Lab 11 row; «forty-five→d11» its "~45 min · Ports on the wire" line; the panel's title "What
-  you'll catch in Lab 11"; items type on their words: «inventory» "1 · Inventory Records' services", «HTTPS» "2 · HTTPS +
+- SHOW: «eleven→l11» the Lab 11 row; «forty-five→d11» its "~45 min · Ports on the wire" line and (desktop only) the panel's title "What you'll
+  catch in Lab 11"; items type on their words: «inventory» "1 · Inventory Records' services", «HTTPS» "2 · HTTPS +
   HTTP: the port pair", «FTP» "3 · FTP login on 21", «TFTP» "4 · TFTP backup of R1", «broadcast» "5 · A ping and a
-  broadcast: no ports"; «opens→o11» the row's "opens brightwater-1-3-vpn.pkt" line; «copy» the panel's first note line "saves
-  brightwater-1-4-ports.pkt (Lab 12 opens it)"; «step» an empty second note line; «syslog's→syslog» it types "Step 1 also asks for syslog: table on
-  page 2"; «UDP» the note glows.
+  broadcast: no ports"; «opens→o11» the row's "opens brightwater-1-3-vpn.pkt" line; «copy» note lines 1–2 "→ saves
+  brightwater-1-4-ports.pkt" / "(Lab 12 opens it)"; «step» note line 3's slot outlines; «syslog's→syslog» it types
+  "Step 1's syslog port: page 2"; «UDP» the note glows.
 
 b2 SAY: "Then come back for part two: monitoring, tunnels, and who gets the packet. I'll see you there."
 - SHOW: «two→next» the "Next class: video part 2" row; «packet» its description glows.
@@ -1048,14 +1067,16 @@ b0 SAY: "Here's where we are. Part one is behind you. Last time: every service i
   (component change 3).
 
 ### P2-4 · plan2 — Class plan (`class-plan` intro)
-rowCues: ['prev', 'today', 'p', 'l12', 'l13', 'quiz']; v2 (phone 1, motion 6): Part 1's three rows collapse into ONE
+rowCues: ['prev1', 'today', 'p', 'l12', 'l13', 'quiz'] (v3, motion A7: real cue keys only); lineCues (intro): { l12:
+{ desc: 'close', opens: 'telnet' }, l13: { opens: 'snmp' } }; v2 (phone 1, motion 6): Part 1's three rows collapse into ONE
 summary row `doneSummary: { label: '✓ Part 1 · pages 1–6 · Lab 11', ticks: ['prev1', 'prev2', 'prev3'] }` (component
 change 2) whose three parts tick on those cues. Heights: phone summary 52, today 64, pages 64, Lab 12 80, Lab 13 80,
 quiz 64 = 404 ≤ 522 (both lab rows keep their "opens" line); desktop 40 + 5 × 54 = 310 ≤ 396. labSlots: { cue: 'labs' }
-(drawn at each row's own y); labDesc as in P1-4.
+(drawn at each row's own y); labDesc as in P1-4. The today row's sub uses the part's `short` title, "Watching,
+tunnels, traffic types" (≈ 336 units; phone C14, component change 2).
 
 b0 SAY: "You've done part one, its pages, and Lab eleven. This video is today's class. Then your homework: pages seven to thirteen, and two more labs."
-- SHOW: «one→prev1», «pages→prev2», «eleven→prev3» the summary row's three parts tick in turn (row key `prev` = «one»); «video→today» today's row highlighted;
+- SHOW: «one→prev1», «pages→prev2», «eleven→prev3» the summary row's three parts tick in turn (the row itself appears on «one»); «video→today» today's row highlighted;
   «seven→p» "Read pages 7–13"; «labs» two dashed lab-row outlines.
 
 b1 SAY: "Lab twelve, Doors Only Where Needed: you'll close every door the booking server doesn't need, and move R1 from Telnet to SSH. Lab thirteen, Keeping Watch: time, logs and SNMP for the clinic. Then the chapter quiz."
@@ -1076,10 +1097,11 @@ b0 SAY: "A network you can't see is a network you can't fix. Two protocols let o
 - v2 layout (motion S12, phone SHOULD): b1 phone: the printer is a 4th device in the row (x 90 / 210 / 330 / 450). From
   b3 on phone the scene restages as a two-actor ladder: Manager (NMS) at x 90, device at x 450 ("R1", then "Switch" from
   b5), rows at y 200 / 258 / 316 / 400, port tags right-aligned at x 516 ("UDP 161 · agent"); summary rows at y 540 / 580.
-  b7 (desktop): on "security" the switch and UPS fade (manager + R1 only); eavesdropper mid-path (455,380); default
-  chips under the manager (x 40–330, y 400–470); attacker bottom-left (100,480) with its own GET; v3 card top-right
-  (x 600–920, y 60–200); b6's summary rows at x 40–420, y 400–480. Phone b7: the v3 card replaces the top band; "public
-  = read" / "private = read + write" at the bottom. The b5 morph back happens on its first cue word (motion S6).
+  b7 (desktop): on "security" the switch and UPS fade (manager + R1 only); b6's summary rows (x 40–420, y 400–480) FADE (the pin repeats
+  them; motion A15, phone C16); eavesdropper mid-path (455,380); default chips under the manager (x 40–330, y 400–470);
+  attacker at (100,230), above the manager-to-R1 lane, with its own GET arrow; v3 card top-right (x 600–920, y 60–200).
+  Phone b7: the summary rows fade too; the v3 card replaces the top band; "public = read" / "private = read + write" at
+  y 540–600. The b5 morph back happens on its first cue word (motion S6).
 
 b1 SAY: "The Simple Network Management Protocol has two roles. An agent runs on each managed device: a switch, a router, a printer, even a battery backup. A manager, also called the network monitoring system, or NMS, collects from all of them."
 - SHOW: «roles» two role tags "agent" / "manager" (empty); «agent» agent badges on «switch», «router», a printer icon
@@ -1147,21 +1169,21 @@ b1 SAY: "Every message carries a severity, from zero to seven, and lower numbers
 
 b2 SAY: "In order: emergency, alert, critical, error, warning, notification, informational, debugging. And here's a sentence to hang them on: Every Awesome Cisco Engineer Will Need Ice cream Daily."
 - SHOW: rows 1–6 fill on «alert→r1», «critical→r2», «error→r3», «warning→r4», «notification→r5», «informational→r6»;
-  «sentence» the mnemonic line outline appears under the ladder (phone: the top band); each word types and lights its
-  row's first letter: «Every→m0», «Awesome», «Cisco», «Engineer», «Will», «Need», «Ice», «Daily».
-- v2 (motion 10, phone SHOULD): each mnemonic word types at the RIGHT end of its own ladder row (desktop x 680, same
-  baseline; phone right-aligned at x 500), so letter and level sit side by side. No separate mnemonic line.
+  «sentence» the ladder's right-hand column outlines; each mnemonic word types at the RIGHT end of its own ladder row
+  (desktop x 680, same baseline; phone right-aligned at x 500) and lights that row's first letter: «Every→m0»,
+  «Awesome», «Cisco», «Engineer», «Will», «Need», «Ice», «Daily». No separate mnemonic line.
 
 b3 SAY: "Cisco devices print the severity inside each message. Look at this one, about an interface going down. The first word, LINK, is the facility: the part of the device reporting. The number, three, is the severity: error. UPDOWN is a short name for the event. Lower numbers wake people up at night. Higher numbers are for reading later."
-- SHOW: «print» the ladder slides right/down and an empty message line outlines at the top; «Look» the message types:
-  `%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down` (phone: two lines, break after the colon);
+- SHOW: «print» the mnemonic words fade (their job is done), the ladder moves DOWN only (desktop x 300–660, 42-unit
+  rows, y 180–516; motion A9) and an empty message line outlines at the top; «Look» the message types:
+  `%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down` (phone: see the Phone line);
   «down» "changed state to down" underlines; «LINK» a bracket "facility";
   «three» a bracket "severity 3 = error" and ladder row 3 glows; «UPDOWN» a bracket "event name"; «wake» rows 0–3 tint
   "page someone"; «later» rows 5–7 tint "read later".
-- v2 phone (phone 7): line 1 "%LINK-3-UPDOWN:" at mono 30 (x 40, y 80); line 2 "Interface GigabitEthernet0/1,";
-  line 3 "changed state to down" (mono 19, underlined on «down»); bracket labels stack at y 150–230 with leaders up to
-  line 1: "LINK = facility", "3 = severity: error", "UPDOWN = event name"; the ladder slides to y 250–640 (8 rows × 48,
-  the small sub-lines drop). Devices are hidden on phone from b1 until b4 (motion 10).
+- Phone (v3, phone C5): line 1 "%LINK-3-UPDOWN:" at mono 30 (x 40, y 80); the three labels at y 115 / 145 / 175, each
+  with a short leader up to its span of line 1 ("LINK = facility", "3 = severity: error", "UPDOWN = event name"); lines
+  2–3 "Interface GigabitEthernet0/1," / "changed state to down" (mono 19) at y 210 / 236, line 3 underlined on «down»;
+  the ladder at y 260–640 (8 rows × 47; the small sub-lines drop). Devices are hidden on phone from b1 until b4.
 
 b4 SAY: "Now both protocols on one failure. At two fourteen in the morning, the cable to the exam-room access point fails. With SNMP, the switch sends a trap to one sixty-two: the dashboard turns that port red, and Dana's phone buzzes. With syslog, the switch sends, interface changed state to down, to five fourteen, stamped two fourteen and seven seconds."
 - SHOW: the ladder fades; a split stage "SNMP | syslog" (phone: top / bottom); «both» both halves outline; «morning» a clock "2:14 a.m."; «exam-room» an access
@@ -1183,7 +1205,7 @@ Set: six small PCs in a grid at the left, each with its own tiny user list (desk
 
 b0 SAY: "In any organization of real size, user accounts don't live on each computer. They live in one central directory: every user, group, computer and printer, and who belongs to what. The best known is Microsoft's Active Directory."
 - SHOW: «accounts» the PCs' user lists flicker; «each» they are struck; «directory» a central directory server (book
-  icon) draws at the centre (phone: y 300); «group» group chips pop around it; «printer» a printer chip; «belongs» thin
+  icon) draws at its slot (desktop (780,150); phone (450,300)); «group» group chips pop around it; «printer» a printer chip; «belongs» thin
   lines from users to groups; «Active» its label "Active Directory".
 
 b1 SAY: "LDAP, the Lightweight Directory Access Protocol, is how you ask a directory questions. Does this user exist? Is this her password? Is she in the nurses group? It uses TCP three eighty-nine, and plain LDAP isn't encrypted."
@@ -1194,6 +1216,8 @@ b1 SAY: "LDAP, the Lightweight Directory Access Protocol, is how you ask a direc
 b2 SAY: "LDAPS fixes that by wrapping the whole conversation in TLS, on TCP six thirty-six. It's the same pattern as HTTP and HTTPS: identical questions and answers, and a protected version on a different port."
 - SHOW: «LDAPS» a second door "TCP 636 · LDAPS"; «TLS» a tube around the question chips; «thirty-six» the plate pulses;
   «pattern» a pattern card "plain → protected"; «HTTPS» row "HTTP 80 → HTTPS 443"; «port» row "LDAP 389 → LDAPS 636".
+- Phone (v3, phone C12a): the directory's door plates are right-aligned at x 516, on two lines each ("TCP 389" /
+  "LDAP", "TCP 636" / "LDAPS").
 
 b3 SAY: "Brightwater's new practice-management app lets staff sign in with their normal clinic account. A nurse types her password into the app. The app asks the directory, on six thirty-six, to check it and to list her groups. The answer: valid, member of Nurses. Dana's rule: applications use LDAPS, never plain LDAP."
 - SHOW: the pattern card fades; «practice-management» an app server icon between a nurse PC and the directory;
@@ -1273,7 +1297,7 @@ b1 SAY: "GRE, Generic Routing Encapsulation, is the simplest tunnel there is. It
   the "Protocol: 47" call-out sits to the RIGHT of the outer IP block (x 380–516).
 - v2: «GRE→gre1» the GRE chip from b0 enlarges into the stage; «simplest» a tag "simplest tunnel".
 
-b2 SAY: "So why use it? Because a basic IPsec tunnel, like Lab ten's, only carries ordinary one-to-one traffic between the two sites, and the messages routers send each other to share their routes go to a whole group of routers at once. GRE can carry them. The common design is GRE inside IPsec: GRE does the carrying, and IPsec does the protecting."
+b2 SAY: "So why use it? Because a basic IPsec tunnel, like Lab ten's, only carries ordinary one-to-one traffic between the two sites. But routers share their routes by sending messages to a whole group of routers at once. GRE can carry those. The common design is GRE inside IPsec: GRE does the carrying, and IPsec does the protecting."
 - SHOW: «why» a "?"; «basic» a plain IPsec tube; «ordinary» a one-to-one chip passes it ✓; «sites» two small site icons at the tube's ends; «routes» a chip "routes: to a group"
   approaches it; «group» it bounces off the tube with a NEUTRAL ✕ (motion S4); «carry» it enters GRE ✓; «design» a "common design" tag; «inside» the GRE packet slides into an IPsec envelope (dashed = encrypted); «carrying» label
   "GRE: carries"; «protecting» label "IPsec: protects".
@@ -1285,17 +1309,23 @@ b3 SAY: "And one old tunnel to recognize: PPTP. It used GRE to carry its data, a
 ### P2-10 · ipsec — IPsec: IKE, AH, ESP (`ipsec-parts`, new; EdgeStrip, RuleRows, PacketBar)
 v2 order (teacher S17, M3): pieces (b0–b3) → tunnel vs transport mode (b4, moved up from the end) → ticket two (b5–b6)
 → NAT traversal in two beats with a check-in (b7–b8) → the rule list (b9) → pin.
-Set: the EdgeStrip (motion S1) with R1 "R1 · 203.0.113.1" in the clinic slot, Dana's edge firewall, the internet, and
-CloudGW "CloudGW · 203.0.113.6" in the cloud slot (desktop y 300). Three empty piece cards in the top band (desktop
-y 50–150, 3 × 270). Phone (motion 12): the strip as a column at x 100 shifted down for this scene (CloudGW y 240, cloud
-360, firewall 470, R1 590); piece cards and summary rows in x 24–516, y 30–200 (b1–b3 card band y 30–140, phone 11).
-- RuleRows (b5–b9): desktop x 200–560, y 100–250, anchored ABOVE the firewall with a short leader to it (the piece cards
-  fold into a one-line strip "IKE · AH · ESP" at y 40–70); phone x 180–516, y 420–560 beside the firewall (title + 4 rows
-  × 32).
-- NAT close-up (b7–b8, motion S18, option 2): the strip dissolves to a large NAT box at the centre (desktop x 380–580,
-  y 200–380; phone x 170–370, y 260–420) with packets as horizontal mini PacketBars: `[IP|AH|data]` with a bracket seal
-  over all three; `[IP|ESP|data]` with the seal over ESP…data only. Phone labels ≤ 4 chars (an agreed exception to
-  "phone PacketBar = vertical"). It dissolves back to the strip on b9's first cue.
+Set: the EdgeStrip with R1 "R1 · 203.0.113.1" in the clinic slot, Dana's edge firewall, the internet, and CloudGW
+"CloudGW · 203.0.113.6" in the cloud slot (desktop y 300). Three empty piece cards in the top band (desktop y 50–150,
+3 × 270).
+- Desktop (v3, motion A11): on b4's "distinction" the piece cards, b3's summary rows and pill fold into a one-line strip
+  "IKE · AH · ESP" (y 40–70), so b4's frames (y 120–260 / 300–440) and later the RuleRows card never overlap the card
+  band. RuleRows (b5–b9): x 200–560, y 100–250, anchored ABOVE the firewall with a short leader to it.
+- Phone (motion 12 + phone C11): the strip as a column at x 100 shifted down for this scene (CloudGW y 240, cloud 360,
+  firewall 470, R1 590); the firewall's label sits LEFT of the column (anchored at its right end, x 60) so RuleRows
+  covers nothing; the card band uses x 24–316, y 30–140 (b1–b3, one card at a time, full names on two lines); from b3's
+  "AH" the summary rows replace the card there (2 lines + the pill at a 32-unit pitch); ticket 2 is a 40-unit chip at
+  x 330–516, y 30–70 (its CLOSED close-up still grows from there); RuleRows x 180–516, y 420–576 (title + 4 × 32); in
+  b4 the strip fades to 0 (not 20%) under the mode frames.
+- NAT close-up (b7–b8): the strip dissolves to a large NAT box at the centre (desktop x 380–580, y 200–380; phone x
+  170–370, y 260–420) with packets as horizontal mini PacketBars: `[IP|AH|data]` with a bracket seal over all three;
+  `[IP|ESP|data]` with the seal over ESP…data only. Phone labels ≤ 4 chars (an agreed exception to "phone PacketBar =
+  vertical"); on phone the bracket label goes on two lines ABOVE the box ("integrity check =" / "proof nothing
+  changed", y 200–235) and the PAT table at x 380–516, y 280–400. It dissolves back to the strip on b9's first cue.
 
 b0 SAY: "IPsec isn't one protocol. It's a framework of three, working together. If you did Lab ten, you built one. Let me show you the names and numbers behind those commands."
 - SHOW: «protocol» a single box "IPsec" splits; «three» into three numbered empty cards; «together» lines join them;
@@ -1307,19 +1337,18 @@ b1 SAY: "Piece one: IKE, the Internet Key Exchange. It's the handshake. The two 
   their port tags "UDP 500"; «prove» ID badges on both ends ✓; «certificates» a small certificate icon; «agree» two key
   icons meet "keys agreed ✓" (beginner S7: the beat now says "keys").
 
-b2 SAY: "Then the data flows, protected by one of two protocols, and neither one has ports. AH, the Authentication Header, is IP protocol fifty-one. It proves each packet came from the real peer and wasn't changed, but it doesn't hide anything: anyone can still read it. ESP, the Encapsulating Security Payload, is IP protocol fifty. It proves the same things, and it also encrypts the contents."
+b2 SAY: "Then the data flows, protected by one of two protocols, and neither one has ports. AH, the Authentication Header, is IP protocol fifty-one. It proves each packet came from the real peer and wasn't changed, like a tamper seal, but it doesn't hide anything: anyone can still read it. ESP, the Encapsulating Security Payload, is IP protocol fifty. It proves the same things, and it also encrypts the contents."
 - SHOW: «data» data packets start along the strip; «neither» a "no ports" tag; «AH» card 2 "AH · Authentication
   Header"; «fifty-one» "protocol 51"; «changed» a seal ✓ on an AH packet; «read» its inner text stays readable (amber);
   «ESP» card 3 "ESP · Encapsulating Security Payload"; «fifty→p50» "protocol 50"; «encrypts» an ESP packet's inner text
   scrambles, lock.
-- Phone: the full names wrap to two lines on the one-card band (y 30–140).
 
 b3 SAY: "So: AH authenticates. ESP authenticates and encrypts. That's why nearly every VPN today, including Lab ten's, uses ESP. If a question asks for confidentiality in IPsec, the answer is ESP."
 - SHOW: «AH→ah3» a summary row "AH: authenticates"; «ESP→esp3» "ESP: authenticates + encrypts"; «ten's→ten3» the "Lab
   10" tag gets "uses ESP ✓"; «confidentiality» pill "Confidentiality → ESP".
 
 b4 SAY: "And one more distinction you'll see on the exam: how much of the packet ESP protects. Tunnel mode and transport mode. In tunnel mode, the whole original packet, its IP header included, is protected and wrapped in a new outer header between two gateways. That's what site-to-site VPNs use, because the gateways protect traffic for the devices behind them. In transport mode, only the payload is protected, and the original header stays where it is. That's for two hosts protecting their own conversation."
-- SHOW: «distinction» the strip dims to 20% and two empty layout frames appear (desktop y 120–260 / 300–440; phone one
+- SHOW: «distinction» the piece cards fold into the one-line strip, the EdgeStrip dims to 20% (phone: fades to 0), and two empty layout frames appear (desktop y 120–260 / 300–440; phone one
   at a time, crossfading, y 220–420); «much» a "how much?" tag; «Tunnel» frame 1 title "Tunnel mode"; «transport» frame 2
   title "Transport mode"; «whole» frame 1 fills "IP | TCP | data" inside a dashed ESP box; «outer» a NEW outer "IP" block;
   «site-to-site» two gateways with LANs behind them under frame 1; «transport#2→tp2» frame 2 builds; «payload» only "TCP
@@ -1350,9 +1379,9 @@ b7 SAY: "Now the trickiest idea in the chapter, so stay with me, one step at a t
   rewrites the IP block (amber); «breaks» the seal snaps and the packet drops in **red** (it should arrive); «thrown» it
   fades.
 
-b8 SAY: "ESP's seal leaves those addresses out, so the rewrite doesn't hurt it. But the most common kind of NAT, PAT, shares one public address among many devices and keeps their conversations apart by port, and ESP has no port. So when IKE notices NAT in the path, both ends wrap each ESP packet in UDP, on forty-five hundred. Now it has ports NAT can track. That's called NAT traversal."
+b8 SAY: "ESP's seal leaves those addresses out, so the rewrite doesn't hurt it. But the most common kind of NAT, PAT, port address translation, shares one public address among many devices and keeps their conversations apart by port, and ESP has no port. So when IKE notices NAT in the path, both ends wrap each ESP packet in UDP, on forty-five hundred. Now it has ports NAT can track. That's called NAT traversal."
 - SHOW: «ESP's→esp8» an ESP mini bar `[IP|ESP|data]` whose seal covers only ESP…data; «rewrite» it passes the rewrite ✓;
-  «PAT» the box label becomes "NAT / PAT (1.3)" (SME 4); «shares» three small PCs behind the box with ports ":50211 /
+  «PAT» the box label becomes "NAT / PAT (1.3)" (SME 4); «shares» a chip "one public address" on the box; «many» three small PCs appear behind it with ports ":50211 /
   :50290 / :51544" in its table; «port→port8» the table's column header "by port"; «ESP→none8» the ESP bar gets "no port"
   (amber); «wrap» a "UDP :4500" header snaps onto it; «forty-five→ff8» the header's number glows; «track» the table row
   "4500 ↔ R1" ✓; «traversal» label "NAT traversal".
@@ -1372,8 +1401,10 @@ Set: LAN A (a sender PC "S" + four PCs on a switch) at the left, a router, LAN B
 b0 SAY: "So far, this chapter has been about what a packet carries. The last item on the objective is about who it's for. Every packet's destination falls into one of four traffic types, and each one makes switches and routers behave differently."
 - SHOW: «carries» a packet chip at S with a cargo label "HTTP"; «who» the label flips to "To: ?"; «destination» the
   "To:" pulses; «four» the four tabs appear dim; «switches» both switches pulse; «routers» the router pulses.
-- v2 layout (motion S15, phone SHOULD): the b5 range bar at desktop y 120–170 under the tabs; phone y 590–640 under
-  LAN B with "224.0.0.0" and "239.255.255.255" ABOVE the bar. Phone chips ("web · SSH · file", the MAC, the everyone
+- v2 layout (motion S15, phone SHOULD): the b5 range bar at desktop y 120–170 under the tabs; phone (v3, motion A16): on
+  "range" the chip band empties and the bar takes it at y 596–616, with "224.0.0.0" and "239.255.255.255" BELOW it at
+  y 640 (above it they would land on LAN B's PC labels); b5's "IGMP join" and "IGMP snooping" chips stay on the LAN
+  drawing. Phone chips ("web · SSH · file", the MAC, the everyone
   address, "IPv6: no broadcast", "OSPF updates → 224.0.0.5") share ONE chip band at y 590–645, each replacing the last.
   The b1–b5 LAN sketch is the same small-LAN drawing as dns-dhcp b5. The anycast world strip swaps in on b6's first cue
   (motion S6).
@@ -1438,9 +1469,9 @@ b0 SAY: "You've probably spotted the pattern running through this chapter: an ol
 - SHOW: «pattern» the table frame glows; «old» the left header "Plain text"; «newer» the right header slot outlines;
   «securely» the right header "Secure"; «Exam» an exam tag; «audit» a clipboard icon; «line» empty row slots slide in.
 
-b1 SAY: "Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for sending mail, plain SMTP on twenty-five pairs with SMTPS on five eighty-seven, your device to your own server."
+b1 SAY: "Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for mail you send, plain SMTP on twenty-five gives way to SMTPS on five eighty-seven, from your device to your own server."
 - SHOW: rows type: «Telnet» "Telnet TCP 23 → SSH TCP 22"; «FTP» "FTP TCP 20/21 → SFTP TCP 22"; «HTTP» "HTTP TCP 80 →
-  HTTPS TCP 443"; «LDAP» "LDAP TCP 389 → LDAPS TCP 636"; «SIP» "SIP UDP/TCP 5060 → SIP over TLS TCP 5061"; «SMTP»
+  HTTPS TCP 443"; «LDAP» "LDAP TCP 389 → LDAPS TCP 636"; «SIP» "SIP UDP/TCP 5060 → SIP over TLS TCP 5061"; «mail» an empty row slot with a mail icon; «SMTP»
   "SMTP TCP 25 → SMTPS TCP 587"; «device» it adds "(your device → your server)" (beginner M2, SME 6).
 
 b2 SAY: "Three pairs break the new-port pattern, and they're the traps. SFTP shares SSH's twenty-two. SNMP version three keeps one sixty-one and one sixty-two. And SMTP on twenty-five isn't replaced between mail servers: they keep using it, and can switch on encryption on the same port, but it's optional."
@@ -1466,7 +1497,7 @@ b5 SAY: "The other half of security is closing the doors you don't need. Every l
   y 270–648 (DoorBuilding v2: 52-unit phone pitch, six doors end at y 644); «closing» title "Close the doors you don't
   need"; «listening» every door lights; «knock» knock icons hit every door; «First» a "1" chip; «off» the FTP, TFTP and
   DNS doors turn to plain wall; «running» tag "no service = no door"; «Second» a "2" chip; «firewall→fw5» the EdgeStrip's
-  firewall slides in front of the building (desktop x 420; phone it sits in the top-left band); «needed» an allow list
+  firewall slides in front of the building (desktop x 420; phone at (150,460), in the empty left half in front of the building; phone C12b / motion A8); «needed» an allow list
   starts (desktop x 40–400, y 80–300; phone the top band y 40–250); «sources» its "from" column outlines; «deny→dn5» its
   last row "* deny everything else".
 
@@ -1476,25 +1507,29 @@ b6 SAY: "Here's Dana's list for the booking server. Customers on the internet: T
   only"; «Everyone» row 3 "Everyone else · nothing (implicit deny)"; crossed door icons pop on «Telnet→t6», «FTP→f6»,
   «SMB», «Remote».
 
-b7 SAY: "In Lab twelve, you'll build the customers' part of this. You'll find that Packet Tracer's booking server answers FTP with a default login, and you'll switch off what isn't needed. Then you'll add an access list, the router's own allow and deny rules, on CloudGW, the cloud's gateway router, allowing only the web ports. The lab has no separate firewall, so that access list plays its part. Then you'll switch FTP back on by mistake, and prove the access list still stops the login."
+b7 SAY: "In Lab twelve, you'll build the customers' part of this. You'll find that Packet Tracer's booking server answers FTP with a default login, and you'll switch off what isn't needed. Then you'll add an access list on CloudGW, the cloud's gateway router. An access list is the router's own set of allow and deny rules, and this one allows only the web ports. The lab has no separate firewall, so that access list plays its part. Then you'll switch FTP back on by mistake, and prove the access list still stops the login."
 - SHOW (motion 7: one layer at a time): «twelve» the allow list fades and a LabStrip "Lab 12 · Doors Only Where Needed"
-  takes the bottom (desktop y 450–510; phone the top band); «customers'→cust7» row 1 of the list echoes on the strip
+  takes the bottom-left (desktop x 40–540, y 462–512, clear of the building's bottom edge; phone the top band, where
+  the allow list was); «customers'→cust7» row 1 of the list echoes on the strip
   "customers: 443 · 80"; «Packet» a Packet Tracer icon on the strip; «default» the FTP door reappears with an amber "default login!"; «switch» it and the other
   spare doors turn back to wall ("layer 1: services off"); «access» the firewall in front of the building MORPHS into the
-  CloudGW router with an ACL card "PUBLIC-SUBNET: 443 · 80 · echo replies" (matches Lab 12's three lines; phone 16);
-  «CloudGW» its label "CloudGW"; «web» the card's 443 and 80 lines glow; «separate» a tag "no firewall in the lab"; «plays» it becomes a small
-  "layer 2: the ACL" chip on CloudGW; «mistake» the FTP door re-opens (amber);
+  CloudGW router with an ACL card "PUBLIC-SUBNET: 443 · 80 · echo replies" (matches Lab 12's three lines; phone: the
+  morph happens in place at (150,460) and the card sits under it on two lines, x 24–280, "PUBLIC-SUBNET:" / "443 · 80 ·
+  echo replies");
+  «CloudGW» its label "CloudGW"; «gateway» a sub-label "cloud's gateway router"; «rules» the card's header "allow / deny
+  rules"; «web» the card's 443 and 80 lines glow; «separate» a tag "no firewall in the lab"; «plays» it becomes a small
+  "layer 2: the ACL" chip on CloudGW (phone: the "layer 1" / "layer 2" chips sit at y 560–640); «mistake» the FTP door re-opens (amber);
   «stops» a login probe stops at CloudGW with a NEUTRAL ✕ ✓ (beginner M5: says which layer is which).
 
 ### P2-13 · port-list — The whole list in one place (`port-memory`, new)
 Set (v2, motion 11, phone 8):
 - Desktop: TWO number rows, "Port numbers (not to scale)": row 1 = 20 … 123 (11 slots, 78 each, y 170), row 2 = 161 …
-  5061 (12 slots, 72 each, y 350); each slot shows the number (mono 20) with the name under it (19 units, ≤ 7 chars per
-  line; "SQL" / "Server" on two lines) and a small transport word under that. The "No ports" shelf at y 450–500.
+  5061 (12 slots, 72 each, y 350); each slot shows the number (mono 20) with the name under it (19 units; row 1 ≤ 7 chars per
+  line, row 2 ≤ 6 chars per line in its 72-unit slots: "SQL" / "Server", "SIP" / "+TLS") and a small transport word under that. The "No ports" shelf at y 450–500.
 - Phone: a "learned so far" strip at y 40–110 (numbers only, mono 19, two lines ≤ 26 chars) that adds each group's
   numbers when it finishes, and a GROUP CARD at y 130–620 for the current beat: one row per entry at a 52-unit pitch with
   the transport as a word ("20 · TCP · FTP data" … "25 · TCP · SMTP, server ↔ server"). b4's arcs become rows ("389 →
-  636 · LDAP → LDAPS", "80 → 443 · HTTP → HTTPS", "5060 → 5061 · SIP → SIP+TLS", and in amber "23 → 22 · SSH sits one
+  636 · LDAP → LDAPS", "80 → 443 · HTTP → HTTPS", "5060 → 5061 · SIP → SIP + TLS", and in amber "23 → 22 · SSH sits one
   BELOW"); b6's shelf replaces the card; b7's look-alike card is six two-line rows from y 130 at 82 each.
 
 b0 SAY: "Last scene. I'll give you the whole list, with hooks to hang it on. On the exam, you'll go both ways: from a number to a service, and from a service to a number. Twenty entries cold is hard. Twenty entries in small groups is much easier."
@@ -1516,7 +1551,8 @@ b3 SAY: "Eighty is the web, and one twenty-three is one, two, three, keep time. 
 
 b4 SAY: "Secure versions usually sit higher: three eighty-nine to six thirty-six for LDAP, eighty to four forty-three for the web, and fifty sixty to fifty sixty-one for SIP. The big exception is SSH: twenty-two, one below Telnet."
 - SHOW: «higher» an "up" arrow tag; «eighty-nine» "389 · LDAP"; «thirty-six» "636 · LDAPS" with an arc from 389 (within
-  row 2); «forty-three» "443 · HTTPS" with a down-curving arrow from 80 (row 1 → row 2); «sixty→sip» "5060"; «sixty-one»
+  row 2); «forty-three» "443 · HTTPS" with an ELBOW arrow from 80 (down from 80's transport word to y 270, left along y 270,
+  then down to 443; never diagonal across row 1's names; motion A10); «sixty→sip» "5060"; «sixty-one»
   "5061" with an arc; «exception» an amber arc from 23 DOWN to 22.
 
 b5 SAY: "In the five hundreds: five fourteen is syslog, and five eighty-seven is your device sending mail. Four forty-three is the padlock, and four forty-five is the folder. And the big four-digit numbers are Microsoft and voice: fourteen thirty-three, SQL Server. Thirty-three eighty-nine, Remote Desktop. Fifty sixty and sixty-one, SIP."
@@ -1526,15 +1562,16 @@ b5 SAY: "In the five hundreds: five fourteen is syslog, and five eighty-seven is
 
 b6 SAY: "And the ones with no port at all: ICMP is protocol one, GRE forty-seven, ESP fifty, and AH fifty-one. IKE is the tunnel piece that does have a port: UDP five hundred, or forty-five hundred with NAT."
 - SHOW: «port» the shelf "No ports · IP protocol numbers" lights (phone: replaces the card); «ICMP» "ICMP 1";
-  «forty-seven» "GRE 47"; «fifty→e50» "ESP 50"; «fifty-one» "AH 51"; «IKE» a chip "IKE · UDP 500" on row 1 beside 123's
-  slot; «forty-five» it adds "/ 4500 with NAT".
+  «forty-seven» "GRE 47"; «fifty→e50» "ESP 50"; «fifty-one» "AH 51"; «IKE» a chip "IKE · UDP 500" at the shelf's right end
+  (desktop x 600–910, y 450–500; motion A10: it sits beside its siblings, not on row 1); «forty-five» it adds "/ 4500 with
+  NAT".
 
 b7 SAY: "Finally, the look-alikes that cost points. SFTP inside SSH, versus FTPS, FTP with TLS. FTP with a login, versus TFTP with none. One sixty-one for polls, versus one sixty-two for traps. Sixty-seven, server, versus sixty-eight, client. Twenty-five, server to server, versus five eighty-seven, your device. And AH, which only authenticates, versus ESP, which encrypts too."
 - SHOW: «Finally» the rows dim to 15% under a look-alike card (desktop x 140–820, y 80–480, six rows); rows build:
   «SFTP» row 1; «TFTP» row 2; «polls» row 3; «Sixty-seven→r4» row 4; «Twenty-five→r5» row 5; «AH» row 6; «encrypts» the
   card's ✓.
 
-b8 PIN exam SAY: "On the exam: know every port both ways, with its transport. The UDP ones are DNS, DHCP, TFTP, NTP, SNMP and syslog. And they assume the standard ports, every time."
+b8 PIN exam SAY: "On the exam: know every port both ways, with its transport. The UDP ones are DNS, DHCP, TFTP, NTP, SNMP and syslog. And the exam assumes the standard ports, every time."
 
 ### P2-14 · final2 — Two tickets, closed (`two-tickets`, closing mode)
 Set: the open2 layout with both tickets CLOSED (stamps visible) from frame 1 (visual.enter: dissolve).
@@ -1572,7 +1609,8 @@ b0 SAY: "That's today's class. Your homework: read pages seven to thirteen. The 
 b1 SAY: "Then the labs, in order. Lab twelve, Doors Only Where Needed, about fifty-five minutes: close the booking server's spare doors, and move R1 from Telnet to SSH. It opens the file Lab eleven saved. Lab thirteen, Keeping Watch, about fifty minutes: time, logs and SNMP for the clinic, all on UDP. It opens Lab twelve's file."
 - SHOW: «twelve→l12» the Lab 12 row; «spare→d12» its "~55 min · Close doors, SSH not Telnet" line types (≈ 1.5 s);
   «opens→o12» "opens brightwater-1-4-ports.pkt"; «thirteen→l13» the Lab 13 row; «logs→d13» its "~50 min · Time, logs
-  and SNMP" line types; «UDP» a small "UDP" word chip on the row's right (desktop) / end of line 1 (phone); «opens#2→o13»
+  and SNMP" line types; «UDP» "· all UDP" is appended to the Lab 13 row's description line (desktop: the line reads "~50 min · Time, logs
+  and SNMP · all UDP", motion A17; phone: the end of line 1); «opens#2→o13»
   "opens brightwater-1-4-locked.pkt".
 
 b2 SAY: "Then take the chapter quiz. Score eighty percent, and chapter one point four is done. Next class is chapter one point five: the cables, fiber and radio waves that all these packets travel on. I'll see you there."
@@ -1670,7 +1708,7 @@ Part 2:
 Method (unchanged; scratchpad plancheck.py): every cue word's position (first occurrence or #n, the `cueIndex` rule),
 the longest run of spoken words with no new event across each scene (beat tails + heads, first and last words), pins
 excluded; it also confirms every cue word is spoken in its beat and that no cue key repeats in a scene. Cues are never
-written with guillemets outside their own beat (layout notes name other beats' cues in plain quotes). **v2 result: all
+written with guillemets outside their own beat (layout notes name other beats' cues in plain quotes). **v3 result: all
 cue words found, no duplicate keys, longest run ≤ 14 words in every scene.** The class-plan bar is NOT counted as motion
 (motion CHECK): homework1's labPanel and homework2's typed lines carry the events.
 
@@ -1689,7 +1727,7 @@ cue words found, no duplicate keys, longest run ≤ 14 words in every scene.** T
 | remote-access | 13 | traffic-types | 13 |
 | file-transfer | 13 | secure-pairs | 14 |
 | web-email | 14 | port-list | 14 |
-| dns-dhcp | 14 | final2 | 14 |
+| dns-dhcp | 14 | final2 | 13 |
 | ntp | 14 | next2 | 5 |
 | log-final | 13 | homework2 | 14 |
 | next1 | 6 | | |
@@ -1741,8 +1779,10 @@ spelled out in proto-field b0).
      parts tick on their cues (plan2).
    - `lineCues` in **intro** mode too (P1 plan b0).
    - `labPanel: { lab, title, items: [[text, cue]], notes: [[text, cue]] }` (homework): a numbered checklist under the
-     rows that types on the spoken words and fills the empty half (homework1; desktop y 344–510 in two columns, phone
-     y 376–644).
+     rows that types on the spoken words and fills the empty half. v3 geometry: desktop title at y 362, two columns × 4
+     slots at a 36 pitch (last baseline 496); phone NO title, items at 34 and note lines at 30 from y 384 (ends 644).
+   - Video rows' sub on phones uses the part's `short` title (or truncates with "…" at the row edge): plan2's today row
+     reads "Watching, tunnels, traffic types" (phone C14).
    - `pagesDesc` with 4 parts (homework2). No "bar restarts" behaviour is needed any more.
    - Re-check 1.1, 1.2 and 1.3's plan and homework frames (none of them sets the new options).
 3. **part-map** (teach.js `PartMap`): `peekCues: { [cueKey]: partIndex }` rings a non-current part's card (desktop: its
@@ -1754,8 +1794,13 @@ spelled out in proto-field b0).
    64 units, ≤ 24 chars per line; phone 2 lines at 50 (P1) / 3 lines at 44 (P2); the sub and pills shift down by the
    extra lines. Re-capture 1.3's title.
 5. **HeaderFields**: export it and a `hfLayout(P, fields)` geometry helper from np-1-1.js; the new `pair-rule` wrapper
-   (port-pair) draws the socket outlines, the "?" / "reply: ?" pills, the desktop "was" notes and the rule card from it.
-   The shared component itself is unchanged; port-pair uses its existing `valCues` and `swap` options (motion 1).
+   (port-pair) draws the socket outlines, the "?" / "reply: ?" pills, the desktop "was" notes, the phone two-row mini
+   table (b3) and the rule card from it. ONE backward-compatible option is added (v3, motion A1): `cols[1].phoneCue`,
+   the cue for the phone column crossfade, defaulting to the column's `cue`, with the column-2 group rendered from
+   min(column cue, valCue) so the reply header can appear while the values wait. **With no `phoneCue` it behaves exactly
+   as now**, so 1.1's frames don't change (re-check 1.1 and 1.2 frames anyway). port-pair sets `phoneCue: 'swaps'` and
+   uses the existing `valCues` and `swap` options. HeaderFields never moves or fades individual rows; the wrapper draws
+   its own mini table instead (phone C2).
 6. **RuleRows**: move from np-1-3d.js into np-1-3.js and export it (ipsec b5–b9).
 7. **Tube**: move 1.3's `Tube({ pts, p, o, dash, glow, w })` from np-1-3d.js into np-1-3.js and export it (SSH, TLS,
    VPN, GRE/IPsec tubes, web-email's bead tube).
@@ -1916,4 +1961,80 @@ plancheck.py (scratchpad): every cue word spoken in its beat, every cue one word
 run longer than 14 words in any scene. Part 1 4,288 words / 93 beats; Part 2 3,937 words / 83 beats; total 8,225.
 Halfway lines at 53% (P1 file-transfer b0) and 52% (P2 ipsec b5).
 
-Status: **IN REVIEW v2**, waiting for the confirmation round (all five roles). Not approved.
+### Confirmation round (v2 plan, 2026-12-11)
+Files: /tmp/lesson-review/plan-1-4/confirm-{sme,teacher,motion,phone,beginner}.md.
+Verdicts: **all five APPROVE WITH CHANGES**, none asks for another round once its changes are in.
+- **SME:** all 2 MUST and 7 SHOULD verified fixed; 58 new or changed SAY lines re-checked; one new imprecision (port-pair
+  b2 "this exact exchange": Lab 11 uses FrontDesk → Records with a Packet Tracer client port near 1025).
+- **Master teacher:** all MUST and SHOULD items resolved; two required one-line fixes (C1 "seal" antecedent in ipsec b2,
+  C2 split gre b2's 45-word sentence) and two optional ones (C3, C4).
+- **Motion designer:** every v1 MUST resolved in substance, timing re-checks clean; 17 position / component notes
+  (A1–A17), none touching the narration.
+- **Phone learner:** every round-1 MUST resolved; 12 new phone collisions caused by v2 (N1–N12) with fixes C1–C18, plus
+  one wording change (C17).
+- **Blind beginner:** three wording fixes (A ipsec b2, B port-list b8, C ipsec b8).
+
+### v3: what was applied
+| Source | Change | Where |
+|---|---|---|
+| SME (+ phone C17) | "In Lab eleven, you'll step through the same kind of exchange, FrontDesk to Records, and watch the swap yourself." (SME's wording; cues «eleven», «swap» unchanged; strip text stays "Lab 11 · watch the swap"; a Records icon joins the strip) | port-pair b2 |
+| Teacher C1 + beginner A | "It proves each packet came from the real peer and wasn't changed, like a tamper seal, but it doesn't hide anything: anyone can still read it." («changed» kept) | ipsec b2 |
+| Teacher C2 | gre b2 split into short sentences; every cue kept in order | gre b2 |
+| Teacher C3, C4 (optional, applied) | "And for mail you send, plain SMTP on twenty-five gives way to SMTPS on five eighty-seven, from your device to your own server." / "Then you'll add an access list on CloudGW, the cloud's gateway router. An access list is the router's own set of allow and deny rules, and this one allows only the web ports." | secure-pairs b1, b7 |
+| Beginner B | "And the exam assumes the standard ports, every time." | port-list b8 (pin) |
+| Beginner C | "the most common kind of NAT, PAT, port address translation, shares one public address…" | ipsec b8 |
+| Motion A1 + phone C1 | HeaderFields gains ONE backward-compatible option `cols[1].phoneCue` (default = the column cue, so 1.1 is unchanged); port-pair sets `phoneCue: 'swaps'`, so the phone keeps the request column through the guess | component change 5, port-pair visual + b1/b2 Phone lines |
+| Motion A2 + phone C2 | the wrapper draws its own two-row phone mini table ("Server port · 443 (you know it)" / "Client port · 51544 (random)") after HeaderFields fades on «firewall»; HeaderFields never moves rows | port-pair b3 Phone |
+| Motion A3 + phone C3 | open: one desktop and one phone instruction per beat; the internet slot fades on «service»; the clock chip fades on «idea»; the phone uses its own EdgeStrip `slots` | open (rewritten), EdgeStrip spec |
+| Motion A4 + phone C8 | ports-map phone: b4 strip at y 200–240; it fades on «forced»; FrontDesk stays at (90,560); the fourth door grows the building downward on the right; b5's texts in y 200–290 | ports-map b4, b5 |
+| Motion A5 + phone C6 | homework1 panel: desktop title + 2 × 4 slots at 36; phone no title, 34 / 30 pitches from y 384; the over-wide note split into three short lines | homework1, component change 2 |
+| Motion A6 + phone C18 | stale v1 text swept (open b0/b1/b3, tcp-udp b3, ping-fail b1, dns-dhcp b4/b5, log-final Set and b1, directory b0, remote-access Set + old b5 Phone line, syslog b2/b3) | those beats |
+| Motion A7 (MF6) | plan2 rowCues ['prev1', 'today', 'p', 'l12', 'l13', 'quiz']; intro lineCues for Labs 12/13 | plan2 |
+| Motion A8 + phone C12b | secure-pairs phone firewall at (150,460), the CloudGW morph in place with its ACL card on two lines under it, layer chips at y 560–640; desktop LabStrip x 40–540, y 462–512 | secure-pairs b5, b7 |
+| Motion A9 + phone C5 | syslog b3: mnemonic words fade, desktop ladder moves down only (x 300–660, y 180–516); phone message lines and labels reordered so leaders never cross text | syslog b2, b3 |
+| Motion A10 | port-list: IKE chip on the "No ports" shelf's right end; 80 → 443 elbow arrow; row-2 names ≤ 6 chars ("SIP" / "+TLS") | port-list |
+| Motion A11 + phone C11 | ipsec: piece cards fold on «distinction»; phone firewall label left of the column, ticket chip at the top right, summary rows in the card band, close-up labels above the box, PAT table at x 380–516, strip fades to 0 in b4 | ipsec Set, b4 |
+| Motion A12 + phone C13 | remote-access b5: eavesdropper and capture window fade with the switch and terminal; the switch → closet path enters horizontally at y 430 | remote-access layout note |
+| Motion A13 + phone C4 | dns-dhcp b5 phone tiers (LAN 120–240, router 330, server 470–540); b4 lifeline ends at y 560 | dns-dhcp b4, b5 |
+| Motion A14 + phone C7 | web-email phone beads, one label slot, 4-line certificate card that types "booking site" | web-email Set |
+| Motion A15 + phone C16 | snmp b7: b6's summary rows fade; desktop attacker at (100,230); phone default chips y 540–600 | snmp layout note |
+| Motion A16 | traffic-types phone range bar y 596–616, labels below at y 640; IGMP chips stay on the LAN | traffic-types layout note |
+| Motion A17 | "· all UDP" appended to the Lab 13 row's description line | homework2 b1 |
+| Phone C9 | proto-field phone: receiver fades on «cargo»; b2 chips in the bar band; lab strip alone at y 40–96 | proto-field b0, b2 |
+| Phone C10 | file-transfer tracker chips two lines (name / port), phone 110 × 52 at y 36–88, actor heads from y 96 | file-transfer stage A, b1, b3b, b5, b7 |
+| Phone C12a | directory phone door plates right-aligned at x 516, two lines each | directory b2 |
+| Phone C14 | plan2 today row uses the part's short title | plan2, component change 2 |
+| Phone C15 | ntp phone: laptop at (270,310), word chips y 420–470, chips fade on "dates", spotted / share chips in y 110–220 | ntp layout note |
+| Phone N10 | DoorBuilding `y_top` parameter and the per-scene values | Shared drawings |
+
+### Merges and tie-breaks in v3
+1. **port-pair b2 wording:** the SME's line ("the same kind of exchange, FrontDesk to Records") over phone C17's ("the same
+   swap between FrontDesk and Records"), as the coordinator directed; it keeps both cue words and the strip text.
+2. **ipsec b2 "seal":** teacher C1's "like a tamper seal" over beginner A's "It puts a seal on each packet", merged into
+   one sentence that keeps «changed».
+3. **port-pair phone mini table:** phone C2's version (on «firewall», rows "Server port" / "Client port", so «advance» and
+   «random» ring and dice real rows) over motion A2's (on «allow», rows "From port 443 / was 51544"); both agree the
+   wrapper draws it and HeaderFields doesn't move rows.
+4. **ports-map phone b4–b5:** phone C8 (strip at y 200–240, FrontDesk stays at (90,560)), which also satisfies motion A4's
+   first option (the strip fades on «forced» before anything moves).
+5. **homework1 panel:** desktop from motion A5, phone from phone C6 (no title, three short note lines), because A5's
+   phone budget still had the 49-character note that runs off the frame. The same three note lines are used on desktop,
+   filling column 2's four slots.
+6. **web-email phone beads:** phone C7's x 140 / 185 / 230 / 275 (more spacing, still left of the server) with motion
+   A14's single label slot; the certificate card is C7's 220 × 130 four-line card.
+7. **secure-pairs phone firewall:** phone C12b's (150,460) over motion A8's (160,450); same intent, and C12b also places the
+   ACL card and the layer chips.
+8. **plan2 row cue:** motion A7's `prev1` (MF6); the summary row appears on «one» and ticks on «one», «pages», «eleven».
+9. Cue additions to keep the 14-word gate after the new wording: port-pair b2 «Records» (a Records icon on the
+   strip), ipsec b8 «many» (the PCs appear; «shares» now shows "one public address"), secure-pairs b1 «mail» (an empty
+   mail row slot), secure-pairs b7 «gateway» and «rules» (sub-label and card header).
+
+### Not applied
+Nothing requested was left out.
+
+### Checks on v3
+plancheck.py: every cue word spoken in its beat, no duplicate cue key in any scene, no run longer than 14 words in any
+scene. Part 1 4,293 words / 93 beats (≈ 24–25 min recorded); Part 2 3,953 words / 83 beats (≈ 22–23 min); total 8,246.
+
+**APPROVED v3 — 2026-12-11** by the SME, master teacher, motion designer, blind beginner and phone learner (their
+confirmation-round changes applied; no further round requested).
