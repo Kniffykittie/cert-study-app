@@ -28,6 +28,7 @@ SPOKEN = [
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
     (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'), (r'\bARP\b', 'arp'), (r'\bSYN\b', 'sin'), (r'\bACK\b', 'ack'), (r'\bA to F\b', 'eh to F'), (r'\bIDS\b', 'I D S'), (r'\bIPS\b', 'I P S'), (r'\bQoS\b', 'Q O S'), (r'\bEF\b', 'E F'), (r'\bSQL\b', 'S Q L'), (r'\bSSL\b', 'S S L'), (r'\bTLS\b', 'T L S'), (r'\bOUI\b', 'O U I'), (r'\bFIN\b', 'fin'), (r'\bIPsec\b', 'I P sec'),
     (r'\bIaaS\b', 'eye-as'), (r'\bPaaS\b', 'pass'), (r'\bSaaS\b', 'sass'), (r'\bNaaS\b', 'nass'), (r'\bNAT\b', 'nat'), (r'\bWAN\b', 'wan'),
+    (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
