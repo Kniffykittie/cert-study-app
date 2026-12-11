@@ -965,7 +965,8 @@ function VpnDx({ A, P, scene }) {
     ? (
       <g>
         {/* right part */}
-        <T19 x={R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
+        {/* the slot's longer pre-name label sits a little left (no pipe is drawn yet) to stay inside the frame */}
+        <T19 x={upText === 'through the internet' ? 330 : R.x} y={R.r[0]} o={upO * upFade * (b === 8 ? 1 - A.p('exam', 0.4) : 1)}>{upText}</T19>
         {b === 1 && <Pill x={R.x + 32} y={R.r[1] + 2} text="1.2" s={sz} c="var(--text-primary)" o={tagsO('last')} />}
         {b === 1 && <T19 x={R.x} y={R.r[3]} o={tagsO('clienttosite')}>client-to-site (3.5)</T19>}
         {rtO > 0.001 && (
