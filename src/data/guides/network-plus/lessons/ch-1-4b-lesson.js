@@ -33,7 +33,7 @@ const LESSON_1_4B = {
   title: 'Ports and Protocols, Part 2: Watching, Tunnels, and Who Gets the Packet',
   partTitle: 'Watching, tunnels, and who gets the packet',
   blurb: 'SNMP polls and traps, syslog and its severities, LDAP, LDAPS and SQL Server, SIP and RTP for voice calls, GRE and the IPsec pieces IKE, AH and ESP, unicast, broadcast, multicast and anycast, the secure pairs, and the whole port list in one place, as Dana closes two tickets that each needed a second door.',
-  minutes: 23,
+  minutes: 25,
   readyCheck: [
     {
       q: 'A switch reports a failed fan without being asked. What is that message called, and where does it go?',

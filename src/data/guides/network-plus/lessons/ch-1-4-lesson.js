@@ -38,14 +38,14 @@ export const CHAPTER_1_4_MAP = {
       title: 'Doors and everyday services',
       // `short` = the compact phone card's title (part-map, component change 3)
       short: 'Doors and everyday services',
-      // replaced with the recorded length after recording (the part-map shows it on the map scene's «classes» cue)
-      minutes: 25,
+      // the recorded length (the part-map shows it on the map scene's «classes» cue)
+      minutes: 27,
       items: ['Service, protocol, port', 'The reply swaps the ports', 'IP types: TCP, UDP, ICMP', 'Remote access', 'Moving files', 'Web and email', 'DNS, DHCP and NTP'],
     },
     {
       title: 'Watching, tunnels, and who gets the packet',
       short: 'Watching, tunnels, traffic types',
-      minutes: 23,
+      minutes: 25,
       items: ['SNMP and syslog', 'Directories and databases', 'Voice calls: SIP', 'Tunnels: GRE and IPsec', 'Four traffic types', 'The secure pairs', 'The whole port list'],
     },
   ],
@@ -68,7 +68,7 @@ const LESSON_1_4 = {
   title: 'Ports and Protocols, Part 1: Every Door Has a Number',
   partTitle: 'Doors and everyday services',
   blurb: 'Service, protocol and port, the request and reply port swap, how firewall rules name the server\'s port, the IP types TCP, UDP and ICMP, remote access with SSH, Telnet and RDP, moving files with FTP, SFTP, TFTP and SMB, web and email ports, and the quiet services DNS, DHCP and NTP, as Dana reads her new firewall\'s log.',
-  minutes: 25,
+  minutes: 27,
   readyCheck: [
     {
       q: 'FrontDesk sends an HTTPS request to the booking server from its temporary port 51544. In the reply, what is the destination port?',
