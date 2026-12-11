@@ -250,10 +250,14 @@ function FileMovers({ A, P, scene }) {
 
   // ---------- stage C: SMB ----------
   const C = P
-    ? { folder: [56, 140], share: [84, 147], nas: [300, 140], nasL: [328, 147], doc: [458, 140], user: [356, 204], ro: [448, 210], rule: [270, 258], world: [24, 284, 492, 136], doors: [[170, 470], [370, 470]], points: [270, 412], pill: [270, 612] }
-    : { folder: [110, 160], share: [110, 214], nas: [300, 160], nasL: [300, 214], doc: [130, 310], user: [300, 312], ro: [300, 362], rule: [700, 138], world: [480, 168, 440, 180], doors: [[320, 408], [530, 408]], points: [440, 352], pill: [780, 420] }
+    ? { pc: [46, 150], folder: [150, 150], door: [306, 150], nas: [460, 150], lblY: 198, doc: [250, 254], user: [340, 254], ro: [440, 260], rule: [270, 258], world: [24, 284, 492, 136], doors: [[170, 470], [370, 470]], points: [270, 412], pill: [270, 612] }
+    : { pc: [76, 176], folder: [196, 176], door: [314, 176], nas: [420, 176], lblY: 232, doc: [130, 320], user: [300, 322], ro: [300, 372], rule: [700, 138], world: [480, 168, 440, 180], doors: [[320, 408], [530, 408]], points: [440, 352], pill: [780, 420] }
   const smb = v.smb
   const winO = A.p('windows', 0.4), nasO = A.p('nas', 0.4), editO = A.p('edit', 0.4), lockO = A.p('locks', 0.4)
+  // b8: PC → S: drive → TCP 445 door → NAS, built on «forty-five» (the door), «Windows» (the PC), «mapped» (the drive), «NAS»
+  const doorSmbO = A.p('fortyfive', 0.4), mapO = A.p('mapped', 0.4)
+  const linkP = [A.p('mapped', 0.6), A.p('nas', 0.8, 0, easeInOut)]
+  const row2O = P ? 1 - A.p('never', 0.4) : 1 // phone: the edit / lock row makes room for the deny rule
   const neverO = A.p('never', 0.4)
   const worldO = A.p('wannacry', 0.5) * (1 - A.p('pair', 0.5))
   const wormT = Math.max(0, A.since('wannacry'))
@@ -479,27 +483,38 @@ function FileMovers({ A, P, scene }) {
       {/* ---------- stage C: SMB ---------- */}
       <g opacity={sC}>
         <g opacity={leftDim}>
+          {/* the chain: PC → S: drive → TCP 445 → NAS */}
+          {linkP[0] > 0.001 && <Arrow x1={C.pc[0] + 30} y1={C.pc[1]} x2={C.folder[0] - 30} y2={C.folder[1]} p={linkP[0]} />}
+          {linkP[1] > 0.001 && <Arrow x1={C.folder[0] + 30} y1={C.folder[1]} x2={C.nas[0] - (P ? 30 : 40)} y2={C.nas[1]} p={linkP[1]} />}
           {winO > 0.001 && (
             <g opacity={winO}>
-              <g transform={`translate(${C.folder[0]} ${C.folder[1]}) scale(1.2)`}><Glyph kind="folder" c="var(--text-primary)" /></g>
-              <Txt x={C.share[0]} y={C.share[1]} s={19} w={800} anchor={P ? 'start' : 'middle'}>{smb.share}</Txt>
+              <Device type="pc" x={C.pc[0]} y={C.pc[1]} s={P ? 0.6 : 0.75} />
+              <Txt x={C.pc[0]} y={C.lblY} s={19} w={800}>PC</Txt>
             </g>
           )}
+          {mapO > 0.001 && (
+            <g opacity={mapO}>
+              <rect x={C.folder[0] - 26} y={C.folder[1] - 24} width="52" height="46" rx="8" fill="var(--background)" />
+              <g transform={`translate(${C.folder[0]} ${C.folder[1]}) scale(1.2)`}><Glyph kind="folder" c="var(--text-primary)" /></g>
+              <Txt x={C.folder[0]} y={C.lblY} s={19} w={800}>{smb.share}</Txt>
+            </g>
+          )}
+          <DoorTag x={C.door[0]} y={C.door[1]} text={v.tracker[3].port} o={doorSmbO} />
           {nasO > 0.001 && (
             <g opacity={nasO}>
               <Appl x={C.nas[0]} y={C.nas[1]} kind="disks" s={P ? 0.8 : 1} />
-              <Txt x={C.nasL[0] + (P ? 16 : 0)} y={C.nasL[1]} s={19} w={800} anchor={P ? 'start' : 'middle'}>NAS</Txt>
+              <Txt x={C.nas[0]} y={C.lblY} s={19} w={800}>NAS</Txt>
             </g>
           )}
-          {editO > 0.001 && (
-            <g opacity={editO}>
-              <FileIcon x={C.doc[0]} y={C.doc[1]} s={P ? 1.3 : 2} />
+          {editO * row2O > 0.001 && (
+            <g opacity={editO * row2O}>
+              <FileIcon x={C.doc[0]} y={C.doc[1]} s={P ? 1.2 : 1.8} />
               {!P && <Txt x={C.doc[0]} y={C.doc[1] + 56} s={19} w={800}>edit in place</Txt>}
               <LockBadge x={C.doc[0] + (P ? 18 : 28)} y={C.doc[1] - (P ? 18 : 28)} o={lockO} />
             </g>
           )}
-          {lockO > 0.001 && (
-            <g opacity={A.p('locks', 0.4, 0.6)}>
+          {lockO * row2O > 0.001 && (
+            <g opacity={A.p('locks', 0.4, 0.6) * row2O}>
               <Person x={C.user[0]} y={C.user[1]} />
               <CPill x={C.ro[0]} y={C.ro[1]} text={smb.readOnly} s={19} />
             </g>
@@ -639,13 +654,13 @@ function WormStrip({ x, y, w, h, T, reduced, o = 1, P }) {
 // ---------- web-mail ----------
 
 // a browser window; `bar` = draw the address bar inside (desktop); the phone draws its address bar in the top band
-function Browser({ x, y, w, h, o = 1, bar = true, page, pageO = 0, warn = 0 }) {
+function Browser({ x, y, w, h, o = 1, bar = true, barH = 24, page, pageO = 0, warn = 0 }) {
   if (o <= 0.001) return null
   return (
     <g opacity={o} data-obj="browser">
       <rect x={x} y={y} width={w} height={h} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
-      {bar && <rect x={x + 10} y={y + 9} width={w - 20} height="24" rx="12" fill="var(--background)" stroke="var(--border)" strokeWidth="1.5" />}
-      {[0, 1, 2].map(i => <rect key={i} x={x + 16} y={y + (bar ? 46 : 18) + i * 16} width={w - 32 - i * 18} height="7" rx="3" fill="var(--text-secondary)" opacity="0.3" />)}
+      {bar && <rect x={x + (barH > 24 ? 7 : 10)} y={y + 9} width={w - (barH > 24 ? 14 : 20)} height={barH} rx={barH / 2} fill="var(--background)" stroke="var(--border)" strokeWidth="1.5" />}
+      {[0, 1, 2].map(i => <rect key={i} x={x + 16} y={y + (bar ? barH + 22 : 18) + i * 16} width={w - 32 - i * 18} height="7" rx="3" fill="var(--text-secondary)" opacity="0.3" />)}
       {warn > 0.001 && <rect x={x + 4} y={y + (bar ? 38 : 4)} width={w - 8} height={h - (bar ? 42 : 8)} rx="6" fill={tint('var(--error)', 30)} opacity={warn} />}
       {page && <Txt x={x + w / 2} y={y + h - 14} s={19} w={800} o={pageO}>{page}</Txt>}
     </g>
@@ -715,13 +730,13 @@ function Bot({ x, y, o = 1 }) {
 }
 
 // a door plate pill with a tiny door glyph: "TCP 587"
-function DoorTag({ x, y, text, o = 1, anchor = 'middle' }) {
+function DoorTag({ x, y, text, o = 1, anchor = 'middle', dash }) {
   if (o <= 0.001) return null
   const w = Math.round(text.length * 19 * 0.6 + 52)
   const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2
   return (
     <g opacity={Math.min(1, o)} data-obj={`door ${text}`}>
-      <rect x={x0} y={y - 17} width={w} height="34" rx="9" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      <rect x={x0} y={y - 17} width={w} height="34" rx="9" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray={dash} />
       <DoorGlyph x={x0 + 17} y={y} w={14} h={22} />
       <Txt x={x0 + 34} y={y + 7} s={19} w={800} mono anchor="start">{text}</Txt>
     </g>
@@ -735,7 +750,7 @@ function WebMail({ A, P, scene }) {
   const mailIn = A.p('email', 0.6)
   // ---- stage 1: web ----
   const Wg = P
-    ? { br: [40, 312, 100, 96], bld: [300, 516, 220], tubeY: 360, beads: [160, 195, 230, 265], lblSlot: [212, 322], bar: [24, 68, 256], card: [120, 430, 220, 136], certChip: [26, 440], visitor: [90, 490], sign: [294, 236], getY: 308 }
+    ? { br: [24, 232, 160, 176], bld: [320, 516, 220], tubeY: 360, beads: [204, 234, 264, 294], card: [120, 430, 220, 136], certChip: [26, 440], visitor: [90, 490], sign: [300, 176], getY: 308, legend: [24, 424, 492, 204] }
     : { br: [60, 262, 190, 120], bld: [700, 900, 169], tubeY: 322, beads: [300, 405, 510, 615], card: [300, 358, 380, 134], certChip: [405, 382], visitor: [150, 434], sign: [640, 260], getY: 260 }
   const DG = doorGeo(P, { y_top: Wg.bld[2], x0: Wg.bld[0], x1: Wg.bld[1] })
   const d1 = DG.door(0), d2 = DG.door(1)
@@ -748,7 +763,7 @@ function WebMail({ A, P, scene }) {
   const pageO = A.p('back', 0.3) * (1 - A.p('https', 0.4))
   const plainO = A.p('plain', 0.4)
   const changeO = A.p('change', 0.4)
-  const midX = P ? 220 : 470
+  const midX = P ? 252 : 470
   const pageX = mix(d1.enter[0] - 30, midX, backP)
   // b0: «same» HTTP is carried down into the tube («carried») and turns encrypted («encrypted»), so the stretch
   // between «https» and «connect» keeps moving
@@ -785,8 +800,15 @@ function WebMail({ A, P, scene }) {
   const firstP = A.p('first', 0.5, 0, easeInOut)
   const thenP = A.p('then', 0.7, 0, easeInOut)
   const d1Ring = A.p('eighty', 0.4) * (1 - A.p('email', 0.4))
-  const addr = A.on('types') ? typed(v.redirect.typed, typedP) : (A.on('padlock') ? 'booking…' : '')
+  // phone: the address bar sits inside the browser card and always shows the address (http://booking → 🔒 booking)
+  const addr = P
+    ? (A.on('types') ? (thenP > 0.9 ? 'booking' : typed(v.redirect.phoneTyped, typedP)) : (lockO > 0.5 ? 'booking' : v.redirect.phoneTyped))
+    : (A.on('types') ? typed(v.redirect.typed, typedP) : (A.on('padlock') ? 'booking…' : ''))
   const addrLock = A.on('types') ? (thenP > 0.9 ? 1 : 0) : lockO
+  // phone: the numbered TLS legend card (rows on s1…s4; an earlier row steps back to 60% as the next arrives)
+  const legO = P ? A.p('s1', 0.4) * (1 - A.p('https2', 0.5)) : 0
+  const legRow = beadKeys.map((k, i) => A.p(k, 0.35) * (i < 3 ? 1 - 0.4 * A.p(beadKeys[i + 1], 0.35) : 1))
+  const legChk = [A.p('matches', 0.35), A.p('authority', 0.35), A.p('expired', 0.35)]
 
   // ---- stage 2: mail map ----
   const mail = v.mail
@@ -796,7 +818,12 @@ function WebMail({ A, P, scene }) {
   const nodeX = P ? [92, 92, 92, 92] : [100, 380, 640, 860]
   const ns = P ? mix(1, 0.62, comp) : 1
   const nodeLbl = (i) => P ? [150, nodeY[i] + 7, 'start'] : [nodeX[i], 362, 'middle']
-  const dimMap = 1 - 0.75 * A.p('headsup', 0.5)
+  const dimMap = 1 - 0.55 * A.p('headsup', 0.5)
+  const b6Out = 1 - A.p('headsup', 0.5) // b7: the port-25 path and the summary card leave for the small caveat card
+  // b4: the protocol's name on its words (SMTP, then the full name), then SMTPS = SMTP + login + encryption
+  const nameO = A.p('smtp4', 0.35) * (1 - A.p('dns', 0.4))
+  const fullP = A.p('simple', 1.2)
+  const securedO = A.p('smtps', 0.4)
   const sendingO = A.p('sending', 0.4) * (1 - A.p('hands', 0.4))
   const readO = A.p('reading', 0.4)
   const remO = A.p('reminder', 0.4)
@@ -835,6 +862,7 @@ function WebMail({ A, P, scene }) {
   const l465 = A.p('sixtyfive', 0.4), examO = A.p('exam', 0.4), ansGlow = bump(A.since('answer'), 1.4)
   const readsO = A.p('reads', 0.6)
   const imapO = A.p('imap', 0.4)
+  const readArrP = A.p('imap', 0.8, 0, easeInOut)
 
   const hop = (i) => P
     ? [[nodeX[0], nodeY[i] + 30 * ns], [nodeX[0], nodeY[i + 1] - 32 * ns]]
@@ -844,9 +872,15 @@ function WebMail({ A, P, scene }) {
     <g>
       {/* ---------- web ---------- */}
       <g opacity={web}>
-        <Browser x={Wg.br[0]} y={Wg.br[1]} w={Wg.br[2]} h={Wg.br[3]} bar={!P} />
+        <Browser x={Wg.br[0]} y={Wg.br[1]} w={Wg.br[2]} h={Wg.br[3]} barH={P ? 34 : 24} />
         {P
-          ? <AddrBar x={Wg.bar[0]} y={Wg.bar[1]} w={Wg.bar[2]} text={addr} lock={addrLock} burst={<Burst x={Wg.bar[0] + 22} y={Wg.bar[1]} s={A.since('worked')} r={22} reduced={A.reduced} />} />
+          ? (
+            <g data-obj="address bar">
+              {addrLock > 0.001 && <g opacity={addrLock} transform={`translate(${Wg.br[0] + 24} ${Wg.br[1] + 25}) scale(0.6)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
+              <Txt x={Wg.br[0] + (addrLock > 0.5 ? 40 : 18)} y={Wg.br[1] + 33} s={19} w={700} anchor="start">{addr}</Txt>
+              <Burst x={Wg.br[0] + 24} y={Wg.br[1] + 25} s={A.since('worked')} r={22} reduced={A.reduced} />
+            </g>
+          )
           : (
             <g>
               {addrLock > 0.001 && <g opacity={addrLock} transform={`translate(${Wg.br[0] + 26} ${Wg.br[1] + 21}) scale(0.55)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
@@ -861,7 +895,7 @@ function WebMail({ A, P, scene }) {
         {getP > 0.001 && <line x1={brR + 4} y1={Wg.getY} x2={d1.enter[0] - 4} y2={Wg.getY} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="4 6" opacity={0.6 * (1 - A.p('https', 0.4))} />}
         {pageO > 0.001 && (
           <g opacity={pageO}>
-            <CPill x={pageX} y={Wg.getY + 7} text={plainO > 0.5 ? (changeO > 0.5 ? 'Pay here →' : 'Book a visit') : 'page'} c={changeO > 0.5 ? 'var(--warning)' : 'var(--text-primary)'} fill={changeO > 0.5 ? tint('var(--warning)', 18) : 'var(--surface)'} />
+            <CPill x={pageX} y={Wg.getY + 7} text={plainO > 0.5 ? (changeO > 0.5 ? 'Pay here →' : (P ? 'Book now' : 'Book a visit')) : 'page'} c={changeO > 0.5 ? 'var(--warning)' : 'var(--text-primary)'} fill={changeO > 0.5 ? tint('var(--warning)', 18) : 'var(--surface)'} />
             {changeO > 0.001 && (
               <g opacity={changeO} transform={`translate(${pageX + (P ? 50 : 76)} ${Wg.getY - 28}) rotate(-30)`}>
                 <rect x="-4" y="-18" width="8" height="28" rx="2" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
@@ -885,13 +919,13 @@ function WebMail({ A, P, scene }) {
             const on = A.p(beadKeys[i], 0.35, 0, backOut)
             const so = slotO
             if (so <= 0.001) return null
-            const lblO = P ? A.p(beadLblKeys[i], 0.3) * (i < 3 ? 1 - A.p(beadKeys[i + 1], 0.3) : 1 - A.p('https2', 0.4)) : A.p(beadLblKeys[i], 0.35)
+            const lblO = P ? 0 : A.p(beadLblKeys[i], 0.35) // phone: the legend card names the steps
             const under = ordP > 0 && ordP < 1 && Math.abs(mix(brR + 50, Wg.bld[0] - 50, ordP) - bx) < (P ? 70 : 80)
             return (
               <g key={i} opacity={so}>
                 <circle cx={bx} cy={Wg.tubeY} r={P ? 13 : 16} fill={on > 0.5 ? 'var(--accent-blue)' : 'var(--background)'} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray={on > 0.5 ? undefined : '4 3'} />
                 {on > 0.001 && <Txt x={bx} y={Wg.tubeY + 7} s={19} w={900} o={under ? 0.2 : on} fill="var(--on-accent)">{i + 1}</Txt>}
-                {lblO > 0.001 && <Txt x={P ? Wg.lblSlot[0] : bx} y={P ? Wg.lblSlot[1] : Wg.tubeY - 28} s={19} w={800} o={lblO}>{v.beads[i]}</Txt>}
+                {lblO > 0.001 && <Txt x={bx} y={Wg.tubeY - 28} s={19} w={800} o={lblO}>{v.beads[i]}</Txt>}
               </g>
             )
           })}
@@ -899,7 +933,7 @@ function WebMail({ A, P, scene }) {
           {ordP > 0.001 && ordP < 1 && <CPill x={mix(brR + 50, Wg.bld[0] - 50, ordP)} y={Wg.tubeY + 7} text={v.chips.getBook} mono s={19} o={clamp(ordP * 6) * clamp((1 - ordP) * 8)} />}
         </g>
         {/* certificate card (shrinks to a chip on «Three») */}
-        {cardIn > 0.001 && (cardShrink < 1 ? (
+        {!P && cardIn > 0.001 && (cardShrink < 1 ? (
           <g opacity={cardIn * (1 - cardShrink)} transform={`translate(${Wg.card[0]} ${Wg.card[1]}) scale(${1 - 0.5 * cardShrink}) translate(${-Wg.card[0]} ${-Wg.card[1]})`} data-obj="certificate">
             <line x1={Wg.beads[1]} y1={Wg.tubeY + 18} x2={Wg.beads[1]} y2={Wg.card[1]} stroke="var(--text-secondary)" strokeWidth="2" />
             <rect x={Wg.card[0]} y={Wg.card[1]} width={Wg.card[2]} height={Wg.card[3]} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
@@ -919,7 +953,46 @@ function WebMail({ A, P, scene }) {
             )}
           </g>
         ) : null)}
-        <CPill x={Wg.certChip[0]} y={Wg.certChip[1]} text={cert.chip} anchor={P ? 'start' : 'middle'} o={cardShrink * b2dim} />
+        {!P && <CPill x={Wg.certChip[0]} y={Wg.certChip[1]} text={cert.chip} o={cardShrink * b2dim} />}
+        {/* phone: the numbered legend for the four TLS steps (row 2 carries the certificate's three checks) */}
+        {legO > 0.001 && (() => {
+          const [lx, ly, lw, lh] = Wg.legend
+          const rowY = [ly + 34, ly + 76, ly + 146, ly + 186]
+          return (
+            <g opacity={legO} data-obj="TLS steps">
+              <rect x={lx} y={ly} width={lw} height={lh} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+              {v.legend.map((txt, i) => legRow[i] > 0.001 && (
+                <g key={i} opacity={legRow[i]}>
+                  <circle cx={lx + 28} cy={rowY[i] - 7} r="14" fill="var(--accent-blue)" />
+                  <Txt x={lx + 28} y={rowY[i]} s={19} w={900} fill="var(--on-accent)">{i + 1}</Txt>
+                  <Txt x={lx + 54} y={rowY[i]} s={19} w={800} anchor="start">{txt}</Txt>
+                </g>
+              ))}
+              {legRow[1] > 0.001 && (
+                <g opacity={legRow[1]}>
+                  {idO > 0.001 && (
+                    <g opacity={idO} transform={`translate(${lx + lw - 36} ${rowY[1] - 7})`}>
+                      <rect x="-16" y="-11" width="32" height="22" rx="3" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+                      <circle cx="-7" cy="-1" r="4" fill="none" stroke="var(--text-primary)" strokeWidth="1.8" />
+                      <line x1="1" y1="-3" x2="11" y2="-3" stroke="var(--text-primary)" strokeWidth="1.8" />
+                      <line x1="1" y1="3" x2="9" y2="3" stroke="var(--text-primary)" strokeWidth="1.8" />
+                    </g>
+                  )}
+                  {v.legendChecks.map((c, k) => {
+                    const cx = [lx + 54, lx + 172, lx + 340][k]
+                    const tw = [54, 104, 108][k]
+                    return (
+                      <g key={c} opacity={legChk[k]}>
+                        <Txt x={cx} y={rowY[1] + 34} s={19} w={700} anchor="start" fill="var(--text-secondary)">{c}</Txt>
+                        <Check x={cx + tw + 16} y={rowY[1] + 27} s={0.6} o={legChk[k]} />
+                      </g>
+                    )
+                  })}
+                </g>
+              )}
+            </g>
+          )
+        })()}
         {/* b2: the visitor and the redirect */}
         {visO > 0.001 && <g opacity={visO}><Person x={Wg.visitor[0]} y={Wg.visitor[1]} /><Txt x={Wg.visitor[0] + 26} y={Wg.visitor[1] + 13} s={19} w={700} anchor="start">visitor</Txt></g>}
         <CPill x={Wg.sign[0]} y={Wg.sign[1] + 7} text={v.redirect.sign} anchor={P ? 'end' : 'end'} o={signO} c="var(--warning)" />
@@ -962,7 +1035,7 @@ function WebMail({ A, P, scene }) {
               const [x, y, an] = nodeLbl(i)
               return <Txt key={n} x={x} y={y} s={19} w={800} anchor={an}>{n}</Txt>
             })}
-            <Txt x={P ? 150 : 918} y={P ? nodeY[3] + 37 : 244} s={19} w={700} anchor={P ? 'start' : 'end'} fill="var(--text-secondary)" o={readO * pFade}>{mail.labels.read}</Txt>
+            <Txt x={P ? 150 : 918} y={P ? nodeY[3] + 37 : 244} s={19} w={700} anchor={P ? 'start' : 'end'} fill="var(--text-secondary)" o={readO * pFade * (1 - imapO)}>{mail.labels.read}</Txt>
             {/* the reminder */}
             {bubbleO > 0.001 && (
               <g opacity={bubbleO}>
@@ -970,12 +1043,17 @@ function WebMail({ A, P, scene }) {
                 <Txt x={P ? 152 : 54} y={P ? 63 : 161} s={19} w={700} anchor="start">{typed(mail.message, maxP)}</Txt>
               </g>
             )}
+            {/* b4: the name card */}
+            {nameO > 0.001 && (
+              <CPill x={P ? 270 : 480} y={P ? 60 : 150} text={securedO > 0.5 ? mail.name.secured : `SMTP${fullP > 0.001 ? typed(mail.name.full, fullP) : ''}`}
+                s={P ? 19 : 20} o={nameO} c={securedO > 0.5 ? 'var(--accent-blue)' : 'var(--text-primary)'} fill={securedO > 0.5 ? tint('var(--accent-blue)', 16) : 'var(--surface)'} />
+            )}
             <g opacity={pFade}>
               <DoorTag x={P ? 512 : nodeX[1]} y={P ? nodeY[1] : 232} text={mail.submission.door} o={h87} anchor={P ? 'end' : 'middle'} />
               <DoorTag x={P ? 512 : nodeX[2]} y={P ? nodeY[2] : 232} text={mail.relay.door} o={h25} anchor={P ? 'end' : 'middle'} />
               <Txt x={P ? 150 : 240} y={P ? (nodeY[0] + nodeY[1]) / 2 + 7 : 270} s={19} w={800} anchor={P ? 'start' : 'middle'} o={smtpsO}>{mail.submission.label}</Txt>
               <Txt x={P ? 150 : 510} y={P ? (nodeY[1] + nodeY[2]) / 2 + 26 : 284} s={19} w={800} anchor={P ? 'start' : 'middle'} o={smtpO}>{mail.relay.label}</Txt>
-              <CPill x={P ? 360 : 510} y={P ? (nodeY[1] + nodeY[2]) / 2 + 22 : 196} text={mail.relay.tag} o={talkO} />
+              <CPill x={P ? 410 : 510} y={P ? (nodeY[1] + nodeY[2]) / 2 + 22 : 196} text={mail.relay.tag} o={talkO} />
               {dnsO > 0.001 && (
                 <g opacity={dnsO}>
                   <CPill x={P ? 330 : 510} y={P ? (nodeY[1] + nodeY[2]) / 2 - 14 : 148} text={dnsAns > 0.5 ? 'DNS: their mail server is…' : `DNS: ${mail.relay.dns}`} c="var(--text-secondary)" />
@@ -988,13 +1066,13 @@ function WebMail({ A, P, scene }) {
             {/* the email */}
             {remO > 0.001 && hop2P < 1 && <Envelope x={env[0]} y={env[1]} s={0.9} o={remO * (1 - A.p('over', 0.3, 0.8))} c="var(--accent-blue)" />}
             {/* b6: port 25 from a phone is blocked */}
-            {pathP > 0.001 && (() => {
+            {pathP > 0.001 && b6Out > 0.001 && (() => {
               const pts = P ? [[70, 380], [400, 380]] : [[100, 384], [100, 440], [330, 440]]
               const end = pts[pts.length - 1]
               const wall = P ? [250, 380] : [230, 440]
               const hd = along(pts, pathP)
               return (
-                <g>
+                <g opacity={b6Out}>
                   {P && <Mobile x={56} y={380} s={0.6} />}
                   <polyline points={pts.map(q => q.join(',')).join(' ')} fill="none" stroke="var(--text-secondary)" strokeWidth="3" strokeDasharray="8 7" opacity="0.8" />
                   <circle cx={hd[0]} cy={hd[1]} r="6" fill="var(--text-primary)" opacity={1 - blockO} />
@@ -1017,23 +1095,31 @@ function WebMail({ A, P, scene }) {
                 </g>
               )
             })()}
-            {soO > 0.001 && (
-              <g opacity={soO} data-obj="summary card">
+            {soO * b6Out > 0.001 && (
+              <g opacity={soO * b6Out} data-obj="summary card">
                 <rect x={P ? 24 : 470} y={P ? 494 : 398} width={P ? 492 : 450} height="98" rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
                 <Txt x={P ? 44 : 490} y={P ? 532 : 436} s={20} w={800} anchor="start">{typed(mail.summary[0], sum1)}</Txt>
                 <Txt x={P ? 44 : 490} y={P ? 570 : 474} s={20} w={800} anchor="start">{typed(mail.summary[1], sum2)}</Txt>
               </g>
             )}
           </g>
-          {/* b7: the caveat card */}
+          {/* b7: the 465 door under 587 on the clinic server, the read arrow to Max's inbox, and a small caveat card */}
           {cavO > 0.001 && (
-            <g opacity={cavO} data-obj="caveat card">
-              <rect x={P ? 24 : 200} y={P ? 400 : 130} width={P ? 492 : 560} height={P ? 240 : 310} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-              <Txt x={P ? 44 : 224} y={P ? 434 : 170} s={P ? 21 : 22} w={900} anchor="start">Heads-up: the name SMTPS</Txt>
-              <Txt x={P ? 44 : 224} y={P ? 476 : 222} s={20} w={700} anchor="start" fill="var(--text-secondary)" o={l465}>{cav.line}</Txt>
-              <CPill x={P ? 44 : 224} y={P ? 524 : 284} text={cav.pill} s={21} anchor="start" o={examO} sw={2 + 2 * ansGlow} c={ansGlow > 0.05 ? 'var(--warning)' : 'var(--text-primary)'} fill={tint('var(--accent-blue)', 10 + 20 * ansGlow)} />
-              <Txt x={P ? 44 : 224} y={P ? 574 : 352} s={20} w={700} anchor="start" fill="var(--text-secondary)" o={imapO}>{cav.reading[0]}</Txt>
-              <Txt x={P ? 44 : 224} y={P ? 604 : 384} s={20} w={700} anchor="start" fill="var(--text-secondary)" o={imapO}>{cav.reading[1]}</Txt>
+            <g opacity={cavO}>
+              {P && <DoorTag x={512} y={nodeY[1]} text={mail.submission.door} anchor="end" />}
+              <DoorTag x={P ? 512 : nodeX[1] - 14} y={P ? nodeY[1] + 40 : 408} text={cav.door} anchor={P ? 'end' : 'middle'} o={l465} dash="6 5" />
+              <Txt x={P ? 360 : nodeX[1] - 14} y={P ? nodeY[1] + 47 : 450} s={19} w={700} anchor={P ? 'end' : 'middle'} fill="var(--text-secondary)" o={l465}>{P ? cav.alsoShort : cav.also}</Txt>
+              {readArrP > 0.001 && (P
+                ? <Arrow x1={44} y1={nodeY[2] + 4} x2={44} y2={nodeY[3] + 2} p={readArrP} dash="6 5" />
+                : <Arrow x1={nodeX[2] + 40} y1={nodeY[2]} x2={nodeX[3] - 40} y2={nodeY[3]} p={readArrP} dash="6 5" />)}
+              {P
+                ? <Txt x={150} y={nodeY[3] + 37} s={19} w={800} anchor="start" o={imapO}>{cav.arrow}</Txt>
+                : cav.arrow.split(', ').map((ln, i) => <Txt key={ln} x={918} y={234 + 24 * i} s={19} w={800} anchor="end" o={imapO}>{ln}</Txt>)}
+              <g data-obj="caveat card">
+                <rect x={P ? 24 : 470} y={P ? 380 : 396} width={P ? 492 : 450} height={P ? 110 : 104} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+                <Txt x={P ? 44 : 490} y={P ? 414 : 430} s={P ? 21 : 22} w={900} anchor="start">Heads-up: the name SMTPS</Txt>
+                <CPill x={P ? 44 : 490} y={P ? 464 : 476} text={cav.pill} s={21} anchor="start" o={examO} sw={2 + 2 * ansGlow} c={ansGlow > 0.05 ? 'var(--warning)' : 'var(--text-primary)'} fill={tint('var(--accent-blue)', 10 + 20 * ansGlow)} />
+              </g>
             </g>
           )}
           {/* the inbox stays bright to open on «reads» */}

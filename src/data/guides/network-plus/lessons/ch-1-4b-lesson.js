@@ -235,16 +235,17 @@ const LESSON_1_4B = {
         name: 'snmp-ward',
         manager: { name: 'Monitoring server', role: 'Manager (NMS)' },
         devices: ['Switch', 'R1', 'UPS'],
+        upsSub: 'battery backup',
         printer: 'Printer',
         labels: { snmp: 'SNMP: how is each device doing?', syslog: 'Syslog: what happened?' },
         roles: ['agent', 'manager'],
-        mib: { leaves: [['sysName = R1', 'name'], ['sysUpTime', 'uptime'], ['ifInOctets', 'counters'], ['temperature', 'temperature']], oid: '1.3.6.1.2.1.1.5' },
+        mib: { leaves: [['sysName = R1', 'name'], ['sysUpTime', 'uptime'], ['ifInOctets', 'counters'], ['temperature', 'temperature']], oid: '1.3.6.1.2.1.1.5', owner: 'in R1’s agent' },
         poll: { lane: 'polling', get: 'GET ifInOctets.1', value: '88,214,331', agent: 'UDP 161 · agent listens', set: 'SET ifAlias' },
         ward: { mib: '= the MIB', polling: '= polling, UDP 161', round: 'next round: 4:00', breaks: 'Where it breaks', silent: 'silent = warning' },
         fan: { clock: '3:00 a.m.', chip: 'UDP ?' },
         trap: { arrow: 'TRAP: fan failed → UDP 162', word: 'trap', own: 'on its own' },
         summary: ['Polls → agent · UDP 161', 'Traps → manager · UDP 162'],
-        security: { community: 'community: public', defaults: ['public = read', 'private = read + write'], v3: ['user', 'auth · encryption'], pill: 'Security = version, not port' },
+        security: { community: 'community: public', user: 'user: nms 🔒', scrambled: '▒▒▒▒▒▒▒▒', refused: 'no user → refused', defaults: ['public = read', 'private = read + write'], v3: ['user', 'auth · encryption'], pill: 'Security = version, not port' },
         lab: { lab: 13, text: 'Keeping Watch', result: 'sysName = R1', port: 'UDP 161' },
       },
       beats: [
@@ -324,9 +325,9 @@ const LESSON_1_4B = {
         phoneMessage: ['%LINK-3-UPDOWN:', 'Interface GigabitEthernet0/1,', 'changed state to down'],
         brackets: [['LINK', 'facility', 'LINK = facility'], ['3', 'severity 3 = error', '3 = severity: error'], ['UPDOWN', 'event name', 'UPDOWN = event name']],
         tints: { wake: 'page someone', later: 'read later' },
-        failure: { clock: '2:14 a.m.', trap: ':162', syslog: ':514', stamp: '02:14:07' },
+        failure: { clock: '2:14 a.m.', trap: ':162', syslog: ':514', stamp: '02:14:07', strips: ['Switch', 'Firewall', 'AP (read later)'] },
         captions: ['the state now', 'what happened, when'],
-        ms: 'to the ms',
+        ms: 'same clock',
         lab: { text: 'Lab 13 · syslog to Records', chip: '%…-5-…' },
       },
       beats: [
@@ -343,7 +344,7 @@ const LESSON_1_4B = {
         // b2
         {
           say: 'In order: emergency, alert, critical, error, warning, notification, informational, debugging. And here\'s a sentence to hang them on: Every Awesome Cisco Engineer Will Need Ice cream Daily.',
-          cues: { r1: 'alert', r2: 'critical', r3: 'error', r4: 'warning', r5: 'notification', r6: 'informational', sentence: 'sentence', m0: 'every', awesome: 'awesome', cisco: 'cisco', engineer: 'engineer', will: 'will', need: 'need', ice: 'ice', daily: 'daily' },
+          cues: { r0: 'emergency', r7: 'debugging', r1: 'alert', r2: 'critical', r3: 'error', r4: 'warning', r5: 'notification', r6: 'informational', sentence: 'sentence', m0: 'every', awesome: 'awesome', cisco: 'cisco', engineer: 'engineer', will: 'will', need: 'need', ice: 'ice', daily: 'daily' },
         },
         // b3
         {
@@ -365,7 +366,7 @@ const LESSON_1_4B = {
     {
       id: 'directory',
       title: 'Directories and databases',
-      short: 'Directories and databases',
+      short: 'LDAP and SQL',
       page: 'directory-db',
       visual: {
         kind: 'anim',
@@ -501,7 +502,7 @@ const LESSON_1_4B = {
         // b2
         {
           say: 'So why use it? Because a basic IPsec tunnel, like Lab ten\'s, only carries ordinary one-to-one traffic between the two sites. But routers share their routes by sending one message to a whole group of routers at once. That\'s called multicast, one of the four traffic types coming up later today, and a basic IPsec tunnel can\'t carry it. GRE can carry those. The common design is GRE inside IPsec: GRE does the carrying, and IPsec does the protecting.',
-          cues: { why: 'why', basic: 'basic', ordinary: 'ordinary', sites: 'sites', routes: 'routes', group: 'group', carry: 'carry#2', design: 'design', inside: 'inside', carrying: 'carrying', protecting: 'protecting' },
+          cues: { why: 'why', basic: 'basic', ordinary: 'ordinary', sites: 'sites', routes: 'routes', group: 'group', multicast: 'multicast', cant: 'carry', carry: 'carry#2', design: 'design', inside: 'inside', carrying: 'carrying', protecting: 'protecting' },
         },
         // b3
         {
@@ -595,7 +596,7 @@ const LESSON_1_4B = {
         // b4
         {
           say: 'And one more distinction you\'ll see on the exam: how much of the packet ESP protects. Tunnel mode and transport mode. In tunnel mode, the whole original packet, its IP header included, is protected and wrapped in a new outer header between two gateways. That\'s what site-to-site VPNs use, because the gateways protect traffic for the devices behind them. In transport mode, only the payload, the data after the header, is protected, and the original header stays where it is. That\'s for two hosts protecting their own conversation, or two routers protecting a GRE tunnel between them.',
-          cues: { distinction: 'distinction', much: 'much', tunnel: 'tunnel', transport: 'transport', whole: 'whole', outer: 'outer', sitetosite: 'site-to-site', tp2: 'transport#2', payload: 'payload', stays: 'stays', hosts: 'hosts' },
+          cues: { distinction: 'distinction', much: 'much', tunnel: 'tunnel', transport: 'transport', whole: 'whole', outer: 'outer', sitetosite: 'site-to-site', tp2: 'transport#2', payload: 'payload', after: 'after', stays: 'stays', hosts: 'hosts', routers4: 'routers', gre4: 'gre' },
         },
         // b5 (spoken guess G2, answered in b6)
         {
@@ -659,8 +660,8 @@ const LESSON_1_4B = {
         // b8 analogy table; b9 expands row 3 ("Where it breaks"), then rows 3 and 4 as look-alikes
         analogy: {
           rows: [
-            { type: 'Unicast', pic: 'paging one person', cue: 'paging' },
-            { type: 'Broadcast', pic: 'the fire alarm', cue: 'alarm', add: 'stops at the walls = the router', addCue: 'walls' },
+            { type: 'Unicast', pic: 'paging one person', cue: 'paging', add: 'Dr. Patel → exam room 3', addCue: 'patel' },
+            { type: 'Broadcast', pic: 'the fire alarm', cue: 'alarm', add: 'stops at the walls = the router', addP: 'stops at walls = router', addCue: 'walls' },
             { type: 'Multicast', pic: 'a group text', cue: 'text', add: 'only those who joined', addCue: 'signed', more: 'every member gets a copy', moreCue: 'copy' },
             { type: 'Anycast', pic: 'one hotline number', cue: 'hotline', add: 'the nearest clinic answers', addCue: 'near8', more: 'only the nearest answers', moreCue: 'near9' },
           ],
@@ -677,7 +678,7 @@ const LESSON_1_4B = {
         // b1
         {
           say: 'Unicast and broadcast you met in part one, with DHCP, so the first two are a quick review. Unicast: one sender, one receiver. That\'s the normal case, and almost everything in this chapter: a web request, an SSH session, a file copy. Once a switch has learned where the receiver is, the frame goes out exactly one port.',
-          cues: { unicast: 'unicast#2', one1: 'one#2', receiver: 'receiver', normal: 'normal', web: 'web', learned: 'learned', port: 'port' },
+          cues: { part1: 'part', dhcp1: 'dhcp', unicast: 'unicast#2', one1: 'one#2', receiver: 'receiver', normal: 'normal', web: 'web', learned: 'learned', port: 'port' },
         },
         // b2
         {
@@ -697,7 +698,7 @@ const LESSON_1_4B = {
         // b5
         {
           say: 'Multicast addresses have their own range: any IPv4 address whose first number is two twenty-four through two thirty-nine. Hosts tell their router which groups they want with a protocol called IGMP, which is just the join message, and switches that do IGMP snooping listen in on those joins, so they send each group only to the ports with members.',
-          cues: { range: 'range', twentyfour: 'twenty-four', thirtynine: 'thirty-nine', igmp: 'igmp', snooping: 'snooping', ports: 'ports' },
+          cues: { range: 'range', twentyfour: 'twenty-four', thirtynine: 'thirty-nine', igmp: 'igmp', join5: 'join', snooping: 'snooping', joins: 'joins', ports: 'ports' },
         },
         // b6
         {
@@ -712,7 +713,7 @@ const LESSON_1_4B = {
         // b8
         {
           say: 'One picture for all four, in a vet hospital. Unicast is paging one person: Dr. Patel to exam room three. Broadcast is the fire alarm: everyone in the building hears it, but it stops at the building\'s walls. Multicast is a group text to the on-call surgical team: only the people who signed up get it. Anycast is the national emergency vet hotline: one number, and you\'re connected to the nearest clinic.',
-          cues: { picture: 'picture', hospital: 'hospital', paging: 'paging', alarm: 'alarm', walls: 'walls', text: 'text', signed: 'signed', hotline: 'hotline', near8: 'nearest' },
+          cues: { picture: 'picture', hospital: 'hospital', paging: 'paging', patel: 'patel', alarm: 'alarm', every8: 'everyone', walls: 'walls', text: 'text', signed: 'signed', hotline: 'hotline', near8: 'nearest' },
         },
         // b9
         {

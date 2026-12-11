@@ -15,7 +15,7 @@ import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/Lesso
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Stream } from '@/components/guide/lessonAnims/np-1-2b'
 import { RuleRows, Tube, KeyIcon, Person, LockBadge } from '@/components/guide/lessonAnims/np-1-3'
-import { EdgeStrip, PacketBar, DoorGlyph } from '@/components/guide/lessonAnims/np-1-4'
+import { EdgeStrip, PacketBar, DoorGlyph, edgeSlots } from '@/components/guide/lessonAnims/np-1-4'
 
 const { Txt, Device, Pill, Check, Arrow, Burst, XBadge, Qmark, TicketCard, ticketShot, tint, clamp, mix, bump, shake, along, typed } = KIT
 
@@ -89,12 +89,12 @@ function PhoneBox({ x, y, o = 1, glow = 0, s = 1 }) {
 }
 
 // sound coming out of a phone: three arcs (k 0..1 grows them in)
-function Waves({ x, y, k = 1, o = 1, dir = 1, t = 0, reduced }) {
+function Waves({ x, y, k = 1, o = 1, dir = 1, t = 0, reduced, r0 = 8, step = 7 }) {
   if (o <= 0.001 || k <= 0.001) return null
   return (
     <g opacity={o} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round">
       {[0, 1, 2].map(i => {
-        const r = 8 + i * 7
+        const r = r0 + i * step
         const q = reduced ? 1 : 0.45 + 0.55 * Math.abs(Math.sin(t * 3 - i * 0.7))
         return <path key={i} opacity={clamp(k * 3 - i) * q} d={`M ${x + dir * r * 0.5} ${y - r} A ${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${x + dir * r * 0.5} ${y + r}`} />
       })}
@@ -123,6 +123,21 @@ function TagPill({ x, y, text, w, c = 'var(--text-primary)', o = 1, tc, fill = '
       <T x={x + 14} y={y + 2} w={800} anchor="start" fill={tc}>{text}</T>
     </g>
   )
+}
+
+// the first fraction p of a polyline (for a lane that draws itself in)
+function partialPts(pts, p) {
+  if (p >= 0.999) return pts
+  const seg = []
+  let total = 0
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); total += d }
+  let dist = clamp(p) * total
+  const out = [pts[0]]
+  for (let i = 0; i < seg.length; i++) {
+    if (dist <= seg[i]) { const k = seg[i] ? dist / seg[i] : 1; out.push([mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)]); return out }
+    out.push(pts[i + 1]); dist -= seg[i]
+  }
+  return out
 }
 
 // ====================================================================================================================
@@ -394,10 +409,18 @@ function SipRtp({ A, P, scene }) {
     const blockedO = A.p('silence', 0.3) * (1 - flowO)
     const card = L.rule
     const row2 = A.p('fix', 0.4)
-    const flowPts = P ? [[100, 336], pts.fw, [100, 466]] : [pts.net, pts.fw, [210, 300]]
+    // once allowed, RTP runs as ONE continuous dashed stream on its own lane, ~24 units clear of the firewall icon
+    // (desktop: under it; phone: right of it), then along the clinic's inner link to the phones
+    const lane = P
+      ? [[100, 318], [100, 326], [160, 352], [160, 598], [126, 602]]
+      : [[497, 318], [474, 350], [292, 350], [264, 300], [126, 300]]
+    const laneP = A.p('call', 1.0, 0, easeInOut)
+    const laneD = partialPts(lane, laneP).map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' ')
+    const dashOff = A.reduced ? 0 : -((A.b === 4 ? A.since('call') : t + 4) * 34)
+    const maskId = `np14e-rtp-${P ? 'p' : 'd'}`
     return (
       <g opacity={edgeO}>
-        <EdgeStrip P={P} t={t} reduced={A.reduced} slots={slots} o={{ cloud: 0 }} lbl={{ fw: P ? 0 : 1 }} clinicKind="phones" names={{ net: edge.provider }} hi={{ fw: pulse(A, 'alone', 1.4) }} />
+        <EdgeStrip P={P} t={t} reduced={A.reduced} slots={P ? slots : { ...slots, clinic: { ...edgeSlots(false).clinic, swLabel: [164, 333] } }} o={{ cloud: 0 }} lbl={{ fw: P ? 0 : 1 }} clinicKind="phones" names={{ net: edge.provider }} hi={{ fw: pulse(A, 'alone', 1.4) }} />
         {P && <T x={140} y={407} w={800} anchor="start" o={1 - A.p('alone', 0.4)}>Firewall</T>}
         {/* the firewall's rule card */}
         {A.p('alone', 0.4) > 0.001 && (
@@ -414,7 +437,7 @@ function SipRtp({ A, P, scene }) {
                 <T x={card.x + 22} y={card.y + 98} w={800} anchor="start">{typed(edge.rules[1], A.p('range', 1.0))}</T>
               </g>
             )}
-            <Pill x={P ? L.aware[0] - pillW(edge.badge) / 2 : L.aware[0]} y={P ? card.y + 22 : L.aware[1]} text={edge.badge} s={19} c="var(--text-primary)" o={A.p('understands', 0.4, 0, backOut)} />
+            <Pill x={P ? L.aware[0] - pillW(edge.badge) / 2 : card.x + card.w - 14 - pillW(edge.badge) / 2} y={card.y + (P ? 22 : 25)} text={edge.badge} s={19} c="var(--text-primary)" o={A.p('understands', 0.4, 0, backOut)} />
           </g>
         )}
         {/* SIP passes */}
@@ -430,14 +453,21 @@ function SipRtp({ A, P, scene }) {
         {P
           ? <TagPill x={L.highPill[0]} y={L.highPill[1]} text={edge.rtp} o={A.p('high4', 0.4)} />
           : <Pill x={L.highPill[0]} y={L.highPill[1]} text={edge.rtp} s={19} c="var(--text-primary)" o={A.p('high4', 0.4)} />}
-        {/* … and, once allowed, flows through to the phones */}
-        {flowO > 0.001 && [0, 1, 2].map(i => {
-          const q = A.reduced ? (i + 0.5) / 3 : (((A.b === 4 ? A.since('call') : A.t + 2) * 0.45 + i / 3) % 1)
-          const [x, y] = along(flowPts, q)
-          return <Pill key={`f${i}`} x={x} y={y + 7} text="RTP" s={19} c="var(--text-primary)" o={flowO * clamp(Math.min(q, 1 - q) * 10)} />
-        })}
-        <Check x={P ? 160 : 420} y={P ? 440 : 344} s={0.85} o={flowO} />
-        <Waves x={pts.ph[0] + (P ? 34 : 34)} y={pts.ph[1]} k={A.p('call', 0.8, 0.6)} t={t} reduced={A.reduced} />
+        {/* … and, once allowed, flows to the phones as one continuous stream (masked out where it passes R1 and the switch) */}
+        {flowO > 0.001 && (
+          <g opacity={flowO} data-obj="rtp stream">
+            {!P && (
+              <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540">
+                <rect x="0" y="0" width="960" height="540" fill="white" />
+                <circle cx="226" cy="300" r="21" fill="black" />
+                <rect x="134" y="288" width="60" height="24" rx="4" fill="black" />
+              </mask>
+            )}
+            <path d={laneD} mask={P ? undefined : `url(#${maskId})`} fill="none" stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="12 9" strokeDashoffset={dashOff} />
+            <Pill x={P ? 156 : 400} y={P ? 357 : 357} text="RTP ✓" s={19} c="var(--text-primary)" o={A.p('call', 0.4, 0.5)} />
+          </g>
+        )}
+        <Waves x={pts.ph[0] - (P ? 28 : 32)} y={pts.ph[1]} dir={-1} r0={5} step={4} k={A.p('call', 0.8, 0.9)} t={t} reduced={A.reduced} />
         {/* b5: voice hates delay, and QoS puts it first */}
         {(() => {
           const wO = A.p('delay', 0.4)
@@ -565,7 +595,8 @@ function GreWrap({ A, P, scene }) {
   const tags = V.tags || {}
   const pk = V.packet || {}
   const chips = V.chips || { gre: 'GRE', ipsec: 'IPsec', icmp: 'ICMP: protocol 1' }
-  const tk = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4)} />
+  // no ticket chip in this scene (teacher round 1: an on-screen ticket invites "allow GRE 47" as its answer); it
+  // returns in ipsec b5 ("Time to close ticket two")
 
   // ----- phases -----
   const b0O = 1 - A.p('takes', 0.5)                       // tube, packet, cloud (b0 → b1)
@@ -737,73 +768,72 @@ function GreWrap({ A, P, scene }) {
     )
   }
 
-  // ----- b2: why GRE (routes to a group), GRE inside IPsec -----
+  // ----- b2: why GRE (multicast routes), then GRE slides INSIDE the IPsec tunnel -----
   const why = () => {
     if (whyO <= 0.001) return null
     const basic = A.p('basic', 0.6, 0, easeInOut)
-    const greTube = A.p('routes', 0.6, 0, easeInOut)
+    const greTube = A.p('carry', 0.7, 0, easeInOut)
     // the one-to-one chip goes through the IPsec tunnel
     const oneP = A.p('ordinary', 1.6, 0, easeInOut)
     const onePos = along(L.ipsecT, oneP)
     const oneO = A.p('ordinary', 0.3) * (1 - A.p('ordinary', 0.4, 1.7))
-    // the routes chip: waits, bumps into IPsec (✕), goes into GRE (✓), then into the IPsec envelope
+    // the routes chip: appears, becomes "multicast", tries the IPsec tunnel and is refused (neutral ✕), rides the GRE
+    // tunnel, then (inside) keeps travelling through the inner tube
     const rO = A.p('routes', 0.4)
-    const bounce = A.reduced ? 0 : bump(A.since('group'), 0.7)
-    const carryP = A.p('carry', 1.4, 0, easeInOut)
-    const insideP = A.p('inside', 0.9, 0, easeInOut)
-    let rx = L.park[0], ry = L.park[1] - (P ? 22 : 30) * bounce
-    if (carryP > 0) {
-      const pts = [L.park, [L.park[0], L.greT[1][1]], L.greEnd]
-      ;[rx, ry] = along(pts, carryP)
+    const mc = A.p('multicast', 0.4)
+    const tryP = A.reduced ? 0 : bump(A.since('cant'), 0.9)
+    const carryP = A.p('carry', 1.4, 0.3, easeInOut)
+    const ins = A.p('inside', 0.9, 0, easeInOut)
+    const refuseO = A.p('cant', 0.3, 0.35) * (1 - A.p('carry', 0.4))
+    // tube geometry: the GRE tube shrinks and slides up into the IPsec tube, which widens and turns translucent
+    const wI = P ? 36 : 44
+    const greT = L.greT.map(([x, y], k) => [x, mix(y, L.ipsecT[k][1], ins)])
+    const greW = mix(wI, P ? 18 : 22, ins)
+    const ipsW = mix(wI, P ? 46 : 58, ins)
+    const innerGlow = Math.max(pulse(A, 'carrying', 1.6), 0.6 * A.p('carrying', 0.4) * (1 - A.p('protecting', 0.4)))
+    const outerGlow = Math.max(pulse(A, 'protecting', 1.6), 0.6 * A.p('protecting', 0.4))
+    const chipTxt = mc > 0.5 ? 'multicast' : (V.why?.chip || 'routes: to a group')
+    const chipW = pillW(chipTxt)
+    let rx = L.park[0], ry = L.park[1] - (P ? 26 : 34) * tryP
+    if (carryP > 0) [rx, ry] = along([L.park, [L.park[0], L.greT[1][1]], L.greEnd], carryP)
+    let chipO = rO
+    if (ins > 0.001) {
+      // once inside, the chip loops left → right through the inner tube
+      const loop = A.reduced ? 0.5 : ((A.since('inside') * 0.16) % 1)
+      const [lx, ly] = along(greT, loop)
+      const fadeEnds = A.reduced ? 1 : clamp(Math.min(loop, 1 - loop) * 10)
+      const k = A.p('inside', 0.5, 0.9)
+      rx = mix(rx, lx, k); ry = mix(ry, ly, k)
+      chipO = rO * mix(1, fadeEnds, k)
     }
-    const E = L.env
-    const envC = [E.x + E.w / 2 + 34, E.y + E.h / 2]
-    if (insideP > 0) { rx = mix(rx, envC[0], insideP); ry = mix(ry, envC[1], insideP) }
-    const routesTxt = V.why?.chip || 'routes: to a group'
-    const rw = pillW(routesTxt)
-    const envO = A.p('inside', 0.4)
-    const chipW = mix(rw, 220, insideP)
+    const ipsLab = A.on('protecting') ? (V.why?.protects || 'IPsec: protects') : 'basic IPsec tunnel'
+    const greLab = A.on('carrying') ? (V.why?.carries || 'GRE: carries') : 'GRE tunnel'
+    const greLabY = mix(L.greLab[1], L.ipsecLab[1] + (P ? 92 : 104), ins)
+    const lockAt = P ? [400, 228 - 23] : [650, 226 - 29]
     return (
       <g opacity={whyO * dimB3}>
         <Qmark x={L.q[0]} y={L.q[1]} s={A.p('why', 0.35, 0, backOut)} o={1 - A.p('basic', 0.4)} />
-        <Tube pts={L.ipsecT} p={basic} w={P ? 36 : 44} />
-        <T x={L.ipsecLab[0]} y={L.ipsecLab[1]} w={800} o={basic}>basic IPsec tunnel</T>
-        <Tube pts={L.greT} p={greTube} w={P ? 36 : 44} o={A.p('carry', 0.4)} />
-        <T x={L.greLab[0]} y={L.greLab[1]} w={800} o={A.p('carry', 0.4)}>GRE tunnel</T>
+        <Tube pts={L.ipsecT} p={basic} w={ipsW} glow={outerGlow} o={1 - 0.45 * ins} />
+        <Txt x={L.ipsecLab[0]} y={L.ipsecLab[1] - 10 * ins} s={19} w={800} o={basic * (A.on('protecting') ? A.p('protecting', 0.4) : 1)}>{ipsLab}</Txt>
+        <Tube pts={greT} p={greTube} w={greW} glow={innerGlow} o={A.p('carry', 0.4)} />
+        <Txt x={L.greLab[0]} y={greLabY} s={19} w={800} o={A.p('carry', 0.4) * (A.on('carrying') ? A.p('carrying', 0.4) : 1)}>{greLab}</Txt>
+        <LockBadge x={lockAt[0]} y={lockAt[1]} o={A.p('inside', 0.4, 0.6, backOut)} />
         {L.sites.map(([x, y], k) => <Site key={k} x={x} y={y} o={A.p('sites', 0.4)} />)}
         {!P && L.rt.map(([x, y], k) => <Device key={k} type="router" x={x} y={y} s={0.7} />)}
-        {P && L.sites.map(([x, y], k) => <circle key={`d${k}`} cx={x} cy={y} r="3" fill="none" />)}
         {oneO > 0.001 && <Pill x={onePos[0]} y={onePos[1] + 7} text="1 → 1" s={19} c="var(--text-primary)" o={oneO} />}
         <Check x={P ? 470 : 780} y={P ? 214 : 210} s={0.8} o={A.p('ordinary', 0.3, 1.6) * (1 - A.p('routes', 0.4))} />
-        {/* the routes chip */}
-        {rO > 0.001 && (
-          <g opacity={rO}>
+        {/* the routes chip ("multicast" from its word on) */}
+        {chipO > 0.001 && (
+          <g opacity={chipO}>
             <rect x={rx - chipW / 2} y={ry - 15} width={chipW} height="30" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-            {insideP < 0.5
-              ? <T x={rx} y={ry + 7} w={800}>{routesTxt}</T>
-              : (
-                <g>
-                  <line x1={rx - 40} y1={ry - 15} x2={rx - 40} y2={ry + 15} stroke="var(--text-primary)" strokeWidth="2" />
-                  <T x={rx - 75} y={ry + 7} w={900}>GRE</T>
-                  <T x={rx + 35} y={ry + 7} w={800}>routes</T>
-                </g>
-              )}
+            <T x={rx} y={ry + 7} w={800}>{chipTxt}</T>
+            {mc > 0.001 && mc < 0.999 && !A.reduced && <Burst x={rx} y={ry} s={A.since('multicast')} r={30} />}
           </g>
         )}
-        <XBadge x={L.park[0] + (P ? 0 : 0)} y={L.park[1] - (P ? 40 : 52)} s={0.8} tone="neutral" o={A.p('group', 0.3, 0.3) * (1 - A.p('carry', 0.4))} />
-        <Check x={L.greEnd[0] + (P ? 128 : 140)} y={L.greEnd[1]} s={0.8} o={A.p('carry', 0.3, 1.4) * (1 - A.p('inside', 0.3))} />
-        {P
-          ? <Pill x={L.design[0]} y={L.design[1] + 7} text={V.why?.design || 'common design'} s={19} c="var(--text-primary)" o={A.p('design', 0.4)} />
-          : <Pill x={L.design[0]} y={L.design[1] + 7} text={V.why?.design || 'common design'} s={19} c="var(--text-primary)" o={A.p('design', 0.4) * (1 - A.p('inside', 0.3))} />}
-        {/* the IPsec envelope (dashed = encrypted) */}
-        {envO > 0.001 && (
-          <g opacity={envO}>
-            <rect x={E.x} y={E.y} width={E.w} height={E.h} rx="12" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="8 6" />
-            <T x={E.x + 14} y={E.y + E.h / 2 + 7} w={900} anchor="start">IPsec</T>
-          </g>
-        )}
-        <T x={L.carry[0]} y={L.carry[1]} w={800} anchor={L.carry[2]} o={A.p('carrying', 0.4)}>{V.why?.carries || 'GRE: carries'}</T>
-        <T x={L.protect[0]} y={L.protect[1]} w={800} anchor={L.protect[2]} o={A.p('protecting', 0.4)}>{V.why?.protects || 'IPsec: protects'}</T>
+        {/* a basic IPsec tunnel can't carry it */}
+        <XBadge x={L.park[0] + (P ? 0 : 0)} y={L.park[1] - (P ? 44 : 56)} s={0.8} tone="neutral" o={refuseO} />
+        <Check x={L.greEnd[0] + (P ? 90 : 100)} y={L.greEnd[1]} s={0.8} o={A.p('carry', 0.3, 1.7) * (1 - A.p('inside', 0.3))} />
+        <Pill x={P ? L.design[0] : 480} y={(P ? L.design[1] : 452) + 7} text={V.why?.design || 'common design'} s={19} c="var(--text-primary)" o={A.p('design', 0.4)} />
       </g>
     )
   }
@@ -842,7 +872,6 @@ function GreWrap({ A, P, scene }) {
       </g>
       {why()}
       {pptp()}
-      {tk}
     </g>
   )
 }
@@ -921,6 +950,19 @@ function CertIcon({ x, y, o = 1 }) {
     </g>
   )
 }
+// a waste bin (where a dropped packet goes); centre x, top y
+function Bin({ x, y, o = 1, lid = 0 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} data-obj="bin" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
+      <path d={`M ${x - 26} ${y + 6} L ${x - 21} ${y + 46} L ${x + 21} ${y + 46} L ${x + 26} ${y + 6} Z`} />
+      <path d={`M ${x - 9} ${y + 14} L ${x - 7} ${y + 38} M ${x} ${y + 14} L ${x} ${y + 38} M ${x + 9} ${y + 14} L ${x + 7} ${y + 38}`} fill="none" strokeWidth="2" />
+      <g transform={`rotate(${-28 * lid} ${x - 30} ${y + 2})`}>
+        <path d={`M ${x - 31} ${y + 2} L ${x + 31} ${y + 2} M ${x - 7} ${y + 2} L ${x - 5} ${y - 4} L ${x + 5} ${y - 4} L ${x + 7} ${y + 2}`} fill="none" />
+      </g>
+    </g>
+  )
+}
 function ProgressRing({ x, y, p, o = 1 }) {
   if (o <= 0.001) return null
   const r = 14, C = 2 * Math.PI * r
@@ -941,14 +983,14 @@ const IPS = {
     hs: { y: [286, 314], x: [178, 784], tags: [[145, 412], [810, 412]] },
     badges: [[214, 258], [852, 258]], certs: [[246, 258], [884, 258]], keysMeet: [555, 194],
     noPorts: [430, 342],
-    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], ws: [60, 60, 160], seal: [520, 422] },
+    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], readNote: [230, 384], ws: [60, 60, 160], seal: [520, 422] },
     esp: { x: 590, y: 424, lab: [590, 410], note: [590, 496], ws: [60, 70, 160], lock: [902, 446] },
     conf: [555, 194],
     fold: [480, 56], much: [480, 100], ring: [906, 56], ringTxt: [884, 62],
     fr: [{ x: 40, y: 116, w: 880, h: 148 }, { x: 40, y: 292, w: 880, h: 148 }],
     card: { x: 200, y: 92, w: 360, h: 158 }, RL: { x: 210, w: 340, numX: 236, txtX: 262, pitch: 30, rh: 27 }, rowsTop: 126,
     espStop: [272, 300], xEsp: [272, 262], noPort: [290, 378], door: [262, 434], chain: [600, 440],
-    nat: { box: { x: 370, y: 176, w: 220, h: 234 }, lab: 204, pill: 246, hdr: 284, rows: [312, 338, 364, 390], laneY: 268, dock: 326, exit: 604, dropY: 360, pcs: [[150, 166], [230, 166], [310, 166]], intg: [228, 196], sealY: 258, noPort: [226, 344], trav: [480, 452], step: [480, 104], ff7: [480, 144] },
+    nat: { box: { x: 370, y: 176, w: 220, h: 234 }, lab: 204, pill: 246, hdr: 284, rows: [312, 338, 364, 390], laneY: 268, dock: 326, exit: 604, dropY: 360, bin: [702, 420], pcs: [[150, 166], [230, 166], [310, 166]], intg: [228, 196], sealY: 258, noPort: [226, 344], trav: [480, 452], step: [480, 104], ff7: [480, 144] },
     noNat: [430, 342],
   },
   P: {
@@ -973,7 +1015,7 @@ const IPS = {
     tabs: [[30, 248], [204, 248]], fr: { x: 24, y: 270, w: 492, h: 220 },
     card: { x: 180, y: 420, w: 336, h: 164 }, RL: { x: 186, w: 324, numX: 210, txtX: 232, pitch: 32, rh: 28 }, rowsTop: 454,
     espStop: [100, 518], xEsp: [148, 518], noPort: [190, 616], door: [334, 616], chain: [190, 616],
-    nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 566, pcs: [[70, 330], [70, 380], [70, 430]], tbl: { x: 400, hdr: 330, rows: [358, 384, 410, 440] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
+    nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 508, bin: [270, 574], pcs: [[70, 330], [70, 380], [70, 430]], tbl: { x: 400, hdr: 330, rows: [358, 384, 410, 440] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
     noNat: [196, 330],
   },
 }
@@ -992,7 +1034,7 @@ function IpsecParts({ A, P, scene }) {
   const lab10 = V.lab10 || { tag: 'Lab 10', uses: 'uses ESP ✓', terminal: 'crypto isakmp …' }
 
   // ----- what is on stage when -----
-  let stripO = 1 - (P ? 1 : 0.8) * A.p('distinction', 0.5)
+  let stripO = 1 - A.p('distinction', 0.5)
   stripO += (1 - stripO) * A.p('halfway', 0.6)
   stripO *= 1 - A.p('trickiest', 0.6)
   stripO += (1 - stripO) * A.p('nat9', 0.6)
@@ -1004,10 +1046,12 @@ function IpsecParts({ A, P, scene }) {
 
   // ----- ticket two -----
   const shot = closeShot(A, P, { chip: L.tk, inKey: 'closed', outKey: 'reasoned', outDelay: 0.3, num: V.ticket?.number ?? 2, lines: [V.ticket?.title || 'VPN up, nothing passes'] })
-  const tkNode = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4)} o={shot.chipO} done={shot.done} />
+  // the ticket chip stays off screen until b5 ("Time to close ticket two"; it is hidden in gre too)
+  const tkIn = A.p('ticket', 0.6, 0, easeInOut)
+  const tkNode = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4, 0.3)} o={tkIn * shot.chipO} dx={(1 - tkIn) * (P ? 80 : -80)} done={shot.done} />
 
   // path points on the strip, R1 → CloudGW (phone: a lane just right of the column, clear of its labels)
-  const path = P ? [[154, 580], [154, 272]] : [L.r1, L.fw, L.net, L.gw]
+  const path = P ? [[160, 580], [160, 272]] : [L.r1, L.fw, L.net, L.gw]
 
   // ----- the EdgeStrip with its labels -----
   const strip = () => {
@@ -1015,10 +1059,12 @@ function IpsecParts({ A, P, scene }) {
     return (
       <g opacity={stripO}>
         {P
-          ? <EdgeStrip P t={t} reduced={A.reduced} slots={L.slots} clinicKind="router" cloudKind="router" names={{ r1: 'R1 · 203.0.113.1', srv: ' ', addr: '' }} />
+          ? <EdgeStrip P t={t} reduced={A.reduced} slots={L.slots} clinicKind="router" cloudKind="router" lbl={{ fw: 0 }} names={{ r1: 'R1 · 203.0.113.1', srv: ' ', addr: '' }} />
           : <EdgeStrip P={false} t={t} reduced={A.reduced} clinicKind="router" cloudKind="router" lbl={{ fw: 1 - A.p('policy', 0.4) }} names={{ r1: V.strip?.r1 || 'R1 · 203.0.113.1' }} />}
         {P && (
           <g>
+            {/* the firewall's own label sits a little left so the ESP lane (x 160) clears its last letter */}
+            <Txt x={88} y={L.fw[1] - 36} s={20}>Firewall</Txt>
             <T x={L.gwLab[0]} y={L.gwLab[1]} w={800} anchor="start">CloudGW</T>
             <T x={L.gwAddr[0]} y={L.gwAddr[1]} w={600} mono anchor="start">203.0.113.6</T>
           </g>
@@ -1204,7 +1250,7 @@ function IpsecParts({ A, P, scene }) {
         {isAh && <Check x={endX + 18} y={S.y + (P ? 19 : 22)} s={0.8} o={A.p('changed', 0.4, 0, backOut)} />}
         {isAh && <Txt x={endX + 18} y={S.y - 4} s={19} w={800} o={A.p('changed', 0.4)}>seal</Txt>}
         {!isAh && <LockBadge x={endX + 18} y={S.y + (P ? 19 : 22)} o={enc} />}
-        {isAh && S.note && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" fill={P || A.p('ah3', 0.4) < 0.5 ? 'var(--warning)' : undefined} o={rd * (P ? 1 : 1 - A.p('ah3', 0.3))}>anyone can still read it</T>}
+        {isAh && S.note && <T x={(S.readNote || S.note)[0]} y={(S.readNote || S.note)[1]} w={800} anchor="start" fill={P || A.p('ah3', 0.4) < 0.5 ? 'var(--warning)' : undefined} o={rd * (P ? 1 : 1 - A.p('ah3', 0.3))}>anyone can still read it</T>}
         {!P && isAh && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" o={A.p('ah3', 0.4)}>{V.summary?.[0] || 'AH: authenticates'}</T>}
         {!P && !isAh && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" o={A.p('esp3', 0.4)}>{V.summary?.[1] || 'ESP: authenticates + encrypts'}</T>}
       </g>
@@ -1218,11 +1264,14 @@ function IpsecParts({ A, P, scene }) {
     const whole = A.p('whole', 0.5), outer = A.p('outer', 0.5, 0, backOut)
     const s2s = A.p('sitetosite', 0.5)
     const tp2 = A.p('tp2', 0.5), pay = A.p('payload', 0.5), stays = A.p('stays', 0.4), hosts = A.p('hosts', 0.5)
+    const after = A.p('after', 0.4)
+    const payHi = Math.max(pulse(A, 'payload', 1.4), pulse(A, 'after', 1.4), 0.35 * after * (1 - A.p('hosts', 0.4)))
+    const rtr = A.p('routers4', 0.5)
+    const gre = A.p('gre4', 0.6, 0, easeInOut)
     const h = P ? 40 : 44
-    // one frame's body: a packet + the devices that use that mode
-    const body = (mode, x, y, devX, devY, labY) => {
+    // one packet: [IP][ESP ⟨inner⟩]
+    const packet = (mode, x, y, ws) => {
       const tunnel = mode === 'tunnel'
-      const ws = P ? [50, 50, 58, 66] : [80, 80, 80, 118]
       const ipX = x, boxX = x + ws[0] + 6
       const innerW = tunnel ? ws[1] + ws[2] + ws[3] : ws[2] + ws[3]
       const boxW = innerW + 16
@@ -1230,8 +1279,6 @@ function IpsecParts({ A, P, scene }) {
       const inO = tunnel ? whole : pay
       const boxO = tunnel ? whole : tp2
       const ipO = tunnel ? outer : tp2
-      const devO = tunnel ? s2s : hosts
-      const ds = P ? [0.46, 0.36] : [0.55, 0.4]
       return (
         <g>
           {ipO > 0.001 && (
@@ -1246,23 +1293,7 @@ function IpsecParts({ A, P, scene }) {
             <g opacity={boxO}>
               <rect x={boxX} y={y - 6} width={boxW} height={h + 12} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="8 6" />
               <Pill x={boxX + boxW - 30} y={y - 4} text="ESP" s={19} c="var(--text-primary)" />
-              <MiniBar x={boxX + 8} y={y} h={h} blocks={inner.map(([label, w, kind]) => ({ label, w, kind }))} o={inO} />
-            </g>
-          )}
-          {!tunnel && stays > 0.001 && <Pill x={ipX + ws[0] / 2 + (P ? 50 : 40)} y={y + h + (P ? 30 : 34)} text="stays in place" s={19} c="var(--text-primary)" o={stays} />}
-          {devO > 0.001 && (
-            <g opacity={devO}>
-              <line x1={devX[0]} y1={devY} x2={devX[1]} y2={devY} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray={tunnel ? '7 6' : undefined} />
-              {tunnel
-                ? devX.map((dx, k) => (
-                  <g key={k}>
-                    <line x1={dx} y1={devY} x2={dx} y2={devY + (P ? 46 : 48)} stroke="var(--text-secondary)" strokeWidth="2.5" />
-                    <Device type="router" x={dx} y={devY} s={ds[0]} />
-                    <Device type="pc" x={dx} y={devY + (P ? 46 : 48)} s={ds[1]} />
-                  </g>
-                ))
-                : devX.map((dx, k) => <Device key={k} type="pc" x={dx} y={devY} s={P ? 0.42 : 0.5} />)}
-              <T x={(devX[0] + devX[1]) / 2} y={labY} w={800}>{tunnel ? 'site-to-site' : 'two hosts'}</T>
+              <MiniBar x={boxX + 8} y={y} h={h} blocks={inner.map(([label, w, kind]) => ({ label, w, kind, hi: tunnel ? 0 : payHi }))} o={inO} />
             </g>
           )}
         </g>
@@ -1270,30 +1301,95 @@ function IpsecParts({ A, P, scene }) {
     }
     if (!P) {
       const [f1, f2] = L.fr
+      const ws = [80, 80, 80, 118]
+      const ds = [0.55, 0.4]
+      const tY = f1.y + 58, pY = f2.y + 58
+      const devX = [720, 870], dY1 = f1.y + 64, dY2 = f2.y + 80
+      const boxX2 = 250 + ws[0] + 6, boxW2 = ws[2] + ws[3] + 16
       return (
         <g opacity={framesO}>
           <Pill x={L.much[0]} y={L.much[1]} text={M.tag || 'how much?'} s={19} c="var(--text-primary)" o={A.p('much', 0.4)} />
           {[f1, f2].map((f, k) => (
             <g key={k}>
-              <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="14" fill="var(--surface)" fillOpacity="0.94" stroke="var(--border)" strokeWidth="2" />
+              <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
               <Txt x={f.x + 24} y={f.y + 36} s={22} w={900} anchor="start" o={A.p(k ? 'transport' : 'tunnel', 0.4)}>{k ? (M.transport?.title || 'Transport mode') : (M.tunnel?.title || 'Tunnel mode')}</Txt>
             </g>
           ))}
-          {body('tunnel', 250, f1.y + 58, [720, 870], f1.y + 64, f1.y + 140)}
-          {body('transport', 250, f2.y + 58, [720, 870], f2.y + 80, f2.y + 136)}
+          {packet('tunnel', 250, tY, ws)}
+          {packet('transport', 250, pY, ws)}
+          {/* tunnel mode: two gateways with devices behind them */}
+          {s2s > 0.001 && (
+            <g opacity={s2s}>
+              <line x1={devX[0]} y1={dY1} x2={devX[1]} y2={dY1} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
+              {devX.map((dx, k) => (
+                <g key={k}>
+                  <line x1={dx} y1={dY1} x2={dx} y2={dY1 + 48} stroke="var(--text-secondary)" strokeWidth="2.5" />
+                  <Device type="router" x={dx} y={dY1} s={ds[0]} />
+                  <Device type="pc" x={dx} y={dY1 + 48} s={ds[1]} />
+                </g>
+              ))}
+              <T x={(devX[0] + devX[1]) / 2} y={f1.y + 140}>site-to-site</T>
+            </g>
+          )}
+          {/* transport mode: the original header stays where it is; the payload = the data after the header */}
+          <Pill x={150} y={pY + h / 2 + 10} text="stays in place" s={19} c="var(--text-primary)" o={stays} />
+          {pay > 0.001 && (
+            <g opacity={pay}>
+              <path d={`M ${boxX2 + 8} ${pY + h + 8} L ${boxX2 + 8} ${pY + h + 13} L ${boxX2 + boxW2 - 8} ${pY + h + 13} L ${boxX2 + boxW2 - 8} ${pY + h + 8}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+              <T x={boxX2 + boxW2 / 2} y={pY + h + 36} w={800}>{after > 0.001 ? `payload = ${typed('data after the header', A.p('after', 0.7))}` : 'payload'}</T>
+            </g>
+          )}
+          {/* two hosts, then: or two routers protecting a GRE tunnel between them */}
+          {hosts > 0.001 && (
+            <g opacity={hosts}>
+              <line x1={devX[0]} y1={dY2} x2={devX[1]} y2={dY2} stroke="var(--text-primary)" strokeWidth="2.5" opacity={1 - gre} />
+              {gre > 0.001 && <Tube pts={[[devX[0] + 18, dY2], [devX[1] - 18, dY2]]} p={gre} w={20} />}
+              {gre > 0.5 && <Txt x={(devX[0] + devX[1]) / 2} y={dY2 - 20} s={19} w={900}>GRE</Txt>}
+              {devX.map((dx, k) => (
+                <g key={k}>
+                  <g opacity={1 - rtr}><Device type="pc" x={dx} y={dY2} s={0.5} /></g>
+                  <g opacity={rtr}><Device type="router" x={dx} y={dY2} s={ds[0]} /></g>
+                </g>
+              ))}
+              <T x={(devX[0] + devX[1]) / 2} y={f2.y + 136} o={1 - rtr}>two hosts</T>
+              <T x={(devX[0] + devX[1]) / 2} y={f2.y + 136} o={rtr}>two routers, GRE</T>
+            </g>
+          )}
         </g>
       )
     }
-    const F = L.fr
-    const showT = 1 - tp2
+    // phone: ONE tall panel with both rows stacked (tunnel on top stays at full strength while transport builds)
+    const F = { x: 24, y: 226, w: 492 }
+    const ws = [50, 50, 58, 66]
+    const r1 = { title: F.y + 32, pk: F.y + 76 }
+    const div = F.y + 140
+    const r2 = { title: div + 32, pk: div + 50 }
+    const bottom = r2.pk + h + 92
+    const boxX2 = 40 + ws[0] + 6, boxW2 = ws[2] + ws[3] + 16
     return (
       <g opacity={framesO}>
         <Pill x={L.much[0]} y={L.much[1]} text={M.tag || 'how much?'} s={19} c="var(--text-primary)" o={A.p('much', 0.4)} />
-        <TagPill x={L.tabs[0][0]} y={L.tabs[0][1]} text={M.tunnel?.title || 'Tunnel mode'} o={A.p('tunnel', 0.4) * (0.45 + 0.55 * showT)} fill={showT > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
-        <TagPill x={L.tabs[1][0]} y={L.tabs[1][1]} text={M.transport?.title || 'Transport mode'} o={A.p('transport', 0.4) * (0.45 + 0.55 * tp2)} fill={tp2 > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
-        <rect x={F.x} y={F.y} width={F.w} height={F.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
-        <g opacity={showT}>{body('tunnel', 40, F.y + 70, [330, 470], F.y + 66, F.y + 176)}</g>
-        <g opacity={tp2}>{body('transport', 40, F.y + 70, [330, 470], F.y + 90, F.y + 150)}</g>
+        <rect x={F.x} y={F.y} width={F.w} height={bottom - F.y} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+        <line x1={F.x + 14} y1={div} x2={F.x + F.w - 14} y2={div} stroke="var(--border)" strokeWidth="2" opacity={A.p('transport', 0.4)} />
+        {/* row 1: tunnel mode */}
+        <Txt x={40} y={r1.title} s={20} w={900} anchor="start" o={A.p('tunnel', 0.4)}>{M.tunnel?.title || 'Tunnel mode'}</Txt>
+        {packet('tunnel', 40, r1.pk, ws)}
+        <T x={312} y={r1.pk + 27} w={800} anchor="start" o={A.p('outer', 0.4, 0.8)}>gateway ↔ gateway</T>
+        {/* row 2: transport mode */}
+        <Txt x={40} y={r2.title} s={20} w={900} anchor="start" o={A.p('transport', 0.4)}>{M.transport?.title || 'Transport mode'}</Txt>
+        {packet('transport', 40, r2.pk, ws)}
+        {pay > 0.001 && (
+          <g opacity={pay}>
+            <path d={`M ${boxX2 + 8} ${r2.pk + h + 10} L ${boxX2 + 8} ${r2.pk + h + 16} L ${boxX2 + boxW2 - 8} ${r2.pk + h + 16} L ${boxX2 + boxW2 - 8} ${r2.pk + h + 10}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+            <T x={boxX2 + boxW2 / 2} y={r2.pk + h + 40} w={800}>payload</T>
+          </g>
+        )}
+        <T x={262} y={r2.pk + 18} w={700} anchor="start" o={after}>← data after</T>
+        <T x={262} y={r2.pk + 40} w={700} anchor="start" o={after}>the header</T>
+        <TagPill x={40} y={r2.pk + h + 72} text="IP stays in place" o={stays} />
+        <T x={262} y={r2.pk + h + 40} w={800} anchor="start" o={hosts * (1 - rtr)}>host ↔ host</T>
+        <T x={262} y={r2.pk + h + 40} w={800} anchor="start" o={rtr}>router ↔ router</T>
+        <T x={262} y={r2.pk + h + 64} w={800} anchor="start" o={gre}>+ a GRE tunnel</T>
       </g>
     )
   }
@@ -1369,7 +1465,7 @@ function IpsecParts({ A, P, scene }) {
     const chip = (x, y, text, oo, glow = 0, red = 0) => (
       <g opacity={oo} transform={`translate(${sh * (red ? 1 : 0)} 0)`}>
         {glow > 0.001 && <rect x={x - 34} y={y - 22} width="68" height="44" rx="12" fill="var(--warning)" opacity={0.35 * glow} />}
-        <rect x={x - (P ? 24 : 26)} y={y - 14} width={P ? 48 : 52} height="28" rx="7" fill="var(--surface)" stroke={red > 0.5 ? 'var(--error)' : 'var(--text-primary)'} strokeWidth={red > 0.5 ? 3 : 2.5} />
+        <rect x={x - (P ? 22 : 26)} y={y - 14} width={P ? 44 : 52} height="28" rx="7" fill="var(--surface)" stroke={red > 0.5 ? 'var(--error)' : 'var(--text-primary)'} strokeWidth={red > 0.5 ? 3 : 2.5} />
         <T x={x} y={y + 7} w={800}>{text}</T>
       </g>
     )
@@ -1432,7 +1528,10 @@ function IpsecParts({ A, P, scene }) {
       if (P) { y = mix(y, X.inY, into); y = mix(y, X.exitY, out); y += (X.dropY - X.exitY) * drop }
       else { x = mix(x, Bx.x + (Bx.w - W) / 2, into); x = mix(x, X.exit, out); y += (X.dropY - X.laneY) * drop }
       const amber = A.p('rewrites', 0.3, 0.5)
-      pk.push({ key: 'ah', x, y, W, o: A.p('seal', 0.4) * (1 - A.p('thrown', 0.6)), blocks: [{ label: 'IP', w: ws[0], kind: 'hdr', amber: amber > 0.5, hi: A.p('outer7', 0.3) * (1 - amber) }, { label: 'AH', w: ws[1], kind: 'hdr' }, { label: 'data', w: ws[2], kind: 'data' }], seal: [0, W], broken: A.p('breaks', 0.4), glowL: pulse(A, 'outer7', 1.6), x2: A.p('breaks', 0.3, 0.9), over: true })
+      const th = A.p('thrown', 0.7, 0, easeInOut)
+      y = mix(y, X.bin[1] + 18 - h / 2, th)
+      x = mix(x, X.bin[0] - W / 2, th)
+      pk.push({ key: 'ah', x, y, W, sc: 1 - 0.75 * th, o: A.p('seal', 0.4) * (1 - A.p('thrown', 0.25, 0.5)), blocks: [{ label: 'IP', w: ws[0], kind: 'hdr', amber: amber > 0.5, hi: A.p('outer7', 0.3) * (1 - amber) }, { label: 'AH', w: ws[1], kind: 'hdr' }, { label: 'data', w: ws[2], kind: 'data' }], seal: [0, W], broken: A.p('breaks', 0.4), glowL: pulse(A, 'outer7', 1.6), x2: A.p('breaks', 0.3, 0.9), over: true })
     }
     if (b === 8) {
       const udp = A.p('wrap', 0.5, 0, backOut)
@@ -1464,7 +1563,7 @@ function IpsecParts({ A, P, scene }) {
       }
     }
     const pkNode = (p, over) => p.over === over && (
-      <g key={p.key} opacity={p.o}>
+      <g key={p.key} opacity={p.o} transform={p.sc && p.sc < 0.999 ? `translate(${p.x + p.W / 2} ${p.y + h / 2}) scale(${p.sc}) translate(${-(p.x + p.W / 2)} ${-(p.y + h / 2)})` : undefined}>
         <MiniBar x={p.x} y={p.y} h={h} blocks={p.blocks} t={t} reduced={A.reduced} />
         <Seal x0={p.x + p.seal[0] + 4} x1={p.x + p.seal[1] - 4} y={p.y - 10} broken={p.broken || 0} glowL={p.glowL || 0} />
         {p.x2 > 0.001 && <XBadge x={p.x + p.W / 2} y={p.y + h / 2} s={0.85} o={p.x2} />}
@@ -1494,7 +1593,7 @@ function IpsecParts({ A, P, scene }) {
         ))}
         {pk.map(p => pkNode(p, false))}
         {/* the NAT box */}
-        <g data-obj="nat box">
+        <g data-obj="nat box" opacity={labO} transform={labO < 0.999 ? `translate(${Bx.x + Bx.w / 2} ${Bx.y + Bx.h / 2}) scale(${0.9 + 0.1 * labO}) translate(${-(Bx.x + Bx.w / 2)} ${-(Bx.y + Bx.h / 2)})` : undefined}>
           <rect x={Bx.x} y={Bx.y} width={Bx.w} height={Bx.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
           <g transform={`translate(${Bx.x + 28} ${Bx.y + 28}) scale(0.8)`} opacity={labO}><Glyph kind="nat" c="var(--text-secondary)" /></g>
           <Txt x={Bx.x + Bx.w / 2 + 12} y={X.lab} s={20} w={900} o={labO}>{boxLab}</Txt>
@@ -1527,6 +1626,7 @@ function IpsecParts({ A, P, scene }) {
           </g>
         )}
         {pk.map(p => pkNode(p, true))}
+        <Bin x={X.bin[0]} y={X.bin[1]} o={A.p('breaks', 0.4, 0.7) * (1 - A.p('#8', 0.4))} lid={A.p('thrown', 0.3) * (1 - A.p('thrown', 0.4, 0.8))} />
         {/* "no port" on the waiting ESP packet */}
         {P
           ? <TagPill x={X.noPort[0]} y={X.noPort[1]} text={N.noPort || 'no port'} c="var(--warning)" o={A.p('none8', 0.4) * (1 - A.p('wrap', 0.3))} />

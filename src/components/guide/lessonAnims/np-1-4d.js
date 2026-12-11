@@ -557,7 +557,7 @@ function SnmpDesk({ A, V, t, b, R }) {
   const mgrLbl = A.p('manager', 0.4)
   const lit = b === 0 ? A.p('central', 0.4) : 1
   const collect = b === 1 ? A.p('collects', 0.6) : b > 1 ? 0.5 : 0
-  const lineO = (b <= 1 ? 0.35 + 0.5 * collect : b === 2 ? 0.12 : 0.3) * dimSee
+  const lineO = (b <= 1 ? 0.35 + 0.5 * collect : b === 2 ? 0.12 * (1 - A.p('mib', 0.4)) : 0.3) * dimSee
   const badge = k => (b === 1 ? pop(A, k) : b === 2 ? 1 : b === 3 ? until(A, 4) * (1 - A.p('#3', 0.4)) : 0)
   // b2 MIB tree (folds into R1 on b3)
   const treeO = b === 2 ? A.p('mib', 0.4) : b === 3 ? 1 - A.p('#3', 0.5) : 0
@@ -577,6 +577,8 @@ function SnmpDesk({ A, V, t, b, R }) {
   const b8 = b >= 8
   const getP = b === 7 ? A.p('community', 1.2, 0, easeInOut) : 0
   const tubeP = b === 7 ? A.p('encryption', 0.7) : 0
+  const userK = b === 7 ? A.p('usernames', 0.4) : 0
+  const encK = b === 7 ? A.p('encryption', 0.4) : 0
   const ringStill = b === 7 ? bump(A.since('still'), 0.9) : 0
   const lab = V.lab
   return (
@@ -603,6 +605,7 @@ function SnmpDesk({ A, V, t, b, R }) {
         <Txt x={856} y={DV.r1[1] + 8} s={22} w={800} anchor="start">{V.devices[1]}</Txt>
         <UpsIcon x={DV.ups[0]} y={DV.ups[1]} s={1.2} o={upsO} />
         <Txt x={856} y={DV.ups[1] + 8} s={22} w={800} anchor="start" o={upsO}>{V.devices[2]}</Txt>
+        <Txt x={DV.ups[0]} y={DV.ups[1] + 56} s={19} w={700} fill="var(--text-secondary)" o={upsO}>{V.upsSub}</Txt>
         <PrinterIcon x={DV.pr[0]} y={DV.pr[1]} s={1.15} o={prO} />
         <Txt x={DV.pr[0]} y={DV.pr[1] + 60} s={22} w={800} o={prO}>{V.printer}</Txt>
         {[['sw', 'switch'], ['r1', 'router'], ['ups', 'battery'], ['pr', 'printer']].map(([k, cue]) => (
@@ -624,20 +627,23 @@ function SnmpDesk({ A, V, t, b, R }) {
       {/* b2 MIB tree */}
       {treeO > 0.001 && (
         <g opacity={treeO} transform={`translate(790 300) scale(${treeS}) translate(-790 -300)`} data-obj="MIB tree">
-          <rect x={476} y={194} width="82" height="36" rx="8" fill={tint('var(--accent-purple)', 18)} stroke="var(--purple-text)" strokeWidth="2.5" />
-          <Txt x={517} y={219} s={20} w={900}>MIB</Txt>
-          <polyline points="558,212 790,212 790,264" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" />
-          <line x1={498} y1={230} x2={498} y2={230 + (leafY[3] - 230) * A.p('tree', 0.8)} stroke="var(--text-secondary)" strokeWidth="2.5" />
+          <path d="M 716 282 L 748 300 L 716 318 Z" fill="var(--surface)" stroke="var(--purple-text)" strokeWidth="2.5" strokeLinejoin="round" />
+          <rect x={456} y={180} width="262" height="240" rx="12" fill="var(--surface)" stroke="var(--purple-text)" strokeWidth="2.5" />
+          <line x1={716} y1={284} x2={716} y2={316} stroke="var(--surface)" strokeWidth="4" />
+          <rect x={472} y={192} width="82" height="36" rx="8" fill={tint('var(--accent-purple)', 18)} stroke="var(--purple-text)" strokeWidth="2.5" />
+          <Txt x={513} y={217} s={20} w={900}>MIB</Txt>
+          <Txt x={566} y={217} s={19} w={700} anchor="start" fill="var(--text-secondary)">{V.mib.owner}</Txt>
+          <line x1={490} y1={228} x2={490} y2={228 + (leafY[3] - 6 - 228) * A.p('tree', 0.8)} stroke="var(--text-secondary)" strokeWidth="2.5" />
           {leaves.map(([txt, cue], i) => {
             const lo = A.p(cue, 0.4)
             return (
               <g key={cue} opacity={lo}>
-                <line x1={498} y1={leafY[i] - 6} x2={516} y2={leafY[i] - 6} stroke="var(--text-secondary)" strokeWidth="2.5" />
-                <Txt x={522} y={leafY[i]} s={22} w={800} anchor="start">{txt}</Txt>
+                <line x1={490} y1={leafY[i] - 6} x2={508} y2={leafY[i] - 6} stroke="var(--text-secondary)" strokeWidth="2.5" />
+                <Txt x={514} y={leafY[i]} s={22} w={800} anchor="start">{txt}</Txt>
               </g>
             )
           })}
-          <Mono x={522} y={280} s={20} w={700} fill="var(--purple-text)">{typed(V.mib.oid, A.p('oid', 0.6))}</Mono>
+          <Mono x={514} y={280} s={19} w={700} fill="var(--purple-text)">{typed(V.mib.oid, A.p('oid', 0.6))}</Mono>
         </g>
       )}
       {/* b3 polling lanes */}
@@ -662,7 +668,7 @@ function SnmpDesk({ A, V, t, b, R }) {
           </g>
           <Tag x={920} y={232} anchor="end" text={V.poll.agent} s={19} o={A.p('sixtyone', 0.4)} c="var(--text-primary)" />
           <g opacity={A.p('set', 0.3)}>
-            <Arrow x1={186} y1={386} x2={754} y2={386} p={A.p('set', 1.0, 0, easeInOut)} />
+            <PolyArrow pts={[[186, 386], [790, 386], [790, 340]]} p={A.p('set', 1.0, 0, easeInOut)} />
             <Txt x={470} y={374} s={20} w={800} mono o={A.p('set', 0.4, 0.5)}>{V.poll.set}</Txt>
           </g>
         </g>
@@ -718,25 +724,33 @@ function SnmpDesk({ A, V, t, b, R }) {
             <LockBadge x={402} y={68} s={1.1} />
             <Txt x={426} y={75} s={22} w={900} anchor="start">Security</Txt>
           </g>
-          <Tube pts={[[186, 300], [754, 300]]} p={tubeP} w={46} />
+          <Tube pts={[[212, 300], [724, 300]]} p={tubeP} w={54} />
           <Arrow x1={186} y1={300} x2={754} y2={300} p={getP} />
-          {getP > 0.001 && <Tag x={mix(240, 560, getP)} y={292} text={V.security.community} s={19} c="var(--text-primary)" />}
+          {getP > 0.001 && (
+            <g>
+              <Tag x={mix(240, 560, getP)} y={294} text={V.security.community} s={19} c="var(--text-primary)" o={1 - userK} />
+              <Tag x={560} y={294} text={V.security.user} s={19} c="var(--success)" o={userK * (1 - encK)} />
+              <Tag x={560} y={294} text={V.security.scrambled} w={170} s={19} c="var(--text-secondary)" tc="var(--text-secondary)" dash="5 4" o={encK} />
+            </g>
+          )}
           <g opacity={s7('plain') * (1 - A.p('encryption', 0.4))}>
             <Person x={455} y={384} />
             <Txt x={482} y={392} s={20} w={800} anchor="start" fill="var(--error-text)">reads: public</Txt>
           </g>
-          {V.security.defaults.map((d, i) => <Tag key={d} x={40} y={428 + i * 46} anchor="start" text={d} s={20} o={s7('defaults')} c="var(--warning)" />)}
+          {V.security.defaults.map((d, i) => <Tag key={d} x={40} y={428 + i * 46} anchor="start" text={d} s={20} o={s7('defaults') * (1 - 0.65 * encK)} c="var(--warning)" />)}
           <g opacity={s7('attackers')}>
             <Person x={90} y={156} />
             <Txt x={90} y={118} s={20} w={800}>attacker</Txt>
             <Arrow x1={120} y1={162} x2={760} y2={276} p={A.p('attackers', 1.0, 0, easeInOut)} />
-            <Txt x={360} y={180} s={20} w={800} o={A.p('attackers', 0.4, 0.6)}>GET · community: public</Txt>
+            <Txt x={360} y={180} s={20} w={800} o={A.p('attackers', 0.4, 0.6) * (1 - 0.5 * encK)}>GET · community: public</Txt>
+            <XBadge x={742} y={273} s={0.9} o={encK} tone="neutral" />
             {(() => {
               const k = A.p('attackers', 1.0, 1.1, easeInOut)
               if (k <= 0.001 || k >= 0.999) return null
               return <circle cx={mix(756, 124, k)} cy={mix(276, 162, k) + 14} r="8" fill="var(--error)" />
             })()}
-            <Tag x={60} y={210} anchor="start" text="answered!" s={20} c="var(--error)" tc="var(--error-text)" o={A.p('attackers', 0.4, 2.0)} />
+            <Tag x={60} y={210} anchor="start" text="answered!" s={20} c="var(--error)" tc="var(--error-text)" o={A.p('attackers', 0.4, 2.0) * (1 - encK)} />
+            <Tag x={60} y={210} anchor="start" text={V.security.refused} s={20} c="var(--text-secondary)" o={encK} />
           </g>
           <g opacity={s7('v3')} data-obj="v3 card">
             <rect x={600} y={52} width={320} height="150" rx="12" fill="var(--surface)" stroke="var(--success)" strokeWidth="2.5" />
@@ -770,7 +784,7 @@ function SnmpDesk({ A, V, t, b, R }) {
 
 function SnmpPhone({ A, V, t, b, R }) {
   const MG = [100, 140]
-  const row = { sw: [90, 560], r1: [210, 560], pr: [330, 560], ups: [450, 560] }
+  const row = { sw: [84, 560], r1: [196, 560], pr: [308, 560], ups: [426, 560] }
   const starO = b <= 2 ? 1 : b === 3 ? 1 - A.p('#3', 0.5) : 0
   const dimSee = b === 0 ? 1 - 0.7 * A.p('see', 0.4) * (1 - A.p('everything', 0.4)) : 1
   const prO = b === 1 ? A.p('printer', 0.4) : b === 2 ? 1 - A.p('#2', 0.4) : 0
@@ -784,17 +798,18 @@ function SnmpPhone({ A, V, t, b, R }) {
   const nameK = b === 5 ? A.p('fan', 0.4) : b === 7 ? 1 - A.p('#7', 0.4) : b === 6 ? 1 : 0
   const pollDim = b === 3 || b === 4 ? 1 : b === 5 || b === 6 ? 0.3 : 0
   const s7 = k => (b === 7 ? A.p(k, 0.4) : 0)
+  const e7 = s7('encryption')
   const rows = []
   if (pollDim > 0) {
-    rows.push({ label: V.poll.get, dir: 1, p: b === 3 ? A.p('asks', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('asks', 0.3) : 1), to: 'UDP 161 · agent', toO: b === 3 ? A.p('sixtyone', 0.4) : 1, y: 200 })
-    rows.push({ label: V.poll.value, dir: -1, p: b === 3 ? A.p('answers', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('answers', 0.3) : 1), y: 258 })
-    rows.push({ label: V.poll.set, dir: 1, p: b === 3 ? A.p('set', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('set', 0.3) : 1), to: 'UDP 161', y: 316 })
+    rows.push({ label: V.poll.get, dir: 1, p: b === 3 ? A.p('asks', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('asks', 0.3) : 1), port: 'UDP 161 · agent', portO: b === 3 ? A.p('sixtyone', 0.4) : 1, y: 200 })
+    rows.push({ label: V.poll.value, dir: -1, p: b === 3 ? A.p('answers', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('answers', 0.3) : 1), y: 268 })
+    rows.push({ label: V.poll.set, dir: 1, p: b === 3 ? A.p('set', 1.0, 0, easeInOut) : 1, o: pollDim * (b === 3 ? A.p('set', 0.3) : 1), port: 'UDP 161', y: 330 })
   }
-  if (b === 6) rows.push({ label: 'TRAP: fan failed', dir: -1, p: A.p('sixtytwo', 1.0, 0, easeInOut), o: A.p('sixtytwo', 0.3), to: 'UDP 162 · manager', y: 400 })
+  if (b === 6) rows.push({ label: 'TRAP: fan failed', dir: -1, p: A.p('sixtytwo', 1.0, 0, easeInOut), o: A.p('sixtytwo', 0.3), port: 'UDP 162 · manager', y: 400 })
   if (b === 7) {
-    rows.push({ label: 'GET · community: public', dir: 1, p: A.p('community', 1.0, 0, easeInOut), o: A.p('community', 0.3), to: 'UDP 161', toO: 0, y: 200 })
+    rows.push({ label: 'GET', labelO: 0, dir: 1, p: A.p('community', 1.0, 0, easeInOut), o: A.p('community', 0.3), y: 200 })
   }
-  if (b >= 8) rows.push({ label: 'GET sysName', dir: 1, p: b === 8 ? A.p('mgr8', 1.0, 0, easeInOut) : 1, o: b === 8 ? A.p('mgr8', 0.3) : 1, to: 'UDP 161', toO: b === 8 ? A.p('l161', 0.4) : 1, y: 200 })
+  if (b >= 8) rows.push({ label: 'GET sysName', dir: 1, p: b === 8 ? A.p('mgr8', 1.0, 0, easeInOut) : 1, o: b === 8 ? A.p('mgr8', 0.3) : 1, port: 'UDP 161', portO: b === 8 ? A.p('l161', 0.4) : 1, y: 200 })
   const lab = V.lab
   return (
     <g>
@@ -816,6 +831,7 @@ function SnmpPhone({ A, V, t, b, R }) {
             {[['sw', V.devices[0]], ['r1', V.devices[1]], ['ups', V.devices[2]], ['pr', V.printer]].map(([k, n]) => (
               <Txt key={k} x={row[k][0]} y={row[k][1] + 52} s={19} w={800} o={k === 'pr' ? prO : 1}>{n}</Txt>
             ))}
+            <Txt x={row.ups[0]} y={row.ups[1] + 74} s={19} w={700} fill="var(--text-secondary)">{V.upsSub}</Txt>
             {[['sw', 'switch'], ['r1', 'router'], ['ups', 'battery'], ['pr', 'printer']].map(([k, cue]) => (
               <Tag key={k} x={row[k][0]} y={row[k][1] - 44} text="agent" s={19} o={badge(cue) * (k === 'pr' ? prO : 1)} c="var(--accent-blue)" fill={tint('var(--accent-blue)', 14)} />
             ))}
@@ -835,8 +851,8 @@ function SnmpPhone({ A, V, t, b, R }) {
               <rect x={60} y={256} width="82" height="36" rx="8" fill={tint('var(--accent-purple)', 18)} stroke="var(--purple-text)" strokeWidth="2.5" />
               <Txt x={101} y={281} s={20} w={900}>MIB</Txt>
               <line x1={80} y1={292} x2={80} y2={292 + (476 - 292) * A.p('tree', 0.8)} stroke="var(--text-secondary)" strokeWidth="2.5" />
-              <line x1={210} y1={476} x2={210} y2={516} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={A.p('tree', 0.4)} />
-              <line x1={80} y1={476} x2={210} y2={476} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={A.p('tree', 0.4)} />
+              <line x1={row.r1[0]} y1={476} x2={row.r1[0]} y2={516} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={A.p('tree', 0.4)} />
+              <line x1={80} y1={476} x2={row.r1[0]} y2={476} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" opacity={A.p('tree', 0.4)} />
               {V.mib.leaves.map(([txt, cue], i) => {
                 const ly = [326, 392, 428, 464][i] - 8
                 return (
@@ -854,8 +870,23 @@ function SnmpPhone({ A, V, t, b, R }) {
       {/* b3+: the two-actor ladder */}
       {ladO > 0.001 && (
         <g opacity={ladO}>
-          {b === 7 && <Tube pts={[[98, 200], [442, 200]]} p={A.p('encryption', 0.7)} w={44} />}
-          <MsgLadder P xs={[90, 450]} top={200} t={t} reduced={R} actors={[{ name: '' }, { name: '' }]} rows={rows} lifeTo={b === 7 ? 236 : b >= 8 ? 240 : 440} />
+          {b === 7 && <Tube pts={[[98, 192], [442, 192]]} p={A.p('encryption', 0.7)} w={56} />}
+          <MsgLadder P xs={[90, 450]} top={200} t={t} reduced={R} actors={[{ name: '' }, { name: '' }]} rows={rows} lifeTo={b === 7 ? 236 : b >= 8 ? 240 : b >= 5 ? 424 : 440} />
+          {rows.filter(r => r.port).map(r => {
+            const po = (r.o ?? 1) * (r.portO ?? 1) * clamp((r.p ?? 1) * 1.5 - 0.5)
+            return <Txt key={r.port + r.y} x={r.dir > 0 ? 438 : 102} y={r.y + 24} s={19} w={700} mono anchor={r.dir > 0 ? 'end' : 'start'} o={po}>{r.port}</Txt>
+          })}
+          {b === 7 && (() => {
+            const cp = clamp(A.p('community', 1.0, 0, easeInOut) * 2 - 0.4) * A.p('community', 0.3)
+            const u = A.p('usernames', 0.4), e = A.p('encryption', 0.4)
+            return (
+              <g>
+                <Txt x={270} y={189} s={19} w={800} o={cp * (1 - u)}>{`GET · ${V.security.community}`}</Txt>
+                <Txt x={270} y={189} s={19} w={800} fill="var(--success)" o={cp * u * (1 - e)}>{`GET · ${V.security.user}`}</Txt>
+                <Txt x={270} y={189} s={19} w={800} fill="var(--text-secondary)" o={cp * e}>{V.security.scrambled}</Txt>
+              </g>
+            )
+          })()}
           <Txt x={26} y={138} s={20} w={800} anchor="start">{V.manager.role}</Txt>
           <Txt x={512} y={138} s={20} w={800} anchor="end" o={1 - nameK}>R1</Txt>
           <Txt x={512} y={138} s={20} w={800} anchor="end" o={nameK}>Switch</Txt>
@@ -913,9 +944,13 @@ function SnmpPhone({ A, V, t, b, R }) {
               <g opacity={s7('attackers')}>
                 <Person x={46} y={330} />
                 <Arrow x1={74} y1={330} x2={442} y2={330} p={A.p('attackers', 1.0, 0, easeInOut)} />
-                <Txt x={262} y={318} s={19} w={800} o={A.p('attackers', 0.4, 0.6)}>GET · community: public</Txt>
-                <Arrow x1={442} y1={370} x2={74} y2={370} c="var(--error)" dash="8 6" p={A.p('attackers', 0.9, 1.2, easeInOut)} />
-                <Txt x={262} y={358} s={19} w={800} fill="var(--error-text)" o={A.p('attackers', 0.4, 1.8)}>answered!</Txt>
+                <Txt x={262} y={318} s={19} w={800} o={A.p('attackers', 0.4, 0.6) * (1 - 0.5 * e7)}>GET · community: public</Txt>
+                <XBadge x={430} y={330} s={0.8} o={e7} tone="neutral" />
+                <g opacity={1 - e7}>
+                  <Arrow x1={442} y1={370} x2={74} y2={370} c="var(--error)" dash="8 6" p={A.p('attackers', 0.9, 1.2, easeInOut)} />
+                  <Txt x={262} y={358} s={19} w={800} fill="var(--error-text)" o={A.p('attackers', 0.4, 1.8)}>answered!</Txt>
+                </g>
+                <Txt x={262} y={366} s={19} w={800} fill="var(--text-secondary)" o={e7}>{V.security.refused}</Txt>
               </g>
               <g opacity={s7('notice')}>
                 {[[400, 440, 'UDP 161'], [140, 440, 'UDP 162']].map(([x, y, txt]) => (
@@ -925,7 +960,7 @@ function SnmpPhone({ A, V, t, b, R }) {
                   </g>
                 ))}
               </g>
-              {V.security.defaults.map((d, i) => <Tag key={d} x={270} y={520 + i * 46} text={d} s={20} o={s7('defaults')} c="var(--warning)" />)}
+              {V.security.defaults.map((d, i) => <Tag key={d} x={270} y={520 + i * 46} text={d} s={20} o={s7('defaults') * (1 - 0.65 * e7)} c="var(--warning)" />)}
               <Tag x={270} y={628} text={V.security.pill} s={20} o={s7('ver7')} c="var(--text-primary)" fill={tint('var(--accent-blue)', 14)} />
             </g>
           )}
@@ -1120,13 +1155,13 @@ function SyslogSev({ A, P, scene }) {
   const rh = b === 3 ? mix(L2.rh, L.rh, mv) : L.rh
   const subO = b === 3 ? 1 - mv : 1
   const nameS = P ? 22 : (rh < 46 ? 20 : 22)
-  const wordX = P ? 496 : 690
+  const wordX = P ? 340 : 690
   const wordO = b === 2 ? 1 : b === 3 ? 1 - A.p('print', 0.4) : 0
   const sentO = b === 2 ? A.p('sentence', 0.4) : b === 3 ? 1 - A.p('print', 0.4) : 0
   const glow3 = b === 3 ? A.p('three', 0.4) : 0
   const wake = b === 3 ? A.p('wake', 0.5) : 0, later = b === 3 ? A.p('later', 0.5) : 0
   const rowNameO = r => {
-    if (b > 1 && b < 4) return 1
+    if (b === 3) return 1
     if (b !== 1 && b !== 2) return 0
     const cue = r.cue
     if (b === 1) return r.n === 0 || r.n === 7 ? A.p(cue, 0.4) : 0
@@ -1141,7 +1176,6 @@ function SyslogSev({ A, P, scene }) {
         </g>
       )}
       {P && <Tag x={270} y={108} text={V.serious} s={20} o={b === 1 ? A.p('lower', 0.4) : b === 2 ? 1 : 1 - A.p('print', 0.4)} c="var(--text-primary)" />}
-      {sentO > 0.001 && <rect x={P ? 330 : 676} y={top - 4} width={P ? 178 : 226} height={rh * 8 + 8} rx="12" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="8 6" opacity={sentO} />}
       {sev.map((r, i) => {
         const y = top + i * rh
         const nm = rowNameO(r)
@@ -1149,6 +1183,8 @@ function SyslogSev({ A, P, scene }) {
         const tintC = i <= 3 && wake > 0.001 ? 'var(--warning)' : i >= 5 && later > 0.001 ? 'var(--accent-blue)' : null
         const tintA = i <= 3 ? wake : i >= 5 ? later : 0
         const wo = A.p(r.wordCue, 0.3) * wordO
+        const ini = A.p('sentence', 0.3, i * 0.12) * sentO
+        const rest = typed(r.word.slice(1), A.p(r.wordCue, 0.35))
         return (
           <g key={r.n} data-obj={`severity ${r.n}`}>
             {glow3 > 0.001 && i === 3 && <rect x={L.x - 6} y={y - 3} width={L.w + 12} height={rh + 2} rx="10" fill="var(--warning)" opacity={0.35 * glow3} />}
@@ -1158,10 +1194,23 @@ function SyslogSev({ A, P, scene }) {
             {wo > 0.001 && <rect x={L.x + 58} y={y + rh / 2 - (L.sub && r.sub && subO > 0.5 ? 20 : 14)} width={nameS * 0.72} height={nameS + 4} rx="4" fill="var(--warning)" opacity={0.45 * wo} />}
             <Txt x={L.x + 60} y={y + (r.sub && subO > 0.01 && L2 ? mix(rh / 2 + 7, rh / 2 - 1, subO) : rh / 2 + 7)} s={nameS} w={800} anchor="start" o={nm}>{r.name}</Txt>
             {r.sub && subO > 0.01 && <Txt x={L.x + 60} y={y + rh / 2 + 20} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={subO * (r.n === 0 ? (b === 1 ? A.p('unusable', 0.4) : 1) : (b === 1 ? A.p('asked', 0.4) : 1))}>{r.sub}</Txt>}
-            <Txt x={wordX} y={y + rh / 2 + 7} s={nameS} w={900} anchor={P ? 'end' : 'start'} fill="var(--warning)" o={wo}>{r.word}</Txt>
+            {ini > 0.001 && (
+              <g opacity={ini}>
+                <rect x={wordX - 3} y={y + rh / 2 - nameS * 0.72} width={nameS * 0.8} height={nameS + 4} rx="4" fill="var(--warning)" opacity={0.22 + 0.3 * bump(A.since(r.wordCue), 0.8)} />
+                <Txt x={wordX} y={y + rh / 2 + 7} s={nameS} w={900} anchor="start" fill="var(--warning)">{r.word[0]}<tspan fill="var(--text-primary)">{rest}</tspan></Txt>
+              </g>
+            )}
           </g>
         )
       })}
+      {/* b2: a bar steps down the ladder as each level is named */}
+      {b === 2 && (() => {
+        const o = A.p('r0', 0.3) * (1 - A.p('sentence', 0.4))
+        if (o <= 0.001) return null
+        const pos = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'].reduce((a, k) => a + A.p(k, 0.25, 0, easeInOut), 0)
+        const y = top + pos * rh
+        return <rect x={L.x - 4} y={y - 1} width={L.w + 8} height={rh - 2} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={o} />
+      })()}
       {/* wake / later brackets */}
       {[[0, 3, V.tints.wake, wake], [5, 7, V.tints.later, later]].map(([a, z, txt, o]) => o > 0.001 && (
         <g key={txt} opacity={o}>
@@ -1236,21 +1285,21 @@ function SyslogSev({ A, P, scene }) {
 
   // ---------- b4–b5: one failure, two protocols ----------
   const F = P
-    ? { snmpBox: [24, 24, 492, 252], sysBox: [24, 418, 492, 234], hdrS: [44, 58, 'start'], hdrY: [44, 452, 'start'], capS: [44, 88, 'start'], capY: [44, 480, 'start'],
-      clock: [400, 56], sw: [120, 346], ap: [420, 346], cut: [285, 346], horiz: true, apLbl: [420, 398],
-      mgr: [72, 160], mgrLbl: [104, 166, 'start'], dash: [290, 176], phone: [446, 176], trap: [[112, 322], [80, 200]], trapLbl: [128, 262],
-      srv: [70, 540], srvLbl: [70, 600], slog: [[112, 370], [76, 500]], slogLbl: [128, 404],
-      strips: [[160, 512], [160, 548], [160, 584]], stripW: 352, timeX: 384, nameX: 196, ms: [496, 452] }
+    ? { snmpBox: [24, 24, 492, 252], sysBox: [24, 384, 492, 214], hdrS: [44, 58, 'start'], hdrY: [170, 418, 'start'], capS: [44, 88, 'start'], capY: [170, 446, 'start'],
+      clock: [400, 56], sw: [120, 318], ap: [420, 318], cut: [285, 318], horiz: true, apLbl: [420, 366],
+      mgr: [72, 160], mgrLbl: [104, 166, 'start'], dash: [290, 176], phone: [446, 176], trap: [[112, 298], [80, 200]], trapLbl: [128, 252],
+      srv: [70, 500], srvLbl: [70, 560], slog: [[112, 340], [76, 462]], slogLbl: [128, 372],
+      strips: [[160, 478], [160, 514], [160, 550]], stripW: 352, timeX: 384, nameX: 196, ms: [496, 418], lab: [24, 608, 492, 40] }
     : { snmpBox: [40, 40, 340, 420], sysBox: [580, 40, 340, 420], hdrS: [210, 78, 'middle'], hdrY: [750, 78, 'middle'], capS: [210, 110, 'middle'], capY: [750, 110, 'middle'],
       clock: [480, 70], sw: [480, 190], ap: [480, 380], cut: [480, 286], horiz: false, apLbl: [480, 432],
       mgr: [140, 200], mgrLbl: [140, 262], dash: [170, 360], phone: [310, 360], trap: [[430, 190], [176, 190]], trapLbl: [300, 176],
       srv: [820, 200], srvLbl: [820, 262], slog: [[530, 190], [784, 190]], slogLbl: [652, 176],
-      strips: [[598, 300], [598, 346], [598, 392]], stripW: 304, timeX: 800, nameX: 636, ms: [800, 440] }
+      strips: [[592, 300], [592, 346], [592, 392]], stripW: 320, timeX: 812, nameX: 628, ms: [800, 440], lab: [40, 476, 880, 50] }
   const fails = b === 4 ? A.p('fails', 0.4) : 1
   const sp = k => (b === 4 ? A.p(k, 0.4) : 1)
   const ntp = b === 5 ? A.p('ntp', 1.0, 0, easeInOut) : 0
   const align = b === 5 ? A.p('lines', 0.8, 0, easeInOut) : 0
-  const stripNames = ['Switch', 'Firewall', 'AP']
+  const stripNames = V.failure.strips
   const offs = [0, 26, -18], ang = [0, 140, 260]
   const split = splitO > 0.001 && (
     <g opacity={splitO}>
@@ -1302,8 +1351,8 @@ function SyslogSev({ A, P, scene }) {
           <g key={i} opacity={o}>
             <rect x={x} y={y - 17} width={F.stripW} height="34" rx="8" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
             <MiniClock x={x + 18} y={y} a={i === 0 ? 0 : mix(ang[i], 0, ntp)} />
-            <Txt x={F.nameX} y={y + 7} s={P ? 19 : 20} w={800} anchor="start">{stripNames[i]}</Txt>
-            <Mono x={F.timeX + off} y={y + 7} s={20} w={800}>{timeT}</Mono>
+            <Txt x={F.nameX} y={y + 7} s={19} w={800} anchor="start">{stripNames[i]}</Txt>
+            <Mono x={F.timeX + off} y={y + 7} s={P ? 20 : 19} w={800}>{timeT}</Mono>
           </g>
         )
       })}
@@ -1311,7 +1360,7 @@ function SyslogSev({ A, P, scene }) {
       {b === 5 && (
         <g>
           <g opacity={A.p('millisecond', 0.4)}>
-            <Check x={P ? F.ms[0] - 112 : F.ms[0] - 50} y={F.ms[1] - 6} s={0.8} />
+            <Check x={P ? F.ms[0] - 130 : F.ms[0] - 50} y={F.ms[1] - 6} s={0.8} />
             <Txt x={P ? F.ms[0] : F.ms[0] - 28} y={F.ms[1] + 1} s={20} w={800} anchor={P ? 'end' : 'start'}>{V.ms}</Txt>
           </g>
           <Txt x={F.capS[0]} y={F.capS[1]} s={20} w={800} anchor={F.capS[2]} fill="var(--text-secondary)" o={A.p('state', 0.4)}>{V.captions[0]}</Txt>
@@ -1320,12 +1369,12 @@ function SyslogSev({ A, P, scene }) {
             <Check key={i} x={P ? h[0] + (d > 0 ? 92 : 100) : h[0] + 68} y={h[1] - 9} s={0.75} o={A.p('bt5', 0.4, i * 0.15)} />
           ))}
           <g opacity={A.p('thirteen', 0.3)}>
-            <LabStrip P={P} x={P ? 24 : 40} y={P ? 604 : 476} w={P ? 492 : 880} h={P ? 42 : 50} lab={13} text={V.lab.text.replace(/^Lab 13 · /, '')} p={A.p('thirteen', 0.8)} />
+            <LabStrip P={P} x={F.lab[0]} y={F.lab[1]} w={F.lab[2]} h={F.lab[3]} lab={13} text={V.lab.text.replace(/^Lab 13 · /, '')} p={A.p('thirteen', 0.8)} />
           </g>
           {(() => {
             const o = A.p('sev5', 0.4)
             if (o <= 0.001) return null
-            const x = P ? 450 : 820, y = P ? 626 : 501
+            const x = P ? 450 : 820, y = P ? 628 : 501
             return (
               <g opacity={o}>
                 <rect x={x - 50} y={y - 17} width="100" height="32" rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />

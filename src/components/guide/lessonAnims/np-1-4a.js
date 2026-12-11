@@ -384,13 +384,16 @@ function PortDoors({ A, P, scene }) {
   const stripO = A.p('three', 0.4) * (1 - A.p('forced', 0.5))
   const SB = P
     ? { x0: 40, x1: 500, y: mix(334, 214, down), h: mix(40, 30, down) }
-    : { x0: 60, x1: 900, y: mix(398, 474, down), h: mix(34, 26, down) }
+    : { x0: 60, x1: 900, y: mix(398, 440, down), h: mix(34, 26, down) }
   const segW = [0.3, 0.33, 0.37]
   const segX = [SB.x0, SB.x0 + (SB.x1 - SB.x0) * segW[0], SB.x0 + (SB.x1 - SB.x0) * (segW[0] + segW[1]), SB.x1]
   const segCue = ['wellknown', 'registered', 'dynamic']
   const rangeCue = ['twentythree', 'fiftyone', 'dynamic']
   const labelsO = 1 - A.p('pattern', 0.4)
+  // b4: the edges dim on «edge»; on «ten twenty-three» only the well-known edge (0–1023) comes back, lit, and stays
   const edgesDim = 1 - 0.65 * A.p('edges', 0.4)
+  const wk = A.p('wk1023', 0.4)
+  const rangeO = i => A.p(rangeCue[i], 0.4) * (i === 0 ? mix(edgesDim, 1, wk) : edgesDim * labelsO * (1 - wk))
   const dotX = [segX[1] + (P ? 44 : 52), segX[2] + (P ? 56 : 64)]
   const dotCue = ['thirtythree', 'temporary']
   // tags under the strip, one at a time on phones
@@ -406,12 +409,23 @@ function PortDoors({ A, P, scene }) {
   const convO = 1 - A.p('pattern', 0.4)
   const conv80 = P ? [130, 512] : null
   // b4–b5 pieces
-  const starO = A.p('srv4', 0.4) * (1 - 0.65 * A.p('forced', 0.4))
+  const starO = A.p('srv4', 0.4) * (1 - A.p('forced', 0.4))
   const srvGlow = A.p('srv4', 0.5) * (1 - A.p('forced', 0.5))
   const fdGlow = A.p('client', 0.4) * (1 - A.p('forced', 0.5))
   const chip51 = A.p('client', 0.4)
   const diceRot = A.reduced ? 0 : 360 * A.p('picked', 0.7, 0, easeInOut)
   const lowerY = P ? [200, 234, 268] : [404, 446, 488]
+  // b5 «checks … fooled»: a number-only gate in front of door 1 waves a non-web chip through because it says :80
+  const fool = v.fool
+  const gx = P ? 130 : 330, gy = d1.cy
+  const gateO = A.p('checks', 0.4) * (1 - A.p('std5', 0.5))
+  const gapF = A.since('checks') - A.since('fooled')
+  const leg1 = A.p('checks', Number.isFinite(gapF) ? Math.max(0.8, gapF - 0.4) : 1.2, 0.3, easeInOut)
+  const leg2 = A.p('fooled', 0.6, 0, easeInOut)
+  const fStart = P ? [gx, fd[1] - 70] : [232, gy]
+  const fStop = P ? [210, gy] : [440, gy]
+  const fWait = gx
+  const fChip = leg2 > 0 ? [mix(fWait, fStop[0], leg2), gy] : [mix(fStart[0], fWait, leg1), mix(fStart[1], gy, leg1)]
   const lowerX = P ? 270 : 290
   return (
     <g>
@@ -419,7 +433,7 @@ function PortDoors({ A, P, scene }) {
       <g opacity={bO}>
         {fdGlow > 0.001 && <circle cx={fd[0]} cy={fd[1] - 4} r="44" fill="var(--warning)" opacity={0.3 * fdGlow} />}
         <Device type="pc" x={fd[0]} y={fd[1]} label={v.client} fs={P ? 19 : 20} t={t} reduced={A.reduced} />
-        <Pill x={fd[0]} y={fd[1] - 54} text={v.tag11} s={19} c="var(--text-primary)" o={io(A, 'ch11', 'job')} />
+        <Pill x={40} y={fd[1] - 54} text={v.tag11} s={19} anchor="start" c="var(--text-primary)" o={io(A, 'ch11', 'job')} />
         {chip51 > 0.001 && (
           <g opacity={chip51}>
             <Pill x={fd[0] - 14} y={fd[1] - 56} text={v.chips.client} s={19} c="var(--warning)" />
@@ -452,7 +466,7 @@ function PortDoors({ A, P, scene }) {
             return <g opacity={o}><circle cx={x} cy={y} r="15" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" /><Txt x={x} y={y + 8} s={22} w={900} fill="var(--warning)">≠</Txt></g>
           })()}
           {/* ✓ on both web doors */}
-          {[0, 3].map(i => i < Math.ceil(rows - 0.01) && <Check key={i} x={P ? G.x0 - 20 : G.x1 - 30} y={G.door(i).cy} s={0.75} o={A.p('same', 0.35, i ? 0.2 : 0) * (i === 3 ? grow : 1)} />)}
+          {[0, 3].map(i => i < Math.ceil(rows - 0.01) && <Check key={i} x={P ? G.x0 - 20 : G.x1 - 30} y={G.door(i).cy} s={0.75} o={A.p('same', 0.35, i ? 0.2 : 0) * (i === 3 ? grow : 1) * (P ? 1 - A.p('checks', 0.4) : 1)} />)}
           {/* handshake on door 1's plate */}
           <Icon kind="handshake" x={P ? G.x0 - 20 : d1.plateX + 104} y={P ? d1.cy : d1.cy} o={A.p('agree', 0.4) * (P ? 1 - A.p('same', 0.3) : 1)} />
         </DoorBuilding>
@@ -462,7 +476,7 @@ function PortDoors({ A, P, scene }) {
             <Pill x={G.x0 - 14} y={d1.cy + 7} text={`★ ${v.star}`} s={19} anchor="end" c="var(--warning)" />
           </g>
         )}
-        <Person x={P ? 250 : 522} y={P ? 470 : 356} o={A.p('admin', 0.4)} />
+        <Person x={P ? 262 : 522} y={P ? 482 : 356} o={A.p('admin', 0.4)} />
       </g>
       {/* chips: the letter (b0), GET and 200 OK (b1) */}
       {chip('letter', v.letter, false, 'var(--warning)')}
@@ -509,13 +523,18 @@ function PortDoors({ A, P, scene }) {
           <rect x={SB.x0} y={SB.y} width={SB.x1 - SB.x0} height={SB.h} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" />
           {[0, 1, 2].map(i => {
             const f = A.p(segCue[i], 0.5)
-            const rO = A.p(rangeCue[i], 0.4) * edgesDim * labelsO
+            const rO = rangeO(i)
             return (
               <g key={i}>
                 {f > 0.001 && <rect x={segX[i] + 2} y={SB.y + 2} width={(segX[i + 1] - segX[i] - 4) * f} height={SB.h - 4} rx="6" fill={tint(i === 2 ? 'var(--accent-blue)' : 'var(--text-secondary)', i === 0 ? 30 : i === 1 ? 18 : 24)} />}
-                {i > 0 && <line x1={segX[i]} y1={SB.y - 4} x2={segX[i]} y2={SB.y + SB.h + 4} stroke="var(--text-secondary)" strokeWidth="2" opacity={A.p(segCue[i - 1], 0.3)} />}
-                <Txt x={(segX[i] + segX[i + 1]) / 2} y={SB.y - 12} s={19} w={800} o={f * labelsO}>{st.segments[i].name}</Txt>
-                <Txt x={(segX[i] + segX[i + 1]) / 2} y={SB.y + SB.h + 26} s={19} w={700} mono fill="var(--text-secondary)" o={rO}>{st.segments[i].range}</Txt>
+                {i > 0 && <line x1={segX[i]} y1={SB.y - 4} x2={segX[i]} y2={SB.y + SB.h + 4} stroke={i === 1 && wk > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth={i === 1 ? 2 + 2 * wk : 2} opacity={A.p(segCue[i - 1], 0.3)} />}
+                <Txt x={(segX[i] + segX[i + 1]) / 2} y={SB.y - 12} s={19} w={800} o={f}>{st.segments[i].name}</Txt>
+                {i === 0 && wk > 0.001 && (() => {
+                  const cxr = (segX[0] + segX[1]) / 2, rw = st.segments[0].range.length * 19 * MK + 22
+                  return <rect x={cxr - rw / 2} y={SB.y + SB.h + 6} width={rw} height={28} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2" opacity={wk} />
+                })()}
+                <Txt x={(segX[i] + segX[i + 1]) / 2} y={SB.y + SB.h + 26} s={19} w={i === 0 && wk > 0.5 ? 800 : 700} mono fill={i === 0 && wk > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={rO}>{st.segments[i].range}</Txt>
+                {i === 0 && <Burst x={(segX[0] + segX[1]) / 2} y={SB.y + SB.h + 20} s={A.since('wk1023')} r={22} reduced={A.reduced} />}
               </g>
             )
           })}
@@ -524,6 +543,7 @@ function PortDoors({ A, P, scene }) {
             return o > 0.001 && <Pill key={k} x={dotX[k]} y={SB.y + SB.h / 2 + 7} text={d.n} s={19} c={k === 1 ? 'var(--warning)' : 'var(--text-primary)'} o={o} />
           })}
           {!P && <Pill x={dotX[1] + 52} y={SB.y + SB.h / 2 + 7} text={st.dots[1].alt} s={19} anchor="start" c="var(--warning)" o={A.p('ephemeral', 0.4)} />}
+          {P && <Pill x={dotX[1]} y={SB.y + SB.h + 32} text={st.dots[1].alt} s={19} c="var(--warning)" o={A.p('pattern', 0.4, 0.4)} />}
           {tags.map((tg, k) => tg.o > 0.001 && <Txt key={k} x={tg.x} y={tagRowY} s={19} w={800} anchor={P ? 'start' : 'middle'} fill={k === 2 ? 'var(--text-secondary)' : 'var(--text-primary)'} o={tg.o * labelsO}>{tg.text}</Txt>)}
           <Txt x={P ? 270 : 420} y={P ? 196 + 0 : 364} s={19} w={800} fill="var(--text-secondary)" o={A.p('edges', 0.4) * (1 - A.p('pattern', 0.3))}>{`→ ${st.page}`}</Txt>
           {/* the conversation: 51544 ↔ door 1 */}
@@ -540,6 +560,16 @@ function PortDoors({ A, P, scene }) {
         </g>
       )}
       {/* b5: convention, NGFW, the exam */}
+      {fool && gateO > 0.001 && (
+        <g opacity={gateO} data-obj="number check">
+          <rect x={gx - 6} y={gy - 32} width="12" height="64" rx="4" fill="var(--text-secondary)" />
+          <Pill x={P ? 144 : gx} y={P ? gy - 58 : gy + 62} text={fool.gate} s={19} c="var(--text-primary)" />
+          {A.on('checks', 0.3) && <Pkt x={fChip[0]} y={fChip[1]} t={P ? fool.chipP : fool.chip} c="var(--warning)" o={A.p('checks', 0.3, 0.3)} />}
+          <Check x={P ? gx - 36 : gx} y={P ? gy : gy - 50} s={0.75} o={A.p('fooled', 0.3, 0.3)} />
+          <Burst x={P ? gx - 36 : gx} y={P ? gy : gy - 50} s={A.since('fooled') - 0.3} r={20} reduced={A.reduced} />
+          <Magnifier x={fStop[0]} y={P ? gy + 46 : gy - 50} r={P ? 16 : 20} o={A.p('nextgeneration', 0.4, 0.3)} />
+        </g>
+      )}
       <Pill x={lowerX} y={lowerY[0]} text={v.convention} s={19} c="var(--warning)" o={A.p('convention', 0.4)} />
       <Pill x={lowerX} y={lowerY[1]} text={v.ngfw} s={19} c="var(--text-primary)" o={A.p('nextgeneration', 0.4)} />
       <Pill x={lowerX} y={lowerY[2]} text={v.exam} s={19} c="var(--accent-blue)" o={A.p('std5', 0.4)} />
@@ -589,6 +619,19 @@ function PairRule({ A, P, scene }) {
   const memO = A.p('remembers', 0.4) * (1 - A.p('stateless', 0.4))
   const ok1 = A.p('automatically', 0.3) * (1 - A.p('stateless', 0.3))
   const ok2 = A.p('second', 0.3, 2.3)
+  // b2: the two port numbers fly into the reply's rows on «swaps» and land on «forty-three» (desktop: column 1 → column 2;
+  // phone: within the one column), crossing on the way in the empty lane right of the values
+  const gapS = A.since('swaps') - A.since('fortythree')
+  const flyT = Number.isFinite(gapS) ? Math.max(0.9, gapS - 0.1) : 1.4
+  const flyK = A.p('swaps', flyT, 0.1, easeInOut)
+  const flyO = A.on('swaps', 0.1) ? 1 - A.p('fortythree', 0.25) : 0
+  const yS = rowOf('sp').valY, yD = rowOf('dp').valY
+  const fx0 = c1x + 12, fx1 = c2x + 12
+  const lane = P ? [416, 456] : [478, 528]
+  const flights = [
+    { t: v.cols[0].vals.dp, pts: [[fx0, yD], [lane[0], yD], [lane[1], yS], [fx1, yS]] },
+    { t: v.cols[0].vals.sp, pts: [[fx0, yS], [lane[0], yS], [lane[1], yD], [fx1, yD]] },
+  ]
   return (
     <g>
       <g opacity={tableO}>
@@ -638,6 +681,11 @@ function PairRule({ A, P, scene }) {
           return o > 0.001 && <g opacity={o}><rect x={c1x + 4} y={r.y + 6} width={5 * L.sz * MK + 18} height={r.h - 12} rx="8" fill="none" stroke="var(--warning)" strokeWidth="2.5" /><Dice x={c1x + 5 * L.sz * MK + 44} y={r.y + r.h / 2} rot={A.reduced ? 0 : 360 * A.p('random', 0.7, 0, easeInOut)} /></g>
         })()}
       </g>
+      {flyO > 0.001 && flights.map((f, i) => {
+        const pp = partial(f.pts, flyK)
+        const [x, y] = pp[pp.length - 1]
+        return <Txt key={i} x={x} y={y} s={L.sz} w={900} anchor="start" mono fill="var(--warning)" o={flyO}>{f.t}</Txt>
+      })}
       {/* b2: who answers whom? → Lab 11 */}
       {chipO > 0.001 && (
         <g opacity={chipO}>
@@ -936,7 +984,8 @@ function LogFinal({ A, P, scene }) {
     add(3, port(E[3].dst), E[3].brackets.port, 'fiftythree', 1)
     add(4, ip(E[4].src), E[4].brackets.src, 'examroom')
     add(4, port(E[4].dst), E[4].brackets.port, 'twentythree', 1)
-    const bandY = [452, 494]
+    const bandY = [457, 501]
+    const BS = 24
     const slotX = 714
     const xBad = k => {
       const r = spanX(k, { sub: port(E[k].dst) })
@@ -954,6 +1003,9 @@ function LogFinal({ A, P, scene }) {
     return (
       <g>
         <LogLines P={false} y={logY} pitch={pitch} entries={entries} brackets={br} />
+        {/* b0: line 1 is the ticket's fix */}
+        <Pill x={60} y={54} text={v.fixedTag} s={19} anchor="start" c="var(--success)" o={A.p('finish', 0.4, 0.4) * actO(0)} />
+        <Burst x={60 + v.fixedTag.length * 19 * 0.56 + 14} y={50} s={A.since('finish') - 0.4} r={18} up reduced={A.reduced} />
         {/* the decode slot per entry, at the entry's right end */}
         {E.map((e, k) => {
           const by = Lg.base(k)
@@ -974,31 +1026,31 @@ function LogFinal({ A, P, scene }) {
         })}
         {/* the decode band */}
         <g opacity={bandClear}>
-          <rect x={40} y={418} width={880} height={94} rx="10" fill="none" stroke="var(--border)" strokeWidth="1.5" opacity={0.8} />
-          {lab.map((l, i) => l.o > 0.001 && <Txt key={i} x={l.x} y={bandY[l.row]} s={19} w={800} o={l.o}>{l.text}</Txt>)}
+          <rect x={40} y={416} width={880} height={100} rx="10" fill="none" stroke="var(--border)" strokeWidth="1.5" opacity={0.8} />
+          {lab.map((l, i) => l.o > 0.001 && <Txt key={i} x={l.x} y={bandY[l.row]} s={BS} w={800} o={l.o}>{l.text}</Txt>)}
           {/* entry 1: someone knocking */}
-          <Icon kind="knock" x={iconAt(1, 90)} y={bandY[1] - 7} o={A.p('knocking', 0.4) * actO(1)} />
+          <Icon kind="knock" x={iconAt(1, 102)} y={bandY[1] - 8} s={1.2} o={A.p('knocking', 0.4) * actO(1)} />
           {/* entry 2: padlock or folder? */}
           {b === 2 && (() => {
             const pq = A.p('padlock', 0.35), fw = A.p('fold2', 0.4)
-            const x = iconAt(2, 80)
+            const x = iconAt(2, 94)
             return (
               <g opacity={actO(2)}>
-                <Icon kind="lock" x={x} y={bandY[1] - 8} o={pq * (1 - fw)} />
-                <Txt x={x + 30} y={bandY[1]} s={19} w={800} o={pq * (1 - fw)}>or</Txt>
-                <Icon kind="folder" x={x + 60 - 60 * fw} y={bandY[1] - 8} o={pq} />
-                <Icon kind="worm" x={x + 40} y={bandY[1] - 8} o={A.p('wannacry', 0.4)} />
+                <Icon kind="lock" x={x} y={bandY[1] - 9} s={1.2} o={pq * (1 - fw)} />
+                <Txt x={x + 36} y={bandY[1]} s={22} w={800} o={pq * (1 - fw)}>or</Txt>
+                <Icon kind="folder" x={x + 72 - 72 * fw} y={bandY[1] - 9} s={1.2} o={pq} />
+                <Icon kind="worm" x={x + 48} y={bandY[1] - 9} s={1.2} o={A.p('wannacry', 0.4)} />
                 <Check x={slotX + 186} y={Lg.base(2) - 9} s={0.55} o={A.p('good', 0.3, 0.3)} />
               </g>
             )
           })()}
           {/* entry 3: 1.1.1.1 is special */}
           {ipSpan && <StarMark x={ipSpan.x1 + 10} y={Lg.base(3) - 31} o={A.p('special', 0.4)} />}
-          {ipSpan && <Txt x={slotX + 20} y={bandY[0]} s={19} w={800} anchor="start" fill="var(--warning)" o={A.p('pt2', 0.4) * actO(3)}>{`★ 1.1.1.1 · ${E[3].tag}`}</Txt>}
+          {ipSpan && <Txt x={900} y={bandY[0]} s={BS} w={800} anchor="end" fill="var(--warning)" o={A.p('pt2', 0.4) * actO(3)}>{`★ 1.1.1.1 · ${E[3].tag}`}</Txt>}
           {/* entry 4: plain text, find who, move to SSH */}
-          <Icon kind="postcard" x={iconAt(4, 92)} y={bandY[1] - 7} o={A.p('plaintext', 0.4) * actO(4)} />
-          {exSpan && <Magnifier x={(exSpan.x0 + exSpan.x1) / 2 + 84} y={bandY[0] - 8} r={18} o={A.p('find', 0.4) * actO(4)} />}
-          {exSpan && <Pill x={iconAt(4, 200)} y={bandY[1]} text={E[4].chip} s={19} c="var(--text-primary)" o={A.p('ssh', 0.4) * actO(4)} />}
+          <Icon kind="postcard" x={iconAt(4, 106)} y={bandY[1] - 8} s={1.2} o={A.p('plaintext', 0.4) * actO(4)} />
+          {exSpan && <Magnifier x={(exSpan.x0 + exSpan.x1) / 2 + 100} y={bandY[0] - 9} r={18} o={A.p('find', 0.4) * actO(4)} />}
+          {exSpan && <Pill x={900} y={bandY[0] + 2} text={E[4].chip} s={22} anchor="end" c="var(--text-primary)" o={A.p('ssh', 0.4) * actO(4)} />}
         </g>
         {/* b5: the fixed rule, the tray */}
         <Pill x={60} y={450} text={v.rule} s={19} anchor="start" c="var(--success)" o={A.p('rule', 0.4)} />
@@ -1071,6 +1123,7 @@ function LogFinal({ A, P, scene }) {
           </g>
         )}
         {show === 0 && <g opacity={vO(0)}><Check x={52} y={227} s={0.62} /><Txt x={74} y={234} s={19} w={800} anchor="start">allowed</Txt></g>}
+        {show === 0 && <Pill x={500} y={234} text={v.fixedTag} s={19} anchor="end" c="var(--success)" o={A.p('finish', 0.4, 0.4)} />}
       </g>
       {b === 5 && <Pill x={40} y={200} text={v.rule} s={19} anchor="start" c="var(--success)" o={A.p('rule', 0.4)} />}
       {/* the summary list */}

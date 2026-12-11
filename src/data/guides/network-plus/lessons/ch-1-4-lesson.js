@@ -305,8 +305,8 @@ const LESSON_1_4 = {
           ],
           rooms: [{ name: 'web', doors: ['d1'] }, { name: 'DNS', doors: ['d2', 'd3'] }],
         },
-        tag11: '1.1',
-        letter: 'Apt ?',
+        tag11: 'from chapter 1.1',
+        letter: 'apartment #?',
         mixup: 'mix-up',
         // the three word cards (titles on «service→w1» etc.; lines on b1's cues); phone card 2 is two lines
         cards: [
@@ -333,6 +333,8 @@ const LESSON_1_4 = {
         convention: 'convention, not law',
         ngfw: 'NGFW (1.2): inspects the traffic',
         exam: 'Exam: assume standard ports',
+        // b5 «checks … fooled»: a number-only gate waves a non-web chip through door 80
+        fool: { gate: 'number-only check', chip: 'not web · TCP 80', chipP: 'not web · :80' },
       },
       beats: [
         // b0
@@ -358,12 +360,12 @@ const LESSON_1_4 = {
         // b4
         {
           say: 'You don\'t need every edge today; they\'re on the chapter\'s first page. Keep just one: well-known ports end at ten twenty-three. What matters most is the pattern. The server waits on a fixed, famous number. The client comes from a temporary one it picked a moment ago.',
-          cues: { edges: 'edge', pattern: 'pattern', srv4: 'server', client: 'client', picked: 'picked' },
+          cues: { edges: 'edge', wk1023: 'twenty-three', pattern: 'pattern', srv4: 'server', client: 'client', picked: 'picked' },
         },
         // b5
         {
           say: 'And fixed doesn\'t mean forced. A port number is a convention, not a law. Port eighty means web only because servers agree to listen there. An admin can run a web server on eighty-eighty, and it works exactly the same. So a firewall that checks only the number can be fooled. That\'s why next-generation firewalls look at the traffic itself. For the exam, always assume the standard ports.',
-          cues: { forced: 'forced', convention: 'convention', e80b5: 'eighty', agree: 'agree', admin: 'admin', eightyeighty: 'eighty-eighty', same: 'same', nextgeneration: 'next-generation', std5: 'standard' },
+          cues: { forced: 'forced', convention: 'convention', e80b5: 'eighty', agree: 'agree', admin: 'admin', eightyeighty: 'eighty-eighty', same: 'same', checks: 'checks', fooled: 'fooled', nextgeneration: 'next-generation', std5: 'standard' },
         },
       ],
     },
@@ -393,8 +395,8 @@ const LESSON_1_4 = {
             cue: 'answers',
             phoneCue: 'swaps',
             mark: ['sp', 'dp'],
-            valCues: { sa: 'answers', da: 'answers', tr: 'answers', sp: 'swaps', dp: 'swaps' },
-            swap: { cue: 'swaps', from: { sp: 'dp', dp: 'sp' } },
+            // the ports' flight is drawn by pair-rule (np-1-4a.js) from «swaps», landing on «forty-three»
+            valCues: { sa: 'answers', da: 'answers', tr: 'answers', sp: 'fortythree', dp: 'fortythree' },
             was: { sp: 'was 51544', dp: 'was 443' },
             vals: { sa: '10.20.1.10', sp: '443', da: '192.168.10.11', dp: '51544', tr: 'TCP' },
           },
@@ -459,7 +461,7 @@ const LESSON_1_4 = {
           why: 'Why ✓ no rule matched → implicit deny',
         },
         chips: { reply: 'from :443', request: 'from :51544' },
-        tags: { stateless: 'reply rule only · nothing can start', only: 'the only rule', noMatch: 'no match', stateful: 'stateful (1.2): replies allowed automatically' },
+        tags: { stateless: 'matches replies · not this request', only: 'the only rule', noMatch: 'no match', stateful: 'stateful (1.2): replies allowed automatically' },
       },
       beats: [
         // b0
@@ -848,17 +850,21 @@ const LESSON_1_4 = {
         chips: { get: 'GET /', getBook: 'GET /book' },
         // the TLS tube's four numbered beads (cues s1…s4)
         beads: ['connect', 'certificate', 'keys', 'HTTP inside'],
+        // phone: numbered legend card for the four steps (rows on s1…s4); row 2's checks on matches / authority / expired
+        legend: ['Connect to TCP 443', 'Certificate', 'Agree on keys', 'HTTP inside the encrypted session'],
+        legendChecks: ['name', 'trusted CA', 'not expired'],
         cert: { lines: ['Certificate', 'booking.brightwater.example', 'trusted CA', 'valid until 2027'], phoneName: 'booking site', chip: '✓ booking site' },
-        redirect: { sign: '→ use HTTPS', typed: 'http://booking…' },
+        redirect: { sign: '→ use HTTPS', typed: 'http://booking…', phoneTyped: 'http://booking' },
         mail: {
           nodes: ['Dana\'s phone', 'Clinic mail server', 'Owner\'s mail provider', 'Max\'s owner'],
           labels: { send: 'send', read: 'read (not on this list)' },
           message: 'Max is due for his rabies shot',
           submission: { door: 'TCP 587', label: 'SMTPS 587' },
-          relay: { door: 'TCP 25', label: 'SMTP 25', tag: 'server ↔ server', dns: 'where\'s their mail server?' },
+          relay: { door: 'TCP 25', label: 'plain SMTP 25', tag: 'server ↔ server', dns: 'where\'s their mail server?' },
+          name: { full: ' = Simple Mail Transfer Protocol', secured: 'SMTPS = SMTP + login + encryption' },
           summary: ['25: server ↔ server', '587: your device → your server'],
         },
-        caveat: { line: '465: also called SMTPS', pill: 'Exam: SMTPS = 587', reading: ['IMAP · POP3: reading mail', '(not on the list)'] },
+        caveat: { pill: 'Exam: SMTPS = 587', door: 'TCP 465', also: 'also called SMTPS', alsoShort: 'also SMTPS', arrow: 'IMAP · POP3, not on list' },
       },
       beats: [
         // b0
@@ -884,7 +890,7 @@ const LESSON_1_4 = {
         // b4
         {
           say: 'Her phone hands it to the clinic\'s own mail server, on TCP five eighty-seven. Sending mail uses SMTP, the Simple Mail Transfer Protocol. On five eighty-seven she has to log in, and the connection gets encrypted, so Network Plus calls it SMTPS: SMTP, secured.',
-          cues: { hands: 'hands', eightyseven: 'eighty-seven', log: 'log', encrypted: 'encrypted', smtps: 'smtps' },
+          cues: { hands: 'hands', eightyseven: 'eighty-seven', smtp4: 'smtp', simple: 'simple', log: 'log', encrypted: 'encrypted', smtps: 'smtps' },
         },
         // b5
         {
@@ -1039,6 +1045,7 @@ const LESSON_1_4 = {
         // phone summaries, in words (never "denied ✓")
         summaries: ['443 · HTTPS · allowed', '3389 · RDP probe · blocked (good)', '445 · SMB probe · blocked (good)', '53 · DNS to 1.1.1.1 · allowed', '23 · Telnet out · blocked'],
         rule: 'Allow TCP to … port 443',
+        fixedTag: 'fixed ✓ · the 9:05 ticket',
         tray: { title: 'learned today', ports: ['20', '21', '22', '23', '25', '53', '67', '68', '69', '80', '123', '443', '445', '587', '3389'] },
       },
       beats: [

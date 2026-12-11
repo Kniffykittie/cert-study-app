@@ -152,12 +152,15 @@ function World({ P, A, V, o }) {
   const citiesO = A.p('cities', 0.8)
   const route = (to, p, glow, dash) => {
     if (p <= 0.001) return null
-    const [x1, y1] = W.clinic, [x2, y2] = to
-    const ex = mix(x1, x2, p), ey = mix(y1, y2 - 18, p)
+    // from the clinic's outline to the pin's tip (its bottom edge), so no label sits on a path
+    const [cx, cy] = [W.clinic[0], W.clinic[1] - 8], [x2, y2] = to
+    const d = Math.hypot(x2 - cx, y2 - cy) || 1
+    const x1 = cx + (x2 - cx) / d * 34, y1 = cy + (y2 - cy) / d * 34
+    const ex = mix(x1, x2, p), ey = mix(y1, y2, p)
     return (
       <g>
-        {glow > 0.001 && <line x1={x1} y1={y1 - 18} x2={ex} y2={ey} stroke="var(--warning)" strokeWidth="12" strokeLinecap="round" opacity={0.35 * glow} />}
-        <line x1={x1} y1={y1 - 18} x2={ex} y2={ey} stroke="var(--text-primary)" strokeWidth={glow > 0.5 ? 3.5 : 2.5} strokeDasharray={dash ? '7 6' : undefined} strokeLinecap="round" opacity={glow > 0.5 ? 1 : 0.6} />
+        {glow > 0.001 && <line x1={x1} y1={y1} x2={ex} y2={ey} stroke="var(--warning)" strokeWidth="12" strokeLinecap="round" opacity={0.35 * glow} />}
+        <line x1={x1} y1={y1} x2={ex} y2={ey} stroke="var(--text-primary)" strokeWidth={glow > 0.5 ? 3.5 : 2.5} strokeDasharray={dash ? '7 6' : undefined} strokeLinecap="round" opacity={glow > 0.5 ? 1 : 0.6} />
       </g>
     )
   }
@@ -187,15 +190,236 @@ function World({ P, A, V, o }) {
         return (
           <g key={i} opacity={po}>
             <MapPin x={x} y={y} chosen={(i === 0 && nearO > 0.5) || (i === 1 && nextO > 0.5) ? 1 : 0} />
-            <Txt x={x} y={y + 26} s={fs} w={800} mono>{V.addr}</Txt>
+            <Txt x={x} y={y - 44} s={fs} w={800} mono>{V.addr}</Txt>
           </g>
         )
       })}
-      <Check x={W.n[0][0] + 30} y={W.n[0][1] - 26} o={A.p('closest', 0.4) * (1 - failed)} />
-      <Burst x={W.n[0][0] + 30} y={W.n[0][1] - 26} s={A.since('closest')} r={18} reduced={A.reduced} />
-      <XBadge x={W.n[0][0] + 30} y={W.n[0][1] - 26} o={failed} />
-      <Check x={W.n[1][0] + 30} y={W.n[1][1] - 26} o={A.p('next', 0.4, 0.6)} />
+      <Check x={W.n[0][0] + 30} y={W.n[0][1] - 14} o={A.p('closest', 0.4) * (1 - failed)} />
+      <Burst x={W.n[0][0] + 30} y={W.n[0][1] - 14} s={A.since('closest')} r={18} reduced={A.reduced} />
+      <XBadge x={W.n[0][0] + 30} y={W.n[0][1] - 14} o={failed} />
+      <Check x={W.n[1][0] + 30} y={W.n[1][1] - 14} o={A.p('next', 0.4, 0.6)} />
       <Pill x={W.tag[0]} y={W.tag[1]} text={V.resilience} s={fs} c="var(--text-primary)" o={A.p('resilience', 0.4)} />
+    </g>
+  )
+}
+
+// ---------------- the vet-hospital analogy (b8–b9): one mini-picture per type, drawn in a 240 × 120 box centred on 0,0 ----
+// unicast: a page that goes to one exam room
+function PicPage({ A }) {
+  const go = A.p('paging', 0.9, 0.3, easeInOut)
+  const show = A.p('paging', 0.3, 0.2)
+  const lit = A.p('paging', 0.4, 1.1)
+  const rooms = [-22, 34, 90]
+  const [bx, by] = [mix(-66, 90, go), mix(-34, -40, go) - 26 * Math.sin(Math.PI * go)]
+  return (
+    <g>
+      <Person x={-94} y={10} />
+      {rooms.map((x, i) => {
+        const on = i === 2 ? lit : 0
+        return (
+          <g key={i}>
+            <rect x={x - 22} y={-20} width="44" height="58" rx="6" fill={on > 0.5 ? tint('var(--warning)', 30) : 'var(--surface)'} stroke={on > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth={on > 0.5 ? 3 : 2} />
+            <Txt x={x} y={20} s={28} w={800} fill={on > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'}>{i + 1}</Txt>
+          </g>
+        )
+      })}
+      {show > 0.001 && (
+        <g opacity={show} transform={`translate(${bx} ${by})`}>
+          <path d="M -18 -12 L 18 -12 Q 22 -12 22 -8 L 22 6 Q 22 10 18 10 L 4 10 L -2 18 L -4 10 L -18 10 Q -22 10 -22 6 L -22 -8 Q -22 -12 -18 -12 Z" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+          {[-5, 2].map(dy => <line key={dy} x1="-12" y1={dy} x2="12" y2={dy} stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />)}
+        </g>
+      )}
+      <Burst x={90} y={-30} s={A.since('paging') - 1.1} r={16} reduced={A.reduced} />
+    </g>
+  )
+}
+
+// broadcast: the fire alarm; its rings stop at the building's walls
+function PicAlarm({ A, id }) {
+  const s = A.since('alarm')
+  const ringsO = A.p('alarm', 0.4)
+  const hear = A.p('every8', 0.4)
+  const wall = A.p('walls', 0.4)
+  const wallBump = bump(A.since('walls'), 0.9)
+  const rings = [0, 1, 2].map(j => {
+    const ph = A.reduced ? (j + 1) / 4 : ((Math.max(0, s) * 0.8 + j / 3) % 1)
+    return <circle key={j} cx={-10} cy={-4} r={10 + 96 * ph} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={ringsO * (1 - ph) * 0.9} />
+  })
+  const inside = [[-48, 26], [30, 26]]
+  return (
+    <g>
+      <defs><clipPath id={id}><rect x={-76} y={-28} width="132" height="72" /></clipPath></defs>
+      <g clipPath={`url(#${id})`}>{rings}</g>
+      {wallBump > 0.001 && <rect x={-80} y={-32} width="140" height="80" rx="4" fill="none" stroke="var(--warning)" strokeWidth="9" opacity={0.45 * wallBump} />}
+      <rect x={-76} y={-28} width="132" height="72" rx="3" fill="none" stroke="var(--text-primary)" strokeWidth={2.5 + 2 * wall} />
+      <path d="M -82 -28 L -10 -58 L 62 -28" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+      <g transform="translate(-10 -6) scale(0.9)"><Glyph kind="bell" c="var(--text-primary)" /></g>
+      {inside.map(([x, y], i) => (
+        <g key={i}>
+          {hear > 0.001 && <circle cx={x} cy={y} r="20" fill="var(--warning)" opacity={0.3 * hear} />}
+          <Person x={x} y={y} />
+        </g>
+      ))}
+      <Person x={96} y={26} o={0.45} />
+    </g>
+  )
+}
+
+// multicast: a group text that reaches only the three members who signed up
+function PicGroup({ A }) {
+  const people = [[10, -26], [78, -26], [10, 30], [78, 30]]
+  const member = [true, true, false, true]
+  const send = (key, k, delay) => {
+    const p = A.p(key, 0.6, delay + k * 0.18, easeInOut)
+    const s = A.since(key) - delay - k * 0.18
+    if (!(s >= 0) || s > 1.2) return null
+    const to = people[[0, 1, 3][k]]
+    const [x, y] = along([[-78, 0], [to[0] - 22, to[1]]], p)
+    return <Dot key={key + k} x={x} y={y} r={7} o={1 - clamp((s - 0.6) / 0.4)} />
+  }
+  const lit = i => (member[i] ? Math.max(A.p('text', 0.3, 0.9 + [0, 1, 0, 2][i] * 0.18), 0) : 0)
+  const signed = bump(A.since('signed'), 0.9)
+  return (
+    <g>
+      <rect x={-110} y={-24} width="30" height="50" rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+      <rect x={-104} y={-17} width="18" height="30" rx="2" fill="var(--accent-blue)" fillOpacity="0.25" />
+      {people.map(([x, y], i) => (
+        <g key={i} opacity={member[i] ? 1 : 0.4}>
+          {lit(i) > 0.001 && <circle cx={x} cy={y} r="20" fill="var(--warning)" opacity={0.3 * lit(i)} />}
+          <Person x={x} y={y} />
+          {member[i] && <circle cx={x + 17} cy={y - 14} r={7 + 3 * signed} fill="var(--accent-purple)" stroke="var(--text-primary)" strokeWidth="2" />}
+        </g>
+      ))}
+      {[0, 1, 2].map(k => send('text', k, 0.3))}
+      {[0, 1, 2].map(k => send('copy', k, 0))}
+    </g>
+  )
+}
+
+// anycast: one hotline number; the call goes to the nearest clinic
+function PicHotline({ A }) {
+  const caller = [-86, 16]
+  const pins = [[-14, 10], [58, -10], [100, 44]]
+  const snap = A.p('near8', 0.5, 0, easeInOut)
+  const near9 = bump(A.since('near9'), 1.0)
+  const callO = A.p('hotline', 0.4)
+  return (
+    <g>
+      <rect x={-116} y={-54} width="232" height="108" rx="14" fill={tint('var(--text-secondary)', 8)} stroke="var(--border)" strokeWidth="2" />
+      {pins.map(([x, y], i) => {
+        const near = i === 0
+        const o = near ? 1 : 1 - 0.7 * snap
+        return (
+          <g key={i}>
+            {near && snap > 0.001 && <line x1={caller[0] + 16} y1={caller[1]} x2={x} y2={y} stroke="var(--warning)" strokeWidth="9" strokeLinecap="round" opacity={0.35 * snap + 0.3 * near9} />}
+            <line x1={caller[0] + 16} y1={caller[1]} x2={x} y2={y} stroke="var(--text-primary)" strokeWidth={near && snap > 0.5 ? 3.5 : 2} strokeDasharray={near && snap > 0.5 ? undefined : '6 6'} opacity={callO * o * (near ? 1 : 0.7)} />
+          </g>
+        )
+      })}
+      {pins.map(([x, y], i) => <MapPin key={i} x={x} y={y} o={i === 0 ? 1 : 1 - 0.55 * snap} chosen={i === 0 && snap > 0.5 ? 1 : 0} />)}
+      <Person x={caller[0]} y={caller[1]} />
+      <Check x={pins[0][0] + 26} y={pins[0][1] - 30} o={A.p('near8', 0.4, 0.4)} />
+    </g>
+  )
+}
+
+const ANALOGY_PICS = [PicPage, PicAlarm, PicGroup, PicHotline]
+
+function Analogy({ A, P, V }) {
+  const tableO = A.p('picture', 0.5)
+  if (tableO <= 0.001) return null
+  // lay: 0 = the picture grid (desktop 2 × 2, phone rows with a picture), 1 = the compact rows of "Where it breaks"
+  const lay = A.p('breaks', 0.7, 0, easeInOut) * (1 - A.p('confuse', 0.7, 0, easeInOut))
+  const look = A.p('confuse', 0.5)
+  const rows = V.analogy.rows
+  const gridR = i => (P
+    ? { x: 24, y: 120 + i * 128, w: 492, h: 118 }
+    : { x: 60 + (i % 2) * 428, y: 108 + Math.floor(i / 2) * 208, w: 412, h: 184 })
+  const rowR = i => (P
+    ? { x: 24, y: 120 + i * 60, w: 492, h: 54 }
+    : { x: 80, y: [146, 196, 246, 442][i], w: 800, h: i === 2 ? 190 : 44 })
+  const rect = i => { const g = gridR(i), r = rowR(i); return { x: mix(g.x, r.x, lay), y: mix(g.y, r.y, lay), w: mix(g.w, r.w, lay), h: mix(g.h, r.h, lay) } }
+  const rowDim = i => (i === 2 ? 1 : i === 3 ? 1 - 0.65 * lay : 1 - 0.65 * Math.max(lay, look))
+  const tops2 = rowR(2).y
+  const pic = P ? { sx: 110, sy: 560, gx: 400, gy: 530 } : { sx: 300, sy: tops2 + 140, gx: 620, gy: tops2 + 128 }
+  const picO = A.p('breaks', 0.5) * (1 - A.p('confuse', 0.4))
+  const hdrY = mix(96, 130, lay)
+  return (
+    <g opacity={tableO}>
+      {!P && <rect x={64} y={98} width={832} height={404} rx="16" fill="none" stroke="var(--border)" strokeWidth="2" opacity={lay} />}
+      {!P && <Txt x={mix(60, 80, lay)} y={hdrY} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('hospital', 0.4)}>A vet hospital</Txt>}
+      <Hospital x={P ? 270 : 232} y={P ? 300 : 88} s={P ? 1.5 : 0.65} o={A.p('hospital', 0.4, 0, backOut) * (1 - A.p('breaks', 0.4)) * (P ? 1 - A.p('paging', 0.4) : 1)} />
+      {rows.map((r, i) => {
+        const o = A.p(r.cue, 0.4)
+        if (o <= 0.001) return null
+        const R = rect(i)
+        const lit = i >= 2 ? look : 0
+        const add = P && r.addP ? r.addP : r.add
+        const line2 = r.more
+          ? [[add, A.p(r.addCue, 0.4) * (1 - A.p(r.moreCue, 0.3))], [r.more, A.p(r.moreCue, 0.4)]]
+          : add ? [[add, A.p(r.addCue, 0.4)]] : []
+        const Pic = ANALOGY_PICS[i]
+        const picC = P ? [R.x + 98, R.y + 59, 0.72] : [R.x + R.w / 2, R.y + 128, 0.8]
+        return (
+          <g key={r.type} opacity={rowDim(i)}>
+            <g opacity={o}>
+              {lit > 0.001 && <rect x={R.x - 5} y={R.y - 5} width={R.w + 10} height={R.h + 10} rx="14" fill="var(--warning)" opacity={0.2 * lit} />}
+              <rect x={R.x} y={R.y} width={R.w} height={R.h} rx="12" fill="var(--surface)" stroke={lit > 0.5 ? 'var(--warning)' : 'var(--border)'} strokeWidth={lit > 0.5 ? 3 : 2} />
+              {/* the grid's text */}
+              {P
+                ? <>
+                  <Txt x={R.x + 196} y={R.y + 34} s={20} w={800} anchor="start" o={1 - lay}>{r.type}</Txt>
+                  <Txt x={R.x + 196} y={R.y + 62} s={19} w={600} anchor="start" o={1 - lay}>{r.pic}</Txt>
+                  {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 196} y={R.y + 90} s={19} w={700} anchor="start" o={lo * (1 - lay)}>{txt}</Txt>)}
+                  <Txt x={R.x + 16} y={R.y + 34} s={20} w={600} anchor="start" o={lay}><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
+                </>
+                : <>
+                  <Txt x={R.x + 20} y={R.y + 36} s={21} w={600} anchor="start" o={1 - lay}><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
+                  {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 20} y={R.y + 66} s={19} w={700} anchor="start" o={lo * (1 - lay)}>{txt}</Txt>)}
+                  <Txt x={R.x + 24} y={R.y + 29} s={22} w={800} anchor="start" o={lay}>{r.type}</Txt>
+                  <Txt x={R.x + 210} y={R.y + 29} s={21} w={600} anchor="start" o={lay}>{r.pic}</Txt>
+                </>}
+              {P && i >= 2 && <Pill x={R.x + R.w - 14} y={R.y + 34} text={V.analogy.lookAlike} s={19} c="var(--warning)" anchor="end" o={look * (1 - lay)} />}
+              {lay < 0.999 && (
+                <g opacity={1 - lay} transform={`translate(${picC[0]} ${picC[1]}) scale(${picC[2]})`}>
+                  <Pic A={A} id={`tt-alarm-${P ? 'p' : 'd'}`} />
+                </g>
+              )}
+            </g>
+          </g>
+        )
+      })}
+      {!P && <Pill x={480} y={304} text={V.analogy.lookAlike} s={19} c="var(--warning)" o={look * (1 - lay)} />}
+      {/* b9: "Where it breaks" */}
+      <Pill x={P ? 270 : 866} y={P ? 400 : tops2 + 29} text={V.analogy.breaks} s={P ? 19 : 20} c="var(--warning)" anchor={P ? 'middle' : 'end'} o={picO} />
+      {picO > 0.001 && (
+        <g opacity={picO}>
+          {/* the sender with the recipient list it picks (struck: not how multicast works) */}
+          <Person x={pic.sx} y={pic.sy} />
+          <Txt x={pic.sx} y={pic.sy + 42} s={19} w={800}>sender</Txt>
+          {(() => {
+            const lo = A.p('picks', 0.4), st = A.p('join9', 0.5)
+            const lx = pic.sx + (P ? -70 : 40), ly = P ? 430 : pic.sy - 58
+            return (
+              <g opacity={lo}>
+                <rect x={lx} y={ly} width="160" height="56" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+                <Txt x={lx + 12} y={ly + 23} s={19} w={700} anchor="start">To: Ana, Ben,</Txt>
+                <Txt x={lx + 12} y={ly + 46} s={19} w={700} anchor="start">Cy (picked)</Txt>
+                {st > 0.001 && <line x1={lx + 6} y1={ly + 50} x2={lx + 6 + 148 * st} y2={ly + 6} stroke="var(--warning)" strokeWidth="3.5" strokeLinecap="round" />}
+              </g>
+            )
+          })()}
+          <Qmark x={pic.sx + (P ? 52 : 0)} y={pic.sy - (P ? 24 : 46)} s={0.8} o={A.p('know', 0.4)} />
+          {/* the group: members walk in on their own */}
+          <circle cx={pic.gx} cy={pic.gy} r={P ? 64 : 58} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
+          <Txt x={P ? pic.gx : pic.gx + 72} y={pic.gy + (P ? 92 : 6)} s={19} w={800} anchor={P ? 'middle' : 'start'}>the group</Txt>
+          {[[-26, -14], [24, -18], [0, 22]].map(([dx, dy], i) => {
+            const k = A.p('join9', 0.8, i * 0.3, easeInOut)
+            const fx = pic.gx + dx * 3.2 + (i === 2 ? 90 : 0), fy = pic.gy + dy * 3
+            return <Person key={i} x={mix(fx, pic.gx + dx, k)} y={mix(fy, pic.gy + dy, k)} o={A.p('join9', 0.3, i * 0.3)} />
+          })}
+        </g>
+      )}
     </g>
   )
 }
@@ -303,24 +527,24 @@ function CastTypes({ A, P, scene }) {
   const worldO = A.p('#6', 0.45) * until(A, 8, 0.45)
   const AC = V.anycast
 
-  // ---------------- analogy table (b8–b9) ----------------
-  const tableO = A.p('picture', 0.5)
-  const brk = A.p('breaks', 0.7, 0, easeInOut) * (1 - A.p('confuse', 0.7, 0, easeInOut))
-  const look = A.p('confuse', 0.5)
-  const rows = V.analogy.rows
-  const T = P ? { x0: 24, x1: 516, y0: 120, tx: 40, px: null, full: 110, gap: 10, compact: 54, cgap: 6, exp: 110, l1: 42, l2: 80 } : { x0: 80, x1: 880, y0: 146, tx: 104, px: 290, full: 70, gap: 8, compact: 44, cgap: 6, exp: 190, l1: 30, l2: 58 }
-  const heights = rows.map((_, i) => (i === 2 && !P ? mix(T.full, T.exp, brk) : mix(T.full, T.compact, brk)))
-  const gaps = mix(T.gap, T.cgap, brk)
-  const tops = heights.reduce((acc, h, i) => { acc.push(i === 0 ? T.y0 : acc[i - 1] + heights[i - 1] + gaps); return acc }, [])
-  const rowCueO = r => A.p(r.cue, 0.4)
-  const rowDim = i => (i === 2 ? 1 : i === 3 ? 1 - 0.65 * brk : 1 - 0.65 * Math.max(brk, look))
-  // the "where it breaks" picture: desktop inside the expanded row 3; phone in the band under the compact table
-  const pic = P ? { y0: 380, sx: 110, sy: 560, gx: 400, gy: 530 } : { y0: tops[2] + 62, sx: 300, sy: tops[2] + 140, gx: 620, gy: tops[2] + 128 }
-  const picO = A.p('breaks', 0.5) * (1 - A.p('confuse', 0.4))
 
   return (
     <g>
       <Tabs G={G} A={A} names={V.tabs} />
+      {/* b1: the Part 1 callback (unicast + broadcast were met with DHCP) */}
+      {(() => {
+        const o = A.p('part1', 0.4) * (1 - A.p('unicast', 0.4))
+        if (o <= 0.001) return null
+        const text = A.p('dhcp1', 0.3) > 0.5 ? 'Part 1 · DHCP' : 'Part 1'
+        return P
+          ? <Pill x={270} y={620} text={text} s={19} c="var(--text-primary)" o={o} />
+          : (
+            <g opacity={o}>
+              <path d="M 76 78 L 76 86 L 464 86 L 464 78" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+              <Pill x={270} y={116} text={text} s={20} c="var(--text-primary)" />
+            </g>
+          )
+      })()}
 
       {/* ======== the two LANs ======== */}
       {setO > 0.001 && (
@@ -372,7 +596,14 @@ function CastTypes({ A, P, scene }) {
           <Qmark x={G.qm[0]} y={G.qm[1]} s={0.8} o={A.p('needs', 0.4) * until(A, 3)} />
           {/* b5: IGMP join + snooping */}
           {igO > 0.001 && igP < 1 && <Dot x={igPos[0]} y={igPos[1]} r={P ? 8 : 9} />}
-          <Pill x={G.igmp[0]} y={G.igmp[1]} text={V.igmp.join} s={fs} c="var(--text-primary)" o={igRest * until(A, 6)} anchor={P ? 'start' : 'middle'} />
+          {(() => {
+            const k = 1 + 0.12 * bump(A.since('join5'), 0.7) + 0.12 * bump(A.since('joins'), 0.7)
+            return (
+              <g transform={`translate(${G.igmp[0]} ${G.igmp[1]}) scale(${k}) translate(${-G.igmp[0]} ${-G.igmp[1]})`}>
+                <Pill x={G.igmp[0]} y={G.igmp[1]} text={V.igmp.join} s={fs} c="var(--text-primary)" o={igRest * until(A, 6)} anchor={P ? 'start' : 'middle'} />
+              </g>
+            )
+          })()}
           {(() => {
             const o = A.p('snooping', 0.4) * until(A, 6)
             if (o <= 0.001) return null
@@ -444,71 +675,8 @@ function CastTypes({ A, P, scene }) {
         </g>
       )}
 
-      {/* ======== the analogy table ======== */}
-      {tableO > 0.001 && (
-        <g opacity={tableO}>
-          {!P && <rect x={T.x0 - 16} y={T.y0 - 48} width={T.x1 - T.x0 + 32} height={tops[3] + heights[3] - T.y0 + 64} rx="16" fill="none" stroke="var(--border)" strokeWidth="2" />}
-          {!P && <Txt x={T.x0} y={T.y0 - 16} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('hospital', 0.4)}>A vet hospital</Txt>}
-          <Hospital x={P ? 476 : T.x1 - 20} y={P ? 160 : T.y0 - 22} s={P ? 0.9 : 0.8} o={A.p('hospital', 0.4, 0, backOut) * (1 - A.p('breaks', 0.4))} />
-          {rows.map((r, i) => {
-            const o = rowCueO(r)
-            const y = tops[i], h = heights[i]
-            const lit = i >= 2 ? look : 0
-            const line2 = i === 2 || i === 3
-              ? [[r.add, A.p(r.addCue, 0.4) * (1 - A.p(r.moreCue, 0.3))], [r.more, A.p(r.moreCue, 0.4)]]
-              : r.add ? [[r.add, A.p(r.addCue, 0.4)]] : []
-            const l2O = i === 2 && !P ? 1 - brk : 1 - brk
-            return (
-              <g key={r.type} opacity={rowDim(i)}>
-                {o > 0.001 && (
-                  <g opacity={o}>
-                    {lit > 0.001 && <rect x={T.x0 - 5} y={y - 5} width={T.x1 - T.x0 + 10} height={h + 10} rx="14" fill="var(--warning)" opacity={0.2 * lit} />}
-                    <rect x={T.x0} y={y} width={T.x1 - T.x0} height={h} rx="12" fill="var(--surface)" stroke={lit > 0.5 ? 'var(--warning)' : 'var(--border)'} strokeWidth={lit > 0.5 ? 3 : 2} />
-                    {P
-                      ? <Txt x={T.tx} y={y + mix(T.l1, 34, brk)} s={20} w={600} anchor="start"><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
-                      : <>
-                        <Txt x={T.tx} y={y + mix(T.l1, 29, brk)} s={22} w={800} anchor="start">{r.type}</Txt>
-                        <Txt x={T.px} y={y + mix(T.l1, 29, brk)} s={21} w={600} anchor="start">{r.pic}</Txt>
-                      </>}
-                    {line2.map(([txt, lo], k) => <Txt key={k} x={P ? T.tx : T.px} y={y + T.l2} s={19} w={700} anchor="start" fill="var(--text-primary)" o={lo * l2O}>{txt}</Txt>)}
-                    {i >= 2 && <Pill x={T.x1 - 14} y={y + (P ? T.l1 : T.l1 - 1)} text={V.analogy.lookAlike} s={P ? 19 : 19} c="var(--warning)" anchor="end" o={look} />}
-                  </g>
-                )}
-              </g>
-            )
-          })}
-          {/* b9: "Where it breaks" */}
-          <Pill x={P ? 270 : T.x1 - 14} y={P ? 400 : tops[2] + 29} text={V.analogy.breaks} s={P ? 19 : 20} c="var(--warning)" anchor={P ? 'middle' : 'end'} o={picO} />
-          {picO > 0.001 && (
-            <g opacity={picO}>
-              {/* the sender with the recipient list it picks (struck: not how multicast works) */}
-              <Person x={pic.sx} y={pic.sy} />
-              <Txt x={pic.sx} y={pic.sy + 42} s={19} w={800}>sender</Txt>
-              {(() => {
-                const lo = A.p('picks', 0.4), st = A.p('join9', 0.5)
-                const lx = pic.sx + (P ? -70 : 40), ly = P ? 430 : pic.sy - 58
-                return (
-                  <g opacity={lo}>
-                    <rect x={lx} y={ly} width="160" height="56" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-                    <Txt x={lx + 12} y={ly + 23} s={19} w={700} anchor="start">To: Ana, Ben,</Txt>
-                    <Txt x={lx + 12} y={ly + 46} s={19} w={700} anchor="start">Cy (picked)</Txt>
-                    {st > 0.001 && <line x1={lx + 6} y1={ly + 50} x2={lx + 6 + 148 * st} y2={ly + 6} stroke="var(--warning)" strokeWidth="3.5" strokeLinecap="round" />}
-                  </g>
-                )
-              })()}
-              <Qmark x={pic.sx + (P ? 52 : 0)} y={pic.sy - (P ? 24 : 46)} s={0.8} o={A.p('know', 0.4)} />
-              {/* the group: members walk in on their own */}
-              <circle cx={pic.gx} cy={pic.gy} r={P ? 64 : 58} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
-              <Txt x={P ? pic.gx : pic.gx + 72} y={pic.gy + (P ? 92 : 6)} s={19} w={800} anchor={P ? 'middle' : 'start'}>the group</Txt>
-              {[[-26, -14], [24, -18], [0, 22]].map(([dx, dy], i) => {
-                const k = A.p('join9', 0.8, i * 0.3, easeInOut)
-                const fx = pic.gx + dx * 3.2 + (i === 2 ? 90 : 0), fy = pic.gy + dy * 3
-                return <Person key={i} x={mix(fx, pic.gx + dx, k)} y={mix(fy, pic.gy + dy, k)} o={A.p('join9', 0.3, i * 0.3)} />
-              })}
-            </g>
-          )}
-        </g>
-      )}
+      {/* ======== the analogy ======== */}
+      <Analogy A={A} P={P} V={V} />
     </g>
   )
 }

@@ -343,12 +343,12 @@ function TcpUdpPick({ A, P, scene }) {
   const cardCues = ['every', 'tiny', 'nobody', 'simple']
   // ---------- geometry ----------
   const G = P
-    ? { bins: [{ x: 24, w: 236 }, { x: 280, w: 236 }], by: 270, bh: 384, titleY: 302,
-        tcpSlot: i => [[88, 420], [196, 420], [88, 472], [196, 472]][i], udpSlot: i => [[344, 420], [452, 420], [344, 472], [452, 472], [344, 524], [452, 524], [344, 576]][i],
-        chipW: 100, tagY: 540, sip: [270, 630] }
-    : { bins: [{ x: 80, w: 360 }, { x: 520, w: 360 }], by: 258, bh: 254, titleY: 290,
-        tcpSlot: i => [[190, 388], [330, 388], [190, 432], [330, 432]][i], udpSlot: i => [[590, 388], [700, 388], [810, 388], [590, 432], [700, 432], [810, 432], [810, 476]][i],
-        chipW: 100, tagY: 476, sip: [452, 500] }
+    ? { bins: [{ x: 24, w: 236 }, { x: 280, w: 236 }], by: 236, bh: 334, titleY: 266, my: 298,
+        tcpSlot: i => [[88, 380], [196, 380], [88, 420], [196, 420]][i], udpSlot: i => [[344, 380], [452, 380], [344, 420], [452, 420], [344, 460], [452, 460], [344, 500]][i],
+        chipW: 100, tagY: 460, tftpTag: [398, 546, 'middle'], sip: [270, 612] }
+    : { bins: [{ x: 80, w: 360 }, { x: 520, w: 360 }], by: 196, bh: 244, titleY: 226, my: 254,
+        tcpSlot: i => [[190, 324], [330, 324], [190, 366], [330, 366]][i], udpSlot: i => [[590, 324], [700, 324], [810, 324], [590, 366], [700, 366], [810, 366], [810, 408]][i],
+        chipW: 100, tagY: 408, tftpTag: [748, 412, 'end'], sip: [480, 486] }
   // UDP chips: [label, drop cue, light cue, slot]
   const udp = [['DNS', 'dns', 's1', 0], [V.voice, 'voice', null, 1], ['DHCP', 'dhcp', 's2', 2], ['NTP', 'time', 's4', 3], ['SNMP', 'monitoring', 's5', 4], ['syslog', 'log', 's6', 5], ['TFTP', 's3', 's3', 6]]
   const pulse = (k, d = 0.9) => (A.has(k) ? bump(A.since(k), d) : 0)
@@ -365,17 +365,17 @@ function TcpUdpPick({ A, P, scene }) {
   let cards
   if (!P) {
     cards = V.reasons.map((r, i) => {
-      const x = 40 + i * 225, y = 56, w = 205, h = 140
+      const x = 40 + i * 225, y = 84, w = 205, h = 96
       const [main, verdict] = r.split(' → ')
       const f = fillP[i]
       return (
         <g key={i} opacity={Math.max(slotO, f)} data-obj={`reason ${i + 1}`}>
           <rect x={x} y={y} width={w} height={h} rx="12" fill={f > 0.001 ? tint('var(--text-secondary)', Math.round(10 * f)) : 'none'} stroke={f > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth="2" strokeDasharray={f > 0.5 ? undefined : '7 6'} />
-          <circle cx={x + 24} cy={y + 26} r="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-          <Txt x={x + 24} y={y + 33} s={19} w={900}>{i + 1}</Txt>
+          <circle cx={x + 24} cy={y + 24} r="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+          <Txt x={x + 24} y={y + 31} s={19} w={900}>{i + 1}</Txt>
           <g opacity={f}>
-            {(main.includes(', or ') ? [main.slice(0, main.indexOf(', or ') + 1), main.slice(main.indexOf(', or ') + 2)] : KIT.wrapText(main, 17)).map((l, k) => <Txt key={k} x={x + 14} y={y + 72 + k * 24} s={19} w={700} anchor="start">{l}</Txt>)}
-            <Txt x={x + w - 16} y={y + 34} s={22} w={900} anchor="end">{`→ ${verdict}`}</Txt>
+            {(main.includes(', or ') ? [main.slice(0, main.indexOf(', or ') + 1), main.slice(main.indexOf(', or ') + 2)] : KIT.wrapText(main, 17)).map((l, k) => <Txt key={k} x={x + 14} y={y + 60 + k * 22} s={19} w={700} anchor="start">{l}</Txt>)}
+            <Txt x={x + w - 16} y={y + 32} s={22} w={900} anchor="end">{`→ ${verdict}`}</Txt>
           </g>
         </g>
       )
@@ -416,11 +416,11 @@ function TcpUdpPick({ A, P, scene }) {
 
   // ---------- minis ----------
   const [tb, ub] = G.bins
-  const my = P ? 338 : 318
+  const my = G.my
   // TCP handshake (three arrows), top-left of the TCP bin
   const hs = P ? { a: 46, b: 140, y: my } : { a: 108, b: 238, y: my }
   const hsP = [0, 1, 2].map(i => A.p('handshake', 0.35, i * 0.35, lin))
-  const noPartner = A.p('partner', 0.45)
+  const noPartner = A.p('partner', 0.45) * (1 - A.p('#4', 0.5))
   const minisTCP = (
     <g data-obj="handshake">
       {A.p('handshake', 0.3) > 0.001 && (
@@ -487,7 +487,7 @@ function TcpUdpPick({ A, P, scene }) {
     const p = drop(cue)
     if (p <= 0.001) return null
     const [x, y] = G.tcpSlot(i)
-    return <PChip key={label} x={x} y={y - (1 - clamp(p)) * 30} w={P ? 100 : 110} text={label} shape="tcp" o={clamp(p * 1.5)} glow={b === 4 ? bump(A.since('tcp4'), 1.2) : 0} />
+    return <PChip key={label} x={x} y={y - (1 - clamp(p)) * 14} w={P ? 100 : 110} text={label} shape="tcp" o={clamp(p * 1.5)} glow={b === 4 ? bump(A.since('tcp4'), 1.2) : 0} />
   })
   const udpChips = udp.map(([label, cue, light, slot]) => {
     const p = drop(cue)
@@ -496,7 +496,7 @@ function TcpUdpPick({ A, P, scene }) {
     const glow = Math.max(light ? pulse(light, 1.0) : 0, b === 5 ? b5pulse[label] || 0 : 0)
     return (
       <g key={label}>
-        <PChip x={x} y={y - (1 - clamp(p)) * 30} w={G.chipW} text={label} shape="udp" o={clamp(p * 1.5)} glow={glow} />
+        <PChip x={x} y={y - (1 - clamp(p)) * 14} w={G.chipW} text={label} shape="udp" o={clamp(p * 1.5)} glow={glow} />
         {label === V.voice && <ClockStruck x={x + G.chipW / 2 - 4} y={y - 18} o={A.p('resend', 0.4)} />}
         {label === 'DHCP' && b === 3 && A.on('everyone') && [0, 1, 2].map(k => {
           const q = A.reduced ? 0.5 : ((A.since('everyone') * 0.8 + k / 3) % 1)
@@ -510,16 +510,17 @@ function TcpUdpPick({ A, P, scene }) {
   const sipP = drop('sip', 0.6)
   // ---------- b1 "broken": a half file on a struck path into the UDP bin ----------
   const brokenO = span(A, 'broken', '#2', 0.35, 0.4)
-  const br = P ? { a: [150, 246], b: [390, 246], f: [270, 246] } : { a: [396, 398], b: [538, 398], f: [467, 398] }
+  const br = P ? { a: [120, 460], b: [400, 460], f: [270, 460] } : { a: [396, 408], b: [538, 408], f: [480, 408] }
   // ---------- b5 memory aid ----------
   const aidO = A.p('aid', 0.45)
   const words = [['UDP:', 'aid'], ['quick', 'q1'], ['·', 'q1'], ['constant', 'c1'], ['·', 'c1'], ['clueless', 'cl1']]
   const aidText = words.filter(([, k]) => A.p(k, 0.3) > 0).map(([w]) => w).join(' ')
   const aidGlow = b === 5 ? bump(A.since('address'), 1.2) : 0
-  const aidXY = P ? [270, 150] : [480, 229]
+  // desktop: above the reason cards (a band of its own); phone: in place of the cards, which fade on «aid»
+  const aidXY = P ? [270, 150] : [480, 54]
   const aidW = 404
   const bootO = A.p('clueless', 0.45)
-  const bootXY = P ? [330, 352] : [748, 229]
+  const bootXY = P ? [330, 312] : [748, 54]
   return (
     <g>
       {cards}
@@ -539,12 +540,23 @@ function TcpUdpPick({ A, P, scene }) {
       {miniUDP}
       {tcpChips}
       {udpChips}
-      {cantO > 0.001 && <Pill x={tb.x + tb.w / 2} y={G.tagY} text={V.cantTag} s={19} c="var(--text-primary)" o={cantO} />}
-      {allO > 0.001 && <Pill x={tb.x + tb.w / 2 - (P ? 0 : 6)} y={G.tagY} text={V.tcpAll} s={19} c="var(--text-primary)" o={allO} />}
-      {tagO > 0.001 && (P
-        ? <Pill x={270} y={234} text={`TFTP: ${V.tftpTag}`} s={19} c="var(--text-primary)" o={tagO * (1 - A.p('aid', 0.4))} />
-        : <Pill x={750} y={G.udpSlot(6)[1] + 6} text={V.tftpTag} s={19} anchor="end" c="var(--text-primary)" o={tagO} />)}
-      {sipP > 0.001 && <PChip x={G.sip[0]} y={G.sip[1] - (1 - clamp(sipP)) * 24} text={V.sip} shape="plain" o={clamp(sipP * 1.5)} />}
+      {/* labels sit INSIDE their panels as a chip row: "can't" / "everything else" in TCP, "file mover, soon" beside TFTP */}
+      {cantO > 0.001 && <Pill x={tb.x + tb.w / 2} y={G.tagY + 4} text={V.cantTag} s={19} c="var(--text-primary)" o={cantO} />}
+      {allO > 0.001 && <Pill x={tb.x + tb.w / 2} y={G.tagY + 4} text={V.tcpAll} s={19} c="var(--text-primary)" o={allO} />}
+      {tagO > 0.001 && <Pill x={G.tftpTag[0]} y={G.tftpTag[1]} text={V.tftpTag} s={19} anchor={G.tftpTag[2]} c="var(--text-primary)" o={tagO} />}
+      {/* SIP can use either: a pill below both panels with a bracket up to each */}
+      {sipP > 0.001 && (() => {
+        const sw = Math.round(V.sip.length * 19 * 0.56 + 28), [sx, sy] = G.sip, by = G.by + G.bh + 4
+        const k = clamp(sipP)
+        return (
+          <g opacity={clamp(sipP * 1.5)} data-obj="sip either">
+            {[[sx - sw / 2, tb.x + tb.w / 2], [sx + sw / 2, ub.x + ub.w / 2]].map(([x0, x1], i) => (
+              <path key={i} d={`M ${x0} ${sy} H ${mix(x0, x1, k)} ${k > 0.6 ? `V ${mix(sy, by, (k - 0.6) / 0.4)}` : ''}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+            ))}
+            <PChip x={sx} y={sy - (1 - k) * 18} w={sw} text={V.sip} shape="plain" />
+          </g>
+        )
+      })()}
       {brokenO > 0.001 && (
         <g opacity={brokenO * (A.reduced ? 1 : 0.65 + 0.35 * Math.abs(Math.cos(A.since('broken') * 5)))}>
           <Arrow x1={br.a[0]} y1={br.a[1]} x2={br.b[0]} y2={br.b[1]} w={2.5} dash="7 5" c="var(--warning)" />
@@ -633,20 +645,21 @@ function PingFail({ A, P, scene }) {
 
   // ---------- b0: ICMP rides straight inside IP ----------
   const b0O = until(A, 1, 0.3) * (1 - A.p('messages', 0.5))
-  const chipHome = P ? [250, 560] : [110, 272]
-  const dataHome = P ? [96, 560] : [236, 272]
+  const chipHome = P ? [250, 560] : [132, 272]
+  const dataHome = P ? [96, 560] : [280, 272]
   const bar = P ? { x: 30, y: 70, h: 60, w: [110, 190, 180] } : { x: 140, y: 112, h: 64, w: [220, 220, 240] }
   const barO = A.p('ip', 0.4) * b0O
   const slotX = bar.x + bar.w[0], icX = bar.x + bar.w[0] + bar.w[1]
   const land = [icX + bar.w[2] / 2, bar.y + bar.h / 2]
   const fly = A.p('ip', 0.9, 0.2, easeInOut)
-  const icXY = P ? along([chipHome, [250, 160], land], fly) : [mix(chipHome[0], land[0], fly), mix(chipHome[1], land[1], fly)]
+  // the chip goes round the "Layer 4" slot (never over its label): along under the bar, then straight up into its own slot
+  const icXY = P ? along([chipHome, [250, 150], [land[0], 150], land], fly) : along([chipHome, [land[0], chipHome[1]], land], fly)
   const rep = A.p('reports', 0.4)
   const icmpChip = A.p('icmp', 0.4) * b0O > 0.001 && (
     <g opacity={A.p('icmp', 0.4) * b0O} transform={`translate(${icXY[0]} ${icXY[1]})`} data-obj="icmp chip">
-      <rect x={mix(-46, -78, rep)} y="-20" width={mix(92, 156, rep)} height="40" rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 5" />
-      {rep > 0.001 && <g opacity={rep} transform="translate(-54 0) scale(0.5)"><Envelope x={0} y={0} seal={0} /></g>}
-      <Txt x={mix(0, 16, rep)} y={7} s={19} w={800}>{rep > 0.5 ? 'ICMP report' : 'ICMP'}</Txt>
+      <rect x={mix(-46, -90, rep)} y="-20" width={mix(92, 180, rep)} height="40" rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 5" />
+      {rep > 0.001 && <g opacity={rep} transform="translate(-68 0) scale(0.5)"><Envelope x={0} y={0} seal={0} /></g>}
+      <Txt x={mix(0, 14, rep)} y={7} s={19} w={800}>{rep > 0.5 ? 'ICMP report' : 'ICMP'}</Txt>
     </g>
   )
   const dataO = A.p('data', 0.4) * (1 - A.p('ip', 0.4)) * b0O
@@ -771,12 +784,15 @@ function PingFail({ A, P, scene }) {
   const stops = k => (P ? [D.fw[0], D.fw[1] + 40 + k * 26] : [D.fw[0] - 64 - k * 60, D.fw[1]])
   if (b === 2 || b === 3) {
     const o23 = b === 3 ? 1 - A.p('#3', 0.4) : 1
+    // one echo at a time: each stops at the firewall, gets its ✕, and fades before the next one arrives (the last one stays)
     ;[0, 1, 2].forEach(k => {
-      const p = A.p('ping', 1.8, k * 0.45, easeInOut)
-      if (p <= 0.001 || o23 <= 0.001) return
-      const [x, y] = travel([D.lap, D.net, stops(k)], p)
-      chips.push(<PChip key={`p${k}`} x={x} y={y} text="echo" shape="icmp" w={P ? 70 : 56} h={P ? 24 : 30} o={o23} />)
-      chips.push(<XBadge key={`x${k}`} x={x + (P ? -48 : 0)} y={y - (P ? 0 : 30)} s={0.6} o={A.p('times', 0.3, k * 0.35) * o23} tone="neutral" />)
+      const p = A.p('ping', 1.2, k * 1.0, easeInOut)
+      const gone = k < 2 ? A.p('ping', 0.35, k * 1.0 + 1.55) : 0
+      const o = o23 * (1 - gone)
+      if (p <= 0.001 || o <= 0.001) return
+      const [x, y] = travel([D.lap, D.net, stops(0)], p)
+      chips.push(<PChip key={`p${k}`} x={x} y={y} text="echo" shape="icmp" w={P ? 70 : 64} h={P ? 24 : 30} o={o} />)
+      chips.push(<XBadge key={`x${k}`} x={x + (P ? -48 : 0)} y={y - (P ? 0 : 30)} s={0.6} o={A.p('ping', 0.25, k * 1.0 + 1.2) * o} tone="neutral" />)
     })
   }
   if (b === 3) {
