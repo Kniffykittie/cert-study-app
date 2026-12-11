@@ -13,10 +13,10 @@
 import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
 import { Appl } from '@/components/guide/lessonAnims/np-1-2'
 
-const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix } = KIT
+const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix, bump } = KIT
 
 // ---------- title-icons (chapter titles with a row of the chapter's own icons; 1.3's `title-cloud`, shared since 1.4) ----------
-// visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } }. Cue 'almost' fades the sub
+// visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } (or pill: text + pillCue) }. Cue 'almost' fades the sub
 // in (else 1.5 s into beat 0). Long titles wrap into balanced lines: desktop one line at 72 units up to 22 characters,
 // else up to 2 lines of ≤ 24 characters at 64; phone one line at 54 up to 16 characters, else lines of ≤ 16 at 50 (two
 // lines) or 44 (three). The sub and the pill move down with the extra lines.
@@ -52,6 +52,8 @@ function TitleIcons({ A, P, scene }) {
   const T = titleLines(P, v.title)
   const extra = (T.lines.length - 1) * T.lh
   const subY = H * 0.4 + (P ? 125 : 140) + extra
+  // pill: { text, cue }, or pill: 'text' with pillCue
+  const pill = typeof v.pill === 'string' ? { text: v.pill, cue: v.pillCue } : v.pill
   const pillY = subY + (subLines.length - 1) * (P ? 32 : 34) + (P ? 46 : 44)
   return (
     <g>
@@ -67,11 +69,23 @@ function TitleIcons({ A, P, scene }) {
         {T.lines.map((l, i) => <Txt key={i} x={W / 2} y={H * 0.4 + (P ? 70 : 84) + i * T.lh} s={T.s} w={900}>{l}</Txt>)}
       </g>
       {subLines.map((l, i) => <Txt key={l} x={W / 2} y={subY + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} o={subO}>{l}</Txt>)}
-      {v.pill && A.has(v.pill.cue) && <Pill x={W / 2} y={pillY} text={v.pill.text} s={19} c="var(--purple-text)" o={A.p(v.pill.cue, 0.4)} />}
+      {pill && A.has(pill.cue) && <Pill x={W / 2} y={pillY} text={pill.text} s={19} c="var(--purple-text)" o={A.p(pill.cue, 0.4)} />}
     </g>
   )
 }
 
+// part-map options added for chapter 1.4 (Phase 223; all optional, and with none set the map draws exactly as before):
+// - parts[i].short: the compact phone card's title ("Part 2: <short>") instead of the first 40 characters of the title
+// - peekCues { cueKey: partIndex }: a later part's card rings for ~3.6 s; on desktop its topics start at 35% and brighten
+//   to 70% one by one over 3 s; on the phone (where that card is one line) the card only glows
+// - doneParts: true (parts before `current` show a ✓ and their topics ticked); donePop: cueKey (the ✓ pops on that word)
+// - recap { part, chips: [[text, cue], …] }: short recall chips inside a done part's card (desktop: under its ticked topics,
+//   which then sit at a 27-unit pitch; phone: each chip replaces the compact card's line in turn)
+// - tags [{ text, cue, out?, dur?, at: [x, y], pAt?: [x, y], anchor?, s?, badge?: [text, cue], link? }]: small pills placed
+//   by the scene (e.g. the "Lab 11" pill between the cards, `link` draws arrows from part 1's card to it and on to part 2's
+//   on desktop; a badge sits beside the pill). Aliases: peekEndCue (the peek ring settles on that word), brightenCues
+//   { cueKey: partIndex } (a card brightens for a moment), doneCue (= donePop), recapChips (= recap.chips of part 1),
+//   aside { text, cue } (a tag that fades in and out), gapPill { text, cue, badge, badgeCue }, chapterPill { text, cue }
 function PartMap({ A, P, scene }) {
   const v = scene.visual
   const parts = v.parts || []
@@ -96,6 +110,24 @@ function PartMap({ A, P, scene }) {
     : parts.map((_, i) => { const gap = 24, w = (W - 80 - gap * (n - 1)) / n; return { x: 40 + i * (w + gap), y: 112, w, h: 372 } })
   // how open each card is on the phone (1 = full card with topics, 0 = one line)
   const open = i => (!P ? 1 : i === cur ? (v.moveCue && cur + 1 < n ? 1 - mv : 1) : i === cur + 1 && v.moveCue ? mv : 0)
+  // peekCues: how strongly part i is being previewed right now (rings in, holds, settles), and how far its topics have brightened
+  const peeks = Object.entries(v.peekCues || {}).filter(([k]) => A.has(k))
+  const settle = k => (v.peekEndCue && A.has(v.peekEndCue) ? 1 - A.p(v.peekEndCue, 0.6) : 1 - A.p(k, 0.6, 3.6))
+  // brightenCues { cueKey: partIndex }: the card only brightens for a moment (no ring, topics untouched)
+  const brightOf = i => Object.entries(v.brightenCues || {}).filter(([k, pi]) => pi === i && A.has(k) && !A.reduced).reduce((m, [k]) => Math.max(m, bump(A.since(k), 1.6)), 0)
+  const peekOf = i => peeks.filter(([, pi]) => pi === i).reduce((m, [k]) => Math.max(m, A.p(k, 0.4) * settle(k)), 0)
+  const peekItems = (i, j, cnt) => peeks.filter(([, pi]) => pi === i).reduce((m, [k]) => Math.max(m, A.p(k, 0.4, (j * 3) / Math.max(1, cnt))), 0)
+  const peeked = i => Object.values(v.peekCues || {}).includes(i)
+  const done = i => !!v.doneParts && i < cur
+  const donePop = v.donePop || v.doneCue
+  const popK = donePop ? A.p(donePop, 0.4, 0, backOut) : 1
+  const rc = v.recap || (v.recapChips ? { part: 0, chips: v.recapChips } : null)
+  // aliases used by the 1.4 lesson data: aside (a neutral tag that fades in and out), gapPill (the pill between the two
+  // cards, with a badge), chapterPill (the closing "Chapter N ✓" pill)
+  const tags = [...(v.tags || [])]
+  if (v.aside) tags.push({ text: v.aside.text, cue: v.aside.cue, out: v.aside.out, dur: v.aside.out ? undefined : (v.aside.dur ?? 2.4), at: v.aside.at || [920, 72], pAt: v.aside.pAt || [270, 612], anchor: v.aside.at ? v.aside.anchor : 'end', pAnchor: 'middle', c: 'var(--text-primary)' })
+  if (v.gapPill) tags.push({ text: v.gapPill.text, cue: v.gapPill.cue, at: v.gapPill.at || [480, 506], pAt: v.gapPill.pAt || [492, 462], pAnchor: 'end', link: true, badge: v.gapPill.badge ? [v.gapPill.badge, v.gapPill.badgeCue] : undefined })
+  if (v.chapterPill) tags.push({ text: v.chapterPill.text, cue: v.chapterPill.cue, at: v.chapterPill.at || [480, 508], pAt: v.chapterPill.pAt || [270, 610] })
   return (
     <g>
       <Txt x={P ? 28 : 40} y={P ? 66 : 74} s={P ? 22 : 26} w={900} anchor="start">{v.chapter}</Txt>
@@ -108,34 +140,80 @@ function PartMap({ A, P, scene }) {
         const tlC = wrapText(pt.title, 40)
         // the card's text only shows once it has (nearly) finished resizing, so nothing spills over its edge mid-move
         const fo = clamp((e - 0.8) * 5, 0, 1), co = clamp((0.2 - e) * 5, 0, 1)
+        const pk = peekOf(i)
+        const br = brightOf(i)
+        const dn = done(i)
+        const hasRecap = rc && rc.part === i && !P
+        // recap chips on the phone: the latest one whose cue has started replaces the compact card's line
+        const chipNow = rc && rc.part === i && P ? rc.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
+        const compactText = `Part ${i + 1}: ${pt.short || tlC[0]}`
         return (
-          <g key={i} opacity={isCur ? 1 - 0.3 * mv : 0.62 + 0.38 * act(i)}>
+          <g key={i} opacity={isCur ? 1 - 0.3 * mv : Math.min(1, 0.62 + 0.38 * act(i) + 0.38 * Math.max(pk, br))}>
+            {pk > 0.001 && <rect x={c.x - 6} y={c.y - 6} width={c.w + 12} height={c.h + 12} rx="20" fill="none" stroke="var(--purple-text)" strokeWidth="3" opacity={pk} />}
+            {pk > 0.001 && P && compact && <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={tint('var(--accent-purple)', 22)} opacity={pk} />}
             <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur && !mv ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={act(i) > 0.5 ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={act(i) > 0.5 ? 2.5 : 1.5} />
             {compact
-              ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{`Part ${i + 1}: ${tlC[0]}`}</Txt>
+              ? (chipNow
+                ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill="var(--text-primary)" o={co * A.p(chipNow[1], 0.35)}>{`Part ${i + 1}: ${chipNow[0]}`}</Txt>
+                : <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{compactText}</Txt>)
               : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{n === 1 ? "Today's class" : `Part ${i + 1}`}</Txt>}
+            {dn && <Check x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} s={(compact ? 0.9 : 0.85) * popK} o={compact ? Math.max(co, 0.001) : fo} />}
+            {dn && donePop && <Burst x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} r={16} s={A.since(donePop)} reduced={A.reduced} color="var(--purple-text)" />}
             {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo * (v.minutesCue && A.has(v.minutesCue) ? A.p(v.minutesCue, 0.4) : 1)}>{`about ${pt.minutes} min`}</Txt>}
             {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
             {!compact && (pt.items || []).map((it, j) => {
               // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
               const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.5) : 0
-              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : 1
+              const cnt = (pt.items || []).length
+              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : !P && peeked(i) ? 0.35 + 0.35 * peekItems(i, j, cnt) : 1
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
-              const two = !P && n === 1 && (pt.items || []).length > 6, half = Math.ceil((pt.items || []).length / 2)
+              const two = !P && n === 1 && cnt > 6, half = Math.ceil(cnt / 2)
               const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
-              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + row * (P ? 34 : 36)
-              const done = isCur && v.doneCues?.[j] ? A.p(v.doneCues[j], 0.3, 0.12 * j) : 0
+              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + row * (P ? 34 : hasRecap ? 27 : 36)
+              const doneT = isCur && v.doneCues?.[j] ? A.p(v.doneCues[j], 0.3, 0.12 * j) : dn ? 1 : 0
               const lit = !isCur && i === cur + 1 && v.nextItemCues?.[j] ? A.p(v.nextItemCues[j], 0.35, 0.15 * j) : 0
               return (
                 <g key={j}>
                   {lit > 0 && <rect x={ix + 12} y={y - (P ? 24 : 25)} width={iw - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
                   {lit > 0 && lit < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
-                  <Txt x={ix + 24} y={y} s={sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${done > 0.5 ? '✓' : '•'} ${it}`}</Txt>
-                  {done > 0 && done < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * done} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - done} />}
+                  <Txt x={ix + 24} y={y} s={hasRecap ? 19 : sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${doneT > 0.5 ? '✓' : '•'} ${it}`}</Txt>
+                  {doneT > 0 && doneT < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * doneT} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - doneT} />}
+                </g>
+              )
+            })}
+            {hasRecap && rc.chips.map(([t, k], j) => {
+              const o = A.has(k) ? A.p(k, 0.35) : 0
+              if (o <= 0.001) return null
+              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((pt.items || []).length - 1) * 27 + 30 + j * 26
+              const w = Math.round(t.length * 19 * 0.56 + 40)
+              return (
+                <g key={`rc${j}`} opacity={o * fo} transform={`translate(${-14 * (1 - o)} 0)`}>
+                  <rect x={c.x + 18} y={y - 18} width={w} height="24" rx="12" fill={tint('var(--accent-purple)', 18)} stroke="var(--purple-text)" strokeWidth="1.5" />
+                  <Txt x={c.x + 32} y={y} s={19} w={800} anchor="start">{`→ ${t}`}</Txt>
                 </g>
               )
             })}
             {(isCur ? 1 - mv : act(i)) > 0.01 && here > 0 && <Pill x={c.x + c.w - 20} y={c.y - 2} text="You are here" s={P ? 19 : 19} anchor="end" o={Math.min(1, here) * (isCur ? 1 - mv : act(i))} c="var(--purple-text)" />}
+          </g>
+        )
+      })}
+      {tags.map((tg, k) => {
+        if (!A.has(tg.cue)) return null
+        const o = A.p(tg.cue, 0.4) * (tg.out ? 1 - A.p(tg.out, 0.4) : 1) * (tg.dur ? 1 - A.p(tg.cue, 0.4, tg.dur) : 1)
+        if (o <= 0.001) return null
+        const [x, y] = P ? tg.pAt || tg.at : tg.at
+        const ts = tg.s || 19
+        const w = Math.round(String(tg.text).length * ts * 0.56 + 28)
+        const anchor = (P ? tg.pAnchor || tg.anchor : tg.anchor) || 'middle'
+        const xl = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2
+        const bo = tg.badge && A.has(tg.badge[1]) ? A.p(tg.badge[1], 0.35, 0, backOut) : 0
+        const lk = tg.link && !P && n > 1 ? A.p(tg.cue, 0.5, 0.15, easeInOut) : 0
+        return (
+          <g key={`tag${k}`} opacity={o}>
+            {lk > 0 && <Arrow x1={xl - 34} y1={cards[0].y + cards[0].h + 3} x2={xl - 5} y2={y - 6} p={lk} c="var(--text-secondary)" w={2.5} />}
+            {lk > 0 && <Arrow x1={xl + w + 5} y1={y - 6} x2={xl + w + 34} y2={cards[1].y + cards[1].h + 3} p={lk} c="var(--text-secondary)" w={2.5} />}
+            <Pill x={x} y={y} text={tg.text} s={ts} anchor={anchor} c={tg.c || 'var(--purple-text)'} />
+            {bo > 0 && <Pill x={anchor === 'end' ? xl - 6 : xl + w + (lk > 0 ? 40 : 6)} y={y} text={tg.badge[0]} s={19} anchor={anchor === 'end' ? 'end' : 'start'} c="var(--text-primary)" o={Math.min(1, bo)} />}
           </g>
         )
       })}
@@ -152,12 +230,32 @@ function PlanIcon({ kind, x, y, c }) {
   return <path d={`M ${x - 11} ${y} L ${x + 10} ${y} M ${x + 3} ${y - 7} L ${x + 10} ${y} L ${x + 3} ${y + 7}`} {...st} />
 }
 
+// class-plan options added for chapter 1.4 (Phase 223; all optional — with none set the plan draws exactly as before):
+// - compactOther: true (intro): rows outside this part's block (today's video up to the next video) draw as label-only
+//   compact rows at 45% until their cue lights them (desktop 40 / phone 52 tall); this part's rows are desktop 54 /
+//   phone 64, its phone lab rows 80 (so their "opens" line draws)
+// - doneSummary { label, ticks: [cue, cue, cue] } (intro): the rows before today's video collapse into ONE summary row
+//   (label parts split on " · ", each ticks on its cue); heights as for compactOther
+// - heights (alias rowHeights) { d: [..], p: [..] }: explicit per-row heights (row pitch, including the 8-unit gap)
+// - lineCues in intro too: desktop lab rows then show "~time · purpose" over "opens <file>" on the right, each typing on
+//   its cue (desc / opens); phone lab rows already did
+// - videoShort { [part]: text }: a video row's sub on phones (else it's cut with "…" at the row edge)
+// - labPanel { lab, title, titleCue?, outlineCue, items: [[text, cue]], notes: [[text, cue, slotCue?, glowCue?]],
+//   noteSlotCue?, glowCue? (= the last note's slotCue / glowCue) }
+//   (homework): a numbered checklist under the rows. Desktop: title at y 362, two columns × 4 slots at a 36 pitch (last
+//   baseline 496); phone: no title, items at 34 and notes at 30 from y 398 (panel y 370–644)
+// - rowPulse { cueKey: rowCueKey }: that row glows briefly on the word; descAppend { rowCueKey: [text, cue] }: text typed
+//   onto the end of the row's first description line (alias append { row, cue, text }); pagesPulse (alias pulse)
+//   { cue, part }: one part of the pages description glows (part = index, or a text inside the description)
 function ClassPlan({ A, P, scene, ctx }) {
   const v = scene.visual
   const plan = ctx?.plan
   if (!plan) return null
   const homework = v.mode === 'homework'
-  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])] : plan.rows
+  // doneSummary: every row before today's video folds into one summary row
+  const ds = !homework && v.doneSummary && plan.current > 0
+  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])] : ds ? [{ kind: 'summary', label: v.doneSummary.label }, ...plan.rows.slice(plan.current)] : plan.rows
+  const curIdx = ds ? 1 : plan.current
   const cues = v.rowCues || []
   const W = P ? 540 : 960
   const x0 = P ? 24 : 40, w = W - 2 * x0
@@ -165,7 +263,17 @@ function ClassPlan({ A, P, scene, ctx }) {
   // phone lab rows carry two lines (purpose, then start file) in both modes, so their rows need the taller height
   const phoneLabs = P && rows.some(r => r.kind === 'lab' && r.file !== undefined)
   const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
-  const two = P && rh >= 54
+  // this part's block (intro): today's video up to the next video
+  const nextVid = rows.findIndex((r, i) => i > curIdx && r.kind === 'video')
+  const blockEnd = nextVid < 0 ? rows.length : nextVid
+  const compactRow = i => !homework && !!v.compactOther && (i < curIdx || i >= blockEnd) && rows[i].kind !== 'summary'
+  const heights = v.heights || v.rowHeights
+  const custom = !homework && (v.compactOther || ds || heights)
+  const rowHs = custom
+    ? rows.map((r, i) => (heights ? (P ? heights.p : heights.d)?.[i] : null) ?? (r.kind === 'summary' || compactRow(i) ? (P ? 52 : 40) : P ? (r.kind === 'lab' ? 80 : 64) : 54))
+    : null
+  const rowY = i => (custom ? top + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
+  const rowH = i => (custom ? rowHs[i] : rh)
   const sz = P ? 19 : 20
   // a row without its own cue appears with the row before it
   const os = []
@@ -192,31 +300,67 @@ function ClassPlan({ A, P, scene, ctx }) {
   const slotO = ls && A.has(ls.cue) ? A.p(ls.cue, 0.4) : 0
   const title = v.title || (homework ? 'Your homework' : 'How this chapter works')
   const sub = v.sub || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
+  const typeOn = k => (k && A.has(k) ? clamp(A.since(k) / 1.4) : null)
   return (
     <g>
       <Txt x={x0} y={P ? 64 : 62} s={P ? 24 : 27} w={900} anchor="start">{title}</Txt>
       <Txt x={x0} y={P ? 94 : 92} s={P ? 19 : 19} w={700} anchor="start" fill="var(--text-secondary)">{sub}</Txt>
       {slotO > 0 && labIdx.map((i, n) => {
-        const y = top + i * rh, h = rh - 8, fill = os[i]
+        const y = rowY(i), h = rowH(i) - 8, fill = os[i]
         if (fill >= 0.999) return null
         return (
           <g key={`slot${i}`} opacity={slotO * (1 - fill)}>
             <rect x={x0} y={y} width={w} height={h} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 6" />
             {ls.numCue && A.has(ls.numCue) && <Txt x={x0 + 30} y={y + h / 2 + 7} s={sz} w={900} fill="var(--text-secondary)" o={A.p(ls.numCue, 0.3, n * 0.2)}>{n + 1}</Txt>}
-            {ls.chainCue && A.has(ls.chainCue) && n < labIdx.length - 1 && <Arrow x1={x0 + 30} y1={y + h - 2} x2={x0 + 30} y2={y + rh + 4} p={A.p(ls.chainCue, 0.5, n * 0.25)} c="var(--text-secondary)" w={2.5} />}
+            {ls.chainCue && A.has(ls.chainCue) && n < labIdx.length - 1 && <Arrow x1={x0 + 30} y1={y + h - 2} x2={x0 + 30} y2={rowY(labIdx[n + 1]) + 4} p={A.p(ls.chainCue, 0.5, n * 0.25)} c="var(--text-secondary)" w={2.5} />}
           </g>
         )
       })}
       {rows.map((r, i) => {
-        const o = Math.max(os[i], pre)
+        const compact = compactRow(i)
+        const o = compact ? 0.45 + 0.55 * os[i] : Math.max(os[i], pre)
         if (o <= 0.001) return null
-        const isToday = !homework && i === plan.current
-        const earlier = !homework && i < plan.current
+        const isToday = !homework && i === curIdx
+        const earlier = !homework && i < curIdx && r.kind !== 'summary'
         const isNext = r.kind === 'next'
-        const y = top + i * rh
-        const h = rh - (P ? 8 : 8)
+        const y = rowY(i)
+        const rH = rowH(i)
+        const h = rH - (P ? 8 : 8)
+        const two = P && rH >= 54
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
+        const pulse = v.rowPulse ? Object.entries(v.rowPulse).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0) : 0
+        const shell = children => (
+          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp(o)) * 24} 0)`}>
+            {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
+            <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
+            {children}
+          </g>
+        )
+        // compact rows: icon + label only, centred in the row
+        if (compact) return shell(<><g transform={`translate(${x0 + 30} ${cy}) scale(0.85) translate(${-(x0 + 30)} ${-cy})`}><PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} /></g><Txt x={x0 + 58} y={cy + 7} s={19} w={800} anchor="start" fill={col}>{r.label}</Txt></>)
+        // the done-summary row: its parts tick in turn
+        if (r.kind === 'summary') {
+          const parts = String(r.label).replace(/^✓\s*/, '').split(' · ')
+          const ticks = v.doneSummary.ticks || []
+          let x = x0 + 58
+          return shell(<>
+            <PlanIcon kind="quiz" x={x0 + 30} y={cy} c="var(--text-primary)" />
+            {parts.map((pt, k) => {
+              const tk = ticks[k] && A.has(ticks[k]) ? A.p(ticks[k], 0.35) : ticks[k] ? 0 : 1
+              const x1 = x, tw = pt.length * 19 * 0.53
+              x += tw + 50
+              return (
+                <g key={k}>
+                  <Txt x={x1} y={cy + 7} s={19} w={800} anchor="start" fill="var(--text-primary)" o={0.45 + 0.55 * tk}>{pt}</Txt>
+                  <Txt x={x1 + tw + 6} y={cy + 7} s={19} w={900} anchor="start" fill="var(--purple-text)" o={tk}>✓</Txt>
+                  {k < parts.length - 1 && <Txt x={x1 + tw + 36} y={cy + 7} s={19} w={800} anchor="middle" fill="var(--text-secondary)">·</Txt>}
+                  {ticks[k] && <Burst x={x1 + tw + 13} y={cy} r={12} s={A.since(ticks[k])} reduced={A.reduced} color="var(--purple-text)" />}
+                </g>
+              )
+            })}
+          </>)
+        }
         // phone lab rows (both modes): line 1 "~time · what the lab is for" (the narration says it first), line 2 the start file
         const phoneLab = P && r.kind === 'lab' && r.file !== undefined
         // visual.labDesc { labId: text }: what the lab is for, as the teacher says it (replaces the lab's subtitle);
@@ -226,11 +370,12 @@ function ClassPlan({ A, P, scene, ctx }) {
         const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
         // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
-        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && rDesc ? labLines : homework && rDesc ? wrapText(rDesc, P ? 40 : 86) : []
+        // visual.videoShort also shortens a phone "Next class: video part N" row's description
+        const nextShort = P && isNext && v.videoShort ? v.videoShort[Number((String(r.label).match(/video part (\d+)/) || [])[1])] : null
+        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && rDesc ? labLines : homework && (nextShort || rDesc) ? wrapText(nextShort || rDesc, P ? 40 : 86) : []
         const descLines = allDesc.slice(0, P && h >= 64 ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
         const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
-        const typeOn = k => (k && A.has(k) ? clamp(A.since(k) / 1.4) : null)
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
         let shown
         if (pagesParts) {
@@ -249,23 +394,88 @@ function ClassPlan({ A, P, scene, ctx }) {
           let left = descChars
           shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
         }
+        // descAppend { rowCue: [text, cue] }: extra words typed onto the end of the first description line
+        const app = cues[i] && v.descAppend ? v.descAppend[cues[i]] : v.append && cues[i] === v.append.row ? [v.append.text, v.append.cue] : null
+        if (app && shown.length && A.has(app[1])) shown = shown.map((t, j) => (j === 0 ? t + app[0].slice(0, Math.round(app[0].length * clamp(A.since(app[1]) / 1.0))) : t))
         // desktop right-hand text on lab rows: "~time · opens <file>" (the row's icon already says Packet Tracer, and a long
         // lab title would run into the full "Packet Tracer · …" text)
         const rightText = r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
         const rightP = lc && !P ? typeOn(lc.opens) : null
+        // desktop intro lab rows with lineCues: "~time · purpose" over "opens <file>" on the right, each on its own cue
+        const introLab = !P && !homework && lc && r.kind === 'lab'
+        const introDesc = introLab ? `${r.time ? `~${r.time} · ` : ''}${rDesc || ''}` : ''
+        const introOpens = introLab ? (r.file ? `opens ${r.file}` : 'new empty file') : ''
         // short phone rows (many rows in the plan) centre the label and one description line
         const tight = P && h < 64
         const labelY = descLines.length ? (tight ? y + h / 2 - 3 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
-        return (
-          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
-            <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
+        // a video row's sub on phones: the part's short title, else cut to the row's width
+        const subMax = Math.floor((w - 74) / (19 * 0.55))
+        const vShort = P && r.kind === 'video' && v.videoShort?.[r.part]
+        const phoneSub = vShort || (r.sub && r.sub.length > subMax ? `${r.sub.slice(0, subMax - 1).replace(/[\s,;:]+$/, '')}…` : r.sub)
+        // pagesPulse: a soft glow behind one part of the pages description
+        // pagesPulse (alias pulse) { cue, part }: part = index into pagesDesc, or a text inside it (only that text glows)
+        const pq = v.pagesPulse || v.pulse
+        const pp = pagesParts && pq && A.has(pq.cue) && !A.reduced ? bump(A.since(pq.cue), 1.4) : 0
+        let ppRect = null
+        if (pp > 0.001) {
+          const joined = pagesParts.map(x => x[0]).join(' · ')
+          const start = typeof pq.part === 'string' ? joined.indexOf(pq.part) : pagesParts.slice(0, pq.part).reduce((a, x) => a + x[0].length + 3, 0)
+          const len = typeof pq.part === 'string' ? pq.part.length : (pagesParts[pq.part] || [''])[0].length
+          let off = 0
+          descLines.forEach((l, j) => { if (!ppRect && start >= 0 && start < off + l.length + 1) ppRect = { j, c: start - off }; off += l.length + 1 })
+          if (ppRect) { const cw = (P ? 19 : 18) * 0.49; ppRect = { x: x0 + 58 + ppRect.c * cw - 4, y: labelY + (tight ? 19 : P ? 21 : 25) * (ppRect.j + 1) - 17, w: len * cw + 8 } }
+        }
+        return shell(<>
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
+            {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
-              : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
-            {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
+              : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{phoneSub}</Txt>}
+            {introLab
+              ? <>
+                <Txt x={x0 + w - 18} y={y + 20} s={18} w={600} anchor="end" fill="var(--text-secondary)">{(() => { const q = typeOn(lc.desc) ?? clamp(cues[i] ? (A.since(cues[i]) - 0.5) / 2.4 : 1); return introDesc.slice(0, Math.round(introDesc.length * (Number.isFinite(q) ? q : 1))) })()}</Txt>
+                <Txt x={x0 + w - 18} y={y + 40} s={18} w={600} anchor="end" fill="var(--text-secondary)">{introOpens.slice(0, Math.round(introOpens.length * (typeOn(lc.opens) ?? 0)))}</Txt>
+              </>
+              : r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 12} y={y + h - 3.5} width={(w - 24) * bar} height="3" rx="1.5" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
+          </>)
+      })}
+      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} />}
+    </g>
+  )
+}
+
+// The homework's lab checklist (labPanel): an outline that draws itself, then items and notes typing on their words.
+function LabPanel({ A, P, L, x0, w }) {
+  const g = P ? { top: 370, bot: 644, first: 398 } : { top: 338, bot: 512, title: 362, first: 388 }
+  const outline = L.outlineCue && A.has(L.outlineCue) ? A.p(L.outlineCue, 0.9, 0, easeInOut) : L.outlineCue ? 0 : 1
+  const h = g.bot - g.top
+  const per = 2 * (w + h)
+  // noteSlotCue / glowCue (aliases): the last note's dashed slot and its glow
+  const notes = (L.notes || []).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
+  const slots = [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
+  const pos = k => {
+    if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 18, y: g.first + ni * 34 + nn * 30 } }
+    return { x: k < 4 ? x0 + 24 : x0 + w / 2 + 8, y: g.first + (k % 4) * 36 }
+  }
+  const typeT = (text, k, d = 1.0) => (k && A.has(k) ? text.slice(0, Math.round(text.length * clamp(A.since(k) / d))) : k ? '' : text)
+  return (
+    <g>
+      {outline > 0.001 && <rect x={x0} y={g.top} width={w} height={h} rx="14" fill="none" stroke="var(--border)" strokeWidth="2" strokeDasharray={outline >= 1 ? undefined : `${per * outline} ${per}`} />}
+      {!P && L.title && <Txt x={x0 + 24} y={g.title} s={20} w={900} anchor="start" fill="var(--purple-text)">{typeT(L.title, L.titleCue, 1.2)}</Txt>}
+      {slots.map(({ it, note }, k) => {
+        const [text, cue, slotCue, glowCue] = it
+        const { x, y } = pos(k)
+        const shown = typeT(text, cue)
+        const slotO = slotCue && A.has(slotCue) ? A.p(slotCue, 0.35) * (cue && A.has(cue) ? 1 - A.p(cue, 0.4, 1.0) : 1) : 0
+        const gl = glowCue && A.has(glowCue) && !A.reduced ? bump(A.since(glowCue), 1.4) : 0
+        const tw = text.length * 19 * 0.56
+        return (
+          <g key={k}>
+            {slotO > 0.001 && <rect x={x - 8} y={y - 20} width={tw + 16} height="27" rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={slotO} />}
+            {gl > 0.001 && <rect x={x - 8} y={y - 20} width={tw + 16} height="27" rx="7" fill="var(--warning)" opacity={0.3 * gl} />}
+            {shown && <Txt x={x} y={y} s={19} w={note ? 600 : 700} anchor="start" fill="var(--text-primary)">{shown}</Txt>}
           </g>
         )
       })}

@@ -10,6 +10,8 @@ import LESSON_NP_1_3 from './network-plus/lessons/ch-1-3-lesson'
 import AUDIO_NP_1_3 from './network-plus/lessons/ch-1-3-audio'
 import LESSON_NP_1_4 from './network-plus/lessons/ch-1-4-lesson'
 import LESSON_NP_1_4B from './network-plus/lessons/ch-1-4b-lesson'
+import AUDIO_NP_1_4 from './network-plus/lessons/ch-1-4-audio'
+import AUDIO_NP_1_4B from './network-plus/lessons/ch-1-4b-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -41,7 +43,7 @@ const LESSONS = {
     '1.2': { ...withMarks(LESSON_NP_1_2, MARKS_NP_1_2), audio: AUDIO_NP_1_2 },
     '1.3': { ...LESSON_NP_1_3, audio: AUDIO_NP_1_3 },
     // not recorded yet: no audio module (the player falls back to timed captions); both parts drafts until they ship
-    '1.4': [{ ...LESSON_NP_1_4, draft: true }, { ...LESSON_NP_1_4B, draft: true }],
+    '1.4': [{ ...LESSON_NP_1_4, audio: AUDIO_NP_1_4, draft: true }, { ...LESSON_NP_1_4B, audio: AUDIO_NP_1_4B, draft: true }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }

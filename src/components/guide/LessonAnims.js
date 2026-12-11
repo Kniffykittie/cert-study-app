@@ -276,7 +276,7 @@ export function TicketCard({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0, number, 
   const longest = Math.max(head.length * 22 * 0.56, ...ls.map(l => String(l).length * 19 * 0.55))
   const W = w || Math.max(P ? 250 : 370, Math.ceil(longest + 48))
   const H = h || 32 + 28 + Math.max(0, ls.length - 1) * 24 + 24
-  const sy = stampY ?? H
+  const sy = stampY ?? H + 22
   const sx = stampX ?? W * 0.62
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={o} data-obj={obj || undefined}>
