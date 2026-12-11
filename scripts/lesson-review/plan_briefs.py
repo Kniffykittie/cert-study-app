@@ -71,8 +71,10 @@ on phone) where you see a risk. Also rate each NEW component's build risk (low/m
 existing ones (header-fields table, part-map, class-plan, np-1-2.js Appl/Glyph/Pkt) where it fits.
 """,
 'beginner': """ROLE = beginner. You are a 34-year-old career changer with NO networking background beyond the two
-previous chapters (OSI model; network appliances like firewalls, load balancers, VPNs). Read ONLY the plan's SAY lines,
-as if you were listening to the class (you may glance at SHOW lines to imagine the pictures; do not read chapter.txt).
+chapters before this one (they are listed in the plan's "Story" and earlier chapters' terms the plan relies on count as
+known). Read ONLY the plan's SAY lines, as if you were listening to the class (you may glance at SHOW lines to imagine the
+pictures; do not read chapter.txt). Do NOT read the plan's Goals, "Quiz map", "Coverage" or "Predicts"/"Ready check"
+sections, or anything that pairs quiz items with answers, until you have answered every quiz question.
 Then answer EVERY question in quiz.txt WITHOUT looking anything up, tagging each answer TAUGHT (name the scene + beat
 that taught it) / GUESSED / OUTSIDE KNOWLEDGE. Do not open key.json until you have answered everything; then score
 yourself against it and list every item you got wrong or guessed, with what the video would need to say or show so you
