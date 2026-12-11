@@ -654,6 +654,20 @@ function DeployModels({ A, P }) {
     </g>
   )
   const stayO = A.p('stay', 0.5, 0.35) * (1 - away)
+  // b0: the two questions get their answers as chips (callback to the service models, then a preview of the three
+  // deployment models), so the opening isn't two lines of text on an empty frame
+  const b0chips = (labels, cue, y, endCue) => labels.map((l, i) => {
+    const op = (A.b === 0 ? A.p(cue, 0.4, 0.25 * i) : 0) * (endCue ? 1 - A.p(endCue, 0.4) : 1)
+    if (op <= 0.001) return null
+    const w = P ? 130 : 150, gap = P ? 14 : 24, x = (P ? 270 : 480) + (i - 1) * (w + gap)
+    return <Pill key={l} x={x} y={y} text={l} s={P ? 19 : 20} w={w} c="var(--text-primary)" o={op} />
+  })
+  const b0Chips = A.b === 0 && (
+    <g>
+      {b0chips(['IaaS', 'PaaS', 'SaaS'], 'rent', P ? 250 : 220, 'deployment')}
+      {b0chips(['Public', 'Private', 'Hybrid'], 'whose', P ? 250 : 220)}
+    </g>
+  )
 
   // ----- panel contents (shared by desktop columns and the phone's one-at-a-time panel) -----
   const isDesk = !P
@@ -829,6 +843,7 @@ function DeployModels({ A, P }) {
   return (
     <g>
       {heads}
+      {b0Chips}
       {!P && <Txt x={480} y={80} s={26} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7, 0.35))}</Txt>}
       {P && <Txt x={270} y={78} s={22} w={900} o={stayO}>{typed('Where to stay?', A.p('stay', 0.7, 0.35))}</Txt>}
 

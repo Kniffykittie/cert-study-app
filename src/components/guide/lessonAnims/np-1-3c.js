@@ -850,7 +850,7 @@ function NatGw({ A, P }) {
   const topCover = P ? A.p('nine', 0.4) * ov : 0
   const o = { ...SET_O, cloud: mo * (1 - topCover), update: mo * (1 - topCover), vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP * (1 - webHide), extras: A.p('share', 0.5) * mo }
   // phone b8: the attacker's packet passes over the cloud, so the update server's label steps back (it plays no part here)
-  const updAside = P && b === G.b8 ? A.p('#10', 0.3) : 0
+  const updAside = P && b === G.b6 ? A.p('#8', 0.3) : 0 // G.b6 is beat index 8: the attacker's packet
   const lbl = { ...SET_LBL, update: mo * (1 - topCover) * (1 - updAside), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP * (1 - webHide), webAddr: myWebLbl ? 0 : mo * dimP * (1 - webHide) }
   const hi = { igw: igwPulse, db: b === G.b2 ? A.p('database', 0.4) : (b === G.b5 ? bump(A.since('delivers'), 1.2) : 0) }
 
