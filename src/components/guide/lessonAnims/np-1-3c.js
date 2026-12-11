@@ -361,7 +361,8 @@ function VpcBuild({ A, P }) {
   const lock2 = A.p('fixes', 0.5)
   const lock3 = A.p('three', 0.5)
   const capO = A.p('fixed', 0.4) * (1 - table)
-  const rangeO = (1 - second)
+  // the typed range line steps aside once the VPC ruler has drawn the same range
+  const rangeO = (1 - second) * (1 - A.p('way', 0.4, 1.8))
   const r1 = typed('10.20.0.0', A.p('runs', 0.8, 0, lin))
   const r2 = typed(' – 10.20.255.255', A.p('way', 1.2, 0, lin))
   const countO = A.p('sixtyfive', 0.4) * (1 - 0.55 * A.p('memorize', 0.4)) * (1 - second)
@@ -527,8 +528,6 @@ function VpcBuild({ A, P }) {
       {capO > 0.001 && <Txt x={RB.x} y={RB.cap} s={fs} w={800} anchor="start" o={capO * (1 - capOff)}>/n = how much is fixed</Txt>}
       {P && capBig > 0.001 && <Txt x={RB.x} y={RB.cap} s={fs} w={900} anchor="start" o={capBig * (1 - table)}>/16 = the big range</Txt>}
       {rangeO > 0.001 && A.on('runs') && <Txt x={RB.x} y={RB.range} s={P ? 19 : 20} w={700} mono anchor="start" o={rangeO}>{r1 + r2}</Txt>}
-      {countO > 0.001 && <Txt x={RB.x} y={RB.count} s={P ? 19 : 20} w={800} anchor="start" o={countO}>65,536 addresses</Txt>}
-      {memoO > 0.001 && <Txt x={RB.memoX} y={RB.count} s={19} w={600} anchor="start" o={memoO}>(no need to memorize)</Txt>}
       {!P && bigO > 0.001 && <Pill x={40} y={474} text="/16 = the big range" anchor="start" s={19} c="var(--text-primary)" o={bigO} />}
       {c256O > 0.001 && <Txt x={RB.x} y={RB.count} s={P ? 19 : 20} w={800} anchor="start" o={c256O}>256 addresses</Txt>}
     </g>
@@ -538,7 +537,7 @@ function VpcBuild({ A, P }) {
   const vRulerO = A.p('runs', 0.5) * (1 - A.p('second', 0.5))
   const vFill = A.p('way', 1.8, -0.2, easeInOut)
   const vGlow = b === V.b2 ? bump(A.since('sixtyfive'), 1.4) + bump(A.since('big'), 1.2) : 0
-  const VR = P ? { x0: 44, x1: 496, y: 404, h: 24, ly: 454 } : { x0: 500, x1: 890, y: 292, h: 26, ly: 346 }
+  const VR = P ? { x0: 44, x1: 496, y: 380, h: 24, ly: 428, cy: 462 } : { x0: 500, x1: 890, y: 292, h: 26, ly: 346, cy: 384 }
   const vpcRuler = vRulerO > 0.001 && (
     <g opacity={vRulerO} data-obj="vpc address ruler">
       {vGlow > 0.001 && <rect x={VR.x0 - 6} y={VR.y - 6} width={VR.x1 - VR.x0 + 12} height={VR.h + 12} rx="10" fill="var(--warning)" opacity={0.3 * vGlow} />}
@@ -547,6 +546,12 @@ function VpcBuild({ A, P }) {
       {[0, 0.25, 0.5, 0.75, 1].map(k => <line key={k} x1={mix(VR.x0, VR.x1, k)} y1={VR.y + VR.h} x2={mix(VR.x0, VR.x1, k)} y2={VR.y + VR.h + 8} stroke="var(--text-secondary)" strokeWidth="2" />)}
       <Txt x={VR.x0} y={VR.ly} s={19} w={700} mono anchor="start">10.20.0.0</Txt>
       <Txt x={VR.x1} y={VR.ly} s={19} w={700} mono anchor="end" o={A.p('way', 0.4, 1.4)}>10.20.255.255</Txt>
+      {countO > 0.001 && (
+        <Txt x={VR.x0} y={VR.cy} s={19} w={800} anchor="start" o={A.p('sixtyfive', 0.4)}>
+          <tspan fillOpacity={1 - 0.45 * memoO}>65,536 addresses</tspan>
+          <tspan fill="var(--text-secondary)" fontWeight="600" fillOpacity={memoO}> (no need to memorize)</tspan>
+        </Txt>
+      )}
     </g>
   )
 
@@ -794,7 +799,7 @@ function gwPts(P) {
     ex: [[[150, 395], [150, 346], [495, 346], [495, 295], [467, 284]], [[230, 395], [230, 346], [495, 346], [495, 295], [467, 284]]],
     trial: [[422, 392], [440, 322], [440, 250], [412, 206], [410, 190], [395, 160]],
     sends: [[437, 420], [495, 400], [495, 295], [472, 285]],
-    custIgw: [[212, 92], [290, 158], [395, 162], [410, 176]],
+    custIgw: [[212, 100], [270, 170], [395, 170], [410, 182], [410, 206]],
     reply: [[330, 122], [330, 166]],
     card: { w: 218, top: [150, 150] },
     chip: { db: [190, 422], dock: [300, 290], net: [170, 148] },
@@ -810,11 +815,11 @@ function gwPts(P) {
     trial: [[700, 342], [640, 284], [475, 284], [475, 175], [460, 160], [425, 182]],
     sends: [[700, 345], [790, 284], [895, 284], [895, 178], [882, 178]],
     link: [[476, 172], [476, 140], [770, 140], [770, 158]],
-    custIgw: [[118, 108], [250, 86], [462, 86], [461, 143]],
+    custIgw: [[124, 104], [190, 276], [450, 276], [452, 180], [460, 160], [492, 142], [688, 142], [698, 150]],
     reply: [[420, 214], [452, 180]],
     card: { w: 300, at: [220, 304] },
-    chip: { db: [588, 368], dock: [734, 178], net: [230, 304] },
-    dbDock: [[588, 368], [734, 284], [734, 178]],
+    chip: { db: [576, 368], dock: [734, 178], net: [230, 304] },
+    dbDock: [[576, 368], [734, 284], [734, 178]],
     dockNet: [[734, 178], [600, 150], [470, 162], [430, 290], [230, 304]],
     attDock: [[230, 304], [430, 290], [470, 162], [600, 150], [734, 178]],
   }
@@ -835,15 +840,18 @@ function NatGw({ A, P }) {
   const walk = A.p('#5', 0.6) - A.p('#9', 0.6)
   const dimP = P ? 1 - 0.6 * (A.p('#3', 0.6) - A.p('#9', 0.6)) - 0.25 * walk : 1 - 0.8 * walk
   const myWebLbl = A.on('keep')
+  // the docked packet chip sits on the web server's spot: hide the web stack and its labels completely while a chip is
+  // at the NAT gateway (b3 «rewrites» → b5 «delivers», and the attacker's chip in b6)
+  const webHide = Math.max(A.p('rewrites', 0.4) * (1 - A.p('delivers', 0.5, 0.6)), A.p('attacker', 0.4, 1.4) * (1 - A.p('#9', 0.5)))
   const [nx, ny] = natXY(P, S)
 
   const igwPulse = (b === G.b0 ? bump(A.since('doors'), 1.4) : 0) + (b === G.b1 ? bump(A.since('internet'), 1.2) : 0)
   // phone b8: the Lab 9 card covers the top band (customer, internet, the gateway's label)
   const topCover = P ? A.p('nine', 0.4) * ov : 0
-  const o = { ...SET_O, cloud: mo * (1 - topCover), update: mo * (1 - topCover), vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP, extras: A.p('share', 0.5) * mo }
+  const o = { ...SET_O, cloud: mo * (1 - topCover), update: mo * (1 - topCover), vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP * (1 - webHide), extras: A.p('share', 0.5) * mo }
   // phone b8: the attacker's packet passes over the cloud, so the update server's label steps back (it plays no part here)
   const updAside = P && b === G.b8 ? A.p('#10', 0.3) : 0
-  const lbl = { ...SET_LBL, update: mo * (1 - topCover) * (1 - updAside), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP, webAddr: myWebLbl ? 0 : mo * dimP }
+  const lbl = { ...SET_LBL, update: mo * (1 - topCover) * (1 - updAside), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP * (1 - webHide), webAddr: myWebLbl ? 0 : mo * dimP * (1 - webHide) }
   const hi = { igw: igwPulse, db: b === G.b2 ? A.p('database', 0.4) : (b === G.b5 ? bump(A.since('delivers'), 1.2) : 0) }
 
   // NAT gateway: an empty slot until b2b «fix», then the box drops in
@@ -1043,15 +1051,15 @@ function NatGw({ A, P }) {
   // ---- web server's own label (from «keep»): its private address stays; «own» ADDS a public one beside it ----
   const [wx, wy] = S.web
   const webLabel = myWebLbl && (P ? (
-    <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0)} data-obj="web address">
+    <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0) * (1 - webHide)} data-obj="web address">
       <Txt x={wx} y={330} s={fs} w={700}>Booking web</Txt>
-      <Txt x={280} y={mix(287, 265, keepP)} s={fs} w={800} anchor="start" o={keepP}>private</Txt>
-      <Txt x={280} y={mix(287, 286, keepP)} s={fs} w={600} mono anchor="start" fill={keepP > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'}>10.20.1.10</Txt>
-      {webGlow > 0.001 && <rect x={274} y={290} width={92} height={26} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
-      <Txt x={280} y={307} s={fs} w={800} anchor="start" o={ownP}>+ public</Txt>
+      <Txt x={280} y={mix(287, 262, keepP)} s={fs} w={800} anchor="start" o={keepP}>private</Txt>
+      <Txt x={280} y={mix(287, 283, keepP)} s={fs} w={600} mono anchor="start" fill={keepP > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'}>10.20.1.10</Txt>
+      {webGlow > 0.001 && <rect x={274} y={287} width={90} height={22} rx="7" fill="var(--warning)" opacity={0.3 * webGlow} />}
+      <Txt x={280} y={303} s={fs} w={800} anchor="start" o={ownP}>+ public</Txt>
     </g>
   ) : (
-    <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0)} data-obj="web address">
+    <g opacity={mo * Math.max(dimP, webGlow > 0.05 ? 1 : 0) * (1 - webHide)} data-obj="web address">
       <Txt x={wx} y={228} s={fs} w={700}>Booking web</Txt>
       <Txt x={wx} y={250} s={fs} w={700}>{keepP > 0.5 ? 'private 10.20.1.10' : '10.20.1.10'}</Txt>
       {webGlow > 0.001 && <rect x={730} y={152} width={86} height={50} rx="8" fill="var(--warning)" opacity={0.3 * webGlow} />}
@@ -1114,18 +1122,18 @@ function NatGw({ A, P }) {
   })()
 
   const D = P ? {
-    head: [270, 512], nums: [[376, 164], [440, 244]], both: [410, 143, 410, 174], one: [366, 152],
+    head: [270, 512], nums: [[376, 164], [440, 244]], both: [410, 143, 410, 174], one: [374, 158],
     updGlow: [420, 117, 80, 26], wall: [300, 344, 200, 6], ask: [120, 414],
     noPub: [150, 444], lab8: [24, 528, 492, 56], expand: [36, 610], route: [36, 612],
     eph: [300, 446], hidden: [236, 412], still: [150, 446], pubRow: [36, 598],
-    noMatch: [270, 600], dropX: K.chip.dock, okDb: [478, 372], noBackX: [330, 160],
+    noMatch: [270, 600], dropX: [401, 282], okDb: [478, 372], noBackX: [330, 160],
     banner: [270, 508], started: [24, 150], fw: [150, 148], pat: [24, 44],
   } : {
     head: [44, 56], nums: [[460, 50], [850, 140]], both: [432, 194, 488, 194], one: [460, 60],
     updGlow: [330, 222, 96, 32], wall: [580, 292, 240, 7], ask: [540, 340],
     noPub: [805, 368], lab8: [40, 346, 390, 58], expand: [220, 304], route: [40, 280],
     eph: [330, 344], hidden: [762, 439], still: [676, 340], pubRow: [40, 462],
-    noMatch: [235, 462], dropX: K.chip.dock, okDb: [770, 345], noBackX: [436, 196],
+    noMatch: [235, 462], dropX: [806, 178], okDb: [770, 345], noBackX: [436, 196],
     banner: [235, 300], started: [235, 336], fw: [100, 236], pat: [695, 46],
   }
 
@@ -1153,7 +1161,7 @@ function NatGw({ A, P }) {
       {findO > 0.001 && (
         <g opacity={findO}>
           <polyline points={ptsStr(K.custIgw)} fill="none" stroke="var(--success)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.45" />
-          <Check x={P ? 236 : 192} y={P ? 136 : 128} o={1} />
+          <Check x={P ? 190 : 192} y={P ? 150 : 128} o={1} />
         </g>
       )}
       {/* b2 / b2b: the database's problem */}
@@ -1227,7 +1235,7 @@ function NatGw({ A, P }) {
       <Check x={D.okDb[0]} y={D.okDb[1]} o={okDb * (1 - A.p('#8', 0.3))} />
       <Person P={P} S={S} who="attacker" o={attO} />
       {noMatchO > 0.001 && <Pill x={D.noMatch[0]} y={D.noMatch[1]} text="no match" s={19} c="var(--text-primary)" o={noMatchO} />}
-      {dropX > 0.001 && <g opacity={dropX}><XBadge x={D.dropX[0]} y={D.dropX[1]} tone="neutral" /><Txt x={D.dropX[0] - 26} y={D.dropX[1] + (P ? 7 : 20)} s={19} w={800} anchor="end">blocked</Txt></g>}
+      {dropX > 0.001 && <g opacity={dropX}><XBadge x={D.dropX[0]} y={D.dropX[1]} tone="neutral" /><Txt x={D.dropX[0] - 26} y={D.dropX[1] + 7} s={19} w={800} anchor="end">dropped</Txt></g>}
       {exDots.map((d, i) => <Dot key={i} pos={d.pos} o={d.o} />)}
       <Dot pos={dot} o={dotO * mo} />
       {chip && <PktChip x={chip.at[0]} y={chip.at[1]} lab={chip.lab} labAlt={chip.labAlt} altO={chip.altO || 0} ip={chip.ip} port={chip.port} o={(chip.o ?? 1) * mo} glow={chip.glow || 0} old={chip.old} oldO={chip.oldO || 0} strike={chip.strike || 0} hlO={chip.hlO || 0} />}
