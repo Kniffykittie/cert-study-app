@@ -95,7 +95,7 @@ function castGeo(P) {
     S: [100, 296], sLabel: [100, 340], swA: [250, 296], pcA: [[100, 424], [180, 424], [260, 424], [340, 424]],
     R: [500, 296], swB: [750, 296], pcB: [[670, 424], [750, 424], [830, 424]],
     pcS: 0.8, swS: 0.9, rS: 0.85, badgeDy: 48,
-    chip: [100, 242], mac: [250, 242], normal: [165, 122], qm: [158, 254],
+    chip: [112, 242], mac: [250, 242], normal: [165, 122], qm: [158, 254],
     domain: [230, 200], igmp: [500, 246], snoop: [270, 250], ear: [170, 250],
     wall: { x1: 532, y1: 262, x2: 532, y2: 330, x: [556, 336] },
   }
@@ -499,7 +499,7 @@ function CastTypes({ A, P, scene }) {
               <Qmark x={pic.sx + (P ? 52 : 0)} y={pic.sy - (P ? 24 : 46)} s={0.8} o={A.p('know', 0.4)} />
               {/* the group: members walk in on their own */}
               <circle cx={pic.gx} cy={pic.gy} r={P ? 64 : 58} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
-              <Txt x={pic.gx} y={pic.gy + (P ? 92 : 84)} s={19} w={800}>the group</Txt>
+              <Txt x={P ? pic.gx : pic.gx + 72} y={pic.gy + (P ? 92 : 6)} s={19} w={800} anchor={P ? 'middle' : 'start'}>the group</Txt>
               {[[-26, -14], [24, -18], [0, 22]].map(([dx, dy], i) => {
                 const k = A.p('join9', 0.8, i * 0.3, easeInOut)
                 const fx = pic.gx + dx * 3.2 + (i === 2 ? 90 : 0), fy = pic.gy + dy * 3
@@ -759,18 +759,18 @@ function SecurePairs({ A, P, scene }) {
   const labO = A.p('twelve', 0.5)
   const LS = P ? { x: 24, y: 56, w: 492 } : { x: 40, y: 462, w: 500 }
   const echo = P ? [40, 146] : [40, 436]
-  const card = P ? { x0: 24, x1: 284, y0: 496, y1: 584, h: 518, n: 546, l: 574 } : { x0: 40, x1: 430, y0: 300, y1: 410, h: 328, n: 362, l: 394 }
+  const l1At = [40, 190]
+  const card = P ? { x0: 24, x1: 284, y0: 542, y1: 626, h: 564, n: 592, l: 618 } : { x0: 40, x1: 430, y0: 300, y1: 410, h: 328, n: 362, l: 394 }
   const cardO2 = A.p('access', 0.5, 0.3)
   const sepO = A.p('separate', 0.4) * (1 - A.p('plays', 0.4))
-  const sepAt = P ? [40, 642] : [40, 262]
-  const l2At = P ? [40, 642, 'start'] : [540, 100, 'end']
-  const l1At = [40, 606]
+  const sepAt = P ? [40, 234] : [40, 262]
+  const l2At = P ? [40, 234, 'start'] : [540, 100, 'end']
   // the login probe (b7 «stops»)
   const prP = A.p('mistake', 1.2, 0.8, easeInOut)
-  const prPos = P ? [150, mix(196, 322, prP)] : [mix(90, 360, prP), 150]
+  const prPos = P ? [150, mix(276, 366, prP)] : [mix(90, 360, prP), 150]
   const prO = b === 7 ? A.p('mistake', 0.3, 0.8) : 0
   const stopO = A.p('stops', 0.3)
-  const xAt = P ? [150, 360] : [440, 150]
+  const xAt = P ? [150, 404] : [440, 150]
 
   return (
     <g>
@@ -807,8 +807,8 @@ function SecurePairs({ A, P, scene }) {
           {morph > 0.001 && (
             <g>
               <Device type="router" x={fwX} y={fwY} s={(P ? 0.75 : 0.85) * (0.6 + 0.4 * morph)} o={morph} />
-              <Txt x={fwX} y={P ? 394 : 200} s={P ? 20 : 21} w={800} o={A.p('cloudgw', 0.4)}>{LB.router}</Txt>
-              <Txt x={P ? fwX : 520} y={P ? 418 : 226} s={19} w={600} anchor={P ? 'middle' : 'end'} fill="var(--text-secondary)" o={A.p('gateway', 0.4)}>{LB.routerSub}</Txt>
+              <Txt x={fwX} y={P ? 506 : 200} s={P ? 20 : 21} w={800} o={A.p('cloudgw', 0.4)}>{LB.router}</Txt>
+              <Txt x={P ? fwX : 520} y={P ? 530 : 226} s={19} w={600} anchor={P ? 'middle' : 'end'} fill="var(--text-secondary)" o={A.p('gateway', 0.4)}>{LB.routerSub}</Txt>
             </g>
           )}
           {/* the allow list */}

@@ -1042,7 +1042,7 @@ function WebMail({ A, P, scene }) {
 // ---------- the quiet-service strip (dora-ladder and ntp-time) ----------
 
 // a small clock face (hands at h:m)
-function ClockFace({ x, y, r = 30, h = 10, m = 10, o = 1, c = 'var(--text-primary)', fill = 'var(--surface)', sw = 3 }) {
+function ClockFace({ x, y, r = 30, h = 10, m = 10, o = 1, c = 'var(--text-primary)', fill = 'var(--surface)', sw = 3, sec }) {
   if (o <= 0.001) return null
   const ma = (m / 60) * 2 * Math.PI - Math.PI / 2
   const ha = (((h % 12) + m / 60) / 12) * 2 * Math.PI - Math.PI / 2
@@ -1055,6 +1055,7 @@ function ClockFace({ x, y, r = 30, h = 10, m = 10, o = 1, c = 'var(--text-primar
       })}
       <line x1={x} y1={y} x2={x + r * 0.5 * Math.cos(ha)} y2={y + r * 0.5 * Math.sin(ha)} stroke={c} strokeWidth="3.5" strokeLinecap="round" />
       <line x1={x} y1={y} x2={x + r * 0.78 * Math.cos(ma)} y2={y + r * 0.78 * Math.sin(ma)} stroke={c} strokeWidth="2.5" strokeLinecap="round" />
+      {sec != null && <line x1={x} y1={y} x2={x + r * 0.84 * Math.cos(sec * Math.PI / 30 - Math.PI / 2)} y2={y + r * 0.84 * Math.sin(sec * Math.PI / 30 - Math.PI / 2)} stroke="var(--warning)" strokeWidth="1.8" strokeLinecap="round" />}
       <circle cx={x} cy={y} r="2.5" fill={c} />
     </g>
   )
@@ -1361,4 +1362,279 @@ function DoraLadder({ A, P, scene }) {
   )
 }
 
-registerAnims({ 'file-movers': FileMovers, 'web-mail': WebMail, 'dora-ladder': DoraLadder })
+
+// ---------- ntp-time ----------
+
+// a laptop: screen (x, y = top-left, w × h) + base
+function Laptop({ x, y, w, h, o = 1, children }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} data-obj="laptop">
+      <rect x={x} y={y} width={w} height={h} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" />
+      <path d={`M ${x - 22} ${y + h + 16} L ${x + 6} ${y + h + 2} L ${x + w - 6} ${y + h + 2} L ${x + w + 22} ${y + h + 16} Z`} fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="3" strokeLinejoin="round" />
+      {children}
+    </g>
+  )
+}
+
+function Battery({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`} data-obj="battery">
+      <rect x="-14" y="-9" width="26" height="18" rx="3" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
+      <rect x="12" y="-4" width="4" height="8" rx="1" fill="var(--warning)" />
+      <rect x="-11" y="-6" width="6" height="12" rx="1" fill="var(--warning)" />
+    </g>
+  )
+}
+
+function Wrench({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y}) rotate(-40)`} data-obj="wrench">
+      <circle r="15" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" transform="rotate(40)" />
+      <path d="M -2 -9 L -2 6 M 2 -9 L 2 6" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M -6 -12 A 6 6 0 0 0 6 -12" fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+
+function WinIcon({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`} data-obj="windows login">
+      {[[-12, -12], [1, -12], [-12, 1], [1, 1]].map(([a, c], i) => <rect key={i} x={a} y={c} width="11" height="11" rx="1.5" fill={tint('var(--accent-blue)', 60)} stroke="var(--text-primary)" strokeWidth="1.5" />)}
+    </g>
+  )
+}
+
+const NTP_TIMES = [[10, 10], [9, 47], [10, 32], [3, 5]]
+
+function NtpTime({ A, P, scene }) {
+  const v = scene.visual
+  const t = A.t
+  const strip = [
+    { lit: 1, tick: 1 },
+    { lit: 1, tick: 1 },
+    { lit: A.p('time', 0.4), glow: bump(A.since('time'), 1.4) + A.p('time4', 0.4) * (1 - A.p('sync4', 0.4, 1.0)), tick: A.p('works', 0.4) },
+  ]
+  // b0: four clocks snap into sync
+  const clocksO = 1 - A.p('strata', 0.5)
+  const syncK = A.p('sync', 0.9, 0, easeInOut)
+  const C0 = P
+    ? { at: [[160, 206], [380, 206], [160, 336], [380, 336]], r: 38, door: [270, 446], ms: [270, 500], pill: [270, 566] }
+    : { at: [[240, 236], [400, 236], [560, 236], [720, 236]], r: 42, door: [400, 380], ms: [620, 380], pill: [480, 452] }
+  const devs = ['firewall', 'switch', 'server', 'laptop']
+  const doorO = A.p('ntp', 0.4) * clocksO
+  const msO = A.p('milliseconds', 0.4) * clocksO
+  const memO = A.p('memory', 0.4) * clocksO
+  // b1: strata pyramid
+  const pyrIn = A.p('strata', 0.6)
+  const shrink = A.p('care', 0.7, 0, easeInOut)
+  const pyrO = pyrIn * (P ? 1 - A.p('care', 0.5) : 1) * (1 - A.p('#3', 0.5))
+  const Py = P
+    ? { cx: 127, ys: [150, 222, 300, 378, 446], w0: 50, dw: 40, lblX: 250 }
+    : { cx: 250, ys: [140, 210, 280, 350, 420], w0: 90, dw: 80, lblX: 470 }
+  const half = y => (Py.w0 + ((y - Py.ys[0]) / (Py.ys[4] - Py.ys[0])) * Py.dw * 4) / 2
+  const tierKeys = ['zero', 'st1', 'st2', 'down']
+  const tierO = tierKeys.map(k => A.p(k, 0.4))
+  const lblO = 1 - shrink
+  const labO = A.p('thirteen', 0.4) * (1 - shrink)
+  const recO = A.p('records', 0.4)
+  const r1O = A.p('r1', 0.4)
+  const learnP = A.p('learning', 0.8)
+  const stepK = A.p('step', 0.8, 0, easeInOut)
+  const plusO = A.p('step', 0.4, 0.6) * (1 - shrink)
+  const band = i => (Py.ys[i] + Py.ys[i + 1]) / 2
+  const recPos = [Py.cx - (P ? 30 : 40), band(1)]
+  const r1Pos = [Py.cx + (P ? 34 : 50), mix(band(1), band(2), stepK)]
+  const pyrT = P ? '' : `translate(${mix(0, 40, shrink)} ${mix(0, 140, shrink)}) scale(${mix(1, 0.4, shrink)}) translate(0 0)`
+  // b2: three reasons
+  const cards = P
+    ? [[24, 128, 492, 150], [24, 296, 492, 150], [24, 464, 492, 150]]
+    : [[230, 140, 220, 280], [470, 140, 220, 280], [710, 140, 220, 280]]
+  const slotO = A.p('three', 0.4)
+  const titleKeys = ['logs', 'logins', 'certificates']
+  const titleO = titleKeys.map(k => A.p(k, 0.4))
+  const c12O = 1 - A.p('#3', 0.5)
+  const stripsO = A.p('incident', 0.4)
+  const align = A.p('line', 0.8, 0, easeInOut)
+  const scr = A.p('scramble', 0.6, 0, backOut)
+  const winO = A.p('windows', 0.4), fiveO = A.p('five', 0.4), puzO = A.p('puzzle', 0.35)
+  // b3–b4: the laptop puzzle
+  const pz = v.puzzle
+  const card3To = P ? [[24, 122, 492, 100], [24, 500, 492, 140]] : [[710, 140, 210, 110], [540, 250, 380, 150]]
+  const c3a = A.p('#3', 0.6, 0, easeInOut), c3b = A.p('dates', 0.7, 0, easeInOut)
+  const lerpR = (r0, r1, k) => r0.map((q, i) => mix(q, r1[i], k))
+  const card3 = c3b > 0 ? lerpR(card3To[0], card3To[1], c3b) : lerpR(cards[2], card3To[0], c3a)
+  const Lp = P ? { x: 160, y: 236, w: 220, h: 140, chips: 446 } : { x: 170, y: 180, w: 300, h: 180, chips: 0 }
+  const lapO = A.p('repair', 0.5)
+  const wrenchO = A.p('repair', 0.4, 0.3)
+  const warnO = A.p('private', 0.5) * (1 - A.p('works', 0.4))
+  const okPage = A.p('works', 0.5)
+  const chipKeys = ['plain', 'other', 'dns']
+  const chipO = chipKeys.map(k => A.p(k, 0.4) * (1 - A.p('dates', 0.4)))
+  const brokenO = A.p('broken', 0.4) * (1 - A.p('time4', 0.4))
+  const battO = A.p('battery', 0.4)
+  const janO = A.p('january', 0.4)
+  const syncO = A.p('sync4', 0.5)
+  const certFill = A.p('dates', 0.5, 0.5)
+  const neqO = A.p('dates', 0.4, 1.2)
+  const notValidO = A.p('valid', 0.4) * (1 - A.p('sync4', 0.4))
+  const spottedO = A.p('spotted', 0.4), shareO = A.p('share', 0.4), tsO = A.p('troubleshooting', 0.35)
+  const clockTxt = syncO > 0.5 ? 'today' : pz.clock
+  const desk = !P
+
+  return (
+    <g>
+      <ServiceStrip P={P} names={['DNS', 'DHCP', 'NTP']} st={strip} t={t} reduced={A.reduced} />
+      {brokenO > 0.001 && <Qmark x={P ? 270 : 480} y={P ? 106 : 136} s={0.65 * brokenO} o={brokenO} />}
+
+      {/* b0: clocks */}
+      {clocksO > 0.001 && (
+        <g opacity={clocksO}>
+          {C0.at.map(([x, y], i) => {
+            const [h0, m0] = NTP_TIMES[i]
+            const [h1, m1] = NTP_TIMES[0]
+            const mm = mix(h0 * 60 + m0, h1 * 60 + m1, syncK)
+            return (
+              <g key={i}>
+                <ClockFace x={x} y={y} r={C0.r} h={Math.floor(mm / 60)} m={mm % 60} c={syncK > 0.98 ? 'var(--accent-blue)' : 'var(--text-primary)'} sec={A.reduced ? null : mix([12, 41, 27, 5][i], 0, syncK) + t} />
+                <Txt x={x} y={y + C0.r + 28} s={19} w={800}>{devs[i]}</Txt>
+              </g>
+            )
+          })}
+          {syncK >= 1 && <Ring x={P ? 270 : 480} y={P ? 271 : 236} s={A.since('sync') - 0.9} r={P ? 90 : 120} reduced={A.reduced} />}
+        </g>
+      )}
+      <DoorTag x={C0.door[0]} y={C0.door[1]} text={v.door} o={doorO} />
+      <CPill x={C0.ms[0]} y={C0.ms[1] + 7} text={v.ms} o={msO} />
+      <CPill x={C0.pill[0]} y={C0.pill[1]} text={v.pill} s={22} sw={2.5} o={memO} />
+
+      {/* b1: the strata ladder */}
+      {pyrO > 0.001 && (
+        <g opacity={pyrO}>
+          <g transform={pyrT}>
+            {[0, 1, 2, 3].map(i => {
+              const y0 = Py.ys[i], y1 = Py.ys[i + 1]
+              const o = Math.max(0.35, tierO[i])
+              return (
+                <g key={i} opacity={pyrIn * o}>
+                  <path d={`M ${Py.cx - half(y0)} ${y0} L ${Py.cx + half(y0)} ${y0} L ${Py.cx + half(y1)} ${y1} L ${Py.cx - half(y1)} ${y1} Z`} fill={tierO[i] > 0.5 ? tint('var(--accent-blue)', 10 + 6 * (3 - i)) : 'none'} stroke="var(--text-secondary)" strokeWidth="2.5" strokeLinejoin="round" />
+                  {i === 3 && tierO[3] > 0.001 && [-30, -10, 10, 30].map(dx => <circle key={dx} cx={Py.cx + dx * (P ? 1.4 : 2)} cy={band(3)} r="5" fill="var(--text-secondary)" />)}
+                </g>
+              )
+            })}
+            {tierO[0] > 0.001 && <ClockFace x={Py.cx} y={band(0) + 6} r={P ? 18 : 22} o={tierO[0]} c="var(--accent-blue)" />}
+            {recO > 0.001 && (
+              <g opacity={recO}>
+                <Device type="server" x={recPos[0]} y={recPos[1]} s={P ? 0.5 : 0.6} t={t} reduced={A.reduced} />
+              </g>
+            )}
+            {r1O > 0.001 && (
+              <g opacity={r1O}>
+                {learnP > 0.001 && <Arrow x1={recPos[0] + (P ? 16 : 20)} y1={recPos[1]} x2={r1Pos[0] - (P ? 18 : 24)} y2={r1Pos[1]} p={learnP} c="var(--accent-blue)" />}
+                <Device type="router" x={r1Pos[0]} y={r1Pos[1]} s={P ? 0.5 : 0.62} />
+                <Txt x={r1Pos[0] + (P ? 0 : 34)} y={r1Pos[1] + (P ? 33 : 7)} s={19} w={800} anchor={P ? 'middle' : 'start'} o={1 - shrink}>R1</Txt>
+                <CPill x={r1Pos[0] + (P ? 44 : 84)} y={r1Pos[1] - (P ? 14 : 8)} text="+1" s={19} c="var(--warning)" o={plusO} w={44} />
+              </g>
+            )}
+          </g>
+          {lblO > 0.001 && (
+            <g opacity={lblO}>
+              {v.strata.map((l, i) => <Txt key={l} x={Py.lblX} y={band(i) + 7} s={P ? 19 : 21} w={800} anchor="start" o={tierO[i]}>{l}</Txt>)}
+              <Txt x={Py.lblX + (P ? 0 : 28)} y={band(1) + 31} s={19} w={700} anchor="start" fill="var(--purple-text)" o={recO}>{`Records: ${v.lab.records}`}</Txt>
+              <Txt x={Py.lblX} y={band(3) + 7} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={tierO[3]}>3 · and so on down</Txt>
+              <CPill x={P ? 270 : 860} y={P ? 500 : 150} text={v.lab.text} c="var(--purple-text)" fill={tint('var(--accent-purple)', 14)} o={labO} />
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* b2: three reasons */}
+      {slotO > 0.001 && cards.map((cd, i) => {
+        const [x, y, w, h] = i === 2 ? card3 : cd
+        const o = slotO * (i < 2 ? c12O : 1)
+        if (o <= 0.001) return null
+        const filled = titleO[i] > 0.5
+        return (
+          <g key={i} opacity={o} data-obj={`reason ${i + 1}`}>
+            <rect x={x} y={y} width={w} height={h} rx="14" fill={filled ? 'var(--surface)' : 'none'} stroke={filled ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth={filled ? 2.5 : 2} strokeDasharray={filled ? undefined : '7 6'} />
+            <Txt x={x + 18} y={y + 32} s={P ? 22 : 22} w={900} anchor="start" o={titleO[i]}>{v.reasons[i]}</Txt>
+            {i === 0 && stripsO > 0.001 && v.logs.map((lg, k) => {
+              const off = (P ? [-40, 30, -16] : [-22, 18, -10])[k]
+              const scramble = (P ? [40, -36, 24] : [18, -22, 12])[k]
+              const dx = (1 - align) * off + scr * scramble
+              const sy = y + (P ? 64 : 76) + k * (P ? 28 : 58)
+              const sx = x + (P ? 170 : 34), sw = P ? 220 : 150
+              return (
+                <g key={lg} opacity={stripsO}>
+                  {!P && <Txt x={sx} y={sy - 6} s={19} w={700} anchor="start" fill="var(--text-secondary)">{lg}</Txt>}
+                  {P && <Txt x={x + 18} y={sy + 13} s={19} w={700} anchor="start" fill="var(--text-secondary)">{lg}</Txt>}
+                  <rect x={sx + dx} y={sy} width={sw} height={P ? 18 : 20} rx="4" fill={scr > 0.5 ? tint('var(--warning)', 30) : tint('var(--accent-blue)', 24)} stroke={scr > 0.5 ? 'var(--warning)' : 'var(--text-secondary)'} strokeWidth="1.8" />
+                  <line x1={sx + dx + sw * 0.5} y1={sy} x2={sx + dx + sw * 0.5} y2={sy + (P ? 18 : 20)} stroke="var(--text-primary)" strokeWidth="3" />
+                </g>
+              )
+            })}
+            {i === 0 && align > 0.001 && <line x1={x + (P ? 280 : 109)} y1={y + (P ? 54 : 60)} x2={x + (P ? 260 : 110)} y2={y + (P ? 142 : 210)} stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="5 5" opacity={align * (1 - scr * 0.5)} />}
+            {i === 1 && (
+              <g>
+                <WinIcon x={x + (P ? 60 : 50)} y={y + (P ? 92 : 104)} o={winO} />
+                <Txt x={x + (P ? 90 : 18)} y={y + (P ? 99 : 160)} s={19} w={700} anchor="start" o={winO}>work-account login</Txt>
+                <CPill x={x + (P ? 400 : w / 2)} y={y + (P ? 99 : 220)} text={v.skew} s={22} c="var(--warning)" o={fiveO} />
+              </g>
+            )}
+            {i === 2 && <Qmark x={x + w - 40} y={y + (P ? 40 : 30)} s={0.7 * puzO} o={puzO * (1 - A.p('dates', 0.3))} />}
+            {i === 2 && certFill > 0.001 && (
+              <g opacity={certFill}>
+                <Txt x={x + 18} y={y + (P ? 76 : 80)} s={P ? 20 : 21} w={800} anchor="start">{pz.cert[0]}</Txt>
+                <Txt x={x + 18} y={y + (P ? 112 : 120)} s={P ? 20 : 21} w={800} anchor="start">{pz.cert[1].replace(' ≠', '')}</Txt>
+                <Txt x={x + w - 34} y={y + (P ? 100 : 106)} s={36} w={900} fill="var(--warning)" o={neqO}>≠</Txt>
+              </g>
+            )}
+          </g>
+        )
+      })}
+      {notValidO > 0.001 && <CPill x={P ? 500 : 730} y={P ? 534 : 432} anchor={P ? 'end' : 'middle'} text={pz.notValid} c="var(--error)" tc="var(--error-text)" fill={tint('var(--error)', 16)} o={notValidO} />}
+
+      {/* b3–b4: the laptop */}
+      {lapO > 0.001 && (
+        <Laptop x={Lp.x} y={Lp.y} w={Lp.w} h={Lp.h} o={lapO}>
+          {warnO > 0.001 && (
+            <g opacity={warnO}>
+              <rect x={Lp.x + 8} y={Lp.y + 8} width={Lp.w - 16} height={Lp.h - 16} rx="6" fill={tint('var(--error)', 22)} stroke="var(--error)" strokeWidth="2" />
+              <Txt x={Lp.x + Lp.w / 2} y={Lp.y + Lp.h / 2 + (P ? -2 : 0)} s={P ? 19 : 21} w={800} fill="var(--error-text)">Your connection</Txt>
+              <Txt x={Lp.x + Lp.w / 2} y={Lp.y + Lp.h / 2 + (P ? 22 : 26)} s={P ? 19 : 21} w={800} fill="var(--error-text)">is not private</Txt>
+            </g>
+          )}
+          {okPage > 0.001 && (
+            <g opacity={okPage}>
+              <AddrBar x={Lp.x + 16} y={Lp.y + Lp.h / 2 + 10} w={Lp.w - 32} text="booking…" lock={1} />
+              <Check x={Lp.x + Lp.w - 22} y={Lp.y + Lp.h - 26} s={0.75} />
+              <Burst x={Lp.x + 38} y={Lp.y + Lp.h / 2 + 8} s={A.since('works')} r={24} reduced={A.reduced} />
+            </g>
+          )}
+          <Wrench x={Lp.x - 6} y={Lp.y + 4} o={wrenchO} />
+          <Battery x={Lp.x + 30} y={Lp.y + Lp.h + 30} o={battO} />
+          {janO > 0.001 && <CPill x={Lp.x + Lp.w - 10} y={Lp.y + 30} text={clockTxt} anchor="end" c={syncO > 0.5 ? 'var(--accent-blue)' : 'var(--warning)'} o={janO} />}
+          {syncO > 0.001 && <Check x={Lp.x + Lp.w + 14} y={Lp.y + 24} s={0.7} o={syncO} />}
+        </Laptop>
+      )}
+      {pz.chips.map((c, i) => {
+        const o = chipO[i]
+        if (o <= 0.001) return null
+        const pos = P ? [[98, Lp.chips], [264, Lp.chips], [420, Lp.chips]][i] : [[620, 300], [620, 352], [620, 404]][i]
+        return <CPill key={c} x={pos[0]} y={pos[1]} text={c} o={o} anchor={desk ? 'start' : 'middle'} />
+      })}
+      {spottedO > 0.001 && (
+        <g>
+          <CPill x={P ? 270 : 730} y={P ? 140 : 148} text={pz.spotted} o={spottedO} />
+          <CPill x={P ? 270 : 730} y={P ? 196 : 204} text={pz.share} o={shareO} c="var(--accent-blue)" />
+          <Check x={P ? 270 + pw(pz.share) / 2 + 22 : 730 + pw(pz.share) / 2 + 22} y={P ? 190 : 198} s={0.75} o={tsO} />
+        </g>
+      )}
+    </g>
+  )
+}
+
+registerAnims({ 'file-movers': FileMovers, 'web-mail': WebMail, 'dora-ladder': DoraLadder, 'ntp-time': NtpTime })

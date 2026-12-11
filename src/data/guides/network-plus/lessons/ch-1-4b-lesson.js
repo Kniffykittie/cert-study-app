@@ -370,7 +370,8 @@ const LESSON_1_4B = {
         kind: 'anim',
         name: 'ldap-sql',
         directory: { label: 'Active Directory', doors: [{ id: 'ldap', port: 389, tr: 'TCP', name: 'LDAP' }, { id: 'ldaps', port: 636, tr: 'TCP', name: 'LDAPS' }] },
-        groups: ['group', 'printer'],
+        // group chips pop on «group» (the first two) and the printer chip on «printer»
+        groups: ['Nurses', 'Front desk', 'Printer'],
         questions: ['exists?', 'password?', 'member of Nurses?'],
         pattern: { title: 'plain → protected', rows: ['HTTP 80 → HTTPS 443', 'LDAP 389 → LDAPS 636'] },
         app: { name: 'Practice-management app', chip: 'groups?', reply: 'valid · Nurses', pill: 'Apps: LDAPS 636, never LDAP 389' },

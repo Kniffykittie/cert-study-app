@@ -214,7 +214,7 @@ function ProtoField({ A, P, scene }) {
 
   // ---------- table ----------
   const TB = P
-    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 330, compress), title: 30, row0: 70, pitch: 56, num: 110, name: 186, ports: 500 }
+    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 330, compress), title: 30, row0: 70, pitch: 56, num: 114, name: 202, ports: 500 }
     : { x: 60, w: 840, y: 296, h: 220, title: 30, row0: 60, pitch: 35, num: 150, name: 250, ports: 660 }
   const rowY = i => TB.y + TB.row0 + i * TB.pitch
   const table = (
@@ -626,7 +626,7 @@ function PingFail({ A, P, scene }) {
   const slotX = bar.x + bar.w[0], icX = bar.x + bar.w[0] + bar.w[1]
   const land = [icX + bar.w[2] / 2, bar.y + bar.h / 2]
   const fly = A.p('ip', 0.9, 0.2, easeInOut)
-  const icXY = [mix(chipHome[0], land[0], fly), mix(chipHome[1], land[1], fly)]
+  const icXY = P ? along([chipHome, [250, 160], land], fly) : [mix(chipHome[0], land[0], fly), mix(chipHome[1], land[1], fly)]
   const rep = A.p('reports', 0.4)
   const icmpChip = A.p('icmp', 0.4) * b0O > 0.001 && (
     <g opacity={A.p('icmp', 0.4) * b0O} transform={`translate(${icXY[0]} ${icXY[1]})`} data-obj="icmp chip">
@@ -970,7 +970,7 @@ function RemoteDoors({ A, P, scene }) {
         park: [430, 245], term: { x: 30, y: 110, w: 250, h: 110 }, thumb: { x: 40, y: 120, w: 220, h: 112 } }
   const DG = doorGeo(P, { y_top: G.top, x0: G.bx[0], x1: G.bx[1] })
   const d1 = DG.door(0), d2 = DG.door(1)
-  const toSw = P ? [[80, 576], [80, 430], [G.sw[0], 430]] : [[150, 300], G.sw]
+  const toSw = P ? [[80, 466], [80, 430], [G.sw[0], 430]] : [[150, 300], G.sw]
   const tubePts = P ? [[80, 576], [80, 430], [DG.x0, 430]] : [[150, 300], [650, 300], [650, d2.cy], [DG.x0, d2.cy]]
   const linkPts = P ? [[80, 576], [80, 430], [DG.x0, 430]] : [[150, 300], [DG.x0, 300]]
   const linkRec = P ? [[80, 576], [80, d1.cy], [DG.x0, d1.cy]] : [[150, 300], [DG.x0, 300]]

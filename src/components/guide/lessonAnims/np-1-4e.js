@@ -847,4 +847,728 @@ function GreWrap({ A, P, scene }) {
   )
 }
 
-registerAnims({ 'sip-rtp': SipRtp, 'gre-wrap': GreWrap })
+// ====================================================================================================================
+// ipsec — `ipsec-parts`
+// ====================================================================================================================
+// a horizontal mini packet: blocks [{ label, w, kind: 'hdr'|'data'|'enc', amber, hi, o, p (enter from above, NEW) }]
+function miniGeo(x, blocks) {
+  let at = x
+  return blocks.map(b => { const r = [at, at + b.w]; at += b.w; return r })
+}
+function MiniBar({ x, y, h = 44, blocks, o = 1, t = 0, reduced, fs = 19 }) {
+  if (o <= 0.001) return null
+  const G = miniGeo(x, blocks)
+  return (
+    <g opacity={o} data-obj="packet">
+      {blocks.map((b, i) => {
+        const bo = (b.o ?? 1) * clamp(b.p ?? 1)
+        if (bo <= 0.001) return null
+        const [x0, x1] = G[i]
+        const dy = -(1 - clamp(b.p ?? 1)) * 24
+        const enc = b.kind === 'enc'
+        const fill = b.amber ? tint('var(--warning)', 30) : b.kind === 'hdr' ? tint('var(--text-secondary)', 16) : 'var(--surface)'
+        const stroke = b.amber ? 'var(--warning)' : b.kind === 'data' ? 'var(--text-secondary)' : 'var(--text-primary)'
+        const label = enc && (b.scr ?? 1) > 0.5 ? scrambleTxt(b.label, t, reduced) : b.label
+        return (
+          <g key={i} opacity={bo} transform={dy ? `translate(0 ${dy})` : undefined}>
+            {(b.hi || 0) > 0.001 && <rect x={x0 - 3} y={y - 5} width={x1 - x0 + 6} height={h + 10} rx="10" fill="var(--warning)" opacity={0.35 * b.hi} />}
+            <rect x={x0 + 2} y={y} width={x1 - x0 - 4} height={h} rx="7" fill={fill} stroke={stroke} strokeWidth="2.5" strokeDasharray={enc ? '7 5' : undefined} />
+            <Txt x={(x0 + x1) / 2} y={y + h / 2 + fs * 0.36} s={fs} w={800} mono={enc && (b.scr ?? 1) > 0.5}>{label}</Txt>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+const SCR2 = '#%&*@$?!+=~^'
+function scrambleTxt(text, t, reduced) {
+  const k = reduced ? 2 : Math.floor(t * 8)
+  return String(text).split('').map((ch, i) => (ch === ' ' ? ' ' : SCR2[(i * 5 + k * 3 + ch.charCodeAt(0)) % SCR2.length])).join('')
+}
+// the integrity "seal": a bracket over part of a packet; broken 0..1 snaps it in two (red: a real failure)
+function Seal({ x0, x1, y, o = 1, broken = 0, glowL = 0 }) {
+  if (o <= 0.001) return null
+  const c = broken > 0.001 ? 'var(--error)' : 'var(--text-primary)'
+  const mid = (x0 + x1) / 2
+  const a = broken * 22
+  return (
+    <g opacity={o} fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {glowL > 0.001 && <rect x={x0 - 10} y={y - 10} width="40" height="22" rx="10" fill="var(--warning)" stroke="none" opacity={0.45 * glowL} />}
+      <path d={`M ${x0} ${y + 10} L ${x0} ${y} L ${mid - 3 * broken} ${y}`} transform={`rotate(${-a} ${x0} ${y})`} />
+      <path d={`M ${mid + 3 * broken} ${y} L ${x1} ${y} L ${x1} ${y + 10}`} transform={`rotate(${a} ${x1} ${y})`} />
+    </g>
+  )
+}
+// an ID badge (a card with a head), for "they prove who they are"
+function IdBadge({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`} fill="none" stroke="var(--text-primary)" strokeWidth="2.2">
+      <rect x="-15" y="-11" width="30" height="22" rx="4" fill="var(--surface)" />
+      <circle cx="-6" cy="-2" r="4" />
+      <path d="M -12 8 Q -6 2 0 8 M 4 -4 L 11 -4 M 4 2 L 11 2" />
+    </g>
+  )
+}
+function CertIcon({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`} fill="none" stroke="var(--text-primary)" strokeWidth="2.2">
+      <rect x="-13" y="-12" width="26" height="20" rx="3" fill="var(--surface)" />
+      <path d="M -8 -6 L 8 -6 M -8 -1 L 4 -1" />
+      <circle cx="6" cy="6" r="5" fill="var(--surface)" />
+      <path d="M 3 10 L 2 16 L 6 13 L 10 16 L 9 10" />
+    </g>
+  )
+}
+function ProgressRing({ x, y, p, o = 1 }) {
+  if (o <= 0.001) return null
+  const r = 14, C = 2 * Math.PI * r
+  return (
+    <g opacity={o}>
+      <circle cx={x} cy={y} r={r} fill="none" stroke="var(--border)" strokeWidth="5" />
+      <circle cx={x} cy={y} r={r} fill="none" stroke="var(--text-primary)" strokeWidth="5" strokeDasharray={`${C * p} ${C}`} transform={`rotate(-90 ${x} ${y})`} strokeLinecap="round" />
+    </g>
+  )
+}
+
+const IPS = {
+  D: {
+    tk: { x: 40, y: 468, w: 150 },
+    r1: [145, 292], fw: [330, 300], net: [555, 300], gw: [810, 302],
+    cards: { y: 40, h: 122, xs: [60, 345, 630], w: 270, union: [330, 64, 300, 74] },
+    lab: [555, 232], term: [50, 199],
+    hs: { y: [286, 314], x: [178, 784], tags: [[145, 412], [810, 412]] },
+    badges: [[214, 258], [852, 258]], certs: [[246, 258], [884, 258]], keysMeet: [555, 194],
+    noPorts: [430, 342],
+    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], ws: [60, 60, 160], seal: [520, 422] },
+    esp: { x: 590, y: 424, lab: [590, 410], note: [590, 496], ws: [60, 70, 160], lock: [902, 446] },
+    conf: [555, 194],
+    fold: [480, 56], much: [480, 100], ring: [906, 56], ringTxt: [884, 62],
+    fr: [{ x: 40, y: 116, w: 880, h: 148 }, { x: 40, y: 292, w: 880, h: 148 }],
+    card: { x: 200, y: 92, w: 360, h: 158 }, RL: { x: 210, w: 340, numX: 236, txtX: 262, pitch: 30, rh: 27 }, rowsTop: 126,
+    espStop: [272, 300], xEsp: [272, 262], noPort: [290, 378], door: [262, 434], chain: [600, 440],
+    nat: { box: { x: 370, y: 176, w: 220, h: 234 }, lab: 204, pill: 246, hdr: 284, rows: [312, 338, 364, 390], laneY: 268, dock: 326, exit: 620, dropY: 360, pcs: [[150, 186], [230, 186], [310, 186]], intg: [228, 196], sealY: 258, noPort: [226, 344], trav: [480, 452], step: [480, 104], ff7: [480, 144] },
+    noNat: [430, 342],
+  },
+  P: {
+    tk: { x: 330, y: 30, w: 186 },
+    slots: {
+      clinic: { box: [24, 520, 152, 136], title: [100, 543], solo: [100, 578], soloLabel: [100, 618], r1: [100, 578], sw: [100, 600], pc: [100, 620], r1s: 0.5, sws: 0.4, pcs: 0.55, pcLabel: [100, 640], r1Label: [124, 536, 'start'], swLabel: null },
+      fw: [100, 470],
+      net: [100, 362], netS: 0.7, netLabel: [100, 408],
+      cloud: { box: [24, 190, 152, 120], tag: [100, 210], srv: [100, 232], srvS: 0.5, name: [100, 274], addr: [100, 298] },
+      links: [[[100, 250], [100, 340]], [[100, 386], [100, 444]], [[100, 496], [100, 520]]],
+      inner: [],
+    },
+    r1: [100, 578], fw: [100, 470], net: [100, 362], gw: [100, 232], gwLab: [128, 228], gwAddr: [128, 252],
+    band: { x: 24, y: 30, w: 292, h: 116 },
+    lab: [196, 186], term: [190, 600],
+    hs: { x: [184, 204], y: [566, 248], tags: [[216, 266], [216, 556]] },
+    badges: [[352, 266], [352, 556]], certs: [[390, 266], [390, 556]], keysMeet: [380, 412],
+    noPorts: [196, 330],
+    ah: { x: 210, y: 462, lab: [210, 452], note: [210, 528], ws: [44, 48, 140], seal: [462, 466] },
+    esp: { x: 210, y: 566, lab: [210, 556], ws: [44, 52, 140], lock: [462, 585] },
+    fold: [24, 52], much: [270, 196], ring: [496, 104], ringTxt: [474, 110],
+    tabs: [[30, 238], [204, 238]], fr: { x: 24, y: 256, w: 492, h: 164 },
+    card: { x: 180, y: 420, w: 336, h: 164 }, RL: { x: 186, w: 324, numX: 210, txtX: 232, pitch: 32, rh: 28 }, rowsTop: 454,
+    espStop: [100, 508], xEsp: [148, 508], noPort: [190, 616], door: [334, 616], chain: [190, 616],
+    nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 566, pcs: [[70, 330], [70, 380], [70, 430]], tbl: { x: 400, hdr: 330, rows: [358, 384, 410, 440] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
+    noNat: [196, 330],
+  },
+}
+
+function IpsecParts({ A, P, scene }) {
+  const b = A.b, t = A.t
+  const V = scene?.visual || {}
+  const L = P ? IPS.P : IPS.D
+  const cards = V.cards || [
+    { title: 'IKE · Internet Key Exchange', port: 'UDP 500' },
+    { title: 'AH · Authentication Header', port: 'protocol 51' },
+    { title: 'ESP · Encapsulating Security Payload', port: 'protocol 50' },
+  ]
+  const R = V.rules || {}
+  const N = V.nat || {}
+  const lab10 = V.lab10 || { tag: 'Lab 10', uses: 'uses ESP ✓', terminal: 'crypto isakmp …' }
+
+  // ----- what is on stage when -----
+  let stripO = 1 - (P ? 1 : 0.8) * A.p('distinction', 0.5)
+  stripO += (1 - stripO) * A.p('halfway', 0.6)
+  stripO *= 1 - A.p('trickiest', 0.6)
+  stripO += (1 - stripO) * A.p('nat9', 0.6)
+  const cardsO = 1 - A.p('distinction', 0.5)
+  const framesO = A.p('distinction', 0.5) * (1 - A.p('halfway', 0.6))
+  const natO = A.p('trickiest', 0.6) * (1 - A.p('nat9', 0.6))
+  const policyO = A.p('policy', 0.5) * (1 - A.p('trickiest', 0.6) * (1 - A.p('nat9', 0.6)))
+  const foldO = A.p('distinction', 0.5)
+
+  // ----- ticket two -----
+  const shot = closeShot(A, P, { chip: L.tk, inKey: 'closed', outKey: 'reasoned', outDelay: 0.3, num: V.ticket?.number ?? 2, lines: [V.ticket?.title || 'VPN up, nothing passes'] })
+  const tkNode = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4)} o={shot.chipO} done={shot.done} />
+
+  // path points on the strip, R1 → CloudGW
+  const path = [L.r1, L.fw, L.net, L.gw]
+
+  // ----- the EdgeStrip with its labels -----
+  const strip = () => {
+    if (stripO <= 0.001) return null
+    return (
+      <g opacity={stripO}>
+        {P
+          ? <EdgeStrip P t={t} reduced={A.reduced} slots={L.slots} clinicKind="router" cloudKind="router" names={{ r1: 'R1 · 203.0.113.1', srv: '', addr: '' }} />
+          : <EdgeStrip P={false} t={t} reduced={A.reduced} clinicKind="router" cloudKind="router" lbl={{ fw: 1 - A.p('policy', 0.4) * (1 - A.p('trickiest', 0.4)) }} names={{ r1: V.strip?.r1 || 'R1 · 203.0.113.1' }} />}
+        {P && (
+          <g>
+            <T x={L.gwLab[0]} y={L.gwLab[1]} w={800} anchor="start">CloudGW</T>
+            <T x={L.gwAddr[0]} y={L.gwAddr[1]} w={600} mono anchor="start">203.0.113.6</T>
+          </g>
+        )}
+        {!P && policyO > 0.001 && <line x1={L.fw[0]} y1={L.card.y + L.card.h} x2={L.fw[0]} y2={L.fw[1] - 28} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="4 4" opacity={policyO} />}
+        {P && policyO > 0.001 && <line x1={L.card.x} y1={L.fw[1]} x2={L.fw[0] + 36} y2={L.fw[1]} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="4 4" opacity={policyO} />}
+      </g>
+    )
+  }
+
+  // ----- b0–b3: the three piece cards -----
+  const cardBody = (i, x, y, w, h, o) => {
+    const keys = [['ike', 'five'], ['ah', 'fiftyone'], ['esp', 'p50']][i]
+    const tO = A.p(keys[0], 0.4), pO = A.p(keys[1], 0.4)
+    const [acr, name] = cards[i].title.split(' · ')
+    const nameLines = (P ? w - 32 : w - 32) < String(name).length * 19 * 0.56 ? [name.split(' ').slice(0, 2).join(' '), name.split(' ').slice(2).join(' ')] : [name]
+    const slotGlow = pulse(A, 'names', 1.4)
+    return (
+      <g opacity={o}>
+        <rect x={x} y={y} width={w} height={h} rx="12" fill="var(--surface)" stroke={tO > 0.5 ? 'var(--text-primary)' : 'var(--border)'} strokeWidth="2" />
+        <circle cx={x + 24} cy={y + 28} r="14" fill="none" stroke="var(--text-secondary)" strokeWidth="2" />
+        <T x={x + 24} y={y + 35} w={900} fill="var(--text-secondary)">{i + 1}</T>
+        {tO < 0.999 && <rect x={x + 48} y={y + 12} width={Math.min(120, w - 60)} height="32" rx="7" fill={slotGlow > 0.001 ? 'var(--warning)' : 'none'} fillOpacity={0.3 * slotGlow} stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="5 4" opacity={1 - tO} />}
+        <g opacity={tO}>
+          <Txt x={x + 48} y={y + 37} s={24} w={900} anchor="start">{acr}</Txt>
+          {nameLines.map((l, k) => <T key={k} x={x + 16} y={y + 64 + k * 22} w={700} anchor="start">{l}</T>)}
+        </g>
+        <TagPill x={x + 14} y={y + h - 20} text={cards[i].port} o={pO} />
+      </g>
+    )
+  }
+  const pieceCards = () => {
+    if (cardsO <= 0.001) return null
+    const split = A.p('three', 0.7, 0, easeInOut)
+    const joinO = A.p('together', 0.4) * (1 - (P ? A.p('ike', 0.4) : 0))
+    if (!P) {
+      const C = L.cards
+      const [ux, uy, uw, uh] = C.union
+      const boxO = 1 - split
+      return (
+        <g opacity={cardsO}>
+          {boxO > 0.001 && (
+            <g opacity={boxO}>
+              <rect x={ux} y={uy} width={uw} height={uh} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+              <Txt x={ux + uw / 2} y={uy + uh / 2 + 9} s={26} w={900}>IPsec</Txt>
+              {!A.reduced && <Burst x={ux + uw / 2} y={uy + uh / 2} s={A.since('protocol')} r={40} />}
+            </g>
+          )}
+          {split > 0.001 && C.xs.map((cx, i) => {
+            const x = mix(ux + (uw - C.w * 0.4) / 2, cx, split), w = mix(C.w * 0.4, C.w, split)
+            return <g key={i}>{cardBody(i, x, C.y, w, C.h, split)}</g>
+          })}
+          {joinO > 0.001 && [0, 1].map(i => <line key={i} x1={C.xs[i] + C.w + 2} y1={C.y + C.h / 2} x2={C.xs[i + 1] - 2} y2={C.y + C.h / 2} stroke="var(--text-primary)" strokeWidth="3" opacity={joinO} />)}
+        </g>
+      )
+    }
+    // phone: one card at a time in the band (three numbered slots in b0)
+    const B = L.band
+    const sw = (B.w - 16) / 3
+    const which = A.on('esp') ? 2 : A.on('ah') ? 1 : A.on('ike') ? 0 : -1
+    const sumO = A.p('ah3', 0.4)
+    return (
+      <g opacity={cardsO}>
+        {1 - split > 0.001 && (
+          <g opacity={1 - split}>
+            <rect x={B.x + 40} y={B.y + 20} width={B.w - 80} height="70" rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+            <Txt x={B.x + B.w / 2} y={B.y + 64} s={24} w={900}>IPsec</Txt>
+          </g>
+        )}
+        {split > 0.001 && which < 0 && [0, 1, 2].map(i => (
+          <g key={i} opacity={split}>
+            <rect x={B.x + i * (sw + 8)} y={B.y + 10} width={sw} height={B.h - 20} rx="12" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+            <circle cx={B.x + i * (sw + 8) + sw / 2} cy={B.y + B.h / 2} r="16" fill={pulse(A, 'names', 1.4) > 0.001 ? 'var(--warning)' : 'none'} fillOpacity={0.3 * pulse(A, 'names', 1.4)} stroke="var(--text-secondary)" strokeWidth="2" />
+            <T x={B.x + i * (sw + 8) + sw / 2} y={B.y + B.h / 2 + 7} w={900} fill="var(--text-secondary)">{i + 1}</T>
+          </g>
+        ))}
+        {joinO > 0.001 && which < 0 && [0, 1].map(i => <line key={`j${i}`} x1={B.x + (i + 1) * sw + i * 8 + 1} y1={B.y + B.h / 2} x2={B.x + (i + 1) * (sw + 8) - 1} y2={B.y + B.h / 2} stroke="var(--text-primary)" strokeWidth="3" opacity={joinO} />)}
+        {which >= 0 && sumO < 0.999 && (
+          <g opacity={1 - sumO}>
+            {cardBody(which, B.x, B.y, B.w, B.h, A.p(['ike', 'ah', 'esp'][which], 0.4))}
+          </g>
+        )}
+        {sumO > 0.001 && (
+          <g>
+            <T x={B.x + 4} y={B.y + 26} w={800} anchor="start" o={sumO}>{V.summary?.[0] || 'AH: authenticates'}</T>
+            <T x={B.x + 4} y={B.y + 58} w={800} anchor="start" o={A.p('esp3', 0.4)}>{V.summary?.[1] || 'ESP: authenticates + encrypts'}</T>
+            <TagPill x={B.x} y={B.y + 92} text={V.pill || 'Confidentiality → ESP'} o={A.p('confidentiality', 0.4)} />
+          </g>
+        )}
+      </g>
+    )
+  }
+
+  // ----- b0–b3 overlays on the strip -----
+  const early = () => {
+    const o = cardsO * stripO
+    if (o <= 0.001) return null
+    const hsO = A.p('handshake', 0.3) * (1 - A.p('#2', 0.4))
+    const hsP = A.p('handshake', 0.8, 0, easeInOut)
+    const agreeP = A.p('agree', 0.9, 0, easeInOut)
+    const keysO = A.p('agree', 0.3) * (1 - A.p('#2', 0.4))
+    const labTxt = A.on('ten3') ? `${lab10.tag} · ${typed(lab10.uses, A.p('ten3', 0.6))}` : lab10.tag
+    // b2: a stream of data packets along the strip
+    const dataO = A.p('data', 0.4)
+    const H = L.hs
+    return (
+      <g opacity={o}>
+        {/* Lab 10 and the commands */}
+        {P
+          ? <TagPill x={L.lab[0]} y={L.lab[1]} text={labTxt} w={pillW(`${lab10.tag} · ${lab10.uses}`)} o={A.p('ten', 0.4)} />
+          : <TagPill x={L.lab[0] - pillW(`${lab10.tag} · ${lab10.uses}`) / 2} y={L.lab[1]} text={labTxt} w={pillW(`${lab10.tag} · ${lab10.uses}`)} o={A.p('ten', 0.4)} />}
+        {A.p('commands', 0.4) * (1 - A.p('#2', 0.4)) > 0.001 && (
+          <g opacity={A.p('commands', 0.4) * (1 - A.p('#2', 0.4))}>
+            <rect x={L.term[0]} y={L.term[1] - 20} width={lab10.terminal.length * 19 * MONO_W + 22} height="30" rx="6" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <Txt x={L.term[0] + 11} y={L.term[1] + 1} s={19} w={700} mono anchor="start">{lab10.terminal}</Txt>
+          </g>
+        )}
+        {/* b1: the IKE handshake on UDP 500 */}
+        {hsO > 0.001 && (
+          <g opacity={hsO}>
+            {P ? (
+              <g>
+                <Arrow x1={H.x[0]} y1={H.y[0]} x2={H.x[0]} y2={mix(H.y[0], H.y[1], hsP)} c="var(--text-primary)" w={3} />
+                <Arrow x1={H.x[1]} y1={H.y[1]} x2={H.x[1]} y2={mix(H.y[1], H.y[0], clamp(hsP * 1.4 - 0.4))} c="var(--text-primary)" w={3} />
+              </g>
+            ) : (
+              <g>
+                <Arrow x1={H.x[0]} y1={H.y[0]} x2={mix(H.x[0], H.x[1], hsP)} y2={H.y[0]} c="var(--text-primary)" w={3} />
+                <Arrow x1={H.x[1]} y1={H.y[1]} x2={mix(H.x[1], H.x[0], clamp(hsP * 1.4 - 0.4))} y2={H.y[1]} c="var(--text-primary)" w={3} />
+              </g>
+            )}
+            {H.tags.map(([x, y], k) => P
+              ? <TagPill key={k} x={x} y={y} text={cards[0].port} o={A.p('five', 0.4)} />
+              : <Pill key={k} x={x} y={y} text={cards[0].port} s={19} c="var(--text-primary)" o={A.p('five', 0.4)} />)}
+            {L.badges.map(([x, y], k) => (
+              <g key={`b${k}`}>
+                <IdBadge x={x} y={y} o={A.p('prove', 0.4)} />
+                <Check x={x + 14} y={y - 14} s={0.55} o={A.p('prove', 0.3, 0.4)} />
+              </g>
+            ))}
+            {L.certs.map(([x, y], k) => <CertIcon key={`c${k}`} x={x} y={y} o={A.p('certificates', 0.4)} />)}
+          </g>
+        )}
+        {keysO > 0.001 && L.badges.map(([x, y], k) => (
+          <KeyIcon key={`k${k}`} x={mix(x, L.keysMeet[0] + (k ? 14 : -14), agreeP)} y={mix(y, L.keysMeet[1] - (P ? 34 : 0), agreeP)} c="var(--text-primary)" o={keysO * (1 - A.p('agree', 0.3, 1.0))} />
+        ))}
+        {P
+          ? <TagPill x={L.keysMeet[0] - 84} y={L.keysMeet[1]} text="keys agreed ✓" o={A.p('agree', 0.4, 0.9) * (1 - A.p('#2', 0.4))} />
+          : <Pill x={L.keysMeet[0]} y={L.keysMeet[1]} text="keys agreed ✓" s={19} c="var(--text-primary)" o={A.p('agree', 0.4, 0.9) * (1 - A.p('#2', 0.4))} />}
+        {/* b2: data flows, protected by AH or ESP */}
+        {dataO > 0.001 && [0, 1, 2, 3].map(i => {
+          const q = A.reduced ? (i + 0.5) / 4 : ((t * 0.3 + i / 4) % 1)
+          const [x, y] = along(path, q)
+          return <rect key={`d${i}`} x={x - 11} y={y - 7} width="22" height="14" rx="3" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" opacity={dataO * clamp(Math.min(q, 1 - q) * 8)} />
+        })}
+        {P
+          ? <TagPill x={L.noPorts[0]} y={L.noPorts[1]} text={V.noPorts || 'no ports'} o={A.p('neither', 0.4)} />
+          : <Pill x={L.noPorts[0]} y={L.noPorts[1]} text={V.noPorts || 'no ports'} s={19} c="var(--text-primary)" o={A.p('neither', 0.4)} />}
+        {sample('ah')}
+        {sample('esp')}
+        {!P && <Pill x={L.conf[0]} y={L.conf[1]} text={V.pill || 'Confidentiality → ESP'} s={19} c="var(--text-primary)" o={A.p('confidentiality', 0.4, 0, backOut)} />}
+      </g>
+    )
+  }
+  // the two sample packets (b2–b3)
+  function sample(kind) {
+    const S = L[kind]
+    const o = A.p(kind, 0.4)
+    if (o <= 0.001) return null
+    const isAh = kind === 'ah'
+    const rd = A.p('read', 0.4)
+    const enc = A.p('encrypts', 0.3)
+    const blocks = [
+      { label: 'IP', w: S.ws[0], kind: 'hdr' },
+      { label: isAh ? 'AH' : 'ESP', w: S.ws[1], kind: 'hdr' },
+      isAh ? { label: 'booking data', w: S.ws[2], kind: 'data', amber: rd > 0.5, hi: rd * 0.6 } : { label: 'booking data', w: S.ws[2], kind: enc > 0.5 ? 'enc' : 'data' },
+    ]
+    const endX = S.x + S.ws.reduce((a, w) => a + w, 0)
+    return (
+      <g opacity={o}>
+        <T x={S.lab[0]} y={S.lab[1]} w={800} anchor="start" fill="var(--text-secondary)">{isAh ? 'AH packet' : 'ESP packet'}</T>
+        <MiniBar x={S.x} y={S.y} h={P ? 38 : 44} blocks={blocks} t={t} reduced={A.reduced} />
+        {isAh && <Check x={endX + 18} y={S.y + (P ? 19 : 22)} s={0.8} o={A.p('changed', 0.4, 0, backOut)} />}
+        {isAh && <Txt x={endX + 18} y={S.y - 4} s={19} w={800} o={A.p('changed', 0.4)}>seal</Txt>}
+        {!isAh && <LockBadge x={endX + 18} y={S.y + (P ? 19 : 22)} o={enc} />}
+        {isAh && S.note && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" fill={P || A.p('ah3', 0.4) < 0.5 ? 'var(--warning)' : undefined} o={rd * (P ? 1 : 1 - A.p('ah3', 0.3))}>anyone can still read it</T>}
+        {!P && isAh && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" o={A.p('ah3', 0.4)}>{V.summary?.[0] || 'AH: authenticates'}</T>}
+        {!P && !isAh && <T x={S.note[0]} y={S.note[1]} w={800} anchor="start" o={A.p('esp3', 0.4)}>{V.summary?.[1] || 'ESP: authenticates + encrypts'}</T>}
+      </g>
+    )
+  }
+
+  // ----- b4: tunnel mode vs transport mode -----
+  const modes = () => {
+    if (framesO <= 0.001) return null
+    const M = V.modes || {}
+    const whole = A.p('whole', 0.5), outer = A.p('outer', 0.5, 0, backOut)
+    const s2s = A.p('sitetosite', 0.5)
+    const tp2 = A.p('tp2', 0.5), pay = A.p('payload', 0.5), stays = A.p('stays', 0.4), hosts = A.p('hosts', 0.5)
+    const h = P ? 40 : 44
+    // one frame's body: a packet + the devices that use that mode
+    const body = (mode, x, y, devX, devY, labY) => {
+      const tunnel = mode === 'tunnel'
+      const ws = P ? [44, 44, 52, 60] : [80, 80, 80, 118]
+      const ipX = x, boxX = x + ws[0] + 6
+      const innerW = tunnel ? ws[1] + ws[2] + ws[3] : ws[2] + ws[3]
+      const boxW = innerW + 16
+      const inner = tunnel ? [['IP', ws[1], 'hdr'], ['TCP', ws[2], 'hdr'], ['data', ws[3], 'data']] : [['TCP', ws[2], 'hdr'], ['data', ws[3], 'data']]
+      const inO = tunnel ? whole : pay
+      const boxO = tunnel ? whole : tp2
+      const ipO = tunnel ? outer : tp2
+      const devO = tunnel ? s2s : hosts
+      const ds = P ? [0.38, 0.3] : [0.45, 0.32]
+      return (
+        <g>
+          {ipO > 0.001 && (
+            <g opacity={clamp(ipO)} transform={tunnel ? `translate(0 ${(1 - clamp(ipO)) * -20})` : undefined}>
+              {(!tunnel && stays > 0.001) && <rect x={ipX - 5} y={y - 5} width={ws[0] + 10} height={h + 10} rx="10" fill="var(--warning)" opacity={0.3 * stays} />}
+              <rect x={ipX} y={y} width={ws[0]} height={h} rx="7" fill={tint('var(--text-secondary)', 16)} stroke="var(--text-primary)" strokeWidth="2.5" />
+              <T x={ipX + ws[0] / 2} y={y + h / 2 + 7} w={800}>{tunnel ? (M.tunnel?.outer || 'IP') : (M.transport?.stays || 'IP')}</T>
+              {tunnel && <Pill x={ipX + ws[0] / 2} y={y - 14} text="NEW" s={19} c="var(--text-primary)" />}
+            </g>
+          )}
+          {boxO > 0.001 && (
+            <g opacity={boxO}>
+              <rect x={boxX} y={y - 6} width={boxW} height={h + 12} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="8 6" />
+              <Pill x={boxX + boxW - 30} y={y - 4} text="ESP" s={19} c="var(--text-primary)" />
+              <MiniBar x={boxX + 8} y={y} h={h} blocks={inner.map(([label, w, kind]) => ({ label, w, kind }))} o={inO} />
+            </g>
+          )}
+          {!tunnel && stays > 0.001 && <Pill x={ipX + ws[0] / 2 + (P ? 50 : 40)} y={y + h + (P ? 30 : 34)} text="stays in place" s={19} c="var(--text-primary)" o={stays} />}
+          {devO > 0.001 && (
+            <g opacity={devO}>
+              <line x1={devX[0]} y1={devY} x2={devX[1]} y2={devY} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray={tunnel ? '7 6' : undefined} />
+              {tunnel
+                ? devX.map((dx, k) => (
+                  <g key={k}>
+                    <line x1={dx} y1={devY} x2={dx} y2={devY + (P ? 46 : 48)} stroke="var(--text-secondary)" strokeWidth="2.5" />
+                    <Device type="router" x={dx} y={devY} s={ds[0]} />
+                    <Device type="pc" x={dx} y={devY + (P ? 46 : 48)} s={ds[1]} />
+                  </g>
+                ))
+                : devX.map((dx, k) => <Device key={k} type="pc" x={dx} y={devY} s={P ? 0.42 : 0.5} />)}
+              <T x={(devX[0] + devX[1]) / 2} y={labY} w={800}>{tunnel ? 'site-to-site' : 'two hosts'}</T>
+            </g>
+          )}
+        </g>
+      )
+    }
+    if (!P) {
+      const [f1, f2] = L.fr
+      return (
+        <g opacity={framesO}>
+          <Pill x={L.much[0]} y={L.much[1]} text={M.tag || 'how much?'} s={19} c="var(--text-primary)" o={A.p('much', 0.4)} />
+          {[f1, f2].map((f, k) => (
+            <g key={k}>
+              <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="14" fill="var(--surface)" fillOpacity="0.94" stroke="var(--border)" strokeWidth="2" />
+              <Txt x={f.x + 24} y={f.y + 36} s={22} w={900} anchor="start" o={A.p(k ? 'transport' : 'tunnel', 0.4)}>{k ? (M.transport?.title || 'Transport mode') : (M.tunnel?.title || 'Tunnel mode')}</Txt>
+            </g>
+          ))}
+          {body('tunnel', 250, f1.y + 58, [720, 870], f1.y + 64, f1.y + 140)}
+          {body('transport', 250, f2.y + 58, [720, 870], f2.y + 80, f2.y + 136)}
+        </g>
+      )
+    }
+    const F = L.fr
+    const showT = 1 - tp2
+    return (
+      <g opacity={framesO}>
+        <Pill x={L.much[0]} y={L.much[1]} text={M.tag || 'how much?'} s={19} c="var(--text-primary)" o={A.p('much', 0.4)} />
+        <TagPill x={L.tabs[0][0]} y={L.tabs[0][1]} text={M.tunnel?.title || 'Tunnel mode'} o={A.p('tunnel', 0.4) * (0.45 + 0.55 * showT)} fill={showT > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
+        <TagPill x={L.tabs[1][0]} y={L.tabs[1][1]} text={M.transport?.title || 'Transport mode'} o={A.p('transport', 0.4) * (0.45 + 0.55 * tp2)} fill={tp2 > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
+        <rect x={F.x} y={F.y} width={F.w} height={F.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+        <g opacity={showT}>{body('tunnel', 40, F.y + 44, [330, 470], F.y + 44, F.y + 146)}</g>
+        <g opacity={tp2}>{body('transport', 40, F.y + 44, [330, 470], F.y + 64, F.y + 130)}</g>
+      </g>
+    )
+  }
+
+  // ----- b5–b9: Dana's edge policy -----
+  const policy = () => {
+    if (policyO <= 0.001) return null
+    const C = L.card, RL = L.RL
+    const fixP = A.p('fix', 0.6, 0, easeInOut)
+    const miss = A.p('matches', 0.3) * (1 - A.p('fix', 0.3))
+    const denyM = A.p('deny', 0.3) * (1 - A.p('fix', 0.3))
+    const match15 = A.p('pr6', 0.3) * (1 - A.p('#7', 0.2))
+    const list = A.p('list', 0.4)
+    const used = A.p('used', 0.4) * (1 - A.p('r2', 0.4))
+    const rows = R.rows || [{ seq: '10', what: 'UDP 500' }, { seq: '20', what: 'UDP 4500' }, { seq: '*', action: 'Deny', what: 'everything else' }]
+    const fix = R.fix || { seq: '15', action: 'Allow', what: 'protocol 50 (ESP)' }
+    const fin = R.final || [['UDP 500 · IKE', 'r1'], ['UDP 4500 · NAT traversal', 'r2'], ['Protocol 50 · ESP', 'r3']]
+    const rowText = r => `${r.action || 'Allow'} · ${r.what}`
+    const y = idx => L.rowsTop + idx * RL.pitch
+    const row = (key, idx, r, dx = 0) => r.o > 0.001 && (
+      <g key={key} transform={dx ? `translate(${dx} 0)` : undefined}><RuleRows L={RL} top={y(idx)} rows={[r]} /></g>
+    )
+    const r10 = { n: rows[0].seq, t1: A.on('r1') ? fin[0][0] : rowText(rows[0]), o: A.p('r10', 0.4), st: miss > 0.5 ? 'miss' : undefined, nm: miss, tick: A.p('works', 0.3, 0.6) * (1 - A.p('#6', 0.3)), glow: Math.max(pulse(A, 'works', 1.4, 0.4), pulse(A, 'r1', 1.6)) }
+    const r20 = { n: rows[1].seq, t1: A.on('r2') ? fin[1][0] : rowText(rows[1]), o: A.p('fortyfive', 0.4) * (1 - 0.55 * used), st: miss > 0.5 ? 'miss' : undefined, nm: miss, glow: pulse(A, 'r2', 1.6) }
+    const r15 = { n: fix.seq, t1: A.on('r3') ? fin[2][0] : rowText(fix), o: A.p('fix', 0.4), st: match15 > 0.5 ? 'match' : undefined, glow: Math.max(pulse(A, 'pr6', 1.2), pulse(A, 'r3', 1.6)) }
+    const rS = { n: rows[2].seq, t1: rowText(rows[2]), o: A.p('explain', 0.4), st: denyM > 0.5 ? 'match' : undefined }
+    const starIdx = 2 + A.p('missing', 0.5, 0, easeInOut)
+    const r20Idx = 1 + fixP
+    const slotO = A.p('missing', 0.4) * (1 - A.p('fix', 0.3))
+    const slotPulse = pulse(A, 'missing', 1.6)
+    const tagW = pillW(R.rows?.[1]?.tag || 'later')
+    const unusedTxt = R.unused || 'unused'
+    const title = list > 0.5 ? (R.retitle || 'IPsec through a firewall') : (R.title || 'Dana\'s edge policy')
+    return (
+      <g opacity={policyO} data-obj="policy card">
+        <rect x={C.x} y={C.y} width={C.w} height={C.h} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+        <T x={C.x + 16} y={C.y + 23} w={800} anchor="start" fill="var(--text-secondary)" o={list > 0.5 ? list : 1 - list * 2}>{title}</T>
+        {slotO > 0.001 && (
+          <g opacity={slotO}>
+            {slotPulse > 0.001 && <rect x={RL.x - 5} y={y(2) - 5} width={RL.w + 10} height={RL.rh + 10} rx="10" fill="var(--warning)" opacity={0.35 * slotPulse} />}
+            <rect x={RL.x} y={y(2)} width={RL.w} height={RL.rh} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="6 5" />
+            <T x={RL.x + RL.w / 2} y={y(2) + 20} w={900}>?</T>
+          </g>
+        )}
+        {row('10', 0, r10)}
+        {row('20', r20Idx, r20)}
+        {row('15', 1, r15, -40 * (1 - A.p('fix', 0.5, 0, easeInOut)))}
+        {row('*', starIdx, rS)}
+        {/* row 20's notes: "later" (b5), "unused" and ≈ 0 (b9) */}
+        <TagPill x={RL.x + RL.w - 6 - tagW} y={y(r20Idx) + 19} text={R.rows?.[1]?.tag || 'later'} o={A.p('explain', 0.4) * (1 - A.p('matches', 0.3))} />
+        <TagPill x={RL.x + RL.w - 6 - pillW(unusedTxt)} y={y(r20Idx) + 19} text={unusedTxt} o={used} />
+        {P
+          ? <TagPill x={C.x + C.w - pillW('≈ 0 packets')} y={C.y + C.h + 26} text="≈ 0 packets" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />
+          : <TagPill x={RL.x + RL.w - 12 - pillW(unusedTxt) - pillW('≈ 0')} y={y(r20Idx) + 19} text="≈ 0" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />}
+      </g>
+    )
+  }
+
+  // ----- b5–b6: the handshake works, ESP stops at the firewall, the fix -----
+  const traffic = () => {
+    const o = stripO * (1 - A.p('trickiest', 0.4))
+    if (o <= 0.001 || b < 5) return null
+    const ikeO = A.p('works', 0.3) * (1 - A.p('works', 0.4, 2.2))
+    const ikeP = A.p('works', 2.0, 0, easeInOut)
+    const espIn = A.p('data5', 1.0, 0, easeInOut)
+    const stopO = A.p('data5', 0.3) * (1 - A.p('fix', 0.4))
+    const sp = L.espStop
+    const espPos = [mix(L.r1[0], sp[0], espIn), mix(L.r1[1], sp[1], espIn)]
+    const fault = A.p('deny', 0.3)
+    const flowO = A.p('pr6', 0.4, 0.3) * (1 - A.p('#7', 0.3))
+    const sh = shake(A.since('deny'), 5)
+    const chip = (x, y, text, oo, glow = 0, red = 0) => (
+      <g opacity={oo} transform={`translate(${sh * (red ? 1 : 0)} 0)`}>
+        {glow > 0.001 && <rect x={x - 34} y={y - 22} width="68" height="44" rx="12" fill="var(--warning)" opacity={0.35 * glow} />}
+        <rect x={x - 26} y={y - 14} width="52" height="28" rx="7" fill="var(--surface)" stroke={red > 0.5 ? 'var(--error)' : 'var(--text-primary)'} strokeWidth={red > 0.5 ? 3 : 2.5} />
+        <T x={x} y={y + 7} w={800}>{text}</T>
+      </g>
+    )
+    const doorO = A.p('number', 0.4) * (1 - A.p('fix', 0.4))
+    const portO = A.p('port', 0.4) * (1 - A.p('fix', 0.4))
+    return (
+      <g opacity={o}>
+        {ikeO > 0.001 && [0, 0.18].map((d, i) => {
+          const q = clamp(ikeP * 1.2 - d)
+          const [x, y] = along(path, q)
+          return <g key={i}>{chip(x, y, 'IKE', ikeO)}</g>
+        })}
+        {stopO > 0.001 && chip(espPos[0], espPos[1], 'ESP', stopO, Math.max(pulse(A, 'esp6', 1.4), 0.5 * A.p('esp6', 0.3) * (1 - fault)), fault)}
+        <XBadge x={L.xEsp[0]} y={L.xEsp[1]} s={0.8} o={fault * stopO} />
+        {P
+          ? <TagPill x={L.noPort[0]} y={L.noPort[1]} text="no port" o={portO} />
+          : <Pill x={L.noPort[0]} y={L.noPort[1]} text="no port" s={19} c="var(--text-primary)" o={portO} />}
+        {doorO > 0.001 && (
+          <g opacity={doorO}>
+            <DoorGlyph x={L.door[0]} y={L.door[1] - (P ? 6 : 0)} w={24} h={38} />
+            <rect x={L.door[0] + 20} y={L.door[1] - (P ? 22 : 16)} width="44" height="28" rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="1.5" />
+            <Txt x={L.door[0] + 42} y={L.door[1] - (P ? 1 : 5)} s={20} w={900} mono>{V.noNumber || '#?'}</Txt>
+          </g>
+        )}
+        {/* after the fix: ESP flows */}
+        {flowO > 0.001 && [0, 1, 2].map(i => {
+          const q = A.reduced ? (i + 0.5) / 3 : (((A.b === 6 ? A.since('pr6') : A.t + 3) * 0.3 + i / 3) % 1)
+          const [x, y] = along(path, q)
+          return <g key={`f${i}`}>{chip(x, y, 'ESP', flowO * clamp(Math.min(q, 1 - q) * 10))}</g>
+        })}
+        {/* the reasoning chain */}
+        {P
+          ? <TagPill x={L.chain[0]} y={L.chain[1]} text={V.chain || 'data = ESP → no port'} o={A.p('reasoned', 0.4, 0.8) * (1 - A.p('#7', 0.3))} />
+          : <Pill x={L.chain[0]} y={L.chain[1]} text={V.chain || 'data = ESP → no port'} s={19} c="var(--text-primary)" o={A.p('reasoned', 0.4, 0.8) * (1 - A.p('#7', 0.3))} />}
+        <Check x={P ? L.chain[0] + pillW(V.chain || 'data = ESP → no port') + 22 : L.chain[0] + 150} y={L.chain[1] - 6} s={0.8} o={A.p('chain', 0.4, 0, backOut) * (1 - A.p('#7', 0.3))} />
+      </g>
+    )
+  }
+
+  // ----- b7–b8: the NAT close-up -----
+  const natClose = () => {
+    if (natO <= 0.001) return null
+    const X = L.nat, Bx = X.box
+    const boxLab = A.on('pat') ? (N.boxPat || 'NAT / PAT (1.3)') : (N.box || 'NAT (1.3)')
+    const labO = A.p('nat', 0.4)
+    const swapO = A.p('swapping', 0.4) * (1 - A.p('shares', 0.3))
+    const sharesO = A.p('shares', 0.4)
+    const many = A.p('many', 0.5)
+    const h = P ? 40 : 44
+    // which packet is on stage and where
+    const pk = []
+    if (b === 7 && A.on('seal')) {
+      const ws = P ? [50, 50, 64] : [56, 60, 80]
+      const W = ws.reduce((a, w) => a + w, 0)
+      const dock = P ? [X.dockC - W / 2, X.laneY] : [X.dock - W, X.laneY]
+      const into = A.p('rewrites', 0.7, 0, easeInOut)
+      const out = A.p('breaks', 0.6, 0, easeInOut)
+      const drop = A.p('breaks', 0.6, 0.6, easeInOut)
+      let x = dock[0], y = dock[1]
+      if (P) { y = mix(y, X.inY, into); y = mix(y, X.exitY, out); y += (X.dropY - X.exitY) * drop }
+      else { x = mix(x, Bx.x + (Bx.w - W) / 2, into); x = mix(x, X.exit, out); y += (X.dropY - X.laneY) * drop }
+      const amber = A.p('rewrites', 0.3, 0.5)
+      pk.push({ key: 'ah', x, y, W, o: A.p('seal', 0.4) * (1 - A.p('thrown', 0.6)), blocks: [{ label: 'IP', w: ws[0], kind: 'hdr', amber: amber > 0.5, hi: A.p('outer7', 0.3) * (1 - amber) }, { label: 'AH', w: ws[1], kind: 'hdr' }, { label: 'data', w: ws[2], kind: 'data' }], seal: [0, W], broken: A.p('breaks', 0.4), glowL: pulse(A, 'outer7', 1.6), x2: A.p('breaks', 0.3, 0.9), over: !P || into < 0.5 })
+    }
+    if (b === 8) {
+      const udp = A.p('wrap', 0.5, 0, backOut)
+      const ws = P ? [44 - 4 * clamp(udp), 52 * clamp(udp), 52, 56] : [56 - 6 * clamp(udp), 96 * clamp(udp), 64, 80]
+      const W = ws.reduce((a, w) => a + w, 0)
+      const dock = P ? [X.dockC - W / 2, X.laneY] : [X.dock - W, X.laneY]
+      // first pass (the rewrite doesn't hurt ESP), then the packet waits for its port
+      const pass1 = A.p('rewrite', 1.0, 0, easeInOut)
+      const first = A.p('esp8', 0.4) * (1 - A.p('pat', 0.4))
+      const second = A.p('none8', 0.4)
+      const pass2 = A.p('track', 1.0, 0, easeInOut)
+      const ff = Math.max(pulse(A, 'ff8', 1.6), 0.5 * A.p('ff8', 0.3))
+      const blocks = (amber) => [
+        { label: 'IP', w: ws[0], kind: 'hdr', amber },
+        { label: P ? 'UDP' : 'UDP :4500', w: ws[1], kind: 'hdr', o: clamp(udp), hi: ff },
+        { label: 'ESP', w: ws[2], kind: 'hdr' },
+        { label: 'data', w: ws[3], kind: 'data' },
+      ]
+      const sealX = [ws[0] + ws[1], W]
+      if (first > 0.001) {
+        const x = P ? dock[0] : mix(dock[0], X.exit, pass1)
+        const y = P ? mix(dock[1], X.exitY, pass1) : dock[1]
+        pk.push({ key: 'esp1', x, y, W, o: first, blocks: blocks(A.p('rewrite', 0.3, 0.5) > 0.5), seal: sealX, ok: A.p('rewrite', 0.3, 1.0), over: !P })
+      }
+      if (second > 0.001) {
+        const x = P ? dock[0] : mix(dock[0], X.exit, pass2)
+        const y = P ? mix(dock[1], X.exitY, pass2) : dock[1]
+        pk.push({ key: 'esp2', x, y, W, o: second, blocks: blocks(false), seal: sealX, ok: A.p('track', 0.3, 1.0), over: false, newO: clamp(udp) * (1 - A.p('ff8', 0.3)) })
+      }
+    }
+    const pkNode = (p, over) => p.over === over && (
+      <g key={p.key} opacity={p.o}>
+        <MiniBar x={p.x} y={p.y} h={h} blocks={p.blocks} t={t} reduced={A.reduced} />
+        <Seal x0={p.x + p.seal[0] + 4} x1={p.x + p.seal[1] - 4} y={p.y - 10} broken={p.broken || 0} glowL={p.glowL || 0} />
+        {p.x2 > 0.001 && <XBadge x={p.x + p.W / 2} y={p.y + h / 2} s={0.85} o={p.x2} />}
+        {(p.ok || 0) > 0.001 && <Check x={p.x + p.W + 22} y={p.y + h / 2} s={0.8} o={p.ok} />}
+        {(p.newO || 0) > 0.001 && <Pill x={p.x + p.blocks[0].w + p.blocks[1].w / 2} y={p.y - 30} text="NEW" s={19} c="var(--text-primary)" o={p.newO} />}
+        {P && p.key === 'esp2' && <Pill x={p.x + p.blocks[0].w + p.blocks[1].w / 2} y={p.y - 30} text=":4500" s={19} c="var(--text-primary)" o={A.p('ff8', 0.3)} />}
+      </g>
+    )
+    const intO = A.p('integrity', 0.4) * (1 - A.p('#8', 0.4))
+    const tbl = P ? X.tbl : null
+    const ports = N.ports || [':50211', ':50290', ':51544']
+    const row4O = A.p('track', 0.4, 0.8)
+    return (
+      <g opacity={natO}>
+        <Pill x={X.step[0]} y={X.step[1]} text={N.step || 'step by step'} s={19} c="var(--text-primary)" o={A.p('stay', 0.4) * (1 - A.p('#8', 0.4))} />
+        <Pill x={X.ff7[0]} y={X.ff7[1]} text={N.chip || 'UDP 4500?'} s={19} c="var(--text-primary)" o={A.p('ff7', 0.4) * (1 - A.p('#8', 0.4))} />
+        {/* the integrity label over the seal */}
+        {intO > 0.001 && (P
+          ? (N.integrityPhone || ['integrity check =', 'proof nothing changed']).map((l, k) => <T key={k} x={X.intg[0]} y={X.intg[1] + k * 24} w={800} o={intO}>{l}</T>)
+          : (N.integrityPhone || ['integrity check =', 'proof nothing changed']).map((l, k) => <T key={k} x={X.intg[0]} y={X.intg[1] + k * 24} w={800} o={intO}>{l}</T>))}
+        {/* the PCs that share the public address */}
+        {many > 0.001 && X.pcs.map(([x, y], k) => (
+          <g key={k} opacity={many}>
+            <Device type="pc" x={x} y={y} s={P ? 0.4 : 0.48} />
+            {!P && <T x={x} y={y + 44} w={700}>{`PC ${k + 1}`}</T>}
+          </g>
+        ))}
+        {pk.map(p => pkNode(p, false))}
+        {/* the NAT box */}
+        <g data-obj="nat box">
+          <rect x={Bx.x} y={Bx.y} width={Bx.w} height={Bx.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+          <g transform={`translate(${Bx.x + 28} ${Bx.y + 28}) scale(0.8)`} opacity={labO}><Glyph kind="nat" c="var(--text-secondary)" /></g>
+          <Txt x={Bx.x + Bx.w / 2 + 12} y={X.lab} s={20} w={900} o={labO}>{boxLab}</Txt>
+          <Pill x={Bx.x + Bx.w / 2} y={X.pill} text={N.swap || 'private → public'} s={19} c="var(--warning)" o={swapO} />
+          <Pill x={Bx.x + Bx.w / 2} y={X.pill} text={N.shares || 'one public address'} s={19} c="var(--text-primary)" o={sharesO} />
+          {!P && many > 0.001 && (
+            <g>
+              <T x={Bx.x + Bx.w / 2} y={X.hdr} w={800} fill="var(--text-secondary)" o={A.p('port8', 0.4)}>{N.byPort || 'by port'}</T>
+              {ports.map((pt, k) => <Txt key={k} x={Bx.x + Bx.w / 2} y={X.rows[k]} s={19} w={700} mono o={many}>{`${pt} → PC ${k + 1}`}</Txt>)}
+              {row4O > 0.001 && (
+                <g opacity={row4O}>
+                  <rect x={Bx.x + 30} y={X.rows[3] - 19} width={Bx.w - 60} height="26" rx="6" fill="none" stroke="var(--text-primary)" strokeWidth="2" />
+                  <Txt x={Bx.x + Bx.w / 2 - 8} y={X.rows[3]} s={19} w={800} mono>{N.row || '4500 ↔ R1'}</Txt>
+                  <Check x={Bx.x + Bx.w - 16} y={X.rows[3] - 6} s={0.6} />
+                </g>
+              )}
+            </g>
+          )}
+        </g>
+        {P && many > 0.001 && (
+          <g>
+            <T x={tbl.x} y={tbl.hdr} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('port8', 0.4)}>{N.byPort || 'by port'}</T>
+            {ports.map((pt, k) => <Txt key={k} x={tbl.x} y={tbl.rows[k]} s={19} w={700} mono anchor="start" o={many}>{pt}</Txt>)}
+            {row4O > 0.001 && (
+              <g opacity={row4O}>
+                <Txt x={tbl.x} y={tbl.rows[3]} s={19} w={800} mono anchor="start">4500→R1</Txt>
+                <Check x={tbl.x + 100} y={tbl.rows[3] + 22} s={0.6} />
+              </g>
+            )}
+          </g>
+        )}
+        {pk.map(p => pkNode(p, true))}
+        {/* "no port" on the waiting ESP packet */}
+        {P
+          ? <TagPill x={X.noPort[0]} y={X.noPort[1]} text={N.noPort || 'no port'} c="var(--warning)" o={A.p('none8', 0.4) * (1 - A.p('wrap', 0.3))} />
+          : <Pill x={X.noPort[0]} y={X.noPort[1]} text={N.noPort || 'no port'} s={19} c="var(--warning)" o={A.p('none8', 0.4) * (1 - A.p('wrap', 0.3))} />}
+        <Pill x={X.trav[0]} y={X.trav[1]} text={N.traversal || 'NAT traversal'} s={P ? 19 : 22} c="var(--text-primary)" o={A.p('traversal', 0.4, 0, backOut)} />
+      </g>
+    )
+  }
+
+  // ----- b9: no NAT here -----
+  const noNat = A.p('nat9', 0.4)
+
+  return (
+    <g>
+      <g opacity={shot.dim}>
+        {strip()}
+        {pieceCards()}
+        {early()}
+        {modes()}
+        {policy()}
+        {traffic()}
+        {natClose()}
+        {P
+          ? <TagPill x={L.noNat[0]} y={L.noNat[1]} text={N.none || 'no NAT here'} o={noNat} />
+          : <Pill x={L.noNat[0]} y={L.noNat[1]} text={N.none || 'no NAT here'} s={19} c="var(--text-primary)" o={noNat} />}
+        {foldO > 0.001 && (P
+          ? <TagPill x={L.fold[0]} y={L.fold[1]} text={V.foldStrip || 'IKE · AH · ESP'} o={foldO} />
+          : <Pill x={L.fold[0]} y={L.fold[1]} text={V.foldStrip || 'IKE · AH · ESP'} s={20} c="var(--text-primary)" o={foldO} />)}
+        {(() => {
+          const o = A.p('halfway', 0.4) * (1 - A.p('#7', 0.4))
+          if (o <= 0.001) return null
+          return (
+            <g opacity={o}>
+              <ProgressRing x={L.ring[0]} y={L.ring[1]} p={0.52 * A.p('halfway', 1.2, 0.2, easeInOut)} />
+              <T x={L.ringTxt[0]} y={L.ringTxt[1]} w={800} anchor="end">halfway</T>
+            </g>
+          )
+        })()}
+        {tkNode}
+      </g>
+      {shot.node}
+    </g>
+  )
+}
+
+registerAnims({ 'sip-rtp': SipRtp, 'gre-wrap': GreWrap, 'ipsec-parts': IpsecParts })
