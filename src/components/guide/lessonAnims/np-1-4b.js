@@ -880,6 +880,8 @@ function PingFail({ A, P, scene }) {
         </g>
       )}
       {svcO > 0.001 && <Txt x={P ? 270 : 480} y={svcY[0]} s={P ? 24 : 26} w={900} o={svcO}>{`Next: the ${V.services.heading}`}</Txt>}
+      {/* «foundations»: what Part 1 has covered so far, ticked, until the services arrive on «job» */}
+      {svcO > 0.001 && <Txt x={P ? 270 : 480} y={svcY[0] + (P ? 56 : 52)} s={P ? 21 : 22} w={700} fill="var(--text-secondary)" o={svcO * (1 - A.p('job', 0.4))}>{'✓ ports · ✓ TCP and UDP · ✓ ICMP'}</Txt>}
       {icons.map(([k, lab], i) => {
         const p = A.p('job', 0.6, i * 0.3, backOut)
         if (p <= 0.001) return null
