@@ -529,7 +529,7 @@ function BrokenLock({ x, y, o = 1, s = 1 }) {
 
 const GRE = {
   D: {
-    tk: { x: 40, y: 468, w: 150 },
+    tk: { x: 40, y: 468, w: 172 },
     rt: [[120, 300], [840, 300]], tube: [[150, 300], [810, 300]], tubeW: 80,
     pkt: { x: 335, y: 270, w: 290, h: 60, hdrW: 116 }, tubeTag: [720, 370],
     cloud: [480, 430], cloudS: 1.3, cloudLab: [480, 492],
@@ -551,7 +551,7 @@ const GRE = {
     title: [270, 104], simplest: [270, 140],
     bar: { x: 40, y: 172, bw: 220, h: 64 }, side: 276, person: [440, 582], ghost: [330, 548],
     ipsecT: [[80, 285], [120, 228], [420, 228], [460, 285]], greT: [[80, 285], [120, 342], [420, 342], [460, 285]],
-    ipsecLab: [270, 198], greLab: [270, 384], sites: [[56, 285], [484, 285]], q: [270, 150],
+    ipsecLab: [270, 198], greLab: [270, 384], sites: [[48, 232], [492, 232]], q: [270, 150],
     park: [270, 285], greEnd: [360, 342], design: [270, 432],
     env: { x: 110, y: 470, w: 320, h: 50 }, carry: [270, 562, 'middle'], protect: [270, 600, 'middle'],
     card: { x: 40, y: 220, w: 460, h: 190 },
@@ -934,7 +934,7 @@ function ProgressRing({ x, y, p, o = 1 }) {
 
 const IPS = {
   D: {
-    tk: { x: 40, y: 468, w: 150 },
+    tk: { x: 40, y: 468, w: 172 },
     r1: [145, 292], fw: [330, 300], net: [555, 300], gw: [810, 302],
     cards: { y: 40, h: 122, xs: [60, 345, 630], w: 270, union: [330, 64, 300, 74] },
     lab: [555, 232], term: [50, 199],
@@ -1436,7 +1436,7 @@ function IpsecParts({ A, P, scene }) {
     }
     if (b === 8) {
       const udp = A.p('wrap', 0.5, 0, backOut)
-      const ws = P ? [44 - 4 * clamp(udp), 52 * clamp(udp), 52, 56] : [56 - 6 * clamp(udp), 96 * clamp(udp), 64, 80]
+      const ws = P ? [44 - 4 * clamp(udp), 52 * clamp(udp), 52, 56] : [56 - 6 * clamp(udp), 112 * clamp(udp), 64 - 8 * clamp(udp), 80 - 8 * clamp(udp)]
       const W = ws.reduce((a, w) => a + w, 0)
       const dock = P ? [X.dockC - W / 2, X.laneY] : [X.dock - W, X.laneY]
       // first pass (the rewrite doesn't hurt ESP), then the packet waits for its port

@@ -8,20 +8,18 @@
 //   %LINK-3-UPDOWN, one failure seen by SNMP and syslog side by side, NTP-aligned logs
 // - `ldap-sql` (P2 directory): a central directory, LDAP 389 / LDAPS 636 doors, the practice-management app login,
 //   SQL Server 1433 and the "only the app server reaches the database" rule
-// Shared drawings come from np-1-4.js (DoorGlyph, DoorBuilding, MsgLadder, LabStrip), np-1-3.js (Tube, KeyIcon, Person,
+// Shared drawings come from np-1-4.js (DoorGlyph, MsgLadder, LabStrip), np-1-3.js (Tube, KeyIcon, Person,
 // ClockPill, LockBadge, walk), np-1-2.js (Glyph) and KIT (TicketCard, Device, Pill, Check, Arrow, XBadge, …).
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Tube, KeyIcon, Person, ClockPill, LockBadge } from '@/components/guide/lessonAnims/np-1-3'
-import { DoorGlyph, DoorBuilding, doorGeo, MsgLadder, LabStrip } from '@/components/guide/lessonAnims/np-1-4'
+import { DoorGlyph, MsgLadder, LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 
-const { Txt, Device, DevShape, Pill, Check, Arrow, Burst, XBadge, Qmark, Firewall, TicketCard, tint, clamp, mix, bump, shake, typed, along } = KIT
+const { Txt, Device, DevShape, Check, Arrow, Burst, XBadge, Qmark, Firewall, TicketCard, tint, clamp, mix, bump, typed } = KIT
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
 // a thing shown in one beat that fades out when beat `end` starts
 const until = (A, end, d = 0.4) => 1 - A.p('#' + end, d)
-// visible from cue `k` (fade d) until beat `end` starts
-const span = (A, k, end, d = 0.4) => A.p(k, d) * (end == null ? 1 : until(A, end))
 const pop = (A, k) => A.p(k, 0.4, 0, backOut)
 const pulse = (A, k, dur = 0.9) => bump(A.since(k), dur)
 
@@ -553,7 +551,7 @@ function SnmpDesk({ A, V, t, b, R }) {
   const dimSee = b === 0 ? 1 - 0.7 * A.p('see', 0.4) * (1 - A.p('everything', 0.4)) : 1
   // b3 dims the switch and UPS; b5–b6 bring the switch back; b7 drops them
   const swO = b === 3 ? 1 - 0.7 * A.p('#3', 0.4) : b >= 7 ? 1 - A.p('#7', 0.4) : 1
-  const upsO = b === 3 ? 0.3 : b >= 3 && b < 7 ? (b === 5 ? 0.3 : b === 6 ? 0.3 : 0.3) : b >= 7 ? 0.3 * (1 - A.p('#7', 0.4)) : 1
+  const upsO = b < 3 ? 1 : b === 3 ? 1 - 0.7 * A.p('#3', 0.4) : b < 7 ? 0.3 : 0.3 * (1 - A.p('#7', 0.4))
   const prO = b === 1 ? A.p('printer', 0.4) : b === 2 ? until(A, 3, 0.01) * (1 - A.p('#2', 0.4)) : 0
   const mgrLbl = A.p('manager', 0.4)
   const lit = b === 0 ? A.p('central', 0.4) : 1
@@ -782,7 +780,6 @@ function SnmpPhone({ A, V, t, b, R }) {
   // ladder (b3, b5–b8)
   const ladO = b === 3 ? A.p('#3', 0.5) : b === 4 ? 1 - A.p('ward', 0.4) : b === 5 ? A.p('fan', 0.5) : b >= 6 ? 1 : 0
   const wardO = b === 4 ? A.p('ward', 0.5) : b === 5 ? 1 - A.p('fan', 0.5) : 0
-  const devName = b === 5 || b === 6 ? 'Switch' : 'R1'
   const nameK = b === 5 ? A.p('fan', 0.4) : b === 7 ? 1 - A.p('#7', 0.4) : b === 6 ? 1 : 0
   const pollDim = b === 3 || b === 4 ? 1 : b === 5 || b === 6 ? 0.3 : 0
   const s7 = k => (b === 7 ? A.p(k, 0.4) : 0)
@@ -856,6 +853,7 @@ function SnmpPhone({ A, V, t, b, R }) {
       {/* b3+: the two-actor ladder */}
       {ladO > 0.001 && (
         <g opacity={ladO}>
+          {b === 7 && <Tube pts={[[98, 200], [442, 200]]} p={A.p('encryption', 0.7)} w={44} />}
           <MsgLadder P xs={[90, 450]} top={200} t={t} reduced={R} actors={[{ name: '' }, { name: '' }]} rows={rows} lifeTo={b === 7 ? 236 : b >= 8 ? 240 : 440} />
           <Txt x={26} y={138} s={20} w={800} anchor="start">{V.manager.role}</Txt>
           <Txt x={512} y={138} s={20} w={800} anchor="end" o={1 - nameK}>R1</Txt>
@@ -907,8 +905,6 @@ function SnmpPhone({ A, V, t, b, R }) {
                 <LockBadge x={210} y={60} s={1.1} />
                 <Txt x={234} y={67} s={22} w={900} anchor="start">Security</Txt>
               </g>
-              <Tube pts={[[98, 200], [442, 200]]} p={A.p('encryption', 0.7)} w={44} />
-              {A.p('encryption', 0.7) > 0.5 && <Arrow x1={98} y1={200} x2={442} y2={200} />}
               <g opacity={s7('plain') * (1 - A.p('encryption', 0.4))}>
                 <Person x={200} y={262} />
                 <Txt x={228} y={270} s={20} w={800} anchor="start" fill="var(--error-text)">reads: public</Txt>
