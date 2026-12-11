@@ -868,6 +868,13 @@ function WebMail({ A, P, scene }) {
         {/* the TLS tube and its beads */}
         <g opacity={b2dim}>
           <Tube pts={[[brR + 4, Wg.tubeY], [Wg.bld[0] - 4, Wg.tubeY]]} p={A.p('tls', 0.8)} o={tubeO} w={30} />
+          {/* keys meet in the tube */}
+          {keysO > 0.001 && (
+            <g opacity={keysO}>
+              <KeyIcon x={mix(brR + 20, Wg.beads[2] - 20, keysP)} y={Wg.tubeY - 1} c="var(--warning)" />
+              <g transform={`translate(${mix(Wg.bld[0] - 20, Wg.beads[2] + 20, keysP)} ${Wg.tubeY - 1}) scale(-1 1)`}><KeyIcon x={0} y={0} c="var(--warning)" /></g>
+            </g>
+          )}
           {Wg.beads.map((bx, i) => {
             const on = A.p(beadKeys[i], 0.35, 0, backOut)
             const so = slotO
@@ -882,13 +889,6 @@ function WebMail({ A, P, scene }) {
               </g>
             )
           })}
-          {/* keys meet in the tube */}
-          {keysO > 0.001 && (
-            <g opacity={keysO}>
-              <KeyIcon x={mix(brR + 20, Wg.beads[2] - 20, keysP)} y={Wg.tubeY - 1} c="var(--warning)" />
-              <g transform={`translate(${mix(Wg.bld[0] - 20, Wg.beads[2] + 20, keysP)} ${Wg.tubeY - 1}) scale(-1 1)`}><KeyIcon x={0} y={0} c="var(--warning)" /></g>
-            </g>
-          )}
           {/* GET /book inside the tube */}
           {ordP > 0.001 && ordP < 1 && <CPill x={mix(brR + 50, Wg.bld[0] - 50, ordP)} y={Wg.tubeY + 7} text={v.chips.getBook} mono s={19} o={clamp(ordP * 6) * clamp((1 - ordP) * 8)} />}
         </g>

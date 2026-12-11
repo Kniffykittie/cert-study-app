@@ -116,7 +116,7 @@ function DeskStrip({ P, L, glow = 0, liveO = 0, liveS = 1, clueO = 0, policy, li
       {glow > 0.001 && <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="18" fill="var(--warning)" opacity={0.3 * glow} />}
       <rect x={x} y={y} width={w} height={h} rx="14" fill={tint('var(--text-secondary)', 8)} stroke="var(--border)" strokeWidth="2" />
       <Person x={L.person[0]} y={L.person[1]} />
-      {!P && <Txt x={108} y={78} s={20} w={800} anchor="start" fill="var(--text-secondary)">Dana's desk</Txt>}
+      {!P && <Txt x={108} y={78} s={20} w={800} anchor="start" fill="var(--text-secondary)">{'Dana’s desk'}</Txt>}
       <rect x={cx} y={cy} width={cw} height={ch} rx="9" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
       <DocIcon x={cx + 20} y={cy + ch / 2} />
       <Txt x={L.cardText[0]} y={L.cardText[1]} s={P ? 19 : 20} w={800} anchor="start">{policy}</Txt>
@@ -1379,7 +1379,7 @@ function PcWithList({ x, y, s = 1, o = 1, flick = 1, strike = 0 }) {
   const lx = x + 34 * s, ly = y - 20 * s
   return (
     <g opacity={o} data-obj="pc">
-      <g transform={`translate(${x} ${y}) scale(${0.62 * s})`}><DevShape type="pc" /></g>
+      <g transform={`translate(${x} ${y}) scale(${0.7 * s})`}><DevShape type="pc" /></g>
       <g opacity={flick}>
         <rect x={lx} y={ly} width={34 * s} height={40 * s} rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
         {[0, 1, 2].map(i => (
@@ -1389,7 +1389,7 @@ function PcWithList({ x, y, s = 1, o = 1, flick = 1, strike = 0 }) {
           </g>
         ))}
       </g>
-      {strike > 0.001 && <line x1={lx - 4} y1={ly + 44 * s} x2={lx - 4 + (34 * s + 8) * strike} y2={ly - 4 - 0 * strike} stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />}
+      {strike > 0.001 && <line x1={lx - 4} y1={ly + 44 * s} x2={lx - 4 + (34 * s + 8) * strike} y2={ly + 44 * s - (48 * s) * strike} stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" opacity={flick > 0 ? 1 : 0} />}
     </g>
   )
 }
@@ -1442,21 +1442,21 @@ function LdapSql({ A, P, scene }) {
   const V = scene.visual
   const t = A.t, b = A.b, R = A.reduced
   const G = P
-    ? { x0: 370, x1: 516, y0: 226, roof: 292, pitch: 64, y1: 420, book: [394, 259], nameX: 416, nameY: 266, glyphX: 392 }
+    ? { x0: 370, x1: 516, y0: 140, roof: 206, pitch: 64, y1: 334, book: [394, 173], nameX: 416, nameY: 180, glyphX: 392 }
     : { x0: 640, x1: 920, y0: 40, roof: 104, pitch: 66, y1: 236, book: [670, 72], nameX: 696, nameY: 80, glyphX: 668, plateX: 700 }
   const door = i => [G.x0, G.roof + i * G.pitch + G.pitch / 2]
   // positions
   const L = P
-    ? { pcs: [[78, 98], [248, 98], [418, 98], [78, 182], [248, 182], [418, 182]], pcS: 0.85,
-      groups: [[290, 444], [290, 486], [290, 528]], nurse: [80, 150], app: [236, 316], appLbl: [['Practice-management', 236, 368], ['app', 236, 392]],
-      q: [[250, 340], [250, 382], [250, 424]], eaves: [70, 486], pattern: [30, 470, 480, 168], rule: [30, 580, 480, 66],
-      db: [236, 500], dbLbl: [286, 494, 'start'], dbDoor: [292, 530], listTag: [430, 452], grey: [30, 568, 300, 80],
-      cloud: [452, 556], only: [236, 252], priv: [140, 444, 240, 120] }
-    : { pcs: [[90, 170], [220, 170], [350, 170], [90, 300], [220, 300], [350, 300]], pcS: 1.15,
+    ? { pcs: [[56, 230], [176, 230], [296, 230], [56, 340], [176, 340], [296, 340]], pcS: 1.0,
+      groups: [[443, 380], [443, 422], [443, 464]], nurse: [80, 170], app: [236, 330], appLbl: [['Practice-management', 236, 382], ['app', 236, 406]],
+      q: [[230, 252], [230, 294], [230, 336]], eaves: [90, 446], pattern: [30, 470, 480, 168], rule: [30, 588, 480, 62],
+      db: [236, 500], dbLbl: [286, 494, 'start'], dbDoor: [292, 530], listTag: [430, 456], grey: [30, 556, 300, 80],
+      cloud: [476, 470], only: [236, 268], priv: [140, 440, 264, 132] }
+    : { pcs: [[90, 170], [230, 170], [370, 170], [90, 310], [230, 310], [370, 310]], pcS: 1.5,
       groups: [[700, 278], [830, 278], [764, 322]], nurse: [120, 300], app: [400, 300], appLbl: [['Practice-management app', 400, 368]],
       q: [[520, 128], [520, 170], [520, 212]], eaves: [440, 282], pattern: [40, 330, 340, 140], rule: [40, 60, 330, 92],
       db: [780, 412], dbLbl: [780, 352, 'middle'], dbDoor: [744, 496], listTag: [780, 316], grey: [452, 392, 180, 104],
-      cloud: [120, 470], only: [400, 228], priv: [600, 286, 320, 238] }
+      cloud: [120, 470], only: [400, 228], priv: [600, 290, 320, 234] }
   // ---------- b0: the PCs and their own user lists ----------
   const pcO = b === 0 ? 1 - A.p('active', 0.6, 0.6) : 0
   const flick = b === 0 && A.on('accounts') && !A.on('each') && !R ? 0.55 + 0.45 * Math.abs(Math.sin(A.since('accounts') * 9)) : 1
@@ -1488,7 +1488,7 @@ function LdapSql({ A, P, scene }) {
     <g>
       {/* b0 */}
       {pcO > 0.001 && L.pcs.map(([x, y], i) => (
-        <PcWithList key={i} x={x} y={y} s={L.pcS} o={pcO} flick={flick * (1 - fly)} strike={b === 0 ? A.p('each', 0.4, i * 0.05) * (1 - fly) : 0} />
+        <PcWithList key={i} x={x} y={y} s={L.pcS} o={pcO} flick={flick * (1 - fly)} strike={b === 0 && fly < 0.05 ? A.p('each', 0.4, i * 0.05) : 0} />
       ))}
       {b === 0 && fly > 0.001 && fly < 0.999 && L.pcs.map(([x, y], i) => {
         const fx = mix(x + 50 * L.pcS, G.book[0], fly), fy = mix(y, G.book[1], fly)
@@ -1501,6 +1501,16 @@ function LdapSql({ A, P, scene }) {
       {b <= 1 && (V.groups || []).map((txt, i) => [txt, i === 2 ? 'printer' : 'group']).map(([txt, k], i) => (
         <Tag key={txt} x={L.groups[i][0]} y={L.groups[i][1]} text={txt} s={P ? 19 : 20} o={grpO(k) * (i === 1 ? (b === 0 ? A.p('group', 0.4, 0.3) : 1) : 1)} c={i === 2 ? 'var(--text-secondary)' : 'var(--purple-text)'} />
       ))}
+      {(b === 0 || b === 1) && (
+        <g opacity={(b === 0 ? A.p('active', 0.4, 0.8) : 1 - A.p('ldap', 0.3))}>
+          {[0, 1, 2].map(i => (
+            <g key={i}>
+              <circle cx={(G.x0 + G.x1) / 2 - 30} cy={G.roof + 24 + i * 26} r="5" fill="var(--text-primary)" />
+              <line x1={(G.x0 + G.x1) / 2 - 18} y1={G.roof + 24 + i * 26} x2={(G.x0 + G.x1) / 2 + 40} y2={G.roof + 24 + i * 26} stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            </g>
+          ))}
+        </g>
+      )}
       <DirectoryBuilding P={P} G={G} name2={V.directory.label} nameO={dirO} activeO={b === 0 ? A.p('active', 0.4) : 1} doors={V.directory.doors} doorO={doorO} plateGlow={plateGlow} o={dirO} />
       {/* b1: question bubble + chips; b2: TLS capsule */}
       {(b === 1 || b === 2) && (
@@ -1521,7 +1531,7 @@ function LdapSql({ A, P, scene }) {
             if (o <= 0.001) return null
             const k = qP(i)
             const [x, y] = L.q[i]
-            const sx = P ? 80 : 200, sy = P ? 260 : 300
+            const sx = P ? 90 : 200, sy = P ? 420 : 300
             const red = i === 1 ? eavesO : 0
             const w = Math.round(q.length * 19 * 0.56 + 26)
             const cx = mix(sx, x, k), cy = mix(sy, y, k)
@@ -1534,7 +1544,7 @@ function LdapSql({ A, P, scene }) {
           })}
           <g opacity={eavesO}>
             <Person x={L.eaves[0]} y={L.eaves[1]} />
-            <Txt x={L.eaves[0] + (P ? -22 : 26)} y={L.eaves[1] + (P ? 44 : 8)} s={P ? 19 : 20} w={800} anchor="start" fill="var(--error-text)">reads the password</Txt>
+            <Txt x={L.eaves[0] + 26} y={L.eaves[1] + 8} s={P ? 19 : 20} w={800} anchor="start" fill="var(--error-text)">reads the password</Txt>
           </g>
         </g>
       )}
@@ -1565,21 +1575,21 @@ function LdapSql({ A, P, scene }) {
           {(() => {
             const k = A.p('types', 0.9, 0, easeInOut)
             if (A.p('types', 0.3) <= 0.001) return null
-            const [x0, y0] = [L.nurse[0] + (P ? 30 : 40), L.nurse[1]]
+            const [x0, y0] = [L.nurse[0] + (P ? 70 : 40), L.nurse[1] + (P ? 10 : 0)]
             const x = mix(x0, L.app[0] - (P ? 60 : 80), k), y = mix(y0, L.app[1] - (P ? 40 : 30), k)
             return <Tag x={x} y={y} text="password" s={19} o={A.p('types', 0.3) * (1 - A.p('asks', 0.4))} />
           })()}
           <Tube pts={[appR, tubeEnd]} p={A.p('asks', 0.7)} w={34} />
           {A.p('asks', 0.7) > 0.99 && <Arrow x1={appR[0] + 4} y1={appR[1]} x2={tubeEnd[0]} y2={tubeEnd[1]} w={3} />}
-          {A.on('asks') && <Tag x={mix(appR[0], tubeEnd[0], 0.5) + (P ? 0 : 40)} y={mix(appR[1], tubeEnd[1], 0.5) + (P ? 40 : 36)} text=":636" s={19} o={A.p('asks', 0.4, 0.4)} />}
+          {A.on('asks') && <Tag x={P ? 330 : tubeEnd[0] - 70} y={P ? 272 : tubeEnd[1] - 34} text=":636" s={19} o={A.p('asks', 0.4, 0.4)} />}
           {(() => {
             const go = A.p('groups', 0.9, 0, easeInOut), back = A.p('valid', 0.9, 0, easeInOut)
             const out = []
-            if (A.p('groups', 0.3) > 0.001 && back < 0.999) out.push(<Tag key="g" x={mix(appR[0] + 50, tubeEnd[0] - 50, go)} y={mix(appR[1], tubeEnd[1], go) - 2} text={V.app.chip} s={19} o={A.p('groups', 0.3) * (1 - back)} />)
+            if (A.p('groups', 0.3) > 0.001 && back < 0.999) out.push(<Tag key="g" x={P ? mix(200, 260, go) : mix(appR[0] + 50, tubeEnd[0] - 50, go)} y={P ? 226 : mix(appR[1], tubeEnd[1], go) - 2} text={V.app.chip} s={19} o={A.p('groups', 0.3) * (1 - back)} />)
             if (back > 0.001) {
-              const x = mix(tubeEnd[0] - 70, appR[0] + 70, back), y = mix(tubeEnd[1], appR[1], back) - 2
+              const x = P ? mix(330, 300, back) : mix(tubeEnd[0] - 70, appR[0] + 70, back), y = P ? 448 : mix(tubeEnd[1], appR[1], back) - 2
               out.push(<Tag key="v" x={x} y={y} text={V.app.reply} s={19} c="var(--success)" />)
-              out.push(<Check key="c" x={x + (P ? 0 : 90)} y={y - (P ? 32 : 0)} s={0.7} o={A.p('valid', 0.3, 0.9)} />)
+              out.push(<Check key="c" x={x + (P ? 88 : 90)} y={y - 6} s={0.7} o={A.p('valid', 0.3, 0.9)} />)
             }
             return out
           })()}
@@ -1602,7 +1612,7 @@ function LdapSql({ A, P, scene }) {
           {b === 5 && (
             <g opacity={s5('private')} data-obj="private subnet">
               <rect x={L.priv[0]} y={L.priv[1]} width={L.priv[2]} height={L.priv[3]} rx="14" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="10 7" />
-              <Txt x={L.priv[0] + 14} y={L.priv[1] + 26} s={19} w={800} anchor="start" fill="var(--text-secondary)">{V.rule.subnet}</Txt>
+              <Txt x={L.priv[0] + 14} y={P ? L.priv[1] + L.priv[3] - 12 : L.priv[1] + 26} s={19} w={800} anchor="start" fill="var(--text-secondary)">{V.rule.subnet}</Txt>
             </g>
           )}
           <Device type="db" x={L.db[0]} y={L.db[1]} s={P ? 0.95 : 1.25} />
@@ -1614,21 +1624,21 @@ function LdapSql({ A, P, scene }) {
       {greyO > 0.001 && (
         <g opacity={greyO} data-obj="other databases">
           <rect x={L.grey[0]} y={L.grey[1]} width={L.grey[2]} height={L.grey[3]} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="6 5" />
-          <Txt x={L.grey[0] + 14} y={L.grey[1] + 28} s={20} w={800} anchor="start" fill="var(--text-secondary)">{V.db.other[0]}</Txt>
-          <Txt x={L.grey[0] + 14} y={L.grey[1] + 56} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={b === 4 ? A.p('booking', 0.4) : 1}>{V.db.other[1]}</Txt>
-          <Mono x={L.grey[0] + 14} y={L.grey[1] + (P ? 76 : 86)} s={19} w={800} fill="var(--text-secondary)">{typed(V.db.other[2], b === 4 ? A.p('p5432', 0.6) : 1)}</Mono>
+          <Txt x={L.grey[0] + 14} y={L.grey[1] + (P ? 25 : 28)} s={20} w={800} anchor="start" fill="var(--text-secondary)">{V.db.other[0]}</Txt>
+          <Txt x={L.grey[0] + 14} y={L.grey[1] + (P ? 48 : 56)} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={b === 4 ? A.p('booking', 0.4) : 1}>{V.db.other[1]}</Txt>
+          <Mono x={L.grey[0] + 14} y={L.grey[1] + (P ? 70 : 86)} s={19} w={800} fill="var(--text-secondary)">{typed(V.db.other[2], b === 4 ? A.p('p5432', 0.6) : 1)}</Mono>
         </g>
       )}
       {b === 5 && (() => {
         const dbL = [L.db[0] - (P ? 34 : 44), L.db[1]]
-        const userPath = P ? [[L.nurse[0], L.nurse[1] + 46], [L.nurse[0], 500], [dbL[0] - 10, 500]] : [[L.nurse[0] + 20, L.nurse[1] + 40], [L.nurse[0] + 20, 412], [dbL[0] - 14, 412]]
-        const netPath = P ? [[L.cloud[0] - 46, L.cloud[1]], [L.db[0] + 30, L.cloud[1]], [L.db[0] + 30, L.db[1] + 30]] : [[L.cloud[0] + 50, L.cloud[1]], [dbL[0] - 14, L.cloud[1]], [dbL[0] - 14, L.db[1] + 30]]
-        const appPath = P ? [[L.app[0], L.app[1] + 90], [L.db[0], L.db[1] - 40]] : [[L.app[0] + 44, L.app[1] + 16], [dbL[0] - 6, L.db[1] - 8]]
+        const userPath = P ? [[L.nurse[0] - 30, L.nurse[1] + 50], [L.nurse[0] - 30, 500], [dbL[0] - 10, 500]] : [[150, 330], [190, 412], [dbL[0] - 14, 412]]
+        const netPath = P ? [[L.cloud[0] - 42, L.cloud[1]], [L.db[0] + 30, L.cloud[1]], [L.db[0] + 30, L.db[1] - 34]] : [[L.cloud[0] + 50, L.cloud[1]], [dbL[0] - 14, L.cloud[1]], [dbL[0] - 14, L.db[1] + 30]]
+        const appPath = P ? [[L.app[0], L.app[1] + 86], [L.db[0], L.db[1] - 38]] : [[L.app[0] + 44, L.app[1] + 16], [dbL[0] - 6, L.db[1] - 8]]
         return (
           <g>
             <g opacity={s5('users')}>
               <PolyArrow pts={userPath} p={A.p('users', 0.9, 0, easeInOut)} c="var(--text-secondary)" w={3} dash="9 7" />
-              <XBadge x={userPath[2][0] - (P ? 40 : 60)} y={userPath[2][1]} s={0.8} tone="neutral" o={A.p('users', 0.3, 0.9)} />
+              <XBadge x={P ? 110 : 578} y={userPath[2][1]} s={0.8} tone="neutral" o={A.p('users', 0.3, 0.9)} />
             </g>
             <g opacity={s5('application')}>
               <PolyArrow pts={appPath} p={A.p('application', 0.8, 0, easeInOut)} w={3.5} />
@@ -1639,7 +1649,7 @@ function LdapSql({ A, P, scene }) {
               <Device type="cloud" x={L.cloud[0]} y={L.cloud[1]} s={P ? 0.7 : 0.85} />
               <Txt x={L.cloud[0]} y={L.cloud[1] + (P ? 6 : 6)} s={19} w={800}>Internet</Txt>
               <PolyArrow pts={netPath} p={A.p('internet', 0.9, 0, easeInOut)} c="var(--text-secondary)" w={3} dash="9 7" />
-              <XBadge x={P ? netPath[1][0] + 40 : netPath[1][0] - 60} y={netPath[1][1]} s={0.8} tone="neutral" o={A.p('internet', 0.3, 0.9)} />
+              <XBadge x={P ? 416 : 578} y={netPath[1][1]} s={0.8} tone="neutral" o={A.p('internet', 0.3, 0.9)} />
             </g>
             <g opacity={s5('rule5')} data-obj="rule card">
               <rect x={L.rule[0]} y={L.rule[1]} width={L.rule[2]} height={L.rule[3]} rx="12" fill={tint('var(--accent-blue)', 12)} stroke="var(--text-primary)" strokeWidth="2.5" />

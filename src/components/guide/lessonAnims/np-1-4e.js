@@ -948,31 +948,31 @@ const IPS = {
     fr: [{ x: 40, y: 116, w: 880, h: 148 }, { x: 40, y: 292, w: 880, h: 148 }],
     card: { x: 200, y: 92, w: 360, h: 158 }, RL: { x: 210, w: 340, numX: 236, txtX: 262, pitch: 30, rh: 27 }, rowsTop: 126,
     espStop: [272, 300], xEsp: [272, 262], noPort: [290, 378], door: [262, 434], chain: [600, 440],
-    nat: { box: { x: 370, y: 176, w: 220, h: 234 }, lab: 204, pill: 246, hdr: 284, rows: [312, 338, 364, 390], laneY: 268, dock: 326, exit: 620, dropY: 360, pcs: [[150, 186], [230, 186], [310, 186]], intg: [228, 196], sealY: 258, noPort: [226, 344], trav: [480, 452], step: [480, 104], ff7: [480, 144] },
+    nat: { box: { x: 370, y: 176, w: 220, h: 234 }, lab: 204, pill: 246, hdr: 284, rows: [312, 338, 364, 390], laneY: 268, dock: 326, exit: 604, dropY: 360, pcs: [[150, 166], [230, 166], [310, 166]], intg: [228, 196], sealY: 258, noPort: [226, 344], trav: [480, 452], step: [480, 104], ff7: [480, 144] },
     noNat: [430, 342],
   },
   P: {
     tk: { x: 330, y: 30, w: 186 },
     slots: {
-      clinic: { box: [24, 520, 152, 136], title: [100, 543], solo: [100, 578], soloLabel: [100, 618], r1: [100, 578], sw: [100, 600], pc: [100, 620], r1s: 0.5, sws: 0.4, pcs: 0.55, pcLabel: [100, 640], r1Label: [124, 536, 'start'], swLabel: null },
-      fw: [100, 470],
-      net: [100, 362], netS: 0.7, netLabel: [100, 408],
+      clinic: { box: [24, 532, 152, 124], title: [100, 554], solo: [100, 588], soloLabel: [100, 624], r1: [100, 588], sw: [100, 610], pc: [100, 630], r1s: 0.5, sws: 0.4, pcs: 0.55, pcLabel: [100, 640], r1Label: [124, 536, 'start'], swLabel: null },
+      fw: [100, 478],
+      net: [100, 352], netS: 0.7, netLabel: [100, 394],
       cloud: { box: [24, 190, 152, 120], tag: [100, 210], srv: [100, 232], srvS: 0.5, name: [100, 274], addr: [100, 298] },
-      links: [[[100, 250], [100, 340]], [[100, 386], [100, 444]], [[100, 496], [100, 520]]],
+      links: [[[100, 250], [100, 330]], [[100, 374], [100, 452]], [[100, 504], [100, 532]]],
       inner: [],
     },
-    r1: [100, 578], fw: [100, 470], net: [100, 362], gw: [100, 232], gwLab: [128, 228], gwAddr: [128, 252],
+    r1: [100, 588], fw: [100, 478], net: [100, 352], gw: [100, 232], gwLab: [128, 228], gwAddr: [128, 252],
     band: { x: 24, y: 30, w: 292, h: 116 },
     lab: [196, 186], term: [190, 600],
-    hs: { x: [184, 204], y: [566, 248], tags: [[216, 266], [216, 556]] },
-    badges: [[352, 266], [352, 556]], certs: [[390, 266], [390, 556]], keysMeet: [380, 412],
+    hs: { x: [184, 204], y: [566, 274], tags: [[216, 292], [216, 548]] },
+    badges: [[352, 292], [352, 548]], certs: [[390, 292], [390, 548]], keysMeet: [380, 420],
     noPorts: [196, 330],
     ah: { x: 210, y: 462, lab: [210, 452], note: [210, 528], ws: [44, 48, 140], seal: [462, 466] },
     esp: { x: 210, y: 566, lab: [210, 556], ws: [44, 52, 140], lock: [462, 585] },
-    fold: [24, 52], much: [270, 196], ring: [496, 104], ringTxt: [474, 110],
-    tabs: [[30, 238], [204, 238]], fr: { x: 24, y: 256, w: 492, h: 164 },
+    fold: [24, 52], much: [270, 204], ring: [496, 104], ringTxt: [474, 110],
+    tabs: [[30, 248], [204, 248]], fr: { x: 24, y: 270, w: 492, h: 220 },
     card: { x: 180, y: 420, w: 336, h: 164 }, RL: { x: 186, w: 324, numX: 210, txtX: 232, pitch: 32, rh: 28 }, rowsTop: 454,
-    espStop: [100, 508], xEsp: [148, 508], noPort: [190, 616], door: [334, 616], chain: [190, 616],
+    espStop: [100, 518], xEsp: [148, 518], noPort: [190, 616], door: [334, 616], chain: [190, 616],
     nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 566, pcs: [[70, 330], [70, 380], [70, 430]], tbl: { x: 400, hdr: 330, rows: [358, 384, 410, 440] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
     noNat: [196, 330],
   },
@@ -1006,8 +1006,8 @@ function IpsecParts({ A, P, scene }) {
   const shot = closeShot(A, P, { chip: L.tk, inKey: 'closed', outKey: 'reasoned', outDelay: 0.3, num: V.ticket?.number ?? 2, lines: [V.ticket?.title || 'VPN up, nothing passes'] })
   const tkNode = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4)} o={shot.chipO} done={shot.done} />
 
-  // path points on the strip, R1 → CloudGW
-  const path = [L.r1, L.fw, L.net, L.gw]
+  // path points on the strip, R1 → CloudGW (phone: a lane just right of the column, clear of its labels)
+  const path = P ? [[154, 580], [154, 272]] : [L.r1, L.fw, L.net, L.gw]
 
   // ----- the EdgeStrip with its labels -----
   const strip = () => {
@@ -1015,8 +1015,8 @@ function IpsecParts({ A, P, scene }) {
     return (
       <g opacity={stripO}>
         {P
-          ? <EdgeStrip P t={t} reduced={A.reduced} slots={L.slots} clinicKind="router" cloudKind="router" names={{ r1: 'R1 · 203.0.113.1', srv: '', addr: '' }} />
-          : <EdgeStrip P={false} t={t} reduced={A.reduced} clinicKind="router" cloudKind="router" lbl={{ fw: 1 - A.p('policy', 0.4) * (1 - A.p('trickiest', 0.4)) }} names={{ r1: V.strip?.r1 || 'R1 · 203.0.113.1' }} />}
+          ? <EdgeStrip P t={t} reduced={A.reduced} slots={L.slots} clinicKind="router" cloudKind="router" names={{ r1: 'R1 · 203.0.113.1', srv: ' ', addr: '' }} />
+          : <EdgeStrip P={false} t={t} reduced={A.reduced} clinicKind="router" cloudKind="router" lbl={{ fw: 1 - A.p('policy', 0.4) }} names={{ r1: V.strip?.r1 || 'R1 · 203.0.113.1' }} />}
         {P && (
           <g>
             <T x={L.gwLab[0]} y={L.gwLab[1]} w={800} anchor="start">CloudGW</T>
@@ -1046,7 +1046,7 @@ function IpsecParts({ A, P, scene }) {
           <Txt x={x + 48} y={y + 37} s={24} w={900} anchor="start">{acr}</Txt>
           {nameLines.map((l, k) => <T key={k} x={x + 16} y={y + 64 + k * 22} w={700} anchor="start">{l}</T>)}
         </g>
-        <TagPill x={x + 14} y={y + h - 20} text={cards[i].port} o={pO} />
+        <TagPill x={x + w - 12 - pillW(cards[i].port)} y={y + 30} text={cards[i].port} o={pO} />
       </g>
     )
   }
@@ -1222,7 +1222,7 @@ function IpsecParts({ A, P, scene }) {
     // one frame's body: a packet + the devices that use that mode
     const body = (mode, x, y, devX, devY, labY) => {
       const tunnel = mode === 'tunnel'
-      const ws = P ? [44, 44, 52, 60] : [80, 80, 80, 118]
+      const ws = P ? [50, 50, 58, 66] : [80, 80, 80, 118]
       const ipX = x, boxX = x + ws[0] + 6
       const innerW = tunnel ? ws[1] + ws[2] + ws[3] : ws[2] + ws[3]
       const boxW = innerW + 16
@@ -1231,7 +1231,7 @@ function IpsecParts({ A, P, scene }) {
       const boxO = tunnel ? whole : tp2
       const ipO = tunnel ? outer : tp2
       const devO = tunnel ? s2s : hosts
-      const ds = P ? [0.38, 0.3] : [0.45, 0.32]
+      const ds = P ? [0.46, 0.36] : [0.55, 0.4]
       return (
         <g>
           {ipO > 0.001 && (
@@ -1292,8 +1292,8 @@ function IpsecParts({ A, P, scene }) {
         <TagPill x={L.tabs[0][0]} y={L.tabs[0][1]} text={M.tunnel?.title || 'Tunnel mode'} o={A.p('tunnel', 0.4) * (0.45 + 0.55 * showT)} fill={showT > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
         <TagPill x={L.tabs[1][0]} y={L.tabs[1][1]} text={M.transport?.title || 'Transport mode'} o={A.p('transport', 0.4) * (0.45 + 0.55 * tp2)} fill={tp2 > 0.5 ? tint('var(--text-secondary)', 20) : 'var(--surface)'} />
         <rect x={F.x} y={F.y} width={F.w} height={F.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
-        <g opacity={showT}>{body('tunnel', 40, F.y + 44, [330, 470], F.y + 44, F.y + 146)}</g>
-        <g opacity={tp2}>{body('transport', 40, F.y + 44, [330, 470], F.y + 64, F.y + 130)}</g>
+        <g opacity={showT}>{body('tunnel', 40, F.y + 70, [330, 470], F.y + 66, F.y + 176)}</g>
+        <g opacity={tp2}>{body('transport', 40, F.y + 70, [330, 470], F.y + 90, F.y + 150)}</g>
       </g>
     )
   }
@@ -1316,7 +1316,7 @@ function IpsecParts({ A, P, scene }) {
     const row = (key, idx, r, dx = 0) => r.o > 0.001 && (
       <g key={key} transform={dx ? `translate(${dx} 0)` : undefined}><RuleRows L={RL} top={y(idx)} rows={[r]} /></g>
     )
-    const r10 = { n: rows[0].seq, t1: A.on('r1') ? fin[0][0] : rowText(rows[0]), o: A.p('r10', 0.4), st: miss > 0.5 ? 'miss' : undefined, nm: miss, tick: A.p('works', 0.3, 0.6) * (1 - A.p('#6', 0.3)), glow: Math.max(pulse(A, 'works', 1.4, 0.4), pulse(A, 'r1', 1.6)) }
+    const r10 = { n: rows[0].seq, t1: A.on('r1') ? fin[0][0] : rowText(rows[0]), o: A.p('r10', 0.4), st: miss > 0.5 ? 'miss' : undefined, nm: miss, glow: Math.max(pulse(A, 'works', 1.4, 0.4), pulse(A, 'r1', 1.6)) }
     const r20 = { n: rows[1].seq, t1: A.on('r2') ? fin[1][0] : rowText(rows[1]), o: A.p('fortyfive', 0.4) * (1 - 0.55 * used), st: miss > 0.5 ? 'miss' : undefined, nm: miss, glow: pulse(A, 'r2', 1.6) }
     const r15 = { n: fix.seq, t1: A.on('r3') ? fin[2][0] : rowText(fix), o: A.p('fix', 0.4), st: match15 > 0.5 ? 'match' : undefined, glow: Math.max(pulse(A, 'pr6', 1.2), pulse(A, 'r3', 1.6)) }
     const rS = { n: rows[2].seq, t1: rowText(rows[2]), o: A.p('explain', 0.4), st: denyM > 0.5 ? 'match' : undefined }
@@ -1342,12 +1342,13 @@ function IpsecParts({ A, P, scene }) {
         {row('20', r20Idx, r20)}
         {row('15', 1, r15, -40 * (1 - A.p('fix', 0.5, 0, easeInOut)))}
         {row('*', starIdx, rS)}
+        <Check x={RL.x + RL.w - 22} y={y(0) + RL.rh / 2} s={0.62} o={A.p('works', 0.3, 0.6) * (1 - A.p('#6', 0.3))} />
         {/* row 20's notes: "later" (b5), "unused" and ≈ 0 (b9) */}
         <TagPill x={RL.x + RL.w - 6 - tagW} y={y(r20Idx) + 19} text={R.rows?.[1]?.tag || 'later'} o={A.p('explain', 0.4) * (1 - A.p('matches', 0.3))} />
         <TagPill x={RL.x + RL.w - 6 - pillW(unusedTxt)} y={y(r20Idx) + 19} text={unusedTxt} o={used} />
         {P
           ? <TagPill x={C.x + C.w - pillW('≈ 0 packets')} y={C.y + C.h + 26} text="≈ 0 packets" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />
-          : <TagPill x={RL.x + RL.w - 12 - pillW(unusedTxt) - pillW('≈ 0')} y={y(r20Idx) + 19} text="≈ 0" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />}
+          : <TagPill x={C.x - 8 - pillW('≈ 0')} y={y(r20Idx) + 19} text="≈ 0" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />}
       </g>
     )
   }
@@ -1368,7 +1369,7 @@ function IpsecParts({ A, P, scene }) {
     const chip = (x, y, text, oo, glow = 0, red = 0) => (
       <g opacity={oo} transform={`translate(${sh * (red ? 1 : 0)} 0)`}>
         {glow > 0.001 && <rect x={x - 34} y={y - 22} width="68" height="44" rx="12" fill="var(--warning)" opacity={0.35 * glow} />}
-        <rect x={x - 26} y={y - 14} width="52" height="28" rx="7" fill="var(--surface)" stroke={red > 0.5 ? 'var(--error)' : 'var(--text-primary)'} strokeWidth={red > 0.5 ? 3 : 2.5} />
+        <rect x={x - (P ? 24 : 26)} y={y - 14} width={P ? 48 : 52} height="28" rx="7" fill="var(--surface)" stroke={red > 0.5 ? 'var(--error)' : 'var(--text-primary)'} strokeWidth={red > 0.5 ? 3 : 2.5} />
         <T x={x} y={y + 7} w={800}>{text}</T>
       </g>
     )
@@ -1376,7 +1377,7 @@ function IpsecParts({ A, P, scene }) {
     const portO = A.p('port', 0.4) * (1 - A.p('fix', 0.4))
     return (
       <g opacity={o}>
-        {ikeO > 0.001 && [0, 0.18].map((d, i) => {
+        {ikeO > 0.001 && [0, 0.32].map((d, i) => {
           const q = clamp(ikeP * 1.2 - d)
           const [x, y] = along(path, q)
           return <g key={i}>{chip(x, y, 'IKE', ikeO)}</g>
@@ -1431,7 +1432,7 @@ function IpsecParts({ A, P, scene }) {
       if (P) { y = mix(y, X.inY, into); y = mix(y, X.exitY, out); y += (X.dropY - X.exitY) * drop }
       else { x = mix(x, Bx.x + (Bx.w - W) / 2, into); x = mix(x, X.exit, out); y += (X.dropY - X.laneY) * drop }
       const amber = A.p('rewrites', 0.3, 0.5)
-      pk.push({ key: 'ah', x, y, W, o: A.p('seal', 0.4) * (1 - A.p('thrown', 0.6)), blocks: [{ label: 'IP', w: ws[0], kind: 'hdr', amber: amber > 0.5, hi: A.p('outer7', 0.3) * (1 - amber) }, { label: 'AH', w: ws[1], kind: 'hdr' }, { label: 'data', w: ws[2], kind: 'data' }], seal: [0, W], broken: A.p('breaks', 0.4), glowL: pulse(A, 'outer7', 1.6), x2: A.p('breaks', 0.3, 0.9), over: !P || into < 0.5 })
+      pk.push({ key: 'ah', x, y, W, o: A.p('seal', 0.4) * (1 - A.p('thrown', 0.6)), blocks: [{ label: 'IP', w: ws[0], kind: 'hdr', amber: amber > 0.5, hi: A.p('outer7', 0.3) * (1 - amber) }, { label: 'AH', w: ws[1], kind: 'hdr' }, { label: 'data', w: ws[2], kind: 'data' }], seal: [0, W], broken: A.p('breaks', 0.4), glowL: pulse(A, 'outer7', 1.6), x2: A.p('breaks', 0.3, 0.9), over: true })
     }
     if (b === 8) {
       const udp = A.p('wrap', 0.5, 0, backOut)
@@ -1469,7 +1470,7 @@ function IpsecParts({ A, P, scene }) {
         {p.x2 > 0.001 && <XBadge x={p.x + p.W / 2} y={p.y + h / 2} s={0.85} o={p.x2} />}
         {(p.ok || 0) > 0.001 && <Check x={p.x + p.W + 22} y={p.y + h / 2} s={0.8} o={p.ok} />}
         {(p.newO || 0) > 0.001 && <Pill x={p.x + p.blocks[0].w + p.blocks[1].w / 2} y={p.y - 30} text="NEW" s={19} c="var(--text-primary)" o={p.newO} />}
-        {P && p.key === 'esp2' && <Pill x={p.x + p.blocks[0].w + p.blocks[1].w / 2} y={p.y - 30} text=":4500" s={19} c="var(--text-primary)" o={A.p('ff8', 0.3)} />}
+        {P && p.key === 'esp2' && <Pill x={p.x + p.blocks[0].w + p.blocks[1].w / 2} y={p.y - 30} text=":4500" s={19} c="var(--text-primary)" o={A.p('ff8', 0.3) * (1 - A.p('track', 0.3))} />}
       </g>
     )
     const intO = A.p('integrity', 0.4) * (1 - A.p('#8', 0.4))
@@ -1488,7 +1489,7 @@ function IpsecParts({ A, P, scene }) {
         {many > 0.001 && X.pcs.map(([x, y], k) => (
           <g key={k} opacity={many}>
             <Device type="pc" x={x} y={y} s={P ? 0.4 : 0.48} />
-            {!P && <T x={x} y={y + 44} w={700}>{`PC ${k + 1}`}</T>}
+            {!P && <T x={x} y={y + 40} w={700}>{`PC ${k + 1}`}</T>}
           </g>
         ))}
         {pk.map(p => pkNode(p, false))}
