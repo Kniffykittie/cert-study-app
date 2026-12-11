@@ -195,13 +195,13 @@ function ClassPlan({ A, P, scene, ctx }) {
         // lab title would run into the full "Packet Tracer · …" text)
         const rightText = r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
         const rightP = lc && !P ? typeOn(lc.opens) : null
-        const labelY = descLines.length ? y + (P ? 24 : 26) : two ? y + h / 2 - 4 : cy + 7
+        const labelY = descLines.length ? y + (P ? 22 : 26) : two ? y + h / 2 - 4 : cy + 7
         return (
           <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
-            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
             {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 5} y={y + 8} width="3.5" height={(h - 16) * bar} rx="1.75" fill="var(--purple-text)" opacity="0.8" />}

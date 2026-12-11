@@ -841,7 +841,9 @@ function NatGw({ A, P }) {
   // phone b8: the Lab 9 card covers the top band (customer, internet, the gateway's label)
   const topCover = P ? A.p('nine', 0.4) * ov : 0
   const o = { ...SET_O, cloud: mo * (1 - topCover), update: mo * (1 - topCover), vpc: mo, igw: mo, pub: mo, priv: mo, db: mo, lb: mo * dimP, web: mo * dimP, extras: A.p('share', 0.5) * mo }
-  const lbl = { ...SET_LBL, update: mo * (1 - topCover), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP, webAddr: myWebLbl ? 0 : mo * dimP }
+  // phone b8: the attacker's packet passes over the cloud, so the update server's label steps back (it plays no part here)
+  const updAside = P && b === G.b8 ? 0.85 * A.p('#10', 0.3) : 0
+  const lbl = { ...SET_LBL, update: mo * (1 - topCover) * (1 - updAside), igw: A.p('internet', 0.4) * mo * (1 - topCover), lb: mo * dimP, db: mo, dbAddr: mo, web: myWebLbl ? 0 : mo * dimP, webAddr: myWebLbl ? 0 : mo * dimP }
   const hi = { igw: igwPulse, db: b === G.b2 ? A.p('database', 0.4) : (b === G.b5 ? bump(A.since('delivers'), 1.2) : 0) }
 
   // NAT gateway: an empty slot until b2b «fix», then the box drops in
