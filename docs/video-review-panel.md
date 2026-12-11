@@ -89,3 +89,32 @@ The round's main lesson is about teacher marks: they had become the biggest sour
 underlines, rings cutting text or circling nothing, five or more on screen). The scratchpad markaudit.js now checks
 every mark automatically, and the rule is at most 3 per beat, never on a list that already animates in, never on a
 dimmed object. Run it before sending a video to the panel, so reviewers spend their time on teaching, not on marks.
+
+## Chapter 1.3 (Phase 222): the first video made with docs/video-build-standard.md
+
+The plan was reviewed by all five roles BEFORE anything was built (two plan rounds, then APPROVED), and the built
+video then went through the full panel. All five reports passed grading. Between them, the panel still found:
+
+- **Facts that disagreed between the video, the chapter and the labs** (SME): which subnet uses the VPN tunnel, and
+  whether customers reach the web server directly or through the load balancer. One exam number was rounded
+  ("forty-nine thousand" for 49,152). Fix the chapter or the video so they say the same thing, never leave both.
+- **Lab detail delivered in class** (teacher + beginner, independently): router terms only the lab needs ("inside
+  global / inside local"), a lab shortcut that seemed to contradict the rule just taught. Keep lab caveats short; the
+  lab explains its own output.
+- **Terms used before they're taught** ("the list", "the group", "the final deny") and a forward reference left
+  hanging for four beats.
+- **Teacher voice gaps:** no praise of the learner's method after a think-moment; no spoken half-time point in a
+  35-minute class.
+- **Motion:** the key change (the NAT rewrite) happened in a chip parked far from the NAT gateway, so the eye
+  bounced; facts for two options piled up with no column headers; a lab frame buried the map under six overlays.
+- **Phone:** table cells with no words (colour only), a spoken address split across two subtitles, labels cut by a
+  cloud outline, a lab command card missing on phones.
+
+Round 2 (motion + phone, because the fixes rebuilt several scenes and re-recorded 20 lines): 52 of the motion items
+verified FIXED. The fixes had created a handful of new overlaps (a docked chip leaving word fragments of the dimmed
+label behind it, a tag that read as the opposite choice on phones, fact cards with the layer behind peeking out),
+all fixed in a short third pass.
+
+Tooling lessons: give each fix agent its own scene file and a per-file brief so five can work at once; capture
+folders must start empty (leftover frames from a longer earlier run were mixed into review sheets); a moving
+progress bar has to be big enough to count as motion for the stillness scan.
