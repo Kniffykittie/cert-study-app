@@ -423,7 +423,7 @@ const LESSON_1_3 = {
         // b5
         {
           say: 'This is also why cloud networking feels instant. When you create a gateway or a load balancer in a cloud console, nobody walks into a data center with a box. The provider\'s software starts it on shared servers. NFV is often paired with SDN, software-defined networking, which controls the network centrally. That\'s chapter one point eight. And that\'s the first half of today done: what the cloud is, who\'s responsible for what, the service and deployment models, and NFV. From here on, it\'s one design, built step by step.',
-          cues: { instant: 'instant', create: 'create', nobody: 'nobody', starts: 'starts', sdn: 'sdn', half: 'half', onedesign: 'design' },
+          cues: { instant: 'instant', create: 'create', nobody: 'nobody', starts: 'starts', sdn: 'sdn', centrally: 'centrally', chap18: 'eight', half: 'half', onedesign: 'design' },
         },
       ],
     },

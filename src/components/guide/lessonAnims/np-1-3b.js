@@ -1250,7 +1250,7 @@ function NfvBoxes({ A, P }) {
             </g>
           )}
           <Pill x={C5.nfv[0]} y={C5.nfv[1]} text="NFV = functions as software" s={20} c="var(--text-primary)" w={C5.full ? 470 : undefined} o={A.p('sdn', 0.4)} />
-          <Pill x={C5.sdn[0]} y={C5.sdn[1]} text="SDN = central control (1.8)" s={20} c="var(--accent-blue)" w={C5.full ? 470 : undefined} o={A.p('sdn', 0.4, 0.5)} />
+          <Pill x={C5.sdn[0]} y={C5.sdn[1]} text={A.on('chap18') ? 'SDN = central control (1.8)' : 'SDN = central control'} s={20} c="var(--accent-blue)" w={C5.full ? 470 : undefined} o={A.p('centrally', 0.4)} />
         </g>
       )}
 

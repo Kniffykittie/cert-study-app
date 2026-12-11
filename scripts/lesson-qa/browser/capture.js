@@ -74,6 +74,8 @@ async function seek(page, abs) {
 }
 ;(async () => {
   const browser = await chromium.launch()
+  // start from an empty folder: frames left over from an earlier, longer run would otherwise be mixed into the review
+  fs.rmSync(`${OUT}/frames`, { recursive: true, force: true })
   fs.mkdirSync(`${OUT}/frames`, { recursive: true })
   const { page, errors } = await open(await browser.newContext({ viewport: { width: 1180, height: 1000 } }))
   const frame = page.locator('[aria-label^="Lesson:"]')
