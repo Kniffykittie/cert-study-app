@@ -215,7 +215,7 @@ function ProtoField({ A, P, scene }) {
 
   // ---------- table ----------
   const TB = P
-    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 352, compress), title: 30, row0: 70, pitch: 56, num: 114, name: 202, ports: 500 }
+    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 360, compress), title: 30, row0: 70, pitch: 56, num: 114, name: 202, ports: 500 }
     : { x: 60, w: 840, y: 296, h: 220, title: 30, row0: 60, pitch: 35, num: 150, name: 250, ports: 660 }
   const rowY = i => TB.y + TB.row0 + i * TB.pitch
   const table = (
@@ -258,7 +258,7 @@ function ProtoField({ A, P, scene }) {
               : <Txt x={TB.name} y={y + 7} s={P ? 20 : 20} w={800} anchor="start" o={ro} fill={r.dim ? 'var(--text-secondary)' : 'var(--text-primary)'}>{r.name}</Txt>}
             {portsText && <Txt x={TB.ports} y={y + 7} s={P ? 19 : 20} w={800} anchor={P ? 'end' : 'middle'} o={i === 4 ? o : portsO[i]}>{portsText}</Txt>}
             {/* a neutral note beside (desktop) or under (phone) the name: SCTP has ports, it just isn't on the exam's list */}
-            {r.tag && <Pill x={P ? TB.name : TB.name + 166} y={P ? y + 36 : y + 6} text={r.tag} s={19} anchor="start" c="var(--text-secondary)" o={portsO[i]} />}
+            {r.tag && <Pill x={P ? TB.name : TB.name + 166} y={P ? y + 34 : y + 5} text={r.tag} s={19} anchor="start" c="var(--text-secondary)" o={portsO[i]} />}
           </g>
         )
       })}
