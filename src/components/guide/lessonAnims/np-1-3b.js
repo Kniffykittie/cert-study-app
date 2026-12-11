@@ -197,7 +197,7 @@ function rsL(P) {
 const rowTop = (L, r) => L.top + (4 - r) * L.rh
 const colMid = (L, c) => L.x[c] + L.cw / 2
 
-function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P, txtO = 1 }) {
+function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P }) {
   if (p <= 0.001) return null
   const x = L.x[c] + (P ? 4 : 5), y = rowTop(L, r) + 3, w = L.cw - (P ? 8 : 10), h = L.rh - 6
   const k = (0.88 + 0.12 * p) * (1 + 0.06 * pulse)
@@ -208,7 +208,20 @@ function Cell({ L, c, r, who, p, glow = 0, pulse = 0, P, txtO = 1 }) {
       {glow > 0 && <rect x={x - 7} y={y - 7} width={w + 14} height={h + 14} rx="12" fill="var(--accent-purple)" opacity={0.35 * glow} />}
       <rect x={x} y={y} width={w} height={h} rx="7" fill={you ? tint('var(--accent-purple)', 32) : tint('var(--text-secondary)', 12)} stroke={you ? 'var(--accent-purple)' : 'var(--text-secondary)'} strokeWidth="2" />
       {!you && <rect x={x} y={y} width={w} height={h} rx="7" fill="url(#rs-hatch)" />}
-      <Txt x={cx} y={cy + 7} s={19} w={800} o={txtO}>{you ? 'You' : P ? 'Prov.' : 'Provider'}</Txt>
+      <Txt x={cx} y={cy + 7} s={19} w={800}>{you ? 'You' : P ? 'Prov.' : 'Provider'}</Txt>
+    </g>
+  )
+}
+
+function PatchTag({ x, y, lx, ly, text, s = 19, o = 1 }) {
+  if (o <= 0.001) return null
+  const w = tw(text, s) + 52, h = s + 16
+  return (
+    <g opacity={o} data-obj="patch tag">
+      <line x1={lx} y1={ly} x2={lx} y2={y - h / 2} stroke="var(--text-primary)" strokeWidth="2.5" />
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      <Moon x={x - w / 2 + 18} y={y} s={0.75} />
+      <Txt x={x - w / 2 + 34} y={y + s * 0.36} s={s} w={800} anchor="start">{text}</Txt>
     </g>
   )
 }
@@ -311,12 +324,17 @@ function RespStack({ A, P }) {
   // b6 Dana's tag hovers over the headings; it gives way to the ✓ on «hers»
   const dX = P ? 348 : gridMid, dY = (P ? 92 : 66) + (A.reduced ? 0 : 3 * Math.sin(t * 2.2))
   const danaO = A.p('pick', 0.4) * fadeOut(A, 'hers', 0.25)
-  const moonO = A.p('two', 0.45) * fadeOut(A, 'concrete')
+  // the 2 a.m. patch tag: under the IaaS column on «two» (b6) until «method»; again on «night» (b9)
+  const tagB6 = A.p('two', 0.45, 0, backOut) * fadeOut(A, 'method', 0.35)
+  const tagB9 = A.p('night', 0.45, 0, backOut)
+  const tagPos = P ? { x: 300, y: 486, ly: 446 } : { x: 505, y: 448, ly: 416 }
+  const osGlow = bump(A.since('two') - 0.2, 1.4) + bump(A.since('night'), 1.6)
 
   // desktop band under the grid (examples, Brightwater's pick, the three-ways chips)
   const BY = [440, 461, 482, 503]
   const exO = fadeOut(A, 'concrete')
-  const bandLine = (x, text, k, row, d = 0, o = 1) => {
+  const b8O = fadeOut(A, 'job', 0.4)
+  const bandLine = (x, text, k, row, d = 0, o = b8O) => {
     const lp = A.p(k, 0.5, d)
     return lp > 0.001 && o > 0.001 && <Txt key={`${x}-${row}`} x={x} y={BY[row]} s={fs} w={800} o={o}>{typed(text, lp)}</Txt>
   }
@@ -330,11 +348,14 @@ function RespStack({ A, P }) {
     { k: 'database', lines: ['e.g. managed database', { t: 'you: the tables', k: 'tables' }, { t: 'provider: the server', k: 'underneath' }] },
     { k: 'email', lines: ['e.g. web email'] },
     { k: 'always', lines: ['Always yours', { t: 'exam trap', k: 'trap', amber: true }] },
+    { k: '#6', lines: [] },
     { k: 'method', lines: ['find the line →', 'read the answer'], box: 300, amber: true },
     { k: 'build', lines: ['Brightwater: IaaS'], box: 280 },
     { k: 'site', lines: [] },
     { k: 'job', lines: ['Who patches?'] },
     { k: 'flaw', lines: ['new OS flaw!'], box: 220, amber: true },
+    { k: 'night', lines: ['IaaS: you patch that night'] },
+    { k: 'waits', lines: ['PaaS, SaaS: wait for the provider'] },
     { k: 'naas', lines: ['NaaS: network as a service', '(not on the objective)'], box: 400 },
   ]
   // phone b8: three one-liners under the grid, all visible together, cleared on «remember»
@@ -389,8 +410,7 @@ function RespStack({ A, P }) {
 
       {/* cells */}
       {RS_WHO.map((col, c) => [...col].map((who, r) => (
-        <Cell key={`${c}-${r}`} L={L} c={c} r={r} who={who} P={P} p={cellP(c, r)} pulse={r === 4 ? topPulse(c) : 0} glow={c === 3 && r === 4 ? onlyGlow : 0}
-          txtO={P && r === 2 && c === 1 ? fadeOut(A, 'night', 0.3) : P && r === 2 && c === 2 ? fadeOut(A, 'managed', 0.3, 2.1) : 1} />
+        <Cell key={`${c}-${r}`} L={L} c={c} r={r} who={who} P={P} p={cellP(c, r)} pulse={r === 4 ? topPulse(c) : 0} glow={c === 3 && r === 4 ? onlyGlow : c === 1 && r === 2 ? osGlow : 0} />
       )))}
 
       {/* headings */}
@@ -449,7 +469,8 @@ function RespStack({ A, P }) {
 
       {/* b6 Dana's question, the 2 a.m. moon on the OS row */}
       <DanaTag x={dX} y={dY} o={danaO} vm={A.p('rents', 0.45, 0, backOut)} wrench={A.p('herself', 0.45)} />
-      <Moon x={P ? 168 : 305} y={rowTop(L, 2) + L.rh / 2 - 18 * (1 - A.p('two', 0.5, 0, backOut))} s={P ? 0.85 : 1} o={moonO} />
+      <PatchTag x={tagPos.x} y={tagPos.y} lx={colMid(L, 1)} ly={tagPos.ly} text="2:00 a.m. patch" s={P ? 20 : 19} o={tagB6} />
+      {!P && <PatchTag x={tagPos.x} y={tagPos.y} lx={colMid(L, 1)} ly={tagPos.ly} text="patch that night" o={tagB9} />}
 
       {/* b7 the answer: a ✓ on IaaS */}
       <Check x={P ? 306 : 600} y={P ? 106 : 128} s={P ? 0.7 : 0.9} o={A.p('hers', 0.4, 0.25, backOut)} />
@@ -474,7 +495,7 @@ function RespStack({ A, P }) {
             </g>
           )}
           {A.p('concrete', 0.8) > 0.001 && (
-            <rect x={340} y={420} width={566} height={93} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" opacity={A.p('concrete', 0.3, 0.25)} />
+            <rect x={340} y={420} width={566} height={93} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" opacity={A.p('concrete', 0.3, 0.25) * b8O} />
           )}
           {bandLine(colMid(L, 1), 'Installs OS,', 'installs', 0)}
           {bandLine(colMid(L, 1), 'web, DB', 'installs', 1, 0.35)}
@@ -486,8 +507,8 @@ function RespStack({ A, P }) {
           {bandLine(colMid(L, 3), 'Sets hours', 'hours', 1)}
           {bandLine(colMid(L, 3), '+ staff', 'logins', 2)}
           {bandLine(colMid(L, 3), 'logins', 'logins', 3, 0.3)}
-          <SiteIcon x={78} y={462} o={A.p('site', 0.4, 0, backOut)} />
-          <Txt x={116} y={469} s={20} w={900} anchor="start" o={A.p('site', 0.4, 0.2)}>{typed('1 site × 3 ways', A.p('site', 0.7, 0.2))}</Txt>
+          <SiteIcon x={78} y={462} o={A.p('site', 0.4, 0, backOut) * b8O} />
+          <Txt x={116} y={469} s={20} w={900} anchor="start" o={A.p('site', 0.4, 0.2) * b8O}>{typed('1 site × 3 ways', A.p('site', 0.7, 0.2))}</Txt>
           <Pill x={colMid(L, 1)} y={102} text="Brightwater: IaaS" s={19} c="var(--accent-blue)" o={bwPill} />
           {bwPill > 0.001 && (
             <g opacity={A.p('danas', 0.4, 0, backOut) * fadeOut(A, 'remember')}>
@@ -517,9 +538,8 @@ function RespStack({ A, P }) {
         </g>
       )}
       {/* b8 "the provider patches the operating systems" (PaaS): no cue key on that word, so timed 2.1 s after «managed» */}
-      <Wrench x={P ? colMid(L, 2) : colMid(L, 2) + 49} y={P ? rowTop(L, 2) + L.rh / 2 : rowTop(L, 2) + 14} s={P ? 0.7 : 0.5} o={A.p('managed', 0.4, 2.1, backOut)} />
-      <Moon x={colMid(L, 1) + (P ? -12 : 36)} y={rowTop(L, 2) + L.rh / 2} s={0.7} o={A.p('night', 0.4, 0, backOut)} />
-      <Wrench x={colMid(L, 1) + (P ? 14 : 52)} y={rowTop(L, 2) + L.rh / 2} s={0.6} o={A.p('night', 0.4, 0.25)} />
+      <Wrench x={P ? colMid(L, 2) + 31 : colMid(L, 2) + 49} y={rowTop(L, 2) + (P ? 12 : 14)} s={P ? 0.42 : 0.5} o={A.p('managed', 0.4, 2.1, backOut)} />
+      <Wrench x={colMid(L, 1) + (P ? 31 : 40)} y={rowTop(L, 2) + (P ? 12 : L.rh / 2)} s={P ? 0.42 : 0.55} o={A.p('night', 0.4, 0.25, backOut)} />
       {[2, 3].map((c, i) => <Hourglass key={c} x={P ? colMid(L, c) + 34 : colMid(L, c) + 42} y={P ? 130 : 128} s={P ? 0.7 : 0.85} o={A.p('waits', 0.4, i * 0.3, backOut)} />)}
 
       {/* phone b8: the site, Dana's pick, and the three ways together */}
@@ -817,7 +837,8 @@ function DeployModels({ A, P }) {
         <g opacity={panelsO} transform={`translate(0 ${60 * away})`}>
           {!P && D.panels.map((x0, i) => (
             <g key={i}>
-              <rect x={x0} y={D.top} width={D.w} height={D.h} rx="16" fill="none" stroke="var(--text-secondary)" strokeWidth="2" data-obj={`${TAB[i]} panel outline`} />
+              {/* each panel draws itself in when its name is first spoken (b1–b3); b0 is carried by the two header lines */}
+              {A.p(TABK[i], 0.8) > 0.001 && <rect x={x0} y={D.top} width={D.w} height={D.h} rx="16" fill="none" stroke="var(--text-secondary)" strokeWidth="2" pathLength="100" strokeDasharray={A.p(TABK[i], 0.8, 0, easeInOut) < 1 ? '100' : undefined} strokeDashoffset={100 * (1 - A.p(TABK[i], 0.8, 0, easeInOut))} data-obj={`${TAB[i]} panel outline`} />}
               {panelFns[i](x0, D.top)}
             </g>
           ))}
@@ -833,7 +854,7 @@ function DeployModels({ A, P }) {
                   </g>
                 )
               })}
-              <rect x={D.box.x} y={D.box.y + 4} width={D.box.w} height={D.box.h - 4} rx="14" fill="none" stroke="var(--text-secondary)" strokeWidth="2" />
+              {A.p('public', 0.8) > 0.001 && <rect x={D.box.x} y={D.box.y + 4} width={D.box.w} height={D.box.h - 4} rx="14" fill="none" stroke="var(--text-secondary)" strokeWidth="2" pathLength="100" strokeDasharray={A.p('public', 0.8, 0, easeInOut) < 1 ? '100' : undefined} strokeDashoffset={100 * (1 - A.p('public', 0.8, 0, easeInOut))} />}
               {[0, 1, 2].map(i => phoneW[i] > 0.001 && <g key={i} opacity={phoneW[i]}>{panelFns[i](0, 0)}</g>)}
             </g>
           )}
@@ -978,14 +999,14 @@ function NfvBoxes({ A, P }) {
 
   // ----- b1: the old way, three boxes in a branch rack -----
   const L1 = P
-    ? { branch: [24, 120, 492, 520], bl: [44, 150], rack: [96, 168, 188, 254], boxX: 190, boxW: 160, ys: [220, 295, 370], lblX: 296, sites: [[110, 478], [430, 478]], wan: [270, 466], truck: [150, 570], x3: [200, 580], wrench: [410, 570] }
+    ? { branch: [24, 120, 492, 520], bl: [44, 150], rack: [96, 168, 188, 254], boxX: 190, boxW: 160, ys: [220, 295, 370], lblX: 296, sites: [[110, 545], [430, 545]], wan: [270, 533], truck: [150, 600], x3: [200, 610], wrench: [410, 600] }
     : { branch: [60, 120, 480, 370], bl: [80, 150], rack: [146, 172, 168, 270], boxX: 230, boxW: 140, ys: [228, 303, 378], lblX: 330, sites: [[640, 196], [880, 196]], wan: [760, 184], truck: [690, 330], x3: [748, 340], wrench: [870, 330] }
   const b1O = A.p('branch', 0.5) * fadeOut(A, '#2', 0.4)
   const BOX = [['router', 'rtr1', 'Router'], ['firewall', 'fw1', 'Firewall'], ['compress', 'opt1', 'WAN optimizer']]
 
   // ----- b2–b4: one server, three VNFs -----
   const S = P
-    ? { srv: [40, 130, 316, 220], lane: 58, tx: 211, tw: 270, th: 60, ys: [170, 240, 310], srvLbl: [198, 375], mix: [130, 410], app: [130, 470], appW: 130, appLbl: [130, 528], pool: [300, 385, 470], poolY: 440, poolW: 76, poolLbl: [385, 548], mg: [385, 398], chainLbl: [198, 402], clone: [441, 240], cloneW: 146, head: [440, 146], arrow: [[400, 164], [348, 226]], tick: [247, 240], clock: [80, 450], mins: [106, 457], weeks: [250, 457] }
+    ? { srv: [40, 130, 316, 220], lane: 58, tx: 211, tw: 270, th: 60, ys: [170, 240, 310], srvLbl: [198, 375], mix: [130, 470], app: [130, 530], appW: 130, appLbl: [130, 592], pool: [300, 385, 470], poolY: 512, poolW: 76, poolLbl: [385, 622], mg: [385, 466], chainLbl: [198, 402], clone: [441, 240], cloneW: 146, head: [440, 146], arrow: [[400, 164], [348, 226]], tick: [247, 240], clock: [80, 450], mins: [106, 457], weeks: [250, 457] }
     : { srv: [100, 150, 280, 270], lane: 118, tx: 252, tw: 232, th: 64, ys: [197, 285, 373], srvLbl: [240, 448], mix: [560, 150], app: [515, 270], appW: 130, appLbl: [515, 330], pool: [690, 785, 880], poolY: 300, poolW: 80, poolLbl: [785, 408], mg: [785, 196], chainLbl: [398, 292], clone: [536, 285], cloneW: 232, head: [480, 124], arrow: [[466, 142], [372, 266]], tick: [289, 285], clock: [480, 400], mins: [506, 407], weeks: [630, 407] }
   const one = A.p('one', 0.8, 0, easeInOut)
   const srvO = A.p('one', 0.5) * fadeOut(A, '#5', 0.5)
@@ -1008,8 +1029,16 @@ function NfvBoxes({ A, P }) {
   const visitGlow = i => bump(A.since(['rtr3', 'fw3', 'opt3'][i]) - 0.3, 0.9)
   const chain = A.p('chaining', 0.9, 0, easeInOut) * fadeOut(A, '#5', 0.5)
 
+  // phone: the rack (b1) and the server (b2–b4) are drawn in base coordinates and zoomed to fill the frame:
+  // b1 1.3× around the rack, b2 1.2× (room below for the comparison), b3–b4 1.3× once that comparison has gone.
+  // Each zoom is [origin x, origin y, screen x, screen y, scale]; they blend on «one» and at the start of b3.
   const zp = P ? A.p('#3', 0.8, 0, easeInOut) : 0
-  const zoomS = P && zp > 0.001 ? `translate(${mix(198, 250, zp)} ${mix(240, 300, zp)}) scale(${1 + 0.3 * zp}) translate(-198 -240)` : undefined
+  let zoomS
+  if (P) {
+    const T1 = [190, 295, 180, 330, 1.3], T2 = [198, 240, 270, 262, 1.2], T3 = [198, 240, 250, 300, 1.3]
+    const T = T1.map((v, i) => mix(mix(v, T2[i], one), T3[i], zp))
+    zoomS = `translate(${T[2]} ${T[3]}) scale(${T[4]}) translate(${-T[0]} ${-T[1]})`
+  }
   // phone b4 pieces sit in screen space below the zoomed server
   const S4 = P
     ? { clone: [250, 500], cloneW: 260, pill: 1, clock: [100, 594], mins: [126, 601], weeks: [270, 601], head: [440, 138], arrow: [[488, 152], [455, 298]] }
@@ -1025,14 +1054,14 @@ function NfvBoxes({ A, P }) {
     ? { bolt: [176, 148], inst: [250, 156], con: [40, 176, 290, 154], btn: [185, 282], person: [430, 262], rack: [60, 370, 420, 156], rackLbl: [270, 360], rows: [412, 482], tiles: [120, 220, 320, 420], gw: 3, nfv: [270, 572], sdn: [270, 620], full: true }
     : { bolt: [96, 128], inst: [170, 136], con: [60, 170, 320, 200], btn: [220, 296], person: [490, 290], rack: [600, 170, 310, 240], rackLbl: [755, 156], rows: [222, 300, 378], tiles: [660, 755, 850], gw: 2, nfv: [290, 478], sdn: [690, 478], full: false }
   const halfO = A.p('half', 0.5, 0, easeInOut)
-  const b5O = A.p('#5', 0.5, 0.3) * (1 - 0.8 * halfO)
+  const b5O = A.p('#5', 0.5, 0.3) * (1 - 0.9 * halfO)
   // the four named items are timed by word position between «half» (word 0) and «onedesign» (word 24)
   const span = A.since('half') - A.since('onedesign')
   const wordAt = i => (Number.isFinite(span) && span > 0 ? span : 9) * i / 24
   const HALF = [['What the cloud is', 4], ['Who\'s responsible', 8], ['Service + deployment models', 13], ['NFV', 18]]
   const H5 = P
-    ? { card: [32, 136, 476, 490], head: [270, 188], hs: 24, x: 74, tx: 100, ys: [248, 296, 344, 392], ls: 21, next: [[270, 462], [270, 492]], vpc: [190, 520, 160, 76] }
-    : { card: [170, 120, 620, 380], head: [480, 168], hs: 26, x: 232, tx: 262, ys: [222, 266, 310, 354], ls: 22, next: [[480, 446]], vpc: [628, 232, 120, 110] }
+    ? { card: [24, 128, 492, 512], head: [270, 188], hs: 24, x: 74, tx: 100, ys: [248, 296, 344, 392], ls: 21, next: [[270, 462], [270, 492]], vpc: [190, 520, 160, 76] }
+    : { card: [50, 112, 860, 398], head: [480, 168], hs: 26, x: 232, tx: 262, ys: [222, 266, 310, 354], ls: 22, next: [[480, 446]], vpc: [628, 232, 120, 110] }
   const click = A.p('create', 0.5, 0.3, easeInOut)
   const pressed = bump(A.since('create') - 0.8, 0.5)
 
@@ -1083,6 +1112,7 @@ function NfvBoxes({ A, P }) {
           <Txt x={L1.bl[0]} y={L1.bl[1]} s={fs} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('branch', 0.4, 0.4)}>New branch</Txt>
         </g>
       )}
+      <g transform={zoomS}>
       {/* the rack (b1) becomes one server (b2) */}
       {A.p('branch', 0.5) * fadeOut(A, 'one', 0.5) > 0.001 && (
         <g opacity={A.p('branch', 0.5, 0.3) * fadeOut(A, 'one', 0.5)} data-obj="rack">
@@ -1090,7 +1120,6 @@ function NfvBoxes({ A, P }) {
           {[0, 1].map(i => <line key={i} x1={L1.rack[0] + 8 + i * (L1.rack[2] - 16)} y1={L1.rack[1] + 6} x2={L1.rack[0] + 8 + i * (L1.rack[2] - 16)} y2={L1.rack[1] + L1.rack[3] - 6} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="2 6" />)}
         </g>
       )}
-      <g transform={zoomS}>
       {srvO > 0.001 && (
         <g opacity={srvO} data-obj="standard server">
           <rect x={S.srv[0]} y={S.srv[1]} width={S.srv[2]} height={S.srv[3]} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="3" />
@@ -1115,6 +1144,7 @@ function NfvBoxes({ A, P }) {
           </g>
         )
       })}
+      </g>
       {b >= 1 && b <= 2 && (
         <g opacity={fadeOut(A, '#2', 0.4)}>
           {/* b1 sites, the truck, the wrench */}
@@ -1165,6 +1195,7 @@ function NfvBoxes({ A, P }) {
         </g>
       )}
 
+      <g transform={zoomS}>
       {/* b3 service chaining */}
       {pk && <circle cx={pk.pos[0]} cy={pk.pos[1]} r="9" fill="var(--warning)" stroke="var(--text-primary)" strokeWidth="2" opacity={pk.o} data-obj="packet" />}
       {chain > 0.001 && (

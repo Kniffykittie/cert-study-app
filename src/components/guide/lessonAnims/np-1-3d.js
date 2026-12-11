@@ -101,7 +101,12 @@ function RuleRows({ L, top, rows }) {
         <T x={L.txtX} y={l1} w={800} anchor="start">{r.t1}</T>
         {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 3} y={l2 - 16} width={r.box[1] - r.box[0] + 6} height="20" rx="5" fill="var(--text-primary)" opacity={0.22 * r.box[2]} />}
         {r.t2 && <T x={L.txtX} y={l2} w={700} anchor="start">{r.t2}</T>}
-        {r.tag && r.tag[1] > 0.001 && <T x={L.x + L.w - 12} y={l2} w={800} anchor="end" o={r.tag[1]}>{r.tag[0]}</T>}
+        {r.tag && r.tag[1] > 0.001 && (
+          <g opacity={r.tag[1]}>
+            <rect x={L.x + L.w - 4 - r.tag[2]} y={l2 - 17} width={r.tag[2]} height="22" rx="11" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <T x={L.x + L.w - 4 - r.tag[2] / 2} y={l2} w={800}>{r.tag[0]}</T>
+          </g>
+        )}
         {r.nm > 0.001 && <T x={L.x + L.w - 12} y={r.t2 ? l2 : l1} w={800} anchor="end" o={r.nm}>no match</T>}
         {r.tick > 0.001 && <Check x={L.x + L.w - 22} y={l2 - 6} s={L.rh > 48 ? 0.95 : 0.7} o={r.tick} />}
         {r.struck > 0.001 && <line x1={L.txtX - 6} y1={l1 - 6} x2={L.txtX + 6 + 340 * r.struck} y2={l1 - 6} stroke="var(--text-primary)" strokeWidth="3" />}
@@ -215,7 +220,7 @@ function SgList({ A, P, scene }) {
       hi: i === 0 && b === 5 ? [0, 206, pulse(A, 'blocks', 2.0, 0.4)] : null,
       glow: i === 3 && b === 3 ? A.p('bottom', 0.4) : 0,
       box: i === 2 && b === 10 ? [...ANY_X, A.p('tradeoff', 0.4)] : null,
-      tag: i === 2 && b === 10 ? ['wide', A.p('tradeoff', 0.4, 0.3)] : null,
+      tag: i === 2 && b === 10 ? [P ? '← wide' : 'wide', A.p('tradeoff', 0.4, 0.3), P ? 84 : 56] : null,
     }
   })
   const outRows = OUT_RULES.map((r, i) => {
@@ -460,7 +465,7 @@ function SgList({ A, P, scene }) {
       )}
       {/* b2 onward: the security list */}
       {listTitleO > 0.001 && (
-        <T x={36} y={L.titleY} w={900} anchor="start" o={listTitleO * (P ? (b === 10 ? 1 - A.p('bonus', 0.3) : b === 11 || b === 12 ? 1 - nlO : b === 13 ? 1 - namesO : 1) : (b === 11 || b === 12 ? 1 - 0.7 * nlO : b === 13 ? 1 - namesO : 1))}>{P ? 'Security list · on the subnet' : 'Security list (on the subnet)'}</T>
+        <T x={36} y={L.titleY} w={900} anchor="start" o={listTitleO * (P ? (b === 11 || b === 12 ? 1 - nlO : b === 13 ? 1 - namesO : 1) : (b === 11 || b === 12 ? 1 - 0.7 * nlO : b === 13 ? 1 - namesO : 1))}>{P ? 'Security list · on the subnet' : 'Security list (on the subnet)'}</T>
       )}
       {preO > 0.001 && (
         <g opacity={preO}>
@@ -510,13 +515,9 @@ function SgList({ A, P, scene }) {
       {/* phone tags under the outbound rules */}
       {P && b === 9 && <Pill x={270} y={600} text="Timeout? Check the outbound rules" s={19} c="var(--text-primary)" o={A.p('job', 0.4) * (1 - inView)} />}
       {P && b === 9 && <Pill x={270} y={637} text="✓ follow the reply" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('habit', 0.4)} />}
-      {P && b === 10 && <Pill x={270} y={642} text="Stateless = write the reply rule too" s={19} c="var(--text-primary)" o={A.p('write', 0.4)} />}
-      {P && b === 10 && A.on('bonus') && (
-        <g opacity={A.p('bonus', 0.4)}>
-          <rect x={30} y={344} width={480} height="28" rx="10" fill={tint('var(--accent-blue)', 22)} stroke="var(--text-primary)" strokeWidth="2" />
-          <T x={44} y={364} w={900} anchor="start">{'Lab 9 bonus' + typed(': ping replies dropped', A.p('ping', 0.7))}</T>
-        </g>
-      )}
+      {/* phone: the bonus lab takes the reply-rule pill's slot under the rules (it used to cover the panel heading) */}
+      {P && b === 10 && <Pill x={270} y={642} text="Stateless = write the reply rule too" s={19} c="var(--text-primary)" o={A.p('write', 0.4) * (1 - A.p('bonus', 0.3))} />}
+      {P && b === 10 && <TagPill x={99} y={642} w={342} text={'Lab 9 bonus' + typed(': ping replies dropped', A.p('ping', 0.7))} fill={tint('var(--accent-blue)', 18)} o={A.p('bonus', 0.3, 0.3)} />}
       {/* b10: the number line of temporary ports */}
       {nlO > 0.001 && (
         <g opacity={nlO}>
@@ -545,12 +546,13 @@ function SgList({ A, P, scene }) {
       {sumO > 0.001 && (
         <g opacity={sumO}>
           {[['Group: on the server · stateful', 'Groups: on resources · stateful', 'g11'], ['List: on the subnet · stateless', 'Lists: on subnets · typically stateless', 'list']].map(([s1, s2, k], i) => {
-            // b12: the lines drop a little on phones to make room for the names, then take the exam's wording on «remember»
-            const y = P ? mix(596, 614, b === 13 ? A.p('names', 0.6) : 0) + i * (b === 13 ? mix(30, 28, A.p('names', 0.6)) : 30) : 404 + i * 40
+            // phone: centred in the emptied panel (b11), then down to the bottom to make room for the names (b12); the
+            // exam's wording arrives on «remember»
+            const y = P ? mix(490, 614, b === 13 ? A.p('names', 0.6) : 0) + i * (b === 13 ? mix(30, 28, A.p('names', 0.6)) : 30) : 404 + i * 40
             const g = b === 13 ? pulse(A, 'rem12', 2.4) : 0
             const o1 = b === 13 ? 1 - A.p('rem12', 0.25) : 1, o2 = b === 13 ? A.p('rem12', 0.3, 0.25) : 0
             return (
-              <g key={k} opacity={A.p(k, 0.4)}>
+              <g key={k} opacity={A.p(k, 0.4, P && b === 12 ? 0.35 : 0)}>
                 {g > 0 && <rect x={30} y={y - 20} width={P ? 360 : 372} height="27" rx="8" fill="var(--warning)" opacity={0.4 * g} />}
                 <T x={36} y={y} w={900} anchor="start" o={o1}>{s1}</T>
                 <T x={36} y={y} w={900} anchor="start" o={o2}>{s2}</T>
@@ -682,7 +684,8 @@ function VpnDx({ A, P, scene }) {
   // phone: starts from sg-lists' −160 shift of the whole map and eases to +140 on the VPC group only
   const sh = scene?.visual?.phoneShift || { y: 140, cue: 'hybrid' }
   const sp = P ? A.p(sh.cue, 0.8, 0, easeInOut) : 1
-  const mapY = P ? -160 * (1 - sp) : 0, vpcY = P ? sh.y * sp : 0
+  const lift = !P ? 0 : A.b === 8 ? 14 * A.p('ten', 0.6, 0, easeInOut) : A.b === 9 ? 14 * (1 - A.p('#9', 0.8, 0, easeInOut)) : 0
+  const mapY = P ? -160 * (1 - sp) : 0, vpcY = P ? sh.y * sp - lift : 0
   const vg = [S.vgw[0], S.vgw[1] + vpcY]
   const G = P
     ? {
@@ -699,7 +702,7 @@ function VpnDx({ A, P, scene }) {
       q: [640, 178], qStop: [478, 392], dbChk: [736, 340],
       vMeter: [340, 300], dMeter: [420, 492], lock: [176, 392],
     }
-  const R = P ? { x: 330, r: [164, 188, 212, 236, 260] } : { x: 34, r: [50, 78, 106, 130] }
+  const R = P ? { x: 342, r: [164, 188, 212, 236, 260] } : { x: 34, r: [50, 78, 106, 130] }
   // ----- the two paths -----
   const vgwO = A.p('gateway', 0.4)
   const tunP = b === 1 ? A.p('between', 1.4, 0, easeInOut) : b > 1 ? 1 : 0
@@ -707,15 +710,15 @@ function VpnDx({ A, P, scene }) {
   const chooseP = b === 7 ? A.p('chooses', 0.5) * (1 - A.p('worth', 0.5)) : 0
   const tunGlow = b === 7 ? A.p('chooses', 0.4) * (1 - A.p('backup', 0.4)) : 0
   const slotsO = b === 0 ? A.p('two', 0.4) : b === 1 ? 1 - A.p('between', 0.4) : 0
-  const lowSlotO = b === 0 ? A.p('two', 0.4) : b === 1 ? 1 : b === 2 ? 1 - A.p('#2', 0.4) : b === 3 ? A.p('dedicated', 0.5) : 0
+  const lowSlotO = b === 0 ? A.p('two', 0.4) : b === 1 ? 1 - A.p('sitetosite', 0.4) : b === 3 ? A.p('dedicated', 0.5) : 0
   const dxP = b === 4 ? (A.on('physical') ? 0.55 + 0.45 * A.p('physical', 0.8, 0, easeInOut) : 0.55 * A.p('circuit', 1.2, 0, easeInOut)) : b > 4 ? 1 : 0
-  const dxDim = b === 8 && P ? 1 - 0.8 * A.p('#8', 0.5) : 1
+  const dxDim = b !== 8 ? 1 : P ? 1 - 0.8 * A.p('#8', 0.5) : 1 - 0.85 * A.p('ten', 0.5)
   const dxO = (1 - 0.75 * chooseP) * dxDim
   const road = b === 6 ? A.p('road', 0.8, 0, easeInOut) : 0
   const boxO = b === 4 ? A.p('carrier', 0.4) : b > 4 ? 1 : 0
   // the fact cards (b3–b7) sit over the VPC, whose contents step back while they're up
   const cardsO = b === 3 ? A.p('set', 0.5) : b > 3 && b < 8 ? 1 : b === 8 ? 1 - A.p('ten', 0.5) : 0
-  const vin = 1 - (P ? 1 : 0.85) * cardsO
+  const vin = 1 - cardsO
   // ----- map -----
   const cloudO = (P ? A.p(sh.cue, 0.5, 0.4) : 1) * (b === 4 ? 1 - 0.6 * A.p('never', 0.5) : b === 5 || b === 6 ? 0.4 : b === 7 ? 0.4 + 0.6 * A.p('#7', 0.5) : b === 8 ? 1 - 0.7 * A.p('ten', 0.5) : 1)
   const recGlow = pulse(A, 'records', 1.6)
@@ -903,6 +906,12 @@ function VpnDx({ A, P, scene }) {
         <g>
           <T19 x={FC.vpn[0] + 12} y={FC.title} w={900}>{P ? 'VPN' : 'Site-to-site VPN'}</T19>
           {!P && b === 7 && <Pill x={FC.vpn[0] + FC.vpn[1] - 10} y={FC.title - 6} anchor="end" text="Dana's choice ✓" s={19} c="var(--success)" fill={tint('var(--success)', 14)} o={A.p('chooses', 0.4)} />}
+          {P && b === 7 && (
+            <g opacity={A.p('chooses', 0.4)}>
+              <rect x={FC.vpn[0] + 6} y={484} width={FC.vpn[1] - 12} height="26" rx="13" fill={tint('var(--success)', 14)} stroke="var(--success)" strokeWidth="2" />
+              <T19 x={FC.vpn[0] + FC.vpn[1] / 2} y={503} anchor="middle">Dana&apos;s choice ✓</T19>
+            </g>
+          )}
           {vpnVals.map(([v, g], i) => (
             <g key={i}>
               {rowGlow(P ? FC.vpn[0] + 4 : FC.vpn[0] + 6, P ? FC.vpn[1] - 8 : FC.vpn[1] - 12, FC.rows[i], g)}
@@ -917,7 +926,10 @@ function VpnDx({ A, P, scene }) {
           <T19 x={FC.dx[0] + 12} y={FC.dxTitle} w={900} o={b === 3 || (b === 4 && !A.on('direct')) ? 1 : 0}>Dedicated circuit</T19>
           <T19 x={FC.dx[0] + 12} y={FC.dxTitle} w={900} o={b === 4 ? A.p('direct', 0.4) : b > 4 ? 1 : 0}>Direct Connect (AWS)</T19>
           {P
-            ? <><T19 x={FC.dx[0] + 12} y={FC.sub[0]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4)}>ExpressRoute /</T19><T19 x={FC.dx[0] + 12} y={FC.sub[1]} w={700} fill="var(--text-secondary)" o={A.p('interconnect', 0.4)}>Cloud Interconnect</T19></>
+            ? <g>
+              <g opacity={1 - (b === 7 ? A.p('backup', 0.3) : 0)}><T19 x={FC.dx[0] + 12} y={FC.sub[0]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4)}>ExpressRoute /</T19><T19 x={FC.dx[0] + 12} y={FC.sub[1]} w={700} fill="var(--text-secondary)" o={A.p('interconnect', 0.4)}>Cloud Interconnect</T19></g>
+              {b === 7 && <T19 x={FC.dx[0] + 12} y={FC.sub[0] + 6} o={A.p('backup', 0.4, 0.3)}>+ VPN as backup</T19>}
+            </g>
             : <T19 x={FC.dx[0] + 12} y={FC.sub[0]} w={700} fill="var(--text-secondary)" o={A.p('expressroute', 0.4)}>{'ExpressRoute' + typed(' / Cloud Interconnect', A.p('interconnect', 0.6))}</T19>}
           {dxVals.map(([v, g], i) => (
             <g key={i}>
@@ -939,7 +951,7 @@ function VpnDx({ A, P, scene }) {
   const upFade = b === 1 ? (A.on('sitetosite') ? A.p('sitetosite', 0.3) : 1 - A.p('sitetosite', 0.2)) : 1
   // the lower slot is only a "?" until the second option is introduced (it isn't more private than the VPN)
   const dxLblText = b <= 2 ? '?' : b === 3 ? 'dedicated circuit (next)' : (b === 4 && !A.on('direct')) ? 'dedicated circuit (next)' : 'Direct Connect (AWS)'
-  const dxLblO = (b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : b === 3 ? A.p('dedicated', 0.4) : b === 4 ? (A.on('direct') ? A.p('direct', 0.4) : 1 - A.p('circuit', 0.3)) : 1) * (b === 8 && P ? 1 - A.p('exam', 0.4) : 1) * (b === 7 ? 1 - 0.6 * chooseP : 1)
+  const dxLblO = (b <= 1 ? lowSlotO : b === 2 ? 0 : b === 3 ? A.p('dedicated', 0.4) : b === 4 ? (A.on('direct') ? A.p('direct', 0.4) : 1 - A.p('circuit', 0.3)) : 1) * (b === 8 && P ? 1 - A.p('exam', 0.4) : 1) * (b === 7 ? 1 - 0.6 * chooseP : 1) * (P ? 1 : dxDim)
   const tagsO = (k, end) => A.p(k, 0.4) * (end ? 1 - A.p(end, 0.4) : 1)
   const sz = 19
   const brk = b === 6 && (
@@ -965,31 +977,25 @@ function VpnDx({ A, P, scene }) {
           </g>
         )}
         {b >= 4 && <T19 x={R.x} y={R.r[1]} o={dxLblO * (b === 4 ? A.p('direct', 0.4) : 1)}>Direct Connect</T19>}
-        {b === 7 && (
-          <g>
-            <T19 x={R.x} y={R.r[2]} o={tagsO('lookups')}>a few hundred / day</T19>
-            <T19 x={R.x} y={R.r[3]} o={tagsO('chooses')}>Dana&apos;s choice ✓</T19>
-            <T19 x={R.x} y={R.r[4]} o={tagsO('backup')}>backup</T19>
-          </g>
-        )}
+        {b === 7 && <T19 x={270} y={432} anchor="middle" o={tagsO('lookups')}>a few hundred lookups / day</T19>}
         {b === 8 && A.on('exam') && (
           <g opacity={A.p('exam', 0.4)}>
-            <rect x={330} y={132} width={184} height={154} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-            <T19 x={340} y={154} w={900}>exam: what</T19>
-            <T19 x={340} y={176} w={900}>each piece does</T19>
+            <rect x={330} y={116} width={184} height={154} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={340} y={138} w={900}>exam: what</T19>
+            <T19 x={340} y={160} w={900}>each piece does</T19>
             {['isakmp policy', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
               const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
               return (
                 <g key={l}>
-                  {h > 0 && <rect x={334} y={186 + i * 24} width="176" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
-                  <T x={340} y={203 + i * 24} w={700} anchor="start" mono>{l}</T>
+                  {h > 0 && <rect x={334} y={170 + i * 24} width="176" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={340} y={187 + i * 24} w={700} anchor="start" mono>{l}</T>
                 </g>
               )
             })}
           </g>
         )}
         {/* left part */}
-        <T19 x={32} y={196} w={700} o={b <= 1 ? lowSlotO : b === 2 ? 1 - A.p('#2', 0.4) : 0}>?</T19>
+        <T19 x={32} y={196} w={700} o={b <= 1 ? lowSlotO : 0}>?</T19>
         {rtO > 0.001 && (
           <g opacity={rtO}>
             <T19 x={30} y={228}>R1:</T19>
@@ -999,15 +1005,20 @@ function VpnDx({ A, P, scene }) {
         )}
         {b === 4 && <T19 x={28} y={314} o={tagsO('never')}>no internet</T19>}
         {brk}
-        {b === 8 && (() => {
-          const notes = [['access', ['Lab:', 'access list 150']], ['private', ['Lab:', 'private subnet']], ['hardest', ['advanced', '~70 min']], ['english', ['every piece', 'explained ✓']]]
-          return notes.map(([k, ls], i) => {
-            const next = notes[i + 1]?.[0]
-            const op = A.p(k, 0.3, i ? 0.15 : 0) * (next ? 1 - A.p(next, 0.15) : 1)
-            return op > 0.001 && <g key={k} opacity={op}><T19 x={28} y={196}>{ls[0]}</T19><T19 x={28} y={220} w={700}>{ls[1]}</T19></g>
-          })
-        })()}
-        {b === 8 && <T19 x={28} y={314} o={tagsO('cr7')}>Lab: CloudGW</T19>}
+        {b === 8 && (
+          <g>
+            <g opacity={tagsO('private')}><T19 x={28} y={182}>Lab:</T19><T19 x={28} y={203} w={700}>private subnet</T19></g>
+            <g opacity={tagsO('access')}>
+              <path d="M 174 220 L 168 126" stroke="var(--warning)" strokeWidth="2" strokeDasharray="5 4" fill="none" />
+              <rect x={20} y={214} width="156" height="48" rx="8" fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" />
+              <T19 x={30} y={234}>Lab:</T19>
+              <T19 x={30} y={256}>access list 150</T19>
+            </g>
+            {/* beside the pipe until the command card takes that spot */}
+            <g opacity={tagsO('hardest', 'exam')}><T19 x={R.x} y={R.r[2]}>~70 min ·</T19><T19 x={R.x} y={R.r[3]} w={700}>hardest so far</T19></g>
+            <T19 x={214} y={306} o={tagsO('cr7')}>Lab: CloudGW</T19>
+          </g>
+        )}
         {facts}
         {b === 8 && <Pill x={270} y={640} text="Lab 10 · A Private Line to the Cloud" s={sz} c="var(--text-primary)" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
       </g>
@@ -1051,22 +1062,22 @@ function VpnDx({ A, P, scene }) {
         {b === 8 && <TagPill x={34} y={50} w={348} text="Lab 10 · A Private Line to the Cloud" fill={tint('var(--accent-blue)', 18)} o={tagsO('ten')} />}
         {b === 8 && <TagPill x={34} y={86} w={204} text="advanced · ~70 min" o={tagsO('hardest')} />}
         {facts}
-        {/* the command card over the dimmed internet, clear of R1, Records and the tunnel's clinic end */}
+        {/* the command card in the bottom band between the clinic and the VPC (≥16 clear of the tunnel and the VPN
+            gateway), over the faded Direct Connect road */}
         {b === 8 && A.on('exam') && (
-          <g opacity={A.p('exam', 0.4)}>
-            <rect x={232} y={104} width="222" height="200" rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-            <T19 x={244} y={128} w={900}>Exam: what each</T19>
-            <T19 x={244} y={150} w={900}>piece does</T19>
+          <g opacity={A.p('exam', 0.4)} data-obj="command card">
+            <rect x={216} y={396} width="210" height="118" rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <T19 x={228} y={416} w={900} o={1 - A.p('english', 0.3)}>Exam: their jobs</T19>
+            <T19 x={228} y={416} w={900} fill="var(--success)" o={A.p('english', 0.3, 0.3)}>✓ lab explains each</T19>
             {['isakmp policy 10', 'transform-set', 'crypto map', 'access-list 150'].map((l, i) => {
               const h = A.on('piece') ? bump(A.since('piece') - i * 0.6, 0.9) : 0
               return (
                 <g key={l}>
-                  {h > 0 && <rect x={238} y={162 + i * 24} width="210" height="22" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
-                  <T x={244} y={179 + i * 24} w={700} anchor="start" mono>{l}</T>
+                  {h > 0 && <rect x={222} y={426 + i * 21} width="198" height="20" rx="4" fill="var(--warning)" opacity={0.35 * h} />}
+                  <T x={228} y={441 + i * 21} w={700} anchor="start" mono>{l}</T>
                 </g>
               )
             })}
-            <T19 x={244} y={290} o={A.p('english', 0.4)}>✓ lab explains each</T19>
           </g>
         )}
       </g>
