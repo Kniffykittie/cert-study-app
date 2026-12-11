@@ -345,7 +345,7 @@ const LESSON_1_4 = {
         // b2
         {
           say: 'So say it as one sentence: the web service uses the HTTP protocol, on TCP port eighty. Notice the TCP. Every port belongs to a transport protocol. TCP port fifty-three and UDP port fifty-three are two different doors, even though DNS happens to use both. So when you write a port down, always write the transport with it.',
-          cues: { sentence: 'sentence', tcp2: 'tcp#2', transport: 'transport', fiftythree: 'fifty-three', udp: 'udp', different: 'different', dns: 'dns', always: 'always' },
+          cues: { sentence: 'sentence', svc2: 'service', http2: 'http', e80s: 'eighty', tcp2: 'tcp#2', transport: 'transport', fiftythree: 'fifty-three', udp: 'udp', different: 'different', dns: 'dns', always: 'always' },
         },
         // b3
         {
@@ -580,7 +580,7 @@ const LESSON_1_4 = {
         // b5
         {
           say: 'A memory aid: UDP is for the quick, the constant, and the clueless. Quick lookups, constant small updates, and clueless devices that are just booting: no address yet, so DHCP, and almost no software yet, so TFTP.',
-          cues: { aid: 'aid', quick: 'quick#2', constant: 'constant#2', clueless: 'clueless#2', d5: 'dhcp', t5: 'tftp', software: 'software', address: 'address' },
+          cues: { aid: 'aid', q1: 'quick', c1: 'constant', cl1: 'clueless', quick: 'quick#2', constant: 'constant#2', clueless: 'clueless#2', d5: 'dhcp', t5: 'tftp', software: 'software', address: 'address' },
         },
         // b6 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: DNS, DHCP, TFTP, NTP, SNMP and syslog use UDP. Almost everything else on the list uses TCP, and SIP can use either.' },
@@ -706,7 +706,7 @@ const LESSON_1_4 = {
         // b5
         {
           say: 'Now the graphical one. RDP, the Remote Desktop Protocol, is built into Windows and runs on TCP thirty-three eighty-nine. You see the other computer\'s whole desktop, and help desks live on it. It\'s encrypted, but it\'s one of the most attacked services on the internet. Attackers scan for thirty-three eighty-nine all day and guess passwords. So the rule is simple: never leave it open to the internet. Reach it over a VPN.',
-          cues: { rdp: 'rdp', thirtythree: 'thirty-three', desk5: 'desktop#2', help: 'help', enc5: 'encrypted', attacked: 'attacked', attackers: 'attackers', guess: 'guess', never: 'never', vpn: 'vpn' },
+          cues: { rdp: 'rdp', windows5: 'windows', thirtythree: 'thirty-three', desk5: 'desktop#2', help: 'help', enc5: 'encrypted', attacked: 'attacked', attackers: 'attackers', guess: 'guess', never: 'never', vpn: 'vpn' },
         },
         // b6
         {
@@ -825,7 +825,7 @@ const LESSON_1_4 = {
         // b9
         {
           say: 'Here are all four side by side. FTP: twenty and twenty-one, TCP, a login, not encrypted. SFTP: twenty-two, TCP, a login, encrypted. TFTP: sixty-nine, UDP, no login, not encrypted. And SMB: four forty-five, TCP, a login, and it can be encrypted.',
-          cues: { here: 'here', c1: 'ftp', c2: 'sftp', c3: 'tftp', c4: 'smb' },
+          cues: { here: 'here', c1: 'ftp', c2: 'sftp', c3: 'tftp', c4: 'smb', l1: 'login', l2: 'login#2', l3: 'login#3', l4: 'login#4', e1: 'encrypted', e2: 'encrypted#2', e3: 'encrypted#3', e4: 'encrypted#4' },
         },
         // b10 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: SFTP runs inside SSH on twenty-two. FTPS is FTP over TLS. TFTP is UDP sixty-nine, with no login. And four forty-five is SMB, not HTTPS.' },

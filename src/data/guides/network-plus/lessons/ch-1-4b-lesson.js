@@ -614,7 +614,7 @@ const LESSON_1_4B = {
         // b8
         {
           say: 'ESP\'s seal leaves those addresses out, so the rewrite doesn\'t hurt it. But the most common kind of NAT, PAT, port address translation, shares one public address among many devices and keeps their conversations apart by port, and ESP has no port. So when IKE notices NAT in the path, both ends wrap each ESP packet in UDP, on forty-five hundred. Now it has ports NAT can track. That\'s called NAT traversal.',
-          cues: { esp8: 'esp\'s', rewrite: 'rewrite', pat: 'pat', shares: 'shares', many: 'many', port8: 'port', none8: 'esp', wrap: 'wrap', ff8: 'forty-five', track: 'track', traversal: 'traversal' },
+          cues: { esp8: 'esp\'s', rewrite: 'rewrite', pat: 'pat', shares: 'shares', many: 'many', port8: 'port#2', none8: 'esp', wrap: 'wrap', ff8: 'forty-five', track: 'track', traversal: 'traversal' },
         },
         // b9
         {
@@ -730,16 +730,16 @@ const LESSON_1_4B = {
         table: {
           head: ['Plain text', 'Secure'],
           rows: [
-            { plain: 'Telnet TCP 23', secure: 'SSH TCP 22', cue: 'telnet' },
-            { plain: 'FTP TCP 20/21', secure: 'SFTP TCP 22', cue: 'ftp', trap: true, ring: 'secure' },
-            { plain: 'HTTP TCP 80', secure: 'HTTPS TCP 443', cue: 'http' },
-            { plain: 'LDAP TCP 389', secure: 'LDAPS TCP 636', cue: 'ldap' },
-            { plain: 'SIP UDP/TCP 5060', secure: 'SIP over TLS TCP 5061', cue: 'sip' },
-            { plain: 'SMTP TCP 25', secure: 'SMTPS TCP 587', cue: 'smtp', slotCue: 'mail', add: '(your device → your server)', addCue: 'device' },
+            { plain: 'Telnet TCP 23', secure: 'SSH TCP 22', cue: 'telnet', rcue: 'rssh' },
+            { plain: 'FTP TCP 20/21', secure: 'SFTP TCP 22', cue: 'ftp', rcue: 'rsftp', trap: true, ring: 'secure' },
+            { plain: 'HTTP TCP 80', secure: 'HTTPS TCP 443', cue: 'http', rcue: 'rhttps' },
+            { plain: 'LDAP TCP 389', secure: 'LDAPS TCP 636', cue: 'ldap', rcue: 'rldaps' },
+            { plain: 'SIP UDP/TCP 5060', secure: 'SIP over TLS TCP 5061', cue: 'sip', rcue: 'rtls' },
+            { plain: 'SMTP TCP 25', secure: 'SMTPS TCP 587', cue: 'smtp', rcue: 'r587', slotCue: 'mail', add: '(your device → your server)', addCue: 'device' },
             { plain: 'SNMPv1/v2c UDP 161/162', secure: 'SNMPv3 UDP 161/162', cue: 'keeps', trap: true, ring: 'both' },
             { plain: 'SMTP TCP 25, server ↔ server', secure: 'stays TCP 25', cue: 'replaced', trap: true, amber: true, lockCue: 'encryption', add: 'STARTTLS optional', addCue: 'optional' },
-            { plain: 'GRE (47)', secure: 'GRE inside ESP (50)', cue: 'gre' },
-            { plain: 'TFTP UDP 69', secure: 'SFTP TCP 22', cue: 'tftp', add: '(when the device can log in)', addCue: 'log' },
+            { plain: 'GRE (47)', secure: 'GRE inside ESP (50)', cue: 'gre', rcue: 'rgre' },
+            { plain: 'TFTP UDP 69', secure: 'SFTP TCP 22', cue: 'tftp', rcue: 'rsftp3', add: '(when the device can log in)', addCue: 'log' },
           ],
           trap: 'trap',
         },
@@ -793,7 +793,7 @@ const LESSON_1_4B = {
         // b1
         {
           say: 'Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for mail you send, plain SMTP on twenty-five gives way to SMTPS on five eighty-seven, from your device to your own server.',
-          cues: { telnet: 'telnet', ftp: 'ftp', http: 'http', ldap: 'ldap', sip: 'sip', mail: 'mail', smtp: 'smtp', device: 'device' },
+          cues: { telnet: 'telnet', rssh: 'ssh', ftp: 'ftp', rsftp: 'sftp', http: 'http', rhttps: 'https', ldap: 'ldap', rldaps: 'ldaps', sip: 'sip', rtls: 'tls', mail: 'mail', smtp: 'smtp', r587: 'eighty-seven', device: 'device' },
         },
         // b2
         {
@@ -803,7 +803,7 @@ const LESSON_1_4B = {
         // b3 (spoken guess G3, answered in b4)
         {
           say: 'Plus one from today\'s tunnels: GRE alone becomes GRE inside IPsec. And TFTP becomes SFTP, wherever the device is able to log in. Now a classic audit finding. The switches are managed with Telnet, and monitoring uses SNMP version two-c with the community string public. Which change fixes both?',
-          cues: { gre: 'gre', tftp: 'tftp', log: 'log', finding: 'finding', tel3: 'telnet', public: 'public', both: 'both' },
+          cues: { gre: 'gre', rgre: 'inside', tftp: 'tftp', rsftp3: 'sftp', log: 'log', finding: 'finding', tel3: 'telnet', public: 'public', both: 'both' },
         },
         // b4
         {
@@ -853,14 +853,14 @@ const LESSON_1_4B = {
         // b4 arcs (phone: rows); the 23 → 22 arc is amber
         arcs: [['389', '636', 'LDAP → LDAPS'], ['80', '443', 'HTTP → HTTPS'], ['5060', '5061', 'SIP → SIP + TLS'], ['23', '22', 'SSH sits one BELOW', 'amber']],
         shelf: { title: 'No ports · IP protocol numbers', items: [['ICMP 1', 'icmp'], ['GRE 47', 'fortyseven'], ['ESP 50', 'e50'], ['AH 51', 'fiftyone']], ike: 'IKE · UDP 500', ikeAdd: '/ 4500 with NAT' },
-        // b7 look-alike card (six rows, built on these cues)
+        // b7 look-alike card (six rows; each half types on its own cue: [left, right, leftCue, rightCue])
         lookAlikes: [
-          ['SFTP: inside SSH', 'FTPS: FTP + TLS', 'sftp'],
-          ['FTP: a login', 'TFTP: none', 'tftp'],
-          ['161: polls', '162: traps', 'polls'],
-          ['67: server', '68: client', 'r4'],
-          ['25: server ↔ server', '587: your device', 'r5'],
-          ['AH: only authenticates', 'ESP: encrypts too', 'ah'],
+          ['SFTP: inside SSH', 'FTPS: FTP + TLS', 'sftp', 'ftps'],
+          ['FTP: a login', 'TFTP: none', 'login', 'tftp'],
+          ['161: polls', '162: traps', 'polls', 'traps'],
+          ['67: server', '68: client', 'r4', 'r4b'],
+          ['25: server ↔ server', '587: your device', 'r5', 'r5b'],
+          ['AH: only authenticates', 'ESP: encrypts too', 'ah', 'esp'],
         ],
       },
       beats: [
@@ -902,7 +902,7 @@ const LESSON_1_4B = {
         // b7
         {
           say: 'Finally, the look-alikes that cost points. SFTP inside SSH, versus FTPS, FTP with TLS. FTP with a login, versus TFTP with none. One sixty-one for polls, versus one sixty-two for traps. Sixty-seven, server, versus sixty-eight, client. Twenty-five, server to server, versus five eighty-seven, your device. And AH, which only authenticates, versus ESP, which encrypts too.',
-          cues: { finally: 'finally', sftp: 'sftp', tftp: 'tftp', polls: 'polls', r4: 'sixty-seven', r5: 'twenty-five', ah: 'ah', encrypts: 'encrypts' },
+          cues: { finally: 'finally', sftp: 'sftp', ftps: 'ftps', login: 'login', tftp: 'tftp', polls: 'polls', traps: 'traps', r4: 'sixty-seven', r4b: 'sixty-eight', r5: 'twenty-five', r5b: 'eighty-seven', ah: 'ah', esp: 'esp', encrypts: 'encrypts' },
         },
         // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: know every port both ways, with its transport. The UDP ones are DNS, DHCP, TFTP, NTP, SNMP and syslog. And the exam assumes the standard ports, every time.' },
