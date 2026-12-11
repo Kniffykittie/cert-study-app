@@ -5,7 +5,7 @@
 import { KIT, registerAnims, easeInOut } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 
-const { Txt, Device, tint, clamp } = KIT
+const { Txt, Device, Check, tint, clamp, mix, along } = KIT
 
 // ---------- VpcMap: fixed slots (desktop 960×540, phone 540×675) ----------
 // Every scene that shows the network uses these exact positions, so a dissolve between two map scenes only cross-fades
@@ -232,6 +232,182 @@ export function OutPill({ x, y, o = 1, p = 1, s = 21, P }) {
     <g opacity={o} data-obj="out but never in">
       <rect x={x - w / 2} y={y - s * 0.95} width={w} height={s * 1.6} rx={s * 0.8} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
       <Txt x={x} y={y + s * 0.14} s={P ? Math.max(19, s) : s} w={900}>{text.slice(0, Math.round(text.length * clamp(p)))}</Txt>
+    </g>
+  )
+}
+
+// ---------- shared helpers moved here when chapter 1.4 reused them (Phase 223) ----------
+// Each one is the 1.3 drawing exactly as it was (moved, not redrawn), so 1.3's frames don't change.
+
+// position along consecutive legs [[points, progress], …]: the first unfinished leg decides
+export function walk(legs) {
+  for (const [pts, p] of legs) if (p < 1) return along(pts, p)
+  const last = legs[legs.length - 1][0]
+  return last[last.length - 1]
+}
+
+// a clock time in a pill (np-1-3e autoscale / cloud-day; chapter 1.4 log-open)
+export function ClockPill({ x, y, text, o = 1, w = 160, s = 20, pop = 0 }) {
+  if (o <= 0.001) return null
+  const cx = x - w / 2 + 20
+  return (
+    <g opacity={o} data-obj="clock" transform={`translate(${x} ${y}) scale(${1 + 0.08 * pop}) translate(${-x} ${-y})`}>
+      <rect x={x - w / 2} y={y - 17} width={w} height="34" rx="17" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      <circle cx={cx} cy={y} r="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
+      <path d={`M ${cx} ${y - 6} L ${cx} ${y} L ${cx + 5} ${y + 3}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+      <Txt x={x + 12} y={y + 7} s={s} w={800}>{text}</Txt>
+    </g>
+  )
+}
+
+// a loading spinner
+export function Spinner({ x, y, t, o = 1, reduced, r = 11 }) {
+  if (o <= 0.001) return null
+  const a = reduced ? 0 : t * 360
+  return (
+    <g opacity={o} transform={`translate(${x} ${y}) rotate(${a})`}>
+      <circle r={r} fill="none" stroke="var(--text-secondary)" strokeWidth="3" opacity="0.35" />
+      <path d={`M ${r} 0 A ${r} ${r} 0 0 1 0 ${r}`} fill="none" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
+    </g>
+  )
+}
+
+// a key (np-1-3e tenants; 1.4 IKE keys)
+export function KeyIcon({ x, y, c, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} transform={`translate(${x} ${y})`} fill="none" stroke={c} strokeWidth="3.5" strokeLinecap="round">
+      <circle cx="-9" cy="0" r="7" />
+      <path d="M -2 0 L 14 0 M 9 0 L 9 6 M 14 0 L 14 6" />
+    </g>
+  )
+}
+
+// a person, head and shoulders (1.3 attacker; 1.4 eavesdropper, admin)
+export function Person({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={o} data-obj="attacker">
+      <circle cx={x} cy={y - 8} r="8" fill="none" stroke="var(--text-primary)" strokeWidth="3" />
+      <path d={`M ${x - 15} ${y + 16} Q ${x - 15} ${y + 2} ${x} ${y + 2} Q ${x + 15} ${y + 2} ${x + 15} ${y + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+
+// a map pin; chosen = filled
+export function MapPin({ x, y, o = 1, chosen = 0, drop = 1 }) {
+  if (o <= 0.001) return null
+  const dy = -(1 - drop) * 24
+  return (
+    <g opacity={o} transform={`translate(${x} ${y + dy})`}>
+      <path d="M 0 0 C -3 -8 -11 -13 -11 -22 A 11 11 0 1 1 11 -22 C 11 -13 3 -8 0 0 Z" fill={chosen > 0.5 ? 'var(--accent-blue)' : 'var(--surface)'} stroke="var(--text-primary)" strokeWidth="2.5" />
+      <circle cx="0" cy="-22" r="4" fill={chosen > 0.5 ? 'var(--surface)' : 'var(--text-primary)'} />
+    </g>
+  )
+}
+
+// The packet itself in the NAT walkthrough (gateways b5–b8): a narrow three-row chip (From/To · address · :port) that
+// travels on the map and is rewritten where it stands. old = { ip, port } being struck out; hl = highlight the port row.
+export const CHIP_W = 156, CHIP_H = 76
+export function PktChip({ x, y, lab, labAlt, altO = 0, ip, port, o = 1, glow = 0, old, oldO = 0, strike = 0, hlO = 0, hlC = 'var(--warning)' }) {
+  if (o <= 0.001) return null
+  const x0 = x - CHIP_W / 2, tx = x0 + 12, cw = 19 * 0.6
+  const row = (text, yy, k) => <Txt key={k} x={tx} y={yy} s={19} w={700} mono anchor="start">{text}</Txt>
+  return (
+    <g opacity={o} data-obj="packet">
+      {glow > 0.001 && <rect x={x0 - 7} y={y - CHIP_H / 2 - 7} width={CHIP_W + 14} height={CHIP_H + 14} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
+      <rect x={x0} y={y - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+      <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={1 - altO}>{lab}</Txt>
+      {labAlt && altO > 0.001 && <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--warning)" o={altO}>{labAlt}</Txt>}
+      {hlO > 0.001 && <rect x={tx - 3} y={y + 12} width={(port.length) * cw + 6} height={22} rx="4" fill={tint(hlC, 40)} opacity={hlO} />}
+      {old && oldO > 0.001 && (
+        <g opacity={oldO}>
+          {row(old.ip, y + 7, 'oi')}{row(old.port, y + 29, 'op')}
+          {strike > 0 && [[old.ip, y + 1], [old.port, y + 23]].map(([s, yy], i) => <line key={i} x1={tx} y1={yy} x2={tx + s.length * cw * strike} y2={yy} stroke="var(--warning)" strokeWidth="3" strokeLinecap="round" />)}
+        </g>
+      )}
+      {row(ip, y + 7, 'ip')}{row(port, y + 29, 'pt')}
+    </g>
+  )
+}
+
+// a tiny lock badge (surface disc + lock glyph)
+export function LockBadge({ x, y, s = 1, o = 1 }) {
+  if (o <= 0.001) return null
+  return (
+    <g opacity={Math.min(1, o)} transform={`translate(${x} ${y}) scale(${s})`} data-obj="lock">
+      <circle r="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+      <g transform="translate(0 -2) scale(0.6)"><Glyph kind="lock" c="var(--text-primary)" /></g>
+    </g>
+  )
+}
+
+const T19 = props => <Txt s={19} {...props} />
+// ---------- RuleRows: a numbered rule list read top down (the 1.2 firewall table's row-scan look) ----------
+// Each row: { n, t1 (plain meaning), t2 (exact match text, already typed), o, st, struck, tick, nm, hi: [x0, x1, amount],
+// glow (soft warning wash on the whole row), box: [x0, x1, amount] (neutral wash behind part of t2), tag (end text) }
+// st: 'scan' = being checked (dashed outline) · 'miss' = checked, no match (dashed) · 'match' = the rule that applies
+// (fill + ✓) · 'fault' = a real failure (red fill + red ✕) · 'blocked' = a rule doing its job on an attacker (neutral fill)
+export function RuleRows({ L, top, rows }) {
+  return rows.map((r, i) => {
+    if (!(r.o > 0.001)) return null
+    const y = top + i * L.pitch
+    const st = r.st
+    const fill = st === 'match' ? tint('var(--accent-blue)', 28) : st === 'fault' ? tint('var(--error)', 30) : st === 'blocked' ? tint('var(--text-primary)', 16) : 'var(--surface)'
+    const stroke = st === 'fault' ? 'var(--error)' : st ? 'var(--text-primary)' : 'var(--border)'
+    const l1 = y + (L.rh > 48 ? 21 : 20), l2 = y + (L.rh > 48 ? 43 : 40)
+    const ro = r.struck ? 1 - 0.7 * r.struck : 1
+    return (
+      <g key={r.k || i} opacity={Math.min(1, r.o) * ro} data-obj={`rule ${r.n}`}>
+        {r.glow > 0.001 && <rect x={L.x - 5} y={y - 5} width={L.w + 10} height={L.rh + 10} rx="11" fill="var(--warning)" opacity={0.35 * r.glow} />}
+        <rect x={L.x} y={y} width={L.w} height={L.rh} rx="8" fill={fill} stroke={stroke} strokeWidth={st ? (st === 'fault' ? 3 : 2.5) : 1.5} strokeDasharray={st === 'scan' || st === 'miss' ? '7 5' : undefined} />
+        {r.hi && r.hi[2] > 0.001 && <rect x={L.txtX + r.hi[0] - 3} y={l2 - 18} width={r.hi[1] - r.hi[0] + 6} height="23" rx="5" fill="var(--warning)" opacity={0.4 * r.hi[2]} />}
+        {st === 'match' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} />
+          : st === 'fault' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} bad />
+            : <T19 x={L.numX} y={l1} w={900}>{r.n}</T19>}
+        <T19 x={L.txtX} y={l1} w={800} anchor="start">{r.t1}</T19>
+        {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 3} y={l2 - 16} width={r.box[1] - r.box[0] + 6} height="20" rx="5" fill="var(--text-primary)" opacity={0.22 * r.box[2]} />}
+        {r.t2 && <T19 x={L.txtX} y={l2} w={700} anchor="start">{r.t2}</T19>}
+        {r.tag && r.tag[1] > 0.001 && (
+          <g opacity={r.tag[1]}>
+            <rect x={L.x + L.w - 4 - r.tag[2]} y={l2 - 17} width={r.tag[2]} height="22" rx="11" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <T19 x={L.x + L.w - 4 - r.tag[2] / 2} y={l2} w={800}>{r.tag[0]}</T19>
+          </g>
+        )}
+        {r.nm > 0.001 && <T19 x={L.x + L.w - 12} y={r.t2 ? l2 : l1} w={800} anchor="end" o={r.nm}>no match</T19>}
+        {r.tick > 0.001 && <Check x={L.x + L.w - 22} y={l2 - 6} s={L.rh > 48 ? 0.95 : 0.7} o={r.tick} />}
+        {r.struck > 0.001 && <line x1={L.txtX - 6} y1={l1 - 6} x2={L.txtX + 6 + 340 * r.struck} y2={l1 - 6} stroke="var(--text-primary)" strokeWidth="3" />}
+      </g>
+    )
+  })
+}
+
+// the polyline up to fraction p of its length
+export function partial(pts, p) {
+  if (p >= 1) return pts
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]))
+  let left = clamp(p) * seg.reduce((a, d) => a + d, 0)
+  const out = [pts[0]]
+  for (let i = 0; i < seg.length; i++) {
+    if (left >= seg[i]) { out.push(pts[i + 1]); left -= seg[i]; continue }
+    const k = seg[i] ? left / seg[i] : 0
+    out.push([mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)])
+    break
+  }
+  return out
+}
+export const dOf = pts => pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ')
+// the VPN tunnel tube (1.2's tunnel look, drawn along a bent path): two walls and a tinted inside
+export function Tube({ pts, p = 1, o = 1, dash, glow = 0, w = 26 }) {
+  if (o <= 0.001 || p <= 0.001) return null
+  const d = dOf(partial(pts, p))
+  const st = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
+  return (
+    <g opacity={o} data-obj="vpn tunnel">
+      {glow > 0 && <path d={d} {...st} stroke="var(--warning)" strokeWidth={w + 16} opacity={0.3 * glow} />}
+      <path d={d} {...st} stroke="var(--text-primary)" strokeWidth={w + 4} opacity="0.75" strokeDasharray={dash} />
+      <path d={d} {...st} stroke="var(--background)" strokeWidth={w - 1} />
+      <path d={d} {...st} stroke="var(--text-secondary)" strokeWidth={w - 1} opacity="0.2" />
     </g>
   )
 }

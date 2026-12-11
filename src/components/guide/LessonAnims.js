@@ -265,19 +265,28 @@ function Parcel({ kind, x, y, s = 1, rot = 0, o = 1, outline, hl = 0 }) {
   )
 }
 
-function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
+// TicketCard (Phase 223, chapter 1.4): the help-desk ticket, generalised. number = '1042' (drawn "Ticket #1042") or any
+// title string via `title`; lines = the body lines (default: chapter 1.1's ticket); w/h default to fit the lines.
+// stamp 0..1 = the CLOSED ✓ stamp landing; stampY = where its centre sits below the card's top (default: across the
+// card's bottom edge, the composed payoff of chapter 1.4). The 1.1 `Ticket` below keeps its old size and stamp spot.
+export function TicketCard({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0, number, title, lines, w, h, stampX, stampY, color = 'var(--warning)', obj = 'ticket' }) {
   if (o <= 0.001) return null
-  const w = P ? 250 : 370, h = P ? 100 : 84
-  const lines = P ? ['Front desk can’t', 'open patient records'] : ['Front desk can’t open patient records']
+  const ls = lines || (P ? ['Front desk can’t', 'open patient records'] : ['Front desk can’t open patient records'])
+  const head = title || `Ticket #${number ?? '1042'}`
+  const longest = Math.max(head.length * 22 * 0.56, ...ls.map(l => String(l).length * 19 * 0.55))
+  const W = w || Math.max(P ? 250 : 370, Math.ceil(longest + 48))
+  const H = h || 32 + 28 + Math.max(0, ls.length - 1) * 24 + 24
+  const sy = stampY ?? H
+  const sx = stampX ?? W * 0.62
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={o}>
-      <rect x="4" y="5" width={w} height={h} rx="6" fill="var(--background)" opacity="0.5" />
-      <rect width={w} height={h} rx="6" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
-      <rect width="9" height={h} rx="3" fill="var(--warning)" />
-      <Txt x={24} y={32} s={22} w={900} anchor="start" fill="var(--warning)">Ticket #1042</Txt>
-      {lines.map((l, i) => <Txt key={l} x={24} y={60 + i * 24} s={19} w={600} anchor="start">{l}</Txt>)}
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={o} data-obj={obj || undefined}>
+      <rect x="4" y="5" width={W} height={H} rx="6" fill="var(--background)" opacity="0.5" />
+      <rect width={W} height={H} rx="6" fill="var(--surface)" stroke={color} strokeWidth="2.5" />
+      <rect width="9" height={H} rx="3" fill={color} />
+      <Txt x={24} y={32} s={22} w={900} anchor="start" fill={color}>{head}</Txt>
+      {ls.map((l, i) => <Txt key={i} x={24} y={60 + i * 24} s={19} w={600} anchor="start">{l}</Txt>)}
       {stamp > 0 && (
-        <g opacity={Math.min(1, stamp)} transform={`translate(${w * (P ? 0.6 : 0.78)} ${h + (P ? 38 : 24)}) rotate(-10) scale(${mix(2.6, 1.25, Math.min(1, stamp))})`}>
+        <g opacity={Math.min(1, stamp)} transform={`translate(${sx} ${sy}) rotate(-10) scale(${mix(2.6, 1.25, Math.min(1, stamp))})`}>
           <rect x="-80" y="-25" width="160" height="50" rx="7" fill="color-mix(in srgb, var(--background) 88%, transparent)" stroke="var(--text-primary)" strokeWidth="4" />
           <rect x="-73" y="-18" width="146" height="36" rx="4" fill="none" stroke="var(--text-primary)" strokeWidth="1.5" />
           <Txt x={0} y={9} s={24} w={900}>CLOSED ✓</Txt>
@@ -285,6 +294,24 @@ function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
       )}
     </g>
   )
+}
+
+// The composed CLOSED shot (chapter 1.4, motion S5): k 0..1 moves a ticket from its corner `home` [x, y, s] to the frame's
+// centre at `zoom`× (default 1.6) — returns { x, y, s, dim } where dim is the stage opacity (1 → 0.3). The card's own
+// size (w, h) keeps the centre exact.
+export function ticketShot({ P, home, k, w, h, zoom = 1.6, center }) {
+  const W = P ? 540 : 960, H = P ? 675 : 540
+  const [hx, hy, hs = 1] = home
+  const c = center || [W / 2, H / 2 - (P ? 20 : 10)]
+  const kk = clamp(k)
+  const sc = mix(hs, zoom, kk)
+  const tx = mix(hx, c[0] - (w * zoom) / 2, kk), ty = mix(hy, c[1] - (h * zoom) / 2, kk)
+  return { x: tx, y: ty, s: sc, dim: mix(1, 0.3, kk) }
+}
+
+function Ticket({ x, y, s = 1, rot = 0, o = 1, P, stamp = 0 }) {
+  const w = P ? 250 : 370, h = P ? 100 : 84
+  return <TicketCard x={x} y={y} s={s} rot={rot} o={o} P={P} stamp={stamp} w={w} h={h} stampX={w * (P ? 0.6 : 0.78)} stampY={h + (P ? 38 : 24)} obj={null} />
 }
 
 function Qmark({ x, y, s = 1, o = 1 }) {
@@ -2948,6 +2975,7 @@ export const LESSON_ANIMS = {
 // LessonPlayer imports each chapter file once, after this module, so there is no import cycle.
 export const KIT = {
   Txt, Device, DevShape, Pill, Check, Arrow, Chip, Burst, Ring, XBadge, Qmark, DanaBubble, Firewall, Parcel, MiniStack, StackRow, rowRect,
+  TicketCard, ticketShot, clinic,
   tint, clamp, mix, bump, shake, typed, along, wrapText, edgeSeg, camera, HOME,
 }
 export function registerAnims(map) { Object.assign(LESSON_ANIMS, map) }

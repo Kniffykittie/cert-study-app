@@ -9,7 +9,7 @@ const ln = (a, c, o = 0.55, w = 4, dash) => <line x1={a[0]} y1={a[1]} x2={c[0]} 
 const fmt = n => Math.round(n).toLocaleString('en-US')
 
 // a stream of small dots moving along a path (repeating), for "lots of traffic"
-function Stream({ pts, t, n = 5, speed = 0.6, o = 1, r = 5, c = 'var(--warning)', reduced, stopAt = 1 }) {
+export function Stream({ pts, t, n = 5, speed = 0.6, o = 1, r = 5, c = 'var(--warning)', reduced, stopAt = 1 }) {
   if (o <= 0.001) return null
   return (
     <g opacity={o}>

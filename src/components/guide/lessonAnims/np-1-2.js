@@ -29,6 +29,14 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'door') return <g {...st}><path d="M -11 15 L -11 -4 A 11 11 0 0 1 11 -4 L 11 15" /><line x1="-17" y1="15" x2="17" y2="15" /><circle cx="5" cy="5" r="1.8" fill={c} stroke="none" /></g>
   if (kind === 'nat') return <g {...st}><path d="M -19 -11 L -4 0 M -19 0 L -4 0 M -19 11 L -4 0 M -4 0 L 16 0 M 10 -6 L 16 0 L 10 6" /></g>
   if (kind === 'compress') return <g {...st}><path d="M -19 -12 L -6 -4 L 6 -4 L 19 -12 M -19 12 L -6 4 L 6 4 L 19 12" /><line x1="-6" y1="0" x2="6" y2="0" /></g>
+  // chapter 1.4: file sharing (folder), traps / alerts (bell), a VoIP desk phone, eavesdropping (ear), a cooling fan
+  // (the UPS / environment sensors), identity (fingerprint)
+  if (kind === 'folder') return <g {...st}><path d="M -18 -11 L -6 -11 L -2 -6 L 18 -6 L 18 13 L -18 13 Z" /><line x1="-18" y1="-1" x2="18" y2="-1" /></g>
+  if (kind === 'bell') return <g {...st}><path d="M -12 9 L -12 -2 A 12 12 0 0 1 12 -2 L 12 9 L 15 12 L -15 12 Z" /><path d="M -4 15 A 4 4 0 0 0 4 15" /><line x1="0" y1="-14" x2="0" y2="-17" /></g>
+  if (kind === 'deskphone') return <g {...st}><path d="M -18 -4 Q -18 -14 -8 -14 L 8 -14 Q 18 -14 18 -4 L 12 -4 L 10 -9 L -10 -9 L -12 -4 Z" /><rect x="-13" y="0" width="26" height="14" rx="3" /><circle cx="-5" cy="7" r="1.6" fill={c} stroke="none" /><circle cx="0" cy="7" r="1.6" fill={c} stroke="none" /><circle cx="5" cy="7" r="1.6" fill={c} stroke="none" /></g>
+  if (kind === 'ear') return <g {...st}><path d="M -9 -4 A 10 11 0 1 1 9 4 Q 4 8 4 13 A 5 5 0 0 1 -6 14" /><path d="M -3 -4 A 4 4 0 1 1 3 1" /></g>
+  if (kind === 'fan') return <g {...st}><circle r="16" />{[0, 120, 240].map(a => <path key={a} d="M 0 0 Q 4 -11 0 -13 Q -6 -8 0 0" transform={`rotate(${a})`} fill={c} />)}<circle r="2.5" fill={c} stroke="none" /></g>
+  if (kind === 'fingerprint') return <g {...st}><path d="M -10 10 Q -13 0 -10 -7 A 11 11 0 0 1 10 -7 Q 13 0 10 10" /><path d="M -5 13 Q -7 2 -5 -3 A 5 5 0 0 1 5 -3 Q 7 2 4 13" /><line x1="0" y1="-1" x2="0" y2="14" /></g>
   return null
 }
 

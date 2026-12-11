@@ -4,7 +4,7 @@
 // MiniChart, OutPill) come from np-1-3.js so the callbacks are literally the same pictures.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
-import { VpcMap, vpcSlots, MiniChart, OutPill, mapShift } from '@/components/guide/lessonAnims/np-1-3'
+import { VpcMap, vpcSlots, MiniChart, OutPill, mapShift, walk, ClockPill, Spinner, KeyIcon, Person, MapPin } from '@/components/guide/lessonAnims/np-1-3'
 
 const { Txt, Device, Pill, Check, Arrow, Burst, XBadge, Qmark, tint, clamp, mix, bump, typed, along } = KIT
 
@@ -13,27 +13,8 @@ const lerp = (a, b, k) => a.map((v, i) => mix(v, b[i], k))
 const ptsStr = pts => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 // a thing shown in one beat that fades out when beat `end` starts
 const until = (A, end, d = 0.4) => 1 - A.p('#' + end, d)
-// position along consecutive legs [[points, progress], …]: the first unfinished leg decides
-function walk(legs) {
-  for (const [pts, p] of legs) if (p < 1) return along(pts, p)
-  const last = legs[legs.length - 1][0]
-  return last[last.length - 1]
-}
 
 // ---------- small drawings used only here ----------
-
-function ClockPill({ x, y, text, o = 1, w = 160, s = 20, pop = 0 }) {
-  if (o <= 0.001) return null
-  const cx = x - w / 2 + 20
-  return (
-    <g opacity={o} data-obj="clock" transform={`translate(${x} ${y}) scale(${1 + 0.08 * pop}) translate(${-x} ${-y})`}>
-      <rect x={x - w / 2} y={y - 17} width={w} height="34" rx="17" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-      <circle cx={cx} cy={y} r="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
-      <path d={`M ${cx} ${y - 6} L ${cx} ${y} L ${cx + 5} ${y + 3}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
-      <Txt x={x + 12} y={y + 7} s={s} w={800}>{text}</Txt>
-    </g>
-  )
-}
 
 function Gear({ x, y, r = 13, rot = 0, o = 1 }) {
   if (o <= 0.001) return null
@@ -56,17 +37,6 @@ function RestartIcon({ x, y, o = 1 }) {
     <g opacity={o} data-obj="restart">
       <path d={`M ${sx} ${sy} A ${r} ${r} 0 1 1 ${ex} ${ey}`} fill="none" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
       <path d={`M ${ex + tx * 8} ${ey + ty * 8} L ${ex - ty * 7} ${ey + tx * 7} L ${ex + ty * 7} ${ey - tx * 7} Z`} fill="var(--text-primary)" />
-    </g>
-  )
-}
-
-function Spinner({ x, y, t, o = 1, reduced, r = 11 }) {
-  if (o <= 0.001) return null
-  const a = reduced ? 0 : t * 360
-  return (
-    <g opacity={o} transform={`translate(${x} ${y}) rotate(${a})`}>
-      <circle r={r} fill="none" stroke="var(--text-secondary)" strokeWidth="3" opacity="0.35" />
-      <path d={`M ${r} 0 A ${r} ${r} 0 0 1 0 ${r}`} fill="none" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
     </g>
   )
 }
@@ -108,16 +78,6 @@ function House({ x, y, s = 1, o = 1 }) {
   )
 }
 
-function KeyIcon({ x, y, c, o = 1 }) {
-  if (o <= 0.001) return null
-  return (
-    <g opacity={o} transform={`translate(${x} ${y})`} fill="none" stroke={c} strokeWidth="3.5" strokeLinecap="round">
-      <circle cx="-9" cy="0" r="7" />
-      <path d="M -2 0 L 14 0 M 9 0 L 9 6 M 14 0 L 14 6" />
-    </g>
-  )
-}
-
 function Gavel({ x, y, o = 1 }) {
   if (o <= 0.001) return null
   return (
@@ -127,27 +87,6 @@ function Gavel({ x, y, o = 1 }) {
         <line x1="0" y1="-7" x2="0" y2="16" stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" />
       </g>
       <line x1="-14" y1="20" x2="14" y2="20" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-    </g>
-  )
-}
-
-function Person({ x, y, o = 1 }) {
-  if (o <= 0.001) return null
-  return (
-    <g opacity={o} data-obj="attacker">
-      <circle cx={x} cy={y - 8} r="8" fill="none" stroke="var(--text-primary)" strokeWidth="3" />
-      <path d={`M ${x - 15} ${y + 16} Q ${x - 15} ${y + 2} ${x} ${y + 2} Q ${x + 15} ${y + 2} ${x + 15} ${y + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-    </g>
-  )
-}
-
-function MapPin({ x, y, o = 1, chosen = 0, drop = 1 }) {
-  if (o <= 0.001) return null
-  const dy = -(1 - drop) * 24
-  return (
-    <g opacity={o} transform={`translate(${x} ${y + dy})`}>
-      <path d="M 0 0 C -3 -8 -11 -13 -11 -22 A 11 11 0 1 1 11 -22 C 11 -13 3 -8 0 0 Z" fill={chosen > 0.5 ? 'var(--accent-blue)' : 'var(--surface)'} stroke="var(--text-primary)" strokeWidth="2.5" />
-      <circle cx="0" cy="-22" r="4" fill={chosen > 0.5 ? 'var(--surface)' : 'var(--text-primary)'} />
     </g>
   )
 }

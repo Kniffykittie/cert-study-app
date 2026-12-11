@@ -5,7 +5,7 @@
 // docs/video-plans/network-plus-1-3.md (APPROVED v3), scenes 1, 2, 5 and 6. Cue keys come from ch-1-3-lesson.js.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
-import { MiniChart, OutPill } from '@/components/guide/lessonAnims/np-1-3'
+import { MiniChart, OutPill, LockBadge } from '@/components/guide/lessonAnims/np-1-3'
 
 const { Txt, Device, DevShape, Pill, Arrow, Burst, XBadge, Qmark, Check, tint, clamp, mix, bump, typed, wrapText } = KIT
 
@@ -162,17 +162,6 @@ function OpenDoor({ x, y, s = 1, o = 1 }) {
       <rect x="-12" y="-17" width="24" height="34" rx="2" fill="var(--background)" stroke="var(--text-primary)" strokeWidth="2.5" />
       <path d="M -12 -17 L 4 -12 L 4 21 L -12 17 Z" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" strokeLinejoin="round" />
       <circle cx="0" cy="3" r="1.8" fill="var(--text-primary)" />
-    </g>
-  )
-}
-
-// a tiny lock badge (surface disc + lock glyph)
-function LockBadge({ x, y, s = 1, o = 1 }) {
-  if (o <= 0.001) return null
-  return (
-    <g opacity={Math.min(1, o)} transform={`translate(${x} ${y}) scale(${s})`} data-obj="lock">
-      <circle r="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-      <g transform="translate(0 -2) scale(0.6)"><Glyph kind="lock" c="var(--text-primary)" /></g>
     </g>
   )
 }
@@ -399,33 +388,7 @@ function CloudRush({ A, P }) {
   )
 }
 
-// ---------- 2 · title (title-cloud): 1.2's title pattern with the chapter's own icons, no OSI bars ----------
-
-function TitleCloud({ A, P, scene }) {
-  const v = scene.visual
-  const W = P ? 540 : 960, H = P ? 675 : 540
-  const icons = v.icons || ['cloud', 'server', 'fork', 'door', 'lock', 'vm']
-  const n = icons.length
-  const x0 = P ? 70 : 150, x1 = P ? 470 : 810, iy = P ? 120 : 110, sc = P ? 0.6 : 0.8
-  const subLines = wrapText(v.sub || '', P ? 32 : 56)
-  const subO = A.has('almost') ? A.p('almost', 0.6) : A.p('#0', 0.6, 1.5)
-  return (
-    <g>
-      {icons.map((k, i) => {
-        const x = mix(x0, x1, n > 1 ? i / (n - 1) : 0.5)
-        const o = 0.22 * A.p('#0', 0.6, 0.2 + i * 0.35)
-        if (k === 'cloud' || k === 'server' || k === 'pc' || k === 'router' || k === 'db') return <g key={i} opacity={o}><g transform={`translate(${x} ${iy}) scale(${sc})`}><DevShape type={k} /></g></g>
-        return <g key={i} opacity={o}><Appl x={x} y={iy} kind={k} s={sc} /></g>
-      })}
-      <line x1={x0} y1={iy} x2={x1} y2={iy} stroke="var(--text-secondary)" strokeWidth="3" opacity={0.12 * A.p('#0', 0.8)} />
-      <Txt x={W / 2} y={H * 0.4} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
-      <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
-        <Txt x={W / 2} y={H * 0.4 + (P ? 70 : 84)} s={P ? 54 : 72} w={900}>{v.title}</Txt>
-      </g>
-      {subLines.map((l, i) => <Txt key={l} x={W / 2} y={H * 0.4 + (P ? 125 : 140) + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} o={subO}>{l}</Txt>)}
-    </g>
-  )
-}
+// ---------- 2 · title: `title-cloud` is now the shared `title-icons` scene in teach.js (Phase 223) ----------
 
 // ---------- 5 · cloud-why (cloud-what) and 6 · shared (shared-resp) share the five NIST tiles ----------
 
@@ -1035,7 +998,6 @@ function SharedResp({ A, P }) {
 
 registerAnims({
   'cloud-rush': CloudRush,
-  'title-cloud': TitleCloud,
   'cloud-what': CloudWhat,
   'shared-resp': SharedResp,
 })

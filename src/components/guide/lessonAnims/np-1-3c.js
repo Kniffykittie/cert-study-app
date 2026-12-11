@@ -5,7 +5,7 @@
 // customer + the empty NAT slot + the database's lock), which is why gateways enters with a true cut.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
-import { VpcMap, vpcSlots, OutPill } from '@/components/guide/lessonAnims/np-1-3'
+import { VpcMap, vpcSlots, OutPill, PktChip } from '@/components/guide/lessonAnims/np-1-3'
 
 const { Txt, Device, Pill, Check, Arrow, XBadge, Qmark, Firewall, tint, clamp, mix, bump, typed, along } = KIT
 const lin = x => x
@@ -139,31 +139,6 @@ function Card({ P, x, y, w, lab, val, o = 1, glow = 0, oldVal, oldO = 0, strike 
         </g>
       )}
       {val && <Txt x={vx} y={vy} s={fs} w={700} mono anchor="start">{val}</Txt>}
-    </g>
-  )
-}
-
-// The packet itself in the NAT walkthrough (gateways b5–b8): a narrow three-row chip (From/To · address · :port) that
-// travels on the map and is rewritten where it stands. old = { ip, port } being struck out; hl = highlight the port row.
-const CHIP_W = 156, CHIP_H = 76
-function PktChip({ x, y, lab, labAlt, altO = 0, ip, port, o = 1, glow = 0, old, oldO = 0, strike = 0, hlO = 0, hlC = 'var(--warning)' }) {
-  if (o <= 0.001) return null
-  const x0 = x - CHIP_W / 2, tx = x0 + 12, cw = 19 * 0.6
-  const row = (text, yy, k) => <Txt key={k} x={tx} y={yy} s={19} w={700} mono anchor="start">{text}</Txt>
-  return (
-    <g opacity={o} data-obj="packet">
-      {glow > 0.001 && <rect x={x0 - 7} y={y - CHIP_H / 2 - 7} width={CHIP_W + 14} height={CHIP_H + 14} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
-      <rect x={x0} y={y - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-      <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={1 - altO}>{lab}</Txt>
-      {labAlt && altO > 0.001 && <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--warning)" o={altO}>{labAlt}</Txt>}
-      {hlO > 0.001 && <rect x={tx - 3} y={y + 12} width={(port.length) * cw + 6} height={22} rx="4" fill={tint(hlC, 40)} opacity={hlO} />}
-      {old && oldO > 0.001 && (
-        <g opacity={oldO}>
-          {row(old.ip, y + 7, 'oi')}{row(old.port, y + 29, 'op')}
-          {strike > 0 && [[old.ip, y + 1], [old.port, y + 23]].map(([s, yy], i) => <line key={i} x1={tx} y1={yy} x2={tx + s.length * cw * strike} y2={yy} stroke="var(--warning)" strokeWidth="3" strokeLinecap="round" />)}
-        </g>
-      )}
-      {row(ip, y + 7, 'ip')}{row(port, y + 29, 'pt')}
     </g>
   )
 }

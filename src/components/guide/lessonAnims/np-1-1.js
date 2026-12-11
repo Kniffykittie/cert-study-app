@@ -23,25 +23,38 @@ const { Txt, Device, Pill, Arrow, tint, clamp, mix, typed, wrapText, along } = K
 //   ruler?: { cue, out?, rows: [{ label, cue, groups: [[name, bytes]] }] }   byte-for-byte size comparison drawn over the
 //           dimmed table (one box per byte, same scale for every row), e.g. UDP's 8 bytes against TCP's 20
 // }
-function HeaderFields({ A, P, scene }) {
-  const v = scene.visual
-  const F = v.fields
-  const C = v.cols || []
-  const n = F.length
+// The table's geometry (exported for wrappers such as chapter 1.4's `pair-rule`, which draw socket outlines, pills and
+// their own mini table on the same rows). n = number of fields (or the fields array).
+export function hfLayout(P, fields) {
+  const n = Array.isArray(fields) ? fields.length : fields
   const W = P ? 540 : 960
   const top = P ? 150 : 150
   const rh = P ? Math.min(70, 400 / n) : Math.min(58, 300 / n)
   const lx = P ? 28 : 52
   const lw = P ? 190 : 262
-  const has2 = C.length > 1
-  const c2cue = has2 ? C[1].cue : null
-  const c2 = has2 ? A.p(c2cue, 0.5) : 0
   const colX = P ? [lx + lw + 14, lx + lw + 14] : [lx + lw + 18, lx + lw + 18 + 318]
   const colW = P ? W - 36 - colX[0] : 280
   const sz = P ? 19 : 20
   const bottom = top + n * rh
+  // row i: its rectangle (x, y, w, h as drawn) and the values' baseline
+  const row = i => ({ x: lx - 12, y: top + i * rh + 4, w: W - 2 * lx + 24, h: rh - 8, valY: top + i * rh + rh / 2 + 6 })
+  return { W, top, rh, lx, lw, colX, colW, sz, bottom, n, row }
+}
+
+export function HeaderFields({ A, P, scene }) {
+  const v = scene.visual
+  const F = v.fields
+  const C = v.cols || []
+  const n = F.length
+  const { W, top, rh, lx, lw, colX, colW, sz, bottom } = hfLayout(P, n)
+  const has2 = C.length > 1
+  const c2cue = has2 ? C[1].cue : null
+  const c2 = has2 ? A.p(c2cue, 0.5) : 0
+  // cols[1].phoneCue (Phase 223): the phone's column crossfade waits for its own cue (default: the column's cue, as before)
+  const pcue = has2 && C[1].phoneCue ? C[1].phoneCue : null
+  const pc2 = pcue ? A.p(pcue, 0.5) : c2
   const diff = k => has2 && (C[1].mark ? C[1].mark.includes(k) : C[1].vals[k] !== undefined && C[1].vals[k] !== C[0].vals[k])
-  const headO = k => (P && has2 ? (k === 0 ? 1 - c2 : c2) : k === 0 ? 1 : c2)
+  const headO = k => (P && has2 ? (k === 0 ? 1 - pc2 : pc2) : k === 0 ? 1 : c2)
   const rul = v.ruler ? A.p(v.ruler.cue, 0.45) * (v.ruler.out ? 1 - A.p(v.ruler.out, 0.4) : 1) : 0
   return (
     <g>
@@ -87,11 +100,11 @@ function HeaderFields({ A, P, scene }) {
             <rect x={lx - 12} y={y + 4} width={W - 2 * lx + 24} height={rh - 8} rx="10" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
             <Txt x={lx + 4} y={f.size ? y + rh / 2 - 2 : valY} s={sz} w={800} anchor="start" fill={f.dim ? 'var(--text-secondary)' : 'var(--text-primary)'}>{f.label}</Txt>
             {f.size && <Txt x={lx + 4} y={y + rh / 2 + 20} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{f.size}</Txt>}
-            <g opacity={P && has2 ? 1 - c2 : 1}>
+            <g opacity={P && has2 ? 1 - pc2 : 1}>
               <Txt x={colX[0] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{t0}</Txt>
             </g>
-            {has2 && c2 > 0 && (
-              <g opacity={vc ? A.p(vc, 0.4, vcDelay) : P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
+            {has2 && (pcue ? Math.max(c2, vc ? A.p(vc, 0.4, vcDelay) : 0) > 0 : c2 > 0) && (
+              <g opacity={pcue && P ? pc2 * (vc ? A.p(vc, 0.4, vcDelay) : c2) : vc ? A.p(vc, 0.4, vcDelay) : P ? c2 : Math.min(1, A.p(c2cue, 0.4, i * 0.12))}>
                 {changed && <rect x={colX[1]} y={y + 9} width={colW} height={rh - 18} rx="8" fill={tint('var(--warning)', 22)} stroke="var(--warning)" strokeWidth="2.5" opacity={dO} />}
                 <Txt x={colX[1] + 12} y={valY} s={sz} w={800} anchor="start" mono={!f.dim}>{v1}</Txt>
                 {changed && <Txt x={colX[1] + colW - 12} y={valY} s={sz} w={900} anchor="end" fill="var(--warning)" o={dO}>≠</Txt>}

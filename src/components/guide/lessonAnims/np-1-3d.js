@@ -5,7 +5,7 @@
 // shifts follow each scene's visual.phoneShift and start from the previous map scene's shift.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph, Pkt } from '@/components/guide/lessonAnims/np-1-2'
-import { VpcMap, vpcSlots, GateIcon, BadgeReader } from '@/components/guide/lessonAnims/np-1-3'
+import { VpcMap, vpcSlots, GateIcon, BadgeReader, RuleRows, Tube, partial, dOf } from '@/components/guide/lessonAnims/np-1-3'
 
 const { Txt, Device, Pill, Check, Arrow, Burst, Ring, XBadge, Qmark, Firewall, tint, clamp, mix, bump, shake, along, typed } = KIT
 
@@ -74,45 +74,6 @@ function Hourglass({ x, y, o = 1 }) {
 function Moon({ x, y, o = 1 }) {
   if (o <= 0.001) return null
   return <path opacity={o} d={`M ${x + 4} ${y - 13} A 13 13 0 1 0 ${x + 4} ${y + 13} A 10 10 0 1 1 ${x + 4} ${y - 13} Z`} fill="var(--text-primary)" />
-}
-
-// ---------- RuleRows: a numbered rule list read top down (the 1.2 firewall table's row-scan look) ----------
-// Each row: { n, t1 (plain meaning), t2 (exact match text, already typed), o, st, struck, tick, nm, hi: [x0, x1, amount],
-// glow (soft warning wash on the whole row), box: [x0, x1, amount] (neutral wash behind part of t2), tag (end text) }
-// st: 'scan' = being checked (dashed outline) · 'miss' = checked, no match (dashed) · 'match' = the rule that applies
-// (fill + ✓) · 'fault' = a real failure (red fill + red ✕) · 'blocked' = a rule doing its job on an attacker (neutral fill)
-function RuleRows({ L, top, rows }) {
-  return rows.map((r, i) => {
-    if (!(r.o > 0.001)) return null
-    const y = top + i * L.pitch
-    const st = r.st
-    const fill = st === 'match' ? tint('var(--accent-blue)', 28) : st === 'fault' ? tint('var(--error)', 30) : st === 'blocked' ? tint('var(--text-primary)', 16) : 'var(--surface)'
-    const stroke = st === 'fault' ? 'var(--error)' : st ? 'var(--text-primary)' : 'var(--border)'
-    const l1 = y + (L.rh > 48 ? 21 : 20), l2 = y + (L.rh > 48 ? 43 : 40)
-    const ro = r.struck ? 1 - 0.7 * r.struck : 1
-    return (
-      <g key={r.k || i} opacity={Math.min(1, r.o) * ro} data-obj={`rule ${r.n}`}>
-        {r.glow > 0.001 && <rect x={L.x - 5} y={y - 5} width={L.w + 10} height={L.rh + 10} rx="11" fill="var(--warning)" opacity={0.35 * r.glow} />}
-        <rect x={L.x} y={y} width={L.w} height={L.rh} rx="8" fill={fill} stroke={stroke} strokeWidth={st ? (st === 'fault' ? 3 : 2.5) : 1.5} strokeDasharray={st === 'scan' || st === 'miss' ? '7 5' : undefined} />
-        {r.hi && r.hi[2] > 0.001 && <rect x={L.txtX + r.hi[0] - 3} y={l2 - 18} width={r.hi[1] - r.hi[0] + 6} height="23" rx="5" fill="var(--warning)" opacity={0.4 * r.hi[2]} />}
-        {st === 'match' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} />
-          : st === 'fault' ? <Check x={L.numX} y={y + L.rh / 2} s={L.rh > 48 ? 1 : 0.85} bad />
-            : <T x={L.numX} y={l1} w={900}>{r.n}</T>}
-        <T x={L.txtX} y={l1} w={800} anchor="start">{r.t1}</T>
-        {r.box && r.box[2] > 0.001 && <rect x={L.txtX + r.box[0] - 3} y={l2 - 16} width={r.box[1] - r.box[0] + 6} height="20" rx="5" fill="var(--text-primary)" opacity={0.22 * r.box[2]} />}
-        {r.t2 && <T x={L.txtX} y={l2} w={700} anchor="start">{r.t2}</T>}
-        {r.tag && r.tag[1] > 0.001 && (
-          <g opacity={r.tag[1]}>
-            <rect x={L.x + L.w - 4 - r.tag[2]} y={l2 - 17} width={r.tag[2]} height="22" rx="11" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
-            <T x={L.x + L.w - 4 - r.tag[2] / 2} y={l2} w={800}>{r.tag[0]}</T>
-          </g>
-        )}
-        {r.nm > 0.001 && <T x={L.x + L.w - 12} y={r.t2 ? l2 : l1} w={800} anchor="end" o={r.nm}>no match</T>}
-        {r.tick > 0.001 && <Check x={L.x + L.w - 22} y={l2 - 6} s={L.rh > 48 ? 0.95 : 0.7} o={r.tick} />}
-        {r.struck > 0.001 && <line x1={L.txtX - 6} y1={l1 - 6} x2={L.txtX + 6 + 340 * r.struck} y2={l1 - 6} stroke="var(--text-primary)" strokeWidth="3" />}
-      </g>
-    )
-  })
 }
 
 const IN_RULES = [
@@ -614,35 +575,6 @@ function SgList({ A, P, scene }) {
 
 // ---------- connectivity: VPN or Direct Connect ----------
 
-// the polyline up to fraction p of its length
-function partial(pts, p) {
-  if (p >= 1) return pts
-  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]))
-  let left = clamp(p) * seg.reduce((a, d) => a + d, 0)
-  const out = [pts[0]]
-  for (let i = 0; i < seg.length; i++) {
-    if (left >= seg[i]) { out.push(pts[i + 1]); left -= seg[i]; continue }
-    const k = seg[i] ? left / seg[i] : 0
-    out.push([mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)])
-    break
-  }
-  return out
-}
-const dOf = pts => pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ')
-// the VPN tunnel tube (1.2's tunnel look, drawn along a bent path): two walls and a tinted inside
-function Tube({ pts, p = 1, o = 1, dash, glow = 0, w = 26 }) {
-  if (o <= 0.001 || p <= 0.001) return null
-  const d = dOf(partial(pts, p))
-  const st = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
-  return (
-    <g opacity={o} data-obj="vpn tunnel">
-      {glow > 0 && <path d={d} {...st} stroke="var(--warning)" strokeWidth={w + 16} opacity={0.3 * glow} />}
-      <path d={d} {...st} stroke="var(--text-primary)" strokeWidth={w + 4} opacity="0.75" strokeDasharray={dash} />
-      <path d={d} {...st} stroke="var(--background)" strokeWidth={w - 1} />
-      <path d={d} {...st} stroke="var(--text-secondary)" strokeWidth={w - 1} opacity="0.2" />
-    </g>
-  )
-}
 // a speed meter: v = needle 0..1; cap = the provider's ceiling (shown as a bar at 60%)
 function Meter({ x, y, v, cap = 0, o = 1, hi = 0 }) {
   if (o <= 0.001) return null

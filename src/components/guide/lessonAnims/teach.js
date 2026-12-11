@@ -11,8 +11,66 @@
 //   homework rows + a "Next class" row). A row whose cue is missing appears with the row before it. Intro highlights
 //   today's video and dims what came before it.
 import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
+import { Appl } from '@/components/guide/lessonAnims/np-1-2'
 
-const { Txt, Pill, Arrow, tint, wrapText, clamp } = KIT
+const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix } = KIT
+
+// ---------- title-icons (chapter titles with a row of the chapter's own icons; 1.3's `title-cloud`, shared since 1.4) ----------
+// visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } }. Cue 'almost' fades the sub
+// in (else 1.5 s into beat 0). Long titles wrap into balanced lines: desktop one line at 72 units up to 22 characters,
+// else up to 2 lines of ≤ 24 characters at 64; phone one line at 54 up to 16 characters, else lines of ≤ 16 at 50 (two
+// lines) or 44 (three). The sub and the pill move down with the extra lines.
+const DEV_TYPES = ['cloud', 'server', 'pc', 'router', 'db', 'switch', 'hub']
+// the split into `lines` lines (no line longer than max) whose longest line is shortest
+function balancedLines(str, max) {
+  const words = String(str).split(/\s+/).filter(Boolean)
+  const n = wrapText(str, max).length
+  if (n <= 1) return [words.join(' ')]
+  let best = null
+  const rec = (i, left, acc) => {
+    if (left === 1) { const l = words.slice(i).join(' '); if (l.length <= max) { const c = [...acc, l]; const m = Math.max(...c.map(x => x.length)); if (!best || m < best.m) best = { m, c } } return }
+    for (let j = i + 1; j <= words.length - left + 1; j++) { const l = words.slice(i, j).join(' '); if (l.length > max) break; rec(j, left - 1, [...acc, l]) }
+  }
+  rec(0, n, [])
+  return best ? best.c : wrapText(str, max)
+}
+export function titleLines(P, title) {
+  const t = String(title || '')
+  if (!P) return t.length <= 22 ? { lines: [t], s: 72, lh: 76 } : { lines: balancedLines(t, 24).slice(0, 2), s: 64, lh: 72 }
+  if (t.length <= 16) return { lines: [t], s: 54, lh: 58 }
+  const lines = balancedLines(t, 16).slice(0, 3)
+  return lines.length >= 3 ? { lines, s: 44, lh: 50 } : { lines, s: 50, lh: 56 }
+}
+function TitleIcons({ A, P, scene }) {
+  const v = scene.visual
+  const W = P ? 540 : 960, H = P ? 675 : 540
+  const icons = v.icons || ['cloud', 'server', 'fork', 'door', 'lock', 'vm']
+  const n = icons.length
+  const x0 = P ? 70 : 150, x1 = P ? 470 : 810, iy = P ? 120 : 110, sc = P ? 0.6 : 0.8
+  const subLines = wrapText(v.sub || '', P ? 32 : 56)
+  const subO = A.has('almost') ? A.p('almost', 0.6) : A.p('#0', 0.6, 1.5)
+  const T = titleLines(P, v.title)
+  const extra = (T.lines.length - 1) * T.lh
+  const subY = H * 0.4 + (P ? 125 : 140) + extra
+  const pillY = subY + (subLines.length - 1) * (P ? 32 : 34) + (P ? 46 : 44)
+  return (
+    <g>
+      {icons.map((k, i) => {
+        const x = mix(x0, x1, n > 1 ? i / (n - 1) : 0.5)
+        const o = 0.22 * A.p('#0', 0.6, 0.2 + i * 0.35)
+        if (DEV_TYPES.includes(k)) return <g key={i} opacity={o}><g transform={`translate(${x} ${iy}) scale(${sc})`}><DevShape type={k} /></g></g>
+        return <g key={i} opacity={o}><Appl x={x} y={iy} kind={k} s={sc} /></g>
+      })}
+      <line x1={x0} y1={iy} x2={x1} y2={iy} stroke="var(--text-secondary)" strokeWidth="3" opacity={0.12 * A.p('#0', 0.8)} />
+      <Txt x={W / 2} y={H * 0.4} s={P ? 20 : 22} w={800} fill="var(--purple-text)" o={A.p('#0', 0.4)}>{v.kicker}</Txt>
+      <g transform={`translate(0 ${18 * (1 - A.p('#0', 0.7, 0.1))})`} opacity={A.p('#0', 0.5, 0.1)}>
+        {T.lines.map((l, i) => <Txt key={i} x={W / 2} y={H * 0.4 + (P ? 70 : 84) + i * T.lh} s={T.s} w={900}>{l}</Txt>)}
+      </g>
+      {subLines.map((l, i) => <Txt key={l} x={W / 2} y={subY + i * (P ? 32 : 34)} s={P ? 23 : 25} w={600} o={subO}>{l}</Txt>)}
+      {v.pill && A.has(v.pill.cue) && <Pill x={W / 2} y={pillY} text={v.pill.text} s={19} c="var(--purple-text)" o={A.p(v.pill.cue, 0.4)} />}
+    </g>
+  )
+}
 
 function PartMap({ A, P, scene }) {
   const v = scene.visual
@@ -215,4 +273,4 @@ function ClassPlan({ A, P, scene, ctx }) {
   )
 }
 
-registerAnims({ 'part-map': PartMap, 'class-plan': ClassPlan })
+registerAnims({ 'part-map': PartMap, 'class-plan': ClassPlan, 'title-icons': TitleIcons, 'title-cloud': TitleIcons })
