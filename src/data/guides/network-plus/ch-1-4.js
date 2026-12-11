@@ -92,7 +92,7 @@ const ch_1_4 = {
           ] },
         ] },
         { type: 'recap', items: [
-          `The IP protocol field names what a packet carries: ICMP 1, TCP 6, UDP 17, GRE 47, ESP 50, AH 51. Only TCP and UDP have ports.`,
+          `The IP protocol field names what a packet carries: ICMP 1, TCP 6, UDP 17, GRE 47, ESP 50, AH 51. Of these, only TCP and UDP have ports.`,
           `TCP when every byte must arrive; UDP for tiny exchanges, live media, broadcasts, and constant small updates. The UDP set to know: DNS, DHCP, TFTP, NTP, SNMP, syslog (SIP can use either).`,
           `ICMP carries network reports (echo for ping, time exceeded for traceroute, destination unreachable). A blocked ping doesn't mean the host is down.`,
         ] },
@@ -613,7 +613,7 @@ const ch_1_4 = {
     ['SQL Server', 'TCP 1433', 'Microsoft database; app servers only', 'LDAP'],
     ['RDP', 'TCP 3389', 'Windows remote desktop; never exposed', 'SSH'],
     ['SIP', '5060 / 5061', 'Call setup; 5061 = TLS; voice is RTP', 'RTP'],
-    ['ICMP / TCP / UDP', 'Protocol 1 / 6 / 17', 'Only TCP and UDP have ports', 'Ports'],
+    ['ICMP / TCP / UDP', 'Protocol 1 / 6 / 17', 'Of these, only TCP and UDP have ports', 'Ports'],
     ['GRE', 'Protocol 47', 'Tunnel, no encryption', 'IPsec'],
     ['IKE', 'UDP 500 / 4500', 'IPsec handshake; 4500 with NAT traversal', 'ESP'],
     ['AH / ESP', 'Protocol 51 / 50', 'AH authenticates only; ESP also encrypts', 'Each other'],

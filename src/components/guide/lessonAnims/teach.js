@@ -76,6 +76,8 @@ function TitleIcons({ A, P, scene }) {
 
 // part-map options added for chapter 1.4 (Phase 223; all optional, and with none set the map draws exactly as before):
 // - parts[i].short: the compact phone card's title ("Part 2: <short>") instead of the first 40 characters of the title
+// - peekItemCues { partIndex: [cueKey per topic] }: with peekCues, each previewed topic brightens on its own spoken word
+//   instead of the even 3 s spread (Phase 223).
 // - peekCues { cueKey: partIndex }: a later part's card rings for ~3.6 s; on desktop its topics start at 35% and brighten
 //   to 70% one by one over 3 s; on the phone (where that card is one line) the card only glows
 // - doneParts: true (parts before `current` show a ✓ and their topics ticked); donePop: cueKey (the ✓ pops on that word)
@@ -165,7 +167,7 @@ function PartMap({ A, P, scene }) {
               // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
               const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.5) : 0
               const cnt = (pt.items || []).length
-              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : !P && peeked(i) ? 0.35 + 0.35 * peekItems(i, j, cnt) : 1
+              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : !P && peeked(i) ? (v.peekItemCues?.[i]?.[j] ? 0.35 + 0.65 * A.p(v.peekItemCues[i][j], 0.35) : 0.35 + 0.35 * peekItems(i, j, cnt)) : 1
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
               const two = !P && n === 1 && cnt > 6, half = Math.ceil(cnt / 2)
               const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
@@ -448,7 +450,8 @@ function ClassPlan({ A, P, scene, ctx }) {
 
 // The homework's lab checklist (labPanel): an outline that draws itself, then items and notes typing on their words.
 function LabPanel({ A, P, L, x0, w }) {
-  const g = P ? { top: 370, bot: 644, first: 398 } : { top: 338, bot: 512, title: 362, first: 388 }
+  // phone: the title sits inside the panel too (panel round 1 of 1.4: without it the checklist had no heading)
+  const g = P ? { top: 356, bot: 646, title: 384, first: 416 } : { top: 338, bot: 512, title: 362, first: 388 }
   const outline = L.outlineCue && A.has(L.outlineCue) ? A.p(L.outlineCue, 0.9, 0, easeInOut) : L.outlineCue ? 0 : 1
   const h = g.bot - g.top
   const per = 2 * (w + h)
@@ -456,14 +459,14 @@ function LabPanel({ A, P, L, x0, w }) {
   const notes = (L.notes || []).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
   const slots = [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
   const pos = k => {
-    if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 18, y: g.first + ni * 34 + nn * 30 } }
+    if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 18, y: g.first + ni * 32 + nn * 28 } }
     return { x: k < 4 ? x0 + 24 : x0 + w / 2 + 8, y: g.first + (k % 4) * 36 }
   }
   const typeT = (text, k, d = 1.0) => (k && A.has(k) ? text.slice(0, Math.round(text.length * clamp(A.since(k) / d))) : k ? '' : text)
   return (
     <g>
       {outline > 0.001 && <rect x={x0} y={g.top} width={w} height={h} rx="14" fill="none" stroke="var(--border)" strokeWidth="2" strokeDasharray={outline >= 1 ? undefined : `${per * outline} ${per}`} />}
-      {!P && L.title && <Txt x={x0 + 24} y={g.title} s={20} w={900} anchor="start" fill="var(--purple-text)">{typeT(L.title, L.titleCue, 1.2)}</Txt>}
+      {L.title && <Txt x={x0 + (P ? 18 : 24)} y={g.title} s={20} w={900} anchor="start" fill="var(--purple-text)">{typeT(L.title, L.titleCue, 1.2)}</Txt>}
       {slots.map(({ it, note }, k) => {
         const [text, cue, slotCue, glowCue] = it
         const { x, y } = pos(k)

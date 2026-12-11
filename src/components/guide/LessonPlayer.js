@@ -1158,7 +1158,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
               {ccOn && (
                 <div style={{ height: portrait ? '66px' : '74px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 16px', backgroundColor: 'var(--background)', borderTop: '1px solid var(--border)' }}>
                   {phase === 'beats' && !showResume && beat.say && (
-                    <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px', textWrap: 'balance' }}>{subtitle.replace(/(SYN|IP|802|Wi)-(?=[A-Za-z0-9])/g, '$1\u2011')}</p>
+                    <p aria-live={voiced ? 'off' : 'polite'} style={{ margin: 0, textAlign: 'center', color: 'var(--text-primary)', fontSize: portrait ? '16px' : '19px', lineHeight: 1.35, fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '760px', textWrap: 'balance' }}>{subtitle.replace(/(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])/g, '\u2011')}</p>
                   )}
                 </div>
               )}

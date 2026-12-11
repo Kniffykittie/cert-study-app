@@ -160,12 +160,13 @@ function ProtoField({ A, P, scene }) {
   const rowO = [A.p('six', 0.4), A.p('seventeen', 0.4), A.p('one', 0.4), A.p('tunnels', 0.4), A.p('sctp', 0.5)]
   const portsO = [A.p('only', 0.35, 0.2), A.p('only', 0.35, 0.6), A.p('icmp2', 0.35), A.p('icmp2', 0.35, 0.4), A.p('answer', 0.4)]
   const numO = [A.p('fortyseven', 0.3), A.p('fifty', 0.3), A.p('fiftyone', 0.3)]
+  const nameO = [A.p('gre', 0.3), A.p('esp', 0.3), A.p('ah', 0.3)]
   const labO = A.p('eleven', 0.45)
   const labP = A.p('eleven', 1.2, 0, lin)
 
   // ---------- geometry ----------
   const compress = P ? A.p('cargo', 0.7, 0, easeInOut) : 0
-  const dimBar = P ? 1 - 0.88 * A.p('wrong', 0.4) * (1 - A.p('stop', 0.4)) : 1
+  const dimBar = 1
   let bar, payR, protoBlock
   if (!P) {
     const blocks = [
@@ -214,7 +215,7 @@ function ProtoField({ A, P, scene }) {
 
   // ---------- table ----------
   const TB = P
-    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 330, compress), title: 30, row0: 70, pitch: 56, num: 114, name: 202, ports: 500 }
+    ? { x: 24, w: 492, y: mix(440, 270, compress), h: mix(210, 352, compress), title: 30, row0: 70, pitch: 56, num: 114, name: 202, ports: 500 }
     : { x: 60, w: 840, y: 296, h: 220, title: 30, row0: 60, pitch: 35, num: 150, name: 250, ports: 660 }
   const rowY = i => TB.y + TB.row0 + i * TB.pitch
   const table = (
@@ -231,7 +232,7 @@ function ProtoField({ A, P, scene }) {
         const y = rowY(i)
         const dx = (1 - o) * -20
         const ro = r.dim ? 0.55 : i === 3 ? 0.85 : 1
-        const portsText = r.tag ? null : P ? `ports: ${r.ports.toLowerCase()}` : r.ports
+        const portsText = P ? `ports: ${r.ports.toLowerCase()}` : r.ports
         return (
           <g key={i} opacity={o} transform={`translate(${dx} 0)`}>
             {i === 3
@@ -242,9 +243,22 @@ function ProtoField({ A, P, scene }) {
                   return tok.map(([tx, at, to]) => <Mono key={at} x={x0 + at * cw} y={y + 7} s={s} w={800} o={mix(0.35, 1, to) * ro}>{tx}</Mono>)
                 })()
               : <Mono x={TB.num} y={y + 7} s={20} w={800} anchor="middle" o={ro}>{r.n}</Mono>}
-            <Txt x={TB.name} y={y + 7} s={P ? 20 : 20} w={800} anchor="start" o={ro} fill={r.dim ? 'var(--text-secondary)' : 'var(--text-primary)'}>{r.name}</Txt>
-            {portsText && <Txt x={TB.ports} y={y + 7} s={P ? 19 : 20} w={800} anchor={P ? 'end' : 'middle'} o={portsO[i]}>{portsText}</Txt>}
-            {r.tag && <Pill x={TB.ports} y={y + 6} text={r.tag} s={19} anchor={P ? 'end' : 'middle'} c="var(--warning)" o={portsO[i]} />}
+            {r.names
+              ? (() => {
+                  // "GRE · ESP · AH": each name lights on its own spoken word, beside its number
+                  const xs = [0, 50, 66, 116, 132]
+                  const tok = [[r.names[0], nameO[0]], ['·', 0.4], [r.names[1], nameO[1]], ['·', 0.4], [r.names[2], nameO[2]]]
+                  return (
+                    <g>
+                      {tok.map(([tx, to], k) => <Txt key={k} x={TB.name + xs[k]} y={y + 7} s={20} w={800} anchor="start" o={mix(0.35, 1, to) * ro}>{tx}</Txt>)}
+                      {!P && r.sub && <Txt x={TB.name + 178} y={y + 7} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={ro}>{r.sub}</Txt>}
+                    </g>
+                  )
+                })()
+              : <Txt x={TB.name} y={y + 7} s={P ? 20 : 20} w={800} anchor="start" o={ro} fill={r.dim ? 'var(--text-secondary)' : 'var(--text-primary)'}>{r.name}</Txt>}
+            {portsText && <Txt x={TB.ports} y={y + 7} s={P ? 19 : 20} w={800} anchor={P ? 'end' : 'middle'} o={i === 4 ? o : portsO[i]}>{portsText}</Txt>}
+            {/* a neutral note beside (desktop) or under (phone) the name: SCTP has ports, it just isn't on the exam's list */}
+            {r.tag && <Pill x={P ? TB.name : TB.name + 166} y={P ? y + 36 : y + 6} text={r.tag} s={19} anchor="start" c="var(--text-secondary)" o={portsO[i]} />}
           </g>
         )
       })}
@@ -252,9 +266,9 @@ function ProtoField({ A, P, scene }) {
   )
 
   // ---------- overlays ----------
-  const mixXY = P ? [270, 134] : [120, 272]
-  const pingXY = P ? [270, 180] : [355, 272]
-  const permitXY = P ? [270, 226] : [600, 272]
+  const mixXY = P ? [86, 76] : [120, 272]
+  const pingXY = P ? [228, 72] : [355, 272]
+  const permitXY = P ? [401, 72] : [600, 272]
   const pingText = 'ping → port ?'
   const pingW = pingText.length * 19 * 0.6 + 28
   return (

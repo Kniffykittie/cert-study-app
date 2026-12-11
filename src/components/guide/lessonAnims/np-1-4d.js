@@ -100,9 +100,9 @@ function DoorNote({ x, y, text, o = 1, amber, plate, plateO = 0, s = 19, glow = 
 // two-tickets (open2 + final2)
 // ====================================================================================================================
 const TT = P => (P
-  ? { strip: [24, 28, 492, 70], person: [56, 70], card: [84, 40, 240, 48], cardText: [122, 72], live: [384, 67], mag: [104, 52],
+  ? { strip: [24, 28, 492, 70], person: [56, 70], card: [84, 40, 240, 48], cardText: [122, 72], live: [384, 67], mag: [462, 60],
     tk: [[40, 118, 460, 262], [40, 398, 460, 252]], icy: 152, doorY: n => (n ? 220 : 228) }
-  : { strip: [40, 36, 880, 70], person: [80, 78], card: [360, 48, 262, 46], cardText: [404, 78], live: [672, 75], mag: [380, 62],
+  : { strip: [40, 36, 880, 70], person: [80, 78], card: [360, 48, 262, 46], cardText: [404, 78], live: [672, 75], mag: [318, 64],
     tk: [[60, 140, 390, 360], [510, 140, 390, 360]], icy: 200, doorY: () => 312 })
 
 function DeskStrip({ P, L, glow = 0, liveO = 0, liveS = 1, clueO = 0, policy, live, o = 1 }) {
@@ -132,7 +132,7 @@ function DeskStrip({ P, L, glow = 0, liveO = 0, liveS = 1, clueO = 0, policy, li
 function tkGeo(P, closing) {
   if (!closing) return P
     ? { t1: { timerY: 100, icy: 166, x1: 92, x2: 368, ps: 2.0 },
-      t2: { cloud: [72, 104], cs: 0.6, cloudLbl: [112, 111, 'start'], chip0: [72, 112], chip1: [72, 172], icy: 172, m0: 142, m1: 352, r: [392, 172], rs: 0.6, rLbl: [414, 179, 'start'], upY: 134, keysY: 200 },
+      t2: { cloud: [72, 104], cs: 0.6, cloudLbl: [112, 111, 'start'], chip0: [72, 112], chip1: [72, 172], icy: 172, m0: 142, m1: 352, r: [392, 172], rs: 0.6, rLbl: [392, 144], upY: 134, keysY: 200 },
       doorY: [234, 236], door2X: 300 }
     : { t1: { timerY: 118, icy: 216, x1: 84, x2: 306, ps: 2.2 },
       t2: { cloud: [72, 128], cs: 0.75, cloudLbl: [124, 135, 'start'], chip0: [72, 140], chip1: [72, 224], icy: 224, m0: 142, m1: 290, r: [338, 224], rs: 0.7, rLbl: [338, 270], upY: 182, keysY: 272 },
@@ -236,6 +236,7 @@ function TwoTickets({ A, P, scene }) {
     const slotPulse = pulse(A, 't2', 1.0)
     const c1 = A.p('t1', 0.4), c2 = A.p('tunnel', 0.4)
     const whichS = 1 + 0.25 * pulse(A, 'which', 0.7)
+    const fixPulse = pulse(A, 'fix', 1.2)
     const cards = [0, 1].map(i => {
       const [x, y, w, h] = L.tk[i]
       const shown = i === 0 ? c1 : c2
@@ -245,10 +246,10 @@ function TwoTickets({ A, P, scene }) {
         <g key={i}>
           <rect x={x} y={y} width={w} height={h} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth={2.5 + 2 * slotPulse} strokeDasharray="10 8" opacity={(1 - shown) * (0.6 + 0.4 * slotPulse)} />
           {slotPulse > 0.001 && <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx="12" fill="var(--warning)" opacity={0.18 * slotPulse * (1 - shown)} />}
+          {fixPulse > 0.001 && <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="12" fill="var(--warning)" opacity={0.22 * fixPulse} />}
           <TicketCard x={x} y={y} w={w} h={h} o={shown} number={tk[i].number} lines={[title]} obj={`ticket ${i + 1}`} />
           {shown > 0.001 && (
             <g transform={`translate(${x} ${y})`} opacity={shown}>
-              <circle cx={w - 34} cy={26} r="16" fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="5 4" opacity={A.p('fix', 0.4)} />
               {i === 0
                 ? <PhonesPic g={G.t1} phonesO={A.p('phones', 0.4)} timerO={A.p('connects', 0.4)} timerText={V.callTimer}
                   waveK={A.reduced || A.on('nobody') || b > 0 ? 0 : t * 0.9} bad={A.p('nobody', 0.4)} strike={A.p('direction', 0.4)} />

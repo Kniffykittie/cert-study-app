@@ -38,7 +38,12 @@ L.scenes.forEach((sc, si) => {
   })
   if (sc.question) w(`  END-OF-SCENE QUESTION: ${JSON.stringify(sc.question).slice(0, 400)}`)
 })
-if (L.readyCheck?.length) { w(''); w('READY CHECK (optional card under the player after the video ends):'); L.readyCheck.forEach((q, i) => w(`  ${i + 1}. ${q.q} | options ${JSON.stringify(q.options)} | answer ${JSON.stringify(q.answer)} | rewatch: ${q.rewatch}`)) }
+// the answers go to a separate file so the blind beginner, who reads transcript.txt before the quiz, never sees them
+if (L.readyCheck?.length) {
+  w(''); w('READY CHECK (optional card under the player after the video ends; answers in readycheck-answers.txt):')
+  L.readyCheck.forEach((q, i) => w(`  ${i + 1}. ${q.q} | options ${JSON.stringify(q.options)} | rewatch: ${q.rewatch}`))
+  fs.writeFileSync(outT.replace(/[^/]*$/, 'readycheck-answers.txt'), L.readyCheck.map((q, i) => `${i + 1}. ${q.q} → ${JSON.stringify(q.answer)}`).join('\n') + '\n')
+}
 fs.writeFileSync(outT, out.join('\n') + '\n')
 longest.sort((x, y) => y[0] - x[0])
 const words = L.scenes.flatMap(s => s.beats.map(b => b.say || '')).join(' ').split(/\s+/).length

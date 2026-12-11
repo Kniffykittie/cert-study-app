@@ -107,7 +107,7 @@ actually understood; don't use knowledge you'd only have if you already worked i
 Step 1 — watch: read transcript.txt from start to finish as if you were hearing it, and look at the desktop sheets
 (desk-*.png) for each scene as you go. Write a short "lost moments" list: every line where you got lost, a term was used
 before it was explained, or a jump felt too big (quote it), and every place you'd have zoned out.
-Step 2 — the quiz: ONLY AFTER step 1, open quiz.txt. Do NOT open key.json or chapter.txt (that would invalidate the
+Step 2 — the quiz: ONLY AFTER step 1, open quiz.txt. Do NOT open key.json, readycheck-answers.txt or chapter.txt (that would invalidate the
 test). Answer every question using only what the video taught you. For each answer give: your answer letter(s) or
 order; a confidence 1–5; and a source tag: TAUGHT (name the scene/beat that taught it), GUESSED (elimination or
 gut feel), or OUTSIDE (you knew it from somewhere else).

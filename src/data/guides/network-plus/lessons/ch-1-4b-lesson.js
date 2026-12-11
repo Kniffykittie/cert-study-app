@@ -199,6 +199,7 @@ const LESSON_1_4B = {
       id: 'plan2',
       title: 'Class plan',
       visual: {
+        videoShort: { 2: 'Watching, tunnels, traffic types' },
         kind: 'anim',
         name: 'class-plan',
         mode: 'intro',
@@ -356,8 +357,8 @@ const LESSON_1_4B = {
         },
         // b5
         {
-          say: 'And because every device gets its time from NTP, that stamp lines up to the millisecond with the firewall\'s log and the access point\'s. SNMP answered, what\'s the state of the network? Syslog answered, what happened, and when? Most networks use both. In Lab thirteen, you\'ll send R1\'s messages to Records and read their severity numbers.',
-          cues: { ntp: 'ntp', lines: 'lines', millisecond: 'millisecond', state: 'state', happened: 'happened', bt5: 'both', thirteen: 'thirteen', sev5: 'severity' },
+          say: 'And because every device gets its time from NTP, that stamp lines up exactly with the firewall\'s log and the access point\'s. SNMP answered, what\'s the state of the network? Syslog answered, what happened, and when? Most networks use both. In Lab thirteen, you\'ll send R1\'s messages to Records and read their severity numbers.',
+          cues: { ntp: 'ntp', lines: 'lines', millisecond: 'exactly', state: 'state', happened: 'happened', bt5: 'both', thirteen: 'thirteen', sev5: 'severity' },
         },
       ],
     },
@@ -499,8 +500,8 @@ const LESSON_1_4B = {
         },
         // b2
         {
-          say: 'So why use it? Because a basic IPsec tunnel, like Lab ten\'s, only carries ordinary one-to-one traffic between the two sites. But routers share their routes by sending messages to a whole group of routers at once. GRE can carry those. The common design is GRE inside IPsec: GRE does the carrying, and IPsec does the protecting.',
-          cues: { why: 'why', basic: 'basic', ordinary: 'ordinary', sites: 'sites', routes: 'routes', group: 'group', carry: 'carry', design: 'design', inside: 'inside', carrying: 'carrying', protecting: 'protecting' },
+          say: 'So why use it? Because a basic IPsec tunnel, like Lab ten\'s, only carries ordinary one-to-one traffic between the two sites. But routers share their routes by sending one message to a whole group of routers at once. That\'s called multicast, one of the four traffic types coming up later today, and a basic IPsec tunnel can\'t carry it. GRE can carry those. The common design is GRE inside IPsec: GRE does the carrying, and IPsec does the protecting.',
+          cues: { why: 'why', basic: 'basic', ordinary: 'ordinary', sites: 'sites', routes: 'routes', group: 'group', carry: 'carry#2', design: 'design', inside: 'inside', carrying: 'carrying', protecting: 'protecting' },
         },
         // b3
         {
@@ -593,7 +594,7 @@ const LESSON_1_4B = {
         },
         // b4
         {
-          say: 'And one more distinction you\'ll see on the exam: how much of the packet ESP protects. Tunnel mode and transport mode. In tunnel mode, the whole original packet, its IP header included, is protected and wrapped in a new outer header between two gateways. That\'s what site-to-site VPNs use, because the gateways protect traffic for the devices behind them. In transport mode, only the payload is protected, and the original header stays where it is. That\'s for two hosts protecting their own conversation.',
+          say: 'And one more distinction you\'ll see on the exam: how much of the packet ESP protects. Tunnel mode and transport mode. In tunnel mode, the whole original packet, its IP header included, is protected and wrapped in a new outer header between two gateways. That\'s what site-to-site VPNs use, because the gateways protect traffic for the devices behind them. In transport mode, only the payload, the data after the header, is protected, and the original header stays where it is. That\'s for two hosts protecting their own conversation, or two routers protecting a GRE tunnel between them.',
           cues: { distinction: 'distinction', much: 'much', tunnel: 'tunnel', transport: 'transport', whole: 'whole', outer: 'outer', sitetosite: 'site-to-site', tp2: 'transport#2', payload: 'payload', stays: 'stays', hosts: 'hosts' },
         },
         // b5 (spoken guess G2, answered in b6)
@@ -609,8 +610,8 @@ const LESSON_1_4B = {
         },
         // b7
         {
-          say: 'Now the trickiest idea in the chapter, so stay with me, one step at a time. What\'s forty-five hundred for? It\'s about NAT, network address translation, from chapter one point three: a router swapping a private address for a public one. Remember AH\'s seal, its integrity check, the proof that nothing was changed? It covers the outer addresses too. So when NAT rewrites an address, the seal breaks, and the packet is thrown away.',
-          cues: { trickiest: 'trickiest', stay: 'stay', ff7: 'forty-five', nat: 'nat', swapping: 'swapping', seal: 'seal', integrity: 'integrity', outer7: 'outer', rewrites: 'rewrites', breaks: 'breaks', thrown: 'thrown' },
+          say: 'Now the trickiest idea in the chapter, so stay with me, one step at a time. What\'s forty-five hundred for? It\'s about NAT, network address translation, from chapter one point three: a router swapping a private address for a public one. Remember AH\'s seal, its integrity check, the proof that nothing was changed? It covers the packet\'s IP addresses too. So when NAT rewrites an address, the seal breaks, and the packet is thrown away.',
+          cues: { trickiest: 'trickiest', stay: 'stay', ff7: 'forty-five', nat: 'nat', swapping: 'swapping', seal: 'seal', integrity: 'integrity', outer7: 'addresses', rewrites: 'rewrites', breaks: 'breaks', thrown: 'thrown' },
         },
         // b8
         {
@@ -675,8 +676,8 @@ const LESSON_1_4B = {
         },
         // b1
         {
-          say: 'Unicast: one sender, one receiver. That\'s the normal case, and almost everything in this chapter: a web request, an SSH session, a file copy. Once a switch has learned where the receiver is, the frame goes out exactly one port.',
-          cues: { unicast: 'unicast', one1: 'one', receiver: 'receiver', normal: 'normal', web: 'web', learned: 'learned', port: 'port' },
+          say: 'Unicast and broadcast you met in part one, with DHCP, so the first two are a quick review. Unicast: one sender, one receiver. That\'s the normal case, and almost everything in this chapter: a web request, an SSH session, a file copy. Once a switch has learned where the receiver is, the frame goes out exactly one port.',
+          cues: { unicast: 'unicast#2', one1: 'one#2', receiver: 'receiver', normal: 'normal', web: 'web', learned: 'learned', port: 'port' },
         },
         // b2
         {
@@ -695,7 +696,7 @@ const LESSON_1_4B = {
         },
         // b5
         {
-          say: 'Multicast addresses have their own range: any IPv4 address whose first number is two twenty-four through two thirty-nine. Hosts tell their router which groups they want with a protocol called IGMP, and switches that do IGMP snooping listen in, so they send each group only to the ports with members.',
+          say: 'Multicast addresses have their own range: any IPv4 address whose first number is two twenty-four through two thirty-nine. Hosts tell their router which groups they want with a protocol called IGMP, which is just the join message, and switches that do IGMP snooping listen in on those joins, so they send each group only to the ports with members.',
           cues: { range: 'range', twentyfour: 'twenty-four', thirtynine: 'thirty-nine', igmp: 'igmp', snooping: 'snooping', ports: 'ports' },
         },
         // b6
@@ -793,7 +794,7 @@ const LESSON_1_4B = {
         },
         // b1
         {
-          say: 'Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for mail you send, plain SMTP on twenty-five gives way to SMTPS on five eighty-seven, from your device to your own server.',
+          say: 'Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for mail your own device sends, SMTP on twenty-five is replaced by SMTPS on five eighty-seven, with a login. Server to server, twenty-five stays.',
           cues: { telnet: 'telnet', rssh: 'ssh', ftp: 'ftp', rsftp: 'sftp', http: 'http', rhttps: 'https', ldap: 'ldap', rldaps: 'ldaps', sip: 'sip', rtls: 'tls', mail: 'mail', smtp: 'smtp', r587: 'eighty-seven', device: 'device' },
         },
         // b2
@@ -867,7 +868,7 @@ const LESSON_1_4B = {
       beats: [
         // b0
         {
-          say: 'Last scene. I\'ll give you the whole list, with hooks to hang it on. On the exam, you\'ll go both ways: from a number to a service, and from a service to a number. Twenty entries cold is hard. Twenty entries in small groups is much easier.',
+          say: 'Now the big review. I\'ll give you the whole list, with hooks to hang it on. On the exam, you\'ll go both ways: from a number to a service, and from a service to a number. Twenty entries cold is hard. Twenty entries in small groups is much easier.',
           cues: { list: 'list', hooks: 'hooks', both: 'both', svc: 'service#2', twenty: 'twenty', groups: 'groups' },
         },
         // b1
@@ -892,7 +893,7 @@ const LESSON_1_4B = {
         },
         // b5
         {
-          say: 'In the five hundreds: five fourteen is syslog, and five eighty-seven is your device sending mail. Four forty-three is the padlock, and four forty-five is the folder. And the big four-digit numbers are Microsoft and voice: fourteen thirty-three, SQL Server. Thirty-three eighty-nine, Remote Desktop. Fifty sixty and sixty-one, SIP.',
+          say: 'In the four and five hundreds: five fourteen is syslog, and five eighty-seven is your device sending mail. Four forty-three is the padlock, and four forty-five is the folder. And the big four-digit numbers are Microsoft and voice: fourteen thirty-three, SQL Server. Thirty-three eighty-nine, Remote Desktop. Fifty sixty and sixty-one, SIP.',
           cues: { fourteen: 'fourteen', eightyseven: 'eighty-seven', padlock: 'padlock', folder: 'folder', fourdigit: 'four-digit', microsoft: 'microsoft', sql: 'thirty-three', desktop: 'desktop', sip5: 'sip' },
         },
         // b6
@@ -977,12 +978,12 @@ const LESSON_1_4B = {
         },
         // b1
         {
-          say: 'Then the labs, in order. Lab twelve, Doors Only Where Needed, about fifty-five minutes: close the booking server\'s spare doors, and move R1 from Telnet to SSH. It opens the file Lab eleven saved. Lab thirteen, Keeping Watch, about fifty minutes: time, logs and SNMP for the clinic, all on UDP. It opens Lab twelve\'s file.',
+          say: 'Then the labs, in order, both linked in the homework list under this video. Lab twelve, Doors Only Where Needed, about fifty-five minutes: close the booking server\'s spare doors, and move R1 from Telnet to SSH. It opens the file Lab eleven saved. Lab thirteen, Keeping Watch, about fifty minutes: time, logs and SNMP for the clinic, all on UDP. It opens Lab twelve\'s file. That\'s a big homework, so split it over two evenings.',
           cues: { l12: 'twelve', d12: 'spare', o12: 'opens', l13: 'thirteen', d13: 'logs', udp: 'udp', o13: 'opens#2' },
         },
         // b2
         {
-          say: 'Then take the chapter quiz. Score eighty percent, and chapter one point four is done. Next class is chapter one point five: the cables, fiber and radio waves that all these packets travel on. I\'ll see you there.',
+          say: 'Then take the chapter quiz. It covers both classes, so skim pages one to six again too. Score eighty percent, and chapter one point four is done. Next class is chapter one point five: the cables, fiber and radio waves that all these packets travel on. I\'ll see you there.',
           cues: { quiz: 'quiz', eighty: 'eighty', next: 'next', fiber: 'fiber' },
         },
       ],

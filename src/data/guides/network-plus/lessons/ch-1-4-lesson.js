@@ -65,7 +65,7 @@ const COLD_LOG = { action: 'DENY', proto: 'TCP', src: '192.168.10.11:51544', dst
 const LESSON_1_4 = {
   id: 'np-1-4',
   version: 2,
-  title: 'Ports and Protocols, Part 1: Every Door Has a Number',
+  title: 'Ports and Protocols, Part 1: Doors and Everyday Services',
   partTitle: 'Doors and everyday services',
   blurb: 'Service, protocol and port, the request and reply port swap, how firewall rules name the server\'s port, the IP types TCP, UDP and ICMP, remote access with SSH, Telnet and RDP, moving files with FTP, SFTP, TFTP and SMB, web and email ports, and the quiet services DNS, DHCP and NTP, as Dana reads her new firewall\'s log.',
   minutes: 27,
@@ -201,9 +201,9 @@ const LESSON_1_4 = {
     },
     {
       id: 'title',
-      title: 'Every Door Has a Number',
+      title: 'Doors and Everyday Services',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.4 · Part 1', title: 'Every Door Has a Number', sub: 'Ports, protocols, services, and traffic types: how ports work, and the services everyone uses.', icons: ['door', 'server', 'lock', 'pc', 'globe', 'router'], pill: 'Part 1 of 2', pillCue: 'p1' },
+      visual: { kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.4 · Part 1', title: 'Doors and Everyday Services', sub: 'How ports work, and the services everyone uses.', icons: ['door', 'server', 'lock', 'pc', 'globe', 'router'], pill: 'Part 1 of 2', pillCue: 'p1' },
       beats: [
         // b0
         {
@@ -226,7 +226,9 @@ const LESSON_1_4 = {
         itemCues: ['i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7'],
         // component change 3: ring a non-current part's card (b2 «two→peek»; the ring settles on «secure»)
         peekCues: { peek: 1 },
-        peekEndCue: 'secure',
+        peekEndCue: 'everything',
+        // each Part 2 topic brightens as it is named (panel round 1)
+        peekItemCues: { 1: ['monitoring', 'directories', 'voice', 'tunnels', 'four', 'secure', 'everything'] },
         // b0 extras (plan b0 SHOW; unsure whether part-map or a wrapper draws them, so the data lives here): part 2's card
         // brightens briefly on «ports»; a neutral "1 sitting ✗" tag on «nobody»; a "Lab 11" pill under the gap between the
         // cards on «lab» with a "×3" badge on «three»
@@ -248,7 +250,7 @@ const LESSON_1_4 = {
         // b2
         {
           say: 'Part two is monitoring, directories, voice calls, tunnels, the four traffic types, and the secure version of everything.',
-          cues: { peek: 'two', secure: 'secure' },
+          cues: { peek: 'two', monitoring: 'monitoring', directories: 'directories', voice: 'voice', tunnels: 'tunnels', four: 'four', secure: 'secure', everything: 'everything' },
         },
       ],
     },
@@ -256,6 +258,7 @@ const LESSON_1_4 = {
       id: 'plan',
       title: 'Class plan',
       visual: {
+        videoShort: { 2: 'Watching, tunnels, traffic types' },
         kind: 'anim',
         name: 'class-plan',
         mode: 'intro',
@@ -354,12 +357,12 @@ const LESSON_1_4 = {
         },
         // b4
         {
-          say: 'Don\'t memorize those edges today; the chapter\'s first page has them. What matters is the pattern. The server waits on a fixed, famous number. The client comes from a temporary one it picked a moment ago.',
-          cues: { edges: 'edges', pattern: 'pattern', srv4: 'server', client: 'client', picked: 'picked' },
+          say: 'You don\'t need every edge today; they\'re on the chapter\'s first page. Keep just one: well-known ports end at ten twenty-three. What matters most is the pattern. The server waits on a fixed, famous number. The client comes from a temporary one it picked a moment ago.',
+          cues: { edges: 'edge', pattern: 'pattern', srv4: 'server', client: 'client', picked: 'picked' },
         },
         // b5
         {
-          say: 'And fixed doesn\'t mean forced. A port number is a convention, not a law. Port eighty means web only because servers agree to listen there. An admin can run a web server on eighty-eighty, and it works exactly the same. That\'s why next-generation firewalls look at the traffic itself. For the exam, always assume the standard ports.',
+          say: 'And fixed doesn\'t mean forced. A port number is a convention, not a law. Port eighty means web only because servers agree to listen there. An admin can run a web server on eighty-eighty, and it works exactly the same. So a firewall that checks only the number can be fooled. That\'s why next-generation firewalls look at the traffic itself. For the exam, always assume the standard ports.',
           cues: { forced: 'forced', convention: 'convention', e80b5: 'eighty', agree: 'agree', admin: 'admin', eightyeighty: 'eighty-eighty', same: 'same', nextgeneration: 'next-generation', std5: 'standard' },
         },
       ],
@@ -471,7 +474,7 @@ const LESSON_1_4 = {
         },
         // b2
         {
-          say: 'Now the rule: allow TCP from source port four forty-three. Who sends from four forty-three? Only the server, in its replies. So this is the reply rule a stateless filter needs, from a minute ago, and it\'s the only rule there is. The request comes from five one five four four, so the rule doesn\'t match it. It falls through to the implicit deny, the invisible last line from chapter one point two that drops everything not allowed.',
+          say: 'Now the rule: allow TCP from source port four forty-three. Who sends from four forty-three? Normally, only the server, in its replies. So this is the reply rule a stateless filter needs, from a minute ago, and it\'s the only rule there is. The request comes from five one five four four, so the rule doesn\'t match it. It falls through to the implicit deny, the invisible last line from chapter one point two that drops everything not allowed.',
           cues: { rule: 'rule', source: 'source', replies: 'replies', stateless: 'stateless', only2: 'only#2', request: 'request', match: 'match', implicit: 'implicit', drops: 'drops' },
         },
         // b3
@@ -501,8 +504,9 @@ const LESSON_1_4 = {
             { n: '6', name: 'TCP', ports: 'Yes', cue: 'six' },
             { n: '17', name: 'UDP', ports: 'Yes', cue: 'seventeen' },
             { n: '1', name: 'ICMP', ports: 'No', cue: 'one' },
-            { n: '47 · 50 · 51', name: '→ part 2', ports: 'No', cue: 'tunnels', numCues: ['fortyseven', 'fifty', 'fiftyone'] },
-            { n: '132', name: 'SCTP (page 2)', dim: true, cue: 'sctp', tag: 'distractor' },
+            { n: '47 · 50 · 51', name: 'GRE · ESP · AH', names: ['GRE', 'ESP', 'AH'], nameCues: ['gre', 'esp', 'ah'], sub: '→ part 2', ports: 'No', cue: 'tunnels', numCues: ['fortyseven', 'fifty', 'fiftyone'] },
+            // SCTP DOES have ports; it is only "not on the list" (the exam's IP types), so the tag sits by the name, neutral
+            { n: '132', name: 'SCTP (page 2)', ports: 'Yes', dim: true, cue: 'sctp', tag: 'not on the list' },
           ],
         },
         mixup: 'mix-up',
@@ -517,12 +521,12 @@ const LESSON_1_4 = {
         },
         // b1
         {
-          say: 'Six means TCP. Seventeen means UDP. One means ICMP, the network\'s own message service. Network Plus calls these the IP types. In part two, you\'ll meet three more that build tunnels: forty-seven, fifty, and fifty-one.',
-          cues: { six: 'six', seventeen: 'seventeen', one: 'one', types: 'types', tunnels: 'tunnels', fortyseven: 'forty-seven', fifty: 'fifty', fiftyone: 'fifty-one' },
+          say: 'Six means TCP. Seventeen means UDP. One means ICMP, the network\'s own message service. Network Plus calls these the IP types. In part two, you\'ll meet three more that build tunnels: GRE is forty-seven, ESP is fifty, and AH is fifty-one.',
+          cues: { six: 'six', seventeen: 'seventeen', one: 'one', types: 'types', tunnels: 'tunnels', gre: 'GRE', fortyseven: 'forty-seven', esp: 'ESP', fifty: 'fifty', ah: 'AH', fiftyone: 'fifty-one' },
         },
         // b2
         {
-          say: 'Here\'s the part people get wrong. Only TCP and UDP have ports. ICMP has no port field at all, so there\'s no port for ping. A firewall rule for ping names the protocol itself: permit ICMP. If you ever catch yourself looking for the ping port, stop. There isn\'t one.',
+          say: 'Here\'s the part people get wrong. Of these, only TCP and UDP have ports. ICMP has no port field at all, so there\'s no port for ping. A firewall rule for ping names the protocol itself: permit ICMP. If you ever catch yourself looking for the ping port, stop. There isn\'t one.',
           cues: { wrong: 'wrong', only: 'only', icmp2: 'icmp', ping: 'ping', permit: 'permit', stop: 'stop' },
         },
         // b3
@@ -574,7 +578,7 @@ const LESSON_1_4 = {
         },
         // b4
         {
-          say: 'Reason four: simple devices sending lots of small updates, where losing one isn\'t a disaster: time sync, which is NTP; monitoring, which is SNMP; and log messages, which is syslog. That gives you the set to learn. DNS, DHCP, TFTP, NTP, SNMP and syslog run over UDP. TFTP is a tiny file mover you\'ll meet in a few minutes. SIP, for phone calls, can use either. Almost everything else is TCP.',
+          say: 'Reason four: simple devices sending lots of small updates, where losing one isn\'t a disaster: time sync, which is NTP; monitoring, which is SNMP, a central system asking each device how it\'s doing; and log messages, which is syslog. That gives you the set to learn. DNS, DHCP, TFTP, NTP, SNMP and syslog run over UDP. TFTP is a tiny file mover you\'ll meet in a few minutes. SIP, which sets up internet phone calls, can use either. Almost everything else is TCP.',
           cues: { simple: 'simple', time: 'time', monitoring: 'monitoring', log: 'log', set: 'set', s1: 'dns', s3: 'tftp', s5: 'snmp#2', s6: 'syslog#2', tiny4: 'tiny', sip: 'sip', tcp4: 'tcp', s2: 'dhcp', s4: 'ntp#2' },
         },
         // b5
@@ -879,12 +883,12 @@ const LESSON_1_4 = {
         },
         // b4
         {
-          say: 'Her phone hands it to the clinic\'s own mail server, on TCP five eighty-seven. That\'s called submission: she has to log in, and the connection gets encrypted. Network Plus calls it SMTPS.',
+          say: 'Her phone hands it to the clinic\'s own mail server, on TCP five eighty-seven. Sending mail uses SMTP, the Simple Mail Transfer Protocol. On five eighty-seven she has to log in, and the connection gets encrypted, so Network Plus calls it SMTPS: SMTP, secured.',
           cues: { hands: 'hands', eightyseven: 'eighty-seven', log: 'log', encrypted: 'encrypted', smtps: 'smtps' },
         },
         // b5
         {
-          say: 'Then the clinic\'s server looks up the pet owner\'s mail server in DNS, and hands the message over on TCP twenty-five. That\'s SMTP, the Simple Mail Transfer Protocol: mail servers talking to each other.',
+          say: 'Then the clinic\'s server looks up the pet owner\'s mail server in DNS, and hands the message over on TCP twenty-five. That\'s plain SMTP: mail servers talking to each other.',
           cues: { dns: 'dns', over: 'over', twentyfive: 'twenty-five', smtp: 'smtp', talking: 'talking' },
         },
         // b6
@@ -942,8 +946,8 @@ const LESSON_1_4 = {
         },
         // b2
         {
-          say: 'Second, DHCP, the Dynamic Host Configuration Protocol. Stay with me on this one, because it uses everything from today: UDP, fixed ports, and a broadcast. It hands each device its address, mask, default gateway and DNS server. And unusually, it fixes the port at both ends. The server listens on UDP sixty-seven. The client listens on UDP sixty-eight, so a device with no address yet can still hear the server\'s answer.',
-          cues: { dhcp: 'dhcp', stay: 'stay', everything: 'everything', address: 'address', mask: 'mask', gateway: 'gateway', dns2: 'dns', both2: 'both', sixtyseven: 'sixty-seven', sixtyeight: 'sixty-eight', ans2: 'answer', second: 'second' },
+          say: 'Second, DHCP, the Dynamic Host Configuration Protocol. Stay with me on this one, because it uses everything from today: UDP, fixed ports, and a broadcast. It hands each device its address, its mask, which tells it how big its local network is, its default gateway, and its DNS server. And unusually, it fixes the port at both ends. The server listens on UDP sixty-seven. The client listens on UDP sixty-eight. Why fix the client\'s door too? A device with no address yet can\'t offer a temporary port, so the server answers to a door everyone agreed on in advance.',
+          cues: { dhcp: 'dhcp', stay: 'stay', everything: 'everything', address: 'address', mask: 'mask', gateway: 'gateway', dns2: 'dns', both2: 'both', sixtyseven: 'sixty-seven', sixtyeight: 'sixty-eight', ans2: 'answers', second: 'second' },
         },
         // b3
         {
@@ -1094,6 +1098,7 @@ const LESSON_1_4 = {
       id: 'homework1',
       title: 'Homework',
       visual: {
+        videoShort: { 2: 'Watching, tunnels, traffic types' },
         kind: 'anim',
         name: 'class-plan',
         mode: 'homework',
@@ -1124,7 +1129,7 @@ const LESSON_1_4 = {
         },
         // b1
         {
-          say: 'Then Lab eleven, Every Door Has a Number, about forty-five minutes. You\'ll take an inventory of the Records server\'s services, then catch HTTPS, FTP, TFTP, a ping and a broadcast on the wire, and read the ports in each. It opens the file Lab ten saved, and saves its own copy for Lab twelve. Its first step also asks for one port from part two, syslog\'s: you\'ll find it in the table on page two, with the other UDP services.',
+          say: 'Then Lab eleven, Every Door Has a Number, linked in the homework list under this video, about forty-five minutes. You\'ll take an inventory of the Records server\'s services, then catch HTTPS, FTP, TFTP, a ping and a broadcast on the wire, and read the ports in each. It opens the file Lab ten saved, and saves its own copy for Lab twelve. Its first step also asks for one port from part two, syslog\'s: you\'ll find it in the table on page two, with the other UDP services.',
           cues: { l11: 'eleven', d11: 'forty-five', inventory: 'inventory', https: 'https', ftp: 'ftp', tftp: 'tftp', broadcast: 'broadcast', o11: 'opens', copy: 'copy', step: 'step', syslog: 'syslog\'s', udp: 'udp' },
         },
         // b2
