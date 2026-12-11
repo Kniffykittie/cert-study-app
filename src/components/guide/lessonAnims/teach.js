@@ -169,7 +169,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
         const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && rDesc ? labLines : homework && rDesc ? wrapText(rDesc, P ? 40 : 86) : []
-        const descLines = allDesc.slice(0, P ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
+        const descLines = allDesc.slice(0, P && h >= 64 ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
         const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
         const typeOn = k => (k && A.has(k) ? clamp(A.since(k) / 1.4) : null)
@@ -195,16 +195,18 @@ function ClassPlan({ A, P, scene, ctx }) {
         // lab title would run into the full "Packet Tracer · …" text)
         const rightText = r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
         const rightP = lc && !P ? typeOn(lc.opens) : null
-        const labelY = descLines.length ? y + (P ? 22 : 26) : two ? y + h / 2 - 4 : cy + 7
+        // short phone rows (many rows in the plan) centre the label and one description line
+        const tight = P && h < 64
+        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
         return (
           <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={`translate(${(1 - clamp(o)) * 24} 0)`}>
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
-            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{r.sub}</Txt>}
             {r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
-            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 5} y={y + 8} width="3.5" height={(h - 16) * bar} rx="1.75" fill="var(--purple-text)" opacity="0.8" />}
+            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 12} y={y + h - 3.5} width={(w - 24) * bar} height="3" rx="1.5" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </g>
         )
