@@ -8,6 +8,8 @@ import LESSON_NP_1_2 from './network-plus/lessons/ch-1-2-lesson'
 import AUDIO_NP_1_2 from './network-plus/lessons/ch-1-2-audio'
 import LESSON_NP_1_3 from './network-plus/lessons/ch-1-3-lesson'
 import AUDIO_NP_1_3 from './network-plus/lessons/ch-1-3-audio'
+import LESSON_NP_1_4 from './network-plus/lessons/ch-1-4-lesson'
+import LESSON_NP_1_4B from './network-plus/lessons/ch-1-4b-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -38,6 +40,8 @@ const LESSONS = {
     '1.1': [{ ...withMarks(LESSON_NP_1_1, MARKS_NP_1_1), audio: AUDIO_NP_1_1 }, { ...withMarks(LESSON_NP_1_1B, MARKS_NP_1_1B), audio: AUDIO_NP_1_1B }],
     '1.2': { ...withMarks(LESSON_NP_1_2, MARKS_NP_1_2), audio: AUDIO_NP_1_2 },
     '1.3': { ...LESSON_NP_1_3, audio: AUDIO_NP_1_3 },
+    // not recorded yet: no audio module (the player falls back to timed captions); both parts drafts until they ship
+    '1.4': [{ ...LESSON_NP_1_4, draft: true }, { ...LESSON_NP_1_4B, draft: true }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
@@ -79,6 +83,15 @@ const PATHS = {
       { kind: 'video', part: 2 },
       { kind: 'pages', from: 9, to: 16 },
       { kind: 'labs', ids: ['ch1-1-ticket-1042', 'ch1-1-under-the-hood'] },
+      { kind: 'quiz' },
+    ],
+    '1.4': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 6 },
+      { kind: 'labs', ids: ['ch1-4-every-door-has-a-number'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 7, to: 13 },
+      { kind: 'labs', ids: ['ch1-4-doors-only-where-needed', 'ch1-4-keeping-watch'] },
       { kind: 'quiz' },
     ],
   },
