@@ -740,7 +740,7 @@ function WebMail({ A, P, scene }) {
   const DG = doorGeo(P, { y_top: Wg.bld[2], x0: Wg.bld[0], x1: Wg.bld[1] })
   const d1 = DG.door(0), d2 = DG.door(1)
   const brR = Wg.br[0] + Wg.br[2]
-  const doors = v.building.doors.map((d, i) => ({ ...d, state: 'shut', o: A.p(i ? 'https' : 'http', 0.4), glow: i === 1 ? bump(A.since('https2'), 1.6) + (A.p('then', 0.3) * bump(A.since('then') - 0.5, 1.2)) : bump(A.since('first') - 0.4, 1.2) }))
+  const doors = v.building.doors.map((d, i) => ({ ...d, state: 'shut', o: A.p(i ? 'https' : 'http', 0.4), glow: i === 1 ? bump(A.since('ft0'), 1.4) + bump(A.since('https2'), 1.6) + (A.p('then', 0.3) * bump(A.since('then') - 0.5, 1.2)) : bump(A.since('first') - 0.4, 1.2) }))
   // b0: GET / and the readable page
   const getP = A.p('asks', 1.0, 0, easeInOut)
   const getO = A.p('asks', 0.3) * (1 - A.p('back', 0.3))
@@ -750,6 +750,11 @@ function WebMail({ A, P, scene }) {
   const changeO = A.p('change', 0.4)
   const midX = P ? 220 : 470
   const pageX = mix(d1.enter[0] - 30, midX, backP)
+  // b0: «same» HTTP is carried down into the tube («carried») and turns encrypted («encrypted»), so the stretch
+  // between «https» and «connect» keeps moving
+  const sameO = A.p('same', 0.4) * (1 - A.p('connect', 0.4))
+  const carryP = A.p('carried', 0.8, 0, easeInOut)
+  const encO = A.p('encrypted0', 0.4)
   // the tube and beads
   const tubeO = A.p('tls', 0.5)
   const slotO = A.p('connect', 0.4)
@@ -868,6 +873,7 @@ function WebMail({ A, P, scene }) {
         {/* the TLS tube and its beads */}
         <g opacity={b2dim}>
           <Tube pts={[[brR + 4, Wg.tubeY], [Wg.bld[0] - 4, Wg.tubeY]]} p={A.p('tls', 0.8)} o={tubeO} w={30} />
+          {sameO > 0.001 && <CPill x={midX} y={mix(Wg.getY + 7, Wg.tubeY + 4, carryP)} text="HTTP" mono o={sameO} c={encO > 0.5 ? 'var(--accent-blue)' : 'var(--text-primary)'} fill={encO > 0.5 ? tint('var(--accent-blue)', 22) : 'var(--surface)'} />}
           {/* keys meet in the tube */}
           {keysO > 0.001 && (
             <g opacity={keysO}>

@@ -853,7 +853,8 @@ function PingFail({ A, P, scene }) {
   const envOpen = A.p('ping4', 0.6, 0.4)
   const mb = P ? { x: 30, y: 300, w: [150, 160, 170] } : { x: 180, y: 150, w: [200, 200, 200] }
   const mbO = A.p('header', 0.4) * (1 - A.p('foundations', 0.5))
-  const svcO = A.p('services', 0.45)
+  // the heading arrives on «foundations», as the Lab 11 strip and the bar leave, so the frame is never empty
+  const svcO = A.p('foundations', 0.45, 0.3)
   const svcY = P ? [300, 400] : [150, 250]
   const icons = [['terminal', 'remote access'], ['folder', 'files'], ['envelope', 'email']]
   return (
@@ -942,7 +943,7 @@ function KeyChip({ x, y, label, lo = 1, o = 1, glow = 0 }) {
       {glow > 0.001 && <rect x={x - w / 2 - 6} y={y - 24} width={w + 12} height="48" rx="20" fill="var(--warning)" opacity={0.3 * glow} />}
       <rect x={x - w / 2} y={y - 18} width={w} height="36" rx="18" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
       <KeyIcon x={x - w / 2 + 24} y={y} c="var(--text-primary)" />
-      {label && <Txt x={x - w / 2 + 44} y={y + 7} s={19} w={800} anchor="start" o={lo}>{label}</Txt>}
+      {label && lo > 0.001 && <Txt x={x - w / 2 + 44} y={y + 7} s={19} w={800} anchor="start" o={lo}>{label}</Txt>}
     </g>
   )
 }

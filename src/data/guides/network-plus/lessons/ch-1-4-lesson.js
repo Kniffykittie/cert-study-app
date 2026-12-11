@@ -860,7 +860,7 @@ const LESSON_1_4 = {
         // b0
         {
           say: 'Next, the web. HTTP, on TCP eighty, is how a browser asks for pages and a server sends them back. On its own it\'s plain text: anyone in the path can read the page, or even change it. HTTPS is the same HTTP, carried inside an encrypted TLS session, on TCP four forty-three. Here\'s what happens when you connect.',
-          cues: { http: 'http', asks: 'asks', back: 'back', plain: 'plain', change: 'change', https: 'https', tls: 'tls', connect: 'connect' },
+          cues: { http: 'http', asks: 'asks', back: 'back', plain: 'plain', change: 'change', https: 'https', same: 'same', carried: 'carried', encrypted0: 'encrypted', tls: 'tls', ft0: 'forty-three', connect: 'connect' },
         },
         // b1
         {
