@@ -198,7 +198,7 @@ const LESSON_1_3 = {
     {
       id: 'plan',
       title: 'Class plan',
-      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numCue: 'order', chainCue: 'saved' }, labDesc: { 'ch1-3-a-vpc-of-our-own': 'Build both subnets; prove only the public one is reachable', 'ch1-3-the-nat-gateway': 'The database gets its way out', 'ch1-3-a-private-line': 'The tunnel back to the clinic' } },
+      visual: { kind: 'anim', name: 'class-plan', mode: 'intro', rowCues: ['today', 'p', 'l8', 'l9', 'l10', 'quiz'], labSlots: { cue: 'three', numCue: 'order', chainCue: 'saved' }, labDesc: { 'ch1-3-a-vpc-of-our-own': 'Public reachable, private not', 'ch1-3-the-nat-gateway': 'The database gets its way out', 'ch1-3-a-private-line': 'The tunnel back to the clinic' } },
       beats: [
         // b0
         {
@@ -857,7 +857,7 @@ const LESSON_1_3 = {
         lineCues: { l8: { desc: 'd8', opens: 'o8' }, l9: { desc: 'd9', opens: 'o9' }, l10: { desc: 'd10', opens: 'o10' } },
         previewRows: true,
         labDesc: {
-          'ch1-3-a-vpc-of-our-own': 'Build both subnets; prove only the public one is reachable',
+          'ch1-3-a-vpc-of-our-own': 'Public reachable, private not',
           'ch1-3-the-nat-gateway': 'The database gets its way out',
           'ch1-3-a-private-line': 'The tunnel back to the clinic',
         },
