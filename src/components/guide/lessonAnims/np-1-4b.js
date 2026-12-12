@@ -979,18 +979,7 @@ function KeyChip({ x, y, label, lo = 1, o = 1, glow = 0 }) {
     </g>
   )
 }
-// a small door with a TCP plate, crossed out (the policy card's "no inbound" doors)
-function CrossedDoor({ x, y, port, o = 1 }) {
-  if (o <= 0.001) return null
-  const t = `TCP ${port}`
-  return (
-    <g opacity={o} data-obj={`no inbound ${port}`}>
-      <DoorGlyph x={x} y={y} w={20} h={32} />
-      <Mono x={x + 18} y={y + 7} s={19} w={800}>{t}</Mono>
-      <XBadge x={x - 4} y={y - 24} s={0.6} tone="neutral" />
-    </g>
-  )
-}
+const DoorGeoFor = (P, top, [x0, x1]) => doorGeo(P, { y_top: top, x0, x1 })
 
 function RemoteDoors({ A, P, scene }) {
   const V = scene.visual
@@ -1003,15 +992,17 @@ function RemoteDoors({ A, P, scene }) {
         park: [430, 245], term: { x: 30, y: 110, w: 250, h: 110 }, thumb: { x: 40, y: 120, w: 220, h: 112 } }
   const DG = doorGeo(P, { y_top: G.top, x0: G.bx[0], x1: G.bx[1] })
   const d1 = DG.door(0), d2 = DG.door(1)
-  const toSw = P ? [[80, 466], [80, 430], [G.sw[0], 430]] : [[150, 300], G.sw]
+  const lane = P ? [G.sw[0], 390] : [G.sw[0], 272]
+  const toSw = P ? [[80, 466], [80, 390], lane] : [[150, 272], lane]
   const tubePts = P ? [[80, 576], [80, 430], [DG.x0, 430]] : [[150, 300], [650, 300], [650, d2.cy], [DG.x0, d2.cy]]
   const linkPts = P ? [[80, 576], [80, 430], [DG.x0, 430]] : [[150, 300], [DG.x0, 300]]
   const linkRec = P ? [[80, 576], [80, d1.cy], [DG.x0, d1.cy]] : [[150, 300], [DG.x0, 300]]
 
   // ---------- the set and its swaps ----------
   const swap = A.p('rdp', 0.6)            // b5: R1's closet → the Windows server Records
-  const clear = A.p('policy', 0.5)         // b7: the scene clears to the policy card
-  const stage = 1 - clear
+  // b7: the diagram stays; the closet widens, R1 comes back beside Records, and each rule is applied on its phrase
+  const m7 = A.p('policy', 0.7, 0, easeInOut)
+  const stage = 1
   const r1O = (1 - swap) * stage
   const recO = swap * stage
   const swO = (1 - swap) * stage
@@ -1028,30 +1019,38 @@ function RemoteDoors({ A, P, scene }) {
     { id: 'telnet', port: 23, tr: 'TCP', name: 'Telnet', state: 'shut', o: tnO, plate: typed('TCP 23', A.p('twentythree', 0.6, 0, lin)) },
     { id: 'ssh', port: 22, tr: 'TCP', name: `SSH${typed(' + SFTP', A.p('tt4', 0.6, 0, lin))}`, state: 'shut', o: sshO, plate: typed('TCP 22', A.p('twentytwo', 0.6, 0, lin)), glow: b === 4 ? bump(A.since('tt4'), 1.2) : 0 },
   ]
-  const vncK = A.p('vnc', 0.5)
+  const vncK = A.p('vnc', 0.5) * (1 - m7)
   const recDoors = [
     { id: 'rdp', port: 3389, tr: 'TCP', name: 'RDP', state: 'shut', o: A.p('rdp', 0.4, 0.3), plate: typed('TCP 3389', A.p('thirtythree', 0.7, 0, lin)) },
     { id: 'vnc', port: 5900, tr: 'TCP', name: V.vnc.name, state: 'shut', o: 0.6 * vncK, plate: typed('TCP 5900', A.p('vnc', 0.7, 0.2, lin)) },
   ]
   const closetO = closetP * stage
+  // b7 geometry: the closet widens to hold R1 (left) and Records (right, where it already stands)
+  const C7 = P
+    ? { closet: [28, 250, 484, 284], lbl: [500, 524, 'end'], r1: [44, 270], link: [[80, 576], [80, 290 + 166]], cloud: [270, 184], wallY: 228, wall: [28, 512],
+        probes: { n22: 168, n23: 92, n3389: 430 }, home: [440, 588], fence: [408, 438] }
+    : { closet: [444, 180, 476, 300], lbl: [908, 470, 'end'], r1: [458, 670], link: [[150, 300], [458, 300]], cloud: [690, 80], wallY: 149, wall: [444, 920],
+        probes: { n22: 580, n23: 500, n3389: 830 }, home: [300, 440], fence: [800, 356] }
+  const cl = G.closet.map((v, i) => mix(v, C7.closet[i], m7))
   const set = (
     <g>
       {/* links */}
-      <g opacity={stage}>
+      <g opacity={stage * (1 - m7)}>
         <polyline points={(swap < 1 ? linkPts : linkRec).map(q => q.join(',')).join(' ')} fill="none" stroke="var(--text-secondary)" strokeWidth="4" strokeOpacity={0.55 * netP} strokeDasharray={netP < 0.99 ? '8 7' : undefined} />
       </g>
+      {m7 > 0.001 && <polyline points={C7.link.map(q => q.join(',')).join(' ')} fill="none" stroke="var(--text-secondary)" strokeWidth="4" strokeOpacity={0.55 * m7} />}
       {/* the closet */}
       {closetO > 0.001 && (
         <g opacity={closetO} data-obj="closet">
-          <rect x={G.closet[0]} y={G.closet[1]} width={G.closet[2]} height={G.closet[3]} rx="14" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
-          <Txt x={G.closetLbl[0]} y={G.closetLbl[1]} s={19} w={800} anchor="start" fill="var(--text-secondary)">Closet</Txt>
+          <rect x={cl[0]} y={cl[1]} width={cl[2]} height={cl[3]} rx="14" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
+          <Txt x={G.closetLbl[0]} y={G.closetLbl[1]} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={1 - m7}>Closet</Txt>
+          <Txt x={C7.lbl[0]} y={C7.lbl[1]} s={19} w={800} anchor={C7.lbl[2]} fill="var(--text-secondary)" o={m7}>Closet</Txt>
         </g>
       )}
       <g opacity={mix(0.35, 1, closetP)}>
         {r1Glow > 0.001 && <rect x={DG.x0 - 8} y={G.top - 8} width={DG.x1 - DG.x0 + 16} height={DG.height(2) + 16} rx="20" fill="var(--warning)" opacity={0.3 * r1Glow * r1O} />}
         <DoorBuilding P={P} y_top={G.top} x0={G.bx[0]} x1={G.bx[1]} rows={2} doors={r1Doors} name="R1" o={r1O * (1 - 0.85 * clamp(imp * 1.4))} />
-        {r1O > 0.001 && tnO > 0.001 && <Pill x={P ? 470 : 860} y={d1.nameY - 4} text="1969" s={19} c="var(--text-secondary)" o={0.75 * A.p('trusted', 0.4) * r1O * (1 - clamp(imp * 1.4))} />}
-        <DoorBuilding P={P} y_top={G.top} x0={G.bx[0]} x1={G.bx[1]} rows={1 + vncK} doors={recDoors} name="Records" o={recO} roofTag={{ text: 'Windows server', o: A.p('windows5', 0.4) }} />
+        <DoorBuilding P={P} y_top={G.top} x0={G.bx[0]} x1={G.bx[1]} rows={1 + vncK} doors={recDoors} name="Records" o={recO} roofTag={{ text: 'Windows server', o: A.p('windows5', 0.4) * (1 - m7) }} />
         {recO > 0.001 && (
           <g opacity={recO * A.p('rdp', 0.4, 0.3)}>
             <rect x={DG.x1 - (P ? 40 : 46)} y={G.top + (P ? 18 : 16)} width="28" height="20" rx="3" fill={tint('var(--accent-blue)', 30)} stroke="var(--text-secondary)" strokeWidth="2" />
@@ -1082,9 +1081,9 @@ function RemoteDoors({ A, P, scene }) {
   )
 
   // ---------- b0: the terminal and the desktop ----------
-  const termO = A.p('command', 0.4) * (1 - swap) * stage * (P ? until(A, 3) : 1 - 0.8 * (b === 3 ? A.p('fingerprint', 0.4) : 0))
-  const tLine1 = `R1>${typed(' show clock', A.p('prints', 0.7, 0, lin))}`
-  const tLine2 = typed('09:05:12 Mon', A.p('prints', 0.5, 0.8, lin))
+  const termO = A.p('command', 0.4) * (1 - swap) * stage * (P ? until(A, 3) : (1 - (b === 3 ? A.p('summary', 0.5) : 0)) * (b === 4 ? A.p('#4', 0.4) : 1))
+  const tLine1 = b === 4 ? `sftp>${typed(' put notes.txt', A.p('file', 0.7, 0, lin))}` : `R1>${typed(' show clock', A.p('prints', 0.7, 0, lin))}`
+  const tLine2 = b === 4 ? typed('notes.txt  100%', A.p('file', 0.5, 1.6, lin)) : typed('09:05:12 Mon', A.p('prints', 0.5, 0.8, lin))
   const term = termO > 0.001 && (
     <Win {...G.term} title="Terminal" o={termO}>
       <Mono x={G.term.x + 14} y={G.term.y + 54} s={19} w={800}>{tLine1}</Mono>
@@ -1092,7 +1091,7 @@ function RemoteDoors({ A, P, scene }) {
     </Win>
   )
   const thumb0 = span(A, 'desktop', '#1', 0.4, 0.4)
-  const thumb5 = A.p('desk5', 0.5) * stage
+  const thumb5 = A.p('desk5', 0.5) * stage * (1 - m7)
   const thumbs = (
     <g>
       {thumb0 > 0.001 && <MiniDesktop x={P ? 266 : 296} y={P ? 500 : 130} w={P ? 0 : 110} h={P ? 0 : 84} o={P ? 0 : thumb0} />}
@@ -1107,7 +1106,7 @@ function RemoteDoors({ A, P, scene }) {
   const tnUp = A.p('plain', 0.4, 1.6, easeInOut)
   const sharp = A.p('password', 0.5)
   const morph = A.p('postcard', 0.5)
-  const chipXY = tnUp > 0 ? [mix(G.sw[0], G.park[0], tnUp), mix(G.sw[1], G.park[1], tnUp)] : along(toSw, tnGo)
+  const chipXY = tnUp > 0 ? [mix(lane[0], G.park[0], tnUp), mix(lane[1], G.park[1], tnUp)] : along(toSw, tnGo)
   const chipO = A.p('plain', 0.3) * (1 - morph) * stage
   const pw = P ? null : V.password
   const telnetChip = chipO > 0.001 && (
@@ -1165,7 +1164,8 @@ function RemoteDoors({ A, P, scene }) {
   const pubXY = P ? [mix(470, 190, pubSlide), keysY] : [mix(866, 560, pubSlide), keysY]
   const hashP = A.p('summary', 1.2, 0, easeInOut)
   const fpR = P ? { x: 24, y: 40, w: 492, h: 78 } : { x: 30, y: 100, w: 260, h: 100 }
-  const hashTo = P ? [270, 80] : [160, 150]
+  // desktop: the terminal fades as the summary leaves, so the chip lands on the empty spot of the card's fingerprint line
+  const hashTo = P ? [270, 80] : [170, 166]
   const hashXY = [mix(pubXY[0], hashTo[0], hashP), mix(pubXY[1] - 30, hashTo[1], hashP)]
   const hashO = b === 3 ? A.p('summary', 0.3) * (1 - A.p('fingerprint', 0.3)) : 0
   const fpO = A.p('fingerprint', 0.4) * k3 * (P ? 1 - A.p('warning', 0.3) : 1)
@@ -1219,21 +1219,44 @@ function RemoteDoors({ A, P, scene }) {
 
   // ---------- b6: VNC ----------
   const b6O = stage * (b === 6 ? 1 : 0)
-  const vncXY = P ? [226, 430] : [590, d2.cy]
   const osO = A.p('any', 0.4) * b6O
   const os = ['Windows', 'macOS', 'Linux']
-  const osX = P ? [160, 270, 372] : [612, 716, 812]
-  const osY = P ? 96 : 438
+  // desktop: a row above Dana's PC (clear of the closet); phone: the empty band at the top
+  const osX = P ? [160, 270, 372] : [91, 199, 291]
+  const osY = P ? 96 : 257
+  const vncTube = P ? [[104, 600], [250, 600], [250, d2.cy], [DG.x0, d2.cy]] : [[150, 300], [650, 300], [650, d2.cy], [DG.x0, d2.cy]]
+  const recBottom = G.top + DG.height(2)
+  const weakXY = P ? [408, recBottom + 30] : [800, recBottom + 30]
 
-  // ---------- b7: the policy card ----------
-  const C = P ? { x: 24, y: 110, w: 492, h: 330, title: 152, rows: [226, 290, 354], door: 404, tx: 44, s: 19 } : { x: 120, y: 70, w: 720, h: 300, title: 118, rows: [194, 256, 318], door: 318, tx: 152, s: 21 }
-  const rowTexts = [V.policy.rows[0], `${V.policy.rows[1]}${typed(` ${V.policy.vpnAdd}`, A.p('vpn7', 0.6, 0, lin))}`, 'Edge: no inbound']
-  const rowP = [A.p('only', 0.8, 0, lin), A.p('windows', 0.8, 0, lin), A.p('edge', 0.6, 0, lin)]
-  const doorX = P ? [44, 194, 344] : [372, 512, 652]
+  // ---------- b7: the policy, applied rule by rule on the diagram ----------
   const labO = A.p('twelve', 0.45)
-  const labY = P ? 600 : 404
-  const swapTo = A.p('ssh7', 0.5)
-  const itemXY = P ? [270, 548] : [744, 432]
+  // R1 is back: «SSH only» lights 22, «Telnet turned off» shuts 23 with ✕; the lab line reopens 23 on «Telnet», shuts it on «SSH»
+  const tel7 = A.p('tel7', 0.35) * (1 - A.p('ssh7', 0.35))
+  const x23 = A.p('off', 0.35) * (1 - tel7)
+  const lit22 = A.p('only', 0.4) * (1 - tel7)
+  const r1b = DoorGeoFor(P, G.top, C7.r1)
+  const r1bDoors = [
+    { id: 'telnet7', port: 23, tr: 'TCP', name: 'Telnet', state: 'shut', plateO: 1 - 0.45 * x23, nameO: 1 - 0.45 * x23, lit: tel7, swing: tel7, glow: tel7 },
+    { id: 'ssh7', port: 22, tr: 'TCP', name: 'SSH', state: 'shut', lit: lit22, swing: lit22, glow: b === 7 ? bump(A.since('only'), 1.2) + bump(A.since('ssh7'), 1.2) : 0 },
+  ]
+  // Records' 3389 door: a «clinic» fence, then the VPN tube from home re-lights on «VPN»
+  const fenceO = A.p('clinic7', 0.45)
+  const rec7Glow = b === 7 ? bump(A.since('windows'), 1.4) : 0
+  const home7O = A.p('vpn7', 0.4) * (1 - A.p('twelve', 0.4))
+  const vpn7Pts = P ? [[404, C7.home[1]], [290, C7.home[1]], [290, d1.cy], [DG.x0, d1.cy]] : [[340, C7.home[1]], [685, C7.home[1]], [685, d1.cy], [DG.x0, d1.cy]]
+  const vpn7P = A.p('vpn7', 0.6, 0.1, easeInOut)
+  const rdp7P = A.p('vpn7', 0.9, 0.6, easeInOut)
+  const rdp7XY = along(vpn7Pts, rdp7P)
+  // «at the edge»: a wall between the Internet and the closet; a probe bounces off it on each number word
+  const cloud7O = m7
+  const wallP = A.p('edge', 0.7, 0, easeInOut)
+  const probes = [['n22', '22'], ['n23', '23'], ['n3389', '3389']]
+  // the corner legend: three short lines, each typed on its rule
+  const L = P ? { x: 24, y: 40, w: 492, h: 112, title: 64, rows: [90, 114, 138] } : { x: 40, y: 40, w: 370, h: 118, title: 66, rows: [94, 118, 142] }
+  const legO = m7 * (P ? 1 - A.p('twelve', 0.4) : 1)
+  const legRows = V.policy.rows
+  // each row is [[text, cueKey], …]: every part is typed on its own spoken phrase
+  const legText = row => row.map(([tx, k]) => typed(tx, A.p(k, 0.6, 0, lin))).join('')
   return (
     <g>
       {tubeO > 0.001 && <Tube pts={tubePts} p={tubeP} o={tubeO} w={P ? 30 : 34} />}
@@ -1288,32 +1311,88 @@ function RemoteDoors({ A, P, scene }) {
       {/* VNC */}
       {b6O > 0.001 && (
         <g opacity={b6O}>
-          <Tube pts={P ? [[150, 430], [DG.x0, 430]] : [[500, d2.cy], [DG.x0, d2.cy]]} p={A.p('ssh6', 0.6, 0, easeInOut)} w={38} />
-          <PChip x={vncXY[0]} y={vncXY[1]} text="VNC" shape="tcp" w={64} h={26} o={A.p('vnc', 0.4, 0.3)} />
-          <Pill x={vncXY[0]} y={vncXY[1] - 38} text={V.vnc.tag} s={19} c="var(--warning)" o={A.p('weak', 0.4)} />
+          {/* «SSH or a VPN»: the tube grows along the link into the 5900 door */}
+          <Tube pts={vncTube} p={A.p('ssh6', 1.0, 0, easeInOut)} w={P ? 26 : 30} />
+          {/* "weak" is pinned to the 5900 door (under the building, with a pin line) */}
+          {A.p('weak', 0.4) > 0.001 && (
+            <g opacity={A.p('weak', 0.4)} data-obj="weak pin">
+              <line x1={weakXY[0]} y1={recBottom} x2={weakXY[0]} y2={weakXY[1] - 18} stroke="var(--warning)" strokeWidth="2.5" />
+              <Pill x={weakXY[0]} y={weakXY[1]} text={V.vnc.tag} s={19} c="var(--warning)" />
+            </g>
+          )}
           {os.map((n, i) => <Pill key={n} x={osX[i]} y={osY} text={n} s={19} c="var(--text-secondary)" o={osO * A.p('any', 0.3, i * 0.25)} />)}
         </g>
       )}
-      {/* the policy card */}
-      {clear > 0.001 && (
-        <g opacity={clear} data-obj="policy card">
-          <rect x={C.x} y={C.y} width={C.w} height={C.h} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-          <Txt x={C.x + C.w / 2} y={C.y + (P ? 40 : 48)} s={P ? 22 : 26} w={900}>{V.policy.title}</Txt>
-          <line x1={C.x + 20} y1={C.y + (P ? 58 : 68)} x2={C.x + C.w - 20} y2={C.y + (P ? 58 : 68)} stroke="var(--border)" strokeWidth="2" />
-          {rowTexts.map((r, i) => rowP[i] > 0.001 && <Txt key={i} x={C.tx} y={C.rows[i]} s={C.s} w={800} anchor="start">{typed(r, rowP[i])}</Txt>)}
-          {[['22', 'n22'], ['23', 'n23'], ['3389', 'n3389']].map(([port, k], i) => <CrossedDoor key={k} x={doorX[i] + 12} y={(P ? C.door : C.door) - 6} port={port} o={A.p(k, 0.35)} />)}
+      {/* ---------- b7: the policy on the diagram ---------- */}
+      {m7 > 0.001 && (
+        <g data-obj="policy">
+          {/* R1 back in the closet, beside Records */}
+          <DoorBuilding P={P} y_top={G.top} x0={C7.r1[0]} x1={C7.r1[1]} rows={2} doors={r1bDoors} name="R1" o={m7} />
+          <XBadge x={r1b.door(0).gx} y={r1b.door(0).cy} s={0.6} o={x23 * m7} tone="neutral" />
+          {rec7Glow > 0.001 && <rect x={DG.x0 - 6} y={G.top - 6} width={DG.x1 - DG.x0 + 12} height={DG.height(1) + 12} rx="20" fill="var(--warning)" opacity={0.25 * rec7Glow} />}
+          {/* the 3389 fence: a dashed outline round the door row + its rule */}
+          {fenceO > 0.001 && (
+            <g opacity={fenceO} data-obj="fence">
+              <rect x={DG.x0 + 4} y={d1.y0 + 2} width={DG.x1 - DG.x0 - 8} height={DG.pitch - 4} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="6 5" />
+              <line x1={C7.fence[0]} y1={d1.y1} x2={C7.fence[0]} y2={C7.fence[1] - 18} stroke="var(--text-primary)" strokeWidth="2.5" />
+              <Pill x={C7.fence[0]} y={C7.fence[1]} text={V.policy.fence} s={19} c="var(--text-primary)" />
+            </g>
+          )}
+          {home7O > 0.001 && (
+            <g opacity={home7O}>
+              <Tube pts={vpn7Pts} p={vpn7P} w={P ? 24 : 26} />
+              <Device type="pc" x={C7.home[0]} y={C7.home[1]} s={0.7} />
+              <Txt x={C7.home[0]} y={C7.home[1] + 44} s={19} w={800}>{V.home}</Txt>
+              {rdp7P > 0.001 && rdp7P < 1 && <PChip x={rdp7XY[0]} y={rdp7XY[1]} text="RDP" shape="tcp" w={58} h={22} />}
+              <Check x={DG.x0 - (P ? 22 : 26)} y={d1.cy - (P ? 30 : 32)} s={0.75} o={A.p('vpn7', 0.3, 1.5)} />
+            </g>
+          )}
+          {/* the Internet, the edge wall, and three probes that bounce off it */}
+          {cloud7O > 0.001 && (
+            <g opacity={cloud7O} data-obj="internet">
+              <Device type="cloud" x={C7.cloud[0]} y={C7.cloud[1]} s={P ? 0.8 : 1.0} />
+              <Txt x={C7.cloud[0]} y={C7.cloud[1] + 7} s={19} w={800} fill="var(--text-secondary)">Internet</Txt>
+            </g>
+          )}
+          {wallP > 0.001 && (
+            <g data-obj="edge wall">
+              <rect x={C7.wall[0]} y={C7.wallY - 8} width={(C7.wall[1] - C7.wall[0]) * wallP} height="16" rx="3" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+              {Array.from({ length: Math.floor(((C7.wall[1] - C7.wall[0]) * wallP) / 36) }, (_, k) => <line key={k} x1={C7.wall[0] + 36 * (k + 1)} y1={C7.wallY - 8} x2={C7.wall[0] + 36 * (k + 1)} y2={C7.wallY + 8} stroke="var(--text-secondary)" strokeWidth="2" />)}
+            </g>
+          )}
+          {probes.map(([k, port]) => {
+            const go = A.p(k, 0.5, 0, easeInOut)
+            if (go <= 0.001) return null
+            const tx = C7.probes[k], hitY = C7.wallY - 8 - 13
+            const back = A.p(k, 0.35, 0.5)
+            const from = [C7.cloud[0] + (tx < C7.cloud[0] ? -40 : 40), C7.cloud[1] + 10]
+            const x = mix(from[0], tx, go), y = mix(from[1], hitY, go) - 14 * back
+            const w = port.length * 19 * 0.6 + 22
+            return (
+              <g key={k} data-obj={`probe ${port}`}>
+                <PChip x={x} y={y} text={port} shape="tcp" mono w={w} h={26} />
+                <XBadge x={x + w / 2 + 14} y={y} s={0.55} o={A.p(k, 0.25, 0.45)} tone="neutral" />
+              </g>
+            )
+          })}
+          {/* the corner legend */}
+          {legO > 0.001 && (
+            <g opacity={legO} data-obj="policy legend">
+              <rect x={L.x} y={L.y} width={L.w} height={L.h} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
+              <Txt x={L.x + 14} y={L.title} s={19} w={900} anchor="start">{V.policy.title}</Txt>
+              {legRows.map((r, i) => A.p(r[0][1], 0.3) > 0.001 && (
+                <g key={i}>
+                  <Txt x={L.x + 14} y={L.rows[i]} s={19} w={900} anchor="start" fill="var(--text-secondary)">{`${i + 1}`}</Txt>
+                  <Txt x={L.x + 34} y={L.rows[i]} s={19} w={700} anchor="start">{legText(r)}</Txt>
+                </g>
+              ))}
+            </g>
+          )}
         </g>
       )}
       {labO > 0.001 && (
         <g opacity={labO}>
-          <LabStrip P={P} x={P ? 24 : 120} y={labY} w={P ? 492 : 720} h={P ? 50 : 56} lab={V.lab.lab} text={V.lab.text} p={A.p('twelve', 1.0, 0, lin)} />
-          {A.p('tel7', 0.4) > 0.001 && (
-            <g opacity={A.p('tel7', 0.4)} data-obj="lab door">
-              <DoorGlyph x={itemXY[0] - 40} y={itemXY[1]} w={20} h={30} swing={swapTo} />
-              <Txt x={itemXY[0] - 22} y={itemXY[1] + 7} s={19} w={800} anchor="start" o={1 - swapTo}>Telnet</Txt>
-              <Txt x={itemXY[0] - 22} y={itemXY[1] + 7} s={19} w={800} anchor="start" o={swapTo}>SSH</Txt>
-            </g>
-          )}
+          <LabStrip P={P} x={P ? 24 : 40} y={P ? 44 : 444} w={P ? 492 : 396} h={P ? 50 : 52} lab={V.lab.lab} text={V.lab.text} p={A.p('twelve', 1.0, 0, lin)} />
         </g>
       )}
     </g>

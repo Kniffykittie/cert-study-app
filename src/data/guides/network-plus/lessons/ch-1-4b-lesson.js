@@ -734,13 +734,13 @@ const LESSON_1_4B = {
           head: ['Plain text', 'Secure'],
           rows: [
             { plain: 'Telnet TCP 23', secure: 'SSH TCP 22', cue: 'telnet', rcue: 'rssh' },
-            { plain: 'FTP TCP 20/21', secure: 'SFTP TCP 22', cue: 'ftp', rcue: 'rsftp', trap: true, ring: 'secure' },
+            { plain: 'FTP TCP 20/21', secure: 'SFTP TCP 22', cue: 'ftp', rcue: 'rsftp', trap: true, trapCue: 'traps', ring: 'secure' },
             { plain: 'HTTP TCP 80', secure: 'HTTPS TCP 443', cue: 'http', rcue: 'rhttps' },
             { plain: 'LDAP TCP 389', secure: 'LDAPS TCP 636', cue: 'ldap', rcue: 'rldaps' },
             { plain: 'SIP UDP/TCP 5060', secure: 'SIP over TLS TCP 5061', cue: 'sip', rcue: 'rtls' },
-            { plain: 'SMTP TCP 25', secure: 'SMTPS TCP 587', cue: 'smtp', rcue: 'r587', slotCue: 'mail', add: '(your device → your server)', addCue: 'device' },
+            { plain: 'SMTP TCP 25', secure: 'SMTPS TCP 587', cue: 'smtp', rcue: 'r587', slotCue: 'mail', slotNote: 'from your own device', slotNoteCue: 'device', add: '+ login', addCue: 'login1', addSec: true },
+            { plain: 'SMTP TCP 25, server ↔ server', secure: 'stays TCP 25', cue: 's2s', rcue: 'stays', trap: true, trapCue: 'replaced', amber: true, lockCue: 'encryption', add: 'STARTTLS optional', addCue: 'optional' },
             { plain: 'SNMPv1/v2c UDP 161/162', secure: 'SNMPv3 UDP 161/162', cue: 'keeps', trap: true, ring: 'both' },
-            { plain: 'SMTP TCP 25, server ↔ server', secure: 'stays TCP 25', cue: 'replaced', trap: true, amber: true, lockCue: 'encryption', add: 'STARTTLS optional', addCue: 'optional' },
             { plain: 'GRE (47)', secure: 'GRE inside ESP (50)', cue: 'gre', rcue: 'rgre' },
             { plain: 'TFTP UDP 69', secure: 'SFTP TCP 22', cue: 'tftp', rcue: 'rsftp3', add: '(when the device can log in)', addCue: 'log' },
           ],
@@ -796,7 +796,7 @@ const LESSON_1_4B = {
         // b1
         {
           say: 'Telnet, twenty-three, becomes SSH, twenty-two. FTP becomes SFTP, also twenty-two. HTTP, eighty, becomes HTTPS, four forty-three. LDAP, three eighty-nine, becomes LDAPS, six thirty-six. SIP, fifty sixty, becomes SIP over TLS, fifty sixty-one. And for mail your own device sends, SMTP on twenty-five is replaced by SMTPS on five eighty-seven, with a login. Server to server, twenty-five stays.',
-          cues: { telnet: 'telnet', rssh: 'ssh', ftp: 'ftp', rsftp: 'sftp', http: 'http', rhttps: 'https', ldap: 'ldap', rldaps: 'ldaps', sip: 'sip', rtls: 'tls', mail: 'mail', smtp: 'smtp', r587: 'eighty-seven', device: 'device' },
+          cues: { telnet: 'telnet', rssh: 'ssh', ftp: 'ftp', rsftp: 'sftp', http: 'http', rhttps: 'https', ldap: 'ldap', rldaps: 'ldaps', sip: 'sip', rtls: 'tls', mail: 'mail', device: 'device', smtp: 'smtp', r587: 'eighty-seven', login1: 'login', s2s: 'server', stays: 'stays' },
         },
         // b2
         {
@@ -856,14 +856,14 @@ const LESSON_1_4B = {
         // b4 arcs (phone: rows); the 23 → 22 arc is amber
         arcs: [['389', '636', 'LDAP → LDAPS'], ['80', '443', 'HTTP → HTTPS'], ['5060', '5061', 'SIP → SIP + TLS'], ['23', '22', 'SSH sits one BELOW', 'amber']],
         shelf: { title: 'No ports · IP protocol numbers', items: [['ICMP 1', 'icmp'], ['GRE 47', 'fortyseven'], ['ESP 50', 'e50'], ['AH 51', 'fiftyone']], ike: 'IKE · UDP 500', ikeAdd: '/ 4500 with NAT' },
-        // b7 look-alike card (six rows; each half types on its own cue: [left, right, leftCue, rightCue])
+        // b7 look-alikes: [left, right, leftCue, rightCue, tiles lit on desktop (port numbers, or shelf items)]; phone = a card of rows
         lookAlikes: [
-          ['SFTP: inside SSH', 'FTPS: FTP + TLS', 'sftp', 'ftps'],
-          ['FTP: a login', 'TFTP: none', 'login', 'tftp'],
-          ['161: polls', '162: traps', 'polls', 'traps'],
-          ['67: server', '68: client', 'r4', 'r4b'],
-          ['25: server ↔ server', '587: your device', 'r5', 'r5b'],
-          ['AH: only authenticates', 'ESP: encrypts too', 'ah', 'esp'],
+          ['SFTP: inside SSH', 'FTPS: FTP + TLS', 'sftp', 'ftps', ['22']],
+          ['FTP: a login', 'TFTP: none', 'login', 'tftp', ['21', '69']],
+          ['161: polls', '162: traps', 'polls', 'traps', ['161', '162']],
+          ['67: server', '68: client', 'r4', 'r4b', ['67', '68']],
+          ['25: server ↔ server', '587: your device', 'r5', 'r5b', ['25', '587']],
+          ['AH: only authenticates', 'ESP: encrypts too', 'ah', 'esp', ['AH 51', 'ESP 50']],
         ],
       },
       beats: [

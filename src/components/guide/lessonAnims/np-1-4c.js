@@ -242,22 +242,33 @@ function FileMovers({ A, P, scene }) {
   const devO = [A.p('firmware', 0.4), A.p('network', 0.4), A.p('configurations', 0.4)]
   const strangerO = A.p('anyone', 0.4)
   const stealP = A.p('anyone', 1.2, 0.3, easeInOut)
-  const zoneO = A.p('trusted', 0.5)
+  // phone: the dashed "inside only" box says its piece and leaves after ~3 s (it crowds the busiest frame)
+  const zoneO = A.p('trusted', 0.5) * (P ? 1 - A.p('trusted', 0.6, 3.0) : 1)
+  const devDim = P ? 1 - 0.6 * A.p('anyone', 0.5) : 1 // phone: the booting rows step back for the stranger
   const labO = A.p('eleven', 0.4)
   const labP = A.p('eleven', 1.0)
   const bakO = A.p('backup', 0.4)
   const worryO = A.p('worry', 0.35)
 
   // ---------- stage C: SMB ----------
-  const C = P
-    ? { pc: [46, 150], folder: [150, 150], door: [306, 150], nas: [460, 150], lblY: 198, doc: [250, 254], user: [340, 254], ro: [440, 260], rule: [270, 258], world: [24, 284, 492, 136], doors: [[170, 470], [370, 470]], points: [270, 412], pill: [270, 612] }
-    : { pc: [76, 176], folder: [196, 176], door: [314, 176], nas: [420, 176], lblY: 232, doc: [130, 320], user: [300, 322], ro: [300, 372], rule: [700, 138], world: [480, 168, 440, 180], doors: [[320, 408], [530, 408]], points: [440, 352], pill: [780, 420] }
+  // the SMB picture uses the whole frame while it is taught, then packs up on «Never» for the deny rule and WannaCry
+  const Cc = P
+    ? { pc: [46, 150], folder: [150, 150], door: [306, 150], nas: [460, 150], lblY: 198, doc: [250, 254], user: [340, 254], ro: [440, 260], sc: 1, rule: [270, 258], world: [24, 284, 492, 136], doors: [[170, 470], [370, 470]], points: [270, 412], pill: [270, 612] }
+    : { pc: [76, 176], folder: [196, 176], door: [300, 176], nas: [430, 176], lblY: 232, doc: [130, 320], user: [300, 322], ro: [300, 372], sc: 1, rule: [700, 138], world: [480, 168, 440, 180], doors: [[320, 408], [530, 408]], points: [440, 352], pill: [780, 420] }
+  const Cw = P
+    ? { pc: [58, 226], folder: [176, 226], door: [322, 226], nas: [464, 226], lblY: 278, doc: [160, 372], user: [360, 362], ro: [360, 414], sc: 1.25 }
+    : { pc: [120, 210], folder: [330, 210], door: [560, 210], nas: [790, 210], lblY: 270, doc: [220, 360], user: [470, 362], ro: [470, 414], sc: 1.25 }
+  const packK = A.p('never', 0.8, 0, easeInOut)
+  const C = { ...Cc }
+  for (const k of ['pc', 'folder', 'door', 'nas', 'doc', 'user', 'ro']) C[k] = [mix(Cw[k][0], Cc[k][0], packK), mix(Cw[k][1], Cc[k][1], packK)]
+  C.lblY = mix(Cw.lblY, Cc.lblY, packK)
+  C.sc = mix(Cw.sc, Cc.sc, packK)
   const smb = v.smb
   const winO = A.p('windows', 0.4), nasO = A.p('nas', 0.4), editO = A.p('edit', 0.4), lockO = A.p('locks', 0.4)
   // b8: PC → S: drive → TCP 445 door → NAS, built on «forty-five» (the door), «Windows» (the PC), «mapped» (the drive), «NAS»
   const doorSmbO = A.p('fortyfive', 0.4), mapO = A.p('mapped', 0.4)
   const linkP = [A.p('mapped', 0.6), A.p('nas', 0.8, 0, easeInOut)]
-  const row2O = P ? 1 - A.p('never', 0.4) : 1 // phone: the edit / lock row makes room for the deny rule
+  const row2O = (P ? 1 - A.p('never', 0.4) : 1) * (1 - A.p('pair', 0.4)) // the edit / lock row makes room (phone: the deny rule; both: the door pair)
   const neverO = A.p('never', 0.4)
   const worldO = A.p('wannacry', 0.5) * (1 - A.p('pair', 0.5))
   const wormT = Math.max(0, A.since('wannacry'))
@@ -438,7 +449,7 @@ function FileMovers({ A, P, scene }) {
         )}
         {/* booting devices */}
         {[['switch', tft.devices[0]], ['pc', tft.devices[1]], ['router', tft.devices[2]]].map(([type, lab], i) => {
-          const o = devO[i]
+          const o = devO[i] * devDim
           if (o <= 0.001) return null
           const [x, y] = B.dev[i]
           const sc = type === 'switch' ? 0.42 : 0.62
@@ -484,33 +495,33 @@ function FileMovers({ A, P, scene }) {
       <g opacity={sC}>
         <g opacity={leftDim}>
           {/* the chain: PC → S: drive → TCP 445 → NAS */}
-          {linkP[0] > 0.001 && <Arrow x1={C.pc[0] + 30} y1={C.pc[1]} x2={C.folder[0] - 30} y2={C.folder[1]} p={linkP[0]} />}
-          {linkP[1] > 0.001 && <Arrow x1={C.folder[0] + 30} y1={C.folder[1]} x2={C.nas[0] - (P ? 30 : 40)} y2={C.nas[1]} p={linkP[1]} />}
+          {linkP[0] > 0.001 && <Arrow x1={C.pc[0] + 30 * C.sc} y1={C.pc[1]} x2={C.folder[0] - 30 * C.sc} y2={C.folder[1]} p={linkP[0]} />}
+          {linkP[1] > 0.001 && <Arrow x1={C.folder[0] + 30} y1={C.folder[1]} x2={C.nas[0] - (P ? 30 : 40) * C.sc} y2={C.nas[1]} p={linkP[1]} />}
           {winO > 0.001 && (
             <g opacity={winO}>
-              <Device type="pc" x={C.pc[0]} y={C.pc[1]} s={P ? 0.6 : 0.75} />
+              <Device type="pc" x={C.pc[0]} y={C.pc[1]} s={(P ? 0.6 : 0.75) * C.sc} />
               <Txt x={C.pc[0]} y={C.lblY} s={19} w={800}>PC</Txt>
             </g>
           )}
           {mapO > 0.001 && (
             <g opacity={mapO}>
               <rect x={C.folder[0] - 26} y={C.folder[1] - 24} width="52" height="46" rx="8" fill="var(--background)" />
-              <g transform={`translate(${C.folder[0]} ${C.folder[1]}) scale(1.2)`}><Glyph kind="folder" c="var(--text-primary)" /></g>
+              <g transform={`translate(${C.folder[0]} ${C.folder[1]}) scale(${1.2 * C.sc})`}><Glyph kind="folder" c="var(--text-primary)" /></g>
               <Txt x={C.folder[0]} y={C.lblY} s={19} w={800}>{smb.share}</Txt>
             </g>
           )}
           <DoorTag x={C.door[0]} y={C.door[1]} text={v.tracker[3].port} o={doorSmbO} />
           {nasO > 0.001 && (
             <g opacity={nasO}>
-              <Appl x={C.nas[0]} y={C.nas[1]} kind="disks" s={P ? 0.8 : 1} />
+              <Appl x={C.nas[0]} y={C.nas[1]} kind="disks" s={(P ? 0.8 : 1) * C.sc} />
               <Txt x={C.nas[0]} y={C.lblY} s={19} w={800}>NAS</Txt>
             </g>
           )}
           {editO * row2O > 0.001 && (
             <g opacity={editO * row2O}>
-              <FileIcon x={C.doc[0]} y={C.doc[1]} s={P ? 1.2 : 1.8} />
-              {!P && <Txt x={C.doc[0]} y={C.doc[1] + 56} s={19} w={800}>edit in place</Txt>}
-              <LockBadge x={C.doc[0] + (P ? 18 : 28)} y={C.doc[1] - (P ? 18 : 28)} o={lockO} />
+              <FileIcon x={C.doc[0]} y={C.doc[1]} s={(P ? 1.2 : 1.8) * C.sc} />
+              <Txt x={C.doc[0]} y={C.doc[1] + (P ? 44 : 56) * C.sc} s={19} w={800} o={P ? 1 - packK : 1}>edit in place</Txt>
+              <LockBadge x={C.doc[0] + (P ? 18 : 28) * C.sc} y={C.doc[1] - (P ? 18 : 28) * C.sc} o={lockO} />
             </g>
           )}
           {lockO * row2O > 0.001 && (
@@ -1114,7 +1125,7 @@ function WebMail({ A, P, scene }) {
                 : <Arrow x1={nodeX[2] + 40} y1={nodeY[2]} x2={nodeX[3] - 40} y2={nodeY[3]} p={readArrP} dash="6 5" />)}
               {P
                 ? <Txt x={150} y={nodeY[3] + 37} s={19} w={800} anchor="start" o={imapO}>{cav.arrow}</Txt>
-                : cav.arrow.split(', ').map((ln, i) => <Txt key={ln} x={918} y={234 + 24 * i} s={19} w={800} anchor="end" o={imapO}>{ln}</Txt>)}
+                : cav.arrow.split(', ').map((ln, i) => <Txt key={ln} x={918} y={222 + 24 * i} s={19} w={800} anchor="end" o={imapO}>{ln}</Txt>)}
               <g data-obj="caveat card">
                 <rect x={P ? 24 : 470} y={P ? 380 : 396} width={P ? 492 : 450} height={P ? 110 : 104} rx="14" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
                 <Txt x={P ? 44 : 490} y={P ? 414 : 430} s={P ? 21 : 22} w={900} anchor="start">Heads-up: the name SMTPS</Txt>
@@ -1244,9 +1255,15 @@ function DoraLadder({ A, P, scene }) {
     : { xs: [210, 750], headY: 156, rows: { disc: 236, f1: 266, f2: 266, offer: 314, req: 366, ack: 418 }, lifeTo: 440, stay: [480, 150], mini: 290, gives: [[850, 226], [850, 262], [850, 298], [850, 334]], ans: 360, others: [[70, 230], [70, 300]], ghost: [890, 360], leased: [210, 476], dora: [480, 494], q: [590, 222] }
   const R = Lg.rows
   const stayO = A.p('stay', 0.4) * (1 - A.p('#3', 0.4))
-  const miniO = [A.p('everything', 0.3), A.p('everything', 0.3, 0.6), A.p('everything', 0.3, 1.2)].map(x => x * (1 - A.p('address', 0.4)))
+  // «UDP, fixed ports, and a broadcast»: one chip per spoken word; they stay until the port tags take over
+  const miniO = ['udp2', 'fixed', 'bcast2'].map(k => A.p(k, 0.3) * (1 - A.p('both2', 0.4)))
+  const bcPulse = bump(A.since('bcast2'), 1.0)
   const givesK = ['address', 'mask', 'gateway', 'dns2']
-  const givesO = givesK.map(k => A.p(k, 0.35) * (1 - A.p('#3', 0.4)))
+  const givesO = givesK.map(k => A.p(k, 0.35) * (1 - A.p('why2', 0.4)))
+  // «why fix the client's door too?»: no address yet, no temporary port, so the answer goes to :68, which every client agreed on
+  const whyQ = [A.p('yet', 0.35), A.p('temporary', 0.35)].map(x => x * (1 - A.p('#3', 0.4)))
+  const everyO = A.p('everyone', 0.4) * (1 - A.p('#3', 0.4))
+  const agreedHi = bump(A.since('agreed'), 1.2)
   const tagSlot = A.p('both2', 0.4)
   const tagSrv = A.p('sixtyseven', 0.4), tagPc = A.p('sixtyeight', 0.4)
   const ansP = A.p('ans2', 0.6) * (1 - A.p('#3', 0.4))
@@ -1379,13 +1396,24 @@ function DoraLadder({ A, P, scene }) {
             )
           })}
           <CPill x={Lg.stay[0]} y={Lg.stay[1]} text={dh.stay} c="var(--warning)" o={stayO} />
-          {dh.mini.map((m, i) => <CPill key={m} x={(P ? 270 : 480) + (i - 1) * (P ? 160 : 170)} y={Lg.mini} text={m} o={miniO[i]} />)}
+          {dh.mini.map((m, i) => <CPill key={m} x={(P ? 270 : 480) + (i - 1) * (P ? 160 : 170)} y={Lg.mini} text={m} o={miniO[i]} sw={i === 2 ? 2 + 2 * bcPulse : 2} />)}
+          {/* the client has no address and no temporary port yet */}
+          {[dh.why.addr, dh.why.port].map((txt, i) => (
+            <CPill key={txt} x={Lg.xs[0] + 14} y={(P ? 250 : 236) + i * (P ? 46 : 48)} text={txt} mono anchor="start" c="var(--text-secondary)" o={whyQ[i]} />
+          ))}
           {dh.gives.map((g, i) => <CPill key={g} x={Lg.gives[i][0]} y={Lg.gives[i][1]} text={g} c="var(--accent-blue)" o={givesO[i]} />)}
           {ansP > 0.001 && (
             <g opacity={ansP}>
               <Arrow x1={Lg.xs[1] - 8} y1={Lg.ans} x2={Lg.xs[0] + 8} y2={Lg.ans} p={A.p('ans2', 0.8)} dash="8 6" />
-              <Txt x={(Lg.xs[0] + Lg.xs[1]) / 2} y={Lg.ans - 11} s={19} w={800}>can still hear it</Txt>
+              <Txt x={(Lg.xs[0] + Lg.xs[1]) / 2} y={Lg.ans - 11} s={19} w={800}>{dh.why.answer}</Txt>
               <Txt x={P ? 26 : Lg.xs[0] + 12} y={Lg.ans + 24} s={19} w={700} mono anchor="start">:68</Txt>
+            </g>
+          )}
+          {everyO > 0.001 && (
+            <g>
+              <Ripple x={Lg.xs[0]} y={Lg.ans} rMax={P ? 56 : 64} t={t} reduced={A.reduced} o={everyO} />
+              <CPill x={(Lg.xs[0] + Lg.xs[1]) / 2} y={Lg.ans + (P ? 56 : 54)} text={P ? dh.why.bcastShort : dh.why.bcast} o={everyO}
+                sw={2 + 2 * agreedHi} c={agreedHi > 0.05 ? 'var(--accent-blue)' : 'var(--text-primary)'} />
             </g>
           )}
           {/* Discover's fields */}

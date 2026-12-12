@@ -413,14 +413,14 @@ function SipRtp({ A, P, scene }) {
     // (desktop: under it; phone: right of it), then along the clinic's inner link to the phones
     const lane = P
       ? [[100, 318], [100, 326], [160, 352], [160, 598], [126, 602]]
-      : [[497, 318], [474, 350], [292, 350], [264, 300], [126, 300]]
+      : [[472, 300], [446, 350], [292, 350], [264, 300], [126, 300]]
     const laneP = A.p('call', 1.0, 0, easeInOut)
     const laneD = partialPts(lane, laneP).map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' ')
     const dashOff = A.reduced ? 0 : -((A.b === 4 ? A.since('call') : t + 4) * 34)
     const maskId = `np14e-rtp-${P ? 'p' : 'd'}`
     return (
       <g opacity={edgeO}>
-        <EdgeStrip P={P} t={t} reduced={A.reduced} slots={P ? slots : { ...slots, clinic: { ...edgeSlots(false).clinic, swLabel: [164, 333] } }} o={{ cloud: 0 }} lbl={{ fw: P ? 0 : 1 }} clinicKind="phones" names={{ net: edge.provider }} hi={{ fw: pulse(A, 'alone', 1.4) }} />
+        <EdgeStrip P={P} t={t} reduced={A.reduced} slots={P ? slots : { ...slots, clinic: { ...edgeSlots(false).clinic, pcLabel: [90, 343], swLabel: [168, 343] } }} o={{ cloud: 0 }} lbl={{ fw: P ? 0 : 1 }} clinicKind="phones" names={{ net: edge.provider }} hi={{ fw: pulse(A, 'alone', 1.4) }} />
         {P && <T x={140} y={407} w={800} anchor="start" o={1 - A.p('alone', 0.4)}>Firewall</T>}
         {/* the firewall's rule card */}
         {A.p('alone', 0.4) > 0.001 && (
@@ -464,7 +464,7 @@ function SipRtp({ A, P, scene }) {
               </mask>
             )}
             <path d={laneD} mask={P ? undefined : `url(#${maskId})`} fill="none" stroke="var(--text-primary)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="12 9" strokeDashoffset={dashOff} />
-            <Pill x={P ? 156 : 400} y={P ? 357 : 357} text="RTP ✓" s={19} c="var(--text-primary)" o={A.p('call', 0.4, 0.5)} />
+            <Pill x={P ? 152 : 400} y={357} text="RTP ✓" s={19} c="var(--text-primary)" o={A.p('call', 0.4, 0.5)} />
           </g>
         )}
         <Waves x={pts.ph[0] - (P ? 28 : 32)} y={pts.ph[1]} dir={-1} r0={5} step={4} k={A.p('call', 0.8, 0.9)} t={t} reduced={A.reduced} />
@@ -798,10 +798,12 @@ function GreWrap({ A, P, scene }) {
     if (carryP > 0) [rx, ry] = along([L.park, [L.park[0], L.greT[1][1]], L.greEnd], carryP)
     let chipO = rO
     if (ins > 0.001) {
-      // once inside, the chip loops left → right through the inner tube
-      const loop = A.reduced ? 0.5 : ((A.since('inside') * 0.16) % 1)
+      // the chip rides up with the GRE tube, then loops left → right through the inner tube
+      ry = mix(ry, L.ipsecT[1][1], ins)
+      const cyc = A.reduced ? 0.5 : ((A.since('inside') * 0.16) % 1)
+      const loop = 0.1 + 0.75 * cyc
       const [lx, ly] = along(greT, loop)
-      const fadeEnds = A.reduced ? 1 : clamp(Math.min(loop, 1 - loop) * 10)
+      const fadeEnds = A.reduced ? 1 : clamp(Math.min(cyc, 1 - cyc) * 8)
       const k = A.p('inside', 0.5, 0.9)
       rx = mix(rx, lx, k); ry = mix(ry, ly, k)
       chipO = rO * mix(1, fadeEnds, k)
@@ -983,7 +985,7 @@ const IPS = {
     hs: { y: [286, 314], x: [178, 784], tags: [[145, 412], [810, 412]] },
     badges: [[214, 258], [852, 258]], certs: [[246, 258], [884, 258]], keysMeet: [555, 194],
     noPorts: [430, 342],
-    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], readNote: [230, 384], ws: [60, 60, 160], seal: [520, 422] },
+    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], readNote: [262, 388], ws: [60, 60, 160], seal: [520, 422] },
     esp: { x: 590, y: 424, lab: [590, 410], note: [590, 496], ws: [60, 70, 160], lock: [902, 446] },
     conf: [555, 194],
     fold: [480, 56], much: [480, 100], ring: [906, 56], ringTxt: [884, 62],
@@ -1312,7 +1314,7 @@ function IpsecParts({ A, P, scene }) {
           {[f1, f2].map((f, k) => (
             <g key={k}>
               <rect x={f.x} y={f.y} width={f.w} height={f.h} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
-              <Txt x={f.x + 24} y={f.y + 36} s={22} w={900} anchor="start" o={A.p(k ? 'transport' : 'tunnel', 0.4)}>{k ? (M.transport?.title || 'Transport mode') : (M.tunnel?.title || 'Tunnel mode')}</Txt>
+              <Txt x={f.x + 24} y={f.y + 36} s={22} w={900} anchor="start" o={0.3 + 0.7 * A.p(k ? 'transport' : 'tunnel', 0.4)}>{k ? (M.transport?.title || 'Transport mode') : (M.tunnel?.title || 'Tunnel mode')}</Txt>
             </g>
           ))}
           {packet('tunnel', 250, tY, ws)}
@@ -1363,20 +1365,20 @@ function IpsecParts({ A, P, scene }) {
     const ws = [50, 50, 58, 66]
     const r1 = { title: F.y + 32, pk: F.y + 76 }
     const div = F.y + 140
-    const r2 = { title: div + 32, pk: div + 50 }
+    const r2 = { title: div + 32, pk: div + 60 }
     const bottom = r2.pk + h + 92
     const boxX2 = 40 + ws[0] + 6, boxW2 = ws[2] + ws[3] + 16
     return (
       <g opacity={framesO}>
         <Pill x={L.much[0]} y={L.much[1]} text={M.tag || 'how much?'} s={19} c="var(--text-primary)" o={A.p('much', 0.4)} />
         <rect x={F.x} y={F.y} width={F.w} height={bottom - F.y} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
-        <line x1={F.x + 14} y1={div} x2={F.x + F.w - 14} y2={div} stroke="var(--border)" strokeWidth="2" opacity={A.p('transport', 0.4)} />
+        <line x1={F.x + 14} y1={div} x2={F.x + F.w - 14} y2={div} stroke="var(--border)" strokeWidth="2" opacity={0.3 + 0.7 * A.p('transport', 0.4)} />
         {/* row 1: tunnel mode */}
-        <Txt x={40} y={r1.title} s={20} w={900} anchor="start" o={A.p('tunnel', 0.4)}>{M.tunnel?.title || 'Tunnel mode'}</Txt>
+        <Txt x={40} y={r1.title} s={20} w={900} anchor="start" o={0.3 + 0.7 * A.p('tunnel', 0.4)}>{M.tunnel?.title || 'Tunnel mode'}</Txt>
         {packet('tunnel', 40, r1.pk, ws)}
         <T x={312} y={r1.pk + 27} w={800} anchor="start" o={A.p('outer', 0.4, 0.8)}>gateway ↔ gateway</T>
         {/* row 2: transport mode */}
-        <Txt x={40} y={r2.title} s={20} w={900} anchor="start" o={A.p('transport', 0.4)}>{M.transport?.title || 'Transport mode'}</Txt>
+        <Txt x={40} y={r2.title} s={20} w={900} anchor="start" o={0.3 + 0.7 * A.p('transport', 0.4)}>{M.transport?.title || 'Transport mode'}</Txt>
         {packet('transport', 40, r2.pk, ws)}
         {pay > 0.001 && (
           <g opacity={pay}>

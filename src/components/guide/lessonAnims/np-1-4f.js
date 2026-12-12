@@ -237,12 +237,13 @@ function PicPage({ A }) {
 // broadcast: the fire alarm; its rings stop at the building's walls
 function PicAlarm({ A, id }) {
   const s = A.since('alarm')
+  const base = Number.isFinite(s) ? Math.max(0, s) : A.t + 10 // a cue from an earlier beat reads as Infinity
   const ringsO = A.p('alarm', 0.4)
   const hear = A.p('every8', 0.4)
   const wall = A.p('walls', 0.4)
   const wallBump = bump(A.since('walls'), 0.9)
   const rings = [0, 1, 2].map(j => {
-    const ph = A.reduced ? (j + 1) / 4 : ((Math.max(0, s) * 0.8 + j / 3) % 1)
+    const ph = A.reduced ? (j + 1) / 4 : ((base * 0.8 + j / 3) % 1)
     return <circle key={j} cx={-10} cy={-4} r={10 + 96 * ph} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={ringsO * (1 - ph) * 0.9} />
   })
   const inside = [[-48, 26], [30, 26]]
@@ -746,11 +747,13 @@ function SecurePairs({ A, P, scene }) {
   // ---------------- the table (b0–b4) ----------------
   const tbl = P
     ? { x0: 24, x1: 516, y0: 70, y1: 620, hy: 96, top: i => 112 + 50 * i, h: 50, px: 40, sx: 40, l1: 21, l2: 44 }
-    : { x0: 56, x1: 904, y0: 64, y1: 464, hy: 90, top: i => 100 + 36 * i, h: 36, px: 76, sx: 470, l1: 25, l2: 25 }
+    : { x0: 56, x1: 904, y0: 64, y1: 488, hy: 90, top: i => 100 + 36 * i + (i > 6 ? 24 : 0), h: 36, px: 76, sx: 470, l1: 25, l2: 25 }
+  // desktop: the server ↔ server row (6) is two lines tall, so its STARTTLS note gets its own line clear of the trap pill
+  const rowH = i => (!P && rows[i].amber ? 60 : tbl.h)
   const dimTo = P ? 0.25 : 0.4
-  const tableO = (1 - (1 - dimTo) * A.p('finding', 0.6) + (P ? 0.35 : 0.4) * A.p('pairs', 0.5)) * until(A, 5, 0.5) * (b >= 5 ? 0 : 1)
-  const frameGlow = bump(A.since('pattern'), 1.2) + 0.8 * A.p('pairs', 0.5) * until(A, 5)
   const rows = TB.rows
+  const tableO = (1 - (1 - dimTo) * A.p('finding', 0.6) + (P ? 0.35 : 0.4) * A.p('pairs', 0.5)) * until(A, 5, 0.5) * (b >= 5 ? 0 : 1)
+  const frameGlow = 0.8 * A.p('pairs', 0.5) * until(A, 5)
   // where text starts on each line (phone line 2 carries "→ " before the secure text)
   const secX = P ? tbl.sx + 2 * cw : tbl.sx
   const secY = i => tbl.top(i) + (P ? tbl.l2 : tbl.l1)
@@ -761,10 +764,12 @@ function SecurePairs({ A, P, scene }) {
     const lo = A.p(r.cue, 0.4), lt = A.p(r.cue, 0.6)
     const rc = r.rcue || r.cue
     const ro = A.p(rc, 0.4, r.rcue ? 0 : 0.35), rt = A.p(rc, 0.6, r.rcue ? 0 : 0.35)
-    const slotO = A.p('line', 0.4, i * 0.06) * (1 - lo)
-    const y0 = tbl.top(i)
+    const y0 = tbl.top(i), rh = rowH(i)
     const slotIcon = r.slotCue ? A.p(r.slotCue, 0.4) * (1 - lo) : 0
-    const trapO = r.trap ? (r.cue === 'ftp' ? A.p('traps', 0.4) : lo) : 0
+    const slotNote = r.slotNote ? A.p(r.slotNoteCue, 0.4) * (1 - lo) : 0
+    const trapO = r.trap ? A.p(r.trapCue || r.cue, 0.4) : 0
+    const amb = r.amber ? A.p(r.trapCue, 0.4) : 0
+    const rowGlow = r.amber ? bump(A.since(r.trapCue), 1.0) : 0
     const addO = r.addCue ? A.p(r.addCue, 0.4) : 0
     const lockO = r.lockCue ? A.p(r.lockCue, 0.4) : 0
     // rings
@@ -781,19 +786,20 @@ function SecurePairs({ A, P, scene }) {
     // where the add / lock go
     const plW = r.plain.length * cw, seW = r.secure.length * cw
     const addAt = P
-      ? (r.lockCue ? [secX + seW + 36, secY(i)] : [tbl.px + plW + 14, plY(i)])
-      : (r.lockCue ? [secX + seW + 38, secY(i)] : [secX + seW + 14, secY(i)])
+      ? (r.lockCue ? [secX + seW + 36, secY(i)] : r.addSec ? [secX + seW + 14, secY(i)] : [tbl.px + plW + 14, plY(i)])
+      : (r.lockCue ? [secX, y0 + 50] : [secX + seW + 14, secY(i)])
     const lockAt = [secX + seW + (P ? 16 : 18), secY(i) - 6]
     // the audit card covers the secure column (desktop) or the lower rows (phone): hide what it covers
-    const under = P ? (y0 + tbl.h > 400 ? 1 - cardO : 1) : 1
+    const under = P ? (y0 + rh > 400 ? 1 - cardO : 1) : 1
     const secF = P ? 1 : 1 - cardO
     return (
       <g key={i} opacity={under}>
-        {slotO > 0.001 && <rect x={tbl.x0 + 10} y={y0 + 4} width={(tbl.x1 - tbl.x0 - 20) * A.p('line', 0.6, i * 0.06, easeInOut)} height={tbl.h - 8} rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" strokeDasharray="6 5" opacity={slotO} />}
-        <MailIcon x={tbl.x0 + 40} y={y0 + tbl.h / 2} o={slotIcon} />
+        <MailIcon x={tbl.x0 + 40} y={y0 + rh / 2} o={slotIcon} />
+        <Txt x={tbl.x0 + 66} y={y0 + rh / 2 + 7} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={slotNote}>{r.slotNote}</Txt>
         {lo > 0.001 && (
           <g opacity={lo}>
-            <rect x={tbl.x0 + 8} y={y0 + 3} width={tbl.x1 - tbl.x0 - 16} height={tbl.h - 6} rx="7" fill={r.amber ? tint('var(--warning)', 22) : 'var(--surface)'} stroke={r.amber ? 'var(--warning)' : 'var(--border)'} strokeWidth={r.amber ? 2.5 : 1.5} />
+            {rowGlow > 0.001 && <rect x={tbl.x0 + 3} y={y0 - 2} width={tbl.x1 - tbl.x0 - 6} height={rh + 4} rx="10" fill="var(--warning)" opacity={0.3 * rowGlow} />}
+            <rect x={tbl.x0 + 8} y={y0 + 3} width={tbl.x1 - tbl.x0 - 16} height={rh - 6} rx="7" fill={amb > 0.5 ? tint('var(--warning)', 22) : 'var(--surface)'} stroke={amb > 0.5 ? 'var(--warning)' : 'var(--border)'} strokeWidth={amb > 0.5 ? 2.5 : 1.5} />
             <Mono x={tbl.px} y={plY(i)} s={ms}>{typed(r.plain, lt)}</Mono>
             {P && <Mono x={tbl.sx} y={secY(i)} s={ms} fill="var(--text-secondary)" o={ro}>→</Mono>}
             {P && r.add && <Txt x={addAt[0]} y={addAt[1]} s={19} w={700} anchor="start" o={addO}>{r.add}</Txt>}
@@ -859,24 +865,31 @@ function SecurePairs({ A, P, scene }) {
     </g>
   )
 
-  // ---------------- b0 header extras ----------------
+  // ---------------- b0: the pattern (postcard → lock), then it becomes the table's header on «line them up» ----------------
+  const m = A.p('line', 0.9, 0, easeInOut)
+  const at = (from, to) => [mix(from[0], to[0], m), mix(from[1], to[1], m)]
+  const HD = P
+    ? { plain: [[56, 352], [40, 96]], sec: [[316, 352], [172, 96]], post: [130, 270], lock: [400, 270], arr: [196, 336, 270], exam: [[190, 450], [392, 94]], clip: [[330, 444], [478, 88]] }
+    : { plain: [[220, 352], [76, 90]], sec: [[620, 352], [470, 90]], post: [290, 270], lock: [670, 270], arr: [360, 600, 270], exam: [[420, 440], [744, 88]], clip: [[560, 434], [860, 82]] }
+  const hs = mix(P ? 24 : 26, P ? 20 : 21, m)
+  const faint = A.p('pattern', 0.5)
+  const introO = 1 - m
+  const [pl, se, ex, cb] = [at(...HD.plain), at(...HD.sec), at(...HD.exam), at(...HD.clip)]
   const hdr = (
     <g opacity={tableO}>
-      <rect x={tbl.x0} y={tbl.y0} width={tbl.x1 - tbl.x0} height={(P ? tbl.y1 : tbl.y1) - tbl.y0} rx="16" fill="none" stroke="var(--border)" strokeWidth="2" opacity={A.p('#0', 0.4)} />
+      <rect x={tbl.x0} y={tbl.y0} width={tbl.x1 - tbl.x0} height={tbl.y1 - tbl.y0} rx="16" fill="none" stroke="var(--border)" strokeWidth="2" opacity={A.p('line', 0.6, 0.3)} />
       {frameGlow > 0.001 && <rect x={tbl.x0 - 4} y={tbl.y0 - 4} width={tbl.x1 - tbl.x0 + 8} height={tbl.y1 - tbl.y0 + 8} rx="18" fill="none" stroke="var(--warning)" strokeWidth="5" opacity={0.6 * clamp(frameGlow)} />}
-      <Txt x={tbl.px} y={tbl.hy} s={P ? 20 : 21} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('old', 0.4)}>{TB.head[0]}</Txt>
-      {(() => {
-        const sx = P ? 172 : 466, sw = P ? 116 : 110
-        const slotO = A.p('newer', 0.4) * (1 - A.p('securely', 0.3))
-        return (
-          <g>
-            {slotO > 0.001 && <rect x={sx - 6} y={tbl.hy - 22} width={sw} height="30" rx="7" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="6 5" opacity={slotO} />}
-            <Txt x={P ? 172 : 470} y={tbl.hy} s={P ? 20 : 21} w={800} anchor="start" o={A.p('securely', 0.4)}>{P ? `→ ${TB.head[1]}` : TB.head[1]}</Txt>
-          </g>
-        )
-      })()}
-      <Pill x={P ? 392 : 744} y={tbl.hy - 2} text="exam" s={P ? 19 : 19} c="var(--text-primary)" o={A.p('exam', 0.4, 0, backOut)} />
-      <Clipboard x={P ? 478 : 860} y={tbl.hy - 8} s={0.8} o={A.p('audit', 0.4, 0, backOut)} />
+      {introO > 0.001 && (
+        <g opacity={introO}>
+          <g transform={`translate(${HD.post[0]} ${HD.post[1]}) scale(2.4)`}><Postcard x={0} y={0} o={Math.max(0.35 * faint, A.p('old', 0.4))} /></g>
+          <g opacity={Math.max(0.35 * faint, A.p('newer', 0.4))}><Arrow x1={HD.arr[0]} y1={HD.arr[2]} x2={HD.arr[1]} y2={HD.arr[2]} /></g>
+          <g opacity={Math.max(0.35 * faint, A.p('newer', 0.4, 0.3))} transform={`translate(${HD.lock[0]} ${HD.lock[1]}) scale(2.2)`}><Glyph kind="lock" c="var(--text-primary)" /></g>
+        </g>
+      )}
+      <Txt x={pl[0]} y={pl[1]} s={hs} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('old', 0.4)}>{TB.head[0]}</Txt>
+      <Txt x={se[0]} y={se[1]} s={hs} w={800} anchor="start" o={A.p('securely', 0.4)}>{P ? `→ ${TB.head[1]}` : TB.head[1]}</Txt>
+      <Pill x={ex[0]} y={ex[1] - 2} text="exam" s={19} c="var(--text-primary)" o={A.p('exam', 0.4, 0, backOut)} />
+      <g transform={`translate(${cb[0]} ${cb[1] - 8}) scale(${mix(1.3, 0.8, m)})`}><Clipboard x={0} y={0} o={A.p('audit', 0.4, 0, backOut)} /></g>
     </g>
   )
 
@@ -935,10 +948,10 @@ function SecurePairs({ A, P, scene }) {
   const l2At = P ? [40, 234, 'start'] : [540, 100, 'end']
   // the login probe (b7 «stops»)
   const prP = A.p('mistake', 1.2, 0.8, easeInOut)
-  const prPos = P ? [150, mix(276, 366, prP)] : [mix(90, 360, prP), 150]
+  const prPos = P ? [150, mix(270, 330, prP)] : [mix(90, 320, prP), 150]
   const prO = b === 7 ? A.p('mistake', 0.3, 0.8) : 0
   const stopO = A.p('stops', 0.3)
-  const xAt = P ? [150, 404] : [440, 150]
+  const xAt = P ? [150, 374] : [410, 150]
 
   return (
     <g>
@@ -1020,7 +1033,7 @@ function SecurePairs({ A, P, scene }) {
           {P && <Pill x={l1At[0]} y={l1At[1]} text={LB.layer1} s={19} c="var(--text-primary)" anchor="start" o={A.p('switch', 0.4, 0.5)} />}
           {prO > 0.001 && <Pill x={prPos[0]} y={prPos[1] + 7} text="FTP login" s={19} c="var(--text-primary)" o={prO} />}
           <XBadge x={xAt[0]} y={xAt[1]} tone="neutral" o={stopO} />
-          <Check x={P ? xAt[0] + 40 : 276} y={xAt[1]} o={A.p('stops', 0.4, 0.5)} />
+          <Check x={P ? xAt[0] + 40 : prPos[0]} y={P ? xAt[1] : xAt[1] + 44} o={A.p('stops', 0.4, 0.5)} />
         </g>
       )}
     </g>
@@ -1076,7 +1089,6 @@ function PortMemory({ A, P, scene }) {
   const byNum = Object.fromEntries(ent.map(e => [e.num, e]))
   const numO = e => A.p(e.cue, 0.35, 0, backOut)
   const nameO = e => A.p(NAME_CUE[e.num] || e.cue, 0.4, NAME_CUE[e.num] ? 0 : 0.15)
-  const lookDim = 1 - 0.85 * A.p('finally', 0.5)
 
   // ---------------- desktop: two number rows ----------------
   const slot = e => (e.r === 0 ? { x: 90 + 78 * e.i, y: 146, w: 72, ny: 172 } : { x: 84 + 72 * e.i, y: 326, w: 66, ny: 352 })
@@ -1112,17 +1124,24 @@ function PortMemory({ A, P, scene }) {
     const ikeText = A.p('fortyfive', 0.3) > 0.5 ? `${V.shelf.ike} ${V.shelf.ikeAdd}` : V.shelf.ike
     const sipGlow = A.p('sip5', 0.4)
     const cardO = A.p('finally', 0.5)
+    // b7: which look-alike pair is lit (from its first cue until the next pair's), and the pairs already shown
+    const LA = V.lookAlikes
+    const act = k => A.p(LA[k][2], 0.3, 0.2) * (k + 1 < LA.length ? 1 - A.p(LA[k + 1][2], 0.2) : 1)
+    const tileHi = n => Math.max(0, ...LA.map((p, k) => (p[4].includes(n) ? act(k) : 0)))
+    const tileDone = n => Math.max(0, ...LA.map((p, k) => (p[4].includes(n) && k + 1 < LA.length ? A.p(LA[k + 1][2], 0.35) : 0)))
     return (
       <g>
-        <g opacity={lookDim}>
-          <Txt x={40} y={60} s={21} w={800} anchor="start" fill="var(--text-secondary)">{V.title}</Txt>
+        <g>
+          <Txt x={40} y={60} s={21} w={800} anchor="start" fill="var(--text-secondary)" o={1 - cardO}>{V.title}</Txt>
+          <Txt x={40} y={60} s={21} w={800} anchor="start" o={cardO}>Look-alikes that cost points</Txt>
           {/* slots and entries */}
           {ent.map(e => {
             const s = slot(e), no = numO(e), nmo = nameO(e)
             const lines = e.name.includes(' ') ? e.name.split(' ') : [e.name]
-            const glow = e.num === '5060' || e.num === '5061' ? sipGlow : 0
+            const glow = (e.num === '5060' || e.num === '5061' ? sipGlow * until(A, 6) : 0) + tileHi(e.num)
             return (
-              <g key={e.num}>
+              <g key={e.num} opacity={1 - 0.5 * cardO * (1 - clamp(tileHi(e.num) + tileDone(e.num)))}>
+                {tileDone(e.num) > 0.001 && <rect x={s.x - s.w / 2 - 3} y={s.y - 3} width={s.w + 6} height="110" rx="11" fill="none" stroke="var(--warning)" strokeWidth="2" opacity={0.7 * tileDone(e.num)} />}
                 {glow > 0.001 && <rect x={s.x - s.w / 2 - 4} y={s.y - 4} width={s.w + 8} height="112" rx="12" fill="var(--warning)" opacity={0.28 * glow} />}
                 <rect x={s.x - s.w / 2} y={s.y} width={s.w} height="104" rx="10" fill={no > 0.5 ? 'var(--surface)' : 'none'} stroke={pulse > 0.01 ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={1.5 + 1.5 * pulse} strokeDasharray={no > 0.5 ? undefined : '5 5'} />
                 <Mono x={s.x} y={s.ny} s={20} w={800} anchor="middle" o={no}>{e.num}</Mono>
@@ -1131,16 +1150,18 @@ function PortMemory({ A, P, scene }) {
               </g>
             )
           })}
-          {/* the 23 entry dots: scatter, cluster into groups, then fly to their slots as they're named */}
-          {dotsShown > 0.001 && ent.map((e, k) => {
-            const sc = [140 + ((k * 137) % 700), 90 + ((k * 53) % 40)]
-            const cl = [160 + 170 * e.g + ((k % 3) - 1) * 14, 108 + ((k % 2) * 2 - 1) * 8]
-            const fly = A.p(e.cue, 0.45, 0, easeInOut)
-            const s = slot(e)
-            const x = mix(mix(sc[0], cl[0], clusterK), s.x, fly), y = mix(mix(sc[1], cl[1], clusterK), s.ny - 6, fly)
-            const o = dotsShown * (1 - fly)
-            return o > 0.001 && <circle key={k} cx={x} cy={y} r="6" fill="var(--accent-purple)" opacity={o} />
-          })}
+          {/* b0: one dot per port, scattered («twenty entries cold»), then in five small groups */}
+          {dotsShown * gapO > 0.001 && (
+            <g opacity={dotsShown * gapO}>
+              {ent.map((e, k) => {
+                const sc = [400 + ((k * 137) % 480), 92 + ((k * 53) % 36)]
+                const cl = [420 + 110 * e.g + ((k % 3) - 1) * 14, 110 + ((k % 2) * 2 - 1) * 8]
+                return <circle key={k} cx={mix(sc[0], cl[0], clusterK)} cy={mix(sc[1], cl[1], clusterK)} r="6" fill="var(--accent-purple)" />
+              })}
+              <Txt x={380} y={117} s={19} w={700} anchor="end" fill="var(--text-secondary)" o={1 - clusterK}>one dot = one port</Txt>
+              <Txt x={380} y={117} s={19} w={700} anchor="end" fill="var(--text-secondary)" o={clusterK}>five small groups</Txt>
+            </g>
+          )}
           {/* b0 */}
           <g opacity={gapO}>
             <HookIcon x={140} y={300} o={A.p('hooks', 0.4, 0, backOut)} />
@@ -1182,8 +1203,8 @@ function PortMemory({ A, P, scene }) {
             <Txt x={(slot(byNum['22']).x + slot(byNum['23']).x) / 2} y={112} s={18} w={800} fill="var(--warning)" o={A.p('exception', 0.4, 0.4)}>{V.arcs[3][2]}</Txt>
           </g>
           {/* b5 */}
-          <Badge x={s443.x + 30} y={314} kind="lock" o={A.p('padlock', 0.4, 0, backOut)} />
-          <Badge x={slot(byNum['445']).x + 30} y={314} kind="folder" o={A.p('folder', 0.4, 0, backOut)} />
+          <Badge x={s443.x + 30} y={314} kind="lock" o={A.p('padlock', 0.4, 0, backOut) * until(A, 7)} />
+          <Badge x={slot(byNum['445']).x + 30} y={314} kind="folder" o={A.p('folder', 0.4, 0, backOut) * until(A, 7)} />
           {(() => {
             const o = A.p('fourdigit', 0.5)
             if (o <= 0.001) return null
@@ -1201,31 +1222,53 @@ function PortMemory({ A, P, scene }) {
             <g opacity={shelfO}>
               <rect x={40} y={444} width={530} height={70} rx="12" fill={tint('var(--accent-purple)', 10)} stroke="var(--purple-text)" strokeWidth="2" />
               <Txt x={56} y={468} s={19} w={800} anchor="start">{V.shelf.title}</Txt>
-              {shelfItems.map(([txt, cue], k) => <Pill key={cue} x={shelfPos[k]} y={500} text={txt} s={19} c="var(--text-primary)" anchor="start" o={A.p(cue, 0.4, 0, backOut)} />)}
-              <Pill x={910} y={490} text={ikeText} s={19} c="var(--text-primary)" anchor="end" o={A.p('ike', 0.4)} />
+              {shelfItems.map(([txt, cue], k) => {
+                const hi = tileHi(txt), w = Math.round(txt.length * 19 * 0.56 + 28)
+                return (
+                  <g key={cue}>
+                    {hi > 0.001 && <rect x={shelfPos[k] - 5} y={500 - 24} width={w + 10} height={39} rx="18" fill="var(--warning)" opacity={0.35 * hi} />}
+                    <Pill x={shelfPos[k]} y={500} text={txt} s={19} c="var(--text-primary)" anchor="start" o={A.p(cue, 0.4, 0, backOut)} />
+                  </g>
+                )
+              })}
+              <Pill x={910} y={490} text={ikeText} s={19} c="var(--text-primary)" anchor="end" o={A.p('ike', 0.4) * (1 - A.p(V.lookAlikes[5][2], 0.4))} />
             </g>
           )}
         </g>
-        {/* b7: the look-alike card */}
-        {cardO > 0.001 && (
-          <g opacity={cardO}>
-            <rect x={140} y={80} width={680} height={400} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-            <Txt x={164} y={120} s={22} w={800} anchor="start">Look-alikes that cost points</Txt>
-            {V.lookAlikes.map(([l, r, lc, rc], k) => {
-              const y = 168 + 54 * k
-              return (
-                <g key={k}>
-                  <line x1={160} y1={y + 18} x2={800} y2={y + 18} stroke="var(--border)" strokeWidth="1.5" opacity={k < 5 ? 1 : 0} />
-                  <Txt x={168} y={y + 4} s={20} w={700} anchor="start" o={A.p(lc, 0.4)}>{l}</Txt>
-                  <Txt x={480} y={y + 4} s={19} w={800} fill="var(--text-secondary)" o={A.p(rc, 0.4)}>vs</Txt>
-                  <Txt x={510} y={y + 4} s={20} w={700} anchor="start" o={A.p(rc, 0.4)}>{r}</Txt>
-                </g>
-              )
-            })}
-            <Check x={790} y={112} o={A.p('encrypts', 0.4)} />
-            <Burst x={790} y={112} s={A.since('encrypts')} r={16} reduced={R} />
-          </g>
-        )}
+        {/* b7: each look-alike pair lights up in the grid, with its caption between the rows (AH / ESP beside the shelf) */}
+        {cardO > 0.001 && V.lookAlikes.map(([l, r, lc, rc, tiles], k) => {
+          const o = act(k)
+          if (o <= 0.001) return null
+          const last = k === V.lookAlikes.length - 1
+          const ro = A.p(rc, 0.4)
+          if (last) {
+            return (
+              <g key={k} opacity={o}>
+                <rect x={600} y={444} width={320} height={70} rx="12" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
+                <Txt x={616} y={472} s={20} w={700} anchor="start">{l}</Txt>
+                <Txt x={616} y={501} s={20} w={700} anchor="start" o={ro}><tspan fill="var(--text-secondary)" fontWeight="800">vs </tspan>{r}</Txt>
+                <Check x={890} y={490} o={A.p('encrypts', 0.4)} />
+                <Burst x={890} y={490} s={A.since('encrypts')} r={16} reduced={R} />
+              </g>
+            )
+          }
+          const lw = l.length * 20 * 0.57, rw = (r.length + 3) * 20 * 0.57
+          const w = lw + rw + 36, x0 = 480 - w / 2
+          return (
+            <g key={k} opacity={o}>
+              {tiles.map(n => {
+                const sl = slot(byNum[n])
+                const tx = clamp(sl.x, x0 + 14, x0 + w - 14)
+                return byNum[n].r === 0
+                  ? <line key={n} x1={sl.x} y1={250} x2={tx} y2={264} stroke="var(--warning)" strokeWidth="2.5" />
+                  : <line key={n} x1={sl.x} y1={326} x2={tx} y2={300} stroke="var(--warning)" strokeWidth="2.5" />
+              })}
+              <rect x={x0} y={264} width={w} height={36} rx="12" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.5" />
+              <Txt x={x0 + 16} y={289} s={20} w={700} anchor="start">{l}</Txt>
+              <Txt x={x0 + 22 + lw} y={289} s={20} w={700} anchor="start" o={ro}><tspan fill="var(--text-secondary)" fontWeight="800">vs </tspan>{r}</Txt>
+            </g>
+          )
+        })}
       </g>
     )
   }
@@ -1282,10 +1325,12 @@ function PortMemory({ A, P, scene }) {
           <Pill x={270} y={306} text={V.tags.both[0]} s={19} c="var(--text-primary)" o={A.p('both', 0.4)} />
           <Pill x={270} y={356} text={V.tags.both[1]} s={19} c="var(--text-primary)" o={A.p('svc', 0.4)} />
           {dotsShown > 0.001 && ent.map((e, k) => {
-            const sc = [60 + ((k * 137) % 420), 420 + ((k * 53) % 190)]
-            const cl = [80 + 95 * e.g + ((k % 3) - 1) * 16, 520 + ((k % 2) * 2 - 1) * 12 + ((k % 4) - 1.5) * 6]
+            const sc = [60 + ((k * 137) % 420), 440 + ((k * 53) % 170)]
+            const cl = [80 + 95 * e.g + ((k % 3) - 1) * 16, 530 + ((k % 2) * 2 - 1) * 12 + ((k % 4) - 1.5) * 6]
             return <circle key={k} cx={mix(sc[0], cl[0], clusterK)} cy={mix(sc[1], cl[1], clusterK)} r="7" fill="var(--accent-purple)" opacity={dotsShown} />
           })}
+          <Txt x={270} y={420} s={19} w={700} fill="var(--text-secondary)" o={dotsShown * (1 - clusterK)}>one dot = one port</Txt>
+          <Txt x={270} y={420} s={19} w={700} fill="var(--text-secondary)" o={clusterK}>five small groups</Txt>
         </g>
       )}
       {/* b1 */}
@@ -1343,7 +1388,7 @@ function PortMemory({ A, P, scene }) {
       {/* b5 */}
       {cardOf(5) > 0.001 && (
         <g opacity={cardOf(5)}>
-          {cardFrame(5, 'The 500s and the big numbers')}
+          {cardFrame(5, 'The 400s, 500s, and big numbers')}
           {entryRow('514', 0)}{entryRow('587', 1)}{entryRow('443', 2)}{entryRow('445', 3)}{entryRow('1433', 4)}{entryRow('3389', 5)}
           <Badge x={300} y={rowY(2) - 7} kind="lock" o={A.p('padlock', 0.4, 0, backOut)} />
           <Badge x={300} y={rowY(3) - 7} kind="folder" o={A.p('folder', 0.4, 0, backOut)} />
@@ -1359,12 +1404,12 @@ function PortMemory({ A, P, scene }) {
           {(() => {
             const o = A.p('fourdigit', 0.5)
             if (o <= 0.001) return null
-            const x = 382, y0 = rowY(4) - 24, y1 = rowY(6) + 6
+            const x = 370, y0 = rowY(4) - 24, y1 = rowY(6) + 6
             return (
               <g opacity={o}>
                 <path d={`M ${x - 10} ${y0} L ${x} ${y0} L ${x} ${y1} L ${x - 10} ${y1}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
-                <Pill x={396} y={(rowY(4) + rowY(5)) / 2 - 4} text={V.tags.microsoft} s={19} c="var(--text-primary)" anchor="start" o={A.p('microsoft', 0.4)} />
-                <Pill x={396} y={rowY(6) - 4} text="voice" s={19} c="var(--text-primary)" anchor="start" o={A.p('microsoft', 0.4, 0.3)} />
+                <Pill x={502} y={(rowY(4) + rowY(5)) / 2 - 4} text={V.tags.microsoft} s={19} c="var(--text-primary)" anchor="end" o={A.p('microsoft', 0.4)} />
+                <Pill x={502} y={rowY(6) - 4} text="voice" s={19} c="var(--text-primary)" anchor="end" o={A.p('microsoft', 0.4, 0.3)} />
               </g>
             )
           })()}

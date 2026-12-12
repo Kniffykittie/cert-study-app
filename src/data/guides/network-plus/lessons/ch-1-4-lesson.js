@@ -675,11 +675,16 @@ const LESSON_1_4 = {
         nextTag: '→ next scene',
         rule: 'deny TCP 3389 from the internet',
         home: 'home',
+        // b7: the rules are applied ON the diagram (23 shut ✕ / 22 lit, a fence on 3389 + the VPN tube, an edge wall with
+        // three probes bouncing off it); this is only the small 3-line corner legend, each part typed on its own cue
         policy: {
           title: 'Dana\'s management policy',
-          rows: ['Switches, routers: SSH only, Telnet off', 'Windows: RDP from the clinic', 'Edge: no inbound …'],
-          vpnAdd: 'or VPN only',
-          crossed: [['22', 'n22'], ['23', 'n23'], ['3389', 'n3389']],
+          rows: [
+            [['SSH only', 'only'], [' · Telnet off', 'off']],
+            [['RDP: clinic', 'clinic7'], [' or VPN only', 'vpn7']],
+            [['Edge: no inbound', 'edge'], [' 22', 'n22'], [' · 23', 'n23'], [' · 3389', 'n3389']],
+          ],
+          fence: 'clinic / VPN only',
         },
         lab: { lab: 12, text: 'Doors Only Where Needed' },
       },
@@ -722,7 +727,7 @@ const LESSON_1_4 = {
         // b7
         {
           say: 'Put together, that\'s Dana\'s management policy. Switches and routers: SSH only, with Telnet turned off. Windows machines: RDP only from inside the clinic, or over the VPN. And at the edge, no inbound twenty-two, twenty-three or thirty-three eighty-nine from the internet at all. In Lab twelve, you\'ll set up Telnet on R1 first, see what it exposes, and then switch it to SSH.',
-          cues: { policy: 'policy', only: 'only', windows: 'windows', vpn7: 'vpn', edge: 'edge', n22: 'twenty-two', n23: 'twenty-three', n3389: 'thirty-three', twelve: 'twelve', tel7: 'telnet#2', ssh7: 'ssh#2' },
+          cues: { policy: 'policy', only: 'only', off: 'off', windows: 'windows', clinic7: 'clinic', vpn7: 'vpn', edge: 'edge', n22: 'twenty-two', n23: 'twenty-three', n3389: 'thirty-three', twelve: 'twelve', tel7: 'telnet#2', ssh7: 'ssh#2' },
         },
       ],
     },
@@ -821,7 +826,7 @@ const LESSON_1_4 = {
         // b7
         {
           say: 'Last file mover: SMB, Server Message Block, on TCP four forty-five. It\'s Windows file sharing: every mapped drive and shared folder, and most NAS boxes. You open and edit a file right where it sits, and it locks the file so two people can\'t save over each other. Never let four forty-five reach the internet. In twenty seventeen, the WannaCry ransomware spread worldwide through exactly that door.',
-          cues: { last: 'last', smb: 'smb', fortyfive: 'forty-five', windows: 'windows', nas: 'nas', edit: 'edit', locks: 'locks', never: 'never', wannacry: 'wannacry' },
+          cues: { last: 'last', smb: 'smb', fortyfive: 'forty-five', windows: 'windows', mapped: 'mapped', nas: 'nas', edit: 'edit', locks: 'locks', never: 'never', wannacry: 'wannacry' },
         },
         // b8
         {
@@ -923,6 +928,8 @@ const LESSON_1_4 = {
           actors: ['New exam PC', 'DHCP server'],
           stay: 'stay with me',
           mini: ['UDP', 'fixed ports', 'broadcast'],
+          // b2 «why fix the client's door too?»
+          why: { addr: 'address: ?', port: 'temporary port: ?', answer: 'answer', bcast: 'broadcast · every client listens on :68', bcastShort: 'broadcast · every client on :68' },
           gives: ['IP', 'mask', 'gateway', 'DNS server'],
           ports: { server: 'UDP 67 · server', client: 'UDP 68 · client' },
           messages: [
@@ -953,7 +960,7 @@ const LESSON_1_4 = {
         // b2
         {
           say: 'Second, DHCP, the Dynamic Host Configuration Protocol. Stay with me on this one, because it uses everything from today: UDP, fixed ports, and a broadcast. It hands each device its address, its mask, which tells it how big its local network is, its default gateway, and its DNS server. And unusually, it fixes the port at both ends. The server listens on UDP sixty-seven. The client listens on UDP sixty-eight. Why fix the client\'s door too? A device with no address yet can\'t offer a temporary port, so the server answers to a door everyone agreed on in advance.',
-          cues: { dhcp: 'dhcp', stay: 'stay', everything: 'everything', address: 'address', mask: 'mask', gateway: 'gateway', dns2: 'dns', both2: 'both', sixtyseven: 'sixty-seven', sixtyeight: 'sixty-eight', ans2: 'answers', second: 'second' },
+          cues: { dhcp: 'dhcp', stay: 'stay', everything: 'everything', udp2: 'udp', fixed: 'fixed', bcast2: 'broadcast', address: 'address', mask: 'mask', gateway: 'gateway', dns2: 'dns', both2: 'both', sixtyseven: 'sixty-seven', sixtyeight: 'sixty-eight', why2: 'why', yet: 'yet', temporary: 'temporary', ans2: 'answers', everyone: 'everyone', agreed: 'agreed', second: 'second' },
         },
         // b3
         {
