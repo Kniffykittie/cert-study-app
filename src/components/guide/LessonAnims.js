@@ -376,11 +376,13 @@ function StackRow({ r, n, text = 1, nameO = 1, on = 0, o = 1, alert = 0, dx = 0 
 }
 
 // small media / app icons drawn in a 60×44 box centred on 0,0
-function MediaIcon({ kind, t = 0, reduced, full, c = 'var(--warning)' }) {
+// mono (chapter 1.5): the copper pair in text colours (one solid --text-primary wire, one dashed --text-secondary), so
+// amber keeps its meaning; fiber and radio are unchanged
+function MediaIcon({ kind, t = 0, reduced, full, c = 'var(--warning)', mono }) {
   if (kind === 'copper') return (
     <g fill="none" strokeWidth="4" strokeLinecap="round">
-      <path d="M -28 0 C -18 -14, -8 14, 2 0 S 22 -14, 30 0" stroke="var(--warning)" />
-      <path d="M -28 0 C -18 14, -8 -14, 2 0 S 22 14, 30 0" stroke="var(--text-secondary)" />
+      <path d="M -28 0 C -18 -14, -8 14, 2 0 S 22 -14, 30 0" stroke={mono ? 'var(--text-primary)' : 'var(--warning)'} />
+      <path d="M -28 0 C -18 14, -8 -14, 2 0 S 22 14, 30 0" stroke="var(--text-secondary)" strokeDasharray={mono ? '6 5' : undefined} />
     </g>
   )
   if (kind === 'fiber') {
@@ -2979,7 +2981,7 @@ export const LESSON_ANIMS = {
 // LessonPlayer imports each chapter file once, after this module, so there is no import cycle.
 export const KIT = {
   Txt, Device, DevShape, Pill, Check, Arrow, Chip, Burst, Ring, XBadge, Qmark, DanaBubble, Firewall, Parcel, MiniStack, StackRow, rowRect,
-  TicketCard, ticketShot, clinic,
+  TicketCard, ticketShot, clinic, MediaIcon,
   tint, clamp, mix, bump, shake, typed, along, wrapText, edgeSeg, camera, HOME,
 }
 export function registerAnims(map) { Object.assign(LESSON_ANIMS, map) }

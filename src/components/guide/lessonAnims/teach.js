@@ -11,7 +11,7 @@
 //   homework rows + a "Next class" row). A row whose cue is missing appears with the row before it. Intro highlights
 //   today's video and dims what came before it.
 import { KIT, registerAnims, backOut, easeInOut } from '@/components/guide/LessonAnims'
-import { Appl } from '@/components/guide/lessonAnims/np-1-2'
+import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 
 const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix, bump } = KIT
 
@@ -255,6 +255,18 @@ function PlanIcon({ kind, x, y, c }) {
 // - rowPulse { cueKey: rowCueKey }: that row glows briefly on the word; descAppend { rowCueKey: [text, cue] }: text typed
 //   onto the end of the row's first description line (alias append { row, cue, text }); pagesPulse (alias pulse)
 //   { cue, part }: one part of the pages description glows (part = index, or a text inside the description)
+// class-plan options added for chapter 1.5 (all optional; with none set nothing changes):
+// - rowDesc { rowCueKey: text | { d: desktopText, p: phoneText | [line1, line2] } }: replaces a row's description, any
+//   row kind (a lab row's text replaces its purpose; a phone array is drawn as given, which also replaces the phone quiz
+//   row's built-in "sub · desc" text). In intro mode it gives the row a description line too.
+// - sub may be { d, p } (desktop / phone header sub); subCue pulses the header sub on its cue
+// - descAppend entries may carry a line index, [text, cue, lineIndex] (default 0), and may be { d: [...], p: [...] }; a
+//   text that starts with a letter or "(" gets a space before it. On a row with fewer description lines than lineIndex
+//   (desktop lab rows have one), the text types right-aligned under the row's right-hand text instead
+// - rowGlyphs { rowCueKey: [[glyphKind, cue], …] }: small Glyphs (26 units) at the row's right end, each popping in on
+//   its cue (desktop centred on the row; phone 6 units above the label baseline, 50 apart, the last at x0 + w − 36)
+// - subCues { rowCueKey: cue }: the row's sub (desktop right-hand text, phone second line) types in on its cue
+// - lineCues now also type a non-lab row's description on phones (desc cue)
 function ClassPlan({ A, P, scene, ctx }) {
   const v = scene.visual
   const plan = ctx?.plan
@@ -307,11 +319,13 @@ function ClassPlan({ A, P, scene, ctx }) {
   const labIdx = rows.map((r, i) => (r.kind === 'lab' ? i : -1)).filter(i => i >= 0)
   const slotO = ls && A.has(ls.cue) ? A.p(ls.cue, 0.4) : 0
   const title = v.title || (homework ? 'Your homework' : 'How this chapter works')
-  const sub = v.sub || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
+  const subV = v.sub && typeof v.sub === 'object' ? (P ? v.sub.p : v.sub.d) : v.sub
+  const sub = subV || (homework ? (plan.next?.label?.startsWith('Next class: video') ? 'Before the next class' : 'Before the next chapter') : 'Class first, then homework, then a check')
   const typeOn = k => (k && A.has(k) ? clamp(A.since(k) / 1.4) : null)
   return (
     <g>
       <Txt x={x0} y={P ? 64 : 62} s={P ? 24 : 27} w={900} anchor="start">{title}</Txt>
+      {v.subCue && A.has(v.subCue) && !A.reduced && bump(A.since(v.subCue), 1.4) > 0.001 && <rect x={x0 - 6} y={(P ? 94 : 92) - 19} width={String(sub).length * 19 * 0.55 + 12} height="26" rx="7" fill="var(--warning)" opacity={0.35 * bump(A.since(v.subCue), 1.4)} />}
       <Txt x={x0} y={P ? 94 : 92} s={P ? 19 : 19} w={700} anchor="start" fill="var(--text-secondary)">{sub}</Txt>
       {slotO > 0 && labIdx.map((i, n) => {
         const y = rowY(i), h = rowH(i) - 8, fill = os[i]
@@ -373,14 +387,18 @@ function ClassPlan({ A, P, scene, ctx }) {
         const phoneLab = P && r.kind === 'lab' && r.file !== undefined
         // visual.labDesc { labId: text }: what the lab is for, as the teacher says it (replaces the lab's subtitle);
         // a phone quiz row also carries its pass mark, which desktop shows on the right
-        const rDesc = (r.kind === 'lab' && v.labDesc?.[r.id]) || (P && r.kind === 'quiz' && r.sub && r.desc ? `${r.sub} · ${r.desc.charAt(0).toLowerCase()}${r.desc.slice(1)}` : r.desc)
+        // visual.rowDesc { rowCue: text | { d, p: text | [line1, line2] } } (chapter 1.5)
+        const rdRaw = cues[i] && v.rowDesc ? v.rowDesc[cues[i]] : null
+        const rdV = rdRaw == null ? null : typeof rdRaw === 'object' && !Array.isArray(rdRaw) ? (P ? rdRaw.p : rdRaw.d) ?? null : rdRaw
+        const rdArr = Array.isArray(rdV) ? rdV : null
+        const rDesc = (typeof rdV === 'string' && rdV) || (r.kind === 'lab' && v.labDesc?.[r.id]) || (P && r.kind === 'quiz' && r.sub && r.desc ? `${r.sub} · ${r.desc.charAt(0).toLowerCase()}${r.desc.slice(1)}` : r.desc)
         const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${rDesc}`, 40) : []
         const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
         // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
         // visual.videoShort also shortens a phone "Next class: video part N" row's description
         const nextShort = P && isNext && v.videoShort ? v.videoShort[Number((String(r.label).match(/video part (\d+)/) || [])[1])] : null
-        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : phoneLab && rDesc ? labLines : homework && (nextShort || rDesc) ? wrapText(nextShort || rDesc, P ? 40 : 86) : []
+        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : rdArr && !phoneLab ? rdArr : phoneLab && rDesc ? labLines : (homework || rdV) && (nextShort || rDesc) ? wrapText(nextShort || rDesc, P ? 40 : 86) : []
         const descLines = allDesc.slice(0, P && h >= 64 ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
         const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
@@ -394,7 +412,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         } else if (lc && phoneLab) {
           const ps = [typeOn(lc.desc), typeOn(lc.opens)]
           shown = descLines.map((l, j) => l.slice(0, Math.round(l.length * (ps[j] ?? clamp(typedP)))))
-        } else if (lc && !P) {
+        } else if (lc && (!P || lc.desc)) {
           const pd = typeOn(lc.desc)
           shown = descLines.map(l => l.slice(0, Math.round(l.length * (pd ?? clamp(typedP)))))
         } else {
@@ -403,12 +421,22 @@ function ClassPlan({ A, P, scene, ctx }) {
           shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
         }
         // descAppend { rowCue: [text, cue] }: extra words typed onto the end of the first description line
-        const app = cues[i] && v.descAppend ? v.descAppend[cues[i]] : v.append && cues[i] === v.append.row ? [v.append.text, v.append.cue] : null
-        if (app && shown.length && A.has(app[1])) shown = shown.map((t, j) => (j === 0 ? t + app[0].slice(0, Math.round(app[0].length * clamp(A.since(app[1]) / 1.0))) : t))
+        let app = cues[i] && v.descAppend ? v.descAppend[cues[i]] : v.append && cues[i] === v.append.row ? [v.append.text, v.append.cue] : null
+        if (app && !Array.isArray(app)) app = (P ? app.p : app.d) || null
+        const appLine = app ? app[2] || 0 : 0
+        const appText = app ? (/^[A-Za-z0-9(]/.test(app[0]) ? ` ${app[0]}` : app[0]) : ''
+        const appTyped = app && A.has(app[1]) ? appText.slice(0, Math.round(appText.length * clamp(A.since(app[1]) / 1.0))) : ''
+        if (appTyped && appLine < shown.length) shown = shown.map((t, j) => (j === appLine ? t + appTyped : t))
+        const appRight = appTyped && appLine >= shown.length && appLine > 0 ? appTyped.trim() : ''
+        // visual.subCues { rowCue: cue }: the row's sub types in on its own cue
+        const subCue = cues[i] && v.subCues ? v.subCues[cues[i]] : null
+        const subP = subCue ? (A.has(subCue) ? clamp(A.since(subCue) / 1.0) : 0) : null
+        // visual.rowGlyphs { rowCue: [[glyph, cue], …] }
+        const glyphs = cues[i] && v.rowGlyphs ? v.rowGlyphs[cues[i]] : null
         // desktop right-hand text on lab rows: "~time · opens <file>" (the row's icon already says Packet Tracer, and a long
         // lab title would run into the full "Packet Tracer · …" text)
         const rightText = r.kind === 'lab' && r.opens ? r.opens.replace(/^Packet Tracer · /, '') : r.sub
-        const rightP = lc && !P ? typeOn(lc.opens) : null
+        const rightP = lc && !P ? typeOn(lc.opens) : subP
         // desktop intro lab rows with lineCues: "~time · purpose" over "opens <file>" on the right, each on its own cue
         const introLab = !P && !homework && lc && r.kind === 'lab'
         const introDesc = introLab ? `${r.time ? `~${r.time} · ` : ''}${rDesc || ''}` : ''
@@ -438,7 +466,14 @@ function ClassPlan({ A, P, scene, ctx }) {
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
-              : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{phoneSub}</Txt>}
+              : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{subP == null ? phoneSub : phoneSub.slice(0, Math.round(phoneSub.length * subP))}</Txt>}
+            {appRight && <Txt x={x0 + w - 18} y={labelY + 25 * appLine} s={18} w={600} anchor="end" fill="var(--text-secondary)">{appRight}</Txt>}
+            {glyphs && glyphs.map(([kind, gc], k) => {
+              const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
+              if (go <= 0.001) return null
+              const gx = x0 + w - 36 - (glyphs.length - 1 - k) * 50, gy = P ? labelY - 6 : cy
+              return <g key={`g${k}`} opacity={go} transform={`translate(${gx} ${gy}) scale(${0.65 * (A.reduced ? 1 : mix(0.6, 1, backOut(clamp(go))))})`}><Glyph kind={kind} c="var(--purple-text)" /></g>
+            })}
             {introLab
               ? <>
                 <Txt x={x0 + w - 18} y={y + 20} s={18} w={600} anchor="end" fill="var(--text-secondary)">{(() => { const q = typeOn(lc.desc) ?? clamp(cues[i] ? (A.since(cues[i]) - 0.5) / 2.4 : 1); return introDesc.slice(0, Math.round(introDesc.length * (Number.isFinite(q) ? q : 1))) })()}</Txt>

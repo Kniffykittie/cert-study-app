@@ -475,9 +475,13 @@ export function PacketBar({ P, x, y, blocks = [], vertical, h, bw, s, t = 0, red
 // The one in-class lab pointer: "Lab N · what you'll do", at most two small items on its right (a glyph, a device or a
 // short text), each with its own opacity and an optional turn (rot, degrees). Usually the bottom band: desktop y 450–510,
 // phone y 600–650. p 0..1 types the text; hi 0..1 = a soft glow.
-export function LabStrip({ P, x, y, w, h, lab, text, items = [], o = 1, p = 1, hi = 0 }) {
+// Two-line variant (chapter 1.5): `sub` draws a second line (19 / 600, --text-secondary) under the title, typed by
+// `subP` (0..1); the strip is then h 64 on desktop and 70 on phones by default, the title at +26 / +28 and the sub at
+// +52 / +56. Without `sub` nothing changes.
+export function LabStrip({ P, x, y, w, h, lab, text, items = [], o = 1, p = 1, hi = 0, sub, subP = 1 }) {
   if (o <= 0.001) return null
-  const X = x ?? (P ? 24 : 40), Wd = w ?? (P ? 492 : 880), Hh = h ?? (P ? 50 : 60)
+  const two = sub != null && sub !== ''
+  const X = x ?? (P ? 24 : 40), Wd = w ?? (P ? 492 : 880), Hh = h ?? (two ? (P ? 70 : 64) : P ? 50 : 60)
   const full = `Lab ${lab} · ${text}`
   const shown = full.slice(0, Math.round(full.length * clamp(p)))
   const cy = y + Hh / 2
@@ -490,7 +494,12 @@ export function LabStrip({ P, x, y, w, h, lab, text, items = [], o = 1, p = 1, h
         <rect x={ix - 13} y={cy - 11} width="26" height="17" rx="3" />
         <path d={`M ${ix - 6} ${cy + 12} L ${ix + 6} ${cy + 12} M ${ix} ${cy + 6} L ${ix} ${cy + 12}`} />
       </g>
-      <Txt x={X + 54} y={cy + 7} s={P ? 19 : 20} w={800} anchor="start">{shown}</Txt>
+      {two
+        ? <>
+          <Txt x={X + 54} y={y + (P ? 28 : 26)} s={P ? 19 : 20} w={800} anchor="start">{shown}</Txt>
+          <Txt x={X + 54} y={y + (P ? 56 : 52)} s={19} w={600} anchor="start" fill="var(--text-secondary)">{String(sub).slice(0, Math.round(String(sub).length * clamp(subP)))}</Txt>
+        </>
+        : <Txt x={X + 54} y={cy + 7} s={P ? 19 : 20} w={800} anchor="start">{shown}</Txt>}
       {items.slice(0, 2).map((it, k) => {
         const io = it.o ?? 1
         if (io <= 0.001) return null

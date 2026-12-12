@@ -37,6 +37,25 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'ear') return <g {...st}><path d="M -9 -4 A 10 11 0 1 1 9 4 Q 4 8 4 13 A 5 5 0 0 1 -6 14" /><path d="M -3 -4 A 4 4 0 1 1 3 1" /></g>
   if (kind === 'fan') return <g {...st}><circle r="16" />{[0, 120, 240].map(a => <path key={a} d="M 0 0 Q 4 -11 0 -13 Q -6 -8 0 0" transform={`rotate(${a})`} fill={c} />)}<circle r="2.5" fill={c} stroke="none" /></g>
   if (kind === 'fingerprint') return <g {...st}><path d="M -10 10 Q -13 0 -10 -7 A 11 11 0 0 1 10 -7 Q 13 0 10 10" /><path d="M -5 13 Q -7 2 -5 -3 A 5 5 0 0 1 5 -3 Q 7 2 4 13" /><line x1="0" y1="-1" x2="0" y2="14" /></g>
+  // chapter 1.5 (transmission media): a twisted pair (one solid, one dashed wire), coax (concentric rings), fiber (a line
+  // with a light dot), an optic (a small module with its pull tab), a satellite dish, a cell tower, a motor with a spark,
+  // a tablet, and two topologies for the next-class row (star; spine and leaf)
+  if (kind === 'twist') return <g {...st}><path d="M -20 0 C -14 -11, -6 -11, 0 0 S 14 11, 20 0" /><path d="M -20 0 C -14 11, -6 11, 0 0 S 14 -11, 20 0" strokeDasharray="4 4" /></g>
+  if (kind === 'coax') return <g><circle r="16" fill="none" stroke={c} strokeWidth="3" /><circle r="10.5" fill="none" stroke={c} strokeWidth="2.2" strokeDasharray="2.5 2.5" /><circle r="4" fill={c} /></g>
+  if (kind === 'fiber') return <g><line x1="-20" y1="0" x2="20" y2="0" stroke={c} strokeWidth="3" strokeLinecap="round" /><circle cx="9" cy="0" r="8" fill={c} opacity="0.25" /><circle cx="9" cy="0" r="4.5" fill={c} /></g>
+  if (kind === 'optic') return <g {...st}><rect x="-12" y="-10" width="30" height="20" rx="3" /><path d="M -12 -6 L -19 -6 L -19 6 L -12 6" /><circle cx="10" cy="-4" r="2" fill={c} stroke="none" /><circle cx="10" cy="4" r="2" fill={c} stroke="none" /></g>
+  if (kind === 'dish') return <g {...st}><path d="M -16 -12 A 19 19 0 0 0 10 14 Z" /><path d="M -3 1 L 9 -11" /><circle cx="10" cy="-12" r="2.5" fill={c} stroke="none" /><path d="M 0 8 L 4 17 M -6 17 L 12 17" /></g>
+  if (kind === 'tower') return <g {...st}><path d="M -9 18 L 0 -8 L 9 18 M -6 9 L 6 9 M -4 2 L 4 2" /><path d="M -12 -14 A 14 14 0 0 0 -12 -2 M 12 -14 A 14 14 0 0 1 12 -2" /><path d="M -17 -18 A 20 20 0 0 0 -17 2 M 17 -18 A 20 20 0 0 1 17 2" /><circle cx="0" cy="-9" r="2.5" fill={c} stroke="none" /></g>
+  if (kind === 'motor') return <g {...st}><rect x="-17" y="-10" width="26" height="20" rx="4" /><line x1="9" y1="0" x2="17" y2="0" /><path d="M -10 -10 L -10 -14 M -2 -10 L -2 -14" /><path d="M 13 -18 L 9 -11 L 15 -11 L 11 -4" strokeWidth="2.4" /></g>
+  if (kind === 'tablet') return <g {...st}><rect x="-12" y="-17" width="24" height="34" rx="4" /><line x1="-7" y1="-11" x2="7" y2="-11" strokeWidth="2" /><circle cx="0" cy="12" r="1.8" fill={c} stroke="none" /></g>
+  if (kind === 'star-topo') {
+    const pts = [0, 72, 144, 216, 288].map(a => [15 * Math.sin((a * Math.PI) / 180), -15 * Math.cos((a * Math.PI) / 180)])
+    return <g>{pts.map(([x, y], i) => <line key={i} x1="0" y1="0" x2={x} y2={y} stroke={c} strokeWidth="2.4" />)}{pts.map(([x, y], i) => <circle key={`n${i}`} cx={x} cy={y} r="3.6" fill={c} />)}<circle r="5.5" fill="var(--surface)" stroke={c} strokeWidth="2.6" /></g>
+  }
+  if (kind === 'spine-leaf') {
+    const sp = [-9, 9], lf = [-16, 0, 16]
+    return <g>{sp.flatMap(x => lf.map(l => <line key={`${x}${l}`} x1={x} y1="-10" x2={l} y2="11" stroke={c} strokeWidth="2" />))}{sp.map(x => <rect key={`s${x}`} x={x - 5} y="-15" width="10" height="9" rx="2" fill={c} />)}{lf.map(x => <rect key={`l${x}`} x={x - 4.5} y="8" width="9" height="8" rx="2" fill="var(--surface)" stroke={c} strokeWidth="2.2" />)}</g>
+  }
   return null
 }
 
