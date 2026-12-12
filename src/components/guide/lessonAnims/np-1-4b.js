@@ -1227,7 +1227,7 @@ function RemoteDoors({ A, P, scene }) {
   const osY = P ? 96 : 257
   const vncTube = P ? [[104, 600], [250, 600], [250, d2.cy], [DG.x0, d2.cy]] : [[150, 300], [650, 300], [650, d2.cy], [DG.x0, d2.cy]]
   const recBottom = G.top + DG.height(2)
-  const weakXY = P ? [408, recBottom + 30] : [800, recBottom + 30]
+  const weakXY = P ? [408, recBottom + 42] : [800, recBottom + 38]
 
   // ---------- b7: the policy, applied rule by rule on the diagram ----------
   const labO = A.p('twelve', 0.45)
