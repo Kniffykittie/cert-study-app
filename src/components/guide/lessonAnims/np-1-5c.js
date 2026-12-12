@@ -17,8 +17,8 @@ import { KIT, registerAnims, backOut } from '@/components/guide/LessonAnims'
 import { Glyph, Appl } from '@/components/guide/lessonAnims/np-1-2'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import {
-  Optic, SwitchFace, switchFaceGeo, opticSeat, RowTable, AnnexMap, annexPoints, Plug, CableEnd, Scope, Section,
-  sectionGeo, CableRun, FiveQs,
+  Optic, SwitchFace, switchFaceGeo, opticSeat, RowTable, AnnexMap, annexPoints, Plug, CableEnd, Section,
+  CableRun, FiveQs,
 } from '@/components/guide/lessonAnims/np-1-5'
 
 const { Txt, Check, Arrow, Burst, XBadge, tint, clamp, mix, bump } = KIT
@@ -832,14 +832,14 @@ registerAnims({ 'dac-rack': DacRack })
 // plenum; the quote's desk run (floor 1) keeps its CM print until b5 changes the quote.
 function plenumGeo(P) {
   return P ? {
-    desk: [380, 612], deskLbl: [380, 572, 'middle'], run: [[300, 604], [300, 444], [60, 444]],
+    desk: [380, 612], deskLbl: [380, 572, 'middle'], run: [[356, 604], [300, 604], [300, 444], [60, 444]],
     card: [24, 24, 376, 126], cardLines: [52, 88, 124], cardX: 40, chip: [24, 30, 376, 32], chipAt: [506, 176, 'end'],
     tile: [[40, 500], [40, 524]], bandLbl: [[40, 184], [40, 424]],
-    demo: [[60, 196], [455, 196]], flame: [300, 196], pvc: [[300, 252], [300, 276]], code: [60, 112],
+    demo: [[60, 196], [455, 196]], flame: [257, 196], pvc: [[300, 252], [300, 276]], code: [60, 112],
     cmpTag: [300, 252], riserCable: [[485, 636], [485, 166]], cmrTag: [440, 532, 'end'], arrow: [455, 630, 410, 402],
     bad: [[290, 444], [410, 444]], badX: [430, 444], wall: [[250, 222], [250, 374]], cmTag: [300, 304],
     cmOk: [[60, 610], [200, 610]], cmOkTag: [130, 584],
-    pills: { plenum: [350, 444, 'middle'], riser: [460, 252, 'end'], wall: [300, 340, 'start'] },
+    pills: { plenum: [350, 444, 'middle'], riser: [460, 492, 'end'], wall: [300, 340, 'start'] },
     fiber: [[60, 414], [440, 414]], check: [470, 116],
   } : {
     desk: [120, 446], deskLbl: [152, 458, 'start'], run: [[100, 434], [100, 318], [460, 318]],
@@ -961,7 +961,7 @@ function PlenumAir({ A, P, scene }) {
         <CableRun P={P} pts={L.riserCable} print="CMR" p={cmrP} o={A.p('cmr', 0.2)} />
         <CableRun P={P} pts={L.bad} print="CMR" o={badO} bad={1} />
         <XBadge x={L.badX[0]} y={L.badX[1]} o={badO} />
-        <CableRun P={P} pts={L.wall} print="CM" o={A.p('cmwall', 0.4)} p={A.p('cmwall', 0.6)} />
+        <CableRun P={P} pts={L.wall} print="CM" o={A.p('cmwall', 0.4) * tagsOut} p={A.p('cmwall', 0.6)} />
         <CableRun P={P} pts={L.cmOk} o={A.p('ordinary', 0.4)} p={A.p('ordinary', 0.6)} />
       </Section>
 
@@ -978,7 +978,7 @@ function PlenumAir({ A, P, scene }) {
           <Txt x={L.pvc[0][0]} y={L.pvc[0][1]} s={19} w={800} anchor="start" o={A.p('pvc', 0.4) * (1 - A.p('#3', 0.4))}>PVC jacket</Txt>
           <Txt x={L.pvc[1][0]} y={L.pvc[1][1]} s={19} w={700} anchor="start" o={A.p('pvc', 0.4, 0.3) * (1 - A.p('#3', 0.4))} fill="var(--text-secondary)">non-plenum</Txt>
         </>
-        : <Tag x={L.pvc[0][0]} y={L.pvc[0][1]} text={V.pvc} o={A.p('pvc', 0.4) * (1 - A.p('#3', 0.4))} c={FAULT} />}
+        : <Tag x={L.pvc[0][0]} y={L.pvc[0][1]} text={V.pvc} o={A.p('pvc', 0.4) * (1 - A.p('#3', 0.4))} c="var(--text-secondary)" />}
       <g opacity={A.p('codes', 0.45) * (1 - A.p('#3', 0.4))}>
         <CodeBook x={L.code[0]} y={L.code[1]} />
         <Txt x={L.code[0] + 26} y={L.code[1] + 7} s={19} w={800} anchor="start">{typ(V.code, A.p('codes', 0.8))}</Txt>
@@ -1074,12 +1074,12 @@ function PlenumAir({ A, P, scene }) {
         )
         : (
           <g opacity={ladderO} data-obj="ratings ladder">
-            <Txt x={80} y={178} s={20} w={900} anchor="start">{typ(V.ladder, A.p('rule', 0.6))}</Txt>
-            <OneWay x={258} y={171} o={A.p('way', 0.4)} />
-            <Txt x={80} y={214} s={19} w={800} anchor="start" o={A.p('replace', 0.4)}>{typ(V.replace, A.p('replace', 0.6))}</Txt>
-            <Arrow x1={238} y1={246} x2={238} y2={196} p={A.p('reverse', 0.5)} w={3} />
-            <XBadge x={264} y={222} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.4)} />
-            <Txt x={80} y={246} s={19} w={900} anchor="start" o={A.p('costs', 0.4)}>{V.costs}</Txt>
+            <Txt x={78} y={172} s={20} w={900} anchor="start">{typ(V.ladder, A.p('rule', 0.6))}</Txt>
+            <OneWay x={100} y={199} o={A.p('way', 0.4)} />
+            <Txt x={132} y={206} s={19} w={800} anchor="start" o={A.p('replace', 0.4)}>{typ(V.replace, A.p('replace', 0.6))}</Txt>
+            <Arrow x1={232} y1={254} x2={232} y2={226} p={A.p('reverse', 0.5)} w={3} />
+            <XBadge x={256} y={240} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.4)} />
+            <Txt x={78} y={246} s={19} w={900} anchor="start" o={A.p('costs', 0.4)}>{V.costs}</Txt>
           </g>
         ))}
     </g>
