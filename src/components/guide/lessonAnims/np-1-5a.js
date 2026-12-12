@@ -551,7 +551,7 @@ function CatLadder({ A, P, scene }) {
     { text: v.headers[1], x: 270, glow: bump(A.since('tested'), 1.6), dim: A.p('megahertz', 0.5) },
     { text: v.headers[2], x: 450, outline: A.p('watch', 0.4) * (1 - A.p('mix', 0.5)) },
     { text: v.headers[3], x: 690, outline: Math.max(A.p('watch', 0.4) * (1 - A.p('mix', 0.5)), colO) },
-  ].map(h => ({ ...h, o: A.p('categories', 0.4) }))
+  ].map(h => ({ ...h, o: 0.35 + 0.65 * A.p('categories', 0.4) }))
   const lastY = yOf('cat8') + 34
   const outlines = []
   // ---- b5–b6: the link path
@@ -642,7 +642,7 @@ function CatLadder({ A, P, scene }) {
           {P
             ? <g>
               {(() => {
-                const ho = A.p('categories', 0.4)
+                const ho = 0.35 + 0.65 * A.p('categories', 0.4)
                 if (ho <= 0.001) return null
                 const hx = k => 32 + tw(v.headerPhone.slice(0, k), 19, 0.49)
                 const seg = (a, b) => [hx(a), hx(b) - hx(a)]
@@ -660,13 +660,17 @@ function CatLadder({ A, P, scene }) {
                 )
               })()}
               {order.filter(id => id !== 'cat7').map(id => {
-                const so = 0.6 * (1 - rowO(R[id])) * (['cat5e', 'cat6', 'cat6a'].includes(id) ? 1 - 0.75 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4)) : 1)
+                const so = 0.55 * (1 - rowO(R[id])) * (1 - 0.8 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
                 return so > 0.001 && <rect key={`slot${id}`} x={24} y={yOf(id) - 26} width={492} height={52} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
               })}
               {order.map(phoneRow)}
               {pNoteO > 0.001 && <Txt x={270} y={600} s={19} w={800} o={pNoteO} fill={pNote[1] === 'mix' ? WARN : 'var(--text-primary)'}>{typ(pNote[0], tp(A, pNote[1], pNote[0]))}</Txt>}
             </g>
             : <g>
+              {order.filter(id => id !== 'cat7').map(id => {
+                const so = 0.55 * (1 - rowO(R[id])) * (1 - 0.8 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
+                return so > 0.001 && <rect key={`slot${id}`} x={60} y={yOf(id) - 30} width={840} height={48} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
+              })}
               {colO > 0.001 && <rect x={672} y={104} width={124} height={lastY - 104} rx="10" fill={WARN} opacity={0.12 * colO} />}
               <RowTable P={false} x0={60} x1={900} headerY={92} headers={headers} cols={[{ x: 80, s: 24, w: 800 }, { x: 270 }, { x: 450 }, { x: 690 }]} rows={rows} subX={80} outlines={outlines} />
               {lettersGlow > 0.001 && ['cat5e', 'cat6a'].map(subGlow)}
