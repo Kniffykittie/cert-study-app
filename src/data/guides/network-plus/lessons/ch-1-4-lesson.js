@@ -610,7 +610,7 @@ const LESSON_1_4 = {
           { title: 'Destination unreachable', pic: 'noroute', noRoute: 'no route', host: 'can\'t deliver' },
         ],
         terminal: 'Request timed out.',
-        rules: { allow: 'allow TCP 443', deny: 'deny ICMP from the internet' },
+        rules: { allow: 'allow TCP 443', deny: 'deny ICMP from the internet', denyP: 'deny ICMP (protocol 1)' },
         chips: { tcp: 'TCP 443', icmp: 'protocol 1' },
         pill: 'A failed ping = ICMP didn\'t get through',
         nothing: 'nothing more',

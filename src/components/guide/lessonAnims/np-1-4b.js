@@ -804,9 +804,11 @@ function PingFail({ A, P, scene }) {
     }
     const ip = A.p('icmp3', 2.2, 0, easeInOut)
     if (ip > 0.001) {
-      const [x, y] = travel([D.lap, D.net, P ? stops(0) : [D.fw[0] - 92, D.fw[1]]], ip)
-      chips.push(<PChip key="icmp" x={x} y={y} text={V.chips.icmp} shape="icmp" w={P ? 116 : 116} h={30} />)
-      chips.push(<XBadge key="ix" x={x + (P ? -74 : 0)} y={y - (P ? 0 : 32)} s={0.65} o={A.p('block', 0.3)} tone="neutral" />)
+      // phone: the chip waits clear of the firewall icon, then merges into the one «deny ICMP (protocol 1)» pill on «block»
+      const [x, y] = travel([D.lap, D.net, P ? [D.fw[0], D.fw[1] + 52] : [D.fw[0] - 92, D.fw[1]]], ip)
+      const merge = P ? A.p('block', 0.4) : 0
+      chips.push(<PChip key="icmp" x={x} y={y} text={V.chips.icmp} shape="icmp" w={116} h={30} o={1 - merge} />)
+      if (!P) chips.push(<XBadge key="ix" x={x} y={y - 32} s={0.65} o={A.p('block', 0.3)} tone="neutral" />)
     }
   }
 
@@ -852,7 +854,8 @@ function PingFail({ A, P, scene }) {
         </g>
       )}
       {allowO > 0.001 && <Pill x={allowXY[0]} y={allowXY[1]} text={V.rules.allow} s={19} anchor={allowXY[2]} c="var(--text-primary)" o={allowO} />}
-      {denyO > 0.001 && <Pill x={denyXY[0]} y={denyXY[1]} text={V.rules.deny} s={19} anchor={denyXY[2]} c="var(--text-primary)" o={denyO} />}
+      {denyO > 0.001 && <Pill x={denyXY[0]} y={denyXY[1]} text={P ? V.rules.denyP : V.rules.deny} s={19} anchor={denyXY[2]} c="var(--text-primary)" o={denyO} />}
+      {P && denyO > 0.001 && <XBadge x={denyXY[0] + V.rules.denyP.length * 19 * 0.56 + 28 + 18} y={denyXY[1] - 3} s={0.65} o={denyO} tone="neutral" />}
       {gridO > 0.001 && (
         <g opacity={gridO} data-obj="address grid">
           {Array.from({ length: grid.cols * grid.rows }, (_, i) => {
