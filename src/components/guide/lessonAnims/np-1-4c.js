@@ -117,9 +117,9 @@ function ftGeo(P) {
       ring: [270, 300, 62],
       trk: { x0: 24, w: 110, gap: 17.3, y: 36 },
       q: { y: 622, x: 270 },
-      lad: { xs: [90, 450], headY: 140, lifeTo: 446 },
-      rows: { control: 192, chip: 218, active: 304, names: 384, passive: 426 },
-      lanes: [[152, 248], [258, 450]],
+      lad: { xs: [90, 450], headY: 140, lifeTo: 490 },
+      rows: { control: 192, chip: 218, active: 304, names: 398, passive: 456 },
+      lanes: [[152, 248], [258, 494]],
       fw: [152, 304], fwS: 0.55,
       cards: [[24, 200, 492, 118], [24, 330, 492, 118]],
       pill: [270, 530], door: [430, 527],
@@ -343,9 +343,10 @@ function FileMovers({ A, P, scene }) {
             )}
             {fwO > 0.001 && <g transform={`translate(${G.fw[0]} ${G.fw[1]}) scale(${G.fwS}) translate(${-G.fw[0]} ${-G.fw[1]})`} opacity={fwO}><Firewall x={G.fw[0]} y={G.fw[1]} /></g>}
             <XBadge x={G.fw[0] + (P ? 40 : 44)} y={R.active} s={0.72} o={blockO} tone="neutral" />
-            <CPill x={P ? 300 : G.fw[0] + 150} y={R.active + (P ? 32 : -24)} text={L.active.tag} s={19} o={replyO} />
+            {/* phone: "not a reply" sits under the ✕; "use a high port" rides the right end of the client → server arrow */}
+            <CPill x={P ? 165 : G.fw[0] + 150} y={R.active + (P ? 38 : -24)} text={L.active.tag} s={19} o={replyO} />
             <Txt x={P ? 104 : 52} y={R.names + (P ? -20 : 30)} s={19} w={800} anchor="start" o={passLbl}>{L.passive.label}</Txt>
-            <CPill x={P ? 380 : 500} y={R.names + (P ? -20 : -20)} text={L.passive.chip} s={19} o={A.p('names', 0.35, 0.5)} />
+            <CPill x={P ? 410 : 500} y={P ? R.passive - 24 : R.names - 20} anchor={P ? 'end' : 'middle'} text={L.passive.chip} s={19} o={A.p('names', 0.35, 0.5)} />
           </g>
         </g>
         {/* the two cousins */}
@@ -762,7 +763,7 @@ function WebMail({ A, P, scene }) {
   // ---- stage 1: web ----
   const Wg = P
     ? { br: [24, 232, 160, 176], bld: [320, 516, 220], tubeY: 360, beads: [204, 234, 264, 294], card: [120, 430, 220, 136], certChip: [26, 440], visitor: [90, 490], sign: [300, 176], getY: 308, legend: [24, 424, 492, 204] }
-    : { br: [60, 262, 190, 120], bld: [700, 900, 169], tubeY: 322, beads: [300, 405, 510, 615], card: [300, 358, 380, 134], certChip: [405, 382], visitor: [150, 434], sign: [640, 260], getY: 260 }
+    : { br: [60, 262, 200, 120], bld: [700, 900, 169], tubeY: 322, beads: [300, 405, 510, 615], card: [300, 358, 380, 134], certChip: [405, 382], visitor: [150, 434], sign: [640, 260], getY: 260 }
   const DG = doorGeo(P, { y_top: Wg.bld[2], x0: Wg.bld[0], x1: Wg.bld[1] })
   const d1 = DG.door(0), d2 = DG.door(1)
   const brR = Wg.br[0] + Wg.br[2]
@@ -802,6 +803,8 @@ function WebMail({ A, P, scene }) {
   const keysP = A.p('keys', 1.0, 0, easeInOut)
   const keysO = A.p('keys', 0.3) * (1 - A.p('ordinary', 0.4))
   const ordP = A.p('ordinary', 1.6, 0, easeInOut)
+  // phone: the tube is only as wide as the chip, so GET /book sits in its middle instead of sliding past the browser's edge
+  const ordX = P ? (brR + Wg.bld[0]) / 2 : mix(brR + 50, Wg.bld[0] - 50, ordP)
   const lockO = A.p('padlock', 0.4)
   // b2: the redirect
   const visO = A.p('visitor', 0.4)
@@ -814,7 +817,7 @@ function WebMail({ A, P, scene }) {
   // phone: the address bar sits inside the browser card and always shows the address (http://booking → 🔒 booking)
   const addr = P
     ? (A.on('types') ? (thenP > 0.9 ? 'booking' : typed(v.redirect.phoneTyped, typedP)) : (lockO > 0.5 ? 'booking' : v.redirect.phoneTyped))
-    : (A.on('types') ? typed(v.redirect.typed, typedP) : (A.on('padlock') ? 'booking…' : ''))
+    : (A.on('types') ? typed(v.redirect.typed, typedP) : (A.on('padlock') ? 'booking…' : typed(v.redirect.phoneTyped, A.p('http', 0.9))))
   const addrLock = A.on('types') ? (thenP > 0.9 ? 1 : 0) : lockO
   // phone: the numbered TLS legend card (rows on s1…s4; an earlier row steps back to 60% as the next arrives)
   const legO = P ? A.p('s1', 0.4) * (1 - A.p('https2', 0.5)) : 0
@@ -895,7 +898,8 @@ function WebMail({ A, P, scene }) {
           : (
             <g>
               {addrLock > 0.001 && <g opacity={addrLock} transform={`translate(${Wg.br[0] + 26} ${Wg.br[1] + 21}) scale(0.55)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
-              <Txt x={Wg.br[0] + (addrLock > 0.001 ? 42 : 22)} y={Wg.br[1] + 27} s={18} w={700} mono anchor="start">{addr.length > 12 ? addr.slice(0, 11) + '…' : addr}</Txt>
+              <Txt x={Wg.br[0] + Wg.br[2] / 2} y={Wg.br[1] - 14} s={19} w={800}>{v.browser}</Txt>
+              <Txt x={Wg.br[0] + (addrLock > 0.001 ? 42 : 20)} y={Wg.br[1] + 27} s={18} w={700} mono anchor="start">{addr}</Txt>
               <Burst x={Wg.br[0] + 26} y={Wg.br[1] + 21} s={A.since('worked')} r={20} reduced={A.reduced} />
             </g>
           )}
@@ -931,7 +935,7 @@ function WebMail({ A, P, scene }) {
             const so = slotO
             if (so <= 0.001) return null
             const lblO = P ? 0 : A.p(beadLblKeys[i], 0.35) // phone: the legend card names the steps
-            const under = ordP > 0 && ordP < 1 && Math.abs(mix(brR + 50, Wg.bld[0] - 50, ordP) - bx) < (P ? 70 : 80)
+            const under = ordP > 0 && ordP < 1 && Math.abs(ordX - bx) < (P ? 70 : 80)
             return (
               <g key={i} opacity={so}>
                 <circle cx={bx} cy={Wg.tubeY} r={P ? 13 : 16} fill={on > 0.5 ? 'var(--accent-blue)' : 'var(--background)'} stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray={on > 0.5 ? undefined : '4 3'} />
@@ -941,7 +945,7 @@ function WebMail({ A, P, scene }) {
             )
           })}
           {/* GET /book inside the tube */}
-          {ordP > 0.001 && ordP < 1 && <CPill x={mix(brR + 50, Wg.bld[0] - 50, ordP)} y={Wg.tubeY + 7} text={v.chips.getBook} mono s={19} o={clamp(ordP * 6) * clamp((1 - ordP) * 8)} />}
+          {ordP > 0.001 && ordP < 1 && <CPill x={ordX} y={Wg.tubeY + 7} text={v.chips.getBook} mono s={19} o={clamp(ordP * 6) * clamp((1 - ordP) * 8)} />}
         </g>
         {/* certificate card (shrinks to a chip on «Three») */}
         {!P && cardIn > 0.001 && (cardShrink < 1 ? (
@@ -1251,13 +1255,18 @@ function DoraLadder({ A, P, scene }) {
   // ---- DHCP ladder (b2–b4) ----
   const ladO = A.p('dhcp', 0.6) * (1 - A.p('keep', 0.5))
   const Lg = P
-    ? { xs: [90, 450], headY: 150, rows: { disc: 254, f1: 284, f2: 310, offer: 360, req: 420, ack: 480 }, lifeTo: 500, stay: [270, 118], mini: 380, gives: [[210, 262], [330, 262], [210, 304], [330, 304]], ans: 400, others: [[170, 124], [228, 124]], ghost: [440, 574], leased: [26, 540], dora: [26, 600], q: [400, 236] }
+    ? { xs: [90, 450], headY: 150, rows: { disc: 254, f1: 284, f2: 310, offer: 360, req: 420, ack: 480 }, lifeTo: 500, stay: [270, 118], mini: 380, gives: [[210, 262], [330, 262], [210, 304], [330, 304]], ans: 400, others: [[210, 446], [330, 446]], ghost: [440, 574], leased: [26, 540], dora: [26, 600], q: [400, 236] }
     : { xs: [210, 750], headY: 156, rows: { disc: 236, f1: 266, f2: 266, offer: 314, req: 366, ack: 418 }, lifeTo: 440, stay: [480, 150], mini: 290, gives: [[850, 226], [850, 262], [850, 298], [850, 334]], ans: 360, others: [[70, 230], [70, 300]], ghost: [890, 360], leased: [210, 476], dora: [480, 494], q: [590, 222] }
   const R = Lg.rows
   const stayO = A.p('stay', 0.4) * (1 - A.p('#3', 0.4))
   // «UDP, fixed ports, and a broadcast»: one chip per spoken word; they stay until the port tags take over
+  // they ride a faint first message (client → server), drawn on «everything», so they read as properties of DHCP's exchange
   const miniO = ['udp2', 'fixed', 'bcast2'].map(k => A.p(k, 0.3) * (1 - A.p('both2', 0.4)))
   const bcPulse = bump(A.since('bcast2'), 1.0)
+  const msgO = A.p('everything', 0.4) * (1 - A.p('both2', 0.4))
+  const msgP = A.p('everything', 0.9, 0, easeInOut)
+  const fixedHi = bump(A.since('fixed'), 1.4)
+  const bcRip = A.since('bcast2') >= 0 && A.since('bcast2') < 2.6 ? 1 - A.p('both2', 0.3) : 0
   const givesK = ['address', 'mask', 'gateway', 'dns2']
   const givesO = givesK.map(k => A.p(k, 0.35) * (1 - A.p('why2', 0.4)))
   // «why fix the client's door too?»: no address yet, no temporary port, so the answer goes to :68, which every client agreed on
@@ -1268,7 +1277,7 @@ function DoraLadder({ A, P, scene }) {
   const tagSrv = A.p('sixtyseven', 0.4), tagPc = A.p('sixtyeight', 0.4)
   const ansP = A.p('ans2', 0.6) * (1 - A.p('#3', 0.4))
   const pcGlow = A.p('examroom', 0.4) * (1 - A.p('discover', 0.4))
-  const othersO = A.p('broadcast', 0.4)
+  const othersO = A.p('broadcast', 0.4) * (P ? 1 - A.p('offer', 0.4) : 1) // phone: they sit in the ladder's empty band until the Offer row needs it
   const othersFlash = bump(A.since('every'), 1.0)
   const discP = A.p('discover', 0.8)
   const f1 = A.p('zeros', 0.4), f2 = A.p('fiftyfives', 0.4)
@@ -1396,7 +1405,15 @@ function DoraLadder({ A, P, scene }) {
             )
           })}
           <CPill x={Lg.stay[0]} y={Lg.stay[1]} text={dh.stay} c="var(--warning)" o={stayO} />
-          {dh.mini.map((m, i) => <CPill key={m} x={(P ? 270 : 480) + (i - 1) * (P ? 160 : 170)} y={Lg.mini} text={m} o={miniO[i]} sw={i === 2 ? 2 + 2 * bcPulse : 2} />)}
+          {msgO > 0.001 && (
+            <g opacity={msgO}>
+              <Ripple x={Lg.xs[0]} y={Lg.mini} rMax={P ? 60 : 70} t={t} reduced={A.reduced} o={bcRip} />
+              <Arrow x1={Lg.xs[0] + 8} y1={Lg.mini} x2={Lg.xs[1] - 8} y2={Lg.mini} p={msgP} dash="9 7" />
+              {[Lg.xs[0] + 24, Lg.xs[1] - 24].map(x => <DoorGlyph key={x} x={x} y={Lg.mini - 26} w={16} h={26} o={miniO[1]} lit={fixedHi} />)}
+            </g>
+          )}
+          {/* broadcast above the message, UDP riding it, fixed ports under it (beside the doors at both ends) */}
+          {dh.mini.map((m, i) => <CPill key={m} x={(Lg.xs[0] + Lg.xs[1]) / 2} y={Lg.mini + [7, 52, -38][i]} text={m} o={miniO[i]} sw={i === 2 ? 2 + 2 * bcPulse : 2} />)}
           {/* the client has no address and no temporary port yet */}
           {[dh.why.addr, dh.why.port].map((txt, i) => (
             <CPill key={txt} x={Lg.xs[0] + 14} y={(P ? 250 : 236) + i * (P ? 46 : 48)} text={txt} mono anchor="start" c="var(--text-secondary)" o={whyQ[i]} />
@@ -1600,6 +1617,8 @@ function NtpTime({ A, P, scene }) {
   const syncO = A.p('sync4', 0.5)
   const certFill = A.p('dates', 0.5, 0.5)
   const neqO = A.p('dates', 0.4, 1.2)
+  // b4 «sync»: the card's clock line retypes to "today" and its ≠ turns into a ✓
+  const fixP = A.p('sync4', 0.8, 0.3)
   const notValidO = A.p('valid', 0.4) * (1 - A.p('sync4', 0.4))
   const spottedO = A.p('spotted', 0.4), shareO = A.p('share', 0.4), tsO = A.p('troubleshooting', 0.35)
   const clockTxt = syncO > 0.5 ? 'today' : pz.clock
@@ -1708,8 +1727,9 @@ function NtpTime({ A, P, scene }) {
             {i === 2 && certFill > 0.001 && (
               <g opacity={certFill}>
                 <Txt x={x + 18} y={y + (P ? 76 : 80)} s={P ? 20 : 21} w={800} anchor="start">{pz.cert[0]}</Txt>
-                <Txt x={x + 18} y={y + (P ? 112 : 120)} s={P ? 20 : 21} w={800} anchor="start">{pz.cert[1].replace(' ≠', '')}</Txt>
-                <Txt x={x + w - 34} y={y + (P ? 100 : 106)} s={36} w={900} fill="var(--warning)" o={neqO}>≠</Txt>
+                <Txt x={x + 18} y={y + (P ? 112 : 120)} s={P ? 20 : 21} w={800} anchor="start">{fixP > 0.001 ? `${pz.fixed[0]}${typed(pz.fixed[1], fixP)}` : pz.cert[1].replace(' ≠', '')}</Txt>
+                <Txt x={x + w - 34} y={y + (P ? 100 : 106)} s={36} w={900} fill="var(--warning)" o={neqO * (1 - clamp(fixP * 4))}>≠</Txt>
+                <Check x={x + w - 34} y={y + (P ? 88 : 94)} s={0.75} o={clamp(fixP * 1.5 - 0.5)} />
               </g>
             )}
           </g>

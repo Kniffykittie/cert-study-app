@@ -135,7 +135,7 @@ function Tabs({ G, A, names }) {
 function World({ P, A, V, o }) {
   if (o <= 0.001) return null
   const W = P
-    ? { box: [30, 124, 480, 400], clinic: [230, 372], n: [[330, 290], [110, 254], [420, 476]], faint: [[180, 172], [420, 180], [470, 330], [80, 420], [300, 470], [160, 470]], tag: [300, 170] }
+    ? { box: [30, 124, 480, 400], clinic: [230, 372], n: [[330, 290], [110, 254], [420, 476]], faint: [[180, 172], [420, 180], [470, 330], [80, 420], [312, 486], [148, 486]], tag: [300, 170] }
     : { box: [40, 108, 880, 322], clinic: [330, 316], n: [[470, 236], [170, 226], [760, 346]], faint: [[620, 176], [860, 226], [250, 396], [560, 400], [110, 336], [700, 266]], tag: [800, 140] }
   const fs = 19
   const pinsO = A.p('places', 0.4)
@@ -145,17 +145,21 @@ function World({ P, A, V, o }) {
   const nextO = A.p('next', 0.6)
   const shortP = A.p('shortest', 1.0, 0, easeInOut)
   // pseudo-random city dots, the same on every frame
+  // the "Clinic" label sits on a background plate; city dots keep ≥ 30 units clear of it and of the house
+  const [hx, hy] = W.clinic
+  const plate = [hx - 37, hy + 22, hx + 37, hy + 48]
+  const away = ([x, y], [x0, y0, x1, y1], d) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) >= d
   const dots = Array.from({ length: 34 }, (_, i) => {
     const rx = ((i * 73) % 97) / 97, ry = ((i * 41 + 17) % 89) / 89
     return [W.box[0] + 30 + rx * (W.box[2] - 60), W.box[1] + 30 + ry * (W.box[3] - 60)]
-  })
+  }).filter(d => away(d, plate, 30) && away(d, [hx - 24, hy - 34, hx + 24, hy + 16], 14))
   const citiesO = A.p('cities', 0.8)
   const route = (to, p, glow, dash) => {
     if (p <= 0.001) return null
-    // from the clinic's outline to the pin's tip (its bottom edge), so no label sits on a path
-    const [cx, cy] = [W.clinic[0], W.clinic[1] - 8], [x2, y2] = to
+    // from the house's roof to the pin's tip; the (filled) house is drawn on top, so a path never reaches the label below it
+    const [cx, cy] = [hx, hy - 20], [x2, y2] = to
     const d = Math.hypot(x2 - cx, y2 - cy) || 1
-    const x1 = cx + (x2 - cx) / d * 34, y1 = cy + (y2 - cy) / d * 34
+    const x1 = cx + (x2 - cx) / d * 18, y1 = cy + (y2 - cy) / d * 18
     const ex = mix(x1, x2, p), ey = mix(y1, y2, p)
     return (
       <g>
@@ -181,9 +185,11 @@ function World({ P, A, V, o }) {
       {route(W.n[1], Math.max(shortP, nextO), nextO, nextO < 0.5)}
       {route(W.n[2], shortP, 0, true)}
       <g data-obj="clinic">
-        <rect x={W.clinic[0] - 20} y={W.clinic[1] - 18} width="40" height="34" rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-        <path d={`M ${W.clinic[0] - 24} ${W.clinic[1] - 16} L ${W.clinic[0]} ${W.clinic[1] - 34} L ${W.clinic[0] + 24} ${W.clinic[1] - 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
-        <Txt x={W.clinic[0]} y={W.clinic[1] + 40} s={fs} w={800}>Clinic</Txt>
+        <path d={`M ${hx - 24} ${hy - 16} L ${hx} ${hy - 34} L ${hx + 24} ${hy - 16} Z`} fill="var(--surface)" stroke="none" />
+        <rect x={hx - 20} y={hy - 18} width="40" height="34" rx="6" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+        <path d={`M ${hx - 24} ${hy - 16} L ${hx} ${hy - 34} L ${hx + 24} ${hy - 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x={plate[0]} y={plate[1]} width={plate[2] - plate[0]} height={plate[3] - plate[1]} rx="6" fill="var(--background)" />
+        <Txt x={hx} y={hy + 40} s={fs} w={800}>Clinic</Txt>
       </g>
       {W.n.map(([x, y], i) => {
         const po = pinsO * clamp(A.since('places') * 3 - i * 0.4)
@@ -327,98 +333,110 @@ function PicHotline({ A }) {
 const ANALOGY_PICS = [PicPage, PicAlarm, PicGroup, PicHotline]
 
 function Analogy({ A, P, V }) {
-  const tableO = A.p('picture', 0.5)
-  if (tableO <= 0.001) return null
-  // lay: 0 = the picture grid (desktop 2 × 2, phone rows with a picture), 1 = the compact rows of "Where it breaks"
-  const lay = A.p('breaks', 0.7, 0, easeInOut) * (1 - A.p('confuse', 0.7, 0, easeInOut))
-  const look = A.p('confuse', 0.5)
   const rows = V.analogy.rows
+  // the 2 × 2 picture grid (phone: four rows) stays put; for "where it breaks" only the multicast cell grows over the others
   const gridR = i => (P
     ? { x: 24, y: 120 + i * 128, w: 492, h: 118 }
     : { x: 60 + (i % 2) * 428, y: 108 + Math.floor(i / 2) * 208, w: 412, h: 184 })
-  const rowR = i => (P
-    ? { x: 24, y: 120 + i * 60, w: 492, h: 54 }
-    : { x: 80, y: [146, 196, 246, 442][i], w: 800, h: i === 2 ? 190 : 44 })
-  const rect = i => { const g = gridR(i), r = rowR(i); return { x: mix(g.x, r.x, lay), y: mix(g.y, r.y, lay), w: mix(g.w, r.w, lay), h: mix(g.h, r.h, lay) } }
-  const rowDim = i => (i === 2 ? 1 : i === 3 ? 1 - 0.65 * lay : 1 - 0.65 * Math.max(lay, look))
-  const tops2 = rowR(2).y
-  const pic = P ? { sx: 110, sy: 560, gx: 400, gy: 530 } : { sx: 300, sy: tops2 + 140, gx: 620, gy: tops2 + 128 }
-  const picO = A.p('breaks', 0.5) * (1 - A.p('confuse', 0.4))
-  const hdrY = mix(96, 130, lay)
+  const E = P ? { x: 24, y: 120, w: 492, h: 502 } : { x: 60, y: 108, w: 840, h: 392 }
+  // b8 opens on the four empty slots, so the frame is never empty while the narrator gets to «picture»
+  const slotO = A.p('#8', 0.4)
+  const tableO = A.p('picture', 0.5)
+  if (slotO <= 0.001 && tableO <= 0.001) return null
+  const ex = A.p('breaks', 0.7, 0, easeInOut) * (1 - A.p('confuse', 0.7, 0, easeInOut))
+  const look = A.p('confuse', 0.5, 0.4)
+  const rect = i => {
+    const g = gridR(i)
+    return i === 2 ? { x: mix(g.x, E.x, ex), y: mix(g.y, E.y, ex), w: mix(g.w, E.w, ex), h: mix(g.h, E.h, ex) } : g
+  }
+  const exDim = clamp(ex * 2)
+  const rowDim = i => (i === 2 ? 1 : i === 3 ? 1 - 0.8 * exDim : 1 - Math.max(0.8 * exDim, 0.65 * look))
+  const gridK = 1 - clamp(ex * 2.5)
+  const pic = P
+    ? { sx: 110, sy: 450, gx: 380, gy: 420, lx: 40, ly: 236, qx: 162, qy: 426, gr: 70, glx: 380, gly: 520, ga: 'middle' }
+    : { sx: 300, sy: 370, gx: 620, gy: 360, lx: 340, ly: 312, qx: 300, qy: 324, gr: 62, glx: 696, gly: 366, ga: 'start' }
+  const picO = A.p('breaks', 0.5, 0.45) * (1 - A.p('confuse', 0.4))
   return (
-    <g opacity={tableO}>
-      {!P && <rect x={64} y={98} width={832} height={404} rx="16" fill="none" stroke="var(--border)" strokeWidth="2" opacity={lay} />}
-      {!P && <Txt x={mix(60, 80, lay)} y={hdrY} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('hospital', 0.4)}>A vet hospital</Txt>}
-      <Hospital x={P ? 270 : 232} y={P ? 300 : 88} s={P ? 1.5 : 0.65} o={A.p('hospital', 0.4, 0, backOut) * (1 - A.p('breaks', 0.4)) * (P ? 1 - A.p('paging', 0.4) : 1)} />
+    <g>
       {rows.map((r, i) => {
-        const o = A.p(r.cue, 0.4)
+        const o = slotO * (1 - A.p(r.cue, 0.4))
         if (o <= 0.001) return null
-        const R = rect(i)
-        const lit = i >= 2 ? look : 0
-        const add = P && r.addP ? r.addP : r.add
-        const line2 = r.more
-          ? [[add, A.p(r.addCue, 0.4) * (1 - A.p(r.moreCue, 0.3))], [r.more, A.p(r.moreCue, 0.4)]]
-          : add ? [[add, A.p(r.addCue, 0.4)]] : []
-        const Pic = ANALOGY_PICS[i]
-        const picC = P ? [R.x + 98, R.y + 59, 0.72] : [R.x + R.w / 2, R.y + 128, 0.8]
-        return (
-          <g key={r.type} opacity={rowDim(i)}>
-            <g opacity={o}>
-              {lit > 0.001 && <rect x={R.x - 5} y={R.y - 5} width={R.w + 10} height={R.h + 10} rx="14" fill="var(--warning)" opacity={0.2 * lit} />}
-              <rect x={R.x} y={R.y} width={R.w} height={R.h} rx="12" fill="var(--surface)" stroke={lit > 0.5 ? 'var(--warning)' : 'var(--border)'} strokeWidth={lit > 0.5 ? 3 : 2} />
-              {/* the grid's text */}
-              {P
-                ? <>
-                  <Txt x={R.x + 196} y={R.y + 34} s={20} w={800} anchor="start" o={1 - lay}>{r.type}</Txt>
-                  <Txt x={R.x + 196} y={R.y + 62} s={19} w={600} anchor="start" o={1 - lay}>{r.pic}</Txt>
-                  {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 196} y={R.y + 90} s={19} w={700} anchor="start" o={lo * (1 - lay)}>{txt}</Txt>)}
-                  <Txt x={R.x + 16} y={R.y + 34} s={20} w={600} anchor="start" o={lay}><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
-                </>
-                : <>
-                  <Txt x={R.x + 20} y={R.y + 36} s={21} w={600} anchor="start" o={1 - lay}><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
-                  {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 20} y={R.y + 66} s={19} w={700} anchor="start" o={lo * (1 - lay)}>{txt}</Txt>)}
-                  <Txt x={R.x + 24} y={R.y + 29} s={22} w={800} anchor="start" o={lay}>{r.type}</Txt>
-                  <Txt x={R.x + 210} y={R.y + 29} s={21} w={600} anchor="start" o={lay}>{r.pic}</Txt>
-                </>}
-              {P && i >= 2 && <Pill x={R.x + R.w - 14} y={R.y + 34} text={V.analogy.lookAlike} s={19} c="var(--warning)" anchor="end" o={look * (1 - lay)} />}
-              {lay < 0.999 && (
-                <g opacity={1 - lay} transform={`translate(${picC[0]} ${picC[1]}) scale(${picC[2]})`}>
-                  <Pic A={A} id={`tt-alarm-${P ? 'p' : 'd'}`} />
-                </g>
-              )}
-            </g>
-          </g>
-        )
+        const g = gridR(i)
+        return <rect key={'slot' + i} x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 7" opacity={0.7 * o} />
       })}
-      {!P && <Pill x={480} y={304} text={V.analogy.lookAlike} s={19} c="var(--warning)" o={look * (1 - lay)} />}
-      {/* b9: "Where it breaks" */}
-      <Pill x={P ? 270 : 866} y={P ? 400 : tops2 + 29} text={V.analogy.breaks} s={P ? 19 : 20} c="var(--warning)" anchor={P ? 'middle' : 'end'} o={picO} />
-      {picO > 0.001 && (
-        <g opacity={picO}>
-          {/* the sender with the recipient list it picks (struck: not how multicast works) */}
-          <Person x={pic.sx} y={pic.sy} />
-          <Txt x={pic.sx} y={pic.sy + 42} s={19} w={800}>sender</Txt>
-          {(() => {
-            const lo = A.p('picks', 0.4), st = A.p('join9', 0.5)
-            const lx = pic.sx + (P ? -70 : 40), ly = P ? 430 : pic.sy - 58
+      {tableO > 0.001 && (
+        <g opacity={tableO}>
+          {!P && <Txt x={60} y={96} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('hospital', 0.4)}>A vet hospital</Txt>}
+          <Hospital x={P ? 270 : 232} y={P ? 300 : 88} s={P ? 1.5 : 0.65} o={A.p('hospital', 0.4, 0, backOut) * (P ? 1 - A.p('paging', 0.4) : 1)} />
+          {[0, 1, 3, 2].map(i => {
+            const r = rows[i]
+            const o = A.p(r.cue, 0.4)
+            if (o <= 0.001) return null
+            const R = rect(i)
+            const lit = i >= 2 ? look : 0
+            const add = P && r.addP ? r.addP : r.add
+            const line2 = r.more
+              ? [[add, A.p(r.addCue, 0.4) * (1 - A.p(r.moreCue, 0.3))], [r.more, A.p(r.moreCue, 0.4)]]
+              : add ? [[add, A.p(r.addCue, 0.4)]] : []
+            const Pic = ANALOGY_PICS[i]
+            const picC = P ? [R.x + 98, R.y + 59, 0.72] : [R.x + R.w / 2, R.y + 128, 0.8]
+            const k2 = i === 2 ? gridK : 1
             return (
-              <g opacity={lo}>
-                <rect x={lx} y={ly} width="160" height="56" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-                <Txt x={lx + 12} y={ly + 23} s={19} w={700} anchor="start">To: Ana, Ben,</Txt>
-                <Txt x={lx + 12} y={ly + 46} s={19} w={700} anchor="start">Cy (picked)</Txt>
-                {st > 0.001 && <line x1={lx + 6} y1={ly + 50} x2={lx + 6 + 148 * st} y2={ly + 6} stroke="var(--warning)" strokeWidth="3.5" strokeLinecap="round" />}
+              <g key={r.type} opacity={rowDim(i)}>
+                <g opacity={o}>
+                  {lit > 0.001 && <rect x={R.x - 5} y={R.y - 5} width={R.w + 10} height={R.h + 10} rx="14" fill="var(--warning)" opacity={0.2 * lit} />}
+                  <rect x={R.x} y={R.y} width={R.w} height={R.h} rx="12" fill="var(--surface)" stroke={lit > 0.5 ? 'var(--warning)' : i === 2 && ex > 0.05 ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={lit > 0.5 || (i === 2 && ex > 0.05) ? 3 : 2} />
+                  {P
+                    ? <>
+                      <Txt x={R.x + 196} y={R.y + 34} s={20} w={800} anchor="start" o={k2}>{r.type}</Txt>
+                      <Txt x={R.x + 196} y={R.y + 62} s={19} w={600} anchor="start" o={k2}>{r.pic}</Txt>
+                      {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 196} y={R.y + 90} s={19} w={700} anchor="start" o={lo * k2}>{txt}</Txt>)}
+                      {i === 2 && <Txt x={R.x + 16} y={R.y + 34} s={20} w={600} anchor="start" o={1 - k2}><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>}
+                    </>
+                    : <>
+                      <Txt x={R.x + 20} y={R.y + 36} s={21} w={600} anchor="start"><tspan fontWeight="800">{r.type}</tspan>{` · ${r.pic}`}</Txt>
+                      {line2.map(([txt, lo], k) => <Txt key={k} x={R.x + 20} y={R.y + 66} s={19} w={700} anchor="start" o={lo * k2}>{txt}</Txt>)}
+                    </>}
+                  {P && i >= 2 && <Pill x={R.x + R.w - 14} y={R.y + 34} text={V.analogy.lookAlike} s={19} c="var(--warning)" anchor="end" o={look * gridK} />}
+                  {k2 > 0.001 && (
+                    <g opacity={k2} transform={`translate(${picC[0]} ${picC[1]}) scale(${picC[2]})`}>
+                      <Pic A={A} id={`tt-alarm-${P ? 'p' : 'd'}`} />
+                    </g>
+                  )}
+                </g>
               </g>
             )
-          })()}
-          <Qmark x={pic.sx + (P ? 52 : 0)} y={pic.sy - (P ? 24 : 46)} s={0.8} o={A.p('know', 0.4)} />
-          {/* the group: members walk in on their own */}
-          <circle cx={pic.gx} cy={pic.gy} r={P ? 64 : 58} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
-          <Txt x={P ? pic.gx : pic.gx + 72} y={pic.gy + (P ? 92 : 6)} s={19} w={800} anchor={P ? 'middle' : 'start'}>the group</Txt>
-          {[[-26, -14], [24, -18], [0, 22]].map(([dx, dy], i) => {
-            const k = A.p('join9', 0.8, i * 0.3, easeInOut)
-            const fx = pic.gx + dx * 3.2 + (i === 2 ? 90 : 0), fy = pic.gy + dy * 3
-            return <Person key={i} x={mix(fx, pic.gx + dx, k)} y={mix(fy, pic.gy + dy, k)} o={A.p('join9', 0.3, i * 0.3)} />
           })}
+          {!P && <Pill x={480} y={304} text={V.analogy.lookAlike} s={19} c="var(--warning)" o={look * gridK} />}
+          {/* b9: "Where it breaks", inside the grown multicast cell */}
+          <Pill x={E.x + E.w - 16} y={E.y + 34} text={V.analogy.breaks} s={P ? 19 : 20} c="var(--warning)" anchor="end" o={picO} />
+          {picO > 0.001 && (
+            <g opacity={picO}>
+              {/* the sender with the recipient list it picks (struck: not how multicast works) */}
+              <Person x={pic.sx} y={pic.sy} />
+              <Txt x={pic.sx} y={pic.sy + 42} s={19} w={800}>sender</Txt>
+              {(() => {
+                const lo = A.p('picks', 0.4), st = A.p('join9', 0.5)
+                return (
+                  <g opacity={lo}>
+                    <rect x={pic.lx} y={pic.ly} width="160" height="56" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+                    <Txt x={pic.lx + 12} y={pic.ly + 23} s={19} w={700} anchor="start">To: Ana, Ben,</Txt>
+                    <Txt x={pic.lx + 12} y={pic.ly + 46} s={19} w={700} anchor="start">Cy (picked)</Txt>
+                    {st > 0.001 && <line x1={pic.lx + 6} y1={pic.ly + 50} x2={pic.lx + 6 + 148 * st} y2={pic.ly + 6} stroke="var(--warning)" strokeWidth="3.5" strokeLinecap="round" />}
+                  </g>
+                )
+              })()}
+              <Qmark x={pic.qx} y={pic.qy} s={0.8} o={A.p('know', 0.4)} />
+              {/* the group: members walk in on their own */}
+              <circle cx={pic.gx} cy={pic.gy} r={pic.gr} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeDasharray="7 6" />
+              <Txt x={pic.glx} y={pic.gly} s={19} w={800} anchor={pic.ga}>the group</Txt>
+              {[[-26, -14], [24, -18], [0, 22]].map(([dx, dy], i) => {
+                const k = A.p('join9', 0.8, i * 0.3, easeInOut)
+                const fx = pic.gx + dx * 3.2 + (i === 2 ? 90 : 0), fy = pic.gy + dy * 3
+                return <Person key={i} x={mix(fx, pic.gx + dx, k)} y={mix(fy, pic.gy + dy, k)} o={A.p('join9', 0.3, i * 0.3)} />
+              })}
+            </g>
+          )}
         </g>
       )}
     </g>
@@ -873,7 +891,8 @@ function SecurePairs({ A, P, scene }) {
     : { plain: [[220, 352], [76, 90]], sec: [[620, 352], [470, 90]], post: [290, 270], lock: [670, 270], arr: [360, 600, 270], exam: [[420, 440], [744, 88]], clip: [[560, 434], [860, 82]] }
   const hs = mix(P ? 24 : 26, P ? 20 : 21, m)
   const faint = A.p('pattern', 0.5)
-  const introO = 1 - m
+  // the pattern picture leaves quickly so no faint ghost of it lingers while the header slides up
+  const introO = 1 - A.p('line', 0.4)
   const [pl, se, ex, cb] = [at(...HD.plain), at(...HD.sec), at(...HD.exam), at(...HD.clip)]
   const hdr = (
     <g opacity={tableO}>
@@ -1004,7 +1023,9 @@ function SecurePairs({ A, P, scene }) {
                 return <rect x={L.cols[2] - 10} y={L.head - 24} width={L.x1 - L.cols[2] + 2} height={L.r2 - L.head + 34} rx="8" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" opacity={o} />
               })()}
               {rowCells(['Customers', 'TCP 443', 'anywhere'], L.r1, A.p('customers', 0.4), 'r1')}
-              <Txt x={L.cols[0] + 16} y={L.red} s={P ? 19 : 18} w={700} anchor="start" o={A.p('redirect', 0.4)}>{AL.redirect}</Txt>
+              {P
+                ? <Txt x={L.cols[1]} y={L.red} s={19} w={700} anchor="start" mono o={A.p('redirect', 0.4)}>TCP 80→443</Txt>
+                : <Txt x={L.cols[0] + 16} y={L.red} s={18} w={700} anchor="start" o={A.p('redirect', 0.4)}>{AL.redirect}</Txt>}
               {rowCells(['IT staff', 'TCP 22', 'clinic only'], L.r2, A.p('staff', 0.4), 'r2')}
               <Txt x={L.cols[0]} y={L.r3} s={19} w={700} anchor="start" mono o={A.p('dn5', 0.4) * (1 - A.p('everyone', 0.3))}>{AL.deny}</Txt>
               {rowCells(P ? ['Everyone else', 'nothing', '(implicit deny)'] : ['Everyone else', 'nothing'], L.r3, A.p('everyone', 0.4), 'r3')}
@@ -1022,7 +1043,11 @@ function SecurePairs({ A, P, scene }) {
           {cardO2 > 0.001 && (
             <g opacity={cardO2}>
               <rect x={card.x0} y={card.y0} width={card.x1 - card.x0} height={card.y1 - card.y0} rx="12" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
-              <Txt x={card.x0 + 14} y={card.h} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('rules', 0.4)}>{LB.acl.header}</Txt>
+              <Txt x={card.x0 + 14} y={card.h} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('rules', 0.4) * (1 - A.p('stops', 0.3))}>{LB.acl.header}</Txt>
+              {/* b7 «stops»: the verdict sits on the access list, the login itself only gets the ✕ */}
+              <Txt x={card.x0 + 14} y={card.h} s={19} w={800} anchor="start" o={A.p('stops', 0.4, 0.3)}>still stops it</Txt>
+              <Check x={card.x0 + 186} y={card.h - 7} o={A.p('stops', 0.4, 0.4)} />
+              <Burst x={card.x0 + 186} y={card.h - 7} s={A.since('stops') - 0.4} r={16} reduced={R} />
               <Txt x={card.x0 + 14} y={card.n} s={19} w={800} anchor="start" mono>{LB.acl.name}</Txt>
               {(() => { const o = A.p('web', 0.4); return o > 0.001 && <rect x={card.x0 + 9} y={card.l - 18} width={P ? 80 : 8 * 19 * CW + 10} height="25" rx="6" fill="var(--warning)" opacity={0.3 * o} /> })()}
               <Txt x={card.x0 + 14} y={card.l} s={19} w={700} anchor="start" mono={!P}>{LB.acl.lines}</Txt>
@@ -1033,7 +1058,6 @@ function SecurePairs({ A, P, scene }) {
           {P && <Pill x={l1At[0]} y={l1At[1]} text={LB.layer1} s={19} c="var(--text-primary)" anchor="start" o={A.p('switch', 0.4, 0.5)} />}
           {prO > 0.001 && <Pill x={prPos[0]} y={prPos[1] + 7} text="FTP login" s={19} c="var(--text-primary)" o={prO} />}
           <XBadge x={xAt[0]} y={xAt[1]} tone="neutral" o={stopO} />
-          <Check x={P ? xAt[0] + 40 : prPos[0]} y={P ? xAt[1] : xAt[1] + 44} o={A.p('stops', 0.4, 0.5)} />
         </g>
       )}
     </g>
@@ -1140,8 +1164,9 @@ function PortMemory({ A, P, scene }) {
             const lines = e.name.includes(' ') ? e.name.split(' ') : [e.name]
             const glow = (e.num === '5060' || e.num === '5061' ? sipGlow * until(A, 6) : 0) + tileHi(e.num)
             return (
-              <g key={e.num} opacity={1 - 0.5 * cardO * (1 - clamp(tileHi(e.num) + tileDone(e.num)))}>
-                {tileDone(e.num) > 0.001 && <rect x={s.x - s.w / 2 - 3} y={s.y - 3} width={s.w + 6} height="110" rx="11" fill="none" stroke="var(--warning)" strokeWidth="2" opacity={0.7 * tileDone(e.num)} />}
+              <g key={e.num} opacity={1 - 0.5 * cardO * (1 - clamp(tileHi(e.num) + 0.5 * tileDone(e.num)))}>
+                {/* only the spoken pair is full yellow; pairs already spoken step back to a 35% outline */}
+                {(tileHi(e.num) > 0.001 || tileDone(e.num) > 0.001) && <rect x={s.x - s.w / 2 - 3} y={s.y - 3} width={s.w + 6} height="110" rx="11" fill="none" stroke="var(--warning)" strokeWidth={2 + tileHi(e.num)} opacity={Math.max(tileHi(e.num), 0.35 * tileDone(e.num))} />}
                 {glow > 0.001 && <rect x={s.x - s.w / 2 - 4} y={s.y - 4} width={s.w + 8} height="112" rx="12" fill="var(--warning)" opacity={0.28 * glow} />}
                 <rect x={s.x - s.w / 2} y={s.y} width={s.w} height="104" rx="10" fill={no > 0.5 ? 'var(--surface)' : 'none'} stroke={pulse > 0.01 ? 'var(--text-primary)' : 'var(--border)'} strokeWidth={1.5 + 1.5 * pulse} strokeDasharray={no > 0.5 ? undefined : '5 5'} />
                 <Mono x={s.x} y={s.ny} s={20} w={800} anchor="middle" o={no}>{e.num}</Mono>

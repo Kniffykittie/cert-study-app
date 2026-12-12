@@ -307,7 +307,7 @@ const LESSON_1_4 = {
         },
         tag11: 'from chapter 1.1',
         letter: 'apartment #?',
-        mixup: 'mix-up',
+        mixup: 'often mixed up',
         // the three word cards (titles on «service→w1» etc.; lines on b1's cues); phone card 2 is two lines
         cards: [
           { title: 'Service', lines: ['the job', '… serving web pages'] },
@@ -853,6 +853,8 @@ const LESSON_1_4 = {
         // the booking server as a two-door DoorBuilding (phone y_top 200)
         building: { name: 'Booking server', yTop: 200, doors: [{ id: 'http', port: 80, tr: 'TCP', name: 'HTTP' }, { id: 'https', port: 443, tr: 'TCP', name: 'HTTPS' }] },
         chips: { get: 'GET /', getBook: 'GET /book' },
+        // desktop: the label above the browser card (its bar types http://booking on «HTTP»)
+        browser: 'FrontDesk browser',
         // the TLS tube's four numbered beads (cues s1…s4)
         beads: ['connect', 'certificate', 'keys', 'HTTP inside'],
         // phone: numbered legend card for the four steps (rows on s1…s4); row 2's checks on matches / authority / expired
@@ -1000,6 +1002,8 @@ const LESSON_1_4 = {
           chips: ['HTTP page ✓', 'other PCs ✓', 'DNS ✓'],
           clock: 'Jan 2001',
           cert: ['Certificate valid from 2025', 'Laptop clock: Jan 2001 ≠'],
+          // b4 «sync»: the clock line retypes to this
+          fixed: ['Laptop clock: ', 'today'],
           notValid: 'not yet valid',
           spotted: 'HTTPS fails · HTTP works',
           share: 'what do they share?',
@@ -1053,6 +1057,7 @@ const LESSON_1_4 = {
         summaries: ['443 · HTTPS · allowed', '3389 · RDP probe · blocked (good)', '445 · SMB probe · blocked (good)', '53 · DNS to 1.1.1.1 · allowed', '23 · Telnet out · blocked'],
         rule: 'Allow TCP to … port 443',
         fixedTag: 'fixed ✓ · the 9:05 ticket',
+        band0: '443 = HTTPS to the booking server',
         tray: { title: 'learned today', ports: ['20', '21', '22', '23', '25', '53', '67', '68', '69', '80', '123', '443', '445', '587', '3389'] },
       },
       beats: [

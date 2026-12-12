@@ -1027,7 +1027,7 @@ function RemoteDoors({ A, P, scene }) {
   const closetO = closetP * stage
   // b7 geometry: the closet widens to hold R1 (left) and Records (right, where it already stands)
   const C7 = P
-    ? { closet: [28, 250, 484, 284], lbl: [500, 524, 'end'], r1: [44, 270], link: [[80, 576], [80, 290 + 166]], cloud: [270, 184], wallY: 228, wall: [28, 512],
+    ? { closet: [28, 250, 484, 284], lbl: [500, 524, 'end'], r1: [44, 270], link: [[80, 576], [80, 290 + 166]], cloud: [270, 182], wallY: 237, wall: [28, 512],
         probes: { n22: 168, n23: 92, n3389: 430 }, home: [440, 588], fence: [408, 438] }
     : { closet: [444, 180, 476, 300], lbl: [908, 470, 'end'], r1: [458, 670], link: [[150, 300], [458, 300]], cloud: [690, 80], wallY: 149, wall: [444, 920],
         probes: { n22: 580, n23: 500, n3389: 830 }, home: [300, 440], fence: [800, 356] }
@@ -1206,7 +1206,8 @@ function RemoteDoors({ A, P, scene }) {
   const guessO = b === 5 && A.on('guess') ? 1 - A.p('never', 0.3) : 0
   const guesses = guessO > 0.001 && [0, 1, 2].map(k => {
     const s = A.reduced ? 0.3 : ((A.since('guess') * 1.1 + k / 3) % 1)
-    const [x, y] = [DG.x0 - 34 - Math.sin(s * Math.PI) * 34, d1.cy - 34 + k * 34]
+    // guesses stay off Dana's PC link (which enters the door at d1.cy) and off the scanners' dot path
+    const [x, y] = P ? [DG.x0 - 72 - Math.sin(s * Math.PI) * 30, d1.cy + [-32, 32, 64][k]] : [DG.x0 - 56 - Math.sin(s * Math.PI) * 34, d1.cy + 30 + k * 32]
     return <PChip key={k} x={x} y={y} w={56} h={24} text="***" mono fs={19} o={guessO * (1 - s * 0.6)} />
   })
   const stopXY = along(scanPath, stopAt * 0.92)
@@ -1344,7 +1345,8 @@ function RemoteDoors({ A, P, scene }) {
               <Device type="pc" x={C7.home[0]} y={C7.home[1]} s={0.7} />
               <Txt x={C7.home[0]} y={C7.home[1] + 44} s={19} w={800}>{V.home}</Txt>
               {rdp7P > 0.001 && rdp7P < 1 && <PChip x={rdp7XY[0]} y={rdp7XY[1]} text="RDP" shape="tcp" w={58} h={22} />}
-              <Check x={DG.x0 - (P ? 22 : 26)} y={d1.cy - (P ? 30 : 32)} s={0.75} o={A.p('vpn7', 0.3, 1.5)} />
+              {/* RDP over the VPN arrives: ✓ inside Records' fenced 3389 row, beside "RDP" (clear of R1 and the borders) */}
+              <Check x={DG.x0 + (P ? 112 : 122)} y={d1.cy + 13} s={0.65} o={A.p('vpn7', 0.3, 1.5)} />
             </g>
           )}
           {/* the Internet, the edge wall, and three probes that bounce off it */}

@@ -482,8 +482,19 @@ function PortDoors({ A, P, scene }) {
       {chip('letter', v.letter, false, 'var(--warning)')}
       {chip('asks', v.chips.get, false, 'var(--accent-blue)')}
       {chip('answers', v.chips.ok, true, 'var(--success)')}
-      {/* mix-up tag */}
-      <Pill x={P ? 270 : 300} y={P ? 262 : 266} text={v.mixup} s={19} c="var(--warning)" o={io(A, 'untangle', 'sentence')} />
+      {/* "often mixed up": the frame the three word cards fill, its title tab on the frame's edge */}
+      {(() => {
+        const o = io(A, 'untangle', 'sentence')
+        if (o <= 0.001) return null
+        const F = P ? { x: 14, y: 30, w: 512, h: 218 } : { x: 28, y: 268, w: 524, h: 202 }
+        const tabY = P ? F.y + F.h + 3 : F.y + 3
+        return (
+          <g opacity={o} data-obj="word frame">
+            <rect x={F.x} y={F.y} width={F.w} height={F.h} rx="14" fill="none" stroke="var(--warning)" strokeWidth="2" strokeDasharray="8 6" opacity="0.8" />
+            <Pill x={F.x + F.w - 16} y={tabY} text={v.mixup} s={19} anchor="end" c="var(--warning)" />
+          </g>
+        )
+      })()}
       {/* the three word cards */}
       {cardsO > 0.001 && cards.map((c, i) => {
         const o = A.p(cardCue[i], 0.4) * cardsO
@@ -944,7 +955,10 @@ function LogFinal({ A, P, scene }) {
   const active = b >= 1 && b <= 4 ? b : b === 0 ? 0 : -1
   const lcue = ['finish', 'l1', 'l2', 'l3', 'l4']
   // beat-local helpers: decode pieces of entry k show while k is active
-  const actO = k => (k === 0 ? (b === 0 ? 1 : b > 0 ? 1 - A.p('#1', 0.3) : 0) : b === k ? A.p(lcue[k], 0.35) : 0)
+  // the decode band is never empty: the previous line's words dim on the new line's cue and leave only as the new
+  // line's first band word arrives (desktop: its first bracket label; phone: its band row)
+  const firstD = ['read', 'stranger', 'fortyfive', 'temporary', 'examroom', 'look']
+  const actO = k => (b === k ? (k === 0 ? 1 : A.p(lcue[k], 0.35)) : b === k + 1 ? (1 - 0.6 * A.p(lcue[b] || 'look', 0.35)) * (1 - A.p(firstD[b], 0.2)) : 0)
   const verdict = [
     { text: 'allowed', tone: 'ok', cue: 'finish' },
     { text: E[1].verdict, tone: 'blocked', cue: 'denied' },
@@ -970,8 +984,8 @@ function LogFinal({ A, P, scene }) {
     const br = []
     const lab = []
     const add = (k, sub, text, cue, row = 0, extra) => {
-      const o = A.p(cue, 0.35) * actO(k)
-      br.push({ entry: k, sub, o, p: A.p(cue, 0.4) })
+      const o = A.p(cue, 0.35, 0.15) * actO(k)
+      br.push({ entry: k, sub, o, p: A.p(cue, 0.4, 0.15) })
       const r = spanX(k, { sub })
       if (r && text) lab.push({ x: (r.x0 + r.x1) / 2, row, text, o, extra })
     }
@@ -1016,22 +1030,26 @@ function LogFinal({ A, P, scene }) {
           return (
             <g key={k} opacity={slotO}>
               {pul > 0.001 && <rect x={slotX - 6} y={by - 30} width={210} height={40} rx="10" fill="var(--warning)" opacity={0.28 * pul} />}
-              <rect x={slotX} y={by - 26} width={198} height={34} rx="8" fill="none" stroke="var(--border)" strokeWidth="1.5" strokeDasharray={vo > 0.5 ? undefined : '6 5'} />
+              <rect x={slotX} y={by - 26} width={203} height={34} rx="8" fill="none" stroke="var(--border)" strokeWidth="1.5" strokeDasharray={vo > 0.5 ? undefined : '6 5'} />
               {verdict[k].tone === 'ok'
-                ? <Check x={slotX + 20} y={by - 9} s={0.62} o={vo} />
-                : <XBadge x={slotX + 20} y={by - 9} s={0.62} o={vo} tone="neutral" />}
-              <Txt x={slotX + 40} y={by - 2} s={19} w={800} anchor="start" o={vo}>{verdict[k].text}</Txt>
+                ? <Check x={slotX + 17} y={by - 9} s={0.62} o={vo} />
+                : <XBadge x={slotX + 17} y={by - 9} s={0.62} o={vo} tone="neutral" />}
+              <Txt x={slotX + 33} y={by - 2} s={19} w={800} anchor="start" o={vo}>{verdict[k].text}</Txt>
             </g>
           )
         })}
+        {/* «Good.» on line two's verdict, clear of its text */}
+        <Check x={slotX + 192} y={Lg.base(2) - 9} s={0.55} o={b === 2 ? A.p('good', 0.3, 0.3) : b > 2 ? 1 : 0} />
         {/* the decode band */}
-        <g opacity={bandClear}>
+        <g opacity={bandClear * A.p('read', 0.4)}>
           <rect x={40} y={416} width={880} height={100} rx="10" fill="none" stroke="var(--border)" strokeWidth="1.5" opacity={0.8} />
           {lab.map((l, i) => l.o > 0.001 && <Txt key={i} x={l.x} y={bandY[l.row]} s={BS} w={800} o={l.o}>{l.text}</Txt>)}
+          {/* entry 0 (the fixed booking line), until line one's first label */}
+          <Txt x={60} y={bandY[0]} s={BS} w={800} anchor="start" o={A.p('read', 0.4) * actO(0)}>{v.band0}</Txt>
           {/* entry 1: someone knocking */}
           <Icon kind="knock" x={iconAt(1, 102)} y={bandY[1] - 8} s={1.2} o={A.p('knocking', 0.4) * actO(1)} />
           {/* entry 2: padlock or folder? */}
-          {b === 2 && (() => {
+          {(b === 2 || b === 3) && (() => {
             const pq = A.p('padlock', 0.35), fw = A.p('fold2', 0.4)
             const x = iconAt(2, 94)
             return (
@@ -1040,7 +1058,6 @@ function LogFinal({ A, P, scene }) {
                 <Txt x={x + 36} y={bandY[1]} s={22} w={800} o={pq * (1 - fw)}>or</Txt>
                 <Icon kind="folder" x={x + 72 - 72 * fw} y={bandY[1] - 9} s={1.2} o={pq} />
                 <Icon kind="worm" x={x + 48} y={bandY[1] - 9} s={1.2} o={A.p('wannacry', 0.4)} />
-                <Check x={slotX + 186} y={Lg.base(2) - 9} s={0.55} o={A.p('good', 0.3, 0.3)} />
               </g>
             )
           })()}
@@ -1089,10 +1106,38 @@ function LogFinal({ A, P, scene }) {
   }
   const br = (labels[show] || []).map(([line, sub, label, cue]) => ({ entry: 0, line, sub, label, o: A.p(cue, 0.35), p: A.p(cue, 0.4) }))
   const bandRows = { 1: [E[1].brackets.port, 'thirtythree', 'knock', 'knocking'], 2: [A.on('fold2') ? E[2].brackets.win : E[2].brackets.port, 'fortyfive', 'worm', 'wannacry'], 3: [E[3].brackets.port, 'fiftythree', null, null], 4: [E[4].brackets.port, 'twentythree', 'postcard', 'plaintext'] }
-  const band = bandRows[show]
   const sumY = k => 284 + k * 42
   const compact = k => `${E[k].action} ${E[k].proto} → :${E[k].dst.split(':')[1]}`
-  const bandO = (b === 5 ? 1 - A.p('look', 0.4) : 1) * swap
+  const bandO = b === 5 ? 1 - A.p('look', 0.4) : 1
+  // one entry's band content; the previous entry's stays (dimmed on the new line's cue) until the new band row arrives
+  const bandFor = (k, f) => {
+    if (f <= 0.001) return null
+    const band = bandRows[k]
+    return (
+      <g key={k} opacity={f}>
+        {k === 0 && <Txt x={40} y={190} s={19} w={800} anchor="start" o={A.p('read', 0.4)}>HTTPS to the booking server</Txt>}
+        {band && (
+          <g>
+            <Txt x={40} y={190} s={19} w={800} anchor="start" o={A.p(band[1], 0.35, 0.15)}>{band[0]}</Txt>
+            {band[2] && <Icon kind={band[2]} x={470} y={183} o={A.p(band[3], 0.4)} />}
+            {k === 2 && <Icon kind="lock" x={300} y={182} o={A.p('padlock', 0.35) * (1 - A.p('fold2', 0.4))} />}
+            {k === 2 && <Icon kind="folder" x={mix(352, 300, A.p('fold2', 0.4))} y={182} o={A.p('padlock', 0.35) * (1 - A.p('wannacry', 0.3))} />}
+            {k === 4 && <Pill x={500} y={234} text={E[4].chip} s={19} anchor="end" c="var(--text-primary)" o={A.p('ssh', 0.4)} />}
+          </g>
+        )}
+        {k > 0 && (
+          <g opacity={vO(k)}>
+            {verdict[k].tone === 'ok' ? <Check x={52} y={227} s={0.62} /> : <XBadge x={52} y={227} s={0.62} tone="neutral" />}
+            <Txt x={74} y={234} s={19} w={800} anchor="start">{verdict[k].text}</Txt>
+          </g>
+        )}
+        {k === 0 && <g opacity={vO(0)}><Check x={52} y={227} s={0.62} /><Txt x={74} y={234} s={19} w={800} anchor="start">allowed</Txt></g>}
+        {k === 0 && <Pill x={500} y={234} text={v.fixedTag} s={19} anchor="end" c="var(--success)" o={A.p('finish', 0.4, 0.4)} />}
+      </g>
+    )
+  }
+  const bandIn = show > 0 && b === show ? A.p(bandRows[show][1], 0.2) : 1
+  const prevBand = b === show && show > 0 ? (1 - 0.6 * A.p(lcue[show], 0.35)) * (1 - bandIn) : 0
   const trayO = A.p('name', 0.3)
   const ports = v.tray.ports
   const chipPos = i => { const row = i < 8 ? 0 : 1, j = row ? i - 8 : i; return { x: 30 + j * 61, y: row ? 618 : 572, w: 54 } }
@@ -1106,24 +1151,8 @@ function LogFinal({ A, P, scene }) {
       {/* the decode band */}
       <g opacity={bandO}>
         <rect x={24} y={150} width={492} height={104} rx="10" fill="none" stroke="var(--border)" strokeWidth="1.5" />
-        {show === 0 && <Txt x={40} y={190} s={19} w={800} anchor="start" o={A.p('read', 0.4)}>HTTPS to the booking server</Txt>}
-        {band && (
-          <g>
-            <Txt x={40} y={190} s={19} w={800} anchor="start" o={A.p(band[1], 0.35)}>{band[0]}</Txt>
-            {band[2] && <Icon kind={band[2]} x={470} y={183} o={A.p(band[3], 0.4)} />}
-            {show === 2 && <Icon kind="lock" x={300} y={182} o={A.p('padlock', 0.35) * (1 - A.p('fold2', 0.4))} />}
-            {show === 2 && <Icon kind="folder" x={mix(352, 300, A.p('fold2', 0.4))} y={182} o={A.p('padlock', 0.35) * (1 - A.p('wannacry', 0.3))} />}
-            {show === 4 && <Pill x={500} y={234} text={E[4].chip} s={19} anchor="end" c="var(--text-primary)" o={A.p('ssh', 0.4)} />}
-          </g>
-        )}
-        {show > 0 && (
-          <g opacity={vO(show)}>
-            {verdict[show].tone === 'ok' ? <Check x={52} y={227} s={0.62} /> : <XBadge x={52} y={227} s={0.62} tone="neutral" />}
-            <Txt x={74} y={234} s={19} w={800} anchor="start">{verdict[show].text}</Txt>
-          </g>
-        )}
-        {show === 0 && <g opacity={vO(0)}><Check x={52} y={227} s={0.62} /><Txt x={74} y={234} s={19} w={800} anchor="start">allowed</Txt></g>}
-        {show === 0 && <Pill x={500} y={234} text={v.fixedTag} s={19} anchor="end" c="var(--success)" o={A.p('finish', 0.4, 0.4)} />}
+        {prevBand > 0.001 && bandFor(show - 1, prevBand)}
+        {bandFor(show, 1)}
       </g>
       {b === 5 && <Pill x={40} y={200} text={v.rule} s={19} anchor="start" c="var(--success)" o={A.p('rule', 0.4)} />}
       {/* the summary list */}

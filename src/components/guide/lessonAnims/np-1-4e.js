@@ -161,7 +161,7 @@ const VOICE = {
     rest: { box: [230, 176, 500, 244], host0: 330, host1: 500, hy: 300, table: [612, 330], plate: [612, 318], mealPill: [612, 256], hostPill: 370 },
     rule: { x: 210, y: 110, w: 350 },
     sipOk: [190, 404], aware: [318, 374], highPill: [480, 416], xRtp: [440, 258],
-    watch: [706, 160], watchText: [730, 167], qLabel: [690, 214], q: { x: 690, y: 232, w: 220, h: 44 },
+    watch: [706, 160], watchText: [730, 167], qLabel: [720, 214], q: { x: 720, y: 232, w: 196, h: 44 },
   },
   P: {
     tk: { x: 330, y: 24, w: 186 },
@@ -171,7 +171,7 @@ const VOICE = {
     call: [126, 414, 106], callIcon: [270, 106],
     life: [170, 470],
     lane: [
-      { x: 32, w: 476, y: 180, h: 128, hdr: 206, slot: [420, 186, 76, 32], chips: [[150, 248], [390, 248], [150, 286], [390, 286]], cw: 210, whom: [228, 206], lock: [496, 188] },
+      { x: 32, w: 476, y: 180, h: 128, hdr: 206, slot: [404, 186, 76, 32], chips: [[150, 248], [390, 248], [150, 286], [390, 286]], cw: 210, whom: [220, 206], lock: [494, 202] },
       { x: 32, w: 476, y: 318, h: 146, hdr: 344, slot: [420, 324, 76, 32], udp: [184, 344], high: [48, 386], track: 436, wave: [62, 436], s0: 92, s1: 492 },
     ],
     srtp: [60, 494],
@@ -394,16 +394,17 @@ function SipRtp({ A, P, scene }) {
   // ----- b4–b5: the EdgeStrip with the phone provider, Dana's firewall and the clinic's phones -----
   const strip = () => {
     if (edgeO <= 0.001) return null
-    const pts = P ? { net: [100, 262], fw: [100, 400], ph: [100, 602] } : { net: [555, 300], fw: [330, 300], ph: [96, 300] }
+    const pts = P ? { net: [100, 262], fw: [100, 400], ph: [100, 602] } : { net: [660, 300], fw: [330, 300], ph: [96, 300] }
     const slots = P
       ? { links: [[[100, 318], [100, 346]], [[100, 424], [100, 474]]] }
-      : { links: [[[248, 300], [296, 300]], [[364, 300], [488, 300]]] }
+      : { links: [[[248, 300], [296, 300]], [[364, 300], [593, 300]]], net: [660, 300], netLabel: [660, 360] }
     // SIP: one message crosses the firewall and reaches the phones
     const sipP = A.p('ring', 1.8, 0, easeInOut)
     const sipPos = along([pts.net, pts.fw, pts.ph], sipP)
     const sipO = A.p('ring', 0.3) * (1 - A.p('ring', 0.4, 1.9))
     // RTP: chips that stop at the firewall, then (after the fix) flow through
-    const rtpStop = P ? [[70, 344], [134, 344]] : [[408, 300], [472, 300], [536, 300]]
+    // desktop: the queue starts ~16 units right of the firewall and ends ~20 short of the cloud
+    const rtpStop = P ? [[70, 344], [134, 344]] : [[412, 300], [479, 300], [546, 300]]
     const rtpIn = A.p('silence', 1.0, 0, easeInOut)
     const flowO = A.p('call', 0.4)
     const blockedO = A.p('silence', 0.3) * (1 - flowO)
@@ -413,7 +414,7 @@ function SipRtp({ A, P, scene }) {
     // (desktop: under it; phone: right of it), then along the clinic's inner link to the phones
     const lane = P
       ? [[100, 318], [100, 326], [160, 352], [160, 598], [126, 602]]
-      : [[472, 300], [446, 350], [292, 350], [264, 300], [126, 300]]
+      : [[580, 300], [480, 300], [446, 350], [292, 350], [264, 300], [126, 300]]
     const laneP = A.p('call', 1.0, 0, easeInOut)
     const laneD = partialPts(lane, laneP).map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' ')
     const dashOff = A.reduced ? 0 : -((A.b === 4 ? A.since('call') : t + 4) * 34)
@@ -822,6 +823,7 @@ function GreWrap({ A, P, scene }) {
         <LockBadge x={lockAt[0]} y={lockAt[1]} o={A.p('inside', 0.4, 0.6, backOut)} />
         {L.sites.map(([x, y], k) => <Site key={k} x={x} y={y} o={A.p('sites', 0.4)} />)}
         {!P && L.rt.map(([x, y], k) => <Device key={k} type="router" x={x} y={y} s={0.7} />)}
+        {P && [L.ipsecT[0], L.ipsecT[3]].map(([x, y], k) => <Device key={`pr${k}`} type="router" x={x} y={y} s={0.6} o={A.p('basic', 0.4)} />)}
         {oneO > 0.001 && <Pill x={onePos[0]} y={onePos[1] + 7} text="1 → 1" s={19} c="var(--text-primary)" o={oneO} />}
         <Check x={P ? 470 : 780} y={P ? 214 : 210} s={0.8} o={A.p('ordinary', 0.3, 1.6) * (1 - A.p('routes', 0.4))} />
         {/* the routes chip ("multicast" from its word on) */}
@@ -985,7 +987,7 @@ const IPS = {
     hs: { y: [286, 314], x: [178, 784], tags: [[145, 412], [810, 412]] },
     badges: [[214, 258], [852, 258]], certs: [[246, 258], [884, 258]], keysMeet: [555, 194],
     noPorts: [430, 342],
-    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], readNote: [262, 388], ws: [60, 60, 160], seal: [520, 422] },
+    ah: { x: 230, y: 424, lab: [230, 410], note: [230, 496], ws: [60, 60, 160], seal: [520, 422] },
     esp: { x: 590, y: 424, lab: [590, 410], note: [590, 496], ws: [60, 70, 160], lock: [902, 446] },
     conf: [555, 194],
     fold: [480, 56], much: [480, 100], ring: [906, 56], ringTxt: [884, 62],
@@ -1015,9 +1017,9 @@ const IPS = {
     esp: { x: 210, y: 566, lab: [210, 556], ws: [44, 52, 140], lock: [462, 585] },
     fold: [24, 52], much: [270, 204], ring: [496, 104], ringTxt: [474, 110],
     tabs: [[30, 248], [204, 248]], fr: { x: 24, y: 270, w: 492, h: 220 },
-    card: { x: 180, y: 420, w: 336, h: 164 }, RL: { x: 186, w: 324, numX: 210, txtX: 232, pitch: 32, rh: 28 }, rowsTop: 454,
+    card: { x: 184, y: 420, w: 332, h: 164 }, RL: { x: 190, w: 320, numX: 214, txtX: 236, pitch: 32, rh: 28 }, rowsTop: 454,
     espStop: [100, 518], xEsp: [148, 518], noPort: [190, 616], door: [334, 616], chain: [190, 616],
-    nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 508, bin: [270, 574], pcs: [[70, 330], [70, 380], [70, 430]], tbl: { x: 400, hdr: 330, rows: [358, 384, 410, 440] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
+    nat: { box: { x: 150, y: 296, w: 240, h: 156 }, lab: 324, pill: 354, laneY: 230, dockC: 270, inY: 400, exitY: 486, dropY: 508, bin: [270, 574], pcs: [[70, 342], [70, 384], [70, 426]], tbl: { x: 400, hdr: 318, rows: [349, 391, 433, 472] }, intg: [270, 174], sealY: 220, noPort: [362, 252], trav: [270, 560], step: [270, 104], ff7: [270, 140] },
     noNat: [196, 330],
   },
 }
@@ -1038,12 +1040,12 @@ function IpsecParts({ A, P, scene }) {
   // ----- what is on stage when -----
   let stripO = 1 - A.p('distinction', 0.5)
   stripO += (1 - stripO) * A.p('halfway', 0.6)
-  stripO *= 1 - A.p('trickiest', 0.6)
+  stripO *= 1 - A.p('nat', 0.6)
   stripO += (1 - stripO) * A.p('nat9', 0.6)
   const cardsO = 1 - A.p('distinction', 0.5)
   const framesO = A.p('distinction', 0.5) * (1 - A.p('halfway', 0.6))
-  const natO = A.p('trickiest', 0.6) * (1 - A.p('nat9', 0.6))
-  const policyO = A.p('policy', 0.5) * (1 - A.p('trickiest', 0.6) * (1 - A.p('nat9', 0.6)))
+  const natO = A.p('nat', 0.6) * (1 - A.p('nat9', 0.6))
+  const policyO = A.p('policy', 0.5) * (1 - A.p('nat', 0.6) * (1 - A.p('nat9', 0.6)))
   const foldO = A.p('distinction', 0.5)
 
   // ----- ticket two -----
@@ -1053,7 +1055,7 @@ function IpsecParts({ A, P, scene }) {
   const tkNode = <TicketChip x={L.tk.x} y={L.tk.y} w={L.tk.w} num={V.ticket?.number ?? 2} glow={pulse(A, 'ticket', 1.4, 0.3)} o={tkIn * shot.chipO} dx={(1 - tkIn) * (P ? 80 : -80)} done={shot.done} />
 
   // path points on the strip, R1 → CloudGW (phone: a lane just right of the column, clear of its labels)
-  const path = P ? [[160, 580], [160, 272]] : [L.r1, L.fw, L.net, L.gw]
+  const path = P ? [[156, 580], [156, 272]] : [L.r1, L.fw, L.net, L.gw]
 
   // ----- the EdgeStrip with its labels -----
   const strip = () => {
@@ -1066,7 +1068,7 @@ function IpsecParts({ A, P, scene }) {
         {P && (
           <g>
             {/* the firewall's own label sits a little left so the ESP lane (x 160) clears its last letter */}
-            <Txt x={88} y={L.fw[1] - 36} s={20}>Firewall</Txt>
+            <Txt x={84} y={L.fw[1] - 36} s={20}>Firewall</Txt>
             <T x={L.gwLab[0]} y={L.gwLab[1]} w={800} anchor="start">CloudGW</T>
             <T x={L.gwAddr[0]} y={L.gwAddr[1]} w={600} mono anchor="start">203.0.113.6</T>
           </g>
@@ -1365,7 +1367,7 @@ function IpsecParts({ A, P, scene }) {
     const ws = [50, 50, 58, 66]
     const r1 = { title: F.y + 32, pk: F.y + 76 }
     const div = F.y + 140
-    const r2 = { title: div + 32, pk: div + 60 }
+    const r2 = { title: div + 32, pk: div + 76 }
     const bottom = r2.pk + h + 92
     const boxX2 = 40 + ws[0] + 6, boxW2 = ws[2] + ws[3] + 16
     return (
@@ -1423,6 +1425,11 @@ function IpsecParts({ A, P, scene }) {
     const slotO = A.p('missing', 0.4) * (1 - A.p('fix', 0.3))
     const slotPulse = pulse(A, 'missing', 1.6)
     const tagW = pillW(R.rows?.[1]?.tag || 'later')
+    // b7 «forty-five»: rule 20 is outlined and its "later" tag comes back with a pulse (gone again when b9's card returns)
+    const ffO = A.p('ff7', 0.4) * (1 - A.p('nat9', 0.3))
+    const laterO = Math.max(A.p('explain', 0.4) * (1 - A.p('matches', 0.3)), ffO)
+    const laterGlow = pulse(A, 'ff7', 1.6, 0.2) * (1 - A.p('nat9', 0.3))
+    const unusedGlow = pulse(A, 'nothing', 1.4)
     const unusedTxt = R.unused || 'unused'
     const title = list > 0.5 ? (R.retitle || 'IPsec through a firewall') : (R.title || 'Dana\'s edge policy')
     return (
@@ -1442,11 +1449,11 @@ function IpsecParts({ A, P, scene }) {
         {row('*', starIdx, rS)}
         <Check x={RL.x + RL.w - 22} y={y(0) + RL.rh / 2} s={0.62} o={A.p('works', 0.3, 0.6) * (1 - A.p('#6', 0.3))} />
         {/* row 20's notes: "later" (b5), "unused" and ≈ 0 (b9) */}
-        <TagPill x={RL.x + RL.w - 6 - tagW} y={y(r20Idx) + 19} text={R.rows?.[1]?.tag || 'later'} o={A.p('explain', 0.4) * (1 - A.p('matches', 0.3))} />
+        {ffO > 0.001 && <rect x={RL.x - 4} y={y(r20Idx) - 4} width={RL.w + 8} height={RL.rh + 8} rx="10" fill="none" stroke="var(--text-primary)" strokeWidth="2.5" opacity={ffO} />}
+        {laterGlow > 0.001 && <rect x={RL.x + RL.w - 12 - tagW} y={y(r20Idx) - 1} width={tagW + 12} height={RL.rh + 2} rx="14" fill="var(--warning)" opacity={0.4 * laterGlow} />}
+        <TagPill x={RL.x + RL.w - 6 - tagW} y={y(r20Idx) + 19} text={R.rows?.[1]?.tag || 'later'} o={laterO} />
+        {unusedGlow > 0.001 && <rect x={RL.x + RL.w - 12 - pillW(unusedTxt)} y={y(r20Idx) - 1} width={pillW(unusedTxt) + 12} height={RL.rh + 2} rx="14" fill="var(--warning)" opacity={0.4 * unusedGlow} />}
         <TagPill x={RL.x + RL.w - 6 - pillW(unusedTxt)} y={y(r20Idx) + 19} text={unusedTxt} o={used} />
-        {P
-          ? <TagPill x={C.x + C.w - pillW('≈ 0 packets')} y={C.y + C.h + 26} text="≈ 0 packets" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />
-          : <TagPill x={C.x - 8 - pillW('≈ 0')} y={y(r20Idx) + 19} text="≈ 0" o={A.p('nothing', 0.4) * (1 - A.p('r2', 0.4))} />}
       </g>
     )
   }
@@ -1561,7 +1568,7 @@ function IpsecParts({ A, P, scene }) {
       if (second > 0.001) {
         const x = P ? dock[0] : mix(dock[0], X.exit, pass2)
         const y = P ? mix(dock[1], X.exitY, pass2) : dock[1]
-        pk.push({ key: 'esp2', x, y, W, o: second, blocks: blocks(false), seal: sealX, ok: A.p('track', 0.3, 1.0), over: false, newO: clamp(udp) * (1 - A.p('ff8', 0.3)) })
+        pk.push({ key: 'esp2', x, y, W, o: second, blocks: blocks(false), seal: sealX, ok: A.p('track', 0.3, 1.0), over: !P, newO: clamp(udp) * (1 - A.p('ff8', 0.3)) })
       }
     }
     const pkNode = (p, over) => p.over === over && (
@@ -1580,7 +1587,6 @@ function IpsecParts({ A, P, scene }) {
     const row4O = A.p('track', 0.4, 0.8)
     return (
       <g opacity={natO}>
-        <Pill x={X.step[0]} y={X.step[1]} text={N.step || 'step by step'} s={19} c="var(--text-primary)" o={A.p('stay', 0.4) * (1 - A.p('#8', 0.4))} />
         <Pill x={X.ff7[0]} y={X.ff7[1]} text={N.chip || 'UDP 4500?'} s={19} c="var(--text-primary)" o={A.p('ff7', 0.4) * (1 - A.p('#8', 0.4))} />
         {/* the integrity label over the seal */}
         {intO > 0.001 && (P
@@ -1589,6 +1595,7 @@ function IpsecParts({ A, P, scene }) {
         {/* the PCs that share the public address */}
         {many > 0.001 && X.pcs.map(([x, y], k) => (
           <g key={k} opacity={many}>
+            {P && <line x1={x + 20} y1={y} x2={X.box.x - 2} y2={y} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="5 5" />}
             <Device type="pc" x={x} y={y} s={P ? 0.4 : 0.48} />
             {!P && <T x={x} y={y + 40} w={700}>{`PC ${k + 1}`}</T>}
           </g>
@@ -1622,7 +1629,7 @@ function IpsecParts({ A, P, scene }) {
             {row4O > 0.001 && (
               <g opacity={row4O}>
                 <Txt x={tbl.x} y={tbl.rows[3]} s={19} w={800} mono anchor="start">4500→R1</Txt>
-                <Check x={tbl.x + 100} y={tbl.rows[3] + 22} s={0.6} />
+                <Check x={tbl.x + 102} y={tbl.rows[3] - 6} s={0.6} />
               </g>
             )}
           </g>
