@@ -1336,17 +1336,17 @@ const LESSON_1_5 = {
         // b2
         {
           say: '802.11n is Wi-Fi 4: both bands, up to six hundred megabits, and it added MIMO, several antennas sending at once. 802.11ac is Wi-Fi 5: five gigahertz only, up to about six point nine gigabits in the standard.',
-          cues: { '80211n': '802.11n', hundred: 'hundred', mimo: 'mimo', '80211ac': '802.11ac', ac69: 'nine', standard: 'standard' },
+          cues: { '80211n': '802.11n', nboth: 'both', hundred: 'hundred', mimo: 'mimo', '80211ac': '802.11ac', acband: 'five', ac69: 'nine', standard: 'standard' },
         },
         // b3
         {
           say: '802.11ax is Wi-Fi 6: both bands again, about nine point six gigabits, built for busy rooms. Wi-Fi 6E adds the six gigahertz band. And 802.11be, Wi-Fi 7, uses all three bands, at tens of gigabits.',
-          cues: { '80211ax': '802.11ax', point: 'point', busy: 'busy', '6e': '6e', '80211be': '802.11be', tens: 'tens' },
+          cues: { '80211ax': '802.11ax', axboth: 'both', point: 'point', busy: 'busy', '6e': '6e', '80211be': '802.11be', tens: 'tens' },
         },
         // b4
         {
           say: 'Here\'s the memory trick for those bands. 802.11a and 802.11ac, the A and the A C, live on five only. The old pair, b and g, are two point four only. And 802.11n and 802.11ax, the ones with an N or an X, do both. Yes, ax starts with an A too, but the X wins. So a laptop that only speaks two point four will never even see a network broadcast only on five.',
-          cues: { trick: 'trick', a: 'a', b: 'b', g: 'g', n4: '802.11n', ax4: '802.11ax', both: 'both', xwins: 'x#2', laptop: 'laptop', see: 'see' },
+          cues: { trick: 'trick', ra: '802.11a', rac: '802.11ac', a: 'a', b: 'b', g: 'g', n4: '802.11n', ax4: '802.11ax', both: 'both', xwins: 'x#2', laptop: 'laptop', see: 'see' },
         },
         // b5
         {
