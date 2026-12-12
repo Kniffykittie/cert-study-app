@@ -145,7 +145,7 @@ const ch_1_5 = {
           { type: 'steps', items: [
             `Option 1: DSL from the phone company, over the old phone wiring with an RJ11 cord. Cheap, but slow at this distance from the phone exchange.`,
             `Option 2: cable internet from the cable TV company: RG-6 coax into the building, F-type connector on a cable modem, then RJ45 Ethernet to the router.`,
-            `Dana picks cable: a different company, different cables, and different equipment in the street, so one backhoe can't cut both lines. You'll connect it in this chapter's second lab.`,
+            `Dana picks cable: a different company, different cables, and different equipment in the street, so one backhoe is very unlikely to cut both lines. You'll connect it in this chapter's second lab.`,
           ] },
         ] },
         { type: 'recap', items: [

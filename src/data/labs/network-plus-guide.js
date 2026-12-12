@@ -2592,7 +2592,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '40 min',
       domains: ['Transmission Media', 'Coaxial Cable', 'WAN Connectivity'],
       description: 'Connect a second internet line from a different provider: R1 to a cable modem over Ethernet, the modem to the cable company over coax. Then compare it with a DSL modem\'s phone-line port.',
-      briefing: `Last month a backhoe cut the clinic's fiber line, and the booking system was offline for a day. Dana has signed up for cable internet as a backup: "Different company, different cables in the street. One digger can't take out both."\n\nIn Packet Tracer, a cloud plays the cable company's network, and a router behind it plays their internet edge. You'll wire the chain: R1 → (RJ45 Ethernet) → cable modem → (coax) → the cable company.`,
+      briefing: `Last month a backhoe cut the clinic's fiber line, and the booking system was offline for a day. Dana has signed up for cable internet as a backup: "Different company, different cables in the street. One digger is very unlikely to take out both."\n\nIn Packet Tracer, a cloud plays the cable company's network, and a router behind it plays their internet edge. You'll wire the chain: R1 → (RJ45 Ethernet) → cable modem → (coax) → the cable company.`,
       objectives: [
         'Connect a cable modem with the right cables on each side',
         'Configure the cable network to carry the modem\'s traffic',
