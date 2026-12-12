@@ -2718,7 +2718,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'SW1 — CLI tab',
           content: 'Open brightwater-1-5-backup.pkt and save a copy as brightwater-1-5-survey.pkt.\nOn SW1, list every port with its status, duplex, speed, and type.',
           commands: ['enable', 'show interfaces status'],
-          verify: 'You should see the connected FastEthernet ports (to FrontDesk, ExamRoom, Records, the access point, and ClinicFiber) with duplex a-full and speed a-100, type 10/100BaseTX; and GigabitEthernet0/1 (to R1) with a-full, a-1000, type 10/100/1000BaseTX. The "a-" prefix means the value was autonegotiated.',
+          verify: 'You should see the connected FastEthernet ports (to FrontDesk, ExamRoom, Records, the access point, and ClinicFiber) with duplex a-full and speed a-100, type 10/100BaseTX; and GigabitEthernet0/1 (to R1) with a-full, a-1000, type 10/100/1000BaseTX. The "a-" prefix means the value was autonegotiated. SW1 is a 2960 whose desk ports top out at 100 Mbps, so every desk shows a-100 here: that's the switch model, not a cabling fault like the exam room 4 story in the chapter.',
           checkpoint: {
             question: 'Which 802.3 standard is running on SW1\'s link to FrontDesk?',
             options: ['10BASE-T', '100BASE-TX', '1000BASE-T', '10GBASE-T'],
