@@ -542,7 +542,7 @@ export function PairRun({ P, x0, x1, y, twist = 1, tight = 1, jacket = 0, wires 
         return (
           <g opacity={emi.o} fill="none" stroke={FAULT} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             {targets.map((tx, i) => {
-              const k = clamp(dflt(emi.p))
+              const k = Number.isFinite(dflt(emi.p)) ? clamp(dflt(emi.p)) : 1
               const ex = mix(mx, tx, k), ey = mix(my + 24, ty - 4, k)
               const pts = Array.from({ length: 7 }, (_, j) => { const q = j / 6; const x = mix(mx, ex, q), yy = mix(my + 24, ey, q); return `${(x + (j % 2 ? 6 : -6)).toFixed(1)},${yy.toFixed(1)}` }).join(' ')
               return <polyline key={i} points={pts} opacity={0.85} />

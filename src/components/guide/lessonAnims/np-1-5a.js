@@ -328,7 +328,8 @@ function PairTwist({ A, P, scene }) {
   const wiresO = (A.b === 0 ? A.p('itself', 0.4) : 1) * (1 - A.p('utp', 0.4))
   const crossings = A.b === 2 ? 18 * A.p('trading', 3.0, 0, lin) : 0
   const motorO = A.p('motor', 0.5) * (1 - A.p('utp', 0.4))
-  const emiK = A.since('emi')
+  const emiS = A.since('emi')
+  const emiK = Number.isFinite(emiS) ? emiS : 1000
   const emiP = A.b < 2 ? 0 : A.on('emi') ? (A.reduced ? 1 : Math.min(1, emiK / 0.8) < 1 ? emiK / 0.8 : 0.35 + 0.65 * ((emiK * 0.9) % 1)) : 0
   const emiO = A.p('emi', 0.3) * (1 - A.p('utp', 0.4)) * (A.on('untwist') && !A.on('closer') ? 1 : 1)
   const pulse = A.b === 1 && A.on('difference') ? { o: 1 - A.p('difference', 0.3, 1.1), p: A.p('difference', 1.2, 0, lin) } : null
