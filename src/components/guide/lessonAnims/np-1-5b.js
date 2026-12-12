@@ -173,7 +173,7 @@ function CoaxLine({ A, P, scene }) {
         <g opacity={xsO}>
           {filled < 0.999 && <circle cx={cx} cy={cy} r={cr} fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="8 7" opacity={1 - filled} />}
           <CableEnd P={P} x={cx} y={cy} r={cr} kind="coax" o={xsec} hi={hi} labels={labels} labelSide="right" labelX={P ? 330 : cx + cr + 40} />
-          <NoiseBounce x={cx - cr} y={cy} k={clamp(A.since('noise') / 1.1)} o={labO} gap={P ? 30 : 36} len={P ? 50 : 80} />
+          <NoiseBounce x={cx - cr} y={cy} k={A.reduced ? 0 : clamp(A.since('noise') / 1.1)} o={labO} gap={P ? 30 : 36} len={P ? 50 : 80} />
           <Txt x={cx} y={(P ? 336 : 400)} s={19} w={700} o={A.p('eighties', 0.4) * (1 - A.p('#1', 0.4))}>{v.era}</Txt>
           <Txt x={P ? 270 : 300} y={P ? 470 : 470} s={P ? 19 : 20} w={800} o={A.p('coaxial', 0.4) * labO}>{v.axis}</Txt>
           {/* RG titles + RG-59 */}
@@ -377,7 +377,7 @@ function FiberCore({ A, P, scene }) {
   const strandO = 1 - A.p('inside', 0.6)
   const bright = A.p('glass', 0.6)
   const thick = A.p('strand', 0.5)
-  const nk = clamp(A.since('noise') / 1.4)
+  const nk = A.reduced ? 0 : clamp(A.since('noise') / 1.4)
   const noiseX = P ? 190 : 430
   const ring = P ? [270, SY, 70, 26] : [680, SY, 80, 30]
   const tg = P
@@ -482,7 +482,7 @@ function FiberCore({ A, P, scene }) {
       })}
       {waveO > 0.001 && (() => {
         const n = 60, amp = 13, lam = P ? 72 : 60
-        const pts = Array.from({ length: n + 1 }, (_, i) => { const x = mix(wave.x0, wave.x1, i / n); return `${x.toFixed(1)},${(wave.y + amp * Math.sin(((x - wave.x0) / lam) * 2 * Math.PI - t * 3)).toFixed(1)}` }).join(' ')
+        const pts = Array.from({ length: n + 1 }, (_, i) => { const x = mix(wave.x0, wave.x1, i / n); return `${x.toFixed(1)},${(wave.y + amp * Math.sin(((x - wave.x0) / lam) * 2 * Math.PI - (A.reduced ? 0 : t * 3))).toFixed(1)}` }).join(' ')
         const bx = wave.x0 + lam * 0.25, by = wave.y - amp - 10
         return (
           <g opacity={waveO}>
@@ -822,10 +822,10 @@ function AnnexFiber({ A, P, scene }) {
   const sm = A.on('singlemode')
   const cableD = sm ? N.cable[1] : A.on('#1') ? N.cable[0] : A.on('pipe') ? `${N.cable[0]} ${v.pipe}` : N.cable[0]
   const names = P
-    ? { ruler: N.ruler, tick100: A.on('h100') ? v.tpTag.p : N.rulerTick, conduit: N.cablePhone.conduit, cable: sm ? N.cablePhone.l1 : v.pipe, cable2: v.noMetal }
+    ? { ruler: N.ruler, tick100: A.on('h100') ? v.tpTag.p : N.rulerTick, conduit: A.on('metal') ? v.noMetal : N.cablePhone.conduit, cable: sm ? N.cablePhone.l1 : v.pipe }
     : { ruler: N.ruler, tick100: N.rulerTick, cable: cableD }
   const lbl = P
-    ? { ruler: A.p('fifty', 0.4), tick100: A.p('h100', 0.4) * (1 - A.p('puzzle', 0.4)), conduit: A.p('conduit', 0.4), cable: sm ? A.p('singlemode', 0.4) : A.p('pipe', 0.4) * (1 - A.p('#1', 0.4)), cable2: A.p('metal', 0.4) }
+    ? { ruler: A.p('fifty', 0.4), tick100: A.p('h100', 0.4) * (1 - A.p('puzzle', 0.4)), conduit: A.p('conduit', 0.4) * (1 - A.p('bonus', 0.4)) + A.p('metal', 0.4), cable: sm ? A.p('singlemode', 0.4) : A.p('pipe', 0.4) * (1 - A.p('#1', 0.4)) }
     : { ruler: A.p('fifty', 0.4), tick100: A.p('h100', 0.4) * (1 - A.p('puzzle', 0.4)), cable: A.p('conduit', 0.4) }
   const glowThink = A.p('think', 0.5) * (1 - A.p('#2', 0.6))
   // the twisted-pair runner (b0): starts at the clinic and stops at the 100 m mark
