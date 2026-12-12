@@ -105,13 +105,17 @@ function PartMap({ A, P, scene }) {
   // moves (moveCue), the layouts blend: the next part slides up and opens with its topics, the current one folds below.
   // a single-part chapter's card grows to fit all its topics (title lines + 34 units per topic)
   const soloH = n === 1 ? 70 + 28 * Math.min(2, wrapText(parts[0].title, 34).length) + 18 + 34 * (parts[0].items || []).length + 24 : 380
-  const phoneLayout = f => { let y = 104 + soloH + 16; return parts.map((_, i) => { if (i === f) return { x: 28, y: 104, w: 484, h: soloH }; const c = { x: 28, y, w: 484, h: 62 }; y += 62 + 12; return c }) }
+  const phoneLayout = (f, gap = 16) => { let y = 104 + soloH + gap; return parts.map((_, i) => { if (i === f) return { x: 28, y: 104, w: 484, h: soloH }; const c = { x: 28, y, w: 484, h: 62 }; y += 62 + 12; return c }) }
   const lerp = (a, b, k) => a + (b - a) * k
+  // phone + peekItemCues: on the peek cue the next part's card opens on top (as moveCue does) so its topics can light as
+  // they are named, while "You are here" stays on the current part (Phase 223, 1.4 map b2)
+  const pkSwap = P && v.peekItemCues && cur + 1 < n ? Object.entries(v.peekCues || {}).filter(([k, pi]) => pi === cur + 1 && A.has(k)).reduce((m, [k]) => Math.max(m, A.p(k, 0.6, 0, easeInOut)), 0) : 0
+  const blend = Math.max(mv, pkSwap)
   const cards = P
-    ? (() => { const a = phoneLayout(cur), b = v.moveCue && cur + 1 < n ? phoneLayout(cur + 1) : a; return a.map((c, i) => ({ x: c.x, w: c.w, y: lerp(c.y, b[i].y, mv), h: lerp(c.h, b[i].h, mv) })) })()
+    ? (() => { const a = phoneLayout(cur), b = (v.moveCue || pkSwap > 0) && cur + 1 < n ? phoneLayout(cur + 1, pkSwap > 0 && !v.moveCue ? 34 : 16) : a; return a.map((c, i) => ({ x: c.x, w: c.w, y: lerp(c.y, b[i].y, blend), h: lerp(c.h, b[i].h, blend) })) })()
     : parts.map((_, i) => { const gap = 24, w = (W - 80 - gap * (n - 1)) / n; return { x: 40 + i * (w + gap), y: 112, w, h: 372 } })
   // how open each card is on the phone (1 = full card with topics, 0 = one line)
-  const open = i => (!P ? 1 : i === cur ? (v.moveCue && cur + 1 < n ? 1 - mv : 1) : i === cur + 1 && v.moveCue ? mv : 0)
+  const open = i => (!P ? 1 : i === cur ? ((v.moveCue || pkSwap > 0) && cur + 1 < n ? 1 - blend : 1) : i === cur + 1 && (v.moveCue || pkSwap > 0) ? blend : 0)
   // peekCues: how strongly part i is being previewed right now (rings in, holds, settles), and how far its topics have brightened
   const peeks = Object.entries(v.peekCues || {}).filter(([k]) => A.has(k))
   const settle = k => (v.peekEndCue && A.has(v.peekEndCue) ? 1 - A.p(v.peekEndCue, 0.6) : 1 - A.p(k, 0.6, 3.6))
@@ -167,7 +171,7 @@ function PartMap({ A, P, scene }) {
               // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
               const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.5) : 0
               const cnt = (pt.items || []).length
-              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : !P && peeked(i) ? (v.peekItemCues?.[i]?.[j] ? 0.35 + 0.65 * A.p(v.peekItemCues[i][j], 0.35) : 0.35 + 0.35 * peekItems(i, j, cnt)) : 1
+              const o = isCur ? (v.itemCues?.[j] ? Math.max(pre, A.p(v.itemCues[j], 0.35)) : v.doneCues ? 1 : A.p(itemsAt, 0.35, j * 0.45)) : (!P || v.peekItemCues) && peeked(i) ? (v.peekItemCues?.[i]?.[j] ? 0.35 + 0.65 * A.p(v.peekItemCues[i][j], 0.35) : 0.35 + 0.35 * peekItems(i, j, cnt)) : 1
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
               const two = !P && n === 1 && cnt > 6, half = Math.ceil(cnt / 2)
               const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
@@ -203,7 +207,9 @@ function PartMap({ A, P, scene }) {
         if (!A.has(tg.cue)) return null
         const o = A.p(tg.cue, 0.4) * (tg.out ? 1 - A.p(tg.out, 0.4) : 1) * (tg.dur ? 1 - A.p(tg.cue, 0.4, tg.dur) : 1)
         if (o <= 0.001) return null
-        const [x, y] = P ? tg.pAt || tg.at : tg.at
+        const [x, y0] = P ? tg.pAt || tg.at : tg.at
+        // the gap pill follows the folded card down while a later part is previewed on the phone (pkSwap)
+        const y = P && tg.link && pkSwap > 0 ? y0 + 152 * pkSwap : y0
         const ts = tg.s || 19
         const w = Math.round(String(tg.text).length * ts * 0.56 + 28)
         const anchor = (P ? tg.pAnchor || tg.anchor : tg.anchor) || 'middle'
@@ -333,7 +339,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         const cy = y + h / 2
         const pulse = v.rowPulse ? Object.entries(v.rowPulse).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0) : 0
         const shell = children => (
-          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp(o)) * 24} 0)`}>
+          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp((o - pre) / (1 - pre))) * 24} 0)`}>
             {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
             {children}
@@ -459,7 +465,7 @@ function LabPanel({ A, P, L, x0, w }) {
   const notes = (L.notes || []).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
   const slots = [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
   const pos = k => {
-    if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 18, y: g.first + ni * 32 + nn * 28 } }
+    if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 26, y: g.first + ni * 31 + nn * 27 } }
     return { x: k < 4 ? x0 + 24 : x0 + w / 2 + 8, y: g.first + (k % 4) * 36 }
   }
   const typeT = (text, k, d = 1.0) => (k && A.has(k) ? text.slice(0, Math.round(text.length * clamp(A.since(k) / d))) : k ? '' : text)

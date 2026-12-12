@@ -98,7 +98,9 @@ const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|ele
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
 const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && NUM_WORD.test(words[i + 1]) && !/[,:;.]["”’)]*$/.test(words[i])
 
-export function phraseChunks(say, max = 11) {
+// maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
+// a long run of long words (a list of severity names) never overflows the two-line subtitle strip
+export function phraseChunks(say, max = 11, maxChars = 0) {
   const words = String(say || '').split(/\s+/).filter(Boolean)
   const out = []
   const runs = []
@@ -106,8 +108,10 @@ export function phraseChunks(say, max = 11) {
   words.forEach((w, i) => { if (/[.?!;]["”’)]*$/.test(w) || i === words.length - 1) { runs.push([start, i]); start = i + 1 } })
   for (const [s0, s1] of runs) {
     const len = s1 - s0 + 1
-    if (len <= max + 2) { out.push([s0, s1]); continue }
-    const n = Math.ceil(len / max)
+    const chars = words.slice(s0, s1 + 1).join(' ').length
+    const tooLong = maxChars > 0 && chars > maxChars && len >= 8
+    if (len <= max + 2 && !tooLong) { out.push([s0, s1]); continue }
+    const n = Math.max(Math.ceil(len / max), tooLong ? Math.ceil(chars / maxChars) : 1)
     const size = Math.ceil(len / n)
     let from = s0
     for (let k = 1; k < n; k++) {
