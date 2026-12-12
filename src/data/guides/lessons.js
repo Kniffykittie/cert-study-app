@@ -42,8 +42,7 @@ const LESSONS = {
     '1.1': [{ ...withMarks(LESSON_NP_1_1, MARKS_NP_1_1), audio: AUDIO_NP_1_1 }, { ...withMarks(LESSON_NP_1_1B, MARKS_NP_1_1B), audio: AUDIO_NP_1_1B }],
     '1.2': { ...withMarks(LESSON_NP_1_2, MARKS_NP_1_2), audio: AUDIO_NP_1_2 },
     '1.3': { ...LESSON_NP_1_3, audio: AUDIO_NP_1_3 },
-    // not recorded yet: no audio module (the player falls back to timed captions); both parts drafts until they ship
-    '1.4': [{ ...LESSON_NP_1_4, audio: AUDIO_NP_1_4, draft: true }, { ...LESSON_NP_1_4B, audio: AUDIO_NP_1_4B, draft: true }],
+    '1.4': [{ ...LESSON_NP_1_4, audio: AUDIO_NP_1_4 }, { ...LESSON_NP_1_4B, audio: AUDIO_NP_1_4B }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
