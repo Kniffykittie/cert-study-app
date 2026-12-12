@@ -345,10 +345,10 @@ function TcpUdpPick({ A, P, scene }) {
   const G = P
     ? { bins: [{ x: 24, w: 236 }, { x: 280, w: 236 }], by: 236, bh: 334, titleY: 266, my: 298,
         tcpSlot: i => [[88, 380], [196, 380], [88, 420], [196, 420]][i], udpSlot: i => [[344, 380], [452, 380], [344, 420], [452, 420], [344, 460], [452, 460], [344, 500]][i],
-        chipW: 100, tagY: 460, tftpTag: [398, 546, 'middle'], sip: [270, 612] }
+        chipW: 100, tagY: 460, tftpTag: [402, 507, 'start'], sip: [270, 612] }
     : { bins: [{ x: 80, w: 360 }, { x: 520, w: 360 }], by: 196, bh: 244, titleY: 226, my: 254,
-        tcpSlot: i => [[190, 324], [330, 324], [190, 366], [330, 366]][i], udpSlot: i => [[590, 324], [700, 324], [810, 324], [590, 366], [700, 366], [810, 366], [810, 408]][i],
-        chipW: 100, tagY: 408, tftpTag: [748, 412, 'end'], sip: [480, 486] }
+        tcpSlot: i => [[190, 324], [330, 324], [190, 366], [330, 366]][i], udpSlot: i => [[590, 324], [700, 324], [810, 324], [590, 366], [700, 366], [810, 366], [590, 408]][i],
+        chipW: 100, tagY: 408, tftpTag: [652, 415, 'start'], sip: [480, 486] }
   // UDP chips: [label, drop cue, light cue, slot]
   const udp = [['DNS', 'dns', 's1', 0], [V.voice, 'voice', null, 1], ['DHCP', 'dhcp', 's2', 2], ['NTP', 'time', 's4', 3], ['SNMP', 'monitoring', 's5', 4], ['syslog', 'log', 's6', 5], ['TFTP', 's3', 's3', 6]]
   const pulse = (k, d = 0.9) => (A.has(k) ? bump(A.since(k), d) : 0)
@@ -540,10 +540,11 @@ function TcpUdpPick({ A, P, scene }) {
       {miniUDP}
       {tcpChips}
       {udpChips}
-      {/* labels sit INSIDE their panels as a chip row: "can't" / "everything else" in TCP, "file mover, soon" beside TFTP */}
+      {/* labels sit INSIDE their panels as a chip row: "can't" / "everything else" in TCP; "file mover" on TFTP's row, right of its chip */}
       {cantO > 0.001 && <Pill x={tb.x + tb.w / 2} y={G.tagY + 4} text={V.cantTag} s={19} c="var(--text-primary)" o={cantO} />}
       {allO > 0.001 && <Pill x={tb.x + tb.w / 2} y={G.tagY + 4} text={V.tcpAll} s={19} c="var(--text-primary)" o={allO} />}
-      {tagO > 0.001 && <Pill x={G.tftpTag[0]} y={G.tftpTag[1]} text={V.tftpTag} s={19} anchor={G.tftpTag[2]} c="var(--text-primary)" o={tagO} />}
+      {/* plain secondary text, not a pill, so it never reads as a seventh UDP service */}
+      {tagO > 0.001 && <Txt x={G.tftpTag[0]} y={G.tftpTag[1]} s={19} w={800} anchor={G.tftpTag[2]} fill="var(--text-secondary)" o={tagO}>{V.tftpTag}</Txt>}
       {/* SIP can use either: a pill below both panels with a bracket up to each */}
       {sipP > 0.001 && (() => {
         const sw = Math.round(V.sip.length * 19 * 0.56 + 28), [sx, sy] = G.sip, by = G.by + G.bh + 4

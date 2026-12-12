@@ -551,7 +551,7 @@ const LESSON_1_4 = {
         // the UDP set, lit in order on s1…s6 in b4 (TFTP's chip drops in on «tftp→s3»)
         udpSet: [['DNS', 's1'], ['DHCP', 's2'], ['TFTP', 's3'], ['NTP', 's4'], ['SNMP', 's5'], ['syslog', 's6']],
         voice: 'voice',
-        tftpTag: 'file mover, soon',
+        tftpTag: 'file mover',
         sip: 'SIP: phone calls',
         tcpAll: 'everything else',
         cantTag: 'can\'t: no partner',

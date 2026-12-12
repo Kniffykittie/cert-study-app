@@ -1378,8 +1378,17 @@ function SyslogSev({ A, P, scene }) {
             return (
               <g opacity={o}>
                 <rect x={x - 50} y={y - 17} width="100" height="32" rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2" />
-                <Mono x={x} y={y + 6} s={19} w={800} anchor="middle">{V.lab.chip}</Mono>
-                <circle cx={x} cy={y - 1} r="13" fill="none" stroke="var(--warning)" strokeWidth="3" opacity={0.6 + 0.4 * bump(A.since('sev5'), 0.8)} />
+                {/* the severity digit is coloured and underlined (a ring round it cut through the neighbouring characters) */}
+                {(() => {
+                  const chip = V.lab.chip, k = chip.indexOf('5'), cw = 19 * 0.6
+                  const ux = x + (k + 0.5 - chip.length / 2) * cw
+                  return (
+                    <>
+                      <Mono x={x} y={y + 6} s={19} w={800} anchor="middle">{chip.slice(0, k)}<tspan fill="var(--warning)">{chip[k]}</tspan>{chip.slice(k + 1)}</Mono>
+                      <line x1={ux - 7} y1={y + 11} x2={ux + 7} y2={y + 11} stroke="var(--warning)" strokeWidth="3" strokeLinecap="round" opacity={0.6 + 0.4 * bump(A.since('sev5'), 0.8)} />
+                    </>
+                  )
+                })()}
               </g>
             )
           })()}
