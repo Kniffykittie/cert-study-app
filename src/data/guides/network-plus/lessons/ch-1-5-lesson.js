@@ -1485,7 +1485,7 @@ const LESSON_1_5 = {
         // b2
         {
           say: 'The backup line: cable internet, RG-6 coax with an F-type connector into a cable modem, from a different company over different cables, so one digger is very unlikely to cut both lines. And the exam rooms: Wi-Fi 6 access points, cabled with Cat 6a.',
-          cues: { backup: 'backup', rg6: 'rg-6', modem: 'modem', digger: 'digger', rooms: 'rooms', '6a': '6a' },
+          cues: { backup: 'backup', rg6: 'rg-6', modem: 'modem', company: 'company', cables: 'cables', digger: 'digger', rooms: 'rooms', '6a': '6a' },
         },
         // b3
         {

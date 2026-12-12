@@ -21,6 +21,8 @@ const typ = (text, p = 1) => { const s = String(text ?? ''); return s.slice(0, M
 // in on one cue, out on another (either may be omitted)
 const io = (A, a, b, d = 0.4, da = 0) => (a ? A.p(a, d, da) : 1) * (b ? 1 - A.p(b, d) : 1)
 const FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)'
+// since(A, ) is +Infinity for an earlier beat's cue and -Infinity for a later one: keep every use finite
+const since = (A, k) => { const s = A.since(k); return Number.isFinite(s) ? s : s > 0 ? 1e6 : -1e6 }
 
 // ====================================================================================================================
 // small local drawings
@@ -120,7 +122,7 @@ function CoaxLine({ A, P, scene }) {
     axis: A.p('axis', 0.5) * labO,
   }
   const glowShield = A.p('completely', 0.5) * labO
-  const hi = { foil: glowShield, braid: glowShield, conductor: bump(A.since('conductor'), 1), insulation: bump(A.since('insulation'), 1), jacket: bump(A.since('jacket'), 1) }
+  const hi = { foil: glowShield, braid: glowShield, conductor: bump(since(A, 'conductor'), 1), insulation: bump(since(A, 'insulation'), 1), jacket: bump(since(A, 'jacket'), 1) }
   // RG-59 (b2), thinner
   const G59 = P ? [100, 450, 40] : [590, 200, 46]
   const rg59O = A.p('rg59', 0.5)
@@ -164,7 +166,7 @@ function CoaxLine({ A, P, scene }) {
   const dslPts = P ? { pole: [330, 130], line: [[330, 154], [330, 298]], modem: [330, 320], toR1: [[330, 342], [330, 470], [178, 534]] } : { pole: [100, 420], line: [[124, 420], [384, 420]], modem: [420, 420], toR1: [[456, 420], [700, 420], [748, 318]] }
   const houseO = A.p('neighbors', 0.4) * (1 - A.p('dsl', 0.4))
   const gaugeO = A.p('dip', 0.4) * (1 - A.p('dsl', 0.4))
-  const dipK = bump(A.since('dip'), 1.4)
+  const dipK = bump(since(A, 'dip'), 1.4)
 
   return (
     <g>
@@ -173,7 +175,7 @@ function CoaxLine({ A, P, scene }) {
         <g opacity={xsO}>
           {filled < 0.999 && <circle cx={cx} cy={cy} r={cr} fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="8 7" opacity={1 - filled} />}
           <CableEnd P={P} x={cx} y={cy} r={cr} kind="coax" o={xsec} hi={hi} labels={labels} labelSide="right" labelX={P ? 330 : cx + cr + 40} />
-          <NoiseBounce x={cx - cr} y={cy} k={A.reduced ? 0 : clamp(A.since('noise') / 1.1)} o={labO} gap={P ? 30 : 36} len={P ? 50 : 80} />
+          <NoiseBounce x={cx - cr} y={cy} k={A.reduced ? 0 : clamp(since(A, 'noise') / 1.1)} o={labO} gap={P ? 30 : 36} len={P ? 50 : 80} />
           <Txt x={cx} y={(P ? 336 : 400)} s={19} w={700} o={A.p('eighties', 0.4) * (1 - A.p('#1', 0.4))}>{v.era}</Txt>
           <Txt x={P ? 270 : 300} y={P ? 470 : 470} s={P ? 19 : 20} w={800} o={A.p('coaxial', 0.4) * labO}>{v.axis}</Txt>
           {/* RG titles + RG-59 */}
@@ -218,7 +220,7 @@ function CoaxLine({ A, P, scene }) {
       {bO > 0.001 && (
         <g>
           <circle cx={pb[0]} cy={pb[1]} r={28 * pb[2]} fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="6 5" opacity={A.p('pushes', 0.4) * plugsO} />
-          <Plug kind="bnc" x={pb[0]} y={pb[1]} s={pb[2]} o={bO} rot={bncRot} slide={bump(A.since('pushes'), 0.7)} flash={clamp(A.since('quarter') / 0.6 - 0.3)} />
+          <Plug kind="bnc" x={pb[0]} y={pb[1]} s={pb[2]} o={bO} rot={bncRot} slide={bump(since(A, 'pushes'), 0.7)} flash={clamp(since(A, 'quarter') / 0.6 - 0.3)} />
           <Txt x={pb[0]} y={lby} s={P ? 20 : 22} w={800} o={bO}>{v.rg[1].plugLabel}</Txt>
         </g>
       )}
@@ -339,7 +341,7 @@ function CoaxLine({ A, P, scene }) {
           <Txt x={P ? 170 : 60} y={P ? 236 : 372} s={19} w={700} anchor="start" o={A.p('unlikely', 0.4)}>{v.separate}</Txt>
         </g>
       )}
-      <DockChip P={P} text={v.board.cards[2].dock} red="main line cut" mark="fault" o={chainO} hi={bump(A.since('backup'), 1)} />
+      <DockChip P={P} text={v.board.cards[2].dock} red="main line cut" mark="fault" o={chainO} hi={bump(since(A, 'backup'), 1)} />
       <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('fifteen', 0.45)} p={A.p('fifteen', 1.0, 0, lin)}
         sub={`${v.lab.sub}${A.on('labco') ? v.lab.subAdd : ''}`} subP={A.on('labco') ? mix(v.lab.sub.length / (v.lab.sub.length + v.lab.subAdd.length), 1, A.p('labco', 0.45, 0, lin)) : A.p('labmodem', 0.8, 0, lin)} />
     </g>
@@ -377,7 +379,7 @@ function FiberCore({ A, P, scene }) {
   const strandO = 1 - A.p('inside', 0.6)
   const bright = A.p('glass', 0.6)
   const thick = A.p('strand', 0.5)
-  const nk = A.reduced ? 0 : clamp(A.since('noise') / 1.4)
+  const nk = A.reduced ? 0 : clamp(since(A, 'noise') / 1.4)
   const noiseX = P ? 190 : 430
   const ring = P ? [270, SY, 70, 26] : [680, SY, 80, 30]
   const tg = P
@@ -404,7 +406,9 @@ function FiberCore({ A, P, scene }) {
       {/* ---------- b0 ---------- */}
       {strandO > 0.001 && (
         <g opacity={strandO}>
-          {thick > 0.001 && <rect x={W0} y={SY - 8} width={W1 - W0} height="16" rx="8" fill="none" stroke="var(--text-primary)" strokeWidth="2" opacity={thick} />}
+          {/* the set from frame 1: the strand inside its cladding outline (it firms up on "strand") */}
+          <rect x={W0} y={SY - 8} width={W1 - W0} height="16" rx="8" fill={tint('var(--text-secondary)', 10)} stroke={thick > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth={mix(1.6, 2.2, thick)} opacity={mix(0.6, 1, thick)} data-obj="glass strand" />
+          <circle cx={W0 + 8} cy={SY} r="5" fill="var(--text-primary)" opacity={mix(0.5, 1, bright)} />
           <line x1={W0} y1={SY} x2={W1} y2={SY} stroke="var(--text-primary)" strokeWidth={mix(2.5, 4, bright)} strokeLinecap="round" opacity={mix(0.45, 1, bright)} />
           {pulsesOn > 0.001 && pulses.map((q, i) => <g key={i} opacity={q.o * pulsesOn}><circle cx={mix(W0 + 8, W1 - 8, q.p)} cy={SY} r="11" fill="var(--text-primary)" opacity="0.22" /><circle cx={mix(W0 + 8, W1 - 8, q.p)} cy={SY} r="5" fill="var(--text-primary)" /></g>)}
           <Txt x={tg.strand[0]} y={tg.strand[1]} s={19} w={700} anchor={tg.strand[2]} o={A.p('strand', 0.4)}>{v.strand}</Txt>
@@ -515,7 +519,7 @@ function FiberCore({ A, P, scene }) {
             {cone > 0.001 && <path d={`M ${fx} ${optic.y - 5} L ${mix(fx, ex - 30, cone)} ${optic.y - 5 - 22 * cone} L ${mix(fx, ex - 30, cone)} ${optic.y + 5 + 22 * cone} L ${fx} ${optic.y + 5} Z`} fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" strokeDasharray="6 5" opacity={0.9} />}
             <g opacity={o}><g transform={`translate(${optic.x} ${optic.y}) rotate(-90) scale(${P ? 0.6 : 0.7})`}><rect x="-20" y="-56" width="40" height="112" rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="4" /><path d="M -15 56 L -15 71 L 15 71 L 15 56" fill="none" stroke="var(--text-secondary)" strokeWidth="4" /></g></g>
             <Txt x={optic.tag[0]} y={optic.tag[1]} s={19} w={700} o={A.p('module', 0.4)}>{v.opticTag}</Txt>
-            <g transform={`translate(${ex} ${ey}) scale(${1 + 0.25 * bump(A.since('damage'), 0.6)})`}><Icon kind="eye-no" x={0} y={0} s={1.2} o={A.p('never', 0.4)} /></g>
+            <g transform={`translate(${ex} ${ey}) scale(${1 + 0.25 * bump(since(A, 'damage'), 0.6)})`}><Icon kind="eye-no" x={0} y={0} s={1.2} o={A.p('never', 0.4)} /></g>
           </g>
         )
       })()}
@@ -580,7 +584,7 @@ function FiberModes({ A, P, scene }) {
   const tagParts = v.opticTag
   // b5 letters
   const lettersO = A.p('letters', 0.5) * (1 - tell)
-  const headPulse = bump(A.since('letters'), 0.9)
+  const headPulse = bump(since(A, 'letters'), 0.9)
   const smHead = P && A.on('l') ? v.headersPhone[0] : v.columns[0]
   const mmHead = P && A.on('s') ? v.headersPhone[1] : v.columns[1]
   // b6 swatches
@@ -633,11 +637,11 @@ function FiberModes({ A, P, scene }) {
       {runsO > 0.001 && (
         <g opacity={runsO}>
           <FiberRun P={P} kind="single" y={SY} cladO={1 - hall} coreO={1 - hall}
-            label={{ text: v.runs[0], o: 1, glow: bump(A.since('names'), 1.0) }} nts={A.p('tiny', 0.4, 0.6) * (1 - hall)}
+            label={{ text: v.runs[0], o: 1, glow: bump(since(A, 'names'), 1.0) }} nts={A.p('tiny', 0.4, 0.6) * (1 - hall)}
             rays={[{ angle: 0, p: A.p('one', 1.6, 0, lin), o: rayO * raysDim }]} pulses={pulses}
             receiver={{ o: recvO, n: 3, sharp: A.p('sharp', 0.4) }} />
           <FiberRun P={P} kind="multi" y={MY} cladO={1 - hall} coreO={1 - hall} hi={0.6 * A.p('limits', 0.5) * (1 - hall)}
-            label={{ text: v.runs[1], o: 1, glow: bump(A.since('names'), 1.0) }}
+            label={{ text: v.runs[1], o: 1, glow: bump(since(A, 'names'), 1.0) }}
             rays={[
               { angle: 0, p: A.p('many', 1.6, 0, lin), o: A.p('many', 0.3) * rayO * raysDim },
               { angle: P ? 11 : 9, p: mix(0.04, 1, A.p('zigzag', 2.2, 0, lin)), o: A.p('many', 0.3, 0.2) * rayO * raysDim, bright: farther },
@@ -681,7 +685,7 @@ function FiberModes({ A, P, scene }) {
         <g opacity={headO}>
           {!P && <line x1="470" y1="204" x2="470" y2={mix(440, 480, A.p('closet', 0.5))} stroke="var(--border)" strokeWidth="2" />}
           {[smHead, mmHead].map((h, i) => {
-            const glow = headPulse + 0.6 * A.p(i === 0 ? 'l' : 's', 0.4) * bump(A.since(i === 0 ? 'l' : 's'), 1.2)
+            const glow = headPulse + 0.6 * A.p(i === 0 ? 'l' : 's', 0.4) * bump(since(A, i === 0 ? 'l' : 's'), 1.2)
             const w = tw(h, 22)
             const x0 = C.anchor === 'start' ? C.x[i] : C.x[i] - w / 2
             return (
@@ -746,7 +750,7 @@ function FiberModes({ A, P, scene }) {
               <g key={sw.name}>
                 <Slot x={x + 18} y={y + 18} w={36} h={36} rx={6} o={A.p('jacket', 0.4) * (1 - o)} />
                 <Swatch x={x} y={y} name={sw.label} fill={sw.fill} o={o}
-                  pulse={isOrange ? bump(A.since('classic'), 1.0) : 0} warn={isOrange ? A.p('fails', 0.3) : 0}
+                  pulse={isOrange ? bump(since(A, 'classic'), 1.0) : 0} warn={isOrange ? A.p('fails', 0.3) : 0}
                   nameW={(i === 0 && A.p('memorize', 0.4) > 0) || (i > 0 && A.p('colors', 0.4) > 0) ? 800 : 700} />
               </g>
             )
@@ -781,7 +785,7 @@ function FiberModes({ A, P, scene }) {
             const y = D.ys[i]
             const ox = mix(D.o0, D.o1, A.p(d.cue, 1.0, 0.2, easeInOut))
             const xO = A.p(d.cue, 0.3, 1.1)
-            const xs = 0.8 * (1 + 0.3 * bump(A.since('reliable'), 0.6))
+            const xs = 0.8 * (1 + 0.3 * bump(since(A, 'reliable'), 0.6))
             return (
               <g key={i} opacity={o}>
                 <line x1={D.f0} y1={y} x2={D.f1} y2={y} stroke="var(--text-secondary)" strokeWidth="8" strokeLinecap="round" />
@@ -848,10 +852,10 @@ function AnnexFiber({ A, P, scene }) {
       <AnnexMap P={P} t={t} reduced={A.reduced} scale={scale} top={top}
         o={{ conduit: A.p('fiber', 0.6), fiber: A.p('singlemode', 0.5), ruler: A.p('fifty', 0.5), tick100: A.p('fifty', 0.4, 0.3) }}
         fiberP={A.p('singlemode', 1.2, 0, lin)} names={names} lbl={lbl}
-        hi={{ conduit: Math.max(glowThink, bump(A.since('conduit'), 0.9)), cable: bump(A.since('planner'), 1.0) }}
+        hi={{ conduit: Math.max(glowThink, bump(since(A, 'conduit'), 0.9)), cable: bump(since(A, 'planner'), 1.0) }}
         link={{ o: A.p('puzzle', 0.4) * (1 - A.p('bonus', 0.4)) + A.p('copper', 0.4, 0.8), state: A.on('bonus') ? 'ok' : 'q' }} />
       {/* the "?" pulses on "why" */}
-      {(() => { const k = bump(A.since('why'), 0.8); if (k <= 0.001) return null; const [lx, ly] = pts.link; return <circle cx={lx} cy={ly} r={18 + 12 * k} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={k} /> })()}
+      {(() => { const k = bump(since(A, 'why'), 0.8); if (k <= 0.001) return null; const [lx, ly] = pts.link; return <circle cx={lx} cy={ly} r={18 + 12 * k} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={k} /> })()}
       {/* b0: the twisted-pair runner and its limit */}
       {tpO > 0.001 && (
         <g opacity={tpO}>
@@ -924,7 +928,7 @@ function AnnexFiber({ A, P, scene }) {
       {(() => {
         const [cx, cy] = P ? map(320, 411) : [456, 440]
         const x = P ? cx + tw(N.cablePhone.l1, 19, 0.53) + 18 : cx + tw(N.cable[1], 20, 0.53) / 2 + 20
-        return <><Check x={x} y={cy - 7} s={0.6} o={A.p('planner', 0.4) * (1 - bonus)} /><Burst x={x} y={cy - 7} s={A.since('planner')} r={14} reduced={A.reduced} /></>
+        return <><Check x={x} y={cy - 7} s={0.6} o={A.p('planner', 0.4) * (1 - bonus)} /><Burst x={x} y={cy - 7} s={since(A, 'planner')} r={14} reduced={A.reduced} /></>
       })()}
       {/* b3: no metal, lightning, the copper ghost */}
       {!P && <Pill x={460} y={238} text={v.noMetal} s={20} c="var(--text-primary)" o={A.p('metal', 0.4)} />}
@@ -933,7 +937,7 @@ function AnnexFiber({ A, P, scene }) {
         if (o <= 0.001) return null
         const [bx, by] = P ? [212, 300] : [628, 84]
         const drop = 1 - A.p('lightning', 0.35, 0, backOut)
-        const flash = bump(A.since('lightning'), 0.5)
+        const flash = bump(since(A, 'lightning'), 0.5)
         return (
           <g opacity={o}>
             {flash > 0.001 && <circle cx={bx} cy={by + 20} r={40} fill="var(--warning)" opacity={0.3 * flash} />}
@@ -945,7 +949,7 @@ function AnnexFiber({ A, P, scene }) {
         const o = A.p('copper', 0.4)
         if (o <= 0.001) return null
         const a = P ? map(100, 470) : [650, 300], z = P ? map(100, 230) : [270, 300]
-        const k = A.reduced ? 1 : clamp(A.since('copper') / 1.4)
+        const k = A.reduced ? 1 : clamp(since(A, 'copper') / 1.4)
         const px = mix(a[0], z[0], k), py = mix(a[1], z[1], k)
         return (
           <g opacity={o}>
@@ -957,7 +961,7 @@ function AnnexFiber({ A, P, scene }) {
       })()}
       <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('fourteen', 0.45)} p={A.p('fourteen', 0.9, 0, lin)}
         sub={`${v.lab.sub}${A.on('list') ? v.lab.subAdd : ''}`} subP={A.on('list') ? mix(v.lab.sub.length / (v.lab.sub.length + v.lab.subAdd.length), 1, A.p('list', 0.5, 0, lin)) : A.p('build', 0.6, 0, lin)} />
-      <DockChip P={P} text={v.board.cards[1].dock} mark="open" hi={bump(A.since('whiteboard'), 1.0)} />
+      <DockChip P={P} text={v.board.cards[1].dock} mark="open" hi={bump(since(A, 'whiteboard'), 1.0)} />
       <FiveQs P={P} chip={0} o={A.p('far', 0.3) * (1 - A.p('far', 0.4, 2.0))} />
     </g>
   )
@@ -1107,7 +1111,7 @@ function FiberPlugs({ A, P, scene }) {
           <Pill x={P ? 506 : 900} y={46} text={v.halfway} s={20} anchor="end" c="var(--purple-text)" />
           {icons.map(([kind, cue], i) => {
             const o = A.p(cue, 0.3, i * 0.25)
-            const k = 1 + 0.25 * bump(A.since('behind') - i * 0.15, 0.4)
+            const k = 1 + 0.25 * bump(since(A, 'behind') - i * 0.15, 0.4)
             return o > 0.001 && (
               <g key={kind} opacity={o} transform={`translate(${icX[i]} 92) scale(${0.85 * k})`}>
                 <Glyph kind={kind} c="var(--text-primary)" />
@@ -1133,8 +1137,8 @@ function FiberPlugs({ A, P, scene }) {
                 <Plug kind={pl.k} x={x} y={y} s={PG.s} o={Math.max(sil, shown)} silhouette={1 - shown}
                   n={isLc ? 1 + A.p('pairs', 0.4) : 1} rows={isMpo ? 1 + A.p('twentyfour', 0.4) : 1}
                   rot={isSt ? 90 * A.p('twist', 0.5, 0, backOut) : 0}
-                  slide={isSc ? bump(A.since('clicks'), 0.6) : 0} flash={isSc ? clamp(A.since('clicks') / 0.6 - 0.2) : 0}
-                  latch={isLc ? bump(A.since('latch'), 1.0) : 0} />
+                  slide={isSc ? bump(since(A, 'clicks'), 0.6) : 0} flash={isSc ? clamp(since(A, 'clicks') / 0.6 - 0.2) : 0}
+                  latch={isLc ? bump(since(A, 'latch'), 1.0) : 0} />
                 {/* the latch tick */}
                 <path d={`M ${x - 8} ${y - (P ? 50 : 66)} L ${x} ${y - (P ? 42 : 58)} L ${x + 8} ${y - (P ? 50 : 66)}`} fill="none" stroke="var(--text-secondary)" strokeWidth="2.4" strokeLinecap="round" opacity={lt * (1 - shown)} />
                 <Txt x={x} y={lineY(0)} s={P ? 21 : 22} w={900} o={shown}>{pl.label}</Txt>
@@ -1226,7 +1230,7 @@ function FiberPlugs({ A, P, scene }) {
                 {comes > 0.001 && <circle cx={lx} cy={ly} r="16" fill="var(--success)" opacity={0.3 * comes} />}
                 <circle cx={lx} cy={ly} r="8" fill={comes > 0.5 ? 'var(--success)' : 'var(--background)'} stroke={dark > 0.5 ? FAULT : comes > 0.5 ? 'var(--success)' : 'var(--text-secondary)'} strokeWidth="2.5" />
                 <Check x={lx} y={ly - 34} s={0.6} o={comes} />
-                <Burst x={lx} y={ly} s={A.since('comes')} r={16} reduced={A.reduced} />
+                <Burst x={lx} y={ly} s={since(A, 'comes')} r={16} reduced={A.reduced} />
               </g>
             )
           })()}
@@ -1272,7 +1276,7 @@ function FiberPlugs({ A, P, scene }) {
             const glow = A.p('colors', 0.4) * (1 - A.p('clean', 0.4))
             return (
               <g key={tp.name}>
-                <FerruleTip x={x + TP.len / 2} y={y} len={TP.len} h={TP.h} kind={tp.name.toLowerCase()} o={o} />
+                <FerruleTip x={x + TP.len / 2} y={y} len={TP.len} h={TP.h} kind={tp.name.toLowerCase()} o={mix(0.45, 1, o)} />
                 <Swatch x={x - (P ? 80 : 90)} y={TP.sw} name={tp.label} fill={tp.fill} o={A.p(tp.cue, 0.4)} pulse={glow} nameW={glow > 0.3 ? 800 : 700} />
                 {tp.angle && (() => {
                   const ax = x + TP.len / 2, top = y - TP.h / 2

@@ -663,7 +663,7 @@ function ExamRoom({ A, P, V, o }) {
       {P && buys < 0.5
         ? <g opacity={A.p('apn', 0.4)}><Txt x={G.apTag[0]} y={G.apTag[1]} s={19} w={800} anchor="start">802.11n</Txt><Txt x={G.apTag[0]} y={G.apTag[1] + 24} s={19} w={800} anchor="start">Wi-Fi 4</Txt></g>
         : <Tag x={G.apTag[0]} y={G.apTag[1] + 6} text={apTagText} anchor="start" o={A.p('apn', 0.4)} c={buys > 0.5 ? WARN : 'var(--text-primary)'} glow={pulse(A, 'buys', 1.2)} />}
-      <XrayFile P={P} x={G.xray[0]} y={G.xray[1]} text={Rm.xray} o={A.p('fortymegabyte', 0.4)} p={0.06 + 0.1 * clamp(A.since('fortymegabyte') / 25)} />
+      <XrayFile P={P} x={G.xray[0]} y={G.xray[1]} text={Rm.xray} o={A.p('fortymegabyte', 0.4)} p={0.06 + 0.1 * (Number.isFinite(A.since('fortymegabyte')) ? clamp(A.since('fortymegabyte') / 25) : A.on('fortymegabyte') ? 1 : 0)} />
       <Txt x={G.tabTag[0]} y={G.tabTag[1]} s={19} w={800} o={A.p('tablets', 0.4)}>{Rm.tablet}</Txt>
       <Txt x={G.gig[0]} y={G.gig[1]} s={19} w={800} anchor={G.gig[2]} o={A.p('gigabit', 0.4)}>{Rm.radio}</Txt>
       <Txt x={G.catTag[0]} y={G.catTag[1]} s={19} w={800} anchor={G.catTag[2]} o={A.p('6a', 0.4)}>{Rm.cable}</Txt>
@@ -883,7 +883,24 @@ function SkyLinks({ A, P, scene }) {
   const leoPhase = b === 7 && A.on('race') && !A.reduced ? A.since('race') * 0.05 : b > 7 ? 0.3 : 0
   const leo = leoO > 0.001 ? { o: leoO, n: leoN, phase: leoPhase, hi: b === 7 ? A.p('clear', 0.5) * (1 - A.p('rain', 0.5)) : 0 } : null
   const leoTagO = b < 6 ? 0 : b === 6 ? A.p('hundred', 0.4) : 1
-  const leoWatch = b >= 6 && (b > 6 || A.on('drops')) ? { o: b === 6 ? A.p('drops', 0.4) : 1, text: b > 6 || A.on('twentyfive') ? V.leo.time : '', hi: b === 6 ? pulse(A, 'twentyfive', 1.2) : 0 } : null
+  const leoWatch = b >= 6 && (b > 6 || A.on('drops')) ? { o: b === 6 ? A.p('drops', 0.4) : 1, text: b > 6 ? V.leo.time : typ(V.leo.time, tp(A, 'twentyfive', V.leo.time)), hi: b === 6 ? pulse(A, 'twentyfive', 1.2) : 0 } : null
+  // the short LEO path (b6 «drops»): dish → a low satellite → ground station, with a request chip looping along it
+  const leoPathO = b === 6 ? A.p('drops', 0.5) : b === 7 ? 1 - A.p('race', 0.5) : 0
+  const leoPathP = b === 6 ? A.p('drops', 0.8, 0, easeInOut) : 1
+  const leoMid = (() => {
+    const x = (O.dish[0] + O.stAnchor[0]) / 2, rr = (O.leo[0] + O.leo[1]) / 2
+    return [x, O.E.cy - Math.sqrt(rr * rr - (x - O.E.cx) ** 2)]
+  })()
+  const leoPts = [O.dish, leoMid, O.stAnchor]
+  let leoChip = null
+  if (leoPathO > 0.001 && !A.reduced) {
+    const st = b === 6 ? A.since('drops') - 0.8 : A.t + 3
+    if (Number.isFinite(st) && st > 0) {
+      const q = (st / 1.4) % 1, seg = Math.floor(q * 4), k = q * 4 - seg
+      const path = [leoPts[0], leoPts[1], leoPts[2], leoPts[1], leoPts[0]]
+      leoChip = [mix(path[seg][0], path[seg + 1][0], k), mix(path[seg][1], path[seg + 1][1], k)]
+    }
+  }
   // dish turning (b7 «tracks»)
   const dishRot = b === 7 && A.on('tracks') && !A.reduced ? 18 * Math.sin(A.since('tracks') * 1.3) * (1 - A.p('roof', 0.6)) : 0
   // call window (b4–b6)
@@ -921,6 +938,13 @@ function SkyLinks({ A, P, scene }) {
         <Town x={G.town} y={surf(G.town)} o={A.p('town', 0.4) * (1 - A.p('roof', 0.5))} />
         <g opacity={A.p('town', 0.4) * (1 - A.p('roof', 0.5))}><SignalBars x={G.town - 14} y={surf(G.town) - 52} /><Txt x={G.town + 22} y={surf(G.town) - 54} s={19} w={900} anchor="start">5G</Txt></g>
       </g>}
+      {leoPathO > 0.001 && (
+        <g opacity={leoPathO} data-obj="leo path">
+          <polyline points={[leoPts[0], [mix(leoPts[0][0], leoPts[1][0], clamp(leoPathP * 2)), mix(leoPts[0][1], leoPts[1][1], clamp(leoPathP * 2))], ...(leoPathP > 0.5 ? [[mix(leoPts[1][0], leoPts[2][0], clamp(leoPathP * 2 - 1)), mix(leoPts[1][1], leoPts[2][1], clamp(leoPathP * 2 - 1))]] : [])].map(q => q.join(',')).join(' ')} fill="none" stroke="var(--text-primary)" strokeWidth="2.8" strokeLinejoin="round" />
+          <circle cx={leoMid[0]} cy={leoMid[1]} r="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.6" />
+          {leoChip && <circle cx={leoChip[0]} cy={leoChip[1]} r="6" fill="var(--text-primary)" />}
+        </g>
+      )}
       {chipPos && <circle cx={chipPos[0]} cy={chipPos[1]} r="9" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="4" data-obj="request" />}
       {/* "+ processing" under the GEO stopwatch, "≈ 0.3 s there / back" (desktop) */}
       <Txt x={G.proc[0]} y={G.proc[1]} s={19} w={700} fill="var(--text-secondary)" o={procO}>{V.stopwatch[2][0]}</Txt>
@@ -1055,10 +1079,10 @@ function MediaFinal({ A, P, scene }) {
     o: grow > 0.001 ? 0 : 1,
   }
   const c2 = {
-    hi: lit(2) + (b === 2 ? io(A, 'backup', 'rooms') : 0) + popAll,
+    hi: lit(2) + (b === 2 ? io(A, 'backup', 'rooms') + 0.8 * pulse(A, 'cables', 1.0) : 0) + popAll,
     answer: ans.backup.lines.map(l => l[0]), answerP: [typeAt('rg6', 2, ans.backup.lines[0][0]), typeAt('modem', 2, ans.backup.lines[1][0])],
     done: doneAt('modem', 2, 0.3),
-    icons: { cutLine: 1, stubs: { o: doneAt('digger', 2), cut: doneAt('digger', 2, 0.4), ok: doneAt('digger', 2, 0.8) } },
+    icons: { cutLine: 1, stubs: { o: doneAt('company', 2), cut: doneAt('digger', 2, 0.2), ok: doneAt('digger', 2, 0.6) } },
   }
   const c3 = {
     hi: lit(3) + (b === 2 ? io(A, 'rooms', '#3') : 0) + popAll,

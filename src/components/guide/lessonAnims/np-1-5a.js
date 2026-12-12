@@ -23,6 +23,8 @@ const tw = (text, s, k = 0.56) => String(text ?? '').length * s * k
 const typ = (text, p = 1) => { const s = String(text ?? ''); return s.slice(0, Math.round(s.length * clamp(p))) }
 const bump = (s, dur) => (s < 0 || s > dur ? 0 : Math.sin((Math.PI * s) / dur))
 // in on one cue, out on another (either may be omitted)
+// a since() value that stays finite: since() is +Infinity for an earlier beat's cue and -Infinity for a later one
+const fin = (v, alt) => (Number.isFinite(v) ? v : alt)
 const io = (A, a, b, d = 0.4, da = 0, db = 0) => (a ? A.p(a, d, da) : 1) * (b ? 1 - A.p(b, d, db) : 1)
 // typing progress for a text of n characters (≈ 22 characters a second, at least 0.35 s)
 const tp = (A, key, text, delay = 0) => A.p(key, Math.max(0.35, String(text || '').length / 22), delay, lin)
@@ -313,7 +315,7 @@ function PairTwist({ A, P, scene }) {
   const trick = A.p('trick', 0.5)
   const x0 = P ? 40 : mix(150, 100, A.p('trick', 0.8, 0, easeInOut))
   const jacketO = 1 - trick
-  const tagO = A.p('twisted', 0.4) * (1 - trick)
+  const tagO = A.p('twisted', 0.4) * (1 - A.p('signal', 0.4))
   const devs = v.devices
   const devPos = P ? [[60, 76], [190, 76], [320, 76]] : [[62, 160], [62, 250], [62, 340]]
   const devLabels = { pc: 'desk', phone: 'phone', ap: 'AP' }
@@ -329,12 +331,13 @@ function PairTwist({ A, P, scene }) {
   const crossings = A.b === 2 ? 18 * A.p('trading', 3.0, 0, lin) : 0
   const motorO = A.p('motor', 0.5) * (1 - A.p('utp', 0.4))
   const emiS = A.since('emi')
-  const emiK = Number.isFinite(emiS) ? emiS : 1000
+  const emiK = Number.isFinite(emiS) ? emiS : A.t + 100
   const emiP = A.b < 2 ? 0 : A.on('emi') ? (A.reduced ? 1 : Math.min(1, emiK / 0.8) < 1 ? emiK / 0.8 : 0.35 + 0.65 * ((emiK * 0.9) % 1)) : 0
   const emiO = A.p('emi', 0.3) * (1 - A.p('utp', 0.4)) * (A.on('untwist') && !A.on('closer') ? 1 : 1)
   const pulse = A.b === 1 && A.on('difference') ? { o: 1 - A.p('difference', 0.3, 1.1), p: A.p('difference', 1.2, 0, lin) } : null
   // the scope
-  const scopeO = A.p('signal', 0.5) * (1 - A.p('utp', 0.4))
+  const scopeO = A.p('trick', 0.5, 0.3) * (1 - A.p('utp', 0.4))
+  const lanesO = [0, 1, 2].map(i => A.p('signal', 0.4, 0.2 * i))
   const s1 = A.p('jump', 0.5), sCl = A.p('closer', 0.6)
   const leftover = A.p('cancel', 0.6)
   const traces = [
@@ -407,7 +410,7 @@ function PairTwist({ A, P, scene }) {
         </g>
       )}
       {/* the scope */}
-      <Scope P={P} o={scopeO} headP={tp(A, 'rxhead', 'Receiver')} headO={A.p('rxhead', 0.3)} traces={traces} minus={minus} />
+      <Scope P={P} o={scopeO} lanesO={lanesO} headP={tp(A, 'rxhead', 'Receiver')} headO={A.p('rxhead', 0.3)} traces={traces} minus={minus} />
       {A.b >= 2 && A.on('cancels') && !A.on('untwist') && <Burst x={P ? 470 : 880} y={P ? 470 : 360} s={A.since('cancels')} r={22} reduced={A.reduced} />}
       {leftover > 0.001 && <Tag x={P ? 270 : 825} y={P ? 600 : 440} text={v.noiseLeft} c={FAULT} o={leftover * (1 - A.p('utp', 0.4))} />}
       {/* b4–b6: the big cable end */}
@@ -569,7 +572,7 @@ function CatLadder({ A, P, scene }) {
   const recab = A.on('recables')
   const wallTag = recab ? pay.wallTagNew : pay.wallTag
   const swSpeed = fixed ? pay.speedFixed : pay.speed
-  const blink = A.on('comes') && !A.reduced ? (Math.floor(A.since('comes') * 4) % 2 === 0 ? 1 : 0.25) : A.on('comes') ? 1 : 0
+  const blink = A.on('comes') && !A.reduced ? (Math.floor(fin(A.since('comes'), A.t) * 4) % 2 === 0 ? 1 : 0.25) : A.on('comes') ? 1 : 0
   const ceX = P ? 330 : 780, ceY = P ? 430 : 150
   const pairX = ceX + 18 * 0.707 * (P ? 1 : 1), pairY = ceY - 18 * 0.707
   const testerO = A.p('tests', 0.4)
@@ -656,6 +659,10 @@ function CatLadder({ A, P, scene }) {
                   </g>
                 )
               })()}
+              {order.filter(id => id !== 'cat7').map(id => {
+                const so = 0.6 * (1 - rowO(R[id])) * (['cat5e', 'cat6', 'cat6a'].includes(id) ? 1 - 0.75 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4)) : 1)
+                return so > 0.001 && <rect key={`slot${id}`} x={24} y={yOf(id) - 26} width={492} height={52} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
+              })}
               {order.map(phoneRow)}
               {pNoteO > 0.001 && <Txt x={270} y={600} s={19} w={800} o={pNoteO} fill={pNote[1] === 'mix' ? WARN : 'var(--text-primary)'}>{typ(pNote[0], tp(A, pNote[1], pNote[0]))}</Txt>}
             </g>
@@ -1114,7 +1121,7 @@ function LinkBudget({ A, P, scene }) {
   const ruleK = A.p('rule', 0.5)
   const fullO = A.p('full', 0.4) * (1 - trap)
   const halfOn = A.on('half')
-  const ph = A.reduced ? 0 : Math.floor(Math.max(0, A.since('half')) * 1.25) % 2
+  const ph = A.reduced ? 0 : Math.floor(Math.max(0, fin(A.since('half'), A.t)) * 1.25) % 2
   const rightO = fullO * (halfOn ? (ph === 0 ? 1 : 0.15) : 1)
   const leftO = fullO * (halfOn ? (ph === 1 ? 1 : 0.15) : 1)
   const cableP = A.p('plug', 0.6)
@@ -1134,9 +1141,9 @@ function LinkBudget({ A, P, scene }) {
   const bestO = A.p('best', 0.4) * (1 - trap)
   // b3 frames meeting in the middle
   const bothO = A.p('bothsend', 0.4) * (1 - ruleK)
-  const fk = A.reduced ? 0.8 : (Math.max(0, A.since('bothsend')) * 0.8) % 1
+  const fk = A.reduced ? 0.8 : (Math.max(0, fin(A.since('bothsend'), A.t)) * 0.8) % 1
   const mid = (D.ax[0] + D.ax[1]) / 2
-  const errN = A.on('errors') ? 3 + Math.floor((A.reduced ? 2 : A.since('errors')) * 7) : 0
+  const errN = A.on('errors') ? 3 + Math.floor((A.reduced ? 2 : fin(A.since('errors'), 2.6)) * 7) : 0
   const tagsO = 1 - ruleK
   return (
     <g>
