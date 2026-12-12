@@ -118,3 +118,39 @@ all fixed in a short third pass.
 Tooling lessons: give each fix agent its own scene file and a per-file brief so five can work at once; capture
 folders must start empty (leftover frames from a longer earlier run were mixed into review sheets); a moving
 progress bar has to be big enough to count as motion for the stillness scan.
+
+## Chapter 1.4 (Phase 223): two parts, plan reviewed before building, full panel in two rounds
+
+The second video made with the standard (Part 1 27 min, Part 2 25 min). All five reports passed grading (SME: 428
+claims checked, 2 wrong on screen and 11 imprecise; blind beginner answered 21/22 and 24/24 quiz items from the
+video). What the panel still found, so the next plan avoids it:
+
+- **A payoff delivered as a typed text card** (motion MUST): remote access's policy summary was a 25-second card
+  over the diagram. The rules belong ON the diagram, each applied on its spoken phrase (doors shutting, a fence, a
+  wall); a card can be a three-line legend at most.
+- **A picture that contradicts the narration**: SNMPv3 "usernames and encryption" drawn while the pill still said
+  "community: public"; GRE "inside" IPsec drawn as two parallel tubes. Check every comparison picture against the
+  sentence that names it.
+- **A story chip that invites the wrong exam answer**: the "Ticket #2: VPN up, passes nothing" chip stayed on screen
+  through the whole GRE scene, so a learner linked the ticket to GRE (protocol 47) instead of ESP (50). Hide a
+  ticket while a different answer is being taught.
+- **Analogies as plain text tables** instead of small pictures on the analogy words.
+- **Labels on panel borders, chips over device labels, paths through labels** (motion + phone): the commonest layout
+  finding. Give every label its own lane in the plan's geometry.
+- **Teacher voice**: 35 seconds of number ranges followed by "don't memorize those"; a scene that undid an earlier
+  claim (SMTP 25 → "SMTPS 587" read as a replacement); a homework of ~3 hours not split into evenings; a title card
+  that reused a lab's name and promised the other part's topics; "last scene" said three scenes early.
+- **Phone, shared code**: a 10-word spoken list ("emergency … debugging") ran past the two-line subtitle clamp
+  (fixed: `phraseChunks` now also splits by characters, 72 portrait / 90 desktop); subtitles broke at in-word hyphens
+  (fixed: non-breaking hyphen); the phone chapter map never showed Part 2's topics (fixed: `peekItemCues` + card
+  swap); the phone lab panel had no heading.
+
+Round 2 (motion + phone, because 21 lines were re-recorded and several scenes rebuilt): motion verified 33 round-1
+items fixed and 5 partly; new MUSTs were an empty opening frame (ipsec b7 dissolved the previous diagram before the
+new one arrived), anycast paths through a label and port-pair highlights piling up. Phone verified all three of its
+round-1 MUSTs and the hyphen fix across 272 frames. All fixed by four agents in one pass.
+
+Process lessons: six builder agents (one scene file each, from one shared BUILDER_BRIEF) plus a per-scene preview
+tool (render chosen scenes at chosen beat:time points and lint them) let every builder check its own frames before
+the full run; that is why run.sh passed with 0 findings straight after the panel fixes.
+

@@ -3551,6 +3551,9 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 224 — Chapter 1.5 video (IN PROGRESS)
+- **Stage 1 (plan):** docs/video-plans/network-plus-1-5.md being written from the chapter, practice, Labs 14–16 and the 1.4 panel lessons (now recorded in docs/video-review-panel.md, "Chapter 1.4 (Phase 223)"). Next: five-agent plan review, then build.
+
 ### Phase 223 — Chapter 1.4 video (SHIPPED, two parts)
 - **Plan (stage 1):** docs/video-plans/network-plus-1-4.md, DRAFT v1: 7,747 words ≈ 43–45 min recorded, so TWO parts by the standard (over ~40 min): Part 1 "Doors and everyday services" (pages 1–6, Lab 11, ~23 min), Part 2 "Watching, tunnels, and who gets the packet" (pages 7–13, Labs 12–13 + quiz, ~21 min). Story: a firewall log line DENY TCP 192.168.10.11:51544 → 10.20.1.10:443 and a contractor's wrong "allow source port 443" rule (Part 1); two tickets, phones that ring with no sound (RTP blocked) and a VPN that's up but passes nothing (ESP is protocol 50, no port) (Part 2). All 31 leaf bullets and every quiz item mapped to a scene. 
 - **Plan review (stage 2):** five agents reviewed v1 in parallel (all passed grading); an editor wrote v2 from all five reviews, and a confirmation round returned APPROVE WITH CHANGES from every reviewer (SME 1 line: Lab 11 is FrontDesk → Records, not "this exact exchange"; teacher 4 lines incl. "seal" spoken before it's recalled and the 45-word GRE sentence split; beginner 3 lines; motion 17 and phone 18 layout items, mostly new overlaps the v2 fixes created plus stale v1 SHOW text).
