@@ -1505,7 +1505,8 @@ const LESSON_1_5 = {
         rowCues: ['p', 'l14', 'l15', 'l16', 'quiz', 'next'],
         previewRows: true,
         pagesDesc: [['Day 1: pages 1–6', 'day1'], ['Day 2: pages 7–12', 'day2']],
-        lineCues: { l14: { desc: 'd14', opens: 'o14' }, l15: { desc: 'd15', opens: 'o15' }, l16: { desc: 'd16', opens: 'o16' } },
+        // `next: { desc }` types the next row's description on «shapes» (desktop and phone), not with the row on «next»
+        lineCues: { l14: { desc: 'd14', opens: 'o14' }, l15: { desc: 'd15', opens: 'o15' }, l16: { desc: 'd16', opens: 'o16' }, next: { desc: 'shapes' } },
         // homework only: each lab row carries its day (overrides the intro's LAB_DESC_1_5)
         labDesc: {
           'ch1-5-across-the-parking-lot': 'Day 2 · Fiber to the annex',
@@ -1519,17 +1520,13 @@ const LESSON_1_5 = {
           quiz: { d: 'Day 3 · covers every page', p: ['Day 3 · covers every page', '80% finishes the chapter'] },
           next: { d: 'Network Topologies, Architectures, and Types', p: 'Topologies: from star to spine and leaf' },
         },
-        // component change 8 (v3): types "(Lab 13)" onto Lab 14's SECOND description line (line index 1) on «thirteen»
-        descAppend: { l14: ['(Lab 13)', 'thirteen', 1] },
-        // plan homework b1: on DESKTOP the same append reads "(Lab 13 · Keeping Watch)", completed on «Watch→kw». ClassPlan
-        // has one descAppend per row, so the desktop form is kept here for the builder (unsure whether the component should
-        // take a { d, p } form instead); with it unused, desktop shows the phone text "(Lab 13)".
-        descAppendDesktop: { l14: ['(Lab 13 · Keeping Watch)', 'kw', 1] },
+        // component change 8 (v3): types "(Lab 13)" onto Lab 14's SECOND description line (line index 1) on «thirteen»;
+        // desktop (one description line, so it types right-aligned under "opens …") reads "(Lab 13 · Keeping Watch)",
+        // typed on «Watch→kw» (the two words are adjacent in the narration)
+        descAppend: { l14: { d: ['(Lab 13 · Keeping Watch)', 'kw', 1], p: ['(Lab 13)', 'thirteen', 1] } },
         // rowPulse { cueKey: rowCueKey }: b0 «connectors» the pages description pulses, b1 «first» the Lab 14 row, b3
         // «eighty» the quiz row's "80% finishes the chapter", «there» the next row glows once
         rowPulse: { connectors: 'p', first: 'l14', eighty: 'quiz', there: 'next' },
-        // b3: the next row's description types on «shapes» (the row itself appears on «Next→next»)
-        rowDescCues: { next: 'shapes' },
         rowGlyphs: { next: [['star-topo', 'stars'], ['spine-leaf', 'spine']] },
       },
       beats: [
