@@ -28,6 +28,14 @@ SPOKEN = [
     (r'\bPoE\b', 'P O E'), (r'\bLACP\b', 'L. A. C. P.'),
     (r'\bTCP/IP\b', 'T C P I P'), (r'\bOSI\b', 'O S I'), (r'\bIPv4\b', 'I P version four'), (r'\bIPv6\b', 'I P version six'), (r'\bMAC\b', 'mack'), (r'\bDEC\b', 'Deck'), (r'\bARP\b', 'arp'), (r'\bSYN\b', 'sin'), (r'\bACK\b', 'ack'), (r'\bA to F\b', 'eh to F'), (r'\bIDS\b', 'I D S'), (r'\bIPS\b', 'I P S'), (r'\bQoS\b', 'Q O S'), (r'\bEF\b', 'E F'), (r'\bSQL\b', 'S Q L'), (r'\bSSL\b', 'S S L'), (r'\bTLS\b', 'T L S'), (r'\bOUI\b', 'O U I'), (r'\bFIN\b', 'fin'), (r'\bIPsec\b', 'I P sec'),
     (r'\bIaaS\b', 'eye-as'), (r'\bPaaS\b', 'pass'), (r'\bSaaS\b', 'sass'), (r'\bNaaS\b', 'nass'), (r'\bNAT\b', 'nat'), (r'\bWAN\b', 'wan'),
+    # 1.5 (checked with Tokenizer().phonemize in context): 802.x names read "eight hundred two point three", "ax" as
+    # "axe" and a bare letter A as "uh"; coax read "kokes", ST "saint", OM "om", DAC switched between "dack" and D-A-C
+    (r'\b802\.(\d+)([a-z]{0,2})\b', lambda m: 'eight oh two dot ' + {'3': 'three', '11': 'eleven'}.get(m.group(1), m.group(1)) + ''.join(' ' + ('eh' if c == 'a' else c.upper()) for c in m.group(2))),
+    (r'\bthe A and the A C\b', 'the eh and the eh C'), (r'\bax starts with an A\b', 'eh X starts with an eh'),
+    (r'\bposition A\b', 'position eh'), (r'\ba for augmented\b', 'eh for augmented'),
+    (r'BASE-ER\b', 'BASE E R'), (r'\bAOC\b', 'eh O C'), (r'\bDACs\b', 'dacks'), (r'\bDAC\b', 'dack'), (r'\beSIM\b', 'ee-sim'),
+    (r'\bST\b', 'S T'), (r'\bOM(\d)\b', r'O M \1'), (r'\bOS(\d)\b', r'O S \1'), (r'\bOFNP\b', 'O F N P'), (r'\bSANs\b', 'sans'),
+    (r'\bLEO\b', 'lee-oh'), (r'\bCompTIA\b', 'comp-tee-uh'), (r'\bcoax\b', 'co-ax'), (r'\btwinaxial\b', 'twin axial'),
     (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
