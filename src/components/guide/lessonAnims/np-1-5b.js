@@ -96,7 +96,7 @@ function Line({ pts, p = 1, o = 1, c = 'var(--text-primary)', w = 3, dash }) {
 // ====================================================================================================================
 const COAX_LAYER_KEY = { conductor: 'conductor', insulation: 'insulation', shield: 'foil', braid: 'braid', jacket: 'jacket' }
 function CoaxLine({ A, P, scene }) {
-  const v = scene.visual, b = A.b
+  const v = scene.visual
   // stages
   const grow = A.p('#1', 0.9, 0.15, easeInOut) // b1: the cross-section grows, the icons move to the corner row
   const split = A.p('rg6', 0.8, 0, easeInOut) // b2: it shrinks into RG-6's place
@@ -342,7 +342,6 @@ function CoaxLine({ A, P, scene }) {
       <DockChip P={P} text={v.board.cards[2].dock} red="main line cut" mark="fault" o={chainO} hi={bump(A.since('backup'), 1)} />
       <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('fifteen', 0.45)} p={A.p('fifteen', 1.0, 0, lin)}
         sub={`${v.lab.sub}${A.on('labco') ? v.lab.subAdd : ''}`} subP={A.on('labco') ? mix(v.lab.sub.length / (v.lab.sub.length + v.lab.subAdd.length), 1, A.p('labco', 0.45, 0, lin)) : A.p('labmodem', 0.8, 0, lin)} />
-      {b < 0 && <Burst x={0} y={0} s={0} />}
     </g>
   )
 }
@@ -487,7 +486,7 @@ function FiberCore({ A, P, scene }) {
         const bx = wave.x0 + lam * 0.25, by = wave.y - amp - 10
         return (
           <g opacity={waveO}>
-            <polyline points={pts} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinejoin="round" clipPath={undefined} opacity={mix(0.3, 1, A.p('wavelength', 1.2, 0, lin))} />
+            <polyline points={pts} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinejoin="round" opacity={mix(0.3, 1, A.p('wavelength', 1.2, 0, lin))} />
             <path d={`M ${bx} ${by + 6} L ${bx} ${by} L ${bx + lam} ${by} L ${bx + lam} ${by + 6}`} fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
             <Txt x={bx + lam / 2} y={by - 8} s={20} w={800}>{A.on('nanometers') ? `λ (${v.nm})` : 'λ'}</Txt>
           </g>
@@ -991,7 +990,7 @@ function FerruleTip({ x, y, len = 120, h = 56, dir = 1, kind = 'upc', o = 1, dim
   return (
     <g opacity={o * (1 - 0.5 * dim)}>
       <path d={d} fill={tint('var(--text-secondary)', 18)} stroke="var(--text-primary)" strokeWidth="2.4" strokeLinejoin="round" />
-      <line x1={bx} y1={y + (kind === 'apc' ? off * 0 : 0)} x2={x + (kind === 'apc' ? dir * off / 2 : dir * 4)} y2={y} stroke="var(--text-primary)" strokeWidth="3" strokeDasharray="2 0" opacity="0.8" />
+      <line x1={bx} y1={y} x2={x + (kind === 'apc' ? (dir * off) / 2 : dir * 4)} y2={y} stroke="var(--text-primary)" strokeWidth="3" opacity="0.8" />
     </g>
   )
 }
@@ -1044,11 +1043,11 @@ function FiberPlugs({ A, P, scene }) {
     : { L: [80, 220, 140, 80], R: [740, 220, 140, 80], top: 242, bot: 280, xl: 228, xr: 732, panel: [455, 505], pol: [480, 192], clock: [398, 140], err: [480, 388], panelL: [480, 334] }
   const cross = A.p('reverse', 0.8, 0, easeInOut)
   const f1p = A.p('transmit', 1.8, 0, lin), f2p = A.p('other', 1.6, 0, lin)
-  const linkOn = A.p('other', 0.3, 1.6) * (1 - A.p('dark', 0.3))
+  const linkOn = A.p('other', 0.3, 1.6) * (1 - A.p('reverse', 0.3))
   const led = A.on('dark') ? 'dark' : linkOn > 0.5 ? 'on' : 'off'
   const mx = (PB.panel[0] + PB.panel[1]) / 2
   const f1pts = [[PB.xl, PB.top], [PB.panel[0], PB.top], [PB.panel[1], mix(PB.top, PB.bot, cross)], [PB.xr, mix(PB.top, PB.bot, cross)]]
-  const f2pts = [[PB.xr, PB.bot], [PB.panel[1], PB.bot], [PB.panel[0], mix(PB.bot, PB.top, cross)], [PB.xl, mix(PB.bot, PB.top, cross)]]
+  const f2pts = [[PB.xr, mix(PB.bot, PB.top, cross)], [PB.panel[1], mix(PB.bot, PB.top, cross)], [PB.panel[0], PB.bot], [PB.xl, PB.bot]]
   // ---------- b4: the closet close-up ----------
   const closeO = A.p('annex', 0.6) * (1 - A.p('habits', 0.5))
   const CQ = P
@@ -1061,7 +1060,7 @@ function FiberPlugs({ A, P, scene }) {
   // ---------- b5: polish + cleaning ----------
   const tipsO = A.p('habits', 0.5)
   const TP = P
-    ? { a: [150, 200], b: [390, 200], len: 100, h: 48, sw: 266, mate: [270, 392], mlen: 120, mx: [270, 344], cap: [150, 518], ev: [380, 518], R: 36, dirty: [270, 608] }
+    ? { a: [150, 200], b: [390, 200], len: 100, h: 48, sw: 266, mate: [270, 392], mlen: 120, mx: [270, 344], cap: [150, 508], ev: [380, 508], R: 36, dirty: [270, 622] }
     : { a: [330, 200], b: [630, 200], len: 130, h: 56, sw: 262, mate: [480, 360], mlen: 140, mx: [480, 312], cap: [290, 440], ev: [520, 440], R: 40, dirty: [760, 446] }
   const mateK = A.p('mate', 0.9, 0, easeInOut)
   return (
@@ -1097,8 +1096,7 @@ function FiberPlugs({ A, P, scene }) {
               const k = (x - xL) / 30
               return [-1, 1].map(sg => <circle key={`${i}${sg}`} cx={xL + 14 * k} cy={Y0 + sg * 20 * k} r="4" fill="var(--text-primary)" opacity={lightO * (1 - k)} />)
             }
-            const yy = across && x > xR ? Y0 : Y0
-            return <circle key={i} cx={x} cy={yy} r="6" fill="var(--text-primary)" opacity={lightO * clamp(Math.min(q, 1 - q) * 10)} />
+            return <circle key={i} cx={x} cy={Y0} r="6" fill="var(--text-primary)" opacity={lightO * clamp(Math.min(q, 1 - q) * 10)} />
           })}
           <Txt x={cx} y={P ? 160 : 176} s={20} w={800} o={A.p('work', 0.4) * (1 - A.p('ceramic', 0.4))}>{v.precise}</Txt>
           <Check x={cx} y={P ? 170 : 186} s={0.8} o={A.p('line', 0.4, 0.4)} />
@@ -1198,7 +1196,7 @@ function FiberPlugs({ A, P, scene }) {
             <g opacity={A.p('reverse', 0.4)}>
               <rect x={PB.panel[0]} y={PB.top - 22} width={PB.panel[1] - PB.panel[0]} height={PB.bot - PB.top + 44} rx="6" fill="none" stroke="var(--text-secondary)" strokeWidth="2.5" />
               <Txt x={PB.panelL[0]} y={PB.panelL[1]} s={19} w={700}>patch panel</Txt>
-              <XBadge x={PB.xr + 26} y={PB.bot + 30} s={0.6} o={A.p('reverse', 0.3, 0.8)} />
+              <XBadge x={mx} y={(PB.top + PB.bot) / 2} s={0.65} o={A.p('reverse', 0.3, 0.8)} />
             </g>
           )}
           <Txt x={PB.pol[0]} y={PB.pol[1]} s={P ? 21 : 22} w={900} o={A.p('polarity', 0.4)}>{v.polarity.label}{A.on('atob') ? ' · A-to-B' : ''}</Txt>
@@ -1213,7 +1211,7 @@ function FiberPlugs({ A, P, scene }) {
       {closeO > 0.001 && (
         <g opacity={closeO}>
           <g opacity={0.3}>
-            <AnnexMap P={P} t={t} reduced={A.reduced} o={{ conduit: 1, fiber: 1 }} lbl={{ clinicPanel: A.p('panel', 0.4) }} names={{ clinicPanel: P ? v.annex.panel.p : v.annex.panel.d }} />
+            <AnnexMap P={P} t={t} reduced={A.reduced} o={{ conduit: 1, fiber: 1 }} lbl={{ clinicName: 0, annexName: 0, lot: 0, closet: 0, desk: 0, clinicPanel: A.p('panel', 0.4) }} names={{ clinicPanel: P ? v.annex.panel.p : v.annex.panel.d }} />
           </g>
           <rect x={CQ.box[0]} y={CQ.box[1]} width={CQ.box[2]} height={CQ.box[3]} rx="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
           <Txt x={CQ.title[0]} y={CQ.title[1]} s={20} w={900} anchor="start">clinic closet</Txt>
@@ -1227,7 +1225,7 @@ function FiberPlugs({ A, P, scene }) {
               <g>
                 {comes > 0.001 && <circle cx={lx} cy={ly} r="16" fill="var(--success)" opacity={0.3 * comes} />}
                 <circle cx={lx} cy={ly} r="8" fill={comes > 0.5 ? 'var(--success)' : 'var(--background)'} stroke={dark > 0.5 ? FAULT : comes > 0.5 ? 'var(--success)' : 'var(--text-secondary)'} strokeWidth="2.5" />
-                <Check x={lx + (P ? 0 : 0)} y={ly - 34} s={0.6} o={comes} />
+                <Check x={lx} y={ly - 34} s={0.6} o={comes} />
                 <Burst x={lx} y={ly} s={A.since('comes')} r={16} reduced={A.reduced} />
               </g>
             )
