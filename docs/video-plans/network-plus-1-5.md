@@ -1,10 +1,24 @@
 # Network+ 1.5 Transmission Media and Transceivers — video plan
 
-Status: IN REVIEW — v2 — 2026-12-12 (plan review round 1 run: SME, master teacher, motion designer, blind beginner,
-phone learner; every MUST-FIX and SHOULD-FIX applied, see "Review log"; the static check passes at the new ≤ 11-word
-stillness target, see "Motion plan check"; confirmation round next) · Standard: docs/video-build-standard.md · Models:
-docs/video-plans/network-plus-1-4.md (APPROVED v3) and network-plus-1-3.md, with every lesson in their Review logs and in
-docs/video-review-panel.md applied up front (see "Lessons from the 1.3 and 1.4 reviews").
+Status: APPROVED v3 — 2026-12-12 · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-1-4.md
+(APPROVED v3) and network-plus-1-3.md, with every lesson in their Review logs and in docs/video-review-panel.md applied
+up front (see "Lessons from the 1.3 and 1.4 reviews").
+
+**Approval summary.** Plan review round 1 (five reviewers) produced v2; the confirmation round returned APPROVE WITH
+CHANGES from all five, and v3 applies every required change and every N-item, NICE ones included; no further review
+round is needed. The SME asked for the LEO number in the sky pin to carry "milliseconds" (it had picked up
+"kilometers"), the connectors pin to say "never plug a blue UPC into a green APC" (not "never mates"), the optic gloss
+in fiber-modes b4 to read "a light source, usually a laser" so multimode's LEDs don't contradict it, the phone "Field"
+pill to keep "good Cat 5", and the coax / final hedges to say no more than "very unlikely"; it confirmed Q1–Q5. The
+master teacher asked for a two-numbers pin with both units, "Dana's fourth question", twist b4 split into two beats
+(one idea per beat), and the optional splits of categories b1 and names b3, plus a non-ticked map aside. The blind
+beginner (43 / 43, all taught) asked for "the twisted pair" (not "the copper") in the halfway line, plus small
+listener polish (the STP clause reordered, a channel gloss, the reason restored in final b2, "a real switch doesn't need
+that"). The motion designer confirmed the ≤ 11-word stillness independently and asked for coordinate and exit fixes in
+fourteen scenes (sky, wifi-bands, dac, annex, fiber-modes, twist, plenum, coax, final, optics, open, wifi-std,
+categories, fiber-light). The phone learner asked for thirteen phone geometry fixes, fixed LinkPath phone label
+positions, an AnnexMap minimum label pitch when scaled, and three ClassPlan options (`descAppend` line index,
+`rowGlyphs`, `subCues`). See "Review log".
 
 ## Goals
 - Make all **21 official leaf bullets** of objective 1.5 understood (src/data/guides/network-plus/objectives.js): 802.11
@@ -24,7 +38,7 @@ docs/video-review-panel.md applied up front (see "Lessons from the 1.3 and 1.4 r
   (higher bands have more room for wide channels), channels 1 / 6 / 11, channel width, theoretical vs real speed,
   backward compatibility, Wi-Fi 6E; 4G LTE vs 5G, millimeter wave, GEO vs LEO with the latency arithmetic, rain fade.
 - Reading-only extras (named in the video at most, detail left to the page): Cat 3 and Cat 7 (Cat 7 named in
-  categories b3 with its one exam fact: it is not the minimum for 10 Gbps at 100 m), the S/FTP naming rule (one sentence, twist b4), 2.5GBASE-T / 5GBASE-T ("ports faster than a gigabit"),
+  categories b4 with its one exam fact: it is not the minimum for 10 Gbps at 100 m), the S/FTP naming rule (one sentence, twist b5), 2.5GBASE-T / 5GBASE-T ("ports faster than a gigabit"),
   the SR4/LR4 lane detail, the OM-grade reach table (only "OM1 ≈ 33 m" is spoken), BiDi optics, 16 / 32 GFC speeds,
   iSCSI's Ethernet optics, 10BASE2, OFDMA / MU-MIMO, OFNR and other fiber markings. None is a leaf bullet.
 - Quiz (21 items) + page checks (22, incl. one matching) + pretest (5): every item is answerable from the video alone
@@ -48,8 +62,8 @@ docs/video-review-panel.md applied up front (see "Lessons from the 1.3 and 1.4 r
 ### Quiz map (every item → where the video teaches it)
 | Item | Answer | Taught in |
 |---|---|---|
-| Q1 25 km, single-mode, 10 Gbps | 10GBASE-ER | names b2 (E = extended, 40 km), b3 (ER read aloud); fiber-modes b5 |
-| Q2 PC at 100 Mbps, jack says Cat 5 | Cat 5 = 100 Mbps; gigabit needs 5e | categories b1, b5 |
+| Q1 25 km, single-mode, 10 Gbps | 10GBASE-ER | names b2 (E = extended, 40 km), b4 (ER read aloud); fiber-modes b5 |
+| Q2 PC at 100 Mbps, jack says Cat 5 | Cat 5 = 100 Mbps; gigabit needs 5e | categories b1, b6, pin b7 |
 | Q3 the S in 10GBASE-SR | short reach, multimode | names b2; fiber-modes b5, pin b8 |
 | Q4 match SC / LC / ST / MPO | square click / small latched pair / round twist / 12–24 fibers | connectors b1–b2, pin b6 |
 | Q5 100 Gbps in four 25 Gbps lanes | QSFP28 | optics b3, pin b8 |
@@ -66,10 +80,10 @@ docs/video-review-panel.md applied up front (see "Lessons from the 1.3 and 1.4 r
 | Q16 green plug, blue port | don't connect: polish types don't mate | connectors b5, pin b6 |
 | Q17 why single-mode for 250 m | the same cable carries faster speeds later | annex b1–b2 (G1; OM3 / OM4 named so it doesn't contradict OM1 ≈ 33 m) |
 | Q18 DSL modem's phone connector | RJ11 | plugs b1; coax b5 |
-| Q19 Cat 8 used appropriately | 25 Gbps server link, 20 m | categories b2 (25/40 Gbps, 30 m) |
+| Q19 Cat 8 used appropriately | 25 Gbps server link, 20 m | categories b3 (25/40 Gbps, 30 m) |
 | Q20 fiber type + jacket colour | single-mode, yellow | fiber-modes b6 ("To memorize: yellow means single-mode") |
 | Q21 40 Gbps port to four 10 Gbps servers | breakout cable | optics b3; dac b5 |
-| Checks (22) | — | choosing-media → open b4; twisted-pair → categories b2, plugs b2; ethernet-standards → names b2, budget b3; coax → coax b2–b3; fiber → fiber-modes b2, b4–b6; fiber-connectors → connectors b1, b3–b4; transceivers → optics b3, b4; dac → dac b1–b2; plenum → plenum b2–b4; wifi → wifi-std b2–b4; cellular-satellite → sky b2 ("running the same day, with no digging"), b5; compare (matching RJ45 / F-type / LC / MPO) → plugs b0, coax b3, connectors b1 |
+| Checks (22) | — | choosing-media → open b4; twisted-pair → categories b3, plugs b2; ethernet-standards → names b2, budget b3; coax → coax b2–b3; fiber → fiber-modes b2, b4–b6; fiber-connectors → connectors b1, b3–b4; transceivers → optics b3, b4; dac → dac b1–b2; plenum → plenum b2–b4; wifi → wifi-std b2–b4; cellular-satellite → sky b2 ("running the same day, with no digging"), b5; compare (matching RJ45 / F-type / LC / MPO) → plugs b0, coax b3, connectors b1 |
 | Pretest (5) | — | 100 m → budget b0; single-mode → fiber-modes b1; F-type → coax b3; plenum → plenum b2–b3; 802.11ac → wifi-std b2, b4 |
 
 ### Coverage (21 leaf bullets → scene)
@@ -79,19 +93,20 @@ Ethernet, Fibre Channel, SFP, QSFP → optics · twinaxial cable → dac · plen
 standards → wifi-bands, wifi-std · cellular, satellite → sky. The final scene recalls every one by its deciding fact.
 
 ## Length
-Counted by script from the SAY lines below (7 narrated exam pins included). v2 (after review round 1):
-- **≈ 5,879 words**, 22 scenes, 116 beats → ≈ 39 min at the 150 wpm planning rate, **≈ 35–38 min recorded** (1.3
+Counted by script from the SAY lines below (7 narrated exam pins included). v3 (APPROVED, after the confirmation round):
+- **≈ 5,906 words**, 22 scenes, 119 beats → ≈ 39 min at the 150 wpm planning rate, **≈ 35–38 min recorded** (1.3
   recorded 5,720 words in 34 min, ≈ 168 wpm, which gives ≈ 35 min; 1.4 ran 155–160 wpm with its pins, which gives ≈
   37–38 min). v1 was 5,354 words / 114 beats; round 1 added ≈ 525 words of requested teaching (glosses, the
   first-person teacher lines, the Cat 7 trap, OM3 / OM4, LEDs, the BNC name, non-plenum, the connectors pin, the G3
-  reorder, the homework hand-off), and the wifi-std split added two beats (one new beat each in wifi-std and connectors).
+  reorder, the homework hand-off) and two beats (wifi-std split, connectors pin) → v2 5,879 words / 116 beats. The
+  confirmation round added ≈ 27 words (the channel gloss, final b2's reason, the optic's light source, the sky pin's
+  units) and three beats (twist b4, categories b1 and names b3 each split in two; no words added by the splits).
 - **One video.** It is under the ~40-minute ceiling, and the labs argue for one class: Lab 14's spec needs pages 5–9
   (fiber, connectors, optics, plenum), and Lab 16 needs pages 3 and 10 (802.3 names and Wi-Fi), so any split leaves
   Part 1 with no lab of its own and puts all three labs after Part 2 (the labs are a chain, 14 → 15 → 16). The chapter
   also has only two mechanisms (modal dispersion, autonegotiation) and one calculation (GEO latency); the rest is
   recognition of names and numbers, which a single class with spaced recall (open → scene → pin → final) serves well.
-- Head-room: round 1 added ≈ 525 words. Up to ≈ 6,300 words (≈ 420 more than v2) this stays one video (≈ 40 min);
-  the confirmation round should add little. Beyond that, split after `connectors` (page 6): Part 1 "Copper and glass" (pages 1–6, ≈ 18
+- Head-room: up to ≈ 6,300 words (≈ 390 more than v3) this stays one video (≈ 40 min). Beyond that, split after `connectors` (page 6): Part 1 "Copper and glass" (pages 1–6, ≈ 18
   min), Part 2 "Modules, ratings, and the air" (pages 7–12), with the 1.4-style per-part map, plan and homework; all
   three labs would then sit in Part 2's homework.
 - No spoken durations for the video (the map shows the recorded minutes on screen, on the word "full"); lab times are spoken in
@@ -138,17 +153,19 @@ Counted by script from the SAY lines below (7 narrated exam pins included). v2 (
 3. **Kept as story (phone C2):** wifi-std b6's "Today's access points are 802.11n, Wi-Fi 4" is the chapter's story about
    Brightwater's exam rooms, not a claim about Lab 16's AccessPoint-PT (Lab 16 step 4 already says to record whatever
    its description lists). No change.
-4. **For the builder, in the same build (SME: "if S1, S2, S3, S8 or S11 change the video, add the same wording to the
-   chapter page"); the SME confirms in the confirmation round:**
-   - page 10 (Wi-Fi): say that higher bands are faster because they have more room for wide channels (not because a
-     higher carrier frequency "changes faster"), matching wifi-bands b0–b1. The 802.11ac cell already reads "up to
-     6.9 Gbps in the standard", which the video now says.
-   - page 5 or 6 (fiber): add the LED light source for older multimode gear beside "cheaper lasers at 850 nm"
-     (fiber-modes b4, pin b8).
-   - page 9 (plenum): use the exam word "non-plenum" for ordinary (CM / PVC) cable (plenum b2–b3).
-   - page 4 (coax / backup line) and Lab 15's briefing ("One digger can't take out both"): soften to "very unlikely"
-     to match coax b5 and final b2. If the builder would rather not touch the lab, the video can go back to "can't"
-     (the SME calls it defensible story shorthand); decide in the confirmation round.
+4. **DONE (outside this plan, after the confirmation round): the four alignments the SME asked for** ("if S1, S2, S3,
+   S8 or S11 change the video, add the same wording to the chapter page"). Nothing is left for the builder here.
+   - **page 10 (Wi-Fi), DONE:** it now says "higher bands have far more room for wide channels, so they carry more
+     data, but they fade faster", matching wifi-bands b1. The 802.11ac cell already reads "About 3.5 Gbps (up to 6.9
+     Gbps in the standard)", which matches the video's "in the standard".
+   - **fiber table + recap (light sources), DONE:** the table's light-source row now reads "Cheaper sources at 850 nm:
+     LEDs on older gear, low-cost lasers today", and the recap says "cheaper 850 nm light sources (LEDs on older
+     gear)", matching fiber-modes b4 and pin b8.
+   - **page 9 (plenum), DONE (already):** the chapter already used "non-plenum" (the page heading and the table row
+     "General purpose (non-plenum)"), matching plenum b2–b3.
+   - **"very unlikely", DONE:** chapter page 2 (ch-1-5.js line 148, "one backhoe is very unlikely to cut both lines")
+     and Lab 15's briefing ("One digger is very unlikely to take out both") match coax b5 and final b2. The video says
+     "digger", the chapter "backhoe"; harmless, since Lab 15's briefing uses both words for the same event.
 5. Otherwise the video uses the chapter's own examples (exam room 4, the annex at 250 m, the backup line, the storage
    server, the annex ceiling quote, the exam-room Wi-Fi, the van) and the labs' parts list. Lab 15's briefing ("a
    backhoe cut the clinic's fiber line") and the chapter ("the main line failed last month") agree with the video's
@@ -161,7 +178,7 @@ Counted by script from the SAY lines below (7 narrated exam pins included). v2 (
   last month), faster exam-room Wi-Fi. One question under all four: what does the signal travel on? Dana answers it the
   same way every time, with five questions (page 1).
 - **Thread:** the whiteboard's four cards. Each is solved on the diagram where its idea is taught: exam room 4 in
-  `categories` b5 (the wall jack says Cat 5 and a pair is broken: re-cabled with Cat 6, up at a gigabit); the annex
+  `categories` b6 (the wall jack says Cat 5 and a pair is broken: re-cabled with Cat 6, up at a gigabit); the annex
   across `annex` (fiber, single-mode), `connectors` (LC, polarity), `optics` (10GBASE-LR SFP+) and `plenum` (OFNP / CMP),
   every spec item added ON the shared AnnexMap where it belongs (on the conduit, at the panels, in the switches, on the
   ceiling); the backup line in `coax` (cable modem, F-type; one digger is very unlikely to cut both); the Wi-Fi in
@@ -188,18 +205,18 @@ Counted by script from the SAY lines below (7 narrated exam pins included). v2 (
 | 9 | budget | A hundred meters, and autonegotiation | 269 | ethernet-standards | `link-budget` (new; LinkPath) | Lab 16 |
 | 10 | coax | Coax: F-type and BNC | 294 | coax | `coax-line` (new; CableEnd, Plug) | Lab 15 |
 | 11 | fiber-light | Light in glass | 198 | fiber | `fiber-core` (new; FiberRun, FiberArc, CableEnd) | — |
-| 12 | fiber-modes | Single-mode vs multimode | 488 | fiber | `fiber-modes` (new; FiberRun, Hallway, Swatch) | exam pin |
+| 12 | fiber-modes | Single-mode vs multimode | 492 | fiber | `fiber-modes` (new; FiberRun, Hallway, Swatch) | exam pin |
 | 13 | annex | Which fiber for the annex? | 195 | fiber | `annex-fiber` (new; AnnexMap) | Lab 14 |
-| 14 | connectors | SC, LC, ST, MPO | 423 | fiber-connectors | `fiber-plugs` (new; Plug, AnnexMap) | exam pin (new in v2) |
-| 15 | optics | Transceivers: SFP and QSFP | 450 | transceivers | `optic-slots` (new; Optic, SwitchFace, RowTable) | exam pin, Lab 14 |
+| 14 | connectors | SC, LC, ST, MPO | 424 | fiber-connectors | `fiber-plugs` (new; Plug, AnnexMap) | exam pin (new in v2) |
+| 15 | optics | Transceivers: SFP and QSFP | 452 | transceivers | `optic-slots` (new; Optic, SwitchFace, RowTable) | exam pin, Lab 14 |
 | 16 | dac | DAC and twinax | 280 | dac | `dac-rack` (new; Optic, CableEnd) | — |
 | 17 | plenum | Plenum cable | 335 | plenum | `plenum-air` (new; Section) | exam pin |
-| 18 | wifi-bands | Three Wi-Fi bands | 205 | wifi | `wifi-bands` (new) | — |
+| 18 | wifi-bands | Three Wi-Fi bands | 216 | wifi | `wifi-bands` (new) | — |
 | 19 | wifi-std | The 802.11 standards | 404 | wifi | `wifi-table` (new; RowTable with band slots) | exam pin, Lab 16 |
-| 20 | sky | Cellular and satellite | 494 | cellular-satellite | `sky-links` (new; OrbitView) | exam pin |
-| 21 | final | Dana's whiteboard, done | 162 | compare | `media-final` (new; Whiteboard, AnnexMap, FiveQs) | — |
+| 20 | sky | Cellular and satellite | 496 | cellular-satellite | `sky-links` (new; OrbitView) | exam pin |
+| 21 | final | Dana's whiteboard, done | 169 | compare | `media-final` (new; Whiteboard, AnnexMap, FiveQs) | — |
 | 22 | homework | Homework | 166 | — | `class-plan` homework (reused) | Labs 14–16 |
-| | | **total** (116 beats) | **≈ 5,879** | ≈ 39 min at 150 wpm · **≈ 35–38 min recorded** | | |
+| | | **total** (119 beats) | **≈ 5,906** | ≈ 39 min at 150 wpm · **≈ 35–38 min recorded** | | |
 
 (Word counts are counted by script from the SAY lines, pins included; see "Motion plan check".)
 
@@ -290,8 +307,9 @@ cord and the PC right; the part past the 90 m mark turns dashed red), `scale` (s
   "wall cable", "patch cord". **Two bracket tiers** below: tier 1 (segment brackets) at y+40 with labels at y+66; tier 2
   (whole path) at y+96 with its label at y+122.
 - Phone vertical along x 150: switch y 110, cord 140–190, panel 190–210, wall cable 210–420, jack 420–436, cord 436–500,
-  PC y 540; labels to the RIGHT at x 196–516 (one lane, each at its segment's middle y; a bracket's label is that
-  segment label's second line, 19 units); the whole-path bracket at x 34 and the segment brackets at x 64; the
+  PC y 540; labels to the RIGHT at x 196–516 in one lane, at FIXED y positions (phone N7; "middle of the segment" put
+  cord 1's second line on the panel label): switch 110, cord 1 144 / 166, panel 204, wall 315 / 339, jack 428, cord 2
+  468 / 492, PC 540 (the second number is a bracket's label, the segment label's second line, 19 units); the whole-path bracket at x 34 and the segment brackets at x 64; the
   whole-path total is a one-line text at y 600 ("whole path ≤ 100 m"). No stretch on phones: the wall label changes
   instead. Nothing crosses a label.
 
@@ -349,7 +367,9 @@ fiber line.
 **AnnexMap** — the running thread: the clinic, the parking lot and the annex, with every spec item added ON it. Built
 like np-1-3.js `VpcMap`: one `annexSlots(P)` function returns fixed slots for desktop and phone; each slot takes `o`,
 `hi` and `lbl`; a `scale` prop scales the geometry and draws every lane label outside the scaled group at full size at
-the scaled lane position. Linted at 1.0 and 0.7, every label on, desktop and phone.
+the scaled lane position; when `scale` < 1, `annexSlots(P)` keeps a 26-unit minimum pitch between lane labels, pushing
+the lower one down (phone N13: the 28-unit pairs, cable 404 / 432 and annex optic 548 / panel 576, would be 19.6 apart
+at 0.7 and touch). Linted at 1.0 and 0.7, every label on, desktop and phone.
 - Desktop: ground line y 380. Clinic building x 40–270, y 150–380 with a closet inset (x 150–262, y 250–370: "closet
   switch" box at (206, 290), LC patch panel strip at (206, 340)). Parking lot x 270–650 (two parked-car icons at y 360).
   Conduit: a dashed line under the lot, y 410, x 206–706, with its fiber drawn inside when a scene says "fiber". Annex x
@@ -388,9 +408,10 @@ that move, a GEO satellite far up (desktop (480, 76); phone (270, 96)) with a zi
 station and back. The arc draws in sky b3 before the van drives onto it.
 - Desktop: distance counter x 40–300, y 60–140; GEO stopwatch x 760–920, y 60–140; LEO stopwatch UNDER it x 760–920,
   y 150–230; each stopwatch titled "GEO" / "LEO"; altitude tag "≈ 35,800 km" right of GEO (x 510–700, y 80).
-- Phone: counters y 116–196 (distance x 24–200, GEO stopwatch x 340–516; at y 196 the legs are at x ≈ 244 / 298, both
+- Phone: counters y 116–196 (distance x 24–224, GEO stopwatch x 340–516; at y 196 the legs are at x ≈ 244 / 298, both
   clear); LEO stopwatch x 380–516, y 206–270; GEO's "≈ 35,800 km" above it at (270, 60); "not to scale" start-anchored at
-  (24, 60); LEO altitude tag end-anchored at (506, 488).
+  (24, 60); LEO altitude tag centred at (275, 488) (end-anchored at 506 it would cross leg 2); the call window x
+  260–516, y 250–390, then a one-line chip at (270, 624) on the Earth body.
 
 **LabStrip** (reused from np-1-4.js, plus a two-line variant, Component change 4): every in-class lab pointer. Line 1 =
 the title "Lab N · what you'll do" (19 / 800), line 2 = `sub` (19 / 600, `--text-secondary`), each typed on its own
@@ -448,7 +469,8 @@ b2 SAY: "That ticket goes on Dana's whiteboard, next to three projects Brightwat
   a small red ✕ on a line icon; «bookings» a small calendar on card 3 "bookings: 0"; «Wi-Fi» card 4 "Exam-room Wi-Fi /
   make it faster".
 - Phone: the room shrinks into card 1 at (34,96); cards 2–4 at their slots; card 3's ✕-line icon at its top-right
-  corner and the calendar left of it; nothing below y 390 yet.
+  corner; the calendar + "bookings: 0" start-anchored on card 3's answer line (+88, empty until the final), so it
+  never meets the card's title; nothing below y 390 yet.
 
 b3 SAY: "Four jobs, and one question underneath all of them: what does the signal travel on? Copper, glass, or radio. That's called the transmission medium. And Dana picks it the same way every time, with five questions."
 - SHOW: «Four→jobs» the four cards pulse in turn; «underneath» a heading types across the right panel: "What does the
@@ -457,8 +479,9 @@ b3 SAY: "Four jobs, and one question underneath all of them: what does the signa
   heading lifts to one line "The medium: five questions", the icons and the medium line fade, and five empty question
   slots draw.
 - Desktop: heading two lines at y 92 / 118 (x 640–920); icons at y 166; "= the transmission medium" at y 214 (19 / 700);
-  on "five" the heading sits at y 104 and the slots draw at the FiveQs rows (y 160–438), so the compact badge at (780,
-  470) stays clear.
+  on "five" the heading sits at y 104 as one line at 20 units, start-anchored at x 628 ("The medium: five questions",
+  ≈ 291 units, ends by x 919), and the slots draw at the FiveQs rows (y 160–438), so the compact badge at (780, 470)
+  stays clear.
 - Phone: the heading is one line at y 414; the three icons at y 470 with "= the transmission medium" under them at y 520;
   on "five" the icons and that line give way to the five slots (y 452–612).
 
@@ -493,11 +516,13 @@ header "Today's class". Desktop: two columns (6 + 5). Phone: one column, card y 
 
 b0 SAY: "Here's the map for today: one class, and a full one, because this chapter is a shopping guide. It's packed with names and numbers. Nobody keeps them all after one viewing, so I'll tell you which ones to memorize, and give you a trick for the hardest."
 - SHOW: «map→here» the card + "You are here"; «full→mins» "about N min" fades in; «packed→preview» the eleven items
-  fade in at 35%, 0.5 s apart (5.5 s); «viewing» an aside tag "not all in one viewing ✓" (part-map `aside`, out on the
-  next beat's "copper"; desktop at (920, 72) right-anchored, phone (270, 592) inside the card under the items);
-  «memorize» the aside becomes "★ what to memorize"; «trick» it adds "+ tricks".
-- CHECK on the first phone capture with all 11 items lit that the aside pill at y 592 clears the last item (baseline y
-  560) and the card edge (618).
+  fade in at 35%, 0.5 s apart (5.5 s); «viewing» an aside tag "normal: nobody keeps it all" (teacher N5: no tick beside
+  "not all"; desktop at (920, 72) right-anchored, phone (270, 592) inside the card under the items); «memorize» the
+  aside becomes "★ what to memorize"; «trick» it becomes "★ what to memorize + tricks"; all out on the next beat's
+  "copper". Build note (phone C4): part-map's `aside` alias holds one text, so the three texts are three `tags` entries,
+  each with an `out` cue (no code change).
+- Phone C4 settled by arithmetic: the pill at pAt (270, 592) is box y 574–604; the last item's baseline is y 560
+  (bottom ≈ 565) and the card ends at 618, so it clears both; the widest text spans x 113–427.
 
 b1 SAY: "We start with copper: why the wires twist, the categories, and the plugs. Then the names of the Ethernet standards, and coax. Then glass: single-mode and multimode fiber, and its connectors. Then the modules that plug into switches, the short copper cables inside a rack, and the fire rating on cable. And last, the air: Wi-Fi, cellular, and satellite."
 - SHOW: «copper→out» the aside tag fades; items to full on their words: «twist→i1», «plugs→i2», «Ethernet→i3», «coax→i4», «multimode→i5»,
@@ -508,7 +533,9 @@ rowCues: ['today', 'p', 'l14', 'l15', 'l16', 'quiz']; labSlots { cue: 'three', n
 labDesc (≤ 30 chars, shared with homework): { 'ch1-5-across-the-parking-lot': 'Fiber to the annex',
 'ch1-5-the-backup-line': 'The coax backup line', 'ch1-5-reading-the-nameplates': 'Speeds, standards, Wi-Fi' }.
 Rows: desktop 6 × 54 = 324 ≤ 396; phone 6 × 80 = 480 ≤ 522 (lab rows two lines: "~45 min · Fiber to the annex" /
-"opens brightwater-1-4-watch.pkt"). The quiz row shows "Chapter quiz" until «eighty» types "80% finishes the chapter".
+"opens brightwater-1-4-watch.pkt"). The quiz row shows "Chapter quiz" until "eighty" types "80% finishes the chapter": ClassPlan draws a row's
+sub with the row, so this needs `subCues: { quiz: 'eighty' }` (Component change 8, phone N12c; built, not accepted as
+an early sub).
 
 b0 SAY: "And here's how it works. This video is today's class. Afterwards, your homework is the chapter's twelve pages."
 - SHOW: «video→today» today's row highlighted; «twelve→p» the pages row "Read pages 1–12".
@@ -547,28 +574,37 @@ b3 SAY: "Untwist them, and one wire sits closer to the motor than the other, so 
   grows taller than lane 2's; «cancel» lane 3 shows a leftover spike with a small red "noise left" tag (a fault);
   «tighter» the pair twists again with a tighter twist (more crossings); «faster» a tag "tighter twists → faster".
 
-b4 SAY: "Most twisted pair is UTP: unshielded twisted pair, where the twisting is its only protection. Shielded cable adds a layer of foil or braided metal around the pairs, for places full of electrical noise, like beside an X-ray machine's power supply; fiber, coming later, ignores that noise completely. You'll see it written STP, shielded twisted pair, or FTP for foil, and those letters have nothing to do with Spanning Tree, a switch feature you'll meet in chapter two, or with file transfer."
+b4 SAY: "Most twisted pair is UTP: unshielded twisted pair, where the twisting is its only protection. Shielded cable adds a layer of foil or braided metal around the pairs, for places full of electrical noise, like beside an X-ray machine's power supply; fiber, coming later, ignores that noise completely."
 - SHOW: «UTP» the scope, the pair, the motor and its strokes fade together (0.4 s) while the CableEnd returns large
   (desktop (300, 300) r 110; phone (270, 300) r 100) labelled "UTP: unshielded"; «only» its pairs glow; «Shielded» a
   foil ring draws around the pairs (CableEnd 'stp'), label "shielded"; «foil» the ring's tag "foil"; «braided» a dotted
-  braid ring outside it, tag "braid"; «electrical» noise strokes come in from the left and bounce off the shield;
-  «X-ray» an X-ray power-supply icon appears at the strokes' source (desktop (90, 300), left of the ring; phone (440,
-  150)); «fiber→fib» a small fiber glyph beside it "fiber: ignores it" (desktop (90, 380); phone end-anchored at (506,
-  205)); «STP» a label "STP = shielded twisted pair"; «FTP» it adds "· FTP (foil)"; «nothing» an amber tag "≠ Spanning
-  Tree"; «chapter» it adds "(chapter 2)"; «transfer» it adds "· ≠ file transfer" (one line: desktop centred at (300,
-  440); phone centred at (270, 600)).
+  braid ring outside it, tag "braid"; «electrical» noise strokes come in and bounce off the shield; «X-ray» an X-ray
+  power-supply icon appears at the strokes' source (desktop (90, 300), left of the ring, strokes running right; phone
+  (80, 170), upper left, strokes running down-right into the ring); «fiber→fib» a small fiber glyph with the tag
+  "fiber: ignores it" (desktop: the glyph at (90, 380) with the tag on two lines centred under it, "fiber:" / "ignores
+  it" at y 408 / 430, clear of the ring; phone: end-anchored at (506, 170)).
 - Desktop: leader labels run right from the ring (x 410–920), clear of the X-ray icon on the left.
-- Phone: labels stacked under the ring at y 420 / 450 / 480 / 510 ("UTP: unshielded" → "shielded", "foil", "braid",
-  "STP · FTP"), all centred; the amber tag at y 600 (41 characters ≈ 436 units, x 52–488).
+- Phone: labels stacked under the ring at y 426 / 454 / 482 / 510 ("UTP: unshielded" → "shielded", "foil", "braid",
+  then b5's "STP · FTP"), all centred (the first line's top clears the ring's bottom at 400).
 
-b5 SAY: "One catch: the shield must be connected to ground, normally at the patch panel, the strip in the network closet where the wall cables end. A shield that isn't grounded end to end can collect noise instead of blocking it."
+b5 SAY: "You'll see it written STP, shielded twisted pair, or FTP for foil, and those letters have nothing to do with file transfer, or with Spanning Tree, a switch feature you'll meet in chapter two."
+- SHOW: (split from b4 in v3, teacher N3: one idea per beat; the words are the same, reordered per beginner N2 so "or
+  with file transfer" no longer dangles after "chapter two") «STP» a label "STP = shielded twisted pair"; «FTP» it adds
+  "· FTP (foil)"; «nothing» an amber tag starts "≠"; «transfer» it reads "≠ file transfer"; «Spanning» it adds "· ≠
+  Spanning Tree"; «chapter» it adds "(chapter 2)".
+- Desktop: the amber tag one line centred at (300, 440) ("≠ file transfer · ≠ Spanning Tree (chapter 2)", ≈ 504
+  units, x 48–552).
+- Phone: the amber tag on two lines, centred: y 590 "≠ file transfer", y 618 "≠ Spanning Tree (chapter 2)" (45
+  characters on one line would break both margins).
+
+b6 SAY: "One catch: the shield must be connected to ground, normally at the patch panel, the strip in the network closet where the wall cables end. A shield that isn't grounded end to end can collect noise instead of blocking it."
 - SHOW: «catch» the amber tag fades; «ground» a ground wire runs from the shield ring down to a small patch panel icon
   with a ground symbol (desktop panel at (300, 470), below the ring; phone (440, 420)); «panel» its label "patch panel"
   (desktop start-anchored at (350, 476); phone centred at (440, 452)); «closet» a closet outline draws around the panel
-  and its label, tagged "closet: where wall cables end" (desktop (620, 476); phone in the y 560 lane); «grounded» the
-  ground wire breaks (dashed) and noise strokes start sticking to the shield ring; «collect» a red "no ground: collects
-  noise" tag (a fault; desktop (700, 420); phone y 600, replacing the closet tag's lane neighbour); «blocking» the wire
-  reconnects and the strokes fall away ✓.
+  and its label, tagged "closet: where wall cables end" (desktop start-anchored at x 510, y 476, so it clears the "patch
+  panel" label (x 350–467); phone in the y 570 lane); «grounded» the ground wire breaks (dashed) and noise strokes start
+  sticking to the shield ring; «collect» a red "no ground: collects noise" tag (a fault; desktop centred at (700, 420);
+  phone y 610); «blocking» the wire reconnects and the strokes fall away ✓.
 - Phone: the tags in the lane y 560–640, one per line (closet tag y 570, red tag y 610).
 
 ### 6 · categories — Categories set the speed (`cat-ladder`, new; RowTable, LinkPath)
@@ -590,17 +626,20 @@ b0 SAY: "Twisted pair is sold in categories, Cat for short. Each one is tested t
   372, 20 units), clear of the header row. Phone: the sample sits in the empty rows area (y 200–280), its tags at y 310
   / 340. It fades on the next beat's first cue.
 
-b1 SAY: "Here's the ladder the exam uses. I want you to watch the speed and distance; the megahertz only explains why. Cat 5: a hundred megahertz, and on the exam, a hundred megabits. Cat 5e, the enhanced version: still a hundred megahertz, but tested to stricter noise limits between the pairs, because gigabit sends on all four pairs at once. That's the minimum for any new gigabit run. Cat 6: two hundred fifty megahertz, also a gigabit."
+b1 SAY: "Here's the ladder the exam uses. I want you to watch the speed and distance; the megahertz only explains why. Cat 5: a hundred megahertz, and on the exam, a hundred megabits."
 - SHOW: «ladder» the sine sample fades; «speed→watch» the Speed and Distance headers outline; «megahertz» the "Tested
   to" header dims to 60%; «5→r5» row "Cat 5"; «hundred» its "100 MHz"; «megabits» its "100 Mbps" with the sub-line
-  "exam rule"; «5e→r5e» row "Cat 5e"; «enhanced» sub-line "e = enhanced"; «stricter» it adds "· stricter limits";
-  «gigabit» its "1 Gbps"; «four→all4» the sub-line adds ", 4 pairs"; «minimum» a ★ tag "★ new-gigabit minimum";
-  «6→r6» row "Cat 6"; «fifty» its "250 MHz"; «also» its "1 Gbps".
-- Phone: Cat 5 line 1 "Cat 5 · 100 Mbps" (+ distance later), line 2 "100 MHz · exam rule"; Cat 5e line 1 "Cat 5e ★ ·
-  1 Gbps", line 2 "100 MHz · e = enhanced"; the note lane y 600: "stricter" "stricter limits: all 4 pairs at once",
-  replaced on "minimum" by "★ the minimum for new gigabit runs"; Cat 6 line 2 "250 MHz".
+  "exam rule".
+- Phone: Cat 5 line 1 "Cat 5 · 100 Mbps" (+ distance later), line 2 "100 MHz · exam rule".
 
-b2 SAY: "Now the part people mix up. Cat 6 can carry ten gigabits, but only to fifty-five meters. For ten gigabits across the full hundred meters, you need Cat 6a, the augmented version, at five hundred megahertz. So a ten-gig access point eighty-five meters away needs Cat 6a. And at the top, Cat 8, for data centers: twenty-five or forty gigabits, but only thirty meters."
+b2 SAY: "Cat 5e, the enhanced version: still a hundred megahertz, but tested to stricter noise limits between the pairs, because gigabit sends on all four pairs at once. That's the minimum for any new gigabit run. Cat 6: two hundred fifty megahertz, also a gigabit."
+- SHOW: (split from b1 in v3, teacher N6: the framing and Cat 5 first, then 5e and 6) «5e→r5e» row "Cat 5e"; «enhanced»
+  sub-line "e = enhanced"; «stricter» it adds "· stricter limits"; «gigabit» its "1 Gbps"; «four→all4» the sub-line adds
+  ", 4 pairs"; «minimum» a ★ tag "★ new-gigabit minimum"; «6→r6» row "Cat 6"; «fifty» its "250 MHz"; «also» its "1 Gbps".
+- Phone: Cat 5e line 1 "Cat 5e ★ · 1 Gbps", line 2 "100 MHz · e = enhanced"; the note lane y 600: "stricter limits: all
+  4 pairs at once", replaced on "minimum" by "★ the minimum for new gigabit runs"; Cat 6 line 2 "250 MHz".
+
+b3 SAY: "Now the part people mix up. Cat 6 can carry ten gigabits, but only to fifty-five meters. For ten gigabits across the full hundred meters, you need Cat 6a, the augmented version, at five hundred megahertz. So a ten-gig access point eighty-five meters away needs Cat 6a. And at the top, Cat 8, for data centers: twenty-five or forty gigabits, but only thirty meters."
 - SHOW: «mix» an amber "mix-up" tag on the Cat 6 row (phone: in the y 600 lane, replacing the ★ note); «ten» Cat 6's
   sub-line "10 Gbps only to 55 m" types (amber); «fifty-five» "55 m" rings; «full» a ghost "100 m" cell appears at the
   distance column of the next, still empty row; «6a→r6a» that row fills "Cat 6a" with "10 Gbps", and the ghost cell
@@ -610,7 +649,7 @@ b2 SAY: "Now the part people mix up. Cat 6 can carry ten gigabits, but only to f
 - Phone: Cat 6 line 2 "250 MHz · 10 Gbps only to 55 m" (amber part from "ten"); Cat 6a line 2 "500 MHz · a = augmented
   · AP 85 m" with the AP icon at x 490; Cat 8 line 2 "2,000 MHz · data centers".
 
-b3 SAY: "Memory trick: every twisted-pair category stops at a hundred meters, except Cat 8 at thirty. The letters mean better: e for enhanced, a for augmented. Cat 7 exists too: shielded, ten gigabits to a hundred meters, but it's rarely installed in the U.S., so the minimum for ten gig at a hundred is still Cat 6a. I've left the rest to the reading."
+b4 SAY: "Memory trick: every twisted-pair category stops at a hundred meters, except Cat 8 at thirty. The letters mean better: e for enhanced, a for augmented. Cat 7 exists too: shielded, ten gigabits to a hundred meters, but it's rarely installed in the U.S., so the minimum for ten gig at a hundred is still Cat 6a. I've left the rest to the reading."
 - SHOW: «trick» the distance column outlines; «hundred→h100» the distance cells of Cat 5, 5e and 6 fill "100 m" and all
   four "100 m" cells glow (the rule is spoken here, so the cells fill here); «thirty→t30» Cat 8's "30 m" rings;
   «letters» the "e" and "a" sub-lines glow; «7» a row "Cat 7 · 10 Gbps · 100 m" slides in between 6a and 8 (in
@@ -620,14 +659,14 @@ b3 SAY: "Memory trick: every twisted-pair category stops at a hundred meters, ex
 - Phone: Cat 7 line 1 "Cat 7 · 10 Gbps · 100 m", line 2 "shielded · rare in the U.S. · page 2"; Cat 8 shifts to
   y 460 (line 2 at 486), still above the lane; the 6a ★ goes in the y 600 lane: "★ 10 Gbps · 100 m minimum: Cat 6a".
 
-b4 SAY: "One more habit: a link is only as fast as its weakest part. And the cable run includes everything: the cable in the wall, which ends on a patch panel in the closet; the jack at the desk; and the short patch cords at each end."
+b5 SAY: "One more habit: a link is only as fast as its weakest part. And the cable run includes everything: the cable in the wall, which ends on a patch panel in the closet; the jack at the desk; and the short patch cords at each end."
 - SHOW: «habit» the table fades out (desktop and phone) and a LinkPath draws (desktop y 340; phone the vertical layout
   from y 110); «weakest» one segment dips (a narrower stroke); «everything» the whole path glows once; «wall» the wall
   cable's label "wall cable" (lane B); «panel» "patch panel" (lane A); «closet→cl4» a closet outline around the switch
   and the panel; «jack» "wall jack" (lane A); «cords» both "patch cord" labels (lane B). Every part the narration names
   gets its label; a glow alone doesn't tell a beginner which part is which.
 
-b5 SAY: "So, exam room four. The wall jack's label says Cat 5: that wing was cabled twenty years ago. On the exam, that alone explains a hundred megabits. In real life, gigabit was designed to run on good Cat 5, so Dana also tests the cable, and one of the four pairs is broken. A hundred megabits needs only two pairs, but gigabit needs all four. She re-cables the run with Cat 6, and the port comes up at a gigabit."
+b6 SAY: "So, exam room four. The wall jack's label says Cat 5: that wing was cabled twenty years ago. On the exam, that alone explains a hundred megabits. In real life, gigabit was designed to run on good Cat 5, so Dana also tests the cable, and one of the four pairs is broken. A hundred megabits needs only two pairs, but gigabit needs all four. She re-cables the run with Cat 6, and the port comes up at a gigabit."
 - SHOW: «four→room4» Whiteboard card 1 docks as its chip "Exam room 4 · 100 Mbps" (Whiteboard `dock`; desktop top-left,
   phone top-right); the LinkPath's PC becomes "Exam room 4" and its switch end shows "100 Mbps" in red; «label» ONE tag
   "Cat 5" on the wall-cable segment, with a leader to the jack; «twenty» a small "cabled ~20 years ago" tag; «exam#2→examrule»
@@ -638,13 +677,17 @@ b5 SAY: "So, exam room four. The wall jack's label says Cat 5: that wing was cab
   wall tag changes "Cat 5" → "Cat 6" (amber change); «comes» the port's link light starts blinking; «gigabit#3→fixed»
   the switch end shows "1 Gbps ✓" and the chip becomes "Exam room 4 · 1 Gbps ✓" with a burst (chime on `fixed`). Both
   pills stay on screen to the end of the beat: neither claim is withdrawn.
-- Desktop: the chip at x 40, y 30–64; the two pills stack at x 60–520, y 110 / 160; the tester's cross-section at
-  (780, 150) r 40 with its two lines under it (y 214 / 238); the LinkPath stays at y 340.
+- Desktop: the chip at x 40, y 30–64; the two pills stack at x 60–520, y 110 / 160; the "Cat 5" wall tag under the wall
+  segment at (451, 384) with a leader up to the jack, and "cabled ~20 years ago" under it at (451, 410) (lane B at y
+  278 keeps "wall cable"; tier 1 is unused in this scene); the tester's cross-section at (780, 150) r 40 with its two
+  lines under it (y 214 / 238); the LinkPath stays at y 340.
 - Phone: the LinkPath becomes a column at x 90 (y 120–470; `scale` 0.8 on the shapes, labels stay 19) and its segment
-  labels fade except the wall tag; the pills stack in the band x 160–516 at y 190 ("Exam: Cat 5 = 100 Mbps") and y 236
-  ("Field: Cat 5 can do 1 Gbps"); the cross-section at (330, 430) r 40 with its two lines at y 520 / 548.
+  labels fade except the wall tag (start-anchored at (127, 286)), with "cabled ~20 years ago" as its second line at
+  (127, 308); the pills stack in the band x 160–516 at y 190 ("Exam: Cat 5 = 100 Mbps") and y 236 ("Field: good Cat 5
+  can do 1 Gbps", 31 characters: "good" stays, as on desktop); the cross-section at (330, 430) r 40 with its "pins 7–8
+  ✕" leader label at x 375–481, y 430, and its two lines at y 520 / 548.
 
-b6 PIN exam SAY: "On the exam: Cat 5 means a hundred megabits. Cat 5e and Cat 6 carry a gigabit to a hundred meters. Cat 6 carries ten gigabits only to fifty-five meters, Cat 6a ten the full hundred, and Cat 8 twenty-five or forty, but only to thirty."
+b7 PIN exam SAY: "On the exam: Cat 5 means a hundred megabits. Cat 5e and Cat 6 carry a gigabit to a hundred meters. Cat 6 carries ten gigabits only to fifty-five meters, Cat 6a ten the full hundred, and Cat 8 twenty-five or forty, but only to thirty."
 - The longest pin (≈ 45 words): CHECK it fits the phone pin card in the first capture (1.4's pins of this length did).
 
 ### 7 · plugs — RJ45 and RJ11 (`rj-plugs`, new; Plug)
@@ -704,22 +747,26 @@ b2 SAY: "T means twisted pair, as in 1000BASE-T. On fiber, the first letter afte
   start-anchored legend at x 40: y 530 "S" "S = short", y 560 "L" "L = long", y 590 "E" "E = extended"; the "kinds" tag
   + clock at y 630.
 
-b3 SAY: "Two more details. A number at the end counts lanes, separate paths whose speeds add up, so SR4 uses four fibers each way. And a C means twinax copper, which you'll meet later today. Now let's read a few together. 1000BASE-T: one gigabit on twisted pair. 10GBASE-T: ten gigabits on twisted pair, which means Cat 6a for the full hundred meters. 10GBASE-LR: ten gigabits, long reach, ten kilometers. And 10GBASE-ER: forty kilometers. In Lab sixteen, you'll write the 802.3 name of every link in the clinic."
+b3 SAY: "Two more details. A number at the end counts lanes, separate paths whose speeds add up, so SR4 uses four fibers each way. And a C means twinax copper, which you'll meet later today."
 - SHOW: «details» the decode blocks pulse once; «lanes» the -SR block gains "4" with four arrows inside it each way
-  ("4 + 4"); «four» the arrows light one by one, both directions; «C» a row "C = twinax copper" (full text colour);
-  «later» it gets "(later today)"; «together» the decode blocks, the T row, the "on fiber" tag and the C row fade, the
-  ruler slides up to the top (desktop y 130; phone y 110, tick letters and short distances only, its legend fades) and a
-  reading list fills the space under it: «1000BASE-T» "1000BASE-T → 1 Gbps · twisted pair"; «10GBASE-T» "10GBASE-T →
-  10 Gbps · twisted pair"; «6a» it adds "· Cat 6a for 100 m"; «10GBASE-LR» "10GBASE-LR → 10 Gbps · long · 10 km" with
-  its marker on the ruler glowing; «10GBASE-ER» "10GBASE-ER → 40 km" and the E marker glows; «sixteen» a LabStrip "Lab
-  16 · name every link"; «clinic» its sub "the 802.3 name of each clinic link".
+  ("4 + 4"); «four» the arrows light one by one, both directions; «C» a row "C = twinax copper" (full text colour;
+  desktop on the T row's line, start-anchored at (520, 300), clear of the ruler's labels; phone y 390); «later» it gets
+  "(later today)".
+
+b4 SAY: "Now let's read a few together. 1000BASE-T: one gigabit on twisted pair. 10GBASE-T: ten gigabits on twisted pair, which means Cat 6a for the full hundred meters. 10GBASE-LR: ten gigabits, long reach, ten kilometers. And 10GBASE-ER: forty kilometers. In Lab sixteen, you'll write the 802.3 name of every link in the clinic."
+- SHOW: (split from b3 in v3, teacher N6) «together» the decode blocks, the T row, the "on fiber" tag and the C row fade,
+  the ruler slides up to the top (desktop y 130; phone y 110, tick letters and short distances only, its legend fades)
+  and a reading list fills the space under it: «1000BASE-T» "1000BASE-T → 1 Gbps · twisted pair"; «10GBASE-T»
+  "10GBASE-T → 10 Gbps · twisted pair"; «6a» it adds "· Cat 6a for 100 m"; «10GBASE-LR» "10GBASE-LR → 10 Gbps · long ·
+  10 km" with its marker on the ruler glowing; «10GBASE-ER» "10GBASE-ER → 40 km" and the E marker glows; «sixteen» a
+  LabStrip "Lab 16 · name every link"; «clinic» its sub "the 802.3 name of each clinic link".
 - Desktop: reading list x 60–900, rows y 220 + 58 n (last at 394); the LabStrip at y 456–520.
 - Phone: reading list rows y 210 + 70 n, two lines each: line 1 the name in mono 22 ("10GBASE-T"), line 2 (19) "10 Gbps ·
   twisted pair · Cat 6a" ("1 Gbps · twisted pair", "10 Gbps · long · 10 km", "10 Gbps · extended · 40 km"); the
   LabStrip at y 570–640.
 
 ### 9 · budget — A hundred meters, and autonegotiation (`link-budget`, new; LinkPath)
-Set from frame 1: the LinkPath from categories b4 (lane labels, no story labels), desktop y 220 with `x1` 840 (so the
+Set from frame 1: the LinkPath from categories b5 (lane labels, no story labels), desktop y 220 with `x1` 840 (so the
 95 m stretch in b1 stays in frame), phone vertical.
 
 b0 SAY: "Every twisted-pair standard stops at a hundred meters or less, and that hundred covers the whole path from the switch to the device. The cabling standards split it: up to ninety meters of solid-core cable in the walls, one stiff wire per conductor, called the permanent link, plus up to ten meters of flexible patch cords, for both ends together."
@@ -750,7 +797,8 @@ b2 SAY: "Now, speed and duplex. Full duplex means a link sends and receives at t
   10 / 100 / 1000 · full, half"; printer "I can: 10 / 100 · full, half"; desktop cards y 120–180, phone y 120–200
   stacked, start- / end-anchored); «best» the common best "100 · full" rises between them ✓; «autonegotiation» its
   label; «printer» the printer's label; «nobody» tag "no configuration".
-- Phone: the arrow label at y 340, "100 · full ✓" at y 250, "autonegotiation" at y 380, "no configuration" at y 420.
+- Phone: the arrow label at y 340, "100 · full ✓" at y 250, "autonegotiation" at y 380, "no configuration" at y 420;
+  the printer's label above it at (410, 268) (below it would hit the arrow label).
 
 b3 SAY: "Here's the trap. If someone hard-sets one end, say the switch port, to a hundred full duplex, and leaves the other end on automatic, the hard-set port stops advertising. The automatic side can still sense the speed, but it has no duplex information, so it assumes half. It thinks it must take turns, so when both sides send at once, it sees a collision, stops and resends: slow transfers and errors. That's a duplex mismatch."
 - SHOW: «trap» an amber "trap" tag; «hard-sets» a lock icon (Glyph 'lock') on the switch port; «full→setfull» its card
@@ -759,6 +807,9 @@ b3 SAY: "Here's the trap. If someone hard-sets one end, say the switch port, to 
   (amber); «turns» a small "takes turns" tag on the printer side; «both→bothsend» frames from both sides meet in the
   middle with small red sparks (a fault); «collision» the printer side's tag "collision? stop, resend"; «errors» an
   error counter under the link ticks up in red; «mismatch» the label "duplex mismatch".
+- Phone: b2's tags ("100 · full ✓", "autonegotiation", "no configuration", the arrow label) fade on the trap cue;
+  "trap" at y 250; the printer's card lines end-anchored at x 516, y 160 / 188; "collision? stop, resend" at y 380; the
+  error counter at y 420; "duplex mismatch" at y 460.
 
 b4 SAY: "The rule: leave both ends automatic, or set both ends the same. In Lab sixteen, you'll read what each port negotiated, then set one end by hand and see that it no longer shows as negotiated."
 - SHOW: «rule» a pill "Both auto," over the link; «same» it completes "Both auto, or both the same"; «sixteen» a
@@ -809,19 +860,24 @@ b4 SAY: "Now Brightwater's backup line. Cable internet runs over the cable TV ne
   gauge in the right lane at (440, 230); R1's label to its right (the strip lane y ≥ 560 stays free).
 
 b5 SAY: "Dana's other option was DSL from the phone company, over the old phone wire with an RJ11 cord: cheap, but slow here, because DSL weakens with distance from the phone exchange. She picks cable: a different company, and different cables in the street, so one digger is very unlikely to cut both lines. You'll wire exactly this chain in Lab fifteen: R1, the cable modem, and coax to the cable company."
-- SHOW: «DSL» a dashed alternative path from a phone pole to a DSL modem (desktop below the chain at y 420; phone a
-  second column at x 330); «RJ11» its cord's tag "RJ11"; «slow» a "slow here" tag on it; «distance→dsldist» the DSL
-  line fades along its length (attenuation, the open's word); «picks» the DSL path fades, the cable path gets a ✓;
-  «different#2→street» the street splits into two routes: "main line: fiber (provider 1)" and "backup: coax (cable
-  company)"; «digger» a digger icon on the fiber route cuts it (red ✕: the fault from the whiteboard), the coax route
-  stays ✓; «unlikely» a small "different trench ✓" tag on the coax route; «fifteen» a LabStrip (two-line) "Lab 15 ·
-  the coax backup line"; «modem→labmodem» its sub "R1 → cable modem"; «company#3→labco» the sub adds " → coax to the
-  cable co.".
-- Phone: on the beat's first cue the chain's labels fade; the DSL column at x 330 (phone pole y 130, DSL modem y 320,
-  joining R1 at y 540) with its tags right of it (x 360–516); on the street split the fiber route is a line at x 80
-  beside the coax at x 150, with short labels over them at y 110 ("fiber", "coax") and the full words in the right lane
-  (free once the DSL column has faded): y 150 "main: fiber · provider 1", y 190 "backup: coax · cable co."; the digger
-  on the fiber line at (80, 190); the LabStrip at y 570–640.
+- SHOW: «DSL» the b4 houses and the speed gauge fade (they would sit on the fiber route and under the right-lane words)
+  and a dashed alternative path draws from a phone pole to a DSL modem (desktop below the chain at y 420; phone a second
+  column at x 330); «RJ11» its cord's tag "RJ11"; «slow» a "slow here" tag on it; «distance→dsldist» the DSL line fades
+  along its length (attenuation, the open's word); «picks» the DSL path fades, the cable path gets a ✓;
+  «different#2→street» the street splits into two routes: "main: fiber · provider 1" and "backup: coax · cable co.";
+  «digger» a digger icon on the fiber route cuts it (red ✕: the fault from the whiteboard), the coax route stays ✓;
+  «unlikely» a small "separate cables ✓" tag on the coax route (SME N5: it claims no more than "very unlikely");
+  «fifteen» a LabStrip (two-line) "Lab 15 · the coax backup line"; «modem→labmodem» its sub "R1 → cable modem";
+  «company#3→labco» the sub adds " → coax to the cable co.".
+- Desktop: on the street split the fiber route draws at y 240 (x 60–330) with "main: fiber · provider 1" start-anchored
+  at (60, 222); the coax stays at y 300 with "backup: coax · cable co." at (60, 334); the digger at (200, 240);
+  "separate cables ✓" at (200, 360) (the DSL row has faded by then); the LabStrip at y 456–520.
+- Phone: on the beat's first cue the chain's labels fade too; the DSL column at x 330 (phone pole y 130, DSL modem y
+  320, joining R1 at y 540) with its tags right of it (x 360–516); on the street split the fiber route is a line at x 80
+  beside the coax at x 150, with short labels over them at y 88 ("fiber", "coax"; the street starts at y 100 and the
+  dock chip ends at y ≈ 60) and the full words in the right lane (free once the DSL column has faded): y 150 "main:
+  fiber · provider 1", y 190 "backup: coax · cable co."; the digger on the fiber line at (80, 190); "separate cables ✓"
+  start-anchored at (170, 236); the LabStrip at y 570–640.
 
 ### 11 · fiber-light — Light in glass (`fiber-core`, new; FiberRun, FiberArc, CableEnd)
 Set from frame 1: a thin glass strand across the frame (desktop y 230, x 60–900; phone y 200, x 30–510). Once light
@@ -833,7 +889,8 @@ b0 SAY: "Now glass. Fiber optic cable carries data as flashes of light through a
   «gives» a dashed ring around the strand shows nothing radiating, tag "no radiated signal"; «nearby» an ear icon (Glyph
   'ear') beside it gets a neutral ✕; «slowly» a fade bar pair under it: copper fades fast, fiber barely; «buildings»
   three icons in one lane (desktop y 440 / phone y 560): two buildings, «cities» a city skyline, «oceans» a wave.
-- Phone: "no EMI ✓" at y 150, "≈ a hair" at y 250, the fade bars y 330–420 with "copper" / "fiber" at x 40.
+- Phone: "no EMI ✓" start-anchored at (24, 150), "one strand" end-anchored at (506, 170), "≈ a hair" at y 250, "no
+  radiated signal" and the ear at y 290, the fade bars y 330–420 with "copper" / "fiber" at x 40.
 
 b1 SAY: "How does the light stay inside? Each strand has a core, where the light travels, wrapped in cladding, a layer of glass made to bend light slightly differently. When light hits the boundary at a shallow angle, it bounces back in instead of escaping. That's called total internal reflection, and it keeps the light inside around gentle bends, for kilometers."
 - SHOW: «inside» b0's icons, bars and tags fade and the strand zooms into a FiberRun (desktop y 260, x 80–880; phone
@@ -851,7 +908,7 @@ b2 SAY: "Two units, and then you're ready. Core widths are measured in microns, 
   «Invisible→beam» a dashed invisible-beam cone leaves its port toward the eye; «damage» the warning pulses once.
 - Desktop: the trio centred at x 200 / 360 / 520, y 330 (labels at y 410); the wave and its λ bracket x 600–900, y 300;
   the wavelength strip x 600–900, y 380; the optic outline at (620, 470) with its tag under it at y 505, the cone
-  running right to the eye warning at (750, 470).
+  running right to the eye warning at (850, 470) (moved from 750 so the optic tag, x 471–769, doesn't run under it).
 - Phone: the micron tag at y 200; the trio centred at x 100 / 270 / 440 (cladding drawn at r ≤ 60) with labels ≤ 12
   characters at y 410 ("hair 70 µm", "9 / 125 µm", "50 / 125 µm"); wave and strip y 450–560; the optic tag centred at y
   585 and, under it at y 625, the optic outline (x 120), the cone and the eye warning (x 300).
@@ -889,10 +946,10 @@ b3 SAY: "Picture runners in a long hallway. In a wide hallway, some run straight
   longer.
 - Phone: the tags at y 450 / 480 and the path brackets at y 420.
 
-b4 SAY: "Now the trade-off. At each end of a fiber sits an optic: the plug-in module with a laser that sends and a detector that receives. Single-mode optics use lasers at thirteen ten or fifteen fifty nanometers, and reach ten kilometers and far beyond. The cable itself is cheap; those optics cost more. Multimode uses cheaper light sources at eight fifty, LEDs on older gear and low-cost lasers today, and reaches hundreds of meters: inside a building or a data center."
+b4 SAY: "Now the trade-off. At each end of a fiber sits an optic: the plug-in module with a light source, usually a laser, that sends and a detector that receives. Single-mode optics use lasers at thirteen ten or fifteen fifty nanometers, and reach ten kilometers and far beyond. The cable itself is cheap; those optics cost more. Multimode uses cheaper light sources at eight fifty, LEDs on older gear and low-cost lasers today, and reaches hundreds of meters: inside a building or a data center."
 - SHOW: «trade-off» the runs shrink to two column headers "Single-mode" | "Multimode"; «optic» a small Optic (SFP
   size) appears at each end of the single-mode header with the tag "optic = plug-in module"; «laser» the tag adds
-  "laser"; «detector» it adds "+ detector" (the optics and their tag fade when "cable: cheap" types); rows type under
+  "light source (laser)" (SME N3: multimode's LEDs come a sentence later); «detector» it adds "+ detector" (the optics and their tag fade when "cable: cheap" types); rows type under
   the headers: «lasers» "lasers"; «thirteen» "· 1310 / 1550 nm"; «beyond» "10 km and beyond"; «cheap»
   "cable: cheap"; «optics#2→costmore» "optics: cost more"; «cheaper» right column "cheaper light · 850 nm"; «LEDs» "LEDs
   on old gear, lasers today"; «hundreds» "hundreds of m"; «building» "inside buildings, data centers".
@@ -906,8 +963,8 @@ b5 SAY: "And remember the letters from the 802.3 names? Here's why short and lon
 - SHOW: «letters» the column headers pulse and a tag "from the 802.3 names: S · L · E" types (desktop centred at (480,
   490); phone y 600); «short» its "S" glows; «S» the Multimode header gains a letter chip "S"; «L» the Single-mode header
   gains the chip "L · E". (No ruler and no long arrows: they would cross the rows.)
-- Phone: the headers become "Multimode · S optics" and "Single-mode · L, E optics" (start-anchored at the column x,
-  ≤ 25 characters).
+- Phone: the headers become "Multimode · S" and "Single-mode · L, E" (start-anchored at the column x; at 22 units the
+  left one ends by x ≈ 254, clear of the right column at 278; the y 600 tag already says "optics").
 
 b6 SAY: "One more way to tell them apart in a closet: the jacket. Single-mode, graded OS1 and OS2, is usually yellow. Multimode, graded OM1 to OM5, is orange on the old grades, aqua on OM3 and OM4, the common ones for ten gigabits, and lime on OM5. To memorize: yellow means single-mode; the other colors are multimode. Old orange fiber is a classic reason a ten-gig upgrade fails: on OM1, 10GBASE-SR reaches only about thirty-three meters."
 - SHOW: «tell→tell6» the columns' rows and the letters tag fade out, leaving the two column headers; «closet» a swatch
@@ -915,18 +972,19 @@ b6 SAY: "One more way to tell them apart in a closet: the jacket. Single-mode, g
   «OS1» "OS1 / OS2" grade tag under single-mode; «yellow» swatch "yellow"; «OM1» "OM1–OM5" tag under multimode; «orange»
   swatch "orange · OM1, OM2"; «aqua» swatch "aqua · OM3, OM4"; «lime» swatch "lime · OM5"; «memorize» a bracket
   "single-mode" around the yellow swatch; «colors» a bracket "multimode" around the other three; «classic» the orange
-  swatch's outline pulses; «fails» a text-primary
-  outline pill "⚠ upgrade trap" right of the orange swatch's name (not amber on orange: they would read as one colour);
-  «thirty-three» "10GBASE-SR on OM1 ≈ 33 m".
+  swatch's outline pulses; «fails» the orange swatch's outline turns amber and
+  a text-primary note "⚠ upgrade trap" types (not amber text on orange: they would read as one colour); «thirty-three»
+  the note extends: desktop "⚠ upgrade trap: SR on OM1 ≈ 33 m", phone "Trap: 10GBASE-SR on OM1 ≈ 33 m".
 - Desktop: the swatch band is y 290–480: under single-mode the grade tag (y 300) and one swatch (y 330–366, its name
-  right of it); under multimode the grade tag (y 300) and three swatches at y 330 / 380 / 430; the "≈ 33 m" note at (680,
-  500).
+  right of it); under multimode the grade tag (y 300) and three swatches at y 330 / 380 / 430; the note centred at
+  (680, 500) (≈ 330 units, x 515–845; a pill beside the orange swatch's name would run off frame).
 - Phone: grade tags at y 270; swatches at y 300 (left, "yellow") and 300 / 350 / 400 (right, e.g. "orange · OM1, OM2",
-  ≈ 215 units with its swatch in a 238 column); the brackets at x 28 / 274; the note at y 470 "Trap: 10GBASE-SR on OM1
-  ≈ 33 m", with the orange swatch's outline turning amber on "fails".
+  ≈ 215 units with its swatch in a 238 column); the brackets at x 28 / 274; the "⚠ upgrade trap" pill centred at (270,
+  440) and the note under it at y 470.
 
 b7 SAY: "And the one rule you must never break: the fiber and the optics must match. A multimode optic on single-mode fiber, or the other way round, either won't link, or won't be reliable."
-- SHOW: «rule» the swatch band and the note fade to 0; a pill "Fiber and optics" (desktop y 120; phone y 110); «match»
+- SHOW: «rule» the swatch band, the note and the two column headers fade to 0 (on phones the headers at y 220 would
+  sit where demo row 1 starts); a pill "Fiber and optics" (desktop y 120; phone y 110); «match»
   it completes "Fiber and optics must match"; «multimode→mmoptic» demo row 1: a multimode optic "multimode optic" plugs
   into a yellow swatch-labelled fiber "single-mode · yellow": red ✕ (a fault); «round» demo row 2: a single-mode optic
   into an aqua-labelled fiber "multimode · aqua": red ✕; «reliable» both ✕ settle under the pill.
@@ -942,13 +1000,14 @@ Set from frame 1: the AnnexMap's buildings and lot (no conduit, no labels); Whit
 b0 SAY: "Back to Dana's whiteboard: the kennel annex, two hundred fifty meters across the parking lot. Her first question, how far, settles it: twisted pair is out, because it stops at a hundred. So it's fiber, running underground through a conduit, a buried pipe."
 - SHOW: «whiteboard» the chip pulses; «fifty» the ruler lane draws "250 m"; «far» a FiveQs callback chip "How far?" for
   2 s (desktop end-anchored at (920, 50); phone start-anchored at (24, 46)); «out» a twisted-pair icon starts running
-  from the clinic; «hundred#2→h100» it stops at the ruler's "100 m" tick, with a neutral ✕ "twisted pair: 100 m";
-  «fiber» the conduit draws under the lot; «conduit» the cable lane's evolving label "conduit"; «pipe» it gets "(a buried
+  from the clinic; «hundred#2→h100» it stops at the ruler's "100 m" tick, with a neutral ✕ tag "twisted pair: 100 m" (phone,
+  in the ≤ 196-unit lane: "✕ stops at 100 m"; the running icon is the twisted pair); «fiber» the conduit draws under the lot; «conduit» the cable lane's evolving label "conduit"; «pipe» it gets "(a buried
   pipe)" for this beat.
 
 b1 SAY: "Now a puzzle. At two hundred fifty meters, newer multimode, OM3 or OM4, would work fine at one or ten gigabits, and its optics are cheaper today. Yet Dana pulls single-mode. Why? Think about that conduit."
 - SHOW: the debate goes in a two-column comparison band, and the map keeps only the physical things (motion review M10):
-  «puzzle» a "?" pill on the conduit; «multimode» the band's left header "multimode"; «OM3» it adds "OM3 / OM4"; «fine»
+  «puzzle» the twisted-pair ✕ tag fades (it would sit in the ruler / band area) and a "?" pill appears on the conduit;
+  «multimode» the band's left header "multimode"; «OM3» it adds "OM3 / OM4"; «fine»
   its row 1 "today: ✓ 1 / 10 Gbps"; «cheaper» its row 2 "optics: $"; «single-mode» the right header "single-mode" with
   row 1 "✓" and row 2 "optics: $$", and the conduit fills with a fiber line (cable lane "single-mode fiber (conduit)");
   «Why» the "?" pulses; «conduit→think» the conduit glows.
@@ -961,10 +1020,12 @@ b1 SAY: "Now a puzzle. At two hundred fifty meters, newer multimode, OM3 or OM4,
 b2 SAY: "Digging that conduit across a parking lot is the expensive part, and nobody wants to dig it twice. A future forty or hundred gigabit link would be past multimode's reach at that distance, while single-mode cable costs about the same, and will carry whatever speed the optics at each end support, for decades. If you thought about the next upgrade, not just today's, that's exactly how a network planner thinks."
 - SHOW: «Digging» a digger icon on the lot; «expensive» it gets "$$$"; «twice» a "×2" tag struck through; «forty» the
   band's row 2 (optics) is replaced on the left by "40 / 100 Gbps at 250 m:"; «reach» it completes with a neutral ✕;
-  «same» the right side "cable: ≈ same · ✓"; «optics→opt2» a pill types "upgrade the optics," (desktop centred at (790, 142), under the band and above
-  the ruler lane's right end; phone: see Phone); «decades» it completes "upgrade the optics, keep the cable";
+  «same» the right side "cable: ≈ same · ✓"; «optics→opt2» a pill types "upgrade the optics," (desktop: two lines, "upgrade the optics," / "keep the
+  cable", centred at (460, 220 / 246) in the empty sky over the lot, x 270–650; phone: see Phone); «decades» it
+  completes with "keep the cable";
   «upgrade» the pill glows; «planner» a ✓ burst on the cable label.
-- Phone: the band has room for three rows, so the 40 / 100 Gbps row and the cable row are row 3 (y 624) and row 2
+- Phone: the band has room for three rows, so the 40 / 100 Gbps row ("40/100G at 250 m ✕", 18 characters, inside the
+  ≤ 20-character column) and the cable row are row 3 (y 624) and row 2
   (optics) stays until "optics", when the pill replaces it ("upgrade optics," left / "keep the cable" right, y 596);
   nothing goes below y 640.
 
@@ -978,14 +1039,15 @@ b3 SAY: "And a bonus outside: fiber with no metal in it can't carry a lightning 
 ### 14 · connectors — SC, LC, ST, MPO (`fiber-plugs`, new; Plug, AnnexMap)
 Set from frame 1: two fiber ends approaching from left and right on one line (desktop y 250; phone y 230).
 
-b0 SAY: "We're about halfway through today's class: the copper, the coax, and the glass itself are behind you. Now, joining two strands of glass so light passes between them is precise work. Each connector holds the fiber in a precise sleeve, usually ceramic, called a ferrule. Two ferrules meet end to end inside a coupler, so the cores line up."
-- SHOW: «halfway» a small "halfway ✓" pill (desktop top-right (900, 46) right-anchored; phone (506, 46)); «copper→cu»
+b0 SAY: "We're about halfway through today's class: the twisted pair, the coax, and the glass itself are behind you. Now, joining two strands of glass so light passes between them is precise work. Each connector holds the fiber in a precise sleeve, usually ceramic, called a ferrule. Two ferrules meet end to end inside a coupler, so the cores line up."
+- SHOW: «halfway» a small "halfway ✓" pill (desktop top-right (900, 46) right-anchored; phone (506, 46)); «twisted→cu»
   three tiny ticked icons (copper, coax, glass) join it, under the pill; «behind» they settle; «joining» the two ends move closer; «light» light dots try to cross the gap and scatter; «work» a tag "precise
   work"; «ceramic» a sleeve outline forms around each end; «ferrule» each sleeve becomes a ferrule cylinder, label "ferrule";
   «coupler» a coupler sleeve closes around both; «line» the cores align and light passes through ✓.
 
 b1 SAY: "Four connectors are on the exam, and you tell them apart by shape and latch. SC is square: push it in and it clicks, pull to release. LC is small, about half the size of SC, with a latch like an RJ45, and it usually comes in pairs. It's the modern standard, the one you'll find on the plug-in modules we meet next. ST is round, and it locks with a push and a quarter twist, like the BNC. And MPO is wide, holding twelve or twenty-four fibers in one connector, for forty and hundred gigabit links."
-- SHOW: «Four» the coupler shrinks away and four plug slots appear in a row; «shape» four silhouette outlines draw in the
+- SHOW: «Four» the coupler, the "halfway ✓" pill and its ticked icons fade (they sit where "½ of SC" goes), and four
+  plug slots appear in a row; «shape» four silhouette outlines draw in the
   slots (Plug `silhouette`); «latch→latch1» a small latch tick-mark on each; «SC» the SC plug + "SC"; «clicks» it slides
   and flashes; «LC» the LC + "LC"; «half» a size bracket "½ of SC"; «latch#2→latch» its latch tab presses; «pairs» a
   second LC clips beside it; «modules» a tiny module outline under it "on plug-in modules"; «ST» the ST + "ST"; «twist»
@@ -1002,8 +1064,8 @@ b2 SAY: "Memory tricks people use: SC, stick and click. ST, stick and twist. LC,
   (19): «subscriber» under SC, «straight» under ST, «local» under LC, «multi-fiber» under MPO "multi-fiber push on".
 - Desktop: tricks at y 326, official names at y 352. Phone: per plug, label (y +70), trick (y +98), official name (y
   +126): SC "stick and click" / "subscriber connector" (centred at 140, x 33–247), LC "little connector" / "local
-  connector", ST "stick and twist" / "straight tip", MPO "multi-fiber push on" on line 2 (no trick); the bottom row
-  lands at y 596.
+  connector", ST "stick and twist" / "straight tip", MPO "multi-fiber push on" on line 2 (no trick); the bottom row's
+  last line lands at y 526 (400 + 126).
 
 b3 SAY: "Most fiber links use two strands: one to send, and one to receive. So the transmit fiber at one end must arrive at the receive port at the other. Getting that right is called polarity, and the standard way is A-to-B: the fiber that leaves position A arrives at position B. I've seen this one cost a tech a whole afternoon: reverse one pair in a patch panel, and the link stays dark, with no error at all."
 - SHOW: «strands» the plugs fade; two optics face each other (desktop x 160 and 800, y 260; phone x 90 and 450, y 260),
@@ -1033,29 +1095,31 @@ b5 SAY: "Two more habits. The tip of each ferrule is polished either almost flat
 - Phone: tips at y 200 (x 150 / 390), swatch names at y 290, the mating gap y 360–420, the dust row y 480–560, "#1 fiber
   problem" at y 600.
 
-b6 PIN exam SAY: "On the exam: SC is square and clicks, LC is small and paired, ST is round and twists, and MPO holds twelve or twenty-four fibers. And a blue UPC never mates with a green APC."
+b6 PIN exam SAY: "On the exam: SC is square and clicks, LC is small and paired, ST is round and twists, and MPO holds twelve or twenty-four fibers. And never plug a blue UPC into a green APC."
 
 ### 15 · optics — Transceivers: SFP and QSFP (`optic-slots`, new; Optic, SwitchFace, RowTable)
 Set from frame 1: SwitchFace (desktop x 120–840, y 120–200; phone x 24–516, y 110–180) with its copper ports lit and
 its cages empty.
 
 b0 SAY: "Now the parts that plug into the switch. A switch port that takes fiber doesn't have the laser built in. It has an empty slot, and you plug in a transceiver, often called an optic or a module. It converts the switch's electrical signals to light, and back."
-- SHOW: «switch» the faceplate brightens; «laser» a tag "no laser inside" on the cages; «slot» one cage highlights;
+- SHOW: «switch» the faceplate brightens; «laser» a tag "no laser inside" on the cages; «slot» one cage highlights (phone: a cage at x ≥ 380, so the tags
+  right-anchored at x 340 clear the hanging optic);
   «transceiver» an Optic slides up into it (label tag "transceiver"); «optic» the tag adds "· optic · module";
   «electrical» a square-wave chip enters the optic from the switch side; «light» light flashes leave its front port;
   «back» flashes return and become a square wave.
 - Phone: the tags left of the module, right-anchored at x 340 (y 240 "transceiver", y 268 "· optic · module").
 
-b1 SAY: "The same slot can take a short-reach multimode optic today, and a long-reach single-mode one tomorrow, so one switch works for every distance. And optics are hot-swappable: you can pull one and insert another while the switch keeps running. In Lab fourteen, you'll fit Packet Tracer's version, a fiber module, into a switch yourself. Packet Tracer makes you power the switch off first; a real optic doesn't."
+b1 SAY: "The same slot can take a short-reach multimode optic today, and a long-reach single-mode one tomorrow, so one switch works for every distance. And optics are hot-swappable: you can pull one and insert another while the switch keeps running. In Lab fourteen, you'll fit Packet Tracer's version, a fiber module, into a switch yourself. Packet Tracer makes you power the switch off first; a real switch doesn't need that."
 - SHOW: «short-reach» the optic's tag "10GBASE-SR · multimode"; «long-reach» it slides out and an LR optic slides in,
   tag "10GBASE-LR · single-mode"; «distance» a small ruler tag "every distance"; «hot-swappable» a "hot-swap" tag;
   «running» the switch's port lights keep blinking ✓; «fourteen» a LabStrip (two-line) "Lab 14 · fit a fiber module";
   «module» its sub "Packet Tracer's stand-in for an optic"; «off→ptoff» the sub becomes "in PT: power off first (real:
   hot-swap)".
-- Phone: the SR / LR tag at y 240, right-anchored at x 340 (≤ 24 characters); the LabStrip at y 570–640.
+- Phone: the SR / LR tag at y 240, right-anchored at x 340 (≤ 24 characters); the LabStrip at y 570–640. Both fade on
+  b2's first cue (b2's tabs sit at y 236 and b3's QSFP + breakout at y 430–640).
 
 b2 SAY: "Optics come in standard shapes called form factors, so modules from different makers fit the same slot. The exam names two families. SFP, small form-factor pluggable, about the size of an RJ45 jack, is one gigabit. SFP+ is ten gigabits, and SFP28 is twenty-five, in the same size slot."
-- SHOW: «Optics→ff0» the inserted optic slides out and fades, the cages glow; «form» a family table (RowTable) starts
+- SHOW: «Optics→ff0» the inserted optic slides out and fades, b1's tag and LabStrip fade, the cages glow; «form» a family table (RowTable) starts
   below the faceplate with headers "Form factor · Speed"; «makers» two modules marked "Maker A" / "Maker B" both fit one
   cage; «families» two empty family tabs over the table (the first gets "SFP" on the next cue; the second gets "QSFP" in
   b3); «SFP» an SFP module + row "SFP · 1 Gbps"; «RJ45» an RJ45 jack outline beside it for size; «SFP#2→sfpplus» row
@@ -1067,7 +1131,8 @@ b2 SAY: "Optics come in standard shapes called form factors, so modules from dif
   pair first, then three SFP outlines + the RJ45 jack outline).
 
 b3 SAY: "The second family is QSFP, and the Q means quad: four lanes in one wider module. QSFP+ is four times ten, forty gigabits. QSFP28 is four times twenty-five, a hundred gigabits. Four lanes also means one forty-gig port can be split with a breakout cable into four separate ten-gig links."
-- SHOW: «QSFP» the second family tab fills "QSFP"; the three SFP modules slide left and dim, and a wider QSFP module
+- SHOW: «QSFP» the second family tab fills "QSFP"; the three SFP modules dim in place (sliding left would push them into
+  the table at x ≤ 520), and a wider QSFP module
   arrives (desktop (800, 380); phone (270, 470)) + row "QSFP"; «quad» four lane stripes light inside it; «lanes» tag "4
   lanes"; «QSFP#2→qplus» row "QSFP+ · 40 Gbps (4 × 10)"; «QSFP28» row "QSFP28 · 100 Gbps (4 × 25)"; «hundred» its "4 × 25"
   pulses; «forty-gig» the QSFP+ row glows; «breakout» a breakout cable leaves the QSFP and fans into four SFP+ ends (to
@@ -1092,7 +1157,9 @@ b5 SAY: "So for a link to come up, both ends must match: the same protocol, the 
 
 b6 SAY: "Dana's ordering optics for the annex now. Both switches have SFP+ slots, and the cable is single-mode. The supplier has a box of 10GBASE-SR optics on sale. Will the link come up?"
 - SHOW: «annex» the AnnexMap returns at `scale` 0.7 (shapes only; every lane label at full size at its scaled position;
-  desktop x 172–788, y 20–290, its full-size labels ending by y ≈ 300; phone y 40–432); «slots» both switches show an "SFP+" cage; «single-mode» the cable label
+  desktop x 172–788, y 40–310, so the ruler label's top stays outside the 24-unit margin and the full-size labels end by
+  y ≈ 320; the building lanes at 19 units, centred on each building, since "10GBASE-LR SFP+" at 20 units (≈ 168) is wider
+  than the clinic at 0.7 (≈ 161); phone y 40–432); CHECK the top label in the AnnexMap 0.7 lint; «slots» both switches show an "SFP+" cage; «single-mode» the cable label
   "single-mode fiber" glows; «sale» a box "10GBASE-SR · SALE" drops under the map (desktop (480, 420); phone (270,
   500)); «come» a "?" pill on the link.
 - (Spoken guess G2; answered in the next beat.)
@@ -1105,8 +1172,8 @@ b7 SAY: "No. SR means short reach, and short-reach optics are multimode, at eigh
   «LC» line 3 "LC" and LC plugs on both optics on the map; «brand» line 3 adds "· coded for the switch brand"; the link
   mark turns ✓; «letters» the "SR" / "LR" letters glow, ✓ burst; «fastest» the glowing letters fly into a pill "exam
   shortcut: read the letters".
-- Desktop: the order slip x 220–740, y 360–486 (lines at y 390 / 422 / 454, 20 units); the shortcut pill centred at
-  (480, 330), between the map and the slip. Phone: the slip y 452–566 (lines at y 480 / 512 / 544, x 40–500, each ≤ 32
+- Desktop: the order slip x 220–740, y 372–498 (lines at y 402 / 434 / 466, 20 units); the shortcut pill centred at
+  (480, 340), between the map and the slip. Phone: the slip y 452–566 (lines at y 480 / 512 / 544, x 40–500, each ≤ 32
   characters); the shortcut pill at y 610.
 
 b8 PIN exam SAY: "On the exam: the Q in QSFP means quad, four lanes. QSFP+ is forty gigabits, QSFP28 is a hundred. And both ends must match: protocol, speed, wavelength and fiber type."
@@ -1133,16 +1200,18 @@ b2 SAY: "The copper inside is twinax, short for twinaxial: like coax, but with t
   the two conductors pulse as a pair; «noise-cancelling» a mini difference trace (the twist scene's lane 3) beside it ✓;
   «ten» a tag "10"; «hundred» it completes "10 / 25 / 100 Gbps · a few meters".
 - Desktop: twinax at (560, 190) r 70 with its leader labels at x 640–920; coax at (560, 390) r 70; the mini trace at x
-  640–900, y 300–350; the speeds tag at (780, 470).
+  640–900, y 300–350; the speeds tag end-anchored at (912, 492) (x 561–912, under the coax ring's bottom at 460).
 - Phone: on "twinax" the rack slides left to x 24–220 (`scale` 0.8 on the shapes, labels 19); twinax at (380, 200) r 64,
-  coax at (380, 380) r 64, a label under each (19); the mini trace at y 470; the speeds tag (33 characters) at y 600.
+  coax at (380, 380) r 64, a label under each (19; coax's at y ≈ 468); the mini trace at x 260–500, y 500–550 (clear of
+  the coax label); the speeds tag (33 characters) at y 600.
 
 b3 SAY: "Here's the look-alike the exam loves. Coax has one center conductor. Twinax has two."
-- SHOW: «look-alike» an amber "look-alike" tag between the two end views; «one» coax's centre conductor glows with "1";
+- SHOW: «look-alike» an amber "look-alike" tag between the two end views (phone: in the y 600 lane, replacing the speeds
+  tag, since the gap between the phone rings holds twinax's label); «one» coax's centre conductor glows with "1";
   «two→two3» twinax's conductors glow with "2".
 
 b4 SAY: "The trade-off: a passive DAC, one with no electronics boosting the signal, reaches about five to seven meters. It's the cheapest option, uses almost no power, and adds almost no delay. But its length is fixed, and if it fails, you replace the whole cable. For a run a little too long for a DAC, there's the fiber version of the same idea: an active optical cable, or AOC, which is fiber with the optics built in at both ends."
-- SHOW: the end views fade; «passive» a "passive: no electronics" tag on the DAC; a comparison grid (desktop x 640–920,
+- SHOW: the end views, the mini trace and the lane tag (desktop speeds tag; phone "look-alike") fade; «passive» a "passive: no electronics" tag on the DAC; a comparison grid (desktop x 640–920,
   rows y 120 + 44 n): «five» "reach: 5–7 m"; «cheapest» "cost: lowest"; «power» "power: very low"; «delay» "delay:
   very low"; «fixed» "length: fixed"; «whole» "fails → replace the cable"; «long» the DAC's reach bracket stretches and
   stops "too long?"; «fiber» a fiber line appears beside it; «AOC» an AOC (two module ends + a fiber line) appears
@@ -1157,8 +1226,14 @@ b5 SAY: "DACs come in every size, SFP+ for ten gig and SFP28 for twenty-five, an
   its four SFP+ ends plug into four servers in the rack, which light; «annex» a one-line annex strip (no mini map):
   building icon — fiber line — building icon (desktop x 640–920, y 440–490; phone y 600–640: buildings at x 40 and
   330, the fiber x 70–300); «fifty» the tag "250 m" above the fiber line (20 / 19 units); «single-mode» the fiber line
-  glows "single-mode"; «far» a DAC stub stretches toward it from the right (phone from x 360) and stops short with a
-  neutral ✕ (phone at x 480).
+  glows "single-mode"; «far» a DAC stub runs from the clinic building under the fiber line, in its own lane, and stops
+  after a few meters with a neutral ✕ and the tag "a few m" (merged motion N3 / phone N8: the stub starts where a DAC
+  would, at the clinic, and never crosses the labels above the line).
+- Desktop strip: buildings at x 655 / 905, fiber x 675–885 at y 470, "250 m · single-mode" above it centred at (780,
+  456); the stub at y 486 from x 675 to 710, ✕ at 716, "a few m" start-anchored at (730, 492). The speeds tag and grid
+  are gone by then.
+- Phone strip (y 590–645): "250 m · single-mode" centred at (185, 600); the fiber line at y 616 (x 70–300); the stub at
+  y 632 from x 70 to 120, ✕ at x 126, "a few m" start-anchored at (140, 638). b4's AOC line (y 616) fades on b5's first cue.
 
 ### 17 · plenum — Plenum cable (`plenum-air`, new; Section)
 Set from frame 1: the Section's floor 1 only, already at its final position (desktop y 280–470, x 60–900; phone y
@@ -1171,8 +1246,8 @@ b0 SAY: "Back to the annex, and one more line on the contractor's quote: the des
   for 2 s; «run» a "?" on line 2; «ceiling» the cable route draws from the desk up into the space above the ceiling
   tiles; «tile» a tag "drop ceiling = hanging tiles".
 - Desktop: the quote card in floor 2's still-empty space (x 60–520, y 90–240); the callback chip end-anchored at (920,
-  50). Phone: the quote card in the top band (x 24–400, y 24–150; lines ≤ 30 characters); the callback chip at (400,
-  176) for its 2 s (floor 2 is not drawn yet).
+  50). Phone: the quote card in the top band (x 24–400, y 24–150; lines ≤ 30 characters); the callback chip
+  end-anchored at (506, 176) for its 2 s (floor 2 is not drawn yet).
 
 b1 SAY: "In many buildings, the space above a drop ceiling, or under a raised floor, is part of the air conditioning. Return air flows through it on its way back to the air handler, the building's big fan unit. That space is called a plenum, and whatever burns in a plenum sends its smoke straight through the building's air."
 - SHOW: «buildings» the quote card folds into a one-line chip "Quote: Cat 6 · CM ?" (desktop x 40–360, y 30–64; phone
@@ -1198,14 +1273,16 @@ b3 SAY: "There are three ratings to know, and they're printed right on the jacke
 b4 SAY: "If you remember one rule from this scene, make it this one: it only goes one way. A higher rating can replace a lower one, never the reverse. Plenum cable can go anywhere; it just costs more, which is the only reason anyone buys the others. The same ratings exist for fiber, with their own markings, like OFNP for plenum-rated fiber."
 - SHOW: «rule» a small ladder "CMP > CMR > CM"; «way» a one-way sign beside it; «replace» its down arrow "can replace ↓"
   draws; «reverse» an up arrow with a neutral ✕; «anywhere» "CMP" tags appear in all three places (plenum, shaft, wall);
-  «costs» a "$$" tag on CMP; «others» the CMR and CM tags dim; «fiber» a fiber line draws in the plenum; «OFNP» its print
+  «costs» a "$$" tag on CMP; «others» the CMR and CM tags dim; «fiber» a fiber line draws in floor 1's plenum band (desktop y
+  280–336, the annex office ceiling, so b5's card never covers it); «OFNP» its print
   "… OFNP …".
 - Desktop: the ladder in floor 2's room, left of the wall cavity (x 70–280, y 150–250), clear of the riser shaft.
 - Phone: the ladder replaces the quote chip as one line "CMP > CMR > CM · can replace ↓" (29 characters, y 30–62), with
   the up-arrow ✕ beside it at x 380.
 
 b5 SAY: "So the quote changes. The desk run becomes plenum-rated Cat 6, CMP, and the annex fiber, which crosses the same ceiling, gets an OFNP jacket. It costs more, but it's the only legal choice for that space, and it goes on your Lab fourteen parts list."
-- SHOW: «quote→q5» the ladder fades and the quote card returns (desktop over floor 2's room x 60–520, y 120–250; phone the
+- SHOW: «quote→q5» the ladder fades and the quote card returns (desktop over floor 2's room x 60–520, y 142–256, below floor 2's plenum band (y 80–136) so the return-air arrows stay
+  visible; phone the
   top band x 24–400, y 24–150, the Section dimmed to 25% behind the solid card); «changes» "CM" on line 2 strikes in
   amber and «CMP→cmp5» "CMP" types in its place, while the desk run's jacket print in the Section becomes "… CAT 6 · CMP
   …"; «fiber→fib5» line 1 adds "· OFNP"; «OFNP→ofnp5» the plenum fiber's print glows "… OFNP …" (no mini map: this
@@ -1217,42 +1294,48 @@ b6 PIN exam SAY: "On the exam: plenum-rated cable, CMP, is required in air-handl
 ### 18 · wifi-bands — Three Wi-Fi bands (`wifi-bands`, new)
 Set from frame 1: an AP icon and an empty frequency axis, in a split frame so the range rings never cross the band
 blocks.
-- Desktop: AP at (220, 220) on the left (its label ABOVE it, so no ring crosses it); a short band axis on the right x
-  480–900, y 440 (block slots: 2.4 at x 540, 5 at x 700, 6 at x 860), data bars rising from it to y ≥ 300, the "not to
-  scale" tag under the axis.
-- Phone: AP at (270, 190) (label above it at y 150); band axis at y 620 (blocks at x 120 / 270 / 420), data bars rising
-  to y ≥ 540; a three-line legend lane start-anchored at x 40, y 400 / 432 / 464.
+- Desktop: AP at (220, 220) on the left, its label "access point (AP)" ABOVE it drawn as a solid-surface `Pill`, so
+  b0's radiating arcs pass behind it (it fades on b1's first cue, before the rings draw); a short band axis on the right
+  x 480–900, y 440 (block slots: 2.4 at x 540, 5 at x 700, 6 at x 860), data bars rising from it to y ≥ 300, the "not to
+  scale" tag under the axis at (690, 466).
+- Phone: AP at (270, 190) (its solid-surface label pill above it at y 150, fading on b1's first cue); band axis at y 620
+  (blocks at x 120 / 270 / 420), data bars rising to y ≥ 540; "not to scale" start-anchored at (24, 530), fading on
+  b2's first cue; a three-line legend lane start-anchored at x 40, y 400 / 432 / 464.
 
-b0 SAY: "Now the air, the answer to her fourth question: does it move? Wi-Fi is defined by the IEEE's 802.11 family, and the boxes that send it are wireless access points, usually just called APs. Wi-Fi uses three radio bands: two point four, five, and six gigahertz. That's the same unit as a cable's frequency, hertz: here, billions of waves per second."
+b0 SAY: "Now the air, the answer to Dana's fourth question: does it move? Wi-Fi is defined by the IEEE's 802.11 family, and the boxes that send it are wireless access points, usually just called APs. Wi-Fi uses three radio bands: two point four, five, and six gigahertz. That's the same unit as a cable's frequency, hertz: here, billions of waves per second."
 - SHOW: «air» the AP starts radiating faint arcs; «move» a FiveQs callback chip "Does it move?" for 2 s (desktop
-  end-anchored at (920, 50); phone start-anchored at (24, 46)); «802.11» a title "IEEE 802.11 · Wi-Fi" (desktop x
-  480–920, y 70; phone start-anchored at (24, 48)); «access» the AP's label "access point"; «APs» it adds "(AP)";
-  «three» three empty band blocks on the axis; «four» block 1 "2.4 GHz"; «five» block 2 "5 GHz"; «six» block 3 "6 GHz"
-  (with a "not to scale" tag); «billions» tag "GHz = billions of waves / s" (desktop under the axis title at (690, 380);
-  phone y 500).
+  end-anchored at (920, 50); phone end-anchored at (506, 46), so it never meets the title at (24, 48)); «802.11» a title
+  "IEEE 802.11 · Wi-Fi" (desktop x 480–920, y 70; phone start-anchored at (24, 48)); «access» the AP's label pill
+  "access point"; «APs» it adds "(AP)"; «three» three empty band blocks on the axis; «four» block 1 "2.4 GHz"; «five»
+  block 2 "5 GHz"; «six» block 3 "6 GHz" (with the "not to scale" tag); «billions» tag "GHz = billions of waves / s"
+  (desktop centred at (690, 494), under the "not to scale" tag and clear of b1's bars; phone y 500).
 
-b1 SAY: "The trade-off is physics. Lower frequencies travel farther and pass through walls better. Higher bands have far more room for wide channels, so they carry more data, but they fade faster. So two point four has the longest range, five is faster with more channels, and six is the fastest and cleanest, with the shortest range."
-- SHOW: three range rings around the AP (desktop r 170 / 120 / 80; phone r 170 / 120 / 80, the 170 ring at 35% where it
-  nears the top margin), each tagged by its band: «farther» the 2.4 ring (phone: the title fades here); «walls» a wall
-  slab (desktop x 382–398, y 60–400; phone horizontal at y 340): the 2.4 ring crosses it and continues beyond at 60%,
-  the 5 and 6 rings stop short of it; «room» the band blocks widen to show their room, caption "more room for wide
-  channels"; «data» a data-rate bar per band block grows (higher band, taller bar); «fade» the 5 and 6 rings shrink in;
-  «longest» tag "2.4: longest range"; «channels#2→ch5» "5: faster, more channels"; «cleanest» "6: fastest, cleanest,
-  shortest range".
-- Desktop: the three range tags in a column at x 60–360, y 420 / 448 / 476 (under the rings). Phone: the tags are the
-  legend lines at y 400 / 432 / 464 ("2.4: longest range", "5: faster, more channels", "6: fastest, cleanest, shortest").
+b1 SAY: "The trade-off is physics. Lower frequencies travel farther and pass through walls better. Higher bands have far more room for wide channels, the lanes a band is split into, which you'll see next, so they carry more data, but they fade faster. So two point four has the longest range, five is faster with more channels, and six is the fastest and cleanest, with the shortest range."
+- SHOW: the AP's label pill fades on the beat's first cue (the term is already spoken); three range rings around the AP
+  (desktop r 180 / 120 / 80, the 180 ring spanning y 40–400; phone r 170 / 120 / 80, the 170 ring at 35% where it nears
+  the top margin), each tagged by its band: «farther» the 2.4 ring (phone: the title fades here); «walls» a wall slab
+  (desktop x 352–364, y 60–400; phone horizontal at y 340): the 2.4 ring crosses it and continues 36 units beyond at
+  60%, the 5 and 6 rings stop short of it; «room» the band blocks widen to show their room, caption "more room for wide
+  channels" (phone y 500, replacing the GHz tag); «lanes» thin lane dividers appear inside each block; «next» a small "→
+  next" arrow on the caption; «data» a data-rate bar per band block grows (higher band, taller bar); «fade» the 5 and 6
+  rings shrink in; «longest» tag "2.4: longest range"; «channels#2→ch5» "5: faster, more channels"; «cleanest» "6:
+  fastest, cleanest, shortest range".
+- Desktop: the caption at (690, 494) replaces the GHz tag; the three range tags in a column at x 60–360, y 420 / 448 /
+  476 (under the rings). Phone: the tags are the legend lines at y 400 / 432 / 464 ("2.4: longest range", "5: faster,
+  more channels", "6: fastest, cleanest, shortest").
 
 b2 SAY: "Each band is divided into channels. On two point four, neighboring channels overlap, so only channels one, six and eleven can be used side by side without interfering. And a wider channel is like a wider highway lane: it carries more at once, but fewer lanes fit in the band."
-- SHOW: «divided» the rings, the wall and the range tags fade; the 2.4 block expands across the axis area (desktop x
-  80–900, y 260–440; phone y 400–600) with eleven overlapping channel arches (GuideDiagram.js `channel-overlap` maths);
-  «overlap» arches 1–5 highlight their overlap (amber); «eleven» arches 1, 6 and 11 stay solid, the rest fade, labels "1
-  · 6 · 11 (U.S.)"; «wider» the 2.4 arches shrink back and the 5 block expands with a row of lanes; «highway» one lane
-  widens; «carries» it widens again and fills with more traffic; «fewer» the lane count drops "fewer lanes fit".
+- SHOW: «divided» the rings, the wall, the range tags and the caption fade; the 2.4 block expands across the axis area
+  (desktop x 80–900, y 260–440; phone y 400–600) with eleven overlapping channel arches (GuideDiagram.js
+  `channel-overlap` maths); «overlap» arches 1–5 highlight their overlap (amber); «eleven» arches 1, 6 and 11 stay
+  solid, the rest fade, labels "1 · 6 · 11 (U.S.)"; «wider» the 2.4 arches shrink back and the 5 block expands with a
+  row of lanes; «highway» one lane widens; «carries» it widens again and fills with more traffic; «fewer» the lane count
+  drops "fewer lanes fit".
 
 b3 SAY: "And two point four is crowded: microwave ovens and Bluetooth live there too. Six gigahertz is new and empty, but only the newest devices, Wi-Fi 6E and Wi-Fi 7, which you'll meet in a moment, can use it."
 - SHOW: «crowded» the 2.4 block shrinks back; «microwave» a microwave icon on it; «Bluetooth» a Bluetooth icon; «empty»
-  the 6 block glows clean; «6E» a tag "Wi-Fi 6E / Wi-Fi 7 only" on it (phone end-anchored at (506, 590)); «moment» the
-  tag gets a small "→ next" arrow.
+  the 6 block glows clean; «6E» a tag "Wi-Fi 6E / Wi-Fi 7 only" over it (desktop end-anchored at (912, 280), above the 6
+  bar; phone end-anchored at (506, 510), above the bars); «moment» the tag gets a small "→ next" arrow.
 
 ### 19 · wifi-std — The 802.11 standards (`wifi-table`, new; RowTable with band slots)
 Set from frame 1: an empty table "Standard · Name · Bands · Top speed". The Bands column carries three small band slots
@@ -1267,7 +1350,8 @@ b4 is three columns lighting (motion review SHOULD 21: the third ladder table in
 
 b0 SAY: "Now the standards. Each one is 802.11 plus a letter or two, and since twenty eighteen the newer ones also have simple generation numbers, Wi-Fi 4, 5, 6 and 7, which is what you'll see on the box. Here's the ladder, oldest first. Listen hardest for the bands, because that's what the exam asks; the speeds you only need roughly."
 - SHOW: «standards» the header draws; «letter» a tag "802.11 + letter(s)"; «eighteen» the lane title "since 2018";
-  «generation» it becomes "Wi-Fi generations since 2018:"; chips appear one per spoken number in the lane (desktop x 60–400, y 470; phone y 600): «4→g4» "Wi-Fi 4",
+  «generation» it becomes "Wi-Fi generations since 2018:"; chips appear one per spoken number in the lane (desktop x 60–400, y 470; phone: the lane title at y 586, chips and the
+  product box at y 622): «4→g4» "Wi-Fi 4",
   «5→g5» "5", «6→g6» "6", «7→g7» "7"; «box» a small product box "Wi-Fi 6" (desktop (520, 470); phone end-anchored at
   x 506); «oldest» an arrow down the left edge "oldest first"; «bands» the Bands header and its slots outline; «roughly»
   the Top speed header gets a small "≈" tag.
@@ -1280,7 +1364,7 @@ b1 SAY: "802.11b: two point four gigahertz only, eleven megabits. 802.11a: five 
 b2 SAY: "802.11n is Wi-Fi 4: both bands, up to six hundred megabits, and it added MIMO, several antennas sending at once. 802.11ac is Wi-Fi 5: five gigahertz only, up to about six point nine gigabits in the standard."
 - SHOW: «802.11n» row "802.11n · Wi-Fi 4 · 2.4 + 5" (two slots); «hundred» "600 Mbps"; «MIMO» a small multi-antenna icon
   "MIMO"; «802.11ac» row "802.11ac · Wi-Fi 5 · 5 only" (5 slot); «nine→ac69» "≈ 6.9 Gbps"; «standard» a small "(in the
-  standard)" under it.
+  standard)" under it (phone: in the y 600 lane for this beat, since a 58-pitch row has no third line).
 - Phone: the n row's line 2 "2.4 + 5 GHz · 600 Mbps · MIMO" (29 characters) with the MIMO icon at x 480.
 
 b3 SAY: "802.11ax is Wi-Fi 6: both bands again, about nine point six gigabits, built for busy rooms. Wi-Fi 6E adds the six gigahertz band. And 802.11be, Wi-Fi 7, uses all three bands, at tens of gigabits."
@@ -1296,7 +1380,8 @@ b4 SAY: "Here's the memory trick for those bands. 802.11a and 802.11ac, the A an
   and their 5 slots glow, each with a "5 only" tag at its row's right end (phone: at the end of line 2); «b» the b row
   highlights; «g» the g row highlights, their 2.4 slots glow, tag "2.4 only"; «802.11n→n4» the n row highlights;
   «802.11ax→ax4» the ax row highlights; «both» both slots glow on the two rows, tag "both";
-  «X#2→xwins» an amber tag on the ax row "ax: the X wins → both"; «laptop» a laptop icon "2.4 only" and an AP "5 GHz
+  «X#2→xwins» an amber tag "ax: the X wins → both" in the lane with a short leader to the ax row (desktop y 470; phone
+  y 600 until the laptop replaces it; the ax row's right end holds only ≈ 80 units); «laptop» a laptop icon "2.4 only" and an AP "5 GHz
   only" in the lane; «see» the laptop's network list is empty, red ✕ (a fault for the user).
 
 b5 SAY: "Two cautions about that speed column. These are theoretical maximums, for the best device right next to the AP with nobody else around. Real throughput is often half or less, and everyone on a channel shares it. And Wi-Fi is backward compatible: an old 802.11g laptop still connects to a Wi-Fi 6 AP on two point four, but only at g speeds."
@@ -1310,14 +1395,15 @@ b5 SAY: "Two cautions about that speed column. These are theoretical maximums, f
 b6 SAY: "So, the exam rooms. Today's access points are 802.11n, Wi-Fi 4, and a forty-megabyte X-ray takes several seconds to open on a tablet. The vets' tablets support Wi-Fi 6, so Dana buys Wi-Fi 6 APs. Each one can pass more than a gigabit to its clients, so she cables them with Cat 6a, into switch ports faster than a gigabit. Otherwise the cable and port behind the AP become the bottleneck. In Lab sixteen, you'll read which standard the exam-room laptop's card speaks."
 - SHOW: «rooms» the table fades to 0 (not dimmed: filled shapes over dimmed words leave ghost text); Whiteboard card 4
   docks as its chip "Exam-room Wi-Fi · make it faster"; an exam-room drawing (AP on the ceiling, a tablet, a cable to a
-  switch) fills the frame; «802.11n→apn» the AP's tag "802.11n · Wi-Fi 4"; «forty-megabyte» an X-ray file "40 MB" with a
+  switch) fills the frame between the chip band and the LabStrip (desktop y 80–440); «802.11n→apn» the AP's tag "802.11n · Wi-Fi 4"; «forty-megabyte» an X-ray file "40 MB" with a
   slow bar; «tablets» the tablet's tag "Wi-Fi 6"; «buys» the AP's tag changes to "Wi-Fi 6" (amber change); «gigabit» "> 1
   Gbps" on its radio waves; «6a» its cable tag "Cat 6a"; «faster» the switch port's tag "faster than 1 Gbps"; «port» the
   cable and the port glow together; «bottleneck» a callback tag "weakest part: cable + port"; «sixteen» a LabStrip (one line) "Lab 16 · the laptop's
   Wi-Fi standard".
 - Phone: AP at (270, 140), its tag to the right; tablet at (130, 330) "Wi-Fi 6" with the X-ray file beside it; the cable
   down the right side at x 460 to the switch at (400, 480) with "Cat 6a" on the cable; "faster than 1 Gbps" under the
-  switch at y 530; the LabStrip at y 570–640.
+  switch at y 530; "weakest part: cable + port" centred at (270, 420) (the cable runs at x 460); the LabStrip at y
+  570–640.
 
 b7 PIN exam SAY: "On the exam: 802.11a and 802.11ac never use two point four gigahertz, 802.11b and 802.11g never use five, and 802.11n and 802.11ax use both."
 
@@ -1353,26 +1439,32 @@ b3 SAY: "Where there's no cable and no cell signal, like a farm in the hills, a 
   GEO stays locked above a pin on the farm, tag "turns with the Earth"; «fixed» the dish's tag "fixed dish ✓".
 
 b4 SAY: "Picture the vet in that van, on a video consult with the main clinic over a GEO dish. Before I do the math: what will she notice? Think about how far her words have to travel."
-- SHOW: «vet» a video-call window opens (desktop x 40–360, y 160–300, clear of leg 1; phone x 24–516, y 250–390, solid
-  `--surface` fill: no legs are drawn yet); «consult» two faces in it; «GEO» the dashed link line to GEO glows; «notice»
+- SHOW: «vet» a video-call window opens (desktop x 40–310, y 160–300, clear of leg 1 and of b3's dashed altitude line at
+  x 330; phone x 260–516, y 250–390, solid `--surface` fill, right of the dashed van → GEO line (x ≈ 194–230 in that
+  band) so its glow and pulse below stay visible; merged motion N1 / phone N1); «consult» two faces in it; «GEO» the dashed link line to GEO glows; «notice»
   a "?" pill; «travel» the GEO path pulses once along its dashed line.
 - (Spoken guess G3, asked BEFORE the maths; answered in the next beat.)
 
 b5 SAY: "The delay. Here's why, so stay with me: it's the one calculation I'll ask you to follow today. A request goes up thirty-five thousand eight hundred kilometers, and back down to a ground station, and the reply makes the same trip back. That's about a hundred forty-three thousand kilometers. Even at the speed of light, that takes nearly half a second before any processing, so real round trips are about six hundred milliseconds or more."
 - SHOW: «delay» the call window shows a "…" lag (phone: the window folds to a one-line chip "call: lag …" centred at
-  (270, 420), between the legs, so the legs can draw); «calculation» the distance counter and the GEO stopwatch frames
+  (270, 624), on the Earth body below the van and the station (box y 606–636), so the legs can draw and nothing in the
+  chip line ever crosses them); «calculation» the distance counter and the GEO stopwatch frames
   draw empty ("0 km", "0 s"); «request» a request chip leaves the dish up leg 1 and the distance counter starts
   "35,800"; «down» leg 2 to the ground station, counter "× 2"; «reply» legs 3 and 4 back to the dish, counter "× 4";
-  «forty-three» the counter settles "≈ 143,000 km"; «light» "÷ speed of light"; «half» the stopwatch "≈ 0.48 s";
+  «forty-three» the counter settles "≈ 143,000 km"; «light» "÷ speed of light" (phone: the distance counter box is x 24–224
+  so it fits; leg 1 is at x ≥ 244 there); «half» the stopwatch "≈ 0.48 s";
   «processing» "+ processing"; «six» the stopwatch "≈ 600 ms" (round trip).
 
 b6 SAY: "So every time she finishes a sentence, more than half a second passes before she hears the other end start to answer, and they keep talking over each other. If you thought about the distance, not the equipment, that's exactly the right instinct. The fix is a low Earth orbit service, LEO: satellites only about five hundred to twelve hundred kilometers up, so the round trip drops to about twenty-five to sixty milliseconds."
 - SHOW: «sentence» the vet's speech bubble ends; «hears» the reply bubble from the clinic arrives back at the van, while
-  "≈ 0.3 s there" sits on legs 1–2 and "≈ 0.3 s back" on legs 3–4 (desktop at the legs' midpoints; phone: the GEO
+  "≈ 0.3 s there" and "≈ 0.3 s back" appear (desktop start-anchored at x 600, y 214 and y 244, right of leg 2 and left
+  of the GEO stopwatch: legs 3–4 retrace legs 2–1, so midpoint labels would stack; phone: the GEO
   stopwatch shows "0.3 s there" then "+ 0.3 s back" for 2 s each, then "≈ 600 ms" again) and the "≈ 600 ms" pulses;
-  «talking» two speech bubbles overlap (amber "talking over each other"; phone: in the chip line); «distance» the four
+  «talking» two speech bubbles overlap (amber "talking over each other"; phone: the chip at (270, 624) changes its text to
+  "talking over each other" in amber, in the same bottom lane); «distance» the four
   legs flash in order; «instinct» a ✓ burst on the stopwatch; «fix» the GEO link dims; «LEO» a fleet of LEO dots appears
-  in the low band; «hundred» its altitude tag "500–1,200 km"; «drops» the LEO stopwatch frame draws UNDER the GEO one
+  in the low band; «hundred» its altitude tag "500–1,200 km" (phone centred at (275, 488), between the legs
+  at x 169 / 379); «drops» the LEO stopwatch frame draws UNDER the GEO one
   (each stopwatch titled "GEO" / "LEO"); «twenty-five» it reads "≈ 25–60 ms".
 
 b7 SAY: "LEO satellites race across the sky in minutes, so a service needs a large fleet of them, and the dish tracks them automatically. Both kinds need a clear view of the sky, and heavy rain or snow can weaken the signal, which is called rain fade. So the van uses 5G near town, and a LEO dish on its roof out at the farthest farms."
@@ -1380,7 +1472,7 @@ b7 SAY: "LEO satellites race across the sky in minutes, so a service needs a lar
   «clear» a sky arc highlights; «rain» rain falls over the dish and its signal bars drop (amber); «fade» tag "rain fade";
   «5G→town» the van near a town icon with 5G bars; «roof» the LEO dish on the roof at the farm, ✓.
 
-b8 PIN exam SAY: "On the exam, the two numbers to keep: GEO, about six hundred milliseconds round trip, from about thirty-five thousand eight hundred kilometers up. LEO orbits much lower, with about twenty-five to sixty."
+b8 PIN exam SAY: "On the exam, the two numbers to keep: GEO, about six hundred milliseconds round trip; LEO, about twenty-five to sixty milliseconds. GEO sits about thirty-five thousand eight hundred kilometers up; LEO orbits much lower."
 
 ### 21 · final — Dana's whiteboard, done (`media-final`, new; Whiteboard, AnnexMap, FiveQs)
 Set from frame 1: the Whiteboard with its four cards (no ticks), as in the open.
@@ -1398,7 +1490,7 @@ b1 SAY: "The annex: single-mode fiber in the conduit, LC connectors at both patc
   becomes "OS2 · OFNP"); «ceiling» the map shrinks back into card 2, the board returns, and card 2 gets its ✓ and its
   two-line answer "single-mode · LC" / "LR · plenum".
 
-b2 SAY: "The backup line: cable internet, RG-6 coax with an F-type connector into a cable modem, so one digger is very unlikely to cut both lines. And the exam rooms: Wi-Fi 6 access points, cabled with Cat 6a."
+b2 SAY: "The backup line: cable internet, RG-6 coax with an F-type connector into a cable modem, from a different company over different cables, so one digger is very unlikely to cut both lines. And the exam rooms: Wi-Fi 6 access points, cabled with Cat 6a."
 - SHOW: «backup» card 3 highlights; «RG-6» its answer "RG-6 · F-type"; «modem» "→ cable modem" and its ✓; «digger» two
   short vertical line stubs at the card's right edge (desktop +216 / +238; phone +200 / +214): a red ✕ on one (the cut
   fiber) and the ✓ stays on the other (coax); «rooms» card 4 highlights; «6a» its answer "Wi-Fi 6 · Cat 6a" and its ✓.
@@ -1412,11 +1504,15 @@ b3 SAY: "And notice how Dana decided every one: how far, how fast, what's nearby
   «plenum» a ceiling, «backup→bk3» a second line; «line→done» the four cards' ✓ pop together (chime on `done`).
 - Desktop: the right panel x 640–920: "5 questions ✓" at y 104; the ladder drawn vertically at x 660, y 130–360, its
   markers labelled at x 690 (each ≤ 21 characters); the "match" pill at y 404; the environment pill at y 444 and its
-  three icons on a row at y 484 (all above the 516 safe line).
+  three icons on a row at y 484, the bolt's caption "fiber · STP" to the RIGHT of the bolt on the icon row (under it, it
+  would reach y ≈ 512); all above the 516 safe line.
 - Phone: FiveQs rows light at y 452–612 as in the open; on "Distance" they fold into "5 questions ✓" at y 420 and four
-  bars draw at y 452 / 490 / 528 / 566 (bar from x 40, log length, label start-anchored at the bar's end or at x 300);
-  the "match" pill at y 610; on "environment" it is replaced by "environment beats price", the three icons joining
-  inside the pill.
+  bars draw at y 452 / 490 / 528 / 566, each from x 40 to at most x 260 (log length), with its label in one fixed
+  column start-anchored at x 280 (merged motion N9 / phone N2; the phone multimode label is "multimode · 100s m", 18
+  characters, and the longest, "twisted pair · 100 m", ends by x ≈ 493); the "match" pill at y 610; on "environment"
+  it is replaced by the pill "environment beats price" alone, centred at (270, 600), and the three icons draw on a row
+  under it at y 636: the bolt at x 60 with "fiber · STP" start-anchored at x 80, the ceiling at x 300, the second line
+  at x 360.
 
 ### 22 · homework — Homework (`class-plan` homework)
 rowCues: ['p', 'l14', 'l15', 'l16', 'quiz', 'next']; previewRows: true; pagesDesc: [['Day 1: pages 1–6', 'day1'],
@@ -1433,7 +1529,10 @@ shows what is said). Desktop lab rows read "Day 2 · Fiber to the annex" on the 
 brightwater-1-4-watch.pkt" on the right; phone lab rows put the time first (below).
 Six rows: desktop rh = min(72, 396 / 6) = 66 (label y+26, description y+51, inside the 58-unit row); phone 6 × 80 = 480
 ≤ 522. Phone lab rows: "~45 min · Day 2 · Fiber to the annex" (36 chars ≤ 40) / "opens brightwater-1-4-watch.pkt";
-Lab 14's line 2 is "opens brightwater-1-4-watch.pkt (Lab 13)" (40 characters ≈ 425 units from x 82, ends at x 507).
+Lab 14's line 2 is "opens brightwater-1-4-watch.pkt (Lab 13)" (40 characters ≈ 425 units from x 82, ends at x 507),
+typed by `descAppend: { l14: ['(Lab 13)', 'thirteen', 1] }` (the line index 1 = the second description line, Component
+change 8, phone N12a); the next row's glyphs come from `rowGlyphs: { next: [['star-topo', 'stars'], ['spine-leaf',
+'spine']] }` (phone at (430, 534) and (480, 534), ≤ 26 tall; phone N12b).
 The homework is about three and a half hours (Day 1 ≈ 40 min + Day 2 ≈ 80 + Day 3 ≈ 90 = ≈ 210 min), so it is split into
 three days (the 1.4 panel lesson): Day 1 = pages 1–6; Day 2 = pages 7–12 then Lab 14; Day 3 = Labs 15 and 16, then the
 quiz.
@@ -1445,7 +1544,8 @@ b0 SAY: "That's today's class. Your homework is about three and a half hours, so
 b1 SAY: "Day two: pages seven to twelve, then Lab fourteen, Across the Parking Lot, about forty-five minutes. You'll run fiber to the annex, and write the real parts list. It opens the file you saved at the end of Lab thirteen, Keeping Watch; if you don't have it, do that lab first."
 - SHOW: «twelve→day2» the pages description adds "· Day 2: pages 7–12"; «fourteen→l14» the Lab 14 row; «fiber→d14» its
   line "~45 min · Day 2 · Fiber to the annex" types; «opens→o14» its "opens brightwater-1-4-watch.pkt" types;
-  «thirteen» it adds "(Lab 13)" (desktop: "(Lab 13 · Keeping Watch)" on «Watch→kw»); «first» the Lab 14 row pulses.
+  «thirteen» its second line adds "(Lab 13)" (`descAppend` line index 1; desktop: "(Lab 13 · Keeping Watch)" on
+  «Watch→kw»); «first» the Lab 14 row pulses.
 
 b2 SAY: "Day three: Lab fifteen, The Backup Line, about forty minutes, connects the cable modem over coax. It opens Lab fourteen's file. Then Lab sixteen, Reading the Nameplates, about thirty-five minutes: a survey of every link, wired and wireless. It opens Lab fifteen's file. Then take the chapter quiz."
 - SHOW: «fifteen→l15» the Lab 15 row; «coax→d15» "~40 min · Day 3 · The coax backup line"; «opens→o15» "opens
@@ -1455,8 +1555,8 @@ b2 SAY: "Day three: Lab fifteen, The Backup Line, about forty minutes, connects 
 b3 SAY: "Score eighty percent, and chapter one point five is done. Next class is chapter one point six: the shapes networks are built in, from stars to spine and leaf. I'll see you there."
 - SHOW: «eighty» the quiz row's "80% finishes the chapter" pulses; «Next→next» the "Next class: chapter 1.6" row;
   «shapes» its description types (desktop "Network Topologies, Architectures, and Types"; phone "Topologies: from star to
-  spine and leaf"); «stars» a small star-topology glyph (Glyph `star-topo`) on the Next row; «spine» a spine-and-leaf
-  glyph (Glyph `spine-leaf`) beside it; «there» the row glows once.
+  spine and leaf"); «stars» a small star-topology glyph (Glyph `star-topo`, via `rowGlyphs`) on the Next row; «spine» a
+  spine-and-leaf glyph (Glyph `spine-leaf`) beside it; «there» the row glows once.
 
 ---
 
@@ -1474,11 +1574,11 @@ from `classPlan()`.
   spine and leaf"). The sub reads "Before the next chapter · about 3½ hours over 3 days" (phone "About 3½ hours · 3
   days"). Total ≈ 210 min, spoken as "about three and a half hours".
 - Lab pointers inside class (each one short; the lab explains its own output; all drawn with the shared two-line
-  LabStrip): Lab 16 at names b3 (the 802.3 name of every clinic link), budget b4 (what each port negotiated, one end set
+  LabStrip): Lab 16 at names b4 (the 802.3 name of every clinic link), budget b4 (what each port negotiated, one end set
   by hand) and wifi-std b6 (the laptop card's standard); Lab 15 at coax b5 (R1 → cable modem → coax); Lab 14 at annex b3
   (build the link, write the parts list), optics b1 (fit a fiber module) and plenum b5 (spoken: "it goes on your Lab
   fourteen parts list"; a footer on the quote card). Packet Tracer caveats spoken in class, both there to stop a lab
-  from contradicting the video: optics b1 "Packet Tracer makes you power the switch off first; a real optic doesn't"
+  from contradicting the video: optics b1 "Packet Tracer makes you power the switch off first; a real switch doesn't need that"
   (Lab 14 step 2), and budget b4 "see that it no longer shows as negotiated" (Lab 16 step 3: the ping still works, only
   the "a-" prefix goes).
 
@@ -1493,24 +1593,24 @@ from `classPlan()`.
   over a GEO dish. Before I do the math: what will she notice? Think about how far her words have to travel." → "The
   delay. Here's why…" (the arithmetic) → "If you thought about the distance, not the equipment, that's exactly the right
   instinct." (quiz Q12)
-- Check-ins before big steps: categories b2 ("Now the part people mix up"), fiber-modes b2 ("so I'm going to slow
+- Check-ins before big steps: categories b3 ("Now the part people mix up"), fiber-modes b2 ("so I'm going to slow
   down"), budget b3 ("Here's the trap"), sky b5 ("so stay with me: it's the one calculation I'll ask you to follow
-  today"). The half-time point is spoken in connectors b0 ("We're about halfway through today's class: the copper, the
-  coax, and the glass itself are behind you"), at 50% of the words (script: 2,960 of 5,879 words precede it).
+  today"). The half-time point is spoken in connectors b0 ("We're about halfway through today's class: the twisted
+  pair, the coax, and the glass itself are behind you"), at 50% of the words (script: 2,964 of 5,906 words precede it).
 - Teacher voice (v2, teacher review M4): ten first-person lines to one learner (v1 had three): map b0 "Nobody keeps them
   all after one viewing, so I'll tell you…" (also the normalize-the-struggle line), twist b1 "Let me show you the trick,
   because it comes back later today" (paid off in dac b2), categories b1 "I want you to watch the speed and distance",
-  categories b3 "I've left the rest to the reading", fiber-modes b2 "so I'm going to slow down", connectors b3 "I've
+  categories b4 "I've left the rest to the reading", fiber-modes b2 "so I'm going to slow down", connectors b3 "I've
   seen this one cost a tech a whole afternoon", plenum b4 "If you remember one rule from this scene", sky b4 "Before I
   do the math", sky b5 "the one calculation I'll ask you to follow today", homework b3 "I'll see you there".
-- What to memorize, said BEFORE or WITH the numbers: categories b1 (watch speed and distance) and b3 (the 100 m trick),
+- What to memorize, said BEFORE or WITH the numbers: categories b1 (watch speed and distance) and b4 (the 100 m trick),
   fiber-modes b6 ("To memorize: yellow means single-mode"), connectors b2 (the tricks) and pin b6, optics b3 ("Q means
   quad"), wifi-std b0 ("Listen hardest for the bands… the speeds you only need roughly") and b4 (the trick, with "the X
   wins"), sky b8 ("the two numbers to keep").
 - The five questions are called back mid-class where they decide something: annex b0 ("Her first question, how far"),
-  plenum b0 ("her third question, what's nearby"), wifi-bands b0 ("her fourth question: does it move?").
+  plenum b0 ("her third question, what's nearby"), wifi-bands b0 ("Dana's fourth question: does it move?").
 - The cold open's question (open b0, "So why does the image crawl in…?") is the story hook, not a think-moment: b1 narrows
-  it ("something between them can't keep up") and categories b5 answers it on the diagram.
+  it ("something between them can't keep up") and categories b6 answers it on the diagram.
 - Rhetorical questions answered in the same beat (not guesses): twist b1 ("Why twist them? Let me show you the trick."),
   fiber-light b1 ("How does the light stay inside?"), plenum b0 ("where does it run? Above the drop ceiling.").
 
@@ -1530,19 +1630,19 @@ from `classPlan()`.
 |---|---|
 | A payoff delivered as a typed text card over the diagram | Every annex spec item is applied ON the AnnexMap where it belongs (cable lane, both panels, inside each building, the ceiling band, the desk run), on its spoken word; the order details in optics b7 type into the order slip that replaced the sale box (a three-line legend, allowed by the 1.4 lesson); the final's whiteboard answers are two short lines per card, and the five questions light in a column, never a paragraph card |
 | A picture that contradicts the narration | Checked beat by beat: the multimode tag says "OM3 / OM4 … today: ✓ 1 / 10 Gbps" until the word "forty" changes it; the DSL path fades only on "picks"; twinax is drawn beside coax with 2 vs 1 conductors on the words that say so; the hair is drawn to scale beside the 125 µm cladding; the broken pair is "pins 7–8", a pair only gigabit uses, so 100 Mbps still works (SME M3) |
-| A story chip that invites the wrong exam answer | Whiteboard cards appear only in the scene that solves them (card 1 in categories b5, card 2 in annex, card 3 in coax b4 and sky b2, card 4 in wifi-std b6), never while a different answer is being taught, and always as a full-size `dock` chip |
+| A story chip that invites the wrong exam answer | Whiteboard cards appear only in the scene that solves them (card 1 in categories b6, card 2 in annex, card 3 in coax b4 and sky b2, card 4 in wifi-std b6), never while a different answer is being taught, and always as a full-size `dock` chip |
 | Analogies as text tables | The hallway runners are drawn ON the two fiber runs (fiber-modes b3, Hallway, single file arriving with the same spacing); the highway-lane picture is a lane widening on the 5 GHz block (wifi-bands b2); "baseband vs broadband" is one lane vs five lanes (names b1) |
 | Labels on panel borders, chips over device labels, paths through labels | Every shared drawing has named label lanes (AnnexMap slots, LinkPath's two lanes and two bracket tiers, CableEnd, OrbitView counters clear of the legs); phone labels live in right-hand lanes that nothing else uses; round 1's coordinate fixes are in each scene |
 | Text scaled below the floor (round 1: scaled corner cards and mini maps) | Never scale text (Conventions): Whiteboard `dock` chips, `scale` props that scale shapes only, no mini maps (dac b5's annex is a one-line strip; plenum b5 changes the prints on the Section it already shows) |
-| 35 seconds of numbers, then "don't memorize those" | What to memorize is said up front: categories b1 ("watch the speed and distance; the megahertz only explains why"), wifi-std b0 ("Listen hardest for the bands… the speeds you only need roughly"), then the tricks (categories b3, wifi-std b4, optics b3, connectors b2); Cat 7 is handed off in one sentence with its one trap |
-| A scene undoing an earlier claim | The exam-vs-field Cat 5 nuance keeps both pills on screen and the pin starts with the exam rule; "S = short" in names is extended, never corrected, in fiber-modes b5; round 1 removed four more: connectors b0 ("the copper, the coax, and the glass itself are behind you", not "every cable"), annex b1 (OM3 / OM4, after OM1's 33 m), names b3 ("Cat 6a for the full hundred meters", after Cat 6's 55 m), sky b6 (half a second before she hears the answer, i.e. the round trip) |
+| 35 seconds of numbers, then "don't memorize those" | What to memorize is said up front: categories b1 ("watch the speed and distance; the megahertz only explains why"), wifi-std b0 ("Listen hardest for the bands… the speeds you only need roughly"), then the tricks (categories b4, wifi-std b4, optics b3, connectors b2); Cat 7 is handed off in one sentence with its one trap |
+| A scene undoing an earlier claim | The exam-vs-field Cat 5 nuance keeps both pills on screen and the pin starts with the exam rule; "S = short" in names is extended, never corrected, in fiber-modes b5; round 1 removed four more: connectors b0 ("the twisted pair, the coax, and the glass itself are behind you", not "every cable", and not "the copper", since the DAC is copper too), annex b1 (OM3 / OM4, after OM1's 33 m), names b4 ("Cat 6a for the full hundred meters", after Cat 6's 55 m), sky b6 (half a second before she hears the answer, i.e. the round trip) |
 | A guess the line before it answers (round 1: G3) | G3 is asked before the GEO maths; the answer beat praises the method the learner could actually use ("the distance, not the equipment") |
 | A lab that contradicts the class (round 1) | optics b1 says Packet Tracer needs the power off; budget b4 promises only that the port "no longer shows as negotiated"; Lab 16 step 1 now explains SW1's a-100 desks |
 | A long homework not split into evenings | Homework is about three and a half hours, spoken as three days, and each row carries its day on screen |
 | A title card reusing a lab's name | Title "Copper, Glass, and Radio"; labs are "Across the Parking Lot", "The Backup Line", "Reading the Nameplates" |
 | "Last scene" said early | No "last scene" line; the final says "Let's close the loop" |
-| Terms used before they're taught | Defined on first use: transmission medium, attenuation, EMI, UTP, STP (spoken in full) and Spanning Tree placed ("a switch feature you'll meet in chapter two"), patch panel (twist b5: "the strip in the network closet where the wall cables end"), frequency / hertz, enhanced / augmented, 8P8C, DSL, IEEE, baseband, solid-core cable (budget b0: "one stiff wire per conductor"), permanent link, full / half duplex, autonegotiation, DOCSIS, Bayonet Neill–Concelman, core / cladding / total internal reflection, micron, wavelength, **optic** (fiber-light b2: "the small laser module a fiber plugs into"; recalled in fiber-modes b4), mode, modal dispersion, conduit ("a buried pipe"), ferrule, coupler, polarity, UPC / APC, transceiver / module, form factor, hot-swappable, lanes, breakout, SAN (callback to 1.2), coded optics ("modules carrying an ID the switch checks"), DAC, passive DAC ("no electronics boosting the signal"), twinax, AOC, drop ceiling ("the hanging tile ceiling"), air handler ("the building's big fan unit"), plenum, non-plenum, riser, OFNP, AP, channel, MIMO, generation numbers (wifi-bands b3 names 6E / 7 as "the newest devices… which you'll meet in a moment"), backward compatible, SIM / eSIM, millimeter wave, GEO, LEO, rain fade. "Multimode / single-mode" are NOT used in names: names says "S is short, L is long", and fiber-modes b5 pays it off |
-| Forward reference left hanging | names b2 "you'll see why in a few minutes" → fiber-modes b5; names b3 "a C means twinax copper, which you'll meet later today" → dac b2; twist b1 "it comes back later today" → dac b2; open b1 "we'll find it early in today's class" → categories b5; connectors b1 "the plug-in modules we meet next" → optics b0 |
+| Terms used before they're taught | Defined on first use: transmission medium, attenuation, EMI, UTP, STP (spoken in full) and Spanning Tree placed ("a switch feature you'll meet in chapter two"), patch panel (twist b6: "the strip in the network closet where the wall cables end"), frequency / hertz, enhanced / augmented, 8P8C, DSL, IEEE, baseband, solid-core cable (budget b0: "one stiff wire per conductor"), permanent link, full / half duplex, autonegotiation, DOCSIS, Bayonet Neill–Concelman, core / cladding / total internal reflection, micron, wavelength, **optic** (fiber-light b2: "the small laser module a fiber plugs into"; recalled in fiber-modes b4), mode, modal dispersion, conduit ("a buried pipe"), ferrule, coupler, polarity, UPC / APC, transceiver / module, form factor, hot-swappable, lanes, breakout, SAN (callback to 1.2), coded optics ("modules carrying an ID the switch checks"), DAC, passive DAC ("no electronics boosting the signal"), twinax, AOC, drop ceiling ("the hanging tile ceiling"), air handler ("the building's big fan unit"), plenum, non-plenum, riser, OFNP, AP, channel, MIMO, generation numbers (wifi-bands b3 names 6E / 7 as "the newest devices… which you'll meet in a moment"), backward compatible, SIM / eSIM, millimeter wave, GEO, LEO, rain fade. "Multimode / single-mode" are NOT used in names: names says "S is short, L is long", and fiber-modes b5 pays it off |
+| Forward reference left hanging | names b2 "you'll see why in a few minutes" → fiber-modes b5; names b3 "a C means twinax copper, which you'll meet later today" → dac b2; twist b1 "it comes back later today" → dac b2; open b1 "we'll find it early in today's class" → categories b6; connectors b1 "the plug-in modules we meet next" → optics b0 |
 | No praise after think-moments / no half-time point | Every G answer praises the method in different words; half-time in connectors b0 |
 | Lab detail delivered in class | No Packet Tracer quirks in class beyond the power-off clause (optics b1) that keeps Lab 14 from contradicting "hot-swappable" (Switch-PT, Coaxial7 ↔ Ethernet6, a-full / a-100 notation, WPC300N, 192.0.2.0/30 are all left to the labs) |
 | Phone cells without words | Every phone row uses words ("5 GHz only · ≈ 6.9 Gbps", "same protocol ✓"); real-world colour swatches carry their colour names and an outline |
@@ -1555,8 +1655,11 @@ optional second argument; the v1 script, limit 14, is kept as plancheck-v1.py): 
 `cueIndex` rule), whether it is found at all, duplicate keys per scene, cue order, and the longest run of spoken words
 with no new event across each scene (beat tails joined to the next beat's head; pins excluded; a scene's set counts as
 the first event). **v2 target (motion review M2): ≤ 11 spoken words between new on-screen events**, about 4.4 s at the
-150 wpm planning rate, ≈ 5 s with a sentence stop: under the 6 s stillness gate with margin. **v2 result: every cue word
-found at the intended occurrence, no duplicate keys, no out-of-order cues, longest run ≤ 11 words in every scene.**
+150 wpm planning rate, ≈ 5 s with a sentence stop: under the 6 s stillness gate with margin. **v3 result (re-run after the confirmation round, 119 beats): every cue word found at the intended occurrence, no
+duplicate keys, no out-of-order cues, longest run ≤ 11 words in every scene.** The motion designer's own script
+confirmed the same on v2; the one hidden run it found (phone sky b4: the «GEO» glow and «travel» pulse happening
+behind a full-width call window) is fixed by moving the phone window to x 260–516. The three v3 beat splits (twist,
+categories, names) add no words and keep every run.
 Continuous motion that also covers runs (not counted by the script, so not relied on): the X-ray bar creeping through
 open b0–b1, the fiber pulses through fiber-light, the half-duplex arrow alternating through budget b2, the LEO dots
 racing in sky b7. The class-plan's moving bar is not counted as motion; the homework's typed lines carry the events.
@@ -1660,6 +1763,24 @@ in its sentence first; several may already read correctly.
    chapter") and the next row (phone "Topologies: from star to spine and leaf"). `sub` may also be `{ d, p }`, and
    `subCue` pulses the sub on its cue (homework b0 «days»). With none of these, nothing changes; re-check the 1.3 / 1.4
    homework frames anyway.
+   v3 adds three more ClassPlan options (phone confirmation N12), all built (none accepted as a workaround):
+   - **`descAppend` line index:** `descAppend { rowCueKey: [text, cue, lineIndex] }`; `lineIndex` 1 types onto the row's
+     SECOND description line (today `descAppend` only reaches the first). Homework b1: `{ l14: ['(Lab 13)', 'thirteen',
+     1] }` → "opens brightwater-1-4-watch.pkt (Lab 13)" (40 characters, ends at x ≈ 508 on phones).
+   - **`rowGlyphs`:** `rowGlyphs { rowCueKey: [[glyphKind, cue], …] }` draws small Glyphs (≤ 26 units tall) on a row.
+     Homework b3: `{ next: [['star-topo', 'stars'], ['spine-leaf', 'spine']] }` (phone at (430, 534) and (480, 534); the
+     row's line 1 "Next class: chapter 1.6" ends by x ≈ 327).
+   - **`subCues`:** `subCues { rowCueKey: cue }` holds a row's `sub` back until its cue (ClassPlan otherwise draws the sub
+     with the row). The intro's quiz row: `{ quiz: 'eighty' }`, so "80% finishes the chapter" appears on "eighty", not
+     about a second early with the row.
+   With none of these, nothing changes; re-check the 1.3 / 1.4 intro and homework frames anyway.
+9. **AnnexMap minimum label pitch when scaled** (phone confirmation N13): with `scale` < 1, `annexSlots(P)` keeps a
+   26-unit minimum pitch between lane labels and pushes the lower label down. The 28-unit phone pairs (cable 404 / 432,
+   annex optic 548 / panel 576) would otherwise be 19.6 apart at 0.7 and 22.4 at 0.8, and 19-unit labels touch. Lint
+   at 1.0, 0.8 and 0.7 with every label on.
+10. **LinkPath fixed phone label positions** (phone confirmation N7): switch 110, cord 1 144 / 166, panel 204, wall
+   315 / 339, jack 428, cord 2 468 / 492, PC 540 (second numbers = bracket labels), instead of "each at its segment's
+   middle y", which put cord 1's bracket line on the "patch panel" label.
 
 ## New components (build risk and what each reuses; ratings after the motion review)
 | Component | Scene(s) | Risk | Reuses / notes |
@@ -1703,19 +1824,33 @@ linted alone) → open … names → coax … connectors → optics … plenum �
 np-1-5a.js (open … budget), np-1-5b.js (coax … connectors), np-1-5c.js (optics … plenum), np-1-5d.js (wifi-bands …
 final).
 
-## Questions for the confirmation round
-1. **"One digger … very unlikely" (SME S11):** the video now hedges; the chapter page and Lab 15's briefing still say
-   "can't". Align both in the build (Chapter text alignment 4), or go back to "can't" as story shorthand? (SME, teacher)
-2. **802.11ac at "up to about six point nine gigabits in the standard"** (SME S8) replaces v1's 3.5; it matches the
-   chapter's cell and the 9.6 basis for ax. SME: confirm no quiz or check item keys 3.5.
-3. **LEDs for older multimode** (SME S2, a CHECK in round 1): kept in fiber-modes b4 and the pin. SME: confirm against
-   the N10-009 study guide, or drop it to one on-screen word.
-4. **Cat 5e's "stricter noise limits between the pairs, because gigabit sends on all four pairs at once"** (beginner
-   SHOULD 1): SME, confirm the wording (it must not suggest gigabit can't run on good Cat 5, which b5 says it can).
-5. **Duplex-mismatch cause** (teacher NICE, applied): "it sees a collision, stops and resends". SME, confirm.
-6. **Phone layouts merged from two reviews** (motion and phone gave different coordinates for twist b4's labels,
-   annex's comparison band, sky's counters and call window, coax's street labels, final's closing ladder): motion and
-   phone reviewers, confirm the merged coordinates in those scenes.
+## Questions for the confirmation round (all answered; recorded here)
+1. **"One digger … very unlikely" (SME S11). ANSWERED, DONE:** keep "very unlikely" (SME and teacher: the honest
+   teaching line; no practice item depends on "can't", and the related distractor "Same provider and likely the same
+   path, so one cut could take out both" is consistent with it). Chapter page 2 and Lab 15's briefing were changed to
+   match outside the plan (Chapter text alignment 4). The beginner: it reads naturally and doesn't weaken the story.
+2. **802.11ac at "up to about six point nine gigabits in the standard" (SME S8). ANSWERED: confirmed.** No quiz, check
+   or pretest item keys 3.5 or 6.9 Gbps (the pretest's 802.11ac item tests the 5 GHz band only); 6.9 is the standard
+   maximum on the same basis as ax's 9.6 (8 streams, 160 MHz); the chapter cell's "(up to 6.9 Gbps in the standard)"
+   matches.
+3. **LEDs for older multimode (SME S2). ANSWERED: keep it as spoken.** Third-party N10-009 material and practice sets
+   consistently teach "multimode: LED (or VCSEL); single-mode: laser"; "LEDs on older gear and low-cost lasers today" is
+   also accurate for real gear. The optic definition was changed to match (SME N3: "a light source, usually a laser"),
+   and the chapter's table and recap now say the same (alignment 4).
+4. **Cat 5e's "stricter noise limits between the pairs, because gigabit sends on all four pairs at once". ANSWERED:
+   accurate, confirmed.** Cat 5e added power-sum NEXT, ELFEXT and return-loss limits because 1000BASE-T sends on all
+   four pairs both ways at once; the line explains why 5e is the minimum for NEW runs, and b6 states the field reality,
+   with both pills kept (the phone pill now keeps "good", SME N4). The beginner did not conclude that gigabit can't run
+   on Cat 5. The SME's optional softer wording was not needed.
+5. **Duplex-mismatch cause, "it sees a collision, stops and resends". ANSWERED: acceptable at this level, confirmed.**
+   Collisions in the first 64 bytes are resent; late ones are dropped, and the full-duplex side sees FCS / CRC errors
+   and runts, which "errors" covers (chapter 5.2 teaches late collisions later). The SME's optional tighter line was not
+   needed.
+6. **Merged phone layouts. ANSWERED:** motion and phone confirmed twist b4's label stack, annex b1's 0.8 map + band
+   at y 524–640, sky's counters, coax's street split and final's desktop ladder; each with fixes, all applied in v3
+   (the twist amber tag on two lines; the annex row-3 phone text; the sky call window at x 260–516 and a bottom-lane
+   chip; the coax houses and gauge fading on "DSL" and desktop street-split coordinates; the final phone ladder in one
+   label column at x 280).
 
 ## Review log
 **Round 1 (plan review, 2026-12-12).** Five reviewers (SME, master teacher, motion designer, blind beginner, phone
@@ -1800,8 +1935,72 @@ change (listed under the first reviewer who raised it).
     "patch panel" and defines it in the same breath.
   - Motion M2's open-b1 "continuous bar" alone: kept, but the «leads» cue was added too, because the script can't
     count ambient motion.
-  - SME S11 in the chapter and Lab 15: not edited here (this pass edits only the plan); it is confirmation question 1.
+  - SME S11 in the chapter and Lab 15: not edited in v2 (that pass edited only the plan). DONE since: chapter page 2 and
+    Lab 15's briefing now say "very unlikely" (confirmation question 1).
   - Where motion and phone gave different phone coordinates, one layout was chosen per scene (confirmation question 6):
     twist b4 uses phone M6's label stack, annex b1 uses a 0.8 map with a band at y 524–640 (motion's band position
     collided with the map), sky uses phone M15's counters and a call window that folds to a chip in b5 (needed once G3
     moved before the maths), final b3 uses phone M16's bars ordered by distance.
+
+**Confirmation round (2026-12-12) → v3 APPROVED.** All five reviewers returned APPROVE WITH CHANGES and confirmed that
+every round-1 MUST-FIX and SHOULD-FIX was applied (beat numbers in the round-1 entry above refer to v2). v3 applies
+every required change and every N-item from the five confirmation reports, NICE ones included; no further round is
+needed. v3: ≈ 5,906 words, 119 beats (three beat splits, no words added by them), plancheck clean at ≤ 11 words.
+- **SME:** N1 sky b8 pin rewritten so both numbers carry "milliseconds" (merged with teacher N1, whose wording is
+  used: "GEO, about six hundred milliseconds round trip; LEO, about twenty-five to sixty milliseconds. GEO sits about
+  thirty-five thousand eight hundred kilometers up; LEO orbits much lower."). N2 connectors b6 "And never plug a blue
+  UPC into a green APC." N3 fiber-modes b4 "a light source, usually a laser, that sends", tag "light source (laser)";
+  fiber-light b2's "the small laser module" kept as the first gloss. N4 phone pill "Field: good Cat 5 can do 1 Gbps".
+  N5 coax b5 tag "separate cables ✓"; final b2 "…into a cable modem, from a different company over different cables,
+  so one digger is very unlikely to cut both lines" (merged with beginner N4). N6 the stale "can't" / non-plenum items
+  marked DONE (Chapter text alignment 4, Questions, the round-1 "Not applied" line). Q1–Q5 answered and recorded in
+  "Questions". The optional softer Q4 / Q5 wordings were offered as optional, not as N-items, and were not needed.
+- **Master teacher:** N1 (merged above). N2 wifi-bands b0 "Dana's fourth question". N3 twist b4 split: b4 = UTP,
+  shielding, X-ray, fiber; new b5 = the STP / FTP sentence; the ground beat is now b6. N4 the optic gloss (merged with
+  SME N3, the SME's "usually a laser" wording). N5 map aside "normal: nobody keeps it all", then "★ what to memorize",
+  "+ tricks" (built as three `tags` entries, phone C4). N6 both optional splits applied: categories b1 (framing + Cat
+  5) / b2 (Cat 5e + Cat 6), names b3 (lanes, C) / b4 (the reading list + Lab 16); later beats renumbered and every
+  reference outside the scenes updated. Q1 answered (keep "very unlikely"; DONE in chapter and lab).
+- **Blind beginner (43 / 43, all taught):** N1 connectors b0 "the twisted pair, the coax, and the glass itself are
+  behind you" (cue «twisted→cu»). N2 the STP sentence reordered ("nothing to do with file transfer, or with Spanning
+  Tree, a switch feature you'll meet in chapter two") and given its own beat (teacher N3). N3 wifi-bands b1 "wide
+  channels, the lanes a band is split into, which you'll see next" (with «lanes» and «next» cues to keep the run ≤
+  11). N4 merged with SME N5. N5 not applied as worded (see below). N6 optics b1 "; a real switch doesn't need that."
+- **Motion designer:** N1 sky: phone call window x 260–516, y 250–390 (merged with phone N1), folding in b5 to a
+  bottom-lane chip at (270, 624) whose text becomes the amber "talking over each other" in b6; desktop window x 40–310;
+  desktop "≈ 0.3 s there / back" start-anchored at x 600, y 214 / 244. N2 wifi-bands rings r 180 / 120 / 80, wall x
+  352–364, AP label a solid pill that fades on b1's first cue (merged with phone N9), GHz tag (690, 494), 6E tag
+  (912, 280) / phone (506, 510). N3 dac speeds tag end-anchored (912, 492), phone trace x 260–500, y 500–550 (merged
+  with phone N8), the lane tag fades at b4, the stub merged (see phone N8). N4 annex pill on two lines at (460, 220 /
+  246), phone row 3 "40/100G at 250 m ✕", the twisted-pair ✕ tag fades on «puzzle». N5 the "⚠ upgrade trap" note at
+  (680, 500), extended on «thirty-three». N6 twist "fiber:" / "ignores it" under the glyph; closet tag start-anchored
+  at x 510. N7 plenum b5 card y 142–256; b4's fiber line in floor 1's plenum band. N8 coax: «DSL» fades the houses and
+  gauge; desktop street-split coordinates. N9 final phone ladder (merged with phone N2); desktop bolt caption beside the
+  bolt. N10 optics map y 40–310, pill (480, 340), slip y 372–498, 0.7 building lane at 19 units, SFP modules dim in
+  place, phone b1 tag and LabStrip fade on «Optics→ff0». N11 open heading at 20 units from x 628. N12 wifi-std "X wins"
+  tag in the lane, phone lane title y 586 / chips y 622, exam-room drawing y 80–440. N13 categories wall tag (451, 384)
+  and age tag (451, 410). N14 eye warning at (850, 470). N15 connectors phone y 526; the halfway pill and icons fade on
+  «Four».
+- **Phone learner:** N1 sky (merged above; the LEO altitude tag centred at (275, 488); the distance counter box x
+  24–224). N2 final: bars ≤ x 260, labels in one column at x 280 (the motion "multimode · 100s m" text), the
+  environment pill alone at (270, 600) with its icons on a row at y 636. N3 annex "✕ stops at 100 m" in the phone lane
+  (row 3: motion's "40/100G at 250 m ✕" chosen; both fit, it keeps "250 m"). N4 coax houses and gauge fade on b5's
+  first cue; short labels at y 88; "separate cables ✓" at (170, 236). N5 twist amber tag on two lines (y 590 / 618;
+  merged with motion's two-line fallback), X-ray icon at (80, 170), fiber tag at (506, 170), red tag y 610. N6
+  fiber-modes headers "Single-mode · L, E" / "Multimode · S"; trap pill at (270, 440); headers fade on «rule». N7
+  LinkPath fixed phone label y (Component change 10). N8 dac: trace (merged), "look-alike" in the y 600 lane in b3, the
+  stub from the clinic building under the fiber line with "a few m" (merged with motion N3: in its own lane, it never
+  crosses the labels above the line). N9 wifi-bands chip end-anchored at (506, 46); AP label a solid pill. N10 wifi-std
+  lane placements. N11 card 3's calendar on its answer line. N12 a–c `descAppend` line index, `rowGlyphs`, `subCues`
+  (Component change 8; `subCues` built, the early sub not accepted). N13 AnnexMap minimum label pitch (Component change
+  9). Every placement in the "minor gaps" table applied (categories, budget, names, connectors, plenum, optics,
+  wifi-bands, fiber-light). C5 (the categories pin on a phone card) stays a first-capture check.
+- **Merged coordinates (as the coordinator asked, one layout per item, every label in its own lane):** sky phone call
+  window x 260–516, y 250–390 (right of the GEO line for motion, inside phone's x ≥ 250); twist amber tag two lines at
+  y 590 / 618 on phones, one line at (300, 440) on desktop; final b3 phone bars ≤ x 260 with one label column at x 280
+  and "multimode · 100s m"; dac stub from the clinic building under the fiber line, ✕ + "a few m" in that lower lane;
+  annex row 3 "40/100G at 250 m ✕".
+- **Not applied (deliberately):** beginner N5 ("the small module that sends the light" in fiber-light b2): the
+  coordinator's instruction keeps "the small laser module" as the first gloss (it is what makes the eye warning matter),
+  and the light-source wording goes in fiber-modes b4. Teacher N4's plain "a light source that sends": the SME's "a
+  light source, usually a laser" is used instead (it keeps the «laser» cue word and the single-mode contrast).
