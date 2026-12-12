@@ -166,7 +166,7 @@ const ch_1_5 = {
         { type: 'table', title: 'Single-mode vs multimode', head: ['', '[[smf|Single-mode fiber (SMF)]]', '[[mmf|Multimode fiber (MMF)]]'], rows: [
           ['Core / cladding width', 'About 9 / 125 microns', '50 / 125 or 62.5 / 125 microns'],
           ['Light paths', 'One, straight down the center', 'Many: rays bounce along different paths (modes)'],
-          ['Light source', 'Lasers at 1310 or 1550 nm', 'Cheaper lasers at 850 nm'],
+          ['Light source', 'Lasers at 1310 or 1550 nm', 'Cheaper sources at 850 nm: LEDs on older gear, low-cost lasers today'],
           ['Reach', 'Kilometers: 10 km and far beyond', 'Hundreds of meters'],
           ['Cost', 'Cable is cheap; the optics (plug-in laser modules, page 7) cost more', 'Optics cost less'],
           ['Jacket color (usual)', 'Yellow', 'Orange, aqua, or lime (by grade, below)'],
@@ -186,7 +186,7 @@ const ch_1_5 = {
         ] },
         { type: 'recap', items: [
           `Fiber carries light in a glass core surrounded by cladding; it's immune to EMI and reaches far.`,
-          `Single-mode: about 9-micron core, one light path, lasers at 1310/1550 nm, kilometers, usually yellow. Multimode: 50 or 62.5-micron core, many paths, 850 nm, hundreds of meters, orange or aqua.`,
+          `Single-mode: about 9-micron core, one light path, lasers at 1310/1550 nm, kilometers, usually yellow. Multimode: 50 or 62.5-micron core, many paths, cheaper 850 nm light sources (LEDs on older gear), hundreds of meters, orange or aqua.`,
           `Modal dispersion limits multimode's reach. Fiber type and optics must always match.`,
         ] },
       ],
@@ -322,7 +322,7 @@ const ch_1_5 = {
       heading: 'Wireless: the 802.11 standards',
       blocks: [
         { type: 'p', text: `Wi-Fi is defined by the IEEE **802.11** family. The boxes that send it are wireless access points (WAPs, usually just called APs). Each new standard added speed and features, and since 2018 the industry also gives them simple generation numbers (Wi-Fi 4, 5, 6, 7), which is what you'll see on product boxes.` },
-        { type: 'p', text: `**Frequency bands first.** Wi-Fi uses three radio bands. (GHz is billions of signal changes per second; page 2 explained frequency.) Lower frequencies travel farther and pass through walls better; higher frequencies carry more data but fade faster. Each band is divided into **channels**. On 2.4 GHz, neighboring channels overlap, so only channels 1, 6, and 11 can be used side by side without interfering. A **wider channel** is like a wider highway lane: it carries more data at once, but fewer of them fit in the band:` },
+        { type: 'p', text: `**Frequency bands first.** Wi-Fi uses three radio bands. (GHz is billions of signal changes per second; page 2 explained frequency.) Lower frequencies travel farther and pass through walls better; higher bands have far more room for wide channels, so they carry more data, but they fade faster. Each band is divided into **channels**. On 2.4 GHz, neighboring channels overlap, so only channels 1, 6, and 11 can be used side by side without interfering. A **wider channel** is like a wider highway lane: it carries more data at once, but fewer of them fit in the band:` },
         { type: 'table', title: 'The three Wi-Fi bands', head: ['Band', 'Strengths', 'Weaknesses'], rows: [
           ['2.4 GHz', 'Longest range, best through walls', 'Few non-overlapping channels (1, 6, 11 in the U.S.); crowded; microwave ovens and Bluetooth interfere'],
           ['5 GHz', 'Many more channels, faster', 'Shorter range; walls weaken it more'],
