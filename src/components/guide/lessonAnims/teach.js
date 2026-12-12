@@ -181,9 +181,9 @@ function PartMap({ A, P, scene }) {
               return (
                 <g key={j}>
                   {lit > 0 && <rect x={ix + 12} y={y - (P ? 24 : 25)} width={iw - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
-                  {lit > 0 && lit < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
+                  {lit > 0 && lit < 1 && <circle cx={ix + 23} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
                   <Txt x={ix + 24} y={y} s={hasRecap ? 19 : sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${doneT > 0.5 ? '✓' : '•'} ${it}`}</Txt>
-                  {doneT > 0 && doneT < 1 && <circle cx={ix + 29} cy={y - 6} r={6 + 10 * doneT} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - doneT} />}
+                  {doneT > 0 && doneT < 1 && <circle cx={ix + 23} cy={y - 6} r={6 + 10 * doneT} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - doneT} />}
                 </g>
               )
             })}
@@ -339,7 +339,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         const cy = y + h / 2
         const pulse = v.rowPulse ? Object.entries(v.rowPulse).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0) : 0
         const shell = children => (
-          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp((o - pre) / (1 - pre))) * 24} 0)`}>
+          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
             {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
             {children}
@@ -463,10 +463,20 @@ function LabPanel({ A, P, L, x0, w }) {
   const per = 2 * (w + h)
   // noteSlotCue / glowCue (aliases): the last note's dashed slot and its glow
   const notes = (L.notes || []).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
-  const slots = [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
+  // desktop: the numbered items fill two even columns; the note with a slot (the one the teacher points at) sits in the
+  // right column under them, and the other notes join into one footer line, so the steps never mix with the notes
+  const nI = (L.items || []).length, half = Math.ceil(nI / 2)
+  const slotNote = notes.findIndex(it => it[2])
+  const footer = notes.filter((_, j) => j !== slotNote)
+  const slots = P
+    ? [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
+    : [...(L.items || []).map(it => ({ it, note: false })), ...(slotNote >= 0 ? [{ it: notes[slotNote], note: true, slot: true }] : []), ...(footer.length ? [{ it: [footer.map(f => f[0]).join(' '), footer[0][1]], note: true, footer: true }] : [])]
   const pos = k => {
     if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 26, y: g.first + ni * 31 + nn * 27 } }
-    return { x: k < 4 ? x0 + 24 : x0 + w / 2 + 8, y: g.first + (k % 4) * 36 }
+    const sl = slots[k]
+    if (sl.footer) return { x: x0 + 24, y: g.first + Math.max(half, 3) * 36 }
+    if (sl.slot) return { x: x0 + w / 2 + 8, y: g.first + (nI - half) * 36 }
+    return { x: k < half ? x0 + 24 : x0 + w / 2 + 8, y: g.first + (k < half ? k : k - half) * 36 }
   }
   const typeT = (text, k, d = 1.0) => (k && A.has(k) ? text.slice(0, Math.round(text.length * clamp(A.since(k) / d))) : k ? '' : text)
   return (
