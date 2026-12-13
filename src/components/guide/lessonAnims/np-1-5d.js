@@ -11,7 +11,7 @@
 // - `media-final` (scene final): Dana's whiteboard, done: answers + ticks, card 2 → the complete AnnexMap and back, the
 //   five questions fold into the distance ladder, the environment pill, every ✓ pops
 // title-icons, part-map and class-plan are teach.js.
-import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
+import { KIT, registerAnims, easeInOut, backOut, camera } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Whiteboard, DockChip, WbCard, wbGeo, FiveQs, AnnexMap, OrbitView, orbitGeo, orbitLeg, RowTable } from '@/components/guide/lessonAnims/np-1-5'
@@ -1194,6 +1194,32 @@ function EnvIcon({ kind, x, y, o = 1 }) {
 // distance in meters for each ladder marker (log scale), in ladder order
 const LADDER_M = { copper: 100, dac: 5, multimode: 300, sm3: 10000 }
 
+// the inset that holds the AnnexMap inside card 2 (map coordinates → the card), and the camera that frames it
+function finalInset(P) {
+  const G = wbGeo(P)
+  const [cx, cy] = G.cards[1]
+  const W = P ? 540 : 960, H = P ? 675 : 540
+  const k = Math.min(G.cw / W, G.ch / H)
+  const tx = cx + (G.cw - W * k) / 2, ty = cy + (G.ch - H * k) / 2
+  return { k, tx, ty, cam: { x: tx + (W * k) / 2, y: ty + (H * k) / 2, z: 1 / k } }
+}
+
+function VanCard({ P, V, A, o }) {
+  if (o <= 0.001) return null
+  const C = V.van
+  const [x, y, w, h] = P ? [34, 404, 472, 128] : [640, 104, 262, 170]
+  const ys = P ? [30, 58, 84, 110] : [34, 74, 104, 134]
+  return (
+    <g opacity={o} data-obj="van card">
+      <rect x={x} y={y} width={w} height={h} rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
+      <rect x={x} y={y} width="9" height={h} rx="3" fill={A.on('leo') ? 'var(--purple-text)' : 'var(--text-secondary)'} />
+      <Txt x={x + 22} y={y + ys[0]} s={P ? 21 : 22} w={800} anchor="start">{C.title}</Txt>
+      {C.lines.map(([text, key], i) => <Txt key={i} x={x + 22} y={y + ys[i + 1]} s={19} w={700} anchor="start" fill={i === 2 ? 'var(--text-secondary)' : 'var(--text-primary)'} o={A.p(key, 0.4)}>{typ(text, tp(A, key, text))}</Txt>)}
+      <Check x={x + w - 26} y={y + 26} s={0.8} o={A.p('leo', 0.4, 0.6)} />
+    </g>
+  )
+}
+
 function MediaFinal({ A, P, scene }) {
   const V = scene.visual
   const b = A.b, t = A.t
@@ -1211,12 +1237,10 @@ function MediaFinal({ A, P, scene }) {
     done: doneAt('gigabit', 0),
   }
   // ---- card 2 (b1): grows into the AnnexMap and back
-  const grow = b === 1 ? A.p('annex', 0.7, 0, easeInOut) * (1 - A.p('ceiling', 0.5, 0, easeInOut)) : 0
-  const c1 = {
+    const c1 = {
     hi: lit(1) + popAll,
     answer: ans.annex.lines.map(l => l[0]), answerP: [typeAt('ceiling', 1, ans.annex.lines[0][0], 0.4), typeAt('ceiling', 1, ans.annex.lines[1][0], 0.55)],
     done: doneAt('ceiling', 1, 0.45),
-    o: grow > 0.001 ? 0 : 1,
   }
   const c2 = {
     hi: lit(2) + (b === 2 ? io(A, 'backup', 'rooms') + 0.8 * pulse(A, 'cables', 1.0) : 0) + popAll,
@@ -1229,14 +1253,11 @@ function MediaFinal({ A, P, scene }) {
     answer: ans.wifi.lines.map(l => l[0]), answerP: [typeAt('6a', 2, ans.wifi.lines[0][0])],
     done: doneAt('6a', 2, 0.3),
   }
-  const boardO = 1 - clamp(grow * 1.8)
-  // the growing card 2
-  const [gx, gy] = WG.cards[1]
-  const W = P ? 540 : 960, H = P ? 675 : 540
-  const sc = mix(1, (W - 40) / WG.cw, grow)
-  const cx = mix(gx + WG.cw / 2, W / 2, grow), cy = mix(gy + WG.ch / 2, H / 2, grow)
-  const growCardO = grow > 0.001 ? 1 - clamp((grow - 0.55) / 0.35) : 0
-  const mapO = clamp((grow - 0.35) / 0.45)
+  // b1: the camera zooms into card 2 and the complete AnnexMap draws INSIDE it (an inset drawn at the card's scale, so at
+  // full zoom it is full size), then the camera pulls back out and the answers land (panel round 1: no cut-away)
+  const mapO = b === 1 ? A.p('annex', 0.5, 0.35) * (1 - A.p('ceiling', 0.35)) : 0
+  const boardO = 1 - mapO
+  const IN = finalInset(P)
   // ---- the AnnexMap labels (b1)
   const L = k => A.p(k, 0.4)
   const pr = A.on('plenumrated')
@@ -1268,10 +1289,26 @@ function MediaFinal({ A, P, scene }) {
   return (
     <g>
       <Whiteboard P={P} o={boardO} tab={V.board.tab} cards={[c0, c1, c2, c3]} />
-      {growCardO > 0.001 && <g transform={`translate(${cx} ${cy}) scale(${sc}) translate(${-WG.cw / 2} ${-WG.ch / 2})`} opacity={growCardO}>
-        <WbCard P={P} x={0} y={0} card={{ ...cardsV[1], answer: [] }} contentO={1 - clamp(grow * 4)} />
-      </g>}
-      {mapO > 0.001 && <AnnexMap P={P} t={t} reduced={A.reduced} oAll={mapO} o={{ conduit: 1, fiber: 1, ruler: 1, deskRun: 1, plenum: 1, optics: 1 }} lbl={lbl} names={names} hi={mhi} />}
+      {mapO > 0.001 && (
+        <g transform={`translate(${IN.tx} ${IN.ty}) scale(${IN.k})`}>
+          <AnnexMap P={P} t={t} reduced={A.reduced} oAll={mapO} o={{ conduit: 1, fiber: 1, ruler: 1, deskRun: 1, plenum: 1, optics: 1 }} lbl={P ? lbl : { ...lbl, ceiling: 0, deskRun: 0 }} names={names} hi={mhi} />
+          {/* desktop: the ceiling and desk-run tags sit OUTSIDE the annex, with leaders (they covered its name and edge) */}
+          {!P && <g opacity={mapO}>
+            <g opacity={lbl.ceiling}>
+              <line x1={880} y1={108} x2={880} y2={204} stroke="var(--text-secondary)" strokeWidth="2" />
+              {mhi.ceiling > 0.001 && <rect x={800} y={80} width={118} height={28} rx="6" fill={WARN} opacity={0.35 * mhi.ceiling} />}
+              <Txt x={912} y={100} s={20} w={700} anchor="end">{V.annex.ceiling}</Txt>
+            </g>
+            <g opacity={lbl.deskRun}>
+              <line x1={897} y1={402} x2={897} y2={340} stroke="var(--text-secondary)" strokeWidth="2" />
+              {mhi.deskRun > 0.001 && <rect x={792} y={400} width={126} height={28} rx="6" fill={WARN} opacity={0.35 * mhi.deskRun} />}
+              <Txt x={912} y={420} s={20} w={700} anchor="end">{V.annex.deskRun}</Txt>
+            </g>
+          </g>}
+        </g>
+      )}
+      {/* b2: the van, closed on the board (5G near town, LEO at the farms, not GEO) */}
+      {(b === 2 || b === 3) && <VanCard P={P} V={V} A={A} o={b === 2 ? A.p('van', 0.4) : 1 - A.p('notice', 0.3)} />}
       {/* the done pop: every ✓ bursts */}
       {b === 3 && [0, 1, 2, 3].map(i => <Burst key={i} x={WG.cards[i][0] + WG.check[0]} y={WG.cards[i][1] + WG.check[1]} s={A.since('done')} r={16} reduced={A.reduced} />)}
       {/* b3: five questions → fold → the distance ladder */}
@@ -1323,5 +1360,7 @@ function MediaFinal({ A, P, scene }) {
     </g>
   )
 }
+
+MediaFinal.cam = (A, P) => camera(A, P, A.b === 1 ? [['annex', finalInset(P).cam, 0.9], ['ceiling', {}, 0.8]] : [])
 
 registerAnims({ 'wifi-bands': WifiBands, 'wifi-table': WifiTable, 'sky-links': SkyLinks, 'media-final': MediaFinal })

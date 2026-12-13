@@ -1533,6 +1533,8 @@ const LESSON_1_5 = {
         match: 'then: match end to end',
         environment: 'environment beats price',
         envIcons: [{ icon: 'bolt', cue: 'noise', caption: 'fiber · STP' }, { icon: 'ceiling', cue: 'plenum' }, { icon: 'line', cue: 'bk3' }],
+        // b2 (panel round 1): the van story closes on its own small card
+        van: { title: 'Mobile clinic van', lines: [['5G near town', 'van'], ['LEO dish at farms', 'leo'], ['not GEO: ½ s delay', 'geo']] },
       },
       beats: [
         // b0
@@ -1589,7 +1591,8 @@ const LESSON_1_5 = {
         descAppend: { l14: { d: ['(Lab 13 · Keeping Watch)', 'kw', 1], p: ['(Lab 13)', 'thirteen', 1] } },
         // rowPulse { cueKey: rowCueKey }: b0 «connectors» the pages description pulses, b1 «first» the Lab 14 row, b3
         // «eighty» the quiz row's "80% finishes the chapter", «there» the next row glows once
-        rowPulse: { connectors: 'p', first: 'l14', eighty: 'quiz', there: 'next' },
+        // panel round 1: «row» pulses the first row (every row opens its steps) and «tap» the Lab 14 row
+        rowPulse: { connectors: 'p', first: 'l14', hwrow: 'p', tap: 'l14', eighty: 'quiz', there: 'next' },
         rowGlyphs: { next: [['star-topo', 'stars'], ['spine-leaf', 'spine']] },
       },
       beats: [
