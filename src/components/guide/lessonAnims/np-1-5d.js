@@ -116,29 +116,34 @@ function bandsGeo(P) {
   return P ? {
     ap: [270, 190], apLabelY: 150, title: [24, 48, 'start'], ts: 22, chip: [506, 46, 'end'],
     axis: [24, 516, 620], base: { c: [120, 270, 420], w: [110, 110, 110] }, room: { c: [90, 240, 420], w: [92, 128, 160] }, bh: 40,
-    bars: [14, 26, 40], barW: 24, nts: [24, 530, 'start'], ghz: [270, 500], next: [420, 500],
-    rings: [170, 120, 80], ringTagY: 196, wall: { h: true, y: 340, x0: 70, x1: 470 }, ranges: { x: 40, y: [400, 432, 464] },
+    bars: [14, 26, 40], barW: 24, nts: [24, 530, 'start'], ghz: [270, 500], next: [420, 500], slices: [506, 530, 'end'],
+    rings: [170, 120, 80], ringTagY: 196, wall: { h: true, y: 290, x0: 70, x1: 470, lbl: [446, 280, 'start'] }, ranges: { x: 40, y: [400, 432, 464] },
     panel: [24, 396, 492, 224], arch: { x0: 44, x1: 496, base: 572, top: 466, num: 600 }, head: [40, 424], headTag: [500, 424],
-    lanes: { x0: 44, x1: 496, y0: 440, y1: 584 },
+    lanes: { x0: 44, x1: 496, y0: 440, y1: 560 }, roadLbl: [40, 594], laneLbl: [40, 594], qsfp: [270, 646],
     icons: { mw: [66, 540], bt: [114, 540], lbl: [40, 512] }, sixE: [506, 476], sixNext: [506, 450],
+    // b3: Brightwater's example (rooms drawn top-down, exam room above the waiting room)
+    exam: [30, 84, 480, 200], waiting: [30, 296, 480, 144], wallR: [30, 284, 480, 12], examLbl: [44, 110], waitLbl: [44, 322],
+    r24: 330, r5: 150, l24: [48, 424], l5: [48, 268], corner: [478, 414], cornerLbl: [456, 420], xray: [330, 238], cue: [[270, 480], [270, 510]],
   } : {
     ap: [220, 220], apLabelY: 160, title: [480, 70, 'start'], ts: 24, chip: [920, 50, 'end'],
     axis: [480, 900, 440], base: { c: [540, 700, 860], w: [100, 100, 100] }, room: { c: [522, 650, 820], w: [84, 120, 150] }, bh: 40,
-    bars: [40, 70, 92], barW: 30, nts: [690, 466, 'middle'], ghz: [690, 494], next: [846, 494],
-    rings: [180, 120, 80], ringTagY: 226, wall: { h: false, x: 352, w: 12, y0: 60, y1: 400 }, ranges: { x: 60, y: [420, 448, 476] },
+    bars: [40, 70, 92], barW: 30, nts: [900, 466, 'end'], ghz: [690, 494], next: [846, 494], slices: [480, 466, 'start'],
+    rings: [180, 120, 80], ringTagY: 226, wall: { h: false, x: 300, w: 12, y0: 60, y1: 400, lbl: [306, 50, 'middle'] }, ranges: { x: 60, y: [420, 448, 476] },
     panel: [80, 250, 820, 190], arch: { x0: 110, x1: 870, base: 404, top: 300, num: 430 }, head: [96, 280], headTag: [884, 280],
-    lanes: { x0: 110, x1: 870, y0: 296, y1: 414 },
-    icons: { mw: [500, 326], bt: [546, 326], lbl: [522, 296] }, sixE: [912, 280], sixNext: [912, 254],
+    lanes: { x0: 110, x1: 870, y0: 294, y1: 400 }, roadLbl: [96, 428], laneLbl: [884, 428], qsfp: [490, 478],
+    icons: { mw: [500, 330], bt: [546, 330], lbl: [476, 302] }, sixE: [912, 280], sixNext: [912, 254],
+    exam: [50, 100, 250, 250], waiting: [312, 100, 148, 250], wallR: [300, 100, 12, 250], examLbl: [64, 126], waitLbl: [326, 126],
+    r24: 262, r5: 150, l24: [330, 200], l5: [64, 316], corner: [440, 322], cornerLbl: [420, 328], xray: [80, 276], cue: [[480, 500], [480, 500]],
   }
 }
 
 function WifiBands({ A, P, scene }) {
   const V = scene.visual
+  const X = V.example
   const G = bandsGeo(P)
   const b = A.b, t = A.t
   const [ax, ay] = G.ap
   // --- AP, its label pill, the radiating arcs (b0), the range rings + wall (b1)
-  const apO = 1
   const airO = b === 0 ? A.p('air', 0.6) : b === 1 ? 1 - A.p('farther', 0.5) : 0
   const lblO = b === 0 ? A.p('access', 0.35) : b === 1 ? 1 - A.p('farther', 0.35) : 0
   const lblText = typ(V.apLabel[0][0], tp(A, 'access', V.apLabel[0][0])) + (A.on('aps') ? typ(V.apLabel[1][0], tp(A, 'aps', V.apLabel[1][0])) : '')
@@ -147,14 +152,13 @@ function WifiBands({ A, P, scene }) {
   const shrink = A.p('fade', 0.8)
   const R = [G.rings[0], G.rings[1] - 16 * shrink, G.rings[2] - 12 * shrink]
   const wallO = (b === 1 ? A.p('walls', 0.4) : 0) * ringsOn
-  const beyondK = 1 - 0.4 * A.p('walls', 0.5)
+  // walls weaken the high bands: past the wall 2.4 keeps 90%, 5 and 6 drop to 15%
+  const wk = A.p('walls', 0.6)
   const seg = i => (x, y) => {
     let k = 1
-    if (i === 0) {
-      if (P && y < 60) k = 0.35
-      const past = G.wall.h ? y > G.wall.y + 6 : x > G.wall.x + G.wall.w
-      if (past) k = Math.min(k, beyondK)
-    }
+    if (P && i === 0 && y < 60) k = 0.35
+    const past = G.wall.h ? y > G.wall.y + 6 : x > G.wall.x + G.wall.w
+    if (past) k = Math.min(k, 1 - wk * (i === 0 ? 0.1 : 0.85))
     return k
   }
   // --- the band blocks
@@ -167,9 +171,10 @@ function WifiBands({ A, P, scene }) {
   const bandP = [tp(A, 'four', V.bands[0][0]), tp(A, 'five', V.bands[1][0]), tp(A, 'six', V.bands[2][0])].map(v => (b === 0 ? v : 1))
   const lanesO = b === 1 ? A.p('lanes', 0.5) : b > 1 ? 1 : 0
   const dataK = b === 1 ? A.p('data', 0.9, 0, easeInOut) : b > 1 ? 1 : 0
-  // zoom panels (b2): the 2.4 block opens into the channel arches, then the 5 block into lanes; b3 «crowded» closes it
-  const z24 = b === 2 ? A.p('divided', 0.7, 0, easeInOut) * (1 - A.p('wider', 0.6, 0, easeInOut)) : 0
-  const z5 = b === 2 ? A.p('wider', 0.7, 0.35, easeInOut) : b === 3 ? 1 - A.p('crowded', 0.6, 0, easeInOut) : 0
+  // zoom panels (b2): the 2.4 block opens into the channel arches; on «think» the 5 block opens into the road; b3
+  // «crowded» closes it
+  const z24 = b === 2 ? A.p('divided', 0.7, 0, easeInOut) * (1 - A.p('think', 0.5, 0, easeInOut)) : 0
+  const z5 = b === 2 ? A.p('think', 0.6, 0.15, easeInOut) : b === 3 ? 1 - A.p('crowded', 0.6, 0, easeInOut) : 0
   const zoom = Math.max(z24, z5)
   const blocksO = 1 - clamp(zoom * 1.6)
   // tags
@@ -177,10 +182,17 @@ function WifiBands({ A, P, scene }) {
   const ghzO = b === 0 ? A.p('billions', 0.4) : b === 1 ? 1 - A.p('room', 0.3) : 0
   const roomO = b === 1 ? A.p('room', 0.4, 0.2) : b === 2 ? 1 - A.p('divided', 0.4) : 0
   const nextO = b === 1 ? A.p('next', 0.35) : b === 2 ? 1 - A.p('divided', 0.4) : 0
+  const slicesO = b === 1 ? A.p('lanes', 0.4) : b === 2 ? 1 - A.p('divided', 0.4) : 0
   const rangeO = b === 2 ? 1 - A.p('divided', 0.4) : b === 1 ? 1 : 0
   const ranges = P ? V.rangesPhone : V.ranges
   const titleO = b === 0 ? A.p('80211', 0.4) : P && b >= 1 ? (b === 1 ? 1 - A.p('farther', 0.4) : A.p('crowded', 0.4)) : 1
   const chipO = b === 0 ? A.p('move', 0.3) * (1 - A.p('move', 0.4, 2.0)) : 0
+  // b3 example
+  const exO = b === 3 ? A.p('aps3', 0.6) : 0
+  const discP = b === 3 ? A.p('time3', 0.9, 0, easeInOut) : 0
+  const iconsO = b === 3 ? (P ? 1 - A.p('aps3', 0.4) : 1) : 0
+  const cid = `np15d-rooms-${P ? 'p' : 'd'}`, eid = `np15d-exam-${P ? 'p' : 'd'}`
+  const rr = (r, k = 0) => <rect x={r[0] - k} y={r[1] - k} width={r[2] + 2 * k} height={r[3] + 2 * k} />
 
   const block = i => {
     const [x, y, w, h] = blk(i)
@@ -204,7 +216,7 @@ function WifiBands({ A, P, scene }) {
     if (zk <= 0.001) return null
     const from = blk(zi), to = G.panel
     const r = from.map((v, k) => mix(v, to[k], zk))
-    const inner = clamp((zk - 0.85) / 0.15)
+    const inner = clamp((zk - 0.7) / 0.3)
     const { x0, x1, base, top, num } = G.arch
     const fx = mhz => x0 + ((mhz - 2401) / (2473 - 2401)) * (x1 - x0)
     const ov = A.p('overlap', 0.5), el = A.p('eleven', 0.5)
@@ -232,7 +244,7 @@ function WifiBands({ A, P, scene }) {
             })}
             <Txt x={G.headTag[0]} y={G.headTag[1]} s={20} w={800} anchor="end" o={el}>{typ(V.channels, tp(A, 'eleven', V.channels))}</Txt>
           </g>}
-          {zi === 1 && <Lanes A={A} G={G} t={t} V={V} />}
+          {zi === 1 && <Lanes A={A} G={G} t={t} V={V} P={P} />}
         </g>}
       </g>
     )
@@ -251,10 +263,38 @@ function WifiBands({ A, P, scene }) {
           <Txt x={ax - R[i] + (P ? 18 : 20)} y={G.ringTagY} s={19} w={800} o={ringP[i]} fill="var(--text-primary)">{['2.4', '5', '6'][i]}</Txt>
         </g>
       ))}
-      {wallO > 0.001 && (G.wall.h
-        ? <rect x={G.wall.x0} y={G.wall.y - 6} width={G.wall.x1 - G.wall.x0} height="12" rx="2" fill="var(--text-secondary)" opacity={0.7 * wallO} data-obj="wall" />
-        : <rect x={G.wall.x} y={G.wall.y0} width={G.wall.w} height={G.wall.y1 - G.wall.y0} rx="2" fill="var(--text-secondary)" opacity={0.7 * wallO} data-obj="wall" />)}
-      <ApIcon x={ax} y={ay} o={apO} />
+      {wallO > 0.001 && <g opacity={wallO} data-obj="wall">
+        {G.wall.h
+          ? <rect x={G.wall.x0} y={G.wall.y - 6} width={G.wall.x1 - G.wall.x0} height="12" rx="2" fill="var(--text-secondary)" opacity="0.7" />
+          : <rect x={G.wall.x} y={G.wall.y0} width={G.wall.w} height={G.wall.y1 - G.wall.y0} rx="2" fill="var(--text-secondary)" opacity="0.7" />}
+        <Txt x={G.wall.lbl[0]} y={G.wall.lbl[1]} s={19} w={800} anchor={G.wall.lbl[2]}>{V.wall}</Txt>
+      </g>}
+      {/* b3: Brightwater's two rooms, 2.4 through the wall, 5 in the exam room */}
+      {exO > 0.001 && (
+        <g opacity={exO} data-obj="brightwater rooms">
+          <defs>
+            <clipPath id={cid}>{rr(G.exam)}{rr(G.waiting)}{rr(G.wallR)}</clipPath>
+            <clipPath id={eid}>{rr(G.exam)}</clipPath>
+          </defs>
+          <rect x={G.exam[0]} y={G.exam[1]} width={G.exam[2]} height={G.exam[3]} rx="6" fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
+          <rect x={G.waiting[0]} y={G.waiting[1]} width={G.waiting[2]} height={G.waiting[3]} rx="6" fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
+          {discP > 0.001 && <g clipPath={`url(#${cid})`}><circle cx={ax} cy={ay} r={G.r24 * discP} fill="var(--accent-blue)" fillOpacity={0.16 + 0.1 * pulse(A, 'walls3', 1.2)} stroke="var(--text-primary)" strokeWidth="2.4" strokeDasharray="8 6" /></g>}
+          {discP > 0.001 && <g clipPath={`url(#${eid})`}><circle cx={ax} cy={ay} r={G.r5 * discP} fill="var(--accent-purple)" fillOpacity="0.22" stroke="var(--text-primary)" strokeWidth="2.4" /></g>}
+          <rect x={G.wallR[0]} y={G.wallR[1]} width={G.wallR[2]} height={G.wallR[3]} fill="var(--text-secondary)" opacity={0.7} />
+          {pulse(A, 'walls3', 1.4) > 0.001 && <rect x={G.wallR[0] - 4} y={G.wallR[1] - 4} width={G.wallR[2] + 8} height={G.wallR[3] + 8} rx="4" fill={WARN} opacity={0.4 * pulse(A, 'walls3', 1.4)} />}
+          <Txt x={G.examLbl[0]} y={G.examLbl[1]} s={19} w={800} anchor="start" fill="var(--text-secondary)">{X.exam}</Txt>
+          <Txt x={G.waitLbl[0]} y={G.waitLbl[1]} s={19} w={800} anchor="start" fill="var(--text-secondary)">{X.waiting}</Txt>
+          <Txt x={G.l24[0]} y={G.l24[1]} s={19} w={900} anchor="start" o={discP}>2.4 GHz</Txt>
+          <Txt x={G.l5[0]} y={G.l5[1]} s={19} w={900} anchor="start" o={discP}>5 GHz</Txt>
+          <g opacity={A.p('corner', 0.4)}>
+            <PhoneIcon x={G.corner[0]} y={G.corner[1]} />
+            <Txt x={G.cornerLbl[0]} y={G.cornerLbl[1]} s={19} w={800} anchor="end">{typ(X.corner, tp(A, 'corner', X.corner))}</Txt>
+          </g>
+          <Check x={G.corner[0] - 2} y={G.corner[1] - 34} s={0.8} o={A.p('walls3', 0.4, 0.5)} />
+          <XrayFile P={P} x={G.xray[0]} y={G.xray[1]} text={X.xray} o={A.p('xrays', 0.4)} p={A.p('xrays', 0.9, 0.3)} done={A.p('xrays', 0.4, 1.2)} />
+        </g>
+      )}
+      <ApIcon x={ax} y={ay} hi={b === 3 ? pulse(A, 'aps3', 1.4) : 0} />
       {lblO > 0.001 && <Pill x={ax} y={G.apLabelY - 12} text={lblText || ' '} s={19} c="var(--text-primary)" o={lblO} w={tw(V.apLabel[0][0] + V.apLabel[1][0], 19) + 28} />}
       {ranges.map(([text, key], i) => <Txt key={i} x={G.ranges.x} y={G.ranges.y[i]} s={19} w={700} anchor="start" o={rangeO * (b === 1 ? A.p(key, 0.35) : 1)}>{typ(text, b === 1 ? tp(A, key, text) : 1)}</Txt>)}
       {/* right: the band axis and blocks */}
@@ -265,18 +305,26 @@ function WifiBands({ A, P, scene }) {
       {threeO <= 0.001 && <line x1={G.axis[0]} y1={G.axis[2]} x2={G.axis[1]} y2={G.axis[2]} stroke="var(--text-secondary)" strokeWidth="2.5" opacity={0.6} />}
       {panel(0, z24)}
       {panel(1, z5)}
+      {b === 2 && <Tag x={G.qsfp[0]} y={G.qsfp[1]} c={WARN} o={A.p('qsfp', 0.4)} text={V.qsfp[0] + (A.on('onedevice') ? (P ? V.qsfp[2] : V.qsfp[1]) : '')} p={1} />}
       <Txt x={G.nts[0]} y={G.nts[1]} s={19} w={600} anchor={G.nts[2]} fill="var(--text-secondary)" o={ntsO * blocksO}>{V.notToScale}</Txt>
+      <Txt x={G.slices[0]} y={G.slices[1]} s={19} w={800} anchor={G.slices[2]} fill="var(--purple-text)" o={slicesO}>{typ(V.slices, tp(A, 'lanes', V.slices))}</Txt>
       <Txt x={G.ghz[0]} y={G.ghz[1]} s={19} w={700} o={ghzO}>{typ(V.ghz, tp(A, 'billions', V.ghz))}</Txt>
       <Txt x={G.ghz[0]} y={G.ghz[1]} s={19} w={700} o={roomO}>{typ(V.room, tp(A, 'room', V.room, 0.2))}</Txt>
       <Txt x={G.next[0] + (P ? 6 : 0)} y={G.next[1]} s={19} w={800} anchor="start" fill="var(--purple-text)" o={nextO}>{V.next}</Txt>
       {/* b3: crowded 2.4, empty 6 */}
-      {b === 3 && <g>
+      {b === 3 && <g opacity={iconsO}>
         <Microwave x={G.icons.mw[0]} y={G.icons.mw[1]} o={A.p('microwave', 0.4)} />
         <BluetoothIcon x={G.icons.bt[0]} y={G.icons.bt[1]} o={A.p('bluetooth', 0.4)} />
-        <Txt x={G.icons.lbl[0]} y={G.icons.lbl[1]} s={19} w={700} anchor={P ? 'start' : 'middle'} o={A.p('microwave', 0.3)}>{typ('microwave', tp(A, 'microwave', 'microwave')) + (A.on('bluetooth') ? typ(' · Bluetooth', tp(A, 'bluetooth', ' · Bluetooth')) : '')}</Txt>
+        <Txt x={G.icons.lbl[0]} y={G.icons.lbl[1]} s={19} w={700} anchor="start" o={A.p('microwave', 0.3)}>{typ('microwave', tp(A, 'microwave', 'microwave')) + (A.on('bluetooth') ? typ(' · Bluetooth', tp(A, 'bluetooth', ' · Bluetooth')) : '')}</Txt>
         <Txt x={G.sixE[0]} y={G.sixE[1]} s={19} w={800} anchor="end" o={A.p('6e', 0.35)}>{typ(V.sixE, tp(A, '6e', V.sixE))}</Txt>
         <Txt x={G.sixNext[0]} y={G.sixNext[1]} s={19} w={800} anchor="end" fill="var(--purple-text)" o={A.p('moment', 0.35)}>{V.next}</Txt>
       </g>}
+      {/* b3: the exam rule */}
+      {b === 3 && (P ? X.cuePhone.map(([text, key], i) => (
+        <Txt key={i} x={G.cue[i][0]} y={G.cue[i][1]} s={19} w={800} o={A.p(key, 0.4)} fill="var(--purple-text)">{typ(text, tp(A, key, text))}</Txt>
+      )) : (
+        <Txt x={G.cue[0][0]} y={G.cue[0][1]} s={19} w={800} o={A.p('exam3', 0.4)} fill="var(--purple-text)">{typ(X.cue[0][0], tp(A, 'exam3', X.cue[0][0])) + (A.on('speed3') ? typ(X.cue[1][0], tp(A, 'speed3', X.cue[1][0])) : '')}</Txt>
+      ))}
       {/* top: the title, the five-questions callback */}
       <Txt x={G.title[0]} y={G.title[1]} s={G.ts} w={800} anchor={G.title[2]} o={titleO}>{typ(V.title, b === 0 ? tp(A, '80211', V.title) : 1)}</Txt>
       {chipO > 0.001 && <FiveQs P={P} chip={3} chipAt={G.chip} chipO={chipO} />}
@@ -284,24 +332,27 @@ function WifiBands({ A, P, scene }) {
   )
 }
 
-// the 5 GHz highway lanes (wifi-bands b2 «wider» … «fewer»)
-function Lanes({ A, G, t, V }) {
+// the 5 GHz band as a road of fixed width (wifi-bands b2 «think» … «device»)
+function Lanes({ A, G, t, V, P }) {
   const { x0, x1, y0, y1 } = G.lanes
   const slot = (x1 - x0) / 8
-  const w0 = 1 + A.p('highway', 0.7, 0, easeInOut) + 2 * A.p('carries', 0.7, 0, easeInOut)
+  const w0 = 1 + A.p('wider', 0.7, 0, easeInOut) + 2 * A.p('carries', 0.7, 0, easeInOut)
   const wo = 1 + 3 * A.p('fewer', 0.8, 0, easeInOut)
   const lanes = [{ x: x0, w: w0 * slot, main: true }]
   let x = x0 + w0 * slot
   while (x < x1 - 1) { const w = Math.min(wo * slot, x1 - x); lanes.push({ x, w, main: false }); x += w }
   const n = A.on('fewer') && A.p('fewer', 0.8) > 0.6 ? 2 : lanes.length
   const dots = Math.round(2 * w0)
-  const countText = `${n} lanes`
+  const roadHi = pulse(A, 'highway', 1.4)
+  const laneP = tp(A, 'lane', V.lane)
   return (
     <g>
-      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="1.6" />
+      {roadHi > 0.001 && <rect x={x0 - 6} y={y0 - 6} width={x1 - x0 + 12} height={y1 - y0 + 12} rx="10" fill={WARN} opacity={0.3 * roadHi} />}
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="6" fill="var(--surface)" />
+      {[y0, y1].map(yy => <line key={yy} x1={x0} y1={yy} x2={x1} y2={yy} stroke="var(--text-primary)" strokeWidth="4" />)}
       {lanes.map((ln, i) => (
         <g key={i}>
-          {ln.main && <rect x={ln.x + 2} y={y0 + 2} width={Math.max(0, ln.w - 4)} height={y1 - y0 - 4} rx="5" fill="var(--accent-blue)" opacity={0.22 + 0.15 * A.p('highway', 0.5)} />}
+          {ln.main && <rect x={ln.x + 2} y={y0 + 3} width={Math.max(0, ln.w - 4)} height={y1 - y0 - 6} rx="5" fill="var(--accent-blue)" opacity={0.22 + 0.15 * A.p('wider', 0.5) + 0.2 * (A.on('onedevice') ? A.p('onedevice', 0.5) : 0)} />}
           {i > 0 && <line x1={ln.x} y1={y0 + 4} x2={ln.x} y2={y1 - 4} stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="10 8" />}
         </g>
       ))}
@@ -312,7 +363,11 @@ function Lanes({ A, G, t, V }) {
         const cy = y1 - 10 - ph * (y1 - y0 - 20)
         return <rect key={k} x={cx - 7} y={cy - 9} width="14" height="18" rx="4" fill="var(--text-primary)" opacity={0.85 * clamp(Math.min(ph, 1 - ph) * 8)} />
       })}
-      <Txt x={G.headTag[0]} y={G.headTag[1]} s={20} w={800} anchor="end">{countText + (A.on('fewer') ? typ(` · ${V.fewer}`, tp(A, 'fewer', V.fewer)) : '')}</Txt>
+      {/* top right: the lane count once lanes start to change */}
+      <Txt x={G.headTag[0]} y={G.headTag[1]} s={20} w={800} anchor="end" o={A.p('wider', 0.4)}>{`${n} lanes` + (A.on('fewer') ? typ(` · ${V.fewer}`, tp(A, 'fewer', V.fewer)) : '')}</Txt>
+      {/* under the road: the band = a road of fixed width; a wider channel = a wider lane (phone: one replaces the other) */}
+      <Txt x={G.roadLbl[0]} y={G.roadLbl[1]} s={19} w={800} anchor="start" o={A.p('highway', 0.4) * (P ? 1 - A.p('lane', 0.3) : 1)}>{typ(V.road, tp(A, 'highway', V.road))}</Txt>
+      <Txt x={G.laneLbl[0]} y={G.laneLbl[1]} s={19} w={800} anchor={P ? 'start' : 'end'} o={A.p('lane', 0.4)}>{typ(V.lane, laneP)}</Txt>
     </g>
   )
 }
@@ -345,27 +400,19 @@ function ProductBox({ x, y, text, o = 1, P }) {
   )
 }
 // a pie split among four users
-function SharePie({ x, y, o = 1, k = 1 }) {
-  if (o <= 0.001) return null
-  const r = 24
-  return (
-    <g opacity={o} data-obj="shared channel">
-      <circle cx={x} cy={y} r={r} fill={tint('var(--accent-blue)', 30)} stroke="var(--text-primary)" strokeWidth="2.4" />
-      {[0, 90, 180, 270].map(a => { const q = (a * Math.PI) / 180; return <line key={a} x1={x} y1={y} x2={x + r * Math.cos(q)} y2={y + r * Math.sin(q)} stroke="var(--text-primary)" strokeWidth="2" opacity={k} /> })}
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy], i) => <circle key={i} cx={x + sx * (r + 14)} cy={y + sy * (r - 6)} r="6" fill="var(--text-secondary)" opacity={k} />)}
-    </g>
-  )
-}
 // a little X-ray file with a slow progress bar
-function XrayFile({ x, y, text, p = 0, o = 1, P }) {
+// done 0..1: the bar turns neutral (not a fault any more) and gets a ✓ at its end
+function XrayFile({ x, y, text, p = 0, o = 1, P, done = 0 }) {
   if (o <= 0.001) return null
+  const bw = P ? 98 : 118
   return (
     <g opacity={o} data-obj="x-ray file">
       <path d={`M ${x - 14} ${y - 18} L ${x + 6} ${y - 18} L ${x + 14} ${y - 10} L ${x + 14} ${y + 18} L ${x - 14} ${y + 18} Z`} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.4" strokeLinejoin="round" />
       <path d={`M ${x - 6} ${y + 10} L ${x - 6} ${y - 8} M ${x + 4} ${y + 10} L ${x + 4} ${y - 8} M ${x - 6} ${y - 2} L ${x + 4} ${y - 2}`} stroke="var(--text-secondary)" strokeWidth="2" />
       <Txt x={x + 26} y={y - 2} s={19} w={800} anchor="start">{text}</Txt>
       <rect x={x + 26} y={y + 8} width={P ? 100 : 120} height="10" rx="5" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" />
-      <rect x={x + 27} y={y + 9} width={Math.max(0, (P ? 98 : 118) * clamp(p))} height="8" rx="4" fill={FAULT} opacity="0.85" />
+      <rect x={x + 27} y={y + 9} width={Math.max(0, bw * clamp(p))} height="8" rx="4" fill={done > 0.5 ? 'var(--text-primary)' : FAULT} opacity="0.85" />
+      {done > 0.001 && <Check x={x + 27 + bw + 22} y={y + 12} s={0.75} o={done} />}
     </g>
   )
 }
@@ -380,6 +427,46 @@ function SwitchBox({ x, y, o = 1, hi = 0 }) {
   )
 }
 
+// the retail box (wifi-std b0 «box»): "Wi-Fi 6" on the front, "802.11ax" on its side
+function BigBox({ P, x, y, text, side, o = 1 }) {
+  if (o <= 0.001) return null
+  const [w, h, d] = P ? [190, 120, 22] : [220, 160, 30]
+  const x0 = x - w / 2, y0 = y - h / 2
+  const L = P ? { g: 32, t: 76, s: 104 } : { g: 44, t: 100, s: 130 }
+  return (
+    <g opacity={o} data-obj="retail box">
+      <path d={`M ${x0} ${y0} l ${d} ${-d} l ${w} 0 l 0 ${h} l ${-d} ${d} Z`} fill={tint('var(--text-secondary)', 14)} stroke="var(--text-secondary)" strokeWidth="2.4" strokeLinejoin="round" />
+      <rect x={x0} y={y0} width={w} height={h} rx="4" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.8" />
+      <g transform={`translate(${x} ${y0 + L.g}) scale(1.1)`}><Glyph kind="wifi" c="var(--text-primary)" /></g>
+      <Txt x={x} y={y0 + L.t} s={P ? 28 : 30} w={900}>{text}</Txt>
+      <Txt x={x} y={y0 + L.s} s={19} w={700} fill="var(--text-secondary)">{side}</Txt>
+    </g>
+  )
+}
+// a bucket (an open-topped box) with its label inside (wifi-std b0's "2.4 only · 5 only · both")
+function Bucket({ x, y, text, o = 1, P }) {
+  if (o <= 0.001) return null
+  const w = P ? 104 : 108, h = 34
+  return (
+    <g opacity={o} data-obj={`bucket ${text}`}>
+      <path d={`M ${x - w / 2} ${y - h + 8} L ${x - w / 2 + 6} ${y + 8} L ${x + w / 2 - 6} ${y + 8} L ${x + w / 2} ${y - h + 8}`} fill={tint('var(--accent-purple)', 10)} stroke="var(--purple-text)" strokeWidth="2.4" strokeLinejoin="round" />
+      <Txt x={x} y={y} s={19} w={800} fill="var(--purple-text)">{text}</Txt>
+    </g>
+  )
+}
+// one channel's airtime shared by four users (wifi-std b5 «shares»)
+function ShareBar({ x, y, o = 1 }) {
+  if (o <= 0.001) return null
+  const w = 160
+  return (
+    <g opacity={o} data-obj="shared channel">
+      {[0, 1, 2, 3].map(i => <g key={i}><Laptop x={x - w / 2 + w / 8 + (i * w) / 4} y={y - 22} s={0.55} c="var(--text-primary)" /></g>)}
+      <rect x={x - w / 2} y={y} width={w} height="20" rx="4" fill={tint('var(--accent-blue)', 30)} stroke="var(--text-primary)" strokeWidth="2.2" />
+      {[1, 2, 3].map(i => <line key={i} x1={x - w / 2 + (i * w) / 4} y1={y} x2={x - w / 2 + (i * w) / 4} y2={y + 20} stroke="var(--text-primary)" strokeWidth="2" />)}
+    </g>
+  )
+}
+
 const STD_BANDS = { '2.4': 0, 5: 1, 6: 2 }
 
 function stdGeo(P) {
@@ -388,16 +475,18 @@ function stdGeo(P) {
     headers: [{ text: 'Standard · name', x: 32 }, { text: 'bands · speed', x: 204 }],
     slots: { px: 420, pw: 26, gap: 6 },
     letter: [24, 66, 'start'], oldest: [506, 66, 'end'],
-    laneTitle: [32, 586], chipY: 622, box: [452, 620], laneTag: [32, 604],
-    busy: [380, 604], leaderX: 380, tagX: 404,
+    laneTitle: [32, 586], chipY: 622, box: [452, 620], laneTag: [32, 550],
+    busy: [380, 552], leaderX: 380, tagX: 404,
+    bigBox: [270, 205], buckets: [[86, 620], [204, 620], [318, 620]], stub: [24, 404], chipX: 340, chip0: 32,
   } : {
     headerY: 92, rowY: n => 140 + 42 * n, x0: 40, x1: 920,
-    headers: [{ text: 'Standard', x: 60 }, { text: 'Name', x: 250 }, { text: 'Bands', x: 540 }, { text: 'Top speed', x: 760 }],
-    cols: [{ x: 60, mono: true, s: 22, w: 800 }, { x: 250, s: 20 }, { x: 540, s: 20 }, { x: 760, s: 20 }],
-    slots: { x: 430, w: 28, gap: 6 },
+    headers: [{ text: 'Standard', x: 60 }, { text: 'Name', x: 190 }, { text: 'Bands', x: 472 }, { text: 'Trick', x: 678 }, { text: 'Top speed', x: 784 }],
+    cols: [{ x: 60, mono: true, s: 22, w: 800 }, { x: 190, s: 20 }, { x: 472, s: 20 }, { x: 784, s: 20 }],
+    slots: { x: 360, w: 28, gap: 6 },
     letter: [920, 62, 'end'], oldest: [36, 62, 'start'], arrowX: 44,
-    laneTitle: [60, 452], chipY: 492, box: [566, 482], laneTag: [60, 476],
-    busy: [190, 478], leaderX: 202, tagX: 760,
+    laneTitle: [60, 452], chipY: 492, box: [866, 480], laneTag: [60, 476],
+    busy: [160, 478], leaderX: 176, tagX: 678, mimoX: 285, speedX: 784,
+    bigBox: [480, 262], buckets: [[470, 486], [590, 486], [710, 486]], stub: [56, 330], chipX: 228, chip0: 400,
   }
 }
 
@@ -429,7 +518,9 @@ function WifiTable({ A, P, scene }) {
     return 0
   }
   const tagFor = i => (i === 1 || i === 4 ? [V.trick.fiveOnly, 'a'] : i === 0 || i === 2 ? [V.trick.twoOnly, 'g'] : i === 3 || i === 5 ? [V.trick.both, 'both'] : null)
-  const speedO = b < 4 ? 1 : b === 4 ? 1 - A.p('trick', 0.4) : b === 5 ? A.p('speed', 0.4) * (1 - 0.5 * A.p('real', 0.5)) : 0.5
+  // b4: the speed column dims (it stays readable under its header); the trick words get their own column
+  const speedO = b < 4 ? 1 : b === 4 ? 1 - 0.65 * A.p('trick', 0.4) : b === 5 ? (0.35 + 0.65 * A.p('speed', 0.4)) * (1 - 0.5 * A.p('real', 0.5)) : 0.5
+  const trickO = b === 4 ? A.p('trick', 0.4) : b > 4 ? 1 : 0
   const sixE = R[5].sixE
   const sixEP = b === 3 ? A.p('6e', 0.4) : b > 3 ? 1 : 0
   // when each row's cells appear: [row, name, bands, speed]
@@ -457,9 +548,10 @@ function WifiTable({ A, P, scene }) {
   const pcols = [{ x: 32, line: 0 }, { x: 32, line: 1 }, { x: 32, line: 1 }, { x: 32, line: 1 }]
   const headers = G.headers.map((h, k) => {
     const isBands = P ? false : k === 2
-    const isSpeed = P ? k === 1 : k === 3
+    const isTrick = !P && k === 3
+    const isSpeed = P ? k === 1 : k === 4
     const tag = isSpeed ? (b === 5 && !P ? null : { text: V.approx, o: b === 0 ? A.p('roughly', 0.35) : 1 }) : null
-    return { ...h, o: headO, outline: isBands && b === 0 ? A.p('bands', 0.4) * 1 : 0, glow: isBands && b === 0 ? pulse(A, 'bands', 1.4) : isSpeed && b === 5 ? pulse(A, 'speed', 1.4) : 0, tag }
+    return { ...h, o: isTrick ? trickO : headO, dim: isSpeed && !P && b === 4 ? A.p('trick', 0.4) : 0, outline: isBands && b === 0 ? A.p('bands', 0.4) * (1 - A.p('roughly', 0.4)) : 0, glow: isBands && b === 0 ? pulse(A, 'bands', 1.4) + pulse(A, 'asks', 1.2) : isTrick && b === 4 ? pulse(A, 'trick', 1.4) : isSpeed && b === 5 ? pulse(A, 'speed', 1.4) : 0, tag }
   })
   const slotsCfg = { ...G.slots, labels: V.slotNames, o: headO }
   // column outlines: the band slots (b0 «bands», b4 «trick»), the speed column (b5 «speed»)
@@ -467,19 +559,31 @@ function WifiTable({ A, P, scene }) {
   const outlines = P ? [
     { x0: 412, x1: 514, y0: G.headerY - 24, y1: lastY, o: (b === 0 ? A.p('bands', 0.4) * (1 - A.p('roughly', 0.4)) : 0) + (b === 4 ? A.p('trick', 0.4) * (1 - A.p('laptop', 0.4)) : 0) },
   ] : [
-    { x0: 422, x1: 534, y0: G.headerY - 28, y1: lastY, o: (b === 0 ? A.p('bands', 0.4) * (1 - A.p('roughly', 0.4)) : 0) + (b === 4 ? A.p('trick', 0.4) * (1 - A.p('laptop', 0.4)) : 0) },
-    { x0: 748, x1: 908, y0: G.headerY - 28, y1: lastY, o: b === 5 ? A.p('speed', 0.4) : 0 },
+    { x0: 352, x1: 463, y0: G.headerY - 28, y1: lastY, o: (b === 0 ? A.p('bands', 0.4) * (1 - A.p('roughly', 0.4)) : 0) + (b === 4 ? A.p('trick', 0.4) * (1 - A.p('laptop', 0.4)) : 0) },
+    { x0: 772, x1: 924, y0: G.headerY - 28, y1: lastY, o: b === 5 ? A.p('speed', 0.4) : 0 },
   ]
 
   // ---- b0 lane: since 2018 → generations, chips, the box
   const laneO0 = b === 0 ? 1 : b === 1 ? 1 - A.p('#1', 0.5) : 0
   const laneTitle = A.on('generation') || b > 0 ? V.laneTitle[1][0] : V.laneTitle[0][0]
   const laneTitleP = b === 0 ? (A.on('generation') ? tp(A, 'generation', V.laneTitle[1][0]) : tp(A, 'eighteen', V.laneTitle[0][0])) : 1
+  // the generation chips appear in the lane on their numbers, then slide to their future rows (n, ac, ax, be) as dashed
+  // row stubs; each chip fades when its row arrives
   const chipW = V.generations.map(([text]) => tw(text, 19) + 28)
   const chips = V.generations.map(([text, key], i) => {
-    const left = G.laneTitle[0] + chipW.slice(0, i).reduce((m, w) => m + w + 10, 0)
-    return { text, key, x: left + chipW[i] / 2, o: A.p(key, 0.3) }
+    const left = G.chip0 + chipW.slice(0, i).reduce((m, w) => m + w + 10, 0)
+    const fx = left + chipW[i] / 2, fy = G.chipY + 6
+    // phones: the chips appear straight on their rows (a slide from the lane would cross its title)
+    const k = P ? 1 : b === 0 ? A.p(key, 0.8, 0.45, easeInOut) : 1
+    const row = 3 + i
+    const tx = G.chipX, ty = G.rowY(row) + (P ? -6 : -6)
+    const gone = A.p(R[row].cue, 0.4)
+    return { text: k > 0.5 ? R[row].name : text, key, x: mix(fx, tx, k), y: mix(fy, ty, k), o: A.p(key, 0.3) * (1 - gone), stub: clamp(k * 2 - 1) * (1 - gone), row }
   })
+  const bigO = b === 0 ? A.p('box', 0.4) * (1 - A.p('oldest', 0.4)) : 0
+  const shrinkK = b === 0 ? A.p('oldest', 0.6, 0, easeInOut) : 1
+  const smallBoxO = b === 0 ? A.p('oldest', 0.4, 0.4) : 1
+  const bucketO = b < 4 ? 1 : b === 4 ? 1 - A.p('trick', 0.4) : 0
   // ---- b1 arrow a → g ; b2 MIMO + (in the standard) ; b3 busy rooms ; b4 X wins + laptop ; b5 cautions
   const ac = G.rowY(4), axY = G.rowY(5)
   const busyO = b === 3 ? A.p('busy', 0.4) : 0
@@ -510,25 +614,39 @@ function WifiTable({ A, P, scene }) {
         {/* b0 lane */}
         {laneO0 > 0.001 && <g opacity={laneO0}>
           <Txt x={G.laneTitle[0]} y={G.laneTitle[1]} s={19} w={800} anchor="start" o={A.p('eighteen', 0.35)} fill="var(--text-secondary)">{typ(laneTitle, laneTitleP)}</Txt>
-          {chips.map(c => <Pill key={c.key} x={c.x} y={G.chipY + 6} text={c.text} s={19} c="var(--text-primary)" o={c.o} />)}
-          <ProductBox P={P} x={G.box[0]} y={G.box[1]} text={V.box} o={A.p('box', 0.4)} />
+          <ProductBox P={P} x={G.box[0]} y={G.box[1]} text={V.box} o={smallBoxO} />
         </g>}
+        {b <= 2 && chips.map(c => (
+          <g key={c.key} opacity={c.o}>
+            {c.stub > 0.001 && <rect x={G.stub[0]} y={G.rowY(c.row) - (P ? 24 : 28)} width={G.stub[1] - G.stub[0]} height={P ? 52 : 38} rx="8" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={c.stub} />}
+            <Pill x={c.x} y={c.y} text={c.text} s={19} c="var(--text-primary)" />
+          </g>
+        ))}
+        {/* b0: the box (big on «box», shrinking into the lane on «oldest») */}
+        {bigO > 0.001 && <BigBox P={P} x={G.bigBox[0]} y={G.bigBox[1]} text={V.box} side={V.boxSide} o={bigO} />}
+        {b === 0 && A.on('oldest') && shrinkK < 0.999 && (() => {
+          const [bw, bh] = P ? [190, 120] : [220, 160], [sw, sh] = P ? [96, 40] : [110, 56]
+          const w = mix(bw, sw, shrinkK), h = mix(bh, sh, shrinkK), x = mix(G.bigBox[0], G.box[0], shrinkK), y = mix(G.bigBox[1], G.box[1], shrinkK)
+          return <rect x={x - w / 2} y={y - h / 2} width={w} height={h} fill="none" stroke="var(--text-primary)" strokeWidth="2.4" opacity={1 - shrinkK} />
+        })()}
+        {/* b0: the three buckets the ladder is sorted into */}
+        {bucketO > 0.001 && V.buckets.map(([text, key, delay], i) => <Bucket key={i} x={G.buckets[i][0]} y={G.buckets[i][1]} text={text} o={bucketO * (b === 0 ? A.p(key, 0.4, delay) : 1)} P={P} />)}
         {/* b1: speeds carried to 2.4 */}
-        {!P && b === 1 && A.p('bringing', 0.5) > 0.001 && <Arrow2 x={856} y1={G.rowY(1) - 6} y2={G.rowY(2) - 10} p={A.p('bringing', 0.6)} />}
+        {!P && b === 1 && A.p('bringing', 0.5) > 0.001 && <Arrow2 x={880} y1={G.rowY(1) - 6} y2={G.rowY(2) - 10} p={A.p('bringing', 0.6)} />}
         {/* b2: MIMO, (in the standard) */}
-        {!P && <MimoIcon x={345} y={G.rowY(3) - 8} o={A.p('mimo', 0.4)} />}
-        {!P && <Txt x={364} y={G.rowY(3)} s={19} w={800} anchor="start" o={A.p('mimo', 0.4)}>MIMO</Txt>}
-        {b === 2 && <Txt x={P ? G.laneTag[0] : 760} y={P ? G.laneTag[1] : ac + 24} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={A.p('standard', 0.35)}>{typ(P ? `≈ 6.9 Gbps ${R[4].note[0]}` : R[4].note[0], tp(A, 'standard', R[4].note[0]))}</Txt>}
+        {!P && <MimoIcon x={G.mimoX} y={G.rowY(3) - 8} o={A.p('mimo', 0.4)} />}
+        {!P && <Txt x={G.mimoX + 18} y={G.rowY(3)} s={19} w={800} anchor="start" o={A.p('mimo', 0.4)}>MIMO</Txt>}
+        {b === 2 && <Txt x={P ? G.laneTag[0] : 912} y={P ? G.laneTag[1] : ac + 24} s={19} w={600} anchor={P ? 'start' : 'end'} fill="var(--text-secondary)" o={A.p('standard', 0.35)}>{typ(P ? `≈ 6.9 Gbps ${R[4].note[0]}` : R[4].note[0], tp(A, 'standard', R[4].note[0]))}</Txt>}
         {/* b3: busy rooms */}
         {busyO > 0.001 && <g opacity={busyO}>
           <line x1={G.leaderX} y1={P ? G.busy[1] - 22 : G.busy[1] - 24} x2={G.leaderX} y2={axY + (P ? 34 : 10)} stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="4 4" />
           <Tag x={G.busy[0]} y={G.busy[1]} text={V.busy} anchor={P ? 'middle' : 'start'} p={tp(A, 'busy', V.busy)} />
         </g>}
         {/* b4: tags, X wins, the laptop that can't see 5 GHz */}
-        {b === 4 && R.map((r, i) => {
+        {b >= 4 && R.map((r, i) => {
           const tg = tagFor(i)
           if (!tg) return null
-          const o = A.p(tg[1], 0.4)
+          const o = b === 4 ? A.p(tg[1], 0.4) : 1
           return <Txt key={i} x={P ? G.tagX : G.tagX} y={P ? G.rowY(i) + 26 : G.rowY(i)} s={19} w={800} anchor={P ? 'end' : 'start'} o={o} fill="var(--purple-text)">{typ(tg[0], tp(A, tg[1], tg[0]))}</Txt>
         })}
         {xwinsO > 0.001 && <g opacity={xwinsO}>
@@ -591,7 +709,7 @@ function Cautions({ A, P, V, G }) {
           <ApIcon x={430} y={604} s={0.6} glyph={false} />
           <Laptop x={478} y={612} s={0.7} c="var(--text-primary)" />
         </g>
-        <g opacity={s2}><SharePie x={270} y={606} /></g>
+        <g opacity={s2}><ShareBar x={270} y={604} /></g>
         <g opacity={s3}>
           <Txt x={32} y={592} s={19} w={800} anchor="start">{typ(C.compat, tp(A, 'backward', C.compat))}</Txt>
           <Laptop x={52} y={630} s={0.8} old o={A.p('oldg', 0.4)} />
@@ -612,7 +730,7 @@ function Cautions({ A, P, V, G }) {
         <Laptop x={196} y={486} c="var(--text-primary)" />
       </g>
       <Txt x={272} y={482} s={19} w={800} anchor="start" o={A.p('real', 0.4) * grp1}>{typ(C.real, tp(A, 'real', C.real))}</Txt>
-      <g opacity={A.p('shares', 0.4) * grp1}><SharePie x={480} y={476} /></g>
+      <g opacity={A.p('shares', 0.4) * grp1}><ShareBar x={530} y={480} /></g>
       <g opacity={A.p('backward', 0.4)}>
         <Txt x={60} y={476} s={19} w={800} anchor="start">{typ(C.compat, tp(A, 'backward', C.compat))}</Txt>
         <Laptop x={420} y={466} old o={A.p('oldg', 0.4)} />
@@ -632,7 +750,7 @@ function ExamRoom({ A, P, V, o }) {
   const G = P ? {
     ceil: [40, 500, 100], ap: [270, 140], apTag: [312, 136], tablet: [130, 330], tabTag: [130, 390], xray: [214, 320],
     waves: [[250, 170], [150, 290]], gig: [320, 240, 'start'],
-    cable: [[300, 130], [300, 112], [470, 112], [470, 480], [440, 480]], sw: [400, 480], catTag: [458, 300, 'end'], portTag: [400, 530],
+    cable: [[300, 130], [300, 112], [470, 112], [470, 480], [440, 480]], sw: [400, 480], catTag: [458, 300, 'end'], portTag: [506, 530, 'end'],
     weakest: [270, 420, 'middle'], lab: 570,
   } : {
     ceil: [60, 900, 110], ap: [250, 132], apTag: [300, 140], tablet: [230, 330], tabTag: [230, 394], xray: [320, 318],
@@ -641,7 +759,7 @@ function ExamRoom({ A, P, V, o }) {
     weakest: [686, 214, 'end'], lab: 456,
   }
   const buys = A.p('buys', 0.4)
-  const portHi = A.p('port', 0.5)
+  const portHi = A.p('port', 0.5) * (1 - A.p('sixteen', 0.5))
   const apTagText = buys > 0.5 ? Rm.ap[1][0] : Rm.ap[0][0]
   const cablePts = G.cable.map(p => p.join(',')).join(' ')
   const wv = (k, i) => {
@@ -653,7 +771,6 @@ function ExamRoom({ A, P, V, o }) {
   return (
     <g opacity={o} data-obj="exam room">
       <line x1={G.ceil[0]} y1={G.ceil[2]} x2={G.ceil[1]} y2={G.ceil[2]} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="14 6" />
-      {portHi > 0.001 && <polyline points={cablePts} fill="none" stroke={WARN} strokeWidth="14" strokeLinejoin="round" opacity={0.35 * portHi} />}
       <polyline points={cablePts} fill="none" stroke="var(--text-primary)" strokeWidth="3.2" strokeLinejoin="round" />
       <ApIcon x={G.ap[0]} y={G.ap[1]} glyph={false} hi={pulse(A, 'buys', 1.2)} />
       {[0, 1, 2].map(i => wv(1, i))}
@@ -663,11 +780,12 @@ function ExamRoom({ A, P, V, o }) {
       {P && buys < 0.5
         ? <g opacity={A.p('apn', 0.4)}><Txt x={G.apTag[0]} y={G.apTag[1]} s={19} w={800} anchor="start">802.11n</Txt><Txt x={G.apTag[0]} y={G.apTag[1] + 24} s={19} w={800} anchor="start">Wi-Fi 4</Txt></g>
         : <Tag x={G.apTag[0]} y={G.apTag[1] + 6} text={apTagText} anchor="start" o={A.p('apn', 0.4)} c={buys > 0.5 ? WARN : 'var(--text-primary)'} glow={pulse(A, 'buys', 1.2)} />}
-      <XrayFile P={P} x={G.xray[0]} y={G.xray[1]} text={Rm.xray} o={A.p('fortymegabyte', 0.4)} p={0.06 + 0.1 * (Number.isFinite(A.since('fortymegabyte')) ? clamp(A.since('fortymegabyte') / 25) : A.on('fortymegabyte') ? 1 : 0)} />
+      <Txt x={G.xray[0] + 26} y={G.xray[1] + 42} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={A.p('mbits', 0.4)}>{typ(Rm.mbits, tp(A, 'mbits', Rm.mbits))}</Txt>
+      <XrayFile P={P} done={A.p('faster', 0.4, 0.8)} x={G.xray[0]} y={G.xray[1]} text={Rm.xray} o={A.p('fortymegabyte', 0.4)} p={A.on('faster') ? mix(0.16, 1, A.p('faster', 0.8, 0, easeInOut)) : 0.06 + 0.1 * (Number.isFinite(A.since('fortymegabyte')) ? clamp(A.since('fortymegabyte') / 25) : A.on('fortymegabyte') ? 1 : 0)} />
       <Txt x={G.tabTag[0]} y={G.tabTag[1]} s={19} w={800} o={A.p('tablets', 0.4)}>{Rm.tablet}</Txt>
       <Txt x={G.gig[0]} y={G.gig[1]} s={19} w={800} anchor={G.gig[2]} o={A.p('gigabit', 0.4)}>{Rm.radio}</Txt>
       <Txt x={G.catTag[0]} y={G.catTag[1]} s={19} w={800} anchor={G.catTag[2]} o={A.p('6a', 0.4)}>{Rm.cable}</Txt>
-      <Txt x={G.portTag[0]} y={G.portTag[1]} s={19} w={800} o={A.p('faster', 0.4)}>{typ(Rm.port, tp(A, 'faster', Rm.port))}</Txt>
+      <Txt x={G.portTag[0]} y={G.portTag[1]} s={19} w={800} anchor={G.portTag[2] || 'middle'} o={A.p('multigig', 0.4)}>{typ(Rm.port, tp(A, 'multigig', Rm.port))}</Txt>
       <Txt x={G.weakest[0]} y={G.weakest[1]} s={19} w={800} anchor={G.weakest[2]} fill="var(--purple-text)" o={A.p('bottleneck', 0.4)}>{typ(Rm.weakest, tp(A, 'bottleneck', Rm.weakest))}</Txt>
       <LabStrip P={P} y={G.lab} lab={V.lab.lab} text={V.lab.text} o={A.p(V.lab.cue, 0.4)} p={tp(A, V.lab.cue, `Lab ${V.lab.lab} · ${V.lab.text}`)} />
     </g>
@@ -800,18 +918,20 @@ function skyGeo(P) {
     O, ground: 360, house: [110, 360], bubble: [110, 312, 72], tower: [270, 318], towerS: 2, phone: [318, 344], site: [440, 360], siteLbl: [440, 268],
     router: [440, 332], sim: [520, 332], simIn: [456, 332], esim: [412, 400], q: [270, 300],
     rows: [32, 470, 510], beam: [[282, 284], [384, 222]], tree: [392, 212], ring: 100, lowerLbl: [270, 438],
-    tags: [[32, 470, 'start'], [32, 510, 'start']], tent: [80, 630], van0: [300, 600], gauge: [440, 624], bars: [366, 312],
+    tags: [[32, 470, 'start'], [32, 510, 'start']], tent: [80, 600], van0: [300, 600], gauge: [440, 600], bars: [366, 312],
+    tentLbl: [32, 626, 'start'], vanLbl: [300, 626], upLbl: [34, 222, 'start'], div: null, ground2: [[270, 612], [270, 642]],
     farm: [62, 0], altY: [528, 118], altBreak: 300, pin: 270, turns: [380, 612], fixed: [150, 646],
-    win: [260, 250, 256, 140], q2: [388, 416], chip: [270, 624], proc: [428, 222],
+    win: [260, 250, 256, 140], q2: [388, 416], chip: [270, 624], proc: [428, 222, 'middle'],
     talk: [270, 624], rainX: 150, fadeTag: [40, 466, 'start'], town: 52, vanTown: 112, check: [150, 488],
   } : {
     O, ground: 400, house: [150, 400], bubble: [150, 348, 96], tower: [480, 356], towerS: 2.4, phone: [546, 384], site: [820, 400], siteLbl: [820, 290],
     router: [820, 350], sim: [920, 350], simIn: [836, 350], esim: [786, 386], q: [480, 330],
     rows: [420, 120, 180], beam: [[494, 316], [652, 250]], tree: [664, 244], ring: 130, lowerLbl: [480, 500],
     tags: [[920, 118, 'end'], [920, 158, 'end']], tent: [590, 400], van0: [690, 400], gauge: [640, 300], bars: [886, 340],
+    tentLbl: [590, 426, 'middle'], vanLbl: [690, 452], upLbl: [54, 164, 'start'], div: { y: 128, x0: 306, x1: 754, lbl: [640, 154] }, ground2: null,
     farm: [230, 0], altY: [352, 100], altBreak: 226, pin: 480, turns: [596, 446], fixed: [318, 476],
-    win: [40, 160, 270, 140], q2: [175, 336], chip: null, proc: [840, 166],
-    talk: [175, 336], rainX: 330, fadeTag: [252, 300, 'end'], town: 130, vanTown: 212, check: [330, 318],
+    win: [40, 180, 270, 140], q2: [175, 356], chip: null, proc: [920, 166, 'end'],
+    talk: [175, 356], rainX: 330, fadeTag: [252, 300, 'end'], town: 130, vanTown: 212, check: [330, 318],
   }
 }
 
@@ -871,12 +991,17 @@ function SkyLinks({ A, P, scene }) {
   const counterVals = ['0 km', '35,800 km', '35,800 × 2', '35,800 × 4', '≈ 143,000 km']
   const cIdx = ['calculation', 'request', 'down', 'reply', 'fortythree'].reduce((m, k, i) => (A.on(k) ? i : m), 0)
   const calcO = b < 5 ? 0 : b === 5 ? A.p('calculation', 0.4) : 1
-  const counter = calcO > 0.001 ? { o: calcO, text: b > 5 ? counterVals[4] : counterVals[cIdx], title: (b > 5 || A.on('light')) ? '÷ speed of light' : 'distance', hi: b === 5 ? pulse(A, 'fortythree', 1.2) : 0 } : null
+  // the distance box stays a distance; the division is its own arrow (desktop) or line under the GEO box (phone)
+  const counter = calcO > 0.001 ? { o: calcO, text: b > 5 ? counterVals[4] : counterVals[cIdx], title: 'distance', hi: b === 5 ? pulse(A, 'fortythree', 1.2) : 0 } : null
+  const upO = b === 5 ? A.p('reply', 0.4, 0.6) : b > 5 ? 1 : 0
+  const divO = b === 5 ? A.p('light', 0.4) : b > 5 ? 1 : 0
   const wIdx = ['calculation', 'half', 'six'].reduce((m, k, i) => (A.on(k) ? i : m), 0)
   let watchText = b > 5 ? '≈ 600 ms' : ['0 s', '≈ 0.48 s', '≈ 600 ms'][wIdx]
-  if (P && b === 6 && A.on('hears')) { const sN = A.since('hears'); if (sN < 2) watchText = V.legsPhone[0]; else if (sN < 4) watchText = V.legsPhone[1] }
   const geoWatch = calcO > 0.001 ? { o: calcO, text: watchText, hi: b === 6 ? pulse(A, 'hears', 1.4, 0.6) + pulse(A, 'instinct', 1.0) : b === 5 ? pulse(A, 'six', 1.2) : 0 } : null
-  const procO = b === 5 ? A.p('processing', 0.4) : b === 6 ? (P ? 1 - A.p('#6', 0.4) : 1 - A.p('fix', 0.4)) : 0
+  // under the GEO box: desktop "light alone" (on «half») → "incl. processing" (on «six»); phone "÷ 300,000 km/s" (on
+  // «light») → "incl. processing"; it gives way to the LEO box on phones
+  const procO = b === 5 ? (P ? A.p('light', 0.4) : A.p('half', 0.4)) : b === 6 ? (P ? 1 - A.p('#6', 0.4) : 1 - A.p('fix', 0.4)) : 0
+  const procText = b > 5 || A.on('six') ? V.calc.incl : P ? V.calc.div : V.calc.alone
   // LEO
   const leoO = b < 6 ? 0 : b === 6 ? A.p('leo', 0.6) : 1
   const leoN = b === 7 ? Math.round(mix(6, 14, A.p('fleet', 0.8))) : 6
@@ -947,8 +1072,13 @@ function SkyLinks({ A, P, scene }) {
       )}
       {chipPos && <circle cx={chipPos[0]} cy={chipPos[1]} r="9" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="4" data-obj="request" />}
       {/* "+ processing" under the GEO stopwatch, "≈ 0.3 s there / back" (desktop) */}
-      <Txt x={G.proc[0]} y={G.proc[1]} s={19} w={700} fill="var(--text-secondary)" o={procO}>{V.stopwatch[2][0]}</Txt>
-      {!P && b === 6 && V.legs.map((l, i) => <Txt key={i} x={600} y={214 + 30 * i} s={19} w={800} anchor="start" o={A.p('hears', 0.4, 0.6 + i * 0.8) * (1 - A.p('fix', 0.4))}>{l}</Txt>)}
+      <Txt x={G.proc[0]} y={G.proc[1]} s={19} w={700} anchor={G.proc[2]} fill="var(--text-secondary)" o={procO}>{procText}</Txt>
+      <Txt x={G.upLbl[0]} y={G.upLbl[1]} s={19} w={700} anchor={G.upLbl[2]} fill="var(--text-secondary)" o={upO}>{P ? V.calc.upPhone : V.calc.up}</Txt>
+      {G.div && divO > 0.001 && <g opacity={divO} data-obj="divide by c">
+        <Arrow x1={G.div.x0} y1={G.div.y} x2={G.div.x1} y2={G.div.y} p={b === 5 ? A.p('light', 0.9, 0, easeInOut) : 1} c="var(--purple-text)" w={2.6} />
+        <Txt x={G.div.lbl[0]} y={G.div.lbl[1]} s={19} w={800} fill="var(--purple-text)">{typ(V.calc.div, b === 5 ? tp(A, 'light', V.calc.div) : 1)}</Txt>
+      </g>}
+      {!P && b === 6 && [...V.legs, V.calc.each].map((l, i) => <Txt key={i} x={600} y={214 + 30 * i} s={19} w={i < 2 ? 800 : 600} anchor="start" fill={i < 2 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={A.p('hears', 0.4, 0.6 + i * 0.8) * (1 - A.p('fix', 0.4))}>{l}</Txt>)}
       {/* the call window (b4–b6) */}
       {winO > 0.001 && (
         <g opacity={winO} data-obj="video call">
@@ -963,7 +1093,11 @@ function SkyLinks({ A, P, scene }) {
       {!P && <Pill x={G.q2[0]} y={G.q2[1]} text={V.guess} s={20} c="var(--text-primary)" o={b === 4 ? A.p('notice', 0.35) : 0} />}
       {P && <Pill x={G.q2[0]} y={G.q2[1]} text={V.guess} s={20} c="var(--text-primary)" o={b === 4 ? A.p('notice', 0.35) : 0} />}
       {!P && <Tag x={G.talk[0]} y={G.talk[1]} text={V.call.talking} c={WARN} o={talkK * (1 - A.p('fix', 0.4))} p={b === 6 ? tp(A, 'talking', V.call.talking) : 1} />}
-      {P && chipO > 0.001 && <Tag x={G.chip[0]} y={G.chip[1] + 6} text={talkK > 0.5 ? V.call.talking : V.call.chip} c={talkK > 0.5 ? WARN : 'var(--text-primary)'} o={chipO} />}
+      {P && chipO > 0.001 && <Tag x={G.chip[0]} y={G.chip[1] + 6} text={V.call.chip} o={chipO * (b === 6 ? 1 - A.p('hears', 0.4, 0.4) : 1)} />}
+      {G.ground2 && b === 6 && <g opacity={1 - A.p('fix', 0.5)} data-obj="phone payoff">
+        <Txt x={G.ground2[0][0]} y={G.ground2[0][1]} s={19} w={800} o={A.p('hears', 0.4, 0.6)}>{V.calc.payoff}</Txt>
+        <Txt x={G.ground2[1][0]} y={G.ground2[1][1]} s={19} w={800} fill={WARN} o={A.p('talking', 0.4)}>{typ(V.calc.talking, tp(A, 'talking', V.calc.talking))}</Txt>
+      </g>}
       {b === 6 && <Burst x={P ? 500 : 904} y={P ? 132 : 74} s={A.since('instinct')} r={18} reduced={A.reduced} />}
       {/* rain (b7) */}
       {rainO > 0.001 && <g opacity={rainO} data-obj="rain">{Array.from({ length: 14 }, (_, i) => {
@@ -1022,15 +1156,21 @@ function SkyLinks({ A, P, scene }) {
             <Txt x={G.tags[0][0]} y={G.tags[0][1]} s={19} w={800} anchor={G.tags[0][2]} o={A.p('cables', 0.4)}>{typ(V.sharesNo, tp(A, 'cables', V.sharesNo))}</Txt>
             <Txt x={G.tags[1][0]} y={G.tags[1][1]} s={19} w={800} anchor={G.tags[1][2]} o={A.p('sameday', 0.4)}>{typ(V.sameDay, tp(A, 'sameday', V.sameDay))}</Txt>
             <Tent x={G.tent[0]} y={G.tent[1]} o={A.p('temporary', 0.4)} />
-            <Gauge x={G.gauge[0]} y={G.gauge[1]} o={A.p('caps', 0.4)} k={0.85} />
+            <Txt x={G.tentLbl[0]} y={G.tentLbl[1]} s={19} w={700} anchor={G.tentLbl[2]} fill="var(--text-secondary)" o={A.p('temporary', 0.4, 0.3)}>{V.labels.tent}</Txt>
+            <Gauge x={G.gauge[0]} y={G.gauge[1]} o={A.p('caps', 0.4)} k={0.85} label={V.labels.gauge} />
           </g>}
         </g>
       )}
       {/* the van: drives in at b2, onto the arc at b3 */}
-      <Van x={vanX} y={vanY} o={vanO} dish={dishO} dishRot={dishRot} />
+      <Van x={vanX} y={vanY} o={vanO} dish={dishO} dishRot={dishRot} hi={b === 6 ? pulse(A, 'dish6', 1.4) : 0} />
       {/* the backup card docks (b2) */}
-      {b === 2 && <Whiteboard P={P} o={A.p('backup', 0.3)} frameO={0} cards={[{ o: 0 }, { o: 0 }, { done: 1 }, { o: 0 }]}
-        dock={{ card: 2, k: A.p('backup', 0.9, 0.4, easeInOut), text: A.on('picked') ? typ(V.board.cards[2].dockAlt, clamp(0.5 + 0.5 * tp(A, 'picked', ' · or: cellular ✓'))) : V.board.cards[2].dockDone, mark: 'done', hi: pulse(A, 'picked', 1.2) }} />}
+      {b <= 3 && <Txt x={b < 3 ? vanX : G.vanLbl[0]} y={G.vanLbl[1]} s={19} w={700} fill="var(--text-secondary)" o={b === 2 ? A.p('van', 0.4, 1.0) : b === 3 ? 1 - A.p('sky0', 0.4) : 0}>{V.labels.van}</Txt>}
+      {/* the backup card's chip fades in where it rests (panel round 1: no card sweeping over the house) */}
+      {b === 2 && (() => {
+        const d = V.board.cards[2].dockDone, alt = V.board.cards[2].dockAlt
+        const k0 = d.length / alt.length
+        return <DockChip P={P} text={A.on('picked') ? alt : d} p={A.on('picked') ? k0 + (1 - k0) * tp(A, 'picked', alt.slice(d.length)) : 1} mark="done" o={A.p('backup', 0.5)} hi={pulse(A, 'picked', 1.2) + pulse(A, 'backup', 1.2, 0.2)} />
+      })()}
       {b === 3 && <DockChip P={P} text={V.board.cards[2].dockAlt} mark="done" o={1 - A.p('sky0', 0.5)} />}
     </g>
   )

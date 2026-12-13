@@ -188,9 +188,19 @@ function MediaOpen({ A, P, scene }) {
   // FiveQs
   const fq = v.fiveQs
   const N = v.notes
-  const noteOf = (list, keyFor) => { let txt = null, p = 1; list.forEach(([text, key]) => { if (A.on(key)) { txt = text; p = tp(A, keyFor ? keyFor(key) : key, text) } }); return [txt, p] }
+  // a note that grows: each step keeps the text already typed and types only its new part
+  const noteOf = list => {
+    let txt = null, p = 1, prev = ''
+    list.forEach(([text, key]) => {
+      if (!A.on(key)) return
+      const keep = text.startsWith(prev) ? prev.length : 0
+      const k = tp(A, key, text.slice(keep))
+      txt = text; p = (keep + (text.length - keep) * k) / text.length; prev = text
+    })
+    return [txt, p]
+  }
   const [farNote, farP] = noteOf(P ? N.farPhone : N.far.slice(0, 1))
-  const [far2, far2P] = P ? [null, 1] : [A.on('m100') ? N.far[1][0] : null, tp(A, 'm100', N.far[1][0])]
+  const [far2, far2P] = P ? [null, 1] : noteOf(N.far.slice(1))
   const [nearNote, nearP] = noteOf(P ? N.nearbyPhone : N.nearby)
   const walk = A.p('walks', 2.4, 0, easeInOut)
   const rows = [
@@ -315,7 +325,7 @@ function PairTwist({ A, P, scene }) {
   const trick = A.p('trick', 0.5)
   const x0 = P ? 40 : mix(150, 100, A.p('trick', 0.8, 0, easeInOut))
   const jacketO = 1 - trick
-  const tagO = A.p('twisted', 0.4) * (1 - A.p('signal', 0.4))
+  const tagO = A.p('twisted', 0.4) * (1 - A.p('difference', 0.4))
   const devs = v.devices
   const devPos = P ? [[60, 76], [190, 76], [320, 76]] : [[62, 160], [62, 250], [62, 340]]
   const devLabels = { pc: 'desk', phone: 'phone', ap: 'AP' }
@@ -336,30 +346,39 @@ function PairTwist({ A, P, scene }) {
   const emiO = A.p('emi', 0.3) * (1 - A.p('utp', 0.4)) * (A.on('untwist') && !A.on('closer') ? 1 : 1)
   const pulse = A.b === 1 && A.on('difference') ? { o: 1 - A.p('difference', 0.3, 1.1), p: A.p('difference', 1.2, 0, lin) } : null
   // the scope
-  const scopeO = A.p('trick', 0.5, 0.3) * (1 - A.p('utp', 0.4))
-  const lanesO = [0, 1, 2].map(i => A.p('signal', 0.4, 0.2 * i))
-  const s1 = A.p('jump', 0.5), sCl = A.p('closer', 0.6)
-  const leftover = A.p('cancel', 0.6)
+  // (the panel arrives with the idea it shows: "a difference between its two wires")
+  const scopeO = A.p('difference', 0.5) * (1 - A.p('utp', 0.4))
+  const lanesO = [0, 1, 2].map(i => A.p('difference', 0.4, 0.2 * i))
+  const tighterK = A.p('tighter', 0.4)
+  const s1 = A.p('jump', 0.5), sCl = A.p('closer', 0.6) * (1 - tighterK)
+  const leftover = A.p('cancel', 0.6) * (1 - tighterK)
   const traces = [
     { p: A.p('up', 0.9, 0, lin), step: 1, spike: 1.0 * s1 + 0.6 * sCl, spikeAt: 0.62 },
     { p: A.p('down', 0.9, 0, lin), step: -1, spike: 1.0 * s1 - 0.5 * sCl, spikeAt: 0.62 },
     { p: A.p('cares', 0.9, 0, lin), step: 2, spike: 1.1 * leftover, noise: leftover, spikeAt: 0.62, ok: A.p('cares', 0.4, 0.8) * (1 - leftover) },
   ]
   const minus = A.p('rx', 0.4)
-  // b4–b6: the cable end, large
+  // b4–b6: UTP alone, then UTP and STP side by side (before / after), then the ground wire on the STP
   const big = A.p('utp', 0.6, 0.2, easeInOut)
-  const CE = P ? { x: 270, y: 300, r: 100 } : { x: 300, y: 300, r: 110 }
-  const foilO = A.p('shielded', 0.5), braidO = A.p('braided', 0.5)
-  const l1 = A.on('stp') && !P ? `${v.stpName}${A.on('ftp') ? ` ${v.ftpName}` : ''}` : A.on('shielded') ? v.stp : v.utp
-  const l1p = A.on('stp') && !P ? (A.on('ftp') ? tp(A, 'ftp', v.stpName + v.ftpName) : tp(A, 'stp', v.stpName)) : A.on('shielded') ? tp(A, 'shielded', v.stp) : tp(A, 'utp', v.utp)
-  const l1Text = A.on('ftp') && !P ? v.stpName + ' ' + typ(v.ftpName, A.p('ftp', 0.6, 0, lin)) : typ(l1, l1p)
-  const labels = [['pairs', l1Text, 1], ['foil', typ(v.foil, tp(A, 'foil', v.foil)), A.p('foil', 0.3)], ['braid', typ(v.braid, tp(A, 'braided', v.braid)), A.p('braided', 0.3)]]
+  const sh = A.p('shielded', 0.8, 0, easeInOut)
+  const catchK = A.p('catch', 0.5)
+  const U = P
+    ? { x: mix(270, 140, sh), y: mix(290, 300, sh), r: mix(90, 70, sh) }
+    : { x: mix(300, 180, sh), y: mix(230, 200, sh), r: mix(100, 80, sh) }
+  const CE = P ? { x: 390, y: 300, r: 70 } : { x: 420, y: 200, r: 80 }
+  const stpO = A.p('shielded', 0.5, 0.3)
+  const uO = big * (P ? 1 - catchK : 1)
+  const foilO = A.p('foil', 0.5), braidO = A.p('braided', 0.5)
+  const stpName = A.on('stp') && !P ? typ(v.stpName, tp(A, 'stp', v.stpName)) : typ(v.stp, tp(A, 'shielded', v.stp, 0.3))
+  const labels = [['pairs', stpName, 1], ['foil', typ(v.foil, tp(A, 'foil', v.foil)), A.p('foil', 0.3)], ['braid', typ(v.braid, tp(A, 'braided', v.braid)), A.p('braided', 0.3)]]
   if (P) labels.push(['braid', `${typ('STP', A.p('stp', 0.3, 0, lin))}${A.on('ftp') ? typ(' · FTP', A.p('ftp', 0.4, 0, lin)) : ''}`, A.p('stp', 0.3)])
-  // noise around the shield (b4 bounce, b6 stick / fall away)
-  const src = P ? [114, 194] : [136, 300]
-  const edge = P ? [196, 249] : [CE.x - CE.r * 0.95, CE.y]
+  // the X-ray machine's power supply and its noise, aimed at the STP ring
+  const PB = P ? [470, 170] : [300, 76]
+  const src = P ? [452, 196] : [322, 102]
+  const dirN = Math.hypot(src[0] - CE.x, src[1] - CE.y)
+  const edge = [CE.x + ((src[0] - CE.x) / dirN) * CE.r * 0.98, CE.y + ((src[1] - CE.y) / dirN) * CE.r * 0.98]
   const bounceO = A.p('electrical', 0.4) * (1 - A.p('grounded', 0.3)) * (A.b >= 6 && A.on('blocking') ? 0 : 1)
-  const qT = A.b === 4 ? Math.max(0, A.since('electrical')) : A.t + 3 * A.b
+  const qT = A.b === 4 ? Math.max(0, fin(A.since('electrical'), 0)) : A.t + 3 * A.b
   const q = A.reduced ? 0.4 : (qT * 0.7) % 1
   const stickO = A.p('grounded', 0.5) * (1 - A.p('blocking', 0.6))
   const fall = A.p('blocking', 0.9)
@@ -369,12 +388,17 @@ function PairTwist({ A, P, scene }) {
   const notParts = v.notTag.parts.map(([text, key]) => (A.on(key) ? typ(text, tp(A, key, text)) : '')).join('')
   // b6 ground, panel, closet
   const gnd = A.p('ground', 0.7, 0, lin)
-  const PN = P ? { x: 440, y: 420 } : { x: 300, y: 470 }
-  const wireFrom = P ? [CE.x + CE.r * 0.64, CE.y + CE.r * 0.64] : [CE.x, CE.y + CE.r * 0.9]
-  const wireTo = P ? [PN.x - 32, PN.y] : [PN.x, PN.y - 11]
+  const PN = P ? { x: 140, y: 470 } : { x: 420, y: 410 }
+  const wireFrom = P ? [340, 339] : [CE.x, CE.y + CE.r * 0.95]
+  const wireTo = P ? [PN.x + 32, PN.y - 4] : [PN.x, PN.y - 11]
   const wx = mix(wireFrom[0], wireTo[0], gnd), wy = mix(wireFrom[1], wireTo[1], gnd)
-  const fibO = A.p('fib', 0.4) * (P ? 1 : 1 - A.p('nothing', 0.4))
+  const GS = P ? [PN.x - 50, PN.y] : [PN.x, PN.y + 26]
+  const bondedHi = bump(A.since('bonded'), 1.4) + 0.4 * A.p('bonded', 0.4) * (1 - A.p('collect', 0.4))
+  const drainsO = A.p('drains', 0.4) * (1 - A.p('blocking', 0.4))
+  const flowK = A.on('blocking', 0.4) && !A.reduced ? (fin(A.since('blocking'), A.t) * 0.8) % 1 : 0
+  const fibO = A.p('fib', 0.4) * (P ? 1 - catchK : 1)
   const okO = A.p('blocking', 0.4, 0.5)
+  const okAt = P ? [390, 210] : [CE.x + CE.r * 0.72 + 6, CE.y - CE.r * 0.72 - 6]
   return (
     <g>
       {/* b0: the jacket, the tag, the devices */}
@@ -401,6 +425,7 @@ function PairTwist({ A, P, scene }) {
         <PairRun P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} jacket={jacketO} wires={wiresO} crossings={crossings} pulse={pulse} />
       </g>
       <PairRun P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} wires={0} motor={motorO} emi={{ o: emiO, p: emiP }} emiTag={A.p('emi', 0.4)} />
+      {motorO > 0.001 && <Txt x={(P ? 160 : 400) - 42} y={(P ? 104 : 118) + 7} s={20} w={800} anchor="end" o={motorO}>motor</Txt>}
       {/* tags under the pair (b3) */}
       {A.on('faster') && <Txt x={P ? 270 : 400} y={P ? 640 : 320} s={20} w={800} o={A.p('faster', 0.4) * (1 - A.p('utp', 0.4))}>{typ(v.tighter, tp(A, 'faster', v.tighter))}</Txt>}
       {/* the cut end (b0) */}
@@ -413,61 +438,77 @@ function PairTwist({ A, P, scene }) {
       <Scope P={P} o={scopeO} lanesO={lanesO} headP={tp(A, 'rxhead', 'Receiver')} headO={A.p('rxhead', 0.3)} traces={traces} minus={minus} />
       {A.b >= 2 && A.on('cancels') && !A.on('untwist') && <Burst x={P ? 470 : 880} y={P ? 470 : 360} s={A.since('cancels')} r={22} reduced={A.reduced} />}
       {leftover > 0.001 && <Tag x={P ? 270 : 825} y={P ? 600 : 440} text={v.noiseLeft} c={FAULT} o={leftover * (1 - A.p('utp', 0.4))} />}
-      {/* b4–b6: the big cable end */}
-      {big > 0.001 && (
-        <CableEnd P={P} x={CE.x} y={CE.y} r={CE.r} kind="stp" oAll={big} o={{ foil: foilO, braid: braidO }} hi={{ pairs: bump(A.since('only'), 1.4) }}
-          labels={labels} labelSide={P ? 'below' : 'right'} labelX={P ? 270 : 450} labelY={P ? 426 : undefined} />
+      {/* b4–b6: UTP, then STP beside it */}
+      {uO > 0.001 && (
+        <g>
+          <CableEnd P={P} x={U.x} y={U.y} r={U.r} kind="utp" oAll={uO} hi={{ pairs: bump(A.since('only'), 1.4) }} labelSide="none" />
+          <Txt x={U.x} y={U.y + U.r + 32} s={P ? 19 : 20} w={700} o={uO}>{typ(v.utp, tp(A, 'utp', v.utp))}</Txt>
+        </g>
       )}
+      {stpO > 0.001 && (
+        <CableEnd P={P} x={CE.x} y={CE.y} r={CE.r} kind="stp" oAll={stpO} o={{ foil: foilO, braid: braidO }}
+          labels={labels} labelSide={P ? 'below' : 'right'} labelX={P ? 390 : 540} labelY={P ? 400 : 170} />
+      )}
+      {!P && A.on('ftp') && <Txt x={540} y={264} s={20} w={700} anchor="start" o={A.p('ftp', 0.4)}>{typ(v.ftpName.replace('· ', 'or '), tp(A, 'ftp', v.ftpName))}</Txt>}
       {/* noise bouncing off the shield (b4–b5) */}
       {bounceO > 0.001 && (
         <g opacity={bounceO * big}>
           <Noise x0={src[0]} y0={src[1]} x1={edge[0]} y1={edge[1]} p={Math.min(1, q * 2)} o={1 - Math.max(0, (q - 0.5) * 2)} n={3} phase={t * 3} />
-          {q > 0.5 && <Noise x0={edge[0]} y0={edge[1]} x1={edge[0] - (P ? 10 : 40)} y1={edge[1] - (P ? 90 : 80)} p={(q - 0.5) * 2} o={1 - (q - 0.5) * 2} n={2} spread={14} phase={t * 3} />}
+          {q > 0.5 && <Noise x0={edge[0]} y0={edge[1]} x1={edge[0] + (P ? 40 : 50)} y1={edge[1] + (P ? 10 : -70)} p={(q - 0.5) * 2} o={1 - (q - 0.5) * 2} n={2} spread={14} phase={t * 3} />}
         </g>
       )}
-      <PowerBox x={P ? 80 : 90} y={P ? 170 : 300} o={A.p('xray', 0.4) * big} />
+      <PowerBox x={PB[0]} y={PB[1]} o={A.p('xray', 0.4) * big} />
       {fibO > 0.001 && (P
-        ? <g opacity={fibO}><g transform="translate(296 164) scale(0.8)"><Glyph kind="fiber" c="var(--text-primary)" /></g><Txt x={506} y={171} s={19} w={700} anchor="end">{typ(v.fiberTag.p, tp(A, 'fib', v.fiberTag.p))}</Txt></g>
-        : <g opacity={fibO}><g transform="translate(90 380)"><Glyph kind="fiber" c="var(--text-primary)" /></g><Txt x={90} y={410} s={19} w={700}>{v.fiberTag.d[0]}</Txt><Txt x={90} y={432} s={19} w={700}>{v.fiberTag.d[1]}</Txt></g>)}
+        ? <g opacity={fibO}><g transform="translate(190 548) scale(0.8)"><Glyph kind="fiber" c="var(--text-primary)" /></g><Txt x={214} y={555} s={19} w={700} anchor="start">{typ(v.fiberTag.p, tp(A, 'fib', v.fiberTag.p))}</Txt></g>
+        : <g opacity={fibO}><g transform="translate(560 318) scale(0.9)"><Glyph kind="fiber" c="var(--text-primary)" /></g><Txt x={590} y={325} s={19} w={700} anchor="start">{typ(v.fiberTag.p, tp(A, 'fib', v.fiberTag.p))}</Txt></g>)}
       {/* b5: the amber "≠" tag */}
       {notO > 0.001 && (P
         ? <g opacity={notO}>
           <Txt x={270} y={590} s={19} w={800} fill={WARN}>{typ(v.notTag.p[0], A.on('transfer') ? 1 : A.p('nothing', 0.2))}</Txt>
           {A.on('spanning') && <Txt x={270} y={618} s={19} w={800} fill={WARN}>{A.on('chapter') ? v.notTag.p[1] : typ('≠ Spanning Tree', tp(A, 'spanning', '≠ Spanning Tree'))}</Txt>}
         </g>
-        : <Txt x={300} y={440} s={19} w={800} fill={WARN} o={notO}>{notParts}</Txt>)}
+        : <Txt x={480} y={372} s={19} w={800} fill={WARN} o={notO}>{notParts}</Txt>)}
       {/* b6: the ground wire, the patch panel, the closet */}
       {gnd > 0.001 && (
         <g>
           <line x1={wireFrom[0]} y1={wireFrom[1]} x2={wx} y2={wy} stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={wireBroken ? '7 9' : undefined} />
           {wireBroken && <path d={`M ${mix(wireFrom[0], wireTo[0], 0.5) - 8} ${mix(wireFrom[1], wireTo[1], 0.5) - 8} l 16 16 m 0 -16 l -16 16`} stroke={FAULT} strokeWidth="3.2" strokeLinecap="round" />}
+          {flowK > 0 && [0, 0.33, 0.66].map(d => { const k = (flowK + d) % 1; return <circle key={d} cx={mix(wireFrom[0], wireTo[0], k)} cy={mix(wireFrom[1], wireTo[1], k)} r="4.5" fill={FAULT} opacity={1 - k} /> })}
           <g opacity={A.p('ground', 0.4, 0.4)} data-obj="patch panel">
             <rect x={PN.x - 32} y={PN.y - 11} width="64" height="22" rx="3" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
             {[-20, -7, 6, 19].map(d => <rect key={d} x={PN.x + d - 4} y={PN.y - 4} width="8" height="8" rx="1" fill="none" stroke="var(--text-secondary)" strokeWidth="1.5" />)}
-            <Ground x={P ? PN.x + 46 : PN.x - 46} y={P ? PN.y + 4 : PN.y + 6} />
+            {!P && <line x1={PN.x} y1={PN.y + 11} x2={PN.x} y2={GS[1] - 10} stroke="var(--text-primary)" strokeWidth="2.6" />}
+            {P && <line x1={PN.x - 32} y1={PN.y} x2={GS[0]} y2={GS[1] - 10} stroke="var(--text-primary)" strokeWidth="2.6" />}
+            {bondedHi > 0.001 && <circle cx={GS[0]} cy={GS[1] + 2} r="18" fill={WARN} opacity={0.35 * Math.min(1, bondedHi)} />}
+            <Ground x={GS[0]} y={GS[1]} />
           </g>
         </g>
       )}
-      {A.on('panel') && <Txt x={P ? PN.x : 350} y={P ? 452 : 476} s={19} w={700} anchor={P ? 'middle' : 'start'} o={A.p('panel', 0.3)}>{typ(v.panel, tp(A, 'panel', v.panel))}</Txt>}
+      {drainsO > 0.001 && (
+        <g opacity={drainsO}>
+          <Txt x={P ? 236 : 434} y={P ? 404 : 362} s={19} w={700} anchor={P ? 'end' : 'start'} fill="var(--text-secondary)">{typ('drains noise to ground', tp(A, 'drains', 'drains noise to ground'))}</Txt>
+        </g>
+      )}
+      {A.on('panel') && <Txt x={P ? PN.x : 470} y={P ? 510 : 416} s={19} w={700} anchor={P ? 'middle' : 'start'} o={A.p('panel', 0.3)}>{typ(v.panel, tp(A, 'panel', v.panel))}</Txt>}
       {A.on('closet') && (
         <g opacity={A.p('closet', 0.4)}>
-          <rect x={P ? 392 : 236} y={P ? 398 : 446} width={P ? 112 : 244} height={P ? 66 : 58} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" />
-          <Txt x={P ? 270 : 510} y={P ? 570 : 482} s={19} w={700} anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)">{typ(v.closet, tp(A, 'closet', v.closet))}</Txt>
+          <rect x={P ? 64 : 368} y={P ? 444 : 384} width={P ? 176 : 224} height={P ? 78 : 82} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 5" />
+          <Txt x={P ? 270 : 368} y={P ? 570 : 494} s={19} w={700} anchor={P ? 'middle' : 'start'} fill="var(--text-secondary)">{typ(v.closet, tp(A, 'closet', v.closet))}</Txt>
         </g>
       )}
       {/* noise stuck on the shield, then falling away */}
       {stickO > 0.001 && (
         <g opacity={stickO} fill="none" stroke={FAULT} strokeWidth="2.6" strokeLinecap="round">
-          {[200, 230, 160, 250, 120].map((a, i) => {
-            const rr = CE.r * 0.9 + 6 + 30 * fall
-            const ax = CE.x + rr * Math.cos((a * Math.PI) / 180), ay = CE.y + rr * Math.sin((a * Math.PI) / 180) + 40 * fall
+          {(P ? [300, 330, 270, 0, 240] : [225, 250, 200, 270, 180]).map((a, i) => {
+            const rr = CE.r * 0.95 + 8 + 30 * fall
+            const ax = CE.x + rr * Math.cos((a * Math.PI) / 180), ay = CE.y + rr * Math.sin((a * Math.PI) / 180) - 30 * fall
             return <path key={i} d={`M ${ax - 8} ${ay - 4} l 5 8 l 5 -8 l 5 8`} opacity={A.on('grounded', 0.3 * i) ? 1 : 0} />
           })}
         </g>
       )}
-      {A.on('collect') && <Txt x={P ? 270 : 700} y={P ? 610 : 420} s={19} w={800} fill={FAULT_TEXT} o={A.p('collect', 0.3) * (1 - A.p('blocking', 0.4))}>{typ(v.noGround, tp(A, 'collect', v.noGround))}</Txt>}
-      {okO > 0.001 && <Check x={P ? 400 : CE.x - 96} y={P ? 250 : CE.y - 96} o={okO} />}
-      {A.on('blocking', 0.5) && <Burst x={P ? 400 : CE.x - 96} y={P ? 250 : CE.y - 96} s={A.since('blocking') - 0.5} r={18} reduced={A.reduced} />}
+      {A.on('collect') && <Txt x={P ? 270 : 770} y={P ? 610 : 424} s={19} w={800} fill={FAULT_TEXT} o={A.p('collect', 0.3) * (1 - A.p('blocking', 0.4))}>{typ(v.noGround, tp(A, 'collect', v.noGround))}</Txt>}
+      {okO > 0.001 && <Check x={okAt[0]} y={okAt[1]} o={okO} />}
+      {A.on('blocking', 0.5) && <Burst x={okAt[0]} y={okAt[1]} s={fin(A.since('blocking'), 9) - 0.5} r={18} reduced={A.reduced} />}
     </g>
   )
 }
@@ -537,8 +578,9 @@ function CatLadder({ A, P, scene }) {
       cellOn(A, r.speed),
       r.ghost && sixAGhost ? { t: r.ghost[0], o: A.p(r.ghost[1], 0.3), ghost: 1, c: 'var(--text-secondary)' } : cellOn(A, r.dist, { glow: id !== 'cat7' && id !== 'cat8' ? distGlow : 0, ring: r.ring && r.ring[1] === 't30' ? A.p('t30', 0.4) : 0 }),
     ]
-    const subT = subText(A, r.subs)
-    const tag = r.star && A.on(r.star[1]) ? { t: typ(r.star[0], tp(A, r.star[1], r.star[0])), o: A.p(r.star[1], 0.3) } : r.tag && A.on(r.tag[1]) ? { t: typ(r.tag[0], tp(A, r.tag[1], r.tag[0])), o: A.p(r.tag[1], 0.3), c: WARN } : null
+    const star5e = id === 'cat5e' && r.star && A.on(r.star[1]) ? ' · ' + typ(r.star[0], tp(A, r.star[1], r.star[0])) : ''
+    const subT = subText(A, r.subs) + star5e
+    const tag = r.star && id !== 'cat5e' && A.on(r.star[1]) ? { t: typ(r.star[0], tp(A, r.star[1], r.star[0])), o: A.p(r.star[1], 0.3) } : r.tag && A.on(r.tag[1]) ? { t: typ(r.tag[0], tp(A, r.tag[1], r.tag[0])), o: A.p(r.tag[1], 0.3), c: WARN } : null
     return {
       id, y: yOf(id), o: rowO(r) * (id === 'cat7' ? ins7 : 1), dx: id === 'cat7' ? 120 * (1 - ins7) : 0,
       c: r.secondary ? 'var(--text-secondary)' : undefined, hi: id === 'cat6a' ? hi6a : 0,
@@ -574,9 +616,11 @@ function CatLadder({ A, P, scene }) {
   const swSpeed = fixed ? pay.speedFixed : pay.speed
   const blink = A.on('comes') && !A.reduced ? (Math.floor(fin(A.since('comes'), A.t) * 4) % 2 === 0 ? 1 : 0.25) : A.on('comes') ? 1 : 0
   const ceX = P ? 330 : 780, ceY = P ? 430 : 150
-  const pairX = ceX + 18 * 0.707 * (P ? 1 : 1), pairY = ceY - 18 * 0.707
-  const testerO = A.p('tests', 0.4)
+    const testerO = A.p('designed', 0.4)
+  const testLine = A.p('tests', 0.5)
   const brokenO = A.p('broken', 0.4)
+  const pairPos = i => { const a = ([45, 135, 225, 315][i] * Math.PI) / 180; return [ceX + 18 * Math.cos(a), ceY + 18 * Math.sin(a)] }
+  const fellK = bump(A.since('fellback'), 1.4)
   const jackC = P ? [LP.px, LG.segs.jack.mid] : [(LG.segs.jack.a + LG.segs.jack.b) / 2, 340]
   // ---- phone rows
   const phoneRow = id => {
@@ -614,7 +658,8 @@ function CatLadder({ A, P, scene }) {
             {line2a}{sep}<tspan fill={r.subTone === 'warn' ? WARN : 'var(--text-secondary)'}>{line2b}</tspan>
           </text>
         )}
-        {id === 'cat6' && A.p('fiftyfive', 0.4) > 0.001 && <rect x={32 + tw('250 MHz · 10 Gbps only to ', 19, 0.52) + 1} y={y + 8} width={tw('55 m', 19, 0.52) + 12} height={26} rx="7" fill="none" stroke={WARN} strokeWidth="2.2" opacity={A.p('fiftyfive', 0.4)} />}
+        {id === 'cat6' && A.p('fiftyfive', 0.4) > 0.001 && <line x1={32 + tw('250 MHz · 10 Gbps ', 19, 0.52)} y1={y + 33} x2={32 + tw('250 MHz · 10 Gbps ', 19, 0.52) + (tw('only to 55 m', 19, 0.52) + 6) * A.p('fiftyfive', 0.5, 0, lin)} y2={y + 33} stroke={WARN} strokeWidth="3" strokeLinecap="round" />}
+        {id === 'cat6' && A.on('mix') && <Txt x={506} y={y + 26} s={19} w={800} anchor="end" fill={WARN} o={A.p('mix', 0.4)}>{typ(r.tag[0], tp(A, 'mix', r.tag[0]))}</Txt>}
         {(id === 'cat5e' || id === 'cat6a') && lettersGlow > 0.001 && <rect x={32 + tw(line2a + sep, 19) - 4} y={y + 9} width={tw(id === 'cat5e' ? 'e = enhanced' : 'a = augmented', 19) + 8} height={24} rx="6" fill={WARN} opacity={0.35 * lettersGlow} />}
         {id === 'cat6a' && apT && <g transform={`translate(490 ${y + 18}) scale(0.6)`} opacity={A.p(r.ap[1], 0.4)}><Glyph kind="wifi" c="var(--text-primary)" /></g>}
       </g>
@@ -622,7 +667,7 @@ function CatLadder({ A, P, scene }) {
   }
   // phone note lane (y 600): the latest note
   let pNote = null
-  if (P) v.phoneNotes.forEach(([text, key]) => { if (A.on(key)) pNote = [text, key] })
+  if (P) v.phoneNotes.forEach(([text, key]) => { if (A.on(key)) pNote = key === 'mix' ? null : [text, key] })
   const pNoteO = pNote ? A.p(pNote[1], 0.35) * tableO : 0
   // desktop sub glows (letters) and the 55 m ring
   const subGlow = id => {
@@ -660,7 +705,7 @@ function CatLadder({ A, P, scene }) {
                 )
               })()}
               {order.filter(id => id !== 'cat7').map(id => {
-                const so = 0.55 * (1 - rowO(R[id])) * (1 - 0.8 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
+                const so = 0.55 * (1 - rowO(R[id])) * (1 - A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
                 return so > 0.001 && <rect key={`slot${id}`} x={24} y={yOf(id) - 26} width={492} height={52} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
               })}
               {order.map(phoneRow)}
@@ -668,13 +713,13 @@ function CatLadder({ A, P, scene }) {
             </g>
             : <g>
               {order.filter(id => id !== 'cat7').map(id => {
-                const so = 0.55 * (1 - rowO(R[id])) * (1 - 0.8 * A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
+                const so = 0.55 * (1 - rowO(R[id])) * (1 - A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
                 return so > 0.001 && <rect key={`slot${id}`} x={60} y={yOf(id) - 30} width={840} height={48} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
               })}
               {colO > 0.001 && <rect x={672} y={104} width={124} height={lastY - 104} rx="10" fill={WARN} opacity={0.12 * colO} />}
               <RowTable P={false} x0={60} x1={900} headerY={92} headers={headers} cols={[{ x: 80, s: 24, w: 800 }, { x: 270 }, { x: 450 }, { x: 690 }]} rows={rows} subX={80} outlines={outlines} />
               {lettersGlow > 0.001 && ['cat5e', 'cat6a'].map(subGlow)}
-              {A.p('fiftyfive', 0.4) > 0.001 && <rect x={80 + tw('10 Gbps only to ', 19, 0.52) + 2} y={yOf('cat6') + 6} width={tw('55 m', 19, 0.52) + 12} height={26} rx="7" fill="none" stroke={WARN} strokeWidth="2.2" opacity={A.p('fiftyfive', 0.4)} />}
+              {A.p('fiftyfive', 0.4) > 0.001 && <line x1={80 + tw('10 Gbps ', 19, 0.52)} y1={yOf('cat6') + 31} x2={80 + tw('10 Gbps ', 19, 0.52) + (tw('only to 55 m', 19, 0.52) + 6) * A.p('fiftyfive', 0.5, 0, lin)} y2={yOf('cat6') + 31} stroke={WARN} strokeWidth="3" strokeLinecap="round" />}
               {A.on('eightyfive') && (
                 <g opacity={A.p('eightyfive', 0.4)}>
                   <g transform={`translate(${250} ${yOf('cat6a') + 18}) scale(0.6)`}><Glyph kind="wifi" c="var(--text-primary)" /></g>
@@ -701,11 +746,17 @@ function CatLadder({ A, P, scene }) {
             const c = fixed ? 'var(--text-primary)' : FAULT_TEXT
             if (P) return (
               <g opacity={o}>
+                {fellK > 0.001 && <rect x={LG.lab.sw[0] - 6} y={LG.lab.sw[1] - 20} width={tw(swSpeed, 19) + 12} height={28} rx="8" fill={FAULT} opacity={0.25 * fellK} />}
                 <Txt x={LG.lab.sw[0]} y={LG.lab.sw[1]} s={19} w={800} anchor="start" fill={c}>{swSpeed}</Txt>
                 <Txt x={LG.lab.pc[0]} y={LG.lab.pc[1]} s={19} w={700} anchor="start">{pay.pc}</Txt>
               </g>
             )
-            return <Txt x={(LG.segs.sw.a + LG.segs.sw.b) / 2} y={306} s={20} w={800} fill={c} o={o}>{swSpeed}</Txt>
+            return (
+              <g opacity={o}>
+                {fellK > 0.001 && <rect x={LG.segs.sw.a - 6} y={284} width={LG.segs.sw.b - LG.segs.sw.a + 12} height={30} rx="8" fill={FAULT} opacity={0.25 * fellK} />}
+                <Txt x={(LG.segs.sw.a + LG.segs.sw.b) / 2} y={306} s={20} w={800} fill={c}>{swSpeed}</Txt>
+              </g>
+            )
           })()}
           {/* link light */}
           {blink > 0.001 && (P
@@ -728,10 +779,10 @@ function CatLadder({ A, P, scene }) {
               </g>
             )
           })()}
-          {/* the exam and field pills */}
+          {/* Dana's second question, the exam rule, then the field */}
+          <FiveQs P={P} chip={1} chipO={A.p('howfast', 0.4)} />
           {A.on('examrule') && <Pill x={P ? 160 : 60} y={P ? 190 : 110} anchor="start" s={P ? 19 : 20} c="var(--text-primary)" text={typ(pay.exam, tp(A, 'examrule', pay.exam))} o={A.p('examrule', 0.3)} />}
-          {A.on('real') && <Pill x={P ? 160 : 60} y={P ? 236 : 160} anchor="start" s={P ? 19 : 20} c="var(--text-primary)" o={A.p('real', 0.3)}
-            text={A.on('designed') ? (P ? pay.fieldPhone.slice(0, 6) + typ(pay.fieldPhone.slice(6), tp(A, 'designed', pay.fieldPhone.slice(6))) : pay.field[0] + typ(pay.field[1].slice(6), tp(A, 'designed', pay.field[1].slice(6)))) : pay.field[0]} />}
+          {A.on('real') && <Txt x={ceX} y={P ? 376 : 92} s={20} w={800} o={A.p('real', 0.4)}>{typ(pay.fieldTag, tp(A, 'real', pay.fieldTag))}</Txt>}
           {/* the cable tester at the jack */}
           {testerO > 0.001 && (() => {
             const [tx0, ty0] = P ? [196, 356] : [620, 400]
@@ -739,7 +790,7 @@ function CatLadder({ A, P, scene }) {
             const to = P ? [LP.px + 14, jackC[1]] : [jackC[0], 362]
             return (
               <g opacity={testerO} data-obj="cable tester">
-                <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke="var(--text-primary)" strokeWidth="2.5" />
+                <line x1={from[0]} y1={from[1]} x2={mix(from[0], to[0], testLine)} y2={mix(from[1], to[1], testLine)} stroke="var(--text-primary)" strokeWidth="2.5" />
                 <rect x={tx0} y={ty0} width="68" height="40" rx="7" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
                 <rect x={tx0 + 8} y={ty0 + 8} width="34" height="16" rx="2" fill={tint('var(--text-secondary)', 25)} />
                 <circle cx={tx0 + 54} cy={ty0 + 16} r="4" fill={brokenO > 0.5 && !A.on('comes') ? FAULT : 'var(--text-secondary)'} />
@@ -749,9 +800,14 @@ function CatLadder({ A, P, scene }) {
           {brokenO > 0.001 && (
             <g opacity={brokenO}>
               <CableEnd P={P} x={ceX} y={ceY} r={40} kind="utp" labelSide="none" />
-              <circle cx={pairX} cy={pairY} r="12" fill="none" stroke={FAULT} strokeWidth="2.6" />
-              <XBadge x={P ? 470 : pairX + 26} y={P ? 424 : pairY - 22} s={0.6} />
-              <Txt x={P ? 378 : 728} y={P ? 431 : 157} s={19} w={800} anchor={P ? 'start' : 'end'} fill={FAULT_TEXT}>{pay.tester.pair}</Txt>
+              {[0, 1, 2].map(i => {
+                const ok = i < 2 ? A.p('two', 0.4) : A.p('all', 0.4)
+                const [px, py] = pairPos(i)
+                return ok > 0.001 && <circle key={i} cx={px} cy={py} r="11" fill="none" stroke="var(--text-primary)" strokeWidth="2.4" opacity={ok} />
+              })}
+              <circle cx={pairPos(3)[0]} cy={pairPos(3)[1]} r="11" fill="none" stroke={FAULT} strokeWidth="2.6" />
+              <XBadge x={ceX + 40} y={ceY - 38} s={0.6} />
+              <Txt x={P ? ceX : 728} y={P ? 496 : 157} s={19} w={800} anchor={P ? 'middle' : 'end'} fill={FAULT_TEXT}>{typ(pay.tester.pair, tp(A, 'broken', pay.tester.pair))}</Txt>
               {pay.tester.lines.map(([text, key], i) => A.on(key) && <Txt key={i} x={ceX} y={P ? 520 + 28 * i : 214 + 24 * i} s={19} w={700} o={A.p(key, 0.3)}>{typ(text, tp(A, key, text))}</Txt>)}
             </g>
           )}
@@ -766,7 +822,7 @@ function CatLadder({ A, P, scene }) {
 // ====================================================================================================================
 function RjPlugs({ A, P, scene }) {
   const v = scene.visual
-  const L = P ? { a: [150, 232], b: [390, 232], s: 3.2, lab: 346, pitch: 30 } : { a: [300, 252], b: [660, 252], s: 4.4, lab: 376, pitch: 32 }
+  const L = P ? { a: [140, 280], b: [396, 280], s: 3.6, lab: 404, pitch: 32 } : { a: [300, 252], b: [660, 252], s: 4.4, lab: 376, pitch: 32 }
   const bright = mix(0.45, 1, A.p('plugs', 0.5))
   const slideK = A.p('fits', 2.2, 0, easeInOut)
   const bx = mix(L.b[0], L.a[0], slideK)
@@ -774,7 +830,7 @@ function RjPlugs({ A, P, scene }) {
   const rLabO = 1 - A.p('fits', 0.4)
   const brO = A.p('narrower', 0.5) * (1 - A.p('helpdesk', 0.4))
   const tk = P ? { x: 24, y: 36, w: 492 } : { x: 40, y: 36, w: 380 }
-  const ansP = A.p('culprit', 0.7, 0, lin)
+  const ansP = A.p('culprit', 0.5, 0, lin)
   const xO = A.p('nothing', 0.3) * (1 - A.p('culprit', 0.3))
   const okO = A.p('culprit', 0.4)
   const magK = A.p('culprit', 0.7, 0, backOut)
@@ -869,9 +925,17 @@ function NameDecode({ A, P, scene }) {
   const blockW = i => texts[i].length * cw + (P ? 24 : 40)
   const blockH = P ? 60 : 70
   const nameO = 1 - together
-  const plateO = (1 - apart) * nameO
+  // b0 (panel round 1): a dashed plate skeleton from frame 1; the amendment names take its place on «letters» and slide
+  // off on «nobody»; the solid plate draws on «name» (the "short name")
+  const solidK = A.p('name', 0.5)
+  const plateO = solidK * (1 - apart) * nameO
+  const skelO = (1 - solidK) * 0.55 * (1 - A.p('letters', 0.4) * (1 - A.p('nobody', 0.5, 0.4)))
   const glowRead = A.p('read', 0.4) * (1 - A.p('name', 0.5)) * 0.6 + bump(A.since('read'), 1.2) * 0.4
-  const titleO = A.p('8023', 0.4) * (1 - together)
+  const titleO = (0.35 + 0.65 * A.p('8023', 0.4)) * (1 - together)
+  const amds = v.amendments.split(' · ')
+  const amdPos = P ? [[150, 154], [390, 154], [150, 200], [390, 200]] : [[330, 152], [630, 152], [330, 204], [630, 204]]
+  const amdDrop = A.p('nobody', 0.6, 0, easeInOut)
+  const amdRowO = A.p('nobody', 0.5, 0.3) * (1 - A.p('name', 0.5))
   const blkPulse = bump(A.since('details'), 0.9)
   const labels = v.blocks.map(b => b.label)
   const labelP = P ? ['speed', 'baseband', 'medium'] : labels.map(l => l[0])
@@ -887,7 +951,8 @@ function NameDecode({ A, P, scene }) {
   const rulerO = A.p('reach', 0.4)
   const rulerP = A.p('reach', 0.8, 0, lin)
   const mk = v.markers
-  const markerGlow = k => (k === 'L' ? bump(A.since('10gbaselr'), 1.4) + 0.4 * A.p('10gbaselr', 0.3) * (1 - A.p('10gbaseer', 0.3)) : k === 'E' ? bump(A.since('10gbaseer'), 1.4) + 0.4 * A.p('10gbaseer', 0.3) : 0)
+  const sxGlow = bump(A.since('sxlx'), 1.4) + 0.4 * A.p('sxlx', 0.3)
+  const markerGlow = k => (k === 'L' ? bump(A.since('10gbaselr'), 1.4) + 0.4 * A.p('10gbaselr', 0.3) * (1 - A.p('10gbaseer', 0.3)) + sxGlow : k === 'E' ? bump(A.since('10gbaseer'), 1.4) + 0.4 * A.p('10gbaseer', 0.3) * (1 - A.p('sxlx', 0.3)) : k === 'S' ? sxGlow : 0)
   const rowsO = 1 - together
   // C row, T row
   const tRow = A.on('t') ? typ(v.tRow[0], tp(A, 't', v.tRow[0])) + (A.on('eg1') ? ' ' + typ(v.tRow[1], tp(A, 'eg1', v.tRow[1])) : '') : ''
@@ -905,23 +970,40 @@ function NameDecode({ A, P, scene }) {
             const g = A.p('ieee', 0.4) * (1 - A.p('letters', 0.4))
             return <>
               {g > 0.001 && <rect x={(P ? 270 : 480) - w / 2 - 5} y={(P ? 100 : 96) - s} width={tw('IEEE', s, 0.62) + 10} height={s + 8} rx="6" fill={WARN} opacity={0.4 * g} />}
-              <Txt x={P ? 270 : 480} y={P ? 100 : 96} s={s} w={800}>{typ(v.title, tp(A, '8023', v.title))}</Txt>
+              <Txt x={P ? 270 : 480} y={P ? 100 : 96} s={s} w={800}>{v.title}</Txt>
             </>
           })()}
         </g>
       )}
       {A.on('ieee') && <Txt x={P ? 270 : 480} y={P ? 240 : 244} s={19} w={700} o={A.p('ieee', 0.4) * (1 - A.p('letters', 0.4))}>{typ(v.ieeeTag, tp(A, 'ieee', v.ieeeTag))}</Txt>}
-      {A.on('letters') && v.amendments.split(' · ').map((am, i) => {
-        const k = A.p('letters', 0.6, 0.25 * i, easeInOut)
-        const to = P ? [[130, 285], [270, 285], [410, 285]][i] : [[310, 264], [480, 264], [650, 264]][i]
-        return <Txt key={i} x={mix(P ? 270 : 480, to[0], k)} y={mix(P ? 250 : 230, to[1], k)} s={19} w={700} fill="var(--text-secondary)" o={k * (1 - A.p('nobody', 0.5)) * 0.85} mono>{am}</Txt>
+      {skelO > 0.001 && (
+        <g opacity={skelO}>
+          {glowRead > 0.001 && <rect x={plate[0] - 6} y={plate[1] - 6} width={plate[2] + 12} height={plate[3] + 12} rx="22" fill="none" stroke={WARN} strokeWidth="6" opacity={0.6 * glowRead} />}
+          <rect x={plate[0]} y={plate[1]} width={plate[2]} height={plate[3]} rx="18" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
+        </g>
+      )}
+      {A.on('letters') && amds.map((am, i) => {
+        const o = A.p('letters', 0.35, 0.45 * i) * (1 - A.p('nobody', 0.5))
+        if (o <= 0.001) return null
+        const [x, y] = amdPos[i]
+        return <Txt key={i} x={x} y={y + 50 * amdDrop} s={P ? 28 : 34} w={800} mono o={o}>{typ(am, A.p('letters', 0.35, 0.45 * i, lin))}</Txt>
       })}
+      {amdRowO > 0.001 && (() => {
+        const row = amds.join(' · ')
+        const w = row.length * 19 * MONO
+        const y = P ? 290 : 300
+        return (
+          <g opacity={amdRowO}>
+            <Txt x={P ? 270 : 480} y={y} s={19} w={700} mono fill="var(--text-secondary)">{row}</Txt>
+            <line x1={(P ? 270 : 480) - w / 2} y1={y - 6} x2={(P ? 270 : 480) - w / 2 + w * A.p('nobody', 0.6, 0.4, lin)} y2={y - 6} stroke="var(--text-secondary)" strokeWidth="2" />
+          </g>
+        )
+      })()}
       {/* the plate */}
       {plateO > 0.001 && (
         <g opacity={plateO} data-obj="name plate">
-          {glowRead > 0.001 && <rect x={plate[0] - 8} y={plate[1] - 8} width={plate[2] + 16} height={plate[3] + 16} rx="22" fill={WARN} opacity={0.35 * glowRead} />}
           <rect x={plate[0]} y={plate[1]} width={plate[2]} height={plate[3]} rx="18" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
-          {A.on('name') && apart < 0.001 && <Txt x={pcx} y={base} s={fs} w={800} mono>{typ(full, tp(A, 'name', full))}</Txt>}
+          {A.on('name') && apart < 0.001 && <Txt x={pcx} y={base} s={fs} w={800} mono>{typ(full, tp(A, 'name', full, 0.3))}</Txt>}
         </g>
       )}
       {/* the three blocks */}
@@ -963,9 +1045,9 @@ function NameDecode({ A, P, scene }) {
       {/* rows: T, on fiber, C */}
       {rowsO > 0.001 && (
         <g opacity={rowsO}>
-          {tRow && <Txt x={P ? 40 : 120} y={P ? 280 : 300} s={20} w={800} anchor="start">{tRow}</Txt>}
-          {A.on('fiber') && <Txt x={P ? 40 : 120} y={P ? 330 : 360} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('fiber', 0.4)}>{typ(v.onFiber, tp(A, 'fiber', v.onFiber))}</Txt>}
-          {cRow && <Txt x={P ? 40 : 520} y={P ? 390 : 300} s={20} w={800} anchor="start">{cRow}</Txt>}
+          {tRow && <Txt x={P ? 40 : 120} y={P ? 268 : 300} s={20} w={800} anchor="start">{tRow}</Txt>}
+          {A.on('fiber') && <Txt x={P ? 40 : 120} y={P ? 340 : 360} s={20} w={800} anchor="start" fill="var(--text-secondary)" o={A.p('fiber', 0.4)}>{typ(v.onFiber, tp(A, 'fiber', v.onFiber))}</Txt>}
+          {cRow && <Txt x={P ? 40 : 520} y={P ? 300 : 300} s={20} w={800} anchor="start">{cRow}</Txt>}
         </g>
       )}
       {/* lanes arrows on -SR4 */}
@@ -1030,7 +1112,7 @@ function NameDecode({ A, P, scene }) {
         if (!A.on(r.cue)) return null
         const o = A.p(r.cue, 0.4)
         const meaning = (P ? r.phone : r.text) + (!P && r.add && A.on(r.add[1]) ? ' ' + typ(r.add[0], tp(A, r.add[1], r.add[0])) : '')
-        const mp = tp(A, r.cue, P ? r.phone : r.text, 0.3)
+        const mp = r.meanCue ? tp(A, r.meanCue, P ? r.phone : r.text) : tp(A, r.cue, P ? r.phone : r.text, 0.3)
         const baseLen = (P ? r.phone : r.text).length
         const shown = typ(meaning.slice(0, baseLen), mp) + meaning.slice(baseLen)
         if (P) {
@@ -1042,16 +1124,16 @@ function NameDecode({ A, P, scene }) {
             </g>
           )
         }
-        const y = 220 + 58 * i
+        const y = 212 + 48 * i
         return (
           <g key={r.cue} opacity={o}>
             <Txt x={60} y={y} s={24} w={800} anchor="start" mono>{r.name}</Txt>
-            <Txt x={290} y={y} s={22} w={800} anchor="start" fill="var(--text-secondary)">→</Txt>
-            <Txt x={330} y={y} s={22} w={700} anchor="start">{shown}</Txt>
+            <Txt x={312} y={y} s={22} w={800} anchor="start" fill="var(--text-secondary)">→</Txt>
+            <Txt x={350} y={y} s={22} w={700} anchor="start">{shown}</Txt>
           </g>
         )
       })}
-      {A.on('sixteen') && <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('sixteen', 0.4)} p={tp(A, 'sixteen', `Lab ${v.lab.lab} · ${v.lab.text}`)} sub={v.lab.sub} subP={A.p('clinic', 0.6, 0, lin)} />}
+      {A.on('sixteen') && <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('sixteen', 0.4)} p={tp(A, 'sixteen', `Lab ${v.lab.lab} · ${v.lab.text}`)} sub={v.lab.sub} subP={A.p('clinic', 0.35, 0, lin)} />}
     </g>
   )
 }
@@ -1119,15 +1201,18 @@ function LinkBudget({ A, P, scene }) {
   // ---- b2–b4: the two ports
   const portsIn = A.p('duplex', 0.6, 0.3)
   const D = P
-    ? { sw: [130, 300], pr: [410, 300], cy: 300, ax: [200, 340], ar: [318, 332], arLbl: 356, best: 250, autoneg: 384, noconf: 420, swLbl: [130, 258], prLbl: [410, 258] }
+    ? { sw: [130, 300], pr: [410, 300], cy: 300, ax: [200, 340], ar: [318, 332], arLbl: 362, best: 232, autoneg: 420, noconf: 448, swLbl: [130, 258], prLbl: [410, 258] }
     : { sw: [200, 316], pr: [760, 316], cy: 330, ax: [280, 680], ar: [282, 300], arLbl: 236, best: 172, autoneg: 200, noconf: 430, swLbl: [200, 380], prLbl: [760, 380] }
   const trap = A.p('trap', 0.4)
   const ruleK = A.p('rule', 0.5)
   const fullO = A.p('full', 0.4) * (1 - trap)
   const halfOn = A.on('half')
   const ph = A.reduced ? 0 : Math.floor(Math.max(0, fin(A.since('half'), A.t)) * 1.25) % 2
-  const rightO = fullO * (halfOn ? (ph === 0 ? 1 : 0.15) : 1)
-  const leftO = fullO * (halfOn ? (ph === 1 ? 1 : 0.15) : 1)
+  // after «best» the link has settled on full duplex: both arrows stay on, and the half label steps back
+  const settled = A.p('best', 0.5)
+  const rightO = fullO * (halfOn ? mix(ph === 0 ? 1 : 0.15, 1, settled) : 1)
+  const leftO = fullO * (halfOn ? mix(ph === 1 ? 1 : 0.15, 1, settled) : 1)
+  const halfLblO = mix(1, 0.35, settled)
   const cableP = A.p('plug', 0.6)
   const flash = A.on('plug') && !A.on('plug', 0.6) ? A.p('plug', 0.6, 0, lin) : 0
   // cards
@@ -1154,7 +1239,7 @@ function LinkBudget({ A, P, scene }) {
       {/* the link path and its brackets */}
       {lpO > 0.001 && (
         <g transform={`translate(0 ${-50 * lpOut})`}>
-          <LinkPath P={P} y={220} x1={840} stretch={stretch} oAll={lpO} labels={labels} sub={sub} glow={bump(A.since('whole'), 1.6)} hi={{ c1: togetherHi, c2: togetherHi }} tier1={tier1} tier2={tier2} />
+          <LinkPath P={P} y={220} x1={840} stretch={stretch} oAll={lpO} labels={labels} sub={sub} glow={bump(A.since('whole'), 1.6)} hi={{ c1: togetherHi, c2: togetherHi, wall: bump(A.since('walls'), 1.6) }} tier1={tier1} tier2={tier2} />
           {over && (
             <g opacity={A.p('budget', 0.3) * fixO}>
               <XBadge x={xb[0]} y={xb[1]} s={0.8} />
@@ -1185,18 +1270,19 @@ function LinkBudget({ A, P, scene }) {
           <Printer x={D.pr[0]} y={D.pr[1]} s={P ? 1 : 1.3} />
           <Txt x={D.swLbl[0]} y={D.swLbl[1]} s={19} w={700} fill="var(--text-secondary)">{v.ports.switch}</Txt>
           {A.on('printer') && <Txt x={D.prLbl[0]} y={D.prLbl[1]} s={19} w={700} fill="var(--text-secondary)" o={A.p('printer', 0.4)}>{v.ports.printer}</Txt>}
-          {A.on('hardsets') && <g opacity={A.p('hardsets', 0.4)} transform={`translate(${P ? 130 : 128} ${P ? 342 : 268}) scale(0.8)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
+          {A.on('hardsets') && <g opacity={A.p('hardsets', 0.4) * (1 - A.p('auto4', 0.3)) + A.p('same', 0.4)} transform={`translate(${P ? 130 : 128} ${P ? 342 : 268}) scale(0.8)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
+          {A.on('same') && <g opacity={A.p('same', 0.4)} transform={`translate(${P ? 410 : 832} ${P ? 342 : 268}) scale(0.8)`}><Glyph kind="lock" c="var(--text-primary)" /></g>}
         </g>
       )}
       {/* full / half duplex arrows and labels */}
       <DuplexArrow x1={D.ax[0]} x2={D.ax[1]} y={D.ar[0]} dir={1} o={rightO} />
       <DuplexArrow x1={D.ax[0]} x2={D.ax[1]} y={D.ar[1]} dir={-1} o={leftO} />
-      {fullO > 0.001 && (P
-        ? <Txt x={270} y={D.arLbl} s={19} w={700} o={fullO}>{halfOn ? typ(v.duplex.half, tp(A, 'half', v.duplex.half)) : typ(v.duplex.full, tp(A, 'full', v.duplex.full))}</Txt>
-        : <g opacity={fullO}>
-          <Txt x={480} y={D.arLbl} s={20} w={700}>{typ(v.duplex.full, tp(A, 'full', v.duplex.full))}</Txt>
-          {halfOn && <Txt x={480} y={D.arLbl + 26} s={20} w={700} fill="var(--text-secondary)">{typ(v.duplex.half, tp(A, 'half', v.duplex.half))}</Txt>}
-        </g>)}
+      {fullO > 0.001 && (
+        <g opacity={fullO}>
+          <Txt x={P ? 270 : 480} y={D.arLbl} s={P ? 19 : 20} w={700}>{typ(v.duplex.full, tp(A, 'full', v.duplex.full))}</Txt>
+          {halfOn && <Txt x={P ? 270 : 480} y={D.arLbl + 26} s={P ? 19 : 20} w={700} fill="var(--text-secondary)" o={halfLblO}>{typ(v.duplex.half, tp(A, 'half', v.duplex.half))}</Txt>}
+        </g>
+      )}
       {/* advertisement cards */}
       {cardO > 0.001 && (
         <g>
@@ -1217,8 +1303,9 @@ function LinkBudget({ A, P, scene }) {
       {A.on('nobody') && <Txt x={P ? 270 : 480} y={D.noconf} s={20} w={700} o={A.p('nobody', 0.4) * (1 - trap)}>{typ(v.noConfig, tp(A, 'nobody', v.noConfig))}</Txt>}
       {/* b3: the trap */}
       {A.on('trap') && <Tag x={P ? 270 : 510} y={P ? 250 : 98} text={v.trap.tag} c={WARN} o={A.p('trap', 0.4) * tagsO} />}
-      {A.on('turns') && <Txt x={P ? 270 : 700} y={P ? 356 : 236} s={19} w={700} fill={WARN} o={A.p('turns', 0.4) * tagsO}>{typ(v.trap.turns, tp(A, 'turns', v.trap.turns))}</Txt>}
-      {A.on('collision') && <Txt x={P ? 270 : 700} y={P ? 380 : 262} s={19} w={800} fill={FAULT_TEXT} o={A.p('collision', 0.4) * tagsO}>{typ(v.trap.collision, tp(A, 'collision', v.trap.collision))}</Txt>}
+      {A.on('turns') && <Txt x={P ? 270 : 480} y={P ? 356 : 212} s={19} w={700} fill={WARN} o={A.p('turns', 0.4) * tagsO}>{typ(v.trap.turns, tp(A, 'turns', v.trap.turns))}</Txt>}
+      {A.on('collision') && <Txt x={P ? 270 : 480} y={P ? 380 : 238} s={19} w={800} fill={FAULT_TEXT} o={A.p('collision', 0.4) * tagsO}>{typ(v.trap.collision[0], tp(A, 'collision', v.trap.collision[0])) + (A.on('garble', 2.0) ? typ(v.trap.collision[1], A.p('garble', 0.6, 2.0, lin)) : '')}</Txt>}
+      {A.on('garble') && <Txt x={P ? 270 : 480} y={P ? 404 : 264} s={19} w={600} fill="var(--text-secondary)" o={A.p('garble', 0.4) * tagsO}>{typ(v.trap.garble, tp(A, 'garble', v.trap.garble))}</Txt>}
       {bothO > 0.001 && (
         <g opacity={bothO}>
           {[0, 1].map(i => {
@@ -1228,11 +1315,32 @@ function LinkBudget({ A, P, scene }) {
           {fk > 0.8 && <g stroke={FAULT} strokeWidth="2.6" strokeLinecap="round">{[0, 60, 120, 180, 240, 300].map(a => <line key={a} x1={mid + 8 * Math.cos(a * Math.PI / 180)} y1={D.cy - 15 + 8 * Math.sin(a * Math.PI / 180)} x2={mid + 18 * Math.cos(a * Math.PI / 180)} y2={D.cy - 15 + 18 * Math.sin(a * Math.PI / 180)} />)}</g>}
         </g>
       )}
-      {errN > 0 && <Txt x={P ? 270 : 480} y={P ? 420 : 384} s={20} w={800} fill={FAULT_TEXT} o={A.p('errors', 0.4) * tagsO}>{`errors: ${errN}`}</Txt>}
-      {A.on('mismatch') && <Txt x={P ? 270 : 480} y={P ? 460 : 430} s={24} w={900} fill={FAULT_TEXT} o={A.p('mismatch', 0.4) * tagsO}>{typ(v.trap.mismatch, tp(A, 'mismatch', v.trap.mismatch))}</Txt>}
-      {/* b4: the rule and the lab */}
-      {A.on('rule') && <Pill x={P ? 270 : 480} y={P ? 210 : 236} s={P ? 20 : 22} c="var(--text-primary)" o={A.p('rule', 0.4)} text={A.on('same') ? v.rule[0] + typ(v.rule[1].slice(v.rule[0].length), tp(A, 'same', v.rule[1].slice(v.rule[0].length))) : typ(v.rule[0], tp(A, 'rule', v.rule[0]))} />}
-      {A.on('sixteen') && <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('sixteen', 0.4)} p={tp(A, 'sixteen', `Lab ${v.lab.lab} · ${v.lab.text}`)} sub={v.lab.sub} subP={tp(A, 'hand', v.lab.sub)} />}
+      {errN > 0 && <Txt x={P ? 270 : 480} y={P ? 432 : 384} s={20} w={800} fill={FAULT_TEXT} o={A.p('errors', 0.4) * tagsO}>{`errors: ${errN}`}</Txt>}
+      {A.on('mismatch') && <Txt x={P ? 270 : 480} y={P ? 468 : 430} s={24} w={900} fill={FAULT_TEXT} o={A.p('mismatch', 0.4) * tagsO}>{typ(v.trap.mismatch, tp(A, 'mismatch', v.trap.mismatch))}</Txt>}
+      {/* b4: the fix on both ends, the rule and the lab */}
+      {A.on('auto4') && (() => {
+        const o = A.p('auto4', 0.4)
+        const txt = A.on('same') ? v.fixCards.same : v.fixCards.auto
+        const tk = A.on('same') ? tp(A, 'same', txt) : tp(A, 'auto4', txt)
+        const w = tw(v.fixCards.same, 19, 0.52) + 32
+        const glow = bump(A.since('same'), 1.2)
+        return (
+          <g>
+            <Card x={P ? 24 : 50} y={P ? 100 : 60} w={w} o={o} glow={glow} lines={[{ t: typ(txt, tk), w: 800 }]} />
+            <Card x={P ? 516 : 910} y={P ? 148 : 60} w={w} anchor="end" o={o} glow={glow} lines={[{ t: typ(txt, tk), w: 800 }]} />
+            {!P && A.on('same') && <Txt x={480} y={98} s={26} w={900} o={A.p('same', 0.4)}>=</Txt>}
+          </g>
+        )
+      })()}
+      {A.on('rule') && <Pill x={P ? 270 : 480} y={P ? 404 : 236} s={P ? 20 : 22} c="var(--text-primary)" o={A.p('rule', 0.4)} text={A.on('same') ? v.rule[0] + typ(v.rule[1].slice(v.rule[0].length), tp(A, 'same', v.rule[1].slice(v.rule[0].length))) : typ(v.rule[0], tp(A, 'rule', v.rule[0]))} />}
+      {A.on('sixteen') && (() => {
+        let sub = '', subP = 1
+        if (P) v.labSubPhone.forEach(([text, key]) => { if (A.on(key)) { sub = text; subP = tp(A, key, text) } })
+        else {
+          v.labSub.forEach(([text, key]) => { if (A.on(key)) sub += typ(text, tp(A, key, text)) })
+        }
+        return <LabStrip P={P} y={P ? 570 : 456} lab={v.lab.lab} text={v.lab.text} o={A.p('sixteen', 0.4)} p={tp(A, 'sixteen', `Lab ${v.lab.lab} · ${v.lab.text}`)} sub={sub || ' '} subP={subP} />
+      })()}
     </g>
   )
 }

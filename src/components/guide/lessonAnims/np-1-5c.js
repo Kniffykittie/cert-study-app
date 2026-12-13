@@ -137,7 +137,7 @@ function opticsGeo(P) {
   const G = switchFaceGeo(P)
   return P ? {
     G, cage: G.sfp[2],
-    tagX: 340, tagY: [240, 268, 296], lab: 570, laser: [370, 92], run: [97, 86], cordY: 520,
+    tagX: 340, tagY: [240, 268, 296], lab: 570, laser: [370, 92], run: [340, 198], cordY: 520,
     // b2–b3 table (two columns)
     tabs: [[32, 250], [278, 506]], tabY: 244, rowsL: [288, 324, 360], rowsR: [288, 342], pHead: [270, 206],
     makers: [[200, 'Maker A', 176, 'end'], [340, 'Maker B', 364, 'start']], makerY: 482, mcage: 424,
@@ -146,21 +146,21 @@ function opticsGeo(P) {
     // b4
     eth: [200, 272], fc: [340, 272], ethTag: [200, 362], fcTag: [340, 392], seat: G.sfp[1], fcTagSeat: [331, 292],
     x: [372, 220], mag: [246, 284],
-    san: [150, 492], fcsw: [360, 492], sanLbl: [150, 548], fcLbl: [360, 548], cap: [[270, 592], [270, 618]],
+    san: [150, 492], fcsw: [360, 492], sanLbl: [150, 548], fcLbl: [360, 548], cap: [[270, 592], [270, 618]], fcKind: [360, 440],
     // b5
     face: [[110, 300], [430, 300]], box: [34, 380, 472, 230], lines: [418, 458, 498, 538], lx: 54, chk: 486, coded: [270, 584],
     // b6–b7
     top: 40, sale: [270, 500], saleW: 260, mm: [270, 552], slip: [24, 452, 492, 114], slipX: 40, slipLines: [480, 512, 544], pill: [270, 612], ls: 19,
   } : {
     G, cage: G.sfp[1],
-    tagX: 580, tagY: [236, 272, 308], lab: 456, laser: [568, 100], run: [282, 100], cordY: 470,
+    tagX: 580, tagY: [236, 272, 308], lab: 456, laser: [568, 100], run: [496, 214], cordY: 470,
     tabs: [[124, 308, 418], [124, 428, 498]], headY: 290, rows: [334, 370, 406, 452, 488], ffX: 214, spX: 330,
     makers: [[G.sfp[2], 'Maker A', G.sfp[2].cx - 30, 'end'], [G.sfp[3], 'Maker B', G.sfp[3].cx + 30, 'start']], makerY: 232,
     sfps: [580, 650, 720], sfpY: 284, sfpLbl: 362, jack: [794, 300], s: 0.8,
     qsfp: [800, 280], lanesTag: [842, 286, 'start'], ends: [630, 710, 790, 870], endY: 438, endS: 0.45, srvY: 488,
     eth: [300, 300], fc: [420, 300], ethTag: [300, 402], fcTag: [420, 432], seat: G.sfp[0], fcTagSeat: [487, 298],
     x: [530, 224], mag: [392, 286],
-    san: [650, 296], fcsw: [826, 296], sanLbl: [650, 352], fcLbl: null, cap: [[738, 394], [738, 422]], group: [584, 244, 316, 196],
+    san: [680, 296], fcsw: [830, 296], sanLbl: [680, 352], fcLbl: null, cap: [[738, 390], [738, 452]], group: [584, 244, 316, 228], fcKind: [738, 420],
     face: [[170, 330], [790, 330]], box: [300, 260, 380, 180], lines: [300, 340, 380, 420], lx: 322, chk: 656, coded: [490, 474],
     top: undefined, sale: [480, 420], saleW: 290, mm: [480, 476], slip: [220, 372, 520, 126], slipX: 244, slipLines: [402, 434, 466], pill: [480, 340], ls: 20,
   }
@@ -183,8 +183,10 @@ function OpticSlots({ A, P, scene }) {
   const mapO = A.p('annex', 0.6)
 
   // ---------- b0–b1: the optic in the highlighted cage ----------
-  const k1 = b === 0 ? A.p('transceiver', 0.6) : b === 1 ? 1 - A.p('longreach', 0.45) : 0
-  const k2 = b === 1 ? A.p('longreach', 0.5, 0.5) : b === 2 ? 1 - A.p('ff0', 0.5) : 0
+  // b1: the SR module slides out, then the LR one slides in ("today … tomorrow"); on "hot-swappable" the LR module is
+  // pulled and pushed back in while the copper port lights keep blinking
+  const k1 = b === 0 ? A.p('transceiver', 0.6) : b === 1 ? 1 - A.p('longreach', 0.7) : 0
+  const k2 = (b === 1 ? A.p('longreach', 0.7, 0.75) * (1 - 0.85 * bump(A.since('hotswappable') - 0.2, 1.4)) : b === 2 ? 1 - A.p('ff0', 0.5) : 0)
   const seat1 = opticSeat(cage, 'sfp', k1), seat2 = opticSeat(cage, 'sfp', k2)
   const seated = Math.max(k1, k2) > 0.98
   const slotHi = b === 0 ? A.p('slot', 0.4) * (1 - A.p('transceiver', 0.4, 0.6)) : 0
@@ -206,8 +208,13 @@ function OpticSlots({ A, P, scene }) {
   const tagT = typ(V.tag[0][0], A.p('transceiver', 0.5, 0.2))
   const tagO = A.p('transceiver', 0.4, 0.2) * (1 - A.p('shortreach', 0.3))
   const tagO2 = A.p('optic', 0.4)
-  const srO = span(A, 'shortreach', 'longreach', 0.4, 0.3)
-  const lrO = A.p('longreach', 0.4, 0.5) * s01
+  const srO = A.p('shortreach', 0.4) * (1 - A.p('longreach', 0.5, 0.3))
+  const lrO = A.p('longreach', 0.4, 0.8) * s01
+  // each tag rides with its module, so the swap reads as two modules, not one relabelled
+  const seatY = opticSeat(cage, 'sfp', 1).y
+  const srDy = b === 1 ? seat1.y - seatY : 0
+  // (the LR tag rides only while the module first slides in, not during the hot-swap pull)
+  const lrDy = b === 1 ? opticSeat(cage, 'sfp', A.p('longreach', 0.7, 0.75)).y - seatY : 0
   const distO = A.p('distance', 0.4) * s01
   const hotO = A.p('hotswappable', 0.4) * s01
   const runO = A.p('running', 0.4) * s01
@@ -236,6 +243,8 @@ function OpticSlots({ A, P, scene }) {
 
   // table rows (skip the family-level "QSFP" row: the family tab carries it)
   const rowsD = V.table.rows.filter(r => r.speed)
+  // "the plain name is one gig" lights the SFP row; "the plus or the twenty-eight" lights SFP+ and SFP28
+  const sfpRowHi = i => (b === 2 ? (i === 0 ? pulse(A, 'plain', 1.8) : pulse(A, 'plus', 2.2)) : 0)
   const famTab = (i, x0, y0, x1, y1, text, cue) => {
     const o = A.p('families', 0.45, i * 0.25)
     if (o <= 0.001) return null
@@ -257,7 +266,7 @@ function OpticSlots({ A, P, scene }) {
 
   // ---------- b6–b7: the annex map, the sale box → order slip ----------
   const morph = A.p('10gbaselr', 0.6)
-  const linkState = A.on('brand', 0.3) ? 'ok' : A.on('reliably') ? 'down' : 'q'
+  const linkState = A.on('instead', 0.2) ? 'ok' : A.on('reliably') ? 'down' : 'q'
   const linkO = A.p('come', 0.4)
   const opticsOn = A.p('10gbaselr', 0.5)
   const lcK = A.p('lc', 0.4)
@@ -299,8 +308,8 @@ function OpticSlots({ A, P, scene }) {
           <Txt x={L.tagX} y={L.tagY[1]} s={19} w={700} anchor="end" o={tagO * tagO2} fill="var(--text-secondary)">{typ(V.tag[1][0].replace(/^ /, ''), A.p('optic', 0.6))}</Txt>
         </>
         : <Txt x={L.tagX} y={L.tagY[0]} s={20} w={800} anchor="start" o={tagO}>{tagT + typ(V.tag[1][0], A.p('optic', 0.6))}</Txt>}
-      <Txt x={L.tagX} y={L.tagY[0]} s={fsT} w={800} anchor={P ? 'end' : 'start'} o={srO}>{V.sr}</Txt>
-      <Txt x={L.tagX} y={L.tagY[0]} s={fsT} w={800} anchor={P ? 'end' : 'start'} o={lrO}>{V.lr}</Txt>
+      <Txt x={L.tagX} y={L.tagY[0] + srDy} s={fsT} w={800} anchor={P ? 'end' : 'start'} o={srO}>{V.sr}</Txt>
+      <Txt x={L.tagX} y={L.tagY[0] + lrDy} s={fsT} w={800} anchor={P ? 'end' : 'start'} o={lrO}>{V.lr}</Txt>
       {P
         ? <Txt x={L.tagX} y={L.tagY[1]} s={19} w={700} anchor="end" o={distO}>{`↔ ${V.everyDistance}`}</Txt>
         : <g opacity={distO}><RulerIcon x={L.tagX} y={L.tagY[1] - 6} /><Txt x={L.tagX + 44} y={L.tagY[1]} s={19} w={700} anchor="start">{V.everyDistance}</Txt></g>}
@@ -338,7 +347,7 @@ function OpticSlots({ A, P, scene }) {
             <Txt x={L.pHead[0]} y={L.pHead[1]} s={19} w={800} fill="var(--text-secondary)">{typ(`${V.table.headers[0]} · ${V.table.headers[1]}`, A.p('form', 0.7))}</Txt>
             {famTab(0, L.tabs[0][0], L.tabY - 24, L.tabs[0][1], L.tabY + 10, V.table.families[0][0], 'sfp')}
             {famTab(1, L.tabs[1][0], L.tabY - 24, L.tabs[1][1], L.tabY + 10, V.table.families[1][0], 'qsfp')}
-            <RowTable P x0={32} x1={250} rows={rowsD.slice(0, 3).map((r, i) => ({ y: L.rowsL[i], o: A.p(r.cue, 0.4), cells: [r.ff, r.speed] }))} pcols={[{ x: 40, line: 0, s: 19, w: 700 }, { x: 40, line: 0, s: 19, w: 700 }]} />
+            <RowTable P x0={32} x1={250} rows={rowsD.slice(0, 3).map((r, i) => ({ y: L.rowsL[i], o: A.p(r.cue, 0.4), hi: sfpRowHi(i), cells: [r.ff, r.speed] }))} pcols={[{ x: 40, line: 0, s: 19, w: 700 }, { x: 40, line: 0, s: 19, w: 700 }]} />
             <RowTable P x0={278} x1={506} lineGap={22} rows={rowsD.slice(3).map((r, i) => ({ y: L.rowsR[i], o: A.p(r.cue, 0.4), hi: r.cue === 'qsfp28' ? pulse(A, 'hundred', 1.0) : r.cue === 'qplus' ? pulse(A, 'fortygig', 1.2) : 0, cells: [r.ff, r.speed.replace(/ \(.*\)$/, '')], psub: r.phone[1] }))} pcols={[{ x: 286, line: 0, s: 19, w: 700 }, { x: 286, line: 0, s: 19, w: 700 }, { x: 286, line: 1 }]} />
           </>
           : <>
@@ -347,7 +356,7 @@ function OpticSlots({ A, P, scene }) {
             <RowTable x0={206} x1={548} headerY={L.headY}
               headers={[{ text: V.table.headers[0], x: L.ffX, p: A.p('form', 0.6) }, { text: V.table.headers[1], x: L.spX + 36, p: A.p('form', 0.6, 0.3) }]}
               cols={[{ x: L.ffX }, { x: L.spX + 36 }]}
-              rows={rowsD.map((r, i) => ({ y: L.rows[i], o: A.p(r.cue, 0.4), hi: r.cue === 'qplus' ? pulse(A, 'fortygig', 1.2) : 0, cells: [r.ff, { t: r.speed, glow: r.cue === 'qsfp28' ? pulse(A, 'hundred', 1.0) : 0 }] }))} />
+              rows={rowsD.map((r, i) => ({ y: L.rows[i], o: A.p(r.cue, 0.4), hi: r.cue === 'qplus' ? pulse(A, 'fortygig', 1.2) : i < 3 ? sfpRowHi(i) : 0, cells: [r.ff, { t: r.speed, glow: r.cue === 'qsfp28' ? pulse(A, 'hundred', 1.0) : 0 }] }))} />
           </>}
       </g>
 
@@ -361,7 +370,7 @@ function OpticSlots({ A, P, scene }) {
           const y = L.sfpY + 10 * (1 - pop(A, cue))
           return (
             <g key={cue} opacity={o}>
-              <Optic x={L.sfps[i]} y={y} s={L.s} rot={rot} hi={sameHi} dim={P ? 0 : sfpDim} />
+              <Optic x={L.sfps[i]} y={y} s={L.s} rot={rot} hi={Math.max(sameHi, sfpRowHi(i))} dim={P ? 0 : sfpDim} />
               <Txt x={L.sfps[i]} y={L.sfpLbl} s={19} w={800} o={1 - 0.55 * sfpDim}>{name}</Txt>
             </g>
           )
@@ -417,6 +426,7 @@ function OpticSlots({ A, P, scene }) {
           <line x1={L.san[0] + 42} y1={L.san[1]} x2={L.fcsw[0] - 54} y2={L.fcsw[1]} stroke="var(--text-secondary)" strokeWidth="3" opacity={A.p('fibre', 0.5, 0.2)} />
           <Appl x={L.san[0]} y={L.san[1]} kind="disks" o={A.p('sans', 0.45)} glow={pulse(A, 'sans')} />
           <Txt x={L.sanLbl[0]} y={L.sanLbl[1]} s={19} w={800} o={A.p('sans', 0.45)}>{V.san}</Txt>
+          <Tag x={L.fcKind[0]} y={L.fcKind[1]} text={V.fcKind} o={A.p('fckind', 0.4)} c="var(--warning)" glow={pulse(A, 'fckind', 1.2) * 0.6} />
           <g opacity={A.p('fibre', 0.45)}>
             <rect x={L.fcsw[0] - 50} y={L.fcsw[1] - 17} width="100" height="34" rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
             {[0, 1, 2, 3].map(i => <rect key={i} x={L.fcsw[0] - 38 + i * 20} y={L.fcsw[1] - 6} width="14" height="12" rx="2" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="1.6" />)}
@@ -463,12 +473,12 @@ function OpticSlots({ A, P, scene }) {
         <g>
           <AnnexMap P={P} t={t} reduced={R} scale={V.annexScale} top={L.top} oAll={mapO}
             o={{ conduit: 1, fiber: 1, ruler: 1, optics: opticsOn }}
-            lbl={{ ruler: 1, cable: 1, clinicPanel: 1, annexPanel: lcK, clinicCage: A.p('slots', 0.4), annexCage: A.p('slots', 0.4), clinicOptic: opticsOn, annexOptic: opticsOn }}
+            lbl={{ ruler: 1, cable: 1, clinicPanel: 1, annexPanel: lcK, clinicCage: A.p('slots', 0.4) * (1 - opticsOn), annexCage: A.p('slots', 0.4) * (1 - opticsOn), clinicOptic: opticsOn, annexOptic: opticsOn }}
             names={{ cable: V.cable, clinicOptic: P ? V.annex.optic.p : V.annex.optic.d, annexOptic: P ? V.annex.optic.p : V.annex.optic.d, clinicCage: V.cage, annexCage: V.cage, annexPanel: P ? V.annex.panel.p : V.annex.panel.d, clinicPanel: V.annex.panel.d }}
             hi={{ sw: pulse(A, 'slots', 1.0), asw: pulse(A, 'slots', 1.0), cable: pulse(A, 'singlemode', 1.2), clinicCage: pulse(A, 'slots', 1.0), annexCage: pulse(A, 'slots', 1.0), clinicOptic: pulse(A, 'letters', 1.0), annexOptic: pulse(A, 'letters', 1.0), panel: pulse(A, 'lc', 1.0), apanel: pulse(A, 'lc', 1.0) }}
             link={{ o: linkO, state: linkState }} />
           {lcK > 0.001 && [pts.sw, pts.asw].map((p, i) => <Plug key={i} kind="lc" n={2} x={p[0] + 12} y={p[1] + 19} s={0.55} o={lcK} />)}
-          <Burst x={pts.link[0]} y={pts.link[1]} s={A.since('brand') - 0.3} r={20} reduced={R} />
+          <Burst x={pts.link[0]} y={pts.link[1]} s={A.since('instead') - 0.2} r={20} reduced={R} />
         </g>
       )}
       {/* the sale box → the order slip */}
@@ -491,7 +501,7 @@ function OpticSlots({ A, P, scene }) {
       )}
       {/* "read the letters": the glowing letters fly into the shortcut pill */}
       {flyK > 0.001 && flyK < 0.999 && <Mono x={mix(lrX, L.pill[0] - 10, flyK)} y={mix(lrY, L.pill[1] + 7, flyK)} s={L.ls} w={900} o={1 - flyK * 0.6}>LR</Mono>}
-      <Tag x={L.pill[0]} y={L.pill[1]} text={typ(V.shortcut, A.p('fastest', 0.8, 0.5))} o={A.p('fastest', 0.4, 0.5) * mapO} s={P ? 19 : 20} c="var(--purple-text)" glow={pulse(A, 'fastest', 1.4) * 0.5} />
+      <Tag x={L.pill[0]} y={L.pill[1]} text={typ(V.shortcut, A.p('fastest', 0.8, 0.5))} o={A.p('fastest', 0.4, 0.5) * mapO * (1 - A.p('#8', 0.3))} s={P ? 19 : 20} c="var(--purple-text)" glow={pulse(A, 'fastest', 1.4) * 0.5} />
     </g>
   )
 }
@@ -536,7 +546,25 @@ function MiniTrace({ x, y, w, h, p = 1, ok = 0, o = 1 }) {
   )
 }
 
-function RackBody({ h, bright = 0, storeK = 0, storeO = 1, cageHi = 0, srvLit = 0, srvHi = 0, slotO = 1 }) {
+// a lightning bolt (power)
+function Bolt() {
+  return <path d="M 4 -16 L -8 2 L 0 2 L -4 16 L 9 -3 L 1 -3 Z" fill="var(--warning)" stroke="var(--text-primary)" strokeWidth="1.8" strokeLinejoin="round" />
+}
+// a stopwatch whose hand has swept k of a turn
+function Stopwatch({ x, y, k = 0, o = 1 }) {
+  if (o <= 0.001) return null
+  const a = -Math.PI / 2 + 2 * Math.PI * k
+  return (
+    <g opacity={o} data-obj="stopwatch">
+      <rect x={x - 4} y={y - 24} width="8" height="6" rx="2" fill="var(--text-primary)" />
+      <circle cx={x} cy={y} r="16" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.4" />
+      {k > 0.005 && <path d={`M ${x} ${y} L ${x} ${y - 13} A 13 13 0 ${k > 0.5 ? 1 : 0} 1 ${x + 13 * Math.cos(a)} ${y + 13 * Math.sin(a)} Z`} fill="var(--warning)" opacity="0.5" />}
+      <line x1={x} y1={y} x2={x + 12 * Math.cos(a)} y2={y + 12 * Math.sin(a)} stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />
+    </g>
+  )
+}
+
+function RackBody({ h, bright = 0, storeK = 0, storeO = 1, cageHi = 0, slotO = 1 }) {
   const { x0, x1, top, inner } = RACK
   const [ix0, ix1] = inner
   const box = (y0, hh, k) => <rect key={k} x={ix0} y={y0} width={ix1 - ix0} height={hh} rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.2" />
@@ -569,11 +597,10 @@ function RackBody({ h, bright = 0, storeK = 0, storeO = 1, cageHi = 0, srvLit = 
       {/* four servers lower in the rack (left cages for the breakout) */}
       {RACK.servers.map((y, i) => (
         <g key={i} data-obj="server">
-          {srvHi > 0.001 && <rect x={ix0 - 5} y={y - 21} width={ix1 - ix0 + 10} height="42" rx="7" fill="var(--warning)" opacity={0.25 * srvHi} />}
           {box(y - 16, 32, `s${i}`)}
           {cage(106, y - 9, 34, 18, `sc${i}`)}
           <line x1={156} y1={y} x2={250} y2={y} stroke="var(--text-secondary)" strokeWidth="1.5" />
-          <circle cx={284} cy={y} r="4" fill={srvLit > 0.5 ? 'var(--success)' : 'var(--border)'} />
+          <circle cx={284} cy={y} r="4" fill="var(--success)" opacity="0.6" />
         </g>
       ))}
     </g>
@@ -627,14 +654,23 @@ function DacRack({ A, P, scene }) {
   const speedT = A.on('hundred') ? typ(V.speeds[1][0], A.p('hundred', 0.9)) : V.speeds[0][0]
   const lookO = A.p('lookalike', 0.4) * (1 - A.p('passive', 0.4))
 
-  // ---------- b4: passive DAC, the grid, the AOC ----------
+  // ---------- b4: passive DAC, then a picture comparing it with b0's "two optics + fiber" ----------
   const b4O = A.p('passive', 0.4) * (1 - A.p('size', 0.4))
+  const passO = A.p('passive', 0.4) * (1 - A.p('cheapest', 0.4))
+  const brkO4 = A.p('five', 0.4) * (1 - A.p('cheapest', 0.4)) + A.p('long', 0.4) * (b === 4 ? 1 : 0)
   const longK = A.p('long', 0.8)
+  const cmpO = A.p('cheapest', 0.45) * (1 - A.p('long', 0.45))
   const fibO = A.p('fiber', 0.45)
   const aocO = A.p('aoc', 0.45)
   const endsHi = pulse(A, 'ends', 1.2)
+  // "its length is fixed": the server end pulls toward a server one rack unit lower and stops short (red ✕);
+  // "replace the whole cable": the whole DAC lifts out and a new one drops in
+  const stretchK = b === 4 ? A.p('fixed', 0.7) * (1 - A.p('whole', 0.3)) : 0
+  const liftK = b === 4 ? A.p('whole', 0.6) : 0
+  const dropK = b === 4 ? A.p('whole', 0.6, 0.6) : 1
+  const swapped = b === 4 && A.on('whole', 0.6)
 
-  // ---------- b5: sizes, breakout, annex strip ----------
+  // ---------- b5: sizes, the breakout (drawn to the right of the rack), the annex strip ----------
   const sizeO = A.p('size', 0.45)
   const dac2O = A.p('sfp28', 0.45)
   const brkO = A.p('breakout', 0.45)
@@ -648,50 +684,62 @@ function DacRack({ A, P, scene }) {
     built: [270, 530], nolas: [270, 530], twLbl: [380, 294], cxLbl: [380, 474], trace: [260, 494, 240, 60], speeds: [270, 600, 'middle'],
     badge2: [446, 144], badge1: [446, 324], look: [270, 600],
     passive: [[300, 104], [300, 130]], brk: [300, 210, 390, 474], tooLong: [420, 246], aoc: [[300, 330], [470, 330]], aocS: 0.45,
-    grid: [[40, 490], [40, 526], [40, 562], [290, 490], [290, 526], [290, 562]], aocLbl: [270, 616],
-    size: [304, 140], dac2: [[440, 222], [440, 302]], dac2Lbl: [440, 352], port: [104, 44],
+    cmp: { xd: 150, xo: 390, head: 420, lbl: 464, rows: [512, 562, 612], dacEnds: [110, 190], s: 0.4 }, aocLbl: [270, 616],
+    size: [304, 140], dac2: [[440, 222], [440, 302]], dac2Lbl: [440, 352],
+    brk5: { sw: [40, 450, 48, 60], q: [130, 480], qs: 0.7, port: [130, 532], ends: [330, [420, 460, 500, 540]], es: 0.45, srv: 390, g: 424 },
     strip: { b: [40, 330], y: 616, x: [70, 300], lbl: [185, 600], stub: [632, 70, 120], x$: 126, few: [140, 638] },
   } : {
     tags: [336, 106, 216], meter: [330, 342, 157], store: [336, 252], opt: [[540, 206], [540, 248]], cord: [660, 228], $x: 594, over: [580, 330],
     built: [560, 238], nolas: [500, 166], twLbl: [476, 196], cxLbl: [476, 396], trace: [640, 300, 260, 70], speeds: [912, 492, 'end'],
     badge2: [634, 130], badge1: [634, 330], look: [560, 291],
-    passive: [[346, 282]], brk: [350, 330, 470, 590], tooLong: [560, 364], aoc: [[370, 412], [590, 412]], aocS: 0.5,
-    grid: [120, 164, 208, 252, 296, 340].map(y => [640, y]), aocLbl: [480, 462],
-    size: [380, 160], dac2: [[560, 100], [560, 210]], dac2Lbl: [640, 160], port: [128, 48],
+    passive: [[380, 100]], brk: [400, 166, 520, 640], tooLong: [590, 200], aoc: [[440, 330], [640, 330]], aocS: 0.5,
+    cmp: { xd: 500, xo: 760, head: 250, lbl: 300, rows: [352, 408, 462], dacEnds: [450, 550], s: 0.45 }, aocLbl: [540, 384],
+    size: [380, 160], dac2: [[560, 100], [560, 210]], dac2Lbl: [640, 160],
+    brk5: { sw: [372, 300, 54, 70], q: [476, 335], qs: 0.8, port: [476, 394], ends: [686, [275, 315, 355, 395]], es: 0.5, srv: 746, g: 782 },
     strip: { b: [655, 905], y: 470, x: [675, 885], lbl: [780, 456], stub: [486, 675, 710], x$: 716, few: [730, 492] },
   }
-  const grid = P ? V.gridPhone : V.grid
 
-  // the breakout (local rack coordinates; ends hang 22 units left until they plug in)
-  const qEnd = { x: 128 - 22 * (1 - qK), y: RACK.sw, rot: 90, s: 0.5, kind: 'qsfp' }
-  const sEnds = RACK.servers.map(y => ({ x: 124 - 22 * (1 - sK), y, rot: 90, s: 0.45 }))
-  const qF = [qEnd.x - 32, qEnd.y, -1]
-  const sF = sEnds.map(e => [e.x - 27, e.y, -1])
+  // the rack DAC's ends in b4 (stretch toward the next server, lift out, drop in new)
+  const liftDx = 70 * liftK, liftDy = -30 * liftK
+  const dacEnds = swapped
+    ? ends.map(e => [e[0], e[1] - 60 * (1 - dropK)])
+    : [[ends[0][0] + liftDx, ends[0][1] + liftDy], [ends[1][0] + liftDx, ends[1][1] + liftDy + 36 * stretchK]]
+  const dacAlpha = swapped ? dropK : 1 - liftK
 
   return (
     <g data-obj="dac scene">
       {/* the rack (shapes; phone shrinks it from "twinax") */}
       <g transform={rackT}>
-        <RackBody h={rackH} bright={pulse(A, 'rack', 1.1)} storeK={storeK} cageHi={pulse(A, 'slots', 1.1) + 0.6 * pulse(A, 'plugs', 1.0)} srvLit={srvLit} srvHi={pulse(A, 'srv5', 1.0)} />
+        <RackBody h={rackH} bright={pulse(A, 'rack', 1.1)} storeK={storeK} cageHi={pulse(A, 'slots', 1.1) + 0.6 * pulse(A, 'plugs', 1.0)} />
+        {/* b4 "length is fixed": the cage one rack unit lower that the DAC can't reach */}
+        {b === 4 && stretchK > 0.001 && <rect x={262} y={RACK.servers[0] - 10} width="34" height="20" rx="3" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="5 4" opacity={stretchK} />}
         {/* the DAC: two module ends, the cable loops out to the right */}
         {dacO > 0.001 && (
-          <g opacity={dacO}>
-            <FanCable a={[...front(ends[0]), 1]} ends={[[...front(ends[1]), 1]]} horiz sag={50} p={A.p('dac', 0.6)} />
-            {ends.map((e, i) => <Optic key={i} x={e[0]} y={e[1]} rot={-90} s={0.5} face="none" />)}
-            {[0, 1].map(i => { const f = front(ends[i]); const k = pulse(A, 'permanently', 1.2); return k > 0.001 && <circle key={`j${i}`} cx={f[0]} cy={f[1]} r="11" fill="var(--warning)" opacity={0.45 * k} /> })}
+          <g opacity={dacO * dacAlpha}>
+            <FanCable a={[...front(dacEnds[0]), 1]} ends={[[...front(dacEnds[1]), 1]]} horiz sag={50 - 30 * stretchK} p={A.p('dac', 0.6)} />
+            {dacEnds.map((e, i) => <Optic key={i} x={e[0]} y={e[1]} rot={-90} s={0.5} face="none" />)}
+            {[0, 1].map(i => { const f = front(dacEnds[i]); const k = pulse(A, 'permanently', 1.2); return k > 0.001 && <circle key={`j${i}`} cx={f[0]} cy={f[1]} r="11" fill="var(--warning)" opacity={0.45 * k} /> })}
           </g>
         )}
+        {b === 4 && <XBadge x={290} y={(RACK.srv + 36 + RACK.servers[0] - 10) / 2 + 4} s={0.7} o={stretchK} />}
         {[0, 1].map(i => <Optic key={`g${i}`} x={ghostX} y={seat[i][1]} rot={-90} s={0.5} dashed o={ghostO} />)}
-        {/* the breakout DAC */}
-        {brkO > 0.001 && (
-          <g opacity={brkO}>
-            <FanCable a={qF} ends={sF} horiz sag={30} p={A.p('breakout', 0.8)} />
-            <Optic x={qEnd.x} y={qEnd.y} rot={qEnd.rot} s={qEnd.s} kind="qsfp" face="none" hi={pulse(A, 'qsfp', 1.0)} />
-            {sEnds.map((e, i) => <Optic key={i} x={e.x} y={e.y} rot={90} s={e.s} face="none" />)}
-          </g>
-        )}
       </g>
 
+      {/* b0: Dana's fifth question, "What does it cost?" (a FiveQs callback chip, ~3 s), lit on "cost" */}
+      {(() => {
+        const o = A.p('fifth', 0.3) * (1 - A.p('rack', 0.4, 0.3))
+        if (o <= 0.001) return null
+        const [cx, cy, an] = P ? [270, 520, 'middle'] : [920, 50, 'end']
+        const W = tw('What does it cost?', fs) + 70, H = P ? 34 : 36
+        const x0 = an === 'end' ? cx - W : cx - W / 2
+        const g = pulse(A, 'cost5', 1.2)
+        return (
+          <g>
+            {g > 0.001 && <rect x={x0 - 6} y={cy - H / 2 - 6} width={W + 12} height={H + 12} rx={H / 2 + 6} fill="var(--warning)" opacity={0.35 * g * o} />}
+            <FiveQs P={P} chip={4} chipAt={[cx, cy, an]} chipO={o} />
+          </g>
+        )
+      })()}
       {/* b0: tags, the overkill optics */}
       <g opacity={b0O}>
         {[['sw', G.tags[1]], ['srv', G.tags[2]]].map(([k, y]) => <Txt key={k} x={G.tags[0]} y={y} s={19} w={800} anchor={P ? 'end' : 'start'} o={slotsO}>{V.cage}</Txt>)}
@@ -739,25 +787,52 @@ function DacRack({ A, P, scene }) {
       <Txt x={G.speeds[0]} y={G.speeds[1]} s={fs} w={800} anchor={G.speeds[2]} o={speedsO}>{speedT}</Txt>
       <Tag x={G.look[0]} y={G.look[1]} text={V.lookAlike} o={lookO} c="var(--warning)" fill={tint('var(--warning)', 16)} glow={pulse(A, 'lookalike', 1.0) * 0.5} />
 
-      {/* b4: passive DAC, reach, the AOC, the grid */}
+      {/* b4: passive DAC, its reach, then DAC vs "two optics + fiber" as pictures (cost, power, delay); then the AOC */}
       {b4O > 0.001 && (
         <g opacity={b4O}>
           {P
-            ? <><Txt x={G.passive[0][0]} y={G.passive[0][1]} s={19} w={800} anchor="start" o={A.p('passive', 0.4)}>passive:</Txt><Txt x={G.passive[1][0]} y={G.passive[1][1]} s={19} w={700} anchor="start" o={A.p('passive', 0.4, 0.3)} fill="var(--text-secondary)">no electronics</Txt></>
-            : <Tag x={G.passive[0][0]} y={G.passive[0][1]} text={V.passive} anchor="start" o={A.p('passive', 0.4)} />}
-          {/* the DAC's reach: a short bracket that stretches and stops */}
-          {(() => {
+            ? <g opacity={passO}><Txt x={G.passive[0][0]} y={G.passive[0][1]} s={19} w={800} anchor="start">passive:</Txt><Txt x={G.passive[1][0]} y={G.passive[1][1]} s={19} w={700} anchor="start" o={A.p('passive', 0.4, 0.3)} fill="var(--text-secondary)">no electronics</Txt></g>
+            : <Tag x={G.passive[0][0]} y={G.passive[0][1]} text={V.passive} anchor="start" o={passO} />}
+          {/* the DAC's reach: a short bracket (on "five"); on "long" it stretches and stops */}
+          {brkO4 > 0.001 && (() => {
             const [x0, y, x1, x2] = G.brk
-            const o = A.p('five', 0.4)
-            if (o <= 0.001) return null
             const xe = mix(x1, x2, longK)
             return (
-              <g opacity={o} data-obj="reach bracket">
+              <g opacity={Math.min(1, brkO4)} data-obj="reach bracket">
                 <path d={`M ${x0} ${y - 8} L ${x0} ${y + 8} M ${x0} ${y} L ${x1} ${y} M ${x1} ${y - 8} L ${x1} ${y + 8}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" />
                 {longK > 0.001 && <line x1={x1} y1={y} x2={xe} y2={y} stroke="var(--text-secondary)" strokeWidth="2.5" strokeDasharray="6 5" />}
                 {longK > 0.001 && <XBadge x={xe + 18} y={y} s={0.6} tone="neutral" o={A.p('long', 0.3, 0.7)} />}
                 <Txt x={(x0 + x1) / 2} y={y - 14} s={19} w={700} fill="var(--text-secondary)">5–7 m</Txt>
                 <Txt x={G.tooLong[0]} y={G.tooLong[1]} s={19} w={800} o={A.p('long', 0.4, 0.6)}>{V.tooLong}</Txt>
+              </g>
+            )
+          })()}
+          {cmpO > 0.001 && (() => {
+            const C = G.cmp
+            const [r0, r1, r2] = C.rows
+            const coin = (x, y, i, o) => <ellipse key={i} cx={x} cy={y - i * 9} rx="17" ry="6.5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" opacity={o} />
+            const hop = b === 4 ? bump(A.since('whole') - 0.3, 1.0) : 0
+            return (
+              <g opacity={cmpO} data-obj="dac vs optics">
+                {/* heads: a DAC, and b0's pair of optics + a fiber coil */}
+                <FanCable a={[C.dacEnds[0] + 28 * C.s * 2, C.head, 1]} ends={[[C.dacEnds[1] - 28 * C.s * 2, C.head, -1]]} horiz sag={0} />
+                <Optic x={C.dacEnds[0]} y={C.head} rot={-90} s={C.s} face="none" />
+                <Optic x={C.dacEnds[1]} y={C.head} rot={90} s={C.s} face="none" />
+                <Optic x={C.xo - 40 + 28 * hop} y={C.head - 14 - 22 * hop} rot={-90} s={C.s} hi={hop} />
+                <Optic x={C.xo - 40} y={C.head + 14} rot={-90} s={C.s} />
+                <circle cx={C.xo + 44} cy={C.head} r={P ? 15 : 18} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" />
+                <circle cx={C.xo + 44} cy={C.head} r={P ? 9 : 11} fill="none" stroke="var(--text-primary)" strokeWidth="2" />
+                <Txt x={C.xd} y={C.lbl} s={19} w={800}>DAC</Txt>
+                <Txt x={C.xo} y={C.lbl} s={19} w={800}>optics + fiber</Txt>
+                {/* cheapest: one coin vs three */}
+                {coin(C.xd, r0, 0, A.p('cheapest', 0.3, 0.1))}
+                {[0, 1, 2].map(i => coin(C.xo, r0, i, A.p('cheapest', 0.3, 0.25 + i * 0.2)))}
+                {/* power: both bolts appear, the DAC's dims */}
+                <g transform={`translate(${C.xd} ${r1})`} opacity={A.p('power', 0.3) * (1 - 0.72 * A.p('power', 0.8, 0.4))}><Bolt /></g>
+                <g transform={`translate(${C.xo} ${r1})`} opacity={A.p('power', 0.3)}><Bolt /></g>
+                {/* delay: two stopwatches, the DAC's hand barely moves */}
+                <Stopwatch x={C.xd} y={r2} k={0.06 * A.p('delay', 0.8)} o={A.p('delay', 0.3)} />
+                <Stopwatch x={C.xo} y={r2} k={0.3 * A.p('delay', 1.2)} o={A.p('delay', 0.3)} />
               </g>
             )
           })()}
@@ -775,12 +850,11 @@ function DacRack({ A, P, scene }) {
             )
           })()}
           {!P && <Txt x={G.aocLbl[0]} y={G.aocLbl[1]} s={19} w={800} o={aocO}>{V.aoc.d}</Txt>}
-          {grid.map(([text, cue], i) => <Txt key={cue} x={G.grid[i][0]} y={G.grid[i][1]} s={19} w={700} anchor="start" o={A.p(cue, 0.4)}>{typ(text, A.p(cue, 0.6))}</Txt>)}
         </g>
       )}
       {P && <Txt x={G.aocLbl[0]} y={G.aocLbl[1]} s={19} w={800} o={aocO * (1 - A.p('size', 0.4))}>{typ(V.aoc.p, A.p('aoc', 0.9))}</Txt>}
 
-      {/* b5: sizes, the 25G DAC, the breakout port, the annex strip */}
+      {/* b5: sizes, the 25G DAC, the breakout (to the right of the rack), the annex strip */}
       {(() => {
         const [x, y] = M(...(P ? [430, 200] : [380, 160]))
         return <Txt x={P ? G.size[0] : x} y={P ? G.size[1] : y} s={19} w={800} anchor="start" o={sizeO}>{typ(V.sizes[0][0], A.p('size', 0.6))}</Txt>
@@ -792,13 +866,35 @@ function DacRack({ A, P, scene }) {
           <Txt x={G.dac2Lbl[0]} y={G.dac2Lbl[1]} s={19} w={800} anchor={P ? 'middle' : 'start'}>{V.sizes[1][0]}</Txt>
         </g>
       )}
-      {(() => {
-        const [x] = M(128, RACK.sw)
-        return <Txt x={P ? x + 10 : G.port[0]} y={G.port[1]} s={19} w={800} o={A.p('fortygig', 0.4)}>{V.port}</Txt>
+      {brkO > 0.001 && (() => {
+        const B = G.brk5
+        const [sx, sy, sw, sh] = B.sw
+        const qx = B.q[0] + 30 * (1 - qK)
+        const qFront = qx + (60 + 4) * B.qs
+        const ex = B.ends[0] - 22 * (1 - sK)
+        const eF = B.ends[1].map(y => [ex - (56 + 4) * B.es, y, -1])
+        return (
+          <g opacity={brkO} data-obj="breakout dac">
+            {/* the switch's 40 Gbps port */}
+            <rect x={sx} y={sy} width={sw} height={sh} rx="6" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.2" />
+            <rect x={sx + sw - 14} y={sy + sh / 2 - 16} width="12" height="32" rx="2" fill="var(--background)" stroke="var(--text-secondary)" strokeWidth="1.8" />
+            <FanCable a={[qFront, B.q[1], 1]} ends={eF} horiz sag={P ? 40 : 50} p={A.p('breakout', 0.8)} />
+            <Optic x={qx} y={B.q[1]} rot={-90} s={B.qs} kind="qsfp" face="none" hi={pulse(A, 'qsfp', 1.0) + pulse(A, 'fortygig', 1.0)} />
+            <Txt x={B.port[0]} y={B.port[1]} s={19} w={800} o={A.p('fortygig', 0.4)}>{V.port}</Txt>
+            {B.ends[1].map((y, i) => (
+              <g key={i}>
+                <Optic x={ex} y={y} rot={90} s={B.es} face="none" />
+                <MiniServer x={B.srv} y={y} lit={srvLit} glow={pulse(A, 'srv5', 1.0)} o={A.p('breakout', 0.4, 0.3)} />
+                <Txt x={B.g} y={y + 7} s={19} w={800} anchor="start" o={A.p('breakout', 0.4, 0.5)}>10G</Txt>
+              </g>
+            ))}
+          </g>
+        )
       })()}
       {stripO > 0.001 && (() => {
         const S = G.strip
-        const stubK = A.p('far', 0.35)
+        // the DAC stub starts growing on "single-mode" (so it reads before the scene ends) and gets its ✕ on "far"
+        const stubK = A.p('singlemode', 1.2, 0.6)
         const lbl = typ(V.strip.dist[0], A.p('fifty', 0.4)) + (A.on('singlemode') ? typ(` · ${V.strip.fiber[0]}`, A.p('singlemode', 0.6)) : '')
         return (
           <g opacity={stripO} data-obj="annex strip">
@@ -810,8 +906,8 @@ function DacRack({ A, P, scene }) {
             {stubK > 0.001 && (
               <g>
                 <line x1={S.stub[1]} y1={S.stub[0]} x2={mix(S.stub[1], S.stub[2], stubK)} y2={S.stub[0]} stroke="var(--text-secondary)" strokeWidth="7" strokeLinecap="round" />
-                <XBadge x={S.x$} y={S.stub[0]} s={0.55} tone="neutral" o={A.p('far', 0.25, 0.25)} />
-                <Txt x={S.few[0]} y={S.few[1]} s={19} w={700} anchor="start" o={A.p('far', 0.25, 0.3)} fill="var(--text-secondary)">{V.strip.stub}</Txt>
+                <XBadge x={S.x$} y={S.stub[0]} s={0.55} tone="neutral" o={pop(A, 'far', 0.35)} />
+                <Txt x={S.few[0]} y={S.few[1]} s={19} w={700} anchor="start" o={A.p('singlemode', 0.4, 1.4)} fill="var(--text-secondary)">{V.strip.stub}</Txt>
               </g>
             )}
           </g>
@@ -833,25 +929,42 @@ registerAnims({ 'dac-rack': DacRack })
 function plenumGeo(P) {
   return P ? {
     desk: [380, 612], deskLbl: [380, 572, 'middle'], run: [[356, 604], [300, 604], [300, 444], [60, 444]],
-    card: [24, 24, 376, 126], cardLines: [52, 88, 124], cardX: 40, chip: [24, 30, 376, 32], chipAt: [506, 176, 'end'],
+    card: [24, 24, 376, 126], card5: [24, 20, 376, 134], cardLines: [52, 88, 124], cardX: 40, chip: [24, 30, 376, 32], chipAt: [506, 176, 'end'],
     tile: [[40, 500], [40, 524]], bandLbl: [[40, 184], [40, 424]],
     demo: [[60, 196], [455, 196]], flame: [257, 196], pvc: [[300, 252], [300, 276]], code: [60, 112],
-    cmpTag: [300, 252], riserCable: [[485, 636], [485, 166]], cmrTag: [440, 532, 'end'], arrow: [455, 630, 410, 402],
+    cmpTag: [300, 246], riserCable: [[485, 636], [485, 166]], riserLbl: [506, 152, 'end'], arrow: [455, 630, 410, 402], runSeg: 2,
+    podium: { x: [44, 112, 180], w: 60, base: 120, h: [80, 54, 28], cap: [40, 146], arrow: [[74, 42], [146, 22], [210, 72]] },
     bad: [[290, 444], [410, 444]], badX: [430, 444], wall: [[250, 222], [250, 374]], cmTag: [274, 304],
     cmOk: [[60, 610], [200, 610]], cmOkTag: [130, 584],
     pills: { plenum: [350, 444, 'middle'], riser: [460, 492, 'end'], wall: [300, 340, 'start'] },
     fiber: [[60, 414], [440, 414]], check: [470, 116],
   } : {
     desk: [120, 446], deskLbl: [152, 458, 'start'], run: [[100, 434], [100, 318], [460, 318]],
-    card: [60, 90, 460, 150], cardLines: [126, 168, 208], cardX: 84, chip: [40, 30, 320, 34], chipAt: [920, 50, 'end'],
+    card: [60, 90, 460, 150], card5: [60, 142, 560, 114], cardLines: [126, 168, 208], cardX: 84, chip: [40, 30, 320, 34], chipAt: [920, 50, 'end'],
     tile: [[330, 370]], bandLbl: [[76, 100], [76, 300]],
     demo: [[360, 108], [720, 108]], flame: [540, 108], pvc: [[540, 170]], code: [360, 214],
-    cmpTag: [540, 170], riserCable: [[778, 466], [778, 84]], cmrTag: [748, 404, 'end'], arrow: [808, 452, 292, 284],
+    cmpTag: [540, 150], riserCable: [[778, 466], [778, 84]], riserLbl: [790, 66, 'middle'], arrow: [808, 452, 292, 284], runSeg: 1,
+    podium: { x: [84, 150, 216], w: 58, base: 232, h: [80, 54, 28], cap: [40, 56], arrow: [[113, 148], [180, 116], [245, 188]] },
     bad: [[500, 318], [700, 318]], badX: [725, 318], wall: [[300, 142], [300, 254]], cmTag: [322, 196],
     cmOk: [[560, 452], [700, 452]], cmOkTag: [630, 422],
     pills: { plenum: [600, 318, 'middle'], riser: [748, 200, 'end'], wall: [322, 238, 'start'] },
     fiber: [[330, 290], [740, 290]], check: [690, 170],
   }
+}
+
+// ONE jacket print per cable run (panel round 1: repeated prints were unreadable on phones), centred on segment `seg`
+function RunPrint({ pts, seg = 0, text, o = 1, glow = 0, show = true }) {
+  if (!show || o <= 0.001 || !text) return null
+  const [a, q] = [pts[seg], pts[seg + 1]]
+  const cx = (a[0] + q[0]) / 2, cy = (a[1] + q[1]) / 2
+  const unit = `… ${text} …`
+  const w = tw(unit, 19, 0.55)
+  return (
+    <g opacity={o}>
+      {glow > 0.001 && <rect x={cx - w / 2 - 6} y={cy - 11} width={w + 12} height="22" rx="5" fill="var(--warning)" opacity={0.45 * glow} />}
+      <Txt x={cx} y={cy + 7} s={19} w={800}>{unit}</Txt>
+    </g>
+  )
 }
 
 function Flame({ x, y, s = 1, o = 1, t = 0, reduced }) {
@@ -918,7 +1031,7 @@ function PlenumAir({ A, P, scene }) {
   const [cx0, cy0, cw0, ch0] = L.card, [hx0, hy0, hw0, hh0] = L.chip
   const cardRect = b === 0 || (b === 1 && foldK < 0.999)
     ? [mix(cx0, hx0, foldK), mix(cy0, hy0, foldK), mix(cw0, hw0, foldK), mix(ch0, hh0, foldK)]
-    : b === 5 ? [mix(hx0, cx0, cardBack), mix(hy0, P ? cy0 : 142, cardBack), mix(hw0, cw0, cardBack), mix(hh0, P ? ch0 : 114, cardBack)] : null
+    : b === 5 ? [mix(hx0, L.card5[0], cardBack), mix(hy0, L.card5[1], cardBack), mix(hw0, L.card5[2], cardBack), mix(hh0, L.card5[3], cardBack)] : null
   const chipO = b >= 1 && b <= 3 ? A.p('buildings', 0.3, 0.4) : 0
   const ladderO = b === 4 ? A.p('rule', 0.45) : b === 5 ? 1 - A.p('q5', 0.4) : 0
   const line2 = A.on('cm') ? Q.line2[1][0] : Q.line2[0][0]
@@ -941,6 +1054,8 @@ function PlenumAir({ A, P, scene }) {
   const othersDim = 1 - 0.6 * A.p('others', 0.5)
   const tagsOut = 1 - A.p('q5', 0.4)
   const badO = A.p('never', 0.4) * (1 - A.p('anywhere', 0.5))
+  // the PVC label leaves when the demo cable turns plenum-rated (it would contradict the new print)
+  const pvcO = A.p('pvc', 0.4) * (1 - A.p('plenumrated', 0.4))
 
   // ---------- b5 ----------
   const strikeK = A.p('changes', 0.6)
@@ -951,17 +1066,21 @@ function PlenumAir({ A, P, scene }) {
         {/* the office desk and the quote's desk run */}
         <OfficeDesk x={L.desk[0]} y={L.desk[1]} glow={officeHi + pulse(A, 'desk', 1.0)} />
         <Txt x={L.deskLbl[0]} y={L.deskLbl[1]} s={19} w={700} anchor={L.deskLbl[2]} fill="var(--text-secondary)">{V.desk}</Txt>
-        <CableRun P={P} pts={L.run} print={runPrint} p={runP} o={A.p('ceiling', 0.2)} printGlow={pulse(A, 'cmp5', 1.4)} glow={pulse(A, 'run', 0.9)} />
+        <CableRun P={P} pts={L.run} p={runP} o={A.p('ceiling', 0.2)} glow={pulse(A, 'run', 0.9)} />
+        <RunPrint pts={L.run} seg={L.runSeg} text={runPrint} show={runP > 0.98} glow={pulse(A, 'cmp5', 1.4)} />
         {/* b4: the OFNP fiber in the annex ceiling */}
-        <CableRun P={P} pts={L.fiber} w={20} print={A.on('ofnp') ? 'OFNP' : null} p={A.p('fiber', 0.9)} o={A.p('fiber', 0.2)} printGlow={pulse(A, 'ofnp', 1.2) + pulse(A, 'ofnp5', 1.4)} />
+        <CableRun P={P} pts={L.fiber} w={20} p={A.p('fiber', 0.9)} o={A.p('fiber', 0.2)} />
+        <RunPrint pts={L.fiber} text="OFNP" show={A.on('ofnp')} glow={pulse(A, 'ofnp', 1.2) + pulse(A, 'ofnp5', 1.4)} />
         {/* b1–b3: the demo cable in floor 2's plenum */}
-        <CableRun P={P} pts={L.demo} print={demoPrint} p={demoP} o={A.p('burns', 0.2)} printGlow={pulse(A, 'plenumrated', 1.2) + pulse(A, 'printed', 1.4)} />
-        <Flame x={L.flame[0]} y={L.flame[1] - (P ? 10 : 12)} s={flameS * (P ? 0.9 : 1)} o={flameO} t={t} reduced={R} />
+        <CableRun P={P} pts={L.demo} p={demoP} o={A.p('burns', 0.2)} />
+        <RunPrint pts={L.demo} text={demoPrint} show={demoP > 0.98} glow={pulse(A, 'plenumrated', 1.2) + pulse(A, 'printed', 1.4)} />
+        <Flame x={mix(L.demo[0][0], L.demo[1][0], 0.18)} y={L.flame[1] - (P ? 10 : 12)} s={flameS * (P ? 0.9 : 1)} o={flameO} t={t} reduced={R} />
         {/* b3: riser, plenum, wall, ordinary */}
-        <CableRun P={P} pts={L.riserCable} print="CMR" p={cmrP} o={A.p('cmr', 0.2)} />
-        <CableRun P={P} pts={L.bad} print="CMR" o={badO} bad={1} />
+        <CableRun P={P} pts={L.riserCable} p={cmrP} o={A.p('cmr', 0.2)} />
+        <CableRun P={P} pts={L.bad} o={badO} bad={1} />
+        <RunPrint pts={L.bad} text="CMR" o={badO} />
         <XBadge x={L.badX[0]} y={L.badX[1]} o={badO} />
-        <CableRun P={P} pts={L.wall} print="CM" o={A.p('cmwall', 0.4) * tagsOut} p={A.p('cmwall', 0.6)} />
+        <CableRun P={P} pts={L.wall} o={A.p('cmwall', 0.4) * tagsOut} p={A.p('cmwall', 0.6)} />
         <CableRun P={P} pts={L.cmOk} o={A.p('ordinary', 0.4)} p={A.p('ordinary', 0.6)} />
       </Section>
 
@@ -975,19 +1094,21 @@ function PlenumAir({ A, P, scene }) {
       {/* b2: PVC, fire code; b3: CMP ✓ */}
       {P
         ? <>
-          <Txt x={L.pvc[0][0]} y={L.pvc[0][1]} s={19} w={800} anchor="start" o={A.p('pvc', 0.4) * (1 - A.p('#3', 0.4))}>PVC jacket</Txt>
-          <Txt x={L.pvc[1][0]} y={L.pvc[1][1]} s={19} w={700} anchor="start" o={A.p('pvc', 0.4, 0.3) * (1 - A.p('#3', 0.4))} fill="var(--text-secondary)">non-plenum</Txt>
+          <Txt x={L.pvc[0][0]} y={L.pvc[0][1]} s={19} w={800} anchor="start" o={pvcO}>PVC jacket</Txt>
+          <Txt x={L.pvc[1][0]} y={L.pvc[1][1]} s={19} w={700} anchor="start" o={pvcO * A.p('pvc', 0.4, 0.3)} fill="var(--text-secondary)">non-plenum</Txt>
         </>
-        : <Tag x={L.pvc[0][0]} y={L.pvc[0][1]} text={V.pvc} o={A.p('pvc', 0.4) * (1 - A.p('#3', 0.4))} c="var(--text-secondary)" />}
+        : <Tag x={L.pvc[0][0]} y={L.pvc[0][1]} text={V.pvc} o={pvcO} c="var(--text-secondary)" />}
       <g opacity={A.p('codes', 0.45) * (1 - A.p('#3', 0.4))}>
         <CodeBook x={L.code[0]} y={L.code[1]} />
         <Txt x={L.code[0] + 26} y={L.code[1] + 7} s={19} w={800} anchor="start">{typ(V.code, A.p('codes', 0.8))}</Txt>
       </g>
       <Check x={L.check[0]} y={L.check[1]} o={A.p('less', 0.4) * (1 - A.p('#3', 0.4))} s={0.85} />
-      <Txt x={L.cmpTag[0]} y={L.cmpTag[1]} s={fs} w={800} anchor={P ? 'start' : 'middle'} o={A.p('cmp', 0.4) * tagsOut}>{V.ratings.cmp}</Txt>
+      {/* b3: CMP in the plenum ✓ (its print already says CMP: no second "CMP" label) */}
+      <Check x={L.cmpTag[0]} y={L.cmpTag[1]} s={0.85} o={A.p('cmp', 0.4) * tagsOut} />
+      <Burst x={L.cmpTag[0]} y={L.cmpTag[1]} s={A.since('cmp')} r={14} reduced={R} />
 
-      {/* b3 tags */}
-      <Txt x={L.cmrTag[0]} y={L.cmrTag[1]} s={19} w={800} anchor={L.cmrTag[2]} o={A.p('cmr', 0.4, 0.5) * othersDim * tagsOut}>{V.ratings.cmr}</Txt>
+      {/* b3: one horizontal label for the riser run */}
+      <Txt x={L.riserLbl[0]} y={L.riserLbl[1]} s={19} w={800} anchor={L.riserLbl[2]} o={A.p('cmr', 0.4, 0.5) * othersDim * tagsOut}>{typ(V.riserLabel, A.p('cmr', 0.8, 0.5))}</Txt>
       {(() => {
         const [x, y0, y1, ys] = L.arrow
         const k = A.p('climb', 0.8)
@@ -1029,9 +1150,14 @@ function PlenumAir({ A, P, scene }) {
           )}
           {b === 5 && (
             <g opacity={A.p('q5', 0.4, 0.3)}>
-              <Txt x={L.cardX} y={P ? 56 : 176} s={fs} w={800} anchor="start">{Q.line1 + typ(Q.line1Add, A.p('fib5', 0.6))}</Txt>
+              {P
+                ? <>
+                  <Txt x={L.cardX} y={44} s={19} w={800} anchor="start">{Q.line1}</Txt>
+                  <Txt x={L.cardX} y={70} s={19} w={800} anchor="start" o={A.p('wet', 0.3)}>{typ(Q.line1AddPhone[0][0], A.p('wet', 0.7)) + typ(Q.line1AddPhone[1][0], A.p('ofnp5', 0.5))}</Txt>
+                </>
+                : <Txt x={L.cardX} y={176} s={fs} w={800} anchor="start">{Q.line1 + typ(Q.line1Add[0][0], A.p('wet', 0.7)) + typ(Q.line1Add[1][0], A.p('ofnp5', 0.5))}</Txt>}
               {(() => {
-                const y2 = P ? 90 : 210
+                const y2 = P ? 100 : 210
                 const pre = 'Desk run: Cat 6 · '
                 const xCM = L.cardX + tw(pre, fs, 0.55) + 4
                 const wCM = tw('CM', fs, 0.62)
@@ -1041,12 +1167,12 @@ function PlenumAir({ A, P, scene }) {
                     <Txt x={xCM} y={y2} s={fs} w={800} anchor="start" fill={strikeK > 0.5 ? 'var(--warning)' : 'var(--text-primary)'}>CM</Txt>
                     {strikeK > 0.001 && <line x1={xCM - 2} y1={y2 - fs * 0.33} x2={xCM - 2 + (wCM + 6) * strikeK} y2={y2 - fs * 0.33} stroke="var(--warning)" strokeWidth="3" />}
                     <Txt x={xCM + wCM + 12} y={y2} s={fs} w={900} anchor="start">{typ(Q.cmp, A.p('cmp5', 0.5))}</Txt>
-                    <Check x={P ? 372 : 490} y={y2 - 7} o={A.p('legal', 0.4)} s={0.85} />
-                    <Burst x={P ? 372 : 490} y={y2 - 7} s={A.since('legal')} r={16} reduced={R} />
+                    <Check x={P ? 372 : 590} y={y2 - 7} o={A.p('legal', 0.4)} s={0.85} />
+                    <Burst x={P ? 372 : 590} y={y2 - 7} s={A.since('legal')} r={16} reduced={R} />
                   </>
                 )
               })()}
-              <Txt x={L.cardX} y={P ? 124 : 244} s={19} w={800} anchor="start" o={A.p('fourteen', 0.4)} fill="var(--purple-text)">{typ(Q.footer, A.p('fourteen', 0.7))}</Txt>
+              <Txt x={L.cardX} y={P ? 132 : 244} s={19} w={800} anchor="start" o={A.p('fourteen', 0.4)} fill="var(--purple-text)">{typ(Q.footer, A.p('fourteen', 0.7))}</Txt>
             </g>
           )}
         </g>
@@ -1060,28 +1186,51 @@ function PlenumAir({ A, P, scene }) {
       )}
       <FiveQs P={P} chip={2} chipAt={L.chipAt} chipO={A.p('nearby', 0.3) * (1 - A.p('nearby', 0.4, 2.0))} />
 
-      {/* b4: the one-way ladder (desktop: floor 2's room; phone: one line in the top band) */}
-      {ladderO > 0.001 && (P
-        ? (
-          <g opacity={ladderO}>
-            <rect x={24} y={30} width={346} height={32} rx={16} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" />
-            <Txt x={42} y={53} s={19} w={800} anchor="start">{V.ladder + (A.on('replace') ? typ(` · ${V.replace}`, A.p('replace', 0.6)) : '')}</Txt>
-            <OneWay x={50} y={92} o={A.p('way', 0.4)} />
-            <Txt x={84} y={99} s={19} w={900} anchor="start" o={A.p('costs', 0.4)}>{V.costs}</Txt>
-            <Arrow x1={386} y1={62} x2={386} y2={34} p={A.p('reverse', 0.5)} w={3} />
-            <XBadge x={404} y={48} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.4)} />
+      {/* b4: the rank rule as a three-step podium (desktop: floor 2's room; phone: the top band); a CMP block slides
+          downhill onto CM ("higher replaces lower"), a CM block tries the reverse and stops (neutral ✕); one caption at a time */}
+      {ladderO > 0.001 && (() => {
+        const Pd = L.podium
+        const names = ['CMP', 'CMR', 'CM']
+        const [a0, c1, a1] = Pd.arrow
+        const qp = k => [mix(mix(a0[0], c1[0], k), mix(c1[0], a1[0], k), k), mix(mix(a0[1], c1[1], k), mix(c1[1], a1[1], k), k)]
+        const wayK = A.p('way', 0.7)
+        const repK = A.p('replace', 0.9)
+        const revK = A.p('reverse', 0.8) * 0.5
+        const chip = ([x, y], text, o, k) => o > 0.001 && (
+          <g key={k} opacity={o}>
+            <rect x={x - 26} y={y - 12} width="52" height="24" rx="5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" />
+            <Txt x={x} y={y + 7} s={19} w={900}>{text}</Txt>
           </g>
         )
-        : (
-          <g opacity={ladderO} data-obj="ratings ladder">
-            <Txt x={78} y={172} s={20} w={900} anchor="start">{typ(V.ladder, A.p('rule', 0.6))}</Txt>
-            <OneWay x={100} y={199} o={A.p('way', 0.4)} />
-            <Txt x={132} y={206} s={19} w={800} anchor="start" o={A.p('replace', 0.4)}>{typ(V.replace, A.p('replace', 0.6))}</Txt>
-            <Arrow x1={232} y1={254} x2={232} y2={226} p={A.p('reverse', 0.5)} w={3} />
-            <XBadge x={256} y={240} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.4)} />
-            <Txt x={78} y={246} s={19} w={900} anchor="start" o={A.p('costs', 0.4)}>{V.costs}</Txt>
+        const capI = A.on('costs') ? 2 : A.on('reverse') ? 1 : A.on('replace') ? 0 : -1
+        const pathD = `M ${a0[0]} ${a0[1]} Q ${c1[0]} ${c1[1]} ${a1[0]} ${a1[1]}`
+        return (
+          <g opacity={ladderO} data-obj="ratings podium">
+            {names.map((n, i) => {
+              const k = A.p('rule', 0.5, i * 0.3)
+              if (k <= 0.001) return null
+              const h = Pd.h[i] * k
+              const dim = i > 0 ? 1 - 0.55 * A.p('others', 0.5) : 1
+              const glow = i === 0 ? pulse(A, 'costs', 1.4) : 0
+              return (
+                <g key={n} opacity={dim}>
+                  {glow > 0.001 && <rect x={Pd.x[i] - 6} y={Pd.base - h - 6} width={Pd.w + 12} height={h + 12} rx="8" fill="var(--warning)" opacity={0.35 * glow} />}
+                  <rect x={Pd.x[i]} y={Pd.base - h} width={Pd.w} height={h} rx="5" fill={tint('var(--text-secondary)', 12)} stroke="var(--text-primary)" strokeWidth="2.2" />
+                  <Txt x={Pd.x[i] + Pd.w / 2} y={Pd.base - h + 21} s={19} w={900} o={clamp(k * 2 - 1)}>{n}</Txt>
+                </g>
+              )
+            })}
+            {/* one way: downhill from CMP to CM */}
+            {wayK > 0.001 && <path d={pathD} fill="none" stroke="var(--text-secondary)" strokeWidth="2.4" strokeDasharray="7 5" opacity={wayK} />}
+            {wayK > 0.001 && (() => { const [x, y] = qp(1); const [px, py] = qp(0.92); const an = Math.atan2(y - py, x - px); return <path d={`M ${x} ${y} L ${x - 11 * Math.cos(an - 0.45)} ${y - 11 * Math.sin(an - 0.45)} L ${x - 11 * Math.cos(an + 0.45)} ${y - 11 * Math.sin(an + 0.45)} Z`} fill="var(--text-secondary)" opacity={wayK} /> })()}
+            {repK > 0.001 && chip(qp(repK), 'CMP', A.p('replace', 0.2), 'rep')}
+            <Check x={qp(1)[0] + (P ? 44 : 0)} y={qp(1)[1] - (P ? 0 : 30)} s={0.75} o={A.p('replace', 0.3, 0.9)} />
+            {revK > 0.001 && chip(qp(1 - revK), 'CM', A.p('reverse', 0.2), 'rev')}
+            {revK > 0.001 && (() => { const [x, y] = qp(0.5); return <XBadge x={x + 44} y={y} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.8)} /> })()}
+            {capI >= 0 && <Txt x={Pd.cap[0]} y={Pd.cap[1]} s={P ? 19 : 20} w={800} anchor="start" o={A.p(V.rankCaps[capI][1], 0.35)}>{typ(V.rankCaps[capI][0], A.p(V.rankCaps[capI][1], 0.6))}</Txt>}
           </g>
-        ))}
+        )
+      })()}
     </g>
   )
 }

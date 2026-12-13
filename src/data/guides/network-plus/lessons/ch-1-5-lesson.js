@@ -231,8 +231,9 @@ const LESSON_1_5 = {
         // b4 notes: row 1 'attenuation' then a second line 'twisted pair: 100 m' (phone: one line 'attenuation · 100 m');
         // row 3 'noise' then 'noise · fire code' (phone 'noise · fire')
         notes: {
-          far: [['attenuation', 'attenuation'], ['twisted pair: 100 m', 'm100']],
-          farPhone: [['attenuation', 'attenuation'], ['attenuation · 100 m', 'm100']],
+          // (panel round 1: the second line types "twisted pair:" on «twisted→tp» and gets "100 m" on «hundred»)
+          far: [['attenuation', 'attenuation'], ['twisted pair:', 'tp'], ['twisted pair: 100 m', 'm100']],
+          farPhone: [['attenuation', 'attenuation'], ['attenuation · TP', 'tp'], ['attenuation · TP 100 m', 'm100']],
           nearby: [['noise', 'noise'], ['noise · fire code', 'fire']],
           nearbyPhone: [['noise', 'noise'], ['noise · fire', 'fire']],
         },
@@ -454,9 +455,9 @@ const LESSON_1_5 = {
           wallTagNew: 'Cat 6',
           age: 'cabled ~20 years ago',
           exam: 'Exam: Cat 5 = 100 Mbps',
-          field: ['Field:', 'Field: gigabit can run on good Cat 5'],
-          fieldPhone: 'Field: good Cat 5 can do 1 Gbps',
-          tester: { pair: 'pins 7–8', lines: [['100 Mbps: pins 1-2, 3-6', 'two'], ['1 Gbps: all 4 pairs', 'all']] },
+          // b6 (panel round 1): exam rule first, then the field fault (no pin numbers)
+          fieldTag: 'In the field',
+          tester: { pair: 'pair 4 broken', lines: [['100 Mbps: 2 pairs', 'two'], ['1 Gbps: all 4 pairs', 'all']] },
         },
       },
       beats: [
@@ -543,7 +544,7 @@ const LESSON_1_5 = {
         title: 'IEEE 802.3 · Ethernet',
         ieeeTag: 'writes the Ethernet + Wi-Fi standards',
         // dimmed (--text-secondary): the narration says nobody remembers these
-        amendments: '802.3ab · 802.3an · 802.3ba …',
+        amendments: '802.3ab · 802.3an · 802.3ba · 802.3bz',
         plate: '10GBASE-SR',
         blocks: [
           { text: '10G', label: ['speed: 10 Gbps', 'speed'] },
@@ -568,7 +569,9 @@ const LESSON_1_5 = {
           { name: '1000BASE-T', cue: '1000baset', text: '1 Gbps · twisted pair', phone: '1 Gbps · twisted pair' },
           { name: '10GBASE-T', cue: '10gbaset', text: '10 Gbps · twisted pair', add: ['· Cat 6a for 100 m', '6a'], phone: '10 Gbps · twisted pair · Cat 6a' },
           { name: '10GBASE-LR', cue: '10gbaselr', text: '10 Gbps · long · 10 km', marker: 'L', phone: '10 Gbps · long · 10 km' },
-          { name: '10GBASE-ER', cue: '10gbaseer', text: '40 km', marker: 'E', phone: '10 Gbps · extended · 40 km' },
+          { name: '10GBASE-ER', cue: '10gbaseer', text: '10 Gbps · extended · 40 km', marker: 'E', phone: '10 Gbps · extended · 40 km' },
+          // panel round 1 (narration item 8): the name on «1000BASE-SX→sxlx», its meaning on «multimode→sxmm»
+          { name: '1000BASE-SX / LX', cue: 'sxlx', meanCue: 'sxmm', text: '1 Gbps · multimode / single-mode', marker: 'SL', phone: '1 Gbps · multimode / single-mode' },
         ],
         lab: { lab: 16, text: 'name every link', cue: 'sixteen', sub: 'the 802.3 name of each clinic link', subCue: 'clinic' },
       },
@@ -630,11 +633,19 @@ const LESSON_1_5 = {
           sensed: 'speed: 100 ✓ (sensed)',
           halfQ: 'duplex: half?',
           turns: 'takes turns',
-          collision: 'collision? stop, resend',
+          // panel round 1: the tag follows «collided», its gloss «garble», then «stop, resend» as it's said
+          collision: ['collided?', ' stop, resend'],
+          garble: 'like two people talking at once',
           mismatch: 'duplex mismatch',
         },
         rule: ['Both auto,', 'Both auto, or both the same'],
         lab: { lab: 16, text: 'read every port\'s speed', cue: 'sixteen', sub: 'what each negotiated · one set by hand', subCue: 'hand' },
+        // panel round 1: the Lab 16 card names the command; its sub grows on «negotiated», «hundred», «hand» (phone: one
+        // line, replaced on each cue)
+        labSub: [['SW1: show interfaces status', 'negot'], [' · desks top out at 100', 'top100'], [' · one end set by hand', 'hand']],
+        labSubPhone: [['show interfaces status', 'negot'], ['show int status · desks: 100', 'top100'], ['desks: 100 · then one set by hand', 'hand']],
+        // b4 (panel round 1): the fix shown on the two ports
+        fixCards: { auto: 'auto ✓', same: 'set: 100 / full ✓' },
       },
       beats: [
         // b0
@@ -660,7 +671,7 @@ const LESSON_1_5 = {
         // b4
         {
           say: 'The rule: leave both ends automatic, or set both ends the same. In Lab sixteen, you\'ll read what each port negotiated (that lab switch\'s desk ports top out at a hundred), then set one end by hand and see that it no longer shows as negotiated.',
-          cues: { rule: 'rule', same: 'same', sixteen: 'sixteen', hand: 'hand', negot: 'negotiated', top100: 'hundred' },
+          cues: { rule: 'rule', same: 'same', sixteen: 'sixteen', hand: 'hand', negot: 'negotiated', top100: 'hundred', auto4: 'automatic' },
         },
       ],
     },
@@ -756,6 +767,7 @@ const LESSON_1_5 = {
         wavelengths: [['850', 'w850'], ['1310', 'ten'], ['1550', 'fifteen']],
         band: 'infrared · invisible',
         opticTag: 'optic = plug-in laser module',
+        fadeCaption: 'signal left after distance',
       },
       beats: [
         // b0
@@ -796,10 +808,15 @@ const LESSON_1_5 = {
         keyIdea: 'key idea',
         bits: ['1 0 1', '?'],
         dispersion: 'modal dispersion',
+        // b2 phone: the received pulses, full width under the runs
+        inset: ['single-mode out: sharp', 'multimode out: blurred'],
         // b3: Hallway
         sameSpacing: 'same spacing in = same spacing out',
         breaks: 'where the picture stops working',
         tired: 'no tiring',
+        track: ['start', 'finish'],
+        // b4 compare picture: the cost marks (cable, single-mode optic, multimode optic)
+        cost: ['$', '$$', '$'],
         // b4: the trade-off columns
         columns: ['Single-mode', 'Multimode'],
         opticTag: [['optic = plug-in module', 'optic'], [' · light source (laser)', 'laser'], [' + detector', 'detector']],
@@ -822,6 +839,10 @@ const LESSON_1_5 = {
         ],
         brackets: [['single-mode', 'memorize'], ['multimode', 'colors']],
         trap: { tag: '⚠ upgrade trap', d: '⚠ upgrade trap: SR on OM1 ≈ 33 m', p: 'Trap: 10GBASE-SR on OM1 ≈ 33 m' },
+        // b6–b7: the grade printed on each jacket stub; the SR link's stop flag; phone memory lines (no room for brackets)
+        prints: ['OS2', 'OM1', 'OM3', 'OM5'],
+        srFlag: '33 m',
+        memorizePhone: ['yellow → single-mode', 'other colors → multimode'],
         // b8: the rule and two failing demo rows (red ✕: a fault)
         rule: ['Fiber and optics', 'Fiber and optics must match'],
         demos: [
@@ -900,7 +921,7 @@ const LESSON_1_5 = {
         },
         guess: '?',
         digger: { cost: '$$$', twice: '×2' },
-        pill: { d: ['upgrade the optics,', 'keep the cable'], p: ['upgrade optics,', 'keep the cable'] },
+        pill: { d: ['upgrade the optics,', 'keep the cable'], p: 'single-mode: upgrade the optics, keep the cable' },
         // b3
         noMetal: 'no metal',
         lab: { lab: 14, text: 'fiber to the annex', cue: 'fourteen', sub: 'build the link', subCue: 'build', subAdd: ' · write the parts list', subAddCue: 'list' },
@@ -957,6 +978,11 @@ const LESSON_1_5 = {
           { name: 'APC', label: 'green · APC', fill: SWATCH.green, cue: 'apc', angle: ['8°', 'eightdegree'] },
         ],
         dirty: '#1 fiber problem',
+        // b5: where a reflection goes off each polish
+        reflect: { upc: 'back to the laser', apc: 'into the cladding', provider: 'provider + fiber-TV networks' },
+        // b1: the latch motion under each connector (side views)
+        sideCaptions: ['push in · click', 'press the latch', 'push · ¼ twist', '12 or 24 fibers'],
+        noLight: 'no light',
       },
       beats: [
         // b0
@@ -1028,7 +1054,8 @@ const LESSON_1_5 = {
         lanesTag: '4 lanes',
         // b4: protocol
         protocol: 'Protocol: Ethernet',
-        san: 'SAN (1.2)',
+        san: 'SAN (chapter 1.2)',
+        fcKind: 'protocol ≠ cable',
         fc: ['Fibre Channel (FC)', 'its own switches and adapters'],
         fcPhone: ['SAN: its own switches', 'and adapters'],
         fcOptic: 'Fibre Channel',
@@ -1084,7 +1111,7 @@ const LESSON_1_5 = {
         // b7
         {
           say: 'No. SR means short reach, and short-reach optics are multimode, at eight fifty nanometers. On single-mode cable, they won\'t link reliably. Dana orders two 10GBASE-LR optics instead: long reach, thirteen ten nanometers, single-mode, Ethernet, with LC connectors, coded for the switch brand. If you went straight to the letters in the name, that\'s the fastest way to answer this on the exam.',
-          cues: { no: 'no', multimode: 'multimode', reliably: 'reliably', '10gbaselr': '10gbase-lr', thirteen: 'thirteen', ethernet: 'ethernet', lc: 'lc', brand: 'brand', letters: 'letters', fastest: 'fastest' },
+          cues: { no: 'no', multimode: 'multimode', reliably: 'reliably', '10gbaselr': '10gbase-lr', instead: 'instead', thirteen: 'thirteen', ethernet: 'ethernet', lc: 'lc', brand: 'brand', letters: 'letters', fastest: 'fastest' },
         },
         // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: the Q in QSFP means quad, four lanes. QSFP+ is forty gigabits, QSFP28 is a hundred. And both ends must match: protocol, speed, wavelength and fiber type.' },
@@ -1172,7 +1199,9 @@ const LESSON_1_5 = {
           chip: 'Quote: Cat 6 · CM ?',
           // b5: line 2's "CM" strikes in amber and "CMP" types in its place; line 1 adds "· OFNP"; a footer
           cmp: 'CMP',
-          line1Add: ' · OFNP',
+          // b5: the annex fiber lies in a wet conduit → indoor-outdoor, and crosses the plenum → OFNP (phone: its own line)
+          line1Add: [[' · indoor-outdoor', 'wet'], [' · OFNP', 'ofnp5']],
+          line1AddPhone: [['→ indoor-outdoor', 'wet'], [' · OFNP', 'ofnp5']],
           footer: '→ Lab 14 parts list',
         },
         callback: 'What\'s nearby?',
@@ -1195,6 +1224,9 @@ const LESSON_1_5 = {
         ladderPhone: 'CMP > CMR > CM · can replace ↓',
         costs: '$$',
         ofnp: '… OFNP …',
+        // b4 (panel round 1): the rule is drawn as a three-step podium; one caption at a time, in words (not glyphs)
+        rankCaps: [['higher replaces lower', 'replace'], ['never the reverse', 'reverse'], ['CMP costs more', 'costs']],
+        riserLabel: 'riser shaft · CMR',
       },
       beats: [
         // b0
@@ -1250,11 +1282,24 @@ const LESSON_1_5 = {
         next: '→ next',
         ranges: [['2.4: longest range', 'longest'], ['5: faster, more channels', 'ch5'], ['6: fastest, cleanest, shortest range', 'cleanest']],
         rangesPhone: [['2.4: longest range', 'longest'], ['5: faster, more channels', 'ch5'], ['6: fastest, cleanest, shortest', 'cleanest']],
-        // b2: eleven 2.4 GHz channel arches (GuideDiagram.js channel-overlap maths), then the 5 GHz lanes
+        // b1: the band blocks' dividers are the "slices" (channels); the wall is labelled
+        slices: 'slices = channels',
+        wall: 'wall',
+        // b2: eleven 2.4 GHz channel arches (GuideDiagram.js channel-overlap maths), then the 5 GHz band as a road of
+        // fixed width whose lanes widen (panel round 1: the analogy mapped, and kept apart from QSFP lanes)
         channels: '1 · 6 · 11 (U.S.)',
+        road: 'the band = a road of fixed width',
+        lane: 'wider channel = wider lane',
         fewer: 'fewer lanes fit',
+        qsfp: ['≠ QSFP lanes', ': they don\'t add up for one device', ' · don\'t add up for one device'],
         // b3
         sixE: 'Wi-Fi 6E / Wi-Fi 7 only',
+        // b3 (panel round 1): Brightwater's APs use 2.4 and 5 at once; the exam rule
+        example: {
+          exam: 'exam room', waiting: 'waiting room', corner: 'far corner', xray: 'X-ray',
+          cue: [['On the exam: range / walls → 2.4', 'exam3'], [' · speed / crowding → 5 or 6', 'speed3']],
+          cuePhone: [['range / walls → 2.4', 'exam3'], ['speed / crowding → 5 or 6', 'speed3']],
+        },
       },
       beats: [
         // b0
@@ -1304,7 +1349,10 @@ const LESSON_1_5 = {
         laneTitle: [['since 2018', 'eighteen'], ['Wi-Fi generations since 2018:', 'generation']],
         generations: [['Wi-Fi 4', 'g4'], ['5', 'g5'], ['6', 'g6'], ['7', 'g7']],
         box: 'Wi-Fi 6',
+        boxSide: '802.11ax',
         oldest: 'oldest first',
+        // b0 (panel round 1): the three buckets the learner sorts each standard into: [text, cue, delay after the cue]
+        buckets: [['2.4 only', 'bucket', 0.6], ['5 only', 'bucket', 2.0], ['both', 'bboth', 0]],
         approx: '≈',
         // b3
         busy: 'busy rooms',
@@ -1322,8 +1370,9 @@ const LESSON_1_5 = {
           tablet: 'Wi-Fi 6',
           radio: '> 1 Gbps',
           cable: 'Cat 6a',
-          port: 'faster than 1 Gbps',
-          weakest: 'weakest part: cable + port',
+          port: 'multi-gig port (2.5G+)',
+          weakest: 'bottleneck: the port',
+          mbits: '≈ 320 megabits',
         },
         lab: { lab: 16, text: 'the laptop\'s Wi-Fi standard', cue: 'sixteen' },
       },
@@ -1395,6 +1444,15 @@ const LESSON_1_5 = {
         counter: [['0 km', 'calculation'], ['35,800', 'request'], ['× 2', 'down'], ['× 4', 'reply'], ['≈ 143,000 km', 'fortythree'], ['÷ speed of light', 'light']],
         stopwatch: [['0 s', 'calculation'], ['≈ 0.48 s', 'half'], ['+ processing', 'processing'], ['≈ 600 ms', 'six']],
         legs: ['≈ 0.3 s there', '≈ 0.3 s back'],
+        // panel round 1: the distance box stays a distance; the division by c is its own arrow / line; the phone gets
+        // the payoff in the ground band
+        calc: {
+          up: 'up, down and back', upPhone: 'up, down, back', div: '÷ 300,000 km/s', alone: 'light alone',
+          incl: 'incl. processing', each: '(each way, with processing)', payoff: '≈ 0.3 s there · ≈ 0.3 s back',
+          talking: '→ talking over each other',
+        },
+        // b2: the small icons' labels
+        labels: { tent: 'temporary site', van: 'mobile clinic', gauge: 'data cap' },
         legsPhone: ['0.3 s there', '+ 0.3 s back'],
         leo: { name: 'LEO', alt: '500–1,200 km', time: '≈ 25–60 ms' },
         rainFade: 'rain fade',
