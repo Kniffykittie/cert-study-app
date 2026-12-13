@@ -810,7 +810,7 @@ function TriClinics({ A, P, scene }) {
   // the "÷ 2" part position (for the ✓), estimated from the prefix length
   const divIdx = ansLine1 ? ansLine1.indexOf('÷') : -1
   const cw = slotXY[3] * 0.62
-  const divX = P ? 270 - (ansLine1 || '').length * cw / 2 + divIdx * cw + cw : 540 + divIdx * cw + cw
+  const divX = P ? 270 - (ansLine1 || '').length * cw / 2 + divIdx * cw + 1.6 * cw : 540 + divIdx * cw + cw
 
   return (
     <g>
@@ -890,7 +890,8 @@ function HybridNames({ A, P, scene }) {
 
   // ---------- the map (b0–b3) ----------
   const base = b === 0 ? mix(0.35, 1, A.p('brightwaters', 0.6)) : 1
-  const mapO = b <= 3 ? base : b === 4 ? 1 - A.p('outside', 0.6) : 0
+  // b4: «outside» the map steps back to 25% and leaves as the chain draws («pet-supply»), so the frame is never empty
+  const mapO = b <= 3 ? base : b === 4 ? (1 - 0.75 * A.p('outside', 0.6)) * (1 - A.p('petsupply', 0.5)) : 0
   const names = v.names
   const nm = slot => names.find(q => q.slot === slot)
   // shape tags fade on «weak» (b3)
@@ -910,7 +911,9 @@ function HybridNames({ A, P, scene }) {
   pushLines('fib', nm('fib').text, 'fiber', 1)
   // b2
   pushLines('wanL', nm('wanL').text, 'provider', 2)
+  // phone: the modem link's tag goes UNDER the link (above it, it stacked into the wanL tag as one block of text)
   pushLines('wanM', nm('wanM').text, 'modem', 2)
+  if (P) tags.slice(-2).forEach((tg, i) => Object.assign(tg, { x: 178, y: 264 + i * 22, anchor: 'middle' }))
   pushLines('isp', nm('isp').text, 'hub', 2)
   ;(Array.isArray(nm('tun').text) ? nm('tun').text : [nm('tun').text]).forEach((tx, i) => tags.push({ slot: 'tun', line: i, text: tx, o: shown('tunnel', 2) * shapeOut * tagBlink, p: typed('tunnel', 2, 0.5, i * 0.25), ...(P ? shiftSlot(P, 'tun', i, -12) : {}) }))
   // b3: the SPOF tags (amber)
@@ -1018,7 +1021,7 @@ function HybridNames({ A, P, scene }) {
   const topO = b === 5 ? A.p(ch.hybrid[1], 0.4) : b > 5 ? 1 : 0
   const topXY = P ? [270, 54, 'middle'] : [920, 54, 'end']
   const oneO = b === 6 ? A.p(v.oneShape[1], 0.4) : 0
-  const oneXY = P ? [270, 604, 'middle'] : [s1[0] - 60, 514, 'start']
+  const oneXY = P ? [270, 604, 'middle'] : [s1[0] - 56, 506, 'start']
   const insteadK = b === 6 ? A.p('instead', 0.4) : 0
 
   return (
@@ -1068,8 +1071,8 @@ function HybridNames({ A, P, scene }) {
           <Lt x={ct.mesh[0]} y={ct.mesh[1]} s={fs} w={800} anchor={ct.mesh[2]} o={ctag(ch.fullMesh[1], 5) * dimAll * (1 - 0.4 * tagMix)}>{typ(ch.fullMesh[0], ctyp(ch.fullMesh[1], 5))}</Lt>
           <Lt x={ct.fiber[0]} y={ct.fiber[1]} s={fs} w={800} anchor={ct.fiber[2]} o={ctag(ch.fiber[1], 5) * dimAll * (1 - 0.4 * tagMix)}>{typ(ch.fiber[0], ctyp(ch.fiber[1], 5))}</Lt>
           <Lt x={oneXY[0]} y={oneXY[1]} s={fs} w={800} anchor={oneXY[2]} o={oneO}>{typ(v.oneShape[0], b === 6 ? A.p(v.oneShape[1], 0.6) : 1)}</Lt>
-          <Check x={s1[0] + (P ? 30 : 34)} y={s1[1] - (P ? 22 : 26)} s={0.6 * mix(0.6, 1, insteadK)} o={insteadK} />
-          {b === 6 && <Burst x={s1[0] + (P ? 30 : 34)} y={s1[1] - (P ? 22 : 26)} s={since(A, 'instead')} reduced={reduced} />}
+          <Check x={s1[0] + (P ? 30 : 36)} y={s1[1] + (P ? -22 : 10)} s={0.6 * mix(0.6, 1, insteadK)} o={insteadK} />
+          {b === 6 && <Burst x={s1[0] + (P ? 30 : 36)} y={s1[1] + (P ? -22 : 10)} s={since(A, 'instead')} reduced={reduced} />}
         </g>
       )}
       <Lt x={topXY[0]} y={topXY[1]} s={22} w={800} anchor={topXY[2]} o={topO}>{topText}</Lt>
