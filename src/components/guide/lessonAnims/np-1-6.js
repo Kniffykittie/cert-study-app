@@ -250,7 +250,7 @@ export function brightSlots(P) {
       vpc: [744, 62, 912, 168], vpcTag: [750, 192, 'start'],
       tunnel: [[498, 208], [660, 160], [782, 138]], tubeW: 22,
       hulls: {
-        down: [[120, 404], [330, 404], [372, 296], [600, 296], [612, 314], [760, 314], [766, 246], [932, 246], [932, 524], [120, 524]],
+        down: [[120, 404], [330, 404], [372, 296], [588, 296], [602, 315], [760, 315], [766, 246], [932, 246], [932, 524], [120, 524]],
         sw1: [[120, 404], [330, 404], [372, 290], [600, 290], [600, 404], [668, 404], [668, 524], [120, 524]],
         annex: [[776, 280], [912, 280], [912, 512], [776, 512]],
         isp: [[452, 60], [872, 60], [872, 156], [760, 172], [686, 200], [686, 262], [624, 262], [512, 170], [452, 150]],
@@ -812,12 +812,12 @@ export function shapeLayouts(P) {
   // p2p b2: the three-pair strip (desktop columns centred x 170 / 480 / 790 between y 230 and 420; phone rows y 170 / 360 / 540)
   const pairs = d ? {
     nodes: [
-      site('l1', 170, 250, null), site('l2', 170, 400, null),
-      rt('r1', 480, 250), rt('r2', 480, 400),
+      site('l1', 170, 240, null), site('l2', 170, 400, null),
+      rt('r1', 480, 240), rt('r2', 480, 400),
       { id: 'w1', kind: 'building', at: [700, 330], s: 1.4 }, { id: 'w2', kind: 'building', at: [880, 330], s: 1.4 },
     ],
     links: [L('l1', 'l2'), L('r1', 'r2'), L('w1', 'w2', { style: 'dashed' })],
-    tags: { leased: [170, 460, 'middle'], router: [480, 460, 'middle'], wireless: [790, 440, 'middle'] },
+    tags: { leased: [170, 456, 'middle'], router: [480, 456, 'middle'], wireless: [790, 380, 'middle'] },
   } : {
     nodes: [
       site('l1', 170, 170, null), site('l2', 370, 170, null),
@@ -844,7 +844,7 @@ export function shapeLayouts(P) {
   const wireless = {
     nodes: [
       ...(d ? [200, 400, 600, 800] : [90, 210, 330, 450]).map((x, i) => ({ id: `ap${i + 1}`, kind: 'ap', at: [x, d ? 260 : 300], s: d ? 0.85 : 0.65 })),
-      { id: 'sw', kind: 'switch', at: d ? [200, 400] : [90, 420], s: d ? 0.75 : 0.6 },
+      { id: 'sw', kind: 'switch', at: d ? [200, 400] : [90, 420], s: d ? 0.5 : 0.5 },
     ],
     links: [L('ap1', 'sw')],
     tags: { wired: d ? [230, 404, 'start'] : [134, 426, 'start'], slower: d ? [920, 396, 'end'] : [270, 400, 'middle'], barY: d ? [340, 360] : [350, 366] },
@@ -864,9 +864,9 @@ export function shapeLayouts(P) {
     nodes: [
       rt('R1', 200, 150, 'R1', [176, 157, 'end'], 0.7), { id: 'SW1', kind: 'switch', at: [200, 290], s: 0.7, label: 'SW1', labelAt: [156, 296, 'end'] },
       ...[50, 130, 210, 290].map((x, i) => pc(`d${i + 1}`, x, 440, null, null, 0.6)),
-      { id: 'ClinicFiber', kind: 'switch', at: [360, 290], s: 0.6, label: 'ClinicFiber', labelAt: [360, 262, 'middle'] },
-      { id: 'AnnexSW', kind: 'switch', at: [470, 290], s: 0.6, label: 'AnnexSW', labelAt: [470, 262, 'middle'] },
-      pc('KennelPC', 470, 400, 'KennelPC', [470, 440, 'middle'], 0.6),
+      { id: 'ClinicFiber', kind: 'switch', at: [352, 290], s: 0.6, label: 'ClinicFiber', labelAt: [352, 262, 'middle'] },
+      { id: 'AnnexSW', kind: 'switch', at: [464, 290], s: 0.6, label: 'AnnexSW', labelAt: [464, 262, 'middle'] },
+      pc('KennelPC', 464, 400, 'KennelPC', [464, 440, 'middle'], 0.6),
     ],
     links: [L('R1', 'SW1'), L('SW1', 'ClinicFiber'), L('ClinicFiber', 'AnnexSW'), L('AnnexSW', 'KennelPC'), ...[1, 2, 3, 4].map(i => L('SW1', `d${i}`))],
     tags: { today: [270, 48, 'middle'], access: [330, 230, 'middle'], routing: [230, 157, 'start'] },
@@ -878,7 +878,7 @@ export function shapeLayouts(P) {
       { id: 'b2', kind: 'pair', at: [660, 300], label: 'Building 2', labelAt: [660, 350, 'middle'] },
       { id: 'b3', kind: 'pair', at: [480, 170], label: 'Building 3', labelAt: [480, 132, 'middle'] },
       { id: 'b4', kind: 'pair', at: [480, 430], label: 'Building 4', labelAt: [480, 480, 'middle'] },
-      { id: 'core', kind: 'pair', at: [480, 300], label: 'core', labelAt: [480, 262, 'middle'] },
+      { id: 'core', kind: 'pair', at: [480, 300], label: 'core', labelAt: [522, 274, 'start'] },
     ],
     tags: { mesh: [480, 506, 'middle'] },
   } : {
@@ -887,7 +887,7 @@ export function shapeLayouts(P) {
       { id: 'b2', kind: 'pair', at: [390, 300], label: 'Building 2', labelAt: [390, 344, 'middle'] },
       { id: 'b3', kind: 'pair', at: [270, 190], label: 'Building 3', labelAt: [270, 154, 'middle'] },
       { id: 'b4', kind: 'pair', at: [270, 410], label: 'Building 4', labelAt: [270, 454, 'middle'] },
-      { id: 'core', kind: 'pair', at: [270, 300], label: 'core', labelAt: [270, 266, 'middle'] },
+      { id: 'core', kind: 'pair', at: [270, 300], label: 'core', labelAt: [306, 272, 'start'] },
     ],
     tags: { mesh: [270, 600, 'middle'] },
   }
@@ -901,8 +901,8 @@ export function shapeLayouts(P) {
 // ====================================================================================================================
 export function meshGeo(P) {
   return P
-    ? { c: [270, 224], r: 110, lr: 36, s: 0.6, dot: 8, panel: { formula: [270, 420, 'middle', 24], worked: [[270, 456, 'middle']], sub: [270, 520, 'middle'], star: [270, 488, 'middle'], rows: [512, 546, 580], kept: [[270, 624, 'middle']], bracket: [500, 512, 580], tag: [270, 420, 'middle'] } }
-    : { c: [270, 300], r: 160, lr: 44, s: 0.75, dot: 8, panel: { formula: [540, 120, 'start', 28], worked: [[540, 168, 'start'], [540, 196, 'start']], sub: [540, 146, 'start'], star: [540, 236, 'start'], headerY: 250, rows: [290, 330, 370], cols: [560, 700, 880], kept: [[540, 420, 'start'], [540, 446, 'start'], [540, 472, 'start']], bracket: [908, 330, 370], tag: [540, 120, 'start'] } }
+    ? { c: [270, 224], r: 110, lr: 36, s: 0.6, dot: 8, panel: { formula: [270, 420, 'middle', 24], worked: [[270, 456, 'middle']], sub: [270, 520, 'middle'], star: [270, 488, 'middle'], rows: [512, 546, 580], kept: [[270, 624, 'middle']], bracket: [500, 512, 580], bracketText: [492, 604, 'end'], tag: [270, 420, 'middle'] } }
+    : { c: [270, 300], r: 160, lr: 44, s: 0.75, dot: 8, panel: { formula: [540, 120, 'start', 28], worked: [[540, 168, 'start'], [540, 196, 'start']], sub: [540, 145, 'start'], star: [540, 236, 'start'], headerY: 250, rows: [290, 330, 370], cols: [560, 700, 880], kept: [[540, 420, 'start'], [540, 446, 'start'], [540, 472, 'start']], bracket: [904, 330, 370], bracketText: [920, 396, 'end'], tag: [540, 120, 'start'] } }
 }
 // node i of n on the ring, from the top, clockwise
 export function ringPos(P, n, i, rScale = 1) {
@@ -981,7 +981,9 @@ export function MeshRing({ P, t = 0, n = 4, nFrom, k = 1, o = 1, nodeO = 1, hi =
         return <Lt key={`lb${i}`} x={x} y={y + 7} s={P ? 21 : 22} w={900} o={labels * nO(i)}>{text}</Lt>
       })}
       {hop > 0.001 && n <= 6 && [...pairList.filter((_, j) => clamp(full * nFull - j) >= 0.999), ...links.filter(l => dflt(l.p) >= 0.999 && dflt(l.o) > 0.5).map(l => [l.a, l.b])].map(([a, b], j) => {
-        const m = lerpPt(pos(a), pos(b), 0.5)
+        // two diameters of an even ring cross at the centre: their pills sit nearer one end
+        const diam = n % 2 === 0 && Math.abs(a - b) === n / 2
+        const m = lerpPt(pos(a), pos(b), diam ? 0.27 : 0.5)
         return <g key={`h${j}`} opacity={hop}><rect x={m[0] - 30} y={m[1] - 14} width="60" height="26" rx="13" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="1.8" /><Txt x={m[0]} y={m[1] + 6} s={P ? 19 : 18} w={800}>1 hop</Txt></g>
       })}
       {/* the panel */}
@@ -1006,7 +1008,7 @@ export function MeshRing({ P, t = 0, n = 4, nFrom, k = 1, o = 1, nodeO = 1, hi =
         return (
           <g opacity={dflt(pn.bracket.o)}>
             <path d={`M ${bx - 10} ${yy0} L ${bx} ${yy0} L ${bx} ${yy1} L ${bx - 10} ${yy1}`} fill="none" stroke={WARN} strokeWidth="3" strokeLinejoin="round" />
-            <Txt x={bx + (P ? -8 : 8)} y={P ? yy1 + 26 : (yy0 + yy1) / 2 + 7} s={19} w={800} anchor={P ? 'end' : 'start'} fill={WARN}>{pn.bracket.text || '× 4+'}</Txt>
+            <Txt x={pg.bracketText[0]} y={pg.bracketText[1]} s={19} w={800} anchor={pg.bracketText[2]} fill={WARN}>{pn.bracket.text || '× 4+'}</Txt>
           </g>
         )
       })()}
@@ -1143,7 +1145,7 @@ export function tierGeo(P, variant = 'campus') {
     merged: { C1: [230, 220], C2: [330, 220] },
     servers: { PC: [230, 430], SRV2: [334, 430] },
     labels: { PC: [230, 477], SRV: [510, 486], GUEST: [330, 477] },
-    serverLabels: { PC: [[230, 486]], SRV2: [[334, 486]], SRV: [[510, 486]] },
+    serverLabels: { PC: [[230, 477]], SRV2: [[334, 477]], SRV: [[510, 486]] },
     bands: { core: [32, 107], dist: [32, 227], access: [32, 347], merged: [[32, 215], [32, 239]] },
     blocks: { A: [176, 172, 384, 512], C: [456, 172, 664, 512] }, blockTags: { A: [378, 502, 'end'], C: [658, 502, 'end'] },
     blocksServers: { A: [176, 172, 384, 512], C: [456, 172, 664, 512] }, blockTagsServers: { A: [378, 502, 'end'], C: [658, 502, 'end'] },
@@ -1154,7 +1156,7 @@ export function tierGeo(P, variant = 'campus') {
 export const TIER_LINKS = [
   ['AA1', 'DA1'], ['AA1', 'DA2'], ['AA2', 'DA1'], ['AA2', 'DA2'], ['DA1', 'DA2'], ['DA1', 'C1'], ['DA1', 'C2'], ['DA2', 'C1'], ['DA2', 'C2'],
   ['AC1', 'DC1'], ['AC1', 'DC2'], ['AC2', 'DC1'], ['AC2', 'DC2'], ['DC1', 'DC2'], ['DC1', 'C1'], ['DC1', 'C2'], ['DC2', 'C1'], ['DC2', 'C2'],
-  ['C1', 'C2'], ['PC', 'AA1'], ['SRV', 'AC1'], ['SRV2', 'AA1'], ['GUEST', 'AA2'], ['SRV', 'AC2'], ['XR', 'DA2'], ['XF', 'DA2'], ['XS', 'DA2'],
+  ['C1', 'C2'], ['PC', 'AA1'], ['SRV', 'AC1'], ['SRV2', 'AA1'], ['GUEST', 'AA2'], ['SRV', 'AC2'], ['XR', 'C2'], ['XF', 'C2'], ['XS', 'C2'],
 ]
 export const FLOOR_LINKS = [['F1', 'P1'], ['F1', 'P2'], ['F2', 'P1'], ['F2', 'P2'], ['F3', 'P1'], ['F3', 'P2'], ['P1', 'P2'], ['R1', 'P2'], ['REC', 'P2']]
 // The policy shield: a small shield on the icon's top-right; ghost = dashed amber (the "what if" shields on the core).
@@ -1290,7 +1292,9 @@ export function TierStack({ P, t = 0, reduced, variant = 'campus', o = 1, nodes 
         const id = `${a}-${b}`
         const L = links[id] || {}
         const dO = id === 'SRV-AC2' ? 0 : 1
-        const lo = dflt(L.o, dO) * Math.min(oOf(a), oOf(b))
+        // collapsed: the access uplinks stay, landing on the merged pair where DA1 / DA2 were
+        const eo = id => (id === 'DA1' || id === 'DA2' ? Math.max(oOf(id), oOf(id === 'DA1' ? 'C1' : 'C2') * ck) : oOf(id))
+        const lo = dflt(L.o, dO) * Math.min(eo(a), eo(b))
         if (lo <= 0.001) return null
         if (ck > 0.98 && ((a[0] === 'D' && a[1] === 'A' && b[0] === 'C') || (a === 'DA1' && b === 'DA2'))) return null
         return <Link key={id} a={pos[a]} b={pos[b]} t={t} reduced={reduced} ra={18} rb={18} {...L} o={lo} />
@@ -1359,10 +1363,10 @@ export function fabricGeo(P, nS = 2, nL = 4) {
   const lfX = { 2: [190, 350], 4: [140, 250, 360, 470], 5: [110, 205, 300, 395, 485], 6: [80, 160, 240, 320, 400, 480] }[nL] || [140, 250, 360, 470]
   return {
     spines: spX.map(x => [x, 130]), leaves: lfX.map(x => [x, 300]), sS: 0.55, lS: nL >= 6 ? 0.4 : nL === 5 ? 0.45 : 0.55,
-    racks: nL <= 5 ? lfX.map(x => [x - 28, 330, x + 28, 456]) : [],
+    racks: nL <= 5 ? lfX.map(x => [x - 28, 330, x + 28, 430]) : [],
     rackLabelY: 446, rackLabel: i => `${i + 1}`,
-    bands: { spine: [24, 84], leaf: nL === 5 ? [24, 470] : [24, 262] },
-    counter: [516, 84, 'end'], rule: [516, 84, 'end'], growth: [516, 108, 'end'], tor: [270, 470, 'middle'],
+    bands: { spine: [24, 84], leaf: nL === 5 ? [24, 470] : nL >= 6 ? [24, 350] : [24, 262] },
+    counter: [514, 84, 'end'], rule: [514, 84, 'end'], growth: [514, 108, 'end'], tor: [270, 470, 'middle'],
     outline: [Math.min(spX[0], lfX[0]) - 44, 92, Math.max(spX[spX.length - 1], lfX[lfX.length - 1]) + 44, 326],
   }
 }
@@ -1400,7 +1404,7 @@ export function Fabric({ P, t = 0, reduced, spines = 2, leaves = 4, o = 1, spine
         const [dx, dy] = leafShift[i] || [0, 0]
         const w = r[2] - r[0], h = r[3] - r[1]
         const slotH = P ? 18 : 22
-        const slots = [0, 1, 2].map(k => [r[0] + 8 + dx, r[1] + 12 + dy + k * (slotH + (P ? 8 : 10))])
+        const slots = [0, 1, 2].map(k => [r[0] + 8 + dx, r[1] + (P ? 10 : 12) + dy + k * (slotH + (P ? 13 : 10))])
         return (
           <g key={`r${i}`} opacity={ro}>
             {(rackHi[i] || 0) > 0.001 && <rect x={r[0] - 6 + dx} y={r[1] - 6 + dy} width={w + 12} height={h + 12} rx="10" fill={WARN} opacity={0.25 * rackHi[i]} />}
@@ -1599,7 +1603,7 @@ export function flowGeo(P, set = 'flows') {
       compass: [880, 82, 26], letters: { N: [880, 50], E: [914, 88], S: [880, 126], W: [846, 88] },
       cloud: [480, 74, 0.8], cloudLabel: [544, 81, 'start'], users: [220, 84], usersLabel: [220, 128],
       firewall: [480, 176], fwLabel: [520, 183, 'start'], outline: [80, 236, 860, 512], tag: [96, 262, 'start'],
-      nsX: 480, nsTop: 104, arcY: [290, 350],
+      nsX: 480, nsTop: 104,
     }
   }
   if (set === 'microseg') {
@@ -1712,11 +1716,25 @@ export function FlowView({ P, t = 0, reduced, set = 'flows', o = 1, compass, clo
         const A_ = G.servers[a.a], B_ = G.servers[a.b]
         if (!A_ || !B_ || dflt(a.o) <= 0.001 || dflt(a.p) <= 0.001) return null
         const sameRow = Math.abs(A_[1] - B_[1]) < 4
-        const y0 = A_[1] - hh - 6, y1 = B_[1] - hh - 6
-        const peak = a.peak ?? (sameRow ? Math.max((G.arcY || [290])[0], Math.min(y0, y1) - 40) : Math.min(y0, y1) - 30)
-        const x0 = A_[0] + (sameRow ? 0 : 0), x1 = B_[0]
-        const cx = (x0 + x1) / 2, cy = 2 * peak - (y0 + y1) / 2
-        const end = sameRow ? [x1, y1] : [x1, B_[1] - hh - 6]
+        let x0, y0, end, cx, cy
+        if (sameRow) {
+          // a hop over the row: from the top of a to the top of b, apex at `peak` (desktop default 18 above the tops)
+          y0 = A_[1] - hh - 6
+          x0 = A_[0]
+          end = [B_[0], B_[1] - hh - 6]
+          const peak = a.peak ?? y0 - (P ? 22 : 18)
+          cx = (x0 + end[0]) / 2
+          cy = 2 * peak - (y0 + end[1]) / 2
+        } else {
+          // between rows: edge to edge, bent sideways by `bend` units (0 = straight)
+          const down = B_[1] > A_[1]
+          x0 = A_[0]; y0 = A_[1] + (down ? hh + 6 : -hh - 6)
+          end = [B_[0], B_[1] + (down ? -hh - 6 : hh + 6)]
+          const len = Math.hypot(end[0] - x0, end[1] - y0) || 1
+          const bend = a.bend ?? (Math.abs(end[0] - x0) < 4 ? 0 : 24)
+          cx = (x0 + end[0]) / 2 - ((end[1] - y0) / len) * bend
+          cy = (y0 + end[1]) / 2 + ((end[0] - x0) / len) * bend
+        }
         const d = `M ${x0} ${y0} Q ${cx} ${cy} ${end[0]} ${end[1]}`
         const c = a.c || (a.red ? FAULT : 'var(--text-primary)')
         const p = clamp(dflt(a.p))

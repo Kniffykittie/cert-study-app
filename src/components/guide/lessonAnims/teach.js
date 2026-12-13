@@ -477,7 +477,9 @@ function ClassPlan({ A, P, scene, ctx }) {
             {glyphs && glyphs.map(([kind, gc], k) => {
               const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
               if (go <= 0.001) return null
-              const gx = x0 + w - 36 - (glyphs.length - 1 - k) * 50, gy = P ? labelY - 6 : cy
+              // desktop rows that also show right-hand text (a lab row's "~time · opens …", chapter 1.6) keep their glyphs left of it
+              const rtW = !P && !introLab && r.sub && !isToday && !(isNext && descLines.length) && rightText ? String(rightText).length * 18 * 0.55 + 30 : 0
+              const gx = x0 + w - 36 - rtW - (glyphs.length - 1 - k) * 50, gy = P ? labelY - 6 : rtW ? labelY - 7 : cy
               return <g key={`g${k}`} opacity={go} transform={`translate(${gx} ${gy}) scale(${0.65 * (A.reduced ? 1 : mix(0.6, 1, backOut(clamp(go))))})`}><Glyph kind={kind} c="var(--purple-text)" /></g>
             })}
             {introLab

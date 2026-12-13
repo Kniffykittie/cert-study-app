@@ -1640,12 +1640,12 @@ const LESSON_1_6 = {
         // «nameplates»: one entry typing on «sixteen» (the component may split it at «nameplates»; unsure, see the
         // `descAppendParts` note below).
         descAppend: {
-          l17: { d: [['(Lab 16 · Reading the Nameplates)', 'sixteen', 0], ['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]] },
+          l17: { d: [['(Lab 16)', 'sixteen', 0], ['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]] },
           l18: { d: [['saves brightwater-1-6-branches.pkt → 1.7', 'branches', 1]], p: [['· keep the save', 'branches', 1]] },
         },
         // plan homework b1: the Lab 16 append types in two parts, "(Lab 16" on «sixteen», then "· Reading the Nameplates)"
         // on «nameplates» (kept here for the builder in case the component types an entry in parts)
-        descAppendParts: { l17: [['(Lab 16', 'sixteen'], [' · Reading the Nameplates)', 'nameplates']] },
+        // desktop line 0 is just "(Lab 16)": the full lab name ran into the right-hand "saves …" text (shared-drawings check)
         // rowPulse { cueKey: rowCueKey }: b4 «Keep» the Lab 17 row pulses, «save→today» the Lab 18 row (plan
         // Component change 4: { keep: 'l17', today: 'l18' }); the other pulses / glows in the SHOW lines (b0 «shapes» the
         // pages description, b1 «first» the Lab 17 row, b2 «mesh» Lab 18, b3 «riversides» Lab 19, b4 «hwrow» every row in
