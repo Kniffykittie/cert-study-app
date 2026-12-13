@@ -351,7 +351,11 @@ function ClassPlan({ A, P, scene, ctx }) {
         const two = P && rH >= 54
         const col = isToday || isNext ? 'var(--purple-text)' : earlier ? 'var(--text-secondary)' : 'var(--text-primary)'
         const cy = y + h / 2
-        const pulse = v.rowPulse ? Object.entries(v.rowPulse).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0) : 0
+        // rowPulseMore = more { cueKey: rowCueKey } pulses (same as rowPulse); rowPulseAll = a cue key on which every row pulses
+        // in turn, 0.35 s apart (chapter 1.6 homework)
+        const pulseMap = { ...(v.rowPulse || {}), ...(v.rowPulseMore || {}) }
+        const allK = v.rowPulseAll && A.has(v.rowPulseAll) && !A.reduced ? bump(A.since(v.rowPulseAll) - i * 0.35, 1.4) : 0
+        const pulse = Math.max(allK, Object.entries(pulseMap).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0))
         const shell = children => (
           <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
             {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
