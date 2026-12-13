@@ -93,7 +93,7 @@ export function makeA({ cues, b, t, reduced }) {
 
 // Subtitles show one short phrase at a time (never the whole paragraph). Sentences longer than `max` words are cut into
 // even pieces, preferring a comma, never ending on a weak word ("the", "of", "its"…) and never leaving a 1–3 word orphan.
-const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|their|is|are|was|by|as|into|than|this|these|those|it's)$/i
+const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|their|is|are|was|by|as|into|than|this|these|those|it's|can|can't|must|will|would|could|should|may|might|be|been|has|have|had|do|does|not|she|he|they|we|you|i|where|which|who|when|if|but)$/i
 const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
 const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && NUM_WORD.test(words[i + 1]) && !/[,:;.]["”’)]*$/.test(words[i])
