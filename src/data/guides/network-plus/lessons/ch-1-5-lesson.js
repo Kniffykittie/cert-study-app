@@ -66,7 +66,8 @@ const BOARD_CARDS = [
   { id: 'backup', title: 'Backup internet', sub: 'main line was cut', fault: true, dock: 'Backup internet · main line cut', dockDone: 'Backup internet ✓', dockAlt: 'Backup internet ✓ · or: cellular ✓', answer: ['RG-6 · F-type', '→ cable modem'] },
   { id: 'wifi', title: 'Exam-room Wi-Fi', sub: 'make it faster', dock: 'Exam-room Wi-Fi · make it faster', answer: ['Wi-Fi 6 · Cat 6a'] },
 ]
-const BOARD = { tab: 'Dana\'s whiteboard', cards: BOARD_CARDS }
+// zoomTab: final b1's title tab while the camera is inside card 2 (panel round 2)
+const BOARD = { tab: 'Dana\'s whiteboard', zoomTab: 'Dana\'s whiteboard · Kennel annex', cards: BOARD_CARDS }
 
 // Dana's five questions (plan "FiveQs"): icon kinds for the component's small glyphs + the question text
 const FIVE_QS = {
@@ -431,10 +432,10 @@ const LESSON_1_5 = {
         catTag: 'Cat = category',
         rows: [
           { id: 'cat5', cat: 'Cat 5', cue: 'r5', mhz: ['100 MHz', 'hundred'], speed: ['100 Mbps', 'megabits'], dist: ['100 m', 'h100'], subs: [['exam rule', 'megabits']], phone: ['Cat 5 · 100 Mbps', '100 MHz · exam rule'] },
-          { id: 'cat5e', cat: 'Cat 5e', cue: 'r5e', mhz: ['100 MHz', 'r5e'], speed: ['1 Gbps', 'gigabit'], dist: ['100 m', 'h100'], subs: [['e = enhanced', 'enhanced'], [' · stricter limits', 'stricter'], [', 4 pairs', 'all4']], star: ['★ new-gigabit minimum', 'minimum'], phone: ['Cat 5e ★ · 1 Gbps', '100 MHz · e = enhanced'] },
+          { id: 'cat5e', cat: 'Cat 5e', cue: 'r5e', mhz: ['100 MHz', 'r5e'], speed: ['1 Gbps', 'gigabit'], dist: ['100 m', 'h100'], subs: [['e = enhanced', 'enhanced'], [' · stricter limits', 'stricter'], [', 4 pairs', 'all4']], star: ['★ minimum for any new gigabit run', 'minimum'], phone: ['Cat 5e ★ · 1 Gbps', '100 MHz · e = enhanced'] },
           { id: 'cat6', cat: 'Cat 6', cue: 'r6', mhz: ['250 MHz', 'fifty'], speed: ['1 Gbps', 'also'], dist: ['100 m', 'h100'], subs: [['10 Gbps only to 55 m', 'ten']], subTone: 'warn', ring: ['55 m', 'fiftyfive'], tag: ['mix-up', 'mix'], phone: ['Cat 6 · 1 Gbps', '250 MHz · 10 Gbps only to 55 m'] },
           // the ghost "100 m" cell appears in this (still empty) row on «full», then becomes its distance on «6a→r6a»
-          { id: 'cat6a', cat: 'Cat 6a', cue: 'r6a', ghost: ['100 m', 'full'], mhz: ['500 MHz', 'five'], speed: ['10 Gbps', 'r6a'], dist: ['100 m', 'r6a'], subs: [['a = augmented', 'augmented']], ap: ['AP at 85 m', 'eightyfive'], hi: 'min10', star: ['★ minimum for 10 Gbps · 100 m', 'star6a'], phone: ['Cat 6a · 10 Gbps', '500 MHz · a = augmented · AP 85 m'] },
+          { id: 'cat6a', cat: 'Cat 6a', cue: 'r6a', ghost: ['100 m', 'full'], mhz: ['500 MHz', 'five'], speed: ['10 Gbps', 'r6a'], dist: ['100 m', 'r6a'], subs: [['a = augmented', 'augmented']], ap: ['AP at 85 m', 'eightyfive'], hi: 'min10', star: ['☆ 10 Gbps at 100 m: Cat 6a minimum', 'star6a'], phone: ['Cat 6a · 10 Gbps', '500 MHz · a = augmented · AP 85 m'] },
           // reading-only row (--text-secondary), slides in between 6a and 8 on «7»
           { id: 'cat7', cat: 'Cat 7', cue: '7', secondary: true, speed: ['10 Gbps', '7'], dist: ['100 m', '7'], subs: [['shielded', 'shielded'], [' · rare in the U.S.', 'installed'], [' · page 2', 'reading']], phone: ['Cat 7 · 10 Gbps · 100 m', 'shielded · rare in the U.S. · page 2'] },
           { id: 'cat8', cat: 'Cat 8', cue: 'r8', mhz: ['2,000 MHz', 'r8'], speed: ['25 / 40 Gbps', 'forty'], dist: ['30 m', 'thirty'], subs: [['data centers', 'data']], ring: ['30 m', 't30'], phone: ['Cat 8 · 25 / 40 Gbps', '2,000 MHz · data centers'] },
@@ -442,7 +443,10 @@ const LESSON_1_5 = {
         // b0's sine sample (fades on b1's first cue)
         wave: { tags: [['changes per second = hertz (Hz)', 'hertz'], ['1 MHz = 1,000,000 / s', 'million']], bits: '1 0 1 1 0 …' },
         // phone note lane (y 600): one at a time, each replaces the last
-        phoneNotes: [['stricter limits: all 4 pairs at once', 'stricter'], ['★ the minimum for new gigabit runs', 'minimum'], ['mix-up', 'mix'], ['★ 10 Gbps · 100 m minimum: Cat 6a', 'star6a']],
+        // phone (panel round 2): the stricter-limits line sits right under the Cat 5e row (until Cat 6 arrives); the two
+        // marks keep their own legend lines in the footer under the table (★ = new-gigabit minimum, ☆ = Cat 6a)
+        phoneStricter: ['stricter limits: all 4 pairs at once', 'stricter'],
+        phoneNotes: [['★ minimum for any new gigabit run', 'minimum'], ['☆ 10 Gbps at 100 m: Cat 6a minimum', 'star6a']],
         // b5–b6: the LinkPath (desktop y 340; phone vertical, then a scaled column at x 90 in b6)
         link: LINK_LABELS,
         board: BOARD,
@@ -543,6 +547,9 @@ const LESSON_1_5 = {
         name: 'name-decode',
         title: 'IEEE 802.3 · Ethernet',
         ieeeTag: 'writes the Ethernet + Wi-Fi standards',
+        // b0 (panel round 2): the plate's space before «letters» (desktop two lines; phone two lines)
+        ieeeBig: ['IEEE = the engineering group', 'behind Ethernet and Wi-Fi'],
+        readHint: 'What you need to read:',
         // dimmed (--text-secondary): the narration says nobody remembers these
         amendments: '802.3ab · 802.3an · 802.3ba · 802.3bz',
         plate: '10GBASE-SR',
@@ -768,6 +775,7 @@ const LESSON_1_5 = {
         band: 'infrared · invisible',
         opticTag: 'optic = plug-in laser module',
         fadeCaption: 'signal left after distance',
+        opticLabel: 'optic',
       },
       beats: [
         // b0
@@ -817,6 +825,8 @@ const LESSON_1_5 = {
         track: ['start', 'finish'],
         // b4 compare picture: the cost marks (cable, single-mode optic, multimode optic)
         cost: ['$', '$$', '$'],
+        // b4 reach rulers, in proportion: multimode ≈ a quarter of the frame, single-mode runs off the edge
+        reachFlags: { sm: '→ 10 km+', mm: '≈ 300–550 m', nts: 'not to scale' },
         // b4: the trade-off columns
         columns: ['Single-mode', 'Multimode'],
         opticTag: [['optic = plug-in module', 'optic'], [' · light source (laser)', 'laser'], [' + detector', 'detector']],
@@ -922,6 +932,7 @@ const LESSON_1_5 = {
         guess: '?',
         digger: { cost: '$$$', twice: '×2' },
         pill: { d: ['upgrade the optics,', 'keep the cable'], p: 'single-mode: upgrade the optics, keep the cable' },
+        digOnce: 'dig once: $$$',
         // b3
         noMetal: 'no metal',
         lab: { lab: 14, text: 'fiber to the annex', cue: 'fourteen', sub: 'build the link', subCue: 'build', subAdd: ' · write the parts list', subAddCue: 'list' },
@@ -1227,6 +1238,11 @@ const LESSON_1_5 = {
         // b4 (panel round 1): the rule is drawn as a three-step podium; one caption at a time, in words (not glyphs)
         rankCaps: [['higher replaces lower', 'replace'], ['never the reverse', 'reverse'], ['CMP costs more', 'costs']],
         riserLabel: 'riser shaft · CMR',
+        // b4 (panel round 2): the centre-frame podium's words, its verdict and the three "anywhere" slots
+        rankWords: ['plenum', 'riser', 'general'],
+        verdict: [['CMP can replace CMR or CM ✓', 'replace'], ['CM can\'t replace CMP ✕', 'reverse']],
+        slots: ['ceiling', 'shaft', 'wall'],
+        rankLine: 'CMP > CMR > CM',
       },
       beats: [
         // b0
@@ -1296,7 +1312,7 @@ const LESSON_1_5 = {
         sixE: 'Wi-Fi 6E / Wi-Fi 7 only',
         // b3 (panel round 1): Brightwater's APs use 2.4 and 5 at once; the exam rule
         example: {
-          exam: 'exam room', waiting: 'waiting room', corner: 'far corner', xray: 'X-ray',
+          exam: 'exam room', waiting: 'waiting room', corner: 'far corner', xray: 'X-ray', l24Phone: '2.4 GHz · through the wall',
           cue: [['On the exam: range / walls → 2.4', 'exam3'], [' · speed / crowding → 5 or 6', 'speed3']],
           cuePhone: [['range / walls → 2.4', 'exam3'], ['speed / crowding → 5 or 6', 'speed3']],
         },
@@ -1371,7 +1387,9 @@ const LESSON_1_5 = {
           radio: '> 1 Gbps',
           cable: 'Cat 6a',
           port: 'multi-gig port (2.5G+)',
-          weakest: 'bottleneck: the port',
+          // «Otherwise» (panel round 2): the counter-case instead of a "bottleneck" label beside the new port
+          ghost: '1G port',
+          cap: ['a 1G port would cap the AP', 'a 1G port caps the AP'],
           mbits: '≈ 320 megabits',
         },
         lab: { lab: 16, text: 'the laptop\'s Wi-Fi standard', cue: 'sixteen' },
@@ -1410,7 +1428,7 @@ const LESSON_1_5 = {
         // b6
         {
           say: 'So, the exam rooms. Today\'s access points are 802.11n, Wi-Fi 4, and a forty-megabyte X-ray, that\'s about three hundred twenty megabits, takes several seconds to open on a tablet. The vets\' tablets support Wi-Fi 6, so Dana buys Wi-Fi 6 APs. Each one can pass more than a gigabit to its clients, so she cables them with Cat 6a and plugs them into multi-gigabit switch ports, two point five gig or faster. Otherwise the port behind the AP becomes the bottleneck. In Lab sixteen, you\'ll read which standard the exam-room laptop\'s card speaks.',
-          cues: { rooms: 'rooms', apn: '802.11n', fortymegabyte: 'forty-megabyte', tablets: 'tablets', buys: 'buys', gigabit: 'gigabit', '6a': '6a', faster: 'faster', port: 'port', bottleneck: 'bottleneck', sixteen: 'sixteen', mbits: 'megabits', multigig: 'multi-gigabit' },
+          cues: { rooms: 'rooms', apn: '802.11n', fortymegabyte: 'forty-megabyte', tablets: 'tablets', buys: 'buys', gigabit: 'gigabit', '6a': '6a', faster: 'faster', otherwise: 'otherwise', port: 'port', bottleneck: 'bottleneck', sixteen: 'sixteen', mbits: 'megabits', multigig: 'multi-gigabit' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: 802.11a and 802.11ac never use two point four gigahertz, 802.11b and 802.11g never use five, and 802.11n and 802.11ax use both, with 6E adding six.' },

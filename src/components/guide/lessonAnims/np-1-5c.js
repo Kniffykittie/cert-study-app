@@ -684,16 +684,16 @@ function DacRack({ A, P, scene }) {
     built: [270, 530], nolas: [270, 530], twLbl: [380, 294], cxLbl: [380, 474], trace: [260, 494, 240, 60], speeds: [270, 600, 'middle'],
     badge2: [446, 144], badge1: [446, 324], look: [270, 600],
     passive: [[300, 104], [300, 130]], brk: [300, 210, 390, 474], tooLong: [420, 246], aoc: [[300, 330], [470, 330]], aocS: 0.45,
-    cmp: { xd: 150, xo: 390, head: 420, lbl: 464, rows: [512, 562, 612], dacEnds: [110, 190], s: 0.4 }, aocLbl: [270, 616],
+    cmp: { xd: 170, xo: 390, head: 420, lbl: 464, rows: [512, 562, 612], dacEnds: [130, 210], s: 0.4, cap: 34 }, aocLbl: [270, 616],
     size: [304, 140], dac2: [[440, 222], [440, 302]], dac2Lbl: [440, 352],
     brk5: { sw: [40, 450, 48, 60], q: [130, 480], qs: 0.7, port: [130, 532], ends: [330, [420, 460, 500, 540]], es: 0.45, srv: 390, g: 424 },
     strip: { b: [40, 330], y: 616, x: [70, 300], lbl: [185, 600], stub: [632, 70, 120], x$: 126, few: [140, 638] },
   } : {
     tags: [336, 106, 216], meter: [330, 342, 157], store: [336, 252], opt: [[540, 206], [540, 248]], cord: [660, 228], $x: 594, over: [580, 330],
-    built: [560, 238], nolas: [500, 166], twLbl: [476, 196], cxLbl: [476, 396], trace: [640, 300, 260, 70], speeds: [912, 492, 'end'],
+    built: [560, 238], nolas: [500, 166], twLbl: [476, 196], cxLbl: [476, 396], trace: [652, 300, 256, 70], speeds: [912, 492, 'end'],
     badge2: [634, 130], badge1: [634, 330], look: [560, 291],
     passive: [[380, 100]], brk: [400, 166, 520, 640], tooLong: [590, 200], aoc: [[440, 330], [640, 330]], aocS: 0.5,
-    cmp: { xd: 500, xo: 760, head: 250, lbl: 300, rows: [352, 408, 462], dacEnds: [450, 550], s: 0.45 }, aocLbl: [540, 384],
+    cmp: { xd: 540, xo: 780, head: 250, lbl: 300, rows: [352, 408, 462], dacEnds: [490, 590], s: 0.45, cap: 470 }, aocLbl: [540, 384],
     size: [380, 160], dac2: [[560, 100], [560, 210]], dac2Lbl: [640, 160],
     brk5: { sw: [372, 300, 54, 70], q: [476, 335], qs: 0.8, port: [476, 394], ends: [686, [275, 315, 355, 395]], es: 0.5, srv: 746, g: 782 },
     strip: { b: [655, 905], y: 470, x: [675, 885], lbl: [780, 456], stub: [486, 675, 710], x$: 716, few: [730, 492] },
@@ -712,7 +712,7 @@ function DacRack({ A, P, scene }) {
       <g transform={rackT}>
         <RackBody h={rackH} bright={pulse(A, 'rack', 1.1)} storeK={storeK} cageHi={pulse(A, 'slots', 1.1) + 0.6 * pulse(A, 'plugs', 1.0)} />
         {/* b4 "length is fixed": the cage one rack unit lower that the DAC can't reach */}
-        {b === 4 && stretchK > 0.001 && <rect x={262} y={RACK.servers[0] - 10} width="34" height="20" rx="3" fill="none" stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="5 4" opacity={stretchK} />}
+        {b === 4 && stretchK > 0.001 && <rect x={250} y={RACK.servers[0] - 14} width="58" height="28" rx="4" fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeDasharray="6 4" opacity={stretchK} />}
         {/* the DAC: two module ends, the cable loops out to the right */}
         {dacO > 0.001 && (
           <g opacity={dacO * dacAlpha}>
@@ -721,7 +721,7 @@ function DacRack({ A, P, scene }) {
             {[0, 1].map(i => { const f = front(dacEnds[i]); const k = pulse(A, 'permanently', 1.2); return k > 0.001 && <circle key={`j${i}`} cx={f[0]} cy={f[1]} r="11" fill="var(--warning)" opacity={0.45 * k} /> })}
           </g>
         )}
-        {b === 4 && <XBadge x={290} y={(RACK.srv + 36 + RACK.servers[0] - 10) / 2 + 4} s={0.7} o={stretchK} />}
+        {b === 4 && <XBadge x={330} y={(RACK.srv + 36 + RACK.servers[0] - 14) / 2 + 2} s={1.1} o={stretchK} />}
         {[0, 1].map(i => <Optic key={`g${i}`} x={ghostX} y={seat[i][1]} rot={-90} s={0.5} dashed o={ghostO} />)}
       </g>
 
@@ -810,7 +810,13 @@ function DacRack({ A, P, scene }) {
           {cmpO > 0.001 && (() => {
             const C = G.cmp
             const [r0, r1, r2] = C.rows
-            const coin = (x, y, i, o) => <ellipse key={i} cx={x} cy={y - i * 9} rx="17" ry="6.5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" opacity={o} />
+            const coin = (x, y, i, o, top) => o > 0.001 && (
+              <g key={i} opacity={o}>
+                <path d={`M ${x - 21} ${y - i * 12} L ${x - 21} ${y - i * 12 + 6} A 21 10 0 0 0 ${x + 21} ${y - i * 12 + 6} L ${x + 21} ${y - i * 12}`} fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" />
+                <ellipse cx={x} cy={y - i * 12} rx="21" ry="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" />
+                {top && <Txt x={x} y={y - i * 12 + 6} s={18} w={900}>$</Txt>}
+              </g>
+            )
             const hop = b === 4 ? bump(A.since('whole') - 0.3, 1.0) : 0
             return (
               <g opacity={cmpO} data-obj="dac vs optics">
@@ -825,8 +831,10 @@ function DacRack({ A, P, scene }) {
                 <Txt x={C.xd} y={C.lbl} s={19} w={800}>DAC</Txt>
                 <Txt x={C.xo} y={C.lbl} s={19} w={800}>optics + fiber</Txt>
                 {/* cheapest: one coin vs three */}
-                {coin(C.xd, r0, 0, A.p('cheapest', 0.3, 0.1))}
-                {[0, 1, 2].map(i => coin(C.xo, r0, i, A.p('cheapest', 0.3, 0.25 + i * 0.2)))}
+                {/* row captions (row headers, left of the DAC column) */}
+                {['cost', 'power', 'delay'].map((w, i) => <Txt key={w} x={C.cap} y={C.rows[i] + 7} s={19} w={700} anchor={P ? 'start' : 'end'} fill="var(--text-secondary)" o={A.p(['cheapest', 'power', 'delay'][i], 0.4)}>{w}</Txt>)}
+                {coin(C.xd, r0, 0, A.p('cheapest', 0.3, 0.1), true)}
+                {[0, 1, 2].map(i => coin(C.xo, r0, i, A.p('cheapest', 0.3, 0.25 + i * 0.2), i === 2))}
                 {/* power: both bolts appear, the DAC's dims */}
                 <g transform={`translate(${C.xd} ${r1})`} opacity={A.p('power', 0.3) * (1 - 0.72 * A.p('power', 0.8, 0.4))}><Bolt /></g>
                 <g transform={`translate(${C.xo} ${r1})`} opacity={A.p('power', 0.3)}><Bolt /></g>
@@ -933,18 +941,18 @@ function plenumGeo(P) {
     tile: [[40, 500], [40, 524]], bandLbl: [[40, 184], [40, 424]],
     demo: [[60, 196], [455, 196]], flame: [257, 196], pvc: [[300, 252], [300, 276]], code: [60, 112],
     cmpTag: [300, 246], riserCable: [[485, 636], [485, 166]], riserLbl: [506, 152, 'end'], arrow: [455, 630, 410, 402], runSeg: 2,
-    podium: { x: [44, 112, 180], w: 60, base: 120, h: [80, 54, 28], cap: [40, 146], arrow: [[74, 42], [146, 22], [210, 72]] },
+    podium: { x: [44, 200, 356], w: 140, base: 420, h: [200, 135, 70], verdict: [[270, 454], [270, 480]], cost: [114, 204], slots: { y: 534, h: 40, lbl: 598 }, line: [40, 56], backdrop: [24, 176, 492, 436] },
     bad: [[290, 444], [410, 444]], badX: [430, 444], wall: [[250, 222], [250, 374]], cmTag: [274, 304],
     cmOk: [[60, 610], [200, 610]], cmOkTag: [130, 584],
     pills: { plenum: [350, 444, 'middle'], riser: [460, 492, 'end'], wall: [300, 340, 'start'] },
     fiber: [[60, 414], [440, 414]], check: [470, 116],
   } : {
     desk: [120, 446], deskLbl: [152, 458, 'start'], run: [[100, 434], [100, 318], [460, 318]],
-    card: [60, 90, 460, 150], card5: [60, 142, 560, 114], cardLines: [126, 168, 208], cardX: 84, chip: [40, 30, 320, 34], chipAt: [920, 50, 'end'],
+    card: [60, 90, 460, 150], card5: [60, 142, 600, 114], cardLines: [126, 168, 208], cardX: 84, chip: [40, 30, 320, 34], chipAt: [920, 50, 'end'],
     tile: [[330, 370]], bandLbl: [[76, 100], [76, 300]],
     demo: [[360, 108], [720, 108]], flame: [540, 108], pvc: [[540, 170]], code: [360, 214],
     cmpTag: [540, 150], riserCable: [[778, 466], [778, 84]], riserLbl: [790, 66, 'middle'], arrow: [808, 452, 292, 284], runSeg: 1,
-    podium: { x: [84, 150, 216], w: 58, base: 232, h: [80, 54, 28], cap: [40, 56], arrow: [[113, 148], [180, 116], [245, 188]] },
+    podium: { x: [250, 410, 570], w: 140, base: 340, h: [200, 135, 70], verdict: [[480, 374]], cost: [320, 122], slots: { y: 408, h: 40, lbl: 474 }, line: [40, 56], backdrop: [226, 96, 512, 392] },
     bad: [[500, 318], [700, 318]], badX: [725, 318], wall: [[300, 142], [300, 254]], cmTag: [322, 196],
     cmOk: [[560, 452], [700, 452]], cmOkTag: [630, 422],
     pills: { plenum: [600, 318, 'middle'], riser: [748, 200, 'end'], wall: [322, 238, 'start'] },
@@ -963,6 +971,22 @@ function RunPrint({ pts, seg = 0, text, o = 1, glow = 0, show = true }) {
     <g opacity={o}>
       {glow > 0.001 && <rect x={cx - w / 2 - 6} y={cy - 11} width={w + 12} height="22" rx="5" fill="var(--warning)" opacity={0.45 * glow} />}
       <Txt x={cx} y={cy + 7} s={19} w={800}>{unit}</Txt>
+    </g>
+  )
+}
+
+// a conduit seen end-on with water lying in it and the fiber above the water (plenum b5's "wet conduit")
+function WetConduit({ x, y, o = 1, t = 0, reduced }) {
+  if (o <= 0.001) return null
+  const ph = reduced ? 0 : t * 3
+  const wave = Array.from({ length: 9 }, (_, i) => `${(x - 12 + i * 3).toFixed(1)},${(y + 4 + 1.6 * Math.sin(ph + i)).toFixed(1)}`).join(' ')
+  return (
+    <g opacity={o} data-obj="wet conduit">
+      <clipPath id={`wc${Math.round(x)}`}><circle cx={x} cy={y} r="12" /></clipPath>
+      <g clipPath={`url(#wc${Math.round(x)})`}><rect x={x - 13} y={y + 4} width="26" height="10" fill="var(--accent-blue)" opacity="0.55" /></g>
+      <polyline points={wave} fill="none" stroke="var(--accent-blue)" strokeWidth="1.8" />
+      <circle cx={x} cy={y} r="13" fill="none" stroke="var(--text-primary)" strokeWidth="2.4" />
+      <circle cx={x} cy={y - 4} r="3" fill="var(--text-primary)" />
     </g>
   )
 }
@@ -1033,7 +1057,11 @@ function PlenumAir({ A, P, scene }) {
     ? [mix(cx0, hx0, foldK), mix(cy0, hy0, foldK), mix(cw0, hw0, foldK), mix(ch0, hh0, foldK)]
     : b === 5 ? [mix(hx0, L.card5[0], cardBack), mix(hy0, L.card5[1], cardBack), mix(hw0, L.card5[2], cardBack), mix(hh0, L.card5[3], cardBack)] : null
   const chipO = b >= 1 && b <= 3 ? A.p('buildings', 0.3, 0.4) : 0
-  const ladderO = b === 4 ? A.p('rule', 0.45) : b === 5 ? 1 - A.p('q5', 0.4) : 0
+  // b4 (round 2): on "rule" the building dims to 30% and the rank podium builds centre-frame; on "fiber" the podium
+  // leaves (a one-line "CMP > CMR > CM" stays in the corner) and the building returns for OFNP
+  const podO = b === 4 ? A.p('rule', 0.45) * (1 - A.p('fiber', 0.5)) : 0
+  const bldO = 1 - 0.7 * podO
+  const lineO = b === 4 ? A.p('fiber', 0.5, 0.3) : b === 5 ? 1 - A.p('q5', 0.4) : 0
   const line2 = A.on('cm') ? Q.line2[1][0] : Q.line2[0][0]
   const line2P = A.on('cm') ? 1 : A.p('desk', 0.6)
 
@@ -1062,6 +1090,7 @@ function PlenumAir({ A, P, scene }) {
 
   return (
     <g data-obj="plenum scene">
+      <g opacity={bldO}>
       <Section P={P} t={t} reduced={R} o={sec} air={air} fan={fan} handlerHi={pulse(A, 'handler', 1.2)} riserHi={pulse(A, 'shafts', 1.4)} wallHi={pulse(A, 'cmwall', 1.2)} smoke={smoke}>
         {/* the office desk and the quote's desk run */}
         <OfficeDesk x={L.desk[0]} y={L.desk[1]} glow={officeHi + pulse(A, 'desk', 1.0)} />
@@ -1081,7 +1110,7 @@ function PlenumAir({ A, P, scene }) {
         <RunPrint pts={L.bad} text="CMR" o={badO} />
         <XBadge x={L.badX[0]} y={L.badX[1]} o={badO} />
         <CableRun P={P} pts={L.wall} o={A.p('cmwall', 0.4) * tagsOut} p={A.p('cmwall', 0.6)} />
-        <CableRun P={P} pts={L.cmOk} o={A.p('ordinary', 0.4)} p={A.p('ordinary', 0.6)} />
+        <CableRun P={P} pts={L.cmOk} o={A.p('ordinary', 0.4) * tagsOut} p={A.p('ordinary', 0.6)} />
       </Section>
 
       {/* plenum band labels (own labels so they never sit on a cable) */}
@@ -1125,8 +1154,7 @@ function PlenumAir({ A, P, scene }) {
       <Txt x={L.cmTag[0]} y={L.cmTag[1]} s={19} w={800} anchor="start" o={A.p('cmwall', 0.4, 0.4) * othersDim * tagsOut}>{V.ratings.cm}</Txt>
       <Txt x={L.cmOkTag[0]} y={L.cmOkTag[1]} s={19} w={800} o={A.p('ordinary', 0.4, 0.4) * othersDim * tagsOut}>{V.ratings.cmOk}</Txt>
 
-      {/* b4: CMP can go anywhere */}
-      {Object.entries(L.pills).map(([k, [x, y, an]], i) => <Tag key={k} x={x} y={y} text="CMP" anchor={an} o={A.p('anywhere', 0.4, i * 0.25) * tagsOut} glow={pulse(A, 'anywhere', 1.2)} />)}
+      </g>
 
       {/* the quote: card → chip → (b4) ladder → card */}
       {cardRect && (
@@ -1156,6 +1184,8 @@ function PlenumAir({ A, P, scene }) {
                   <Txt x={L.cardX} y={70} s={19} w={800} anchor="start" o={A.p('wet', 0.3)}>{typ(Q.line1AddPhone[0][0], A.p('wet', 0.7)) + typ(Q.line1AddPhone[1][0], A.p('ofnp5', 0.5))}</Txt>
                 </>
                 : <Txt x={L.cardX} y={176} s={fs} w={800} anchor="start">{Q.line1 + typ(Q.line1Add[0][0], A.p('wet', 0.7)) + typ(Q.line1Add[1][0], A.p('ofnp5', 0.5))}</Txt>}
+              {/* "a wet conduit": a conduit end view with water in it */}
+              <WetConduit x={P ? 370 : 630} y={P ? 64 : 170} o={A.p('wet', 0.4)} t={t} reduced={R} />
               {(() => {
                 const y2 = P ? 100 : 210
                 const pre = 'Desk run: Cat 6 · '
@@ -1186,51 +1216,89 @@ function PlenumAir({ A, P, scene }) {
       )}
       <FiveQs P={P} chip={2} chipAt={L.chipAt} chipO={A.p('nearby', 0.3) * (1 - A.p('nearby', 0.4, 2.0))} />
 
-      {/* b4: the rank rule as a three-step podium (desktop: floor 2's room; phone: the top band); a CMP block slides
-          downhill onto CM ("higher replaces lower"), a CM block tries the reverse and stops (neutral ✕); one caption at a time */}
-      {ladderO > 0.001 && (() => {
+      {/* b4: the rank rule, centre-frame over the dimmed building: three steps (CMP / CMR / CM with "plenum / riser /
+          general"); "replace" drops a CMP block onto CM ✓; "reverse" sends a CM block toward CMP, it bounces (neutral ✕);
+          the verdict is a line under the podium; "anywhere" slides one CMP block into each of three slots */}
+      {podO > 0.001 && (() => {
         const Pd = L.podium
         const names = ['CMP', 'CMR', 'CM']
-        const [a0, c1, a1] = Pd.arrow
-        const qp = k => [mix(mix(a0[0], c1[0], k), mix(c1[0], a1[0], k), k), mix(mix(a0[1], c1[1], k), mix(c1[1], a1[1], k), k)]
-        const wayK = A.p('way', 0.7)
-        const repK = A.p('replace', 0.9)
-        const revK = A.p('reverse', 0.8) * 0.5
-        const chip = ([x, y], text, o, k) => o > 0.001 && (
-          <g key={k} opacity={o}>
-            <rect x={x - 26} y={y - 12} width="52" height="24" rx="5" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.2" />
-            <Txt x={x} y={y + 7} s={19} w={900}>{text}</Txt>
+        const W = Pd.w
+        const top = i => Pd.base - Pd.h[i]
+        const cx = i => Pd.x[i] + W / 2
+        const block = (x, y, w, h, text, o, k, glow = 0) => o > 0.001 && (
+          <g key={k} opacity={Math.min(1, o)}>
+            {glow > 0.001 && <rect x={x - 7} y={y - 7} width={w + 14} height={h + 14} rx="10" fill="var(--warning)" opacity={0.35 * glow} />}
+            <rect x={x} y={y} width={w} height={h} rx="7" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.6" />
+            <Txt x={x + w / 2} y={y + h / 2 + 8} s={22} w={900}>{text}</Txt>
           </g>
         )
-        const capI = A.on('costs') ? 2 : A.on('reverse') ? 1 : A.on('replace') ? 0 : -1
-        const pathD = `M ${a0[0]} ${a0[1]} Q ${c1[0]} ${c1[1]} ${a1[0]} ${a1[1]}`
+        // replace: a CMP block drops onto CM
+        const repK = A.p('replace', 0.8, 0, backOut)
+        const repO = A.p('replace', 0.2) * (1 - A.p('anywhere', 0.4))
+        const repY = mix(top(0) - 60, top(2) - 46, clamp(repK))
+        // reverse: a CM block heads for CMP's top and bounces back halfway
+        const sv = A.since('reverse')
+        const revK = sv >= 0 ? (sv < 0.6 ? sv / 0.6 : Math.max(0.6, 1 - (sv - 0.6) * 0.8)) * 0.5 : 0
+        const revO = A.p('reverse', 0.2) * (1 - A.p('anywhere', 0.4))
+        const rv = [mix(cx(2), cx(0), revK), mix(top(2) - 30, top(0) - 30, revK)]
+        const slotXs = [0, 1, 2].map(i => cx(i))
         return (
-          <g opacity={ladderO} data-obj="ratings podium">
+          <g opacity={podO} data-obj="ratings podium">
+            {/* a backdrop so the dimmed building's words never show through the podium */}
+            <rect x={Pd.backdrop[0]} y={Pd.backdrop[1]} width={Pd.backdrop[2]} height={Pd.backdrop[3]} rx="18" fill="var(--background)" opacity="0.92" />
             {names.map((n, i) => {
-              const k = A.p('rule', 0.5, i * 0.3)
+              const k = A.p('rule', 0.5, i * 0.35)
               if (k <= 0.001) return null
               const h = Pd.h[i] * k
               const dim = i > 0 ? 1 - 0.55 * A.p('others', 0.5) : 1
               const glow = i === 0 ? pulse(A, 'costs', 1.4) : 0
+              const ring = i === 0 ? A.p('anywhere', 0.4) * (1 - A.p('others', 0.6)) : 0
               return (
                 <g key={n} opacity={dim}>
-                  {glow > 0.001 && <rect x={Pd.x[i] - 6} y={Pd.base - h - 6} width={Pd.w + 12} height={h + 12} rx="8" fill="var(--warning)" opacity={0.35 * glow} />}
-                  <rect x={Pd.x[i]} y={Pd.base - h} width={Pd.w} height={h} rx="5" fill={tint('var(--text-secondary)', 12)} stroke="var(--text-primary)" strokeWidth="2.2" />
-                  <Txt x={Pd.x[i] + Pd.w / 2} y={Pd.base - h + 21} s={19} w={900} o={clamp(k * 2 - 1)}>{n}</Txt>
+                  {glow > 0.001 && <rect x={Pd.x[i] - 8} y={Pd.base - h - 8} width={W + 16} height={h + 16} rx="12" fill="var(--warning)" opacity={0.35 * glow} />}
+                  <rect x={Pd.x[i]} y={Pd.base - h} width={W} height={h} rx="8" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.6" />
+                  {ring > 0.001 && <rect x={Pd.x[i] - 6} y={Pd.base - h - 6} width={W + 12} height={h + 12} rx="12" fill="none" stroke="var(--text-primary)" strokeWidth="3" opacity={ring} />}
+                  <Txt x={cx(i)} y={Pd.base - h + 32} s={22} w={900} o={clamp(k * 2 - 1)}>{n}</Txt>
+                  <Txt x={cx(i)} y={Pd.base - h + 58} s={19} w={700} o={clamp(k * 2 - 1)} fill="var(--text-secondary)">{V.rankWords[i]}</Txt>
                 </g>
               )
             })}
-            {/* one way: downhill from CMP to CM */}
-            {wayK > 0.001 && <path d={pathD} fill="none" stroke="var(--text-secondary)" strokeWidth="2.4" strokeDasharray="7 5" opacity={wayK} />}
-            {wayK > 0.001 && (() => { const [x, y] = qp(1); const [px, py] = qp(0.92); const an = Math.atan2(y - py, x - px); return <path d={`M ${x} ${y} L ${x - 11 * Math.cos(an - 0.45)} ${y - 11 * Math.sin(an - 0.45)} L ${x - 11 * Math.cos(an + 0.45)} ${y - 11 * Math.sin(an + 0.45)} Z`} fill="var(--text-secondary)" opacity={wayK} /> })()}
-            {repK > 0.001 && chip(qp(repK), 'CMP', A.p('replace', 0.2), 'rep')}
-            <Check x={qp(1)[0] + (P ? 44 : 0)} y={qp(1)[1] - (P ? 0 : 30)} s={0.75} o={A.p('replace', 0.3, 0.9)} />
-            {revK > 0.001 && chip(qp(1 - revK), 'CM', A.p('reverse', 0.2), 'rev')}
-            {revK > 0.001 && (() => { const [x, y] = qp(0.5); return <XBadge x={x + 44} y={y} s={0.6} tone="neutral" o={A.p('reverse', 0.3, 0.8)} /> })()}
-            {capI >= 0 && <Txt x={Pd.cap[0]} y={Pd.cap[1]} s={P ? 19 : 20} w={800} anchor="start" o={A.p(V.rankCaps[capI][1], 0.35)}>{typ(V.rankCaps[capI][0], A.p(V.rankCaps[capI][1], 0.6))}</Txt>}
+            {/* one way: an arrow down the steps */}
+            {(() => {
+              const k = A.p('way', 0.7)
+              if (k <= 0.001) return null
+              const x0 = Pd.x[0] + W + 5, y0 = top(0) + 10, x1 = cx(2), y1 = top(2) - 60
+              return <Arrow x1={x0} y1={y0} x2={x1} y2={y1} p={k} c="var(--text-secondary)" w={3} dash="8 6" />
+            })()}
+            {block(cx(2) - 50, repY, 100, 40, 'CMP', repO, 'rep')}
+            <Check x={cx(2) + 70} y={top(2) - 26} o={A.p('replace', 0.3, 0.8) * (1 - A.p('anywhere', 0.4))} />
+            {block(rv[0] - 50, rv[1] - 20, 100, 40, 'CM', revO, 'rev')}
+            <XBadge x={rv[0] + 70} y={rv[1]} tone="neutral" o={A.p('reverse', 0.3, 0.6) * (1 - A.p('anywhere', 0.4))} />
+            {/* the verdict: one line under the podium (two on phones) */}
+            {Pd.verdict.length === 1
+              ? <Txt x={Pd.verdict[0][0]} y={Pd.verdict[0][1]} s={19} w={800} o={A.p('replace', 0.4)}>{typ(V.verdict[0][0], A.p('replace', 0.7)) + (A.on('reverse') ? typ(` · ${V.verdict[1][0]}`, A.p('reverse', 0.7)) : '')}</Txt>
+              : V.verdict.map(([text, cue], i) => <Txt key={cue} x={Pd.verdict[i][0]} y={Pd.verdict[i][1]} s={19} w={800} o={A.p(cue, 0.4)}>{typ(text, A.p(cue, 0.7))}</Txt>)}
+            {/* costs */}
+            <Txt x={Pd.cost[0]} y={Pd.cost[1]} s={P ? 19 : 20} w={800} o={A.p('costs', 0.4)}>{typ(V.rankCaps[2][0], A.p('costs', 0.6))}</Txt>
+            {/* anywhere: three slots, one CMP block slides into each */}
+            {slotXs.map((sx, i) => {
+              const o = A.p('anywhere', 0.4, i * 0.15)
+              if (o <= 0.001) return null
+              const k = A.p('anywhere', 0.6, 0.3 + i * 0.3)
+              const S = Pd.slots
+              return (
+                <g key={i} opacity={o}>
+                  <rect x={sx - 55} y={S.y} width="110" height={S.h} rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" strokeDasharray="7 5" />
+                  <Txt x={sx} y={S.lbl} s={19} w={700} fill="var(--text-secondary)">{V.slots[i]}</Txt>
+                  {k > 0.001 && block(sx - 50, S.y - 18 * (1 - k), 100, S.h, 'CMP', clamp(k * 2), `s${i}`)}
+                </g>
+              )
+            })}
           </g>
         )
       })()}
+      {/* after the podium leaves: the rule in one line in the corner */}
+      <Txt x={L.podium.line[0]} y={L.podium.line[1]} s={P ? 19 : 20} w={900} anchor="start" o={lineO}>{V.rankLine}</Txt>
     </g>
   )
 }

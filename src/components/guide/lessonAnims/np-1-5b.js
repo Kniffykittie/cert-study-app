@@ -451,7 +451,7 @@ function FiberCore({ A, P, scene }) {
           })}
           <Txt x={(bars.x0 + bars.x1) / 2} y={bars.y[1] + 34} s={19} w={700} fill="var(--text-secondary)" o={A.p('slowly', 0.4, 1.0)}>{v.fadeCaption}</Txt>
           {places.map(pl => {
-            const o = A.p(pl.cue, 0.4)
+            const o = A.p(pl.cue, 0.25)
             return o > 0.001 && (
               <g key={pl.cue} opacity={o}>
                 <Icon kind={pl.kind} x={pl.kind === 'building' ? pl.x - 18 : pl.x} y={placeY} s={1.2} />
@@ -525,6 +525,7 @@ function FiberCore({ A, P, scene }) {
             {cone > 0.001 && <path d={`M ${fx} ${optic.y - 5} L ${mix(fx, ex - 30, cone)} ${optic.y - 5 - 22 * cone} L ${mix(fx, ex - 30, cone)} ${optic.y + 5 + 22 * cone} L ${fx} ${optic.y + 5} Z`} fill={tint('var(--warning)', 18)} stroke="var(--warning)" strokeWidth="2" strokeDasharray="6 5" opacity={0.9} />}
             <g opacity={o}><g transform={`translate(${optic.x} ${optic.y}) rotate(-90) scale(${P ? 0.6 : 0.7})`}><rect x="-20" y="-56" width="40" height="112" rx="4" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="4" /><path d="M -15 56 L -15 71 L 15 71 L 15 56" fill="none" stroke="var(--text-secondary)" strokeWidth="4" /></g></g>
             <Txt x={optic.tag[0]} y={optic.tag[1]} s={19} w={700} o={A.p('module', 0.4)}>{v.opticTag}</Txt>
+            <Txt x={optic.x} y={optic.y - 28} s={19} w={800} o={o}>{v.opticLabel}</Txt>
             <g transform={`translate(${ex} ${ey}) scale(${1 + 0.25 * bump(since(A, 'damage'), 0.6)})`}><Icon kind="eye-no" x={0} y={0} s={1.2} o={A.p('never', 0.4)} /></g>
           </g>
         )
@@ -550,25 +551,30 @@ function OpticSide({ x, y, dir = 1, s = 0.7, o = 1 }) {
 }
 const opticReach = s => 70 * s // centre → bail tip
 
-// the received pulses as a full-width strip (phone b2): n peaks, smeared and overlapping in red as `smear` / `blur` grow
-function PulseStrip({ x0, x1, y, h, n = 3, smear = 0, blur = 0, o = 1, label, bits, bitsQ = 0, sharp = 0 }) {
+// the received pulses for the bit pattern "1 0 1": a flash only where the bit is 1. As `smear` grows the flashes widen
+// and spill into the empty 0 slot, which turns red with `blur` (the receiver can't tell them apart). Used full width
+// on phones (with a label) and as the small receiver strip at the end of each run on desktop (bits above it).
+function PulseStrip({ x0, x1, y, h, pattern = ['1', '0', '1'], smear = 0, blur = 0, o = 1, label, bits, bitsQ = 0, sharp = 0, bitsY }) {
   if (o <= 0.001) return null
+  const n = pattern.length
   const w = x1 - x0, base = y + h - 8, top = y + 10
-  const sig = mix(3, w / (n + 0.4), clamp(smear) * 0.55)
+  const sig = mix(Math.max(2.5, w / 60), w / n, clamp(smear))
   const cs = Array.from({ length: n }, (_, i) => x0 + (w * (i + 0.5)) / n)
+  const on = cs.filter((_, i) => pattern[i] === '1')
   const pts = Array.from({ length: 81 }, (_, j) => {
     const xx = x0 + (w * j) / 80
-    const val = cs.reduce((a, c) => a + Math.exp(-(((xx - c) / sig) ** 2)), 0)
-    return `${xx.toFixed(1)},${(base - Math.min(1.25, val) * (base - top) * mix(1, 0.7, smear)).toFixed(1)}`
+    const val = on.reduce((a, c) => a + Math.exp(-(((xx - c) / sig) ** 2)), 0)
+    return `${xx.toFixed(1)},${(base - Math.min(1.25, val) * (base - top) * mix(1, 0.6, clamp(smear))).toFixed(1)}`
   }).join(' ')
   return (
     <g opacity={o} data-obj="received pulses">
-      <Txt x={x0} y={y - 10} s={19} w={800} anchor="start">{label}</Txt>
+      {label && <Txt x={x0} y={y - 10} s={19} w={800} anchor="start">{label}</Txt>}
       <rect x={x0} y={y} width={w} height={h} rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
-      {blur > 0.001 && cs.slice(1).map((c, i) => <rect key={i} x={(cs[i] + c) / 2 - sig * 0.5} y={top} width={sig} height={base - top} fill={FAULT} opacity={0.35 * blur} />)}
+      {/* the 0 slot: dashed while empty, red once the neighbours' light fills it */}
+      {cs.map((c, i) => pattern[i] === '0' && <rect key={i} x={c - w / n / 2 + 3} y={top - 4} width={w / n - 6} height={base - top + 4} rx="4" fill={blur > 0.001 ? FAULT : 'none'} fillOpacity={0.35 * blur} stroke="var(--border)" strokeWidth="1.5" strokeDasharray="4 4" />)}
       <polyline points={pts} fill="none" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinejoin="round" />
-      {bits && bits.map((b2, i) => <Txt key={i} x={cs[i]} y={y + h + 24} s={19} w={800} fill={bitsQ > 0.5 ? FAULT_TEXT : 'var(--text-primary)'}>{bitsQ > 0.5 ? '?' : b2}</Txt>)}
-      {sharp > 0.001 && <Check x={x1 - 20} y={y + 18} s={0.6} o={sharp} />}
+      {bits && bits.map((b2, i) => <Txt key={i} x={cs[i]} y={bitsY ?? y + h + 24} s={19} w={800} fill={bitsQ > 0.5 ? FAULT_TEXT : 'var(--text-primary)'}>{bitsQ > 0.5 ? '?' : b2}</Txt>)}
+      {sharp > 0.001 && <Check x={label ? x1 - 20 : (x0 + x1) / 2} y={label ? y + 18 : y - 16} s={0.6} o={sharp} />}
     </g>
   )
 }
@@ -638,16 +644,17 @@ function FiberModes({ A, P, scene }) {
   const aux = 1 - tell // beams, rulers, cost marks, building, city: the b4 picture's extras leave on "tell"
   const jack = A.p('jacket', 0.6, 0, easeInOut)
   const K = P
-    ? { lx: 32, smL: 140, mmL: 320, sub: 24, sm: 200, mm: 400, ox: 54, os: 0.45, x0: 96, endSm: [300, 430], endMm: 300, rul: 30, rulL: 56,
-      tag: [[270, 62], [270, 88]], beamX: 32, chipX: 0, bld: [372, 400], bldL: [[372, 444], [372, 468]], city: [492, 160],
+    ? { lx: 32, smL: 140, mmL: 320, sub: 24, sm: 200, mm: 400, ox: 54, os: 0.45, x0: 96, endSm: [300, 430], endMm: 300, mmShort: 170, rul: 30, rulL: 56,
+      tag: [[270, 62], [270, 88]], beamX: 32, chipX: 0, bld: [252, 400], bldL: [[280, 394], [280, 418]], city: [492, 160], nts: [506, 282],
       stub: { x1: 300, mm: [380, 420, 460], name: 316, print: 256 }, br: null, flag: 172, srX: 60, trap: [270, 590], note: [270, 624], mem: [520, 548], letters: [300, 600] }
-    : { lx: 40, smL: 140, mmL: 300, sub: 26, sm: 190, mm: 380, ox: 100, os: 0.6, x0: 150, endSm: [460, 780], endMm: 460, rul: 34, rulL: 62,
-      tag: [[480, 64]], beamX: 200, chipX: 480, bld: [562, 380], bldL: [[588, 386]], city: [892, 190],
+    : { lx: 40, smL: 140, mmL: 300, sub: 26, sm: 190, mm: 380, ox: 100, os: 0.6, x0: 150, endSm: [460, 780], endMm: 460, mmShort: 300, rul: 34, rulL: 62,
+      tag: [[480, 64]], beamX: 200, chipX: 480, bld: [422, 380], bldL: [[448, 386]], city: [892, 190], nts: [916, 278],
       stub: { x1: 460, mm: [320, 360, 400], name: 480, print: 404 }, br: 690, flag: 330, srX: 108, note: [480, 470], letters: [520, 490] }
   const reach = opticReach(K.os)
   const beyond = A.p('beyond', 1.2, 0, easeInOut)
   const smEnd = mix(K.endSm[0], K.endSm[1], beyond * (1 - jack)) // the stub shrinks back for the shelf
-  const mmEnd = K.endMm
+  // the multimode reach is drawn in proportion (about a quarter of the frame); the stub length returns for the shelf
+  const mmEnd = mix(K.endMm, K.mmShort, A.p('hundreds', 1.0, 0, easeInOut) * (1 - jack))
   const mmY = jack > 0 ? mix(K.mm, K.stub.mm[1], jack) : K.mm
   const nearO = A.p('optic', 0.5) * (1 - jack)
   const farO = A.p('detector', 0.5) * (1 - jack)
@@ -706,7 +713,7 @@ function FiberModes({ A, P, scene }) {
           <FiberRun P={P} kind="single" y={SY} cladO={1 - hall} coreO={1 - hall}
             label={{ text: v.runs[0], o: 1, glow: bump(since(A, 'names'), 1.0) }} nts={A.p('tiny', 0.4, 0.6) * (1 - hall)}
             rays={[{ angle: 0, p: A.p('one', 1.6, 0, lin), o: rayO * raysDim }]} pulses={pulses}
-            receiver={{ o: P ? 0 : recvO, n: 3, sharp: A.p('sharp', 0.4) }} />
+            receiver={{ o: 0 }} />
           <FiberRun P={P} kind="multi" y={MY} cladO={1 - hall} coreO={1 - hall} hi={0.6 * A.p('limits', 0.5) * (1 - hall)}
             label={{ text: v.runs[1], o: 1, glow: bump(since(A, 'names'), 1.0) }}
             rays={[
@@ -715,7 +722,7 @@ function FiberModes({ A, P, scene }) {
               { angle: P ? 20 : 17, p: mix(0.04, 1, A.p('zigzag', 2.6, 0.2, lin)), o: A.p('many', 0.3, 0.4) * rayO * raysDim, bright: farther },
             ]}
             pulses={pulses}
-            receiver={{ o: P ? 0 : recvO, n: 3, smear: A.p('smeared', 1.2), blur: A.p('blur', 0.8), bits: ['1', '0', '1'], bitsQ: A.p('apart', 0.3) }} />
+            receiver={{ o: 0 }} />
           {/* mode numbers: a small numbered badge sitting on each multimode ray */}
           {showNum && [0, 1, 2].map(i => {
             const ang = [0, P ? 11 : 9, P ? 20 : 17][i]
@@ -737,8 +744,11 @@ function FiberModes({ A, P, scene }) {
             return o > 0.001 && <circle key={i} cx={P ? 70 + i * 30 : Gm.xr + 14 + i * 22} cy={P ? 576 : MY - 18 + i * 18} r="6" fill="var(--text-primary)" opacity={o} />
           })}
           {/* phone: the received pulses, full width in the empty lower half */}
-          {P && <PulseStrip x0={32} x1={508} y={460} h={56} n={3} label={v.inset[0]} sharp={A.p('sharp', 0.4)} o={recvO} />}
-          {P && <PulseStrip x0={32} x1={508} y={556} h={56} n={3} label={v.inset[1]} smear={A.p('smeared', 1.2)} blur={A.p('blur', 0.8)} bits={['1', '0', '1']} bitsQ={A.p('apart', 0.3)} o={recvO} />}
+          {P && <PulseStrip x0={32} x1={508} y={460} h={56} label={v.inset[0]} sharp={A.p('sharp', 0.4)} o={recvO} />}
+          {P && <PulseStrip x0={32} x1={508} y={556} h={56} label={v.inset[1]} smear={A.p('smeared', 1.2)} blur={A.p('blur', 0.8)} bits={['1', '0', '1']} bitsQ={A.p('apart', 0.3)} o={recvO} />}
+          {/* desktop: the receiver strip at the end of each run */}
+          {!P && <PulseStrip x0={Gs.xr + 6} x1={Gs.x1} y={SY - Gs.band / 2} h={Gs.band} sharp={A.p('sharp', 0.4)} o={recvO} />}
+          {!P && <PulseStrip x0={Gm.xr + 6} x1={Gm.x1} y={MY - Gm.band / 2} h={Gm.band} smear={A.p('smeared', 1.2)} blur={A.p('blur', 0.8)} bits={['1', '0', '1']} bitsQ={A.p('apart', 0.3)} bitsY={MY - Gm.band / 2 - 10} o={recvO} />}
           <Pill x={Gm.x0 + tw(v.runs[1], 20) + 18} y={MY - Gm.band / 2 - 20} text={v.keyIdea} s={19} anchor="start" c="var(--text-primary)" o={A.p('idea', 0.4) * (1 - hall)} />
           <Pill x={P ? 270 : 440} y={MY + Gm.band / 2 + 36} text={v.dispersion} s={19} c="var(--text-primary)" o={A.p('dispersion', 0.4) * (1 - hall)} />
           {/* the hallways */}
@@ -821,12 +831,15 @@ function FiberModes({ A, P, scene }) {
               {/* reach rulers */}
               {[0, 1].map(i => {
                 const y = (i === 0 ? K.sm : K.mm) + K.rul
-                const x1 = (i === 0 ? smEnd : mmEnd) + reach * 2
+                // single-mode runs off the right edge (10 km+); multimode stops at a flag a quarter of the way
+                const x1 = i === 0 ? (P ? 560 : 980) : mmEnd + reach * 2
                 const o = i === 0 ? A.p('beyond', 0.4) : A.p('hundreds', 0.4)
+                const draw = i === 0 ? A.p('beyond', 1.0, 0, easeInOut) : 1
+                const xe = mix(K.x0, x1, draw)
                 return o > 0.001 && (
                   <g key={i} opacity={o}>
-                    <path d={`M ${K.x0 - reach * 0.6} ${y - 6} L ${K.x0 - reach * 0.6} ${y} L ${x1} ${y} L ${x1} ${y - 6}`} fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
-                    <Txt x={P && i === 1 ? K.x0 : x1} y={(i === 0 ? K.sm : K.mm) + K.rulL} s={19} w={800} anchor={P && i === 1 ? 'start' : 'end'}>{i === 0 ? v.smRows[2][0] : v.mmRows[2][0]}</Txt>
+                    <path d={`M ${K.x0 - reach * 0.6} ${y - 6} L ${K.x0 - reach * 0.6} ${y} L ${xe} ${y}${i === 1 ? ` L ${xe} ${y - 6}` : ''}`} fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
+                    <Txt x={i === 0 ? (P ? 506 : 916) : P ? K.x0 : x1} y={(i === 0 ? K.sm : K.mm) + K.rulL} s={19} w={800} anchor={P && i === 1 ? 'start' : 'end'}>{i === 0 ? v.reachFlags.sm : v.reachFlags.mm}</Txt>
                   </g>
                 )
               })}
@@ -835,9 +848,10 @@ function FiberModes({ A, P, scene }) {
               <Txt x={K.ox} y={K.mm + K.rulL} s={20} w={900} o={A.p('cheaper', 0.4, 0.4)}>{v.cost[2]}</Txt>
               <g opacity={A.p('building', 0.4)}>
                 <Icon kind="building" x={K.bld[0]} y={K.bld[1]} s={1.2} />
-                {(P ? v.mmRowsPhone[3][0].split('\n') : [v.mmRows[3][0]]).map((ln, j) => <Txt key={j} x={K.bldL[j][0]} y={K.bldL[j][1]} s={19} w={700} anchor={P ? 'middle' : 'start'}>{ln}</Txt>)}
+                {(P ? v.mmRowsPhone[3][0].split('\n') : [v.mmRows[3][0]]).map((ln, j) => <Txt key={j} x={K.bldL[j][0]} y={K.bldL[j][1]} s={19} w={700} anchor="start">{ln}</Txt>)}
               </g>
               <Icon kind="city" x={K.city[0]} y={K.city[1]} s={P ? 0.8 : 1} o={A.p('beyond', 0.4, 0.8)} />
+              <Txt x={K.nts[0]} y={K.nts[1]} s={19} w={600} anchor="end" fill="var(--text-secondary)" o={A.p('beyond', 0.4, 1.0)}>{v.reachFlags.nts}</Txt>
             </g>
           )}
           {/* b6: the jacket shelf (stubs printed with their grade, colour names printed beside them) */}
@@ -1002,7 +1016,7 @@ function AnnexFiber({ A, P, scene }) {
         o={{ conduit: A.p('fiber', 0.6), fiber: A.p('singlemode', 0.5), ruler: A.p('fifty', 0.5), tick100: A.p('fifty', 0.4, 0.3) }}
         fiberP={A.p('singlemode', 1.2, 0, lin)} names={names} lbl={lbl}
         hi={{ conduit: Math.max(glowThink, bump(since(A, 'conduit'), 0.9)), cable: bump(since(A, 'planner'), 1.0) }}
-        link={{ o: A.p('puzzle', 0.4) * (1 - A.p('bonus', 0.4)) + A.p('copper', 0.4, 0.8), state: A.on('bonus') ? 'ok' : 'q' }} />
+        link={{ o: A.p('puzzle', 0.4), state: A.on('planner') ? 'ok' : 'q' }} />
       {/* the "?" pulses on "why" */}
       {(() => { const k = bump(since(A, 'why'), 0.8); if (k <= 0.001) return null; const [lx, ly] = pts.link; return <circle cx={lx} cy={ly} r={18 + 12 * k} fill="none" stroke="var(--warning)" strokeWidth="3" opacity={k} /> })()}
       {/* b0: the twisted-pair runner and its limit */}
@@ -1070,20 +1084,17 @@ function AnnexFiber({ A, P, scene }) {
         return (
           <g opacity={o}>
             <Icon kind="digger" x={dx} y={dy + dig * A.p('digging', 0.3) * (1 - A.p('expensive', 0.3, 1.5))} s={1.4} />
-            <Txt x={P ? dx - 24 : dx} y={P ? dy + 46 : dy - 34} s={20} w={900} o={A.p('expensive', 0.4)}>{v.digger.cost}</Txt>
-            <g opacity={A.p('twice', 0.4)}>
+            {!P && <Txt x={dx} y={dy - 34} s={20} w={900} o={A.p('expensive', 0.4)}>{v.digger.cost}</Txt>}
+            {P && <Txt x={map(320, 0)[0] + 24} y={334} s={19} w={800} anchor="start" o={A.p('expensive', 0.4)}>{typ(v.digOnce.slice(0, v.digOnce.indexOf(v.digger.cost)), A.p('twice', 0.5, 0, lin)) + v.digger.cost}</Txt>}
+            <g opacity={P ? 0 : A.p('twice', 0.4)}>
               <Txt x={P ? dx + 22 : dx + 60} y={P ? dy + 46 : dy - 34} s={20} w={800}>{v.digger.twice}</Txt>
               <line x1={(P ? dx + 22 : dx + 60) - 18} y1={(P ? dy + 46 : dy - 34) - 7} x2={(P ? dx + 22 : dx + 60) - 18 + 36 * A.p('twice', 0.5, 0.3)} y2={(P ? dy + 46 : dy - 34) - 7} stroke="var(--text-primary)" strokeWidth="3" />
             </g>
           </g>
         )
       })()}
-      {/* the planner ✓ on the cable label */}
-      {(() => {
-        const [cx, cy] = P ? map(320, 411) : [456, 440]
-        const x = P ? cx + tw(N.cablePhone.l1, 19, 0.53) + 18 : cx + tw(N.cable[1], 20, 0.53) / 2 + 20
-        return <><Check x={x} y={cy - 7} s={0.6} o={A.p('planner', 0.4) * (1 - bonus)} /><Burst x={x} y={cy - 7} s={since(A, 'planner')} r={14} reduced={A.reduced} /></>
-      })()}
+      {/* on "planner" the conduit's "?" turns into the ✓ (AnnexMap's link state); a burst marks the change */}
+      <Burst x={pts.link[0]} y={pts.link[1]} s={since(A, 'planner')} r={18} reduced={A.reduced} />
       {/* b3: no metal, lightning, the copper ghost */}
       {!P && <Pill x={460} y={238} text={v.noMetal} s={20} c="var(--text-primary)" o={A.p('metal', 0.4)} />}
       {(() => {
@@ -1270,7 +1281,7 @@ function FiberPlugs({ A, P, scene }) {
   // ---------- b5: polish + cleaning ----------
   const tipsO = A.p('habits', 0.5)
   const TP = P
-    ? { a: [150, 200], b: [390, 200], len: 100, h: 48, sw: 266, mate: [270, 392], mlen: 120, mx: [270, 344], cap: [150, 508], ev: [380, 508], R: 36, dirty: [270, 622] }
+    ? { a: [150, 230], b: [390, 230], len: 160, h: 76, sw: 300, mate: [270, 444], mlen: 120, mx: [270, 394], cap: [150, 520], ev: [380, 520], R: 36, dirty: [270, 628] }
     : { a: [330, 200], b: [630, 200], len: 130, h: 56, sw: 262, mate: [480, 360], mlen: 140, mx: [480, 312], cap: [290, 440], ev: [520, 440], R: 40, dirty: [760, 446] }
   const mateK = A.p('mate', 0.9, 0, easeInOut)
   return (
@@ -1546,7 +1557,7 @@ function FiberPlugs({ A, P, scene }) {
                           {isApc && rk > 0.6 && <circle cx={end[0]} cy={end[1]} r="9" fill="var(--warning)" opacity="0.3" />}
                         </g>
                       )}
-                      <Txt x={isApc ? x - 20 : x} y={P ? 140 : 146} s={19} w={800} o={rk}>{isApc ? v.reflect.apc : v.reflect.upc}</Txt>
+                      <Txt x={isApc ? x - 20 : x} y={P ? 176 : 146} s={19} w={800} o={rk}>{isApc ? v.reflect.apc : v.reflect.upc}</Txt>
                     </g>
                   )
                 })()}
@@ -1564,7 +1575,7 @@ function FiberPlugs({ A, P, scene }) {
               </g>
             )
           })}
-          <Txt x={P ? 270 : TP.b[0]} y={P ? 324 : 326} s={19} w={700} o={A.p('provider', 0.4) * (1 - A.p('mate', 0.4))}>{v.reflect.provider}</Txt>
+          <Txt x={P ? 270 : TP.b[0]} y={P ? 372 : 326} s={19} w={700} o={A.p('provider', 0.4) * (1 - A.p('mate', 0.4))}>{v.reflect.provider}</Txt>
           {/* mating UPC to APC leaves a wedge gap (a fault) */}
           {mateK > 0.001 && (
             <g opacity={A.p('mate', 0.4)}>

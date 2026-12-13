@@ -13,7 +13,7 @@ import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/Lesso
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { ClockPill } from '@/components/guide/lessonAnims/np-1-3'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
-import { Whiteboard, FiveQs, LinkPath, linkPathGeo, PairRun, Scope, CableEnd, Plug, RowTable } from '@/components/guide/lessonAnims/np-1-5'
+import { Whiteboard, dockChipBox, FiveQs, LinkPath, linkPathGeo, PairRun, pairGeo, Scope, CableEnd, Plug, RowTable } from '@/components/guide/lessonAnims/np-1-5'
 
 const { Txt, Device, Pill, Check, Burst, XBadge, Qmark, TicketCard, MediaIcon, tint, clamp, mix } = KIT
 
@@ -98,6 +98,30 @@ function Noise({ x0, y0, x1, y1, p = 1, o = 1, n = 3, spread = 18, c = FAULT, ph
           const zz = (j % 2 ? 6 : -6) * (1 + 0.3 * Math.sin(phase + i))
           return `${(mix(sx, ex, q) + nx * zz).toFixed(1)},${(mix(sy, ey, q) + ny * zz).toFixed(1)}`
         }).join(' ')
+        return <polyline key={i} points={pts} />
+      })}
+    </g>
+  )
+}
+
+// the motor's EMI rays, drawn here in amber (noise is a hazard, not a fault); same targets as PairRun's own strokes
+// (the crossings when twisted, the near wire when straight)
+function EmiRays({ P, x0, x1, y, twist = 1, tight = 1, o = 1, p = 1 }) {
+  if (o <= 0.001 || p <= 0.001) return null
+  const G = pairGeo(P)
+  const per = mix(G.period, P ? 34 : 36, clamp(tight - 1))
+  const sep = P ? 9 : 10
+  const xs = []
+  for (let x = x0 + per / 2; x < x1 - 4; x += per / 2) xs.push(x)
+  const targets = twist > 0.5 ? [0.12, 0.3, 0.5, 0.7, 0.88].map(f => xs[Math.round(f * (xs.length - 1))]) : [x0 + (x1 - x0) * 0.3, x0 + (x1 - x0) * 0.5, x0 + (x1 - x0) * 0.7]
+  const ty = twist > 0.5 ? y : y - sep
+  const [mx, my] = G.motor
+  const k = clamp(p)
+  return (
+    <g opacity={o} fill="none" stroke={WARN} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      {targets.map((tx, i) => {
+        const ex = mix(mx, tx, k), ey = mix(my + 24, ty - 4, k)
+        const pts = Array.from({ length: 7 }, (_, j) => { const q = j / 6; return `${(mix(mx, ex, q) + (j % 2 ? 6 : -6)).toFixed(1)},${mix(my + 24, ey, q).toFixed(1)}` }).join(' ')
         return <polyline key={i} points={pts} />
       })}
     </g>
@@ -207,7 +231,7 @@ function MediaOpen({ A, P, scene }) {
     { o: A.p('far', 0.3), p: tp(A, 'far', fq.rows[0].text), note: farNote, noteP: farP, note2: far2, note2P: far2P },
     { o: A.p('fast', 0.3), p: tp(A, 'fast', fq.rows[1].text) },
     { o: A.p('nearby', 0.3), p: tp(A, 'nearby', fq.rows[2].text), note: nearNote, noteP: nearP, iconO: [A.p('noise', 0.4), A.p('fire', 0.4)] },
-    { o: A.p('move', 0.3), p: tp(A, 'move', fq.rows[3].text), walk },
+    { o: A.p('move', 0.3), p: tp(A, 'move', fq.rows[3].text), walk: P ? walk : 0 },
     { o: A.p('cost', 0.3), p: tp(A, 'cost', fq.rows[4].text), iconO: [A.p('parts', 0.4), A.p('labor', 0.4)] },
   ]
   const compact = A.p('pocket', 0.9, 0, easeInOut)
@@ -305,6 +329,11 @@ function MediaOpen({ A, P, scene }) {
         )
       })}
       {medO > 0.001 && <Txt x={P ? 270 : 780} y={medY} s={19} w={700} anchor="middle" o={medO}>{typ(v.mediumLine, tp(A, 'medium', v.mediumLine))}</Txt>}
+      {/* desktop: a second tablet walks the row's empty note line (round 2: never over the "Does it move?" label) */}
+      {!P && walk > 0.001 && walk < 0.999 && (() => {
+        const k = Math.sin(Math.PI * walk)
+        return <g opacity={Math.min(1, k * 4) * (1 - compact)} transform={`translate(${712 + 180 * k} 395) scale(0.7)`}><Glyph kind="tablet" c="var(--text-primary)" /></g>
+      })()}
       <FiveQs P={P} rows={rows} heading={fqHeading} slots={slots} compact={compact} flip={flip} badgeTag={{ text: v.badgeTag, o: A.p('scenario', 0.4), p: tp(A, 'scenario', v.badgeTag) }} />
     </g>
   )
@@ -393,11 +422,11 @@ function PairTwist({ A, P, scene }) {
   const wireTo = P ? [PN.x + 32, PN.y - 4] : [PN.x, PN.y - 11]
   const wx = mix(wireFrom[0], wireTo[0], gnd), wy = mix(wireFrom[1], wireTo[1], gnd)
   const GS = P ? [PN.x - 50, PN.y] : [PN.x, PN.y + 26]
-  const bondedHi = bump(A.since('bonded'), 1.4) + 0.4 * A.p('bonded', 0.4) * (1 - A.p('collect', 0.4))
+  const bondedHi = 0
   const drainsO = A.p('drains', 0.4) * (1 - A.p('blocking', 0.4))
   const flowK = A.on('blocking', 0.4) && !A.reduced ? (fin(A.since('blocking'), A.t) * 0.8) % 1 : 0
   const fibO = A.p('fib', 0.4) * (P ? 1 - catchK : 1)
-  const okO = A.p('blocking', 0.4, 0.5)
+  const okO = A.p('blocking', 0.4)
   const okAt = P ? [390, 210] : [CE.x + CE.r * 0.72 + 6, CE.y - CE.r * 0.72 - 6]
   return (
     <g>
@@ -424,7 +453,8 @@ function PairTwist({ A, P, scene }) {
       <g transform={`translate(0 ${2 * Y}) scale(1 -1)`}>
         <PairRun P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} jacket={jacketO} wires={wiresO} crossings={crossings} pulse={pulse} />
       </g>
-      <PairRun P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} wires={0} motor={motorO} emi={{ o: emiO, p: emiP }} emiTag={A.p('emi', 0.4)} />
+      <PairRun P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} wires={0} motor={motorO} emiTag={A.p('emi', 0.4)} />
+      <EmiRays P={P} x0={x0} x1={G.x1} y={Y} twist={twist} tight={tight} o={emiO} p={emiP} />
       {motorO > 0.001 && <Txt x={(P ? 160 : 400) - 42} y={(P ? 104 : 118) + 7} s={20} w={800} anchor="end" o={motorO}>motor</Txt>}
       {/* tags under the pair (b3) */}
       {A.on('faster') && <Txt x={P ? 270 : 400} y={P ? 640 : 320} s={20} w={800} o={A.p('faster', 0.4) * (1 - A.p('utp', 0.4))}>{typ(v.tighter, tp(A, 'faster', v.tighter))}</Txt>}
@@ -453,8 +483,8 @@ function PairTwist({ A, P, scene }) {
       {/* noise bouncing off the shield (b4–b5) */}
       {bounceO > 0.001 && (
         <g opacity={bounceO * big}>
-          <Noise x0={src[0]} y0={src[1]} x1={edge[0]} y1={edge[1]} p={Math.min(1, q * 2)} o={1 - Math.max(0, (q - 0.5) * 2)} n={3} phase={t * 3} />
-          {q > 0.5 && <Noise x0={edge[0]} y0={edge[1]} x1={edge[0] + (P ? 40 : 50)} y1={edge[1] + (P ? 10 : -70)} p={(q - 0.5) * 2} o={1 - (q - 0.5) * 2} n={2} spread={14} phase={t * 3} />}
+          <Noise x0={src[0]} y0={src[1]} x1={edge[0]} y1={edge[1]} p={Math.min(1, q * 2)} o={1 - Math.max(0, (q - 0.5) * 2)} n={3} phase={t * 3} c={WARN} />
+          {q > 0.5 && <Noise x0={edge[0]} y0={edge[1]} x1={edge[0] + (P ? 40 : 50)} y1={edge[1] + (P ? 10 : -70)} p={(q - 0.5) * 2} o={1 - (q - 0.5) * 2} n={2} spread={14} phase={t * 3} c={WARN} />}
         </g>
       )}
       <PowerBox x={PB[0]} y={PB[1]} o={A.p('xray', 0.4) * big} />
@@ -489,6 +519,7 @@ function PairTwist({ A, P, scene }) {
           <Txt x={P ? 236 : 434} y={P ? 404 : 362} s={19} w={700} anchor={P ? 'end' : 'start'} fill="var(--text-secondary)">{typ('drains noise to ground', tp(A, 'drains', 'drains noise to ground'))}</Txt>
         </g>
       )}
+      {A.on('blocking') && <Txt x={P ? 236 : 434} y={P ? 404 : 362} s={19} w={800} anchor={P ? 'end' : 'start'} o={A.p('blocking', 0.3)}>{typ('bonded: blocks noise', A.p('blocking', 0.4, 0, lin))}</Txt>}
       {A.on('panel') && <Txt x={P ? PN.x : 470} y={P ? 510 : 416} s={19} w={700} anchor={P ? 'middle' : 'start'} o={A.p('panel', 0.3)}>{typ(v.panel, tp(A, 'panel', v.panel))}</Txt>}
       {A.on('closet') && (
         <g opacity={A.p('closet', 0.4)}>
@@ -578,9 +609,13 @@ function CatLadder({ A, P, scene }) {
       cellOn(A, r.speed),
       r.ghost && sixAGhost ? { t: r.ghost[0], o: A.p(r.ghost[1], 0.3), ghost: 1, c: 'var(--text-secondary)' } : cellOn(A, r.dist, { glow: id !== 'cat7' && id !== 'cat8' ? distGlow : 0, ring: r.ring && r.ring[1] === 't30' ? A.p('t30', 0.4) : 0 }),
     ]
-    const star5e = id === 'cat5e' && r.star && A.on(r.star[1]) ? ' · ' + typ(r.star[0], tp(A, r.star[1], r.star[0])) : ''
-    const subT = subText(A, r.subs) + star5e
-    const tag = r.star && id !== 'cat5e' && A.on(r.star[1]) ? { t: typ(r.star[0], tp(A, r.star[1], r.star[0])), o: A.p(r.star[1], 0.3) } : r.tag && A.on(r.tag[1]) ? { t: typ(r.tag[0], tp(A, r.tag[1], r.tag[0])), o: A.p(r.tag[1], 0.3), c: WARN } : null
+    // the marks' legends live in the rows' sub-lines (round 2): Cat 5e's sub becomes "e = enhanced · ★ minimum…" on
+    // «minimum»; Cat 6a's becomes "☆ 10 Gbps at 100 m: Cat 6a minimum" on «6a» (b4), clear of the Distance band
+    const starOn = r.star && A.on(r.star[1])
+    const subT = id === 'cat5e' && starOn ? r.subs[0][0] + ' · ' + typ(r.star[0], tp(A, r.star[1], r.star[0]))
+      : id === 'cat6a' && starOn ? typ(r.star[0], tp(A, r.star[1], r.star[0]))
+        : subText(A, r.subs)
+    const tag = r.tag && A.on(r.tag[1]) ? { t: typ(r.tag[0], tp(A, r.tag[1], r.tag[0])), o: A.p(r.tag[1], 0.3), c: WARN } : null
     return {
       id, y: yOf(id), o: rowO(r) * (id === 'cat7' ? ins7 : 1), dx: id === 'cat7' ? 120 * (1 - ins7) : 0,
       c: r.secondary ? 'var(--text-secondary)' : undefined, hi: id === 'cat6a' ? hi6a : 0,
@@ -629,8 +664,8 @@ function CatLadder({ A, P, scene }) {
     const o = rowO(r) * (id === 'cat7' ? ins7 : 1)
     if (o <= 0.001) return null
     const rc = r.secondary ? 'var(--text-secondary)' : 'var(--text-primary)'
-    const star = r.star && r.star[1] === 'minimum' && A.on('minimum')
-    const catT = typ(r.cat, tp(A, r.cue, r.cat)) + (star ? ' ★' : '')
+    const star = r.star && A.on(r.star[1])
+    const catT = typ(r.cat, tp(A, r.cue, r.cat)) + (star ? (id === 'cat5e' ? ' ★' : ' ☆') : '')
     const sp = cellOn(A, r.speed)
     const ds = r.ghost && sixAGhost ? { t: r.ghost[0], o: A.p(r.ghost[1], 0.3), ghost: 1 } : cellOn(A, r.dist)
     const mh = cellOn(A, r.mhz)
@@ -659,16 +694,15 @@ function CatLadder({ A, P, scene }) {
           </text>
         )}
         {id === 'cat6' && A.p('fiftyfive', 0.4) > 0.001 && <line x1={32 + tw('250 MHz · 10 Gbps ', 19, 0.52)} y1={y + 33} x2={32 + tw('250 MHz · 10 Gbps ', 19, 0.52) + (tw('only to 55 m', 19, 0.52) + 6) * A.p('fiftyfive', 0.5, 0, lin)} y2={y + 33} stroke={WARN} strokeWidth="3" strokeLinecap="round" />}
-        {id === 'cat6' && A.on('mix') && <Txt x={506} y={y + 26} s={19} w={800} anchor="end" fill={WARN} o={A.p('mix', 0.4)}>{typ(r.tag[0], tp(A, 'mix', r.tag[0]))}</Txt>}
+        {id === 'cat6' && A.on('mix') && <Txt x={506} y={y + 26} s={19} w={800} anchor="end" fill={WARN} o={A.p('mix', 0.4) * (1 - A.p('trick', 0.4))}>{typ(r.tag[0], tp(A, 'mix', r.tag[0]))}</Txt>}
+        {id === 'cat5e' && A.on(v.phoneStricter[1]) && <Txt x={32} y={y + 50} s={19} w={700} anchor="start" o={A.p(v.phoneStricter[1], 0.4) * (1 - A.p('r6', 0.3))}>{typ(v.phoneStricter[0], tp(A, v.phoneStricter[1], v.phoneStricter[0]))}</Txt>}
         {(id === 'cat5e' || id === 'cat6a') && lettersGlow > 0.001 && <rect x={32 + tw(line2a + sep, 19) - 4} y={y + 9} width={tw(id === 'cat5e' ? 'e = enhanced' : 'a = augmented', 19) + 8} height={24} rx="6" fill={WARN} opacity={0.35 * lettersGlow} />}
         {id === 'cat6a' && apT && <g transform={`translate(490 ${y + 18}) scale(0.6)`} opacity={A.p(r.ap[1], 0.4)}><Glyph kind="wifi" c="var(--text-primary)" /></g>}
       </g>
     )
   }
   // phone note lane (y 600): the latest note
-  let pNote = null
-  if (P) v.phoneNotes.forEach(([text, key]) => { if (A.on(key)) pNote = key === 'mix' ? null : [text, key] })
-  const pNoteO = pNote ? A.p(pNote[1], 0.35) * tableO : 0
+  // phone footer under the table: one legend line per mark (★, then ☆), each typed on its word
   // desktop sub glows (letters) and the 55 m ring
   const subGlow = id => {
     const r = R[id]
@@ -705,11 +739,11 @@ function CatLadder({ A, P, scene }) {
                 )
               })()}
               {order.filter(id => id !== 'cat7').map(id => {
-                const so = 0.55 * (1 - rowO(R[id])) * (1 - A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1)
+                const so = 0.55 * (1 - rowO(R[id])) * (1 - A.p('freq', 0.4) * (1 - A.p('ladder', 0.4))) * (id === 'cat5' ? 1 - A.p('cat', 0.3) * (1 - A.p('ladder', 0.4)) : 1) * (id === 'cat6' ? 1 - A.p(v.phoneStricter[1], 0.3) : 1)
                 return so > 0.001 && <rect key={`slot${id}`} x={24} y={yOf(id) - 26} width={492} height={52} rx="10" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={so} />
               })}
               {order.map(phoneRow)}
-              {pNoteO > 0.001 && <Txt x={270} y={600} s={19} w={800} o={pNoteO} fill={pNote[1] === 'mix' ? WARN : 'var(--text-primary)'}>{typ(pNote[0], tp(A, pNote[1], pNote[0]))}</Txt>}
+              {v.phoneNotes.map(([text, key], i) => A.on(key) && <Txt key={key} x={32} y={586 + 30 * i} s={19} w={700} anchor="start" o={A.p(key, 0.35)}>{typ(text, tp(A, key, text))}</Txt>)}
             </g>
             : <g>
               {order.filter(id => id !== 'cat7').map(id => {
@@ -721,7 +755,7 @@ function CatLadder({ A, P, scene }) {
               {lettersGlow > 0.001 && ['cat5e', 'cat6a'].map(subGlow)}
               {A.p('fiftyfive', 0.4) > 0.001 && <line x1={80 + tw('10 Gbps ', 19, 0.52)} y1={yOf('cat6') + 31} x2={80 + tw('10 Gbps ', 19, 0.52) + (tw('only to 55 m', 19, 0.52) + 6) * A.p('fiftyfive', 0.5, 0, lin)} y2={yOf('cat6') + 31} stroke={WARN} strokeWidth="3" strokeLinecap="round" />}
               {A.on('eightyfive') && (
-                <g opacity={A.p('eightyfive', 0.4)}>
+                <g opacity={A.p('eightyfive', 0.4) * (1 - A.p('star6a', 0.3))}>
                   <g transform={`translate(${250} ${yOf('cat6a') + 18}) scale(0.6)`}><Glyph kind="wifi" c="var(--text-primary)" /></g>
                   <Txt x={272} y={yOf('cat6a') + 24} s={19} w={700} anchor="start">{typ(R.cat6a.ap[0], tp(A, 'eightyfive', R.cat6a.ap[0]))}</Txt>
                 </g>
@@ -739,7 +773,7 @@ function CatLadder({ A, P, scene }) {
         <g>
           <Whiteboard P={P} frameO={0} cards={[{ ...card0, o: A.p('room4', 0.3) }, { o: 0 }, { o: 0 }, { o: 0 }]}
             dock={{ card: 0, k: dockK, text: fixed ? card0.dockDone : card0.dock, red: fixed ? null : card0.dockFault, mark: fixed ? 'done' : 'fault', hi: bump(A.since('fixed'), 0.9) }} />
-          {fixed && <Burst x={P ? 506 - tw(card0.dockDone, 19, 0.5) - 30 : 60} y={46} s={A.since('fixed')} r={24} reduced={A.reduced} />}
+          {fixed && (() => { const bx = dockChipBox(P, card0.dockDone); return <Burst x={bx.x0 + bx.W - 18} y={30 + bx.H / 2} s={fin(A.since('fixed'), 9)} r={13} up reduced={A.reduced} /> })()}
           {/* the switch end's speed and (phone) the PC's name */}
           {(() => {
             const o = A.p('room4', 0.4)
@@ -784,7 +818,7 @@ function CatLadder({ A, P, scene }) {
           {A.on('examrule') && <Pill x={P ? 160 : 60} y={P ? 190 : 110} anchor="start" s={P ? 19 : 20} c="var(--text-primary)" text={typ(pay.exam, tp(A, 'examrule', pay.exam))} o={A.p('examrule', 0.3)} />}
           {A.on('real') && <Txt x={ceX} y={P ? 376 : 92} s={20} w={800} o={A.p('real', 0.4)}>{typ(pay.fieldTag, tp(A, 'real', pay.fieldTag))}</Txt>}
           {/* the cable tester at the jack */}
-          {testerO > 0.001 && (() => {
+          {testerO > 0.001 && <g opacity={1 - 0.65 * A.p('recables', 0.5)}>{(() => {
             const [tx0, ty0] = P ? [196, 356] : [620, 400]
             const from = P ? [tx0, ty0 + 18] : [tx0 + 34, ty0]
             const to = P ? [LP.px + 14, jackC[1]] : [jackC[0], 362]
@@ -796,9 +830,9 @@ function CatLadder({ A, P, scene }) {
                 <circle cx={tx0 + 54} cy={ty0 + 16} r="4" fill={brokenO > 0.5 && !A.on('comes') ? FAULT : 'var(--text-secondary)'} />
               </g>
             )
-          })()}
+          })()}</g>}
           {brokenO > 0.001 && (
-            <g opacity={brokenO}>
+            <g opacity={brokenO * (1 - 0.65 * A.p('recables', 0.5))}>
               <CableEnd P={P} x={ceX} y={ceY} r={40} kind="utp" labelSide="none" />
               {[0, 1, 2].map(i => {
                 const ok = i < 2 ? A.p('two', 0.4) : A.p('all', 0.4)
@@ -822,7 +856,7 @@ function CatLadder({ A, P, scene }) {
 // ====================================================================================================================
 function RjPlugs({ A, P, scene }) {
   const v = scene.visual
-  const L = P ? { a: [140, 280], b: [396, 280], s: 3.6, lab: 404, pitch: 32 } : { a: [300, 252], b: [660, 252], s: 4.4, lab: 376, pitch: 32 }
+  const L = P ? { a: [140, 330], b: [396, 330], s: 3.6, lab: 454, pitch: 32 } : { a: [300, 252], b: [660, 252], s: 4.4, lab: 376, pitch: 32 }
   const bright = mix(0.45, 1, A.p('plugs', 0.5))
   const slideK = A.p('fits', 2.2, 0, easeInOut)
   const bx = mix(L.b[0], L.a[0], slideK)
@@ -925,17 +959,20 @@ function NameDecode({ A, P, scene }) {
   const blockW = i => texts[i].length * cw + (P ? 24 : 40)
   const blockH = P ? 60 : 70
   const nameO = 1 - together
-  // b0 (panel round 1): a dashed plate skeleton from frame 1; the amendment names take its place on «letters» and slide
-  // off on «nobody»; the solid plate draws on «name» (the "short name")
+  // b0 (panel round 2): no empty placeholder. The plate's space holds a large "802.3" (35% from frame 1, full on
+  // «802.3»), then "IEEE = the engineering group behind Ethernet and Wi-Fi" on «IEEE», then the amendment names on
+  // «letters», struck through and slid off the frame on «nobody», then "What you need to read:" on «read»; the plate and
+  // "10GBASE-SR" draw in one move on «name» (the "short name")
   const solidK = A.p('name', 0.5)
   const plateO = solidK * (1 - apart) * nameO
-  const skelO = (1 - solidK) * 0.55 * (1 - A.p('letters', 0.4) * (1 - A.p('nobody', 0.5, 0.4)))
-  const glowRead = A.p('read', 0.4) * (1 - A.p('name', 0.5)) * 0.6 + bump(A.since('read'), 1.2) * 0.4
+  const numO = (0.35 + 0.65 * A.p('8023', 0.4)) * (1 - A.p('ieee', 0.4))
+  const ieeeO = A.p('ieee', 0.4) * (1 - A.p('letters', 0.4))
+  const hintO = A.p('read', 0.4) * (1 - A.p('name', 0.4))
   const titleO = (0.35 + 0.65 * A.p('8023', 0.4)) * (1 - together)
   const amds = v.amendments.split(' · ')
   const amdPos = P ? [[150, 154], [390, 154], [150, 200], [390, 200]] : [[330, 152], [630, 152], [330, 204], [630, 204]]
-  const amdDrop = A.p('nobody', 0.6, 0, easeInOut)
-  const amdRowO = A.p('nobody', 0.5, 0.3) * (1 - A.p('name', 0.5))
+  const amdStrike = A.p('nobody', 0.5, 0, lin)
+  const amdSlide = A.p('nobody', 2.3, 0.5, easeInOut)
   const blkPulse = bump(A.since('details'), 0.9)
   const labels = v.blocks.map(b => b.label)
   const labelP = P ? ['speed', 'baseband', 'medium'] : labels.map(l => l[0])
@@ -975,35 +1012,33 @@ function NameDecode({ A, P, scene }) {
           })()}
         </g>
       )}
-      {A.on('ieee') && <Txt x={P ? 270 : 480} y={P ? 240 : 244} s={19} w={700} o={A.p('ieee', 0.4) * (1 - A.p('letters', 0.4))}>{typ(v.ieeeTag, tp(A, 'ieee', v.ieeeTag))}</Txt>}
-      {skelO > 0.001 && (
-        <g opacity={skelO}>
-          {glowRead > 0.001 && <rect x={plate[0] - 6} y={plate[1] - 6} width={plate[2] + 12} height={plate[3] + 12} rx="22" fill="none" stroke={WARN} strokeWidth="6" opacity={0.6 * glowRead} />}
-          <rect x={plate[0]} y={plate[1]} width={plate[2]} height={plate[3]} rx="18" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="8 6" />
+      {numO > 0.001 && <Txt x={pcx} y={base} s={fs} w={800} mono o={numO}>802.3</Txt>}
+      {ieeeO > 0.001 && (
+        <g opacity={ieeeO}>
+          <Txt x={pcx} y={P ? 158 : 152} s={P ? 24 : 30} w={800}>{typ(v.ieeeBig[0], tp(A, 'ieee', v.ieeeBig[0]))}</Txt>
+          <Txt x={pcx} y={P ? 190 : 192} s={P ? 24 : 30} w={800}>{typ(v.ieeeBig[1], tp(A, 'ieee', v.ieeeBig[1], 0.9))}</Txt>
         </g>
       )}
-      {A.on('letters') && amds.map((am, i) => {
-        const o = A.p('letters', 0.35, 0.45 * i) * (1 - A.p('nobody', 0.5))
+      {A.on('letters') && amdSlide < 0.999 && amds.map((am, i) => {
+        const o = A.p('letters', 0.35, 0.45 * i)
         if (o <= 0.001) return null
         const [x, y] = amdPos[i]
-        return <Txt key={i} x={x} y={y + 50 * amdDrop} s={P ? 28 : 34} w={800} mono o={o}>{typ(am, A.p('letters', 0.35, 0.45 * i, lin))}</Txt>
-      })}
-      {amdRowO > 0.001 && (() => {
-        const row = amds.join(' · ')
-        const w = row.length * 19 * MONO
-        const y = P ? 290 : 300
+        const sz = P ? 28 : 34
+        const w = am.length * sz * MONO
+        const dx = -(x + w / 2 + 30) * amdSlide
         return (
-          <g opacity={amdRowO}>
-            <Txt x={P ? 270 : 480} y={y} s={19} w={700} mono fill="var(--text-secondary)">{row}</Txt>
-            <line x1={(P ? 270 : 480) - w / 2} y1={y - 6} x2={(P ? 270 : 480) - w / 2 + w * A.p('nobody', 0.6, 0.4, lin)} y2={y - 6} stroke="var(--text-secondary)" strokeWidth="2" />
+          <g key={i} opacity={o} transform={`translate(${dx} 0)`}>
+            <Txt x={x} y={y} s={sz} w={800} mono>{typ(am, A.p('letters', 0.35, 0.45 * i, lin))}</Txt>
+            {amdStrike > 0.001 && <line x1={x - w / 2 - 4} y1={y - sz * 0.32} x2={x - w / 2 - 4 + (w + 8) * amdStrike} y2={y - sz * 0.32} stroke="var(--text-secondary)" strokeWidth="3" strokeLinecap="round" />}
           </g>
         )
-      })()}
+      })}
+      {hintO > 0.001 && <Txt x={pcx} y={pcy + 9} s={P ? 22 : 26} w={700} fill="var(--text-secondary)" o={hintO}>{typ(v.readHint, tp(A, 'read', v.readHint))}</Txt>}
       {/* the plate */}
       {plateO > 0.001 && (
         <g opacity={plateO} data-obj="name plate">
           <rect x={plate[0]} y={plate[1]} width={plate[2]} height={plate[3]} rx="18" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2.5" />
-          {A.on('name') && apart < 0.001 && <Txt x={pcx} y={base} s={fs} w={800} mono>{typ(full, tp(A, 'name', full, 0.3))}</Txt>}
+          {A.on('name') && apart < 0.001 && <Txt x={pcx} y={base} s={fs} w={800} mono>{full}</Txt>}
         </g>
       )}
       {/* the three blocks */}
