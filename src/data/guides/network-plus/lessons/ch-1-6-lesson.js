@@ -266,8 +266,8 @@ const LESSON_1_6 = {
         },
         // b6
         {
-          say: 'Keep those four questions in mind. Every shape we meet today, I\'ll ask them again.',
-          cues: { keep: 'keep', every: 'every', again: 'again' },
+          say: 'Keep those four questions in mind. I\'ll ask them of the first shapes, and then you\'ll start asking them yourself.',
+          cues: { keep: 'keep', every: 'first', again: 'yourself' },
         },
       ],
     },
@@ -279,7 +279,7 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'This is chapter one point six: network topologies, architectures, and types.',
+          say: 'This is chapter one point six: network topologies, architectures, and types, meaning the ways traffic flows through them.',
           cues: { almost: 'topologies' },
         },
       ],
@@ -343,7 +343,7 @@ const LESSON_1_6 = {
         },
         // b1
         {
-          say: 'Then three labs in Packet Tracer. Lab seventeen, Draw the Map, opens your file from the last chapter and lets the devices map the clinic for you. Lab eighteen, Three Clinics, starts a new file: hub and spoke, then mesh. Lab nineteen, Spine and Leaf, starts another new file and builds a small data-center fabric. Then the chapter quiz, where eighty percent finishes the chapter.',
+          say: 'Then three labs in Packet Tracer. Lab seventeen, Draw the Map, opens your file from the last chapter and lets the devices map the clinic for you. Lab eighteen, Three Clinics, starts a new file: hub and spoke, then mesh. Lab nineteen, Spine and Leaf, starts another new file and builds a small model of Riverside\'s data center. Then the chapter quiz, where eighty percent finishes the chapter.',
           cues: { three: 'three', order: 'packet', l17: 'seventeen', o17: 'opens', d17: 'devices', l18: 'eighteen', o18: 'starts', d18: 'hub', l19: 'nineteen', o19: 'another', d19: 'builds', quiz: 'quiz', eighty: 'eighty' },
         },
       ],
@@ -492,7 +492,7 @@ const LESSON_1_6 = {
         },
         // b4
         {
-          say: 'The part people mix up is whose port is whose. Local intf is mine. Port ID is the neighbor\'s.',
+          say: 'The part people mix up is whose port is whose. The local interface column is mine. Port ID is the neighbor\'s.',
           cues: { mixup: 'mix', mine: 'mine', theirs: 'neighbor\'s' },
         },
         // b5
@@ -507,8 +507,8 @@ const LESSON_1_6 = {
         },
         // b7
         {
-          say: 'One habit to take with you. CDP tells anyone on the link your model and software version. Inside the clinic that\'s handy. On the links to the internet providers, it\'s free information for an attacker, so in that lab you\'ll switch it off on both.',
-          cues: { habit: 'habit', anyone: 'anyone', software: 'software', inside: 'inside', providers: 'providers', attacker: 'attacker', off: 'off' },
+          say: 'One habit to take with you. CDP tells anyone on the link your model and software version. Inside the clinic that\'s handy. On the links to the internet providers, it\'s free information for an attacker, so in that lab you\'ll switch it off on R1\'s two provider-facing ports. The command is no cdp enable, typed on each of those ports.',
+          cues: { habit: 'habit', anyone: 'anyone', software: 'software', inside: 'inside', providers: 'providers', attacker: 'attacker', off: 'off', cmd7: 'command' },
         },
       ],
     },
@@ -553,8 +553,8 @@ const LESSON_1_6 = {
         },
         // b1
         {
-          say: 'Now our four questions. How does a star grow? Easily: a new device is one more cable. How do you troubleshoot it? Easily too: a bad cable takes down only the device on it.',
-          cues: { questions: 'questions', grow: 'grow', pluscable: 'cable', troubleshoot: 'troubleshoot', bad: 'bad', only: 'only' },
+          say: 'Now our four questions. What does a star cost? Very little: one switch port and one cable per device. How does it grow? Easily: a new device is one more cable. How do you troubleshoot it? Easily too: a bad cable takes down only the device on it.',
+          cues: { questions: 'questions', cost: 'cost', little: 'little', grow: 'grow', pluscable: 'cable#2', troubleshoot: 'troubleshoot', bad: 'bad', only: 'only' },
         },
         // b2
         {
@@ -563,8 +563,8 @@ const LESSON_1_6 = {
         },
         // b3
         {
-          say: 'So did Dana change the shape? No. A star is still the right design for desks. She kept a spare switch on the shelf, so a dead switch is a quick swap, and put SW1 on a UPS, an uninterruptible power supply, so a short power cut can\'t take it down either. Same shape, much smaller impact.',
-          cues: { keep: 'shape', no: 'no', desks: 'desks', spare: 'spare', shelf: 'shelf', swap: 'swap', ups: 'ups', uninterruptible: 'uninterruptible', powercut: 'cut', impact: 'impact' },
+          say: 'So did Dana change the shape? No. A star is still the right design for desks. She kept a spare switch on the shelf, so a dead switch is a quick swap, and put SW1 on a UPS, an uninterruptible power supply, so a short power cut can\'t take it down either. Same shape, and SW1 is still a single point of failure, but the impact is much smaller.',
+          cues: { keep: 'shape', no: 'no', desks: 'desks', spare: 'spare', shelf: 'shelf', swap: 'swap', ups: 'ups', uninterruptible: 'uninterruptible', powercut: 'cut', stillspof: 'single', impact: 'impact' },
           sfx: [['chime', 'impact']],
         },
         // b4
@@ -686,13 +686,13 @@ const LESSON_1_6 = {
         },
         // b4
         {
-          say: 'A link with only two devices doesn\'t need a big subnet. That\'s why your ISP links used a /30: four addresses, two reserved, one to name the network and one for broadcasts, so exactly two are usable, one for each end. A /31 skips the reserved two: two addresses in total, both usable. Chapter one point seven shows the math.',
-          cues: { two4: 'two', subnet: 'subnet', '30': '/30', four: 'four', reserved: 'reserved', network: 'network', broadcasts: 'broadcasts', usable: 'usable', each: 'each', '31': '/31', skips: 'skips', both: 'both', math: 'math' },
+          say: 'A link with only two devices needs only two addresses. That\'s why your ISP links used a /30: a block of four addresses where the first and last are set aside, so exactly two are usable, one for each end. A /31 is a block of just two, both usable. Chapter one point seven shows why.',
+          cues: { two4: 'two', subnet: 'addresses', '30': '/30', four: 'four', network: 'first', broadcasts: 'last', reserved: 'aside', usable: 'usable', each: 'each', '31': '/31', skips: 'just', both: 'both', math: 'why#2' },
         },
         // b5
         {
-          say: 'And the weakness: if that one link fails, the two ends are cut off. The fix is a second, independent link, like the backup cable line you built last chapter. But R1 only learns to use it in chapter two point one, so for now, ISP is still a single point of failure.',
-          cues: { weakness: 'weakness', fails: 'fails', cut: 'cut', second: 'second', backup: 'backup', learns: 'learns', ch21: 'chapter#2', single: 'single' },
+          say: 'And the weakness: if that one link fails, the two ends are cut off. The fix is a second, independent link, like the backup cable line you built last chapter. But R1 doesn\'t use it on its own yet; you\'ll set that up in chapter two point one, so for now, ISP is still a single point of failure.',
+          cues: { weakness: 'weakness', fails: 'fails', cut: 'cut', second: 'second', backup: 'backup', learns: 'yet', ch21: 'chapter#2', single: 'single' },
         },
       ],
     },
@@ -852,8 +852,8 @@ const LESSON_1_6 = {
         },
         // b6 (spoken guess G1, answered in b7)
         {
-          say: 'Here\'s one for you. A company wants a full mesh between six regional offices. How many links? Work it out before I do.',
-          cues: { turn: 'one', six: 'six', q: 'links', work: 'work' },
+          say: 'Here\'s one for you. A company wants a full mesh between six regional offices. How many links? Remember: everyone times everyone else, then halve it.',
+          cues: { turn: 'one', six: 'six', q: 'links', work: 'remember' },
         },
         // b7
         {
@@ -1010,7 +1010,7 @@ const LESSON_1_6 = {
         },
         // b2
         {
-          say: 'Distribution is the next layer up: a pair of multilayer switches in each building, switches that can also route. Every access switch\'s uplinks land on that pair, which is called aggregation: the building\'s traffic gathered in one place. One building\'s pair plus the access switches under it is a distribution block.',
+          say: 'Distribution is the next layer up: a pair of multilayer switches in each building, switches that can also route. Every access switch\'s uplinks land on that pair, which is called aggregation: the building\'s traffic gathered in one place, so you\'ll also hear distribution called the aggregation layer. One building\'s pair plus the access switches under it is a distribution block.',
           cues: { distribution: 'distribution', pair: 'pair', multilayer: 'multilayer', route: 'route', uplinks: 'uplinks', aggregation: 'aggregation', gathered: 'gathered', under: 'under', block: 'block' },
         },
         // b3
@@ -1020,7 +1020,7 @@ const LESSON_1_6 = {
         },
         // b4
         {
-          say: 'And the core moves traffic between distribution blocks as fast as possible: two or more very fast switches, carrying as little policy as possible, so nothing slows the traffic down.',
+          say: 'And the core moves traffic between distribution blocks as fast as possible: two or more very fast switches or routers, carrying as little policy as possible, so nothing slows the traffic down.',
           cues: { core: 'core', between: 'between', fast: 'fast', pair5: 'two', little: 'little', slows: 'slows' },
         },
         // b5
@@ -1247,7 +1247,7 @@ const LESSON_1_6 = {
         },
         // b6
         {
-          say: 'Routing gives every path a cost, based on its hops or its link speeds. Here, every path between two leaves crosses exactly one spine, so every path costs the same.',
+          say: 'Routing gives every path a cost, based on its hops or its link speeds. Here, every path between two leaves crosses exactly one spine, over links of the same speed, so every path costs the same.',
           cues: { cost: 'cost', hops: 'hops', speeds: 'speeds', exactly: 'exactly', costs: 'costs' },
         },
         // b7
@@ -1261,7 +1261,7 @@ const LESSON_1_6 = {
           cues: { losing: 'losing', removes: 'removes', power: 'power', carries: 'carries' },
         },
         // b9 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: every leaf connects to every spine; leaves never connect to leaves, and spines never connect to spines. Server to server is always leaf, spine, leaf.' },
+        { pin: { type: 'exam' }, say: 'On the exam: every leaf connects to every spine; leaves never connect to leaves, and spines never connect to spines. Between racks, server to server is always leaf, spine, leaf.' },
       ],
     },
     {
@@ -1295,8 +1295,8 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'Why do these fabrics route at layer three, between leaves and spines, instead of switching one big layer two network? Remember TTL from chapter one point two: every IP packet carries a counter, and each router lowers it by one, so a packet caught in a loop eventually dies.',
-          cues: { route: 'route', switching: 'switching', ttl: 'ttl', counter: 'counter', lowers: 'lowers', loop: 'loop', dies: 'dies' },
+          say: 'This next part is the deepest two minutes of today. If it takes a second watch, that\'s normal; the exam only needs the conclusion. Why do these fabrics route at layer three, between leaves and spines, instead of switching one big layer two network? Remember TTL from chapter one point two: every IP packet carries a counter, and each router lowers it by one, so a packet caught in a loop eventually dies.',
+          cues: { deepest: 'deepest', normal: 'normal', route: 'route', switching: 'switching', ttl: 'ttl', counter: 'counter', lowers: 'lowers', loop: 'loop', dies: 'dies' },
         },
         // b1
         {
@@ -1305,8 +1305,8 @@ const LESSON_1_6 = {
         },
         // b2
         {
-          say: 'The layer two protocol that prevents this is the Spanning Tree Protocol, STP. Same letters as shielded twisted pair from last chapter, but no relation. You\'ll meet it in chapter two point two. It works by blocking links, leaving them cabled but unused, until no loop remains.',
-          cues: { prevents: 'prevents', stp: 'spanning', shielded: 'shielded', relation: 'relation', ch22: 'chapter#2', block: 'blocking', cabled: 'cabled', remains: 'remains' },
+          say: 'The layer two protocol that prevents this is the Spanning Tree Protocol, STP. You\'ll meet it in chapter two point two. It works by blocking ports, so a link stays cabled but carries no traffic, until no loop remains.',
+          cues: { prevents: 'prevents', stp: 'spanning', ch22: 'chapter', block: 'blocking', cabled: 'cabled', remains: 'remains' },
         },
         // b3 (spoken guess G3, answered in b4)
         {
@@ -1315,13 +1315,18 @@ const LESSON_1_6 = {
         },
         // b4
         {
-          say: 'Just one. Spanning Tree blocks the other three to stop the loops, so each leaf paid for four uplinks and uses a quarter of them. If you spotted that blocking means unused links, you\'ve found the reason fabrics route.',
-          cues: { one: 'one', blocks: 'blocks', stop: 'stop', four4: 'four', quarter: 'quarter', spotted: 'spotted' },
+          say: 'Effectively one. Spanning Tree blocks three of the eight links, and every frame between the leaves has to cross one spine. So each leaf paid for four uplinks and gets the bandwidth of one. If you spotted that blocking means unused links, you\'ve found the reason fabrics route.',
+          cues: { one: 'effectively', blocks: 'blocks', eightlinks: 'eight', stop: 'cross', four4: 'four', quarter: 'bandwidth', spotted: 'spotted' },
         },
         // b5
         {
-          say: 'Route instead: routers don\'t flood broadcasts, they pick loop-free paths, and a TTL backs them up, so nothing needs blocking: all four uplinks carry traffic. And when servers in different racks still need to share one layer two network, a tunnel called VXLAN wraps that traffic and carries it across the routed fabric. For today, just know the name; chapter one point eight covers it.',
-          cues: { routeall: 'route', flood: 'flood', loopfree: 'loop-free', ttl5: 'ttl', four5: 'four', servers: 'servers', share: 'share', tunnel: 'tunnel', vxlan: 'vxlan', fabric: 'fabric', name: 'name', eight: 'eight' },
+          say: 'Route instead: routers don\'t flood broadcasts, they pick loop-free paths, and a TTL backs them up. So nothing needs blocking, and all four uplinks carry traffic.',
+          cues: { routeall: 'route', flood: 'flood', loopfree: 'loop-free', ttl5: 'ttl', four5: 'four' },
+        },
+        // b6
+        {
+          say: 'One name for later. When servers in different racks still need to share one layer two network, a tunnel called VXLAN carries that traffic across the routed fabric. Chapter one point eight covers it; for today, just know the name.',
+          cues: { later: 'later', servers: 'servers', share: 'share', tunnel: 'tunnel', vxlan: 'vxlan', fabric: 'fabric', eight: 'eight', name: 'name#2' },
         },
       ],
     },
@@ -1355,7 +1360,7 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'Now Riverside, the animal hospital that will store our X-rays. Its data center has four racks, a leaf on top of each, and two spines. How many cables between them?',
+          say: 'Now Riverside, the animal hospital that will store our X-rays. Its data center has four racks, a leaf on top of each, and two spines. Let\'s count the cables between them.',
           cues: { riverside: 'riverside', xrays: 'x-rays', four: 'four', two: 'two', cables: 'cables' },
         },
         // b1
@@ -1436,8 +1441,8 @@ const LESSON_1_6 = {
         },
         // b1
         {
-          say: 'Traffic going in or out of the network runs up and down the page: that\'s north-south. Traffic between servers inside runs sideways: east-west.',
-          cues: { out: 'out', northsouth: 'north-south', between: 'between', eastwest: 'east-west' },
+          say: 'Traffic that crosses the network\'s edge, in or out, is north-south; diagrams put the edge at the top, so it runs up and down the page. Traffic that stays inside, between servers, is east-west.',
+          cues: { edge1: 'edge', out: 'out', northsouth: 'north-south', page1: 'page', between: 'between', eastwest: 'east-west' },
         },
         // b2
         {
@@ -1506,13 +1511,13 @@ const LESSON_1_6 = {
         },
         // b1
         {
-          say: 'Now picture a company\'s data center, and an attacker breaks into its web server through a software bug. Everything they do next, moving from server to server, is east-west, and the edge firewall normally never sees it.',
-          cues: { attacker: 'attacker', websrv: 'web', bug: 'bug', next: 'next', eastwest: 'east-west', never: 'never' },
+          say: 'Now picture Brightwater\'s booking web server, and an attacker breaks into it through a software bug. Everything they do next, moving from server to server, is east-west, and the edge firewall normally never sees it.',
+          cues: { websrv: 'web', attacker: 'attacker', bug: 'bug', next: 'next', eastwest: 'east-west', never: 'never' },
         },
         // b2
         {
-          say: 'Without more rules, the web server can reach every other server: its own database, which it needs, but also the file server and the backups. So the attacker moves on to those.',
-          cues: { without: 'without', every: 'every', database: 'database', file: 'file', backups: 'backups', moves: 'moves' },
+          say: 'Without more rules, the web server can reach every other server: its own database, which it needs, but also the Records server and the backups. So the attacker moves on to those.',
+          cues: { without: 'without', every: 'every', database: 'database', file: 'records', backups: 'backups', moves: 'moves' },
         },
         // b3
         {
@@ -1578,8 +1583,8 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'Let\'s close the loop on Dana\'s whiteboard. Saturday\'s outage: SW1 is the center of a star, a single point of failure, so it got a spare and a UPS.',
-          cues: { loop: 'loop', outage: 'outage', star: 'star', spare: 'spare', ups: 'ups' },
+          say: 'Let\'s close the loop on Dana\'s whiteboard. Saturday\'s outage: SW1 is the center of a star, a single point of failure, so it got a spare and a UPS. It\'s still a single point of failure, just a much shorter outage.',
+          cues: { loop: 'loop', outage: 'outage', star: 'star', spare: 'spare', ups: 'ups', still: 'still' },
         },
         // b1
         {
@@ -1599,13 +1604,13 @@ const LESSON_1_6 = {
         },
         // b4
         {
-          say: 'Every shape answered the same four questions: what breaks, what it costs, how it grows, and how you troubleshoot it.',
+          say: 'Those four questions work on any design the exam shows you: what breaks, what it costs, how it grows, and how you troubleshoot it.',
           cues: { questions: 'questions', breaks: 'breaks', costs: 'costs', grows: 'grows', troubleshoot: 'troubleshoot' },
         },
         // b5
         {
-          say: 'Now the chapter in one breath. One center: star. Branches through a hub: hub and spoke. Two ends: point to point. Every pair linked: full mesh. A mix of shapes: hybrid.',
-          cues: { breath: 'breath', center: 'center', branches: 'branches', ends: 'ends', pair: 'pair', mix: 'mix' },
+          say: 'Now the chapter in one breath. One center: star. Branches through a hub: hub and spoke. Two ends: point to point. Every pair linked: full mesh. Extra links only where they matter: partial mesh. A mix of shapes: hybrid.',
+          cues: { breath: 'breath', center: 'center', branches: 'branches', ends: 'ends', pair: 'pair', partial: 'partial', mix: 'mix' },
         },
         // b6
         {
@@ -1633,7 +1638,7 @@ const LESSON_1_6 = {
         // homework only: each lab row carries its day (overrides the intro's LAB_DESC_1_6)
         labDesc: {
           'ch1-6-draw-the-map': 'Day 2 · Map it with CDP',
-          'ch1-6-three-clinics': 'Day 3 · Hub-and-spoke vs mesh',
+          'ch1-6-three-clinics': 'Day 1 · Hub-and-spoke vs mesh',
           'ch1-6-spine-and-leaf': 'Day 3 · Build a small fabric',
         },
         // Component change 4: `descAppend` takes a LIST of [text, cue, lineIndex] per row, each typing on its own cue.
@@ -1642,7 +1647,7 @@ const LESSON_1_6 = {
         // «nameplates»: one entry typing on «sixteen» (the component may split it at «nameplates»; unsure, see the
         // `descAppendParts` note below).
         descAppend: {
-          l17: { d: [['(Lab 16)', 'sixteen', 0], ['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]] },
+          l17: { d: [['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]], p: [['· keep the save', 'keepmap', 1]] },
           l18: { d: [['saves brightwater-1-6-branches.pkt → 1.7', 'branches', 1]], p: [['· keep the save', 'branches', 1]] },
         },
         // plan homework b1: the Lab 16 append types in two parts, "(Lab 16" on «sixteen», then "· Reading the Nameplates)"
@@ -1670,8 +1675,8 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about four hours, so spread it over three days. Day one: read pages one to five, the shapes.',
-          cues: { class: 'class', p: 'homework', days: 'three', day1: 'five', shapes: 'shapes' },
+          say: 'That\'s today\'s class. Your homework is about four hours, so spread it over three days. Day one: read pages one to five, the shapes, then do Lab eighteen, Three Clinics, about fifty-five minutes, in a new empty file: hub and spoke, then a full mesh, while they\'re fresh.',
+          cues: { class: 'class', p: 'homework', days: 'three', day1: 'five', shapes: 'shapes', l18: 'eighteen', d18: 'fifty-five', o18: 'empty', mesh: 'mesh' },
         },
         // b1
         {
@@ -1680,13 +1685,13 @@ const LESSON_1_6 = {
         },
         // b2
         {
-          say: 'You\'ll let CDP draw the clinic\'s map, name every shape on it, and sort its traffic flows. Day three: Lab eighteen, Three Clinics, about fifty-five minutes, in a new empty file: hub and spoke, then a full mesh.',
-          cues: { cdp: 'cdp', shape: 'shape', flows: 'flows', l18: 'eighteen', d18: 'fifty-five', o18: 'empty', mesh: 'mesh' },
+          say: 'You\'ll let CDP draw the clinic\'s map, name every shape on it, and sort its traffic flows. Day three: Lab nineteen, Spine and Leaf, about an hour, in another new file, where you build Riverside\'s fabric.',
+          cues: { cdp: 'cdp', shape: 'shape', flows: 'flows', l19: 'nineteen', d19: 'hour', o19: 'another', riversides: 'riverside\'s' },
         },
         // b3
         {
-          say: 'Then Lab nineteen, Spine and Leaf, about an hour, in another new file, where you build Riverside\'s fabric. Then take the chapter quiz.',
-          cues: { l19: 'nineteen', d19: 'hour', o19: 'another', riversides: 'riverside\'s', quiz: 'quiz' },
+          say: 'Then take the chapter quiz, the same evening or on a fourth one if you\'d rather.',
+          cues: { quiz: 'quiz', evening: 'evening' },
         },
         // b4
         {
