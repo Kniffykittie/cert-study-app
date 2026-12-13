@@ -421,13 +421,19 @@ function ClassPlan({ A, P, scene, ctx }) {
           shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
         }
         // descAppend { rowCue: [text, cue] }: extra words typed onto the end of the first description line
+        // chapter 1.6: an entry may also be a LIST of entries for one row ([[text, cue, lineIndex], …]), each typing on its own
+        // cue, in order; a single [text, cue, line] entry works as before. A text starting with "·" also gets a space.
         let app = cues[i] && v.descAppend ? v.descAppend[cues[i]] : v.append && cues[i] === v.append.row ? [v.append.text, v.append.cue] : null
         if (app && !Array.isArray(app)) app = (P ? app.p : app.d) || null
-        const appLine = app ? app[2] || 0 : 0
-        const appText = app ? (/^[A-Za-z0-9(]/.test(app[0]) ? ` ${app[0]}` : app[0]) : ''
-        const appTyped = app && A.has(app[1]) ? appText.slice(0, Math.round(appText.length * clamp(A.since(app[1]) / 1.0))) : ''
-        if (appTyped && appLine < shown.length) shown = shown.map((t, j) => (j === appLine ? t + appTyped : t))
-        const appRight = appTyped && appLine >= shown.length && appLine > 0 ? appTyped.trim() : ''
+        const apps = !app ? [] : Array.isArray(app[0]) ? app : [app]
+        const appRights = []
+        apps.forEach(en => {
+          const appLine = en[2] || 0
+          const appText = /^[A-Za-z0-9(·]/.test(en[0]) ? ` ${en[0]}` : en[0]
+          const appTyped = A.has(en[1]) ? appText.slice(0, Math.round(appText.length * clamp(A.since(en[1]) / 1.0))) : ''
+          if (appTyped && appLine < shown.length) shown = shown.map((t, j) => (j === appLine ? t + appTyped : t))
+          else if (appTyped && appLine > 0) appRights.push([appLine, appTyped.trim()])
+        })
         // visual.subCues { rowCue: cue }: the row's sub types in on its own cue
         const subCue = cues[i] && v.subCues ? v.subCues[cues[i]] : null
         const subP = subCue ? (A.has(subCue) ? clamp(A.since(subCue) / 1.0) : 0) : null
@@ -467,7 +473,7 @@ function ClassPlan({ A, P, scene, ctx }) {
             {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
             {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{subP == null ? phoneSub : phoneSub.slice(0, Math.round(phoneSub.length * subP))}</Txt>}
-            {appRight && <Txt x={x0 + w - 18} y={labelY + 25 * appLine} s={18} w={600} anchor="end" fill="var(--text-secondary)">{appRight}</Txt>}
+            {appRights.map(([ln, txt], k) => <Txt key={`ar${k}`} x={x0 + w - 18} y={labelY + 25 * ln} s={18} w={600} anchor="end" fill="var(--text-secondary)">{txt}</Txt>)}
             {glyphs && glyphs.map(([kind, gc], k) => {
               const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
               if (go <= 0.001) return null

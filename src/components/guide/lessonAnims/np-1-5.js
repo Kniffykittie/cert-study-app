@@ -94,15 +94,43 @@ function CutLineIcon({ x, y, s = 1 }) {
     </g>
   )
 }
+// Chapter 1.6 card art (Component change 1): a small tilted polaroid with a faint scribble of an old map (40 × 34), an
+// X-ray film with three rib arcs (30 × 24). Exported so np-1-6.js's story glyphs draw the same pictures.
+export function PhotoIcon({ x, y, s = 1, rot = -8 }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <rect x="-20" y="-17" width="40" height="34" rx="2" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+      <rect x="-16" y="-13" width="32" height="20" fill={tint('var(--text-secondary)', 18)} />
+      <path d="M -12 2 L -4 -7 L 4 -2 L 12 -9 M -4 -7 L -6 4 M 4 -2 L 6 4" fill="none" stroke="var(--text-secondary)" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
+      <circle cx="0" cy="-17" r="2.6" fill="var(--warning)" />
+    </g>
+  )
+}
+export function FilmIcon({ x, y, s = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x="-15" y="-12" width="30" height="24" rx="2" fill="var(--text-secondary)" opacity="0.55" />
+      <rect x="-15" y="-12" width="30" height="24" rx="2" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" />
+      <line x1="0" y1="-9" x2="0" y2="9" stroke="var(--background)" strokeWidth="1.8" />
+      {[-5, 0, 5].map(dy => <path key={dy} d={`M -10 ${dy + 2} Q -5 ${dy - 3} -1 ${dy} M 10 ${dy + 2} Q 5 ${dy - 3} 1 ${dy}`} fill="none" stroke="var(--background)" strokeWidth="1.6" strokeLinecap="round" />)}
+    </g>
+  )
+}
 // One story card. card: { title, sub (string | [l1, l2]), fault, o, hi, done (0..1), subP, titleP, answer: [l1, l2],
 // answerP: [p1, p2], icons: { car, cutLine, calendar, stubs: { o, cut } } }. The ✓ replaces the cut-line icon.
+// Chapter 1.6 additions (all optional): pSub (phone sub, replaces sub on phones), subO [o1, o2] (per-line sub opacity),
+// photo 0..1 (the tilted polaroid; desktop card-local (237, 63), phone (204, 104); photoAt [x, y] overrides) with
+// photoTag { text, o } (amber, end-anchored; desktop (254, 102), phone (176, 110)), film 0..1 (X-ray film at the
+// bottom right) and rack 0..1 (a tiny rack glyph beside it).
 export function WbCard({ P, x, y, card, s = 1, contentO = 1 }) {
   const G = wbGeo(P)
   const o = dflt(card.o)
   if (o <= 0.001) return null
   const W = G.cw, H = G.ch
   const done = clamp(card.done || 0)
-  const subLines = Array.isArray(card.sub) ? card.sub : card.sub ? [card.sub] : []
+  const subSrc = P && card.pSub != null ? card.pSub : card.sub
+  const subLines = Array.isArray(subSrc) ? subSrc : subSrc ? [subSrc] : []
+  const subO = card.subO || []
   const subFill = card.fault && done < 0.5 ? FAULT_TEXT : 'var(--text-secondary)'
   const ic = card.icons || {}
   const ans = card.answer || []
@@ -115,7 +143,7 @@ export function WbCard({ P, x, y, card, s = 1, contentO = 1 }) {
       <rect width="9" height={H} rx="3" fill={done > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} />
       <g opacity={contentO}>
         <Txt x={G.tx} y={G.title} s={G.ts} w={800} anchor="start">{typ(card.title, dflt(card.titleP))}</Txt>
-        {subLines.map((l, i) => <Txt key={i} x={G.tx} y={G.sub + i * G.subLh} s={19} w={600} anchor="start" fill={subFill}>{typ(l, dflt(card.subP))}</Txt>)}
+        {subLines.map((l, i) => dflt(subO[i]) > 0.001 && <Txt key={i} x={G.tx} y={G.sub + i * G.subLh} s={19} w={600} anchor="start" fill={subFill} o={dflt(subO[i])}>{typ(l, dflt(card.subP))}</Txt>)}
         {ans.map((l, i) => <Txt key={`a${i}`} x={G.tx} y={G.ans[i]} s={19} w={700} anchor="start">{typ(l, dflt(ansP[i]))}</Txt>)}
         {(ic.car || 0) > 0.001 && <g opacity={ic.car}><CarIcon x={W - (P ? 36 : 44)} y={H - (P ? 26 : 30)} s={P ? 0.9 : 1} /></g>}
         {(ic.cutLine || 0) > 0.001 && done < 0.999 && <g opacity={ic.cutLine * (1 - done)}><CutLineIcon x={G.check[0]} y={G.check[1]} s={P ? 0.8 : 0.9} /></g>}
@@ -136,6 +164,13 @@ export function WbCard({ P, x, y, card, s = 1, contentO = 1 }) {
             </g>
           )
         })()}
+        {(card.photo || 0) > 0.001 && (() => {
+          const [px, py] = card.photoAt || (P ? [204, 104] : [237, 63])
+          return <g opacity={card.photo}><PhotoIcon x={px} y={py} /></g>
+        })()}
+        {card.photoTag && dflt(card.photoTag.o) > 0.001 && <Txt x={P ? 176 : 254} y={P ? 110 : 102} s={19} w={800} anchor="end" fill="var(--warning)" o={dflt(card.photoTag.o)}>{typ(card.photoTag.text, dflt(card.photoTag.p))}</Txt>}
+        {(card.film || 0) > 0.001 && <g opacity={card.film}><FilmIcon x={W - (P ? 30 : 34)} y={H - (P ? 24 : 28)} /></g>}
+        {(card.rack || 0) > 0.001 && <g opacity={card.rack} transform={`translate(${W - (P ? 66 : 72)} ${H - (P ? 24 : 28)}) scale(0.75)`}><Glyph kind="rack" c="var(--text-secondary)" /></g>}
         {done > 0.001 && <Check x={G.check[0]} y={G.check[1]} s={G.cs * mix(0.6, 1, clamp(done * 1.4))} o={done} />}
       </g>
     </g>
@@ -176,13 +211,14 @@ export function DockChip({ P, text, red, mark = 'open', o = 1, x, y, anchor, hi 
   )
 }
 
-// Dana's whiteboard. cards: up to four overrides merged over WB_CARDS (by index). frameO: the board frame + tab.
+// Dana's whiteboard. cards: up to four overrides merged over WB_CARDS (by index), or over `deck` when given (chapter 1.6:
+// deck replaces WB_CARDS, so none of 1.5's icons come along). frameO: the board frame + tab.
 // dock: { card: index, k: 0..1, text, red, mark } — the card → chip morph (the card shrinks toward the chip while its
 // text fades; at k = 1 only the chip is drawn). tab: the "Dana's whiteboard" tab text.
-export function Whiteboard({ P, o = 1, frameO = 1, cards = [], dock, tab = 'Dana’s whiteboard', tabO = 1 }) {
+export function Whiteboard({ P, o = 1, frameO = 1, cards = [], deck, dock, tab = 'Dana’s whiteboard', tabO = 1 }) {
   if (o <= 0.001) return null
   const G = wbGeo(P)
-  const list = WB_CARDS.map((c, i) => ({ ...c, ...(cards[i] || {}) }))
+  const list = (deck || WB_CARDS).map((c, i) => ({ ...c, ...(cards[i] || {}) }))
   const [bx, by, bw, bh] = G.board
   const dk = dock && dock.card != null ? clamp(dock.k ?? 1) : null
   return (

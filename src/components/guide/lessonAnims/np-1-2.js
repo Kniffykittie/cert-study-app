@@ -56,6 +56,27 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
     const sp = [-9, 9], lf = [-16, 0, 16]
     return <g>{sp.flatMap(x => lf.map(l => <line key={`${x}${l}`} x1={x} y1="-10" x2={l} y2="11" stroke={c} strokeWidth="2" />))}{sp.map(x => <rect key={`s${x}`} x={x - 5} y="-15" width="10" height="9" rx="2" fill={c} />)}{lf.map(x => <rect key={`l${x}`} x={x - 4.5} y="8" width="9" height="8" rx="2" fill="var(--surface)" stroke={c} strokeWidth="2.2" />)}</g>
   }
+  // chapter 1.6 (topologies): the shapes and designs as small glyphs (Ladder rows, class-plan row glyphs, tags)
+  if (kind === 'hub-spoke') {
+    const pts = [[-15, -11], [15, -11], [15, 11], [-15, 11]]
+    return <g>{pts.map(([x, y], i) => <line key={i} x1="0" y1="0" x2={x} y2={y} stroke={c} strokeWidth={i === 0 ? 4 : 2.2} strokeLinecap="round" />)}{pts.map(([x, y], i) => <circle key={`n${i}`} cx={x} cy={y} r={i === 0 ? 4.4 : 3.6} fill={c} />)}<circle r="6.5" fill="var(--surface)" stroke={c} strokeWidth="2.6" /></g>
+  }
+  if (kind === 'p2p') return <g><line x1="-13" y1="0" x2="13" y2="0" stroke={c} strokeWidth="3" strokeLinecap="round" /><circle cx="-15" cy="0" r="5" fill={c} /><circle cx="15" cy="0" r="5" fill={c} /></g>
+  if (kind === 'mesh') {
+    const pts = [[-13, -12], [13, -12], [13, 12], [-13, 12]]
+    return <g>{pts.flatMap((a, i) => pts.slice(i + 1).map((b, j) => <line key={`${i}${j}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth="2" />))}{pts.map(([x, y], i) => <circle key={`n${i}`} cx={x} cy={y} r="4.2" fill={c} />)}</g>
+  }
+  if (kind === 'hybrid') {
+    const star = cx => [[0, -9], [8, 5], [-8, 5]].map(([x, y], i) => <g key={`${cx}${i}`}><line x1={cx} y1="0" x2={cx + x} y2={y} stroke={c} strokeWidth="2" /><circle cx={cx + x} cy={y} r="2.8" fill={c} /></g>)
+    return <g>{star(-13)}{star(13)}<line x1="-13" y1="0" x2="13" y2="0" stroke={c} strokeWidth="2.6" /><circle cx="-13" cy="0" r="4" fill="var(--surface)" stroke={c} strokeWidth="2.2" /><circle cx="13" cy="0" r="4" fill="var(--surface)" stroke={c} strokeWidth="2.2" /></g>
+  }
+  if (kind === 'tiers') return <g>{[[-12, 16], [0, 26], [12, 34]].map(([y, w]) => <rect key={y} x={-w / 2} y={y - 3.5} width={w} height="7" rx="2" fill={c} />)}</g>
+  if (kind === 'collapsed') return <g>{[[-6, 22], [7, 34]].map(([y, w]) => <rect key={y} x={-w / 2} y={y - 4} width={w} height="8" rx="2" fill={c} />)}</g>
+  if (kind === 'ns') return <g {...st} strokeWidth="2.8"><line x1="0" y1="-14" x2="0" y2="14" /><path d="M -6 -9 L 0 -16 L 6 -9 M -6 9 L 0 16 L 6 9" /></g>
+  if (kind === 'ew') return <g {...st} strokeWidth="2.8"><line x1="-13" y1="0" x2="13" y2="0" strokeDasharray="4 4" /><path d="M -10 -6 L -17 0 L -10 6 M 10 -6 L 17 0 L 10 6" /></g>
+  if (kind === 'balance') return <g {...st} strokeWidth="2.4"><line x1="0" y1="-15" x2="0" y2="14" /><line x1="-9" y1="15" x2="9" y2="15" /><line x1="-16" y1="-11" x2="16" y2="-11" /><path d="M -16 -11 L -21 0 L -11 0 Z M 16 -11 L 11 0 L 21 0 Z" /></g>
+  if (kind === 'rack') return <g><rect x="-11" y="-16" width="22" height="32" rx="2.5" fill="none" stroke={c} strokeWidth="2.6" />{[-9, -1, 7].map(y => <rect key={y} x="-7" y={y} width="14" height="5" rx="1" fill={c} />)}</g>
+  if (kind === 'cdp-ring') return <g><circle r="5" fill={c} /><circle r="10" fill="none" stroke={c} strokeWidth="2.2" /><path d="M -14 -9 A 17 17 0 0 0 -14 9 M 14 -9 A 17 17 0 0 1 14 9" fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round" /></g>
   return null
 }
 
