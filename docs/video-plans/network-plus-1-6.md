@@ -1,7 +1,7 @@
 # Network+ 1.6 Network Topologies, Architectures, and Types — video plan
 
-Status: IN REVIEW — v2 (2026-12-13; every MUST-FIX and SHOULD-FIX of the five-reviewer plan review applied, see "Review
-log") · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-1-5.md (APPROVED v3, built and
+Status: APPROVED 2026-12-13 — v3 (all five reviewers APPROVE WITH CHANGES in the confirmation round; every change they
+listed, optional ones included, is applied, see "Review log") · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-1-5.md (APPROVED v3, built and
 shipped) and network-plus-1-4.md, with every lesson in their Review logs and in docs/video-review-panel.md (1.3, 1.4 and
 1.5 sections) applied up front (see "Lessons from the 1.3, 1.4 and 1.5 reviews").
 
@@ -92,8 +92,9 @@ north-south, east-west → flows, microseg. The final scene recalls all eleven i
 
 ## Length
 Counted by script from the SAY lines below (6 narrated exam pins included; method in "Motion plan check"):
-- **≈ 5,164 words**, 22 scenes, 138 beats → ≈ 34 min at the 150 wpm planning rate, **≈ 32–33 min recorded** (1.5
+- **≈ 5,176 words**, 22 scenes, 138 beats → ≈ 34.5 min at the 150 wpm planning rate, **≈ 32–33 min recorded** (1.5
   recorded 6,203 words in 38.2 min, ≈ 162 wpm, which gives ≈ 32 min; 1.4 ran 155–160 wpm with its pins, ≈ 33 min).
+  v3 adds 12 words to v2 (the gateway gloss, ISP in the SPOF list, the generic data center, the STP letters line).
   v2 adds ≈ 410 words to v1's 4,752: the four questions spoken, the tier terms taught where their tier needs them, the
   /30 reserved addresses, the CDP port mix-up, the SPOFs marked on the clinic map, Brightwater's flows with the
   "down ≠ south" trap named, the fabric's switches that route, the mesh-formula trap, and the saved-file hand-off.
@@ -106,7 +107,7 @@ Counted by script from the SAY lines below (6 narrated exam pins included; metho
   build standard; this plan gives every idea the what → how → Brightwater example → second example → why pattern, two
   worked failure walks, three think-moments and six exam pins, like 1.5 (estimated 24.5, recorded 38). The teacher
   reviewer checked every scene for padding and found none.
-- Head-room: up to ≈ 6,300 words (≈ 1,140 more than v2) this stays one video (≈ 40 min). Beyond that, split after
+- Head-room: up to ≈ 6,300 words (≈ 1,120 more than v3) this stays one video (≈ 40 min). Beyond that, split after
   `hybrid` (page 5): Part 1 "Shapes" (pages 1–5), Part 2 "Designs and directions" (pages 6–10, Labs 17–19).
 - No spoken durations for the video (the map shows the recorded minutes on screen, on the word "class"); lab times are
   spoken in the homework only.
@@ -153,8 +154,9 @@ Counted by script from the SAY lines below (6 narrated exam pins included; metho
   on each, 2 spines → 8 cables**; a fifth rack = one leaf + 2 cables. Lab 19 builds a 2-spine, 2-leaf model with routers.
 - Other chapter examples used: the nurse in **Building A** opening a file on a server in **Building C** (page 6);
   Brightwater growing to **three floors** (page 7, also Lab 17 step 6's document prompt); the **pet-supply chain**: 40
-  stores, a head office, two data centers, the DC–DC fiber being one of the mesh's three links (page 5); the **booking
-  web server** attack (page 9).
+  stores, a head office, two data centers, the DC–DC fiber being one of the mesh's three links (page 5); the **web
+  server** attack (page 9's booking web server, told in the video as a generic company data center's web server so it
+  never seems to cross Brightwater's own edge).
 - Numbers spoken (all from the chapter): n × (n − 1) ÷ 2 (spoken "n times one less than n, divided by two"); 4 × 3 = 12
   ends ÷ 2 = 6; 5 → 10, 10 → 45, 20 → 190; 6 → 15; 10 branches → 10 links (hub and spoke); 3 sites → 3 links; 4
   buildings → 6 links; 40 buildings → 40 blocks; five switches (access, distribution, core, distribution, access) vs
@@ -193,8 +195,16 @@ review"), so most v1 items are closed. What the chapter now says, and what still
 12. **The CDP table is simplified.** Page 1 labels its table "simplified"; the video uses the same strings ("2911",
     "PT-Switch", single capability letters). Packet Tracer's real strings are copied at build time (see "For the
     build").
+13. **Open (suggested chapter edit, SME N4): page 8's triangle storm still says "copies multiply"**, the mechanism the
+    video corrected (loops b1). Suggested page 8 wording: "one broadcast frame can circle forever, both ways round, and
+    every new broadcast adds more copies that never die, so within seconds the network is flooded". Not edited here
+    (this round edits the plan only).
+14. **The microsegmentation example is generic in the video.** Page 9 tells it as an attack on "the booking web
+    server"; microseg b1 says "a company's data center… its web server" and the servers are "web", "file server",
+    "database", "backups", because flows b6 has just put Brightwater's booking site in the cloud, outside the clinic's
+    edge (beginner N1). Same mechanism, no contradiction; the page may keep its wording.
 Otherwise the video uses the chapter's own examples (the Saturday outage, the clinic map, the merger, the three floors,
-the pet-supply chain, the nurse's packet, the booking-server attack, Riverside) and the labs' device names, ports and
+the pet-supply chain, the nurse's packet, the web-server attack, Riverside) and the labs' device names, ports and
 addresses.
 
 ## Story
@@ -229,25 +239,25 @@ addresses.
 | 2 | title | The Shape of a Network | 11 | — | `title-icons` (reused) | — |
 | 3 | map | The chapter map | 77 | — | `part-map` (reused, single part) | — |
 | 4 | plan | Class plan | 83 | — | `class-plan` intro (reused) | Labs 17–19 |
-| 5 | shape | Physical and logical | 212 | topology-why | `shape-views` (new; BrightMap, ShapeNet) | exam pin |
+| 5 | shape | Physical and logical | 211 | topology-why | `shape-views` (new; BrightMap, ShapeNet) | exam pin |
 | 6 | cdp | Let the devices draw the map | 279 | topology-why | `cdp-walk` (new; BrightMap, RowTable) | Lab 17 |
 | 7 | star | The star and its weak point | 227 | star | `star-spof` (new; BrightMap star ring) | — |
 | 8 | hub-spoke | Hub and spoke | 267 | star | `hub-spoke` (new; ShapeNet, SiteBox) | exam pin |
 | 9 | p2p | Point to point | 273 | point-to-point | `p2p-links` (new; BrightMap, ShapeNet) | — |
-| 10 | mesh | Full and partial mesh | 331 | mesh | `mesh-count` (new; MeshRing, RowTable) | exam pin |
+| 10 | mesh | Full and partial mesh | 330 | mesh | `mesh-count` (new; MeshRing, RowTable) | exam pin |
 | 11 | clinics | Two links or three? | 215 | mesh | `tri-clinics` (new; ShapeNet, SiteBox, LogLines) | Lab 18 |
-| 12 | hybrid | What real networks look like | 260 | hybrid | `hybrid-names` (new; BrightMap, ShapeNet) | Lab 17 |
+| 12 | hybrid | What real networks look like | 261 | hybrid | `hybrid-names` (new; BrightMap, ShapeNet) | Lab 17 |
 | 13 | tiers | Access, distribution, core | 358 | three-tier | `tier-stack` (new; TierStack) | exam pin |
-| 14 | tier-walk | Follow one packet, then break it | 367 | three-tier | `tier-walk` (new; TierStack) | — |
+| 14 | tier-walk | Follow one packet, then break it | 374 | three-tier | `tier-walk` (new; TierStack) | — |
 | 15 | collapsed | Collapsed core | 237 | collapsed-core | `collapsed-core` (new; TierStack) | — |
 | 16 | spine-leaf | Spine and leaf | 343 | spine-leaf | `fabric` (new; TierStack → Fabric) | exam pin |
-| 17 | loops | Why fabrics route | 288 | spine-leaf | `loop-storm` (new; LoopTri, Fabric) | — |
+| 17 | loops | Why fabrics route | 289 | spine-leaf | `loop-storm` (new; LoopTri, Fabric) | — |
 | 18 | fabric-math | Count the cables | 206 | spine-leaf | `fabric-grow` (new; Fabric) | Lab 19 |
 | 19 | flows | North-south and east-west | 287 | traffic-flows | `flow-compass` (new; FlowView → BrightMap) | Lab 17 |
-| 20 | microseg | Microsegmentation | 182 | traffic-flows | `microseg` (new; FlowView) | exam pin |
+| 20 | microseg | Microsegmentation | 187 | traffic-flows | `microseg` (new; FlowView) | exam pin |
 | 21 | final | Dana's whiteboard, done | 216 | compare | `shape-final` (new; Whiteboard, FourQs, Ladder) | — |
 | 22 | homework | Homework | 195 | — | `class-plan` homework (reused) | Labs 17–19 |
-| | | **total** (138 beats) | **≈ 5,164** | ≈ 34 min at 150 wpm · **≈ 32–33 min recorded** | | |
+| | | **total** (138 beats) | **≈ 5,176** | ≈ 34.5 min at 150 wpm · **≈ 32–33 min recorded** | | |
 
 (Word counts are counted by script from the SAY lines, pins included; see "Motion plan check".)
 
@@ -392,11 +402,11 @@ coordinates in the star scene), blended by `k` with labels cross-fading at their
 y 70–390, cards 234 × 136). Cards (phone ≤ 19 characters per sub / answer line):
 1. "Saturday outage" / "all desks went dark" (red until ticked) · dock "Saturday · all desks dark" (red part "all desks
    dark") → "Saturday outage ✓" · answer "star: SW1 = SPOF" / "→ spare + UPS".
-2. Desktop "Contractor’s map" / "starts next week"; phone "New contractor" / "map by next week" (the longer desktop title
-   would run under the photo and the ✓ on a 234-wide card) · a small tilted photo (a polaroid frame with a faint
+2. "New contractor" on BOTH layouts (one name for the job across card, dock chip and tick; "Contractor’s map" would
+   end where the phone card's ✓ lands) / sub "starts next week" (desktop) or "map by next week" (phone) · a small tilted photo (a polaroid frame with a faint
    scribble, 40 × 34) in the card's empty area (desktop x 540–578, y 150–184; phone centred (476, 200)) with an amber
    "last year" tag (desktop end-anchored (576, 206); phone end-anchored (448, 206)); both fade at the start of final b1,
-   before any answer types · dock "Contractor’s map · next week" → "Contractor’s map ✓ · hybrid" · answer "stars, links,
+   before any answer types · dock "New contractor · next week" → "New contractor ✓ · hybrid" · answer "stars, links,
    a hub" / "hybrid, SPOFs found".
 3. "Merger" / "North + South" / "2 links or 3?" · the second sub line fades at the start of final b2 (per-line `subO`;
    it would sit under answer line 1) · dock "Merger · 2 links or 3?" → "Merger ✓ · full mesh" · answer "full mesh: 3
@@ -442,7 +452,7 @@ A–D outside the ring at r + 44); the right panel x 520–920 holds the formula
 330 / 370: devices x 560, links x 700, ports each x 880 end-anchored; the worked lines, sub and ★ tag fade first) with
 the "kept for" lines at y 420 / 446 / 472. Phone: centre (270, 224), r 110, labels at r + 36 (A at y ≈ 85, below the
 top lane; C at y ≈ 377); formula / "full mesh" (270, 420) 24; worked line (270, 456) 21 (one line on phones); ★ tag
-(270, 488); growth rows (single-line, 21) at y 512 / 546 / 580; "kept for" tag (270, 624). The partial and wireless
+(270, 488); growth rows (single-line, 21) at y 512 / 546 / 580; "kept for" tag (270, 624); the b3 sub (270, 520). The partial and wireless
 examples are fixed layouts in the mesh scene (b5, b6), cross-faded in.
 
 **TierStack** — the three-tier campus. Two distribution blocks (Building A, Building C), each a dashed outline with a
@@ -512,14 +522,16 @@ with a counter; at most 12 chips drawn, the counter carries the rest), `blocked`
   (220, 84), label "users" (220, 128); edge firewall (KIT `Firewall`) (480, 176), label right "edge firewall" (520,
   183); data-center outline x 80–860, y 236–512, tag "data center" start-anchored (96, 262) (the tag text changes per
   scene). North-south = a solid vertical double arrow x 480 from the cloud through the firewall to the server UNDER it
-  (web, then booking web); east-west = dashed arcs above the server row (y 290–350). Server sets: flows (5) y 390 at
-  login 160, cache 320, web 480, app 640, database 800 (labels y 445); microseg (4) y 390 at backups 160, Records 320,
-  booking web 480, database 660, each in a fence ± 64 (y 336–462, labels inside) with a small gate glyph on top.
+  (web in both scenes); east-west = dashed arcs above the server row (y 290–350). Server sets: flows (5) y 390 at
+  login 160, cache 320, web 480, app 640, database 800 (labels y 445); microseg (4, a generic company's data center) y 390 at
+  backups 160, file server 320, web 480, database 660, each in a fence ± 70 (y 336–462, labels inside) with a small
+  gate glyph on top.
 - Phone: compass (470, 76) (letters at (470, 46), (502, 82), (470, 118), (438, 82)); cloud (270, 76) s 0.6, label left
   end-anchored "internet" (222, 83); users (90, 84) label (90, 126); firewall (270, 176) label right "edge firewall"
   (304, 183); outline x 24–516, y 230–650, tag (36, 256). Flows servers: web (270, 360), app (430, 360), login (110,
   530), cache (270, 530), database (430, 530), labels below (19); the empty (110, 360) column holds the left-side tags.
-  Microseg servers: Records (100, 380), booking web (270, 380), database (440, 380), backups (270, 560), fences ± 62.
+  Microseg servers: file server (100, 366), web (270, 366), database (440, 366), fences ± 62, y 318–446 (labels inside;
+  "file" / "server" on two lines); backups (270, 550), fence y 498–622.
 
 **Ladder** (final) — the chapter in one breath: rows of a small glyph + the design's name (20 / 800). Desktop right
 panel x 628–920: heading "The chapter in one breath" (628, 140) 20 / 800; rows at y 176 + 34 n (n = 0 … 9; last 482),
@@ -575,7 +587,7 @@ b3 SAY: "That outage goes on Dana's whiteboard, next to three more jobs this mon
 - SHOW: «whiteboard» as 1.5's media-open: every label, tag and the clock chip fade in the first 0.25 s, the map's
   shapes shrink toward card 1 and are at 0 by the time card 1's title types ("Saturday outage" / "all desks went
   dark", the sub red) while the board draws around it (no shrunken map stays in the card); «three» three dashed card
-  outlines in slots 2–4; «contractor» card 2's title types (desktop "Contractor’s map"; phone "New contractor");
+  outlines in slots 2–4; «contractor» card 2's title types ("New contractor", one title on both layouts);
   «starts» its sub (desktop "starts next week"; phone "map by next week"); «photo» a small tilted photo (a polaroid
   frame with a faint scribble of the old map) pins itself in card 2's empty area (desktop x 540–578, y 150–184, right
   of the sub; phone centred (476, 200), in the answer area); «year» an amber tag "last year" (desktop end-anchored
@@ -655,9 +667,9 @@ y 204–304. R1 sits in the tab: the LAN's edge, where the WAN links leave. The 
 the boundary shows (two dashed outlines must not run side by side).
 
 b0 SAY: "First, two words you'll hear all day. A LAN, a local area network, covers one site you control: the clinic's switch, its PCs, its servers. A WAN, a wide area network, links sites that are far apart, usually over lines rented from a provider."
-- SHOW: «two» two empty tag pills appear (desktop: in the `left` slot at (40, 300) and (40, 344); phone: the top lane,
-  side by side at (150, 48) and (390, 48)); «LAN» the T boundary draws and the first pill reads "LAN"; «local» it reads
-  "LAN: local area network" (desktop the pill grows right to x ≈ 290; phone "LAN: local area"); «switch» SW1 glows;
+- SHOW: «two» two empty tag pills appear (desktop: in the dock lane, which is empty in this scene, start-anchored at
+  (40, 48) and (500, 48), clear of the boundary drawn next; phone: the top lane, side by side at (150, 48) and (390, 48)); «LAN» the T boundary draws and the first pill reads "LAN"; «local» it reads
+  "LAN: local area network" (phone "LAN: local area"); «switch» SW1 glows;
   «PCs» FrontDesk and ExamRoom glow; «servers» Records glows; «WAN» the links leaving the tab glow (modem–R1, R1–ISP)
   with the links beyond them (BackupISP–modem, ISP–Cloud, ISP–WebHost), the second pill reads "WAN", and a small tag
   "edge" appears right of R1 (desktop start-anchored (514, 266); phone start-anchored (296, 267)); «wide» "WAN: wide
@@ -684,7 +696,7 @@ b2 SAY: "Here's where they differ. Physically, R1 reaches the cloud through ISP'
   "neighbors" and the tube glows; «Logically» the Logical tab lights, the physical path dims to grey and its hop pills
   fade; «link» the tag becomes "logically" / "1 link".
 
-b3 SAY: "A second example, closer to home. Six PCs plugged into one switch are a physical star. Split them into a staff network and a guest network, called VLANs, and logically they become two networks that can only reach each other through a router. And not one cable moved. So when two VLANs can't talk, check the logical setup first, not the cables."
+b3 SAY: "A second example, closer to home. Six PCs plugged into one switch are a physical star. Split them into a staff network and a guest network, called VLANs, and logically they become two networks that can only reach each other through a router. And not one cable moved. So when two VLANs can't talk, check the logical setup before the cables."
 - SHOW: «second» the map and the tabs fade out (0.4 s) while a ShapeNet star draws in its place: a switch at desktop
   (480, 230) (phone (270, 260)) and six PCs (desktop on a row y 400 at x 180, 300, 420, 540, 660, 780; phone in two
   columns, staff x 100 and guest x 440, each at y 390 / 480 / 570, so no cable crosses a PC); «Six» the six PCs pop in
@@ -705,7 +717,10 @@ b4 PIN exam SAY: "On the exam, read the scenario's verbs. If it describes how th
 Set from frame 1: the BrightMap, healthy (the star from shape b3 dissolves back into the map).
 The CDP table lives in the bottom band: desktop window x 40–920, y 400–512 (prompt line y 424 mono 20, header y 452
 19 / 700 `--text-secondary`, rows y 478 and 504, 20 / 700); columns: Device ID x 64, Local intf x 250, Capability x 410,
-Platform x 560, Port ID x 740. Phone window x 24–516, y 440–650: prompt (36, 466) mono 19; a two-line header (36, 492)
+Platform x 560, Port ID x 740; the desktop annex outline and its "kennel annex" tag are at 0 from b0's "guess" to b6's
+"walking" (the window's Port ID column would sit on the outline). Phone window x 24–360, y 440–650 (the widest line,
+"PT-Switch · their Fas 0/1", ends at x 321 even at 0.60), so the annex column, AnnexSW at 25% and its outline stay
+visible to the right for the walk to find: prompt (36, 466) mono 19; a two-line header (36, 492)
 "Device · my port · type" and (36, 514) "model · their port" (19, `--text-secondary`); two-line rows at y 542 / 566 and
 600 / 624: line 1 "R1 · Gig 0/1 · R" (device, local port, capability), line 2 "2911 · their Gig 0/0" (platform, port
 ID). While the table shows, the desk devices, their links and KennelPC (the band it covers) are at 0, which the
@@ -714,17 +729,20 @@ the chapter's simplified ones; the build copies Packet Tracer's real strings (se
 BackupISP, the cable modem and WebHost sit at 25% (set aside, labels unread) from b0 to b5; they return in b6.
 
 b0 SAY: "Now the contractor's problem: a network with no diagram. You don't have to guess. Cisco devices run CDP, the Cisco Discovery Protocol, and most vendors, Cisco included, also support a vendor-neutral standard that does the same job: LLDP, the Link Layer Discovery Protocol."
-- SHOW: «contractor's» card 2's dock chip "Contractor’s map · next week" slides into the dock lane; «diagram» every link
+- SHOW: «contractor's» card 2's dock chip "New contractor · next week" slides into the dock lane; «diagram» every link
   fades to a faint dashed line and the end devices (FrontDesk, ExamRoom, Records, ExamAP, KennelPC) and AnnexSW fade to
   25% with a "?" pill each; «guess» the "?" pills pulse once and the end devices fade out with their links (AnnexSW
-  stays at 25% with its "?": it is a switch, and the walk finds it in b6); «CDP» SW1, R1, ISP and ClinicFiber each send
-  out two rings; a tag line "CDP" in the cleared bottom band (desktop centred (480, 440); phone centred (270, 470));
-  «Discovery» it types ": Cisco Discovery Protocol"; «vendors» SW1's rings pulse again; «standard» a second line
-  "standard:" (desktop (480, 470); phone (270, 500)); «LLDP» it becomes "LLDP"; «Link» "LLDP: Link Layer Discovery
-  Protocol" (35 characters: desktop ≈ 392 units, phone ≈ 372, x 84–456).
+  stays at 25% with its "?": it is a switch, and the walk finds it in b6), and the desktop annex outline and its tag go
+  to 0; «CDP» SW1, R1, ISP and ClinicFiber each send out two rings; a tag line "CDP" in the cleared bottom band (desktop
+  centred (480, 440); phone start-anchored (36, 452), left of the annex column); «Discovery» it types ": Cisco Discovery
+  Protocol"; «vendors» SW1's rings pulse again; «standard» a second line "standard:" (desktop centred (480, 470); phone
+  start-anchored (36, 478)); «LLDP» it becomes "LLDP"; «Link» desktop "LLDP: Link Layer Discovery Protocol" (≈ 392
+  units); phone "LLDP: Link Layer" with a third line "Discovery Protocol" at (36, 504) (all three end before x 367, clear
+  of AnnexSW and the annex outline at x 374).
 
 b1 SAY: "Every minute or so, each switch and router announces its name, its model, and the port it's using to whatever is plugged into it: CDP every sixty seconds, LLDP every thirty. Good to know, but the command matters more than the timers."
-- SHOW: «minute» a small timer ring sweeps once beside SW1 (desktop (548, 300); phone (310, 330)); «announces» R1 sends
+- SHOW: «minute» a small timer ring sweeps once beside SW1 (desktop (548, 300); phone (310, 330)) and the phone's third
+  tag line fades; «announces» R1 sends
   an announcement chip (KIT `Chip`) down its link toward SW1; «name» the chip reads "R1"; «model» "R1 · 2911"; «port»
   "R1 · 2911 · Gig 0/0"; «plugged» the chip lands on SW1, which glows; «sixty» the first tag line changes to "CDP: every
   60 s"; «thirty» the second to "LLDP: every 30 s"; «command» both lines step back to 60% and a small prompt glyph ">_"
@@ -749,9 +767,11 @@ b3 SAY: "Read each row as a sentence, with SW1 speaking. R1, a 2911 router, is p
   a tag "Fas 0/5" under that link near SW1 (desktop centred (580, 360); phone centred (335, 382)).
 
 b4 SAY: "The part people mix up is whose port is whose. Local intf is mine. Port ID is the neighbor's."
-- SHOW: «mix→mixup» the Local intf and Port ID headers ring in turn (phone: "my port" and "their port" in the header);
-  «mine» a small tag "mine" under the Local intf header and the "Gig 0/1" map tag pulses (phone: "my port" glows);
-  «neighbor's→theirs» a tag "theirs" under Port ID and the "Gig 0/0" map tag pulses (phone: "their port" glows).
+- SHOW: «mix→mixup» the Capability and Platform columns (header and cells) fade to 0 for this beat, and the Local intf
+  and Port ID headers ring in turn (phone: "my port" and "their port" in the header); «mine» an amber "mine" on the
+  header line, start-anchored (372, 452), right after "Local intf", and the "Gig 0/1" map tag pulses (phone: "my port"
+  glows); «neighbor's→theirs» an amber "theirs" start-anchored (828, 452), right after "Port ID", and the "Gig 0/0" map
+  tag pulses (phone: "their port" glows). The two columns return with the table's next use in b6.
 
 b5 SAY: "Notice who's missing: the PCs, the records server, and this simple access point. None of them runs CDP here, so you find them from the switch's MAC address table, from chapter one point one, or by following the cables."
 - SHOW: «missing» the table and the port tags fade and the end devices return at 25% with their "?" pills; «PCs»
@@ -765,8 +785,8 @@ b6 SAY: "Then you hop to R1 and ask again, and keep walking, device by device, u
 - SHOW: «hop» the tags fade and a "you are here" marker (a small purple pin) moves from SW1 up to R1; «again» the table
   window returns with "R1# show cdp neighbors" and two rows ("SW1 · Gig 0/0 · S · 2960 · Gig 0/1", "ISP · Gig 0/1 · R ·
   2911 · Gig 0/0") while the R1–ISP link draws solid (the desks fade out again under the table); «walking» the marker
-  hops to ISP (ISP–Cloud and ISP–WebHost draw solid), then to ClinicFiber (the fiber draws solid and AnnexSW's "?"
-  becomes its name); «drawn» the table fades, every remaining link draws solid, all devices return to full: the map is
+  hops to ISP (ISP–Cloud and ISP–WebHost draw solid), then to ClinicFiber (the fiber draws solid, the desktop annex outline and tag return, and
+  AnnexSW's "?" becomes its name); «drawn» the table fades, every remaining link draws solid, all devices return to full: the map is
   complete; «seventeen» desktop: the desk row, the annex and their links fade to 0 over 0.4 s while the LabStrip
   (two-line) rises into the bottom band, "Lab 17 · let CDP draw the clinic’s map" with sub "then name every shape on it"
   (typed 0.6 s later); phone: no strip over the finished map, a top-lane chip "Lab 17 · CDP draws the map" instead (the
@@ -776,8 +796,8 @@ b7 SAY: "One habit to take with you. CDP tells anyone on the link your model and
 - SHOW: «habit» the LabStrip (or phone chip) fades, the desk row returns, and R1's two provider links (R1–ISP and
   modem–R1) highlight; «anyone» an announcement chip appears at R1 heading up toward ISP; «software» it reads "R1 · 2911
   · IOS 15"; «Inside» a twin chip goes down to SW1 with a ✓ and the tag "inside: handy" (desktop `left` slot (40, 300);
-  phone `pLeft` line 1 "inside: OK ✓"); «providers» the up-chip reaches ISP and a second one reaches BackupISP through
-  the modem; «attacker» a small person icon (np-1-3 `Person`) appears left of ISP (desktop (410, 130); phone (340, 168))
+  phone `pLeft` line 1 "inside: OK ✓"); «providers» the up-chip reaches ISP, and a second one goes out through the modem
+  and stops at the provider's side of that link (on a real cable network it never reaches a router beyond it); «attacker» a small person icon (np-1-3 `Person`) appears left of ISP (desktop (410, 130); phone (340, 168))
   with an eye glyph; «off» the tag "no cdp enable" (desktop `left` slot (40, 344) with "on G0/1 and G0/2" under it at
   (40, 368); phone `wanL` slot, end-anchored (250, 172), with `pLeft` lines 2–3 "on G0/1" / "and G0/2"), and the next
   up-chips stop at R1 with a neutral ✕ on both links.
@@ -870,8 +890,8 @@ b2 SAY: "What does it cost? Very little: ten branches need only ten links. And w
 b3 SAY: "Why does the long way matter on the job? A video call between two branches picks up extra delay. And the hub's links carry that call twice, once in and once out, using head-office bandwidth for traffic that isn't even for head office."
 - SHOW: «matter» the bottom tag fades; «video» camera glyphs on Branch 1 and Branch 2; «delay» an amber "+ delay" tag
   rides along the hairpin; «twice» the two hub links each get a call chip; «in» the Branch 1 → HQ chip reads "in";
-  «out» the HQ → Branch 2 chip reads "out"; «bandwidth» a small bar left of HQ fills (amber; desktop x 375–385, y
-  262–306) with the tag "head office’s bandwidth" (desktop end-anchored (360, 280), in the wedge between the Branch 1 and
+  «out» the HQ → Branch 2 chip reads "out"; «bandwidth» the tag types first, then a small bar left of HQ fills (amber; desktop x 375–385,
+  y 262–306, the tightest spot in the scene) beside the tag "head office’s bandwidth" (desktop end-anchored (360, 280), in the wedge between the Branch 1 and
   Branch 4 spokes; phone the bottom lane, (270, 632)); «isn't» the tag adds ": not its traffic" (desktop a second line
   end-anchored (360, 304); phone the same line).
 
@@ -929,8 +949,8 @@ b4 SAY: "A link with only two devices doesn't need a big subnet. That's why your
   an address strip of four empty boxes draws beside the link (desktop x 296–448, y 140–180, left of the link; phone x
   300–480, y 160–200, right of the link, "/30" tag start-anchored (300, 150)); «/30→30» the strip's tag "/30" and the
   boxes ".0 .1 .2 .3"; «four» the four boxes pulse; «reserved» .0 and .3 get a thin strike and one caption "2 reserved"
-  (desktop centred (390, 198), between the strip and the modem; phone "(.0 and .3 reserved)" centred (390, 226)); «network»
-  .0 pulses; «broadcasts» .3 pulses; «usable» the caption becomes "2 usable" (phone "2 usable · one per end"); «each»
+  (desktop centred (390, 198), between the strip and the modem; phone centred (390, 226), clear of R1 and its label); «network»
+  .0 pulses; «broadcasts» .3 pulses; «usable» the caption becomes "2 usable" (both layouts; the leader lines show "one per end"); «each»
   ".1" connects to R1 ("R1 .1") and ".2" to ISP ("ISP .2") with thin leader lines; «/31→31» the strip becomes "/31": two
   boxes ".0 .1"; «skips» the strikes vanish; «both» both boxes light ✓; «math» a tag "chapter 1.7" (desktop
   start-anchored (300, 128), above the strip; phone centred (390, 252)).
@@ -967,7 +987,7 @@ b2 SAY: "But every link has two ends. The A to B link is counted once from A, an
 
 b3 SAY: "That's the formula: n times one less than n, divided by two, where n is the number of devices. To memorize it: everyone times everyone else, then halve it, because each link has two ends."
 - SHOW: «formula» "n × (n − 1) ÷ 2" types with its brackets drawn clearly (desktop (540, 120) 28 / 800; phone (270, 420)
-  24); «less» "(n − 1)" glows; «two» "÷ 2" glows; «devices» a sub "n = number of devices" (19 / 600); «memorize» a ★ tag
+  24); «less» "(n − 1)" glows; «two» "÷ 2" glows; «devices» a sub "n = number of devices" (19 / 600; desktop under the formula, phone centred (270, 520)); «memorize» a ★ tag
   "everyone × everyone else, ÷ 2" (desktop (540, 236); phone (270, 488)); «halve» the "÷ 2" pulses; «ends→ends3» the six
   links' ends pulse. (★ here = "to memorize", its words say so; it is the only ★ after the map's aside.)
 
@@ -986,14 +1006,21 @@ b5 SAY: "A partial mesh adds extra links only where they matter. A company might
   pentagon and three small branches outside it; «matter» tag "partial mesh:" / "links where they matter" (desktop
   (540, 120) / (540, 146)); «data» two of the inner sites labelled "data center"; «offices» the other three "office";
   «other» the ten inner links draw; «branch» the three outer branches each draw ONE link to the nearest big site;
-  «compromise» a balance glyph (desktop (720, 330)) with "resilience" on one pan; «cost» "cost" on the other, level;
+  «compromise» a balance glyph (desktop (720, 330); phone (270, 580)) with "resilience" on one pan; «cost» "cost" on the other, level;
   «WANs» tag "most real WANs" (desktop (720, 430)).
-- Geometry: desktop pentagon centre (320, 280) r 110; the three branches on the LEFT at 150° / 180° / 210° from the
-  centre, r 200 (≈ (147, 180), (120, 280), (147, 380)), each labelled "branch" below (+44); site labels placed radially
-  OUTSIDE the pentagon (the ten inner links cross its inside). Phone: pentagon centre (270, 230) r 90; branches at r 170
-  at the left, right and bottom ((100, 230), (440, 230), (270, 400)), each labelled below; tags at y 470–560.
+- Geometry (checked by script, l16p/frames3.py and pm.py, at 0.56 and 0.60): desktop pentagon centre (320, 280) r 110,
+  vertices top (320, 170), right (425, 246), lower-right (385, 369), lower-left (255, 369), left (215, 246); the two
+  data centers are the right-hand vertices, labels start-anchored (459, 253) and (419, 376); the offices are the top
+  (label above, (320, 140)), lower-left (label below, (255, 412)) and left (label end-anchored (185, 236)); branches at
+  (150, 160), (112, 300), (160, 420), linked to the left, left and lower-left vertices, labelled "branch" end-anchored
+  (124, 167), below (112, 345) and below (160, 465). Phone: pentagon centre (270, 230) r 90, vertices top (270, 140),
+  right (356, 202), lower-right (323, 303), lower-left (217, 303), left (184, 202); data centers right and lower-right
+  (labels start-anchored (380, 208) and centred below (323, 346)); offices top (label (270, 112)), left (end-anchored
+  (160, 208)) and lower-left (end-anchored (196, 344)); branches lower-left (70, 330), bottom (270, 420) and lower-right
+  (470, 330), linked to the lower-left, lower-left and lower-right vertices, each labelled below (+42); tags "partial
+  mesh: where they matter" (270, 500) and "most real WANs" (270, 540).
 
-b6 SAY: "The same idea works over radio: it's how home mesh Wi-Fi kits work. Access points relay traffic to each other, so only one or two need a cable. The trade-off: each relay hop has to send the same data again over the same air, so speed drops with each hop away from the wired one."
+b6 SAY: "The same idea works over radio: it's how home mesh Wi-Fi kits work. Access points relay traffic to each other, so only one or two need a cable. The trade-off: each relay hop usually sends the same data again over the same air, so speed drops with each hop away from the wired one."
 - SHOW: «radio» the drawing re-lays out as four access points in a row (Appl `wifi`; desktop y 260 at x 200, 400, 600,
   800; phone y 300 at x 90, 210, 330, 450); «home» radio arcs between neighbours; «relay» a packet hops AP to AP;
   «only» the first AP glows; «cable» it gets a cable down to a switch (desktop (200, 400); phone (90, 420)), tag "wired"
@@ -1045,7 +1072,8 @@ b5 SAY: "You'll build both designs in Lab eighteen and watch the trace change. W
   draws (desktop y 456–520; phone y 570–640), its sub "new file · trace it, power off HQ, add a link" typing 0.6 s
   later; «trace→trace5» the hairpin and the direct path flash in turn; «lot» the counter "3 sites:" / "3 links" glows;
   «twenty» it becomes "20 sites:"; «ninety» its second line "190 links" (amber; phone "20 sites: 190 links"); «partial»
-  it becomes "20 sites →" / "partial mesh" (phone "20 sites → partial mesh").
+  it becomes "20 sites →" / "partial mesh" (phone "20 → partial mesh", which clears the "North" and "South" labels at
+  0.60).
 
 b6 SAY: "Here's one for you. A company wants a full mesh between six regional offices. How many links? Work it out before I do."
 - SHOW: «one→turn» the LabStrip and the triangle fade; a "your turn" pill (desktop end-anchored (920, 48) in the dock
@@ -1071,7 +1099,7 @@ b0 SAY: "Real networks are rarely one pure shape. A hybrid topology combines two
 - SHOW: «rarely» three small glyphs appear in a row in the tag lane (star, a line, a mesh) (desktop end-anchored at
   (920, 48); phone top lane); «hybrid» they join with "+" signs into "hybrid"; «combines» the glyph row pulses; «best»
   each glyph flashes once; «Brightwater's» the glyph row fades and the map brightens to full; «contractor's» card 2's
-  dock chip "Contractor’s map · next week" slides in.
+  dock chip "New contractor · next week" slides in.
 
 b1 SAY: "The desks around SW1: a star. The annex around AnnexSW: a second, smaller star. And the fiber joining the two: point to point."
 - SHOW: «desks» the SW1 hull draws (SW1 and its devices, not the annex; on the phone a polygon that stops at x 368 below
@@ -1088,20 +1116,22 @@ b2 SAY: "R1's links to the provider and to the cable modem: two more point-to-po
   it), "logical" / "point to point" in the `tun` slot. Lint this frame first: every slot is filled (checked by script,
   desktop and phone).
 
-b3 SAY: "So the whole thing is a hybrid, and that's normal for anything bigger than a single room. Now its weak spots: SW1, R1, and the annex fiber are each a single point of failure, and you'll find the rest in Lab seventeen."
+b3 SAY: "So the whole thing is a hybrid, and that's normal for anything bigger than a single room. Now its weak spots: SW1, R1, ISP, and the annex fiber are each a single point of failure, and you'll find the rest in Lab seventeen."
 - SHOW: «whole» an outer hull around the whole map, tag "hybrid" (desktop end-anchored (920, 48); phone: the dock chip
-  text becomes "Contractor’s map · hybrid"); «normal» every inner tag pulses once; «room» the dock chip becomes
-  "Contractor’s map ✓ · hybrid" (chime `room`); «weak» the inner shape tags fade (the hulls stay); «SW1→spof1» an amber
+  text becomes "New contractor · hybrid"); «normal» every inner tag pulses once; «room» the dock chip becomes
+  "New contractor ✓ · hybrid" (chime `room`); «weak» the inner shape tags fade (the hulls stay); «SW1→spof1» an amber
   "SPOF" tag by SW1 (desktop end-anchored (424, 342), under the "SW1" label; phone `pLeft` line 1 "SW1: SPOF"); «R1→spof2»
-  one by R1 (desktop start-anchored (514, 266); phone start-anchored (296, 267)); «fiber→spoffib» one on the fiber (the
-  `fib` slot's first line, desktop end-anchored (766, 378); phone end-anchored (404, 392)); «single#2→spofs» the three SPOF tags
+  one by R1 (desktop start-anchored (514, 266); phone start-anchored (296, 267)); «ISP→spofisp» an amber ring on ISP and a "SPOF" tag
+  (the spot p2p b5 used: desktop start-anchored (508, 100); phone start-anchored (294, 100)); «fiber→spoffib» one on the fiber (the
+  `fib` slot's first line, desktop end-anchored (766, 378); phone end-anchored (404, 392)); «single#2→spofs» the four SPOF tags
   pulse together; «seventeen» a chip "Lab 17 · mark every SPOF" (desktop: it replaces the "hybrid" tag at (920, 48);
   phone: it takes the top lane for 2.5 s, then the dock chip returns).
 
 b4 SAY: "One more, from outside the clinic. A pet-supply chain has forty stores, a head office, and two data centers. In each store, the registers and PCs are cabled to one switch: a star. Each store has one VPN to head office, and nothing else: hub and spoke."
 - SHOW: «outside» the map fades out and the dock chip folds away; «pet-supply» the head office and the six store boxes
   draw; «forty» the "… 40 stores" tag; «data» the two data centers draw; «store» the first store glows; «switch» its
-  star glyph and the tag "star"; «VPN» dashed tunnels draw from every store up to the head office; «spoke» the tag
+  star glyph and the tag "star" (desktop at the store's top-right; phone under the store, glyph (40, 506) and "star"
+  start-anchored (56, 512), because the store's own tunnel runs past its top-right); «VPN» dashed tunnels draw from every store up to the head office; «spoke» the tag
   "hub and spoke" (desktop start-anchored (530, 362), under "head office" and clear of the tunnels converging below
   it; phone centred (270, 560), under "… 40 stores", where the tunnels begin).
 
@@ -1115,7 +1145,7 @@ b5 SAY: "Head office and the two data centers each link to the other two: a full
 b6 SAY: "So here's the exam rule. If a scenario mixes several shapes, the answer is hybrid. If it describes one clear shape, like every device cabled to one switch, name that shape instead."
 - SHOW: «rule» the hybrid tag gains "exam rule:" before it; «mixes» the outer hull pulses with the tags inside it;
   «hybrid→hyb6» the tag becomes "mix → hybrid"; «clear» everything dims except the first store's star; «switch→one» its
-  star glows, tag "one shape → name it" beside it; «instead» a ✓ on the store.
+  star glows, tag "one shape → name it" beside it (phone (270, 604), under everything); «instead» a ✓ on the store.
 
 ### 13 · tiers — Access, distribution, core (`tier-stack`, new; TierStack)
 Set from frame 1: TierStack at 35%, band labels hidden, the right lane empty.
@@ -1154,7 +1184,8 @@ b3 SAY: "Distribution is also where policy lives. Policy means the rules about w
   «lists→acl» line 3 becomes "ACLs"; «quality» "ACLs · QoS"; «VLANs→ivr» "ACLs · QoS · VLANs"; «VLAN→vlan» the nurse's
   PC's label cross-fades to "staff" and ONE guest PC appears under Building A's second access switch (desktop (330,
   430), "guest" below at (330, 477); phone (270, 470), "guest" (270, 512)); «separate» a dashed group outline around
-  each, with a gap between them; «routed» an arrow runs staff PC → its access switch → the first distribution switch
+  each, with a gap between them (phone: each outline encloses only its PC icon, staff x 174–214, guest x 250–290,
+  y 452–490, labels below and outside, so the gap stays visible inside Building A); «routed» an arrow runs staff PC → its access switch → the first distribution switch
   (its shield flashes) → the second access switch → guest PC, and lines 2–3 become "routed at" / "distribution";
   «does» a ✓ on the shield. Phone: "Policy: ACLs · QoS" / "routing between VLANs".
 
@@ -1208,9 +1239,10 @@ b3 SAY: "Now break something. One of Building A's two distribution switches dies
   links turn grey; «nurse's» the PC pulses with a "?"; «Think» the nurse's access switch's two uplinks pulse (one grey,
   one live).
 
-b4 SAY: "Barely a blip. Her access switch still has its second uplink, to the surviving distribution switch, which takes over her gateway address, so her traffic simply takes that path. If you went straight to the two uplinks, that's the habit: look for the spare path before you predict an outage."
+b4 SAY: "Barely a blip. Her access switch still has its second uplink, to the surviving distribution switch, which takes over her gateway address, the one her PC sends everything to, so her traffic simply takes that path. If you went straight to the two uplinks, that's the habit: look for the spare path before you predict an outage."
 - SHOW: «Barely» a ✓ on the PC; «second» the access switch's second uplink glows; «surviving» the second distribution
-  switch glows; «gateway» a small "gateway" chip hops from the dead switch to the surviving one; «path» the packet runs
+  switch glows; «gateway» a small "gateway" chip hops from the dead switch to the surviving one; «sends» a dashed line runs from the PC
+  to the chip; «path» the packet runs
   PC → access → second distribution → core → Building C → server ✓; «uplinks» both uplinks ring briefly; «habit» a ✓
   burst on the live uplink; «spare» the live path pulses once.
 
@@ -1245,30 +1277,34 @@ Set from frame 1: TierStack at full (both buildings, band labels).
 The collapsed variant: the core pair slides down onto the distribution row (desktop the merged pair at (230, 220) and
 (330, 220); phone (190, 250) and (270, 250)); the band labels merge into one, "Core + distribution", on two lines
 (desktop start-anchored (32, 215) / (32, 239) "Core +" / "distribution"; phone (24, 196) / (24, 220)). The `floors`
-variant (Building C gone, so the outline widens): desktop Brightwater outline x 176–470, merged pair (260, 220) and
-(380, 220), three access switches "Floor 1 / 2 / 3" at y 340, x 230 / 320 / 410 (s 0.6; labels below, 193–447), R1 at
-(540, 160) and Records at (550, 300) outside the outline on its right (b1's router, firewall and server use the same
-x); phone merged pair (200, 250) and (300, 250), floors at (110, 390), (250, 390), (390, 390) s 0.45 with labels at
-y 425, R1 (430, 170) label right, Records (440, 290) label below (440, 336), "main closet" above the pair at (250,
-222), the ghost core pair at y 130 with "no separate core" at (250, 92). The growth picture (b4): each building is one
+variant (Building C gone, so the outline widens): desktop Brightwater outline x 182–470 (clear of the two-line band
+label at 0.60), merged pair (260, 220) and (380, 220), three access switches "Floor 1 / 2 / 3" at y 340, x 230 / 320 /
+410 (s 0.6; labels below at y 378), R1 at (540, 160) (label start-anchored (570, 167)) and Records at (550, 300) (label
+below (550, 350)) outside the outline on its right (b1's router, firewall and server use the same x), "main closet"
+(320, 196), the ghost core pair at (260, 100) / (380, 100) with "no separate core" start-anchored (440, 107). Phone:
+no building outline and no band labels in the floors variant (b2 names no tier, and no outline can hold the floors
+with R1 and Records outside it); "Brightwater" in the top lane (270, 48); merged pair (200, 250) and (300, 250), floors
+at (110, 390), (235, 390), (360, 390) s 0.45 with labels at y 425 (73–397), R1 (430, 170) label start-anchored (456,
+177), Records (440, 290) label below (440, 336), "main closet" above the pair at (250, 222), the ghost core pair at
+y 130 with "no separate core" at (250, 92). (Checked by script, l16p/frames3.py.) The growth picture (b4): each building is one
 "pair" glyph (two small switches side by side in a rounded box, 90 × 44 desktop / 70 × 36 phone).
 
 b0 SAY: "A core exists to join distribution blocks together. A campus with forty buildings has forty blocks, so it needs a core to join them. But a single office building has just one block. A separate core would have nothing to join: expensive switches connecting one block to itself."
 - SHOW: «join» the core's links to both blocks pulse; «forty» a tag "40 buildings" / "→ 40 blocks" (desktop right lane
   (690, 110) / (690, 134); phone bottom lane); «needs» a ✓ beside the core; «single» Building C fades out; «block»
   Building A glows; «nothing» the core's links now reach only Building A, tag "core: nothing to join" (amber; desktop
-  right lane (690, 170); phone bottom lane); «itself» the core pair pulses once, dim.
+  right lane (690, 170); phone bottom lane, replacing the "40 buildings" tag); «itself» the core pair pulses once, dim.
 
 b1 SAY: "So small sites collapse it. The core and distribution layers merge into one layer, usually a redundant pair of multilayer switches. Access switches connect up to that pair, and so do the routers, firewalls, and servers. That's a two-tier design, called a collapsed core."
 - SHOW: «collapse» the core pair slides down onto the distribution pair; «merge» they become one pair and the band labels
   merge into "Core +" / "distribution"; «redundant» the pair glows; «Access» the access switches' uplinks redraw to the
   merged pair; «routers» a router and a firewall attach to the pair (desktop (540, 160) and (540, 280); phone (430,
-  170) and (430, 290)); «servers» a server attaches; «two-tier» a tag "two tiers" (desktop right lane (690, 220); phone
+  170) and (430, 290)); «servers» a server attaches (desktop (540, 400); phone (430, 400), under the firewall); «two-tier» a tag "two tiers" (desktop right lane (690, 220); phone
   bottom lane); «collapsed» it becomes "collapsed core" / "= two tiers".
 
 b2 SAY: "Take Brightwater. If the main clinic grew to three floors with a switch on each, Dana wouldn't buy a separate core. She'd put two multilayer switches in the main closet. Each floor's switch gets one uplink to each of them, and R1 and the records server connect to the pair too."
-- SHOW: «Brightwater» the building tag becomes "Brightwater", the outline widens to the `floors` variant and the router /
-  firewall / server fade; «three» the access row becomes three switches; «floors» their labels "Floor 1", "Floor 2",
+- SHOW: «Brightwater» the building tag becomes "Brightwater", the outline widens to the `floors` variant (phone: the outline and
+  the band labels fade, "Brightwater" in the top lane) and the router / firewall / server fade; «three» the access row becomes three switches; «floors» their labels "Floor 1", "Floor 2",
   "Floor 3" type; «core» a ghost core pair above (dashed) with a neutral ✕ and "no separate core"; «two» the merged pair
   glows, tag "main closet"; «closet» the tag settles; «uplink» each floor's two uplinks draw (six links); «R1» R1
   attaches to the pair; «records» Records attaches; «pair→pair2» the pair glows with all its links.
@@ -1276,11 +1312,15 @@ b2 SAY: "Take Brightwater. If the main clinic grew to three floors with a switch
 b3 SAY: "Either switch of the pair can fail, and every floor stays online. And today, the clinic is even simpler: SW1 and the annex switch are its access switches, and R1 does the routing a distribution layer would do."
 - SHOW: «fail» one switch of the pair goes `dead` (red ✕); «online» a ✓ on each floor (each still has its second uplink);
   «today» the drawing fades to today's clinic: R1 above SW1 with its four desk devices, and ClinicFiber → AnnexSW →
-  KennelPC to the right (desktop R1 (360, 150), SW1 (360, 300), desks y 440 at x 180 / 290 / 400 / 510, ClinicFiber
-  (600, 300), AnnexSW (760, 300), KennelPC (760, 440); phone R1 (200, 150), SW1 (200, 290), desks y 440 at x 50 / 130 /
-  210 / 290 without labels (the narration names none), ClinicFiber (360, 290), AnnexSW (470, 360), KennelPC (470,
-  460)), tag "today"; «SW1→sw1acc» SW1 glows; «annex» AnnexSW glows and the tag "access switches" appears between them
-  (desktop centred (560, 250); phone (330, 230)); «routing» R1 glows, tag "does the routing" (desktop start-anchored
+  KennelPC to the right (desktop R1 (360, 150), SW1 (360, 300), desks y 440 at x 180 / 290 / 400 / 510 without labels (the
+  narration names none), ClinicFiber (600, 300), AnnexSW (760, 300), KennelPC (760, 440); labels: R1 end-anchored
+  (326, 157), SW1 end-anchored (306, 306), ClinicFiber above (600, 272), AnnexSW ABOVE its icon (760, 272), never on its
+  link to KennelPC, KennelPC below (760, 493); phone R1 (200, 150), SW1 (200, 290), desks y 440 at x 50 / 130 / 210 /
+  290 without labels, ClinicFiber (360, 290), AnnexSW (470, 290) (the fiber runs level, so AnnexSW's label can sit
+  above), KennelPC (470, 400); labels: R1 end-anchored (176, 157), SW1 end-anchored (156, 296), ClinicFiber above
+  (360, 262), AnnexSW above (470, 262), KennelPC below (470, 440)), and the tag "today" (desktop start-anchored (40, 48);
+  phone the top lane); «SW1→sw1acc» SW1 glows; «annex» AnnexSW glows and the tag "access switches" appears between them
+  (desktop centred (560, 230); phone (330, 230)) (checked by script, l16p/frames3.py); «routing» R1 glows, tag "does the routing" (desktop start-anchored
   (400, 157); phone start (230, 157)); «do» both tags settle.
 
 b4 SAY: "When do you outgrow it? With a second building, two collapsed-core pairs can simply be linked to each other. By four buildings, linking every pair to every other is a full mesh: six links, and the count climbs with every building. A separate core makes the paths predictable again: each building just links to the core."
@@ -1298,6 +1338,10 @@ Set from frame 1: TierStack at full with the `servers` variant (Building A's PC 
 same access switch at desktop (334, 430) / phone (276, 470), the server under Building C is "server 3"; phone labels
 two lines "server" / "1" at y 508 / 530, Block tags lowered to y 566, block outlines to y 578); building tags read
 "Block A" and "Block C". The Fabric (2 spines, 4 leaves on racks, cables not drawn) is ready underneath at 0.
+Phone positions for b0–b1: the users' arrow comes down a lane at x 140, left of Building A's outline, and turns into
+server 1, tag "users" start-anchored (24, 300); the tiny "web" / "database" tags replace the second label line under
+servers 1 and 3 ("server" / "web", "server" / "database"); the "1 switch" / "5 switches" pills and "1 vs 5" use the
+bottom lane (270, 604 / 632). Lint these in the first capture (the phone reviewer's CHECK).
 
 b0 SAY: "Inside a data center, traffic looks different. Most of it isn't users reaching servers; it's servers talking to other servers, like a web server asking a database. I'll show you why near the end of class. And the three-tier model handles that poorly."
 - SHOW: «data» a tag "data center" (desktop right lane (690, 92); phone (270, 48)); «users» a down arrow from the top
@@ -1327,7 +1371,8 @@ b4 SAY: "Follow what those rules give you. A server on one leaf reaches a server
   glows; «up» a packet climbs leaf 1 → spine 1; «down» it drops to leaf 4 and its server ✓; «Always» the path stays
   highlighted; «three» numbers 1–3 on its three switches and a pill "3 switches" (desktop above the path; phone one
   pill "3 switches · every path" at (270, 470)); «path» a second path, rack 2 → rack 3, highlights (desktop with its own
-  "3 switches" pill); «predictable» the pills glow ✓.
+  "3 switches" pill); «predictable» the pills glow ✓. (The pills fade on b5's first cue, before b7 reuses the
+  phone spot.)
 
 b5 SAY: "The whole set of leaves and spines is called a fabric: it behaves like one big network. And these leaves and spines are switches that also route, like the multilayer switches in a campus."
 - SHOW: «fabric» a dashed hull around spines and leaves, tag "fabric" (desktop end-anchored (920, 48); phone top lane);
@@ -1375,10 +1420,10 @@ b1 SAY: "Ethernet frames have no TTL. Cable three switches in a triangle, and on
   "frames: 10,000+" and the links turn red (a fault; at most 12 chips are drawn, the counter carries the rest);
   «storm» a red tag "broadcast storm".
 
-b2 SAY: "The layer two protocol that prevents this is the Spanning Tree Protocol, STP. It's no relation to the shielded cable from last chapter, and you'll meet it in chapter two point two. It works by blocking links, leaving them cabled but unused, until no loop remains."
+b2 SAY: "The layer two protocol that prevents this is the Spanning Tree Protocol, STP. Same letters as shielded twisted pair from last chapter, but no relation. You'll meet it in chapter two point two. It works by blocking links, leaving them cabled but unused, until no loop remains."
 - SHOW: «prevents» the storm freezes; «Spanning→stp» a tag "Spanning Tree Protocol (STP)" (desktop centred (250, 108),
   under the switch triangle's title; phone the top lane (270, 48)); «shielded» a second line "not the cable STP"
-  (desktop (250, 470); phone (270, 326), between the two triangles); «chapter#2→ch22» it becomes "not the cable STP ·
+  (desktop (250, 470); phone (270, 326), between the two triangles); «relation» it pulses once; «chapter#2→ch22» it becomes "not the cable STP ·
   chapter 2.2"; «blocking→block» the B–C link gets a neutral ✕ and "blocked"; «cabled» that link stays drawn as dim
   dashes; «remains» the copies vanish and the links return to normal ✓.
 
@@ -1391,18 +1436,20 @@ b3 SAY: "So picture two leaves, each with four uplinks, one to each of the same 
   end-anchored (920, 48); phone top lane).
 
 b4 SAY: "Just one. Spanning Tree blocks the other three to stop the loops, so each leaf paid for four uplinks and uses a quarter of them. If you spotted that blocking means unused links, you've found the reason fabrics route."
-- SHOW: «one» each leaf's uplink to spine 1 lights; «blocks» the other six uplinks get a neutral ✕ at their spine end
-  (no per-link words) and one tag "3 blocked per leaf" (desktop (480, 500); phone (270, 612)); «stop» the traced loop
+- SHOW: «one» each leaf's uplink to spine 1 lights; «blocks» the other six uplinks get a neutral ✕ about 40 units down
+  each link from its spine (no per-link words; on phones the two badges at each spine sit 31–37 units apart there) and one tag "3 blocked per leaf" (desktop (480, 500); phone (270, 612)); «stop» the traced loop
   flashes once and breaks at a blocked uplink; «four→four4» each leaf's four uplinks ring; «quarter» the pill becomes
   amber "1 of 4 used"; «spotted» a ✓ burst on the pill.
 
 b5 SAY: "Route instead: routers don't flood broadcasts, they pick loop-free paths, and a TTL backs them up, so nothing needs blocking: all four uplinks carry traffic. And when servers in different racks still need to share one layer two network, a tunnel called VXLAN wraps that traffic and carries it across the routed fabric. For today, just know the name; chapter one point eight covers it."
-- SHOW: «Route→routeall» the six ✕ become ✓ and the Spanning Tree tag becomes "routed (layer 3)"; «flood» a broadcast
+- SHOW: «Route→routeall» the six ✕ become ✓, the "3 blocked per leaf" tag fades, and the Spanning Tree tag becomes
+  "routed (layer 3)"; «flood» a broadcast
   chip stops at a leaf with a neutral ✕; «loop-free» each leaf's four paths highlight in turn; «TTL→ttl5» a small "TTL"
   chip rides each uplink; «four→four5» the pill becomes "4 of 4 used" ✓; «servers» the "routed" tag fades (the TTL chips
   carry it) and a server appears under each leaf (desktop at y 452; phone (130, 590) and (410, 590)); «share» a tag
   "same layer 2 network" between them (desktop (480, 492); phone (270, 636)); «tunnel» a dashed tube (np-1-3 `Tube`,
-  dashed) runs from one server up over the spines and down to the other; «VXLAN» the tube's tag "VXLAN tunnel" (desktop
+  dashed) runs from one server up over the spines and down to the other (phone apex at y ≥ 200, clear of its tag at
+  y 170; the spines' tops are at y ≈ 226); «VXLAN» the tube's tag "VXLAN tunnel" (desktop
   (480, 96); phone (270, 170)); «fabric» a small packet rides the tube across; «name» the tag pulses; «eight» it adds
   " · chapter 1.8".
 
@@ -1461,25 +1508,27 @@ b0 SAY: "Last idea: which way traffic flows. Network diagrams are traditionally 
 b1 SAY: "Traffic going in or out of the network runs up and down the page: that's north-south. Traffic between servers inside runs sideways: east-west."
 - SHOW: «out» a solid vertical double arrow runs from the cloud through the firewall to the web server; «north-south» its
   tag "north-south" (desktop start-anchored (500, 300); phone (290, 300)); «between» dashed arcs run between neighbouring
-  servers (desktop above the row; phone web ↔ app and along row 2); «east-west» their tag "east-west" (desktop (720,
+  servers (desktop above the row, peaking at y ≥ 340; phone web ↔ app and along row 2); «east-west» their tag "east-west" (desktop (720,
   322), above the web → app → database arcs; phone start-anchored (36, 420)).
 
 b2 SAY: "Where you draw the boundary matters. North-south means crossing the edge of whatever you're looking at. In a data center, users reaching a server are north-south, even if they work for the same company, because they're outside the data center."
 - SHOW: «boundary» the data-center outline glows; «crossing» the point where the vertical arrow crosses the outline
   rings; «data» the outline's tag "data center" types; «users» two users appear top-left with an arrow down through the
   firewall to the web server; «north-south#2→ns2» that arrow is solid and tagged "north-south"; «company» a tag "same
-  company" on the users (phone: three lines start-anchored (36, 290 / 314 / 338), "same company," / "outside the" /
+  company" on the users (desktop two lines start-anchored (60, 168) / (60, 192), "same company," / "outside the data
+  center", under the users' arrow and above the outline; phone: three lines start-anchored (36, 290 / 314 / 338), "same company," / "outside the" /
   "data center", built on this cue and the next); «outside» it becomes "same company, outside the data center".
 
 b3 SAY: "Look at a whole office instead, and a staff PC reaching a server down the hall stays inside: east-west. The exam usually means the data-center view: user to server is north-south, server to server is east-west."
 - SHOW: «office» the b2 tags fade and the outline grows to include the users (tag "office"); «hall» the users' arrow
   becomes dashed and sideways-styled (it no longer crosses the outline); «inside» its tag becomes "east-west"; «exam»
   the outline shrinks back to the data center (tag "data center"); «user» the vertical arrow glows with "user → server:
-  north-south" (phone two lines start-anchored (290, 300) / (290, 324)); «east-west#2→ew2» the arcs glow with "server →
-  server: east-west" (phone two lines start-anchored (36, 420) / (36, 444)).
+  north-south" (desktop start-anchored (500, 296); phone two lines start-anchored (290, 300) / (290, 324));
+  «east-west#2→ew2» the arcs glow with "server → server: east-west" (desktop end-anchored (850, 326), inside the outline;
+  phone two lines start-anchored (36, 420) / (36, 444)).
 
 b4 SAY: "Why does it matter? Years ago, most data-center traffic was north-south: a user asked a server for something, and it answered. Today, one request can set off dozens of server-to-server calls: the web server asks an application server, which asks a database, a cache, and a login service."
-- SHOW: «Years» the arcs and their tags fade; a "years ago" tag (desktop (96, 290); phone (36, 290)); one request arrow
+- SHOW: «Years» the arcs, their tags and b3's two labels fade (b4's higher arcs pass over web); a "years ago" tag (desktop (96, 290); phone (36, 290)); one request arrow
   down to the web server; «asked» it pulses; «answered» a reply arrow goes up; «Today» the tag becomes "today"; a request
   arrives at web; «dozens» a call counter starts (desktop end-anchored (920, 270); phone end-anchored (500, 290)) and
   ticks with the arcs, reaching 24 on the last one; «web» a dashed arc web → app (its right neighbour); «database» app →
@@ -1492,18 +1541,18 @@ b5 SAY: "So in most modern data centers, east-west traffic far outweighs north-s
   glyph (440, 485), tag start-anchored (470, 492); phone glyph (180, 622), tag start-anchored (204, 628)); «equal» a ✓
   beside it.
 
-b6 SAY: "And Brightwater's own traffic, with the whole clinic as the edge. The clinic reaching the internet, and customers reaching the booking site in the cloud, cross that edge: north-south. KennelPC opening a patient record, and R1 sending its logs to the records server, stay inside it: east-west."
+b6 SAY: "And Brightwater's own traffic. The clinic reaching the internet crosses the clinic's edge, and customers reaching the booking site cross the edge of its cloud network: both north-south. KennelPC opening a patient record, and R1 sending its logs to the records server, stay inside the clinic: east-west."
 - SHOW: «Brightwater's» the FlowView dissolves into the BrightMap; BackupISP, the cable modem and their links are at 0
-  (not part of these flows), the annex outline is at 0, WebHost stays at full; «edge» the T boundary draws (the same
+  (not part of these flows), the annex outline is at 0, WebHost stays at full; «clinic» the T boundary draws (the same
   shape as shape b0: desktop x 120–920, y 280–512 plus the R1 tab x 430–580, y 190–280; phone x 24–514, y 304–650 plus
   the tab x 236–350, y 204–304), tag "inside the clinic" (desktop start-anchored (128, 304); phone `pLeft` line 1 at
   x 36, "the clinic"); WebHost, ISP and the Cloud sit outside it; «internet→inet6» a solid arrow FrontDesk → SW1 → R1 →
   ISP → WebHost (Lab 17's "FrontDesk loading WebHost's site"), drawn in a lane 12 units LEFT of the R1–SW1 link, and
-  the point where it crosses the boundary rings; «customers» a customer icon (np-1-3 `Person`; desktop (690, 60), label
-  "customer" end-anchored (668, 66); phone (500, 200)); «booking» the Cloud gets its own dashed outline (desktop x
-  744–912, y 62–168, tag "cloud VPC" start-anchored (750, 192); phone x 364–514, y 66–152, tag centred (420, 172)) and
-  its label becomes "booking site"; «cloud» a solid arrow from the customer into the cloud, ringed where it crosses the
-  VPC outline; «north-south→ns6» a legend row "—— north-south: crosses the edge" (desktop start-anchored (66, 110),
+  «edge» the point where it crosses the boundary rings; «customers» a customer icon (np-1-3 `Person`; desktop (690, 60), label
+  "customer" end-anchored (668, 66); phone (500, 200)); «booking» the Cloud's label becomes "booking site"; «cloud» the Cloud gets its own dashed outline
+  (desktop x 744–912, y 62–168, tag "cloud VPC" start-anchored (750, 192); phone x 364–514, y 66–152, tag centred (420,
+  172)): the edge of its cloud network; «network» a solid arrow from the customer into the cloud, ringed where it
+  crosses the VPC outline (the customer flow never touches the clinic's boundary); «north-south→ns6» a legend row "—— north-south: crosses the edge" (desktop start-anchored (66, 110),
   with a solid sample line, in the free area BackupISP left; phone the top lane, "— north-south"); «KennelPC» the two
   north-south arrows dim to 40% and a dashed arrow runs KennelPC → AnnexSW → ClinicFiber → SW1 → Records; «logs» a
   dashed arrow R1 → SW1 → Records in a lane 12 units RIGHT of the R1–SW1 link (never on the north-south arrow's line);
@@ -1511,46 +1560,52 @@ b6 SAY: "And Brightwater's own traffic, with the whole clinic as the edge. The c
   stays inside" (desktop (66, 140); phone the top lane adds "- - east-west"). Checked by script, desktop and phone.
 
 b7 SAY: "They run down the page here, but they never leave the clinic, and that's what counts: inside or outside, not up or down. You'll sort these same flows in Lab seventeen."
-- SHOW: «page» the R1 → Records arrow pulses and an amber chip "down ≠ south" appears (desktop start-anchored (128,
-  330), under the boundary tag; phone `pLeft` line 2 "↓ ≠ south"); «leave» the boundary pulses; «counts» both legend rows
+- SHOW: «page» the R1 → Records arrow pulses and an amber chip "↓ ≠ south" appears beside it (desktop start-anchored
+  (502, 304), 10 units right of the east-west lane, under the boundary's top edge and above SW1; phone `pLeft` line 2); «leave» the boundary pulses; «counts» both legend rows
   glow; «outside→out7» the two north-south crossing rings flash; «down#2→updown» the east-west pair pulses once; «seventeen»
-  a chip "Lab 17 · sort the clinic’s flows" (desktop end-anchored (920, 48); phone: the legend steps out of the top lane
-  for it).
+  a chip "Lab 17 · sort the clinic’s flows" (desktop start-anchored (40, 48), clear of the customer; phone: the legend
+  steps out of the top lane for it).
 
 ### 20 · microseg — Microsegmentation (`microseg`, new; FlowView)
-Set from frame 1: FlowView with the four microseg servers, the firewall and the cloud; outline tag "inside the
-network". Desktop servers y 390: backups 160, Records 320, **booking web 480**, database 660, each inside a fence
-± 64 (96–224 / 256–384 / 416–544 / 596–724, y 336–462; fences hidden until b3) with its label inside; phone booking web
-(270, 380) under the arrow, Records (100, 380), database (440, 380), backups (270, 560), fences ± 62.
+Set from frame 1: FlowView with the four microseg servers, the firewall and the cloud; outline tag "data center". This
+is a generic company's data center, not Brightwater's (b1 says so), so nothing here crosses the clinic edge flows b6
+just drew. Desktop servers y 390: backups 160, file server 320, **web 480**, database 660, each inside a fence ± 70
+(90–230 / 250–390 / 410–550 / 590–730, y 336–462; fences hidden until b3) with its label inside at y 445 ("file
+server" fits at 0.60). Phone: file server (100, 366), web (270, 366) under the arrow, database (440, 366), fences ± 62,
+y 318–446, labels inside ("file" / "server" at y 410 / 434, "web" and "database" at y 422); backups (270, 550), fence
+x 208–332, y 498–622, label (270, 602). (Checked by script, l16p/frames3.py.)
 
 b0 SAY: "It matters for security too. The firewall at the network's edge, from chapter one point two, is a north-south control: it sees traffic crossing the edge."
 - SHOW: «security» a small lock glyph on the outline's tag; «firewall» the firewall glows; «north-south» packets run down
-  the vertical arrow through the firewall to the booking web server; «crossing» each one gets an eye glyph and
+  the vertical arrow through the firewall to the web server; «crossing» each one gets an eye glyph and
   "inspected" as it passes ✓.
 
-b1 SAY: "Now an attacker breaks into the booking web server through a software bug. Everything they do next, moving from server to server, is east-west, and the edge firewall normally never sees it."
+b1 SAY: "Now picture a company's data center, and an attacker breaks into its web server through a software bug. Everything they do next, moving from server to server, is east-west, and the edge firewall normally never sees it."
 - SHOW: «attacker» a person icon (np-1-3 `Person`) with the tag "attacker" slides DOWN the north-south arrow from beside
-  the cloud; the firewall's label briefly reads "allowed: web request" (eye ✓: the break-in uses a door the edge allows);
-  it perches at the booking web server (desktop (520, 318), tag start-anchored (544, 324); phone (318, 318), tag (336,
-  324)); «booking» the server pulses; «bug» it turns red: "compromised" (a fault); «next» red dashed arrows start
-  sideways from it; «east-west» their tag "east-west"; «never» the firewall's eye gets a neutral tag "doesn't see it".
+  the cloud; the firewall's label briefly reads "allowed: web request" (phone "allowed: web"; eye ✓: the break-in uses a
+  door the edge allows); it perches at the web server (desktop (520, 318), tag start-anchored (544, 324); phone (300,
+  290), tag start-anchored (318, 278), above the fences that draw in b3); «web→websrv» the server pulses; «bug» it turns red: "compromised" (a fault); «next» red dashed arrows start
+  sideways from it; «east-west» their tag "east-west" (phone (270, 470), between the rows); «never» the firewall's eye gets a neutral tag
+  "doesn't see it".
 
-b2 SAY: "Without more rules, the web server can reach every other server: its own database, which it needs, but also the records server and the backups. So the attacker moves on to those."
+b2 SAY: "Without more rules, the web server can reach every other server: its own database, which it needs, but also the file server and the backups. So the attacker moves on to those."
 - SHOW: «Without» the arrows grow; «every» they reach every other server; «database» the database pulses (neutral: the
-  call the web server needs); «records» Records turns red; «backups» backups turns red; «moves» the red arrows to Records
-  and backups thicken.
+  call the web server needs); «file» the file server turns red; «backups» backups turns red; «moves» the red arrows to the file
+  server and backups thicken.
 
-b3 SAY: "With microsegmentation, rules around each group of servers say the web server may reach the database only on its database port, and nothing else. The attacker's attempts to reach the records server and the backups are dropped and logged."
-- SHOW: «microsegmentation» time rewinds: Records and backups return to normal (the web server stays red) and dashed
-  fences draw around each server, tag "microsegmentation" (desktop end-anchored (920, 48); phone (270, 48)); «rules» a
+b3 SAY: "With microsegmentation, rules around each group of servers say the web server may reach the database only on its database port, and nothing else. The attacker's attempts to reach the file server and the backups are dropped and logged."
+- SHOW: «microsegmentation» time rewinds: the file server and backups return to normal (the web server stays red), the
+  b1 "east-west" tag fades, and dashed fences draw around each server, tag "microsegmentation" (desktop end-anchored (920, 48); phone (270, 48)); «rules» a
   small gate glyph on each fence; «group» the fences pulse; «database→dbport» a web → database arrow passes its fence with a ✓
-  and a tag "database port only"; «nothing» the other arrows from the web server turn grey; «attempts» new dashed arrows
-  in `--text-primary` (not red: these are attempts the system is about to stop) try Records and backups; «dropped» they
-  stop at the fences with a neutral ✕; «logged» a small log line "denied · logged" appears under each ✕.
+  and a tag "database port only" (desktop centred (660, 492), under the database fence; phone end-anchored (502, 470)); «nothing» the other arrows from the web server turn grey; «attempts» new dashed arrows
+  in `--text-primary` (not red: these are attempts the system is about to stop) try the file server and backups (desktop: the one to backups arcs over the file-server fence, peaking at y ≤ 320, and
+  ends at the backups fence's top gate); «dropped» they stop at the fences with a neutral ✕; «logged» ONE shared line
+  "denied · logged ×2" (desktop centred (240, 492), under the two fences; phone start-anchored (38, 470), between the
+  rows).
 
 b4 SAY: "In the cloud, you've already seen this: the security groups from chapter one point three, one around the web servers and one around the database, each allowing only what's needed."
 - SHOW: «cloud» the outline's tag becomes "cloud VPC"; «security→sg» badge readers (np-1-3 `BadgeReader`) on the web and
-  database fences, tag "security groups (1.3)"; «web» the web fence glows; «database→dbfence» the database fence glows;
+  database fences, tag "security groups (1.3)" (desktop centred (480, 506); phone (270, 642), under the backups fence); «web» the web fence glows; «database→dbfence» the database fence glows;
   «needed» a ✓.
 
 b5 PIN exam SAY: "On the exam: north-south crosses the edge, and edge firewalls see it. East-west stays inside, and filtering it between servers is called microsegmentation."
@@ -1644,8 +1699,8 @@ b3 SAY: "Then Lab nineteen, Spine and Leaf, about an hour, in another new file, 
   "new empty file" types; «Riverside's» the row pulses; «quiz» the quiz row lights and its "Day 3 · covers every page"
   types.
 
-b4 SAY: "Keep the files you save today: chapter one point seven's labs open the map from Lab seventeen and the branches from Lab eighteen. Every row in the homework list under this video opens its steps."
-- SHOW: «Keep» the Lab 17 row pulses; «today» the Lab 18 row pulses; «map→keepmap» Lab 17's "saves
+b4 SAY: "Keep the files these labs save: chapter one point seven's labs open the map from Lab seventeen and the branches from Lab eighteen. Every row in the homework list under this video opens its steps."
+- SHOW: «Keep» the Lab 17 row pulses; «save→today» the Lab 18 row pulses; «map→keepmap» Lab 17's "saves
   brightwater-1-6-map.pkt → 1.7" types (desktop); «branches» Lab 18's "saves brightwater-1-6-branches.pkt → 1.7" types
   (phone: "· keep the save" after "new empty file"); «row→hwrow» every row pulses once in turn; «steps→hwsteps» the Lab 17
   row glows.
@@ -1754,7 +1809,7 @@ from `classPlan()`.
 | Forward reference left hanging | hub-spoke b5 "a partial mesh, which you'll meet in a few minutes" → mesh b5; open b4 "something called spine and leaf" → spine-leaf b2; spine-leaf b0 "I'll show you why near the end of class" → flows b4; p2p b4 "Chapter one point seven shows the math" and p2p b5 "R1 only learns to use it in chapter two point one" (later chapters, said as such); loops b2 "you'll meet it in chapter two point two" and b5 "For today, just know the name; chapter one point eight covers it" (the class says "chapter" everywhere, never "domain" or "objective") |
 | No praise after think-moments / no half-time point | G1–G3 each praise the method in different words; half-time in tiers b0 at 48% of the words, with one line that normalises struggle ("If the shapes felt like a lot, that's normal") |
 | Lab detail delivered in class | One Packet Tracer caveat only (Lab 19's routers standing in for data-center switches, fabric-math b5); hostnames, Fast Forward Time, holdtime, the /30 plan, static routes and saving before power-off are left to the labs; the traceroute addresses are on screen but never spoken |
-| A long homework not split into evenings | About four hours, spoken as three days; every lab comes after the pages it needs (Lab 17 on Day 2, after pages 6–10, because its last steps use pages 7 and 9); every row carries its day; the files chapter 1.7 opens are named ("Keep the files you save today") |
+| A long homework not split into evenings | About four hours, spoken as three days; every lab comes after the pages it needs (Lab 17 on Day 2, after pages 6–10, because its last steps use pages 7 and 9); every row carries its day; the files chapter 1.7 opens are named ("Keep the files these labs save") |
 | A title card reusing a lab's name | Title "The Shape of a Network"; the labs are "Draw the Map", "Three Clinics", "Spine and Leaf" |
 | Chain arrows between labs that don't chain | Lab 17 continues 1.5's file; Labs 18 and 19 are new files: no `chainCue`, and the narration says "starts a new file" for both |
 | Spoken number split across subtitles | No addresses are spoken; numbers are short ("forty-five", "a hundred ninety", "fifty-five minutes") |
@@ -1768,14 +1823,19 @@ beat, every cue word's position in the SAY (first occurrence, or #n, using `norm
 it is found at all, duplicate keys per scene, cue order, and the longest run of spoken words with no new event across
 each scene (beat tails joined to the next beat's head; pins excluded; a scene's set counts as the first event).
 Target: **≤ 11 spoken words between new on-screen events** (≈ 4.4 s at 150 wpm, ≈ 5 s with a sentence stop: under the
-6 s stillness gate with margin). **v2 result: every cue word found, 0 duplicate keys, 0 out-of-order cues, longest run
-≤ 11 words in every scene; 5,164 words, 138 beats; 2,485 words (48%) precede `tiers`.** Every multi-occurrence cue in
+6 s stillness gate with margin). **v3 result: every cue word found, 0 duplicate keys, 0 out-of-order cues, longest run
+≤ 11 words in every scene; 5,176 words, 138 beats; 2,484 words (48%) precede `tiers`.** Every multi-occurrence cue in
 the script's list was checked by hand: each fires on the occurrence the SHOW line means (the later ones are marked #2:
-p2p chapter#2, hybrid single#2 and link#2, tiers shapes#2, port#2 and two#2, loops chapter#2, flows down#2,
+p2p chapter#2, flows b6 clinic and edge (first occurrences, as meant), hybrid single#2 and link#2, tiers shapes#2, port#2 and two#2, loops chapter#2, flows down#2,
 and the #2 cues kept from v1).
 Layout: the BrightMap (every tag slot, desktop and phone), the star ring and the flows b6 boundary frame were checked by
 script for text crossing links, icons and outlines and for the 24-unit margin, at 0.56 and 0.60 em per character:
-0 problems (scratchpad l16v2/desk.py, phone.py, ring.py). Other scenes' coordinates are the motion and phone
+0 problems (scratchpad l16p/desk.py, phone.py, ring.py). v3 adds every frame the confirmation round measured, at 0.56
+and 0.60, 0 problems: l16p/frames3.py (the desktop and phone CDP table windows and b0 tag lines, cdp b4's "mine" /
+"theirs", shape b0's dock-lane pills, flows b7's chips, both partial-mesh frames, both collapsed floors and "today"
+frames, both microseg fence frames, the phone /30 captions, the phone clinics counter, the phone pet-chain star),
+l16p/pm.py (partial-mesh geometry), and motion2/extra3.py + pextra3.py (motion's own checks re-run on the v3 choices;
+their extra.py / pextra.py keep the v2 positions they flagged). Other scenes' coordinates are the motion and phone
 reviewers' measured fixes.
 
 | scene | longest run (words) | scene | longest run (words) |
@@ -1828,7 +1888,7 @@ in its sentence first; several may already read correctly (1.5 found "R1" reads 
   "north-south", "east-west", "top-of-rack", "equal-cost", "two-tier", "three-tier", "collapsed-core", "pet-supply",
   "data-center", "server-to-server", "branch-to-branch", "point-to-point", "head-office", "snowstorm", "highway",
   "registers", "aggregation", "redundancy", "quadruples", "uninterruptible", "directional", "vendor-neutral",
-  "loop-free", "Riverside", "Brightwater", "Dana", "Nameplates".
+  "loop-free", "shielded twisted pair", "file server", "gateway address", "Riverside", "Brightwater", "Dana", "Nameplates".
 - Numbers (check each reads as written): "forty-five", "a hundred ninety", "fifty-five", "ten past nine", "sixty
   seconds", "thirty", "eighteen", "fifteen", "one point six", "one point seven", "one point three", "one point two",
   "two point one", "two point two", "one point eight"; "n times one less than n" (mesh b3 and the pin: check "n" reads
@@ -1839,7 +1899,7 @@ in its sentence first; several may already read correctly (1.5 found "R1" reads 
    1.5 cards by index, which would bring 1.5's car / calendar / cut-line icons along). Each card also takes an optional
    `photo` (the tilted polaroid, 0..1, with its own position), `film` (the X-ray film glyph) and `rack` (a tiny rack
    glyph), a per-line sub opacity `subO: [1, x]` (card 3's second sub line fades before its answer types), and phone
-   text overrides `pTitle` / `pSub` (card 2: "New contractor" / "map by next week"). With no `deck`, nothing changes;
+   text override `pSub` (card 2's phone sub "map by next week"). With no `deck`, nothing changes;
    re-check the 1.5 open and final frames anyway.
 2. **FourQs** (new in np-1-6.js, not a FiveQs option): FiveQs hard-codes five rows, its row pitch (the 86-unit gap after
    row 1 for its second note line), its icons (QIcon n 0–4) and the "5 questions" badge text. A four-row copy is cheaper
@@ -1917,25 +1977,26 @@ Whiteboard `deck` (each linted alone) → open … p2p (np-1-6a.js) → mesh …
    model strings. Run `show cdp neighbors` on SW1 and R1 in brightwater-1-5-survey.pkt (PT 8.x) and copy them; if they
    differ, either use PT's strings or add a small "(simplified)" caption to the table header as the chapter does.
 2. **The class-plan `descAppend` list** (Component change 4) and the desktop-only `{ d }` form on phones.
-3. **The phone annex labels at a wide font**: at 0.60 em per character the v2 annex column passes with the outline at
-   x 374–514; lint it first in the BrightMap capture.
+3. **The phone annex labels at a wide font**: at 0.60 em per character the annex column passes with the outline at
+   x 374–514 (AnnexSW's label is 6 units from its link and 4 from the outline); lint it first in the BrightMap capture,
+   and if the real font touches, move the outline's right edge to x 516 (motion N15).
+5. **Phone positions to lint in the first capture:** spine-leaf b0–b1 (the users' lane at x 140, the "web" /
+   "database" second label lines, the bottom-lane pills; the phone reviewer's CHECK), the loops b4 spine-end ✕ badges
+   (about 40 units down each link), and the flows b6 frame.
 4. **Settled by the files:** SME C2 (the 1.5 video's media map tags ExamAP "802.11n", np-1-5d.js, so the hand-off frame
    matches); SME C3 (the trace card keeps 172.16.2.2 for hop 2 and 172.16.3.2 for the one-hop line, as Lab 18 steps 3
    and 5); beginner "was Gig/Fas taught in 1.5?" (no: ch-1-5-lesson.js never says it, so cdp b2 explains them).
 
-## Open questions for the confirmation round
-1. **American words.** The beginner reviewer asked for "registers" (not "tills") and "highway" (not "motorway") to match
-   the rest of the script ("parking lot", "center"); v2 applies both. Confirm the owner's preference.
-2. **Day 3 is the long day** (≈ 2 h 15 min: Labs 18 and 19 and the quiz) because Lab 17 moved to Day 2 after the pages
-   it needs. 1.5 used the same split. Is that acceptable, or should the quiz become a short Day 4?
-3. **The STP picture is simplified** (loops b4): the six non-root uplinks are all drawn blocked; in a real spanning tree
-   some of them forward to dead-end spines and carry nothing useful. The SME's ruling allows this; confirm the drawing
-   doesn't need a caption.
-4. **The desktop "down ≠ south" chip** sits under the boundary tag in the clinic's top-left (flows b7), not beside the
-   R1 → Records arrow, because SW1's fan of links leaves no clear spot beside the arrow; the arrow pulses on the same
-   word. Motion: is that link enough?
-5. **The phone card 2 title** is "New contractor" / "map by next week" while desktop keeps "Contractor’s map" / "starts
-   next week" (the longer title runs under the photo and the ✓ on a 234-wide card). Fine to differ?
+## Questions settled in the confirmation round
+1. **American words:** "registers" and "highway" stay (the beginner confirmed them; nobody objected).
+2. **Day 3 is the long day** (≈ 2 h 15 min): accepted by the teacher and the phone reviewer (every lab follows the pages
+   it needs; 1.5 used the same split).
+3. **The STP picture** (all six non-root uplinks drawn blocked): no caption (SME, teacher, motion, beginner and phone all
+   agree; the simplification is recorded in the loops section for builders).
+4. **"↓ ≠ south"** moved beside the R1 → Records arrow on desktop (motion's clear spot, (502, 304)); the phone keeps
+   `pLeft` line 2.
+5. **Card 2** is "New contractor" on both layouts, and its dock chips match ("New contractor · next week" → "New
+   contractor ✓ · hybrid"); only the sub differs by width.
 
 ## Review log
 **DRAFT v1 (2026-12-13).** Written from the chapter (ch-1-6.js, 10 pages), its practice file (5 pretest, 19 checks, 20
@@ -2049,3 +2110,60 @@ desktop and phone at 0.56 and 0.60 em per character.
   phone SW1 hull is a polygon clear of the annex outline. Q2 and Q3 answered as above.
 - Status: IN REVIEW — v2. Next: the confirmation round (the five reviewers check that their findings are fixed), then
   the build.
+
+**Confirmation round (2026-12-13): all five reviewers APPROVE WITH CHANGES** (/tmp/lesson-review/plan-1-6/confirm-*.md).
+Every round-1 MUST-FIX and SHOULD-FIX was confirmed fixed or properly superseded; no reviewer asked for another round.
+
+**v3 = APPROVED (2026-12-13): every change the five reviewers listed is applied, the optional ones included.** Result:
+plancheck clean (0 problems, longest run ≤ 11 in every scene); 5,176 words, 138 beats, 22 scenes, ≈ 32–33 min recorded;
+every layout script passes at 0.56 and 0.60 em per character (l16p/phone.py, desk.py, ring.py, frames3.py, pm.py, the
+phone reviewer's v2.py; motion2/extra3.py, pextra3.py). Where motion and phone gave different coordinates for the same
+item, v3 uses one that satisfies both and passes both reviewers' scripts.
+- **SME.** N1 flows b6 rewritten: "The clinic reaching the internet crosses the clinic's edge, and customers reaching the
+  booking site cross the edge of its cloud network: both north-south… stay inside the clinic: east-west"; cues moved
+  (the T boundary on "clinic", the crossing ring on "edge", the VPC outline on "cloud", the customer's crossing on
+  "network"). N2 mesh b6 "usually sends the same data again". N3 cdp b7's second chip stops at the provider's side of the
+  modem link. N5 shape b3 "check the logical setup before the cables". N4 (chapter page 8 "copies multiply") is recorded
+  as a suggested chapter edit in Chapter text alignment 13 (this round edits only the plan). Open questions: no STP
+  caption; chip placement and card title per motion.
+- **Master teacher.** N1 homework b4 "Keep the files these labs save: …", the `today` key re-pointed to the word "save".
+  N2 the gateway gloss in tier-walk b4 ("…her gateway address, the one her PC sends everything to, so…"), with a new
+  "sends" event so the run stays ≤ 11 words. Open questions: no STP caption; one card-2 title (applied as "New
+  contractor", the phone-safe name the owner chose).
+- **Motion.** N1 the desktop annex outline and tag at 0 while the CDP table shows (b0 "guess" to b6 "walking"); the phone
+  window x 24–360 (motion's 24–366 narrowed by 6 so the window stays 14 units from the annex outline) with AnnexSW and
+  the annex column visible; the phone b0 tag lines start-anchored at x 36 on three lines (the phone reviewer's y 452 /
+  478 / 504). N2 the desktop LAN/WAN pills in the dock lane. N3 "mine" / "theirs" on the header line ((372, 452) and
+  (828, 452), 6 units further right than proposed so they clear "Local intf" and "Port ID" at 0.60), with Capability and
+  Platform faded to 0 for the beat (30% would still overlap). N4 the flows b7 lab chip start-anchored (40, 48). N5 flows
+  b2 two-line company tag (60, 168 / 192), b3 tags (500, 296) / (850, 326), neighbour arcs peaking at y ≥ 340, b4 fades
+  b3's labels. N6 "3 blocked per leaf" fades on "Route". N7 the 3-switch pills fade on spine-leaf b5's first cue. N8 the
+  phone /30 captions "2 reserved" → "2 usable" (the phone reviewer's position (390, 226) and wording; motion's
+  "(.0, .3 reserved)" at (395, 218) also passes, but the shorter caption matches desktop). N9 the partial-mesh positions
+  re-solved by script on both layouts (motion's branch label (90, 287) ran off the desktop's left margin and the phone
+  lower-vertex labels sat on their vertices, so the branches and labels moved; geometry in mesh b5). N10 phone fence
+  labels on two lines ("file" / "server"), the phone attacker (300, 290) with its tag at (318, 278) (the phone
+  reviewer's tag spot, further from the fences), one shared "denied · logged ×2", "database port only" placed (desktop
+  (660, 492), under the database fence: motion's (548, 360) would cross the database fence), the attempt to backups
+  arcing over the file-server fence. N11 the phone floors variant without an outline or band labels, floors at x 110 /
+  235 / 360, "Brightwater" in the top lane (motion's outline x 56–410 and the phone reviewer's "outline fades" merged
+  into the version both scripts pass). N12 phone "20 → partial mesh". N13 collapsed b3 labels placed (AnnexSW above its
+  icon on both layouts; on phones the fiber runs level so the label can sit above), "today" in the dock lane / top lane.
+  N14 the bandwidth bar draws after its tag types. N15 noted in "For the build" 3. (b) "↓ ≠ south" at (502, 304). (c) one
+  card-2 title, "New contractor", with matching dock chips. Desktop fences widened to ± 70 so "file server" fits at 0.60.
+- **Blind beginner.** N1 microseg is a generic company's data center: b1 "Now picture a company's data center, and an
+  attacker breaks into its web server…", the server labels "web" and "file server", "the file server" in b2–b3, the
+  outline tag "data center". N2 ISP added to hybrid b3's SPOF list with an amber ring and "SPOF" tag (the "SPOF" tags
+  now pulse as four). N3 loops b2 "Same letters as shielded twisted pair from last chapter, but no relation." with a
+  "relation" pulse.
+- **Phone learner.** N1–N2 the CDP table window and b0 tag lines (with motion's N1). N3 the /30 captions. N4 the counter.
+  N5 the mesh b3 sub at (270, 520). N6 the pet-chain store's star under the store ((40, 506) / (56, 512)) and "one shape
+  → name it" at (270, 604). N7 the floors variant (with motion's N11); b1's server at (430, 400). N8 collapsed b0's
+  second tag replaces the first. N9 the tag fade (with motion's N6) and the VXLAN tube's phone apex at y ≥ 200. N10 the
+  microseg fences (y 318–446 and 498–622), perch, "allowed: web", the shared denied line (38, 470), "database port only"
+  (502, 470), "security groups (1.3)" (270, 642). N11 = teacher N1. N12 = motion N7. N13 the tiers b3 group outlines
+  around the PC icons only. The spine-leaf CHECK: phone positions for b0–b1 written into the scene and listed in "For the
+  build" 5. Card 2: one title, as decided.
+- Not applied: nothing. Adjusted from a reviewer's exact coordinates (and why) only where a script failed or the two
+  reviewers differed, as noted above (motion N1 window width, N3 tag x, N8 caption choice, N9 geometry, N10 "database
+  port only" and the desktop fence width, N11 merged layout).
