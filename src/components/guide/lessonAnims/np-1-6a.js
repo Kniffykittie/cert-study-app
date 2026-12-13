@@ -306,9 +306,33 @@ function ShapeViews({ A, P, scene }) {
   const flowO = b === 1 ? A.p('flows', 0.4) : b === 2 ? 1 - A.p('differ', 0.4) : 0
   const allPulse = pulse(A.since('topology'), 0.9)
   const links = {}
-  for (const id of MAP_LINKS) links[id] = { hi: allPulse, thick }
+  // «cables»: the cables thicken and glow once (a highlight layer the eye and the stillness scan both see)
+  const cableGlow = b === 1 ? pulse(A.since('cables'), 1.6) : 0
+  for (const id of MAP_LINKS) links[id] = { hi: Math.max(allPulse, cableGlow), thick }
   ;['modem-R1', 'R1-ISP', 'BackupISP-modem', 'ISP-Cloud', 'ISP-WebHost'].forEach(id => { links[id].hi = Math.max(links[id].hi, wanHi) })
-  SW1_LINKS.forEach((id, i) => { links[id].plug = b === 1 ? A.p('port', 0.3, i * 0.12) * (1 - A.p('logic', 0.4)) : 0 })
+  // «port»: big plug dots pop in at both ends of SW1's six links (drawn here: the shared Link's dots are r 4.5)
+  const Q1 = brightPoints(P, 0)
+  const plugDots = b === 1 ? SW1_LINKS.flatMap((id, i) => {
+    const [a, c] = id.split('-')
+    const pa = Q1[a], pc = Q1[c]
+    const len = Math.hypot(pc[0] - pa[0], pc[1] - pa[1]) || 1
+    const rOf = n => { const nd = S.nodes[n]; const [hw, hh] = halfOf(nd.type, nd.s); return Math.max(hw, hh) * 0.8 }
+    const k = A.p('port', 0.35, i * 0.12, backOut) * (1 - A.p('logic', 0.4))
+    return [[pa, pc, rOf(a)], [pc, pa, rOf(c)]].map(([from, to, r], j) => ({ key: `${id}${j}`, x: from[0] + ((to[0] - from[0]) / len) * r, y: from[1] + ((to[1] - from[1]) / len) * r, k }))
+  }) : []
+  // «flows»: a packet chip travels FrontDesk → SW1 → R1 → ISP → WebHost (and keeps going round until «differ»)
+  const flowPts = ['FrontDesk', 'SW1', 'R1', 'ISP', 'WebHost'].map(id => Q1[id])
+  const fs1 = A.since('flows')
+  const pktO = b === 1 ? A.p('flows', 0.3) : b === 2 ? 1 - A.p('differ', 0.3) : 0
+  const pktK = b === 1 && Number.isFinite(fs1) && fs1 >= 0 ? (fs1 / 2.6) % 1 : b === 2 ? (((A.t + 3) / 2.6) % 1) : 0
+  const pktXY = pointAlong(flowPts, pktK)
+  // the lit tab's meaning, typed in empty space (desktop under the tabs; phone in the free band left of R1–SW1)
+  const capD = ['Physical = cables and ports', 'Logical = how the data flows'], capP = [['Physical =', 'cables, ports'], ['Logical =', 'how data flows']]
+  const caps = P ? capP : capD
+  const capCue = [b === 1 ? 'phys' : 'differ', b === 1 ? 'logic' : 'logically']
+  const capO = [b === 1 ? A.p('phys', 0.3) * (1 - A.p('logic', 0.3)) : b === 2 ? A.p('differ', 0.3) * (1 - A.p('logically', 0.3)) : 0,
+    b === 1 ? A.p('logic', 0.3) : b === 2 ? (1 - A.p('differ', 0.3)) + A.p('logically', 0.3) : 0].map(o => clamp(o) * (b === 3 ? 0 : 1))
+  const capXY = P ? [310, 282] : [40, 378]
   // the logical flow FrontDesk → SW1 → R1 → ISP → WebHost (moving dashes in the data's direction)
   ;[['SW1-FrontDesk', -1], ['R1-SW1', -1], ['R1-ISP', 1], ['ISP-WebHost', 1]].forEach(([id, dir]) => { links[id].flow = flowO; links[id].dir = dir })
   // ---- b2: the physical path vs the tunnel
@@ -363,6 +387,9 @@ function ShapeViews({ A, P, scene }) {
       {mapO > 0.001 && (
         <BrightMap P={P} t={t} reduced={R} oAll={mapO} nodes={nodes} links={links} annexO={1 - bndO} boundary={{ o: bndO, p: A.p('lan', 1.3, 0, easeInOut) }} tunnel={tunnel} tags={tags}>
           {S.hops.map((h, i) => hopO(i) > 0.001 && <TagPill key={i} x={h[0]} y={h[1]} s={fs} text={String(i + 1)} warn o={hopO(i)} minW={34} />)}
+          {plugDots.map(d => d.k > 0.001 && <circle key={d.key} cx={d.x} cy={d.y} r={7 * clamp(d.k, 0, 1.3)} fill="var(--text-primary)" stroke="var(--background)" strokeWidth="2" opacity={clamp(d.k)} />)}
+          {pktO > 0.001 && <SmallPkt x={pktXY[0]} y={pktXY[1]} o={pktO} />}
+          {caps.map((c, i) => capO[i] > 0.001 && (Array.isArray(c) ? c : [c]).map((ln, j) => <Lt key={`cap${i}${j}`} x={capXY[0]} y={capXY[1] + j * 24} s={fs} w={800} anchor="start" o={capO[i]}>{typ(ln, tp(A, capCue[i], ln, j * 0.4))}</Lt>))}
         </BrightMap>
       )}
       {/* LAN / WAN pills, then the Physical / Logical tabs */}

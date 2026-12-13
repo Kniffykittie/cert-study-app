@@ -1128,12 +1128,13 @@ function LoopStormScene({ A, P, scene }) {
   const spineIn = b === 3 ? A.p('spines', 0.6) : 1
   const uplinks = {}
   const blk = b === 4 ? A.p('blocks', 0.4) : b === 5 ? 1 : 0
-  const ok = b === 5 ? A.p('routeall', 0.45) : 0
+  // the ✕ clears first, then the ✓ pops in its place (never both on one badge)
+  const ok = b === 5 ? A.p('routeall', 0.3, 0.2) : 0
   for (let l = 0; l < 2; l++) for (let s = 0; s < 4; s++) {
     const loopFree = b === 5 ? pulse(A, 'loopfree', 0.7, (l * 4 + s) * 0.12) : 0
     uplinks[`${l}-${s}`] = {
       hi: s === 0 && b === 4 ? 0.8 * A.p('one', 0.4) * (1 - A.p('quarter', 0.6, 1.2)) + pulse(A, 'four4', 1.0) : b === 4 ? pulse(A, 'four4', 1.0) : loopFree,
-      blocked: s === 0 ? 0 : blk,
+      blocked: s === 0 ? 0 : blk * (b === 5 ? 1 - A.p('routeall', 0.2) : 1),
       ok: s === 0 ? 0 : ok,
       flow: b === 5 ? A.p('four5', 0.5) : 0,
       dir: l === 0 ? -1 : 1,
@@ -1167,17 +1168,17 @@ function LoopStormScene({ A, P, scene }) {
   const ttlRideO = b === 5 ? A.p('ttl5', 0.4) : 0
   const ttlRide = (() => {
     if (ttlRideO <= 0.001) return []
-    const s5 = R ? 0.5 : Math.max(0, since(A, 'ttl5'))
-    // one chip per leaf, taking each of its four uplinks in turn (up then down)
-    return [0, 1].map(l => {
-      const per = 1.1
-      const k = Math.floor(s5 / per) % 4
-      const q = (s5 % per) / per
-      const s = (k + l * 2) % 4
-      const up = q < 0.5
-      const qq = up ? q * 2 : 2 - q * 2
-      return { at: lerpPt(lf[l], sp[s], R ? 0.4 : 0.18 + 0.64 * qq), o: ttlRideO }
-    })
+    // ONE small TTL chip at a time rides each of the eight uplinks in turn (leaf 1's four, then leaf 2's), up and back
+    // down, staying on the lower part of the link (0.16–0.58 of the way up): it never meets another chip, a ✓ / ✕ badge
+    // (those sit near the spines) or the leaf icon
+    if (R) return [{ at: lerpPt(lf[0], sp[1], 0.4), o: ttlRideO }]
+    const s5 = Math.max(0, since(A, 'ttl5'))
+    const per = 1.2
+    const j = Math.floor(s5 / per) % 8
+    const q = (s5 % per) / per
+    const qq = q < 0.5 ? q * 2 : 2 - q * 2
+    const l = j < 4 ? 0 : 1, sIdx = j % 4
+    return [{ at: lerpPt(lf[l], sp[sIdx], 0.16 + 0.42 * qq), o: ttlRideO * clamp(Math.min(q, 1 - q) * 8) }]
   })()
   const serversO = b === 5 ? A.p('servers', 0.5) : 0
   const shareO = b === 5 ? A.p('share', 0.45) : 0
