@@ -586,7 +586,7 @@ const LESSON_1_5 = {
         // b0
         {
           say: 'Ethernet\'s rules come from a family of standards called 802.3, written by the IEEE, the engineering group behind Ethernet and Wi-Fi standards. Each version adds letters after 802.3, like 802.3ab, and nobody remembers those. What you do need to read is each standard\'s short name, because the name tells you exactly what it is.',
-          cues: { '8023': '802.3', ieee: 'ieee', letters: 'letters', nobody: 'nobody', read: 'read', name: 'name' },
+          cues: { '8023': '802.3', ieee: 'ieee', letters: 'letters', nobody: 'nobody', read: 'read', name: 'name', what: 'what' },
         },
         // b1
         {

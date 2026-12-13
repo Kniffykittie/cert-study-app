@@ -1274,8 +1274,8 @@ function MediaFinal({ A, P, scene }) {
     const c1 = {
     hi: lit(1) + popAll,
     // the answers type from «ceiling» itself, fast enough to finish inside b1
-    answer: ans.annex.lines.map(l => l[0]), answerP: b === 1 ? [A.p('ceiling', 0.5, 0, lin), A.p('ceiling', 0.4, 0.2, lin)] : b > 1 ? [1, 1] : [0, 0],
-    done: doneAt('ceiling', 1, 0.3),
+    answer: ans.annex.lines.map(l => l[0]), answerP: b === 1 ? [A.p('ceiling', 0.3, 0.45, lin), A.p('ceiling', 0.25, 0.5, lin)] : b > 1 ? [1, 1] : [0, 0],
+    done: doneAt('ceiling', 1, 0.5),
   }
   const c2 = {
     hi: lit(2) + (b === 2 ? io(A, 'backup', 'rooms') + 0.8 * pulse(A, 'cables', 1.0) : 0) + popAll,
@@ -1295,11 +1295,12 @@ function MediaFinal({ A, P, scene }) {
   const zIn = b === 1 ? A.p('annex', 1.2, -0.2, easeInOut) * (1 - A.p('ceiling', 0.8, -0.2, easeInOut)) : 0
   // the map fades in while the zoom runs (≈ 50% at half zoom); phones show the label-free landscape mini map until the
   // zoom is nearly done, then the portrait map
-  const mapO = b === 1 ? A.p('annex', 0.6, 0.3) * (P && !A.reduced ? clamp((zIn - 0.7) / 0.3) : 1) * (1 - A.p('ceiling', 0.35)) : 0
-  const miniO = P && b === 1 && !A.reduced ? A.p('annex', 0.4) * (1 - clamp((zIn - 0.7) / 0.3)) * (1 - A.p('ceiling', 0.3)) : 0
-  const boardO = 1 - Math.max(mapO, miniO)
+  const mapO = b === 1 ? A.p('annex', 0.6, 0.3) * (P && !A.reduced ? clamp((zIn - 0.86) / 0.1) : 1) * (1 - A.p('ceiling', 0.3, 0.3)) : 0
+  const miniO = P && b === 1 && !A.reduced ? A.p('annex', 0.4) * (1 - clamp((zIn - 0.8) / 0.08)) * (1 - A.p('ceiling', 0.3)) : 0
+  // the board (card 2's text included) clears as the zoom starts, and returns as it pulls back out
+  const boardO = 1 - Math.max(mapO, miniO, b === 1 ? A.p('annex', 0.45) * (1 - A.p('ceiling', 0.3, 0.45)) : 0)
   const LIN = finalInset(P, true)
-  const outlineO = A.reduced ? 0 : 0.7 * Math.max(mapO, miniO)
+  const outlineO = A.reduced ? 0 : 0.7 * Math.max(mapO, miniO, b === 1 ? A.p('annex', 0.45) * (1 - A.p('ceiling', 0.3, 0.45)) : 0)
   // a point at screen (sx, sy) in local coordinates, for the counter-scaled title tab
   const W0 = P ? 540 : 960, H0 = P ? 675 : 540
   const loc = (sx, sy) => [cam.x + (sx - W0 / 2) / cam.z, cam.y + (sy - H0 / 2) / cam.z]
@@ -1348,7 +1349,7 @@ function MediaFinal({ A, P, scene }) {
         return (
           <g opacity={outlineO}>
             <rect x={cx0} y={cy0} width={WG.cw} height={WG.ch} rx="6" fill="none" stroke="var(--text-secondary)" strokeWidth={2.5 / cam.z} />
-            <g transform={`translate(${tx0} ${ty0}) scale(${1 / cam.z})`}>
+            <g transform={`translate(${tx0} ${ty0}) scale(${1 / cam.z})`} opacity={1 - A.p('ceiling', 0.3)}>
               <rect x="0" y="0" width={tw0} height="30" rx="8" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
               <Txt x={14} y={21} s={19} w={800} anchor="start" fill="var(--text-secondary)">{tab}</Txt>
             </g>

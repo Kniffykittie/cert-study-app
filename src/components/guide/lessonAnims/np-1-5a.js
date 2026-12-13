@@ -967,12 +967,12 @@ function NameDecode({ A, P, scene }) {
   const plateO = solidK * (1 - apart) * nameO
   const numO = (0.35 + 0.65 * A.p('8023', 0.4)) * (1 - A.p('ieee', 0.4))
   const ieeeO = A.p('ieee', 0.4) * (1 - A.p('letters', 0.4))
-  const hintO = A.p('read', 0.4) * (1 - A.p('name', 0.4))
+  const hintO = A.p('what', 0.4, 0.3) * (1 - A.p('name', 0.4))
   const titleO = (0.35 + 0.65 * A.p('8023', 0.4)) * (1 - together)
   const amds = v.amendments.split(' · ')
   const amdPos = P ? [[150, 154], [390, 154], [150, 200], [390, 200]] : [[330, 152], [630, 152], [330, 204], [630, 204]]
   const amdStrike = A.p('nobody', 0.5, 0, lin)
-  const amdSlide = A.p('nobody', 2.3, 0.5, easeInOut)
+  const amdSlide = A.p('nobody', 1.7, 0.3, lin)
   const blkPulse = bump(A.since('details'), 0.9)
   const labels = v.blocks.map(b => b.label)
   const labelP = P ? ['speed', 'baseband', 'medium'] : labels.map(l => l[0])
@@ -1025,15 +1025,15 @@ function NameDecode({ A, P, scene }) {
         const [x, y] = amdPos[i]
         const sz = P ? 28 : 34
         const w = am.length * sz * MONO
-        const dx = -(x + w / 2 + 30) * amdSlide
+        const dx = -280 * amdSlide
         return (
-          <g key={i} opacity={o} transform={`translate(${dx} 0)`}>
+          <g key={i} opacity={o * (1 - amdSlide * amdSlide) * clamp((x + dx - w / 2 - 24) / 40)} transform={`translate(${dx} 0)`}>
             <Txt x={x} y={y} s={sz} w={800} mono>{typ(am, A.p('letters', 0.35, 0.45 * i, lin))}</Txt>
             {amdStrike > 0.001 && <line x1={x - w / 2 - 4} y1={y - sz * 0.32} x2={x - w / 2 - 4 + (w + 8) * amdStrike} y2={y - sz * 0.32} stroke="var(--text-secondary)" strokeWidth="3" strokeLinecap="round" />}
           </g>
         )
       })}
-      {hintO > 0.001 && <Txt x={pcx} y={pcy + 9} s={P ? 22 : 26} w={700} fill="var(--text-secondary)" o={hintO}>{typ(v.readHint, tp(A, 'read', v.readHint))}</Txt>}
+      {hintO > 0.001 && <Txt x={pcx} y={pcy + 9} s={P ? 22 : 26} w={700} fill="var(--text-secondary)" o={hintO}>{typ(v.readHint, tp(A, 'what', v.readHint, 0.3))}</Txt>}
       {/* the plate */}
       {plateO > 0.001 && (
         <g opacity={plateO} data-obj="name plate">
