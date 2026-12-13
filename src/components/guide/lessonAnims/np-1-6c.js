@@ -1176,7 +1176,7 @@ function LoopStormScene({ A, P, scene }) {
       const s = (k + l * 2) % 4
       const up = q < 0.5
       const qq = up ? q * 2 : 2 - q * 2
-      return { at: lerpPt(lf[l], sp[s], 0.18 + 0.64 * qq), o: ttlRideO }
+      return { at: lerpPt(lf[l], sp[s], R ? 0.4 : 0.18 + 0.64 * qq), o: ttlRideO }
     })
   })()
   const serversO = b === 5 ? A.p('servers', 0.5) : 0
