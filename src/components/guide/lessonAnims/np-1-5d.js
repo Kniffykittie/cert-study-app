@@ -16,7 +16,7 @@ import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Whiteboard, DockChip, WbCard, wbGeo, FiveQs, AnnexMap, OrbitView, orbitGeo, orbitLeg, RowTable } from '@/components/guide/lessonAnims/np-1-5'
 
-const { Txt, Device, Pill, Check, Burst, XBadge, tint, clamp, mix } = KIT
+const { Txt, Device, Pill, Check, Arrow, Burst, XBadge, tint, clamp, mix } = KIT
 
 const FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', WARN = 'var(--warning)'
 const lin = x => x
@@ -1000,7 +1000,7 @@ function SkyLinks({ A, P, scene }) {
   const geoWatch = calcO > 0.001 ? { o: calcO, text: watchText, hi: b === 6 ? pulse(A, 'hears', 1.4, 0.6) + pulse(A, 'instinct', 1.0) : b === 5 ? pulse(A, 'six', 1.2) : 0 } : null
   // under the GEO box: desktop "light alone" (on «half») → "incl. processing" (on «six»); phone "÷ 300,000 km/s" (on
   // «light») → "incl. processing"; it gives way to the LEO box on phones
-  const procO = b === 5 ? (P ? A.p('light', 0.4) : A.p('half', 0.4)) : b === 6 ? (P ? 1 - A.p('#6', 0.4) : 1 - A.p('fix', 0.4)) : 0
+  const procO = b === 5 ? (P ? A.p('light', 0.4) : A.p('half', 0.4)) : b === 6 ? (P ? 1 - A.p('drops', 0.4) : 1 - A.p('fix', 0.4)) : 0
   const procText = b > 5 || A.on('six') ? V.calc.incl : P ? V.calc.div : V.calc.alone
   // LEO
   const leoO = b < 6 ? 0 : b === 6 ? A.p('leo', 0.6) : 1
@@ -1078,7 +1078,7 @@ function SkyLinks({ A, P, scene }) {
         <Arrow x1={G.div.x0} y1={G.div.y} x2={G.div.x1} y2={G.div.y} p={b === 5 ? A.p('light', 0.9, 0, easeInOut) : 1} c="var(--purple-text)" w={2.6} />
         <Txt x={G.div.lbl[0]} y={G.div.lbl[1]} s={19} w={800} fill="var(--purple-text)">{typ(V.calc.div, b === 5 ? tp(A, 'light', V.calc.div) : 1)}</Txt>
       </g>}
-      {!P && b === 6 && [...V.legs, V.calc.each].map((l, i) => <Txt key={i} x={600} y={214 + 30 * i} s={19} w={i < 2 ? 800 : 600} anchor="start" fill={i < 2 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={A.p('hears', 0.4, 0.6 + i * 0.8) * (1 - A.p('fix', 0.4))}>{l}</Txt>)}
+      {!P && b === 6 && [...V.legs, V.calc.each].map((l, i) => <Txt key={i} x={614} y={214 + 30 * i} s={19} w={i < 2 ? 800 : 600} anchor="start" fill={i < 2 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={A.p('hears', 0.4, 0.6 + i * 0.8) * (1 - A.p('fix', 0.4))}>{l}</Txt>)}
       {/* the call window (b4–b6) */}
       {winO > 0.001 && (
         <g opacity={winO} data-obj="video call">

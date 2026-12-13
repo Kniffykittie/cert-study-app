@@ -606,7 +606,7 @@ const LESSON_1_5 = {
     {
       id: 'budget',
       title: 'A hundred meters, and autonegotiation',
-      short: '100 m and autonegotiation',
+      short: '100 m + autoneg',
       page: 'ethernet-standards',
       visual: {
         kind: 'anim',

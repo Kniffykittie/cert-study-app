@@ -1166,6 +1166,57 @@ function PortBox({ x0, y0, w, h, side = 'right', o = 1, led = 'off', ports }) {
   )
 }
 
+// a connector seen from the side, doing its latch motion: k 0..1 = the motion; flash 0..1 (SC click); n fibers (MPO)
+function SideConn({ kind, x, y, k = 0, flash = 0, n = 12, o = 1, s: sc = 1 }) {
+  if (o <= 0.001) return null
+  const ln = 'var(--text-secondary)', pr = 'var(--text-primary)'
+  let g = null
+  if (kind === 'sc') {
+    const dx = 14 * k
+    g = (
+      <g>
+        <rect x={20} y={-22} width={44} height={44} rx="4" fill="none" stroke={ln} strokeWidth="2.4" strokeDasharray="5 4" />
+        <line x1={-84} y1={0} x2={-60 + dx} y2={0} stroke={pr} strokeWidth="3" />
+        <rect x={-60 + dx} y={-16} width={64} height={32} rx="4" fill="var(--surface)" stroke={pr} strokeWidth="2.4" />
+        {flash > 0.001 && flash < 0.999 && [-1, 1].map(sg => <path key={sg} d={`M ${12 + dx} ${sg * 20} l 8 ${sg * 10} M ${18 + dx} ${sg * 16} l 12 ${sg * 4}`} stroke={pr} strokeWidth="2.4" strokeLinecap="round" opacity={1 - flash} />)}
+      </g>
+    )
+  } else if (kind === 'lc') {
+    const press = clamp(k * 2), dx = 14 * clamp(k * 2 - 1)
+    const a = mix(-24, -8, press)
+    g = (
+      <g>
+        <rect x={20} y={-18} width={40} height={36} rx="4" fill="none" stroke={ln} strokeWidth="2.4" strokeDasharray="5 4" />
+        <line x1={-76} y1={0} x2={-44 + dx} y2={0} stroke={pr} strokeWidth="3" />
+        <rect x={-44 + dx} y={-11} width={48} height={22} rx="3" fill="var(--surface)" stroke={pr} strokeWidth="2.4" />
+        <path d={`M ${dx} -11 L ${-30 + dx} ${-11 + a}`} stroke={pr} strokeWidth="3" strokeLinecap="round" fill="none" />
+        {press > 0.05 && press < 0.95 && <path d={`M ${-26 + dx} ${-11 + a - 14} l 0 10 m -5 -5 l 5 5 l 5 -5`} stroke="var(--warning)" strokeWidth="2.4" strokeLinecap="round" fill="none" />}
+      </g>
+    )
+  } else if (kind === 'st') {
+    const off = 14 * k
+    g = (
+      <g>
+        <line x1={-80} y1={0} x2={-50} y2={0} stroke={pr} strokeWidth="3" />
+        <rect x={-50} y={-14} width={46} height={28} rx="4" fill="var(--surface)" stroke={pr} strokeWidth="2.4" />
+        <rect x={-6} y={-20} width={20} height={40} rx="3" fill="var(--surface)" stroke={pr} strokeWidth="2.4" />
+        {[-14, 0, 14].map(d => { const yy = ((d + off + 21) % 42) - 21; return <line key={d} x1={-4} y1={yy} x2={12} y2={yy} stroke={ln} strokeWidth="2" opacity={1 - Math.abs(yy) / 24} /> })}
+        <path d="M 30 -22 A 22 22 0 0 1 30 22" fill="none" stroke={k > 0.001 ? 'var(--warning)' : ln} strokeWidth="2.4" opacity={0.3 + 0.7 * clamp(k * 3)} />
+        <path d="M 30 22 l -8 -2 m 8 2 l -2 -8" stroke={k > 0.001 ? 'var(--warning)' : ln} strokeWidth="2.4" strokeLinecap="round" opacity={0.3 + 0.7 * clamp(k * 3)} />
+      </g>
+    )
+  } else if (kind === 'mpo') {
+    g = (
+      <g>
+        {Array.from({ length: n }, (_, i) => { const yy = -11 + (22 * (i + 0.5)) / n; return <line key={i} x1={-84} y1={yy * 2.4} x2={-46} y2={yy} stroke={pr} strokeWidth={n > 12 ? 1.2 : 1.8} opacity="0.85" /> })}
+        <rect x={-46} y={-14} width={86} height={28} rx="4" fill="var(--surface)" stroke={pr} strokeWidth="2.4" />
+        <line x1={40} y1={-10} x2={40} y2={10} stroke={pr} strokeWidth="3" />
+      </g>
+    )
+  }
+  return <g opacity={o} transform={`translate(${x} ${y}) scale(${sc})`} data-obj={`${kind} side view`}>{g}</g>
+}
+
 function FiberPlugs({ A, P, scene }) {
   const v = scene.visual, t = A.t
   // ---------- b0: two fiber ends, ferrules, a coupler ----------
@@ -1318,6 +1369,45 @@ function FiberPlugs({ A, P, scene }) {
           })}
         </g>
       )}
+      {/* ---------- b1–b2: each connector's latch motion, seen from the side (desktop: under each; phone: the latest one) ---------- */}
+      {plugsO > 0.001 && (() => {
+        const SV = [
+          { k: 'sc', cue: 'sc', cues: ['sc', 'clicks', 'm1', 'subscriber'], mo: A.p('clicks', 0.5), flash: clamp(since(A, 'clicks') / 0.5 - 0.6) },
+          { k: 'lc', cue: 'lc', cues: ['lc', 'latch', 'little', 'local'], mo: A.p('latch', 1.0, 0, lin) },
+          { k: 'st', cue: 'st', cues: ['st', 'twist', 'm2', 'straight'], mo: A.p('twist', 0.7) },
+          { k: 'mpo', cue: 'mpo', cues: ['mpo', 'twentyfour', 'forty', 'multifiber'], mo: 0, n: A.on('twentyfour') ? 24 : 12 },
+        ]
+        if (!P) {
+          return (
+            <g opacity={plugsO}>
+              {SV.map((sv, i) => {
+                const o = A.p(sv.cue, 0.4)
+                const x = PG.pos[i][0] + (sv.k === 'mpo' ? 4 : 14)
+                return o > 0.001 && (
+                  <g key={sv.k} opacity={o}>
+                    <SideConn kind={sv.k} x={x} y={442} s={1.3} k={sv.mo} flash={sv.flash || 0} n={sv.n || 12} />
+                    <Txt x={PG.pos[i][0]} y={500} s={19} w={700} fill="var(--text-secondary)">{v.sideCaptions[i]}</Txt>
+                  </g>
+                )
+              })}
+            </g>
+          )
+        }
+        // phone: the connector whose word came last
+        let best = -1, bestS = Infinity
+        SV.forEach((sv, i) => sv.cues.forEach(c => { const sn = since(A, c); if (sn >= 0 && sn < bestS) { bestS = sn; best = i } }))
+        if (best < 0) return null
+        const sv = SV[best]
+        const o = clamp(bestS / 0.3)
+        return (
+          <g opacity={plugsO}>
+            <g key={sv.k} opacity={o}>
+              <SideConn kind={sv.k} x={280} y={578} s={1.25} k={sv.mo} flash={sv.flash || 0} n={sv.n || 12} />
+              <Txt x={270} y={628} s={19} w={700} fill="var(--text-secondary)">{`${v.plugs[best].label}: ${v.sideCaptions[best]}`}</Txt>
+            </g>
+          </g>
+        )
+      })()}
       {/* ---------- b3: polarity ---------- */}
       {polO > 0.001 && (
         <g opacity={polO}>
