@@ -335,7 +335,7 @@ function WifiBands({ A, P, scene }) {
 }
 
 // the 5 GHz band as a road of fixed width (wifi-bands b2 «think» … «device»): the road runs left to right, its lanes
-// are rows separated by horizontal dashed lines (8 thin lanes; lane 1 widens on «wider» / «carries»; on «fewer» the rest
+// are rows separated by horizontal dashed lines (6 lanes; lane 1 widens on «wider» / «carries»; on «fewer» the rest
 // widen too, leaving 2), and cars drive → along them
 function Car({ x, y, h, o = 1 }) {
   if (o <= 0.001) return null
@@ -344,9 +344,9 @@ function Car({ x, y, h, o = 1 }) {
 }
 function Lanes({ A, G, t, V, P }) {
   const { x0, x1, y0, y1 } = G.lanes
-  const slot = (y1 - y0) / 8
+  const slot = (y1 - y0) / 6
   const w0 = 1 + A.p('wider', 0.7, 0, easeInOut) + 2 * A.p('carries', 0.7, 0, easeInOut)
-  const wo = 1 + 3 * A.p('fewer', 0.8, 0, easeInOut)
+  const wo = 1 + A.p('fewer', 0.8, 0, easeInOut)
   const lanes = [{ y: y0, h: w0 * slot, main: true }]
   let y = y0 + w0 * slot
   while (y < y1 - 1) { const h = Math.min(wo * slot, y1 - y); lanes.push({ y, h, main: false }); y += h }
@@ -364,7 +364,7 @@ function Lanes({ A, G, t, V, P }) {
         return (
           <g key={i}>
             {ln.main && <rect x={x0} y={ln.y + 1.5} width={x1 - x0} height={Math.max(0, ln.h - 3)} fill="var(--accent-blue)" opacity={0.2 + 0.15 * A.p('wider', 0.5) + 0.2 * (A.on('onedevice') ? A.p('onedevice', 0.5) : 0)} />}
-            {i > 0 && <line x1={x0 + 4} y1={ln.y} x2={x1 - 4} y2={ln.y} stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="12 9" />}
+            {i > 0 && <line x1={x0 + 4} y1={ln.y} x2={x1 - 4} y2={ln.y} stroke="var(--text-primary)" strokeWidth="2" strokeDasharray="16 12" opacity="0.85" />}
             {Array.from({ length: rows }, (_, r) => {
               const cy = ln.y + (ln.h * (r + 0.5)) / rows
               const cars = ln.main ? 2 : 1
@@ -779,7 +779,7 @@ function ExamRoom({ A, P, V, o }) {
     ceil: [60, 900, 110], ap: [250, 132], apTag: [300, 140], tablet: [230, 330], tabTag: [230, 394], xray: [320, 318],
     waves: [[248, 156], [232, 290]], gig: [300, 230, 'start'],
     cable: [[284, 128], [284, 120], [700, 120], [700, 376]], sw: [700, 390], catTag: [716, 262, 'start'], portTag: [700, 436],
-    ghostLbl: [644, 397, 'end'], capLbl: [346, 386], bw: 118, lab: 456,
+    ghostLbl: [756, 397, 'start'], capLbl: [346, 386], bw: 118, lab: 456,
   }
   const buys = A.p('buys', 0.4)
   const portHi = A.p('port', 0.5) * (1 - A.p('sixteen', 0.5))
