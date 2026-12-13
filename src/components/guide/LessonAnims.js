@@ -94,9 +94,16 @@ export function makeA({ cues, b, t, reduced }) {
 // Subtitles show one short phrase at a time (never the whole paragraph). Sentences longer than `max` words are cut into
 // even pieces, preferring a comma, never ending on a weak word ("the", "of", "its"…) and never leaving a 1–3 word orphan.
 const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|their|is|are|was|by|as|into|than|this|these|those|it's|can|can't|must|will|would|could|should|may|might|be|been|has|have|had|do|does|not|she|he|they|we|you|i|where|which|who|when|if|but)$/i
+// a phrase never starts with the second half of a phrasal verb or compound ("pick / up", "parking / lot"); a
+// preposition counts too when it ends a clause ("comes / in, and", "push it / in and it clicks", "side / by side"):
+// the cut moves forward so the particle stays with its verb
+const PARTICLE = /^(up|apart|out|lot|twist)$/i
+const PREP = /^(in|into|from|by|of|on)$/i
+const CLAUSE_GLUE = /^(and|or|but|at|to|so)$/i
+const NUM_UNIT = /^(gigabits?|megabits?|meters?|kilometers?|milliseconds?|nanometers?|microns?|percent|seconds?|minutes?|watts?)[,.:;]?$/i
 const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
-const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && NUM_WORD.test(words[i + 1]) && !/[,:;.]["”’)]*$/.test(words[i])
+const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && (NUM_WORD.test(words[i + 1]) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
 
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
 // a long run of long words (a list of severity names) never overflows the two-line subtitle strip
@@ -118,14 +125,25 @@ export function phraseChunks(say, max = 11, maxChars = 0) {
       let cut = Math.min(s1 - 1, from + size - 1)
       const comma = [0, -1, 1, -2, 2, -3, 3].map(d => cut + d).find(c => c > from + 2 && c < s1 - 3 && /[,:—–]["”’)]*$/.test(words[c]))
       if (comma != null) cut = comma
-      while (cut > from + 3 && WEAK_END.test(words[cut].replace(/[^\w’']/g, ''))) cut--
+      const bare = w => w.replace(/[^\w’']/g, '')
+      const marked = w => /[,:;—–.!?]["”’)]*$/.test(w)
+      // "it" is weak only as a subject ("and it / can bend"), not as an object ("who can access it / are")
+      const weakEnd = (w, i) => !marked(w) && (WEAK_END.test(bare(w)) || (/^it$/i.test(bare(w)) && i > 0 && /^(and|so|but|because|that|when|if|then)$/i.test(bare(words[i - 1]))))
+      while (cut > from + 3 && weakEnd(words[cut], cut)) cut--
+      if (cut + 1 < s1 && !marked(words[cut])) {
+        const nx = words[cut + 1]
+        const glued = PREP.test(bare(nx)) && (marked(nx) || CLAUSE_GLUE.test(bare(words[cut + 2] || '')))
+        const after = bare(words[cut + 2] || '')
+        if ((PARTICLE.test(bare(nx)) && !/^(to|at|in|of|on|from|into)$/i.test(after)) || glued) cut++
+        else if (PREP.test(bare(nx)) && bare(words[cut + 2] || '').toLowerCase() === bare(words[cut]).toLowerCase()) cut += 2
+      }
       // a spoken address or port ("ten dot twenty dot two…", "five four three two") is never split across two phrases:
       // move the cut to just before the number run, or to its end if the run starts too close to the phrase start
       if (numInside(words, cut)) {
-        let a = cut; while (a > from && NUM_WORD.test(words[a - 1]) && !/[,:;.]["”’)]*$/.test(words[a - 1])) a--
+        let a = cut; while (a > from && NUM_WORD.test(words[a - 1]) && !/[,:;.]["”’)]*$/.test(words[a - 1]) && !(/^(point|dot|slash)$/i.test(words[a - 1]) && !NUM_WORD.test(words[a - 2] || ''))) a--
         let z = cut + 1; while (z < s1 && NUM_WORD.test(words[z + 1]) && !/[,:;.]["”’)]*$/.test(words[z])) z++
         if (a - 1 >= from + 1) cut = a - 1
-        else cut = z
+        else { cut = z; if (cut < s1 && NUM_UNIT.test(words[cut + 1])) cut++ }
       }
       if (s1 - cut <= 3) break
       out.push([from, cut])
