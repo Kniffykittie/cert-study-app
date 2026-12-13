@@ -36,6 +36,12 @@ SPOKEN = [
     (r'BASE-ER\b', 'BASE E R'), (r'\bAOC\b', 'eh O C'), (r'\bDACs\b', 'dacks'), (r'\bDAC\b', 'dack'), (r'\beSIM\b', 'ee-sim'),
     (r'\bST\b', 'S T'), (r'\bOM(\d)\b', r'O M \1'), (r'\bOS(\d)\b', r'O S \1'), (r'\bOFNP\b', 'O F N P'), (r'\bSANs\b', 'sans'),
     (r"\bGEO's\b", "geo's"), (r'\bLEO\b', 'lee-oh'), (r'\bCompTIA\b', 'comp-tee-uh'), (r'\bcoax\b', 'co-ax'), (r'\btwinaxial\b', 'twin axial'),
+    # 1.6 (checked in context): "a LAN around" read L-A-N, WANs W-A-N-s, 2911 as "two thousand…", intf as one syllable,
+    # /30s as "thirty z", SPOF "spahf", ECMP "ekmp"
+    (r'\bLANs\b', 'lans'), (r'\bLAN\b', 'lan'), (r'\bWANs\b', 'wans'), (r'\b2911\b', 'twenty-nine eleven'),
+    (r'\bLocal intf\b', 'local interface'), (r'/30s\b', 'slash thirties'), (r'\bSPOF\b', 'S P O F'), (r'\bECMP\b', 'E C M P'),
+    (r'\bA, B, C, and D\b', 'eh, B, C, and D'), (r'\bThe A to B\b', 'The eh to B'), (r'\bBuilding A\b', 'Building eh'),
+    (r'\bFas 0/(\d)\b', r'fast ethernet zero slash \1'), (r'\bGig and Fas\b', 'gig and fass'),
     (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
