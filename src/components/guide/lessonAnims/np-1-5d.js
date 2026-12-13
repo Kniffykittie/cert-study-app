@@ -1296,7 +1296,7 @@ function MediaFinal({ A, P, scene }) {
   // the map fades in while the zoom runs (≈ 50% at half zoom); phones show the label-free landscape mini map until the
   // zoom is nearly done, then the portrait map
   const mapO = b === 1 ? A.p('annex', 0.6, 0.3) * (P && !A.reduced ? clamp((zIn - 0.86) / 0.1) : 1) * (1 - A.p('ceiling', 0.3, 0.3)) : 0
-  const miniO = P && b === 1 && !A.reduced ? A.p('annex', 0.4) * (1 - clamp((zIn - 0.8) / 0.08)) * (1 - A.p('ceiling', 0.3)) : 0
+  const miniO = P && b === 1 && !A.reduced ? A.p('annex', 0.4) * (1 - clamp((zIn - 0.8) / 0.08)) * (1 - A.p('ceiling', 0.3, 0.45)) : 0
   // the board (card 2's text included) clears as the zoom starts, and returns as it pulls back out
   const boardO = 1 - Math.max(mapO, miniO, b === 1 ? A.p('annex', 0.45) * (1 - A.p('ceiling', 0.3, 0.45)) : 0)
   const LIN = finalInset(P, true)
