@@ -275,7 +275,7 @@ const LESSON_1_6 = {
       id: 'title',
       title: 'The Shape of a Network',
       noIntro: true,
-      visual: { kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.6', title: 'The Shape of a Network', sub: 'Network topologies, architectures, and traffic flows.', icons: ['star-topo', 'switch', 'router', 'spine-leaf', 'server', 'cloud'] },
+      visual: { kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.6', title: 'The Shape of a Network', sub: 'Topologies, architectures, and traffic flows.', icons: ['star-topo', 'switch', 'router', 'spine-leaf', 'server', 'cloud'] },
       beats: [
         // b0
         {
@@ -299,10 +299,10 @@ const LESSON_1_6 = {
         // b0's aside: one text at a time (each replaces the one before), all out on b1's «basics→out». ★ here = "how this
         // class works", and the aside's own words say so (plan map)
         tags: [
-          { text: 'fewer names to memorize', cue: 'names', out: 'pictures', at: [920, 72], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
-          { text: '+ more pictures to understand', cue: 'pictures', out: 'draw', at: [920, 72], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
-          { text: '★ draw it', cue: 'draw', out: 'break', at: [920, 72], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
-          { text: '★ draw it, then break it', cue: 'break', out: 'out', at: [920, 72], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
+          { text: 'fewer names to memorize', cue: 'names', out: 'pictures', at: [896, 452], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
+          { text: '+ more pictures to understand', cue: 'pictures', out: 'draw', at: [896, 452], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
+          { text: '★ draw it', cue: 'draw', out: 'break', at: [896, 452], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
+          { text: '★ draw it, then break it', cue: 'break', out: 'out', at: [896, 452], anchor: 'end', pAt: [270, 580], pAnchor: 'middle', c: 'var(--text-primary)' },
         ],
       },
       beats: [
@@ -332,6 +332,8 @@ const LESSON_1_6 = {
         lineCues: { l17: { desc: 'd17', opens: 'o17' }, l18: { desc: 'd18', opens: 'o18' }, l19: { desc: 'd19', opens: 'o19' } },
         // the quiz row's sub ("80% finishes the chapter") waits for «eighty»
         subCues: { quiz: 'eighty' },
+        // desktop lab rows are taller so the two right-hand lines clear the moving progress bar at the row's bottom edge
+        heights: { d: [54, 54, 64, 64, 64, 54] },
       },
       beats: [
         // b0
@@ -1404,7 +1406,7 @@ const LESSON_1_6 = {
         // b2: where the boundary is drawn
         dcTag: ['data center', 'data'],
         usersNs: ['north-south', 'ns2'],
-        company: { d: [[['same company,', 'outside the data center'], 'company']], p: [[['same company,'], 'company'], [['same company,', 'outside the', 'data center'], 'outside']] },
+        company: { d: [[['same company,'], 'company'], [['same company,', 'outside the data center'], 'outside']], p: [[['same company,'], 'company'], [['same company,', 'outside the', 'data center'], 'outside']] },
         // b3
         office: ['office', 'office'],
         hallEw: ['east-west', 'inside'],

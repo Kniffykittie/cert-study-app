@@ -484,8 +484,8 @@ function ClassPlan({ A, P, scene, ctx }) {
             })}
             {introLab
               ? <>
-                <Txt x={x0 + w - 18} y={y + 20} s={18} w={600} anchor="end" fill="var(--text-secondary)">{(() => { const q = typeOn(lc.desc) ?? clamp(cues[i] ? (A.since(cues[i]) - 0.5) / 2.4 : 1); return introDesc.slice(0, Math.round(introDesc.length * (Number.isFinite(q) ? q : 1))) })()}</Txt>
-                <Txt x={x0 + w - 18} y={y + 40} s={18} w={600} anchor="end" fill="var(--text-secondary)">{introOpens.slice(0, Math.round(introOpens.length * (typeOn(lc.opens) ?? 0)))}</Txt>
+                <Txt x={x0 + w - 18} y={y + h / 2 - 3} s={18} w={600} anchor="end" fill="var(--text-secondary)">{(() => { const q = typeOn(lc.desc) ?? clamp(cues[i] ? (A.since(cues[i]) - 0.5) / 2.4 : 1); return introDesc.slice(0, Math.round(introDesc.length * (Number.isFinite(q) ? q : 1))) })()}</Txt>
+                <Txt x={x0 + w - 18} y={y + h / 2 + 17} s={18} w={600} anchor="end" fill="var(--text-secondary)">{introOpens.slice(0, Math.round(introOpens.length * (typeOn(lc.opens) ?? 0)))}</Txt>
               </>
               : r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
             {i === active && bar > 0 && bar < 1 && <rect x={x0 + 12} y={y + h - 3.5} width={(w - 24) * bar} height="3" rx="1.5" fill="var(--purple-text)" opacity="0.8" />}
