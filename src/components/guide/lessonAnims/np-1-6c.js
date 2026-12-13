@@ -493,26 +493,24 @@ function TierWalkScene({ A, P, scene }) {
   const workO = b === 7 ? A.p('work', 0.4) * (1 - A.p('own', 0.4, 1.2)) : 0
   const ownO = b === 7 ? A.p('own', 0.5) : 0
   const crossO = b === 7 ? A.p('whole', 0.5) : 0
-  const crossSpeed = b === 7 ? (A.on('carries') ? 0.55 : A.on('enters') ? 0.3 : 0.07) : 0
   const costO = b === 7 ? A.p('cost', 0.45) : 0
   const carryChk = b === 7 ? pop(A, 'carries', 0.4) : 0
   const loopPkts = (pts, speed, n, phase = 0) => Array.from({ length: n }, (_, k) => pointAlong(pts, ((((R ? 0.4 : t) * speed + phase + k / n) % 1) + 1) % 1))
   const ownPkts = ownO > 0.001 ? [...loopPkts([N.AA1, N.DA1, N.AA2], 0.35, 2), ...loopPkts([N.AA2, N.DA2, N.AA1], 0.35, 2, 0.25)] : []
   // crossing packets: time integrated piecewise so a speed change never jumps the packets
   const crossPhase = (() => {
-    if (b !== 7 || !A.on('whole')) return 0
+    if (b !== 7 || !A.on('whole') || R) return R ? 0.3 : 0
     const sW = since(A, 'whole'), sE = since(A, 'enters'), sC = since(A, 'carries')
-    const a = Math.max(0, sW - Math.max(0, sE)) * 0.07
-    const e = sE >= 0 ? Math.max(0, sE - Math.max(0, sC)) * 0.3 : 0
-    const c = sC >= 0 ? sC * 0.55 : 0
-    return R ? 0.3 : (sE >= 0 ? sW - sE : sW) * 0.07 + e + c + 0 * a
+    const slow = (sE >= 0 ? sW - sE : sW) * 0.07
+    const mid = sE >= 0 ? (sC >= 0 ? sE - sC : sE) * 0.3 : 0
+    return slow + mid + (sC >= 0 ? sC * 0.55 : 0)
   })()
   const crossPkts = crossO > 0.001 ? [[N.DA1, N.C1, N.DC1], [N.DC2, N.C2, N.DA2]].flatMap((pts, j) => [0, 0.5].map(ph => pointAlong(pts, (crossPhase + ph + j * 0.25) % 1))) : []
 
   // ---------- b8: three payoffs ----------
   const payO = b === 8 ? A.p('three', 0.45) : 0
   const payDots = [A.p('adding', 0.3), A.p('stays', 0.3), A.p('look', 0.3)]
-  const ghostO = b === 8 ? A.p('adding', 1.0) * (1 - A.p('block', 0.6, 1.0)) * (1 + 0.0 * pulse(A, 'block', 0.9)) : 0
+  const ghostO = b === 8 ? A.p('adding', 1.0) * (1 - A.p('block', 0.6, 1.0)) * (1 - 0.6 * pulse(A, 'block', 0.5)) : 0
   if (b === 8) {
     nd('AA2', { dead: A.p('stays', 0.35) })
     nd('C1', { hi: pulse(A, 'slow', 1.0) })
@@ -594,7 +592,6 @@ function TierWalkScene({ A, P, scene }) {
       {b === 8 && <Hull rect={[bA[0] - 10, bA[1] - 10, bA[2] + 10, bA[3] + 10]} o={containO * (1 - 0.3 * A.p('look', 0.5))} r={22} c="var(--text-primary)" glow={pulse(A, 'bldg', 1.1)} />}
       {b === 8 && ringAt(A, 'floor', N.AA2[0], N.AA2[1], 40)}
       {b === 8 && ['C1', 'C2'].map(id => ringAt(A, 'slow', N[id][0], N[id][1], 36))}
-      {b === 8 && P && ghostO > 0.001 && <Lt x={455} y={584} s={19} w={700} fill="var(--text-secondary)" o={0}>{V.ghostBlock[0]}</Lt>}
       <FourQs P={P} chip={3} o={chipO} hi={pulse(A, 'look', 1.0)} />
     </g>
   )
@@ -672,7 +669,6 @@ function CollapsedScene({ A, P, scene }) {
   if (b === 3) ['F1-P2', 'F2-P2', 'F3-P2'].forEach(id => { flinks[id] = { ...(flinks[id] || {}), hi: 0.7 * A.p('online', 0.4) * (1 - A.p('today', 0.4)) } })
   const onlineO = b === 3 ? pop(A, 'online', 0.4) : 0
   const closetO = b === 2 ? A.p('two', 0.4) : 1 - A.p('fail', 0.3)
-  const nameP = P ? 1 : 1
 
   // ---------- b3: today's clinic ----------
   const TD = SL.today
@@ -902,7 +898,7 @@ function FabricScene({ A, P, scene }) {
   })
   const cables = {}
   for (let l = 0; l < 4; l++) for (let s = 0; s < 2; s++) cables[`${l}-${s}`] = { flow: idleO * (s === 0 ? 1 - goneK : 1), grey: s === 0 ? deadK : 0 }
-  const spineHi = b >= 8 ? [pulse(A, 'losing', 1.0), 0.7 * reroute * (1 - 0)] : []
+  const spineHi = b >= 8 ? [pulse(A, 'losing', 1.0), 0.7 * reroute] : []
   const carriesChk = b >= 8 ? pop(A, 'carries', 0.4, 0.4) : 0
 
   const paths = []
@@ -990,7 +986,7 @@ function FabricScene({ A, P, scene }) {
         bands={bandsO2} bandsP={bandsP} cableP={cableP} cables={cables} serverHi={serverHi}
         stop={[{ kind: 'leaf', a: 0, b: 1, o: stopLeaf }, { kind: 'spine', a: 0, b: 1, o: stopSpine }]}
         paths={paths} flows={flows} spineHi={spineHi}
-        outline={outlineO} outlineGlow={outlineGlow} badge={badgeO * (1 + 0.0 * pulse(A, 'multilayer', 1.0))} />
+        outline={outlineO} outlineGlow={outlineGlow} badge={badgeO} />
       {fabO > 0.001 && (
         <g opacity={fabO}>
           <Txt x={F.tor[0]} y={F.tor[1]} s={fs} w={800} o={torO}>{typ(V.tor[0], A.p('topofrack', 0.8))}</Txt>
