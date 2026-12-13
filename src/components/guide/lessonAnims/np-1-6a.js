@@ -15,7 +15,7 @@ import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Whiteboard, DockChip, wbGeo } from '@/components/guide/lessonAnims/np-1-5'
 import { BrightMap, brightSlots, brightPoints, BRIGHT_LINKS, FourQs, ShapeNet, shapeLayouts, StoryGlyph, WB_DECK_16, Lt, Dev, Link, Hull, halfOf, partialPts, pointAlong, siteHalf } from '@/components/guide/lessonAnims/np-1-6'
 
-const { Txt, Device, Check, Burst, XBadge, Ring, tint, clamp, mix } = KIT
+const { Txt, Check, Burst, XBadge, Ring, tint, clamp, mix } = KIT
 
 const FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', WARN = 'var(--warning)', PURPLE = 'var(--purple-text)'
 const lin = x => x
@@ -26,7 +26,6 @@ const pulse = (s, dur) => (Number.isFinite(s) && s >= 0 && s <= dur ? Math.sin((
 // typing progress for a text of n characters (≈ 22 characters a second, at least 0.35 s)
 const tp = (A, key, text, delay = 0) => A.p(key, Math.max(0.35, String(text || '').length / 22), delay, lin)
 const dOf = pts => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
-const ptsOf = (P, ids, k = 0) => { const Q = brightPoints(P, k); return ids.map(id => Q[id]) }
 
 // ---------- small local drawings ----------
 
@@ -45,7 +44,7 @@ function TagPill({ x, y, text = '', anchor = 'middle', s, o = 1, p = 1, red, lit
     <g opacity={o} data-obj="tag pill">
       {glow > 0.001 && <rect x={x0 - 5} y={y - H / 2 - 5} width={W + 10} height={H + 10} rx={(H + 10) / 2} fill={WARN} opacity={0.3 * glow} />}
       <rect x={x0} y={y - H / 2} width={W} height={H} rx={H / 2} fill={lit > 0.001 ? tint('var(--accent-purple)', Math.round(8 + 22 * clamp(lit))) : 'var(--surface)'} stroke={lit > 0.5 ? PURPLE : stroke} strokeWidth={lit > 0.5 ? 2.6 : 2} />
-      <text x={x0 + W / 2} y={y + fs * 0.36} fontSize={fs} fontWeight={800} textAnchor="middle" fill={warn ? WARN : 'var(--text-primary)'} opacity={lit > 0.001 || !c ? 1 : 1}>
+      <text x={x0 + W / 2} y={y + fs * 0.36} fontSize={fs} fontWeight={800} textAnchor="middle" fill={warn ? WARN : 'var(--text-primary)'}>
         {k >= 0 ? <>{shown.slice(0, k)}<tspan fill={FAULT_TEXT}>{shown.slice(k, k + red.length)}</tspan>{shown.slice(k + red.length)}</> : shown}
       </text>
     </g>
@@ -423,7 +422,7 @@ function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD, header
   if (o <= 0.001) return null
   const fs = P ? 19 : 20
   const box = P ? [24, 440, 350, 650] : [40, 400, 920, 512]
-  const gigParts = (text, key) => {
+  const gigParts = text => {
     const w = gig > 0.5 && /^(Gig|Fas) /.test(text)
     return w ? <><tspan fill={WARN}>{text.slice(0, 3)}</tspan>{text.slice(3)}</> : text
   }
@@ -563,7 +562,7 @@ function CdpWalk({ A, P, scene }) {
   // ----- b0–b1: the CDP / LLDP tag lines in the cleared bottom band
   const tl = v.tagLines || {}
   const L1 = tl.cdp || [], L2 = tl.lldp || [], L2p = tl.lldpPhone || []
-  const lineXY = P ? S.cdpLines : S.cdpLines
+  const lineXY = S.cdpLines
   const anchorTL = P ? 'start' : 'middle'
   const pick = (list, timers) => {
     let text = '', p = 1
@@ -617,7 +616,7 @@ function CdpWalk({ A, P, scene }) {
   const keyP = A.on('fast') ? mix(key[0][0].length / keyText.length, 1, tp(A, 'fast', key[1][0])) : tp(A, 'gigabit', key[0] ? key[0][0] : '')
   // ----- b3–b4: port tags on the map
   const ptags = v.portTags || []
-  const ptO = (k, i) => (b === 3 ? A.p(k, 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.3) : 0) * (i < 2 ? 1 : 1)
+  const ptO = k => (b === 3 ? A.p(k, 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.3) : 0)
   const ptPulse = [b === 4 ? pulse(A.since('mine'), 1.0) : 0, b === 4 ? pulse(A.since('theirs'), 1.0) : 0, 0]
   const speechO = b === 3 ? A.p('speaking', 0.3) * (1 - A.p('my', 0.3)) : 0
   const speechXY = P ? [140, 336] : [446, 284]
@@ -679,7 +678,7 @@ function CdpWalk({ A, P, scene }) {
         {speechO > 0.001 && <StoryGlyph kind="speech" x={speechXY[0]} y={speechXY[1]} o={speechO} />}
         {ptags.map(([tx, cue], i) => {
           const pos = S.portTags[['g01', 'g00', 'f05'][i]]
-          const o = ptO(cue, i)
+          const o = ptO(cue)
           if (o <= 0.001) return null
           return <Lt key={tx} x={pos[0]} y={pos[1]} s={fs} w={800} anchor={pos[2]} o={o} fill={ptPulse[i] > 0.25 ? WARN : 'var(--text-primary)'}>{tx}</Lt>
         })}
@@ -1081,7 +1080,7 @@ function HubSpoke({ A, P, scene }) {
       {/* the lanes */}
       {topO > 0.001 && (
         <g opacity={topO}>
-          <Lt x={topX} y={P ? 54 : 54} s={fs} w={800} anchor="middle">
+          <Lt x={topX} y={54} s={fs} w={800} anchor="middle">
             {typ(topText, topP)}{A.on('minutes') ? <tspan fill="var(--text-secondary)" fontWeight={600}>{typ(` ${pt[2][0]}`, tp(A, 'minutes', pt[2][0]))}</tspan> : null}
           </Lt>
         </g>
