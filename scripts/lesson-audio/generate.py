@@ -35,14 +35,14 @@ SPOKEN = [
     (r'\bposition A\b', 'position eh'), (r'\ba for augmented\b', 'eh for augmented'),
     (r'BASE-ER\b', 'BASE E R'), (r'\bAOC\b', 'eh O C'), (r'\bDACs\b', 'dacks'), (r'\bDAC\b', 'dack'), (r'\beSIM\b', 'ee-sim'),
     (r'\bST\b', 'S T'), (r'\bOM(\d)\b', r'O M \1'), (r'\bOS(\d)\b', r'O S \1'), (r'\bOFNP\b', 'O F N P'), (r'\bSANs\b', 'sans'),
-    (r'\bLEO\b', 'lee-oh'), (r'\bCompTIA\b', 'comp-tee-uh'), (r'\bcoax\b', 'co-ax'), (r'\btwinaxial\b', 'twin axial'),
+    (r"\bGEO's\b", "geo's"), (r'\bLEO\b', 'lee-oh'), (r'\bCompTIA\b', 'comp-tee-uh'), (r'\bcoax\b', 'co-ax'), (r'\btwinaxial\b', 'twin axial'),
     (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
     (r'(^|[.!?:]\s+)A (lives|sends|replies|is on|and B|can|can\'t|gets)\b', r'\1eh \2'),
     (r'\blives\b', 'livs'),
-    (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to) use\b', r'\1 yooz'),
+    (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
 SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')

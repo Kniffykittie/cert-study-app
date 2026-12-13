@@ -27,7 +27,7 @@
 // cards ticked and the five questions lit. Three spoken guesses, each answered aloud in the next beat (pauses stay off,
 // so no `predict` objects): annex b1 → b2 (G1), optics b6 → b7 (G2), sky b4 → b5–b6 (G3).
 //
-// Scenes (22, 119 beats, 5,906 words, one part): open (media-open) · title (title-icons) · map (part-map, single part)
+// Scenes (22, 120 beats, 6,203 words after panel round 1, one part): open (media-open) · title (title-icons) · map (part-map, single part)
 // · plan (class-plan intro) · twist (pair-twist) · categories (cat-ladder, exam pin) · plugs (rj-plugs) · names
 // (name-decode) · budget (link-budget) · coax (coax-line) · fiber-light (fiber-core) · fiber-modes (fiber-modes, exam
 // pin) · annex (annex-fiber) · connectors (fiber-plugs, exam pin) · optics (optic-slots, exam pin) · dac (dac-rack)
@@ -261,8 +261,8 @@ const LESSON_1_5 = {
         },
         // b4
         {
-          say: 'How far? Every medium fades with distance, which is called attenuation, and twisted pair stops at a hundred meters. How fast? What\'s nearby, like electrical noise, or a fire code? Does it move? A tablet that walks between rooms needs radio. And what does it cost, for the cable, the parts at each end, and the labor?',
-          cues: { far: 'far', attenuation: 'attenuation', m100: 'hundred', fast: 'fast', nearby: 'nearby', noise: 'noise', fire: 'fire', move: 'move', walks: 'walks', cost: 'cost', parts: 'parts', labor: 'labor' },
+          say: 'How far? Every medium fades with distance, which is called attenuation, and twisted pair, the ordinary cable at every desk, stops at a hundred meters. How fast? What\'s nearby, like electrical noise, or a fire code? Does it move? A tablet that walks between rooms needs radio. And what does it cost, for the cable, the parts at each end, and the labor?',
+          cues: { far: 'far', attenuation: 'attenuation', m100: 'hundred', fast: 'fast', nearby: 'nearby', noise: 'noise', fire: 'fire', move: 'move', walks: 'walks', cost: 'cost', parts: 'parts', labor: 'labor', tp: 'twisted' },
         },
         // b5
         {
@@ -409,8 +409,8 @@ const LESSON_1_5 = {
         },
         // b6
         {
-          say: 'One catch: the shield must be connected to ground, normally at the patch panel, the strip in the network closet where the wall cables end. A shield that isn\'t grounded end to end can collect noise instead of blocking it.',
-          cues: { catch: 'catch', ground: 'ground', panel: 'panel', closet: 'closet', grounded: 'grounded', collect: 'collect', blocking: 'blocking' },
+          say: 'One catch: the shield must be connected to ground, normally at the patch panel, the strip in the network closet where the wall cables end. A shield that isn\'t continuous end to end, and bonded to ground, the electrical path that drains the noise away, can collect noise instead of blocking it.',
+          cues: { catch: 'catch', ground: 'ground', panel: 'panel', closet: 'closet', grounded: 'continuous', collect: 'collect', blocking: 'blocking', bonded: 'bonded', drains: 'drains' },
         },
       ],
     },
@@ -482,8 +482,8 @@ const LESSON_1_5 = {
         },
         // b4
         {
-          say: 'Memory trick: every twisted-pair category stops at a hundred meters, except Cat 8 at thirty. The letters mean better: e for enhanced, a for augmented. Cat 7 exists too: shielded, ten gigabits to a hundred meters, but it\'s rarely installed in the U.S., so the minimum for ten gig at a hundred is still Cat 6a. I\'ve left the rest to the reading.',
-          cues: { trick: 'trick', h100: 'hundred', t30: 'thirty', letters: 'letters', '7': '7', shielded: 'shielded', installed: 'installed', min10: 'minimum', star6a: '6a', reading: 'reading' },
+          say: 'Memory trick: every twisted-pair category stops at a hundred meters, except Cat 8 at thirty. The letters mean better: e for enhanced, a for augmented. Cat 7 exists too: shielded, ten gigabits to a hundred meters, but it\'s rarely installed in the U.S. For ten gig at a hundred meters, the answer you want is Cat 6a. I\'ve left the rest to the reading.',
+          cues: { trick: 'trick', h100: 'hundred', t30: 'thirty', letters: 'letters', '7': '7', shielded: 'shielded', installed: 'installed', min10: 'answer', star6a: '6a', reading: 'reading' },
         },
         // b5
         {
@@ -492,8 +492,8 @@ const LESSON_1_5 = {
         },
         // b6
         {
-          say: 'So, exam room four. The wall jack\'s label says Cat 5: that wing was cabled twenty years ago. On the exam, that alone explains a hundred megabits. In real life, gigabit was designed to run on good Cat 5, so Dana also tests the cable, and one of the four pairs is broken. A hundred megabits needs only two pairs, but gigabit needs all four. She re-cables the run with Cat 6, and the port comes up at a gigabit.',
-          cues: { room4: 'four', label: 'label', twenty: 'twenty', examrule: 'exam#2', real: 'real', designed: 'designed', tests: 'tests', broken: 'broken', two: 'two', all: 'all', recables: 're-cables', comes: 'comes', fixed: 'gigabit#3' },
+          say: 'So, exam room four, and Dana\'s second question: how fast? The wall jack\'s label says Cat 5: that wing was cabled twenty years ago. For the exam, stop there: Cat 5 means a hundred megabits. But in the field, Dana also tests the cable, and one of its four pairs is broken, so the ports fell back to a hundred, which needs only two pairs; gigabit needs all four. She re-cables the run with Cat 6, and the port comes up at a gigabit.',
+          cues: { room4: 'four', label: 'label', twenty: 'twenty', examrule: 'exam#2', real: 'field', designed: 'also', tests: 'tests', broken: 'broken', two: 'two', all: 'all', recables: 're-cables', comes: 'comes', fixed: 'gigabit#2', howfast: 'fast', fellback: 'fell' },
           sfx: [['chime', 'fixed']],
         },
         // b7 (exam pin)
@@ -595,8 +595,8 @@ const LESSON_1_5 = {
         },
         // b4
         {
-          say: 'Now let\'s read a few together. 1000BASE-T: one gigabit on twisted pair. 10GBASE-T: ten gigabits on twisted pair, which means Cat 6a for the full hundred meters. 10GBASE-LR: ten gigabits, long reach, ten kilometers. And 10GBASE-ER: forty kilometers. In Lab sixteen, you\'ll write the 802.3 name of every link in the clinic.',
-          cues: { together: 'together', '1000baset': '1000base-t', '10gbaset': '10gbase-t', '6a': '6a', '10gbaselr': '10gbase-lr', '10gbaseer': '10gbase-er', sixteen: 'sixteen', clinic: 'clinic' },
+          say: 'Now let\'s read a few together. 1000BASE-T: one gigabit on twisted pair. 10GBASE-T: ten gigabits on twisted pair, which means Cat 6a for the full hundred meters. 10GBASE-LR: ten gigabits, long reach, ten kilometers. And 10GBASE-ER: forty kilometers. And 1000BASE-SX and LX follow the same letters: multimode and single-mode. In Lab sixteen, you\'ll write the 802.3 name of every link in the clinic.',
+          cues: { together: 'together', '1000baset': '1000base-t', '10gbaset': '10gbase-t', '6a': '6a', '10gbaselr': '10gbase-lr', '10gbaseer': '10gbase-er', sixteen: 'sixteen', clinic: 'clinic', sxlx: '1000base-sx', sxmm: 'multimode' },
         },
       ],
     },
@@ -639,8 +639,8 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'Every twisted-pair standard stops at a hundred meters or less, and that hundred covers the whole path from the switch to the device. The cabling standards split it: up to ninety meters of solid-core cable in the walls, one stiff wire per conductor, called the permanent link, plus up to ten meters of flexible patch cords, for both ends together.',
-          cues: { hundred: 'hundred', whole: 'whole', split: 'split', ninety: 'ninety', stiff: 'stiff', permanent: 'permanent', ten: 'ten', flexible: 'flexible', together: 'together' },
+          say: 'Every twisted-pair standard stops at a hundred meters or less, and that hundred covers the whole path from the switch to the device. The cabling standards split it: up to ninety meters of solid-core cable in the walls, where each of the eight wires is one stiff strand of copper, called the permanent link, plus up to ten meters of flexible patch cords, for both ends together.',
+          cues: { hundred: 'hundred', whole: 'whole', split: 'split', ninety: 'ninety', stiff: 'stiff', permanent: 'permanent', ten: 'ten', flexible: 'flexible', together: 'together', walls: 'walls' },
         },
         // b1
         {
@@ -654,13 +654,13 @@ const LESSON_1_5 = {
         },
         // b3
         {
-          say: 'Here\'s the trap. If someone hard-sets one end, say the switch port, to a hundred full duplex, and leaves the other end on automatic, the hard-set port stops advertising. The automatic side can still sense the speed, but it has no duplex information, so it assumes half. It thinks it must take turns, so when both sides send at once, it sees a collision, stops and resends: slow transfers and errors. That\'s a duplex mismatch.',
-          cues: { trap: 'trap', hardsets: 'hard-sets', setfull: 'full', automatic: 'automatic', stops: 'stops', speed: 'speed', assume: 'half', turns: 'turns', bothsend: 'both', collision: 'collision', errors: 'errors', mismatch: 'mismatch' },
+          say: 'Here\'s the trap. If someone hard-sets one end, say the switch port, to a hundred full duplex, and leaves the other end on automatic, the hard-set port stops advertising. The automatic side can still sense the speed, but it has no duplex information, so it assumes half. It thinks it must take turns, so when both sides send at once, it thinks two senders collided, the way two people talking over each other garble the line, and it stops and resends: slow transfers and errors. That\'s a duplex mismatch.',
+          cues: { trap: 'trap', hardsets: 'hard-sets', setfull: 'full', automatic: 'automatic', stops: 'stops', speed: 'speed', assume: 'half', turns: 'turns', bothsend: 'both', collision: 'collided', errors: 'errors', mismatch: 'mismatch', garble: 'garble' },
         },
         // b4
         {
-          say: 'The rule: leave both ends automatic, or set both ends the same. In Lab sixteen, you\'ll read what each port negotiated, then set one end by hand and see that it no longer shows as negotiated.',
-          cues: { rule: 'rule', same: 'same', sixteen: 'sixteen', hand: 'hand' },
+          say: 'The rule: leave both ends automatic, or set both ends the same. In Lab sixteen, you\'ll read what each port negotiated (that lab switch\'s desk ports top out at a hundred), then set one end by hand and see that it no longer shows as negotiated.',
+          cues: { rule: 'rule', same: 'same', sixteen: 'sixteen', hand: 'hand', negot: 'negotiated', top100: 'hundred' },
         },
       ],
     },
@@ -726,7 +726,7 @@ const LESSON_1_5 = {
         },
         // b5
         {
-          say: 'Dana\'s other option was DSL from the phone company, over the old phone wire with an RJ11 cord: cheap, but slow here, because DSL weakens with distance from the phone exchange. She picks cable: a different company, and different cables in the street, so one digger is very unlikely to cut both lines. You\'ll wire exactly this chain in Lab fifteen: R1, the cable modem, and coax to the cable company.',
+          say: 'Dana\'s other option was DSL from the phone company, over the old phone wire with an RJ11 cord: cheap, but slow here, because DSL weakens with distance from the phone exchange. She picks cable: a different company, and different cables in the street, so one digger is very unlikely to cut both lines. You\'ll wire exactly this chain in Lab fifteen: the clinic\'s router, R1, the cable modem, and coax to the cable company.',
           cues: { dsl: 'dsl', rj11: 'rj11', slow: 'slow', dsldist: 'distance', picks: 'picks', street: 'different#2', digger: 'digger', unlikely: 'unlikely', fifteen: 'fifteen', labmodem: 'modem', labco: 'company#3' },
         },
       ],
@@ -760,8 +760,8 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'Now glass. Fiber optic cable carries data as flashes of light through a strand of glass about as thin as a human hair. Light picks up no electrical noise, gives off no signal anyone nearby could pick up, and fades far more slowly than electricity on copper. That\'s why fiber runs between buildings, between cities, and under oceans.',
-          cues: { glass: 'glass', flashes: 'flashes', strand: 'strand', hair: 'hair', noise: 'noise', gives: 'gives', nearby: 'nearby', slowly: 'slowly', buildings: 'buildings', cities: 'cities', oceans: 'oceans' },
+          say: 'Now glass. Fiber optic cable carries data as flashes of light through a strand of glass about as thin as a human hair. Light picks up no electrical noise, gives off no signal anyone could pick up without touching the glass, and fades far more slowly than electricity on copper. That\'s why fiber runs between buildings, between cities, and under oceans.',
+          cues: { glass: 'glass', flashes: 'flashes', strand: 'strand', hair: 'hair', noise: 'noise', gives: 'gives', nearby: 'touching', slowly: 'slowly', buildings: 'buildings', cities: 'cities', oceans: 'oceans' },
         },
         // b1
         {
@@ -812,7 +812,7 @@ const LESSON_1_5 = {
         lettersTag: 'from the 802.3 names: S · L · E',
         chips: { mm: 'S', sm: 'L · E' },
         headersPhone: ['Single-mode · L, E', 'Multimode · S'],
-        // b6: jacket swatches (real-world colours; every swatch prints its name)
+        // b6–b7: jacket swatches (real-world colours; every swatch prints its name)
         grades: [['OS1 / OS2', 'os1'], ['OM1–OM5', 'om1']],
         swatches: [
           { side: 'sm', name: 'yellow', label: 'yellow', fill: SWATCH.yellow, cue: 'yellow' },
@@ -822,7 +822,7 @@ const LESSON_1_5 = {
         ],
         brackets: [['single-mode', 'memorize'], ['multimode', 'colors']],
         trap: { tag: '⚠ upgrade trap', d: '⚠ upgrade trap: SR on OM1 ≈ 33 m', p: 'Trap: 10GBASE-SR on OM1 ≈ 33 m' },
-        // b7: the rule and two failing demo rows (red ✕: a fault)
+        // b8: the rule and two failing demo rows (red ✕: a fault)
         rule: ['Fiber and optics', 'Fiber and optics must match'],
         demos: [
           { cue: 'mmoptic', optic: 'multimode optic', fiber: 'single-mode · yellow', swatch: 'yellow', fill: SWATCH.yellow, phone: ['multimode optic →', 'yellow · single-mode ✕'] },
@@ -852,25 +852,30 @@ const LESSON_1_5 = {
         },
         // b4
         {
-          say: 'Now the trade-off. At each end of a fiber sits an optic: the plug-in module with a light source, usually a laser, that sends and a detector that receives. Single-mode optics use lasers at thirteen ten or fifteen fifty nanometers, and reach ten kilometers and far beyond. The cable itself is cheap; those optics cost more. Multimode uses cheaper light sources at eight fifty, LEDs on older gear and low-cost lasers today, and reaches hundreds of meters: inside a building or a data center.',
+          say: 'Now the trade-off. At each end of a fiber sits an optic: the plug-in module with a light source, usually a laser, that sends and a detector that receives. Single-mode optics use lasers at thirteen ten or fifteen fifty nanometers, and reach ten kilometers and far beyond. The cable itself is cheap; those optics cost more. Multimode uses cheaper light sources, mostly at eight fifty: LEDs on older gear and low-cost lasers today, and reaches hundreds of meters: inside a building or a data center.',
           cues: { tradeoff: 'trade-off', optic: 'optic', laser: 'laser', detector: 'detector', lasers: 'lasers', thirteen: 'thirteen', beyond: 'beyond', cheap: 'cheap', costmore: 'optics#2', cheaper: 'cheaper', leds: 'leds', hundreds: 'hundreds', building: 'building' },
         },
         // b5
         {
-          say: 'And remember the letters from the 802.3 names? Here\'s why short and long use different fiber. S optics run on multimode. L and E optics run on single-mode.',
-          cues: { letters: 'letters', short: 'short', s: 's', l: 'l' },
+          say: 'And remember the letters from the 802.3 names? Here\'s why short and long use different fiber. S optics run on multimode. L and E optics almost always run on single-mode.',
+          cues: { letters: 'letters', short: 'short', s: 's', l: 'l', e5: 'e' },
         },
         // b6
         {
-          say: 'One more way to tell them apart in a closet: the jacket. Single-mode, graded OS1 and OS2, is usually yellow. Multimode, graded OM1 to OM5, is orange on the old grades, aqua on OM3 and OM4, the common ones for ten gigabits, and lime on OM5. To memorize: yellow means single-mode; the other colors are multimode. Old orange fiber is a classic reason a ten-gig upgrade fails: on OM1, 10GBASE-SR reaches only about thirty-three meters.',
-          cues: { tell6: 'tell', closet: 'closet', jacket: 'jacket', os1: 'os1', yellow: 'yellow', om1: 'om1', orange: 'orange', aqua: 'aqua', lime: 'lime', memorize: 'memorize', colors: 'colors', classic: 'classic', fails: 'fails', thirtythree: 'thirty-three' },
+          say: 'One more way to tell them apart in a closet: the jacket. Single-mode, graded OS1 and OS2, is usually yellow. Multimode, graded OM1 to OM5, is orange on the old grades, aqua on OM3 and OM4, the common ones for ten gigabits, and lime on OM5.',
+          cues: { tell6: 'tell', closet: 'closet', jacket: 'jacket', os1: 'os1', yellow: 'yellow', om1: 'om1', orange: 'orange', aqua: 'aqua', lime: 'lime' },
         },
-        // b7
+        // b7 (split from b6 in panel round 1)
+        {
+          say: 'To memorize: yellow means single-mode; the other colors are multimode. And old orange fiber is a classic reason a ten-gig upgrade fails: on OM1, 10GBASE-SR reaches only about thirty-three meters.',
+          cues: { memorize: 'memorize', colors: 'colors', classic: 'classic', fails: 'fails', thirtythree: 'thirty-three' },
+        },
+        // b8
         {
           say: 'And the one rule you must never break: the fiber and the optics must match. A multimode optic on single-mode fiber, or the other way round, either won\'t link, or won\'t be reliable.',
           cues: { rule: 'rule', match: 'match', mmoptic: 'multimode', round: 'round', reliable: 'reliable' },
         },
-        // b8 (exam pin)
+        // b9 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: single-mode has a narrow core, one path, lasers, and kilometers of reach. Multimode has a wide core, many paths, cheaper light sources, and hundreds of meters. S optics are multimode; L and E are single-mode.' },
       ],
     },
@@ -956,7 +961,7 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'We\'re about halfway through today\'s class: the twisted pair, the coax, and the glass itself are behind you. Now, joining two strands of glass so light passes between them is precise work. Each connector holds the fiber in a precise sleeve, usually ceramic, called a ferrule. Two ferrules meet end to end inside a coupler, so the cores line up.',
+          say: 'We\'re about halfway through today\'s class: the twisted pair, the coax, and the glass itself are behind you. Now, joining two strands of glass so light passes between them is fine work. Each connector holds the fiber in a precise sleeve, usually ceramic, called a ferrule. Two ferrules meet end to end inside a coupler, so the cores line up.',
           cues: { halfway: 'halfway', cu: 'twisted', behind: 'behind', joining: 'joining', light: 'light', work: 'work', ceramic: 'ceramic', ferrule: 'ferrule', coupler: 'coupler', line: 'line' },
         },
         // b1
@@ -982,8 +987,8 @@ const LESSON_1_5 = {
         },
         // b5
         {
-          say: 'Two more habits. The tip of each ferrule is polished either almost flat, called UPC, blue on single-mode, or at an eight-degree angle, called APC, which is always green. They don\'t mate properly, so check the colors before you plug in. And keep everything clean: one speck of dust on a nine-micron core blocks much of the light. Dirty connectors are the most common fiber problem there is.',
-          cues: { habits: 'habits', upc: 'upc', eightdegree: 'eight-degree', apc: 'apc', mate: 'mate', colors: 'colors', clean: 'clean', speck: 'speck', dirty: 'dirty' },
+          say: 'Two more habits. The tip of each ferrule is polished either almost flat, called UPC, blue on single-mode, or at an eight-degree angle, called APC, which is always green. The angle sends any reflected light into the cladding instead of back at the laser, so provider and fiber-TV networks use it. They don\'t mate properly, so check the colors before you plug in. And keep everything clean: one speck of dust on a nine-micron core blocks much of the light. Dirty connectors are the most common fiber problem there is.',
+          cues: { habits: 'habits', upc: 'upc', eightdegree: 'eight-degree', apc: 'apc', mate: 'mate', colors: 'colors', clean: 'clean', speck: 'speck', dirty: 'dirty', reflect: 'reflected', clad: 'cladding', provider: 'provider' },
         },
         // b6 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: SC is square and clicks, LC is small and paired, ST is round and twists, and MPO holds twelve or twenty-four fibers. And never plug a blue UPC into a green APC.' },
@@ -1053,8 +1058,8 @@ const LESSON_1_5 = {
         },
         // b2
         {
-          say: 'Optics come in standard shapes called form factors, so modules from different makers fit the same slot. The exam names two families. SFP, small form-factor pluggable, about the size of an RJ45 jack, is one gigabit. SFP+ is ten gigabits, and SFP28 is twenty-five, in the same size slot.',
-          cues: { ff0: 'optics', form: 'form', makers: 'makers', families: 'families', sfp: 'sfp', rj45: 'rj45', sfpplus: 'sfp#2', sfp28: 'sfp28', same: 'same#2' },
+          say: 'Optics come in standard shapes called form factors, so modules from different makers fit the same slot. The exam names two families. SFP, small form-factor pluggable, about the size of an RJ45 jack, is one gigabit. SFP+ is ten gigabits, and SFP28 is twenty-five. So the plain name is one gig, and the plus or the twenty-eight just means faster in the same size slot.',
+          cues: { ff0: 'optics', form: 'form', makers: 'makers', families: 'families', sfp: 'sfp', rj45: 'rj45', sfpplus: 'sfp#2', sfp28: 'sfp28', same: 'same#2', plain: 'plain', plus: 'plus' },
         },
         // b3
         {
@@ -1063,8 +1068,8 @@ const LESSON_1_5 = {
         },
         // b4
         {
-          say: 'Optics are also built for one protocol. Most are Ethernet. But storage networks, the SANs from chapter one point two, often run Fibre Channel: a separate network with its own switches and adapters. A Fibre Channel optic can look identical to an Ethernet one and fit the same slot, but it won\'t work in an Ethernet switch. Read the label.',
-          cues: { protocol: 'protocol', sans: 'sans', fibre: 'fibre', adapters: 'adapters', identical: 'identical', fit: 'fit', work: 'work', label: 'label' },
+          say: 'Optics are also built for one protocol. Most are Ethernet. But storage networks, the SANs from chapter one point two, often run Fibre Channel, a storage protocol, not a kind of fiber: a separate network with its own switches and adapters. A Fibre Channel optic can look identical to an Ethernet one and fit the same slot, but it won\'t work in an Ethernet switch. Read the label.',
+          cues: { protocol: 'protocol', sans: 'sans', fibre: 'fibre', adapters: 'adapters', identical: 'identical', fit: 'fit', work: 'work', label: 'label', fckind: 'kind' },
         },
         // b5
         {
@@ -1121,8 +1126,8 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'Now the opposite problem. In a server rack, the switch and a new storage server are one meter apart, and both have SFP+ slots. Buying two optics and a fiber cable for one meter is expensive and wasteful.',
-          cues: { rack: 'rack', storage: 'storage', meter: 'meter', slots: 'slots', optics: 'optics', wasteful: 'wasteful' },
+          say: 'Now the opposite problem, and Dana\'s fifth question, cost, decides it. In a server rack, the switch and a new storage server are one meter apart, and both have SFP+ slots. Buying two optics and a fiber cable for one meter is expensive and wasteful.',
+          cues: { rack: 'rack', storage: 'storage', meter: 'meter', slots: 'slots', optics: 'optics', wasteful: 'wasteful', fifth: 'fifth', cost5: 'cost' },
         },
         // b1
         {
@@ -1194,7 +1199,7 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'Back to the annex, and one more line on the contractor\'s quote: the desk cable for the kennel office. Cat 6, rated CM, the cheaper kind. Dana asks her third question, what\'s nearby: where does it run? Above the drop ceiling, the hanging tile ceiling.',
+          say: 'Back to the annex, and one more line on the contractor\'s quote: the desk cable for the kennel office. Cat 6, rated CM, which means general purpose, the cheaper kind. Dana asks her third question, what\'s nearby: where does it run? Above the drop ceiling, the hanging tile ceiling.',
           cues: { annex: 'annex', quote: 'quote', desk: 'desk', cm: 'cm', cheaper: 'cheaper', nearby: 'nearby', run: 'run', ceiling: 'ceiling', tile: 'tile' },
         },
         // b1
@@ -1219,8 +1224,8 @@ const LESSON_1_5 = {
         },
         // b5
         {
-          say: 'So the quote changes. The desk run becomes plenum-rated Cat 6, CMP, and the annex fiber, which crosses the same ceiling, gets an OFNP jacket. It costs more, but it\'s the only legal choice for that space, and it goes on your Lab fourteen parts list.',
-          cues: { q5: 'quote', changes: 'changes', cmp5: 'cmp', fib5: 'fiber', ofnp5: 'ofnp', legal: 'legal', fourteen: 'fourteen' },
+          say: 'So the quote changes. The desk run becomes plenum-rated Cat 6, CMP, and the annex fiber, which also lies in a wet conduit, becomes an indoor-outdoor cable that\'s also rated OFNP. It costs more, but it\'s the only legal choice for that space, and it goes on your Lab fourteen parts list.',
+          cues: { q5: 'quote', changes: 'changes', cmp5: 'cmp', fib5: 'fiber', ofnp5: 'ofnp', legal: 'legal', fourteen: 'fourteen', wet: 'wet' },
           sfx: [['chime', 'legal']],
         },
         // b6 (exam pin)
@@ -1259,18 +1264,18 @@ const LESSON_1_5 = {
         },
         // b1
         {
-          say: 'The trade-off is physics. Lower frequencies travel farther and pass through walls better. Higher bands have far more room for wide channels, the lanes a band is split into, which you\'ll see next, so they carry more data, but they fade faster. So two point four has the longest range, five is faster with more channels, and six is the fastest and cleanest, with the shortest range.',
-          cues: { farther: 'farther', walls: 'walls', room: 'room', lanes: 'lanes', next: 'next', data: 'data', fade: 'fade', longest: 'longest', ch5: 'channels#2', cleanest: 'cleanest' },
+          say: 'The trade-off is physics. Lower frequencies travel farther and pass through walls better. Higher bands have far more room for wide channels, the slices a band is cut into, which you\'ll see next, so they carry more data, but they fade faster. So two point four has the longest range, five is faster with more channels, and six is the fastest and cleanest, with the shortest range.',
+          cues: { farther: 'farther', walls: 'walls', room: 'room', lanes: 'slices', next: 'next', data: 'data', fade: 'fade', longest: 'longest', ch5: 'channels#2', cleanest: 'cleanest' },
         },
         // b2
         {
-          say: 'Each band is divided into channels. On two point four, neighboring channels overlap, so only channels one, six and eleven can be used side by side without interfering. And a wider channel is like a wider highway lane: it carries more at once, but fewer lanes fit in the band.',
-          cues: { divided: 'divided', overlap: 'overlap', eleven: 'eleven', wider: 'wider', highway: 'highway', carries: 'carries', fewer: 'fewer' },
+          say: 'Each band is divided into channels. On two point four, neighboring channels overlap, so only channels one, six and eleven can be used side by side without interfering. Think of the band as a road of fixed width. A wider channel is a wider lane: it carries more at once, but fewer lanes fit across the road. Unlike the QSFP lanes from earlier, these don\'t add up for one device.',
+          cues: { divided: 'divided', overlap: 'overlap', eleven: 'eleven', wider: 'wider', highway: 'road', carries: 'carries', fewer: 'fewer', lane: 'lane', qsfp: 'qsfp', onedevice: 'device', think: 'think' },
         },
         // b3
         {
-          say: 'And two point four is crowded: microwave ovens and Bluetooth live there too. Six gigahertz is new and empty, but only the newest devices, Wi-Fi 6E and Wi-Fi 7, which you\'ll meet in a moment, can use it.',
-          cues: { crowded: 'crowded', microwave: 'microwave', bluetooth: 'bluetooth', empty: 'empty', '6e': '6e', moment: 'moment' },
+          say: 'And two point four is crowded: microwave ovens and Bluetooth live there too. Six gigahertz is new and empty, but only the newest devices, Wi-Fi 6E and Wi-Fi 7, which you\'ll meet in a moment, can use it. That\'s why Brightwater\'s access points use two point four and five at the same time: two point four reaches the far corner of the waiting room through the walls, and five carries the X-rays in the exam room next to the AP. On the exam, range or walls means two point four; speed or crowding means five or six.',
+          cues: { crowded: 'crowded', microwave: 'microwave', bluetooth: 'bluetooth', empty: 'empty', '6e': '6e', moment: 'moment', aps3: 'access', time3: 'time', corner: 'corner', walls3: 'walls', xrays: 'x-rays', exam3: 'exam#2', speed3: 'speed' },
         },
       ],
     },
@@ -1325,8 +1330,8 @@ const LESSON_1_5 = {
       beats: [
         // b0
         {
-          say: 'Now the standards. Each one is 802.11 plus a letter or two, and since twenty eighteen the newer ones also have simple generation numbers, Wi-Fi 4, 5, 6 and 7, which is what you\'ll see on the box. Here\'s the ladder, oldest first. Listen hardest for the bands, because that\'s what the exam asks; the speeds you only need roughly.',
-          cues: { standards: 'standards', letter: 'letter', eighteen: 'eighteen', generation: 'generation', g4: '4', g5: '5', g6: '6', g7: '7', box: 'box', oldest: 'oldest', bands: 'bands', roughly: 'roughly' },
+          say: 'Now the standards. Each one is 802.11 plus a letter or two, and since twenty eighteen the newer ones also have simple generation numbers, Wi-Fi 4, 5, 6 and 7, which is what you\'ll see on the box. Here\'s the ladder, oldest first. Listen hardest for the bands, because that\'s what the exam asks; as I go, sort each one into a bucket: two point four only, five only, or both. The speeds you only need roughly.',
+          cues: { standards: 'standards', letter: 'letter', eighteen: 'eighteen', generation: 'generation', g4: '4', g5: '5', g6: '6', g7: '7', box: 'box', oldest: 'oldest', bands: 'bands', roughly: 'roughly', asks: 'asks', bucket: 'bucket', bboth: 'both' },
         },
         // b1
         {
@@ -1355,11 +1360,11 @@ const LESSON_1_5 = {
         },
         // b6
         {
-          say: 'So, the exam rooms. Today\'s access points are 802.11n, Wi-Fi 4, and a forty-megabyte X-ray takes several seconds to open on a tablet. The vets\' tablets support Wi-Fi 6, so Dana buys Wi-Fi 6 APs. Each one can pass more than a gigabit to its clients, so she cables them with Cat 6a, into switch ports faster than a gigabit. Otherwise the cable and port behind the AP become the bottleneck. In Lab sixteen, you\'ll read which standard the exam-room laptop\'s card speaks.',
-          cues: { rooms: 'rooms', apn: '802.11n', fortymegabyte: 'forty-megabyte', tablets: 'tablets', buys: 'buys', gigabit: 'gigabit', '6a': '6a', faster: 'faster', port: 'port', bottleneck: 'bottleneck', sixteen: 'sixteen' },
+          say: 'So, the exam rooms. Today\'s access points are 802.11n, Wi-Fi 4, and a forty-megabyte X-ray, that\'s about three hundred twenty megabits, takes several seconds to open on a tablet. The vets\' tablets support Wi-Fi 6, so Dana buys Wi-Fi 6 APs. Each one can pass more than a gigabit to its clients, so she cables them with Cat 6a and plugs them into multi-gigabit switch ports, two point five gig or faster. Otherwise the port behind the AP becomes the bottleneck. In Lab sixteen, you\'ll read which standard the exam-room laptop\'s card speaks.',
+          cues: { rooms: 'rooms', apn: '802.11n', fortymegabyte: 'forty-megabyte', tablets: 'tablets', buys: 'buys', gigabit: 'gigabit', '6a': '6a', faster: 'faster', port: 'port', bottleneck: 'bottleneck', sixteen: 'sixteen', mbits: 'megabits', multigig: 'multi-gigabit' },
         },
         // b7 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: 802.11a and 802.11ac never use two point four gigahertz, 802.11b and 802.11g never use five, and 802.11n and 802.11ax use both.' },
+        { pin: { type: 'exam' }, say: 'On the exam: 802.11a and 802.11ac never use two point four gigahertz, 802.11b and 802.11g never use five, and 802.11n and 802.11ax use both, with 6E adding six.' },
       ],
     },
     {
@@ -1427,8 +1432,8 @@ const LESSON_1_5 = {
         },
         // b6
         {
-          say: 'So every time she finishes a sentence, more than half a second passes before she hears the other end start to answer, and they keep talking over each other. If you thought about the distance, not the equipment, that\'s exactly the right instinct. The fix is a low Earth orbit service, LEO: satellites only about five hundred to twelve hundred kilometers up, so the round trip drops to about twenty-five to sixty milliseconds.',
-          cues: { sentence: 'sentence', hears: 'hears', talking: 'talking', distance: 'distance', instinct: 'instinct', fix: 'fix', leo: 'leo', hundred: 'hundred', drops: 'drops', twentyfive: 'twenty-five' },
+          say: 'So every time she finishes a sentence, more than half a second passes before she hears the other end start to answer, and they keep talking over each other. Notice you didn\'t need to know anything about the dish or the modem; the distance alone told you. That\'s the habit to keep. The fix is a low Earth orbit service, LEO: satellites only about five hundred to twelve hundred kilometers up, so the round trip drops to about twenty-five to sixty milliseconds.',
+          cues: { sentence: 'sentence', hears: 'hears', talking: 'talking', distance: 'distance', instinct: 'habit', fix: 'fix', leo: 'leo', hundred: 'hundred', drops: 'drops', twentyfive: 'twenty-five', notice6: 'notice', dish6: 'dish' },
         },
         // b7
         {
@@ -1484,8 +1489,8 @@ const LESSON_1_5 = {
         },
         // b2
         {
-          say: 'The backup line: cable internet, RG-6 coax with an F-type connector into a cable modem, from a different company over different cables, so one digger is very unlikely to cut both lines. And the exam rooms: Wi-Fi 6 access points, cabled with Cat 6a.',
-          cues: { backup: 'backup', rg6: 'rg-6', modem: 'modem', company: 'company', cables: 'cables', digger: 'digger', rooms: 'rooms', '6a': '6a' },
+          say: 'The backup line: cable internet, RG-6 coax with an F-type connector into a cable modem, from a different company over different cables, so one digger is very unlikely to cut both lines. And the exam rooms: Wi-Fi 6 access points, cabled with Cat 6a. And the van: 5G near town, and a LEO dish at the farthest farms, because GEO\'s half-second delay would wreck a video call.',
+          cues: { backup: 'backup', rg6: 'rg-6', modem: 'modem', company: 'company', cables: 'cables', digger: 'digger', rooms: 'rooms', '6a': '6a', van: 'van', leo: 'leo', geo: 'geos' },
         },
         // b3
         {
@@ -1537,8 +1542,8 @@ const LESSON_1_5 = {
         },
         // b1
         {
-          say: 'Day two: pages seven to twelve, then Lab fourteen, Across the Parking Lot, about forty-five minutes. You\'ll run fiber to the annex, and write the real parts list. It opens the file you saved at the end of Lab thirteen, Keeping Watch; if you don\'t have it, do that lab first.',
-          cues: { day2: 'twelve', l14: 'fourteen', d14: 'fiber', o14: 'opens', thirteen: 'thirteen', kw: 'watch', first: 'first' },
+          say: 'Day two: pages seven to twelve, then Lab fourteen, Across the Parking Lot, about forty-five minutes. You\'ll run fiber to the annex, and write the real parts list. It opens the file you saved at the end of Lab thirteen, Keeping Watch; if you don\'t have it, do that lab first. Every row in the homework list under this video opens its steps, so tonight, tap Lab fourteen.',
+          cues: { day2: 'twelve', l14: 'fourteen', d14: 'fiber', o14: 'opens', thirteen: 'thirteen', kw: 'watch', first: 'first', hwrow: 'row', hwsteps: 'steps', tap: 'tap' },
         },
         // b2
         {

@@ -166,7 +166,7 @@ const ch_1_5 = {
         { type: 'table', title: 'Single-mode vs multimode', head: ['', '[[smf|Single-mode fiber (SMF)]]', '[[mmf|Multimode fiber (MMF)]]'], rows: [
           ['Core / cladding width', 'About 9 / 125 microns', '50 / 125 or 62.5 / 125 microns'],
           ['Light paths', 'One, straight down the center', 'Many: rays bounce along different paths (modes)'],
-          ['Light source', 'Lasers at 1310 or 1550 nm', 'Cheaper sources at 850 nm: LEDs on older gear, low-cost lasers today'],
+          ['Light source', 'Lasers at 1310 or 1550 nm', 'Cheaper sources, mostly at 850 nm: LEDs on older gear, low-cost lasers today'],
           ['Reach', 'Kilometers: 10 km and far beyond', 'Hundreds of meters'],
           ['Cost', 'Cable is cheap; the optics (plug-in laser modules, page 7) cost more', 'Optics cost less'],
           ['Jacket color (usual)', 'Yellow', 'Orange, aqua, or lime (by grade, below)'],
