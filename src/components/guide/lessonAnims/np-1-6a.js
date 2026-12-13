@@ -165,8 +165,13 @@ function ShapeOpen({ A, P, scene }) {
 
   // ----- nodes
   const nodes = {}
-  ;(v.offline || []).forEach(([ids, cue]) => ids.forEach(id => { nodes[id] = { offline: A.p(cue, 0.4) } }))
-  nodes.FrontDesk = { ...nodes.FrontDesk, hi: A.p('booking', 0.4) * (1 - A.p('freezes', 0.3)) }
+  // b1: each device drops on its word: a soft red flash behind it, its screen greys (offline) and its link dims
+  const DROP_LINK = { FrontDesk: 'SW1-FrontDesk', ExamRoom: 'SW1-ExamRoom', Records: 'SW1-Records', ExamAP: 'SW1-ExamAP', ClinicFiber: 'SW1-ClinicFiber', KennelPC: 'AnnexSW-KennelPC' }
+  ;(v.offline || []).forEach(([ids, cue]) => ids.forEach(id => {
+    nodes[id] = { offline: A.p(cue, 0.4), hi: pulse(A.since(cue), 1.1), glowColor: FAULT }
+    if (DROP_LINK[id]) links[DROP_LINK[id]].grey = Math.max(links[DROP_LINK[id]].grey || 0, A.p(cue, 0.6))
+  }))
+  if (!A.on('freezes')) nodes.FrontDesk = { ...nodes.FrontDesk, hi: A.p('booking', 0.4), glowColor: WARN }
   const dead = A.p('supply', 0.5)
   nodes.SW1 = { hi: pulse(A.since('morning'), 1.0), dark: dead, dead }
 
