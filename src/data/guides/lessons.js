@@ -15,6 +15,7 @@ import AUDIO_NP_1_4B from './network-plus/lessons/ch-1-4b-audio'
 import LESSON_NP_1_5 from './network-plus/lessons/ch-1-5-lesson'
 import AUDIO_NP_1_5 from './network-plus/lessons/ch-1-5-audio'
 import LESSON_NP_1_6 from './network-plus/lessons/ch-1-6-lesson'
+import AUDIO_NP_1_6 from './network-plus/lessons/ch-1-6-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -50,7 +51,7 @@ const LESSONS = {
     '1.5': { ...LESSON_NP_1_5, audio: AUDIO_NP_1_5 },
     // draft until it passes its checks and the panel; not recorded yet: the audio module (ch-1-6-audio.js) is added after
     // recording. One lesson, no PATHS entry (the default path is right: plan "Component changes" 5)
-    '1.6': { ...LESSON_NP_1_6, draft: true },
+    '1.6': { ...LESSON_NP_1_6, audio: AUDIO_NP_1_6, draft: true },
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
