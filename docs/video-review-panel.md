@@ -154,3 +154,31 @@ Process lessons: six builder agents (one scene file each, from one shared BUILDE
 tool (render chosen scenes at chosen beat:time points and lint them) let every builder check its own frames before
 the full run; that is why run.sh passed with 0 findings straight after the panel fixes.
 
+## Chapter 1.5 (Phase 224): one 38-minute video, full panel in two rounds
+
+Round 1 (all five PASS): SME 284 claims, 0 wrong (the plan review had already caught 3 wrong facts). What the panel
+caught that the plan review couldn't:
+- **Pictures that turned back into text**: two compare beats (fiber-modes b4 optic + cable, dac b4 cost / power /
+  delay) had been built as text columns; both were rebuilt as pictures. Ask builders for the picture the plan names,
+  and check compare beats first.
+- **A number written two ways**: the GEO delay appeared as one-way and round-trip figures on the same screen; the
+  fix showed the arithmetic (distance ÷ 300,000 km/s → ≈ 0.48 s light alone → ≈ 600 ms with processing).
+- **A word with two meanings**: "lanes" for Wi-Fi channels and for QSFP lanes in the same video; the Wi-Fi road now
+  says "≠ QSFP lanes".
+- **Overwriting a column**: the Wi-Fi band trick typed over the "Top speed" column; it now has its own column.
+
+Round 2 (motion + phone): 21 of 30 motion items fixed, 6 partly; 6 of 7 phone MUSTs fixed. New problems came from
+the rebuilt pictures themselves, so a round 2 is worth it whenever round 1 rebuilds scenes:
+- An analogy drawn against itself (road lanes drawn across the road).
+- Red used for the success case (a bar filling red while the narration says it works).
+- The scene's one rule drawn as the smallest object on screen (plenum podium).
+- A symbol whose legend only existed on desktop (★ on Cat 5e) and that later meant something else.
+- A pulse drawn in a slot labelled 0.
+- Rulers that undersold a 30:1 ratio as 4:3; add "not to scale" and run the long one off the frame instead.
+- Subtitle splits ("pick / up", "six point nine / gigabits"): fixed centrally in `phraseChunks` and diffed across
+  every video's narration before accepting (38 phrases changed, each for the better).
+
+Process lessons: the four builders were resumed with their own context for each round, from one fix list per file
+(VISUAL_FIXES.md, then ROUND2_FIXES.md), and each checked its own frames with the preview tool; both full runs after
+the fix rounds passed first time.
+

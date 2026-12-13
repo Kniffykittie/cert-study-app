@@ -46,7 +46,7 @@ const LESSONS = {
     '1.3': { ...LESSON_NP_1_3, audio: AUDIO_NP_1_3 },
     '1.4': [{ ...LESSON_NP_1_4, audio: AUDIO_NP_1_4 }, { ...LESSON_NP_1_4B, audio: AUDIO_NP_1_4B }],
     // not recorded yet: the audio module (ch-1-5-audio.js) is added after recording
-    '1.5': { ...LESSON_NP_1_5, audio: AUDIO_NP_1_5, draft: true },
+    '1.5': { ...LESSON_NP_1_5, audio: AUDIO_NP_1_5 },
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
