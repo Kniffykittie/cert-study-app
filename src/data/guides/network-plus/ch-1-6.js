@@ -21,7 +21,7 @@ const ch_1_6 = {
           `**The logical topology** is how data actually flows: which device talks to which, and through what.`,
         ] },
         { type: 'p', text: `The two can look very different. Physically, the clinic is a star of cables around SW1, and R1 reaches the cloud through ISP's router and the internet. Logically, the VPN tunnel from chapter 1.3 makes R1 and CloudGW direct neighbors: as far as the encrypted traffic is concerned, there's one link between them. Exam questions use this distinction: if a question describes how things are cabled, it's asking about the physical topology; if it describes how data travels, it's asking about the logical one.` },
-        { type: 'p', text: `A second example closer to home: ten PCs plugged into one switch are a physical star. Split them into a staff VLAN and a guest VLAN (chapter 2.2) and they become, logically, two separate networks that can only reach each other through a router, even though the cables haven't moved.` },
+        { type: 'p', text: `A second example closer to home: six PCs plugged into one switch are a physical star. Split them into a staff VLAN and a guest VLAN (chapter 2.2) and they become, logically, two separate networks that can only reach each other through a router, even though the cables haven't moved.` },
         { type: 'p', text: `**Why the shape matters.** The topology decides four things you'll care about on the job:` },
         { type: 'table', title: 'What the shape decides', head: ['Question', 'Why it depends on the shape'], rows: [
           ['What happens when something breaks?', 'Some shapes have one device or link everything depends on: a [[spof|single point of failure]]. Others have spare paths'],
@@ -34,7 +34,7 @@ const ch_1_6 = {
           ['R1', 'Gig 0/1', 'R (router)', '2911', 'Gig 0/0'],
           ['ClinicFiber', 'Fas 0/5', 'S (switch)', 'PT-Switch', 'Fas 0/1'],
         ] },
-        { type: 'p', text: `Read each row as a sentence: "R1, a 2911 router, is plugged into my port G0/1, on its own port G0/0." Then log into R1, run the same command, and keep walking from device to device. PCs and servers usually don't run CDP, so they won't appear; you find those from the switch's MAC address table (chapter 1.1) or by following the cables. You'll map the clinic this way in this chapter's first lab.` },
+        { type: 'p', text: `Read each row as a sentence: "R1, a 2911 router, is plugged into my port Gig 0/1, on its own port Gig 0/0." Then log into R1, run the same command, and keep walking from device to device. PCs and servers usually don't run CDP, so they won't appear; you find those from the switch's MAC address table (chapter 1.1) or by following the cables. You'll map the clinic this way in this chapter's first lab.` },
         { type: 'note', text: `Older textbooks also describe **bus** (every device tapped onto one shared cable) and **ring** (each device connected to the next in a loop) topologies. You'll rarely meet either in a modern office, and they aren't on the N10-009 list, so this chapter covers the shapes that are.` },
         { type: 'p', text: `The rest of this chapter has two halves. Pages 2–5 cover the basic **shapes**: star and hub-and-spoke, point to point, mesh, and hybrid. Pages 6–8 cover **architectures**: the designs that combine those shapes into networks for a campus or a data center. Page 9 covers the two directions traffic flows. Use the picker below as you read; each shape is explained on its own page.` },
         { type: 'diagram', name: 'topology-picker' },
@@ -55,7 +55,7 @@ const ch_1_6 = {
           `**Easy to troubleshoot:** a bad cable affects only the one device on it.`,
           `**One weakness:** the center. If the central switch fails, every device on it loses the network. It's a single point of failure.`,
         ] },
-        { type: 'note', text: `Careful with the word "hub." In chapter 1.1, a [[hub|hub]] was an old layer 1 device that repeats every signal out every port. In topology names, "hub" just means "the device in the middle." A modern star has a switch at its center, not a hub device.` },
+        { type: 'note', text: `Careful with the word "hub." In chapter 1.1, a [[hub|hub]] was an old layer 1 device that repeats every signal out every other port. In topology names, "hub" just means "the device in the middle." A modern star has a switch at its center, not a hub device.` },
         { type: 'p', text: `**Hub and spoke.** The same shape at a larger scale is called [[hub-spoke|hub and spoke]], and the term is usually used for WANs. A company's head office is the hub; each branch office is a spoke with a link back to the hub only.` },
         { type: 'steps', items: [
           `Each branch reaches head-office servers directly over its own link.`,
@@ -74,8 +74,8 @@ const ch_1_6 = {
         ] },
         { type: 'note', text: `**For the exam:** CompTIA lists "star/hub and spoke" as one item, so questions may use either name for the same shape. In everyday use, "star" usually describes a LAN around a switch and "hub and spoke" a WAN around a central site, but you won't be asked to choose between the two names.` },
         { type: 'example', title: 'Brightwater as a star', blocks: [
-          { type: 'p', text: `The clinic's LAN is a textbook physical star: FrontDesk, ExamRoom, Records, and the exam-room access point each have one cable to SW1. When SW1's power supply unit (PSU) failed one Saturday, every one of them went offline at once.` },
-          { type: 'p', text: `Dana's fix wasn't to change the shape (a star is still the right design for desks); it was to put SW1 on a UPS (battery backup) and keep a spare switch on the shelf, reducing the impact of that single point of failure.` },
+          { type: 'p', text: `The clinic's LAN is a textbook physical star: FrontDesk, ExamRoom, Records, and the exam-room access point each have one cable to SW1. When SW1's power supply unit (PSU) failed one Saturday, every one of them went offline at once, and so did the annex, which reaches the clinic through SW1 and ClinicFiber.` },
+          { type: 'p', text: `Dana's fix wasn't to change the shape (a star is still the right design for desks); it was to keep a spare switch on the shelf, so a dead switch (or a dead power supply inside it) can be swapped in minutes, and to put SW1 on a UPS (uninterruptible power supply, a battery backup), so a short power cut can't take it down either. Neither removes the single point of failure; both shrink its impact.` },
         ] },
         { type: 'recap', items: [
           `A star connects every device to one central device: simple, easy to grow and troubleshoot, but the center is a single point of failure.`,
@@ -161,7 +161,7 @@ const ch_1_6 = {
             `In each store, the tills, PCs, and cameras are cabled to one switch: **star**.`,
             `Each store has one VPN to head office, and nothing else: **hub and spoke**.`,
             `Head office and the two data centers are each linked to the other two: **full mesh** among those three sites.`,
-            `The two data centers are joined by a dedicated fiber line: **point to point**.`,
+            `The link between the two data centers (one of the mesh's three links) is a dedicated fiber line: **point to point**.`,
             `The whole company: **hybrid**.`,
           ] },
         ] },
@@ -238,7 +238,7 @@ const ch_1_6 = {
         { type: 'p', text: `**When you outgrow it.** With a second building, two collapsed-core pairs can simply be linked to each other. By three or more buildings, linking every pair to every other starts to look like a full mesh, and a separate core layer keeps the paths predictable again. That's the point where a collapsed core becomes three-tier.` },
         { type: 'example', title: 'Brightwater\'s next building', blocks: [
           { type: 'p', text: `If Brightwater's main clinic grew to three floors with a switch on each, Dana wouldn't buy a separate core. She'd put two multilayer switches in the main closet as a collapsed core: each floor's access switch would get one uplink to each, and R1 and the Records server would connect to the pair. Either core switch could fail and every floor would stay online.` },
-          { type: 'p', text: `(Today, the clinic is even simpler: SW1 is its only access switch, and R1 does the routing a distribution layer would do.)` },
+          { type: 'p', text: `(Today, the clinic is even simpler: SW1 and the annex switch are its access switches, and R1 does the routing a distribution layer would do.)` },
         ] },
         { type: 'recap', items: [
           `A collapsed core merges the core and distribution layers into one redundant pair of multilayer switches: a two-tier design.`,
@@ -264,13 +264,13 @@ const ch_1_6 = {
         ] },
         { type: 'p', text: `The whole set of interconnected leaves and spines is called a **fabric**: it behaves like one big network. Follow what the rules give you. Any server reaches any server on a different leaf in exactly the same way: up to a spine, down to the destination leaf. That's always **leaf → spine → leaf**, three switches, so every path is the same length and the delay is predictable.` },
         { type: 'p', text: `**Using every path at once.** Routers give each possible path a **cost**, usually based on how many hops it takes or how fast its links are, and normally pick the cheapest. In a spine-and-leaf fabric, every path between two leaves costs exactly the same, because each one goes through exactly one spine. So the switches use all of them with [[ecmp|ECMP]] (equal-cost multipath): different conversations are spread across different spines. No link sits idle, and losing one spine just removes one of several paths.` },
-        { type: 'p', text: `**Why route instead of switching at layer 2?** Remember TTL from chapter 1.2: every IP packet carries one, so a packet caught in a routing loop eventually dies. Ethernet frames have no TTL. If three switches are cabled in a triangle, one broadcast frame can circle forever, copies multiply, and within seconds the network is flooded (a **broadcast storm**). The layer 2 protocol that prevents this, Spanning Tree (covered in domain 2), works by switching off links until no loop remains, so a switch with four uplinks might only be allowed to use one. Spine-and-leaf fabrics avoid the problem by routing at layer 3 between leaves and spines: packets have TTLs, so no links need to be blocked, and every link carries traffic. (When servers in different racks still need to share a layer 2 network, an overlay such as VXLAN, part of objective 1.8, carries it across the routed fabric.)` },
+        { type: 'p', text: `**Why route instead of switching at layer 2?** Remember TTL from chapter 1.2: every IP packet carries one, so a packet caught in a routing loop eventually dies. Ethernet frames have no TTL. If three switches are cabled in a triangle, one broadcast frame can circle forever, copies multiply, and within seconds the network is flooded (a **broadcast storm**). The layer 2 protocol that prevents this, Spanning Tree (covered in domain 2), works by blocking links (they stay cabled but carry no traffic) until no loop remains, so a switch with four uplinks might only be allowed to use one. Spine-and-leaf fabrics avoid the problem by routing at layer 3 between leaves and spines: routers don't flood broadcasts, the routing protocol picks loop-free equal-cost paths, and the TTL is a safety net behind them, so no links need to be blocked and every link carries traffic. (When servers in different racks still need to share a layer 2 network, an overlay such as VXLAN, part of objective 1.8, carries it across the routed fabric.)` },
         { type: 'table', title: 'Growing a spine-and-leaf fabric', head: ['You need…', 'Add…', 'Limit'], rows: [
           ['More server ports (another rack)', 'A leaf, cabled to every spine', 'Each spine needs a free port for every leaf'],
           ['More bandwidth between racks', 'A spine, cabled to every leaf', 'Each leaf needs a free uplink port for every spine'],
         ] },
         { type: 'example', title: 'Sizing a small fabric', blocks: [
-          { type: 'p', text: `A regional animal hospital's data center has 4 racks and wants room to grow. Its design uses 2 spines and 4 leaves (one per rack).` },
+          { type: 'p', text: `Riverside, a regional animal hospital, has a data center with 4 racks and wants room to grow. Its design uses 2 spines and 4 leaves (one per rack).` },
           { type: 'steps', items: [
             `Links needed: 4 leaves × 2 spines = 8 uplinks. Each leaf has 2 uplinks; each spine has 4 downlinks.`,
             `Any server-to-server path between racks: leaf → spine → leaf, through one of 2 spines.`,
@@ -281,7 +281,7 @@ const ch_1_6 = {
         { type: 'recap', items: [
           `Spine and leaf: leaves (top-of-rack switches) connect servers; spines connect leaves. Every leaf links to every spine; leaves don't link to leaves, spines don't link to spines.`,
           `Every server-to-server path is leaf → spine → leaf: equal length, equal cost, so ECMP uses all spines at once. Cables needed = leaves × spines.`,
-          `Fabrics route at layer 3 because Ethernet frames have no TTL: a layer 2 design would need Spanning Tree to block links, wasting them.`,
+          `Fabrics route at layer 3 so no links are wasted: a layer 2 design would need Spanning Tree to block links to stop loops (Ethernet frames have no TTL to end one).`,
         ] },
       ],
     },
