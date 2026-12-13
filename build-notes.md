@@ -3551,6 +3551,9 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 225 — Chapter 1.6 video (IN PROGRESS)
+- **Plan (stage 1):** docs/video-plans/network-plus-1-6.md DRAFT v1: one video, 22 scenes, 134 beats, ~4,750 words ≈ 30 min (Saturday SW1 outage cold open; star, hub-and-spoke, point to point, mesh, the HQ/North/South clinics, hybrid, three-tier walk, collapsed core, spine and leaf, loops, fabric maths, north-south vs east-west, microsegmentation). Plan review (stage 2) running.
+
 ### Phase 224 — Chapter 1.5 video (SHIPPED 2026-12-13)
 - **What:** the chapter 1.5 "Copper, Glass, and Radio" class video: ONE video, 22 scenes, 120 beats, 6,203 words, 38.2 min of narration (Heart), written from the APPROVED plan docs/video-plans/network-plus-1-5.md (v3 + the panel round 1 narration edits in its Review log). Files: `ch-1-5-lesson.js` (exports CHAPTER_1_5_MAP, LAB_DESC_1_5) + `ch-1-5-audio.js` (bucket `lessons` at network-plus/1-5); animations `lessonAnims/np-1-5.js` (shared drawings) and `np-1-5a.js` … `np-1-5d.js` (one builder file per scene group). Homework: pages 1–6, then 7–12 + Lab 14, then Labs 15–16 + the quiz; next class 1.6.
 - **Plan stage:** five-agent plan review (all PASS; SME found 3 wrong facts: the letter-A Wi-Fi trick breaks on 802.11ax, GEO one-way vs round trip, a 10/100 pair drawn as the broken one), v2 by an editor, a confirmation round (all APPROVE WITH CHANGES), v3 approved. Chapter text aligned with the video (strand "about as thin as a human hair", "one backhoe is very unlikely to cut both lines", multimode light sources: LEDs on older gear, low-cost lasers today, higher Wi-Fi bands carry more data because they have room for wider channels); Lab 14 now asks for an indoor/outdoor OFNP cable; Lab 16 step 1 explains SW1's desk ports top out at 100 Mbps.
