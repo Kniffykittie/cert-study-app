@@ -432,12 +432,12 @@ const LESSON_1_6 = {
         // strings; plan "For the build" 1: copy Packet Tracer's real strings at build time (or caption "(simplified)").
         sw1Table: {
           prompt: ['SW1# show cdp neighbors', 'type'],
-          headers: ['Device ID', 'Local intf', 'Capability', 'Platform', 'Port ID'],
-          headersPhone: ['Device · my port · type', 'model · their port'],
+          headers: ['Device ID', 'Local Intrfce', 'Capability', 'Platform', 'Port ID'],
+          headersPhone: ['Device ID · Local Intrfce · Cap', 'Platform · Port ID'],
           headerCue: 'lists',
           rows: [
-            { cells: ['R1', 'Gig 0/1', 'R', '2911', 'Gig 0/0'], phone: ['R1 · Gig 0/1 · R', '2911 · their Gig 0/0'], cue: 'directly' },
-            { cells: ['ClinicFiber', 'Fas 0/5', 'S', 'PT-Switch', 'Fas 0/1'], phone: ['ClinicFiber · Fas 0/5 · S', 'PT-Switch · their Fas 0/1'], cue: 'runs' },
+            { cells: ['R1', 'Gig 0/1', 'R', '2911', 'Gig 0/0'], phone: ['R1 · Gig 0/1 · R', '2911 · Gig 0/0'], cue: 'directly' },
+            { cells: ['ClinicFiber', 'Fas 0/5', 'S', 'PT-Switch', 'Fas 0/1'], phone: ['ClinicFiber · Fas 0/5 · S', 'PT-Switch · Fas 0/1'], cue: 'runs' },
           ],
         },
         // b2: every "Gig" / "Fas" glows on «gigfas»; the key (desktop dock lane right part; phone top lane, swapping
@@ -448,7 +448,7 @@ const LESSON_1_6 = {
         // b4: Capability + Platform fade for the beat; amber words after the two headers (phone: the header words glow)
         mine: ['mine', 'mine'],
         theirs: ['theirs', 'theirs'],
-        minePhone: ['my port', 'their port'],
+        minePhone: ['Local Intrfce', 'Port ID'],
         // b5
         noCdp: ['no CDP here', 'nocdp'],
         macTag: { d: 'MAC table · chapter 1.1', p: ['MAC table', 'chapter 1.1'], cue: 'ch11' },
@@ -457,17 +457,17 @@ const LESSON_1_6 = {
           prompt: 'R1# show cdp neighbors',
           cue: 'again',
           rows: [
-            { cells: ['SW1', 'Gig 0/0', 'S', '2960', 'Gig 0/1'], phone: ['SW1 · Gig 0/0 · S', '2960 · their Gig 0/1'] },
-            { cells: ['ISP', 'Gig 0/1', 'R', '2911', 'Gig 0/0'], phone: ['ISP · Gig 0/1 · R', '2911 · their Gig 0/0'] },
+            { cells: ['SW1', 'Gig 0/0', 'S', '2960', 'Gig 0/1'], phone: ['SW1 · Gig 0/0 · S', '2960 · Gig 0/1'] },
+            { cells: ['ISP', 'Gig 0/1', 'R', '2911', 'Gig 0/0'], phone: ['ISP · Gig 0/1 · R', '2911 · Gig 0/0'] },
           ],
         },
         walk: [['R1', 'hop'], ['ISP', 'walking'], ['ClinicFiber', 'walking']],
         // desktop: the LabStrip (two-line) with the desk row faded; phone: a top-lane chip instead
-        lab: { lab: 17, text: 'let CDP draw the clinic’s map', cue: 'seventeen', sub: 'then name every shape on it', phoneChip: 'Lab 17 · CDP draws the map' },
+        lab: { lab: 17, text: 'let CDP draw the clinic’s map', cue: 'hop', pulse: 'seventeen', phoneChip: 'Lab 17 · let CDP draw the map' },
         // b7: the provider-link habit
         softwareChip: ['R1 · 2911 · IOS 15', 'software'],
         insideTag: { d: 'inside: handy', p: 'inside: OK ✓', cue: 'inside' },
-        offTag: { d: ['no cdp enable', 'on G0/1 and G0/2'], p: ['no cdp enable', 'on G0/1', 'and G0/2'], cue: 'off' },
+        offTag: { d: ['no cdp enable', 'on G0/1 and G0/2'], p: ['no cdp enable', 'on G0/1', 'and G0/2'], cue: 'cmd7' },
       },
       beats: [
         // b0
@@ -528,7 +528,9 @@ const LESSON_1_6 = {
         closetTag: ['network closet', 'closet'],
         flash: [[['FrontDesk', 'ExamRoom'], 'pc'], [['Records'], 'server'], [['ExamAP'], 'access']],
         // b1–b2: FourQs callback chips (the chip's text changes on each cue)
-        chips: [['4 questions', 'questions'], ['How does it grow?', 'grow'], ['How to troubleshoot?', 'troubleshoot'], ['What breaks?', 'breaks']],
+        chips: [['4 questions', 'questions'], ['What does it cost?', 'cost'], ['How does it grow?', 'grow'], ['How to troubleshoot?', 'troubleshoot'], ['What breaks?', 'breaks']],
+        costAnswer: { d: '1 port + 1 cable per device', p: '1 port + 1 cable each', cue: 'little' },
+        stillSpof: ['still a SPOF', 'stillspof'],
         fourQs: FOUR_QS,
         newPc: { label: 'new PC', tag: '+1 cable', cue: 'pluscable' },
         // b2: card 1 docks on «saturday»; the SPOF definition in the `left` slot / phone `pLeft`
@@ -542,7 +544,7 @@ const LESSON_1_6 = {
         ups: ['UPS', 'ups'],
         dockDone: 'impact',
         // b4: the word "hub"
-        hubWarn: [['⚠ the word hub', 'caution'], ['hub = the device in the middle', 'name']],
+        hubWarn: [['⚠ the word hub', 'caution'], ['hub = the center', 'name']],
         switchTag: ['star: a switch at the center', 'switch'],
       },
       beats: [
@@ -593,7 +595,7 @@ const LESSON_1_6 = {
         // b3: the long way's cost
         delayTag: ['+ delay', 'delay'],
         callChips: [['in', 'in'], ['out', 'out']],
-        bandwidthTag: { d: [['head office’s bandwidth', 'bandwidth'], [': not its traffic', 'isnt']], p: [['head office’s bandwidth', 'bandwidth'], ['head office’s bandwidth: not its traffic', 'isnt']] },
+        bandwidthTag: { d: [['uses head office’s bandwidth', 'bandwidth'], ['for traffic not its own', 'isnt']], p: [['uses head office’s bandwidth', 'bandwidth'], ['for traffic not its own', 'isnt']] },
         // b4: the airline analogy (SiteBox kind 'airport'); b5: where it breaks
         airline: { cities: ['small city', 'cities'], hub: ['hub airport', 'hubair'], change: ['change planes', 'changing'], stranded: ['stranded', 'strands'] },
         partialTag: [['hub and spoke →', 'turns'], ['hub and spoke → partial mesh', 'partial'], ['(page 4)', 'minutes']],
@@ -655,7 +657,7 @@ const LESSON_1_6 = {
         chips: [['How to troubleshoot?', 'troubleshoot'], ['What breaks?', 'weakness']],
         fourQs: FOUR_QS,
         // b4: the /30 address strip (one caption that changes), then /31
-        strip30: { tag: '/30', boxes: ['.0', '.1', '.2', '.3'], reserved: ['2 reserved', 'reserved'], usable: ['2 usable', 'usable'], ends: [['R1 .1', 'each'], ['ISP .2', 'each']] },
+        strip30: { tag: '/30', boxes: ['.0', '.1', '.2', '.3'], words: ['network', 'R1', 'ISP', 'broadcast'], reserved: ['2 reserved', 'reserved'], usable: ['2 usable', 'usable'], ends: [['R1 .1', 'each'], ['ISP .2', 'each']] },
         strip31: { tag: '/31', boxes: ['.0', '.1'], cue: '31' },
         mathTag: ['chapter 1.7', 'math'],
         // b5: the backup line is cabled but R1 has no route through it yet (no traffic on it)
@@ -813,7 +815,7 @@ const LESSON_1_6 = {
         dockDone: 'between',
         lab: { lab: 18, text: 'hub and spoke, then mesh', cue: 'eighteen', sub: 'new file · trace it, power off HQ, add a link' },
         // b6–b7: spoken guess G1 (six regional offices)
-        turn: { pill: ['your turn', 'turn'], ring: 6, q: ['? links', 'q'], slot: ['6 × ? ÷ 2', 'work'] },
+        turn: { pill: ['your turn', 'turn'], ring: 6, q: ['? links', 'q'], slot: ['6 × ? ÷ 2', 'work'], hint: '★ everyone × everyone else ÷ 2' },
         answer: [['6 × 5', 'five'], ['6 × 5 = 30', 'thirty'], ['6 × 5 = 30 ÷ 2', 'div2'], ['6 × 5 = 30 ÷ 2 = 15 links', 'fifteen']],
         centre15: ['15', 'fifteen'],
         trapTag: ['30 = every link counted twice', 'trap'],
@@ -970,7 +972,7 @@ const LESSON_1_6 = {
         // the same line index; every note fades on the next beat's first cue unless noted). Entries: [line, text, cue].
         notes: {
           access: [[1, 'devices plug in', 'plug'], [2, 'PoE', 'poe'], [2, 'PoE · VLANs', 'assignment'], [3, 'port security', 'security'], [4, '2 uplinks each', 'two']],
-          distB2: [[1, 'L3 (multilayer)', 'multilayer'], [2, 'aggregation:', 'aggregation'], [3, 'many uplinks → 1 pair', 'aggregation'], [2, 'distribution block:', 'block'], [3, 'pair + its switches', 'block']],
+          distB2: [[1, 'L3 (multilayer)', 'multilayer'], [2, 'aggregation:', 'aggregation'], [3, 'many uplinks → 1 pair', 'aggregation'], [2, 'aggregation layer:', 'agglayer'], [2, 'distribution block:', 'block'], [3, 'pair + its switches', 'block']],
           // b3 (line 1 "L3 (multilayer)" stays from b2 to the end of b3)
           distB3: [[2, 'policy:', 'rules'], [3, 'rules for traffic', 'rules'], [3, 'ACLs', 'acl'], [3, 'ACLs · QoS', 'quality'], [3, 'ACLs · QoS · VLANs', 'ivr'], [2, 'routed at', 'routed'], [3, 'distribution', 'routed']],
           core: [[1, 'fast transport', 'fast'], [2, 'minimal policy', 'little']],
@@ -979,7 +981,10 @@ const LESSON_1_6 = {
         notesPhone: [
           [['Access: devices plug in', 'PoE · VLANs · port security'], 'plug'],
           [['Access: devices plug in', '2 uplinks each'], 'two'],
-          [['Distribution: L3 pair', 'aggregation · block'], 'multilayer'],
+          [['Distribution: L3 pair', ''], 'multilayer'],
+          [['Distribution: L3 pair', 'many uplinks → 1 pair'], 'aggregation'],
+          [['= the aggregation layer', 'many uplinks → 1 pair'], 'agglayer'],
+          [['= the aggregation layer', 'block = pair + its switches'], 'block'],
           [['Policy: ACLs · QoS', 'routing between VLANs'], 'rules'],
           [['Core: fast transport', 'minimal policy'], 'fast'],
         ],
@@ -1011,7 +1016,7 @@ const LESSON_1_6 = {
         // b2
         {
           say: 'Distribution is the next layer up: a pair of multilayer switches in each building, switches that can also route. Every access switch\'s uplinks land on that pair, which is called aggregation: the building\'s traffic gathered in one place, so you\'ll also hear distribution called the aggregation layer. One building\'s pair plus the access switches under it is a distribution block.',
-          cues: { distribution: 'distribution', pair: 'pair', multilayer: 'multilayer', route: 'route', uplinks: 'uplinks', aggregation: 'aggregation', gathered: 'gathered', under: 'under', block: 'block' },
+          cues: { distribution: 'distribution', pair: 'pair', multilayer: 'multilayer', route: 'route', uplinks: 'uplinks', aggregation: 'aggregation', gathered: 'gathered', agglayer: 'aggregation#2', under: 'under', block: 'block' },
         },
         // b3
         {
@@ -1281,12 +1286,18 @@ const LESSON_1_6 = {
         storm: ['broadcast storm', 'storm'],
         // b2: Spanning Tree
         stpTag: ['Spanning Tree Protocol (STP)', 'stp'],
-        notCable: [['not the cable STP', 'shielded'], ['not the cable STP · chapter 2.2', 'ch22']],
+        notCable: ['not the cable STP · chapter 2.2', 'ch22'],
         blocked: ['blocked', 'block'],
         // b3–b5: spoken guess G3 (two leaves, four spines; all six non-root uplinks drawn blocked: the SME's ruling)
         l2Tag: ['plain layer 2 + Spanning Tree', 'stp3'],
-        guessPill: [['? of 4 carry traffic', 'how'], ['1 of 4 used', 'quarter'], ['4 of 4 used', 'four5']],
-        blockedPerLeaf: ['3 blocked per leaf', 'blocks'],
+        guessPill: [['? of 4 carry traffic', 'how'], ['1 of 4 carry traffic', 'quarter'], ['4 of 4 carry traffic', 'four5']],
+        // b4 (SME round 1): a spanning tree over 6 switches keeps 5 of the 8 links and blocks 3 (Leaf 2's links to Spines 2–4;
+        // root = Spine 1); Leaf 1's links to Spines 2–4 stay up but idle
+        blockedPerLeaf: ['3 of 8 blocked · 1 path used', 'eightlinks'],
+        idle: 'idle',
+        // b0 (round 1): the check-in card
+        checkin: { title: 'The deepest 2 minutes', normal: '↺ a second watch is normal', exam: ['exam needs:', 'fabrics route, nothing blocked'] },
+        later: ['One name for later', 'later'],
         routedTag: ['routed (layer 3)', 'routeall'],
         ttlRide: ['TTL', 'ttl5'],
         share: ['same layer 2 network', 'share'],
@@ -1462,7 +1473,7 @@ const LESSON_1_6 = {
         // b5
         {
           say: 'So in most modern data centers, east-west traffic far outweighs north-south. That\'s exactly the traffic spine and leaf is built for: short, equal paths between any two servers.',
-          cues: { outweighs: 'outweighs', spine: 'spine', equal: 'equal' },
+          cues: { ew5: 'east-west', outweighs: 'outweighs', ns5: 'north-south', spine: 'spine', equal: 'equal' },
         },
         // b6
         {
@@ -1483,8 +1494,9 @@ const LESSON_1_6 = {
       visual: {
         kind: 'anim',
         name: 'microseg',
-        // a generic company's data center (not Brightwater's): four servers, each in a fence (fences hidden until b3)
-        servers: { d: ['backups', 'file server', 'web', 'database'], p: ['backups', ['file', 'server'], 'web', 'database'] },
+        // Brightwater's booking web server, its database, the Records server and the backups (book p. 9), each in a fence
+        // (fences hidden until b3); the component keeps its internal slot names (backups, file server, web, database)
+        servers: { d: ['backups', 'Records', 'web', 'database'], p: ['backups', 'Records', 'web', 'database'] },
         outline: 'data center',
         firewall: 'edge firewall',
         internet: 'internet',

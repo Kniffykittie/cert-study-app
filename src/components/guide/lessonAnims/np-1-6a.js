@@ -1,7 +1,7 @@
 'use client'
 // Chapter 1.6 video scenes, file a: open … hub-spoke. Source of truth: docs/video-plans/network-plus-1-6.md (APPROVED v3).
 // Cue keys come from ch-1-6-lesson.js. Shared drawings: np-1-6.js (BrightMap, FourQs, SiteBox, ShapeNet, StoryGlyph,
-// WB_DECK_16, Lt, Dev, Link, Hull), np-1-5.js (Whiteboard with `deck`, DockChip, wbGeo), np-1-4.js (LabStrip), np-1-3.js
+// WB_DECK_16, Lt, Dev, Link, Hull), np-1-5.js (Whiteboard with `deck`, DockChip, wbGeo), np-1-3.js
 // (Person), np-1-2.js (Glyph), KIT (LessonAnims.js).
 // - `shape-open` (scene open): the Saturday outage on the clinic map → Dana's whiteboard (four cards) → the four questions
 // - `shape-views` (scene shape): LAN / WAN on the map, physical vs logical (cables, flows, the VPN tunnel), the VLAN star
@@ -11,11 +11,10 @@
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Person } from '@/components/guide/lessonAnims/np-1-3'
-import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Whiteboard, DockChip, wbGeo } from '@/components/guide/lessonAnims/np-1-5'
-import { BrightMap, brightSlots, brightPoints, BRIGHT_LINKS, FourQs, ShapeNet, shapeLayouts, StoryGlyph, WB_DECK_16, Lt, Dev, Link, Hull, halfOf, partialPts, pointAlong, siteHalf } from '@/components/guide/lessonAnims/np-1-6'
+import { BrightMap, brightSlots, brightPoints, BRIGHT_LINKS, FourQs, FOUR_QS, QIcon4, ShapeNet, shapeLayouts, StoryGlyph, WB_DECK_16, Lt, Dev, Link, Hull, halfOf, partialPts, pointAlong, siteHalf } from '@/components/guide/lessonAnims/np-1-6'
 
-const { Txt, Check, Burst, XBadge, Ring, tint, clamp, mix } = KIT
+const { Txt, Check, XBadge, Ring, tint, clamp, mix } = KIT
 
 const FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', WARN = 'var(--warning)', PURPLE = 'var(--purple-text)'
 const lin = x => x
@@ -215,7 +214,7 @@ function ShapeOpen({ A, P, scene }) {
 
   // ----- the whiteboard (b3+)
   const cardsO = [
-    { o: A.p('whiteboard', 0.3, 0.5), titleP: tp(A, 'whiteboard', 'Saturday outage', 0.8), subP: tp(A, 'whiteboard', 'all desks went dark', 1.5), hi: pulse(A.since('jobs'), 0.7) },
+    { o: A.p('whiteboard', 0.3, 0.25), titleP: tp(A, 'whiteboard', 'Saturday outage', 0.35), subP: tp(A, 'whiteboard', 'all desks went dark', 0.85), hi: pulse(A.since('jobs'), 0.7) },
     { o: A.p('contractor', 0.3), titleP: tp(A, 'contractor', 'New contractor'), subP: tp(A, 'starts', P ? 'map by next week' : 'starts next week'), photo: A.p('photo', 0.4, 0, backOut), photoTag: { text: 'last year', o: A.p('year', 0.3), p: tp(A, 'year', 'last year') }, hi: pulse(A.since('jobs') - 0.35, 0.7) },
     { o: A.p('merging', 0.3), titleP: tp(A, 'merging', 'Merger'), subO: [A.p('north', 0.3), A.p('card3', 0.3)], hi: pulse(A.since('jobs') - 0.7, 0.7) },
     { o: A.p('riverside', 0.3), titleP: tp(A, 'riverside', 'Riverside'), subP: tp(A, 'spine', 'why spine and leaf?'), subO: [A.p('spine', 0.2)], film: A.p('xrays', 0.4), rack: A.p('data', 0.4), hi: pulse(A.since('jobs') - 1.05, 0.7) },
@@ -360,7 +359,7 @@ function ShapeViews({ A, P, scene }) {
   const L = shapeLayouts(P).vlanStar
   const starO = b === 3 ? A.p('second', 0.5, 0.3) : b > 3 ? 1 : 0
   const at = id => L.nodes.find(n => n.id === id).at
-  const snNodes = { router: { o: A.p('router', 0.4) } }
+  const snNodes = {}
   const snLinks = { 'router-sw': { p: A.p('router', 0.5), hi: pulse(A.since('cable'), 0.9) } }
   for (let i = 1; i <= 6; i++) {
     snNodes[`pc${i}`] = { o: A.p('six', 0.3, (i - 1) * 0.28, backOut) }
@@ -375,10 +374,18 @@ function ShapeViews({ A, P, scene }) {
   // the "only through a router" path
   const sp = P ? at('pc1') : at('pc3'), gp = P ? at('pc4') : at('pc4')
   const swp = at('sw'), rtp = at('router')
-  const pcH = P ? 17 : 20, swH = P ? 15 : 18, rtH = P ? 20 : 24, lane = P ? 11 : 13
-  const rPath = [[sp[0] + (P ? 10 : 0), sp[1] - pcH], [swp[0] - lane, swp[1] + swH], [swp[0] - lane, rtp[1] + rtH], [swp[0] + lane, rtp[1] + rtH], [swp[0] + lane, swp[1] + swH], [gp[0] - (P ? 10 : 0), gp[1] - pcH]]
+  // up one side of the router link, through the router, down the other side: two wide lanes so the trip up and back down
+  // reads; a packet chip rides it on a loop and the router glows as the packet passes through
+  const pcH = P ? 17 : 20, swH = P ? 15 : 18, lane = P ? 18 : 26
+  const rPath = [[sp[0] + (P ? 10 : 0), sp[1] - pcH], [swp[0] - lane, swp[1] + swH], [swp[0] - lane, rtp[1]], [swp[0] + lane, rtp[1]], [swp[0] + lane, swp[1] + swH], [gp[0] - (P ? 10 : 0), gp[1] - pcH]]
   const rP = A.p('router', 2.2, 0.5, lin)
+  const legMid = [(swp[1] + rtp[1]) / 2, swp[0] - lane, swp[0] + lane]
+  const rs = A.since('router') - 2.8
+  const rLoop = b >= 3 && Number.isFinite(rs) && rs >= 0 ? (rs / 3.2) % 1 : b > 3 ? (A.t / 3.2) % 1 : -1
+  const rPkt = rLoop >= 0 ? pointAlong(rPath, rLoop) : null
+  const rtGlow = rLoop >= 0 ? clamp(1 - Math.abs(rLoop - 0.5) * 6) : 0
   const rtTag = vs.router || {}
+  snNodes.router = { o: A.p('router', 0.4), hi: rtGlow }
   // the "physical star" tag → "cables unchanged ✓" → "→ check the logical setup"
   const tagA = A.on('cable') ? (vs.unchanged || ['cables unchanged ✓'])[0] : (vs.star || ['physical star'])[0]
   const tagAP = A.on('cable') ? tp(A, 'cable', tagA) : tp(A, 'star', tagA)
@@ -414,8 +421,14 @@ function ShapeViews({ A, P, scene }) {
               <Hull rect={hullR[id].rect} o={grpO[i]} p={A.p(id, 0.8, 0, easeInOut)} glow={apart} r={P ? 30 : 16} />
             </g>
           ))}
-          <PathLine pts={rPath} p={rP} o={A.p('router', 0.3, 0.4)} />
+          <PathLine pts={rPath} p={rP} o={A.p('router', 0.3, 0.4)} head={false} />
           <ShapeNet P={P} t={t} reduced={R} layout={L} nodes={snNodes} links={snLinks} />
+          {/* ▲ on the way up, ▼ on the way down, ▼ into the guest PC */}
+          {[[legMid[1], legMid[0], -1, 0.35], [legMid[2], legMid[0], 1, 0.6]].map(([x, y, d, at0], i) => {
+            const o = clamp((rP - at0) * 8) * A.p('router', 0.3, 0.4)
+            return o > 0.001 && <path key={`ah${i}`} d={`M ${x} ${y + d * 9} L ${x - 9} ${y - d * 7} L ${x + 9} ${y - d * 7} Z`} fill={WARN} opacity={o} />
+          })}
+          {rPkt && <SmallPkt x={rPkt[0]} y={rPkt[1]} />}
           {['staff', 'guest'].map((id, i) => {
             const h = hullR[id]
             const base = vs.groups ? vs.groups[i].tag : id, vl = vs.groups ? vs.groups[i].vlan : `${id} VLAN`
@@ -445,19 +458,19 @@ const PIN_AT = {
   d: { SW1: [534, 331], R1: [508, 224], ISP: [508, 118], ClinicFiber: [632, 337] },
   p: { SW1: [292, 356], R1: [246, 232], ISP: [246, 116], ClinicFiber: [376, 372] },
 }
-// the phone neighbor-table line pieces: line 1 = device · local port · capability; line 2 = platform · their port
-const phonePieces = (cells, tag) => [[[cells[0], 'dev'], [' · ', null], [cells[1], 'local'], [' · ', null], [cells[2], 'cap']], [[cells[3], 'plat'], [tag || ' · their ', null], [cells[4], 'port']]]
 const CELL_KEYS = ['dev', 'local', 'cap', 'plat', 'port']
 
-// the neighbor table: desktop five columns, phone two lines a row
-function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD, headersP, rows = [], hiRow = [], em = {}, gig = 0, colO = {}, hdRing = [0, 0], mine = 0, theirs = 0 }) {
+// the neighbor table: desktop five columns (IOS / Packet Tracer header names); phone two lines a row, in the same order as
+// its two header lines (line 1: Device ID · Local Intrfce · Cap; line 2: Platform · Port ID). b4's "mine" / "theirs" are
+// amber tspans placed right after "Local Intrfce" and "Port ID" (the capability and platform columns are faded then).
+function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD = [], rows = [], hiRow = [], em = {}, gig = 0, colO = {}, hdRing = [0, 0], mine = 0, theirs = 0 }) {
   if (o <= 0.001) return null
-  const fs = P ? 19 : 20
-  const box = P ? [24, 440, 350, 650] : [40, 400, 920, 512]
+  const box = P ? [24, 440, 516, 650] : [40, 400, 920, 512]
   const gigParts = text => {
     const w = gig > 0.5 && /^(Gig|Fas) /.test(text)
     return w ? <><tspan fill={WARN}>{text.slice(0, 3)}</tspan>{text.slice(3)}</> : text
   }
+  const tag = (txt, k) => (k > 0.001 ? <tspan fill={WARN} fontWeight={800} fillOpacity={k}>{`  ← ${txt}`}</tspan> : null)
   if (!P) {
     return (
       <g opacity={o} data-obj="neighbor table">
@@ -465,11 +478,13 @@ function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD, header
         <Txt x={64} y={424} s={20} w={700} anchor="start" mono>{typ(prompt, promptP)}</Txt>
         {headersD.map((h, i) => {
           const co = i === 2 ? dflt1(colO.cap) : i === 3 ? dflt1(colO.plat) : 1
-          return <Txt key={i} x={CDP_COLS[i]} y={452} s={19} w={700} anchor="start" fill="var(--text-secondary)" o={co}>{typ(h, clamp(headerP * 5 - i))}</Txt>
+          return (
+            <text key={i} x={CDP_COLS[i]} y={452} fontSize={19} fontWeight={700} textAnchor="start" fill="var(--text-secondary)" opacity={co}>
+              {typ(h, clamp(headerP * 5 - i))}{i === 1 ? tag('mine', mine) : i === 4 ? tag('theirs', theirs) : null}
+            </text>
+          )
         })}
-        {[0, 1].map(k => hdRing[k] > 0.001 && <CellRing key={`hr${k}`} x0={CDP_COLS[k ? 4 : 1] - 8} y0={433} x1={CDP_COLS[k ? 4 : 1] + tw(headersD[k ? 4 : 1], 19, 0.56) + 6} y1={460} o={hdRing[k]} />)}
-        {mine > 0.001 && <Txt x={372} y={452} s={19} w={800} anchor="start" fill={WARN} o={mine}>mine</Txt>}
-        {theirs > 0.001 && <Txt x={828} y={452} s={19} w={800} anchor="start" fill={WARN} o={theirs}>theirs</Txt>}
+        {[0, 1].map(k => hdRing[k] > 0.001 && <CellRing key={`hr${k}`} x0={CDP_COLS[k ? 4 : 1] - 8} y0={433} x1={CDP_COLS[k ? 4 : 1] + tw(headersD[k ? 4 : 1], 19, 0.57) + 6} y1={460} o={hdRing[k]} />)}
         {rows.map((r, ri) => {
           if (dflt1(r.o) <= 0.001) return null
           const y = 478 + ri * 26
@@ -496,32 +511,28 @@ function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD, header
     )
   }
   // phone
-  const hp = (text, key) => {
-    const lit = key === 'my' ? mine : key === 'their' ? theirs : 0
-    return <tspan key={key + text} fill={lit > 0.5 ? WARN : undefined} fillOpacity={key === 'type' ? dflt1(colO.cap) : key === 'model' ? dflt1(colO.plat) : 1}>{text}</tspan>
-  }
-  const H1 = [['Device', 'dev'], [' · ', 's'], ['my port', 'my'], [' · ', 's2'], ['type', 'type']]
-  const H2 = [['model', 'model'], [' · ', 's'], ['their port', 'their']]
+  const hd = (text, fo = 1) => <tspan fillOpacity={fo}>{text}</tspan>
   return (
     <g opacity={o} data-obj="neighbor table">
       <rect x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} rx="10" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
       <Txt x={36} y={466} s={19} w={700} anchor="start" mono>{typ(prompt, promptP)}</Txt>
       <g opacity={clamp(headerP * 1.5)}>
-        <text x={36} y={492} fontSize={19} fontWeight={700} fill="var(--text-secondary)">{H1.map(([t1, k]) => hp(t1, k))}</text>
-        <text x={36} y={514} fontSize={19} fontWeight={700} fill="var(--text-secondary)">{H2.map(([t1, k]) => hp(t1, k))}</text>
+        <text x={36} y={492} fontSize={19} fontWeight={700} fill="var(--text-secondary)">{hd('Device ID · ')}{hd('Local Intrfce')}{tag('mine', mine)}{hd(' · Cap', dflt1(colO.cap))}</text>
+        <text x={36} y={514} fontSize={19} fontWeight={700} fill="var(--text-secondary)">{hd('Platform · ', dflt1(colO.plat))}{hd('Port ID')}{tag('theirs', theirs)}</text>
       </g>
       {rows.map((r, ri) => {
         if (dflt1(r.o) <= 0.001) return null
         const y = ri ? 600 : 542
-        const lines = phonePieces(r.cells)
+        const c = r.cells
+        const lines = [[[c[0], 'dev'], [' · ', null], [c[1], 'local'], [' · ', 'capSep'], [c[2], 'cap']], [[c[3], 'plat'], [' · ', 'platSep'], [c[4], 'port']]]
         return (
           <g key={ri} opacity={r.o * clamp(dflt1(r.p) * 1.4)}>
-            {(hiRow[ri] || 0) > 0.001 && <rect x={30} y={y - 20} width={314} height={50} rx="7" fill={tint('var(--accent-purple)', 16)} opacity={hiRow[ri]} />}
+            {(hiRow[ri] || 0) > 0.001 && <rect x={30} y={y - 20} width={480} height={50} rx="7" fill={tint('var(--accent-purple)', 16)} opacity={hiRow[ri]} />}
             {lines.map((ln, li) => (
               <text key={li} x={36} y={y + li * 24} fontSize={19} fontWeight={700} fill="var(--text-primary)">
                 {ln.map(([t1, k], i) => {
                   const ring = k ? (em[ri] || {})[k] || 0 : 0
-                  const fo = k === 'cap' ? dflt1(colO.cap) : k === 'plat' ? dflt1(colO.plat) : 1
+                  const fo = k === 'cap' || k === 'capSep' ? dflt1(colO.cap) : k === 'plat' || k === 'platSep' ? dflt1(colO.plat) : 1
                   const g = gig > 0.5 && k && /^(Gig|Fas) /.test(t1)
                   return <tspan key={i} fill={ring > 0.5 ? WARN : undefined} fontWeight={ring > 0.5 ? 900 : undefined} fillOpacity={fo}>{g ? <><tspan fill={WARN}>{t1.slice(0, 3)}</tspan>{t1.slice(3)}</> : t1}</tspan>
                 })}
@@ -544,6 +555,10 @@ function CdpWalk({ A, P, scene }) {
   // ----- the map's state
   const diag = A.p('diagram', 0.6)
   const gone = A.p('guess', 0.5)
+  // the phone's table spans the full width (real IOS column names), so the annex column steps out while it shows; the
+  // walk then names AnnexSW once R1's table has gone (phone) or on the hop to ClinicFiber (desktop)
+  const tblO = b === 2 ? A.p('type', 0.4) : b === 3 || b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.4) : b === 6 ? A.p('again', 0.4) * (1 - A.p('drawn', 0.4)) : 0
+  const annexCol = P ? 1 - tblO : 1
   const nodes = {}, lbl = {}
   // the end devices: unknown (25% + "?") → gone under the table → back at 25% (b5) → found by the MAC table
   DESKS.forEach((id, i) => {
@@ -551,8 +566,7 @@ function CdpWalk({ A, P, scene }) {
     if (b === 0) { o = mix(1, 0.25, diag) * (1 - gone); q = diag }
     else if (b <= 4) o = 0
     else if (b === 5) { const f = A.p('mac', 0.4, i * 0.45); o = A.p('missing', 0.4) * mix(0.25, 1, f); q = 1 - f; l = f }
-    else if (b === 6) { o = (1 - A.p('again', 0.4)) + A.p('drawn', 0.4); o = clamp(o) * (P ? 1 : 1 - A.p('seventeen', 0.4)) }
-    else o = A.p('habit', 0.4)
+    else if (b === 6) o = clamp((1 - A.p('again', 0.4)) + A.p('drawn', 0.4))
     nodes[id] = { o: clamp(o), q, hi: 0.8 * pulse(A.since(i < 2 ? 'pcs' : 'access'), 0.9) + 0.6 * pulse(A.since('guess'), 0.7) }
     if (l != null) lbl[id] = l * nodes[id].o
   })
@@ -562,13 +576,12 @@ function CdpWalk({ A, P, scene }) {
     if (b === 0) { o = mix(1, 0.25, diag) * (1 - gone); q = diag }
     else if (b <= 4) o = 0
     else if (b === 5) o = A.p('cables', 0.4)
-    else if (b === 6) o = P ? 1 : clamp(1 - A.p('again', 0.4) + A.p('drawn', 0.4)) * (1 - A.p('seventeen', 0.4))
-    else o = A.p('habit', 0.4)
-    nodes.KennelPC = { o, q }
+    else if (b === 6) o = clamp(1 - A.p('again', 0.4) + A.p('drawn', 0.4))
+    nodes.KennelPC = { o: o * annexCol, q }
   }
   // AnnexSW: a switch the walk finds in b6 (25% + "?" until then)
-  const annexFound = b < 6 ? 0 : A.p('walking', 0.4, 1.5)
-  nodes.AnnexSW = { o: b === 0 ? mix(1, 0.25, diag) : b < 6 ? 0.25 : mix(0.25, 1, annexFound) * (b === 6 && !P ? 1 - A.p('seventeen', 0.4) : 1) * (b === 7 && !P ? A.p('habit', 0.4) : 1), q: b === 0 ? diag : 1 - annexFound }
+  const annexFound = b < 6 ? 0 : P ? A.p('drawn', 0.4) : A.p('walking', 0.4, 1.5)
+  nodes.AnnexSW = { o: (b === 0 ? mix(1, 0.25, diag) : b < 6 ? 0.25 : mix(0.25, 1, annexFound)) * annexCol, q: b === 0 ? diag : 1 - annexFound }
   lbl.AnnexSW = b === 0 ? 1 - diag : annexFound * nodes.AnnexSW.o
   // set aside: BackupISP, the modem and WebHost at 25% from b0's «diagram» to b5; WebHost back with ISP's hop, the rest «drawn»
   ASIDE.forEach(id => {
@@ -590,7 +603,7 @@ function CdpWalk({ A, P, scene }) {
   for (const id of MAP_LINKS) links[id] = { dash, solid: found[id] || 0 }
   // b7: R1's two provider links highlight; CDP is switched off on both (neutral ✕)
   ;['R1-ISP', 'modem-R1'].forEach(id => { links[id].hi = b === 7 ? A.p('habit', 0.4) * (1 - A.p('off', 0.4, 1.2)) : 0; links[id].stop = A.p('off', 0.3, 0.7) })
-  const annexO = P ? 1 : b === 0 ? 1 - A.p('guess', 0.4) : b < 6 ? 0 : b === 6 ? A.p('walking', 0.4, 1.5) * (1 - A.p('seventeen', 0.4)) : A.p('habit', 0.4)
+  const annexO = P ? annexCol : b === 0 ? 1 - A.p('guess', 0.4) : b < 6 ? 0 : b === 6 ? A.p('walking', 0.4, 1.5) : 1
   // ----- b0–b1: the CDP / LLDP tag lines in the cleared bottom band
   const tl = v.tagLines || {}
   const L1 = tl.cdp || [], L2 = tl.lldp || [], L2p = tl.lldpPhone || []
@@ -626,7 +639,7 @@ function CdpWalk({ A, P, scene }) {
   const promptO = b === 1 ? A.p('command', 0.3) : b === 2 ? 1 - A.p('type', 0.3) : 0
   // ----- the tables (SW1's in b2–b5, R1's in b6)
   const sw1T = v.sw1Table || {}, r1T = v.r1Table || {}
-  const tableO = b === 2 ? A.p('type', 0.4) : b === 3 || b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.4) : b === 6 ? A.p('again', 0.4) * (1 - A.p('drawn', 0.4)) : 0
+  const tableO = tblO
   const isR1 = b === 6
   const rows = isR1
     ? (r1T.rows || []).map((r, i) => ({ cells: r.cells, o: A.p('again', 0.3, 0.3 + i * 0.4), p: 1 }))
@@ -647,9 +660,14 @@ function CdpWalk({ A, P, scene }) {
   const keyText = A.on('fast') ? key[0][0] + key[1][0] : key[0] ? key[0][0] : ''
   const keyP = A.on('fast') ? mix(key[0][0].length / keyText.length, 1, tp(A, 'fast', key[1][0])) : tp(A, 'gigabit', key[0] ? key[0][0] : '')
   // ----- b3–b4: port tags on the map
-  const ptags = v.portTags || []
-  const ptO = k => (b === 3 ? A.p(k, 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.3) : 0)
-  const ptPulse = [b === 4 ? pulse(A.since('mine'), 1.0) : 0, b === 4 ? pulse(A.since('theirs'), 1.0) : 0, 0]
+  // each port name sits at its owner's END of the link: SW1's ports near SW1, the neighbor's near the neighbor
+  const ptags = [...(v.portTags || []), ['Fas 0/1', 'fa05', 0.7]]
+  const PT_AT = P
+    ? { 'Gig 0/1': [266, 328, 'start'], 'Gig 0/0': [282, 274, 'start'], 'Fas 0/5': [292, 386, 'start'], 'Fas 0/1': [378, 350, 'end'] }
+    : { 'Gig 0/1': [490, 310, 'start'], 'Gig 0/0': [490, 266, 'start'], 'Fas 0/5': [532, 362, 'start'], 'Fas 0/1': [630, 326, 'end'] }
+  const MINE_PT = ['Gig 0/1', 'Fas 0/5']
+  const ptO = (k, d = 0) => (b === 3 ? A.p(k, 0.3, d) : b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.3) : 0)
+  const ptLit = tx => (b === 4 ? A.p(MINE_PT.includes(tx) ? 'mine' : 'theirs', 0.3) : 0)
   const speechO = b === 3 ? A.p('speaking', 0.3) * (1 - A.p('my', 0.3)) : 0
   const speechXY = P ? [140, 336] : [446, 284]
   // ----- b5 / b7 tags (desktop left slot; phone pLeft / wanL)
@@ -664,11 +682,11 @@ function CdpWalk({ A, P, scene }) {
   if (b === 7) {
     if (P) {
       tags.push({ slot: 'pLeft', line: 0, text: ins.p, o: A.p('inside', 0.3, 0.8), p: tp(A, 'inside', ins.p, 0.8) })
-      tags.push({ slot: 'wanL', text: off.p[0], o: A.p('off', 0.3) })
-      off.p.slice(1).forEach((tx, i) => tags.push({ slot: 'pLeft', line: i + 1, text: tx, o: A.p('off', 0.3, 0.25 + i * 0.2) }))
+      tags.push({ slot: 'wanL', text: off.p[0], o: A.p('cmd7', 0.3), p: tp(A, 'cmd7', off.p[0]) })
+      off.p.slice(1).forEach((tx, i) => tags.push({ slot: 'pLeft', line: i + 1, text: tx, o: A.p('cmd7', 0.3, 0.8 + i * 0.4), p: tp(A, 'cmd7', tx, 0.8 + i * 0.4) }))
     } else {
       tags.push({ slot: 'left', line: 0, text: ins.d, o: A.p('inside', 0.3, 0.8), p: tp(A, 'inside', ins.d, 0.8) })
-      off.d.forEach((tx, i) => tags.push({ slot: 'leftB', line: i, text: tx, o: A.p('off', 0.3, i * 0.3) }))
+      off.d.forEach((tx, i) => tags.push({ slot: 'leftB', line: i, text: tx, o: A.p('cmd7', 0.3, i * 0.8), p: tp(A, 'cmd7', tx, i * 0.8) }))
     }
   }
   // ----- b6: the walk
@@ -682,8 +700,8 @@ function CdpWalk({ A, P, scene }) {
   const lift = hop3 > 0 ? hopLift(hop3) : hop2 > 0 ? hopLift(hop2) : hopLift(hop1)
   const pinO = b === 6 ? A.p('hop', 0.3) * (1 - A.p('seventeen', 0.3)) : 0
   const lab = v.lab || {}
-  const stripK = b === 6 && !P ? A.p('seventeen', 0.6, 0.2, easeInOut) : b === 7 && !P ? 1 - A.p('habit', 0.4) : 0
-  const labChipO = P ? (b === 6 ? A.p('seventeen', 0.3) : b === 7 ? 1 - A.p('habit', 0.3) : 0) : 0
+  // the Lab 17 pointer: a top-lane chip from «hop» to the end of the scene (it glows on «seventeen»)
+  const labChipO = b === 6 ? A.p('hop', 0.3) : b === 7 ? 1 : 0
   // ----- b7: the announcements leaving R1
   const sw7 = v.softwareChip || ['R1 · 2911 · IOS 15', 'software']
   const upK = A.p('anyone', 6.0, 0.2, easeInOut)
@@ -708,11 +726,19 @@ function CdpWalk({ A, P, scene }) {
         <SweepTimer x={S.timer[0]} y={S.timer[1]} p={A.p('minute', 1.6, 0, lin)} o={timerO} />
         {promptO > 0.001 && <StoryGlyph kind="prompt" x={S.prompt[0]} y={S.prompt[1]} s={1 + 0.15 * pulse(A.since('command'), 0.8)} o={promptO} />}
         {speechO > 0.001 && <StoryGlyph kind="speech" x={speechXY[0]} y={speechXY[1]} o={speechO} />}
-        {ptags.map(([tx, cue], i) => {
-          const pos = S.portTags[['g01', 'g00', 'f05'][i]]
-          const o = ptO(cue)
-          if (o <= 0.001) return null
-          return <Lt key={tx} x={pos[0]} y={pos[1]} s={fs} w={800} anchor={pos[2]} o={o} fill={ptPulse[i] > 0.25 ? WARN : 'var(--text-primary)'}>{tx}</Lt>
+        {ptags.map(([tx, cue, d]) => {
+          const pos = PT_AT[tx]
+          const o = ptO(cue, d || 0)
+          if (!pos || o <= 0.001) return null
+          const lit = ptLit(tx)
+          const W = tw(tx, fs, 0.6) + 14
+          const x0 = pos[2] === 'end' ? pos[0] - W + 7 : pos[0] - 7
+          return (
+            <g key={tx} opacity={o}>
+              {lit > 0.001 && <rect x={x0} y={pos[1] - fs - 3} width={W} height={fs + 10} rx="8" fill={WARN} opacity={0.32 * lit} />}
+              <Lt x={pos[0]} y={pos[1]} s={fs} w={800} anchor={pos[2]} fill={lit > 0.5 ? WARN : 'var(--text-primary)'}>{tx}</Lt>
+            </g>
+          )
         })}
         <AnnChip x={dc.x} y={dc.y} anchor={dc.anchor} text={annText} o={annO} />
         <AnnChip x={upXY[0]} y={upXY[1]} text={upText} o={upO} />
@@ -730,7 +756,7 @@ function CdpWalk({ A, P, scene }) {
           {l3O > 0.001 && <Lt x={lineXY[2][0]} y={lineXY[2][1]} s={fs} w={800} anchor="start" o={l3O}>{typ(l3, tp(A, 'link', l3, 0.5))}</Lt>}
         </g>
       )}
-      <CdpTable P={P} o={tableO} prompt={isR1 ? r1T.prompt : (sw1T.prompt || [''])[0]} promptP={isR1 ? 1 : tp(A, 'type', (sw1T.prompt || [''])[0], 0.3)} headerP={isR1 ? 1 : tp(A, 'lists', 'Device ID Local intf Capability Platform Port ID')} headersD={sw1T.headers || []} rows={rows} hiRow={hiRow} em={em} gig={gig} colO={colO} hdRing={hdRing} mine={mineO} theirs={theirsO} />
+      <CdpTable P={P} o={tableO} prompt={isR1 ? r1T.prompt : (sw1T.prompt || [''])[0]} promptP={isR1 ? 1 : tp(A, 'type', (sw1T.prompt || [''])[0], 0.3)} headerP={isR1 ? 1 : tp(A, 'lists', 'Device ID Local Intrfce Capability Platform Port ID')} headersD={sw1T.headers || []} rows={rows} hiRow={hiRow} em={em} gig={gig} colO={colO} hdRing={hdRing} mine={mineO} theirs={theirsO} />
       {/* the dock lane */}
       <g transform={`translate(${-30 * (1 - A.p('contractors', 0.5, 0, easeInOut))} 0)`}>
         <DockChip P={P} text="New contractor · next week" o={dockO} />
@@ -738,8 +764,10 @@ function CdpWalk({ A, P, scene }) {
       {keyO > 0.001 && (P
         ? <TagPill x={270} y={46} s={19} text={keyText} p={keyP} o={keyO} />
         : <Lt x={920} y={54} s={19} w={800} anchor="end" o={keyO}>{typ(keyText, keyP)}</Lt>)}
-      {labChipO > 0.001 && <TagPill x={270} y={46} s={19} text={lab.phoneChip} p={tp(A, 'seventeen', lab.phoneChip)} o={labChipO} c={PURPLE} />}
-      {stripK > 0.001 && <LabStrip P={P} x={40} w={880} y={mix(540, 456, stripK)} lab={lab.lab || 17} text={lab.text} p={1} sub={lab.sub} subP={A.p('seventeen', 0.3, 0.4)} o={clamp(stripK * 1.5)} />}
+      {labChipO > 0.001 && (() => {
+        const txt = P ? lab.phoneChip : `Lab 17 · ${lab.text}`
+        return <TagPill x={P ? 270 : 920} y={P ? 46 : 47} anchor={P ? 'middle' : 'end'} s={P ? 19 : 20} text={txt} p={tp(A, 'hop', txt)} o={labChipO} c={PURPLE} glow={pulse(A.since('seventeen'), 1.2)} />
+      })()}
     </g>
   )
 }
@@ -750,6 +778,22 @@ function CdpWalk({ A, P, scene }) {
 const RING_IDS = ['R1', 'ClinicFiber', 'ExamAP', 'Records', 'ExamRoom', 'FrontDesk']
 const REST = ['BackupISP', 'ISP', 'Cloud', 'modem', 'WebHost', 'AnnexSW', 'KennelPC']
 const OFF_IDS = ['FrontDesk', 'ExamRoom', 'Records', 'ExamAP', 'ClinicFiber', 'AnnexSW', 'KennelPC']
+
+// one question chip (star b1–b3): the FourQs icon + text in a pill, lit = purple fill (the question being answered)
+function QChip({ P, x, y, n, text, o = 1, lit = 0, hi = 0 }) {
+  if (o <= 0.001) return null
+  const s = 19
+  const W = tw(text, s, 0.58) + (P ? 46 : 56), H = P ? 30 : 34
+  const x0 = P ? x - W / 2 : x - W
+  return (
+    <g opacity={o} data-obj="question chip">
+      {hi > 0.001 && <rect x={x0 - 5} y={y - H / 2 - 5} width={W + 10} height={H + 10} rx={(H + 10) / 2} fill={WARN} opacity={0.3 * hi} />}
+      <rect x={x0} y={y - H / 2} width={W} height={H} rx={H / 2} fill={lit > 0.5 ? tint('var(--accent-purple)', 24) : 'var(--surface)'} stroke="var(--purple-text)" strokeWidth={lit > 0.5 ? 2.6 : 2} />
+      <QIcon4 n={n} x={x0 + (P ? 20 : 24)} y={y} s={P ? 0.7 : 0.8} />
+      <Txt x={x0 + (P ? 36 : 44)} y={y + s * 0.36} s={s} w={800} anchor="start">{text}</Txt>
+    </g>
+  )
+}
 
 // the UPS beside SW1: a box with a battery that fills
 function UpsBox({ x, y, o = 1, fill = 0, glow = 0 }) {
@@ -803,10 +847,21 @@ function StarSpof({ A, P, scene }) {
   const closetO = b === 0 ? A.p('closet', 0.3) : b === 1 ? 1 - A.p('questions', 0.3) : 0
   const hullStar = b <= 1 ? { o: A.p('star', 0.4, 0.8) * (b === 1 ? 1 : 1), p: A.p('star', 1.2, 0.8, easeInOut) } : b === 2 ? { o: 1 - A.p('breaks', 0.4) } : null
   // FourQs callback chips (b1–b2)
-  let chip = null
-  for (const [n, cue] of [['badge', 'questions'], [2, 'grow'], [3, 'troubleshoot'], [0, 'breaks']]) if (A.on(cue)) chip = n
-  const chipO = b === 1 ? A.p('questions', 0.3) : b === 2 ? (P ? 1 - A.p('saturday', 0.3) : 1) : b === 3 ? 1 - A.p('no', 0.3) : 0
-  const chipHi = Math.max(pulse(A.since('grow'), 0.6), pulse(A.since('troubleshoot'), 0.6), pulse(A.since('breaks'), 0.6))
+  // the "4 questions" badge, then one chip per question as it is asked: cost, grow, troubleshoot, breaks. They stack and
+  // stay (all four by b2); the one being answered is lit. Desktop: full chips down the right of the top lane; phone: two
+  // rows of short chips under the top lane.
+  const QSEQ = [[1, 'cost', 'cost?'], [2, 'grow', 'grow?'], [3, 'troubleshoot', 'troubleshoot?'], [0, 'breaks', 'breaks?']]
+  const qsOut = b === 3 ? 1 - A.p('no', 0.3) : b > 3 ? 0 : 1
+  const badgeO = b === 1 ? A.p('questions', 0.3) * (P ? 1 : 1 - A.p('cost', 0.3)) : b === 2 && P ? 1 - A.p('saturday', 0.3) : 0
+  let curQ = -1
+  QSEQ.forEach(([, cue], i) => { if ((b === 1 || b === 2) && A.on(cue)) curQ = i })
+  const qChips = QSEQ.map(([n, cue, short], i) => {
+    const o = (b === 1 || b === 2 ? A.p(cue, 0.3) : b === 3 ? 1 : 0) * qsOut
+    const xy = P ? [[150, 82], [390, 82], [150, 116], [390, 116]][i] : [920, 48 + i * 42]
+    return { n, o, text: P ? short : FOUR_QS[n], x: xy[0], y: xy[1], lit: i === curQ ? 1 : 0, hi: pulse(A.since(cue), 0.7) }
+  })
+  const costA = v.costAnswer || { d: '1 port + 1 cable per device', p: '1 port + 1 cable each' }
+  const costAO = b === 1 ? A.p('little', 0.3) * (P ? 1 - A.p('grow', 0.3) : 1) : b === 2 && !P ? 1 - A.p('breaks', 0.3) : 0
   // b1: the new PC slides into the ring's free spot
   const npRing = S.ring.newPC
   const npK = b === 1 ? A.p('grow', 0.8, 0.3, easeInOut) : 0
@@ -847,7 +902,9 @@ function StarSpof({ A, P, scene }) {
   const upsFill = A.p('uninterruptible', 1.4, 0, lin)
   const strike = b === 3 ? A.since('powercut') : -1
   const strikeO = pulse(strike, 1.2)
-  const okSW = b === 3 ? A.p('impact', 0.4) : b === 4 ? 1 : 0
+  // SW1 is still a single point of failure after the fix: an amber tag (not failed), never a ✓
+  const stillT = (v.stillSpof || ['still a SPOF'])[0]
+  const stillO = b === 3 ? A.p('stillspof', 0.3) : b === 4 ? 1 - A.p('caution', 0.4) : 0
   // ----- b4: the word "hub"
   const hubW = v.hubWarn || [['⚠ the word hub', 'caution'], ['hub = the device in the middle', 'name']]
   const warnText = A.on('name') ? hubW[1][0] : hubW[0][0]
@@ -915,8 +972,7 @@ function StarSpof({ A, P, scene }) {
         <UpsBox x={S.ups[0]} y={S.ups[1]} o={upsO} fill={upsFill} glow={strikeO} />
         {upsO > 0.001 && <Lt x={S.upsTag[0]} y={S.upsTag[1]} s={fs} w={800} anchor={S.upsTag[2]} o={upsO}>{typ((v.ups || ['UPS'])[0], tp(A, 'ups', 'UPS'))}</Lt>}
         {strikeO > 0.001 && <StoryGlyph kind="power" x={S.ups[0] + (P ? 2 : 0)} y={S.ups[1] - (P ? 46 : 50) + 14 * clamp(strike / 0.4)} s={1.2} o={strikeO} />}
-        {okSW > 0.001 && <Check x={sw[0] + swHw - 2} y={sw[1] - swHh - 4} s={0.8 * mix(0.6, 1, okSW)} o={okSW} />}
-        {!R && b === 3 && <Burst x={sw[0] + swHw - 2} y={sw[1] - swHh - 4} s={A.since('impact')} r={18} />}
+        {stillO > 0.001 && <Lt x={P ? 206 : 424} y={P ? 366 : 344} s={fs} w={800} anchor="end" fill={WARN} o={stillO}>{typ(stillT, tp(A, 'stillspof', stillT))}</Lt>}
         {keepO > 0.001 && <Check x={P ? 300 : 600} y={P ? 400 : 372} s={0.75} o={keepO * A.p('no', 0.3)} />}
         {/* b4: the layer 1 hub, set aside */}
         {hubO > 0.001 && (
@@ -932,7 +988,11 @@ function StarSpof({ A, P, scene }) {
       {/* the top lane */}
       {starTagO > 0.001 && <TagPill x={topXY[0]} y={topXY[1]} anchor={topAn} s={fs} text={starTag} p={tp(A, 'star', starTag, 0.6)} o={starTagO} />}
       {P && closetO > 0.001 && <TagPill x={270} y={46} s={19} text={closetTag} p={tp(A, 'closet', closetTag)} o={closetO} />}
-      {chip != null && chipO > 0.001 && <FourQs P={P} chip={chip} chipO={chipO} hi={chipHi} />}
+      {badgeO > 0.001 && <FourQs P={P} chip="badge" chipO={badgeO} hi={pulse(A.since('questions'), 0.7)} />}
+      {qChips.map(c => c.o > 0.001 && <QChip key={c.n} P={P} {...c} />)}
+      {costAO > 0.001 && (P
+        ? <Lt x={270} y={150} s={19} w={800} o={costAO}>{typ(costA.p, tp(A, 'little', costA.p))}</Lt>
+        : <Lt x={636} y={54} s={20} w={800} anchor="end" o={costAO}>{typ(costA.d, tp(A, 'little', costA.d))}</Lt>)}
       {keepTagO > 0.001 && <TagPill x={topXY[0]} y={topXY[1]} anchor={topAn} s={fs} text={keepTag} p={tp(A, 'no', keepTag)} o={keepTagO} />}
       {warnO > 0.001 && <TagPill x={topXY[0]} y={topXY[1]} anchor={topAn} s={fs} text={warnText} p={warnP} warn o={warnO} />}
       {P && swTagO > 0.001 && <TagPill x={270} y={46} s={19} text={swTag} o={swTagO} />}
@@ -1058,7 +1118,9 @@ function HubSpoke({ A, P, scene }) {
   const bw = v.bandwidthTag || {}
   const bwL = P ? bw.p : bw.d
   const bwO = b === 3 ? A.p('bandwidth', 0.3) : b === 4 ? 1 - A.p('airlines', 0.3) : 0
-  const barP = A.p('bandwidth', 1.0, 0.9, easeInOut)
+  // the hub's bandwidth bar fills twice: half for the call coming in, half for it going out
+  const barP = 0.5 * A.p('in', 0.6, 0, easeInOut) + 0.5 * A.p('out', 0.6, 0, easeInOut)
+  const barO = b === 3 ? A.p('twice', 0.3) : b === 4 ? 1 - A.p('airlines', 0.3) : 0
   // b2 phone: an amber "SPOF" left of head office
   const pSpof = P && (b === 2 || b === 3) ? A.p('hubspof', 0.3) : P && b === 4 ? 1 - A.p('airlines', 0.3) : 0
   const ringHQ = b === 2 ? A.p('hubspof', 0.3) * (1 - A.p('co2', 0.3)) : 0
@@ -1100,13 +1162,13 @@ function HubSpoke({ A, P, scene }) {
       {bwO > 0.001 && (P
         ? <g opacity={bwO}>
           <Lt x={270} y={604} s={19} w={800}>{typ(bwL[0][0], tp(A, 'bandwidth', bwL[0][0]))}</Lt>
-          <Lt x={270} y={632} s={19} w={800} o={A.p('isnt', 0.3)}>{typ('not its traffic', tp(A, 'isnt', 'not its traffic'))}</Lt>
+          <Lt x={270} y={632} s={19} w={800} o={A.p('isnt', 0.3)}>{typ(bwL[1][0], tp(A, 'isnt', bwL[1][0]))}</Lt>
         </g>
         : <g opacity={bwO}>
-          <FillBar x0={375} y0={262} x1={385} y1={306} p={barP} />
-          <Lt x={360} y={280} s={20} w={800} anchor="end">{typ(bwL[0][0], tp(A, 'bandwidth', bwL[0][0]))}</Lt>
-          <Lt x={360} y={304} s={20} w={800} anchor="end" o={A.p('isnt', 0.3)}>{typ(bwL[1][0], tp(A, 'isnt', bwL[1][0]))}</Lt>
+          <Lt x={360} y={280} s={19} w={800} anchor="end">{typ(bwL[0][0], tp(A, 'bandwidth', bwL[0][0]))}</Lt>
+          <Lt x={360} y={304} s={19} w={800} anchor="end" o={A.p('isnt', 0.3)}>{typ(bwL[1][0], tp(A, 'isnt', bwL[1][0]))}</Lt>
         </g>)}
+      {!P && barO > 0.001 && <FillBar x0={375} y0={262} x1={385} y1={306} p={barP} o={barO} />}
       {pSpof > 0.001 && <Txt x={238} y={347} s={19} w={800} anchor="end" fill={WARN} o={pSpof}>SPOF</Txt>}
       {plane && <StoryGlyph kind="plane" x={plane.pos[0]} y={plane.pos[1]} rot={plane.rot} s={1.1} o={plane.o} />}
       {/* the lanes */}

@@ -32,6 +32,7 @@ const tp = (A, key, text, delay = 0) => A.p(key, Math.max(0.35, String(text || '
 const pulse = (A, key, dur = 1.2, delay = 0) => (A.reduced || !A.has(key) ? 0 : bump(A.since(key) - delay, dur))
 // seconds since a cue, finite only inside the cue's beat
 const sinceIn = (A, key) => { const s = A.since(key); return Number.isFinite(s) ? s : null }
+const reduced0 = A => !!A.reduced
 const pick = (P, v) => (v && typeof v === 'object' && !Array.isArray(v) && ('d' in v || 'p' in v) ? (P ? v.p : v.d) : v)
 
 // a ring that marks where an arrow crosses an outline (soft amber fill, text-primary circle)
@@ -198,36 +199,48 @@ function FabricGrow({ A, P, scene }) {
     const gone = 1 - A.p('small', 0.5)
     const dead = A.on('power') ? [0] : []
     const ok = A.p('flowing', 0.5)
+    const rt = A.p('routers', 0.5)
     fabrics.push(
       <Fabric key="f22" P={P} t={t} reduced={reduced} spines={2} leaves={4} racks={1 - A.p('nineteen', 0.5)} rackLabels={1 - A.p('nineteen', 0.5)}
         leafO={[gone, 1, 1, gone]} leafShift={{ 1: [(G22.leaves[0][0] - G4.leaves[1][0]) * kS, 0], 2: [(G22.leaves[1][0] - G4.leaves[2][0]) * kS, 0] }}
-        dead={dead}
+        dead={rt > 0.001 ? [] : dead} cables={rt > 0.001 && dead.length ? { '0-0': { grey: 1 }, '1-0': { grey: 1 }, '2-0': { grey: 1 }, '3-0': { grey: 1 } } : {}}
         flows={[{ via: 0, from: 0, to: 3, o: gone, phase: 0 }, { via: 1, from: 3, to: 0, o: gone, phase: 0.5 }, { via: 1, from: 1, to: 2, o: ok, phase: 0 }, { via: 1, from: 2, to: 1, o: ok, phase: 0.5 }]}
         paths={[
           { via: 0, from: 1, to: 2, p: A.p('trace', 0.9, 0, lin), o: 1 - A.p('power', 0.4, 0.3) },
           { via: 1, from: 1, to: 2, p: A.p('flowing', 0.8, 0, lin) },
         ]}>
+        {rt > 0.001 && [
+          ...G4.spines.map((p, i) => ({ p, sw: 54 * G4.sS, sh: 20 * G4.sS, dead: dead.includes(i) })),
+          ...[1, 2].map(i => ({ p: [G4.leaves[i][0] + (i === 1 ? G22.leaves[0][0] - G4.leaves[1][0] : G22.leaves[1][0] - G4.leaves[2][0]) * kS, G4.leaves[i][1]], sw: 54 * G4.lS, sh: 20 * G4.lS })),
+        ].map(({ p: [x, y], sw: hw, sh: hh, dead: dd }, i) => (
+          <g key={`rt${i}`} opacity={rt} data-obj="router stand-in">
+            <rect x={x - hw - 3} y={y - hh - 3} width={2 * hw + 6} height={2 * hh + 6} rx="6" fill="var(--background)" />
+            <Dev type="router" x={x} y={y} s={P ? 0.62 : 0.85} t={t} reduced={reduced} dead={dd ? 1 : 0} hi={0.7 * pulse(A, 'routers', 1.2, 0.3 + i * 0.1)} />
+          </g>
+        ))}
         {ok > 0.001 && <Check x={G22.spines[1][0] + (P ? 44 : 64)} y={G22.spines[1][1] - (P ? 20 : 24)} s={P ? 0.65 : 0.8} o={ok} />}
       </Fabric>,
     )
   }
 
   // ---- the counter (short forms), the rule line, growth tags, the ghost formula
-  const cS = G4.counter, gS = G4.growth, rS = G4.rule
+  // desktop: the shared slots; phone: one big equation line in the band under the racks + the rule line under it
+  const cS = P ? [270, 548, 'middle'] : G4.counter, gS = P ? [270, 548, 'middle'] : G4.growth, rS = P ? [270, 594, 'middle'] : G4.rule
+  const cs = P ? 30 : fs, rs = P ? 22 : fs
   const cp1 = b === 1 ? A.p('every', 2.4, 0, lin) : 0
   const n = Math.min(8, Math.floor(cp1 * 8 + 1e-6))
   const cnt = []
   cnt.push({ text: '? cables', o: b <= 1 ? io(A, 'cables', 'every', 0.3) : 0, at: cS })
   if (b === 1) cnt.push({ text: `${n} cables`, o: io(A, 'every', 'eight', 0.2, 0, 0) * (n > 0 ? 1 : 0), at: cS })
-  cnt.push({ text: '4 × 2 = 8', o: (b === 1 || b === 2) ? io(A, 'eight', P ? 'rule' : 'fifth', 0.3) : 0, at: cS, hi: pulse(A, 'eight', 1.2) })
-  cnt.push({ text: '6 × 3 = 18', o: b === 3 ? A.p('eighteen', 0.4, 0.6) : b === 4 ? 1 - A.p('answer', 0.4) : 0, at: P ? gS : G36.counter, hi: pulse(A, 'eighteen', 1.4, 0.8) })
-  cnt.push({ text: '4 × 2 = 8', o: b === 4 ? A.p('answer', 0.4, 0.4) : b === 5 ? 1 - A.p('nineteen', 0.4) : 0, at: P ? gS : cS })
+  cnt.push({ text: '4 × 2 = 8', o: (b === 1 || b === 2) ? io(A, 'eight', 'fifth', 0.3) : 0, at: cS, hi: pulse(A, 'eight', 1.2) })
+  cnt.push({ text: '6 × 3 = 18', o: b === 3 ? A.p('eighteen', 0.3) : b === 4 ? 1 - A.p('answer', 0.4) : 0, at: P ? cS : G36.counter, hi: pulse(A, 'eighteen', 1.4, 0.2) })
+  cnt.push({ text: '4 × 2 = 8', o: b === 4 ? A.p('answer', 0.4, 0.4) : b === 5 ? 1 - A.p('nineteen', 0.4) : 0, at: cS })
   let ruleO = 0
   if (b === 1) ruleO = A.p('rule', 0.3)
   if (b === 2) ruleO = P ? 1 : 1 - A.p('growing', 0.4)
   if (b === 3) {
     const base = P ? 1 : A.p('exam', 0.4, 0.3)
-    const dim = (1 - 0.65 * A.p('trap', 0.4)) * (P ? 1 : 1 - A.p('formula', 0.3))
+    const dim = (1 - 0.65 * A.p('trap', 0.4)) * (P ? 1 : 1 - A.p('trap', 0.3))
     ruleO = base * mix(dim, 1, A.p('multiplication', 0.4))
   }
   if (b === 4) ruleO = 1
@@ -239,7 +252,9 @@ function FabricGrow({ A, P, scene }) {
     { text: v.growTags?.[1]?.[0] || '+5', o: b === 2 ? A.p('plus5', 0.3, 0.2) : b === 3 ? 1 - A.p('exam', 0.3) : 0 },
   ]
   const ghostText = v.ghostFormula?.[0] || 'n × (n − 1) ÷ 2'
-  const ghostO = b === 3 ? io(A, 'formula', 'multiplication', 0.4) : 0
+  // the mesh formula appears on «trap», is struck out on «formula», fades on «multiplication»
+  const ghostO = b === 3 ? io(A, 'trap', 'multiplication', 0.4) : 0
+  const strikeP = b === 3 ? A.p('formula', 0.4, 0, lin) : 0
 
   // ---- the dock chip (card 4) and the FourQs growth chip
   const dockIn = A.p('riverside', 0.5)
@@ -252,7 +267,8 @@ function FabricGrow({ A, P, scene }) {
 
   // ---- the X-ray film on rack 1 (b0–b2 until «fifth»)
   const filmO = A.p('xrays', 0.5) * (b === 2 ? 1 - A.p('fifth', 0.3) : b > 2 ? 0 : 1)
-  const fx = P ? 86 : 158, fy = P ? 380 : 385
+  const fx = P ? 66 : 150, fy = P ? 384 : 380
+  const fl = P ? [66, 354] : [150, 418]
 
   // ---- "3 switches" on each path (b4): numbered badges on the first path + one tag
   const pathO = b === 4 ? A.p('paths', 0.4, 0.4) : 0
@@ -268,20 +284,33 @@ function FabricGrow({ A, P, scene }) {
     <g>
       {fabrics}
       {filmO > 0.001 && <g opacity={filmO} transform={`translate(${fx} ${fy}) scale(${P ? 0.9 : 1.1})`}><FilmGlyph /></g>}
-      {cnt.map((c, i) => c.o > 0.001 && (
-        <g key={`c${i}`} opacity={c.o}>
-          {(c.hi || 0) > 0.001 && <rect x={c.at[0] - tw(c.text, fs) - 8} y={c.at[1] - fs - 4} width={tw(c.text, fs) + 16} height={fs + 14} rx="10" fill={WARN} opacity={0.3 * c.hi} />}
-          <Lt x={c.at[0]} y={c.at[1]} s={fs} w={800} anchor="end">{c.text}</Lt>
-        </g>
-      ))}
-      {ruleO > 0.001 && <Lt x={rS[0]} y={rS[1]} s={fs} w={800} anchor="end" o={ruleO}>{typ(ruleText, ruleP)}</Lt>}
-      {tags.map((g, i) => g.o > 0.001 && <Lt key={`g${i}`} x={gS[0]} y={gS[1]} s={fs} w={800} anchor="end" o={g.o}>{g.text}</Lt>)}
-      {ghostO > 0.001 && (
-        <g opacity={ghostO}>
-          <Lt x={gS[0]} y={gS[1]} s={fs} w={700} anchor="end" fill="var(--text-secondary)">{ghostText}</Lt>
-          <XBadge x={gS[0] - tw(ghostText, fs, 0.45) - 22} y={gS[1] - 7} s={0.62} tone="neutral" o={A.p('formula', 0.3, 0.3)} />
-        </g>
-      )}
+      {filmO > 0.001 && <Lt x={fl[0]} y={fl[1]} s={19} w={800} o={filmO}>X-rays</Lt>}
+      {cnt.map((c, i) => {
+        if (c.o <= 0.001) return null
+        const an = c.at[2] || 'end', W = tw(c.text, cs, 0.6)
+        const x0 = an === 'middle' ? c.at[0] - W / 2 : c.at[0] - W
+        return (
+          <g key={`c${i}`} opacity={c.o}>
+            {(c.hi || 0) > 0.001 && <rect x={x0 - 10} y={c.at[1] - cs - 4} width={W + 20} height={cs + 14} rx="10" fill={WARN} opacity={0.3 * c.hi} />}
+            <Lt x={c.at[0]} y={c.at[1]} s={cs} w={800} anchor={an}>{c.text}</Lt>
+          </g>
+        )
+      })}
+      {ruleO > 0.001 && <Lt x={rS[0]} y={rS[1]} s={rs} w={800} anchor={rS[2] || 'end'} o={ruleO}>{typ(ruleText, ruleP)}</Lt>}
+      {tags.map((g, i) => g.o > 0.001 && <Lt key={`g${i}`} x={gS[0]} y={gS[1]} s={cs} w={800} anchor={gS[2] || 'end'} o={g.o}>{g.text}</Lt>)}
+      {ghostO > 0.001 && (() => {
+        const W = tw(ghostText, cs, 0.56)
+        const an = gS[2] || 'end'
+        const x0 = an === 'middle' ? gS[0] - W / 2 : gS[0] - W
+        const sy = gS[1] - cs * 0.34
+        return (
+          <g opacity={ghostO} data-obj="mesh formula">
+            <Lt x={gS[0]} y={gS[1]} s={cs} w={700} anchor={an} fill="var(--text-secondary)">{ghostText}</Lt>
+            {strikeP > 0.001 && <line x1={x0 - 6} y1={sy} x2={x0 - 6 + (W + 12) * strikeP} y2={sy} stroke="var(--text-primary)" strokeWidth={P ? 3.4 : 3} strokeLinecap="round" />}
+            <XBadge x={x0 - (P ? 30 : 26)} y={gS[1] - cs * 0.36} s={P ? 0.75 : 0.62} tone="neutral" o={strikeP} />
+          </g>
+        )
+      })()}
       {pathO > 0.001 && (
         <g opacity={pathO}>
           {badges.map(([x, y], i) => (
@@ -334,10 +363,11 @@ function flowsGeo(P) {
     officeTag: [30, 210, 'start'],
     hallPath: [[90, 150], [90, 300], [226, 300], [254, 334]],
     hallTag: [100, 290, 'start'],
-    nsTag: [290, 300, 'start'], ewTag: [36, 420, 'start'],
-    userLbl: [[290, 300], [290, 324]], srvLbl: [[36, 420], [36, 444]],
+    nsTag: [284, 262, 'start'], ewTag: [36, 420, 'start'],
+    userLbl: [[284, 256], [284, 280]], srvLbl: [[36, 420], [36, 444]], srvAnchor: 'start',
+    edge: [40, 230, 500], edgeTag: [504, 222, 'end'],
     era: [36, 290, 'start'], calls: [500, 290, 'end'],
-    balance: [110, 420, 30], spineGlyph: [180, 622], spineTag: [204, 628], spineCheck: [398, 621],
+    bars: { rows: [{ lbl: [[36, 282]], bar: [36, 290, 200] }, { lbl: [[36, 328], [36, 352]], bar: [140, 342, 200] }] }, spineGlyph: [180, 622], spineTag: [204, 628], spineCheck: [398, 621],
   } : {
     ring: [480, 236],
     usersPath: [[250, 112], [430, 170], [462, 196], [462, 352]],
@@ -348,34 +378,11 @@ function flowsGeo(P) {
     hallPath: [[236, 150], [236, 322], [436, 322], [462, 352]],
     hallTag: [248, 308, 'start'],
     nsTag: [500, 300, 'start'], ewTag: [720, 322, 'middle'],
-    userLbl: [[500, 296]], srvLbl: [[850, 326]],
+    userLbl: [[500, 296]], srvLbl: [[480, 492]], srvAnchor: 'middle',
+    edge: [96, 236, 844], edgeTag: [846, 226, 'end'],
     era: [96, 290, 'start'], calls: [846, 284, 'end'],
-    balance: [210, 150, 40], spineGlyph: [440, 485], spineTag: [470, 492], spineCheck: [672, 486],
+    bars: { rows: [{ lbl: [[60, 128]], bar: [60, 138, 340] }, { lbl: [[60, 186]], bar: [60, 196, 340] }] }, spineGlyph: [440, 485], spineTag: [470, 492], spineCheck: [672, 486],
   }
-}
-
-// the balance: post + beam (tilted by `tilt` degrees, positive = right pan down); left pan holds the north-south arrow
-// glyph, right pan two east-west glyphs
-function Balance({ x, y, L, o = 1, tilt = 0 }) {
-  if (o <= 0.001) return null
-  const a = (tilt * Math.PI) / 180
-  const pans = [-1, 1].map(sg => [x + sg * L * Math.cos(a), y - 14 + sg * L * Math.sin(a)])
-  const st = { fill: 'none', stroke: 'var(--text-primary)', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }
-  return (
-    <g opacity={o} data-obj="balance">
-      <path d={`M ${x} ${y - 14} L ${x} ${y + 26} M ${x - 14} ${y + 26} L ${x + 14} ${y + 26}`} {...st} />
-      <line x1={pans[0][0]} y1={pans[0][1]} x2={pans[1][0]} y2={pans[1][1]} {...st} strokeWidth="2.8" />
-      {pans.map(([px, py], i) => (
-        <g key={i}>
-          <path d={`M ${px} ${py} L ${px - 13} ${py + 16} M ${px} ${py} L ${px + 13} ${py + 16} M ${px - 16} ${py + 16} Q ${px} ${py + 26} ${px + 16} ${py + 16}`} {...st} strokeWidth="2" />
-          {i === 0
-            ? <g transform={`translate(${px} ${py + 2}) scale(0.5)`}><Glyph kind="ns" c="var(--text-primary)" /></g>
-            : <g transform={`translate(${px} ${py + 6}) scale(0.5)`}><g transform="translate(0 -10)"><Glyph kind="ew" c="var(--text-primary)" /></g><g transform="translate(0 6)"><Glyph kind="ew" c="var(--text-primary)" /></g></g>}
-        </g>
-      ))}
-      <circle cx={x} cy={y - 14} r="3.5" fill="var(--text-primary)" />
-    </g>
-  )
 }
 
 function FlowCompass({ A, P, scene }) {
@@ -402,7 +409,7 @@ function FlowCompass({ A, P, scene }) {
       tagP: b === 2 ? tp(A, 'data', 'data center') : 1,
       glow: b === 2 ? A.p('boundary', 0.4) * (1 - A.p('boundary', 0.5, 2.0)) : 0,
     }
-    const ns = { o: b >= 1 ? 1 : 0, p: b === 1 ? A.p('out', 0.8) : 1, glow: b === 3 ? A.p('user', 0.4) : 0 }
+    const ns = { o: b === 1 ? A.p('northsouth', 0.2) : b > 1 ? 1 : 0, p: b === 1 ? A.p('northsouth', 0.8) : 1, glow: b === 1 ? pulse(A, 'page1', 1.6) : b === 3 ? A.p('user', 0.4) : 0 }
     // b1 arcs (between neighbours) → b4 the call chain
     const arcs = []
     const pairs1 = P ? [['web', 'app'], ['login', 'cache'], ['cache', 'database']] : [['login', 'cache'], ['cache', 'web'], ['web', 'app'], ['app', 'database']]
@@ -420,7 +427,7 @@ function FlowCompass({ A, P, scene }) {
     const usersO = b === 2 ? A.p('users', 0.5) : b === 3 ? 1 - A.p('exam', 0.5, 0.3) : 0
     flowEl = (
       <FlowView P={P} t={t} reduced={reduced} set="flows" o={1 - mapK} compass={compass} cloud={cloud} users={{ o: usersO }}
-        firewall={{ o: A.p('internet', 0.5, 0.25), label: v.firewall }} outline={outline} servers={servers} ns={ns} arcs={arcs}>
+        firewall={{ o: A.p('internet', 0.5, 0.25), label: v.firewall, hi: b === 1 ? pulse(A, 'out', 1.2) : 0 }} outline={outline} servers={servers} ns={ns} arcs={arcs}>
         <FlowExtras A={A} P={P} v={v} g={g} F={F} fs={fs} officeK={officeK} />
       </FlowView>
     )
@@ -442,9 +449,32 @@ function FlowExtras({ A, P, v, g, F, fs, officeK }) {
   const b = A.b
   const out = []
   // b1 tags
-  const nsTagO = b >= 1 && b <= 3 ? io(A, 'northsouth', 'user', 0.3) : 0
-  const ewTagO = b >= 1 && b <= 3 ? io(A, 'eastwest', 'ew2', 0.3) : 0
+  const nsTagO = b >= 1 && b <= 3 ? io(A, 'northsouth', 'user', 0.3, 0.6) : 0
+  const ewTagO = b >= 1 && b <= 3 ? io(A, 'eastwest', 'user', 0.3) : 0
   if (nsTagO > 0.001) out.push(<Lt key="ns" x={g.nsTag[0]} y={g.nsTag[1]} s={fs} w={800} anchor={g.nsTag[2]} o={nsTagO}>{v.nsTag?.[0] || 'north-south'}</Lt>)
+  // b1: the network's edge (the outline's top) on «edge», a ring where the arrow crosses it, packets up and down
+  if (b <= 2) {
+    const eO = b === 1 ? A.p('edge1', 0.3) : b === 2 ? 1 - A.p('boundary', 0.4) : 0
+    const eP = b === 1 ? A.p('edge1', 0.8, 0, lin) : 1
+    if (eO > 0.001) {
+      const [x0, y, x1] = g.edge
+      out.push(<line key="edge" x1={x0} y1={y} x2={mix(x0, x1, eP)} y2={y} stroke={WARN} strokeWidth="7" strokeLinecap="round" opacity={0.55 * eO} />)
+      out.push(<Lt key="edgeT" x={g.edgeTag[0]} y={g.edgeTag[1]} s={fs} w={800} anchor={g.edgeTag[2]} o={eO * (b === 1 ? A.p('edge1', 0.3, 0.3) : 1)}>{'the edge'}</Lt>)
+    }
+    if (b === 1) {
+      const rk = pulse(A, 'northsouth', 1.8, 0.5)
+      if (rk > 0.001) out.push(<CrossRing key="r1" x={g.ring[0]} y={g.ring[1]} o={rk} k={rk} />)
+      const s0 = A.since('northsouth') - 1.0
+      if (Number.isFinite(s0) && s0 >= 0) {
+        const x = F.nsX, y0 = F.nsTop + 14, y1 = F.servers.web[1] - (P ? 34 : 40)
+        for (let k = 0; k < 2; k++) {
+          const q = (((reduced0(A) ? 0.3 : s0 * 0.42) + k * 0.5) % 1 + 1) % 1
+          const y = k === 0 ? mix(y0, y1, q) : mix(y1, y0, q)
+          out.push(<rect key={`pp${k}`} x={x - 9} y={y - 6} width="18" height="12" rx="3" fill={WARN} stroke="var(--text-primary)" strokeWidth="1.4" opacity={clamp(s0 * 2)} />)
+        }
+      }
+    }
+  }
   if (ewTagO > 0.001) out.push(<Lt key="ew" x={g.ewTag[0]} y={g.ewTag[1]} s={fs} w={800} anchor={g.ewTag[2]} o={ewTagO}>{v.ewTag?.[0] || 'east-west'}</Lt>)
   // b2: the crossing ring
   const ringO = b === 2 ? A.p('crossing', 0.35) : b === 3 ? 1 - A.p('office', 0.4) : 0
@@ -486,12 +516,12 @@ function FlowExtras({ A, P, v, g, F, fs, officeK }) {
   const sL = pick(P, v.serverServer) || (P ? ['server → server:', 'east-west'] : 'server → server: east-west')
   const lines = (x) => (Array.isArray(x) ? x : [x])
   if (userO > 0.001) lines(uL).forEach((l, i) => out.push(<Lt key={`ul${i}`} x={g.userLbl[i][0]} y={g.userLbl[i][1]} s={fs} w={800} anchor="start" o={userO}>{l}</Lt>))
-  if (srvO > 0.001) lines(sL).forEach((l, i) => out.push(<Lt key={`sl${i}`} x={g.srvLbl[i][0]} y={g.srvLbl[i][1]} s={fs} w={800} anchor={P ? 'start' : 'end'} o={srvO}>{l}</Lt>))
+  if (srvO > 0.001) lines(sL).forEach((l, i) => out.push(<Lt key={`sl${i}`} x={g.srvLbl[i][0]} y={g.srvLbl[i][1]} s={fs} w={800} anchor={g.srvAnchor} o={srvO}>{l}</Lt>))
   // b4: then and now
   if (b >= 4) {
     const era = v.era || [['years ago', 'years'], ['today', 'today']]
     const yO = b === 4 ? io(A, 'years', 'today', 0.4) : 0
-    const tO = b === 4 ? A.p('today', 0.4, 0.2) : 1
+    const tO = b === 4 ? A.p('today', 0.4, 0.2) : P && b === 5 ? 1 - A.p('ew5', 0.4) : 1
     if (yO > 0.001) out.push(<Lt key="ya" x={g.era[0]} y={g.era[1]} s={fs} w={800} anchor={g.era[2]} o={yO}>{era[0][0]}</Lt>)
     if (tO > 0.001) out.push(<Lt key="td" x={g.era[0]} y={g.era[1]} s={fs} w={800} anchor={g.era[2]} o={tO}>{era[1][0]}</Lt>)
     // request / reply packets on the north-south arrow
@@ -515,8 +545,27 @@ function FlowExtras({ A, P, v, g, F, fs, officeK }) {
   }
   // b5: the balance tips, then spine and leaf + ✓
   if (b === 5) {
-    const [bx, by, bl] = g.balance
-    out.push(<Balance key="bal" x={bx} y={by} L={bl} o={A.p('outweighs', 0.4)} tilt={16 * A.p('outweighs', 0.9, 0.4, backOut)} />)
+    // two labelled bars, growing on their words: east-west (24 calls) far longer than north-south (1 request)
+    const bars = [
+      { key: 'ew5', lines: P ? ['east-west: 24 calls'] : ['east-west: 24 calls'], k: 1, dash: true },
+      { key: 'ns5', lines: P ? ['north-south:', '1 request'] : ['north-south: 1 request'], k: 1 / 24 },
+    ]
+    bars.forEach((br, i) => {
+      const row = g.bars.rows[i]
+      const o = A.p(br.key, 0.3)
+      if (o <= 0.001) return
+      const grow = A.p(br.key, 0.9, 0.2, easeInOut)
+      const [bx, by, bw] = row.bar
+      const L = Math.max(8, bw * br.k) * grow
+      const hl = i === 0 ? 0.8 * pulse(A, 'outweighs', 1.4) : 0
+      br.lines.forEach((l, j) => out.push(<Lt key={`bl${i}${j}`} x={row.lbl[j][0]} y={row.lbl[j][1]} s={fs} w={800} anchor="start" o={o}>{l}</Lt>))
+      out.push(
+        <g key={`bb${i}`} opacity={o} data-obj="flow bar">
+          {hl > 0.001 && <rect x={bx - 4} y={by - 4} width={L + 8} height="22" rx="7" fill={WARN} opacity={0.35 * hl} />}
+          <rect x={bx} y={by} width={Math.max(0.5, L)} height="14" rx="4" fill="var(--text-primary)" opacity="0.85" />
+        </g>,
+      )
+    })
     const sO = A.p('spine', 0.5)
     if (sO > 0.001) {
       out.push(<g key="slg" opacity={sO} transform={`translate(${g.spineGlyph[0]} ${g.spineGlyph[1]}) scale(${mix(0.4, P ? 0.85 : 0.9, A.p('spine', 0.5, 0, backOut))})`}><Glyph kind="spine-leaf" c="var(--text-primary)" /></g>)
@@ -651,7 +700,7 @@ function msGeo(P) {
     dbCheck: [355, 392], dbPortTag: [502, 470, 'end'], logged: [38, 470, 'start'],
     tryFile: { from: [252, 344], c: [176, 262], to: [100, 306] }, tryBackups: { from: [250, 388], c: [214, 448], to: [262, 486] },
     xFile: [100, 300], xBackups: [270, 486],
-    readers: { web: [222, 318], database: [392, 318] }, sgTag: [270, 642, 'middle'], sgCheck: [414, 636],
+    readers: { web: [222, 318], database: [392, 318] }, cmp: { 'file server': [100, 446], backups: [270, 628] }, sgTag: [270, 642, 'middle'], sgCheck: [414, 636],
     dbArcPeak: 330,
   } : {
     lock: [246, 256], eye: [420, 176], inspected: [396, 183],
@@ -660,7 +709,7 @@ function msGeo(P) {
     dbCheck: [570, 384], dbPortTag: [660, 494, 'middle'], logged: [240, 494, 'middle'],
     tryFile: { from: [462, 352], c: [392, 286], to: [320, 322] }, tryBackups: { from: [470, 352], c: [320, 200], to: [160, 322] },
     xFile: [320, 316], xBackups: [160, 316],
-    readers: { web: [424, 336], database: [604, 336] }, sgTag: [480, 494, 'middle'], sgCheck: [632, 488],
+    readers: { web: [424, 336], database: [604, 336] }, cmp: { 'file server': [320, 476], backups: [160, 476] }, sgTag: [480, 494, 'middle'], sgCheck: [632, 488],
     dbArcPeak: 342,
   }
 }
@@ -679,17 +728,20 @@ function Microseg({ A, P, scene }) {
   const fs = P ? 19 : 20
   const F = flowGeo(P, 'microseg')
   const g = msGeo(P)
-  const servers = (pick(P, v.servers) || []).map(x => (Array.isArray(x) ? x.join(' ') : x))
-  const names = servers.length ? servers : ['backups', 'file server', 'web', 'database']
+  // internal slots (FlowView's microseg set) and their on-screen labels (the Records server sits in the 'file server' slot)
+  const names = ['backups', 'file server', 'web', 'database']
+  const shown = (pick(P, v.servers) || []).map(x => (Array.isArray(x) ? x.join(' ') : x))
+  const recLabel = shown[1] || 'Records'
   const hhS = 34 * F.sS
   // states
   const webRed = b === 1 ? A.p('bug', 0.4) : b >= 2 ? 1 : 0
-  const fileRed = b === 2 ? A.p('file', 0.4) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
-  const backRed = b === 2 ? A.p('backups', 0.4) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
+  // the Records server and the backups turn red only when the attacker moves on to them (b2 «moves»)
+  const fileRed = b === 2 ? A.p('moves', 0.4) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
+  const backRed = b === 2 ? A.p('moves', 0.4, 0.15) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
   const sv = {}
   names.forEach(k => { sv[k] = { o: 1 } })
   sv.web = { o: 1, red: webRed, hi: (b === 1 ? pulse(A, 'websrv', 1.2) : 0) }
-  sv['file server'] = { o: 1, red: fileRed }
+  sv['file server'] = { o: 1, red: fileRed, label: recLabel, lbl: P ? 0 : 1 }
   sv.backups = { o: 1, red: backRed }
   sv.database = { o: 1, hi: b === 2 ? pulse(A, 'database', 1.3) : 0 }
   // fences (b3+)
@@ -712,8 +764,12 @@ function Microseg({ A, P, scene }) {
   const arcs = []
   if (reachO > 0.001 && reachP > 0.001) {
     targets.forEach(k => {
-      const thick = (k === 'file server' || k === 'backups') && b === 2 ? 1.6 * A.p('moves', 0.4) : 0
-      arcs.push({ a: 'web', b: k, p: reachP, o: reachO, red: grey < 0.5, c: grey >= 0.5 ? 'var(--text-secondary)' : FAULT, w: reachW + thick, peak: P ? undefined : k === 'backups' ? 316 : undefined })
+      const named = k === 'file server' ? 'file' : k === 'backups' ? 'backups' : null
+      const moved = named && b === 2 ? A.p('moves', 0.4) : 0
+      const thick = 1.6 * moved
+      const hi = b === 2 && named ? A.p(named, 0.3) * (1 - moved) : 0
+      const c = grey >= 0.5 ? 'var(--text-secondary)' : moved > 0.5 ? FAULT : WARN
+      arcs.push({ a: 'web', b: k, p: reachP, o: reachO, c, w: reachW + thick, hi, peak: P ? undefined : k === 'backups' ? 316 : undefined })
     })
   }
   // b3: web → database through its fence, solid
@@ -726,7 +782,8 @@ function Microseg({ A, P, scene }) {
   const pkts = []
   if (pkO > 0.001) {
     for (let k = 0; k < 3; k++) {
-      const q = (((reduced ? 0.4 : (A.since('northsouth') || 0) * 0.32) + k / 3) % 1 + 1) % 1
+      const sNs = A.since('northsouth')
+      const q = (((reduced ? 0.4 : (Number.isFinite(sNs) ? sNs : A.t + 6) * 0.32) + k / 3) % 1 + 1) % 1
       const y = mix(y0, y1, q)
       const passed = y > fwY + 16 && (b > 0 || A.on('crossing'))
       pkts.push(
@@ -784,6 +841,8 @@ function Microseg({ A, P, scene }) {
         {notO > 0.001 && <Lt x={g.inspected[0]} y={g.inspected[1]} s={fs} w={800} anchor="end" fill="var(--text-secondary)" o={notO}>{v.notSeen?.[0] || 'doesn’t see it'}</Lt>}
         {atO > 0.001 && <Person x={atPos[0]} y={atPos[1]} o={atO} />}
         {atO > 0.001 && <Lt x={g.attackerTag[0]} y={g.attackerTag[1]} s={fs} w={800} anchor="start" o={b === 1 ? A.p('attacker', 0.4, 1.4) : 1}>{v.attacker?.[0] || 'attacker'}</Lt>}
+        {P && <Lt x={100} y={422} s={fs} w={800} fill={fileRed > 0.5 ? FAULT_TEXT : 'var(--text-primary)'}>{recLabel}</Lt>}
+        {[['file server', fileRed], ['backups', backRed]].map(([k, r]) => r > 0.001 && <Lt key={`cm${k}`} x={g.cmp[k][0]} y={g.cmp[k][1]} s={fs} w={800} fill={FAULT_TEXT} o={r}>{v.compromised?.[0] || 'compromised'}</Lt>)}
         {compO > 0.001 && <Lt x={g.compromised[0]} y={g.compromised[1]} s={fs} w={800} anchor={g.compromised[2]} fill={FAULT_TEXT} o={compO}>{v.compromised?.[0] || 'compromised'}</Lt>}
         {ewO > 0.001 && <Lt x={g.ewTag[0]} y={g.ewTag[1]} s={fs} w={800} anchor={g.ewTag[2]} o={ewO}>{v.ewTag?.[0] || 'east-west'}</Lt>}
         {msO > 0.001 && <Lt x={g.msTag[0]} y={g.msTag[1]} s={fs} w={800} anchor={g.msTag[2]} o={msO}>{typ(v.msTag?.[0] || 'microsegmentation', b === 3 ? tp(A, 'microsegmentation', 'microsegmentation', 0.2) : 1)}</Lt>}

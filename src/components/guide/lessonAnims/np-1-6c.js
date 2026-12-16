@@ -147,6 +147,22 @@ function PhoneNotes({ A, entries, fadeBy, at = [[270, 604], [270, 632]] }) {
     </g>
   )
 }
+// phone (round 1): the campus drawings (tiers, tier-walk) 1.15× larger and lower, x' = 311 + (x − 337)·1.15,
+// y' = 90 + (y − 120)·1.15 (Building A's outline starts at x 110, so the band labels keep the column on its left); the
+// bottom lane under the building tags holds the notes
+const PHONE_TIER = 'translate(311 90) scale(1.15) translate(-337 -120)'
+const PHONE_NOTES = [[270, 616], [270, 641]]
+const PHONE_BANDS = { core: [24, 97], dist: [24, 168], access: [24, 396] }
+function PhoneBands({ o = 1, bold, p = 1 }) {
+  if (o <= 0.001 || p <= 0.001) return null
+  return (
+    <g opacity={o} data-obj="band labels">
+      {[['core', 'Core'], ['dist', 'Distribution'], ['access', 'Access']].map(([k, text]) => (
+        <Txt key={k} x={PHONE_BANDS[k][0]} y={PHONE_BANDS[k][1]} s={19} w={bold === k ? 900 : 800} anchor="start" o={bold ? (bold === k ? 1 : 0.6) : 1}>{typ(text, p)}</Txt>
+      ))}
+    </g>
+  )
+}
 // a highlight ring that grows and fades (KIT Ring wrapper on a cue)
 const ringAt = (A, key, x, y, r = 30, delay = 0, color) => <Ring key={`${key}${x}${y}`} x={x} y={y} s={A.since(key) - delay} r={r} color={color} reduced={A.reduced} />
 
@@ -258,8 +274,8 @@ function TierStackScene({ A, P, scene }) {
   // ---------- b5–b6: roads ----------
   const roadsO = b >= 5 ? 1 : 0
   const RD = P
-    ? { street: [80, 596], main: [250, 596], highway: [450, 596], wordY: 638, s: 0.8, second: [355, 596] }
-    : { street: [704, 340], main: [704, 220], highway: [704, 100], textX: 724, s: 0.65, second: [704, 262] }
+    ? { street: [60, 610], main: [165, 610], second: [270, 610], highway: [375, 610], drive: [458, 608], s: 0.62, word: at => [at[0], 641, 'middle'] }
+    : { street: [704, 340], main: [704, 220], highway: [704, 100], drive: [830, 100], s: 0.65, second: [704, 262], word: at => [724, at[1] + 7, 'start'] }
   const rO = i => A.p(V.roads[i].cue, 0.45)
   const houseHi = pulse(A, 'house', 1.0)
   const lightsO = A.p('lights', 0.4)
@@ -271,15 +287,45 @@ function TierStackScene({ A, P, scene }) {
   const mainText = closed > 0.5 ? 'main road closed' : lightsO > 0.001 ? V.roads[1].more[0] : V.roads[1].text
   const mainTextP = closed > 0.5 ? 1 : lightsO > 0.001 && lightsO < 1 ? null : 1
 
-  return (
-    <g data-obj="tiers scene">
-      <TierStack P={P} t={t} reduced={R} o={stackO} nodes={nodes} links={links} bands={bandsO} bandBold={bandBold}
+  // phone (round 1): the campus is drawn 1.15× larger and lower (PHONE_TIER), with the band labels in the left column and
+  // the notes / roads in the bottom lane under the building tags
+  const diagram = (
+    <>
+      <TierStack P={P} t={t} reduced={R} o={stackO} nodes={nodes} links={links} bands={P ? 0 : bandsO} bandBold={bandBold}
         bandOutline={!P && b <= 1 ? A.p('threetier', 0.6) * (1 - A.p('bottom', 0.5)) : 0}
         blocks={{ A: { hi: pulse(A, 'campus', 1.2) + (b === 2 ? 0.8 * A.p('block', 0.5) : b === 3 ? 0.8 * (1 - A.p('policy', 0.5)) : 0), tagO: b === 0 ? A.p('buildings', 0.3) : 1, tagP: b === 0 ? A.p('buildings', 0.9) : 1 }, C: { hi: pulse(A, 'campus', 1.2), tagO: b === 0 ? A.p('buildings', 0.3) : 1, tagP: b === 0 ? A.p('buildings', 0.9, 0.3) : 1 } }}
         vlan={vlan} />
-
-      {/* b0: band labels typed on "layers" (b1+ TierStack draws them) */}
-      {b === 0 && bandTypeP > 0.001 && [['core', 'Core'], ['dist', 'Distribution'], ['access', 'Access']].map(([k, text]) => <Txt key={k} x={G.bands[k][0]} y={G.bands[k][1]} s={fs} w={800} anchor="start" o={stackO}>{typ(text, bandTypeP)}</Txt>)}
+      {/* b1: padlock on a port of Building A's first access switch; the uplink arrow */}
+      {lockO > 0.001 && <g opacity={lockO}>
+        <StoryGlyph kind="padlock-open" x={lockAt[0]} y={lockAt[1]} s={0.7} o={1 - lockShut} />
+        <StoryGlyph kind="padlock" x={lockAt[0]} y={lockAt[1]} s={0.7 * (1 + 0.25 * pulse(A, 'locked', 0.5))} o={lockShut} />
+      </g>}
+      {upArrow && <path d={`M ${upArrow[0]} ${upArrow[1] - 9} L ${upArrow[0] - 8} ${upArrow[1] + 5} L ${upArrow[0] + 8} ${upArrow[1] + 5} Z`} fill={WARN} stroke="var(--text-primary)" strokeWidth="1.4" opacity={clamp((1.0 - upS) * 4)} />}
+      {b === 1 && ['AA1-DA1', 'AA1-DA2'].map(id => { const [a, c] = id.split('-'); const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'two', m[0], m[1], 18) })}
+      {/* b2: route marks on the distribution switches; the uplinks gathering */}
+      {distIds.map(id => <RouteMark key={id} x={rm(id)[0]} y={rm(id)[1]} o={routeO} s={P ? 0.8 : 0.95} />)}
+      {gatherDots.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="6" fill={WARN} stroke="var(--text-primary)" strokeWidth="1.2" opacity={clamp((1.2 - gS) * 4)} />)}
+      {/* b3: the two VLAN groups and the routed arrow */}
+      {sepO > 0.001 && grp.map((r, i) => <Hull key={i} rect={r} o={sepO} r={10} w={2} />)}
+      <PathHi pts={routedPts} p={routedP} o={routedO * (routedP > 0 ? 1 : 0)} w={6} />
+      {b === 3 && routedK >= 0 && routedK < 1.8 && (() => { const q = pointAlong(routedPts, clamp(routedK / 1.6)); return <Packet x={q[0]} y={q[1]} o={clamp((1.8 - routedK) * 5)} /> })()}
+      {b === 3 && <Burst x={N.DA1[0] + hw - 2} y={N.DA1[1] - hh - 10} s={since(A, 'does')} r={16} reduced={R} />}
+      {/* b4: a packet zips over the core */}
+      {pk1 && <Packet x={pk1[0]} y={pk1[1]} o={clamp(pkO)} />}
+      {carO > 0.001 && <g opacity={carO}><StoryGlyph kind="car" x={carPos[0]} y={carPos[1] - (P ? 14 : 18)} s={P ? 0.7 : 0.8} c={WARN} /></g>}
+      {b === 6 && distIds.map(id => ringAt(A, 'dist2', N[id][0], N[id][1], 34))}
+      {b === 6 && ['C1', 'C2'].map(id => ringAt(A, 'core2', N[id][0], N[id][1], 34))}
+    </>
+  )
+  const aliasO = b === 2 ? A.p('agglayer', 0.5) : b === 3 ? 1 : b === 4 ? 1 - A.p('core', 0.4) : 0
+  return (
+    <g data-obj="tiers scene">
+      {P ? <g transform={PHONE_TIER}>{diagram}</g> : diagram}
+      {P
+        ? <PhoneBands o={b === 0 ? stackO : 1} bold={bandBold} p={b === 0 ? bandTypeP : 1} />
+        : b === 0 && bandTypeP > 0.001 && [['core', 'Core'], ['dist', 'Distribution'], ['access', 'Access']].map(([k, text]) => <Txt key={k} x={G.bands[k][0]} y={G.bands[k][1]} s={fs} w={800} anchor="start" o={stackO}>{typ(text, bandTypeP)}</Txt>)}
+      {/* b2: the narration's alias for distribution (desktop: under the band label; phone: the bottom-lane note) */}
+      {!P && <Txt x={G.bands.dist[0]} y={G.bands.dist[1] + 22} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={aliasO}>{typ('aggregation', b === 2 ? A.p('agglayer', 0.8) : 1)}</Txt>}
 
       {/* b0: the halfway pill */}
       {pillO > 0.001 && (() => {
@@ -303,38 +349,17 @@ function TierStackScene({ A, P, scene }) {
       })}
       {!P && pillO > 0.001 && <Check x={gx(4) + 34} y={48} s={0.7} o={settled * pillO} />}
 
-      {/* b1: padlock on a port of Building A's first access switch; the uplink arrow */}
-      {lockO > 0.001 && <g opacity={lockO}>
-        <StoryGlyph kind="padlock-open" x={lockAt[0]} y={lockAt[1]} s={0.7} o={1 - lockShut} />
-        <StoryGlyph kind="padlock" x={lockAt[0]} y={lockAt[1]} s={0.7 * (1 + 0.25 * pulse(A, 'locked', 0.5))} o={lockShut} />
-      </g>}
-      {upArrow && <path d={`M ${upArrow[0]} ${upArrow[1] - 9} L ${upArrow[0] - 8} ${upArrow[1] + 5} L ${upArrow[0] + 8} ${upArrow[1] + 5} Z`} fill={WARN} stroke="var(--text-primary)" strokeWidth="1.4" opacity={clamp((1.0 - upS) * 4)} />}
-      {b === 1 && ['AA1-DA1', 'AA1-DA2'].map(id => { const [a, c] = id.split('-'); const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'two', m[0], m[1], 18) })}
-
-      {/* b2: route marks on the distribution switches; the uplinks gathering */}
-      {distIds.map(id => <RouteMark key={id} x={rm(id)[0]} y={rm(id)[1]} o={routeO} s={P ? 0.8 : 0.95} />)}
-      {gatherDots.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="6" fill={WARN} stroke="var(--text-primary)" strokeWidth="1.2" opacity={clamp((1.2 - gS) * 4)} />)}
-
-      {/* b3: the two VLAN groups and the routed arrow */}
-      {sepO > 0.001 && grp.map((r, i) => <Hull key={i} rect={r} o={sepO} r={10} w={2} />)}
-      <PathHi pts={routedPts} p={routedP} o={routedO * (routedP > 0 ? 1 : 0)} w={6} />
-      {b === 3 && routedK >= 0 && routedK < 1.8 && (() => { const q = pointAlong(routedPts, clamp(routedK / 1.6)); return <Packet x={q[0]} y={q[1]} o={clamp((1.8 - routedK) * 5)} /> })()}
-      {b === 3 && <Burst x={N.DA1[0] + hw - 2} y={N.DA1[1] - hh - 10} s={since(A, 'does')} r={16} reduced={R} />}
-
-      {/* b4: a packet zips over the core */}
-      {pk1 && <Packet x={pk1[0]} y={pk1[1]} o={clamp(pkO)} />}
-
-      {/* desktop right-lane notes */}
+      {/* desktop right-lane notes / phone bottom-lane notes */}
       {notesD.map(({ y, n, o }, i) => <NoteText key={i} x={L.x} y={y} n={n} o={o} />)}
-      {P && <PhoneNotes A={A} entries={V.notesPhone} fadeBy={{ plug: 'distribution', two: 'distribution', multilayer: 'policy', rules: 'core', fast: 'roads' }} />}
+      {P && <PhoneNotes A={A} entries={V.notesPhone} at={PHONE_NOTES} fadeBy={{ plug: 'distribution', two: 'distribution', multilayer: 'policy', aggregation: 'policy', agglayer: 'policy', block: 'policy', rules: 'core', fast: 'roads' }} />}
 
-      {/* b5–b6: the roads analogy (desktop: the right lane at each band; phone: the bottom lane) */}
+      {/* b5–b6: the roads analogy (desktop: the right lane at each band; phone: one row in the bottom lane, words beside) */}
       {roadsO > 0.001 && (
         <g data-obj="roads">
           <g opacity={rO(0)}>
-            {houseHi > 0.001 && <circle cx={RD.street[0]} cy={RD.street[1] - 2} r={22} fill={WARN} opacity={0.3 * houseHi} />}
+            {houseHi > 0.001 && <circle cx={RD.street[0]} cy={RD.street[1] - 2} r={P ? 18 : 22} fill={WARN} opacity={0.3 * houseHi} />}
             <StoryGlyph kind="street" x={RD.street[0]} y={RD.street[1]} s={RD.s} />
-            {P ? <Txt x={RD.street[0]} y={RD.wordY} s={19} w={700}>{V.roads[0].pText}</Txt> : <Txt x={RD.textX} y={RD.street[1] + 7} s={19} w={600} anchor="start">{typ(V.roads[0].text, A.p('streets', 0.6))}</Txt>}
+            <Txt x={RD.word(RD.street)[0]} y={RD.word(RD.street)[1]} s={19} w={P ? 700 : 600} anchor={RD.word(RD.street)[2]}>{P ? V.roads[0].pText : typ(V.roads[0].text, A.p('streets', 0.6))}</Txt>
           </g>
           <g opacity={rO(1)}>
             <StoryGlyph kind="mainroad" x={RD.main[0]} y={RD.main[1]} s={RD.s} o={1 - 0.45 * closed} />
@@ -343,47 +368,44 @@ function TierStackScene({ A, P, scene }) {
             {closed > 0.001 && <g opacity={closed}><XBadge x={RD.main[0] + 4} y={RD.main[1]} s={0.6} tone="neutral" /><circle cx={RD.main[0] + 4} cy={RD.main[1]} r={10.5} fill="none" stroke={WARN} strokeWidth="2.8" /></g>}
             {P
               ? <>
-                <Txt x={RD.main[0]} y={RD.wordY} s={19} w={700} o={1 - closed}>{V.roads[1].pText}</Txt>
-                <Txt x={RD.main[0]} y={RD.wordY} s={19} w={700} o={closed}>{V.closure.closed[0]}</Txt>
+                <Txt x={RD.word(RD.main)[0]} y={RD.word(RD.main)[1]} s={19} w={700} anchor={RD.word(RD.main)[2]} o={1 - closed}>{V.roads[1].pText}</Txt>
+                <Txt x={RD.word(RD.main)[0]} y={RD.word(RD.main)[1]} s={19} w={700} anchor={RD.word(RD.main)[2]} o={closed}>{V.closure.closed[0]}</Txt>
               </>
               : <>
-                <Txt x={RD.textX} y={RD.main[1] + 7} s={19} w={600} anchor="start" o={1 - closed}>{mainTextP == null ? V.roads[1].text + typ(V.roads[1].more[0].slice(V.roads[1].text.length), lightsO) : typ(mainText, A.p('main', 0.6))}</Txt>
-                <Txt x={RD.textX} y={RD.main[1] + 7} s={19} w={600} anchor="start" o={closed}>{V.roads[1].text + ' ' + V.closure.closed[0]}</Txt>
+                <Txt x={RD.word(RD.main)[0]} y={RD.word(RD.main)[1]} s={19} w={600} anchor={RD.word(RD.main)[2]} o={1 - closed}>{mainTextP == null ? V.roads[1].text + typ(V.roads[1].more[0].slice(V.roads[1].text.length), lightsO) : typ(mainText, A.p('main', 0.6))}</Txt>
+                <Txt x={RD.word(RD.main)[0]} y={RD.word(RD.main)[1]} s={19} w={600} anchor={RD.word(RD.main)[2]} o={closed}>{V.roads[1].text + ' ' + V.closure.closed[0]}</Txt>
               </>}
           </g>
           <g opacity={rO(2)}>
             <StoryGlyph kind="highway" x={RD.highway[0]} y={RD.highway[1]} s={RD.s} />
-            {P ? <Txt x={RD.highway[0]} y={RD.wordY} s={19} w={700}>{V.roads[2].pText}</Txt> : <Txt x={RD.textX} y={RD.highway[1] + 7} s={19} w={600} anchor="start">{typ(V.roads[2].text, A.p('highway', 0.5))}</Txt>}
+            <Txt x={RD.word(RD.highway)[0]} y={RD.word(RD.highway)[1]} s={19} w={P ? 700 : 600} anchor={RD.word(RD.highway)[2]}>{P ? V.roads[2].pText : typ(V.roads[2].text, A.p('highway', 0.5))}</Txt>
             {(() => {
               const dO = A.p('driveways', 0.4)
               if (dO <= 0.001) return null
-              const [dx, dy] = P ? [RD.highway[0] + 42, RD.highway[1] - 2] : [830, RD.highway[1]]
-              return <g opacity={dO}><StoryGlyph kind="driveway" x={dx} y={dy} s={0.8} /><XBadge x={dx + 16} y={dy - 10} s={0.5} tone="neutral" /></g>
+              const [dx, dy] = RD.drive
+              return <g opacity={dO}><StoryGlyph kind="driveway" x={dx} y={dy} s={0.8} /><XBadge x={dx + (P ? 12 : 16)} y={dy - 10} s={0.5} tone="neutral" /></g>
             })()}
           </g>
           {/* b6: the second main road and the detour */}
           {detour > 0.001 && (
             <g opacity={detour} data-obj="detour">
-              <circle cx={RD.second[0]} cy={RD.second[1] - 2} r={22} fill={WARN} opacity={0.12 + 0.2 * pulse(A, 'detour', 1.0)} />
+              <circle cx={RD.second[0]} cy={RD.second[1] - 2} r={P ? 18 : 22} fill={WARN} opacity={0.12 + 0.2 * pulse(A, 'detour', 1.0)} />
               <StoryGlyph kind="mainroad" x={RD.second[0]} y={RD.second[1]} s={RD.s} />
-              {P ? <Txt x={RD.second[0]} y={RD.wordY} s={19} w={700}>second</Txt> : <Txt x={RD.textX} y={RD.second[1] + 7} s={19} w={600} anchor="start">{typ(V.closure.second[0], A.p('closure', 0.8, 0.4))}</Txt>}
+              <Txt x={RD.word(RD.second)[0]} y={RD.word(RD.second)[1]} s={19} w={P ? 700 : 600} anchor={RD.word(RD.second)[2]}>{P ? 'second' : typ(V.closure.second[0], A.p('closure', 0.8, 0.4))}</Txt>
               {P
-                ? <path d={`M ${RD.main[0] + 14} ${RD.main[1] - 14} Q ${(RD.main[0] + RD.second[0]) / 2} ${RD.main[1] - 34} ${RD.second[0] - 14} ${RD.second[1] - 14}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />
+                ? <path d={`M ${RD.main[0] + 20} ${RD.main[1] - 2} Q ${(RD.main[0] + RD.second[0]) / 2} ${RD.main[1] - 12} ${RD.second[0] - 22} ${RD.second[1] - 2}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.4" strokeLinecap="round" />
                 : <path d={`M ${RD.main[0] - 18} ${RD.main[1] + 6} Q ${RD.main[0] - 34} ${(RD.main[1] + RD.second[1]) / 2 + 4} ${RD.second[0] - 18} ${RD.second[1] + 2}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />}
               {P
-                ? <path d={`M ${RD.second[0] - 14} ${RD.second[1] - 14} l -10 -3 m 10 3 l -4 -10`} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />
+                ? <path d={`M ${RD.second[0] - 22} ${RD.second[1] - 2} l -8 -5 m 8 5 l -9 3`} fill="none" stroke="var(--text-primary)" strokeWidth="2.4" strokeLinecap="round" />
                 : <path d={`M ${RD.second[0] - 18} ${RD.second[1] + 2} l -2 -11 m 2 11 l -10 -5`} fill="none" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />}
-              <Check x={P ? (RD.main[0] + RD.second[0]) / 2 : 904} y={P ? RD.main[1] + 10 : RD.second[1] - 2} s={0.6 * (1 + 0.3 * pulse(A, 'detour', 0.6))} o={A.p('detour', 0.4)} />
+              <Check x={P ? RD.second[0] + 30 : 904} y={P ? RD.second[1] : RD.second[1] - 2} s={(P ? 0.5 : 0.6) * (1 + 0.3 * pulse(A, 'detour', 0.6))} o={A.p('detour', 0.4)} />
             </g>
           )}
         </g>
       )}
-      {carO > 0.001 && <g opacity={carO}><StoryGlyph kind="car" x={carPos[0]} y={carPos[1] - (P ? 14 : 18)} s={P ? 0.7 : 0.8} c={WARN} /></g>}
 
       {/* b6: where the picture breaks */}
       <Tag x={P ? 270 : 690} y={P ? 48 : 440} anchor={P ? 'middle' : 'start'} text={V.notRoads[0]} tone="warn" s={fs} o={A.p('breaks', 0.45)} />
-      {b === 6 && distIds.map(id => ringAt(A, 'dist2', N[id][0], N[id][1], 34))}
-      {b === 6 && ['C1', 'C2'].map(id => ringAt(A, 'core2', N[id][0], N[id][1], 34))}
     </g>
   )
 }

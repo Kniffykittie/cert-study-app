@@ -209,6 +209,9 @@ function P2pLinks({ A, P, scene }) {
     nodeO.Cloud = b === 0 ? base : mix(0.25, 1, A.p('tunnel', 0.5))
   }
   if (b === 5) { nodeO.Cloud = mix(base, 0.35, cutK); nodeO.WebHost = mix(base, 0.35, cutK) }
+  // desktop b4: BackupISP and the cable modem step out (the address strip uses their corner); they return in b5
+  if (!P && b === 4) { nodeO.BackupISP = 0; nodeO.modem = 0 }
+  if (!P && b === 5) { const k = A.p('weakness', 0.6); nodeO.BackupISP = k; nodeO.modem = k }
   const nodes = {}
   for (const [id, o] of Object.entries(nodeO)) nodes[id] = { o }
   const backupHi = b === 5 ? A.p('second', 0.5) : 0
@@ -264,42 +267,60 @@ function P2pLinks({ A, P, scene }) {
     tags.push({ slot: 'ispSpof', text: v.ispSpof[0], o: A.p(v.ispSpof[1], 0.3), p: A.p(v.ispSpof[1], 0.4), c: WARN })
   }
 
-  // ---------- the /30 → /31 strip (b4) ----------
-  const st = P ? { x0: 300, y: 160, w: 45, h: 40, cx: 390 } : { x0: 296, y: 140, w: 38, h: 40, cx: 372 }
+  // ---------- the /30 → /31 strip (b4; round 1: a word under each box) ----------
+  // desktop: the upper-left quadrant (BackupISP and the modem step out for this beat); phone: the empty lower frame,
+  // under R1, at 1.5× box size
+  const st = P ? { x0: 70, y: 360, w: 100, h: 60, ts: 24, wordY: 452 } : { x0: 60, y: 140, w: 88, h: 44, ts: 22, wordY: 210 }
   const s30 = v.strip30, s31 = v.strip31
+  const words = s30.words || ['network', 'R1', 'ISP', 'broadcast']
   const stripO = b === 4 ? A.p('subnet', 0.4) : b === 5 ? 1 - A.p('weakness', 0.4) : 0
-  const k31 = b === 4 ? A.p(s31.cue, 0.6, 0, easeInOut) : b === 5 ? 1 : 0
-  const boxesIn = i => (b === 4 ? A.p('subnet', 0.35, i * 0.12) : 1)
-  const strikeK = (b === 4 ? A.p('reserved', 0.4) : 1) * (1 - (b === 4 ? A.p('skips', 0.4) : 1))
-  const bothK = b === 4 ? A.p('both', 0.4) : b === 5 ? 1 : 0
+  const pp = (k, d = 0.4, dl = 0) => (b === 4 ? A.p(k, d, dl) : b > 4 ? 1 : 0)
+  const outK = pp('skips', 0.7, 0, easeInOut)
   const fourHi = b === 4 ? pulse(A, 'four', 1.0) : 0
-  const textK = b === 4 ? A.p('30', 0.4) : 1
+  const textK = pp('30', 0.4)
+  const asideK = pp('reserved', 0.4)
+  const usableK = pp('usable', 0.4)
+  const bothK = pp('both', 0.4)
   const boxes = [0, 1, 2, 3].map(i => {
-    const x30 = st.x0 + i * st.w
-    const x = i === 0 ? mix(x30, st.cx - st.w, k31) : i === 3 ? mix(x30, st.cx, k31) : x30
-    const inner = i === 1 || i === 2
-    const hi = Math.max(fourHi, i === 0 && b === 4 ? pulse(A, 'network', 1.1) : 0, i === 3 && b === 4 ? pulse(A, 'broadcasts', 1.1) : 0)
+    const outer = i === 0 || i === 3
+    const x = st.x0 + i * st.w + (outer ? (i ? 1 : -1) * 70 * outK : 0)
+    const inO = outer ? pp('30', 0.4, 0.15) : pp('subnet', 0.35, (i - 1) * 0.15)
+    const hi = Math.max(fourHi, i === 0 ? pulse(A, 'network', 1.1) : 0, i === 3 ? pulse(A, 'broadcasts', 1.1) : 0)
     return {
-      x, o: boxesIn(i) * (inner ? 1 - k31 : 1),
-      text: s30.boxes[i], textO: textK * (i === 3 ? 1 - k31 : 1),
-      text2: i === 3 ? s31.boxes[1] : null, text2O: i === 3 ? k31 : 0,
-      strike: inner ? 0 : strikeK, hi, lit: inner ? 0 : bothK,
+      x, o: inO * (outer ? (1 - 0.5 * asideK) * (1 - outK) : 1),
+      text: s30.boxes[i], textO: textK * (outer ? 1 : 1 - outK),
+      text2: outer ? null : s31.boxes[i - 1], text2O: outer ? 0 : outK,
+      strike: outer ? asideK : 0, hi, lit: outer ? 0 : Math.max(usableK, bothK),
     }
   })
-  const capRes = b === 4 ? A.p(s30.reserved[1], 0.4) : 1
-  const capUse = b === 4 ? A.p(s30.usable[1], 0.4) : 1
-  const mathK = b === 4 ? A.p(v.mathTag[1], 0.4) : 1
-  const each = b === 4 ? A.p('each', 0.5) * (1 - A.p(s31.cue, 0.4)) : 0
-  // leader lines: .1 → R1, .2 → ISP
+  const wordO = i => (i === 0 ? pp('network', 0.3) : i === 3 ? pp('broadcasts', 0.3) : pp('each', 0.3)) * (i === 0 || i === 3 ? (1 - 0.5 * asideK) * (1 - outK) : 1)
+  const wordX = i => boxes[i].x + st.w / 2
+  // the R1 .1 / ISP .2 pairing: words under the boxes, leaders to the devices, and the map labels (R1 .0 / ISP .1 in /31)
+  const each = pp('each', 0.5)
   const R1p = [S.nodes.R1.x, S.nodes.R1.y], ISPp = [S.nodes.ISP.x, S.nodes.ISP.y]
-  const lead1 = P ? [[st.x0 + st.w * 1.2, st.y + st.h], [R1p[0] + 22, R1p[1] - 6]] : [[st.x0 + st.w * 1.5, st.y + st.h], [R1p[0] - 22, R1p[1] - 10]]
-  const lead2 = P ? [[st.x0 + st.w * 2.2, st.y], [ISPp[0] + 20, ISPp[1] - 12]] : [[st.x0 + st.w * 2.6, st.y], [ISPp[0] - 22, ISPp[1] + 10]]
-  const names = each > 0.5 ? { R1: v.strip30.ends[0][0], ISP: v.strip30.ends[1][0] } : {}
-  const capXY = P ? [430, 226] : [st.cx, 124]
-  const mathXY = P ? [390, 254] : [st.cx, 124]
+  const lead1 = P
+    ? `M ${st.x0 + st.w * 1.5} ${st.y} L ${R1p[0] - 8} ${R1p[1] + 20}`
+    : `M ${st.x0 + st.w * 1.5} ${st.wordY + 8} L ${R1p[0] - 22} ${R1p[1] + 2}`
+  const lead2 = P
+    ? `M ${st.x0 + st.w * 2.6} ${st.y} Q 420 200 ${ISPp[0] + 20} ${ISPp[1] + 6}`
+    : `M ${st.x0 + st.w * 2.85} ${st.y} L ${ISPp[0] - 22} ${ISPp[1] + 4}`
+  const names = each > 0.5 ? (outK > 0.5 ? { R1: 'R1 .0', ISP: 'ISP .1' } : { R1: s30.ends[0][0], ISP: s30.ends[1][0] }) : {}
+  const tagXY = P ? [st.x0, st.y - 16] : [st.x0, st.y - 14]
+  const checkY = P ? st.wordY + 36 : st.y - 16
+  const mathK = pp(v.mathTag[1], 0.3)
+  const mathXY = P ? [270, st.wordY + 84] : [236, 252]
 
   // ---------- the three-pair strip (b2–b3) ----------
-  const L = shapeLayouts(P).pairs
+  // round 1: the three sketches 1.3× larger and centred in the frame (positions and shape scales only; text never scales)
+  const L0 = shapeLayouts(P).pairs
+  const PAIRS = P
+    ? { l1: [140, 150], l2: [400, 150], r1: [140, 340], r2: [400, 340], w1: [140, 540], w2: [400, 540], sS: 1.3, rS: 0.85, bS: 1.56, tags: { leased: [270, 214, 'middle'], router: [270, 400, 'middle'], wireless: [270, 610, 'middle'] } }
+    : { l1: [170, 190], l2: [170, 380], r1: [480, 190], r2: [480, 380], w1: [684, 300], w2: [868, 300], sS: 1.3, rS: 0.98, bS: 1.82, tags: { leased: [170, 452, 'middle'], router: [480, 452, 'middle'], wireless: [776, 382, 'middle'] } }
+  const L = {
+    ...L0,
+    nodes: L0.nodes.map(nd => ({ ...nd, at: PAIRS[nd.id], s: nd.kind === 'site' ? PAIRS.sS : nd.kind === 'router' ? PAIRS.rS : PAIRS.bS })),
+    tags: { ...L0.tags, ...PAIRS.tags },
+  }
   const pairsO = b === 2 ? A.p('world', 0.5) : b === 3 ? 1 : b === 4 ? 1 - A.p('two4', 0.5) : 0
   const dimOthers = b === 3 ? mix(1, 0.35, A.p('share', 0.5)) : b === 4 ? 0.35 : 1
   const pr = (k, d = 0) => (b === 2 ? A.p(k, 0.5, d) : 1)
@@ -320,8 +341,8 @@ function P2pLinks({ A, P, scene }) {
   const [l1, l2, w1, w2] = [at('l1'), at('l2'), at('w1'), at('w2')]
   // b2 extras: the monthly bill, the road, the antennas, the beam
   const billO = (b === 2 ? A.p(v.pairs[0].bill[1], 0.4) : 1) * (b === 3 ? 1 - A.p('share', 0.4) : b > 3 ? 0 : 1)
-  const billXY = P ? [270, 170] : [170, 320]
-  const bs = P ? 1.2 : 1.4
+  const billXY = P ? [270, 150] : [170, 285]
+  const bs = PAIRS.bS
   const roofY = y => y - (P ? 34 : 40) * bs / 2
   const turn = b === 2 ? A.p('directional', 0.8, 0, easeInOut) : 1
   const antO = (b === 2 ? A.p('wireless', 0.4) : 1) * dimOthers
@@ -329,7 +350,7 @@ function P2pLinks({ A, P, scene }) {
   const beamP = b === 2 ? A.p('antennas', 0.7) : 1
   const roadX = (w1[0] + w2[0]) / 2
   const roadO = (b === 2 ? A.p('buildings', 0.4, 0.2) : 1) * dimOthers
-  const roadY = P ? [512, 572] : [300, 362]
+  const roadY = P ? [506, 574] : [256, 344]
   // b3: the packet, one way out, the ✓, the troubleshoot chip, the magnifiers
   const bounceT = b === 3 ? since(A, 'share') : -1
   const landK = b === 3 ? A.p('other', 0.5) : 0
@@ -342,13 +363,13 @@ function P2pLinks({ A, P, scene }) {
   }
   const pkO = b === 3 ? A.p('share', 0.3) * (1 - A.p('troubleshoot', 0.4)) : 0
   const checkO = b === 3 ? A.p('other', 0.4, 0.4) * (1 - A.p('troubleshoot', 0.4)) : 0
-  const checkXY = P ? [l2[0], l2[1] - 42] : [l2[0] + 44, l2[1]]
+  const checkXY = P ? [l2[0], l2[1] - 48] : [l2[0] + 54, l2[1]]
   const oneWay = v.oneWay
   const oneWayO = b === 3 ? A.p(oneWay[1], 0.4) : b === 4 ? 1 - A.p('two4', 0.4) : 0
-  const oneWayXY = P ? [l1[0], l1[1] - 34, 'middle'] : [l1[0] + 34, l1[1] + 7, 'start']
+  const oneWayXY = P ? [l1[0], l1[1] - 40, 'middle'] : [l1[0] + 44, l1[1] + 7, 'start']
   const magK = b === 3 ? A.p('ends', 0.7, 0, easeInOut) : 0
   const magO = b === 3 ? A.p('ends', 0.3) : b === 4 ? 1 - A.p('two4', 0.4) : 0
-  const magAt = (p0) => (P ? [p0[0] - 18, p0[1] + 38 + 24 * (1 - magK)] : [p0[0] - 40 - 24 * (1 - magK), p0[1] - 8])
+  const magAt = (p0) => (P ? [p0[0] - 18, p0[1] + 44 + 24 * (1 - magK)] : [p0[0] - 52 - 24 * (1 - magK), p0[1] - 8])
   const chips = v.chips
   const chipTs = b === 3 ? A.p(chips[0][1], 0.4) : b === 4 ? 1 - A.p('two4', 0.4) : 0
   const chipBr = b === 5 ? A.p(chips[1][1], 0.4) : 0
@@ -361,22 +382,17 @@ function P2pLinks({ A, P, scene }) {
       {/* b4: the address strip */}
       {stripO > 0.001 && (
         <g opacity={stripO}>
-          <AddrBoxes y={st.y} h={st.h} w={st.w} boxes={boxes} s={P ? 19 : 20} />
-          {/* the strip's tag: /30 → /31 */}
-          <Lt x={P ? 300 : st.x0 - 12} y={P ? 150 : st.y + 28} s={P ? 19 : 22} w={800} anchor={P ? 'start' : 'end'} o={textK * (1 - k31)}>{s30.tag}</Lt>
-          <Lt x={P ? 300 : st.cx - st.w - 12} y={P ? 150 : st.y + 28} s={P ? 19 : 22} w={800} anchor={P ? 'start' : 'end'} o={k31}>{s31.tag}</Lt>
-          {/* one caption: 2 reserved → 2 usable */}
-          <Lt x={capXY[0]} y={capXY[1]} s={fs} w={800} o={capRes * (1 - capUse)}>{s30.reserved[0]}</Lt>
-          <Lt x={capXY[0]} y={capXY[1]} s={fs} w={800} o={capUse * (P ? 1 : 1 - mathK)}>{s30.usable[0]}</Lt>
           {/* the leader lines: one usable address per end */}
-          {each > 0.001 && [lead1, lead2].map((ln, i) => (
-            <line key={i} x1={ln[0][0]} y1={ln[0][1]} x2={mix(ln[0][0], ln[1][0], A.p('each', 0.5, i * 0.2))} y2={mix(ln[0][1], ln[1][1], A.p('each', 0.5, i * 0.2))} stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round" opacity={each} />
+          {each > 0.001 && [lead1, lead2].map((d, i) => (
+            <path key={i} d={d} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round" pathLength="1" strokeDasharray={`${A.p('each', 0.5, i * 0.2)} 1`} opacity={each} />
           ))}
+          <AddrBoxes y={st.y} h={st.h} w={st.w} boxes={boxes} s={st.ts} />
+          {words.map((wd, i) => <Lt key={i} x={wordX(i)} y={st.wordY} s={fs} w={800} o={wordO(i)} fill={i === 1 || i === 2 ? 'var(--text-primary)' : 'var(--text-secondary)'}>{wd}</Lt>)}
+          {/* the strip's tag: /30 → /31 */}
+          <Lt x={tagXY[0]} y={tagXY[1]} s={22} w={800} anchor="start" o={textK * (1 - pp('31', 0.4))}>{s30.tag}</Lt>
+          <Lt x={tagXY[0]} y={tagXY[1]} s={22} w={800} anchor="start" o={pp('31', 0.4)}>{s31.tag}</Lt>
           {/* /31: both usable */}
-          {bothK > 0.001 && [0, 1].map(j => {
-            const cx = st.cx - st.w + j * st.w + st.w / 2
-            return <Check key={j} x={cx} y={P ? 146 : st.y + st.h + 22} s={0.6 * mix(0.7, 1, bothK)} o={bothK} />
-          })}
+          {bothK > 0.001 && [1, 2].map(j => <Check key={j} x={wordX(j)} y={checkY} s={0.65 * mix(0.7, 1, bothK)} o={bothK} />)}
           <Lt x={mathXY[0]} y={mathXY[1]} s={fs} w={800} o={mathK}>{typ(v.mathTag[0], b === 4 ? A.p(v.mathTag[1], 0.3) : 1)}</Lt>
         </g>
       )}
@@ -533,8 +549,8 @@ function MeshCount({ A, P, scene }) {
   const chipO = b === 1 ? A.p(v.chip[1], 0.4) : b <= 4 && b > 1 ? 1 : b === 5 ? 1 - A.p('partial', 0.4) : 0
   const panel = {
     header: { o: tableO * (b === 4 ? A.p('grows', 0.4) : 1), p: b === 4 ? A.p('grows', 0.7) : 1 },
-    rows: gr.rows.map((r, i) => ({ cells: r.cells, ptext: r.phone, o: tableO * rowO(i) })),
-    bracket: { o: tableO * (b === 4 ? A.p(gr.bracket[1], 0.4) : 1), text: gr.bracket[0] },
+    // phone rows are drawn here in three aligned columns, so the "× 4+" bracket can sit on the links column
+    rows: gr.rows.map((r, i) => ({ cells: r.cells, ptext: r.phone, o: P ? 0 : tableO * rowO(i) })),
     kept: P
       ? [{ text: tableO > 0 && (b === 4 ? A.p(keptD[1][1], 0.3) : 1) > 0.5 ? keptD[1][0] : keptD[0][0], o: tableO * (b === 4 ? A.p(keptD[0][1], 0.3) : 1), p: b === 4 ? (A.p(keptD[1][1], 0.3) > 0.5 ? 1 : A.p(keptD[0][1], 0.6)) : 1 }]
       : keptD.map(([tx, cue]) => ({ text: tx, o: tableO * (b === 4 ? A.p(cue, 0.3) : 1), p: b === 4 ? A.p(cue, 0.6) : 1 })),
@@ -593,11 +609,31 @@ function MeshCount({ A, P, scene }) {
         const c = G.c
         const spots = SIX.map(([a, d]) => {
           const pa = ringPos(P, 4, a), pd = ringPos(P, 4, d)
-          if (Math.abs(a - d) === 2) return a === 0 ? [c[0], c[1] - 34] : [c[0] + 48, c[1]]
+          if (Math.abs(a - d) === 2) return null
           const m = lerpPt(pa, pd, 0.5), dx = m[0] - c[0], dy = m[1] - c[1], l = Math.hypot(dx, dy) || 1
           return [m[0] + (dx / l) * 14, m[1] + (dy / l) * 14]
         })
-        return spots.map(([x, y], i) => <g key={`hp${i}`} opacity={hop}><rect x={x - 30} y={y - 14} width="60" height="26" rx="13" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="1.8" /><Txt x={x} y={y + 6} s={19} w={800}>1 hop</Txt></g>)
+        return spots.filter(Boolean).map(([x, y], i) => <g key={`hp${i}`} opacity={hop}><rect x={x - 30} y={y - 14} width="60" height="26" rx="13" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="1.8" /><Txt x={x} y={y + 6} s={19} w={800}>1 hop</Txt></g>)
+      })()}
+      {P && hop > 0.001 && b <= 1 && <Txt x={270} y={386} s={19} w={700} fill="var(--text-secondary)" o={hop}>diagonals: 1 hop</Txt>}
+      {/* b4: the growth rows (phone, three columns) and the "× 4+" bracket on the LINKS column (45 → 190) */}
+      {tableO > 0.001 && P && gr.rows.map((r, i) => rowO(i) > 0.001 && (
+        <g key={`gr${i}`} opacity={tableO * rowO(i)}>
+          <Txt x={128} y={G.panel.rows[i]} s={21} w={700} anchor="end">{`${r.cells[0]} →`}</Txt>
+          <Txt x={144} y={G.panel.rows[i]} s={21} w={800} anchor="start">{`${r.cells[1]} links`}</Txt>
+          <Txt x={478} y={G.panel.rows[i]} s={19} w={600} anchor="end" fill="var(--text-secondary)">{`${r.cells[2]} each`}</Txt>
+        </g>
+      ))}
+      {tableO > 0.001 && (() => {
+        const bo = tableO * (b === 4 ? A.p(gr.bracket[1], 0.4) : 1)
+        if (bo <= 0.001) return null
+        const [bx, y0, y1] = P ? [300, G.panel.rows[1] - 18, G.panel.rows[2] + 4] : [752, 312, 376]
+        return (
+          <g opacity={bo}>
+            <path d={`M ${bx - 10} ${y0} L ${bx} ${y0} L ${bx} ${y1} L ${bx - 10} ${y1}`} fill="none" stroke={WARN} strokeWidth="3" strokeLinejoin="round" />
+            <Txt x={bx + 10} y={(y0 + y1) / 2 + 7} s={19} w={800} anchor="start" fill={WARN}>{gr.bracket[0]}</Txt>
+          </g>
+        )
       })()}
       {/* b3: the link ends pulse */}
       {endsPulse > 0.001 && SIX.flatMap(([a, c]) => [[a, c], [c, a]]).map(([a, c], i) => {
@@ -748,7 +784,8 @@ function TriClinics({ A, P, scene }) {
   }
 
   // ---------- the traceroute card ----------
-  const card = P ? { x: 24, y: 410, w: 492, s: 19, pitch: 40 } : { x: 560, y: 110, w: 360, s: 20, pitch: 50 }
+  // phone: the card starts at y 426 so the counter pill above it (y 366–406) keeps clear of it (round 1)
+  const card = P ? { x: 24, y: 426, w: 492, s: 19, pitch: 40 } : { x: 560, y: 110, w: 360, s: 20, pitch: 50 }
   const tr = v.trace
   const firstO = b === 1 ? A.p(tr.first[0][1], 0.3) : b === 2 ? 1 - A.p('reach', 0.3) : 0
   const pingO = b === 2 ? A.p('reach', 0.3, 0.2) : b === 3 ? 1 - A.p('full', 0.4) : 0
@@ -766,8 +803,8 @@ function TriClinics({ A, P, scene }) {
   const failLine = tr.ping[2]
   const failO = b === 2 ? A.p(failLine[1], 0.3) : b === 3 ? 1 - A.p('full', 0.4) : 0
   const hops = v.hopsTags
-  const hopsXY = P ? [504, 470] : [920, LL.height(3) + card.y + 30]
-  const hopXY = P ? [504, 470] : [920, LL.height(2) + card.y + 30]
+  const hopsXY = P ? [504, LL.base(1)] : [920, LL.height(3) + card.y + 30]
+  const hopXY = P ? [504, LL.base(1)] : [920, LL.height(2) + card.y + 30]
   const twoHopsO = b === 1 ? A.p(hops[0][1], 0.3) : b === 2 ? 1 - A.p('reach', 0.3) : 0
   const oneHopO = b === 4 ? A.p(hops[1][1], 0.3) : b === 5 ? 1 - A.p('eighteen', 0.4) : 0
 
@@ -804,6 +841,7 @@ function TriClinics({ A, P, scene }) {
   const slotXY = P ? [270, 436, 'middle', 24] : [540, 290, 'start', 26]
   const halveK = b === 7 ? A.p('halve', 0.3) : 0
   const trapO = b === 7 ? A.p(v.trapTag[1], 0.4) : 0
+  const hintO = b === 6 ? A.p(turnPill.slot[1], 0.4, 0.5) : b === 7 ? 1 - A.p('five', 0.4) : 0
   // desktop: the answer's "= 15 links" goes on a second line (one line would run off the frame)
   let ansLine1 = ansText, ansLine2 = null
   if (!P && ansText && ansText.includes(' = 15')) { ansLine1 = ansText.slice(0, ansText.indexOf(' = 15')); ansLine2 = ansText.slice(ansText.indexOf(' = 15') + 1); ansP = 1 }
@@ -872,6 +910,8 @@ function TriClinics({ A, P, scene }) {
           {divIdx >= 0 && <Burst x={divX} y={slotXY[1] - (P ? 44 : 48)} s={since(A, 'halve')} reduced={reduced} />}
         </g>
       )}
+      {/* b6 «remember»: the rule, spoken, as a hint under the slot */}
+      {hintO > 0.001 && <Txt x={P ? 270 : 540} y={P ? 478 : 344} s={19} w={800} anchor={P ? 'middle' : 'start'} fill="var(--purple-text)" o={hintO}>{typ(v.turn.hint || '★ everyone × everyone else ÷ 2', b === 6 ? A.p(turnPill.slot[1], 1.2, 0.6, lin) : 1)}</Txt>}
       {trapO > 0.001 && (P
         ? <Lt x={270} y={478} s={19} w={800} fill={WARN} o={trapO}>{typ(v.trapTag[0], A.p(v.trapTag[1], 0.7))}</Lt>
         : <Lt x={540} y={372} s={19} w={800} anchor="start" fill={WARN} o={trapO}>{typ(v.trapTag[0], A.p(v.trapTag[1], 0.7))}</Lt>)}
@@ -901,9 +941,17 @@ function HybridNames({ A, P, scene }) {
   const shown = (cue, beat) => (b < beat ? 0 : b === beat ? A.p(cue, 0.3) : 1)
   const typed = (cue, beat, d = 0.5, delay = 0) => (b < beat ? 0 : b === beat ? A.p(cue, d, delay) : 1)
   const tags = []
+  // round 1: only the shape being named is at full; the earlier shape labels step back to 35% as each new one is named,
+  // and all come back together on «whole» (b3)
+  const ORDER = ['desks', 'annex', 'fiber', 'provider', 'modem', 'hub', 'tunnel']
+  const focus = cue => {
+    const k = ORDER.indexOf(cue)
+    const back = k >= 0 && k < ORDER.length - 1 ? A.p(ORDER[k + 1], 0.4) : 0
+    return mix(mix(1, 0.35, back), 1, b === 3 ? A.p('whole', 0.4) : b > 3 ? 1 : 0)
+  }
   const pushLines = (slot, text, cue, beat, extra = {}) => {
     const lines = Array.isArray(text) ? text : [text]
-    lines.forEach((tx, i) => tags.push({ slot, line: i, text: tx, o: shown(cue, beat) * shapeOut * tagBlink, p: typed(cue, beat, 0.5, i * 0.25), ...extra }))
+    lines.forEach((tx, i) => tags.push({ slot, line: i, text: tx, o: shown(cue, beat) * shapeOut * tagBlink * focus(cue), p: typed(cue, beat, 0.5, i * 0.25), ...extra }))
   }
   // b1
   pushLines(P ? 'pLeft' : 'left', P ? nm('left').pText : nm('left').text, 'desks', 1)
@@ -915,16 +963,17 @@ function HybridNames({ A, P, scene }) {
   pushLines('wanM', nm('wanM').text, 'modem', 2)
   if (P) tags.slice(-2).forEach((tg, i) => Object.assign(tg, { x: 178, y: 264 + i * 22, anchor: 'middle' }))
   pushLines('isp', nm('isp').text, 'hub', 2)
-  ;(Array.isArray(nm('tun').text) ? nm('tun').text : [nm('tun').text]).forEach((tx, i) => tags.push({ slot: 'tun', line: i, text: tx, o: shown('tunnel', 2) * shapeOut * tagBlink, p: typed('tunnel', 2, 0.5, i * 0.25), ...(P ? shiftSlot(P, 'tun', i, -12) : {}) }))
+  ;(Array.isArray(nm('tun').text) ? nm('tun').text : [nm('tun').text]).forEach((tx, i) => tags.push({ slot: 'tun', line: i, text: tx, o: shown('tunnel', 2) * shapeOut * tagBlink * focus('tunnel'), p: typed('tunnel', 2, 0.5, i * 0.25), ...(P ? shiftSlot(P, 'tun', i, -12) : {}) }))
   // b3: the SPOF tags (amber)
   const spofsPulse = b === 3 ? pulse(A, v.spofsPulse, 1.0) : 0
   const spofO = cue => (b === 3 ? A.p(cue, 0.3) : 0) * (1 - 0.4 * spofsPulse)
   const sp = v.spofs
   if (b === 3) {
-    tags.push(P ? { slot: 'pLeft', text: sp[0].p, o: spofO(sp[0].cue), p: A.p(sp[0].cue, 0.5), c: WARN } : { slot: 'sw1Spof', text: sp[0].d, o: spofO(sp[0].cue), c: WARN })
+    // phone: every SPOF tag sits on the right of its device (round 1: "SW1: SPOF" in the left lane sat on "star")
+    tags.push(P ? { x: 294, y: 346, anchor: 'start', text: sp[0].d, o: spofO(sp[0].cue), c: WARN } : { slot: 'sw1Spof', text: sp[0].d, o: spofO(sp[0].cue), c: WARN })
     tags.push({ slot: 'edge', text: P ? sp[1].p : sp[1].d, o: spofO(sp[1].cue), c: WARN })
     tags.push({ slot: 'ispSpof', text: P ? sp[2].p : sp[2].d, o: spofO(sp[2].cue), c: WARN })
-    tags.push({ slot: 'fib', line: 0, text: P ? sp[3].p : sp[3].d, o: spofO(sp[3].cue), c: WARN })
+    tags.push(P ? { x: 430, y: 410, anchor: 'start', text: sp[3].d, o: spofO(sp[3].cue), c: WARN } : { slot: 'fib', line: 0, text: sp[3].d, o: spofO(sp[3].cue), c: WARN })
   }
   // node + link glows
   const g = (cue, next, beat) => (b === beat ? A.p(cue, 0.4) * (next ? 1 - A.p(next, 0.4) : 1) : 0)
@@ -1028,7 +1077,7 @@ function HybridNames({ A, P, scene }) {
     <g>
       <BrightMap P={P} t={t} reduced={reduced} oAll={mapO} nodes={nodes} links={links} hulls={hulls} tunnel={tunnel} tags={tags}
         fibLeader={!P ? Math.max(shown('fiber', 1) * shapeOut, b === 3 ? A.p('spoffib', 0.3) : 0) : 0}
-        annexTag={pStar ? nm('annexTag').pText : undefined} annexO={annexDip}>
+        annexTag={pStar ? nm('annexTag').pText : undefined} annexO={annexDip * (pStar ? focus('annex') : 1)}>
         {ispRingO > 0.001 && <circle cx={ISPn.x} cy={ISPn.y} r={P ? 30 : 36} fill="none" stroke={WARN} strokeWidth="3" opacity={ispRingO} />}
       </BrightMap>
       {/* b0: star + line + mesh = hybrid */}
