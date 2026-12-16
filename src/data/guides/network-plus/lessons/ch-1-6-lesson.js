@@ -1663,7 +1663,8 @@ const LESSON_1_6 = {
         // «nameplates»: one entry typing on «sixteen» (the component may split it at «nameplates»; unsure, see the
         // `descAppendParts` note below).
         descAppend: {
-          l17: { d: [['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]], p: [['· keep the save', 'keepmap', 1]] },
+          // phone: no Lab 17 append (its line 1 is the 32-character opens line; "· keep the save" ran off the frame)
+          l17: { d: [['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]] },
           l18: { d: [['saves brightwater-1-6-branches.pkt → 1.7', 'branches', 1]], p: [['· keep the save', 'branches', 1]] },
         },
         // plan homework b1: the Lab 16 append types in two parts, "(Lab 16" on «sixteen», then "· Reading the Nameplates)"
@@ -1682,7 +1683,7 @@ const LESSON_1_6 = {
         sub: { d: 'Before the next chapter · about 4 hours over 3 days', p: 'About 4 hours · 3 days' },
         subCue: 'days',
         rowDesc: {
-          quiz: { d: 'Day 3 · covers every page', p: ['Day 3 · covers every page', '80% finishes the chapter'] },
+          quiz: { d: 'Day 3 or 4 · covers every page', p: ['Day 3 or 4 · covers every page', '80% finishes the chapter'] },
           next: { d: 'IPv4 Addressing and Subnetting', p: 'IPv4 addressing and subnetting' },
         },
         // b5: the next row's description starts typing on «/30s→30s» and finishes on «subnetting»

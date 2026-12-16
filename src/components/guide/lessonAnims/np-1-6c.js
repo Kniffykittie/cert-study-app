@@ -517,15 +517,21 @@ function TierWalkScene({ A, P, scene }) {
   const crossO = b === 7 ? A.p('whole', 0.5) : 0
   const costO = b === 7 ? A.p('cost', 0.45) : 0
   const carryChk = b === 7 ? pop(A, 'carries', 0.4) : 0
-  const loopPkts = (pts, speed, n, phase = 0) => Array.from({ length: n }, (_, k) => pointAlong(pts, ((((R ? 0.4 : t) * speed + phase + k / n) % 1) + 1) % 1))
+  // round 1: every packet stops ~2 s after "whole" so "slows every packet" reads against a still picture; the
+  // building's own packets move again on "enters" (rules at the edges), the campus crossers zip on "carries"
+  const freezeAt = 2
+  const ownTime = (() => {
+    if (R) return 0.4
+    const sO = Math.max(0, since(A, 'own')), sF = since(A, 'whole') - freezeAt, sE = since(A, 'enters')
+    if (!(sF > 0)) return sO
+    return sO - (sE > 0 ? sF - sE : sF)
+  })()
+  const loopPkts = (pts, speed, n, phase = 0) => Array.from({ length: n }, (_, k) => pointAlong(pts, (((ownTime * speed + phase + k / n) % 1) + 1) % 1))
   const ownPkts = ownO > 0.001 ? [...loopPkts([N.AA1, N.DA1, N.AA2], 0.35, 2), ...loopPkts([N.AA2, N.DA2, N.AA1], 0.35, 2, 0.25)] : []
-  // crossing packets: time integrated piecewise so a speed change never jumps the packets
   const crossPhase = (() => {
     if (b !== 7 || !A.on('whole') || R) return R ? 0.3 : 0
-    const sW = since(A, 'whole'), sE = since(A, 'enters'), sC = since(A, 'carries')
-    const slow = (sE >= 0 ? sW - sE : sW) * 0.07
-    const mid = sE >= 0 ? (sC >= 0 ? sE - sC : sE) * 0.3 : 0
-    return slow + mid + (sC >= 0 ? sC * 0.55 : 0)
+    const sW = since(A, 'whole'), sC = since(A, 'carries')
+    return Math.min(sW, freezeAt) * 0.07 + (sC >= 0 ? sC * 0.55 : 0)
   })()
   const crossPkts = crossO > 0.001 ? [[N.DA1, N.C1, N.DC1], [N.DC2, N.C2, N.DA2]].flatMap((pts, j) => [0, 0.5].map(ph => pointAlong(pts, (crossPhase + ph + j * 0.25) % 1))) : []
 
@@ -544,23 +550,59 @@ function TierWalkScene({ A, P, scene }) {
 
   // ---------- pieces ----------
   const lane = G.lane
-  const notesAt = P ? [[270, 604], [270, 632]] : null
+  const notesAt = P ? PHONE_NOTES : null
+  const diagram = (
+    <>
+        <TierStack P={P} t={t} reduced={R} nodes={nodes} links={links} ghostBlock={P ? 0 : ghostO} bands={P ? 0 : 1}
+          blocks={{ A: { ring: b === 8 ? A.p('stays', 0.4) : 0, hi: b === 8 ? Math.max(0.6 * containO * (1 - A.p('look', 0.5)), pulse(A, 'bldg', 1.1)) : 0 } }} />
+
+        {/* b0–b2: the packet */}
+        {walkPos && <Packet x={walkPos[0]} y={walkPos[1]} o={walkO} s={1 + 0.15 * pulse(A, 'packet', 0.5)} />}
+        {walkPos && streak > 0.001 && [-6, 0, 6].map(dy => <line key={dy} x1={walkPos[0] - 20} y1={walkPos[1] + dy} x2={walkPos[0] - 20 - 36 * streak} y2={walkPos[1] + dy} stroke={WARN} strokeWidth="2.4" strokeLinecap="round" opacity={streak} />)}
+        {walkPos && routedChip > 0.001 && <Lt x={P ? walkPos[0] - 18 : walkPos[0]} y={P ? walkPos[1] + 7 : walkPos[1] - 18} anchor={P ? 'end' : 'middle'} s={fs} w={800} o={routedChip}>{V.routed[0] + (policyChk > 0.3 ? ' ✓' : '')}</Lt>}
+        {b === 1 && <Burst x={N.DA1[0] + hw - 2} y={N.DA1[1] - hh - 10} s={since(A, 'policy')} r={16} reduced={R} />}
+        <Check x={N.SRV[0] + (P ? 28 : 34)} y={N.SRV[1] - 20} s={0.7} o={atServer} />
+        {countIds.map((id, i) => <NumDisc key={id} x={N[id][0]} y={N[id][1]} n={V.count[i]} o={numO(i)} s={P ? 0.9 : 1} hi={id === 'C1' ? pulse(A, 'core3', 0.9) : 0} />)}
+        {/* b4: the gateway hop + the spare path */}
+        {sendsP > 0.001 && <line x1={N.PC[0] + 10} y1={N.PC[1] - 20} x2={mix(N.PC[0] + 10, gwAt[0], sendsP)} y2={mix(N.PC[1] - 20, gwAt[1] + 14, sendsP)} stroke="var(--text-primary)" strokeWidth="2.2" strokeDasharray="6 5" />}
+        {gwChip > 0.001 && <Tag x={gwAt[0]} y={gwAt[1]} text={V.gateway[0]} s={19} o={gwChip * (1 - (b === 4 ? A.p('uplinks', 0.4) : 0))} />}
+        <PathHi pts={spareLegs} p={b === 4 ? A.p('path', 2.4, 0, x => x) : 0} o={spareHi > 0.001 ? clamp(spareHi + 0.4 * A.p('path', 0.4) * (1 - A.p('uplinks', 0.4))) : 0} w={6} />
+        {sparePkt && <Packet x={sparePkt[0]} y={sparePkt[1]} o={clamp((2.9 - spareK) * 4)} />}
+        <Check x={N.PC[0] + (P ? 26 : 34)} y={N.PC[1] - 22} s={0.65} o={pcChk} />
+        <Check x={N.SRV[0] + (P ? 28 : 34)} y={N.SRV[1] - 20} s={0.7} o={spareChk * (1 - A.p('uplinks', 0.4))} />
+        {b === 4 && ['AA1-DA1', 'AA1-DA2'].map(id => { const [a, c] = id.split('-'); const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'uplinks', m[0], m[1], 18) })}
+        {b === 4 && (() => { const m = lerpPt(N.AA1, N.DA2, 0.5); return <Burst x={m[0]} y={m[1]} s={since(A, 'habit')} r={20} reduced={R} /> })()}
+        {b === 4 && <Check x={lerpPt(N.AA1, N.DA2, 0.5)[0] + 6} y={lerpPt(N.AA1, N.DA2, 0.5)[1]} s={0.6} o={span(A, 'habit', 'spare', 0.3, 0.6)} />}
+
+        {/* b5: pairs */}
+        {b === 5 && [['DA1', 'DA2'], ['DC1', 'DC2'], ['C1', 'C2']].map(([a, c], i) => { const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'pairs', m[0], m[1], P ? 44 : 60, i * 0.25) })}
+        {/* b6: SPOF tag + the second server cable */}
+        {b === 6 && ringAt(A, 'exception', N.AA1[0], N.AA1[1], 40, 0, WARN)}
+        <Check x={N.AC2[0] + (P ? 10 : 18)} y={N.SRV[1] + 4} s={0.6} o={twoChk} />
+        {/* b7: own-building packets, campus crossers, the check stopwatch */}
+        {ownPkts.map((p, i) => <Packet key={`o${i}`} x={p[0]} y={p[1]} o={ownO} s={0.75} />)}
+        {crossPkts.map((p, i) => <Packet key={`c${i}`} x={p[0]} y={p[1]} o={crossO} s={0.75} />)}
+        {workO > 0.001 && (
+          <g opacity={workO} data-obj="check">
+            <Packet x={P ? N.DA1[0] + 6 : N.DA1[0] - hw - 10} y={P ? N.DA1[1] - 32 : N.DA1[1] - hh - 16} s={0.8} />
+            <StoryGlyph kind="stopwatch" x={P ? N.DA1[0] - 16 : N.DA1[0] - hw - 10} y={P ? N.DA1[1] - 34 : N.DA1[1] - hh - 44} s={0.75} />
+            {!P && <Txt x={N.DA1[0] - hw - 30} y={N.DA1[1] - hh - 37} s={fs} w={800} anchor="end">{V.check[0]}</Txt>}
+          </g>
+        )}
+        <Check x={N.C2[0] + hw + (P ? 22 : 30)} y={N.C2[1] + 2} s={0.65} o={carryChk} />
+        {b === 8 && <Hull rect={[bA[0] - 10, bA[1] - 10, bA[2] + 10, bA[3] + 10]} o={containO * (1 - 0.3 * A.p('look', 0.5))} r={22} c="var(--text-primary)" glow={pulse(A, 'bldg', 1.1)} />}
+        {b === 8 && ringAt(A, 'floor', N.AA2[0], N.AA2[1], 40)}
+        {b === 8 && ['C1', 'C2'].map(id => ringAt(A, 'slow', N[id][0], N[id][1], 36))}
+    </>
+  )
   return (
     <g data-obj="tier walk scene">
-      <TierStack P={P} t={t} reduced={R} nodes={nodes} links={links} ghostBlock={ghostO}
-        blocks={{ A: { ring: b === 8 ? A.p('stays', 0.4) : 0, hi: b === 8 ? Math.max(0.6 * containO * (1 - A.p('look', 0.5)), pulse(A, 'bldg', 1.1)) : 0 } }} />
-
-      {/* b0–b2: the packet */}
-      {walkPos && <Packet x={walkPos[0]} y={walkPos[1]} o={walkO} s={1 + 0.15 * pulse(A, 'packet', 0.5)} />}
-      {walkPos && streak > 0.001 && [-6, 0, 6].map(dy => <line key={dy} x1={walkPos[0] - 20} y1={walkPos[1] + dy} x2={walkPos[0] - 20 - 36 * streak} y2={walkPos[1] + dy} stroke={WARN} strokeWidth="2.4" strokeLinecap="round" opacity={streak} />)}
-      {walkPos && routedChip > 0.001 && <Lt x={P ? walkPos[0] - 18 : walkPos[0]} y={P ? walkPos[1] + 7 : walkPos[1] - 18} anchor={P ? 'end' : 'middle'} s={fs} w={800} o={routedChip}>{V.routed[0] + (policyChk > 0.3 ? ' ✓' : '')}</Lt>}
-      {b === 1 && <Burst x={N.DA1[0] + hw - 2} y={N.DA1[1] - hh - 10} s={since(A, 'policy')} r={16} reduced={R} />}
-      <Check x={N.SRV[0] + (P ? 28 : 34)} y={N.SRV[1] - 20} s={0.7} o={atServer} />
-      {countIds.map((id, i) => <NumDisc key={id} x={N[id][0]} y={N[id][1]} n={V.count[i]} o={numO(i)} s={P ? 0.8 : 1} hi={id === 'C1' ? pulse(A, 'core3', 0.9) : 0} />)}
+      {P ? <g transform={PHONE_TIER}>{diagram}</g> : diagram}
+      {P && <PhoneBands />}
       {P
         ? <g opacity={fiveO}>
-          <Tag x={270} y={610} text={predK > 0.5 ? fiveP.p[1][0] : fiveP.p[0][0]} s={19} />
-          <Check x={270 + tw(fiveP.p[1][0], 19) / 2 + 34} y={608} s={0.65} o={A.p('predictable', 0.4, 0.4)} />
+          <Tag x={270} y={622} text={predK > 0.5 ? fiveP.p[1][0] : fiveP.p[0][0]} s={19} />
+          <Check x={270 + tw(fiveP.p[1][0], 19) / 2 + 34} y={620} s={0.65} o={A.p('predictable', 0.4, 0.4)} />
         </g>
         : <g opacity={fiveO}>
           <Tag x={lane.x} y={300} anchor="start" text={fiveP.d[0][0]} s={19} />
@@ -568,53 +610,22 @@ function TierWalkScene({ A, P, scene }) {
           <Txt x={lane.x} y={358} s={19} w={600} anchor="start">{typ(fiveP.d[1][0][2], predK * 2 - 1)}</Txt>
           <Check x={lane.x + 152} y={294} s={0.65} o={A.p('predictable', 0.4, 0.6)} />
         </g>}
-
-      {/* b4: the gateway hop + the spare path */}
-      {sendsP > 0.001 && <line x1={N.PC[0] + 10} y1={N.PC[1] - 20} x2={mix(N.PC[0] + 10, gwAt[0], sendsP)} y2={mix(N.PC[1] - 20, gwAt[1] + 14, sendsP)} stroke="var(--text-primary)" strokeWidth="2.2" strokeDasharray="6 5" />}
-      {gwChip > 0.001 && <Tag x={gwAt[0]} y={gwAt[1]} text={V.gateway[0]} s={19} o={gwChip * (1 - (b === 4 ? A.p('uplinks', 0.4) : 0))} />}
-      <PathHi pts={spareLegs} p={b === 4 ? A.p('path', 2.4, 0, x => x) : 0} o={spareHi > 0.001 ? clamp(spareHi + 0.4 * A.p('path', 0.4) * (1 - A.p('uplinks', 0.4))) : 0} w={6} />
-      {sparePkt && <Packet x={sparePkt[0]} y={sparePkt[1]} o={clamp((2.9 - spareK) * 4)} />}
-      <Check x={N.PC[0] + (P ? 26 : 34)} y={N.PC[1] - 22} s={0.65} o={pcChk} />
-      <Check x={N.SRV[0] + (P ? 28 : 34)} y={N.SRV[1] - 20} s={0.7} o={spareChk * (1 - A.p('uplinks', 0.4))} />
-      {b === 4 && ['AA1-DA1', 'AA1-DA2'].map(id => { const [a, c] = id.split('-'); const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'uplinks', m[0], m[1], 18) })}
-      {b === 4 && (() => { const m = lerpPt(N.AA1, N.DA2, 0.5); return <Burst x={m[0]} y={m[1]} s={since(A, 'habit')} r={20} reduced={R} /> })()}
-      {b === 4 && <Check x={lerpPt(N.AA1, N.DA2, 0.5)[0] + 6} y={lerpPt(N.AA1, N.DA2, 0.5)[1]} s={0.6} o={span(A, 'habit', 'spare', 0.3, 0.6)} />}
-
-      {/* b5: pairs */}
-      {b === 5 && [['DA1', 'DA2'], ['DC1', 'DC2'], ['C1', 'C2']].map(([a, c], i) => { const m = lerpPt(N[a], N[c], 0.5); return ringAt(A, 'pairs', m[0], m[1], P ? 44 : 60, i * 0.25) })}
       {P
         ? <g opacity={noSingleO}>{V.noSingle[0].map((l, i) => <Txt key={i} x={notesAt[i][0]} y={notesAt[i][1]} s={19} w={700}>{typ(l, A.p('single', 0.8) * 2 - i)}</Txt>)}</g>
         : <g opacity={noSingleO}>{V.noSingle[0].map((l, i) => <Txt key={i} x={lane.x} y={lane.dist[i]} s={19} w={600} anchor="start">{typ(l, A.p('single', 0.8) * 2 - i)}</Txt>)}</g>}
-
-      {/* b6: SPOF tag + the second server cable */}
-      {b === 6 && ringAt(A, 'exception', N.AA1[0], N.AA1[1], 40, 0, WARN)}
-      <Tag x={P ? 270 : lane.x} y={P ? 604 : lane.access[0]} anchor={P ? 'middle' : 'start'} lines={V.accessSpof[0]} tone="warn" s={19} o={spofO} />
-      <Check x={N.AC2[0] + (P ? 10 : 18)} y={N.SRV[1] + 4} s={0.6} o={twoChk} />
-
-      {/* b7: own-building packets, campus crossers, the check stopwatch */}
-      {ownPkts.map((p, i) => <Packet key={`o${i}`} x={p[0]} y={p[1]} o={ownO} s={0.75} />)}
-      {crossPkts.map((p, i) => <Packet key={`c${i}`} x={p[0]} y={p[1]} o={crossO} s={0.75} />)}
-      {workO > 0.001 && (
-        <g opacity={workO} data-obj="check">
-          <Packet x={N.DA1[0] - hw - (P ? 18 : 10)} y={P ? N.DA1[1] : N.DA1[1] - hh - 16} s={0.8} />
-          <StoryGlyph kind="stopwatch" x={N.DA1[0] - hw - (P ? 18 : 10)} y={P ? N.DA1[1] + 34 : N.DA1[1] - hh - 44} s={0.75} />
-          <Txt x={N.DA1[0] - hw - (P ? 36 : 30)} y={P ? N.DA1[1] + 41 : N.DA1[1] - hh - 37} s={fs} w={800} anchor="end">{V.check[0]}</Txt>
-        </g>
-      )}
-      <Tag x={P ? 270 : lane.x} y={P ? 610 : 92} anchor={P ? 'middle' : 'start'} text={V.slows[0]} tone="warn" s={19} o={costO} />
-      <Check x={N.C2[0] + hw + (P ? 22 : 30)} y={N.C2[1] + 2} s={0.65} o={carryChk} />
-
+      <Tag x={P ? 270 : lane.x} y={P ? 618 : lane.access[0]} anchor={P ? 'middle' : 'start'} lines={V.accessSpof[0]} tone="warn" s={19} o={spofO} />
+      <Tag x={P ? 270 : lane.x} y={P ? 622 : 92} anchor={P ? 'middle' : 'start'} text={V.slows[0]} tone="warn" s={19} o={costO} />
       {/* b8: three payoffs */}
       {payO > 0.001 && (
         <g opacity={payO} data-obj="payoffs">
-          <Txt x={P ? 24 : 700} y={P ? 620 : 440} s={fs} w={800} anchor="start">{typ(V.payoffs[0], A.p('three', 0.6))}</Txt>
-          {payDots.map((k, i) => <circle key={i} cx={(P ? 24 : 700) + tw(V.payoffs[0], fs, 0.6) + 18 + i * 22} cy={(P ? 620 : 440) - 7} r="7" fill={k > 0.5 ? WARN : 'none'} stroke="var(--text-primary)" strokeWidth="2" />)}
+          <Txt x={P ? 24 : 700} y={P ? 632 : 440} s={fs} w={800} anchor="start">{typ(V.payoffs[0], A.p('three', 0.6))}</Txt>
+          {payDots.map((k, i) => <circle key={i} cx={(P ? 24 : 700) + tw(V.payoffs[0], fs, 0.6) + 18 + i * 22} cy={(P ? 632 : 440) - 7} r="7" fill={k > 0.5 ? WARN : 'none'} stroke="var(--text-primary)" strokeWidth="2" />)}
         </g>
       )}
-      {b === 8 && <Hull rect={[bA[0] - 10, bA[1] - 10, bA[2] + 10, bA[3] + 10]} o={containO * (1 - 0.3 * A.p('look', 0.5))} r={22} c="var(--text-primary)" glow={pulse(A, 'bldg', 1.1)} />}
-      {b === 8 && ringAt(A, 'floor', N.AA2[0], N.AA2[1], 40)}
-      {b === 8 && ['C1', 'C2'].map(id => ringAt(A, 'slow', N[id][0], N[id][1], 36))}
       <FourQs P={P} chip={3} o={chipO} hi={pulse(A, 'look', 1.0)} />
+      {/* phone: the ghost Building D sits in the bottom lane (outside the enlarged campus) */}
+      {P && ghostO > 0.001 && <g opacity={ghostO} data-obj="ghost block"><rect x="400" y="604" width="110" height="44" rx="12" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeDasharray="7 6" />{[428, 482].map(x => <Dev key={x} type="switch" x={x} y={626} s={0.42} ghost={1} />)}</g>}
+      {P && workO > 0.001 && <Txt x={24} y={212} s={fs} w={800} anchor="start" o={workO}>{V.check[0]}</Txt>}
     </g>
   )
 }
@@ -783,7 +794,20 @@ function CollapsedScene({ A, P, scene }) {
       {todayO > 0.001 && (
         <g opacity={todayO}>
           <Txt x={tdTag.today[0]} y={tdTag.today[1]} s={fs} w={800} anchor={tdTag.today[2]}>{typ(V.today.tag[0], A.p('today', 0.6))}</Txt>
-          <Tag x={tdTag.access[0]} y={tdTag.access[1]} text={V.today.access[0]} s={19} o={A.p('annex', 0.45)} glow={settle} />
+          {/* round 1 (SME): the "access switches" label brackets SW1 and AnnexSW (not ClinicFiber) */}
+          {(() => {
+            const a = snPoint(TD, 'SW1'), c = snPoint(TD, 'AnnexSW')
+            const by = P ? 226 : 236, tick = P ? 12 : 14
+            const ko = A.p('annex', 0.45)
+            if (ko <= 0.001) return null
+            const pw = A.p('annex', 0.6)
+            return (
+              <g opacity={ko} data-obj="access bracket">
+                <path d={`M ${a[0]} ${by + tick} L ${a[0]} ${by} L ${mix(a[0], c[0], pw)} ${by}${pw > 0.99 ? ` L ${c[0]} ${by + tick}` : ''}`} fill="none" stroke="var(--text-primary)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+                <Tag x={(a[0] + c[0]) / 2} y={by + 6} text={V.today.access[0]} s={19} glow={settle} />
+              </g>
+            )
+          })()}
           <Tag x={tdTag.routing[0]} y={tdTag.routing[1]} anchor={tdTag.routing[2]} text={V.today.routing[0]} s={19} o={A.p('routing', 0.45)} glow={settle} />
         </g>
       )}

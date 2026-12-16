@@ -857,7 +857,7 @@ function StarSpof({ A, P, scene }) {
   QSEQ.forEach(([, cue], i) => { if ((b === 1 || b === 2) && A.on(cue)) curQ = i })
   const qChips = QSEQ.map(([n, cue, short], i) => {
     const o = (b === 1 || b === 2 ? A.p(cue, 0.3) : b === 3 ? 1 : 0) * qsOut
-    const xy = P ? [[150, 82], [390, 82], [150, 116], [390, 116]][i] : [920, 48 + i * 42]
+    const xy = P ? [[150, 80], [390, 80], [150, 112], [390, 112]][i] : [920, 48 + i * 42]
     return { n, o, text: P ? short : FOUR_QS[n], x: xy[0], y: xy[1], lit: i === curQ ? 1 : 0, hi: pulse(A.since(cue), 0.7) }
   })
   const costA = v.costAnswer || { d: '1 port + 1 cable per device', p: '1 port + 1 cable each' }
