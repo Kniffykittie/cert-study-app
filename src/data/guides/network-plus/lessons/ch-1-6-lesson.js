@@ -47,7 +47,7 @@ export const CHAPTER_1_6_MAP = {
     {
       title: 'Shapes, designs, and flows',
       // replaced with the recorded length after recording (the part-map shows it on the map scene's «class→mins» cue)
-      minutes: 31,
+      minutes: 32,
       items: ['Physical vs logical, and CDP', 'Star and hub and spoke', 'Point to point', 'Full and partial mesh', 'Hybrid', 'Access, distribution, core', 'Collapsed core', 'Spine and leaf', 'North-south and east-west'],
     },
   ],
@@ -102,7 +102,7 @@ const LESSON_1_6 = {
   version: 2,
   title: 'The Shape of a Network',
   blurb: 'Physical and logical topologies, discovering a network with CDP and LLDP, star and hub and spoke, point to point, full and partial mesh, hybrid, the three-tier model, collapsed core, spine and leaf, and north-south and east-west traffic, as Dana works through her whiteboard.',
-  minutes: 31,
+  minutes: 32,
   readyCheck: [
     {
       q: 'A company wants a full mesh between seven sites. How many links does it need?',
