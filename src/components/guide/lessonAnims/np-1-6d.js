@@ -1,6 +1,6 @@
 'use client'
 // Chapter 1.6 video scenes, file d: fabric-math … final. Source of truth: docs/video-plans/network-plus-1-6.md (APPROVED v3).
-// Cue keys come from ch-1-6-lesson.js. Shared drawings: np-1-6.js (Fabric, FlowView, BrightMap, FourQs, Ladder, Lt, Dev,
+// Cue keys come from ch-1-6-lesson.js. Shared drawings: np-1-6.js (Fabric, FlowView, BrightMap, FourQs, Lt, Dev,
 // Hull, StoryGlyph, WB_DECK_16), np-1-5.js (Whiteboard, DockChip, wbGeo), np-1-4.js (LabStrip), np-1-3.js (Person,
 // BadgeReader), np-1-2.js (Glyph), KIT (LessonAnims.js).
 // - `fabric-grow` (scene fabric-math): Riverside's fabric, cables counted one by one (4 × 2 = 8), the rule line, growth
@@ -15,7 +15,7 @@ import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Person, BadgeReader } from '@/components/guide/lessonAnims/np-1-3'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Whiteboard, DockChip, wbGeo } from '@/components/guide/lessonAnims/np-1-5'
-import { Fabric, fabricGeo, FlowView, flowGeo, BrightMap, brightSlots, FourQs, Ladder, Lt, Dev, Hull, partialPts, WB_DECK_16 } from '@/components/guide/lessonAnims/np-1-6'
+import { Fabric, fabricGeo, FlowView, flowGeo, BrightMap, brightSlots, FourQs, Lt, Dev, Hull, partialPts, WB_DECK_16 } from '@/components/guide/lessonAnims/np-1-6'
 
 const { Txt, Check, XBadge, Burst, clamp, mix } = KIT
 
@@ -904,7 +904,7 @@ function ShapeFinal({ A, P, scene }) {
       return A.on(cue) ? typ(text, tp(A, cue, text)) : ''
     }).join(''))
     const done = b > cardB ? 1 : b === cardB && a.tick ? A.p(a.tick, 0.4, 0, backOut) : 0
-    const c = { hi: hiOn + loopHi(i) + doneAll, answer: lines, done: clamp(done) }
+    const c = { hi: hiOn + loopHi(i) + doneAll, answer: id === 'outage' ? [] : lines, done: clamp(done) }
     if (id === 'contractor') {
       const f = b < 1 ? 1 : b === 1 ? 1 - A.p('map', 0.35) : 0
       c.photo = f
@@ -918,7 +918,15 @@ function ShapeFinal({ A, P, scene }) {
     }
     return c
   })
-  const boardO = b < 7 ? 1 : 1 - A.p('traps', 0.5)
+  const boardO = b < 7 ? 1 : 1 - A.p('traps', 0.4)
+  // card 1 (Saturday): three answer lines, then «still»: line 1 becomes "SW1 still a SPOF" with an amber SPOF marker
+  const out1 = ans.outage || {}
+  const c1 = W.cards[0]
+  const c1Y = P ? [84, 106, 128] : [98, 122, 146]
+  const c1Lines = (out1.lines || []).map(line => line.map(([text, cue]) => (b > 0 ? text : A.on(cue) ? typ(text, tp(A, cue, text)) : '')).join(''))
+  const stillK = b === 0 ? A.p(out1.still?.[1] || 'still', 0.4) : b > 0 ? 1 : 0
+  const stillText = out1.still?.[0] || 'SW1 still a SPOF'
+  const stillP = b === 0 ? tp(A, out1.still?.[1] || 'still', stillText, 0.15) : 1
   // the hairpin glyph with a neutral ✕ beside card 3's sub (b2 «hairpin»)
   const hpO = b === 2 ? A.p('hairpin', 0.4) : b > 2 ? 1 : 0
   const [c3x, c3y] = W.cards[2]
@@ -945,10 +953,12 @@ function ShapeFinal({ A, P, scene }) {
   // ---- the Ladder
   const lad = v.ladder || {}
   const lrows = (lad.rows || []).map((r, i) => {
-    const beat = i < 5 ? 5 : 6
+    const nB5 = (lad.rows || []).findIndex(x => x.cue === 'campus')
+    const beatOf = k => (k < (nB5 < 0 ? 5 : nB5) ? 5 : 6)
+    const beat = beatOf(i)
     const on = b > beat ? 1 : b === beat ? A.p(r.cue, 0.35) : 0
     const nxt = lad.rows[i + 1]
-    const lit = b === beat && A.on(r.cue) && !(nxt && (i + 1 < 5 ? 5 : 6) === beat && A.on(nxt.cue)) ? A.p(r.cue, 0.3) : 0
+    const lit = b === beat && A.on(r.cue) && !(nxt && beatOf(i + 1) === beat && A.on(nxt.cue)) ? A.p(r.cue, 0.3) : 0
     return { o: on, p: b === beat ? tp(A, r.cue, r.text) : 1, lit: lit * (b === 7 ? 0 : 1) }
   })
   const headO = b === 5 ? A.p('breath', 0.4, P ? 1.8 : 0.4) : b > 5 ? 1 : 0
@@ -957,8 +967,8 @@ function ShapeFinal({ A, P, scene }) {
   const G = finalGeo(P)
   const T1 = G.trap1, T2 = G.trap2
   const tr = v.traps || {}
-  const t1O = b === 7 ? A.p('leaves', 0.5) : 0
-  const t1Link = b === 7 ? A.p('leaves', 0.6, 0.3) * (1 - A.p('spines', 0.5)) : 0
+  const t1O = b === 7 ? A.p('traps', 0.4) : 0
+  const t1Link = b === 7 ? A.p('leaves', 0.6, 0.1) * (1 - A.p('spines', 0.5)) : 0
   const t1Bad = b === 7 ? A.p('break', 0.35, 0, backOut) * (1 - A.p('spines', 0.5)) : 0
   const s3 = b === 7 ? A.p('spines', 0.8, 0.2, easeInOut) : 0
   const fixO = b === 7 ? A.p('spines', 0.4, 0.8) : 0
@@ -985,9 +995,25 @@ function ShapeFinal({ A, P, scene }) {
           <XBadge x={hpAt[0] + (P ? 30 : 34)} y={hpAt[1]} s={P ? 0.5 : 0.55} tone="neutral" />
         </g>
       )}
+      {boardO > 0.001 && (
+        <g opacity={boardO} data-obj="card 1 answers">
+          {c1Lines.map((l, i) => {
+            const o = i === 0 ? 1 - stillK : 1
+            return o > 0.001 && l && <Txt key={i} x={c1[0] + W.tx} y={c1[1] + c1Y[i]} s={19} w={700} anchor="start" o={o}>{l}</Txt>
+          })}
+          {stillK > 0.001 && <Txt x={c1[0] + W.tx} y={c1[1] + c1Y[0]} s={19} w={700} anchor="start" o={stillK}>{typ(stillText, stillP)}</Txt>}
+          {stillK > 0.001 && (
+            <g opacity={clamp(A.p(out1.still?.[1] || 'still', 0.4, 0.6))} transform={`translate(${c1[0] + (P ? 218 : 236)} ${c1[1] + c1Y[0] - 7})`} data-obj="spof marker">
+              <path d="M 0 -10 L 10 8 L -10 8 Z" fill={WARN} stroke={WARN} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M 0 -4 L 0 2" stroke="var(--background)" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="0" cy="5.2" r="1.5" fill="var(--background)" />
+            </g>
+          )}
+        </g>
+      )}
       {boardO > 0.001 && tickBurst}
       {qsO > 0.001 && <FourQs P={P} rows={rows} fold={fold} foldP={1} o={b === 5 ? foldO : 1} />}
-      <Ladder P={P} heading={{ text: lad.heading?.[0], o: headO, p: headP }} rows={lrows} />
+      <Ladder11 P={P} heading={{ text: lad.heading?.[0], o: headO, p: headP }} rows={lrows} defs={lad.rows || []} />
       {t1O > 0.001 && (
         <g opacity={t1O} data-obj="trap leaf link">
           {T1.leaves.map((lf, i) => T1.spines.map((spn, j) => <g key={`${i}${j}`}>{line(lf, spn, 1)}</g>))}
@@ -1024,6 +1050,39 @@ function ShapeFinal({ A, P, scene }) {
     </g>
   )
 }
+// "The chapter in one breath" with the partial-mesh row (11 rows; np-1-6 Ladder has a fixed 10-row list). Desktop: right
+// panel x 628–920, rows 172 + 31 n (last 482). Phone: under the board, two columns (6 + 5), rows 452 + 34 n (last 622).
+function partialGlyph(c) {
+  const pts = [[-13, -12], [13, -12], [13, 12], [-13, 12]]
+  const ln = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]
+  return <g>{ln.map(([a, bb], i) => <line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[bb][0]} y2={pts[bb][1]} stroke={c} strokeWidth="2" />)}{pts.map(([x, y], i) => <circle key={`n${i}`} cx={x} cy={y} r="4.2" fill={c} />)}</g>
+}
+function Ladder11({ P, heading, rows = [], defs = [] }) {
+  const n = defs.length
+  const col1 = Math.ceil(n / 2)
+  const pos = k => (P ? [k < col1 ? 40 : 290, 452 + 34 * (k < col1 ? k : k - col1)] : [628, 172 + 31 * k])
+  const hd = P ? [34, 418, 21] : [628, 140, 20]
+  return (
+    <g data-obj="ladder">
+      {heading && dflt0(heading.o) > 0.001 && <Txt x={hd[0]} y={hd[1]} s={hd[2]} w={800} anchor="start" o={heading.o}>{typ(heading.text ?? 'The chapter in one breath', dflt0(heading.p, 1))}</Txt>}
+      {defs.map((d, k) => {
+        const r = rows[k] || {}
+        const ro = r.o || 0
+        if (ro <= 0.001) return null
+        const [x, y] = pos(k)
+        return (
+          <g key={k} opacity={ro}>
+            {(r.lit || 0) > 0.001 && <rect x={x - 6} y={y - 21} width={P ? 236 : 290} height="28" rx="8" fill={WARN} opacity={0.3 * r.lit} />}
+            <g transform={`translate(${x + (P ? 14 : 16)} ${y - 7}) scale(0.75)`}>{d.glyph === 'partial' ? partialGlyph('var(--text-primary)') : <Glyph kind={d.glyph} c="var(--text-primary)" />}</g>
+            <Txt x={x + (P ? 38 : 40)} y={y} s={P ? 19 : 20} w={800} anchor="start">{typ(d.text, dflt0(r.p, 1))}</Txt>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+const dflt0 = (v, d = 1) => (v == null ? d : v)
+
 // an amber ✕ (a trap: a choice that is simply wrong)
 function AmberX({ x, y, o = 1, s = 1 }) {
   if (o <= 0.001) return null

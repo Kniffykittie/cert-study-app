@@ -1558,7 +1558,10 @@ const LESSON_1_6 = {
         // on `tick`; `fade` = what fades as the card highlights (card 2's photo + tag, card 3's second sub line, card 4's
         // film + rack glyphs)
         answers: {
-          outage: { at: 'outage', lines: [[['star: SW1 = SPOF', 'star']], [['→ spare + UPS', 'spare']]], tick: 'ups' },
+          // round 1 (SME): the SPOF is NOT solved. Line 1 becomes "SW1 still a SPOF" (amber marker) on «still»; the
+          // spare + UPS only shrink the impact; the ✓ (the outage job done) lands on «still». Three lines (the
+          // component draws card 1's answer itself)
+          outage: { at: 'outage', lines: [[['star: SW1 = SPOF', 'star']], [['→ spare + UPS', 'spare']], [['shrink the impact', 'ups']]], still: ['SW1 still a SPOF', 'still'], tick: 'still' },
           contractor: { at: 'map', fade: 'map', lines: [[['stars', 'stars'], [', links', 'pointtopoint'], [', a hub', 'hub']], [['hybrid, SPOFs found', 'hybrid']]], tick: 'marked' },
           merger: { at: 'merger', fade: 'merger', lines: [[['full mesh: 3 links', 'three']], [['survives HQ down', 'survive']]], tick: 'survive', hairpin: 'hairpin' },
           riverside: { at: 'riverside', fade: 'riverside', lines: [[['equal paths, ECMP', 'path']], [['built for east-west', 'eastwest']]], tick: 'done' },
@@ -1577,6 +1580,7 @@ const LESSON_1_6 = {
             { glyph: 'hub-spoke', text: 'hub and spoke', cue: 'branches' },
             { glyph: 'p2p', text: 'point to point', cue: 'ends' },
             { glyph: 'mesh', text: 'full mesh', cue: 'pair' },
+            { glyph: 'partial', text: 'partial mesh', cue: 'partial' },
             { glyph: 'hybrid', text: 'hybrid', cue: 'mix' },
             { glyph: 'tiers', text: 'three-tier', cue: 'campus' },
             { glyph: 'collapsed', text: 'collapsed core', cue: 'building' },
