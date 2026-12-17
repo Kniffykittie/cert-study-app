@@ -18,7 +18,7 @@
 import { KIT, registerAnims, backOut } from '@/components/guide/LessonAnims'
 import { Tube } from '@/components/guide/lessonAnims/np-1-3'
 import {
-  TierStack, tierGeo, Fabric, fabricGeo, LoopTri, loopGeo, loopPoint, LeafLoop, leafLoopGeo, ShapeNet, shapeLayouts, snPoint,
+  TierStack, tierGeo, Fabric, L3Badge, fabricGeo, LoopTri, loopGeo, loopPoint, LeafLoop, leafLoopGeo, ShapeNet, shapeLayouts, snPoint,
   FourQs, StoryGlyph, Dev, Link, Hull, Lt, halfOf, pointAlong, partialPts, lerpPt,
 } from '@/components/guide/lessonAnims/np-1-6'
 
@@ -797,7 +797,7 @@ function CollapsedScene({ A, P, scene }) {
           {/* round 1 (SME): the "access switches" label brackets SW1 and AnnexSW (not ClinicFiber) */}
           {(() => {
             const a = snPoint(TD, 'SW1'), c = snPoint(TD, 'AnnexSW')
-            const by = P ? 226 : 236, tick = P ? 12 : 14
+            const by = P ? 210 : 236, tick = P ? 10 : 14
             const ko = A.p('annex', 0.45)
             if (ko <= 0.001) return null
             const pw = A.p('annex', 0.6)
@@ -847,7 +847,7 @@ function FabricScene({ A, P, scene }) {
   const usersP = b === 0 ? A.p('users', 1.0) : 1
   const usersO = (b === 0 ? A.p('users', 0.3) : 1) * tagsOff
   const usersX = P ? 150 : 166
-  const usersPts = [[usersX, P ? 70 : 64], [usersX, srvPos.s1[1]], [srvPos.s1[0] - (P ? 22 : 30), srvPos.s1[1]]]
+  const usersPts = [[usersX, P ? 66 : 62], [usersX, srvPos.s1[1]], [srvPos.s1[0] - (P ? 22 : 30), srvPos.s1[1]]]
   const talkO = (b === 0 ? A.p('talking', 0.45) : 1) * tagsOff
   const roleO = (b === 0 ? A.p('web', 0.4) : 1) * tagsOff
   const callS = b === 0 ? since(A, 'web') : -1
@@ -959,7 +959,8 @@ function FabricScene({ A, P, scene }) {
   }
 
   // positions for tags
-  const spTop = F.spines.map(([x]) => [x - (P ? 26 : 30), P ? 104 : 88])
+  const spTop = F.spines.map(([x]) => [x, P ? 98 : 84])
+  const tieMid = (F.spines[0][0] + F.spines[1][0]) / 2
   const pill3 = P ? [[270, 470]] : [[F.spines[0][0], 70], [F.spines[1][0], 70]]
   const numAt = (kind, i) => (kind === 'l' ? F.leaves[i] : F.spines[i])
 
@@ -984,7 +985,8 @@ function FabricScene({ A, P, scene }) {
             <g opacity={usersO} data-obj="users">
               <path d={dOf(partialPts(usersPts, usersP))} fill="none" stroke="var(--text-primary)" strokeWidth="3" strokeLinejoin="round" />
               {usersP > 0.97 && <path d={`M ${usersPts[2][0]} ${usersPts[2][1]} l -12 -7 l 0 14 Z`} fill="var(--text-primary)" />}
-              <Txt x={P ? 24 : 156} y={P ? 300 : 292} s={19} w={800} anchor={P ? 'start' : 'end'}>{V.users[0]}</Txt>
+              {/* round 1: the label sits on top of the arrow (in the band column it read as a fourth layer) */}
+              <Txt x={usersX} y={P ? 52 : 50} s={19} w={800}>{V.users[0]}</Txt>
             </g>
           )}
           {/* servers talking */}
@@ -1029,10 +1031,27 @@ function FabricScene({ A, P, scene }) {
 
       {/* b2+: the fabric */}
       <Fabric P={P} t={t} reduced={R} o={fabO} spines={2} leaves={4} leafO={leafO} spineO={spineO} rackHi={racksHi} leafShift={leafShift}
-        bands={bandsO2} bandsP={bandsP} cableP={cableP} cables={cables} serverHi={serverHi}
+        bands={P ? 0 : bandsO2} bandsP={bandsP} cableP={cableP} cables={cables} serverHi={serverHi}
         stop={[{ kind: 'leaf', a: 0, b: 1, o: stopLeaf }, { kind: 'spine', a: 0, b: 1, o: stopSpine }]}
         paths={paths} flows={flows} spineHi={spineHi}
-        outline={outlineO} outlineGlow={outlineGlow} badge={badgeO} />
+        outline={outlineO} outlineGlow={outlineGlow} badge={0} />
+      {/* phone: the band labels carry a halo (the fabric hull's left edge passes through "Leaf (ToR)") */}
+      {P && fabO * bandsO2 > 0.001 && <g opacity={fabO * bandsO2}>
+        <Lt x={F.bands.spine[0]} y={F.bands.spine[1]} s={19} w={800} anchor="start">{typ('Spine', bandsP)}</Lt>
+        <Lt x={F.bands.leaf[0]} y={F.bands.leaf[1]} s={19} w={800} anchor="start">{typ('Leaf (ToR)', bandsP)}</Lt>
+      </g>}
+      {/* round 1: the L3 badges sit on each switch's OUTER side (the travelling packet trains never cross them) */}
+      {fabO > 0.001 && badgeO > 0.001 && (() => {
+        const [shw] = halfOf('switch', F.sS), [lhw, lhh] = halfOf('switch', F.lS)
+        const bs = P ? 0.8 : 0.9
+        const k = 1 + 0.2 * pulse(A, 'multilayer', 0.8)
+        return (
+          <g opacity={fabO * badgeO} data-obj="L3 badges">
+            {F.spines.map(([x, y], i) => <L3Badge key={`s${i}`} x={i === 0 ? x - shw - (P ? 16 : 18) : x + shw + (P ? 16 : 18)} y={y} s={bs * k} />)}
+            {F.leaves.map(([x, y], i) => <L3Badge key={`l${i}`} x={i < 2 ? x - lhw - (P ? 2 : 4) : x + lhw + (P ? 2 : 4)} y={y - lhh - 4} s={bs * k} />)}
+          </g>
+        )
+      })()}
       {fabO > 0.001 && (
         <g opacity={fabO}>
           <Txt x={F.tor[0]} y={F.tor[1]} s={fs} w={800} o={torO}>{typ(V.tor[0], A.p('topofrack', 0.8))}</Txt>
@@ -1066,8 +1085,9 @@ function FabricScene({ A, P, scene }) {
           {P
             ? <Tag x={270} y={474} text={costText} s={19} o={costO} />
             : <Tag x={290} y={214} anchor="end" text={costText} s={19} o={costO} />}
-          {spTop.map(([x, y], i) => <Tag key={i} x={x} y={y} text={V.sameCost[0]} s={19} o={eqO * (i === 0 ? 1 - deadK : 1)} glow={b === 7 ? pulse(A, 'tie', 1.0) : 0} />)}
-          <Txt x={(spTop[0][0] + spTop[1][0]) / 2} y={spTop[0][1] + 7} s={19} w={800} o={tieO * (1 - deadK)}>{V.tie[0]}</Txt>
+          {/* round 1: on "tie" the two "= cost" pills slide together into one "= cost (tie)" pill */}
+          {spTop.map(([x, y], i) => <Tag key={i} x={mix(x, tieMid, tieO)} y={y} text={V.sameCost[0]} s={19} o={eqO * (1 - tieO)} />)}
+          <Tag x={tieMid} y={spTop[0][1]} text={`${V.sameCost[0]} (${V.tie[0]})`} s={19} o={tieO * (1 - deadK)} glow={b === 7 ? pulse(A, 'tie', 1.0, 0.3) : 0} />
           {/* b7: ECMP */}
           {P
             ? <>
@@ -1076,9 +1096,9 @@ function FabricScene({ A, P, scene }) {
             </>
             : <Tag x={920} y={48} anchor="end" text={ecmpLong > 0.001 ? V.ecmp[0][0] + typ(V.ecmp[1][0].slice(4), ecmpLong) : V.ecmp[0][0]} s={20} o={ecmpO} />}
           <Check x={P ? 500 : 880} y={P ? 250 : 300} s={0.7} o={b === 7 ? pop(A, 'idle', 0.4) : b >= 8 ? 1 - A.p('losing', 0.4) : 0} />
-          <Check x={F.spines[1][0] + (P ? 40 : 56)} y={F.spines[1][1] + 4} s={0.7} o={carriesChk} />
-          {/* the dead spine's ✕ sits top-LEFT (the L3 badge holds the top-right corner) */}
-          <XBadge x={F.spines[0][0] - halfOf('switch', F.sS)[0] + 2} y={F.spines[0][1] - halfOf('switch', F.sS)[1] - 2} s={0.8} o={deadK} />
+          <Check x={F.spines[1][0]} y={F.spines[1][1] - (P ? 32 : 38)} s={0.7} o={carriesChk} />
+          {/* the dead spine's ✕ (drawn here: Fabric's own sits where its L3 badge was) */}
+          <XBadge x={F.spines[0][0] + halfOf('switch', F.sS)[0] - 2} y={F.spines[0][1] - halfOf('switch', F.sS)[1] - 2} s={0.8} o={deadK} />
         </g>
       )}
     </g>
@@ -1103,12 +1123,18 @@ function LoopStormScene({ A, P, scene }) {
   const swTitleP = b === 0 ? A.p('switching', 0.8) : 1
   let ttl = null
   if (b === 0 && A.on('ttl')) {
+    // round 1: 64 → 63 → 62 as the chip reaches each router while "lowers" is spoken (one lap = the time until "loop"),
+    // then a fast count to 1 round three more laps, ending mid-way along the top link, and "TTL 0 · dropped" on "dies"
     const sL = since(A, 'lowers'), sP = since(A, 'loop'), sD = since(A, 'dies')
+    const lap = Math.max(0.6, (A.since('lowers') - A.since('loop')) || 2.7)
     let u = 0, val = 64
-    if (sD >= 0) { u = 0; val = 0 } else if (sP >= 0) { const q = clamp(sP / 1.05); u = q; val = Math.max(1, 3 - Math.floor(q * 3)) } else if (sL >= 0) { const q = clamp(sL / 2.7); u = q; val = 64 - Math.min(2, Math.floor(q * 3)) }
-    const o = A.p('ttl', 0.4) * (sD >= 0 ? 1 - clamp((sD - 0.25) / 0.4) : 1)
-    ttl = { u, val, o, s: 1 + 0.2 * pulse(A, 'counter', 0.8) }
+    if (sD >= 0 || R && A.on('dies')) { u = 3 + 1 / 6; val = 0 } else if (sP >= 0) { const q = clamp(sP / 1.0); u = 1 + q * (2 + 1 / 6); val = Math.max(1, Math.round(61 - 60 * q)) } else if (sL >= 0) { const q = clamp(sL / lap); u = q; val = 64 - Math.min(3, Math.floor(q * 3 + 1e-6)) }
+    ttl = { u, val, o: A.p('ttl', 0.4), s: 1 + 0.2 * pulse(A, 'counter', 0.8), dead: sD >= 0 }
   }
+  // b0 (round 1): the check-in card before the triangles wake up
+  const ciO = b === 0 ? A.p('deepest', 0.5) * (1 - A.p('route', 0.5)) : 0
+  const ciN = b === 0 ? A.p('normal', 0.5) : 0
+  const ciE = b === 0 ? A.p('normal', 0.5, 1.6) : 0
   const droppedO = b === 0 ? A.p('dies', 0.4) : b === 1 ? 1 - A.p('frames', 0.4) : 0
 
   // ---------- b1: the broadcast storm ----------
@@ -1155,9 +1181,10 @@ function LoopStormScene({ A, P, scene }) {
   // ---------- b2: Spanning Tree ----------
   const stpO = b === 2 ? A.p('stp', 0.4) : b === 3 ? 1 - A.p('leaves', 0.4) : 0
   const stpP = b === 2 ? A.p('stp', 1.2) : 1
-  const notCable = b === 2 && A.on('ch22') ? V.notCable[1][0] : V.notCable[0][0]
-  const stp2O = b === 2 ? A.p('shielded', 0.4) : b === 3 ? 1 - A.p('leaves', 0.4) : 0
-  const stp2P = b === 2 ? (A.on('ch22') ? 1 : A.p('shielded', 0.8)) : 1
+  // round 1: the STP aside left the narration, so the "not the cable STP · chapter 2.2" line types on "chapter"
+  const notCable = V.notCable[0]
+  const stp2O = b === 2 ? A.p('ch22', 0.4) : b === 3 ? 1 - A.p('leaves', 0.4) : 0
+  const stp2P = b === 2 ? A.p('ch22', 1.0) : 1
   const blocked = b === 2 ? A.p('block', 0.45) : b >= 3 ? 1 : 0
   const remChk = b === 2 ? pop(A, 'remains', 0.4, 0.3) : b === 3 ? 1 - A.p('leaves', 0.4) : 0
   const swLinks = {
@@ -1165,60 +1192,64 @@ function LoopStormScene({ A, P, scene }) {
     bc: { red: red * (1 - blocked), hi: Math.max(swHi, pulse(A, 'cabled', 1.2)), blocked },
     ca: { red: red, hi: swHi },
   }
-  const stp2Pulse = pulse(A, 'relation', 0.9)
   const triC = [(LG.sw.pts[0][0] + LG.sw.pts[1][0] + LG.sw.pts[2][0]) / 3, (LG.sw.pts[0][1] + LG.sw.pts[1][1] + LG.sw.pts[2][1]) / 3]
 
-  // ---------- b3–b5: two leaves, four spines ----------
+  // ---------- b3–b6: two leaves, four spines ----------
   const leafO = b === 3 ? A.p('leaves', 0.6) : 1
   const fourP = b === 3 ? A.p('four', 1.2) : 1
   const spineIn = b === 3 ? A.p('spines', 0.6) : 1
+  const rowsO = b === 3 ? A.p('#3', 0.4) : 1
+  // b4 (round 1, SME): 6 switches and 8 links; the spanning tree (root = Spine 1) keeps 5 links and blocks 3: Leaf 2's
+  // links to Spines 2–4 (✕ at the spine end); Leaf 1's links to Spines 2–4 stay up but idle (thin and dim)
+  const blk = b === 4 ? A.p('blocks', 0.4) : b === 5 ? 1 - A.p('routeall', 0.3) : 0
+  const idle = b === 4 ? A.p('blocks', 0.5) : b === 5 ? 1 - A.p('routeall', 0.4) : 0
+  // b5: on "route" the links go neutral (no ✕, no ✓ yet); on "four" every link gets its ✓ with the "4 of 4" badge
+  const okAll = b === 5 ? A.p('four5', 0.4) : b === 6 ? 1 - A.p('servers', 0.4) : 0
+  const flowAll = b === 5 ? A.p('four5', 0.5) : b === 6 ? 1 : 0
   const uplinks = {}
-  const blk = b === 4 ? A.p('blocks', 0.4) : b === 5 ? 1 : 0
-  // the ✕ clears first, then the ✓ pops in its place (never both on one badge)
-  const ok = b === 5 ? A.p('routeall', 0.3, 0.2) : 0
   for (let l = 0; l < 2; l++) for (let s = 0; s < 4; s++) {
     const loopFree = b === 5 ? pulse(A, 'loopfree', 0.7, (l * 4 + s) * 0.12) : 0
+    const rootLink = s === 0
     uplinks[`${l}-${s}`] = {
-      hi: s === 0 && b === 4 ? 0.8 * A.p('one', 0.4) * (1 - A.p('quarter', 0.6, 1.2)) + pulse(A, 'four4', 1.0) : b === 4 ? pulse(A, 'four4', 1.0) : loopFree,
-      blocked: s === 0 ? 0 : blk * (b === 5 ? 1 - A.p('routeall', 0.2) : 1),
-      ok: s === 0 ? 0 : ok,
-      flow: b === 5 ? A.p('four5', 0.5) : 0,
+      o: !rootLink && l === 0 ? 1 - 0.6 * idle : 1,
+      hi: b === 4 ? (rootLink ? 0.8 * A.p('one', 0.4) * (1 - A.p('blocks', 0.6, 0.6)) : 0) + pulse(A, 'four4', 1.0) : loopFree,
+      blocked: !rootLink && l === 1 ? blk : 0,
+      ok: okAll,
+      flow: flowAll,
       dir: l === 0 ? -1 : 1,
     }
   }
   const sp = LL.spines, lf = LL.leaves
-  const [, shh] = halfOf('switch', LL.s)
-  const tagStp3 = b === 3 ? A.p('stp3', 0.45) : b === 4 ? 1 : b === 5 ? 1 : 0
-  const stp3Text = b === 5 ? null : V.l2Tag[0]
-  const routedK = b === 5 ? A.p('routeall', 0.5) : 0
-  const routedTagO = b === 5 ? routedK * (1 - A.p('servers', 0.4)) : 0
+  const tagStp3 = b === 3 ? A.p('stp3', 0.45) : b === 4 ? 1 : b === 5 ? 1 - A.p('routeall', 0.4) : 0
+  const routedTagO = b === 5 ? A.p('routeall', 0.5) : b === 6 ? 1 - A.p('later', 0.4) : 0
   const traceRoute = [lf[0], sp[0], lf[1], sp[1], lf[0]]
   const traceP = b === 3 ? A.p('trace', 3.3, 0, x => x) : 0
   const traceO = b === 3 ? (A.on('trace') ? 1 - 0.6 * A.p('times', 0.5, 0.8) : 0) : b === 4 ? 1 - A.p('one', 0.4) : 0
   const loopGlow = b === 3 ? pulse(A, 'loop3', 1.0) : 0
   const extraLoops = [[lf[0], sp[2], lf[1], sp[3], lf[0]], [lf[0], sp[1], lf[1], sp[3], lf[0]]]
   const timesK = b === 3 ? [pulse(A, 'times', 1.0), pulse(A, 'times', 1.0, 0.35)] : [0, 0]
-  // b4: the traced loop breaks at a blocked uplink
-  const badge11 = (() => { const len = Math.hypot(lf[1][0] - sp[1][0], lf[1][1] - sp[1][1]); return lerpPt(sp[1], lf[1], (shh + (P ? 34 : 40)) / len) })()
-  const stopK = b === 4 ? pulse(A, 'stop', 1.2) : 0
-  const pillText = b === 3 ? V.guessPill[0][0] : b === 4 ? (A.on('quarter') ? V.guessPill[1][0] : V.guessPill[0][0]) : b === 5 ? (A.on('four5') ? V.guessPill[2][0] : V.guessPill[1][0]) : ''
-  const pillTone = (b === 4 && A.on('quarter')) || (b === 5 && !A.on('four5')) ? 'warn' : undefined
-  const pillO = b === 3 ? A.p('how', 0.45) : b >= 4 ? 1 : 0
-  const pillChk = b === 5 ? pop(A, 'four5', 0.4) : 0
-  const blockedTagO = b === 4 ? A.p('blocks', 0.45) : b === 5 ? 1 - A.p('routeall', 0.4) : 0
+  // b4: the one path in use (leaf → Spine 1 → leaf) glows on "cross"
+  const usedP = b === 4 ? A.p('stop', 0.9, 0, x => x) : 0
+  const usedO = b === 4 ? 1 : b === 5 ? 1 - A.p('routeall', 0.4) : 0
+  const pillText = b === 3 ? V.guessPill[0][0] : b === 4 ? (A.on('quarter') ? V.guessPill[1][0] : V.guessPill[0][0]) : V.guessPill[2][0]
+  const pillTone = b === 4 && A.on('quarter') ? 'warn' : undefined
+  const pillO = b === 3 ? A.p('how', 0.45) : b === 4 ? 1 : b === 5 ? (A.on('four5') ? A.p('four5', 0.4) : 1 - A.p('routeall', 0.4)) : b === 6 ? (P ? 1 - A.p('later', 0.4) : 1) : 0
+  const pillChk = b === 5 ? pop(A, 'four5', 0.4) : b === 6 ? (P ? 1 - A.p('later', 0.4) : 1) : 0
+  const blockedTagO = b === 4 ? A.p('eightlinks', 0.45) : b === 5 ? 1 - A.p('routeall', 0.4) : 0
   // b5: route instead
   const floodS = b === 5 ? since(A, 'flood') : -1
   const floodO = b === 5 ? A.p('flood', 0.3) * (1 - A.p('loopfree', 0.5, 0.6)) : 0
-  const floodAt = P ? [lf[0][0], mix(lf[0][1] + 70, lf[0][1] + 42, clamp(floodS / 0.6))] : [mix(lf[0][0] - 170, lf[0][0] - 112, clamp(floodS / 0.6)), lf[0][1]]
+  const floodLeaf = P ? 1 : 0
+  const floodAt = [lf[floodLeaf][0], mix(lf[floodLeaf][1] + (P ? 72 : 80), lf[floodLeaf][1] + (P ? 42 : 46), clamp(floodS / 0.6))]
   const floodX = b === 5 ? A.p('flood', 0.3, 0.6) : 0
-  const ttlRideO = b === 5 ? A.p('ttl5', 0.4) : 0
+  const ttlRideO = b === 5 ? A.p('ttl5', 0.4) : b === 6 ? 1 - A.p('later', 0.4) : 0
   const ttlRide = (() => {
     if (ttlRideO <= 0.001) return []
     // ONE small TTL chip at a time rides each of the eight uplinks in turn (leaf 1's four, then leaf 2's), up and back
     // down, staying on the lower part of the link (0.16–0.58 of the way up): it never meets another chip, a ✓ / ✕ badge
     // (those sit near the spines) or the leaf icon
     if (R) return [{ at: lerpPt(lf[0], sp[1], 0.4), o: ttlRideO }]
-    const s5 = Math.max(0, since(A, 'ttl5'))
+    const s5 = b === 5 ? Math.max(0, since(A, 'ttl5')) : 6 + t
     const per = 1.2
     const j = Math.floor(s5 / per) % 8
     const q = (s5 % per) / per
@@ -1226,19 +1257,24 @@ function LoopStormScene({ A, P, scene }) {
     const l = j < 4 ? 0 : 1, sIdx = j % 4
     return [{ at: lerpPt(lf[l], sp[sIdx], 0.16 + 0.42 * qq), o: ttlRideO * clamp(Math.min(q, 1 - q) * 8) }]
   })()
-  const serversO = b === 5 ? A.p('servers', 0.5) : 0
-  const shareO = b === 5 ? A.p('share', 0.45) : 0
+  // b6 (new, round 1): VXLAN, one name for later. The tunnel is laid over ONE path, server → leaf → Spine 2 → leaf →
+  // server (translucent, under the switches), with a frame riding inside it
+  const laterO = b === 6 ? A.p('later', 0.45) : 0
+  const serversO = b === 6 ? A.p('servers', 0.5) : 0
+  const shareO = b === 6 ? A.p('share', 0.45) : 0
   const srv = LL.srv
-  const tubePts = P
-    ? [[srv[0][0] - 24, srv[0][1]], [56, srv[0][1]], [56, 204], [484, 204], [484, srv[1][1]], [srv[1][0] + 24, srv[1][1]]]
-    : [[srv[0][0] - 26, srv[0][1]], [150, srv[0][1]], [150, 124], [810, 124], [810, srv[1][1]], [srv[1][0] + 26, srv[1][1]]]
-  const tubeP = b === 5 ? A.p('tunnel', 1.3, 0, x => x) : 0
-  const vxText = b === 5 && A.on('eight') ? V.vxlan[1][0] : V.vxlan[0][0]
-  const vxO = b === 5 ? A.p('vxlan', 0.45) : 0
-  const vxP = b === 5 ? (A.on('eight') ? 1 : A.p('vxlan', 0.6)) : 0
-  const vxGlow = b === 5 ? pulse(A, 'name', 1.1) : 0
-  const tubeS = b === 5 ? since(A, 'fabric') : -1
-  const tubePkt = tubeS >= 0 ? pointAlong(tubePts, R ? 0.5 : clamp(tubeS / 2.0)) : null
+  const vxSpine = 1
+  const tubePts = [[srv[0][0], srv[0][1] - (P ? 14 : 16)], lf[0], sp[vxSpine], lf[1], [srv[1][0], srv[1][1] - (P ? 14 : 16)]]
+  const tubeP = b === 6 ? A.p('tunnel', 1.4, 0, x => x) : 0
+  const vxO = b === 6 ? A.p('vxlan', 0.45) : 0
+  const vxText = b === 6 && A.on('eight') ? V.vxlan[1][0] : V.vxlan[0][0]
+  const vxP = b === 6 ? A.p('vxlan', 0.6) : 0
+  const vxGlow = b === 6 ? pulse(A, 'name', 1.1) : 0
+  const vxAt = [sp[vxSpine][0], sp[vxSpine][1] - (P ? 34 : 40)]
+  const frameS = b === 6 ? since(A, 'fabric') : -1
+  const frameQ = frameS >= 0 ? (R ? 0.3 : (frameS / 2.6) % 1) : null
+  const frameAt = frameQ != null ? pointAlong(tubePts, frameQ) : null
+  const rowLbl = P ? { spine: [24, 247], leaf: [24, 534] } : { spine: [40, 177], leaf: [40, 407] }
 
   return (
     <g data-obj="loops scene">
@@ -1247,46 +1283,85 @@ function LoopStormScene({ A, P, scene }) {
         rt={{ o: rtO, titleO: b === 0 ? A.p('route', 0.3) : 1, titleP: rtTitleP }}
         sw={{ o: swO, titleO: b === 0 ? A.p('switching', 0.3) : 1, titleP: swTitleP, links: swLinks }}
         chips={chips} counter={counter && { ...counter, o: counter.o * triO }}
-        note={{ lines: P ? V.dropped.p : [V.dropped.d], o: droppedO }}
+        note={{ lines: [V.dropped.p[1]], o: droppedO }}
         stp={{ text: V.stpTag[0], o: stpO, p: stpP }} stp2={{ text: notCable, o: stp2O, p: stp2P }} />
-      {ttl && (() => { const [x, y] = loopPoint(P, 'rt', ttl.u, 1); return <Chip x={x} y={y} o={ttl.o * triO} s={ttl.s} parts={[{ t: `TTL ${ttl.val}`, w: 92, c: WARN }]} /> })()}
-      <Check x={P ? 270 : 862} y={P ? 538 : 424} s={0.7} o={droppedO * (b === 0 ? pop(A, 'dies', 0.4, 0.3) : 1) * triO} />
-      {!P && stp2Pulse > 0.001 && <rect x={LG.sw.stp2[0] - 120} y={LG.sw.stp2[1] - 24} width="240" height="34" rx="12" fill={WARN} opacity={0.25 * stp2Pulse} />}
-      {P && stp2Pulse > 0.001 && <rect x={LG.sw.stp2[0] - 120} y={LG.sw.stp2[1] - 24} width="240" height="34" rx="12" fill={WARN} opacity={0.25 * stp2Pulse} />}
+      {ttl && (() => {
+        const [x, y] = loopPoint(P, 'rt', ttl.u, 1)
+        const text = ttl.dead ? `TTL 0 · ${V.dropped.p[0].replace(':', '')}` : `TTL ${ttl.val}`
+        return <Chip x={x} y={y} o={ttl.o * triO} s={ttl.s} parts={[{ t: text, w: ttl.dead ? 176 : 92, c: WARN }]} />
+      })()}
+      <Check x={P ? 270 : 822} y={P ? 512 : 424} s={0.7} o={droppedO * (b === 0 ? pop(A, 'dies', 0.4, 0.3) : 1) * triO} />
       <Tag x={P ? 270 : LG.sw.stp2[0]} y={P ? 48 : LG.sw.stp2[1]} text={V.storm[0]} tone="fault" s={fs} o={stormO * triO} />
       <Check x={triC[0]} y={triC[1]} s={0.8} o={remChk * triO} />
+      {/* b0: the check-in card */}
+      {ciO > 0.001 && (() => {
+        const C = V.checkin
+        const [cx, cy, w, h] = P ? [270, 330, 470, 168] : [480, 262, 560, 150]
+        const x0 = cx - w / 2, y0 = cy - h / 2
+        const lines = P
+          ? [[C.normal, y0 + 84, ciN], [C.exam[0], y0 + 118, ciE], [C.exam[1], y0 + 146, ciE]]
+          : [[C.normal, y0 + 86, ciN], [`${C.exam[0]} ${C.exam[1]}`, y0 + 124, ciE]]
+        return (
+          <g opacity={ciO} data-obj="check-in card">
+            <rect x={x0} y={y0} width={w} height={h} rx="16" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
+            <StoryGlyph kind="stopwatch" x={x0 + 34} y={y0 + 38} s={0.9} />
+            <Txt x={x0 + 60} y={y0 + 46} s={P ? 21 : 22} w={800} anchor="start">{typ(C.title, A.p('deepest', 0.8))}</Txt>
+            {lines.map(([text, y, k], i) => <Txt key={i} x={x0 + 26} y={y} s={P ? 19 : 20} w={i ? 800 : 600} anchor="start" o={k}>{typ(text, k * 1.4)}</Txt>)}
+          </g>
+        )
+      })()}
 
-      {/* b3–b5: two leaves, four spines */}
+      {/* b3–b6: two leaves, four spines */}
       {leafStage > 0.001 && (
         <g data-obj="leaf loop stage">
+          {/* round 1: the rows are labelled from b3's first frame, as in spine-leaf */}
+          <Txt x={rowLbl.spine[0]} y={rowLbl.spine[1]} s={fs} w={800} anchor="start" o={rowsO}>Spine</Txt>
+          {P
+            ? ['Leaf', '(ToR)'].map((l, i) => <Txt key={l} x={rowLbl.leaf[0]} y={rowLbl.leaf[1] + i * 22} s={fs} w={800} anchor="start" o={rowsO}>{l}</Txt>)
+            : <Txt x={rowLbl.leaf[0]} y={rowLbl.leaf[1]} s={fs} w={800} anchor="start" o={rowsO}>Leaf (ToR)</Txt>}
+          {/* b6: the VXLAN tunnel, translucent, laid over one leaf → spine → leaf path (drawn under the switches) */}
+          {tubeP > 0.001 && (() => {
+            const d = dOf(partialPts(tubePts, tubeP))
+            const w = P ? 22 : 28
+            const st = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
+            return (
+              <g data-obj="vxlan tunnel">
+                {vxGlow > 0.001 && <path d={d} {...st} stroke={WARN} strokeWidth={w + 16} opacity={0.25 * vxGlow} />}
+                <path d={d} {...st} stroke="var(--text-primary)" strokeWidth={w + 4} strokeDasharray="10 8" opacity="0.55" />
+                <path d={d} {...st} stroke="var(--background)" strokeWidth={w} opacity="0.6" />
+                <path d={d} {...st} stroke={WARN} strokeWidth={w - 2} opacity="0.14" />
+              </g>
+            )
+          })()}
           {/* the uplinks reach for the spine slots before the spines draw */}
-          {b === 3 && spineIn < 1 && lf.flatMap((l, li) => sp.map((s, si) => <Link key={`u${li}${si}`} a={l} b={s} t={t} reduced={R} p={fourP} o={leafO * (1 - spineIn)} ra={shh + 2} rb={shh + 2} />))}
+          {b === 3 && spineIn < 1 && lf.flatMap((l, li) => sp.map((s2, si) => <Link key={`u${li}${si}`} a={l} b={s2} t={t} reduced={R} p={fourP} o={leafO * (1 - spineIn)} ra={halfOf('switch', LL.s)[1] + 2} rb={halfOf('switch', LL.s)[1] + 2} />))}
           {b === 3 && spineIn < 1 && sp.map(([x, y], i) => <Dev key={`g${i}`} type="switch" x={x} y={y} s={LL.s} ghost={1} o={A.p('four', 0.5) * (1 - spineIn)} />)}
           <LeafLoop P={P} t={t} reduced={R} o={1} leafO={leafO} spineO={spineIn} uplinks={uplinks} servers={serversO}
-            spineHi={b === 4 ? [0.8 * A.p('one', 0.4) * (1 - A.p('quarter', 0.6, 1.2))] : []} />
+            spineHi={b === 4 ? [0.8 * A.p('one', 0.4) * (1 - A.p('blocks', 0.6, 0.6))] : []} />
           {/* the traced loop (amber dashed, timed to the spoken path) */}
           <PathHi pts={traceRoute} p={traceP} o={traceO} dash w={6} glow={loopGlow} />
           {extraLoops.map((pts, i) => <PathHi key={i} pts={pts} p={1} o={0.6 * timesK[i]} dash w={5} />)}
-          {stopK > 0.001 && <PathHi pts={[lf[0], sp[0], lf[1], badge11]} p={1} o={stopK} dash w={6} />}
+          {/* b4: the one path every frame between the leaves has to cross */}
+          <PathHi pts={[lf[0], sp[0], lf[1]]} p={usedP} o={usedO * (usedP > 0 ? 1 : 0)} w={8} glow={b === 4 ? pulse(A, 'stop', 1.2, 0.8) : 0} />
           {/* tags */}
-          <Txt x={LL.tags[0][0]} y={LL.tags[0][1]} s={fs} w={800} o={tagStp3 * (1 - routedK)}>{stp3Text && typ(stp3Text, b === 3 ? A.p('stp3', 1.0) : 1)}</Txt>
+          <Txt x={LL.tags[0][0]} y={LL.tags[0][1]} s={fs} w={800} o={tagStp3}>{typ(V.l2Tag[0], b === 3 ? A.p('stp3', 1.0) : 1)}</Txt>
           <Txt x={LL.tags[0][0]} y={LL.tags[0][1]} s={fs} w={800} o={routedTagO}>{V.routedTag[0]}</Txt>
-          <Txt x={LL.tags[1][0]} y={P ? LL.tags[1][1] : LL.tags[2][1]} s={fs} w={800} o={blockedTagO}>{V.blockedPerLeaf[0]}</Txt>
+          <Txt x={LL.tags[1][0]} y={P ? LL.tags[1][1] : LL.tags[2][1]} s={fs} w={800} o={blockedTagO}>{typ(V.blockedPerLeaf[0], b === 4 ? A.p('eightlinks', 0.9) : 1)}</Txt>
           <Tag x={P ? 270 : 920} y={48} anchor={P ? 'middle' : 'end'} text={pillText} tone={pillTone} s={fs} o={pillO} glow={b === 4 ? pulse(A, 'spotted', 1.0) : 0} />
           {b === 4 && <Burst x={P ? 270 : 920 - tw(pillText, fs) / 2 - 14} y={48} s={since(A, 'spotted')} r={30} reduced={R} />}
           <Check x={P ? 270 + tw(V.guessPill[2][0], fs) / 2 + 34 : 920 - tw(V.guessPill[2][0], fs) - 50} y={48} s={0.7} o={pillChk} />
           {/* b5: a broadcast stops at a leaf */}
           {floodO > 0.001 && <g opacity={floodO}>
             <Chip x={floodAt[0]} y={floodAt[1]} parts={[{ t: 'broadcast', w: 121, c: WARN }]} />
-            <XBadge x={P ? floodAt[0] + 70 : floodAt[0] + 74} y={floodAt[1]} s={0.6} tone="neutral" o={floodX} />
+            <XBadge x={floodAt[0] + 74} y={floodAt[1]} s={0.6} tone="neutral" o={floodX} />
           </g>}
           {ttlRide.map((c, i) => <Chip key={i} x={c.at[0]} y={c.at[1]} o={c.o} parts={[{ t: V.ttlRide[0], w: 50, c: WARN }]} />)}
-          {/* b5: VXLAN */}
+          {/* b6: VXLAN */}
+          <Tag x={P ? 270 : 40} y={48} anchor={P ? 'middle' : 'start'} text={V.later[0]} s={fs} o={laterO} />
           <Txt x={P ? 270 : 480} y={P ? 636 : 492} s={fs} w={800} o={shareO}>{typ(V.share[0], A.p('share', 0.8))}</Txt>
-          <Tube pts={tubePts} p={tubeP} o={b === 5 ? 1 : 0} dash="10 8" w={P ? 18 : 22} glow={vxGlow} />
-          {tubePkt && <Packet x={tubePkt[0]} y={tubePkt[1]} o={clamp((2.4 - tubeS) * 4)} />}
-          <Txt x={LL.vx[0]} y={LL.vx[1]} s={fs} w={800} o={vxO}>{vxP < 1 ? typ(vxText, vxP) : V.vxlan[0][0] + typ(vxText.slice(V.vxlan[0][0].length), A.on('eight') ? A.p('eight', 0.6) : 1)}</Txt>
-          {vxGlow > 0.001 && <rect x={LL.vx[0] - 110} y={LL.vx[1] - 24} width="220" height="34" rx="12" fill={WARN} opacity={0.25 * vxGlow} />}
+          {frameAt && <Chip x={frameAt[0]} y={frameAt[1]} o={A.p('fabric', 0.3)} parts={[{ t: 'frame', w: 64, c: WARN }]} />}
+          {vxGlow > 0.001 && <rect x={vxAt[0] - tw(vxText, fs) / 2 - 14} y={vxAt[1] - 24} width={tw(vxText, fs) + 28} height="34" rx="12" fill={WARN} opacity={0.25 * vxGlow} />}
+          <Lt x={vxAt[0]} y={vxAt[1]} s={fs} w={800} o={vxO}>{A.on('eight') ? V.vxlan[0][0] + typ(vxText.slice(V.vxlan[0][0].length), A.p('eight', 0.6)) : typ(vxText, vxP)}</Lt>
         </g>
       )}
     </g>

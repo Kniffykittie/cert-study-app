@@ -1533,7 +1533,7 @@ const LESSON_1_6 = {
         },
         // b3
         {
-          say: 'With microsegmentation, rules around each group of servers say the web server may reach the database only on its database port, and nothing else. The attacker\'s attempts to reach the file server and the backups are dropped and logged.',
+          say: 'With microsegmentation, rules around each group of servers say the web server may reach the database only on its database port, and nothing else. The attacker\'s attempts to reach the Records server and the backups are dropped and logged.',
           cues: { microsegmentation: 'microsegmentation', rules: 'rules', group: 'group', dbport: 'database', nothing: 'nothing', attempts: 'attempts', dropped: 'dropped', logged: 'logged' },
         },
         // b4
