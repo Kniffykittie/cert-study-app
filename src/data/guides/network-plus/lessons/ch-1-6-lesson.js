@@ -1649,12 +1649,12 @@ const LESSON_1_6 = {
         mode: 'homework',
         rowCues: ['p', 'l17', 'l18', 'l19', 'quiz', 'next'],
         previewRows: true,
-        pagesDesc: [['Day 1: pages 1–5', 'day1'], ['Day 2: pages 6–10', 'day2']],
+        pagesDesc: [['Day 1: all ten pages', 'day1']],
         lineCues: { l17: { desc: 'd17', opens: 'o17' }, l18: { desc: 'd18', opens: 'o18' }, l19: { desc: 'd19', opens: 'o19' } },
         // homework only: each lab row carries its day (overrides the intro's LAB_DESC_1_6)
         labDesc: {
           'ch1-6-draw-the-map': 'Day 2 · Map it with CDP',
-          'ch1-6-three-clinics': 'Day 1 · Hub-and-spoke vs mesh',
+          'ch1-6-three-clinics': 'Day 2 · Hub-and-spoke vs mesh',
           'ch1-6-spine-and-leaf': 'Day 3 · Build a small fabric',
         },
         // Component change 4: `descAppend` takes a LIST of [text, cue, lineIndex] per row, each typing on its own cue.
@@ -1683,7 +1683,7 @@ const LESSON_1_6 = {
         sub: { d: 'Before the next chapter · about 4 hours over 3 days', p: 'About 4 hours · 3 days' },
         subCue: 'days',
         rowDesc: {
-          quiz: { d: 'Day 3 or 4 · covers every page', p: ['Day 3 or 4 · covers every page', '80% finishes the chapter'] },
+          quiz: { d: 'Day 3 · covers every page', p: ['Day 3 · covers every page', '80% finishes the chapter'] },
           next: { d: 'IPv4 Addressing and Subnetting', p: 'IPv4 addressing and subnetting' },
         },
         // b5: the next row's description starts typing on «/30s→30s» and finishes on «subnetting»
@@ -1692,23 +1692,23 @@ const LESSON_1_6 = {
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about four hours, so spread it over three days. Day one: read pages one to five, the shapes, then do Lab eighteen, Three Clinics, about fifty-five minutes, in a new empty file: hub and spoke, then a full mesh, while they\'re fresh.',
-          cues: { class: 'class', p: 'homework', days: 'three', day1: 'five', shapes: 'shapes', l18: 'eighteen', d18: 'fifty-five', o18: 'empty', mesh: 'mesh' },
+          say: 'That\'s today\'s class. Your homework is about four hours, so spread it over three days. Day one: read all ten pages, about eighty minutes.',
+          cues: { class: 'class', p: 'homework', days: 'three', day1: 'ten', shapes: 'eighty' },
         },
         // b1
         {
-          say: 'Day two: read pages six to ten, then do Lab seventeen, Draw the Map, about forty minutes. It opens the file you saved at the end of Lab sixteen, Reading the Nameplates; if you don\'t have it, do that lab first.',
-          cues: { day2: 'ten', l17: 'seventeen', d17: 'minutes', o17: 'opens', sixteen: 'sixteen', nameplates: 'nameplates', first: 'first' },
+          say: 'Day two: Lab seventeen, Draw the Map, about forty minutes. It opens the file you saved at the end of Lab sixteen, Reading the Nameplates; if you don\'t have it, do that lab first.',
+          cues: { day2: 'two', l17: 'seventeen', d17: 'minutes', o17: 'opens', sixteen: 'sixteen', nameplates: 'nameplates', first: 'first' },
         },
         // b2
         {
-          say: 'You\'ll let CDP draw the clinic\'s map, name every shape on it, and sort its traffic flows. Day three: Lab nineteen, Spine and Leaf, about an hour, in another new file, where you build Riverside\'s fabric.',
-          cues: { cdp: 'cdp', shape: 'shape', flows: 'flows', l19: 'nineteen', d19: 'hour', o19: 'another', riversides: 'riverside\'s' },
+          say: 'You\'ll let CDP draw the clinic\'s map, name every shape on it, and sort its traffic flows. Then Lab eighteen, Three Clinics, about fifty-five minutes, in a new empty file: hub and spoke, then a full mesh.',
+          cues: { cdp: 'cdp', shape: 'shape', flows: 'flows', l18: 'eighteen', d18: 'fifty-five', o18: 'empty', mesh: 'mesh' },
         },
         // b3
         {
-          say: 'Then take the chapter quiz, the same evening or on a fourth one if you\'d rather.',
-          cues: { quiz: 'quiz', evening: 'evening' },
+          say: 'Day three: Lab nineteen, Spine and Leaf, about an hour, in another new file, where you build Riverside\'s fabric. Then take the chapter quiz.',
+          cues: { day3: 'day', l19: 'nineteen', d19: 'hour', o19: 'another', riversides: 'riverside\'s', quiz: 'quiz' },
         },
         // b4
         {
