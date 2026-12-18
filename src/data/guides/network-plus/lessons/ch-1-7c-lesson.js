@@ -726,7 +726,7 @@ const LESSON_1_7C = {
         // b1
         {
           say: 'The class only gives you where to start. Class A defaults to slash eight, class B to slash sixteen, and class C to slash twenty-four. This is class B, so we start at sixteen. The mask in use is slash twenty-four. So b is twenty-four minus sixteen: eight. Two to the eighth: two hundred fifty-six subnets, each with two fifty-four hosts.',
-          cues: { start1: 'start', defaults1: 'defaults', sixteen1: 'sixteen', twentyfour1: 'twentyfour#2', eight1: 'eight#2', eighth1: 'eighth', fiftyfour1: 'fiftyfour' },
+          cues: { start1: 'start', defaults1: 'defaults', sixteen1: 'sixteen', c24: 'twentyfour', at16: 'sixteen#2', twentyfour1: 'twentyfour#2', eight1: 'eight#2', eighth1: 'eighth', fiftyfour1: 'fiftyfour' },
         },
         // b2
         {

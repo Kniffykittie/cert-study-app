@@ -990,7 +990,7 @@ export function AddressCard({ P, x, y, title, titleO = 1, rows = [], rowO = [], 
         const vw = tw(val, 20, 0.6)
         const f = fix[i]
         const fp = f ? clamp(dflt(f.p)) : 0
-        const rowBox = (c, k = 1) => <rect x={C.vx - 10} y={ry - 22} width={Math.max(vw, f ? tw(f.text, 20, 0.6) : 0) + 20} height="32" rx="7" fill="none" stroke={c} strokeWidth="2.6" opacity={k} />
+        const rowBox = (c, k = 1) => <rect x={C.vx - 6} y={ry - 22} width={Math.max(vw, f ? tw(f.text, 20, 0.6) : 0) + 16} height="32" rx="7" fill="none" stroke={c} strokeWidth="2.6" opacity={k} />
         return (
           <g key={i}>
             {glowR(C.x0 + 8, ry - 24, C.x1 - C.x0 - 16, 34, has(hi, i) ? 1 : dflt(typeof hi === 'object' && !Array.isArray(hi) ? hi[i] : 0, 0), 7)}

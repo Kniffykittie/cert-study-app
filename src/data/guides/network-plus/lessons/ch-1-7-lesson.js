@@ -683,7 +683,7 @@ const LESSON_1_7 = {
         // b5
         {
           say: 'So: two fifty-six minus the interesting octet gives you the block size, the value of the mask\'s last one bit. Two fifty-six, not two fifty-five: an octet has two fifty-six values, from zero to two fifty-five. Start from two fifty-five, and every block comes out one short. Some people call it the magic number. Once you have it, you just count in blocks.',
-          cues: { rule: 'block', l5: 'last', not255: 'not', short: 'short', magic: 'magic', count: 'count' },
+          cues: { rule: 'block', l5: 'last', not255: 'not', vals: 'values', v255: 'fiftyfive#2', short: 'short', magic: 'magic', count: 'count' },
           sfx: [['chime', 'magic'], ['tick', 'count'], ['tick', 'count', 0.25]],
         },
       ],

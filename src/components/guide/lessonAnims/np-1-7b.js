@@ -15,10 +15,10 @@ import { useId } from 'react'
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Pkt } from '@/components/guide/lessonAnims/np-1-2'
 import { DockChip } from '@/components/guide/lessonAnims/np-1-5'
-import { Dev, Lt, StoryGlyph } from '@/components/guide/lessonAnims/np-1-6'
+import { Dev, Lt, StoryGlyph, Hull } from '@/components/guide/lessonAnims/np-1-6'
 import { bitGeo, BitCells, AndLadder, andGeo, DecLadder, AddrTiles, addrTilesGeo, NumberLine, blockGeo, AddrGrid, addrGridGeo, AddressCard, LanMap, lanGeo, lanPoint, OkMark, Mark, NET, sup, num } from '@/components/guide/lessonAnims/np-1-7'
 
-const { Txt, Burst, XBadge, TicketCard, clamp, mix, along } = KIT
+const { Txt, Burst, XBadge, TicketCard, clamp, mix, along, supSpans, camera } = KIT
 
 const WARN = 'var(--warning)', PRI = 'var(--text-primary)', SEC = 'var(--text-secondary)', OK = 'var(--success)'
 const FAULT = 'var(--error)', BLUE = 'var(--accent-blue)'
@@ -42,11 +42,13 @@ const subX = (full, sub, x, s, anchor = 'middle', from = 0) => {
 // ---------- small local drawings ----------
 
 // a rounded label pill. ✓ characters draw in --success; warn = amber outline + text; dash = dashed outline (an empty frame)
-function Tag({ x, y, text = '', anchor = 'middle', s = 20, o = 1, p = 1, warn, glow = 0, mono, minW = 50, dash, c, fill = 'var(--surface)', fixedW }) {
+function Tag({ x, y, text = '', anchor = 'middle', s = 20, o = 1, p = 1, warn, glow = 0, mono, minW = 50, dash, c, fill = 'var(--surface)', fixedW, grow, P }) {
   if (o <= 0.001) return null
   const shown = typ(text, p)
+  if (grow && !shown) return null
   const k = mono ? 0.6 : 0.56
-  const W = fixedW || Math.max(minW, String(text).length * s * k + 28), H = s + 14
+  // grow: the outline follows the typed text (an empty pill never shows ahead of its words)
+  const W = fixedW || Math.max(minW, String(grow ? shown : text).length * s * k + 28), H = s + 14
   const x0 = anchor === 'start' ? x : anchor === 'end' ? x - W : x - W / 2
   const parts = shown.split('✓')
   return (
@@ -54,7 +56,7 @@ function Tag({ x, y, text = '', anchor = 'middle', s = 20, o = 1, p = 1, warn, g
       {glow > 0.001 && <rect x={x0 - 5} y={y - H / 2 - 5} width={W + 10} height={H + 10} rx={(H + 10) / 2} fill={WARN} opacity={0.32 * clamp(glow)} />}
       <rect x={x0} y={y - H / 2} width={W} height={H} rx={H / 2} fill={fill} stroke={warn ? WARN : c || SEC} strokeWidth={warn ? 2.6 : 2} strokeDasharray={dash ? '6 5' : undefined} />
       <text x={x0 + W / 2} y={y + s * 0.36} fontSize={s} fontWeight={800} textAnchor="middle" fill={warn ? WARN : PRI} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}>
-        {parts.map((t, i) => <tspan key={i}>{i > 0 && <tspan fill={OK}>✓</tspan>}{t}</tspan>)}
+        {parts.map((t, i) => <tspan key={i}>{i > 0 && <tspan fill={OK}>✓</tspan>}{supSpans(t, s, P)}</tspan>)}
       </text>
     </g>
   )
@@ -80,8 +82,10 @@ function PathD({ pts, p = 1, o = 1, c = PRI, w = 3 }) {
 function Dock({ P, text = 'Ticket · mask .192', o = 1, hi = 0, mark }) {
   return <DockChip P={P} text={text} o={P ? clamp(1 - 4 * (1 - o)) : o} hi={hi} mark={mark} x={P ? 270 : 560} y={P ? 26 : 30} anchor={P ? 'middle' : 'start'} />
 }
+// the dock chip's text once and26 has half-solved the ticket
+const HALF = 'Ticket · mask .192 · half solved'
 // a phone top-lane chip
-const TopChip = props => <Tag x={270} y={42} s={19} {...props} />
+const TopChip = props => <Tag x={270} y={42} s={19} P {...props} />
 // Dana's question, small (19-unit text: the shared DanaBubble draws 28–32 units)
 function SmallBubble({ x0, y0, w, lines, o = 1, okO = 0 }) {
   if (o <= 0.001) return null
@@ -107,6 +111,25 @@ function RevealDown({ x0, y0, w, h, k, children }) {
   )
 }
 
+// the AND scan cursor, drawn BEHIND the ladder: a soft glow on the column being written and a bar on its left edge (between
+// cells), so it never covers the digit the narration explains. G = andGeo(…); col = the column (may be fractional).
+function ScanCursor({ G, col, phone16, top = 0, bot }) {
+  if (col == null) return null
+  const n = phone16 ? 16 : G[0][0].n
+  const c = Math.min(n - 1, Math.max(0, Math.floor(col)))
+  const blk = phone16 ? Math.floor(c / 8) : 0, i = phone16 ? c % 8 : c
+  const a = G[top][blk].cells[i], z = G[bot ?? G.length - 1][blk].cells[i]
+  const gx = a.x - Math.max(2, G[top][blk].gap / 2) - 1
+  return (
+    <g data-obj="scan cursor">
+      <rect x={a.x - 3} y={a.y - 5} width={a.w + 6} height={z.y + z.h - a.y + 10} rx="6" fill={WARN} opacity="0.22" />
+      <line x1={gx} y1={a.y - 10} x2={gx} y2={z.y + z.h + 10} stroke={WARN} strokeWidth="4" strokeLinecap="round" />
+    </g>
+  )
+}
+// a result row written up to the cursor (cells after it stay blank)
+const upTo = (full, col) => (col == null ? full : full.slice(0, Math.floor(col)).padEnd(full.length, ' '))
+
 // ====================================================================================================================
 // 12 · hosts (host-count)
 // ====================================================================================================================
@@ -122,26 +145,28 @@ const HOST_ROWS = [
 function HostCount({ A, P }) {
   const b = A.b, R = A.reduced
   const g = bitGeo(P, { n: 32, y: P ? 120 : 110 })
-  // ---- set: the /26 mask, fades on «memorizing»
+  // ---- set: the /26 mask (frozen at 11000000 in octet 4), fades on «memorizing»
   const setO = b < 3 ? 1 : b === 3 ? 1 - A.p('memorizing', 0.4) : 0
-  // b1 «count»: the six host cells run 000000 … 111111 (2 s); they return to 000000 on «sixty-four»
-  const cs = A.since('count')
-  const counting = b === 1 && Number.isFinite(cs) && cs >= 0 && !A.on('sixtyfour')
-  const n = counting ? Math.floor(clamp(cs / 2) * 63 + 0.0001) : 0
-  const host6 = counting ? n.toString(2).padStart(6, '0') : '000000'
-  const bits = '1'.repeat(26) + host6
+  const bits = '1'.repeat(26) + '000000'
   const coverK = b === 0 ? A.p('cover', 0.4) : 0
   const state = {}
-  for (let i = 26; i < 32; i++) state[i] = { hi: Math.max(coverK, counting ? 0.6 : 0) }
-  // ---- left column (desktop x 80) / phone line at (270, 346) + left lane
+  for (let i = 26; i < 32; i++) state[i] = { hi: coverK }
+  // b1 «count»: a separate six-box strip ("host bits of an address") slides out under the mask's last six boxes and counts
+  // 000000 … 111111 (2 s); it fades on «addresses» (phones: on «sixth», where the 2⁶ line takes its place)
+  const cs = A.since('count')
+  const slideK = b === 1 ? A.p('count', 0.4, 0, easeInOut) : 0
+  const stripO = b === 1 ? A.p('count', 0.3) * (1 - (P ? A.p('sixth', 0.3) : A.p('addresses', 0.4))) : 0
+  const counting = b === 1 && Number.isFinite(cs) && cs >= 0.4
+  const n = counting ? Math.floor(clamp((cs - 0.4) / 2) * 63 + 0.0001) : 0
+  const strip6 = n.toString(2).padStart(6, '0')
+  const stripY = P ? 336 : 180
+  // ---- left column (desktop x 80) / phone line at (270, 358) + left lane
   const L1 = 'host bits = 32 − prefix'
   const l1p = b === 0 ? tp(A, 'thirtytwo', L1) : 1
   const l2 = '32 − 26 = 6'
   const l2p = b === 0 ? tp(A, 'six', l2) : 1
   const hO = b === 0 ? A.p('h', 0.4) : 1
   const hPulse = pulse(A.since('every'), 0.9) + (b === 2 ? pulse(A.since('fh'), 1.4) : 0)
-  const powTxt = A.on('sixtyfour') ? `${sup('2')}` : ''
-  void powTxt
   const pow = `2${sup(6)}`
   const powO = A.p('sixth', 0.3)
   const sixtyO = A.p('sixtyfour', 0.3)
@@ -155,26 +180,32 @@ function HostCount({ A, P }) {
   const formO = A.p('formula', 0.4)
   const fewO = A.p('few', 0.4)
   const fhK = b === 2 ? pulse(A.since('fh'), 1.4) : 0
-  // ---- the table (b3–b4)
+  // ---- the table (b3–b5)
   const tabO = b === 3 ? A.p('memorizing', 0.4, 0.3) : b > 3 ? 1 : 0
   const memO = tabO
-  const X = P ? { pre: 40, mask: null, adr: 250, h: 330, use: 500, hy: 130, y0: 174, pt: 44, y22: 482 } : { pre: 80, mask: 190, adr: 560, h: 650, use: 800, hy: 120, y0: 164, pt: 40, y22: 444 }
+  // phones show the mask's last octet in its own column (the pin asks for /24–/30 by heart, masks included)
+  const X = P ? { pre: 40, mask: 110, adr: 290, h: 390, use: 500, hy: 130, y0: 174, pt: 44, y22: 482 } : { pre: 80, mask: 190, adr: 560, h: 690, use: 820, hy: 120, y0: 160, pt: 36, y22: 412 }
   const fsT = P ? 19 : 20
   const adrFull = b >= 4 ? A.p('halves', 0.4) : 0
   const totalHi = b === 4 ? win(A, 'total', 'c64', 0.3, 0.5) : 0
   const useHi = b === 4 ? win(A, 'usable', 'never', 0.3, 0.4) : 0
   const c256 = b === 4 ? win(A, 'c256', 'c64', 0.3, 0.4) : 0
-  // ÷2 chevrons between the address rows: 0–1 by «sixty-four», the rest by «usable»
+  // "↓ half" between the address rows: 0–1 by «sixty-four», the rest after it
   const chevK = i => (b < 4 ? 0 : i < 2 ? A.p(i === 0 ? 'halves' : 'c64', 0.4, i === 0 ? 0.3 : 0) : A.p('c64', 0.4, 0.25 * (i - 1)))
   const mnS = A.since('mn4')
   const mnK = b === 4 && Number.isFinite(mnS) && mnS >= 0 ? clamp(mnS / 1.6) : b > 4 ? 1 : 0
   const mnO = b === 4 ? A.p('mn4', 0.3) * (1 - A.p('mn4', 0.4, 1.9)) : 0
   const neverO = b === 4 ? A.p('never', 0.3) * (1 - A.p('never', 0.3, 1.5)) : 0
+  // b5 (any size): «anysize» the 2ʰ − 2 chip comes back and pulses; «allbits» /22's last two octets with the 10 host bits
+  const f4O = b >= 5 ? A.p('anysize', 0.4) : 0
+  const f42 = (b === 5 ? pulse(A.since('anysize'), 1) + pulse(A.since('f4'), 0.9) : 0) + pulse(A.since('f42'), 1)
+  const allO = b >= 5 ? A.p('allbits', 0.4) : 0
+  const allP = b >= 5 ? A.p('allbits', 0.8, 0.2, lin) : 0
+  const allWarn = b >= 5 ? A.p('allbits', 0.4, 1.0) : 0
   const r22O = A.p('twentytwo', 0.4)
-  const f4O = b >= 4 ? A.p('f4', 0.4) : 0
-  const f42 = pulse(A.since('f42'), 1)
   const t2O = A.p('t2', 0.4)
   const hiRow = { r24: b === 4 ? c256 : 0 }
+  const lastOct = m => '.' + m.split('.')[3]
   const rowsEls = HOST_ROWS.map(([pre, mask, adr, h, use, key], i) => {
     const y = X.y0 + i * X.pt
     const ro = b === 3 ? A.p(key, 0.35) : b > 3 ? 1 : 0
@@ -182,35 +213,58 @@ function HostCount({ A, P }) {
     const rowHi = hiRow[key] || 0
     return (
       <g key={key} opacity={ro} data-obj="host row">
-        {rowHi > 0.001 && <rect x={P ? 30 : 70} y={y - 24} width={P ? 480 : 750} height={34} rx="8" fill={WARN} opacity={0.28 * rowHi} />}
+        {rowHi > 0.001 && <rect x={P ? 30 : 70} y={y - 24} width={P ? 480 : 770} height={34} rx="8" fill={WARN} opacity={0.28 * rowHi} />}
         <Txt x={X.pre} y={y} s={fsT} w={800} mono anchor="start">{pre}</Txt>
-        {!P && <Txt x={X.mask} y={y} s={fsT} w={700} mono anchor="start">{mask}</Txt>}
+        <Txt x={X.mask} y={y} s={fsT} w={700} mono anchor="start">{P ? lastOct(mask) : mask}</Txt>
         <Txt x={X.adr} y={y} s={fsT} w={700} mono anchor="end" o={mix(0.6, 1, adrFull)}>{adr}</Txt>
         <Txt x={X.h} y={y} s={fsT} w={700} mono fill={SEC}>{h}</Txt>
         <Txt x={X.use} y={y} s={fsT} w={800} mono anchor="end">{use}</Txt>
       </g>
     )
   })
-  const hdr = [[X.pre, 'prefix', 'start'], ...(P ? [] : [[X.mask, 'mask', 'start']]), [X.adr, 'addresses', 'end'], [X.h, 'h', 'middle'], [X.use, 'usable', 'end']]
+  const hdr = [[X.pre, 'prefix', 'start'], [X.mask, 'mask', 'start'], [X.adr, 'addresses', 'end'], [X.h, 'h', 'middle'], [X.use, 'usable', 'end']]
   const hdrGlow = { addresses: totalHi, usable: useHi }
-  const chevX = P ? 262 : 574
-  const mnX = P ? 410 : 728
+  const chevX = P ? 298 : 574
+  const mnX = P ? 438 : 748
   const mnY = X.y0 + mnK * 6 * X.pt
   const r22y = X.y22
   // the /22 row: "/22 · 255.255.252.0 · ? · 10 · ?" → 1,024 / 1,022
   const v1024 = A.p('tenth', 0.4), v1022 = A.p('r22', 0.4)
   const fChip = `usable = 2${sup('h')} − 2`
+  // the /22 strip: octets 3 and 4 (11111100 00000000), the 2 + 8 host bits outlined amber
+  const s22 = P
+    ? [bitGeo(P, { n: 8, mode: 'row8', x: 40, y: 498, cell: 24, cellH: 32, gap: 2 }), bitGeo(P, { n: 8, mode: 'row8', x: 262, y: 498, cell: 24, cellH: 32, gap: 2 })]
+    : [bitGeo(P, { n: 16, mode: 'row16', x: 330, y: 432 })]
+  const s22Bits = '1111110000000000'
   return (
     <g data-obj="host count">
       {/* ---------------- the set: mask, lines, grid ---------------- */}
       <g opacity={setO}>
         <BitCells P={P} geo={g} bits={bits} netTo={26} dec={['255', '255', '255', '192']} state={state} />
+        {/* the counting strip (host bits of an address) */}
+        {stripO > 0.001 && (
+          <g opacity={stripO} data-obj="host strip">
+            {[0, 1, 2, 3, 4, 5].map(j => {
+              const c = g.cells[26 + j]
+              const y = mix(c.y, stripY, slideK)
+              return (
+                <g key={j}>
+                  <rect x={c.x} y={y} width={c.w} height={c.h} rx="4" fill="var(--surface)" stroke={WARN} strokeWidth="2.2" />
+                  <Txt x={c.x + c.w / 2} y={y + c.h / 2 + g.digit * 0.36} s={g.digit} w={800} mono>{strip6[j]}</Txt>
+                </g>
+              )
+            })}
+            {P
+              ? <g opacity={slideK}><Txt x={24} y={stripY + 16} s={19} w={700} anchor="start" fill={SEC}>host bits</Txt><Txt x={24} y={stripY + 38} s={19} w={700} anchor="start" fill={SEC}>of an address</Txt></g>
+              : <Txt x={(g.cells[26].x + g.cells[31].x + g.cells[31].w) / 2} y={stripY + 54} s={19} w={700} fill={SEC} o={slideK}>host bits of an address</Txt>}
+          </g>
+        )}
         {!P && <Txt x={80} y={200} s={22} w={800} mono anchor="start" o={l1p > 0 ? 1 : 0}>{typ(L1, l1p)}</Txt>}
         {!P && <Txt x={80} y={240} s={22} w={800} mono anchor="start" o={l2p > 0 ? 1 : 0}>{typ(l2, l2p)}</Txt>}
         {P && (() => {
-          // the phone's one line: host bits → (count) → 2⁶ = 64
-          if (b >= 1 && (ctrO > 0 || powO > 0.001)) {
-            if (ctrO > 0) return <Txt x={270} y={358} s={22} w={800} mono>{`0 … ${n}`}</Txt>
+          // the phone's one line: host bits → (the strip counts) → 2⁶ = 64
+          if (b >= 1 && (stripO > 0.001 || powO > 0.001)) {
+            if (powO <= 0.001) return null
             return <Txt x={270} y={358} s={24} w={800} o={powO}>{`${pow}${sixtyO > 0.5 ? ' = 64' : ''}`}</Txt>
           }
           const t = A.on('six') ? 'host bits = 32 − 26 = 6' : L1
@@ -227,7 +281,7 @@ function HostCount({ A, P }) {
           <AddrGrid P={P} reserved={resK} usableO={useK} />
         </RevealDown>
         {resK > 0.001 && (P
-          ? <g opacity={resK}><Txt x={130} y={386} s={19} w={700} anchor="end">reserved</Txt><Txt x={374} y={596} s={19} w={700} anchor="start">reserved</Txt></g>
+          ? <g opacity={resK}><Txt x={130} y={386} s={19} w={700} anchor="end">reserved</Txt><Txt x={360} y={620} s={19} w={700}>reserved</Txt></g>
           : <g opacity={resK}><Txt x={612} y={190} s={20} w={700} anchor="start">reserved</Txt><Txt x={870} y={482} s={20} w={700} anchor="end">reserved</Txt></g>)}
         {useK > 0.001 && <Txt x={P ? 82 : 612} y={P ? 500 : 482} s={P ? 19 : 20} w={800} anchor={P ? 'middle' : 'start'} o={clamp(useK * 1.5)}>62 usable</Txt>}
         {/* the formula card */}
@@ -239,11 +293,12 @@ function HostCount({ A, P }) {
             {fhK > 0.001 && <path d="M 230 366 L 230 352 L 62 352 L 62 284 L 72 284" fill="none" stroke={WARN} strokeWidth="2.6" strokeLinejoin="round" opacity={fhK} />}
           </g>
         )}
-        {P && formO > 0.001 && b === 2 && <TopChip text={fChip} s={20} o={formO} glow={fhK} />}
+        {/* phone top lane: the formula, then (on «few») the forward chip */}
+        {P && formO > 0.001 && b === 2 && <TopChip text={fChip} s={20} o={formO * (1 - fewO)} glow={fhK} />}
         {!P && <Tag x={80} y={470} anchor="start" text="which two: coming up" s={19} o={fewO} dash />}
-        {P && <Tag x={270} y={624} text="which two: coming up" s={19} o={fewO} dash />}
+        {P && b === 2 && <TopChip text="which two: coming up" o={fewO} dash />}
       </g>
-      {/* ---------------- the table (b3–b4) ---------------- */}
+      {/* ---------------- the table (b3–b5) ---------------- */}
       {tabO > 0.001 && (
         <g opacity={tabO}>
           <Tag x={P ? 270 : 80} y={P ? 90 : 78} anchor={P ? 'middle' : 'start'} text="★ memorize" s={19} o={memO} />
@@ -253,38 +308,51 @@ function HostCount({ A, P }) {
             const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2
             return <g key={t}><Glow x0={x0 - 6} y0={X.hy - fsT - 2} w={w + 12} h={fsT + 10} k={gk} /><Txt x={x} y={X.hy} s={fsT} w={800} anchor={an} fill={SEC}>{t}</Txt></g>
           })}
-          <line x1={P ? 30 : 70} y1={X.hy + 12} x2={P ? 510 : 830} y2={X.hy + 12} stroke="var(--border)" strokeWidth="2" />
+          <line x1={P ? 30 : 70} y1={X.hy + 12} x2={P ? 510 : 850} y2={X.hy + 12} stroke="var(--border)" strokeWidth="2" />
           {rowsEls}
-          {/* ÷2 chevrons */}
+          {/* "↓ half" between the address rows */}
           {[0, 1, 2, 3, 4, 5].map(i => {
             const k = chevK(i)
             if (k <= 0.001) return null
             const y = X.y0 + i * X.pt + X.pt / 2 + 1
-            return <Txt key={i} x={chevX} y={y} s={19} w={800} anchor="start" fill={SEC} o={k}>÷2</Txt>
+            return <Txt key={i} x={chevX} y={y} s={20} w={800} anchor="start" o={k}>↓ half</Txt>
           })}
           {/* − 2 chip running down */}
           {mnO > 0.001 && <Tag x={mnX} y={mnY - 7} text="− 2" s={19} o={mnO} warn />}
           {/* never: the wrong halving */}
-          {!P && <Tag x={900} y={X.y22 - 6} anchor="end" text="254 ÷ 2 = 127 ✕ · /25: 126" s={19} o={neverO} />}
-          {P && b === 4 && <TopChip text="254 ÷ 2 = 127 ✕ · /25: 126" o={neverO} />}
+          {!P && <Tag x={900} y={X.y22 - 6} anchor="end" text="half of 254 = 127 ✕ · /25 has 126" s={19} o={neverO} />}
+          {P && b === 4 && <TopChip text="half of 254 = 127 ✕ · /25 has 126" o={neverO} />}
           {/* /22 */}
           {r22O > 0.001 && (
             <g opacity={r22O}>
-              <rect x={P ? 30 : 70} y={r22y - 26} width={P ? 480 : 750} height={36} rx="8" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="6 5" />
+              <rect x={P ? 30 : 70} y={r22y - 26} width={P ? 480 : 780} height={36} rx="8" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="6 5" />
               <Txt x={X.pre} y={r22y} s={fsT} w={800} mono anchor="start">/22</Txt>
-              {!P && <Txt x={X.mask} y={r22y} s={fsT} w={700} mono anchor="start">255.255.252.0</Txt>}
+              <Txt x={X.mask} y={r22y} s={fsT} w={700} mono anchor="start">{P ? '.252.0' : '255.255.252.0'}</Txt>
               <Txt x={X.adr} y={r22y} s={fsT} w={800} mono anchor="end">{v1024 > 0.5 ? '1,024' : '?'}</Txt>
               <Txt x={X.h} y={r22y} s={fsT} w={700} mono fill={SEC}>10</Txt>
               <Txt x={X.use} y={r22y} s={fsT} w={800} mono anchor="end">{v1022 > 0.5 ? '1,022' : '?'}</Txt>
             </g>
           )}
+          {/* «allbits»: /22's 3rd and 4th octets, the 10 host bits outlined amber */}
+          {allO > 0.001 && (
+            <g opacity={allO} data-obj="slash 22 bits">
+              {s22.map((gg, k) => {
+                const off = P ? k * 8 : 0
+                const bitsHere = s22Bits.slice(off, off + gg.n)
+                const st = {}
+                for (let i = 0; i < gg.n; i++) if (off + i >= 6) st[i] = { warn: allWarn }
+                return <BitCells key={k} P={P} geo={gg} bits={bitsHere} typeP={allP} netTo={Math.max(0, 6 - off)} state={st} />
+              })}
+              <Txt x={P ? 270 : 316} y={P ? 556 : 455} s={19} w={800} anchor={P ? 'middle' : 'end'} fill={WARN} o={allWarn}>10 host bits</Txt>
+            </g>
+          )}
           {!P && <Tag x={920} y={46} anchor="end" text={`2${sup('h')} − 2`} s={20} o={f4O} glow={f42} />}
-          {P && b >= 4 && !neverO && <TopChip text={`2${sup('h')} − 2`} s={20} o={f4O * (1 - neverO)} glow={f42} />}
-          <Tag x={P ? 270 : 60} y={P ? 530 : 500} anchor={P ? 'middle' : 'start'} text="page 3: /8 … /23 → use the formula" s={19} o={t2O} />
+          {P && b >= 5 && <TopChip text={`2${sup('h')} − 2`} s={20} o={f4O} glow={f42} />}
+          <Tag x={P ? 270 : 60} y={P ? 600 : 500} anchor={P ? 'middle' : 'start'} text="page 3: /8 … /23 → use the formula" s={19} o={t2O} />
         </g>
       )}
       {/* the dock chip (phone: yields to a top-lane chip) */}
-      <Dock P={P} text="Ticket · mask .192" o={P ? 1 - Math.max(b === 2 ? formO : 0, b >= 4 ? Math.max(f4O, neverO) : 0) : 1} />
+      <Dock P={P} text="Ticket · mask .192?" o={P ? 1 - Math.max(b === 2 ? Math.max(formO, fewO) : 0, b === 4 ? neverO : 0, b >= 5 ? f4O : 0) : 1} />
       <Burst x={P ? 82 : 110} y={P ? 420 : 284} s={A.since('h')} reduced={R} r={22} />
     </g>
   )
@@ -321,7 +389,7 @@ function AndFirst({ A, P }) {
   const rows = [
     { label: 'address', value: addrV, p: fill },
     { label: 'mask', value: maskV, p: fill, state: maskState },
-    { label: 'AND', value: resV },
+    { label: 'AND', value: resV ? upTo(resV, cursor) : resV },
   ]
   const rulesK = P ? 0 : b === 1 ? (A.on('zero') ? 0.25 + 0.75 * A.p('zero', 0.8, 0, lin) : A.on('both') ? 0.25 * A.p('both', 0.3) : 0) : b === 2 ? 1 : 0
   const ruleFrame = b === 1 ? A.p('rule', 0.4) : b === 2 ? 1 : 0
@@ -348,7 +416,7 @@ function AndFirst({ A, P }) {
   const web = b >= 4
   const addrRow = web ? ['198', '51', '100', '10'] : twelve ? ['192', '168', '10', '12'] : ['192', '168', '10', '11']
   const maskRow = b === 5 && A.on('inbetween') ? ['255', '255', '255', '192'] : ['255', '255', '255', '0']
-  const resRow = web ? ['198', '51', '100', '0'] : ['192', '168', '10', '0']
+  const resRow = web ? (b === 5 && A.on('inbetween') ? ['198', '51', '100', '?'] : ['198', '51', '100', '0']) : ['192', '168', '10', '0']
   const resP = b === 3 ? (twelve ? A.p('twelve', 0.8, 0.3, lin) : tp(A, 'res3', '192.168.10.0', 0, 18)) : b === 4 ? (A.on('gives') ? A.p('gives', 3.4, 0, lin) : 0) : b > 4 ? 1 : 0
   const addrP = b === 3 ? (twelve ? A.p('twelve', 0.5) : 1) : b === 4 ? A.p('webhost', 0.6) : 1
   const andsO = b === 3 ? A.p('ands', 0.3) : b > 3 ? 1 : 0
@@ -388,6 +456,8 @@ function AndFirst({ A, P }) {
   const ibO = b === 5 ? A.p('inbetween', 0.4) : 0
   const c224O = b === 5 ? A.p('twentyfour', 0.4) : 0
   const intO = b === 5 ? A.p('interesting', 0.4) : 0
+  const movO = b === 5 ? A.p('moving', 0.4) * (1 - intO) : 0
+  const workK = b === 5 ? A.p('inbetween', 0.4) : 0
   // the dock chip: phone yields to anything in the top lane
   const pZeroEff = pZeroO * (b === 2 ? 1 - A.p('watch', 0.3) : b < 2 ? 1 : 0)
   const laneBusy = P ? Math.max(progO, nfO, pBothO, pZeroEff, c224O, exitShow ? 1 - A.p('gateway', 0.4, 2.6) : 0) : 0
@@ -403,7 +473,8 @@ function AndFirst({ A, P }) {
         {lblGlow > 0.001 && LG.map((parts, ri) => parts.map((gg, bk) => (
           <Glow key={`${ri}-${bk}`} x0={P ? 18 : gg.x0 - 112} y0={gg.y0 + gg.h / 2 - 15} w={P ? 92 : 100} h={30} k={lblGlow} />
         )))}
-        <AndLadder P={P} width={16} rows={rows} x0={P ? undefined : 330} y0={P ? undefined : 230} pitch={P ? undefined : 54} cursor={cursor ?? posCur}
+        <ScanCursor G={LG} col={cursor ?? posCur} phone16={P} />
+        <AndLadder P={P} width={16} rows={rows} x0={P ? undefined : 330} y0={P ? undefined : 230} pitch={P ? undefined : 54}
           rules={rulesK} blockTags={[{ text: '.10 · octet 3' + (keepO > 0.001 ? typ(' · keep the network part', keepO) : '') }, { text: '.11 · octet 4' + (zhO > 0.001 ? typ(' · zero the host part', zhO) : '') }]} />
         {!P && <Txt x={450} y={210} s={20} w={800} o={keepO}>{typ('keep the network part', keepO)}</Txt>}
         {!P && <Txt x={710} y={210} s={20} w={800} o={zhO}>{typ('zero the host part', zhO)}</Txt>}
@@ -438,11 +509,16 @@ function AndFirst({ A, P }) {
           <DecLadder P={P} y={DY} rows={decRows} />
           {[0, 1, 2].map(k => <Txt key={k} x={cxs[k]} y={tagY} s={19} w={800} fill={SEC} o={andsO} >↓ same</Txt>)}
           {[0, 1, 2].map(k => <Glow key={`kg${k}`} x0={cxs[k] - 36} y0={tagY - 19} w={72} h={26} k={Math.max(andsPulse, keepPulse)} />)}
-          <Txt x={cxs[3]} y={tagY} s={19} w={800} fill={SEC} o={andsO}>→ 0</Txt>
+          <Txt x={cxs[3]} y={tagY} s={19} w={800} o={andsO * (1 - workK)}>→ 0</Txt>
+          {workK > 0.001 && (P
+            ? <Txt x={437} y={tagY + 24} s={19} w={800} fill={WARN} o={workK}>→ work it out</Txt>
+            : <Txt x={cxs[3]} y={tagY} s={19} w={800} fill={WARN} o={workK}>→ work it out</Txt>)}
           <Glow x0={cxs[3] - 24} y0={tagY - 19} w={48} h={26} k={Math.max(andsPulse, zeroPulse)} />
           {/* .192 amber outline + interesting tag */}
           <Box x0={cxs[3] - bw / 2 - 4} y0={DY + DP - 22} w={bw + 8} h={44} o={ibO} sw={3} rx={9} />
+          {!P && movO > 0.001 && <g opacity={movO}><Txt x={752} y={DY + DP - 4} s={19} w={800} anchor="start" fill={SEC}>in-between</Txt><Txt x={752} y={DY + DP + 18} s={19} w={800} anchor="start" fill={SEC}>octet</Txt></g>}
           {!P && intO > 0.001 && <g opacity={intO}><Txt x={752} y={DY + DP - 4} s={19} w={800} anchor="start" fill={WARN}>interesting</Txt><Txt x={752} y={DY + DP + 18} s={19} w={800} anchor="start" fill={WARN}>octet</Txt></g>}
+          {P && <Tag x={496} y={298} anchor="end" text="in-between octet" s={19} o={movO} dash />}
           {P && <Tag x={496} y={298} anchor="end" text="interesting octet" s={19} o={intO} warn />}
         </g>
       )}
@@ -455,7 +531,7 @@ function AndFirst({ A, P }) {
       )}
       {!P && <Tag x={800} y={300} text="255.255.255.224" mono s={20} o={c224O} warn />}
       {P && <TopChip text="255.255.255.224" mono s={20} o={c224O} warn />}
-      <Dock P={P} text="Ticket · mask .192" o={1 - laneBusy} />
+      <Dock P={P} text="Ticket · mask .192?" o={1 - laneBusy} />
       <Burst x={midX} y={P ? 42 : 156} s={A.since('nf')} reduced={R} r={18} up />
     </g>
   )
@@ -476,7 +552,7 @@ function And26({ A, P }) {
   // ladders
   const D = !P
   const L1 = D ? { x0: 150, y0: 280, pitch: 50, cell: 40, gap: 4 } : { x0: 118, y0: 250, pitch: 48 }
-  const L2 = D ? { x0: 538, y0: 280, pitch: 50, cell: 40, gap: 4 } : { x0: 118, y0: 456, pitch: 48 }
+  const L2 = D ? { x0: 538, y0: 280, pitch: 50, cell: 40, gap: 4 } : { x0: 118, y0: 466, pitch: 48 }
   const g1 = andGeo(P, { rows: 3, width: 8, ...L1 }), g2 = andGeo(P, { rows: 3, width: 8, ...L2 })
   const e11 = b === 1 ? A.p('eleven', 0.6, 0, lin) : b > 1 ? 1 : 0
   const e70 = b === 1 ? A.p('seventy', 0.6, 0, lin) : b > 1 ? 1 : 0
@@ -523,6 +599,7 @@ function And26({ A, P }) {
   const t2 = `new PC .70${r64 > 0.5 ? ' · AND = 64' : ''}`
   // pill
   const qPillO = b === 1 ? A.p('question', 0.3) : b === 2 ? 1 - A.p('e2', 0.3) : 0
+  const capO = (b === 1 ? A.p('question', 0.4, 0.3) : b === 2 ? 1 : b === 3 ? 1 - A.p('means', 0.3) : 0) * ladO
   const snP = b === 1 ? pulse(A.since('sn'), 0.8) : 0
   // b3: the map
   const mapO = b === 3 ? A.p('means', 0.4, 0.2) : 0
@@ -548,16 +625,19 @@ function And26({ A, P }) {
           ? <Txt x={516} y={190} s={19} w={800} anchor="end" fill={WARN} o={fourO}>interesting octet</Txt>
           : <Txt x={TT.x1 + 14} y={my + 7} s={19} w={800} anchor="start" fill={WARN} o={fourO}>interesting octet</Txt>}
       </g>
-      {/* the question pill */}
+      {/* the question pill + one caption over both ladders: both are ANDed with the new PC's mask */}
       <Tag x={P ? 270 : 480} y={P ? 214 : 194} text="same network?" s={20} o={qPillO} glow={snP} />
+      <Txt x={P ? 24 : 480} y={P ? 190 : 232} s={19} w={700} anchor={P ? 'start' : 'middle'} fill={SEC} o={capO}>{P ? 'with the new PC’s mask /26' : 'both ANDed with the new PC’s mask (/26)'}</Txt>
       {/* ladders */}
       <g opacity={ladO}>
         <Txt x={D ? 324 : 24} y={D ? 262 : 236} s={19} w={800} anchor={D ? 'middle' : 'start'} o={e11 > 0 ? 1 : 0.35}>{e11 > 0 ? t1 : 'FrontDesk'}</Txt>
-        <Txt x={D ? 712 : 24} y={D ? 262 : 440} s={19} w={800} anchor={D ? 'middle' : 'start'} o={e70 > 0 ? 1 : 0.35}>{e70 > 0 ? t2 : 'new PC'}</Txt>
-        <AndLadder P={P} rows={rowsOf(true, '00001011', a1, m1, res1, e11)} {...L1} cursor={cur1} colHi={colStr > 0.001 ? { from: 0, to: 2, style: 'outline', o: colStr } : undefined} />
-        <AndLadder P={P} rows={rowsOf(lbl2, '01000110', a2, m2, res2, e70)} {...L2} cursor={cur2} colHi={colStr > 0.001 ? { from: 0, to: 2, style: 'outline', o: colStr } : undefined} />
+        <Txt x={D ? 712 : 24} y={D ? 262 : 452} s={19} w={800} anchor={D ? 'middle' : 'start'} o={e70 > 0 ? 1 : 0.35}>{e70 > 0 ? t2 : 'new PC'}</Txt>
+        <ScanCursor G={g1} col={cur1} />
+        <ScanCursor G={g2} col={cur2} />
+        <AndLadder P={P} rows={rowsOf(true, '00001011', a1, m1, res1 ? upTo(res1, cur1) : res1, e11)} {...L1} colHi={colStr > 0.001 ? { from: 0, to: 2, style: 'outline', o: colStr } : undefined} />
+        <AndLadder P={P} rows={rowsOf(lbl2, '01000110', a2, m2, res2 ? upTo(res2, cur2) : res2, e70)} {...L2} colHi={colStr > 0.001 ? { from: 0, to: 2, style: 'outline', o: colStr } : undefined} />
         {resOut > 0.001 && [g1, g2].map((G, j) => { const r = G[2][0]; return <Box key={j} x0={r.x0 - 6} y0={r.y0 - 5} w={r.x1 - r.x0 + 12} h={r.h + 10} o={resOut} c={PRI} sw={2.2} dash /> })}
-        {qO > 0.001 && <Txt x={D ? 518 : 270} y={D ? 407 : 418} s={30} w={900} o={qO}>?</Txt>}
+        {qO > 0.001 && <Txt x={D ? 518 : 270} y={D ? 407 : 420} s={30} w={900} o={qO}>?</Txt>}
         {[g1, g2].map((G, j) => { const m = G[1][0], c0 = m.cells[0], c1 = m.cells[1]; const x = P ? 100 : (c0.x + c1.x + c1.w) / 2, y = P ? m.y0 + m.h / 2 : G[0][0].y0 - 44; return <g key={j}><OkMark x={x} y={y} o={okO} s={0.85} />{b === 3 && <Burst x={x} y={y} s={okS} reduced={R} r={16} />}</g> })}
       </g>
       {/* the network chips */}
@@ -567,7 +647,7 @@ function And26({ A, P }) {
         if (P) {
           return (
             <g opacity={diffO}>
-              {!late && <text x={270} y={412} fontSize={19} fontWeight={800} textAnchor="middle" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">192.168.10.0 <tspan fill={WARN}>≠</tspan> 192.168.10.64</text>}
+              {!late && <text x={270} y={414} fontSize={19} fontWeight={800} textAnchor="middle" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">192.168.10.0 <tspan fill={WARN}>≠</tspan> 192.168.10.64</text>}
               {late && <Tag x={270} y={470 + 24 * (1 - k)} text="FrontDesk: .0" s={19} mono fixedW={mw('FrontDesk: .0', 19) + 28} />}
               {late && <Tag x={270} y={506 + 24 * (1 - k)} text="new PC: .64" s={19} mono fixedW={mw('FrontDesk: .0', 19) + 28} />}
             </g>
@@ -594,7 +674,7 @@ function And26({ A, P }) {
           <PathD pts={[npPt, swPt, r1Pt]} p={A.p('gateway', 1.0, 0, lin)} o={gwO} c={WARN} />
         </g>
       )}
-      <Dock P={P} text={halfK ? 'Ticket · mask .192 · ½' : 'Ticket · mask .192'} hi={dockHi} />
+      <Dock P={P} text={halfK ? HALF : 'Ticket · mask .192?'} hi={dockHi} />
     </g>
   )
 }
@@ -640,6 +720,7 @@ function Reserved({ A, P }) {
   const sumO = b === 0 ? A.p('mask', 0.4) : b === 1 ? 1 - A.p('routing', 0.3) : 0
   const cO = b === 1 ? A.p('routing', 0.4) : b === 2 ? 1 : b === 3 ? 1 - A.p('fiftysix', 0.3) : 0
   const cP = b === 1 ? tp(A, 'routing', 'C 192.168.10.0/24', 0.2) : 1
+  const cTagO = b === 1 ? A.p('routing', 0.4, 0.5) : 0
   const c56O = b === 3 ? A.p('fiftysix', 0.4) * (P ? 1 - A.p('on', 0.3) : 1) : b === 4 && !P ? 1 - A.p('meet', 0.3) : 0
   const c56Txt = '256 − 2 = 254' + (A.on('formula') ? ` = 2${sup(8)} − 2 ✓` : '')
   const inUseO = b === 3 ? A.p('on', 0.4) : b === 4 && P ? 1 - A.p('meet', 0.3) : b === 4 ? 1 : 0
@@ -652,17 +733,12 @@ function Reserved({ A, P }) {
   const hullP = b === 4 ? A.p('plugged', 1, 0, easeInOut) : 0
   const lapO = b === 4 ? A.p('knows', 0.5) : 0
   const dhcpO = b === 4 ? A.p('laptop', 0.4) : 0
-  // ghost PCs
-  const gh1S = A.since('device'), gh2S = A.since('either')
-  const gh1 = b === 1 && A.on('device') ? clamp(gh1S / 0.8) : 0
-  const gh2 = b === 2 && A.on('either') ? clamp(gh2S / 0.6) : 0
-  const ghO1 = b === 1 ? A.p('device', 0.3) : b === 2 ? 1 - A.p('last', 0.4) : 0
   // mini map
   const nodes = {
     R1: { addr: '.1' }, FrontDesk: { addr: '.11', addrHi: b === 3 ? A.p('frontdesk', 0.3) : 0 }, ExamRoom: { addr: '.12', addrHi: b === 3 ? A.p('on', 0.3) : 0 }, Records: { addr: '.10', addrHi: b === 3 ? A.p('on', 0.3) : 0 },
   }
-  if (b === 4) nodes.laptop = { o: lapO, badge: dhcpO > 0.5 && !P ? 'DHCP: anyone?' : 'subnet?', badgeO: lapO }
-  // (the copies' arrival glows are merged in after the pings are built, below)
+  // b4: the new laptop joins the device row (the newPC slot, renamed)
+  if (b === 4) nodes.newPC = { o: lapO, name: P ? 'new laptop' : '' }
   // a packet fades as it reaches SW1 and its copies fade in as they leave it, so no chip sits on SW1's name
   const into = q => 1 - clamp((q - 0.8) / 0.2)
   const outOf = q => clamp((q - 0.35) / 0.15) * (1 - clamp((q - 0.85) / 0.15))
@@ -680,7 +756,7 @@ function Reserved({ A, P }) {
     else {
       const q = A.p('pass4', 0.8, 0.8, easeInOut)
       ;['ExamRoom', 'Records'].forEach(d => { pings.push({ path: ['SW1', d], p: q, ok: null, label: ' ', o: fade * outOf(q) }); got.push([d, clamp((q - 0.85) / 0.15) * fade]) })
-      pings.push({ path: ['SW1', 'R1'], p: q, stopAt: 0.75, ok: 'neutral', label: ' ', o: fade * clamp((q - 0.35) / 0.15) })
+      pings.push({ path: ['SW1', 'R1'], p: q, stopAt: 0.75, ok: null, label: ' ', o: fade * clamp((q - 0.35) / 0.15) * (1 - clamp((q - 0.7) / 0.1)) })
     }
   }
   if (b === 4 && A.on('laptop')) {
@@ -690,25 +766,65 @@ function Reserved({ A, P }) {
     ;['FrontDesk', 'ExamRoom', 'Records'].forEach(d => { pings.push({ path: ['SW1', d], p: q, ok: null, label: ' ', o: fade * outOf(q) }); got.push([d, clamp((q - 0.85) / 0.15) * fade]) })
   }
   got.forEach(([d, k]) => { nodes[d] = { ...(nodes[d] || {}), hi: Math.max(nodes[d]?.hi || 0, 0.6 * k) } })
-  const routersO = b === 4 ? A.p('pass4', 0.4, 1.6) * (1 - (P ? A.p('knows', 0.3) : 0)) : 0
+  // «pass4»: an uplink stub above R1 with a neutral ✕: not forwarded
+  const stubO = b === 4 ? A.p('pass4', 0.4, 1.4) : 0
+  const lbFade = P && b === 4 ? 1 - A.p('pass4', 0.3, 1.1) : 1
   const r1Glow = b === 3 ? A.p('r1', 0.3) : 0
   const L = lanGeo(P, 'mini')
   // the ends: strong neutral outlines at 0 and 255
   const endW = P ? 12 : 14
   const xL = G.x0, xR = G.x1
-  const ghostXY = (k, side) => (P ? (side ? [mix(400, 470, k), 448] : [mix(140, 70, k), 448]) : (side ? [mix(760, 846, k), 316] : [mix(200, 112, k), 316]))
   const lblY = G.y + (P ? 30 : 32)
   const pmO = b === 3 ? A.p('plus', 0.3) : b > 3 ? 1 : 0
   const mnO = b === 3 ? A.p('minus', 0.3) : b > 3 ? 1 : 0
-  const laneBusy = P ? Math.max(promO, sumO, cO, c56O, inUseO, lbO, dhcpO * (b === 4 ? 1 : 0)) : 0
+  const laneBusy = P ? Math.max(promO, sumO, cO, c56O, inUseO, lbO, cTagO) : 0
+  // the hull: our own outline, padded ≥ 16 around SW1's name, growing to take in the new laptop
+  const hullR = P ? [26, 118, mix(380, 514, lapO), 284] : [30, 132, mix(358, 448, lapO), 308]
+  const lapXY = lanPoint(P, 'mini', 'newPC')
+  const bub = P ? [430, 178] : [548, 194]
+  const bubTxt = dhcpO > 0.5 ? 'DHCP: anyone?' : 'subnet?'
+  const r1 = lanPoint(P, 'mini', 'R1')
+  // «device» / «either»: a ghost PC labelled .0 / .255 drops onto the bar's end, bounces off with a neutral ✕ and fades
+  // (it carries into the next beat's first second; 0.7 / 0.6 s = the time left in b1 / b2 after the cue)
+  const ghostS = (key, beat, left) => (b === beat ? A.since(key) : b === beat + 1 ? left + A.t : Infinity)
+  const ghostDrop = ({ sx, side, label }) => {
+    if (!Number.isFinite(sx) || sx < 0 || sx > 1.9) return null
+    const x = side ? xR - (P ? 28 : 32) : xL + (P ? 28 : 32)
+    const land = G.top - (P ? 21 : 21)
+    const y = sx < 0.45 ? mix(land - (P ? 64 : 70), land, easeInOut(sx / 0.45)) : mix(land, land - (P ? 26 : 32), Math.sin(Math.PI * 0.5 * clamp((sx - 0.45) / 0.45)))
+    const o = clamp(sx / 0.15) * (1 - clamp((sx - 1.2) / 0.6))
+    return (
+      <g opacity={o} data-obj="ghost pc">
+        <Dev type="pc" x={x} y={y} s={0.9} ghost={1} />
+        <Txt x={x + (side ? -36 : 36)} y={y + 7} s={19} w={800} mono anchor={side ? 'end' : 'start'}>{label}</Txt>
+        <XBadge x={x + (side ? 24 : -24)} y={y - 24} s={0.65} o={clamp((sx - 0.42) / 0.15)} tone="neutral" />
+      </g>
+    )
+  }
   return (
     <g data-obj="reserved">
-      <LanMap P={P} t={t} reduced={R} layout="mini" nodes={nodes} pings={pings} hull={hullO > 0.001 ? { o: hullO, p: hullP } : undefined} />
+      {hullO > 0.001 && <Hull rect={hullR} o={hullO} p={hullP} />}
+      <LanMap P={P} t={t} reduced={R} layout="mini" nodes={nodes} pings={pings} />
       {r1Glow > 0.001 && <Glow x0={L.r1Lbl[0] - 6} y0={L.r1Lbl[1] - 20} w={P ? 70 : 72} h={28} k={r1Glow} />}
-      {routersO > 0.001 && (P
-        ? <Tag x={290} y={118} anchor="start" text="routers stop it" s={19} o={routersO} />
-        : <Tag x={262} y={66} anchor="start" text="routers don’t pass it on" s={19} o={routersO} />)}
-      {P && dhcpO > 0.001 && b === 4 && <TopChip text="DHCP: anyone?" o={dhcpO} />}
+      {/* «pass4»: the uplink stub above R1, not forwarded */}
+      {stubO > 0.001 && (
+        <g opacity={stubO} data-obj="uplink stub">
+          <line x1={r1[0]} y1={r1[1] - 22} x2={r1[0]} y2={P ? 32 : 36} stroke={SEC} strokeWidth="3" strokeDasharray="5 5" />
+          <XBadge x={r1[0]} y={P ? 48 : 54} s={0.7} tone="neutral" />
+          <Txt x={r1[0] + 22} y={P ? 54 : 60} s={19} w={800} anchor="start">not forwarded</Txt>
+        </g>
+      )}
+      {/* the new laptop's bubble: "subnet?" then "DHCP: anyone?" */}
+      {lapO > 0.001 && (
+        <g opacity={lapO}>
+          <line x1={bub[0] - (P ? 20 : 60)} y1={bub[1] + 16} x2={lapXY[0] + 10} y2={lapXY[1] - 22} stroke={SEC} strokeWidth="2" />
+          <Tag x={bub[0]} y={bub[1]} text={bubTxt} s={19} c={WARN} glow={pulse(A.since('laptop'), 0.8)} P={P} />
+          {!P && <Txt x={lapXY[0] + 8} y={294} s={19} w={700}>new laptop</Txt>}
+        </g>
+      )}
+      {/* ghost PCs refused at the band's ends */}
+      {ghostDrop({ sx: ghostS('device', 1, 0.7), side: 0, label: '.0' })}
+      {ghostDrop({ sx: ghostS('either', 2, 0.6), side: 1, label: '.255' })}
       {/* host bits */}
       <Txt x={P ? 24 : 500} y={P ? 318 : 124} s={19} w={700} anchor="start" fill={SEC}>host bits</Txt>
       <BitCells P={P} geo={hg} bits={hbBits} typeP={hbP} state={hbState} />
@@ -730,21 +846,20 @@ function Reserved({ A, P }) {
       {/* +1 / −1 */}
       <Txt x={xL + endW + 14} y={lblY} s={19} w={800} anchor="start" o={pmO}>+1 → .1</Txt>
       <Txt x={xR - endW - 30} y={lblY} s={19} w={800} anchor="end" o={mnO}>.254 ← −1</Txt>
-      {/* ghost PCs refused at the ends */}
-      {ghO1 > 0.001 && (() => { const [x, y] = ghostXY(gh1, 0); return <g opacity={ghO1}><Dev type="pc" x={x} y={y} s={0.8} ghost={1} /><XBadge x={x + 28} y={y - 26} s={0.7} o={A.p('device', 0.3, 0.8)} tone="neutral" /></g> })()}
-      {b === 2 && A.on('either') && (() => { const [x, y] = ghostXY(gh2, 1); return <g opacity={A.p('either', 0.3)}><Dev type="pc" x={x} y={y} s={0.8} ghost={1} /><XBadge x={x + 28} y={y - 26} s={0.7} o={A.p('either', 0.3, 0.6)} tone="neutral" /></g> })()}
       {/* chips */}
       {!P && <Tag x={C1[0]} y={C1[1]} text={`2${sup('h')} − 2`} s={22} o={promO} glow={promGlow} />}
       {P && <TopChip text={`2${sup('h')} − 2`} s={20} o={promO} glow={promGlow} />}
       <Tag x={P ? 270 : C2[0]} y={P ? 42 : C2[1]} text="subnet = address + mask" s={P ? 19 : 20} o={sumO} />
       <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text="C 192.168.10.0/24" mono s={P ? 19 : 20} o={cO} p={cP} fixedW={mw('C 192.168.10.0/24', P ? 19 : 20) + 28} />
-      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text={c56Txt} s={P ? 19 : 20} o={c56O} />
+      {/* the routing-table chip's "C" explained (rest of b1) */}
+      <Txt x={P ? 372 : C1[0]} y={P ? 82 : 266} s={19} w={700} anchor={P ? 'start' : 'middle'} fill={SEC} o={cTagO}>C = connected</Txt>
+      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text={c56Txt} s={P ? 19 : 20} o={c56O} P={P} />
       {!P && <Txt x={80} y={508} s={19} w={700} anchor="start" fill={SEC} o={inUseO}>in use: .1–.12</Txt>}
       {P && <TopChip text="in use: .1–.12" o={inUseO * (b === 3 ? 1 : 0)} />}
       {/* b4: the limited broadcast */}
-      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text={allTxt} mono s={P ? 19 : 20} o={lbO * (P ? 1 - dhcpO : 1)} p={A.on('all') ? 1 : lbP * (15 / allTxt.length)} fixedW={mw(allTxt, P ? 19 : 20) + 28} />
-      <Tag x={P ? 270 : C2[0]} y={P ? 300 : C2[1]} text="limited broadcast" s={P ? 19 : 20} o={limO} warn />
-      <Dock P={P} text="Ticket · mask .192 · ½" o={1 - laneBusy} />
+      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text={allTxt} mono s={P ? 19 : 20} o={lbO * lbFade} p={A.on('all') ? 1 : lbP * (15 / allTxt.length)} fixedW={mw(allTxt, P ? 19 : 20) + 28} />
+      <Tag x={P ? 30 : C2[0]} y={P ? 118 : C2[1]} anchor={P ? 'start' : 'middle'} text="limited broadcast" s={P ? 19 : 20} o={limO} warn />
+      <Dock P={P} text={HALF} o={1 - laneBusy} />
     </g>
   )
 }
@@ -792,9 +907,31 @@ function WLine({ P, i, text, p = 1, o = 1, amber, glowSub, glowK = 0 }) {
     <g opacity={o}>
       {gl && <Glow x0={gl[0] - 4} y0={y - s} w={gl[1] - gl[0] + 8} h={s + 8} k={glowK} />}
       {amb && <Box x0={amb[0] + 1} y0={y - s - 1} w={amb[1] - amb[0] + 3} h={s + 10} sw={2.8} />}
-      <text x={P ? 270 - mw(text, s) / 2 : x} y={y} fontSize={s} fontWeight={800} textAnchor="start" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{shown.split('✓').map((t, i) => <tspan key={i}>{i > 0 && <tspan fill={OK}>✓</tspan>}{t}</tspan>)}</text>
+      <text x={P ? 270 - mw(text, s) / 2 : x} y={y} fontSize={s} fontWeight={800} textAnchor="start" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{shown.split('✓').map((t, i) => <tspan key={i}>{i > 0 && <tspan fill={OK}>✓</tspan>}{supSpans(t, s, P)}</tspan>)}</text>
     </g>
   )
+}
+
+// counting in blocks: an amber dot hops 0 → 32 → 64 …, 0.25 s a hop, leaving dashed arcs (they fade 1.2 s after the last hop)
+function HopArcs({ G, stops, s, h = 40 }) {
+  if (!Number.isFinite(s) || s < 0) return null
+  const n = stops.length - 1, T = 0.25
+  const o = 1 - clamp((s - n * T - 1.2) / 0.4)
+  if (o <= 0.001) return null
+  const base = G.top - 4
+  const els = []
+  let dot = null
+  for (let i = 0; i < n; i++) {
+    const k = clamp((s - i * T) / T)
+    if (k <= 0) break
+    const xa = G.xOf(stops[i]), xb = G.xOf(stops[i + 1]), xm = (xa + xb) / 2
+    const pts = []
+    for (let j = 0; j <= 16 * k; j++) { const u = j / 16; pts.push([mix(xa, xb, u), base - 4 * h * u * (1 - u)]) }
+    els.push(<path key={i} d={pts.map((q, j) => `${j ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ')} fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="5 4" />)
+    void xm
+    dot = pts[pts.length - 1]
+  }
+  return <g opacity={o} data-obj="hops">{els}{dot && <circle cx={dot[0]} cy={dot[1]} r="8" fill={WARN} stroke="var(--background)" strokeWidth="2" />}</g>
 }
 
 function BlockSize({ A, P }) {
@@ -811,6 +948,8 @@ function BlockSize({ A, P }) {
   const sp27 = A.since('p27')
   const addrP = b === 0 ? (A.on('seventyseven') ? 1 : Number.isFinite(sp27) && sp27 > 0.6 ? clamp((sp27 - 0.6) / 3.4) * 0.85 : 0) : 1
   const slide = b === 0 ? A.p('p27', 0.5, 0.3, easeInOut) : 1
+  // b0 «same»: a callback chip to the AND (gone on «network»)
+  const sameO = b === 0 ? A.p('same0', 0.4) * (1 - A.p('nq', 0.3)) : 0
   // working lines
   const L1full = 'mask: /27 = 255.255.255.224'
   const l1p = b === 0 ? (A.on('twentyfour') ? 1 : A.on('o3') ? 24 / 27 * A.p('o3', 0.6) + (12 / 27) * (1 - A.p('o3', 0.6)) : A.on('m27') ? mix(5 / 27, 12 / 27, A.p('m27', 0.4)) : A.on('mask') ? 5 / 27 : 0) : 1
@@ -850,21 +989,33 @@ function BlockSize({ A, P }) {
   const andLbl = b === 4 ? win(A, 'and', 'a77', 0.3, 0.4, 0, 0.4) : 0
   const mState = {}, aState = {}
   ;[0, 1, 2].forEach(i => { mState[i] = { hi: lastK } })
+  // «right»: the five bits right of the 32 bit are host bits; «thirty-one»: they count 0–31 inside one block
+  const hbK = b === 4 ? A.p('hostbits', 0.4) * (1 - A.p('survives', 0.4)) : 0
+  ;[3, 4, 5, 6, 7].forEach(i => { mState[i] = { ...(mState[i] || {}), warn: hbK } })
+  const to31O = b === 4 ? A.p('to31', 0.4) : b === 5 ? 1 - A.p('rule', 0.4) : 0
   ;[1, 4, 5, 7].forEach(i => { aState[i] = { hi: plusK } })
   const AL = P ? { x0: 118, y0: 222, pitch: 48 } : { x0: 330, y0: 128, pitch: 42 }
   const ag = andGeo(P, { rows: 3, width: 8, ...AL })
-  // hop marker (b4 «steps», b5 «count»)
-  const hopP = b === 4 ? A.p('steps', 1.4, 0, lin) : b === 5 ? A.p('count', 1.0, 0, lin) : 0
-  const hopO = (b === 4 ? A.p('steps', 0.2) * (1 - A.p('and', 0.4, 0.3)) : 0) + (b === 5 ? A.p('count', 0.2) : 0)
   const band64 = (b === 4 ? pulse(A.since('chk'), 1) : 0) + (b === 5 ? pulse(A.since('count'), 1.6) * 0.8 : 0)
   // b5 the rule card
   const ruleP = b === 5 ? tp(A, 'rule', 'block size = 256 − interesting octet', 0, 30) : 0
   const l5O = b === 5 ? A.p('l5', 0.4) : 0
   const magO = b === 5 ? A.p('magic', 0.4) : 0
+  // «not»: 255 − 224 = 31 ✕ (a neutral ghost line); «short»: → blocks one short; it fades on «magic»
+  const notO = b === 5 ? A.p('not255', 0.4) * (1 - A.p('magic', 0.4)) : 0
+  const shortP = b === 5 ? tp(A, 'short', ' → blocks one short') : 0
+  const notTxt = '255 − 224 = 31 ✕' + typ(' → blocks one short', shortP)
+  // «vals»: an octet has 256 values, 0 to 255: the line's two end labels glow until «short»
+  const valK = b === 5 ? win(A, 'vals', 'short', 0.3, 0.4) : 0
+  const v255K = b === 5 ? win(A, 'v255', 'short', 0.3, 0.4) : 0
+  // «each»: after the flash, the eight blocks stay as alternating light / darker segments
+  const altO = b === 1 ? (Number.isFinite(eachS) && eachS >= 0 ? clamp((eachS - 1.0) / 0.4) : 0) : b > 1 ? 1 : 0
   return (
     <g data-obj="block size">
       {glowLine > 0.001 && <rect x={G.x0 - 10} y={G.y - 30} width={G.span + 20} height={44} rx="12" fill={WARN} opacity={0.22 * glowLine} />}
+      {valK > 0.001 && <g><Glow x0={G.xOf(0) - 18} y0={G.y + (P ? 30 : 32) - 22} w={36} h={30} k={valK} /><Glow x0={G.xOf(256) - 26} y0={G.y + (P ? 30 : 32) - 22} w={52} h={30} k={v255K} /></g>}
       <AddrHead P={P} addr="192.168.10.77" pre="/27" preO={preO} addrP={addrP} slide={slide} />
+      <Tag x={P ? 270 : 480} y={P ? 100 : 96} text="= the AND, in your head" s={19} o={sameO} />
       <g opacity={qOut}>
         <QPills P={P} items={[{ text: nOk ? 'network ✓' : 'network?', o: nq }, { text: bOk ? 'broadcast ✓' : 'broadcast?', o: bq }, { text: uOk ? 'usable ✓' : 'usable?', o: uq }]} />
       </g>
@@ -881,6 +1032,7 @@ function BlockSize({ A, P }) {
           <Glow x0={P ? 18 : 268} y0={ag[2][0].y0 + 2} w={P ? 70 : 52} h={30} k={andLbl} />
           <AndLadder P={P} rows={[{ label: P ? '77' : 'address 77', value: a77 > 0 ? '01001101' : '', p: a77, state: aState }, { label: P ? '224' : 'mask 224', value: m224 > 0 ? '11100000' : '', p: m224, state: mState }, { label: 'AND', value: resV }]} {...AL} cursor={cursor}
             colHi={b32 > 0.001 ? { from: 2, to: 3, style: 'outline', o: b32 } : undefined} />
+          {hbK > 0.001 && <Txt x={P ? 440 : ag[1][0].x1 + 24} y={P ? 400 : ag[1][0].y0 + ag[1][0].h / 2 + 7} s={19} w={800} anchor={P ? 'middle' : 'start'} fill={WARN} o={hbK}>host bits</Txt>}
           {chkO > 0.001 && <Txt x={P ? 270 : ag[2][0].x1 + 24} y={P ? 402 : ag[2][0].y0 + ag[2][0].h / 2 + 9} s={P ? 22 : 24} w={800} mono anchor={P ? 'middle' : 'start'} o={chkO}>= 64 <tspan fill={OK}>✓</tspan></Txt>}
         </g>
       )}
@@ -890,25 +1042,37 @@ function BlockSize({ A, P }) {
           <Txt x={270} y={200} s={24} w={800}>{typ('block size =', ruleP * 2)}</Txt>
           <Txt x={270} y={232} s={24} w={800}>{typ('256 − interesting octet', ruleP * 2 - 1)}</Txt>
           <Txt x={270} y={266} s={20} w={700} o={l5O}>= the value of its last 1 bit</Txt>
-          <Txt x={270} y={300} s={20} w={700} fill={SEC} o={magO}>(the magic number)</Txt>
+          {notO > 0.001 && <text x={270} y={300} fontSize={20} fontWeight={700} textAnchor="middle" fill={SEC} opacity={notO}>{notTxt.split('✕').map((t2, i) => <tspan key={i}>{i > 0 && <tspan fill={PRI}>✕</tspan>}{t2}</tspan>)}</text>}
+          <Txt x={270} y={334} s={20} w={700} fill={SEC} o={magO}>(the magic number)</Txt>
         </g>
         : <g>
-          <rect x={216} y={130} width={528} height={118} rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" opacity={A.p('rule', 0.3)} />
-          <Txt x={480} y={166} s={24} w={800}>{typ('block size = 256 − interesting octet', ruleP)}</Txt>
-          <Txt x={480} y={200} s={20} w={700} o={l5O}>= the value of its last 1 bit</Txt>
-          <Txt x={480} y={232} s={20} w={700} fill={SEC} o={magO}>(the magic number)</Txt>
+          <rect x={216} y={128} width={528} height={136} rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" opacity={A.p('rule', 0.3)} />
+          <Txt x={480} y={162} s={24} w={800}>{typ('block size = 256 − interesting octet', ruleP)}</Txt>
+          <Txt x={480} y={192} s={20} w={700} o={l5O}>= the value of its last 1 bit</Txt>
+          {notO > 0.001 && <text x={480} y={222} fontSize={20} fontWeight={700} textAnchor="middle" fill={SEC} opacity={notO}>{notTxt.split('✕').map((t2, i) => <tspan key={i}>{i > 0 && <tspan fill={PRI}>✕</tspan>}{t2}</tspan>)}</text>}
+          <Txt x={480} y={252} s={20} w={700} fill={SEC} o={magO}>(the magic number)</Txt>
         </g>)}
       {/* the line */}
       {(() => {
         const bandA = G.xOf(64), bandB = G.xOf(96)
         return <g>{band64 > 0.001 && <Glow x0={bandA - 8} y0={G.y - 50} w={20} h={58} k={band64} />}{ringO > 0.001 && <g opacity={ringO}><circle cx={bandB} cy={G.y - 20} r={mix(14, 26, ringR)} fill="none" stroke={PRI} strokeWidth="2.6" /></g>}</g>
       })()}
+      {altO > 0.001 && [0, 1, 2, 3, 4, 5, 6, 7].map(i => <rect key={`alt${i}`} x={G.xOf(i * 32) + 2} y={G.y - 30} width={G.xOf(32) - G.xOf(0) - 4} height={28} rx="4" fill={NET} opacity={altO * (i % 2 ? 0.95 : 0.4)} />)}
       <NumberLine P={P} at={at} block={32} ticks={ticks} labels="all" band={bandO > 0.001 ? [64, 96] : undefined} bandO={bandO}
         octetLabel="4th octet" octetLabelO={octO}
         marker={m77 > 0.001 ? { v: 77, label: '77', drop: m77 } : undefined}
         netTag={netO > 0 ? { text: 'network .64', p: netO, o: P ? 1 : 0 } : undefined} bcTag={bcO > 0 ? { text: 'broadcast .95', p: bcO } : undefined}
         usable={useP > 0 ? { from: 65, to: 95, text: useTxt, p: useP } : undefined}
-        hop={hopO > 0.001 ? { stops: [0, 32, 64], p: hopP, o: clamp(hopO) } : undefined} />
+        />
+      {b === 4 && <HopArcs G={G} stops={[0, 32, 64, 96]} s={A.since('steps')} />}
+      {b === 5 && <HopArcs G={G} stops={[0, 32, 64]} s={A.since('count')} />}
+      {/* «thirty-one»: one block, its host bits counting 0–31 */}
+      {to31O > 0.001 && (
+        <g opacity={to31O} data-obj="one block">
+          <path d={`M ${G.xOf(0) + 2} ${G.top - (P ? 2 : 24)} L ${G.xOf(0) + 2} ${G.top - (P ? 10 : 32)} L ${G.xOf(32) - 2} ${G.top - (P ? 10 : 32)} L ${G.xOf(32) - 2} ${G.top - (P ? 2 : 24)}`} fill="none" stroke={PRI} strokeWidth="2.2" />
+          <Txt x={G.xOf(0)} y={G.top - (P ? 42 : 42)} s={19} w={800} anchor="start">0–31 inside a block</Txt>
+        </g>
+      )}
       {/* the bcTag's leader is drawn over the netTag by BlockLine; redraw the netTag (haloed) on top */}
       {!P && netO > 0 && <Lt x={G.xOf(64)} y={G.y + 64} s={20} w={800} anchor="start">{typ('network .64', netO)}</Lt>}
       {/* «each»: the eight blocks flash in turn */}
@@ -916,7 +1080,7 @@ function BlockSize({ A, P }) {
         const k = pulse(eachS - i * 0.1, 0.5)
         return k > 0.001 ? <rect key={i} x={G.xOf(i * 32) + 2} y={G.y - 30} width={G.xOf(32) - G.xOf(0) - 4} height={28} rx="4" fill={NET} stroke={PRI} strokeWidth="1.6" opacity={0.8 * k} /> : null
       })}
-      <Dock P={P} text="Ticket · mask .192 · ½" o={1} />
+      <Dock P={P} text={HALF} o={1} />
     </g>
   )
 }
@@ -928,7 +1092,11 @@ function BlockThird({ A, P }) {
   const atO = P ? { x0: 44, x1: 496, y: 520 } : atD
   const newO = b === 0 ? A.p('bigger', 0.4, 0.3) : 1
   const oldO = b === 0 ? 1 - A.p('bigger', 0.4) : 0
-  const G = blockGeo({ P, at: atN, window: P ? [0, 64] : undefined })
+  // b4 «trap»: the line zooms into the 32–48 block (window [0, 256|64] → [32, 48]); the pin pulls back to home
+  const zk = b === 4 ? (A.pin ? 1 - clamp(A.t / 0.8) : R ? A.p('trap', 0.01) : A.p('trap', 0.8, 0, easeInOut)) : 0
+  const homeHi = P ? 64 : 256
+  const wnd = zk > 0.001 ? [mix(0, 32, zk), mix(homeHi, 48, zk)] : (P ? [0, 64] : undefined)
+  const G = blockGeo({ P, at: atN, window: wnd })
   // address
   const preO = A.p('p20', 0.3)
   const addrFull = '172.16.45.200'
@@ -941,105 +1109,148 @@ function BlockThird({ A, P }) {
   const ambO = A.on('f240') || b > 0
   const intFrame = b === 0 ? A.p('interesting', 0.3) : b === 1 && P ? 1 - A.p('block', 0.3) : b >= 1 && !P ? 1 : 0
   const thirdP = b === 0 ? tp(A, 'third', 'interesting octet: the 3rd') : 1
-  const octO = b === 0 ? A.p('third', 0.4) : 1
+  const octO = (b === 0 ? A.p('third', 0.4) : 1) * (1 - zk)
   const l2 = '256 − 240' + (A.on('sixteen') || b > 1 ? ' = 16' : '')
   const l2p = b === 1 ? (A.on('block') ? 1 : 0) : b > 1 ? 1 : 0
-  const l3 = 'h = 12' + (A.on('twelfth') || b > 3 ? `: 2${sup(12)} = 4,096` : '') + (A.on('ninetyfour') || b > 3 ? ' − 2 = 4,094' : '')
-  const l3p = b === 3 ? (A.on('twelve') ? 1 : 0) : b > 3 ? 1 : 0
+  // b3: "h = 32 − 20" on «minus20», " = 12" on «twelve», then 2¹² and − 2 (phone: the powers on a 4th line)
+  const hp = (key, text) => (b === 3 ? tp(A, key, text, 0, 14) : b > 3 ? 1 : 0)
+  const hA = typ('h = 32 − 20', hp('minus20', 'h = 32 − 20')) + typ(' = 12', hp('twelve', ' = 12'))
+  const hB = typ(`2${sup(12)} = 4,096`, hp('twelfth', '2^ = 4,096')) + typ(' − 2 = 4,094', hp('ninetyfour', ' − 2 = 4,094'))
+  const l3 = P ? hA : hA + (hB ? ': ' + hB : '')
+  const l3p = hA ? 1 : 0
   // ticks
   const tSweep = b === 1 ? A.p('counted', 0.9, 0, lin) : b > 1 ? 1 : 0
   const tGlow = v => (b === 1 ? pulse(A.since({ 0: 't0', 16: 't16', 32: 't32', 48: 't48' }[v]), 0.9) : 0)
+  const altO = (b === 1 ? A.p('counted', 0.4, 1.0) : b > 1 ? 1 : 0) * (1 - zk)
   const m45 = b === 1 ? A.p('fortyfive', 0.5, 0, backOut) : b > 1 ? 1 : 0
   const bandO = b === 1 ? A.p('starts', 0.4) : b > 1 ? 1 : 0
-  // b2
-  const netFrame = b === 2 ? A.p('network', 0.3) : b > 2 ? 1 : 0
+  // b2: worded readouts typed on their words ("network " then the address; "broadcast " then the address)
+  const netW = b === 2 ? A.p('network', 0.4, 0, lin) : b > 2 ? 1 : 0
   const netP = b === 2 ? tp(A, 'n32', '172.16.32.0', 0, 8) : b > 2 ? 1 : 0
+  const netTxt = typ('network ', netW) + typ('172.16.32.0', netP)
   const evK = b === 2 ? win(A, 'everything', 'zeros', 0.3, 0.4) : 0
   const zK = b === 2 ? win(A, 'zeros', 'broadcast', 0.3, 0.4) : 0
   const ghO = b === 2 ? A.p('broadcast', 0.4) * (1 - A.p('fiftyfive', 0.4, 0.5)) : 0
+  const nxO = b === 2 ? A.p('nx48', 0.4) : b === 3 ? 1 - A.p('usable', 0.3) : 0
+  const nxPulse = b === 2 ? pulse(A.since('nx48'), 0.9) : 0
+  const minusP = b === 2 ? tp(A, 'fortyseven', ' · 48 − 1 = 47') : b === 3 ? 1 : 0
   const endRing = b === 2 ? A.p('fortyseven', 0.8, 0, lin) : 0
   const endO = b === 2 ? A.p('fortyseven', 0.3) : b === 3 ? 1 - A.p('usable', 0.4) : 0
-  const bcFrame = b === 2 ? A.p('bc2', 0.3) : b > 2 ? 1 : 0
+  const bcW = b === 2 ? A.p('bc2', 0.45, 0, lin) : b > 2 ? 1 : 0
   const bcP = b === 2 ? tp(A, 'fiftyfive', '172.16.47.255', 0, 8) : b > 2 ? 1 : 0
+  const bcTxt = typ('broadcast ', bcW) + typ('172.16.47.255', bcP)
   // b3
   const useP = b === 3 ? (A.on('fiftyfour') ? mix(0.5, 1, A.p('fiftyfour', 0.6)) : A.p('usable', 0.6) * 0.5) : 0
-  const useO = b === 3 ? 1 : b === 4 ? 1 - A.p('trap', 0.3) : b > 4 ? 0 : 0
-  const useTxt = P ? '.32.1 – ' + (A.on('fiftyfour') || b > 3 ? '.47.254' : '') + (A.on('ninetyfour') || b > 3 ? ' · 4,094' : '') : '172.16.32.1 – 172.16.47.254'
+  const useO = b === 3 ? 1 : b === 4 ? 1 - A.p('trap', 0.3) : 0
+  const useTxt = 'usable .32.1 – ' + (A.on('fiftyfour') || b > 3 ? '.47.254' : '') + (A.on('ninetyfour') || b > 3 ? ' · 4,094' : '')
   // b4
   const trapO = b === 4 ? A.p('trap', 0.4) : b > 4 ? 1 : 0
+  const slabO = b === 4 ? (A.pin ? zk : A.p('trap', 0.5, R ? 0 : 0.7)) : 0
   const lookK = b === 4 ? A.p('look', 0.8, 0, easeInOut) : b > 4 ? 1 : 0
   const c1p = b === 4 ? tp(A, 'thirtytwo', '172.16.32.255', 0, 8) : b > 4 ? 1 : 0
   const c2p = b === 4 ? tp(A, 'thirtythree', '172.16.33.0', 0, 8) : b > 4 ? 1 : 0
+  const seamO = (b === 4 ? A.p('thirtytwo', 0.4) : 0) * slabO
   const arent = b === 4 ? A.p('arent', 0.4) : b > 4 ? 1 : 0
-  const firstR = b === 4 ? A.p('first', 0.8, 0, lin) : 0, firstO = b === 4 ? A.p('first', 0.3) : b > 4 ? 1 : 0
-  const lastR = b === 4 ? A.p('last', 0.8, 0, lin) : 0, lastO = b === 4 ? A.p('last', 0.3) : b > 4 ? 1 : 0
-  const seam = [G.xOf(32.5), G.top]
-  const chipPos = P ? [[270, 360], [270, 396]] : [[150, 258], [420, 258]]
-  const chipW = P ? mw('172.16.32.255 ✓ usable host', 19) + 26 : 180
-  // the old (block's) line on frame 1 so the dissolve matches; it clears on «bigger»
-  const tick16 = {}
-  for (let v = 0; v <= (P ? 64 : 256); v += 16) tick16[v] = tSweep >= 1 ? 1 : clamp(tSweep * ((P ? 4 : 16) + 1.5) - v / 16)
+  const firstR = b === 4 ? A.p('first', 0.8, 0, lin) : 0, firstO = (b === 4 ? A.p('first', 0.3) : 0) * slabO
+  const lastR = b === 4 ? A.p('last', 0.8, 0, lin) : 0, lastO = (b === 4 ? A.p('last', 0.3) : 0) * slabO
+  // the zoomed slabs: desktop 16 in the strip (50 wide); phone two rows of 8 (50 wide) that replace the line
+  const rowY = [446, 494], slabH = 38
+  const slabRect = v => (P ? { x: 40 + ((v - 32) % 8) * 50, y: rowY[v < 40 ? 0 : 1], w: 50, h: slabH } : { x: G.xOf(v), y: G.top, w: G.xOf(v + 1) - G.xOf(v), h: G.thick })
+  const lineO = P ? 1 - slabO : 1
+  const s33 = slabRect(33)
+  const seamX = s33.x, seamY0 = s33.y - 12, seamY1 = s33.y + s33.h + 12
+  const chipPos = P ? [[270, 360], [270, 396]] : [[340, 258], [580, 258]]
   const xa = G.xOf(32), xb = G.xOf(48)
-  const narrow = !P
   const lblY = G.y + (P ? 30 : 32)
+  const tickO = {}
+  for (let v = 0; v <= homeHi; v += 16) tickO[v] = (tSweep >= 1 ? 1 : clamp(tSweep * ((P ? 4 : 16) + 1.5) - v / 16)) * (1 - clamp(zk * 1.6))
+  // desktop broadcast readout: start-anchored left of the 48 tick so it never runs off the frame
+  const bcFull = 'broadcast 172.16.47.255'
+  const bcX = Math.max(40, xb - tw(bcFull, 20))
   return (
     <g data-obj="block third">
       <AddrHead P={P} addr={addrFull} pre="/20" preO={preO} addrP={addrP} slide={slide} />
       {/* 4th octet highlight on the address («everything») */}
       {evK > 0.001 && (() => { const s = P ? 26 : 30; const full = addrFull + '/20'; const cx = P ? 270 : 480; const [a, c] = subX(full, '.200', cx, s); return <Glow x0={a - 4} y0={(P ? 100 : 96) - s / 2 - 4} w={c - a + 8} h={s + 8} k={evK} /> })()}
       <WLine P={P} i={0} text={L1} p={l1p} amber={ambO ? '.240' : null} />
-      <Tag x={P ? 270 : 360} y={P ? 236 - 7 : 150 - 7} anchor={P ? 'middle' : 'start'} text="interesting octet: the 3rd" s={19} o={intFrame} p={thirdP} warn fixedW={tw('interesting octet: the 3rd', 19) + 28} />
+      <Tag x={P ? 270 : 360} y={P ? 236 - 7 : 150 - 7} anchor={P ? 'middle' : 'start'} text="interesting octet: the 3rd" s={19} o={intFrame} p={thirdP} warn grow />
       <WLine P={P} i={1} text={l2} p={l2p} />
       <WLine P={P} i={2} text={l3} p={l3p} />
-      {/* the old line */}
+      {P && hB && <WLine P={P} i={3} text={hB} p={1} />}
+      {/* the old (block's) line on frame 1 so the dissolve matches; it clears on «bigger» */}
       {oldO > 0.001 && <NumberLine P={P} at={atO} block={32} labels="all" o={oldO} />}
       {/* the new line */}
       <g opacity={newO}>
+        {/* count in blocks: alternating segments stay after the sweep */}
+        {altO > 0.001 && Array.from({ length: homeHi / 16 }, (_, i) => <rect key={`alt${i}`} x={G.xOf(i * 16) + 2} y={G.y - 30} width={G.xOf(16) - G.xOf(0) - 4} height={28} rx="4" fill={NET} opacity={altO * (i % 2 ? 0.95 : 0.4)} />)}
         {[0, 16, 32, 48].map(v => { const k = tGlow(v); return k > 0.001 ? <Glow key={v} x0={G.xOf(v) - 18} y0={lblY - 22} w={36} h={30} k={k} /> : null })}
-        <NumberLine P={P} at={atN} window={P ? [0, 64] : undefined} stubs={P ? { right: [['… 256', 1]] } : undefined} block={16} ticks={tick16} labels="all"
-          band={bandO > 0.001 ? [32, 48] : undefined} bandO={bandO} octetLabel="3rd octet" octetLabelO={octO}
-          marker={m45 > 0.001 ? { v: 45, label: '45', drop: m45 } : undefined}
-          netTag={netP > 0 ? { text: '172.16.32.0', p: netP, o: P ? 1 : 0 } : undefined} bcTag={bcP > 0 ? { text: '172.16.47.255', p: bcP } : undefined}
-          usable={useO > 0.001 && useP > 0 ? { from: 32.06, to: 47.94, text: useTxt, p: useP, o: useO } : undefined} />
-        {!P && netP > 0 && <Lt x={xa} y={G.y + 64} s={20} w={800} anchor="start">{typ('172.16.32.0', netP)}</Lt>}
-        {/* «zeros»: the ".0" of the network tag glows */}
-        {zK > 0.001 && (P ? <Glow x0={40 + tw('172.16.32', 19) - 4} y0={580 - 20} w={30} h={28} k={zK} /> : <Glow x0={xa + tw('172.16.32', 20) - 4} y0={G.y + 64 - 20} w={30} h={28} k={zK} />)}
-        {/* placeholders for the tags (the frames) */}
-        {netFrame > 0.001 && netP <= 0 && (P ? <Box x0={36} y0={562} w={130} h={26} o={netFrame} c={SEC} dash sw={1.8} /> : <Box x0={xa - 4} y0={G.y + 44} w={130} h={28} o={netFrame} c={SEC} dash sw={1.8} />)}
-        {bcFrame > 0.001 && bcP <= 0 && (P ? <Box x0={36} y0={588} w={150} h={26} o={bcFrame} c={SEC} dash sw={1.8} /> : <Box x0={xb - 150} y0={G.y + 70} w={154} h={28} o={bcFrame} c={SEC} dash sw={1.8} />)}
-        {/* «broadcast» a ghost .255 chip beside the band's end */}
-        <Tag x={P ? 402 : 312} y={P ? G.top + 19 : G.top + 22} text=".255" mono s={19} o={ghO} dash />
-        {/* «forty-seven» the band's end rings + "47" inside the band */}
-        {endO > 0.001 && <g opacity={endO}><circle cx={xb} cy={G.top + G.thick / 2} r={mix(12, 18, endRing)} fill="none" stroke={PRI} strokeWidth="2.6" />{!P && <Lt x={xb + 22} y={G.top + G.thick / 2 + 7} s={19} w={800} mono anchor="start">47</Lt>}</g>}
+        <g opacity={lineO}>
+          <NumberLine P={P} at={atN} window={wnd} stubs={P ? { right: [['… 256', 1 - zk]] } : undefined} block={16} ticks={tickO} labels="all"
+            band={bandO > 0.001 ? [32, 48] : undefined} bandO={bandO} octetLabel="3rd octet" octetLabelO={octO}
+            marker={m45 > 0.001 ? { v: 45, label: '45', drop: m45, o: 1 - zk } : undefined}
+            netTag={netTxt ? { text: netTxt, p: 1, o: P ? 1 : 0 } : undefined} bcTag={P && bcTxt ? { text: bcTxt, p: 1 } : undefined}
+            usable={useO > 0.001 && useP > 0 ? { from: 32.06, to: 47.94, text: useTxt, p: useP, o: useO } : undefined} />
+        </g>
+        {P && slabO > 0.001 && <g opacity={slabO}>{netTxt && <Txt x={40} y={580} s={19} w={800} anchor="start">{netTxt}</Txt>}{bcTxt && <Txt x={40} y={606} s={19} w={800} anchor="start">{bcTxt}</Txt>}</g>}
+        {!P && netTxt && <Lt x={xa} y={G.y + 64} s={20} w={800} anchor="start">{netTxt}</Lt>}
+        {!P && bcTxt && <g>{xb > bcX && xb < bcX + tw(bcFull, 20) + 4 && <line x1={xb} y1={G.y + 12} x2={xb} y2={G.y + 70} stroke={SEC} strokeWidth="1.8" />}<Lt x={bcX} y={G.y + 90} s={20} w={800} anchor="start">{bcTxt}</Lt></g>}
+        {/* «zeros»: the ".0" of the network readout glows */}
+        {zK > 0.001 && (P ? <Glow x0={40 + tw('network 172.16.32', 19) - 4} y0={580 - 20} w={30} h={28} k={zK} /> : <Glow x0={xa + tw('network 172.16.32', 20) - 4} y0={G.y + 64 - 20} w={30} h={28} k={zK} />)}
+        {/* «broadcast» a ghost .255 where the broadcast readout's last octet will be typed */}
+        <Tag x={P ? 40 + tw(bcFull, 19) - 22 : bcX + tw(bcFull, 20) - 24} y={P ? 600 : G.y + 84} text=".255" mono s={19} o={ghO} dash />
+        {/* «nx48» the 48 tick pulses with "next block"; «fortyseven» adds 48 − 1 = 47 */}
+        {nxO > 0.001 && <g opacity={nxO}>
+          <Glow x0={xb - 16} y0={G.top - 6} w={32} h={G.thick + 20} k={nxPulse} />
+          <line x1={xb} y1={G.top - 4} x2={P ? 352 : 244} y2={P ? 442 : 322} stroke={SEC} strokeWidth="1.8" />
+          <Tag x={P ? 346 : 236} y={P ? 424 : 304} anchor="start" text={'next block' + (P ? '' : typ(' · 48 − 1 = 47', minusP))} s={19} grow />
+          {P && minusP > 0 && <Txt x={350} y={396} s={19} w={800} anchor="start">{typ('48 − 1 = 47', minusP)}</Txt>}
+        </g>}
+        {/* «forty-seven» the band's end ring */}
+        {endO > 0.001 && <g opacity={endO}><circle cx={xb} cy={G.top + G.thick / 2} r={mix(12, 18, endRing)} fill="none" stroke={PRI} strokeWidth="2.6" /></g>}
+        {/* b4 zoom: the slabs (each one 3rd-octet value = 256 addresses) */}
+        {slabO > 0.001 && <g opacity={slabO} data-obj="slabs">
+          {Array.from({ length: 16 }, (_, i) => { const v = 32 + i, r = slabRect(v); return <g key={v}><rect x={r.x + 1} y={r.y} width={r.w - 2} height={r.h} rx="4" fill={NET} stroke={PRI} strokeWidth="1.6" /><Txt x={r.x + r.w / 2} y={r.y + r.h / 2 + 7} s={P ? 19 : 20} w={800} mono>{String(v)}</Txt></g> })}
+          <Txt x={P ? 240 : 480} y={P ? 558 : G.y + 36} s={19} w={700} fill={SEC}>{P ? 'each slab = 256 addresses' : 'each slab = one 3rd-octet value = 256 addresses'}</Txt>
+        </g>}
+        {seamO > 0.001 && <g opacity={seamO} data-obj="seam">
+          <line x1={seamX} y1={seamY0} x2={seamX} y2={seamY1} stroke={WARN} strokeWidth="3.2" />
+          {(!P || arent < 0.999) && <Txt x={40} y={P ? 430 : 312} s={19} w={800} mono anchor="start" fill={WARN} o={P ? 1 - arent : 1}>.32.255 | .33.0</Txt>}
+          {arent > 0.001 && <text x={40} y={P ? 430 : 338} fontSize={19} fontWeight={800} textAnchor="start" fill={PRI} opacity={arent}>just a seam: usable <tspan fill={OK}>✓</tspan></text>}
+        </g>}
         {/* trap */}
-        {trapO > 0.001 && <Tag x={P ? 470 : 620} y={P ? 360 : 258} text="trap" s={20} o={trapO} warn />}
+        {trapO > 0.001 && <Tag x={P ? 470 : 800} y={P ? 360 : 258} text="trap" s={20} o={trapO} warn />}
         {lookK > 0.001 && [0, 1].map(j => {
           const [tx, ty] = chipPos[j]
-          const x = mix(seam[0], tx, lookK), y = mix(seam[1], ty, lookK)
+          const sx = seamX, sy = s33.y
+          const x = mix(sx, tx, lookK), y = mix(sy, ty, lookK)
           const txt = j === 0 ? '172.16.32.255' : '172.16.33.0'
           const pp = j === 0 ? c1p : c2p
+          const shown = typ(txt, pp)
+          if (!shown) return null
           if (P) {
+            const w = mw(shown, 19) + (arent > 0.5 ? tw('  ✓ usable host', 19) : 0) + 28
             return (
               <g key={j}>
-                <rect x={x - chipW / 2} y={y - 17} width={chipW} height={34} rx="17" fill="var(--surface)" stroke={WARN} strokeWidth="2.6" />
-                <text x={x - chipW / 2 + 14} y={y + 7} fontSize={19} fontWeight={800} textAnchor="start" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{typ(txt, pp)}{arent > 0.5 && <tspan fill={OK}>{'  ✓'}</tspan>}{arent > 0.5 && <tspan fontFamily="system-ui, sans-serif"> usable host</tspan>}</text>
+                <rect x={x - w / 2} y={y - 17} width={w} height={34} rx="17" fill="var(--surface)" stroke={WARN} strokeWidth="2.6" />
+                <text x={x - w / 2 + 14} y={y + 7} fontSize={19} fontWeight={800} textAnchor="start" fill={PRI} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">{shown}{arent > 0.5 && <tspan fill={OK}>{'  ✓'}</tspan>}{arent > 0.5 && <tspan fontFamily="system-ui, sans-serif"> usable host</tspan>}</text>
               </g>
             )
           }
+          const w = mw(shown, 20) + 28
           return (
             <g key={j}>
-              <rect x={x - chipW / 2} y={y - 18} width={chipW} height={36} rx="18" fill="var(--surface)" stroke={WARN} strokeWidth="2.6" />
-              <Txt x={x} y={y + 7} s={20} w={800} mono>{typ(txt, pp)}</Txt>
+              <rect x={x - w / 2} y={y - 18} width={w} height={36} rx="18" fill="var(--surface)" stroke={WARN} strokeWidth="2.6" />
+              <Txt x={x} y={y + 7} s={20} w={800} mono>{shown}</Txt>
               <Txt x={x} y={y + 36} s={19} w={700} o={pp >= 1 ? 1 - arent : 0} fill={SEC}>{j === 0 ? 'looks like a broadcast' : 'looks like a network'}</Txt>
               <text x={x} y={y + 36} fontSize={19} fontWeight={800} textAnchor="middle" fill={PRI} opacity={arent}><tspan fill={OK}>✓</tspan> usable host</text>
             </g>
           )
         })}
-        {firstO > 0.001 && <g opacity={firstO}><circle cx={xa} cy={G.top + G.thick / 2} r={mix(14, 22, firstR)} fill="none" stroke={PRI} strokeWidth="2.6" /></g>}
-        {lastO > 0.001 && <g opacity={lastO}><circle cx={xb} cy={G.top + G.thick / 2} r={mix(14, 22, lastR)} fill="none" stroke={PRI} strokeWidth="2.6" /></g>}
+        {/* «first» / «last»: only the outer edges of the whole block */}
+        {firstO > 0.001 && (() => { const r = slabRect(32); return <circle cx={r.x + (P ? 1 : -6)} cy={r.y + r.h / 2} r={mix(P ? 10 : 12, P ? 16 : 18, firstR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={firstO} /> })()}
+        {lastO > 0.001 && (() => { const r = slabRect(47); return <circle cx={r.x + r.w + (P ? -1 : 6)} cy={r.y + r.h / 2} r={mix(P ? 10 : 12, P ? 16 : 18, lastR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={lastO} /> })()}
       </g>
-      {narrow && null}
-      <Dock P={P} text="Ticket · mask .192 · ½" o={1} />
+      <Dock P={P} text={HALF} o={1} />
     </g>
   )
 }
@@ -1074,23 +1285,24 @@ function TinyBlocks({ A, P }) {
   const p1 = b === 1 ? pulse(A.since('thirty') - 0.9, 1) : 0
   // b1 link tag
   const linkP = b === 1 ? (A.on('thirty') ? 1 : tp(A, 'oh', '203.0.113.0/30', 0, 3.6) * 0.8) : b > 1 ? 1 : 0
-  const labO = b === 1 ? A.p('twenty', 0.4) : b === 2 ? 1 : b === 3 ? 1 - A.p('syslog', 0.3) : 0
+  // the Lab 20 pill sits UNDER the ticket pill (b1–b4); «l20» (b4) adds the loopback's line with a pop
+  const labO = b === 1 ? A.p('twenty', 0.4) : b > 1 ? 1 : 0
+  const l20K = b === 4 ? A.p('l20', 0.4, 0, backOut) : 0
   // b2 what-if
   const S2 = P ? { x0: 180, x1: 360, y0: 320, h: 44 } : { x0: 405, x1: 555, y0: 300, h: 44 }
   const bothO = b === 2 ? A.p('both', 0.3) : 0
   const needO = b === 2 ? A.p('need', 0.3) * (1 - A.p('usual', 0.3)) : 0
   const qO = b === 2 ? A.p('equipment', 0.3) * (1 - A.p('usual', 0.3, 0.6)) : 0
   const usualO = b === 2 ? A.p('usual', 0.4, 0.3) : b > 2 ? 1 : 0
-  // b3
-  const oneO = b === 3 ? A.p('single', 0.4) : 0
-  const routeO = b === 3 ? A.p('route', 0.4) : 0
-  const loopO = b === 3 ? A.p('loopback', 0.4) : 0
+  // b3 /32 + the loopback; b4 R1's loopback (address, "added in ch 1.4", the table line)
+  const at34 = (key, d = 0.4) => (b === 3 ? A.p(key, d) : b === 4 ? 1 : 0)
+  const oneO = at34('single'), routeO = at34('route'), loopO = at34('loopback')
   const upRot = b === 3 ? 360 * A.p('up', 1.0, 0, easeInOut) : 0
-  const ipP = b === 3 ? tp(A, 'zero', '10.255.255.1', 0, 5) : 0
-  const addedK = b === 3 ? pulse(A.since('added'), 1) : 0
-  const fromO = b === 3 ? A.p('syslog', 0.4) : 0
-  const tabP = b === 3 ? tp(A, 'table', 'C 10.255.255.1/32 · Loopback0', 0, 14) : 0
-  const tabO = b === 3 ? A.p('table', 0.3) : 0
+  const ipP = b === 4 ? tp(A, 'zero', '10.255.255.1', 0, 5) : 0
+  const addedK = b === 4 ? pulse(A.since('added'), 1) : 0
+  const fromO = b === 4 ? A.p('added', 0.4) : 0
+  const tabP = b === 4 ? tp(A, 'table', 'C 10.255.255.1/32 · Loopback0', 0, 14) : 0
+  const tabO = b === 4 ? A.p('table', 0.3) : 0
   const cell = (S, i, txt, extra = {}) => {
     const w = (S.x1 - S.x0) / (S.n || 4)
     const x = S.x0 + i * w
@@ -1104,7 +1316,8 @@ function TinyBlocks({ A, P }) {
   }
   const lblY = S4.y0 + S4.h + 24
   const r1End = P ? [r1[0] + 52, 176] : [r1[0] + 56, 180], ispEnd = P ? [isp[0] - 52, 176] : [isp[0] - 56, 180]
-  const loopXY = P ? [r1[0] - 52, 200] : [r1[0] - 62, 200]
+  const loopXY = P ? [62, 200] : [r1[0] - 112, 200]
+  const loopLX = P ? 24 : loopXY[0], loopAn = P ? 'start' : 'middle'
   return (
     <g data-obj="tiny">
       {/* the routers and the link */}
@@ -1159,23 +1372,34 @@ function TinyBlocks({ A, P }) {
           <Txt x={P ? 276 : 480} y={(P ? 470 : 410) + 7} s={19} w={800}>one address</Txt>
         </g>
       )}
-      <Tag x={P ? 270 : 564} y={P ? 524 : 410} anchor={P ? 'middle' : 'start'} text="→ one host" s={19} o={routeO} />
+      <Tag x={P ? 270 : 564} y={P ? 524 : 410} anchor={P ? 'middle' : 'start'} text="→ one device" s={19} o={routeO} />
       {loopO > 0.001 && (
         <g opacity={loopO}>
-          <Glow x0={loopXY[0] - 20} y0={loopXY[1] - 20} w={40} h={40} k={addedK} rx={20} />
+          <line x1={loopXY[0] + 24} y1={200} x2={r1[0] - RS * 28} y2={200} stroke={SEC} strokeWidth="2" strokeDasharray="5 4" />
+          <Glow x0={loopXY[0] - 22} y0={loopXY[1] - 22} w={44} h={44} k={addedK} rx={22} />
           <g transform={`rotate(${upRot} ${loopXY[0]} ${loopXY[1]})`}><StoryGlyph kind="loop" x={loopXY[0]} y={loopXY[1]} s={1.3} /></g>
-          <Txt x={r1[0]} y={250} s={19} w={800}>Loopback0</Txt>
-          {ipP > 0.001 && <Txt x={r1[0]} y={274} s={19} w={800} mono>{typ('10.255.255.1', ipP)}</Txt>}
+          <Txt x={loopLX} y={250} s={19} w={800} anchor={loopAn}>Loopback0</Txt>
+          {ipP > 0.001 && <Txt x={loopLX} y={274} s={19} w={800} mono anchor={loopAn}>{typ('10.255.255.1', ipP)}</Txt>}
+          <Txt x={loopLX} y={298} s={19} w={700} fill={SEC} anchor={loopAn} o={fromO}>added in ch 1.4</Txt>
         </g>
       )}
-      {!P && <Tag x={r1[0] + 56} y={244} anchor="start" text="from 1.4" s={19} o={fromO} />}
-      {P && <TopChip text="from 1.4" o={fromO} />}
       {tabO > 0.001 && (P
         ? <g opacity={tabO}><Txt x={270} y={596} s={19} w={800} mono>{typ('C 10.255.255.1/32', tabP * 1.7)}</Txt><Txt x={270} y={620} s={19} w={800} mono>{typ('Loopback0', tabP * 2.2 - 1.2)}</Txt></g>
-        : <Tag x={480} y={480} text="C 10.255.255.1/32 · Loopback0" mono s={19} o={tabO} p={tabP} fixedW={mw('C 10.255.255.1/32 · Loopback0', 19) + 28} />)}
-      {/* the Lab 20 chip (top lane) */}
-      <Tag x={P ? 270 : 920} y={P ? 42 : 46} anchor={P ? 'middle' : 'end'} text="Lab 20 · C 203.0.113.0/30" s={19} o={labO} />
-      <Dock P={P} text="Ticket · mask .192 · ½" o={clamp(1 - 3 * Math.max(labO, P ? fromO : 0))} />
+        : <Tag x={480} y={480} text="C 10.255.255.1/32 · Loopback0" mono s={19} o={tabO} p={tabP} grow />)}
+      {/* the Lab 20 pill under the ticket pill; «l20» adds a second line */}
+      {labO > 0.001 && (() => {
+        const t1 = 'Lab 20 · C (connected) 203.0.113.0/30', t2 = '+ C 10.255.255.1/32'
+        const W = tw(t1, 19) + 28, H = 33 + 26 * clamp(l20K)
+        const x0 = P ? 270 - W / 2 : 920 - W, y0 = 84 - 16.5
+        return (
+          <g opacity={labO} data-obj="lab20">
+            <rect x={x0} y={y0} width={W} height={H} rx={16.5} fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+            <Txt x={x0 + W / 2} y={84 + 7} s={19} w={800}>{t1}</Txt>
+            {l20K > 0.001 && <Txt x={x0 + W / 2} y={84 + 33} s={19} w={800} mono o={clamp(l20K)}>{t2}</Txt>}
+          </g>
+        )
+      })()}
+      <Dock P={P} text={HALF} o={1} />
     </g>
   )
 }
@@ -1203,8 +1427,16 @@ function TicketSolve({ A, P }) {
   const mkLbl = b === 0 ? win(A, 'mk0', 'ninetytwo', 0.3, 0.3) : 0
   const amb192 = (b === 1 ? A.p('interesting', 0.3) : b > 1 && b < 5 ? 1 : b === 5 ? 1 - A.p('zero', 0.3) : 0)
   const fixP = b === 5 ? A.p('zero', 1.4, 0, lin) : b > 5 ? 1 : 0
-  const faultO = b === 5 && A.on('fix') && !A.on('zero') ? 1 : 0
-  const warnO = (b === 3 && A.on('hand')) || b === 4 || (b === 5 && !A.on('zero')) ? 1 : 0
+  const warnO = (b === 3 && A.on('hand')) || b === 4 || (b === 5 && !A.on('wrongm')) ? 1 : 0
+  const wrongO = b === 5 && A.on('wrongm') && !A.on('zero') ? 1 : 0
+  const wrongChip = b === 5 ? A.p('wrongm', 0.3) * (1 - A.p('twentyfour', 0.3)) : 0
+  // b6 what-if (/26 intended): «split» the card's mask → .192 and gateway → .65, the .64–.127 block outlined; «twentyone» back
+  const wfP = b === 6 ? A.p('split', 1.4, 0, lin) : 0
+  const backK = b === 6 ? A.p('twentyone', 0.5) : b > 6 ? 1 : 0
+  const wk = b === 6 ? A.p('split', 0.5) * (1 - backK) : 0
+  const ifO = b === 6 ? A.p('split', 0.3, 0.2) * (P ? 1 - A.p('rule', 0.3) : 1 - backK) : 0
+  const okK = b === 6 ? pulse(A.since('inside'), 1.0) : 0
+  const okO = b === 6 ? A.p('inside', 0.3) * (1 - backK) : 0
   // ---- the line
   const tickO = b === 1 ? A.p('sixtyfour', 0.5) : b > 1 ? 1 : 0
   const bandO = b === 1 ? A.p('twentyeight', 0.4) : b > 1 ? 1 : 0
@@ -1221,12 +1453,14 @@ function TicketSolve({ A, P }) {
   if (m11 > 0.001) markers.push({ v: 11, label: '.11', drop: m11, lane: 2 })
   const m90 = b === 4 ? A.p('ninety', 0.5, 0, backOut) * (1 - A.p('one', 0.4)) : 0
   if (m90 > 0.001) markers.push({ v: 90, label: '.90', drop: m90, o: m90, tone: 'note' })
-  const m65 = b === 6 ? A.p('inside', 0.5, 0, backOut) : b > 6 ? 1 : 0
-  if (m65 > 0.001) markers.push({ v: 65, label: '.65', drop: m65, lane: 2, tone: 'note' })
+  const m65 = b === 6 ? A.p('split', 0.5, 0.4, backOut) * (1 - backK) : 0
+  if (m65 > 0.001) markers.push({ v: 65, label: null, drop: m65, o: m65, lane: 1 })
+  // b6: .1 and .11 dim while the what-if holds; .70 and .65 carry their own labels beside their pins
+  markers.forEach(m => { if (b === 6 && (m.v === 1 || m.v === 11)) m.o = (m.o ?? 1) * (1 - 0.65 * wk); if (b === 6 && m.v === 70) m.label = null })
   const q2 = b === 2 ? A.p('outside', 0.3) * (0.6 + 0.4 * pulse(A.since('outside'), 0.8)) : 0
   const blk0 = b === 3 ? A.p('sixtythree', 0.4) : b === 4 ? 1 : b === 5 ? 1 - A.p('one5', 0.3) : 0
   const itsNet = b === 3 ? A.p('nw3', 0.4) : b === 4 ? 1 : b === 5 ? 1 - A.p('one5', 0.3) : 0
-  const ghostB = b === 6 ? A.p('other', 0.4, 1.2) : b > 6 ? 1 : 0
+  const ghostB = b === 6 ? A.p('other', 0.4, 1.2) * (1 - backK) : 0
   const splitS = A.since('split')
   // the readout / phone tags
   const netP = b === 1 ? tp(A, 'network', 'network .64') : b > 1 ? 1 : 0
@@ -1240,13 +1474,14 @@ function TicketSolve({ A, P }) {
   const andBlk = b === 0 ? A.p('everything', 0.3) * (P ? 1 - A.p('everything', 0.3, 2.5) : 1 - A.p('seventy', 0.3, 4.6)) : 0
   const blkChip = b === 1 ? A.p('block', 0.3) : b === 2 ? 1 : b === 3 ? 1 - A.p('out3', 0.3) : 0
   const blkTxt = 'block = 256 − 192' + (A.on('sixtyfour') || b > 1 ? ' = 64' : '')
-  const outChip = b === 3 ? A.p('out3', 0.3, 0.2) * (1 - A.p('checked', 0.3)) : 0
+  const outChip = b === 3 ? A.p('out3', 0.3, 0.2) * (1 - A.p('exam3', 0.3)) : 0
+  const examChip = b === 3 ? A.p('exam3', 0.3, 0.2) * (1 - A.p('checked', 0.3)) : 0
   const chkChip = b === 3 ? A.p('checked', 0.3) * (P ? 1 - A.p('checked', 0.3, 2.5) : 1) : b === 4 && !P ? 1 - A.p('question', 0.3) : 0
   const habitS = A.since('habit')
   const okHabit = b === 3 ? A.p('habit', 0.3) : 0
   // b4
   const sympO = b === 4 ? A.p('symptoms', 0.4) * (1 - A.p('rch', 0.4)) : 0
-  const bubO = b === 4 ? A.p('question', 0.4) * (P ? 1 - A.p('choice', 0.3) : 1) : b === 5 ? (P ? 0 : 1 - A.p('fix', 0.3)) : 0
+  const bubO = b === 4 ? A.p('question', 0.4) * (P ? 1 - A.p('choice', 0.3) : 1) : b === 5 ? (P ? 0 : 1 - A.p('wrongm', 0.3)) : 0
   const bubOk = b === 4 ? A.p('pingx', 0.3) : b === 5 ? 1 : 0
   const remoteO = b === 4 ? A.p('remote', 0.4) : b === 5 ? 1 - A.p('fix', 0.3) : 0
   const decO = b === 4 ? A.p('choice', 0.4) : b === 5 ? 1 - A.p('fix', 0.3) : 0
@@ -1264,13 +1499,12 @@ function TicketSolve({ A, P }) {
   const stamp = b === 5 ? A.p('work', 0.5, 0.35) : b === 6 ? 1 : 0
   const lineO = 1 - clamp(tkK * 1.6)
   // b6
-  const orO = b === 6 ? A.p('inside', 0.3) * (P ? 1 - A.p('rule', 0.3) : 1 - A.p('twentyone', 0.3)) : 0
   const ruleO = b === 6 ? A.p('rule', 0.4) * (P ? 1 - A.p('twentyone', 0.3) : 1) : b > 6 && !P ? 1 : 0
   const labO = b === 6 ? A.p('twentyone', 0.4) : b > 6 ? 1 : 0
-  const labTxt = 'Lab 21 ·' + (A.on('big') || b > 6 ? ' mask too big: /24 on a /26' : '')
-  const labPulse = b === 6 ? pulse(A.since('purpose'), 0.8) + pulse(A.since('works'), 0.8) : 0
-  const bgK = b === 6 ? win(A, 'bg6', 'works', 0.3, 0.4) : 0
-  const dockText = b >= 6 && A.p('other', 0.3, 1.2) > 0.5 ? 'Ticket ✓' : 'Ticket · mask .192 · ½'
+  const labTxt = 'Lab 21' + (A.on('purpose') || b > 6 ? ' · opposite mistake' : '') + (A.on('big') || b > 6 ? ': /24 on a /26' : '')
+  const labPulse = b === 6 ? win(A, 'bg6', 'works', 0.3, 0.4) + pulse(A.since('works'), 0.8) : 0
+  const bgK = (b === 6 && A.on('big')) || b > 6 ? 1 : 0
+  const dockText = b >= 6 && A.p('other', 0.3, 1.2) > 0.5 ? 'Ticket ✓' : HALF
   const dockHi = b === 0 ? pulse(A.since('ticket'), 0.9) : 0
   // ---- the map
   const L = lanGeo(P, lay)
@@ -1307,7 +1541,7 @@ function TicketSolve({ A, P }) {
   const chipBase = P ? [[470, 150], [470, 110]] : [[522, 352], [522, 296]]
   const toSw = (p0, k) => { const d = [swP[0] - p0[0], swP[1] - p0[1]], l = Math.hypot(d[0], d[1]); return [p0[0] + (d[0] / l) * 30 * k, p0[1] + (d[1] / l) * 30 * k] }
   // phone top lane: one chip at a time
-  const pTop = P ? Math.max(andBlk, blkChip, outChip, chkChip, bubO, decO * (b === 4 ? 1 : 0), clinicO, orO, ruleO * (b === 6 ? 1 : 0), labO, pingsO * pingsK) : 0
+  const pTop = P ? Math.max(andBlk, blkChip, outChip, examChip, chkChip, bubO, decO * (b === 4 ? 1 : 0), wrongChip, clinicO, ifO, ruleO * (b === 6 ? 1 : 0), labO, pingsO * pingsK) : 0
   const dockO = P ? 1 - pTop : (1 - labO) * (1 - tkK)
   const cardTop = P ? 300 : 100
   // the TicketCard (opens from the dock chip)
@@ -1336,8 +1570,14 @@ function TicketSolve({ A, P }) {
         : <Tag x={40} y={500} anchor="start" text="looks remote" s={19} o={remoteO} warn />)}
       {!P && <Tag x={460} y={502} text="local? no → gateway" s={19} o={decO} />}
       {/* the card */}
-      <AddressCard P={P} compact={P} title="new PC · IP configuration" rows={rows} hi={{ 0: rHi[0], 1: rHi[1], 2: rHi[2] }}
-        fault={faultO ? [1] : []} warn={warnO ? [2] : []} fix={fixP > 0 ? { 1: { text: '255.255.255.0', p: fixP } } : {}} />
+      {b === 6 && wfP > 0
+        ? <>
+          <AddressCard P={P} compact={P} title="new PC · IP configuration" o={1 - backK} rows={[rows[0], [rows[1][0], '255.255.255.0'], rows[2]]}
+            warn={wfP > 0.5 ? [1, 2] : []} fix={{ 1: { text: '255.255.255.192', p: wfP }, 2: { text: '192.168.10.65', p: wfP } }} />
+          <AddressCard P={P} compact={P} title="new PC · IP configuration" o={backK} rows={[rows[0], [rows[1][0], '255.255.255.0'], rows[2]]} />
+        </>
+        : <AddressCard P={P} compact={P} title="new PC · IP configuration" rows={rows} hi={{ 0: rHi[0], 1: rHi[1], 2: rHi[2] }}
+          warn={wrongO ? [1] : warnO ? [2] : []} fix={fixP > 0 ? { 1: { text: '255.255.255.0', p: fixP } } : {}} />}
       {(() => {
         // the mask row's label glow and the .192 outline
         const C = P ? { lx: 40, vx: 170, rows: [326, 360, 394] } : { lx: 568, vx: 728, rows: [180, 222, 264] }
@@ -1353,11 +1593,25 @@ function TicketSolve({ A, P }) {
         {bandPulse > 0.001 && <Glow x0={G.xOf(64)} y0={G.top - 6} w={G.xOf(Math.min(128, winHi)) - G.xOf(64)} h={thick + 12} k={bandPulse} />}
         <NumberLine P={P} at={at} window={[0, winHi]} thick={thick} block={64} ticks={tickO} labels="all"
           stubs={wideK < 0.999 ? { right: [['… 256', tickO * (1 - wideK)]] } : undefined}
-          band={bandO > 0.001 ? (wideK > 0.001 ? [0, 256] : [64, 128]) : undefined} bandO={bandO}
+          band={bandO > 0.001 ? (wideK > 0.001 && wk < 0.5 ? [0, 256] : [64, 128]) : undefined} bandO={bandO}
           markers={markers}
-          netTag={P && netP > 0 ? { text: fixedRO > 0.5 ? 'network .0' : 'network .64', p: fixedRO > 0.5 ? 1 : netP } : undefined}
-          bcTag={P && bcP > 0 ? { text: fixedRO > 0.5 ? 'broadcast .255' : 'broadcast .127', p: fixedRO > 0.5 ? 1 : bcP } : undefined}
-          usable={P && nbP > 0 ? { text: fixedRO > 0.5 ? 'usable .1–.254 · 254' : 'neighbors .65' + typ('–.126 · 62', nb2P), p: fixedRO > 0.5 ? 1 : nbP } : undefined} />
+          netTag={P && netP > 0 ? { text: fixedRO > 0.5 && wk < 0.5 ? 'network .0' : 'network .64', p: fixedRO > 0.5 ? 1 : netP } : undefined}
+          bcTag={P && bcP > 0 ? { text: fixedRO > 0.5 && wk < 0.5 ? 'broadcast .255' : 'broadcast .127', p: fixedRO > 0.5 ? 1 : bcP } : undefined}
+          usable={P && nbP > 0 ? { text: wk >= 0.5 ? 'usable .65–.126 · 62' : fixedRO > 0.5 ? 'usable .1–.254 · 254' : 'neighbors .65' + typ('–.126 · 62', nb2P), p: fixedRO > 0.5 ? 1 : nbP } : undefined} />
+        {/* b6 what-if: the .64–.127 block outlined amber; .65 and .70 labelled either side of their pins */}
+        {wk > 0.001 && <rect x={G.xOf(64) + 1} y={G.top - 3} width={G.xOf(128) - G.xOf(64) - 2} height={thick + 6} rx="5" fill="none" stroke={WARN} strokeWidth="2.6" opacity={wk} />}
+        {b === 6 && (() => {
+          const ly = P ? G.y - 56 : G.top - 30
+          const x65 = G.xOf(65), x70 = G.xOf(70)
+          return <g>
+            <Lt x={x70 + 8} y={ly} s={fs} w={800} mono anchor="start">.70</Lt>
+            {m65 > 0.001 && <g opacity={m65}>
+              <Glow x0={x65 - 46} y0={ly - 22} w={44} h={30} k={okK} />
+              <Lt x={x65 - 6} y={ly} s={fs} w={800} mono anchor="end">.65</Lt>
+              <OkMark x={G.xOf(128) - 18} y={G.top + thick / 2} o={okO} s={0.7} />
+            </g>}
+          </g>
+        })()}
         {/* b6: the four /26s as dashed what-ifs over the band («split» fills them faintly in turn) */}
         {ghostB > 0.001 && [0, 1, 2, 3].map(i => <rect key={`gb${i}`} x={G.xOf(i * 64) + 3} y={G.top + 3} width={G.xOf(64) - G.xOf(0) - 6} height={thick - 6} rx="4" fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="6 5" opacity={ghostB} />)}
         {b === 6 && Number.isFinite(splitS) && splitS >= 0 && [0, 1, 2, 3].map(i => {
@@ -1376,7 +1630,8 @@ function TicketSolve({ A, P }) {
             {netP > 0 && <Txt x={580} y={486} s={19} w={800} anchor="start">{typ('network .64', netP) + typ(' · broadcast .127', bcP)}</Txt>}
             {nbP > 0 && <Txt x={580} y={508} s={19} w={800} anchor="start">{typ('neighbors .65', nbP) + typ('–.126 · 62', nb2P)}</Txt>}
           </g>
-          {fixedRO > 0.001 && <Txt x={580} y={496} s={19} w={800} anchor="start" o={fixedRO}>one block .0–.255 · 254 usable</Txt>}
+          {fixedRO > 0.001 && <Txt x={580} y={496} s={19} w={800} anchor="start" o={fixedRO * (1 - wk)}>one block .0–.255 · 254 usable</Txt>}
+          {wk > 0.001 && <g opacity={wk}><Txt x={580} y={486} s={19} w={800} anchor="start">network .64 · broadcast .127</Txt><Txt x={580} y={508} s={19} w={800} anchor="start">usable .65–.126 · 62</Txt></g>}
         </g>
       )}
       {/* desktop chip lane */}
@@ -1385,12 +1640,14 @@ function TicketSolve({ A, P }) {
           <Tag x={chipX} y={chipY} anchor="start" text="AND · block size" s={19} o={andBlk} />
           <Tag x={chipX} y={chipY} anchor="start" text={blkTxt} mono s={19} o={blkChip} fixedW={mw('block = 256 − 192 = 64', 19) + 28} />
           <Tag x={chipX} y={chipY} anchor="start" text="outside its block" s={19} o={outChip} warn />
+          <Tag x={chipX} y={chipY} anchor="start" text="exam: it fails" s={19} o={examChip} warn />
+          <Tag x={chipX} y={chipY} anchor="start" text="wrong number: the mask" s={19} o={wrongChip} warn />
           <Tag x={chipX} y={chipY} anchor="start" text="gateway inside the block?" s={19} o={chkChip} />
           {okHabit > 0.001 && <OkMark x={chipX + tw('gateway inside the block?', 19) + 28 + 2} y={chipY - 18} o={okHabit * chkChip} s={0.8} />}
           <Burst x={chipX + tw('gateway inside the block?', 19) + 30} y={chipY - 18} s={habitS} reduced={R} r={16} />
           <SmallBubble x0={640} y0={295} w={286} lines={['Same switch as FrontDesk.', 'Why can’t it reach it?']} o={bubO} okO={bubOk} />
           <Tag x={chipX} y={chipY} anchor="start" text="clinic: 192.168.10.0/24" mono s={19} o={clinicO} />
-          <Tag x={chipX} y={chipY} anchor="start" text="or: gateway 192.168.10.65" mono s={19} o={orO} />
+          <Tag x={chipX} y={chipY} anchor="start" text="if /26 is intended" s={19} o={ifO} warn />
           <Tag x={40} y={500} anchor="start" text="gateway inside the host’s subnet" s={19} o={ruleO} />
         </g>
       )}
@@ -1400,12 +1657,14 @@ function TicketSolve({ A, P }) {
           <TopChip text="AND · block size" o={andBlk} />
           <TopChip text={blkTxt} mono fixedW={mw('block = 256 − 192 = 64', 19) + 28} o={blkChip} />
           <TopChip text=".1: outside its block" o={outChip} warn />
+          <TopChip text="exam: it fails" o={examChip} warn />
+          <TopChip text="the wrong number: Mask" o={wrongChip} warn />
           <TopChip text="gateway inside the block?" o={chkChip} />
           {okHabit > 0.001 && chkChip > 0.001 && <OkMark x={270 + (tw('gateway inside the block?', 19) + 28) / 2 + 2} y={30} o={okHabit * chkChip} s={0.75} />}
           {bubO > 0.001 && <Tag x={270} y={42} text="Same switch. Why can’t it reach it?" s={19} o={bubO} c={BLUE} />}
           <TopChip text="new PC: local? no → gateway" o={decO * (b === 4 ? 1 : 0)} />
           <TopChip text="clinic: /24" o={clinicO} />
-          <TopChip text="or: gateway .65" o={orO} />
+          <TopChip text="if /26 is intended" o={ifO} warn />
           <TopChip text="gateway inside the host’s subnet" o={ruleO * (b === 6 ? 1 : 0)} />
         </g>
       )}
@@ -1439,9 +1698,10 @@ function TicketSolve({ A, P }) {
 
 // An exam pin beat holds the previous beat's finished picture: the scene is drawn as beat b − 1 with every cue of that
 // beat (and earlier) already passed.
-const pinA = (A, scene) => (scene?.beats?.[A.b]?.pin && A.b > 0 ? { ...A, b: A.b - 1 } : A)
+const pinA = (A, scene) => (scene?.beats?.[A.b]?.pin && A.b > 0 ? { ...A, b: A.b - 1, pin: true } : A)
 const hold = C => {
   const W = props => <C {...props} A={pinA(props.A, props.scene)} />
+  if (C.cam) W.cam = C.cam
   return W
 }
 

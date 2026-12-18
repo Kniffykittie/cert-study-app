@@ -90,9 +90,10 @@ function cardSpan(P, line, from, len) {
   return { x: C.lx + from * cw - 1, y: C.ys[line] - C.s * 0.82, w: len * cw + 2, h: C.s * 1.1 }
 }
 // a highlight on card text drawn over the card: a soft fill + an outline (never a ring through the text)
-function CardMark({ P, line, from, len, o = 1, c = PRI, fill = 0 }) {
+function CardMark({ P, line, from, len, o = 1, c = PRI, fill = 0, trimL = 0 }) {
   if (!(o > 0.001)) return null
-  const r = cardSpan(P, line, from, len)
+  const r0 = cardSpan(P, line, from, len)
+  const r = { ...r0, x: r0.x + trimL, w: r0.w - trimL }
   return (
     <g opacity={clamp(o)}>
       {fill > 0.001 && <rect x={r.x - 1} y={r.y - 2} width={r.w + 2} height={r.h + 4} rx="6" fill={WARN} opacity={0.18 * fill} />}
@@ -105,6 +106,17 @@ function SoftMark({ P, line, x, w, k }) {
   if (!(k > 0.001)) return null
   const C = P ? CARD.p : CARD.d
   return <rect x={x - 4} y={C.ys[line] - C.s * 0.86} width={w + 8} height={C.s * 1.18} rx="6" fill={WARN} opacity={0.32 * clamp(k)} />
+}
+// a number-line stub ("0 · 8 …") drawn left of the window, ending `gap` units before the line's start so it never
+// crowds the first tick label (the shared stub ends 10 units before it)
+function LeftStub({ G, parts = [], gap = 26 }) {
+  const total = parts.reduce((a, [t]) => a + tw(t, 19, 0.6), 0)
+  const xs = parts.map((_, j) => G.x0 - gap - total + parts.slice(0, j).reduce((a, [t]) => a + tw(t, 19, 0.6), 0))
+  return (
+    <g data-obj="axis stub">
+      {parts.map(([t, o], j) => (dflt(o) > 0.001 ? <Txt key={j} x={xs[j]} y={G.y + 7} s={19} w={700} mono anchor="start" fill={SEC} o={dflt(o)}>{t}</Txt> : null))}
+    </g>
+  )
 }
 // a ghost text flying from one place to another (the mask → card line 2, "10.20" → the Network row)
 function Flyer({ text, from, to, p, s = 22 }) {
@@ -223,8 +235,9 @@ const OPEN_ROWS = [['Network', 'network1'], ['First usable', 'first1'], ['Last u
 function WorkoutOpen({ A, P }) {
   const R = A.reduced
   // the set: faint guides for the deck, the answers and the bottom band
-  const gO = 0.15 + 0.4 * pp(A, 'welcome0', 0.6)
-  const deckIn = pp(A, 'deck0', 0.6)
+  const gO = 0.35
+  const deckIn = pp(A, 'last0', 1.5)
+  const deckGuideOut = pp(A, 'deck0', 0.6)
   const rowsIn = pp(A, 'four1', 0.4)
   const bitsIn = pp(A, 'dot2', 0.4)
   const Z = P
@@ -264,17 +277,18 @@ function WorkoutOpen({ A, P }) {
   ;['h', 'b', 'block'].forEach((k, i) => { nums[k] = { state: 'empty', o: pp(A, 'three3', 0.35, i * 0.3), lit } })
   return (
     <g data-obj="workout open">
-      {guide(Z.deck, gO * (1 - deckIn), 'gd')}
+      {guide(Z.deck, gO * (1 - deckGuideOut) * (1 - deckIn), 'gd')}
       {guide(Z.ans, gO * (1 - rowsIn), 'ga')}
       {guide(Z.band, gO * (1 - bitsIn) * (A.b >= 3 ? 0 : 1), 'gb')}
       {/* top lane */}
       <Txt x={P ? 24 : 40} y={P ? 46 : 48} s={P ? 19 : 20} w={800} anchor="start" o={chipO}>Dana&apos;s deck</Txt>
       <OpenDots P={P} pop={pp(A, 'ten0', 0.8, 0, lin)} cur={pp(A, 'here', 0.4, 0.3)} o={1 - pp(A, 'minute2', 0.3)} />
       {timerOn && <TimerChip P={P} text={timerT} amber={amber} dx={tShake} o={pp(A, 'minute2', 0.3)} />}
+      {A.b === 3 && <Txt x={(P ? 516 - 78 : 920 - 86) - 10} y={P ? 52 : 54} s={19} w={800} anchor="end" fill={SEC} o={pp(A, 'thirty3', 0.3)}>goal</Txt>}
       {/* the pill */}
       {pillO > 0.001 && (P && on(A, 'practice0')
-        ? <BoxChip x={270} y={152} lines={['almost nothing new', 'just practice']} s={20} c={PRI} o={pillO} />
-        : <g opacity={pillO}><Pill x={P ? 270 : 480} y={P ? 158 : 160} text={pillT} s={20} c={PRI} o={0.35 + 0.65 * pillK} /></g>)}
+        ? <BoxChip x={270} y={322} lines={['almost nothing new', 'just practice']} s={20} c={PRI} o={pillO} />
+        : <g opacity={pillO}><Pill x={P ? 270 : 665} y={P ? 330 : 160} text={pillT} s={20} c={PRI} o={0.35 + 0.65 * pillK} /></g>)}
       <DeckStack P={P} slide={deckIn} fan={fan} face={face} dots={A.b === 3 ? pp(A, 'every3', 0.4) : 0} out={pp(A, 'find3', 0.8)} glow={glowO} reduced={R} />
       {/* answer rows */}
       {rowsIn > 0.001 && OPEN_ROWS.map(([label, cue], i) => {
@@ -323,7 +337,7 @@ function KitCard({ P, lines = [], mode = null, flip, prev, marks = [] }) {
       <rect x={C.x0} y={C.y0} width={C.x1 - C.x0} height={C.y1 - C.y0} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
       {!first && marks.map((m, i) => (m.kind === 'glow' ? <Glow key={`m${i}`} {...cardSpan(P, m.line, m.from, m.len)} k={m.k} rx={5} pad={3} /> : null))}
       {L.map((l, i) => (l && l.t && C.ys[i] != null ? <Txt key={i} x={C.lx} y={C.ys[i]} s={C.s} w={700} mono={l.mono} anchor="start">{l.t}</Txt> : null))}
-      {!first && marks.map((m, i) => (m.kind === 'outline' ? <CardMark key={`o${i}`} P={P} line={m.line} from={m.from} len={m.len} o={m.k} /> : null))}
+      {!first && marks.map((m, i) => (m.kind === 'outline' ? <CardMark key={`o${i}`} P={P} line={m.line} from={m.from} len={m.len} o={m.k} trimL={m.trimL || 0} /> : null))}
       {!P && M === 'twin' && <g><rect x={780} y={106 - 22} width={123} height={31} rx="15" fill={WARN} opacity="0.3" /><Txt x={842} y={106} s={19} w={800}>YOUR TURN</Txt></g>}
       {!P && M === 'worked' && <Txt x={842} y={106} s={19} w={800} fill={SEC}>WORKED</Txt>}
     </g>
@@ -371,10 +385,11 @@ function WorkoutKit({ A, P }) {
   // ---- top chip
   let chip = 'The kit'
   if (P) {
-    if (b === 6 && on(A, 'table6')) chip = 'The kit · page 2'
+    if (b === 6 && on(A, 'table6')) chip = 'Kit · powers (p. 2)'
     if (b === 7 && on(A, 'kit7')) chip = 'The kit ✓'
     if (b === 8) chip = on(A, 'twin8') && !on(A, 'together8') ? `The kit · your turn${on(A, 'try8') ? ' ✎' : ''}` : on(A, 'card8') ? 'The kit · worked' : 'The kit ✓'
   } else if (on(A, 'kit7')) chip = 'The kit: powers · nine masks · boundaries'
+  else if (b === 6 && on(A, 'table6')) chip = 'The kit · powers of two (page 2)'
   // ---- the card
   // the address types as it is spoken (≈ 4 s), then "/24" and the split
   const l1 = b >= 1 && b <= 7 ? typ('192.168.10.0', b === 1 ? tpc(A, 'clinics1', '192.168.10.0', 0, 3) : 1) + build(A, [['/24', 'twentyfour1'], [' → split into /26s', 'split1']]) : ''
@@ -390,7 +405,7 @@ function WorkoutKit({ A, P }) {
   }
   const marks = b <= 3 ? [
     { kind: 'glow', line: 0, from: 18, len: 3, k: b === 1 ? bmp(A, 'split1', 1.4, 0.8) : 0 },
-    { kind: 'outline', line: 0, from: 12, len: 3, k: b === 2 ? pp(A, 'started2', 0.3) : 0 },
+    { kind: 'outline', line: 0, from: 12, len: 3, trimL: 4, k: b === 2 ? pp(A, 'started2', 0.3) : 0 },
   ] : []
   // ---- the three chips
   const solid = [0, 1, 2].map(i => pp(A, 'tools0', 0.3, i * 0.3))
@@ -504,14 +519,21 @@ function WorkoutKit({ A, P }) {
       </g>}
       {tag2O > 0.001 && !P && <Txt x={80} y={268} s={19} w={800} anchor="start" fill={SEC} o={tag2O}>page 2&apos;s table</Txt>}
       {tag11O > 0.001 && <Txt x={P ? 508 : 880} y={P ? 556 : 432} s={19} w={800} anchor="end" fill={SEC} o={tag11O}>page 11</Txt>}
-      {stripO > 0.001 && <Txt x={P ? 40 : 80} y={P ? 280 : 266} s={20} w={800} anchor="start" o={stripO}>2¹ … 2¹³</Txt>}
+      {stripO > 0.001 && <Txt x={P ? 40 : 80} y={P ? 280 : 266} s={20} w={800} anchor="start" o={stripO}>powers 2¹ … 2¹³</Txt>}
       {/* b7 nine masks + boundaries */}
       {maskO > 0.001 && <g opacity={maskO}>
         {MASK_NINE.map((v, i) => {
           const bx = P ? 36 + (i % 5) * 96 : 75 + i * 90, by = P ? mY + Math.floor(i / 5) * 78 : mY
           return <rect key={v} x={bx} y={by} width={P ? 84 : 80} height={P ? 44 : 48} rx="8" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="5 4" opacity={1 - rowO[i]} />
         })}
+        {b === 7 && MASK_NINE.map((v, i) => {
+          const k = bmp(A, 'ones7', 0.7, i * 0.08)
+          if (k <= 0.001) return null
+          const cx = P ? 36 + (i % 5) * 96 + 42 : 75 + i * 90 + 40, cy = (P ? mY + Math.floor(i / 5) * 78 : mY) - 16
+          return <rect key={`on${v}`} x={cx - 14} y={cy - 14} width={28} height={26} rx="7" fill={WARN} opacity={0.4 * k} />
+        })}
         <MaskLadder P={P} layout="row" y={mY} rowO={rowO} />
+        {b === 7 && <Txt x={P ? 36 : 75} y={P ? 500 : 404} s={19} w={800} anchor="start" fill={SEC} o={pp(A, 'ones7', 0.3) * (1 - pp(A, 'boundary7', 0.4))}>{typ('↑ number of ones', tpc(A, 'ones7', '↑ number of ones'))}</Txt>}
       </g>}
       {line7O > 0.001 && <g opacity={line7O}>
         {b === 7 && [0, 64, 128, 192, 256].map((v, j) => { const k = bmp(A, 'multiple7', 0.7, j * 0.3); return k > 0.001 && <circle key={v} cx={G7.xOf(v)} cy={G7.y} r={12} fill={WARN} opacity={0.45 * k} /> })}
@@ -544,7 +566,7 @@ function p1Frame(A, P) {
     deck: deckFor(P, 1, on(A, 'one9')),
     card: cardFor(A, 'turn6', worked, twin),
     nums: nums3(A, {
-      h: [{ cue: 'only1', state: 'lit' }, { cue: 'nine2', value: '= 9' }, { cue: 'h10', value: '= 10' }, { cue: 'turn6', state: 'q' }, { cue: 'twelve8', value: '= 12' }],
+      h: [{ cue: 'only1', state: 'lit' }, { cue: 'nine2', value: '= 9' }, { cue: 'h10', value: '= 10' }, { cue: 'trap4', state: 'q' }, { cue: 'twentyseven4', value: '= 5' }, { cue: 'twentysix5', value: '= 6' }, { cue: 'twentysix5', state: 'lit' }, { cue: 'turn6', state: 'q' }, { cue: 'twelve8', value: '= 12' }],
       b: [{ cue: 'only1', state: 'off' }, { cue: 'turn6', state: 'q' }, { cue: 'eleventh8', state: 'off' }],
       block: [{ cue: 'only1', state: 'off' }, { cue: 'turn6', state: 'q' }, { cue: 'eleventh8', state: 'off' }],
     }),
@@ -597,7 +619,7 @@ function P1({ A, P, twin }) {
   const xMark = b === 5 ? pp(A, 'short5', 0.3, 0.2) * (1 - pp(A, 'twentysix5', 0.3)) : 0
   const gwO = (b === 4 || b === 5) ? pp(A, 'gateway4', 0.4) * (1 - pp(A, 'twentysix5', 0.3)) : 0
   const qO = b === 4 ? pp(A, 'enough4', 0.3) : b === 5 ? 1 - pp(A, 'short5', 0.3) : 0
-  const needChip = P ? [440, 498] : [740, 312]
+  const needChip = P ? [240, 279] : [740, 312]
   const needO = b === 5 ? pp(A, 'thirtyone5', 0.4) : b === 6 ? 1 : 0
   const glowR = b === 5 ? bmp(A, 'counted5', 1.4) : 0
   // the trap pill (top lane, amber)
@@ -605,7 +627,7 @@ function P1({ A, P, twin }) {
   const trapO = (b === 4 || b === 5 || b === 6) ? pp(A, 'trap4', 0.35) * wk : 0
   const trapPulse = b === 5 ? bmp(A, 'gateway5', 0.9) : 0
   // b9: the two rows pulse bottom to top; the dashed 3,000 line slides between them
-  const rowPulse = i => (b === 9 ? bmp(A, 'climbed9', 0.8, (1 - i) * 0.45) : 0)
+  const rowPulse = i => (b === 9 ? bmp(A, 'climb9', 0.8, (1 - i) * 0.45) : 0)
   const passK = b === 9 ? pp(A, 'passed9', 0.7) : 0
   const passY = P ? LY + 30 + 20 - 7 : rowY(0) + 13
   return (
@@ -635,7 +657,7 @@ function P1({ A, P, twin }) {
         {xMark > 0.001 && <Mark kind="no" x={router[0] + 30} y={router[1] - 26} s={0.75} o={xMark} />}
         {qO > 0.001 && <Txt x={router[0]} y={router[1] - 34} s={30} w={900} o={qO}>?</Txt>}
         {gwO > 0.001 && <Txt x={router[0]} y={router[1] + (P ? 42 : 42)} s={19} w={800} o={gwO}>gateway</Txt>}
-        <BoxChip x={needChip[0]} y={needChip[1] + 7} lines={['31 needed']} s={20} c={PRI} o={needO} />
+        <BoxChip x={needChip[0]} y={needChip[1] + 7} lines={['31 needed']} s={20} c={PRI} o={needO} anchor={P ? 'start' : 'middle'} />
       </g>}
     </g>
   )
@@ -669,7 +691,7 @@ function p2Frame(A, P) {
     nums: nums3(A, {
       h: [{ cue: 'h7', state: 'lit' }, { cue: 'eleven7', value: '= 11' }, { cue: 'quickly9', state: 'off' }, { cue: 'turn11', state: 'q' }, { cue: 'four13', state: 'off' }],
       b: [{ cue: 'eight3', state: 'off' }, { cue: 'turn11', state: 'q' }, { cue: 'four13', state: 'off' }],
-      block: [{ cue: 'block2', state: 'lit' }, { cue: 'block3', state: 'lit' }, { cue: 'eight3', value: '= 8' }, { cue: 'block10', value: '= 32' }, { cue: 'turn11', state: 'q' }, { cue: 'four13', value: '= 4' }],
+      block: [{ cue: 'block2', state: 'lit' }, { cue: 'block3', state: 'lit' }, { cue: 'eight3', value: '= 8' }, { cue: 'quickly9', state: 'q' }, { cue: 'block10', value: '= 32' }, { cue: 'turn11', state: 'q' }, { cue: 'four13', value: '= 4' }],
     }),
     captions: capH ? { h: capH } : {},
   }
@@ -693,17 +715,22 @@ function P2Stage({ A, P, twin }) {
   const bState = {}
   for (let i = 0; i < 5; i++) bState[i] = { hi: fiveGlow }
   const split = b <= 3 ? build(A, [['21 = 8', 'eight1'], [' + 8', 'e2'], [' + 5', 'five1'], [' → 3rd octet', 'third2']]) : b <= 10 ? build(A, [['19 = 8 + 8 + 3', 'n19']]) : build(A, [['22 = 8 + 8 + 6', 'twentytwo13']])
-  const splitO = b <= 3 ? 1 - pp(A, 'block3', 0.4) : b <= 10 ? 1 - pp(A, 'block10', 0.4) : 1 - pp(A, 'third13', 0.4)
+  const splitO = b <= 3 ? 1 - pp(A, 'block3', 0.4) : b <= 10 ? 1 - pp(A, 'block10', 0.4) : (1 - 0.65 * pp(A, 'quick13', 0.4)) * (1 - pp(A, 'goes13', 0.3))
+  // b13: the divide shortcut replaces the split chip ("93 ÷ 4 = 23 r 1 → 23 × 4 = 92"); on desktop it sits right of the
+  // markers' lane so the hop dot (x 80–480) never crosses it; on phones it leaves when the hop starts
+  const divide = b >= 13 ? build(A, [['93 ÷ 4 = 23 r 1', 'goes13'], [' → 23 × 4 = 92', 'fours13']]) : ''
+  const divideO = b === 13 ? pp(A, 'goes13', 0.3) * (P ? 1 - pp(A, 'ninetythree13', 0.3) : 1) : b === 14 && !P ? 1 - pp(A, 'less14', 0.4) : 0
   const flyP = b === 3 ? pp(A, 'block3', 0.6, 0, lin) : 0
   // ---- stage B: the number line
   let nl = null
   if (b >= 3 && b <= 8) {
     const zero = pp(A, 'zero3', 0.3), t8 = pp(A, 't8', 0.3), t16 = pp(A, 'sixteen3', 0.3), t24 = pp(A, 'twentyfour3', 0.3), t32 = pp(A, 'thirtytwo3', 0.3), t40 = pp(A, 'forty3', 0.3)
     nl = {
-      at: P ? { x0: 120, x1: 496, y: 350 } : { x0: 80, x1: 880, y: 340 },
+      at: P ? { x0: 140, x1: 496, y: 350 } : { x0: 80, x1: 880, y: 340 },
       window: P ? [16, 48] : [0, 48], block: 8,
       ticks: { 0: zero, 8: t8, 16: t16, 24: t24, 32: t32, 40: t40, 48: t40 }, labels: 'all',
-      stubs: P ? { left: [['0', zero], [' · 8 …', t8]] } : { right: [['…', t40]] },
+      stubs: P ? null : { right: [['…', t40]] },
+      lstub: P ? [['0', zero], [' · 8 …', t8]] : null,
       o: pp(A, 'third3', 0.4) * (1 - pp(A, 'host8', 0.4)),
       marker: { v: 37, label: '37', o: pp(A, 'thirtyseven4', 0.3), drop: pp(A, 'thirtyseven4', 0.5) },
       band: [32, 40], bandO: pp(A, 'starts4', 0.4),
@@ -796,7 +823,9 @@ function P2Stage({ A, P, twin }) {
         <Flyer text="10.20" from={[P ? 40 : 64, P ? 104 : 106]} to={[vx, netRowY]} p={copyFly} s={P ? 21 : 22} />
       </g>
       <SplitChip x={SPL[0]} y={SPL[1]} text={split} o={splitO * (b >= 11 ? 1 : wk)} />
+      <SplitChip x={P ? SPL[0] : 560} y={SPL[1]} text={divide} o={divideO} />
       {nl && nl.o > 0.001 && <g opacity={b >= 11 ? 1 : wk}>
+        {nl.lstub && NG && <LeftStub G={NG} parts={nl.lstub} />}
         {(nl.pulses || []).map(([v, k], j) => k > 0.001 && <circle key={j} cx={NG.xOf(v)} cy={NG.y} r={13} fill={WARN} opacity={0.45 * k * nl.o} />)}
         <NumberLine P={P} {...nl} octetLabel="3rd octet" octetAt="end-lane" />
       </g>}
@@ -825,13 +854,14 @@ registerWorkoutStage(2, P2Stage)
 // ======================================================================================================================
 function p3Frame(A, P) {
   const b = A.b
-  const l1 = latestTyped(A, [['10.100.5.1/12', 'ten0'], ['172.20.9.9/16', 'nine6']])
+  const l1 = latestTyped(A, [['10.100.5.1/12', 'ten0'], ['every mask octet 255 or 0?', 'every6'], ['172.20.9.9/16', 'nine6']])
+  const l1mono = !(b === 6 && on(A, 'every6') && !on(A, 'nine6'))
   let l2 = ''
   if (b <= 3) l2 = latestTyped(A, [['mask 255.240.0.0', 'sixteen1', 0.45]])
   else if (b === 4) l2 = on(A, 'range4') ? build(A, [['172.16.0.0/12', 'range4'], [' · private (RFC1918)', 'private4']]) : 'mask 255.240.0.0'
   else if (b === 5) l2 = build(A, [['carrier-grade NAT', 'carriergrade5'], [': 100.64.0.0', 'sixtyfour5'], ['/10', 'ten5']])
   else l2 = on(A, 'nine6') ? typ('mask 255.255.0.0', tpc(A, 'nine6', 'mask 255.255.0.0', 0.5)) : ''
-  const worked = { lines: [{ t: l1, mono: true }, { t: l2, mono: true }], pLines: [{ t: l1, mono: true }, { t: l2, mono: true }] }
+  const worked = { lines: [{ t: l1, mono: l1mono }, { t: l2, mono: true }], pLines: [{ t: l1, mono: l1mono }, { t: l2, mono: true }] }
   const t1 = latestTyped(A, [['10.77.200.3/11', 'ten7']])
   const t2 = latestTyped(A, [['Network and broadcast?', 'network7'], ['mask 255.224.0.0', 'twentyfour9']])
   const twin = { lines: [{ t: t1, mono: true }, { t: t2, mono: on(A, 'twentyfour9') }], pLines: [{ t: t1, mono: true }, { t: t2, mono: on(A, 'twentyfour9') }] }
@@ -842,7 +872,7 @@ function p3Frame(A, P) {
     nums: nums3(A, {
       h: [{ cue: 'sixteen1', state: 'off' }, { cue: 'turn7', state: 'q' }, { cue: 'block9', state: 'off' }],
       b: [{ cue: 'sixteen1', state: 'off' }, { cue: 'turn7', state: 'q' }, { cue: 'block9', state: 'off' }],
-      block: [{ cue: 'second1', state: 'lit' }, { cue: 'sixteen1', value: '= 16' }, { cue: 'b64', value: '= 64' }, { cue: 'block6', value: 'none' }, { cue: 'turn7', state: 'q' }, { cue: 'block9', value: '= 32' }],
+      block: [{ cue: 'second1', state: 'lit' }, { cue: 'sixteen1', value: '= 16' }, { cue: 'carriergrade5', state: 'q' }, { cue: 'b64', value: '= 64' }, { cue: 'every6', state: 'q' }, { cue: 'block6', value: 'none' }, { cue: 'turn7', state: 'q' }, { cue: 'block9', value: '= 32' }],
     }),
     captions: capK ? { block: capK } : {},
   }
@@ -868,32 +898,43 @@ function P3Stage({ A, P, twin }) {
   // ---- split chips
   let split = '', splitO = 0
   if (b <= 2) { split = build(A, [['12 = 8 + 4', 'twelve1']]); splitO = 1 - pp(A, 'sixteens2', 0.4) }
-  else if (b === 5) { split = build(A, [['provider ↔ customers', 'providers5'], [' · their NAT', 'own5']]); splitO = 1 - pp(A, 'every6', 0.4) }
+  else if (b === 5) {
+    split = on(A, 'plus5') ? build(A, [['10 = 8 + 2', 'plus5'], [' → 255.192.0.0', 'ninetytwo5']]) : build(A, [['provider ↔ customers', 'providers5'], [' · their NAT', 'own5']])
+    splitO = on(A, 'plus5') ? pp(A, 'plus5', 0.3) : 1
+  }
   else if (b >= 9) { split = build(A, [['11 = 8 + 3', 'eleven9']]); splitO = 1 - pp(A, 'block9', 0.4) }
   const flyP = b === 1 ? pp(A, 'sixteen1', 0.6, 0, lin) : 0
-  // ---- the number line (b2–b5; twin b9–b10)
-  let nl = null
+  // ---- the number line (b2–b5; twin b9–b10); nl2 = b5's /10 axis
+  let nl = null, nl2 = null
   if (b >= 2 && b <= 5) {
     const same = b >= 4 ? pp(A, 'same4', 0.7) : 0
     const wide = b === 5 ? pp(A, 'b64', 0.7) : 0
     let win = P ? [mix(64, 0, same), mix(128, 48, same)] : [0, mix(128, 48, same)]
-    if (b === 5) win = [0, mix(48, 192, wide)]
-    const x0 = P ? (b >= 4 ? mix(240, 44, same) : 240) : 80
+    if (b === 5) win = [0, 48]
+    const x0 = P ? (b >= 4 ? mix(256, 44, same) : 256) : 80
     const tk = k => (b === 2 ? pp(A, k, 0.3) : 1)
-    const blk = b === 5 && on(A, 'b64') ? 64 : 16
+    const blk = 16
     let band = [96, 112], bandO = b === 2 ? pp(A, 'starts2', 0.4) : b === 3 ? 1 : b === 4 ? 1 - pp(A, 'same4', 0.3) : 0
     let endTags = b === 3 ? [{ v: 112, text: 'next block', o: pp(A, 'broadcast3', 0.4) }] : []
     if (b === 4 && on(A, 'starts4')) { band = [16, 32]; bandO = pp(A, 'starts4', 0.4) }
     if (b === 4) endTags = [{ v: 31, text: build(A, [['16 + 16 − 1', 'minus4'], [' = 31', 'thirtyone4']]), o: pp(A, 'minus4', 0.3) }]
-    if (b === 5) { band = [64, 128]; bandO = pp(A, 'second5', 0.4); endTags = [] }
+    if (b === 5) { band = [16, 32]; bandO = 1; endTags = [{ v: 31, text: '16 + 16 − 1 = 31', o: 1 }] }
     nl = {
       at: P ? { x0, x1: 496, y: 350 } : { x0: 80, x1: 880, y: 340 }, window: win, block: blk,
       ticks: b === 2 ? { 0: tk('zero2'), 16: tk('sixteen2'), 32: tk('thirtytwo2'), 48: tk('fortyeight2'), 64: tk('sixtyfour2'), 80: tk('eighty2'), 96: tk('ninetysix2'), 112: tk('twelve2'), 128: tk('twelve2') } : 1,
       labels: P ? 'auto' : 'all',
-      stubs: P && b <= 4 ? { left: [['0', tk('zero2') * (1 - same)], [' · 16', tk('sixteen2') * (1 - same)], [' · 32', tk('thirtytwo2') * (1 - same)], [' · 48 …', tk('fortyeight2') * (1 - same)]] } : null,
-      o: (b === 2 ? pp(A, 'sixteens2', 0.4) : 1) * (b === 5 ? 1 - pp(A, 'every6', 0.4) : 1),
+      lstub: P && b <= 4 ? [['0', tk('zero2') * (1 - same)], [' · 16', tk('sixteen2') * (1 - same)], [' · 32', tk('thirtytwo2') * (1 - same)], [' · 48 …', tk('fortyeight2') * (1 - same)]] : null,
+      o: (b === 2 ? pp(A, 'sixteens2', 0.4) : 1) * (b === 5 ? 1 - pp(A, 'carriergrade5', 0.4) : 1),
       marker: b <= 4 ? { v: 100, label: '100', o: pp(A, 'hundred2', 0.3) * (b === 4 ? 1 - pp(A, 'same4', 0.3) : 1), drop: pp(A, 'hundred2', 0.5) } : null,
       band, bandO, endTags,
+    }
+    if (b === 5) {
+      nl2 = {
+        at: P ? { x0: 44, x1: 496, y: 350 } : { x0: 80, x1: 880, y: 340 }, window: [0, 192], block: 64,
+        ticks: pp(A, 'ten5', 0.8, 0, lin), labels: 'all',
+        o: pp(A, 'ten5', 0.4) * (1 - pp(A, 'every6', 0.4)),
+        band: [64, 128], bandO: pp(A, 'b64', 0.4),
+      }
     }
   } else if (b >= 9) {
     const landed = pp(A, 'seventyseven9', 0.4, 1.2)
@@ -920,12 +961,12 @@ function P3Stage({ A, P, twin }) {
     rowsO = pp(A, 'zeros6', 0.4)
     rows = r2(build(A, [['172.20.0.0', 'zeros6']]), on(A, 'broadcast6') ? build(A, [['172.20.255.255', 'broadcast6']]) : '?', 0)
   } else if (b >= 7) {
-    rowsO = pp(A, 'network7', 0.4)
+    rowsO = b === 7 ? pp(A, 'network7', 0.4) : b === 8 ? 1 - pp(A, 'cd8', 0.3) : b === 9 ? pp(A, 'eleven9', 0.3) : 1
     rows = r2(b === 10 ? build(A, [['10.64.0.0', 'network10']]) || '?' : '?', b === 10 && on(A, 'ninetyfive10') ? build(A, [['10.95', 'ninetyfive10'], ['.255.255', 'fiftyfive10']]) : '?', b === 10 ? pp(A, 'broadcast10', 0.3) * (1 - pp(A, 'fiftyfive10', 0.4, 0.8)) : 0)
   }
   const afterK = b === 3 ? bmp(A, 'after3', 1.2) : 0
   // ---- range chips (b4–b5)
-  const range = b === 4 ? ['172.16.0.0 – 172.31.255.255', pp(A, 'runs4', 0.4), ['172.16.0.0 –', '172.31.255.255']]
+  const range = b === 4 || (b === 5 && !on(A, 'twentyseven5')) ? ['172.16.0.0 – 172.31.255.255', b === 4 ? pp(A, 'runs4', 0.4) : 1 - pp(A, 'carriergrade5', 0.4), ['172.16.0.0 –', '172.31.255.255']]
     : b === 5 ? ['100.64.0.0 – 100.127.255.255', pp(A, 'twentyseven5', 0.4), ['100.64.0.0 –', '100.127.255.255']] : null
   const rangeO = b === 4 ? 1 : b === 5 ? 1 : 0
   const noBlockO = b === 6 ? pp(A, 'eight6', 0.4) : 0
@@ -938,23 +979,26 @@ function P3Stage({ A, P, twin }) {
       <g opacity={wk}>
         {tilesO > 0.001 && <g opacity={tilesO}>
           <AddrTiles P={P} anchor="start" {...tiles} octets={oct.map(([v, k]) => (on(A, k) ? v : null))} tileO={oct.map(([, k]) => pp(A, k, 0.3))} amber={on(A, 'second1') ? [1] : []} tags={tag2 ? [{ i: 1, text: tag2, o: pp(A, 'four1', 0.3) }] : []} />
-          {slideO > 0.001 && <rect x={mix(t2.x, t1.x, easeInOut(slideK)) - 4} y={t2.y - 4} width={t2.w + 8} height={t2.h + 8} rx="10" fill="none" stroke={PRI} strokeWidth="3" opacity={slideO} />}
+          {slideO > 0.001 && <rect x={mix(t2.x, t1.x, easeInOut(slideK)) - 4} y={t2.y - 4} width={t2.w + 8} height={t2.h + 8} rx="10" fill="none" stroke={WARN} strokeWidth="3.4" opacity={slideO} />}
         </g>}
         <Flyer text="255.240.0.0" from={[TG.x0, TG.y + 8]} to={[(P ? 40 : 64) + 5 * cw, P ? 134 : 138]} p={flyP} s={P ? 21 : 22} />
         {t6O > 0.001 && <g opacity={t6O}>
           {[0, 1].map(i => <Glow key={i} x={TG.tiles[i].x} y={TG.tiles[i].y} w={TG.tiles[i].w} h={TG.tiles[i].h} k={keepGlow} />)}
           <AddrTiles P={P} anchor="start" {...tiles} octets={[['255', '172', keepK], ['255', '20', keepK], ['0', '', keepK], ['0', '', keepK]]} dashed={keepK > 0.5 ? [2, 3] : []} />
+          <Txt x={(TG.x0 + TG.tiles[3].x + TG.tiles[3].w) / 2} y={TG.bottom + 26} s={19} w={800} fill={SEC} o={1 - pp(A, 'nine6', 0.4)}>e.g. 255.255.0.0</Txt>
         </g>}
         {range && rangeO > 0.001 && (P
-          ? <BoxChip x={270} y={440} lines={range[2]} s={20} mono o={range[1] * (b === 5 ? 1 - pp(A, 'every6', 0.4) : 1 - pp(A, 'carriergrade5', 0.4))} />
-          : <BoxChip x={480} y={457} lines={[range[0]]} s={20} mono o={range[1] * (b === 5 ? 1 - pp(A, 'every6', 0.4) : 1 - pp(A, 'carriergrade5', 0.4))} />)}
+          ? <BoxChip x={270} y={440} lines={range[2]} s={20} mono o={range[1] * (b === 5 ? 1 - pp(A, 'every6', 0.4) : 1)} />
+          : <BoxChip x={480} y={457} lines={[range[0]]} s={20} mono o={range[1] * (b === 5 ? 1 - pp(A, 'every6', 0.4) : 1)} />)}
         {noBlockO > 0.001 && <BoxChip x={P ? 40 : 80} y={P ? 527 : 500} lines={['/8 · /16 · /24: no block']} s={20} anchor="start" c={PRI} o={noBlockO} />}
       </g>
       <SplitChip x={SPL[0]} y={SPL[1]} text={split} o={splitO * (b >= 9 ? 1 : wk)} />
       {nl && nl.o > 0.001 && <g opacity={b >= 9 ? 1 : wk}>
+        {nl.lstub && <LeftStub G={blockGeo({ P, at: nl.at, window: nl.window })} parts={nl.lstub} />}
         <NumberLine P={P} {...nl} octetLabel="2nd octet" octetAt="end-lane" />
         {tagHost && <Txt x={P ? 134 : 200} y={P ? 404 : 400} s={19} w={800} anchor="start">{tagHost}</Txt>}
       </g>}
+      {nl2 && nl2.o > 0.001 && <NumberLine P={P} {...nl2} octetLabel="2nd octet" octetAt="end-lane" />}
       {rowsO > 0.001 && <g opacity={b >= 7 ? 1 : wk}>
         {afterK > 0.001 && <Glow x={valX(P, 0) + 5 * cw - 2} y={430 - 21} w={4 * cw + 4} h={27} k={afterK} />}
         <AnswerRows P={P} rows={rows} o={rowsO} />

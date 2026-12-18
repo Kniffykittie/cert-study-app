@@ -46,7 +46,7 @@ function DotGlow({ P, i, k, all }) {
   return glow(x0 + i * 26 - 6, 30, 30, 36, k, 8)
 }
 // a tag line (centred; tone 'amber' = an amber outline, 'no' / 'ok' = a mark before the text)
-function Tag({ x, y, text, o = 1, p = 1, anchor = 'middle', tone, s = 19, mono }) {
+function Tag({ x, y, text, o = 1, p = 1, anchor = 'middle', tone, s = 19, mono, P }) {
   if (o <= 0.001 || !text) return null
   const w = tw(text, s, mono ? 0.6 : 0.56)
   const markW = tone === 'no' || tone === 'ok' ? 30 : 0
@@ -55,7 +55,7 @@ function Tag({ x, y, text, o = 1, p = 1, anchor = 'middle', tone, s = 19, mono }
     <g opacity={o}>
       {tone === 'amber' && <rect x={x0 - 9} y={y - s - 2} width={w + 18} height={s + 11} rx="8" fill="var(--background)" stroke={WARN} strokeWidth="2.4" />}
       {markW > 0 && <Mark kind={tone} x={x0 + 11} y={y - 7} s={0.62} />}
-      <Lt x={x0 + markW} y={y} s={s} w={800} anchor="start" mono={mono}>{typ(text, p)}</Lt>
+      <Lt x={x0 + markW} y={y} s={s} w={800} anchor="start" mono={mono}>{KIT.supSpans(typ(text, p), s, !!P)}</Lt>
     </g>
   )
 }
@@ -75,8 +75,8 @@ function Hatch({ x, y, w, h, c = WARN, o = 1, rx = 4 }) {
 // 382, the result tags at (480, 420) / (480, 452)); phone `layout: 'two'`, rows y 336 / 404, result tags at 506 / 542.
 // =====================================================================================================================
 const P8_CARD = {
-  d: [[['A class B network', 'b0'], [' · mask 255.255.255.0', 'mask0']], [['How many subnets?', 'subnets0']]],
-  p: [[['A class B network', 'b0']], [['mask 255.255.255.0', 'mask0']], [['How many subnets?', 'subnets0']]],
+  d: [[['A class B network', 'b0'], [' · subnetted with 255.255.255.0', 'mask0']], [['How many subnets?', 'subnets0']]],
+  p: [[['Class B network', 'b0']], [['subnetted: 255.255.255.0', 'mask0']], [['How many subnets?', 'subnets0']]],
 }
 const P8_TWIN = {
   d: [[['10.0.0.0', 'ten3'], [' · mask 255.255.240.0', 'mask3']], [['Subnets? Hosts each?', 'subnets3']]],
@@ -99,38 +99,72 @@ function P8({ A, P, twin }) {
       <g key="w" opacity={wO}>
         {/* «all»: the "default /16" marker pulses */}
         {glow(Math.max(24, dx - lw / 2 - 8), bx(16).y - 40, lw + 16, 30, bp(A, 'all2'), 8)}
-        <BitStrip P={P} layout={P ? 'two' : undefined} y={sy} brackets="none" fill={16 * pp(A, 'sixteen1', 0.8)}
+        {glow(Math.max(24, dx - lw / 2 - 8), bx(16).y - 40, lw + 16, 30, bp(A, 'at16', 1.4), 8)}
+        <BitStrip P={P} layout={P ? 'two' : undefined} y={sy} brackets="none" fill={16 * pp(A, 'at16', 0.8)}
           dividers={[{ k: 16, label: dvLab, p: pp(A, 'sixteen1', 0.4) }, { k: 24, label: 'in use /24', p: pp(A, 'twentyfour1', 0.4) }]}
           shade={[{ from: 16, to: 24, o: pp(A, 'eight1'), tag: 'b = 8' }]}
           outline={[{ from: 24, to: 32, o: pp(A, 'fiftyfour1'), tag: 'h = 8' }]} />
         {/* «counting»: the shaded cells pulse 17 → 24 */}
         {Array.from({ length: 8 }, (_, j) => { const b = bx(16 + j); return <g key={j}>{glow(b.x - 3, b.y - 3, b.w + 6, b.h + 6, bp(A, 'counting2', 0.7, j * 0.12), 5)}</g> })}
-        <Tag x={P ? 270 : 480} y={tagY[0]} text={`${pow(2, 8)} = 256 subnets`} o={pp(A, 'eighth1')} />
+        <Tag P={P} x={P ? 270 : 480} y={tagY[0]} text={`${pow(2, 8)} = 256 subnets`} o={pp(A, 'eighth1')} />
         <Tag x={P ? 270 : 480} y={tagY[1]} text="254 hosts each" o={pp(A, 'fiftyfour1')} />
         <Tag x={P ? 270 : 480} y={P ? 590 : 492} text="→ card 6 again: count subnets" o={pp(A, 'six2')} />
       </g>,
     )
   }
+  // b1: the three class defaults; «sixteen» rings B's (fades on the 2nd «twenty-four», the "in use /24" divider)
+  {
+    const dO = pp(A, 'defaults1') * out(A, 'twentyfour1') * W
+    if (dO > 0.001) {
+      const tx = P ? 40 : 80, ty = P ? 286 : 272
+      // three pieces at fixed places (no character-width guessing), so the ring sits exactly on "B /16"
+      const pcs = [['A /8', 0], ['·', 52], ['B /16', 72], ['·', 142], ['C /24', 162]]
+      els.push(
+        <g key="defs" opacity={dO}>
+          {/* each default appears as it's said: A on «defaults», B on «sixteen», C on the first «twenty-four» */}
+          {pcs.map(([t, dx], i) => <Txt key={i} x={tx + dx} y={ty} s={19} w={800} anchor="start" o={pp(A, ['defaults1', 'sixteen1', 'sixteen1', 'c24', 'c24'][i], 0.3)}>{t}</Txt>)}
+          <rect x={tx + 64} y={ty - 20} width={66} height={28} rx="7" fill="none" stroke={WARN} strokeWidth="2.6" opacity={pp(A, 'sixteen1', 0.4)} />
+        </g>,
+      )
+    }
+  }
   // twin: the class A ruler, back on «class» after the countdown
   if (twin.on) {
     const tO = pp(A, 'class5')
     const sideK = pp(A, 'subnets6', 0.6)
+    els.push(<Tag key="cls" x={P ? 40 : 80} y={P ? 286 : 272} anchor="start" text="first octet 10 < 128 → class A" mono p={pp(A, 'below5', 1.4)} o={pp(A, 'below5', 0.3) * out(A, 'ninetysix5')} />)
+    // phone: the b = 12 shade spans both rows, so each run gets its own label (row 1 "8 bits", row 2 "+ 4 → b = 12")
+    const twoRow = P ? (() => {
+      const r1a = bx(8), r1b = bx(15), r2a = bx(16), r2b = bx(19)
+      const k = pp(A, 'twelve5')
+      if (k <= 0.001) return null
+      const br = (a, z, y) => <path d={`M ${a.x} ${y} L ${a.x} ${y + 5} L ${z.x + z.w} ${y + 5} L ${z.x + z.w} ${y}`} fill="none" stroke={PRI} strokeWidth="2" />
+      return (
+        <g opacity={k}>
+          {br(r1a, r1b, r1a.y + r1a.h + 3)}
+          <Txt x={(r1a.x + r1b.x + r1b.w) / 2} y={r1a.y + r1a.h + 25} s={19} w={800}>8 bits</Txt>
+          {br(r2a, r2b, r2a.y + r2a.h + 4)}
+          <Txt x={40} y={r2a.y + r2a.h + 32} s={19} w={800} anchor="start">+ 4 → b = 12</Txt>
+        </g>
+      )
+    })() : null
     els.push(
       <g key="t" opacity={tO}>
-        <Tag x={P ? 40 : 80} y={P ? 286 : 272} anchor="start" text="first octet 10 → class A" mono p={pp(A, 'class5', 0.8)} o={out(A, 'ninetysix5')} />
         <BitStrip P={P} layout={P ? 'two' : undefined} y={sy} brackets="none" fill={8 * pp(A, 'eight5', 0.6)}
           dividers={[{ k: 8, label: 'default /8', p: pp(A, 'eight5', 0.4) }, { k: 20, label: 'in use /20', p: pp(A, 'twenty5', 0.4) }]}
-          shade={[{ from: 8, to: 20, o: pp(A, 'twelve5'), tag: 'b = 12' }]}
+          shade={[{ from: 8, to: 20, o: pp(A, 'twelve5'), tag: P ? null : 'b = 12' }]}
           outline={[{ from: 20, to: 32, o: pp(A, 'twelve6'), tag: 'h = 12' }]} />
+        {twoRow}
         {/* «Same»: both 12s pulse (the shade and outline tags) */}
         {(() => {
           const k = bp(A, 'same6')
           if (k <= 0.001) return null
           // the BitStrip tag sits under the last row run of its range, centred on it (y = row bottom + 32)
           const at = (from, to) => { const last = bx(to - 1); let f = from; while (bx(f).row !== last.row) f++; const a = bx(f); return { x: (a.x + last.x + last.w) / 2, y: last.y + last.h + 32 } }
-          return [at(8, 20), at(20, 32)].map((c, j) => <g key={j}>{glow(c.x - 40, c.y - 20, 80, 28, k)}</g>)
+          const bAt = P ? { x: 100, y: bx(16).y + bx(16).h + 32 } : at(8, 20)
+          return [bAt, at(20, 32)].map((c, j) => <g key={j}>{glow(c.x - (P && !j ? 64 : 40), c.y - 20, P && !j ? 128 : 80, 28, k)}</g>)
         })()}
-        <Tag x={P ? 270 : 480} y={tagY[0]} text={`${pow(2, 12)} = 4,096 subnets`} o={pp(A, 'ninetysix5') * (1 - sideK)} />
+        <Tag P={P} x={P ? 270 : 480} y={tagY[0]} text={`${pow(2, 12)} = 4,096 subnets`} o={pp(A, 'ninetysix5') * (1 - sideK)} />
         <Tag x={P ? 270 : 480} y={tagY[1]} text="4,094 hosts each" o={pp(A, 'ninetyfour6') * (1 - sideK)} />
         <Tag x={P ? 40 : 300} y={P ? 524 : 436} anchor={P ? 'start' : 'middle'} text="4,096 subnets (no − 2)" o={sideK} />
         <Tag x={P ? 500 : 680} y={P ? 524 : 436} anchor={P ? 'end' : 'middle'} text="4,094 hosts (− 2)" o={sideK} />
@@ -199,7 +233,7 @@ export function NetStrip({ P, geo, from, k = 1, fill, amber, dashed, hatch, hi, 
         {glow(x - 5, b.y - 5, b.w + 10, b.h + 10, hk, 7)}
         <rect x={x} y={b.y} width={b.w} height={b.h} rx="5" fill="var(--surface)" stroke={SEC} strokeWidth="1.6" strokeDasharray={ds > 0.5 ? '5 4' : undefined} />
         {fl > 0.001 && <rect x={x} y={b.y} width={b.w} height={b.h} rx="5" fill={NET} stroke={PRI} strokeWidth="2" opacity={fl} />}
-        {ht > 0.001 && <Hatch x={x + 1} y={b.y + 1} w={b.w - 2} h={b.h - 2} o={ht} />}
+        {ht > 0.001 && <Hatch x={x + 1} y={b.y + 1} w={b.w - 2} h={b.h - 2} o={0.45 * ht} />}
         {am > 0.001 && <rect x={x - 3} y={b.y - 3} width={b.w + 6} height={b.h + 6} rx="7" fill="none" stroke={WARN} strokeWidth="3" opacity={am} />}
         {numbers && !thin && <Txt x={x + b.w / 2} y={b.y + b.h / 2 + 7} s={19} w={700} fill={fl > 0.5 ? PRI : SEC}>{v}</Txt>}
         {numbers && thin && v % 4 === 0 && <Txt x={x + b.w / 2} y={b.y + b.h + 22} s={19} w={700} fill={SEC}>{v}</Txt>}
@@ -300,6 +334,7 @@ const P9_TWIN = {
 const P9_TABLE = ['2 → /23 (1 bit)', '4 → /22 (2 bits)', '8 → /21 (3 bits)', '16 → /20 (4 bits)']
 const P9_TABLE_CUES = ['two1', 'four1', 'eight1', 'sixteen1']
 const P9_ROUTES = ['1 · 10.1.1.0/24', '2 · 10.1.2.0/23', '3 · 10.1.4.0/24']
+const P9_ROUTE_CUES = ['alone4', 'together4', 'alone4k2']
 function P9({ A, P, twin }) {
   const b = A.b
   const W = twin.on ? 1 - clamp(twin.k / 0.8) : 1
@@ -337,11 +372,18 @@ function P9({ A, P, twin }) {
     // caption + condition (b1–b2)
     const capO = (1 - k3) * W
     if (capO > 0.001) {
-      const capText = `${typ('summary = /24 − ', pp(A, 'summary1', 0.6))}${typ('bits to count N', pp(A, 'bits1', 0.6))}`
+      const capText = `${typ('summary = /24 − 1 bit', pp(A, 'summary1', 0.6))}${typ(' per doubling of N', pp(A, 'bits1', 0.6))}`
       els.push(
         <g key="cap" opacity={capO}>
           {capText && <Lt x={P ? 40 : 80} y={P ? 476 : 430} s={P ? 19 : 20} w={800} anchor="start">{capText}</Lt>}
-          <Tag x={P ? 40 : 80} y={P ? 512 : 470} anchor="start" tone="amber" text="start on a multiple of N" o={pp(A, 'condition2')} p={pp(A, 'condition2', 0.8)} />
+          {/* the two conditions: N a power of two («power», «never»), then the start on a multiple of N («multiple») */}
+          {P
+            ? <Tag x={40} y={512} anchor="start" tone="amber" text={`N = 2, 4, 8, 16${on(A, 'never2') ? typ(' (not 6)', pp(A, 'never2', 0.5)) : ''}`} o={pp(A, 'power2')} p={pp(A, 'power2', 0.8)} />
+            : <g>
+              <Tag x={80} y={470} anchor="start" tone="amber" text="N = 2, 4, 8, 16 only" o={pp(A, 'power2')} p={pp(A, 'power2', 0.8)} />
+              <Tag x={330} y={470} anchor="start" tone="no" text="6 → no single route" o={pp(A, 'never2')} p={pp(A, 'never2', 0.8)} />
+            </g>}
+          <Tag x={P ? 40 : 80} y={P ? 636 : 506} anchor="start" tone="amber" text="start on a multiple of N" o={pp(A, 'multiple2')} p={pp(A, 'multiple2', 0.8)} />
         </g>,
       )
     }
@@ -399,8 +441,9 @@ function P9({ A, P, twin }) {
               <Tag x={b4.x + b4.w / 2} y={396} text="misses 4" o={pp(A, 'misses4') * (1 - routesK)} />
               <Tag x={b0.x + b0.w / 2} y={396} text="claims 0" o={pp(A, 'claims4') * (1 - routesK)} />
             </g>}
-          {[[1, 1], [2, 2], [4, 1]].map(([f, n], j) => <Group key={j} P={P} geo={g0} from={f} size={n} num={j + 1} p={pp(A, 'routes', 0.3, j * 0.35)} o={pp(A, 'routes', 0.3, j * 0.35)} />)}
-          {P9_ROUTES.map((t, j) => <Txt key={j} x={P ? 40 : 600} y={P ? 476 + j * 26 : 404 + j * 26} s={P ? 19 : 20} w={700} mono anchor="start">{typ(t, pp(A, 'routes', 0.7, 0.3 + j * 0.45))}</Txt>)}
+          {/* «three routes»: the three brackets outline faintly; each one, and its route line, on its own word */}
+          {[[1, 1], [2, 2], [4, 1]].map(([f, n], j) => <Group key={j} P={P} geo={g0} from={f} size={n} num={j + 1} p={1} o={Math.max(0.35 * routesK, pp(A, P9_ROUTE_CUES[j], 0.4))} />)}
+          {P9_ROUTES.map((t, j) => <Txt key={j} x={P ? 40 : 600} y={P ? 476 + j * 26 : 404 + j * 26} s={P ? 19 : 20} w={700} mono anchor="start">{typ(t, pp(A, P9_ROUTE_CUES[j], 0.7))}</Txt>)}
         </g>,
       )
     }
@@ -420,7 +463,7 @@ function P9({ A, P, twin }) {
         <NetStrip P={P} geo={geo} from={k9 > 0.001 && k9 < 0.999 ? g2 : null} k={k9} fill={fill} dx={dx} hatch={hatch} amber={v => (v === 12 ? pp(A, 'twelve7') * pre : 0)} />
         {/* boundaries: 8, 16 (+ 24 on desktop) */}
         {pre > 0.001 && [8, 16, 24].map(v => <Boundary key={v} geo={g2} v={v} dx={v === 16 ? 0 : dx(v)} o={pp(A, 'multiple7') * pre} amber={v === 16 && on(A, 'crosses7') ? 1 : 0} pulse={bp(A, 'boundaries7', 1.4)} />)}
-        {k9 > 0.001 && [8, 16, 24].map(v => <Boundary key={`w${v}`} geo={g3} v={v} o={k9} pulse={bp(A, 'boundaries9', 1.4)} />)}
+        {k9 > 0.001 && [8, 16, 24].map(v => <Boundary key={`w${v}`} geo={g3} v={v} o={k9} amber={v === 16 && on(A, 'crosses9') && !on(A, 'thirtytwo9', 1.4) ? 1 : 0} pulse={Math.max(bp(A, 'boundaries9', 1.4), v === 16 ? bp(A, 'crosses9', 1.4) : 0)} />)}
         {/* b7 tags */}
         <Tag x={P ? 270 : 80} y={tagA} anchor={P ? 'middle' : 'start'} text={`8 networks${on(A, 'twentyone7') ? ' → /21?' : ''}`} o={pp(A, 'eight7') * out(A, 'split8')} />
         <Tag x={P ? 270 : 80} y={P ? tagB : 272} anchor={P ? 'middle' : 'start'} tone="no" text="12: not a multiple of 8" o={pp(A, 'twelve7') * out(A, 'split8')} />
@@ -446,8 +489,10 @@ function P9({ A, P, twin }) {
           const nice = bp(A, 'nice9', 1.2)
           return (
             <g opacity={k9}>
-              <rect x={ox0} y={oy0} width={ox1 - ox0} height={oy1 - oy0} rx="10" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" opacity={pp(A, 'single9', 0.5, 0.5)} />
-              <Mark kind="no" x={ox1 - 4} y={oy0} s={0.75} o={pp(A, 'exist9')} />
+              <rect x={ox0} y={oy0} width={ox1 - ox0} height={oy1 - oy0} rx="10" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" opacity={pp(A, 'thirtytwo9', 0.5)} />
+              {/* «thirty-one»: the block's range at the outline's right end; the ✕ sits right of the outline, clear of the cells */}
+              <Lt x={P ? ox1 + 8 : ox1} y={P ? oy0 + 14 : 284} anchor={P ? 'start' : 'end'} s={19} w={800} mono o={pp(A, 'thirtyone9')}>0 – 31</Lt>
+              <Mark kind="no" x={ox1 + 20} y={(oy0 + oy1) / 2} s={0.75} o={pp(A, 'exist9')} />
               {lab && <Lt x={P ? 270 : ox0} y={P ? 284 : 284} anchor={P ? 'middle' : 'start'} s={P ? 19 : 20} w={800} mono>{lab}</Lt>}
               <Group P={P} geo={g3} from={12} size={4} num={P ? null : 1} label={P ? null : undefined} p={1} glowK={bp(A, 'split9', 1.6)} />
               <Group P={P} geo={g3} from={16} size={4} num={P ? null : 2} label={P ? null : undefined} p={1} glowK={bp(A, 'split9', 1.6)} />
@@ -478,12 +523,12 @@ P9.frame = (A, P) => {
   const lab = on(A, 'lab0') && !on(A, 'lab0', 3)
   return {
     card,
-    ...(P && lab ? { chip: 'Pattern 9 · Lab 22' } : {}),
+    ...(P && lab ? { chip: '9 · Lab 22' } : {}),
     deck: { current: 8, done: on(A, 'start9') ? 9 : 8 },
     nums: chips(A, {
       h: [{ cue: 'combining0', state: 'off' }, { cue: 'turn5', state: 'q' }, { cue: 'eight7', state: 'off' }],
-      b: [{ cue: 'combining0', value: P ? 'drop bits' : '← drop bits' }, { cue: 'turn5', state: 'q' }, { cue: 'twentyone7', value: P ? 'drop bits' : '← drop bits' }],
-      block: [{ cue: 'combining0', value: 'start on N' }, { cue: 'condition2', state: 'lit' }, { cue: 'multiple3', value: 'start on 8' }, { cue: 'isnt4', value: 'start on 4' }, { cue: 'turn5', state: 'q' }, { cue: 'multiple7', value: 'start on 8' }, { cue: 'multiple8', value: 'start on 4' }],
+      b: [{ cue: 'combining0', value: P ? 'give back' : '← give back' }, { cue: 'given1', state: 'lit' }, { cue: 'turn5', state: 'q' }, { cue: 'twentyone7', value: P ? 'give back' : '← give back' }],
+      block: [{ cue: 'combining0', value: 'start on N' }, { cue: 'conditions2', state: 'lit' }, { cue: 'multiple3', value: 'start on 8' }, { cue: 'now4', state: 'q' }, { cue: 'four4', value: 'start on 4' }, { cue: 'turn5', state: 'q' }, { cue: 'multiple7', value: 'start on 8' }, { cue: 'multiple8', value: 'start on 4' }],
     }),
   }
 }
@@ -608,11 +653,13 @@ function P10({ A, P, twin }) {
       { label: 'Switches', value: '172.16.40.232/29', p: pp(A, 'thirtytwo8', 0.8), o: pp(A, 'thirtytwo8', 0.3), hi: bp(A, 'keep8', 1.6) },
       { label: 'Usable', value: `${typ('.233–', pp(A, 'usable8', 0.5))}${typ('.238', pp(A, 'thirtyeight8', 0.4))}`, o: pp(A, 'usable8', 0.3) },
     ]} />)
-    els.push(<Pill key="mgmt" x={P ? 270 : 480} y={P ? 600 : 500} text={P ? '→ ch. 2.2: management network' : '→ chapter 2.2: management network'} s={19} c={PRI} o={pp(A, 'management8')} />)
+    els.push(<Pill key="mgmt" x={P ? 270 : 480} y={P ? 600 : 500} text={P ? '→ Lab 29: management network' : '→ Lab 29 (chapter 2.2): management network'} s={19} c={PRI} o={pp(A, 'management8')} />)
     els.push(<DotGlow key="dg" P={P} all k={bp(A, 'block8', 1.6)} />)
   }
   // «speed»: the mode tag pulses (desktop) / the top chip (phone)
   els.push(<g key="spd">{P ? glow(16, 24, 132, 30, bp(A, 'speed0'), 9) : glow(784, 84, 116, 30, bp(A, 'speed0'), 9)}</g>)
+  // «Lab»: the Lab 21 pill (desktop; the phone shows it as the top chip)
+  if (!P) els.push(<Pill key="lab21" x={480} y={262} text="Lab 21 · Carve the Block" s={19} c={PRI} o={pp(A, 'lab0') * out(A, 'vlsm0')} />)
   // «placed»: "from part 2" under the card's mode tag (desktop)
   if (!P) els.push(<Txt key="rec" x={842} y={140} s={19} w={700} fill={SEC} o={pp(A, 'placed0') * (twin.on ? 0 : 1)}>from part 2</Txt>)
   return <g data-obj="p10 stage">{els}</g>
@@ -638,7 +685,7 @@ P10.frame = (A, P) => ({
     if (!on(A, 'twelve0')) { const l = parts(A, [['New building: 172.16.40.0/24', 'building0', 1.2]]); c.lines = [l]; c.pLines = [l] }
     return c
   })(),
-  ...(P && on(A, 'placed0') && !on(A, 'placed0', 2.5) ? { chip: 'Pattern 10 · part 2' } : {}),
+  ...(P && on(A, 'lab0') && !on(A, 'lab0', 3) ? { chip: '10 · Lab 21' } : {}),
   deck: { current: 9, done: on(A, 'block8') ? 10 : 9 },
   captions: P ? {} : {
     h: on(A, 'turn5') ? (on(A, 'three7') ? { text: `${pow(2, 3)} − 2 = 6 ≥ 5`, p: pp(A, 'three7', 0.8) } : undefined) : on(A, 'fourteen1') ? { text: `${pow(2, 4)} − 2 = 14 ≥ 13`, p: pp(A, 'fourteen1', 0.8), o: out(A, 'turn5') } : undefined,
@@ -662,8 +709,9 @@ const QR_ROWS = [
   { r: [['192.168.0.0/16', 'r3']], m: [['RFC1918 private', 'private1']] },
   { r: [['169.254.0.0/16', 'apipa1']], m: [['APIPA', 'apipa1'], [' (DHCP failed)', 'failed1']] },
   { r: [['127.0.0.0/8', 'loopback1']], m: [['loopback (127.0.0.1 = localhost)', 'loopback1', 1]] },
-  { r: [['224 – 239', 'twentyfour2']], m: [['class D multicast', 'multicast2']] },
-  { r: [['240 – 255', 'forty2']], m: [['class E experimental', 'experimental2']] },
+  { r: [['224.0.0.0 – 239.255.255.255', 'twentyfour2', 1]], m: [['class D multicast', 'multicast2']] },
+  { r: [['240.0.0.0 – 255.255.255.255', 'forty2', 1]], m: [['class E experimental', 'experimental2']] },
+  { r: [['255.255.255.255', 'limited2', 0.8]], m: [['limited broadcast', 'limited2', 1]] },
   { r: [['100.64.0.0/10', 'sixtyfour2']], m: [['carrier-grade NAT', 'sixtyfour2', 1]] },
   { r: [['192.0.2 · 198.51.100 · 203.0.113 /24', 'three2', 1.2]], m: [['documentation', 'documentation2'], [' (examples)', 'examples2']] },
 ]
@@ -675,13 +723,56 @@ const QR_STEPS = [
 ]
 const QR_PAIRS = [
   { a: 'APIPA ≠ RFC1918', ca: 'apipa4', sub: 'a failure vs a deliberate choice', cs: 'failure4' },
-  { a: '127.x ≠ a loopback interface', ca: 'loopback4', sub: "itself vs a router's real interface", cs: 'interface4' },
+  { a: '127.x ≠ a loopback interface', ca: 'loopback4', sub: '127.x = the device itself', cs: 'interface4' },
   { a: '172.32 and up: public', ca: 'public4', sub: 'private is 172.16 – 172.31 only', cs: 'public4', ds: 0.6 },
-  { a: 'class ≠ prefix', ca: 'class4', sub: 'the first octet vs the mask in use', cs: 'class4', ds: 0.6 },
+  { a: 'class ≠ prefix', ca: 'class4', sub: 'class = default mask only', cs: 'default4' },
   { a: 'subnetting vs summarizing', ca: 'longer5', sub: [['longer: split', 'longer5'], [' · shorter: combine', 'shorter5']] },
-  { a: 'CIDR vs VLSM', ca: 'cidr5', sub: [['any prefix', 'cidr5'], [' · mixed sizes in a block', 'vlsm5']] },
+  { a: 'CIDR vs VLSM', ca: 'cidr5', sub: [['any prefix length', 'cidr5'], [' · mixed in a block', 'vlsm5']] },
   { a: 'network vs broadcast', ca: 'network5', sub: [['all 0s / all 1s', 'off5'], [' · never on a device', 'device5']] },
 ]
+// quickref b3: card 2 replayed beside the steps, one piece per step (desktop right half; phone a one-line box under the list)
+function QRMini({ A, P }) {
+  const o = pp(A, 'method3', 0.5)
+  if (o <= 0.001) return null
+  if (P) {
+    const vals = [['255.255.248.0', 'mask3'], ['248 → block = 8', 'interesting3'], ['37 is in 32 – 39', 'count3'], ['broadcast .39.255', 'broadcast3'], ['usable .32.1 – .39.254', 'usable3']]
+    return (
+      <g opacity={o}>
+        <rect x={24} y={540} width={492} height={94} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="1.6" />
+        <Txt x={40} y={570} s={19} w={700} anchor="start" fill={SEC}>card 2 · 10.20.37.5/21</Txt>
+        {vals.map(([t, cue], i) => {
+          const k = pp(A, cue, 0.4) * (i < vals.length - 1 ? out(A, vals[i + 1][1], 0.3) : 1)
+          return k > 0.001 && <Txt key={i} x={40} y={612} s={20} w={800} mono anchor="start" o={k}>{typ(t, pp(A, cue, 0.6))}</Txt>
+        })}
+      </g>
+    )
+  }
+  const x0 = 560, octs = ['255', '255', '248', '0']
+  const lx = v => 590 + (v - 32) * 32.5
+  return (
+    <g opacity={o}>
+      <Txt x={x0} y={196} s={19} w={700} anchor="start" fill={SEC}>card 2 · 10.20.37.5/21</Txt>
+      <g opacity={pp(A, 'mask3', 0.4)}>
+        {octs.map((v, i) => (
+          <g key={i}>
+            <rect x={x0 + i * 82} y={216} width={70} height={42} rx="8" fill="var(--surface)" stroke={i === 2 && on(A, 'interesting3') ? WARN : SEC} strokeWidth={i === 2 && on(A, 'interesting3') ? 3 : 1.8} />
+            <Txt x={x0 + i * 82 + 35} y={244} s={20} w={800} mono>{v}</Txt>
+          </g>
+        ))}
+      </g>
+      <Txt x={x0 + 2 * 82 + 35} y={290} s={19} w={800} o={pp(A, 'interesting3', 0.4)}>block = 8</Txt>
+      <g opacity={pp(A, 'count3', 0.4)}>
+        <line x1={lx(32)} y1={360} x2={lx(40)} y2={360} stroke={SEC} strokeWidth="3" strokeLinecap="round" />
+        {[32, 40].map(v => <g key={v}><line x1={lx(v)} y1={350} x2={lx(v)} y2={370} stroke={SEC} strokeWidth="2.4" /><Txt x={lx(v)} y={392} s={19} w={700} mono>{v}</Txt></g>)}
+        <line x1={lx(37)} y1={338} x2={lx(37)} y2={358} stroke={PRI} strokeWidth="2.4" opacity={pp(A, 'count3', 0.4, 0.4)} />
+        <circle cx={lx(37)} cy={360} r="5" fill={PRI} opacity={pp(A, 'count3', 0.4, 0.4)} />
+        <Txt x={lx(37)} y={330} s={19} w={800} mono o={pp(A, 'count3', 0.4, 0.4)}>37</Txt>
+      </g>
+      <Txt x={x0} y={430} s={20} w={800} mono anchor="start" o={pp(A, 'broadcast3', 0.3)}>{typ('broadcast .39.255', pp(A, 'broadcast3', 0.6))}</Txt>
+      <Txt x={x0} y={462} s={20} w={800} mono anchor="start" o={pp(A, 'usable3', 0.3)}>{typ('usable .32.1 – .39.254', pp(A, 'usable3', 0.8))}</Txt>
+    </g>
+  )
+}
 function QuickRef({ A, P }) {
   const tabK = out(A, 'second3', 0.5)
   const stepK = pp(A, 'second3', 0.5) * out(A, 'third4', 0.5)
@@ -690,42 +781,45 @@ function QuickRef({ A, P }) {
     ? `${on(A, 'thirteen0') ? typ('Page 13', pp(A, 'thirteen0', 0.6)) : 'Quick reference'}${on(A, 'cold0') ? typ(' · know these cold', pp(A, 'cold0', 0.6)) : ''}`
     : `Quick reference${typ(' · page 13', pp(A, 'thirteen0', 0.6))}`
   const els = []
-  // the empty table frame (set), the header on «special»
+  // the table frame (set); the header and the row slots on «thirteen»
   if (tabK > 0.001) {
     const slide = -60 * (1 - tabK)
+    const DOC = QR_ROWS.length - 1
     const rows = QR_ROWS.map((row, i) => {
       const r = parts(A, row.r), m = parts(A, row.m)
-      const lab = i === 8 ? bp(A, 'labs2', 1.8) : 0
+      const lab = i === DOC ? bp(A, 'labs2', 1.8) : 0
+      // every row is a dashed slot from «thirteen» until its range types in
+      const slotO = pp(A, 'thirteen0', 0.4, 0.4 + i * 0.05) * 0.8
       if (!P) {
         const y = 136 + i * 30
         return (
           <g key={i}>
             {lab > 0.001 && glow(80 + 23 * 12 - 5, y - 20, 9 * 12 + 10, 28, lab, 6)}
-            {r ? <Txt x={80} y={y} s={20} w={700} mono anchor="start">{r}</Txt> : i < 3 && <rect x={80} y={y - 18} width={180} height={22} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={pp(A, 'private1') * 0.8} />}
+            {r ? <Txt x={80} y={y} s={20} w={700} mono anchor="start">{r}</Txt> : <rect x={80} y={y - 18} width={180} height={22} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={slotO} />}
             {m && <Txt x={540} y={y} s={20} w={700} anchor="start">{m}</Txt>}
           </g>
         )
       }
-      const y = 104 + i * 56
-      // phone: the documentation row splits its three ranges over two lines
-      const l1 = i === 8 ? typ('192.0.2.0/24 · 198.51.100.0/24', pp(A, 'three2', 1.2)) : r
-      const l2 = i === 8 ? `${typ('203.0.113.0/24', pp(A, 'three2', 1.2, 0.6))}${m ? ` · ${m}` : ''}` : m
+      const y = 124 + i * 50
+      // phone: the documentation row = two range lines (white) and its meaning (grey)
+      const l1 = i === DOC ? typ('192.0.2.0/24 · 198.51.100.0/24', pp(A, 'three2', 1.2)) : r
+      const l1b = i === DOC ? typ('203.0.113.0/24', pp(A, 'three2', 0.8, 1.0)) : ''
       return (
         <g key={i}>
-          {lab > 0.001 && glow(34, y + 26 - 19, 9 * 11.4 + 12, 26, lab, 6)}
-          {l1 ? <Txt x={40} y={y} s={19} w={700} mono anchor="start">{l1}</Txt> : i < 3 && <rect x={40} y={y - 17} width={160} height={21} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={pp(A, 'private1') * 0.8} />}
-          {l2 && <Txt x={40} y={y + 26} s={19} w={700} anchor="start" fill={SEC}>{l2}</Txt>}
+          {lab > 0.001 && glow(34, y + 24 - 19, 9 * 11.4 + 12, 26, lab, 6)}
+          {l1 ? <Txt x={40} y={y} s={19} w={700} mono anchor="start">{l1}</Txt> : <rect x={40} y={y - 17} width={160} height={21} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={slotO} />}
+          {l1b && <Txt x={40} y={y + 24} s={19} w={700} mono anchor="start">{l1b}</Txt>}
+          {m && <Txt x={40} y={y + (i === DOC ? 48 : 24)} s={19} w={700} anchor="start" fill={SEC}>{m}</Txt>}
         </g>
       )
     })
-    // rows 1–3 appear as empty slots on «private»; rows 4–9 as they're named
-    const vis = i => (i < 3 ? pp(A, 'private1') : 1)
+    const hO = pp(A, 'thirteen0', 0.5)
     els.push(
       <g key="tab" opacity={tabK} transform={`translate(${slide} 0)`}>
-        <rect x={P ? 24 : 60} y={P ? 70 : 78} width={P ? 492 : 840} height={P ? 530 : 318} rx="12" fill="none" stroke={SEC} strokeWidth="1.6" opacity="0.6" />
-        {!P && <g opacity={pp(A, 'special0')}><Txt x={80} y={104} s={20} w={800} anchor="start" fill={SEC}>Range</Txt><Txt x={540} y={104} s={20} w={800} anchor="start" fill={SEC}>What it is</Txt></g>}
-        {P && <Txt x={40} y={98} s={19} w={800} anchor="start" fill={SEC} o={pp(A, 'special0') * (on(A, 'private1') ? out(A, 'private1') : 1)}>Range · what it is</Txt>}
-        {rows.map((r, i) => <g key={i} opacity={vis(i)}>{r}</g>)}
+        <rect x={P ? 24 : 60} y={P ? 70 : 78} width={P ? 492 : 840} height={P ? 564 : 342} rx="12" fill="none" stroke={SEC} strokeWidth="1.6" opacity="0.6" />
+        {!P && <g opacity={hO}><Txt x={80} y={104} s={20} w={800} anchor="start" fill={SEC}>Range</Txt><Txt x={540} y={104} s={20} w={800} anchor="start" fill={SEC}>What it is</Txt></g>}
+        {P && <Txt x={40} y={96} s={19} w={800} anchor="start" fill={SEC} o={hO}>Range · what it is</Txt>}
+        {rows}
       </g>,
     )
   }
@@ -736,7 +830,7 @@ function QuickRef({ A, P }) {
     const s5p = ['Usable = between', typ(`hosts = ${pow(2, 'h')} − 2`, pp(A, 'hosts3', 0.6))].filter(Boolean)
     steps.push({ text: s5, ph: s5p, pn: pp(A, 'five3', 0.3, 0.3), p: pp(A, 'usable3', 0.6) })
     steps.forEach((s, i) => { s.pn = pp(A, 'five3', 0.3, i * 0.12) })
-    els.push(<g key="steps" opacity={stepK} transform={`translate(${60 * (1 - pp(A, 'second3', 0.5))} 0)`}><StepList P={P} title="Any subnet question" titleO={pp(A, 'method3')} steps={steps} /></g>)
+    els.push(<g key="steps" opacity={stepK} transform={`translate(${60 * (1 - pp(A, 'second3', 0.5))} 0)`}><StepList P={P} pitch={P ? 84 : undefined} title="Any subnet question" titleO={pp(A, 'method3')} steps={steps} /><QRMini A={A} P={P} /></g>)
   }
   // the look-alikes
   if (lkK > 0.001) {
@@ -760,6 +854,13 @@ function QuickRef({ A, P }) {
             <LookAlikes P heading="Look-alikes" pairs={pairs} page={[4, 7]} o={page2} />
           </g>
           : <LookAlikes P={false} heading="Look-alikes" pairs={pairs} />}
+        {/* «thirty-one»: card 7's exception, on its title line at the card's right end */}
+        {(() => {
+          const k = pp(A, 'thirtyone5', 0.5)
+          if (k <= 0.001) return null
+          const tx = P ? 500 : 464, ty = P ? 390 : 363
+          return <Tag x={tx} y={ty} anchor="end" tone="amber" text="(except /31)" o={k * (P ? page2 : 1)} p={pp(A, 'thirtyone5', 0.8)} />
+        })()}
         {glow(c5.x - 4, c5.y - 20, 10 * cw + 8, 26, w1, 6)}
         {glow(c5.x + 14 * cw - 10, c5.y - 20, 11 * cw + 14, 26, w2, 6)}
       </g>,
@@ -802,7 +903,7 @@ export function deckGridGeo(P) {
     : { x: 48 + (i % 5) * 176, y: 250 + Math.floor(i / 5) * 126, w: 160, h: 110 }))
 }
 // DeckGrid({ P, o, p (fan-in 0..1), lit: [[card][badge] 0..1], pulse, swap (0..1 bump: pairs trade places and back) })
-export function DeckGrid({ P, o = 1, p = 1, lit = [], lift = [], pulse = 0, swap = 0 }) {
+export function DeckGrid({ P, o = 1, p = 1, lit = [], lift = [], pulse = 0, swap = 0, dy = 0 }) {
   if (o <= 0.001) return null
   const G = deckGridGeo(P)
   const mate = i => (i % 2 === 0 ? i + 1 : i - 1)
@@ -816,7 +917,7 @@ export function DeckGrid({ P, o = 1, p = 1, lit = [], lift = [], pulse = 0, swap
         const cx0 = P ? 270 - c.w / 2 : 480 - c.w / 2, cy0 = P ? 330 : 300
         // lift (0..1): the card being named rises 6 units and gets a --text-primary outline
         const lf = clamp(lift[i] || 0)
-        const x = mix(cx0, mix(c.x, m.x, swap), k), y = mix(cy0, mix(c.y, m.y, swap), k) - 6 * lf
+        const x = mix(cx0, mix(c.x, m.x, swap), k), y = mix(cy0, mix(c.y, m.y, swap), k) - 6 * lf + dy
         const [name, used] = DECK[i]
         return (
           <g key={i} opacity={clamp(k * 2)}>
@@ -904,11 +1005,11 @@ function WorkoutFinal({ A, P }) {
   const pillPulse = 1 + 0.12 * bp(A, 'fast4', 0.9)
   // top-lane chip: "Card 2, again" → the page chips in b4
   const chip = b < 4 || !on(A, 'eleven4')
-    ? 'Card 2, again'
+    ? (on(A, 'deck2') ? 'The whole deck' : 'Card 2, again')
     : on(A, 'calculator4')
       ? `${P ? 'page 4: calculator' : 'page 4: subnet calculator'}${!P ? typ(' · checks answers', pp(A, 'answers4', 0.6)) : ''}`
       : P ? 'page 11: on paper' : 'page 11: every card on paper'
-  const chipP = b < 4 || !on(A, 'eleven4') ? 1 : on(A, 'calculator4') ? pp(A, 'calculator4', 0.6) : pp(A, 'eleven4', 0.6)
+  const chipP = b === 2 ? pp(A, 'deck2', 0.6) || 1 : b < 4 || !on(A, 'eleven4') ? 1 : on(A, 'calculator4') ? pp(A, 'calculator4', 0.6) : pp(A, 'eleven4', 0.6)
   return (
     <g data-obj="workout final">
       <WorkoutFrame P={P} chip={chip} chipP={chipP} card={card} nums={nums} numsO={numsO}>
@@ -919,14 +1020,14 @@ function WorkoutFinal({ A, P }) {
           {rows.map((r, i) => r.o > 0.001 && r.p < 0.999 && <rect key={i} x={valX(r, i) - 6} y={valY(r, i) - 21} width={P ? 172 : 176} height={30} rx="6" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" opacity={r.o * (1 - r.p)} />)}
           <AnswerRows P={P} rows={rows} />
         </g>
-        <DeckGrid P={P} o={deckK} p={deckK} lit={lit} lift={lift} pulse={pulse} swap={swap} />
+        <DeckGrid P={P} o={deckK} p={deckK} lit={lit} lift={lift} pulse={pulse} swap={swap} dy={-(P ? 18 : 26) * examK} />
       </WorkoutFrame>
       <g opacity={dotsO}><DeckDots P={P} current={10} done={10} /></g>
       {swO > 0.001 && <Pill x={endX} y={endY} text={sw} s={19} c={stopped ? 'var(--success)' : PRI} anchor="end" o={swO} />}
       {examK > 0.001 && <g transform={`translate(${pillX} ${pillY}) scale(${pillPulse}) translate(${-pillX} ${-pillY})`}><Pill x={pillX} y={pillY} text={pillTxt} s={19} c={PRI} anchor="end" o={clamp(examK * 1.5)} /></g>}
       {P
-        ? <Txt x={270} y={636} s={19} w={800} o={pp(A, 'hand4')}>✎ by hand first</Txt>
-        : <Pill x={480} y={506} text="✎ by hand first" s={19} c={PRI} o={pp(A, 'hand4')} />}
+        ? <Txt x={270} y={630} s={19} w={800} o={pp(A, 'hand4')}>✎ by hand first</Txt>
+        : <Pill x={480} y={492} text="✎ by hand first" s={19} c={PRI} o={pp(A, 'hand4')} />}
     </g>
   )
 }
