@@ -45,7 +45,7 @@ SPOKEN = [
     (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
     # 1.7 (checked in context): "class A" / "Host A" read the article "uh", ANDs lost its s, RFC1918 read "nineteen
     # hundred eighteen", OSPF came out as one garbled word
-    (r'\b([Cc]lass|Host) A\b', r'\1 eh'), (r'\bA is huge\b', 'eh is huge'), (r'\bA was slash\b', 'eh was slash'),
+    (r'\b([Cc]lass|Host) A\b', r'\1 eh'), (r'\bA is huge\b', 'eh is huge'), (r'\bA was slash\b', 'eh was slash'), (r'\bA was huge\b', 'eh was huge'), (r'\bA is slash\b', 'eh is slash'),
     (r'\bANDs\b', 'ands'), (r'\bANDed\b', 'anded'), (r'\bRFC1918\b', 'R F C nineteen eighteen'), (r'\bOSPF\b', 'O S P F'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),

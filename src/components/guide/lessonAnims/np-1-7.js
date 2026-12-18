@@ -1011,7 +1011,7 @@ export function AddressCard({ P, x, y, title, titleO = 1, rows = [], rowO = [], 
 // ====================================================================================================================
 // LanMap (the clinic LAN for this chapter)
 // ====================================================================================================================
-const LAN_TYPE = { cloud: 'cloud', WebHost: 'server', R1: 'router', SW1: 'switch', FrontDesk: 'pc', ExamRoom: 'pc', Records: 'pc', newPC: 'pc', ghost: 'pc', laptop: 'pc', tablet: 'tablet' }
+const LAN_TYPE = { cloud: 'cloud', WebHost: 'server', R1: 'router', SW1: 'switch', FrontDesk: 'pc', ExamRoom: 'pc', Records: 'server', newPC: 'pc', ghost: 'pc', laptop: 'pc', tablet: 'tablet' }
 const LAN_NAME = { cloud: '', WebHost: 'WebHost', R1: 'R1', SW1: 'SW1', FrontDesk: 'FrontDesk', ExamRoom: 'ExamRoom', Records: 'Records', newPC: 'new PC', ghost: '', laptop: '', tablet: 'LobbyTablet' }
 const LAN_ADDR = { WebHost: '198.51.100.10', R1: '.1', FrontDesk: '.11', ExamRoom: '.12', Records: '.10', newPC: '.70', ghost: '.90' }
 // lanGeo(P, layout) → { nodes: { id: [x, y, s] }, nameY, addrY, r1Lbl, sw1Lbl, web: { name, addr }, inet, ghostAddr,

@@ -105,6 +105,13 @@ const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|ele
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
 const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && (NUM_WORD.test(words[i + 1]) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
 
+// subtitle display: words of one spoken number stay on one line (no-break spaces), so a wrapped line never reads as a
+// different number ("one / twenty-eight"); a line may still break right after "dot", "slash" or "point"
+export function keepNumbersTogether(text) {
+  const words = text.split(' ')
+  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && !/^(dot|slash|point)$/i.test(w) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
+}
+
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
 // a long run of long words (a list of severity names) never overflows the two-line subtitle strip
 export function phraseChunks(say, max = 11, maxChars = 0) {
@@ -181,9 +188,28 @@ function wrapText(str, max) {
 
 // Phones get a 19-unit floor (≈12.5 px on a 390 px screen) so no label drops below 12 px.
 const MinFont = createContext(0)
+// Unicode superscript glyphs (2⁶, 2ʰ) draw at about half size, unreadable on a phone; a string holding them is drawn
+// with the exponent as ordinary digits in a raised, slightly smaller tspan instead (80% of the size on phones)
+const SUP_BACK = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', 'ʰ': 'h', 'ᵇ': 'b', 'ⁿ': 'n', '⁻': '−', '⁺': '+' }
+const SUP_RUN = /([⁰¹²³⁴⁵⁶⁷⁸⁹ʰᵇⁿ⁻⁺]+)/
+function supSpans(text, size, phone) {
+  if (typeof text !== 'string' || !SUP_RUN.test(text)) return text
+  const lift = Math.round(size * 0.38)
+  const out = []
+  let raised = false
+  text.split(SUP_RUN).forEach((part, i) => {
+    if (!part) return
+    const isSup = i % 2 === 1
+    const dy = isSup && !raised ? -lift : !isSup && raised ? lift : undefined
+    raised = isSup
+    out.push(<tspan key={i} dy={dy} fontSize={isSup ? Math.round(size * (phone ? 0.8 : 0.72)) : undefined}>{isSup ? [...part].map(c => SUP_BACK[c]).join('') : part}</tspan>)
+  })
+  return out
+}
 function Txt({ x, y, s = 22, w = 700, fill = 'var(--text-primary)', anchor = 'middle', o = 1, mono, children }) {
   const min = useContext(MinFont)
-  return <text x={x} y={y} fontSize={Math.max(s, min)} fontWeight={w} fill={fill} textAnchor={anchor} opacity={o} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}>{children}</text>
+  const size = Math.max(s, min)
+  return <text x={x} y={y} fontSize={size} fontWeight={w} fill={fill} textAnchor={anchor} opacity={o} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}>{supSpans(children, size, min > 0)}</text>
 }
 
 // ---------- shared drawings ----------
@@ -3000,7 +3026,7 @@ export const LESSON_ANIMS = {
 export const KIT = {
   Txt, Device, DevShape, Pill, Check, Arrow, Chip, Burst, Ring, XBadge, Qmark, DanaBubble, Firewall, Parcel, MiniStack, StackRow, rowRect,
   TicketCard, ticketShot, clinic, MediaIcon,
-  tint, clamp, mix, bump, shake, typed, along, wrapText, edgeSeg, camera, HOME,
+  tint, clamp, mix, bump, shake, typed, along, wrapText, edgeSeg, camera, HOME, supSpans,
 }
 export function registerAnims(map) { Object.assign(LESSON_ANIMS, map) }
 

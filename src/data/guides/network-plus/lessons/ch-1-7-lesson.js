@@ -132,7 +132,7 @@ const LESSON_1_7 = {
       explain: {
         A: 'The block is .128 to .191, so its broadcast is .191. .130 is a usable host address.',
         B: '192 is one of the nine mask values: two ones, then six zeros. It\'s /26.',
-        C: 'Right. Blocks of 64: .130 is in .128 to .191, and .1 is in .0 to .63. A host can only hand traffic to a gateway on its own network.',
+        C: 'Right. Blocks of 64: .130 is in .128 to .191, and .1 is in .0 to .63. A host can\'t count on a gateway outside its own network, and on the exam that fails.',
         D: 'The network address is .128. .130 is a usable host address.',
       },
       rewatch: 'solve',
@@ -250,16 +250,13 @@ const LESSON_1_7 = {
         kind: 'anim',
         name: 'class-plan',
         mode: 'intro',
-        rowCues: ['today', 'p', 'v2'],
-        // b0 «slowly»: the pages row pulses (plan SHOW)
+        rowCues: ['today', 'p', 'v2', 'p2', 'g1', 'g2', 'g3', 'v3', 'p3', 'quiz'],
+        previewRows: true,
+        // b0 «slowly»: the pages row pulses; b1 «labs»: the three lab rows pulse together (round 1: the real rows replace
+        // the CC2 one-row summary, which crammed the rest of the chapter into ~9 px text)
         rowPulse: { slowly: 'p' },
-        // CC2: every row after this part's block folds into ONE row; its parts light on their ticks, the three np-1-2
-        // Glyphs pop inline after part 2 ("Labs 20–22")
-        laterSummary: {
-          label: 'Then: video 2 · pages 5–10 + 12 · Labs 20–22 · video 3 · pages 11 + 13 · quiz',
-          ticks: ['v2', 'p2', 'labs', 'v3', 'p3', 'quiz'],
-          glyphs: [[2, 'tablet', 'g1'], [2, 'tiers', 'g2'], [2, 'nat', 'g3']],
-        },
+        rowPulseMore: { labs: ['g1', 'g2', 'g3'] },
+        labDesc: LAB_DESC_1_7,
       },
       beats: [
         // b0
@@ -269,7 +266,7 @@ const LESSON_1_7 = {
         },
         // b1
         {
-          say: 'Then the second class, with its pages and all three labs: you\'ll find addresses in Packet Tracer, carve a block for a new building, and cover four networks with one route. Then the workout class, its two pages, and the chapter quiz.',
+          say: 'Then the second class, with its pages and all three labs: you\'ll sort the clinic\'s addresses by type in Packet Tracer, carve a block for a new building, and cover four networks with one route. Then the workout class, its two pages, and the chapter quiz.',
           cues: { v2: 'second', p2: 'pages', labs: 'labs', g1: 'addresses', g2: 'carve', g3: 'one', v3: 'workout', p3: 'two', quiz: 'quiz' },
         },
       ],
@@ -311,7 +308,7 @@ const LESSON_1_7 = {
         },
         // b1
         {
-          say: 'For FrontDesk, the network part is one ninety-two dot one sixty-eight dot ten, and the host part is eleven. ExamRoom, at dot twelve, has the same network part, so it\'s a neighbor. WebHost is out on the internet, at one ninety-eight dot fifty-one dot one hundred dot ten. It doesn\'t share that network part.',
+          say: 'For FrontDesk, the network part is one ninety-two dot one sixty-eight dot ten, and the host part is eleven. I\'ll show you how we know where it splits in a minute. ExamRoom, at dot twelve, has the same network part, so it\'s a neighbor. WebHost is out on the internet, at one ninety-eight dot fifty-one dot one hundred dot ten. It doesn\'t share that network part.',
           cues: { frontdesk: 'frontdesk', ten: 'ten', eleven: 'eleven', examroom: 'examroom', neighbor: 'neighbor', webhost: 'webhost', inet: 'internet', ninetyeight: 'ninetyeight', share: 'share' },
         },
         // b2
@@ -321,7 +318,7 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'Every device makes that decision for every packet, and it all depends on one thing: where the line between the two parts falls. Get the line wrong, and a device sends local traffic to the router, or tries to reach a far-away server directly. Keep that in mind: it\'s what\'s wrong with the new PC.',
+          say: 'Every device makes that decision for every packet, and it all depends on one thing: where the line between the two parts falls. Get the line wrong, and a device sends local traffic to the router, or tries to reach a far-away server directly. Keep that in mind: it\'s our first clue about the new PC.',
           cues: { dec: 'decision', depends: 'depends', line: 'line', wrong: 'wrong', router: 'router', directly: 'directly', pc: 'pc' },
         },
       ],
@@ -349,8 +346,8 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'Writing two fifty-five three times gets old, so there\'s a shorter way: just count the ones. Twenty-four ones is written slash twenty-four, and that\'s called the prefix length. One ninety-two dot one sixty-eight dot ten dot eleven slash twenty-four says the address and the line in one go.',
-          cues: { old: 'old', count: 'count', twentyfour: 'twentyfour', slash: 'slash', prefix: 'prefix', ninetytwo: 'ninetytwo', s24: 'slash#2', go: 'go' },
+          say: 'Writing two fifty-five three times gets old, so there\'s a shorter way: just count the ones. Twenty-four ones is written slash twenty-four, and that\'s called the prefix length. You\'ll also hear it called CIDR notation; more on CIDR next class. One ninety-two dot one sixty-eight dot ten dot eleven slash twenty-four says the address and the line in one go.',
+          cues: { old: 'old', count: 'count', twentyfour: 'twentyfour', slash: 'slash', prefix: 'prefix', cidr: 'cidr', ninetytwo: 'ninetytwo', s24: 'slash#2', go: 'go' },
           sfx: [['tick', 'count']],
         },
         // b4
@@ -360,8 +357,9 @@ const LESSON_1_7 = {
         },
         // b5
         {
-          say: 'And here\'s where the picture breaks. In a number like this, the area code is always three digits. An IP network part can be any length, because the mask can move the line. That\'s the whole trick behind subnetting. And it\'s how the new PC got into trouble: its mask moved the line.',
-          cues: { breaks: 'breaks', d3: 'three', length: 'length', move: 'move', subnetting: 'subnetting', trouble: 'trouble', moved: 'moved' },
+          say: 'And here\'s where the picture breaks. In a number like this, the area code is always three digits. An IP network part can be any length, because the mask can move the line. That\'s the whole trick behind subnetting. And that\'s our main suspect for the new PC: its mask may have moved the line. By the end of class, you\'ll know for sure.',
+          cues: { breaks: 'breaks', d3: 'three', length: 'length', move: 'move', subnetting: 'subnetting', trouble: 'suspect', moved: 'moved', sure: 'sure' },
+          sfx: [['tick', 'move', 0.15], ['tick', 'move', 0.3], ['pop', 'sure']],
         },
       ],
     },
@@ -466,8 +464,8 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'One more set of numbers you\'ll lean on: powers of two. You already know most of them: they\'re the place values. Two to the sixth means six twos multiplied together: sixty-four. Two to the seventh, one twenty-eight. Two to the eighth, two fifty-six. Address counts are always powers of two, so this row keeps coming back.',
-          cues: { powers: 'powers', place: 'place', sixth: 'sixth', multiplied: 'multiplied', sixtyfour: 'sixtyfour', seventh: 'seventh', eighth: 'eighth', counts: 'counts' },
+          say: 'One more set of numbers you\'ll lean on: powers of two. You already know most of them: they\'re the place values. Two to the sixth means six twos multiplied together: sixty-four. Two to the seventh, one twenty-eight. Two to the eighth, two fifty-six. The total number of addresses in a block is always a power of two, so this row keeps coming back.',
+          cues: { powers: 'powers', place: 'place', sixth: 'sixth', multiplied: 'multiplied', sixtyfour: 'sixtyfour', seventh: 'seventh', eighth: 'eighth', counts: 'total' },
         },
       ],
     },
@@ -490,8 +488,8 @@ const LESSON_1_7 = {
         },
         // b2
         {
-          say: 'Try slash twenty. Eight plus eight plus four: two octets of two fifty-five, then four ones, which the column says is two forty, then a zero. Two fifty-five dot two fifty-five dot two forty dot zero. Notice the odd octet moved: it\'s the third one now.',
-          cues: { twenty: 'twenty', four: 'four', column: 'column', forty: 'forty', zero: 'zero', dot: 'dot', odd: 'odd', third: 'third' },
+          say: 'Try slash twenty. Eight plus eight plus four: two octets of two fifty-five, then four ones, which the column says is two forty, then a zero. Two fifty-five dot two fifty-five dot two forty dot zero. Notice the octet that isn\'t two fifty-five or zero has moved: it\'s the third one now. Soon, we\'ll give that octet a name.',
+          cues: { twenty: 'twenty', four: 'four', column: 'column', forty: 'forty', zero: 'zero', dot: 'dot', odd: 'isnt', third: 'third', name: 'name' },
         },
         // b3
         {
@@ -534,10 +532,15 @@ const LESSON_1_7 = {
         },
         // b4
         {
-          say: 'Notice the pattern: each step down the table halves the total addresses, two fifty-six, one twenty-eight, sixty-four, and usable is always that total minus two. Halve the total, never the usable number. Slash twenty-two leaves ten host bits. Two to the tenth is one thousand twenty-four; minus two, one thousand twenty-two. The bigger blocks in page three\'s table don\'t need memorizing; the formula gets you there.',
-          cues: { halves: 'halves', total: 'total', c256: 'fiftysix', c64: 'sixtyfour', usable: 'usable', mn4: 'minus', never: 'never', twentytwo: 'twentytwo', f4: 'leaves', tenth: 'tenth', r22: 'twentytwo#2', t2: 'table#2', f42: 'formula' },
+          say: 'Notice the pattern: each step down the table halves the total addresses, two fifty-six, one twenty-eight, sixty-four, and usable is always that total minus two. Halve the total, never the usable number.',
+          cues: { halves: 'halves', total: 'total', c256: 'fiftysix', c64: 'sixtyfour', usable: 'usable', mn4: 'minus', never: 'never' },
         },
-        // b5 (exam pin)
+        // b5
+        {
+          say: 'This works for any size; just count every host bit, in every octet. Slash twenty-two leaves ten host bits: two in the third octet, and all eight in the fourth. Two to the tenth is one thousand twenty-four; minus two, one thousand twenty-two. The bigger blocks in page three\'s table don\'t need memorizing; the formula gets you there.',
+          cues: { anysize: 'size', allbits: 'every#2', twentytwo: 'twentytwo', f4: 'leaves', tenth: 'tenth', r22: 'twentytwo#2', t2: 'table', f42: 'formula' },
+        },
+        // b6 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: usable hosts are two to the h, minus two, where h is thirty-two minus the prefix. Know slash twenty-four through slash thirty by heart.' },
       ],
     },
@@ -575,8 +578,8 @@ const LESSON_1_7 = {
         },
         // b5
         {
-          say: 'You\'ll rarely write that out bit by bit. A mask octet of two fifty-five keeps the address octet as it is. A zero turns it into zero. Only an octet with one of the in-between values, like one ninety-two or two twenty-four, needs real work. We\'ll call that one the interesting octet.',
-          cues: { rarely: 'rarely', octet: 'octet', keeps: 'keeps', zk: 'zero', inbetween: 'inbetween', twentyfour: 'twentyfour', interesting: 'interesting' },
+          say: 'You\'ll rarely write that out bit by bit. A mask octet of two fifty-five keeps the address octet as it is. A zero turns it into zero. Only an octet with one of the in-between values, like one ninety-two or two twenty-four, needs real work. That\'s the octet you saw moving in the prefixes. We\'ll call it the interesting octet.',
+          cues: { rarely: 'rarely', octet: 'octet', keeps: 'keeps', zk: 'zero', inbetween: 'inbetween', twentyfour: 'twentyfour', moving: 'moving', interesting: 'interesting' },
         },
       ],
     },
@@ -604,8 +607,8 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'If you went straight to those top two bits, the only ones the mask keeps, that\'s exactly the right instinct. And it means that with this mask, FrontDesk looks like it\'s on another network, so the new PC won\'t deliver to it directly. It hands that traffic to its gateway instead. Hold that thought: it\'s half of the ticket\'s answer.',
-          cues: { straight: 'straight', keeps: 'keeps', instinct: 'instinct', means: 'means', another: 'another', directly: 'directly', gateway: 'gateway', half: 'half' },
+          say: 'Notice where the answer came from: only the top two bits, the ones the mask keeps. Going there first is exactly the right instinct. And it means that with this mask, FrontDesk looks like it\'s on another network, so the new PC won\'t deliver to it directly. It hands that traffic to its gateway instead. Hold that thought: it\'s half of the ticket\'s answer.',
+          cues: { straight: 'notice', keeps: 'keeps', instinct: 'instinct', means: 'means', another: 'another', directly: 'directly', gateway: 'gateway', half: 'half' },
         },
       ],
     },
@@ -653,8 +656,8 @@ const LESSON_1_7 = {
       beats: [
         // b0
         {
-          say: 'Now the fastest trick in this chapter. Let\'s find the network, broadcast and usable range of one address, slash twenty-seven: one ninety-two dot one sixty-eight dot ten dot seventy-seven. First, the mask. Slash twenty-seven is three octets of two fifty-five, then two twenty-four.',
-          cues: { trick: 'trick', nq: 'network', bq: 'broadcast', uq: 'usable', p27: 'twentyseven', seventyseven: 'seventyseven', mask: 'mask', m27: 'twentyseven#2', o3: 'octets', twentyfour: 'twentyfour' },
+          say: 'Now the fastest trick in this chapter. If the AND made sense, this is the same idea, done in your head. Let\'s find the network, broadcast and usable range of one address, slash twenty-seven: one ninety-two dot one sixty-eight dot ten dot seventy-seven. First, the mask. Slash twenty-seven is three octets of two fifty-five, then two twenty-four.',
+          cues: { trick: 'trick', same0: 'same', nq: 'network', bq: 'broadcast', uq: 'usable', p27: 'twentyseven', seventyseven: 'seventyseven', mask: 'mask', m27: 'twentyseven#2', o3: 'octets', twentyfour: 'twentyfour' },
         },
         // b1
         {
@@ -673,13 +676,13 @@ const LESSON_1_7 = {
         },
         // b4
         {
-          say: 'Why does this work? Two twenty-four has three ones: the one twenty-eight, sixty-four and thirty-two bits. The last network bit in that octet is the thirty-two bit, so the network part can only change in steps of thirty-two. Check it with an AND: seventy-seven is sixty-four plus eight plus four plus one, and only the sixty-four survives. Dot sixty-four.',
-          cues: { why: 'why', m224: 'twentyfour', last: 'last', b32: 'thirtytwo#2', steps: 'steps', and: 'and#2', a77: 'seventyseven', plus: 'plus', survives: 'survives', chk: 'sixtyfour#4' },
+          say: 'Why does this work? Two twenty-four has three ones: the one twenty-eight, sixty-four and thirty-two bits. The last network bit in that octet is the thirty-two bit, so the network part can only change in steps of thirty-two. Every bit to its right is a host bit, so inside one block, those bits just count from zero to thirty-one. Check it with an AND: seventy-seven is sixty-four plus eight plus four plus one, and only the sixty-four survives. Dot sixty-four.',
+          cues: { why: 'why', m224: 'twentyfour', last: 'last', b32: 'thirtytwo#2', steps: 'steps', hostbits: 'right', to31: 'thirtyone', and: 'and#2', a77: 'seventyseven', plus: 'plus', survives: 'survives', chk: 'sixtyfour#4' },
         },
         // b5
         {
-          say: 'So: two fifty-six minus the interesting octet gives you the block size, the value of the mask\'s last one bit. Some people call it the magic number. Once you have it, you just count in blocks.',
-          cues: { rule: 'block', l5: 'last', magic: 'magic', count: 'count' },
+          say: 'So: two fifty-six minus the interesting octet gives you the block size, the value of the mask\'s last one bit. Two fifty-six, not two fifty-five: an octet has two fifty-six values, from zero to two fifty-five. Start from two fifty-five, and every block comes out one short. Some people call it the magic number. Once you have it, you just count in blocks.',
+          cues: { rule: 'block', l5: 'last', not255: 'not', short: 'short', magic: 'magic', count: 'count' },
           sfx: [['chime', 'magic']],
         },
       ],
@@ -703,13 +706,13 @@ const LESSON_1_7 = {
         },
         // b2
         {
-          say: 'Network address: one seventy-two dot sixteen dot thirty-two dot zero. Everything after the interesting octet is zeros in the network address, and two fifty-fives in the broadcast. The block ends at forty-seven, so the broadcast is one seventy-two dot sixteen dot forty-seven dot two fifty-five.',
-          cues: { network: 'network', n32: 'thirtytwo', everything: 'everything', zeros: 'zeros', broadcast: 'broadcast', fortyseven: 'fortyseven', bc2: 'broadcast#2', fiftyfive: 'fiftyfive' },
+          say: 'Network address: one seventy-two dot sixteen dot thirty-two dot zero. Everything after the interesting octet is zeros in the network address, and two fifty-fives in the broadcast. The next block starts at forty-eight, so this one ends at forty-seven, and the broadcast is one seventy-two dot sixteen dot forty-seven dot two fifty-five.',
+          cues: { network: 'network', n32: 'thirtytwo', everything: 'everything', zeros: 'zeros', broadcast: 'broadcast', nx48: 'fortyeight', fortyseven: 'fortyseven', bc2: 'broadcast#2', fiftyfive: 'fiftyfive' },
         },
         // b3
         {
-          say: 'Usable runs from dot thirty-two dot one to dot forty-seven dot two fifty-four. Twelve host bits: two to the twelfth, minus two, is four thousand ninety-four hosts.',
-          cues: { usable: 'usable', fiftyfour: 'fiftyfour', twelve: 'twelve', twelfth: 'twelfth', ninetyfour: 'ninetyfour' },
+          say: 'Usable runs from dot thirty-two dot one to dot forty-seven dot two fifty-four. Thirty-two minus twenty leaves twelve host bits: two to the twelfth, minus two, is four thousand ninety-four hosts.',
+          cues: { usable: 'usable', fiftyfour: 'fiftyfour', minus20: 'twenty', twelve: 'twelve', twelfth: 'twelfth', ninetyfour: 'ninetyfour' },
         },
         // b4
         {
@@ -717,7 +720,7 @@ const LESSON_1_7 = {
           cues: { trap: 'trap', look: 'look', thirtytwo: 'thirtytwo', thirtythree: 'thirtythree', arent: 'arent', first: 'first', last: 'last' },
         },
         // b5 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: find the interesting octet, subtract it from two fifty-six to get the block size, and count in blocks to the network address. The broadcast is one less than the next block.' },
+        { pin: { type: 'exam' }, say: 'On the exam: find the interesting octet, subtract it from two fifty-six to get the block size, and count in blocks to the network address. The broadcast is the last address before the next block starts.' },
       ],
     },
     {
@@ -744,10 +747,15 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'And a slash thirty-two is one single address. It\'s used for a route to one host, or for a router\'s loopback interface, a virtual interface that stays up unless you shut it down. R1 has one: Loopback zero, ten dot two fifty-five dot two fifty-five dot one, which you added for the syslog test in chapter one point four. In its routing table, it\'s a slash thirty-two.',
-          cues: { single: 'single', route: 'route', loopback: 'loopback', up: 'up', zero: 'zero', added: 'added', syslog: 'syslog', table: 'table' },
+          say: 'And a slash thirty-two is one single address. It\'s used for a route to just one device, and often for a router\'s loopback interface: a virtual interface that stays up unless you shut it down.',
+          cues: { single: 'single', route: 'route', loopback: 'loopback', up: 'up' },
         },
-        // b4 (exam pin)
+        // b4
+        {
+          say: 'R1 has one: Loopback zero, ten dot two fifty-five dot two fifty-five dot one, which you added for the syslog test in chapter one point four. In its routing table, it\'s a slash thirty-two, and you\'ll read that line in Lab twenty too.',
+          cues: { zero: 'zero', added: 'added', syslog: 'syslog', table: 'table', l20: 'twenty' },
+        },
+        // b5 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: a slash thirty gives exactly two usable addresses, which is why it\'s the classic choice for a link between two routers.' },
       ],
     },
@@ -775,8 +783,8 @@ const LESSON_1_7 = {
         },
         // b3
         {
-          say: 'Outside. Dot one is in the block from zero to sixty-three, not the PC\'s. As far as this PC can tell, its gateway isn\'t on its network, and a host can only hand traffic to a gateway on its own network. If you checked the gateway against the block, that\'s the habit that solves these tickets.',
-          cues: { out3: 'outside', sixtythree: 'sixtythree', tell: 'tell', nw3: 'network', hand: 'hand', checked: 'checked', habit: 'habit' },
+          say: 'Outside. Dot one is in the block from zero to sixty-three, not the PC\'s. As far as this PC can tell, its gateway isn\'t on its network, and a host can\'t count on a gateway outside its own network. On the exam, that fails. If you checked the gateway against the block, that\'s the habit that solves these tickets.',
+          cues: { out3: 'outside', sixtythree: 'sixtythree', tell: 'tell', nw3: 'network', hand: 'count', exam3: 'exam', checked: 'checked', habit: 'habit' },
         },
         // b4
         {
@@ -786,14 +794,14 @@ const LESSON_1_7 = {
         },
         // b5
         {
-          say: 'The fix: the clinic is one slash twenty-four, so the mask should be two fifty-five dot two fifty-five dot two fifty-five dot zero. Change that one number, and the PC, FrontDesk and the gateway all land in one block. Both pings work.',
-          cues: { fix: 'fix', twentyfour: 'twentyfour', m5: 'mask', zero: 'zero', number: 'number', one5: 'block', pings: 'pings', work: 'work' },
+          say: 'So the wrong number was the mask, just as we suspected. The fix: the clinic is one slash twenty-four, so the mask should be two fifty-five dot two fifty-five dot two fifty-five dot zero. Change that one number, and the PC, FrontDesk and the gateway all land in one block. Both pings work.',
+          cues: { wrongm: 'wrong', fix: 'fix', twentyfour: 'twentyfour', m5: 'mask#2', zero: 'zero', number: 'number#2', one5: 'block', pings: 'pings', work: 'work' },
           sfx: [['chime', 'pings'], ['thud', 'work']],
         },
         // b6
         {
-          say: 'The other possible fix, if the clinic really had been split into slash twenty-sixes, would be a gateway inside the PC\'s own block, like dot sixty-five. Either way, the rule is the same. And in Lab twenty-one, you\'ll get the mask wrong the other way on purpose: a mask that\'s too big, so the PC thinks its network is bigger than it really is. You\'ll watch what still works.',
-          cues: { other: 'other', split: 'split', inside: 'inside', rule: 'rule', twentyone: 'twentyone', purpose: 'purpose', big: 'big', bg6: 'bigger', works: 'works' },
+          say: 'The other possible fix, if the clinic really had been split into slash twenty-sixes, would be a gateway inside the PC\'s own block, like dot sixty-five. Either way, the rule is the same. And in Lab twenty-one, you\'ll make the opposite mistake on purpose. You\'ll give a PC a slash twenty-four mask when its network is really a slash twenty-six. It thinks its network is bigger than it really is, and you\'ll watch what still works.',
+          cues: { other: 'other', split: 'split', inside: 'inside', rule: 'rule', twentyone: 'twentyone', purpose: 'purpose', big: 'twentyfour', bg6: 'bigger', works: 'works' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: a host\'s default gateway must be inside the host\'s own subnet. A wrong mask can push it outside.' },
@@ -812,14 +820,16 @@ const LESSON_1_7 = {
         wrapItems: true,
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         moveCue: 'move',
+        // round 1: the three tools, typed into Part 1's card as they are named (same chips as Part 2's map)
+        recap: { part: 0, chips: [['h = 32 − prefix', 'tl1'], ['hosts = 2ʰ − 2', 'tl2'], ['block = 256 − mask', 'tl3']] },
         // Part 2's items in teaching order (= the order spoken)
         nextItemCues: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'],
       },
       beats: [
         // b0
         {
-          say: 'Here\'s the map again. Today: thirty-two bits in two parts, binary in your head, masks and prefixes, and the network, broadcast and usable addresses of any block. All done.',
-          cues: { here: 'map', d1: 'parts', d2: 'head', d3: 'prefixes', d4: 'usable', done: 'done' },
+          say: 'Here\'s the map again. Today: thirty-two bits in two parts, binary in your head, masks and prefixes, and the network, broadcast and usable addresses of any block. If you keep three tools from today, keep these. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the interesting octet. All done.',
+          cues: { here: 'map', d1: 'parts', d2: 'head', d3: 'prefixes', d4: 'usable', tl1: 'thirtytwo#2', tl2: 'minus#2', tl3: 'fiftysix', done: 'done' },
           sfx: [['chime', 'done']],
         },
         // b1
@@ -848,16 +858,17 @@ const LESSON_1_7 = {
         // CC3: the practice checklist under the two rows (labPanel without a lab)
         labPanel: {
           title: 'Practice on the pages',
+          titleCue: 'tools',
           outlineCue: 'tools',
-          items: [['Page 2: tap the bits on and off', 'tap'], ['Page 4: check with the calculator', 'calculator'], ['Work by hand first', 'hand'], ['The check at the end of each page', 'check'], ['Write 128 … 1 from memory', 'write']],
+          items: [['Page 2: tap the bits on and off', 'tap'], ['Page 4: check with the calculator', 'calculator'], ['Work by hand first', 'hand'], ['The checks at the end of each page', 'check'], ["Dana's ticket: page 12, after class 2", 'tk'], ['Write 128 … 1 from memory', 'write']],
           notes: [['The exam has no calculator', 'exam']],
         },
       },
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is short: read the first four pages of the chapter, about forty minutes. Every example from today is there, worked step by step: the bits and binary on pages one and two, the masks and blocks on pages three and four.',
-          cues: { p: 'four', forty: 'forty', example: 'example', pb: 'binary', pm: 'blocks' },
+          say: 'That\'s today\'s class. Your homework is short: read the first four pages of the chapter, about forty minutes. Today\'s methods are all there, worked step by step: the bits and binary on pages one and two, the masks and blocks on pages three and four.',
+          cues: { p: 'four', forty: 'forty', example: 'methods', pb: 'binary', pm: 'blocks' },
         },
         // b1
         {
@@ -866,8 +877,8 @@ const LESSON_1_7 = {
         },
         // b2
         {
-          say: 'Then answer the check question at the end of each page. If you can write the place values from memory and find a block size without looking, you\'re ready for part two.',
-          cues: { check: 'check', write: 'write', bk2: 'block', ready: 'ready' },
+          say: 'Then answer the check questions at the end of each page. Dana\'s ticket is written up on page twelve; you\'ll read it after next class. If you can write the place values from memory and find a block size without looking, you\'re ready for part two.',
+          cues: { check: 'check', tk: 'twelve', write: 'write', bk2: 'block', ready: 'ready' },
         },
         // b3
         {

@@ -4783,7 +4783,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '60 min',
       domains: ['Spanning Tree', 'RSTP', 'Link Aggregation', 'Native VLAN'],
       description: 'Add a second switch for the imaging room with two redundant links. Watch spanning tree block one, choose the root bridge deliberately, compare classic and rapid spanning tree recovery times, bundle both links with LACP so neither is wasted, and trigger and fix a native VLAN mismatch.',
-      briefing: `The imaging room gets its own switch, and Dana wants two cables to it "so one bad cable doesn't take imaging down." "But two cables between switches is a loop," Dana adds. "Spanning tree will handle it. Let's see exactly how, and then do better than just leaving a cable idle."\n\nThis lab follows chapter 2.2's spanning tree, link aggregation, and native VLAN pages.`,
+      briefing: `The imaging room gets its own switch, and Dana wants two cables to it "so one bad cable doesn't take imaging down." "But two cables between switches is a loop," Dana adds. "Spanning tree will handle it. Let's see exactly how, and then do better than just leaving a cable idle." The imaging room's own subnet (172.16.40.240/28 from Lab 21) is still on paper, so for now its first PC joins the lab VLAN 30 and borrows an address from the lab /27.\n\nThis lab follows chapter 2.2's spanning tree, link aggregation, and native VLAN pages.`,
       objectives: [
         'Connect two switches with redundant trunks and see spanning tree block one port',
         'Choose the root bridge and predict which port blocks',

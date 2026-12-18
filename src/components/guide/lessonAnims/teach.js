@@ -166,6 +166,8 @@ function PartMap({ A, P, scene }) {
         const dn = done(i)
         const rcI = rcFor(i)
         const hasRecap = !!rcI && !P
+        // phone: an OPEN card with a recap (chapter 1.7 Part 1's closing map) lists its chips under its topics
+        const recapOpenP = !!rcI && P && !compact
         // recap chips on the phone: the latest one whose cue has started replaces the compact card's line
         const chipNow = rcI && P ? rcI.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
         // wrapItems (desktop): each topic's lines, and the line each topic starts on
@@ -182,8 +184,10 @@ function PartMap({ A, P, scene }) {
         // recaps that don't fit: the ticked topics fold into one line
         const fold = !!(v.recaps && rcI && hasRecap && 70 + Math.min(2, tl.length) * 28 + 18 + (nLines + rcI.chips.length) * 27 > 372)
         const compactText = `Part ${i + 1}: ${pt.short || tlC[0]}`
+        const cardO = isCur ? 1 - 0.3 * mv : Math.min(1, 0.62 + 0.38 * act(i) + 0.38 * Math.max(pk, br))
         return (
-          <g key={i} opacity={isCur ? 1 - 0.3 * mv : Math.min(1, 0.62 + 0.38 * act(i) + 0.38 * Math.max(pk, br))}>
+          <g key={i}>
+          <g opacity={cardO}>
             {pk > 0.001 && <rect x={c.x - 6} y={c.y - 6} width={c.w + 12} height={c.h + 12} rx="20" fill="none" stroke="var(--purple-text)" strokeWidth="3" opacity={pk} />}
             {pk > 0.001 && P && compact && <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={tint('var(--accent-purple)', 22)} opacity={pk} />}
             <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="16" fill={isCur && !mv ? tint('var(--accent-purple)', 14) : 'var(--surface)'} stroke={act(i) > 0.5 ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={act(i) > 0.5 ? 2.5 : 1.5} />
@@ -220,10 +224,14 @@ function PartMap({ A, P, scene }) {
                 </g>
               )
             })}
-            {hasRecap && rcI.chips.map(([t, k], j) => {
+          </g>
+            {/* recap chips stay at full strength on a dimmed (done) card: they're the tools the narration says to keep */}
+            {(hasRecap || recapOpenP) && rcI.chips.map(([t, k], j) => {
               const o = A.has(k) ? A.p(k, 0.35) : 0
               if (o <= 0.001) return null
-              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 26
+              const y = P
+                ? c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((pt.items || []).length - 1) * 34 + 46 + j * 34
+                : c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 26
               const w = Math.round(t.length * 19 * 0.56 + 40)
               // recapGlow: the chip (or one word of it) glows on a cue
               const gl = (v.recapGlow || []).filter(([gk, idx]) => A.has(gk) && !A.reduced && (idx == null || idx.includes(j))).reduce((m, [gk, , word]) => { const b = bump(A.since(gk), 1.4); return b > m.k ? { k: b, word } : m }, { k: 0 })
@@ -237,7 +245,9 @@ function PartMap({ A, P, scene }) {
                 </g>
               )
             })}
+            <g opacity={cardO}>
             {(isCur ? 1 - mv : act(i)) > 0.01 && here > 0 && <Pill x={c.x + c.w - 20} y={c.y - 2} text="You are here" s={P ? 19 : 19} anchor="end" o={Math.min(1, here) * (isCur ? 1 - mv : act(i))} c="var(--purple-text)" />}
+            </g>
           </g>
         )
       })}

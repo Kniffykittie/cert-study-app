@@ -1049,7 +1049,7 @@ the later summary. No explicit heights (decided v1.1): desktop 54 + 54 + 66 (the
 b0 SAY: "Here's how it works. This video is today's class. Your homework afterwards is short: the first four pages of the chapter, which go over everything from today, slowly."
 - SHOW: «video→today» today's row highlighted; «four→p» the pages row "Read pages 1–4" lights; «slowly» it pulses.
 
-b1 SAY: "Then the second class, with its pages and all three labs: you'll find addresses in Packet Tracer, carve a block for a new building, and cover four networks with one route. Then the workout class, its two pages, and the chapter quiz."
+b1 SAY: "Then the second class, with its pages and all three labs: you'll sort the clinic's addresses by type in Packet Tracer, carve a block for a new building, and cover four networks with one route. Then the workout class, its two pages, and the chapter quiz."
 - SHOW: «second→v2» the later-summary row appears and its first part "Then: video 2" lights; «pages→p2» "pages 5–10 +
   12" lights; «labs» "Labs 20–22"; «addresses→g1» a `tablet` glyph pops inline after it; «carve→g2» a `tiers` glyph
   (three stacked bars of different widths); «one→g3» a `nat` glyph (arrows merging into one); «workout→v3» "video
@@ -1102,7 +1102,7 @@ b0 SAY: "Every address has two parts, a bit like a street address has a street n
   start-anchored (48, 506); phone start-anchored (36, 420)); «host→hostp» the tag "host part"; «different» the map's
   ".1", ".11", ".12", ".10" tags pulse in turn.
 
-b1 SAY: "For FrontDesk, the network part is one ninety-two dot one sixty-eight dot ten, and the host part is eleven. ExamRoom, at dot twelve, has the same network part, so it's a neighbor. WebHost is out on the internet, at one ninety-eight dot fifty-one dot one hundred dot ten. It doesn't share that network part."
+b1 SAY: "For FrontDesk, the network part is one ninety-two dot one sixty-eight dot ten, and the host part is eleven. I'll show you how we know where it splits in a minute. ExamRoom, at dot twelve, has the same network part, so it's a neighbor. WebHost is out on the internet, at one ninety-eight dot fifty-one dot one hundred dot ten. It doesn't share that network part."
 - SHOW: «FrontDesk» FrontDesk glows; «ten» row 1's network box pulses as its three octets are read; «eleven» the host box pulses; «ExamRoom» ExamRoom
   glows and row 2 types "192.168.10 | 12"; «neighbor» row 2's network box gets a neutral "=" to row 1's; «WebHost»
   WebHost glows; «internet→inet» the cloud pulses; «ninety-eight» row 3 types "198.51.100 | 10"; «share» row 3's network box gets an amber outline and "≠".
@@ -1115,7 +1115,7 @@ b2 SAY: "That difference decides everything. Every time FrontDesk sends a packet
   ✓); «not» a second line "no → remote: via R1" (desktop (740, 464); phone (270, 538)); «gateway» a Pkt chip runs
   FrontDesk → SW1 → R1 → cloud → WebHost with a ✓. The map carries only the two Pkt runs.
 
-b3 SAY: "Every device makes that decision for every packet, and it all depends on one thing: where the line between the two parts falls. Get the line wrong, and a device sends local traffic to the router, or tries to reach a far-away server directly. Keep that in mind: it's what's wrong with the new PC."
+b3 SAY: "Every device makes that decision for every packet, and it all depends on one thing: where the line between the two parts falls. Get the line wrong, and a device sends local traffic to the router, or tries to reach a far-away server directly. Keep that in mind: it's our first clue about the new PC."
 - SHOW: «decision→dec» the "on my network?" pill pulses; «depends» the panel returns to full (phone: the decision box
   fades and the panel comes back in its region; desktop: the box stays under the panel's rows); «line» an amber divider
   (MaskLine style) appears between row 1's two boxes; «wrong» the divider slides left over "10" and back (a what-if);
@@ -1161,7 +1161,7 @@ b2 SAY: "Each two fifty-five is eight ones in a row; I'll show you why in a few 
   amber MaskLine drops between bits 24 and 25 through both rows (phone: a horizontal amber line across the gap between
   rows 3 and 4) with the pill "the line".
 
-b3 SAY: "Writing two fifty-five three times gets old, so there's a shorter way: just count the ones. Twenty-four ones is written slash twenty-four, and that's called the prefix length. One ninety-two dot one sixty-eight dot ten dot eleven slash twenty-four says the address and the line in one go."
+b3 SAY: "Writing two fifty-five three times gets old, so there's a shorter way: just count the ones. Twenty-four ones is written slash twenty-four, and that's called the prefix length. You'll also hear it called CIDR notation; more on CIDR next class. One ninety-two dot one sixty-eight dot ten dot eleven slash twenty-four says the address and the line in one go."
 - SHOW: «old» the three "255" decimals pulse one after another; «count» a counter pill runs 1 … 24 along the ones (desktop centred under the mask row at (529, 290), where b1's
   "1 = network" / "0 = host" tags were (they fade on b2's first cue); phone top lane) in ≈ 1.5 s (`tick`); «twenty-four» it settles on "24 ones"; «slash» it becomes "/24"; «prefix» a tag "prefix
   length" beside it; «ninety-two» the address re-types octet by octet as it
@@ -1184,7 +1184,7 @@ b4 SAY: "Here's a way to picture it. A phone number has an area code and then th
   boxes, the split address and the phone row are stacked top to bottom (y 100 / 136 / 196 / 300) so no arrow crosses a
   phone glyph; motion S8: `deskphone` and `tower` are existing Glyph kinds.)
 
-b5 SAY: "And here's where the picture breaks. In a number like this, the area code is always three digits. An IP network part can be any length, because the mask can move the line. That's the whole trick behind subnetting. And it's how the new PC got into trouble: its mask moved the line."
+b5 SAY: "And here's where the picture breaks. In a number like this, the area code is always three digits. An IP network part can be any length, because the mask can move the line. That's the whole trick behind subnetting. And that's our main suspect for the new PC: its mask may have moved the line. By the end of class, you'll know for sure."
 - SHOW: «breaks» an amber "≠" between the phone number and the address; «three→d3» the "(555)" box gains "always 3
   digits"; «length» the phone picture fades and the two bit rows return to full (phone: the mask stack returns);
   «move» the MaskLine slides right from bit 24 to bit 26 and mask cells 25–26 flip 0 → 1 (amber flip), octet 4's
@@ -1309,7 +1309,7 @@ b2 SAY: "Learn that column. And if you forget it in the exam room, you can rebui
   content); «rebuild» the increments "+128, +64, +32 …" flash down the rows in order (phone: each row's value pulses in
   turn); «thirty» a `stopwatch` glyph with "≈ 30 s" (phone (420, 590), beside the paper).
 
-b3 SAY: "One more set of numbers you'll lean on: powers of two. You already know most of them: they're the place values. Two to the sixth means six twos multiplied together: sixty-four. Two to the seventh, one twenty-eight. Two to the eighth, two fifty-six. Address counts are always powers of two, so this row keeps coming back."
+b3 SAY: "One more set of numbers you'll lean on: powers of two. You already know most of them: they're the place values. Two to the sixth means six twos multiplied together: sixty-four. Two to the seventh, one twenty-eight. Two to the eighth, two fifty-six. The total number of addresses in a block is always a power of two, so this row keeps coming back."
 - SHOW: «powers» the ladder fades to 0 (motion S14: a dimmed ladder behind the row is clutter) and the PowRow draws
   (`n0: 0, n1: 11`, 2⁰ … 2¹¹); «place» boxes 2⁰ … 2⁷ glow together and a bracket over them reads "the place values"
   (desktop y 182; phone over row 1 + the first two boxes of row 2, top lane text); «sixth» the 2⁶ box glows;
@@ -1343,7 +1343,7 @@ b1 SAY: "So three octets of two fifty-five, and a last octet with just two ones:
   phone (270, 510) mono 26); «PC» the dock chip "Ticket · mask .192" pulses in the top lane. (v2, teacher S3: the same
   192 in two jobs is named.)
 
-b2 SAY: "Try slash twenty. Eight plus eight plus four: two octets of two fifty-five, then four ones, which the column says is two forty, then a zero. Two fifty-five dot two fifty-five dot two forty dot zero. Notice the odd octet moved: it's the third one now."
+b2 SAY: "Try slash twenty. Eight plus eight plus four: two octets of two fifty-five, then four ones, which the column says is two forty, then a zero. Two fifty-five dot two fifty-five dot two forty dot zero. Notice the octet that isn't two fifty-five or zero has moved: it's the third one now. Soon, we'll give that octet a name."
 - SHOW: «twenty» b0's equation and b1's full mask clear (0.3 s; v3, motion N2: the stale "26 = …" sat under b2's tag
   and contradicted the "/20" pill), the pill reads "/20" and the cells refill to 20 ones (sweep); «four» octet 3's four ones glow; «column»
   a chip "4 ones = 240" (from the nine-value column; desktop (800, 110); phone top lane); «forty» octet 3's decimal
@@ -1400,7 +1400,8 @@ b3 SAY: "These are worth memorizing, because the exam asks for them constantly. 
   «twenty-nine→r29», «thirty#2→r30» (each row: /24 255.255.255.0 256 8 254 … /30 255.255.255.252 4 2; the addresses
   column is drawn at 60% until b4).
 
-b4 SAY: "Notice the pattern: each step down the table halves the total addresses, two fifty-six, one twenty-eight, sixty-four, and usable is always that total minus two. Halve the total, never the usable number. Slash twenty-two leaves ten host bits. Two to the tenth is one thousand twenty-four; minus two, one thousand twenty-two. The bigger blocks in page three's table don't need memorizing; the formula gets you there."
+b4 SAY: "Notice the pattern: each step down the table halves the total addresses, two fifty-six, one twenty-eight, sixty-four, and usable is always that total minus two. Halve the total, never the usable number."
+(round 1 split) b5 SAY: "This works for any size; just count every host bit, in every octet. Slash twenty-two leaves ten host bits: two in the third octet, and all eight in the fourth. Two to the tenth is one thousand twenty-four; minus two, one thousand twenty-two. The bigger blocks in page three's table don't need memorizing; the formula gets you there."
 - SHOW: «halves» the addresses column goes to full and "÷2" chevrons start down it; «total» the "addresses" header
   glows; «fifty-six→c256» the 256 row glows; «sixty-four→c64» the chevrons reach the 64 row; «usable» the usable column glows; «minus→mn4» a "− 2" chip runs
   down between the addresses and usable columns; «never» a ghost chip "254 ÷ 2 = 127 ✕ · /25: 126" (the neutral ✕ on the wrong
@@ -1462,7 +1463,7 @@ b4 SAY: "And WebHost? One ninety-eight dot fifty-one dot one hundred dot ten, AN
   "WebHost → 198.51.100.0" (desktop y 160; phone y 580); «different» an amber "≠" between line 3 and line 1;
   «gateway» a Pkt runs FrontDesk → SW1 → R1 and out of the mini map's top edge, with an arrow tag "to the internet" ✓.
 
-b5 SAY: "You'll rarely write that out bit by bit. A mask octet of two fifty-five keeps the address octet as it is. A zero turns it into zero. Only an octet with one of the in-between values, like one ninety-two or two twenty-four, needs real work. We'll call that one the interesting octet."
+b5 SAY: "You'll rarely write that out bit by bit. A mask octet of two fifty-five keeps the address octet as it is. A zero turns it into zero. Only an octet with one of the in-between values, like one ninety-two or two twenty-four, needs real work. That's the octet you saw moving in the prefixes. We'll call it the interesting octet."
 - SHOW: «rarely» the results list dims to 40%; «octet» the mask row's first "255" glows; «keeps» the three "↓ same" arrows pulse; «zero→zk» the "→ 0" pulses;
   «in-between» the mask row becomes "255.255.255.192" with an amber outline on ".192"; «twenty-four» a second chip
   "255.255.255.224" with ".224" outlined (desktop (800, 300); phone top lane); «interesting» the tag "interesting
@@ -1503,7 +1504,7 @@ b2 SAY: "Eleven is eight plus two plus one: all its bits sit on the right, where
   under each ladder at y 430; phone ONE line at (270, 412), "192.168.10.0 ≠ 192.168.10.64", mono 19 ≈ 308 wide,
   replacing the "?", motion S19).
 
-b3 SAY: "If you went straight to those top two bits, the only ones the mask keeps, that's exactly the right instinct. And it means that with this mask, FrontDesk looks like it's on another network, so the new PC won't deliver to it directly. It hands that traffic to its gateway instead. Hold that thought: it's half of the ticket's answer."
+b3 SAY: "Notice where the answer came from: only the top two bits, the ones the mask keeps. Going there first is exactly the right instinct. And it means that with this mask, FrontDesk looks like it's on another network, so the new PC won't deliver to it directly. It hands that traffic to its gateway instead. Hold that thought: it's half of the ticket's answer."
 - SHOW: «straight» the first two columns of both ladders ring; «keeps» the mask's two ones glow; «instinct» a ✓ Burst
   over them; «means» the ladders fade and LanMap `full` returns with the new PC (desktop left; phone top band); «another» the two
   network chips move to the card side as "FrontDesk: .0" / "new PC: .64" (desktop (740, 150) / (740, 180); phone y 470 /
@@ -1574,7 +1575,7 @@ Set from frame 1: the BlockLine (desktop x 80–880, `at.y` 400; phone `at.y` 52
 y 70–300; phone y 70–440) empty for the address and the working lines (desktop start-anchored x 80, lines at y 150 /
 186 / 222 / 258, 22 units; phone centred, lines at y 200 / 236 / 272 / 308).
 
-b0 SAY: "Now the fastest trick in this chapter. Let's find the network, broadcast and usable range of one address, slash twenty-seven: one ninety-two dot one sixty-eight dot ten dot seventy-seven. First, the mask. Slash twenty-seven is three octets of two fifty-five, then two twenty-four."
+b0 SAY: "Now the fastest trick in this chapter. If the AND made sense, this is the same idea, done in your head. Let's find the network, broadcast and usable range of one address, slash twenty-seven: one ninety-two dot one sixty-eight dot ten dot seventy-seven. First, the mask. Slash twenty-seven is three octets of two fifty-five, then two twenty-four."
 - SHOW: «trick» the BlockLine glows; «network→nq» «broadcast→bq» «usable→uq» three question pills pop in turn,
   "network?", "broadcast?", "usable?" (desktop a column end-anchored at x 920, y 150 / 186 / 222, clear of the
   working lines at x 80–400; phone one row at y 150, centred: 30 characters with gaps ≈ 400 units, and the working
@@ -1603,7 +1604,7 @@ b3 SAY: "Usable: dot sixty-five to dot ninety-four. That's thirty addresses, and
 - SHOW: «Usable→u3» the usable bracket ".65–.94" (desktop over the band, strip top − 30; phone the line y 632) and the
   "usable?" pill gets ✓; «thirty» its count "30"; «formula» line 3 types "h = 5:"; «fifth» it completes "2⁵ − 2 = 30 ✓".
 
-b4 SAY: "Why does this work? Two twenty-four has three ones: the one twenty-eight, sixty-four and thirty-two bits. The last network bit in that octet is the thirty-two bit, so the network part can only change in steps of thirty-two. Check it with an AND: seventy-seven is sixty-four plus eight plus four plus one, and only the sixty-four survives. Dot sixty-four."
+b4 SAY: "Why does this work? Two twenty-four has three ones: the one twenty-eight, sixty-four and thirty-two bits. The last network bit in that octet is the thirty-two bit, so the network part can only change in steps of thirty-two. Every bit to its right is a host bit, so inside one block, those bits just count from zero to thirty-one. Check it with an AND: seventy-seven is sixty-four plus eight plus four plus one, and only the sixty-four survives. Dot sixty-four."
 - SHOW: «Why» the working lines and the three answered question pills fade (motion S16) and an AndLadder `bits` (row8) draws in the top band (desktop labels x 120–300,
   cells x 330–710, rows y 150 / 196 / 242; phone labels x 24–98, cells x 118–498, rows y 222 / 270 / 318, under the question pills at y 150);
   «twenty-four→m224» its mask row 11100000; «last» the mask row's three ones glow; «thirty-two#2→b32» the 32 column
@@ -1612,7 +1613,7 @@ b4 SAY: "Why does this work? Two twenty-four has three ones: the one twenty-eigh
   cells glow; «survives» the cursor sweeps writing 01000000;
   «sixty-four#4→chk» "= 64 ✓" and the band's .64 end pulses.
 
-b5 SAY: "So: two fifty-six minus the interesting octet gives you the block size, the value of the mask's last one bit. Some people call it the magic number. Once you have it, you just count in blocks."
+b5 SAY: "So: two fifty-six minus the interesting octet gives you the block size, the value of the mask's last one bit. Two fifty-six, not two fifty-five: an octet has two fifty-six values, from zero to two fifty-five. Start from two fifty-five, and every block comes out one short. Some people call it the magic number. Once you have it, you just count in blocks."
 - SHOW: «block→rule» the AND ladder fades and the rule card "block size = 256 − interesting octet" types (desktop
   (480, 180) 24 units; phone two lines (270, 200) / (270, 232)); «last→l5» a second line "= the value of its last 1 bit"
   (desktop (480, 214) 20 units; phone (270, 262)) (beginner S11: why 256 − works); «magic» a tag "(the magic number)"
@@ -1641,14 +1642,14 @@ b1 SAY: "Block size: two fifty-six minus two forty, sixteen, counted in the thir
   «sixteen#2→t16» 16; «thirty-two→t32» 32; «forty-eight→t48» 48; «Forty-five» the marker "45"; «starts» the band
   32–48.
 
-b2 SAY: "Network address: one seventy-two dot sixteen dot thirty-two dot zero. Everything after the interesting octet is zeros in the network address, and two fifty-fives in the broadcast. The block ends at forty-seven, so the broadcast is one seventy-two dot sixteen dot forty-seven dot two fifty-five."
+b2 SAY: "Network address: one seventy-two dot sixteen dot thirty-two dot zero. Everything after the interesting octet is zeros in the network address, and two fifty-fives in the broadcast. The next block starts at forty-eight, so this one ends at forty-seven, and the broadcast is one seventy-two dot sixteen dot forty-seven dot two fifty-five."
 - SHOW: «Network» the netTag frame; «thirty-two→n32» it reads "172.16.32.0"; «Everything» the address's 4th octet
   column highlights; «zeros» its ".0" glows; «broadcast» a ghost ".255" chip beside the band's
   end; «forty-seven» the band's end "47" rings; «broadcast#2→bc2» the bcTag frame; «fifty-five» the bcTag "172.16.47.255"
   (desktop: netTag "172.16.32.0" start-anchored at the band's start, y 464, bcTag end-anchored at its end, y 490, both
   with leaders because the band is 50 units wide; phone y 580 / 606).
 
-b3 SAY: "Usable runs from dot thirty-two dot one to dot forty-seven dot two fifty-four. Twelve host bits: two to the twelfth, minus two, is four thousand ninety-four hosts."
+b3 SAY: "Usable runs from dot thirty-two dot one to dot forty-seven dot two fifty-four. Thirty-two minus twenty leaves twelve host bits: two to the twelfth, minus two, is four thousand ninety-four hosts."
 - SHOW: «Usable» the usable bracket starts at "172.16.32.1"; «fifty-four» it ends "– 172.16.47.254"; «Twelve» line 3 "h = 12"; «twelfth» "2¹² = 4,096";
   «ninety-four» "− 2 = 4,094".
 
@@ -1661,7 +1662,7 @@ b4 SAY: "Now the trap. Inside this block, two addresses look like a broadcast an
   each gains "✓ usable host"; «first» the 32.0 end rings; «last» the 47.255 end rings. (v2: v1's SAY split the two
   spoken addresses across subtitles.)
 
-b5 PIN exam SAY: "On the exam: find the interesting octet, subtract it from two fifty-six to get the block size, and count in blocks to the network address. The broadcast is one less than the next block."
+b5 PIN exam SAY: "On the exam: find the interesting octet, subtract it from two fifty-six to get the block size, and count in blocks to the network address. The broadcast is the last address before the next block starts."
 - Motion: as block. Longest quiet ≤ 10 words.
 - Phone: the window 0–64 + "… 256" stub (Set); netTag / bcTag stacked y 580 / 606, usable y 632 as ".32.1 – .47.254 ·
   4,094".
@@ -1686,7 +1687,8 @@ b2 SAY: "A slash thirty-one has just two addresses. On a point-to-point link, bo
   get ✓; «only» the two routers pulse; «need» ghost tags "no network · no broadcast" appear by the strip with a neutral
   ✕ (desktop y 372; phone y 390, under the strip); «equipment» a "?" over R1; «usual» the /30 strip returns with the tag "usual".
 
-b3 SAY: "And a slash thirty-two is one single address. It's used for a route to one host, or for a router's loopback interface, a virtual interface that stays up unless you shut it down. R1 has one: Loopback zero, ten dot two fifty-five dot two fifty-five dot one, which you added for the syslog test in chapter one point four. In its routing table, it's a slash thirty-two."
+b3 SAY: "And a slash thirty-two is one single address. It's used for a route to just one device, and often for a router's loopback interface: a virtual interface that stays up unless you shut it down."
+(round 1 split) b4 SAY: "R1 has one: Loopback zero, ten dot two fifty-five dot two fifty-five dot one, which you added for the syslog test in chapter one point four. In its routing table, it's a slash thirty-two, and you'll read that line in Lab twenty too."
 - SHOW: «single» a one-cell strip "/32" (desktop (480, 410); phone (270, 470)); «route» a chip "→ one host" beside it;
   «loopback» a StoryGlyph `loop` ring on R1 tagged "Loopback0" (desktop and phone under R1 at y 240); «up» the ring
   turns once; «zero» "10.255.255.1" types under the ring (y 264); «added» the ring pulses; «syslog» a small chip "from
@@ -1733,7 +1735,7 @@ b2 SAY: "So here's the question that cracks it. Where's its gateway, dot one? In
 - Predict G3 (`predict`, choice): q "Is the gateway .1 inside the PC's block (.64–.127)?", options ["Inside",
   "Outside"], answer 1, reveal ".1 is in the .0–.63 block". b3 answers it aloud.
 
-b3 SAY: "Outside. Dot one is in the block from zero to sixty-three, not the PC's. As far as this PC can tell, its gateway isn't on its network, and a host can only hand traffic to a gateway on its own network. If you checked the gateway against the block, that's the habit that solves these tickets."
+b3 SAY: "Outside. Dot one is in the block from zero to sixty-three, not the PC's. As far as this PC can tell, its gateway isn't on its network, and a host can't count on a gateway outside its own network. On the exam, that fails. If you checked the gateway against the block, that's the habit that solves these tickets."
 - SHOW (v2, motion M5: the gateway is NOT the wrong number, so it is never red; only the failed path is): «Outside→out3»
   the ".1" marker drops into the 0–64 block with an AMBER outline, and the chip lane shows "outside its block" (phone:
   the top-lane chip becomes ".1: outside its block"); «sixty-three» that block outlines "0–63"; «tell» on the map, a
@@ -1755,7 +1757,7 @@ b4 SAY: "That explains both symptoms, and Dana's question. The internet needs th
   and the bubble (desktop) gets a ✓; «reach→rch» the PC's band glows; «ninety» the ghost PC ".90" appears (dashed; desktop the `full` ghost slot (540, 392); phone the `mini` ghost slot
   (420, 150) with ".90" at (450, 156), v3 phone N2) and a ".90" marker drops inside the band, with a dashed direct path new PC → SW1 → ghost and a ✓; «one» the ghost fades.
 
-b5 SAY: "The fix: the clinic is one slash twenty-four, so the mask should be two fifty-five dot two fifty-five dot two fifty-five dot zero. Change that one number, and the PC, FrontDesk and the gateway all land in one block. Both pings work."
+b5 SAY: "So the wrong number was the mask, just as we suspected. The fix: the clinic is one slash twenty-four, so the mask should be two fifty-five dot two fifty-five dot two fifty-five dot zero. Change that one number, and the PC, FrontDesk and the gateway all land in one block. Both pings work."
 - SHOW: «fix» the bubble and decision tag fade and card row 2 gets a red outline (now named as the fault); «twenty-four»
   a chip "clinic: 192.168.10.0/24" (desktop chip lane; phone top lane "clinic: /24"); «mask→m5» row 2 pulses; «zero» row
   2's "255.255.255.192" strikes through and "255.255.255.0" types over it, and row 2's red and row 3's amber outlines
@@ -1767,7 +1769,7 @@ b5 SAY: "The fix: the clinic is one slash twenty-four, so the mask should be two
   the chip lane and the marker lanes; phone x 40–500, y 450–600, over the BlockLine) and the CLOSED ✓ stamp lands
   (`thud`).
 
-b6 SAY: "The other possible fix, if the clinic really had been split into slash twenty-sixes, would be a gateway inside the PC's own block, like dot sixty-five. Either way, the rule is the same. And in Lab twenty-one, you'll get the mask wrong the other way on purpose: a mask that's too big, so the PC thinks its network is bigger than it really is. You'll watch what still works."
+b6 SAY: "The other possible fix, if the clinic really had been split into slash twenty-sixes, would be a gateway inside the PC's own block, like dot sixty-five. Either way, the rule is the same. And in Lab twenty-one, you'll make the opposite mistake on purpose. You'll give a PC a slash twenty-four mask when its network is really a slash twenty-six. It thinks its network is bigger than it really is, and you'll watch what still works."
 - SHOW: «other» the TicketCard shrinks back to the dock chip "Ticket ✓" and the BlockLine (now 0–256) shows its four
   64-blocks as dashed outlines (`ghostBlocks`: the four /26s Part 2's borrow b4 builds for real); «split» they fill
   faintly in turn; «inside» the
@@ -1792,7 +1794,7 @@ b7 PIN exam SAY: "On the exam: a host's default gateway must be inside the host'
 visual: `CHAPTER_1_7_MAP`, current 0, doneCues ['d1' … 'd4'], moveCue 'move', nextItemCues ['n1' … 'n6'] (Part 2's items in
 teaching order), `wrapItems: true`.
 
-b0 SAY: "Here's the map again. Today: thirty-two bits in two parts, binary in your head, masks and prefixes, and the network, broadcast and usable addresses of any block. All done."
+b0 SAY: "Here's the map again. Today: thirty-two bits in two parts, binary in your head, masks and prefixes, and the network, broadcast and usable addresses of any block. If you keep three tools from today, keep these. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the interesting octet. All done."
 - SHOW: «map→here» the cards; done ticks on «parts→d1», «head→d2», «prefixes→d3», «usable→d4»; «done» `chime`.
 
 b1 SAY: "Next class, part two: we split one block into many, size each piece to fit, meet the old classes, and combine blocks into one route. Then the special addresses: private and public, APIPA and loopback."
@@ -1816,7 +1818,7 @@ heights set): desktop rows y 116–260 (2 × 72), panel y 338–512 (title y 362
 y 388, the note as the footer line at y 496); phone rows y 118–278 (2 × 80), panel y 356–646 (title y 384, items at a
 31 pitch from y 416, the note at y 571; every item ≤ 33 characters ≈ 350 units, so no phone variants are needed).
 
-b0 SAY: "That's today's class. Your homework is short: read the first four pages of the chapter, about forty minutes. Every example from today is there, worked step by step: the bits and binary on pages one and two, the masks and blocks on pages three and four."
+b0 SAY: "That's today's class. Your homework is short: read the first four pages of the chapter, about forty minutes. Today's methods are all there, worked step by step: the bits and binary on pages one and two, the masks and blocks on pages three and four."
 - SHOW: (both rows at 35% from frame 1, `previewRows`); «four→p» the pages row lights; «forty» its description types
   "About 40 min"; «example» the row pulses; «binary→pb» the description adds "· pages 1–2: bits and binary"; «blocks→pm»
   "· 3–4: masks and blocks".
@@ -1826,7 +1828,7 @@ b1 SAY: "Two pages have tools to play with. On page two, tap bits on and off and
   1–2: bits and binary" glows (pagesPulse); «calculator» item 2; «hand» item 3;
   «exam» the note "The exam has no calculator".
 
-b2 SAY: "Then answer the check question at the end of each page. If you can write the place values from memory and find a block size without looking, you're ready for part two."
+b2 SAY: "Then answer the check questions at the end of each page. Dana's ticket is written up on page twelve; you'll read it after next class. If you can write the place values from memory and find a block size without looking, you're ready for part two."
 - SHOW: «check» item 4; «write» item 5 types "Write 128 … 1 from memory"; «block→bk2» the pages row pulses (rowPulse); «ready» the "Next class" row pulses.
 
 b3 SAY: "Next class, we carve Dana's new building out of one block of addresses. I'll see you there."

@@ -505,7 +505,7 @@ Desktop: three columns, 277 units each; the recap chips sit in Part 1's card und
 (the longest, "hosts = 2^h − 2", ≈ 150 units at 19). Phone: Part 2's card open on top; Part 1's one-line card shows ✓
 and its line is replaced by each recap chip in turn (the 1.4 behaviour), ending on the third; Part 3's card one line.
 
-b0 SAY: "Here's where we are: class two of three. Last time you read single addresses, with three tools. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the mask's interesting octet. Keep all three handy: today we use them constantly."
+b0 SAY: "Here's where we are: class two of three. Last time you read single addresses, with three tools. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the mask's interesting octet, the one that isn't two fifty-five or zero. Keep all three handy: today we use them constantly."
 - SHOW: «Here's→here» "You are here" on Part 2; «class→mins» "about N min" fades in on each card; «three» Part 3's
   card brightens for a moment; «single» Part 1's ✓ pops;
   «tools» Part 1's card glows; «Host» recap chip 1 "h = 32 − prefix"; «Usable» chip 2 "hosts = 2^h − 2"; «block» chip
@@ -638,7 +638,7 @@ b3 SAY: "And the bits that are left are still host bits: six of them. So each su
   "2^6 = 64"; «sixty-two» it becomes "2^6 − 2 = 62 usable"; «know» the recap chip "hosts =
   2^h − 2" flies in from the top lane, sits beside it for 2 s, and fades.
 
-b4 SAY: "Where does each subnet start? The new mask is two fifty-five dot two fifty-five dot two fifty-five dot one ninety-two. Block size: two fifty-six minus one ninety-two is sixty-four. So the subnets start at zero, sixty-four, one twenty-eight, and one ninety-two."
+b4 SAY: "Where does each subnet start? Start from the new mask, written out in full: two fifty-five dot two fifty-five dot two fifty-five dot one ninety-two. Block size: two fifty-six minus one ninety-two is sixty-four. So the subnets start at zero, sixty-four, one twenty-eight, and one ninety-two."
 - SHOW: «start» the 4-row pattern list fades; the mask line types under the tiles octet by octet as it is spoken: «mask»
   "255", «fifty-five#2→m2» ".255", «fifty-five#3→m3» ".255", «ninety-two→m192» ".192" (that octet amber: the interesting one);
   «Block» the formula lane shows "256 − 192"; «sixty-four→eq64» it ends "= 64" (the block-size chip glows); «zero→seg0» the
@@ -807,7 +807,7 @@ b5 SAY: "All four fit, back to back. And look what's left: dot two twenty-eight 
   lane 2 (848, 220) end-anchored; phone appended to its row: "free · .228–.255 · 28"); «together» the free segment
   glows; «grow» chime; the dock chip ticks "New building ✓ · VLSM".
 
-b6 SAY: "That's VLSM: four subnets of four different sizes, from one slash twenty-four. Equal pieces couldn't do that. You'll build this plan on a router in Lab twenty-one. The link stays on paper, and the router takes the first address in each subnet."
+b6 SAY: "That's VLSM: four subnets of four different sizes, from one slash twenty-four. Equal pieces couldn't do that. You'll build this plan on a router in Lab twenty-one: the three rooms for real, and the link only on paper. In each subnet, the router takes the first address."
 - (v2, SME S5: Lab 21 builds the /25, /26 and /27; the /30 stays on paper. v3, teacher required 2: two sentences, so
   the colon no longer makes "the router takes the first address" sound like the reason.)
 - SHOW: «VLSM» the four prefix cells /25 /26 /27 /30 glow in turn; «Equal» the attempt tags "halves ✕ · quarters ✕"
@@ -866,7 +866,7 @@ b3 SAY: "Now try it the other way, smallest first. The slash thirty goes in firs
   neutral ✕ at .4; «boundary→bnd3» the /27 comb (every 32) appears under the second bar. (The bar label "largest first"
   is at (60, 116) from the Set, v2.)
 
-b4 SAY: "It has to jump to dot thirty-two, the next multiple of thirty-two. That leaves a hole from dot four to dot thirty-one: twenty-eight addresses stranded in the middle of the plan. If you went straight to the boundary, that's the rule doing its job."
+b4 SAY: "It has to jump to dot thirty-two, the next multiple of thirty-two. That leaves a hole from dot four to dot thirty-one: twenty-eight addresses stranded in the middle of the plan. If you jumped straight to dot thirty-two, you used the boundary rule instead of guessing: that's the method."
 - SHOW: «jump» the ghost slides to 32 and becomes solid "Lab /27" (32–64); «hole» 4–32 hatches amber with the tag
   "hole"; «thirty-one» the tag reads "hole .4 – .31"; «stranded» "28 stranded" (desktop lane 2 under the hole;
   phone: the hole's row text on two lines at x 364, "hole .4–.31" y 150 / "28 stranded" y 174, beside the hole at y
@@ -887,7 +887,7 @@ b6 SAY: "Here's a picture to hang it on: dividing a parking lot among the tenant
   edges; «biggest» the Staff section fills with cars and the name "Staff"; «smaller» the
   Exam, Lab and Link sections fill in turn; «spare» the free end's empty spaces glow ("spare").
 
-b7 SAY: "And where the picture breaks: a real lot can have sections of any size, starting anywhere. Subnets come only in powers of two, they must start on their boundary, and each one loses two addresses, one for the network and one for the broadcast."
+b7 SAY: "And where the picture breaks: a real lot can have sections of any size, starting anywhere. Subnets come only in powers of two, they must start on their boundary, and up to a slash thirty, each one loses two addresses, one for the network and one for the broadcast."
 - SHOW: «breaks» an amber tag "≠ subnets" (desktop (480, 270); phone the top lane); «anywhere» the lot's Lab section
   slides to an odd spot and back (a lot allows it); «powers» the lot cross-fades back into the bar (phone: back into the
   vertical bar with its row text); a lane tag "sizes:
@@ -909,7 +909,8 @@ b8 SAY: "That boundary rule also places anything you add later. In Lab twenty-on
   690 / 900: "224", "240", "256"; phone short ticks on the bar's right edge at y 568 / 600 / 632 with NO numbers (v3,
   phone N11: numbers at x 96–130 would sit on the row text from x 100; the rows carry .224 / .240)).
 
-b9 SAY: "The free space starts at dot two twenty-eight. But two twenty-eight isn't a multiple of sixteen. The slash twenty-eight that holds it really starts at two twenty-four, and that overlaps the link. The next multiple is two forty. So the imaging room starts at dot two forty, and runs to dot two fifty-five."
+b9 SAY: "The free space starts at dot two twenty-eight. Can a slash twenty-eight start there? Two twenty-eight isn't a multiple of sixteen, so no. The block of sixteen it falls in starts at two twenty-four, and that's the link. The next multiple of sixteen is two forty. So the imaging room runs from dot two forty to dot two fifty-five."
+(round 1, new beat) b10 SAY: "That leaves twelve addresses, dot two twenty-eight to two thirty-nine, still free: room for a few small links later. Adding things later is exactly when the boundary rule matters."
 - (v3, teacher optional: Part 3 p10 b3's wording, clearer by ear than "the block at two twenty-four holds the link".)
 - SHOW (desktop: each candidate tag types in the rule lane (480, 92) and replaces the one before; phone: the top lane):
   «starts→st9» the free end's left edge ".228" pulses; «multiple→mult9» a dashed /28 BlockLine `candidate` appears at
@@ -964,7 +965,7 @@ b1 SAY: "Look at the first octet's leading bits. Starts with zero: class A. Star
   "10xxxxxx", segment B "B · 10…"; «C→cc» "110xxxxx", C "C · 110…"; «D→cd» "1110xxxx", D (desktop "1110" above it);
   «E→ce» "1111xxxx", E (desktop "1111" above it).
 
-b2 SAY: "Turn those bits into numbers, and you get the ranges. Class A runs up to one twenty-seven, because zero, then seven ones, is one twenty-seven. Class B is one twenty-eight to one ninety-one. C is one ninety-two to two twenty-three. D is two twenty-four to two thirty-nine: four fixed bits, so the whole class is one block, two twenty-four dot zero dot zero dot zero, slash four. And E is two forty and up."
+b2 SAY: "Turn those bits into numbers, and you get the ranges. Class A runs up to one twenty-seven, because zero, then seven ones, is one twenty-seven. Class B is one twenty-eight to one ninety-one. C is one ninety-two to two twenty-three. D is two twenty-four to two thirty-nine. And E is two forty and up."
 - (v2, beginner S10: the compare check's matching item (CHECKS.compare, "224.0.0.0/4" → class D) needs it; the video
   now says it, built from the four fixed bits.)
 - SHOW: «numbers» the BitCells row's places row brightens; «A→ra» A's range "0 – 127" types (desktop lane y 330 under A;
@@ -974,14 +975,14 @@ b2 SAY: "Turn those bits into numbers, and you get the ranges. Class A runs up t
   segment outline glows as one block; «slash→d4» the tag
   fades and the D line ends "· 224.0.0.0/4" (desktop; phone a top-lane chip "D = 224.0.0.0/4"); «E→re» "E: 240 – 255" (desktop y 410; phone row 5).
 
-b3 SAY: "Two of class A's numbers are taken. Zero means this network, and one twenty-seven is loopback, which you'll meet later today. So class A is listed as one to one twenty-six. And notice the boundaries: one twenty-eight, one ninety-two, two twenty-four, two forty. They're the mask values from last class."
+b3 SAY: "Two of class A's numbers are taken. Zero is reserved: it stands for this network, and never goes on a device. And one twenty-seven is loopback, which you'll meet later today. So class A is listed as one to one twenty-six. And notice the boundaries: one twenty-eight, one ninety-two, two twenty-four, two forty. They're the mask values from last class."
 - SHOW: «taken» the 0 and 127 ends of segment A get small neutral markers; «Zero» the 0 marker "this network";
   «loopback» the 127 marker "loopback" (desktop lane 2 under A's right end; phone: a top-lane chip "127 = loopback");
   «later» the marker adds "→ later today" (phone: the chip reads "127 = loopback → later today");
   «twenty-six» A's range retypes "1 – 126" (the 0 and 127 markers stay); «boundaries» flags at 128, 192, 224, 240 pulse;
   «mask» a chip "128 · 192 · 224 · 240 = mask octets" (desktop lane y 220 centred; phone the top lane).
 
-b4 SAY: "The first three classes each came with a default mask. You don't need their exact host counts; just remember A is huge, B is big, and C is small. A was slash eight, about sixteen point seven million. B, slash sixteen, sixty-five thousand. C, slash twenty-four, two fifty-four. D is multicast, the group addresses from chapter one point four, and E is experimental. Neither has a default mask."
+b4 SAY: "The first three classes each came with a default mask, and that's the part to remember: A is slash eight, B is slash sixteen, and C is slash twenty-four. The host counts are just for scale: A was huge, about sixteen point seven million. B, about sixty-five thousand. And C small, two fifty-four. D is multicast, the group addresses from chapter one point four, and E is experimental. Neither has a default mask."
 - (v2, teacher S9: the permission comes BEFORE the numbers, the 1.4 lesson; the counts are drawn at 60% from the start,
   set aside.)
 - SHOW: «first» segments A, B and C glow together; «default» the mask lane draws (desktop y 358; phone the table's mask
@@ -993,7 +994,7 @@ b4 SAY: "The first three classes each came with a default mask. You don't need t
   «experimental» the E line gains "· experimental" (phone row 5); «Neither» a tag "D, E: no default mask" with leaders
   to both lines (desktop y 434, end-anchored 920; phone rows 4 and 5's mask cells read "—").
 
-b5 SAY: "To memorize it: each class adds a one before the zero. Zero. One, zero. One, one, zero. One, one, one, zero. Then all ones. And the boundaries are mask values you already know. Now, Dana's fourth job: name the class of the clinic's addresses."
+b5 SAY: "To memorize it: each class adds a one before the zero. Zero. One, zero. One, one, zero. One, one, one, zero. Then all ones. And the boundaries are mask values you already know. Now, the labels job on Dana's board: name the class of the clinic's addresses."
 - (v2, teacher S1: the aid becomes a chant of the labels, with commas.)
 - SHOW: «memorize» b4's tag and OSPF chip fade and a ★ tag "★ 0 · 10 · 110 · 1110 · 1111" types (desktop (480, 470) 20 /
   800; phone (270, 600)) (★ = "to memorize", its words say so; the only ★ in this video); «adds» the added 1s in the ★
@@ -1003,7 +1004,7 @@ b5 SAY: "To memorize it: each class adds a one before the zero. Zero. One, zero.
   224 · 240" (desktop (480, 496); phone (270, 626)); «fourth» card 4's dock chip "Labels · class ? · private ?" slides
   into the dock lane.
 
-b6 SAY: "BookingWeb, ten dot twenty dot one dot ten: first octet ten, class A. The new building, one seventy-two dot sixteen: class B. FrontDesk, one ninety-two dot one sixty-eight: class C. And two twenty-four dot zero dot zero dot five, the OSPF group from chapter one point four: class D."
+b6 SAY: "BookingWeb, ten dot twenty dot one dot ten: first octet ten, class A. The new building, one seventy-two dot sixteen: class B. FrontDesk, one ninety-two dot one sixty-eight: class C. And two twenty-four dot zero dot zero dot five, the group address OSPF routers use to talk to each other, from chapter one point four: class D."
 - SHOW (address chips drop onto the ruler at their first octet, each with a leader to its spot and a ✓ on its class;
   desktop (v2, motion M23: the chips stay on screen, so they alternate two lanes above the ruler, 20 / 800):
   «BookingWeb» the BitCells row and the ★ lines fade, and the chip "10.20.1.10" drops at 10 (lane y 196, start-anchored
@@ -1040,12 +1041,12 @@ b0 SAY: "We're about halfway through today's class. Here's the problem with clas
 - Phone: the grid x 160–390, y 330–560 (22-unit cells), the company card and the comparison above it, captions under it
   (y 590 / 616).
 
-b1 SAY: "And every one of those networks needed its own line in every internet router's table. By the early nineteen nineties, addresses were running out, and routing tables were filling up."
+b1 SAY: "And every one of those networks needed its own line in the tables of the big routers at the heart of the internet. By the early nineteen nineties, addresses were running out, and routing tables were filling up."
 - SHOW: «line» the grid fades to 0 (v2, motion S24: no map buried under an overlay; b2 redraws it) and a LogLines card
   "Internet router · routes" draws in its place (desktop x 560–920, y 300–500; phone x 24–516, y 330–600) adds route lines quickly, one per 0.2 s; «nineties» a date chip "early 1990s"; «out» a counter
   "free addresses ↓"; «filling» the card's lines scroll faster and its count badge climbs.
 
-b2 SAY: "CIDR, classless inter-domain routing, fixed both in nineteen ninety-three by throwing the fixed sizes away: any prefix length, anywhere. That's where the slash notation you've used all chapter comes from. The company needing two thousand addresses gets a slash twenty-one: two thousand forty-six usable."
+b2 SAY: "CIDR, classless inter-domain routing, fixed both in nineteen ninety-three by throwing the fixed sizes away: any prefix length, with no classes. That's where the slash notation you've used all chapter comes from. The company needing two thousand addresses gets a slash twenty-one: eleven host bits, two to the eleventh minus two, two thousand forty-six usable."
 - SHOW: «CIDR» the card fades; a title "CIDR" (desktop (480, 74); phone (270, 74), where the A and B pills fade on this
   cue (v3, phone N13: they sat under the title and sub)); «classless» its sub "Classless Inter-Domain Routing" (desktop
   start-anchored after the title at (530, 82), above the pills' top at y 97; phone (270, 108)); «ninety-three» "1993"
@@ -1100,7 +1101,7 @@ b2 SAY: "Instead, find one block that holds exactly these four. Write each third
   "00000010"; «Three→r3» row 4 "00000011"; «Everything» columns 1–6 glow (all four rows); «same» a dashed outline
   wraps those six columns.
 
-b3 SAY: "So count the shared bits. The first two octets, ten dot one, are sixteen bits that all four share. In the third octet, only the last two bits change, so the first six are shared too. Sixteen plus six is twenty-two. The summary is ten dot one dot zero dot zero, slash twenty-two."
+b3 SAY: "So count the shared bits. The first two octets, ten dot one, are sixteen bits that all four share. In the third octet, only the last two bits change, so the first six are shared too. Sixteen plus six is twenty-two, so the summary route is ten dot one dot zero dot zero, slash twenty-two. If that took you two looks, that's normal: page seven writes it out row by row."
 - (v2, teacher S11: where the six comes from is said.)
 - SHOW: «shared» the outlined six columns pulse once; «sixteen» the row labels' "10.1." glows and a tag "16 bits"
   starts the tag line; «third→th3» the third octet's column headers glow; «change» the two right-hand columns get amber outlines and the bracket "differ: 2" over 7–8;
@@ -1110,7 +1111,7 @@ b3 SAY: "So count the shared bits. The first two octets, ten dot one, are sixtee
   (270, 500) and (270, 526)); the tag line and the result chip fade on b4's first cue on BOTH layouts (b4's bracket
   label, b7's label and b8's ghost rows use that band).
 
-b4 SAY: "It covers ten dot one dot zero dot zero, up to ten dot one dot three dot two fifty-five. That's exactly North's four networks. On HQ, one route covers them all. That's job two, and it's exactly what you'll type in Lab twenty-two."
+b4 SAY: "It covers every address from ten dot one dot zero dot zero through ten dot one dot three dot two fifty-five. That's exactly North's four networks. On HQ, one route covers them all. That's job two, and it's exactly what you'll type in Lab twenty-two."
 - (v2, SME S4 consistency: HQ had ONE route to North, so the summary "covers" the four networks rather than "replaces"
   four routes.)
 - SHOW: «covers» a bracket spans the four LAN chips and its label types "10.1.0.0 –"; «up» it ends
@@ -1120,7 +1121,7 @@ b4 SAY: "It covers ten dot one dot zero dot zero, up to ten dot one dot three do
   for Four" (desktop over the AndLadder's lower area, x 470–920, y 440–504; phone y 562–632, over the route card, which
   fades) with its sub "opens three-clinic file · /22 on HQ" (v2, motion: the longer sub overran the 450-unit strip).
 
-b5 SAY: "Once you trust the binary, there's a shortcut. Four networks need two bits to count them, so slash twenty-four minus two: slash twenty-two. Eight networks would make a slash twenty-one. But it only works if the first network's third octet is a multiple of the count. Here that's zero, and zero is a multiple of four."
+b5 SAY: "Once you trust the binary, there's a shortcut. Four networks need two bits to count them, so slash twenty-four minus two: slash twenty-two. Eight networks would make a slash twenty-one. But it only works if the count is a power of two, and the first network's third octet is a multiple of it. Here that's zero, and zero is a multiple of four."
 - SHOW: «shortcut» the LabStrip fades; a ★-free shortcut card (desktop x 470–920, y 440–510, two lines 20 / 700; phone
   y 556–632, over the route card, which fades) "N networks → /24 − bits to count N"; «two→b5two» line 2 "4 → 2 bits"; «twenty-two→s22» it ends "→ /22"; «Eight» "8 → 3 bits →
   /21"; «works» a condition-line outline; «multiple» it types "first third octet: a multiple of N"; «Here» the "0" row label glows; «four#2→zero4» "0 ÷ 4 ✓" beside it.
@@ -1165,7 +1166,7 @@ b1 SAY: "Four networks need a block of four, and a block of four must start on a
   0 … 8 every 1; phone x 30–510, y 476–512) with two dashed block outlines [0–3] and [4–7]; «multiple» flags at 0, 4,
   8; «one» the cells for 1, 2, 3, 4 fill; «cross» a bracket over 1–4 straddles the boundary at 4, drawn amber; «four-to-seven» the [4–7] outline glows.
 
-b2 SAY: "The longest single prefix that still covers them, the smallest block, is slash twenty-one, and it also claims ten dot one dot zero, five, six and seven: networks that wouldn't be North's."
+b2 SAY: "The smallest clean block that covers one to four is zero to seven: eight networks. Eight networks need three bits, so slash twenty-four minus three: slash twenty-one. And it also claims ten dot one dot zero, five, six and seven: networks that wouldn't be North's."
 - (v2, SME M1 / beginner MUST 3: v1 said "shortest", the opposite of what summarize b8 just taught; /21 is the LONGEST
   prefix, the smallest block, that covers 10.1.1–10.1.4. Chapter alignment A11 fixes page 7's same word.)
 - (v3, SME O2: since summarize b0, North HAS 10.1.0.0, so in this what-if numbering those networks "wouldn't be North's".)
@@ -1202,7 +1203,7 @@ start-anchored (560, 126); phone (270, 120) s 0.6, label below it (270, 172)), a
 x 300–660, y 240–330 with FrontDesk and Records small inside; phone x 140–400, y 240–320). Dock chip card 4 ("Labels ·
 class ✓ · private ?").
 
-b0 SAY: "Back to Dana's fourth job, and the other half of each label: public or private? Public addresses are unique across the whole internet, and there aren't enough of them: about four point three billion, for far more devices than that."
+b0 SAY: "Back to the labels job, and the other half of each label: public or private? Public addresses are unique across the whole internet, and there aren't enough of them: the whole IPv4 space is only about four point three billion addresses, for far more devices than that."
 - SHOW: «fourth» the dock chip glows; «public» the cloud's label becomes "public addresses"; «unique» one address chip
   "unique" appears on the cloud with a ✓; «internet» the cloud pulses; «billion» a counter "≈ 4.3 billion IPv4" (desktop (760, 72); phone (270, 350),
   under the clinic outline; v2, phone M15: the top lane belongs to the dock chip); «devices» device glyphs pile up
@@ -1226,7 +1227,7 @@ b2 SAY: "The three ranges. Ten dot zero dot zero dot zero, slash eight: about si
   offices"; «clinic» a chip "clinic: 192.168.10.0/24" UNDER row 3 (desktop start-anchored (560, 310); v2, motion M24:
   beside it ran to x ≈ 1043; phone the top lane for 2.5 s).
 
-b3 SAY: "The trap is the middle one. Slash twelve is the mask two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one."
+b3 SAY: "The trap is the middle one. Slash twelve is eight bits in the first octet and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. So the mask is two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one."
 - SHOW: «trap» row 2 gets an amber outline; «mask» AddrTiles "255 . 240 . 0 . 0" draw small under the table (desktop
   centred (480, 360), tiles 80; phone (270, 360), tiles 70) with tile 2 glowing from «forty» on; «Block» "256 − 240"
   types (desktop beside the tiles, start-anchored (720, 368); phone on its own line at (270, 410), v2, phone M15: there
@@ -1247,7 +1248,8 @@ b4 SAY: "So one seventy-two dot twenty dot five dot one is private. But one seve
 - Phone: each chip drops into one lane under the bar at y 540 with a leader to its spot, replacing the previous one
   after 2.2 s (v2, phone M15: y 500 was the bar's scale labels); "192.169.1.1 ✕ public" in the same lane.
 
-b5 SAY: "A few more ranges aren't private, but aren't ordinary public addresses either. Our labs stand in for the internet with three small documentation ranges. R1's internet side is two oh three dot zero dot one one three dot one, and WebHost is one ninety-eight dot fifty-one dot one hundred dot ten. They're reserved for examples and never used on the real internet. And one hundred dot sixty-four, slash ten, is the shared space providers use for carrier-grade NAT."
+b5 SAY: "A few more ranges aren't private, but aren't ordinary public addresses either. First, three small documentation ranges. They're reserved for books, examples and labs, and never used on the real internet. That's why our labs use them to stand in for the internet: R1's internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten."
+(round 1, new beat) b6 SAY: "And one hundred dot sixty-four, slash ten, is for internet providers. When a provider hides many customers behind its own NAT, which is called carrier-grade NAT, it numbers them from this range. So if a home router's internet side shows a one hundred dot sixty-four address, it's behind the provider's NAT, not on a real public address." (old b6 → b7, the pin → b8)
 - (v3, beginner optional: WebHost, "out on the internet" in Part 1, is in a documentation range too; the sentence split
   also removed v2's two-word subtitle "like R1's".)
 - (v2, beginner S13: "three small" so Part 3's quickref "three small ranges" was heard here first; all three are on screen.)
@@ -1264,7 +1266,7 @@ b5 SAY: "A few more ranges aren't private, but aren't ordinary public addresses 
   (desktop y 462, x 60; phone y 360); «shared» its use "shared space" (desktop x 300; phone y 388); «carrier-grade» it
   ends "· carrier-grade NAT".
 
-b6 SAY: "So, Dana's labels. FrontDesk is in one ninety-two dot one sixty-eight: private, and class C. BookingWeb: private, the ten range, class A. The new building: private, one seventy-two dot sixteen, class B. R1's internet side: a documentation address standing in for a public one. That's job four done."
+b6 SAY: "So, Dana's labels. FrontDesk is in one ninety-two dot one sixty-eight: private, and class C. BookingWeb: private, the ten range, class A. The new building: private, one seventy-two dot sixteen, class B. R1's internet side: a documentation address standing in for a public one. That's the labels job done."
 - (v3, phone N14: v2's "FrontDesk: private, from the" ended a subtitle on "the".)
 - SHOW: both tables fade; a label table "Device · Address · Type · Class" (desktop header y 150, columns x 60 / 250 /
   480 / 760; phone two-line rows "FrontDesk · 192.168.10.11" / "private · class C"): «FrontDesk» row 1; «C→fc» its class
@@ -1288,7 +1290,7 @@ an address box under the tablet (desktop x 590–730, y 420–480; phone x
 20 / 700, the longest "4 · relay (other subnet)" ≈ 290 units, ending well left of SW1; phone y 520–650, one line per
 check at y 540 / 568 / 596 / 624). Dock chip card 3.
 
-b0 SAY: "Dana's third job: the lobby tablet. It's set to get its address from DHCP, but this morning no DHCP server is answering. Watch what it does instead of giving up."
+b0 SAY: "Dana's last job: the lobby tablet. It's set to get its address from DHCP, but no DHCP server on the clinic network is answering yet. Watch what it does instead of giving up."
 - SHOW: «third» the dock chip "Lobby tablet · 169.254.37.12" glows; «tablet» the tablet glows; «DHCP» its address box
   reads "DHCP: asking…" and a broadcast ring leaves it (reaching SW1, FrontDesk, Records); «answering» Records' tag
   "DHCP: off" in red (a fault) and the ring fades with no reply; «Watch» a second ring, also unanswered.
@@ -1314,12 +1316,12 @@ b3 SAY: "And here's the part people get wrong: one sixty-nine dot two fifty-four
   over the address box (phone two lines "SYMPTOM" / "DHCP failed", ≤ 125 units, inside x 360–500; v2, phone M9);
   «asked» the tablet's first ring replays; «answered→nobody» it fades unanswered; «answered#2→why» Records' red "DHCP: off" pulses with a "?" beside it.
 
-b4 SAY: "Four checks, in order. Is the cable connected, with the link light on? Is the switch port enabled, and in the right VLAN? Is the DHCP server running, with free addresses left in its pool? And if the server is on another subnet, is the router relaying the requests?"
+b4 SAY: "Four checks, in order. Is the cable connected, with the link light on? Is the switch port enabled, and in the right VLAN? Is the DHCP server running, with free addresses left in its pool? And if the server is on another subnet: a DHCP request is a broadcast, and routers don't pass broadcasts on. So is the router set to relay it to the server?"
 - SHOW (each check types in the checklist and lights its part of the map): «cable» the tablet's cable glows; «light» "1 ·
   link light"; «switch» SW1's Fa0/6 port glows; «VLAN» "2 · port on + VLAN"; «running» Records glows; «pool» "3 · DHCP
   server + pool"; «subnet» R1 glows; «relaying» "4 · relay (other subnet)".
 
-b5 SAY: "For the tablet, it's check three: Records' DHCP service is off. In Lab twenty, you'll turn it on, with a pool from dot one hundred to dot one forty-nine, and the tablet gets a real address. That's job three solved."
+b5 SAY: "For the tablet, it's check three: Records' DHCP service is off. In Lab twenty, you'll turn it on, with a pool from dot one hundred to dot one forty-nine, and the tablet gets a real address. That's the tablet job solved."
 - (v2: a comma after "turn it on" so the phone subtitle no longer splits "dot | one hundred".)
 - SHOW: «three→c3» check 3 ✓ (the others stay unticked: not the cause); «off» "DHCP: off" pulses; «Lab» the
   checklist fades and the LabStrip draws (desktop x 40–560, y 440–504, left of the tablet's address box so the payoff
@@ -1344,7 +1346,7 @@ b0 SAY: "The other range on this page is one twenty-seven, slash eight: loopback
   "apps" row, goes down to "TCP/IP" and curls back up (the loop arrow) without reaching "network card"; «software» the
   TCP/IP row glows; «usual» a chip outline on the loop; «twenty-seven#2→chip» it types "127.0.0.1"; «localhost» "= localhost" types after it.
 
-b1 SAY: "That makes it a test. Ping one twenty-seven dot zero dot zero dot one, and you're testing the computer's own TCP/IP software, without touching the network card or the cable. If it fails, the problem is inside the computer. If it works, its TCP/IP software is fine, and the fault is further out: the card, the cable, or beyond."
+b1 SAY: "That makes it a test. Ping one twenty-seven dot zero dot zero dot one, and you're testing the computer's own TCP/IP software, without touching the network card or the cable. If it fails, the problem is inside the computer. If it works, the TCP/IP software itself is running, so check the rest: the computer's own address settings, its network card, the cable, or beyond."
 - (v2, SME S3: a loopback ping proves the TCP/IP software, not the whole computer.)
 - SHOW: «test» the terminal card draws; «Ping» "C:\> ping 127.0.0.1" types; «testing» "Reply from 127.0.0.1" ×2
   (0.5 s apart); «software→sw1» the TCP/IP row glows; «card» the network card row and the cable dim with a tag "not tested"; «fails» a small branch tag "✕ →
@@ -1363,11 +1365,11 @@ b3 SAY: "Now the mix-up the exam loves. The loopback address, one twenty-seven, 
   under the heading "loopback interface" and «virtual» a dashed virtual-port box "Loopback0"; «ordinary» it gets the chip
   "10.255.255.1".
 
-b4 SAY: "R1's is ten dot two fifty-five dot two fifty-five dot one. You added it for the syslog test in chapter one point four's labs, and other devices can reach it. Same word, different things."
+b4 SAY: "R1's Loopback zero uses an ordinary address, ten dot two fifty-five dot two fifty-five dot one. You added it for the syslog test in chapter one point four's labs, and other devices can reach it. Routers use one because it stays up as long as the router does, so it's a steady address to reach the router by. Same word, different things."
 - SHOW: «R1's» the chip pulses; «added» a small "+" badge on the Loopback0 box; «syslog» a tag "added in ch 1.4 · syslog test"; «reach» a ping from a small PC beside R1
   reaches Loopback0 ✓; «different» a "≠" between the two halves (desktop (480, 260); phone (500, 320)).
 
-b5 SAY: "Three quick tickets to put this together. A lobby tablet shows one sixty-nine dot two fifty-four dot thirty-seven dot twelve: that's APIPA, so check its link and the DHCP pool. A PC can't ping one twenty-seven dot zero dot zero dot one: its own network software is broken, so fix that before touching any cable."
+b5 SAY: "Two quick tickets to put this together. A PC can't ping one twenty-seven dot zero dot zero dot one: its own network software is broken, so fix that before touching any cable."
 - SHOW: «tickets» the two halves fade; three ticket rows draw (TicketRows, a Part-2-only drawing: v2, motion M27, KIT
   TicketCard only stamps "CLOSED ✓" in one colour and is 370 wide at least): desktop three full-width rows x 60–900, y
   110 / 236 / 362, 110 tall, a ticket number at x 84 (19 / 800 `--text-secondary`), the ticket's lines start-anchored
@@ -1377,7 +1379,7 @@ b5 SAY: "Three quick tickets to put this together. A lobby tablet shows one sixt
   «ping→t2» ticket 2's line "can't ping 127.0.0.1" (red: the ticket's real failure); «software→sw5» a small three-row
   stack glyph (KIT MiniStack) beside it with its middle row glowing; «broken» its stamp "own stack broken".
 
-b6 SAY: "And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can't reach the internet while its neighbors can. That's not APIPA: DHCP worked, it's an address from Records' pool. So check its gateway and DNS settings, bottom up, like chapter one point one."
+b6 SAY: "And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can't reach the internet while its neighbors can. That's not APIPA: it has a real address on the clinic's network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one."
 - SHOW: «PC» ticket 3's outline; «five» it types "192.168.10.105"; «internet» "· no internet" (red);
   «neighbors» "neighbors OK ✓"; «APIPA→notap» a neutral tag "not APIPA"; «pool» a chip "in
   Records' pool .100–.149 ✓"; «gateway» its stamp "check gateway + DNS".
@@ -1390,7 +1392,7 @@ Set from frame 1: three scenario tabs along the top (desktop pills at x 220 / 48
 hosts", "4 · meeting room", 20 / 800; phone pills at x 100 / 270 / 440, y 72: "1 · printer", "3 · hosts", "4 · room",
 19) at 35%, the work area under them empty.
 
-b0 SAY: "The objective says given a scenario: the exam describes a situation and asks you to pick or fix an address. Here are three of the chapter's scenarios, each using a tool from today. Scenario two was last class's opening ticket."
+b0 SAY: "The objective says given a scenario: the exam describes a situation and asks you to pick or fix an address. Here are three of the chapter's scenarios, each using a tool from this chapter. Scenario two, the PC whose gateway sat outside its own subnet, was last class's opening ticket."
 - SHOW: «scenario» a title "Given a scenario…" (desktop (480, 130); phone (270, 130)); «pick» a small address chip
   with a "?" under it; «three» the three tabs brighten; «two» a dimmed "2" tab slots in between tabs 1 and 3 with "Part
   1 ✓" and fades (phone: no tab, the tabs are 50 units apart: a line "Scenario 2 = Part 1's ticket ✓" at (270, 104)
@@ -1465,7 +1467,7 @@ b1 SAY: "North: one summary route, ten dot one dot zero dot zero, slash twenty-t
   pool" and ✓; «labeled» card 4: line 1 "private or doc", line 2 "class A, B or C", ✓, and all four cards pulse together
   (chime `labeled`).
 
-b2 SAY: "And four look-alikes to keep straight. Subnetting makes the prefix longer to split a block; summarizing makes it shorter to combine blocks. VLSM is different sizes inside one block; CIDR is any prefix, anywhere. APIPA is self-assigned after a failure; the private ranges are assigned on purpose. And a class is only the default mask, never the real one."
+b2 SAY: "And four look-alikes to keep straight. Subnetting makes the prefix longer to split a block; summarizing makes it shorter to combine blocks. VLSM is different sizes inside one block; CIDR is any prefix length, with no classes. APIPA is self-assigned after a failure; the private ranges are assigned on purpose. And a class only tells you the default mask; the prefix tells you the real one."
 - SHOW: the LookAlikes heading "Look-alikes" (desktop start-anchored (640, 110); phone (34, 432)); each pair's two
   halves type on their words:
   «Subnetting» row 1 "subnetting" with a bar-splitting glyph; «summarizing» "↔ summarizing" with two bars joining;
@@ -1523,12 +1525,12 @@ b0 SAY: "That's today's class. Your homework: read pages five to ten, and the sc
   "p12 scenarios"; «forty-five→min45» "· ~45 min"; then «VLSM→vlsm» "· VLSM p6", «binary» "· binary summary p7",
   «ranges» "· ranges p8–9"; «slowly» the row glows.
 
-b1 SAY: "Then the labs, in number order. Lab twenty, What Kind of Address Is That, about forty minutes, the same evening as the reading. It opens the clinic file Lab seventeen saved, and the tablet you met today gets APIPA, and then a real address."
+b1 SAY: "Then the labs, in number order. Lab twenty, What Kind of Address Is That, about forty minutes, the same evening as the reading. It opens the clinic file Lab seventeen saved. You add the lobby tablet yourself, watch it give itself APIPA, test it with the loopback ping, and then give it a real address."
 - SHOW: «twenty→l20» the Lab 20 row; «forty→d20» "~40 min · A tablet gets APIPA"; «evening» the header sub "about 3
   hours over 2 evenings" pulses (subCue); «opens→o20» "opens brightwater-1-6-map.pkt"; «seventeen» the row pulses and
   (desktop) "from Lab 17" types right-aligned under its right-hand text; «APIPA» the row's description glows.
 
-b2 SAY: "On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today's plan on a router, and a wrong mask you set on purpose. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North's networks with one route."
+b2 SAY: "On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today's plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North's networks with one route."
 - (v2, SME S6 / beginner S12: in Lab 21 the learner SETS the wrong mask on purpose; SME S4: Lab 22 reaches four networks
   with one route, it doesn't replace four.)
 - SHOW: «second» the sub's "2 evenings" pulses; «twenty-one→l21» the Lab 21 row; «fifty→d21» "~50 min · Build the VLSM
@@ -1539,7 +1541,7 @@ b2 SAY: "On a second evening, Lab twenty-one, Carve the Block, about fifty minut
   "opens brightwater-1-6-branches.pkt"; «eighteen» the row pulses and (desktop) "from Lab 18" types under its
   right-hand text; «reaches» the row's description glows.
 
-b3 SAY: "Keep the files they save, because later labs open them. Then come back for part three, the subnetting workout. I'll see you there."
+b3 SAY: "Keep the files they save, because later labs open them. Then come back for part three, the subnetting workout, and after it the chapter quiz. I'll see you there."
 - SHOW: «files» the notes line types (CC9 footNote); «later» it glows; «three→next» the "Next class: video part
   3" row with "Subnetting workout"; «there» its description glows.
 

@@ -195,7 +195,7 @@ const LESSON_1_7B = {
       beats: [
         // b0
         {
-          say: 'Here\'s where we are: class two of three. Last time you read single addresses, with three tools. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the mask\'s interesting octet. Keep all three handy: today we use them constantly.',
+          say: 'Here\'s where we are: class two of three. Last time you read single addresses, with three tools. Host bits are thirty-two minus the prefix. Usable hosts are two to the h, minus two. And the block size is two fifty-six minus the mask\'s interesting octet, the one that isn\'t two fifty-five or zero. Keep all three handy: today we use them constantly.',
           cues: { here: 'heres', mins: 'class', three: 'three', single: 'single', tools: 'tools', host: 'host', usable: 'usable', block: 'block', interesting: 'interesting', handy: 'handy', constantly: 'constantly' },
         },
         // b1
@@ -303,7 +303,7 @@ const LESSON_1_7B = {
         },
         // b4
         {
-          say: 'Where does each subnet start? The new mask is two fifty-five dot two fifty-five dot two fifty-five dot one ninety-two. Block size: two fifty-six minus one ninety-two is sixty-four. So the subnets start at zero, sixty-four, one twenty-eight, and one ninety-two.',
+          say: 'Where does each subnet start? Start from the new mask, written out in full: two fifty-five dot two fifty-five dot two fifty-five dot one ninety-two. Block size: two fifty-six minus one ninety-two is sixty-four. So the subnets start at zero, sixty-four, one twenty-eight, and one ninety-two.',
           cues: { start: 'start', mask: 'mask', m2: 'fiftyfive#2', m3: 'fiftyfive#3', m192: 'ninetytwo', block: 'block', eq64: 'sixtyfour', seg0: 'zero', s64: 'sixtyfour#2', twentyeight: 'twentyeight', s192: 'ninetytwo#3' },
         },
         // b5
@@ -417,8 +417,8 @@ const LESSON_1_7B = {
         },
         // b6
         {
-          say: 'That\'s VLSM: four subnets of four different sizes, from one slash twenty-four. Equal pieces couldn\'t do that. You\'ll build this plan on a router in Lab twenty-one. The link stays on paper, and the router takes the first address in each subnet.',
-          cues: { vlsm: 'vlsm', equal: 'equal', build: 'build', lab21: 'lab', paper: 'paper', rtr2: 'router#2' },
+          say: 'That\'s VLSM: four subnets of four different sizes, from one slash twenty-four. Equal pieces couldn\'t do that. You\'ll build this plan on a router in Lab twenty-one: the three rooms for real, and the link only on paper. In each subnet, the router takes the first address.',
+          cues: { vlsm: 'vlsm', equal: 'equal', build: 'build', lab21: 'lab', rooms: 'rooms', paper: 'paper', rtr2: 'router#2' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: with VLSM, allocate the largest subnet first, and give each need the smallest subnet that still fits it.' },
@@ -453,7 +453,7 @@ const LESSON_1_7B = {
         },
         // b4
         {
-          say: 'It has to jump to dot thirty-two, the next multiple of thirty-two. That leaves a hole from dot four to dot thirty-one: twenty-eight addresses stranded in the middle of the plan. If you went straight to the boundary, that\'s the rule doing its job.',
+          say: 'It has to jump to dot thirty-two, the next multiple of thirty-two. That leaves a hole from dot four to dot thirty-one: twenty-eight addresses stranded in the middle of the plan. If you jumped straight to dot thirty-two, you used the boundary rule instead of guessing: that\'s the method.',
           cues: { jump: 'jump', hole: 'hole', thirtyone: 'thirtyone', stranded: 'stranded', mid4: 'middle', praise: 'boundary' },
         },
         // b5
@@ -468,7 +468,7 @@ const LESSON_1_7B = {
         },
         // b7
         {
-          say: 'And where the picture breaks: a real lot can have sections of any size, starting anywhere. Subnets come only in powers of two, they must start on their boundary, and each one loses two addresses, one for the network and one for the broadcast.',
+          say: 'And where the picture breaks: a real lot can have sections of any size, starting anywhere. Subnets come only in powers of two, they must start on their boundary, and up to a slash thirty, each one loses two addresses, one for the network and one for the broadcast.',
           cues: { breaks: 'breaks', anywhere: 'anywhere', powers: 'powers', bnd7: 'boundary', loses: 'loses', broadcast: 'broadcast' },
         },
         // b8
@@ -478,8 +478,13 @@ const LESSON_1_7B = {
         },
         // b9
         {
-          say: 'The free space starts at dot two twenty-eight. But two twenty-eight isn\'t a multiple of sixteen. The slash twenty-eight that holds it really starts at two twenty-four, and that overlaps the link. The next multiple is two forty. So the imaging room starts at dot two forty, and runs to dot two fifty-five.',
-          cues: { st9: 'starts', mult9: 'multiple', hold9: 'holds', c224: 'twentyfour', link9: 'link', nx240: 'forty', at240: 'forty#2', e255: 'fiftyfive' },
+          say: 'The free space starts at dot two twenty-eight. Can a slash twenty-eight start there? Two twenty-eight isn\'t a multiple of sixteen, so no. The block of sixteen it falls in starts at two twenty-four, and that\'s the link. The next multiple of sixteen is two forty. So the imaging room runs from dot two forty to dot two fifty-five.',
+          cues: { st9: 'starts', mult9: 'multiple', hold9: 'falls', c224: 'twentyfour', link9: 'link', nx240: 'forty', at240: 'forty#2', e255: 'fiftyfive' },
+        },
+        // b10
+        {
+          say: 'That leaves twelve addresses, dot two twenty-eight to two thirty-nine, still free: room for a few small links later. Adding things later is exactly when the boundary rule matters.',
+          cues: { twelve: 'twelve', e239: 'thirtynine', free10: 'free', links: 'links', rule10: 'rule' },
         },
       ],
     },
@@ -501,27 +506,27 @@ const LESSON_1_7B = {
         },
         // b2
         {
-          say: 'Turn those bits into numbers, and you get the ranges. Class A runs up to one twenty-seven, because zero, then seven ones, is one twenty-seven. Class B is one twenty-eight to one ninety-one. C is one ninety-two to two twenty-three. D is two twenty-four to two thirty-nine: four fixed bits, so the whole class is one block, two twenty-four dot zero dot zero dot zero, slash four. And E is two forty and up.',
-          cues: { numbers: 'numbers', ra: 'a', ones: 'ones', rb: 'b', rc: 'c', rd: 'd', fixed: 'fixed', blk2: 'block', d4: 'slash', re: 'e' },
+          say: 'Turn those bits into numbers, and you get the ranges. Class A runs up to one twenty-seven, because zero, then seven ones, is one twenty-seven. Class B is one twenty-eight to one ninety-one. C is one ninety-two to two twenty-three. D is two twenty-four to two thirty-nine. And E is two forty and up.',
+          cues: { numbers: 'numbers', ra: 'a', ones: 'ones', rb: 'b', rc: 'c', rd: 'd', fixed: 'thirtynine', re: 'e' },
         },
         // b3
         {
-          say: 'Two of class A\'s numbers are taken. Zero means this network, and one twenty-seven is loopback, which you\'ll meet later today. So class A is listed as one to one twenty-six. And notice the boundaries: one twenty-eight, one ninety-two, two twenty-four, two forty. They\'re the mask values from last class.',
+          say: 'Two of class A\'s numbers are taken. Zero is reserved: it stands for this network, and never goes on a device. And one twenty-seven is loopback, which you\'ll meet later today. So class A is listed as one to one twenty-six. And notice the boundaries: one twenty-eight, one ninety-two, two twenty-four, two forty. They\'re the mask values from last class.',
           cues: { taken: 'taken', zero: 'zero', loopback: 'loopback', later: 'later', twentysix: 'twentysix', boundaries: 'boundaries', mask: 'mask' },
         },
         // b4
         {
-          say: 'The first three classes each came with a default mask. You don\'t need their exact host counts; just remember A is huge, B is big, and C is small. A was slash eight, about sixteen point seven million. B, slash sixteen, sixty-five thousand. C, slash twenty-four, two fifty-four. D is multicast, the group addresses from chapter one point four, and E is experimental. Neither has a default mask.',
-          cues: { first: 'first', default: 'default', dont: 'need', huge: 'huge', small: 'small', eight: 'eight', mb: 'sixteen#2', twentyfour: 'twentyfour', multicast: 'multicast', experimental: 'experimental', neither: 'neither' },
+          say: 'The first three classes each came with a default mask, and that\'s the part to remember: A is slash eight, B is slash sixteen, and C is slash twenty-four. The host counts are just for scale: A was huge, about sixteen point seven million. B, about sixty-five thousand. And C small, two fifty-four. D is multicast, the group addresses from chapter one point four, and E is experimental. Neither has a default mask.',
+          cues: { first: 'first', default: 'default', dont: 'remember', eight: 'eight', mb: 'sixteen', twentyfour: 'twentyfour', scale: 'scale', huge: 'huge', cntb: 'thousand', small: 'small', cntc: 'fiftyfour', multicast: 'multicast', experimental: 'experimental', neither: 'neither' },
         },
         // b5
         {
-          say: 'To memorize it: each class adds a one before the zero. Zero. One, zero. One, one, zero. One, one, one, zero. Then all ones. And the boundaries are mask values you already know. Now, Dana\'s fourth job: name the class of the clinic\'s addresses.',
-          cues: { memorize: 'memorize', adds: 'adds', z5: 'zero', k0: 'zero#2', k10: 'zero#3', k110: 'zero#4', k1110: 'zero#5', k1111: 'ones', bnd5: 'boundaries', fourth: 'fourth' },
+          say: 'To memorize it: each class adds a one before the zero. Zero. One, zero. One, one, zero. One, one, one, zero. Then all ones. And the boundaries are mask values you already know. Now, the labels job on Dana\'s board: name the class of the clinic\'s addresses.',
+          cues: { memorize: 'memorize', adds: 'adds', z5: 'zero', k0: 'zero#2', k10: 'zero#3', k110: 'zero#4', k1110: 'zero#5', k1111: 'ones', bnd5: 'boundaries', fourth: 'labels' },
         },
         // b6
         {
-          say: 'BookingWeb, ten dot twenty dot one dot ten: first octet ten, class A. The new building, one seventy-two dot sixteen: class B. FrontDesk, one ninety-two dot one sixty-eight: class C. And two twenty-four dot zero dot zero dot five, the OSPF group from chapter one point four: class D.',
+          say: 'BookingWeb, ten dot twenty dot one dot ten: first octet ten, class A. The new building, one seventy-two dot sixteen: class B. FrontDesk, one ninety-two dot one sixty-eight: class C. And two twenty-four dot zero dot zero dot five, the group address OSPF routers use to talk to each other, from chapter one point four: class D.',
           cues: { bookingweb: 'bookingweb', ba: 'a', building: 'building', bb: 'b', frontdesk: 'frontdesk', bc: 'c', ospf: 'ospf', bd: 'd' },
         },
         // b7
@@ -547,13 +552,13 @@ const LESSON_1_7B = {
         },
         // b1
         {
-          say: 'And every one of those networks needed its own line in every internet router\'s table. By the early nineteen nineties, addresses were running out, and routing tables were filling up.',
+          say: 'And every one of those networks needed its own line in the tables of the big routers at the heart of the internet. By the early nineteen nineties, addresses were running out, and routing tables were filling up.',
           cues: { line: 'line', nineties: 'nineties', out: 'out', filling: 'filling' },
         },
         // b2
         {
-          say: 'CIDR, classless inter-domain routing, fixed both in nineteen ninety-three by throwing the fixed sizes away: any prefix length, anywhere. That\'s where the slash notation you\'ve used all chapter comes from. The company needing two thousand addresses gets a slash twenty-one: two thousand forty-six usable.',
-          cues: { cidr: 'cidr', classless: 'classless', ninetythree: 'ninetythree', any: 'any', slash: 'slash', co2: 'company', twentyone: 'twentyone' },
+          say: 'CIDR, classless inter-domain routing, fixed both in nineteen ninety-three by throwing the fixed sizes away: any prefix length, with no classes. That\'s where the slash notation you\'ve used all chapter comes from. The company needing two thousand addresses gets a slash twenty-one: eleven host bits, two to the eleventh minus two, two thousand forty-six usable.',
+          cues: { cidr: 'cidr', classless: 'classless', ninetythree: 'ninetythree', any: 'any', slash: 'slash', co2: 'company', twentyone: 'twentyone', eleven: 'eleven' },
         },
         // b3
         {
@@ -585,19 +590,19 @@ const LESSON_1_7B = {
         },
         // b3
         {
-          say: 'So count the shared bits. The first two octets, ten dot one, are sixteen bits that all four share. In the third octet, only the last two bits change, so the first six are shared too. Sixteen plus six is twenty-two. The summary is ten dot one dot zero dot zero, slash twenty-two.',
-          cues: { shared: 'shared', sixteen: 'sixteen', th3: 'third', change: 'change', six: 'six', twentytwo: 'twentytwo', summary: 'summary' },
+          say: 'So count the shared bits. The first two octets, ten dot one, are sixteen bits that all four share. In the third octet, only the last two bits change, so the first six are shared too. Sixteen plus six is twenty-two, so the summary route is ten dot one dot zero dot zero, slash twenty-two. If that took you two looks, that\'s normal: page seven writes it out row by row.',
+          cues: { shared: 'shared', sixteen: 'sixteen', th3: 'third', change: 'change', six: 'six', twentytwo: 'twentytwo', summary: 'summary', normal3: 'normal' },
         },
         // b4
         {
-          say: 'It covers ten dot one dot zero dot zero, up to ten dot one dot three dot two fifty-five. That\'s exactly North\'s four networks. On HQ, one route covers them all. That\'s job two, and it\'s exactly what you\'ll type in Lab twenty-two.',
-          cues: { covers: 'covers', up: 'up', exactly: 'exactly', hq: 'hq', job: 'job', lab: 'lab' },
+          say: 'It covers every address from ten dot one dot zero dot zero through ten dot one dot three dot two fifty-five. That\'s exactly North\'s four networks. On HQ, one route covers them all. That\'s job two, and it\'s exactly what you\'ll type in Lab twenty-two.',
+          cues: { covers: 'covers', up: 'through', exactly: 'exactly', hq: 'hq', job: 'job', lab: 'lab' },
           sfx: [['chime', 'job']],
         },
         // b5
         {
-          say: 'Once you trust the binary, there\'s a shortcut. Four networks need two bits to count them, so slash twenty-four minus two: slash twenty-two. Eight networks would make a slash twenty-one. But it only works if the first network\'s third octet is a multiple of the count. Here that\'s zero, and zero is a multiple of four.',
-          cues: { shortcut: 'shortcut', b5two: 'two', s22: 'twentytwo', eight: 'eight', works: 'works', multiple: 'multiple', here: 'here', zero4: 'four#2' },
+          say: 'Once you trust the binary, there\'s a shortcut. Four networks need two bits to count them, so slash twenty-four minus two: slash twenty-two. Eight networks would make a slash twenty-one. But it only works if the count is a power of two, and the first network\'s third octet is a multiple of it. Here that\'s zero, and zero is a multiple of four.',
+          cues: { shortcut: 'shortcut', b5two: 'two', s22: 'twentytwo', eight: 'eight', works: 'works', power: 'power', multiple: 'multiple', here: 'here', zero4: 'four#2' },
         },
         // b6 (spoken guess G3, answered in b7)
         {
@@ -636,8 +641,8 @@ const LESSON_1_7B = {
         },
         // b2
         {
-          say: 'The longest single prefix that still covers them, the smallest block, is slash twenty-one, and it also claims ten dot one dot zero, five, six and seven: networks that wouldn\'t be North\'s.',
-          cues: { longest: 'longest', smallest: 'smallest', twentyone: 'twentyone', claims: 'claims', wouldnt: 'wouldnt' },
+          say: 'The smallest clean block that covers one to four is zero to seven: eight networks. Eight networks need three bits, so slash twenty-four minus three: slash twenty-one. And it also claims ten dot one dot zero, five, six and seven: networks that wouldn\'t be North\'s.',
+          cues: { longest: 'covers', smallest: 'smallest', bits3: 'bits', twentyone: 'twentyone', claims: 'claims', wouldnt: 'wouldnt' },
         },
         // b3
         {
@@ -661,8 +666,8 @@ const LESSON_1_7B = {
       beats: [
         // b0
         {
-          say: 'Back to Dana\'s fourth job, and the other half of each label: public or private? Public addresses are unique across the whole internet, and there aren\'t enough of them: about four point three billion, for far more devices than that.',
-          cues: { fourth: 'fourth', public: 'public', unique: 'unique', internet: 'internet', billion: 'billion', devices: 'devices' },
+          say: 'Back to the labels job, and the other half of each label: public or private? Public addresses are unique across the whole internet, and there aren\'t enough of them: the whole IPv4 space is only about four point three billion addresses, for far more devices than that.',
+          cues: { fourth: 'labels', public: 'public', unique: 'unique', internet: 'internet', billion: 'billion', devices: 'devices' },
         },
         // b1
         {
@@ -676,8 +681,8 @@ const LESSON_1_7B = {
         },
         // b3
         {
-          say: 'The trap is the middle one. Slash twelve is the mask two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one.',
-          cues: { trap: 'trap', mask: 'mask', forty: 'forty', block: 'block', sixteen: 'sixteen', second: 'second', starts: 'starts', thirtyone: 'thirtyone' },
+          say: 'The trap is the middle one. Slash twelve is eight bits in the first octet and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. So the mask is two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one.',
+          cues: { trap: 'trap', bits8: 'eight', worth: 'worth', add240: 'forty', mask: 'mask', forty: 'forty#2', block: 'block', sixteen: 'sixteen#2', second: 'second#2', starts: 'starts', thirtyone: 'thirtyone' },
         },
         // b4
         {
@@ -686,16 +691,21 @@ const LESSON_1_7B = {
         },
         // b5
         {
-          say: 'A few more ranges aren\'t private, but aren\'t ordinary public addresses either. Our labs stand in for the internet with three small documentation ranges. R1\'s internet side is two oh three dot zero dot one one three dot one, and WebHost is one ninety-eight dot fifty-one dot one hundred dot ten. They\'re reserved for examples and never used on the real internet. And one hundred dot sixty-four, slash ten, is the shared space providers use for carrier-grade NAT.',
-          cues: { few: 'few', ordinary: 'ordinary', labs: 'labs', documentation: 'documentation', r1s: 'r1s', r1ip: 'three#3', wh5: 'webhost', reserved: 'reserved', never: 'never', cg: 'hundred#2', shared: 'shared', carriergrade: 'carriergrade' },
+          say: 'A few more ranges aren\'t private, but aren\'t ordinary public addresses either. First, three small documentation ranges. They\'re reserved for books, examples and labs, and never used on the real internet. That\'s why our labs use them to stand in for the internet: R1\'s internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten.',
+          cues: { few: 'few', ordinary: 'ordinary', documentation: 'documentation', reserved: 'reserved', never: 'never', labs: 'labs#2', r1s: 'r1s', r1ip: 'three#3', wh5: 'webhost' },
         },
         // b6
         {
-          say: 'So, Dana\'s labels. FrontDesk is in one ninety-two dot one sixty-eight: private, and class C. BookingWeb: private, the ten range, class A. The new building: private, one seventy-two dot sixteen, class B. R1\'s internet side: a documentation address standing in for a public one. That\'s job four done.',
+          say: 'And one hundred dot sixty-four, slash ten, is for internet providers. When a provider hides many customers behind its own NAT, which is called carrier-grade NAT, it numbers them from this range. So if a home router\'s internet side shows a one hundred dot sixty-four address, it\'s behind the provider\'s NAT, not on a real public address.',
+          cues: { cg: 'hundred', providers: 'providers', hides: 'hides', carriergrade: 'carriergrade', range6: 'range', home: 'home', behind6: 'behind#2' },
+        },
+        // b7
+        {
+          say: 'So, Dana\'s labels. FrontDesk is in one ninety-two dot one sixty-eight: private, and class C. BookingWeb: private, the ten range, class A. The new building: private, one seventy-two dot sixteen, class B. R1\'s internet side: a documentation address standing in for a public one. That\'s the labels job done.',
           cues: { frontdesk: 'frontdesk', fc: 'c', bookingweb: 'bookingweb', building: 'building', r1row: 'r1s', doc6: 'documentation', done: 'done' },
           sfx: [['chime', 'done']],
         },
-        // b7 (exam pin)
+        // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: the private ranges are ten slash eight, one seventy-two dot sixteen slash twelve, which stops at one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen.' },
       ],
     },
@@ -708,8 +718,8 @@ const LESSON_1_7B = {
       beats: [
         // b0
         {
-          say: 'Dana\'s third job: the lobby tablet. It\'s set to get its address from DHCP, but this morning no DHCP server is answering. Watch what it does instead of giving up.',
-          cues: { third: 'third', tablet: 'tablet', dhcp: 'dhcp', answering: 'answering', watch: 'watch' },
+          say: 'Dana\'s last job: the lobby tablet. It\'s set to get its address from DHCP, but no DHCP server on the clinic network is answering yet. Watch what it does instead of giving up.',
+          cues: { third: 'last', tablet: 'tablet', dhcp: 'dhcp', answering: 'answering', watch: 'watch' },
         },
         // b1
         {
@@ -728,12 +738,12 @@ const LESSON_1_7B = {
         },
         // b4
         {
-          say: 'Four checks, in order. Is the cable connected, with the link light on? Is the switch port enabled, and in the right VLAN? Is the DHCP server running, with free addresses left in its pool? And if the server is on another subnet, is the router relaying the requests?',
-          cues: { cable: 'cable', light: 'light', switch: 'switch', vlan: 'vlan', running: 'running', pool: 'pool', subnet: 'subnet', relaying: 'relaying' },
+          say: 'Four checks, in order. Is the cable connected, with the link light on? Is the switch port enabled, and in the right VLAN? Is the DHCP server running, with free addresses left in its pool? And if the server is on another subnet: a DHCP request is a broadcast, and routers don\'t pass broadcasts on. So is the router set to relay it to the server?',
+          cues: { cable: 'cable', light: 'light', switch: 'switch', vlan: 'vlan', running: 'running', pool: 'pool', subnet: 'subnet', bcast4: 'broadcast', relaying: 'relay' },
         },
         // b5
         {
-          say: 'For the tablet, it\'s check three: Records\' DHCP service is off. In Lab twenty, you\'ll turn it on, with a pool from dot one hundred to dot one forty-nine, and the tablet gets a real address. That\'s job three solved.',
+          say: 'For the tablet, it\'s check three: Records\' DHCP service is off. In Lab twenty, you\'ll turn it on, with a pool from dot one hundred to dot one forty-nine, and the tablet gets a real address. That\'s the tablet job solved.',
           cues: { c3: 'three', off: 'off', lab: 'lab', turn: 'turn', pool5: 'pool', fortynine: 'fortynine', real: 'real', solved: 'solved' },
           sfx: [['chime', 'solved']],
         },
@@ -755,8 +765,8 @@ const LESSON_1_7B = {
         },
         // b1
         {
-          say: 'That makes it a test. Ping one twenty-seven dot zero dot zero dot one, and you\'re testing the computer\'s own TCP/IP software, without touching the network card or the cable. If it fails, the problem is inside the computer. If it works, its TCP/IP software is fine, and the fault is further out: the card, the cable, or beyond.',
-          cues: { test: 'test', ping: 'ping', testing: 'testing', sw1: 'software', card: 'card', fails: 'fails', works: 'works', fine1: 'fine', cab1: 'cable#2' },
+          say: 'That makes it a test. Ping one twenty-seven dot zero dot zero dot one, and you\'re testing the computer\'s own TCP/IP software, without touching the network card or the cable. If it fails, the problem is inside the computer. If it works, the TCP/IP software itself is running, so check the rest: the computer\'s own address settings, its network card, the cable, or beyond.',
+          cues: { test: 'test', ping: 'ping', testing: 'testing', sw1: 'software', card: 'card', fails: 'fails', works: 'works', fine1: 'running', settings1: 'settings', cab1: 'cable#2' },
         },
         // b2
         {
@@ -770,18 +780,18 @@ const LESSON_1_7B = {
         },
         // b4
         {
-          say: 'R1\'s is ten dot two fifty-five dot two fifty-five dot one. You added it for the syslog test in chapter one point four\'s labs, and other devices can reach it. Same word, different things.',
-          cues: { r1s: 'r1s', added: 'added', syslog: 'syslog', reach: 'reach', different: 'different' },
+          say: 'R1\'s Loopback zero uses an ordinary address, ten dot two fifty-five dot two fifty-five dot one. You added it for the syslog test in chapter one point four\'s labs, and other devices can reach it. Routers use one because it stays up as long as the router does, so it\'s a steady address to reach the router by. Same word, different things.',
+          cues: { r1s: 'r1s', added: 'added', syslog: 'syslog', reach: 'reach', steady: 'steady', different: 'different' },
         },
         // b5
         {
-          say: 'Three quick tickets to put this together. A lobby tablet shows one sixty-nine dot two fifty-four dot thirty-seven dot twelve: that\'s APIPA, so check its link and the DHCP pool. A PC can\'t ping one twenty-seven dot zero dot zero dot one: its own network software is broken, so fix that before touching any cable.',
-          cues: { tickets: 'tickets', tablet: 'tablet', apipa: 'apipa', t2: 'ping', sw5: 'software', broken: 'broken' },
+          say: 'Two quick tickets to put this together. A PC can\'t ping one twenty-seven dot zero dot zero dot one: its own network software is broken, so fix that before touching any cable.',
+          cues: { tickets: 'tickets', t2: 'ping', sw5: 'software', broken: 'broken' },
         },
         // b6
         {
-          say: 'And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can\'t reach the internet while its neighbors can. That\'s not APIPA: DHCP worked, it\'s an address from Records\' pool. So check its gateway and DNS settings, bottom up, like chapter one point one.',
-          cues: { pc: 'pc', five: 'five', internet: 'internet', neighbors: 'neighbors', notap: 'apipa', pool: 'pool', gateway: 'gateway' },
+          say: 'And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can\'t reach the internet while its neighbors can. That\'s not APIPA: it has a real address on the clinic\'s network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one.',
+          cues: { pc: 'pc', five: 'five', internet: 'internet', neighbors: 'neighbors', notap: 'apipa', pool: 'real', gateway: 'gateway' },
         },
       ],
     },
@@ -793,7 +803,7 @@ const LESSON_1_7B = {
       beats: [
         // b0
         {
-          say: 'The objective says given a scenario: the exam describes a situation and asks you to pick or fix an address. Here are three of the chapter\'s scenarios, each using a tool from today. Scenario two was last class\'s opening ticket.',
+          say: 'The objective says given a scenario: the exam describes a situation and asks you to pick or fix an address. Here are three of the chapter\'s scenarios, each using a tool from this chapter. Scenario two, the PC whose gateway sat outside its own subnet, was last class\'s opening ticket.',
           cues: { scenario: 'scenario', pick: 'pick', three: 'three', two: 'two' },
         },
         // b1
@@ -853,7 +863,7 @@ const LESSON_1_7B = {
         },
         // b2
         {
-          say: 'And four look-alikes to keep straight. Subnetting makes the prefix longer to split a block; summarizing makes it shorter to combine blocks. VLSM is different sizes inside one block; CIDR is any prefix, anywhere. APIPA is self-assigned after a failure; the private ranges are assigned on purpose. And a class is only the default mask, never the real one.',
+          say: 'And four look-alikes to keep straight. Subnetting makes the prefix longer to split a block; summarizing makes it shorter to combine blocks. VLSM is different sizes inside one block; CIDR is any prefix length, with no classes. APIPA is self-assigned after a failure; the private ranges are assigned on purpose. And a class only tells you the default mask; the prefix tells you the real one.',
           cues: { subnetting: 'subnetting', summarizing: 'summarizing', vlsm: 'vlsm', cidr: 'cidr', ap2: 'apipa', private: 'private', class: 'class', real: 'real' },
         },
       ],
@@ -905,14 +915,14 @@ const LESSON_1_7B = {
         lineCues: { l20: { desc: 'd20', opens: 'o20' }, l21: { desc: 'd21', opens: 'o21' }, l22: { desc: 'd22', opens: 'o22' } },
         // phone only, so the step-6 append fits the row's first line
         rowDesc: { l21: { p: 'VLSM plan' } },
-        rowGlyphs: { l21: [['router', 'router'], ['mask', 'mask']] },
         descAppend: {
-          l20: { d: [['from Lab 17', 'seventeen', 1]], p: [] },
+          l20: { d: [['from Lab 17', 'seventeen', 1], ['· you add LobbyTablet', 'add20', 1]], p: [] },
           l21: { d: [['step 6: imaging room · .240/28', 'img240', 1]], p: [['· imaging at .240', 'img240', 0]] },
           l22: { d: [['from Lab 18', 'eighteen', 1]], p: [] },
+          next: { d: [['· then the chapter quiz (80%)', 'quiz3', 0]], p: [['then the quiz (80%)', 'quiz3', 1]] },
         },
         // + «slowly» (the pages row glows) and «there» (the next row's description glows), from the plan's SHOW lines
-        rowPulse: { twelve: 'p', slowly: 'p', apipa: 'l20', seventeen: 'l20', second: 'l21', imaging: 'l21', reaches: 'l22', eighteen: 'l22', there: 'next' },
+        rowPulse: { twelve: 'p', slowly: 'p', apipa: 'l20', seventeen: 'l20', add20: 'l20', second: 'l21', imaging: 'l21', reaches: 'l22', eighteen: 'l22', there: 'next' },
         // CC9: the notes line under the rows
         footNote: {
           d: 'Keep the files each lab saves: brightwater-1-7-addresses, -vlsm, -summary',
@@ -929,18 +939,18 @@ const LESSON_1_7B = {
         },
         // b1
         {
-          say: 'Then the labs, in number order. Lab twenty, What Kind of Address Is That, about forty minutes, the same evening as the reading. It opens the clinic file Lab seventeen saved, and the tablet you met today gets APIPA, and then a real address.',
-          cues: { l20: 'twenty', d20: 'forty', evening: 'evening', o20: 'opens', seventeen: 'seventeen', apipa: 'apipa' },
+          say: 'Then the labs, in number order. Lab twenty, What Kind of Address Is That, about forty minutes, the same evening as the reading. It opens the clinic file Lab seventeen saved. You add the lobby tablet yourself, watch it give itself APIPA, test it with the loopback ping, and then give it a real address.',
+          cues: { l20: 'twenty', d20: 'forty', evening: 'evening', o20: 'opens', seventeen: 'seventeen', add20: 'add', apipa: 'apipa' },
         },
         // b2
         {
-          say: 'On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today\'s plan on a router, and a wrong mask you set on purpose. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North\'s networks with one route.',
+          say: 'On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today\'s plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North\'s networks with one route.',
           cues: { second: 'second', l21: 'twentyone', d21: 'fifty', o21: 'file', router: 'router', mask: 'mask', imaging: 'imaging', img240: 'forty', l22: 'twentytwo', d22: 'fortyfive', o22: 'opens', eighteen: 'eighteen', reaches: 'reaches' },
         },
         // b3
         {
-          say: 'Keep the files they save, because later labs open them. Then come back for part three, the subnetting workout. I\'ll see you there.',
-          cues: { files: 'files', later: 'later', next: 'three', there: 'there' },
+          say: 'Keep the files they save, because later labs open them. Then come back for part three, the subnetting workout, and after it the chapter quiz. I\'ll see you there.',
+          cues: { files: 'files', later: 'later', next: 'three', quiz3: 'quiz', there: 'there' },
         },
       ],
     },

@@ -249,7 +249,7 @@ const ch_1_7 = {
           ['One tenant\'s section', 'One subnet'],
           ['Parking spaces in a section', 'Host addresses'],
           ['Section sized to the tenant', 'Prefix sized to the host count'],
-          ['Where it breaks', 'A real lot can have sections of any size starting anywhere. Subnets come only in powers of two and must start on their boundary, and each loses two addresses (network and broadcast)'],
+          ['Where it breaks', 'A real lot can have sections of any size starting anywhere. Subnets come only in powers of two and must start on their boundary, and each (up to a /30) loses two addresses (network and broadcast)'],
         ] },
         { type: 'recap', items: [
           `VLSM gives each subnet in a block its own prefix, sized to its host count, so addresses aren't wasted.`,
@@ -264,7 +264,7 @@ const ch_1_7 = {
       heading: 'CIDR and summarization',
       blocks: [
         { type: 'p', text: `**The problem CIDR solved.** In the early internet, addresses came in only three sizes, set by their class (page 10; you don't need the details yet): about 16 million (class A), 65,534 (class B), or 254 (class C). A company needing 2,000 addresses was too big for a class C, so it got a class B and wasted over 63,000 addresses. By the early 1990s the internet was running out of addresses, and routers were filling up with one route for every small network.` },
-        { type: 'p', text: `[[cidr|CIDR]] (Classless Inter-Domain Routing), introduced in 1993, fixed both problems by throwing out the fixed sizes: any prefix length is allowed, anywhere. That's where the "/24" notation comes from, and it's why this chapter has been writing every address with a prefix. Two things follow:` },
+        { type: 'p', text: `[[cidr|CIDR]] (Classless Inter-Domain Routing), introduced in 1993, fixed both problems by throwing out the fixed sizes: any prefix length is allowed, not just /8, /16 and /24 (each block still starts on a multiple of its own size). That's where the "/24" notation comes from, and it's why this chapter has been writing every address with a prefix. Two things follow:` },
         { type: 'list', items: [
           `**Right-sized allocations.** The company needing 2,000 addresses can be given a /21 (2,046 usable) instead of a whole class B.`,
           `**[[summarization|Summarization]] (supernetting).** A router can advertise several neighboring networks as one larger prefix, so other routers need just one route instead of many.`,
@@ -301,7 +301,7 @@ const ch_1_7 = {
       id: 'private-public',
       heading: 'Public and private addresses (RFC1918)',
       blocks: [
-        { type: 'p', text: `**Public addresses** are unique across the whole internet. They're handed out by regional registries to internet providers and organizations, and every router on the internet can reach them. There aren't enough of them (about 4.3 billion IPv4 addresses for far more devices), so most devices don't get one.` },
+        { type: 'p', text: `**Public addresses** are unique across the whole internet. They're handed out by regional registries to internet providers and organizations, and every router on the internet can reach them. There aren't enough of them (the whole IPv4 space is only about 4.3 billion addresses, for far more devices), so most devices don't get one.` },
         { type: 'p', text: `**Private addresses** are three ranges set aside by a standard called [[rfc1918|RFC1918]] for use inside organizations. Anyone can use them, so thousands of companies use the same ones at once; that's fine, because internet routers refuse to carry them. To reach the internet, private addresses are translated to a public one by [[nat|NAT]] at the edge, exactly what your home router and the NAT gateway in chapter 1.3 do.` },
         { type: 'table', title: 'The RFC1918 private ranges', head: ['Range', 'Prefix', 'Size', 'Typical use'], rows: [
           ['10.0.0.0 – 10.255.255.255', '10.0.0.0/8', 'About 16.7 million addresses', 'Large companies; cloud VPCs (the booking VPC used 10.20.0.0/16)'],
@@ -346,7 +346,7 @@ const ch_1_7 = {
         ] },
         { type: 'p', text: `**Loopback: talking to yourself.** The whole **127.0.0.0/8** range is reserved for [[loopback|loopback]]: traffic sent to it never leaves the device; it's handed straight back to the device's own network software. The usual address is **127.0.0.1**, and the name **localhost** points to it (and to ::1 in IPv6).` },
         { type: 'list', items: [
-          `**Testing the stack:** "ping 127.0.0.1" checks that the computer's TCP/IP software works, without touching the network card or cable. If it fails, the problem is inside the computer.`,
+          `**Testing the stack:** "ping 127.0.0.1" checks that the computer's TCP/IP software works, without touching the network card or cable. If it fails, the problem is inside the computer. If it works, the stack is running, so check the PC's own address settings next, then the card and cable.`,
           `**Local services:** a developer runs a web server on their own laptop and opens http://localhost:8080 to test it; nothing crosses the network.`,
         ] },
         { type: 'note', text: `**Don't confuse the two "loopbacks."** The **loopback address** (127.0.0.0/8) is the device talking to itself. A router's **loopback interface** ("interface loopback 0," which you configured in chapter 1.4's and 1.6's labs) is a virtual interface you give an ordinary address, such as 10.1.0.1/24; it stays up unless shut down and is reachable by other devices, which is why it's used for router IDs and management. Same word, different things.` },
@@ -354,7 +354,7 @@ const ch_1_7 = {
           { type: 'list', items: [
             `**A lobby tablet shows 169.254.37.12 and can't reach anything.** APIPA: DHCP failed. Check its link and the DHCP server's pool.`,
             `**A PC can't ping 127.0.0.1.** Its own network software is broken: reinstall or reset the network stack before touching any cables.`,
-            `**A PC shows 192.168.10.105 but can't reach the internet, while neighbors can.** Not APIPA: DHCP worked. Check its gateway and DNS settings (chapter 1.1's bottom-up method).`,
+            `**A PC shows 192.168.10.105 but can't reach the internet, while neighbors can.** Not APIPA: it has a real address on the clinic's network, so getting an address worked. Check its gateway and DNS settings (chapter 1.1's bottom-up method).`,
           ] },
         ] },
         { type: 'recap', items: [
@@ -509,7 +509,7 @@ const ch_1_7 = {
           { type: 'steps', items: [
             `With /26, the PC's subnet is .64 to .127 (block 64).`,
             `Its gateway, 192.168.10.1, is in the .0 subnet, not its own, so as far as the PC can tell, its gateway isn't on its network and it can't use it. (Some operating systems try anyway, but you can't rely on it, and the exam's answer is that it fails.)`,
-            `It can still reach neighbors in .65–.126 directly. But FrontDesk (.11) now looks remote, so the PC sends that traffic to a gateway it can't reach, and it fails. That's why it reaches some neighbors but not others.`,
+            `It could still reach a neighbor in .65–.126 directly, if there were one. But FrontDesk (.11) now looks remote, so the PC sends that traffic to a gateway it can't reach, and it fails. On a busier network this is the classic sign of a wrong mask: some neighbors work and others don't.`,
             `The fix: either the mask should be 255.255.255.0 (if the whole clinic is one /24) or the gateway should be an address in .65–.126.`,
           ] },
           { type: 'p', text: `**Rule:** a host's default gateway must be inside the host's own subnet.` },

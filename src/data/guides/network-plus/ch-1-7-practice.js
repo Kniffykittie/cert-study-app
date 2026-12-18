@@ -325,7 +325,7 @@ export const CHECKS = {
   ],
   patterns: [
     {
-      q: 'A subnet must hold 700 hosts. Which is the smallest prefix that works?',
+      q: 'A subnet must hold 700 hosts. Which prefix gives the smallest subnet that still fits them?',
       options: { A: '/23', B: '/22', C: '/21', D: '/24' },
       answer: 'B',
       explain: {
