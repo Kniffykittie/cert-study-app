@@ -29,9 +29,9 @@ const ch_1_7 = {
           ['The rest of the number', 'Host part'],
           ['Local call (same area code)', 'Same network: send directly'],
           ['Long distance (different area code)', 'Different network: send to the default gateway (router)'],
-          ['Where it breaks', 'Area codes are always three digits. An IP network part can be any length, which is exactly what subnetting uses: the mask can move the line'],
+          ['Where it breaks', 'In a number like this, the area code is always three digits. An IP network part can be any length, which is exactly what subnetting uses: the mask can move the line'],
         ] },
-        { type: 'p', text: `**Why a network admin must get this right.** If a device has the wrong mask, it misjudges which addresses are local: it may try to reach a remote server directly (and fail), or send a neighbor's traffic to the router. You'll create exactly that fault in this chapter's second lab. On the exam, objective 1.7 is phrased "given a scenario," so expect questions like "which address can this host use?", "why can't this PC reach the server?", and "which mask fits 50 hosts?"` },
+        { type: 'p', text: `**Why a network admin must get this right.** If a device has the wrong mask, it misjudges which addresses are local: it may try to reach a remote server directly (and fail), or send a neighbor's traffic to the router. You'll create the first of those faults, a mask that's too big, in this chapter's second lab. On the exam, objective 1.7 is phrased "given a scenario," so expect questions like "which address can this host use?", "why can't this PC reach the server?", and "which mask fits 50 hosts?"` },
         { type: 'recap', items: [
           `An IPv4 address is 32 bits, written as four octets (0–255) in dotted decimal.`,
           `It has a network part (shared by the whole network) and a host part (unique to each device).`,
@@ -242,7 +242,7 @@ const ch_1_7 = {
           ] },
         ] },
         { type: 'p', text: `**Boundaries.** A subnet's network address must be a multiple of its block size; that starting point is its **boundary**. A /25 (block 128) can start only at .0 or .128; a /26 (block 64) only at .0, .64, .128, or .192; a /30 (block 4) at any multiple of 4.` },
-        { type: 'p', text: `**Why largest first?** Try it smallest first: the /30 at .0–.3. The /27 can't start at .4, because 4 isn't a multiple of 32, so it jumps to .32, leaving .4–.31 as a gap. The /26 then lands at .64 and the /25 at .128. Everything still fits here, but the free space is now a scattered gap that only small subnets can use. Largest first leaves all the free space in one block at the end (.228–.255), ready for whatever comes next. You'll build this exact plan in this chapter's second lab.` },
+        { type: 'p', text: `**Why largest first?** Try it smallest first: the /30 at .0–.3. The /27 can't start at .4, because 4 isn't a multiple of 32, so it jumps to .32, leaving .4–.31 as a hole in the middle of the plan. The /26 then lands at .64 and the /25 at .128. Everything still fits here, but the free space now sits between subnets instead of in one piece at the end, and in a bigger plan every jump adds another hole. Largest first leaves all the free space in one block at the end (.228–.255), ready for whatever comes next. You'll build this exact plan in this chapter's second lab.` },
         { type: 'analogy', text: `Think of dividing a parking lot among the tenants of a new building. The biggest tenant gets the biggest section, smaller tenants get smaller ones, and the leftover spaces stay together at the far end for whoever moves in next.` },
         { type: 'table', title: 'The parking lot, mapped', head: ['Parking lot', 'VLSM'], rows: [
           ['The whole lot', 'The address block (172.16.40.0/24)'],
@@ -271,7 +271,7 @@ const ch_1_7 = {
         ] },
         { type: 'p', text: `**How to summarize.** Write the networks in binary and find how many leading bits they all share; that count is the summary's prefix length. The shortcut: summarize only a block of networks that's a power of two in size and starts on a matching boundary. For N consecutive /24 networks, the summary is /24 minus the bits needed to count N (4 → /22, 8 → /21, 16 → /20), and the first network's third octet must be a multiple of N: 192.168.16.0 to 192.168.23.0 is 192.168.16.0/21.` },
         { type: 'example', title: 'Worked example: four branch networks into one route', blocks: [
-          { type: 'p', text: `The North clinic has four LANs: 10.1.0.0/24, 10.1.1.0/24, 10.1.2.0/24, and 10.1.3.0/24.` },
+          { type: 'p', text: `The North clinic's one LAN, 10.1.0.0/24, is growing to four: 10.1.0.0/24, 10.1.1.0/24, 10.1.2.0/24, and 10.1.3.0/24.` },
           { type: 'steps', items: [
             `The first two octets (10.1) are the same in all four: that's 16 shared bits.`,
             `The third octets are 0, 1, 2, 3: in binary 00000000, 00000001, 00000010, 00000011. The first 6 bits (000000) are shared; the last 2 differ.`,
@@ -285,7 +285,7 @@ const ch_1_7 = {
           { type: 'steps', items: [
             `Four networks would need a block of 4 (a /22), and a block of 4 must start on a multiple of 4 in the third octet: 0, 4, 8…`,
             `These start at 1, which isn't a boundary, and they cross from the 0–3 block into the 4–7 block.`,
-            `The shortest single prefix that covers them all is 10.1.0.0/21 (third octets 0 to 7), which would also claim 10.1.0.0, 10.1.5.0, 10.1.6.0, and 10.1.7.0, networks that don't exist at North.`,
+            `The longest single prefix that covers them all (the smallest single block) is 10.1.0.0/21 (third octets 0 to 7), which would also claim 10.1.0.0, 10.1.5.0, 10.1.6.0, and 10.1.7.0, networks that don't exist at North.`,
             `So you'd use three routes instead: 10.1.1.0/24, 10.1.2.0/23 (covering .2 and .3), and 10.1.4.0/24. **The lesson: number your networks on boundaries from the start**, so they summarize cleanly.`,
           ] },
         ] },
@@ -349,7 +349,7 @@ const ch_1_7 = {
           `**Testing the stack:** "ping 127.0.0.1" checks that the computer's TCP/IP software works, without touching the network card or cable. If it fails, the problem is inside the computer.`,
           `**Local services:** a developer runs a web server on their own laptop and opens http://localhost:8080 to test it; nothing crosses the network.`,
         ] },
-        { type: 'note', text: `**Don't confuse the two "loopbacks."** The **loopback address** (127.0.0.0/8) is the device talking to itself. A router's **loopback interface** ("interface loopback 0," which you configured in chapter 1.4's and 1.6's labs) is a virtual interface you give an ordinary address, such as 10.1.0.1/24; it's always up and reachable by other devices, which is why it's used for router IDs and management. Same word, different things.` },
+        { type: 'note', text: `**Don't confuse the two "loopbacks."** The **loopback address** (127.0.0.0/8) is the device talking to itself. A router's **loopback interface** ("interface loopback 0," which you configured in chapter 1.4's and 1.6's labs) is a virtual interface you give an ordinary address, such as 10.1.0.1/24; it stays up unless shut down and is reachable by other devices, which is why it's used for router IDs and management. Same word, different things.` },
         { type: 'example', title: 'Three tickets, three addresses', blocks: [
           { type: 'list', items: [
             `**A lobby tablet shows 169.254.37.12 and can't reach anything.** APIPA: DHCP failed. Check its link and the DHCP server's pool.`,
@@ -469,7 +469,7 @@ const ch_1_7 = {
           ] },
         ] },
         { type: 'example', title: 'Pattern 10: placing a new subnet in leftover space', blocks: [
-          { type: 'p', text: `After the VLSM plan on page 6, 172.16.40.228 to .255 is free. A new room needs 12 devices: a /28 (14 hosts, block 16). Free space isn't enough: **a block must start on a multiple of its own size**. 228 isn't a multiple of 16, so .228/28 isn't a real subnet (it would really be .224/28, which overlaps the link at .224/30). The first /28 boundary in the free space is **.240**, so the subnet is 172.16.40.240/28 (.241 to .254 usable).` },
+          { type: 'p', text: `After the VLSM plan on page 6, 172.16.40.228 to .255 is free. A new room needs 12 devices, plus the router: 13 addresses, so a /28 (14 hosts, block 16). Free space isn't enough: **a block must start on a multiple of its own size**. 228 isn't a multiple of 16, so .228/28 isn't a real subnet (it would really be .224/28, which overlaps the link at .224/30). The first /28 boundary in the free space is **.240**, so the subnet is 172.16.40.240/28 (.241 to .254 usable).` },
         ] },
         { type: 'drill', title: 'Try it', question: {
           q: 'A host has the address 172.18.45.200 with mask 255.255.240.0. What is its broadcast address?',
@@ -508,7 +508,7 @@ const ch_1_7 = {
           { type: 'p', text: `A PC is configured as 192.168.10.70 with mask 255.255.255.192 and gateway 192.168.10.1. It can't reach the internet, or FrontDesk at 192.168.10.11.` },
           { type: 'steps', items: [
             `With /26, the PC's subnet is .64 to .127 (block 64).`,
-            `Its gateway, 192.168.10.1, is in the .0 subnet, not its own, so the PC can't reach its gateway directly.`,
+            `Its gateway, 192.168.10.1, is in the .0 subnet, not its own, so as far as the PC can tell, its gateway isn't on its network and it can't use it. (Some operating systems try anyway, but you can't rely on it, and the exam's answer is that it fails.)`,
             `It can still reach neighbors in .65–.126 directly. But FrontDesk (.11) now looks remote, so the PC sends that traffic to a gateway it can't reach, and it fails. That's why it reaches some neighbors but not others.`,
             `The fix: either the mask should be 255.255.255.0 (if the whole clinic is one /24) or the gateway should be an address in .65–.126.`,
           ] },

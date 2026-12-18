@@ -186,7 +186,7 @@ compare 13. Otherwise the video uses the pages' examples and numbers exactly.
 | 13 | p8 | Pattern 8: start from the class | 185 | patterns | `workout-card` (BitStrip, ThreeNums) | — |
 | 14 | p9 | Pattern 9: summarizing | 374 | patterns | `workout-card` (NetStrip) | Lab 22 callback |
 | 15 | p10 | Pattern 10: the leftover space | 293 | patterns | `workout-card` (PlanBar + candidate) | predict G3, Lab 21 callback |
-| 16 | quickref | Quick reference and look-alikes | 289 | compare | `quick-ref` (new; RowTable, StepList, PairList) | exam pin |
+| 16 | quickref | Quick reference and look-alikes | 289 | compare | `quick-ref` (new; RowTable, StepList, LookAlikes) | exam pin |
 | 17 | final | Card two in thirty seconds | 172 | patterns | `workout-final` (new; WorkoutFrame, NumberLine, DeckGrid) | — |
 | 18 | next | The map, complete | 26 | — | `part-map` closing (reused) | — |
 | 19 | homework | Homework | 110 | — | `class-plan` homework (reused) + CC3 practice panel | — |
@@ -199,9 +199,9 @@ Files (decided at reconciliation; the table for all three parts is in Part 1's "
 workout pieces every Part 3 scene uses (WorkoutFrame with its ProblemCard, ThreeNums and DeckDots; Countdown;
 AnswerRows on RowTable; the `workout-card` shell); **np-1-7e.js** holds open, toolkit, p1, p2, p3 (+ DeckStack);
 **np-1-7f.js** p4, p5, p6, p7 (+ TwoSides); **np-1-7g.js** p8, p9, p10, quickref, final (+ NetStrip, DeckGrid). v2:
-SlotBox, LookAlikes and StepList became the shared AddrGrid, PairList and StepList (motion S9; shared requests R5–R7). ≈ 1,660 / 1,330 / 1,320 words. title, map, plan, next and homework use teach.js. Every drawing
+SlotBox, LookAlikes and StepList became the shared AddrGrid, LookAlikes and StepList (motion S9; shared requests R5–R7). ≈ 1,660 / 1,330 / 1,320 words. title, map, plan, next and homework use teach.js. Every drawing
 more than one part uses comes from Part 1's **np-1-7.js** (one spec each): BitCells, MaskLine, AddrTiles, the BlockLine
-core with its NumberLine / SplitBar / PlanBar wrappers, PowRow, MaskLadder, PowLadder, BitStrip, AddrGrid, PairList,
+core with its NumberLine / SplitBar / PlanBar wrappers, PowRow, MaskLadder, PowLadder, BitStrip, AddrGrid, LookAlikes,
 StepList.
 
 ### Conventions used in every scene below (same as 1.3–1.6)
@@ -273,7 +273,7 @@ names, passing the coordinates of its lanes (the table below); each scene's Set 
   with marker labels ("default /16", "in use /24"), `shade` ("b = 8") and `outline` ("h = 8").
 - **AddrGrid** (Part 1's grid, with the `glyph`, `outside` and `grow` props of **shared request R5**): p1's box of 30
   slots that grows to 62 (this draft's SlotBox; the merge the motion review asked for, S9).
-- **PairList** (Part 2's pair list with `layout: 'cards'`, **shared request R6**): quickref's seven look-alikes (this
+- **LookAlikes** (the shared pair list with `layout: 'cards'`, **shared request R6**): quickref's seven look-alikes (this
   draft's LookAlikes).
 - **StepList** (one numbered typed list shared with Part 2's method card, **shared request R7**): quickref's five steps.
 - np-1-5 **RowTable** (reused unchanged): quickref's ranges table, and the base AnswerRows is built on.
@@ -1195,7 +1195,7 @@ b8 SAY: "So it's one seventy-two dot sixteen dot forty dot two thirty-two, slash
 - Phone: the zoom view's numbers are 19 units, 112 units apart (8 per tick at 14 units per address); never both the
   full and the zoom view at once.
 
-### 16 · quickref — Quick reference and look-alikes (`quick-ref`, new; RowTable, StepList, PairList)
+### 16 · quickref — Quick reference and look-alikes (`quick-ref`, new; RowTable, StepList, LookAlikes)
 Set from frame 1: the top lane (chip "Quick reference", DeckDots all ✓) and an empty table frame. No ProblemCard or
 ThreeNums in this scene: the whole area below the top lane (desktop y 80–512, phone y 80–640) holds one picture at a
 time. **Ranges table** (RowTable, np-1-5): desktop header y 104 ("Range" x 80, "What it is" x 520), nine rows from y 136,
@@ -1204,7 +1204,7 @@ time. **Ranges table** (RowTable, np-1-5): desktop header y 104 ("Range" x 80, "
 from y 96, 56 apart (range 19 mono on line 1, the meaning 19/700 on line 2), the documentation row as "192.0.2.0/24 ·
 198.51.100.0/24" / "203.0.113.0/24 · documentation", ending at y 620 (phone M12). **StepList** (shared request R7):
 desktop title (80, 120) 20/800, steps from y 170 at a 52 pitch (x 80, text at x 120); phone title (24, 110), steps from
-y 160 at a 92 pitch, two lines each (≤ 34 characters a line). **PairList** `layout: 'cards'` (shared request R6; this
+y 160 at a 92 pitch, two lines each (≤ 34 characters a line). **LookAlikes** `layout: 'cards'` (shared request R6; this
 draft's LookAlikes): seven pair cards, desktop 2 columns × 4 rows, cards 420 × 60, x 60 / 500, y 110–410 (pitch 76);
 phone one column, cards 492 × 96 at y 100 / 228 / 356 / 484, at most four at once (cards 1–4 in b4, replaced by 5–7 in
 b5, motion S33), each a title line (20/800; phone 19/800) and ONE sub line (19/700, ≤ 40 characters, the same text on
@@ -1235,7 +1235,7 @@ b3 SAY: "Second, the method for any subnet question, in five steps. One: write t
   between"; «hosts» it adds " · hosts = 2^h − 2".
 
 b4 SAY: "Third, the look-alikes that cost points. APIPA isn't RFC nineteen eighteen: one is a failure, the other is a choice. A loopback address isn't a router's loopback interface. One seventy-two dot thirty-two is public. And a class isn't a prefix."
-- SHOW: «Third» the StepList slides out and the PairList frame "Look-alikes" draws; «APIPA» card 1 "APIPA ≠
+- SHOW: «Third» the StepList slides out and the LookAlikes frame "Look-alikes" draws; «APIPA» card 1 "APIPA ≠
   RFC1918"; «failure» its sub "a DHCP failure vs a deliberate choice"; «loopback» card 2 "127.x ≠ a loopback
   interface"; «interface» its sub "itself vs a reachable router address"; «public» card 3 "172.32 and up:
   public" with the sub "private is 172.16 – 172.31 only"; «class» card 4 "class ≠ prefix" with the sub "the first octet
@@ -1523,7 +1523,7 @@ Every change the three parts share is specified ONCE in Part 1's "Component chan
   `markers[].moveTo`, `endTags`, `pieces`, `split`, `candidate`; BitCells `big8` with `x` / `y`; PowRow `n1: 16`), plus
   this part's v2 requests in scratchpad l17/shared-requests-p3.md: **R1** one meaning for `at.y` (the strip's bottom),
   **R2** `octetAt: 'end-lane'`, **R3** BitCells `label` anchoring, **R4** SplitBar `extra` on desktop, **R5** AddrGrid
-  `glyph` / `outside` / `grow` (replaces SlotBox), **R6** PairList `layout: 'cards'` (replaces LookAlikes), **R7** one
+  `glyph` / `outside` / `grow` (replaces SlotBox), **R6** LookAlikes `layout: 'cards'` (absorbs Part 2's LookAlikes; Part 1 kept the name LookAlikes), **R7** one
   shared StepList, **R8** the NumberLine / SplitBar / PlanBar wrapper names, **R9** CC3 for Part 3's homework, **R10**
   the recap chip texts.
 - **No Part-3-only component change remains.** v1.1's "class-plan `heights` in homework mode" is dropped (motion S6,
@@ -1541,7 +1541,7 @@ Every change the three parts share is specified ONCE in Part 1's "Component chan
 | TwoSides | np-1-7f.js | — | low |
 | NetStrip | np-1-7g.js | — | medium (windows that change, 32 boxes on a phone as four rows, brackets as outlines) |
 | DeckGrid | np-1-7g.js | — | low (phone 2 × 5 at 230 × 64 must end at y 614) |
-| Shared (np-1-7.js, Part 1's spec): BitCells, MaskLine, AddrTiles (was OctetBoxes), the BlockLine core with NumberLine / SplitBar / PlanBar (was FreeBar), PowRow `n1: 16`, MaskLadder `row` (was MaskNine), PowLadder, BitStrip (was PrefixRuler), AddrGrid (was SlotBox), PairList (was LookAlikes), StepList; np-1-5 RowTable for the ranges | np-1-7.js | — | shared; built and frozen before Part 3's scenes; this part's lint cases: the 128-way split on a phone (≥ 3 units per segment, no labels), the plan bar's zoom + candidate, AddrGrid's grow to 62 (both layouts), PairList cards on a phone (four at a time) |
+| Shared (np-1-7.js, Part 1's spec): BitCells, MaskLine, AddrTiles (was OctetBoxes), the BlockLine core with NumberLine / SplitBar / PlanBar (was FreeBar), PowRow `n1: 16`, MaskLadder `row` (was MaskNine), PowLadder, BitStrip (was PrefixRuler), AddrGrid (was SlotBox), LookAlikes (was LookAlikes), StepList; np-1-5 RowTable for the ranges | np-1-7.js | — | shared; built and frozen before Part 3's scenes; this part's lint cases: the 128-way split on a phone (≥ 3 units per segment, no labels), the plan bar's zoom + candidate, AddrGrid's grow to 62 (both layouts), LookAlikes cards on a phone (four at a time) |
 Scene builders: `workout-open` (open), `workout-kit` (toolkit), `workout-card` (p1–p10, one shell with a stage drawer per
 pattern), `quick-ref`, `workout-final`. Builder split: np-1-7e.js (open, toolkit, p1–p3), np-1-7f.js (p4–p7),
 np-1-7g.js (p8–p10, quickref, final).
@@ -1661,7 +1661,7 @@ np-1-7g.js (p8–p10, quickref, final).
     (desktop), two lines on the phone.
   - Phone **M11** (tags on the compact map cards): map tag `pAt: [270, 300]` and next's chapterPill `pAt: [270, 300]`,
     inside Part 3's open card.
-  - Phone **M12** (bottom rule): quickref phone rows from y 96 at 56 (documentation two lines, ends 620); PairList
+  - Phone **M12** (bottom rule): quickref phone rows from y 96 at 56 (documentation two lines, ends 620); LookAlikes
     phone subs one line ≤ 40 characters; DeckGrid (above); p9's phone shortcut table y 556–632; p10's countdown ring
     (270, 512) with its label at 602; toolkit b5's SplitBar phone strip 576–620 with labels inside.
   - Phone **M16** (subtitles; brief decision: the phone reviewer's tested rewrites): toolkit b6 (merged with teacher M4,
@@ -1692,7 +1692,7 @@ np-1-7g.js (p8–p10, quickref, final).
     homework uses CC3's practice panel under its three rows ("With a pencil": four items + "The exam has no calculator"
     note, typed on new cue words in homework b0–b1) and the pages desc fits two phone lines; the Part-3-only component
     change is gone (shared request R9).
-  - Motion **S9** (merges): SlotBox → shared AddrGrid (R5), LookAlikes → shared PairList `cards` (R6), StepList shared
+  - Motion **S9** (merges): SlotBox → shared AddrGrid (R5), LookAlikes → shared LookAlikes `cards` (R6), StepList shared
     with Part 2's method card (R7), AnswerRows built on RowTable.
   - Motion **S10** (BlockLine split): this part names NumberLine / SplitBar / PlanBar throughout (R8).
   - Motion **S31**: "YOUR TURN" pill without ✎ (✎ is defined by toolkit b8's "✎ try it" tag); p5's "halfway" pill

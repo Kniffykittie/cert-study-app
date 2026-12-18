@@ -190,7 +190,7 @@ export const CHECKS = {
       q: 'Put the steps for finding a host\'s subnet in order.',
       items: ['Convert the prefix to a dotted-decimal mask', 'Find the block size: 256 minus the interesting octet', 'Find the block that contains the address', 'Take the next block minus 1 as the broadcast'],
       why: 'Mask first, then block size, then the block holding the address (its network), then the broadcast just before the next block.',
-      page: 'subnetting',
+      page: 'network-broadcast',
     },
   ],
   vlsm: [
@@ -659,7 +659,7 @@ export const QUIZ = [
       C: '/27 is 255.255.255.224.',
       D: '/28 is 255.255.255.240.',
     },
-    page: 'binary',
+    page: 'masks-cidr-notation',
   },
   {
     q: 'Which statement about an address\'s class is correct?',

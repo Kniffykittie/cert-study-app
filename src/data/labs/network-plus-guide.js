@@ -3480,9 +3480,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-6',
           title: 'Room to grow',
-          story: 'Dana: "Six months from now they\'ll want an imaging room with about 10 devices. Does it fit?"',
-          content: 'List the addresses still free in 172.16.40.0/24 after the four planned subnets. Then choose a subnet for a 10-host imaging room: pick the smallest prefix that fits and a valid starting address in the free space.',
-          verify: 'Free space is 172.16.40.228 to .255. Ten hosts need a /28 (14 usable). A /28 must start on a multiple of 16, and the only one that fits in the free space is 172.16.40.240/28 (usable .241–.254, broadcast .255). That leaves .228/30 and .232/29 spare.',
+          story: 'Dana: "Six months from now they\'ll want an imaging room with 12 devices. Does it fit?"',
+          content: 'List the addresses still free in 172.16.40.0/24 after the four planned subnets. Then choose a subnet for a 12-device imaging room (count the router too): pick the smallest prefix that fits and a valid starting address in the free space.',
+          verify: 'Free space is 172.16.40.228 to .255. Twelve devices plus the router need a /28 (14 usable). A /28 must start on a multiple of 16, and the only one that fits in the free space is 172.16.40.240/28 (usable .241–.254, broadcast .255). That leaves .228/30 and .232/29 spare.',
           checkpoint: {
             question: 'Which subnet should the imaging room get?',
             options: ['172.16.40.224/28', '172.16.40.240/28', '172.16.40.228/28', '172.16.40.232/28'],
@@ -3507,7 +3507,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       difficulty: 'intermediate',
       duration: '45 min',
       domains: ['CIDR', 'Route Summarization', 'Static Routing'],
-      description: 'North clinic grows from one LAN to four. Instead of adding a route for each, replace HQ\'s route with one /22 summary that covers all four, see what a too-short /23 summary misses, and apply the same fix on South.',
+      description: 'North clinic grows from one LAN to four. Instead of adding a route for each, replace HQ\'s route with one /22 summary that covers all four, see what a too-long /23 summary misses, and apply the same fix on South.',
       briefing: `North clinic is expanding: a grooming wing, a pharmacy, and a boarding area, each with its own network. "Every time North adds a network, we add a route at HQ and another at South," Dana says. "With fifty sites that would be thousands of routes. Chapter 1.7 showed the fix: number the networks so they sit in one block, then route to the block."\n\nYou'll reopen the three-clinic file from chapter 1.6. Loopback interfaces on North stand in for its new networks.`,
       objectives: [
         'Add three networks on North and see HQ can\'t reach them',
