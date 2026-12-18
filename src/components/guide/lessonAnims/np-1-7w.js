@@ -157,7 +157,12 @@ export function Countdown({ P, o = 1, drain = 0, digit = null, pop = 1, low = fa
       <circle cx={cx} cy={cy} r={r} fill="none" stroke={PRI} strokeWidth="8" opacity="0.2" />
       {left > 0.001 && <circle cx={cx} cy={cy} r={r} fill="none" stroke={PRI} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${C * left} ${C}`} transform={`rotate(-90 ${cx} ${cy})`} />}
       {digit != null && <g transform={`translate(${cx} ${cy}) scale(${sc}) translate(${-cx} ${-cy})`}><Txt x={cx} y={cy + 19} s={52} w={900}>{digit}</Txt></g>}
-      <Txt x={cx} y={ly} s={P ? 19 : 20} w={700}>⏸ pause now to try it</Txt>
+      {/* the ⏸ glyph is missing from some fonts (it drew as a box), so the pause sign is two bars */}
+      <g transform={`translate(${cx - (P ? 99 : 103)} ${ly - (P ? 14 : 15)})`} aria-hidden="true">
+        <rect x="0" y="0" width="5" height={P ? 15 : 16} rx="1.5" fill="var(--text-primary)" />
+        <rect x="9" y="0" width="5" height={P ? 15 : 16} rx="1.5" fill="var(--text-primary)" />
+      </g>
+      <Txt x={cx + 9} y={ly} s={P ? 19 : 20} w={700}>pause now to try it</Txt>
     </g>
   )
 }

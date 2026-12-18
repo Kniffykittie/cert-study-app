@@ -271,12 +271,12 @@ const LESSON_1_7C = {
       title: 'Pattern 1: size for N hosts',
       short: 'Pattern 1',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 1, title: 'Pattern 1 · size for N hosts', short: 'Pattern 1' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 1, title: 'Pattern 1 · size for N hosts', short: 'Pattern 1', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
           say: 'Card one: how big a subnet do you need for a number of hosts? On the exam the number is often a big one. Five hundred hosts: which prefix?',
-          cues: { one0: 'one', hosts0: 'hosts', big0: 'big', five0: 'five' },
+          cues: { one0: 'one', hosts0: 'hosts', big0: 'big#2', five0: 'five' },
         },
         // b1
         {
@@ -332,7 +332,7 @@ const LESSON_1_7C = {
       title: 'Pattern 2: the block in the third octet',
       short: 'Pattern 2',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 2, title: 'Pattern 2 · block in the 3rd octet', short: 'Pattern 2' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 2, title: 'Pattern 2 · block in the 3rd octet', short: 'Pattern 2', twin: { cue: 'turn11' }, countdown: [{ cue: 'cd12', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -417,7 +417,7 @@ const LESSON_1_7C = {
       title: 'Pattern 3: the second octet, or no block',
       short: 'Pattern 3',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 3, title: 'Pattern 3 · 2nd octet, or none', short: 'Pattern 3' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 3, title: 'Pattern 3 · 2nd octet, or none', short: 'Pattern 3', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -427,7 +427,7 @@ const LESSON_1_7C = {
         // b1
         {
           say: 'Twelve is eight plus four. So the mask is two fifty-five, then four ones, two forty, then zero and zero. The interesting octet is now the second one. The block: two fifty-six minus two forty, sixteen.',
-          cues: { twelve1: 'twelve', four1: 'four', forty1: 'forty', zero1: 'zero', second1: 'second', sixteen1: 'sixteen' },
+          cues: { twelve1: 'twelve', ff1: 'fiftyfive', four1: 'four#2', forty1: 'forty', zero1: 'zero', second1: 'second', sixteen1: 'sixteen' },
         },
         // b2
         {
@@ -482,7 +482,7 @@ const LESSON_1_7C = {
       title: 'Pattern 4: a dotted mask',
       short: 'Pattern 4',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 4, title: 'Pattern 4 · a dotted mask', short: 'Pattern 4' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 4, title: 'Pattern 4 · a dotted mask', short: 'Pattern 4', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { block: [{ cue: 'block2', value: '= 8' }, { cue: 'sixtyfour7', value: '= 64' }] } },
       beats: [
         // b0
         {
@@ -537,7 +537,7 @@ const LESSON_1_7C = {
       title: 'Pattern 5: is it usable?',
       short: 'Pattern 5',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 5, title: 'Pattern 5 · is it usable?', short: 'Pattern 5' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 5, title: 'Pattern 5 · is it usable?', short: 'Pattern 5', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], b: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], block: [{ cue: 'four1', value: '= 4' }, { cue: 'thirtytwo7', value: '= 32' }] }, pill: { text: 'halfway', cue: 'halfway8' } },
       beats: [
         // b0
         {
@@ -592,7 +592,7 @@ const LESSON_1_7C = {
       title: 'Pattern 6: counting subnets',
       short: 'Pattern 6',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'h2', state: 'lit' }, { cue: 'twelve2', value: '= 12' }, { cue: 'one4', value: '= 9' }, { cue: 'count5', state: 'empty' }, { cue: 'thirteen9', value: '= 13' }], b: [{ cue: 'b1', state: 'lit' }, { cue: 'four1', value: '= 4' }, { cue: 'seven4', value: '= 7' }, { cue: 'four5', value: '= 4' }, { cue: 'b9', state: 'lit' }, { cue: 'three9', value: '= 3' }], block: [{ cue: 'block3', value: '= 16' }, { cue: 'count5', state: 'empty' }, { cue: 'block10', value: '= 32' }] } },
       beats: [
         // b0
         {
@@ -654,7 +654,7 @@ const LESSON_1_7C = {
       title: 'Pattern 7: subnets and hosts together',
       short: 'Pattern 7',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'five2', value: '= 5' }, { cue: 'six4', value: '= 6' }, { cue: 'twentyseven9', value: '= 5 → /27' }], b: [{ cue: 'three1', value: '= 3' }, { cue: 'four8', value: '= 4' }] } },
       beats: [
         // b0
         {
@@ -715,7 +715,7 @@ const LESSON_1_7C = {
       title: 'Pattern 8: start from the class',
       short: 'Pattern 8',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 8, title: 'Pattern 8 · start from the class', short: 'Pattern 8' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 8, title: 'Pattern 8 · start from the class', short: 'Pattern 8', twin: { cue: 'turn3' }, countdown: [{ cue: 'cd4', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -760,7 +760,7 @@ const LESSON_1_7C = {
       title: 'Pattern 9: summarizing',
       short: 'Pattern 9',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 9, title: 'Pattern 9 · summarizing', short: 'Pattern 9' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 9, title: 'Pattern 9 · summarizing', short: 'Pattern 9', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -820,7 +820,7 @@ const LESSON_1_7C = {
       title: 'Pattern 10: the leftover space',
       short: 'Pattern 10',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 10, title: 'Pattern 10 · the leftover space', short: 'Pattern 10' },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 10, title: 'Pattern 10 · the leftover space', short: 'Pattern 10', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'], low: true }] },
       beats: [
         // b0
         {
