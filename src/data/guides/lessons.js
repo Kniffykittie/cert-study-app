@@ -16,6 +16,9 @@ import LESSON_NP_1_5 from './network-plus/lessons/ch-1-5-lesson'
 import AUDIO_NP_1_5 from './network-plus/lessons/ch-1-5-audio'
 import LESSON_NP_1_6 from './network-plus/lessons/ch-1-6-lesson'
 import AUDIO_NP_1_6 from './network-plus/lessons/ch-1-6-audio'
+import LESSON_NP_1_7 from './network-plus/lessons/ch-1-7-lesson'
+import LESSON_NP_1_7B from './network-plus/lessons/ch-1-7b-lesson'
+import LESSON_NP_1_7C from './network-plus/lessons/ch-1-7c-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -51,6 +54,9 @@ const LESSONS = {
     '1.5': { ...LESSON_NP_1_5, audio: AUDIO_NP_1_5 },
     // one lesson, no PATHS entry (the default path is right: plan "Component changes" 5)
     '1.6': { ...LESSON_NP_1_6, audio: AUDIO_NP_1_6 },
+    // three parts, still being built (not recorded yet: the audio modules ch-1-7-audio.js … ch-1-7c-audio.js are added
+    // after recording, as `audio:` on each part; remove `draft` when each video ships)
+    '1.7': [{ ...LESSON_NP_1_7, draft: true }, { ...LESSON_NP_1_7B, draft: true }, { ...LESSON_NP_1_7C, draft: true }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
@@ -80,7 +86,10 @@ export function getLesson(cert, chapterId, part = 1) {
 }
 
 // LEARNING PATHS (Phase 213): the order a chapter's pieces are best done in, shown on the chapter's first page. Steps:
-// { kind: 'video', part } · { kind: 'pages', from, to } · { kind: 'labs', ids: [labId…] } · { kind: 'quiz' }.
+// { kind: 'video', part } · { kind: 'pages', from, to, also? } · { kind: 'labs', ids: [labId…] } · { kind: 'quiz' }.
+// `also: [n, …]` (chapter 1.7, CC1) adds pages outside the from–to range to the same step, so one "read" step stays one
+// row: { from: 5, to: 10, also: [12] } reads "Read pages 5–10 + 12" (pagesStepLabel) and is done once every listed page
+// has been reached (pagesStepLast = the highest of them). Without `also` nothing changes.
 // Split each multi-part chapter so every video part is followed by the pages and labs it prepares you for. A chapter
 // with no entry here gets the default: every video part, then all pages, then all labs, then the quiz.
 const PATHS = {
@@ -103,7 +112,42 @@ const PATHS = {
       { kind: 'labs', ids: ['ch1-4-doors-only-where-needed', 'ch1-4-keeping-watch'] },
       { kind: 'quiz' },
     ],
+    // the same block is in all three 1.7 plans (Part 1's "Shared sections → The learning path"): page 11 = patterns,
+    // 12 = scenarios, 13 = compare
+    '1.7': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 4 },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 5, to: 10, also: [12] },
+      { kind: 'labs', ids: ['ch1-7-what-kind-of-address', 'ch1-7-carve-the-block', 'ch1-7-one-route-for-four'] },
+      { kind: 'video', part: 3 },
+      { kind: 'pages', from: 11, to: 11, also: [13] },
+      { kind: 'quiz' },
+    ],
   },
+}
+
+// A pages step's label: "Read page 3", "Read pages 1–4", and with `also` "Read pages 5–10 + 12" / "Read pages 11 + 13".
+export function pagesStepLabel(st) {
+  const also = st.also || []
+  if (!also.length) return st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`
+  return `Read pages ${st.from === st.to ? st.from : `${st.from}–${st.to}`} + ${also.join(' + ')}`
+}
+
+// The last page a pages step needs reached before it counts as done (its `to`, or the highest `also` page).
+export function pagesStepLast(st) {
+  return Math.max(st.to, ...(st.also || []))
+}
+
+// A lab's short name (CC6): its title up to the first ":" or up to and including the first "?", whichever comes first;
+// `rest` = the remainder (the row's description). "What Kind of Address Is That? APIPA, Loopback, and DHCP" →
+// { name: 'What Kind of Address Is That?', rest: 'APIPA, Loopback, and DHCP' }; "Day One: …" → { name: 'Day One', … }.
+export function labShortName(title) {
+  const s = String(title)
+  const c = s.indexOf(':'), q = s.indexOf('?')
+  if (q >= 0 && (c < 0 || q < c)) return { name: s.slice(0, q + 1).trim(), rest: s.slice(q + 1).trim() }
+  const [name, ...rest] = s.split(':')
+  return { name: name.trim(), rest: rest.join(':').trim() }
 }
 
 export function getLearningPath(cert, chapterId, { parts = 0, pages = 0, labs = [] } = {}) {
@@ -128,8 +172,13 @@ export function classPlan(cert, chapter, labs = [], part = 1) {
   const rows = []
   for (const st of steps) {
     if (st.kind === 'video') rows.push({ kind: 'video', part: st.part, label: parts.length > 1 ? `Class: video part ${st.part}` : 'Class: this video', sub: parts.length > 1 ? parts[st.part - 1]?.partTitle || '' : '' })
-    else if (st.kind === 'pages') rows.push({ kind: 'pages', from: st.from, to: st.to, label: st.from === st.to ? `Read page ${st.from}` : `Read pages ${st.from}–${st.to}`, sub: 'in the chapter', desc: [chapter.sections[st.from - 1]?.heading, st.to > st.from ? chapter.sections[st.to - 1]?.heading : null].filter(Boolean).join(' → ') })
-    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) { const [name, ...rest] = String(l.title).split(':'); rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${name.trim()}`, sub: l.duration ? `in Packet Tracer · ~${l.duration}` : 'in Packet Tracer', desc: rest.join(':').trim(), file: l.file === undefined ? undefined : l.file, time: l.duration || null, opens: l.file === undefined ? undefined : `Packet Tracer${l.duration ? ` · ~${l.duration}` : ''} · ${l.file ? `opens ${l.file}` : 'new empty file'}` }) } }
+    else if (st.kind === 'pages') {
+      // CC1: the extra pages' headings follow the range's ("A → B + C")
+      const also = (st.also || []).map(n => chapter.sections[n - 1]?.heading).filter(Boolean)
+      const desc = [chapter.sections[st.from - 1]?.heading, st.to > st.from ? chapter.sections[st.to - 1]?.heading : null].filter(Boolean).join(' → ') + also.map(h => ` + ${h}`).join('')
+      rows.push({ kind: 'pages', from: st.from, to: st.to, ...(st.also?.length ? { also: st.also } : {}), label: pagesStepLabel(st), sub: 'in the chapter', desc })
+    }
+    else if (st.kind === 'labs') for (const id of st.ids) { const l = labs.find(x => x.id === id); if (l) { const { name, rest } = labShortName(l.title); rows.push({ kind: 'lab', id, href: l.href, label: `Lab ${l.number}: ${name}`, sub: l.duration ? `in Packet Tracer · ~${l.duration}` : 'in Packet Tracer', desc: rest, file: l.file === undefined ? undefined : l.file, time: l.duration || null, opens: l.file === undefined ? undefined : `Packet Tracer${l.duration ? ` · ~${l.duration}` : ''} · ${l.file ? `opens ${l.file}` : 'new empty file'}` }) } }
     else if (st.kind === 'quiz') rows.push({ kind: 'quiz', label: 'Chapter quiz', sub: '80% finishes the chapter', desc: 'Covers every page of the chapter' })
   }
   const current = rows.findIndex(r => r.kind === 'video' && r.part === part)

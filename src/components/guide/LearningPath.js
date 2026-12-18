@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { chapterSlug } from '@/data/guides'
-import { getLearningPath, getLessonParts } from '@/data/guides/lessons'
+import { getLearningPath, getLessonParts, pagesStepLabel, pagesStepLast, labShortName } from '@/data/guides/lessons'
 import { labStatus } from '@/lib/useLabProgress'
 
 const EVENTS = ['lessonprogresschange', 'guidepagechange', 'storage']
@@ -43,16 +43,18 @@ export default function LearningPath({ cert, chapter, progress, labs, labProgres
       return { state, href: `${base}/lesson${st.part > 1 ? `?part=${st.part}` : ''}`, title: parts.length > 1 ? `Watch Part ${st.part}: ${l.partTitle || l.title}` : `Watch the lesson: ${l.title}`, sub: `Video · about ${l.minutes} min` }
     }
     if (st.kind === 'pages') {
-      const state = maxPage >= st.to || progress?.completed_at ? 'done' : maxPage > st.from || (st.from > 1 && maxPage === st.from) ? 'started' : 'todo'
+      const last = pagesStepLast(st)
+      const state = maxPage >= last || progress?.completed_at ? 'done' : maxPage > st.from || (st.from > 1 && maxPage === st.from) ? 'started' : 'todo'
       const resume = maxPage >= st.from && maxPage < st.to ? maxPage : st.from
-      return { state, href: `${base}?p=${resume}`, title: `Read pages ${st.from}–${st.to}`, sub: `${sectionTitle(st.from)} → ${sectionTitle(st.to)} · each page ends with a quick check` }
+      const span = st.from === st.to ? sectionTitle(st.from) : `${sectionTitle(st.from)} → ${sectionTitle(st.to)}`
+      return { state, href: `${base}?p=${resume}`, title: pagesStepLabel(st), sub: `${span}${(st.also || []).map(n => ` + ${sectionTitle(n)}`).join('')} · each page ends with a quick check` }
     }
     if (st.kind === 'labs') {
       const ls = st.ids.map(id => labById[id]).filter(Boolean)
       const states = ls.map(l => labStatus(labProgress || {}, l.setId, l).state)
       const state = ls.length && states.every(s => s === 'done') ? 'done' : states.some(s => s !== 'todo') ? 'started' : 'todo'
       const first = ls.find((l, i) => states[i] !== 'done') || ls[0]
-      return { state, href: first ? `/study-hub/labs/${first.setId}/${first.id}` : base, title: `Practise in Packet Tracer: ${ls.map(l => `Lab ${l.number}`).join(' and ')}`, sub: ls.map(l => String(l.title).split(':')[0]).join(' · ') }
+      return { state, href: first ? `/study-hub/labs/${first.setId}/${first.id}` : base, title: `Practise in Packet Tracer: ${ls.map(l => `Lab ${l.number}`).join(' and ')}`, sub: ls.map(l => labShortName(l.title).name).join(' · ') }
     }
     const state = progress?.completed_at ? 'done' : progress?.best_score != null ? 'started' : 'todo'
     return { state, href: `${base}?p=${chapter.sections.length + 1}`, title: 'Take the chapter quiz', sub: '80% or better completes the chapter. You can retake it.' }

@@ -43,6 +43,10 @@ SPOKEN = [
     (r'\bA, B, C, and D\b', 'eh, B, C, and D'), (r'\bThe A to B\b', 'The eh to B'), (r'\bBuilding A\b', 'Building eh'),
     (r'\bFas 0/(\d)\b', r'fast ethernet zero slash \1'), (r'\bGig and Fas\b', 'gig and fass'),
     (r'\bIANA\b', 'eye-anna'), (r'\bIMAP\b', 'eye-map'), (r'\bSIP\b', 'sip'), (r'\bGRE\b', 'G R E'), (r'\bIKE\b', 'ike'), (r'\bAH\b', 'eh aitch'), (r'\bESP\b', 'E S P'), (r'\bIGMP\b', 'I G M P'), (r'\bVoIP\b', 'voyp'),
+    # 1.7 (checked in context): "class A" / "Host A" read the article "uh", ANDs lost its s, RFC1918 read "nineteen
+    # hundred eighteen", OSPF came out as one garbled word
+    (r'\b([Cc]lass|Host) A\b', r'\1 eh'), (r'\bA is huge\b', 'eh is huge'), (r'\bA was slash\b', 'eh was slash'),
+    (r'\bANDs\b', 'ands'), (r'\bANDed\b', 'anded'), (r'\bRFC1918\b', 'R F C nineteen eighteen'), (r'\bOSPF\b', 'O S P F'),
     (r'(?<=\b[A-Z] )A(?= [A-Z]\b)', 'eh'),
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
