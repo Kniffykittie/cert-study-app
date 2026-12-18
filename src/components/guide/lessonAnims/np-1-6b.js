@@ -304,18 +304,21 @@ function P2pLinks({ A, P, scene }) {
   const lead2 = P
     ? `M ${st.x0 + st.w * 2.6} ${st.y} Q 420 200 ${ISPp[0] + 20} ${ISPp[1] + 6}`
     : `M ${st.x0 + st.w * 2.85} ${st.y} L ${ISPp[0] - 22} ${ISPp[1] + 4}`
-  const names = each > 0.5 ? (outK > 0.5 ? { R1: 'R1 .0', ISP: 'ISP .1' } : { R1: s30.ends[0][0], ISP: s30.ends[1][0] }) : {}
+  // the clinic really uses the /30: the devices keep "R1 .1" / "ISP .2" through b4–b5; the /31 is a what-if on the strip
+  // only (its leaders step away on «just» and the tag reads "if it were a /31")
+  const names = b === 4 ? (each > 0.5 ? { R1: s30.ends[0][0], ISP: s30.ends[1][0] } : {}) : b === 5 ? { R1: s30.ends[0][0], ISP: s30.ends[1][0] } : {}
+  const leadO = each * (1 - outK)
   const tagXY = P ? [st.x0, st.y - 16] : [st.x0, st.y - 14]
-  const checkY = P ? st.wordY + 36 : st.y - 16
+  const checkY = st.wordY + (P ? 36 : 30)
   const mathK = pp(v.mathTag[1], 0.3)
-  const mathXY = P ? [270, st.wordY + 84] : [236, 252]
+  const mathXY = P ? [270, st.wordY + 84] : [236, 282]
 
   // ---------- the three-pair strip (b2–b3) ----------
   // round 1: the three sketches 1.3× larger and centred in the frame (positions and shape scales only; text never scales)
   const L0 = shapeLayouts(P).pairs
   const PAIRS = P
     ? { l1: [140, 150], l2: [400, 150], r1: [140, 340], r2: [400, 340], w1: [140, 540], w2: [400, 540], sS: 1.3, rS: 0.85, bS: 1.56, tags: { leased: [270, 214, 'middle'], router: [270, 400, 'middle'], wireless: [270, 610, 'middle'] } }
-    : { l1: [170, 190], l2: [170, 380], r1: [480, 190], r2: [480, 380], w1: [684, 300], w2: [868, 300], sS: 1.3, rS: 0.98, bS: 1.82, tags: { leased: [170, 452, 'middle'], router: [480, 452, 'middle'], wireless: [776, 382, 'middle'] } }
+    : { l1: [170, 160], l2: [170, 350], r1: [480, 160], r2: [480, 350], w1: [684, 270], w2: [868, 270], sS: 1.3, rS: 0.98, bS: 1.82, tags: { leased: [170, 422, 'middle'], router: [480, 422, 'middle'], wireless: [776, 352, 'middle'] } }
   const L = {
     ...L0,
     nodes: L0.nodes.map(nd => ({ ...nd, at: PAIRS[nd.id], s: nd.kind === 'site' ? PAIRS.sS : nd.kind === 'router' ? PAIRS.rS : PAIRS.bS })),
@@ -341,7 +344,7 @@ function P2pLinks({ A, P, scene }) {
   const [l1, l2, w1, w2] = [at('l1'), at('l2'), at('w1'), at('w2')]
   // b2 extras: the monthly bill, the road, the antennas, the beam
   const billO = (b === 2 ? A.p(v.pairs[0].bill[1], 0.4) : 1) * (b === 3 ? 1 - A.p('share', 0.4) : b > 3 ? 0 : 1)
-  const billXY = P ? [270, 150] : [170, 285]
+  const billXY = P ? [270, 150] : [170, 255]
   const bs = PAIRS.bS
   const roofY = y => y - (P ? 34 : 40) * bs / 2
   const turn = b === 2 ? A.p('directional', 0.8, 0, easeInOut) : 1
@@ -350,7 +353,7 @@ function P2pLinks({ A, P, scene }) {
   const beamP = b === 2 ? A.p('antennas', 0.7) : 1
   const roadX = (w1[0] + w2[0]) / 2
   const roadO = (b === 2 ? A.p('buildings', 0.4, 0.2) : 1) * dimOthers
-  const roadY = P ? [506, 574] : [256, 344]
+  const roadY = P ? [506, 574] : [226, 314]
   // b3: the packet, one way out, the ✓, the troubleshoot chip, the magnifiers
   const bounceT = b === 3 ? since(A, 'share') : -1
   const landK = b === 3 ? A.p('other', 0.5) : 0
@@ -383,14 +386,14 @@ function P2pLinks({ A, P, scene }) {
       {stripO > 0.001 && (
         <g opacity={stripO}>
           {/* the leader lines: one usable address per end */}
-          {each > 0.001 && [lead1, lead2].map((d, i) => (
-            <path key={i} d={d} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round" pathLength="1" strokeDasharray={`${A.p('each', 0.5, i * 0.2)} 1`} opacity={each} />
+          {leadO > 0.001 && [lead1, lead2].map((d, i) => (
+            <path key={i} d={d} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round" pathLength="1" strokeDasharray={`${A.p('each', 0.5, i * 0.2)} 1`} opacity={leadO} />
           ))}
           <AddrBoxes y={st.y} h={st.h} w={st.w} boxes={boxes} s={st.ts} />
           {words.map((wd, i) => <Lt key={i} x={wordX(i)} y={st.wordY} s={fs} w={800} o={wordO(i)} fill={i === 1 || i === 2 ? 'var(--text-primary)' : 'var(--text-secondary)'}>{wd}</Lt>)}
           {/* the strip's tag: /30 → /31 */}
           <Lt x={tagXY[0]} y={tagXY[1]} s={22} w={800} anchor="start" o={textK * (1 - pp('31', 0.4))}>{s30.tag}</Lt>
-          <Lt x={tagXY[0]} y={tagXY[1]} s={22} w={800} anchor="start" o={pp('31', 0.4)}>{s31.tag}</Lt>
+          <Lt x={tagXY[0]} y={tagXY[1]} s={22} w={800} anchor="start" o={pp('31', 0.4)}>{s31.whatIf || `if it were a ${s31.tag}`}</Lt>
           {/* /31: both usable */}
           {bothK > 0.001 && [1, 2].map(j => <Check key={j} x={wordX(j)} y={checkY} s={0.65 * mix(0.7, 1, bothK)} o={bothK} />)}
           <Lt x={mathXY[0]} y={mathXY[1]} s={fs} w={800} o={mathK}>{typ(v.mathTag[0], b === 4 ? A.p(v.mathTag[1], 0.3) : 1)}</Lt>
@@ -784,8 +787,8 @@ function TriClinics({ A, P, scene }) {
   }
 
   // ---------- the traceroute card ----------
-  // phone: the card starts at y 426 so the counter pill above it (y 366–406) keeps clear of it (round 1)
-  const card = P ? { x: 24, y: 426, w: 492, s: 19, pitch: 40 } : { x: 560, y: 110, w: 360, s: 20, pitch: 50 }
+  // phone: the card starts at y 440 so the counter pill above it (y 366–406) keeps clear of it (round 1)
+  const card = P ? { x: 24, y: 440, w: 492, s: 19, pitch: 40 } : { x: 560, y: 110, w: 360, s: 20, pitch: 50 }
   const tr = v.trace
   const firstO = b === 1 ? A.p(tr.first[0][1], 0.3) : b === 2 ? 1 - A.p('reach', 0.3) : 0
   const pingO = b === 2 ? A.p('reach', 0.3, 0.2) : b === 3 ? 1 - A.p('full', 0.4) : 0
@@ -962,7 +965,8 @@ function HybridNames({ A, P, scene }) {
   // phone: the modem link's tag goes UNDER the link (above it, it stacked into the wanL tag as one block of text)
   pushLines('wanM', nm('wanM').text, 'modem', 2)
   if (P) tags.slice(-2).forEach((tg, i) => Object.assign(tg, { x: 178, y: 264 + i * 22, anchor: 'middle' }))
-  pushLines('isp', nm('isp').text, 'hub', 2)
+  // phone: "hub and spoke" sits right of the Cloud's column, under the ISP outline (in its slot the VPN tube ran through it)
+  pushLines('isp', nm('isp').text, 'hub', 2, P ? { x: 428, y: 180, anchor: 'middle' } : {})
   ;(Array.isArray(nm('tun').text) ? nm('tun').text : [nm('tun').text]).forEach((tx, i) => tags.push({ slot: 'tun', line: i, text: tx, o: shown('tunnel', 2) * shapeOut * tagBlink * focus('tunnel'), p: typed('tunnel', 2, 0.5, i * 0.25), ...(P ? shiftSlot(P, 'tun', i, -12) : {}) }))
   // b3: the SPOF tags (amber)
   const spofsPulse = b === 3 ? pulse(A, v.spofsPulse, 1.0) : 0

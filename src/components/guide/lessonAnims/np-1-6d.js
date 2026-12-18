@@ -233,7 +233,10 @@ function FabricGrow({ A, P, scene }) {
   cnt.push({ text: '? cables', o: b <= 1 ? io(A, 'cables', 'every', 0.3) : 0, at: cS })
   if (b === 1) cnt.push({ text: `${n} cables`, o: io(A, 'every', 'eight', 0.2, 0, 0) * (n > 0 ? 1 : 0), at: cS })
   cnt.push({ text: '4 × 2 = 8', o: (b === 1 || b === 2) ? io(A, 'eight', 'fifth', 0.3) : 0, at: cS, hi: pulse(A, 'eight', 1.2) })
-  cnt.push({ text: '6 × 3 = 18', o: b === 3 ? A.p('eighteen', 0.3) : b === 4 ? 1 - A.p('answer', 0.4) : 0, at: P ? cS : G36.counter, hi: pulse(A, 'eighteen', 1.4, 0.2) })
+  // b3: the equation builds on its words: "6 ×" («six», after the mesh formula has gone), "6 × 3" («three»), "= 18" («eighteen»)
+  const eqText = b === 3 ? (A.on('eighteen') ? '6 × 3 = 18' : A.on('three') ? '6 × 3' : '6 ×') : '6 × 3 = 18'
+  const eqAt = P ? cS : [660, 412, 'middle']
+  cnt.push({ text: eqText, o: b === 3 ? A.p('six', 0.3) : b === 4 ? 1 - A.p('answer', 0.4) : 0, at: eqAt, big: true, hi: pulse(A, 'eighteen', 1.4, 0.1) + 0.5 * pulse(A, 'six2', 0.9) })
   cnt.push({ text: '4 × 2 = 8', o: b === 4 ? A.p('answer', 0.4, 0.4) : b === 5 ? 1 - A.p('nineteen', 0.4) : 0, at: cS })
   let ruleO = 0
   if (b === 1) ruleO = A.p('rule', 0.3)
@@ -248,8 +251,8 @@ function FabricGrow({ A, P, scene }) {
   const ruleText = v.rule?.[0] || 'cables = leaves × spines'
   const ruleP = b === 1 ? tp(A, 'rule', ruleText) : 1
   const tags = [
-    { text: v.growTags?.[0]?.[0] || '+2', o: b === 2 ? io(A, 'plus2', 'plus5', 0.3) : 0 },
-    { text: v.growTags?.[1]?.[0] || '+5', o: b === 2 ? A.p('plus5', 0.3, 0.2) : b === 3 ? 1 - A.p('exam', 0.3) : 0 },
+    { text: v.growTags?.[0]?.[0] || '+2', o: b === 2 ? io(A, 'plus2', 'add', 0.3) : 0 },
+    { text: v.growTags?.[1]?.[0] || '+1 spine = +5 cables', o: b === 2 ? A.p('plus5', 0.3, 0.2) : b === 3 ? 1 - A.p('exam', 0.3) : 0 },
   ]
   const ghostText = v.ghostFormula?.[0] || 'n × (n − 1) ÷ 2'
   // the mesh formula appears on «trap», is struck out on «formula», fades on «multiplication»
@@ -287,27 +290,30 @@ function FabricGrow({ A, P, scene }) {
       {filmO > 0.001 && <Lt x={fl[0]} y={fl[1]} s={19} w={800} o={filmO}>X-rays</Lt>}
       {cnt.map((c, i) => {
         if (c.o <= 0.001) return null
-        const an = c.at[2] || 'end', W = tw(c.text, cs, 0.6)
+        const csz = c.big ? 30 : cs
+        const an = c.at[2] || 'end', W = tw(c.text, csz, 0.6)
         const x0 = an === 'middle' ? c.at[0] - W / 2 : c.at[0] - W
         return (
           <g key={`c${i}`} opacity={c.o}>
-            {(c.hi || 0) > 0.001 && <rect x={x0 - 10} y={c.at[1] - cs - 4} width={W + 20} height={cs + 14} rx="10" fill={WARN} opacity={0.3 * c.hi} />}
-            <Lt x={c.at[0]} y={c.at[1]} s={cs} w={800} anchor={an}>{c.text}</Lt>
+            {(c.hi || 0) > 0.001 && <rect x={x0 - 10} y={c.at[1] - csz - 4} width={W + 20} height={csz + 14} rx="10" fill={WARN} opacity={0.3 * c.hi} />}
+            <Lt x={c.at[0]} y={c.at[1]} s={csz} w={800} anchor={an}>{c.text}</Lt>
           </g>
         )
       })}
       {ruleO > 0.001 && <Lt x={rS[0]} y={rS[1]} s={rs} w={800} anchor={rS[2] || 'end'} o={ruleO}>{typ(ruleText, ruleP)}</Lt>}
       {tags.map((g, i) => g.o > 0.001 && <Lt key={`g${i}`} x={gS[0]} y={gS[1]} s={cs} w={800} anchor={gS[2] || 'end'} o={g.o}>{g.text}</Lt>)}
       {ghostO > 0.001 && (() => {
-        const W = tw(ghostText, cs, 0.56)
-        const an = gS[2] || 'end'
-        const x0 = an === 'middle' ? gS[0] - W / 2 : gS[0] - W
-        const sy = gS[1] - cs * 0.34
+        const gq = P ? gS : [660, 412, 'middle']
+        const gs = 30
+        const W = tw(ghostText, gs, 0.56)
+        const an = gq[2] || 'end'
+        const x0 = an === 'middle' ? gq[0] - W / 2 : gq[0] - W
+        const sy = gq[1] - gs * 0.34
         return (
           <g opacity={ghostO} data-obj="mesh formula">
-            <Lt x={gS[0]} y={gS[1]} s={cs} w={700} anchor={an} fill="var(--text-secondary)">{ghostText}</Lt>
-            {strikeP > 0.001 && <line x1={x0 - 6} y1={sy} x2={x0 - 6 + (W + 12) * strikeP} y2={sy} stroke="var(--text-primary)" strokeWidth={P ? 3.4 : 3} strokeLinecap="round" />}
-            <XBadge x={x0 - (P ? 30 : 26)} y={gS[1] - cs * 0.36} s={P ? 0.75 : 0.62} tone="neutral" o={strikeP} />
+            <Lt x={gq[0]} y={gq[1]} s={gs} w={700} anchor={an} fill="var(--text-secondary)">{ghostText}</Lt>
+            {strikeP > 0.001 && <line x1={x0 - 6} y1={sy} x2={x0 - 6 + (W + 12) * strikeP} y2={sy} stroke="var(--text-primary)" strokeWidth="3.4" strokeLinecap="round" />}
+            <XBadge x={x0 - 30} y={gq[1] - gs * 0.36} s={0.75} tone="neutral" o={strikeP} />
           </g>
         )
       })()}
@@ -696,7 +702,7 @@ function msGeo(P) {
   return P ? {
     lock: [180, 250], eye: [222, 176], inspected: [200, 183],
     attackerFrom: [[246, 86], [246, 270], [300, 290]], attacker: [300, 290], attackerTag: [318, 278, 'start'],
-    compromised: [250, 306, 'end'], ewTag: [100, 482, 'middle'], msTag: [270, 48, 'middle'],
+    compromised: [250, 306, 'end'], ewTag: [100, 482, 'middle'], msTag: [504, 256, 'end'],
     dbCheck: [355, 392], dbPortTag: [502, 470, 'end'], logged: [38, 470, 'start'],
     tryFile: { from: [252, 344], c: [176, 262], to: [100, 306] }, tryBackups: { from: [250, 388], c: [214, 448], to: [262, 486] },
     xFile: [100, 300], xBackups: [270, 486],
@@ -734,7 +740,8 @@ function Microseg({ A, P, scene }) {
   const recLabel = shown[1] || 'Records'
   const hhS = 34 * F.sS
   // states
-  const webRed = b === 1 ? A.p('bug', 0.4) : b >= 2 ? 1 : 0
+  // the cloud example (b4) attacks nothing: the web server goes back to neutral on «cloud»
+  const webRed = b === 1 ? A.p('bug', 0.4) : b === 2 || b === 3 ? 1 : b === 4 ? 1 - A.p('cloud', 0.5) : 0
   // the Records server and the backups turn red only when the attacker moves on to them (b2 «moves»)
   const fileRed = b === 2 ? A.p('moves', 0.4) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
   const backRed = b === 2 ? A.p('moves', 0.4, 0.15) : b === 3 ? 1 - A.p('microsegmentation', 0.5) : 0
@@ -760,7 +767,7 @@ function Microseg({ A, P, scene }) {
   if (b === 1) { reachP = 0.35 * A.p('next', 0.8, 0, lin); reachO = 1 }
   if (b === 2) { reachP = mix(0.35, 1, A.p('every', 0.9, 0, lin)); reachO = 1; reachW = 2.8 + 1.4 * A.p('without', 0.5) }
   if (b === 3) { reachP = mix(1, 0.35, A.p('microsegmentation', 0.6)); reachO = 1 - 0.65 * A.p('nothing', 0.4); grey = A.p('nothing', 0.4) }
-  if (b >= 4) { reachP = 0.35; reachO = 0.35; grey = 1 }
+  if (b === 4) { reachP = 0.35; reachO = 0.35 * (1 - A.p('cloud', 0.4)); grey = 1 }
   const arcs = []
   if (reachO > 0.001 && reachP > 0.001) {
     targets.forEach(k => {
@@ -808,7 +815,7 @@ function Microseg({ A, P, scene }) {
     d -= segL[0]
     return [mix(atPts[1][0], atPts[2][0], d / segL[1]), mix(atPts[1][1], atPts[2][1], d / segL[1])]
   })()
-  const atO = b === 1 ? A.p('attacker', 0.3) : b >= 2 ? 1 : 0
+  const atO = b === 1 ? A.p('attacker', 0.3) : b === 2 || b === 3 ? 1 : b === 4 ? 1 - A.p('cloud', 0.4) : 0
   const fwLabel = b === 1 && A.on('attacker') && !A.on('next') ? pick(P, v.allowed) : (v.firewall || 'edge firewall')
   // tags
   const compO = b === 1 ? A.p('bug', 0.4, 0.2) : b === 2 ? 1 : b === 3 ? 1 - A.p('microsegmentation', 0.4) : 0

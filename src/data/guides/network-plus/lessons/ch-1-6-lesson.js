@@ -1286,14 +1286,14 @@ const LESSON_1_6 = {
         storm: ['broadcast storm', 'storm'],
         // b2: Spanning Tree
         stpTag: ['Spanning Tree Protocol (STP)', 'stp'],
-        notCable: ['not the cable STP · chapter 2.2', 'ch22'],
+        notCable: ['Spanning Tree · chapter 2.2', 'ch22'],
         blocked: ['blocked', 'block'],
         // b3–b5: spoken guess G3 (two leaves, four spines; all six non-root uplinks drawn blocked: the SME's ruling)
         l2Tag: ['plain layer 2 + Spanning Tree', 'stp3'],
-        guessPill: [['? of 4 carry traffic', 'how'], ['1 of 4 carry traffic', 'quarter'], ['4 of 4 carry traffic', 'four5']],
+        guessPill: [['? of 4 carry traffic', 'how'], ['effectively 1 of 4', 'one'], ['4 of 4 carry traffic', 'four5']],
         // b4 (SME round 1): a spanning tree over 6 switches keeps 5 of the 8 links and blocks 3 (Leaf 2's links to Spines 2–4;
         // root = Spine 1); Leaf 1's links to Spines 2–4 stay up but idle
-        blockedPerLeaf: ['3 of 8 blocked · 1 path used', 'eightlinks'],
+        blockedPerLeaf: ['3 of 8 blocked · leaf to leaf uses 1 spine', 'eightlinks'],
         idle: 'idle',
         // b0 (round 1): the check-in card
         checkin: { title: 'The deepest 2 minutes', normal: '↺ a second watch is normal', exam: ['exam needs:', 'fabrics route, nothing blocked'] },
@@ -1359,7 +1359,7 @@ const LESSON_1_6 = {
         // b2: growth
         chip: ['How does it grow?', 'growing'],
         fourQs: FOUR_QS,
-        growTags: [['+2', 'plus2'], ['+5', 'plus5']],
+        growTags: [['+2', 'plus2'], ['+1 spine = +5 cables', 'plus5']],
         // b3: the mesh-formula trap
         ghostFormula: ['n × (n − 1) ÷ 2', 'formula'],
         // b4: Riverside's answer (chime on «every#2→done»)
@@ -1387,7 +1387,7 @@ const LESSON_1_6 = {
         // b3
         {
           say: 'The exam loves this one, and the trap is reaching for the mesh formula. Leaves never link to leaves, so it\'s just multiplication: six leaves and three spines need six times three, eighteen links.',
-          cues: { exam: 'exam', trap: 'trap', formula: 'formula', never: 'never', multiplication: 'multiplication', six: 'six', three: 'three', eighteen: 'eighteen' },
+          cues: { exam: 'exam', trap: 'trap', formula: 'formula', never: 'never', multiplication: 'multiplication', six: 'six', three: 'three', six2: 'six#2', eighteen: 'eighteen' },
         },
         // b4
         {
@@ -1664,7 +1664,7 @@ const LESSON_1_6 = {
         // `descAppendParts` note below).
         descAppend: {
           // phone: no Lab 17 append (its line 1 is the 32-character opens line; "· keep the save" ran off the frame)
-          l17: { d: [['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]] },
+          l17: { d: [['saves brightwater-1-6-map.pkt → 1.7', 'keepmap', 1]], p: [['· keep the save', 'keepmap', 0]] },
           l18: { d: [['saves brightwater-1-6-branches.pkt → 1.7', 'branches', 1]], p: [['· keep the save', 'branches', 1]] },
         },
         // plan homework b1: the Lab 16 append types in two parts, "(Lab 16" on «sixteen», then "· Reading the Nameplates)"
@@ -1683,6 +1683,8 @@ const LESSON_1_6 = {
         sub: { d: 'Before the next chapter · about 4 hours over 3 days', p: 'About 4 hours · 3 days' },
         subCue: 'days',
         rowDesc: {
+          // phone Lab 17: a shorter purpose so line 0 has room for "· keep the save" (line 1 is the 32-character opens line)
+          l17: { d: 'Day 2 · Map it with CDP', p: 'Day 2 · CDP map' },
           quiz: { d: 'Day 3 · covers every page', p: ['Day 3 · covers every page', '80% finishes the chapter'] },
           next: { d: 'IPv4 Addressing and Subnetting', p: 'IPv4 addressing and subnetting' },
         },

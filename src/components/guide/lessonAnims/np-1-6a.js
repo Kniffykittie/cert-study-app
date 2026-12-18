@@ -470,7 +470,7 @@ function CdpTable({ P, o = 1, prompt, promptP = 1, headerP = 1, headersD = [], r
     const w = gig > 0.5 && /^(Gig|Fas) /.test(text)
     return w ? <><tspan fill={WARN}>{text.slice(0, 3)}</tspan>{text.slice(3)}</> : text
   }
-  const tag = (txt, k) => (k > 0.001 ? <tspan fill={WARN} fontWeight={800} fillOpacity={k}>{`  ← ${txt}`}</tspan> : null)
+  const tag = (txt, k) => (k > 0.001 ? <tspan dx={P ? 10 : 18} fill={WARN} fontWeight={800} fillOpacity={k}>{` ← ${txt}`}</tspan> : null)
   if (!P) {
     return (
       <g opacity={o} data-obj="neighbor table">
@@ -590,7 +590,7 @@ function CdpWalk({ A, P, scene }) {
     nodes[id] = { o }
   })
   // SW1 glows: the announcement lands (b1), "on SW1" (b2)
-  nodes.SW1 = { hi: Math.max(pulse(A.since('plugged'), 1.0), b === 2 ? A.p('sw1', 0.3) * (1 - A.p('type', 0.4, 0.8)) : 0) }
+  nodes.SW1 = { hi: Math.max(pulse(A.since('plugged'), 1.0), pulse(A.since('inside'), 1.2), b === 2 ? A.p('sw1', 0.3) * (1 - A.p('type', 0.4, 0.8)) : 0) }
   // ----- links: faint dashes once unknown; drawn solid as CDP (or the MAC table) finds them
   const dash = A.p('diagram', 0.6) * (1 - A.p('drawn', 0.5, 0.4))
   const found = {
@@ -663,11 +663,12 @@ function CdpWalk({ A, P, scene }) {
   // each port name sits at its owner's END of the link: SW1's ports near SW1, the neighbor's near the neighbor
   const ptags = [...(v.portTags || []), ['Fas 0/1', 'fa05', 0.7]]
   const PT_AT = P
-    ? { 'Gig 0/1': [266, 328, 'start'], 'Gig 0/0': [282, 274, 'start'], 'Fas 0/5': [292, 386, 'start'], 'Fas 0/1': [378, 350, 'end'] }
-    : { 'Gig 0/1': [490, 310, 'start'], 'Gig 0/0': [490, 266, 'start'], 'Fas 0/5': [532, 362, 'start'], 'Fas 0/1': [630, 326, 'end'] }
+    ? { 'Gig 0/1': [270, 318, 'start'], 'Gig 0/0': [254, 276, 'end'], 'Fas 0/5': [276, 394, 'start'], 'Fas 0/1': [420, 398, 'middle'] }
+    : { 'Gig 0/1': [490, 300, 'start'], 'Gig 0/0': [470, 264, 'end'], 'Fas 0/5': [560, 376, 'middle'], 'Fas 0/1': [680, 376, 'middle'] }
   const MINE_PT = ['Gig 0/1', 'Fas 0/5']
   const ptO = (k, d = 0) => (b === 3 ? A.p(k, 0.3, d) : b === 4 ? 1 : b === 5 ? 1 - A.p('missing', 0.3) : 0)
-  const ptLit = tx => (b === 4 ? A.p(MINE_PT.includes(tx) ? 'mine' : 'theirs', 0.3) : 0)
+  // only the side being named is lit: SW1's ports on «mine», then they step back as the far ends light on «neighbor's»
+  const ptLit = tx => (b === 4 ? (MINE_PT.includes(tx) ? A.p('mine', 0.3) * (1 - A.p('theirs', 0.3)) : A.p('theirs', 0.3)) : 0)
   const speechO = b === 3 ? A.p('speaking', 0.3) * (1 - A.p('my', 0.3)) : 0
   const speechXY = P ? [140, 336] : [446, 284]
   // ----- b5 / b7 tags (desktop left slot; phone pLeft / wanL)
@@ -706,16 +707,9 @@ function CdpWalk({ A, P, scene }) {
   const sw7 = v.softwareChip || ['R1 · 2911 · IOS 15', 'software']
   const upK = A.p('anyone', 6.0, 0.2, easeInOut)
   const upText = A.on('software') ? sw7[0] : 'R1 · 2911'
-  const upO = b === 7 ? A.p('anyone', 0.3) * (1 - A.p('providers', 0.4, 0.4)) : 0
-  const upXY = P ? [270, mix(214, 164, upK)] : [480, mix(200, 152, upK)]
-  const inK = A.p('inside', 1.0, 0, easeInOut)
-  const inO = b === 7 ? A.p('inside', 0.3) * (1 - A.p('off', 0.4)) : 0
-  const ic = downChip(inK, 0)
-  // the second chip: out through the modem, stopping on the provider's side of that link
-  const outPath = P ? [[250, 214], [118, 214], [96, 186]] : [[456, 206], [334, 206], [268, 172]]
-  const outK = A.p('providers', 1.6, 0, easeInOut)
-  const outO = b === 7 ? A.p('providers', 0.3) * (1 - A.p('off', 0.4)) : 0
-  const outXY = pointAlong(outPath, outK)
+  // one version pill, just above R1 (clear of SW1, the modem and the attacker), from «anyone» until «off»
+  const upO = b === 7 ? A.p('anyone', 0.3) * (1 - A.p('off', 0.4)) : 0
+  const upXY = P ? [250, mix(216, 202, upK)] : [480, mix(200, 172, upK)]
   const dockO = A.p('contractors', 0.4) * (P ? (1 - keyO) * (1 - labChipO) : 1)
   return (
     <g>
@@ -732,7 +726,7 @@ function CdpWalk({ A, P, scene }) {
           if (!pos || o <= 0.001) return null
           const lit = ptLit(tx)
           const W = tw(tx, fs, 0.6) + 14
-          const x0 = pos[2] === 'end' ? pos[0] - W + 7 : pos[0] - 7
+          const x0 = pos[2] === 'end' ? pos[0] - W + 7 : pos[2] === 'middle' ? pos[0] - W / 2 : pos[0] - 7
           return (
             <g key={tx} opacity={o}>
               {lit > 0.001 && <rect x={x0} y={pos[1] - fs - 3} width={W} height={fs + 10} rx="8" fill={WARN} opacity={0.32 * lit} />}
@@ -742,8 +736,6 @@ function CdpWalk({ A, P, scene }) {
         })}
         <AnnChip x={dc.x} y={dc.y} anchor={dc.anchor} text={annText} o={annO} />
         <AnnChip x={upXY[0]} y={upXY[1]} text={upText} o={upO} />
-        <AnnChip x={ic.x} y={ic.y} anchor={ic.anchor} text={sw7[0]} o={inO} ok={A.p('inside', 0.3, 0.9)} markLeft={P} />
-        <AnnChip x={outXY[0]} y={outXY[1]} text="R1 · 2911" o={outO} s={18} />
         {b === 7 && <Person x={S.person[0]} y={S.person[1]} o={A.p('attacker', 0.4)} />}
         {b === 7 && A.p('attacker', 0.4, 0.3) > 0.001 && <g opacity={A.p('attacker', 0.4, 0.3)} transform={`translate(${S.person[0] + (P ? 32 : -34)} ${S.person[1] + 2}) scale(0.8)`}><Glyph kind="eye" c="var(--text-primary)" /></g>}
         <g transform={`translate(0 ${lift})`}><WalkPin x={pin[0]} y={pin[1]} o={pinO} /></g>
@@ -840,7 +832,8 @@ function StarSpof({ A, P, scene }) {
     links[id] = { ...(links[id] || {}), p, rev: id !== 'R1-SW1' }
   })
   const lbl = {}
-  REST.forEach(id => { lbl[id] = restO })
+  const pillsUp = b === 2 || (b === 3 && !A.on('no', 0.3))
+  REST.forEach(id => { lbl[id] = restO * (pillsUp && (P ? ['BackupISP', 'WebHost', 'ISP', 'Cloud'].includes(id) : id === 'Cloud') ? 0 : 1) })
   // ----- tags in the top lane / left slot
   const starTag = (v.starTag || ['star'])[0], closetTag = (v.closetTag || ['network closet'])[0]
   const starTagO = b === 0 ? A.p('star', 0.3, 0.6) * (P ? 1 - A.p('closet', 0.3) : 1) : b === 1 ? 1 - A.p('questions', 0.3) : 0
@@ -936,8 +929,8 @@ function StarSpof({ A, P, scene }) {
           <g opacity={npO}>
             <Link a={sw} b={npXY} p={A.p('grow', 0.4, 0.9)} ra={P ? 30 : 40} rb={P ? 18 : 22} />
             <Dev type="pc" x={npXY[0]} y={npXY[1]} s={S.nodes.newPC.s} t={t} reduced={R} />
-            <Lt x={npRing.lbl[0]} y={npRing.lbl[1]} s={fs} w={700} anchor={npRing.lbl[2]} o={npLabO}>new PC</Lt>
-            <Lt x={S.newPCSub[0]} y={S.newPCSub[1]} s={fs} w={800} anchor={S.newPCSub[2]} o={npLabO}>{typ('+1 cable', tp(A, 'pluscable', '+1 cable'))}</Lt>
+            <Lt x={P ? 176 : 366} y={P ? 190 : 120} s={fs} w={700} anchor="end" o={npLabO}>new PC</Lt>
+            <Lt x={P ? 176 : 366} y={P ? 166 : 144} s={fs} w={800} anchor="end" o={npLabO}>{typ('+1 cable', tp(A, 'pluscable', '+1 cable'))}</Lt>
           </g>
         )}
         {okO > 0.001 && ['R1', 'ClinicFiber', 'ExamAP', 'Records', 'FrontDesk'].map((id, i) => { const [hw, hh] = halfOf(S.nodes[id].type, S.nodes[id].s); return <Check key={id} x={Q[id][0] + hw + 2} y={Q[id][1] - hh} s={0.6} o={A.p('only', 0.3, i * 0.1)} /> })}
@@ -1158,7 +1151,7 @@ function HubSpoke({ A, P, scene }) {
       {/* b3 */}
       {camXY.map((c, i) => <StoryGlyph key={i} kind="camera" x={c[0]} y={c[1]} o={camO} />)}
       {delayO > 0.001 && <TagPill x={delayXY[0]} y={delayXY[1]} s={fs} text={(v.delayTag || ['+ delay'])[0]} warn o={delayO} minW={40} />}
-      {callO > 0.001 && [[inXY, 'in', 'in'], [outXY, 'out', 'out']].map(([xy, tx, cue], i) => <TagPill key={i} x={xy[0] + (i ? 30 : -30)} y={xy[1] - 22} s={fs} text={A.on(cue) ? tx : ''} o={callO * A.p('twice', 0.3, i * 0.25)} minW={44} c={PURPLE} />)}
+      {callO > 0.001 && [[inXY, 'in', 'in'], [outXY, 'out', 'out']].map(([xy, tx, cue], i) => <TagPill key={i} x={xy[0] + (i ? 30 : -30)} y={xy[1] - 22} s={fs} text={tx} o={callO * (b === 3 ? A.p(cue, 0.3) : 1)} minW={44} c={PURPLE} />)}
       {bwO > 0.001 && (P
         ? <g opacity={bwO}>
           <Lt x={270} y={604} s={19} w={800}>{typ(bwL[0][0], tp(A, 'bandwidth', bwL[0][0]))}</Lt>

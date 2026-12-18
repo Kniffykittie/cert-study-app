@@ -528,12 +528,18 @@ function TierWalkScene({ A, P, scene }) {
   })()
   const loopPkts = (pts, speed, n, phase = 0) => Array.from({ length: n }, (_, k) => pointAlong(pts, (((ownTime * speed + phase + k / n) % 1) + 1) % 1))
   const ownPkts = ownO > 0.001 ? [...loopPkts([N.AA1, N.DA1, N.AA2], 0.35, 2), ...loopPkts([N.AA2, N.DA2, N.AA1], 0.35, 2, 0.25)] : []
-  const crossPhase = (() => {
-    if (b !== 7 || !A.on('whole') || R) return R ? 0.3 : 0
+  // round 2: the campus crossers drive up to the core and QUEUE there (stopped by +2 s, at the ghost shields), then zip
+  // on "carries"
+  const crossPkts = (() => {
+    if (crossO <= 0.001) return []
     const sW = since(A, 'whole'), sC = since(A, 'carries')
-    return Math.min(sW, freezeAt) * 0.07 + (sC >= 0 ? sC * 0.55 : 0)
+    const k = R ? 1 : clamp(sW / freezeAt)
+    const ease = 1 - (1 - k) ** 3
+    return [[N.DA1, N.C1, N.DC1], [N.DC2, N.C2, N.DA2]].flatMap(pts => [[0.12, 0.46], [0.02, 0.37]].map(([q0, q1]) => {
+      const q = mix(q0, q1, ease) + (sC >= 0 && !R ? sC * 0.55 : 0)
+      return pointAlong(pts, q % 1)
+    }))
   })()
-  const crossPkts = crossO > 0.001 ? [[N.DA1, N.C1, N.DC1], [N.DC2, N.C2, N.DA2]].flatMap((pts, j) => [0, 0.5].map(ph => pointAlong(pts, (crossPhase + ph + j * 0.25) % 1))) : []
 
   // ---------- b8: three payoffs ----------
   const payO = b === 8 ? A.p('three', 0.45) : 0
@@ -1047,8 +1053,10 @@ function FabricScene({ A, P, scene }) {
         const k = 1 + 0.2 * pulse(A, 'multilayer', 0.8)
         return (
           <g opacity={fabO * badgeO} data-obj="L3 badges">
-            {F.spines.map(([x, y], i) => <L3Badge key={`s${i}`} x={i === 0 ? x - shw - (P ? 16 : 18) : x + shw + (P ? 16 : 18)} y={y} s={bs * k} />)}
-            {F.leaves.map(([x, y], i) => <L3Badge key={`l${i}`} x={i < 2 ? x - lhw - (P ? 2 : 4) : x + lhw + (P ? 2 : 4)} y={y - lhh - 4} s={bs * k} />)}
+            {/* round 2: spines' badges further out on the row; leaves' on the LOWER outer corner (the cables and the packet
+                trains all leave a leaf upward, from its top edge) */}
+            {F.spines.map(([x, y], i) => <L3Badge key={`s${i}`} x={i === 0 ? x - shw - (P ? 20 : 26) : x + shw + (P ? 20 : 26)} y={y} s={bs * k} />)}
+            {F.leaves.map(([x, y], i) => <L3Badge key={`l${i}`} x={i < 2 ? x - lhw - (P ? 2 : 6) : x + lhw + (P ? 2 : 6)} y={y + lhh - 6} s={bs * k} />)}
           </g>
         )
       })()}
@@ -1125,10 +1133,16 @@ function LoopStormScene({ A, P, scene }) {
   if (b === 0 && A.on('ttl')) {
     // round 1: 64 → 63 → 62 as the chip reaches each router while "lowers" is spoken (one lap = the time until "loop"),
     // then a fast count to 1 round three more laps, ending mid-way along the top link, and "TTL 0 · dropped" on "dies"
+    // round 2: each side takes 0.6 s and the chip rests 0.2 s at the router it reaches; the TTL drops on ARRIVAL, so it
+    // reads 63 at the first router and 62 at the second while "lowers" is spoken
     const sL = since(A, 'lowers'), sP = since(A, 'loop'), sD = since(A, 'dies')
-    const lap = Math.max(0.6, (A.since('lowers') - A.since('loop')) || 2.7)
     let u = 0, val = 64
-    if (sD >= 0 || R && A.on('dies')) { u = 3 + 1 / 6; val = 0 } else if (sP >= 0) { const q = clamp(sP / 1.0); u = 1 + q * (2 + 1 / 6); val = Math.max(1, Math.round(61 - 60 * q)) } else if (sL >= 0) { const q = clamp(sL / lap); u = q; val = 64 - Math.min(3, Math.floor(q * 3 + 1e-6)) }
+    if (sD >= 0 || (R && A.on('dies'))) { u = 3 + 1 / 6; val = 0 } else if (sP >= 0) { const q = clamp(sP / 1.0); u = 1 + q * (2 + 1 / 6); val = Math.max(1, Math.round(61 - 60 * q)) } else if (sL >= 0) {
+      const side = Math.min(2, Math.floor(sL / 0.8)), inSide = sL - side * 0.8
+      const arrived = side + (inSide >= 0.6 ? 1 : 0)
+      u = (side + clamp(inSide / 0.6)) / 3
+      val = 64 - Math.min(3, R ? 2 : arrived)
+    }
     ttl = { u, val, o: A.p('ttl', 0.4), s: 1 + 0.2 * pulse(A, 'counter', 0.8), dead: sD >= 0 }
   }
   // b0 (round 1): the check-in card before the triangles wake up
@@ -1211,7 +1225,7 @@ function LoopStormScene({ A, P, scene }) {
     const loopFree = b === 5 ? pulse(A, 'loopfree', 0.7, (l * 4 + s) * 0.12) : 0
     const rootLink = s === 0
     uplinks[`${l}-${s}`] = {
-      o: !rootLink && l === 0 ? 1 - 0.6 * idle : 1,
+      o: !rootLink && l === 0 ? 1 - 0.65 * idle : 1,
       hi: b === 4 ? (rootLink ? 0.8 * A.p('one', 0.4) * (1 - A.p('blocks', 0.6, 0.6)) : 0) + pulse(A, 'four4', 1.0) : loopFree,
       blocked: !rootLink && l === 1 ? blk : 0,
       ok: okAll,
@@ -1231,14 +1245,14 @@ function LoopStormScene({ A, P, scene }) {
   // b4: the one path in use (leaf → Spine 1 → leaf) glows on "cross"
   const usedP = b === 4 ? A.p('stop', 0.9, 0, x => x) : 0
   const usedO = b === 4 ? 1 : b === 5 ? 1 - A.p('routeall', 0.4) : 0
-  const pillText = b === 3 ? V.guessPill[0][0] : b === 4 ? (A.on('quarter') ? V.guessPill[1][0] : V.guessPill[0][0]) : V.guessPill[2][0]
+  const pillText = b === 3 ? V.guessPill[0][0] : b === 4 ? (A.on('one') ? V.guessPill[1][0] : V.guessPill[0][0]) : V.guessPill[2][0]
   const pillTone = b === 4 && A.on('quarter') ? 'warn' : undefined
   const pillO = b === 3 ? A.p('how', 0.45) : b === 4 ? 1 : b === 5 ? (A.on('four5') ? A.p('four5', 0.4) : 1 - A.p('routeall', 0.4)) : b === 6 ? (P ? 1 - A.p('later', 0.4) : 1) : 0
   const pillChk = b === 5 ? pop(A, 'four5', 0.4) : b === 6 ? (P ? 1 - A.p('later', 0.4) : 1) : 0
   const blockedTagO = b === 4 ? A.p('eightlinks', 0.45) : b === 5 ? 1 - A.p('routeall', 0.4) : 0
   // b5: route instead
   const floodS = b === 5 ? since(A, 'flood') : -1
-  const floodO = b === 5 ? A.p('flood', 0.3) * (1 - A.p('loopfree', 0.5, 0.6)) : 0
+  const floodO = b === 5 ? A.p('flood', 0.3) * (1 - A.p('flood', 0.35, 1.3)) : 0
   const floodLeaf = P ? 1 : 0
   const floodAt = [lf[floodLeaf][0], mix(lf[floodLeaf][1] + (P ? 72 : 80), lf[floodLeaf][1] + (P ? 42 : 46), clamp(floodS / 0.6))]
   const floodX = b === 5 ? A.p('flood', 0.3, 0.6) : 0
@@ -1296,8 +1310,15 @@ function LoopStormScene({ A, P, scene }) {
       {/* b0: the check-in card */}
       {ciO > 0.001 && (() => {
         const C = V.checkin
-        const [cx, cy, w, h] = P ? [270, 330, 470, 168] : [480, 262, 560, 150]
-        const x0 = cx - w / 2, y0 = cy - h / 2
+        // round 2: the card is sized to the lines shown so far (it grows as each line arrives, never half empty)
+        const fsT = P ? 21 : 22, fsL = P ? 19 : 20
+        const wTitle = tw(C.title, fsT, 0.62) + 92
+        const wNormal = tw(C.normal, fsL, 0.58) + 60
+        const wExam = (P ? Math.max(tw(C.exam[0], fsL, 0.62), tw(C.exam[1], fsL, 0.62)) : tw(`${C.exam[0]} ${C.exam[1]}`, fsL, 0.62)) + 60
+        const w = Math.min(P ? 492 : 880, mix(mix(wTitle, Math.max(wTitle, wNormal), ciN), Math.max(wTitle, wNormal, wExam), ciE))
+        const h = 72 + 38 * ciN + (P ? 62 : 40) * ciE
+        const [cx, cy] = P ? [270, 330] : [480, 262]
+        const x0 = cx - w / 2, y0 = cy - 75
         const lines = P
           ? [[C.normal, y0 + 84, ciN], [C.exam[0], y0 + 118, ciE], [C.exam[1], y0 + 146, ciE]]
           : [[C.normal, y0 + 86, ciN], [`${C.exam[0]} ${C.exam[1]}`, y0 + 124, ciE]]
@@ -1305,8 +1326,8 @@ function LoopStormScene({ A, P, scene }) {
           <g opacity={ciO} data-obj="check-in card">
             <rect x={x0} y={y0} width={w} height={h} rx="16" fill="var(--surface)" stroke="var(--text-secondary)" strokeWidth="2" />
             <StoryGlyph kind="stopwatch" x={x0 + 34} y={y0 + 38} s={0.9} />
-            <Txt x={x0 + 60} y={y0 + 46} s={P ? 21 : 22} w={800} anchor="start">{typ(C.title, A.p('deepest', 0.8))}</Txt>
-            {lines.map(([text, y, k], i) => <Txt key={i} x={x0 + 26} y={y} s={P ? 19 : 20} w={i ? 800 : 600} anchor="start" o={k}>{typ(text, k * 1.4)}</Txt>)}
+            <Txt x={x0 + 60} y={y0 + 46} s={fsT} w={800} anchor="start">{typ(C.title, A.p('deepest', 0.8))}</Txt>
+            {lines.map(([text, y, k], i) => <Txt key={i} x={x0 + 26} y={y} s={fsL} w={i ? 800 : 600} anchor="start" o={k}>{typ(text, k * 1.4)}</Txt>)}
           </g>
         )
       })()}
@@ -1347,7 +1368,7 @@ function LoopStormScene({ A, P, scene }) {
           <Txt x={LL.tags[0][0]} y={LL.tags[0][1]} s={fs} w={800} o={tagStp3}>{typ(V.l2Tag[0], b === 3 ? A.p('stp3', 1.0) : 1)}</Txt>
           <Txt x={LL.tags[0][0]} y={LL.tags[0][1]} s={fs} w={800} o={routedTagO}>{V.routedTag[0]}</Txt>
           <Txt x={LL.tags[1][0]} y={P ? LL.tags[1][1] : LL.tags[2][1]} s={fs} w={800} o={blockedTagO}>{typ(V.blockedPerLeaf[0], b === 4 ? A.p('eightlinks', 0.9) : 1)}</Txt>
-          <Tag x={P ? 270 : 920} y={48} anchor={P ? 'middle' : 'end'} text={pillText} tone={pillTone} s={fs} o={pillO} glow={b === 4 ? pulse(A, 'spotted', 1.0) : 0} />
+          <Tag x={P ? 270 : 920} y={48} anchor={P ? 'middle' : 'end'} text={pillText} tone={pillTone} s={fs} o={pillO} glow={b === 4 ? pulse(A, 'one', 0.9) + pulse(A, 'quarter', 0.9) + pulse(A, 'spotted', 1.0) : 0} />
           {b === 4 && <Burst x={P ? 270 : 920 - tw(pillText, fs) / 2 - 14} y={48} s={since(A, 'spotted')} r={30} reduced={R} />}
           <Check x={P ? 270 + tw(V.guessPill[2][0], fs) / 2 + 34 : 920 - tw(V.guessPill[2][0], fs) - 50} y={48} s={0.7} o={pillChk} />
           {/* b5: a broadcast stops at a leaf */}
