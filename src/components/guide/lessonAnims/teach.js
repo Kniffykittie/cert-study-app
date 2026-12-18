@@ -16,7 +16,7 @@ import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix, bump } = KIT
 
 // ---------- title-icons (chapter titles with a row of the chapter's own icons; 1.3's `title-cloud`, shared since 1.4) ----------
-// visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } (or pill: text + pillCue) }. Cue 'almost' fades the sub
+// visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } (or pill: text + pillCue), pLines? }. Cue 'almost' fades the sub
 // in (else 1.5 s into beat 0). Long titles wrap into balanced lines: desktop one line at 72 units up to 22 characters,
 // else up to 2 lines of ≤ 24 characters at 64; phone one line at 54 up to 16 characters, else lines of ≤ 16 at 50 (two
 // lines) or 44 (three). The sub and the pill move down with the extra lines.
@@ -49,7 +49,8 @@ function TitleIcons({ A, P, scene }) {
   const x0 = P ? 70 : 150, x1 = P ? 470 : 810, iy = P ? 120 : 110, sc = P ? 0.6 : 0.8
   const subLines = wrapText(v.sub || '', P ? 32 : 56)
   const subO = A.has('almost') ? A.p('almost', 0.6) : A.p('#0', 0.6, 1.5)
-  const T = titleLines(P, v.title)
+  // chapter 1.7 Part 2: pLines = explicit phone title lines (2–3; three lines draw at 44 units, two at 50)
+  const T = P && Array.isArray(v.pLines) && v.pLines.length ? { lines: v.pLines.slice(0, 3), s: v.pLines.length >= 3 ? 44 : 50, lh: v.pLines.length >= 3 ? 50 : 56 } : titleLines(P, v.title)
   const extra = (T.lines.length - 1) * T.lh
   const subY = H * 0.4 + (P ? 125 : 140) + extra
   // pill: { text, cue }, or pill: 'text' with pillCue
@@ -88,6 +89,16 @@ function TitleIcons({ A, P, scene }) {
 //   on desktop; a badge sits beside the pill). Aliases: peekEndCue (the peek ring settles on that word), brightenCues
 //   { cueKey: partIndex } (a card brightens for a moment), doneCue (= donePop), recapChips (= recap.chips of part 1),
 //   aside { text, cue } (a tag that fades in and out), gapPill { text, cue, badge, badgeCue }, chapterPill { text, cue }
+// part-map options added for chapter 1.7 (all optional; with none set the map draws exactly as before):
+// - wrapItems: true (desktop, several cards): a topic wider than its card's line wraps once, the second line indented to
+//   x + 42; later topics move down one item pitch (36, or 27 in a card with recap chips). The recap chips sit under the
+//   wrapped lines.
+// - recaps [{ part, chips: [[text, cue], …] }, …]: recall chips inside more than one done part's card (`recap` stays the
+//   one-part form). Desktop: when topics + chips don't fit the card (70 + title lines × 28 + 18 + (lines + chips) × 27
+//   > 372) the ticked topics fold into one line "✓ N topics" with the chips under it. Phone: each card's compact line is
+//   replaced by its latest spoken chip.
+// - recapGlow [[cue, chips (index array, or null = every chip of every recap card), word?]]: the chips glow for 1.4 s on
+//   the cue (desktop; with `word`, only that word of the chip glows)
 function PartMap({ A, P, scene }) {
   const v = scene.visual
   const parts = v.parts || []
@@ -128,6 +139,8 @@ function PartMap({ A, P, scene }) {
   const donePop = v.donePop || v.doneCue
   const popK = donePop ? A.p(donePop, 0.4, 0, backOut) : 1
   const rc = v.recap || (v.recapChips ? { part: 0, chips: v.recapChips } : null)
+  // chapter 1.7: recaps for several done parts; rcFor(i) = that card's recap (or the one-part `recap`)
+  const rcFor = i => (v.recaps || []).find(r => r.part === i) || (rc && rc.part === i ? rc : null)
   // aliases used by the 1.4 lesson data: aside (a neutral tag that fades in and out), gapPill (the pill between the two
   // cards, with a badge), chapterPill (the closing "Chapter N ✓" pill)
   const tags = [...(v.tags || [])]
@@ -142,16 +155,32 @@ function PartMap({ A, P, scene }) {
         const isCur = i === cur
         const e = open(i)
         const compact = e < 0.5
-        const tl = wrapText(pt.title, P ? 34 : Math.max(18, Math.floor(c.w / 12)))
+        // wrapItems (chapter 1.7's three-card maps): titles at 21 units, wrapped to the card's text width (≈ 0.53 em per character)
+        const wrapCard = !!v.wrapItems && !P && n > 1
+        const tl = wrapText(pt.title, P ? 34 : wrapCard ? Math.floor((c.w - 40) / (21 * 0.53)) : Math.max(18, Math.floor(c.w / 12)))
         const tlC = wrapText(pt.title, 40)
         // the card's text only shows once it has (nearly) finished resizing, so nothing spills over its edge mid-move
         const fo = clamp((e - 0.8) * 5, 0, 1), co = clamp((0.2 - e) * 5, 0, 1)
         const pk = peekOf(i)
         const br = brightOf(i)
         const dn = done(i)
-        const hasRecap = rc && rc.part === i && !P
+        const rcI = rcFor(i)
+        const hasRecap = !!rcI && !P
         // recap chips on the phone: the latest one whose cue has started replaces the compact card's line
-        const chipNow = rc && rc.part === i && P ? rc.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
+        const chipNow = rcI && P ? rcI.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
+        // wrapItems (desktop): each topic's lines, and the line each topic starts on
+        const itemFs = hasRecap ? 19 : sz
+        const wrapOn = !!v.wrapItems && !P && n > 1
+        const itemLines = (pt.items || []).map(it => {
+          if (!wrapOn) return [it]
+          const first = Math.max(8, Math.floor((c.w - 36) / (itemFs * 0.56)) - 2), rest = Math.max(8, Math.floor((c.w - 54) / (itemFs * 0.56)))
+          const ws = wrapText(it, first)
+          return ws.length <= 1 ? [it] : [ws[0], ...wrapText(ws.slice(1).join(' '), rest)].slice(0, 2)
+        })
+        const lineStart = itemLines.reduce((acc, ls, j) => { acc.push(j ? acc[j - 1] + itemLines[j - 1].length : 0); return acc }, [])
+        const nLines = itemLines.reduce((a, ls) => a + ls.length, 0)
+        // recaps that don't fit: the ticked topics fold into one line
+        const fold = !!(v.recaps && rcI && hasRecap && 70 + Math.min(2, tl.length) * 28 + 18 + (nLines + rcI.chips.length) * 27 > 372)
         const compactText = `Part ${i + 1}: ${pt.short || tlC[0]}`
         return (
           <g key={i} opacity={isCur ? 1 - 0.3 * mv : Math.min(1, 0.62 + 0.38 * act(i) + 0.38 * Math.max(pk, br))}>
@@ -166,8 +195,9 @@ function PartMap({ A, P, scene }) {
             {dn && <Check x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} s={(compact ? 0.9 : 0.85) * popK} o={compact ? Math.max(co, 0.001) : fo} />}
             {dn && donePop && <Burst x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} r={16} s={A.since(donePop)} reduced={A.reduced} color="var(--purple-text)" />}
             {!compact && <Txt x={c.x + c.w - 20} y={c.y + 36} s={sz} w={700} anchor="end" fill="var(--text-secondary)" o={fo * (v.minutesCue && A.has(v.minutesCue) ? A.p(v.minutesCue, 0.4) : 1)}>{`about ${pt.minutes} min`}</Txt>}
-            {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
-            {!compact && (pt.items || []).map((it, j) => {
+            {!compact && tl.slice(0, 2).map((l, j) => <Txt key={j} x={c.x + 20} y={c.y + 70 + j * 28} s={P ? 21 : wrapCard ? 21 : 22} w={900} anchor="start" o={fo}>{l}</Txt>)}
+            {!compact && fold && <Txt x={c.x + 24} y={c.y + 70 + Math.min(2, tl.length) * 28 + 18} s={19} w={600} anchor="start" fill="var(--text-secondary)" o={fo}>{`✓ ${(pt.items || []).length} topics`}</Txt>}
+            {!compact && !fold && (pt.items || []).map((it, j) => {
               // previewCue: every topic fades in at 35% first (how much is coming), then each lights fully on its itemCue
               const pre = v.previewCue ? 0.35 * A.p(v.previewCue, 0.3, j * 0.5) : 0
               const cnt = (pt.items || []).length
@@ -175,26 +205,34 @@ function PartMap({ A, P, scene }) {
               // a single-part chapter (one long video) on desktop: items flow in two columns so ten topics fit the card
               const two = !P && n === 1 && cnt > 6, half = Math.ceil(cnt / 2)
               const col = two && j >= half ? 1 : 0, row = col ? j - half : j, ix = c.x + col * (c.w / 2), iw = two ? c.w / 2 : c.w
-              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + row * (P ? 34 : hasRecap ? 27 : 36)
+              const pitch = P ? 34 : hasRecap ? 27 : 36
+              const lns = itemLines[j]
+              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + (wrapOn ? lineStart[j] : row) * pitch
               const doneT = isCur && v.doneCues?.[j] ? A.p(v.doneCues[j], 0.3, 0.12 * j) : dn ? 1 : 0
               const lit = !isCur && i === cur + 1 && v.nextItemCues?.[j] ? A.p(v.nextItemCues[j], 0.35, 0.15 * j) : 0
               return (
                 <g key={j}>
-                  {lit > 0 && <rect x={ix + 12} y={y - (P ? 24 : 25)} width={iw - 24} height={P ? 32 : 34} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
+                  {lit > 0 && <rect x={ix + 12} y={y - (P ? 24 : 25)} width={iw - 24} height={(P ? 32 : 34) + (lns.length - 1) * pitch} rx="8" fill={tint('var(--accent-purple)', 20)} opacity={lit * fo} />}
                   {lit > 0 && lit < 1 && <circle cx={ix + 23} cy={y - 6} r={6 + 10 * lit} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={(1 - lit) * fo} />}
-                  <Txt x={ix + 24} y={y} s={hasRecap ? 19 : sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${doneT > 0.5 ? '✓' : '•'} ${it}`}</Txt>
+                  <Txt x={ix + 24} y={y} s={hasRecap ? 19 : sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{`${doneT > 0.5 ? '✓' : '•'} ${lns[0]}`}</Txt>
+                  {lns.slice(1).map((l2, k2) => <Txt key={k2} x={c.x + 42} y={y + (k2 + 1) * pitch} s={hasRecap ? 19 : sz} w={isCur || lit > 0.5 ? 700 : 600} anchor="start" fill={isCur || lit > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} o={o * fo}>{l2}</Txt>)}
                   {doneT > 0 && doneT < 1 && <circle cx={ix + 23} cy={y - 6} r={6 + 10 * doneT} fill="none" stroke="var(--purple-text)" strokeWidth="2" opacity={1 - doneT} />}
                 </g>
               )
             })}
-            {hasRecap && rc.chips.map(([t, k], j) => {
+            {hasRecap && rcI.chips.map(([t, k], j) => {
               const o = A.has(k) ? A.p(k, 0.35) : 0
               if (o <= 0.001) return null
-              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((pt.items || []).length - 1) * 27 + 30 + j * 26
+              const y = c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 26
               const w = Math.round(t.length * 19 * 0.56 + 40)
+              // recapGlow: the chip (or one word of it) glows on a cue
+              const gl = (v.recapGlow || []).filter(([gk, idx]) => A.has(gk) && !A.reduced && (idx == null || idx.includes(j))).reduce((m, [gk, , word]) => { const b = bump(A.since(gk), 1.4); return b > m.k ? { k: b, word } : m }, { k: 0 })
+              const wi = gl.word ? `→ ${t}`.indexOf(gl.word) : -1
               return (
                 <g key={`rc${j}`} opacity={o * fo} transform={`translate(${-14 * (1 - o)} 0)`}>
+                  {gl.k > 0.001 && wi < 0 && <rect x={c.x + 13} y={y - 23} width={w + 10} height="34" rx="16" fill="var(--warning)" opacity={0.35 * gl.k} />}
                   <rect x={c.x + 18} y={y - 18} width={w} height="24" rx="12" fill={tint('var(--accent-purple)', 18)} stroke="var(--purple-text)" strokeWidth="1.5" />
+                  {gl.k > 0.001 && wi >= 0 && <rect x={c.x + 32 + wi * 19 * 0.52 - 3} y={y - 17} width={gl.word.length * 19 * 0.58 + 6} height="22" rx="6" fill="var(--warning)" opacity={0.45 * gl.k} />}
                   <Txt x={c.x + 32} y={y} s={19} w={800} anchor="start">{`→ ${t}`}</Txt>
                 </g>
               )
@@ -267,6 +305,19 @@ function PlanIcon({ kind, x, y, c }) {
 //   its cue (desktop centred on the row; phone 6 units above the label baseline, 50 apart, the last at x0 + w − 36)
 // - subCues { rowCueKey: cue }: the row's sub (desktop right-hand text, phone second line) types in on its cue
 // - lineCues now also type a non-lab row's description on phones (desc cue)
+// class-plan options added for chapter 1.7 (all optional; with none set nothing changes):
+// - doneSummary parts now wrap onto further lines when they don't fit the row (greedy, a part never breaks inside;
+//   desktop 40 tall + 26 per extra line, phone 52 + 24; parts ≈ characters × 10.1 units, 50 between parts)
+// - laterSummary { label, ticks: [cue per part], glyphs?: [[partIndex, glyphKind, cue], …] } (intro): every row after this
+//   part's block (from the next video on) folds into ONE row: a dashed outline, an arrow icon, the label's parts (split
+//   on " · ") at 45% until each lights on its tick cue (no ✓), and 26-unit np-1-2 Glyphs inline after a part (30 apart),
+//   each popping on its cue. It wraps like doneSummary. Its row cue is its rowCues entry (the first tick).
+// - with doneSummary or laterSummary (and no compactOther / heights), rows that total under 70% of the band (desktop 396,
+//   phone 522) are centred vertically in it
+// - footNote { d: text, p: [line1, line2], cue, glowCue } (homework, not with a labPanel): a notes line under the rows,
+//   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578)
+// - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
+//   14 units (phone 22) under the last row's box when the rows reach that far
 function ClassPlan({ A, P, scene, ctx }) {
   const v = scene.visual
   const plan = ctx?.plan
@@ -274,7 +325,12 @@ function ClassPlan({ A, P, scene, ctx }) {
   const homework = v.mode === 'homework'
   // doneSummary: every row before today's video folds into one summary row
   const ds = !homework && v.doneSummary && plan.current > 0
-  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])] : ds ? [{ kind: 'summary', label: v.doneSummary.label }, ...plan.rows.slice(plan.current)] : plan.rows
+  // laterSummary: every row after this part's block folds into one row
+  const nvPlan = plan.rows.findIndex((r, i) => i > plan.current && r.kind === 'video')
+  const ls0 = !homework && v.laterSummary && nvPlan > 0
+  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])]
+    : ls0 ? [...(ds ? [{ kind: 'summary', label: v.doneSummary.label }] : plan.rows.slice(0, plan.current)), ...plan.rows.slice(plan.current, nvPlan), { kind: 'later', label: v.laterSummary.label }]
+      : ds ? [{ kind: 'summary', label: v.doneSummary.label }, ...plan.rows.slice(plan.current)] : plan.rows
   const curIdx = ds ? 1 : plan.current
   const cues = v.rowCues || []
   const W = P ? 540 : 960
@@ -288,11 +344,25 @@ function ClassPlan({ A, P, scene, ctx }) {
   const blockEnd = nextVid < 0 ? rows.length : nextVid
   const compactRow = i => !homework && !!v.compactOther && (i < curIdx || i >= blockEnd) && rows[i].kind !== 'summary'
   const heights = v.heights || v.rowHeights
-  const custom = !homework && (v.compactOther || ds || heights)
+  const custom = !homework && (v.compactOther || ds || ls0 || heights)
+  // summary rows (done / later): their parts laid out in lines of the row's text width
+  const sumLayout = r => summaryLines(r.kind === 'later' ? v.laterSummary : v.doneSummary, w - 74)
+  // chapter 1.7 (summary-row plans): a phone row whose description wraps to two lines gets the lab rows' 80 units
+  const twoLineDesc = (r, i) => {
+    if (!P || !(ls0 || ds) || v.compactOther || heights) return false
+    const rd = cues[i] && v.rowDesc ? v.rowDesc[cues[i]] : null
+    const rdp = rd == null ? null : typeof rd === 'object' && !Array.isArray(rd) ? rd.p ?? null : rd
+    const txt = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc.map(x => x[0]).join(' · ') : rdp
+    if (Array.isArray(txt)) return txt.length > 1
+    return typeof txt === 'string' && wrapText(txt, 40).length > 1
+  }
   const rowHs = custom
-    ? rows.map((r, i) => (heights ? (P ? heights.p : heights.d)?.[i] : null) ?? (r.kind === 'summary' || compactRow(i) ? (P ? 52 : 40) : P ? (r.kind === 'lab' ? 80 : 64) : 54))
+    ? rows.map((r, i) => (heights ? (P ? heights.p : heights.d)?.[i] : null) ?? (r.kind === 'summary' || r.kind === 'later' ? (P ? 52 : 40) + (sumLayout(r).length - 1) * (P ? 24 : 26) : compactRow(i) ? (P ? 52 : 40) : P ? (r.kind === 'lab' || twoLineDesc(r, i) ? 80 : 64) : 54))
     : null
-  const rowY = i => (custom ? top + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
+  // chapter 1.7: short summary-row plans are centred in the band
+  const total = custom ? rowHs.reduce((a, b) => a + b, 0) : 0
+  const centre = custom && (ds || ls0) && !v.compactOther && !heights && total < 0.7 * (bottom - top) ? (bottom - top - total) / 2 : 0
+  const rowY = i => (custom ? top + centre + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
   const rowH = i => (custom ? rowHs[i] : rh)
   const sz = P ? 19 : 20
   // a row without its own cue appears with the row before it
@@ -356,15 +426,45 @@ function ClassPlan({ A, P, scene, ctx }) {
         const pulseMap = { ...(v.rowPulse || {}), ...(v.rowPulseMore || {}) }
         const allK = v.rowPulseAll && A.has(v.rowPulseAll) && !A.reduced ? bump(A.since(v.rowPulseAll) - i * 0.35, 1.4) : 0
         const pulse = Math.max(allK, Object.entries(pulseMap).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0))
-        const shell = children => (
-          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
+        const shell = (children, dashedLater) => (
+          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' || r.kind === 'later' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
             {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
-            <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext ? '6 5' : undefined} />
+            <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : dashedLater ? 'var(--text-secondary)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext || dashedLater ? '6 5' : undefined} />
             {children}
           </g>
         )
         // compact rows: icon + label only, centred in the row
         if (compact) return shell(<><g transform={`translate(${x0 + 30} ${cy}) scale(0.85) translate(${-(x0 + 30)} ${-cy})`}><PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} /></g><Txt x={x0 + 58} y={cy + 7} s={19} w={800} anchor="start" fill={col}>{r.label}</Txt></>)
+        // a summary row that wraps (chapter 1.7), or a later-summary row: parts laid out by summaryLines
+        if ((r.kind === 'summary' && (sumLayout(r).length > 1 || centre > 0 || ls0)) || r.kind === 'later') {
+          const later = r.kind === 'later'
+          const S = later ? v.laterSummary : v.doneSummary
+          const L = sumLayout(r)
+          const ticks = S.ticks || []
+          const lg = P ? 24 : 26
+          const y1 = cy + 7 - ((L.length - 1) * lg) / 2
+          return shell(<>
+            {later ? <PlanIcon kind="later" x={x0 + 30} y={cy} c="var(--text-secondary)" /> : <PlanIcon kind="quiz" x={x0 + 30} y={cy} c="var(--text-primary)" />}
+            {L.map((line, li) => line.map((it, j) => {
+              const k = it.k
+              const tk = ticks[k] && A.has(ticks[k]) ? A.p(ticks[k], 0.35) : ticks[k] ? 0 : 1
+              const px = x0 + 58 + it.x, py = y1 + li * lg
+              return (
+                <g key={`${li}-${j}`}>
+                  <Txt x={px} y={py} s={19} w={800} anchor="start" fill="var(--text-primary)" o={0.45 + 0.55 * tk}>{it.text}</Txt>
+                  {!later && <Txt x={px + it.tw + 8} y={py} s={19} w={900} anchor="start" fill="var(--purple-text)" o={tk}>✓</Txt>}
+                  {it.glyphs.map(([kind, gc], gi) => {
+                    const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
+                    if (go <= 0.001) return null
+                    return <g key={`g${gi}`} opacity={go} transform={`translate(${px + it.tw + 26 + gi * 30} ${py - 7}) scale(${0.65 * (A.reduced ? 1 : mix(0.6, 1, backOut(clamp(go))))})`}><Glyph kind={kind} c="var(--purple-text)" /></g>
+                  })}
+                  {j < line.length - 1 && <Txt x={px + it.w + (later ? 25 : 38)} y={py} s={19} w={800} anchor="middle" fill="var(--text-secondary)">·</Txt>}
+                  {!later && ticks[k] && <Burst x={px + it.tw + 15} y={py - 7} r={12} s={A.since(ticks[k])} reduced={A.reduced} color="var(--purple-text)" />}
+                </g>
+              )
+            }))}
+          </>, later)
+        }
         // the done-summary row: its parts tick in turn
         if (r.kind === 'summary') {
           const parts = String(r.label).replace(/^✓\s*/, '').split(' · ')
@@ -453,7 +553,9 @@ function ClassPlan({ A, P, scene, ctx }) {
         const introOpens = introLab ? (r.file ? `opens ${r.file}` : 'new empty file') : ''
         // short phone rows (many rows in the plan) centre the label and one description line
         const tight = P && h < 64
-        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
+        // chapter 1.7: a desktop intro row (46 tall) with a description keeps both lines inside it (summary-row plans only)
+        const introTight = !P && !homework && descLines.length > 0 && h <= 46 && (ls0 || centre > 0)
+        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : introTight ? y + 20 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
         // a video row's sub on phones: the part's short title, else cut to the row's width
         const subMax = Math.floor((w - 74) / (19 * 0.55))
         const vShort = P && r.kind === 'video' && v.videoShort?.[r.part]
@@ -475,7 +577,7 @@ function ClassPlan({ A, P, scene, ctx }) {
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
-            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : introTight ? 21 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{subP == null ? phoneSub : phoneSub.slice(0, Math.round(phoneSub.length * subP))}</Txt>}
             {appRights.map(([ln, txt], k) => <Txt key={`ar${k}`} x={x0 + w - 18} y={labelY + 25 * ln} s={18} w={600} anchor="end" fill="var(--text-secondary)">{txt}</Txt>)}
             {glyphs && glyphs.map(([kind, gc], k) => {
@@ -496,28 +598,78 @@ function ClassPlan({ A, P, scene, ctx }) {
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </>)
       })}
-      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} />}
+      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0} />}
+      {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} />}
+    </g>
+  )
+}
+
+// laterSummary / wrapping doneSummary: lay the label's parts out in lines (greedy). Returns [[{ k, text, x, tw, w,
+// glyphs: [[kind, cue]] }]]: x from the text start, tw = the text's width, w = text + its glyphs.
+function summaryLines(S, maxW) {
+  if (!S) return [[]]
+  const parts = String(S.label).replace(/^✓\s*/, '').split(' · ')
+  const lines = [[]]
+  let x = 0
+  parts.forEach((t, k) => {
+    const tw = t.length * 19 * 0.55
+    const glyphs = (S.glyphs || []).filter(g => g[0] === k).map(g => [g[1], g[2]])
+    const w = tw + (glyphs.length ? 11 + 30 * glyphs.length : 0)
+    if (lines[lines.length - 1].length && x + 50 + w > maxW) { lines.push([]); x = 0 }
+    const line = lines[lines.length - 1]
+    const px = line.length ? x + 50 : 0
+    line.push({ k, text: t, x: px, tw, w, glyphs })
+    x = px + w
+  })
+  return lines
+}
+
+// footNote (homework, chapter 1.7): a notes line under the rows
+function FootNote({ A, P, F }) {
+  const lines = P ? (Array.isArray(F.p) ? F.p : [F.p || F.d]) : [F.d]
+  const k = F.cue && A.has(F.cue) ? clamp(A.since(F.cue) / 1.0) : F.cue ? 0 : 1
+  const gl = F.glowCue && A.has(F.glowCue) && !A.reduced ? bump(A.since(F.glowCue), 1.4) : 0
+  const total = lines.join(' ').length
+  return (
+    <g>
+      {lines.map((l, j) => {
+        const before = lines.slice(0, j).join(' ').length
+        const shown = String(l).slice(0, Math.max(0, Math.round(k * total - before)))
+        const x = P ? 40 : 64, y = P ? 552 + j * 26 : 500
+        return (
+          <g key={j}>
+            {gl > 0.001 && <rect x={x - 8} y={y - 20} width={String(l).length * 19 * 0.53 + 16} height="27" rx="7" fill="var(--warning)" opacity={0.3 * gl} />}
+            {shown && <Txt x={x} y={y} s={19} w={600} anchor="start" fill="var(--text-primary)">{shown}</Txt>}
+          </g>
+        )
+      })}
     </g>
   )
 }
 
 // The homework's lab checklist (labPanel): an outline that draws itself, then items and notes typing on their words.
-function LabPanel({ A, P, L, x0, w }) {
+function LabPanel({ A, P, L, x0, w, rowsBottom = 0 }) {
   // phone: the title sits inside the panel too (panel round 1 of 1.4: without it the checklist had no heading)
-  const g = P ? { top: 356, bot: 646, title: 384, first: 416 } : { top: 338, bot: 512, title: 362, first: 388 }
+  const g0 = P ? { top: 356, bot: 646, title: 384, first: 416 } : { top: 338, bot: 512, title: 362, first: 388 }
+  // chapter 1.7 (CC3): a panel without a lab moves down to stay clear of the rows (its bottom stays put)
+  const dTop = L.lab ? 0 : Math.max(0, rowsBottom + (P ? 22 : 14) - g0.top)
+  const g = { top: g0.top + dTop, bot: g0.bot, title: g0.title + dTop, first: g0.first + dTop }
+  // item / note texts may be { d, p } (desktop / phone)
+  const txt = t => (t && typeof t === 'object' && !Array.isArray(t) ? (P ? t.p ?? t.d : t.d ?? t.p) : t)
   const outline = L.outlineCue && A.has(L.outlineCue) ? A.p(L.outlineCue, 0.9, 0, easeInOut) : L.outlineCue ? 0 : 1
   const h = g.bot - g.top
   const per = 2 * (w + h)
   // noteSlotCue / glowCue (aliases): the last note's dashed slot and its glow
-  const notes = (L.notes || []).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
+  const notes = (L.notes || []).map(it => [txt(it[0]), ...it.slice(1)]).map((it, k, arr) => (k === arr.length - 1 && (L.noteSlotCue || L.glowCue) ? [it[0], it[1], it[2] || L.noteSlotCue, it[3] || L.glowCue] : it))
+  const items = (L.items || []).map(it => [txt(it[0]), ...it.slice(1)])
   // desktop: the numbered items fill two even columns; the note with a slot (the one the teacher points at) sits in the
   // right column under them, and the other notes join into one footer line, so the steps never mix with the notes
-  const nI = (L.items || []).length, half = Math.ceil(nI / 2)
+  const nI = items.length, half = Math.ceil(nI / 2)
   const slotNote = notes.findIndex(it => it[2])
   const footer = notes.filter((_, j) => j !== slotNote)
   const slots = P
-    ? [...(L.items || []).map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
-    : [...(L.items || []).map(it => ({ it, note: false })), ...(slotNote >= 0 ? [{ it: notes[slotNote], note: true, slot: true }] : []), ...(footer.length ? [{ it: [footer.map(f => f[0]).join(' '), footer[0][1]], note: true, footer: true }] : [])]
+    ? [...items.map(it => ({ it, note: false })), ...notes.map(it => ({ it, note: true }))]
+    : [...items.map(it => ({ it, note: false })), ...(slotNote >= 0 ? [{ it: notes[slotNote], note: true, slot: true }] : []), ...(footer.length ? [{ it: [footer.map(f => f[0]).join(' '), footer[0][1]], note: true, footer: true }] : [])]
   const pos = k => {
     if (P) { const ni = slots.slice(0, k).filter(s => !s.note).length, nn = slots.slice(0, k).filter(s => s.note).length; return { x: x0 + 26, y: g.first + ni * 31 + nn * 27 } }
     const sl = slots[k]

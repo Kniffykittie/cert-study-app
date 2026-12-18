@@ -576,7 +576,9 @@ export function FourQs({ P, o = 1, rows = [], heading, compact = 0, loop = 0, fo
 // ====================================================================================================================
 // StoryGlyph: story-only art (drawn about ±20 units; scale with a transform)
 // ====================================================================================================================
-export function StoryGlyph({ kind, x = 0, y = 0, s = 1, c = 'var(--text-primary)', o = 1, rot = 0 }) {
+// chapter 1.7: `pencil`, and `paper` (a scratch-paper corner; its handwritten line `text` is drawn at full size, never
+// scaled: 19 units, start-anchored inside the sheet, `ts` to change the size)
+export function StoryGlyph({ kind, x = 0, y = 0, s = 1, c = 'var(--text-primary)', o = 1, rot = 0, text, ts = 19 }) {
   if (o <= 0.001) return null
   const st = { fill: 'none', stroke: c, strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
   let body = null
@@ -608,6 +610,17 @@ export function StoryGlyph({ kind, x = 0, y = 0, s = 1, c = 'var(--text-primary)
   if (kind === 'power') body = <path d="M 4 -16 L -6 2 L 2 2 L -4 16 L 10 -4 L 2 -4 L 8 -16 Z" fill={WARN} stroke={c} strokeWidth="1.6" strokeLinejoin="round" />
   if (kind === 'person2') body = <g {...st}>{[-9, 9].map(dx => <g key={dx}><circle cx={dx} cy="-7" r="6" /><path d={`M ${dx - 11} 15 Q ${dx - 11} 2 ${dx} 2 Q ${dx + 11} 2 ${dx + 11} 15`} /></g>)}</g>
   if (kind === 'pair') body = <g><rect x="-30" y="-14" width="60" height="28" rx="8" fill="var(--surface)" stroke={c} strokeWidth="2.2" />{[-13, 13].map(dx => <rect key={dx} x={dx - 10} y="-6" width="20" height="12" rx="3" fill="none" stroke={c} strokeWidth="2" />)}</g>
+  if (kind === 'pencil') body = <g {...st} strokeWidth="2.4"><path d="M -14 14 L -11 5 L 8 -14 L 14 -8 L -5 11 Z" /><path d="M -11 5 L -5 11 M 4 -10 L 10 -4" /><path d="M -14 14 L -12 8 L -8 12 Z" fill={c} /></g>
+  if (kind === 'paper') {
+    const w = 120 * s, h = 54 * s
+    return (
+      <g opacity={o} transform={rot ? `rotate(${rot} ${x} ${y})` : undefined}>
+        <path d={`M ${x - w / 2} ${y - h / 2} L ${x + w / 2 - 14 * s} ${y - h / 2} L ${x + w / 2} ${y - h / 2 + 14 * s} L ${x + w / 2} ${y + h / 2} L ${x - w / 2} ${y + h / 2} Z`} fill="var(--surface)" stroke={c} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d={`M ${x + w / 2 - 14 * s} ${y - h / 2} L ${x + w / 2 - 14 * s} ${y - h / 2 + 14 * s} L ${x + w / 2} ${y - h / 2 + 14 * s}`} fill="none" stroke={c} strokeWidth="1.8" strokeLinejoin="round" />
+        {text && <text x={x - w / 2 + 12} y={y + ts * 0.35} fontSize={ts} fontWeight="700" fontStyle="italic" fill={c} textAnchor="start">{text}</text>}
+      </g>
+    )
+  }
   if (kind === 'loop') body = <g {...st}><path d="M 8 -6 A 9 9 0 1 0 9 4" /><path d="M 4 -10 L 9 -5 L 3 -2" /></g>
   if (!body) {
     // fall back to the shared shape glyphs

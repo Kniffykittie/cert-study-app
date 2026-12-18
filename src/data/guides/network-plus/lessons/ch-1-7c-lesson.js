@@ -169,7 +169,7 @@ const LESSON_1_7C = {
           { part: 0, chips: [['read one address', 'single0'], ['network, broadcast', 'broadcast0']] },
           { part: 1, chips: [['carve into subnets', 'subnets0'], ['summarize blocks', 'summaries0'], ['special ranges', 'special0']] },
         ],
-        tags: [{ text: '✎ a twin for you after every card', cue: 'lifting1', at: [920, 506], pAt: [270, 300], anchor: 'end' }],
+        tags: [{ text: '✎ a twin for you after every card', cue: 'lifting1', at: [920, 506], pAt: [270, 300], anchor: 'end', pAnchor: 'middle' }],
       },
       beats: [
         // b0

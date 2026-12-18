@@ -4,7 +4,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import QuestionRunner from '@/components/guide/QuestionRunner'
 import { toAnswerQuestion, pageNumberOf, chapterSlug } from '@/data/guides'
-import { classPlan } from '@/data/guides/lessons'
+import { classPlan, labShortName } from '@/data/guides/lessons'
 import { TitleVisual, RoadmapVisual, StackVisual, XrayVisual, TerminalVisual, BeatCard, SeekBar, playSfx, fmtTime } from '@/components/guide/LessonVisuals'
 import { AnimScreen, resolveCues, cueTime, phraseChunks, pinSeconds } from '@/components/guide/LessonAnims'
 // each chapter's own animation scenes register themselves with LessonAnims when imported
@@ -35,6 +35,15 @@ import '@/components/guide/lessonAnims/np-1-6a'
 import '@/components/guide/lessonAnims/np-1-6b'
 import '@/components/guide/lessonAnims/np-1-6c'
 import '@/components/guide/lessonAnims/np-1-6d'
+import '@/components/guide/lessonAnims/np-1-7'
+import '@/components/guide/lessonAnims/np-1-7w'
+import '@/components/guide/lessonAnims/np-1-7a'
+import '@/components/guide/lessonAnims/np-1-7b'
+import '@/components/guide/lessonAnims/np-1-7c'
+import '@/components/guide/lessonAnims/np-1-7d'
+import '@/components/guide/lessonAnims/np-1-7e'
+import '@/components/guide/lessonAnims/np-1-7f'
+import '@/components/guide/lessonAnims/np-1-7g'
 import useEscapeKey from '@/lib/useEscapeKey'
 
 const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
@@ -1001,7 +1010,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   }
   const cardFor = card => {
     if (card.type === 'page' && !card.label && card.page) return { ...card, label: `Chapter ${chapter.id} · Page ${pageOf(card.page)}` }
-    if (card.type === 'lab' && card.lab && !card.label) { const l = labOf(card.lab); return l ? { ...card, label: `Lab ${l.number}: ${String(l.title).split(':')[0]}` } : card }
+    if (card.type === 'lab' && card.lab && !card.label) { const l = labOf(card.lab); return l ? { ...card, label: `Lab ${l.number}: ${labShortName(l.title).name}` } : card }
     return card
   }
   const englishVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang))
@@ -1012,10 +1021,10 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
-  // A narrated exam card always shows exactly what the narrator says (minus "On the exam:").
+  // A narrated exam card always shows exactly what the narrator says (minus "On the exam:" or "On the exam,").
   const pinCard = b => {
     if (!b.say) return b.pin
-    const text = b.say.replace(/^On the exam:\s*/i, '')
+    const text = b.say.replace(/^On the exam[:,]\s*/i, '')
     return { ...b.pin, text: text.charAt(0).toUpperCase() + text.slice(1) }
   }
   const pinLinks = scenes.flatMap(sc => sc.beats.filter(b => b.pin && b.pin.type === 'page').map(b => cardFor(pinCard(b))))

@@ -217,10 +217,10 @@ const LESSON_1_7 = {
         brightenCues: { mh: 0, cb: 1, conversion: 0 },
         // two fixed tags (both leave on b1's first cue, i1), then the aside in the first tag's place
         tags: [
-          { text: 'most math on the exam', cue: 't1', out: 'i1', at: [920, 512], anchor: 'end', pAt: [270, 420] },
-          { text: '+ useful on the job', cue: 't2', out: 'i1', at: [640, 512], anchor: 'end', pAt: [270, 456] },
+          { text: 'most math on the exam', cue: 't1', out: 'i1', at: [920, 506], anchor: 'end', pAt: [270, 420] },
+          { text: '+ useful on the job', cue: 't2', out: 'i1', at: [640, 506], anchor: 'end', pAt: [270, 456] },
         ],
-        aside: { text: 'every step, bit by bit', cue: 'aside', out: 'bye', at: [920, 512], pAt: [270, 450] },
+        aside: { text: 'every step, bit by bit', cue: 'aside', out: 'bye', at: [920, 506], anchor: 'end', pAt: [270, 450] },
       },
       beats: [
         // b0
