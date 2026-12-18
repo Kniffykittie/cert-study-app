@@ -118,7 +118,7 @@ const LESSON_1_7B = {
         // b2
         {
           say: 'Can it all fit? Try the obvious thing first: cut the block into equal pieces. Two halves give you two pieces of a hundred twenty-six usable addresses. Staff fits, but you have four needs and only two pieces.',
-          cues: { fit: 'fit', equal: 'equal', halves: 'halves', staff: 'staff', four: 'four', only: 'pieces#2' },
+          cues: { fit: 'fit', equal: 'equal', halves: 'halves', staff: 'staff', four: 'four', only: 'pieces#3' },
         },
         // b3
         {
@@ -843,7 +843,7 @@ const LESSON_1_7B = {
         // b0
         {
           say: 'Let\'s close Dana\'s board. The new building: VLSM, largest first, a slash twenty-five, twenty-six, twenty-seven and thirty, with twenty-eight addresses free at the end.',
-          cues: { board: 'board', building: 'building', largest: 'largest', free: 'free', end: 'end' },
+          cues: { board: 'board', building: 'building', largest: 'largest', t26: 'twentysix', t27: 'twentyseven', t30: 'thirty', free: 'free', end: 'end' },
         },
         // b1
         {
