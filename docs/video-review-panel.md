@@ -182,3 +182,28 @@ Process lessons: the four builders were resumed with their own context for each 
 (VISUAL_FIXES.md, then ROUND2_FIXES.md), and each checked its own frames with the preview tool; both full runs after
 the fix rounds passed first time.
 
+## Chapter 1.6 (Phase 225): one 32-minute video, full panel in two rounds
+
+Round 1 (all five graded GOOD): SME 257 claims, 2 wrong, both real: the loops scene said and drew 6 blocked links
+where a 2-leaf × 4-spine tree has 6 switches and 8 links, so Spanning Tree blocks 3; and the mesh "× 4+" bracket sat
+on the ports column instead of the links column. The blind beginner answered all 39 quiz items from the video.
+What the panel caught:
+- **A count that was never worked out on screen**: check every "N blocked / N links" against the drawing. The fix
+  built the count on its words (6 switches → 8 links → 3 blocked, "effectively one of four").
+- **A fix that stops short of the claim**: after the spare switch and UPS, SW1 is still a single point of failure,
+  just a shorter outage. The narration had implied it was solved.
+- **A homework order that contradicted the lists**: the narration put Lab 18 on Day 1 while every list and the
+  lab path start with Lab 17. Homework now follows lab-number order (Day 1 all pages, Day 2 Labs 17 + 18, Day 3
+  Lab 19 + quiz).
+- **Promises the recap didn't keep**: "four questions work on any design" needed partial mesh in the final recap.
+- **Device column names**: CDP's "Local Intrfce" was spoken and shown differently; the phone needed the real names.
+
+Round 2 (motion + phone): all round-1 phone MUSTs fixed; new MUSTs came from the fixes themselves (the /31 labels
+left on the real map instead of as a what-if, a loops pill that was never answered, crowding near the rebuilt
+chips). The motion MUST on TTL was only partly fixed in round 1, so round 2 checked it again (TTL 64 → 63 → 62).
+
+Process lessons: a stillness scan can miss a scene whose only change is a fill colour, so give a recolour a visible
+move too (a flash, a caption, a moving chip). Class-plan homework rows need `rowPulseMore` / `rowPulseAll` when the
+narration walks the list. A regression run of seven videos can exceed the background time limit: run the videos in
+two batches, and re-run a single flagged still before calling it a regression (a 10.5 s still in 1.5 under load did
+not reproduce).

@@ -49,9 +49,8 @@ const LESSONS = {
     '1.4': [{ ...LESSON_NP_1_4, audio: AUDIO_NP_1_4 }, { ...LESSON_NP_1_4B, audio: AUDIO_NP_1_4B }],
     // not recorded yet: the audio module (ch-1-5-audio.js) is added after recording
     '1.5': { ...LESSON_NP_1_5, audio: AUDIO_NP_1_5 },
-    // draft until it passes its checks and the panel; not recorded yet: the audio module (ch-1-6-audio.js) is added after
-    // recording. One lesson, no PATHS entry (the default path is right: plan "Component changes" 5)
-    '1.6': { ...LESSON_NP_1_6, audio: AUDIO_NP_1_6, draft: true },
+    // one lesson, no PATHS entry (the default path is right: plan "Component changes" 5)
+    '1.6': { ...LESSON_NP_1_6, audio: AUDIO_NP_1_6 },
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
