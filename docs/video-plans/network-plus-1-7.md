@@ -1,6 +1,6 @@
 # Network+ 1.7 IPv4 Addressing and Subnetting — Part 1 "Reading an IPv4 address" — video plan
 
-Status: DRAFT v1 (2026-12-18) · Standard: docs/video-build-standard.md · Model: docs/video-plans/network-plus-1-6.md
+Status: DRAFT v1.1 (reconciled), 2026-12-18 · Standard: docs/video-build-standard.md · Model: docs/video-plans/network-plus-1-6.md
 (APPROVED v3, built and shipped) for format and depth, docs/video-plans/network-plus-1-4.md for how parts share a map and
 a class plan, and every lesson in docs/video-review-panel.md applied up front (see "Lessons from the 1.3–1.6 reviews").
 
@@ -9,8 +9,11 @@ Chapter 1.7 is **three videos** (shared decision, PLANNER_BRIEF): Part 1 "Readin
 scenarios page's scenarios 1, 3, 4), Part 3 "Subnetting workout" (docs/video-plans/network-plus-1-7c.md, the patterns
 and compare pages). **This file also holds the sections all three parts share:** the three-part chapter map
 (`CHAPTER_1_7_MAP`), the full learning path (lessons.js `PATHS`), the class-plan intro layout every part uses, the
-subnetting pronunciation watch-list, the spoken-number conventions, and the full specs of the shared drawings in
-`np-1-7.js` (see "Shared sections for all three parts" and "Shared drawings (np-1-7.js)").
+subnetting pronunciation watch-list, the spoken-number and cue-key conventions, the ONE props spec of every drawing
+more than one part uses (`np-1-7.js`), the component changes all three parts need, and the one list of proposed chapter
+and lab edits (see "Shared sections for all three parts", "Shared components (np-1-7.js) — reconciled", "Component
+changes" and "Chapter and lab alignment (all three parts)"). The three drafts were reconciled into one game plan in
+v1.1 (Review log).
 
 ## Goals
 - Objective 1.7 ("Given a scenario, use appropriate IPv4 network addressing") has ten leaf bullets: APIPA, RFC1918,
@@ -102,7 +105,7 @@ b3–b4.
 ## Length
 Counted by script from the SAY lines below (scratchpad l17p1/plancheck.py, the 1.6 checker with the half-time marker on
 `and`; the six narrated exam pins included):
-- **3,859 words, 21 scenes, 98 beats** → ≈ 22 min at the Heart voice's ~175 wpm, **≈ 24 min recorded** at the 162 wpm
+- **3,868 words, 21 scenes, 98 beats** (v1.1) → ≈ 22 min at the Heart voice's ~175 wpm, **≈ 24 min recorded** at the 162 wpm
   1.6 actually recorded (1.6: 5,176 words → 32 min).
 - **Why this length for four pages:** the brief's rule for this chapter is "slow is right": every conversion and every
   AND is shown bit by bit, and each of the pages' worked examples gets its own scene (192 and 37 read, 168 converted, 200
@@ -153,34 +156,92 @@ Every number below was checked with Python's `ipaddress` module (scratchpad l17p
   address is "dot seventy", "dot eleven"; masks "two fifty-five dot two fifty-five dot two fifty-five dot one
   ninety-two"; prefixes "slash twenty-six"; powers "two to the sixth"; "h" (the host-bit count) is written "h" in SAY
   with a SPOKEN fix "aitch" (Pronunciation); "two oh three dot zero dot one one three dot zero" (1.3's reading of
-  203.0.113.x); "ten dot two fifty-five dot two fifty-five dot one". Binary strings are NEVER read digit by digit in
-  this video except one 8-digit string in to-binary b3 and b5 (the result of a conversion, said once each); everywhere
-  else the narration names the bits by place value ("the one twenty-eight and sixty-four bits are on"), which is how
-  the method works and keeps subtitles short.
+  203.0.113.x); "ten dot two fifty-five dot two fifty-five dot one". Binary strings are NEVER read digit by digit (v1.1,
+  for all three parts): the narration names the bits by runs or place values ("two ones, then six zeros", "ones under
+  one twenty-eight, thirty-two and eight"), which is how the method works and keeps subtitles short; the digits are on
+  screen.
 - Devices spoken: "FrontDesk", "ExamRoom", "Records", "WebHost", "R1", "SW1" (never needed: the map labels it), "ISP"
   (tiny b1), "Dana". No other device names. Labs named in narration: Lab twenty (tiny b1) and Lab twenty-one (solve b6); the
   plan scene describes the three labs by what they do, without numbers.
 
-## Chapter text alignment
-The video follows pages 1–4 and Scenario 2 exactly, except where noted. Items for the SME (none edited here):
-1. **Scenario 2's mechanism (ch-1-7.js lines 507–518, the scenarios page; the claim is line 511).** The page says the PC "can't reach its
-   gateway directly" because the gateway is outside its subnet. That is the exam's answer and Packet Tracer's
-   behaviour. Real operating systems differ (some still ARP for an off-subnet gateway, some refuse the route). The video
-   says "As far as this PC can tell, its gateway isn't on its network, so it has no way to hand anything to it" (solve
-   b3), which matches the page and the exam. **SME to confirm the wording.**
-2. **Page 1's "You'll create exactly that fault in this chapter's second lab"** (ch-1-7.js line 34): Lab 21 step 5 makes the mask
-   too BIG (/24 instead of /26), the opposite direction of Scenario 2 (too small). Not wrong; solve b6 says so ("you'll
-   break it the other way on purpose: a mask that's too big").
-3. **QUIZ 20 "What is 255.255.255.192 as a prefix length?" is tagged `page: 'binary'`** (ch-1-7-practice.js line 662),
-   but mask → prefix is taught on page 3 (`masks-cidr-notation`); page 2 only has the nine octet values. Its "Review:
-   page N" link sends the learner to page 2. Suggest `page: 'masks-cidr-notation'`.
-4. **CHECKS `subnetting` ordering item** (ch-1-7-practice.js line 190; mask → block size → block → broadcast) is tagged `subnetting` but the steps are
-   page 4's method. Not wrong (page 5 uses it); noted so Part 2 knows Part 1 already teaches the order.
-5. **The street-address and phone-number analogies.** Page 1 uses both (the street address in a sentence, the phone
-   number as the mapped analogy). The video does the same: the street address is one phrase with two small glyphs
-   (two-parts b0), the phone number is the mapped analogy with where it breaks (mask b4–b5).
-6. **R1's Loopback0.** Page 3's table and page 4's note both say /32 = "a route to one host, or a router's loopback
-   interface"; the video uses R1's real Loopback0 (10.255.255.1/32, from 1.4's labs and Lab 20 step 4–5). Same fact.
+## Chapter and lab alignment (all three parts)
+One list for the whole chapter (v1.1): every chapter or lab edit the three plans propose, with file, line, the problem
+and the exact replacement text. **None is applied here**; the chapter-alignment pass applies them. The videos already
+say what the replacement says. Lines are as of 2026-12-18.
+
+**A1 · Page 1's "exactly that fault"** — src/data/guides/network-plus/ch-1-7.js line 34 (ipv4-anatomy). Problem: the
+sentence before it names two faults (reach a remote server directly; send a neighbour's traffic to the router), and Lab
+21 step 5 creates only the first (a mask too BIG: /24 instead of /26). Replace "You'll create exactly that fault in this
+chapter's second lab." with: "You'll create the first of those faults, a mask that's too big, in this chapter's second
+lab." (Part 1 solve b6 says the same.)
+
+**A2 · Page 6's smallest-first claim** — ch-1-7.js line 245 (vlsm). Problem: here the hole (.4–.31) and the
+largest-first leftover (.228–.255) are both 28 addresses and each holds at most one /28 (.16/28, .240/28; checked), so
+"a scattered gap that only small subnets can use" doesn't tell them apart. Replace "…so it jumps to .32, leaving .4–.31
+as a gap. The /26 then lands at .64 and the /25 at .128. Everything still fits here, but the free space is now a
+scattered gap that only small subnets can use." with: "…so it jumps to .32, leaving .4–.31 as a hole in the middle of
+the plan. The /26 then lands at .64 and the /25 at .128. Everything still fits here, but the free space now sits between
+subnets instead of in one block at the end, and in a bigger plan every jump adds another hole." (the rest of the
+paragraph unchanged; Part 2 boundaries b3–b5).
+
+**A3 · North's four LANs** — ch-1-7.js line 274 (cidr worked example). Problem: Lab 22 (and Part 2 summarize) has North
+growing from ONE LAN (10.1.0.0/24, since Lab 18) to four. Replace "The North clinic has four LANs: 10.1.0.0/24,
+10.1.1.0/24, 10.1.2.0/24, and 10.1.3.0/24." with: "The North clinic's one LAN, 10.1.0.0/24, is growing to four:
+10.1.0.0/24, 10.1.1.0/24, 10.1.2.0/24, and 10.1.3.0/24."
+
+**A4 · Scenario 2's "can't reach its gateway directly"** — ch-1-7.js line 511 (scenarios, Scenario 2 step 2). Problem
+(SME to confirm the wording): real operating systems differ (some still ARP for an off-subnet gateway, some refuse the
+route); the exam's answer and Packet Tracer's behaviour is "unreachable". Replace "Its gateway, 192.168.10.1, is in the
+.0 subnet, not its own, so the PC can't reach its gateway directly." with: "Its gateway, 192.168.10.1, is in the .0
+subnet, not its own, so as far as the PC can tell, its gateway isn't on its network, and it has no way to hand traffic
+to it." (Part 1 solve b3's wording.)
+
+**A5 · QUIZ 20's page tag** — src/data/guides/network-plus/ch-1-7-practice.js line 662 ("What is 255.255.255.192 as a
+prefix length?", line 653). Problem: mask → prefix is taught on page 3; its "Review: page N" link sends the learner to
+page 2. Replace `page: 'binary',` with `page: 'masks-cidr-notation',`.
+
+**A6 · The subnetting ordering check's page tag** — ch-1-7-practice.js line 193 (CHECKS.subnetting, the ordering item
+at line 190, "Put the steps for finding a host's subnet in order."). Problem (optional; not wrong): the four steps are
+page 4's method (Part 1 block b0–b2); the check stays on page 5, only its Review link should point at page 4. Replace
+`page: 'subnetting',` (line 193 only) with `page: 'network-broadcast',`.
+
+**A7 · Lab 21's imaging room: 10 vs 12 devices** — src/data/labs/network-plus-guide.js lines 3483–3485 (Lab 21 step 6
+"Room to grow"). Problem: page 11 (ch-1-7.js line 472) and quiz Q26 (ch-1-7-practice.js line 737) say 12; Part 2
+boundaries b8 and Part 3 p10 teach 12 (plus the router, 13 ≤ 14 for a /28; the answer, .240/28, doesn't change).
+Replace in `story` "an imaging room with about 10 devices" with "an imaging room with 12 devices"; in `content` "choose
+a subnet for a 10-host imaging room" with "choose a subnet for a 12-device imaging room (count the router too)"; in
+`verify` "Ten hosts need a /28 (14 usable)." with "Twelve devices plus the router need a /28 (14 usable)."
+
+**A8 · Lab 20's title has no colon** — network-plus-guide.js line 3250 ("What Kind of Address Is That? APIPA,
+Loopback, and DHCP"). Problem: classPlan()'s short name was "the title before its first colon", i.e. the whole
+56-character title, which overflows a phone row and the end screen's lab card. Fixed in code instead (Component change
+6: the short name also ends at the first "?", giving "What Kind of Address Is That?"). Replacement text: none. Checked:
+the only other lab title with a "?" is Lab 44 "What Can We Afford to Lose?" (line 6853), where the "?" is the last
+character, so its short name doesn't change.
+
+**A9 · R1's Loopback0 in the brightwater-1-6-map.pkt chain** — network-plus-guide.js line 3320 (Lab 20 step 4: "the
+virtual interface you added for the syslog test in chapter 1.4's labs"). Verified, no edit: Lab 13 step 3 creates
+`interface loopback 0` / `ip address 10.255.255.1 255.255.255.255` (lines 2398–2399), its Simulation step shuts and
+re-enables it (line 2436, left up), and nothing removes it along brightwater-1-4-watch.pkt (Lab 13) → 1-5-annex (Lab 14)
+→ 1-5-backup (Lab 15) → 1-5-survey (Lab 16) → 1-6-map (Lab 17) → Lab 20. Part 1 tiny b3's "R1 has one" stands.
+
+**Video-only choices (no chapter edit; listed so reviewers don't flag them):**
+- **V1** (Part 1) The street-address and phone-number analogies follow page 1 (the street address in one phrase, the
+  phone number drawn, mapped and broken: two-parts b0, mask b4–b5); /32 uses R1's real Loopback0 (pages 3–4 say "a
+  router's loopback interface").
+- **V2** (Part 2) Lab 22's briefing names North's three new networks (grooming wing, pharmacy, boarding area) without
+  addresses; the video maps them to 10.1.1 / 10.1.2 / 10.1.3, so "ping the pharmacy" is 10.1.2.1, Lab 22 step 1's ping.
+- **V3** (Part 2) Classes are taught before CIDR (page 10 before page 7, because page 7 opens on the class sizes); the
+  map's Part 2 items are in that order and the player's page chip shows each scene's real page.
+- **V4** (Part 2) The scenarios page's scenarios are shown as 1, 3, 4; scenario 2 is Part 1's cold open.
+- **V5** (Part 3) Q21, Q22, Q25 and Q26 are the patterns page's own worked examples, worked as the page works them; the
+  twins are new problems (checked against the chapter, practice file and labs).
+- **V6** (Part 3) Pattern 10's twin, 172.16.40.232/29, is the block chapter 2.2's Lab 29 uses for management VLAN 99
+  (network-plus-guide.js line 4677).
+- **V7** (Part 3) Page numbers spoken: binary 2, network-broadcast (the calculator) 4, vlsm 6, cidr 7, patterns 11,
+  scenarios 12, compare 13.
+- **V8** (Parts 2 and 3) Lab 21's last step (the imaging room's /28) is taught in Part 2 boundaries b8, before the lab,
+  and recalled in Part 3 p10; Part 3 p9 b4's "three routes, as part two showed" points at Part 2 not-clean b2.
 
 ## Story
 - **Cold open (problem):** class picks up where 1.6 handed off ("what all those /30s in today's labs really mean"). Dana
@@ -209,8 +270,8 @@ The video follows pages 1–4 and Scenario 2 exactly, except where noted. Items 
 | 5 | octets | Thirty-two bits, four octets | 124 | ipv4-anatomy | `addr-bits` (new; BitCells) | — |
 | 6 | two-parts | Network part, host part | 201 | ipv4-anatomy | `two-parts` (new; LanMap, BitCells) | — |
 | 7 | mask | The mask draws the line | 264 | ipv4-anatomy | `mask-line` (new; BitCells, MaskLine, PhoneCard) | — |
-| 8 | place | Binary place values | 218 | binary | `bit-place` (new; BitCells big) | — |
-| 9 | to-binary | From a number to bits | 199 | binary | `to-binary` (new; BitCells big, Counter) | G1 |
+| 8 | place | Binary place values | 220 | binary | `bit-place` (new; BitCells big) | — |
+| 9 | to-binary | From a number to bits | 206 | binary | `to-binary` (new; BitCells big, Counter) | G1 |
 | 10 | nine | Only nine mask values | 160 | binary | `mask-nine` (new; MaskLadder, PowRow) | — |
 | 11 | prefix | Prefix to mask, and back | 193 | masks-cidr-notation | `prefix-mask` (new; BitCells) | — |
 | 12 | hosts | How many hosts? | 228 | masks-cidr-notation | `host-count` (new; BitCells, AddrGrid, RowTable) | exam pin |
@@ -223,13 +284,29 @@ The video follows pages 1–4 and Scenario 2 exactly, except where noted. Items 
 | 19 | solve | The ticket, solved | 321 | scenarios (Scenario 2) | `ticket-solve` (new; LanMap, AddressCard, BlockLine, TicketCard) | G3, exam pin, Lab 21 |
 | 20 | next1 | Part one, done | 64 | — | `part-map` closing (reused) | — |
 | 21 | homework1 | Homework | 136 | — | `class-plan` homework + practice panel (Component change 3) | — |
-| | | **total** (98 beats) | **3,859** | ≈ 22 min at 175 wpm · **≈ 24 min recorded** | | |
+| | | **total** (98 beats) | **3,868** | ≈ 22 min at 175 wpm · **≈ 24 min recorded** | | |
 
 (Words per scene are counted by script, pins included; the longest-run table is in "Motion plan check".)
 
-Scene components live in `src/components/guide/lessonAnims/np-1-7.js` (the shared drawings, used by all three parts)
-and, for Part 1, **np-1-7a.js** (open … prefix) and **np-1-7b.js** (hosts … solve), so two builders can work in
-parallel. **Parts 2 and 3 take the next letters (np-1-7c.js onward); reconcile the letters at plan review.**
+**Files (decided at reconciliation, all three parts).** title, map, plan, next and homework scenes use teach.js
+(`title-icons`, `part-map`, `class-plan`) and need no scene file. Each part's scene builders are split so builders can
+work in parallel; every drawing more than one part uses is in np-1-7.js with ONE spec ("Shared components (np-1-7.js) —
+reconciled"); a drawing only one part uses lives in that part's scene file.
+
+| File | Part | Scenes | Part-only drawings | ≈ words |
+|---|---|---|---|---|
+| np-1-7.js | all | — | BitCells (+ bitGeo), MaskLine, AndLadder, BlockLine (+ blockGeo), AddrTiles, AddressCard, PowRow, MaskLadder, AddrGrid, LanMap, PowLadder, BitStrip | — |
+| np-1-7a.js | 1 | open, octets, two-parts, mask, place, to-binary, nine, prefix | PhoneCard | 1,545 |
+| np-1-7b.js | 1 | hosts, and, and26, reserved, block, big-block, tiny, solve | — | 1,915 |
+| np-1-7c.js | 2 | open, why-split, borrow, two-questions, vlsm-why, vlsm-build, boundaries, classes | DotNet, ParkingLot, WB_DECK_17B (exported) | 2,029 |
+| np-1-7d.js | 2 | cidr, summarize, not-clean, private, apipa, loopback, scenarios, final | WasteGrid, LoopPC, RoomPlan, PairList | 2,197 |
+| np-1-7w.js | 3 | — (workout pieces every Part 3 scene uses) | WorkoutFrame (ProblemCard, ThreeNums, DeckDots), Countdown, AnswerRows, the `workout-card` shell | — |
+| np-1-7e.js | 3 | open, toolkit, p1, p2, p3 | DeckStack, SlotBox | 1,656 |
+| np-1-7f.js | 3 | p4, p5, p6, p7 | TwoSides | 1,329 |
+| np-1-7g.js | 3 | p8, p9, p10, quickref, final | NetStrip, StepList, LookAlikes, DeckGrid | 1,320 |
+
+LessonPlayer.js imports np-1-7a … g and np-1-7w (np-1-7.js comes with them). np-1-7.js is built, linted alone and
+frozen first; Parts 2 and 3 build on it.
 
 ### Conventions used in every scene below (same as 1.3–1.6)
 - «word» = the cue word: the event fires on the FIRST occurrence of that word in this beat's SAY; «word#2» = its second
@@ -237,6 +314,13 @@ parallel. **Parts 2 and 3 take the next letters (np-1-7c.js onward); reconcile t
   are one cue («sixty-four» = "sixtyfour", «ninety-two» = "ninetytwo"). The cue KEY is the word itself (normalised)
   unless written «word→key»; keys are unique within a scene (checked by script). Cue words never appear with
   guillemets outside their own beat.
+- **Cue keys (all three parts, decided v1.1).** The lesson file writes every key explicitly (`cues: { key: 'word#n' }`)
+  and a scene never reuses a key: a new key per beat within a scene (scripts/lesson-qa static fails duplicates; a key
+  reused in a scene silently takes the later beat's time). In the plans, «word→key» names the key; a plain «word» has a
+  default key: **Parts 1 and 2** the normalised word itself (so a word cued in two beats of one scene carries →key),
+  **Part 3** the normalised word + the beat number (+ `k<n>` for «word#n», e.g. «eight#2» in b3 → `eight3k2`), because
+  its scenes cue the same numbers beat after beat. Each file is checked with its default (Motion plan check of each
+  file): 0 duplicate keys in any scene of any part.
 - **Each beat's SHOW list is its said → shown table** (one entry per spoken claim, number or term: the cue word, what
   appears, and where the phone differs), the 1.6 format.
 - **Numbers on screen are digits, numbers in SAY are words** ("Addresses and names → Spoken numbers"). Device names are
@@ -250,8 +334,9 @@ parallel. **Parts 2 and 3 take the next letters (np-1-7c.js onward); reconcile t
   /20 trap chips (big-block b4), the bits that flip when the line moves (mask b5). **Neutral ✕** (XBadge `tone:
   'neutral'`): a value that can't exist or can't be used by design (a mixed mask, "300", the network address offered to
   a PC, the "too-direct" what-if paths in two-parts b3). **Network bits are filled cells** (`tint('var(--text-primary)',
-  18)`), **host bits are open cells**: never a layer colour (purple is layer 3 in 1.1, so it is not used for "network");
-  the brackets and tags carry the words.
+  18)`), **host bits are open cells** (no fill, a thin solid outline), and a **dashed** outline means an empty slot
+  (nothing typed yet): one convention for all three parts. Never a layer colour (purple is layer 3 in 1.1, so it is not
+  used for "network"); the brackets and tags carry the words.
 - **Never scale text.** BitCells change cell size by layout, never label size; labels ≥ 20 desktop / ≥ 19 phone units;
   bit digits mono ≥ 20 desktop / ≥ 22 phone.
 - **Content text is never faint.** Place values, bit digits, decimals and tags use `--text-primary` or
@@ -272,6 +357,25 @@ parallel. **Parts 2 and 3 take the next letters (np-1-7c.js onward); reconcile t
 
 ## Shared sections for all three parts (Parts 2 and 3 reference these)
 
+### Reconciliation decisions (v1.1; the three plans cite these by number)
+1. Files: np-1-7.js holds every drawing more than one part uses; scene files Part 1 np-1-7a/b, Part 2 np-1-7c/d, Part 3
+   np-1-7w (workout pieces) + np-1-7e/f/g (Scenes → Files).
+2. One component per job, one props spec, in this file ("Shared components (np-1-7.js) — reconciled").
+3. Class-plan intros use `doneSummary` + `laterSummary` (Component change 2), no explicit intro heights.
+4. One learning path (`PATHS['1.7']` with `also`), identical in all three files; every class-plan and homework row
+   follows it.
+5. Chapter map label "Chapter 1.7 · IPv4 addressing"; Part 2's items in teaching order; `wrapItems` and `recaps`
+   (Component change 4); the same map mechanics in all three parts.
+6. classPlan()'s short lab name also ends at the first "?" (Component change 6).
+7. Part 2 teaches placing the imaging room's /28 in the leftover space (boundaries b8) because Lab 21 asks for it (12
+   devices); Part 3's pattern 10 recalls it.
+8. Part 3's workout twins are not predict beats (each part ≤ 3 predicts); the countdown beat stays.
+9. Cue keys: explicit in the lesson file, a new key per beat within a scene (Conventions → "Cue keys").
+10. Terms are defined in one part only and never used before it (Notes for Parts 2 and 3); cross-references point at
+    real beats.
+11. Notation: numbers as words in SAY; binary named by runs or place values, never digit by digit; powers as
+    superscripts on screen; never 32 binary digits in one phone row; no red except a real fault.
+
 ### The chapter map (`CHAPTER_1_7_MAP`, exported from ch-1-7-lesson.js, imported by ch-1-7b and ch-1-7c)
 ```
 export const CHAPTER_1_7_MAP = {
@@ -280,13 +384,14 @@ export const CHAPTER_1_7_MAP = {
     { title: 'Reading an IPv4 address', short: 'Reading an IPv4 address', minutes: <recorded>,
       items: ['32 bits, two parts', 'Binary in your head', 'Masks and prefixes', 'Network, broadcast, usable'] },
     { title: 'Carving, combining, and special addresses', short: 'Carving, combining, special', minutes: <recorded>,
-      items: ['Subnetting', 'VLSM', 'Summarization', 'Private and public', 'APIPA and loopback', 'Classes'] },
+      items: ['Subnetting', 'VLSM', 'Classes', 'Summarization', 'Private and public', 'APIPA and loopback'] },
     { title: 'Subnetting workout', short: 'Subnetting workout', minutes: <recorded>,
       items: ['Ten exam patterns', 'h, b and the block'] },
   ],
 }
 ```
-The items are the brief's wording, unchanged. The `chapter` label is shortened to "Chapter 1.7 · IPv4 addressing"
+The items are the brief's wording; Part 2's are in TEACHING order (classes before summarization, decided v1.1, so they
+light top to bottom in all three map scenes). The `chapter` label is "Chapter 1.7 · IPv4 addressing"
 (29 characters): the full "… IPv4 addressing and subnetting" (44) at the phone's 22 units runs to ≈ x 512–570 from
 x 28, past the 24-unit margin. **One layout issue in the items, no wording change:** with three cards on desktop each card is
 (960 − 80 − 48) / 3 = 277 units wide, and an item is drawn at x + 24 with "• " in 20-unit text, leaving ≈ 241 units
@@ -298,6 +403,15 @@ Part 2's card title wraps to two lines and its six items fit (70 + 56 + 18 + 6 �
 wide: every item fits on one line ("• Network, broadcast, usable" ≈ 298 units at 19). Phone compact lines: "Part 2:
 Carving, combining, special" (35 characters ≈ 372 units) and "Part 3: Subnetting workout" fit the 484-wide compact card.
 Parts 2 and 3 use the same object with `current: 1` / `current: 2`.
+
+**The same map mechanics in all three parts (decided v1.1).** Every map scene sets `wrapItems: true` (Component change
+4) and uses the same cues: "You are here" on the opening word (`here`), `minutesCue` (the "about N min" on each card),
+`previewCue` (this part's items at 35%) and `itemCues`, one cue per item in ITEM order. Done parts show ✓ (`doneParts`,
+`donePop`) and their recall chips (`recap` for one part: Part 2's map; `recaps` for two: Part 3's map, Component change
+4). Every closing scene (`next1`, `next`, Part 3's `next`) uses `doneCues` (item order), `moveCue` and `nextItemCues`
+(item order). Part 1: map b0–b2 here; Part 2: map (here «Here's», mins «class», preview «constantly», items i1–i6 on
+subnetting / VLSM / classes / summarization / private / APIPA); Part 3: map (here «map», mins «slowly», preview «Today»,
+items i1–i2).
 
 ### The learning path (lessons.js `PATHS['network-plus']['1.7']`)
 Shared decision: video 1 → pages 1–4 → video 2 → pages 5–10 + scenarios → Labs 20, 21, 22 → video 3 → patterns +
@@ -323,25 +437,26 @@ one pages step carry extra pages (`also: [12]`), so each "read" step stays one r
 LearningPath checklist on chapter page 1 shows the same steps (LearningPath.js reads `also` for its "pages" status: a
 step is done when every listed page has been reached). Homework per part (rows between its video and the next):
 Part 1 = pages 1–4; Part 2 = pages 5–10 + 12, Labs 20–22; Part 3 = pages 11 + 13, the quiz. `next`: Part 1 → "Next
-class: video part 2", Part 2 → "video part 3", Part 3 → "Next class: chapter 1.8".
+class: video part 2", Part 2 → "video part 3", Part 3 → "Next class: chapter 1.8". **This PATHS block is copied
+verbatim into Parts 2 and 3 ("Class plan rows"); every class-plan and homework row in the three files follows it.**
 
-### The class-plan intro layout (all three parts)
-Ten rows do not fit at today's heights (desktop 396 units between y 116 and 512; phone 522 between y 118 and 640) with
-`compactOther` alone (desktop 2 × 54 + 8 × 40 = 428). **Component change 2 (`foldLabs`)**: in an intro with
-`compactOther`, a run of consecutive COMPACT lab rows folds into one compact row "Labs 20 · 21 · 22" (label-only, lights
-on the run's first row cue; `rowGlyphs` may sit on it). The labs are compact in Part 1's and Part 3's intros (outside
-their block) and full rows in Part 2's (inside its block). Heights:
-- **Part 1 intro** (block = video 1 + pages 1–4): rows today 54 · pages 54 · v2 40 · pages 5–10 + 12 40 · labs
-  (folded) 40 · v3 40 · pages 11 + 13 40 · quiz 40 = **348 ≤ 396** desktop; phone 64 · 64 · 52 × 6 = **440 ≤ 522**.
-- **Part 3 intro** (block = video 3 + pages 11 + 13 + quiz): rows before it compact: v1, pages 1–4, v2, pages 5–10 + 12,
-  labs (folded) = 5 × 40 + today 54 + pages 54 + quiz 54 = 362 ≤ 396; phone 5 × 52 + 64 + 64 + 64 = 452 ≤ 522. (Part 3
-  may prefer `doneSummary` for the first five; either fits.)
-- **Part 2 intro** (block = video 2, pages 5–10 + 12, Labs 20, 21, 22 as full rows): v1 40 · pages 1–4 40 · today 54 ·
-  pages 54 · 3 labs × 54 · v3 40 · pages 11 + 13 40 · quiz 40 = 470 > 396 desktop; phone 52 + 52 + 64 + 64 + 3 × 80 +
-  3 × 52 = 628 > 522. **Part 2 does not fit with today's heights.** Suggested (for the Part 2 planner; reconcile at
-  review): `doneSummary` for v1 + pages 1–4 (one 40 row: "Done: video 1 · pages 1–4"), explicit `heights` with full rows
-  48 and compact 34: 34 + 48 + 48 + 3 × 48 + 3 × 34 = 376 ≤ 396; phone 48 + 60 + 60 + 3 × 72 + 3 × 46 = 522 ≤ 522 (lab
-  rows 72 hold two 19-unit lines). Flagged in "For the build".
+### The class-plan intro (all three parts; decided v1.1)
+Each intro shows the whole path with this part's block (today's video up to the next video) as full rows. Rows before
+the block fold into ONE `doneSummary` row and rows after it into ONE `laterSummary` row (Component change 2). No part
+sets explicit intro heights, `compactOther` or a lab fold (v1's `foldLabs` is dropped). Summary rows are 40 desktop /
+52 phone for one line, + 26 / + 24 per extra line; their parts wrap greedily (part width ≈ characters × 10.1 at 19
+units, 50 between parts; text from x0 + 58 to the row's right edge − 16, less any inline glyphs). When the rows total
+under 70% of the band (desktop 396 between y 116 and 512, phone 522 between y 118 and 640) they are centred vertically.
+
+| Part | Rows (desktop / phone height) | Desktop | Phone |
+|---|---|---|---|
+| 1 | today 54 / 64 · Read pages 1–4 54 / 64 · laterSummary "Then: video 2 · pages 5–10 + 12 · Labs 20–22 [3 glyphs] · video 3 · pages 11 + 13 · quiz" (desktop 2 lines = 66; phone 3 lines = 100) | 174 ≤ 396, centred | 228 ≤ 522, centred |
+| 2 | doneSummary "✓ Part 1 · pages 1–4" 40 / 52 · today 54 / 64 · Read pages 5–10 + 12 54 / 64 · Lab 20, 21, 22 54 / 80 each · laterSummary "Then: video 3 · pages 11 + 13 · quiz" 40 / 52 (one line each: 402 of 418 units on phones) | 350 ≤ 396 | 472 ≤ 522 |
+| 3 | doneSummary "✓ Parts 1–2 · pages 1–10 + 12 · Labs 20–22" (desktop 1 line = 40; phone 2 lines = 76) · today 54 / 64 · Read pages 11 + 13 54 / 64 · Chapter quiz 54 / 64 | 202 ≤ 396, centred | 268 ≤ 522, centred |
+
+Part 1's summary lines: desktop "Then: video 2 · pages 5–10 + 12 · Labs 20–22 [glyphs] · video 3" (≈ 701 of 806 units)
+/ "pages 11 + 13 · quiz"; phone "Then: video 2 · pages 5–10 + 12" / "Labs 20–22 [glyphs] · video 3" / "pages 11 + 13 ·
+quiz" (≤ 332 of 418). Part 3's phone summary: "✓ Parts 1–2 · pages 1–10 + 12" / "Labs 20–22".
 
 ### Spoken-number and vocabulary conventions (all three parts)
 - Addresses, masks, prefixes, powers and counts are WORDS in SAY (see "Addresses and names → Spoken numbers"):
@@ -349,16 +464,20 @@ their block) and full rows in Part 2's (inside its block). Heights:
   "slash twenty-six", "two to the sixth", "sixty-two", "four thousand ninety-four", "one thousand twenty-two". After
   the first full reading in a scene, an address is shortened to its changing part ("dot seventy", "dot thirty-two dot
   zero").
-- Binary strings are named by their place values, not read digit by digit (Part 1 reads two 8-bit strings once each,
-  in to-binary).
+- Binary strings are named by their runs or place values, never read digit by digit, in all three parts ("two ones,
+  then six zeros"; "only the one bit on"; "one, then zero: class B"); the digits are on screen. Phones never show 32
+  binary digits in one row (16 at most).
 - Terms Part 1 DEFINES that Parts 2 and 3 use without re-teaching: octet, dotted decimal, network part / host part,
   subnet mask, prefix length, host bits **h** (hosts b0: "I'll call that number h"), 2^h − 2, the AND, **interesting
   octet** (and b5), **block size** = 256 − the interesting octet (block b1, "some people call it the magic number",
   block b5), network address, broadcast address, limited broadcast, usable range, /30 /31 /32, the default-gateway
   rule. Part 2 defines subnet (as "one network defined by an address and a mask" Part 1 already says it in reserved
   b0), borrowed bits **b**, VLSM, summarization, the special ranges and classes; Part 3 uses h, b and the block.
-- On screen: powers as Unicode superscripts (2⁶, 2⁸, 2¹², 2ʰ − 2; Component note: check the app font has ʰ U+02B0,
-  else draw "h" as a raised tspan at 0.7 size); mono digits for bits and addresses; "≠" amber, "=" neutral.
+- On screen: powers as Unicode superscripts (2⁶, 2⁸, 2¹², 2ʰ − 2, 2ᵇ; check the app font has ʰ U+02B0 and ᵇ U+1D47,
+  else draw the letter as a raised tspan at 0.7 size); mono digits for bits and addresses; "≠" amber, "=" neutral.
+  Where a plan writes "2^h" or "2^b" it means the superscript form.
+- No red in any part except a real fault the narration names (each part's Conventions list its red events; Part 3 has
+  none).
 
 ### Subnetting pronunciation watch-list (shared; phonemize every entry IN CONTEXT before recording)
 Proposed SPOKEN replacements (audio only; subtitles keep the SAY form). Check each with `Tokenizer().phonemize` in its
@@ -388,86 +507,181 @@ sentence first; add a fix only where the reading is wrong.
   number-run rule keeps it whole, so check the phone chunk with its lead-in ("Subnet mask:") still fits 72 characters,
   and if not, add a comma before the mask in SAY so the lead-in becomes its own chunk.
 
-### Shared drawings (np-1-7.js)
-Every drawing is linted ALONE (desktop + phone, every state, every label on) before any scene uses it, as 1.4 did with
-DoorBuilding and 1.6 with BrightMap. Device icons are np-1-6 `Dev` / `Link` / `Lt` / `Hull` (the BrightMap's own
-primitives), so 1.7's clinic looks like 1.6's. Coordinates below are the starting geometry; the first preview capture
-checks them (For the build 3).
+### Shared components (np-1-7.js) — reconciled
+**One file, one spec per job (v1.1).** `src/components/guide/lessonAnims/np-1-7.js` holds every drawing more than one
+part uses; each has ONE props spec here, with its defaults, and Parts 2 and 3 use only these names. The drafts'
+overlapping proposals were merged: Part 2's OctetRow → **BitCells** (`row8` / `big8`) + **MaskLine**; Part 2's BitStack
+→ **AndLadder** (`mode: 'bits'`, N rows); Part 2's HLadder and Part 3's PowLadder → **PowLadder**; Part 2's BitStrip and
+Part 3's PrefixRuler → **BitStrip**; Part 3's OctetBoxes → **AddrTiles**; Part 3's MaskNine → **MaskLadder** (`layout:
+'row'`); Part 3's SplitBar and FreeBar, and Part 2's plan bar and class ruler → **BlockLine** (`split`, `segs`,
+`window`, `candidate`); Part 2's apipa mini clinic → **LanMap** (`center`). Every component is linted ALONE (desktop +
+phone, every state, every label on, the longest text any part gives it) and its props frozen before Parts 2 and 3
+build. Coordinates are defaults; a scene passes its own (each scene's Set says which). What a scene draws AROUND a
+component (pills, tags, arrows, captions, chips) is scene-level, drawn with KIT pieces and placed with the exported
+geometry helpers `bitGeo` and `blockGeo`, so the components carry only what they draw themselves.
+
+Common to all: `P` (phone layout) and `o` (opacity, default 1). Colours: network bits / used space = `tint('var(
+--text-primary)', 18)` fill; host bits = open cell (no fill, thin solid `--text-secondary` outline); an EMPTY slot (no
+value yet) = dashed outline; amber (`--warning`) = the line, borrowed bits, the interesting octet, a trap, a hole;
+neutral ✕ = wrong by design; red only for a fault the scene names (`tone: 'fault'`); ✓ = `--success`. Never a layer
+colour. Text never scales with a drawing: labels ≥ 20 desktop / ≥ 19 phone units.
 
 **bitGeo(P, { n = 32, mode, x, y, cell, gap, octGap, pitch })** → `{ cells: [{ x, y, w, h, octet, bit }], octets:
-[{ x0, x1, y, cx }], boundary(k) → [x, y0, y1] }` (k = 0…n, the edge after bit k, used by MaskLine and brackets).
-Modes and defaults:
-- `row32` (desktop): cells 22 × 30, octet gap 18 → 4 × 176 + 3 × 18 = 758 wide, x 101–859; digits mono 20.
-- `stack32` (phone): four rows of 8, cells 40 × 40, x 150–470, row pitch 54; digits mono 22; the octet decimal
-  end-anchored at x 132 (24 units); boundary(k) for k mid-row is a vertical line in that row only.
-- `big8` (one octet, focused): desktop cells 64 × 64, gap 8 → x 196–764, digits mono 34, place values 22 units at
-  y − 18; phone cells 52 × 52, gap 6 → x 41–499, digits mono 28, place values 20 units at y − 14.
+[{ x0, x1, y, cx }], boundary(k) → [x, y0, y1] }` (k = 0…n, the edge after bit k; used by MaskLine and brackets).
+Defaults per mode (`x` = left edge, `y` = top of the first row, all overridable):
+- `row32` (desktop): cells 22 × 30, octet gap 18 → x 101–859 (758 wide); digits mono 20.
+- `stack32` (phone): four rows of 8, cells 40 × 40, x 150–470, row pitch 54 (40 = no row gaps); digits mono 22; the
+  octet decimal end-anchored at x 132 (24 units); boundary(k) mid-row is a vertical line in that row only.
+- `big8` (one octet, focused): desktop cells 64 × 64, gap 8 → x 196–764, digits mono 34, place values 22 at y − 18;
+  phone 52 × 52, gap 6 → x 41–499, digits mono 28, place values 20 at y − 14. Parts pass their own: Part 2 borrow and
+  classes `x 240, cell 60` desktop / `x 62, cell 52` phone (digits 28 / 24, places 19 at y − 14); Part 3's work area
+  `x 80, cell 48, gap 8` desktop (places 19 / 700 at y − 34) / `x 40, cell 46, gap 6` phone.
 - `row16` (two octets, the AND demo): desktop cells 30 × 34, octet gap 20 → x 330–830 (label lane x 60–300); phone two
   stacked rows of 8, cells 40 × 40, x 150–470 (label lane x 24–132).
-- `row8` (one octet in a ladder): desktop cells 44 × 34, gap 4 → 380 wide; phone cells 44 × 40, gap 4 → x 118–498.
+- `row8` (one octet in a ladder or a small row): desktop cells 44 × 34, gap 4 → 380 wide; phone 44 × 40, gap 4 → x
+  118–498. Part 2 vlsm-why passes `cell 40`.
+No mode puts more than 16 bit digits on one phone row.
 
-**BitCells({ P, geo, bits, typeP = 1, state = {}, place = 0, dec = [], decO = 1, cursor, cursorO = 0, netTo, o = 1,
-sum, sumO = 0, pulse })** — draws a bitGeo layout.
-- `bits`: a string of 0/1 per cell, or null for empty dashed outlines (a slot waiting to be filled); `typeP` 0…1 types
-  the digits left to right (each digit pops in 0.12 s).
-- `state[i]`: `{ hi, warn, dim, ring, flip }` per cell (hi = soft glow, warn = amber outline, dim = 35%, ring = a
-  growing ring once, flip = the digit rotates through its change).
-- `netTo` (0…n): cells before it are FILLED (network), the rest open (host). Animatable: as it changes, the fill sweeps
-  cell by cell.
-- `place`: 0…1, the place values 128 … 1 above each octet (in `big8` above each cell; in `row32` / `stack32` not drawn).
-- `dec`: per-octet decimals above the octet (row32) or at its left (stack32), each with its own opacity.
-- `cursor`: a cell index; draws a vertical amber bar before that cell plus a soft column glow (the subtraction method
-  and the AND sweep).
-- `sum`: a text under the row ("128 + 64 = 192"), typed by `sumO`; desktop 26 units at y + h + 46, phone 24 units at
-  y + h + 40 (≤ 26 characters on phones, else two lines).
+**BitCells({ P, geo, bits = null, typeP = 1, cellO = [], state = {}, netTo, borrow, place = 0, placeHi = [], dec = [],
+decO = 1, cursor = null, cursorO = 0, sum, sumO = 0, sumAt = 'below', label, labelO = 1, badge, brackets = [], pulse =
+0, o = 1 })** — draws a bitGeo layout.
+- `bits`: a string of '0' | '1' | 'x' per cell ('x' = a bit that doesn't matter: Part 2 classes "0xxxxxxx"), or null for
+  empty dashed slots. `typeP` 0…1 types the digits left to right (each pops in 0.12 s); `cellO[i]` sets one digit's
+  opacity, for digits typed one cue at a time (Part 3 p4).
+- `state[i]`: `{ hi, warn, dim, ring, flip }` (soft glow · amber outline · 35% · a ring once · the digit rotates
+  through its change).
+- `netTo` (0…n, animatable): cells before it FILLED (network), the rest open (host); the fill sweeps cell by cell.
+- `borrow: [from, to, p]`: those cells get an amber outline and a "borrowed" bracket under them (19 units), drawn by `p`
+  (Part 2 borrow).
+- `place` 0…1: the place values 128 … 1 over each octet's cells (`big8`, `row8`, `row16`; not drawn on `row32` /
+  `stack32`); `placeHi: [i]` lights single place values (Part 3 p2 b2).
+- `dec`: per-octet decimals (row32 above the octet, stack32 left of the row); `decO` a number or a per-octet array.
+- `cursor`: a cell index; an amber bar before that cell plus a soft column glow (the subtraction method, an AND sweep).
+- `sum`: a text typed by `sumO`; `sumAt: 'below'` (desktop 26 units at y + h + 46, phone 24 at y + h + 40; ≤ 26
+  characters a line on phones, else two lines) or `'right'` (desktop x + row width + 20, 22 units: Part 2's "= 127",
+  Part 3's "= 248"; phones always below).
+- `label`: a row label (19 / 700) start-anchored 16 left of the row, or over the row on phones when there's no room
+  (Part 3's "network", "broadcast", "a mask").
+- `badge: { kind: 'ok' | 'no', o }`: ✓ or neutral ✕ at the row's right end.
+- `brackets: [{ from, to, text, side: 'top' | 'bottom', o }]` (19 units): Part 2's "host bits", "h = 6", "= subnet
+  number", "7 host bits · big".
+- `pulse` 0…1: a light that sweeps the cells left to right once.
 
-**MaskLine({ P, geo, k, o = 1, tags, bracketO = 0, label, labelO })** — the amber divider at boundary k (k may be
-fractional while it slides; on stack32 it travels along the rows), drawn 30 units above and below the cells, with
-optional brackets under the cells: "network" over bits 0…k−1 and "host" over k…n−1 (20 units desktop at cells' bottom
-+ 34; phone: brackets sit right of the stack only when the row is wholly network or host; a mid-row split shows two
-mini brackets under that row with "net" / "host" at 19 units). `label` is a pill on the line's top ("the line").
+**MaskLine({ P, geo, k, o = 1, bracketO = 0, tags = { net: 'network', host: 'host' }, label, labelO = 0 })** — the amber
+divider at boundary k of a bitGeo layout (k may be fractional while it slides; on `stack32` a horizontal line between
+rows at an octet boundary, a vertical segment inside a row otherwise), drawn 30 units past the cells. `bracketO` draws
+its brackets under the cells, `tags.net` over bits 0…k−1 and `tags.host` over k…n−1 (20 units desktop at the cells'
+bottom + 34; phone: right of the stack when a row is wholly network or host, two mini brackets "net" / "host" at 19 units
+under a split row). `label` is a pill on the line's top ("the line"). Parts 2 and 3 use it as their network | host
+divider (Part 2 borrow b1: k 0 → 2 on a `big8`; Part 3 open b2: k = 21 on `row32` / `stack32`).
 
-**AndLadder({ P, mode: 'dec' | 'bits', rows: [addr, mask, result], labels = ['address', 'mask', 'AND'], typeP,
-cursor, keep = [], zero = [], hiCol, resultO, eq, o, y0, x0 })** — three aligned rows. The positions below are
-defaults; a scene passes `y0` / `x0` to move the whole ladder (and b3 puts the `dec` ladder at y 360; block b4 and
-and26 place `bits` ladders in their own bands).
-- `dec`: four octet boxes per row (desktop label lane x 60–220 at 20 units, octet boxes 100 wide centred at x 330, 450,
-  570, 690, rows y 140 / 186 / 232; phone labels x 24–98, boxes 84 wide centred at x 170, 260, 350, 440, rows y 150 /
-  196 / 242), dots between boxes, `keep` octets get a "↓" from mask to result ("same"), `zero` octets a "→ 0"; `eq`
-  draws a result comparison ("=" neutral / "≠" amber) to a second ladder's result.
-- `bits`: the same three rows as BitCells `row8` or `row16` (desktop rows y 300 / 350 / 400, phone y 380 / 432 / 484),
-  a column cursor sweeping left to right that writes each result bit as it passes (≤ 1.6 s for 8 or 16 columns), and
-  the result's decimal ("= 64") in a right lane (desktop x 700–920, 24 units) or under the result row (phone y 530).
-- Rule chips "1 AND 1 = 1", "1 AND 0 = 0", "0 AND 1 = 0", "0 AND 0 = 0" (19 units) in a 2 × 2 block (desktop x 700–920,
-  y 120–200; phone top lane, two chips at a time).
+**AndLadder({ P, mode = 'bits', rows, width = 8, x0, y0, pitch, cell, cursor = null, result, resultO = 1, keep = [],
+zero = [], eq, rules = 0, place = 0, colHi, divider, brackets = [], o = 1 })** — aligned rows, one column per bit (or
+octet): Part 1's AND (three rows) and Part 2's summary stacks (four rows plus ghosts).
+- `rows: [{ label, value, p = 1, o = 1, x, ghost = false, dec }]`: `value` = a bit string (`bits`) or four octet strings
+  (`dec`); `p` types the row; `x` = a ✕ badge at the row's end (`'neutral'` | `'fault'`); `ghost` = a dashed amber row
+  (phones: its label only, Part 2 summarize b8's "10.1.4." … "10.1.7."); `dec` = the row's decimal in the right lane
+  ("= 64"). Default rows for an AND: "address", "mask", "AND".
+- `mode: 'dec'`: four octet boxes per row (desktop labels x 60–220 at 20 units, boxes 100 wide centred at x 330 / 450 /
+  570 / 690, rows y 140 / 186 / 232; phone labels x 24–98, boxes 84 wide centred at x 170 / 260 / 350 / 440, rows y
+  150 / 196 / 242), dots between boxes; `keep` octets get "↓ same" from mask to result, `zero` octets "→ 0"; `eq: {
+  text: '=' | '≠', o }` compares the result with another ladder's ("=" neutral, "≠" amber).
+- `mode: 'bits'`: rows of BitCells `row8` (`width: 8`) or `row16` (`width: 16`). Defaults: desktop labels end-anchored
+  at x0 − 16 (mono 20), x0 330, rows y 300 / 350 / 400 (pitch 50), the result's decimal in a right lane (x 700–920, 24
+  units); phone labels start-anchored at x 24 (≤ 7 characters), cells 44 from x 118 (row8) or two stacked lines of 8
+  (row16), pitch 52, the result's decimal under the last row (y + 46). Part 2 summarize passes desktop x0 600, cell 34,
+  pitch 50 and phone cells 44 from x 160, pitch 56.
+- `cursor` (a column, may be fractional) sweeps left to right writing each bit of row `result` (default the last row)
+  as it passes (≤ 1.6 s for 8 or 16 columns); `resultO` fades the result's decimal in.
+- `rules` 0…1: the rule chips "1 AND 1 = 1", "1 AND 0 = 0", "0 AND 1 = 0", "0 AND 0 = 0" (19 units; desktop a row at y
+  96 across x 120–840; phones one chip "0 with anything → 0" in the top lane).
+- `place` 0…1: column headers 128 … 1 over the top row. `colHi: { from, to, style: 'glow' | 'outline' }` glows those
+  columns or wraps them in one dashed outline. `divider: { k, p }`: an amber dashed line after column k (it slides as k
+  changes). `brackets: [{ from, to, text, side: 'top' | 'right', rows, o }]`: column brackets over the top row ("same:
+  6", "differ: 2") or, with `side: 'right'` and `rows: [r0, r1]`, a bracket beside those rows ("10.1.0.0 – 10.1.1.255").
 
-**BlockLine({ P, octetLabel, block, ticks = 1, labels = 'auto', band, bandO, marker, markers = [], netTag, bcTag,
-usable, whole = 0, ghostBlocks = 0, o, x0, x1, y })** — one octet's 0–256 number line. `x0` / `x1` / `y` override the
-default span and line height (reserved puts the line at y 400 desktop / 520 phone; solve uses a short desktop line
-x 580–900 in the right lane, 1.25 units per value, ticks labelled at 0 / 64 / 128 / 192 / 256).
-- Desktop x 80–880 (3.125 units per value), line y 360, ticks 14 tall, tick labels 20 units at y 392, band (the
-  highlighted block) y 316–356, marker pin with its value label at y 300, `netTag` start-anchored at the band's start
-  and `bcTag` end-anchored at its end at y 424, `usable` bracket over the band at y 286 with its label at y 270,
-  `octetLabel` ("4th octet") start-anchored at (80, 452).
-- Phone x 40–500 (1.797 per value), line y 500, ticks, labels 19 units at y 530 — `labels: 'auto'` labels every tick
-  when block ≥ 32 (≥ 57 units apart) and, when block < 32, only 0, 256 and the band's two ends; band y 458–496; marker
-  pin and value at y 420–450; `netTag` y 562 and `bcTag` y 590 (stacked, so a narrow band never makes them collide);
-  `usable` as one line at y 632 ("usable .65–.94 · 30"); `octetLabel` end-anchored at (500, 446), above the band's
-  right end (no marker in this chapter's examples sits that far right on a phone).
-- **Phone bottom rule (every scene):** nothing in the phone frame below a text baseline of 640 or a pill centre of 626
-  (the 24-unit margin).
-- `whole`: one band 0–256 (a /24's whole octet); `ghostBlocks`: dashed outlines of every block (solve b6).
-- `markers`: [{ v, label, tone: 'neutral' | 'fault' | 'ok', o }] for several addresses on one line (solve).
+**BlockLine({ P, orient = 'h', at, range = [0, 256], window, stubs, thick, outline = false, o = 1, octetLabel, prefix,
+block, ticks = 1, labels = 'auto', minor = [], band, bandO = 1, whole = 0, ghostBlocks = 0, segs = [], split, comb,
+flags = [], markers = [], marker, endTags = [], netTag, bcTag, usable, pieces, candidate, hop })** and **blockGeo(props)**
+→ `{ xOf(v), yOf(v), span }`. A range of values (one octet's 0–256 by default) drawn to scale as a strip `thick` tall
+on a baseline. Part 1 draws it as a number line (`outline: false`: the baseline, ticks and highlighted bands); Parts 2
+and 3 draw the whole strip outlined (`outline: true`) and fill subnets inside it. One component for: Part 1's blocks,
+Part 2's equal pieces, VLSM plan bar (both layouts), boundary combs, first-octet class ruler, second- and third-octet
+bars; Part 3's windows, split bars and the plan bar.
+- `at`: horizontal `{ x0, x1, y }` (y = the baseline); defaults desktop `{ 80, 880, 360 }` (3.125 units per value) and
+  phone `{ 40, 500, 500 }` (1.797). Vertical (`orient: 'v'`, phones, Part 2's plan bar) `{ x0: 34, x1: 82, y0: 120,
+  y1: 632 }` (2 units per value; 0 at the top). Part 3's draft prop `y` is `at.y`. `thick` default 40 desktop / 38 phone (46 / 40 with `outline`). A
+  scene's "desktop x 60–900, y 150–196" is `at` + `thick`.
+- `range`: the values drawn (Part 2: `[0, 8]` third octet, `[0, 48]` second octet; the class ruler is the default 0–256
+  of the FIRST octet). `window: [from, to]`: only that stretch is drawn, scaled across `at` (Part 3); `stubs: { left:
+  [[text, o]…], right: [[text, o]…] }` small runs at the ends ("0 · 8 …", "… 256"), each part with its own opacity so
+  it types on its cue. Window rule: ≤ 9 numbered ticks desktop (≥ 88 units apart), ≤ 6 on phones (≥ 75 apart).
+- `octetLabel` ("4th octet"; desktop start-anchored under the left end at y + 92, phone end-anchored over the right end
+  at y − 54); `prefix` ("172.16.40.") typed before the first tick label.
+- `block` (tick step); `ticks` 0…1 (a left-to-right sweep) or `{ [value]: o }` (one tick per cue); `labels`: `'auto'`
+  (desktop every tick; phone every tick when ≥ 57 units apart, else 0, the end and the band's two ends), `'all'`,
+  `'none'` or `[values]`; tick labels 20 units desktop (y + 32), 19 phone (y + 30). `minor: [values]`: small numbered
+  ticks inside a band (Part 3 p5's 9 · 10 · 11).
+- `band: [from, to]` + `bandO`: one highlighted block on the baseline. `whole` 0…1: one band over the whole range.
+  `ghostBlocks` 0…1 (with `block`): dashed outlines of every block (Part 1 solve b6).
+- `segs: [{ from, to, kind: 'used' | 'free' | 'hole' | 'ghost' | 'out', p = 1, label, sub, lane = 0, o = 1, hi = 0, x,
+  ok }]`: several subnets at once. `used` = network fill; `free` = neutral diagonal hatch (`--text-secondary`); `hole` =
+  amber hatch; `ghost` = dashed outline; `out` = dimmed. `p` draws from `from`. A segment's label sits inside when it is
+  ≥ 90 units wide, else in `lane` 1 (strip bottom + 30) or 2 (+ 54) with a 12-unit leader; vertical: a row of text right
+  of the bar (line 1 at x 100, 21 / 800; line 2 at + 26, 19 / 600; a segment under 56 units gets one line and a 10-unit
+  leader). `x` / `ok`: a neutral ✕ / ✓ on the segment.
+- `split: { n, p = 1, title, labels: [{ i, text }], hi: [i], spare: [i], extra: [text…], extraO }`: the strip cut into
+  n equal subnets (cuts drop left to right with `p`; 16- and 128-way splits ≤ 1.2 s, 128 segments ≥ 3 units each and
+  unlabelled on phones); a label sits inside its segment when the segment is ≥ 40 units wide (Part 2's "30" and "62"),
+  else under the strip (19 units), at most 5 there on desktop / 4 on phones, the rest shown by "…"; `spare`
+  segments dashed; `extra` = dashed ghost segments hanging past the right end (Part 3 p7 b4; on phones the strip
+  shortens to x 24–420 while they show); `title` ("172.16.0.0/16") over the strip's left end.
+- `comb: { every, p, label, sub, o }`: boundary ticks every N in a lane under the strip (desktop strip bottom + 20; phone
+  vertical: short ticks on the bar's right edge, x 84–94), with a label at its left (Part 2 boundaries "/25 starts:").
+- `flags: [{ at, text, o }]`: boundary flags over the strip (desktop strip top − 18). `endTags: [{ v, text, o }]`: a tag
+  under a tick ("next block", "network starts").
+- `markers: [{ v, label, tone: 'neutral' | 'ok' | 'fault' | 'note', o, drop = 1, side = 'above', moveTo }]`: address
+  pins (desktop pin + label at the strip top − 30; phone y − 80 … − 50); `marker` is one of these; `drop` 0…1 lets a pin
+  (or a chip) fall onto the line; `moveTo: { v, p }` slides it (Part 3 p5 b3; its draft's `moveMarker`). On phones two pins closer than 40 units
+  stack their labels above and below.
+- `netTag`, `bcTag`: texts at the band's start / end (desktop y + 64, start- / end-anchored; phone stacked at y 562 and
+  590 so a narrow band never collides); `usable: { from, to, text, p }`: a bracket over the band (desktop strip top − 30,
+  its text above) or, on phones, one line at y 632 ("usable .65–.94 · 30").
+- `pieces: { n, p, labels }`: the band redrawn as n consecutive /24-sized runs with their inner joints labelled ("8.255 |
+  9.0"; Part 3 p5 b4).
+- `candidate: { from, size, p, ok: true | false | null, overlap: [from, to] }`: a subnet outline (strip height + 12) that
+  slides to `from` (eased by `p`): ✓ when ok, neutral ✕ when not, its overlap with another segment hatched amber (Part 2
+  boundaries b8, Part 3 p10).
+- `hop: { stops: [v…], p }`: a small marker hopping tick to tick (Part 1 block b4–b5).
+- **Phone bottom rule (every part):** nothing below a text baseline of 640 or a pill centre of 626.
+
+**AddrTiles({ P, x, y, anchor = 'middle', octets, tileO = [1, 1, 1, 1], prefix = null, prefixO = 1, netBits = null,
+amber = [], hi = [], dashed = [], tags = [], drop = null, mask, maskP = 0, tile, o = 1 })** — an IPv4 address (or a
+dotted mask) as four octet tiles with dots between and an optional prefix pill: Part 2's address tiles and Part 3's
+mask boxes. (Not AddressCard, the IP-configuration card.)
+- `octets`: four strings; an entry `[old, new, p]` cross-fades a value (Part 3's boxes changing on a cue); `tileO` per
+  tile (octets typed as they are spoken).
+- `tile`: default desktop `{ w: 96, h: 56, gap: 14, font: 30 }`, phone `{ w: 84, h: 50, gap: 10, font: 26 }` (≈ 512 /
+  442 wide with the pill). Part 3 passes desktop `{ w: 120, h: 56, gap: 28, font: 26 }` at x 80 and phone `{ w: 96, h:
+  50, gap: 16, font: 23 }` at x 44, with `anchor: 'start'`; Part 2 private b3 passes `w: 80` / `70`.
+- `prefix` ("/24"): a pill 70 wide (64 phone) 16 right of the last tile.
+- `netBits` (0–32): tiles wholly inside the network part take the network fill, host tiles stay open, the tile holding
+  the line is split by a vertical rule at its bit position.
+- `amber: [i]` amber outline (the interesting octet, a trap); `hi: [i]` a 3-unit `--text-primary` outline (the tile being
+  worked on); `dashed: [i]` the outline turns dashed ("not the one", Part 3 p2 b2).
+- `tags: [{ i, text, o }]`: 19-unit tags under a tile (≤ 9 characters on phones).
+- `drop: { i, p, to: [x, y] }`: that tile slides down to dock on a BitCells row (Part 2 borrow b1).
+- `mask`, `maskP`: a mask line typed under the tiles (desktop + 44, 22 units; phone + 40, 21).
 
 **AddressCard({ P, x, y, title, rows: [[label, value]], rowO = [], hi = [], fault = [], fix = {}, badge = [], o })** —
-the IP configuration card (Packet Tracer's IP Configuration, simplified). Desktop x 560–920, y 100–290: title 20 / 800
+(Part 1 open and solve) the IP configuration card (Packet Tracer's IP Configuration, simplified). Desktop x 560–920, y 100–290: title 20 / 800
 at y 132; rows y 180 / 222 / 264, labels start-anchored x 580 (19 / 700 `--text-primary`), values mono 20 start-anchored
 x 720 ("255.255.255.192" = 15 × 12 = 180 → x 720–900). Phone x 24–516, y 430–620: title y 462; rows y 508 / 552 / 596,
 labels x 44, values mono 20 x 300 (→ 480). `fix[row] = { text, p }`: the old value strikes through and the new value
 types over it (the strike and new value stay inside the value cell). `fault[row]`: red outline (a named fault only).
 `badge[row]`: ✓ / ✕ at the row's right end (desktop x 908, phone x 500).
 
-**LanMap({ P, t, layout: 'full' | 'mini', nodes = {}, links = {}, addr = 1, pings = [], ghost, hull, o })** — the clinic
+**LanMap({ P, t, layout: 'full' | 'mini' | 'center', nodes = {}, links = {}, addr = 1, pings = [], ghost, hull, o })** — the clinic
 LAN for this chapter, built from np-1-6 `Dev`, `Link`, `Lt`, `Hull`, np-1-2 `Pkt`.
 - Nodes: `cloud` (the internet), `WebHost` (server beside the cloud), `R1`, `SW1`, `FrontDesk`, `ExamRoom`, `Records`,
   `newPC`; optional `ghost` (a dashed PC: the "dot ninety" what-if). Each node takes `o`, `hi`, `q` (a "?" badge),
@@ -493,23 +707,59 @@ LAN for this chapter, built from np-1-6 `Dev`, `Link`, `Lt`, `Hull`, np-1-2 `Pkt
   (ok false, a real failed ping) or nothing; `tag` is a small caption at the path's middle ("local: direct", "remote: via
   R1").
 - `hull`: a dashed outline around SW1's devices ("same network").
+- **`center` layout (v1.1, Part 2 apipa)**, with a **`tablet`** node (LobbyTablet on SW1 Fa0/6, np-1-2 Glyph `tablet`,
+  name "LobbyTablet" under it): desktop R1 (480, 110), SW1 (480, 250), Records (300, 380), FrontDesk (480, 380), tablet
+  (660, 380), names y 424 (19 / 700), the ghost slot (640, 250); phone R1 (270, 110), SW1 (270, 240), Records (110,
+  380), FrontDesk (270, 380), tablet (430, 380), names y 422, the ghost slot (430, 250). cloud, WebHost, ExamRoom and
+  newPC are off in this layout unless a scene sets them. The scene draws the tablet's address box under it (desktop
+  x 590–730, y 420–480; phone x 360–500, y 420–480), and the tablet's name becomes that box's first line.
 
-**MaskLadder({ P, rows = 9, rowO = [], hi, bitsO = 1, decO = [], incO = 0, sweep, o })** — the nine mask octets, one per
+**PowRow({ P, n0 = 1, n1 = 12, rows = 'auto', fill = 1, cellO = [], hi = [], arrows, strip = 0, at, o })** — boxes
+"2¹ … 2ⁿ" with their values under them (exponent 19 / 800 `--text-secondary` over the value, 21 mono). `rows:
+'auto'` (or a number to force it): n1 ≤ 12 → desktop one row (y 200–260, x 60–900, 70 per box), phone two rows of six (x 30–510, 80 per box, y
+160–220 / 250–310); n1 = 16 → desktop two rows of eight (boxes 100 × 56, x 80–880, y 280 / 350), phone four rows of
+four (112 × 54, x 32–508, y 290 / 352 / 414 / 476) (Part 3 toolkit). `fill` 0…1 fills the boxes left to right;
+`cellO[i]` types one box on its cue; `hi: [i]` glows boxes. `arrows: { p, from = n0, to = n1 }`: "×2" chevrons sweeping
+between boxes. `strip` 0…1 collapses the row into one line "2¹ … 2ⁿ" at the top of the work area (Part 3 toolkit b7).
+`at` overrides the position.
+
+**MaskLadder({ P, layout = 'col', rows = 9, rowO = [], hi = [], bitsO = 1, decO = [], incO = 0, sweep = 0, ones = 1,
+outside, y, o })** — the nine mask octets 0 · 128 · 192 · 224 · 240 · 248 · 252 · 254 · 255.
+- `layout: 'col'` (Part 1 nine): the nine mask octets, one per
 row: ones count, the octet as BitCells `row8` (ones filled), the decimal. Desktop rows y 116 … 452 (pitch 42), ones
 count x 120 (20 units), bits x 170–550 (cells 44 × 32 … reduce to 40 × 30 so rows don't touch: x 170–510), decimal
 end-anchored x 600 (24 / 800), increments "+128", "+64" … between rows at x 640 (19 units). Phone rows y 120 … 488
 (pitch 46), ones count x 40, bits x 80–400 (cells 36 × 34, gap 4 → 316), decimal end-anchored x 500 (22 / 800);
 increments are dropped on phones (the decimal column pulses instead). `sweep`: a highlight running down the decimal
 column (nine rows in ≈ 4.5 s).
+- `layout: 'row'` (Part 3 toolkit b7 and p4; Part 3's MaskNine): nine boxes in a row with the ones count (0–8) above each
+  (`ones` 0…1 for that count row); desktop boxes 80 × 48, 10 apart, x 75–885, values 21 mono, at `y` (default 330);
+  phone two rows (5 + 4), boxes 84 × 44, 12 apart, rows at y and y + 70. `rowO[i]` types box i on its cue, `hi: [i]`
+  glows boxes, `outside: { text, p }` = a tenth box beside the row (the end of row 2 on phones) with a neutral ✕ (250,
+  236).
 
-**PowRow({ P, n0 = 1, n1 = 12, hi = [], o, arrows = 0 })** — boxes "2¹ … 2¹²" with their values under them. Desktop one
-row y 200–260 at x 60–900 (70 per box); phone two rows of six (x 30–510, 80 per box), y 160–220 and 250–310. `arrows`:
-"×2" chevrons sweeping between boxes.
+**PowLadder({ P, x, y, mode = 'hosts', need, needO = 1, headerO = 1, rows = [], pitch = 40, maxRows, w, o })** — the
+"smallest power that fits" search (Part 2 two-questions, Part 3 p1 and p7). Header "h · 2ʰ − 2" (`hosts`) or "b · 2ᵇ"
+(`subnets`), 19 / 800 `--text-secondary`; `need`: a "need ≥ N" chip right of the header. `rows: [{ n, val, ok: true |
+false | null, tag, o, p }]`: n at x (22 / 800), the value at x + 90 (22 mono), ✓ or neutral ✕ at x + 260 (or at the
+right edge when `w` is set), a short `tag` after it ("too few", "one short"); each row slides in from the left (0.35 s)
+by `p`. `maxRows`: on phones only the latest N rows show (Part 3: 2). Part 2 passes `pitch: 36` (phone 34) and `w: 220`
+/ `230` inside its question cards. Part 1's HostLadder (a prefix table) is a different job and stays RowTable.
+
+**BitStrip({ P, layout, x0, x1, y, digits = false, fill = 0, dividers = [], shade = [], outline = [], brackets = 'auto',
+o })** — all 32 bits of an address or mask as small boxes in four groups of 8, with no digits (Part 2 two-questions b4;
+Part 3 p8, which drafted it as PrefixRuler). Desktop one row: boxes 22 × 30, gap 2, group gap 10 → x 81–879. Phone
+`layout: 'row'` (Part 2): boxes 13 × 14, gap 1, group gap 8 → x 34–506; `layout: 'two'` (Part 3): two rows of 16, boxes
+24 × 32, x 44–496, rows at y and y + 68. `fill` (0–32) fills the first N boxes (network). `dividers: [{ k, p, label, o
+}]`: amber dividers after box k that can slide (Part 2: 26 → 27 and back) with an optional marker label above (Part 3:
+"default /16", "in use /24", 19 / 800). `shade: [{ from, to, o, tag }]` 30% `--text-primary` shade with a tag under it
+("b = 8"); `outline: [{ from, to, tag }]` outlined boxes ("h = 8"). `brackets: 'auto'` = "network" / "host" under the
+boxes following the first divider (19 units), `'none'` off. Phones never show bit digits here.
 
 **AddrGrid({ P, n = 64, cols = 8, reserved = 0, usableO = 0, hi = [], o })** — n addresses as dots (desktop 8 × 8 at
 x 620–860, y 210–450; phone 8 × 8 at x 150–390, y 390–600, pitch 30), `reserved` outlines the first and last dot (with tags
-"network?" and "broadcast?" only once reserved b0 names them; hosts b2 shows them as "reserved" only). Part 2 may use it
-for splitting (marked shared; reconcile).
+"network?" and "broadcast?" only once reserved b0 names them; hosts b2 shows them as "reserved" only). Only Part 1 uses
+it (hosts); it is specified here with the rest so np-1-7.js has one spec list.
 
 **HostLadder** is np-1-5 `RowTable` (columns prefix · mask · h · usable; desktop x 60–900, header y 120, rows pitch 40;
 phone columns prefix · h · usable (the mask column is dropped: the 15-character masks don't fit beside three other
@@ -612,24 +862,25 @@ b2 SAY: "We'll go slowly. I'll show every conversion bit by bit, every time, so 
   cards (y 500–562, 574–636); Part 3 only glows when it is named (the phone swap shows only the next part).
 
 ### 4 · plan — Class plan (`class-plan` intro)
-rowCues: ['today', 'p', 'v2', 'p2', 'labs', 'v3', 'p3', 'quiz']; `compactOther: true`; `foldLabs: true` (Component
-change 2); rowGlyphs: { labs: [['tablet', 'g1'], ['vlsm', 'g2'], ['merge', 'g3']] } (Glyph kinds `vlsm` and `merge` are
-new, Component change 5); videoShort: { 2: 'Carving, combining', 3: 'Subnetting workout' }. Heights: desktop 54 · 54 ·
-40 × 6 = 348; phone 64 · 64 · 52 × 6 = 440 (Shared sections → class-plan intro layout). Rows (from `classPlan()` with
-the 1.7 PATHS): "Class: video part 1" (today) · "Read pages 1–4" · "Class: video part 2" · "Read pages 5–10 + 12" ·
-"Labs 20 · 21 · 22" (folded) · "Class: video part 3" · "Read pages 11 + 13" · "Chapter quiz".
+rowCues: ['today', 'p', 'v2']; `laterSummary: { label: 'Then: video 2 · pages 5–10 + 12 · Labs 20–22 · video 3 · pages
+11 + 13 · quiz', ticks: ['v2', 'p2', 'labs', 'v3', 'p3', 'quiz'], glyphs: [[2, 'tablet', 'g1'], [2, 'vlsm', 'g2'], [2,
+'merge', 'g3']] }` (Component change 2: every row after this part's block folds into this one row, which appears on its
+first tick's cue; the three Glyphs sit inline after its "Labs 20–22" part; Glyph kinds `vlsm` and `merge` are new,
+Component change 5). Rows (from `classPlan()` with the 1.7 PATHS): "Class: video part 1" (today) · "Read pages 1–4" ·
+the later summary. No explicit heights (decided v1.1): desktop 54 + 54 + 66 (the summary on two lines) = 174, phone 64 +
+64 + 100 (three lines) = 228, both centred in the band (Shared sections → class-plan intro).
 
 b0 SAY: "Here's how it works. This video is today's class. Your homework afterwards is short: the first four pages of the chapter, which go over everything from today, slowly."
 - SHOW: «video→today» today's row highlighted; «four→p» the pages row "Read pages 1–4" lights; «slowly» it pulses.
 
 b1 SAY: "Then the second class, with its pages and all three labs: you'll find addresses in Packet Tracer, carve a block for a new building, and turn four routes into one. Then the workout class, its two pages, and the chapter quiz."
-- SHOW: «second→v2» the "Class: video part 2" row lights; «pages→p2» "Read pages 5–10 + 12"; «labs» the folded
-  "Labs 20 · 21 · 22" row; «addresses→g1» a tablet glyph pops at its right end; «carve→g2» a `vlsm` glyph (three
-  stacked bars of different widths); «one→g3» a `merge` glyph (four lines joining into one); «workout→v3» "Class: video
-  part 3"; «two→p3» "Read pages 11 + 13"; «quiz» "Chapter quiz".
-- Phone: compact rows are label-only at 19 units; the folded labs row's three glyphs sit at its right end (50 apart,
-  the last at x 480), clear of its label "Labs 20 · 21 · 22" (≈ 190 units from x 44).
-- Motion: each row lights on its word, the three glyphs pop on theirs; the class-plan's moving bar is not counted.
+- SHOW: «second→v2» the later-summary row appears and its first part "Then: video 2" lights; «pages→p2» "pages 5–10 +
+  12" lights; «labs» "Labs 20–22"; «addresses→g1» a tablet glyph pops inline after it; «carve→g2» a `vlsm` glyph
+  (three stacked bars of different widths); «one→g3» a `merge` glyph (four lines joining into one); «workout→v3» "video
+  3"; «two→p3» "pages 11 + 13"; «quiz» "quiz".
+- Phone: the summary row's three lines ("Then: video 2 · pages 5–10 + 12" / "Labs 20–22 [3 glyphs] · video 3" / "pages
+  11 + 13 · quiz"), 19 units, parts at 45% until they light; the glyphs (26 units, 30 apart) inline on line 2.
+- Motion: each part lights on its word, the three glyphs pop on theirs; the class-plan's moving bar is not counted.
   Longest quiet ≤ 11 words (≈ 3.8 s).
 
 ### 5 · octets — Thirty-two bits, four octets (`addr-bits`, new; BitCells)
@@ -782,9 +1033,10 @@ b2 SAY: "Those eight place values, one twenty-eight down to one, are the only nu
   glyph slides in with the handwritten row "128 64 32 16 8 4 2 1" (desktop x 600–920, y 90–150, and the tag moves left
   to (300, 140); phone x 60–480, y 90–150, and the tag drops to (270, 214)); «question» the paper settles with a small tilt.
 
-b3 SAY: "Reading binary is just adding. A one bit adds its place value, and a zero adds nothing. Take one one zero zero zero zero zero zero. The one twenty-eight bit is on, and the sixty-four bit is on. One twenty-eight plus sixty-four: one ninety-two."
+b3 SAY: "Reading binary is just adding. A one bit adds its place value, and a zero adds nothing. Take an octet that starts with two ones, then six zeros. The one twenty-eight bit is on, and the sixty-four bit is on. One twenty-eight plus sixty-four: one ninety-two."
 - SHOW: «adding» a "+" appears under the cells; «adds» cell 1 shows "1" and "+128" drops below it; «nothing» cell 8
-  shows "0" and "+0" fades; «Take» the cells type 11000000 (≤ 1 s); «twenty-eight» the 128 cell glows; «sixty-four→s64» the
+  shows "0" and "+0" fades; «Take» the cells type 11000000 (≤ 1 s); «ones» the two 1 cells pulse; «zeros» the six 0 cells pulse; «twenty-eight» the
+  128 cell glows; «sixty-four→s64» the
   64 cell glows; «plus» the sum line types "128 + 64"; «ninety-two» it ends "= 192".
 
 b4 SAY: "That's the one ninety-two at the start of every address in the clinic. Here's another: the thirty-two bit, the four bit, and the one bit are on. Thirty-two plus four plus one is thirty-seven."
@@ -820,9 +1072,9 @@ b2 SAY: "Sixty-four into forty? No: a zero. Thirty-two into forty? Yes: a one, a
   «left→l8» counter → 8, log line 2 "40 − 32 = 8"; «Sixteen» cursor → 16, cell 4 → 0; «Eight#3→e8» cursor → 8, cell 5 →
   1; «nothing» counter → 0, log line 3 "8 − 8 = 0"; «zeros» cells 6–8 → 0.
 
-b3 SAY: "One zero one zero one zero zero zero is one sixty-eight. Check it by adding: one twenty-eight plus thirty-two plus eight. One sixty-eight."
-- SHOW: «zero→done» the finished row 10101000 glows; «Check» a "+" under each 1 cell; «adding» the sum line types
-  "128 + 32 + 8"; «sixty-eight#2→ok» "= 168 ✓".
+b3 SAY: "So the row has ones under one twenty-eight, thirty-two and eight, and zeros everywhere else. Check it by adding: one twenty-eight plus thirty-two plus eight. One sixty-eight."
+- SHOW: «row→done» the finished row 10101000 glows; «zeros→zs3» its five 0 cells pulse; «Check» a "+" under each 1
+  cell; «adding» the sum line types "128 + 32 + 8"; «sixty-eight→ok» "= 168 ✓".
 
 b4 SAY: "Your turn. Write two hundred in binary, the same way. Give it a few seconds before I do it with you."
 - SHOW: «turn» the cells clear to empty dashed outlines, the log clears, the counter reads "left: 200", a `pencil`
@@ -831,10 +1083,10 @@ b4 SAY: "Your turn. Write two hundred in binary, the same way. Give it a few sec
 - Predict G1 (`predict`, choice): q "200 in binary?", options ["11001000", "11000100", "10101000", "11100000"], answer
   0, reveal "128 + 64 + 8 = 200". Pauses are off by default: b5 answers it aloud.
 
-b5 SAY: "One twenty-eight fits: a one, and seventy-two is left. Sixty-four fits: a one, and eight is left. Thirty-two and sixteen don't fit. Eight fits exactly. Then zeros. One one zero zero one zero zero zero. If you subtracted at every step instead of guessing, that's the method doing the work, and it never fails."
+b5 SAY: "One twenty-eight fits: a one, and seventy-two is left. Sixty-four fits: a one, and eight is left. Thirty-two and sixteen don't fit. Eight fits exactly. Then zeros. So two hundred has ones under one twenty-eight, sixty-four and eight. If you subtracted at every step instead of guessing, that's the method doing the work, and it never fails."
 - SHOW: «twenty-eight→f128» cursor → 128, cell 1 → 1; «seventy-two» counter → 72, log "200 − 128 = 72";
   «Sixty-four→f64» cell 2 → 1; «eight→l8b» counter → 8, log "72 − 64 = 8"; «sixteen→z16» cells 3–4 → 0; «exactly» cell
-  5 → 1, counter → 0, log "8 − 8 = 0"; «zeros→z5» cells 6–8 → 0; «zero→res» the row 11001000 glows with "= 200";
+  5 → 1, counter → 0, log "8 − 8 = 0"; «zeros→z5» cells 6–8 → 0; «hundred→res» the row 11001000 glows with "= 200"; «ones→o5» its three 1 cells pulse;
   «subtracted» the three log lines pulse in turn; «method» a ✓ Burst on the row (`chime`).
 - Motion: the cursor moves on every place value it names; the counter and log change on every subtraction. Longest
   quiet ≤ 9 words.
@@ -1238,14 +1490,15 @@ b7 PIN exam SAY: "On the exam: a host's default gateway must be inside the host'
   right-lane line (y 300–420) until b6's first cue shrinks it back to the dock chip.
 
 ### 20 · next1 — Part one, done (`part-map` closing)
-visual: `CHAPTER_1_7_MAP`, current 0, doneCues ['d1' … 'd4'], moveCue 'move', nextItemCues ['n1' … 'n6'], wrapItems.
+visual: `CHAPTER_1_7_MAP`, current 0, doneCues ['d1' … 'd4'], moveCue 'move', nextItemCues ['n1' … 'n6'] (Part 2's items in
+teaching order), `wrapItems: true`.
 
 b0 SAY: "Here's the map again. Today: thirty-two bits in two parts, binary in your head, masks and prefixes, and the network, broadcast and usable addresses of any block. All done."
 - SHOW: «map→here» the cards; done ticks on «parts→d1», «head→d2», «prefixes→d3», «usable→d4»; «done» `chime`.
 
-b1 SAY: "Next class, part two: we split one block into many, size each piece to fit, combine blocks into one route, and meet the special addresses: private and public, APIPA and loopback, and the old classes."
+b1 SAY: "Next class, part two: we split one block into many, size each piece to fit, meet the old classes, combine blocks into one route, and then the special addresses: private and public, APIPA and loopback."
 - SHOW: «Next→move» "You are here" moves to Part 2 (phone: Part 1 folds, Part 2 opens); its topics light on
-  «split→n1», «size→n2», «combine→n3», «private→n4», «APIPA→n5», «classes→n6».
+  «split→n1», «size→n2», «classes→n3», «combine→n4», «private→n5», «APIPA→n6» (item order = the order spoken, v1.1).
 - Motion: a tick per topic, then the move and a light per next topic. Longest quiet ≤ 9 words (≈ 3.1 s).
 - Phone: Part 1's card folds and Part 2's opens on "Next"; its six topics fit one per line (y ≈ 230–400).
 
@@ -1286,10 +1539,10 @@ b3 SAY: "Next class, we carve Dana's new building out of one block of addresses.
 ## Class plan rows
 Learning path: the 1.7 `PATHS` entry in "Shared sections" (video 1 → pages 1–4 → video 2 → pages 5–10 + 12 → Labs 20,
 21, 22 → video 3 → pages 11 + 13 → quiz). All rows come from `classPlan()`.
-- **Intro (plan scene):** "Class: video part 1" (today, highlighted) · "Read pages 1–4" · then compact rows "Class:
-  video part 2" · "Read pages 5–10 + 12" · "Labs 20 · 21 · 22" (folded, three glyphs: tablet = finding addresses, vlsm =
-  carving a block, merge = four routes into one) · "Class: video part 3" · "Read pages 11 + 13" · "Chapter quiz".
-  Desktop 348 / 396 units, phone 440 / 522. The labs are named by what they do, not by number, in narration (their
+- **Intro (plan scene):** "Class: video part 1" (today, highlighted) · "Read pages 1–4" · then ONE later-summary row
+  "Then: video 2 · pages 5–10 + 12 · Labs 20–22 · video 3 · pages 11 + 13 · quiz" (three inline glyphs after "Labs
+  20–22": tablet = finding addresses, vlsm = carving a block, merge = four routes into one). Desktop 174 / 396 units,
+  phone 228 / 522, centred (Component change 2). The labs are named by what they do, not by number, in narration (their
   numbers and names are spoken in Part 2's class plan, where they are homework).
 - **Homework (homework1):** "Read pages 1–4" (About 40 minutes · pages 1–4; "Pages 1–2: bits and binary · Pages 3–4:
   masks and blocks") → "Next class: video part 2" (Carving, combining, and special addresses). Two rows only, so the
@@ -1306,7 +1559,7 @@ Learning path: the 1.7 `PATHS` entry in "Shared sections" (video 1 → pages 1�
 
 ## Predicts (spoken guesses; pauses stay off; each answered aloud in the NEXT beat, with praise for the method)
 - **G1** to-binary b4 → b5: "Your turn. Write two hundred in binary, the same way. Give it a few seconds before I do it
-  with you." → "One twenty-eight fits… One one zero zero one zero zero zero. If you subtracted at every step instead of
+  with you." → "One twenty-eight fits… So two hundred has ones under one twenty-eight, sixty-four and eight. If you subtracted at every step instead of
   guessing, that's the method doing the work, and it never fails." (≈ 7 min; page 2's method; CHECK binary 2 asks 172
   with the same method.)
 - **G2** and26 b1 → b2/b3: "With this mask, are FrontDesk, at dot eleven, and the new PC, at dot seventy, on the same
@@ -1355,20 +1608,20 @@ Learning path: the 1.7 `PATHS` entry in "Shared sections" (video 1 → pages 1�
 | A payoff delivered as a typed text card | The ticket is solved ON the line and the map: the gateway marker drops outside the PC's band (red), FrontDesk's marker drops in the same wrong block, the fixed mask redraws one whole band with all three markers inside, both pings run, and the ticket is stamped CLOSED ✓. The rule is one pill |
 | A picture that contradicts the narration | The failed pings never reach R1 or the switch (the PC never sends; open b1); the reserved addresses are shown as the band's ends, not as two arbitrary dots, once their names are taught (hosts b2 calls them only "reserved"); the four 64-blocks in solve b6 are dashed what-ifs, since the clinic really is one /24; the ".90" neighbour is a dashed ghost that fades ("There just isn't one") |
 | Analogies as text tables | The phone-number analogy is drawn: a number with an area-code box and a line box, two phones on a local call, a third through an exchange that turns into R1, arrows from "(555)" to "192.168.10" and from "867-5309" to "11", and the break drawn as the mask line sliding (mask b4–b5). The street address is two glyphs on one phrase |
-| Labels on panel borders, chips over device labels | Every shared drawing has named lanes (Shared drawings): the LanMap's name and address rows, the AddressCard's label and value columns, the BlockLine's tag rows (phone tags stacked at y 580 / 606 so they never collide on a narrow band), the bit layouts' decimal lanes; the phone top lane holds one chip at a time. To lint at the first capture: For the build 3 |
+| Labels on panel borders, chips over device labels | Every shared component has named lanes (Shared components): the LanMap's name and address rows, the AddressCard's label and value columns, the BlockLine's tag rows (phone tags stacked at y 580 / 606 so they never collide on a narrow band), the bit layouts' decimal lanes; the phone top lane holds one chip at a time. To lint at the first capture: For the build 3 |
 | Red for success, colours meaning two things | Red only for faults (the failed pings, the gateway outside the block, the wrong mask row once named); network bits are FILLED cells, never a layer colour (purple is layer 3 in 1.1's language); amber only for the line, the interesting octet, "≠" and the trap |
 | A number written two ways on one screen | Each number has one form per screen: masks as "255.255.255.192", the octet's bits beside it only where the beat is about the bits; "2⁶ = 64" then "64 addresses"; "256 − 224 = 32" then "block size" |
-| Spoken numbers split across subtitles (1.3) | Addresses and masks are words in SAY ("one ninety-two dot one sixty-eight…"), which phraseChunks keeps together; binary strings are spoken only twice; For the build 1 runs phraseChunks over every number phrase before recording |
+| Spoken numbers split across subtitles (1.3) | Addresses and masks are words in SAY ("one ninety-two dot one sixty-eight…"), which phraseChunks keeps together; binary strings are never read digit by digit (v1.1: named by runs or place values); For the build 1 runs phraseChunks over every number phrase before recording |
 | Terms used before they're taught | Defined on first use: octet and dotted decimal (octets b1), network part / host part (two-parts b0), default gateway (two-parts b2, met in 1.1–1.2), subnet mask (mask b0), prefix length (mask b3), place value (place b1), host bits / h (hosts b0), usable (hosts b2), AND (and b1), interesting octet (and b5), subnet (reserved b0), network / broadcast address (reserved b1–b2), limited broadcast (reserved b4), block size (block b1), point-to-point (tiny b2, met in 1.6), loopback interface (tiny b3: "a virtual interface that's always up"). Forward names: "subnetting" (mask b5, "the whole trick behind subnetting" = next class), "reserved" (hosts b2 → reserved b0, said as a promise and kept) |
 | Forward reference left hanging | hosts b2 "I'll show you which two are reserved in a few minutes" → reserved b0 "those two reserved addresses I promised you" (two scenes later, on screen as the chip "2ʰ − 2" returning); mask b2 "I'll show you why in a few minutes" → place b5 ("all eight bits on… two fifty-five"); octets b2 "in a few minutes you'll be able to" → place b3; tiny b1 / solve b6 point at Labs 20 and 21 "after next class" |
 | No praise after think-moments / no half-time point | G1–G3 praise the method in three different wordings; the half-time point is spoken in and b0 at 51% of the words with a line that normalises struggle |
 | Lab detail delivered in class | No Packet Tracer caveats in Part 1; Lab 20's routing-table line and Lab 21's too-big mask are named in one sentence each |
 | A homework that's thin or untrue | Part 1's homework is honest: pages 1–4, about forty minutes, the two page tools and the page checks; no labs follow video 1 (the path puts them after video 2), and the class plan says so ("Then the second class, with its pages and all three labs") |
 | A title card reusing a lab's name | "Reading an IPv4 Address"; the labs are "What Kind of Address Is That?", "Carve the Block", "One Route for Four" |
-| Chain arrows between labs that don't chain | Part 1's intro folds the labs into one compact row: no chain arrows at all. (Part 2's note: Lab 21 starts a new file, so a chain would be false between 20 and 21; Lab 22 opens Lab 18's file, not Lab 21's.) |
+| Chain arrows between labs that don't chain | Part 1's intro folds every later row, the labs included, into one summary row: no chain arrows at all. (Part 2's note: Lab 21 starts a new file, so a chain would be false between 20 and 21; Lab 22 opens Lab 18's file, not Lab 21's.) |
 | A count never worked out on screen (1.6 round 1) | Every count is built on its words: 2⁶ = 64 counted by the cells running 0…63; 64 − 2 = 62 on the dot grid; 256 − 2 = 254 on the band; 2¹² − 2 = 4,094 and 2¹⁰ − 2 = 1,022 typed as spoken |
 | A fix that stops short of the claim (1.6) | The fix names both halves: the mask fix puts the PC, FrontDesk and the gateway in one block, and both pings are shown working; the alternative fix (a gateway inside .65–.126) is offered only "if the clinic really had been split", and the rule covers both |
-| Cue key reused in a scene; cue on the wrong occurrence | Checked by script: 0 duplicate keys, 0 missing cues, 0 order problems; every multi-occurrence cue checked by hand (the #2/#3/#4 cues: open ninety-two#2, map time#2, mask zero#2 / slash#2 / long#2, place two#2 / bit#3, to-binary eight#3 / sixty-eight#2, prefix twenty-six#2 / ninety-two#2 / forty-eight#2, hosts twenty-six#2 / thirty#2 / twenty-two#2 / formula#2, and zeros#2, and26 sixty-four#3, block thirty-two#3 / twenty-seven#2 / thirty-two#2 / AND#2 / sixty-four#4, big-block twenty#2 / sixteen#2 / broadcast#2, solve fails#2) |
+| Cue key reused in a scene; cue on the wrong occurrence | Checked by script: 0 duplicate keys, 0 missing cues, 0 order problems; every multi-occurrence cue checked by hand (the #2/#3/#4 cues: open ninety-two#2, map time#2, mask zero#2 / slash#2 / long#2, place two#2 / bit#3, to-binary eight#3, prefix twenty-six#2 / ninety-two#2 / forty-eight#2, hosts twenty-six#2 / thirty#2 / twenty-two#2 / formula#2, and zeros#2, and26 sixty-four#3, block thirty-two#3 / twenty-seven#2 / thirty-two#2 / AND#2 / sixty-four#4, big-block twenty#2 / sixteen#2 / broadcast#2, solve fails#2) |
 
 ## Motion plan check (counted, not estimated)
 Method: scratchpad l17p1/plancheck.py (the 1.6 checker, half-time marker on `and`): every cue word's position in its
@@ -1377,7 +1630,9 @@ longest run of spoken words with no new event across each scene (beat tails join
 excluded; a scene's set counts as the first event). Target: **≤ 11 spoken words between new on-screen events** (≈ 3.8 s
 at 175 wpm, ≈ 4.4 s at 150; under the 6 s stillness gate with margin). **v1 result: every cue word found, 0 duplicate
 keys, 0 out-of-order cues, longest run ≤ 11 words in every scene; 3,859 words, 98 beats; 1,972 words (51%) precede
-`and`.**
+`and`.** **v1.1 re-run (after place b3, to-binary b3 / b5 and next1 b1 changed): every cue found, 0 duplicate
+keys, 0 order problems, longest run ≤ 11 in every scene (place 11, to-binary 10, next1 9); 3,868 words, 98 beats;
+1,981 words (51%) precede `and`.**
 
 | scene | longest run (words) | scene | longest run (words) |
 |---|---|---|---|
@@ -1420,9 +1675,9 @@ octets {0, 128, 192, 224, 240, 248, 252, 254, 255} ✓ · 2¹ … 2¹² ✓ · b
 
 ## Pronunciation watch-list (Part 1; the shared subnetting list is in "Shared sections")
 Phonemize every entry IN CONTEXT (its whole sentence) before recording; add SPOKEN fixes only where the reading is wrong.
-- **Binary strings, read once each** (to-binary b3 "One zero one zero one zero zero zero is one sixty-eight", b5 "One
-  one zero zero one zero zero zero", place b3 "one one zero zero zero zero zero zero"): check each digit is read as a
-  word ("one", "zero"), never as "eleven" or "one hundred".
+- **Binary named by runs** (v1.1; no digit-by-digit strings remain): place b3 "two ones, then six zeros", to-binary b3
+  "ones under one twenty-eight, thirty-two and eight", b5 "So two hundred has ones under…": check "two ones" and "six
+  zeros" read as counts and "ones" isn't swallowed.
 - **This part's addresses:** "one ninety-two dot one sixty-eight dot ten dot seventy", "dot eleven", "dot seventy",
   "one ninety-eight dot fifty-one dot one hundred dot ten", "two oh three dot zero dot one one three dot zero" (1.3's
   reading), "ten dot two fifty-five dot two fifty-five dot one", "one seventy-two dot sixteen dot forty-five dot two
@@ -1437,38 +1692,69 @@ Phonemize every entry IN CONTEXT (its whole sentence) before recording; add SPOK
   "two oh three"), "zero" (several), "one" (and26 b2 "plus one").
 
 ## Component changes (shared components; every chapter's frames that use them must be re-checked)
-1. **lessons.js PATHS `also`** (Shared sections → learning path): a `pages` step may carry `also: [n, …]`; `classPlan()`
-   labels it "Read pages 5–10 + 12" / "Read pages 11 + 13" and its `desc` lists the extra pages' headings; LearningPath.js
-   marks the step done only when every listed page has been reached. With no `also`, nothing changes (re-check 1.1's and
-   1.4's chapter page 1 checklists anyway).
-2. **class-plan `foldLabs`** (intro, with `compactOther`): a run of consecutive compact lab rows folds into ONE compact
-   row "Labs 20 · 21 · 22"; its cue is the run's first row cue; `rowGlyphs` may target it (key = that cue). Full
-   (non-compact) lab rows never fold. Off by default.
-3. **class-plan `panel`** (homework): `labPanel` without `lab` (a practice checklist for a homework with no lab): the same
-   geometry (desktop title y 362 — here moved up to y 300 because there are only two rows, so the option also takes
-   `top`; phone items from y 320). Today's `labPanel` stays as it is.
-4. **part-map `wrapItems`** (desktop, three cards): an item wider than the card's text width wraps once, the second line
-   indented to x + 42, later items move down one 36-unit pitch. Off by default (1.1 and 1.4's two-card maps unchanged).
-5. **np-1-2 `Glyph` kinds** `vlsm` (three stacked bars of decreasing width) and `merge` (four short lines joining into
-   one); **np-1-6 `StoryGlyph` kinds** `pencil`, `paper` (scratch-paper corner with a handwritten text prop), `phone` (a
-   desk telephone), `exchange` (a small tower), `loopback` (a small ring with an arrow, for R1's Loopback0). Adding kinds
-   changes no existing frame.
-6. **lessons.js registration:** `'1.7': [{ ...LESSON_NP_1_7, audio: AUDIO_NP_1_7 }, { …1_7B }, { …1_7C }]`, each with
-   `draft: true` until it ships; `CHAPTER_1_7_MAP` exported from ch-1-7-lesson.js. LessonPlayer.js imports np-1-7a.js and
-   np-1-7b.js (and Parts 2–3's files).
-7. **No change** to TicketCard, DockChip, DanaBubble, RowTable, LabStrip, title-icons, the BrightMap (1.7 uses its own
-   LanMap so 1.6's frames are untouched).
+**All three parts (v1.1, specified ONCE here; Parts 2 and 3 reference these numbers):**
+1. **CC1 · lessons.js PATHS `also`** (Shared sections → learning path; the same block in all three files): a `pages`
+   step may carry `also: [n, …]`; `classPlan()` labels it "Read pages 5–10 + 12" / "Read pages 11 + 13" and its `desc`
+   lists the extra pages' headings; LearningPath.js marks the step done only when every listed page has been reached.
+   With no `also`, nothing changes (re-check 1.1's and 1.4's chapter page 1 checklists anyway).
+2. **CC2 · class-plan `doneSummary` (extended) and `laterSummary` (new)**, intro mode, all parts (reconciliation decision 3; v1's
+   `foldLabs` is dropped and no part sets intro `heights`):
+   - `doneSummary { label, ticks }` (exists since 1.4): every row before today's video folds into ONE row: a ✓ icon,
+     then the label's parts (split on " · ") in a line, each at 45% until its tick cue, then full with a purple ✓ and a
+     small burst. **New:** parts that don't fit wrap onto further lines (greedy; a part never breaks inside).
+   - `laterSummary { label, ticks, glyphs? }` (new): every row AFTER this part's block (from the next video to the quiz)
+     folds into ONE row, drawn like a compact row: the row's dashed "later" outline, a small arrow icon, then the label's
+     parts in a line at 45%, each lighting to full on its tick cue (no ✓: they are still to come). The row itself
+     appears on its first tick's cue. `glyphs: [[partIndex, glyphKind, cue], …]`: 26-unit Glyphs inline after that part
+     (30 apart), each popping on its cue. Parts wrap like doneSummary's.
+   - Both: desktop 40 tall for one line, + 26 per extra line (text 19 / 800 from x0 + 58 to the row's right edge − 16);
+     phone 52 for one line, + 24 per extra line (19 / 800, same insets: ≈ 418 units of text). Part widths ≈ characters ×
+     10.1 units, 50 units between parts (the ✓ or the light and the "·").
+   - When the intro's rows total under 70% of the band (desktop 396, phone 522), the rows are centred vertically in it.
+   - Per part: Part 1 laterSummary only (2 lines desktop, 3 phone; 174 / 228); Part 2 both, one line each (350 / 472);
+     Part 3 doneSummary only (1 line desktop, 2 phone; 202 / 268). Table in Shared sections → class-plan intro.
+3. **CC3 · class-plan `panel`** (homework, Part 1): `labPanel` without `lab` (a practice checklist for a homework with no
+   lab): the same geometry (desktop title y 362 — here moved up to y 300 because there are only two rows, so the option
+   also takes `top`; phone items from y 320). Today's `labPanel` stays as it is.
+4. **CC4 · part-map `wrapItems` and `recaps`** (all three map and closing scenes):
+   - `wrapItems: true` (desktop, three cards): an item wider than the card's text width wraps once, the second line
+     indented to x + 42, later items move down one 36-unit pitch. Off by default (1.1 and 1.4's two-card maps unchanged).
+   - `recaps: [{ part, chips: [[text, cue], …] }, …]` (new, Part 3's map): recall chips inside more than one done part's
+     card; `recap` stays the one-part form (Part 2's map). Desktop: chips under the card's ticked topics at a 27-unit
+     pitch; when topics + chips don't fit the card (70 + title lines × 28 + 18 + (items + chips) × 27 > 372), the ticked
+     topics fold into one line "✓ N topics" and the chips go under it (Part 2's card in Part 3's map: 6 items + 3 chips →
+     fold; Part 1's card: 5 lines + 2 chips = 305, no fold). Phone: each chip replaces its compact card's line in turn
+     (the 1.4 behaviour), per card.
+5. **CC5 · Glyph and StoryGlyph kinds** (adding kinds changes no existing frame): np-1-2 `Glyph` — Part 1 `vlsm` (three
+   stacked bars of decreasing width) and `merge` (four short lines joining into one); Part 2 `router` (a circle with
+   four arrows), `mask` (a small "/n" tag), `printer`, `code` ("</>"), `terminal` (a small card reader). np-1-6
+   `StoryGlyph` — Part 1 `pencil`, `paper` (a scratch-paper corner with a handwritten text prop), `phone` (a desk
+   telephone), `exchange` (a small tower), `loopback` (a small ring with an arrow, R1's Loopback0).
+6. **CC6 · classPlan() short lab names end at the first "?" too** (reconciliation decision 6): a lab's short name is its title up to the
+   first ":" or up to and including the first "?", whichever comes first. Used by the class-plan rows, LessonPlayer's
+   lab card header and the end screen's homework list. Lab 20 → "What Kind of Address Is That?" (29 characters); the
+   only other title with a "?" is Lab 44 "What Can We Afford to Lose?" (its "?" ends the title: unchanged). Re-check every
+   chapter's lab labels once.
+7. **CC7 · lessons.js registration:** `'1.7': [{ ...LESSON_NP_1_7, audio: AUDIO_NP_1_7 }, { …1_7B }, { …1_7C }]`, each
+   with `draft: true` until it ships, `partTitle`s "Reading an IPv4 address", "Carving, combining, and special
+   addresses", "Subnetting workout"; `CHAPTER_1_7_MAP` exported from ch-1-7-lesson.js. LessonPlayer.js imports
+   np-1-7a.js … np-1-7g.js and np-1-7w.js (they import np-1-7.js).
+8. **CC8 · No change** to TicketCard, DockChip, DanaBubble, RowTable, LabStrip, title-icons, the BrightMap (1.7 uses its
+   own LanMap so 1.6's frames are untouched).
+**Part-specific changes stay in their own files:** Part 2's title-icons `pLines` and Whiteboard deck WB_DECK_17B; Part
+3's class-plan `heights` in HOMEWORK mode (reconciliation decision 3's "no explicit heights" is about the intro).
 
 ## New components (build risk and what each reuses)
 | Component | Scene(s) | Risk | Reuses / notes |
 |---|---|---|---|
-| bitGeo + BitCells (shared) | octets, mask, place, to-binary, nine, prefix, hosts, and, and26, reserved, block | **Medium-high** | the backbone of all three parts: four layouts (`row32`, `stack32`, `big8`, `row16`/`row8`), typing, fill sweeps, cursor, per-cell states, place values, sums. Lint every layout alone, desktop + phone, with the longest decimals and every state on; mono digit widths checked at 20 / 22 / 28 / 34 |
+| bitGeo + BitCells (shared) | octets, mask, place, to-binary, nine, prefix, hosts, and, and26, reserved, block (+ Part 2 borrow, vlsm-why, classes; Part 3 open, p2, p4) | **Medium-high** | the backbone of all three parts: four layouts (`row32`, `stack32`, `big8`, `row16`/`row8`), typing, fill sweeps, cursor, per-cell states, place values, sums. Lint every layout alone, desktop + phone, with the longest decimals and every state on; mono digit widths checked at 20 / 22 / 28 / 34 |
 | MaskLine (shared) | mask, prefix, (Parts 2–3) | Medium | a divider that slides cell by cell; on `stack32` it changes from a horizontal line between rows (byte boundary) to a vertical segment in a row; brackets and pills |
-| AndLadder (shared) | and, and26, block | Medium | two modes (`dec`, `bits`), the sweeping cursor writing result bits (≤ 1.6 s), keep / zero arrows, rule chips, `eq` |
-| BlockLine (shared) | reserved, block, big-block, solve (+ Part 2's VLSM boundaries, Part 3's patterns) | **Medium-high** | the per-value scale, block ticks with the phone `labels: 'auto'` rule, band, marker(s), stacked phone tags, usable line, `whole`, `ghostBlocks`, an `x0/x1` override for solve's right-lane line |
+| AndLadder (shared) | and, and26, block (+ Part 2 summarize, not-clean: N rows, ghosts, divider, brackets) | Medium | two modes (`dec`, `bits`), the sweeping cursor writing result bits (≤ 1.6 s), keep / zero arrows, rule chips, `eq` |
+| BlockLine (shared) | reserved, block, big-block, solve (+ Part 2's plan bar, combs, class ruler, vertical phone bar; Part 3's windows, split bars, pieces, candidate) | **High** (the union of all three parts' states) | the per-value scale, block ticks with the phone `labels: 'auto'` rule, band, marker(s), stacked phone tags, usable line, `whole`, `ghostBlocks`, an `x0/x1` override for solve's right-lane line |
 | AddressCard (shared) | open, solve | Low | rows + strike-and-retype fix + fault outlines + badges |
 | LanMap (shared) | open, two-parts, and, and26, reserved, solve | Medium | np-1-6 `Dev` / `Link` / `Lt` / `Hull` + np-1-2 `Pkt`; `full` and `mini` layouts, pings with stops, ghost slot, hull; lint the phone `full` layout first (four devices at 130 apart, labels ≥ 19) |
-| MaskLadder, PowRow, AddrGrid (shared) | nine, hosts (+ Part 2) | Low | rows of BitCells `row8`, boxes with superscripts, a dot grid |
+| MaskLadder, PowRow, AddrGrid (shared) | nine, hosts (+ Part 3: MaskLadder `row`, PowRow `n1: 16`) | Low |
+| AddrTiles, PowLadder, BitStrip (shared; no Part 1 scene) | Part 2 open, borrow, classes, private, scenarios, two-questions; Part 3 toolkit, p1–p4, p7, p8 | Low–medium | four tiles + pill (split tile, value cross-fade); a power-search table; 32 digit-less boxes with sliding dividers, shade and outline | rows of BitCells `row8`, boxes with superscripts, a dot grid |
 | PhoneCard (np-1-7a, scene-only) | mask b4–b5 | Medium | the phone number, two boxes, three `phone` glyphs, the `exchange` → router cross-fade, arrows to the address; the only analogy picture |
 | `ticket-open` / `ticket-solve` | open, solve | Medium | LanMap + AddressCard + TicketCard (dock and CLOSED stamp) + BlockLine (solve's right-lane line, phone card collapse) |
 | `addr-bits`, `two-parts`, `mask-line` | octets, two-parts, mask | Medium | BitCells layouts, the gaps opening, the panel rows with "=" / "≠" |
@@ -1476,10 +1762,11 @@ Phonemize every entry IN CONTEXT (its whole sentence) before recording; add SPOK
 | `and-ladder` | and, and26 | Medium | AndLadder both modes, LanMap mini, results list, two side-by-side ladders |
 | `reserved-ends`, `block-size`, `block-third`, `tiny-blocks` | reserved … tiny | Medium | BlockLine states; the four-cell /30 strip with cells sliding to the link ends; the loopback ring |
 
-Suggested build order: bitGeo + BitCells, BlockLine, AndLadder, LanMap, AddressCard, MaskLine, MaskLadder / PowRow /
-AddrGrid (each linted alone, desktop + phone) → open … prefix (np-1-7a.js) → hosts … solve (np-1-7b.js) → the
-part-map / class-plan changes. Parts 2 and 3 build on the same shared file, so it is built and linted first and its API
-frozen before their scenes start.
+Suggested build order: bitGeo + BitCells, BlockLine (every state any part uses), AndLadder, LanMap, AddressCard,
+MaskLine, AddrTiles, MaskLadder / PowRow / PowLadder / BitStrip / AddrGrid (each linted alone, desktop + phone, with the
+longest text any part gives it) → CC1–CC6 → Part 1's np-1-7a.js / np-1-7b.js, Part 2's np-1-7c.js / np-1-7d.js, Part 3's
+np-1-7w.js then np-1-7e.js / f / g in parallel. np-1-7.js is built and linted first and its API frozen before any
+part's scenes start.
 
 ## For the build (checks the plan can't settle)
 1. **phraseChunks on every number phrase** (desktop 9 / 90, phone 8 / 72) before recording: the masks are 12-word runs
@@ -1493,33 +1780,38 @@ frozen before their scenes start.
    usable 634) and block 16 (`labels: 'auto'`); MaskLine on `stack32` for /24 (between rows) and /26 (inside row 4);
    the AndLadder `dec` boxes on the phone (84 wide, "198" mono 22); and b3's results list on the phone (≤ 24 characters,
    "ExamRoom → 192.168.10.0"); the three-card part-map with `wrapItems` (desktop).
-4. **Class-plan and path changes** (Component changes 1–3): verify `classPlan()` with the 1.7 PATHS gives the 10 rows
-   named above for each part, that `foldLabs` draws "Labs 20 · 21 · 22" in Parts 1 and 3, and settle Part 2's intro
-   heights with its planner (Shared sections → class-plan intro layout: today's heights don't fit Part 2).
-5. **R1's Loopback0 in brightwater-1-6-map.pkt:** Lab 20 step 4 says it is there (added in 1.4's labs, 10.255.255.1/32);
-   confirm in the saved file chain (Lab 13 → … → Lab 17) before tiny b3 says "R1 has one".
-6. **Scene file letters:** Part 1 = np-1-7a.js, np-1-7b.js; Parts 2–3 from np-1-7c.js. Reconcile at plan review.
-7. **SME item:** Chapter text alignment 1 (the off-subnet gateway wording).
+4. **Class-plan and path changes** (CC1, CC2, CC6): verify `classPlan()` with the 1.7 PATHS gives the 10 rows for each
+   part, that each intro draws the summaries and heights in Shared sections → class-plan intro (174 / 228 centred, 350 /
+   472, 202 / 268 centred), and that Lab 20's row and card read "What Kind of Address Is That?".
+5. **R1's Loopback0 in brightwater-1-6-map.pkt:** verified in the lab file (alignment item A9: created in Lab 13, left
+   up, never removed along the chain to Lab 20). Still glance at the saved .pkt when Lab 20 is next run.
+6. **Scene files:** decided (Scenes → Files): Part 1 np-1-7a/b, Part 2 np-1-7c/d, Part 3 np-1-7w + e/f/g.
+7. **SME item:** alignment A4 (the off-subnet gateway wording).
+8. **phraseChunks over-budget phone chunks (found at reconciliation, not changed):** seven chunks in this file run past
+   72 characters, all long spoken number runs kept whole (two-parts b1 WebHost's address, prefix b4, reserved b4, block
+   b0 ×2, big-block b0, solve b0's mask with its lead-in). For the build 1 owes this check; the fix is a comma before
+   the run in SAY (re-record that beat only).
 
-## Notes for Parts 2 and 3 (decisions made here)
-- Part 1 DEFINES (don't re-teach, just use): octet, dotted decimal, network/host part, subnet mask, prefix length, host
-  bits **h** and 2^h − 2, the AND, **interesting octet**, **block size** (= 256 − the interesting octet; "the magic
-  number" named once), network / broadcast / usable / limited broadcast, /30 /31 /32 (with R1–ISP 203.0.113.0/30 and R1's
-  Loopback0 10.255.255.1/32). Part 1 says "subnetting is moving the line" (mask b5) and shows the clinic split into four
-  dashed /26 blocks as a what-if (solve b6): Part 2's first worked example (192.168.10.0/24 into four /26s) can open on
-  that picture.
+## Notes for Parts 2 and 3 (decisions made here; v1.1)
+- Part 1 DEFINES (Parts 2 and 3 use, never re-teach): octet, dotted decimal, network/host part, subnet mask, prefix
+  length, host bits **h** and 2ʰ − 2, the AND, **interesting octet**, **block size** (= 256 − the interesting octet;
+  "the magic number" named once), network / broadcast / usable / limited broadcast, /30 /31 /32 (with R1–ISP
+  203.0.113.0/30 and R1's Loopback0 10.255.255.1/32). Part 2 defines b and 2ᵇ, boundary, VLSM, summarization, RFC1918,
+  APIPA / link-local, localhost; Part 3 only reviews. Checked v1.1: no part uses a term before the part that defines
+  it (Part 1 names "subnetting" only as "moving the line", mask b5).
+- Cross-references that point at real beats (checked v1.1): Part 2 open b0 "Last class, you learned to read one
+  address" (Part 1 octets → solve); Part 2 borrow b4 builds the four /26s Part 1 solve b6 drew as dashed what-ifs (a
+  callback, not a dissolve: they are different videos); Part 2 classes b7 "last class's address … dot seventy-seven"
+  (Part 1 block); Part 2 scenarios b0 "Scenario two was last class's opening ticket" (Part 1 open); Part 3 toolkit b4
+  "the interesting octet from part one" (Part 1 and b5); Part 3 p3 b4 "a range you met in part two" (Part 2 private);
+  Part 3 p9 b4 "three routes, as part two showed" (Part 2 not-clean b2); Part 3 p10 b0 "you placed this one in part two"
+  (Part 2 boundaries b8).
 - Part 1 already answers several items tagged to later pages (Quiz map): QUIZ 3 (/28 for 14 hosts), QUIZ 17 (block 64),
   QUIZ 21 (10.20.37.5/21), QUIZ 24 (valid masks via the nine values), and the subnetting ordering check. Part 3's cold
   open (10.20.37.5/21) relies on big-block's "count in the third octet".
-- Spoken-number and pronunciation conventions, the chapter map, the learning path and the class-plan intro layout are in
-  "Shared sections" and apply to all three parts. Part 2's class-plan intro does NOT fit today's heights (suggested
-  `doneSummary` + explicit heights there).
-- Shared drawings live in np-1-7.js with the props above. Part 2 will want BlockLine (VLSM boundaries: several bands at
-  once, sizes 128 / 64 / 32 / 4 — the `ghostBlocks` / `markers` props are a start; a `bands: [{ from, to, label }]` prop
-  is the natural extension) and LanMap (LobbyTablet's APIPA address in Lab 20 is a fifth device on SW1 Fa0/6: LanMap has
-  a ghost slot, which could take it). Part 3 will want BitCells `row32` / `stack32` and BlockLine with the interesting
-  octet in the second or third octet.
-- The ticket device is "the new PC" (192.168.10.70); nothing else in the chapter or labs uses .70, so Parts 2–3 shouldn't
+- The map, the learning path, the class-plan intro, the cue-key and spoken-number conventions, the pronunciation list,
+  the shared components and the component changes are in this file and apply to all three parts.
+- The ticket device is "the new PC" (192.168.10.70); nothing else in the chapter or labs uses .70, so Parts 2–3 don't
   give it to another device.
 
 ## Self-check against the build rules (docs/video-build-standard.md)
@@ -1535,7 +1827,7 @@ frozen before their scenes start.
   three spoken guesses answered in the next beat with praise (Predicts).
 - [x] Class framing: part-map (3 parts), class-plan intro, homework with every row; Part 1 has no lab rows, so no lab
   number/file/time is owed in its homework (Class plan rows explains why and where Part 2 gives them).
-- [x] Facts match the chapter and labs (Addresses and names; Chapter text alignment lists the three places to check).
+- [x] Facts match the chapter and labs (Addresses and names; "Chapter and lab alignment (all three parts)" lists A1–A9 for the chapter-alignment pass).
 **Said → shown**
 - [x] Every number, term and step has a cue and a picture (SHOW lists); "the one question" / "here's the answer" style
   payoffs are drawn (solve b2–b5: the gateway marker, both pings, CLOSED); the analogy is drawn.
@@ -1548,7 +1840,7 @@ frozen before their scenes start.
 - [x] Designed first: `stack32` / `big8` / `row8` layouts, label floors (≥ 19), the top lane one chip at a time,
   stacked BlockLine tags, the LanMap phone layout, phone-specific text (two-line sums, "addresses" column instead of
   masks in the HostLadder, the card folded into the top-lane chip in solve). No half-empty frames: the homework's practice panel fills the lower
-  half; the plan scene's 8 rows fill 440 of 522 units.
+  half; the plan scene's three rows are centred in the band (CC2).
 **Marks**
 - [x] None planned (every sentence has its own event); if the stillness scan finds a gap, marks follow the 3-mark rule.
 **Cues and timing**
@@ -1570,3 +1862,28 @@ section of docs/network-plus-video-plan.md, docs/video-build-standard.md, docs/v
 plans as models. Every number checked with Python `ipaddress` (l17p1/checks.py); cues, keys and stillness runs checked
 with l17p1/plancheck.py (0 problems). Holds the shared sections for Parts 2 and 3. Awaiting the five-reviewer plan review
 (stage 2).
+
+**Reconciliation (v1.1, 2026-12-18).** The three DRAFT v1 plans made into one game plan (the reconciliation decisions
+1–11 in Shared sections). In this file: status DRAFT v1.1; the intro lists the shared sections; **"Chapter and lab alignment (all three
+parts)"** replaces "Chapter text alignment" (A1–A9 with file, line, problem and exact replacement text, gathered from
+all three plans and the planners' notes, plus V1–V8 video-only choices; none applied); a **Files** table for all three
+parts (np-1-7.js shared; np-1-7a/b Part 1; np-1-7c/d Part 2; np-1-7w + e/f/g Part 3); the **cue-key convention for all
+three parts** (explicit keys in the lesson file, a new key per beat per scene; plan defaults: word for Parts 1–2,
+word + beat for Part 3; every file re-checked, 0 duplicates); one cell convention (filled = network, open = host,
+dashed = empty slot); the map: Part 2's items in teaching order, the same map mechanics for all three parts (`wrapItems`,
+`recap`/`recaps`, item-order cues); the learning path marked as copied verbatim into Parts 2 and 3; the **class-plan
+intro** rewritten for `doneSummary` + `laterSummary` with every part's fit (174 / 228 centred, 350 / 472, 202 / 268
+centred), v1's `foldLabs` dropped; the spoken-number conventions (binary never digit by digit; superscripts incl. ᵇ; red
+only for faults); **"Shared components (np-1-7.js) — reconciled"** replaces "Shared drawings": one props spec each for
+bitGeo, BitCells, MaskLine, AndLadder, BlockLine (+ blockGeo; the union of all three parts' states), AddrTiles,
+AddressCard, LanMap (+ `center` layout and `tablet` node for Part 2's apipa), PowRow (+ `n1: 16`, `strip`), MaskLadder
+(+ `layout: 'row'`), PowLadder, BitStrip, AddrGrid, with the merges listed at its top; **Component changes** renumbered
+CC1–CC8 for all three parts (CC2 the summaries, CC4 `wrapItems` + `recaps`, CC5 every new Glyph kind, CC6 lab short
+names end at "?"); New components, For the build (4–8) and Notes for Parts 2 and 3 updated (term order and every
+cross-reference checked). **Narration touched:** place b3 ("Take an octet that starts with two ones, then six zeros",
+cues «ones», «zeros» added), to-binary b3 ("So the row has ones under one twenty-eight, thirty-two and eight, and zeros
+everywhere else"; «row→done», «zeros→zs3», «sixty-eight→ok») and b5 ("So two hundred has ones under one twenty-eight,
+sixty-four and eight"; «hundred→res», «ones→o5»), all for reconciliation decision 11 (no binary read digit by digit); next1 b1 (Part 2's
+topics named in the new item order: "…size each piece to fit, meet the old classes, combine blocks into one route, and
+then the special addresses…"), reconciliation decision 5. The plan scene's narration is unchanged (its cues now light the later
+summary's parts and inline glyphs). Every number touched re-checked with ipaddress (none changed in this file).
