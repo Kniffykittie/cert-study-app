@@ -1,6 +1,6 @@
 # Network+ 1.7 IPv4 Addressing and Subnetting, Part 3 "Subnetting workout" — video plan
 
-Status: DRAFT v1.1 (reconciled), 2026-12-18, not yet panel-reviewed · Standard: docs/video-build-standard.md · Model:
+Status: **DRAFT v2 (all five plan reviews applied)**, 2026-12-18 · Standard: docs/video-build-standard.md · Model:
 docs/video-plans/network-plus-1-6.md (APPROVED v3, built and shipped) and the two-part docs/video-plans/network-plus-1-4.md,
 with every lesson in their Review logs and in docs/video-review-panel.md applied up front (see "Lessons applied").
 Sister plans written at the same time: **Part 1** docs/video-plans/network-plus-1-7.md (holds the shared chapter map
@@ -22,11 +22,13 @@ alignment list are specified ONCE in Part 1's file; this plan uses those names (
   9), **VLSM** (pattern 10 places a subnet in the VLSM plan's leftover space), **RFC1918** (pattern 3's 172.16–172.31
   explanation; the quick reference), **APIPA** and **loopback/localhost** (quick reference) and **Class A–E** (pattern
   8; the quick reference). The objective's "given a scenario" verb is the point of the whole video.
+- "Almost nothing new" (teacher NICE): the two small facts this part adds are the subnet-zero note (p6 pin) and the
+  gap-in-the-ones check for a mask (p4); both are the patterns page's own.
 - Every pattern scene follows one shape (the brief's): **setup → the three numbers (h, b, block) → answer → a near-twin
   "your turn"**. Every twin is a NEW problem (not on the page, in the page checks, in the quiz, in the drills or in the
   pretest) and every number in it was checked with Python's `ipaddress` module (see "Addresses and numbers").
 - Quiz: the chapter quiz is this part's last homework row and covers the whole chapter (28 items). The pattern-style
-  items (Q21–Q26 are tagged page `patterns`, and Q1, Q2, Q3, Q10, Q11, Q12, Q17, Q20 are worked with the same tools) are
+  items (Q23–Q28 are tagged page `patterns`, and Q1, Q2, Q3, Q10, Q11, Q12, Q18, Q21 are worked with the same tools) are
   each answerable from a beat here (Quiz map). The pages' own checks (4 on `patterns`, 1 matching on `compare`) and the
   page drills (patterns try-it, compare's two drills) are mapped too.
 - Labs: none in this part's homework. Labs 20–22 come BEFORE this video on the learning path (Part 2's homework), so the
@@ -35,24 +37,25 @@ alignment list are specified ONCE in Part 1's file; this plan uses those names (
   lands exactly on the block chapter 2.2's Lab 29 later uses for management).
 
 ### Quiz map (every pattern-style item → the beat that teaches its answer)
-Item numbers are the order in `QUIZ` (src/data/guides/network-plus/ch-1-7-practice.js, from line 414).
+Item numbers are the order in `QUIZ` (src/data/guides/network-plus/ch-1-7-practice.js, from line 414; v2 renumbered from
+the file itself, SME S14: v1.1 had Q17–Q28 shifted).
 | Item | Question (short) | Answer | Taught here | First taught |
 |---|---|---|---|---|
 | Q1 | network of 172.16.45.200/20 | 172.16.32.0 | p2 b3–b5 (block in the 3rd octet, count, network = copy · block start · 0); ready check 1 | Part 1 (network-broadcast) |
 | Q2 | usable hosts in a /22 | 1,022 | p1 b3 (2^10 − 2 = 1,022 for /22) | Part 1 |
-| Q3 | mask for 14 hosts, none left over | 255.255.255.240 | p10 b1 (h = 4 → 14 usable → /28; 12 needs the same) + toolkit b7 (the nine mask values: four ones = 240) | Part 2 (subnetting) |
+| Q3 | mask for 14 hosts, none left over | 255.255.255.240 | p10 b1 (h = 4 → 14 usable → /28; 12 devices + the router = 13 needs the same) + toolkit b7 (the nine mask values: four ones = 240) | Part 2 (subnetting) |
 | Q10 | broadcast of 192.168.50.100/28 | .111 | p5 b2 (broadcast = next block − 1) + toolkit b4 (block = 256 − mask octet) — also compare drill 1 | Part 1 |
 | Q11 | /24 into /28s, how many | 16 | p6 b1 (2^b with b = new − old); p6 b5 (count without listing) | Part 2 |
 | Q12 | /21 as a mask | 255.255.248.0 | p2 b1–b2 (21 = 8 + 8 + 5 → 248) | Part 1 |
-| Q17 | same subnet as 172.16.40.140/26 | .190 | p2 b4 (which block) + p5 b4 (only the block's first and last are reserved); toolkit b5 (/26 blocks .128–.191) | Part 2 (scenarios) |
-| Q20 | 255.255.255.192 as a prefix | /26 | p4 b1 (count the ones) and b7 (192 = two ones); toolkit b4 (/26 = 255.255.255.192) | Part 1 |
-| **Q21** | broadcast of 10.20.37.5/21 | 10.20.39.255 | **open + p2 b6** (this exact card) and final b1 | — |
-| **Q22** | /20s from 172.16.0.0/16, hosts each | 16 of 4,094 | **p6 b1–b2** (this exact example; the "16 of 4,096" trap named in p6 b2) | — |
-| **Q23** | summary of 10.8.32.0–10.8.47.0 | 10.8.32.0/20 | **p9 b1–b2** (16 networks → /20; first third octet a multiple of 16) | — |
-| **Q24** | valid mask | 255.255.252.0 | **p4 b3–b4** (one of the nine; 250 and "zeros then 255" are invalid) | — |
-| **Q25** | class B 172.16.0.0 with 255.255.255.0 | 256 subnets | **p8 b1** (this exact example) | — |
-| **Q26** | 12 addresses in free space .228–.255 | .240/28 | **p10 b1–b4** (this exact example, with the .228 and .224 traps) | Part 2 (boundaries b8, Lab 21's imaging room) |
-| Other quiz items (Q4–Q9, Q13–Q16, Q18, Q19, Q27, Q28) | RFC1918, APIPA, loopback, classes, VLSM, /30, summarization benefit, scenarios | — | quickref b1–b2 recalls the ranges and classes; taught in Parts 1–2 | Parts 1–2 |
+| Q18 | same subnet as 172.16.40.140/26 | .190 | p2 b4 (which block) + p5 b4 (only the block's first and last are reserved); toolkit b5 (/26 blocks .128–.191) | Part 2 (scenarios) |
+| Q21 | 255.255.255.192 as a prefix | /26 | p4 b1 (count the ones) and b7 (192 = two ones); toolkit b4 (/26 = 255.255.255.192) | Part 1 |
+| **Q23** | broadcast of 10.20.37.5/21 | 10.20.39.255 | **open + p2 b6** (this exact card) and final b1 | — |
+| **Q24** | /20s from 172.16.0.0/16, hosts each | 16 of 4,094 | **p6 b1–b2** (this exact example; the "16 of 4,096" trap named in p6 b2) | — |
+| **Q25** | summary of 10.8.32.0–10.8.47.0 | 10.8.32.0/20 | **p9 b1–b2** (16 networks → /20; first third octet a multiple of 16) | — |
+| **Q26** | valid mask | 255.255.252.0 | **p4 b3–b4** (one of the nine; 250 and "zeros then 255" are invalid) | — |
+| **Q27** | class B 172.16.0.0 with 255.255.255.0 | 256 subnets | **p8 b1** (this exact example) | — |
+| **Q28** | 12 addresses in free space .228–.255 | .240/28 | **p10 b1–b4** (this exact example, with the .228 and .224 traps; b1 counts the router: 12 + 1 = 13 ≤ 14) | Part 2 (boundaries b8, Lab 21's imaging room) |
+| Other quiz items (Q4–Q9, Q13–Q17, Q19, Q20, Q22) | RFC1918, APIPA, loopback, classes, VLSM, /30, summarization benefit, scenarios | — | quickref b1–b2 recalls the ranges and classes; taught in Parts 1–2 | Parts 1–2 |
 | Check `patterns` 1 | smallest prefix for 700 hosts | /22 | p1 b3 (1,000 → /22; 2^9 − 2 = 510 too few) | — |
 | Check `patterns` 2 | network of 10.44.130.9/18 | 10.44.128.0 | p4 b7 (the /18 twin: block 64 in the 3rd octet, 0/64/128/192) | — |
 | Check `patterns` 3 | 5 equal subnets of ≥ 28 hosts from a /24 | 255.255.255.224 | p7 b1–b2 (subnets first, then check hosts) | — |
@@ -75,12 +78,12 @@ Nothing in the pattern items is reading-only. The reading-only extras are named 
 - Reading-only (named at most): pattern 2's second example's host count (8,190) and its first/last usable addresses;
   pattern 6's /23 list (172.16.0.0/23, 172.16.2.0/23…) and the first /23's range (172.16.0.1–172.16.1.254); class E's
   "255.255.255.255 = limited broadcast" note in the ranges table; pattern 9's 172.16.8.0/21 example left to the page (192.168.16.0/21 is
-  the one worked); the documentation ranges' three numbers are on screen in quickref b2, spoken only as "three small
-  ranges". None is a quiz answer.
+  the one worked); the documentation ranges' three numbers are on screen in quickref b2, spoken as "the three documentation
+  ranges, like the two oh three block our labs use" (v2, beginner S13). None is a quiz answer.
 
 ## Length
 Counted by script from the SAY lines below (method in "Motion plan check"):
-- **≈ 4,555 words** (v1.1), 19 scenes, 135 beats → ≈ 30.4 min at the 150 wpm planning rate; at the Heart voice's
+- **≈ 4,551 words** (v2; v1.1 was 4,555), 19 scenes, 135 beats → ≈ 30.3 min at the 150 wpm planning rate; at the Heart voice's
   ≈ 170–180 wpm (the brief's rate; 1.5 recorded ≈ 162 wpm with pins) **≈ 26–28 min recorded**.
 - **One video, Part 3 of 3**, under the ~40-minute ceiling. The length is the teaching: ten patterns, each with a worked
   example, a twin and a spoken answer, at a deliberately slow pace (every block count spoken tick by tick). Spoken
@@ -96,7 +99,7 @@ Worked examples are the page's own (src/data/guides/network-plus/ch-1-7.js lines
 Every row was computed with Python's `ipaddress` (scratchpad l17c/check.py; output reproduced in the "Checks run" list).
 | Scene | Problem | Answer (what the video says and draws) | Source |
 |---|---|---|---|
-| open, p2, final | 10.20.37.5/21: network, first, last, broadcast | mask 255.255.248.0 · block 8 in octet 3 · 37 in 32–39 · network 10.20.32.0 · first 10.20.32.1 · last 10.20.39.254 · broadcast 10.20.39.255 · h = 11 → 2,046 hosts | page P2 (= quiz Q21) |
+| open, p2, final | 10.20.37.5/21: network, first, last, broadcast | mask 255.255.248.0 · block 8 in octet 3 · 37 in 32–39 · network 10.20.32.0 · first 10.20.32.1 · last 10.20.39.254 · broadcast 10.20.39.255 · h = 11 → 2,046 hosts | page P2 (= quiz Q23) |
 | toolkit | 192.168.10.0/24 into /26s | b = 2 → 4 subnets · h = 6 → 62 hosts · mask 255.255.255.192 · block 64 · starts .0 .64 .128 .192 | subnetting page |
 | p1 | 500 hosts · 1,000 hosts · 30 PCs + router | h = 9 (2^8 − 2 = 254 ✕, 2^9 − 2 = 510 ✓) → /23 255.255.254.0 · h = 10 (1,022) → /22 255.255.252.0 · 31 addresses: /27 = 30 ✕ → /26 = 62 | page P1 |
 | p1 twin | 3,000 hosts on one subnet | 2^11 − 2 = 2,046 ✕ · 2^12 − 2 = 4,094 ✓ · h = 12 → /20 · 255.255.240.0 | NEW |
@@ -108,15 +111,15 @@ Every row was computed with Python's `ipaddress` (scratchpad l17c/check.py; outp
 | p4 twin | 172.16.150.20 mask 255.255.192.0; is 255.255.255.236 a mask? | /18 · block 64 in octet 3 · 150 in 128–191 · network 172.16.128.0 (broadcast 172.16.191.255 on screen) · 236 = 11101100, not one of the nine → invalid | NEW |
 | p5 | 10.5.11.255/22 · 10.5.10.255/22 | block 4 · 8–11 · network 10.5.8.0 · broadcast 10.5.11.255 → the first is the broadcast, the second a host | page P5 |
 | p5 twin | 10.9.64.0/19 vs 10.9.95.0/19 | 255.255.224.0 · block 32 · both in 64–95 · 10.9.64.0 = the network (not usable) · broadcast 10.9.95.255 → 10.9.95.0 is a host | NEW |
-| p6 | 172.16.0.0/16 → /20s · ≥ 500 hosts · /26s in a /22 | b = 4 → 16 · h = 12 → 4,094 · .0 .16 .32 .48 … third = 172.16.32.0/20, last 172.16.240.0/20 · /23 → b = 7 → 128 · 2^4 = 16 | page P6 (= quiz Q22) |
+| p6 | 172.16.0.0/16 → /20s · ≥ 500 hosts · /26s in a /22 | b = 4 → 16 · h = 12 → 4,094 · .0 .16 .32 .48 … third = 172.16.32.0/20, last 172.16.240.0/20 · /23 → b = 7 → 128 · 2^4 = 16 | page P6 (= quiz Q24) |
 | p6 twin | 172.20.0.0/16 → /19s: count, hosts, fifth | b = 3 → 8 · h = 13 → 8,190 · block 32: 0, 32, 64, 96, **128** → 172.20.128.0/19 | NEW |
 | p7 | 192.168.1.0/24: 6 × ≥ 25 · 6 × ≥ 40 | b = 3 → /27, 30 ≥ 25 ✓, 2 spare · 40 → /26, only 4 fit ✕ → bigger block (/23) or VLSM | page P7 |
 | p7 twin | 192.168.8.0/24: 10 equal subnets of ≥ 20 | 10 → b = 4 → /28 → 14 < 20 ✕ · 20 → /27 → 8 subnets < 10 ✕ → no | NEW |
-| p8 | class B with 255.255.255.0 | default /16 → b = 8 → 256 subnets of 254 | page P8 (= quiz Q25) |
+| p8 | class B with 255.255.255.0 | default /16 → b = 8 → 256 subnets of 254 | page P8 (= quiz Q27) |
 | p8 twin | 10.0.0.0 with 255.255.240.0 | class A, default /8 · /20 · b = 12 → 4,096 subnets · h = 12 → 4,094 hosts | NEW |
 | p9 | North 10.1.0–3.0 · 192.168.16–23.0 · 10.1.1–4.0 | /22 (0 is a multiple of 4) · 8 → 192.168.16.0/21 · 1 isn't a multiple of 4 → 10.1.0.0/22 covers 0–3, misses 4 → three routes (10.1.1.0/24, 10.1.2.0/23, 10.1.4.0/24, on screen) | cidr page, Lab 22, page P9 |
 | p9 twin | 10.40.12.0–10.40.19.0 (/24s) | 8 networks, 12 not a multiple of 8 ✕ · split at 16 → 10.40.12.0/22 + 10.40.16.0/22 · the smallest single cover is 10.40.0.0/19 (32 /24s, 24 that don't exist) | NEW |
-| p10 | 12 devices in 172.16.40.228–.255 | h = 4 → /28 (14) · block 16 · .228 not a multiple; a /28 holding .228 is .224/28, overlaps the link .224/30 · .240/28, usable .241–.254 | page P10 (= quiz Q26) |
+| p10 | 12 devices + the router in 172.16.40.228–.255 | 13 addresses → h = 4 → /28 (14 ≥ 13) · block 16 · .228 not a multiple; a /28 holding .228 is .224/28, overlaps the link .224/30 · .240/28, usable .241–.254 | page P10 (= quiz Q28) |
 | p10 twin | 5 addresses for the building's switches and router, after .240/28 | h = 3 → /29 (6) · block 8 · free .228–.239 · 232 ✓ (228 ✕) → 172.16.40.232/29, usable .233–.238 (broadcast .239) · .228/30 stays spare | NEW (= the block Lab 29 later uses for management VLAN 99: NewBldg .233, BldgSW .234) |
 | ready check | 172.16.77.10/21 · 900 hosts · 10.3.15.255/20 · /27s in a /22 · 192.168.40–47.0 | 172.16.72.0 · /22 · broadcast (not usable) · 32 · 192.168.40.0/21 | NEW |
 
@@ -142,8 +145,8 @@ as a quiz distractor (/28) and in Lab 21's verify text ("spare") and Lab 29 (man
 Every proposed chapter or lab edit from all three plans is in ONE numbered list in Part 1's file, "Chapter and lab
 alignment (all three parts)" (A1–A9 with file, line, problem and the exact replacement text; none applied). The one
 that touches this part: **A7**, Lab 21 step 6's "about 10 devices" (network-plus-guide.js lines 3483–3485) against
-page 11's and quiz Q26's 12; the video says twelve, and since Part 2's boundaries b8 now places the lab's imaging room,
-p10 calls it "the imaging room" too. Video-only notes (Part 1's V5–V8, no chapter edit): Q21, Q22, Q25 and Q26 are the
+page 11's and quiz Q28's 12 (it must land in the same commit as Part 2's video: beginner review MUST 5); the video says twelve, and since Part 2's boundaries b8 now places the lab's imaging room,
+p10 calls it "the imaging room" too. Video-only notes (Part 1's V5–V8, no chapter edit): Q23, Q24, Q27 and Q28 are the
 patterns page's own worked examples, worked as the page works them (the twins are new); pattern 10's twin,
 172.16.40.232/29, is the block chapter 2.2's Lab 29 uses for management VLAN 99 (line 4677); pattern 9's third example
 ("you'd need three routes, as part two showed") points at Part 2's not-clean b2, which works exactly those three
@@ -151,7 +154,7 @@ routes; page numbers spoken: binary 2, network-broadcast (the calculator) 4, vls
 compare 13. Otherwise the video uses the pages' examples and numbers exactly.
 
 ## Story
-- **Cold open (problem):** "This one is different: no new ideas today, just practice." Dana's deck lands; card two is
+- **Cold open (problem):** "This one is different: almost nothing new today, just practice." Dana's deck lands; card two is
   face up: **10.20.37.5/21**, with four questions at once (network, first usable, last usable, broadcast). The wrong
   instinct is named first (write all thirty-two bits) and a one-minute timer wobbles. The promise: "you'll answer this
   card in about thirty seconds, with just three small numbers. And every card in Dana's deck comes down to the same
@@ -171,34 +174,35 @@ compare 13. Otherwise the video uses the pages' examples and numbers exactly.
 | 1 | open | Four questions, one address | 163 | patterns | `workout-open` (new; DeckStack, BitCells + MaskLine, ThreeNums) | — |
 | 2 | title | Subnetting Workout | 11 | — | `title-icons` (reused) | — |
 | 3 | map | The chapter map | 76 | — | `part-map` (reused, three parts, current 2) | — |
-| 4 | plan | Class plan | 46 | — | `class-plan` intro (reused, doneSummary) | — |
-| 5 | toolkit | Three numbers and the kit | 359 | patterns, compare | `workout-kit` (new; ThreeNums, AddrTiles, BlockLine, PowRow, MaskLadder) | — |
-| 6 | p1 | Pattern 1: size for N hosts | 312 | patterns | `workout-card` (new; WorkoutFrame, PowLadder, SlotBox) | predict G1 |
-| 7 | p2 | Pattern 2: the block in the third octet | 444 | patterns | `workout-card` (WorkoutFrame, AddrTiles, BitCells, BlockLine, AnswerRows) | — |
-| 8 | p3 | Pattern 3: the second octet, or no block | 378 | patterns | `workout-card` (BlockLine in octet 2, AnswerRows) | — |
-| 9 | p4 | Pattern 4: a dotted mask | 359 | patterns | `workout-card` (MaskLadder, BitCells, BlockLine) | — |
-| 10 | p5 | Pattern 5: is it usable? | 295 | patterns | `workout-card` (BlockLine, AnswerRows) | half-time |
-| 11 | p6 | Pattern 6: counting subnets | 367 | patterns | `workout-card` (BlockLine split, AnswerRows) | exam pin |
-| 12 | p7 | Pattern 7: subnets and hosts together | 308 | patterns | `workout-card` (TwoSides, PowLadder, BlockLine split) | predict G2 |
-| 13 | p8 | Pattern 8: start from the class | 193 | patterns | `workout-card` (BitStrip, ThreeNums) | — |
-| 14 | p9 | Pattern 9: summarizing | 382 | patterns | `workout-card` (NetStrip) | Lab 22 callback |
-| 15 | p10 | Pattern 10: the leftover space | 299 | patterns | `workout-card` (BlockLine plan bar + candidate) | predict G3, Lab 21 callback |
-| 16 | quickref | Quick reference and look-alikes | 274 | compare | `quick-ref` (new; RowTable, StepList, LookAlikes) | exam pin |
-| 17 | final | Card two in thirty seconds | 172 | patterns | `workout-final` (new; WorkoutFrame, DeckGrid) | — |
+| 4 | plan | Class plan | 48 | — | `class-plan` intro (reused, doneSummary) | — |
+| 5 | toolkit | Three numbers and the kit | 359 | patterns, compare | `workout-kit` (new; ThreeNums, AddrTiles, NumberLine, SplitBar, PowRow, MaskLadder) | — |
+| 6 | p1 | Pattern 1: size for N hosts | 312 | patterns | `workout-card` (new; WorkoutFrame, PowLadder, AddrGrid) | predict G1 |
+| 7 | p2 | Pattern 2: the block in the third octet | 444 | patterns | `workout-card` (WorkoutFrame, AddrTiles, BitCells, NumberLine, AnswerRows) | — |
+| 8 | p3 | Pattern 3: the second octet, or no block | 379 | patterns | `workout-card` (NumberLine in octet 2, AnswerRows) | — |
+| 9 | p4 | Pattern 4: a dotted mask | 359 | patterns | `workout-card` (MaskLadder, BitCells, NumberLine) | — |
+| 10 | p5 | Pattern 5: is it usable? | 288 | patterns | `workout-card` (NumberLine + `pieces`, AnswerRows) | half-time |
+| 11 | p6 | Pattern 6: counting subnets | 364 | patterns | `workout-card` (SplitBar, AnswerRows) | exam pin |
+| 12 | p7 | Pattern 7: subnets and hosts together | 299 | patterns | `workout-card` (TwoSides, PowLadder, SplitBar) | predict G2 |
+| 13 | p8 | Pattern 8: start from the class | 185 | patterns | `workout-card` (BitStrip, ThreeNums) | — |
+| 14 | p9 | Pattern 9: summarizing | 374 | patterns | `workout-card` (NetStrip) | Lab 22 callback |
+| 15 | p10 | Pattern 10: the leftover space | 293 | patterns | `workout-card` (PlanBar + candidate) | predict G3, Lab 21 callback |
+| 16 | quickref | Quick reference and look-alikes | 289 | compare | `quick-ref` (new; RowTable, StepList, PairList) | exam pin |
+| 17 | final | Card two in thirty seconds | 172 | patterns | `workout-final` (new; WorkoutFrame, NumberLine, DeckGrid) | — |
 | 18 | next | The map, complete | 26 | — | `part-map` closing (reused) | — |
-| 19 | homework | Homework | 91 | — | `class-plan` homework (reused) | — |
-| | | **total** (135 beats) | **≈ 4,555** | ≈ 30.3 min at 150 wpm · **≈ 26–28 min recorded** | | |
+| 19 | homework | Homework | 110 | — | `class-plan` homework (reused) + CC3 practice panel | — |
+| | | **total** (135 beats) | **≈ 4,551** | ≈ 30.3 min at 150 wpm · **≈ 26–28 min recorded** | | |
 
 Every pattern gets its own scene (p1 … p10), so the player's "Chapters in this video" list reads as a pattern index
 ("Pattern 1: size for N hosts" … "Pattern 10: the leftover space"). Each scene's `short` (phone header) is "Pattern N".
 
 Files (decided at reconciliation; the table for all three parts is in Part 1's "Scenes"): **np-1-7w.js** holds the
 workout pieces every Part 3 scene uses (WorkoutFrame with its ProblemCard, ThreeNums and DeckDots; Countdown;
-AnswerRows; the `workout-card` shell); **np-1-7e.js** holds open, toolkit, p1, p2, p3 (+ DeckStack, SlotBox);
-**np-1-7f.js** p4, p5, p6, p7 (+ TwoSides); **np-1-7g.js** p8, p9, p10, quickref, final (+ NetStrip, StepList,
-LookAlikes, DeckGrid). ≈ 1,660 / 1,330 / 1,320 words. title, map, plan, next and homework use teach.js. Every drawing
-more than one part uses comes from Part 1's **np-1-7.js** (one spec each): BitCells, MaskLine, AddrTiles, BlockLine,
-PowRow, MaskLadder, PowLadder, BitStrip.
+AnswerRows on RowTable; the `workout-card` shell); **np-1-7e.js** holds open, toolkit, p1, p2, p3 (+ DeckStack);
+**np-1-7f.js** p4, p5, p6, p7 (+ TwoSides); **np-1-7g.js** p8, p9, p10, quickref, final (+ NetStrip, DeckGrid). v2:
+SlotBox, LookAlikes and StepList became the shared AddrGrid, PairList and StepList (motion S9; shared requests R5–R7). ≈ 1,660 / 1,330 / 1,320 words. title, map, plan, next and homework use teach.js. Every drawing
+more than one part uses comes from Part 1's **np-1-7.js** (one spec each): BitCells, MaskLine, AddrTiles, the BlockLine
+core with its NumberLine / SplitBar / PlanBar wrappers, PowRow, MaskLadder, PowLadder, BitStrip, AddrGrid, PairList,
+StepList.
 
 ### Conventions used in every scene below (same as 1.3–1.6)
 - «word» = the cue word: the event fires on the FIRST occurrence of that word in this beat's SAY; «word#2» = its second
@@ -216,7 +220,11 @@ PowRow, MaskLadder, PowLadder, BitStrip.
   scene's phone set with the same events.
 - **Powers on screen are superscripts** (2⁴, 2ʰ − 2, 2ᵇ); where this plan writes "2^h − 2" or "2^b" (ladder headers,
   step 5's text) it is shorthand for the superscript form. **Binary is named by runs or place values in narration**
-  ("five ones, then a zero, a one, and a zero"), never read digit by digit (Part 1's convention for all parts).
+  ("five ones, then a zero, a one, and a zero"), never read digit by digit (Part 1's convention for all parts). Part 1's
+  reconciliation decision 11 (v2) has one exception: a short pattern that is itself what gets memorised (the class
+  leading bits 0 / 10 / 110 / 1110 / 1111; Part 2's two-bit subnet numbers) is read as a label with commas ("one, one,
+  zero"). No such pattern is spoken in this part: every binary here is an octet value (p2 b2, p4 b3, p4 b8), so it keeps
+  runs and place values.
 - **Addresses are spoken in words and drawn in digits.** SAY spells them ("ten dot twenty dot thirty-seven dot five,
   slash twenty-one"); every address on screen is mono digits ("10.20.37.5/21"). The subtitle shows the spoken form
   (`phraseChunks` keeps a spoken number run together; see "For the build" 3).
@@ -225,6 +233,8 @@ PowRow, MaskLadder, PowLadder, BitStrip.
   (XBadge `tone: 'neutral'`, drawn in `--text-primary`). **Amber** = "trap / this changes": the router that makes 31,
   the ".255 that is a host", the ".0 that is a host", the .228 start, the "≠" between h and b, the boundary a group
   crosses, the "no minus two" warning. A correct step gets a ✓ in `--success`. No layer colours.
+- **Positions:** every line's or bar's `y` is `at.y`, the strip's bottom edge (shared request R1), and every pattern
+  scene places things on the work-area lanes in "Drawings" (split chip, NumberLine, end tags, AnswerRows, chip captions).
 - **One main thing moves per cue**; secondary events are small (a chip glow, a tick). Each scene's set is drawn from
   its first frame (the WorkoutFrame with its empty slots), so dissolves never land on an empty frame.
 - **Never scale text.** Labels ≥ 20 desktop / ≥ 19 phone units, content in `--text-primary` (or `--text-secondary` for
@@ -237,51 +247,78 @@ Every drawing is linted ALONE (desktop + phone, every state, every label on, the
 before any scene uses it, as 1.4–1.6 did. Geometry below was laid out at 0.56 em per character for proportional text
 and 0.60 for mono (the 1.6 convention).
 
-**Shared components (np-1-7.js; ONE spec each in Part 1's "Shared components (np-1-7.js) — reconciled").** This part
-uses them by these names, passing the coordinates its WorkoutFrame bands need (each scene's Set gives them):
+**Shared components (np-1-7.js; ONE spec each in Part 1's "Shared components (np-1-7.js)").** This part uses them by these
+names, passing the coordinates of its lanes (the table below); each scene's Set gives the rest:
 - **BitCells** + **MaskLine**: the open's 32 bits (`row32` desktop / `stack32` phone, typed with `typeP`, the line at
   boundary 21), and one octet in the work area (`big8` with `x`/`y`/`cell`: desktop x 80, cell 48, gap 8, place values
   19 / 700 at y − 34, `sum` at `'right'`; phone x 40, cell 46, gap 6, `sum` below). Typed digit by digit on cues with
-  `cellO`; `label` ("network", "broadcast", "a mask") and `badge` (✓ / neutral ✕) as p2 b8 and p4 b4 use them.
+  `cellO`; `label` ("network", "broadcast", "a mask") is placed per **shared request R3** (end-anchored at x0 − 16 when
+  x0 ≥ 140, else over the row's left end in the place-values lane), `badge` (✓ / neutral ✕) as p2 b8 and p4 b4 use them.
 - **AddrTiles** (this draft's OctetBoxes): the four mask or address boxes (`anchor: 'start'`, `tile` desktop { w: 120,
   h: 56, gap: 28, font: 26 } at x 80, phone { w: 96, h: 50, gap: 16, font: 23 } at x 44), with `amber` (the
   interesting octet), `hi`, `dashed` (p2 b2: "not the one"), `tags` and the `[old, new, p]` value cross-fade.
-- **BlockLine**: every number line here, with `at.y` (desktop 300–330, phone 312–330 in most scenes), `window` +
-  `stubs` ("0 · 8 …"), `minor` (p5 b1), `markers[].moveTo` (p5 b3), `endTags` ("next block", "network starts"),
-  `pieces` (p5 b4, the four /24-sized runs, this draft's PieceStrip), **`split`** (this draft's SplitBar: the toolkit's,
-  p6's and p7's bar cut into 4, 8, 16 or 128 equal subnets, its `extra` ghost segments in p7 b4) and the new building's
-  **plan bar** (this draft's FreeBar: `segs` for Staff .0/25, Exam .128/26, Lab .192/27, Link .224/30 and the free
-  hatch, `window: [224, 256]` for the zoom, `candidate` for the sliding /28 and /29; Part 2's vlsm-build bar is the same
-  drawing).
+- **BlockLine core and its three wrappers** (motion S10; the wrapper names per **shared request R8**): **NumberLine**
+  (`window` + `stubs`, `minor`, `markers` with `moveTo`, `band`, `endTags`, `pieces`, `hop`: toolkit b5/b7, p2–p5,
+  final), **SplitBar** (`split` with `spare` and `extra`, `title`: toolkit b2/b5, p6, p7) and **PlanBar** (`segs`,
+  `window` for the zoom, `candidate`: p10; Part 2's vlsm-build bar is the same drawing). **In this plan a line's or bar's
+  `y` is always `at.y`, the strip's BOTTOM edge** (one meaning in all three parts: **shared request R1**); a strip of
+  thickness t spans y − t … y. The octet label sits in the end-tag lane at the line's left end (`octetAt: 'end-lane'`,
+  **shared request R2**); SplitBar's `extra` shortens the strip on desktop too (**shared request R4**).
 - **PowRow** with `n1: 16` (its `rows: 'auto'` gives desktop 2 × 8, phone 4 × 4) and `strip` (toolkit b7).
 - **MaskLadder** with `layout: 'row'` (this draft's MaskNine): nine boxes with the ones count above, `outside` for 250 /
   236 (toolkit b7, p4).
-- **PowLadder** (shared with Part 2's two-questions): p1 and p7; `maxRows: 2` on phones.
+- **PowLadder** (shared with Part 2's two-questions): p1 and p7; `maxRows: 2` on phones; its header always 26 units
+  above its first row.
 - **BitStrip** with `layout: 'two'` on phones (this draft's PrefixRuler): p8's 32 mask boxes, `fill`, two `dividers`
   with marker labels ("default /16", "in use /24"), `shade` ("b = 8") and `outline` ("h = 8").
+- **AddrGrid** (Part 1's grid, with the `glyph`, `outside` and `grow` props of **shared request R5**): p1's box of 30
+  slots that grows to 62 (this draft's SlotBox; the merge the motion review asked for, S9).
+- **PairList** (Part 2's pair list with `layout: 'cards'`, **shared request R6**): quickref's seven look-alikes (this
+  draft's LookAlikes).
+- **StepList** (one numbered typed list shared with Part 2's method card, **shared request R7**): quickref's five steps.
+- np-1-5 **RowTable** (reused unchanged): quickref's ranges table, and the base AnswerRows is built on.
 What this part draws around them (tags, captions, chips, the h/b/block captions) is scene-level, placed with `bitGeo`
-/ `blockGeo`.
+/ `blockGeo` and the lanes below.
+
+**Work-area lanes (v2: every pattern scene, toolkit and final use these, so the three builders read one layout).** From
+the motion review's M1, M2 and M7 and the phone review's M1 and M2:
+
+| lane | desktop (work area x 40–920, y 248–512) | phone (work area x 24–516, y 266–640) |
+|---|---|---|
+| **split chip**: the prefix split or a mask count ("21 = 8 + 8 + 5", "192 = 2 ones → /18"); 20 mono, typed part by part on its cues; it fades when the stage changes, always before a line's markers draw | start-anchored (80, 272) | start-anchored (40, 286) |
+| **NumberLine** (`at.y`) | 340: strip 300–340, x 80–880; markers + labels ≈ 262–296; tick labels 372 | 350: strip 312–350, x 44–496; markers 270–300; tick labels 380 |
+| **end tags + octet label** (R2) | y 400: octet label start-anchored at x 80 ("3rd octet"); an end tag centred on its tick, and every tagged tick ≥ 250 units right of x 80 | y 404: octet label start-anchored at x 24; tagged ticks ≥ 200 units right of x 24 |
+| **AnswerRows** | rows y 430 / 470 (column 2 at x 520), a fifth row (hosts) at y 506 | one column, rows y 430 / 468 / 506 / 544 / 582 |
+| **chip captions** (a formula under a ThreeNums chip: "32 − 21", "20 − 16") | 19 / 700 at y 250, start-anchored at the chip's x + 16 | the split-chip lane |
+
+Only one of "split chip" and "NumberLine markers" is on screen at a time; a stage that needs the work area's top (stage
+A in p2, MaskLadder in p4) fades the AnswerRows first and brings them back when the answers start.
 
 **WorkoutFrame** (np-1-7w.js) — the set of every pattern scene (p1–p10, final). Bands:
 - Desktop: **top lane** y 30–64: pattern chip start-anchored (40, 48) 20/800 ("Pattern 2 · block in the 3rd octet", ≤
   38 characters ≈ 426 units, ends ≤ x 466); **DeckDots** end-anchored at x 920: ten card glyphs 18 × 24, 8 apart (x
-  662–920, y 36–60); done = filled + a small ✓, current = filled + a 2-unit `--text-primary` ring, future = outline.
+  662–920, y 36–60); done = filled + a small ✓, current = filled + a 2-unit `--text-primary` ring, future = outline. A
+  top-lane pill that goes WITH the dots (p5's "halfway") is end-anchored at (652, 48), left of them (motion S31).
   **ProblemCard** x 40–920, y 76–156 (rounded 12, `--surface`, 2-unit `--text-secondary` border): text start-anchored
   at x 64, lines at y 106 / 138, 22 units (addresses mono 22, ≤ 52 characters ≈ 690 units, so x ≤ 754); its right zone
-  x 780–904 holds the **mode tag** centred (842, 106) 19/800: "WORKED" (`--text-secondary`) or "YOUR TURN ✎"
-  (`--text-primary`, on a 30% `--warning` pill: the twin is "this changes"). A twin FLIPS the card (scaleY 1 → 0 → 1
-  over 0.5 s about its centre line, the text swapping at 0) on its cue. **ThreeNums** y 170–232: three chips x 40–320,
-  340–620, 640–920 (280 × 62, rounded 10): the letter at x+22 (26/800: "h", "b", "block"), the value start-anchored at
-  x+70 (21/700, ≤ 17 characters ≈ 200 units). Chip states: `empty` (dashed border, letter only), `q` ("?" value, the
-  twin's reset), `val` (value typed in over 0.5 s), `lit` (a 30% `--warning` glow behind the chip while it is spoken
-  about, 1.4 s bump), `off` ("not needed" in `--text-secondary` at full opacity; the border dashed). **Work area** x
-  40–920, y 248–512.
+  x 780–904 holds the **mode tag** centred (842, 106) 19/800: "WORKED" (`--text-secondary`) or "YOUR TURN"
+  (`--text-primary`, on a 30% `--warning` pill ≈ x 780–903: the twin is "this changes"; no ✎ on the pill, motion S31).
+  Nothing is written under the card's octets: a prefix split or a ones count goes in the work area's split chip (motion
+  M7). A twin FLIPS the card (scaleY 1 → 0 → 1 over 0.5 s about its centre line, the text swapping at 0) on its cue.
+  **ThreeNums** y 170–232: three chips x 40–320, 340–620, 640–920 (280 × 62, rounded 10): the letter start-anchored at
+  x+22, baseline y+40 (26/800: "h", "b", "block"; "block" ≈ 78 units, ends at x+100), the **value start-anchored at
+  x+112 in all three chips** (21/700 mono, ≤ 12 characters ≈ 151 units, ends ≤ x+263), so the values line up and never
+  touch the letter (motion M1, phone M1). A formula is never a value: it is a chip caption (lanes above). Chip states:
+  `empty` (dashed border, letter only), `q` ("?" value, the twin's reset), `val` (value typed in over 0.5 s), `lit` (a
+  30% `--warning` glow behind the chip while it is spoken about, 1.4 s bump), `off` ("not needed" in `--text-secondary`
+  at full opacity; the border dashed). **Work area** x 40–920, y 248–512.
 - Phone (540 × 675): top lane y 28–64: pattern chip start-anchored (24, 46) 19/800 "Pattern 2" (+ " · your turn" during
   a twin, ≤ 21 characters ≈ 224 units); DeckDots replaced by the text "2 / 10" end-anchored (516, 46) 19/700.
   ProblemCard x 24–516, y 74–184: lines at y 104 / 134 / 164, 21 units (mono 21: ≤ 36 characters ≈ 454 units, start
-  x 40); no right zone (the mode lives in the top chip). ThreeNums y 196–252: chips x 24–176, 194–346, 364–516 (152 × 56):
-  letter at x+16 (23/800), value start x+46 (19/700, ≤ 8 characters ≈ 85 units: "= 11", "8 · oct 3" is too long, so
-  the phone value is the number alone, "8", and the octet goes in the BlockLine's label). Work area x 24–516, y 266–650.
+  x 40); no right zone (the mode lives in the top chip). ThreeNums y 196–252: chips x 24–176, 194–346, 364–516 (152 × 56),
+  **stacked**: the letter at (x+12, y+21) 19/800 `--text-secondary` (a header), the value at (x+12, y+46) 21/700 mono,
+  ≤ 11 characters (≈ 139 of the 152 units). So the phone chip carries the same text as desktop ("not needed", "← drop
+  bits", "start on N", "= 11"); the octet name lives on the line's octet label. Work area x 24–516, y 266–640.
 - **Twin reset** (on the twin beat's first cue): the work area's contents fade (0.4 s) while the card flips; the
   ThreeNums values become "?" (state `q`); nothing else moves.
 
@@ -289,8 +326,10 @@ What this part draws around them (tags, captions, chips, the h/b/block captions)
 track) centred in the empty work area (desktop (480, 380); phone (270, 448)) drains clockwise continuously across the
 beat (it is the beat's motion, never still), a "⏸" glyph + "pause now to try it" under it (desktop (480, 468) 20/700;
 phone (270, 538) 19/700), and the digits **3**, **2**, **1** (52/900, centred in the ring) each pop (scale 1.25 → 1,
-0.25 s, sfx `tick`) on their spoken words. The ring ends full-drained on «one» and fades with the next beat's first
-cue. Reduced motion: no drain; the digit changes only.
+0.25 s, sfx `tick`) on their spoken words. The ring appears on the beat's FIRST word (cue key `cd<beat>`), ends
+full-drained on the last «one» and fades with the next beat's first cue. p10 moves it under the bar: desktop ring
+(480, 430), label (480, 500); phone ring (270, 512), label (270, 602). Reduced motion: no drain; the digit changes only.
+The beat's wording varies after card three (teacher S13; Predicts → "The ten twins").
 
 **`workout-card`** (np-1-7w.js) — the one scene component every pattern scene (p1–p10) names. It draws the
 WorkoutFrame, runs the twin reset and the Countdown on the beats that ask for them, and hands the work area to that
@@ -298,53 +337,49 @@ pattern's stage drawer, registered from its scene file (`registerWorkoutStage(n,
 np-1-7f.js for p4–p7, np-1-7g.js for p8–p10), so three builders can work in parallel. The scene's visual: `{ kind:
 'anim', name: 'workout-card', pattern: n, title, short }`.
 
-**AnswerRows** (np-1-7w.js) — the card's answers: `{ P, x, y, rows: [{ label, value, p (typing), o, hi, tag, tagTone
-('ok' ✓ | 'x' neutral ✕ | 'amber') }] }`. Desktop: two columns (label 20/700 `--text-secondary` at x, value 22 mono at
-x + 150), rows 40 apart, column 2 at x + 440; phone: one column, label at x 40, value at x 186 (mono 21, ≤ 14
-characters ≈ 176 units → ends x 362), tag at x 380 (≤ 9 characters), rows 38 apart.
-
-**SlotBox** (np-1-7e.js, p1) — a box of N slots filled by small device glyphs (np-1-6 `Dev` pc shapes at 0.35, no
-labels inside), with a label above ("/27 · 30 usable"), an outside glyph (the router, amber outline) that can bump the
-edge (shake 0.3 s) or slide in, and a `grow` to a new N (cells re-lay out, 0.6 s). Desktop x 100–600, y 300–420 (10 per
-row); phone x 60–420, y 300–470 (6 per row; 8 per row after the grow).
+**AnswerRows** (np-1-7w.js, built on np-1-5 `RowTable`, motion S9) — the card's answers: `{ P, x, y, rows: [{ label,
+value, p (typing), o, hi, tag, tagTone ('ok' ✓ | 'x' neutral ✕ | 'amber') }] }`. Rows on the AnswerRows lanes. Desktop:
+two columns (label 20/700 `--text-secondary` at x, value 22 mono at x + 150), column 2 at x 520; phone: one column,
+label at x 40, value at x 186 (mono 21, ≤ 14 characters ≈ 176 units → ends x 362), tag at x 380 (≤ 9 characters).
 
 **TwoSides** (np-1-7f.js, p7) — two gauge rows "Subnets" / "Hosts", each `need`, `have` and a ✓ / neutral ✕
 (geometry in p7's Set).
 
 **NetStrip** (np-1-7g.js, pattern 9) — consecutive /24s as small boxes on a third-octet strip: `{ P, x0, y, first,
 last (the window, e.g. 8–24), members: [range] (filled boxes: the networks to summarise), groups: [{ from, size, p, o,
-ok: true|false|null, label }] (a bracket over size boxes starting at from: ✓ when it covers exactly the members, neutral
-✕ when it misses or adds; amber when it is the boundary the group crosses), boundaries: [v] (a tall tick line at a
-multiple of N, labelled), binary: { rows: [v], p } (optional: the 8-bit form under each member, Lab 22 callback) }`.
-Desktop box 44 × 40, 4 apart (16 boxes = 768, x 96–864), the third-octet number 19/700 inside; phone box 34 × 34, 2
-apart (12 boxes = 432 max, x 54–486; a 16-box window shows on two rows of 8).
+ok: true|false|null, label, num }] (a bracket over size boxes starting at from: ✓ when it covers exactly the members,
+neutral ✕ when it misses or adds; amber when it is the boundary the group crosses; `num` draws a small "1", "2", "3"
+instead of the label, for routes listed elsewhere), boundaries: [v] (a tall tick line at a multiple of N, labelled),
+binary: { rows: [v], p } (optional) }`. Desktop box 44 × 40, 4 apart (16 boxes = 768, x 96–864), the third-octet number
+19/700 inside. Phone box 34 × 34, 2 apart: a window of ≤ 12 boxes stays ONE row (12 boxes = 430, x 54–484), so a
+boundary inside it is a line the group can visibly cross (phone review, p9 b7); 16 boxes show as two rows of 8; the
+/19's 32 boxes as four rows of 8 (y 300–420).
 
 **DeckGrid** (np-1-7g.js, final) — the ten cards fanned into a grid (desktop 5 × 2, card 160 × 110, gap 16, x 48–912,
-y 250–486; phone 2 × 5, card 230 × 70, gap 10, x 30–510, y 262–650): each card shows "N" (24/900) and its short name
-(19/700, ≤ 12 characters: "N hosts", "3rd octet", "2nd octet", "dotted mask", "usable?", "count subnets", "both",
-"class", "summary", "leftover"), and three small badges h · b · blk (19/800) along its bottom edge that light (filled
+y 250–486; phone 2 × 5, card 230 × 64, gap 8, x 30–510, y 262–614, so the grid ends above the bottom rule (motion M31,
+phone M12)): each card shows "N" (24/900) and its short name (19/700, ≤ 12 characters: "N hosts", "3rd octet", "2nd
+octet", "dotted mask", "usable?", "count subnets", "both", "class", "summary", "leftover"), and three small badges h ·
+b · blk (19/800) along its bottom edge (phone: the name on line 1, the badges on line 2) that light (filled
 `--text-primary`, text `--surface`) on cue; unused badges stay as outlines.
 
-**StepList** (np-1-7g.js, quickref) — a numbered list of five steps typed one per cue: desktop x 80, rows 44 apart from
-y 290 (20/700, ≤ 60 characters); phone x 32, rows 62 apart, each step two lines (19/700, ≤ 34 characters per line).
-
-**LookAlikes** (np-1-7g.js, quickref) — seven pair cards (geometry in quickref's Set).
-
-**DeckStack** (np-1-7e.js, open) — the deck as a small stack of ten cards (desktop centred (480, 300), 300 × 170; phone
+**DeckStack** (np-1-7e.js, open) — the deck as a small stack of ten cards (default centred (480, 300), 300 × 170; phone
 (270, 330), 280 × 160), the top card face up showing the problem in mono 28 (phone 24); `fan` spreads the ten cards in
-an arc for 1 s and back.
+an arc for 1 s and back. **The open's Set overrides the default position** (desktop x 40–380, y 90–260; phone x 130–410,
+y 76–236).
 
 ### 1 · open — Four questions, one address (`workout-open`, new; DeckStack, BitCells, MaskLine, ThreeNums)
 Set from frame 1: the empty desk (the WorkoutFrame's bands drawn as faint guides at 15%, so the dissolve lands on a set),
 the top-lane chip slot empty. Desktop: **DeckStack** left (cards x 40–380, y 90–260); **AnswerRows** right (x 420–920,
 four rows at y 120 / 158 / 196 / 234, label at x 420, value at x 600); bottom band y 290–512 (bits, then ThreeNums at
 y 330–392). Phone: DeckStack centred (x 130–410, y 76–236); AnswerRows y 266–380 (four rows, 38 apart, label x 40,
-value x 220); bottom band y 400–650 (ThreeNums at y 440–496).
+value x 220); bottom band y 400–640 (ThreeNums at y 440–496). This Set overrides DeckStack's default position. The
+open's ThreeNums use the WorkoutFrame chip layout (desktop letter x+22, value x+112; phone letter over value) at their
+own y.
 
-b0 SAY: "Welcome to the last class of chapter one point seven. This one is different: no new ideas today, just practice. Dana kept a deck of cards from studying for this exam, one card for every kind of subnetting question. Ten cards. Here's one of them."
+b0 SAY: "Welcome to the last class of chapter one point seven. This one is different: almost nothing new today, just practice. Dana kept a deck of cards from studying for this exam, one card for every kind of subnetting question. Ten cards. Here's one of them."
 - SHOW: «Welcome» the faint set guides brighten to full; «last» a pill "Chapter 1.7 · last class" pops (desktop
-  centred (480, 160); phone (270, 160)); «different» it becomes "no new ideas"; «practice» "no new ideas · just
-  practice"; «deck» the pill fades, the top-lane chip "Dana's deck" fades in (desktop start (40, 48); phone (24, 46)) and
+  centred (480, 160); phone (270, 160)); «different» it becomes "almost nothing new"; «practice» "almost nothing new ·
+  just practice" (phone: two lines); «deck» the pill fades, the top-lane chip "Dana's deck" fades in (desktop start (40, 48); phone (24, 46)) and
   the DeckStack slides up into place (0.6 s); «kind» the stack fans (1 s) and closes;
   «Ten» DeckDots: ten outlines pop left to right in the top lane (desktop x 662–920; phone the text "– / 10");
   «Here's→here» the top card flips face up: "10.20.37.5/21" (mono 28; phone 24); DeckDot 2 fills (phone "2 / 10").
@@ -379,7 +414,7 @@ b3 SAY: "You won't need to. By the end of today you'll answer this card in about
 ### 2 · title — Subnetting Workout (`title-icons`)
 visual: `{ kind: 'anim', name: 'title-icons', kicker: 'Network+ · Chapter 1.7 · Part 3', title: 'Subnetting Workout',
 sub: 'Ten exam patterns, three numbers: h, b and the block.', icons: ['pc', 'switch', 'router', 'server', 'cloud'],
-pill: { text: 'Part 3 of 3', cue: 'three' } }`. The title names no lab. Desktop: one line at 72 (18 characters). Phone:
+pill: { text: 'Part 3 of 3', cue: 'three0' } }`. The title names no lab. Desktop: one line at 72 (18 characters). Phone:
 "Subnetting" / "Workout" at 50; the sub wraps to two lines of ≤ 32.
 
 b0 SAY: "This is chapter one point seven, part three: the subnetting workout."
@@ -392,11 +427,15 @@ visual: the shared CHAPTER_1_7_MAP from Part 1's plan (chapter "Chapter 1.7 · I
 usable"], [Part 2 "Carving, combining, and special addresses": "Subnetting" · "VLSM" · "Classes" · "Summarization" ·
 "Private and public" · "APIPA and loopback" (teaching order)], [Part 3 "Subnetting workout": "Ten exam patterns" · "h,
 b and the block"]), current: 2, `wrapItems: true`, doneParts: true, donePop: 'behind', previewCue: 'preview',
-minutesCue: 'slowly', itemCues: ['i1', 'i2'], brightenCues: { read: 0, carved: 1 }, **recaps** (Part 1's Component
+minutesCue: 'slowly1', itemCues: ['i1', 'i2'], brightenCues: { read: 0, carved: 1 }, **recaps** (Part 1's Component
 change 4; Part 2's card has more topics plus chips than fit, so its ticked topics fold into one "✓ 6 topics" line on
-desktop): part 0 chips [['read one address', 'single'], ['mask → network → broadcast', 'broadcast']],
-part 1 chips [['carve into subnets', 'subnets'], ['combine into summaries', 'summaries'], ['special ranges', 'special']];
-tags: [{ text: '✎ a twin for you after every card', cue: 'lifting', at: [920, 506], pAt: [270, 628], anchor: 'end' }].
+desktop): part 0 chips [['read one address', 'single0'], ['network, broadcast', 'broadcast0']],
+part 1 chips [['carve into subnets', 'subnets0'], ['summarize blocks', 'summaries0'], ['special ranges', 'special0']] (v2:
+every chip ≤ 19 characters, so it fits the 277-unit card: part-map sizes a chip at characters × 19 × 0.56 + 40 from the
+card's x + 18, motion M10; shared request R10);
+tags: [{ text: '✎ a twin for you after every card', cue: 'lifting1', at: [920, 506], pAt: [270, 300], anchor: 'end' }]
+(phone: inside Part 3's open card under its two items, which end at y ≈ 190; y 628 sat on the second compact card,
+phone M11).
 Parts 1 and 2 use the map's own `short` titles on the phone (Part 1's CHAPTER_1_7_MAP: "Part 1: Reading an IPv4
 address", "Part 2: Carving, combining, special"). Desktop:
 three cards (277 wide each); the current card holds only two items, so its items sit at the card's top and the tag goes
@@ -405,110 +444,130 @@ chips replacing the line in turn.
 
 b0 SAY: "Here's the map. Parts one and two are behind you. In part one you learned to read a single address: its mask, its network and its broadcast. In part two you carved blocks into subnets, combined them into summaries, and met the special ranges."
 - SHOW: «map→here» the card + "You are here" on Part 3; «behind» the ✓ pops on Parts 1 and 2; «read» Part 1's card
-  brightens; «single» its chip "read one address"; «broadcast» its chip "mask → network →
-  broadcast"; «carved» Part 2's card brightens; «subnets» chip "carve into
-  subnets"; «summaries» "combine into summaries"; «special» "special ranges".
+  brightens; «single» its chip "read one address"; «broadcast» its chip "network, broadcast";
+  «carved» Part 2's card brightens; «subnets» chip "carve into subnets"; «summaries» "summarize blocks"; «special»
+  "special ranges".
 
 b1 SAY: "Today the map has just two items: ten exam patterns, and the three numbers underneath all of them. It's a workout, so we'll go slowly, and you'll do some of the lifting."
 - SHOW: «Today→preview» Part 3's two items at 35%; «patterns→i1» "Ten exam patterns" to full; «numbers→i2» "h, b and
-  the block"; «slowly» the minutes chip "about N min" fades in (`minutesCue: 'slowly'`); «lifting» the tag "✎ a twin for
+  the block"; «slowly» the minutes chip "about N min" fades in (`minutesCue: 'slowly1'`); «lifting» the tag "✎ a twin for
   you after every card".
 - Motion: one card or chip per cue. Longest quiet stretch: 11 words (≈ 4.4 s at 150 wpm, 3.8 s at 175).
 - Phone: Part 3's card on top (y 104, two items at 34 pitch); Parts 1 and 2 one-line cards below; each recap chip
-  replaces its card's line for 2.5 s; the tag centred at (270, 628), 19 units, ≤ 33 characters.
+  replaces its card's line for 2.5 s; the tag centred at (270, 300) inside Part 3's open card, 19 units, ≤ 33 characters.
 ### 4 · plan — Class plan (`class-plan` intro, doneSummary)
 rowCues: ['prev1', 'today', 'p', 'quiz']; doneSummary: { label: '✓ Parts 1–2 · pages 1–10 + 12 · Labs 20–22',
 ticks: ['prev1', 'prev2', 'prev3'] } (Part 1's Component change 2; no laterSummary: nothing follows this part's block);
-pagesDesc: [['ten patterns p11', 'patterns'], ['quick reference p13', 'reference']]; subCues: { quiz: 'eighty' }. No
+pagesDesc: [['about 45 min', 'minutes1'], ['ten patterns p11', 'patterns1'], ['quick reference p13',
+'reference1']]; rowPulse: { eleven1: 'p', thirteen1: 'p' }; subCues: { quiz: 'eighty1' } (option lists name cue KEYS). No
 explicit heights (reconciliation decision 3): desktop 40 + 54 + 54 + 54 = 202 ≤ 396, phone 76 (the summary wraps to two lines) + 64 +
 64 + 64 = 268 ≤ 522; both under 70% of the band, so CC2 centres the rows vertically (Part 1's Shared sections →
 class-plan intro). The one pages row comes from the path step `{ kind: 'pages', from: 11, to: 11, also: [13] }` ("Read
-pages 11 + 13"); its desc "ten patterns p11 · quick reference p13" (38 characters ≈ 383 units) fits one line on both
-layouts.
+pages 11 + 13"); its desc "about 45 min · ten patterns p11 · quick reference p13" (53 characters ≈ 534 units) is one
+line on desktop and wraps to two 19-unit lines on the phone (a 64-unit phone row draws two description lines).
 
 b0 SAY: "You've done the first two classes, their pages, and Labs twenty, twenty-one and twenty-two. This video is today's class."
-- SHOW: «two→prev1» the summary row appears and its first part "✓ Parts 1–2" ticks; «pages→prev2» "pages 1–10, 12"
-  ticks; «Labs→prev3» "Labs 20–22" ticks; «video→today» today's row highlighted ("Class: video part 3 · Subnetting
+- SHOW: «two→prev1» the summary row appears and its first part "✓ Parts 1–2" ticks; «pages→prev2» "pages 1–10 + 12"
+  ticks (one written form, the label's: motion's plan note); «Labs→prev3» "Labs 20–22" ticks; «video→today» today's row highlighted ("Class: video part 3 · Subnetting
   workout").
 
-b1 SAY: "Afterwards, your homework is short. Page eleven: today's ten patterns, on paper. Page thirteen: the quick reference. Then the chapter quiz, where eighty percent finishes the chapter."
-- SHOW: «eleven→p» the "Read pages 11 + 13" row; «patterns» its desc types "ten patterns p11"; «thirteen» the "13" in
-  the row's label pulses; «reference» the desc adds "· quick reference p13"; «quiz» the quiz row; «eighty» its sub "80%
-  finishes the chapter".
+b1 SAY: "Afterwards, your homework takes about forty-five minutes. Page eleven: today's ten patterns, on paper. Page thirteen: the quick reference. Then the chapter quiz, where eighty percent finishes the chapter."
+- SHOW: «homework→p» the "Read pages 11 + 13" row; «minutes» its desc types "about 45 min"; «eleven» the row glows
+  (`rowPulse`); «patterns» the desc adds "· ten patterns p11"; «thirteen» the row glows again; «reference» the desc adds
+  "· quick reference p13"; «quiz» the quiz row; «eighty» its sub "80% finishes the chapter". (v2: the time is spoken
+  and drawn, teacher S14; the label's "13" can't pulse on its own in teach.js, so the whole row glows.)
 - Motion: one row per cue; the active row's progress bar runs along its bottom edge. Longest quiet stretch: 10 words (≈ 4.0 s at 150 wpm, 3.4 s at 175).
 - Phone: four rows, centred (heights above); the summary row's three parts on two lines ("✓ Parts 1–2 · pages 1–10 + 12"
-  / "Labs 20–22"); the pages row's desc wraps to two 19-unit lines.
-### 5 · toolkit — Three numbers and the kit (`workout-kit`, new; WorkoutFrame, ThreeNums, AddrTiles, BlockLine + split, PowRow, MaskLadder, Countdown)
+  / "Labs 20–22"); the pages row's desc wraps to two 19-unit lines ("about 45 min · ten patterns p11 ·" / "quick
+  reference p13").
+### 5 · toolkit — Three numbers and the kit (`workout-kit`, new; WorkoutFrame, ThreeNums, AddrTiles, NumberLine, SplitBar, PowRow, MaskLadder, Countdown)
 Set from frame 1: the WorkoutFrame with its top chip "The kit" (no DeckDots), an empty ProblemCard and the three dashed
-ThreeNums chips (letters hidden). Desktop: each chip's value slot holds its FORMULA (≤ 17 characters: "= 32 − prefix",
-"= new − start", "= 256 − mask octet" is 18, so the block chip's value reads "256 − mask octet"). Phone: the chips hold
-only the number; the formulas are work-area rows at y 290 / 326 / 362 (19/700, start x 40), and the scene's other
-pictures start at y 400.
+ThreeNums chips (letters hidden). The chips' values stay short ("host bits", "= 6", ≤ 12 characters); each FORMULA is a
+chip caption (v2, motion M1): desktop 19/700 at y 250 under its chip, start-anchored at the chip's x + 16 ("= 32 −
+prefix", "= new − start", "= 256 − mask octet"); phone work-area rows at y 290 / 326 / 362 (19/700, start x 40) that
+fade on b6 «handy» (motion M32), and the scene's other phone pictures start at y 400. Lines and bars (y = `at.y`, the
+strip's bottom): b2's SplitBar desktop 486 (x 80–880, strip 440–486), phone 604 (x 24–516, 560–604); b5's NumberLine
+desktop 400 (x 80–880; tick labels 432), phone 520 (x 44–496; labels 550); b5's SplitBar desktop 498 (452–498, so it
+ends inside the work area, motion S35), phone 620 (576–620, labels inside the segments, phone M12); b7's NumberLine
+desktop 450, phone 520.
 
 b0 SAY: "Before the first card, let's lay out the tools. You already own all three, and you've met their names in parts one and two. The first is h, the host bits: thirty-two minus the prefix."
 - SHOW: «tools» the three chips' borders turn solid one by one (0.9 s); «own» each gets a small ✓ from Parts 1–2
   (fades after 1 s); «names» the letters type: "h", "b", "block"; «host» the h chip lights, value "host bits";
-  «thirty-two» the value becomes "= 32 − prefix" (phone: formula row 1 types).
+  «thirty-two» its caption "= 32 − prefix" types (phone: formula row 1 "h = 32 − prefix").
 
 b1 SAY: "Take the clinic's network, one ninety-two dot one sixty-eight dot ten dot zero, slash twenty-four, split into slash twenty-sixes. Thirty-two minus twenty-six is six. So h is six, and h gives you the hosts: two to the sixth, minus two. Sixty-two usable hosts in each subnet."
 - SHOW: «clinic's» the ProblemCard types "192.168.10.0"; «twenty-four» it adds "/24"; «split» it adds " → split into /26s" and "/26" pulses;
   «six» a work-area line "32 − 26 = 6"
-  (desktop (80, 290) 22 mono; phone (40, 410)); «h#2→h6» the h chip's number "6" (desktop "= 6 · 32 − prefix" is too
-  long, so the desktop chip shows "= 6" and the formula moves under the chip as a 19-unit caption at y 250);
+  (desktop (80, 290) 22 mono; phone (40, 410)); «h#2→h6» the h chip's value "= 6" (its caption stays);
   «hosts» line 2 "2⁶ − 2" types (desktop (80, 330); phone (40, 446)); «Sixty-two» it ends "= 62 usable hosts".
 
 b2 SAY: "The second is b, the borrowed bits: the new prefix minus the prefix you started with. Twenty-six minus twenty-four is two. So b is two, and b gives you the subnets: two to the b. Two times two, four subnets."
-- SHOW: «borrowed» the b chip lights, caption "= new − start" (phone formula row 2); «started» the card's "/24" gets a
+- SHOW: «borrowed» the b chip lights, value "borrowed", caption "= new − start" (phone formula row 2 "b = new −
+  start"); «started» the card's "/24" gets a
   `--text-primary` outline; «two» line 3 "26 − 24 = 2" (desktop (80, 370); phone (40, 482)); «b#2→b2» the b chip "= 2";
-  «subnets» a split bar "192.168.10.0/24" draws (desktop x 80–880, y 440; phone x 24–516, y 560); «four» it splits into
-  four segments numbered 1–4.
+  «subnets» a SplitBar "192.168.10.0/24" draws (Set: desktop y 486, phone 604); «four» it splits into four
+  segments numbered 1–4.
 
 b3 SAY: "Here's the mix-up to watch. h always counts back from thirty-two. b counts from where you started. Swap them, and you'll answer a hosts question with a subnet count."
-- SHOW: «mix-up» an amber "≠" between the h and b chips; «thirty-two» an amber tag "from 32" under the h chip;
-  «started» "from your start" under the b chip; «Swap» the two chips' numbers swap places (0.6 s) and a neutral ✕
-  lands between them; «count» they swap back and the ✕ fades.
+- SHOW: «mix-up» an amber "≠" between the h and b chips (in the 20-unit gap, x 330); «thirty-two» the h chip's
+  caption turns amber and reads "counts back from 32" (phone: formula row 1 turns amber, same words); «started» the b
+  caption "counts from your start" (phone row 2); «Swap» the two chips' numbers swap places (0.6 s) and a neutral ✕
+  lands between them; «count» they swap back, the ✕ fades and both captions return to their formulas.
 
 b4 SAY: "The third is the block size: two fifty-six minus the mask octet that isn't two fifty-five or zero. That's the interesting octet from part one. Slash twenty-six is two fifty-five, two fifty-five, two fifty-five, one ninety-two. Two fifty-six minus one ninety-two: sixty-four."
-- SHOW: «block» the block chip lights; «octet» its value types "256 − mask octet" (phone formula row 3); «interesting» a tag
-  "interesting octet" under the chip; «Slash» the work-area lines fade and AddrTiles draw empty (desktop y 290–346;
+- SHOW: «block» the block chip lights; «octet» its caption types "= 256 − mask octet" (phone formula row 3 "block =
+  256 − mask octet"); «interesting» the caption adds "· interesting octet" (desktop; ≈ 360 units from x 656 would pass
+  x 920, so it replaces the caption for 2 s) / phone row 3 glows; «Slash» the work-area lines fade and AddrTiles draw empty (desktop y 290–346;
   phone y 400–450); «fifty-five#2→m1» box 1 "255"; «fifty-five#3→m2» box 2 "255"; «fifty-five#4→m3» box 3 "255";
   «ninety-two» box 4 "192", outlined (the interesting octet); «sixty-four» the block chip "= 64".
 
 b5 SAY: "And the block tells you where every subnet starts. Count in sixty-fours: zero, sixty-four, one twenty-eight, one ninety-two. Those are the clinic's four subnets."
-- SHOW: «starts» a BlockLine "4th octet", window 0–256, draws under the boxes (desktop y 400, x 80–880; phone y 520,
-  x 44–496); «sixty-fours» its ticks at 64s draw left to right; «zero» "0"; «sixty-four» "64"; «twenty-eight» "128";
-  «ninety-two» "192"; «four» the split bar returns under the line (desktop y 470; phone y 600) with segment labels ".0",
-  ".64", ".128", ".192".
+- SHOW: «starts» a NumberLine "4th octet", window 0–256, draws under the boxes (Set: desktop y 400, phone 520); «sixty-fours» its ticks at 64s draw left to right; «zero» "0"; «sixty-four» "64"; «twenty-eight» "128";
+  «ninety-two» "192"; «four» the SplitBar returns under the line (Set: desktop y 498, phone 620) with segment labels
+  ".0", ".64", ".128", ".192" inside the segments.
 
-b6 SAY: "Keep three things handy with them. First, the powers of two. Page two's table runs up to two to the twelfth, four thousand ninety-six. Today you'll also meet eight thousand one ninety-two, sixteen thousand three eighty-four, thirty-two thousand seven sixty-eight, and sixty-five thousand five thirty-six. Each one just doubles the last."
-- SHOW: «handy» the work area clears (0.4 s); «powers» PowRow draws: cells 2¹ … 2¹⁶ as two rows of eight (desktop
-  cells 100 × 56 at x 80–880, y 280 and 350, exponent 19/800 `--text-secondary` over the value 21 mono; phone four rows of
-  four, cells 112 × 54, x 32–508, y 290 / 352 / 414 / 476); «twelfth» cells 2¹–2¹² fill quickly (0.8 s) and 2¹² =
-  4,096 glows; «eight» 2¹³ = 8,192 types; «sixteen» 2¹⁴ = 16,384; «thirty-two» 2¹⁵ = 32,768; «sixty-five» 2¹⁶ = 65,536;
-  «doubles» "×2" arrows between cells 12 → 16 pulse in turn.
+b6 SAY: "Keep three things handy with them. First, the powers of two. Page two's table goes as far as two to the twelfth: four thousand ninety-six. Today you'll need one more: two to the thirteenth, eight thousand one ninety-two. Page eleven lists a few beyond that. Each one just doubles the last."
+- SHOW: «handy» the work area clears (0.4 s; phone: the three formula rows fade too, the chips keep their numbers);
+  «powers» PowRow draws its 16 empty cells as two rows of eight (desktop cells 100 × 56 at x 80–880, y 280 and 350,
+  exponent 19/800 `--text-secondary` over the value 21 mono; phone four rows of four, cells 112 × 54, x 32–508, y 290 /
+  352 / 414 / 476); «table» cells 2¹–2¹² fill quickly (0.8 s) with a tag "page 2's table" over them (desktop (80, 270)
+  start; phone the top-lane chip "The kit · page 2"); «twelfth» 2¹² = 4,096 glows; «more» cell 13's dashed outline
+  pulses; «thirteenth» 2¹³ = 8,192 types and glows; «beyond» 2¹⁴–2¹⁶ fade in at 60% with a small "page 11" tag
+  (desktop end-anchored (880, 430); phone (508, 556)); «doubles» "×2" chevrons run along the row, 2¹ → 2¹³. (v2,
+  teacher M4: only 2¹³ is used later, p6 b9, so only 2¹³ is spoken; phone S: "two to the twelfth" stays in one
+  subtitle.)
 
 b7 SAY: "Second, the nine mask values: zero, one twenty-eight, one ninety-two, two twenty-four, two forty, two forty-eight, two fifty-two, two fifty-four and two fifty-five. Third, the boundary rule: every subnet starts on a multiple of its own block size. That's the whole kit."
-- SHOW: «nine» PowRow slides up and fades to a one-line strip "2¹ … 2¹⁶" at the top of the work area (desktop y 262;
+- SHOW: «nine» PowRow slides up and fades to a one-line strip "2¹ … 2¹³" at the top of the work area (desktop y 262;
   phone y 280), and the MaskLadder row's nine empty boxes draw (desktop y 330; phone two rows y 330 / 400); the values type on
   «zero», «twenty-eight», «ninety-two», «twenty-four», «forty», «forty-eight», «fifty-two», «fifty-four», «fifty-five»
-  (the ones-count row "0 … 8" above them types with them); «boundary» a BlockLine (step 64, from b5) returns under
-  them (desktop y 450; phone y 520); «multiple» its ticks pulse left to right; «kit» a tag row "powers · nine masks ·
-  boundaries" under the ThreeNums strip (desktop y 250; phone the top lane chip "The kit ✓").
+  (the ones-count row "0 … 8" above them types with them); «boundary» the NumberLine (step 64, from b5) returns
+  under them (Set: desktop y 450, phone 520); «multiple» its ticks pulse left to right; «kit» the top-lane chip becomes
+  "The kit: powers · nine masks · boundaries" (desktop, ≈ 460 units: this scene has no DeckDots; phone "The kit ✓").
 
 b8 SAY: "Here's how each card goes. I work one example with you, all the way through. Then I show you its twin: a fresh problem with the same shape. If you want to try it yourself, pause the video when I count down. Then we work it together, step by step."
 - SHOW: «card» the work area clears and the ProblemCard's mode tag reads "WORKED" (phone: top chip "The kit · worked");
-  «example» the card types "a worked example"; «twin» the card flips: "YOUR TURN ✎" (phone top chip "· your turn") and
-  the ThreeNums numbers become "?"; «fresh» the card types "a fresh problem, same shape"; «try» a "✎ try it" tag on the card; «pause» the Countdown ring appears in the work area and drains over the rest of the
+  «example» the card types "a worked example"; «twin» the card flips: "YOUR TURN" (phone top chip "The kit · your turn") and
+  the ThreeNums numbers become "?"; «fresh» the card types "a fresh problem, same shape"; «try» a "✎ try it" tag on the
+  card's line 2 end (desktop start (600, 138); phone the top chip gains " ✎"): the one place ✎ is defined; «pause» the Countdown ring appears in the work area and drains over the rest of the
   beat (no digits); «together» the ring completes, the card flips back and the "?" values clear.
 - Motion: every sentence has its own picture (chips → card + lines → split bar → swap → mask boxes → block line → powers
   → mask values → card flip + ring). Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: formulas live in the work-area rows, never in the 152-unit chips; PowRow is 4 × 4; MaskLadder two rows.
+- Phone: formulas live in the work-area rows (b0–b5), never in the 152-unit chips, and leave on b6's "handy" cue; PowRow is
+  4 × 4 (y 290–530); MaskLadder two rows (y 330 / 400); nothing below y 620.
 
-### 6 · p1 — Pattern 1: size for N hosts (`workout-card`, new; WorkoutFrame, PowLadder, SlotBox, Countdown)
+### 6 · p1 — Pattern 1: size for N hosts (`workout-card`, new; WorkoutFrame, PowLadder, AddrGrid, Countdown)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 1 · size for N hosts" (phone "Pattern 1"), DeckDots (dot 1
 current; phone "1 / 10"), an empty ProblemCard tagged "WORKED", ThreeNums dashed. PowLadder: desktop x 80, header y 280,
 rows from y 320, 40 apart; the "need ≥ N" chip end-anchored (600, 280); answers (prefix, mask) as a big answer chip
 desktop centred (760, 380) (28 mono), phone in the card's last line. Phone: ladder x 40, header y 290, rows from y 330.
+The slot box (b4–b5) is the shared **AddrGrid** with `glyph: 'pc'`, `outside` and `grow` (shared request R5; this
+draft's SlotBox): desktop 30 slots 10 × 3 (cell 46, gap 4) at x 100–596, y 300–446, label (100, 286), growing to 62 as 16
+× 4 minus 2 (cell 30) at x 100–640, y 300–432; the router at (700, 372), its "gateway" tag (700, 414), the "31 needed"
+chip centred (700, 316). Phone 6 × 5 (cell 44, gap 6) at x 60–354, y 300–544, label (60, 288), growing to 8 × 8 minus 2
+(cell 34) at x 60–360, y 300–600; the router at (440, 420), "gateway" (440, 462), "31 needed" (440, 498). Positions per
+the motion review's p1 CHECK and the phone review's p1 note.
 
 b0 SAY: "Card one: how big a subnet do you need for a number of hosts? On the exam the number is often a big one. Five hundred hosts: which prefix?"
 - SHOW: «one» the top chip types and DeckDot 1 fills; «hosts» the card types "How big a subnet for N hosts?";
@@ -530,23 +589,23 @@ b3 SAY: "Same move for a thousand hosts. Two to the ninth gave five ten: too few
 
 b4 SAY: "Now the trap on this card. Thirty PCs, plus the router's own interface, the gateway. A slash twenty-seven gives thirty usable hosts. Is that enough? Think about it for a second."
 - SHOW: «trap» the ladder fades and an amber "trap" pill pops by the card; card line 2 "30 PCs + the router → ?";
-  «Thirty» SlotBox: 30 small PC glyphs fill a box of 30 slots, row by row (desktop 10 × 3, x 100–600, y 300–420;
-  phone 6 × 5, x 60–420, y 300–470); «router's» a router glyph appears beside the box with an amber outline (desktop
-  (680, 360); phone (470, 385)); «gateway» its tag "gateway"; «twenty-seven» the box's label "/27 · 30 usable";
+  «Thirty» AddrGrid: 30 small PC glyphs fill a box of 30 slots, row by row (Set geometry); «router's» a router
+  glyph appears beside the box with an amber outline (Set: desktop (700, 372), phone (440, 420)); «gateway» its tag
+  "gateway"; «twenty-seven» the box's label "/27 · 30 usable";
   «enough» a "?" over the router.
 
 b5 SAY: "No: it's one short. Thirty PCs plus one router is thirty-one addresses, and a slash twenty-seven holds thirty. You need a slash twenty-six, with sixty-two. If you counted the router, that's exactly the habit the exam tests: count every device that needs an address, the gateway included."
-- SHOW: «short» the router bumps the full box edge and gets a neutral ✕; «thirty-one» a chip "31 needed"; «twenty-six»
-  the box grows to 62 slots (desktop 10 × 7 grid minus 8; phone 8 × 8 minus 2, cells shrink, no text in them), the router
-  slides in with a ✓, label "/26 · 62"; «counted» the router glows; «habit» the "trap" pill becomes "count the gateway";
+- SHOW: «short» the router bumps the full box edge and gets a neutral ✕; «thirty-one» a chip "31 needed" (Set position); «twenty-six»
+  the box grows to 62 slots (desktop 16 × 4 minus 2; phone 8 × 8 minus 2; cells shrink, no text in them), the router
+  slides into a free slot with a ✓, label "/26 · 62"; «counted» the router glows; «habit» the "trap" pill becomes "count the gateway";
   «gateway» it pulses.
 
 b6 SAY: "Your turn. A warehouse needs three thousand host addresses on one subnet. What's the smallest prefix that works?"
-- SHOW: «turn» twin reset (the card flips to "YOUR TURN ✎", ThreeNums "?", the slot box fades); «warehouse» the card
+- SHOW: «turn» twin reset (the card flips to "YOUR TURN", ThreeNums "?", the slot box fades); «warehouse» the card
   types "A warehouse needs 3,000 hosts on one subnet."; «thousand» "3,000" pulses; «smallest» line 2 "Smallest prefix?".
 
 b7 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring appears and drains; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+- SHOW: «Pause→cd7» the Countdown ring appears and drains; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b8 SAY: "Two to the eleventh, minus two, is two thousand forty-six: too few. Two to the twelfth, minus two, is four thousand ninety-four: enough. So h is twelve, and thirty-two minus twelve is slash twenty. The mask: two fifty-five, two fifty-five, two forty, zero."
 - SHOW: «eleventh» the ladder returns with the need chip "need ≥ 3,000" and the row "11 · 2,048 − 2 = 2,046"; «few» a
@@ -557,67 +616,77 @@ b9 SAY: "If you climbed the powers of two until you passed three thousand, that'
 - SHOW: «climbed» the two rows pulse bottom to top; «passed» a dashed "3,000" line slides between rows 11 and 12;
   «one» DeckDot 1 gets its ✓ (phone "1 / 10 ✓").
 - Motion: one row, box or chip per cue; the twin's countdown ring is continuous. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: the ladder never holds more than two rows at once (each new pair replaces the last); SlotBox cells carry no
-  text.
+- Phone: the ladder never holds more than two rows at once (each new pair replaces the last); AddrGrid cells carry no
+  text; the grown grid ends at y 600.
 
-### 7 · p2 — Pattern 2: the block in the third octet (`workout-card`; AddrTiles, BitCells, BlockLine, AnswerRows)
+### 7 · p2 — Pattern 2: the block in the third octet (`workout-card`; AddrTiles, BitCells, NumberLine, AnswerRows)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 2 · block in the 3rd octet" (phone "Pattern 2"), DeckDot 2.
-Work-area stages: **A (mask)** AddrTiles desktop y 262–318 (x 80–620), BitCells under box 3 at y 400 (x 80–520, sum
-right at x 540); phone AddrTiles y 276–326, BitCells y 400 (x 40–450) with the sum below (270, 470). **B (block)** the
-mask flies into card line 2 ("mask 255.255.248.0"); BlockLine desktop y 300 (x 80–880, label (80, 266)), phone y 312.
-**C (answers)** AnswerRows desktop x 80 / 520 (two columns), rows y 400 and 440, hosts at y 480; phone one column at
-y 400 / 438 / 476 / 514 / 552.
+Work-area stages (v2 positions on the Drawings lanes): **A (mask)** the split chip (desktop (80, 272), phone (40, 286));
+AddrTiles desktop y 290–346 (x 80–644); BitCells `big8` under them at desktop y 400 (x 80–520, place values 366, sum
+right at x 540); phone AddrTiles y 300–350 (x 44–476), BitCells y 410 (x 40–450, place values 396) with the sum below
+(270, 496). The answer rows are OFF during stage A (nothing dimmed under the bits). **B (block)** the mask flies into
+card line 2 ("mask 255.255.248.0") and the split chip fades; NumberLine desktop y 340, phone y 350 (`at.y`), octet label
+"3rd octet" in the end-tag lane (desktop (80, 400), phone (24, 404); shared request R2). **C (answers)** AnswerRows on
+their lanes: desktop rows y 430 / 470 (column 2 at x 520), hosts y 506; phone y 430 / 468 / 506 / 544 / 582.
 
 b0 SAY: "Card two is the one from the start of class: ten dot twenty dot thirty-seven dot five, slash twenty-one. Network, first, last and broadcast."
 - SHOW: «two» the top chip types and DeckDot 2 fills; «start» the card types "10.20.37.5/21"; «Network» the four dashed
   answer rows draw with their labels ("Network", "First usable", "Last usable", "Broadcast"), values "?".
 
 b1 SAY: "Step one, the mask. Twenty-one is eight plus eight plus five. So the mask starts two fifty-five, two fifty-five, then an octet with five ones, then zero."
-- SHOW: «mask» the answer rows step back to 30% (they are placeholders) and AddrTiles draw empty (stage A); «eight»
-  tag "8" under box 1; «eight#2→e2» "8" under box 2; «five» "5" under box 3; «fifty-five→m1» box 1 "255";
+- SHOW: «mask» the answer rows fade out (0.4 s; they return in b5) and AddrTiles draw empty (stage A); «eight» the
+  split chip types "21 = 8" (box 1 glows); «eight#2→e2» "+ 8" (box 2 glows); «five» "+ 5" (box 3 glows; motion M7: no
+  tags under the tiles or the card); «fifty-five→m1» box 1 "255";
   «fifty-five#2→m2» box 2 "255"; «ones» a BitCells row under box 3 types 1 1 1 1 1 0 0 0; «zero» box 4 "0".
 
 b2 SAY: "Five ones are one twenty-eight, sixty-four, thirty-two, sixteen and eight. Add them up: two forty-eight. That's the octet that isn't two fifty-five or zero, so this time the block lives in the third octet."
 - SHOW: «Five» the five 1 bits glow; «twenty-eight» place value 128 lights; «sixty-four» 64; «thirty-two» 32;
   «sixteen» 16; «eight» 8; «forty-eight» the sum "= 248" and box 3 "248"; «isn't→not» the outlines of boxes 1, 2 and 4 turn dashed (255, 255,
-  0: not the one); «block» the block chip lights (no value yet); «third» box 3 outlined, tag "3rd octet".
+  0: not the one); «block» the block chip lights (no value yet); «third» box 3 gets the amber outline and the split chip adds "→ 3rd
+  octet".
 
 b3 SAY: "Step two, the block size. Two fifty-six minus two forty-eight is eight. Counting in the third octet, networks start at zero, eight, sixteen, twenty-four, thirty-two, forty, and so on."
-- SHOW: «block» the mask boxes fly into card line 2 "mask 255.255.248.0" (0.6 s), the BitCells fades, the block chip
-  lights; «eight» the block chip "= 8" (desktop "= 8 · 3rd octet"); the b chip goes to "not needed"; «third» the
-  BlockLine draws, label "3rd octet", window 0–48 (desktop; phone window 16–48 with a "0 · 8 …" stub at the left);
+- SHOW: «block» the mask boxes fly into card line 2 "mask 255.255.248.0" (0.6 s), the BitCells and the split chip fade,
+  the block chip lights; «eight» the block chip "= 8"; the b chip goes to "not needed"; «third» the NumberLine draws,
+  octet label "3rd octet", window 0–48 (desktop; phone window 16–48 with a "0 · 8 …" stub at the left);
   «zero» tick 0 (phone: the stub's "0"); «eight#2→t8» 8 (phone: the stub's "· 8"); «sixteen» 16; «twenty-four» 24;
   «thirty-two» 32; «forty» 40, and the line runs on past 48 with "…".
 
 b4 SAY: "Step three: which block? The third number is thirty-seven, and thirty-seven sits between thirty-two and forty. So it's in the block that starts at thirty-two."
 - SHOW: «which» the card's "37" gets an outline; «thirty-seven» a marker "37" drops onto the line; «between» ticks 32
-  and 40 pulse; «starts» the band 32–39 fills and the end tag "network starts" sits under 32.
+  and 40 pulse; «starts» the band 32–39 fills and the end tag "network starts" sits under 32 (desktop x 613, phone x 270: clear
+  of the octet label).
 
 b5 SAY: "Now build the answers. The network copies the octets before the block, ten dot twenty. It puts thirty-two in the block octet, and zero after it. Ten dot twenty dot thirty-two dot zero."
-- SHOW: «build» the answer rows return to full (stage C, the BlockLine stays above them); «copies» the card's "10.20"
+- SHOW: «build» the answer rows fade back in on their lanes (stage C; the NumberLine stays above them); «copies» the card's "10.20"
   glows and flies into the Network row; «thirty-two» ".32" types; «zero» ".0" types; «Ten#2→net» the row glows ✓.
 
 b6 SAY: "The broadcast is one less than the next block. The next block starts at forty, so the third octet is thirty-nine, and the last octet is all ones: two fifty-five. Ten dot twenty dot thirty-nine dot two fifty-five."
-- SHOW: «broadcast» the Broadcast row lights; «next» the 40 tick gets the end tag "next block"; «forty» it pulses;
+- SHOW: «broadcast» the Broadcast row lights and "network starts" fades; «next» the 40 tick gets the end tag "next
+  block" (one end tag at a time, so the two never sit 6 units apart: motion S32); «forty» it pulses;
   «thirty-nine» "10.20.39" types; «ones» "all ones" tag over the row's last octet; «fifty-five» ".255"; «Ten» the row ✓.
 
 b7 SAY: "First usable: the network plus one, dot thirty-two dot one. Last usable: the broadcast minus one, dot thirty-nine dot two fifty-four. And h is thirty-two minus twenty-one, eleven. Two to the eleventh, minus two: two thousand and forty-six hosts."
 - SHOW: «First» the row types "10.20.32.1"; «Last» "10.20.39"; «fifty-four» ".254"; «h» the h chip lights with the
-  caption "32 − 21"; «eleven» the h chip "= 11"; «forty-six» a fifth row
-  "Hosts 2,046" (desktop at y 480 column 1; phone y 552).
+  caption "32 − 21" (desktop chip caption at y 250; phone the split-chip lane "h = 32 − 21"); «eleven» the h chip "= 11";
+  «forty-six» a fifth row "Hosts 2,046" (desktop y 506 column 1; phone y 582).
 
 b8 SAY: "Why zero and two fifty-five in the last octet? Because that whole octet is host bits. The network has every host bit off. The broadcast has every host bit on."
-- SHOW: «Why» a "?" pops over the answer rows; «last» the last octets of the Network and Broadcast rows outline; «host» the BlockLine fades and two BitCells
-  outlines draw in its place (desktop y 280 and 340; phone y 290 and 350), labelled "network" and "broadcast";
+- SHOW: «Why» a "?" pops over the answer rows; «last» the last octets of the Network and Broadcast rows outline; «host» the NumberLine fades and two BitCells
+  rows draw empty in its place: desktop `big8` at x 220, y 272 and 352 (cells 48, to y 400), labels "network" /
+  "broadcast" end-anchored at x 204 (shared request R3); phone `row8` (cells 44 × 40) at x 118, y 300 and 356, labels
+  start-anchored at (24, 327) / (24, 383) beside the rows (motion M6, phone M2: both rows end above the first answer
+  row);
   «off» the first types 00000000; «on» the second types 11111111.
 
 b9 SAY: "One more, quickly, because speed is the point. One seventy-two dot thirty dot two hundred dot nine, slash nineteen. Nineteen is eight, eight and three, and three ones make two twenty-four."
 - SHOW: «quickly» the work area clears, the answer rows reset to "?" (only Network and Broadcast this time), h → "not
-  needed"; «hundred» the card types "172.30.200.9/19"; «Nineteen#2→n19» tags "8 · 8 · 3" under the card's prefix;
+  needed"; «hundred» the card types "172.30.200.9/19"; «Nineteen#2→n19» the split chip types "19 = 8 + 8 + 3";
   «twenty-four» card line 2 "mask 255.255.224.0".
 
 b10 SAY: "Block thirty-two. Two hundred sits between one ninety-two and two twenty-four. Network: one seventy-two dot thirty dot one ninety-two dot zero. Broadcast: one less than two twenty-four, so one seventy-two dot thirty dot two twenty-three dot two fifty-five."
-- SHOW: «Block» the block chip "= 32"; a BlockLine window 160–256 (ticks 160 · 192 · 224 · 256) draws; «hundred» the
+- SHOW: «Block» the split chip fades, the block chip "= 32", and a NumberLine window 160–256 (ticks 160 · 192 · 224 ·
+  256) draws; «hundred» the
   marker "200"; «ninety-two» the band 192–223; «Network» the row types "172.30.192.0"; «Broadcast» the row lights; «less» the 224 tick gets "next block";
   «twenty-three» "172.30.223" types; «fifty-five» ".255".
 
@@ -625,12 +694,13 @@ b11 SAY: "Your turn. Ten dot sixty dot ninety-three dot fourteen, slash twenty-t
 - SHOW: «turn» twin reset; «Ten» the card types "10.60.93.14/22"; «network» two dashed rows "Network ?", "Broadcast ?".
 
 b12 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring appears and drains; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+- SHOW: «Pause→cd12» the Countdown ring appears and drains; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b13 SAY: "Twenty-two is eight, eight and six, and six ones make two fifty-two. Two fifty-six minus two fifty-two: the block is four, in the third octet. Ninety-three sits between ninety-two and ninety-six."
-- SHOW: «Twenty-two» tags "8 · 8 · 6"; «fifty-two» card line 2 "mask 255.255.252.0"; «four» the block chip "= 4" (h and
-  b "not needed"); «third» a BlockLine window 84–100 (ticks 84 · 88 · 92 · 96 · 100) draws; «Ninety-three» the marker
-  "93"; «ninety-two» the band 92–95.
+- SHOW: «Twenty-two» the split chip types "22 = 8 + 8 + 6"; «fifty-two» card line 2 "mask 255.255.252.0"; «four» the
+  block chip "= 4" (h and b "not needed"); «third» the split chip fades and a NumberLine window 84–100 (ticks 84 · 88 ·
+  92 · 96 · 100) draws; «Ninety-three» the marker "93" HOPS in from 84 tick by tick (84 → 88 → 92, `hop`, 0.9 s: the
+  counting the narration praises, motion S38); «ninety-two» it lands and the band 92–95 fills.
 
 b14 SAY: "Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less than ninety-six, so ten dot sixty dot ninety-five dot two fifty-five. If you found ninety-two by counting in fours, you've got this card."
 - SHOW: «Network» the row types "10.60.92.0"; «Broadcast» the row lights; «less» the 96 tick gets "next block";
@@ -638,26 +708,31 @@ b14 SAY: "Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less th
   turn; «card» DeckDot 2 gets its ✓.
 - Motion: stage A (boxes, bits) → B (line, marker, band) → C (rows typing); each cue moves one object. Longest quiet
   stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: the BlockLine never shows more than 6 numbered ticks (window 16–48 plus a stub; 160–256; 84–100); answer
-  values are mono 21, ≤ 14 characters ("172.30.223.255" ends at x 362).
+- Phone: the NumberLine never shows more than 6 numbered ticks (window 16–48 plus a stub; 160–256; 84–100); answer
+  values are mono 21, ≤ 14 characters ("172.30.223.255" ends at x 362); markers sit at y 270–300, under the ThreeNums
+  strip (phone M2).
 
-### 8 · p3 — Pattern 3: the second octet, or no block (`workout-card`; AddrTiles, BlockLine, AnswerRows)
-Set from frame 1: the WorkoutFrame, top chip "Pattern 3 · 2nd octet, or none" (phone "Pattern 3"), DeckDot 3. BlockLine
-label "2nd octet". Answer rows: Network and Broadcast only (desktop y 420, two columns; phone y 430 / 468).
+### 8 · p3 — Pattern 3: the second octet, or no block (`workout-card`; AddrTiles, NumberLine, AnswerRows)
+Set from frame 1: the WorkoutFrame, top chip "Pattern 3 · 2nd octet, or none" (phone "Pattern 3"), DeckDot 3. On the
+Drawings lanes: AddrTiles desktop y 290–346 / phone 300–350 (tags under the tiles at desktop 372 / phone 374: nothing
+else is under them in this scene); NumberLine `at.y` desktop 340 / phone 350, octet label "2nd octet" in the end-tag
+lane; answer rows Network and Broadcast only (desktop y 430, two columns; phone y 430 / 468); range chips (b4–b5)
+desktop centred (480, 450), phone two lines centred at y 440 / 466 (the answer rows are off then).
 
 b0 SAY: "Card three moves the block one octet to the left. Ten dot one hundred dot five dot one, slash twelve."
 - SHOW: «three» the top chip and DeckDot 3; «left» a small four-box AddrTiles row in the work area with an outline that
   slides from box 3 to box 2 (0.6 s) and fades; «Ten» the card types "10.100.5.1/12".
 
 b1 SAY: "Twelve is eight plus four. So the mask is two fifty-five, then four ones, two forty, then zero and zero. The interesting octet is now the second one. The block: two fifty-six minus two forty, sixteen."
-- SHOW: «Twelve» tags "8 · 4"; «four» box 2 tag "4"; «forty» box 2 "240"; «zero» boxes 3 and 4 "0", "0"; «second» box 2
-  outlined, tag "2nd octet"; «sixteen» the mask flies into card line 2 "mask 255.240.0.0" and the block chip "= 16".
+- SHOW: «Twelve» the split chip types "12 = 8 + 4"; «four» box 2 tag "4 ones"; «forty» box 2 "240"; «zero» boxes 3
+  and 4 "0", "0"; «second» box 2 outlined, its tag becomes "2nd octet"; «sixteen» the mask flies into card line 2 "mask 255.240.0.0" and the block chip "= 16".
 
-b2 SAY: "Count in sixteens in the second octet: zero, sixteen, thirty-two, forty-eight, sixty-four, eighty, ninety-six, one twelve. One hundred sits between ninety-six and one twelve, so the block starts at ninety-six."
-- SHOW: «sixteens» the BlockLine draws (desktop window 0–128, nine ticks 100 apart; phone window 64–128 with a stub
+b2 SAY: "Count in sixteens in the second octet: zero, sixteen, thirty-two, forty-eight. Then sixty-four, eighty, ninety-six, one twelve. One hundred sits between ninety-six and one twelve, so the block starts at ninety-six."
+- SHOW: «sixteens» the split chip and the tiles fade and the NumberLine draws (desktop window 0–128, nine ticks 100 apart; phone window 64–128 with a stub
   "0 · 16 · 32 · 48 …" whose parts appear on the first four numbers); «zero» 0; «sixteen» 16; «thirty-two» 32;
   «forty-eight» 48; «sixty-four» 64; «eighty» 80; «ninety-six» 96; «twelve» 112; «hundred» the marker "100";
-  «starts» the band 96–111.
+  «starts» the band 96–111. (v2 SAY: the count splits into two sentences so no phone subtitle passes 72 characters,
+  phone M16.)
 
 b3 SAY: "Network: ten dot ninety-six dot zero dot zero. Every octet after the block octet is zero. The broadcast: one twelve minus one is one eleven, then two fifty-fives. Ten dot one eleven dot two fifty-five dot two fifty-five."
 - SHOW: «Network» the row types "10.96.0.0"; «after» its two trailing ".0" pulse; «broadcast» the Broadcast row
@@ -665,101 +740,118 @@ b3 SAY: "Network: ten dot ninety-six dot zero dot zero. Every octet after the bl
 
 b4 SAY: "This explains a range you met in part two. The private block one seventy-two dot sixteen, slash twelve, has the same block of sixteen in the second octet. It starts at sixteen and ends at sixteen plus sixteen minus one: thirty-one. That's why the private range runs from one seventy-two dot sixteen to one seventy-two dot thirty-one."
 - SHOW: «explains» the answer rows fade; «range» card line 2 shows "172.16.0.0/12"; «private» it adds " · private (RFC1918)"; «same» the
-  BlockLine's window becomes 0–48 (ticks 0 · 16 · 32 · 48); «starts» the band 16–31 fills; «minus» the end tag
-  "16 + 16 − 1"; «thirty-one» it ends "= 31"; «runs» a range chip "172.16.0.0 – 172.31.255.255" (desktop under the
-  line at (480, 400); phone two lines centred at y 420 / 446).
+  NumberLine's window becomes 0–48 (ticks 0 · 16 · 32 · 48); «starts» the band 16–31 fills; «minus» the end tag
+  "16 + 16 − 1" under 31 (desktop x 597, phone x 336); «thirty-one» it ends "= 31"; «runs» a range chip "172.16.0.0 –
+  172.31.255.255" (Set position).
 
 b5 SAY: "Carrier-grade NAT's range, the space providers use between their customers and their own NAT, is one hundred dot sixty-four, slash ten. It works the same way: block sixty-four in the second octet. So it runs up to one hundred dot one twenty-seven."
-- SHOW: «Carrier-grade» card line 2 becomes "carrier-grade NAT"; «providers» a small tag "provider ↔ customers" under
-  the card; «own» it adds "· their NAT"; «sixty-four» line 2 adds ": 100.64.0.0"; «ten» it adds "/10"; «sixty-four#2→b64» the block chip
+- SHOW: «Carrier-grade» card line 2 becomes "carrier-grade NAT"; «providers» a small chip "provider ↔ customers" in the split-chip
+  lane (the card has no room under it, motion M7); «own» it adds "· their NAT"; «sixty-four» line 2 adds ": 100.64.0.0"; «ten» it adds "/10"; «sixty-four#2→b64» the block chip
   "= 64" and the window becomes 0–192 (ticks 0 · 64 · 128 · 192); «second» the band 64–127; «twenty-seven» the range
   chip "100.64.0.0 – 100.127.255.255".
 
 b6 SAY: "And when every mask octet is two fifty-five or zero, there's no block to find at all. One seventy-two dot twenty dot nine dot nine, slash sixteen. Keep the two fifty-five octets, one seventy-two dot twenty. Then zeros for the network, and two fifty-fives for the broadcast. The same works for slash eight and slash twenty-four."
-- SHOW: «every» the BlockLine and range chip fade and AddrTiles draw the mask "255 · 255 · 0 · 0"; «block» the block
+- SHOW: «every» the NumberLine and range chip fade and AddrTiles draw the mask "255 · 255 · 0 · 0"; «block» the block
   chip "none: 255s and 0s" (`off`); «nine» card line 1
   "172.20.9.9/16", line 2 "mask 255.255.0.0"; «Keep» AddrTiles "172 · 20 · __ · __" with the first two glowing;
   «zeros» the Network row "172.20.0.0"; «broadcast» the Broadcast row "172.20.255.255"; «eight» a chip "/8 · /16 · /24:
-  no block" under the rows.
+  no block" under the rows (desktop start (80, 506); phone (40, 520)).
 
 b7 SAY: "Your turn. Ten dot seventy-seven dot two hundred dot three, slash eleven. Network and broadcast?"
 - SHOW: «turn» twin reset; «Ten» the card types "10.77.200.3/11"; «Network» the two dashed rows.
 
 b8 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+- SHOW: «Pause→cd8» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b9 SAY: "Eleven is eight plus three: two fifty-five, two twenty-four, zero, zero. Block thirty-two, in the second octet: zero, thirty-two, sixty-four, ninety-six. Seventy-seven sits between sixty-four and ninety-six."
-- SHOW: «Eleven» tags "8 · 3"; «twenty-four» card line 2 "mask 255.224.0.0"; «Block» the block chip "= 32"; the
-  BlockLine "2nd octet" window 0–128 (ticks 0 · 32 · 64 · 96 · 128); «zero#3→t0» 0; «thirty-two#2→t32» 32; «sixty-four» 64;
-  «ninety-six» 96; «Seventy-seven» the marker "77" and the band 64–95.
+- SHOW: «Eleven» the split chip types "11 = 8 + 3"; «twenty-four» card line 2 "mask 255.224.0.0"; «Block» the split
+  chip fades, the block chip "= 32", and the NumberLine "2nd octet" window 0–128 (ticks 0 · 32 · 64 · 96 · 128) draws;
+  «zero#3→t0» 0; «thirty-two#2→t32» 32; «sixty-four» 64; «ninety-six» 96; «Seventy-seven» the marker "77" hops in tick by
+  tick (0 → 32 → 64, `hop`, motion S38) and the band 64–95 fills.
 
 b10 SAY: "Network: ten dot sixty-four dot zero dot zero. Broadcast: ten dot ninety-five dot two fifty-five dot two fifty-five. And did you notice the two hundred didn't matter at all? Once the block is in the second octet, everything after it is host bits."
 - SHOW: «Network» the row types "10.64.0.0"; «Broadcast» the row lights; «ninety-five» "10.95" types; «fifty-five»
   ".255.255"; «notice» the card glows; «hundred» its "200" glows; «matter» the
-  card's ".200.3" gets an amber outline; «second» the "77" octet is outlined; «host» a tag "host bits" under the card's last two octets; DeckDot 3 ✓.
+  card's ".200.3" gets an amber outline; «second» the "77" octet is outlined; «host» a tag "→ after it: host bits" types right of the octet label in the end-tag lane (desktop start (200, 400);
+  phone start (134, 404); the card has no room under it, motion M7); DeckDot 3 ✓.
 - Motion: box outline → ticks → marker → rows; the range chips in b4–b5 move the band, not new pictures. Longest quiet
   stretch: 11 words (≈ 4.4 s at 150 wpm, 3.8 s at 175).
-- Phone: window stubs keep ≤ 6 numbered ticks; the RFC1918 and CGNAT range chips wrap to two lines.
+- Phone: window stubs keep ≤ 6 numbered ticks; the RFC1918 and CGNAT range chips wrap to two lines (y 440 / 466);
+  markers at y 270–300, under the ThreeNums strip.
 
-### 9 · p4 — Pattern 4: a dotted mask (`workout-card`; MaskLadder row, BitCells, BlockLine, AnswerRows)
-Set from frame 1: the WorkoutFrame, top chip "Pattern 4 · a dotted mask" (phone "Pattern 4"), DeckDot 4. MaskLadder:
-desktop boxes at y 310–358 (ones-count row at y 290); phone two rows, boxes y 300–344 and 372–416, counts above each.
-The twin's bonus question: desktop a chip in the work area start-anchored (64, 272) 20/700; phone the card's line 3.
+### 9 · p4 — Pattern 4: a dotted mask (`workout-card`; MaskLadder row, BitCells, NumberLine, AnswerRows)
+Set from frame 1: the WorkoutFrame, top chip "Pattern 4 · a dotted mask" (phone "Pattern 4"), DeckDot 4. On the
+Drawings lanes (v2, motion M7): the split chip (desktop (80, 272), phone (40, 286)); MaskLadder desktop boxes y 330–378
+(ones-count row y 310, so it clears the chip), phone two rows, boxes y 330–374 and 400–444, counts above each; BitCells
+`big8` rows: the 250 row desktop x 80, y 300 (place values 266) with its ✕ tag at the row's right end (start (540,
+330)), the model row desktop x 80, y 420, label "a mask" over it at 386 (shared request R3); phone the 250 row y 330
+(places 316, its tag "not a mask octet" in the split-chip lane), the model row y 440 (label 432); b8's 236 row desktop
+y 440 (places 406), phone y 480 (places 466), under the MaskLadder. The twin's bonus question rides on the card: desktop
+line 2 "Prefix? Network? Bonus: 255.255.255.236 a mask?" (47 characters, ends ≈ x 640), phone line 3 "Bonus:
+255.255.255.236?". The "dotted mask" tag sits in the card's right zone under the mode tag (desktop centred (842, 138);
+phone the top chip's second half).
 
 b0 SAY: "Card four gives you the mask in dotted form, the way a real device shows it. Ten dot one dot seventy-seven dot nine, mask two fifty-five, two fifty-five, two forty-eight, zero."
-- SHOW: «four» the top chip and DeckDot 4; «dotted» a tag "dotted mask" by the card; «device» it becomes "how devices
+- SHOW: «four» the top chip and DeckDot 4; «dotted» a tag "dotted mask" (Set position); «device» it becomes "how devices
   show it"; «Ten» card line 1 "10.1.77.9"; «mask#2→mask2» line 2 "mask 255.255." types; «forty-eight» "248."; «zero» "0".
 
 b1 SAY: "Turn it into a prefix by counting the ones. Two fifty-five is eight ones. Two forty-eight is five: it's one of the nine mask values, the one with five ones. So eight, plus eight, plus five, plus zero: slash twenty-one."
 - SHOW: «prefix» a prefix slot "/ ?" appears after the card's mask; «counting» MaskLadder draws with its ones-count row
   (the kit's row, back); «eight» 255's count "8" glows;
-  «five» 248's count "5" glows; «nine» the row pulses once; «plus» tags "8 + 8 + 5 + 0" type under the card's four mask
-  octets (1.2 s); «twenty-one» the card's mask line ends "= /21".
+  «five» 248's count "5" glows; «nine» the row pulses once; «plus» the split chip types "8 + 8 + 5 + 0" (1.2 s;
+  motion M7: no tags under the card); «twenty-one» the chip adds "= /21" and the card's mask line ends "= /21".
 
 b2 SAY: "From there, it's card two again. Block eight in the third octet. Seventy-seven sits between seventy-two and eighty. Network: ten dot one dot seventy-two dot zero. Broadcast: ten dot one dot seventy-nine dot two fifty-five."
-- SHOW: «again» MaskLadder fades and DeckDot 2 pulses; «Block» the block chip "= 8" and a BlockLine "3rd octet",
-  window 64–88 (64 · 72 · 80 · 88), draws; «Seventy-seven» the marker "77"; «seventy-two» the band 72–79; «Network» the
+- SHOW: «again» MaskLadder and the split chip fade and DeckDot 2 pulses; «Block» the block chip "= 8" and a NumberLine
+  "3rd octet", window 64–88 (64 · 72 · 80 · 88), draws; «Seventy-seven» the marker "77"; «seventy-two» the band 72–79; «Network» the
   row types "10.1.72.0"; «Broadcast» the row lights; «seventy-nine» "10.1.79" types; «fifty-five» ".255".
 
 b3 SAY: "This card has a second trick. Is two fifty-five, two fifty-five, two fifty-five, two fifty a valid mask? Write two fifty in binary: five ones, then a zero, a one, and a zero. There's a gap in the middle of the ones."
 - SHOW: «trick» the line and rows fade; «valid» card line 2 becomes "255.255.255.250 · a mask?"; «binary» a BitCells
-  `big8` row draws empty under its place values; «ones» 1 1 1 1 1 type; «zero→z1» 0 types; «one→o1» 1; «zero#2→z2» 0;
+  `big8` row draws empty under its place values (Set: desktop y 300, phone 330); «ones» 1 1 1 1 1 type; «zero→z1» 0 types; «one→o1» 1; «zero#2→z2» 0;
   «middle» the 0 in the 4s place gets an amber outline.
 
 b4 SAY: "A mask is all ones, then all zeros, with no gaps. So two fifty can't be a mask octet, and that's why there are only nine values. Two fifty-five, two fifty-five, zero, two fifty-five fails too: ones after zeros. If an octet isn't one of the nine, or ones come back after a zero, the mask is invalid."
-- SHOW: «ones» a model BitCells "11111000" draws beside the 250 row (desktop x 540; phone under it at y 470), labelled "a
-  mask"; «zeros» its zeros glow; «gaps» it gets a ✓; «can't» a neutral ✕ and the tag "not a mask octet" on 250;
+- SHOW: «ones» a model BitCells "11111000" draws under the 250 row (Set: desktop y 420, phone 440), labelled "a mask"
+  over its left end (motion M6: beside the 250 row it ran off the frame); «zeros» its zeros glow; «gaps» it gets a ✓; «can't» a neutral ✕ and the tag "not a mask octet" on 250 (Set positions);
   «nine» the BitCells rows fade and MaskLadder returns with 250 as its outside box (✕); «zero» card line 2 becomes
   "255.255.0.255 · a mask?"; «after» its last octet gets an amber outline and a neutral ✕; «isn't» the MaskLadder row's frame
   glows; «back» the 255.255.0.255 ✕ pulses; «invalid» both ✕ pulse.
 
 b5 SAY: "Your turn, two questions. A host is one seventy-two dot sixteen dot one fifty dot twenty, with mask two fifty-five, two fifty-five, one ninety-two, zero. What's the prefix, and what's the network? And a bonus: is two fifty-five, two fifty-five, two fifty-five, two thirty-six a real mask?"
 - SHOW: «turn» twin reset; «host» card line 1 "172.16.150.20"; «mask» it adds " mask 255.255.192.0"; «prefix» line 2
-  "Prefix? Network?"; «bonus» the bonus chip "Bonus: is 255.255.255." (phone: card line 3 "Bonus: 255.255.255."); «thirty-six» it adds
-  "236 a mask?" (phone "236?").
+  "Prefix? Network?"; «bonus» line 2 adds "Bonus: 255.255.255." (phone: card line 3 "Bonus: 255.255.255."); «thirty-six»
+  it adds "236 a mask?" (phone "236?").
 
-b6 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b6 SAY: "Same steps as the worked one. Pause now if you like. Three, two, one."
+- SHOW: «Same→cd6» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one#2→c1» "1".
 
 b7 SAY: "One ninety-two is two ones, so eight, eight, two, zero: slash eighteen. The block is sixty-four, in the third octet: zero, sixty-four, one twenty-eight, one ninety-two. One fifty sits in the block that starts at one twenty-eight. Network: one seventy-two dot sixteen dot one twenty-eight dot zero."
-- SHOW: «two» a tag "2 ones" over the card's 192; «eighteen» the card's prefix slot "= /18"; «sixty-four» the block chip
-  "= 64"; a BlockLine "3rd octet", window 0–256 (0 · 64 · 128 · 192 · 256), draws; «zero#2→t0» 0; «sixty-four#2→t64» 64;
-  «twenty-eight» 128; «ninety-two#2→t192» 192; «fifty» the marker "150"; «starts» the band 128–191; «Network» the row
+- SHOW: «two» the split chip types "192 = 2 ones" (motion M7: the card has no room above its 192); «eighteen» it adds
+  "→ /18" and the card's line 1 ends "= /18"; «sixty-four» the chip fades, the block chip "= 64", and a NumberLine "3rd
+  octet", window 0–256 (0 · 64 · 128 · 192 · 256), draws; «zero#2→t0» 0; «sixty-four#2→t64» 64;
+  «twenty-eight» 128; «ninety-two#2→t192» 192; «fifty» the marker "150" hops in tick by tick (0 → 64 → 128, `hop`, motion S38); «starts» the band 128–191; «Network» the row
   types "172.16.128.0".
 
 b8 SAY: "And two thirty-six? It's not one of the nine. In binary it's three ones, a zero, two ones, then two zeros: a zero inside the ones. Not a mask. If you checked it against the list of nine, that's the fastest way to spot it."
-- SHOW: «thirty-six» the bonus chip glows; «nine» the BlockLine fades and MaskLadder returns with 236 as its outside box;
-  «binary» a BitCells `big8` row draws empty; «three» 1 1 1 type; «zero» 0; «two#2→ones2» 1 1; «zeros» 0 0; «inside» the 0 in place 4 (the 16s place) gets an amber outline; «mask» a
+- SHOW: «thirty-six» the card's bonus glows; «nine» the NumberLine and the answer row fade and MaskLadder returns with
+  236 as its outside box; «binary» a BitCells `big8` row draws empty under it (Set: desktop y 440, phone 480); «three» 1 1 1 type; «zero» 0; «two#2→ones2» 1 1; «zeros» 0 0; «inside» the 0 in place 4 (the 16s place) gets an amber outline; «mask» a
   neutral ✕ on 236; «fastest» DeckDot 4 gets its ✓.
 - Motion: one picture per sentence (mask row → tags → line → bits → ✕). Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: MaskLadder in two rows (5 + 4, the outside box at the end of row 2); BitCells cells 46; no row and line at once.
+- Phone: MaskLadder in two rows (5 + 4, the outside box at the end of row 2); BitCells cells 46; no row and line at once;
+  the 250 row's tag "not a mask octet" sits in the split-chip lane (the row ends at x 450).
 
-### 10 · p5 — Pattern 5: is it usable? (`workout-card`; BlockLine with `pieces`, AnswerRows)
-Set from frame 1: the WorkoutFrame, top chip "Pattern 5 · is it usable?" (phone "Pattern 5"), DeckDot 5. BlockLine
-"3rd octet" window 4–16 with minor ticks 9 · 10 · 11 numbered inside the 8–12 block (desktop 66 units apart; phone 38
-apart, numbers 19 units). Answer rows: Network and Broadcast (desktop y 420, two columns; phone y 440 / 478). The
-**pieces strip** of b4 is BlockLine's `pieces` state (Part 1's BlockLine spec: the block's span
-drawn as four /24-sized pieces with their inner joints labelled).
+### 10 · p5 — Pattern 5: is it usable? (`workout-card`; NumberLine with `pieces`, AnswerRows)
+Set from frame 1: the WorkoutFrame, top chip "Pattern 5 · is it usable?" (phone "Pattern 5"), DeckDot 5. NumberLine
+(`at.y` desktop 340 / phone 350) "3rd octet" window 4–16 (ticks 4 · 8 · 12 · 16 at desktop x 80 / 347 / 613 / 880,
+phone x 44 / 195 / 345 / 496) with minor ticks 9 · 10 · 11 numbered inside the 8–12 block (desktop 66 units apart;
+phone 38 apart, numbers 19 units). Answer rows: Network and Broadcast (desktop y 430, two columns; phone y 430 / 468).
+The **pieces strip** of b4 is NumberLine's `pieces` state (the block's span drawn as four /24-sized pieces with their
+inner joints labelled): joint labels in the tick-label lane (".255" sides, desktop 372 / phone 380) and the end-tag
+lane (".0" sides, 400 / 404); the strip's two ends desktop start-anchored at x 80 and end-anchored at x 880, phone
+start-anchored at x 24 and end-anchored at x 516 (phone S: centred at x 496 they ran off the frame), as two lines
+(desktop y 400 / 424, phone 404 / 428). On «trap» the answer rows and the octet label fade (both are done), so the
+pieces own the lanes.
 
 b0 SAY: "Card five: a host is given ten dot five dot eleven dot two fifty-five, slash twenty-two. Can it use that address?"
 - SHOW: «five» the top chip and DeckDot 5; «host» the card types "10.5.11.255"; «twenty-two» it adds "/22"; «use» line 2 "Usable?".
@@ -767,7 +859,7 @@ b0 SAY: "Card five: a host is given ten dot five dot eleven dot two fifty-five, 
 b1 SAY: "Don't judge it by the last number. Work it out. Slash twenty-two is two fifty-two in the third octet, so the block is four. Eight, nine, ten and eleven make one block."
 - SHOW: «judge» the card's ".255" gets an amber outline and the tag "looks like a broadcast"; «Work» the tag fades;
   «fifty-two» card line 2 "mask 255.255.252.0 · usable?"; «four» the block chip "= 4" (h and b "not needed") and the
-  BlockLine draws; «Eight» the band starts at 8; «nine» minor tick 9; «ten» 10; «eleven» 11, the band 8–11 completes
+  NumberLine draws; «Eight» the band starts at 8; «nine» minor tick 9; «ten» 10; «eleven» 11, the band 8–11 completes
   and the marker "11" drops.
 
 b2 SAY: "Network: ten dot five dot eight dot zero. The next block starts at twelve, so the broadcast is ten dot five dot eleven dot two fifty-five. That's this exact address. It's the broadcast, so no host can use it."
@@ -781,44 +873,52 @@ b3 SAY: "Now change one digit: ten dot five dot ten dot two fifty-five. It still
   host" on the card.
 
 b4 SAY: "That's the trap. In any subnet bigger than a slash twenty-four, an address ending in dot zero or dot two fifty-five can be a normal host. Only the very first and the very last address of the whole block are reserved."
-- SHOW: «trap» an amber "trap" pill; «bigger» the BlockLine becomes the pieces strip: the block drawn as four pieces
+- SHOW: «trap» an amber "trap" pill (desktop by the card's mode tag (842, 138); phone the top chip's second half); the
+  answer rows and the octet label fade; «bigger» the NumberLine becomes the pieces strip: the block drawn as four pieces
   "8 · 9 · 10 · 11", each one /24-sized run; «zero» the inner joints' ".0" sides label "9.0", "10.0", "11.0";
   «fifty-five» the ".255" sides label "8.255", "9.255", "10.255"; «normal» the six inner labels get small ✓; «first»
-  the strip's left end "8.0 · network"; «last» the right end "11.255 · broadcast".
-- Phone: pieces labelled 8 · 9 · 10 · 11 (x 44–496); each inner joint gets one tag "host" under it (19 units); the
-  ends get two-line tags "8.0" / "network" and "11.255" / "broadcast".
+  the strip's left end "8.0" / "network" (two lines, Set position); «last» the right end "11.255" / "broadcast".
+- Phone: pieces labelled 8 · 9 · 10 · 11 (x 44–496); each inner joint gets one tag "host" under it (19 units, y 380);
+  the ends get the two-line tags "8.0" / "network" (start-anchored x 24) and "11.255" / "broadcast" (end-anchored x
+  516) at y 404 / 428.
 
 b5 SAY: "Your turn. Both of these are slash nineteen: ten dot nine dot sixty-four dot zero, and ten dot nine dot ninety-five dot zero. Which one can a host use?"
 - SHOW: «turn» twin reset; «nineteen» card line 1 "Both /19:"; «sixty-four» it adds "10.9.64.0"; «ninety-five» "and
   10.9.95.0"; «Which» line 2 "Which can a host use?" (phone: three lines).
 
-b6 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b6 SAY: "Pencil ready? Pause now. Three, two, one."
+- SHOW: «Pencil→cd6» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b7 SAY: "Slash nineteen is two twenty-four in the third octet: block thirty-two. Both sit in the block from sixty-four to ninety-five. So ten dot nine dot sixty-four dot zero is the very first address: the network. Not usable."
-- SHOW: «twenty-four» card line 2 "mask 255.255.224.0"; «thirty-two» the block chip "= 32" and a BlockLine window
-  32–128 (32 · 64 · 96 · 128) draws; «Both» markers "64" and "95" drop; «ninety-five» the band 64–95; «first» the 64
+- SHOW: «twenty-four» card line 2 "mask 255.255.224.0"; «thirty-two» the block chip "= 32" and a NumberLine window
+  32–128 (32 · 64 · 96 · 128) draws; «Both» markers "64" and "95" drop (two markers, so no hop here: S38 is applied to
+  the one-marker twins p2–p4); «ninety-five» the band 64–95; «first» the 64
   marker's tag "network"; «usable» a neutral ✕ on "10.9.64.0" in the card.
 
 b8 SAY: "And ten dot nine dot ninety-five dot zero only looks like a network address. The broadcast is ninety-five dot two fifty-five, so ninety-five dot zero is a normal host. If you found the block first, well done. Five cards down, five to go: we're halfway."
 - SHOW: «looks» the card's "10.9.95.0" gets an amber outline; «broadcast» a Broadcast row "10.9.95.255"; «normal» a ✓
-  tag "host" on "10.9.95.0"; «found» the band pulses; «cards» DeckDots 1–5 pulse in turn; «halfway» DeckDot 5 gets its ✓ and a "halfway" pill sits between
-  dots 5 and 6 (phone: "5 / 10 · halfway").
+  tag "host" on "10.9.95.0"; «found» the band pulses; «cards» DeckDots 1–5 pulse in turn; «halfway» DeckDot 5 gets its ✓ and a "halfway" pill appears
+  end-anchored at (652, 48), left of the dots (motion S31: between dots 8 units apart it covered them; phone "5 / 10 ·
+  halfway").
 - Motion: ticks → band → rows → the strip's joint labels; one event per cue. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: the BlockLine window 4–16 has four numbered ticks plus the minor 9 · 10 · 11 inside the band (38 apart); the
-  two markers in b7 stack their labels above and below the line so "64" and "95" never touch; answer rows y 440 / 478.
-### 11 · p6 — Pattern 6: counting subnets (`workout-card`; BlockLine split, AnswerRows)
-Set from frame 1: the WorkoutFrame, top chip "Pattern 6 · counting subnets" (phone "Pattern 6"), DeckDot 6. split bar:
-desktop x 80–880, y 300 (h 44), segment labels 19/700 under segments at y 370 (≤ 5 labels at once: ".0", ".16", ".32",
-".48", "…", ".240"); phone x 24–516, y 310, ≤ 4 labels (".0", ".16", ".32", "…"). Tags ("16 subnets", "4,094 hosts
-each") at desktop y 420 / 456, phone y 430 / 466. Answer row desktop y 490; phone y 560.
+- Phone: the NumberLine window 4–16 has four numbered ticks plus the minor 9 · 10 · 11 inside the band (38 apart); b7's
+  markers "64" (x 195) and "95" (x 341) are 146 apart, both above the line at y 270–300; answer rows y 430 / 468.
+### 11 · p6 — Pattern 6: counting subnets (`workout-card`; SplitBar, AnswerRows)
+Set from frame 1: the WorkoutFrame, top chip "Pattern 6 · counting subnets" (phone "Pattern 6"), DeckDot 6. SplitBar
+(y = `at.y`, the strip's bottom): desktop x 80–880, y 344 (strip 300–344), segment labels 19/700 under the segments at
+y 370 (≤ 5 labels at once: ".0", ".16", ".32", ".48", "…", ".240"); phone x 24–516, y 356 (strip 312–356), labels y 380,
+≤ 4 at once (".0", ".16", ".32", "…"). Tags ("16 subnets", "4,094 hosts each") start-anchored at desktop (80, 420) /
+(80, 456), phone (40, 430) / (40, 466); b2's neutral ✕ chip "4,096" and caption "− 2 = network + broadcast" at desktop
+(520, 456) / (520, 482), phone centred (270, 500) / (270, 526) (motion p6 CHECK); they fade on b3 «list», before the
+answer row (desktop y 490; phone y 560) appears. Chip captions ("20 − 16", "2¹³ = 8,192") desktop under the chip at
+y 250, phone in the split-chip lane.
 
 b0 SAY: "Card six counts subnets, and the twist is where you start. One seventy-two dot sixteen dot zero dot zero, slash sixteen, split into slash twenties. How many subnets, and how many hosts in each?"
 - SHOW: «six» the top chip and DeckDot 6; «twist» an amber tag "the start isn't /24"; «start» it pulses; «split» the
   card types "172.16.0.0/16 → /20s"; «hosts» line 2 "Subnets? Hosts each?".
 
 b1 SAY: "This is where b earns its place. b is the new prefix minus the old one: twenty minus sixteen, four. Two to the fourth: sixteen subnets."
-- SHOW: «b» the b chip lights; «minus» a caption "20 − 16" under it; «four» the b chip "= 4"; «fourth» the split bar
+- SHOW: «b» the b chip lights; «minus» a caption "20 − 16" (Set: chip caption); «four» the b chip "= 4"; «fourth» the SplitBar
   "172.16.0.0/16" draws and splits into 16 segments (1 s); «subnets» the tag "2⁴ = 16 subnets".
 
 b2 SAY: "And h is thirty-two minus twenty: twelve. Two to the twelfth, minus two: four thousand ninety-four hosts in each. Not four thousand ninety-six: the minus two is the network and broadcast addresses."
@@ -826,19 +926,19 @@ b2 SAY: "And h is thirty-two minus twenty: twelve. Two to the twelfth, minus two
   "4,096"; «network» a caption "− 2 = network + broadcast".
 
 b3 SAY: "Can you list them? The block is sixteen in the third octet, so they start at dot zero, dot sixteen, dot thirty-two, dot forty-eight, and on up. The third one is one seventy-two dot sixteen dot thirty-two dot zero, slash twenty. The last one starts at dot two forty."
-- SHOW: «list» the 16 segments pulse left to right; «block» the block chip "= 16"; «zero» segment 1 ".0";
+- SHOW: «list» the ✕ chip and caption fade and the 16 segments pulse left to right; «block» the block chip "= 16"; «zero» segment 1 ".0";
   «sixteen#2→s16» segment 2 ".16"; «thirty-two» segment 3 ".32"; «forty-eight» segment 4 ".48"; «up» "…" over 5–15;
   «third#2→third» segment 3 glows and the answer row "3rd: 172.16.32.0"; «twenty» it adds "/20"; «last» segment 16 ".240".
 
 b4 SAY: "Turn it around. From the same slash sixteen, you need subnets of at least five hundred hosts. Card one says that's a slash twenty-three. So b is twenty-three minus sixteen: seven. Two to the seventh: one hundred twenty-eight subnets."
-- SHOW: «around» the labels and answer row fade and the split bar shows one whole bar again; «same» its label
+- SHOW: «around» the labels and answer row fade and the SplitBar shows one whole bar again; «same» its label
   "172.16.0.0/16" pulses; «hundred» card line 2
   "Subnets of ≥ 500 hosts?"; «one» DeckDot 1 pulses and the
-  h chip "= 9"; «twenty-three» the card adds "→ /23s"; «seven» the b chip "= 7"; «seventh» the split bar re-splits into
+  h chip "= 9"; «twenty-three» the card adds "→ /23s"; «seven» the b chip "= 7"; «seventh» the SplitBar re-splits into
   128 thin segments (no labels); «twenty-eight» the tag "2⁷ = 128 subnets".
 
 b5 SAY: "One more count you'll see: how many slash twenty-sixes fit in a slash twenty-two? Don't list them. b is twenty-six minus twenty-two, four. So, sixteen."
-- SHOW: «count» card line 2 clears; «twenty-sixes» it types "/26s in"; «twenty-two» "a /22?"; «list» the split bar fades; «four» the b chip "= 4"; «sixteen» the tag
+- SHOW: «count» card line 2 clears; «twenty-sixes» it types "/26s in"; «twenty-two» "a /22?"; «list» the SplitBar fades; «four» the b chip "= 4"; «sixteen» the tag
   "2⁴ = 16".
 
 b6 PIN exam SAY: "On the exam, subnets are two to the b, with no minus two. Some older books subtract two, because early routers couldn't use the first and last subnets. Modern equipment uses them all, and so does the exam."
@@ -848,35 +948,42 @@ b7 SAY: "Your turn. One seventy-two dot twenty dot zero dot zero, slash sixteen,
 - SHOW: «turn» twin reset; «split» the card types "172.20.0.0/16 → /19s"; «hosts» line 2 "Subnets? Hosts each? The
   5th?"; «fifth» "The 5th?" gets an amber outline.
 
-b8 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b8 SAY: "Now you do the lifting. Three, two, one."
+- SHOW: «Now→cd8» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b9 SAY: "b is nineteen minus sixteen: three, so eight subnets. h is thirty-two minus nineteen: thirteen. Two to the thirteenth is eight thousand one ninety-two; minus two, eight thousand one hundred ninety hosts each."
-- SHOW: «b» the b chip lights; «three» "= 3"; «eight» the split bar "172.20.0.0/16" draws and splits into 8, the tag
-  "8 subnets"; «thirteen» the h chip "= 13"; «thirteenth» the caption "2¹³ = 8,192"; «ninety» the tag "8,190 hosts each".
+- SHOW: «b» the b chip lights; «three» "= 3"; «eight» the SplitBar "172.20.0.0/16" draws and splits into 8, the tag
+  "8 subnets"; «thirteen» the h chip "= 13"; «thirteenth» the h chip's caption "2¹³ = 8,192" (the one power the toolkit added); «ninety» the tag "8,190 hosts each".
 
-b10 SAY: "The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. One seventy-two dot twenty dot one twenty-eight dot zero, slash nineteen. If you counted dot zero as the first subnet, that's the habit the exam expects."
+b10 SAY: "The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. That's one seventy-two dot twenty dot one twenty-eight dot zero, on a slash nineteen. If you counted dot zero as the first subnet, that's the habit the exam expects."
 - SHOW: «block» the block chip "= 32"; «zero» segment 1 ".0"; «thirty-two#2→s32» segment 2 ".32"; «sixty-four»
   segment 3 ".64"; «ninety-six» segment 4 ".96"; «fifth» segment 5 ".128" glows; «seventy-two» the answer row "5th:
-  172.20.128.0/19"; «counted» segment 1 pulses with a "1st" tag; «habit» DeckDot 6 gets its ✓.
+  172.20.128.0"; «nineteen» it adds "/19"; «counted» segment 1 pulses with a "1st" tag; «habit» DeckDot 6 gets its ✓.
 - Motion: one split, label or tag per cue; the 16- and 128-way splits run ≤ 1.2 s. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: the 128 segments are 3.5 units each (no labels); labels never more than four at once.
+- Phone: the 128 segments are 3.5 units each (no labels); labels never more than four at once. b10's SAY (v2) puts the
+  address in its own subtitle ("That's one seventy-two … dot zero," / "on a slash nineteen."), phone M16.
 
-### 12 · p7 — Pattern 7: subnets and hosts together (`workout-card`; TwoSides, PowLadder, BlockLine split)
+### 12 · p7 — Pattern 7: subnets and hosts together (`workout-card`; TwoSides, PowLadder, SplitBar)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 7 · subnets and hosts" (phone "Pattern 7"), DeckDot 7.
 **TwoSides** (new, small): two gauge rows, "Subnets" and "Hosts", each `need` ("≥ 6"), `have` ("8") and a ✓ / neutral
-✕; desktop x 80–600 at y 280 and 324 (20/700), a small PowLadder at x 640–900 (two rows at y 280 / 320); phone rows at
-y 288 / 326, the ladder at y 370–430 (x 40); the split bar desktop y 430, phone y 560.
+✕; desktop x 80–600 at y 280 and 324 (20/700: label x 80, need x 230, have x 380, ✓/✕ x 560), a small PowLadder at
+x 640–900 (header y 254, two rows at y 280 / 320: motion p7 CHECK); the ↔ text "more of one, less of the other" start
+(80, 372); the SplitBar y 450 (`at.y`; strip 406–450, x 80–880; while b4's `extra` ghosts show it shortens to x 80–600
+with the ghosts to x 860, shared request R4, motion M29), its "spare" tag at y 474; b5's fix chips start (80, 500) and
+(420, 500); b9's answer pill centred (480, 500). Phone: gauge rows y 288 / 326 (label x 40, need x 150 so "≥ 40 → /26"
+ends ≈ x 256, have x 330, ✓/✕ x 470); the ladder x 40, header y 360, rows 386 / 420; the ↔ text centred (270, 470); the SplitBar y 540 (strip
+496–540, x 24–516; x 24–420 while the ghosts show), "spare" y 564; the fix chips as one line centred (270, 600) and the
+answer pill (270, 600) (each fades before the next appears).
 
 b0 SAY: "Card seven asks for both at once. You have one ninety-two dot one sixty-eight dot one dot zero, slash twenty-four, and you need six subnets of at least twenty-five hosts each, all the same size."
 - SHOW: «seven» the top chip and DeckDot 7; «both» the two gauge rows draw, "Subnets ≥ ?" and "Hosts ≥ ?"; «ninety-two»
   the card types "192.168.1.0"; «twenty-four» "/24"; «six» line 2 "6 subnets" and the Subnets row "≥ 6"; «twenty-five» line 2 adds "· ≥ 25
   hosts each" and the Hosts row "≥ 25"; «same» line 2 adds "· equal size".
 
-b1 SAY: "Start with the subnets. We want the smallest b where two to the b is at least six. Two to the second is four: too few. Two to the third is eight. So b is three, and the prefix is twenty-four plus three: slash twenty-seven."
+b1 SAY: "Start with the subnets. Find the smallest b, so that two to the b is at least six. Two to the second is four: too few. Two to the third is eight. So b is three, and the prefix is twenty-four plus three: slash twenty-seven."
 - SHOW: «subnets» the Subnets row lights; «smallest» the small PowLadder (mode subnets, "b · 2^b"); «least» its "need ≥ 6" chip; «second» row "2 · 4";
   «few» a neutral ✕; «third» row "3 · 8" ✓; «three» the b chip "= 3"; «twenty-seven» the card adds "→ /27" and the
-  split bar "192.168.1.0/24" splits into 8.
+  SplitBar "192.168.1.0/24" splits into 8. (v2 SAY: "two to the b" no longer straddles two subtitles, phone S.)
 
 b2 SAY: "Now check the hosts. A slash twenty-seven leaves five host bits: two to the fifth, minus two, thirty. Thirty is at least twenty-five, so it works, with two subnets to spare."
 - SHOW: «hosts» the Hosts row lights; «five» the h chip "= 5"; «thirty» the Hosts row "have 30"; «works» both rows ✓
@@ -887,20 +994,20 @@ b3 SAY: "Now change one number: six subnets of at least forty hosts. Will that s
   ✓ clear; «fit» both rows show "?"; «guess» the "?" pulse.
 
 b4 SAY: "It won't. Forty hosts need six host bits, a slash twenty-six. But a slash twenty-four holds only four slash twenty-sixes, and you need six. Good if you checked both sides: the subnet count and the host count pull against each other, so always test both."
-- SHOW: «won't» a neutral ✕ pill "won't fit"; «six» the h chip "= 6"; «twenty-six» the Hosts row "/26 · have 62 ✓";
-  «four» the split bar re-splits into 4 and two dashed ghost segments "5" and "6" hang off its right end with a neutral
-  ✕, the Subnets row "have 4 ✕"; «Good» the ghost segments fade; «subnet» the Subnets row pulses; «host#2→hostc» the Hosts row pulses; «pull» a ↔ arrow between the rows, "more of one,
-  less of the other"; «test» both rows glow.
+- SHOW: «won't» a neutral ✕ pill "won't fit"; «six» the h chip "= 6"; «twenty-six» the Hosts row: need "≥ 40 → /26", have "62" ✓ (phone S34: "/26 · have 62" ran into the ✓ column);
+  «four» the SplitBar re-splits into 4 (shortened, Set) and two dashed ghost segments "5" and "6" hang off its right end
+  with a neutral ✕, the Subnets row "have 4 ✕"; «Good» the ghost segments fade; «subnet» the Subnets row pulses; «host#2→hostc» the Hosts row pulses; «pull» a ↔ arrow between the rows and the text "more of one,
+  less of the other" (Set position); «test» both rows glow.
 
 b5 SAY: "The fix is a bigger block, like a slash twenty-three, or VLSM, if they don't all need forty."
-- SHOW: «bigger» a chip "fix: a bigger block (/23)"; «VLSM» a second chip "or VLSM".
+- SHOW: «bigger» a chip "fix: a bigger block (/23)"; «VLSM» a second chip "or VLSM" (Set positions; phone one line).
 
 b6 SAY: "Your turn. From one ninety-two dot one sixty-eight dot eight dot zero, slash twenty-four, you need ten equal subnets of at least twenty hosts. Can it be done?"
 - SHOW: «turn» twin reset (the rows reset to "?"); «eight» the card types "192.168.8.0/24"; «ten» line 2 "10 equal
   subnets"; «twenty» it adds "· ≥ 20 hosts each"; «done» "Possible?".
 
-b7 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b7 SAY: "Pause now. Three, two, one."
+- SHOW: «Pause→cd7» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b8 SAY: "Ten subnets need four borrowed bits, because two to the third is only eight. That makes slash twenty-eights, and a slash twenty-eight has only fourteen hosts. Not enough."
 - SHOW: «Ten» the Subnets row "≥ 10" and the Hosts row "≥ 20"; «four» the b chip "= 4" and the ladder row "4 · 16 ✓";
@@ -909,17 +1016,18 @@ b8 SAY: "Ten subnets need four borrowed bits, because two to the third is only e
 
 b9 SAY: "Try the other side. Twenty hosts need a slash twenty-seven, and one slash twenty-four holds only eight of those. Not enough either. Neither side works, so no: not from one slash twenty-four. If you tested both directions, that's exactly the method."
 - SHOW: «other» the Hosts row lights; «twenty-seven» the h chip "= 5 → /27"; «eight» the Subnets row "have 8 ✕";
-  «Neither» both rows' ✕ pulse; «no» the answer pill "No: not from one /24"; «tested» DeckDot 7 gets its ✓.
+  «Neither» both rows' ✕ pulse; «no» the answer pill "No: not from one /24" (Set position); «tested» DeckDot 7 gets its ✓.
 - Motion: row → ladder → bar per cue; the ghost segments are b4's one main move. Longest quiet stretch: 11 words (≈ 4.4 s at 150 wpm, 3.8 s at 175).
-- Phone: gauge rows y 288 / 326 (label x 40, need x 230, have x 330, ✓/✕ x 470); the ladder y 370–430; the split bar
-  y 560 with ghost segments drawn inside the right margin (the bar shortens to x 24–420 while they show).
+- Phone: positions in the Set; the need column carries the prefix ("≥ 40 → /26") so "have" stays a number; nothing
+  below y 620.
 ### 13 · p8 — Pattern 8: start from the class (`workout-card`; BitStrip)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 8 · start from the class" (phone "Pattern 8"), DeckDot 8.
 **BitStrip** (shared, Part 1's spec; this draft's PrefixRuler): the 32 bits of a mask as boxes with octet gaps, no
 digits; `dividers` drop at a prefix with marker labels ("default /16", "in use /24"); `shade` the boxes between two
 markers (30% `--text-primary`) with a "b = 8" tag; `outline` the boxes after the last marker, "h = 8". Desktop one row
-(x 81–879, y 320, marker labels above at y 290, 19/800); phone `layout: 'two'`, two rows of 16 (boxes 24 × 32, x 44–496,
-y 320 and 388), markers above each row; the tags at y 470 / 506.
+(x 81–879, y 320, marker labels above at y 290, 19/800; the shade / outline tags under the boxes at y 376; the tags
+"2⁸ = 256 subnets" / "254 hosts each" centred (480, 420) / (480, 452), motion p8 CHECK); phone `layout: 'two'`, two
+rows of 16 (boxes 24 × 32, x 44–496, y 320 and 388), markers above each row; the tags at y 470 / 506.
 
 b0 SAY: "Card eight starts from a class. A class B network uses the mask two fifty-five, two fifty-five, two fifty-five, zero. How many subnets?"
 - SHOW: «eight» the top chip and DeckDot 8; «B» the card types "A class B network"; «mask» it adds "· mask
@@ -934,12 +1042,12 @@ b1 SAY: "The class only gives you where to start. Class B's default is slash six
 b2 SAY: "That's all the class is for: where you start counting. From there, it's card six again."
 - SHOW: «all» the "default /16" marker pulses; «counting» the shaded cells pulse 17 → 24; «six» DeckDot 6 pulses.
 
-b3 SAY: "Your turn. The network ten dot zero dot zero dot zero is subnetted with the mask two fifty-five, two fifty-five, two forty, zero. How many subnets, and how many hosts in each?"
+b3 SAY: "Your turn. Take the network ten dot zero dot zero dot zero. It's subnetted with the mask two fifty-five, two fifty-five, two forty, zero. How many subnets, and how many hosts in each?"
 - SHOW: «turn» twin reset (the ruler clears); «ten» the card types "10.0.0.0"; «mask» it adds "· mask 255.255.240.0";
-  «subnets» line 2 "Subnets? Hosts each?".
+  «subnets» line 2 "Subnets? Hosts each?". (v2 SAY in two sentences: no phone subtitle over 72 characters, phone M16.)
 
-b4 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b4 SAY: "Pause now. Three, two, one."
+- SHOW: «Pause→cd4» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b5 SAY: "Ten is class A, so the default is slash eight. Two forty in the third octet makes the mask slash twenty. So b is twenty minus eight: twelve. Four thousand ninety-six subnets."
 - SHOW: «class» a tag "first octet 10 → class A"; «eight» the marker "default /8" and cells 1–8 fill; «twenty» the
@@ -956,16 +1064,20 @@ b6 SAY: "And h is thirty-two minus twenty: also twelve. Four thousand ninety-fou
 ### 14 · p9 — Pattern 9: summarizing (`workout-card`; NetStrip)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 9 · summarizing" (phone "Pattern 9"), DeckDot 9. NetStrip:
 desktop boxes y 330–370 (x 96–864 for 16 boxes; 8-box windows centred), brackets above at y 300 (labels 20 mono at
-y 284), the shortcut table at x 600–900, y 400–500 (four rows, 26 apart, 19/700); phone 8 boxes per row (x 54–486), rows
-y 320 / 380 (/ 440 / 500 for 32), brackets as outlines with labels under the rows, the shortcut table at y 560–650 (two
-columns of two rows). The Lab 22 chip: desktop centred (480, 262); phone the top-lane chip text "Pattern 9 · Lab 22"
+y 284), the shortcut table at x 600–900, y 400–500 (four rows, 26 apart, 19/700), and the same slot holds b4's route
+list after the table has gone (lines "1 · 10.1.1.0/24", "2 · 10.1.2.0/23", "3 · 10.1.4.0/24" at y 400 / 426 / 452,
+motion M30); phone: a window of ≤ 12 boxes is ONE row (34 × 34, x 54–484, y 320–354; b0, b3 and b4 show 8 boxes, b7–b8
+show 8–19), the /19's 32 boxes four rows of 8 (y 300 / 340 / 380 / 420), brackets as outlines with labels under the
+rows, the shortcut table at y 556–632 (two columns of two rows at y 580 / 608, phone M12), b4's route list as three
+lines under the strip at y 470 / 496 / 522. The Lab 22 chip: desktop centred (480, 262); phone the top-lane chip text "Pattern 9 · Lab 22"
 for 3 s.
 
-b0 SAY: "Card nine goes the other way: combining networks. You built this one in Lab twenty-two. North had four networks, ten dot one dot zero through ten dot one dot three, each a slash twenty-four, and HQ reached all four with one slash twenty-two."
+b0 SAY: "Card nine goes the other way: combining networks. You built this one in Lab twenty-two. North had four networks, ten dot one dot zero through ten dot one dot three, each a slash twenty-four. HQ reached all four with one slash twenty-two."
 - SHOW: «nine» the top chip and DeckDot 9; «combining» the ThreeNums b chip shows "← drop bits" (b in reverse) and the
   block chip "start on N"; h "not needed"; «Lab» the chip "Lab 22 · One Route for Four"; «four» NetStrip window 0–7
   draws (labels 0 … 7); «three» boxes 0–3 fill one by one; «twenty-four» the tag "each /24"; «HQ» a small router glyph "HQ" left
-  of the strip; «twenty-two#2→sum» a bracket over 0–3 "10.1.0.0/22 ✓".
+  of the strip; «twenty-two#2→sum» a bracket over 0–3 "10.1.0.0/22 ✓". (v2 SAY: "HQ reached…" is its own sentence, so the
+  subtitle stays under 72 characters, phone M16.)
 
 b1 SAY: "Here's the shortcut. For N networks in a row, all slash twenty-fours, the summary is slash twenty-four minus the bits it takes to count N. Two networks: slash twenty-three. Four: slash twenty-two. Eight: slash twenty-one. Sixteen: slash twenty."
 - SHOW: «shortcut» the shortcut table's header "N in a row → summary"; «row» boxes 0–3 pulse as one run; «summary» a
@@ -976,30 +1088,32 @@ b2 SAY: "And one condition: the first network's third octet must be a multiple o
 - SHOW: «condition» an amber tag "start on a multiple of N" (the block chip glows); «multiple» boundary lines at 0 and
   4 draw through the strip; «zero» box 0 outlined; «works» the /22 bracket pulses ✓.
 
-b3 SAY: "Try it: one ninety-two dot one sixty-eight dot sixteen through dot twenty-three. Count them: that's eight networks. Sixteen is a multiple of eight, so it's one ninety-two dot one sixty-eight dot sixteen dot zero, slash twenty-one."
+b3 SAY: "Try it: one ninety-two dot one sixty-eight dot sixteen through dot twenty-three. Count them: that's eight networks. Sixteen is a multiple of eight, so the summary is slash twenty-one: one ninety-two dot one sixty-eight dot sixteen dot zero."
 - SHOW: «Try» the strip re-windows (desktop 16–31; phone 16–23) and the bracket clears; «sixteen» box 16; «twenty-three»
-  boxes 16–23 fill; «Count» a counter 1 … 8 ticks along them; «eight» the tag "8 networks → /21"; «multiple» boundary
-  lines at 16 and 24 "multiples of 8"; «ninety-two#2→ans» a bracket over 16–23 with its label typing "192.168.16.0";
-  «twenty-one» it adds "/21 ✓".
+  boxes 16–23 fill; «Count» a counter 1 … 8 ticks along them; «eight» the tag "8 networks"; «multiple» boundary lines at
+  16 and 24 "multiples of 8"; «twenty-one» the tag adds "→ /21"; «ninety-two#2→ans» a bracket over 16–23 with its label
+  typing "192.168.16.0/21 ✓". (v2 SAY: the prefix is said before the address, so the address is its own subtitle, phone
+  M16.)
 
 b4 SAY: "Now ten dot one dot one through ten dot one dot four: four networks again. But they start at one, and one isn't a multiple of four. Ten dot one dot zero, slash twenty-two, would cover zero to three. It misses four, and it claims zero, which isn't there. You'd need three routes, as part two showed."
 - SHOW: «Now» the strip re-windows 0–7 and the bracket clears; «four» boxes 1–4 fill; «start» box 1 gets an amber
   outline "starts at 1"; «isn't» boundary lines at 0 and 4 and a neutral ✕ "1 isn't a multiple of 4"; «zero» box 0 gets a dashed
   outline; «cover» a bracket
   over 0–3 "10.1.0.0/22"; «misses» box 4 outside it gets a neutral ✕ "misses 4"; «claims» empty box 0 inside it hatches
-  amber "claims 0"; «three#2→routes» three small brackets "10.1.1.0/24", "10.1.2.0/23", "10.1.4.0/24" (desktop above the strip;
-  phone below it, stacked).
+  amber "claims 0"; «three#2→routes» three small numbered brackets "1", "2", "3" over boxes 1, 2–3 and 4, and the three routes
+  type as numbered lines in the route-list slot (Set; motion M30: three full labels over 48-unit boxes overlapped).
 
 b5 SAY: "Your turn. Ten dot forty dot twelve dot zero through ten dot forty dot nineteen dot zero, all slash twenty-fours. Can one route summarize them exactly? And if not, what's the fewest routes?"
 - SHOW: «turn» twin reset; «twelve» the card types "10.40.12.0"; «nineteen» it adds "– 10.40.19.0 (/24s)"; «exactly»
   line 2 "One route? If not, the fewest?".
 
-b6 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b6 SAY: "Pause now. Three, two, one."
+- SHOW: «Pause→cd6» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b7 SAY: "That's eight networks, so you'd want a slash twenty-one, and a slash twenty-one has to start on a multiple of eight. Twelve isn't one. Look where the boundaries fall: eight and sixteen. The group crosses the line at sixteen."
-- SHOW: «eight» NetStrip window 8–23 (phone two rows 8–15 / 16–23) with boxes 12–19 filled and the tag "8 networks";
-  «twenty-one» the tag "→ /21?"; «multiple» boundary lines at 8, 16 (and 24 on desktop); «Twelve» box 12 gets an amber
+- SHOW: «eight» NetStrip window 8–23 (phone ONE row 8–19, 12 boxes, so the line at 16 is inside the row: phone S) with
+  boxes 12–19 filled and the tag "8 networks"; «twenty-one» the tag "→ /21?"; «multiple» boundary lines at 8, 16 (and 24
+  on desktop; on the phone 8 is the row's left edge); «Twelve» box 12 gets an amber
   outline and a neutral ✕ "12: not a multiple of 8"; «boundaries» the lines pulse; «crosses» the line at 16 turns amber
   and the group shakes across it.
 
@@ -1015,29 +1129,39 @@ b9 SAY: "The smallest single route that covers all eight is ten dot forty dot ze
   «boundaries» the boundary lines pulse;
   «start» DeckDot 9 gets its ✓.
 - Motion: re-window → fill → bracket per sentence; one main move per cue. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: 8 boxes per row (34 × 30); brackets become outlines with their labels under the row; the shortcut table is two
-  columns of two rows at y 560–650; the 32-box /19 view is four rows (y 300–420) with the outline around them.
-### 15 · p10 — Pattern 10: the leftover space (`workout-card`; BlockLine plan bar)
+- Phone: one row of ≤ 12 boxes (34 × 34) for every window but the /19; brackets become outlines with their labels under
+  the row; the shortcut table is two columns of two rows at y 556–632; the 32-box /19 view is four rows (y 300–454) with
+  the outline around them; nothing below y 632.
+### 15 · p10 — Pattern 10: the leftover space (`workout-card`; PlanBar)
 Set from frame 1: the WorkoutFrame, top chip "Pattern 10 · the leftover space" (phone "Pattern 10"), DeckDot 10.
-Plan bar (Part 1's BlockLine with `outline`, the plan's `segs`, `window: [224, 256]` for the zoom and a `candidate`;
-the same drawing as Part 2's vlsm-build bar; this draft's FreeBar): desktop full view x 80–880, y 300 (h 48; segment labels inside: "Staff /25", "Exam /26", "Lab /27"; "Link /30"
-above with a leader; the free hatch .228–.255 labelled "free" above), zoom view .224–.256 (x 80–880, 25 units per
-address, ticks numbered 224 · 232 · 240 · 248 · 256 or by 16), the candidate outline 52 units tall; answer rows desktop
-y 420 / 456; phone: full view x 44–496 (labels "Staff", "Exam", "Lab" inside, "Link" above), zoom x 44–496 (14 units
-per address), rows y 470 / 508, the "spare" tag under the bar.
+**PlanBar** (the BlockLine core's plan-bar wrapper with `outline`, the plan's `segs`, `window: [224, 256]` for the zoom
+and a `candidate`; the same drawing as Part 2's vlsm-build bar; this draft's FreeBar). y = `at.y`, the strip's bottom
+(v2, motion M2: at the old y 300 the "Link /30" label landed in the ThreeNums strip): desktop full view x 80–880, y 350
+(strip 302–350; segment labels inside: "Staff /25", "Exam /26", "Lab /27"; "Link /30" above with a leader at y 284;
+the free hatch .228–.255 labelled "free" above it), zoom view .224–.256 (x 80–880, 25 units per address, ticks
+numbered 224 · 232 · 240 · 248 · 256 or by 16, labels y 382), the candidate outline 52 units tall (y 300–352); answer
+rows desktop y 430 / 470; phone: full view x 44–496, y 360 (strip 320–360; labels "Staff", "Exam", "Lab" inside,
+"Link" above at y 300), zoom x 44–496 (14 units per address, labels y 390), rows y 430 / 468. The "spare" label goes
+INSIDE its dashed segment (desktop "spare /30", 100 units wide; phone "spare", 56 units). The card (phone: three
+lines) carries the device count: line 1 "Imaging room: 12 devices → where?", line 2 "12 + router = 13 → /28" (phone
+line 3 "2⁴ − 2 = 14 ≥ 13", the desktop caption under the h chip).
 
-b0 SAY: "Last card, and you placed this one in part two: the new building. After the VLSM plan, everything from dot two twenty-eight to dot two fifty-five in one seventy-two dot sixteen dot forty is still free. The imaging room needs twelve devices. Now do it at exam speed."
+b0 SAY: "Last card, and you placed this one in part two: the new building. After the VLSM plan, one seventy-two dot sixteen dot forty still has free space: dot two twenty-eight to dot two fifty-five. The imaging room needs twelve devices. Now do it at exam speed."
 - SHOW: «Last» the top chip and DeckDot 10; «placed» a small tag "recall · part 2" under the card's mode tag (phone:
   the top chip's second half for 2.5 s); «building» the plan bar "172.16.40.0/24" draws empty; «VLSM» its four
-  subnets fill left to right with their labels (1 s); «twenty-eight» the free hatch starts at .228; «fifty-five» it runs to .255; «free» the tag "free .228–.255"; «twelve» the card types "Imaging room: 12 devices → where?"; «speed» the card's mode tag pulses.
+  subnets fill left to right with their labels (1 s); «free» the empty stretch after the link gets a dashed outline and
+  the tag "free"; «twenty-eight» the free hatch starts at .228; «fifty-five» it runs to .255 and the tag becomes "free
+  .228–.255" (v2 SAY: the range is its own phrase, so no subtitle splits "dot / two twenty-eight"); «twelve» the card types "Imaging room: 12 devices → where?"; «speed» the card's mode tag pulses.
 
-b1 SAY: "Twelve hosts: h is four, fourteen usable, so a slash twenty-eight. Block size: sixteen."
-- SHOW: «h» the h chip lights; «four» "= 4"; «fourteen» the caption "2⁴ − 2 = 14 usable"; «twenty-eight» the card adds
+b1 SAY: "Twelve devices, plus the router, is thirteen. So h is four: fourteen usable, a slash twenty-eight. Block size: sixteen."
+- SHOW: «thirteen» the card's line 2 types "12 + router = 13" (v2, SME M4 / beginner MUST 1: the workout practises the
+  habit card one taught, and Part 2 b8 counted this room the same way); «h» the h chip lights; «four» "= 4";
+  «fourteen» the caption "2⁴ − 2 = 14 ≥ 13" (desktop under the h chip; phone card line 3); «twenty-eight» line 2 adds
   "→ /28"; «sixteen» the block chip "= 16" and the plan bar zooms to .224–.256 with ticks at 224 · 240 · 256.
 
-b2 SAY: "The free space starts at dot two twenty-eight. Can the new subnet start right there? What do you think?"
-- SHOW: «free» the hatch pulses; «twenty-eight» a candidate /28 outline sits at .228–.243 with a "?"; «think» the "?"
-  pulses.
+b2 SAY: "The free space starts at dot two twenty-eight. Can the new subnet start right there? You know the rule."
+- SHOW: «free» the hatch pulses; «twenty-eight» a candidate /28 outline sits at .228–.243 with a "?"; «rule» the "?"
+  pulses. (v2, teacher NICE: the learner placed this room in Part 2, so the guess is asked as recall.)
 
 b3 SAY: "It can't. A block must start on a multiple of its own size, and two twenty-eight isn't a multiple of sixteen. The slash twenty-eight that holds two twenty-eight really starts at two twenty-four, and that overlaps the link to the clinic. If you checked the multiple first, that's the rule that matters."
 - SHOW: «can't» a neutral ✕ on the candidate; «multiple» ticks 224 and 240 pulse with the tag "multiples of 16";
@@ -1052,9 +1176,10 @@ b5 SAY: "Your turn. With that room in place, Dana wants a small network for the 
 - SHOW: «turn» twin reset (the .240/28 stays filled, labelled "imaging room"); «room» it pulses; «switches» the card types
   "Switches + router:"; «five» it adds "5 addresses"; «go» line 2 "Where?".
 
-b6 SAY: "Pause the video now if you want to work it out. Three, two, one."
-- SHOW: «Pause» the Countdown ring (over the work area's lower half; the bar stays visible above it, desktop ring
-  centre (480, 430), phone (270, 560)); «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
+b6 SAY: "Pause now. Three, two, one."
+- SHOW: «Pause→cd6» the Countdown ring (over the work area's lower half; the bar stays visible above it: desktop ring
+  (480, 430), label (480, 500); phone ring (270, 512), label (270, 602), so the label ends above the bottom rule, phone
+  M12); «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
 b7 SAY: "Five hosts: h is three, six usable, so a slash twenty-nine with a block of eight. What's still free now is dot two twenty-eight to dot two thirty-nine. Multiples of eight in there: two thirty-two. Two twenty-eight isn't one."
 - SHOW: «three» the h chip "= 3"; «twenty-nine» the card adds "→ /29"; «eight» the block chip "= 8"; «free» the remaining hatch starts pulsing at .228; «thirty-nine» it
@@ -1063,26 +1188,32 @@ b7 SAY: "Five hosts: h is three, six usable, so a slash twenty-nine with a block
 
 b8 SAY: "So it's one seventy-two dot sixteen dot forty dot two thirty-two, slash twenty-nine, usable dot two thirty-three to dot two thirty-eight. Dot two twenty-eight to two thirty-one stays spare: one slash thirty. Keep this answer. In chapter two point two's labs, the building's management network lands on exactly this block."
 - SHOW: «thirty-two» a /29 candidate snaps in at .232–.239 ✓ and the answer row "172.16.40.232/29"; «usable» the row
-  "usable .233–"; «thirty-eight» ".238"; «spare» .228–.231 turns dashed with the tag "spare /30"; «Keep» the answer row glows; «management» a chip "→ chapter 2.2:
+  "usable .233–"; «thirty-eight» ".238"; «spare» .228–.231 turns dashed with "spare /30" inside it (phone "spare"); «Keep» the answer row glows; «management» a chip "→ chapter 2.2:
   management network" (desktop centred (480, 500); phone (270, 600)); «block» DeckDot 10 gets its ✓ and all ten dots
   pulse.
 - Motion: one fill, snap or tag per cue; the candidate's slide is b4's one main move. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
 - Phone: the zoom view's numbers are 19 units, 112 units apart (8 per tick at 14 units per address); never both the
   full and the zoom view at once.
 
-### 16 · quickref — Quick reference and look-alikes (`quick-ref`, new; RowTable, StepList, LookAlikes)
+### 16 · quickref — Quick reference and look-alikes (`quick-ref`, new; RowTable, StepList, PairList)
 Set from frame 1: the top lane (chip "Quick reference", DeckDots all ✓) and an empty table frame. No ProblemCard or
-ThreeNums in this scene: the whole area below the top lane (desktop y 80–512, phone y 80–650) holds one picture at a
+ThreeNums in this scene: the whole area below the top lane (desktop y 80–512, phone y 80–640) holds one picture at a
 time. **Ranges table** (RowTable, np-1-5): desktop header y 104 ("Range" x 80, "What it is" x 520), nine rows from y 136,
-30 apart (range 20 mono, meaning 20/700); phone: nine two-line rows from y 100, 58 apart (range 19 mono on line 1, the
-meaning 19/700 on line 2; the documentation row is three lines and closes the list at y 604–650). **StepList** as in
-the drawings. **LookAlikes** (new, small): seven pair cards (desktop 2 columns × 4 rows, cards 420 × 60, x 60 / 500, y
-110–410; phone one column, cards 492 × 64, y 96–600, 10 apart), each a title line (20/800; phone 19/800) and a sub
-line (19/700), typing on its cue.
+30 apart (range 20 mono, meaning 20/700; every range cell ends before x 512: row 9 reads "192.0.2 · 198.51.100 ·
+203.0.113 /24", 36 characters ≈ 432 units, meaning "documentation (examples)", motion M33); phone: nine two-line rows
+from y 96, 56 apart (range 19 mono on line 1, the meaning 19/700 on line 2), the documentation row as "192.0.2.0/24 ·
+198.51.100.0/24" / "203.0.113.0/24 · documentation", ending at y 620 (phone M12). **StepList** (shared request R7):
+desktop title (80, 120) 20/800, steps from y 170 at a 52 pitch (x 80, text at x 120); phone title (24, 110), steps from
+y 160 at a 92 pitch, two lines each (≤ 34 characters a line). **PairList** `layout: 'cards'` (shared request R6; this
+draft's LookAlikes): seven pair cards, desktop 2 columns × 4 rows, cards 420 × 60, x 60 / 500, y 110–410 (pitch 76);
+phone one column, cards 492 × 96 at y 100 / 228 / 356 / 484, at most four at once (cards 1–4 in b4, replaced by 5–7 in
+b5, motion S33), each a title line (20/800; phone 19/800) and ONE sub line (19/700, ≤ 40 characters, the same text on
+both layouts, phone M12), typing on its cue.
 
 b0 SAY: "Ten cards done. Before we close, here's page thirteen, the quick reference: what to know cold for the exam. First, the special ranges from part two."
-- SHOW: «done» the ten DeckDots pulse; «thirteen» the top chip types "Quick reference · page 13"; «cold» a tag "know
-  these cold" beside it (desktop; phone: the chip's second half); «special» the ranges table's header draws.
+- SHOW: «done» the ten DeckDots pulse; «thirteen» the top chip types "Quick reference · page 13" (phone "Page 13"); «cold»
+  a tag "know these cold" beside it (desktop; phone the chip becomes "Page 13 · know these cold", ≈ 260 units, clear of
+  "10 / 10", phone S); «special» the ranges table's header draws.
 
 b1 SAY: "The three private ranges: ten slash eight, one seventy-two dot sixteen slash twelve, which runs to one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen. One sixty-nine dot two fifty-four is APIPA: DHCP failed. One twenty-seven is loopback."
 - SHOW: «private» three empty row slots with "RFC1918 private" typing in their meaning column; «eight» row 1
@@ -1090,38 +1221,50 @@ b1 SAY: "The three private ranges: ten slash eight, one seventy-two dot sixteen 
   "192.168.0.0/16"; «APIPA» row 4 "169.254.0.0/16 · APIPA"; «failed» it adds "(DHCP failed)"; «loopback» row 5
   "127.0.0.0/8 · loopback (127.0.0.1 = localhost)".
 
-b2 SAY: "Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental. One hundred dot sixty-four slash ten is carrier-grade NAT. And three small ranges are set aside for documentation and examples."
+b2 SAY: "Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental. One hundred dot sixty-four slash ten is carrier-grade NAT. And the three documentation ranges, like the two oh three block our labs use, are set aside for examples."
 - SHOW: «twenty-four» row 6 "224 – 239"; «multicast» "class D multicast"; «forty» row 7 "240 – 255"; «experimental»
-  "class E experimental"; «sixty-four» row 8 "100.64.0.0/10 · carrier-grade NAT"; «three» row 9 "192.0.2.0/24,
-  198.51.100.0/24, 203.0.113.0/24"; «documentation» it adds "· documentation".
+  "class E experimental"; «sixty-four» row 8 "100.64.0.0/10 · carrier-grade NAT"; «three» row 9's ranges type (Set
+  text); «documentation» its meaning "documentation"; «labs» its "203.0.113" glows (R1's internet side, the one Part 2
+  named); «examples» the meaning adds "(examples)". (v2, beginner S13: "three small ranges" was never listed aloud; now
+  the three are on screen and the one the labs use is named.)
 
 b3 SAY: "Second, the method for any subnet question, in five steps. One: write the mask. Two: find the interesting octet and the block size. Three: count in blocks to the network. Four: the broadcast is the next block, minus one. Five: usable is everything between, and hosts are two to the h, minus two."
-- SHOW: «Second» the table slides out left; «method» the StepList header "Any subnet question"; «five» five numbered
+- SHOW: «Second» the table slides out left; «method» the StepList title "Any subnet question" (Set); «five» five numbered
   slots; «mask» step 1 types "Write the mask (prefix → dotted)"; «interesting» step 2 "Interesting octet → block size";
   «count» step 3 "Count in blocks → network"; «broadcast» step 4 "Next block − 1 → broadcast"; «usable» step 5 "Usable =
   between"; «hosts» it adds " · hosts = 2^h − 2".
 
 b4 SAY: "Third, the look-alikes that cost points. APIPA isn't RFC nineteen eighteen: one is a failure, the other is a choice. A loopback address isn't a router's loopback interface. One seventy-two dot thirty-two is public. And a class isn't a prefix."
-- SHOW: «Third» the StepList slides out and the LookAlikes frame "Look-alikes" draws; «APIPA» card 1 "APIPA ≠
+- SHOW: «Third» the StepList slides out and the PairList frame "Look-alikes" draws; «APIPA» card 1 "APIPA ≠
   RFC1918"; «failure» its sub "a DHCP failure vs a deliberate choice"; «loopback» card 2 "127.x ≠ a loopback
-  interface"; «interface» its sub "the device itself vs a real, reachable address"; «public» card 3 "172.32 and up:
+  interface"; «interface» its sub "itself vs a reachable router address"; «public» card 3 "172.32 and up:
   public" with the sub "private is 172.16 – 172.31 only"; «class» card 4 "class ≠ prefix" with the sub "the first octet
   vs the mask in use".
 
-b5 SAY: "Subnetting makes the prefix longer, to split. Summarizing makes it shorter, to combine. CIDR allows any prefix anywhere; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device."
-- SHOW: «Subnetting» card 5 "subnetting vs summarizing" with the sub "longer prefix: split"; «shorter» the sub adds
-  "· shorter: combine"; «CIDR» card 6 "CIDR vs VLSM" with the sub "any prefix, anywhere"; «VLSM» it adds "· mixed sizes
-  in one block"; «network» card 7 "network vs broadcast"; «off» the sub "all host bits 0 · all 1"; «device» it adds
-  "· neither on a device".
-- Phone: cards are one column; the sub lines wrap to ≤ 2 lines (≤ 40 characters per line at 19 units).
+b5 SAY: "A longer prefix splits a block: that's subnetting. A shorter one combines blocks: that's summarizing. CIDR allows any prefix anywhere; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device."
+- SHOW: «longer» card 5 "subnetting vs summarizing" with the sub "longer prefix: split" (phone: cards 1–4 fade and
+  cards 5–7 take their places); «subnetting» the title's "subnetting" glows; «shorter» the sub adds "· shorter:
+  combine"; «summarizing» "summarizing" glows; «CIDR» card 6 "CIDR vs VLSM" with the sub "any prefix"; «VLSM» it adds
+  "· mixed sizes in a block"; «network» card 7 "network vs broadcast"; «off» the sub "host bits 0 / all 1"; «device» it
+  adds "· never on a device". (v2, teacher NICE: the wording differs from Part 2's look-alikes so it doesn't sound
+  pasted.)
+- Phone: cards are one column, four at most at once; every sub is one line (≤ 40 characters).
 
-b6 PIN exam SAY: "On the exam, there's no calculator. When it starts, write the powers of two and the nine mask values on the note board you're given, then work every subnet question from them."
-- PIN (exam, narrated; `pin.at: 'bottom'`).
+b6 PIN exam SAY: "On the exam, there's no calculator. Before the first question, write two lists on the note board, or the online whiteboard: the powers of two, and the nine mask values. Then work every subnet question from them."
+- PIN (exam, narrated; `pin.at: 'bottom'`). (v2, SME S13: online exams give an on-screen whiteboard, not a note
+  board.)
 - Motion: one row or card per cue; three pictures in turn (table → steps → look-alikes), each fills the area. Longest
   quiet stretch: 10 words (≈ 4.0 s at 150 wpm, 3.4 s at 175).
 
-### 17 · final — Card two in thirty seconds (`workout-final`, new; WorkoutFrame, BlockLine, AnswerRows, DeckGrid)
-Set from frame 1: the WorkoutFrame (top chip "Card 2, again", DeckDots all ✓), an empty card, ThreeNums dashed.
+### 17 · final — Card two in thirty seconds (`workout-final`, new; WorkoutFrame, NumberLine, AnswerRows, DeckGrid)
+Set from frame 1: the WorkoutFrame (top chip "Card 2, again", DeckDots all ✓), an empty card, ThreeNums dashed. On the
+Drawings lanes: NumberLine `at.y` desktop 340 / phone 350 (window 24–48: ticks 24 · 32 · 40 · 48 at desktop x 80 / 347
+/ 613 / 880, phone 44 / 195 / 345 / 496), the four answer rows on the AnswerRows lanes (desktop Network and First
+usable at y 430, Last usable and Broadcast at y 470, two columns; phone y 430 / 468 / 506 / 544). Top lane: the
+stopwatch end-anchored at desktop (920, 48) / phone (516, 46) from b0 to b2; from b3 «exam» the "h · b · block" pill
+takes its place; the b4 page chips replace the top-lane chip at the left (desktop start (40, 48), phone start (24, 46),
+phone texts ≤ 18 characters so they end before the pill at x ≈ 376, phone S); b4's "✎ by hand first" tag desktop
+centred (480, 506) under the grid, phone (270, 634).
 
 b0 SAY: "Let's go back to the card from the start of class. Ten dot twenty dot thirty-seven dot five, slash twenty-one. Watch how short it is now."
 - SHOW: «back» the card flips in; «Ten» it types "10.20.37.5/21"; «twenty-one» the four dashed answer rows draw;
@@ -1130,9 +1273,9 @@ b0 SAY: "Let's go back to the card from the start of class. Ten dot twenty dot t
 
 b1 SAY: "Twenty-one is eight, eight, five: two forty-eight, so the block is eight in the third octet. Thirty-seven is in thirty-two to thirty-nine. Network: dot thirty-two dot zero. Broadcast: dot thirty-nine dot two fifty-five. First and last are one inside each. And h is eleven: two thousand and forty-six hosts."
 - SHOW: «Twenty-one» card line 2 "8 + 8 + 5"; «forty-eight» it becomes "mask 255.255.248.0"; «block» the block chip "=
-  8"; «third» a BlockLine "3rd octet" window 24–48 draws fast (0.5 s); «Thirty-seven» the marker "37" and the band
+  8"; «third» a NumberLine "3rd octet" window 24–48 draws fast (0.5 s); «Thirty-seven» the marker "37" and the band
   32–39; «Network» the row "10.20.32.0"; «Broadcast» "10.20.39.255"; «inside» "10.20.32.1" and "10.20.39.254" type
-  together; «eleven» the h chip "= 11 · 2,046" (phone "11").
+  together; «eleven» the h chip "= 11 · 2,046" (12 characters; phone "11 · 2,046").
 
 b2 SAY: "Under thirty seconds, with three small numbers. And here's the whole deck. Sizing for hosts: h. Counting subnets: b, with h for the hosts in each. Finding a network or a broadcast: the block. Placing or summarizing: the block's boundary rule."
 - SHOW: «Under» the stopwatch stops and gets "✓ under 30 s"; «three» the three chips pulse; «deck» the work area
@@ -1142,48 +1285,64 @@ b2 SAY: "Under thirty seconds, with three small numbers. And here's the whole de
 
 b3 SAY: "Every card came down to the same three numbers: h, b and the block. That's what you take into the exam."
 - SHOW: «Every» every lit badge pulses once; «h» the h chip glows; «b» the b chip glows; «block» the block chip glows;
-  «exam» the three chips slide together into one pill "h · b · block" in the top lane.
+  «exam» the three chips slide together into one pill "h · b · block" that takes the stopwatch's place in the top lane
+  (Set).
 
 b4 SAY: "It only gets fast one way: by doing more of them. Page eleven has every card on paper. The subnet calculator on page four will check your answers, but do each one by hand first."
-- SHOW: «fast» the stopwatch chip pulses; «doing» the deck re-shuffles (cards swap places once); «eleven» a chip "page
-  11: every card on paper"; «calculator» a chip "page 4: subnet calculator"; «answers» it adds "· checks answers"; «hand» a ✎ "by hand first" tag.
+- SHOW: «fast» the "h · b · block" pill pulses; «doing» the deck re-shuffles (cards swap places once); «eleven» a chip
+  "page 11: every card on paper" (phone "page 11: on paper"); «calculator» "page 4: subnet calculator" (phone "page 4:
+  calculator"); «answers» it adds "· checks answers" (desktop; the phone chip glows); «hand» a ✎ "by hand first" tag
+  (Set position).
 - Motion: the answer builds at speed (one row per cue), then the grid's badges light on their words. Longest quiet
   stretch: 11 words (≈ 4.4 s at 150 wpm, 3.8 s at 175).
-- Phone: DeckGrid 2 × 5 (cards 230 × 70, name and badges on one line each); the page chips replace the top-lane chip
-  in turn.
+- Phone: DeckGrid 2 × 5 (cards 230 × 64, gap 8, y 262–614: motion M31 / phone M12; the name on line 1, the badges on
+  line 2); the page chips replace the top-lane chip in turn, clear of the pill.
 
 ### 18 · next — The map, complete (`part-map` closing)
 visual: as `map`, current 2, doneCues ['d1', 'd2'], brightenCues { reading: 0, carving: 1 }, chapterPill { text:
-'Chapter 1.7 ✓', cue: 'ch' }. Phone: the "Chapter 1.7 ✓" pill centred at y 610 under the compact cards.
+'Chapter 1.7 ✓', cue: 'ch', pAt: [270, 300] }. Phone: the "Chapter 1.7 ✓" pill centred at (270, 300) inside Part 3's
+open card, under its two items (at y 610 it sat on the second compact card, phone M11).
 
 b0 SAY: "Here's the map one last time. Reading one address. Carving, combining and the special ranges. And today: ten patterns, three numbers. That's chapter one point seven."
 - SHOW: «map→here» the card; «Reading→reading» Part 1 brightens; «Carving→carving» Part 2 brightens; «patterns→d1» "Ten
   exam patterns" ✓; «numbers→d2» "h, b and the block" ✓; «seven→ch» the "Chapter 1.7 ✓" pill (sfx chime on `ch`).
 - Motion: one card or tick per cue. Longest quiet stretch: 9 words (≈ 3.6 s at 150 wpm, 3.1 s at 175).
-- Phone: Part 3's card on top with its two ticks; Parts 1 and 2 one-line cards brighten; the pill at (270, 610).
-### 19 · homework — Homework (`class-plan` homework)
-rowCues: ['p', 'quiz', 'next']; pagesDesc: [['ten patterns p11', 'number'], ['on paper first', 'paper'], ['quick
-reference p13', 'reference'], ['2 drills', 'drills']]; lineCues: { quiz: { desc: 'dq' }, next: { desc: 'dn' } };
-descAppend: { next: ['· IPv6', 'IPv6'] }; subCues: { quiz: 'eighty' }; previewRows: true; rowPulseAll: 'done';
-**heights in homework mode** (this part's own change; see Component changes): desktop [140, 110, 110] = 360 ≤ 396; phone [200, 130, 130] = 460 (y
-118–578), so the phone frame is filled (the pages row's four desc parts take four 19-unit lines on the phone). Rows:
+- Phone: Part 3's card on top with its two ticks; Parts 1 and 2 one-line cards brighten; the pill at (270, 300).
+### 19 · homework — Homework (`class-plan` homework + practice panel)
+rowCues: ['p', 'quiz', 'next']; previewRows: true; pagesDesc: [['About 45 min', 'minutes0'], ['p11: ten patterns',
+'eleven0'], ['p13: quick reference', 'reference1']]; lineCues: { quiz: { desc: 'dq' }, next: { desc: 'dn' } };
+descAppend: { next: ['· IPv6', 'ipv62'] }; subCues: { quiz: 'eighty1' }; rowPulse: { thirteen1: 'p' }; rowPulseAll:
+'done2'; and Part 1's **CC3 `panel`** (a practice checklist without a lab, shared request R9) at its default position:
+{ title: 'With a pencil', outlineCue: 'pencil0', items: [['Work each card on paper', 'paper0'], ['Then read its
+answer', 'answer0'], ['Page 11: the try-it', 'tryit0'], ['Page 13: two drills', 'drills1']], notes: [['The exam has no
+calculator', 'hand1']] }. (Option lists name cue KEYS: the default `<word><beat>` keys or an explicit «word→key».)
+**v2 (motion S6, phone CHECK):** no homework-mode `heights` (teach.js draws at most two description lines in a row, so
+v1.1's 200-unit phone row stood two-thirds empty); the default rows (desktop 3 × 72 = y 116–332, phone 3 × 80 = y
+118–358) and the panel under them fill the frame: desktop title y 362, two columns × 2 rows at a 36 pitch (y 398 /
+434), the note y 470; phone items from y 398 at a 34 pitch (to y 500), the note y 532. The pages desc "About 45 min ·
+p11: ten patterns · p13: quick reference" (54 characters) is one desktop line and two phone lines (≤ 40 each). Rows:
 "Read pages 11 + 13", "Chapter quiz" ("Covers every page of the chapter", sub "80% finishes the chapter"), "Next class:
 chapter 1.8" ("Modern Network Environments").
 
-b0 SAY: "That's today's class. Your homework is short. Page eleven: all ten cards, with every number shown and a try-it at the end. Work each one on paper before you read the answer."
-- SHOW: «class» the rows show at 35%; «short» the title "Your homework" pulses; «eleven→p» the pages row lights;
-  «number» its desc types "ten patterns p11"; «paper» "· on paper first"; «answer» the row's progress bar runs.
+b0 SAY: "That's today's class. Your homework takes about forty-five minutes, with a pencil. Page eleven has all ten cards, with every number shown. Work each one on paper first, then read the answer, and finish with the try-it at the end."
+- SHOW: «class» the rows show at 35%; «homework→p» the title "Your homework" pulses and the pages row lights;
+  «minutes» its desc types "About 45 min" (v2, teacher S14: the time is spoken and drawn); «pencil» the panel's
+  outline and title "With a pencil" draw; «eleven» the desc adds "· p11: ten patterns"; «shown» the row's icon pulses;
+  «paper» item 1 "Work each card on paper"; «answer» item 2 "Then read its answer"; «try-it» item 3 "Page 11: the
+  try-it".
 
-b1 SAY: "Page thirteen: the quick reference and the look-alikes, with two more drills. Then the chapter quiz. It covers every page of the chapter, all three classes, and eighty percent finishes it."
-- SHOW: «thirteen» the row's "13" pulses; «reference» "· quick reference p13"; «drills» "· 2 drills"; «quiz» the quiz
-  row; «every→dq»
-  its desc "Covers every page of the chapter"; «eighty» its sub "80% finishes the chapter".
+b1 SAY: "Page thirteen is the quick reference and the look-alikes, with two more drills. Do them by hand too: the exam has no calculator. Then the chapter quiz. It covers every page of the chapter, all three classes, and eighty percent finishes it."
+- SHOW: «thirteen» the pages row glows (`rowPulse`); «reference» the desc adds "· p13: quick reference"; «drills» item
+  4 "Page 13: two drills"; «hand» the note "The exam has no calculator"; «quiz» the quiz row; «every→dq» its desc
+  "Covers every page of the chapter"; «eighty» its sub "80% finishes the chapter".
 
 b2 SAY: "Next class is chapter one point eight, modern network environments, where we meet IPv6 and the addresses get a lot longer. Well done today. I'll see you there."
 - SHOW: «Next→next» the "Next class: chapter 1.8" row; «modern→dn» its desc "Modern Network Environments" types; «IPv6»
   "· IPv6" is appended; «done» every row pulses in turn (`rowPulseAll`).
-- Motion: one row or line per cue; the active row's bar runs along its bottom edge. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
-- Phone: three tall rows fill y 118–578; the pages desc takes four lines (≤ 30 characters each).
+- Motion: one row, desc part or checklist item per cue; the active row's bar runs along its bottom edge. Longest quiet
+  stretch: counted in "Motion plan check".
+- Phone: three rows y 118–358 (the pages desc on two lines), the panel's four items y 398–500 (≤ 24 characters each)
+  and the note y 532; nothing below y 626.
 
 ---
 
@@ -1203,11 +1362,14 @@ pages 1–4 → video 2 → pages 5–10 + 12 → Labs 20, 21, 22 → video 3 �
 ],
 ```
 - **Part 3 intro (plan):** the doneSummary row "✓ Parts 1–2 · pages 1–10 + 12 · Labs 20–22" (ticks on prev1/prev2/prev3)
-  → "Class: video part 3 · Subnetting workout" (highlighted) → "Read pages 11 + 13 · ten patterns p11 · quick reference
-  p13" → "Chapter quiz · 80% finishes the chapter".
-- **Part 3 homework (homework):** pages 11 + 13 ("ten patterns p11 · on paper first · quick reference p13 · 2 drills") →
-  quiz (desc "Covers every page of the chapter", sub 80%) → "Next class: chapter 1.8 · Modern Network Environments"
-  (+ "· IPv6").
+  → "Class: video part 3 · Subnetting workout" (highlighted) → "Read pages 11 + 13 · about 45 min · ten patterns p11 ·
+  quick reference p13" → "Chapter quiz · 80% finishes the chapter".
+- **Part 3 homework (homework):** pages 11 + 13 ("About 45 min · p11: ten patterns · p13: quick reference") → quiz (desc
+  "Covers every page of the chapter", sub 80%) → "Next class: chapter 1.8 · Modern Network Environments" (+ "· IPv6"),
+  with CC3's practice panel under the rows ("With a pencil": work each card on paper · then read its answer · page 11's
+  try-it · page 13's two drills; note "The exam has no calculator"). Time: page 11 is ≈ 1,700 words of worked patterns
+  and page 13 ≈ 900 words with two drills; working ten cards by hand plus the drills is ≈ 45 minutes (teacher S14; the
+  chapter gives 115 minutes for 13 pages, and these two are the densest to work).
 - **No labs in this part's homework.** The three chapter labs sit before this video on the path, so they are spoken
   only in the plan's summary row ("Labs twenty, twenty-one and twenty-two") and as two callbacks: p9 b0 ("You built this
   one in Lab twenty-two"), p10 b0 ("you placed this one in part two": Lab 21's imaging room, taught in Part 2's
@@ -1229,11 +1391,15 @@ next beat answers it aloud:
   /24 holds only four /26s.' }` → b4 "It won't… Good if you checked both sides."
 - **G3** p10 b2 → b3: "Can the new subnet start right there?" `{ id: 'g3-228', q: 'Can the /28 start at .228?', options:
   ['Yes, it is free', 'No, 228 is not a multiple of 16'], answer: 1, reveal: 'A /28 starts on a multiple of 16: .240.' }`
-  → b3 "It can't… If you checked the multiple first, that's the rule that matters."
+  → b3 "It can't… If you checked the multiple first, that's the rule that matters." (v2: b2 now ends "You know the
+  rule.", recall rather than a guess, teacher NICE; the overlay's question is unchanged.)
 - **The ten twins are NOT `predict` beats.** They are this video's workout (the series plan exempts it from the
   "few questions" rule), and a predict overlay on top of the countdown would pause the video twice. Each twin is a
-  problem beat, the Countdown beat ("Pause the video now if you want to work it out. Three, two, one.") and the spoken
-  answer beats, each ending with praise for the method (p1 b9, p2 b14, p3 b10, p4 b8, p5 b8, p6 b10, p7 b9, p8 b6, p9
+  problem beat, the Countdown beat and the spoken answer beats. **v2 (teacher S13): the Countdown line varies** so ten
+  identical lines don't drag: p1–p3 "Pause the video now if you want to work it out. Three, two, one." (the routine is
+  set); p4 "Same steps as the worked one. Pause now if you like. Three, two, one."; p5 "Pencil ready? Pause now. Three,
+  two, one."; p6 "Now you do the lifting. Three, two, one."; p7–p10 "Pause now. Three, two, one." (≈ 20 s saved). The
+  answer beats each ending with praise for the method (p1 b9, p2 b14, p3 b10, p4 b8, p5 b8, p6 b10, p7 b9, p8 b6, p9
   b9, p10 b8). **Decided at reconciliation (reconciliation decision 8): the twins are NOT predict beats** (this part keeps its three
   predicts G1–G3); the Countdown beat stays as each twin's pause point.
 
@@ -1276,9 +1442,11 @@ next beat answers it aloud:
   area at a time; nothing dimmed carries content.
 - **Red for success** (1.5 round 2): no red at all in this video; ✓ is `--success`, wrong choices are the neutral ✕.
 - **A symbol whose legend exists only on desktop** (1.5): no symbols beyond ✓ / ✕ / ✎ / "?"; ✎ is defined in the
-  toolkit ("YOUR TURN ✎") on both layouts.
+  toolkit (b8's "✎ try it" tag, both layouts; v2 drops it from the "YOUR TURN" pill, which it pushed onto the card border).
 - **Subtitles splitting a spoken number** (1.4, 1.5): addresses are spoken as number runs, which `phraseChunks` keeps
-  together; the longest is 10 words (see "For the build" 3).
+  together. v2 ran the real `phraseChunks` (LessonAnims.js lines 96–155, phone 8 words / 72 characters, desktop 9 / 90)
+  on every SAY: six phone phrases were over 72 and two powers ("two / to the twelfth", "two / to the b") and one address
+  ("dot / two twenty-eight") were split; all are reworded (Review log v2), and the run now finds 0 problems.
 - **Homework order and truth** (1.6): homework rows follow the path order; nothing is claimed for the pages that isn't
   there (page 11 has all ten patterns with every number shown and a try-it; page 13 has the quick reference, the
   look-alikes and two drills: checked in ch-1-7.js).
@@ -1293,19 +1461,22 @@ as the first event; every cue printed with its neighbours and checked by hand th
 line means; the #k cues were set from that check). Target: **≤ 12 spoken words between new events** (≈ 4.8 s at 150
 wpm, ≈ 4.1 s at 175: under the 6 s gate with a sentence stop's margin). **v1 result: every cue word found, 0 duplicate
 keys, longest run ≤ 12 words in every scene; 4,544 words, 135 beats.** **v1.1 re-run (after p10 b0 changed): 0
-duplicate keys, every cue found, longest run ≤ 12 words in every scene (p10: 12); 4,555 words, 135 beats.**
+duplicate keys, every cue found, longest run ≤ 12 words in every scene (p10: 12); 4,555 words, 135 beats.** **v2 re-run
+(after every review fix; scripts l17c/cues.py + l17c/runs.py, unchanged): 0 duplicate keys, every cue found, longest run
+≤ 12 words in every scene; 4,551 words, 135 beats.** (The only "GAP" lines the script prints are the two narrated exam
+pins, p6 b6 and quickref b6, which hold a card, not a moving picture.)
 
 | scene | longest run (words) | scene | longest run (words) |
 |---|---|---|---|
 | open | 12 | p6 | 12 |
-| title | 7 | p7 | 11 |
+| title | 7 | p7 | 10 |
 | map | 11 | p8 | 11 |
-| plan | 10 | p9 | 12 |
+| plan | 6 | p9 | 12 |
 | toolkit | 12 | p10 | 12 |
 | p1 | 12 | quickref | 10 |
 | p2 | 12 | final | 11 |
 | p3 | 11 | next | 9 |
-| p4 | 12 | homework | 12 |
+| p4 | 12 | homework | 10 |
 | p5 | 12 |  |  |
 
 **Default cue keys:** a cue written «word» gets the key `<normWord><beat>` (e.g. «thirty-two» in b3 → `thirtytwo3`;
@@ -1335,19 +1506,29 @@ Part 1's plan holds the chapter-wide subnetting list; these are the ones this pa
   "three ones, a zero, two ones, then two zeros": check "a one" isn't swallowed and "zeros" reads as the plural.
 - **Hyphenated:** "carrier-grade", "mix-up", "look-alikes", "try-it", "subnet-zero".
 - **"slash"** before a number and **"dot"** inside addresses: confirm a natural run (1.3 recorded these fine).
+- **v2 additions:** "two oh three" (quickref b2: "oh", not "zero"); "whiteboard", "note board" (quickref b6);
+  "Pencil ready?" (p5 b6, a question intonation); "forty-five minutes" (plan b1, homework b0); "thirteen" right after
+  "is" ("…the router, is thirteen", p10 b1).
 
 ## Component changes (shared components; every chapter's frames that use them must be re-checked)
 Every change the three parts share is specified ONCE in Part 1's "Component changes"; this part uses:
 - **CC1 · lessons.js PATHS `also`** ("Read pages 11 + 13" as one row) and **CC7** registration (Part 3's `partTitle`
   "Subnetting workout").
 - **CC2 · class-plan `doneSummary`** (the plan scene's summary row; it wraps to two lines on phones; rows centred).
-- **CC4 · part-map `recaps`** (map b0, Parts 1 and 2; this draft's change 1) and `wrapItems` (map and next scenes).
-- Part 1's **shared component spec** covers this draft's change 3 (BlockLine `at.y`, `window` + `stubs`, `minor`,
-  `markers[].moveTo`, `endTags`, `pieces`, `split`, `candidate`; BitCells `big8` with `x` / `y`; PowRow `n1: 16`).
-Part-3-only change (stays here):
-- **class-plan `heights` in homework mode** (today only the intro honours it), so the phone homework fills y 118–578
-  (homework scene; reconciliation decision 3's "no explicit heights" is about the intro rows).
-- title-icons: none (the `pill` option already exists).
+- **CC3 · class-plan `panel`** (labPanel without a lab; homework, v2: shared request R9), at its default position under
+  the three rows.
+- **CC4 · part-map `recaps`** (map b0, Parts 1 and 2; this draft's change 1; chip texts ≤ 19 characters, shared request
+  R10) and `wrapItems` (map and next scenes).
+- Part 1's **shared component spec** covers this draft's change 3 (BlockLine core `at.y`, `window` + `stubs`, `minor`,
+  `markers[].moveTo`, `endTags`, `pieces`, `split`, `candidate`; BitCells `big8` with `x` / `y`; PowRow `n1: 16`), plus
+  this part's v2 requests in scratchpad l17/shared-requests-p3.md: **R1** one meaning for `at.y` (the strip's bottom),
+  **R2** `octetAt: 'end-lane'`, **R3** BitCells `label` anchoring, **R4** SplitBar `extra` on desktop, **R5** AddrGrid
+  `glyph` / `outside` / `grow` (replaces SlotBox), **R6** PairList `layout: 'cards'` (replaces LookAlikes), **R7** one
+  shared StepList, **R8** the NumberLine / SplitBar / PlanBar wrapper names, **R9** CC3 for Part 3's homework, **R10**
+  the recap chip texts.
+- **No Part-3-only component change remains.** v1.1's "class-plan `heights` in homework mode" is dropped (motion S6,
+  phone CHECK: teach.js draws at most two description lines a row, so the tall rows would have stood empty); the
+  homework uses CC3's panel instead. title-icons: none (the `pill` option already exists).
 
 ## New components (build risk and what each reuses)
 | Component | File | Reuses | Risk |
@@ -1355,35 +1536,41 @@ Part-3-only change (stays here):
 | WorkoutFrame (top lane, DeckDots, ProblemCard with flip, ThreeNums) | np-1-7w.js | KIT Txt/Pill | **medium**: used by 12 scenes; lint it alone first at every state (empty, val, lit, off, q, twin flip) and the longest texts here |
 | `workout-card` shell + `registerWorkoutStage` | np-1-7w.js | WorkoutFrame, Countdown | medium (the per-pattern stage drawers live in np-1-7e/f/g.js) |
 | Countdown | np-1-7w.js | KIT Txt; sfx `tick` | low |
-| AnswerRows | np-1-7w.js | — | low |
-| DeckStack, SlotBox (p1: N device glyphs filling an N-slot box; grows to 62 slots; a glyph bumping the edge) | np-1-7e.js | np-1-6 `Dev` (pc, router) at 0.35 scale, shapes only | low |
+| AnswerRows | np-1-7w.js | np-1-5 RowTable (motion S9) | low |
+| DeckStack | np-1-7e.js | — | low |
 | TwoSides | np-1-7f.js | — | low |
 | NetStrip | np-1-7g.js | — | medium (windows that change, 32 boxes on a phone as four rows, brackets as outlines) |
-| StepList, LookAlikes, DeckGrid | np-1-7g.js | np-1-5 RowTable for the ranges | low |
-| Shared (np-1-7.js, Part 1's spec): BitCells, MaskLine, AddrTiles (was OctetBoxes), BlockLine (incl. the split bar, was SplitBar, and the plan bar, was FreeBar), PowRow `n1: 16`, MaskLadder `row` (was MaskNine), PowLadder, BitStrip (was PrefixRuler) | np-1-7.js | — | shared; built and frozen before Part 3's scenes; the 128-way split on a phone (≥ 3 units per segment, no labels) and the plan bar's zoom + candidate are this part's lint cases |
+| DeckGrid | np-1-7g.js | — | low (phone 2 × 5 at 230 × 64 must end at y 614) |
+| Shared (np-1-7.js, Part 1's spec): BitCells, MaskLine, AddrTiles (was OctetBoxes), the BlockLine core with NumberLine / SplitBar / PlanBar (was FreeBar), PowRow `n1: 16`, MaskLadder `row` (was MaskNine), PowLadder, BitStrip (was PrefixRuler), AddrGrid (was SlotBox), PairList (was LookAlikes), StepList; np-1-5 RowTable for the ranges | np-1-7.js | — | shared; built and frozen before Part 3's scenes; this part's lint cases: the 128-way split on a phone (≥ 3 units per segment, no labels), the plan bar's zoom + candidate, AddrGrid's grow to 62 (both layouts), PairList cards on a phone (four at a time) |
 Scene builders: `workout-open` (open), `workout-kit` (toolkit), `workout-card` (p1–p10, one shell with a stage drawer per
 pattern), `quick-ref`, `workout-final`. Builder split: np-1-7e.js (open, toolkit, p1–p3), np-1-7f.js (p4–p7),
 np-1-7g.js (p8–p10, quickref, final).
 
 ## For the build (checks the plan can't settle)
-1. **Reconciled (v1.1):** the map strings are Part 1's CHAPTER_1_7_MAP (label "Chapter 1.7 · IPv4 addressing", Part 2's
+1. **Reconciled (v1.1; v2 names in Drawings):** the map strings are Part 1's CHAPTER_1_7_MAP (label "Chapter 1.7 · IPv4 addressing", Part 2's
    items in teaching order); the shared drawings are Part 1's one spec (OctetBoxes → AddrTiles, MaskNine → MaskLadder
    `row`, SplitBar and FreeBar → BlockLine `split` / plan bar, PrefixRuler → BitStrip, PowLadder shared with Part 2);
    Part 2 keeps the 10.1.1–4 "three routes" example (not-clean b2), so p9 b4's "as part two showed" stands.
 2. **Cue keys:** write every default key explicitly in the lesson file (rule in "Motion plan check").
-3. **Subtitles with long spoken addresses:** the longest number runs are 10 words ("one seventy-two dot thirty dot two
-   twenty-three dot two fifty-five", ≈ 62 characters). Check `phraseChunks` keeps each run in one chunk within the phone
-   budget (8 words / 72 characters) or splits it only at "dot" boundaries never inside "two fifty-five"; diff every
-   phrase of this lesson before accepting.
-4. **Countdown beats** are nine identical SAY lines (one per twin); each is its own beat key, recorded separately (the
-   generator's reuse is per beat key). The Countdown's digits must pop on the recorded word times of "Three", "two",
-   "one".
+3. **Subtitles:** v2 ran the real `phraseChunks` on every SAY (phone 8 / 72, desktop 9 / 90; scratchpad
+   l17c2/chunks.mjs, a verbatim copy of LessonAnims.js lines 96–155): 0 phone phrases over 72 characters, no spoken
+   address or power split across two subtitles. Re-run it on the lesson file's `say` strings at build time (the copy
+   must still match LessonAnims.js) and diff every phrase before accepting.
+4. **Countdown beats** are ten SAY lines in four wordings (p1–p3 the full line, p4, p5, p6 and p7–p10 shorter, teacher
+   S13); each is its own beat key, recorded separately (the generator's reuse is per beat key). The ring starts on the
+   beat's first word (key `cd<beat>`) and the digits pop on the recorded word times of "Three", "two" and the last
+   "one" (p4's line has an earlier "one": its cue is «one#2»).
 5. **Exam pins** start "On the exam," (comma): confirm the player's card text strips that form (1.6's pins used it).
 6. **The final's stopwatch** shows real elapsed time from «Watch» (A.since) and stops at «Under»; if the recorded b0
    tail + b1 ever exceeds 30 s, shorten b1 rather than change the claim.
-7. **Frames to check first** (the 1.5 lesson: compare beats and new components first): toolkit b3 (the swap), p1 b5
-   (the 31st address), p5 b4 (the pieces strip), p7 b4 (ghost segments), p9 b9 (32 boxes on a phone), p10 b3 (overlap
-   hatch), quickref b4–b5 (seven look-alike cards on a phone), final b2 (DeckGrid badges).
+7. **Frames to check first** (the 1.5 lesson: compare beats and new components first): the WorkoutFrame alone with
+   "block" + its longest value on both layouts (motion M1 / phone M1), a NumberLine marker against the ThreeNums strip
+   on a phone (p2 b4, phone M2), toolkit b3 (the swap), p1 b5 (the 31st address), p2 b8 (two labelled bit rows above the
+   answer rows), p5 b4 (the pieces strip and its end tags), p7 b4 (ghost segments, desktop), p9 b4 (numbered route
+   brackets) and b9 (32 boxes on a phone), p10 b3 (overlap hatch), quickref b4–b5 (look-alike cards on a phone), final
+   b2 (DeckGrid badges, phone bottom), homework (rows + panel fill the phone frame).
+9. **A7 lands with Part 2:** p10 b0 says "twelve devices" like page 11 and quiz Q28; Lab 21 step 6 still says "about 10
+   devices" until Part 1's alignment item A7 is applied (beginner MUST 5). Ship Part 3 only after A7 is in.
 8. **Every on-screen address** must be copied from "Addresses and numbers"; re-run the python check on the lesson
    file's strings at build time (a scratchpad script that extracts every dotted quad and prefix from the lesson and
    compares it with the table).
@@ -1397,10 +1584,10 @@ np-1-7g.js (p8–p10, quickref, final).
 | Facts match the chapter and labs | ✓ every number computed; page numbers checked; Lab 21/page mismatch (10 vs 12 devices) noted, not contradicted |
 | Said → shown: every number/term drawn, on its word; payoffs shown | ✓ checked beat by beat while writing; the payoffs (thirty seconds, three numbers) are drawn |
 | One main thing moving; set from frame 1 | ✓ WorkoutFrame from frame 1; one event per cue |
-| No stretch ≥ 6 s with nothing changing | ✓ longest run 12 words (≈ 4.8 s at 150 wpm) |
+| No stretch ≥ 6 s with nothing changing | ✓ longest run 12 words (≈ 4.8 s at 150 wpm), re-counted for v2 |
 | Red only for faults; amber = trap/changes; no layer colours | ✓ no red used |
 | Transitions dissolve; no empty frame | ✓ every scene's set is drawn from its first frame |
-| Phone: labels ≥ 19, no empty half-screens, nothing off the edge, no text on borders | ✓ planned per band; the plan's rows centred (Part 1's CC2), the homework rows taller (homework heights); 32 bits only in the open (`stack32` on phones) and p8's digit-free BitStrip (two rows of 16 on phones) |
+| Phone: labels ≥ 19, no empty half-screens, nothing off the edge, no text on borders | ✓ v2: one set of work-area lanes (Drawings) so markers clear the ThreeNums strip and nothing goes below y 640; the plan's rows centred (Part 1's CC2), the homework's rows + CC3 panel fill the frame; 32 bits only in the open (`stack32` on phones) and p8's digit-free BitStrip (two rows of 16 on phones) |
 | Marks ≤ 3, never on lists/dimmed | ✓ none |
 | Cue keys unique per scene; sfx on keys | ✓ (default-key rule); sfx: `tick` on c3/c2/c1, chime on `ch` |
 | Every predict's answer spoken | ✓ G1–G3 answered in the next beat; every twin answered in its own beats |
@@ -1430,3 +1617,112 @@ np-1-7g.js (p8–p10, quickref, final).
   runs.py: 0 problems, longest run 12). phraseChunks run on every SAY (reconciler): six phone chunks over 72 characters,
   long spoken number runs and lists kept whole (toolkit b6, p3 b2, p6 b10, p8 b3, p9 b0, p9 b3); For the build 3 already owes
   this check, so no narration was changed for it here.
+- **v2 (2026-12-18): all five plan reviews applied** (/tmp/lesson-review/plan-1-7/review-{sme,teacher,beginner,motion,
+  phone}.md, all graded GOOD). Every number that changed was re-checked with python3 `ipaddress` (scratchpad
+  l17c/check.py: all pass); every changed SAY went through the real `phraseChunks` (scratchpad l17c2/chunks.mjs, a
+  verbatim copy of LessonAnims.js lines 96–155, phone 8 / 72, desktop 9 / 90: **0 phone phrases over 72 characters, 0
+  split addresses or powers**); l17c/cues.py + runs.py: 0 duplicate keys, every cue found, longest run ≤ 12 words in
+  every scene. **4,551 words, 19 scenes, 135 beats, ≈ 30.3 min at 150 wpm, ≈ 26–28 min recorded.** Shared-component
+  needs filed as R1–R10 in scratchpad l17/shared-requests-p3.md (for Part 1's editor).
+  **MUST-FIX, by reviewer:**
+  - SME **M4** (= beginner **MUST 1**; brief decision "imaging room"): p10 b1 now counts the router: "Twelve devices,
+    plus the router, is thirteen. So h is four: fourteen usable, a slash twenty-eight. Block size: sixteen."; «thirteen»
+    types "12 + router = 13" on the card, the h caption reads "2⁴ − 2 = 14 ≥ 13"; Addresses table and quiz map (Q28, Q3)
+    updated.
+  - Teacher **M4**: toolkit b6 no longer recites 2¹⁴–2¹⁶: "…Today you'll need one more: two to the thirteenth, eight
+    thousand one ninety-two. Page eleven lists a few beyond that." SHOW: 2¹–2¹² fill, 2¹³ types on «thirteenth»,
+    2¹⁴–2¹⁶ fade in at 60% with a "page 11" tag on «beyond»; b7's strip reads "2¹ … 2¹³".
+  - Beginner **MUST 5** (A7, Lab 21's "about 10 devices"): it is Part 1's alignment item; added For the build 9 and a
+    note in Chapter text alignment that Part 3 ships only after A7 lands.
+  - Motion **M1** = phone **M1** (ThreeNums letter over value): desktop values start at x+112 in all three chips (≤ 12
+    characters); phone chips stacked (letter at y+21 19/800, value at y+46 21 mono, ≤ 11 characters), so the phone keeps
+    the desktop text ("not needed", "← drop bits"); formulas are chip captions (desktop y 250) or phone work-area rows,
+    never values (toolkit Set, b0–b4; p2 b7; p6 b1, b9).
+  - Motion **M2** = phone **M2** (markers in the ThreeNums strip; two meanings of `at.y`): one meaning, `y` = `at.y` =
+    the strip's bottom (shared request R1); a new "Work-area lanes" table in Drawings (desktop NumberLine 340, end tags
+    400, AnswerRows 430 / 470 / 506; phone NumberLine 350, end tags 404, AnswerRows 430 / 468 / 506 / 544 / 582); every
+    pattern scene's Set restated on the lanes (toolkit, p2–p10, final); the octet label moves to the end-tag lane
+    (shared request R2).
+  - Motion **M6** (BitCells labels off the frame): shared request R3; p2 b8's rows at desktop x 220 (labels end at 204)
+    and phone `row8` rows at y 300 / 356 with labels beside them; p4 b4's model row under the 250 row with "a mask"
+    over it.
+  - Motion **M7** (tags under / over the card): one "split chip" lane (desktop (80, 272), phone (40, 286)) for p2 b1,
+    b9, b13, p3 b1, b9, p4 b1, b7; p3 b5's "provider ↔ customers" chip in that lane; p3 b10's "host bits" tag in the
+    end-tag lane; p4's MaskLadder moves down one lane (boxes 330–378).
+  - Motion **M10** (recap chips overflow): map chips "network, broadcast" and "summarize blocks" (≤ 19 characters;
+    shared request R10).
+  - Motion **M29** (p7 ghost segments off the frame): SplitBar `extra` shortens the strip on desktop too (x 80–600,
+    ghosts to 860; shared request R4); p7's Set.
+  - Motion **M30** (p9 b4 route labels overlap): numbered brackets 1 / 2 / 3 over the boxes, the three routes listed as
+    lines in the shortcut table's slot (desktop y 400 / 426 / 452; phone 470 / 496 / 522).
+  - Motion **M31** = phone **M12** (DeckGrid past the floor): phone cards 230 × 64, gap 8, y 262–614.
+  - Motion **M32** (toolkit phone formula rows collide): they fade on b6 «handy».
+  - Motion **M33** (quickref doc row crosses the meaning column): row 9 reads "192.0.2 · 198.51.100 · 203.0.113 /24"
+    (desktop), two lines on the phone.
+  - Phone **M11** (tags on the compact map cards): map tag `pAt: [270, 300]` and next's chapterPill `pAt: [270, 300]`,
+    inside Part 3's open card.
+  - Phone **M12** (bottom rule): quickref phone rows from y 96 at 56 (documentation two lines, ends 620); PairList
+    phone subs one line ≤ 40 characters; DeckGrid (above); p9's phone shortcut table y 556–632; p10's countdown ring
+    (270, 512) with its label at 602; toolkit b5's SplitBar phone strip 576–620 with labels inside.
+  - Phone **M16** (subtitles; brief decision: the phone reviewer's tested rewrites): toolkit b6 (merged with teacher M4,
+    keeping the tested "goes as far as two to the twelfth: four thousand ninety-six"), p3 b2 ("…forty-eight. Then
+    sixty-four…"), p6 b10 ("That's one seventy-two … dot zero, on a slash nineteen."; new cue «nineteen» adds "/19"),
+    p8 b3 ("Take the network … It's subnetted with …"), p9 b0 ("…each a slash twenty-four. HQ reached …"), p9 b3 (the
+    prefix before the address; «twenty-one» and «ninety-two#2→ans» re-ordered in the SHOW). The split powers: toolkit
+    b6 (above) and p7 b1 ("Find the smallest b, so that two to the b is at least six."). My own run also found p10 b0
+    splitting "dot / two twenty-eight": reworded ("…one seventy-two dot sixteen dot forty still has free space: dot two
+    twenty-eight to dot two fifty-five."; «free» now draws the free outline before the hatch). For the build 3 now
+    records the 0-problem run.
+  (SME M1–M3, M5, teacher M1–M3, beginner MUST 2–4, motion M3–M5, M8, M9, M11–M28, M34 and phone M3–M10, M13–M15 are
+  Parts 1–2's. Motion M3 (netTag / bcTag lanes) names Part 3 p2–p5 and final, but this part draws its answers in
+  AnswerRows and never uses netTag / bcTag, so nothing changes here.)
+  **SHOULD-FIX applied:**
+  - SME **S13**: quickref b6 "…write two lists on the note board, or the online whiteboard: the powers of two, and the
+    nine mask values. Then work every subnet question from them." (also keeps "powers of two" in one subtitle).
+  - SME **S14**: quiz map renumbered from the file (Q17→Q18, Q20→Q21, Q21–Q26→Q23–Q28; "other items" list; Goals; the
+    Addresses table's "= quiz" notes).
+  - Teacher **S13**: countdown lines vary (p1–p3 full; p4 "Same steps as the worked one. Pause now if you like."; p5
+    "Pencil ready? Pause now."; p6 "Now you do the lifting."; p7–p10 "Pause now."), ring cue on each beat's first word
+    (key `cd<beat>`), p4's last «one» is «one#2».
+  - Teacher **S14**: "about forty-five minutes" spoken in plan b1 and homework b0 and drawn as the pages row's first
+    desc part (in both scenes); the basis is in Class plan rows.
+  - Beginner **S13**: quickref b2 "And the three documentation ranges, like the two oh three block our labs use, are set
+    aside for examples." with «labs» lighting 203.0.113 and «examples».
+  - Motion **S6** = phone homework CHECK: homework-mode `heights` dropped (teach.js draws ≤ 2 description lines); the
+    homework uses CC3's practice panel under its three rows ("With a pencil": four items + "The exam has no calculator"
+    note, typed on new cue words in homework b0–b1) and the pages desc fits two phone lines; the Part-3-only component
+    change is gone (shared request R9).
+  - Motion **S9** (merges): SlotBox → shared AddrGrid (R5), LookAlikes → shared PairList `cards` (R6), StepList shared
+    with Part 2's method card (R7), AnswerRows built on RowTable.
+  - Motion **S10** (BlockLine split): this part names NumberLine / SplitBar / PlanBar throughout (R8).
+  - Motion **S31**: "YOUR TURN" pill without ✎ (✎ is defined by toolkit b8's "✎ try it" tag); p5's "halfway" pill
+    end-anchored at (652, 48).
+  - Motion **S32**: done in the scene, not the component: "network starts" fades before "next block" appears (p2 b6), so
+    one end-tag lane is enough (no request filed).
+  - Motion **S33** = phone M12: phone look-alike cards four at a time (cards 1–4 in b4, 5–7 in b5), 96 tall.
+  - Motion **S34** = phone p7 SHOULD: the phone need column carries "≥ 40 → /26", have "62"; need column at x 150.
+  - Motion **S35**: toolkit b5's SplitBar desktop `at.y` 498 (ends inside the work area).
+  - Motion **S38**: the one-marker twins' markers hop tick to tick (p2 b13, p3 b9, p4 b7). Not p5's twin: it drops two
+    markers at once, and hopping both would read as counting to the wrong one.
+  - Motion per-scene CHECKs: open's Set overrides DeckStack's default; plan b0 writes "pages 1–10 + 12" (one form); p1's
+    "31 needed" chip and router positions; p6's ✕ chip and caption positions; p7's PowLadder header (y 254) and answer
+    pill; p8's desktop tags (480, 420 / 452); p10's countdown label.
+  - Phone SHOULDs: p9 b7 phone window 8–19 in ONE row (the group visibly crosses 16); p5 b4 end tags anchored at 24 /
+    516; quickref b0 phone chip "Page 13 · know these cold"; final b4 phone chips ≤ 18 characters and the stopwatch
+    replaced by the "h · b · block" pill (b3) so the lane never holds both; p1's "31 needed" phone position.
+  - Teacher NICE (cheap, applied): open b0 "almost nothing new today"; p10 b2 asked as recall ("You know the rule.", cue
+    «rule»); quickref b5's look-alike wording varied ("A longer prefix splits a block: that's subnetting…").
+  - Brief decision on binary: Conventions cite Part 1's decision 11 exception (memorised ≤ 4-bit labels with commas); no
+    Part 3 beat reads such a pattern, so every binary here keeps runs and place values.
+  - Option lists (pagesDesc, subCues, panel, map tags/chips, title pill) now name cue KEYS (`minutes1`, `eighty1`…), per
+    the cue-key convention.
+  **SHOULD-FIX not applied, and why:**
+  - Phone M2's per-scene phone answer rows (p3 y 440 / 478, p5 450 / 488): this plan uses ONE lane set (430 / 468) in
+    every scene; p3's range chips and p5's pieces strip only appear after the answer rows fade, so the shift isn't
+    needed, and one lane set is what three builders can't misread.
+  - Motion M2's phone `at.y` 370: the brief chose the phone reviewer's 350 (markers 270–300, answer rows from 430).
+  - Motion M1's phone `off` state "—": the brief chose the phone reviewer's stacked chip, which fits "not needed".
+  - Motion S36 / S37 (MaskLadder and PowRow spec text): Part 1's shared specs; nothing in this plan depends on them.
+  - Teacher NICE "look-alikes said three times": only quickref b5 was reworded; b4's lines are page 13's own look-alikes
+    and stay as the page says them.
+  Status → DRAFT v2 (all five plan reviews applied); APPROVED waits on Part 1's merge of R1–R10 and a name check.
