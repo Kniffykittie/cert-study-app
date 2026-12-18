@@ -1228,7 +1228,8 @@ export function MaskLadder({ P, layout = 'col', rows = 9, rowO = [], hi = [], bi
     if (outside && dflt(outside.p) > 0.001) {
       const v = Number(outside.text)
       let bx, by
-      if (P) { bx = 36 + 4 * 96; by = Y + 78 } else { const j = Math.max(0, MASK_NINE.findIndex(m => m > v)); const a = boxes[Math.max(0, j - 1)], b = boxes[Math.min(8, j)]; bx = (a.x + b.x) / 2; by = Y + 74 }
+      // phone: its own row under the two rows of nine, centred, so it never reads as a tenth mask value (round 1)
+      if (P) { bx = 270 - 42; by = Y + 160 } else { const j = Math.max(0, MASK_NINE.findIndex(m => m > v)); const a = boxes[Math.max(0, j - 1)], b = boxes[Math.min(8, j)]; bx = (a.x + b.x) / 2; by = Y + 74 }
       const w = P ? 84 : 80, h = P ? 44 : 48
       els.push(<g key="out" opacity={dflt(outside.p)}><rect x={bx} y={by} width={w} height={h} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" strokeDasharray="5 4" /><Txt x={bx + w / 2} y={by + h / 2 + 8} s={21} w={800} mono>{outside.text}</Txt><Mark kind="no" x={bx + w - 4} y={by + 2} s={0.7} /></g>)
     }

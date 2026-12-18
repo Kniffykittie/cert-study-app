@@ -135,7 +135,8 @@ function PartMap({ A, P, scene }) {
   const peekOf = i => peeks.filter(([, pi]) => pi === i).reduce((m, [k]) => Math.max(m, A.p(k, 0.4) * settle(k)), 0)
   const peekItems = (i, j, cnt) => peeks.filter(([, pi]) => pi === i).reduce((m, [k]) => Math.max(m, A.p(k, 0.4, (j * 3) / Math.max(1, cnt))), 0)
   const peeked = i => Object.values(v.peekCues || {}).includes(i)
-  const done = i => !!v.doneParts && i < cur
+  // a closing map (doneCues + moveCue): once "You are here" has moved on, the part just finished counts as done too
+  const done = i => !!v.doneParts && (i < cur || (i === cur && !!v.doneCues && mv > 0.5))
   const donePop = v.donePop || v.doneCue
   const popK = donePop ? A.p(donePop, 0.4, 0, backOut) : 1
   const rc = v.recap || (v.recapChips ? { part: 0, chips: v.recapChips } : null)

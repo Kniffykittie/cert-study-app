@@ -243,7 +243,8 @@ function WorkoutCard({ A, P, scene, ctx }) {
   const twinOn = twin ? A.on(twin.cue) : false
   const twinK = twin ? A.p(twin.cue, 0.5) : 0
   const short = v.short || `Pattern ${n}`
-  const chip = P ? `${v.pChip || short}${twinOn ? ' · your turn' : ''}` : v.chip || v.title || short
+  // phone: the card's name ("2 · 3rd octet"), and "2 · your turn" while the twin is on screen
+  const chip = P ? (twinOn ? `${n} · your turn` : v.pChip || short) : v.chip || v.title || short
   // ProblemCard
   const card = { lines: v.card?.lines || [], pLines: v.card?.pLines, mode: 'worked' }
   const cardProps = twin && twinOn ? { lines: twin.lines || [], pLines: twin.pLines, mode: 'twin', flip: twinK < 1 ? twinK : undefined, prev: card } : card

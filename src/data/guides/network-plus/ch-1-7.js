@@ -438,7 +438,7 @@ const ch_1_7 = {
         ] },
         { type: 'example', title: 'Pattern 5: is this address usable?', blocks: [
           { type: 'p', text: `A host is given 10.5.11.255/22. Usable or not? /22 = 255.255.252.0, block 4 in the third octet (8–11). The network is 10.5.8.0 and the broadcast is **10.5.11.255**, so this address is the broadcast: not usable.` },
-          { type: 'p', text: `But 10.5.10.255/22 **is** usable. It ends in 255, which looks like a broadcast, but the broadcast of this /22 is 10.5.11.255. In a subnet bigger than /24, addresses ending in .255 and .0 can be ordinary host addresses. Always work out the real network and broadcast; never judge by the last number alone.` },
+          { type: 'p', text: `But 10.5.10.255/22 **is** usable. It ends in 255, which looks like a broadcast, but the broadcast of this /22 is 10.5.11.255. In a subnet bigger than /24 (a shorter prefix, such as /23 or /22), addresses ending in .255 and .0 can be ordinary host addresses. Always work out the real network and broadcast; never judge by the last number alone.` },
         ] },
         { type: 'example', title: 'Pattern 6: how many subnets, when you don\'t start from a /24', blocks: [
           { type: 'steps', items: [
@@ -447,7 +447,7 @@ const ch_1_7 = {
             `**172.16.0.0/16 for subnets of at least 500 hosts.** 500 hosts needs a /23 (pattern 1). b = 23 − 16 = 7, so 2^7 = **128 subnets**: 172.16.0.0/23, 172.16.2.0/23, 172.16.4.0/23… The first one's usable range is 172.16.0.1 to 172.16.1.254.`,
             `**How many /26s fit in a /22?** 2^(26 − 22) = 2^4 = 16.`,
           ] },
-          { type: 'p', text: `Older material sometimes subtracts 2 from the subnet count too (2^b − 2), because early routers couldn't use the first and last subnets ("subnet zero"). Modern equipment uses them all, and so does the exam: subnets = 2^b.` },
+          { type: 'p', text: `Older material sometimes subtracts 2 from the subnet count too (2^b − 2), because old rules (and some early routers) avoided the first and last subnets ("subnet zero"). Modern equipment uses them all, and so does the exam: subnets = 2^b.` },
         ] },
         { type: 'example', title: 'Pattern 7: subnets and hosts at the same time', blocks: [
           { type: 'p', text: `You have 192.168.1.0/24 and need **6 subnets of at least 25 hosts** each, all the same size.` },

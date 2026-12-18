@@ -42,7 +42,7 @@ export function Lt({ x, y, s = 20, w = 700, anchor = 'middle', fill = 'var(--tex
   if (o <= 0.001 || children == null || children === '') return null
   return (
     <text x={x} y={y} fontSize={s} fontWeight={w} fill={fill} textAnchor={anchor} opacity={o} fontFamily={mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : undefined}
-      stroke={halo ? 'var(--background)' : undefined} strokeWidth={halo ? 5 : undefined} strokeLinejoin="round" paintOrder="stroke">{children}</text>
+      stroke={halo ? 'var(--background)' : undefined} strokeWidth={halo ? 5 : undefined} strokeLinejoin="round" paintOrder="stroke">{KIT.supSpans(children, s, false)}</text>
   )
 }
 

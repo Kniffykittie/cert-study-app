@@ -449,7 +449,7 @@ b0 SAY: "Here's the map. Parts one and two are behind you. In part one you learn
   «carved» Part 2's card brightens; «subnets» chip "carve into subnets"; «summaries» "summarize blocks"; «special»
   "special ranges".
 
-b1 SAY: "Today the map has just two items: ten exam patterns, and the three numbers underneath all of them. It's a workout, so we'll go slowly, and you'll do some of the lifting."
+b1 SAY: "Today the map has just two items: ten exam patterns, and the three numbers underneath all of them. It's a workout, so we'll go slowly at first, and you'll do some of the lifting."
 - SHOW: «Today→preview» Part 3's two items at 35%; «patterns→i1» "Ten exam patterns" to full; «numbers→i2» "h, b and
   the block"; «slowly» the minutes chip "about N min" fades in (`minutesCue: 'slowly1'`); «lifting» the tag "✎ a twin for
   you after every card".
@@ -467,7 +467,7 @@ class-plan intro). The one pages row comes from the path step `{ kind: 'pages', 
 pages 11 + 13"); its desc "about 45 min · ten patterns p11 · quick reference p13" (53 characters ≈ 534 units) is one
 line on desktop and wraps to two 19-unit lines on the phone (a 64-unit phone row draws two description lines).
 
-b0 SAY: "You've done the first two classes, their pages, and Labs twenty, twenty-one and twenty-two. This video is today's class."
+b0 SAY: "You've done the first two classes, their pages, and Labs twenty, twenty-one and twenty-two. If you skipped a lab, do it before the quiz. This video is today's class."
 - SHOW: «two→prev1» the summary row appears and its first part "✓ Parts 1–2" ticks; «pages→prev2» "pages 1–10 + 12"
   ticks (one written form, the label's: motion's plan note); «Labs→prev3» "Labs 20–22" ticks; «video→today» today's row highlighted ("Class: video part 3 · Subnetting
   workout").
@@ -499,7 +499,7 @@ b0 SAY: "Before the first card, let's lay out the tools. You already own all thr
   (fades after 1 s); «names» the letters type: "h", "b", "block"; «host» the h chip lights, value "host bits";
   «thirty-two» its caption "= 32 − prefix" types (phone: formula row 1 "h = 32 − prefix").
 
-b1 SAY: "Take the clinic's network, one ninety-two dot one sixty-eight dot ten dot zero, slash twenty-four, split into slash twenty-sixes. Thirty-two minus twenty-six is six. So h is six, and h gives you the hosts: two to the sixth, minus two. Sixty-two usable hosts in each subnet."
+b1 SAY: "Take the clinic's network, one ninety-two dot one sixty-eight dot ten dot zero, slash twenty-four, and suppose we split it into slash twenty-sixes. Thirty-two minus twenty-six is six. So h is six, and h gives you the hosts: two to the sixth, minus two. Sixty-two usable hosts in each subnet."
 - SHOW: «clinic's» the ProblemCard types "192.168.10.0"; «twenty-four» it adds "/24"; «split» it adds " → split into /26s" and "/26" pulses;
   «six» a work-area line "32 − 26 = 6"
   (desktop (80, 290) 22 mono; phone (40, 410)); «h#2→h6» the h chip's value "= 6" (its caption stays);
@@ -525,7 +525,7 @@ b4 SAY: "The third is the block size: two fifty-six minus the mask octet that is
   phone y 400–450); «fifty-five#2→m1» box 1 "255"; «fifty-five#3→m2» box 2 "255"; «fifty-five#4→m3» box 3 "255";
   «ninety-two» box 4 "192", outlined (the interesting octet); «sixty-four» the block chip "= 64".
 
-b5 SAY: "And the block tells you where every subnet starts. Count in sixty-fours: zero, sixty-four, one twenty-eight, one ninety-two. Those are the clinic's four subnets."
+b5 SAY: "And the block tells you where every subnet starts. Count in sixty-fours: zero, sixty-four, one twenty-eight, one ninety-two. Those would be its four subnets."
 - SHOW: «starts» a NumberLine, window 0–256, draws under the boxes (Set: desktop y 400, phone 520; "4th octet" label on
   the phone only); «sixty-fours» its ticks at 64s draw left to right; «zero» "0"; «sixty-four» "64"; «twenty-eight» "128";
   «ninety-two» "192"; «four» the SplitBar returns under the line (Set: desktop y 498, phone 620) with segment labels
@@ -542,7 +542,7 @@ b6 SAY: "Keep three things handy with them. First, the powers of two. Page two's
   teacher M4: only 2¹³ is used later, p6 b9, so only 2¹³ is spoken; phone S: "two to the twelfth" stays in one
   subtitle.)
 
-b7 SAY: "Second, the nine mask values: zero, one twenty-eight, one ninety-two, two twenty-four, two forty, two forty-eight, two fifty-two, two fifty-four and two fifty-five. Third, the boundary rule: every subnet starts on a multiple of its own block size. That's the whole kit."
+b7 SAY: "Second, the nine mask values: zero, one twenty-eight, one ninety-two, two twenty-four, two forty, two forty-eight, two fifty-two, two fifty-four and two fifty-five. The small number over each one is how many ones it has. Third, the boundary rule: every subnet starts on a multiple of its own block size. That's the whole kit."
 - SHOW: «nine» PowRow slides up and fades to a one-line strip "2¹ … 2¹³" at the top of the work area (desktop y 262;
   phone y 280), and the MaskLadder row's nine empty boxes draw (desktop y 330; phone two rows y 330 / 400); the values type on
   «zero», «twenty-eight», «ninety-two», «twenty-four», «forty», «forty-eight», «fifty-two», «fifty-four», «fifty-five»
@@ -616,7 +616,7 @@ b8 SAY: "Two to the eleventh, minus two, is two thousand forty-six: too few. Two
   neutral ✕ on it; «twelfth» row "12 · 4,096 − 2 = 4,094"; «enough» ✓; «twelve» the h chip "= 12"; «twenty» the answer
   chip "/20"; «mask» "255.255.240.0" under it.
 
-b9 SAY: "If you climbed the powers of two until you passed three thousand, that's the whole method for card one."
+b9 SAY: "Climb the powers of two until you've passed the number you need: that's the whole method for card one."
 - SHOW: «climbed» the two rows pulse bottom to top; «passed» a dashed "3,000" line slides between rows 11 and 12;
   «one» DeckDot 1 gets its ✓ (phone "1 / 10 ✓").
 - Motion: one row, box or chip per cue; the twin's countdown ring is continuous. Longest quiet stretch: 12 words (≈ 4.8 s at 150 wpm, 4.1 s at 175).
@@ -704,13 +704,13 @@ b11 SAY: "Your turn. Ten dot sixty dot ninety-three dot fourteen, slash twenty-t
 b12 SAY: "Pause the video now if you want to work it out. Three, two, one."
 - SHOW: «Pause→cd12» the Countdown ring appears and drains; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
-b13 SAY: "Twenty-two is eight, eight and six, and six ones make two fifty-two. Two fifty-six minus two fifty-two: the block is four, in the third octet. Ninety-three sits between ninety-two and ninety-six."
+b13 SAY: "Twenty-two is eight, eight and six, and six ones make two fifty-two. Two fifty-six minus two fifty-two: the block is four, in the third octet. The quick way to find the block: four goes into ninety-three twenty-three times, and twenty-three fours is ninety-two. So ninety-three sits between ninety-two and ninety-six."
 - SHOW: «Twenty-two» the split chip types "22 = 8 + 8 + 6"; «fifty-two» card line 2 "mask 255.255.252.0"; «four» the
   block chip "= 4" (h and b "not needed"); «third» the split chip fades and a NumberLine window 84–100 (ticks 84 · 88 ·
   92 · 96 · 100) draws; «Ninety-three» the marker "93" HOPS in from 84 tick by tick (84 → 88 → 92, `hop`, 0.9 s: the
   counting the narration praises, motion S38); «ninety-two» it lands and the band 92–95 fills.
 
-b14 SAY: "Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less than ninety-six, so ten dot sixty dot ninety-five dot two fifty-five. If you found ninety-two by counting in fours, you've got this card."
+b14 SAY: "Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less than ninety-six, so ten dot sixty dot ninety-five dot two fifty-five. If you found ninety-two by dividing or by counting in fours, you've got this card."
 - SHOW: «Network» the row types "10.60.92.0"; «Broadcast» the row lights; «less» the 96 tick gets "next block";
   «ninety-five» "10.60.95" types; «fifty-five» ".255"; «counting» the ticks 84, 88, 92 pulse in
   turn; «card» DeckDot 2 gets its ✓.
@@ -752,7 +752,7 @@ b4 SAY: "This explains a range you met in part two. The private block one sevent
   "16 + 16 − 1" under 31 (desktop x 597, phone x 336); «thirty-one» it ends "= 31"; «runs» a range chip "172.16.0.0 –
   172.31.255.255" (Set position).
 
-b5 SAY: "Carrier-grade NAT's range, the space providers use between their customers and their own NAT, is one hundred dot sixty-four, slash ten. It works the same way: block sixty-four in the second octet. So it runs up to one hundred dot one twenty-seven."
+b5 SAY: "Carrier-grade NAT's range, the space internet providers use for customers behind their own NAT, is one hundred dot sixty-four, slash ten. Ten is eight plus two, so the mask's second octet is one ninety-two, and two fifty-six minus one ninety-two is sixty-four. So it runs up to one hundred dot one twenty-seven."
 - SHOW: «Carrier-grade» card line 2 becomes "carrier-grade NAT"; «providers» a small chip "provider ↔ customers" in the split-chip
   lane (the card has no room under it, motion M7); «own» it adds "· their NAT"; «sixty-four» line 2 adds ": 100.64.0.0"; «ten» it adds "/10"; «sixty-four#2→b64» the block chip
   "= 64" and the window becomes 0–192 (ticks 0 · 64 · 128 · 192); «second» the band 64–127; «twenty-seven» the range
@@ -843,7 +843,7 @@ b7 SAY: "One ninety-two is two ones, so eight, eight, two, zero: slash eighteen.
   «twenty-eight» 128; «ninety-two#2→t192» 192; «fifty» the marker "150" hops in tick by tick (0 → 64 → 128, `hop`, motion S38); «starts» the band 128–191; «Network» the row
   types "172.16.128.0".
 
-b8 SAY: "And two thirty-six? It's not one of the nine. In binary it's three ones, a zero, two ones, then two zeros: a zero inside the ones. Not a mask. If you checked it against the list of nine, that's the fastest way to spot it."
+b8 SAY: "And two thirty-six? It's not one of the nine. In binary it's three ones, a zero, two ones, then two zeros: a zero inside the ones. Not a mask. Checking it against the list of nine is the fastest way to spot it."
 - SHOW: «thirty-six» the card's bonus glows; «nine» the NumberLine and the answer row fade and MaskLadder returns with
   236 as its outside box; «binary» a BitCells `big8` row draws empty under it (Set: desktop y 440, phone 480); «three» 1 1 1 type; «zero» 0; «two#2→ones2» 1 1; «zeros» 0 0; «inside» the 0 in place 4 (the 16s place) gets an amber outline; «mask» a
   neutral ✕ on 236; «fastest» DeckDot 4 gets its ✓.
@@ -882,7 +882,7 @@ b3 SAY: "Now change one digit: ten dot five dot ten dot two fifty-five. It still
   ".255" gets an amber outline; «broadcast» the Broadcast row pulses; «eleven» its "11" gets an outline; «ordinary» the marker moves to 10 inside the band; «usable» a ✓ tag "usable
   host" on the card.
 
-b4 SAY: "That's the trap. In any subnet bigger than a slash twenty-four, an address ending in dot zero or dot two fifty-five can be a normal host. Only the very first and the very last address of the whole block are reserved."
+b4 SAY: "That's the trap. In any subnet bigger than a slash twenty-four, meaning a shorter prefix like this slash twenty-two, an address ending in dot zero or dot two fifty-five can be a normal host. Only the very first and the very last address of the whole block are reserved."
 - SHOW: «trap» an amber "trap" pill (desktop by the card's mode tag (842, 138); phone the top chip's second half); the
   answer rows and the octet label fade; «bigger» the window eases from 4–16 to 8–12 (0.6 s; v3 motion S13: at 4–16 the ".255"
   joint labels would sit 67 units apart) and the NumberLine becomes the pieces strip: the block drawn as four pieces
@@ -906,7 +906,7 @@ b7 SAY: "Slash nineteen is two twenty-four in the third octet: block thirty-two.
   the one-marker twins p2–p4); «ninety-five» the band 64–95; «first» the 64
   marker's tag "network"; «usable» a neutral ✕ on "10.9.64.0" in the card.
 
-b8 SAY: "And ten dot nine dot ninety-five dot zero only looks like a network address. The broadcast is ninety-five dot two fifty-five, so ninety-five dot zero is a normal host. If you found the block first, well done. Five cards down, five to go: we're halfway."
+b8 SAY: "And ten dot nine dot ninety-five dot zero only looks like a network address. The broadcast is ninety-five dot two fifty-five, so ninety-five dot zero is a normal host. If you found the block first, well done. Five cards down, five to go: we're halfway. If one felt fast, that's normal: replay it before you go on."
 - SHOW: «looks» the card's "10.9.95.0" gets an amber outline; «broadcast» a Broadcast row "10.9.95.255"; «normal» a ✓
   tag "host" on "10.9.95.0"; «found» the band pulses; «cards» DeckDots 1–5 pulse in turn; «halfway» DeckDot 5 gets its ✓ and a "halfway" pill appears
   end-anchored at (652, 48), left of the dots (motion S31: between dots 8 units apart it covered them; phone "5 / 10 ·
@@ -953,7 +953,7 @@ b5 SAY: "One more count you'll see: how many slash twenty-sixes fit in a slash t
 - SHOW: «count» card line 2 clears; «twenty-sixes» it types "/26s in"; «twenty-two» "a /22?"; «list» the SplitBar fades; «four» the b chip "= 4"; «sixteen» the tag
   "2⁴ = 16".
 
-b6 PIN exam SAY: "On the exam, subnets are two to the b, with no minus two. Some older books subtract two, because early routers couldn't use the first and last subnets. Modern equipment uses them all, and so does the exam."
+b6 PIN exam SAY: "On the exam, subnets are two to the b, with no minus two. Some older books subtract two, because old rules and early routers avoided the first and last subnets. Modern equipment uses them all, and so does the exam."
 - PIN (exam, narrated; the card shows the narration without "On the exam,"; `pin.at: 'bottom'` over the work area).
 
 b7 SAY: "Your turn. One seventy-two dot twenty dot zero dot zero, slash sixteen, split into slash nineteens. How many subnets, how many hosts in each, and where does the fifth subnet start?"
@@ -967,7 +967,7 @@ b9 SAY: "b is nineteen minus sixteen: three, so eight subnets. h is thirty-two m
 - SHOW: «b» the b chip lights; «three» "= 3"; «eight» the SplitBar "172.20.0.0/16" draws and splits into 8, the tag
   "8 subnets"; «thirteen» the h chip "= 13"; «thirteenth» the h chip's caption "2¹³ = 8,192" (the one power the toolkit added); «ninety» the tag "8,190 hosts each".
 
-b10 SAY: "The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. That's one seventy-two dot twenty dot one twenty-eight dot zero, on a slash nineteen. If you counted dot zero as the first subnet, that's the habit the exam expects."
+b10 SAY: "The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. That's one seventy-two dot twenty dot one twenty-eight dot zero, on a slash nineteen. Dot zero is counted as the first subnet: that's the habit the exam expects."
 - SHOW: «block» the block chip "= 32"; «zero» segment 1 ".0"; «thirty-two#2→s32» segment 2 ".32"; «sixty-four»
   segment 3 ".64"; «ninety-six» segment 4 ".96"; «fifth» segment 5 ".128" glows; «seventy-two» the answer row "5th:
   172.20.128.0"; «nineteen» it adds "/19"; «counted» segment 1 pulses with a "1st" tag; «habit» DeckDot 6 gets its ✓.
@@ -1012,7 +1012,7 @@ b4 SAY: "It won't. Forty hosts need six host bits, a slash twenty-six. But a sla
   with a neutral ✕, the Subnets row "have 4 ✕"; «Good» the ghost segments fade; «subnet» the Subnets row pulses; «host#2→hostc» the Hosts row pulses; «pull» a ↔ arrow between the rows and the text "more of one,
   less of the other" (Set position); «test» both rows glow.
 
-b5 SAY: "The fix is a bigger block, like a slash twenty-three, or VLSM, if they don't all need forty."
+b5 SAY: "The fix: start from a bigger block. A slash twenty-three holds eight slash twenty-sixes, so six fit. Or use VLSM, different sizes from one block, if they don't all need forty."
 - SHOW: «bigger» a chip "fix: a bigger block (/23)"; «VLSM» a second chip "or VLSM" (Set positions; phone one line).
 
 b6 SAY: "Your turn. From one ninety-two dot one sixty-eight dot eight dot zero, slash twenty-four, you need ten equal subnets, each with at least twenty hosts. Can it be done?"
@@ -1043,11 +1043,11 @@ markers (30% `--text-primary`) with a "b = 8" tag; `outline` the boxes after the
 "2⁸ = 256 subnets" / "254 hosts each" centred (480, 420) / (480, 452), motion p8 CHECK); phone `layout: 'two'`, two
 rows of 16 (boxes 24 × 32, x 44–496, y 320 and 388), markers above each row; the tags at y 470 / 506.
 
-b0 SAY: "Card eight starts from a class. A class B network uses the mask two fifty-five, two fifty-five, two fifty-five, zero. How many subnets?"
+b0 SAY: "Card eight starts from a class. A class B network is subnetted with the mask two fifty-five, two fifty-five, two fifty-five, zero. How many subnets?"
 - SHOW: «eight» the top chip and DeckDot 8; «B» the card types "A class B network"; «mask» it adds "· mask
   255.255.255.0"; «subnets» line 2 "How many subnets?".
 
-b1 SAY: "The class only gives you where to start. Class B's default is slash sixteen. The mask in use is slash twenty-four. So b is twenty-four minus sixteen: eight. Two to the eighth: two hundred fifty-six subnets, each with two fifty-four hosts."
+b1 SAY: "The class only gives you where to start. Class A defaults to slash eight, class B to slash sixteen, and class C to slash twenty-four. This is class B, so we start at sixteen. The mask in use is slash twenty-four. So b is twenty-four minus sixteen: eight. Two to the eighth: two hundred fifty-six subnets, each with two fifty-four hosts."
 - SHOW: «start» the BitStrip draws (32 empty boxes); «sixteen» the marker "default /16" drops at cell 16 and cells
   1–16 fill; «twenty-four» the marker "in use /24" drops at cell 24; «eight» cells 17–24 shade with the tag "b = 8" and
   the b chip "= 8"; «eighth» the tag "2⁸ = 256 subnets"; «fifty-four» cells 25–32 outline "h = 8", the h chip "= 8" and
@@ -1063,7 +1063,7 @@ b3 SAY: "Your turn. Take the network ten dot zero dot zero dot zero. It's subnet
 b4 SAY: "Pause now. Three, two, one."
 - SHOW: «Pause→cd4» the Countdown ring; «Three→c3» "3"; «two→c2» "2"; «one→c1» "1".
 
-b5 SAY: "Ten is class A, so the default is slash eight. Two forty in the third octet makes the mask slash twenty. So b is twenty minus eight: twelve. Four thousand ninety-six subnets."
+b5 SAY: "Ten is below one twenty-eight, so it's class A, and the default is slash eight. Two forty in the third octet makes the mask slash twenty. So b is twenty minus eight: twelve. Four thousand ninety-six subnets."
 - SHOW: «class» a tag "first octet 10 → class A"; «eight» the marker "default /8" and cells 1–8 fill; «twenty» the
   marker "in use /20"; «twelve» cells 9–20 shade "b = 12" and the b chip "= 12"; «ninety-six» the tag "2¹² = 4,096
   subnets".
@@ -1096,12 +1096,12 @@ b0 SAY: "Card nine goes the other way: combining networks. You built this one in
   of the strip; «twenty-two#2→sum» a bracket over 0–3 "10.1.0.0/22 ✓". (v2 SAY: "HQ reached…" is its own sentence, so the
   subtitle stays under 72 characters, phone M16.)
 
-b1 SAY: "Here's the shortcut. For N networks in a row, all slash twenty-fours, the summary is slash twenty-four minus the bits it takes to count N. Two networks: slash twenty-three. Four: slash twenty-two. Eight: slash twenty-one. Sixteen: slash twenty."
+b1 SAY: "Here's the shortcut. For N networks in a row, all slash twenty-fours, the summary gives back one of its bits each time N doubles. Two networks: slash twenty-three. Four: slash twenty-two. Eight: slash twenty-one. Sixteen: slash twenty. So on this card, b counts bits given back, not borrowed."
 - SHOW: «shortcut» the shortcut table's header "N in a row → summary"; «row» boxes 0–3 pulse as one run; «summary» a
   caption types "summary = /24 −"; «bits» it adds "bits to count N";
   «Two» row "2 → /23 (1 bit)"; «Four» "4 → /22 (2 bits)"; «Eight» "8 → /21 (3 bits)"; «Sixteen» "16 → /20 (4 bits)".
 
-b2 SAY: "And one condition: the first network's third octet must be a multiple of N. North's four start at zero, a multiple of four. That's why the slash twenty-two works."
+b2 SAY: "And two conditions. N must be a power of two: two, four, eight or sixteen networks, never six. And the first network's third octet must be a multiple of N. North's four start at zero, a multiple of four. That's why the slash twenty-two works."
 - SHOW: «condition» an amber tag "start on a multiple of N" (the block chip glows); «multiple» boundary lines at 0 and
   4 draw through the strip; «zero» box 0 outlined; «works» the /22 bracket pulses ✓.
 
@@ -1112,7 +1112,7 @@ b3 SAY: "Try it: one ninety-two dot one sixty-eight dot sixteen through dot twen
   typing "192.168.16.0/21 ✓". (v2 SAY: the prefix is said before the address, so the address is its own subtitle, phone
   M16.)
 
-b4 SAY: "Now ten dot one dot one through ten dot one dot four: four networks again. But they start at one, and one isn't a multiple of four. Ten dot one dot zero, slash twenty-two, would cover zero to three. It misses four, and it claims zero, which isn't there. You'd need three routes, as part two showed."
+b4 SAY: "Now ten dot one dot one through ten dot one dot four: four networks again. But they start at one, and one isn't a multiple of four. Ten dot one dot zero, slash twenty-two, would cover zero to three. It misses four, and it claims zero, which isn't there. You'd need three routes: one alone, two and three together, and four alone."
 - SHOW: «Now» the strip re-windows 0–7 and the bracket clears; «four» boxes 1–4 fill; «start» box 1 gets an amber
   outline; «isn't» boundary lines at 0 and 4 and a neutral ✕ "1 isn't a multiple of 4"; «zero» box 0 gets a dashed
   outline; «cover» a bracket
@@ -1139,7 +1139,7 @@ b8 SAY: "So split it at sixteen. Twelve to fifteen is four networks starting at 
   tag "12 = 3 × 4 ✓"; «twenty-two» its label "10.40.12.0/22 ✓"; «nineteen» a bracket over 16–19;
   «twenty-two#2→r2» "10.40.16.0/22 ✓"; «Two» the tag "2 routes".
 
-b9 SAY: "The smallest single route that covers all eight is ten dot forty dot zero dot zero, slash nineteen, and it would claim twenty-four networks that don't exist. If you split at the boundary, nice work. That's why the chapter says to number your networks on boundaries from the start."
+b9 SAY: "A single route that crosses sixteen needs a block of thirty-two, so it starts at zero: ten dot forty dot zero dot zero, slash nineteen. That's networks zero to thirty-one, so it would claim twenty-four that don't exist. If you split at the boundary, nice work. That's why the chapter says to number your networks on boundaries from the start."
 - SHOW: «single» the strip widens to 0–31 (desktop 32 boxes of 22 × 34, 2 apart; phone four rows of 8) and a dashed
   outline draws around all of it; «forty» its label types "10.40.0.0"; «nineteen» it adds "/19"; «claim» the 24 empty boxes inside it hatch amber "24 that don't exist";
   «exist» a neutral ✕ on the /19 outline; «split» the two /22 brackets glow; «nice» their ✓ pulse; «chapter» a tag types "number networks on boundaries";
@@ -1165,7 +1165,7 @@ INSIDE its dashed segment (desktop "spare /30", 100 units wide; phone "spare", 5
 lines) carries the device count: line 1 "Imaging room: 12 devices → where?", line 2 "12 + router = 13 → /28" (phone
 line 3 "2⁴ − 2 = 14 ≥ 13", the desktop caption under the h chip).
 
-b0 SAY: "Last card, and you placed this one in part two: the new building. After the VLSM plan, one seventy-two dot sixteen dot forty still has free space: dot two twenty-eight to dot two fifty-five. The imaging room needs twelve devices. Now do it at exam speed."
+b0 SAY: "Last card, and you placed this one in part two and in Lab twenty-one: the new building. After the VLSM plan, one seventy-two dot sixteen dot forty still has free space: dot two twenty-eight to dot two fifty-five. The imaging room needs twelve devices. Now do it at exam speed."
 - SHOW: «Last» the top chip and DeckDot 10; «placed» a small tag "recall · part 2" under the card's mode tag (phone:
   the top chip's second half for 2.5 s); «building» the plan bar "172.16.40.0/24" draws empty; «VLSM» its four
   subnets fill left to right with their labels (1 s); «free» the empty stretch after the link gets a dashed outline and
@@ -1205,7 +1205,7 @@ b7 SAY: "Five hosts: h is three, six usable, so a slash twenty-nine with a block
   is outlined to .239; «Multiples» the zoom ticks change to 8s (224 · 232 · 240 · 248 · 256); «thirty-two» the 232 tick
   gets a ✓; «isn't» a "228 ✕" tag.
 
-b8 SAY: "So it's one seventy-two dot sixteen dot forty dot two thirty-two, slash twenty-nine, usable dot two thirty-three to dot two thirty-eight. Dot two twenty-eight to two thirty-one stays spare: one slash thirty. Keep this answer. In chapter two point two's labs, the building's management network lands on exactly this block."
+b8 SAY: "So it's one seventy-two dot sixteen dot forty dot two thirty-two, slash twenty-nine, usable dot two thirty-three to dot two thirty-eight. Dot two twenty-eight to two thirty-one stays spare: one slash thirty. Keep this answer. In Lab twenty-nine, in chapter two point two, the building's management network lands on exactly this block."
 - SHOW: «thirty-two» a /29 candidate snaps in at .232–.239 ✓ and the answer row "172.16.40.232/29"; «usable» the row
   "usable .233–"; «thirty-eight» ".238"; «spare» .228–.231 turns dashed with "spare /30" inside it (phone "spare"); «Keep» the answer row glows; «management» a chip "→ chapter 2.2:
   management network" (desktop centred (480, 500); phone (270, 600)); «block» DeckDot 10 gets its ✓ and all ten dots
@@ -1233,13 +1233,13 @@ b0 SAY: "Ten cards done. Before we close, here's page thirteen, the quick refere
   a tag "know these cold" beside it (desktop; phone the chip becomes "Page 13 · know these cold", ≈ 260 units, clear of
   "10 / 10", phone S); «special» the ranges table's header draws.
 
-b1 SAY: "The three private ranges: ten slash eight, one seventy-two dot sixteen slash twelve, which runs to one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen. One sixty-nine dot two fifty-four is APIPA: DHCP failed. One twenty-seven is loopback."
+b1 SAY: "The three private ranges, called RFC nineteen eighteen: ten slash eight, one seventy-two dot sixteen slash twelve, which runs to one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen. One sixty-nine dot two fifty-four is APIPA: DHCP failed. One twenty-seven is loopback: the device talking to itself."
 - SHOW: «private» three empty row slots with "RFC1918 private" typing in their meaning column; «eight» row 1
   "10.0.0.0/8"; «twelve» row 2 "172.16.0.0/12"; «thirty-one» it adds "(172.16 – 172.31)"; «sixteen#2→r3» row 3
   "192.168.0.0/16"; «APIPA» row 4 "169.254.0.0/16 · APIPA"; «failed» it adds "(DHCP failed)"; «loopback» row 5
   "127.0.0.0/8 · loopback (127.0.0.1 = localhost)".
 
-b2 SAY: "Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental. One hundred dot sixty-four slash ten is carrier-grade NAT. And the three documentation ranges, like the two oh three block our labs use, are set aside for examples."
+b2 SAY: "Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental, except all two fifty-fives: that's the limited broadcast. One hundred dot sixty-four slash ten is carrier-grade NAT. And the three documentation ranges, like the two oh three block our labs use, are set aside for examples."
 - SHOW: «twenty-four» row 6 "224 – 239"; «multicast» "class D multicast"; «forty» row 7 "240 – 255"; «experimental»
   "class E experimental"; «sixty-four» row 8 "100.64.0.0/10 · carrier-grade NAT"; «three» row 9's ranges type (Set
   text); «documentation» its meaning "documentation"; «labs» its "203.0.113" glows (R1's internet side, the one Part 2
@@ -1252,14 +1252,14 @@ b3 SAY: "Second, the method for any subnet question, in five steps. One: write t
   «count» step 3 "Count in blocks → network"; «broadcast» step 4 "Next block − 1 → broadcast"; «usable» step 5 "Usable =
   between"; «hosts» it adds " · hosts = 2^h − 2".
 
-b4 SAY: "Third, the look-alikes that cost points. APIPA isn't RFC nineteen eighteen: one is a failure, the other is a choice. A loopback address isn't a router's loopback interface. One seventy-two dot thirty-two is public. And a class isn't a prefix."
+b4 SAY: "Third, the look-alikes that cost points. APIPA isn't one of the RFC nineteen eighteen ranges: one is a failure, the other is a choice. A one twenty-seven loopback address is the device itself, not a router's loopback interface. One seventy-two dot thirty-two is public. And a class isn't a prefix: the class only sets the default mask."
 - SHOW: «Third» the StepList slides out and the LookAlikes frame "Look-alikes" draws; «APIPA» card 1 "APIPA ≠
   RFC1918"; «failure» its sub "a failure vs a deliberate choice"; «loopback» card 2 "127.x ≠ a loopback
   interface"; «interface» its sub "itself vs a router's real interface"; «public» card 3 "172.32 and up:
   public" with the sub "private is 172.16 – 172.31 only"; «class» card 4 "class ≠ prefix" with the sub "the first octet
   vs the mask in use".
 
-b5 SAY: "A longer prefix splits a block: that's subnetting. A shorter one combines blocks: that's summarizing. CIDR allows any prefix anywhere; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device."
+b5 SAY: "A longer prefix splits a block: that's subnetting. A shorter one combines blocks: that's summarizing. CIDR allows any prefix length, not just eight, sixteen and twenty-four; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device. The one exception is a slash thirty-one link, where both addresses are used."
 - SHOW: «longer» card 5 "subnetting vs summarizing" with the sub "longer: split" (phone: cards 1–4 fade and
   cards 5–7 take their places); «subnetting» the title's "subnetting" glows; «shorter» the sub adds "· shorter:
   combine"; «summarizing» "summarizing" glows; «CIDR» card 6 "CIDR vs VLSM" with the sub "any prefix"; «VLSM» it adds
@@ -1351,7 +1351,7 @@ p11: ten patterns · p13: quick reference" (54 characters) is one desktop line a
 "Read pages 11 + 13", "Chapter quiz" ("Covers every page of the chapter", sub "80% finishes the chapter"), "Next class:
 chapter 1.8" ("Modern Network Environments").
 
-b0 SAY: "That's today's class. Your homework starts with two pages, about forty-five minutes with a pencil. Page eleven has all ten cards, with every number shown. Work each one on paper first, then read the answer, and finish with the try-it at the end."
+b0 SAY: "That's today's class. Your homework starts with two pages, about forty-five minutes with a pencil, and no Packet Tracer tonight. Page eleven has all ten cards, with every number shown. Work each one on paper first, then read the answer, and finish with the try-it, the practice problem at the end."
 - SHOW: «class» the rows show at 35%; «homework→p» the title "Your homework" pulses and the pages row lights;
   «minutes» its desc types "About 45 min" (v2, teacher S14: the time is spoken and drawn; v3: spoken as the two
   pages' time, and drawn on the pages row, so it can't be heard as covering the quiz); «pencil» the panel's

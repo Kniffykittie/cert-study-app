@@ -309,7 +309,7 @@ const LESSON_1_7 = {
         // b1
         {
           say: 'For FrontDesk, the network part is one ninety-two dot one sixty-eight dot ten, and the host part is eleven. I\'ll show you how we know where it splits in a minute. ExamRoom, at dot twelve, has the same network part, so it\'s a neighbor. WebHost is out on the internet, at one ninety-eight dot fifty-one dot one hundred dot ten. It doesn\'t share that network part.',
-          cues: { frontdesk: 'frontdesk', ten: 'ten', eleven: 'eleven', examroom: 'examroom', neighbor: 'neighbor', webhost: 'webhost', inet: 'internet', ninetyeight: 'ninetyeight', share: 'share' },
+          cues: { frontdesk: 'frontdesk', ten: 'ten', eleven: 'eleven', how: 'splits', examroom: 'examroom', neighbor: 'neighbor', webhost: 'webhost', inet: 'internet', ninetyeight: 'ninetyeight', share: 'share' },
         },
         // b2
         {
@@ -678,12 +678,13 @@ const LESSON_1_7 = {
         {
           say: 'Why does this work? Two twenty-four has three ones: the one twenty-eight, sixty-four and thirty-two bits. The last network bit in that octet is the thirty-two bit, so the network part can only change in steps of thirty-two. Every bit to its right is a host bit, so inside one block, those bits just count from zero to thirty-one. Check it with an AND: seventy-seven is sixty-four plus eight plus four plus one, and only the sixty-four survives. Dot sixty-four.',
           cues: { why: 'why', m224: 'twentyfour', last: 'last', b32: 'thirtytwo#2', steps: 'steps', hostbits: 'right', to31: 'thirtyone', and: 'and#2', a77: 'seventyseven', plus: 'plus', survives: 'survives', chk: 'sixtyfour#4' },
+          sfx: [['tick', 'steps'], ['tick', 'steps', 0.25], ['tick', 'steps', 0.5]],
         },
         // b5
         {
           say: 'So: two fifty-six minus the interesting octet gives you the block size, the value of the mask\'s last one bit. Two fifty-six, not two fifty-five: an octet has two fifty-six values, from zero to two fifty-five. Start from two fifty-five, and every block comes out one short. Some people call it the magic number. Once you have it, you just count in blocks.',
           cues: { rule: 'block', l5: 'last', not255: 'not', short: 'short', magic: 'magic', count: 'count' },
-          sfx: [['chime', 'magic']],
+          sfx: [['chime', 'magic'], ['tick', 'count'], ['tick', 'count', 0.25]],
         },
       ],
     },
@@ -817,6 +818,7 @@ const LESSON_1_7 = {
         name: 'part-map',
         ...CHAPTER_1_7_MAP,
         current: 0,
+        doneParts: true,
         wrapItems: true,
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         moveCue: 'move',

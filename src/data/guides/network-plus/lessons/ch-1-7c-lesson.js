@@ -160,7 +160,8 @@ const LESSON_1_7C = {
         wrapItems: true,
         doneParts: true,
         donePop: 'behind0',
-        previewCue: 'preview',
+        // round 1: Part 3's two items show at 35% from the first word, so its card isn't empty during the recap
+        previewCue: 'here',
         minutesCue: 'slowly1',
         itemCues: ['i1', 'i2'],
         brightenCues: { read0: 0, carved0: 1 },
@@ -169,7 +170,7 @@ const LESSON_1_7C = {
           { part: 0, chips: [['read one address', 'single0'], ['network, broadcast', 'broadcast0']] },
           { part: 1, chips: [['carve into subnets', 'subnets0'], ['summarize blocks', 'summaries0'], ['special ranges', 'special0']] },
         ],
-        tags: [{ text: '✎ a twin for you after every card', cue: 'lifting1', at: [920, 506], pAt: [270, 300], anchor: 'end', pAnchor: 'middle' }],
+        tags: [{ text: '✎ a twin per card', cue: 'lifting1', at: [900, 450], pAt: [270, 300], anchor: 'end', pAnchor: 'middle' }],
       },
       beats: [
         // b0
@@ -179,7 +180,7 @@ const LESSON_1_7C = {
         },
         // b1
         {
-          say: 'Today the map has just two items: ten exam patterns, and the three numbers underneath all of them. It\'s a workout, so we\'ll go slowly, and you\'ll do some of the lifting.',
+          say: 'Today the map has just two items: ten exam patterns, and the three numbers underneath all of them. It\'s a workout, so we\'ll go slowly at first, and you\'ll do some of the lifting.',
           cues: { preview: 'today', i1: 'patterns', i2: 'numbers', slowly1: 'slowly', lifting1: 'lifting' },
         },
       ],
@@ -195,14 +196,14 @@ const LESSON_1_7C = {
         // CC2: everything before today's video folds into one done row (no laterSummary: nothing follows this block)
         doneSummary: { label: '✓ Parts 1–2 · pages 1–10 + 12 · Labs 20–22', ticks: ['prev1', 'prev2', 'prev3'] },
         pagesDesc: [['about 45 min', 'minutes1'], ['ten patterns p11', 'patterns1'], ['quick reference p13', 'reference1']],
-        rowPulse: { eleven1: 'p', thirteen1: 'p' },
+        rowPulse: { eleven1: 'p', thirteen1: 'p', skipped: 'prev1' },
         subCues: { quiz1: 'eighty1' },
       },
       beats: [
         // b0
         {
-          say: 'You\'ve done the first two classes, their pages, and Labs twenty, twenty-one and twenty-two. This video is today\'s class.',
-          cues: { prev1: 'two', prev2: 'pages', prev3: 'labs', today: 'video' },
+          say: 'You\'ve done the first two classes, their pages, and Labs twenty, twenty-one and twenty-two. If you skipped a lab, do it before the quiz. This video is today\'s class.',
+          cues: { prev1: 'two', prev2: 'pages', prev3: 'labs', today: 'video', skipped: 'skipped' },
         },
         // b1
         {
@@ -225,7 +226,7 @@ const LESSON_1_7C = {
         },
         // b1
         {
-          say: 'Take the clinic\'s network, one ninety-two dot one sixty-eight dot ten dot zero, slash twenty-four, split into slash twenty-sixes. Thirty-two minus twenty-six is six. So h is six, and h gives you the hosts: two to the sixth, minus two. Sixty-two usable hosts in each subnet.',
+          say: 'Take the clinic\'s network, one ninety-two dot one sixty-eight dot ten dot zero, slash twenty-four, and suppose we split it into slash twenty-sixes. Thirty-two minus twenty-six is six. So h is six, and h gives you the hosts: two to the sixth, minus two. Sixty-two usable hosts in each subnet.',
           cues: { clinics1: 'clinics', twentyfour1: 'twentyfour', split1: 'split', six1: 'six', h6: 'h#2', hosts1: 'hosts', sixtytwo1: 'sixtytwo' },
         },
         // b2
@@ -245,7 +246,7 @@ const LESSON_1_7C = {
         },
         // b5
         {
-          say: 'And the block tells you where every subnet starts. Count in sixty-fours: zero, sixty-four, one twenty-eight, one ninety-two. Those are the clinic\'s four subnets.',
+          say: 'And the block tells you where every subnet starts. Count in sixty-fours: zero, sixty-four, one twenty-eight, one ninety-two. Those would be its four subnets.',
           cues: { starts5: 'starts', sixtyfours5: 'sixtyfours', zero5: 'zero', sixtyfour5: 'sixtyfour', twentyeight5: 'twentyeight', ninetytwo5: 'ninetytwo', four5: 'four' },
         },
         // b6
@@ -255,8 +256,8 @@ const LESSON_1_7C = {
         },
         // b7
         {
-          say: 'Second, the nine mask values: zero, one twenty-eight, one ninety-two, two twenty-four, two forty, two forty-eight, two fifty-two, two fifty-four and two fifty-five. Third, the boundary rule: every subnet starts on a multiple of its own block size. That\'s the whole kit.',
-          cues: { nine7: 'nine', zero7: 'zero', twentyeight7: 'twentyeight', ninetytwo7: 'ninetytwo', twentyfour7: 'twentyfour', forty7: 'forty', fortyeight7: 'fortyeight', fiftytwo7: 'fiftytwo', fiftyfour7: 'fiftyfour', fiftyfive7: 'fiftyfive', boundary7: 'boundary', multiple7: 'multiple', kit7: 'kit' },
+          say: 'Second, the nine mask values: zero, one twenty-eight, one ninety-two, two twenty-four, two forty, two forty-eight, two fifty-two, two fifty-four and two fifty-five. The small number over each one is how many ones it has. Third, the boundary rule: every subnet starts on a multiple of its own block size. That\'s the whole kit.',
+          cues: { nine7: 'nine', zero7: 'zero', twentyeight7: 'twentyeight', ninetytwo7: 'ninetytwo', twentyfour7: 'twentyfour', forty7: 'forty', fortyeight7: 'fortyeight', fiftytwo7: 'fiftytwo', fiftyfour7: 'fiftyfour', fiftyfive7: 'fiftyfive', ones7: 'ones', boundary7: 'boundary', multiple7: 'multiple', kit7: 'kit' },
         },
         // b8
         {
@@ -269,9 +270,9 @@ const LESSON_1_7C = {
       // visual.title / short = the WorkoutFrame top chip (desktop / phone), plan Set
       id: 'p1',
       title: 'Pattern 1: size for N hosts',
-      short: 'Pattern 1',
+      short: 'Pattern 1 · N hosts',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 1, title: 'Pattern 1 · size for N hosts', short: 'Pattern 1', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 1, title: 'Pattern 1 · size for N hosts', short: 'Pattern 1', pChip: '1 · N hosts', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -322,17 +323,17 @@ const LESSON_1_7C = {
         },
         // b9
         {
-          say: 'If you climbed the powers of two until you passed three thousand, that\'s the whole method for card one.',
-          cues: { climbed9: 'climbed', passed9: 'passed', one9: 'one' },
+          say: 'Climb the powers of two until you\'ve passed the number you need: that\'s the whole method for card one.',
+          cues: { climb9: 'climb', passed9: 'passed', one9: 'one' },
         },
       ],
     },
     {
       id: 'p2',
       title: 'Pattern 2: the block in the third octet',
-      short: 'Pattern 2',
+      short: 'Pattern 2 · 3rd octet',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 2, title: 'Pattern 2 · block in the 3rd octet', short: 'Pattern 2', twin: { cue: 'turn11' }, countdown: [{ cue: 'cd12', digits: ['c3', 'c2', 'c1'] }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 2, title: 'Pattern 2 · block in the 3rd octet', short: 'Pattern 2', pChip: '2 · 3rd octet', twin: { cue: 'turn11' }, countdown: [{ cue: 'cd12', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -402,12 +403,12 @@ const LESSON_1_7C = {
         },
         // b13
         {
-          say: 'Twenty-two is eight, eight and six, and six ones make two fifty-two. Two fifty-six minus two fifty-two: the block is four, in the third octet. Ninety-three sits between ninety-two and ninety-six.',
-          cues: { twentytwo13: 'twentytwo', fiftytwo13: 'fiftytwo', four13: 'four', third13: 'third', ninetythree13: 'ninetythree', ninetytwo13: 'ninetytwo' },
+          say: 'Twenty-two is eight, eight and six, and six ones make two fifty-two. Two fifty-six minus two fifty-two: the block is four, in the third octet. The quick way to find the block: four goes into ninety-three twenty-three times, and twenty-three fours is ninety-two. So ninety-three sits between ninety-two and ninety-six.',
+          cues: { twentytwo13: 'twentytwo', fiftytwo13: 'fiftytwo', four13: 'four', third13: 'third', quick13: 'quick', goes13: 'goes', fours13: 'fours', ninetythree13: 'ninetythree#2', ninetytwo13: 'ninetytwo#2' },
         },
         // b14
         {
-          say: 'Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less than ninety-six, so ten dot sixty dot ninety-five dot two fifty-five. If you found ninety-two by counting in fours, you\'ve got this card.',
+          say: 'Network: ten dot sixty dot ninety-two dot zero. Broadcast: one less than ninety-six, so ten dot sixty dot ninety-five dot two fifty-five. If you found ninety-two by dividing or by counting in fours, you\'ve got this card.',
           cues: { network14: 'network', broadcast14: 'broadcast', less14: 'less', ninetyfive14: 'ninetyfive', fiftyfive14: 'fiftyfive', counting14: 'counting', card14: 'card' },
         },
       ],
@@ -415,9 +416,9 @@ const LESSON_1_7C = {
     {
       id: 'p3',
       title: 'Pattern 3: the second octet, or no block',
-      short: 'Pattern 3',
+      short: 'Pattern 3 · 2nd octet',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 3, title: 'Pattern 3 · 2nd octet, or none', short: 'Pattern 3', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 3, title: 'Pattern 3 · 2nd octet, or none', short: 'Pattern 3', pChip: '3 · 2nd octet', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -446,8 +447,8 @@ const LESSON_1_7C = {
         },
         // b5
         {
-          say: 'Carrier-grade NAT\'s range, the space providers use between their customers and their own NAT, is one hundred dot sixty-four, slash ten. It works the same way: block sixty-four in the second octet. So it runs up to one hundred dot one twenty-seven.',
-          cues: { carriergrade5: 'carriergrade', providers5: 'providers', own5: 'own', sixtyfour5: 'sixtyfour', ten5: 'ten', b64: 'sixtyfour#2', second5: 'second', twentyseven5: 'twentyseven' },
+          say: 'Carrier-grade NAT\'s range, the space internet providers use for customers behind their own NAT, is one hundred dot sixty-four, slash ten. Ten is eight plus two, so the mask\'s second octet is one ninety-two, and two fifty-six minus one ninety-two is sixty-four. So it runs up to one hundred dot one twenty-seven.',
+          cues: { carriergrade5: 'carriergrade', providers5: 'providers', own5: 'own', sixtyfour5: 'sixtyfour', ten5: 'ten', plus5: 'plus', second5: 'second', ninetytwo5: 'ninetytwo', b64: 'sixtyfour#2', twentyseven5: 'twentyseven' },
         },
         // b6
         {
@@ -480,9 +481,9 @@ const LESSON_1_7C = {
     {
       id: 'p4',
       title: 'Pattern 4: a dotted mask',
-      short: 'Pattern 4',
+      short: 'Pattern 4 · dotted mask',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 4, title: 'Pattern 4 · a dotted mask', short: 'Pattern 4', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { block: [{ cue: 'block2', value: '= 8' }, { cue: 'sixtyfour7', value: '= 64' }] } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 4, title: 'Pattern 4 · a dotted mask', short: 'Pattern 4', pChip: '4 · dotted mask', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { block: [{ cue: 'block2', value: '= 8' }, { cue: 'sixtyfour7', value: '= 64' }] } },
       beats: [
         // b0
         {
@@ -527,7 +528,7 @@ const LESSON_1_7C = {
         },
         // b8
         {
-          say: 'And two thirty-six? It\'s not one of the nine. In binary it\'s three ones, a zero, two ones, then two zeros: a zero inside the ones. Not a mask. If you checked it against the list of nine, that\'s the fastest way to spot it.',
+          say: 'And two thirty-six? It\'s not one of the nine. In binary it\'s three ones, a zero, two ones, then two zeros: a zero inside the ones. Not a mask. Checking it against the list of nine is the fastest way to spot it.',
           cues: { thirtysix8: 'thirtysix', nine8: 'nine', binary8: 'binary', three8: 'three', zero8: 'zero', ones2: 'two#2', zeros8: 'zeros', inside8: 'inside', mask8: 'mask', fastest8: 'fastest' },
         },
       ],
@@ -535,9 +536,9 @@ const LESSON_1_7C = {
     {
       id: 'p5',
       title: 'Pattern 5: is it usable?',
-      short: 'Pattern 5',
+      short: 'Pattern 5 · usable?',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 5, title: 'Pattern 5 · is it usable?', short: 'Pattern 5', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], b: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], block: [{ cue: 'four1', value: '= 4' }, { cue: 'thirtytwo7', value: '= 32' }] }, pill: { text: 'halfway', cue: 'halfway8' } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 5, title: 'Pattern 5 · is it usable?', short: 'Pattern 5', pChip: '5 · usable?', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], b: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], block: [{ cue: 'four1', value: '= 4' }, { cue: 'thirtytwo7', value: '= 32' }] }, pill: { text: 'halfway', cue: 'halfway8' } },
       beats: [
         // b0
         {
@@ -561,8 +562,8 @@ const LESSON_1_7C = {
         },
         // b4
         {
-          say: 'That\'s the trap. In any subnet bigger than a slash twenty-four, an address ending in dot zero or dot two fifty-five can be a normal host. Only the very first and the very last address of the whole block are reserved.',
-          cues: { trap4: 'trap', bigger4: 'bigger', zero4: 'zero', fiftyfive4: 'fiftyfive', normal4: 'normal', first4: 'first', last4: 'last' },
+          say: 'That\'s the trap. In any subnet bigger than a slash twenty-four, meaning a shorter prefix like this slash twenty-two, an address ending in dot zero or dot two fifty-five can be a normal host. Only the very first and the very last address of the whole block are reserved.',
+          cues: { trap4: 'trap', bigger4: 'bigger', shorter4: 'shorter', zero4: 'zero', fiftyfive4: 'fiftyfive', normal4: 'normal', first4: 'first', last4: 'last' },
         },
         // b5
         {
@@ -582,17 +583,17 @@ const LESSON_1_7C = {
         },
         // b8
         {
-          say: 'And ten dot nine dot ninety-five dot zero only looks like a network address. The broadcast is ninety-five dot two fifty-five, so ninety-five dot zero is a normal host. If you found the block first, well done. Five cards down, five to go: we\'re halfway.',
-          cues: { looks8: 'looks', broadcast8: 'broadcast', normal8: 'normal', found8: 'found', cards8: 'cards', halfway8: 'halfway' },
+          say: 'And ten dot nine dot ninety-five dot zero only looks like a network address. The broadcast is ninety-five dot two fifty-five, so ninety-five dot zero is a normal host. If you found the block first, well done. Five cards down, five to go: we\'re halfway. If one felt fast, that\'s normal: replay it before you go on.',
+          cues: { looks8: 'looks', broadcast8: 'broadcast', normal8: 'normal', found8: 'found', cards8: 'cards', halfway8: 'halfway', replay8: 'replay' },
         },
       ],
     },
     {
       id: 'p6',
       title: 'Pattern 6: counting subnets',
-      short: 'Pattern 6',
+      short: 'Pattern 6 · count subnets',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'h2', state: 'lit' }, { cue: 'twelve2', value: '= 12' }, { cue: 'one4', value: '= 9' }, { cue: 'count5', state: 'empty' }, { cue: 'thirteen9', value: '= 13' }], b: [{ cue: 'b1', state: 'lit' }, { cue: 'four1', value: '= 4' }, { cue: 'seven4', value: '= 7' }, { cue: 'four5', value: '= 4' }, { cue: 'b9', state: 'lit' }, { cue: 'three9', value: '= 3' }], block: [{ cue: 'block3', value: '= 16' }, { cue: 'count5', state: 'empty' }, { cue: 'block10', value: '= 32' }] } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6', pChip: '6 · count subnets', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'h2', state: 'lit' }, { cue: 'twelve2', value: '= 12' }, { cue: 'one4', value: '= 9' }, { cue: 'count5', state: 'empty' }, { cue: 'thirteen9', value: '= 13' }], b: [{ cue: 'b1', state: 'lit' }, { cue: 'four1', value: '= 4' }, { cue: 'seven4', value: '= 7' }, { cue: 'count5', state: 'q' }, { cue: 'four5', value: '= 4' }, { cue: 'b9', state: 'lit' }, { cue: 'three9', value: '= 3' }], block: [{ cue: 'block3', value: '= 16' }, { cue: 'around4', state: 'off' }, { cue: 'count5', state: 'empty' }, { cue: 'block10', value: '= 32' }] } },
       beats: [
         // b0
         {
@@ -625,7 +626,7 @@ const LESSON_1_7C = {
           cues: { count5: 'count', twentysixes5: 'twentysixes', twentytwo5: 'twentytwo', list5: 'list', four5: 'four', sixteen5: 'sixteen' },
         },
         // b6 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam, subnets are two to the b, with no minus two. Some older books subtract two, because early routers couldn\'t use the first and last subnets. Modern equipment uses them all, and so does the exam.' },
+        { pin: { type: 'exam' }, say: 'On the exam, subnets are two to the b, with no minus two. Some older books subtract two, because old rules and early routers avoided the first and last subnets. Modern equipment uses them all, and so does the exam.' },
         // b7
         {
           say: 'Your turn. One seventy-two dot twenty dot zero dot zero, slash sixteen, split into slash nineteens. How many subnets, how many hosts in each, and where does the fifth subnet start?',
@@ -644,7 +645,7 @@ const LESSON_1_7C = {
         },
         // b10
         {
-          say: 'The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. That\'s one seventy-two dot twenty dot one twenty-eight dot zero, on a slash nineteen. If you counted dot zero as the first subnet, that\'s the habit the exam expects.',
+          say: 'The block is thirty-two in the third octet: zero, thirty-two, sixty-four, ninety-six, and the fifth one starts at one twenty-eight. That\'s one seventy-two dot twenty dot one twenty-eight dot zero, on a slash nineteen. Dot zero is counted as the first subnet: that\'s the habit the exam expects.',
           cues: { block10: 'block', zero10: 'zero', s32: 'thirtytwo#2', sixtyfour10: 'sixtyfour', ninetysix10: 'ninetysix', fifth10: 'fifth', seventytwo10: 'seventytwo', nineteen10: 'nineteen', counted10: 'counted', habit10: 'habit' },
         },
       ],
@@ -652,9 +653,9 @@ const LESSON_1_7C = {
     {
       id: 'p7',
       title: 'Pattern 7: subnets and hosts together',
-      short: 'Pattern 7',
+      short: 'Pattern 7 · both',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'five2', value: '= 5' }, { cue: 'six4', value: '= 6' }, { cue: 'twentyseven9', value: '= 5 → /27' }], b: [{ cue: 'three1', value: '= 3' }, { cue: 'four8', value: '= 4' }] } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7', pChip: '7 · both', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'five2', value: '= 5' }, { cue: 'change3', state: 'q' }, { cue: 'six4', value: 'need 6' }, { cue: 'twentyseven9', value: '= 5 → /27' }], b: [{ cue: 'three1', value: '= 3' }, { cue: 'four4', value: 'need 3' }, { cue: 'four8', value: '= 4' }] } },
       beats: [
         // b0
         {
@@ -684,8 +685,8 @@ const LESSON_1_7C = {
         },
         // b5
         {
-          say: 'The fix is a bigger block, like a slash twenty-three, or VLSM, if they don\'t all need forty.',
-          cues: { bigger5: 'bigger', vlsm5: 'vlsm' },
+          say: 'The fix: start from a bigger block. A slash twenty-three holds eight slash twenty-sixes, so six fit. Or use VLSM, different sizes from one block, if they don\'t all need forty.',
+          cues: { bigger5: 'bigger', eight5: 'eight', vlsm5: 'vlsm' },
         },
         // b6
         {
@@ -713,19 +714,19 @@ const LESSON_1_7C = {
     {
       id: 'p8',
       title: 'Pattern 8: start from the class',
-      short: 'Pattern 8',
+      short: 'Pattern 8 · class',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 8, title: 'Pattern 8 · start from the class', short: 'Pattern 8', twin: { cue: 'turn3' }, countdown: [{ cue: 'cd4', digits: ['c3', 'c2', 'c1'] }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 8, title: 'Pattern 8 · start from the class', short: 'Pattern 8', pChip: '8 · class', twin: { cue: 'turn3' }, countdown: [{ cue: 'cd4', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
-          say: 'Card eight starts from a class. A class B network uses the mask two fifty-five, two fifty-five, two fifty-five, zero. How many subnets?',
+          say: 'Card eight starts from a class. A class B network is subnetted with the mask two fifty-five, two fifty-five, two fifty-five, zero. How many subnets?',
           cues: { eight0: 'eight', b0: 'b', mask0: 'mask', subnets0: 'subnets' },
         },
         // b1
         {
-          say: 'The class only gives you where to start. Class B\'s default is slash sixteen. The mask in use is slash twenty-four. So b is twenty-four minus sixteen: eight. Two to the eighth: two hundred fifty-six subnets, each with two fifty-four hosts.',
-          cues: { start1: 'start', sixteen1: 'sixteen', twentyfour1: 'twentyfour', eight1: 'eight', eighth1: 'eighth', fiftyfour1: 'fiftyfour' },
+          say: 'The class only gives you where to start. Class A defaults to slash eight, class B to slash sixteen, and class C to slash twenty-four. This is class B, so we start at sixteen. The mask in use is slash twenty-four. So b is twenty-four minus sixteen: eight. Two to the eighth: two hundred fifty-six subnets, each with two fifty-four hosts.',
+          cues: { start1: 'start', defaults1: 'defaults', sixteen1: 'sixteen', twentyfour1: 'twentyfour#2', eight1: 'eight#2', eighth1: 'eighth', fiftyfour1: 'fiftyfour' },
         },
         // b2
         {
@@ -745,8 +746,8 @@ const LESSON_1_7C = {
         },
         // b5
         {
-          say: 'Ten is class A, so the default is slash eight. Two forty in the third octet makes the mask slash twenty. So b is twenty minus eight: twelve. Four thousand ninety-six subnets.',
-          cues: { class5: 'class', eight5: 'eight', twenty5: 'twenty', twelve5: 'twelve', ninetysix5: 'ninetysix' },
+          say: 'Ten is below one twenty-eight, so it\'s class A, and the default is slash eight. Two forty in the third octet makes the mask slash twenty. So b is twenty minus eight: twelve. Four thousand ninety-six subnets.',
+          cues: { below5: 'below', class5: 'class', eight5: 'eight', twenty5: 'twenty', twelve5: 'twelve', ninetysix5: 'ninetysix' },
         },
         // b6
         {
@@ -758,9 +759,9 @@ const LESSON_1_7C = {
     {
       id: 'p9',
       title: 'Pattern 9: summarizing',
-      short: 'Pattern 9',
+      short: 'Pattern 9 · summary',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 9, title: 'Pattern 9 · summarizing', short: 'Pattern 9', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 9, title: 'Pattern 9 · summarizing', short: 'Pattern 9', pChip: '9 · summary', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
         // b0
         {
@@ -769,13 +770,13 @@ const LESSON_1_7C = {
         },
         // b1
         {
-          say: 'Here\'s the shortcut. For N networks in a row, all slash twenty-fours, the summary is slash twenty-four minus the bits it takes to count N. Two networks: slash twenty-three. Four: slash twenty-two. Eight: slash twenty-one. Sixteen: slash twenty.',
-          cues: { shortcut1: 'shortcut', row1: 'row', summary1: 'summary', bits1: 'bits', two1: 'two', four1: 'four', eight1: 'eight', sixteen1: 'sixteen' },
+          say: 'Here\'s the shortcut. For N networks in a row, all slash twenty-fours, the summary gives back one of its bits each time N doubles. Two networks: slash twenty-three. Four: slash twenty-two. Eight: slash twenty-one. Sixteen: slash twenty. So on this card, b counts bits given back, not borrowed.',
+          cues: { shortcut1: 'shortcut', row1: 'row', summary1: 'summary', bits1: 'bits', two1: 'two', four1: 'four', eight1: 'eight', sixteen1: 'sixteen', given1: 'given' },
         },
         // b2
         {
-          say: 'And one condition: the first network\'s third octet must be a multiple of N. North\'s four start at zero, a multiple of four. That\'s why the slash twenty-two works.',
-          cues: { condition2: 'condition', multiple2: 'multiple', zero2: 'zero', works2: 'works' },
+          say: 'And two conditions. N must be a power of two: two, four, eight or sixteen networks, never six. And the first network\'s third octet must be a multiple of N. North\'s four start at zero, a multiple of four. That\'s why the slash twenty-two works.',
+          cues: { conditions2: 'conditions', power2: 'power', never2: 'never', multiple2: 'multiple', zero2: 'zero', works2: 'works' },
         },
         // b3
         {
@@ -784,8 +785,8 @@ const LESSON_1_7C = {
         },
         // b4
         {
-          say: 'Now ten dot one dot one through ten dot one dot four: four networks again. But they start at one, and one isn\'t a multiple of four. Ten dot one dot zero, slash twenty-two, would cover zero to three. It misses four, and it claims zero, which isn\'t there. You\'d need three routes, as part two showed.',
-          cues: { now4: 'now', four4: 'four', start4: 'start', isnt4: 'isnt', zero4: 'zero', cover4: 'cover', misses4: 'misses', claims4: 'claims', routes: 'three#2' },
+          say: 'Now ten dot one dot one through ten dot one dot four: four networks again. But they start at one, and one isn\'t a multiple of four. Ten dot one dot zero, slash twenty-two, would cover zero to three. It misses four, and it claims zero, which isn\'t there. You\'d need three routes: one alone, two and three together, and four alone.',
+          cues: { now4: 'now', four4: 'four', start4: 'start', isnt4: 'isnt', zero4: 'zero', cover4: 'cover', misses4: 'misses', claims4: 'claims', routes: 'three#2', alone4: 'alone', together4: 'together', alone4k2: 'alone#2' },
         },
         // b5
         {
@@ -810,22 +811,22 @@ const LESSON_1_7C = {
         },
         // b9
         {
-          say: 'The smallest single route that covers all eight is ten dot forty dot zero dot zero, slash nineteen, and it would claim twenty-four networks that don\'t exist. If you split at the boundary, nice work. That\'s why the chapter says to number your networks on boundaries from the start.',
-          cues: { single9: 'single', forty9: 'forty', nineteen9: 'nineteen', claim9: 'claim', exist9: 'exist', split9: 'split', nice9: 'nice', chapter9: 'chapter', boundaries9: 'boundaries', start9: 'start' },
+          say: 'A single route that crosses sixteen needs a block of thirty-two, so it starts at zero: ten dot forty dot zero dot zero, slash nineteen. That\'s networks zero to thirty-one, so it would claim twenty-four that don\'t exist. If you split at the boundary, nice work. That\'s why the chapter says to number your networks on boundaries from the start.',
+          cues: { single9: 'single', crosses9: 'crosses', thirtytwo9: 'thirtytwo', forty9: 'forty', nineteen9: 'nineteen', thirtyone9: 'thirtyone', claim9: 'claim', exist9: 'exist', split9: 'split', nice9: 'nice', chapter9: 'chapter', boundaries9: 'boundaries', start9: 'start' },
         },
       ],
     },
     {
       id: 'p10',
       title: 'Pattern 10: the leftover space',
-      short: 'Pattern 10',
+      short: 'Pattern 10 · leftover',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 10, title: 'Pattern 10 · the leftover space', short: 'Pattern 10', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'], low: true }] },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 10, title: 'Pattern 10 · the leftover space', short: 'Pattern 10', pChip: '10 · leftover', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'], low: true }] },
       beats: [
         // b0
         {
-          say: 'Last card, and you placed this one in part two: the new building. After the VLSM plan, one seventy-two dot sixteen dot forty still has free space: dot two twenty-eight to dot two fifty-five. The imaging room needs twelve devices. Now do it at exam speed.',
-          cues: { last0: 'last', placed0: 'placed', building0: 'building', vlsm0: 'vlsm', free0: 'free', twentyeight0: 'twentyeight', fiftyfive0: 'fiftyfive', twelve0: 'twelve', speed0: 'speed' },
+          say: 'Last card, and you placed this one in part two and in Lab twenty-one: the new building. After the VLSM plan, one seventy-two dot sixteen dot forty still has free space: dot two twenty-eight to dot two fifty-five. The imaging room needs twelve devices. Now do it at exam speed.',
+          cues: { last0: 'last', placed0: 'placed', lab0: 'lab', building0: 'building', vlsm0: 'vlsm', free0: 'free', twentyeight0: 'twentyeight', fiftyfive0: 'fiftyfive', twelve0: 'twelve', speed0: 'speed' },
         },
         // b1
         {
@@ -866,7 +867,7 @@ const LESSON_1_7C = {
         },
         // b8
         {
-          say: 'So it\'s one seventy-two dot sixteen dot forty dot two thirty-two, slash twenty-nine, usable dot two thirty-three to dot two thirty-eight. Dot two twenty-eight to two thirty-one stays spare: one slash thirty. Keep this answer. In chapter two point two\'s labs, the building\'s management network lands on exactly this block.',
+          say: 'So it\'s one seventy-two dot sixteen dot forty dot two thirty-two, slash twenty-nine, usable dot two thirty-three to dot two thirty-eight. Dot two twenty-eight to two thirty-one stays spare: one slash thirty. Keep this answer. In Lab twenty-nine, in chapter two point two, the building\'s management network lands on exactly this block.',
           cues: { thirtytwo8: 'thirtytwo', usable8: 'usable', thirtyeight8: 'thirtyeight', spare8: 'spare', keep8: 'keep', management8: 'management', block8: 'block' },
         },
       ],
@@ -885,13 +886,13 @@ const LESSON_1_7C = {
         },
         // b1
         {
-          say: 'The three private ranges: ten slash eight, one seventy-two dot sixteen slash twelve, which runs to one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen. One sixty-nine dot two fifty-four is APIPA: DHCP failed. One twenty-seven is loopback.',
+          say: 'The three private ranges, called RFC nineteen eighteen: ten slash eight, one seventy-two dot sixteen slash twelve, which runs to one seventy-two dot thirty-one, and one ninety-two dot one sixty-eight slash sixteen. One sixty-nine dot two fifty-four is APIPA: DHCP failed. One twenty-seven is loopback: the device talking to itself.',
           cues: { private1: 'private', eight1: 'eight', twelve1: 'twelve', thirtyone1: 'thirtyone', r3: 'sixteen#2', apipa1: 'apipa', failed1: 'failed', loopback1: 'loopback' },
         },
         // b2
         {
-          say: 'Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental. One hundred dot sixty-four slash ten is carrier-grade NAT. And the three documentation ranges, like the two oh three block our labs use, are set aside for examples.',
-          cues: { twentyfour2: 'twentyfour', multicast2: 'multicast', forty2: 'forty', experimental2: 'experimental', sixtyfour2: 'sixtyfour', three2: 'three', documentation2: 'documentation', labs2: 'labs', examples2: 'examples' },
+          say: 'Two twenty-four to two thirty-nine is class D, multicast. Two forty and up is class E, experimental, except all two fifty-fives: that\'s the limited broadcast. One hundred dot sixty-four slash ten is carrier-grade NAT. And the three documentation ranges, like the two oh three block our labs use, are set aside for examples.',
+          cues: { twentyfour2: 'twentyfour', multicast2: 'multicast', forty2: 'forty', experimental2: 'experimental', limited2: 'limited', sixtyfour2: 'sixtyfour', three2: 'three', documentation2: 'documentation', labs2: 'labs', examples2: 'examples' },
         },
         // b3
         {
@@ -900,13 +901,13 @@ const LESSON_1_7C = {
         },
         // b4
         {
-          say: 'Third, the look-alikes that cost points. APIPA isn\'t RFC nineteen eighteen: one is a failure, the other is a choice. A loopback address isn\'t a router\'s loopback interface. One seventy-two dot thirty-two is public. And a class isn\'t a prefix.',
-          cues: { third4: 'third', apipa4: 'apipa', failure4: 'failure', loopback4: 'loopback', interface4: 'interface', public4: 'public', class4: 'class' },
+          say: 'Third, the look-alikes that cost points. APIPA isn\'t one of the RFC nineteen eighteen ranges: one is a failure, the other is a choice. A one twenty-seven loopback address is the device itself, not a router\'s loopback interface. One seventy-two dot thirty-two is public. And a class isn\'t a prefix: the class only sets the default mask.',
+          cues: { third4: 'third', apipa4: 'apipa', failure4: 'failure', loopback4: 'loopback', interface4: 'interface', public4: 'public', class4: 'class', default4: 'default' },
         },
         // b5
         {
-          say: 'A longer prefix splits a block: that\'s subnetting. A shorter one combines blocks: that\'s summarizing. CIDR allows any prefix anywhere; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device.',
-          cues: { longer5: 'longer', subnetting5: 'subnetting', shorter5: 'shorter', summarizing5: 'summarizing', cidr5: 'cidr', vlsm5: 'vlsm', network5: 'network', off5: 'off', device5: 'device' },
+          say: 'A longer prefix splits a block: that\'s subnetting. A shorter one combines blocks: that\'s summarizing. CIDR allows any prefix length, not just eight, sixteen and twenty-four; VLSM uses different prefixes inside one block. And the network and broadcast addresses, all host bits off and all host bits on, never go on a device. The one exception is a slash thirty-one link, where both addresses are used.',
+          cues: { longer5: 'longer', subnetting5: 'subnetting', shorter5: 'shorter', summarizing5: 'summarizing', cidr5: 'cidr', vlsm5: 'vlsm', network5: 'network', off5: 'off', device5: 'device', thirtyone5: 'thirtyone' },
         },
         // b6 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam, there\'s no calculator. As soon as the exam starts, before your first question, write two lists on the note board, or the online whiteboard: the powers of two, and the nine mask values. Then work every subnet question from them.' },
@@ -983,6 +984,8 @@ const LESSON_1_7C = {
         pagesDesc: [['About 45 min', 'minutes0'], ['p11: ten patterns', 'eleven0'], ['p13: quick reference', 'reference1']],
         lineCues: { quiz1: { desc: 'dq' }, next: { desc: 'dn' } },
         descAppend: { next: ['· IPv6', 'ipv62'] },
+        // phone: one line, so the quiz row never types past its own border
+        rowDesc: { quiz1: { p: '80% finishes the chapter' } },
         subCues: { quiz1: 'eighty1' },
         // + «shown» (the pages row pulses, plan SHOW)
         rowPulse: { shown0: 'p', thirteen1: 'p' },
@@ -990,16 +993,17 @@ const LESSON_1_7C = {
         // CC3: the practice checklist under the rows (labPanel without a lab; the plan calls it the CC3 `panel`)
         labPanel: {
           title: 'With a pencil',
+          titleCue: 'pencil0',
           outlineCue: 'pencil0',
-          items: [['Work each card on paper', 'paper0'], ['Then read its answer', 'answer0'], ['Page 11: the try-it', 'tryit0'], ['Page 13: two drills', 'drills1']],
+          items: [['No Packet Tracer tonight', 'tracer0'], ['Work each card on paper', 'paper0'], ['Then read its answer', 'answer0'], ['Page 11: the try-it', 'tryit0'], ['Page 13: two drills', 'drills1']],
           notes: [['The exam has no calculator', 'hand1']],
         },
       },
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework starts with two pages, about forty-five minutes with a pencil. Page eleven has all ten cards, with every number shown. Work each one on paper first, then read the answer, and finish with the try-it at the end.',
-          cues: { class0: 'class', p: 'homework', minutes0: 'minutes', pencil0: 'pencil', eleven0: 'eleven', shown0: 'shown', paper0: 'paper', answer0: 'answer', tryit0: 'tryit' },
+          say: 'That\'s today\'s class. Your homework starts with two pages, about forty-five minutes with a pencil, and no Packet Tracer tonight. Page eleven has all ten cards, with every number shown. Work each one on paper first, then read the answer, and finish with the try-it, the practice problem at the end.',
+          cues: { class0: 'class', p: 'homework', minutes0: 'minutes', pencil0: 'pencil', eleven0: 'eleven', shown0: 'shown', paper0: 'paper', answer0: 'answer', tryit0: 'tryit', tracer0: 'tracer' },
         },
         // b1
         {

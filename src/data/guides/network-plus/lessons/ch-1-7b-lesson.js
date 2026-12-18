@@ -591,7 +591,7 @@ const LESSON_1_7B = {
         // b3
         {
           say: 'So count the shared bits. The first two octets, ten dot one, are sixteen bits that all four share. In the third octet, only the last two bits change, so the first six are shared too. Sixteen plus six is twenty-two, so the summary route is ten dot one dot zero dot zero, slash twenty-two. If that took you two looks, that\'s normal: page seven writes it out row by row.',
-          cues: { shared: 'shared', sixteen: 'sixteen', th3: 'third', change: 'change', six: 'six', twentytwo: 'twentytwo', summary: 'summary', normal3: 'normal' },
+          cues: { shared: 'shared', sixteen: 'sixteen', th3: 'third', change: 'change', six: 'six', twentytwo: 'twentytwo', summary: 'summary', res22: 'twentytwo#2', looks3: 'looks', normal3: 'normal' },
         },
         // b4
         {
@@ -667,7 +667,7 @@ const LESSON_1_7B = {
         // b0
         {
           say: 'Back to the labels job, and the other half of each label: public or private? Public addresses are unique across the whole internet, and there aren\'t enough of them: the whole IPv4 space is only about four point three billion addresses, for far more devices than that.',
-          cues: { fourth: 'labels', public: 'public', unique: 'unique', internet: 'internet', billion: 'billion', devices: 'devices' },
+          cues: { fourth: 'labels', public: 'public', unique: 'unique', internet: 'internet', space0: 'space', billion: 'billion', devices: 'devices' },
         },
         // b1
         {
@@ -692,7 +692,7 @@ const LESSON_1_7B = {
         // b5
         {
           say: 'A few more ranges aren\'t private, but aren\'t ordinary public addresses either. First, three small documentation ranges. They\'re reserved for books, examples and labs, and never used on the real internet. That\'s why our labs use them to stand in for the internet: R1\'s internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten.',
-          cues: { few: 'few', ordinary: 'ordinary', documentation: 'documentation', reserved: 'reserved', never: 'never', labs: 'labs#2', r1s: 'r1s', r1ip: 'three#3', wh5: 'webhost' },
+          cues: { few: 'few', ordinary: 'ordinary', documentation: 'documentation', reserved: 'reserved', never: 'never', labs: 'labs#2', r1s: 'r1s', r1ip: 'three#3', wh5: 'webhost', server5: 'server', hundred5: 'hundred' },
         },
         // b6
         {
@@ -781,7 +781,7 @@ const LESSON_1_7B = {
         // b4
         {
           say: 'R1\'s Loopback zero uses an ordinary address, ten dot two fifty-five dot two fifty-five dot one. You added it for the syslog test in chapter one point four\'s labs, and other devices can reach it. Routers use one because it stays up as long as the router does, so it\'s a steady address to reach the router by. Same word, different things.',
-          cues: { r1s: 'r1s', added: 'added', syslog: 'syslog', reach: 'reach', steady: 'steady', different: 'different' },
+          cues: { r1s: 'r1s', ordinary4: 'ordinary', ten4: 'ten', added: 'added', syslog: 'syslog', reach: 'reach', steady: 'steady', different: 'different' },
         },
         // b5
         {
@@ -804,7 +804,7 @@ const LESSON_1_7B = {
         // b0
         {
           say: 'The objective says given a scenario: the exam describes a situation and asks you to pick or fix an address. Here are three of the chapter\'s scenarios, each using a tool from this chapter. Scenario two, the PC whose gateway sat outside its own subnet, was last class\'s opening ticket.',
-          cues: { scenario: 'scenario', pick: 'pick', three: 'three', two: 'two' },
+          cues: { scenario: 'scenario', pick: 'pick', three: 'three', two: 'two', gateway0: 'gateway' },
         },
         // b1
         {
@@ -916,10 +916,10 @@ const LESSON_1_7B = {
         // phone only, so the step-6 append fits the row's first line
         rowDesc: { l21: { p: 'VLSM plan' } },
         descAppend: {
-          l20: { d: [['from Lab 17', 'seventeen', 1], ['· you add LobbyTablet', 'add20', 1]], p: [] },
+          l20: { d: [['from Lab 17', 'seventeen', 1], ['· you add LobbyTablet', 'add20', 0]], p: [] },
           l21: { d: [['step 6: imaging room · .240/28', 'img240', 1]], p: [['· imaging at .240', 'img240', 0]] },
           l22: { d: [['from Lab 18', 'eighteen', 1]], p: [] },
-          next: { d: [['· then the chapter quiz (80%)', 'quiz3', 0]], p: [['then the quiz (80%)', 'quiz3', 1]] },
+          next: { d: [['· then the chapter quiz (80%)', 'quiz3', 0]], p: [['· then the quiz (80%)', 'quiz3', 0]] },
         },
         // + «slowly» (the pages row glows) and «there» (the next row's description glows), from the plan's SHOW lines
         rowPulse: { twelve: 'p', slowly: 'p', apipa: 'l20', seventeen: 'l20', add20: 'l20', second: 'l21', imaging: 'l21', reaches: 'l22', eighteen: 'l22', there: 'next' },
