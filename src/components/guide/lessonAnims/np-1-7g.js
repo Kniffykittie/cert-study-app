@@ -802,7 +802,7 @@ export function deckGridGeo(P) {
     : { x: 48 + (i % 5) * 176, y: 250 + Math.floor(i / 5) * 126, w: 160, h: 110 }))
 }
 // DeckGrid({ P, o, p (fan-in 0..1), lit: [[card][badge] 0..1], pulse, swap (0..1 bump: pairs trade places and back) })
-export function DeckGrid({ P, o = 1, p = 1, lit = [], pulse = 0, swap = 0 }) {
+export function DeckGrid({ P, o = 1, p = 1, lit = [], lift = [], pulse = 0, swap = 0 }) {
   if (o <= 0.001) return null
   const G = deckGridGeo(P)
   const mate = i => (i % 2 === 0 ? i + 1 : i - 1)
@@ -814,11 +814,14 @@ export function DeckGrid({ P, o = 1, p = 1, lit = [], pulse = 0, swap = 0 }) {
         if (k <= 0.001) return null
         const m = G[mate(i)]
         const cx0 = P ? 270 - c.w / 2 : 480 - c.w / 2, cy0 = P ? 330 : 300
-        const x = mix(cx0, mix(c.x, m.x, swap), k), y = mix(cy0, mix(c.y, m.y, swap), k)
+        // lift (0..1): the card being named rises 6 units and gets a --text-primary outline
+        const lf = clamp(lift[i] || 0)
+        const x = mix(cx0, mix(c.x, m.x, swap), k), y = mix(cy0, mix(c.y, m.y, swap), k) - 6 * lf
         const [name, used] = DECK[i]
         return (
           <g key={i} opacity={clamp(k * 2)}>
             <rect x={x} y={y} width={c.w} height={c.h} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+            {lf > 0.001 && <rect x={x - 4} y={y - 4} width={c.w + 8} height={c.h + 8} rx="13" fill="none" stroke={PRI} strokeWidth="2.6" opacity={lf} />}
             <Txt x={x + 14} y={y + (P ? 27 : 32)} s={P ? 21 : 24} w={900} anchor="start">{i + 1}</Txt>
             <Txt x={x + (P ? 48 : 14)} y={y + (P ? 26 : 62)} s={19} w={700} anchor="start">{name}</Txt>
             {keys.map((kk, j) => {
@@ -829,7 +832,7 @@ export function DeckGrid({ P, o = 1, p = 1, lit = [], pulse = 0, swap = 0 }) {
               return (
                 <g key={kk}>
                   {glow(bx - 4, by - 4, bw + 8, bh + 8, gk, 9)}
-                  <rect x={bx} y={by} width={bw} height={bh} rx="7" fill={PRI} fillOpacity={clamp(L) * (used.includes(kk) ? 1 : 0)} stroke={SEC} strokeWidth="1.6" />
+                  <rect x={bx} y={by} width={bw} height={bh} rx="7" fill={PRI} fillOpacity={clamp(L) * (used.includes(kk) ? 1 : 0)} stroke={SEC} strokeWidth="1.6" opacity={used.includes(kk) ? mix(0.7, 1, clamp(L)) : 0.7} />
                   <Txt x={bx + bw / 2} y={by + bh - 6} s={19} w={800} fill={used.includes(kk) && L > 0.5 ? 'var(--surface)' : SEC}>{kk === 'block' ? 'blk' : kk}</Txt>
                 </g>
               )
@@ -886,6 +889,9 @@ function WorkoutFinal({ A, P }) {
   // lit badges
   const lit = Array.from({ length: 10 }, () => ({}))
   LIGHTS.forEach(([i, k, cue]) => { lit[i][k] = Math.max(lit[i][k] || 0, pp(A, cue, 0.4)) })
+  // the cards named on each cue lift for 1.4 s (one group at a time)
+  const lift = Array(10).fill(0)
+  LIGHTS.forEach(([i, , cue]) => { lift[i] = Math.max(lift[i], bp(A, cue, 1.4)) })
   const pulse = bp(A, 'every3', 1.2)
   const swap = A.reduced ? 0 : bump(A.since('doing4'), 1.4)
   // the "h · b · block" pill: from the three chips' centre to the top lane's right end
@@ -913,7 +919,7 @@ function WorkoutFinal({ A, P }) {
           {rows.map((r, i) => r.o > 0.001 && r.p < 0.999 && <rect key={i} x={valX(r, i) - 6} y={valY(r, i) - 21} width={P ? 172 : 176} height={30} rx="6" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" opacity={r.o * (1 - r.p)} />)}
           <AnswerRows P={P} rows={rows} />
         </g>
-        <DeckGrid P={P} o={deckK} p={deckK} lit={lit} pulse={pulse} swap={swap} />
+        <DeckGrid P={P} o={deckK} p={deckK} lit={lit} lift={lift} pulse={pulse} swap={swap} />
       </WorkoutFrame>
       <g opacity={dotsO}><DeckDots P={P} current={10} done={10} /></g>
       {swO > 0.001 && <Pill x={endX} y={endY} text={sw} s={19} c={stopped ? 'var(--success)' : PRI} anchor="end" o={swO} />}
