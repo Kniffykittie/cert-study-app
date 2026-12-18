@@ -291,14 +291,14 @@ function sumGeo(P) {
     sites: { North: [90, 110], HQ: [300, 110], South: [470, 110] }, siteS: 0.8, nameAbove: true,
     chips: [[24, 158], [152, 158], [24, 208], [152, 208]], chipW: 122, chipH: 44, two: true,
     hull: [16, 130, 282, 236], card: [24, 556, 492, 76], cardLines: [586, 614], cardTitle: [28, 546],
-    lad: { x0: 150, y0: 290, pitch: 46, cell: 40, gap: 4 }, tag: [270, 490], res: [[270, 522], null],
+    lad: { x0: 150, y0: 290, pitch: 46, cell: 40, gap: 4 }, tag: [270, 490], res: [[300, 520], null],
     ghostY: [484, 506, 528, 550], lab: [24, 562, 492, 70], short: [24, 552, 492, 96], fifty: [400, 190], normal: [270, 46],
   } : {
     sites: { HQ: [250, 90], North: [100, 190], South: [400, 190] }, siteS: 0.8,
     chips: [[24, 268], [24, 300], [24, 332], [24, 364]], chipW: 232, chipH: 28,
     hull: [16, 250, 264, 380], card: [24, 404, 440, 108], cardLines: [430, 454, 478, 502],
     lad: { x0: 600, y0: 150, pitch: 50, cell: 36, gap: 2 }, tag: [736, 366], res: [[736, 404], [736, 438]],
-    ghost: { x0: 600, y0: 340, pitch: 35, cell: 36, gap: 2 }, lab: [470, 440, 450, 64], short: [510, 364, 410, 150], fifty: [695, 92],
+    ghost: { x0: 600, y0: 340, pitch: 35, cell: 36, gap: 2 }, lab: [470, 440, 450, 64], short: [510, 346, 410, 174], fifty: [695, 92],
     notes: [536, 22, 384, 62], normal: [920, 48],
   }
 }
@@ -428,8 +428,8 @@ function SumFour({ A, P }) {
   const scO = b === 5 ? A.p('shortcut', 0.4) : b === 6 ? 1 - A.p('turn', 0.3) : 0
   // [text, [cue, cue2?], kind]: kind 'cond' = inside the amber «works» outline
   const sc = P
-    ? [['4 → 2 bits → /22 · 8 → 3 → /21', ['b5two', 's22', 'eight']], ['N: 1, 2, 4, 8 … · start: multiple of N', ['power', 'multiple'], 'cond'], ['here: 0 ÷ 4 ✓', ['zero4']]]
-    : [['N networks → /24 − bits to count N', ['shortcut']], ['4 → 2 bits → /22 · 8 → 3 bits → /21', ['b5two', 's22', 'eight']], ['N must be 1, 2, 4, 8, 16 …', ['power'], 'cond'], ['first third octet: a multiple of N', ['multiple'], 'cond'], ['here: 0 ÷ 4 ✓', ['zero4']]]
+    ? [['4 → 2 bits → /22 · 8 → 3 → /21', ['b5two', 's22', 'eight']], ['N: 1, 2, 4, 8 … · start: multiple of N', ['power', 'multiple'], 'cond'], ['here: 0 ÷ 4 ✓', ['here']]]
+    : [['N networks → /24 − bits to count N', ['shortcut']], ['4 → 2 bits → /22 · 8 → 3 bits → /21', ['b5two', 's22', 'eight']], ['N must be 1, 2, 4, 8, 16 …', ['power'], 'cond'], ['first third octet: a multiple of N', ['multiple'], 'cond'], ['here: 0 ÷ 4 ✓', ['here']]]
   const zeroGlow = b === 5 ? io(A, 'here', '#6', 0.3) : 0
   // ---- b6–b8 chips: your turn, praise; phone rule chips; /23 label; ghost rows
   const turnO = P ? hold(A, 'turn', 2.5) : b === 6 ? A.p('turn', 0.4, 0, backOut) : b === 7 ? 1 - A.p('size', 0.3) : 0
@@ -605,7 +605,7 @@ function SumFour({ A, P }) {
               const cut = cues.length > 1 ? (P && j === 1 ? text.indexOf(' · ') : text.indexOf(' · 8')) : -1
               const p0 = tp(A, cues[0], text)
               const pp = cues.length > 1 && cut > 0 ? (A.on(cues[cues.length - 1]) ? clamp(cut / text.length + (1 - cut / text.length) * tp(A, cues[cues.length - 1], text.slice(cut))) : Math.min(p0, cut / text.length)) : p0
-              const glowZ = j === lines.length - 1 ? pulse(A, 'zero4', 1.2) : 0
+              const glowZ = j === lines.length - 1 ? pulse(A, 'zero4', 1.2) + pulse(A, 'here', 1.0, 0.6) : 0
               return (
                 <g key={j}>
                   {glowR(sx + 10, y - 20, sw - 20, 28, glowZ, 7)}
@@ -813,8 +813,8 @@ function privGeo(P) {
     head: 130, cols: [60, 400, 560], rows: [172, 214, 256],
     tiles: { x: 480, y: 334, tile: { w: 80, h: 44, gap: 14, font: 26 } }, math: [720, 342, 'start'],
     bar: { x0: 120, x1: 840, y: 436 }, thick: 40, edgeTagY: 384,
-    bits1: { x: 240, y: 410 }, bits2: { x: 520, y: 410 }, bitsCell: 30, bitsGap: 2, add240: [647, 504],
-    doc: [40, 70, 380, 166], r1tag: [506, 190, 'start'], web: [780, 110, 0.6], webName: [780, 152, 'middle'], webTag: [780, 178, 'middle'],
+    bits1: { x: 117, y: 420 }, bits2: { x: 495, y: 420 }, bitsCell: 40, bitsGap: 4, add240: [669, 508],
+    doc: [40, 350, 400, 166], r1tag: [506, 190, 'start'], web: [780, 110, 0.6], webName: [780, 152, 'middle'], webTag: [780, 178, 'middle'],
     isp: [720, 198, 140], ispLbl: [750, 166], homes: [[690, 330], [830, 330]], homeTagY: 368, behind: [760, 410],
   }
 }
@@ -1093,14 +1093,14 @@ function Rfc1918({ A, P }) {
                 ? <><Mark kind="no" x={dx + dw - 166} y={ly[4] - 7} s={0.55} /><Txt x={dx + dw - 148} y={ly[4]} s={19} w={800} anchor="start">real internet</Txt></>
                 : <><Mark kind="no" x={lx + 10} y={ly[5] - 7} s={0.55} /><Txt x={lx + 28} y={ly[5]} s={19} w={800} anchor="start">never on the real internet</Txt></>}
             </g>
-            {glowR(dx, dy, dw, dh, pulse(A, 'labs', 1.2), 12)}
+            {(() => { const g = pulse(A, 'labs', 1.4); return g > 0.001 && <g opacity={g}><rect x={dx - 4} y={dy - 4} width={dw + 8} height={dh + 8} rx="15" fill="none" stroke={WARN} strokeWidth="8" opacity="0.3" /><rect x={dx} y={dy} width={dw} height={dh} rx="12" fill="none" stroke={WARN} strokeWidth="3" /></g> })()}
           </g>
         )
       })()}
       {r1TagO > 0.001 && <Tag x={G.r1tag[0]} y={G.r1tag[1]} anchor={G.r1tag[2]} text={A.on('r1ip') ? '203.0.113.1' : '? ? ?'} mono s={19} dash={!A.on('r1ip')} minW={90} o={r1TagO} />}
       {webO > 0.001 && (
         <g opacity={webO}>
-          <line x1={cx + (P ? 36 : 54)} y1={cy - (P ? 0 : 14)} x2={G.web[0] - (P ? 14 : 18)} y2={G.web[1] - (P ? 0 : 8)} stroke={SEC} strokeWidth="2.4" />
+          <line x1={cx + (P ? 36 : 50)} y1={cy - (P ? 0 : 22)} x2={G.web[0] - (P ? 14 : 18)} y2={G.web[1] - (P ? 0 : 16)} stroke={SEC} strokeWidth="2.4" />
           <Dev type="server" x={G.web[0]} y={G.web[1]} s={G.web[2]} />
           <Lt x={G.webName[0]} y={G.webName[1]} s={19} w={800} anchor={G.webName[2]} o={A.p('server5', 0.4)}>WebHost</Lt>
           {A.on('hundred5') && <Tag x={G.webTag[0]} y={G.webTag[1]} anchor={G.webTag[2]} text="198.51.100.10" mono s={19} p={tp(A, 'hundred5', '198.51.100.10')} />}
@@ -1120,12 +1120,12 @@ function Rfc1918({ A, P }) {
             </g>
             {A.on('carriergrade') && (P
               ? <g>
-                {glowR(G.ispLbl[0], G.ispLbl[1] + 26 - 19, tw('100.64.0.0/10', 19, 0.56), 26, pulse(A, 'range6', 1.4), 6)}
+                {glowR(G.ispLbl[0], G.ispLbl[1] + 26 - 19, tw('100.64.0.0/10', 19, 0.5), 26, pulse(A, 'range6', 1.4), 6)}
                 <Lt x={G.ispLbl[0]} y={G.ispLbl[1]} s={19} w={800} anchor="start">{typ('carrier-grade NAT', clamp(A.p('carriergrade', 0.8, 0, lin) * 31 / 17))}</Lt>
                 <Lt x={G.ispLbl[0]} y={G.ispLbl[1] + 26} s={19} w={800} anchor="start">{typ('100.64.0.0/10', clamp((A.p('carriergrade', 0.8, 0, lin) * 31 - 17) / 13))}</Lt>
               </g>
               : <g>
-                {glowR(G.ispLbl[0] - tw(cgText, 19, 0.56) / 2 + tw('carrier-grade NAT · ', 19, 0.56), G.ispLbl[1] - 19, tw('100.64.0.0/10', 19, 0.56), 26, pulse(A, 'range6', 1.4), 6)}
+                {glowR(G.ispLbl[0] - tw(cgText, 19, 0.56) / 2 + tw('carrier-grade NAT · ', 19, 0.56), G.ispLbl[1] - 19, tw('100.64.0.0/10', 19, 0.5), 26, pulse(A, 'range6', 1.4), 6)}
                 <Lt x={G.ispLbl[0]} y={G.ispLbl[1]} s={19} w={800}>{typ(cgText, A.p('carriergrade', 0.8, 0, lin))}</Lt>
               </g>)}
             {homesO > 0.001 && G.homes.map(([hx, hy], i) => (
@@ -1229,7 +1229,8 @@ function ApipaScene({ A, P }) {
   const maskO = A.p('sixteen', 0.4) * (1 - A.p('real', 0.3))
   const gwO = A.p('gateway', 0.4) * (1 - A.p('real', 0.3))
   const stampO = A.p('symptom', 0.35, 0, backOut) * (1 - A.p('cable', 0.4))
-  const boxTextO = 1 - 0.75 * stampO
+  const boxTextO = 1
+  const mapDim = 1 - 0.65 * stampO
   const inUseK = io(A, 'carries', 'apipa', 0.4)
   // ---- probe (b1)
   const probeO = io(A, 'checks', 'carries', 0.3)
@@ -1251,6 +1252,7 @@ function ApipaScene({ A, P }) {
   const bDist = Math.hypot(r1[0] - tab[0], r1[1] - tab[1])
   const bK = b === 4 ? A.p('bcast4', 1.3, 0, easeInOut) : 0
   const bO = b === 4 ? A.p('bcast4', 0.2) * (1 - A.p('relaying', 0.5, 0.6)) : 0
+  const bRingO = 1 - A.p('bcast4', 0.5, 2.8)
   // ---- b3
   const trapO = P ? Math.max(hold(A, 'wrong', 3.6), hold(A, 'setting', 2.6)) : io(A, 'wrong', 'cable', 0.4)
   const trapText = A.on('setting') ? 'trap: not a setting' : 'trap'
@@ -1269,7 +1271,9 @@ function ApipaScene({ A, P }) {
   const nodes = {
     tablet: { hi: io(A, 'tablet', 'dhcp', 0.4) + pulse(A, 'cable', 1.2), nameO: 0 },
     Records: { hi: pulse(A, 'running', 1.4) + pulse(A, 'turn', 1.2) },
-    R1: { hi: pulse(A, 'subnet', 1.4) },
+    R1: { hi: pulse(A, 'subnet', 1.4), o: mapDim },
+    SW1: { o: mapDim },
+    FrontDesk: { o: mapDim },
     ghost: { o: ghostO, addrO: 0 },
   }
   const links = { 'SW1-tablet': { hi: io(A, 'cable', 'switch', 0.4) }, 'SW1-ghost': { o: ghostO } }
@@ -1282,8 +1286,8 @@ function ApipaScene({ A, P }) {
       {hullO > 0.001 && <Lt x={G.hullTag[0]} y={G.hullTag[1]} s={19} w={800} anchor="start" o={hullO * A.p('segment', 0.4, 0.6)}>local only</Lt>}
       {/* rings */}
       {ring('dhcp', 0.2)}{ring('watch', 0.1)}{ring('asked', 0.1, P ? 150 : 190, 1.2)}
-      {bO > 0.001 && <circle cx={tab[0]} cy={tab[1]} r={20 + (bDist - 40) * bK} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="10 8" opacity={0.7 * bO} />}
-      {bO > 0.001 && bK > 0.98 && <g opacity={bO}><Mark kind="no" x={r1[0] + (P ? 26 : 30)} y={r1[1] + (P ? 22 : 26)} s={0.7} /><Lt x={P ? 298 : G.fwdTag[0]} y={P ? 152 : G.fwdTag[1]} s={19} w={800} anchor={P ? 'start' : G.fwdTag[2]}>broadcasts stop here</Lt></g>}
+      {bO > 0.001 && bRingO > 0.001 && <circle cx={tab[0]} cy={tab[1]} r={20 + (bDist - 40) * bK} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="10 8" opacity={0.7 * bO * bRingO} />}
+      {bO > 0.001 && bK > 0.98 && <g opacity={bO}><Mark kind="no" x={r1[0] + (P ? 26 : 30)} y={r1[1] + (P ? 22 : 26)} s={0.7} /><Lt x={P ? 316 : G.fwdTag[0]} y={P ? 154 : G.fwdTag[1]} s={19} w={800} anchor={P ? 'start' : G.fwdTag[2]}>broadcasts stop here</Lt></g>}
       {b === 1 && ring('checks', 0, P ? 130 : 150, 1.1)}
       <LanMap P={P} t={t} reduced={A.reduced} layout="center" nodes={nodes} links={links} pings={pings} />
       {/* tablet name */}
@@ -1323,11 +1327,18 @@ function ApipaScene({ A, P }) {
         const [cxs, cys] = G.stamp
         const lines = P ? ['SYMPTOM', 'DHCP failed'] : ['SYMPTOM: DHCP failed']
         const W = P ? 136 : tw(lines[0], 20, 0.62) + 28, H = P ? 70 : 40
+        const lx0 = cxs + W / 2 + 4, ly0 = cys - (P ? 4 : 10)
         return (
+          <>
+          <g opacity={stampO * A.p('symptom', 0.3, 0.35)}>
+            <line x1={lx0} y1={ly0} x2={bx - 8} y2={by + bh / 2} stroke={FAULT} strokeWidth="2.4" />
+            <path d={`M ${bx - 4} ${by + bh / 2} l -11 -6 l 0 12 Z`} fill={FAULT} />
+          </g>
           <g opacity={stampO} transform={`rotate(${P ? -3 : -6} ${cxs} ${cys}) translate(${cxs} ${cys}) scale(${mix(1.3, 1, stampO)}) translate(${-cxs} ${-cys})`}>
             <rect x={cxs - W / 2} y={cys - H / 2} width={W} height={H} rx="8" fill="var(--surface)" stroke={FAULT} strokeWidth="3" />
             {lines.map((l, j) => <Txt key={j} x={cxs} y={cys + (P ? (j ? 26 : -8) : 7)} s={P ? 19 : 20} w={900} fill={FAULT_TEXT}>{l}</Txt>)}
           </g>
+          </>
         )
       })()}
       {/* APIPA title */}
@@ -1583,7 +1594,8 @@ function LoopbackScene({ A, P }) {
       )}
       {/* ===== tickets (two) ===== */}
       {A.on('tickets') && (() => {
-        const t1 = { num: 1, lines: [{ text: P ? 'PC: can’t ping 127.0.0.1' : 'PC can’t ping 127.0.0.1', tone: 'fault', p: tp(A, 't2', 'PC can’t ping 127.0.0.1'), o: A.p('t2', 0.3) }], stamp: { text: 'own stack broken', p: A.p('broken', 0.45, 0, backOut) } }
+        const fixFirst = 'fix it first, before any cable'
+        const t1 = { num: 1, lines: [{ text: P ? 'PC: can’t ping 127.0.0.1' : 'PC can’t ping 127.0.0.1', tone: 'fault', p: tp(A, 't2', 'PC can’t ping 127.0.0.1'), o: A.p('t2', 0.3) }, { text: fixFirst, p: tp(A, 'broken', fixFirst, 1.0), o: A.p('broken', 0.3, 1.0) }], stamp: { text: 'own stack broken', p: A.p('broken', 0.45, 0, backOut) } }
         const l3a = '192.168.10.105'
         const t2 = {
           num: 2,
@@ -1596,6 +1608,7 @@ function LoopbackScene({ A, P }) {
         return (
           <g>
             <TicketRow P={P} x0={T.x0} x1={T.x1} y={ys[0]} h={T.h} {...t1} o={A.p('tickets', 0.4)} glyph={stackGlyph(P ? 440 : 400, ys[0] + (P ? 52 : 48), A.p('sw5', 0.4))} />
+            {b === 5 && <g opacity={0.5 * A.p('tickets', 0.4, 0.5)}><rect x={T.x0} y={ys[1]} width={T.x1 - T.x0} height={T.h} rx="12" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="8 6" /><Txt x={P ? 44 : 84} y={ys[1] + 28} s={19} w={800} anchor="start" fill={SEC}>Ticket 2</Txt></g>}
             {b === 6 && <TicketRow P={P} x0={T.x0} x1={T.x1} y={ys[1]} h={T.h} {...t2} o={A.p('pc', 0.4)} />}
             {b === 6 && A.on('internet') && <Txt x={(P ? 44 : 84) + mw('192.168.10.105 ', P ? 19 : 21)} y={ys[1] + (P ? 60 : 62)} s={P ? 19 : 21} w={700} mono anchor="start" fill={FAULT_TEXT} o={A.p('internet', 0.3)}>{typ('· no internet', tp(A, 'internet', '· no internet'))}</Txt>}
             {b === 6 && !P && <Tag x={300} y={ys[1] + 96} anchor="start" text="not APIPA" s={19} o={A.p('notap', 0.4)} />}
@@ -1692,6 +1705,7 @@ function RoomPlan({ P, t, reduced, o = 1, red = 0, okO = 0, okPulse = 0, dhcpOk 
     </g>
   )
 }
+const SCEN_QS = ['usable or not?', 'same subnet?', 'why 169.254?']
 function ScenarioThree({ A, P }) {
   const b = A.b, t = A.t
   const G = scenGeo(P)
@@ -1782,6 +1796,14 @@ function ScenarioThree({ A, P }) {
       {P && twoO > 0.001 && <Txt x={270} y={264} s={19} w={700} fill={SEC} o={twoG}>its gateway sat outside its subnet</Txt>}
       {titleO > 0.001 && <Txt x={G.title[0]} y={G.title[1] + (P ? 12 : 0)} s={P ? 24 : 26} w={900} o={titleO}>Given a scenario…</Txt>}
       {pickO > 0.001 && <g opacity={pickO}><Tag x={G.pick[0]} y={G.pick[1] + (P ? 14 : 0)} text="?.?.?.?" mono s={20} dash minW={150} /></g>}
+      {/* b0: what the exam asks, and the question each scenario answers */}
+      {b === 0 && A.on('pick') && <g>
+        <Tag x={P ? 150 : 370} y={P ? 330 : 296} text="pick an address" s={19} o={A.p('pick', 0.4)} />
+        <Tag x={P ? 390 : 600} y={P ? 330 : 296} text="fix an address" s={19} o={A.p('pick', 0.4, 0.7)} />
+      </g>}
+      {b === 0 && A.on('three') && SCEN_QS.map((q, i) => (
+        <Tag key={q} x={P ? 270 : G.tabs[i][0]} y={P ? 404 + i * 46 : 390} text={P ? `${['1', '3', '4'][i]} · ${q}` : q} s={19} o={A.p('three', 0.4, 0.5 + i * 0.6)} hi={pulse(A, 'three', 1.0, 0.5 + i * 0.6)} />
+      ))}
       {/* ===== scenario 1 ===== */}
       {s1O > 0.001 && (
         <g opacity={s1O}>
@@ -1901,7 +1923,7 @@ const PAIRS = [
   { a: 'subnetting', b: 'summarizing', glyph: 'fork', ca: 'subnetting', cb: 'summarizing' },
   { a: 'VLSM', b: 'CIDR', glyph: 'tiers', ca: 'vlsm', cb: 'cidr' },
   { a: 'APIPA', b: 'RFC1918', glyph: 'tablet', ca: 'ap2', cb: 'private' },
-  { a: 'class', b: 'prefix', glyph: 'mask', ca: 'class', cb: 'real' },
+  { a: 'class', b: 'prefix', glyph: 'balance', ca: 'class', cb: 'real' },
 ]
 function CarveFinal({ A, P }) {
   const b = A.b

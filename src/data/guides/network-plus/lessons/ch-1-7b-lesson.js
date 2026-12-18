@@ -193,7 +193,7 @@ const LESSON_1_7B = {
         recapGlow: [['interesting', [2]], ['handy', null]],
         // «three» Part 3's card brightens; «tools» Part 1's card glows (plan SHOW)
         brightenCues: { three: 2, tools: 0 },
-        tags: [{ text: '+ 3 scenarios', cue: 'scenarios', at: [480, 506], pAt: [270, 446] }],
+        tags: [{ text: '+ 3 scenarios', cue: 'scenarios', at: [480, 470], pAt: [270, 446] }],
       },
       beats: [
         // b0
@@ -307,7 +307,7 @@ const LESSON_1_7B = {
         // b4
         {
           say: 'Where does each subnet start? Start from the new mask, written out in full: two fifty-five dot two fifty-five dot two fifty-five dot one ninety-two. Block size: two fifty-six minus one ninety-two is sixty-four. So the subnets start at zero, sixty-four, one twenty-eight, and one ninety-two.',
-          cues: { start: 'start', mask: 'mask', m2: 'fiftyfive#2', m3: 'fiftyfive#3', m192: 'ninetytwo', block: 'block', eq64: 'sixtyfour', seg0: 'zero', s64: 'sixtyfour#2', twentyeight: 'twentyeight', s192: 'ninetytwo#3' },
+          cues: { start: 'start', mask: 'mask', m1: 'fiftyfive', m2: 'fiftyfive#2', m3: 'fiftyfive#3', m192: 'ninetytwo', block: 'block', eq64: 'sixtyfour', seg0: 'zero', s64: 'sixtyfour#2', twentyeight: 'twentyeight', s192: 'ninetytwo#3' },
         },
         // b5
         {
@@ -684,7 +684,7 @@ const LESSON_1_7B = {
         },
         // b3
         {
-          say: 'The trap is the middle one. Slash twelve is eight bits in the first octet and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. So the mask is two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one.',
+          say: 'The trap is the middle one. Slash twelve is eight bits in the first octet, and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. Written as a mask, that\'s two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one.',
           cues: { trap: 'trap', bits8: 'eight', worth: 'worth', add240: 'forty', mask: 'mask', forty: 'forty#2', block: 'block', sixteen: 'sixteen#2', second: 'second#2', starts: 'starts', thirtyone: 'thirtyone' },
         },
         // b4
@@ -694,7 +694,7 @@ const LESSON_1_7B = {
         },
         // b5
         {
-          say: 'A few more ranges aren\'t private, but aren\'t ordinary public addresses either. First, three small documentation ranges. They\'re reserved for books, examples and labs, and never used on the real internet. That\'s why our labs use them to stand in for the internet: R1\'s internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten.',
+          say: 'A few more ranges aren\'t private, but aren\'t ordinary public addresses either. First, three small documentation ranges. They\'re reserved for books, examples and labs, and never used on the real internet. So our labs use them as the internet. R1\'s internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten.',
           cues: { few: 'few', ordinary: 'ordinary', documentation: 'documentation', reserved: 'reserved', never: 'never', labs: 'labs#2', r1s: 'r1s', r1ip: 'three#3', wh5: 'webhost', server5: 'server', hundred5: 'hundred' },
         },
         // b6
@@ -793,7 +793,7 @@ const LESSON_1_7B = {
         },
         // b6
         {
-          say: 'And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can\'t reach the internet while its neighbors can. That\'s not APIPA: it has a real address on the clinic\'s network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one.',
+          say: 'And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can\'t reach the internet while its neighbors can. That\'s not APIPA. It has a real address on the clinic\'s network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one.',
           cues: { pc: 'pc', five: 'five', internet: 'internet', neighbors: 'neighbors', notap: 'apipa', pool: 'real', gateway: 'gateway' },
         },
       ],
@@ -917,7 +917,7 @@ const LESSON_1_7B = {
         labDesc: LAB_DESC_1_7,
         lineCues: { l20: { desc: 'd20', opens: 'o20' }, l21: { desc: 'd21', opens: 'o21' }, l22: { desc: 'd22', opens: 'o22' } },
         // phone only, so the step-6 append fits the row's first line
-        rowDesc: { l21: { p: 'VLSM plan' } },
+        rowDesc: { l21: { p: 'VLSM plan' }, l20: { p: 'You add LobbyTablet' } },
         descAppend: {
           l20: { d: [['from Lab 17', 'seventeen', 1], ['· you add LobbyTablet', 'add20', 0]], p: [] },
           l21: { d: [['step 6: imaging room · .240/28', 'img240', 1]], p: [['· imaging at .240', 'img240', 0]] },
@@ -928,8 +928,8 @@ const LESSON_1_7B = {
         rowPulse: { twelve: 'p', slowly: 'p', apipa: 'l20', seventeen: 'l20', add20: 'l20', second: 'l21', imaging: 'l21', reaches: 'l22', eighteen: 'l22', there: 'next' },
         // CC9: the notes line under the rows
         footNote: {
-          d: 'Keep the files each lab saves: brightwater-1-7-addresses, -vlsm, -summary',
-          p: ['Keep the files each lab saves:', 'brightwater-1-7-addresses, -vlsm, -summary'],
+          d: 'Save as you go: brightwater-1-7-addresses (Lab 20) · -vlsm (21) · -summary (22)',
+          p: ['Save as you go: brightwater-1-7-', 'addresses (20) · -vlsm (21) · -summary (22)'],
           cue: 'files',
           glowCue: 'later',
         },
@@ -947,7 +947,7 @@ const LESSON_1_7B = {
         },
         // b2
         {
-          say: 'On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today\'s plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North\'s networks with one route.',
+          say: 'On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today\'s plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and one route reaches all four networks at North.',
           cues: { second: 'second', l21: 'twentyone', d21: 'fifty', o21: 'file', router: 'router', mask: 'mask', imaging: 'imaging', img240: 'forty', l22: 'twentytwo', d22: 'fortyfive', o22: 'opens', eighteen: 'eighteen', reaches: 'reaches' },
         },
         // b3

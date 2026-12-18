@@ -1227,7 +1227,7 @@ b2 SAY: "The three ranges. Ten dot zero dot zero dot zero, slash eight: about si
   offices"; «clinic» a chip "clinic: 192.168.10.0/24" UNDER row 3 (desktop start-anchored (560, 310); v2, motion M24:
   beside it ran to x ≈ 1043; phone the top lane for 2.5 s).
 
-b3 SAY: "The trap is the middle one. Slash twelve is eight bits in the first octet and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. So the mask is two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one."
+b3 SAY: "The trap is the middle one. Slash twelve is eight bits in the first octet, and four more in the second. Those four are worth one twenty-eight, sixty-four, thirty-two and sixteen, and they add up to two forty. Written as a mask, that's two fifty-five dot two forty dot zero dot zero. Block size: two fifty-six minus two forty, sixteen, counted in the second octet. So the range starts at one seventy-two dot sixteen and ends at one seventy-two dot thirty-one."
 - SHOW: «trap» row 2 gets an amber outline; «mask» AddrTiles "255 . 240 . 0 . 0" draw small under the table (desktop
   centred (480, 360), tiles 80; phone (270, 360), tiles 70) with tile 2 glowing from «forty» on; «Block» "256 − 240"
   types (desktop beside the tiles, start-anchored (720, 368); phone on its own line at (270, 410), v2, phone M15: there
@@ -1248,7 +1248,7 @@ b4 SAY: "So one seventy-two dot twenty dot five dot one is private. But one seve
 - Phone: each chip drops into one lane under the bar at y 540 with a leader to its spot, replacing the previous one
   after 2.2 s (v2, phone M15: y 500 was the bar's scale labels); "192.169.1.1 ✕ public" in the same lane.
 
-b5 SAY: "A few more ranges aren't private, but aren't ordinary public addresses either. First, three small documentation ranges. They're reserved for books, examples and labs, and never used on the real internet. That's why our labs use them to stand in for the internet: R1's internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten."
+b5 SAY: "A few more ranges aren't private, but aren't ordinary public addresses either. First, three small documentation ranges. They're reserved for books, examples and labs, and never used on the real internet. So our labs use them as the internet. R1's internet side is two oh three dot zero dot one one three dot one, and WebHost, the web server in our labs, is one ninety-eight dot fifty-one dot one hundred dot ten."
 (round 1, new beat) b6 SAY: "And one hundred dot sixty-four, slash ten, is for internet providers. When a provider hides many customers behind its own NAT, which is called carrier-grade NAT, it numbers them from this range. So if a home router's internet side shows a one hundred dot sixty-four address, it's behind the provider's NAT, not on a real public address." (old b6 → b7, the pin → b8)
 - (v3, beginner optional: WebHost, "out on the internet" in Part 1, is in a documentation range too; the sentence split
   also removed v2's two-word subtitle "like R1's".)
@@ -1379,7 +1379,7 @@ b5 SAY: "Two quick tickets to put this together. A PC can't ping one twenty-seve
   «ping→t2» ticket 2's line "can't ping 127.0.0.1" (red: the ticket's real failure); «software→sw5» a small three-row
   stack glyph (KIT MiniStack) beside it with its middle row glowing; «broken» its stamp "own stack broken".
 
-b6 SAY: "And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can't reach the internet while its neighbors can. That's not APIPA: it has a real address on the clinic's network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one."
+b6 SAY: "And a PC shows one ninety-two dot one sixty-eight dot ten dot one oh five, but can't reach the internet while its neighbors can. That's not APIPA. It has a real address on the clinic's network, so getting an address worked. Check its gateway and DNS settings next, bottom up, like chapter one point one."
 - SHOW: «PC» ticket 3's outline; «five» it types "192.168.10.105"; «internet» "· no internet" (red);
   «neighbors» "neighbors OK ✓"; «APIPA→notap» a neutral tag "not APIPA"; «pool» a chip "in
   Records' pool .100–.149 ✓"; «gateway» its stamp "check gateway + DNS".
@@ -1530,7 +1530,7 @@ b1 SAY: "Then the labs, in number order. Lab twenty, What Kind of Address Is Tha
   hours over 2 evenings" pulses (subCue); «opens→o20» "opens brightwater-1-6-map.pkt"; «seventeen» the row pulses and
   (desktop) "from Lab 17" types right-aligned under its right-hand text; «APIPA» the row's description glows.
 
-b2 SAY: "On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today's plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and reaches all four of North's networks with one route."
+b2 SAY: "On a second evening, Lab twenty-one, Carve the Block, about fifty minutes, in a new file: today's plan on a router, and a wrong mask you set on purpose, to see which pings it breaks. Its last step fits the imaging room into the free space, at dot two forty, just as we did today. Then Lab twenty-two, One Route for Four, about forty-five minutes. It opens the three-clinic file from Lab eighteen, and one route reaches all four networks at North."
 - (v2, SME S6 / beginner S12: in Lab 21 the learner SETS the wrong mask on purpose; SME S4: Lab 22 reaches four networks
   with one route, it doesn't replace four.)
 - SHOW: «second» the sub's "2 evenings" pulses; «twenty-one→l21» the Lab 21 row; «fifty→d21» "~50 min · Build the VLSM
