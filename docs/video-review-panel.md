@@ -207,3 +207,29 @@ move too (a flash, a caption, a moving chip). Class-plan homework rows need `row
 narration walks the list. A regression run of seven videos can exceed the background time limit: run the videos in
 two batches, and re-run a single flagged still before calling it a regression (a 10.5 s still in 1.5 under load did
 not reproduce).
+
+## Chapter 1.7 (Phase 226): three videos (25 + 31 + 29 min), full panel on each, two rounds
+
+Round 1 (all fifteen reviews graded GOOD): SME 208 / 306 / 304 claims, 0 wrong numbers in any part; the blind
+beginners answered 55, 47 and 45 of 55 quiz items from the videos alone (Part 3's misses were all Part 1–2 topics it
+doesn't revisit). With three videos, one consolidation agent per part turned five reviews into a narration list and
+one visual list per builder (with the lead checking every narration rewrite before recording). What the panel caught:
+- **Stale state between examples** (Part 3's main bug class): an h / b / block box or a card header kept the previous
+  example's value while the narrator moved on. Each builder got an explicit per-beat reset table (beat, cue, value).
+- **Exam traps worded loosely**: "one less than the next block" (sets up the .47.0 trap), "bigger than /24" (heard
+  the wrong way round), "any prefix anywhere" (contradicts the boundary rule), a summary shortcut without its
+  power-of-two condition, "a host can only use a gateway on its network" (the chapter hedges it).
+- **Phone legibility the capture lint can't see**: a spoken number split across the two subtitle lines ("one /
+  twenty-eight"), Unicode superscripts at half size, card names dropped from phone chips. Fixed centrally
+  (`keepNumbersTogether`, `supSpans` in Txt and np-1-6's Lt) rather than per scene.
+- **The class framing**: the plan crammed the rest of the chapter into one 9 px row (now the real ten rows), the
+  recap never handed over the three tools (now recap chips), the homework never said "no Packet Tracer tonight" or
+  which file each lab saves.
+- **The chapter text**: the review caught five places where the book said the same loose thing as the video
+  (pages 6, 7, 8, 9, 11, 12), one confusing quiz stem and a Lab 30 story clash; all fixed with the video.
+Round 2 (motion + phone, all three parts): every round-1 MUST fixed or close; the new MUSTs came from the fixes
+(a placeholder outline added to cure a blank frame then sat 23 s before its words; a pill that never finished typing
+because its cue was the last word of the beat; a third summary route wiped 0.7 s after it appeared by the twin
+reset). Process lessons: when a fix adds something to fill a blank or still frame, it must still follow
+"nothing before its word"; check the time left in the beat after a cue before typing text on it (≥ 0.6 s, or show
+it whole); a shared shell's reset cue can wipe a builder's last picture, so give the last worked picture a hold.
