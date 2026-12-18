@@ -33,7 +33,7 @@ const LESSON_1_7B = {
   partTitle: 'Carving, combining, and special addresses',
   blurb: 'Splitting a block by borrowing host bits, sizing for hosts or for subnets, VLSM for Dana\'s new building and why the largest subnet goes first, the five address classes and why CIDR replaced them, summarizing four networks into one route, the private ranges, APIPA and loopback, and three exam scenarios.',
   // estimate until recording (plan "Length": ≈ 27.5 min at 175 wpm, ≈ 30 min at 1.6's pace)
-  minutes: 30,
+  minutes: 29,
   // plan "Ready check" (numbers checked with Python's ipaddress)
   readyCheck: [
     {

@@ -41,19 +41,19 @@ export const CHAPTER_1_7_MAP = {
     {
       title: 'Reading an IPv4 address',
       short: 'Reading an IPv4 address',
-      minutes: 25,
+      minutes: 24,
       items: ['32 bits, two parts', 'Binary in your head', 'Masks and prefixes', 'Network, broadcast, usable'],
     },
     {
       title: 'Carving, combining, and special addresses',
       short: 'Carving, combining, special',
-      minutes: 30,
+      minutes: 29,
       items: ['Subnetting', 'VLSM', 'Classes', 'Summarization', 'Private and public', 'APIPA and loopback'],
     },
     {
       title: 'Subnetting workout',
       short: 'Subnetting workout',
-      minutes: 27,
+      minutes: 28,
       items: ['Ten exam patterns', 'h, b and the block'],
     },
   ],
@@ -74,7 +74,7 @@ const LESSON_1_7 = {
   partTitle: 'Reading an IPv4 address',
   blurb: 'What an IPv4 address really is: thirty-two bits in four octets, a network part and a host part, the subnet mask and the prefix length, the binary you can do in your head, how many hosts a prefix gives, how a device uses the mask, and the network, broadcast and usable addresses of any block, as Dana\'s new PC gets its wrong number found with nothing but a pencil.',
   // estimate until recording (plan "Length": ≈ 25 min recorded)
-  minutes: 25,
+  minutes: 24,
   // plan "Ready check" (numbers checked with Python's ipaddress; none copied from the quiz)
   readyCheck: [
     {

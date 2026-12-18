@@ -32,7 +32,7 @@ const LESSON_1_7C = {
   partTitle: 'Subnetting workout',
   blurb: 'Ten exam patterns, each worked once and then given back as a twin for you to try: sizing for a number of hosts, blocks in the third and second octets, dotted masks, usable or not, counting subnets, subnets and hosts together, starting from the class, summaries and the leftover space, all with the same three numbers: h, b and the block.',
   // estimate until recording (plan "Length": ≈ 26–28 min recorded)
-  minutes: 27,
+  minutes: 28,
   // plan "Ready check" (all new, checked with Python's ipaddress)
   readyCheck: [
     {
