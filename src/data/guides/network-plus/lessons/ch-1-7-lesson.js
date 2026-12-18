@@ -215,12 +215,15 @@ const LESSON_1_7 = {
         peekCues: { peek2: 1, peek3: 2 },
         peekEndCue: 'settle',
         brightenCues: { mh: 0, cb: 1, conversion: 0 },
-        // two fixed tags (both leave on b1's first cue, i1), then the aside in the first tag's place
+        // two fixed tags (both leave on b1's first cue, i1), then the aside in the first tag's place. All three sit inside
+        // Part 1's card under its items (desktop x 40–318, items end ≈ y 400; at y 506 they crossed the cards' bottom
+        // borders and the pills ran past the 24-unit margin); phones centre them in Part 1's open card.
         tags: [
-          { text: 'most math on the exam', cue: 't1', out: 'i1', at: [920, 506], anchor: 'end', pAt: [270, 420] },
-          { text: '+ useful on the job', cue: 't2', out: 'i1', at: [640, 506], anchor: 'end', pAt: [270, 456] },
+          { text: 'most math on the exam', cue: 't1', out: 'i1', at: [179, 426], pAt: [270, 420], pAnchor: 'middle' },
+          { text: '+ useful on the job', cue: 't2', out: 'i1', at: [179, 460], pAt: [270, 456], pAnchor: 'middle' },
         ],
-        aside: { text: 'every step, bit by bit', cue: 'aside', out: 'bye', at: [920, 506], anchor: 'end', pAt: [270, 450] },
+        // the aside stays to the scene's end (plan b2: "it stays"; a long dur instead of `out`)
+        aside: { text: 'every step, bit by bit', cue: 'aside', dur: 60, at: [179, 443], anchor: 'middle', pAt: [270, 450] },
       },
       beats: [
         // b0
@@ -840,6 +843,8 @@ const LESSON_1_7 = {
         rowPulse: { example: 'p', bk2: 'p', building: 'next', ready: 'next', there: 'next' },
         pagesPulse: { cue: 'change', part: 1 },
         rowGlyphs: { next: [['tiers', 'carve']] },
+        // the phone "Next class" row's description on one line (the full part title wrapped onto the row's border)
+        videoShort: { 2: 'Carving, combining, special' },
         // CC3: the practice checklist under the two rows (labPanel without a lab)
         labPanel: {
           title: 'Practice on the pages',
