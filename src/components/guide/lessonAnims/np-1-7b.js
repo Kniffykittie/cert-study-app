@@ -511,7 +511,7 @@ function AndFirst({ A, P }) {
           {[0, 1, 2].map(k => <Glow key={`kg${k}`} x0={cxs[k] - 36} y0={tagY - 19} w={72} h={26} k={Math.max(andsPulse, keepPulse)} />)}
           <Txt x={cxs[3]} y={tagY} s={19} w={800} o={andsO * (1 - workK)}>→ 0</Txt>
           {workK > 0.001 && (P
-            ? <Txt x={437} y={tagY + 24} s={19} w={800} fill={WARN} o={workK}>→ work it out</Txt>
+            ? <Txt x={cxs[3]} y={tagY} s={19} w={800} fill={WARN} o={workK}>→ ?</Txt>
             : <Txt x={cxs[3]} y={tagY} s={19} w={800} fill={WARN} o={workK}>→ work it out</Txt>)}
           <Glow x0={cxs[3] - 24} y0={tagY - 19} w={48} h={26} k={Math.max(andsPulse, zeroPulse)} />
           {/* .192 amber outline + interesting tag */}
@@ -599,7 +599,7 @@ function And26({ A, P }) {
   const t2 = `new PC .70${r64 > 0.5 ? ' · AND = 64' : ''}`
   // pill
   const qPillO = b === 1 ? A.p('question', 0.3) : b === 2 ? 1 - A.p('e2', 0.3) : 0
-  const capO = (b === 1 ? A.p('question', 0.4, 0.3) : b === 2 ? 1 : b === 3 ? 1 - A.p('means', 0.3) : 0) * ladO
+  const capO = (b === 1 ? A.p('question', 0.4, 0.3) : b === 2 ? 1 : b === 3 ? 1 - A.p('straight', 0.3) : 0) * ladO
   const snP = b === 1 ? pulse(A.since('sn'), 0.8) : 0
   // b3: the map
   const mapO = b === 3 ? A.p('means', 0.4, 0.2) : 0
@@ -638,7 +638,7 @@ function And26({ A, P }) {
         <AndLadder P={P} rows={rowsOf(lbl2, '01000110', a2, m2, res2 ? upTo(res2, cur2) : res2, e70)} {...L2} colHi={colStr > 0.001 ? { from: 0, to: 2, style: 'outline', o: colStr } : undefined} />
         {resOut > 0.001 && [g1, g2].map((G, j) => { const r = G[2][0]; return <Box key={j} x0={r.x0 - 6} y0={r.y0 - 5} w={r.x1 - r.x0 + 12} h={r.h + 10} o={resOut} c={PRI} sw={2.2} dash /> })}
         {qO > 0.001 && <Txt x={D ? 518 : 270} y={D ? 407 : 420} s={30} w={900} o={qO}>?</Txt>}
-        {[g1, g2].map((G, j) => { const m = G[1][0], c0 = m.cells[0], c1 = m.cells[1]; const x = P ? 100 : (c0.x + c1.x + c1.w) / 2, y = P ? m.y0 + m.h / 2 : G[0][0].y0 - 44; return <g key={j}><OkMark x={x} y={y} o={okO} s={0.85} />{b === 3 && <Burst x={x} y={y} s={okS} reduced={R} r={16} />}</g> })}
+        {[g1, g2].map((G, j) => { const m = G[1][0]; const x = P ? 100 : [324, 712][j] - tw(j ? t2 : t1, 19) / 2 - 20, y = P ? m.y0 + m.h / 2 : 262 - 7; return <g key={j}><OkMark x={x} y={y} o={okO} s={0.85} />{b === 3 && <Burst x={x} y={y} s={okS} reduced={R} r={16} />}</g> })}
       </g>
       {/* the network chips */}
       {diffO > 0.001 && (() => {
@@ -713,6 +713,7 @@ function Reserved({ A, P }) {
   const bcP = b === 2 ? tp(A, 'broadcast', 'broadcast .255') : b > 2 ? 1 : 0
   const usableP = b === 3 ? A.p('between', 2.6, 0, lin) : b > 3 ? 1 : 0
   const usableTxt = P ? 'usable .1–.254 · 254' : 'usable .1–.254'
+  const usRight = !P && b === 4 ? clamp(A.t / 0.4) : 0
   // chips
   const C1 = P ? [270, 42] : [680, 228], C2 = P ? [270, 42] : [680, 270]
   const promO = b === 0 ? A.p('promised', 0.4) * (P ? 1 - A.p('mask', 0.3) : 1) : b === 1 && !P ? 1 - A.p('routing', 0.3) : 0
@@ -779,25 +780,28 @@ function Reserved({ A, P }) {
   const mnO = b === 3 ? A.p('minus', 0.3) : b > 3 ? 1 : 0
   const laneBusy = P ? Math.max(promO, sumO, cO, c56O, inUseO, lbO, cTagO) : 0
   // the hull: our own outline, padded ≥ 16 around SW1's name, growing to take in the new laptop
-  const hullR = P ? [26, 118, mix(380, 514, lapO), 284] : [30, 132, mix(358, 448, lapO), 308]
+  const hullR = P ? [26, 118, mix(380, 514, lapO), 284 + 10 * lapO] : [30, 132, mix(358, 448, lapO), 308 + 18 * lapO]
   const lapXY = lanPoint(P, 'mini', 'newPC')
-  const bub = P ? [430, 178] : [548, 194]
+  const bub = P ? [430, 178] : [548, 202]
   const bubTxt = dhcpO > 0.5 ? 'DHCP: anyone?' : 'subnet?'
   const r1 = lanPoint(P, 'mini', 'R1')
   // «device» / «either»: a ghost PC labelled .0 / .255 drops onto the bar's end, bounces off with a neutral ✕ and fades
-  // (it carries into the next beat's first second; 0.7 / 0.6 s = the time left in b1 / b2 after the cue)
+  // (it carries into the next beat's first second; 1.4 / 2.0 s = the time left in b1 / b2 after the cue)
   const ghostS = (key, beat, left) => (b === beat ? A.since(key) : b === beat + 1 ? left + A.t : Infinity)
   const ghostDrop = ({ sx, side, label }) => {
-    if (!Number.isFinite(sx) || sx < 0 || sx > 1.9) return null
-    const x = side ? xR - (P ? 28 : 32) : xL + (P ? 28 : 32)
-    const land = G.top - (P ? 21 : 21)
-    const y = sx < 0.45 ? mix(land - (P ? 64 : 70), land, easeInOut(sx / 0.45)) : mix(land, land - (P ? 26 : 32), Math.sin(Math.PI * 0.5 * clamp((sx - 0.45) / 0.45)))
-    const o = clamp(sx / 0.15) * (1 - clamp((sx - 1.2) / 0.6))
+    if (!Number.isFinite(sx) || sx < 0 || sx > 1.25) return null
+    const ds = 0.9, hh = 26 * ds
+    const x = side ? xR - (P ? 32 : 36) : xL + (P ? 32 : 36)
+    const land = G.top - hh
+    // drop 0.35 s (ease-in), bounce 12 up and back by 0.75 s, gone by 1.2 s
+    const y = sx < 0.35 ? mix(land - (P ? 64 : 70), land, (sx / 0.35) ** 2) : land - 12 * Math.sin(Math.PI * clamp((sx - 0.35) / 0.4))
+    const o = clamp(sx / 0.12) * (1 - clamp((sx - 0.85) / 0.35))
+    const xo = clamp((sx - 0.35) / 0.12)
     return (
       <g opacity={o} data-obj="ghost pc">
-        <Dev type="pc" x={x} y={y} s={0.9} ghost={1} />
-        <Txt x={x + (side ? -36 : 36)} y={y + 7} s={19} w={800} mono anchor={side ? 'end' : 'start'}>{label}</Txt>
-        <XBadge x={x + (side ? 24 : -24)} y={y - 24} s={0.65} o={clamp((sx - 0.42) / 0.15)} tone="neutral" />
+        <g opacity={0.4}><Dev type="pc" x={x} y={y} s={ds} t={t} reduced={R} /></g>
+        <XBadge x={x} y={y - 5 * ds} s={0.6} o={xo} tone="neutral" />
+        <Txt x={x + (side ? -40 : 40)} y={y + 7} s={19} w={800} mono anchor={side ? 'end' : 'start'}>{label}</Txt>
       </g>
     )
   }
@@ -823,8 +827,8 @@ function Reserved({ A, P }) {
         </g>
       )}
       {/* ghost PCs refused at the band's ends */}
-      {ghostDrop({ sx: ghostS('device', 1, 0.7), side: 0, label: '.0' })}
-      {ghostDrop({ sx: ghostS('either', 2, 0.6), side: 1, label: '.255' })}
+      {ghostDrop({ sx: ghostS('device', 1, 1.4), side: 0, label: '.0' })}
+      {ghostDrop({ sx: ghostS('either', 2, 2.0), side: 1, label: '.255' })}
       {/* host bits */}
       <Txt x={P ? 24 : 500} y={P ? 318 : 124} s={19} w={700} anchor="start" fill={SEC}>host bits</Txt>
       <BitCells P={P} geo={hg} bits={hbBits} typeP={hbP} state={hbState} />
@@ -832,7 +836,9 @@ function Reserved({ A, P }) {
       <NumberLine P={P} at={at} thick={thick} block={256} labels="none" band={[0, 256]} bandO={wholeK >= 0.999 ? 1 : 0}
         bandTag={{ text: '192.168.10.0/24', p: bandTagP, o: wholeK > 0.9 ? 1 : 0 }}
         netTag={b >= 1 && netP > 0 ? { text: netShown, p: 1 } : undefined} bcTag={bcP > 0 ? { text: 'broadcast .255', p: bcP } : undefined}
-        usable={usableP > 0 ? { from: 1, to: 255, text: usableTxt, p: usableP } : undefined} />
+        usable={usableP > 0 ? { from: 1, to: 255, text: usableTxt, p: usableP, o: 1 - usRight } : undefined} />
+      {/* b4 (desktop): "usable" moves to the bar's right end so the bracket clears the broadcast outline */}
+      {usRight > 0.001 && <Txt x={xR} y={G.top - 14} s={20} w={800} anchor="end" o={usRight}>{usableTxt}</Txt>}
       {wholeK > 0.001 && wholeK < 0.999 && <rect x={G.x0} y={G.top} width={G.span * wholeK} height={thick} rx="5" fill={NET} stroke={PRI} strokeWidth="2.2" />}
       {/* .0 / /24 pulses in the band tag */}
       {(() => { const s = fs, full = '192.168.10.0/24', cx = (G.x0 + G.x1) / 2, cy = G.top + thick / 2 + 7; const a = subX(full, '.0', cx, s), c = subX(full, '/24', cx, s); return <g><Glow x0={a[0] - 3} y0={cy - s} w={a[1] - a[0] + 6} h={s + 8} k={zeroP} /><Glow x0={c[0] - 3} y0={cy - s} w={c[1] - c[0] + 6} h={s + 8} k={p24} /></g> })()}
@@ -857,8 +863,8 @@ function Reserved({ A, P }) {
       {!P && <Txt x={80} y={508} s={19} w={700} anchor="start" fill={SEC} o={inUseO}>in use: .1–.12</Txt>}
       {P && <TopChip text="in use: .1–.12" o={inUseO * (b === 3 ? 1 : 0)} />}
       {/* b4: the limited broadcast */}
-      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1]} text={allTxt} mono s={P ? 19 : 20} o={lbO * lbFade} p={A.on('all') ? 1 : lbP * (15 / allTxt.length)} fixedW={mw(allTxt, P ? 19 : 20) + 28} />
-      <Tag x={P ? 30 : C2[0]} y={P ? 118 : C2[1]} anchor={P ? 'start' : 'middle'} text="limited broadcast" s={P ? 19 : 20} o={limO} warn />
+      <Tag x={P ? 270 : C1[0]} y={P ? 42 : C1[1] + 16} text={allTxt} mono s={P ? 19 : 20} o={lbO * lbFade} p={A.on('all') ? 1 : lbP * (15 / allTxt.length)} fixedW={mw(allTxt, P ? 19 : 20) + 28} />
+      <Tag x={P ? 30 : C2[0]} y={P ? 118 : C2[1] + 16} anchor={P ? 'start' : 'middle'} text="limited broadcast" s={P ? 19 : 20} o={limO} warn />
       <Dock P={P} text={HALF} o={1 - laneBusy} />
     </g>
   )
@@ -1109,7 +1115,7 @@ function BlockThird({ A, P }) {
   const ambO = A.on('f240') || b > 0
   const intFrame = b === 0 ? A.p('interesting', 0.3) : b === 1 && P ? 1 - A.p('block', 0.3) : b >= 1 && !P ? 1 : 0
   const thirdP = b === 0 ? tp(A, 'third', 'interesting octet: the 3rd') : 1
-  const octO = (b === 0 ? A.p('third', 0.4) : 1) * (1 - zk)
+  const octO = b === 0 ? A.p('third', 0.4) : b === 1 ? 1 - A.p('starts', 0.4) : 0
   const l2 = '256 − 240' + (A.on('sixteen') || b > 1 ? ' = 16' : '')
   const l2p = b === 1 ? (A.on('block') ? 1 : 0) : b > 1 ? 1 : 0
   // b3: "h = 32 − 20" on «minus20», " = 12" on «twelve», then 2¹² and − 2 (phone: the powers on a 4th line)
@@ -1130,18 +1136,18 @@ function BlockThird({ A, P }) {
   const netTxt = typ('network ', netW) + typ('172.16.32.0', netP)
   const evK = b === 2 ? win(A, 'everything', 'zeros', 0.3, 0.4) : 0
   const zK = b === 2 ? win(A, 'zeros', 'broadcast', 0.3, 0.4) : 0
-  const ghO = b === 2 ? A.p('broadcast', 0.4) * (1 - A.p('fiftyfive', 0.4, 0.5)) : 0
   const nxO = b === 2 ? A.p('nx48', 0.4) : b === 3 ? 1 - A.p('usable', 0.3) : 0
   const nxPulse = b === 2 ? pulse(A.since('nx48'), 0.9) : 0
   const minusP = b === 2 ? tp(A, 'fortyseven', ' · 48 − 1 = 47') : b === 3 ? 1 : 0
   const endRing = b === 2 ? A.p('fortyseven', 0.8, 0, lin) : 0
   const endO = b === 2 ? A.p('fortyseven', 0.3) : b === 3 ? 1 - A.p('usable', 0.4) : 0
   const bcW = b === 2 ? A.p('bc2', 0.45, 0, lin) : b > 2 ? 1 : 0
-  const bcP = b === 2 ? tp(A, 'fiftyfive', '172.16.47.255', 0, 8) : b > 2 ? 1 : 0
+  const bcP = b === 2 ? A.p('bc2', 3.4, 0.6, lin) : b > 2 ? 1 : 0
   const bcTxt = typ('broadcast ', bcW) + typ('172.16.47.255', bcP)
   // b3
   const useP = b === 3 ? (A.on('fiftyfour') ? mix(0.5, 1, A.p('fiftyfour', 0.6)) : A.p('usable', 0.6) * 0.5) : 0
-  const useO = b === 3 ? 1 : b === 4 ? 1 - A.p('trap', 0.3) : 0
+  const useO = b === 3 ? 1 : b === 4 && P ? 1 : b === 4 ? 1 - A.p('trap', 0.3) : 0
+  const useLineO = !P && b === 4 ? A.p('trap', 0.3) : 0
   const useTxt = 'usable .32.1 – ' + (A.on('fiftyfour') || b > 3 ? '.47.254' : '') + (A.on('ninetyfour') || b > 3 ? ' · 4,094' : '')
   // b4
   const trapO = b === 4 ? A.p('trap', 0.4) : b > 4 ? 1 : 0
@@ -1154,19 +1160,16 @@ function BlockThird({ A, P }) {
   const firstR = b === 4 ? A.p('first', 0.8, 0, lin) : 0, firstO = (b === 4 ? A.p('first', 0.3) : 0) * slabO
   const lastR = b === 4 ? A.p('last', 0.8, 0, lin) : 0, lastO = (b === 4 ? A.p('last', 0.3) : 0) * slabO
   // the zoomed slabs: desktop 16 in the strip (50 wide); phone two rows of 8 (50 wide) that replace the line
-  const rowY = [446, 494], slabH = 38
+  const rowY = [446, 492], slabH = 38
   const slabRect = v => (P ? { x: 40 + ((v - 32) % 8) * 50, y: rowY[v < 40 ? 0 : 1], w: 50, h: slabH } : { x: G.xOf(v), y: G.top, w: G.xOf(v + 1) - G.xOf(v), h: G.thick })
   const lineO = P ? 1 - slabO : 1
   const s33 = slabRect(33)
-  const seamX = s33.x, seamY0 = s33.y - 12, seamY1 = s33.y + s33.h + 12
-  const chipPos = P ? [[270, 360], [270, 396]] : [[340, 258], [580, 258]]
+  const seamX = s33.x, seamY0 = s33.y - (P ? 4 : 12), seamY1 = s33.y + s33.h + (P ? 4 : 12)
+  const chipPos = P ? [[270, 352], [270, 398]] : [[340, 258], [580, 258]]
   const xa = G.xOf(32), xb = G.xOf(48)
   const lblY = G.y + (P ? 30 : 32)
   const tickO = {}
   for (let v = 0; v <= homeHi; v += 16) tickO[v] = (tSweep >= 1 ? 1 : clamp(tSweep * ((P ? 4 : 16) + 1.5) - v / 16)) * (1 - clamp(zk * 1.6))
-  // desktop broadcast readout: start-anchored left of the 48 tick so it never runs off the frame
-  const bcFull = 'broadcast 172.16.47.255'
-  const bcX = Math.max(40, xb - tw(bcFull, 20))
   return (
     <g data-obj="block third">
       <AddrHead P={P} addr={addrFull} pre="/20" preO={preO} addrP={addrP} slide={slide} />
@@ -1191,34 +1194,33 @@ function BlockThird({ A, P }) {
             netTag={netTxt ? { text: netTxt, p: 1, o: P ? 1 : 0 } : undefined} bcTag={P && bcTxt ? { text: bcTxt, p: 1 } : undefined}
             usable={useO > 0.001 && useP > 0 ? { from: 32.06, to: 47.94, text: useTxt, p: useP, o: useO } : undefined} />
         </g>
-        {P && slabO > 0.001 && <g opacity={slabO}>{netTxt && <Txt x={40} y={580} s={19} w={800} anchor="start">{netTxt}</Txt>}{bcTxt && <Txt x={40} y={606} s={19} w={800} anchor="start">{bcTxt}</Txt>}</g>}
+        {P && slabO > 0.001 && <g opacity={slabO}>{netTxt && <Txt x={40} y={580} s={19} w={800} anchor="start">{netTxt}</Txt>}{bcTxt && <Txt x={40} y={606} s={19} w={800} anchor="start">{bcTxt}</Txt>}<Txt x={40} y={632} s={19} w={800} anchor="start">{useTxt}</Txt></g>}
+        {useLineO > 0.001 && <Txt x={880} y={G.y + 90} s={20} w={800} anchor="end" o={useLineO}>{useTxt}</Txt>}
         {!P && netTxt && <Lt x={xa} y={G.y + 64} s={20} w={800} anchor="start">{netTxt}</Lt>}
-        {!P && bcTxt && <g>{xb > bcX && xb < bcX + tw(bcFull, 20) + 4 && <line x1={xb} y1={G.y + 12} x2={xb} y2={G.y + 70} stroke={SEC} strokeWidth="1.8" />}<Lt x={bcX} y={G.y + 90} s={20} w={800} anchor="start">{bcTxt}</Lt></g>}
+        {!P && bcTxt && <Lt x={xa} y={G.y + 90} s={20} w={800} anchor="start">{bcTxt}</Lt>}
         {/* «zeros»: the ".0" of the network readout glows */}
         {zK > 0.001 && (P ? <Glow x0={40 + tw('network 172.16.32', 19) - 4} y0={580 - 20} w={30} h={28} k={zK} /> : <Glow x0={xa + tw('network 172.16.32', 20) - 4} y0={G.y + 64 - 20} w={30} h={28} k={zK} />)}
-        {/* «broadcast» a ghost .255 where the broadcast readout's last octet will be typed */}
-        <Tag x={P ? 40 + tw(bcFull, 19) - 22 : bcX + tw(bcFull, 20) - 24} y={P ? 600 : G.y + 84} text=".255" mono s={19} o={ghO} dash />
         {/* «nx48» the 48 tick pulses with "next block"; «fortyseven» adds 48 − 1 = 47 */}
         {nxO > 0.001 && <g opacity={nxO}>
           <Glow x0={xb - 16} y0={G.top - 6} w={32} h={G.thick + 20} k={nxPulse} />
-          <line x1={xb} y1={G.top - 4} x2={P ? 352 : 244} y2={P ? 442 : 322} stroke={SEC} strokeWidth="1.8" />
-          <Tag x={P ? 346 : 236} y={P ? 424 : 304} anchor="start" text={'next block' + (P ? '' : typ(' · 48 − 1 = 47', minusP))} s={19} grow />
-          {P && minusP > 0 && <Txt x={350} y={396} s={19} w={800} anchor="start">{typ('48 − 1 = 47', minusP)}</Txt>}
+          <line x1={xb} y1={G.top - 4} x2={P ? 372 : 300} y2={P ? 434 : 302} stroke={SEC} strokeWidth="1.8" />
+          <Tag x={P ? 362 : 292} y={P ? 418 : 286} anchor="start" text={'next block' + (P ? '' : typ(' · 48 − 1 = 47', minusP))} s={19} grow />
+          {P && minusP > 0 && <Txt x={366} y={384} s={19} w={800} anchor="start">{typ('48 − 1 = 47', minusP)}</Txt>}
         </g>}
         {/* «forty-seven» the band's end ring */}
         {endO > 0.001 && <g opacity={endO}><circle cx={xb} cy={G.top + G.thick / 2} r={mix(12, 18, endRing)} fill="none" stroke={PRI} strokeWidth="2.6" /></g>}
         {/* b4 zoom: the slabs (each one 3rd-octet value = 256 addresses) */}
         {slabO > 0.001 && <g opacity={slabO} data-obj="slabs">
           {Array.from({ length: 16 }, (_, i) => { const v = 32 + i, r = slabRect(v); return <g key={v}><rect x={r.x + 1} y={r.y} width={r.w - 2} height={r.h} rx="4" fill={NET} stroke={PRI} strokeWidth="1.6" /><Txt x={r.x + r.w / 2} y={r.y + r.h / 2 + 7} s={P ? 19 : 20} w={800} mono>{String(v)}</Txt></g> })}
-          <Txt x={P ? 240 : 480} y={P ? 558 : G.y + 36} s={19} w={700} fill={SEC}>{P ? 'each slab = 256 addresses' : 'each slab = one 3rd-octet value = 256 addresses'}</Txt>
+          <Txt x={P ? 240 : 480} y={P ? 552 : G.y + 36} s={19} w={800}>{P ? 'each slab = 256 addresses' : 'each slab = one 3rd-octet value = 256 addresses'}</Txt>
         </g>}
         {seamO > 0.001 && <g opacity={seamO} data-obj="seam">
           <line x1={seamX} y1={seamY0} x2={seamX} y2={seamY1} stroke={WARN} strokeWidth="3.2" />
-          {(!P || arent < 0.999) && <Txt x={40} y={P ? 430 : 312} s={19} w={800} mono anchor="start" fill={WARN} o={P ? 1 - arent : 1}>.32.255 | .33.0</Txt>}
-          {arent > 0.001 && <text x={40} y={P ? 430 : 338} fontSize={19} fontWeight={800} textAnchor="start" fill={PRI} opacity={arent}>just a seam: usable <tspan fill={OK}>✓</tspan></text>}
+          {(!P || arent < 0.999) && <Txt x={40} y={P ? 436 : 312} s={19} w={800} mono anchor="start" fill={WARN} o={P ? 1 - arent : 1}>.32.255 | .33.0</Txt>}
+          {arent > 0.001 && <text x={40} y={P ? 436 : 338} fontSize={19} fontWeight={800} textAnchor="start" fill={PRI} opacity={arent}>just a seam: usable <tspan fill={OK}>✓</tspan></text>}
         </g>}
         {/* trap */}
-        {trapO > 0.001 && <Tag x={P ? 470 : 800} y={P ? 360 : 258} text="trap" s={20} o={trapO} warn />}
+        {trapO > 0.001 && <Tag x={P ? 476 : 800} y={P ? 398 : 258} text="trap" s={20} o={trapO} warn />}
         {lookK > 0.001 && [0, 1].map(j => {
           const [tx, ty] = chipPos[j]
           const sx = seamX, sy = s33.y
@@ -1247,8 +1249,8 @@ function BlockThird({ A, P }) {
           )
         })}
         {/* «first» / «last»: only the outer edges of the whole block */}
-        {firstO > 0.001 && (() => { const r = slabRect(32); return <circle cx={r.x + (P ? 1 : -6)} cy={r.y + r.h / 2} r={mix(P ? 10 : 12, P ? 16 : 18, firstR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={firstO} /> })()}
-        {lastO > 0.001 && (() => { const r = slabRect(47); return <circle cx={r.x + r.w + (P ? -1 : 6)} cy={r.y + r.h / 2} r={mix(P ? 10 : 12, P ? 16 : 18, lastR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={lastO} /> })()}
+        {firstO > 0.001 && (() => { const r = slabRect(32); return <circle cx={r.x + (P ? -4 : -8)} cy={r.y + r.h / 2} r={mix(P ? 8 : 10, P ? 12 : 14, firstR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={firstO} /> })()}
+        {lastO > 0.001 && (() => { const r = slabRect(47); return <circle cx={r.x + r.w + (P ? 4 : 8)} cy={r.y + r.h / 2} r={mix(P ? 8 : 10, P ? 12 : 14, lastR)} fill="none" stroke={PRI} strokeWidth="2.6" opacity={lastO} /> })()}
       </g>
       <Dock P={P} text={HALF} o={1} />
     </g>
@@ -1452,11 +1454,11 @@ function TicketSolve({ A, P }) {
   const m11 = b === 4 ? A.p('zb', 0.6, 0, backOut) : b > 4 ? 1 : 0
   if (m11 > 0.001) markers.push({ v: 11, label: '.11', drop: m11, lane: 2 })
   const m90 = b === 4 ? A.p('ninety', 0.5, 0, backOut) * (1 - A.p('one', 0.4)) : 0
-  if (m90 > 0.001) markers.push({ v: 90, label: '.90', drop: m90, o: m90, tone: 'note' })
+  if (m90 > 0.001) markers.push({ v: 90, label: null, drop: m90, o: m90, tone: 'note' })
   const m65 = b === 6 ? A.p('split', 0.5, 0.4, backOut) * (1 - backK) : 0
   if (m65 > 0.001) markers.push({ v: 65, label: null, drop: m65, o: m65, lane: 1 })
   // b6: .1 and .11 dim while the what-if holds; .70 and .65 carry their own labels beside their pins
-  markers.forEach(m => { if (b === 6 && (m.v === 1 || m.v === 11)) m.o = (m.o ?? 1) * (1 - 0.65 * wk); if (b === 6 && m.v === 70) m.label = null })
+  markers.forEach(m => { if (b === 6 && (m.v === 1 || m.v === 11)) m.o = (m.o ?? 1) * (1 - wk); if (b === 6 && m.v === 70) m.label = null })
   const q2 = b === 2 ? A.p('outside', 0.3) * (0.6 + 0.4 * pulse(A.since('outside'), 0.8)) : 0
   const blk0 = b === 3 ? A.p('sixtythree', 0.4) : b === 4 ? 1 : b === 5 ? 1 - A.p('one5', 0.3) : 0
   const itsNet = b === 3 ? A.p('nw3', 0.4) : b === 4 ? 1 : b === 5 ? 1 - A.p('one5', 0.3) : 0
@@ -1517,11 +1519,11 @@ function TicketSolve({ A, P }) {
     ExamRoom: P ? { addr: '.12' } : {},
     Records: P ? { addr: '.10' } : {},
   }
-  if (b === 4) nodes.ghost = { o: ghO, addr: '.90', addrO: ghO }
   const npP = pt('newPC'), swP = pt('SW1'), r1P = pt('R1'), fdP = pt('FrontDesk')
   const tellO = b === 3 ? A.p('tell', 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('fix', 0.3) : 0
   const tellP = b === 3 ? A.p('tell', 1.0, 0, lin) : 1
-  const xO = b === 3 ? A.p('hand', 0.3) : b === 4 ? 1 : b === 5 ? 1 - A.p('fix', 0.3) : 0
+  // the red ✕ on the new PC's cable steps aside while the green "could reach .90" path runs down that cable
+  const xO = b === 3 ? A.p('hand', 0.3) : b === 4 ? 1 - A.p('ninety', 0.3) * (1 - A.p('one', 0.3)) : b === 5 ? 1 - A.p('fix', 0.3) : 0
   const xAt = along([npP, swP], 0.25)
   const pings = []
   if (b === 5 && A.on('pings')) {
@@ -1555,6 +1557,15 @@ function TicketSolve({ A, P }) {
       {b === 2 && <Glow x0={L.r1Lbl[0] - 6} y0={L.r1Lbl[1] - 20} w={P ? 70 : 72} h={28} k={A.p('gw2', 0.3)} />}
       <PathD pts={[npP, swP, r1P]} p={tellP} o={tellO} c={WARN} />
       {xO > 0.001 && <XBadge x={xAt[0]} y={xAt[1] - 6} s={0.75} o={xO} />}
+      {/* the .90 what-if: a faded PC (the map's own PC drawing) on a dashed cable, labelled once */}
+      {ghO > 0.001 && (() => {
+        const gs = L.nodes.ghost[2]
+        return <g opacity={ghO} data-obj="ghost pc">
+          <line x1={swP[0]} y1={swP[1]} x2={ghP[0]} y2={ghP[1]} stroke={SEC} strokeWidth="2" strokeDasharray="6 5" opacity={0.6} />
+          <g opacity={0.4}><Dev type="pc" x={ghP[0]} y={ghP[1]} s={gs} t={t} reduced={R} /></g>
+          <Lt x={L.ghostAddr[0]} y={L.ghostAddr[1]} s={fs} w={700} mono anchor={P ? 'start' : 'middle'}>.90</Lt>
+        </g>
+      })()}
       {/* the .90 what-if */}
       {dirO > 0.001 && <g opacity={dirO}><PathD pts={[npP, swP, ghP]} p={A.p('ninety', 0.9, 0.2, lin)} c={OK} /><OkMark x={ghP[0] + (P ? 0 : 30)} y={ghP[1] - (P ? 30 : 34)} s={0.75} o={A.p('ninety', 0.3, 1.0)} /></g>}
       {/* the two symptoms */}
@@ -1566,7 +1577,7 @@ function TicketSolve({ A, P }) {
         return <g key={j} opacity={sympO}><Pkt x={x} y={y} t={j === 0 ? 'web' : 'ping'} s={P ? 0.9 : 0.87} /><Mark kind="fault" x={x + (P ? 30 : 32)} y={y - 16} s={0.6} o={xk} /></g>
       })}
       {remoteO > 0.001 && (P
-        ? <Tag x={26} y={184} anchor="start" text="looks remote" s={19} o={remoteO} warn />
+        ? <Tag x={26} y={158} anchor="start" text="looks remote" s={19} o={remoteO} warn />
         : <Tag x={40} y={500} anchor="start" text="looks remote" s={19} o={remoteO} warn />)}
       {!P && <Tag x={460} y={502} text="local? no → gateway" s={19} o={decO} />}
       {/* the card */}

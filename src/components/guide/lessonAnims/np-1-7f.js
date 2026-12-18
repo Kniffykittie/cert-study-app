@@ -160,8 +160,8 @@ function StageP4({ A, P, twin, scene }) {
   const lad2 = pp(A, 'nine4', 0.4) * (on(A, 'zero4') ? (on(A, 'isnt4') ? pp(A, 'isnt4', 0.4) : out(A, 'zero4', 0.3)) : 1)
   // F4: 255.255.0.255 → octets 3 and 4 in bits (ones after zeros)
   const r16 = on(A, 'zero4') ? pp(A, 'zero4', 0.3, 0.2) * out(A, 'isnt4', 0.3) : 0
-  const g3 = bitGeo(P, P ? { mode: 'big8', x: 32, y: 366, cell: 26, gap: 4 } : { mode: 'big8', x: 80, y: 330, cell: 44, gap: 6 })
-  const g4 = bitGeo(P, P ? { mode: 'big8', x: 272, y: 366, cell: 26, gap: 4 } : { mode: 'big8', x: 506, y: 330, cell: 44, gap: 6 })
+  const g3 = bitGeo(P, P ? { mode: 'big8', x: 32, y: 366, cell: 25, gap: 4 } : { mode: 'big8', x: 80, y: 330, cell: 44, gap: 6 })
+  const g4 = bitGeo(P, P ? { mode: 'big8', x: 268, y: 366, cell: 25, gap: 4 } : { mode: 'big8', x: 506, y: 330, cell: 44, gap: 6 })
   const cardX4 = on(A, 'after4') ? pp(A, 'after4', 0.3) : 0
   // --- twin
   const split2 = typed(A, [['192 = 2 ones', 'two7', 0.8], [' → /18', 'eighteen7', 0.4]])
@@ -326,29 +326,17 @@ function StageP5({ A, P, twin, scene }) {
         {pieceO > 0.001 && <g opacity={pieceO}>
           {[8, 9, 10, 11].map(v => <Txt key={v} x={X(v + 0.5)} y={G.y - G.thick / 2 + 8} s={P ? 21 : 22} w={800} mono>{v}</Txt>)}
         </g>}
-        {!P && joints.map((v, j) => {
-          const z = pp(A, 'zero4', 0.3, j * 0.12), f = pp(A, 'fiftyfive4', 0.3, j * 0.12)
-          const x = X(v)
-          return (
-            <g key={`j${v}`}>
-              <Lt x={x - 8} y={yT} s={20} w={800} mono anchor="end" o={f}>{`${v - 1}.255`}</Lt>
-              <Lt x={x + 8} y={yE} s={20} w={800} mono anchor="start" o={z}>{`${v}.0`}</Lt>
-              <Mark kind="ok" x={x - 8 - tw(`${v - 1}.255`, 20, 0.6) - 16} y={yT - 7} s={0.55} o={ok6 * f} />
-              <Mark kind="ok" x={x + 8 + tw(`${v}.0`, 20, 0.6) + 16} y={yE - 7} s={0.55} o={ok6 * z} />
-            </g>
-          )
-        })}
-        {P && joints.map((v, j) => {
+        {joints.map((v, j) => {
           const z = pp(A, 'zero4', 0.3, j * 0.12), f = pp(A, 'fiftyfive4', 0.3, j * 0.12)
           const x = X(v)
           const pair = [[`${v - 1}.255`, yT, f], [`${v}.0`, yE, z]]
           return (
             <g key={`pj${v}`}>
               {pair.map(([t, y, k]) => {
-                const lw = tw(t, 19, 0.6), x0 = x - (lw + 24) / 2
+                const fs = P ? 19 : 20, lw = tw(t, fs, 0.6), x0 = x - (lw + 24) / 2
                 return (
                   <g key={t}>
-                    <Lt x={x0} y={y} s={19} w={800} mono anchor="start" o={k}>{t}</Lt>
+                    <Lt x={x0} y={y} s={fs} w={800} mono anchor="start" o={k}>{t}</Lt>
                     <Mark kind="ok" x={x0 + lw + 15} y={y - 7} s={0.5} o={ok6 * k} />
                   </g>
                 )
@@ -358,12 +346,12 @@ function StageP5({ A, P, twin, scene }) {
         })}
         {/* the block's two ends */}
         <g opacity={pp(A, 'first4', 0.4)}>
-          <Txt x={P ? 24 : L.x0} y={yE + (P ? 52 : 0)} s={P ? 19 : 20} w={800} mono anchor="start">8.0</Txt>
-          <Txt x={P ? 24 : L.x0} y={yE + 24 + (P ? 52 : 0)} s={19} w={800} anchor="start" fill={SEC}>network</Txt>
+          <Txt x={P ? 24 : L.x0} y={yE + 52} s={P ? 19 : 20} w={800} mono anchor="start">8.0</Txt>
+          <Txt x={P ? 24 : L.x0} y={yE + 76} s={19} w={800} anchor="start" fill={SEC}>network</Txt>
         </g>
         <g opacity={pp(A, 'last4', 0.4)}>
-          <Txt x={P ? 516 : L.x1} y={yE + (P ? 52 : 0)} s={P ? 19 : 20} w={800} mono anchor="end">11.255</Txt>
-          <Txt x={P ? 516 : L.x1} y={yE + 24 + (P ? 52 : 0)} s={19} w={800} anchor="end" fill={SEC}>broadcast</Txt>
+          <Txt x={P ? 516 : L.x1} y={yE + 52} s={P ? 19 : 20} w={800} mono anchor="end">11.255</Txt>
+          <Txt x={P ? 516 : L.x1} y={yE + 76} s={19} w={800} anchor="end" fill={SEC}>broadcast</Txt>
         </g>
         {/* b2: answers */}
         <AnswerRows P={P} o={1 - trap} rows={ansRows(P, [

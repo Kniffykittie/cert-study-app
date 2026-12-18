@@ -440,7 +440,7 @@ function TwoParts({ A, P }) {
   const lineGlow = pl(A, 'line', 1.0)
   const cutK = A.p('wrong', 0.4) * (1 - A.p('pc', 0.4))
   const lineX = mix((L.net[1] + L.host[0]) / 2, (L.cut[0] + L.cut[1]) / 2, cutK)
-  const wiO = (k) => fin(A, k, 0.4)
+  const wiO = (k) => fin(A, k, 0.4) * fout(A, 'pc', 0.4) // the what-ifs leave with the wrong line on «pc»
   const routerP = A.p('router', 1.0, 0, lin), directP = A.p('directly', 0.9, 0, lin)
   const dockO = fin(A, 'pc', 0.5)
   const dockHi = pl(A, 'pc', 1.2)
@@ -689,7 +689,7 @@ function MaskLineScene({ A, P }) {
         {/* the mask */}
         <Txt x={P ? 270 : 40} y={P ? 182 : 229 + DY} s={20} w={800} anchor={P ? 'middle' : 'start'} o={P ? 1 - netBr : 1}>{typ('mask', maskLbl)}</Txt>
         {mrow > 0.001 && <BitCells P={P} geo={GM} bits={one > 0.001 || zero > 0.001 ? bits : null} cellO={cellO} netTo={netTo} state={mstate} dec={['255', '255', '255', m4]} decO={mdecO} o={mrow}
-          brackets={!P ? [{ from: 0, to: 24 + 2 * moveK > 25 ? 26 : 24, text: 'network', o: netBr * (1 - picK) }, { from: moveK > 0.5 ? 26 : 24, to: 32, text: 'host', o: hostBr }] : []} />}
+          brackets={!P ? [{ from: 0, to: 24 + 2 * moveK > 25 ? 26 : 24, text: 'network', o: netBr * (1 - picK) }, { from: moveK > 0.5 ? 26 : 24, to: 32, text: 'host', o: hostBr }] : [{ from: 24, to: 26, text: 'net', o: moveK }, { from: 26, to: 32, text: 'host', o: moveK }]} />}
         {/* the line */}
         {lineIn > 0.001 && !P && (() => {
           const [x] = GM.boundary(lineK)
@@ -711,10 +711,10 @@ function MaskLineScene({ A, P }) {
         {/* phone brackets: the curly brace + network pill, the host pill / mini brackets */}
         {P && (
           <g>
-            <Curly x={478} y0={GM.cells[0].y} y1={GM.cells[23].y + GM.h} o={netBr * (1 - moveK)} />
+            <Curly x={478} y0={GM.cells[0].y} y1={GM.cells[23].y + GM.h} o={netBr} />
             <Tag x={270} y={176} text="network" o={netBr} s={19} />
             <Tag x={270} y={432} text="host" o={hostBr * (1 - moveK)} s={19} />
-            <MaskLine P={P} geo={GM} k={lineK} bracketO={moveK} o={moveK} />
+            {/* /26: the brace keeps rows 1–3, and row 4 gets its own net | host brackets (MaskLine's per-row "net" tags sat too near the right edge) */}
           </g>
         )}
         {/* desktop b1 tags */}
@@ -781,7 +781,7 @@ function BitPlace({ A, P }) {
   const tilt = A.p('question', 0.5)
   const starAt = P ? [270, 184] : [mix(480, 300, paperIn), 140]
   // b3
-  const plusO = fin(A, 'adds', 0.3) * fout(A, 'plus', 0.3) // with the first "+128", not before
+  const plusO = fin(A, 'adds', 0.3) * fout(A, 'take', 0.3) // only with the "+128" / "+0" chips; the sum line brings its own "+"
   const add128 = fin(A, 'adds', 0.35) * fout(A, 'take', 0.3)
   const add0 = fin(A, 'nothing', 0.35) * (1 - A.p('nothing', 0.6, 0.9)) * fout(A, 'take', 0.3)
   const takeP = A.p('take', 0.9, 0, lin)
@@ -1329,17 +1329,17 @@ function PrefixMask({ A, P }) {
   if (b === 1) {
     const t1 = '255.', rest = '255.255', last = '.192'
     const k1 = A.p('d1', 0.3, 0, lin), k2 = A.p('d1', Math.max(0.6, (cueGap(A, 'f192', 'd1') ?? 2) - 0.6), 0.4, lin), k3 = A.p('f192', 0.3, 0, lin)
-    full = A.on('full') ? typ('mask: ', A.p('full', 0.3, 0, lin)) + typ(t1, Math.max(k1, A.p('full', 1.2, 0.3, lin) * 0.6)) + typ(rest, k2) + typ(last, k3) : ''
+    full = A.on('full') ? 'mask: ' + typ(t1, Math.max(k1, A.p('full', 1.2, 0, lin) * 0.6)) + typ(rest, k2) + typ(last, k3) : ''
     fullO = A.on('full') ? 1 : 0; fullHi = pl(A, 'f192', 1.2)
   }
   if (b === 2) {
-    full = A.on('dot') ? typ('mask: 255.255.240.0', A.p('dot', 3.0, 0, lin)) : 'mask: 255.255.255.192'
+    full = A.on('dot') ? 'mask: ' + typ('255.255.240.0', A.p('dot', 2.2, 0, lin)) : 'mask: 255.255.255.192'
     fullO = A.on('dot') ? 1 : fout(A, 'twenty', 0.3)
   }
-  if (b === 3) { full = A.on('m248') ? typ('mask: 255.255.248.0', A.p('m248', 1.0, 0, lin)) : 'mask: 255.255.240.0'; fullO = A.on('m248') ? 1 : fout(A, 'back', 0.3) }
+  if (b === 3) { full = A.on('m248') ? 'mask: ' + typ('255.255.248.0', A.p('m248', 0.8, 0, lin)) : 'mask: 255.255.240.0'; fullO = A.on('m248') ? 1 : fout(A, 'back', 0.3) }
   if (b === 4) {
-    const k = A.p('mt', Math.max(1, (cueGap(A, 'q192', 'mt') ?? 3.6) - 0.6), 0.3, lin)
-    full = A.on('mt') ? typ('mask: ', A.p('mt', 0.3, 0, lin)) + typ('255.255.255', k) + (A.on('q192') ? typ('.192', A.p('q192', 0.3, 0, lin)) : '') : ''
+    const k = A.p('mt', Math.max(1, (cueGap(A, 'q192', 'mt') ?? 3.6) - 0.3), 0, lin)
+    full = A.on('mt') ? 'mask: ' + typ('255.255.255', k) + (A.on('q192') ? typ('.192', A.p('q192', 0.3, 0, lin)) : '') : ''
     fullO = A.on('mt') ? 1 : 0; fullHi = pl(A, 'q192', 1.2)
   }
   const dockHi = pl(A, 'pc', 1.4)

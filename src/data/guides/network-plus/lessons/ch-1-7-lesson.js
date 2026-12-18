@@ -41,19 +41,19 @@ export const CHAPTER_1_7_MAP = {
     {
       title: 'Reading an IPv4 address',
       short: 'Reading an IPv4 address',
-      minutes: 24,
+      minutes: 25,
       items: ['32 bits, two parts', 'Binary in your head', 'Masks and prefixes', 'Network, broadcast, usable'],
     },
     {
       title: 'Carving, combining, and special addresses',
-      short: 'Carving, combining, special',
-      minutes: 29,
+      short: 'Carve, combine, special',
+      minutes: 31,
       items: ['Subnetting', 'VLSM', 'Classes', 'Summarization', 'Private and public', 'APIPA and loopback'],
     },
     {
       title: 'Subnetting workout',
       short: 'Subnetting workout',
-      minutes: 28,
+      minutes: 29,
       items: ['Ten exam patterns', 'h, b and the block'],
     },
   ],
@@ -74,7 +74,7 @@ const LESSON_1_7 = {
   partTitle: 'Reading an IPv4 address',
   blurb: 'What an IPv4 address really is: thirty-two bits in four octets, a network part and a host part, the subnet mask and the prefix length, the binary you can do in your head, how many hosts a prefix gives, how a device uses the mask, and the network, broadcast and usable addresses of any block, as Dana\'s new PC gets its wrong number found with nothing but a pencil.',
   // estimate until recording (plan "Length": ≈ 25 min recorded)
-  minutes: 24,
+  minutes: 25,
   // plan "Ready check" (numbers checked with Python's ipaddress; none copied from the quiz)
   readyCheck: [
     {
@@ -627,12 +627,12 @@ const LESSON_1_7 = {
         // b1
         {
           say: 'The first one has every host bit set to zero. It\'s the network address: the name of the subnet itself, and the way it\'s written in routing tables. For the clinic, that\'s dot zero. You can\'t give it to a device.',
-          cues: { first: 'first', hb0: 'zero', network: 'network', name: 'name', routing: 'routing', clinic: 'clinic', device: 'device' },
+          cues: { first: 'first', hb0: 'zero', network: 'network', name: 'name', routing: 'routing', clinic: 'clinic', device: 'give' },
         },
         // b2
         {
           say: 'The last one has every host bit set to one. It\'s the broadcast address: send to it, and every device on the subnet gets a copy. For the clinic, that\'s dot two fifty-five. A device can\'t have that one either.',
-          cues: { last: 'last', broadcast: 'broadcast', send: 'send', copy: 'copy', fiftyfive: 'fiftyfive', either: 'either' },
+          cues: { last: 'last', broadcast: 'broadcast', send: 'send', copy: 'copy', fiftyfive: 'fiftyfive', either: 'device#2' },
         },
         // b3
         {
@@ -823,7 +823,7 @@ const LESSON_1_7 = {
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         moveCue: 'move',
         // round 1: the three tools, typed into Part 1's card as they are named (same chips as Part 2's map)
-        recap: { part: 0, chips: [['h = 32 − prefix', 'tl1'], ['hosts = 2ʰ − 2', 'tl2'], ['block = 256 − mask', 'tl3']] },
+        recap: { part: 0, chips: [['h = 32 − prefix', 'tl1'], ['hosts = 2ʰ − 2', 'tl2'], ['block = 256 − octet', 'tl3']] },
         // Part 2's items in teaching order (= the order spoken)
         nextItemCues: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'],
       },

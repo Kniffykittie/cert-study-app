@@ -33,7 +33,7 @@ const LESSON_1_7B = {
   partTitle: 'Carving, combining, and special addresses',
   blurb: 'Splitting a block by borrowing host bits, sizing for hosts or for subnets, VLSM for Dana\'s new building and why the largest subnet goes first, the five address classes and why CIDR replaced them, summarizing four networks into one route, the private ranges, APIPA and loopback, and three exam scenarios.',
   // estimate until recording (plan "Length": ≈ 27.5 min at 175 wpm, ≈ 30 min at 1.6's pace)
-  minutes: 29,
+  minutes: 31,
   // plan "Ready check" (numbers checked with Python's ipaddress)
   readyCheck: [
     {
@@ -187,7 +187,10 @@ const LESSON_1_7B = {
         doneParts: true,
         donePop: 'single',
         // recall chips inside Part 1's card (phone: replacing its compact line in turn)
-        recap: { part: 0, chips: [['h = 32 − prefix', 'host'], ['hosts = 2ʰ − 2', 'usable'], ['block = 256 − mask', 'block']] },
+        recap: { part: 0, chips: [['h = 32 − prefix', 'host'], ['hosts = 2ʰ − 2', 'usable'], ['block = 256 − octet', 'block']] },
+        // round 1: the narration now spells out the interesting octet and says to keep all three handy, so the block chip
+        // glows on «interesting», and all three glow on «handy» (fills an 8 s still)
+        recapGlow: [['interesting', [2]], ['handy', null]],
         // «three» Part 3's card brightens; «tools» Part 1's card glows (plan SHOW)
         brightenCues: { three: 2, tools: 0 },
         tags: [{ text: '+ 3 scenarios', cue: 'scenarios', at: [480, 506], pAt: [270, 446] }],

@@ -170,7 +170,8 @@ function PartMap({ A, P, scene }) {
         // phone: an OPEN card with a recap (chapter 1.7 Part 1's closing map) lists its chips under its topics
         const recapOpenP = !!rcI && P && !compact
         // recap chips on the phone: the latest one whose cue has started replaces the compact card's line
-        const chipNow = rcI && P ? rcI.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
+        // (not for the part this map is closing: once "You are here" moves on, its folded row shows its title again)
+        const chipNow = rcI && P && i !== cur ? rcI.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
         // wrapItems (desktop): each topic's lines, and the line each topic starts on
         const itemFs = hasRecap ? 19 : sz
         const wrapOn = !!v.wrapItems && !P && n > 1
@@ -232,7 +233,7 @@ function PartMap({ A, P, scene }) {
               if (o <= 0.001) return null
               const y = P
                 ? c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((pt.items || []).length - 1) * 34 + 46 + j * 34
-                : c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 26
+                : c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 30
               const w = Math.round(t.length * 19 * 0.56 + 40)
               // recapGlow: the chip (or one word of it) glows on a cue
               const gl = (v.recapGlow || []).filter(([gk, idx]) => A.has(gk) && !A.reduced && (idx == null || idx.includes(j))).reduce((m, [gk, , word]) => { const b = bump(A.since(gk), 1.4); return b > m.k ? { k: b, word } : m }, { k: 0 })

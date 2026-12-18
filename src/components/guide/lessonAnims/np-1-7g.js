@@ -337,7 +337,8 @@ const P9_ROUTES = ['1 · 10.1.1.0/24', '2 · 10.1.2.0/23', '3 · 10.1.4.0/24']
 const P9_ROUTE_CUES = ['alone4', 'together4', 'alone4k2']
 function P9({ A, P, twin }) {
   const b = A.b
-  const W = twin.on ? 1 - clamp(twin.k / 0.8) : 1
+  // the worked frame (b4's three routes) stays until «twelve», when the twin's numbers start; the card flips on «turn»
+  const W = twin.on ? out(A, 'twelve5', 0.4) : 1
   const g0 = netGeo(P, 'row', 0, 7), g1 = P ? netGeo(P, 'row', 16, 23) : netGeo(P, 'row', 16, 31)
   const g2 = P ? netGeo(P, 'row', 8, 19) : netGeo(P, 'row', 8, 23)
   const g3 = netGeo(P, P ? 'grid4' : 'thin', 0, 31)
@@ -363,7 +364,7 @@ function P9({ A, P, twin }) {
           {/* HQ: a router left of the strip */}
           <g opacity={pp(A, 'hq0')}><Dev type="router" x={P ? 82 : 236} y={P ? 334 : 348} s={P ? 0.42 : 0.55} /><Lt x={P ? 82 : 236} y={P ? 380 : 394} s={19} w={800}>HQ</Lt></g>
           <Tag x={P ? 270 : 690} y={P ? tagA : 357} anchor={P ? 'middle' : 'start'} text="each /24" o={pp(A, 'twentyfour0') * (P ? out(A, 'multiple2') : 1)} />
-          <Tag x={P ? 270 : 290} y={P ? tagA : 404} anchor={P ? 'middle' : 'start'} text="multiples of 4" o={pp(A, 'multiple2')} />
+          <Tag x={P ? 270 : g0.box(4).x + 14} y={P ? tagA : 308} anchor={P ? 'middle' : 'start'} text="multiples of 4" o={pp(A, 'multiple2')} />
         </g>,
       )
     }
@@ -375,15 +376,15 @@ function P9({ A, P, twin }) {
       const capText = `${typ('summary = /24 − 1 bit', pp(A, 'summary1', 0.6))}${typ(' per doubling of N', pp(A, 'bits1', 0.6))}`
       els.push(
         <g key="cap" opacity={capO}>
-          {capText && <Lt x={P ? 40 : 80} y={P ? 476 : 430} s={P ? 19 : 20} w={800} anchor="start">{capText}</Lt>}
+          {capText && <Lt x={P ? 40 : 80} y={P ? 476 : 426} s={P ? 19 : 20} w={800} anchor="start">{capText}</Lt>}
           {/* the two conditions: N a power of two («power», «never»), then the start on a multiple of N («multiple») */}
           {P
             ? <Tag x={40} y={512} anchor="start" tone="amber" text={`N = 2, 4, 8, 16${on(A, 'never2') ? typ(' (not 6)', pp(A, 'never2', 0.5)) : ''}`} o={pp(A, 'power2')} p={pp(A, 'power2', 0.8)} />
             : <g>
-              <Tag x={80} y={470} anchor="start" tone="amber" text="N = 2, 4, 8, 16 only" o={pp(A, 'power2')} p={pp(A, 'power2', 0.8)} />
-              <Tag x={330} y={470} anchor="start" tone="no" text="6 → no single route" o={pp(A, 'never2')} p={pp(A, 'never2', 0.8)} />
+              <Tag x={80} y={462} anchor="start" tone="amber" text="N = 2, 4, 8, 16 only" o={pp(A, 'power2')} p={pp(A, 'power2', 0.8)} />
+              <Tag x={330} y={462} anchor="start" tone="no" text="6 → no single route" o={pp(A, 'never2')} p={pp(A, 'never2', 0.8)} />
             </g>}
-          <Tag x={P ? 40 : 80} y={P ? 636 : 506} anchor="start" tone="amber" text="start on a multiple of N" o={pp(A, 'multiple2')} p={pp(A, 'multiple2', 0.8)} />
+          <Tag x={P ? 40 : 80} y={P ? 636 : 502} anchor="start" tone="amber" text="start on a multiple of N" o={pp(A, 'multiple2')} p={pp(A, 'multiple2', 0.8)} />
         </g>,
       )
     }
@@ -595,7 +596,7 @@ function P10({ A, P, twin }) {
   if (twin.on) {
     els.push(<Lt key="img" x={(X(240) + X(256)) / 2} y={top + thick / 2 + 7} s={19} w={800} o={pp(A, 'turn5', 0.6, 0.3)}>{P ? 'imaging' : 'imaging room'}</Lt>)
     els.push(<rect key="f39" x={X(228) - 3} y={top - 5} width={X(240) - X(228) + 6} height={thick + 10} rx="7" fill="none" stroke={PRI} strokeWidth="2.6" opacity={pp(A, 'thirtynine7') * out(A, 'thirtytwo8')} />)
-    els.push(<Lt key="spare" x={(X(228) + X(232)) / 2} y={top + thick / 2 + 7} s={19} w={800} o={pp(A, 'spare8', 0.6, 0.3)}>{P ? 'spare' : 'spare /30'}</Lt>)
+    els.push(<Lt key="spare" x={(X(228) + X(232)) / 2} y={top + thick / 2 + 7} s={19} w={800} o={pp(A, 'spare8', 0.6, 0.3)}>{P ? '/30' : 'spare /30'}</Lt>)
     els.push(<Lt key="s29" x={(X(232) + X(240)) / 2} y={top + thick / 2 + 7} s={19} w={800} o={pp(A, 'thirtytwo8', 0.5, 0.4)}>/29</Lt>)
   }
   // ticks (zoom only): by 16 from the zoom until the twin, by 8 from «multiples»
@@ -794,8 +795,14 @@ function QuickRef({ A, P }) {
         const y = 136 + i * 30
         return (
           <g key={i}>
-            {lab > 0.001 && glow(80 + 23 * 12 - 5, y - 20, 9 * 12 + 10, 28, lab, 6)}
-            {r ? <Txt x={80} y={y} s={20} w={700} mono anchor="start">{r}</Txt> : <rect x={80} y={y - 18} width={180} height={22} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={slotO} />}
+            {i === DOC
+              ? <g>
+                {lab > 0.001 && glow(80 - 5, y + 26 - 20, 9 * 12 + 10, 28, lab, 6)}
+                <Txt x={80} y={y} s={20} w={700} mono anchor="start">{typ('192.0.2.0/24 · 198.51.100.0/24', pp(A, 'three2', 1.2))}</Txt>
+                <Txt x={80} y={y + 26} s={20} w={700} mono anchor="start">{typ('203.0.113.0/24', pp(A, 'three2', 0.8, 1.0))}</Txt>
+                {!on(A, 'three2') && <rect x={80} y={y - 18} width={180} height={22} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={slotO} />}
+              </g>
+              : r ? <Txt x={80} y={y} s={20} w={700} mono anchor="start">{r}</Txt> : <rect x={80} y={y - 18} width={180} height={22} rx="5" fill="none" stroke={SEC} strokeWidth="1.4" strokeDasharray="5 4" opacity={slotO} />}
             {m && <Txt x={540} y={y} s={20} w={700} anchor="start">{m}</Txt>}
           </g>
         )
@@ -816,7 +823,7 @@ function QuickRef({ A, P }) {
     const hO = pp(A, 'thirteen0', 0.5)
     els.push(
       <g key="tab" opacity={tabK} transform={`translate(${slide} 0)`}>
-        <rect x={P ? 24 : 60} y={P ? 70 : 78} width={P ? 492 : 840} height={P ? 564 : 342} rx="12" fill="none" stroke={SEC} strokeWidth="1.6" opacity="0.6" />
+        <rect x={P ? 24 : 60} y={P ? 70 : 78} width={P ? 492 : 840} height={P ? 564 : 368} rx="12" fill="none" stroke={SEC} strokeWidth="1.6" opacity="0.6" />
         {!P && <g opacity={hO}><Txt x={80} y={104} s={20} w={800} anchor="start" fill={SEC}>Range</Txt><Txt x={540} y={104} s={20} w={800} anchor="start" fill={SEC}>What it is</Txt></g>}
         {P && <Txt x={40} y={96} s={19} w={800} anchor="start" fill={SEC} o={hO}>Range · what it is</Txt>}
         {rows}
@@ -899,7 +906,7 @@ const LIGHTS = [
 ]
 export function deckGridGeo(P) {
   return Array.from({ length: 10 }, (_, i) => (P
-    ? { x: 30 + (i % 2) * 244, y: 262 + Math.floor(i / 2) * 72, w: 236, h: 64 }
+    ? { x: 30 + (i % 2) * 244, y: 270 + Math.floor(i / 2) * 72, w: 236, h: 64 }
     : { x: 48 + (i % 5) * 176, y: 250 + Math.floor(i / 5) * 126, w: 160, h: 110 }))
 }
 // DeckGrid({ P, o, p (fan-in 0..1), lit: [[card][badge] 0..1], pulse, swap (0..1 bump: pairs trade places and back) })
@@ -967,7 +974,7 @@ function WorkoutFinal({ A, P }) {
   const nums = chips(A, {
     // card two needs no b; from «deck» the chips read as the grid's legend (what each badge stands for)
     h: [{ cue: 'eleven1', value: P ? '11 · 2,046' : '= 11 · 2,046' }, { cue: 'three2', state: 'lit' }, { cue: 'deck2', value: 'host bits' }, { cue: 'h3', state: 'lit' }],
-    b: [{ cue: 'twentyone1', state: 'off' }, { cue: 'three2', state: 'lit' }, { cue: 'deck2', value: 'borrowed' }, { cue: 'b3', state: 'lit' }],
+    b: [{ cue: 'twentyone1', state: 'off' }, { cue: 'three2', state: 'lit' }, { cue: 'deck2', value: 'net bits' }, { cue: 'b3', state: 'lit' }],
     block: [{ cue: 'block1', value: '= 8' }, { cue: 'three2', state: 'lit' }, { cue: 'deck2', value: 'block size' }, { cue: 'block3', state: 'lit' }],
   })
   const examK = pp(A, 'exam3', 0.7)
@@ -1026,7 +1033,7 @@ function WorkoutFinal({ A, P }) {
       {swO > 0.001 && <Pill x={endX} y={endY} text={sw} s={19} c={stopped ? 'var(--success)' : PRI} anchor="end" o={swO} />}
       {examK > 0.001 && <g transform={`translate(${pillX} ${pillY}) scale(${pillPulse}) translate(${-pillX} ${-pillY})`}><Pill x={pillX} y={pillY} text={pillTxt} s={19} c={PRI} anchor="end" o={clamp(examK * 1.5)} /></g>}
       {P
-        ? <Txt x={270} y={630} s={19} w={800} o={pp(A, 'hand4')}>✎ by hand first</Txt>
+        ? <Txt x={270} y={638} s={19} w={800} o={pp(A, 'hand4')}>✎ by hand first</Txt>
         : <Pill x={480} y={492} text="✎ by hand first" s={19} c={PRI} o={pp(A, 'hand4')} />}
     </g>
   )

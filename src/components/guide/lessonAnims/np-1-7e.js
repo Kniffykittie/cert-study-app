@@ -13,7 +13,7 @@
 // Shared drawings: np-1-7.js (BitCells, MaskLine, AddrTiles, NumberLine, SplitBar, PowRow, MaskLadder, PowLadder, AddrGrid),
 // np-1-7w.js (WorkoutFrame, ThreeNums, Countdown, AnswerRows, WORK lanes, numTimeline). No red anywhere (plan Conventions).
 import { KIT, registerAnims, easeInOut } from '@/components/guide/LessonAnims'
-import { BitCells, bitGeo, MaskLine, AddrTiles, addrTilesGeo, NumberLine, SplitBar, blockGeo, PowRow, powRowGeo, MaskLadder, MASK_NINE, PowLadder, AddrGrid, addrGridGeo, Mark, tw, typ, WARN } from '@/components/guide/lessonAnims/np-1-7'
+import { BitCells, bitGeo, MaskLine, AddrTiles, addrTilesGeo, NumberLine, SplitBar, blockGeo, PowRow, powRowGeo, MaskLadder, MASK_NINE, PowLadder, AddrGrid, addrGridGeo, Mark, tw, typ, pow, num, WARN } from '@/components/guide/lessonAnims/np-1-7'
 import { WorkoutFrame, ThreeNums, threeNumsGeo, Countdown, AnswerRows, WORK, numTimeline, registerWorkoutStage } from '@/components/guide/lessonAnims/np-1-7w'
 
 const { Txt, Pill, clamp, mix, bump, shake } = KIT
@@ -322,6 +322,36 @@ function WorkoutOpen({ A, P }) {
 // ======================================================================================================================
 // toolkit — Three numbers and the kit (`workout-kit`)
 // ======================================================================================================================
+// The phone's powers grid (PowRow's 4 × 4 geometry): the shared cell draws "2ⁿ" at 19 units in --text-secondary, which
+// is small on a phone; here the base is 24 units (exponent 19) in --text-primary at 70%, the value mono 20 under it.
+function PhonePowRow({ cellO = [], hi = [], arrows = 0 }) {
+  const G = powRowGeo(true, { n0: 1, n1: 16 })
+  return (
+    <g data-obj="power row">
+      {G.boxes.map((bx, i) => {
+        const k = clamp(dflt(cellO[i], 0))
+        return (
+          <g key={bx.n}>
+            <Glow x={bx.x} y={bx.y} w={bx.w} h={bx.h} k={hi.includes(i) ? 1 : 0} />
+            <rect x={bx.x} y={bx.y} width={bx.w} height={bx.h} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" strokeDasharray={k > 0.001 ? undefined : '5 4'} />
+            {k > 0.001 && <g opacity={k}>
+              <Txt x={bx.x + bx.w / 2} y={bx.y + 25} s={24} w={800} o={0.7}>{pow(2, bx.n)}</Txt>
+              <Txt x={bx.x + bx.w / 2} y={bx.y + bx.h - 7} s={20} w={800} mono>{num(2 ** bx.n)}</Txt>
+            </g>}
+          </g>
+        )
+      })}
+      {arrows > 0.001 && G.boxes.slice(0, 12).map((a, i) => {
+        const nb = G.boxes[i + 1]
+        if (!nb || a.y !== nb.y) return null
+        const k = clamp(arrows * 12 - i)
+        if (k <= 0.001) return null
+        const mx = (a.x + a.w + nb.x) / 2
+        return <g key={`ar${i}`} opacity={k}><path d={`M ${a.x + a.w / 2 + 6} ${a.y - 4} Q ${mx} ${a.y - 22} ${nb.x + nb.w / 2 - 6} ${nb.y - 4}`} fill="none" stroke={WARN} strokeWidth="2.2" />{i === 0 || i === 2 ? <Txt x={mx} y={a.y - 24} s={19} w={800}>×2</Txt> : null}</g>
+      })}
+    </g>
+  )
+}
 // KitCard: the ProblemCard (np-1-7w.js geometry) with the mode tag optional (the toolkit's card has none until b8) and
 // highlights drawn behind or around its text.
 function KitCard({ P, lines = [], mode = null, flip, prev, marks = [] }) {
@@ -515,11 +545,13 @@ function WorkoutKit({ A, P }) {
       {/* b6 powers */}
       {powIn > 0.001 && <g opacity={powIn * (1 - powUp)} transform={`translate(0 ${-40 * powUp})`}>
         {morePulse > 0.001 && <rect x={box13.x - 4} y={box13.y - 4} width={box13.w + 8} height={box13.h + 8} rx="10" fill="none" stroke={PRI} strokeWidth="3" opacity={morePulse} />}
-        <PowRow P={P} n0={1} n1={16} fill={1} cellO={cellO} hi={hi} arrows={b === 6 && on(A, 'doubles6') ? { p: pp(A, 'doubles6', 1.2, 0, lin), from: 1, to: 13 } : null} />
+        {P
+          ? <PhonePowRow cellO={cellO} hi={hi} arrows={b === 6 && on(A, 'doubles6') ? pp(A, 'doubles6', 1.2, 0, lin) : 0} />
+          : <PowRow P={P} n0={1} n1={16} fill={1} cellO={cellO} hi={hi} arrows={b === 6 && on(A, 'doubles6') ? { p: pp(A, 'doubles6', 1.2, 0, lin), from: 1, to: 13 } : null} />}
       </g>}
       {tag2O > 0.001 && !P && <Txt x={80} y={268} s={19} w={800} anchor="start" fill={SEC} o={tag2O}>page 2&apos;s table</Txt>}
       {tag11O > 0.001 && <Txt x={P ? 508 : 880} y={P ? 556 : 432} s={19} w={800} anchor="end" fill={SEC} o={tag11O}>page 11</Txt>}
-      {stripO > 0.001 && <Txt x={P ? 40 : 80} y={P ? 280 : 266} s={20} w={800} anchor="start" o={stripO}>powers 2¹ … 2¹³</Txt>}
+      {stripO > 0.001 && <Txt x={P ? 40 : 80} y={P ? 280 : 266} s={20} w={800} anchor="start" o={stripO}>{typ('nine mask values', b === 7 ? tpc(A, 'nine7', 'nine mask values', 0.3) : 1)}</Txt>}
       {/* b7 nine masks + boundaries */}
       {maskO > 0.001 && <g opacity={maskO}>
         {MASK_NINE.map((v, i) => {
@@ -619,7 +651,7 @@ function P1({ A, P, twin }) {
   const xMark = b === 5 ? pp(A, 'short5', 0.3, 0.2) * (1 - pp(A, 'twentysix5', 0.3)) : 0
   const gwO = (b === 4 || b === 5) ? pp(A, 'gateway4', 0.4) * (1 - pp(A, 'twentysix5', 0.3)) : 0
   const qO = b === 4 ? pp(A, 'enough4', 0.3) : b === 5 ? 1 - pp(A, 'short5', 0.3) : 0
-  const needChip = P ? [240, 279] : [740, 312]
+  const needChip = P ? [240, 279] : [740, 296]
   const needO = b === 5 ? pp(A, 'thirtyone5', 0.4) : b === 6 ? 1 : 0
   const glowR = b === 5 ? bmp(A, 'counted5', 1.4) : 0
   // the trap pill (top lane, amber)
@@ -861,7 +893,9 @@ function p3Frame(A, P) {
   else if (b === 4) l2 = on(A, 'range4') ? build(A, [['172.16.0.0/12', 'range4'], [' · private (RFC1918)', 'private4']]) : 'mask 255.240.0.0'
   else if (b === 5) l2 = build(A, [['carrier-grade NAT', 'carriergrade5'], [': 100.64.0.0', 'sixtyfour5'], ['/10', 'ten5']])
   else l2 = on(A, 'nine6') ? typ('mask 255.255.0.0', tpc(A, 'nine6', 'mask 255.255.0.0', 0.5)) : ''
-  const worked = { lines: [{ t: l1, mono: l1mono }, { t: l2, mono: true }], pLines: [{ t: l1, mono: l1mono }, { t: l2, mono: true }] }
+  // b4–b5: the 10.100 example steps back while the range examples use line 2
+  const l1c = (b === 4 && on(A, 'private4')) || b === 5 ? KIT.tint('var(--text-primary)', 40) : undefined
+  const worked = { lines: [{ t: l1, mono: l1mono, c: l1c }, { t: l2, mono: true }], pLines: [{ t: l1, mono: l1mono, c: l1c }, { t: l2, mono: true }] }
   const t1 = latestTyped(A, [['10.77.200.3/11', 'ten7']])
   const t2 = latestTyped(A, [['Network and broadcast?', 'network7'], ['mask 255.224.0.0', 'twentyfour9']])
   const twin = { lines: [{ t: t1, mono: true }, { t: t2, mono: on(A, 'twentyfour9') }], pLines: [{ t: t1, mono: true }, { t: t2, mono: on(A, 'twentyfour9') }] }
@@ -907,14 +941,14 @@ function P3Stage({ A, P, twin }) {
   // ---- the number line (b2–b5; twin b9–b10); nl2 = b5's /10 axis
   let nl = null, nl2 = null
   if (b >= 2 && b <= 5) {
-    const same = b >= 4 ? pp(A, 'same4', 0.7) : 0
+    const same = b === 4 ? (on(A, 'same4') ? 1 : 0) : b >= 5 ? 1 : 0
     const wide = b === 5 ? pp(A, 'b64', 0.7) : 0
     let win = P ? [mix(64, 0, same), mix(128, 48, same)] : [0, mix(128, 48, same)]
     if (b === 5) win = [0, 48]
     const x0 = P ? (b >= 4 ? mix(256, 44, same) : 256) : 80
     const tk = k => (b === 2 ? pp(A, k, 0.3) : 1)
     const blk = 16
-    let band = [96, 112], bandO = b === 2 ? pp(A, 'starts2', 0.4) : b === 3 ? 1 : b === 4 ? 1 - pp(A, 'same4', 0.3) : 0
+    let band = [96, 112], bandO = b === 2 ? pp(A, 'starts2', 0.4) : b === 3 ? 1 : b === 4 ? 1 - pp(A, 'private4', 0.4) : 0
     let endTags = b === 3 ? [{ v: 112, text: 'next block', o: pp(A, 'broadcast3', 0.4) }] : []
     if (b === 4 && on(A, 'starts4')) { band = [16, 32]; bandO = pp(A, 'starts4', 0.4) }
     if (b === 4) endTags = [{ v: 31, text: build(A, [['16 + 16 − 1', 'minus4'], [' = 31', 'thirtyone4']]), o: pp(A, 'minus4', 0.3) }]
@@ -924,8 +958,8 @@ function P3Stage({ A, P, twin }) {
       ticks: b === 2 ? { 0: tk('zero2'), 16: tk('sixteen2'), 32: tk('thirtytwo2'), 48: tk('fortyeight2'), 64: tk('sixtyfour2'), 80: tk('eighty2'), 96: tk('ninetysix2'), 112: tk('twelve2'), 128: tk('twelve2') } : 1,
       labels: P ? 'auto' : 'all',
       lstub: P && b <= 4 ? [['0', tk('zero2') * (1 - same)], [' · 16', tk('sixteen2') * (1 - same)], [' · 32', tk('thirtytwo2') * (1 - same)], [' · 48 …', tk('fortyeight2') * (1 - same)]] : null,
-      o: (b === 2 ? pp(A, 'sixteens2', 0.4) : 1) * (b === 5 ? 1 - pp(A, 'carriergrade5', 0.4) : 1),
-      marker: b <= 4 ? { v: 100, label: '100', o: pp(A, 'hundred2', 0.3) * (b === 4 ? 1 - pp(A, 'same4', 0.3) : 1), drop: pp(A, 'hundred2', 0.5) } : null,
+      o: (b === 2 ? pp(A, 'sixteens2', 0.4) : 1) * (b === 4 ? (on(A, 'same4') ? pp(A, 'same4', 0.4) : 1 - pp(A, 'private4', 0.4)) : 1) * (b === 5 ? 1 - pp(A, 'carriergrade5', 0.4) : 1),
+      marker: b <= 4 && !(b === 4 && on(A, 'same4')) ? { v: 100, label: '100', o: pp(A, 'hundred2', 0.3) * (b === 4 ? 1 - pp(A, 'private4', 0.4) : 1), drop: pp(A, 'hundred2', 0.5) } : null,
       band, bandO, endTags,
     }
     if (b === 5) {
@@ -994,7 +1028,7 @@ function P3Stage({ A, P, twin }) {
       </g>
       <SplitChip x={SPL[0]} y={SPL[1]} text={split} o={splitO * (b >= 9 ? 1 : wk)} />
       {nl && nl.o > 0.001 && <g opacity={b >= 9 ? 1 : wk}>
-        {nl.lstub && <LeftStub G={blockGeo({ P, at: nl.at, window: nl.window })} parts={nl.lstub} />}
+        {nl.lstub && <g opacity={nl.o}><LeftStub G={blockGeo({ P, at: nl.at, window: nl.window })} parts={nl.lstub} /></g>}
         <NumberLine P={P} {...nl} octetLabel="2nd octet" octetAt="end-lane" />
         {tagHost && <Txt x={P ? 134 : 200} y={P ? 404 : 400} s={19} w={800} anchor="start">{tagHost}</Txt>}
       </g>}

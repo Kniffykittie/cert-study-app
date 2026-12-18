@@ -32,7 +32,7 @@ const LESSON_1_7C = {
   partTitle: 'Subnetting workout',
   blurb: 'Ten exam patterns, each worked once and then given back as a twin for you to try: sizing for a number of hosts, blocks in the third and second octets, dotted masks, usable or not, counting subnets, subnets and hosts together, starting from the class, summaries and the leftover space, all with the same three numbers: h, b and the block.',
   // estimate until recording (plan "Length": ≈ 26–28 min recorded)
-  minutes: 28,
+  minutes: 29,
   // plan "Ready check" (all new, checked with Python's ipaddress)
   readyCheck: [
     {
@@ -270,7 +270,7 @@ const LESSON_1_7C = {
       // visual.title / short = the WorkoutFrame top chip (desktop / phone), plan Set
       id: 'p1',
       title: 'Pattern 1: size for N hosts',
-      short: 'Pattern 1 · N hosts',
+      short: '1 · N hosts',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 1, title: 'Pattern 1 · size for N hosts', short: 'Pattern 1', pChip: '1 · N hosts', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
@@ -331,7 +331,7 @@ const LESSON_1_7C = {
     {
       id: 'p2',
       title: 'Pattern 2: the block in the third octet',
-      short: 'Pattern 2 · 3rd octet',
+      short: '2 · 3rd octet',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 2, title: 'Pattern 2 · block in the 3rd octet', short: 'Pattern 2', pChip: '2 · 3rd octet', twin: { cue: 'turn11' }, countdown: [{ cue: 'cd12', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
@@ -416,7 +416,7 @@ const LESSON_1_7C = {
     {
       id: 'p3',
       title: 'Pattern 3: the second octet, or no block',
-      short: 'Pattern 3 · 2nd octet',
+      short: '3 · 2nd octet',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 3, title: 'Pattern 3 · 2nd octet, or none', short: 'Pattern 3', pChip: '3 · 2nd octet', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
@@ -481,7 +481,7 @@ const LESSON_1_7C = {
     {
       id: 'p4',
       title: 'Pattern 4: a dotted mask',
-      short: 'Pattern 4 · dotted mask',
+      short: '4 · dotted mask',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 4, title: 'Pattern 4 · a dotted mask', short: 'Pattern 4', pChip: '4 · dotted mask', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { block: [{ cue: 'block2', value: '= 8' }, { cue: 'sixtyfour7', value: '= 64' }] } },
       beats: [
@@ -536,7 +536,7 @@ const LESSON_1_7C = {
     {
       id: 'p5',
       title: 'Pattern 5: is it usable?',
-      short: 'Pattern 5 · usable?',
+      short: '5 · usable?',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 5, title: 'Pattern 5 · is it usable?', short: 'Pattern 5', pChip: '5 · usable?', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], b: [{ cue: 'four1', state: 'off' }, { cue: 'thirtytwo7', state: 'off' }], block: [{ cue: 'four1', value: '= 4' }, { cue: 'thirtytwo7', value: '= 32' }] }, pill: { text: 'halfway', cue: 'halfway8' } },
       beats: [
@@ -591,9 +591,9 @@ const LESSON_1_7C = {
     {
       id: 'p6',
       title: 'Pattern 6: counting subnets',
-      short: 'Pattern 6 · count subnets',
+      short: '6 · count subnets',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6', pChip: '6 · count subnets', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'h2', state: 'lit' }, { cue: 'twelve2', value: '= 12' }, { cue: 'one4', value: '= 9' }, { cue: 'count5', state: 'empty' }, { cue: 'thirteen9', value: '= 13' }], b: [{ cue: 'b1', state: 'lit' }, { cue: 'four1', value: '= 4' }, { cue: 'seven4', value: '= 7' }, { cue: 'count5', state: 'q' }, { cue: 'four5', value: '= 4' }, { cue: 'b9', state: 'lit' }, { cue: 'three9', value: '= 3' }], block: [{ cue: 'block3', value: '= 16' }, { cue: 'around4', state: 'off' }, { cue: 'count5', state: 'empty' }, { cue: 'block10', value: '= 32' }] } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 6, title: 'Pattern 6 · counting subnets', short: 'Pattern 6', pChip: '6 · count subnets', twin: { cue: 'turn7' }, countdown: [{ cue: 'cd8', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'h2', state: 'lit' }, { cue: 'twelve2', value: '= 12' }, { cue: 'around4', state: 'q' }, { cue: 'one4', value: '= 9' }, { cue: 'count5', state: 'empty' }, { cue: 'thirteen9', value: '= 13' }], b: [{ cue: 'b1', state: 'lit' }, { cue: 'four1', value: '= 4' }, { cue: 'around4', state: 'q' }, { cue: 'seven4', value: '= 7' }, { cue: 'count5', state: 'q' }, { cue: 'four5', value: '= 4' }, { cue: 'b9', state: 'lit' }, { cue: 'three9', value: '= 3' }], block: [{ cue: 'block3', value: '= 16' }, { cue: 'around4', state: 'off' }, { cue: 'count5', state: 'empty' }, { cue: 'block10', value: '= 32' }] } },
       beats: [
         // b0
         {
@@ -653,9 +653,9 @@ const LESSON_1_7C = {
     {
       id: 'p7',
       title: 'Pattern 7: subnets and hosts together',
-      short: 'Pattern 7 · both',
+      short: '7 · both',
       page: 'patterns',
-      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7', pChip: '7 · both', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'five2', value: '= 5' }, { cue: 'change3', state: 'q' }, { cue: 'six4', value: 'need 6' }, { cue: 'twentyseven9', value: '= 5 → /27' }], b: [{ cue: 'three1', value: '= 3' }, { cue: 'four4', value: 'need 3' }, { cue: 'four8', value: '= 4' }] } },
+      visual: { kind: 'anim', name: 'workout-card', pattern: 7, title: 'Pattern 7 · subnets and hosts', short: 'Pattern 7', pChip: '7 · both', twin: { cue: 'turn6' }, countdown: [{ cue: 'cd7', digits: ['c3', 'c2', 'c1'] }], nums: { h: [{ cue: 'five2', value: '= 5' }, { cue: 'change3', state: 'q' }, { cue: 'six4', value: 'need 6' }, { cue: 'twentyseven9', value: '= 5 → /27' }], b: [{ cue: 'three1', value: '= 3' }, { cue: 'four4', value: 'need 3' }, { cue: 'four8', value: '= 4' }], block: [{ cue: 'turn6', state: 'off' }] } },
       beats: [
         // b0
         {
@@ -714,7 +714,7 @@ const LESSON_1_7C = {
     {
       id: 'p8',
       title: 'Pattern 8: start from the class',
-      short: 'Pattern 8 · class',
+      short: '8 · class',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 8, title: 'Pattern 8 · start from the class', short: 'Pattern 8', pChip: '8 · class', twin: { cue: 'turn3' }, countdown: [{ cue: 'cd4', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
@@ -759,7 +759,7 @@ const LESSON_1_7C = {
     {
       id: 'p9',
       title: 'Pattern 9: summarizing',
-      short: 'Pattern 9 · summary',
+      short: '9 · summary',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 9, title: 'Pattern 9 · summarizing', short: 'Pattern 9', pChip: '9 · summary', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'] }] },
       beats: [
@@ -819,7 +819,7 @@ const LESSON_1_7C = {
     {
       id: 'p10',
       title: 'Pattern 10: the leftover space',
-      short: 'Pattern 10 · leftover',
+      short: '10 · leftover',
       page: 'patterns',
       visual: { kind: 'anim', name: 'workout-card', pattern: 10, title: 'Pattern 10 · the leftover space', short: 'Pattern 10', pChip: '10 · leftover', twin: { cue: 'turn5' }, countdown: [{ cue: 'cd6', digits: ['c3', 'c2', 'c1'], low: true }] },
       beats: [

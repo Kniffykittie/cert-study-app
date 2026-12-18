@@ -742,8 +742,7 @@ function SizeTwo({ A, P }) {
       {/* the two cards */}
       {cards.map((c, i) => {
         const y0 = mix(c.y0, P ? c.y0 + 100 : 270, sideK)
-        const co = A.p(i === 0 ? 'first' : 'other', 0.4)
-        if (co <= 0.001) return null
+        const co = mix(0.35, 1, A.p(i === 0 ? 'first' : 'other', 0.4))
         return (
           <g key={i} opacity={co}>
             <rect x={c.x0} y={y0} width={c.x1 - c.x0} height={c.y1 - y0} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
@@ -1052,7 +1051,7 @@ function VlsmBuild({ A, P }) {
 // addresses, kerbs at the section edges, one car (a rounded box) per 16 addresses in used sections, the spare end left
 // empty with its name under the lot. sections [{ from, to, name, fill 0..1, dx }]; spare { from, to, glow, o }.
 // ====================================================================================================================
-function ParkingLot({ P, x0, x1, y0, y1, o = 1, sections = [], spare, kerbs = 1 }) {
+function ParkingLot({ P, x0, x1, y0, y1, o = 1, sections = [], spare, kerbs = 1, title, titleP = 1 }) {
   if (o <= 0.001) return null
   const ppu = (x1 - x0) / 256
   const X = v => x0 + v * ppu
@@ -1063,6 +1062,8 @@ function ParkingLot({ P, x0, x1, y0, y1, o = 1, sections = [], spare, kerbs = 1 
   return (
     <g opacity={o} data-obj="parking lot">
       <rect x={x0} y={y0} width={x1 - x0} height={H} rx="8" fill={tint('var(--text-secondary)', 10)} stroke={SEC} strokeWidth="2" />
+      {title && <Txt x={x0 + 4} y={y0 - 14} s={P ? 20 : 21} w={800} anchor="start">{typ(title, titleP)}</Txt>}
+      {Array.from({ length: 16 }, (_, k) => { const cx = X(k * 16 + 8), cy = y0 + H * 0.66; return <rect key={`sp${k}`} x={cx - carW / 2 - 2} y={cy - carH / 2 - 2} width={carW + 4} height={carH + 4} rx="5" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="4 3" opacity="0.6" /> })}
       {marks.map(v => <g key={v} stroke={SEC} strokeWidth="1.4" opacity="0.6"><line x1={X(v)} y1={y0} x2={X(v)} y2={y0 + 10} /><line x1={X(v)} y1={y1 - 10} x2={X(v)} y2={y1} /></g>)}
       {spare && (spare.glow || 0) > 0.001 && <rect x={X(spare.from)} y={y0 + 2} width={X(spare.to) - X(spare.from)} height={H - 4} rx="4" fill={WARN} opacity={0.3 * spare.glow} />}
       {spare && dflt(spare.o, 1) > 0.001 && (() => {
@@ -1221,6 +1222,8 @@ function VlsmBound({ A, P }) {
   const lotK = A.p('parking', 0.6) * fo(A, 'powers', 0.6)
   const barO = 1 - lotK
   const lotSecs = dxMax => BOUND_SEGS.map((s, i) => ({ ...s, name: i === 2 ? undefined : s.name, fill: i === 0 ? A.p('biggest', 0.8) : A.p('smaller', 0.6, (i - 1) * 0.6), dx: i === 2 ? dxMax * pk(A, 'anywhere', 1.6) : 0 }))
+  const lotTitle = A.on('tenants') ? 'parking lot · 4 tenants' : 'parking lot'
+  const lotTitleP = A.on('tenants') ? mix(11 / 23, 1, tp(A, 'tenants', lotTitle)) : tp(A, 'parking', 'parking lot')
   const lotSpare = { from: 228, to: 256, glow: pk(A, 'spare', 1.6) + (A.on('spare') ? 0.3 : 0), o: A.p('spare', 0.3) }
   // b8–b10: the zoom and the imaging room
   const zK = A.p('later8', 0.6, 0, easeInOut)
@@ -1323,7 +1326,7 @@ function VlsmBound({ A, P }) {
           </g>
         )}
         {/* the parking lot */}
-        <ParkingLot P={P} x0={60} x1={900} y0={140} y1={260} o={lotK} sections={lotSecs(70)} spare={lotSpare} kerbs={A.p('tenants', 0.4)} />
+        <ParkingLot P={P} x0={60} x1={900} y0={140} y1={260} o={lotK} sections={lotSecs(70)} spare={lotSpare} kerbs={A.p('tenants', 0.4)} title={lotTitle} titleP={lotTitleP} />
         {/* b7 tags */}
         <g opacity={b7O}>
           <TagPill x={480} y={312} text="≠ subnets" warn o={A.p('breaks', 0.3)} />
@@ -1404,7 +1407,7 @@ function VlsmBound({ A, P }) {
         </g>
       )}
       {/* the lot */}
-      <ParkingLot P={P} x0={24} x1={516} y0={190} y1={370} o={lotP} sections={lotSecs(30)} spare={lotSpare} kerbs={A.p('tenants', 0.4)} />
+      <ParkingLot P={P} x0={24} x1={516} y0={190} y1={370} o={lotP} sections={lotSecs(30)} spare={lotSpare} kerbs={A.p('tenants', 0.4)} title={lotTitle} titleP={lotTitleP} />
       {/* b8 «lab» → b10: the zoomed strip */}
       {stripK > 0.001 && (
         <g opacity={stripK}>
