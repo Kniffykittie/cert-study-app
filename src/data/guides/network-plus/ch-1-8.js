@@ -111,7 +111,7 @@ const ch_1_8 = {
           ] },
           { type: 'steps', items: [
             `Tuesday 10:00: North's broadband starts losing 4% of packets. The edge's measurements show it within seconds.`,
-            `Voice calls at North move to the 5G link automatically; staff notice nothing. X-ray uploads keep using broadband: TCP resends the lost pieces, so the upload still finishes, just a little slower. A live call can't wait for resends, so it moves.`,
+            `Voice calls at North move to the 5G link automatically; staff notice nothing. X-ray uploads keep using broadband: TCP resends the lost pieces, so the upload still finishes, only slower. A live call can't wait for resends, so it moves.`,
             `10:40: the provider fixes the cable line. The measurements recover and calls move back to broadband.`,
             `Next month a fourth clinic opens. The orchestrator already has its configuration; the edge is shipped, the receptionist plugs it in, and zero-touch provisioning brings it online with the same three policies.`,
           ] },
@@ -266,7 +266,7 @@ const ch_1_8 = {
           ['    - name: Set the NTP server', 'A label for this task'],
           ['      ios_config: { lines: ["ntp server {{ ntp_server }}"] }', 'Make sure this line is in the configuration; {{ ntp_server }} is filled in from a variable'],
           ['    - name: Set the login banner', 'The next task'],
-          ['      ios_banner: { banner: motd, text: "Authorized use only" }', 'Make sure the login (MOTD) banner has this text, and change nothing if it already does'],
+          ['      ios_banner: { banner: motd, text: "Brightwater Veterinary network. Authorized staff only." }', 'Make sure the login (MOTD) banner has this text, and change nothing if it already does'],
         ] },
         { type: 'p', text: `**2. Configuration drift and compliance.** [[config-drift|Configuration drift]] is the gap that grows between what a device's configuration should be and what it actually is, usually from manual or emergency changes nobody wrote down. For example, at 2 a.m. during an outage someone removed South's logging line to stop a flood of messages and never put it back; weeks later, nobody knows why South's logs are missing. Automation tools can compare every device's real configuration with the intended one and report the differences. **Compliance** checks go further: they test each device against a standard ("SSH only, no Telnet; NTP set; logging to the syslog server; banner present") and list every device that fails. The tool can then **remediate**, putting the intended configuration back, or flag the difference for a person to review.` },
         { type: 'p', text: `**3. Upgrades.** Upgrading the operating system on hundreds of devices by hand takes weeks and invites mistakes. An automated upgrade follows the same careful steps on every device: check the current version and free space, back up the configuration, copy the new image, verify its checksum (a hash: a fingerprint of the file, so a copy with even one changed bit is caught), reload in the maintenance window, then confirm interfaces, neighbors, and routes came back, and roll back if they didn't. Rollouts are usually **staged**: a few devices first, then the rest once those look healthy.` },
@@ -354,7 +354,7 @@ const ch_1_8 = {
         { type: 'example', title: 'Worked example: Brightwater\'s IPv6 plan', blocks: [
           { type: 'list', items: [
             `Provider assigns: **2001:db8:10::/48** (2001:db8::/32 is reserved for documentation, the IPv6 version of 192.0.2.0/24).`,
-            `Clinic LAN: 2001:db8:10:**1**::/64. Guest Wi-Fi: 2001:db8:10:**2**::/64. North clinic: 2001:db8:10:**11**::/64. The fourth group is the subnet number, written in hex like everything else, so 11 here is hex (17 in decimal), chosen to echo North's clinic number.`,
+            `Clinic LAN: 2001:db8:10:**1**::/64. Guest Wi-Fi: 2001:db8:10:**2**::/64. North clinic: 2001:db8:10:**11**::/64. The fourth group is the subnet number, written in hex like everything else, so 11 here is hex (17 in decimal); any unused value would do.`,
             `Records server: 2001:db8:10:1::10. The fourth group (1) picks the subnet; the last 64 bits (::10) pick the device.`,
           ] },
         ] },
@@ -401,7 +401,7 @@ const ch_1_8 = {
         ] },
         { type: 'example', title: 'Worked example: an IPv6-only phone reaches an IPv4-only server', blocks: [
           { type: 'steps', items: [
-            `The phone looks up legacy.example. The name has only an IPv4 address: 198.51.100.10.`,
+            `The phone looks up WebHost's name (WebHost is the IPv4-only web server from chapter 1.2's labs). The name has only an IPv4 address: 198.51.100.10.`,
             `DNS64 converts each octet to two hex digits by dividing by 16: 198 ÷ 16 = 12 remainder 6, and 12 is c in hex, so 198 = c6. Likewise 51 = 3 × 16 + 3 = 33, 100 = 6 × 16 + 4 = 64, and 10 = 0 × 16 + 10 = 0a. The four bytes fill the last two 16-bit groups, c633 and 640a, so DNS64 returns **64:ff9b::c633:640a** (also written 64:ff9b::198.51.100.10).`,
             `The phone sends an ordinary IPv6 packet to 64:ff9b::c633:640a. Its route for that prefix leads to the NAT64 gateway.`,
             `NAT64 recognizes the prefix, pulls out 198.51.100.10, and sends an IPv4 packet to it from the gateway's own IPv4 address, keeping a translation entry.`,

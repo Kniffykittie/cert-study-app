@@ -3768,7 +3768,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Plan the IPv6 subnets',
           story: 'Dana: "We have a /48. Let\'s write down where everything goes before anyone improvises."',
           content: 'Brightwater\'s block is 2001:db8:10::/48, which leaves the fourth group for numbering /64 subnets. Write a plan with one /64 each for: the clinic LAN (already 2001:db8:10:1::/64), guest Wi-Fi, the annex, and North and South clinics. Then shorten and expand one address each way: write 2001:0db8:0010:0002:0000:0000:0000:0001 in its shortest form, and 2001:db8:10:11::a in full.',
-          verify: 'A plan like: clinic LAN 2001:db8:10:1::/64, guest Wi-Fi 2001:db8:10:2::/64, annex 2001:db8:10:3::/64, North 2001:db8:10:11::/64, South 2001:db8:10:12::/64 (any unused fourth-group values work). Shortest form: 2001:db8:10:2::1. Full form: 2001:0db8:0010:0011:0000:0000:0000:000a. Check both with chapter 1.8\'s IPv6 tool.',
+          verify: 'A plan like: clinic LAN 2001:db8:10:1::/64, guest Wi-Fi 2001:db8:10:2::/64, annex 2001:db8:10:3::/64, North 2001:db8:10:11::/64, South 2001:db8:10:120::/64 (any unused fourth-group values work; Lab 24 uses :120: for South\'s LAN). Shortest form: 2001:db8:10:2::1. Full form: 2001:0db8:0010:0011:0000:0000:0000:000a. Check both with chapter 1.8\'s IPv6 tool.',
           checkpoint: {
             question: 'Why give guest Wi-Fi a full /64 instead of a smaller prefix to save addresses?',
             options: ['IPv6 forbids any other prefix length', 'SLAAC needs 64 bits for the interface ID', 'Guest devices need public IPv4 addresses', 'A /64 is the only prefix routers can store'],
