@@ -1,6 +1,6 @@
 # Network+ 1.8 Modern Network Environments, Part 2 "New wrappers, new addresses" — video plan
 
-Status: DRAFT v2 (all five plan reviews applied), 2026-12-18 · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-1-7.md and
+Status: APPROVED 2026-12-18 — v3 (all five reviewers APPROVE WITH CHANGES in the confirmation round; every required change applied, see Review log) · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-1-7.md and
 docs/video-plans/network-plus-1-7b.md (APPROVED v3, the newest multi-part plans) for format and depth,
 docs/video-plans/network-plus-1-6.md (single video) and docs/video-plans/network-plus-1-4.md (two parts sharing one map
 and one class plan). **Sibling plan written at the same time:** docs/video-plans/network-plus-1-8.md (Part 1 "Networks
@@ -40,7 +40,7 @@ docs/video-review-panel.md (through "Chapter 1.7 (Phase 226)") is applied up fro
     static / DHCPv6 / SLAAC; /64 because SLAAC needs 64 bits; random vs EUI-64 interface IDs; the link-local gateway;
     EUI-64 worked on 00:1b:63:84:45:e6 and 3c:52:82:1a:9f:07, the flip both ways (a6 → a4).
   - Compatibility: dual stack (A vs AAAA records, IPv6 tried first, two of everything, still needs IPv4); tunneling
-    (6in4 = protocol 41, GRE 47 (what Lab 24 shows if Packet Tracer falls back to GRE), the retired automatic types,
+    (6in4 = protocol 41, GRE 47 (what Lab 24 shows if the learner has to use GRE because Packet Tracer won't accept `tunnel mode ipv6ip`, v3), the retired automatic types,
     MTU 1480 / 1476, a firewall that checks only IPv4 rules lets the IPv6 inside slip past); NAT64 + DNS64
     (64:ff9b::/96, 198.51.100.10 → c633:640a digit by digit, the gateway's shared IPv4 address by port, the reply path,
     decoding); "which tool fits?" including "not enough IPv4 → IPv6 + NAT64, not dual stack".
@@ -58,7 +58,7 @@ docs/video-review-panel.md (through "Chapter 1.7 (Phase 226)") is applied up fro
   - **Lab 24 `ch1-8-across-the-ipv4-sea` "Across the IPv4 Sea: An IPv6 Tunnel Between Clinics"** (50 min,
     intermediate, opens **brightwater-1-7-summary.pkt** (Lab 22's save), saves **brightwater-1-8-tunnel.pkt**, which
     Lab 25 opens): HQ lo6 2001:db8:10:100::1/64 and South lo6 2001:db8:10:120::1/64 can't reach each other, Tunnel0
-    (2001:db8:10:ffff::1 / ::2, source G0/1, destination 172.16.2.2, `tunnel mode ipv6ip`, GRE fallback), IPv6 static
+    (2001:db8:10:ffff::1 / ::2, source G0/1, destination 172.16.2.2, `tunnel mode ipv6ip`, the GRE option if PT rejects it), IPv6 static
     routes via the far tunnel end, protocol 41 (or 47) in the PDU, tunnel MTU 1480 / 1476, DNS64 addresses on paper
     (198.51.100.10 → 64:ff9b::c633:640a, 203.0.113.6 → 64:ff9b::cb00:7106, c000:201 → 192.0.2.1). Uses page 10.
   - **Lab 25 `ch1-8-golden-config` "The Golden Config: Backups, Drift, and Versions"** (50 min, intermediate, opens
@@ -107,12 +107,14 @@ look-alikes and its whiteboard answers.
 
 ## Length
 Counted by script from the SAY lines below (3 narrated exam pins included; method in "Motion plan check"):
-- **v2: 5,772 words, 26 scenes, 149 beats → ≈ 33 min** at the Heart voice's ≈ 175 wpm (≈ 35.6 min at 1.6's recorded 162
+- **v3: 5,772 words, 26 scenes, 149 beats → ≈ 33 min** at the Heart voice's ≈ 175 wpm (≈ 35.6 min at 1.6's recorded 162
   wpm), under the ~40-minute ceiling. The plan review added 177 words net (v1: 5,595): the moved VM closed on screen
   (vxlan-walk b7), the "how it learned that" promise (vxlan-walk b1 → dci b4), the solicited-node group explained
   (no-broadcast b2), the /56 tied to its two hex digits (prefixes b4), why /96 (nat64 b2), the GRE fallback (tunnel b3–b4,
   homework b2), the MTU defined in place (headers b4) and five glosses (hypervisor, clusters, global addresses, Riverside,
-  compatibility requirements); ipv6-why b0–b1 lost their repeat of the open.
+  compatibility requirements); ipv6-why b0–b1 lost their repeat of the open. v2: 5,772; the v3 confirmation round
+  netted 0 (open b7 "jobs" +1, vxlan-why b0's trimmed gloss −2, eui64 b2's universal/local line +3, tunnel b3's GRE
+  line 0, homework b2's GRE line −2).
 - **Why this length:** this part carries the chapter's three slowest topics, and the brief asks for them digit by digit:
   the VXLAN wrapper field by field (with its five-step walk and the 50-byte MTU cost), every IPv6 shortening and
   expansion step (three shortenings and one expansion worked group by group, five invalid patterns), EUI-64 twice bit by
@@ -123,7 +125,7 @@ Counted by script from the SAY lines below (3 narrated exam pins included; metho
   standard.
 - **Split check:** Part 2 can't split further without separating Labs 23–24 from the pages they need (9 and 10).
 - No spoken video durations; lab times are spoken in the class plan and the homework only. The half-time line
-  ("We're about halfway through today's class") opens `prefixes` b0 at 52% of the words (2,996 of 5,772).
+  ("We're about halfway through today's class") opens `prefixes` b0 at 52% of the words (2,995 of 5,772, v3).
 
 ## Addresses and names (one source of truth: the chapter pages and the three labs; every number checked by script)
 - **Brightwater Veterinary Clinic**, mentor **Dana**, the learner = the junior tech. Clinic LAN 192.168.10.0/24: **R1**
@@ -223,11 +225,11 @@ pages 4, 9, 10 and 11 and Labs 23–24 (checked by script).
 
 | # | id | title | words | page | hero animation | pins / labs |
 |---|---|---|---|---|---|---|
-| 1 | open | Clashing addresses, missing addresses | 291 | vxlan | `wrap-open` (new; TenantBox, AddrGrid, Whiteboard) | — |
+| 1 | open | Clashing addresses, missing addresses | 292 | vxlan | `wrap-open` (new; TenantBox, AddrGrid, Whiteboard) | — |
 | 2 | title | New Wrappers, New Addresses | 8 | — | `title-icons` (reused) | — |
 | 3 | map | The chapter map | 72 | — | `part-map` (reused, two parts, current 1) | — |
 | 4 | plan | Class plan | 114 | — | `class-plan` intro (reused + doneSummary) | Labs 23–25 |
-| 5 | vxlan-why | One subnet across racks | 255 | vxlan | `vxlan-why` (new; Fabric, VmChip, AddrGrid) | — |
+| 5 | vxlan-why | One subnet across racks | 253 | vxlan | `vxlan-why` (new; Fabric, VmChip, AddrGrid) | — |
 | 6 | vxlan-wrap | Wrap the whole frame | 238 | vxlan | `vxlan-wrap` (new; Fabric, WrapBar, KIT Chip, AddrGrid) | — |
 | 7 | vxlan-walk | Follow one frame | 312 | vxlan | `vxlan-walk` (new; Fabric, VmChip, WrapBar, KIT Chip) | Lab 19 callback |
 | 8 | headers | The wrapper up close | 194 | vxlan | `header-fields` (reused + ruler, CC9) → MtuBar (on PlanBar) | — |
@@ -241,14 +243,14 @@ pages 4, 9, 10 and 11 and Labs 23–24 (checked by script).
 | 16 | types | Address types | 335 | ipv6 | `ipv6-types` (new; PrefixRuler = PlanBar + CC4 tickFmt) | exam pin, Lab 23 |
 | 17 | no-broadcast | No broadcast: NDP | 188 | ipv6 | `ipv6-ndp` (new; LanMap mini, MsgLadder) | Lab 23 |
 | 18 | slaac | Addresses that build themselves | 184 | ipv6 | `ipv6-slaac` (new; LanMap mini, HexTiles, AddressCard) | Lab 23 |
-| 19 | eui64 | EUI-64, step by step | 398 | ipv6 | `eui64` (new; Laptop, HexTiles byte tiles, BitCells) | Part 1 callback |
+| 19 | eui64 | EUI-64, step by step | 401 | ipv6 | `eui64` (new; Laptop, HexTiles byte tiles, BitCells) | Part 1 callback |
 | 20 | dual-stack | Run both | 218 | ipv6-transition | `dual-stack` (new; LanMap + CC10, WrapBar, FeatureTracker) | Lab 23 |
 | 21 | tunnel | Carry IPv6 across IPv4 | 247 | ipv6-transition | `ipv6-tunnel` (new; ClinicWan, WrapBar, MtuBar, FeatureTracker) | Lab 24 |
 | 22 | nat64 | An IPv6-only phone meets an IPv4-only server | 446 | ipv6-transition | `nat64` (new; MsgLadder, HexConv, HexTiles, FeatureTracker) | Lab 24 |
 | 23 | which-tool | Which tool fits? | 103 | ipv6-transition | `which-tool` (new; FeatureTracker, RowTable) | exam pin |
 | 24 | final | Dana's whiteboard, done | 95 | compare | `wrap-final` (new; Whiteboard, LookAlikes) | — |
 | 25 | next | The map, complete | 29 | — | `part-map` closing (reused) | — |
-| 26 | homework | Homework | 218 | — | `class-plan` homework (reused) | Labs 23–25 |
+| 26 | homework | Homework | 216 | — | `class-plan` homework (reused) | Labs 23–25 |
 | | | **total** (149 beats) | **5,772** | ≈ 33 min at 175 wpm · ≈ 35.6 min at 162 wpm | | |
 
 Scene files (settled v1.1, reconciliation decision 1; roughly equal thirds): **np-1-8c.js** = open, vxlan-why,
@@ -470,14 +472,16 @@ b5 SAY: "And IPv6 brings its own puzzle. Dana's phone is on a mobile network tha
 
 b6 SAY: "Those are the four questions on Dana's whiteboard today. Two customers on one range. Riverside, the animal hospital that stores Brightwater's X-rays, whose servers must move between racks, and even between buildings, and keep their addresses. The clinic's new block to plan. And her phone, which has to reach WebHost."
 - SHOW: «questions» (the 1.5/1.6 media-open) the phone/WebHost line, the address block and the clinic fade in the first
-  0.25 s while the board (np-1-5 Whiteboard, deck WB_DECK_18B, four card slots) draws; «customers» card 1 "Two customers"
+  0.25 s while the board (np-1-5 Whiteboard, deck WB_DECK_18B, four card slots) draws (v3, beginner NEW-2: each card carries a small number "1"–"4" (19 / 800) in its
+  top-left corner from the moment it draws, the glyphs sitting in its top-right, so the later "job one … job four"
+  points at a card, and b7 calls them "jobs"); «customers» card 1 "Two customers"
   / "both 10.0.0.0/24"; «Riverside» card 2 title "Riverside" with a small rack glyph (np-1-2 Glyph `rack`) in its
   corner; «X-rays→xrays6» a small X-ray glyph (np-1-6 StoryGlyph `xray`) joins the rack glyph; «move» its sub "VM
   moves, keeps IP"; «buildings» a second rack glyph pops beside the first (two places, not one); «block» card 3 "New
   block" / "2001:db8:10::/48"; «phone» card 4 title "Dana's phone" with a tablet glyph in its corner; «WebHost» its sub
   "IPv6-only → WebHost".
 
-b7 SAY: "Two big ideas solve all four: new wrappers, and new addresses. We'll start with the wrappers."
+b7 SAY: "Two big ideas solve all four jobs: new wrappers, and new addresses. We'll start with the wrappers."
 - SHOW: «wrappers» desktop: the right panel line 1 "new wrappers" (628, 160) 22 / 800 with a thin leader to cards 1 and
   2, which glow; «addresses» line 2 "new addresses" (628, 196), cards 3 and 4 glow; «start» line 1 pulses. Phone: the
   two words under the board (centred (270, 432) / (270, 466)), the same glows.
@@ -544,7 +548,7 @@ b1 SAY: "Then all three of the chapter's labs. Lab twenty-three, Two Stacks, ope
 - SHOW: «labs→labs» three dashed lab-row outlines; «twenty-three→l23» the Lab 23 row "Lab 23: Two Stacks"; «opens→o23»
   "opens brightwater-1-7-addresses.pkt" types; «adds→d23» "~45 min · Add IPv6 next to IPv4" types (2 s).
 
-b2 SAY: "Lab twenty-four, Across the IPv4 Sea, opens your three-clinic summary file and tunnels IPv6 between two clinics. Lab twenty-five, The Golden Config, opens the file Lab twenty-four saves, so do them in order. It practises last class's habits by hand."
+b2 SAY: "Lab twenty-four, Across the IPv4 Sea, opens your three-clinic summary file and tunnels IPv6 between two clinics. Lab twenty-five, The Golden Config, opens the file Lab twenty-four saves, so do them in order. It practices last class's habits by hand."
 - SHOW: «twenty-four→l24» the Lab 24 row; «opens→o24» "opens brightwater-1-7-summary.pkt"; «tunnels→d24» "~50 min ·
   Tunnel IPv6 over IPv4"; «twenty-five→l25» the Lab 25 row; «saves» "opens brightwater-1-8-tunnel.pkt" types (key o25
   is «saves→o25»); «order» the Lab 24 and Lab 25 rows pulse together (rowPulse); «habits→d25» "~50 min · Backups,
@@ -568,8 +572,9 @@ and the top lane y 30–62. **Fabric-area rule (motion M11, this and every VXLAN
 fabric's area (desktop x 150–850, y 96–446; phone x 24–516, y 96–446) sits on an opaque `--surface` card, or the fabric
 is at ≤ 15% (here: 0) first.
 
-b0 SAY: "Start with Riverside, the animal hospital that stores Brightwater's X-rays. Remember its data center from chapter one point six: four racks, a leaf switch on top of each, and two spines. Between the leaves, everything is routed."
-- SHOW: «Riverside» the dock chip "Riverside · VM moves, keeps IP" (desktop start-anchored x 40, y 30–64; phone
+b0 SAY: "Start with Riverside, the hospital with our X-rays. Remember its data center from chapter one point six: four racks, a leaf switch on top of each, and two spines. Between the leaves, everything is routed."
+- SHOW: (v3, teacher N4: open b6 glossed Riverside two minutes earlier, so this line is trimmed; the X-rays cue is
+  kept) «Riverside» the dock chip "Riverside · VM moves, keeps IP" (desktop start-anchored x 40, y 30–64; phone
   end-anchored x 506, y 30–62); «X-rays→xrays» a small X-ray glyph (np-1-6 StoryGlyph `xray`) on rack 1's top server
   slot; «four» the Fabric brightens to full, racks first (0.6 s); «leaf» the four leaves pulse in turn; «spines» the
   two spines pulse; «routed» L3 badges pop on every leaf and spine (Fabric `badge`).
@@ -664,7 +669,8 @@ b3 SAY: "To the routers in the middle, it's just another IP packet, so it crosse
 b4 SAY: "Two names go with it. The device that wraps and unwraps is a VTEP, a VXLAN tunnel endpoint. It's usually the leaf switch, or the virtual switch inside a hypervisor, the software that runs the VMs. Each VTEP has its own IP address on the underlay."
 - SHOW: «names» the fabric settles; «VTEP» Leaf 1 and Leaf 4 glow and each gets a "VTEP" pill (desktop to the leaf's
   outer side: start-anchored (112, 300) for Leaf 1; START-anchored (806, 300) for Leaf 4, right of its glyph (motion
-  M11: end-anchored at 848 covered the leaf); phone in the label lane under rack 1 and rack 4, y 456); «leaf» the two
+  M11: end-anchored at 848 covered the leaf); phone in the label lane under rack 1 and rack 4, y 456, where the labels "rack 1" / "rack 4" give way to the pills
+  (v3, phone N17, as vxlan-walk does; the pills hold that lane to the scene's end)); «leaf» the two
   leaves pulse; «hypervisor» a small vswitch glyph (KIT Glyph `vm` + a tiny switch DevShape) appears inside rack 2's
   middle slot, and rack 2's label "rack 2" is replaced by "vswitch in a hypervisor" (19 / 600, desktop (410, 466) ≈
   230 units, x 295–525, clear of "rack 1" and "rack 3"; it turns back into "rack 2" on b5's first cue; phone dropped);
@@ -685,7 +691,7 @@ b5 SAY: "And the segment number is the VNI, the VXLAN network identifier. It's V
 Motion: one main mover per beat (the plane → the tags → the wrap blocks → the travelling chip → the VTEP pills → the
 growing strip). Longest run with nothing new: 11 spoken words ≈ 3.8 s at 175 wpm (4.4 s at 150), under the 6 s gate.
 Phone: the wrap stack vertical at x 170–370 over the fabric faded to 15% in place (b2), then the fabric full again
-(b3–b5); VTEP pills and addresses in the label lane under racks 1 and 4 (19 units, "10.255.0.4" end-anchored at 506);
+(b3–b5); VTEP pills (in place of the "rack 1" / "rack 4" labels, v3) and addresses in the label lane under racks 1 and 4 (19 units, "10.255.0.4" end-anchored at 506);
 the 24-cell strip in two rows of 12 on the opaque card (y 120–316).
 ### 7 · vxlan-walk — Follow one frame (`vxlan-walk`, new; Fabric, VmChip, WrapBar, KIT Chip, step lane)
 Set from frame 1: the Fabric at full with VTEP pills and their addresses (as vxlan-wrap ended; its opaque card leaves in
@@ -716,7 +722,8 @@ b2 SAY: "Step two, the wrapping. Leaf1 adds a VXLAN header with the VNI, a UDP h
 - SHOW: «two» the lane "Step 2 of 5 · wrap it" and the lookup card fades; «VXLAN» the WrapBar gains a block "VNI 5010" on
   its left (`p` + `fresh`); «UDP» a block "UDP 4789"; «outer» a block "IP .0.1 →"; «Leaf4's→ip4» it completes "IP .0.1 →
   .0.4"; «Ethernet» a block "Eth"; the bar now reads "Eth | IP .0.1 → .0.4 | UDP 4789 | VNI 5010 | frame" (desktop ≈ 560
-  wide at 19 units, START-anchored at x 120 (x 120–680), y 214 (motion M11: centred on Leaf 1 it began at x −50); phone a
+  wide at 19 units, START-anchored at x 120 (x 120–680), the bar y 168–214 (h 46, its BOTTOM at 214; v3, motion N13:
+  clear of the "Leaf1" / "Leaf4" tags at y 262 and the spines' labels) (motion M11: centred on Leaf 1 it began at x −50); phone a
   VERTICAL stack in the lower band, x 150–390, y 496–646, five blocks 30 tall, outer on top (phone S10: at x 300–500 it
   covered Leaf 3 and Leaf 4; per shared request R6)).
 
@@ -742,7 +749,7 @@ b5 SAY: "And because there are two spines, the fabric spreads different flows ac
 b6 SAY: "Step four. Leaf4 receives a packet addressed to itself on UDP forty-seven eighty-nine. It strips the outer headers, reads the VNI, fifty ten, and delivers the original frame to VM-B."
 - SHOW: «four» the lane "Step 4 of 5 · unwrap it"; the LabStrip fades, the rack labels return; flows stop, the
   travelling chip arrives at Leaf 4; «itself» Leaf 4's pill glows; «strips» the chip fades and the full WrapBar reappears
-  above Leaf 4 (desktop END-anchored at x 900, x 340–900, y 214; phone the vertical stack in the lower band) and its
+  above Leaf 4 (desktop END-anchored at x 900, x 340–900, y 168–214, v3 motion N13; phone the vertical stack in the lower band) and its
   outer blocks peel off (`peel`) right to left (Eth, IP, UDP) with a small upward drift; «reads» the "VNI 5010" block
   glows, then peels; «delivers» the bare frame drops into VM-B's slot.
 
@@ -849,8 +856,10 @@ b2 SAY: "So the two identical subnets never see each other's traffic. It's the w
 
 b3 SAY: "Now the mix-up the exam loves: VLAN versus VXLAN. A VLAN is a twelve-bit tag inside the frame, and it stays inside one layer two network, a single switched campus."
 - SHOW: «mix-up→mixup» the fabric fades to 0 and a two-column RowTable (np-1-5) draws its frame: headers «VLAN» "VLAN
-  (802.1Q)" and «VXLAN» "VXLAN" (desktop columns x 300 / 620, rows from y 130 at a 66 pitch; phone two columns x 176 /
-  376, label column x 24–150, rows from y 130 at 80); «twelve-bit→bits12» row 1 "ID size": "12 bits · 4,094";
+  (802.1Q)" and «VXLAN» "VXLAN" (desktop columns x 300 / 620, rows from y 130 at a 66 pitch; phone, v3 phone N19 (`pcols`: 21-unit cells
+  from x 176 / 376 overran their columns): headers "VLAN (802.1Q)" / "VXLAN" at x 24 / 276, rows from y 130 at 80, each
+  row's label on line 0 at x 24 (19 / 800), its two cells on line 1 at x 24 and x 276 (19 / 600, ≤ 22 characters), a
+  third line at lineGap 26 when needed); «twelve-bit→bits12» row 1 "ID size": "12 bits · 4,094";
   «tag» row 2 "How it travels": "a tag inside the frame"; «network» row 3's label "Reach"; «campus» its cell "one
   switched network".
 
@@ -859,12 +868,15 @@ b4 SAY: "VXLAN is a twenty-four-bit VNI with the whole frame wrapped in UDP and 
   «routed» row 3's "any routed network"; «centers» "+ between data centers" (desktop the same cell, second line; phone
   the cell's second line); «four» row 4 "Extra size": "4 bytes"; «fifty» "≈ 50 bytes" with a small "raise the MTU"
   note under it.
-- Phone: cell texts ≤ 18 characters a line, two lines max ("whole frame in" / "UDP/IP"; "any routed network"; "+ between
-  data centers" → "+ data center links").
+- Phone (v3, phone N19): each cell ONE line ≤ 22 characters on line 1 ("12 bits · 4,094" | "24 bits · ≈ 16 million";
+  "a tag inside the frame" | "whole frame in UDP/IP"; "one switched network" | "any routed network"; "4 bytes" |
+  "≈ 50 bytes"); "+ data center links" and "raise the MTU" go on line 2 of their rows under the VXLAN cell (lineGap 26,
+  inside the 80 pitch).
 
 Motion: one main mover per beat (the tenants' servers → the frame → the grid → the table rows). Longest run with nothing
 new: 10 spoken words ≈ 3.4 s at 175 wpm (4.0 s at 150), under the 6 s gate.
-Phone: the boxes in one row in the top lane, the fabric in its phone geometry, the table 2 columns × 4 rows (80 pitch).
+Phone: the boxes in one row in the top lane, the fabric in its phone geometry, the table 2 columns × 4 rows (80 pitch;
+label on line 0, cells on line 1 at x 24 / 276).
 ### 10 · dci — Between data centers (`dci`, new; SiteBox ×2, Fabric mini, Tube, ShipBox)
 Set from frame 1: two data-center outlines (np-1-6 `SiteBox` style, no name yet): desktop "Main" x 60–400, y 150–420
 with a mini Fabric (2 spines, 2 leaves, 0.6 scale) inside, "Backup" x 560–900, y 150–420 likewise; phone stacked: Main
@@ -883,10 +895,11 @@ b1 SAY: "Data centers use the DCI to copy data to each other, share work, and ta
   the chip's width follows its text: 13 characters + 44 ≈ 175 units desktop, 160 phone — motion S15); «move» a dashed
   arc from Main to Backup (not yet travelled); «address» its tag "IP kept?" (amber "?"); «farther» the arc pulses.
 
-b2 SAY: "Same answer. The VTEPs in each data center wrap the frames, and the routed DCI carries them across. The segment stretches between the two sites, so the VM moves without changing its address. Job two, done."
+b2 SAY: "Same answer. The VTEPs in each data center wrap the frames, and the routed DCI carries them across. The segment stretches between the two sites, so the archive moves without changing its address. Job two, done."
 - SHOW: «VTEPs» "VTEP" pills on one leaf in each site; «wrap» a KIT Chip "VNI | frame" (two parts) forms at Main's VTEP;
   «carries» it travels along the DCI to the Backup's VTEP (1.0 s); «segment» a dashed hull spans both sites' racks "one
-  segment"; «moves» the VM chip travels the arc into the Backup's rack (1.0 s); «changing» its tag "IP kept ✓"; «job» the
+  segment"; «moves» the VM chip (the archive's VM; v3, SME N2: b1 moves "Riverside's X-ray archive", so the SAY now says "the
+  archive moves") travels the arc into the Backup's rack (1.0 s); «changing» its tag "IP kept ✓"; «job» the
   dock chip becomes "Riverside ✓ · VTEPs + DCI" (chime on `job2`).
 
 b3 SAY: "One caution. Stretching layer two also stretches its problems. A broadcast or a loop in one site can now hit both. So good designs stretch only the segments that really need it."
@@ -993,7 +1006,8 @@ b2 SAY: "And here's why IPv6 uses it. Four bits hold exactly sixteen values, so 
   (1.0 s); «Zero→zero2» column 0 glows; «One» column 1 glows; «F» column f glows.
 
 b3 SAY: "You never convert a whole address at once, only one digit at a time. An IPv6 address is written as eight groups of four hex digits, separated by colons. Four digits times four bits is sixteen bits a group, and eight groups make a hundred twenty-eight."
-- SHOW: «convert» a full address flashes in binary and is crossed out ("not all at once"); «digit» one column of the
+- SHOW: «convert» a full address flashes in binary and is crossed out ("not all at once"); (phone, v3 phone N21) the
+  nibble (y 196–236) fades, since the folded 2 × 8 strip (y 230–350) would overlap it; «digit» one column of the
   table pulses; «eight» the strip at the top turns into eight HexTiles (dashed empty tiles, desktop one row x 63–897,
   y 400–456; phone two rows of four, see Phone); «colons» the colons between tiles appear; «sixteen» a bracket under
   tile 1 "16 bits"; «hundred» "8 × 16 = 128" (desktop (480, 490); phone (270, 604), see Phone).
@@ -1121,8 +1135,9 @@ b6 SAY: "Page nine has a tool that shortens and expands any address you type. Af
 - SHOW: «tool» a small card "Page 9 · IPv6 tool" (desktop RIGHT of the list's last rows, x 620–920, y 456–512 —
   the list's verdicts are end-anchored at x 600 from b4 on, so the two never meet, and nothing passes y 516 (motion
   S17); phone y 590–640 (phone S14)); «expands» its sub "shorten · expand"; «try» a button look "Try it ▸"
-  pulses; «rules» the rule pills "1 · leading zeros" and "2 · one ::" pop (desktop above the card at y 440 / phone above
-  it at y 576).
+  pulses; «rules» the rule pills "1 · leading zeros" and "2 · one ::" pop (desktop above the card at y 440; phone, v3 phone N23,
+  in the empty short-form lane above the list, centred (270, 230), since at y 576 they sat 3–4 units from both the sixth
+  check row (550) and the card (590)).
 
 Motion: one main mover per beat (the short form → the count dots → the tiles filling → the misplaced ghosts → the check
 list rows). Longest run with nothing new: 11 spoken words ≈ 3.8 s at 175 wpm (4.4 s at 150), under the 6 s gate.
@@ -1164,7 +1179,9 @@ b4 SAY: "So a slash fifty-six, common for homes and small sites, gives two to th
   at y 440; phone y 500); «eighth» "2⁸"; «networks» "= 256"; «sixty» "/60 → 2⁴ = 16" beside it (phone the next line,
   y 526); «site» tile 4 retypes "ab··" (the "ab" filled, the last two digits dashed) with the tag "a /56"; «starts» "ab"
   glows (the fixed part); «halfway» a divider drops inside tile 4 after "ab" (the /56 boundary); «eight→bits8» a bracket
-  under the two dashed digits "8 bits = 2⁸ = 256" (it ties the count above to the digits); «F» the last two digits cycle
+  under the two dashed digits "8 bits = 2⁸ = 256" (it ties the count above to the digits; v3, phone N20: on phones tile
+  4 is row 1's last tile (x 395–499), so the bracket's text is END-anchored at (499, 226), in the gap above row 2, whose
+  label sits at x 41–214); «F» the last two digits cycle
   "00 → ff" with "ab00 … abff" (desktop typed under tile 4; phone in the count lane at (270, 560) with a leader up to
   tile 4, which on phones is row 1's last tile (phone M16)).
 
@@ -1241,15 +1258,21 @@ b3 SAY: "Unique local is F C zero zero, slash seven, and in practice it always s
   x 60–480 = 420 units, phone x 40–270 = 230) labelled inside "unique local"; «seven» its tag "fc00::/7" inside it after
   the label; «F#2→fd» its second half fd00–fdff (desktop x 270–480, phone x 155–270) gets "fd… in practice"; «RFC1918» a
   small "≈ RFC1918" tag; «Multicast» the ff00–ffff segment (desktop x 690–900 = 210, phone x 385–500 = 115) fills
-  "multicast" with tag "ff00::/8"; «one-to-group→group» a tiny one-to-many arrow glyph on it.
+  "multicast" with tag "ff00::/8"; «one-to-group→group» a tiny one-to-many arrow glyph on it. **Phone (v3, phone N24:
+  "fd… in practice" (≈ 152) is wider than its 115-unit half, and "multicast" + "ff00::/8" than its segment):** the
+  inset's segments keep only their fill, and the label lane under the inset (y 500) shows ONE label at a time with a
+  leader to its segment: "link-local fe80::/10" (b1) → on the "Unique" cue "unique local fc00::/7" → on the "fd" cue it completes
+  "· fd… in practice" (39 characters ≈ 394) → on the "Multicast" cue "multicast ff00::/8".
 
 b4 SAY: "Two multicast groups are worth knowing. F F zero two, colon colon one reaches all nodes on the link. F F zero two, colon colon two reaches all routers. Then loopback is colon colon one, like one twenty-seven dot zero dot zero dot one. And a plain double colon, the unspecified address, means no address yet."
 - SHOW: «worth» the multicast segment glows; «one» chip "ff02::1" «nodes» "· all nodes" under the inset's multicast
   segment (desktop END-anchored at x 900, y 500 — inside the margin (motion M24: y 520 was past it); phone (500, 540));
   «two#4→routers» chip "ff02::2 · all routers" replaces it; «loopback» back on the main ruler, a marker at 0 "::1 ·
   loopback" (desktop the BlockLine marker lane 1, y 224 from x 60, ends ≈ x 210 — clear of "global" which starts at
-  x 232; phone in the lower lane, start-anchored (24, 386)); «one#3→v4lo» its sub "like 127.0.0.1" (desktop after the
-  label on the same line; phone after it on the same line, 31 characters in all ≈ 300 units); «plain» a second marker
+  x 232; phone in the lower lane, start-anchored (24, 386)); «one#3→v4lo» its sub "= like 127.0.0.1" (v3, motion N8: desktop in the free lane below the tick
+  labels, start-anchored (60, 362), with a thin leader up to the marker, since on the marker's line it ran into
+  "global · 2000::/3"; it fades on b5's "Anycast" cue, whose tag takes that lane at x 300; phone after the label on the same
+  line, 31 characters in all ≈ 300 units); «plain» a second marker
   drops at 0 ("::"; desktop lane 2, y 200; phone the next lower line, y 410); «unspecified» its label ":: ·
   unspecified"; «yet» its sub "no address yet".
 
@@ -1359,8 +1382,9 @@ b3 SAY: "The host picks its interface ID in one of two ways: a random number, wh
 
 b4 SAY: "And the gateway? FrontDesk's IPv6 default gateway is R1's link-local address, starting F E eight zero, because that's where the advertisement came from. One more reason every interface has a link-local address."
 - SHOW: «gateway» the LabStrip fades and a gateway row "IPv6 gateway:" on FrontDesk's card (np-1-7 AddressCard compact,
-  desktop (720, 150), right of the map; phone in the lower band, y 500–560, under the tiles, with a leader up to
-  FrontDesk — motion CHECK settled: the mini map ends at y 260, but the tiles own y 330–468); «link-local→ll» it types
+  desktop (720, 150), right of the map; phone in the lower band, y 500–560, under the tiles, with NO leader (v3, phone N26: a leader up to FrontDesk
+  (72, 212) crossed tiles 1 and 5), the card titled "FrontDesk · IPv6 gateway:" instead — motion CHECK settled: the
+  mini map ends at y 260, but the tiles own y 330–468); «link-local→ll» it types
   "fe80::… (R1)"; «advertisement» the RA ring pulses from R1 once; «reason» the "fe80::" glows.
 
 Motion: one main mover per beat. Longest run with nothing new: 11 spoken words ≈ 3.8 s at 175 wpm (4.4 s at 150), under the 6 s gate.
@@ -1391,12 +1415,13 @@ b1 SAY: "Step one: split the MAC in half, and put F F, F E in the middle. Zero z
   pulse; «bytes» the two NEW tiles glow; «sixteen» a bracket over the two new tiles "16 bits" and the full bracket "64
   bits".
 
-b2 SAY: "Step two is the one people forget: flip the seventh bit from the left in the first byte. It's the bit worth two. Don't worry about why; that bit just marks an ID that was built from a MAC. Our first byte is zero zero, so all eight bits are zero."
+b2 SAY: "Step two is the one people forget: flip the seventh bit from the left in the first byte. It's the bit worth two. Don't worry about why; it's called the universal, local bit, and the exam only asks you to flip it. Our first byte is zero zero, so all eight bits are zero."
 - SHOW: «two» the lane "Step 2 · flip the bit worth 2"; «forget» the first tile "00" glows amber; «seventh» it drops into
   a BitCells `big8` row below (desktop x 196, y 300, cells 64; phone x 41, y 300, cells 52) with place values 128 … 1 (the
   first tile's slot shows a dashed outline while its byte is down); «worth» the "2" place value and its cell glow;
-  «marks» a small tag on the "2" cell "marks: built from a MAC" (19 / 600; beginner S14, the reason in one line, no
-  more); «byte#2→byte2» the first tile's dashed slot glows; «zero→zz» its "00" ghost glows; «zero#3→z8» the eight cells type "0" (0.6 s).
+  «universal» a small tag on the "2" cell "universal/local bit" (19 / 600, 19 characters; v3, SME P2: the bit's
+  value does not mark an ID as built from a MAC (b8's a6 → a4 clears it, and b8 names ff:fe as the real giveaway), so
+  the line now names the bit and stops, with no "why" after "don't worry about why", teacher N5); «flip#2→flip2» the "2" cell's outline pulses once (v3: a cue for the new line); «byte#2→byte2» the first tile's dashed slot glows; «zero→zz» its "00" ghost glows; «zero#3→z8» the eight cells type "0" (0.6 s).
 
 b3 SAY: "Flip the bit worth two, and the byte becomes six zeros, then a one, then a zero. That's two. So zero zero becomes zero two."
 - SHOW: «Flip» the "2" cell flips 0 → 1 (BitCells `state.flip`); «six» the first six cells pulse; «one» the flipped cell;
@@ -1509,19 +1534,21 @@ the tracker line holds the right half (R1).
 b0 SAY: "Second tool: tunneling. HQ and South clinic are both ready for IPv6, but the WAN link between them is an older IPv4-only service, and the provider won't upgrade it until next year. Two IPv6 islands, in an IPv4 sea."
 - SHOW: «tunneling» slot 2 fills "Tunneling"; «HQ» HQ brightens with its IPv6 tag "lo6 …:100::/64" (mono 20; desktop
   start-anchored at (566, 118), right of HQ's island; phone "…:100::/64" start-anchored at (346, 112)); «South» South
-  brightens with "lo6 …:120::/64" (desktop END-anchored at (936, 330), above South's island and clear of the HQ–South line,
+  brightens with "lo6 …:120::/64" (desktop END-anchored at (920, 330), v3 motion N9: 936 touched the margin, above South's island and clear of the HQ–South line,
   which is at x ≈ 680 at that height; phone "…:120::/64" centred under South at (440, 528), under its name); «WAN» the
   HQ–South link brightens grey; «IPv4-only→v4only» its label (the p2p `labelAt`, R2) "IPv4 only · 172.16.2.0/30" (desktop
   start-anchored right of the line at (650, 296); phone two lines end-anchored LEFT of the line, "IPv4 only" at (338, 270)
   and "172.16.2.0/30" at (338, 294), clear of the HQ–North line — phone S16); «year» a small calendar tag "next year"
-  (desktop (650, 322) start-anchored; phone (338, 318) end-anchored); «islands» the soft "IPv6" discs fade in around HQ
+  (desktop start-anchored at (690, 322), v3 motion N9: at (650, 322) it sat on the HQ–South line, which is at x ≈
+  652–665 there; phone (338, 318) end-anchored); «islands» the soft "IPv6" discs fade in around HQ
   and South; «sea» the area between them gets a faint wave pattern "IPv4" (decorative, 20%).
 
 b1 SAY: "So the router at each end wraps every IPv6 packet inside an IPv4 packet, sends it across, and unwraps it on the other side. That's the tunnels from chapter one point four, and the same wrapping idea as VXLAN."
 - SHOW: «wraps» a WrapBar at HQ: "IPv6 packet" (kind 'payload') gains a block "IPv4 hdr" on its left (kind 'outer',
   `fresh` NEW tag); «across» the HQ–South tunnel draws (ClinicWan `tunnels: [{ from: 'HQ', to: 'South', route: 'link',
-  enc: false }]`: the link's own path, no lock) and the bar travels inside it (WrapBar `along`, s 0.6, 1.2 s); «unwraps»
-  at South the IPv4 block peels off (`peel`); «tunnels» a callback chip "1.4: tunnels" (desktop start-anchored (40, 46);
+  enc: false }]`: the link's own path, no lock) and a KIT `Chip` "IPv4 | IPv6" (two parts, 19 units, its own size:
+  v3, motion N3 + phone N16, no scaled WrapBar, as the Conventions require) leaves the full-size WrapBar at HQ and
+  travels inside the tube (1.2 s); «unwraps» at South the Chip's "IPv4" part peels off (`peel`); «tunnels» a callback chip "1.4: tunnels" (desktop start-anchored (40, 46);
   phone the top lane, end-anchored x 506); «VXLAN» a second chip "same idea as VXLAN" replaces it (2 s each, one at a
   time).
 
@@ -1536,16 +1563,18 @@ b2 SAY: "In Lab twenty-four you'll build it. HQ's end of the tunnel is its IPv4 
   units) at (270, 548), with a dashed leader up to the line; «addresses» desktop the second line "2001:db8:10:ffff::1 ↔
   ::2" at (650, 296) (25 characters ≈ 285 units, x 650–935); phone the legend's address part glows.
 
-b3 SAY: "A manual tunnel like this is called six-in-four. The outer IPv4 header says protocol forty-one, which means IPv6 inside. A GRE tunnel, protocol forty-seven, carries IPv6 too, and it's what you'll see if your Packet Tracer falls back to GRE. Older automatic kinds, like Teredo and ISATAP, are mostly retired."
+b3 SAY: "A manual tunnel like this is called six-in-four. The outer IPv4 header says protocol forty-one, which means IPv6 inside. A GRE tunnel, protocol forty-seven, carries IPv6 too: if your Packet Tracer won't accept the six-in-four command, it's what you'll use. Older automatic kinds, like Teredo and ISATAP, are mostly retired."
 - SHOW: «six-in-four→sixin» the map, its labels and the LabStrip dim to 20% and an opaque card opens over the lower half
   (motion M14: desktop x 120–840, y 290–470; phone x 24–516, y 290–500; the phone legend line fades); inside it a full-size
   WrapBar row "IPv4 hdr | IPv6 packet" with the tag "6in4" (desktop y 330, phone y 340; drawn at its own size, never
   enlarged from the travelling packet); «forty-one» the IPv4 block's sub "protocol 41"; «IPv6» the inner block glows;
   «GRE» a second row "IPv4 | GRE | IPv6 packet" (desktop y 382; phone y 400); «forty-seven» its sub "protocol 47";
-  «Packet→pt3» a small tag "Packet Tracer fallback" types beside the GRE row; «falls» it completes "· Lab 24" (desktop end-anchored at (830, 410); phone
-  under it at (270, 436)); «automatic» a grey line types "Teredo · ISATAP" (desktop y 446; phone y 476); «retired» it
-  gets "· mostly retired". (Beginner S1 + the editor brief: "six-in-four" is said once and "six to four" is not said at
-  all, so the two can't be heard as one word; the 6to4 name stays on page 10 only.)
+  «Packet→pt3» a small tag "if PT refuses 6in4" types beside the GRE row (v3, teacher N2: Packet Tracer doesn't
+  fall back by itself; Lab 24 step 3's hint has the learner leave out `tunnel mode ipv6ip` if PT rejects it, so the
+  default GRE mode is used); «accept» it completes "· Lab 24" (desktop end-anchored at (830, 410); phone under it at
+  (270, 436); "if PT refuses 6in4 · Lab 24" is 27 characters ≈ 272 units)); «automatic» a grey line types "Teredo · ISATAP" (desktop y 446; phone y 476); «retired» it
+  gets "· mostly retired". (Beginner S1 + the editor brief: "six to four" is not said at all, so it can't be heard as "six-in-four"
+  (said twice in this beat since v3: the name, then "the six-in-four command"); the 6to4 name stays on page 10 only.)
 
 b4 SAY: "And remember: every wrapper costs space. The outer IPv4 header takes twenty bytes, so the largest IPv6 packet that fits inside is fifteen hundred minus twenty: fourteen eighty. GRE adds four more, so fourteen seventy-six. In the lab you'll see fourteen eighty, or fourteen seventy-six with GRE."
 - SHOW: «space» the tag "every wrapper costs space" from headers returns (desktop start-anchored (40, 46); phone the top
@@ -1561,8 +1590,8 @@ b5 SAY: "One more cost. A firewall in the middle sees only IPv4 traffic between 
   the link's midpoint (355, 280), free since the phone label moved to the legend); «sees» its tag "sees: 172.16.2.1 →
   .2.2" (desktop start-anchored right of it at (612, 236) — the Tunnel0 label at (650, 272) is 36 units below; phone in
   the lower-band legend line, which retypes "firewall sees: 172.16.2.1 → .2.2" (32 characters) at (270, 548)); «checks»
-  a small WrapBar (s 0.6) parks on the link just past the firewall, "IPv4 | IPv6"; «slip» its IPv6 block gets an amber
-  outline and "not checked" (SME NICE: the payload isn't encrypted; a firewall that applies only IPv4 rules doesn't
+  a KIT `Chip` "IPv4 | IPv6" (19 units, its own size; v3, motion N3 + phone N16) parks on the link just past the
+  firewall; «slip» its "IPv6" part gets an amber outline and "not checked" (SME NICE: the payload isn't encrypted; a firewall that applies only IPv4 rules doesn't
   inspect it); «security» the firewall's tag glows amber.
 
 Motion: one main mover per beat (the islands → the wrap and travel → the addresses → the packet rows → the MTU room →
@@ -1639,7 +1668,8 @@ b7 SAY: "Now the second helper, NAT64. The phone sends an ordinary IPv6 packet t
 b8 SAY: "The gateway sends it from its own IPv4 address and keeps a translation entry. Many phones share that one address, told apart by port numbers, the same idea as the NAT gateway in chapter one point three. WebHost's reply comes back as IPv4, and the gateway sends it on to the phone as IPv6. That's job four, done."
 - SHOW: «sends» row 4's arrow travels; «own» its sub "from the gateway's IPv4"; «entry» a small table card "phone ↔ port"
   (two rows) at the gateway (motion M13: desktop x 640–900, y 440–500, right of the NAT64 lifeline (x 610) and under row
-  6; phone x 300–506, y 520–600, with a leader up to the gateway's lifeline, under the y-506 lane line); «port» a second
+  6; phone x 300–506, y 520–600, with a leader up to the gateway's lifeline; v3, phone N22: the y-506 lane line
+  ("64:ff9b::c633:640a") fades on this cue, since the leader would cross it; b9 already fades it); «port» a second
   phone glyph joins the table with a different port (19 units); «NAT» the card's title types "same idea as 1.3's NAT
   gateway" (no separate callback chip: the top lane is full on desktop); «reply» row 5 WebHost → NAT64 "IPv4 reply";
   «gateway#3→gw3» the entry card's row glows (the lookup); «IPv6→back6» row 6 NAT64 → phone "IPv6 reply" ✓; «job» the
@@ -1757,11 +1787,11 @@ b1 SAY: "Then Lab twenty-three, Two Stacks, about forty-five minutes, the same e
   "opens brightwater-1-7-addresses.pkt"; «twenty» the row pulses; «R1» a router glyph pops on the row (rowGlyphs, key
   `r11`); «SLAAC» the row's description glows; «NDP» the row pulses.
 
-b2 SAY: "Evening two: Lab twenty-four, Across the IPv4 Sea, about fifty minutes. It opens the summary file from Lab twenty-two. You'll build the tunnel between HQ and South, find protocol forty-one inside it, or forty-seven if your Packet Tracer falls back to GRE, and work out NAT64 addresses on paper."
+b2 SAY: "Evening two: Lab twenty-four, Across the IPv4 Sea, about fifty minutes. It opens the summary file from Lab twenty-two. You'll build the tunnel between HQ and South, find protocol forty-one inside it, or forty-seven if you had to use GRE, and work out NAT64 addresses on paper."
 - SHOW: «twenty-four→l24» the Lab 24 row; «fifty→d24» "~50 min · Evening 2 · tunnel IPv6"; «opens→o24» "opens
   brightwater-1-7-summary.pkt"; «twenty-two» the row pulses; «tunnel» a swap glyph pops on the row (rowGlyphs, key
   `tunnel2`); «forty-one» the row pulses; «forty-seven» the row pulses again (SME S7 / phone S24: the lab's GRE
-  fallback); «GRE» the row's "~50 min" text glows; «paper» the row's description glows.
+  option; v3, teacher N2: "if you had to use GRE", since Packet Tracer doesn't fall back by itself); «GRE» the row's "~50 min" text glows; «paper» the row's description glows.
 
 b3 SAY: "Evening three: Lab twenty-five, The Golden Config, about fifty minutes. It opens the tunnel file that Lab twenty-four saves, so keep them in order. It's last class's drift checks and saved versions, done by hand. Then take the chapter quiz."
 - SHOW: «twenty-five→l25» the Lab 25 row; «fifty→d25» "~50 min · Evening 3 · backups, drift"; «opens→o25» "opens
@@ -1816,11 +1846,10 @@ single pages too: "Read pages 1–3 + 5–8" and "Read pages 4 + 9–11". `pages
   (phone S23): the homework scene's own labDesc puts each lab's evening on its row ("Evening 1 · IPv6 next to IPv4",
   "Evening 2 · tunnel IPv6", "Evening 3 · backups, drift"); the footNote names the whole files ("Keep
   …1-8-dualstack.pkt and …1-8-golden.pkt: chapter 2.1's labs open them"); homework b2 says Lab 24 may show protocol
-  forty-seven (the GRE fallback).
+  forty-seven ("if you had to use GRE", v3).
 - **Lab pointers inside class** (short; the lab explains its own output): Lab 19 at vxlan-walk b5 (ECMP callback); Lab 23
   at types b1 (R1's FE80:: appears by itself), no-broadcast b3 (step 5, NDP in Simulation), slaac b3 (PCs build EUI-64
-  addresses), dual-stack b2 (the clinic after the lab); Lab 24 at tunnel b2 (building the tunnel), b3 (the GRE
-  fallback) and b4 (the MTU numbers: "fourteen eighty, or fourteen seventy-six with GRE"), nat64 b9 (NAT64 on paper). Lab 25 is named only in the plan and the homework (its ideas are Part 1's).
+  addresses), dual-stack b2 (the clinic after the lab); Lab 24 at tunnel b2 (building the tunnel), b3 (the GRE option if PT won't accept six-in-four, v3) and b4 (the MTU numbers: "fourteen eighty, or fourteen seventy-six with GRE"), nat64 b9 (NAT64 on paper). Lab 25 is named only in the plan and the homework (its ideas are Part 1's).
 - labDesc (≤ 30 characters): Lab 23 "Add IPv6 next to IPv4" · Lab 24 "Tunnel IPv6 over IPv4" · Lab 25 "Backups, drift,
   versions".
 
@@ -1899,7 +1928,9 @@ file: every cue word found in its beat's SAY at the stated occurrence, duplicate
 longest run of spoken words with no new event across each scene (beat tails joined to the next beat's head, pins
 excluded, a scene's set counting as its first event). Target: **≤ 11 spoken words between new on-screen events**
 (≈ 3.8 s at 175 wpm, ≈ 4.4 s at 150; under the 6 s stillness gate). **Result (v2): every cue word found, 0 duplicate
-keys, 0 out-of-order cues, longest run ≤ 11 words in every scene; 5,772 words, 149 beats, 26 scenes.** (The v2 rewrite
+keys, 0 out-of-order cues, longest run ≤ 11 words in every scene; 5,772 words, 149 beats, 26 scenes. v3 re-run
+(confirmation round): the same, 5,772 words (the changed lines net to 0); eui64 b2's new line got its own cue («flip#2→flip2»), and the
+real phraseChunks still gives 0 over budget, 0 splits, longest phone chunk 72.** (The v2 rewrite
 first left seven runs of 12–16 words — vxlan-wrap b0→b1, vxlan-walk b7, headers b4, hex b6, no-broadcast b2, tunnel
 b3 / b4→b5, homework b2 — each now has its own event: «links», «segment→seg7», «carry», «always», «multicast» / «F#3→ff»,
 «Packet→pt3» / «eighty#2→e80b», «GRE».) Every cue whose word occurs more than once in its beat (103 listed by the script)
@@ -1961,8 +1992,9 @@ reading is wrong. Subtitles keep the SAY form.
   "protocol forty-one / forty-seven", "three and a half hours".
 - **Words:** Extensible, encapsulation, hypervisor, virtualization, interconnect, unicast, multicast, anycast,
   hexadecimal, autoconfiguration, stateless, solicitation, advertisement, Neighbor, "maximum transmission unit"
-  (headers b4, v2), "all-nodes" (no-broadcast b2, v2), "compatibility requirements" (dual-stack b1, v2), "six-in-four"
-  (tunnel b3 and the which-tool pin; v2 writes it hyphenated and says it once per scene; "six to four" is no longer
+  (headers b4, v2), "all-nodes" (no-broadcast b2, v2), "compatibility requirements" (dual-stack b1, v2), "the universal, local bit" (eui64 b2, v3: check it reads as two
+  words with a short pause, never "U L" or "U slash L"), "six-in-four"
+  (tunnel b3 and the which-tool pin; v2 writes it hyphenated; v3 says it twice in tunnel b3, "the six-in-four command"; "six to four" is no longer
   said anywhere, beginner S1: the two sounded alike — check the hyphenated form isn't read as "six, in, four" with long
   pauses or as a score), IPv4-only, IPv6-only, link-local, one-to-group, look-alikes, quad-A.
 
@@ -2076,8 +2108,9 @@ R<n>"):**
   hull, chip and tags to 0 before the counting. Each new example's first frame shows no value from the last one.
 7. **Lab facts the video relies on** (re-check at build time): Lab 23 step 1's FE80:: address appearing by itself, step 2
   "PCs in Packet Tracer use the EUI-64 method" and the FE80:: gateway, step 5's FF02::1:FF… solicitation; Lab 24 step 2's
-  tunnel addresses (172.16.2.1 / .2, ffff::1 / ::2) and its GRE fallback hint, step 4's protocol 41 / 47, step 5's 1480
-  / 1476, step 6's NAT64 results. v2 says the fallback aloud in tunnel b3–b4 and homework b2 (SME S7).
+  tunnel addresses (172.16.2.1 / .2, ffff::1 / ::2) and its GRE hint (step 3: leave out `tunnel mode ipv6ip` if PT
+  rejects it), step 4's protocol 41 / 47, step 5's 1480 / 1476, step 6's NAT64 results. v2 says the GRE option aloud in
+  tunnel b3–b4 and homework b2 (SME S7); v3 words it as the learner's choice, not an automatic fallback (teacher N2).
 8. **Alignment item 7 (was C1: WebHost vs legacy.example) must land with this video:** v2 shows and says only "WebHost"
   in nat64 (b1 "AAAA? WebHost" on both layouts), so the chapter's page 10 has to say WebHost too.
 9. **The two-part map on phones:** Part 2's card open on top with four items (70 + 28 + 4 × 36 = 242) and Part 1's
@@ -2088,7 +2121,7 @@ R<n>"):**
 11. **Shared requests R1–R7** must be in Part 1's spec (np-1-8.js and CC9 / CC10) before np-1-8c/d/e.js are built; the
   editor's final check compares Part 1's spec with every name this file uses.
 
-## Self-check against the build rules (docs/video-build-standard.md; DRAFT v2)
+## Self-check against the build rules (docs/video-build-standard.md; DRAFT v2, still true at v3 APPROVED)
 | Rule | Result |
 |---|---|
 | Every major idea: what → how → Brightwater example → second example → why | PASS: VXLAN (two problems → wrap/VTEP/VNI → Riverside's racks walked, the moved VM-B closed on screen → the two customers → DCI → why: VM mobility, scale, MTU, exam pin); IPv6 (exhaustion → hex → shortening on the clinic's address → the exam's equal runs → expansion + invalids → /48 plan → types → NDP → SLAAC → EUI-64 on Part 1's laptop's MAC, then on 3c:52:…); compatibility (dual stack on the clinic, tunnel HQ–South, NAT64 for Dana's phone, which-tool) |
@@ -2262,3 +2295,52 @@ ipv6-why b0, b1; hex b6; prefixes b4; types b0; no-broadcast b2; slaac b2; eui64
 nat64 b1, b2; which-tool b2 (pin: "six-in-four"); homework b2. Every changed SAY re-run through the real `phraseChunks`.
 Next: the plan is ready for APPROVED once Part 1's editor confirms R1–R7 are merged into its spec.
 
+
+**v3 (confirmation round), 2026-12-18 — APPROVED.** All five reviewers returned APPROVE WITH CHANGES on DRAFT v2
+(/tmp/lesson-review/plan-1-8/confirm-{sme,teacher,beginner,motion,phone}.md). Part 2's items below; Part 1's and the
+shared sections' are in Part 1's v3 entry (alignment items 1, 7, 8, 9 and 12 are now marked APPLIED there). Narration
+touched (SAY): open b7, plan b2, vxlan-why b0, dci b2, eui64 b2, tunnel b3, homework b2.
+
+*Required:*
+- **SME P2** → eui64 b2: "that bit just marks an ID that was built from a MAC" → "it's called the universal, local
+  bit, and the exam only asks you to flip it"; cue «marks» → «universal», tag "universal/local bit" (19 characters); a
+  new cue «flip#2→flip2» (the "2" cell's outline pulses) keeps the run ≤ 11; b8 unchanged and now consistent (ff:fe is
+  the giveaway, the bit is just flipped); pronunciation watch-list adds "the universal, local bit".
+- **Teacher N2** (and beginner NICE 1) → tunnel b3: "A GRE tunnel, protocol forty-seven, carries IPv6 too: if your
+  Packet Tracer won't accept the six-in-four command, it's what you'll use" (this order keeps "Packet Tracer" in one
+  subtitle phrase; the brief's "…it's what you'll use if…" split it); the tag "if PT refuses 6in4 · Lab 24" (27 characters) on «Packet→pt3» / «accept» (was «falls»);
+  homework b2: "…or forty-seven if you had to use GRE"; Goals, the class-plan notes and For the build 7 reworded the same way
+  (Lab 24 step 3's hint: leave `tunnel mode ipv6ip` out if PT rejects it). The b3 note on "six-in-four" now says it is
+  said twice in that beat.
+- **Beginner NEW-2** → open b7: "Two big ideas solve all four jobs…"; the whiteboard's four cards carry small numbers
+  1–4 in their top-left corners from the moment each draws (b6).
+- **Motion N3 + phone N16** (one change) → tunnel b1: a KIT `Chip` "IPv4 | IPv6" at 19 units travels inside the tube
+  (the full-size WrapBar stays at HQ) and its "IPv4" part peels at South; b5: the same Chip parks past the firewall, its
+  "IPv6" part amber + "not checked"; no `s 0.6` left in the file.
+- **Phone N17** → vxlan-wrap b4: on phones the VTEP pills take the place of the "rack 1" / "rack 4" labels (y 456), the
+  addresses at y 480; the Phone line updated.
+- **Phone N19** → tenants b3–b4: phone `pcols`, headers at x 24 / 276, each row's label on line 0, the two cells on
+  line 1 (≤ 22 characters, one line each), "+ data center links" / "raise the MTU" on line 2.
+- **Phone N20** → prefixes b4: the "8 bits = 2⁸ = 256" text end-anchored at (499, 226) on phones.
+
+*Recommended / optional, applied:* motion N8 (types b4: "= like 127.0.0.1" in the free lane at (60, 362) with a
+leader, fading on b5's "Anycast"), N9 (tunnel b0: "next year" start-anchored (690, 322); South's tag ends at 920), N13
+(vxlan-walk b2 / b6: the WrapBar is y 168–214, bottom at 214); phone N21 (hex b3: the nibble fades), N22 (nat64 b8: the
+y-506 lane line fades on «entry»), N23 (expand b6: rule pills at (270, 230)), N24 (types b3: one label at a time in the
+lane under the inset, the segments fill only), N26 (slaac b4: no leader, the card titled "FrontDesk · IPv6 gateway:");
+SME N2 (dci b2: "so the archive moves without changing its address"); teacher N4 (vxlan-why b0: "Start with Riverside, the
+hospital with our X-rays", cue kept), N5 / beginner NICE 3 (plan b2 "practices"; Part 1's notes quote it the same way).
+Phone N18 (HQ disc phone r 66) was already true here; Part 1's spec now agrees.
+
+*Skipped (why):* teacher N5's "Don't worry about the details" in eui64 b2: the brief chose the SME's line, which names
+the bit and stops, so "don't worry about why" is accurate. Beginner NICE 1's wording ("uses GRE instead"): superseded by
+the teacher's, which matches Lab 24's hint. Phone S20 (Part 2's phone map minutes) stays the v2 build CHECK.
+
+*Checks (v3):* l18/p2/p2check.py: 0 problems, 0 duplicate keys, longest run ≤ 11 words in every scene (only v2's three
+known order notes); real phraseChunks (l18/p2/chunks.mjs): 149 SAYs, 0 over budget, 0 splits, longest phone chunk 72;
+l18/p2/checks.py 81 PASS, l18/ed2/checks_v2.py 93 PASS, l18/v3/checks_v3.py 37 PASS. **5,772 words, 26 scenes, 149
+beats, ≈ 33 min at 175 wpm, ≈ 35.6 min at 162**; Length, the Scenes table (open 292, vxlan-why 253, eui64 401,
+homework 216; tunnel 247 unchanged) and the Motion plan check's result line updated; the half-time line now opens at 2,995 of 5,772
+(52%). Quiz map unchanged (no quiz-taught line moved; eui64 b8, which Q25 cites, is unchanged).
+
+Next: stage 3, the build (docs/video-build-standard.md), from this APPROVED v3 plan.
