@@ -8,7 +8,9 @@ const C = (await import(pathToFileURL(resolve(`src/data/guides/network-plus/ch-$
 const P = await import(pathToFileURL(resolve(`src/data/guides/network-plus/ch-${slug}-practice.js`)).href)
 fs.mkdirSync(out, { recursive: true })
 const idx = id => C.sections.findIndex(s => s.id === id) + 1
-const inRange = id => { const n = idx(id); return n >= Number(from) && n <= Number(to) }
+// <fromPage> may also be a page list such as "1-3,5-8" (then <toPage> is ignored), for a part whose pages aren't one range
+const pageSet = /[,-]/.test(from) ? new Set(from.split(',').flatMap(r => { const [a, b = a] = r.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i) })) : null
+const inRange = id => { const n = idx(id); return pageSet ? pageSet.has(n) : n >= Number(from) && n <= Number(to) }
 const items = [...P.QUIZ.filter(q => inRange(q.page)), ...C.sections.filter(s => inRange(s.id)).flatMap(s => (P.CHECKS[s.id] || []).map(c => ({ ...c, page: c.page || s.id })))]
 const strip = s => String(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\*\*/g, '').replace(/`/g, '')
 const q = [], key = []

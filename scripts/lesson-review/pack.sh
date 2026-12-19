@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the full review pack for one built video, after scripts/lesson-qa/run.sh has captured it:
-#   scripts/lesson-review/pack.sh <chapter> [part] [fromPage toPage]  → /tmp/lesson-review/<tag>/ (+ the five briefs)
+#   scripts/lesson-review/pack.sh <chapter> [part] [fromPage toPage | pageList -]  (pageList e.g. 1-3,5-8)  → /tmp/lesson-review/<tag>/ (+ the five briefs)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 CH=${1:?chapter}; PART=${2:-1}; TAG="network-plus-${CH/./-}-p$PART"; QA="${QA_OUT:-/tmp/lesson-qa}/$TAG"; OUT="${REVIEW_OUT:-/tmp/lesson-review}/$TAG"
