@@ -1736,7 +1736,7 @@ function SdnQuarantine({ A, P }) {
 // 10 · sdn-nav — a navigation app (`sdn-nav`)
 // ====================================================================================================================
 // the road grid: 3 × 3 blocks; node (i, j) → [x, y]
-const navGeo = P => { const [x0, y0, x1, y1] = P ? [24, 80, 516, 420] : [60, 90, 600, 500]; return { box: [x0, y0, x1, y1], at: (i, j) => [x0 + (i * (x1 - x0)) / 3, y0 + (j * (y1 - y0)) / 3] } }
+const navGeo = P => { const [x0, y0, x1, y1] = P ? [44, 80, 496, 420] : [60, 90, 600, 500]; return { box: [x0, y0, x1, y1], at: (i, j) => [x0 + (i * (x1 - x0)) / 3, y0 + (j * (y1 - y0)) / 3] } }
 function RoadGrid({ P, o = 1, jam = 0, jamSeg, lit = 0 }) {
   if (o <= 0.001) return null
   const G = navGeo(P)
@@ -1812,6 +1812,8 @@ function SdnNav({ A, P }) {
     return ((T * 0.12 + i * 0.31) % 1)
   }
   const signK = A.p('signs4', 0.4, 0, backOut)
+  // a car's view circle (r 60), shrunk near the frame so it stays ≥ 26 units inside (the capture lint's objCut)
+  const seeR = q => Math.min(60, q[0] - 26, (P ? 540 : 960) - 26 - q[0], q[1] - 26, (P ? 675 : 540) - 26 - q[1])
   // b1 the app panel (desktop a phone outline at (780, 220); phone a landscape outline x 120–420, y 440–560)
   const panelO = A.p('navigation1', 0.5) * (P ? 1 - A.p('controller2', 0.4) : 1) * gridO
   const panel = P ? [120, 440, 420, 560] : [680, 100, 880, 340]
@@ -1879,7 +1881,7 @@ function SdnNav({ A, P }) {
             const turnSelf = i === 2 && signK > 0.5
             return (
               <g key={`c${i}`}>
-                {seeO > 0.001 && <circle cx={p[0]} cy={p[1]} r="60" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" opacity={seeO} />}
+                {seeO > 0.001 && seeR(p) > 18 && <circle cx={p[0]} cy={p[1]} r={seeR(p)} fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" opacity={seeO} />}
                 <g transform={flip ? `translate(${2 * p[0]} 0) scale(-1 1)` : undefined}><StoryGlyph kind="car" x={p[0]} y={p[1]} s={1.1} rot={turnSelf ? rot + 20 : rot} /></g>
                 {paperO > 0.001 && <StoryGlyph kind="paper" x={p[0] + 26} y={p[1] - 24} s={0.28} o={paperO} />}
                 {arrowsP > 0.001 && arrowsP < 0.999 && <CurveArrow a={[p[0], p[1] - 46]} b={[p[0], p[1] - 18]} p={arrowsP} c={'var(--accent-blue)'} />}

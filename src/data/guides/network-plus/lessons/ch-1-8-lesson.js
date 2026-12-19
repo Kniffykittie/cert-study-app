@@ -1204,6 +1204,12 @@ const LESSON_1_8 = {
         // Part 2's items in its teaching order (= the order spoken, reconciliation decision 3)
         nextItemCues: ['n1', 'n2', 'n3', 'n4'],
         brightenCues: { v6: 1, builds: 1 },
+        // two short spoken-detail pills under the cards (stillness: "stretch networks across data centers" and "its
+        // prefixes and address types" each had ≥ 6 s with nothing moving), one at a time
+        tags: [
+          { text: 'whole frames · across data centers', cue: 'stretch1', out: 'v6', at: [480, 504], pAt: [270, 610] },
+          { text: 'prefixes · address types', cue: 'types1', out: 'builds', at: [480, 504], pAt: [270, 610] },
+        ],
       },
       beats: [
         // b0
@@ -1215,7 +1221,7 @@ const LESSON_1_8 = {
         // b1
         {
           say: 'Next class: new wrappers and new addresses. VXLAN wraps whole frames to stretch networks across data centers. Then IPv6: how to read and shorten its addresses, its prefixes and address types, how a device builds its own address, and how IPv4 and IPv6 get along.',
-          cues: { move: 'next', n1: 'vxlan', stretch1: 'stretch', v6: 'ipv6', n2: 'read', n3: 'prefixes', builds: 'builds', n4: 'along' },
+          cues: { move: 'next', n1: 'vxlan', stretch1: 'stretch', v6: 'ipv6', n2: 'read', n3: 'prefixes', types1: 'types', builds: 'builds', n4: 'along' },
         },
       ],
     },
@@ -1238,6 +1244,7 @@ const LESSON_1_8 = {
         // 1.7's CC3: the practice checklist under the two rows (labPanel without a lab)
         labPanel: {
           title: 'Tonight: reading only',
+          titleCue: 'read',
           outlineCue: 'read',
           items: [['Page 3: SD-WAN\'s four features', 'four'], ['Page 6: what\'s inside SSE', 'inside'], ['Page 7: the playbook line by line', 'line'], ['The check at the end of each page', 'check'], ['No Packet Tracer tonight', 'tracer']],
           notes: [['Labs 23–25 come after class 2', 'after']],

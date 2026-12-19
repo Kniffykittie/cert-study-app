@@ -1319,10 +1319,14 @@ function WrapFinal({ A, P }) {
         </g>
       )}
       {b === 2 && (
-        <g opacity={pp(A, 'la', 0.4, 0.3)}>
+        <g opacity={pp(A, 'la', 0.4)}>
           {P
             ? <LookAlikes P layout="cards" heading="Four look-alikes" pairs={pairs} />
-            : <LookAlikes P={false} layout="lines" heading="Four look-alikes" x={160} y={110} pitch={92} pairs={pairs} />}
+            : <g>
+              {/* the four empty pair rows, set on «look-alikes» so the frame is never empty while the board leaves */}
+              {pairs.map((pr, i) => <rect key={i} x={180} y={124 + i * 92} width={690} height={64} rx="10" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" opacity={0.5 * (1 - clamp(pr.pa * 3))} />)}
+              <LookAlikes P={false} layout="lines" heading="Four look-alikes" x={160} y={110} pitch={92} pairs={pairs} />
+            </g>}
         </g>
       )}
     </g>

@@ -27,6 +27,8 @@ import { AlertCard, CtrlBox, RuleChip } from '@/components/guide/lessonAnims/np-
 import { ClinicWan, clinicGeo, Laptop, FeatureTracker, WrapBar, OkDot, textW, NET } from '@/components/guide/lessonAnims/np-1-8'
 
 const { Txt, Burst, XBadge, Arrow, Parcel, tint, clamp, mix } = KIT
+// KIT XBadge scales its ✕ with s: keep s ≥ 0.87 so the glyph stays ≥ 19 units
+const XBadgeS = props => <XBadge {...props} s={Math.max(props.s ?? 1, 0.87)} />
 
 const WARN = 'var(--warning)', FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', OK = 'var(--success)'
 const PRI = 'var(--text-primary)', SEC = 'var(--text-secondary)'
@@ -485,9 +487,9 @@ function GitConflict({ A, P }) {
     const gO = (b === 4 ? A.p('guess4', 0.3) : 0) * fo(A, P ? 'conflict4' : 'decides4', 0.3)
     const oO = (b === 4 ? A.p('overwrite4', 0.3) : 0) * fo(A, P ? 'conflict4' : 'decides4', 0.3)
     const gx = P ? 110 : 620, gy = P ? 555 : 420
-    els.push(<g key="guess" opacity={gO}><Tag x={gx} y={gy} text="guess?" anchor="middle" tone="neutral" /><XBadge x={gx + 52} y={gy - 14} s={0.6} tone="neutral" o={A.p('guess4', 0.3, 0.3)} /></g>)
+    els.push(<g key="guess" opacity={gO}><Tag x={gx} y={gy} text="guess?" anchor="middle" tone="neutral" /><XBadgeS x={gx + 52} y={gy - 14} s={0.6} tone="neutral" o={A.p('guess4', 0.3, 0.3)} /></g>)
     const ox0 = P ? 200 : 700, ox1 = P ? 460 : 880
-    els.push(<g key="ovw" opacity={oO}><Arrow x1={ox0} y1={gy} x2={ox1} y2={gy} p={A.p('overwrite4', 0.6)} /><Lt x={(ox0 + ox1) / 2} y={gy - 14} s={19} w={700}>overwrite</Lt><XBadge x={(ox0 + ox1) / 2} y={gy + 2} s={0.7} tone="neutral" o={A.p('overwrite4', 0.3, 0.5)} /></g>)
+    els.push(<g key="ovw" opacity={oO}><Arrow x1={ox0} y1={gy} x2={ox1} y2={gy} p={A.p('overwrite4', 0.6)} /><Lt x={(ox0 + ox1) / 2} y={gy - 14} s={19} w={700}>overwrite</Lt><XBadgeS x={(ox0 + ox1) / 2} y={gy + 2} s={0.7} tone="neutral" o={A.p('overwrite4', 0.3, 0.5)} /></g>)
     void gzone
     const [kx0, ky0, kx1, ky1] = C.conf
     const coO = b === 4 ? A.p('conflict4', 0.4) : fo(A, 'history5', 0.3)
@@ -696,6 +698,8 @@ function rimOf(c, s, p, pad = 2) {
   const k = 1 / Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) || 1)
   return [cx + dx * k, cy + dy * k]
 }
+// the spot just under a PoP cloud: packets and rule chips stop there, never on the "PoP" label
+const popBeside = (G, k) => [G.pops[k][0], G.pops[k][1] + 34]
 const segLen = pts => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
 // the 5G lines (tower → cloud, dashed), drawn under the map; glow 0..1 per site
 function FiveG({ G, P, cloud, o = 1, glow = {}, only }) {
@@ -904,7 +908,7 @@ function SdWanOverlay({ A, P }) {
   const edgesO = id => (b === 0 ? A.p('edge0', 0.35, id === 'HQ' ? 0 : id === 'North' ? 0.2 : 0.4) : id === 'South' && edgeHide ? 0 : 1)
   const links = {
     'HQ-North': { kind: 'mpls', o: 0.4, label: '' }, 'HQ-South': { kind: 'mpls', o: 0.4, label: '' },
-    'HQ-net': { kind: 'bb', label: '', pulse: linePulse }, 'North-net': { kind: 'bb', pulse: linePulse, label: b === 4 || b === 5 ? '' : undefined }, 'South-net': { kind: 'bb', pulse: linePulse },
+    'HQ-net': { kind: 'bb', label: '', pulse: linePulse }, 'North-net': { kind: 'bb', pulse: linePulse, label: b >= 4 && b <= 6 ? '' : undefined }, 'South-net': { kind: 'bb', pulse: linePulse, label: b === 6 ? '' : undefined },
   }
   const tunnels = tunP > 0.001 ? [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t, p: tunP, hi: together })) : []
   // b4 flows from North's edge along its broadband line
@@ -1012,9 +1016,9 @@ function SdWanOverlay({ A, P }) {
     const vc = P ? [466, 296] : [880, 300]
     const [ox0, oy0, ox1, oy1] = orchBox(P)
     const shipP = A.p('shipped5', 1, 0, easeInOut)
-    const boxAt = [mix(P ? 540 : 980, se[0], shipP), se[1]]
+    const boxAt = [mix(P ? 480 : 880, se[0], shipP), se[1]]
     const becomes = A.p('downloads5', 0.5, 0.5)
-    els.push(<g key="box" opacity={1 - becomes}><Parcel kind="box" x={boxAt[0]} y={boxAt[1]} s={0.75} /></g>)
+    els.push(<g key="box" opacity={A.p('shipped5', 0.3) * (1 - becomes)}><Parcel kind="box" x={boxAt[0]} y={boxAt[1]} s={0.75} /></g>)
     els.push(<g key="bolt" opacity={pk(A, 'plugs5', 1.2)}><StoryGlyph kind="power" x={se[0] + 34} y={se[1] - 28} s={0.9} /></g>)
     els.push(<g key="vc" opacity={A.p('contacts5', 0.35)}><Dev type="cloud" x={vc[0]} y={vc[1]} s={0.5} /><Lt x={P ? 506 : 920} y={P ? vc[1] - 26 : vc[1] + 40} s={19} w={700} anchor="end">vendor cloud</Lt></g>)
     els.push(<g key="a1" opacity={A.p('contacts5', 0.3)}><Arrow x1={se[0] + 30} y1={se[1] - 10} x2={vc[0] - 28} y2={vc[1] + 6} p={A.p('contacts5', 0.7)} /></g>)
@@ -1024,7 +1028,7 @@ function SdWanOverlay({ A, P }) {
     if (A.on('downloads5') && dp < 0.999) els.push(<FileIcon key="cfg" x={mix((ox0 + ox1) / 2, se[0], dp)} y={mix(oy1, se[1], dp)} s={0.9} />)
     els.push(<g key="ok" opacity={A.p('downloads5', 0.3, 0.8)}><OkDot x={se[0] + 34} y={se[1] - 22} r={10} /></g>)
     const car = P ? [470, 610] : [890, 470]
-    els.push(<g key="car" opacity={A.p('travels5', 0.35)}><StoryGlyph kind="car" x={car[0]} y={car[1]} s={1.1} c={SEC} /><XBadge x={car[0] + 6} y={car[1] - 2} s={0.75} tone="neutral" o={A.p('travels5', 0.3, 0.3)} /></g>)
+    els.push(<g key="car" opacity={A.p('travels5', 0.35)}><StoryGlyph kind="car" x={car[0]} y={car[1]} s={1.1} c={SEC} /><XBadgeS x={car[0] + 6} y={car[1] - 2} s={0.75} tone="neutral" o={A.p('travels5', 0.3, 0.3)} /></g>)
   }
   // b6 rule chips to the edges + minutes
   if (b === 6) {
@@ -1113,7 +1117,7 @@ function SdWanTuesday({ A, P }) {
   }
   if (b === 7) {
     const [hx, hy] = G.sites.HQ
-    els.push(<g key="hpx" opacity={A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)}><XBadge x={hx + (P ? 40 : 60)} y={hy + 28} s={0.8} tone="neutral" o={A.p('hairpin7', 0.3, 0.4)} /></g>)
+    els.push(<g key="hpx" opacity={A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)}><XBadgeS x={hx + (P ? 40 : 60)} y={hy + 28} s={0.8} tone="neutral" o={A.p('hairpin7', 0.3, 0.4)} /></g>)
   }
   // the PolicyCard
   const cardO = b === 0 ? A.p('three0', 0.4) : b === 8 ? 1 - table : b === 6 && P ? fo(A, 'fourth6', 0.4) : b === 7 && P ? 0 : 1
@@ -1268,7 +1272,7 @@ function SdWanTuesday({ A, P }) {
   if (b === 6) {
     const ship = A.p('shipped6', 1, 0, easeInOut)
     const tgt = xEdge
-    els.push(<g key="parcel" opacity={A.p('shipped6', 0.2) * fo(A, 'zerotouch6', 0.4)}><Parcel kind="box" x={mix(P ? 560 : 1000, tgt[0], ship)} y={tgt[1]} s={0.7} /></g>)
+    els.push(<g key="parcel" opacity={A.p('shipped6', 0.2) * fo(A, 'zerotouch6', 0.4)}><Parcel kind="box" x={mix(P ? 470 : 880, tgt[0], ship)} y={tgt[1]} s={0.7} /></g>)
     els.push(<g key="bolt" opacity={pk(A, 'plugs6', 1.2)}><StoryGlyph kind="power" x={tgt[0] - 34} y={tgt[1] - 24} s={0.9} /></g>)
     ;[0, 1, 2].forEach(i => {
       const p = A.p('same6', 0.9, i * 0.15, easeInOut)
@@ -1316,8 +1320,8 @@ function GateMini({ x, y, s = 1, o = 1, open = 0, hi = 0, check = 0, ok = 0, xo 
         <g transform={`rotate(${ang} -12 0)`}><line x1="-12" y1="0" x2="12" y2="0" stroke={c} strokeWidth="3.4" strokeLinecap="round" /></g>
         {check > 0.001 && <g opacity={check}>{[-6, 0, 6].map((dy, i) => <line key={i} x1="18" y1={dy} x2={18 + (i === 2 ? 8 : 12)} y2={dy} stroke={SEC} strokeWidth="2" strokeLinecap="round" />)}</g>}
       </g>
-      {ok > 0.001 && <OkDot x={x + 16 * s} y={y - 18 * s} r={9} o={ok} />}
-      {xo > 0.001 && <XBadge x={x + 16 * s} y={y - 18 * s} s={0.6} tone="neutral" o={xo} />}
+      {ok > 0.001 && <OkDot x={x - 20 * s} y={y + 18 * s} r={9} o={ok} />}
+      {xo > 0.001 && <XBadgeS x={x - 20 * s} y={y + 18 * s} s={0.6} tone="neutral" o={xo} />}
     </g>
   )
 }
@@ -1329,7 +1333,7 @@ function CastleWall({ x0, y0, x1, y1, p = 1, o = 1, dash = 0, moat = 0, tint: tn
   const per = 2 * (x1 - x0 + y1 - y0)
   return (
     <g opacity={o} data-obj="castle wall">
-      {moat > 0.001 && <rect x={x0 - 14} y={y0 - 24} width={x1 - x0 + 28} height={y1 - y0 + 38} rx="26" fill="none" stroke="var(--accent-blue)" strokeWidth="12" opacity={0.18 * moat} />}
+      {moat > 0.001 && <rect x={x0 - 10} y={y0 - 22} width={x1 - x0 + 20} height={y1 - y0 + 32} rx="26" fill="none" stroke="var(--accent-blue)" strokeWidth="12" opacity={0.18 * moat} />}
       {tn > 0.001 && <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="16" fill={NET} opacity={tn} />}
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="16" fill="none" stroke={SEC} strokeWidth="4" strokeDasharray={dash > 0.5 ? '12 9' : `${per * p} ${per}`} />
       {p >= 0.999 && <path d={cren.join(' ')} fill="none" stroke={SEC} strokeWidth="3.4" strokeLinejoin="round" opacity={dash > 0.5 ? 0.6 : 1} />}
@@ -1451,7 +1455,7 @@ function ZeroTrust({ A, P }) {
     })
     const reachK = b === 2 ? A.p('reach2', 1, 0, easeInOut) : 1
     const ex = Z.n('ExamRoom')
-    if (reachK > 0.001) els.push(<circle key="reach" cx={ex[0]} cy={ex[1] - 20} r={mix(30, P ? 220 : 190, reachK)} fill="none" stroke={WARN} strokeWidth="3" opacity={out} />)
+    if (reachK > 0.001 && out > 0.001) els.push(<circle key="reach" cx={ex[0]} cy={ex[1] - 20} r={mix(30, 170, reachK)} fill="none" stroke={WARN} strokeWidth="3" opacity={out} />)
   }
   // b3+: gates in front of Records, R1, ExamRoom
   const gIds = ['Records', 'R1', 'ExamRoom']
@@ -1465,7 +1469,7 @@ function ZeroTrust({ A, P }) {
       const okK = isRec && b === 3 ? Math.max(win(A, 'internet3', 'desk3') * A.p('internet3', 0.3, 1.1), A.p('desk3', 0.3, 1.1)) : 0
       const closed = isRec && b === 8 ? A.on('blocks8') : false
       const openK = isRec && b === 8 ? (closed ? 0 : A.p('path8', 0.4, 0.8)) : 0
-      els.push(<GateMini key={`g${id}`} x={x} y={y} s={grow} o={gatesO * (b === 3 ? A.p('request3', 0.3, i * 0.2) : 1)} check={b === 3 ? A.p('policy3', 0.4) : 1} hi={resPulse + (isRec && b === 5 ? pk(A, 'pol5', 1.2) : 0)} ok={okK + (closed ? A.p('blocks8', 0.3, 0.6) : 0)} xo={0} open={openK} />)
+      els.push(<GateMini key={`g${id}`} x={x} y={y} s={grow} o={gatesO * (b === 3 ? A.p('request3', 0.3, i * 0.2) : 1)} check={b === 3 ? A.p('policy3', 0.4) : 1} hi={resPulse + (isRec && b === 5 ? pk(A, 'pol5', 1.2) : 0)} ok={okK + (isRec && b === 8 ? A.p('path8', 0.3, 1.5) : 0)} xo={0} open={openK} />)
     })
   }
   // b3 requests: from home (through the wall's gate) and from FrontDesk, both stop at Records' gate
@@ -1483,11 +1487,11 @@ function ZeroTrust({ A, P }) {
     const prodO = A.p('product4', 0.35) * fo(A, 'design4', 0.35)
     const bpO = A.p('design4', 0.4) * fo(A, 'three4', 0.4)
     if (!P) {
-      els.push(<g key="prod" opacity={prodO}><Parcel kind="box" x={805} y={290} s={0.7} /><XBadge x={830} y={272} s={0.7} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
+      els.push(<g key="prod" opacity={prodO}><Parcel kind="box" x={805} y={290} s={0.7} /><XBadgeS x={830} y={272} s={0.7} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
       els.push(<g key="bp" opacity={bpO}><Card x0={690} y0={250} x1={920} y1={330} title="a design approach" ts={19} obj="blueprint">{[0, 1, 2, 3, 4].map(i => <line key={i} x1={700 + i * 48} y1={262} x2={700 + i * 48} y2={326} stroke="var(--accent-blue)" strokeWidth="1" opacity="0.25" />)}</Card></g>)
       els.push(<g key="nist" opacity={A.p('nist4', 0.35) * fo(A, 'three4', 0.4)}><Tag x={805} y={308} text="NIST SP 800-207" anchor="middle" tone="neutral" /></g>)
     } else {
-      els.push(<g key="prod" opacity={prodO}><Tag x={270} y={46} text="a single product" anchor="middle" tone="neutral" /><XBadge x={360} y={44} s={0.6} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
+      els.push(<g key="prod" opacity={prodO}><Tag x={270} y={46} text="a single product" anchor="middle" tone="neutral" /><XBadgeS x={360} y={44} s={0.6} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
       els.push(<g key="bp" opacity={bpO}><Card x0={130} y0={440} x1={410} y1={510} title="a design approach" ts={19} obj="blueprint" /></g>)
       els.push(<g key="nist" opacity={A.p('nist4', 0.35) * fo(A, 'three4', 0.4)}><Tag x={270} y={490} text="NIST SP 800-207" anchor="middle" tone="neutral" /></g>)
     }
@@ -1528,9 +1532,9 @@ function ZeroTrust({ A, P }) {
     els.push(<g key="push" opacity={(b === 6 ? A.p('prompt6', 0.35) : 1) * o6}><g transform={`translate(${pr[0]} ${pr[1]}) scale(0.7)`}><Glyph kind="tablet" c={PRI} /></g><Tag x={pr[0] + 16} y={pr[1]} text="push ✓" tone="ok" /></g>)
     if (b === 6) {
       const tp6 = A.p('unknown6', 1.4, 0, easeInOut)
-      const from = P ? [gx, 660] : [960, gy - 4], to = P ? [gx, gy + 44] : [gx + 46, gy - 4]
+      const from = P ? [gx, 600] : [900, gy - 4], to = P ? [gx, gy + 44] : [gx + 46, gy - 4]
       const q = along2(from, to, tp6)
-      els.push(<g key="tab" opacity={A.p('unknown6', 0.2)}><g transform={`translate(${q[0]} ${q[1]}) scale(0.9)`}><Glyph kind="tablet" c={PRI} /></g><XBadge x={q[0] + (P ? 26 : 2)} y={q[1] - (P ? 0 : 30)} s={0.7} tone="neutral" o={A.p('refused6', 0.3)} /></g>)
+      els.push(<g key="tab" opacity={A.p('unknown6', 0.2)}><g transform={`translate(${q[0]} ${q[1]}) scale(0.9)`}><Glyph kind="tablet" c={PRI} /></g><XBadgeS x={q[0] + (P ? 26 : 2)} y={q[1] - (P ? 0 : 30)} s={0.7} tone="neutral" o={A.p('refused6', 0.3)} /></g>)
     }
   }
   // b7: the two cards; the session bar
@@ -1580,9 +1584,8 @@ function ZeroTrust({ A, P }) {
       els.push(<path key="rline" d={dOf(partial(route, lp))} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="6 5" opacity={0.8} />)
       const r1 = A.p('path8', 1.2, 0.3, easeInOut)
       if (r1 > 0.001 && r1 < 0.999) { const q = at(route, r1); els.push(<Pkt key="q1" x={q[0]} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} />) }
-      els.push(<g key="q1ok" opacity={A.p('path8', 0.3, 1.5)}><OkDot x={rg[0] - 18} y={rg[1] - 20} r={9} /></g>)
       const r2 = A.p('blocks8', 0.9, 0, easeInOut)
-      if (r2 > 0.001) { const q = at(route, 0.96 * r2); els.push(<g key="q2"><Pkt x={q[0]} y={q[1]} t="" w={28} c={SEC} s={0.9} /><XBadge x={q[0] + 4} y={q[1] - 24} s={0.6} tone="neutral" o={A.p('blocks8', 0.3, 0.9)} /></g>) }
+      if (r2 > 0.001) { const q = at(route, 0.96 * r2); els.push(<g key="q2"><Pkt x={q[0]} y={q[1]} t="" w={28} c={SEC} s={0.9} /><XBadgeS x={q[0] + 4} y={q[1] - 24} s={0.6} tone="neutral" o={A.p('blocks8', 0.3, 0.9)} /></g>) }
     }
   }
   // b9: least privilege: the access cone narrows; timer; tiles; admin badge
@@ -1606,7 +1609,7 @@ function ZeroTrust({ A, P }) {
     const ty = P ? Z.tiles : [475, 475]
     const tx = P ? [272, 272] : [260, 640]
     els.push(<g key="t1" opacity={tilesO}><Tag x={tx[0]} y={ty[0]} text="Records app" anchor="middle" tone="ok" minW={200} /><OkDot x={tx[0] + 88} y={ty[0] - 16} r={9} /></g>)
-    els.push(<g key="t2" opacity={tilesO * (b === 9 ? A.p('applications9', 0.3, 0.6) : 1)}><Tag x={tx[1]} y={ty[1]} text="whole network" anchor="middle" tone="neutral" minW={200} /><XBadge x={tx[1] + 92} y={ty[1] - 16} s={0.6} tone="neutral" /></g>)
+    els.push(<g key="t2" opacity={tilesO * (b === 9 ? A.p('applications9', 0.3, 0.6) : 1)}><Tag x={tx[1]} y={ty[1]} text="whole network" anchor="middle" tone="neutral" minW={200} /><XBadgeS x={tx[1] + 92} y={ty[1] - 16} s={0.6} tone="neutral" /></g>)
     const adO = b === 9 ? A.p('admin9', 0.35) : 1
     const grey = b === 9 ? A.p('good9', 0.5) : 1
     const adAt = P ? [270, 620] : [700, 412]
@@ -1686,7 +1689,7 @@ function HotelKey({ A, P }) {
             <rect x={dx - 26} y={dy0} width={52 * (1 - 0.75 * op)} height={dy1 - dy0} rx="4" fill="var(--surface)" stroke={PRI} strokeWidth="2.4" />
             <circle cx={dx + 16 - 39 * op} cy={(dy0 + dy1) / 2} r="5" fill={i === 2 && op > 0.5 ? OK : SEC} />
             {i === 2 && op > 0.5 && <OkDot x={dx + 30} y={dy0 + 8} r={9} o={op} />}
-            <XBadge x={dx} y={(dy0 + dy1) / 2} s={0.65} tone="neutral" o={refuse * (b === 8 ? 0.6 : 1)} />
+            <XBadgeS x={dx} y={(dy0 + dy1) / 2} s={0.65} tone="neutral" o={refuse * (b === 8 ? 0.6 : 1)} />
           </g>
         )
       })}
@@ -1754,7 +1757,7 @@ function ZtPatel({ A, P }) {
       if (rp > 0.001) { const q = along2([lx + 30, ly], [gx - 52, gy], rp); g.push(<Pkt key="req" x={q[0]} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} />) }
       const dl = A.p('straight0', 0.6)
       const c = P ? [120, 300] : [480, 400]
-      g.push(<g key="direct" opacity={dl}><path d={dOf(qcurve([lx + 20, ly + 20], c, [rec[0] - 30, rec[1] + 10], 16))} fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="7 6" /><XBadge x={P ? 130 : 480} y={P ? 268 : 330} s={0.7} tone="neutral" o={A.p('straight0', 0.3, 0.4)} /></g>)
+      g.push(<g key="direct" opacity={dl}><path d={dOf(qcurve([lx + 20, ly + 20], c, [rec[0] - 30, rec[1] + 10], 16))} fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="7 6" /><XBadgeS x={P ? 130 : 480} y={P ? 268 : 330} s={0.7} tone="neutral" o={A.p('straight0', 0.3, 0.4)} /></g>)
     } else if (b <= 3) {
       g.push(<Pkt key="req" x={gx - 52} y={gy} t="" w={28} c="var(--accent-blue)" s={0.9} />)
     }
@@ -1769,7 +1772,7 @@ function ZtPatel({ A, P }) {
         <path d={dOf(partial(pts, sp))} stroke={b === 4 ? PRI : cut > 0.5 ? SEC : OK} strokeWidth="3" fill="none" strokeDasharray={cut > 0.5 && b === 3 ? '8 8' : undefined} />
       </g>)
       if (b === 2) g.push(<g key="recok" opacity={A.p('authorized2', 0.3, 1)}><OkDot x={rec[0] + 24} y={rec[1] - 30} r={10} /></g>)
-      if (b === 3) g.push(<XBadge key="cutx" x={(pts[0][0] + pts[1][0]) / 2} y={(pts[0][1] + pts[1][1]) / 2} s={0.7} tone="neutral" o={cut} />)
+      if (b === 3) g.push(<XBadgeS key="cutx" x={(pts[0][0] + pts[1][0]) / 2} y={(pts[0][1] + pts[1][1]) / 2} s={0.7} tone="neutral" o={cut} />)
     }
     // the session bar under the laptop (b2–b3)
     if (b === 2 || b === 3) {
@@ -1801,7 +1804,7 @@ function ZtPatel({ A, P }) {
               {lines.map((l, j) => { const sh = l.slice(0, Math.max(0, left)); left -= l.length + 1; return <Txt key={j} x={cx0 + 20} y={ys[j]} s={19} w={700} anchor="start" fill={i === 1 && red > 0.5 ? FAULT_TEXT : PRI}>{sh}</Txt> })}
               {i !== 1 && <OkDot x={cx1 - 22} y={ys[0] - 6} r={9} o={b === 1 ? A.p(k, 0.3, 1) : 1} />}
               {i === 1 && red < 0.5 && ['managed', 'encrypted1', 'patched1'].map((mk, m) => <OkDot key={mk} x={cx1 - 70 + m * 24} y={ys[1] - 6} r={8} o={b === 1 ? A.p(mk, 0.3) : 1} />)}
-              {i === 1 && red >= 0.5 && <XBadge x={cx1 - 26} y={ys[1] - 6} s={0.6} o={red} />}
+              {i === 1 && red >= 0.5 && <XBadgeS x={cx1 - 26} y={ys[1] - 6} s={0.6} o={red} />}
             </g>
           )
         })}
@@ -1881,7 +1884,7 @@ function ZtPatel({ A, P }) {
         const t = sv[j], f = sv[1]
         const ap = b === 5 ? A.p('neighbors5', 0.6, j * 0.1) : 1
         const tx = t[0] + (j === 0 ? (P ? 44 : 52) : -(P ? 44 : 52))
-        return <g key={`na${j}`}><Arrow x1={f[0] + (j === 0 ? -28 : 28)} y1={f[1]} x2={mix(f[0], tx, 1) + (j === 0 ? 12 : -12)} y2={t[1]} p={ap} c={FAULT} w={2.4} dash="6 5" /><XBadge x={tx} y={t[1] - 26} s={0.6} tone="neutral" o={b === 5 ? A.p('neighbors5', 0.3, 0.6) : 1} /></g>
+        return <g key={`na${j}`}><Arrow x1={f[0] + (j === 0 ? -28 : 28)} y1={f[1]} x2={mix(f[0], tx, 1) + (j === 0 ? 12 : -12)} y2={t[1]} p={ap} c={FAULT} w={2.4} dash="6 5" /><XBadgeS x={tx} y={t[1] - 26} s={0.6} tone="neutral" o={b === 5 ? A.p('neighbors5', 0.3, 0.6) : 1} /></g>
       })}
     </g>)
   }
@@ -1895,7 +1898,7 @@ function ZtPatel({ A, P }) {
       chips.forEach(([k, t], i) => els.push(<Txt key={k} x={pos[i][0]} y={pos[i][1]} s={19} w={700} anchor="start" o={A.p(k, 0.3)}>{typ(t, b === 7 ? tp(A, k, t) : 1)}</Txt>))
     } else {
       const on = chips.filter(([k]) => A.on(k)).slice(-3)
-      on.forEach(([k, t], i) => els.push(<Txt key={k} x={24} y={566 + i * 30} s={19} w={700} anchor="start" o={A.p(k, 0.3)}>{typ(t, b === 7 ? tp(A, k, t) : 1)}</Txt>))
+      on.forEach(([k, t], i) => els.push(<Txt key={k} x={40} y={566 + i * 30} s={19} w={700} anchor="start" o={A.p(k, 0.3)}>{typ(t, b === 7 ? tp(A, k, t) : 1)}</Txt>))
     }
     const cO = b === 7 ? A.p('castle7', 0.35) : fo(A, 'breaks8', 0.3)
     els.push(<g key="castle" opacity={cO * (P && b === 7 ? 1 : 1)}><Tag x={P ? 270 : 230} y={P ? 46 : 60} text="house key = castle and moat" anchor="middle" tone="neutral" /></g>)
@@ -1987,7 +1990,7 @@ function SasePops({ A, P }) {
   }
   if (b === 1) {
     const p1 = A.p('nearest1', 1, 0, easeInOut) * 0.5 + A.p('on1', 0.8, 0, easeInOut) * 0.5
-    paths.push({ pts: [farm, G.pops.S, rimOf(G.cloud, G.cloudS, G.pops.S)], p: p1, tone: 'ok', trace: A.p('nearest1', 0.5) })
+    paths.push({ pts: [farm, popBeside(G, 'S'), rimOf(G.cloud, G.cloudS, popBeside(G, 'S'))], p: p1, tone: 'ok', trace: A.p('nearest1', 0.5) })
   }
   els.push(
     <g key="map" opacity={mapO}>
@@ -2046,7 +2049,7 @@ function SasePops({ A, P }) {
     els.push(<SseStack key="sse" A={A} P={P} o={sse} />)
     const [bx0, by0, bx1, by1] = P ? [24, 96, 516, 316] : [560, 96, 920, 360]
     const noO = b === 3 ? A.p('without3', 0.35) * fo(A, 'provider3', 0.3, 1.5) : 0
-    els.push(<g key="nosdwan" opacity={noO}><Tag x={P ? 270 : 380} y={P ? 350 : 210} text="SD-WAN" anchor="middle" tone="neutral" /><XBadge x={(P ? 270 : 380) + 50} y={(P ? 350 : 210) - 14} s={0.6} tone="neutral" /></g>)
+    els.push(<g key="nosdwan" opacity={noO}><Tag x={P ? 270 : 380} y={P ? 350 : 210} text="SD-WAN" anchor="middle" tone="neutral" /><XBadgeS x={(P ? 270 : 380) + 50} y={(P ? 350 : 210) - 14} s={0.6} tone="neutral" /></g>)
     const pvO = b === 3 ? A.p('provider3', 0.35) : 1
     els.push(<g key="prov" opacity={pvO * sse}><Tag x={bx1 - 12} y={by0 - 8} text="another provider" anchor="end" tone="neutral" /></g>)
     void by1; void bx0
@@ -2056,7 +2059,7 @@ function SasePops({ A, P }) {
   const [cx, cy] = P ? [270, 440] : [290, 250]
   if (b === 4) {
     const page = (x, y, o2, blank) => <g opacity={o2}><rect x={x - 30} y={y - 24} width="60" height="48" rx="5" fill="var(--surface)" stroke={PRI} strokeWidth="2" /><rect x={x - 30} y={y - 24} width="60" height="10" rx="4" fill={SEC} opacity="0.5" />{!blank && [0, 1].map(i => <rect key={i} x={x - 22} y={y - 6 + i * 10} width={36 - i * 10} height="5" rx="2" fill={SEC} opacity="0.5" />)}</g>
-    els.push(<g key="d1" opacity={A.p('blocks4', 0.3)}>{page(cx - 100, cy - 50, 1)}<XBadge x={cx - 72} y={cy - 74} s={0.65} tone="neutral" o={A.p('blocks4', 0.3, 0.4)} /><Lt x={cx - 100} y={cy - 2} s={19} w={700} fill={SEC}>bad site</Lt></g>)
+    els.push(<g key="d1" opacity={A.p('blocks4', 0.3)}>{page(cx - 100, cy - 50, 1)}<XBadgeS x={cx - 72} y={cy - 74} s={0.65} tone="neutral" o={A.p('blocks4', 0.3, 0.4)} /><Lt x={cx - 100} y={cy - 2} s={19} w={700} fill={SEC}>bad site</Lt></g>)
     const dl = A.p('scans4', 1, 0, easeInOut)
     els.push(<g key="d2" opacity={A.p('scans4', 0.3)}>
       <line x1={cx + 40} y1={cy - 50} x2={cx + 140} y2={cy - 50} stroke={WARN} strokeWidth="2.4" strokeDasharray="6 4" />
@@ -2069,7 +2072,7 @@ function SasePops({ A, P }) {
     els.push(<g key="d3" opacity={A.p('phishing4', 0.3)}>
       <StoryGlyph kind="envelope" x={cx - 140} y={cy + 90} s={1} c={PRI} />
       <Tag x={mix(cx - 118, cx - 70, lk)} y={cy + 90} text="link" tone="neutral" />
-      <XBadge x={cx - 10} y={cy + 72} s={0.6} tone="neutral" o={A.p('phishing4', 0.3, 0.9)} />
+      <XBadgeS x={cx - 10} y={cy + 72} s={0.6} tone="neutral" o={A.p('phishing4', 0.3, 0.9)} />
       {page(cx + 60, cy + 90, A.p('loads4', 0.3) + A.p('phishing4', 0.3, 0.6), true)}
     </g>)
   }
@@ -2080,15 +2083,15 @@ function SasePops({ A, P }) {
       <FileIcon x={mix(cx - 130, cx - 10, up)} y={cy + 80} s={1} c={PRI} />
       <Txt x={cx - 150} y={cy + 122} s={19} w={700} anchor="start">patient records</Txt>
       <Arrow x1={cx - 110} y1={cy + 80} x2={cx + 40} y2={cy + 80} p={A.p('data5', 0.6)} />
-      <XBadge x={cx + 10} y={cy + 56} s={0.65} tone="neutral" o={A.p('blocked5', 0.3)} />
+      <XBadgeS x={cx + 10} y={cy + 56} s={0.65} tone="neutral" o={A.p('blocked5', 0.3)} />
     </g>)
     els.push(<g key="c3" opacity={A.p('uploading5', 0.35)}><Tag x={cx + 60} y={cy + 80} text="personal account" tone="neutral" /></g>)
   }
   if (b === 6) {
     els.push(<g key="z1" opacity={A.p('specific6', 0.35)}><Tag x={cx + 90} y={cy - 60} text="Records app" anchor="middle" tone="ok" /></g>)
-    ;['routers', 'file shares'].forEach((t, i) => els.push(<g key={`zo${i}`} opacity={A.p('specific6', 0.3, 0.3)}><Tag x={cx + 90} y={cy - 10 + i * 46} text={t} anchor="middle" tone="soft" /><XBadge x={cx + 90 + tagW(t) / 2 + 10} y={cy - 24 + i * 46} s={0.55} tone="neutral" o={A.p('else6', 0.3, i * 0.2)} /></g>))
+    ;['routers', 'file shares'].forEach((t, i) => els.push(<g key={`zo${i}`} opacity={A.p('specific6', 0.3, 0.3)}><Tag x={cx + 90} y={cy - 10 + i * 46} text={t} anchor="middle" tone="soft" /><XBadgeS x={cx + 90 + tagW(t) / 2 + 10} y={cy - 24 + i * 46} s={0.55} tone="neutral" o={A.p('else6', 0.3, i * 0.2)} /></g>))
     els.push(<g key="z2" opacity={A.p('identity6', 0.35)}>{['identity', 'device', 'context'].map((t, i) => <g key={t}><Txt x={cx - 190} y={cy - 54 + i * 26} s={19} w={700} anchor="start">{t}</Txt><OkDot x={cx - 90} y={cy - 60 + i * 26} r={8} o={A.p('identity6', 0.3, 0.3 + i * 0.3)} /></g>)}</g>)
-    els.push(<g key="z3" opacity={A.p('vpn6', 0.35)}><Tag x={cx - 150} y={cy + 50} text="VPN" anchor="middle" tone="soft" /><XBadge x={cx - 112} y={cy + 36} s={0.55} tone="neutral" /></g>)
+    els.push(<g key="z3" opacity={A.p('vpn6', 0.35)}><Tag x={cx - 150} y={cy + 50} text="VPN" anchor="middle" tone="soft" /><XBadgeS x={cx - 112} y={cy + 36} s={0.55} tone="neutral" /></g>)
     const hp = A.p('home6', 1, 0, easeInOut)
     const hl = [cx - 170, cy + 110]
     els.push(<g key="z4" opacity={A.p('home6', 0.35)}><StoryGlyph kind="house" x={hl[0] - 30} y={hl[1]} s={1.2} c={SEC} /><Laptop x={hl[0]} y={hl[1] + 4} s={0.6} /><path d={dOf(partial([[hl[0] + 20, hl[1]], [cx + 30, cy - 50]], hp))} stroke={OK} strokeWidth="2.4" fill="none" /><OkDot x={cx + 30} y={cy - 74} r={9} o={A.p('home6', 0.3, 1)} /></g>)
@@ -2103,7 +2106,7 @@ function SasePops({ A, P }) {
     if (pp > 0.001) { const q = at(route, pp); els.push(<Pkt key="f2" x={q[0]} y={q[1]} t="non-web" c="var(--accent-blue)" s={P ? 1 : 0.9} />) }
     els.push(<g key="f3" opacity={A.p('branchs7', 0.3, 1.2)}><OkDot x={pc[0] + 40} y={pc[1] - 30} r={10} /></g>)
     const fb = P ? [460, 520] : [800, 440]
-    els.push(<g key="f4" opacity={A.p('box7', 0.35)}><Dev type="firewall" x={fb[0]} y={fb[1]} s={0.7} /><XBadge x={fb[0] + 26} y={fb[1] - 20} s={0.6} tone="neutral" o={A.p('box7', 0.3, 0.3)} /></g>)
+    els.push(<g key="f4" opacity={A.p('box7', 0.35)}><Dev type="firewall" x={fb[0]} y={fb[1]} s={0.7} /><XBadgeS x={fb[0] + 26} y={fb[1] - 20} s={0.6} tone="neutral" o={A.p('box7', 0.3, 0.3)} /></g>)
   }
   return <g data-obj="sase">{els}</g>
 }
@@ -2130,9 +2133,9 @@ function SaseEverywhere({ A, P }) {
   const paths = []
   if (!P && b === 2) {
     const f = A.p('forwards2', 1, 0, easeInOut)
-    if (f > 0.001 && !A.on('reply2')) paths.push({ pts: [G.pops.S, rimOf(G.cloud, G.cloudS, G.pops.S)], p: f, tone: 'ok', trace: 0 })
+    if (f > 0.001 && !A.on('reply2')) paths.push({ pts: [popBeside(G, 'S'), rimOf(G.cloud, G.cloudS, popBeside(G, 'S'))], p: f, tone: 'ok', trace: 0 })
     const r = A.p('reply2', 1, 0, easeInOut) * 0.5 + A.p('scanned2', 0.8, 0.6, easeInOut) * 0.5
-    if (A.on('reply2')) paths.push({ pts: [rimOf(G.cloud, G.cloudS, G.pops.S), G.pops.S, road], p: r, tone: 'ok', trace: 0 })
+    if (A.on('reply2')) paths.push({ pts: [rimOf(G.cloud, G.cloudS, popBeside(G, 'S')), popBeside(G, 'S'), road], p: r, tone: 'ok', trace: 0 })
   }
   if (b === 3) {
     const gh = A.p('hq3', 0.4)
@@ -2148,7 +2151,7 @@ function SaseEverywhere({ A, P }) {
       <Laptop x={road[0]} y={road[1]} s={0.85} hi={b === 3 ? pk(A, 'road3', 1.2) : 0} />
       <StoryGlyph kind="car" x={road[0] - (P ? 54 : 56)} y={road[1] + 2} s={1} c={SEC} />
       {sameOk > 0.001 && ['N', 'H', 'S'].map(k => <OkDot key={k} x={G.pops[k][0] + 30} y={G.pops[k][1] - 20} r={9} o={sameOk} />)}
-      {b === 3 && <XBadge x={(G.edges.South[0] + G.edges.HQ[0]) / 2 + 10} y={(G.edges.South[1] + G.edges.HQ[1]) / 2} s={0.6} tone="neutral" o={A.p('hq3', 0.3, 0.3)} />}
+      {b === 3 && <XBadgeS x={(G.edges.South[0] + G.edges.HQ[0]) / 2 + 10} y={(G.edges.South[1] + G.edges.HQ[1]) / 2} s={0.6} tone="neutral" o={A.p('hq3', 0.3, 0.3)} />}
     </g>,
   )
   // the agent badge + the request at the laptop (desktop)
@@ -2157,8 +2160,8 @@ function SaseEverywhere({ A, P }) {
     els.push(<g key="agent" opacity={agO}><Tag x={road[0]} y={road[1] - 40} text="agent" anchor="middle" tone="neutral" /></g>)
     if (b === 0) {
       const tq = A.p('tunnel0', 0.9, 0.2, easeInOut)
-      const q = along2(road, G.pops.S, tq)
-      els.push(<Pkt key="req" x={q[0] - 30} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} o={A.p('request0', 0.3)} />)
+      const q = along2(road, popBeside(G, 'S'), tq)
+      els.push(<Pkt key="req" x={q[0]} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} o={A.p('request0', 0.3)} />)
     }
     if (b === 1) els.push(<g key="reqp"><Pkt x={G.pops.S[0] - 44} y={G.pops.S[1] + 30} t="" w={28} c="var(--accent-blue)" s={0.9} />{(() => { const s1 = A.since('scans1'); return Number.isFinite(s1) && s1 > 0 && s1 < 1 ? <line x1={G.pops.S[0] - 64 + 40 * s1} y1={G.pops.S[1] + 16} x2={G.pops.S[0] - 64 + 40 * s1} y2={G.pops.S[1] + 44} stroke={WARN} strokeWidth="3" /> : null })()}</g>)
   }
@@ -2214,7 +2217,7 @@ function SaseEverywhere({ A, P }) {
       const f = A.p('forwards2', 0.9, 0, easeInOut)
       const r = A.p('reply2', 0.9, 0, easeInOut)
       if (f > 0.001 && !A.on('reply2')) els2.push(<Pkt key="fw" x={mix(370, 420, f)} y={330} t="" w={28} c={OK} />)
-      if (A.on('reply2')) { const back = A.p('scanned2', 0.8, 0.4, easeInOut); els2.push(<Pkt key="rp" x={mix(mix(420, 370, r), 100, back)} y={330} t="" w={28} c={OK} />) }
+      if (A.on('reply2')) { const back = A.p('scanned2', 0.8, 0.4, easeInOut); const rx = mix(mix(420, 384, r), 100, back); if (rx > 384 - 0.5 || rx < 156) els2.push(<Pkt key="rp" x={rx} y={330} t="" w={28} c={OK} />) }
     }
     els.push(<g key="comp" opacity={comp}>{els2}</g>)
   }
@@ -2246,7 +2249,7 @@ function SaseEverywhere({ A, P }) {
       ;['N', 'H', 'S'].forEach((k, i) => {
         const p = A.p('every4', 0.9, i * 0.05, easeInOut)
         if (p <= 0.001 || p >= 0.999) return
-        els.push(<Pkt key={`r${k}`} x={mix(src[0], G.pops[k][0], p)} y={mix(src[1], G.pops[k][1], p)} t="rule" c={PRI} s={P ? 1 : 0.9} />)
+        els.push(<Pkt key={`r${k}`} x={mix(src[0], popBeside(G, k)[0], p)} y={mix(src[1], popBeside(G, k)[1], p)} t="rule" c={PRI} s={P ? 1 : 0.9} />)
       })
     }
   }
@@ -2307,7 +2310,7 @@ function Final18({ A, P }) {
     }
     if (b === 2) {
       const r = A.p('request2', 1, 0, easeInOut)
-      if (A.on('request2')) paths.push({ pts: [P ? [452, 202] : [900, 470], G.pops.S], p: r, tone: 'ok', trace: 0 })
+      if (A.on('request2')) paths.push({ pts: [P ? [452, 202] : [900, 470], popBeside(G, 'S')], p: r, tone: 'ok', trace: 0 })
     }
     const drift = b === 1 ? pk(A, 'drifts1', 1.2) : 0
     const roadO = b === 2 ? A.p('user2', 0.4) : b > 2 ? 1 : 0

@@ -96,7 +96,7 @@ function Sensor({ x, y, o = 1 }) {
   )
 }
 // an expanding ring (p 0..1)
-const RingP = ({ x, y, r0 = 16, r1 = 60, p, c = PRI, w = 2.6, o = 1 }) => (p > 0.001 && p < 0.999 ? <circle cx={x} cy={y} r={mix(r0, r1, p)} fill="none" stroke={c} strokeWidth={w} opacity={o * (1 - p)} /> : null)
+const RingP = ({ x, y, r0 = 16, r1 = 60, p, c = PRI, w = 2.6, o = 1 }) => (p > 0.001 && p < 0.999 && o > 0.001 ? <circle cx={x} cy={y} r={mix(r0, r1, p)} fill="none" stroke={c} strokeWidth={w} opacity={o * (1 - p)} /> : null)
 
 // ====================================================================================================================
 // HexTable — the 16 hex digits with their 4 bits (and the decimals 10–15 for a–f). EXPORTED (np-1-8e.js nat64 b3 chip).
@@ -1419,7 +1419,8 @@ function IPv6Ndp({ A, P }) {
   const uO = A.p('unicast0', 0.3), mO = A.p('multicast0', 0.3), aO = A.p('anycast0', 0.3), bO = A.p('nobc', 0.3)
   // rings
   const ex = nd('ExamRoom'), rec = nd('Records'), r1 = nd('R1'), fd = nd('FrontDesk')
-  const bigR = P ? 230 : 190
+  // the broadcast ring reaches every device (R1 is ≈ 145 from ExamRoom) and stays ≥ 24 inside the frame
+  const bigR = 150
   const shoutP = A.p('shout0', 1.0, 0, lin)
   const shoutStrike = A.p('shout0', 0.4, 1.1) * (1 - A.p('arp1', 0.3))
   const grpP = A.p('group0', 0.9, 0, easeInOut)
@@ -1484,7 +1485,11 @@ function IPv6Ndp({ A, P }) {
       })()}
       {arpO > 0.001 && <RingP x={ex[0]} y={ex[1]} r0={20} r1={bigR} p={Math.min(0.98, arpRing)} o={arpO * 0.6} />}
       {qO > 0.001 && ['R1', 'FrontDesk', 'Records'].map(id => <Txt key={id} x={nd(id)[0] + (id === 'R1' ? -34 : 22)} y={nd(id)[1] - (id === 'R1' && P ? -8 : 22)} s={22} w={900} fill={WARN} o={qO}>?</Txt>)}
-      {raRing > 0.001 && raRing < 0.999 && <RingP x={r1[0]} y={r1[1]} r0={18} r1={P ? 200 : 170} p={raRing} c={WARN} />}
+      {raRing > 0.001 && raRing < 0.999 && (() => {
+        // the router advertisement spreads from R1 down over the LAN (its centre slides to SW1 so the ring stays in frame)
+        const sw = nd('SW1')
+        return <RingP x={r1[0]} y={mix(r1[1], sw[1], raRing)} r0={18} r1={P ? 118 : 128} p={raRing} c={WARN} />
+      })()}
       {rsP > 0.001 && rsP < 0.999 && <circle cx={mix(fd[0], r1[0], rsP)} cy={mix(fd[1] - 20, r1[1] + 20, rsP)} r="7" fill={WARN} />}
       {r2full > 0.001 && rsP >= 0.999 && <circle cx={r1[0]} cy={r1[1]} r={28} fill={WARN} opacity={0.2 * (1 - A.p('checks4', 0.3))} />}
       {r3o > 0.001 && <OkDot x={ex[0] + 26} y={ex[1] - 26} r={10} o={r3o} />}
