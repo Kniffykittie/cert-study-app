@@ -26,6 +26,8 @@ import LESSON_NP_1_8 from './network-plus/lessons/ch-1-8-lesson'
 import LESSON_NP_1_8B from './network-plus/lessons/ch-1-8b-lesson'
 import AUDIO_NP_1_8 from './network-plus/lessons/ch-1-8-audio'
 import AUDIO_NP_1_8B from './network-plus/lessons/ch-1-8b-audio'
+import LESSON_NP_2_1 from './network-plus/lessons/ch-2-1-lesson'
+import LESSON_NP_2_1B from './network-plus/lessons/ch-2-1b-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -66,6 +68,9 @@ const LESSONS = {
     '1.7': [{ ...LESSON_NP_1_7, audio: AUDIO_NP_1_7 }, { ...LESSON_NP_1_7B, audio: AUDIO_NP_1_7B }, { ...LESSON_NP_1_7C, audio: AUDIO_NP_1_7C }],
     // two parts (shipped 2026-12-19)
     '1.8': [{ ...LESSON_NP_1_8, audio: AUDIO_NP_1_8 }, { ...LESSON_NP_1_8B, audio: AUDIO_NP_1_8B }],
+    // two parts, still being built (not recorded yet: the audio modules ch-2-1-audio.js and ch-2-1b-audio.js are added
+    // after recording, as `audio:` on each part; remove `draft` when the videos ship)
+    '2.1': [{ ...LESSON_NP_2_1, draft: true }, { ...LESSON_NP_2_1B, draft: true }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }
@@ -143,6 +148,17 @@ const PATHS = {
       { kind: 'video', part: 2 },
       { kind: 'pages', from: 4, to: 4, also: [[9, 11]] },
       { kind: 'labs', ids: ['ch1-8-two-stacks', 'ch1-8-across-the-ipv4-sea', 'ch1-8-golden-config'] },
+      { kind: 'quiz' },
+    ],
+    // the same block is in both 2.1 plans (Part 1's "Shared sections → The learning path"): 1.4's shape, one lab after
+    // video 1, two after video 2; the three labs open three different earlier files, so number order is kept
+    '2.1': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 6 },
+      { kind: 'labs', ids: ['ch2-1-let-the-routers-talk'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 7, to: 11 },
+      { kind: 'labs', ids: ['ch2-1-two-doors', 'ch2-1-one-cable-two-routers'] },
       { kind: 'quiz' },
     ],
   },

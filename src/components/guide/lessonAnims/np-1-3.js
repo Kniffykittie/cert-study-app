@@ -308,15 +308,17 @@ export function MapPin({ x, y, o = 1, chosen = 0, drop = 1 }) {
 
 // The packet itself in the NAT walkthrough (gateways b5–b8): a narrow three-row chip (From/To · address · :port) that
 // travels on the map and is rewritten where it stands. old = { ip, port } being struck out; hl = highlight the port row.
+// w = the chip's width (default CHIP_W; chapter 2.1 Part 2 passes 220 for 17-character mono lines); the text and the glow
+// follow it.
 export const CHIP_W = 156, CHIP_H = 76
-export function PktChip({ x, y, lab, labAlt, altO = 0, ip, port, o = 1, glow = 0, old, oldO = 0, strike = 0, hlO = 0, hlC = 'var(--warning)' }) {
+export function PktChip({ x, y, lab, labAlt, altO = 0, ip, port, o = 1, glow = 0, old, oldO = 0, strike = 0, hlO = 0, hlC = 'var(--warning)', w = CHIP_W }) {
   if (o <= 0.001) return null
-  const x0 = x - CHIP_W / 2, tx = x0 + 12, cw = 19 * 0.6
+  const x0 = x - w / 2, tx = x0 + 12, cw = 19 * 0.6
   const row = (text, yy, k) => <Txt key={k} x={tx} y={yy} s={19} w={700} mono anchor="start">{text}</Txt>
   return (
     <g opacity={o} data-obj="packet">
-      {glow > 0.001 && <rect x={x0 - 7} y={y - CHIP_H / 2 - 7} width={CHIP_W + 14} height={CHIP_H + 14} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
-      <rect x={x0} y={y - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
+      {glow > 0.001 && <rect x={x0 - 7} y={y - CHIP_H / 2 - 7} width={w + 14} height={CHIP_H + 14} rx="14" fill="var(--warning)" opacity={0.3 * glow} />}
+      <rect x={x0} y={y - CHIP_H / 2} width={w} height={CHIP_H} rx="10" fill="var(--surface)" stroke="var(--text-primary)" strokeWidth="2.5" />
       <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--text-secondary)" o={1 - altO}>{lab}</Txt>
       {labAlt && altO > 0.001 && <Txt x={tx} y={y - 15} s={19} w={800} anchor="start" fill="var(--warning)" o={altO}>{labAlt}</Txt>}
       {hlO > 0.001 && <rect x={tx - 3} y={y + 12} width={(port.length) * cw + 6} height={22} rx="4" fill={tint(hlC, 40)} opacity={hlO} />}

@@ -61,6 +61,12 @@ SPOKEN = [
     (r'\bPoPs\b', 'pops'), (r'\bPoP\b', 'pop'), (r'\bSASE, pronounced\b', 'S A S E, pronounced'), (r'\bSASE\b', 'sassy'),
     (r'\bIaC\b', 'I eh C'), (r'\bFWaaS\b', 'F W eh eh S'), (r'\bipconfig\b', 'I P config'),
     (r'\bCASB\b', 'caz-bee'), (r'\bEVPN\b', 'E V P N'), (r'\bICMPv6\b', 'I C M P version six'), (r'\bNAT64\b', 'nat sixty-four'),
+    # 2.1 (checked in context): EIGRP read "eye-gup", IGP/EGP/AS/ABR as words, RIP and VIP switched readings,
+    # BldgR2/NewBldg spelled B-L-D-G, "R1's" came out "R one z"
+    (r'\bEIGRP\b', 'E I G R P'), (r'\bIGP\b', 'I G P'), (r'\bEGP\b', 'E G P'), (r'\bAS\b', 'eh S'), (r'\bABR\b', 'eh B R'),
+    (r'\bVIP\b', 'V I P'), (r'\bRIP\b', 'rip'), (r'\bIS-IS\b', 'I S I S'),
+    (r'\bBldgR2\b', 'building R two'), (r'\bNewBldg', 'new building'), (r"\bR1's\b", "R one's"),
+    (r'\b(also|PCs|desk) use\b', r'\1 yooz'),
     (r'\blives\b', 'livs'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
 ]

@@ -50,6 +50,12 @@ import '@/components/guide/lessonAnims/np-1-8b'
 import '@/components/guide/lessonAnims/np-1-8c'
 import '@/components/guide/lessonAnims/np-1-8d'
 import '@/components/guide/lessonAnims/np-1-8e'
+import '@/components/guide/lessonAnims/np-2-1'
+import '@/components/guide/lessonAnims/np-2-1a'
+import '@/components/guide/lessonAnims/np-2-1b'
+import '@/components/guide/lessonAnims/np-2-1c'
+import '@/components/guide/lessonAnims/np-2-1d'
+import '@/components/guide/lessonAnims/np-2-1e'
 import useEscapeKey from '@/lib/useEscapeKey'
 
 const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
