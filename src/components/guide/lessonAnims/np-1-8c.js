@@ -124,7 +124,8 @@ function slotBox(P, G, r, k) {
   return { x: rk[0] + 8, y: rk[1] + (P ? 10 : 12) + k * (slotH + (P ? 13 : 10)), w: rk[2] - rk[0] - 16, h: slotH }
 }
 const slotC = (P, G, r, k) => { const b = slotBox(P, G, r, k); return [b.x + b.w / 2, b.y + b.h / 2] }
-const rackHull = (G, r, pad = 8) => { const rk = G.racks[r]; return [rk[0] - pad, rk[1] - pad, rk[2] + pad, rk[3] + Math.min(pad, G.rackLabelY - rk[3] - 14)] }
+// the bottom edge stays clear of the rack-label lane (at least 20 above its baseline, never inside the rack)
+const rackHull = (G, r, pad = 8) => { const rk = G.racks[r]; return [rk[0] - pad, rk[1] - pad, rk[2] + pad, rk[3] + Math.max(2, Math.min(pad, G.rackLabelY - rk[3] - 20))] }
 
 // ====================================================================================================================
 // VmChip
@@ -218,8 +219,8 @@ export function TenantBox({ P, x0, y0, w, h, title, titleO = 1, addr, addrP = 1,
 //   line to v2), toLabel (replaces the label once toP ≥ 0.5) }: the limit line through the bar (12 above it).
 // - limit2 { v, o, label, labelAt }: a second, dashed limit line.
 // - segs [{ from, to, kind: 'used' | 'out', p (fills from `from`), o, label (inside, centred), labelO, hi, cross 0..1 (a
-//   red ✕: a fault), ok 0..1 (✓), frag 0..1 (splits into two pieces that drift apart and fade), neutral 0..1 (an 'out'
-//   piece loses its amber) }].
+//   red ✕: a fault; crossTone 'neutral' for the neutral one), ok 0..1 (✓), frag 0..1 (splits into two pieces that drift
+//   apart and fade), drop 0..1 (slides 30 down while it fades), neutral 0..1 (an 'out' piece loses its amber) }].
 // - hdrs [{ text, w, o, p, fresh 0..1, hi }]: fixed-width header blocks at the bar's left end (not to scale: a 20-byte
 //   header would be 8 units), drawn inside the strip; room { text, o, hi, glow }: a bracket over the rest of the bar up
 //   to the limit line, its text above (tunnel: "1480").
@@ -281,12 +282,13 @@ export function MtuBar({ P, x0: X0, x1: X1, y: Y, h: H, max = 1600, ticks = [], 
       )
       return
     }
+    const dr = clamp(sg.drop || 0)
     els.push(
-      <g key={`s${i}`} opacity={so}>
+      <g key={`s${i}`} opacity={so * (1 - dr)} transform={dr > 0.001 ? `translate(0 ${(30 * dr).toFixed(1)})` : undefined}>
         <Glow x0={a - 3} y0={yy - 3} w={bx - a + 6} h={hh + 6} k={sg.hi || 0} rx={6} />
         <rect x={a} y={yy} width={Math.max(2, bx - a)} height={hh} rx="5" fill={fill} stroke={stroke} strokeWidth="2.2" />
         {sg.label && <Txt x={(a + b) / 2} y={y + h / 2 + fs * 0.36} s={fs} w={800} o={dflt(sg.labelO) * clamp(sp * 2 - 1)}>{sg.label}</Txt>}
-        {(sg.cross || 0) > 0.001 && <XBadge x={(a + bx) / 2} y={y + h / 2} s={P ? 0.6 : 0.7} o={sg.cross} />}
+        {(sg.cross || 0) > 0.001 && <XBadge x={(a + bx) / 2} y={y + h / 2} s={P ? 0.6 : 0.7} o={sg.cross} tone={sg.crossTone} />}
         {(sg.ok || 0) > 0.001 && <OkDot x={Math.min(bx + 16, x1 - 12)} y={y + h / 2} r={11} o={sg.ok} />}
       </g>,
     )
@@ -428,7 +430,7 @@ function openGeo(P) {
     devY: 300, devX: [150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800], pool: [650, 222], poolSub: [674, 254],
     clinic: [160, 420], block: [260, 430, 'start'], blockS: 30, v6tag: [404, 386], typo: [404, 472], v4: [720, 422],
     phone: [180, 232], phoneL: [180, 288], phoneT: [180, 320], web: [780, 232], webL: [780, 288], webT: [780, 320], talk: [214, 480], talkQ: [480, 232],
-    words: [[628, 160, 'start'], [628, 196, 'start']],
+    words: [[728, 160, 'start'], [728, 196, 'start']], boardDx: 100,
   }
 }
 function WrapOpen({ A, P }) {
@@ -485,7 +487,9 @@ function WrapOpen({ A, P }) {
   const gDouble = A.p('double4', 0.3) * (1 - calm)
   const typo = A.p('typo4', 0.35, 0, backOut)
   const v6 = A.p('ipv64', 0.35, 0, backOut)
-  const v4 = A.p('easily4', 0.4, 0, backOut)
+  // the IPv4 example pill leaves before WebHost arrives (otherwise it reads as WebHost's address); WebHost gets its own
+  const v4 = A.p('easily4', 0.4, 0, backOut) * (1 - A.p('puzzle5', 0.4))
+  const webAddrP = tp(A, 'webhost5', '198.51.100.10', 0.3)
   const ph = A.p('phone5', 0.45)
   const v6only = A.p('v6only', 0.35, 0, backOut)
   const web = A.p('webhost5', 0.45)
@@ -610,7 +614,7 @@ function WrapOpen({ A, P }) {
             </g>
           )}
           {v6 > 0.001 && <Tag x={G.v6tag[0]} y={G.v6tag[1]} text="IPv6" o={clamp(v6)} s={fs} P={P} />}
-          {typo > 0.001 && <Tag x={G.typo[0]} y={G.typo[1]} text="✓ not a typo" s={19} w={700} o={clamp(typo)} P={P} />}
+          {typo > 0.001 && <Tag x={G.typo[0]} y={G.typo[1]} text="✓ not a typo" s={19} w={700} o={clamp(typo) * (1 - A.p('puzzle5', 0.4))} P={P} />}
           {v4 > 0.001 && <Tag x={G.v4[0]} y={G.v4[1]} text="192.168.10.11" mono s={22} o={clamp(v4)} P={P} />}
           {ph > 0.001 && (
             <g opacity={ph}>
@@ -624,6 +628,7 @@ function WrapOpen({ A, P }) {
               <Dev type="server" x={G.web[0]} y={G.web[1]} s={P ? 0.55 : 0.65} />
               <Txt x={G.webL[0]} y={G.webL[1]} s={fs} w={800}>WebHost</Txt>
               <Tag x={G.webT[0]} y={G.webT[1]} text="IPv4 only" s={19} o={clamp(v4only)} P={P} />
+              {webAddrP > 0.001 && <Txt x={G.webT[0]} y={G.webT[1] + 34} s={19} w={800} mono>{typ('198.51.100.10', webAddrP)}</Txt>}
             </g>
           )}
           {talk > 0.001 && (
@@ -637,6 +642,7 @@ function WrapOpen({ A, P }) {
       {/* ---------- stage 3 ---------- */}
       {board > 0.001 && (
         <g>
+          <g transform={G.boardDx ? `translate(${G.boardDx} 0)` : undefined}>
           <Whiteboard P={P} o={1} frameO={board} deck={WB_DECK_18B} cards={cards} />
           {cardO.map((co, i) => {
             if (co <= 0.001) return null
@@ -649,13 +655,14 @@ function WrapOpen({ A, P }) {
             if (i === 3) return <g key={i} opacity={co} transform={`translate(${cx0 + W2 - (P ? 30 : 34)} ${cy0 + H2 - (P ? 30 : 34)}) scale(0.8)`}><Glyph kind="tablet" c={SEC} /></g>
             return null
           })}
+          </g>
           {[[wrapW, 'new wrappers', [1]], [addrW, 'new addresses', [3]]].map(([k, text, which], i) => {
             if (k <= 0.001) return null
             const [x, y, an] = G.words[i]
             const pz = i === 0 ? startPulse : 0
             return (
               <g key={i} opacity={k}>
-                {!P && which.map(ci => { const [cx0, cy0] = WB.cards[ci]; return <line key={ci} x1={x - 10} y1={y - 7} x2={cx0 + WB.cw + 4} y2={cy0 + WB.ch / 2} stroke={SEC} strokeWidth="1.6" opacity={0.7} /> })}
+                {!P && which.map(ci => { const [cx0, cy0] = WB.cards[ci]; return <line key={ci} x1={x - 10} y1={y - 7} x2={cx0 + WB.cw + 4 + (G.boardDx || 0)} y2={cy0 + WB.ch / 2} stroke={SEC} strokeWidth="1.6" opacity={0.7} /> })}
                 {pz > 0.001 && <rect x={(an === 'start' ? x : x - textW(text, 22) / 2) - 8} y={y - 24} width={textW(text, 22) + 16} height={32} rx="8" fill={WARN} opacity={0.3 * pz} />}
                 <Txt x={x} y={y} s={22} w={800} anchor={an}>{text}</Txt>
               </g>
@@ -695,7 +702,8 @@ function SegHull({ P, G, o = 1, p = 1, glow = 0, racks = [0, 3], lift = 0, plane
     </g>
   )
 }
-function rackTagAt(P, G, i) { const rk = G.racks[i]; return [(rk[0] + rk[2]) / 2, P ? 446 : 466] }
+// vxlan-why's subnet tags: 12 units under the Fabric's own label lane, clear of the one-segment outline
+function rackTagAt(P, G, i) { const rk = G.racks[i]; return [(rk[0] + rk[2]) / 2, P ? 458 : 474] }
 
 // ====================================================================================================================
 // vxlan-why
@@ -705,7 +713,8 @@ function VxlanWhy({ A, P }) {
   const fs = P ? 19 : 20
   const W = P ? 540 : 960
   const t = A.t
-  const out = 1 - A.p('second5', 0.5)
+  // b5: the fabric steps back to 15% on «second» (the counting stage's empty cells arrive then) and leaves on «VLAN»
+  const out = mix(1, 0.15, A.p('second5', 0.5)) * (1 - A.p('vlan5', 0.5))
   const rk = mix(0.35, 1, A.p('four0', 0.6))
   const nodeK = mix(0.35, 1, A.p('four0', 0.6, 0.3))
   const badge = A.p('routed0', 0.4)
@@ -736,7 +745,8 @@ function VxlanWhy({ A, P }) {
   const tagWarn = 0
   const vmSize = vmChipSize(P, 'VM-B')
   const tagWd = tagW(tagText, 19)
-  const tagX = Math.min(vmAt[0], W - 34 - tagWd / 2)
+  // phones: the pill sits under rack 4's label (on the chip it covered rack 3 and "net 3")
+  const tagX = P ? Math.min(G.racks[3][0] / 2 + G.racks[3][2] / 2, 516 - tagWd / 2) : Math.min(vmAt[0], W - 34 - tagWd / 2)
   // b3
   const arrow = A.p('points3', 0.7, 0, easeInOut) * (1 - A.p('same4', 0.4))
   const pk = A.p('nobody3', 0.9, 0, easeInOut)
@@ -752,7 +762,7 @@ function VxlanWhy({ A, P }) {
   // b5–b6
   const vlanTag = A.p('vlan5', 0.35, 0, backOut)
   const cells = A.p('twelve5', 0.8, 0, lin)
-  const cellsO = A.p('twelve5', 0.2)
+  const cellsO = A.p('second5', 0.3, 0.3)
   const l1a = A.p('two5', 0.3), l1b = A.p('ninetysix5', 0.3), l2 = tp(A, 'reserved5', '− 2 (IDs 0 and 4095)'), l3 = A.p('leaves5', 0.35, 0, backOut)
   const company = A.p('plenty6', 0.4)
   const grid = A.p('thousands6', 0.6)
@@ -797,7 +807,7 @@ function VxlanWhy({ A, P }) {
           )}
           {okBlock > 0.001 && <OkDot x={P ? 270 : 480} y={P ? 250 : 252} r={12} o={clamp(okBlock)} />}
           <SegHull P={P} G={G} o={hull} p={hull} glow={bumpK(A, 'bcast', 0.9)} />
-          {segTag > 0.001 && <Tag x={P ? 270 : 500} y={P ? 520 : 494} text="one layer 2 segment?" s={19} w={700} o={clamp(segTag)} P={P} />}
+          {segTag > 0.001 && <Tag x={P ? 270 : 500} y={P ? 540 : 494} text="one layer 2 segment?" s={19} w={700} o={clamp(segTag)} P={P} />}
           {clusters > 0.001 && [1, 2].map(r => {
             const [x, y] = slotC(P, G, r, 1)
             return (
@@ -809,7 +819,8 @@ function VxlanWhy({ A, P }) {
           })}
           {bcast > 0.001 && bcast < 0.999 && (() => {
             const a = slotC(P, G, 1, 1), b = slotC(P, G, 2, 1)
-            return <RingP x={(a[0] + b[0]) / 2} y={a[1]} r={10} p={bcast} grow={P ? 5 : 6} />
+            const m = [(a[0] + b[0]) / 2, a[1]]
+            return <g>{[0, 0.45].map(d => { const q = clamp(bcast * 1.6 - d); return q > 0.001 && q < 0.999 && <circle key={d} cx={m[0]} cy={m[1]} r={mix(8, P ? 30 : 36, q)} fill="none" stroke={WARN} strokeWidth="3" opacity={1 - q} /> })}</g>
           })()}
           {app > 0.001 && (() => {
             const [x, y] = slotC(P, G, 1, 0)
@@ -823,13 +834,13 @@ function VxlanWhy({ A, P }) {
           {vmO > 0.001 && (
             <g>
               <VmChip P={P} x={vmAt[0]} y={vmAt[1] - lift} name="VM-B" o={vmO} hi={bumpK(A, 'vmb', 1.0)} ring={ring} />
-              {tagO > 0.001 && <Tag x={tagX} y={vmAt[1] + vmSize.h / 2 + 19} text={tagText} s={19} w={700} o={tagO * clamp(mv * 3 - 2 + (mv > 0.999 ? 1 : 0))} warn={tagWarn} P={P} />}
+              {tagO > 0.001 && <Tag x={tagX} y={P ? 492 : vmAt[1] + vmSize.h / 2 + 19} text={tagText} s={19} w={700} o={tagO * clamp(mv * 3 - 2 + (mv > 0.999 ? 1 : 0))} warn={tagWarn} P={P} />}
             </g>
           )}
         </g>
       )}
       {/* the counting stage (b5–b6) */}
-      {vlanTag > 0.001 && <Tag x={P ? 270 : 480} y={P ? 160 : 150} text="VLAN tag" s={fs} o={clamp(vlanTag)} P={P} />}
+      {vlanTag > 0.001 && <Tag x={P ? 270 : 480} y={P ? 160 : 150} text="VLAN ID" s={fs} o={clamp(vlanTag)} P={P} />}
       {cellsO > 0.001 && Array.from({ length: 12 }, (_, i) => {
         const f = clamp(cells * 12 - i)
         return <rect key={i} x={cellX0 + i * cellW + 1} y={cellY} width={cellW - 2} height={cellH} rx="3" fill={f > 0.5 ? tint('var(--accent-blue)', 40) : 'none'} stroke="var(--accent-blue)" strokeWidth="1.5" opacity={cellsO * (f > 0.5 ? 1 : 0.35)} />
@@ -892,8 +903,8 @@ function RackLabels({ P, G, o = 1, hide = [], text = {}, textO = {} }) {
 }
 // the overlay plane above the spines and where the hull lands on it
 function planeGeo(P, G) {
-  const pl = P ? { pts: [[70, 70], [490, 70], [470, 100], [50, 100]], bridgeY: 85 } : { pts: [[200, 66], [800, 66], [774, 94], [174, 94]], bridgeY: 80 }
-  const yy = P ? [76, 94] : [71, 89]
+  const pl = P ? { pts: [[70, 72], [490, 72], [470, 100], [50, 100]], bridgeY: 86 } : { pts: [[200, 72], [800, 72], [776, 98], [176, 98]], bridgeY: 85 }
+  const yy = P ? [77, 95] : [77, 93]
   pl.boxes = [0, 3].map(r => { const rk = G.racks[r]; return [rk[0] + 4, yy[0], rk[2] - 4, yy[1]] })
   return pl
 }
@@ -930,7 +941,8 @@ function VxlanWrap({ A, P }) {
   // fabric level: 60% → full on «routed», 15% on «cross» (in place), full again on «routers»
   const fab = mix(mix(mix(0.6, 1, A.p('routed0', 0.5)), 0.15, A.p('cross2', 0.5)), 1, A.p('routers3', 0.5))
   // the L3 badges have made their point by the time the VTEPs are named (and the pills sit where they were)
-  const badgeK = 1 - A.p(P ? 'cross2' : 'names4', 0.5)
+  // the L3 badges have made their point by «top» (the overlay plane floats up over the spines' badge row)
+  const badgeK = 1 - A.p('top0', 0.5)
   const badgePulse = bumpK(A, 'exactly0', 1.0)
   const unchanged = A.p('exactly0', 0.35) * (1 - A.p('links1', 0.4))
   // the plane
@@ -980,7 +992,8 @@ function VxlanWrap({ A, P }) {
   const udpTag = A.p('fortyseven3', 0.35, 0, backOut)
   // VTEPs
   const vtepO = A.p('vtep4', 0.4, 0, backOut)
-  const leafHi = [bumpK(A, 'vtep4', 1.0) + bumpK(A, 'leaf4', 0.7), 0, 0, bumpK(A, 'vtep4', 1.0) + bumpK(A, 'leaf4', 0.7, 0.25)]
+  // «names»: the two leaves that will be named glow first (the beat's first event)
+  const leafHi = [bumpK(A, 'names4', 1.2) + bumpK(A, 'vtep4', 1.0) + bumpK(A, 'leaf4', 0.7), 0, 0, bumpK(A, 'names4', 1.2, 0.3) + bumpK(A, 'vtep4', 1.0) + bumpK(A, 'leaf4', 0.7, 0.25)]
   const hyper = A.p('hypervisor4', 0.4)
   const hyperLbl = hyper * (1 - A.p('vni5', 0.4))
   const vmsP = bumpK(A, 'vms4', 0.9)
@@ -994,7 +1007,7 @@ function VxlanWrap({ A, P }) {
   const pillText = A.on('extensible0') ? 'VXLAN = Virtual Extensible LAN' : 'VXLAN'
   const pillP = A.on('extensible0') ? (5 + 25 * A.p('extensible0', 1.0, 0, lin)) / 30 : 1
   const pillO = P ? held(A, 'vxlan0', 3) : A.p('vxlan0', 0.35)
-  const dockO = 1 - (P ? Math.max(pillO, udpTag) : 0)
+  const dockO = 1 - (P ? Math.max(pillO, udpTag, sdHeld) : 0)
   const hullGlow = 0
   const cardBox = P ? [24, 120, 516, 316] : [150, 70, 810, 230]
   const n12 = P ? { x0: 114, w: 26, y: 160 } : { x0: 316, w: 27.33, y: 112 }
@@ -1013,7 +1026,7 @@ function VxlanWrap({ A, P }) {
         <Fabric P={P} t={t} reduced={A.reduced} bands={0} rackLabels={0} badge={badgeK} cables={cables} leafHi={leafHi} />
       </g>
       <RackLabels P={P} G={G} o={fab} hide={P && vtepO > 0.5 ? [0, 3] : []} text={{ 1: P ? null : 'vswitch in a hypervisor' }} textO={{ 1: P ? 0 : hyperLbl }} />
-      {unchanged > 0.001 && <Tag x={P ? 24 : 40} y={P ? 112 : 170} anchor="start" text="unchanged" s={19} o={unchanged} P={P} />}
+      {unchanged > 0.001 && <Tag x={P ? 24 : 40} y={P ? 172 : 170} anchor="start" text="unchanged" s={19} o={unchanged} P={P} />}
       {/* the plane and the hull */}
       {plane > 0.001 && (
         <g opacity={plane}>
@@ -1021,8 +1034,9 @@ function VxlanWrap({ A, P }) {
         </g>
       )}
       <SegHull P={P} G={G} o={mix(0.8, 1, plane)} p={1} glow={hullGlow} lift={lift} plane={PL} />
-      {overlay > 0.001 && <Tag x={P ? 270 : 40} y={P ? 86 : 90} anchor={P ? 'middle' : 'start'} text="overlay" s={19} o={overlay * (1 - (P ? sdHeld : 0))} P={P} c="var(--purple-text)" />}
-      {sdwanK > 0.001 && <Tag x={P ? 270 : 152} y={P ? 86 : 90} anchor={P ? 'middle' : 'start'} text="SD-WAN: an overlay too" s={19} o={P ? sdHeld : sdwanK} P={P} />}
+      {/* desktop: the left column beside the plane; phone: the top lane's free left end (nothing sits on the plane) */}
+      {overlay > 0.001 && <Tag x={P ? 24 : 40} y={P ? 46 : 85} anchor="start" text="overlay" s={19} o={overlay} P={P} c="var(--purple-text)" />}
+      {sdwanK > 0.001 && <Tag x={P ? 506 : 40} y={P ? 46 : 140} anchor={P ? 'end' : 'start'} text="SD-WAN: an overlay too" s={19} o={P ? sdHeld : sdwanK} P={P} />}
       {underlay > 0.001 && <Tag x={P ? 270 : 40} y={P ? 470 : 214} anchor={P ? 'middle' : 'start'} text="underlay" s={19} o={underlay * (P ? 1 - A.p('vtep4', 0.3) : 1)} P={P} />}
       {/* the wrap */}
       {wrapO > 0.001 && (
@@ -1091,7 +1105,8 @@ const WALK_STEPS = [
   ['one1', 'Step 1 of 5 · Leaf1 looks it up', '1/5 · look it up'],
   ['two2', 'Step 2 of 5 · wrap it', '2/5 · wrap it'],
   ['guess3', 'Your guess', 'Your guess'],
-  ['step5', 'Step 3 of 5 · route it', '3/5 · route it'],
+  // the guess is answered on «VTEPs'»: step 3 (routing) is what the spine just did
+  ['vteps', 'Step 3 of 5 · route it', '3/5 · route it'],
   ['four6', 'Step 4 of 5 · unwrap it', '4/5 · unwrap it'],
   ['five7', 'Step 5 of 5 · delivered', '5/5 · delivered'],
 ]
@@ -1106,6 +1121,47 @@ function StepLane({ A, P }) {
     <g>
       {prev && k2 < 0.999 && <Txt x={P ? 506 : 480} y={P ? 53 : 48} s={P ? 21 : 22} w={800} anchor={P ? 'end' : 'middle'} o={1 - k2}>{P ? prev[2] : prev[1]}</Txt>}
       <Txt x={P ? 506 : 480} y={P ? 53 : 48} s={P ? 21 : 22} w={800} anchor={P ? 'end' : 'middle'} o={k2}>{P ? ph : d}</Txt>
+    </g>
+  )
+}
+// The wrapped packet while it travels (b3–b6): all five pieces stay on it (the spine reads only the outside, so the inside
+// is dimmed, never deleted). Desktop one row; phones two rows (Eth / IP / UDP over VNI / frame) so nothing drops below 19.
+const PKT_PARTS = ['Eth', 'IP', 'UDP', 'VNI', 'frame']
+function pktLayout(P, x, y) {
+  const s = 19, h = 30
+  const ws = PKT_PARTS.map(t => chipPartW(t, s))
+  const rowsIdx = P ? [[0, 1, 2], [3, 4]] : [[0, 1, 2, 3, 4]]
+  const rowW = rowsIdx.map(r => r.reduce((a, i) => a + ws[i], 0) + (r.length - 1) * 3)
+  const maxW = Math.max(...rowW)
+  const W = P ? 540 : 960
+  const cx = clamp(x, 30 + maxW / 2, W - 30 - maxW / 2)
+  const rects = []
+  rowsIdx.forEach((r, ri) => {
+    let at = cx - rowW[ri] / 2
+    const cy = P ? y + (ri ? 16 : -16) : y
+    r.forEach(i => { rects[i] = { x: at, y: cy - h / 2, w: ws[i], h, cx: at + ws[i] / 2, cy }; at += ws[i] + 3 })
+  })
+  return { rects, cx, maxW, bottom: Math.max(...rects.map(q => q.y + q.h)), s }
+}
+function WrappedPkt({ P, x, y, o = 1, partO = [], ring = [], dy = [], drop }) {
+  if (o <= 0.001) return null
+  const L = pktLayout(P, x, y)
+  return (
+    <g opacity={o} data-obj="wrapped packet">
+      {PKT_PARTS.map((t, i) => {
+        const r = L.rects[i]
+        const po = dflt(partO[i])
+        if (po <= 0.001) return null
+        let ox = 0, oy = dflt(dy[i], 0)
+        if (i === 4 && drop) { ox = drop.x - r.cx; oy = drop.y - r.cy }
+        return (
+          <g key={t} opacity={po} transform={ox || oy ? `translate(${ox.toFixed(1)} ${oy.toFixed(1)})` : undefined}>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="7" fill="var(--surface)" stroke={SEC} strokeWidth="2.4" />
+            <Txt x={r.cx} y={r.cy + 7} s={L.s} w={800}>{t}</Txt>
+            {(ring[i] || 0) > 0.001 && <rect x={r.x - 5} y={r.y - 5} width={r.w + 10} height={r.h + 10} rx="10" fill="none" stroke={PRI} strokeWidth="3" opacity={clamp(ring[i])} />}
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -1153,21 +1209,28 @@ function VxlanWalk({ A, P }) {
     { key: 'frame', text: 'frame', kind: 'payload', o: mode === 'peel' ? 1 - A.p('delivers6', 0.2) : 1 },
   ]
   const wrapO = A.p('two2', 0.4) * (1 - A.p('crosses3', 0.4))
-  const peelO = A.p('strips6', 0.35) * (1 - A.p('five7', 0.3))
-  const blocksW = mkBlocks('wrap'), blocksP = mkBlocks('peel')
-  const Lp = wrapLayout(P, { x: 0, y: 0, blocks: blocksP, h: 46 })
-  const peelX = P ? 150 : 900 - Lp.w
+  const blocksW = mkBlocks('wrap')
   const vStack = { x: 150, y: 500, bw: 240, h: 30 }
-  const frameRectPeel = P ? [vStack.x + vStack.bw / 2, vStack.y + 4 * vStack.h + 15] : [peelX + Lp.rects[4].x + Lp.rects[4].w / 2, 168 + 23]
+  // the wrapped packet: Leaf 1 → Spine 1 on «crosses» (b3), waits there through the answer, → Leaf 4 on «Step three» (b5)
+  const toSpine = A.p('crosses3', 0.9, 0, easeInOut)
+  const toLeaf4 = A.p('step5', 1.0, 0, easeInOut)
+  const pktO = A.p('crosses3', 0.3) * (1 - A.p('five7', 0.3))
+  // it lands just above Leaf 4 (clear of its VTEP pill, address and name)
+  const at4 = P ? [lf[3][0], 250] : [700, 220]
+  const pAt = [mix(mix(lf[0][0], sp[0][0], toSpine), at4[0], toLeaf4), mix(mix(lf[0][1], sp[0][1], toSpine), at4[1], toLeaf4)]
+  // the spine reads only the outside: the inside dims (Eth 60%, UDP / VNI / frame 35%) until Leaf 4 receives it
+  const dimIn = A.p('crosses3', 0.6, 0.9) * (1 - A.p('four6', 0.5))
+  const flyOff = i => A.p('strips6', 0.5, i * 0.25)
+  const vniOff = A.p('reads6', 0.5, 0.8)
+  const pktPartO = [mix(1, 0.6, dimIn) * (1 - flyOff(0)), 1 - flyOff(1), mix(1, 0.35, dimIn) * (1 - flyOff(2)), mix(1, 0.35, dimIn) * (1 - vniOff), mix(1, 0.35, dimIn) * (1 - A.p('delivers6', 0.3, 0.75))]
+  const pktDy = [-40 * flyOff(0), -40 * flyOff(1), -40 * flyOff(2), -40 * vniOff, 0]
+  const pktRing = [0, bumpK(A, 'outside3', 1.2) + bumpK(A, 'vteps', 1.2), 0, bumpK(A, 'reads6', 0.8), 0]
   const deliver = A.p('delivers6', 0.8, 0, easeInOut)
-  const delO = A.p('delivers6', 0.2) * (1 - A.p('delivers6', 0.3, 0.75))
-  // the chip to the spine (b3–b5) and to Leaf 4 (b6)
-  const chipToSpine = A.p('crosses3', 0.9, 0, easeInOut)
-  const chipO = A.p('crosses3', 0.3) * (1 - A.p('spines5', 0.4))
-  const sep = A.p('think3', 0.4)
-  const outerHi = A.p('outside3', 0.4) * (1 - A.p('never4', 0.4))
-  const lid = A.p('never4', 0.4)
-  const cAt = [mix(lf[0][0], sp[0][0], chipToSpine), mix(lf[0][1], sp[0][1], chipToSpine)]
+  const PL = pktLayout(P, pAt[0], pAt[1])
+  const fr0 = PL.rects[4]
+  const pktDrop = deliver > 0.001 ? { x: mix(fr0.cx, bAt[0], deliver), y: mix(fr0.cy, bAt[1] - bSize.h / 2 - 20, deliver) } : null
+  const notRead = A.p('never4', 0.35, 0, backOut) * (1 - A.p('step5', 0.3))
+  const nrX = P ? (PL.rects[3].x + PL.rects[4].x + PL.rects[4].w) / 2 : (PL.rects[2].x + PL.rects[4].x + PL.rects[4].w) / 2
   const q = A.p('addresses3', 0.35, 0, backOut) * (1 - A.p('vteps', 0.3))
   const ans = A.p('vteps', 0.4) * (1 - A.p('spines5', 0.4))
   const ans2 = A.p('four4', 0.4)
@@ -1177,17 +1240,15 @@ function VxlanWalk({ A, P }) {
   const flows = A.p('spines5', 0.4) * (1 - A.p('four6', 0.4))
   const lab = A.p('nineteen5', 0.4, 0, backOut) * (1 - A.p('four6', 0.4))
   const spineHi = [0, bumpK(A, 'both5', 1.0)]
-  // b6 chip at leaf 4
-  const c4O = A.p('four6', 0.35) * (1 - A.p('strips6', 0.35))
   // b7
   const from = A.p('plugged7', 0.35, 0, backOut)
-  const ghost = A.p('switch7', 0.35) * (1 - A.p('switch7', 0.4, 1.5))
+  const ghost = A.p('switch7', 0.35) * (1 - A.p('switch7', 0.4, 2.5))
   const hullGlow = bumpK(A, 'wrapper7', 0.8) + A.p('job7', 0.5) * 0.7
   const segPulse = bumpK(A, 'seg7', 1.0)
   const pk = A.p('answers7', 1.0, 0, easeInOut)
   const pkAt = pointAlong([sp[0], lf[3], [bAt[0], bAt[1] - 40]], pk)
   const okB = A.p('answers7', 0.35, 1.0, backOut)
-  const labelsO = 1 - lab
+  const labelsO = 1
   const V = vtepGeo(P, G)
   const ansText = A.on('four4') ? '10.255.0.1 → 10.255.0.4' : '10.255.0.1'
   return (
@@ -1233,14 +1294,15 @@ function VxlanWalk({ A, P }) {
         </g>
       )}
       {/* the chip at the spine */}
-      {chipO > 0.001 && <PartsChip x={cAt[0]} y={cAt[1]} parts={['IP', 'frame']} s={19} h={30} o={chipO} partDx={[-8 * sep, 8 * sep]} hi={[outerHi, 0]} lid={[0, lid]} />}
-      {q > 0.001 && <Qmark x={sp[0][0]} y={P ? 90 : 76} s={0.6 * clamp(q)} />}
+      <WrappedPkt P={P} x={pAt[0]} y={pAt[1]} o={pktO} partO={pktPartO} ring={pktRing} dy={pktDy} drop={pktDrop} />
+      {notRead > 0.001 && <Tag x={nrX} y={PL.bottom + 20} text="not read" s={19} w={700} dash o={clamp(notRead)} P={P} />}
+      {q > 0.001 && <Qmark x={sp[0][0]} y={P ? 84 : 76} s={0.6 * clamp(q)} />}
       {ans > 0.001 && (P
         ? <g opacity={ans}>
-            <Txt x={sp[0][0]} y={78} s={19} w={800} mono>10.255.0.1 →</Txt>
-            <Txt x={sp[0][0]} y={100} s={19} w={800} mono o={ans2}>10.255.0.4</Txt>
-            {okA > 0.001 && <OkDot x={sp[0][0] + 78} y={94} r={11} o={clamp(okA)} />}
-            <Burst x={sp[0][0] + 78} y={94} s={A.since('praise')} r={14} reduced={A.reduced} />
+            <Txt x={sp[0][0]} y={62} s={19} w={800} mono>10.255.0.1 →</Txt>
+            <Txt x={sp[0][0]} y={84} s={19} w={800} mono o={ans2}>10.255.0.4</Txt>
+            {okA > 0.001 && <OkDot x={sp[0][0] + 78} y={78} r={11} o={clamp(okA)} />}
+            <Burst x={sp[0][0] + 78} y={78} s={A.since('praise')} r={14} reduced={A.reduced} />
           </g>
         : <g opacity={ans}>
             <Txt x={500} y={78} s={20} w={800} mono>{ansText}</Txt>
@@ -1257,23 +1319,17 @@ function VxlanWalk({ A, P }) {
           </g>
         )
       })()}
-      {lab > 0.001 && <LabStrip P={P} x={P ? 24 : 300} y={P ? 576 : 452} w={P ? 492 : 360} lab={19} text="two equal paths" o={lab} p={tp(A, 'nineteen5', 'Lab 19 · two equal paths')} />}
-      {c4O > 0.001 && <PartsChip x={P ? Math.min(lf[3][0], W - 30 - chipW(['IP', 'frame'], 19) / 2) : lf[3][0] - 40} y={lf[3][1]} parts={['IP', 'frame']} s={19} h={30} o={c4O} lid={[0, 1]} />}
-      {peelO > 0.001 && (
-        <g opacity={peelO}>
-          {P
-            ? <WrapBar P={P} x={vStack.x} y={vStack.y} vertical bw={vStack.bw} h={vStack.h} blocks={blocksP} bracket={false} />
-            : <WrapBar P={P} x={peelX} y={168} h={46} blocks={blocksP} bracket={false} />}
-        </g>
-      )}
-      {delO > 0.001 && <PartsChip x={mix(frameRectPeel[0], bAt[0], deliver)} y={mix(frameRectPeel[1], bAt[1] - bSize.h / 2 - 20, deliver)} parts={['frame']} s={19} h={30} o={delO} />}
+      {lab > 0.001 && <LabStrip P={P} x={P ? 24 : 300} y={P ? 576 : 480} w={P ? 492 : 360} h={P ? 50 : 36} lab={19} text="two equal paths" o={lab} p={tp(A, 'nineteen5', 'Lab 19 · two equal paths', -0.4)} />}
+      {/* "as if plugged into the same switch": both VMs on one ghost switch, in the band under the racks */}
       {ghost > 0.001 && (() => {
-        const [gx, gy] = P ? [270, 92] : [480, 90]
+        const [gx, gy] = P ? [270, 600] : [340, 494]
+        const d = P ? 120 : 92
         return (
           <g opacity={ghost}>
-            <line x1={gx - 70} y1={gy} x2={gx + 70} y2={gy} stroke={SEC} strokeWidth="2" strokeDasharray="5 4" />
-            <Dev type="switch" x={gx} y={gy} s={P ? 0.45 : 0.5} ghost={1} />
-            {[-1, 1].map(d => <g key={d} transform={`translate(${gx + d * 92} ${gy}) scale(0.6)`}><Glyph kind="vm" c={PRI} /></g>)}
+            <line x1={gx - d} y1={gy} x2={gx + d} y2={gy} stroke={SEC} strokeWidth="2.4" />
+            <Dev type="switch" x={gx} y={gy} s={P ? 0.7 : 0.8} ghost={1} />
+            {[-1, 1].map(k => <g key={k} transform={`translate(${gx + k * d} ${gy}) scale(0.9)`}><rect x="-20" y="-15" width="40" height="30" rx="5" fill="var(--surface)" /><Glyph kind="vm" c={PRI} /></g>)}
+            <Txt x={P ? gx : gx + d + 34} y={P ? gy + 42 : gy + 7} s={19} w={800} anchor={P ? 'middle' : 'start'}>as if one switch</Txt>
           </g>
         )
       })()}
@@ -1308,8 +1364,12 @@ function HeadersMtu({ A, P, scene }) {
   const mtuO = A.p('links4', 0.5, 0.2)
   const raise = A.p('raise5', 1.0, 0, easeInOut)
   const out = A.p('adds4', 0.5, 0, easeInOut)
-  const frag = A.p('chopped4', 0.9) * (1 - A.p('raise5', 0.3))
-  const cross = A.p('dropped4', 0.3, 0, backOut) * (1 - A.p('chopped4', 0.3)) * (1 - A.p('raise5', 0.3))
+  // «dropped»: a neutral ✕ lands on the 50-byte overflow, which then slides 30 down and fades; «chopped»: a copy of the
+  // 1550 packet appears under the bar and splits into "1500" and "50 + headers" (both gone again on «raise»)
+  const cross = A.p('dropped4', 0.3, 0, backOut) * (1 - A.p('raise5', 0.3))
+  const dropK = A.p('dropped4', 0.5, 0.45) * (1 - A.p('raise5', 0.4))
+  const chopO = A.p('chopped4', 0.3) * (1 - A.p('raise5', 0.3))
+  const chopGap = 24 * A.p('chopped4', 0.6, 0.3, easeInOut)
   const plus = A.p('adds4', 0.35, 0.3) * (1 - A.p('raise5', 0.3))
   const gt = A.p('fits4', 0.35, 0, backOut) * (1 - A.p('raise5', 0.3))
   const fit = A.p('fit5', 0.4)
@@ -1327,6 +1387,17 @@ function HeadersMtu({ A, P, scene }) {
             {rowGlow(2, bumpK(A, 'knows1', 1.0), 'k1')}
           </g>
           <HeaderFields A={A} P={P} scene={sc} />
+          {/* the dimmed table peeks out left of the ruler card on desktop: cover that strip while the ruler is up */}
+          {!P && rulOn * (1 - A.p('cost3', 0.4)) > 0.001 && <rect x={24} y={top - 12} width={45} height={L.bottom - top + 24} fill="var(--background)" opacity={rulOn * (1 - A.p('cost3', 0.4))} />}
+          {/* the running total, 14 → 34 → 42, beside where the ruler's own "= 50 bytes" lands on «fifty» */}
+          {(() => {
+            const steps = [['fourteen3', 14], ['twenty3', 34], ['eight3', 42], ['eight3k2', 50]]
+            let n = 0
+            steps.forEach(([k, v]) => { if (A.on(k)) n = v })
+            const ro = A.p('fourteen3', 0.3) * (1 - A.p('fifty3', 0.25)) * (1 - A.p('cost3', 0.4))
+            if (!n || ro <= 0.001) return null
+            return <Txt x={P ? 500 : 850} y={P ? 400 : 170} s={P ? 19 : 20} w={900} anchor="end" o={ro}>{`= ${n} bytes`}</Txt>
+          })()}
           <g opacity={marks}>
             {size14 > 0.001 && <rect x={hlx - 8} y={top + rh / 2 + 6} width={84} height={22} rx="5" fill={WARN} opacity={0.35 * size14} />}
             {charGlow(1, 0, 22, bumpK(A, 'vtep1', 1.0), 'v')}
@@ -1344,19 +1415,31 @@ function HeadersMtu({ A, P, scene }) {
           <MtuBar P={P} {...G} ticks={ticks} tickLabels={tickLabels} raise={raise}
             limit={{
               v: 1500, label: 'MTU 1500', labelP: tp(A, 'mtu4', 'MTU 1500'), hi: bumpK(A, 'hundred4', 1.0) + bumpK(A, 'maximum4', 1.0, 0.6) + bumpK(A, 'carry4', 1.0), pulse: bumpK(A, 'carry4', 0.8),
-              labelAt: P ? [lx - 4, 290, 'end'] : [lx, 212, 'middle'],
-              sub: P ? null : 'maximum transmission unit', subO: A.p('maximum4', 0.4) * (1 - A.p('raise5', 0.3)), subAt: [lx - 16, 240, 'end'],
+              labelAt: P ? [lx - 4, 266, 'end'] : [lx, 212, 'middle'],
+              sub: P ? 'max transmission unit' : 'maximum transmission unit', subO: A.p('maximum4', 0.4) * (1 - A.p('raise5', 0.3)), subAt: P ? [lx - 4, 290, 'end'] : [lx - 16, 240, 'end'],
               to: 9000, toP: raise, toLabel: '9000 (jumbo)',
             }}
             limit2={{ v: 1600, o: A.p('sixteen5', 0.4), label: P ? null : '≥ 1600', labelAt: [S.xOf(1600) + 8, G.y + G.h + 26, 'start'] }}
             segs={[
               { from: 0, to: 1500, p: A.p('full4', 0.8, 0, lin), label: 'VM’s packet 1500', hi: bumpK(A, 'fit5', 1.0) },
-              { from: 1500, to: 1550, kind: 'out', p: out, cross, frag, neutral: fit, ok: fit },
+              { from: 1500, to: 1550, kind: 'out', p: out, cross, crossTone: 'neutral', drop: dropK, neutral: fit, ok: fit },
             ]} />
           {plus > 0.001 && <Txt x={P ? 506 : S.xOf(1525)} y={P ? 368 : 240} s={fs} w={900} anchor={P ? 'end' : 'middle'} fill={WARN} o={plus}>+ 50</Txt>}
           {gt > 0.001 && <Txt x={P ? 270 : 480} y={P ? 400 : 372} s={P ? 21 : 22} w={900} fill={WARN} o={clamp(gt)}>1550 &gt; 1500</Txt>}
           {A.p('jumbo5', 0.35) > 0.001 && <Tag x={P ? 270 : 920} y={P ? 400 : 372} anchor={P ? 'middle' : 'end'} text="jumbo frames" s={19} o={A.p('jumbo5', 0.35)} P={P} />}
-          {P && A.p('sixteen5', 0.35) > 0.001 && <Txt x={270} y={436} s={fs} w={800} o={A.p('sixteen5', 0.35)}>or at least ≥ 1600</Txt>}
+          {chopO > 0.001 && (() => {
+            const by = P ? 426 : 392, bh = P ? 22 : 24
+            const xa = S.xOf(0), xb = S.xOf(1500), xc = S.xOf(1550)
+            return (
+              <g opacity={chopO}>
+                <rect x={xa} y={by - bh / 2} width={xb - xa - 1} height={bh} rx="5" fill={tint('var(--accent-blue)', 30)} stroke="var(--accent-blue)" strokeWidth="2" />
+                <Txt x={(xa + xb) / 2} y={by + 7} s={19} w={800}>1500</Txt>
+                <rect x={xb + 1 + chopGap} y={by - bh / 2} width={Math.max(4, xc - xb - 1)} height={bh} rx="4" fill={tint(WARN, 45)} stroke={WARN} strokeWidth="2" />
+                <Txt x={xc + chopGap + 4} y={by + bh / 2 + 24} s={19} w={700} anchor="end" fill={SEC} o={clamp(chopGap / 24)}>50 + headers</Txt>
+              </g>
+            )
+          })()}
+          {P && A.p('sixteen5', 0.35) > 0.001 && <Txt x={270} y={436} s={fs} w={800} o={A.p('sixteen5', 0.35)}>or at least 1600</Txt>}
           {A.p('space5', 0.35) > 0.001 && <Tag x={P ? 270 : 480} y={P ? 476 : 430} text="every wrapper costs space" s={fs} o={clamp(A.p('space5', 0.35, 0, backOut))} P={P} c={PRI} />}
         </g>
       )}
@@ -1373,6 +1456,33 @@ const TEN_ROWS = [
   { label: 'Reach', key: 'network3', a: ['one switched network', 'campus3'], b: ['any routed network', 'routed4'], sub: ['+ between data centers', '+ data center links', 'centers4'] },
   { label: 'Extra size', key: 'four4', a: ['4 bytes', 'four4'], b: ['≈ 50 bytes', 'fifty4'], sub: ['raise the MTU', 'raise the MTU', 'fifty4', 0.3], pop: true },
 ]
+// b4's extra size as a picture: the same 1500-byte frame twice on ONE scale, a 4-byte VLAN tag inside the first («four»)
+// and a 50-byte VXLAN wrapper in front of the second («fifty»; the last words, so it pops whole)
+function TagVsWrap({ A, P }) {
+  const r1 = A.p('four4', 0.35), r2 = A.p('fifty4', 0.25)
+  if (r1 <= 0.001 && r2 <= 0.001) return null
+  const G = P ? { lx: 24, x0: 100, ppu: 0.22, y: [556, 604], h: 22, s: 19 } : { lx: 60, x0: 220, ppu: 0.4, y: [446, 488], h: 24, s: 20 }
+  const fw = 1500 * G.ppu
+  const row = (i, o, extra) => {
+    const y = G.y[i]
+    const [ex, ew, label, c] = extra
+    return (
+      <g key={i} opacity={o}>
+        <Txt x={G.lx} y={y + 7} s={G.s} w={800} anchor="start">{i ? 'VXLAN' : 'VLAN'}</Txt>
+        <rect x={G.x0 + (i ? 50 * G.ppu : 0)} y={y - G.h / 2} width={fw} height={G.h} rx="5" fill={tint('var(--accent-blue)', 25)} stroke="var(--accent-blue)" strokeWidth="2" />
+        <Txt x={G.x0 + (i ? 50 * G.ppu : 0) + fw / 2} y={y + 7} s={19} w={700}>frame 1500</Txt>
+        <rect x={ex} y={y - G.h / 2 - 3} width={Math.max(3, ew)} height={G.h + 6} rx="2" fill={tint(WARN, 55)} stroke={WARN} strokeWidth="2" />
+        <Txt x={G.x0 + 50 * G.ppu + fw + 12} y={y + 7} s={G.s} w={900} anchor="start" fill={c}>{label}</Txt>
+      </g>
+    )
+  }
+  return (
+    <g data-obj="tag vs wrap">
+      {row(0, r1, [G.x0 + 60 * G.ppu, 4 * G.ppu, '+4', WARN])}
+      {row(1, r2, [G.x0, 50 * G.ppu, '+50', WARN])}
+    </g>
+  )
+}
 function VxlanTenants({ A, P }) {
   const G = fabricGeo(P, 2, 4)
   const t = A.t
@@ -1491,6 +1601,7 @@ function VxlanTenants({ A, P }) {
               </g>
             )
           })}
+          <TagVsWrap A={A} P={P} />
         </g>
       )}
       <DockChip P={P} text={WB_DOCK_18B[0][1]} mark="done" o={job} hi={bumpK(A, 'job2', 1.0)} />
@@ -1512,11 +1623,11 @@ function dciGeo(P) {
   return P ? {
     sites: [site([24, 90, 516, 280], 270, { sp: 150, lf: 196, r0: 214, r1: 270 }), site([24, 380, 516, 570], 270, { sp: 440, lf: 486, r0: 504, r1: 560 })],
     name: [[40, 118], [40, 408]], fails: [500, 112], link: [[270, 280], [270, 380]], dci: [254, 302, 'end'], dciText: [[254, 342], [254, 364]], swS: 0.34,
-    seg: [270, 596], nameOnly: [270, 630], card: [40, 430, 500, 546], caution: [292, 318], loop: [440, 452],
+    seg: [270, 596], nameOnly: [500, 591, 'end'], card: [24, 572, 516, 650], caution: [292, 318], loop: [440, 452],
   } : {
     sites: [site([60, 150, 400, 420], 230, { sp: 220, lf: 290, r0: 316, r1: 400 }), site([560, 150, 900, 420], 730, { sp: 220, lf: 290, r0: 316, r1: 400 })],
     name: [[76, 182], [576, 182]], fails: [230, 446], link: [[400, 285], [560, 285]], dci: [480, 258, 'middle'], dciText: [[480, 456]], swS: 0.42,
-    seg: [480, 494], nameOnly: [740, 470], card: [576, 196, 884, 302], caution: [480, 220], loop: [850, 250],
+    seg: [480, 494], nameOnly: [508, 109, 'end'], card: [520, 70, 920, 148], caution: [480, 220], loop: [850, 250],
   }
 }
 function rackSlots(P, rk) {
@@ -1584,9 +1695,13 @@ function ShipBox({ P, A, o = 1 }) {
   const cy0 = by0 + drop
   const half = W / 2
   const ty = G.truck.y + drop
+  // the set on «picture»: the dock line, the water and the empty (dashed) container waiting for the car
+  const setO = A.p('picture5', 0.5, 0.3)
   return (
     <g opacity={o} data-obj="ship box">
       <line x1={P ? 24 : 60} y1={G.ground} x2={P ? 516 : 540} y2={G.ground} stroke={SEC} strokeWidth="2" opacity={0.6} />
+      <path d={`M ${P ? 30 : 70} ${G.ground + 14} ${Array.from({ length: P ? 16 : 16 }, () => `q 7.5 -6 15 0 t 15 0`).join(' ')}`} fill="none" stroke={SEC} strokeWidth="2" opacity={0.5 * setO} />
+      {setO > 0.001 && close < 0.999 && <rect x={bx0} y={by0} width={W} height={H} rx="4" fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="9 7" opacity={setO * (1 - close)} />}
       <Crane x={G.cranes[0]} ground={G.ground} top={G.craneTop} dir={1} o={cranes} hi={craneHi} />
       <Crane x={G.cranes[1]} ground={G.ground} top={G.craneTop} dir={-1} o={cranes} hi={craneHi} />
       {/* the truck, then the ship */}
@@ -1650,7 +1765,8 @@ function Dci({ A, P }) {
   const takeHi = bumpK(A, 'take1', 1.2)
   // the archive
   const S0 = D.sites[0], S1 = D.sites[1]
-  const slotMid = S => { const b = rackSlots(P, S.racks[0])[1]; return [b.x + b.w / 2, b.y + b.h / 2] }
+  // phones: the archive sits on the rack's top slot so its "IP kept?" pill stays inside the site box, clear of the DCI pill
+  const slotMid = S => { const b = rackSlots(P, S.racks[0])[P ? 0 : 1]; return [b.x + b.w / 2, b.y + b.h / 2] }
   const a0 = slotMid(S0), a1 = slotMid(S1)
   const ctrl = P ? [560, (a0[1] + a1[1]) / 2] : [(a0[0] + a1[0]) / 2, -40]
   const archO = A.p('archive1', 0.4, 0, backOut)
@@ -1689,7 +1805,16 @@ function Dci({ A, P }) {
   // b4
   const promised = P ? held(A, 'promised4', 2.5) : A.p('promised4', 0.35) * (1 - A.p('picture5', 0.4))
   const card = A.p('learn4', 0.4, 0, backOut) * (1 - A.p('picture5', 0.4))
-  const r1 = tp(A, 'learn4', 'VM-A’s MAC → 10.255.0.1', 0.5), r2 = tp(A, 'learn4', 'VM-B’s MAC → 10.255.0.4', 1.6)
+  // the learning table is its own card (desktop: under the "from step one" pill; phone: the band under the backup site)
+  const ROW1 = 'VM-A’s MAC → 10.255.0.1 (learned)', ROW2 = 'VM-B’s MAC → 10.255.0.4'
+  const r1 = tp(A, 'notes4', ROW1, 0.2), r2 = tp(A, 'bgp4', ROW2, 0.4)
+  // «unwraps»: at the backup site's VTEP a frame pops out of its wrapper (the VNI piece lifts off)
+  const unw = A.p('unwraps4', 0.6, 0, easeInOut)
+  const unwO = A.p('unwraps4', 0.3) * (1 - A.p('notes4', 0.4, 0.8))
+  // «share»: a copy of the card slides to the main site; «flooding»: a ghost "flood" with a neutral ✕
+  const shareK = A.p('share4', 1.2, 0, easeInOut)
+  const shareO = A.on('share4') && A.since('share4') < 1.6 ? 0.7 * (1 - clamp((A.since('share4') - 0.9) / 0.6)) : 0
+  const floodO = A.on('flooding4') && A.since('flooding4') < 2.4 ? Math.min(1, A.since('flooding4') / 0.3) * (1 - clamp((A.since('flooding4') - 1.6) / 0.8)) : 0
   const bgp = A.p('bgp4', 0.35)
   const nameOnly = A.p('details4', 0.35, 0, backOut) * (1 - A.p('picture5', 0.4))
   // dock
@@ -1736,25 +1861,40 @@ function Dci({ A, P }) {
                 : <path d={`M ${h0[2]} ${h0[3] - 14} L ${h1[0]} ${h1[3] - 14}`} fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="9 7" opacity={clamp(segP * 2 - 1)} />}
             </g>
           )}
-          {segTag > 0.001 && <Tag x={D.seg[0]} y={D.seg[1]} text={needK > 0.5 ? 'stretch only what needs it' : 'one segment'} s={19} w={700} o={clamp(segTag)} P={P} />}
+          {segTag > 0.001 && <Tag x={D.seg[0]} y={D.seg[1]} text={needK > 0.5 ? 'stretch only what needs it' : 'one segment'} s={19} w={700} o={clamp(segTag) * (P ? 1 - card : 1)} P={P} />}
           {/* the archive and its move */}
           {arcO > 0.001 && <PathD pts={quadPts(a0, ctrl, a1)} o={clamp(arcO) * 0.8} c={WARN} w={2.4} />}
-          {vtepO > 0.001 && [S0, S1].map((S, i) => { const [x, y, an] = vPill(S); return <Tag key={i} x={x} y={y} anchor={an} text="VTEP" s={19} o={clamp(vtepO) * (i ? 1 - card : 1)} P={P} c={PRI} /> })}
-          {archO > 0.001 && <VmChip P={P} x={vx} y={vAt[1]} name="X-ray archive" glyph="vm" o={archO * (P ? 1 - card : 1)} xray={1} hi={bumpK(A, 'moves2', 0.6, 1.0)} />}
-          {tagO > 0.001 && <Tag x={vx} y={vAt[1] + vsz.h / 2 + 19} text={tagText} s={19} w={700} warn={!A.on('changing2')} o={clamp(tagO) * (P ? 1 - card : 1)} P={P} />}
+          {vtepO > 0.001 && [S0, S1].map((S, i) => { const [x, y, an] = vPill(S); return <Tag key={i} x={x} y={y} anchor={an} text="VTEP" s={19} o={clamp(vtepO)} glow={i ? bumpK(A, 'learn4', 1.0) : 0} P={P} c={PRI} /> })}
+          {archO > 0.001 && <VmChip P={P} x={vx} y={vAt[1]} name="X-ray archive" glyph="vm" o={archO} xray={1} hi={bumpK(A, 'moves2', 0.6, 1.0)} />}
+          {tagO > 0.001 && <Tag x={vx} y={vAt[1] + vsz.h / 2 + (P ? 17 : 19)} text={tagText} s={19} w={700} warn={!A.on('changing2')} o={clamp(tagO)} P={P} />}
           {wrapO > 0.001 && <PartsChip x={cAt[0]} y={cAt[1]} parts={['VNI', 'frame']} s={19} h={30} o={clamp(wrapO)} />}
           {caution > 0.001 && <Tag x={D.caution[0]} y={D.caution[1]} anchor={P ? 'start' : 'middle'} text="caution" s={19} warn o={clamp(caution) * (1 - A.p('learn4', 0.3))} P={P} />}
           {bcO > 0.001 && <g opacity={bcO}><circle cx={bcAt[0]} cy={bcAt[1]} r={P ? 26 : 34} fill="none" stroke={WARN} strokeWidth="3" /><circle cx={bcAt[0]} cy={bcAt[1]} r={P ? 14 : 18} fill="none" stroke={WARN} strokeWidth="2.4" /></g>}
           {loop > 0.001 && <StoryGlyph kind="loop" x={D.loop[0]} y={D.loop[1]} s={P ? 1.4 : 1.8} c={WARN} o={loop} />}
+          {unwO > 0.001 && (() => {
+            const [lx0, ly0] = S1.lf[0]
+            return <PartsChip x={P ? lx0 + 70 : lx0 + 105} y={ly0 - (P ? 0 : 35)} parts={['VNI', 'frame']} s={19} h={30} o={unwO} partO={[1 - unw, 1]} partDy={[-30 * unw, 0]} hi={[0, bumpK(A, 'unwraps4', 0.9, 0.5)]} />
+          })()}
+          {shareO > 0.001 && (() => {
+            const tx = P ? 0 : -460 * shareK, ty = P ? -470 * shareK : 120 * shareK
+            return <rect x={CD[0] + tx} y={CD[1] + ty} width={CD[2] - CD[0]} height={CD[3] - CD[1]} rx="12" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" opacity={shareO} />
+          })()}
+          {floodO > 0.001 && (
+            <g opacity={floodO}>
+              <Tag x={P ? 300 : 480} y={P ? 330 : 214} anchor={P ? 'start' : 'middle'} text="flood" s={19} w={700} dash P={P} />
+              <XBadge x={P ? 300 + tagW('flood', 19) + 16 : 480 + tagW('flood', 19) / 2 + 16} y={P ? 330 : 214} s={0.6} tone="neutral" />
+            </g>
+          )}
           {card > 0.001 && (
             <g opacity={card}>
               <rect x={CD[0]} y={CD[1]} width={CD[2] - CD[0]} height={CD[3] - CD[1]} rx="12" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
-              <Txt x={CD[0] + 16} y={CD[1] + 26} s={fs} w={800} anchor="start">{bgp > 0.001 ? 'MAC → VTEP · via BGP EVPN' : 'MAC → VTEP'}</Txt>
-              <Txt x={CD[0] + 16} y={CD[1] + 56} s={19} w={700} anchor="start">{typ('VM-A’s MAC → 10.255.0.1', r1)}</Txt>
-              <Txt x={CD[0] + 16} y={CD[1] + 84} s={19} w={700} anchor="start">{typ('VM-B’s MAC → 10.255.0.4', r2)}</Txt>
+              <Glow x0={CD[0] + 6} y0={CD[1] + 4} w={CD[2] - CD[0] - 12} h={28} k={bumpK(A, 'bgp4', 1.0)} />
+              <Txt x={CD[0] + 16} y={CD[1] + 24} s={fs} w={800} anchor="start">{bgp > 0.001 ? 'MAC → VTEP · via BGP EVPN' : 'MAC → VTEP'}</Txt>
+              <Txt x={CD[0] + 16} y={CD[1] + 48} s={19} w={700} anchor="start">{typ(ROW1, r1)}</Txt>
+              <Txt x={CD[0] + 16} y={CD[1] + 70} s={19} w={700} anchor="start">{typ(ROW2, r2)}</Txt>
             </g>
           )}
-          {nameOnly > 0.001 && <Tag x={D.nameOnly[0]} y={D.nameOnly[1]} text="name only" s={19} w={600} o={clamp(nameOnly)} P={P} />}
+          {nameOnly > 0.001 && <Tag x={D.nameOnly[0]} y={D.nameOnly[1]} anchor={D.nameOnly[2]} text="name only" s={19} w={600} o={clamp(nameOnly)} P={P} />}
         </g>
       )}
       {/* the shipping container */}

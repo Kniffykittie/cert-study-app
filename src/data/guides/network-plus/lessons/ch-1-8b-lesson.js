@@ -412,7 +412,7 @@ const LESSON_1_8B = {
         ruler: {
           cue: 'add',
           out: 'cost3',
-          rows: [{ label: 'Wrap', cue: 'add', groupCues: ['fourteen3', 'twenty3', 'eight3', 'eight3k2'], pWrap: 25, total: { text: '= 50 bytes', cue: 'fifty3' }, groups: [['Eth', 14], ['IP', 20], ['UDP', 8], ['VXLAN', 8]] }],
+          rows: [{ label: 'Wrap', cue: 'add', groupCues: ['fourteen3', 'twenty3', 'eight3', 'eight3k2'], pWrap: 25, total: { text: '= 50 bytes', cue: 'fifty3' }, groups: [['Eth 14', 14], ['IP 20', 20], ['UDP 8', 8], ['VXLAN 8', 8]] }],
         },
       },
       beats: [
@@ -925,7 +925,7 @@ const LESSON_1_8B = {
         // b7
         {
           say: 'Flip the bit worth two: two zeros, five ones, and a zero. Split it in fours. Zero, zero, one, one is three. And one, one, one, zero is E. That\'s three E.',
-          cues: { flip7: 'flip', five7: 'five', fours7: 'fours', three7: 'three#2', e7: 'e' },
+          cues: { flip7: 'flip', five7: 'five', fours7: 'fours', nib3b: 'three', three7: 'three#2', e7: 'e' },
         },
         // b8
         {
@@ -975,6 +975,7 @@ const LESSON_1_8B = {
     {
       id: 'tunnel',
       title: 'Carry IPv6 across IPv4',
+      short: 'IPv6 over IPv4',
       page: 'ipv6-transition',
       visual: { kind: 'anim', name: 'ipv6-tunnel' },
       beats: [

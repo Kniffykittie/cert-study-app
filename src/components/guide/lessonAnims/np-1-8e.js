@@ -23,8 +23,8 @@ import { Glyph, Pkt } from '@/components/guide/lessonAnims/np-1-2'
 import { Dev, Lt, StoryGlyph } from '@/components/guide/lessonAnims/np-1-6'
 import { Whiteboard } from '@/components/guide/lessonAnims/np-1-5'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
-import { LanMap, lanGeo, BitCells, LookAlikes } from '@/components/guide/lessonAnims/np-1-7'
-import { ClinicWan, clinicGeo, Laptop, FeatureTracker, WrapBar, HexTiles, hexLayout, OkDot, tw, typ, NET, WARN } from '@/components/guide/lessonAnims/np-1-8'
+import { LanMap, lanGeo, BitCells, bitGeo, LookAlikes } from '@/components/guide/lessonAnims/np-1-7'
+import { ClinicWan, clinicGeo, Laptop, FeatureTracker, WrapBar, wrapLayout, HexTiles, hexLayout, OkDot, tw, textW, typ, NET, WARN } from '@/components/guide/lessonAnims/np-1-8'
 
 const { Txt, Pill, Chip, Arrow, XBadge, Burst, tint, clamp, mix, bump } = KIT
 
@@ -141,18 +141,6 @@ function Rings({ x, y, s, n = 3, gap = 0.45, dur = 1.3, r0 = 16, r1 = 120, reduc
     </g>
   )
 }
-// a dashed bracket (a promise of where something will be)
-function GhostBracket({ x0, x1, y, text, o = 1, below = true }) {
-  if (!(o > 0.001)) return null
-  const d = below ? `M ${x0} ${y - 6} L ${x0} ${y} L ${x1} ${y} L ${x1} ${y - 6}` : `M ${x0} ${y + 6} L ${x0} ${y} L ${x1} ${y} L ${x1} ${y + 6}`
-  return (
-    <g opacity={o}>
-      <path d={d} fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="6 5" />
-      {text && <Lt x={(x0 + x1) / 2} y={below ? y + 24 : y - 10} s={19} w={800} fill={SEC}>{text}</Lt>}
-    </g>
-  )
-}
-
 // =====================================================================================================================
 // slaac — Addresses that build themselves
 // =====================================================================================================================
@@ -232,10 +220,22 @@ function Slaac({ A, P }) {
     FrontDesk: { hi: Math.max(pp(A, 'host0', 0.4) * (b === 0 ? 1 : 0), bmp(A, 'pcs3', 1.4), b === 4 ? pp(A, 'gateway4', 0.4) * 0.6 : 0) },
   }
   const ringS = b === 1 ? since(A, 'advertisement1') : b === 4 ? since(A, 'advertisement4') : -Infinity
+  // b1: the RA travels R1 → SW1 → each host; on «sixty-four» the prefix flies from the RA chip into tiles 1–4
+  const [swx, swy] = L.nodes.SW1
+  const raGo = b === 1 ? pp(A, 'advertisement1', 1.3, 0.1, easeInOut) : 0
+  const raPkts = raGo > 0.001 && raGo < 0.999 ? ['FrontDesk', 'ExamRoom', 'Records'].map(id => {
+    const [ex, ey] = L.nodes[id]
+    const k = raGo * 2
+    return k < 1 ? [mix(r1x, swx, k), mix(r1y, swy, k)] : [mix(swx, ex, k - 1), mix(swy, ey, k - 1)]
+  }) : []
+  const pfFly = b === 1 ? pp(A, 'sixtyfour1', 0.7, 0, easeInOut) : 0
+  const pfFrom = P ? [raX + 14 + tw('RA: ', 19, 0.6) + 80, raY + 6] : [raX + 14 + tw('RA: ', 20, 0.6) + 80, raY + 6]
+  const pfTo = P ? [270, tileY + 8] : [259, tileY + 8]
   return (
     <g>
       <LanMap P={P} t={t} reduced={A.reduced} layout="mini" nodes={nodes} o={0.6 + 0.4 * pp(A, 'host0', 0.5)} />
       <Rings x={r1x} y={r1y} s={ringS} n={b === 4 ? 1 : 3} reduced={A.reduced} r1={P ? 110 : 140} />
+      {raPkts.map(([x, y], i) => (i === 0 || raGo > 0.5 ? <Pkt key={i} x={x} y={y} t="RA" s={P ? 0.9 : 0.85} /> : null))}
       {/* MAC chip on FrontDesk */}
       {macO > 0.001 && <Pill x={fdx} y={P ? fdy - 34 : fdy - 36} text="MAC" s={19} c={PRI} o={macO} />}
       {/* the DHCP server, not needed */}
@@ -278,6 +278,7 @@ function Slaac({ A, P }) {
         </g>
       )}
       <HexTiles P={P} n={8} y={tileY} groups={groups} fill={fill} hi={hi} dashed={dashed} brackets={brackets} layout="two" o={0.55 + 0.45 * pp(A, 'sixtyfour1', 0.4)} />
+      {pfFly > 0.001 && pfFly < 0.999 && <Txt x={mix(pfFrom[0], pfTo[0], pfFly)} y={mix(pfFrom[1], pfTo[1], pfFly)} s={P ? 20 : 22} w={800} mono fill={WARN}>2001:db8:10:1</Txt>}
       {/* the interface ID tag */}
       {tagO > 0.001 && tagText && (
         <g opacity={tagO}>
@@ -308,23 +309,47 @@ function Slaac({ A, P }) {
 // =====================================================================================================================
 const MAC1 = ['00', '1b', '63', '84', '45', 'e6']
 const MAC2 = ['3c', '52', '82', '1a', '9f', '07']
-const TY = { d: 178, p: 176 }
+// phones: the whole stage sits 64 lower so it centres in the 4:5 frame (panel E13)
+const TY = { d: 178, p: 240 }
+// the "48 bits vs 64" bars (b1): 48 cells, then 24 + a 16-cell gap + 24
+function BitBars({ P, o = 1, o64 = 1, fill = 0, hi = 0 }) {
+  if (!(o > 0.001)) return null
+  const cw = P ? 6.5 : 9, x0 = P ? 62 : 192, y48 = P ? 300 : 262, y64 = P ? 344 : 300, h = 14
+  const cells = (n, y, from = 0, gap = null) => Array.from({ length: n }, (_, i) => {
+    const k = from + i
+    const inGap = gap && k >= gap[0] && k < gap[1]
+    return <rect key={`${y}-${k}`} x={x0 + k * cw + 0.8} y={y} width={cw - 1.6} height={h} rx="1.5" fill={inGap ? (fill > 0.001 ? WARN : 'none') : tint('var(--text-secondary)', 40)} fillOpacity={inGap ? 0.7 * fill : 1} stroke={inGap ? WARN : 'none'} strokeWidth="1.2" strokeDasharray={inGap && fill < 0.5 ? '3 2' : undefined} />
+  })
+  const gx = x0 + 24 * cw, gw = 16 * cw
+  return (
+    <g opacity={o} data-obj="bit bars">
+      {cells(48, y48)}
+      <Txt x={P ? x0 : x0 + 48 * cw + 14} y={P ? y48 - 8 : y48 + 12} s={19} w={800} anchor="start">48 bits (the MAC)</Txt>
+      <g opacity={o64}>
+        <Glow x={gx} y={y64} w={gw} h={h} k={hi} rx={3} />
+        {cells(64, y64, 0, [24, 40])}
+        <Txt x={P ? x0 : x0 + 64 * cw + 14} y={P ? y64 - 8 : y64 + 12} s={19} w={800} anchor="start">64 needed</Txt>
+        <Txt x={gx + gw / 2} y={y64 + h + 22} s={fill > 0.5 ? 19 : 20} w={800} mono={fill > 0.5} fill={WARN}>{fill > 0.5 ? 'ff fe' : '?'}</Txt>
+      </g>
+    </g>
+  )
+}
 function Eui64({ A, P }) {
   const b = A.b, t = A.t
   const ty = P ? TY.p : TY.d
+  const DY = P ? 64 : 0
   const ex2 = b >= 6
   // ---- stage-wide fades: example 1 clears on b6 «second»; example 2 on nothing
   const clear1 = pp(A, 'second6', 0.4)
-  // ---- the byte tiles (example 1: b0–b4; example 2: b6–b8)
+  // ---- the byte tiles (example 1: b0–b4; example 2: b6–b9)
   const mac = ex2 ? MAC2 : MAC1
   const typedK = ex2 ? ['c6', 'two6', 'eight6', 'a1', 'nine6', 'seven6'] : ['m1', 'm2', 'm3', 'm4', 'm5', 'm6']
   const macG = mac.map((m, i) => (on(A, typedK[i]) ? typ(m, pp(A, typedK[i], 0.3, 0, lin)) : null))
   // the first byte: down in the bit row (dashed slot) between «seventh»/«bits» and the rise
   const downK = ex2 ? 'bits6' : 'seventh2'
   const upK = ex2 ? 'three7' : 'become'
-  const isDown = on(A, downK) && !on(A, upK)
+  const isDown = on(A, downK) && !on(A, upK, ex2 ? 0.2 : 0)
   const first = on(A, upK) ? (ex2 ? '3e' : '02') : macG[0]
-  const insertK = ex2 ? 'insert7' : 'split1'
   const grow = ex2 ? pp(A, 'insert7', 0.5) : pp(A, 'split1', 0.5)
   const ffK = ex2 ? 'insert7' : 'f1'
   const ffD = ex2 ? 0.45 : 0
@@ -352,40 +377,53 @@ function Eui64({ A, P }) {
   } else {
     setHi([0], bmp(A, 'first6', 1.4))
     setHi([0, 1], bmp(A, 'group7', 1.6, 0.8)); setHi([2, 3], bmp(A, 'g2', 1.2)); setHi([4, 5], bmp(A, 'g3', 1.2)); setHi([6, 7], bmp(A, 'g4', 1.2))
-    setHi([3, 4], b === 8 ? pp(A, 'giveaway8', 0.4) : 0)
+    setHi([3, 4], b === 9 ? pp(A, 'giveaway8', 0.4) : 0)
   }
   // tiles' overall opacity: 35% set, 60% on «met», full once a byte is typed
   const tilesO0 = ex2 ? 1 : 0.35 + 0.25 * pp(A, 'met0', 0.4) + 0.4 * pp(A, 'm1', 0.3)
   // brackets
   const brackets = []
   if (!ex2) {
-    const b48 = pp(A, 'fortyeight0', 0.35) * (1 - pp(A, 'split1', 0.3))
-    if (b48 > 0.001) brackets.push({ from: 0, to: 7, side: 'below', text: '48 bits', o: b48 })
     const b64 = pp(A, 'sixteen1', 0.35) * (1 - pp(A, 'three4', 0.35))
     if (b64 > 0.001) { brackets.push({ from: 3, to: 4, side: 'above', text: '16 bits', o: b64 }); brackets.push({ from: 0, to: 7, side: 'below', text: '64 bits', o: b64 }) }
     const bid = pp(A, 'id4', 0.3)
     if (bid > 0.001) brackets.push({ from: 0, to: 7, side: 'below', text: 'interface ID', o: bid })
   }
-  // the ghost "64 needed" bracket (b0 «sixty-four»; gone on «split»)
-  const ghO = pp(A, 'sixtyfour0', 0.3) * (1 - pp(A, 'split1', 0.3))
+  // b1: the 48-bit and 64-bit bars (the gap fills with ff fe on «F»); gone on «sixteen»
+  const barsO = !ex2 && b === 1 ? pp(A, 'fortyeight0', 0.4) * (1 - pp(A, 'sixteen1', 0.35)) : 0
+  const bar64 = pp(A, 'sixtyfour0', 0.4)
+  const barFill = pp(A, 'f1', 0.5)
   // the byte tiles fade out at b5 «prefix» (the full address takes over) and come back as example 2 on b6
   const byteO = ex2 ? pp(A, 'second6', 0.4, 0.3) : 1 - pp(A, 'prefix5', 0.4)
   // ---- the laptop (b0)
-  const lapO = pp(A, 'laptop0', 0.4) * (1 - 0.6 * pp(A, 'different0', 0.4)) * (1 - pp(A, 'one1', 0.4))
+  const lapO = pp(A, 'laptop0', 0.4) * (1 - 0.6 * pp(A, 'different0', 0.4)) * (1 - pp(A, 'fortyeight0', 0.4))
   const [lx, ly, ls] = P ? [60, 104, 0.8] : [120, 172, 1]
   const tagX = P ? 96 : 120, tagA = P ? 'start' : 'middle'
   const tagY = P ? [104, 130] : [236, 262]
   const t1 = pp(A, 'class0', 0.3), t2 = pp(A, 'lan0', 0.3)
   const okL = pp(A, 'cleaned0', 0.3)
-  const differO = pp(A, 'different0', 0.35) * (1 - pp(A, 'one1', 0.35))
+  const differO = pp(A, 'different0', 0.35) * (1 - pp(A, 'fortyeight0', 0.35))
   // ---- the bit row
-  const bitG = P ? { mode: 'big8', x: 41, y: 300 } : { mode: 'big8', x: 196, y: 300 }
+  const bitG = P ? { mode: 'big8', x: 41, y: 300 + DY } : { mode: 'big8', x: 196, y: 300 }
   const bitsTxt = ex2 ? (b >= 7 ? '00111110' : '00111100') : b >= 3 ? '00000010' : '00000000'
-  const bitsTyped = ex2 ? pp(A, 'bits6', 0.6, 0.3, lin) : pp(A, 'z8', 0.3, 0, lin)
+  const bitsTyped = pp(A, 'z8', 0.3, 0, lin)
   const bitsIn = pp(A, downK, 0.45, 0.35)
-  const rise = pp(A, upK, 0.6, 0, easeInOut)
+  const rise = pp(A, upK, 0.6, ex2 ? 0.25 : 0, easeInOut)
   const bitO = on(A, downK) ? bitsIn * (1 - rise) : 0
   const flipK = ex2 ? 'flip7' : 'flip3'
+  // example 2: the byte splits into two nibbles of four (panel E7)
+  const nibGap = ex2 ? 12 * pp(A, 'bits6', 0.5, 0.4) * (1 - pp(A, 'three7', 0.4)) : 0
+  const G0 = bitGeo(P, bitG)
+  const geo = nibGap > 0.001 ? { ...G0, cells: G0.cells.map(c => ({ ...c, x: c.x + (c.i >= 4 ? nibGap / 2 : -nibGap / 2) })) } : G0
+  const cellO = ex2 && b === 6 ? Array.from({ length: 8 }, (_, i) => (i < 4 ? pp(A, 'nib3', 0.15, 0.25 * i) : pp(A, 'nibC', 0.15, 0.25 * (i - 4)))) : []
+  const nibMid = k => { const cs = geo.cells.slice(4 * k, 4 * k + 4); return (cs[0].x + cs[3].x + cs[3].w) / 2 }
+  const nibY = geo.cells[0].y + geo.cells[0].h + (P ? 34 : 38)
+  // nibble labels: b6 "3" / "c"; b7 cleared on «fours», then "3" / "e", joined as "3e" on «three» (#2)
+  const nibL = b === 6 ? [['3', pp(A, 'nib3', 0.3, 1.0)], ['c', pp(A, 'nibC', 0.3, 1.0)]]
+    : b === 7 ? [['3', pp(A, 'nib3b', 0.3)], ['e', pp(A, 'e7', 0.3)]].map(([x, k]) => [x, k * (on(A, 'fours7') ? 1 : 0)])
+      : null
+  const nibOld = b === 7 ? 1 - pp(A, 'fours7', 0.3) : 0
+  const joinK = b === 7 ? pp(A, 'three7', 0.4) : 0
   const st = {}
   if (on(A, flipK) || (ex2 ? b === 7 : b === 3)) st[6] = { flip: pp(A, flipK, 0.5), hi: bmp(A, flipK, 1.2) }
   if (!ex2) {
@@ -393,10 +431,9 @@ function Eui64({ A, P }) {
     for (let i = 0; i < 6; i++) st[i] = { hi: bmp(A, 'six3', 1.2, i * 0.08) }
     st[7] = { hi: bmp(A, 'last0', 1.2) }
   } else {
-    for (let i = 2; i < 6; i++) st[i] = { hi: bmp(A, 'ones6', 1.2, (i - 2) * 0.1) }
-    st[6] = { ...(st[6] || {}), hi: Math.max(st[6]?.hi || 0, bmp(A, 'z2', 1.2)) }
-    st[7] = { hi: bmp(A, 'z2', 1.2) }
     for (let i = 2; i < 7; i++) st[i] = { ...(st[i] || {}), hi: Math.max(st[i]?.hi || 0, bmp(A, 'five7', 1.2, (i - 2) * 0.08)) }
+    for (let i = 0; i < 4; i++) st[i] = { ...(st[i] || {}), hi: Math.max(st[i]?.hi || 0, bmp(A, 'nib3b', 1.2)) }
+    for (let i = 4; i < 8; i++) st[i] = { ...(st[i] || {}), hi: Math.max(st[i]?.hi || 0, bmp(A, 'e7', 1.2)) }
   }
   const placeHi = (!ex2 && on(A, 'worth2')) || ex2 ? [6] : []
   const sumO = !ex2 ? pp(A, 'eq2', 0.3) : 0
@@ -419,7 +456,7 @@ function Eui64({ A, P }) {
   const FULL = '2001:db8:10:1:21b:63ff:fe84:45e6'
   const fullShown = build(A, [['2001:db8:10:1', 'full'], [':21b', 'then5'], [':63ff:fe84', 'fe84'], [':45e6', 'e6end']], 14)
   const addrO = b === 5 ? 1 : 1 - clear1
-  // ---- b8: a6 → a4, the giveaway, the link-local
+  // ---- b9: a6 → a4, the giveaway, the link-local
   const a6Text = build(A, [['a6 = 1010 0110', 'six8'], [' → 1010 0100', 'zero8'], [' = a4', 'four8']], 30)
   const a6O = pp(A, 'ways8', 0.3) * (1 - pp(A, 'giveaway8', 0.35))
   const a6Full = 'a6 = 1010 0110 → 1010 0100 = a4'
@@ -428,7 +465,7 @@ function Eui64({ A, P }) {
   const llMark = !P && on(A, 'see8') ? pp(A, 'see8', 0.4, 1.2) : 0
   const macTag = 'ff:fe in the middle = built from a MAC'
   const macTagO = pp(A, 'mac8', 0.25)
-  const lane = [['EUI-64', 'eui'], ['Step 1 · split, insert ff:fe', 'one1'], ['Step 2 · flip the bit worth 2', 'two2'], ['Step 3 · group into 4 groups', 'three4', 'group4'], ['+ the clinic\'s prefix', 'prefix5'], ['A second MAC', 'second6'], ['Flip, insert, group', 'flip7'], ['The flip, both ways', 'ways8']]
+  const lane = [['EUI-64', 'eui'], ['48 bits → 64', 'fortyeight0'], ['Step 1 · split, insert ff:fe', 'one1'], ['Step 2 · flip the bit worth 2', 'two2'], ['Step 3 · group into 4 groups', 'three4', 'group4'], ['+ the clinic\'s prefix', 'prefix5'], ['A second MAC', 'second6'], ['Flip it, read it in fours', 'flip7'], ['Insert ff:fe, group', 'insert7'], ['The flip, both ways', 'ways8']]
   return (
     <g>
       <LaneTag A={A} P={P} entries={lane} />
@@ -441,7 +478,7 @@ function Eui64({ A, P }) {
           {t2 > 0.001 && <Txt x={tagX} y={tagY[1]} s={19} w={700} anchor={tagA} fill={SEC} o={t2}>clinic LAN</Txt>}
         </g>
       )}
-      {differO > 0.001 && <Txt x={P ? 438 : 736} y={136} s={19} w={600} anchor="end" fill={SEC} o={differO}>yours will differ</Txt>}
+      {differO > 0.001 && <Txt x={P ? 438 : 736} y={ty - 42} s={19} w={600} anchor="end" fill={SEC} o={differO}>yours will differ</Txt>}
       {/* byte tiles */}
       {byteO > 0.001 && (
         <g opacity={(ex2 ? 1 : 1 - clear1) * byteO}>
@@ -455,17 +492,20 @@ function Eui64({ A, P }) {
           })()}
           <HexTiles P={P} n={8} bytes y={ty} groups={groups} grow={[1, 1, 1, grow, grow, 1, 1, 1]} amber={amber} newTag={newTag} hi={pair > 0.001 ? [] : hi} brackets={brackets} pair={pair} o={tilesO0} />
           {ghostO > 0.001 && <text x={sr.x + sr.w / 2} y={sr.y + sr.h / 2 + (P ? 8 : 9)} fontSize={P ? 22 : 26} fontWeight="700" fontFamily={MONO} fill={SEC} textAnchor="middle" opacity={ghostO}>{flyText}</text>}
-          <GhostBracket x0={P ? 44 : 136} x1={P ? 496 : 824} y={P ? 254 : 290} text="64 needed" o={ghO} />
         </g>
       )}
+      <BitBars P={P} o={barsO} o64={bar64} fill={barFill} hi={bmp(A, 'middle1', 1.2)} />
       {fly > 0.001 && fly < 0.999 && (
         <text x={mix(sr.x + sr.w / 2, P ? 270 : 480, fly)} y={mix(sr.y + sr.h / 2 + 9, bitG.y + 40, fly)} fontSize={P ? 22 : 26} fontWeight="800" fontFamily={MONO} fill={WARN} textAnchor="middle">{flyText}</text>
       )}
       {/* the bit row */}
       {bitO > 0.001 && (
         <g opacity={bitO} transform={rise > 0.001 ? `translate(0 ${-(bitG.y - ty) * rise})` : undefined}>
-          <BitCells P={P} g={bitG} bits={(ex2 ? on(A, 'bits6') : on(A, 'z8')) || b >= (ex2 ? 7 : 3) ? bitsTxt : null} typeP={b >= (ex2 ? 7 : 3) ? 1 : bitsTyped} place={1} placeHi={placeHi} state={st} sum={sumO > 0.001 ? '= 2' : undefined} sumO={sumO} sumAt="right" />
+          <BitCells P={P} geo={geo} bits={ex2 ? (on(A, 'bits6') ? bitsTxt : null) : on(A, 'z8') || b >= 3 ? bitsTxt : null} typeP={ex2 || b >= 3 ? 1 : bitsTyped} cellO={cellO} place={1} placeHi={placeHi} state={st} sum={sumO > 0.001 ? '= 2' : undefined} sumO={sumO} sumAt="right" />
           {uniO > 0.001 && <Txt x={P ? 506 : bitCell(6)[0]} y={bitCell(6)[1] + 28} s={19} w={600} anchor={P ? 'end' : 'middle'} o={uniO}>universal/local bit</Txt>}
+          {nibL && joinK < 0.5 && nibL.map(([d, k], j) => (k > 0.001 ? <Txt key={j} x={nibMid(j)} y={nibY} s={P ? 26 : 30} w={900} mono fill={WARN} o={k * (1 - joinK * 2)}>{d}</Txt> : null))}
+          {b === 7 && nibOld > 0.001 && [['3', 0], ['c', 1]].map(([d, j]) => <Txt key={`o${j}`} x={nibMid(j)} y={nibY} s={P ? 26 : 30} w={900} mono fill={SEC} o={nibOld}>{d}</Txt>)}
+          {joinK > 0.001 && <Txt x={(geo.cells[0].x + geo.cells[7].x + geo.cells[7].w) / 2} y={nibY} s={P ? 26 : 30} w={900} mono fill={WARN} o={joinK}>3e</Txt>}
         </g>
       )}
       {/* example 1's full address */}
@@ -476,11 +516,11 @@ function Eui64({ A, P }) {
           </g>
         </g>
       )}
-      {b === 5 && <MonoLine x={P ? 270 : 480} y={P ? 296 : 300} full={FULL} shown={fullShown} s={P ? 22 : 26} hi={bmp(A, 'address5', 1.6)} />}
-      {/* b8 */}
-      {a6O > 0.001 && <MonoLine x={P ? 270 : 480} y={300} full={a6Full} shown={a6Text} s={P ? 19 : 20} o={a6O} />}
+      {b === 5 && <MonoLine x={P ? 270 : 480} y={P ? 360 : 300} full={FULL} shown={fullShown} s={P ? 22 : 26} hi={bmp(A, 'address5', 1.6)} />}
+      {/* b9 */}
+      {a6O > 0.001 && <MonoLine x={P ? 270 : 480} y={300 + DY} full={a6Full} shown={a6Text} s={P ? 19 : 20} o={a6O} />}
       {llShown && <MonoLine x={480} y={300} full={LL} shown={llShown} s={22} marks={[{ from: 12, len: 5, k: llMark }]} />}
-      {macTagO > 0.001 && <Pill x={P ? 270 : 480} y={P ? 302 : 352} text={macTag} s={19} c={PRI} o={macTagO} />}
+      {macTagO > 0.001 && <Pill x={P ? 270 : 480} y={P ? 302 + DY : 352} text={macTag} s={19} c={PRI} o={macTagO} />}
     </g>
   )
 }
@@ -586,8 +626,8 @@ function DualStack({ A, P }) {
       {join > 0.7 && <Pill x={joinTo[0]} y={joinTo[1]} text="IPv4 + IPv6" s={P ? 19 : 20} c={PRI} anchor="start" o={clamp((join - 0.7) / 0.3)} />}
       {barsO > 0.001 && (
         <g opacity={barsO}>
-          {[[60, 'hdr', '20 bytes'], [120, 'hdr', '40 bytes']].map(([hw, txt, note], i) => (
-            <WrapBar key={i} P={P} x={colX[i] - (P ? 100 : 100)} y={barY} h={P ? 38 : 40} bracket={false} blocks={[{ key: 'h', text: txt, w: P ? hw * 0.85 : hw, kind: 'outer', bytes: note }, { key: 'd', text: 'data', w: (P ? 170 : 200) - (P ? hw * 0.85 : hw), kind: 'payload' }]} />
+          {[[60, 'hdr'], [120, 'hdr']].map(([hw, txt], i) => (
+            <WrapBar key={i} P={P} x={colX[i] - (P ? 100 : 100)} y={barY} h={P ? 38 : 40} bracket={false} blocks={[{ key: 'h', text: txt, w: P ? hw * 0.85 : hw, kind: 'outer' }, { key: 'd', text: 'data', w: (P ? 170 : 200) - (P ? hw * 0.85 : hw), kind: 'payload' }]} />
           ))}
         </g>
       )}
@@ -659,7 +699,8 @@ function DualStack({ A, P }) {
 function MtuRoom({ P, x0, x1, y, h = 40, gre = 0, k1500 = 0, kRoom = 0, kRoom2 = 0, hi1480 = 0, hi1476 = 0, o = 1 }) {
   if (!(o > 0.001)) return null
   const s = P ? 19 : 20
-  const hdrW = P ? 116 : 128, greW = (P ? 66 : 74) * clamp(gre)
+  // block widths from the bold text's measured width (≈ 0.66 em a character) + padding
+  const hdrW = tw('IPv4 hdr 20', s, 0.66) + 20, greFull = tw('GRE 4', s, 0.66) + 20, greW = greFull * clamp(gre)
   const roomX = x0 + hdrW + greW
   const room = kRoom2 > 0.5 ? '1476' : '1480'
   const roomK = kRoom2 > 0.001 ? kRoom2 : kRoom
@@ -670,12 +711,12 @@ function MtuRoom({ P, x0, x1, y, h = 40, gre = 0, k1500 = 0, kRoom = 0, kRoom2 =
       <Txt x={x0 + hdrW / 2} y={y + h / 2 + 7} s={s} w={800}>IPv4 hdr 20</Txt>
       {gre > 0.001 && (
         <g opacity={clamp(gre * 1.5)} transform={`translate(${-24 * (1 - clamp(gre))} 0)`}>
-          <rect x={x0 + hdrW + 2} y={y + 2} width={Math.max(0, (P ? 66 : 74) - 4)} height={h - 4} rx="6" fill={tint('var(--text-secondary)', 16)} stroke={WARN} strokeWidth="2.6" />
-          <Txt x={x0 + hdrW + (P ? 33 : 37)} y={y + h / 2 + 7} s={s} w={800}>GRE 4</Txt>
+          <rect x={x0 + hdrW + 2} y={y + 2} width={Math.max(0, greFull - 4)} height={h - 4} rx="6" fill={tint('var(--text-secondary)', 16)} stroke={WARN} strokeWidth="2.6" />
+          <Txt x={x0 + hdrW + greFull / 2} y={y + h / 2 + 7} s={s} w={800}>GRE 4</Txt>
         </g>
       )}
       {/* the room inside (amber: the wrapper's cost leaves less) */}
-      <rect x={roomX + 6} y={y + 8} width={Math.max(0, x1 - roomX - 14)} height={h - 16} rx="5" fill={tint(WARN, 10)} stroke={WARN} strokeWidth="1.6" strokeDasharray="6 4" opacity={Math.max(roomK, 0.001) > 0.001 ? 1 : 0} />
+      <rect x={roomX + 6} y={y + 8} width={Math.max(0, x1 - roomX - 14)} height={h - 16} rx="5" fill={tint(WARN, 10)} stroke={WARN} strokeWidth="1.6" strokeDasharray="6 4" />
       {/* 1500 over the whole link */}
       {k1500 > 0.001 && (
         <g opacity={k1500}>
@@ -686,10 +727,23 @@ function MtuRoom({ P, x0, x1, y, h = 40, gre = 0, k1500 = 0, kRoom = 0, kRoom2 =
       {roomK > 0.001 && (
         <g opacity={roomK}>
           <path d={`M ${roomX + 4} ${y + h + 4} L ${roomX + 4} ${y + h + 10} L ${x1 - 4} ${y + h + 10} L ${x1 - 4} ${y + h + 4}`} fill="none" stroke={WARN} strokeWidth="2.4" />
-          <Glow x={(roomX + x1) / 2 - 80} y={y + h + 16} w={160} h={28} k={kRoom2 > 0.5 ? hi1476 : hi1480} rx={8} />
+          <Glow x={(roomX + x1) / 2 - 90} y={y + h + 20} w={180} h={22} k={kRoom2 > 0.5 ? hi1476 : hi1480} rx={6} />
           <Lt x={(roomX + x1) / 2} y={y + h + 36} s={s} w={800}>{`room for IPv6: ${room}`}</Lt>
         </g>
       )}
+    </g>
+  )
+}
+// a WrapBar block's sub line drawn in the primary colour (the protocol numbers are the exam facts: panel E6)
+function SubOn({ P, x, y, blocks, idx, text, o = 1, hi = 0 }) {
+  if (!(o > 0.001)) return null
+  const L = wrapLayout(P, { x, y, blocks, h: 56 })
+  const r = L.rects[idx]
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2 + 17
+  return (
+    <g opacity={o}>
+      <Glow x={cx - tw(text, 19, 0.6) / 2 - 4} y={cy - 17} w={tw(text, 19, 0.6) + 8} h={22} k={hi} rx={6} />
+      <Txt x={cx} y={cy} s={19} w={800}>{text}</Txt>
     </g>
   )
 }
@@ -699,11 +753,11 @@ function Tunnel({ A, P }) {
   const G = clinicGeo(P, 'wan')
   const lk = G.link('HQ', 'South')
   const [hx, hy] = G.sites.HQ, [sx, sy] = G.sites.South
-  // ---- map brightness: dims under the b3–b4 card, back for b5
+  // ---- map brightness: dims to 10% under the b3–b5 card, back for b6
   const cardIn = pp(A, 'sixin', 0.45)
   const cardOut = pp(A, 'firewall5', 0.45)
-  const mapK = b >= 5 ? 0.2 + 0.8 * cardOut : 1 - 0.8 * cardIn
-  const cardO = b >= 5 ? 1 - cardOut : cardIn
+  const mapK = b >= 6 ? 0.1 + 0.9 * cardOut : 1 - 0.9 * cardIn
+  const cardO = b >= 6 ? 1 - cardOut : cardIn
   const hqO = 0.35 + 0.65 * pp(A, 'hq0', 0.4)
   const soO = 0.35 + 0.65 * pp(A, 'south0', 0.4)
   const wanO = 0.35 + 0.65 * pp(A, 'wan0', 0.4)
@@ -712,9 +766,7 @@ function Tunnel({ A, P }) {
   // ---- the tracker (slot 2 fills on b0 «tunneling»); phone row fades for the LabStrip from b2 on
   const trFill = [1, pp(A, 'tunneling0', 0.6, 0, lin), 0]
   const rowO = P ? 1 - pp(A, 'twentyfour2', 0.35) : 1
-  // ---- labels
-  const hqTag = P ? '…:100::/64' : 'lo6 …:100::/64'
-  const soTag = P ? '…:120::/64' : 'lo6 …:120::/64'
+  // ---- labels (each loopback is the clinic's LAN: panel E4)
   const hqTagO = pp(A, 'hq0', 0.35), soTagO = pp(A, 'south0', 0.35)
   const linkLblO = pp(A, 'v4only', 0.35) * (1 - pp(A, 'inside2', 0.35))
   const yearO = pp(A, 'year0', 0.35) * (1 - pp(A, 'inside2', 0.35))
@@ -733,39 +785,48 @@ function Tunnel({ A, P }) {
   const labO = pp(A, 'twentyfour2', 0.35)
   const endHQ = bmp(A, 'hqs2', 1.4), endSo = bmp(A, 'souths2', 1.4)
   const a1 = on(A, 'one2') ? typ('172.16.2.1', tpc(A, 'one2', '172.16.2.1', 0, 14)) : ''
-  const a2 = on(A, 's2') ? typ('172.16.2.2', tpc(A, 's2', '172.16.2.2', 0, 14)) : ''
-  const tun0O = pp(A, 'inside2', 0.35, 0.2)
-  const tunAddr = '2001:db8:10:ffff::1 ↔ ::2'
-  const tunAddrShown = P ? '' : on(A, 'addresses2') ? typ(tunAddr, 1) : ''
+  const a2 = on(A, 'souths2', 0.4) ? typ('172.16.2.2', tpc(A, 'souths2', '172.16.2.2', 0.4, 14)) : ''
+  const tun0O = pp(A, 'inside2', 0.35, 0.2) * (P ? 1 : 1 - pp(A, 'firewall5', 0.3))
+  const tunAddrShown = !P && on(A, 'addresses2')
   const legendFull = 'Tunnel0 · 2001:db8:10:ffff::1 ↔ ::2'
   const legendFW = 'firewall sees: 172.16.2.1 → .2.2'
-  const legendO = P ? pp(A, 'inside2', 0.35, 0.2) * (b === 3 ? 1 - cardIn : b === 4 ? 0 : 1) : 0
-  const legendText = b >= 5 && on(A, 'sees5') ? typ(legendFW, tpc(A, 'sees5', legendFW, 0, 26)) : typ(legendFull, tpc(A, 'inside2', legendFull, 0.2, 28))
+  const legendO = P ? pp(A, 'inside2', 0.35, 0.2) * (b === 3 ? 1 - cardIn : b === 4 || b === 5 ? 0 : 1) : 0
+  const legendText = b >= 6 && on(A, 'sees5') ? typ(legendFW, tpc(A, 'sees5', legendFW, 0, 26)) : typ(legendFull, tpc(A, 'inside2', legendFull, 0.2, 28))
   const addrGlow = P ? bmp(A, 'addresses2', 1.4) : 0
-  // ---- b3 card
-  const c = P ? { x0: 24, y0: 290, x1: 516, y1: 500 } : { x0: 120, y0: 290, x1: 840, y1: 470 }
+  // ---- b3–b4: the card (b3 = 6in4, b4 = GRE, the PT fallback and the retired kinds)
+  const c = P ? { x0: 24, y0: 284, x1: 516, y1: 520 } : { x0: 80, y0: 280, x1: 880, y1: 484 }
   const rowsO = 1 - pp(A, 'twenty4', 0.4)
-  const r1y = P ? 304 : 304, r2y = P ? 372 : 372
+  const r1y = 304, r2y = 372
   const rx = P ? 40 : 160
-  const sub41 = pp(A, 'fortyone3', 0.3), in6 = bmp(A, 'ipv63', 1.4)
+  const subW = tw('protocol 47', 19, 0.6) + 24
+  const row1 = [{ key: 'v4', text: 'IPv4 hdr', sub: ' ', w: subW, kind: 'outer' }, { key: 'v6', text: 'IPv6 packet', kind: 'payload', hi: bmp(A, 'ipv63', 1.4) }]
+  const row2 = [{ key: 'v4', text: 'IPv4', sub: ' ', w: subW, kind: 'outer' }, { key: 'gre', text: 'GRE', kind: 'outer' }, { key: 'v6', text: 'IPv6 packet', kind: 'payload' }]
+  const sub41 = pp(A, 'fortyone3', 0.3), exam41 = b === 3 ? pp(A, 'exam3', 0.4) : b === 4 ? 1 - pp(A, 'gre3', 0.4) : 0
   const greO = pp(A, 'gre3', 0.35), sub47 = pp(A, 'fortyseven3', 0.3)
   const ptTag = build(A, [['if PT refuses 6in4', 'pt3'], [' · Lab 24', 'accept3']], 26)
-  const tered = build(A, [['Teredo · ISATAP', 'automatic3']], 24) + (on(A, 'retired3') ? ' · mostly retired' : '')
-  // ---- b4: MTU room
+  const ptHi = bmp(A, 'use3', 1.4)
+  const tereO = pp(A, 'automatic3', 0.35)
+  const strikeP = pp(A, 'retired3', 0.5)
+  const namesO = pp(A, 'names3', 0.3)
+  const tereY = P ? 488 : 452
+  const tereW = [tw('Teredo', 19) + 28, tw('ISATAP', 19, 0.62) + 28]
+  // ---- b5: MTU room
   const mtuO = pp(A, 'twenty4', 0.4, 0.2)
-  const spaceO = b === 4 ? pp(A, 'space4', 0.35) : 0
+  const spaceO = b === 5 ? pp(A, 'space4', 0.35) : 0
   const labTag = 'Lab 24: 1480, or 1476 with GRE'
   const labTagShown = on(A, 'lab4') ? typ(labTag, tpc(A, 'lab4', labTag, 0, 30)) : ''
-  // ---- b5: firewall
+  const mtuY = P ? 350 : 340, labTagY = mtuY + 40 + 36 + 34
+  // ---- b6: firewall
   const fwO = pp(A, 'firewall5', 0.4, 0.3)
   const fwAt = P ? [(lk.a[0] + lk.b[0]) / 2, (lk.a[1] + lk.b[1]) / 2] : [mix(lk.a[0], lk.b[0], 0.3), mix(lk.a[1], lk.b[1], 0.3)]
   const seesO = !P ? pp(A, 'sees5', 0.35) : 0
   const seesText = 'sees: 172.16.2.1 → .2.2'
   const parkK = pp(A, 'checks5', 0.8, 0, easeInOut)
-  const parkAt = [mix(lk.a[0], lk.b[0], mix(0.05, 0.62, parkK)), mix(lk.a[1], lk.b[1], mix(0.05, 0.62, parkK))]
+  const parkT = P ? 0.62 : 0.5
+  const parkAt = [mix(lk.a[0], lk.b[0], mix(0.05, parkT, parkK)), mix(lk.a[1], lk.b[1], mix(0.05, parkT, parkK))]
   const slip = pp(A, 'slip5', 0.35)
   const secK = pp(A, 'security5', 0.35)
-  const tunAddrO = b >= 5 ? 1 - pp(A, 'checks5', 0.35) : 1
+  const tunAddrO = b >= 6 ? 1 - pp(A, 'checks5', 0.35) : 1
   // the sea's waves (decorative)
   const waves = P ? [[214, 372], [300, 398], [250, 420]] : [[330, 376], [410, 400], [490, 376]]
   return (
@@ -781,7 +842,7 @@ function Tunnel({ A, P }) {
         {seaO > 0.001 && (
           <g opacity={0.2 * seaO} aria-hidden="true">
             {waves.map(([x, y], i) => <path key={i} d={`M ${x - 36} ${y} q 9 -8 18 0 t 18 0 t 18 0 t 18 0`} fill="none" stroke={PRI} strokeWidth="2.4" />)}
-            <Txt x={P ? 270 : 410} y={P ? 380 : 360} s={20} w={800}>IPv4</Txt>
+            <Txt x={P ? 270 : 380} y={P ? 380 : 360} s={20} w={800}>IPv4</Txt>
           </g>
         )}
       </g>
@@ -791,44 +852,47 @@ function Tunnel({ A, P }) {
         tunnels={tubeP > 0.001 ? [{ from: 'HQ', to: 'South', route: 'link', enc: false, p: tubeP }] : []} />
       {/* map labels */}
       <g opacity={mapK}>
-        {hqTagO > 0.001 && <Lt x={P ? 346 : 566} y={P ? 112 : 118} s={20} w={700} mono anchor="start" o={hqTagO}>{hqTag}</Lt>}
-        {soTagO > 0.001 && <Lt x={P ? 440 : 920} y={P ? 528 : 330} s={20} w={700} mono anchor={P ? 'middle' : 'end'} o={soTagO}>{soTag}</Lt>}
+        {hqTagO > 0.001 && (P
+          ? <g opacity={hqTagO}><Lt x={346} y={102} s={19} w={800} anchor="start">HQ LAN</Lt><Lt x={346} y={124} s={19} w={700} mono anchor="start">…:100::/64</Lt></g>
+          : <Lt x={566} y={118} s={19} w={700} mono anchor="start" o={hqTagO}>HQ LAN …:100::/64</Lt>)}
+        {soTagO > 0.001 && (P
+          ? <g opacity={soTagO}><Lt x={440} y={512} s={19} w={800}>South LAN</Lt><Lt x={440} y={534} s={19} w={700} mono>…:120::/64</Lt></g>
+          : <Lt x={920} y={316} s={19} w={700} mono anchor="end" o={soTagO}>South LAN …:120::/64</Lt>)}
         {linkLblO > 0.001 && (P
-          ? <g opacity={linkLblO}><Lt x={338} y={270} s={19} w={800} anchor="end">IPv4 only</Lt><Lt x={338} y={294} s={19} w={700} anchor="end">172.16.2.0/30</Lt></g>
-          : <Lt x={650} y={296} s={19} w={800} anchor="start" o={linkLblO}>IPv4 only · 172.16.2.0/30</Lt>)}
+          ? <g opacity={linkLblO}><Lt x={100} y={266} s={19} w={800}>IPv4 only</Lt><Lt x={100} y={290} s={19} w={700}>172.16.2.0/30</Lt></g>
+          : <Lt x={646} y={286} s={19} w={800} anchor="start" o={linkLblO}>IPv4 only · 172.16.2.0/30</Lt>)}
         {yearO > 0.001 && (
           <g opacity={yearO}>
-            <StoryGlyph kind="calendar" x={P ? 226 : 532} y={P ? 312 : 315} s={1} c={PRI} />
-            <Lt x={P ? 338 : 640} y={P ? 318 : 322} s={19} w={700} anchor="end">next year</Lt>
+            <StoryGlyph kind="calendar" x={P ? 44 : 532} y={P ? 308 : 315} s={1} c={PRI} />
+            <Lt x={P ? 60 : 640} y={P ? 314 : 322} s={19} w={700} anchor={P ? 'start' : 'end'}>next year</Lt>
           </g>
         )}
         {/* tube end glows + end addresses */}
         {endHQ > 0.001 && <circle cx={lk.a[0]} cy={lk.a[1]} r="16" fill={WARN} opacity={0.4 * endHQ} />}
         {endSo > 0.001 && <circle cx={lk.b[0]} cy={lk.b[1]} r="16" fill={WARN} opacity={0.4 * endSo} />}
         {a1 && <Lt x={P ? 306 : 566} y={P ? 176 : 196} s={19} w={700} mono anchor="start">{a1}</Lt>}
-        {a2 && <Lt x={P ? 404 : 696} y={P ? 404 : 372} s={19} w={700} mono anchor="end">{a2}</Lt>}
-        {!P && tun0O > 0.001 && <Lt x={598} y={272} s={19} w={800} anchor="end" o={tun0O}>Tunnel0</Lt>}
-        {!P && tunAddrShown && <Lt x={598} y={296} s={19} w={700} mono anchor="end" o={tunAddrO}>2001:db8:10:ffff::1</Lt>}
-        {!P && tunAddrShown && <Lt x={598} y={320} s={19} w={700} mono anchor="end" o={tunAddrO}>↔ 2001:db8:10:ffff::2</Lt>}
+        {a2 && <Lt x={P ? 404 : 672} y={P ? 404 : 372} s={19} w={700} mono anchor="end">{a2}</Lt>}
+        {!P && tun0O > 0.001 && <Lt x={600} y={230} s={19} w={800} anchor="start" o={tun0O}>Tunnel0</Lt>}
+        {tunAddrShown && <Lt x={618} y={254} s={19} w={700} mono anchor="start" o={tunAddrO * tun0O}>2001:db8:10:ffff::1 ↔ ::2</Lt>}
         {/* phone legend */}
         {legendO > 0.001 && (
           <g opacity={legendO}>
-            <Glow x={270 - 160} y={539} w={320} h={24} k={addrGlow} rx={6} />
-            <Lt x={270} y={556} s={19} w={700} anchor="middle">{legendText}</Lt>
+            <Glow x={270 - 160} y={546} w={320} h={22} k={addrGlow} rx={6} />
+            <Lt x={270} y={562} s={19} w={700} anchor="middle">{legendText}</Lt>
           </g>
         )}
-        {/* b5 firewall */}
+        {/* b6 firewall */}
         {fwO > 0.001 && (
           <g opacity={fwO}>
             <Dev type="firewall" x={fwAt[0]} y={fwAt[1]} s={P ? 0.62 : 0.7} hi={secK} />
             {seesO > 0.001 && <Lt x={612} y={236} s={19} w={700} anchor="start" fill={secK > 0.5 ? WARN : PRI} o={seesO}>{seesText}</Lt>}
           </g>
         )}
-        {b >= 5 && parkK > 0.001 && (
+        {b >= 6 && parkK > 0.001 && (
           <g>
             <Chip x={parkAt[0] - 29} y={parkAt[1]} parts={[{ t: 'IPv4', w: 56 }]} o={parkK} />
             <Chip x={parkAt[0] + 29} y={parkAt[1]} parts={[{ t: 'IPv6', w: 56, c: slip > 0.5 ? WARN : undefined }]} o={parkK} />
-            {slip > 0.001 && <Lt x={parkAt[0] + (P ? 0 : 30)} y={parkAt[1] + (P ? 40 : 42)} s={19} w={800} fill={WARN} anchor="start" o={slip}>not checked</Lt>}
+            {slip > 0.001 && <Lt x={parkAt[0] - 64} y={parkAt[1] + (P ? -26 : 30)} s={19} w={800} fill={WARN} anchor="end" o={slip}>not checked</Lt>}
           </g>
         )}
       </g>
@@ -844,31 +908,42 @@ function Tunnel({ A, P }) {
       {call2 > 0.001 && <Pill x={P ? 506 : 40} y={46} text="same idea as VXLAN" s={19} c={PRI} anchor={P ? 'end' : 'start'} o={call2} />}
       {spaceO > 0.001 && <Pill x={P ? 506 : 40} y={46} text="every wrapper costs space" s={19} c={WARN} anchor={P ? 'end' : 'start'} o={spaceO} />}
       <FeatureTracker P={P} n={3} slots={DS_SLOTS} fill={trFill} line numbered pLayout="row" pY={640} rowO={rowO} />
-      {labO > 0.001 && <LabStrip P={P} x={P ? 24 : 290} y={P ? 576 : 452} w={P ? 492 : 380} lab={24} text="Across the IPv4 Sea" o={labO * (b === 3 ? 1 - 0.8 * cardIn : b === 4 ? 0.2 : b >= 5 ? mapK : 1)} />}
-      {/* b3–b4: the card */}
+      {labO > 0.001 && <LabStrip P={P} x={P ? 24 : 290} y={P ? 576 : 452} w={P ? 492 : 380} lab={24} text="Across the IPv4 Sea" o={labO * (b === 3 ? 1 - cardIn : b === 4 || b === 5 ? 0 : b >= 6 ? cardOut : 1)} />}
+      {/* b3–b5: the card */}
       {cardO > 0.001 && (
         <g opacity={cardO} data-obj="tunnel card">
           <Card x0={c.x0} y0={c.y0} x1={c.x1} y1={c.y1} />
           {rowsO > 0.001 && (
             <g opacity={rowsO}>
-              <WrapBar P={P} x={rx} y={r1y} h={56} bracket={false} blocks={[{ key: 'v4', text: 'IPv4 hdr', sub: sub41 > 0.001 ? 'protocol 41' : ' ', kind: 'outer' }, { key: 'v6', text: 'IPv6 packet', kind: 'payload', hi: in6 }]} />
+              <WrapBar P={P} x={rx} y={r1y} h={56} bracket={false} blocks={row1} />
+              <SubOn P={P} x={rx} y={r1y} blocks={row1} idx={0} text="protocol 41" o={sub41} hi={exam41} />
               <Pill x={rx + (P ? 296 : 302)} y={r1y + 34} text="6in4" s={19} c={PRI} anchor="start" />
               {greO > 0.001 && (
                 <g opacity={greO}>
-                  <WrapBar P={P} x={rx} y={r2y} h={56} bracket={false} blocks={[{ key: 'v4', text: 'IPv4', sub: sub47 > 0.001 ? 'protocol 47' : ' ', kind: 'outer' }, { key: 'gre', text: 'GRE', kind: 'outer' }, { key: 'v6', text: 'IPv6 packet', kind: 'payload' }]} />
+                  <WrapBar P={P} x={rx} y={r2y} h={56} bracket={false} blocks={row2} />
+                  <SubOn P={P} x={rx} y={r2y} blocks={row2} idx={0} text="protocol 47" o={sub47} />
                 </g>
               )}
-              {ptTag && <Txt x={P ? 270 : 820} y={P ? 452 : 406} s={19} w={700} anchor={P ? 'middle' : 'end'}>{ptTag}</Txt>}
-              {tered && <Txt x={P ? 270 : 160} y={P ? 484 : 452} s={19} w={700} anchor={P ? 'middle' : 'start'} fill={SEC}>{tered}</Txt>}
+              {ptTag && <g><Glow x={(P ? 270 : 860) - (P ? tw(ptTag, 19) / 2 : tw(ptTag, 19)) - 4} y={(P ? 452 : 406) - 17} w={tw(ptTag, 19) + 8} h={22} k={ptHi} rx={6} /><Txt x={P ? 270 : 860} y={P ? 452 : 406} s={19} w={700} anchor={P ? 'middle' : 'end'}>{ptTag}</Txt></g>}
+              {tereO > 0.001 && (
+                <g opacity={tereO}>
+                  <g opacity={0.6}>
+                    <Pill x={rx} y={tereY + 6} text="Teredo" s={19} anchor="start" w={tereW[0]} />
+                    <Pill x={rx + tereW[0] + 10} y={tereY + 6} text="ISATAP" s={19} anchor="start" w={tereW[1]} />
+                  </g>
+                  {strikeP > 0.001 && <line x1={rx - 6} y1={tereY - 1} x2={rx - 6 + (tereW[0] + tereW[1] + 22) * strikeP} y2={tereY - 1} stroke={PRI} strokeWidth="3" strokeLinecap="round" />}
+                  {namesO > 0.001 && <Txt x={rx + tereW[0] + tereW[1] + 28} y={tereY + 6} s={19} w={800} anchor="start" o={namesO}>recognize only</Txt>}
+                </g>
+              )}
             </g>
           )}
           {mtuO > 0.001 && (
             <g>
-              <MtuRoom P={P} x0={P ? 40 : 160} x1={P ? 500 : 800} y={P ? 350 : 340} o={mtuO} k1500={pp(A, 'fifteen4', 0.35)} kRoom={pp(A, 'eighty4', 0.35)} gre={pp(A, 'four4', 0.6)} kRoom2={pp(A, 'seventysix4', 0.35)} hi1480={bmp(A, 'e80b', 1.4)} hi1476={bmp(A, 's76b', 1.4)} />
+              <MtuRoom P={P} x0={P ? 40 : 160} x1={P ? 500 : 800} y={mtuY} o={mtuO} k1500={pp(A, 'fifteen4', 0.35)} kRoom={pp(A, 'eighty4', 0.35)} gre={pp(A, 'four4', 0.6)} kRoom2={pp(A, 'seventysix4', 0.35)} hi1480={bmp(A, 'e80b', 1.4)} hi1476={bmp(A, 's76b', 1.4)} />
               {labTagShown && (
                 <g>
-                  <Glow x={(P ? 270 : 480) - (tw(labTag, 19) / 2) - 4} y={(P ? 452 : 446) - 19} w={tw(labTag, 19) + 8} h={26} k={Math.max(bmp(A, 'e80b', 1.2), bmp(A, 's76b', 1.2))} rx={6} />
-                  <Txt x={P ? 270 : 480} y={P ? 452 : 446} s={19} w={700}>{labTagShown}</Txt>
+                  <Glow x={(P ? 270 : 480) - (tw(labTag, 19) / 2) - 4} y={labTagY - 17} w={tw(labTag, 19) + 8} h={22} k={Math.max(bmp(A, 'e80b', 1.2), bmp(A, 's76b', 1.2))} rx={6} />
+                  <Txt x={P ? 270 : 480} y={labTagY} s={19} w={700}>{labTagShown}</Txt>
                 </g>
               )}
             </g>
@@ -894,7 +969,7 @@ function Ladder4({ P, actors, rows, lifeO = 0.35, o = 1 }) {
       {actors.map((a, k) => {
         const x = G.xs[k]
         const ao = dflt(a.o)
-        const lifeTop = G.headY + (a.sub ? (P ? 30 : 32) : 14) + (a.sub2 ? (P ? 22 : 22) : 0)
+        const lifeTop = a.lifeTop ?? G.headY + (a.sub ? (P ? 30 : 32) : 14) + (a.sub2 ? (P ? 22 : 22) : 0)
         const w = P ? 104 : 150
         return (
           <g key={k} opacity={ao}>
@@ -989,7 +1064,7 @@ function Nat64({ A, P }) {
   const b = A.b, t = A.t
   const G = P ? L4.p : L4.d
   // ---- the ladder: fades out on b2 «thirty-two», back on b7 «NAT64», dims to 20% on b9 «Decoding»
-  const ladO = b <= 1 ? 1 : b < 7 ? 1 - pp(A, 'thirtytwo2', 0.4) : b === 7 ? pp(A, 'nat647', 0.45) : b === 8 ? 1 : 1 - 0.8 * pp(A, 'decoding9', 0.4)
+  const ladO = b <= 1 ? 1 : b < 7 ? 1 - pp(A, 'thirtytwo2', 0.4) : b === 7 ? pp(A, 'nat647', 0.45) : b === 8 ? 1 : 1 - 0.9 * pp(A, 'decoding9', 0.4)
   const headBase = 0.6
   const phoneHead = headBase + (1 - headBase) * pp(A, 'phone0', 0.35)
   const webHead = headBase + (1 - headBase) * pp(A, 'webhost0', 0.35)
@@ -1000,7 +1075,7 @@ function Nat64({ A, P }) {
     { name: P ? 'Phone' : 'Dana\'s phone', sub: P ? 'IPv6' : 'IPv6 only', o: phoneHead, glow: Math.max(bmp(A, 'phone0', 1.2), b === 0 ? pp(A, 'all0', 0.3) : 0), subHi: Math.max(bmp(A, 'only0', 1.2)) },
     { name: dnsName, nameP: tpc(A, 'dns641', 'DNS64'), empty: 1 - pp(A, 'dns641', 0.3), o: midO, glow: Math.max(bmp(A, 'helpers1', 1), bmp(A, 'dns641', 1.4)) },
     { name: natName, nameP: tpc(A, 'nat647', natName || 'NAT64 gateway'), empty: 1 - pp(A, 'nat647', 0.3), o: midO, glow: Math.max(bmp(A, 'helpers1', 1), bmp(A, 'gateway7', 1.4), bmp(A, 'nat647', 1.2)) },
-    { name: 'WebHost', sub: P ? 'IPv4' : 'IPv4 only', o: webHead, glow: bmp(A, 'webhost0', 1.2), subHi: bmp(A, 'ipv40', 1.4) },
+    { name: 'WebHost', sub: P ? 'IPv4' : 'IPv4 only', lifeTop: pp(A, 'ninetyeight0', 0.3) > 0.001 ? (P ? 152 : 160) : undefined, o: webHead, glow: bmp(A, 'webhost0', 1.2), subHi: bmp(A, 'ipv40', 1.4) },
   ]
   const row2Label = b >= 7 ? (P ? 'AAAA' : 'AAAA 64:ff9b::c633:640a') : ''
   const rows = [
@@ -1022,6 +1097,14 @@ function Nat64({ A, P }) {
   const dockDone = pp(A, 'job8', 0.35)
   const dockText = dockDone > 0.5 ? 'Dana\'s phone ✓ · NAT64' : P ? 'Dana\'s phone → WebHost' : 'Dana\'s phone · IPv6-only → WebHost'
   const dockO = P ? (b === 0 ? 1 : b === 8 ? 1 : b === 9 ? 1 - pp(A, 'decoding9', 0.3) : 0) : 1
+  // ---- b0: an IPv6 packet heads for WebHost and stops halfway (panel E1)
+  const v6ChipT = 'IPv6 → WebHost'
+  const v6ChipW = tw(v6ChipT, 19, 0.6) + 24
+  const v6Go = b === 0 ? pp(A, 'ipv40', 1.6, 0.4, easeInOut) : 0
+  const v6O = b === 0 ? pp(A, 'ipv40', 0.3, 0.4) : 0
+  const v6Y = P ? 340 : 296
+  const v6X = mix(G.xs[0] + v6ChipW / 2 - 6, (G.xs[0] + G.xs[3]) / 2, v6Go)
+  const v6No = b === 0 ? pp(A, 'help0', 0.35) : 0
   // ---- b1: DNS64's side note, the IPv4 chip and the lane
   const noteO = pp(A, 'ipv41', 0.35) * (1 - pp(A, 'thirtytwo2', 0.35))
   const noteT = 'only A: 198.51.100.10'
@@ -1081,7 +1164,7 @@ function Nat64({ A, P }) {
   const lane7 = P ? pp(A, 'nat647', 0.4, 0.3) * (b === 8 ? 1 - pp(A, 'entry8', 0.3) : b === 9 ? 0 : 1) : 0
   // ---- b8: row 4's packet, the entry card
   const pkt4 = b === 8 ? pp(A, 'sends8', 1.0, 0, easeInOut) : 0
-  const ownO = pp(A, 'own8', 0.35) * (1 - pp(A, 'reply8', 0.3))
+  const ownO = pp(A, 'own8', 0.35, 0.4) * (1 - pp(A, 'reply8', 0.3))
   const entryO = pp(A, 'entry8', 0.4) * (b === 9 ? 1 - pp(A, 'decoding9', 0.3) : 1)
   const ent2 = pp(A, 'port8', 0.35)
   const entTitle = P ? 'like 1.3\'s NAT gateway' : 'same idea as 1.3\'s NAT gateway'
@@ -1090,12 +1173,15 @@ function Nat64({ A, P }) {
   const ec = P ? { x0: 140, y0: 494, x1: 516, y1: 604 } : { x0: 560, y0: 432, x1: 920, y1: 516 }
   // ---- b9: the decode
   const decO = pp(A, 'decoding9', 0.4)
+  // one decode a line (panel E2: "33 = 51 · 64 = 100" read as a product)
   const dl = [
-    build(A, [['c6 = 12 × 16 + 6', 'c9'], [' = 198', 'ninetyeight9']], 24),
-    build(A, [['33 = 51', 'd51'], [' · 64 = 100', 'hundred9'], [' · 0a = 10', 'ten9']], 24),
-    on(A, 'ten9', 1.0) ? typ('→ 198.51.100.10 ✓', pp(A, 'ten9', 0.6, 1.0, lin)) : '',
+    build(A, [['c6 = 12×16 + 6', 'c9'], [' = 198', 'ninetyeight9']], 24),
+    build(A, [['33 = 3×16 + 3 = 51', 'd51']], 26),
+    build(A, [['64 = 6×16 + 4 = 100', 'hundred9']], 26),
+    build(A, [['0a = 10', 'ten9']], 26),
+    on(A, 'ten9', 0.9) ? typ('→ 198.51.100.10 ✓', pp(A, 'ten9', 0.6, 0.9, lin)) : '',
   ]
-  const dYs = P ? [476, 506, 536] : [328, 360, 392]
+  const dYs = P ? [426, 454, 482, 510, 538] : [314, 342, 370, 398, 428]
   const labO = pp(A, 'twentyfour9', 0.35)
   const labP = on(A, 'paper9') ? 1 : 14 / 23
   const labSub = pp(A, 'nat649', 0.25)
@@ -1124,9 +1210,17 @@ function Nat64({ A, P }) {
         {takes7 > 0.001 && <Lt x={tagX} y={tagY} s={19} w={700} mono anchor="end" o={takes7}>→ 198.51.100.10</Lt>}
         {transl > 0.001 && <Lt x={tagX} y={tagY} s={19} w={800} anchor="end" fill={WARN} o={transl}>translated</Lt>}
         {lane7 > 0.001 && <Txt x={270} y={506} s={19} w={700} mono o={lane7}>64:ff9b::c633:640a</Txt>}
-        {pkt4 > 0.001 && pkt4 < 0.999 && <Pkt x={mix(G.xs[2], G.xs[3], pkt4)} y={G.top + 3 * G.pitch + (P ? 18 : 0)} t="IPv4" s={P ? 1 : 0.9} />}
+        {pkt4 > 0.001 && pkt4 < 0.999 && <Pkt x={mix(G.xs[2], G.xs[3], pkt4)} y={G.top + 3 * G.pitch + 20} t="IPv4" s={P ? 1 : 0.9} />}
         {ownO > 0.001 && <Lt x={P ? 506 : (G.xs[2] + G.xs[3]) / 2} y={G.top + 3 * G.pitch + 24} s={19} w={600} anchor={P ? 'end' : 'middle'} fill={SEC} o={ownO}>{P ? 'from its own IPv4' : 'from the gateway\'s IPv4'}</Lt>}
       </g>
+      {v6O > 0.001 && (
+        <g opacity={v6O} data-obj="ipv6 packet">
+          <rect x={v6X - v6ChipW / 2} y={v6Y - 17} width={v6ChipW} height={32} rx="8" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" strokeDasharray="6 4" />
+          <Txt x={v6X} y={v6Y + 6} s={19} w={800}>{v6ChipT}</Txt>
+          {v6No > 0.001 && <XBadge x={v6X + v6ChipW / 2 + 20} y={v6Y - 1} s={0.62} o={v6No} tone="neutral" />}
+          {v6No > 0.001 && <Txt x={v6X} y={v6Y + 44} s={19} w={800} o={v6No}>no IPv6 here</Txt>}
+        </g>
+      )}
       {/* b8 entry card */}
       {entryO > 0.001 && (
         <g opacity={entryO} data-obj="translation entry">
@@ -1195,7 +1289,7 @@ function Nat64({ A, P }) {
       {/* b9: the decode */}
       {decO > 0.001 && (
         <g opacity={decO} data-obj="decode">
-          {!P && <Card x0={160} y0={290} x1={800} y1={420} />}
+          <Card x0={P ? 24 : 160} y0={P ? 396 : 282} x1={P ? 516 : 800} y1={P ? 556 : 446} />
           {dl.map((l, i) => (l ? <Txt key={i} x={P ? 270 : 480} y={dYs[i]} s={19} w={700} mono>{l}</Txt> : null))}
         </g>
       )}
@@ -1217,6 +1311,18 @@ const WT_ROWS = [
   { d: 'IPv6-only clients → IPv4-only servers', p: ['IPv6-only clients →', 'IPv4-only servers'], ans: 'NAT64 + DNS64', k: 'clients0', a: 'nat640', from: 2 },
   { d: 'not enough IPv4 addresses', p: ['not enough IPv4', 'addresses'], ans: 'IPv6 + NAT64', k: 'enough1', a: 'ipv61', from: null },
 ]
+// small tool glyphs beside the answers (panel E12): dual stack = two stacks, tunneling = a tube, NAT64 = a translator box
+function ToolGlyph({ kind, x, y, o = 1 }) {
+  if (!(o > 0.001)) return null
+  if (kind === 'nat') return <g opacity={o} transform={`translate(${x} ${y}) scale(0.7)`}><Glyph kind="nat" c={PRI} /></g>
+  if (kind === 'tube') return <g opacity={o}><rect x={x - 18} y={y - 7} width="36" height="14" rx="7" fill="none" stroke={PRI} strokeWidth="2.4" /><rect x={x - 8} y={y - 3} width="16" height="6" rx="3" fill={PRI} opacity="0.7" /></g>
+  return (
+    <g opacity={o}>
+      {[-9, 9].map(dx => <g key={dx}>{[-8, 0, 8].map(dy => <rect key={dy} x={x + dx - 7} y={y + dy - 3} width="14" height="6" rx="1.5" fill="none" stroke={PRI} strokeWidth="1.8" />)}</g>)}
+    </g>
+  )
+}
+const WT_GLYPH = ['dual', 'tube', 'nat', 'nat']
 function WhichTool({ A, P }) {
   const hdrO = 0.55 + 0.45 * pp(A, 'fits0', 0.4)
   const ys = P ? [210, 300, 390, 480] : [190, 260, 330, 400]
@@ -1250,6 +1356,7 @@ function WhichTool({ A, P }) {
               return lp > 0.001 ? <Txt key={j} x={P ? 40 : 60} y={ys[i] + j * 26 + (P ? 0 : 7)} s={P ? 19 : 20} w={700} anchor="start">{typ(l, lp)}</Txt> : null
             })}
             {ansO > 0.001 && <Pill x={fx} y={fy + 6} text={r.ans} s={P ? 19 : 20} c={PRI} anchor={P ? 'end' : 'middle'} o={clamp(ansO * 2)} />}
+            <ToolGlyph kind={WT_GLYPH[i]} x={P ? ax - ansW - 26 : ax - ansW / 2 - 28} y={ay - 2} o={clamp((ansO - 0.6) / 0.4)} />
           </g>
         )
       })}
@@ -1286,6 +1393,11 @@ const LA_P = [
   { a: 'one ::', b: 'never two', sub: 'one run of zero groups per address', ka: 'double2', kb: 'two2' },
   { a: 'dual stack', b: 'tunnel · NAT64', sub: 'runs both · wraps · translates', ka: 'dual2', kb: 'wraps2', b1: 'tunnel', kb2: 'translates2' },
 ]
+// VLAN's 12-bit ID vs VXLAN's 24-bit ID, as cells (panel E12)
+function IdBars({ x0, y0, cw, o12 = 0, o24 = 0 }) {
+  const row = (n, y, o) => (o > 0.001 ? <g opacity={clamp(o * 2)}>{Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * cw + 0.6} y={y} width={cw - 1.2} height="10" rx="1.5" fill={tint('var(--text-secondary)', 45)} />)}</g> : null)
+  return <g data-obj="id bars">{row(12, y0, o12)}{row(24, y0 + 22, o24)}</g>
+}
 function WrapFinal({ A, P }) {
   const b = A.b
   const boardO = 1 - pp(A, 'la', 0.45)
@@ -1299,6 +1411,15 @@ function WrapFinal({ A, P }) {
     { ...ans('phone1', 'DNS64 + NAT64', '64:ff9b::c633:640a'), done: pp(A, 'phone1', 0.4, 1.2), hi: Math.max(bmp(A, 'phone1', 1.4), allPulse) },
   ]
   const W = P ? { c4: [272, 238], cw: 234, ch: 136 } : { c4: [322, 294], cw: 262, ch: 170 }
+  // b1: the /48 read aloud (panel E14), beside the board (desktop) or under it (phone); gone on «phone»
+  const blkO = b === 1 ? pp(A, 'block1', 0.35) * (1 - pp(A, 'phone1', 0.4)) : 0
+  const blkT = '2001:db8:10::/48'
+  const blkShown = b === 1 && on(A, 'block1') ? typ(blkT, tpc(A, 'block1', blkT, 0, 6)) : ''
+  const blk = P ? { cx: 270, ly: 432, ty: 478, tw: 96 } : { cx: 770, ly: 212, ty: 282, tw: 64 }
+  const tilesK = b === 1 ? pp(A, 'read1', 0.4) : 0
+  const fourthK = b === 1 ? pp(A, 'fourth1', 0.4) : 0
+  const tx0 = blk.cx - (4 * blk.tw + 24) / 2
+  const tileX = i => tx0 + i * (blk.tw + 8)
   const pairs = (P ? LA_P : LA_D).map(pr => {
     const pa = tpc(A, pr.ka, pr.a, 0, 30)
     let pb
@@ -1318,6 +1439,26 @@ function WrapFinal({ A, P }) {
           <g transform={`translate(${W.c4[0] + W.cw - (P ? 30 : 36)} ${W.c4[1] + W.ch - (P ? 26 : 32)}) scale(${P ? 0.7 : 0.8})`} opacity={0.8 * (1 - pp(A, 'phone1', 0.3))}><Glyph kind="tablet" c={SEC} /></g>
         </g>
       )}
+      {blkO > 0.001 && (
+        <g opacity={blkO} data-obj="the /48">
+          <Glow x={blk.cx + tw('2001:db8:10::', P ? 24 : 26, 0.6) - tw(blkT, P ? 24 : 26, 0.6) / 2 - 3} y={blk.ly - (P ? 21 : 23)} w={tw('/48', P ? 24 : 26, 0.6) + 6} h={P ? 28 : 30} k={bmp(A, 'fortyeight1', 1.4)} rx={6} />
+          <MonoLine x={blk.cx} y={blk.ly} full={blkT} shown={blkShown} s={P ? 24 : 26} />
+          {tilesK > 0.001 && (
+            <g opacity={tilesK}>
+              {['2001', 'db8', '10', ''].map((g, i) => (
+                <g key={i}>
+                  <Glow x={tileX(i)} y={blk.ty} w={blk.tw} h={44} k={i === 3 ? fourthK : 0} rx={8} />
+                  <rect x={tileX(i)} y={blk.ty} width={blk.tw} height="44" rx="8" fill={i < 3 ? NET : 'var(--surface)'} stroke={i === 3 ? (fourthK > 0.5 ? WARN : SEC) : PRI} strokeWidth="2.2" strokeDasharray={i === 3 ? '6 5' : undefined} />
+                  {g && <Txt x={tileX(i) + blk.tw / 2} y={blk.ty + 30} s={22} w={800} mono>{g}</Txt>}
+                </g>
+              ))}
+              <path d={`M ${tileX(0) + 2} ${blk.ty - 4} L ${tileX(0) + 2} ${blk.ty - 10} L ${tileX(2) + blk.tw - 2} ${blk.ty - 10} L ${tileX(2) + blk.tw - 2} ${blk.ty - 4}`} fill="none" stroke={PRI} strokeWidth="2.2" />
+              <Lt x={(tileX(0) + tileX(2) + blk.tw) / 2} y={blk.ty - 16} s={19} w={800}>provider</Lt>
+              <Lt x={tileX(3) + blk.tw / 2} y={blk.ty - 16} s={19} w={800} fill={fourthK > 0.5 ? WARN : PRI}>{'clinic\'s'}</Lt>
+            </g>
+          )}
+        </g>
+      )}
       {b === 2 && (
         <g opacity={pp(A, 'la', 0.4)}>
           {P
@@ -1327,6 +1468,7 @@ function WrapFinal({ A, P }) {
               {pairs.map((pr, i) => <rect key={i} x={180} y={124 + i * 92} width={690} height={64} rx="10" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" opacity={0.5 * (1 - clamp(pr.pa * 3))} />)}
               <LookAlikes P={false} layout="lines" heading="Four look-alikes" x={160} y={110} pitch={92} pairs={pairs} />
             </g>}
+          <IdBars x0={P ? 370 : 760} y0={P ? 110 : 134} cw={P ? 5.4 : 5.8} o12={pairs[0].pa} o24={pairs[0].pb} />
         </g>
       )}
     </g>

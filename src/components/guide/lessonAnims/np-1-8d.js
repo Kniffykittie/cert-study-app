@@ -130,7 +130,7 @@ export function hexTableCells(P, { layout, x, y, fold = 0 } = {}) {
   })
 }
 const tpv = (v, i) => (Array.isArray(v) ? clamp(v[i] ?? 0) : clamp((v ?? 1) * 16.5 - i))
-export function HexTable({ P, x, y, layout, typeP = {}, hi = [], amber = [], bracket, fold = 0, digit, o = 1, frameP = 1, dim = [] }) {
+export function HexTable({ P, x, y, layout, typeP = {}, hi = [], amber = [], bracket, fold = 0, digit, o = 1, frameP = 1, dim = [], ring = [] }) {
   if (o <= 0.001) return null
   if (layout === 'chip') {
     const d = String(digit ?? 'c').toLowerCase(), v = parseInt(d, 16)
@@ -154,19 +154,22 @@ export function HexTable({ P, x, y, layout, typeP = {}, hi = [], amber = [], bra
     const dm = 1 - 0.6 * clamp(dim[i] ?? 0)
     const bTxt = BITS(d)
     const bx = bracket && dflt(bracket.o) > 0.001 && (bracket.cols || []).includes(i) ? bracket : null
-    let hexEl, bitsEl, decEl, bitsXY
+    let hexEl, bitsEl, decEl, bitsXY, hexC
     if (c.kind === 'row') {
       const cx = c.x + c.w / 2
+      hexC = [cx, c.y + 24, 17]
       hexEl = hk > 0.001 && <text x={cx} y={c.y + 32} fontSize="24" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle" opacity={hk}>{d}</text>
       bitsXY = [cx - mw(bTxt, 19) / 2, c.y + 64, 19]
       decEl = dk > 0.001 && <text x={cx} y={c.y + 92} fontSize="19" fontWeight="700" fill={SEC} textAnchor="middle" opacity={dk}>{parseInt(d, 16)}</text>
     } else if (c.kind === 'grid') {
       const line1 = i >= 10 ? `${d} · ${parseInt(d, 16)}` : d
       const shown1 = i >= 10 ? (dk > 0.5 ? line1 : d) : d
+      hexC = [c.x + c.w / 2, c.y + 21, 17]
       hexEl = hk > 0.001 && <text x={c.x + c.w / 2} y={c.y + 29} fontSize="24" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle" opacity={hk}>{shown1}</text>
       bitsXY = [c.x + c.w / 2 - mw(bTxt, 19) / 2, c.y + 57, 19]
       decEl = null
     } else {
+      hexC = [c.x + c.w / 2, c.y + 17, 15]
       hexEl = hk > 0.001 && <text x={c.x + c.w / 2} y={c.y + 24} fontSize="22" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle" opacity={hk}>{d}</text>
       bitsXY = [c.x + c.w / 2 - mw(bTxt, 19) / 2, c.y + 48, 19]
       decEl = null
@@ -181,6 +184,8 @@ export function HexTable({ P, x, y, layout, typeP = {}, hi = [], amber = [], bra
         {(hi[i] ?? 0) > 0.001 && <rect x={c.x - 4} y={c.y - 4} width={c.w + 8} height={c.h + 8} rx="10" fill={WARN} opacity={0.32 * clamp(hi[i])} />}
         <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="8" fill="var(--surface)" stroke={am > 0.001 ? WARN : SEC} strokeWidth={am > 0.001 ? 3 : 1.8} />
         {bx && <rect x={bx0 + bx.bits[0] * bs * 0.6 - 2} y={by - bs * 0.82} width={(bx.bits[1] - bx.bits[0] + 1) * bs * 0.6 + 4} height={bs * 1.05} rx="4" fill={WARN} opacity={0.45 * dflt(bx.o)} />}
+        {bx && dflt(bx.box, 0) > 0.001 && <rect x={bx0 + bx.bits[0] * bs * 0.6 - 4} y={by - bs * 0.82 - 2} width={(bx.bits[1] - bx.bits[0] + 1) * bs * 0.6 + 8} height={bs * 1.05 + 4} rx="5" fill="none" stroke={WARN} strokeWidth="2.6" opacity={clamp(bx.box)} />}
+        {(ring[i] ?? 0) > 0.001 && hexC && <circle cx={hexC[0]} cy={hexC[1]} r={hexC[2]} fill="none" stroke={WARN} strokeWidth="2.8" opacity={clamp(ring[i])} />}
         <g opacity={swapO}>{hexEl}{bitsEl}{decEl}</g>
       </g>,
     )
@@ -522,7 +527,8 @@ function HexDigits({ A, P }) {
   hi[2] = A.p('two6', 0.3)
   hi[3] = A.p('three6', 0.3)
   const fold = P ? A.p('eight3', 0.8, 0, lin) : 0
-  const bracket = { cols: [2, 3], bits: [0, 2], text: 'both start 001', o: A.p('both6', 0.4) }
+  const bracket = { cols: [2, 3], bits: [0, 2], text: A.on('bits6') ? 'global = first 3 bits 001' : 'both start 001', o: A.p('both6', 0.4), box: A.p('bits6', 0.4) }
+  const ring = HEX16.map((_, i) => (i === 2 || i === 3 ? A.p('only6', 0.3, i === 3 ? 0.4 : 0) : 0))
   // b2 nibble
   const nibO = A.p('four2', 0.4) * (P ? 1 - A.p('convert3', 0.4) : 1 - A.p('reads5', 0.4))
   const nibP = A.p('sixteen2', 1.2, 0, lin)
@@ -572,6 +578,7 @@ function HexDigits({ A, P }) {
         <g opacity={counterO}>
           <rect x={(P ? 116 : 292) - 25} y={128} width={50} height={44} rx="8" fill="var(--surface)" stroke={PRI} strokeWidth="2.4" />
           <text x={P ? 116 : 292} y={158} fontSize="24" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle">{counterTxt}</text>
+          <Txt x={P ? 116 : 292} y={196} s={19} w={600} fill={SEC} o={A.p('sixteens0', 0.3, 1.5)}>… e, f, 10</Txt>
         </g>
       )}
       <Tag x={P ? 270 : 480} y={P ? 206 : 200} text="not new" s={19} o={notNewO} />
@@ -589,7 +596,7 @@ function HexDigits({ A, P }) {
           })}
         </g>
       )}
-      <HexTable P={P} layout={P ? 'grid' : 'row'} frameP={frameP} typeP={{ hex: hexT, bits: bitsT, dec: decT }} hi={hi} fold={fold} bracket={bracket} />
+      <HexTable P={P} layout={P ? 'grid' : 'row'} frameP={frameP} typeP={{ hex: hexT, bits: bitsT, dec: decT }} hi={hi} fold={fold} bracket={bracket} ring={ring} />
       {/* b3 binary, crossed out */}
       {binO > 0.001 && <g opacity={binO}><Mono x={binX} y={binY} text={bin} s={binS} fill={SEC} />{strikeLine(binX, binY, bin, binS, binStrike)}</g>}
       {notAllO > 0.001 && <g opacity={notAllO}><Tag x={P ? 270 : 480} y={binY - 7} text="not all at once" s={19} /><XBadge x={(P ? 270 : 480) + tagW('not all at once', 19) / 2 + 6} y={binY - 20} s={0.55} tone="neutral" /></g>}
@@ -691,7 +698,7 @@ function HexShorten({ A, P }) {
   const stays = A.p('single5', 0.4)
   // ---- address 3: the exam item (five zero groups, as the address on screen has; see the report)
   const A3 = ['2001', '0db8', '0000', '0000', '0000', '0000', '0000', '0010']
-  const typ3 = [A.p('two6', 0.4), A.p('two6', 0.4, 0.9), A.p('six6', 0.5), A.p('six6', 0.5, 0.1), A.p('six6', 0.5, 0.2), A.p('six6', 0.5, 0.3), A.p('six6', 0.5, 0.4), A.p('last', 0.4)]
+  const typ3 = [A.p('two6', 0.4), A.p('two6', 0.4, 0.9), A.p('five6', 0.5), A.p('five6', 0.5, 0.1), A.p('five6', 0.5, 0.2), A.p('five6', 0.5, 0.3), A.p('five6', 0.5, 0.4), A.p('last', 0.4)]
   const s3 = { 1: lin3('drop6', 0, 0.5), 2: lin3('drop6', 0, 0.5), 3: lin3('drop6', 0, 0.5), 4: lin3('drop6', 0, 0.5), 5: lin3('drop6', 0, 0.5), 6: lin3('drop6', 0, 0.5), 7: lin3('drop6', 0, 0.5) }
   const run3 = { from: 2, to: 6, p: A.p('collapse6', 0.7, 0, easeInOut) }
   const one3 = A.p('drop6', 0.4, 0.5)
@@ -748,7 +755,12 @@ function HexShorten({ A, P }) {
     const W = tagW(txt, s), x0 = rx - W / 2 + 14 + textW('Rule 2 · one ', s) * 0.86
     item('rule2', 'double2', <g><Glow x0={x0 - 4} y0={ruleY - 14} w={textW('run', s) * 0.9 + 8} h={28} k={pulse(A.since('run2'), 1.2)} /><Tag x={rx} y={ruleY} text={txt} s={s} /></g>)
   }
-  item('double2', 'two3', <g><rect x={rx - 44} y={ruleY - 22} width={88} height={44} rx="12" fill={tint(WARN, 18)} stroke={WARN} strokeWidth="2.4" /><text x={rx} y={ruleY + 11} fontSize="30" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle">::</text></g>)
+  // the "::" glyph is the same object that slides up into the run's gap on «collapse» (and hands over to the row's badge)
+  const glyK = A.p('double2', 0.3) * (1 - A.p('collapse2', 0.25, 0.6))
+  const glyMove = A.p('collapse2', 0.7, 0, easeInOut)
+  const bx = L1x.badge ? L1x.badge.x + L1x.badge.w / 2 : rx
+  const glyX = mix(rx, bx, glyMove), glyY = mix(ruleY, ty, glyMove)
+  const glyph = glyK > 0.001 && <g opacity={glyK}><rect x={glyX - 44} y={glyY - 22} width={88} height={44} rx="12" fill={tint(WARN, 18)} stroke={WARN} strokeWidth="2.4" /><text x={glyX} y={glyY + 11} fontSize="30" fontWeight="800" fontFamily={MONO} fill={PRI} textAnchor="middle">::</text></g>
   {
     const g = '2001:db8::1::5'
     const gx = P ? rx : rx - 120
@@ -802,8 +814,9 @@ function HexShorten({ A, P }) {
   const r3P = tp(A, 'res6', res3, 0, 6)
   return (
     <g data-obj="shorten">
-      <Dock P={P} />
+      <Dock P={P} o={1 - 0.75 * A.p('together6', 0.5)} />
       {tiles}
+      {glyph}
       <Tag x={(L1x.badge?.x ?? 480) + (L1x.badge?.w ?? 64) / 2} y={(P ? 150 : 160) - 24} text="once" s={19} warn o={onceO} />
       {badgeGlow > 0.001 && !ex2 && L1x.badge && <rect x={L1x.badge.x - 2} y={(P ? 150 : 160) - 2} width={L1x.badge.w + 4} height={(P ? 54 : 56) + 4} rx="12" fill={WARN} opacity={0.35 * clamp(badgeGlow)} />}
       {lane}
@@ -867,7 +880,7 @@ function HexExpand({ A, P }) {
   const ghO = A.p('wrong3', 0.3)
   // b4–b5 check list
   const rows = [
-    { a: '2001:db8::1::5', k: 'two4', v: '✕', vk: 'invalid4', v2: '✕ two ::', v2k: 'hides4' },
+    { a: '2001:db8::1::5', k: 'counting4', kd: 0.3, v: '✕', vk: 'invalid4', v2: '✕ two ::', v2k: 'hides4' },
     { a: '2001:db8:12345::1', k: 'five4', v: '✕ 5 digits', vk: 'four4' },
     { a: 'fe80::g1', k: 'g5', v: '✕ not hex', vk: 'f5' },
     { a: '1:2:3:4:5:6:7:8:9', k: 'nine5', v: '✕ 9 groups', vk: 'eight5' },
@@ -882,7 +895,7 @@ function HexExpand({ A, P }) {
   const subO = A.p('expands6', 0.3)
   const tryK = A.p('try6', 0.3), tryP = pulse(A.since('try6'), 1.0)
   const rulesO = A.p('rules6', 0.3, 0, backOut)
-  const card = P ? { x: 24, y: 590, w: 492, h: 50 } : { x: 620, y: 450, w: 300, h: 62 }
+  const card = P ? { x: 24, y: 578, w: 492, h: 68 } : { x: 620, y: 420, w: 300, h: 92 }
   return (
     <g data-obj="expand">
       <Dock P={P} />
@@ -943,7 +956,7 @@ function HexExpand({ A, P }) {
         )))}
       {/* b4–b5 the check list */}
       {rows.map((r, i) => {
-        const o = A.p(r.k, 0.3)
+        const o = A.p(r.k, 0.3, r.kd || 0)
         if (o <= 0.001) return null
         const y = rowY(i)
         const vo = A.p(r.vk, 0.3, r.vd || 0)
@@ -965,18 +978,19 @@ function HexExpand({ A, P }) {
       {cardO > 0.001 && (
         <g opacity={cardO}>
           <rect x={card.x} y={card.y} width={card.w} height={card.h} rx="12" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" />
-          <Txt x={card.x + 16} y={card.y + (P ? 31 : 26)} s={P ? 19 : 20} w={800} anchor="start">Page 9 · IPv6 tool</Txt>
+          <Txt x={card.x + 16} y={card.y + (P ? 28 : 28)} s={P ? 19 : 20} w={800} anchor="start">Page 9 · IPv6 tool</Txt>
           {P
-            ? <Txt x={card.x + 196} y={card.y + 31} s={19} w={600} anchor="start" fill={SEC} o={subO}>shorten · expand</Txt>
-            : <Txt x={card.x + 16} y={card.y + 51} s={19} w={600} anchor="start" fill={SEC} o={subO}>shorten · expand</Txt>}
+            ? <Txt x={card.x + 196} y={card.y + 28} s={19} w={600} anchor="start" fill={SEC} o={subO}>shorten · expand</Txt>
+            : <Txt x={card.x + 16} y={card.y + 54} s={19} w={600} anchor="start" fill={SEC} o={subO}>shorten · expand</Txt>}
           <g opacity={tryK}>
-            <Tag x={P ? card.x + card.w - 14 : 920} y={P ? card.y + card.h / 2 : 424} anchor="end" text="Try it ▸" s={19} c={PRI} glow={tryP} />
+            <Glow x0={card.x + 10} y0={card.y + (P ? 38 : 64)} w={tw('try it after class', 19) + 12} h={26} k={tryP} />
+            <Txt x={card.x + 16} y={card.y + (P ? 56 : 82)} s={19} w={700} anchor="start">try it after class</Txt>
           </g>
         </g>
       )}
       {rulesO > 0.001 && (P
         ? <g opacity={rulesO}><Tag x={93} y={230} anchor="start" text="1 · leading zeros" s={19} /><Tag x={312} y={230} anchor="start" text="2 · one ::" s={19} /></g>
-        : <g opacity={rulesO}><Tag x={620} y={384} anchor="start" text="1 · leading zeros" s={19} /><Tag x={620} y={424} anchor="start" text="2 · one ::" s={19} /></g>)}
+        : <g opacity={rulesO}><Tag x={card.x} y={card.y - 80} anchor="start" text="1 · leading zeros" s={19} /><Tag x={card.x} y={card.y - 44} anchor="start" text="2 · one ::" s={19} /></g>)}
     </g>
   )
 }
@@ -986,6 +1000,21 @@ function HexExpand({ A, P }) {
 // ====================================================================================================================
 const RECORDS_FULL = ['2001', '0db8', '0010', '0001', '0000', '0000', '0000', '0010']
 const HEXCYC = n => n.toString(16).padStart(4, '0')
+// a rule line split at its key term: the left part end-anchored and the term start-anchored at one shared x, so the term's
+// highlight is sized from the term alone (a whole-line width estimate drifted by the real font's narrower glyphs)
+function RuleSplit({ x, y, left, term, p = 1, g = 0, s = 20 }) {
+  const lw = textW(left, s) * 0.92, tw2 = textW(term, s) * 0.92
+  const sx = x - (lw + 6 + tw2) / 2 + lw
+  const n = left.length + 1 + term.length, k = Math.round(n * clamp(p))
+  const lShown = left.slice(0, Math.min(left.length, k)), tShown = term.slice(0, Math.max(0, k - left.length - 1))
+  return (
+    <g>
+      {g > 0.001 && <rect x={sx + 2} y={y - s * 0.95} width={tw2 + 8} height={s * 1.3} rx="6" fill={WARN} opacity={0.35 * clamp(g)} />}
+      <Txt x={sx} y={y} s={s} w={800} anchor="end">{lShown}</Txt>
+      {tShown && <Txt x={sx + 6} y={y} s={s} w={800} anchor="start">{tShown}</Txt>}
+    </g>
+  )
+}
 function IPv6Prefix({ A, P }) {
   const t = A.t, R = A.reduced
   const ty = P ? 177 : 198
@@ -998,7 +1027,8 @@ function IPv6Prefix({ A, P }) {
   // tiles
   const bright = mix(0.35, 1, A.p('prefixes0', 0.5))
   const pillO = A.p('slash0', 0.3)
-  const pillTxt = A.on('fortyeight2') && !A.on('records5') ? '/48' : '/64'
+  const pillTxt = A.on('records5') ? '/64' : A.on('plan5') ? '/48' : A.on('site4') ? '/56' : A.on('fortyeight2') ? '/48' : '/64'
+  const pill56 = A.p('site4', 0.3) * (1 - A.p('plan5', 0.3))
   const decO = A.p('decimal0', 0.3) * (1 - A.p('gave2', 0.3))
   const bitsO = A.p('bits', 0.3) * (1 - A.p('gave2', 0.3))
   const hexO = A.p('hex0', 0.25) * (1 - A.p('half1', 0.3))
@@ -1010,7 +1040,7 @@ function IPv6Prefix({ A, P }) {
   const devHi = A.p('device1', 0.3) * (1 - A.p('gave2', 0.3))
   // b2: the /48; tiles 4–8 to dashed (b5 «records» brings them back)
   const gaveK = A.p('gave2', 0.4) * (1 - A.p('records5', 0.3))
-  const tri = pulse(A.since('d2'), 1.0) + pulse(A.since('three2'), 1.0) + pulse(A.since('d5'), 1.0)
+  const tri = pulse(A.since('d2'), 1.0) + pulse(A.since('three2'), 1.0) + pulse(A.since('three4b'), 1.2) + pulse(A.since('d5'), 1.0)
   const br48 = A.p('fortyeight2', 0.3)
   const docO = A.p('documentation2', 0.3) * (1 - A.p('networks3', 0.3))
   const fourthO = A.p('fourth2', 0.3) * (1 - A.p('site4', 0.3))
@@ -1025,12 +1055,15 @@ function IPv6Prefix({ A, P }) {
   const ruleO = 1 - A.p('plan5', 0.3)
   const minusG = A.p('minus3', 0.3) * (1 - A.p('fiftysix4', 0.3))
   // b4 /56, /60, ab··
-  const r56 = A.p('fiftysix4', 0.3), r56b = A.p('eighth4', 0.3), r56c = A.p('networks4', 0.3), r60 = A.p('sixty4', 0.3)
+  const r56 = A.p('fiftysix4', 0.3), r56b = A.p('eighth4', 0.3), r56c = A.p('networks4', 0.3), r60 = A.p('sixty4', 0.3), r60b = A.p('fourth4', 0.3)
   const rowsO = 1 - A.p('plan5', 0.3)
-  const siteOn = A.on('site4') && !A.on('records5')
+  const siteOn = A.on('starts4') && !A.on('plan5')
   const abGlow = A.p('starts4', 0.3) * (1 - A.p('plan5', 0.3))
-  const abSplit = A.p('halfway4', 0.3) * (1 - A.p('plan5', 0.3))
-  const b8 = A.p('bits8', 0.3) * (1 - A.p('plan5', 0.3))
+  const b8 = A.p('those4', 0.3) * (1 - A.p('plan5', 0.3))
+  const plus8 = A.p('bits8', 0.3) * (1 - A.p('those4', 0.3))
+  // b5 the /56 boundary marker: it slides along the tiles from «end» to the /48 point, then to the middle of tile 4 on «halfway»
+  const mk1 = A.p('end4', 1.4, 0, easeInOut), mk2 = A.p('halfway4', 0.6, 0, easeInOut)
+  const mkO = A.p('end4', 0.3) * (1 - A.p('plan5', 0.3))
   const ffO = A.p('f4', 0.25) * (1 - A.p('plan5', 0.3))
   // b5 the plan
   const planRows = [
@@ -1054,16 +1087,19 @@ function IPv6Prefix({ A, P }) {
   if (gaveK > 0.5) groups = groups.map((g, i) => (i >= 3 ? null : g))
   if (A.on('fourth2') && !A.on('records5')) groups[3] = null
   if (cycling) groups[3] = HEXCYC(Math.min(65535, Math.floor((cyc / 1.2) * 65535)))
-  else if (A.on('networks3') && !A.on('site4')) groups[3] = 'ffff'
+  else if (A.on('networks3') && !A.on('starts4')) groups[3] = 'ffff'
   if (siteOn) groups[3] = ffO > 0.5 ? (Math.floor(t * 8) % 2 && !R ? 'abff' : 'ab00') : 'ab··'
-  const dashed = groups.map((g, i) => (i >= 3 && gaveK > 0.5 && !(i === 3 && (cycling || siteOn || A.on('networks3')))))
+  // Dana's plan retypes the fourth group on its own words
+  if (A.on('plan5') && !A.on('records5')) groups[3] = A.on('north5') ? '0011' : A.on('two5') ? '0002' : A.on('lan5') ? '0001' : null
+  const plan4Hi = pulse(A.since('lan5'), 0.9) + pulse(A.since('two5'), 0.9) + pulse(A.since('north5'), 0.9)
+  const dashed = groups.map((g, i) => (i >= 3 && gaveK > 0.5 && !(i === 3 && g != null)))
   const tileO = RECORDS_FULL.map((_, i) => (i >= 4 ? mix(1, 0.55, gaveK) : 1))
   const brackets = [
     { from: 0, to: 3, text: 'network prefix · 64', side: P ? 'left' : 'above', o: netBr },
     { from: 4, to: 7, text: 'interface ID · 64', side: P ? 'left' : 'above', o: idBr },
     { from: 0, to: 2, text: '/48 from the provider', side: P ? 'left' : 'above', o: br48 },
     { from: 3, to: 3, text: 'the clinic\'s', side: 'above', o: fourthO },
-    { from: 3, to: 3, text: 'a /56', side: 'above', o: A.p('site4', 0.3) * (1 - A.p('plan5', 0.3)) },
+    { from: 3, to: 3, text: 'a /56', side: 'above', o: pill56 },
     { from: 3, to: 3, text: 'network 1', side: 'above', o: net1 },
     { from: 3, to: 3, text: '16 bits', side: 'below', o: bits16 },
   ]
@@ -1071,13 +1107,13 @@ function IPv6Prefix({ A, P }) {
   if (P) brackets.push({ from: 4, to: 7, text: '', side: 'left', o: 0.002 })
   const hexProps = {
     P, y: ty, layout: P ? 'two' : 'auto', groups, dashed, tileO,
-    prefix: { text: pillTxt, sub: P ? undefined : 'decimal', o: pillO },
+    prefix: { text: pillTxt, sub: !P && decO > 0.5 ? 'decimal' : undefined, o: pillO },
     split: { at: 4, o: splitO }, sweep,
     fill: RECORDS_FULL.map((_, i) => (i < 4 ? netFill : 0)),
-    hi: RECORDS_FULL.map((_, i) => (i < 3 ? tri * 0.8 : i === 3 ? (fourthO > 0.5 && !cycling ? 0.6 : 0) + net1 * 0.8 * (1 - A.p('hosts', 0.3)) : (devHi + idPulse) * 0.7 + (i === 7 ? recHi : 0))),
+    hi: RECORDS_FULL.map((_, i) => (i < 3 ? tri * 0.8 : i === 3 ? (fourthO > 0.5 && !cycling ? 0.6 : 0) + net1 * 0.8 * (1 - A.p('hosts', 0.3)) + plan4Hi : (devHi + idPulse) * 0.7 + (i === 7 ? recHi : 0))),
     amber: RECORDS_FULL.map((_, i) => (i === 3 ? fourthO : 0)),
     brackets,
-    digitMarks: siteOn ? [{ tile: 3, from: 0, to: 1, kind: 'glow', o: abGlow }, { tile: 3, from: 2, kind: 'split', o: abSplit }] : [],
+    digitMarks: siteOn ? [{ tile: 3, from: 0, to: 1, kind: 'glow', o: abGlow }] : [],
     o: bright,
   }
   const L = hexLayout(P, hexProps)
@@ -1091,6 +1127,22 @@ function IPv6Prefix({ A, P }) {
       <Tag x={P ? 506 : 480} y={46} anchor={P ? 'end' : 'middle'} text="one difference" s={19} warn o={diffK} />
       {P && ghostTop > 0.001 && <g opacity={ghostTop}><Tag x={460} y={46} anchor="end" text="/120" mono s={20} dash /><XBadge x={476} y={46} s={0.55 + 0.15 * ghostX} tone="neutral" /></g>}
       <HexTiles {...hexProps} />
+      {/* b5 the /56 boundary marker, "+8 bits", and the pill turning /56 (amber: this changes) */}
+      {mkO > 0.001 && (() => {
+        const r0 = L.rects[0], r2 = L.rects[2], r3 = L.rects[3]
+        const xA = r0.x - 7, xB = (r2.x + r2.w + r3.x) / 2, xC = r3.x + r3.w / 2
+        const xm = mix(mix(xA, xB, mk1), xC, mk2)
+        const amb = mk2 > 0.5
+        return <line x1={xm} y1={r3.y - 14} x2={xm} y2={r3.y + r3.h + 14} stroke={amb ? WARN : PRI} strokeWidth={amb ? 3.4 : 2.4} strokeLinecap="round" opacity={mkO} />
+      })()}
+      {plus8 > 0.001 && r4 && <Lt x={r4.x + r4.w / 4} y={r4.y + r4.h + 22} s={19} w={800} o={plus8}>+8 bits</Lt>}
+      {pill56 > 0.001 && (() => {
+        const last = L.rects[7]
+        const pw = Math.max(64, tw(pillTxt, 22, 0.6) + 22)
+        const px = P ? 499 - pw : L.rowEnds[0] + 8
+        const py = P ? last.y + last.h + 16 : last.y + (last.h - 40) / 2
+        return <rect x={px - 4} y={py - 4} width={pw + 8} height={48} rx="24" fill="none" stroke={WARN} strokeWidth="3" opacity={pill56} />
+      })()}
       {/* the prefix pill's subs */}
       {P
         ? <g><Txt x={459} y={368} s={19} w={600} fill={SEC} o={decO}>decimal</Txt><Txt x={459} y={392} s={19} w={800} o={bitsO}>= 64 bits</Txt></g>
@@ -1112,14 +1164,10 @@ function IPv6Prefix({ A, P }) {
           {P
             ? <g>
               <Txt x={270} y={430} s={20} w={800}>{typ('/64s in a prefix =', clamp(ruleP * 2.2))}</Txt>
-              {minusG > 0.001 && <rect x={270 - textW('2 to the (64 − prefix)', 20) / 2 + textW('2 to the (64 ', 20) - 4} y={442} width={textW('− prefix', 20) + 8} height={22} rx="6" fill={WARN} opacity={0.35 * minusG} />}
-              <Txt x={270} y={458} s={20} w={800}>{typ('2 to the (64 − prefix)', clamp((ruleP - 0.45) / 0.55))}</Txt>
+              <RuleSplit x={270} y={458} left="2 to the" term="(64 − prefix)" p={clamp((ruleP - 0.45) / 0.55)} g={minusG} />
             </g>
             : (() => {
-              const full = '/64s in a prefix = 2 to the (64 − prefix)'
-              const W = textW(full, 20), x0 = 480 - W / 2
-              const mx = x0 + textW('/64s in a prefix = 2 to the (64 ', 20)
-              return <g>{minusG > 0.001 && <rect x={mx - 4} y={386} width={textW('− prefix', 20) + 8} height={22} rx="6" fill={WARN} opacity={0.35 * minusG} />}<Txt x={x0} y={402} s={20} w={800} anchor="start">{typ(full, ruleP)}</Txt></g>
+              return <RuleSplit x={480} y={402} left="/64s in a prefix = 2 to the" term="(64 − prefix)" p={ruleP} g={minusG} />
             })()}
         </g>
       )}
@@ -1127,8 +1175,8 @@ function IPv6Prefix({ A, P }) {
       {r56 > 0.001 && (
         <g opacity={rowsO}>
           {P
-            ? <g><Txt x={270} y={500} s={22} w={900} o={r56}>{`/56 →${r56b > 0.5 ? ' 2⁸' : ''}${r56c > 0.5 ? ' = 256' : ''}`}</Txt><Txt x={270} y={528} s={22} w={900} o={r60}>/60 → 2⁴ = 16</Txt></g>
-            : <g><Txt x={300} y={446} s={22} w={900} anchor="start" o={r56}>{`/56 →${r56b > 0.5 ? ' 2⁸' : ''}${r56c > 0.5 ? ' = 256' : ''}`}</Txt><Txt x={560} y={446} s={22} w={900} anchor="start" o={r60}>/60 → 2⁴ = 16</Txt></g>}
+            ? <g><Txt x={270} y={500} s={22} w={900} o={r56}>{`/56 →${r56b > 0.5 ? ' 2⁸' : ''}${r56c > 0.5 ? ' = 256' : ''}`}</Txt><Txt x={270} y={528} s={22} w={900} o={r60}>{`/60 →${r60b > 0.5 ? ' 2⁴ = 16' : ''}`}</Txt></g>
+            : <g><Txt x={300} y={446} s={22} w={900} anchor="start" o={r56}>{`/56 →${r56b > 0.5 ? ' 2⁸' : ''}${r56c > 0.5 ? ' = 256' : ''}`}</Txt><Txt x={560} y={446} s={22} w={900} anchor="start" o={r60}>{`/60 →${r60b > 0.5 ? ' 2⁴ = 16' : ''}`}</Txt></g>}
         </g>
       )}
       {b8 > 0.001 && r4 && (() => {
@@ -1197,117 +1245,140 @@ function IPv6Types({ A, P }) {
   const trapDim = 1 - 0.6 * A.p('trap6', 0.4)
   const rulerO = mix(0.35, 1, A.p('types0', 0.5)) * trapDim
   const headGlow = pulse(A.since('first0'), 1.2)
+  // the anycast beat (b6) takes the space above the global segment: the heading (phones), the global label and the
+  // ff02 chips step aside
+  const anyOut = A.p('anycast5', 0.3)
+  const headO = trapDim * (P ? 1 - anyOut : 1)
+  // «memorize»: the five exam rows pulse once in turn, 0.35 s apart
+  const mem = k => pulse(A.since('memorize5') - 0.35 * k, 0.8)
   // b0 global
   const gP = A.p('global0', 0.6, 0, easeInOut)
-  const gLab = A.p('global0', 0.3, 0.3) * (P ? 1 - A.p('anycast5', 0.3) : 1)
+  const gLab = A.p('global0', 0.3, 0.3) * (1 - anyOut)
   const g3 = tp(A, 'three0', ' · 2000::/3', 0, 18)
+  const fixK = A.p('fixed0', 0.4) * (1 - A.p('internet0', 0.4))
   const globeO = A.p('internet0', 0.3)
   const exO = A.p('example0', 0.3) * (1 - A.p('ll', 0.3))
   const realG = A.p('real0', 0.3)
   // b1 inset + link-local
   const inset = A.p('ll', 0.5)
   const llP = A.p('ten1', 0.5, 0, easeInOut)
-  const llLab = A.p('ten1', 0.3, 0.3) * (P ? 1 - A.p('unique3', 0.3) : 1)
+  const llLab = A.p('ten1', 0.3, 0.3)
   const glyphO = A.p('itself1', 0.3) * (1 - A.p('mixup', 0.3))
   const lightO = A.p('turned1', 0.3)
   const linkO = A.p('link1', 0.3)
   const hopO = A.p('hop1', 0.3) * (1 - A.p('mixup', 0.3))
   const labO = A.p('twentythree1', 0.3) * (1 - A.p('mixup', 0.3))
-  // b2 chips
+  // b2 chips + the ipconfig line
   const chipsO = A.p('mixup', 0.3) * (1 - A.p('unique3', 0.3))
   const ipO = A.p('ip2', 0.3)
   const apO = A.p('apipa2', 0.3), failO = A.p('failed2', 0.3), normO = A.p('normal2', 0.3), alwO = A.p('always2', 0.3)
-  // b3 unique local + multicast
+  const cfgP = tp(A, 'ipconfig2', 'Link-local IPv6 Address . . : fe80::…', 0, 24)
+  const cfgO = A.p('ipconfig2', 0.3) * (1 - A.p('unique3', 0.3))
+  // b3 unique local
   const ulP = A.p('unique3', 0.6, 0, easeInOut)
+  const ulLab = A.p('unique3', 0.3, 0.4)
   const ul7 = A.p('seven3', 0.3)
   const fdO = A.p('fd', 0.3)
-  const rfcO = A.p('rfc19183', 0.3) * (P ? 1 - A.p('worth4', 0.3) : 1)
+  const halfK = A.p('half3', 0.5)
+  const rfcO = A.p('rfc19183', 0.3)
   const privO = A.p('private3', 0.3) * (1 - A.p('worth4', 0.3)), orgO = A.p('org3', 0.3)
+  const prnO = A.p('printers3', 0.3)
+  // b4 multicast + the two groups
   const mcP = A.p('multicast3', 0.5, 0, easeInOut)
+  const mcLab = A.p('multicast3', 0.3, 0.4)
   const grpO = A.p('group', 0.3)
-  // b4
   const worth = pulse(A.since('worth4'), 1.2)
-  const ff1 = A.p('one4', 0.3) * (1 - A.p('routers', 0.3)), nodes = A.p('nodes4', 0.3)
-  const ff2 = A.p('routers', 0.3)
-  const loO = A.p('loopback4', 0.3), v4 = A.p('v4lo', 0.3) * (P ? 1 : 1 - A.p('anycast5', 0.3))
+  const ff1 = A.p('one4', 0.3) * (1 - anyOut), nodes = A.p('nodes4', 0.3)
+  const ff2 = A.p('routers', 0.3) * (1 - anyOut)
+  const rtrO = A.p('announces4', 0.3) * (1 - anyOut), hstO = A.p('asks4', 0.3) * (1 - anyOut)
+  // b5 loopback / unspecified callout
+  const loO = A.p('loopback4', 0.3), v4 = A.p('v4lo', 0.3)
   const unO = A.p('plain4', 0.3), unL = A.p('unspecified4', 0.3), yetO = A.p('yet4', 0.3)
-  // b5 anycast
-  const anyO = A.p('anycast5', 0.3)
+  // b6 anycast
   const hop = A.p('unicast5', 0.7, 0, easeInOut)
   const srvO = A.p('several5', 0.3)
   const nearK = A.p('nearest5', 0.6, 0, easeInOut)
-  // b6 the trap rows
+  // b7 the trap rows
   const t1 = A.p('start6', 0.3), t2 = A.p('middle6', 0.3), t3 = A.p('begins6', 0.3)
   const gx0 = rx(0x2000), gx1 = rx(0x4000)
   const lab = (text, x, y, o, anchor = 'middle', s = 19, w = 800, fill = PRI) => (o > 0.001 ? <Lt x={x} y={y} s={s} w={w} anchor={anchor} o={o} fill={fill}>{text}</Lt> : null)
-  // phone: the inset's label lane (y 500) shows one label at a time
-  const phoneLane = P && (() => {
-    const items = []
-    if (llLab > 0.001) items.push([`link-local fe80::/10`, (ix(0xfe80) + ix(0xfec0)) / 2, llLab])
-    const ulO = A.p('unique3', 0.3, 0.3) * (1 - A.p('multicast3', 0.3))
-    if (ulO > 0.001) items.push([`unique local fc00::/7${fdO > 0.5 ? ' · fd… in practice' : ''}`, (ix(0xfc00) + ix(0xfe00)) / 2, ulO])
-    const mcO = A.p('multicast3', 0.3, 0.3) * (1 - A.p('one4', 0.3))
-    if (mcO > 0.001) items.push(['multicast ff00::/8', (ix(0xff00) + ix(0x10000)) / 2, mcO])
-    return items.map(([txt, sx, o], i) => {
-      const W = textW(txt, 19), x = clamp(sx, 24 + W / 2, 516 - W / 2)
-      return <g key={i} opacity={o}><line x1={sx} y1={I.y + 2} x2={sx} y2={484} stroke={SEC} strokeWidth="1.6" /><Lt x={x} y={502} s={19} w={800}>{txt}</Lt></g>
-    })
+  // the fixed first three bits: "0 0 1" then five faded cells
+  const fixStrip = fixK > 0.001 && (() => {
+    const x0 = P ? 40 : 150, y0 = P ? 192 : 190, cw = 22, gp = 2
+    return (
+      <g opacity={fixK}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <g key={i} opacity={i < 3 ? 1 : 0.4}>
+            <rect x={x0 + i * (cw + gp)} y={y0} width={cw} height={24} rx="4" fill={i < 3 ? NET : 'var(--surface)'} stroke={i < 3 ? PRI : SEC} strokeWidth="1.8" />
+            <Txt x={x0 + i * (cw + gp) + cw / 2} y={y0 + 18} s={19} w={800} mono>{i < 2 ? '0' : i === 2 ? '1' : '·'}</Txt>
+          </g>
+        ))}
+        <path d={`M ${x0 + 11} ${y0 + 26} L ${gx0 + 14} ${M.y - M.thick - 2}`} fill="none" stroke={SEC} strokeWidth="1.8" />
+      </g>
+    )
   })()
+  // phones: short in-bar labels under the inset (y 492) and a three-line legend (y 520 / 546 / 572), each kept once shown
+  const phoneInset = P && (
+    <g>
+      {lab(halfK > 0.5 ? 'fc · set aside' : 'fc', clamp((ix(0xfc00) + ix(0xfd00)) / 2, 24 + textW(halfK > 0.5 ? 'fc · set aside' : 'fc', 19) / 2, 500), 492, ulLab, 'middle', 19, 700, halfK > 0.5 ? SEC : PRI)}
+      {lab('fd', (ix(0xfd00) + ix(0xfe00)) / 2, 492, fdO, 'middle', 19, 800)}
+      {lab('fe80', (ix(0xfe80) + ix(0xfec0)) / 2, 492, llLab, 'middle', 19, 800)}
+      {lab('ff', (ix(0xff00) + ix(0x10000)) / 2, 492, mcLab, 'middle', 19, 800)}
+      {lab('fe80::/10 link-local', 40, 522, llLab, 'start')}
+      {lab(`fc00::/7 unique local${fdO > 0.5 ? ' (fd…)' : ''}`, 40, 548, A.p('unique3', 0.3, 0.3), 'start')}
+      {lab('ff00::/8 multicast', 40, 574, mcLab, 'start')}
+      {privO > 0.001 && <Lt x={40} y={606} s={19} w={700} anchor="start" o={privO}>{`private${orgO > 0.5 ? ' · inside an organization' : ''}`}</Lt>}
+      {rfcO > 0.001 && <g opacity={rfcO * (1 - A.p('worth4', 0.3))}>
+        <Lt x={40} y={632} s={19} w={700} anchor="start" fill={SEC}>{`≈ RFC1918${prnO > 0.5 ? ' · printers: fd… stays inside' : ''}`}</Lt>
+      </g>}
+    </g>
+  )
   return (
     <g data-obj="types">
       {/* heading */}
-      <g opacity={trapDim}>
+      <g opacity={headO}>
         {headGlow > 0.001 && <rect x={(P ? 270 : 480) - 150} y={(P ? 250 : 170) - 22} width={300} height={30} rx="8" fill={WARN} opacity={0.3 * headGlow} />}
         <Txt x={P ? 270 : 480} y={P ? 250 : 170} s={20} w={800}>first group of the address</Txt>
       </g>
+      {fixStrip}
       {/* the main ruler */}
       <g opacity={rulerO}>
         <PlanBar P={P} range={[0, 0x10000]} at={{ x0: M.x0, x1: M.x1, y: M.y }} thick={M.thick} block={M.block} labels={P ? [0x4000, 0x8000, 0xc000] : 'all'} tickFmt={hex4} />
         {P && <g><Txt x={M.x0} y={M.y + 30} s={19} w={700} mono anchor="start">0000</Txt><Txt x={M.x1} y={M.y + 30} s={19} w={700} mono anchor="end">ffff</Txt></g>}
-        <SegFill x0={gx0} x1={gx1} y={M.y} h={M.thick} p={gP} hi={pulse(A.since('unicast5') - 0.5, 1.0)} />
+        <SegFill x0={gx0} x1={gx1} y={M.y} h={M.thick} p={gP} hi={pulse(A.since('unicast5') - 0.5, 1.0) + mem(0)} />
         {globeO > 0.001 && <g opacity={globeO} transform={`translate(${(gx0 + gx1) / 2} ${M.y - M.thick / 2}) scale(0.6)`}><Glyph kind="globe" c={PRI} /></g>}
-        {/* the label above the strip: "global · 2000::/3" */}
         {gLab > 0.001 && <g opacity={gLab}>
           <line x1={(gx0 + gx1) / 2} y1={M.y - M.thick - 2} x2={(gx0 + gx1) / 2} y2={M.y - M.thick - 14} stroke={SEC} strokeWidth="1.6" />
           <Lt x={P ? 115 : 232} y={P ? 280 : 240} s={19} w={800} anchor="start">{`global${typ(' · 2000::/3', g3)}`}</Lt>
         </g>}
-        {/* the example tick */}
         {exO > 0.001 && <g opacity={exO}>
           <line x1={rx(0x2001)} y1={M.y - M.thick - 6} x2={rx(0x2001)} y2={M.y + 12} stroke={WARN} strokeWidth="2.6" />
           {realG > 0.001 && <rect x={(P ? 100 : 165) + textW(P ? '2001:db8:: ' : '2001:db8:10:: ', 19) * 0.95 - 3} y={(P ? 386 : 362) - 17} width={textW('(example)', 19) * 0.95 + 8} height={23} rx="5" fill={WARN} opacity={0.35 * realG} />}
           <Txt x={P ? 100 : 165} y={P ? 386 : 362} s={19} w={700} mono anchor="start">{P ? '2001:db8:: (example)' : '2001:db8:10:: (example)'}</Txt>
         </g>}
-        {/* the anycast dot hops onto the global segment; the servers */}
+        {/* b5 loopback / unspecified: a dot at 0 and one callout under the ruler's left end */}
+        {loO > 0.001 && (
+          <g opacity={loO}>
+            <circle cx={M.x0 + 4} cy={M.y - M.thick / 2} r="5" fill={WARN} />
+            {!P && <path d={`M ${M.x0} ${M.y - M.thick / 2} L ${M.x0 - 30} ${M.y - M.thick / 2} L ${M.x0 - 30} ${M.y + 66} L ${M.x0 + 6} ${M.y + 66}`} fill="none" stroke={WARN} strokeWidth="1.8" />}
+            <Glow x0={(P ? 24 : M.x0 + 10) - 4} y0={(P ? 386 : 352) - 18} w={textW('::1 · loopback = like 127.0.0.1', 19) + 8} h={24} k={mem(4)} />
+            <Lt x={P ? 24 : M.x0 + 10} y={P ? 386 : 352} s={19} w={800} anchor="start">{`::1 · loopback${v4 > 0.5 ? ' = like 127.0.0.1' : ''}`}</Lt>
+          </g>
+        )}
+        {unO > 0.001 && <Lt x={P ? 24 : M.x0 + 10} y={P ? 410 : 374} s={19} w={800} anchor="start" o={unO}>{`::${unL > 0.5 ? ' · unspecified' : ''}${yetO > 0.5 ? ' · no address yet' : ''}`}</Lt>}
+        {/* b6 anycast: the pill and three servers above the global segment, the dot hops onto it */}
+        {anyOut > 0.001 && <Tag x={P ? 170 : 300} y={P ? 266 : 210} anchor="start" text="anycast · no prefix" s={19} o={anyOut} />}
         {hop > 0.001 && (() => {
-          const from = P ? [170 + textW('anycast · no prefix', 19) / 2, 288] : [300 + textW('anycast · no prefix', 19) / 2, 368]
+          const from = P ? [170 + tagW('anycast · no prefix', 19) / 2, 266] : [300 + tagW('anycast · no prefix', 19) / 2, 210]
           const to = [(gx0 + gx1) / 2 + 22, M.y - M.thick / 2]
-          return <circle cx={mix(from[0], to[0], hop)} cy={mix(from[1], to[1], hop) - Math.sin(Math.PI * hop) * 30} r="7" fill={WARN} stroke="var(--background)" strokeWidth="2" />
+          return <circle cx={mix(from[0], to[0], hop)} cy={mix(from[1], to[1], hop) - Math.sin(Math.PI * hop) * 24} r="7" fill={WARN} stroke="var(--background)" strokeWidth="2" />
         })()}
-        {srvO > 0.001 && (P ? [104, 126, 148] : [180, 217, 254]).map((x, i) => {
-          const y = P ? 262 : 372
-          return <g key={i} opacity={srvO}><Dev type="server" x={x} y={y} s={0.28} hi={nearK > 0.5 && i === 0 ? 1 : 0} /></g>
-        })}
+        {srvO > 0.001 && (P ? [70, 104, 138] : [180, 217, 254]).map((x, i) => (
+          <g key={i} opacity={srvO}><Dev type="server" x={x} y={P ? 266 : 210} s={0.28} hi={nearK > 0.5 && i === 0 ? 1 : 0} /></g>
+        ))}
         {nearK > 0.001 && (P
-          ? <Arrow x1={60} y1={262} x2={92} y2={262} p={nearK} c={WARN} w={2.4} />
-          : <Arrow x1={180} y1={410} x2={180} y2={390} p={nearK} c={WARN} w={2.4} />)}
-        {/* loopback / unspecified markers at 0 */}
-        {loO > 0.001 && (P
-          ? <g opacity={loO}><circle cx={M.x0 + 3} cy={M.y - M.thick / 2} r="5" fill={WARN} /><Lt x={24} y={386} s={19} w={800} anchor="start">{`::1 · loopback${v4 > 0.5 ? ' = like 127.0.0.1' : ''}`}</Lt></g>
-          : <g opacity={loO}>
-            <line x1={M.x0 + 1} y1={M.y - M.thick} x2={M.x0 + 1} y2={230} stroke={WARN} strokeWidth="2.6" />
-            <circle cx={M.x0 + 1} cy={230} r="4" fill={WARN} />
-            <Lt x={M.x0 + 8} y={226} s={19} w={800} anchor="start">::1 · loopback</Lt>
-            {v4 > 0.001 && <g opacity={v4}><Lt x={M.x0} y={364} s={19} w={700} anchor="start" fill={SEC}>= like 127.0.0.1</Lt></g>}
-          </g>)}
-        {unO > 0.001 && (P
-          ? <Lt x={24} y={410} s={19} w={800} anchor="start" o={unO}>{`::${unL > 0.5 ? ' · unspecified' : ''}${yetO > 0.5 ? ' · no address yet' : ''}`}</Lt>
-          : <g opacity={unO}>
-            <line x1={M.x0 + 1} y1={230} x2={M.x0 + 1} y2={206} stroke={WARN} strokeWidth="2.6" />
-            <circle cx={M.x0 + 1} cy={206} r="4" fill={WARN} />
-            <Lt x={M.x0 + 8} y={202} s={19} w={800} anchor="start">{`::${unL > 0.5 ? ' · unspecified' : ''}${yetO > 0.5 ? ' · no address yet' : ''}`}</Lt>
-          </g>)}
-        {/* anycast tag */}
-        {anyO > 0.001 && <Tag x={P ? 170 : 300} y={P ? 282 : 362} anchor="start" text="anycast · no prefix" s={19} o={anyO} />}
+          ? <Arrow x1={70} y1={236} x2={70} y2={252} p={nearK} c={WARN} w={2.4} />
+          : <Arrow x1={180} y1={176} x2={180} y2={194} p={nearK} c={WARN} w={2.4} />)}
       </g>
       {/* the zoom inset */}
       {inset > 0.001 && (
@@ -1316,30 +1387,56 @@ function IPv6Types({ A, P }) {
           <rect x={rx(0xfc00)} y={M.y - M.thick} width={M.x1 - rx(0xfc00)} height={M.thick} fill={WARN} opacity="0.5" />
           <PlanBar P={P} range={[0xfc00, 0x10000]} at={{ x0: I.x0, x1: I.x1, y: I.y }} thick={I.thick} />
           <Lt x={I.x1} y={I.y - I.thick - 8} s={19} w={600} anchor="end" fill={SEC}>fc00–ffff, zoomed</Lt>
-          <SegFill x0={ix(0xfe80)} x1={ix(0xfec0)} y={I.y} h={I.thick} p={llP} />
-          <SegFill x0={ix(0xfc00)} x1={ix(0xfe00)} y={I.y} h={I.thick} p={ulP} />
-          <SegFill x0={ix(0xff00)} x1={ix(0x10000)} y={I.y} h={I.thick} p={mcP} hi={worth} />
+          <SegFill x0={ix(0xfe80)} x1={ix(0xfec0)} y={I.y} h={I.thick} p={llP} hi={mem(1)} />
+          <SegFill x0={ix(0xfc00)} x1={ix(0xfe00)} y={I.y} h={I.thick} p={ulP} hi={mem(2)} />
+          {/* «half»: the fc half is set aside (dimmed, neutral) */}
+          {halfK > 0.001 && <rect x={ix(0xfc00) + 1} y={I.y - I.thick + 1} width={ix(0xfd00) - ix(0xfc00) - 2} height={I.thick - 2} rx="4" fill="var(--background)" opacity={0.6 * halfK} />}
+          <SegFill x0={ix(0xff00)} x1={ix(0x10000)} y={I.y} h={I.thick} p={mcP} hi={worth + mem(3)} />
           {!P && <g>
             {llLab > 0.001 && <g opacity={llLab}><line x1={(ix(0xfe80) + ix(0xfec0)) / 2} y1={I.y + 2} x2={(ix(0xfe80) + ix(0xfec0)) / 2} y2={I.y + 16} stroke={SEC} strokeWidth="1.6" /><Lt x={(ix(0xfe80) + ix(0xfec0)) / 2} y={I.y + 34} s={19} w={800}>link-local fe80::/10</Lt></g>}
-            {lab('unique local', (ix(0xfc00) + ix(0xfd00)) / 2, I.y - I.thick / 2 + (ul7 > 0.001 ? -3 : 7), A.p('unique3', 0.3, 0.4))}
-            {lab('fc00::/7', (ix(0xfc00) + ix(0xfd00)) / 2, I.y - I.thick / 2 + 18, ul7, 'middle', 19, 700)}
+            {lab(`unique local${ul7 > 0.5 ? ' · fc00::/7' : ''}`, (ix(0xfc00) + ix(0xfd00)) / 2, I.y + 34, ulLab)}
+            {lab('set aside', (ix(0xfc00) + ix(0xfd00)) / 2, I.y - I.thick / 2 + 7, halfK, 'middle', 19, 700, SEC)}
             {lab('fd… in practice', (ix(0xfd00) + ix(0xfe00)) / 2, I.y - I.thick / 2 + 7, fdO)}
-            {lab('≈ RFC1918', (ix(0xfc00) + ix(0xfe00)) / 2, I.y + 34, rfcO, 'middle', 19, 700, SEC)}
+            {lab('≈ RFC1918', (ix(0xfd00) + ix(0xfe00)) / 2, I.y + 34, rfcO, 'middle', 19, 700, SEC)}
+            {prnO > 0.001 && <g opacity={prnO}>
+              <g transform={`translate(${(ix(0xfd00) + ix(0xfe00)) / 2 - 104} ${I.y + 54}) scale(0.6)`}><Glyph kind="printer" c={SEC} /></g>
+              <Lt x={(ix(0xfd00) + ix(0xfe00)) / 2 - 86} y={I.y + 60} s={19} w={700} anchor="start">fd… · stays inside</Lt>
+            </g>}
             {privO > 0.001 && <Lt x={I.x0} y={I.y - I.thick - 8} s={19} w={800} anchor="start" o={privO}>{`private${orgO > 0.5 ? ' · inside an organization' : ''}`}</Lt>}
-            {lab('multicast', (ix(0xff00) + ix(0x10000)) / 2 - 18, I.y - I.thick / 2 + (mcP > 0.99 ? -3 : 7), A.p('multicast3', 0.3, 0.4))}
+            {lab('multicast', (ix(0xff00) + ix(0x10000)) / 2 - 18, I.y - I.thick / 2 + (mcP > 0.99 ? -3 : 7), mcLab)}
             {lab('ff00::/8', (ix(0xff00) + ix(0x10000)) / 2 - 18, I.y - I.thick / 2 + 18, A.p('multicast3', 0.3, 0.6), 'middle', 19, 700)}
           </g>}
           {grpO > 0.001 && (() => {
             const gx = P ? (ix(0xff00) + ix(0x10000)) / 2 : ix(0x10000) - 24, gy = I.y - I.thick / 2
             return <g opacity={grpO} stroke={PRI} strokeWidth="2" fill="none" strokeLinecap="round"><circle cx={gx - 9} cy={gy} r="3.5" fill={PRI} /><path d={`M ${gx - 5} ${gy} L ${gx + 8} ${gy - 9} M ${gx - 5} ${gy} L ${gx + 9} ${gy} M ${gx - 5} ${gy} L ${gx + 8} ${gy + 9}`} /></g>
           })()}
-          {phoneLane}
-          {P && privO > 0.001 && <g opacity={privO}><Lt x={40} y={534} s={19} w={800} anchor="start">{`private${orgO > 0.5 ? ' · inside an organization' : ''}`}</Lt><Lt x={40} y={558} s={19} w={700} anchor="start" fill={SEC} o={rfcO}>≈ RFC1918</Lt></g>}
-          {/* b4 multicast group chips */}
-          <Tag x={P ? 500 : 900} y={P ? 540 : 500} anchor="end" text={`ff02::1${nodes > 0.5 ? ' · all nodes' : ''}`} fixedW={tagW('ff02::1 · all nodes', 19, true)} mono s={19} o={ff1} />
-          <Tag x={P ? 500 : 900} y={P ? 540 : 500} anchor="end" text="ff02::2 · all routers" mono s={19} o={ff2} />
+          {phoneInset}
         </g>
       )}
+      {/* b2 the ipconfig line (a one-line terminal card) */}
+      {cfgO > 0.001 && (P
+        ? <g opacity={cfgO}>
+          <rect x={30} y={584} width={480} height={58} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+          <Mono x={44} y={606} text="Link-local IPv6 Address . . :" s={19} p={clamp(cfgP * 1.3)} />
+          {cfgP > 0.75 && <Mono x={44} y={630} text="fe80::…" s={19} p={clamp((cfgP - 0.75) / 0.25)} />}
+        </g>
+        : <g opacity={cfgO}>
+          <rect x={60} y={482} width={mw('Link-local IPv6 Address . . : fe80::…', 19) + 28} height={32} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+          <Mono x={74} y={504} text="Link-local IPv6 Address . . : fe80::…" s={19} p={cfgP} />
+        </g>)}
+      {/* b4 the two multicast groups: stacked, each with its sender */}
+      {(ff1 > 0.001 || ff2 > 0.001) && (() => {
+        const xe = P ? 500 : 900, y1 = P ? 110 : 96, y2 = P ? 152 : 138
+        const w1 = tagW('ff02::1 · all nodes', 19, true), w2 = tagW('ff02::2 · all routers', 19, true)
+        return (
+          <g>
+            <Tag x={xe} y={y1} anchor="end" text={`ff02::1${nodes > 0.5 ? ' · all nodes' : ''}`} fixedW={w1} mono s={19} o={ff1} />
+            <g opacity={rtrO}><Dev type="router" x={xe - w1 - 26} y={y1} s={0.45} /></g>
+            <Tag x={xe} y={y2} anchor="end" text="ff02::2 · all routers" mono s={19} o={ff2} />
+            <g opacity={hstO}><Dev type="pc" x={xe - w2 - 26} y={y2} s={0.36} /></g>
+          </g>
+        )
+      })()}
       {/* b1 glyphs */}
       {glyphO > 0.001 && (() => {
         const g = P ? [60, 110] : [110, 176], tg = P ? [90, 106] : [140, 172]
@@ -1368,7 +1465,7 @@ function IPv6Types({ A, P }) {
           <Tag x={660} y={100} text="fe80:: · link-local" s={20} o={normO} />
           <Txt x={660} y={138} s={19} w={800} o={normO}>{`normal ✓${alwO > 0.5 ? ' · always there' : ''}`}</Txt>
         </g>)}
-      {/* b6 the trap rows */}
+      {/* b7 the trap rows */}
       {t1 > 0.001 && (() => {
         const s = P ? 20 : 22, x = P ? 24 : 60
         const y1 = P ? 96 : 100, y2 = P ? 152 : 140
@@ -1469,7 +1566,10 @@ function IPv6Ndp({ A, P }) {
   return (
     <g data-obj="ndp">
       {/* the map */}
-      <LanMap P={P} t={t} reduced={R} layout="mini" o={mapO} nodes={nodes} />
+      <LanMap P={P} t={t} reduced={R} layout="mini" o={mapO} nodes={nodes} pings={[
+        { path: ['ExamRoom', 'SW1', 'Records'], p: A.p('solicitation2', 1.2, 0, easeInOut), label: 'NS', ok: null, o: A.p('solicitation2', 0.2) * (1 - A.p('solicitation2', 0.4, 1.6)) },
+        ...['FrontDesk', 'R1', 'Records'].map(id => ({ path: id === 'R1' ? ['ExamRoom', 'SW1', 'R1'] : ['ExamRoom', 'SW1', id], p: A.p('arp3', 1.0, 0, easeInOut), label: 'ARP', ok: null, o: A.p('arp3', 0.2) * (1 - A.p('arp3', 0.4, 1.5)) })),
+      ]} />
       {/* rings on the map */}
       {shoutP > 0.001 && shoutStrike < 0.999 && <RingP x={ex[0]} y={ex[1]} r0={20} r1={bigR} p={Math.min(0.98, shoutP)} o={1 - A.p('arp1', 0.3)} />}
       {shoutStrike > 0.001 && (
@@ -1484,6 +1584,7 @@ function IPv6Ndp({ A, P }) {
         return <g opacity={grpO}><circle cx={x} cy={y} r={14} fill="none" stroke={WARN} strokeWidth="3" />{grpP > 0.95 && <circle cx={rec[0]} cy={rec[1]} r={30} fill={WARN} opacity={0.25} />}</g>
       })()}
       {arpO > 0.001 && <RingP x={ex[0]} y={ex[1]} r0={20} r1={bigR} p={Math.min(0.98, arpRing)} o={arpO * 0.6} />}
+      {A.on('arp3') && <Txt x={P ? 40 : 44} y={P ? 292 : 316} s={19} w={800} anchor="start" fill={WARN} o={A.p('arp3', 0.3) * (1 - A.p('more4', 0.3))}>ARP: everyone reads</Txt>}
       {qO > 0.001 && ['R1', 'FrontDesk', 'Records'].map(id => <Txt key={id} x={nd(id)[0] + (id === 'R1' ? -34 : 22)} y={nd(id)[1] - (id === 'R1' && P ? -8 : 22)} s={22} w={900} fill={WARN} o={qO}>?</Txt>)}
       {raRing > 0.001 && raRing < 0.999 && (() => {
         // the router advertisement spreads from R1 down over the LAN (its centre slides to SW1 so the ring stays in frame)
@@ -1532,8 +1633,21 @@ function IPv6Ndp({ A, P }) {
           {subP > 0.001 && <g>
             <MonoLine x={sx0} y={subY} text={subTxt} s={19} p={subP} anchor="start" glow={[[10, 13, ffG], [13, 18, dgG]]} />
           </g>}
-          {dgG > 0.001 && <path d={`M ${sx0 + 15.5 * 19 * 0.6} ${subY + 6} Q ${P ? 380 : 420} ${P ? 330 : 300} ${rec[0] + 34} ${LG.addrY - 6}`} fill="none" stroke={WARN} strokeWidth="1.8" strokeDasharray="5 4" opacity={dgG} />}
-          {ghostO > 0.001 && <g opacity={ghostO}><Tag x={700} y={236} text="ff02::1 · all nodes" mono s={19} dash /><Txt x={700 - tagW('ff02::1 · all nodes', 19, true) / 2 - 16} y={243} s={22} w={900} fill={WARN}>≠</Txt></g>}
+          {dgG > 0.001 && <path d={P ? `M ${sx0 + 15.5 * 19 * 0.6} ${subY + 6} Q 380 330 ${rec[0] + 34} ${LG.addrY - 6}` : `M ${sx0 + 18 * 19 * 0.6 - textW('Records last 6 hex digits', 19) - 8} ${subY + 46} Q 420 ${subY + 46} ${rec[0] + 34} ${LG.addrY - 6}`} fill="none" stroke={WARN} strokeWidth="1.8" strokeDasharray="5 4" opacity={dgG} />}
+          {ghostO > 0.001 && <g opacity={ghostO}><Tag x={700} y={286} text="ff02::1 · all nodes" mono s={19} dash /><Txt x={700 - tagW('ff02::1 · all nodes', 19, true) / 2 - 16} y={293} s={22} w={900} fill={WARN}>≠</Txt></g>}
+          {/* «digits»: where FF ends and Records' digits begin */}
+          {dgG > 0.001 && (() => {
+            const cw = 19 * 0.6, a0 = sx0 + 3 * cw, a1 = sx0 + 13 * cw, b0 = sx0 + 13 * cw + 3, b1 = sx0 + 18 * cw
+            const by = subY + 7
+            return (
+              <g opacity={dgG}>
+                <path d={`M ${a0 + 1} ${by} L ${a0 + 1} ${by + 6} L ${a1 - 2} ${by + 6} L ${a1 - 2} ${by}`} fill="none" stroke={PRI} strokeWidth="2" />
+                <path d={`M ${b0} ${by} L ${b0} ${by + 6} L ${b1} ${by + 6} L ${b1} ${by}`} fill="none" stroke={WARN} strokeWidth="2.4" />
+                <Lt x={(a0 + a1) / 2} y={subY + 30} s={19} w={800}>fixed</Lt>
+                <Lt x={b1} y={subY + 52} s={19} w={800} anchor="end">{'Records\' last 6 hex digits'}</Lt>
+              </g>
+            )
+          })()}
           {naSub > 0.001 && <Txt x={subX} y={lad.top + lad.pitch + (P ? 26 : 28)} s={19} w={700} fill={SEC}>{typ('unicast · here\'s my MAC', naSub)}</Txt>}
         </MsgLadder>
       )}

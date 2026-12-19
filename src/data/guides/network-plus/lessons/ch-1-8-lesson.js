@@ -1214,17 +1214,17 @@ const LESSON_1_8 = {
         // b4
         {
           say: 'Before we stop, the look-alikes that cost points. First, the network ones. SDN centralizes decisions; NFV runs functions as software. And SD-WAN is SDN\'s idea applied to the WAN.',
-          cues: { lookalikes4: 'lookalikes', sdn4: 'centralizes', nfv4: 'nfv', software4: 'software', sdwan4: 'sdwan', wan4: 'wan' },
+          cues: { lookalikes4: 'lookalikes', net4: 'network', sdn4: 'centralizes', nfv4: 'nfv', software4: 'software', sdwan4: 'sdwan', wan4: 'wan' },
         },
         // b5
         {
           say: 'Security next. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. And SSE is SASE without the SD-WAN.',
-          cues: { authn5: 'authentication', authorization5: 'authorization', ztna5: 'ztna', network5: 'network', sase5: 'sase', sse5: 'sdwan' },
+          cues: { sec5: 'security', authn5: 'authentication', authorization5: 'authorization', ztna5: 'ztna', network5: 'network', sase5: 'sase', sse5: 'sdwan' },
         },
         // b6
         {
           say: 'And automation. Drift is a difference from the intended configuration; compliance is a test against a standard. A static inventory is kept by hand; a dynamic one is built at run time. If you can say these, you\'re ready for part two.',
-          cues: { drift6: 'drift', comp6: 'compliance', standard6: 'standard', static6: 'static', hand6: 'hand', time6: 'time', ready6: 'ready' },
+          cues: { auto6: 'automation', drift6: 'drift', comp6: 'compliance', standard6: 'standard', static6: 'static', dyn6: 'dynamic', hand6: 'hand', time6: 'time', ready6: 'ready' },
         },
       ],
     },

@@ -22,7 +22,7 @@ import { Glyph, Appl, Pkt } from '@/components/guide/lessonAnims/np-1-2'
 import { Person, Tube, LockBadge, MapPin } from '@/components/guide/lessonAnims/np-1-3'
 import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Lt, Dev, SiteBox, StoryGlyph } from '@/components/guide/lessonAnims/np-1-6'
-import { LookAlikes, LanMap, lanGeo } from '@/components/guide/lessonAnims/np-1-7'
+import { LanMap, lanGeo } from '@/components/guide/lessonAnims/np-1-7'
 import { AlertCard, CtrlBox, RuleChip } from '@/components/guide/lessonAnims/np-1-8a'
 import { ClinicWan, clinicGeo, Laptop, FeatureTracker, WrapBar, OkDot, textW, NET } from '@/components/guide/lessonAnims/np-1-8'
 
@@ -232,18 +232,23 @@ function GitGraph({ A, P }) {
   })
   if (b === 0) els.push(<g key="burstf">{[0, 1, 2].map(i => <Burst key={i} x={dotX(i)} y={lineY} s={A.since('files0') - 0.6 - i * 0.2} r={14} reduced={A.reduced} />)}</g>)
   // ---- b1 the commit card
-  if (b === 1) {
-    const [x0, y0, x1, y1] = G.card
-    const co = A.p('commit1', 0.4)
+  if (b === 1 || b === 2) {
+    // header on «commit», author + time on «who» / «when», the message typed by «why» + 1.5 s, and on «diff» (the last
+    // word) the banner lines become the diff (the Lab 25 banner text)
+    const [x0, y0p, x1, y1p] = G.card
+    const y0 = P ? y0p : 84, y1 = P ? y1p : 270
+    const cardP = b === 1 ? A.p('commit1', 0.4) : fo(A, 'compare2', 0.4)
     const dx = dotX(3)
-    const cardP = A.p('commit1', 0.4)
-    els.push(<line key="lead" x1={dx} y1={lineY - 12} x2={P ? dx : x0 + 20} y2={P ? y0 : y1} stroke={SEC} strokeWidth="2" strokeDasharray="4 4" opacity={co} />)
+    const dk = b === 1 ? A.p('diff1', 0.3) : 1
+    const lines = ['banner motd #Brightwater', '  Veterinary network.', '  Authorized staff only.#']
+    const pitch = P ? 22 : 24, ly0 = y0 + (P ? 100 : 108)
+    els.push(<line key="lead" x1={dx} y1={lineY - 12} x2={P ? dx : x0 + 20} y2={P ? y0 : y1} stroke={SEC} strokeWidth="2" strokeDasharray="4 4" opacity={cardP} />)
     els.push(
       <Card key="card" x0={x0} y0={y0} x1={x1} y1={y1} o={cardP} title="commit" obj="commit card">
-        <MonoRow x={x0 + 22} y={y0 + 60} text="  hostname HQ" o={A.p('diff1', 0.3)} />
-        <MonoRow x={x0 + 22} y={y0 + 88} text="+ banner motd #Authorized use only#" add p={tp(A, 'diff1', 'xxxxxxxxxxxxxxxxxxxxxxxx', 0.15)} o={A.p('diff1', 0.2, 0.15)} />
-        <Txt x={x0 + 18} y={y0 + 122} s={19} w={700} anchor="start" o={A.p('who1', 0.3)}>{`author: you${A.on('when1') ? ' · Tue 14:05' : ''}`}</Txt>
-        <Txt x={x0 + 18} y={y0 + 148} s={19} w={700} anchor="start" o={A.p('why1', 0.3)}>{typ('message: add login banner', A.p('why1', 0.5, 0, lin))}</Txt>
+        <Txt x={x0 + 18} y={y0 + (P ? 50 : 54)} s={19} w={700} anchor="start" o={b === 1 ? A.p('who1', 0.3) : 1}>{`author: you${A.on('when1') ? ' · Tue 14:05' : ''}`}</Txt>
+        <Txt x={x0 + 18} y={y0 + (P ? 74 : 80)} s={19} w={700} anchor="start" o={b === 1 ? A.p('why1', 0.3) : 1}>{typ('message: add login banner', b === 1 ? A.p('why1', 1.5, 0, lin) : 1)}</Txt>
+        {lines.map((t, i) => <MonoRow key={i} x={x0 + 22} y={ly0 + i * pitch} text={`${dk > 0.5 && i === 0 ? '+' : ' '} ${t}`} add={dk > 0.5} w={P ? 440 : 400} o={b === 1 ? A.p('commit1', 0.3, 0.3) : 1} glow={b === 1 ? pk(A, 'diff1', 1.2) : 0} />)}
+        <Tag x={x1 - 14} y={y0 + 22} text="+1 line" anchor="end" mono tone="neutral" o={dk} />
       </Card>,
     )
   }
@@ -331,7 +336,7 @@ function GitGraph({ A, P }) {
   const gitO = A.p('git0', 0.35)
   const cauP = b === 0 ? A.p('careful0', 0.35) : 1
   const cauO = b === 0 ? cauP : b === 1 ? fo(A, 'version1', 0.4) : 0
-  const cauText = `version control =${A.on('feature0') ? ' also feature 1' : ''}`
+  const cauText = `version control =${A.on('feature0') ? ' feature 1 of 4' : ''}`
   const cauTyped = !A.on('version0') ? '' : A.on('feature0') ? typ(cauText, mix(17 / 32, 1, A.p('feature0', 0.6, 0, lin))) : typ('version control =', A.p('version0', 0.7, 0, lin))
   const cauHi = pk(A, 'feature0', 1.2, 0.5)
   const fill = [b >= 1 ? (b === 1 ? A.p('version1', 0.9, 0, lin) : 1) : 0, b >= 3 ? (b === 3 ? A.p('central3', 0.9, 0, lin) : 1) : 0, b >= 4 ? (b === 4 ? A.p('branching4', 0.9, 0, lin) : 1) : 0, 0]
@@ -346,8 +351,8 @@ function GitGraph({ A, P }) {
       </g>,
     )
   } else {
-    const srcLane = b === 0 ? A.p('source0', 0.3) * fo(A, 'careful0', 0.3) : 0
-    const cauLane = b === 0 ? A.p('careful0', 0.3) * fo(A, 'four0', 0.3) : 0
+    const srcLane = b === 0 ? A.p('source0', 0.3) * fo(A, 'four0', 0.3) : 0
+    const cauLane = b === 0 ? A.p('careful0', 0.3) : b === 1 ? fo(A, 'version1', 0.4) : 0
     const pill = pillO(A, ['version1', 'central3', 'branching4'])
     els.push(
       <g key="lane">
@@ -355,7 +360,7 @@ function GitGraph({ A, P }) {
           <Tag x={270 - (tagW('source control') + 10 + tagW('Git') * gitO) / 2} y={46} text="source control" tone="neutral" />
           <Tag x={270 - (tagW('source control') + 10 + tagW('Git') * gitO) / 2 + tagW('source control') + 10} y={46} text="Git" tone="neutral" o={gitO} />
         </g>
-        <g opacity={cauLane}><Tag x={270} y={46} text={cauTyped || ' '} anchor="middle" tone="warn" minW={60} hi={cauHi} /></g>
+        <g opacity={cauLane}><Tag x={270} y={88} text={cauTyped || ' '} anchor="middle" tone="warn" minW={60} hi={cauHi} /></g>
         <FeatureTracker P n={4} slots={GIT_SLOTS} fill={fill} o={trO} pPillO={pill} />
       </g>,
     )
@@ -424,7 +429,7 @@ function GitConflict({ A, P }) {
   const sbP = b === 3 ? A.p('earlier3', 0.9, 0, easeInOut) : b > 3 ? 1 : 0
   if (sbP > 0.001) {
     g.push(<path key="sb" d={dOf(partial(sb, sbP))} fill="none" stroke={SEC} strokeWidth="4" strokeLinecap="round" />)
-    g.push(<Lt key="sbl" x={P ? 40 : root} y={P ? C.sy + 28 : C.samLines[1] + 76} s={19} w={700} anchor="start" fill={PRI} o={b === 3 ? A.p('sam3', 0.4) : b < 5 ? 1 : fo(A, 'completes5', 0.4)}>Sam · another tech</Lt>)
+    g.push(<Lt key="sbl" x={P ? 110 : root} y={P ? C.sy + 28 : C.samLines[1] + 76} s={19} w={700} anchor="start" fill={PRI} o={b === 3 ? A.p('sam3', 0.4) : b < 5 ? 1 : fo(A, 'completes5', 0.4)}>Sam · another tech</Lt>)
     const smPts = qcurve([C.sEnd, C.sy], [C.sMerge - 4, C.sy], [C.sMerge, C.y], 12)
     const smP = b === 3 ? A.p('merged3', 0.8, 0, easeInOut) : 1
     g.push(<path key="sm" d={dOf(partial(smPts, smP))} fill="none" stroke={SEC} strokeWidth="4" strokeLinecap="round" />)
@@ -766,19 +771,19 @@ function WanHairpin({ A, P }) {
   const els = []
   const siteO = b === 0 ? mix(0.35, 1, A.p('links0', 0.6)) : 1
   const mplsP = b === 1 ? A.p('mpls1', 0.9, 0, easeInOut) : b >= 2 ? 1 : 0
-  const mplsO = b === 4 ? mix(1, 0.4, A.p('broadband4', 0.6)) : 1
+  const mplsO = b === 5 ? mix(1, 0.4, A.p('broadband5', 0.6)) : 1
   const hubPulse = id => (b === 2 ? pk(A, 'hub2', 0.8, id === 'HQ-North' ? 0 : 0.6) : 0)
   const northHi = b === 2 ? Math.max(hubPulse('HQ-North'), win(A, 'branch2', 'first2') * 0.9) : 0
-  const coinPulse = b === 3 ? pk(A, 'expensive3', 1.2) : 0
+  const coinPulse = b === 4 ? pk(A, 'expensive4', 1.2) : 0
   const inetP = b === 2 ? A.p('inet2', 0.7) : b > 2 ? 1 : 0
-  const bbP = b === 4 ? A.p('broadband4', 0.8) : 0
+  const bbP = b === 5 ? A.p('broadband5', 0.8) : 0
   const links = {}
   if (mplsP > 0.001) {
-    const lblO = b === 4 ? fo(A, 'broadband4', 0.4) : 1
+    const lblO = b === 5 ? fo(A, 'broadband5', 0.4) : 1
     links['HQ-North'] = { kind: 'mpls', labelT: P ? 0.75 : 0.65, p: mplsP, o: mplsO, hi: Math.max(northHi, coinPulse * 0.7), labelO: lblO }
     links['HQ-South'] = { kind: 'mpls', labelT: P ? 0.75 : 0.65, p: mplsP, o: mplsO, hi: hubPulse('HQ-South'), labelO: lblO }
   }
-  if (inetP > 0.001) links['HQ-net'] = { kind: 'bb', label: '', p: inetP, pulse: b === 4 ? pk(A, 'broadband4', 1.2) : 0 }
+  if (inetP > 0.001) links['HQ-net'] = { kind: 'bb', label: '', p: inetP, pulse: b === 5 ? pk(A, 'broadband5', 1.2) : 0 }
   if (bbP > 0.001) { links['North-net'] = { kind: 'bb', p: bbP }; links['South-net'] = { kind: 'bb', p: bbP } }
   // the hairpin packet (b2: North → HQ; b3: North → HQ → firewall → cloud)
   const hp = [G.sites.North, G.sites.HQ, G.hqCorner, G.fwLink, rimOf(cloud, G.cloudS, G.fwLink)]
@@ -787,20 +792,22 @@ function WanHairpin({ A, P }) {
   if (b === 2) paths.push({ pts: hp.slice(0, 2), p: A.p('first2', 1.2, 0, easeInOut), o: fo(A, 'firewall2', 0.3, 0.6) })
   if (b === 3) {
     const p = A.on('inet3') ? mix(f1, 1, A.p('inet3', 1.2, 0, easeInOut)) : f1 * A.p('hq3', 1.2, 0, easeInOut)
-    paths.push({ pts: hp, p, tone: A.on('hairpin3') ? 'warn' : 'neutral', trace: A.p('hairpin3', 0.5) })
+    paths.push({ pts: hp, p, tone: 'neutral', trace: 0 })
   }
-  if (b === 4) paths.push({ pts: hp, p: 0, tone: 'warn', trace: fo(A, 'broadband4', 0.5) })
-  const neverO = b === 3 ? A.p('never3', 0.6) : b === 4 ? fo(A, 'broadband4', 0.5) : 0
+  // b4: the whole path turns amber on «hairpin» (the packet parked at the cloud fades)
+  if (b === 4) paths.push({ pts: hp, p: 1, pktO: fo(A, 'hairpin4', 0.4), tone: 'warn', trace: A.p('hairpin4', 0.5) })
+  if (b === 5) paths.push({ pts: hp, p: 0, tone: 'warn', trace: fo(A, 'broadband5', 0.5) })
+  const neverO = b === 4 ? A.p('never4', 0.6) : b === 5 ? fo(A, 'broadband5', 0.5) : 0
   if (neverO > 0.001) paths.push({ via: ['North', 'cloud'], pts: [G.sites.North, rimOf(cloud, G.cloudS, G.sites.North)], p: 0, tone: 'neutral', dash: true, trace: neverO })
   const cloudO = b === 1 ? A.p('internet1', 0.5) : b > 1 ? 1 : 0
-  const towersO = b === 4 ? (P ? { HQ: 0, North: A.p('5g4', 0.4), South: A.p('5g4', 0.4) } : A.p('5g4', 0.4)) : 0
+  const towersO = b === 5 ? (P ? { HQ: 0, North: A.p('5g5', 0.4), South: A.p('5g5', 0.4) } : A.p('5g5', 0.4)) : 0
   // the carrier band under the MPLS links
-  const bandO = (b === 1 ? A.p('carrier1', 0.6) : b <= 3 ? 1 : fo(A, 'broadband4', 0.5)) * (mplsP >= 0.999 ? 1 : 0)
+  const bandO = (b === 1 ? A.p('carrier1', 0.6) : b <= 4 ? 1 : fo(A, 'broadband5', 0.5)) * (mplsP >= 0.999 ? 1 : 0)
   if (bandO > 0.001) {
     const l1 = G.link('HQ', 'North'), l2 = G.link('HQ', 'South')
     els.push(<g key="band" opacity={bandO * 0.9}>{[l1, l2].map((l, i) => <line key={i} x1={l.a[0]} y1={l.a[1]} x2={l.b[0]} y2={l.b[1]} stroke={tint(SEC, 30)} strokeWidth={P ? 26 : 34} strokeLinecap="round" />)}</g>)
   }
-  if (b === 4) els.push(<FiveG key="5g" G={G} P={P} cloud={cloud} o={A.p('5g4', 0.5)} only={P ? ['North', 'South'] : undefined} />)
+  if (b === 5) els.push(<FiveG key="5g" G={G} P={P} cloud={cloud} o={A.p('5g5', 0.5)} only={P ? ['North', 'South'] : undefined} />)
   els.push(
     <ClinicWan key="map" P={P} t={A.t} reduced={A.reduced} cloud={cloudO} cloudAt={cloud} cloudHi={b === 3 ? pk(A, 'cloud3', 1.2) : 0} towers={towersO}
       sites={{ HQ: { o: siteO }, North: { o: siteO, hi: b === 2 ? win(A, 'branch2', 'first2') : 0 }, South: { o: siteO } }} links={links} paths={paths} />,
@@ -809,10 +816,10 @@ function WanHairpin({ A, P }) {
   if (b === 1) {
     const sub = 'Multiprotocol Label Switching'
     const so = A.p('multiprotocol1', 0.3) * fo(A, 'carrier1', 0.4)
-    els.push(<Lt key="sub" x={P ? 270 : 322} y={P ? 590 : 344} s={19} w={600} anchor={P ? 'middle' : 'start'} o={so}>{typ(sub, A.p('multiprotocol1', 0.9, 0, lin))}</Lt>)
+    els.push(<Lt key="sub" x={P ? 270 : 334} y={P ? 590 : 344} s={19} w={600} anchor={P ? 'middle' : 'start'} o={so}>{typ(sub, A.p('multiprotocol1', 0.9, 0, lin))}</Lt>)
   }
-  const cLblO = (b === 0 ? 0 : b === 1 ? A.p('carrier1', 0.4, 0.3) : b <= 3 ? 1 : 0) * (b === 4 || (P && b === 3 && A.on('cloud3')) ? (P ? fo(A, 'broadband4', 0.4) : fo(A, 'broadband4', 0.4)) : 1)
-  els.push(<g key="clbl" opacity={b <= 3 || b === 4 ? cLblO : 0}><Tag x={P ? 270 : 480} y={P ? 400 : 330} text="carrier's private network" anchor="middle" tone="neutral" s={19} hi={b === 1 ? pk(A, 'private1', 1.2) : 0} /></g>)
+  const cLblO = (b === 0 ? 0 : b === 1 ? A.p('carrier1', 0.4, 0.3) : b <= 4 ? 1 : 0) * (b === 5 || (P && b === 3 && A.on('cloud3')) ? (P ? fo(A, 'broadband5', 0.4) : fo(A, 'broadband5', 0.4)) : 1)
+  els.push(<g key="clbl" opacity={(b <= 4 || b === 5 ? cLblO : 0) * (b === 4 ? 1 - 0.65 * A.p('never4', 0.4, -0.3) : b === 5 ? 0.35 : 1)}><Tag x={P ? 270 : 480} y={P ? 400 : 330} text="carrier's private network" anchor="middle" tone="neutral" s={19} hi={b === 1 ? pk(A, 'private1', 1.2) : 0} /></g>)
   const gO = b === 1 ? A.p('guaranteed1', 0.35) : b === 2 ? fo(A, 'hub2', 0.4) : 0
   els.push(<g key="gtd" opacity={gO}><Tag x={P ? 270 : 480} y={P ? 620 : 372} text="✓ guaranteed" anchor="middle" tone="ok" /></g>)
   // coins beside HQ
@@ -823,13 +830,13 @@ function WanHairpin({ A, P }) {
   }
   // the rack inside HQ (b2–b3)
   const [hx, hy] = G.sites.HQ
-  const rackO = b === 2 ? A.p('data2', 0.4) : b === 3 ? 1 : b === 4 ? fo(A, 'broadband4', 0.4) : 0
+  const rackO = b === 2 ? A.p('data2', 0.4) : b === 3 || b === 4 ? 1 : b === 5 ? fo(A, 'broadband5', 0.4) : 0
   if (rackO > 0.001) els.push(<g key="rack" opacity={rackO}>{b === 3 && glowR(hx - 14, hy - 12, 28, 34, pk(A, 'worked3', 1.2), 6)}<rect x={hx - 13} y={hy - 9} width="26" height="30" rx="4" fill="var(--surface)" /><g transform={`translate(${hx} ${hy + 6}) scale(0.7)`}><Glyph kind="rack" c={PRI} /></g></g>)
   // the firewall on HQ's internet link
   const fwO = b === 2 ? A.p('firewall2', 0.4) : b > 2 ? 1 : 0
   els.push(<g key="fw" opacity={fwO}><Dev type="firewall" x={G.fwLink[0]} y={G.fwLink[1]} s={0.7} hi={b === 2 ? pk(A, 'firewall2', 1.2) : 0} /></g>)
   // b3: the apps under the cloud
-  const appsO = b === 3 ? A.p('cloud3', 0.4) : b === 4 ? fo(A, 'broadband4', 0.4) : 0
+  const appsO = b === 3 ? A.p('cloud3', 0.4) : b === 4 ? 1 : b === 5 ? fo(A, 'broadband5', 0.4) : 0
   if (appsO > 0.001) {
     const apps = [['email3', 'email'], ['practicemanagement3', 'practice mgmt'], ['video3', 'video calls']]
     const bx = P ? 506 : 820, by0 = P ? 266 : 196
@@ -840,29 +847,30 @@ function WanHairpin({ A, P }) {
       </g>,
     )
   }
-  // b3: + delay, the expensive coin
-  if (b === 3) {
-    els.push(<g key="delay" opacity={A.p('delay3', 0.35)}><Tag x={P ? 270 : 660} y={P ? 610 : 214} text="+ delay" anchor="middle" tone="warn" /></g>)
+  // b4: the name (backhauling), + delay, the expensive coin
+  if (b === 4) {
+    els.push(<g key="bh" opacity={A.p('backhaul4', 0.35)}><Tag x={P ? 110 : 300} y={P ? 250 : 220} text="backhauling" anchor="middle" tone="warn" p={tp(A, 'backhaul4', 'backhauling')} hi={pk(A, 'name4', 1, 0.2)} /></g>)
+    els.push(<g key="delay" opacity={A.p('delay4', 0.35)}><Tag x={P ? 270 : 690} y={P ? 610 : 104} text="+ delay" anchor="middle" tone="warn" /></g>)
     const m = G.link('HQ', 'North').mid
-    els.push(<g key="ecoin" opacity={A.p('expensive3', 0.3)}><circle cx={m[0] + 30} cy={m[1] - 30} r="16" fill="var(--surface)" /><StoryGlyph kind="coin" x={m[0] + 30} y={m[1] - 30} s={0.85 + 0.25 * coinPulse} c={WARN} /></g>)
+    els.push(<g key="ecoin" opacity={A.p('expensive4', 0.3)}><circle cx={m[0] + 30} cy={m[1] - 30} r="16" fill="var(--surface)" /><StoryGlyph kind="coin" x={m[0] + 30} y={m[1] - 30} s={0.85 + 0.25 * coinPulse} c={WARN} /></g>)
   }
   // b4: cheap, ? on the new lines, a phone at North
-  if (b === 4) {
-    els.push(<g key="cheap" opacity={A.p('cheap4', 0.35)}><Tag x={P ? 270 : 480} y={P ? 610 : 384} text="cheap" anchor="middle" tone="neutral" /></g>)
+  if (b === 5) {
+    els.push(<g key="cheap" opacity={A.p('cheap5', 0.35)}><Tag x={P ? 270 : 480} y={P ? 610 : 384} text="cheap" anchor="middle" tone="neutral" /></g>)
     const cl = cloud
     ;['North', 'South'].forEach((id, i) => {
       const a = G.sites[id], z = rimOf(cl, G.cloudS, a)
       const m = [mix(a[0], z[0], 0.5), mix(a[1], z[1], 0.5)]
-      els.push(<g key={`q${id}`}><KIT.Qmark x={m[0] + (P ? (id === 'North' ? -22 : 22) : 0)} y={m[1] + (P ? 0 : 24)} s={0.7 * A.p('guarantees4', 0.35, i * 0.2, backOut)} o={A.p('guarantees4', 0.2, i * 0.2)} /></g>)
+      els.push(<g key={`q${id}`}><KIT.Qmark x={m[0] + (P ? (id === 'North' ? -22 : 22) : 0)} y={m[1] + (P ? 0 : 24)} s={0.7 * A.p('guarantees5', 0.35, i * 0.2, backOut)} o={A.p('guarantees5', 0.2, i * 0.2)} /></g>)
     })
     const [px, py] = P ? [46, 400] : [130, 404]
-    els.push(<g key="phone" opacity={A.p('calls4', 0.35)}><circle cx={px} cy={py} r="20" fill="var(--surface)" stroke={PRI} strokeWidth="2" /><g transform={`translate(${px} ${py}) scale(0.7)`}><Glyph kind="deskphone" c={PRI} /></g><KIT.Qmark x={px + 18} y={py - 26} s={0.5} /></g>)
+    els.push(<g key="phone" opacity={A.p('calls5', 0.35)}><circle cx={px} cy={py} r="20" fill="var(--surface)" stroke={PRI} strokeWidth="2" /><g transform={`translate(${px} ${py}) scale(0.7)`}><Glyph kind="deskphone" c={PRI} /></g><KIT.Qmark x={px + 18} y={py - 26} s={0.5} /></g>)
   }
   // the top lane: the half-time bar, then the done chips, then "the old way"
   const barP = mix(0.5, 0.57, A.p('halfway0', 0.6, 0, easeInOut))
-  const barO = b <= 3 ? 1 : fo(A, 'broadband4', 0.4)
+  const barO = b <= 4 ? 1 : fo(A, 'broadband5', 0.4)
   const doneO = b === 0 ? win(A, 'devices0', 'links0') : 0
-  const oldO = b === 1 ? A.p('old1', 0.35) : b < 4 && b > 1 ? 1 : b === 4 ? fo(A, 'broadband4', 0.4) : 0
+  const oldO = b === 1 ? A.p('old1', 0.35) : b < 5 && b > 1 ? 1 : b === 5 ? fo(A, 'broadband5', 0.4) : 0
   if (!P) {
     els.push(
       <g key="bar" opacity={barO}>
@@ -908,7 +916,7 @@ function SdWanOverlay({ A, P }) {
   const edgesO = id => (b === 0 ? A.p('edge0', 0.35, id === 'HQ' ? 0 : id === 'North' ? 0.2 : 0.4) : id === 'South' && edgeHide ? 0 : 1)
   const links = {
     'HQ-North': { kind: 'mpls', o: 0.4, label: '' }, 'HQ-South': { kind: 'mpls', o: 0.4, label: '' },
-    'HQ-net': { kind: 'bb', label: '', pulse: linePulse }, 'North-net': { kind: 'bb', pulse: linePulse, label: b >= 4 && b <= 6 ? '' : undefined }, 'South-net': { kind: 'bb', pulse: linePulse, label: b === 6 ? '' : undefined },
+    'HQ-net': { kind: 'bb', label: '', pulse: linePulse }, 'North-net': { kind: 'bb', pulse: linePulse, label: b >= 4 && b <= 6 ? '' : undefined }, 'South-net': { kind: 'bb', pulse: linePulse, label: b === 5 || b === 6 ? '' : undefined },
   }
   const tunnels = tunP > 0.001 ? [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t, p: tunP, hi: together })) : []
   // b4 flows from North's edge along its broadband line
@@ -935,7 +943,7 @@ function SdWanOverlay({ A, P }) {
   const orchO = b === 2 ? A.p('orchestrator2', 0.4) : b > 2 ? 1 : 0
   const rows = b < 4 ? [0, 1, 2].map(i => ({ dash: true, o: b === 2 ? A.p('policies2', 0.3, i * 0.2) : 1 }))
     : [['calls: low jitter', 'voice → best path'], ['X-ray: cheapest'], ['app: local exit']].map(([t, t2], i) => {
-      if (P) return { text: '3 policies', o: i === 0 ? 1 : 0, hi: b === 4 ? pk(A, 'pol4', 1.2) : 0 }
+      if (P) return { text: '3 policies', o: i === 0 ? 1 : 0, hi: b === 4 ? pk(A, 'pol4', 1.2) : b === 6 ? pk(A, 'once6', 1.4, 0.4) : 0 }
       const typed = b === 4 ? tp(A, 'pol4', t, i * 0.5) : 1
       if (i === 0 && b >= 6 && A.on('once6')) return { text: t2, p: b === 6 ? tp(A, 'once6', t2) : 1, hi: b === 6 ? pk(A, 'once6', 1.4, 0.4) : 0 }
       return { text: t, p: typed, o: b === 4 ? A.p('pol4', 0.2, i * 0.5) : 1 }
@@ -993,13 +1001,13 @@ function SdWanOverlay({ A, P }) {
       const mo = (b === 4 ? A.p('latency4', 0.35) : 1) * fo4
       const rowsM = [['latency', 'latency4', null], ['jitter', 'jitter4', 'delay varies'], ['loss', 'loss4', null]]
       els.push(
-        <Card key="meter" x0={40} y0={150} x1={240} y1={290} o={mo} obj="meter">
+        <Card key="meter" x0={40} y0={146} x1={250} y1={302} o={mo} obj="meter">
           {rowsM.map(([t, k, sub], i) => (
             <g key={t}>
-              {glowR(50, 160 + i * 42, 180, 30, b === 4 ? pk(A, k, 1.4) : 0, 6)}
-              <rect x={60} y={172 + i * 42} width={44} height="8" rx="4" fill={PRI} opacity="0.7" />
-              <Txt x={116} y={182 + i * 42} s={19} w={800} anchor="start">{t}</Txt>
-              {sub && <Txt x={116} y={204 + i * 42} s={19} w={600} anchor="start" fill={SEC} o={b === 4 ? A.p('varies4', 0.3) : 1}>{typ(sub, b === 4 ? A.p('varies4', 0.6, 0, lin) : 1)}</Txt>}
+              {glowR(50, 158 + i * 48, 190, 30, b === 4 ? pk(A, k, 1.4) : 0, 6)}
+              <rect x={60} y={170 + i * 48} width={44} height="8" rx="4" fill={PRI} opacity="0.7" />
+              <Txt x={116} y={180 + i * 48} s={19} w={800} anchor="start">{t}</Txt>
+              {sub && <Txt x={116} y={203 + i * 48} s={19} w={600} anchor="start" fill={SEC} o={b === 4 ? A.p('varies4', 0.3) : 1}>{typ(sub, b === 4 ? A.p('varies4', 0.6, 0, lin) : 1)}</Txt>}
             </g>
           ))}
         </Card>,
@@ -1018,7 +1026,7 @@ function SdWanOverlay({ A, P }) {
     const shipP = A.p('shipped5', 1, 0, easeInOut)
     const boxAt = [mix(P ? 480 : 880, se[0], shipP), se[1]]
     const becomes = A.p('downloads5', 0.5, 0.5)
-    els.push(<g key="box" opacity={A.p('shipped5', 0.3) * (1 - becomes)}><Parcel kind="box" x={boxAt[0]} y={boxAt[1]} s={0.75} /></g>)
+    els.push(<g key="box" opacity={A.p('shipped5', 0.3) * (1 - becomes)}><rect x={boxAt[0] - 26} y={boxAt[1] - 18} width="52" height="36" rx="5" fill="var(--surface)" stroke={SEC} strokeWidth="2.4" /><path d={`M ${boxAt[0] - 26} ${boxAt[1] - 6} L ${boxAt[0] + 26} ${boxAt[1] - 6}`} stroke={SEC} strokeWidth="2" /><Tag x={boxAt[0]} y={boxAt[1] - 40} text="NEW" anchor="middle" tone="neutral" /></g>)
     els.push(<g key="bolt" opacity={pk(A, 'plugs5', 1.2)}><StoryGlyph kind="power" x={se[0] + 34} y={se[1] - 28} s={0.9} /></g>)
     els.push(<g key="vc" opacity={A.p('contacts5', 0.35)}><Dev type="cloud" x={vc[0]} y={vc[1]} s={0.5} /><Lt x={P ? 506 : 920} y={P ? vc[1] - 26 : vc[1] + 40} s={19} w={700} anchor="end">vendor cloud</Lt></g>)
     els.push(<g key="a1" opacity={A.p('contacts5', 0.3)}><Arrow x1={se[0] + 30} y1={se[1] - 10} x2={vc[0] - 28} y2={vc[1] + 6} p={A.p('contacts5', 0.7)} /></g>)
@@ -1043,6 +1051,8 @@ function SdWanOverlay({ A, P }) {
     els.push(<g key="edgeok">{['HQ', 'North', 'South'].map(id => <OkDot key={id} x={G.edges[id][0] + 30} y={G.edges[id][1] - 22} r={9} o={A.p('pushed6', 0.3, 1.1) * fo(A, 'hundred6', 0.4, 1.5)} />)}</g>)
     els.push(<g key="min" opacity={A.p('minutes6', 0.35)}><Tag x={P ? 350 : 740} y={P ? 600 : 250} text="minutes" anchor="middle" tone="neutral" glyph={<StoryGlyph kind="stopwatch" c={PRI} />} /></g>)
   }
+  // b2 «shared»: the same list as SDN, two already met
+  els.push(<g key="shared" opacity={b === 2 ? A.p('shared2', 0.35) : 0}><Tag x={P ? 270 : 680} y={P ? 600 : 46} text="same list as SDN · 2 met" anchor={P ? 'middle' : 'end'} tone="neutral" /></g>)
   // the top lane
   const tagO = A.p('sdwan0', 0.35)
   const fill = [b < 3 ? 0 : b === 3 ? A.p('agnostic3', 0.9, 0, lin) : 1, b < 4 ? 0 : b === 4 ? A.p('aware4', 0.9, 0, lin) : 1, b < 5 ? 0 : b === 5 ? A.p('zerotouch5', 0.9, 0, lin) : 1, b < 6 ? 0 : b === 6 ? A.p('central6', 0.9, 0, lin) : 1]
@@ -1056,10 +1066,25 @@ function SdWanOverlay({ A, P }) {
   } else {
     const tagLane = b === 0 ? win(A, 'sdwan0', 'edge0') : 0
     const sdnLane = b === 6 ? win(A, 'sdn6', null, 2.5) : 0
-    const pill = Math.max(b === 3 ? win(A, 'agnostic3', null, 2.5) : 0, b === 4 ? win(A, 'aware4', null, 2.5) : 0, b === 5 ? win(A, 'zerotouch5', null, 2.5) : 0, b === 6 ? win(A, 'central6', null, 2.5) * (1 - sdnLane) : 0)
+    void sdnLane
     els.push(<g key="tag" opacity={tagLane}><Tag x={270 - (A.on('ideas0') ? 22 : 0)} y={46} text="SD-WAN" anchor="middle" tone="neutral" /><g opacity={A.p('ideas0', 0.35)}><circle cx={322} cy={46} r="16" fill="var(--surface)" stroke={SEC} strokeWidth="2" /><g transform="translate(322 46) scale(0.65)">{ctrl}</g></g></g>)
-    els.push(<g key="sdn" opacity={sdnLane}><Tag x={270} y={46} text="as in SDN" anchor="middle" /></g>)
-    els.push(<FeatureTracker key="tr" P n={4} slots={SDWAN_SLOTS} fill={fill} o={trO} pPill="lane" pPillO={pill} laneO={1 - sdnLane} pulse={[dotsPulse, dotsPulse, dotsPulse, dotsPulse]} />)
+    els.push(<g key="sdn" opacity={b === 6 ? win(A, 'sdn6', 'pushed6') : 0}><Tag x={270} y={600} text="as in SDN" anchor="middle" /></g>)
+    // phone: the dots on the left of the top lane and the current feature's short name kept beside them all beat
+    const short = ['1 · Transport agnostic', '2 · Application aware', '3 · Zero-touch', '4 · Central policy']
+    let cur = -1
+    fill.forEach((v, i) => { if (v > 0.001) cur = i })
+    const pt = cur < 0 ? '4 features' : typ(short[cur], fill[cur] * 1.2)
+    els.push(<g key="tr" opacity={trO} data-obj="feature tracker">
+      {[0, 1, 2, 3].map(i => (fill[i] > 0.001 ? <OkDot key={i} x={40 + i * 26} y={46} r={9 + 2 * dotsPulse} o={Math.min(1, fill[i] * 3)} /> : <circle key={i} cx={40 + i * 26} cy={46} r={8 + 2 * dotsPulse} fill="var(--background)" stroke={SEC} strokeWidth="2" />))}
+      <Tag x={134} y={46} text={pt || ' '} tone={cur < 0 ? 'soft' : 'neutral'} minW={40} />
+    </g>)
+    // the line legend (phones draw no link labels on the map)
+    els.push(<g key="legend" opacity={b === 7 ? 1 - card : 1}>
+      <line x1={150} y1={522} x2={182} y2={522} stroke={SEC} strokeWidth="3" />
+      <Txt x={188} y={528} s={19} w={700} anchor="start" fill={SEC}>broadband</Txt>
+      <line x1={316} y1={522} x2={348} y2={522} stroke={SEC} strokeWidth="2.6" strokeDasharray="8 7" />
+      <Txt x={354} y={528} s={19} w={700} anchor="start" fill={SEC}>5G</Txt>
+    </g>)
   }
   // b7 the card
   if (b === 7) {
@@ -1076,17 +1101,17 @@ function SdWanTuesday({ A, P }) {
   const G = clinicGeo(P, 'wan'), b = A.b
   const cloud = G.cloud
   const els = []
-  const inset = !P && b >= 2 && b <= 6 ? (b === 2 ? A.p('tuesday2', 0.5) : b === 6 ? fo(A, 'fourth6', 0.5) : 1) : 0
+  const inset = b >= 2 && b <= 6 ? (b === 2 ? A.p('tuesday2', 0.5) : b === 6 ? fo(A, 'fourth6', 0.5) : 1) : 0
   const table = b === 8 ? A.p('#8', 0.5) : 0
-  const mapDim = (1 - 0.5 * inset) * (1 - 0.9 * table)
+  const mapDim = (1 - 0.5 * inset) * (1 - 0.4 * table)
   const xo = b === 6 ? mix(0, 0.5, A.p('fourth6', 0.5)) + 0.5 * A.p('zerotouch6', 0.6) : b > 6 ? 1 : 0
   const xEdge = P ? [196, 590] : [400, 470]
   const xTun = b === 6 ? A.p('zerotouch6', 1, 0.3, easeInOut) : b > 6 ? 1 : 0
   const lossO = b === 2 ? A.p('four2', 0.3) : b === 3 || b === 4 ? 1 : b === 5 ? fo(A, 'fixes5', 0.5, 0.3) : 0
   const bbGlow = b === 0 ? pk(A, 'broadband0', 1.2) : b === 7 ? pk(A, 'cheap7', 1.2) : 0
   const links = {
-    'HQ-net': { kind: 'bb', label: '', hi: bbGlow }, 'South-net': { kind: 'bb', hi: bbGlow },
-    'North-net': { kind: 'bb', hi: bbGlow, label: inset > 0.001 ? '' : undefined },
+    'HQ-net': { kind: 'bb', label: '', hi: bbGlow }, 'South-net': { kind: 'bb', hi: bbGlow, label: table > 0.001 ? '' : undefined },
+    'North-net': { kind: 'bb', hi: bbGlow + (b === 8 ? pk(A, 'ag8', 1.4) : 0), label: inset > 0.001 ? '' : undefined },
   }
   const tunnels = [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t }))
   if (xTun > 0.001) tunnels.push({ from: xEdge, to: 'North', route: 'direct', p: xTun, enc: false, w: P ? 10 : 12 }, { from: xEdge, to: 'South', route: 'direct', p: xTun, enc: false, w: P ? 10 : 12 })
@@ -1094,19 +1119,20 @@ function SdWanTuesday({ A, P }) {
   // b1 local breakout from North; b7 each site
   if (b === 1) paths.push({ via: ['North', 'cloud'], p: A.p('straight1', 1.2, 0, easeInOut), tone: 'ok', trace: A.p('breakout1', 0.4), o: 1 })
   if (b === 7) {
-    ;['HQ', 'North', 'South'].forEach((id, i) => paths.push({ via: [id, 'cloud'], p: A.p('directly7', 1.2, i * 0.15, easeInOut), tone: 'ok', trace: 0 }))
+    ;['HQ', 'North', 'South'].forEach((id, i) => paths.push({ via: [id, 'cloud'], p: A.p('directly7', 1.2, i * 0.15, easeInOut), pktO: fo(A, 'directly7', 0.3, 1.6), tone: 'ok', trace: A.p('directly7', 0.5, i * 0.15) }))
     const ho = A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)
     paths.push({ via: ['North', 'site:HQ', 'hqOut', 'cloud'], p: 0, tone: 'warn', dash: true, trace: ho * 0.7 })
   }
+  if (b === 8) paths.push({ via: ['North', 'cloud'], p: 0, tone: 'ok', trace: A.p('breakout8', 0.5) })
   const siteHi = b === 0 ? pk(A, 'brightwater0', 1.2) : 0
-  const edgeHi = b === 0 ? pk(A, 'edge0', 1.2) : 0
-  const towerHi = b === 0 ? pk(A, '5g0', 1.2) : 0
+  const edgeHi = b === 0 ? pk(A, 'edge0', 1.2) : b === 8 ? pk(A, 'cp8', 1.4) : 0
+  const towerHi = b === 0 ? pk(A, '5g0', 1.2) : b === 8 ? pk(A, 'ag8', 1.4) : 0
   els.push(
     <g key="map" opacity={mapDim}>
       <FiveG G={G} P={P} cloud={cloud} glow={{ HQ: towerHi, North: towerHi + (b === 3 && !P ? 0 : b === 3 ? pk(A, 'fiveg3', 1.2) : 0), South: towerHi }} />
       <ClinicWan P={P} t={A.t} reduced={A.reduced} edges={{ HQ: { o: 1, hi: edgeHi }, North: { o: 1, hi: edgeHi }, South: { o: 1, hi: edgeHi } }} towers={{ HQ: { o: 1, hi: towerHi }, North: { o: 1, hi: towerHi }, South: { o: 1, hi: towerHi } }}
-        sites={{ HQ: { hi: siteHi }, North: { hi: siteHi, nameO: 1 - inset }, South: { hi: siteHi }, X: { o: xo, name: 'new clinic' } }} links={links} tunnels={tunnels} paths={paths} />
-      {xo > 0.5 && <Appl x={xEdge[0]} y={xEdge[1]} kind="fork" s={G.edgeS} o={clamp((xo - 0.5) * 2)} />}
+        sites={{ HQ: { hi: siteHi }, North: { hi: siteHi, nameO: (1 - inset) * (P ? 1 - table : 1) }, South: { hi: siteHi, nameO: (P ? 1 - inset : 1) * (1 - table) }, X: { o: xo, name: 'new clinic', nameO: 1 - table } }} links={links} tunnels={tunnels} paths={paths} />
+      {xo > 0.5 && <Appl x={xEdge[0]} y={xEdge[1]} kind="fork" s={G.edgeS} o={clamp((xo - 0.5) * 2)} glow={b === 8 ? pk(A, 'zt8', 1.4) : 0} />}
     </g>,
   )
   // b1 the breakout tag
@@ -1116,11 +1142,13 @@ function SdWanTuesday({ A, P }) {
     else els.push(<g key="br" opacity={brO}><Tag x={24} y={300} text="local breakout" tone="ok" /></g>)
   }
   if (b === 7) {
+    els.push(<g key="lb7" opacity={A.p('breakout7', 0.35)}><Tag x={P ? 24 : 240} y={P ? 300 : 280} text="local breakout" anchor={P ? 'start' : 'middle'} tone="ok" /></g>)
+    els.push(<g key="ka7" opacity={A.p('aware7', 0.35)}><Tag x={P ? 420 : 225} y={P ? 628 : 380} text="knows the app" anchor={P ? 'middle' : 'end'} tone="neutral" /></g>)
     const [hx, hy] = G.sites.HQ
     els.push(<g key="hpx" opacity={A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)}><XBadgeS x={hx + (P ? 40 : 60)} y={hy + 28} s={0.8} tone="neutral" o={A.p('hairpin7', 0.3, 0.4)} /></g>)
   }
   // the PolicyCard
-  const cardO = b === 0 ? A.p('three0', 0.4) : b === 8 ? 1 - table : b === 6 && P ? fo(A, 'fourth6', 0.4) : b === 7 && P ? 0 : 1
+  const cardO = b === 0 ? A.p('three0', 0.4) : b === 8 ? 1 - A.p('#8', 0.4) : b === 6 && P ? fo(A, 'fourth6', 0.4) : b === 7 && P ? 0 : 1
   const titleHi = b === 7 ? pk(A, 'orch7', 1.2) : 0
   const rowsHi = b === 7 ? pk(A, 'rules7', 1.4) : 0
   const R1 = b >= 1 ? (b === 1 ? [['phone1', 'Calls:'], ['lowest1', ' lowest jitter']] : null) : null
@@ -1150,7 +1178,7 @@ function SdWanTuesday({ A, P }) {
         {[0, 1, 2].map(g => <g key={`h${g}`}>{glowR(x0 + 8, y0 + 40 + [0, 3, 6][g] * 22 - 2, x1 - x0 - 16, [3, 3, 2][g] * 22, groupHi(g), 6)}</g>)}
         {[0, 1, 2].map(g => <rect key={`e${g}`} x={x0 + 14} y={y0 + 42 + [0, 3, 6][g] * 22} width={x1 - x0 - 28} height={[3, 3, 2][g] * 22 - 4} rx="6" fill="none" stroke="var(--border)" strokeWidth="1.6" strokeDasharray="5 5" opacity={b === 0 ? 1 : b === 1 ? fo(A, 'phone1', 0.4) : 0} />)}
         {lineSpec.map((L, i) => <Txt key={i} x={x0 + (L.g === 0 && i > 0 ? 34 : L.g === 1 && i > 3 ? 34 : L.g === 2 && i > 6 ? 34 : 18)} y={y0 + 56 + i * 22} s={19} w={i === 0 || i === 3 || i === 6 ? 800 : 600} anchor="start">{L.text.slice(0, shownChars(L))}</Txt>)}
-        {b >= 3 && b <= 4 && <rect x={x0 + 34 + textW('or loss ', 19) - 6} y={y0 + 56 + 2 * 22 - 19} width={textW('> 1%', 19) + 12} height="26" rx="6" fill="none" stroke={WARN} strokeWidth="2.6" opacity={b === 3 ? A.p('pct3', 0.3) : fo(A, 'c4', 0.4, 1)} />}
+        {b >= 3 && b <= 4 && <rect x={x0 + 34 + textW('or loss ', 19) - 10} y={y0 + 56 + 2 * 22 - 22} width={textW('> 1%', 19) + 20} height="30" rx="6" fill="none" stroke={WARN} strokeWidth="2.6" opacity={b === 3 ? A.p('pct3', 0.3) : fo(A, 'c4', 0.4, 1)} />}
       </Card>,
     )
   } else {
@@ -1167,13 +1195,19 @@ function SdWanTuesday({ A, P }) {
     els.push(<g key="pcE" opacity={empty}><Card x0={24} y0={520} x1={516} y1={640} title="Orchestrator · 3 policies" ts={19} /></g>)
     if (b === 1) prow.forEach((r, i) => { if (r.on > 0.001) els.push(<g key={`pr${i}`} opacity={r.on}><Card x0={24} y0={540} x1={516} y1={630} hi={0}><Txt x={40} y={576} s={19} w={800} anchor="start">{r.lines[0]}</Txt><Txt x={40} y={606} s={19} w={600} anchor="start" fill={SEC}>{r.lines[1]}</Txt></Card></g>) })
     void k
-    if (b === 2) els.push(<g key="pr" opacity={1}><Card x0={24} y0={540} x1={516} y1={630}><Txt x={40} y={576} s={19} w={800} anchor="start">Practice app: local breakout</Txt><Txt x={40} y={606} s={19} w={600} anchor="start" fill={SEC}>= direct internet access</Txt></Card></g>)
-    if (b >= 3 && b <= 5) {
-      const r2 = b === 4 && A.on('row', 1)
-      els.push(<g key="pr" opacity={1}><Card x0={24} y0={540} x1={516} y1={630} hi={b === 3 ? win(A, 'policy3', null, 2) : b === 4 ? pk(A, 'row', 1) + pk(A, 'row', 1, 1) : 0}>
-        <Txt x={40} y={576} s={19} w={800} anchor="start">{r2 ? 'X-ray uploads: either link,' : 'Calls: lowest jitter'}</Txt>
-        <Txt x={40} y={606} s={19} w={600} anchor="start" fill={SEC}>{r2 ? 'cheapest first' : 'move if > 30 ms or > 1% loss'}</Txt>
-        {!r2 && b <= 4 && <rect x={40 + textW('move if > 30 ms or ', 19) + 12} y={587} width={textW('> 1%', 19) + 12} height="26" rx="6" fill="none" stroke={WARN} strokeWidth="2.6" opacity={b === 3 ? A.p('pct3', 0.3) : 1} />}
+    if (b >= 2 && b <= 5) {
+      // all three policies at once while the incident is on (the question needs rows 1 and 2)
+      const h1 = (b === 3 ? win(A, 'policy3', null, 2) : 0) + (b === 4 ? pk(A, 'row', 1) : 0)
+      const h2 = b === 4 ? pk(A, 'row', 1, 1) : 0
+      const ringX = 40 + textW('move if > 30 ms or ', 19) + 8
+      els.push(<g key="pr" opacity={1}><Card x0={24} y0={510} x1={516} y1={644} obj="policy card">
+        {glowR(30, 516, 480, 52, h1, 6)}
+        {glowR(30, 570, 480, 26, h2, 6)}
+        <Txt x={40} y={536} s={19} w={800} anchor="start">Calls: lowest jitter ·</Txt>
+        <Txt x={56} y={560} s={19} w={600} anchor="start">move if &gt; 30 ms or &gt; 1% loss</Txt>
+        {b >= 3 && b <= 4 && <rect x={ringX + 12} y={541} width={textW('> 1%', 19) + 6} height="26" rx="6" fill="none" stroke={WARN} strokeWidth="2.6" opacity={b === 3 ? A.p('pct3', 0.3) : fo(A, 'move4', 0.4, 1)} />}
+        <Txt x={40} y={590} s={19} w={800} anchor="start">X-ray: either link, cheapest first</Txt>
+        <Txt x={40} y={622} s={19} w={800} anchor="start">Practice app: local breakout</Txt>
       </Card></g>)
     }
     if (b === 6 || b === 7) els.push(<g key="pchip" opacity={b === 6 ? A.p('fourth6', 0.4) : 1}><Tag x={270} y={46} text="Orchestrator · 3 policies" anchor="middle" tone="neutral" hi={b === 7 ? Math.max(pk(A, 'orch7', 1.2), rowsHi) : 0} /></g>)
@@ -1203,70 +1237,66 @@ function SdWanTuesday({ A, P }) {
     els.push(<g key="turn" opacity={turnO}><Tag x={270} y={46} text="your turn" anchor="middle" tone="warn" /></g>)
     els.push(<g key="notice" opacity={noticeLane}><Tag x={270} y={46} text="✓ staff notice nothing" anchor="middle" tone="ok" /></g>)
   }
-  // b2–b5: the incident: desktop inset, phone flows on the map
-  if (b >= 2 && b <= 5) {
-    const callOn5 = b === 3 ? 0 : b === 4 ? A.p('c4', 1, 0, easeInOut) : b === 5 ? 1 - A.p('back5', 1, 0, easeInOut) : 0
+  // b2–b5: the incident in North's close-up (an opaque inset over North's corner; phones too)
+  if (b >= 2 && b <= 6 && inset > 0.001) {
+    const callOn5 = b === 3 ? 0 : b === 4 ? A.p('move4', 1, 0, easeInOut) : b === 5 ? 1 - A.p('back5', 1, 0, easeInOut) : 0
     const callFwd = b === 4 ? A.p('mv4', 0.8, 0, easeInOut) : b === 5 ? 1 : 0
-    const callO = b === 2 ? 0 : b === 3 ? A.p('calls3', 0.35) : 1
-    const xrO = b === 2 ? 0 : b === 3 ? A.p('uploads3', 0.35) : 1
-    const lostO = b === 4 ? win(A, 'resends4', 'live4') : 0
-    const meterRed = b === 2 ? A.p('measurements2', 0.4) : b <= 4 ? 1 : 1 - A.p('recover5', 0.4)
-    if (!P) {
-      const io = inset
-      const bbY = 340, gY = 440, lx0 = 128, lx1 = 330
-      const callX = mix(180, 220, callFwd), callY = mix(bbY, gY, callOn5)
-      const slow = b === 4 ? A.p('slower4', 0.6) : b === 5 ? 1 : 0
-      const xrX = 270 + (b === 4 && !A.reduced ? 6 * Math.sin(A.t * (slow > 0.5 ? 2 : 6)) : 0)
-      els.push(
-        <g key="inset" opacity={io} data-obj="north inset">
-          <rect x="40" y="250" width="400" height="262" rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
-          <Appl x={90} y={390} kind="fork" s={0.9} />
-          <Txt x={90} y={438} s={19} w={800}>North</Txt>
-          {/* lanes */}
-          <path d={`M ${lx0} ${380} L ${lx0 + 20} ${bbY} L ${lx1} ${bbY} L ${lx1 + 18} ${390}`} fill="none" stroke={SEC} strokeWidth="6" strokeLinejoin="round" />
-          {b === 3 && glowR(lx0 + 20, gY - 6, lx1 - lx0 - 20, 12, pk(A, 'fiveg3', 1.2), 6)}
-          <path d={`M ${lx0} ${400} L ${lx0 + 20} ${gY} L ${lx1} ${gY} L ${lx1 + 18} ${390}`} fill="none" stroke={SEC} strokeWidth="4" strokeDasharray="10 8" strokeLinejoin="round" />
-          <Txt x={160} y={bbY - 14} s={19} w={700} anchor="start" fill={SEC}>broadband</Txt>
-          <Txt x={160} y={gY + 32} s={19} w={700} anchor="start" fill={SEC}>5G</Txt>
-          <g transform={`translate(${200} ${gY + 24}) scale(0.7)`}><Glyph kind="tower" c={SEC} /></g>
-          <Txt x={352} y={397} s={19} w={700} anchor="start">internet</Txt>
-          {/* meter */}
-          <rect x="60" y="262" width="360" height="38" rx="10" fill="var(--background)" stroke={SEC} strokeWidth="1.6" opacity={A.p('measurements2', 0.4)} />
-          <g opacity={A.p('measurements2', 0.4)}>
-            {glowR(60, 262, 360, 38, pk(A, 'seconds2', 1.2), 10, FAULT)}
-            <Txt x={76} y={288} s={19} w={700} anchor="start">latency ✓ · jitter ✓ ·</Txt>
-            <Txt x={76 + textW('latency ✓ · jitter ✓ · ', 19)} y={288} s={19} w={800} anchor="start" fill={meterRed > 0.5 ? FAULT_TEXT : PRI}>{meterRed > 0.5 ? 'loss 4%' : 'loss ✓'}</Txt>
-          </g>
-          {/* the loss pill */}
-          <g opacity={lossO}>
-            <rect x="280" y="304" width="94" height="28" rx="14" fill="var(--background)" stroke={b === 5 && A.on('fixes5') ? PRI : FAULT} strokeWidth="2.4" />
-            <Txt x={327} y={324} s={19} w={800} fill={b === 5 && A.on('fixes5') ? PRI : FAULT_TEXT}>loss 4%</Txt>
-          </g>
-          {/* lost pieces resend */}
-          {lostO > 0.001 && [0, 1].map(i => { const s = clamp((A.since('resends4') - i * 0.4) / 1.6); const x = s < 0.5 ? mix(300, 320, s * 2) : mix(320, 160, (s - 0.5) * 2); const y = s < 0.5 ? mix(bbY, bbY + 26, s * 2) : bbY + 26 - 26 * (s - 0.5) * 2; return <rect key={i} x={x - 6} y={y - 6} width="12" height="12" rx="2" fill={WARN} opacity={lostO} /> })}
-          <FlowChip x={xrX} y={bbY} kind="xray" o={xrO} />
-          {slow > 0.001 && <Txt x={270} y={bbY + 44} s={19} w={700} o={slow * (b === 5 ? fo(A, 'recover5', 0.4) : 1)} fill={SEC}>slower</Txt>}
-          <FlowChip x={callX} y={callY} kind="call" o={callO} ok={b === 4 ? A.p('c4', 0.3, 0.9) : b === 5 ? 1 : 0} hi={b === 4 ? pk(A, 'live4', 1.2) : 0} />
-          {b === 3 && <KIT.Qmark x={225} y={bbY - 40} s={0.6 * A.p('both3', 0.35, 0, backOut)} o={A.p('both3', 0.2)} />}
-          <g opacity={b === 4 ? A.p('nothing4', 0.35) : b === 5 ? fo(A, 'back5', 0.4) : 0}><Tag x={240} y={490} text="✓ staff notice nothing" anchor="middle" tone="ok" /></g>
-        </g>,
-      )
-    } else {
-      // phone: the meter chip at (24, 300); flows on North's broadband line; the call moves to the 5G line
-      const nE = G.edges.North, nZ = rimOf(cloud, G.cloudS, nE)
-      const tw0 = G.towers.North, tZ = rimOf(cloud, G.cloudS, tw0)
-      const bbAt = f => [mix(nE[0], nZ[0], f), mix(nE[1], nZ[1], f)]
-      const gAt = f => [mix(tw0[0], tZ[0], f), mix(tw0[1] + 6, tZ[1], f)]
-      const c0 = bbAt(1 / 3), c1 = gAt(mix(0.4, 0.6, callFwd))
-      const cp = [mix(c0[0], c1[0], callOn5), mix(c0[1], c1[1], callOn5)]
-      els.push(<g key="meter" opacity={A.p('measurements2', 0.4)}><Tag x={24} y={300} text={meterRed > 0.5 ? 'jitter · loss 4%' : 'jitter · loss ✓'} tone={meterRed > 0.5 ? 'fault' : 'neutral'} hi={pk(A, 'seconds2', 1.2)} /></g>)
-      const xp = bbAt(2 / 3)
-      els.push(<FlowChip key="xr" x={xp[0]} y={xp[1]} kind="xray" o={xrO} s={0.85} hi={b === 4 ? pk(A, 'up4', 1.2) : 0} />)
-      if (b === 4 || b === 5) els.push(<g key="slow" opacity={(b === 4 ? A.p('slower4', 0.35) : 1) * (b === 5 ? fo(A, 'recover5', 0.4) : 1)}><Tag x={xp[0] + 22} y={xp[1] + 30} text="slower" tone="soft" /></g>)
-      els.push(<FlowChip key="call" x={cp[0]} y={cp[1]} kind="call" o={callO} s={0.85} ok={b === 4 ? A.p('c4', 0.3, 0.9) : b === 5 ? 1 : 0} hi={b === 4 ? pk(A, 'live4', 1.2) : 0} />)
-      if (b === 3) els.push(<g key="q"><KIT.Qmark x={(c0[0] + xp[0]) / 2 + 30} y={(c0[1] + xp[1]) / 2} s={0.55 * A.p('both3', 0.35, 0, backOut)} o={A.p('both3', 0.2)} /></g>)
-      if (lostO > 0.001) [0, 1].forEach(i => { const s = clamp((A.since('resends4') - i * 0.4) / 1.6); const q = bbAt(mix(0.66, 0.2, s)); els.push(<rect key={`lp${i}`} x={q[0] + 16} y={q[1] - 6} width="12" height="12" rx="2" fill={WARN} opacity={lostO} />) })
+    const callO = b === 2 ? 0 : b === 3 ? A.p('calls3', 0.35) : b === 6 ? 0 : 1
+    const xrO = b === 2 ? 0 : b === 3 ? A.p('uploads3', 0.35) : b === 6 ? 0 : 1
+    const meterRed = b === 2 ? A.p('measurements2', 0.4) : b <= 4 ? 1 : b === 5 ? 1 - A.p('recover5', 0.4) : 0
+    const I = P
+      ? { box: [24, 300, 516, 504], edge: [70, 404], name: 450, bbY: 376, gY: 456, lx0: 104, lx1: 372, join: [392, 416], inet: [400, 423], meter: [40, 328], callX: [176, 236], xrX: 290, lblX: 372, tower: [300, 480] }
+      : { box: [40, 250, 440, 512], edge: [90, 404], name: 452, bbY: 362, gY: 452, lx0: 128, lx1: 330, join: [348, 407], inet: [354, 414], meter: [60, 280], callX: [176, 236], xrX: 266, lblX: 330, tower: [200, 476] }
+    const [bx0, by0, bx1, by1] = I.box
+    const callX = mix(I.callX[0], I.callX[1], callFwd), callY = mix(I.bbY, I.gY, callOn5)
+    const slow = b === 4 ? A.p('slower4', 0.6) : b === 5 ? fo(A, 'recover5', 0.4) : 0
+    const pill = (x, y, text, o2, hi, ok, k) => (o2 > 0.001 ? (
+      <g key={k} opacity={o2} data-obj={`flow ${text}`}>
+        {hi > 0.001 && <rect x={x - tagW(text) / 2 - 6} y={y - 22} width={tagW(text) + 12} height="44" rx="22" fill={WARN} opacity={0.35 * hi} />}
+        <Tag x={x} y={y} text={text} anchor="middle" tone="neutral" fill="var(--background)" />
+        {ok > 0.001 && <OkDot x={x + tagW(text) / 2 + 4} y={y - 16} r={9} o={ok} />}
+      </g>
+    ) : null)
+    const loss = 'loss 4%', jok = meterRed > 0.5 ? ' · jitter OK' : ''
+    const g = []
+    g.push(<rect key="box" x={bx0} y={by0} width={bx1 - bx0} height={by1 - by0} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />)
+    g.push(<Appl key="edge" x={I.edge[0]} y={I.edge[1]} kind="fork" s={0.8} />)
+    g.push(<Txt key="nm" x={I.edge[0]} y={I.name} s={19} w={800}>North</Txt>)
+    g.push(<path key="bb" d={`M ${I.lx0} ${I.edge[1] - 14} L ${I.lx0 + 20} ${I.bbY} L ${I.lx1} ${I.bbY} L ${I.join[0]} ${I.join[1]}`} fill="none" stroke={SEC} strokeWidth="6" strokeLinejoin="round" />)
+    if (b === 3) g.push(<g key="g5">{glowR(I.lx0 + 20, I.gY - 6, I.lx1 - I.lx0 - 20, 12, pk(A, 'fiveg3', 1.2), 6)}</g>)
+    g.push(<path key="g" d={`M ${I.lx0} ${I.edge[1] + 14} L ${I.lx0 + 20} ${I.gY} L ${I.lx1} ${I.gY} L ${I.join[0]} ${I.join[1]}`} fill="none" stroke={SEC} strokeWidth="4" strokeDasharray="10 8" strokeLinejoin="round" />)
+    g.push(<Txt key="lbb" x={I.lblX} y={I.bbY + 32} s={19} w={700} anchor="end" fill={SEC}>broadband</Txt>)
+    g.push(<Txt key="l5" x={I.lblX} y={I.gY + 32} s={19} w={700} anchor="end" fill={SEC}>5G</Txt>)
+    g.push(<g key="tw" transform={`translate(${I.lblX - 46} ${I.gY + 24}) scale(0.6)`}><Glyph kind="tower" c={SEC} /></g>)
+    g.push(<Txt key="in" x={I.inet[0]} y={I.inet[1]} s={19} w={700} anchor="start">internet</Txt>)
+    // the meter: red only on the loss (the fault)
+    const mo = A.p('measurements2', 0.4)
+    const mw = textW(meterRed > 0.5 ? loss : 'loss OK', 19) + textW(jok, 19) + (P ? 0 : textW('latency OK · ', 19)) + 28
+    g.push(<g key="meter" opacity={mo}>
+      {glowR(I.meter[0], I.meter[1] - 18, mw, 34, pk(A, 'seconds2', 1.2), 10, FAULT)}
+      <rect x={I.meter[0]} y={I.meter[1] - 18} width={mw} height="34" rx="17" fill="var(--background)" stroke={meterRed > 0.5 ? FAULT : SEC} strokeWidth="2.2" />
+      <Txt x={I.meter[0] + 14} y={I.meter[1] + 6} s={19} w={800} anchor="start">
+        {!P && <tspan>latency OK · </tspan>}
+        <tspan fill={meterRed > 0.5 ? FAULT_TEXT : PRI}>{meterRed > 0.5 ? loss : 'loss OK'}</tspan>
+        <tspan>{jok}</tspan>
+      </Txt>
+    </g>)
+    // resend dots behind the X-ray pill (b4)
+    const rs = b === 4 ? A.since('resends4') : -1
+    if (Number.isFinite(rs) && rs > 0) {
+      const ro = A.p('resends4', 0.3) * (b === 4 ? 1 : 0)
+      ;[0, 1, 2].forEach(i => { const ph = ((rs * 1.2 + i / 3) % 1); g.push(<circle key={`rd${i}`} cx={I.xrX - 52 - 46 * ph} cy={I.bbY} r="6" fill={WARN} opacity={ro * (1 - ph)} />) })
     }
+    g.push(pill(I.xrX + (b === 4 && !A.reduced && slow < 0.5 ? 4 * Math.sin(A.t * 6) : 0), I.bbY, 'X-ray', xrO, b === 4 ? pk(A, 'up4', 1.2) : 0, 0, 'xr'))
+    if (slow > 0.001) g.push(<g key="slow" opacity={slow}><Txt x={I.xrX} y={I.bbY - 24} s={19} w={700} fill={SEC}>slower</Txt></g>)
+    g.push(pill(callX, callY, '📞 call', callO, (b === 4 ? Math.max(pk(A, 'c4', 1.2), pk(A, 'live4', 1.2)) : 0), b === 4 ? A.p('move4', 0.3, 1) : b === 5 ? 1 - A.p('back5', 0.3) : 0, 'call'))
+    if (b === 3) g.push(<g key="q"><KIT.Qmark x={(I.callX[0] + I.xrX) / 2} y={I.bbY - 38} s={0.6 * A.p('both3', 0.35, 0, backOut)} o={A.p('both3', 0.2)} /></g>)
+    if (!P) {
+      const lossO = b === 2 ? A.p('four2', 0.3) : b === 3 || b === 4 ? 1 : b === 5 ? fo(A, 'fixes5', 0.5, 0.3) : 0
+      g.push(<g key="lp" opacity={lossO}><Tag x={300} y={320} text="loss 4%" tone={b === 5 && A.on('fixes5') ? 'neutral' : 'fault'} /></g>)
+    }
+    els.push(<g key="inset" opacity={inset} data-obj="north inset">{g}</g>)
+    if (!P) els.push(<g key="nt" opacity={b === 4 ? A.p('nothing4', 0.35) : b === 5 ? fo(A, 'back5', 0.4) : 0}><Tag x={480} y={48} text="✓ staff notice nothing" anchor="middle" tone="ok" /></g>)
   }
   // b6 zero-touch for the fourth clinic
   if (b === 6) {
@@ -1282,23 +1312,34 @@ function SdWanTuesday({ A, P }) {
     })
     els.push(<g key="xok" opacity={A.p('same6', 0.3, 1.2)}><OkDot x={tgt[0] + 30} y={tgt[1] - 24} r={10} /></g>)
   }
-  // b8 the phrase table
+  // b8 the phrase strip: five phrases, each finished by its arrow word; the map stays at 60% and lights what each names
   if (b === 8) {
-    const rowsT = [['lte8', 'broadband + LTE (4G) + MPLS', 'ag8', '→ transport agnostic'], ['voice8', 'voice on the lowest-jitter link', 'aw8', '→ application aware'], ['configures8', 'plugged in, configures itself', 'zt8', '→ zero-touch'], ['place8', "one place for every site's rules", 'cp8', '→ central policy']]
-    const [x0, y0, x1, y1] = P ? [24, 120, 516, 560] : [140, 120, 820, 420]
+    const rowsT = [['lte8', 'broadband + LTE (4G) + MPLS', 'ag8', '→ transport agnostic'], ['voice8', 'voice on the lowest-jitter link', 'aw8', '→ application aware'], ['cloud8', 'cloud apps straight out', 'breakout8', '→ local breakout (app aware)'], ['configures8', 'plugged in, configures itself', 'zt8', '→ zero-touch'], ['place8', "one place for every site's rules", 'cp8', '→ central policy']]
+    const [x0, y0, x1, y1] = P ? [24, 318, 516, 646] : [556, 72, 920, 512]
+    // a phrase types from its first word and is complete 0.2 s before its arrow word
+    const lineP = (k1, k2) => { const s1 = A.since(k1), s2 = A.since(k2); if (!(s1 >= 0)) return 0; const span = Number.isFinite(s2) && s2 < 0 ? s1 - s2 - 0.2 : 1; return clamp(s1 / Math.max(0.4, Math.min(1.4, span))) }
     els.push(
-      <Card key="tbl" x0={x0} y0={y0} x1={x1} y1={y1} o={table} title="listen for the phrase" obj="phrase table">
+      <Card key="tbl" x0={x0} y0={y0} x1={x1} y1={y1} o={table} title="listen for the phrase" ts={19} obj="phrase strip">
         {rowsT.map(([k1, t1, k2, t2], i) => {
-          const y = P ? y0 + 90 + i * 104 : y0 + 90 + i * 76
+          const y = P ? y0 + 58 + i * 58 : y0 + 66 + i * 84
           return (
             <g key={k1}>
-              <Txt x={x0 + 24} y={y} s={19} w={700} anchor="start" o={A.p(k1, 0.2)}>{typ(t1, tp(A, k1, t1))}</Txt>
-              <Txt x={P ? x0 + 44 : x0 + 24} y={y + (P ? 32 : 30)} s={19} w={800} anchor="start" o={A.p(k2, 0.2)}>{typ(t2, tp(A, k2, t2))}</Txt>
+              {glowR(x0 + 8, y - 20, x1 - x0 - 16, P ? 50 : 56, pk(A, k2, 1.4), 8)}
+              <Txt x={x0 + 18} y={y} s={19} w={600} anchor="start" o={A.p(k1, 0.2)}>{typ(t1, A.reduced ? 1 : lineP(k1, k2))}</Txt>
+              <Txt x={x0 + (P ? 36 : 30)} y={y + (P ? 24 : 26)} s={19} w={800} anchor="start" o={A.p(k2, 0.2)}>{typ(t2, A.p(k2, 0.5, 0, lin))}</Txt>
             </g>
           )
         })}
       </Card>,
     )
+    // aw8: the call pill hops onto North's lower-jitter link (5G)
+    const nE = G.edges.North, tw0 = G.towers.North
+    const hop = A.p('aw8', 0.8, 0, easeInOut)
+    const co = P ? 0 : A.p('voice8', 0.3) * fo(A, 'cloud8', 0.4)
+    if (co > 0.001) {
+      const a2 = [mix(nE[0], cloud[0], 0.35), mix(nE[1], cloud[1], 0.35)], z2 = [tw0[0] + 10, tw0[1] - 30]
+      els.push(<g key="cp" opacity={co}><Tag x={mix(a2[0], z2[0], hop)} y={mix(a2[1], z2[1], hop) - 18 * Math.sin(Math.PI * hop)} text="📞 call" anchor="middle" tone="neutral" fill="var(--background)" /></g>)
+    }
   }
   return <g data-obj="tuesday">{els}</g>
 }
@@ -1356,11 +1397,11 @@ function ztGeo(P) {
   if (P) {
     const L = lanGeo(true, 'full')
     const n = id => L.nodes[id].slice(0, 2)
-    return { L, n, shift: [0, 0], wall: [36, 100, 504, 420], gate: [270, 420], home: [470, 500], cloudApp: [80, 500], slots: [560, 590, 620], dec: [270, 142], ctxY: [560, 600], cards: [[270, 480], [270, 520]], session: [270, 600], tiles: [480, 520], enfLbl: [340, 280, 'start'], enfSub: [270, 560], nameY: L.nameY }
+    return { L, n, shift: [0, 0], wall: [36, 100, 504, 420], gate: [270, 420], home: [470, 500], cloudApp: [80, 500], slots: [560, 590, 620], dec: [270, 122], ctxY: [560, 600], cards: [[270, 480], [270, 520]], session: [270, 600], tiles: [480, 520], enfLbl: [340, 280, 'start'], enfSub: [270, 560], nameY: L.nameY }
   }
   const L = lanGeo(false, 'mini')
   const n = id => [L.nodes[id][0] + 20, L.nodes[id][1] + 40]
-  return { L, n, shift: [20, 40], wall: [40, 90, 440, 360], gate: [440, 230], home: [560, 320], cloudApp: [560, 150], slots: [110, 160, 210], dec: [565, 235], ctxY: [440], session: [560, 376], tiles: [475], enfLbl: [300, 388, 'middle'], enfSub: [300, 412], nameY: L.nameY + 40 }
+  return { L, n, shift: [20, 40], wall: [40, 90, 440, 360], gate: [440, 230], home: [560, 320], cloudApp: [560, 150], slots: [110, 160, 210], dec: [745, 235], ctxY: [440], session: [560, 376], tiles: [475], enfLbl: [300, 388, 'middle'], enfSub: [300, 412], nameY: L.nameY + 40 }
 }
 const along2 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)]
 const gatePos = (Z, id) => (id === 'R1' ? along2(Z.n('R1'), Z.n('SW1'), 0.5) : along2(Z.n('SW1'), Z.n(id), 0.45))
@@ -1389,6 +1430,15 @@ function ZeroTrust({ A, P }) {
   els.push(<g key="fw" opacity={fwO * (b >= 3 ? mix(1, 0.4, b === 3 ? A.p('removes3', 0.6) : 1) : 1)}><Dev type="firewall" x={gx} y={gy} s={0.7} /></g>)
   els.push(<g key="trustlbl" opacity={trustT}><Lt x={wx0 + 16} y={wy0 + 30} s={19} w={700} anchor="start" fill={SEC}>trusted</Lt></g>)
   els.push(<LanMap key="lan" P={P} t={A.t} reduced={A.reduced} layout={P ? 'full' : 'mini'} shift={Z.shift} nodes={nodes} addr={0} o={lanO} />)
+  // b0 (new opening): recap chips, then "who gets in?"; all fade as the castle draws
+  if (b === 0) {
+    const out = fo(A, 'castle0', 0.4)
+    // desktop: one left edge for the three chips, placed so the longest ends 40 units inside the frame
+    const cx = P ? 270 : 920 - tagW('software runs the devices ✓')
+    els.push(<g key="rc1" opacity={A.p('devices0', 0.35) * out}><Tag x={cx} y={P ? 562 : 120} text="software runs the devices ✓" anchor={P ? 'middle' : 'start'} tone="ok" /></g>)
+    els.push(<g key="rc2" opacity={A.p('links0', 0.35) * out}><Tag x={cx} y={P ? 602 : 164} text="…and the links ✓" anchor={P ? 'middle' : 'start'} tone="ok" /></g>)
+    els.push(<g key="who" opacity={A.p('who0', 0.35) * out}><Tag x={P ? 270 : cx} y={P ? 46 : 230} text="who gets in?" anchor={P ? 'middle' : 'start'} tone="neutral" hi={pk(A, 'security0', 1.2)} /></g>)
+  }
   // b0 the pass
   if (b <= 2) {
     const po = b === 0 ? A.p('pass0', 0.4) : b === 1 ? fo(A, 'three1', 0.4) : 0
@@ -1487,7 +1537,7 @@ function ZeroTrust({ A, P }) {
     const prodO = A.p('product4', 0.35) * fo(A, 'design4', 0.35)
     const bpO = A.p('design4', 0.4) * fo(A, 'three4', 0.4)
     if (!P) {
-      els.push(<g key="prod" opacity={prodO}><Parcel kind="box" x={805} y={290} s={0.7} /><XBadgeS x={830} y={272} s={0.7} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
+      els.push(<g key="prod" opacity={prodO}><rect x={779} y={272} width="52" height="38" rx="5" fill="var(--surface)" stroke={SEC} strokeWidth="2.4" /><path d="M 779 284 L 831 284" stroke={SEC} strokeWidth="2" /><XBadgeS x={830} y={272} s={0.7} tone="neutral" o={A.p('product4', 0.3, 0.3)} /></g>)
       els.push(<g key="bp" opacity={bpO}><Card x0={690} y0={250} x1={920} y1={330} title="a design approach" ts={19} obj="blueprint">{[0, 1, 2, 3, 4].map(i => <line key={i} x1={700 + i * 48} y1={262} x2={700 + i * 48} y2={326} stroke="var(--accent-blue)" strokeWidth="1" opacity="0.25" />)}</Card></g>)
       els.push(<g key="nist" opacity={A.p('nist4', 0.35) * fo(A, 'three4', 0.4)}><Tag x={805} y={308} text="NIST SP 800-207" anchor="middle" tone="neutral" /></g>)
     } else {
@@ -1592,8 +1642,8 @@ function ZeroTrust({ A, P }) {
   if (b === 9 || b === 10) {
     const nk = b === 9 ? A.p('only9', 1, 0, easeInOut) : 1
     const rec = Z.n('Records')
-    const lanBox = P ? [[60, 160], [480, 160], [480, 400], [60, 400]] : [[64, 110], [404, 110], [404, 312], [64, 312]]
-    const recBox = P ? [[300, 290], [364, 290], [364, 360], [300, 360]] : [[292, 246], [346, 246], [346, 312], [292, 312]]
+    const lanBox = P ? [[60, 160], [480, 160], [480, 402], [60, 402]] : [[58, 108], [412, 108], [412, 326], [58, 326]]
+    const recBox = P ? [[290, 290], [374, 290], [374, 378], [290, 378]] : [[278, 242], [360, 242], [360, 326], [278, 326]]
     const pts = lanBox.map((p, i) => along2(p, recBox[i], nk))
     const ap = P ? [hx - 10, hy - 16] : [hx - 30, hy - 10]
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1])
@@ -1721,13 +1771,14 @@ function ZtPatel({ A, P }) {
     const infected = b === 3 ? A.p('antivirus3', 0.3) : b > 3 ? 1 : 0
     const g = []
     g.push(<HomeLaptop key="lap" P={P} x={lx} y={ly} hi={b === 0 ? pk(A, 'patel0', 1.4) : 0} infected={infected} s={P ? 0.8 : 1} />)
-    g.push(<g key="pt" opacity={b === 0 ? A.p('patel0', 0.35) : b === 4 && !P ? fo(A, 'vpn4', 0.3) : 1}><Tag x={lx} y={ly + (P ? 40 : 46)} text="Dr. Patel" anchor="middle" tone="neutral" /></g>)
+    g.push(<g key="pt" opacity={b === 0 ? A.p('patel0', 0.35) : 1}><Tag x={lx} y={ly + (P ? 40 : -48)} text="Dr. Patel" anchor="middle" tone="neutral" /></g>)
     // decision point
-    g.push(<g key="dec"><Card x0={dx - 60} y0={dy - 30} x1={dx + 58} y1={dy + 30} obj="decision point" hi={b === 3 ? pk(A, 'policy3', 1.2) : 0}>
+    g.push(<g key="dec"><Card x0={dx - 60} y0={dy - 30} x1={dx + 58} y1={dy + 30} obj="decision point" hi={b === 3 ? Math.max(pk(A, 'policy3', 1.2), pk(A, 'decision3', 1.2)) : 0}>
       <g transform={`translate(${dx - 38} ${dy}) scale(0.7)`}><Glyph kind="balance" c={PRI} /></g>
       <Txt x={dx - 16} y={dy - 4} s={19} w={800} anchor="start">decision</Txt>
       <Txt x={dx - 16} y={dy + 19} s={19} w={800} anchor="start">point</Txt>
     </Card></g>)
+    if (b === 3) g.push(<g key="decno" opacity={A.p('decision3', 0.35) * fo(A, 'fixed3', 0.4)}><Tag x={P ? dx + 70 : dx - 72} y={dy} text="no" anchor={P ? 'start' : 'end'} tone="neutral" hi={pk(A, 'decision3', 1.2)} /><XBadgeS x={P ? dx + 70 + tagW('no') + 20 : dx - 72 - tagW('no') - 20} y={dy} s={0.9} tone="neutral" /></g>)
     g.push(<line key="dline" x1={gx} y1={dy + 32} x2={gx} y2={gy - 24} stroke={SEC} strokeWidth="2" strokeDasharray="4 4" />)
     // the gate
     const open = b === 2 ? A.p('authorized2', 0.4) : b === 3 ? fo(A, 'ends3', 0.3) : 0
@@ -1944,6 +1995,8 @@ function SseStack({ A, P, o = 1 }) {
       {SSE_ROWS.map((r, i) => {
         const y = y0 + head + i * sh
         const f = b < 4 ? 0 : A.p(r.k, 0.8, 0, lin)
+        // CASB: the full name types on «broker», the abbreviation on «CASB»
+        const fAb = r.ab === 'CASB' ? (b < 5 ? 0 : A.p('casb5', 0.5, 0, lin)) : f * 3
         const fourP = b === 4 ? pk(A, 'four4', 1, i * 0.15) : 0
         const pul = b === 8 ? pk(A, r.pk, 0.9) : 0
         const aidO = b === 8 ? A.p(r.aidK, 0.4) : 0
@@ -1953,9 +2006,10 @@ function SseStack({ A, P, o = 1 }) {
             {glowR(x0 + 10, y + 2, x1 - x0 - 20, sh - 4, Math.max(fourP, pul), 8)}
             <rect x={x0 + 10} y={y + 2} width={x1 - x0 - 20} height={sh - 4} rx="8" fill="none" stroke={f > 0.001 ? PRI : SEC} strokeWidth="1.6" strokeDasharray={f > 0.001 ? undefined : '6 5'} opacity={f > 0.001 ? 0.6 : 1} />
             {P
-              ? <Txt x={x0 + 24} y={y + sh / 2 + 4} s={19} w={800} anchor="start">{aidO > 0.5 ? `${r.ab} · ${typ(r.aid, A.p(r.aidK, 0.6, 0.2, lin))}` : typ(`${r.ab} · ${full}`, f)}</Txt>
+              ? <><Txt x={x0 + 24} y={y + sh / 2 + 4} s={19} w={800} anchor="start">{aidO > 0.5 ? `${r.ab} · ${typ(r.aid, A.p(r.aidK, 0.6, 0.2, lin))}` : r.ab === 'CASB' ? typ('CASB · ', fAb) : typ(`${r.ab} · ${full}`, f)}</Txt>
+              {P && r.ab === 'CASB' && aidO <= 0.5 && <Txt x={x0 + 26 + textW('CASB · ', 19)} y={y + sh / 2 + 4} s={19} w={800} anchor="start">{typ(full, f)}</Txt>}</>
               : <>
-                <Txt x={x0 + 24} y={y + 22} s={20} w={900} anchor="start">{typ(r.ab, f * 3)}</Txt>
+                <Txt x={x0 + 24} y={y + 22} s={20} w={900} anchor="start">{typ(r.ab, fAb)}</Txt>
                 <Txt x={x0 + 24} y={y + 43} s={19} w={600} anchor="start" fill={SEC}>{typ(full, (f - 0.2) / 0.8)}</Txt>
                 <Txt x={x1 - 22} y={y + 22} s={19} w={700} anchor="end" o={aidO}>{typ(r.aid, A.p(r.aidK, 0.6, 0, lin))}</Txt>
               </>}
@@ -2022,25 +2076,33 @@ function SasePops({ A, P }) {
   // b2 the equation + the two names
   if (b >= 2) {
     const eqO = b === 2 ? A.p('halves2', 0.35) : 1
-    const [ex, ey] = P ? [270, 600] : [480, 484]
+    const [ex, ey] = P ? [270, 600] : [480, 482]
     const f1 = b === 2 ? A.p('sdwan2', 0.5, 0, lin) : 1
     const f2 = b === 2 ? A.p('sec2', 0.5, 0, lin) : 1
     const rew = b === 3 ? A.p('equals3', 0.5) : b > 3 ? 1 : 0
     const t1 = f1 > 0.001 ? typ('SD-WAN', f1) : '___'
     const t2 = rew > 0.5 ? 'SSE' : f2 > 0.001 ? typ('security', f2) : '___'
+    els.push(<g key="eqbg" opacity={eqO * (b === 2 ? A.p('svc', 0.3) : b === 3 ? fo(A, 'sse3', 0.4) : 0)}><rect x={P ? 24 : 270} y={P ? 506 : 394} width={P ? 492 : 420} height={P ? 128 : 120} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" /></g>)
     els.push(<g key="eq" opacity={eqO}><Card x0={ex - 180} y0={ey - 27} x1={ex + 180} y1={ey + 27} hi={b === 3 ? pk(A, 'equals3', 1.2) : 0} obj="equation"><Txt x={ex} y={ey + 8} s={22} w={900}>{`SASE = ${t1} + ${t2}`}</Txt></Card></g>)
     const nO = b === 2 ? 1 : b === 3 ? fo(A, 'sse3', 0.4) : 0
     const l1 = 'Secure Access Service Edge', l2 = 'objective: Secure Access Secure Edge'
     const [n1y, n2y] = P ? [530, 556] : [418, 444]
     const okO = b === 2 ? A.p('both2', 0.3) : 1
     if (nO > 0.001) {
-      els.push(<g key="n1" opacity={nO * A.p('svc', 0.3)}><Lt x={ex} y={n1y} s={19} w={700}>{typ(l1, b === 2 ? tp(A, 'svc', l1) : 1)}</Lt><OkDot x={ex + textW(l1, 19) * 0.45 + 12} y={n1y - 6} r={9} o={okO} /></g>)
-      const w2 = textW(l2, 19) * 0.9
-      const sx = ex - w2 / 2 + textW('objective: Secure Access ', 19) * 0.9
-      els.push(<g key="n2" opacity={nO * A.p('spells2', 0.3)}>
-        <rect x={sx - 4} y={n2y - 18} width={textW('Secure', 19) * 0.9 + 8} height="24" rx="5" fill="none" stroke={WARN} strokeWidth="2.4" opacity={A.p('spells2', 0.3, 1.2)} />
-        <Lt x={ex} y={n2y} s={19} w={700}>{typ(l2, b === 2 ? tp(A, 'spells2', l2) : 1)}</Lt>
-        <OkDot x={ex + w2 / 2 + 14} y={n2y - 6} r={9} o={okO} />
+      // ✓ BEFORE each line (a ✓ after it landed on "Edge"); line 2 in three pieces with exact anchors, so the amber ring sits on the second "Secure" whatever the font's real width
+      // (measured: Lt at 19/700 renders within ~5% of textW). The line fades in on «spells» instead of typing.
+      void l2
+      const K = 1.0, wPre = textW('objective: Secure Access', 19) * K, wS = textW('Secure', 19) * K, wE = textW('Edge', 19) * K
+      const X = ex - (wPre + 10 + wS + 10 + wE) / 2 + wPre + 10
+      const sMid = X + 10 + wS / 2
+      const s1 = X - wPre // both lines share one left edge and one ✓ column
+      els.push(<g key="n1" opacity={nO * A.p('svc', 0.3)}><Lt x={s1} y={n1y} s={19} w={700} anchor="start">{typ(l1, b === 2 ? tp(A, 'svc', l1) : 1)}</Lt><OkDot x={s1 - 16} y={n1y - 6} r={9} o={okO} /></g>)
+      els.push(<g key="n2" opacity={nO * (b === 2 ? A.p('spells2', 0.6) : 1)}>
+        <rect x={sMid - wS / 2 - 5} y={n2y - 18} width={wS + 10} height="25" rx="5" fill="none" stroke={WARN} strokeWidth="2.4" opacity={A.p('spells2', 0.3, 1.2)} />
+        <Lt x={X} y={n2y} s={19} w={700} anchor="end">objective: Secure Access</Lt>
+        <Lt x={sMid} y={n2y} s={19} w={700} anchor="middle">Secure</Lt>
+        <Lt x={X + 10 + wS + 10} y={n2y} s={19} w={700} anchor="start">Edge</Lt>
+        <OkDot x={X - wPre - 16} y={n2y - 6} r={9} o={okO} />
       </g>)
     }
   }
@@ -2179,7 +2241,7 @@ function SaseEverywhere({ A, P }) {
           {b === 3 && glowKey[i] && glowR(xs[i] - 30, 202, 60, 28, pk(A, glowKey[i], 1.2), 6)}
           {i === 2 && b === 1 && <rect x={xs[i] - 30} y={202} width="60" height="28" rx="6" fill="none" stroke={PRI} strokeWidth="1.8" strokeDasharray="5 4" opacity={A.p('private1', 0.3)} />}
           <Txt x={xs[i]} y={223} s={19} w={700}>{t}</Txt>
-          {b === 1 && okKey[i] && <OkDot x={xs[i] + 20} y={198} r={8} o={A.p(okKey[i], 0.3)} />}
+          {b === 1 && okKey[i] && <OkDot x={xs[i] + 30} y={216} r={8} o={A.p(okKey[i], 0.3)} />}
         </g>
       ))}
     </g>)
@@ -2189,7 +2251,14 @@ function SaseEverywhere({ A, P }) {
     const wo = b === 0 ? A.p('tunnel0', 0.3) : b === 1 ? 1 : fo(A, 'forwards2', 0.3)
     els.push(<g key="wb" opacity={wo}><WrapBar P={P} x={600} y={96} wrap={b === 0 ? A.p('tunnel0', 0.6, 0.2, lin) : 1} unwrap={b === 2 ? A.p('allows2', 0.6, 0, lin) : 0} enc={['tun']} blocks={[{ key: 'tun', text: 'tunnel · encrypted', kind: 'outer' }, { key: 'req', text: 'request', kind: 'payload' }]} /></g>)
     const cO = b === 1 ? 1 : b === 2 ? fo(A, 'allows2', 0.3) : 0
-    els.push(<g key="chk" opacity={cO}><Tag x={260} y={470} text="destination ✓" tone="ok" o={A.p('destination1', 0.35)} /><Tag x={260 + tagW('destination ✓') + 12} y={470} text="no records ✓" tone="ok" o={A.p('uploaded1', 0.35)} /></g>)
+    // each check under its own service in the strip (SWG, CASB, ZTNA)
+    els.push(<g key="chk" opacity={cO}>
+      <line x1={668} y1={238} x2={668} y2={250} stroke={OK} strokeWidth="2" opacity={A.p('destination1', 0.35)} />
+      <Tag x={668} y={266} text="destination ✓" anchor="middle" tone="ok" o={A.p('destination1', 0.35)} />
+      <line x1={728} y1={238} x2={728} y2={288} stroke={OK} strokeWidth="2" opacity={A.p('uploaded1', 0.35)} />
+      <Tag x={700} y={304} text="no records ✓" anchor="middle" tone="ok" o={A.p('uploaded1', 0.35)} />
+      <Tag x={802} y={174} text="identity ✓" anchor="middle" tone="ok" o={A.p('private1', 0.35, 0.4)} />
+    </g>)
   }
   // phone b0–b2: the composed row
   if (P && comp > 0.001) {
@@ -2212,7 +2281,7 @@ function SaseEverywhere({ A, P }) {
     els2.push(<g key="wb" opacity={b === 0 ? A.p('tunnel0', 0.3) : b === 1 ? 1 : fo(A, 'forwards2', 0.3)}><WrapBar P x={36} y={190} wrap={b === 0 ? A.p('tunnel0', 0.6, 0.2, lin) : 1} unwrap={b === 2 ? A.p('allows2', 0.6, 0, lin) : 0} enc={['tun']} blocks={[{ key: 'tun', text: 'tunnel · encrypted', kind: 'outer' }, { key: 'req', text: 'request', kind: 'payload' }]} bracket={false} /></g>)
     if (b === 0) els2.push(<Pkt key="rq" x={lp[0]} y={lp[1] - 34} t="" w={28} c="var(--accent-blue)" o={A.p('request0', 0.3) * fo(A, 'tunnel0', 0.3, 0.6)} />)
     const cO = b === 1 ? 1 : b === 2 ? fo(A, 'allows2', 0.3) : 0
-    els2.push(<g key="chk" opacity={cO}><Tag x={270} y={480} text="destination ✓" anchor="middle" tone="ok" o={A.p('destination1', 0.35)} /><Tag x={270} y={520} text="no records ✓" anchor="middle" tone="ok" o={A.p('uploaded1', 0.35)} /></g>)
+    els2.push(<g key="chk" opacity={cO}><Tag x={270} y={480} text="SWG: destination ✓" anchor="middle" tone="ok" o={A.p('destination1', 0.35)} /><Tag x={270} y={520} text="CASB: no records ✓" anchor="middle" tone="ok" o={A.p('uploaded1', 0.35)} /><Tag x={270} y={560} text="ZTNA: identity ✓" anchor="middle" tone="ok" o={A.p('private1', 0.35, 0.4)} /></g>)
     if (b === 2) {
       const f = A.p('forwards2', 0.9, 0, easeInOut)
       const r = A.p('reply2', 0.9, 0, easeInOut)
@@ -2269,15 +2338,75 @@ function SaseEverywhere({ A, P }) {
 // 24 · final — A modern Brightwater (`final-1-8`)
 // ====================================================================================================================
 const SIX = ['Three planes', 'SDN', 'Automation and code', 'SD-WAN', 'Zero trust', 'SASE and SSE']
-const LOOKS = [
-  { a: 'SDN', b: 'NFV', k: 'nfv4', sub: 'central control vs functions as software', ks: 'software4' },
-  { a: 'SDN', b: 'SD-WAN', k: 'wan4', sub: 'the idea vs applied to WAN links', ks: 'wan4' },
-  { a: 'authentication', b: 'authorization', k: 'authorization4', sub: 'who you are vs what you may do', ks: 'authorization4' },
-  { a: 'ZTNA', b: 'VPN', k: 'ztna4', sub: 'one app vs the whole network', ks: 'network4' },
-  { a: 'SASE', b: 'SSE', k: 'sse4', sub: 'SSE is the security half, no SD-WAN', ks: 'sse4' },
-  { a: 'drift', b: 'compliance', k: 'drift4', sub: ['differs vs', 'differs vs tested to a standard'], ks: ['comp4', 'standard4'] },
-  { a: 'static', b: 'dynamic inventory', k: 'static4', sub: ['by hand vs', 'by hand vs built at run time'], ks: ['hand4', 'time4'] },
+// the look-alike cards: { a, b, ga, gb (glyph kinds), ka, kb (the words that light each term), sa, sb (sub-lines) and
+// ea, eb ([cue, seconds after]: when each sub-line has finished typing) }
+const LOOK_GROUPS = [
+  { head: 'network', hk: 'net4', cards: [
+    { a: 'SDN', b: 'NFV', ga: 'ctrl', gb: 'vm', ka: 'sdn4', kb: 'nfv4', sa: 'centralizes decisions', sb: 'functions as software', ea: ['nfv4', 0], eb: ['software4', 0.6] },
+    { a: 'SDN', b: 'SD-WAN', ga: 'ctrl', gb: 'wan', ka: 'sdwan4', kb: 'wan4', sa: 'the idea', sb: 'applied to the WAN', ea: ['sdwan4', 1.2], eb: ['wan4', 0.6], kbEarly: 0.4 },
+  ] },
+  { head: 'security', hk: 'sec5', cards: [
+    { a: 'authentication', b: 'authorization', ga: 'badge', gb: 'key', ka: 'authn5', kb: 'authorization5', sa: 'who you are', sb: 'what you may do', ea: ['authorization5', 0], eb: ['authorization5', 1.8] },
+    { a: 'ZTNA', b: 'VPN', ga: 'oneapp', gb: 'net', ka: 'ztna5', kb: 'network5', sa: 'reaches one app', sb: 'reaches the network', ea: ['ztna5', 1.4], eb: ['network5', 0.6] },
+    { a: 'SASE', b: 'SSE', ga: 'sase', gb: 'shield', ka: 'sase5', kb: 'sse5', sa: 'SD-WAN + security', sb: 'security, no SD-WAN', ea: ['sase5', 1.0], eb: ['sse5', 0.6] },
+  ] },
+  { head: 'automation', hk: 'auto6', cards: [
+    { a: 'drift', b: 'compliance', ga: 'table', gb: 'ruler', ka: 'drift6', kb: 'comp6', sa: 'differs from intended', sb: 'tested to a standard', ea: ['comp6', 0], eb: ['standard6', 0.6] },
+    { a: 'static inventory', b: 'dynamic inventory', ga: 'list', gb: 'api', ka: 'static6', kb: 'dyn6', sa: 'kept by hand', sb: 'built at run time', pa: 'static', pb: 'dynamic', psa: 'inventory kept by hand', psb: 'inventory built at run time', ea: ['hand6', 0.6], eb: ['time6', 0.6] },
+  ] },
 ]
+// small pictures from the scenes that taught each half (drawn ~36 units, centred on 0,0)
+function LookGlyph({ kind, x, y, o = 1, c = PRI }) {
+  const sw = 2.4
+  const L = { stroke: c, strokeWidth: sw, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
+  let g = null
+  if (kind === 'ctrl') g = <g {...L}><rect x={-14} y={-17} width={28} height={16} rx="4" /><path d="M -12 12 L -2 -1 M 0 12 L 0 -1 M 12 12 L 2 -1" /><circle cx={-12} cy={14} r="3" fill={c} /><circle cx={0} cy={14} r="3" fill={c} /><circle cx={12} cy={14} r="3" fill={c} /></g>
+  else if (kind === 'vm') g = <g {...L}><rect x={-16} y={-16} width={32} height={32} rx="4" /><rect x={-9} y={-9} width={18} height={18} rx="2" strokeDasharray="4 3" /></g>
+  else if (kind === 'wan') g = <g {...L}><path d="M 0 -14 L 14 12 L -14 12 Z" /><circle cx={0} cy={-14} r="4" fill={c} /><circle cx={14} cy={12} r="4" fill={c} /><circle cx={-14} cy={12} r="4" fill={c} /></g>
+  else if (kind === 'badge') g = <g {...L}><rect x={-13} y={-17} width={26} height={34} rx="4" /><circle cx={0} cy={-4} r="5" /><path d="M -7 10 L 7 10" /></g>
+  else if (kind === 'key') g = <g {...L}><circle cx={-8} cy={0} r="7" /><path d="M -1 0 L 16 0 M 10 0 L 10 7 M 15 0 L 15 6" /></g>
+  else if (kind === 'oneapp') g = <g {...L}><path d="M -17 0 L 4 0" /><path d="M 0 -4 L 4 0 L 0 4" /><rect x={6} y={-8} width={14} height={16} rx="3" /></g>
+  else if (kind === 'net') g = <g {...L}><rect x={-17} y={-15} width={34} height={30} rx="5" /><circle cx={-7} cy={-5} r="2.6" fill={c} /><circle cx={7} cy={-5} r="2.6" fill={c} /><circle cx={-7} cy={6} r="2.6" fill={c} /><circle cx={7} cy={6} r="2.6" fill={c} /></g>
+  else if (kind === 'shield') g = <g {...L}><path d="M 0 -17 L 14 -11 L 14 0 C 14 9 7 14 0 17 C -7 14 -14 9 -14 0 L -14 -11 Z" /></g>
+  else if (kind === 'sase') g = <g {...L}><path d="M -10 -14 L 2 8 L -22 8 Z" /><g transform="translate(9 2) scale(0.6)"><path d="M 0 -17 L 14 -11 L 14 0 C 14 9 7 14 0 17 C -7 14 -14 9 -14 0 L -14 -11 Z" /></g></g>
+  else if (kind === 'table') g = <g {...L}><rect x={-16} y={-15} width={32} height={30} rx="3" /><path d="M -16 -5 L 16 -5 M -16 5 L 16 5 M -4 -15 L -4 15" /><path d="M 2 0 L 5 3 L 11 -3" stroke={OK} /></g>
+  else if (kind === 'ruler') g = <g {...L}><rect x={-18} y={-8} width={36} height={16} rx="2" /><path d="M -12 -8 L -12 0 M -6 -8 L -6 -3 M 0 -8 L 0 0 M 6 -8 L 6 -3 M 12 -8 L 12 0" /></g>
+  else if (kind === 'list') g = <g {...L}><rect x={-13} y={-17} width={26} height={34} rx="3" /><path d="M -7 -8 Q -4 -11 -1 -8 T 7 -8 M -7 0 Q -4 -3 -1 0 T 7 0 M -7 8 Q -4 5 -1 8 T 5 8" /></g>
+  else if (kind === 'api') g = <g {...L}><path d="M -8 -15 Q -14 -15 -14 -9 L -14 -3 Q -14 0 -17 0 Q -14 0 -14 3 L -14 9 Q -14 15 -8 15" /><path d="M 8 -15 Q 14 -15 14 -9 L 14 -3 Q 14 0 17 0 Q 14 0 14 3 L 14 9 Q 14 15 8 15" /><path d="M -6 0 L 6 0 M 2 -4 L 6 0 L 2 4" /></g>
+  return <g transform={`translate(${x} ${y})`} opacity={o}>{g}</g>
+}
+// sub-line progress: typed from the term's word, finished by [cue, +s]
+function subP(A, k, end) {
+  const s0 = A.since(k), s1 = A.since(end[0])
+  if (!Number.isFinite(s0) || !Number.isFinite(s1)) return A.p(k, 1, 0, lin)
+  const dur = Math.max(0.5, s0 - s1 + end[1])
+  return clamp(s0 / dur)
+}
+function LookCard({ A, P, c, y0, o }) {
+  if (o <= 0.001) return null
+  const [x0, x1] = P ? [24, 516] : [120, 840]
+  const h = P ? 124 : 96
+  const fa = A.p(c.ka, 0.4)
+  const fbE = c.kbEarly ? A.p(c.ka, 0.4, c.kbEarly) : A.p(c.kb, 0.4)
+  const ga = A.p(c.ka, 0.4), gb = A.p(c.kb, 0.4)
+  const pa = subP(A, c.ka, c.ea), pb = subP(A, c.kb, c.eb)
+  const hiA = pk(A, c.ka, 1), hiB = pk(A, c.kb, 1)
+  const ty = y0 + (P ? 44 : 40)
+  const filled = Math.max(fa, 0)
+  return (
+    <g opacity={o} data-obj="look card">
+      {glowR(x0, y0, x1 - x0, h, Math.max(hiA, hiB) * 0.8, 12)}
+      <rect x={x0} y={y0} width={x1 - x0} height={h} rx="12" fill="var(--surface)" stroke={filled > 0.5 ? PRI : SEC} strokeWidth="2" strokeDasharray={filled > 0.5 ? undefined : '7 6'} opacity={mix(0.45, 1, filled)} />
+      <LookGlyph kind={c.ga} x={x0 + (P ? 32 : 40)} y={ty - 7} o={ga} />
+      <Txt x={x0 + (P ? 60 : 76)} y={ty} s={P ? 20 : 22} w={900} anchor="start" o={fa}>{P && c.pa ? c.pa : c.a}</Txt>
+      <Txt x={P ? 270 : 480} y={ty} s={19} w={700} anchor="middle" fill={SEC} o={fa}>vs</Txt>
+      <Txt x={x1 - (P ? 60 : 76)} y={ty} s={P ? 20 : 22} w={900} anchor="end" o={fbE}>{P && c.pb ? c.pb : c.b}</Txt>
+      <LookGlyph kind={c.gb} x={x1 - (P ? 32 : 40)} y={ty - 7} o={gb} />
+      <Txt x={x0 + (P ? 20 : 76)} y={y0 + (P ? 80 : 74)} s={19} w={600} anchor="start" fill={SEC}>{typ(P && c.psa ? c.psa : c.sa, pa)}</Txt>
+      <Txt x={x1 - (P ? 20 : 76)} y={y0 + (P ? 108 : 74)} s={19} w={600} anchor="end" fill={SEC}>{typ(P && c.psb ? c.psb : c.sb, pb)}</Txt>
+    </g>
+  )
+}
 function Final18({ A, P }) {
   const b = A.b
   const G = clinicGeo(P, 'wan')
@@ -2285,7 +2414,7 @@ function Final18({ A, P }) {
   // b0: the open's rooms → the modern map
   const roomsO = b === 0 ? mix(0.35, 0.7, A.p('started0', 0.6)) * fo(A, 'modern0', 0.8) : 0
   const mapIn = b === 0 ? A.p('modern0', 0.8, 0.2) : 1
-  const look = b === 4 ? A.p('lookalikes4', 0.5) : 0
+  const look = b === 4 ? A.p('lookalikes4', 0.5) : b > 4 ? 1 : 0
   const six = b === 3 ? A.p('six3', 0.5) : 0
   if (roomsO > 0.001) {
     const scanHop = A.p('search0', 0.6, 0, easeInOut)
@@ -2301,7 +2430,7 @@ function Final18({ A, P }) {
   const mapDim = (1 - 0.9 * look) * (1 - 0.3 * six)
   if (mapIn > 0.001) {
     const ed = b >= 2 ? (b === 2 ? A.p('sdwan2', 0.4) : 1) : 0
-    const popO = b >= 2 ? (b === 2 ? A.p('pop2', 0.4) : 1) : 0
+    const popO = b >= 2 ? (b === 2 ? A.p('pop2', 0.4) : b === 3 ? mix(1, 0.35, A.p('six3', 0.5)) : 1) : 0
     const tunnels = ed > 0.001 ? [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t, p: b === 2 ? A.p('sdwan2', 0.8, 0.2) : 1 })) : []
     const paths = []
     if (b === 1) {
@@ -2370,7 +2499,7 @@ function Final18({ A, P }) {
         const cA = along2(nE, G.edges.HQ, 0.5 * cf), uA = along2(nE, rimOf(G.cloud, G.cloudS, nE), 0.7 * cf)
         els.push(<g key="flows" opacity={A.p('application2', 0.3) * fo(A, 'pop2', 0.4)}><FlowChip x={cA[0]} y={cA[1]} kind="call" s={0.8} /><FlowChip x={uA[0]} y={uA[1]} kind="xray" s={0.8} /></g>)
       }
-      els.push(<g key="sase" opacity={(b === 2 ? A.p('sase2', 0.35) : 1) * out}><Tag x={P ? 270 : 480} y={P ? 626 : 498} text="SASE = SD-WAN + SSE" anchor="middle" tone="neutral" /></g>)
+      els.push(<g key="sase" opacity={(b === 2 ? A.p('sase2', 0.35) : 1) * out}><Tag x={P ? 270 : 480} y={P ? 626 : 498} text="SASE = SD-WAN + SSE" anchor="middle" tone="neutral" minW={P ? tagW('SASE = SD-WAN + SSE') + 14 : 0} /></g>)
     }
   }
   // b3: six ideas, one theme
@@ -2400,20 +2529,20 @@ function Final18({ A, P }) {
     els.push(<g key="hist" opacity={hO}><Tag x={hx} y={hy} text="history: who · what · when · why ✓" anchor="middle" tone="ok" hi={pk(A, 'record', 1.2, 0.3)} />{burst(A, 'record', hx, hy, 24, OK)}</g>)
     void hy
   }
-  // b4: look-alikes
-  if (b === 4) {
-    const pairs = LOOKS.map(L => {
-      const pa = A.p(L.k, 0.5, 0, lin)
-      let sub = L.sub, ps = 1
-      if (Array.isArray(L.sub)) {
-        const [k1, k2] = L.ks
-        if (A.on(k2)) { sub = L.sub[1]; ps = mix(L.sub[0].length / L.sub[1].length, 1, A.p(k2, 0.8, 0, lin)) } else { sub = L.sub[0]; ps = A.p(k1, 0.5, 0, lin) }
-      } else ps = A.p(L.ks, 0.8, L.ks === L.k ? 0.5 : 0, lin)
-      return { a: L.a, b: L.b, pa, pb: pa, sub, ps }
-    })
-    const page = P ? (A.on('sse4') ? [4, 7] : [0, 4]) : undefined
-    els.push(<LookAlikes key="la" P={P} layout="cards" pairs={pairs} page={page} o={look} />)
-    els.push(<g key="ready">{burst(A, 'ready4', P ? 270 : 480, P ? 340 : 300, 40, OK)}<g opacity={A.p('ready4', 0.35)}><Tag x={P ? 270 : 710} y={P ? 630 : 368} text="ready for part two ✓" anchor="middle" tone="ok" /></g></g>)
+  // b4–b6: the look-alikes, one group per beat (network / security / automation)
+  if (b >= 4) {
+    const grp = LOOK_GROUPS[b - 4]
+    const hO = b === 4 ? A.p('lookalikes4', 0.4) : 1
+    els.push(<g key="lah" opacity={hO}><Txt x={P ? 40 : 120} y={P ? 66 : 56} s={P ? 22 : 24} w={900} anchor="start">Look-alikes</Txt></g>)
+    const gO = A.p(grp.hk, 0.4)
+    const gx = (P ? 40 : 120) + textW('Look-alikes', P ? 22 : 24) * 1.0 + 20
+    els.push(<g key={`gh${b}`} opacity={gO}><Tag x={gx} y={P ? 59 : 48} text={grp.head} tone="warn" hi={pk(A, grp.hk, 1)} /></g>)
+    const top = P ? 96 : 86, pitch = P ? 136 : 106
+    grp.cards.forEach((c, i) => els.push(<LookCard key={`lc${b}-${i}`} A={A} P={P} c={c} y0={top + i * pitch} o={b === 4 ? A.p('lookalikes4', 0.4, 0.2) : 1} />))
+    if (b === 6) {
+      const ry = P ? 420 : 340
+      els.push(<g key="ready">{burst(A, 'ready6', 270 + (P ? 0 : 210), ry, 40, OK)}<g opacity={A.p('ready6', 0.35)}><Tag x={P ? 270 : 480} y={ry} text="ready for part two ✓" anchor="middle" tone="ok" hi={pk(A, 'ready6', 1.2, 0.2)} /></g></g>)
+    }
   }
   return <g data-obj="final">{els}</g>
 }
