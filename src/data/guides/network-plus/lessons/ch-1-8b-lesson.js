@@ -407,11 +407,11 @@ const LESSON_1_8B = {
         ],
         // one column (no second example): the table's job is the field order and the sizes
         cols: [{ name: 'Leaf1 → Leaf4', vals: { eth: 'to the next hop (a spine)', ip: '10.255.0.1 → 10.255.0.4', udp: 'dst port 4789', vx: 'VNI 5010 (24 bits)', orig: 'VM-A → VM-B, untouched' } }],
-        // CC9: per-group cues, two phone rows of 25, the short label, the typed total. The plan's visual says out: 'cost';
-        // its SHOW gives b3 «cost» with the chapter's default key, cost3
+        // CC9: per-group cues, two phone rows of 25, the short label, the typed total.
+        // round 2 (motion S3): the ruler stays up through «cost» and leaves on b4's «links» (np-1-8c hands its 50 to the MtuBar)
         ruler: {
           cue: 'add',
-          out: 'cost3',
+          out: 'links4',
           rows: [{ label: 'Wrap', cue: 'add', groupCues: ['fourteen3', 'twenty3', 'eight3', 'eight3k2'], pWrap: 25, total: { text: '= 50 bytes', cue: 'fifty3' }, groups: [['Eth 14', 14], ['IP 20', 20], ['UDP 8', 8], ['VXLAN 8', 8]] }],
         },
       },
@@ -1091,7 +1091,7 @@ const LESSON_1_8B = {
         // b1
         {
           say: 'And if the real problem is not enough IPv4 addresses for every device? Then IPv6, with NAT64 for the places that are still IPv4-only. Dual stack can\'t be the answer there, because it still needs IPv4 everywhere.',
-          cues: { enough1: 'enough', ipv61: 'ipv6', dual1: 'dual', everywhere1: 'everywhere' },
+          cues: { enough1: 'enough', ipv61: 'ipv6', dual1: 'dual', cant1: 'cant', everywhere1: 'everywhere' },
         },
         // b2 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: dual stack runs both. Tunneling carries IPv6 inside IPv4, and six-in-four is protocol forty-one. And NAT64 with DNS64 translates, using the six four, F F nine B prefix.' },

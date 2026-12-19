@@ -583,7 +583,7 @@ function WrapOpen({ A, P }) {
             const r = Math.floor(i / C.cols), c = i % C.cols
             const f = clamp(cells * 32 - i)
             const x = C.x0 + c * C.w, y = C.y0[r]
-            return <rect key={i} x={x + 1} y={y} width={C.w - 2} height={C.h} rx="3" fill={f > 0.5 ? tint('var(--accent-blue)', 40) : 'none'} stroke="var(--accent-blue)" strokeWidth="1.5" opacity={A.p('thirtytwo3', 0.2) * (f > 0.5 ? 1 : 0.35)} />
+            return <rect key={i} x={x + 1} y={y} width={C.w - 2} height={C.h} rx="3" fill={f > 0.5 ? tint('var(--accent-blue)', 40) : 'none'} stroke="var(--accent-blue)" strokeWidth="1.5" opacity={A.p('out3', 0.3, 0.3) * (f > 0.5 ? 1 : 0.6)} />
           })}
           {counter > 0.001 && <Tag x={G.counter[0]} y={G.counter[1]} text="≈ 4.3 billion" s={22} o={clamp(counter)} P={P} />}
           {G.devX.map((dx, i) => {
@@ -757,7 +757,7 @@ function VxlanWhy({ A, P }) {
   const hull = A.p('same4', 0.8)
   const segTag = A.p('segment4', 0.4, 0, backOut)
   const clusters = A.p('clusters4', 0.4)
-  const bcast = Number.isFinite(A.since('bcast')) ? clamp(A.since('bcast') / 0.9) : 0
+  const bcast = Number.isFinite(A.since('bcast')) ? clamp(A.since('bcast') / 1.4) : 0
   const app = A.p('applications4', 0.4, 0, backOut)
   // b5–b6
   const vlanTag = A.p('vlan5', 0.35, 0, backOut)
@@ -819,8 +819,9 @@ function VxlanWhy({ A, P }) {
           })}
           {bcast > 0.001 && bcast < 0.999 && (() => {
             const a = slotC(P, G, 1, 1), b = slotC(P, G, 2, 1)
-            const m = [(a[0] + b[0]) / 2, a[1]]
-            return <g>{[0, 0.45].map(d => { const q = clamp(bcast * 1.6 - d); return q > 0.001 && q < 0.999 && <circle key={d} cx={m[0]} cy={m[1]} r={mix(8, P ? 30 : 36, q)} fill="none" stroke={WARN} strokeWidth="3" opacity={1 - q} /> })}</g>
+            // one cluster server broadcasts to the other: rings grow out of rack 2's dot until they reach rack 3's
+            const reach = b[0] - a[0]
+            return <g><circle cx={a[0]} cy={a[1]} r={P ? 9 : 10} fill={WARN} opacity={1 - bcast} />{[0, 0.35].map(d => { const q = clamp(bcast * 1.5 - d); return q > 0.001 && q < 0.999 && <circle key={d} cx={a[0]} cy={a[1]} r={mix(10, reach, q)} fill="none" stroke={WARN} strokeWidth="3" opacity={1 - q} /> })}</g>
           })()}
           {app > 0.001 && (() => {
             const [x, y] = slotC(P, G, 1, 0)
@@ -1333,7 +1334,7 @@ function VxlanWalk({ A, P }) {
           </g>
         )
       })()}
-      {pk > 0.001 && pk < 0.999 && <Pkt x={pkAt[0]} y={pkAt[1]} t="" w={30} />}
+      {pk > 0.001 && pk < 0.999 && <Pkt x={pkAt[0]} y={pkAt[1]} t="to VM-B" />}
       <StepLane A={A} P={P} />
     </g>
   )
@@ -1354,7 +1355,8 @@ function HeadersMtu({ A, P, scene }) {
   const rowGlow = (row, k, key) => { const r = L.row(row); return k > 0.001 ? <rect key={key} x={r.x - 4} y={r.y - 4} width={r.w + 8} height={r.h + 8} rx="13" fill={WARN} opacity={0.22 * clamp(k)} /> : null }
   const tableO = 1 - A.p('links4', 0.4)
   const rulOn = A.p('add', 0.45)
-  const marks = 1 - rulOn * (1 - A.p('cost3', 0.4))
+  const rulUp = rulOn * (1 - A.p('links4', 0.4))
+  const marks = 1 - rulUp
   const outside = A.p('outside0', 0.35, 0, backOut)
   const spine = A.p('spine0', 0.35, 0, backOut)
   const size14 = bumpK(A, 'fourteen0', 1.0)
@@ -1378,7 +1380,7 @@ function HeadersMtu({ A, P, scene }) {
   const lx = S.xOf(1500)
   const fs = P ? 19 : 20
   const ticks = P ? [0, 500, 1000, 1500] : [0, 250, 500, 750, 1000, 1250, 1500]
-  const tickLabels = P ? (plus > 0.5 ? [0, 1000] : [0, 1000, 1500]) : ticks
+  const tickLabels = plus > 0.5 ? (P ? [0, 1000] : ticks.filter(v => v !== 1500)) : P ? [0, 1000, 1500] : ticks
   return (
     <g>
       {tableO > 0.001 && (
@@ -1388,13 +1390,20 @@ function HeadersMtu({ A, P, scene }) {
           </g>
           <HeaderFields A={A} P={P} scene={sc} />
           {/* the dimmed table peeks out left of the ruler card on desktop: cover that strip while the ruler is up */}
-          {!P && rulOn * (1 - A.p('cost3', 0.4)) > 0.001 && <rect x={24} y={top - 12} width={45} height={L.bottom - top + 24} fill="var(--background)" opacity={rulOn * (1 - A.p('cost3', 0.4))} />}
+          {!P && rulUp > 0.001 && (
+            <g opacity={rulUp}>
+              <rect x={24} y={top - 6} width={54} height={L.bottom - top + 12} fill="var(--surface)" opacity="0.96" />
+              <path d={`M 78 ${top - 6} L 38 ${top - 6} Q 24 ${top - 6} 24 ${top + 8} L 24 ${L.bottom - 8} Q 24 ${L.bottom + 6} 38 ${L.bottom + 6} L 78 ${L.bottom + 6}`} fill="none" stroke="var(--border)" strokeWidth="1.5" />
+            </g>
+          )}
           {/* the running total, 14 → 34 → 42, beside where the ruler's own "= 50 bytes" lands on «fifty» */}
+          {/* «cost»: the 50-byte total glows (the ruler stays up until «links») */}
+          {bumpK(A, 'cost3', 1.2) > 0.001 && <rect x={P ? 380 : 740} y={P ? 380 : 150} width={P ? 128 : 118} height={P ? 28 : 28} rx="7" fill={WARN} opacity={0.35 * bumpK(A, 'cost3', 1.2)} />}
           {(() => {
             const steps = [['fourteen3', 14], ['twenty3', 34], ['eight3', 42], ['eight3k2', 50]]
             let n = 0
             steps.forEach(([k, v]) => { if (A.on(k)) n = v })
-            const ro = A.p('fourteen3', 0.3) * (1 - A.p('fifty3', 0.25)) * (1 - A.p('cost3', 0.4))
+            const ro = A.p('fourteen3', 0.3) * (1 - A.p('fifty3', 0.25))
             if (!n || ro <= 0.001) return null
             return <Txt x={P ? 500 : 850} y={P ? 400 : 170} s={P ? 19 : 20} w={900} anchor="end" o={ro}>{`= ${n} bytes`}</Txt>
           })()}
@@ -1405,7 +1414,6 @@ function HeadersMtu({ A, P, scene }) {
             {charGlow(3, 9, 17, bumpK(A, 'bits24', 1.2), 'b')}
             {charGlow(4, 0, origVal.length - 1, bumpK(A, 'data2', 1.0), 'd')}
             {lidO > 0.001 && <rect x={vx - 8} y={valY(4) - sz - 6} width={mw(origVal, sz) + 16} height={sz + 16} rx="8" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="7 5" opacity={lidO} />}
-            {spine > 0.001 && !P && <Dev type="switch" x={W - hlx - 26} y={top + rh / 2} s={0.34} o={clamp(spine)} />}
             {outside > 0.001 && <Tag x={P ? 28 : 800} y={P ? 124 : 62} anchor={P ? 'start' : 'middle'} text="outside → in" s={19} o={clamp(outside)} P={P} />}
           </g>
         </g>
@@ -1424,7 +1432,25 @@ function HeadersMtu({ A, P, scene }) {
               { from: 0, to: 1500, p: A.p('full4', 0.8, 0, lin), label: 'VM’s packet 1500', hi: bumpK(A, 'fit5', 1.0) },
               { from: 1500, to: 1550, kind: 'out', p: out, cross, crossTone: 'neutral', drop: dropK, neutral: fit, ok: fit },
             ]} />
-          {plus > 0.001 && <Txt x={P ? 506 : S.xOf(1525)} y={P ? 368 : 240} s={fs} w={900} anchor={P ? 'end' : 'middle'} fill={WARN} o={plus}>+ 50</Txt>}
+          {plus > 0.001 && <Txt x={P ? 506 : S.xOf(1500) + 4} y={P ? 368 : G.y + G.h + 26} s={fs} w={900} anchor={P ? 'end' : 'start'} fill={WARN} o={plus}>+ 50</Txt>}
+          {/* the 50 bytes just summed: on «links» the ruler's row shrinks into one gold "50" block that waits at the right,
+              and on «adds» it drops onto the end of the VM's packet (where the overflow segment takes over) */}
+          {(() => {
+            const k = A.p('links4', 0.8, 0, easeInOut)
+            const d = A.p('adds4', 0.5, 0, easeInOut)
+            const bo = A.p('links4', 0.2) * (1 - A.p('adds4', 0.3, 0.4))
+            if (bo <= 0.001) return null
+            const from = P ? [40, 245, 450, 94] : [170, 182, 680, 36]
+            const wait = P ? [458, 196, 44, 30] : [878, 136, 44, 30]
+            const land = [S.xOf(1500), G.y + 6, Math.max(6, S.xOf(1550) - S.xOf(1500)), G.h - 12]
+            const r = from.map((v, i) => mix(mix(v, wait[i], k), land[i], d))
+            return (
+              <g opacity={bo}>
+                <rect x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx="5" fill={tint(WARN, 45)} stroke={WARN} strokeWidth="2" />
+                {r[2] > 36 && r[2] < 90 && <Txt x={r[0] + r[2] / 2} y={r[1] + r[3] / 2 + 7} s={19} w={900}>50</Txt>}
+              </g>
+            )
+          })()}
           {gt > 0.001 && <Txt x={P ? 270 : 480} y={P ? 400 : 372} s={P ? 21 : 22} w={900} fill={WARN} o={clamp(gt)}>1550 &gt; 1500</Txt>}
           {A.p('jumbo5', 0.35) > 0.001 && <Tag x={P ? 270 : 920} y={P ? 400 : 372} anchor={P ? 'middle' : 'end'} text="jumbo frames" s={19} o={A.p('jumbo5', 0.35)} P={P} />}
           {chopO > 0.001 && (() => {
@@ -1456,30 +1482,55 @@ const TEN_ROWS = [
   { label: 'Reach', key: 'network3', a: ['one switched network', 'campus3'], b: ['any routed network', 'routed4'], sub: ['+ between data centers', '+ data center links', 'centers4'] },
   { label: 'Extra size', key: 'four4', a: ['4 bytes', 'four4'], b: ['≈ 50 bytes', 'fifty4'], sub: ['raise the MTU', 'raise the MTU', 'fifty4', 0.3], pop: true },
 ]
-// b4's extra size as a picture: the same 1500-byte frame twice on ONE scale, a 4-byte VLAN tag inside the first («four»)
-// and a 50-byte VXLAN wrapper in front of the second («fifty»; the last words, so it pops whole)
-function TagVsWrap({ A, P }) {
-  const r1 = A.p('four4', 0.35), r2 = A.p('fifty4', 0.25)
-  if (r1 <= 0.001 && r2 <= 0.001) return null
-  const G = P ? { lx: 24, x0: 100, ppu: 0.22, y: [556, 604], h: 22, s: 19 } : { lx: 60, x0: 220, ppu: 0.4, y: [446, 488], h: 24, s: 20 }
-  const fw = 1500 * G.ppu
-  const row = (i, o, extra) => {
-    const y = G.y[i]
-    const [ex, ew, label, c] = extra
-    return (
-      <g key={i} opacity={o}>
-        <Txt x={G.lx} y={y + 7} s={G.s} w={800} anchor="start">{i ? 'VXLAN' : 'VLAN'}</Txt>
-        <rect x={G.x0 + (i ? 50 * G.ppu : 0)} y={y - G.h / 2} width={fw} height={G.h} rx="5" fill={tint('var(--accent-blue)', 25)} stroke="var(--accent-blue)" strokeWidth="2" />
-        <Txt x={G.x0 + (i ? 50 * G.ppu : 0) + fw / 2} y={y + 7} s={19} w={700}>frame 1500</Txt>
-        <rect x={ex} y={y - G.h / 2 - 3} width={Math.max(3, ew)} height={G.h + 6} rx="2" fill={tint(WARN, 55)} stroke={WARN} strokeWidth="2" />
-        <Txt x={G.x0 + 50 * G.ppu + fw + 12} y={y + 7} s={G.s} w={900} anchor="start" fill={c}>{label}</Txt>
-      </g>
-    )
-  }
+// b3–b4 as pictures under the two columns (the ID-size row stays text): VLAN = a frame with a thin 4-byte tag, inside ONE
+// switched network; VXLAN = the same frame behind a 50-byte wrapper, carried over a routed link between two data
+// centers. Both bars use one scale (so +4 vs +50 is visible), and every outline is on screen from «mix-up».
+function TravelReach({ A, P }) {
+  const set = A.p('mixup', 0.5, 0.3)
+  if (set <= 0.001) return null
+  const fs = P ? 19 : 20
+  const G = P
+    ? { box: [24, 250, 258, 404], sw: [50, 272], barY: 330, f0: 36, ppu: 0.133, tagAt: 0.12, cap: [141, 368], net: [141, 394],
+        dc: [[282, 248, 342, 296], [456, 248, 516, 296]], link: 272, bar1: 292, vcap: [[398, 366], [398, 390], [398, 414]] }
+    : { box: [284, 236, 572, 404], sw: [316, 262], barY: 330, f0: 316, ppu: 0.147, tagAt: 0.12, cap: [428, 368], net: [428, 394],
+        dc: [[612, 232, 684, 288], [836, 232, 908, 288]], link: 260, bar1: 618, vcap: [[760, 366], [760, 392], [760, 418]] }
+  const fw = 1500 * G.ppu, bh = P ? 22 : 24
+  const tag = A.p('tag3', 0.4), netK = A.p('network3', 0.4), camp = A.p('campus3', 0.35)
+  const wrapK = A.p('wrapped4', 0.5), routed = A.p('routed4', 0.4), centers = A.p('centers4', 0.35)
+  const four = A.p('four4', 0.35, 0, backOut), fifty = A.p('fifty4', 0.25)
+  const go = A.p('routed4', 1.0, 0.3, easeInOut)
+  const lx0 = G.dc[0][2], lx1 = G.dc[1][0]
+  const ww = 50 * G.ppu
+  const vx0 = G.bar1 + ww * wrapK
   return (
-    <g data-obj="tag vs wrap">
-      {row(0, r1, [G.x0 + 60 * G.ppu, 4 * G.ppu, '+4', WARN])}
-      {row(1, r2, [G.x0, 50 * G.ppu, '+50', WARN])}
+    <g opacity={set} data-obj="travel and reach">
+      {/* VLAN: one switched network */}
+      <rect x={G.box[0]} y={G.box[1]} width={G.box[2] - G.box[0]} height={G.box[3] - G.box[1]} rx="14" fill="none" stroke={netK > 0.5 ? PRI : SEC} strokeWidth={mix(1.8, 2.6, netK)} strokeDasharray="8 6" opacity={mix(0.5, 1, netK)} />
+      <Dev type="switch" x={G.sw[0]} y={G.sw[1]} s={P ? 0.32 : 0.38} o={mix(0.5, 1, netK)} hi={bumpK(A, 'network3', 1.0)} />
+      <rect x={G.f0} y={G.barY - bh / 2} width={fw} height={bh} rx="5" fill={tag > 0.001 ? tint('var(--accent-blue)', 25) : 'none'} stroke="var(--accent-blue)" strokeWidth="2" opacity={mix(0.5, 1, tag)} />
+      {tag > 0.001 && <Txt x={G.f0 + fw * 0.6} y={G.barY + 7} s={19} w={700} o={tag}>frame 1500</Txt>}
+      {tag > 0.001 && <rect x={G.f0 + fw * G.tagAt} y={G.barY - bh / 2 - 4} width={Math.max(4, 4 * G.ppu)} height={bh + 8} rx="1.5" fill={WARN} opacity={tag} />}
+      {four > 0.001 && <Txt x={G.f0 + fw * G.tagAt + 2} y={G.barY - bh / 2 - 10} s={fs} w={900} fill={WARN} o={clamp(four)}>+4</Txt>}
+      <Txt x={G.cap[0]} y={G.cap[1]} s={19} w={700} fill={SEC} o={tag}>{typ('a tag inside the frame', tp(A, 'tag3', 'a tag inside the frame', 0.2))}</Txt>
+      <Txt x={G.net[0]} y={G.net[1]} s={19} w={800} o={camp}>one switched network</Txt>
+      {/* VXLAN: a routed link between two data centers */}
+      {G.dc.map(([x0, y0, x1, y1], i) => (
+        <g key={i} opacity={mix(0.5, 1, Math.max(routed, centers))}>
+          <Glow x0={x0 - 4} y0={y0 - 4} w={x1 - x0 + 8} h={y1 - y0 + 8} k={bumpK(A, 'centers4', 1.2, i * 0.3)} rx={10} />
+          <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+          <Txt x={(x0 + x1) / 2} y={(y0 + y1) / 2 + 7} s={19} w={800} o={centers}>{`DC ${i + 1}`}</Txt>
+        </g>
+      ))}
+      <line x1={lx0} y1={G.link} x2={lx1} y2={G.link} stroke={routed > 0.5 ? PRI : SEC} strokeWidth="3" opacity={mix(0.5, 1, routed)} />
+      <g transform={`translate(${(lx0 + lx1) / 2} ${G.link}) scale(${P ? 0.6 : 0.7})`} opacity={mix(0.5, 1, routed)}><circle r="16" fill="var(--background)" /><Glyph kind="router" c={PRI} /></g>
+      {go > 0.001 && go < 0.999 && <rect x={mix(lx0, lx1, go) - 9} y={G.link - 16} width="18" height="12" rx="3" fill={WARN} stroke={PRI} strokeWidth="1.4" />}
+      <rect x={vx0} y={G.barY - bh / 2} width={fw} height={bh} rx="5" fill={wrapK > 0.001 ? tint('var(--accent-blue)', 25) : 'none'} stroke="var(--accent-blue)" strokeWidth="2" opacity={mix(0.5, 1, wrapK)} />
+      {wrapK > 0.001 && <Txt x={vx0 + fw * 0.55} y={G.barY + 7} s={19} w={700} o={wrapK}>frame 1500</Txt>}
+      {wrapK > 0.001 && <rect x={G.bar1} y={G.barY - bh / 2 - 4} width={ww * wrapK} height={bh + 8} rx="2" fill={tint(WARN, 60)} stroke={WARN} strokeWidth="2" />}
+      {fifty > 0.001 && <Txt x={G.bar1} y={G.barY - bh / 2 - 10} s={fs} w={900} anchor="start" fill={WARN} o={fifty}>+50</Txt>}
+      <Txt x={G.vcap[0][0]} y={G.vcap[0][1]} s={19} w={700} fill={SEC} o={wrapK}>{typ('whole frame in UDP/IP', tp(A, 'wrapped4', 'whole frame in UDP/IP', 0.2))}</Txt>
+      <Txt x={G.vcap[1][0]} y={G.vcap[1][1]} s={19} w={800} o={routed}>any routed network</Txt>
+      <Txt x={G.vcap[2][0]} y={G.vcap[2][1]} s={19} w={800} o={centers}>between data centers</Txt>
     </g>
   )
 }
@@ -1584,8 +1635,8 @@ function VxlanTenants({ A, P }) {
           <Txt x={hx[0]} y={headY} s={fs} w={800} anchor="start" fill={SEC} o={A.p('vlan3', 0.35)}>VLAN (802.1Q)</Txt>
           <Txt x={hx[1]} y={headY} s={fs} w={800} anchor="start" fill={SEC} o={A.p('vxlan3', 0.35)}>VXLAN</Txt>
           <line x1={P ? 24 : 60} y1={headY + 14} x2={P ? 516 : 900} y2={headY + 14} stroke="var(--border)" strokeWidth="1.5" />
-          <line x1={hx[1] - 18} y1={headY - 26} x2={hx[1] - 18} y2={rowY(3) + (P ? 60 : 36)} stroke="var(--border)" strokeWidth="1.5" />
-          {TEN_ROWS.map((r, i) => {
+          <line x1={hx[1] - 18} y1={headY - 26} x2={hx[1] - 18} y2={rowY(0) + (P ? 40 : 24)} stroke="var(--border)" strokeWidth="1.5" />
+          {TEN_ROWS.slice(0, 1).map((r, i) => {
             const y = rowY(i)
             const lo = A.p(r.key, 0.35)
             // the last row lands on the beat's last words: it pops whole (a typed line would never finish)
@@ -1601,7 +1652,7 @@ function VxlanTenants({ A, P }) {
               </g>
             )
           })}
-          <TagVsWrap A={A} P={P} />
+          <TravelReach A={A} P={P} />
         </g>
       )}
       <DockChip P={P} text={WB_DOCK_18B[0][1]} mark="done" o={job} hi={bumpK(A, 'job2', 1.0)} />
@@ -1780,7 +1831,7 @@ function Dci({ A, P }) {
   const vx = clamp(vAt[0], 30 + vsz.w / 2, W - 30 - vsz.w / 2)
   // VTEPs and the wrapped frame across the DCI
   const vtepO = A.p('vteps2', 0.4, 0, backOut)
-  const vPill = S => (P ? [S.lf[0][0] - 22, S.lf[0][1], 'end'] : [S.lf[0][0], S.lf[0][1] - 30, 'middle'])
+  const vPill = S => (P ? [S.lf[0][0] - 22, S.lf[0][1] - 20, 'end'] : [S.lf[0][0], S.lf[0][1] - 30, 'middle'])
   const wrapO = A.p('wrap2', 0.35, 0, backOut) * (1 - A.p('carries2', 0.3, 1.0))
   const go = A.p('carries2', 1.0, 0, easeInOut)
   const cAt = pointAlong([[S0.lf[0][0] + (P ? 60 : 0), S0.lf[0][1]], la, lb, [S1.lf[0][0] + (P ? 60 : 0), S1.lf[0][1]]], go)
@@ -1813,7 +1864,7 @@ function Dci({ A, P }) {
   const unwO = A.p('unwraps4', 0.3) * (1 - A.p('notes4', 0.4, 0.8))
   // «share»: a copy of the card slides to the main site; «flooding»: a ghost "flood" with a neutral ✕
   const shareK = A.p('share4', 1.2, 0, easeInOut)
-  const shareO = A.on('share4') && A.since('share4') < 1.6 ? 0.7 * (1 - clamp((A.since('share4') - 0.9) / 0.6)) : 0
+  const shareO = A.p('share4', 0.3) * (1 - A.p('picture5', 0.4))
   const floodO = A.on('flooding4') && A.since('flooding4') < 2.4 ? Math.min(1, A.since('flooding4') / 0.3) * (1 - clamp((A.since('flooding4') - 1.6) / 0.8)) : 0
   const bgp = A.p('bgp4', 0.35)
   const nameOnly = A.p('details4', 0.35, 0, backOut) * (1 - A.p('picture5', 0.4))
@@ -1876,8 +1927,14 @@ function Dci({ A, P }) {
             return <PartsChip x={P ? lx0 + 70 : lx0 + 105} y={ly0 - (P ? 0 : 35)} parts={['VNI', 'frame']} s={19} h={30} o={unwO} partO={[1 - unw, 1]} partDy={[-30 * unw, 0]} hi={[0, bumpK(A, 'unwraps4', 0.9, 0.5)]} />
           })()}
           {shareO > 0.001 && (() => {
-            const tx = P ? 0 : -460 * shareK, ty = P ? -470 * shareK : 120 * shareK
-            return <rect x={CD[0] + tx} y={CD[1] + ty} width={CD[2] - CD[0]} height={CD[3] - CD[1]} rx="12" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" opacity={shareO} />
+            const pts = P ? [[516, 610], [526, 610], [526, 176], [518, 176]] : [[520, 140], [430, 140], [430, 262], [214, 262]]
+            const at = pointAlong(pts, shareK)
+            return (
+              <g>
+                <PathD pts={pts} p={Math.min(1, shareK * 1.4)} c={PRI} w={2.4} head />
+                {shareK < 0.98 && <g opacity={shareO}><rect x={at[0] - 16} y={at[1] - 11} width="32" height="22" rx="4" fill="var(--surface)" stroke={PRI} strokeWidth="2" /><path d={`M ${at[0] - 10} ${at[1] - 4} L ${at[0] + 10} ${at[1] - 4} M ${at[0] - 10} ${at[1] + 3} L ${at[0] + 6} ${at[1] + 3}`} stroke={PRI} strokeWidth="1.8" /></g>}
+              </g>
+            )
           })()}
           {floodO > 0.001 && (
             <g opacity={floodO}>

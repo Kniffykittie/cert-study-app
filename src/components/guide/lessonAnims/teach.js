@@ -194,7 +194,11 @@ function PartMap({ A, P, scene }) {
         const recapOpenP = !!rcI && P && !compact
         // recap chips on the phone: the latest one whose cue has started replaces the compact card's line
         // (not for the part this map is closing: once "You are here" moves on, its folded row shows its title again)
-        const chipNow = rcI && P && i !== cur ? rcI.chips.reduce((acc, [t, k]) => (A.on(k) ? [t, k] : acc), null) : null
+        // (chapter 1.8 round 2: the last chip steps back to the part's title 3.5 s after its word, so the folded row
+        // doesn't end up naming only the last tool, as if that were the whole part)
+        const chipLast = rcI && P && i !== cur ? rcI.chips.reduce((acc, [t, k], j) => (A.on(k) ? [t, k, j] : acc), null) : null
+        const chipNow = chipLast && (chipLast[2] < rcI.chips.length - 1 || A.reduced || A.since(chipLast[1]) < 3.5) ? chipLast : null
+        const chipBack = chipLast && !chipNow ? A.p(chipLast[1], 0.35, 3.5) : 1
         // wrapItems (desktop): each topic's lines, and the line each topic starts on
         const itemFs = hasRecap ? 19 : sz
         const wrapOn = !!v.wrapItems && !P && n > 1
@@ -219,7 +223,7 @@ function PartMap({ A, P, scene }) {
             {compact
               ? (chipNow
                 ? <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill="var(--text-primary)" o={co * A.p(chipNow[1], 0.35)}>{`Part ${i + 1}: ${chipNow[0]}`}</Txt>
-                : <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co}>{compactText}</Txt>)
+                : <Txt x={c.x + 20} y={c.y + 38} s={sz} w={900} anchor="start" fill={isCur ? 'var(--purple-text)' : 'var(--text-secondary)'} o={co * chipBack}>{compactText}</Txt>)
               : <Txt x={c.x + 20} y={c.y + 36} s={sz} w={900} anchor="start" fill={isCur || act(i) > 0.5 ? 'var(--purple-text)' : 'var(--text-secondary)'} o={fo}>{n === 1 ? "Today's class" : `Part ${i + 1}`}</Txt>}
             {dn && <Check x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} s={(compact ? 0.9 : 0.85) * popK} o={compact ? Math.max(co, 0.001) : fo} />}
             {dn && donePop && <Burst x={compact ? c.x + c.w - 30 : c.x + 104} y={c.y + (compact ? 31 : 29)} r={16} s={A.since(donePop)} reduced={A.reduced} color="var(--purple-text)" />}

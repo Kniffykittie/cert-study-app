@@ -1133,9 +1133,10 @@ function IPv6Prefix({ A, P }) {
         const xA = r0.x - 7, xB = (r2.x + r2.w + r3.x) / 2, xC = r3.x + r3.w / 2
         const xm = mix(mix(xA, xB, mk1), xC, mk2)
         const amb = mk2 > 0.5
-        return <line x1={xm} y1={r3.y - 14} x2={xm} y2={r3.y + r3.h + 14} stroke={amb ? WARN : PRI} strokeWidth={amb ? 3.4 : 2.4} strokeLinecap="round" opacity={mkO} />
+        // two ticks, above and below the tiles, so the marker never crosses a digit or a label
+        return <g opacity={mkO} stroke={amb ? WARN : PRI} strokeWidth={amb ? 3.4 : 2.4} strokeLinecap="round"><line x1={xm} y1={r3.y - 4} x2={xm} y2={r3.y + 8} /><line x1={xm} y1={r3.y + r3.h - 8} x2={xm} y2={r3.y + r3.h + 8} /></g>
       })()}
-      {plus8 > 0.001 && r4 && <Lt x={r4.x + r4.w / 4} y={r4.y + r4.h + 22} s={19} w={800} o={plus8}>+8 bits</Lt>}
+      {plus8 > 0.001 && r4 && <Lt x={r4.x + r4.w / 2 - 8} y={r4.y + r4.h + 24} s={19} w={800} anchor="end" o={plus8}>+8 bits</Lt>}
       {pill56 > 0.001 && (() => {
         const last = L.rects[7]
         const pw = Math.max(64, tw(pillTxt, 22, 0.6) + 22)
@@ -1248,7 +1249,10 @@ function IPv6Types({ A, P }) {
   // the anycast beat (b6) takes the space above the global segment: the heading (phones), the global label and the
   // ff02 chips step aside
   const anyOut = A.p('anycast5', 0.3)
-  const headO = trapDim * (P ? 1 - anyOut : 1)
+  const headO = trapDim * (P ? 1 - anyOut : 1 - A.p('trap6', 0.3))
+  // older callouts step back to 40% when the next type starts (the bar segments stay at full strength: they are the reference)
+  const dimBy = key => 1 - 0.6 * A.p(key, 0.4)
+  const dGlobal = dimBy('ll'), dLink = dimBy('unique3'), dUnique = dimBy('multicast3'), dMulti = dimBy('loopback4'), dLoop = dimBy('anycast5')
   // «memorize»: the five exam rows pulse once in turn, 0.35 s apart
   const mem = k => pulse(A.since('memorize5') - 0.35 * k, 0.8)
   // b0 global
@@ -1267,7 +1271,7 @@ function IPv6Types({ A, P }) {
   const lightO = A.p('turned1', 0.3)
   const linkO = A.p('link1', 0.3)
   const hopO = A.p('hop1', 0.3) * (1 - A.p('mixup', 0.3))
-  const labO = A.p('twentythree1', 0.3) * (1 - A.p('mixup', 0.3))
+  const labO = A.p('twentythree1', 0.3) * (1 - A.p('twentythree1', 0.4, 3))
   // b2 chips + the ipconfig line
   const chipsO = A.p('mixup', 0.3) * (1 - A.p('unique3', 0.3))
   const ipO = A.p('ip2', 0.3)
@@ -1327,8 +1331,8 @@ function IPv6Types({ A, P }) {
       {lab('fe80::/10 link-local', 40, 522, llLab, 'start')}
       {lab(`fc00::/7 unique local${fdO > 0.5 ? ' (fd…)' : ''}`, 40, 548, A.p('unique3', 0.3, 0.3), 'start')}
       {lab('ff00::/8 multicast', 40, 574, mcLab, 'start')}
-      {privO > 0.001 && <Lt x={40} y={606} s={19} w={700} anchor="start" o={privO}>{`private${orgO > 0.5 ? ' · inside an organization' : ''}`}</Lt>}
-      {rfcO > 0.001 && <g opacity={rfcO * (1 - A.p('worth4', 0.3))}>
+      {privO > 0.001 && <Lt x={40} y={606} s={19} w={700} anchor="start" o={privO * dUnique}>{`private${orgO > 0.5 ? ' · inside an organization' : ''}`}</Lt>}
+      {rfcO > 0.001 && <g opacity={rfcO * dUnique * (1 - A.p('worth4', 0.3))}>
         <Lt x={40} y={632} s={19} w={700} anchor="start" fill={SEC}>{`≈ RFC1918${prnO > 0.5 ? ' · printers: fd… stays inside' : ''}`}</Lt>
       </g>}
     </g>
@@ -1347,7 +1351,7 @@ function IPv6Types({ A, P }) {
         {P && <g><Txt x={M.x0} y={M.y + 30} s={19} w={700} mono anchor="start">0000</Txt><Txt x={M.x1} y={M.y + 30} s={19} w={700} mono anchor="end">ffff</Txt></g>}
         <SegFill x0={gx0} x1={gx1} y={M.y} h={M.thick} p={gP} hi={pulse(A.since('unicast5') - 0.5, 1.0) + mem(0)} />
         {globeO > 0.001 && <g opacity={globeO} transform={`translate(${(gx0 + gx1) / 2} ${M.y - M.thick / 2}) scale(0.6)`}><Glyph kind="globe" c={PRI} /></g>}
-        {gLab > 0.001 && <g opacity={gLab}>
+        {gLab > 0.001 && <g opacity={gLab * dGlobal}>
           <line x1={(gx0 + gx1) / 2} y1={M.y - M.thick - 2} x2={(gx0 + gx1) / 2} y2={M.y - M.thick - 14} stroke={SEC} strokeWidth="1.6" />
           <Lt x={P ? 115 : 232} y={P ? 280 : 240} s={19} w={800} anchor="start">{`global${typ(' · 2000::/3', g3)}`}</Lt>
         </g>}
@@ -1358,14 +1362,14 @@ function IPv6Types({ A, P }) {
         </g>}
         {/* b5 loopback / unspecified: a dot at 0 and one callout under the ruler's left end */}
         {loO > 0.001 && (
-          <g opacity={loO}>
+          <g opacity={loO * dLoop}>
             <circle cx={M.x0 + 4} cy={M.y - M.thick / 2} r="5" fill={WARN} />
             {!P && <path d={`M ${M.x0} ${M.y - M.thick / 2} L ${M.x0 - 30} ${M.y - M.thick / 2} L ${M.x0 - 30} ${M.y + 66} L ${M.x0 + 6} ${M.y + 66}`} fill="none" stroke={WARN} strokeWidth="1.8" />}
-            <Glow x0={(P ? 24 : M.x0 + 10) - 4} y0={(P ? 386 : 352) - 18} w={textW('::1 · loopback = like 127.0.0.1', 19) + 8} h={24} k={mem(4)} />
-            <Lt x={P ? 24 : M.x0 + 10} y={P ? 386 : 352} s={19} w={800} anchor="start">{`::1 · loopback${v4 > 0.5 ? ' = like 127.0.0.1' : ''}`}</Lt>
+            <Glow x0={(P ? 40 : M.x0 + 10) - 4} y0={(P ? 602 : 352) - 18} w={textW('::1 · loopback = like 127.0.0.1', 19) + 8} h={24} k={mem(4)} />
+            <Lt x={P ? 40 : M.x0 + 10} y={P ? 602 : 352} s={19} w={800} anchor="start">{`::1 · loopback${v4 > 0.5 ? ' = like 127.0.0.1' : ''}`}</Lt>
           </g>
         )}
-        {unO > 0.001 && <Lt x={P ? 24 : M.x0 + 10} y={P ? 410 : 374} s={19} w={800} anchor="start" o={unO}>{`::${unL > 0.5 ? ' · unspecified' : ''}${yetO > 0.5 ? ' · no address yet' : ''}`}</Lt>}
+        {unO > 0.001 && <Lt x={P ? 40 : M.x0 + 10} y={P ? 628 : 374} s={19} w={800} anchor="start" o={unO * dLoop}>{`::${unL > 0.5 ? ' · unspecified' : ''}${yetO > 0.5 ? ' · no address yet' : ''}`}</Lt>}
         {/* b6 anycast: the pill and three servers above the global segment, the dot hops onto it */}
         {anyOut > 0.001 && <Tag x={P ? 170 : 300} y={P ? 266 : 210} anchor="start" text="anycast · no prefix" s={19} o={anyOut} />}
         {hop > 0.001 && (() => {
@@ -1393,12 +1397,12 @@ function IPv6Types({ A, P }) {
           {halfK > 0.001 && <rect x={ix(0xfc00) + 1} y={I.y - I.thick + 1} width={ix(0xfd00) - ix(0xfc00) - 2} height={I.thick - 2} rx="4" fill="var(--background)" opacity={0.6 * halfK} />}
           <SegFill x0={ix(0xff00)} x1={ix(0x10000)} y={I.y} h={I.thick} p={mcP} hi={worth + mem(3)} />
           {!P && <g>
-            {llLab > 0.001 && <g opacity={llLab}><line x1={(ix(0xfe80) + ix(0xfec0)) / 2} y1={I.y + 2} x2={(ix(0xfe80) + ix(0xfec0)) / 2} y2={I.y + 16} stroke={SEC} strokeWidth="1.6" /><Lt x={(ix(0xfe80) + ix(0xfec0)) / 2} y={I.y + 34} s={19} w={800}>link-local fe80::/10</Lt></g>}
-            {lab(`unique local${ul7 > 0.5 ? ' · fc00::/7' : ''}`, (ix(0xfc00) + ix(0xfd00)) / 2, I.y + 34, ulLab)}
+            {llLab > 0.001 && <g opacity={llLab * dLink}><line x1={(ix(0xfe80) + ix(0xfec0)) / 2} y1={I.y + 2} x2={(ix(0xfe80) + ix(0xfec0)) / 2} y2={I.y + 16} stroke={SEC} strokeWidth="1.6" /><Lt x={(ix(0xfe80) + ix(0xfec0)) / 2} y={I.y + 34} s={19} w={800}>link-local fe80::/10</Lt></g>}
+            {lab(`unique local${ul7 > 0.5 ? ' · fc00::/7' : ''}`, (ix(0xfc00) + ix(0xfd00)) / 2, I.y + 34, ulLab * dUnique)}
             {lab('set aside', (ix(0xfc00) + ix(0xfd00)) / 2, I.y - I.thick / 2 + 7, halfK, 'middle', 19, 700, SEC)}
             {lab('fd… in practice', (ix(0xfd00) + ix(0xfe00)) / 2, I.y - I.thick / 2 + 7, fdO)}
-            {lab('≈ RFC1918', (ix(0xfd00) + ix(0xfe00)) / 2, I.y + 34, rfcO, 'middle', 19, 700, SEC)}
-            {prnO > 0.001 && <g opacity={prnO}>
+            {lab('≈ RFC1918', (ix(0xfd00) + ix(0xfe00)) / 2, I.y + 34, rfcO * dUnique, 'middle', 19, 700, SEC)}
+            {prnO > 0.001 && <g opacity={prnO * dUnique}>
               <g transform={`translate(${(ix(0xfd00) + ix(0xfe00)) / 2 - 104} ${I.y + 54}) scale(0.6)`}><Glyph kind="printer" c={SEC} /></g>
               <Lt x={(ix(0xfd00) + ix(0xfe00)) / 2 - 86} y={I.y + 60} s={19} w={700} anchor="start">fd… · stays inside</Lt>
             </g>}
@@ -1430,10 +1434,12 @@ function IPv6Types({ A, P }) {
         const w1 = tagW('ff02::1 · all nodes', 19, true), w2 = tagW('ff02::2 · all routers', 19, true)
         return (
           <g>
+            <g opacity={dMulti}>
             <Tag x={xe} y={y1} anchor="end" text={`ff02::1${nodes > 0.5 ? ' · all nodes' : ''}`} fixedW={w1} mono s={19} o={ff1} />
             <g opacity={rtrO}><Dev type="router" x={xe - w1 - 26} y={y1} s={0.45} /></g>
             <Tag x={xe} y={y2} anchor="end" text="ff02::2 · all routers" mono s={19} o={ff2} />
             <g opacity={hstO}><Dev type="pc" x={xe - w2 - 26} y={y2} s={0.36} /></g>
+            </g>
           </g>
         )
       })()}

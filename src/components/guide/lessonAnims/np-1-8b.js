@@ -179,6 +179,20 @@ const branchPts = (G, root) => [[root, G.y], ...qcurve([root, G.y], [root + 8, G
 const mergePts = (G, from, to) => qcurve([from, G.by], [to - 6, G.by], [to, G.y], 12)
 function trackerFill(A, keys) { return keys.map(k => (k == null ? 0 : k === 1 ? 1 : A.p(k, 0.9, 0, lin))) }
 // the phone pill under the dots shows for 2.5 s after a slot fills
+// phone top lane: the tracker's dots on the left and a pill naming the CURRENT feature beside them, kept all beat
+// (the shared FeatureTracker's phone pill only shows for 2.5 s after each word)
+function PhoneTrack({ n, fill, labels, none, o = 1, pulse = 0, y = 46 }) {
+  if (o <= 0.001) return null
+  let cur = -1
+  fill.forEach((v, i) => { if (v > 0.001) cur = i })
+  const pt = cur < 0 ? none : typ(`${cur + 1} · ${labels[cur]}`, fill[cur] * 1.2)
+  return (
+    <g opacity={o} data-obj="feature tracker">
+      {Array.from({ length: n }, (_, i) => (fill[i] > 0.001 ? <OkDot key={i} x={40 + i * 26} y={y} r={9 + 2 * pulse} o={Math.min(1, fill[i] * 3)} /> : <circle key={i} cx={40 + i * 26} cy={y} r={8 + 2 * pulse} fill="var(--background)" stroke={SEC} strokeWidth="2" />))}
+      <Tag x={40 + (n - 1) * 26 + 16} y={y} text={pt || ' '} tone={cur < 0 ? 'soft' : 'neutral'} minW={40} />
+    </g>
+  )
+}
 const pillO = (A, keys) => Math.max(0, ...keys.map(k => (k ? win(A, k, null, 2.5) : 0)))
 
 function GitGraph({ A, P }) {
@@ -331,10 +345,44 @@ function GitGraph({ A, P }) {
       )
     }
   }
+  // ---- b0 the naming trap: a "source control" box; some call the WHOLE box "version control" (✕ on the exam), then
+  // the name drops into slot 1 of the four
+  const trapO = b === 0 ? A.p('careful0', 0.4) : b === 1 ? fo(A, 'version1', 0.4) : 0
+  if (trapO > 0.001) {
+    const [bx0, by0, bx1, by1] = P ? [40, 330, 500, 500] : [280, 340, 680, 500]
+    const sx = P ? [60, 280] : [300, 490], sw = P ? 200 : 170, sy = P ? [382, 438] : [388, 442], sh = 42
+    const tx0 = bx0 + 20 + textW('source control', 20) + 24, ty0 = by0 + 26
+    const vw = tagW('version control')
+    const fly = b === 0 ? A.p('first0', 0.9, 0, easeInOut) : 1
+    const tagAt = [mix(tx0 + vw / 2, sx[0] + sw / 2, fly), mix(ty0, sy[0] + sh / 2, fly)]
+    const wholeHi = b === 0 ? pk(A, 'whole0', 1.4) : 0
+    const slotHi = b === 0 ? pk(A, 'first0', 1.2, 0.8) : 0
+    els.push(<g key="trap" opacity={trapO} data-obj="naming trap">
+      {glowR(bx0, by0, bx1 - bx0, by1 - by0, wholeHi, 14)}
+      <rect x={bx0} y={by0} width={bx1 - bx0} height={by1 - by0} rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
+      <Txt x={bx0 + 20} y={by0 + 33} s={20} w={800} anchor="start">source control</Txt>
+      {[0, 1, 2, 3].map(i => {
+        const x = sx[i % 2], y = sy[i < 2 ? 0 : 1]
+        const lit = i === 0 && fly > 0.98
+        return <g key={i} opacity={b === 0 ? A.p('careful0', 0.3, 0.3 + i * 0.12) : 1}>
+          {i === 0 && glowR(x, y, sw, sh, slotHi, 10)}
+          <rect x={x} y={y} width={sw} height={sh} rx="10" fill="none" stroke={lit ? WARN : SEC} strokeWidth={lit ? 2.6 : 1.8} strokeDasharray={lit ? undefined : '6 5'} />
+          {i > 0 && <Txt x={x + 16} y={y + 28} s={19} w={700} anchor="start" fill={SEC}>{`${i + 1} ·`}</Txt>}
+          {i === 0 && fly < 0.02 && <Txt x={x + 16} y={y + 28} s={19} w={700} anchor="start" fill={SEC}>1 ·</Txt>}
+        </g>
+      })}
+      <g opacity={b === 0 ? A.p('whole0', 0.35) : 1}>
+        {fly < 0.98
+          ? <Tag x={tagAt[0]} y={tagAt[1]} text="version control" anchor="middle" tone={fly > 0.5 ? 'warn' : 'neutral'} />
+          : <Txt x={sx[0] + sw / 2} y={sy[0] + 28} s={19} w={800}>version control</Txt>}
+        {fly < 0.05 && <XBadgeS x={tagAt[0] + vw / 2 - 4} y={tagAt[1] - 16} s={0.6} tone="neutral" o={b === 0 ? A.p('exam0', 0.3) : 0} />}
+      </g>
+    </g>)
+  }
   // ---- the top lane: tags (desktop left half), the tracker
   const srcO = A.p('source0', 0.35)
   const gitO = A.p('git0', 0.35)
-  const cauP = b === 0 ? A.p('careful0', 0.35) : 1
+  const cauP = b === 0 ? A.p('version0', 0.3) : 1
   const cauO = b === 0 ? cauP : b === 1 ? fo(A, 'version1', 0.4) : 0
   const cauText = `version control =${A.on('feature0') ? ' feature 1 of 4' : ''}`
   const cauTyped = !A.on('version0') ? '' : A.on('feature0') ? typ(cauText, mix(17 / 32, 1, A.p('feature0', 0.6, 0, lin))) : typ('version control =', A.p('version0', 0.7, 0, lin))
@@ -352,7 +400,7 @@ function GitGraph({ A, P }) {
     )
   } else {
     const srcLane = b === 0 ? A.p('source0', 0.3) * fo(A, 'four0', 0.3) : 0
-    const cauLane = b === 0 ? A.p('careful0', 0.3) : b === 1 ? fo(A, 'version1', 0.4) : 0
+    const cauLane = b === 0 ? A.p('version0', 0.3) : b === 1 ? fo(A, 'version1', 0.4) : 0
     const pill = pillO(A, ['version1', 'central3', 'branching4'])
     els.push(
       <g key="lane">
@@ -361,7 +409,8 @@ function GitGraph({ A, P }) {
           <Tag x={270 - (tagW('source control') + 10 + tagW('Git') * gitO) / 2 + tagW('source control') + 10} y={46} text="Git" tone="neutral" o={gitO} />
         </g>
         <g opacity={cauLane}><Tag x={270} y={88} text={cauTyped || ' '} anchor="middle" tone="warn" minW={60} hi={cauHi} /></g>
-        <FeatureTracker P n={4} slots={GIT_SLOTS} fill={fill} o={trO} pPillO={pill} />
+        <PhoneTrack n={4} fill={fill} labels={GIT_SLOTS} none="4 features" o={trO} />
+        {void pill}
       </g>,
     )
   }
@@ -594,7 +643,9 @@ function GitConflict({ A, P }) {
   // ---- the tracker (slots 1–3 ✓, slot 4 on «identification»)
   const fill = [1, 1, 1, b < 4 ? 0 : b === 4 ? A.p('identification4', 0.9, 0, lin) : 1]
   const pill = P ? pillO(A, ['identification4']) : 0
-  els.push(<FeatureTracker key="tr" P={P} n={4} slots={GIT_SLOTS} fill={fill} pPillO={pill} laneO={P && b === 2 ? 1 - win(A, 'dana2', null, 2.5) : 1} />)
+  if (!P) els.push(<FeatureTracker key="tr" P={false} n={4} slots={GIT_SLOTS} fill={fill} />)
+  else els.push(<PhoneTrack key="tr" n={4} fill={fill} labels={GIT_SLOTS} none="4 features" o={b === 2 ? 1 - win(A, 'dana2', null, 2.5) : 1} />)
+  void pill
   return <g data-obj="git conflict">{els}</g>
 }
 
@@ -986,6 +1037,16 @@ function SdWanOverlay({ A, P }) {
         })}
       </g>,
     )
+    // the name of the link being spoken, under the bubble (b3 only; the icons alone didn't say which was which)
+    if (b === 3) {
+      const names = [['mpls3', 'MPLS'], ['cable3', 'cable broadband'], ['fiber3', 'fiber'], ['5g3', '4G / 5G'], ['satellite3', 'satellite'], ['several3', 'several at once']]
+      let cur = -1
+      names.forEach(([k], i) => { if (A.on(k)) cur = i })
+      if (cur >= 0) {
+        const [k, t] = names[cur]
+        els.push(<g key="lname" opacity={A.p('mpls3', 0.3) * fo(A, 'careful3', 0.4)}><Tag x={bx} y={by + r + (P ? 30 : 34)} text={t} anchor="middle" tone="neutral" p={A.p(k, 0.4, 0, lin)} hi={pk(A, k, 0.8)} /></g>)
+      }
+    }
     const neqO = b === 3 ? A.p('careful3', 0.35) : fo(A, 'aware4', 0.4)
     els.push(<g key="neq" opacity={neqO}><Tag x={P ? 270 : 920} y={P ? 600 : 240} text="≠ TCP / UDP" anchor={P ? 'middle' : 'end'} tone="warn" hi={b === 3 ? pk(A, 'tcp3', 1.2) : 0} /></g>)
   }
@@ -1110,29 +1171,59 @@ function SdWanTuesday({ A, P }) {
   const lossO = b === 2 ? A.p('four2', 0.3) : b === 3 || b === 4 ? 1 : b === 5 ? fo(A, 'fixes5', 0.5, 0.3) : 0
   const bbGlow = b === 0 ? pk(A, 'broadband0', 1.2) : b === 7 ? pk(A, 'cheap7', 1.2) : 0
   const links = {
-    'HQ-net': { kind: 'bb', label: '', hi: bbGlow }, 'South-net': { kind: 'bb', hi: bbGlow, label: table > 0.001 ? '' : undefined },
+    'HQ-net': { kind: 'bb', label: '', hi: bbGlow }, 'South-net': { kind: 'bb', hi: bbGlow },
     'North-net': { kind: 'bb', hi: bbGlow + (b === 8 ? pk(A, 'ag8', 1.4) : 0), label: inset > 0.001 ? '' : undefined },
   }
-  const tunnels = [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t }))
+  // the breakout lines are drawn over the tunnels, so dim the tunnels while they show (phone b7; b8 on «breakout»)
+  const tunO = b === 7 ? (P ? mix(1, 0.4, A.p('directly7', 0.5)) : 1) : b === 8 ? 1 - 0.6 * win(A, 'breakout8', 'configures8') : 1
+  const tunnels = [['HQ', 'North'], ['HQ', 'South'], ['North', 'South']].map(([f, t]) => ({ from: f, to: t, o: tunO }))
   if (xTun > 0.001) tunnels.push({ from: xEdge, to: 'North', route: 'direct', p: xTun, enc: false, w: P ? 10 : 12 }, { from: xEdge, to: 'South', route: 'direct', p: xTun, enc: false, w: P ? 10 : 12 })
   const paths = []
   // b1 local breakout from North; b7 each site
   if (b === 1) paths.push({ via: ['North', 'cloud'], p: A.p('straight1', 1.2, 0, easeInOut), tone: 'ok', trace: A.p('breakout1', 0.4), o: 1 })
   if (b === 7) {
-    ;['HQ', 'North', 'South'].forEach((id, i) => paths.push({ via: [id, 'cloud'], p: A.p('directly7', 1.2, i * 0.15, easeInOut), pktO: fo(A, 'directly7', 0.3, 1.6), tone: 'ok', trace: A.p('directly7', 0.5, i * 0.15) }))
+    ;['HQ', 'North', 'South'].forEach((id, i) => paths.push({ via: [id, 'cloud'], p: A.p('directly7', 1.2, i * 0.15, easeInOut), pktO: fo(A, 'directly7', 0.3, 1.6), tone: 'ok', trace: 0 }))
     const ho = A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)
     paths.push({ via: ['North', 'site:HQ', 'hqOut', 'cloud'], p: 0, tone: 'warn', dash: true, trace: ho * 0.7 })
   }
-  if (b === 8) paths.push({ via: ['North', 'cloud'], p: 0, tone: 'ok', trace: A.p('breakout8', 0.5) })
   const siteHi = b === 0 ? pk(A, 'brightwater0', 1.2) : 0
   const edgeHi = b === 0 ? pk(A, 'edge0', 1.2) : b === 8 ? pk(A, 'cp8', 1.4) : 0
   const towerHi = b === 0 ? pk(A, '5g0', 1.2) : b === 8 ? pk(A, 'ag8', 1.4) : 0
+  // b8: the desktop map shrinks into the left two thirds so South stays clear of the phrase card; the phone map slides
+  // down under the phrase strip at the top
+  const m8 = b === 8 ? A.p('#8', 0.6, 0, easeInOut) : 0
+  const [mk, mox, moy, mdy] = P ? [1, 270, 60, 18 * m8] : [mix(1, 0.84, m8), -537, 96, 0]
+  const T8 = ([x, y]) => [mox + (x - mox) * mk, moy + (y - moy) * mk + mdy]
+  const mapTf = `translate(0 ${mdy}) translate(${mox} ${moy}) scale(${mk}) translate(${-mox} ${-moy})`
+  // the three local-exit lines (b7, b8 on «breakout»), drawn over the tunnels
+  const brk = b === 7 ? A.p('directly7', 1.2, 0, easeInOut) : b === 8 ? A.p('breakout8', 0.8, 0, easeInOut) : 0
+  const brkO = b === 7 ? 1 : b === 8 ? fo(A, 'configures8', 0.5) : 0
+  const brkHi = b === 7 ? pk(A, 'breakout7', 1.2) : b === 8 ? pk(A, 'breakout8', 1.4, 0.6) : 0
+  const brkLines = brk > 0.001 && brkO > 0.001 ? (
+    <g key="brk" opacity={brkO} data-obj="local breakout">
+      {['HQ', 'North', 'South'].map((id, i) => {
+        const e = G.edges[id], z = rimOf(cloud, G.cloudS, e, 4)
+        const a = along2(e, z, 0.28)
+        const q = clamp(brk * 1.15 - i * 0.075)
+        if (q <= 0.001) return null
+        const zz = [mix(a[0], z[0], q), mix(a[1], z[1], q)]
+        return <g key={id}>
+          {brkHi > 0.001 && <line x1={a[0]} y1={a[1]} x2={zz[0]} y2={zz[1]} stroke={OK} strokeWidth="12" strokeLinecap="round" opacity={0.3 * brkHi} />}
+          <line x1={a[0]} y1={a[1]} x2={zz[0]} y2={zz[1]} stroke={OK} strokeWidth="3.4" strokeLinecap="round" />
+          {q > 0.98 && <circle cx={zz[0]} cy={zz[1]} r="4.5" fill={OK} />}
+        </g>
+      })}
+    </g>
+  ) : null
+  const inetO = (b === 7 ? A.p('directly7', 0.4) : 0) + (b === 8 ? win(A, 'breakout8', 'configures8') : 0)
   els.push(
-    <g key="map" opacity={mapDim}>
+    <g key="map" opacity={mapDim} transform={m8 > 0.001 ? mapTf : undefined}>
       <FiveG G={G} P={P} cloud={cloud} glow={{ HQ: towerHi, North: towerHi + (b === 3 && !P ? 0 : b === 3 ? pk(A, 'fiveg3', 1.2) : 0), South: towerHi }} />
       <ClinicWan P={P} t={A.t} reduced={A.reduced} edges={{ HQ: { o: 1, hi: edgeHi }, North: { o: 1, hi: edgeHi }, South: { o: 1, hi: edgeHi } }} towers={{ HQ: { o: 1, hi: towerHi }, North: { o: 1, hi: towerHi }, South: { o: 1, hi: towerHi } }}
-        sites={{ HQ: { hi: siteHi }, North: { hi: siteHi, nameO: (1 - inset) * (P ? 1 - table : 1) }, South: { hi: siteHi, nameO: (P ? 1 - inset : 1) * (1 - table) }, X: { o: xo, name: 'new clinic', nameO: 1 - table } }} links={links} tunnels={tunnels} paths={paths} />
+        sites={{ HQ: { hi: siteHi }, North: { hi: siteHi, nameO: 1 - inset }, South: { hi: siteHi, nameO: P ? 1 - inset : 1 }, X: { o: xo, name: 'new clinic' } }} links={links} tunnels={tunnels} paths={paths} />
       {xo > 0.5 && <Appl x={xEdge[0]} y={xEdge[1]} kind="fork" s={G.edgeS} o={clamp((xo - 0.5) * 2)} glow={b === 8 ? pk(A, 'zt8', 1.4) : 0} />}
+      {brkLines}
+      {inetO > 0.001 && <Lt x={cloud[0]} y={cloud[1] + 2} s={19} w={800} o={clamp(inetO)}>internet</Lt>}
     </g>,
   )
   // b1 the breakout tag
@@ -1142,7 +1233,7 @@ function SdWanTuesday({ A, P }) {
     else els.push(<g key="br" opacity={brO}><Tag x={24} y={300} text="local breakout" tone="ok" /></g>)
   }
   if (b === 7) {
-    els.push(<g key="lb7" opacity={A.p('breakout7', 0.35)}><Tag x={P ? 24 : 240} y={P ? 300 : 280} text="local breakout" anchor={P ? 'start' : 'middle'} tone="ok" /></g>)
+    els.push(<g key="lb7" opacity={A.p('breakout7', 0.35)}><Tag x={P ? 24 : 240} y={P ? 232 : 280} text="local breakout" anchor={P ? 'start' : 'middle'} tone="ok" /></g>)
     els.push(<g key="ka7" opacity={A.p('aware7', 0.35)}><Tag x={P ? 420 : 225} y={P ? 628 : 380} text="knows the app" anchor={P ? 'middle' : 'end'} tone="neutral" /></g>)
     const [hx, hy] = G.sites.HQ
     els.push(<g key="hpx" opacity={A.p('hairpin7', 0.4) * fo(A, 'directly7', 0.5)}><XBadgeS x={hx + (P ? 40 : 60)} y={hy + 28} s={0.8} tone="neutral" o={A.p('hairpin7', 0.3, 0.4)} /></g>)
@@ -1302,7 +1393,12 @@ function SdWanTuesday({ A, P }) {
   if (b === 6) {
     const ship = A.p('shipped6', 1, 0, easeInOut)
     const tgt = xEdge
-    els.push(<g key="parcel" opacity={A.p('shipped6', 0.2) * fo(A, 'zerotouch6', 0.4)}><Parcel kind="box" x={mix(P ? 470 : 880, tgt[0], ship)} y={tgt[1]} s={0.7} /></g>)
+    // the shipped edge is a NEUTRAL box (outline only) until zero-touch brings it online
+    const px = mix(P ? 470 : 880, tgt[0], ship)
+    els.push(<g key="parcel" opacity={A.p('shipped6', 0.2) * fo(A, 'zerotouch6', 0.4)} data-obj="shipped box">
+      <rect x={px - 22} y={tgt[1] - 16} width="44" height="32" rx="4" fill="var(--background)" stroke={PRI} strokeWidth="2.2" />
+      <path d={`M ${px - 22} ${tgt[1] - 6} L ${px + 22} ${tgt[1] - 6} M ${px} ${tgt[1] - 16} L ${px} ${tgt[1] - 6}`} stroke={PRI} strokeWidth="2" fill="none" />
+    </g>)
     els.push(<g key="bolt" opacity={pk(A, 'plugs6', 1.2)}><StoryGlyph kind="power" x={tgt[0] - 34} y={tgt[1] - 24} s={0.9} /></g>)
     ;[0, 1, 2].forEach(i => {
       const p = A.p('same6', 0.9, i * 0.15, easeInOut)
@@ -1310,35 +1406,65 @@ function SdWanTuesday({ A, P }) {
       const from = P ? [270, 62] : [600, 180]
       els.push(<Pkt key={`rc${i}`} x={mix(from[0], tgt[0], p)} y={mix(from[1], tgt[1] - 20, p)} t="rule" s={P ? 1 : 0.9} c={PRI} />)
     })
-    els.push(<g key="xok" opacity={A.p('same6', 0.3, 1.2)}><OkDot x={tgt[0] + 30} y={tgt[1] - 24} r={10} /></g>)
+    els.push(<g key="xok" opacity={A.p('zerotouch6', 0.3, 1.0)}><OkDot x={tgt[0] + 30} y={tgt[1] - 24} r={10} /></g>)
   }
-  // b8 the phrase strip: five phrases, each finished by its arrow word; the map stays at 60% and lights what each names
+  // b8 "listen for the phrase": desktop = a narrow card on the right (≤ 34% of the frame) beside the shrunken map;
+  // phone = a 2-line strip at the top showing the current phrase and its answer, the map lit below it
   if (b === 8) {
-    const rowsT = [['lte8', 'broadband + LTE (4G) + MPLS', 'ag8', '→ transport agnostic'], ['voice8', 'voice on the lowest-jitter link', 'aw8', '→ application aware'], ['cloud8', 'cloud apps straight out', 'breakout8', '→ local breakout (app aware)'], ['configures8', 'plugged in, configures itself', 'zt8', '→ zero-touch'], ['place8', "one place for every site's rules", 'cp8', '→ central policy']]
-    const [x0, y0, x1, y1] = P ? [24, 318, 516, 646] : [556, 72, 920, 512]
+    const rowsT = [['lte8', 'broadband, LTE (4G), MPLS', 'ag8', '→ transport agnostic'], ['voice8', 'voice on lowest-jitter link', 'aw8', '→ application aware'], ['cloud8', 'cloud apps straight out', 'breakout8', '→ local breakout (app aware)'], ['configures8', 'plugged in: configures itself', 'zt8', '→ zero-touch'], ['place8', "one place, every site's rules", 'cp8', '→ central policy']]
     // a phrase types from its first word and is complete 0.2 s before its arrow word
     const lineP = (k1, k2) => { const s1 = A.since(k1), s2 = A.since(k2); if (!(s1 >= 0)) return 0; const span = Number.isFinite(s2) && s2 < 0 ? s1 - s2 - 0.2 : 1; return clamp(s1 / Math.max(0.4, Math.min(1.4, span))) }
-    els.push(
-      <Card key="tbl" x0={x0} y0={y0} x1={x1} y1={y1} o={table} title="listen for the phrase" ts={19} obj="phrase strip">
-        {rowsT.map(([k1, t1, k2, t2], i) => {
-          const y = P ? y0 + 58 + i * 58 : y0 + 66 + i * 84
-          return (
-            <g key={k1}>
-              {glowR(x0 + 8, y - 20, x1 - x0 - 16, P ? 50 : 56, pk(A, k2, 1.4), 8)}
-              <Txt x={x0 + 18} y={y} s={19} w={600} anchor="start" o={A.p(k1, 0.2)}>{typ(t1, A.reduced ? 1 : lineP(k1, k2))}</Txt>
-              <Txt x={x0 + (P ? 36 : 30)} y={y + (P ? 24 : 26)} s={19} w={800} anchor="start" o={A.p(k2, 0.2)}>{typ(t2, A.p(k2, 0.5, 0, lin))}</Txt>
-            </g>
-          )
-        })}
-      </Card>,
-    )
-    // aw8: the call pill hops onto North's lower-jitter link (5G)
+    if (!P) {
+      const [x0, y0, x1, y1] = [600, 72, 916, 512]
+      els.push(
+        <Card key="tbl" x0={x0} y0={y0} x1={x1} y1={y1} o={table} title="listen for the phrase" ts={19} obj="phrase strip">
+          {rowsT.map(([k1, t1, k2, t2], i) => {
+            const y = y0 + 66 + i * 84
+            return (
+              <g key={k1}>
+                {glowR(x0 + 8, y - 20, x1 - x0 - 16, 56, pk(A, k2, 1.4), 8)}
+                <Txt x={x0 + 14} y={y} s={19} w={600} anchor="start" o={A.p(k1, 0.2)}>{typ(t1, A.reduced ? 1 : lineP(k1, k2))}</Txt>
+                <Txt x={x0 + 26} y={y + 26} s={19} w={800} anchor="start" o={A.p(k2, 0.2)}>{typ(t2, A.p(k2, 0.5, 0, lin))}</Txt>
+              </g>
+            )
+          })}
+        </Card>,
+      )
+    } else {
+      let cur = -1
+      rowsT.forEach(([k1], i) => { if (A.on(k1)) cur = i })
+      const r = rowsT[cur]
+      const hi = r ? pk(A, r[2], 1.4) : 0
+      els.push(
+        <g key="tbl" opacity={table} data-obj="phrase strip">
+          {glowR(24, 22, 492, 70, hi, 12)}
+          <rect x="24" y="22" width="492" height="70" rx="12" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" />
+          {r
+            ? <g key={r[0]}><Txt x={40} y={50} s={19} w={600} anchor="start">{typ(r[1], A.reduced ? 1 : lineP(r[0], r[2]))}</Txt>
+              <Txt x={56} y={78} s={19} w={800} anchor="start" o={A.p(r[2], 0.2)}>{typ(r[2] === 'cp8' ? `${r[3]} · orchestrator` : r[3], A.p(r[2], 0.5, 0, lin))}</Txt></g>
+            : <Txt x={40} y={64} s={19} w={800} anchor="start">listen for the phrase</Txt>}
+          {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={420 + i * 18} cy={40} r="5" fill={i <= cur && A.on(rowsT[i][2]) ? OK : 'none'} stroke={SEC} strokeWidth="1.6" />)}
+        </g>,
+      )
+    }
+    // aw8: the call pill hops onto North's lower-jitter link (5G) (desktop)
     const nE = G.edges.North, tw0 = G.towers.North
     const hop = A.p('aw8', 0.8, 0, easeInOut)
     const co = P ? 0 : A.p('voice8', 0.3) * fo(A, 'cloud8', 0.4)
     if (co > 0.001) {
-      const a2 = [mix(nE[0], cloud[0], 0.35), mix(nE[1], cloud[1], 0.35)], z2 = [tw0[0] + 10, tw0[1] - 30]
+      const a2 = T8([mix(nE[0], cloud[0], 0.35), mix(nE[1], cloud[1], 0.35)]), z2 = T8([tw0[0] + 10, tw0[1] - 30])
       els.push(<g key="cp" opacity={co}><Tag x={mix(a2[0], z2[0], hop)} y={mix(a2[1], z2[1], hop) - 18 * Math.sin(Math.PI * hop)} text="📞 call" anchor="middle" tone="neutral" fill="var(--background)" /></g>)
+    }
+    // cp8: the orchestrator comes back, with a dashed rule line to every edge
+    const oo = A.p('place8', 0.4)
+    if (oo > 0.001) {
+      const lp = A.p('cp8', 0.7, 0, easeInOut)
+      const src = P ? [270, 92] : [150, 116]
+      const targets = [G.edges.HQ, G.edges.North, G.edges.South, xEdge].map(T8)
+      els.push(<g key="orch8" opacity={oo}>
+        {targets.map((e, i) => <line key={i} x1={src[0]} y1={src[1]} x2={mix(src[0], e[0], lp)} y2={mix(src[1], e[1] - 14, lp)} stroke={PRI} strokeWidth="1.8" strokeDasharray="5 4" opacity={lp > 0.001 ? 1 : 0} />)}
+        {!P && <Card x0={40} y0={70} x1={260} y1={116} hi={pk(A, 'cp8', 1.4)} obj="orchestrator"><Txt x={150} y={100} s={19} w={800}>Orchestrator</Txt></Card>}
+      </g>)
     }
   }
   return <g data-obj="tuesday">{els}</g>
@@ -1397,7 +1523,7 @@ function ztGeo(P) {
   if (P) {
     const L = lanGeo(true, 'full')
     const n = id => L.nodes[id].slice(0, 2)
-    return { L, n, shift: [0, 0], wall: [36, 100, 504, 420], gate: [270, 420], home: [470, 500], cloudApp: [80, 500], slots: [560, 590, 620], dec: [270, 122], ctxY: [560, 600], cards: [[270, 480], [270, 520]], session: [270, 600], tiles: [480, 520], enfLbl: [340, 280, 'start'], enfSub: [270, 560], nameY: L.nameY }
+    return { L, n, shift: [0, 0], wall: [36, 100, 504, 420], gate: [270, 420], home: [470, 500], cloudApp: [80, 500], slots: [560, 590, 620], dec: [270, 122], ctxY: [560, 600], cards: [[270, 480], [270, 520]], session: [270, 600], tiles: [480, 520], enfLbl: [270, 398, 'middle'], enfSub: [270, 560], nameY: L.nameY }
   }
   const L = lanGeo(false, 'mini')
   const n = id => [L.nodes[id][0] + 20, L.nodes[id][1] + 40]
@@ -1471,7 +1597,8 @@ function ZeroTrust({ A, P }) {
   const agentO = b === 8 ? A.p('program8', 0.35) : b > 8 ? 1 : 0
   els.push(<HomeLaptop key="home" P={P} x={hx} y={hy} o={homeO} />)
   if (agentO > 0.001) els.push(<g key="agent" opacity={agentO}><Tag x={hx + (P ? 0 : 20)} y={hy + (P ? -40 : -38)} text="agent" anchor="middle" tone="neutral" /></g>)
-  const caO = b === 1 ? A.p('cloud1', 0.4) : b > 1 ? 1 : 0
+  // phone: the app cloud steps out from b7 so the bottom band holds only the two definition pills and the session
+  const caO = (b === 1 ? A.p('cloud1', 0.4) : b > 1 ? 1 : 0) * (P && b >= 7 ? (b === 7 ? 1 - A.p('#7', 0.5) : 0) : 1)
   els.push(<g key="capp" opacity={caO}><Dev type="cloud" x={Z.cloudApp[0]} y={Z.cloudApp[1]} s={0.6} /><Txt x={Z.cloudApp[0]} y={Z.cloudApp[1] + 4} s={19} w={800}>app</Txt></g>)
   // b1: a laptop slides out through the gate and back
   if (b === 1) {
@@ -1497,7 +1624,7 @@ function ZeroTrust({ A, P }) {
       els.push(<g key="pwd" opacity={A.p('password2', 0.3) * fo(A, 'trusted2', 0.4, 0.4)}><StoryGlyph kind="padlock-open" x={pp[0]} y={pp[1]} s={0.9} c={FAULT} /></g>)
     }
     const aO = (b === 2 ? A.p('trusted2', 0.4) : 1) * out
-    els.push(<g key="atk" opacity={aO}><Person x={atk[0]} y={atk[1]} /><Lt x={atk[0] + 22} y={atk[1] + 8} s={19} w={700} anchor="start" fill={FAULT_TEXT}>attacker</Lt></g>)
+    els.push(<g key="atk" opacity={aO}><Person x={atk[0]} y={atk[1]} /><Lt x={atk[0]} y={atk[1] - 26} s={19} w={700} fill={FAULT_TEXT}>attacker</Lt></g>)
     ;['ExamRoom', 'Records'].forEach((id, i) => {
       const t = Z.n(id)
       const ap = b === 2 ? A.p('eastwest2', 0.7, i * 0.25) : 1
@@ -1505,7 +1632,7 @@ function ZeroTrust({ A, P }) {
     })
     const reachK = b === 2 ? A.p('reach2', 1, 0, easeInOut) : 1
     const ex = Z.n('ExamRoom')
-    if (reachK > 0.001 && out > 0.001) els.push(<circle key="reach" cx={ex[0]} cy={ex[1] - 20} r={mix(30, 170, reachK)} fill="none" stroke={WARN} strokeWidth="3" opacity={out} />)
+    if (reachK > 0.001 && out > 0.001) els.push(<circle key="reach" cx={ex[0]} cy={ex[1] - 20} r={mix(30, 170, reachK)} fill={WARN} opacity={0.16 * out} />)
   }
   // b3+: gates in front of Records, R1, ExamRoom
   const gIds = ['Records', 'R1', 'ExamRoom']
@@ -1596,8 +1723,8 @@ function ZeroTrust({ A, P }) {
       els.push(<g key="c1" opacity={c1}><Card x0={40} y0={448} x1={460} y1={500} obj="authn card"><Txt x={250} y={481} s={19} w={800}>{typ(t1, b === 7 ? tp(A, 'authn', t1, 0.2) : 1)}</Txt></Card></g>)
       els.push(<g key="c2" opacity={c2}><Card x0={480} y0={448} x1={920} y1={500} obj="authz card"><Txt x={700} y={481} s={19} w={800}>{typ(t2, b === 7 ? tp(A, 'allowed7', t2) : 1)}</Txt></Card></g>)
     } else {
-      els.push(<g key="c1" opacity={c1}><Tag x={272} y={Z.cards[0][1]} text={typ(t1, b === 7 ? tp(A, 'authn', t1, 0.2) : 1) || ' '} anchor="middle" tone="neutral" minW={tagW(t1)} /></g>)
-      els.push(<g key="c2" opacity={c2}><Tag x={272} y={Z.cards[1][1]} text={typ(t2, b === 7 ? tp(A, 'allowed7', t2) : 1) || ' '} anchor="middle" tone="neutral" minW={tagW(t2)} /></g>)
+      els.push(<g key="c1" opacity={c1}><Tag x={252} y={Z.cards[0][1]} text={typ(t1, b === 7 ? tp(A, 'authn', t1, 0.2) : 1) || ' '} anchor="middle" tone="neutral" minW={tagW(t1)} /></g>)
+      els.push(<g key="c2" opacity={c2}><Tag x={252} y={Z.cards[1][1]} text={typ(t2, b === 7 ? tp(A, 'allowed7', t2) : 1) || ' '} anchor="middle" tone="neutral" minW={tagW(t2)} /></g>)
     }
     const sbO = b === 7 ? A.p('session7', 0.35) : b === 8 ? 1 : P ? fo(A, 'applications9', 0.4) : 1
     const [sx, sy] = Z.session
@@ -1620,7 +1747,7 @@ function ZeroTrust({ A, P }) {
       <Txt x={dx - 44} y={dy + 22} s={19} w={700} anchor="start" fill={SEC} o={b === 8 ? A.p('yes8', 0.3) : 1}>yes / no</Txt>
     </Card></g>)
     const rg = gatePos(Z, 'Records')
-    const eO = b === 8 ? A.p('enforcement8', 0.4) : 1
+    const eO = b === 8 ? A.p('enforcement8', 0.4) : P ? (b === 9 ? 1 - A.p('#9', 0.5) : 0) : 1
     const [lx, ly, la] = Z.enfLbl
     els.push(<g key="enf" opacity={eO}>
       {!P && <line x1={rg[0]} y1={rg[1] + 20} x2={lx} y2={ly - 20} stroke={SEC} strokeWidth="1.6" strokeDasharray="4 4" />}
@@ -1642,7 +1769,8 @@ function ZeroTrust({ A, P }) {
   if (b === 9 || b === 10) {
     const nk = b === 9 ? A.p('only9', 1, 0, easeInOut) : 1
     const rec = Z.n('Records')
-    const lanBox = P ? [[60, 160], [480, 160], [480, 402], [60, 402]] : [[58, 108], [412, 108], [412, 326], [58, 326]]
+    // clear of every device label: phone = above the labels' row, desktop = around them with a margin
+    const lanBox = P ? [[40, 150], [500, 150], [500, 346], [40, 346]] : [[46, 104], [426, 104], [426, 338], [46, 338]]
     const recBox = P ? [[290, 290], [374, 290], [374, 378], [290, 378]] : [[278, 242], [360, 242], [360, 326], [278, 326]]
     const pts = lanBox.map((p, i) => along2(p, recBox[i], nk))
     const ap = P ? [hx - 10, hy - 16] : [hx - 30, hy - 10]
@@ -1676,7 +1804,8 @@ function ZeroTrust({ A, P }) {
     const nl = b === 3 ? win(A, 'never3', null, 2.5) : 0
     els.push(<g key="never" opacity={nl}><Tag x={270} y={46} text="never trust, always verify" anchor="middle" tone="neutral" /></g>)
     const pill = pillO(A, ['policybased5', 'authorization7', 'least9'])
-    els.push(<FeatureTracker key="tr" P n={3} slots={ZT_SLOTS} fill={fill} o={trO} pPill="lane" pPillO={pill} />)
+    els.push(<PhoneTrack key="tr" n={3} fill={fill} labels={ZT_SLOTS} none="3 ideas" o={trO * (1 - nl)} />)
+    void pill
   }
   return <g data-obj="zero trust">{els}</g>
 }
@@ -2082,27 +2211,34 @@ function SasePops({ A, P }) {
     const rew = b === 3 ? A.p('equals3', 0.5) : b > 3 ? 1 : 0
     const t1 = f1 > 0.001 ? typ('SD-WAN', f1) : '___'
     const t2 = rew > 0.5 ? 'SSE' : f2 > 0.001 ? typ('security', f2) : '___'
-    els.push(<g key="eqbg" opacity={eqO * (b === 2 ? A.p('svc', 0.3) : b === 3 ? fo(A, 'sse3', 0.4) : 0)}><rect x={P ? 24 : 270} y={P ? 506 : 394} width={P ? 492 : 420} height={P ? 128 : 120} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" /></g>)
+    // the names' panel: phone = one opaque card with the equation at the bottom; desktop = a panel in the empty top right
+    // (between the edge devices it looked wedged), the equation stays alone at the bottom
+    const nbO = b === 2 ? A.p('svc', 0.3) : b === 3 ? fo(A, 'sse3', 0.4) : 0
+    if (P) els.push(<g key="eqbg" opacity={eqO * nbO}><rect x={24} y={506} width={492} height={128} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" /></g>)
+    else els.push(<g key="eqbg" opacity={nbO}><rect x={560} y={64} width={360} height={118} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="2" /></g>)
     els.push(<g key="eq" opacity={eqO}><Card x0={ex - 180} y0={ey - 27} x1={ex + 180} y1={ey + 27} hi={b === 3 ? pk(A, 'equals3', 1.2) : 0} obj="equation"><Txt x={ex} y={ey + 8} s={22} w={900}>{`SASE = ${t1} + ${t2}`}</Txt></Card></g>)
     const nO = b === 2 ? 1 : b === 3 ? fo(A, 'sse3', 0.4) : 0
     const l1 = 'Secure Access Service Edge', l2 = 'objective: Secure Access Secure Edge'
-    const [n1y, n2y] = P ? [530, 556] : [418, 444]
+    const [n1y, n2y] = P ? [530, 556] : [96, 160]
     const okO = b === 2 ? A.p('both2', 0.3) : 1
     if (nO > 0.001) {
       // ✓ BEFORE each line (a ✓ after it landed on "Edge"); line 2 in three pieces with exact anchors, so the amber ring sits on the second "Secure" whatever the font's real width
       // (measured: Lt at 19/700 renders within ~5% of textW). The line fades in on «spells» instead of typing.
       void l2
       const K = 1.0, wPre = textW('objective: Secure Access', 19) * K, wS = textW('Secure', 19) * K, wE = textW('Edge', 19) * K
-      const X = ex - (wPre + 10 + wS + 10 + wE) / 2 + wPre + 10
+      // desktop: "objective:" on its own line (the panel is 360 wide), so line 2's left edge = "Secure Access"
+      const wObj = P ? wPre : textW('Secure Access', 19) * K
+      const X = P ? ex - (wPre + 10 + wS + 10 + wE) / 2 + wPre + 10 : 600 + wObj
       const sMid = X + 10 + wS / 2
-      const s1 = X - wPre // both lines share one left edge and one ✓ column
+      const s1 = X - wObj // both lines share one left edge and one ✓ column
       els.push(<g key="n1" opacity={nO * A.p('svc', 0.3)}><Lt x={s1} y={n1y} s={19} w={700} anchor="start">{typ(l1, b === 2 ? tp(A, 'svc', l1) : 1)}</Lt><OkDot x={s1 - 16} y={n1y - 6} r={9} o={okO} /></g>)
       els.push(<g key="n2" opacity={nO * (b === 2 ? A.p('spells2', 0.6) : 1)}>
         <rect x={sMid - wS / 2 - 5} y={n2y - 18} width={wS + 10} height="25" rx="5" fill="none" stroke={WARN} strokeWidth="2.4" opacity={A.p('spells2', 0.3, 1.2)} />
-        <Lt x={X} y={n2y} s={19} w={700} anchor="end">objective: Secure Access</Lt>
+        {!P && <Lt x={s1} y={n2y - 32} s={19} w={700} anchor="start" fill={SEC}>objective:</Lt>}
+        <Lt x={X} y={n2y} s={19} w={700} anchor="end">{P ? 'objective: Secure Access' : 'Secure Access'}</Lt>
         <Lt x={sMid} y={n2y} s={19} w={700} anchor="middle">Secure</Lt>
         <Lt x={X + 10 + wS + 10} y={n2y} s={19} w={700} anchor="start">Edge</Lt>
-        <OkDot x={X - wPre - 16} y={n2y - 6} r={9} o={okO} />
+        <OkDot x={s1 - 16} y={n2y - 6} r={9} o={okO} />
       </g>)
     }
   }
@@ -2111,7 +2247,7 @@ function SasePops({ A, P }) {
     els.push(<SseStack key="sse" A={A} P={P} o={sse} />)
     const [bx0, by0, bx1, by1] = P ? [24, 96, 516, 316] : [560, 96, 920, 360]
     const noO = b === 3 ? A.p('without3', 0.35) * fo(A, 'provider3', 0.3, 1.5) : 0
-    els.push(<g key="nosdwan" opacity={noO}><Tag x={P ? 270 : 380} y={P ? 350 : 210} text="SD-WAN" anchor="middle" tone="neutral" /><XBadgeS x={(P ? 270 : 380) + 50} y={(P ? 350 : 210) - 14} s={0.6} tone="neutral" /></g>)
+    els.push(<g key="nosdwan" opacity={noO}><Tag x={P ? 270 : 380} y={P ? 350 : 210} text="SD-WAN" anchor="middle" tone="neutral" /><XBadgeS x={(P ? 270 : 380) + tagW('SD-WAN') / 2 + 18} y={(P ? 350 : 210) - 16} s={0.6} tone="neutral" /></g>)
     const pvO = b === 3 ? A.p('provider3', 0.35) : 1
     els.push(<g key="prov" opacity={pvO * sse}><Tag x={bx1 - 12} y={by0 - 8} text="another provider" anchor="end" tone="neutral" /></g>)
     void by1; void bx0
@@ -2241,14 +2377,15 @@ function SaseEverywhere({ A, P }) {
           {b === 3 && glowKey[i] && glowR(xs[i] - 30, 202, 60, 28, pk(A, glowKey[i], 1.2), 6)}
           {i === 2 && b === 1 && <rect x={xs[i] - 30} y={202} width="60" height="28" rx="6" fill="none" stroke={PRI} strokeWidth="1.8" strokeDasharray="5 4" opacity={A.p('private1', 0.3)} />}
           <Txt x={xs[i]} y={223} s={19} w={700}>{t}</Txt>
-          {b === 1 && okKey[i] && <OkDot x={xs[i] + 30} y={216} r={8} o={A.p(okKey[i], 0.3)} />}
+          {/* the tick sits ABOVE its label (on the label's last letter it turned CASB into CASE); ZTNA's tick is the identity ✓ chip above it */}
+          {b === 1 && okKey[i] && i < 2 && <OkDot x={xs[i]} y={182} r={8} o={A.p(okKey[i], 0.3)} />}
         </g>
       ))}
     </g>)
   }
   // the WrapBar (desktop b0–b2) + the two check chips (b1)
   if (!P && b <= 2) {
-    const wo = b === 0 ? A.p('tunnel0', 0.3) : b === 1 ? 1 : fo(A, 'forwards2', 0.3)
+    const wo = b === 0 ? A.p('tunnel0', 0.3) : b === 1 ? mix(1, 0.35, A.p('private1', 0.5, 1.2)) : 0.35 * fo(A, 'forwards2', 0.3)
     els.push(<g key="wb" opacity={wo}><WrapBar P={P} x={600} y={96} wrap={b === 0 ? A.p('tunnel0', 0.6, 0.2, lin) : 1} unwrap={b === 2 ? A.p('allows2', 0.6, 0, lin) : 0} enc={['tun']} blocks={[{ key: 'tun', text: 'tunnel · encrypted', kind: 'outer' }, { key: 'req', text: 'request', kind: 'payload' }]} /></g>)
     const cO = b === 1 ? 1 : b === 2 ? fo(A, 'allows2', 0.3) : 0
     // each check under its own service in the strip (SWG, CASB, ZTNA)
@@ -2348,7 +2485,7 @@ const LOOK_GROUPS = [
   { head: 'security', hk: 'sec5', cards: [
     { a: 'authentication', b: 'authorization', ga: 'badge', gb: 'key', ka: 'authn5', kb: 'authorization5', sa: 'who you are', sb: 'what you may do', ea: ['authorization5', 0], eb: ['authorization5', 1.8] },
     { a: 'ZTNA', b: 'VPN', ga: 'oneapp', gb: 'net', ka: 'ztna5', kb: 'network5', sa: 'reaches one app', sb: 'reaches the network', ea: ['ztna5', 1.4], eb: ['network5', 0.6] },
-    { a: 'SASE', b: 'SSE', ga: 'sase', gb: 'shield', ka: 'sase5', kb: 'sse5', sa: 'SD-WAN + security', sb: 'security, no SD-WAN', ea: ['sase5', 1.0], eb: ['sse5', 0.6] },
+    { a: 'SASE', b: 'SSE', ga: 'sase', gb: 'shield', ka: 'sase5', kb: 'ssew5', sa: 'SD-WAN + security', sb: 'security, no SD-WAN', ea: ['sase5', 1.0], eb: ['sse5', 0.6] },
   ] },
   { head: 'automation', hk: 'auto6', cards: [
     { a: 'drift', b: 'compliance', ga: 'table', gb: 'ruler', ka: 'drift6', kb: 'comp6', sa: 'differs from intended', sb: 'tested to a standard', ea: ['comp6', 0], eb: ['standard6', 0.6] },
@@ -2392,7 +2529,7 @@ function LookCard({ A, P, c, y0, o }) {
   const pa = subP(A, c.ka, c.ea), pb = subP(A, c.kb, c.eb)
   const hiA = pk(A, c.ka, 1), hiB = pk(A, c.kb, 1)
   const ty = y0 + (P ? 44 : 40)
-  const filled = Math.max(fa, 0)
+  const filled = Math.max(fa, fbE)
   return (
     <g opacity={o} data-obj="look card">
       {glowR(x0, y0, x1 - x0, h, Math.max(hiA, hiB) * 0.8, 12)}
@@ -2480,7 +2617,8 @@ function Final18({ A, P }) {
       const gearAt = P ? [52, 250] : [176, 120]
       const gO = b === 1 ? A.p('playbook1', 0.35) * fo(A, 'drifts1', 0.4, 1.5) : 0
       if (gO > 0.001) {
-        const tgts = P ? [[250, 140], [95, 410], [430, 410]] : [[446, 124], [190, 392], [738, 396]]
+        // the South arrow ends on the edge's top-left corner, clear of the «quarantined» pill parked beside South
+        const tgts = P ? [[250, 140], [95, 410], [368, 376]] : [[446, 124], [190, 392], [684, 356]]
         els.push(<g key="gear" opacity={gO}><Gear x={gearAt[0]} y={gearAt[1]} s={0.9} rot={A.reduced ? 0 : A.t * 40} />
           {tgts.map((t, i) => <CurveArrow key={i} a={[gearAt[0] + (P ? 16 : 20), gearAt[1] + (P ? 10 : 4)]} c={i === 2 && !P ? [640, 120] : i === 0 && P ? [60, 110] : [(gearAt[0] + t[0]) / 2, (gearAt[1] + t[1]) / 2]} b={t} p={A.p('playbook1', 0.6, i * 0.1)} w={2.2} />)}
         </g>)
@@ -2499,7 +2637,7 @@ function Final18({ A, P }) {
         const cA = along2(nE, G.edges.HQ, 0.5 * cf), uA = along2(nE, rimOf(G.cloud, G.cloudS, nE), 0.7 * cf)
         els.push(<g key="flows" opacity={A.p('application2', 0.3) * fo(A, 'pop2', 0.4)}><FlowChip x={cA[0]} y={cA[1]} kind="call" s={0.8} /><FlowChip x={uA[0]} y={uA[1]} kind="xray" s={0.8} /></g>)
       }
-      els.push(<g key="sase" opacity={(b === 2 ? A.p('sase2', 0.35) : 1) * out}><Tag x={P ? 270 : 480} y={P ? 626 : 498} text="SASE = SD-WAN + SSE" anchor="middle" tone="neutral" minW={P ? tagW('SASE = SD-WAN + SSE') + 14 : 0} /></g>)
+      els.push(<g key="sase" opacity={(b === 2 ? A.p('sase2', 0.35) : 1) * out}><Tag x={P ? 270 : 480} y={P ? 626 : 498} text="SASE = SD-WAN + SSE" anchor="middle" tone="neutral" minW={tagW('SASE = SD-WAN + SSE', 19) * 1.08 + 14} /></g>)
     }
   }
   // b3: six ideas, one theme

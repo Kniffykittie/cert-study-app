@@ -734,7 +734,7 @@ const LESSON_1_8 = {
         // b0
         {
           say: 'If the configuration lives in files, those files need the same care that programmers give their code. That\'s source control, and Git is by far the most common system. Careful with one name: some people call the whole thing version control, but on the exam, version control is just the first of source control\'s four features.',
-          cues: { files0: 'files', care0: 'care', source0: 'source', git0: 'git', careful0: 'careful', version0: 'version', four0: 'four', feature0: 'features' },
+          cues: { files0: 'files', care0: 'care', source0: 'source', git0: 'git', careful0: 'careful', version0: 'version', whole0: 'whole', exam0: 'exam', first0: 'first', four0: 'four', feature0: 'features' },
         },
         // b1
         {
@@ -1219,7 +1219,7 @@ const LESSON_1_8 = {
         // b5
         {
           say: 'Security next. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. And SSE is SASE without the SD-WAN.',
-          cues: { sec5: 'security', authn5: 'authentication', authorization5: 'authorization', ztna5: 'ztna', network5: 'network', sase5: 'sase', sse5: 'sdwan' },
+          cues: { sec5: 'security', authn5: 'authentication', authorization5: 'authorization', ztna5: 'ztna', network5: 'network', ssew5: 'sse', sase5: 'sase', sse5: 'sdwan' },
         },
         // b6
         {
@@ -1243,11 +1243,11 @@ const LESSON_1_8 = {
         // Part 2's items in its teaching order (= the order spoken, reconciliation decision 3)
         nextItemCues: ['n1', 'n2', 'n3', 'n4'],
         brightenCues: { v6: 1, builds: 1 },
-        // two short spoken-detail pills under the cards (stillness: "stretch networks across data centers" and "its
+        // two short spoken-detail pills inside Part 2's card under its items on desktop, under the cards on phones (stillness: "stretch networks across data centers" and "its
         // prefixes and address types" each had ≥ 6 s with nothing moving), one at a time
         tags: [
-          { text: 'whole frames · across data centers', cue: 'stretch1', out: 'v6', at: [480, 504], pAt: [270, 610] },
-          { text: 'prefixes · address types', cue: 'types1', out: 'builds', at: [480, 504], pAt: [270, 610] },
+          { text: 'whole frames · across data centers', cue: 'stretch1', out: 'v6', at: [706, 400], pAt: [270, 610] },
+          { text: 'prefixes · address types', cue: 'types1', out: 'builds', at: [706, 400], pAt: [270, 610] },
         ],
       },
       beats: [

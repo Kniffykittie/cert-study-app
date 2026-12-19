@@ -913,7 +913,7 @@ function PlaneStackScene({ A, P }) {
   const mChips = [{ t: 'SSH', o: A.p('ssh3', 0.3) }, { t: 'SNMP', o: A.p('snmp3', 0.3) }, { t: 'syslog', o: A.p('syslog3', 0.3) }, { t: 'web', o: A.p('pages3', 0.3) }]
   const mChips2 = []
   // data chips (desktop adds table + port on their words)
-  const dChipsO = P ? 1 - A.p('adds5', 0.3) : 1
+  const dChipsO = 1
   const dChips = [...(P ? [] : [{ t: 'table', o: A.p('table1', 0.3) }, { t: 'port', o: A.p('port1', 0.3) }]), { t: 'millions / sec', o: A.p('millions1', 0.3) * dChipsO }, { t: 'hardware', o: A.p('hardware1', 0.3) * dChipsO }]
   const cChips = [{ t: 'routing', o: routO }, { t: 'spanning tree', o: treeO }, { t: 'ARP', o: A.p('arp2', 0.3) }]
   const cChips2 = []
@@ -996,8 +996,9 @@ function PlaneStackScene({ A, P }) {
       {/* the mini table (+ leader) */}
       {tblO > 0.001 && !P && <line x1={(tx0 + tx1) / 2} y1={dtY + bh} x2={(tx0 + tx1) / 2} y2={ty} stroke={SEC} strokeWidth="2" opacity={tblO} />}
       <MiniTable x0={tx0} x1={tx1} y={ty} o={tblO * (P ? 1 - A.p('adds5', 0.3) : 1)} rowP={P ? 0 : routeP} rowText={routeText} hi={tblHi} amber={1} amberK={chgK} />
-      {P && routeP > 0.001 && <Mono x={40} y={dtY + 56} text={routeText} p={routeP} s={19} />}
-      {P && tblHi[0] > 0.01 && routeP > 0.5 && <Glow x0={34} y0={dtY + 38} w={340} h={26} k={tblHi[0]} />}
+      {/* phone: the new route gets its own table card under the data band, so the band keeps its chips */}
+      {P && routeP > 0.001 && <g opacity={clamp(routeP * 4)}><rect x={28} y={dtY + bh + 14} width={484} height={42} rx="9" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" /><Mono x={42} y={dtY + bh + 42} text={routeText} p={routeP} s={19} /></g>}
+      {P && tblHi[0] > 0.01 && routeP > 0.5 && <Glow x0={34} y0={dtY + bh + 22} w={346} h={26} k={tblHi[0]} />}
       {/* «decides» / «control» arrow: control band → table */}
       {(() => {
         const k = A.p('decides2', 0.5)
@@ -1654,11 +1655,11 @@ function SdnQuarantine({ A, P }) {
   const fwdO = A.p('sdwan6', 0.4)
   const lap = { at: 'North2', toAt: 'North1', move, o: lapO, infected: lapO, quarantined: A.b < 4 ? quarO : n1x }
   // flows (b6): from North's room out to the internet; video = short solid path, backup = longer dashed path
-  // (pills are centred on their point; phone paths stay right of North1's quarantined port)
-  const fStart = P ? [350, 238] : [520, 262], bStart = P ? [330, 302] : [520, 302]
+  // (pills are centred on their point; on phones they keep to North's empty header band and left column, off the switches)
+  const fStart = P ? [360, 226] : [520, 262], bStart = P ? [86, 264] : [520, 302]
   const out = P ? null : [880, 282]
-  const vEnd = P ? [404, 238] : [760, 262], bEnd = P ? [404, 302] : [760, 302]
-  const bCtrl = P ? [352, 430] : [640, 470]
+  const vEnd = P ? [430, 226] : [760, 262], bEnd = P ? [86, 302] : [760, 302]
+  const bCtrl = P ? [98, 283] : [640, 470]
   const bAt = k => [(1 - k) * (1 - k) * bStart[0] + 2 * (1 - k) * k * bCtrl[0] + k * k * bEnd[0], (1 - k) * (1 - k) * bStart[1] + 2 * (1 - k) * k * bCtrl[1] + k * k * bEnd[1]]
   const loopK = (key, per, off = 0) => { const s0 = A.since(key); return Number.isFinite(s0) && s0 > 0 ? ((s0 + off) % per) / per : Number.isFinite(s0) ? 0 : ((A.t + off) % per) / per }
   const vK = prio > 0.5 ? loopK('priority6', 2.0) : 0
@@ -2292,14 +2293,26 @@ function Tracker4({ P, slots = AUTO_SLOTS, typed = [], done = [], dotO = [], pul
       </g>
     )
   }
-  const x0 = 270 - ((N - 1) * 26) / 2
-  const pp = clamp(pPillO)
+  // phone: dots + a short "N · name" pill side by side in the top lane, on screen whenever the tracker is
+  const L = tracker4Phone(cur, slots)
+  const ptext = cur >= 0 ? typ(L.full, typed[cur]) : L.full
   return (
     <g opacity={o} data-obj="feature tracker">
-      {laneO > 0.001 && <g opacity={laneO}>{Array.from({ length: N }, (_, i) => dot(x0 + i * 26, i))}</g>}
-      {pp > 0.001 && <g opacity={pp}><rect x={270 - pw / 2} y={72} width={pw} height="28" rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2" /><Txt x={270} y={93} s={19} w={700}>{text}</Txt></g>}
+      {Array.from({ length: N }, (_, i) => dot(L.dx[i], i))}
+      <rect x={L.px} y={32} width={L.pw} height="28" rx="14" fill="var(--surface)" stroke={cur >= 0 ? PRI : SEC} strokeWidth="2" />
+      <Txt x={L.px + L.pw / 2} y={53} s={19} w={700}>{ptext}</Txt>
     </g>
   )
+}
+const PHONE_SLOTS = ['Playbooks · templates · tasks', 'Drift + compliance', 'Upgrades', 'Dynamic inventories']
+// the phone row's geometry for the current slot (dot centres dx[], pill x/width), laid out on the full text so nothing slides
+function tracker4Phone(cur, slots = AUTO_SLOTS) {
+  const N = slots.length
+  const full = cur >= 0 ? `${cur + 1} · ${PHONE_SLOTS[cur] || slots[cur]}` : `${N} features`
+  const pw = textW(full, 19) * 1.04 + 28
+  const dotsW = (N - 1) * 26 + 18
+  const x0 = 270 - (dotsW + 14 + pw) / 2
+  return { full, pw, px: x0 + dotsW + 14, dx: Array.from({ length: N }, (_, i) => x0 + 9 + i * 26) }
 }
 
 // ====================================================================================================================
@@ -2379,7 +2392,7 @@ function YamlCard({ P, lineP = [], guides = 0, numbersO = 1, o = 1, dim = 0, tit
     els.push(<rect key={`b${k}`} x={r[0] - 4} y={by - G.s - 1} width={r[1] - r[0] + 8} height={G.s + 9} rx="5" fill="none" stroke={b.c || PRI} strokeWidth="2.2" opacity={dflt(b.o, 1)} />)
   })
   return (
-    <g opacity={o * (1 - 0.94 * clamp(dim))} data-obj="yaml card">
+    <g opacity={o * (1 - (P ? 1 : 0.95) * clamp(dim))} data-obj="yaml card">
       <rect x={G.x0} y={G.y0} width={G.x1 - G.x0} height={G.y1 - G.y0} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2.2" />
       {!P && <line x1={70} y1={G.y0 + 8} x2={70} y2={G.y1 - 8} stroke="var(--border)" strokeWidth="1.4" />}
       {title && titleP > 0.001 && (
@@ -2593,7 +2606,7 @@ function PlaybookRead({ A, P }) {
         )
       })}
       <Tracker4 P={P} typed={[typed0]} done={[done0]} dotO={[0, 1, 2, 3].map(i => A.p('four0', 0.3, i * 0.25, backOut))} pPillO={pill} laneO={1 - tagLane} o={A.p('four0', 0.3)} />
-      {(() => { const s0 = A.since('pb5'); return Number.isFinite(s0) && s0 >= 0 ? <Burst x={P ? 231 : 466 + 0} y={46} s={s0} r={14} reduced={R} /> : null })()}
+      {(() => { const s0 = A.since('pb5'); return Number.isFinite(s0) && s0 >= 0 ? <Burst x={P ? tracker4Phone(0).dx[0] : 466 + 0} y={46} s={s0} r={14} reduced={R} /> : null })()}
     </g>
   )
 }
@@ -2705,13 +2718,13 @@ function DriftFleet({ A, P }) {
     else if (flags2 > 0.5) states[i] = 'flag'
     else states[i] = 'warn'
   })
-  const swp = reset > 0.5 ? { p: sweep, tone: 'ok', skip: online > 0.5 ? [] : OFF2, over: true } : undefined
+  const swp = reset > 0.5 ? { p: sweep, tone: 'ok', skip: OFF2, over: true } : undefined
   if (southFlag > 0.5 && !A.on('remediate5', 0.6)) states[SOUTH_CELL] = 'flag'
   const ring = southO > 0.5 ? [SOUTH_CELL] : []
   const offPulse = unrK
   const southCell = FG.at(SOUTH_CELL)
   const nFail = fixK(1) > 0.5 ? 0 : fixK(0) > 0.5 ? 1 : flags2 > 0.5 ? 2 : A.on('remediate5', 0.6) ? 0 : 1
-  const chipT = failsMerged > 0.5 ? (flags2 > 0.5 || P ? `fails: ${nFail}` : `fails: ${nFail} · not checked: 2`) : P ? 'diffs: South' : 'differences: South'
+  const chipT = failsMerged > 0.5 ? (fixK(1) > 0.5 && !P ? 'fails: 0 · all checked' : flags2 > 0.5 || P ? `fails: ${nFail}` : `fails: ${nFail} · not checked: 2`) : P ? 'diffs: South' : 'differences: South'
   const flagsPulse = pulse(A.since('flags5'), 1)
   const stdBox = P ? [24, 500, 516, 640] : [560, 90, 920, 222]
   const cmpBox = P ? [24, 500, 516, 640] : [560, 360, 920, 500]
@@ -2772,7 +2785,7 @@ function DriftFleet({ A, P }) {
         )
       })()}
       {/* b3 */}
-      {P ? <Tag x={270} y={46} s={19} text="configuration drift" o={driftTag} /> : <Tag x={920} y={340} s={19} anchor="end" text="configuration drift" o={driftTag} />}
+      {P ? <Tag x={270} y={92} s={19} text="configuration drift" o={driftTag} /> : <Tag x={920} y={340} s={19} anchor="end" text="configuration drift" o={driftTag} />}
       <CompareCard P={P} box={cmpBox} title={southK > 0.5 ? 'South' : 'offline router (dashed)'} titleP={southK > 0.5 ? clamp(southK * 2 - 1) : 1} rows={cmpRows} o={cmpO} site={P ? 0 : southO} />
       {fixO > 0.001 && (P
         ? <g opacity={fixO}><Tag x={RX + 12} y={380} s={19} text="2 a.m. fix" /><StoryGlyph kind="stopwatch" x={RX - 66} y={382} s={0.8} /></g>
@@ -2784,6 +2797,7 @@ function DriftFleet({ A, P }) {
       <Tag x={RX} y={P ? 120 : 252} s={19} text={chipT} o={chipsO} glow={flagsPulse} />
       {!P && <Tag x={RX} y={286} s={19} text="2 unreachable: not checked" tcol={SEC} o={chipsO * (1 - failsMerged)} />}
       {P && <Tag x={RX} y={156} s={19} text="2 unchecked" tcol={SEC} o={chipsO * (1 - A.p('flags5', 0.4))} />}
+      {P && <Tag x={RX} y={156} s={19} text="all 300 ✓" o={A.p('fixes5', 0.4, 0.7, backOut) * (1 - A.p('lab25', 0.4))} />}
       {chipsO > 0.001 && flagK > 0.001 && <g opacity={flagK * chipsO}><path d={`M ${RX + (P ? 70 : 150)} ${(P ? 120 : 252) + 10} L ${RX + (P ? 70 : 150)} ${(P ? 120 : 252) - 14} L ${RX + (P ? 86 : 166)} ${(P ? 120 : 252) - 9} L ${RX + (P ? 70 : 150)} ${(P ? 120 : 252) - 4}`} fill={WARN} stroke={WARN} strokeWidth="1.8" strokeLinejoin="round" /></g>}
       <Tag x={P ? RX : 740} y={P ? 216 : 120} s={20} text="compliance" o={clamp(compTag)} />
       {stdO > 0.001 && (
@@ -2798,9 +2812,9 @@ function DriftFleet({ A, P }) {
       )}
       {/* b5 */}
       {remArrow > 0.001 && <CurveArrow a={[cmpBox[0] + 112, cmpBox[1] + 46]} b={[(cmpBox[0] + cmpBox[2]) / 2 + 6, cmpBox[1] + 46]} p={remArrow} o={cmpO} c={PRI} />}
-      {P ? <Tag x={270} y={46} s={19} text="next week" o={weekO} /> : <Tag x={760} y={290} s={19} text="next week" o={weekO} />}
-      {weekO > 0.001 && <StoryGlyph kind="calendar" x={P ? 196 : 684} y={P ? 46 : 290} s={0.9} o={weekO} />}
-      {A.on('fixes5', 0.7) && <Tag x={P ? 182 : 290} y={P ? 500 : 470} s={20} text="300 ✓" o={A.p('fixes5', 0.4, 0.7, backOut) * (1 - A.p('lab25', 0.4))} />}
+      {P ? <Tag x={270} y={92} s={19} text="next week" o={weekO} /> : <Tag x={760} y={290} s={19} text="next week" o={weekO} />}
+      {weekO > 0.001 && <StoryGlyph kind="calendar" x={P ? 196 : 684} y={P ? 92 : 290} s={0.9} o={weekO} />}
+      {!P && A.on('fixes5', 0.7) && <Tag x={P ? 182 : 290} y={P ? 500 : 470} s={20} text="300 ✓" o={A.p('fixes5', 0.4, 0.7, backOut) * (1 - A.p('lab25', 0.4))} />}
       {/* b6 */}
       <LabStrip P={P} x={P ? 24 : 40} y={P ? 576 : 452} lab="25" text={P ? 'catch drift, after class 2' : 'catch drift on South'} sub={P ? 'opens brightwater-1-8-tunnel.pkt' : 'after class 2 · opens brightwater-1-8-tunnel.pkt'} subP={A.p('lab25', 0.8, 0.6, lin)} o={labO} p={A.p('lab25', 0.6, 0, lin)} />
       {nsO > 0.001 && <g opacity={nsO}><Tag x={P ? 190 : 740} y={P ? 180 : 140} s={19} text="night shift" /><StoryGlyph kind="moon" x={(P ? 190 : 740) - 86} y={P ? 180 : 140} s={0.9} /></g>}
@@ -2808,7 +2822,7 @@ function DriftFleet({ A, P }) {
       {s6O > 0.001 && <g opacity={s6O}><SiteBox P={P} x={(P ? 190 : 740) - 50} y={P ? 300 : 280} s={1} name="South" nameAt={[(P ? 190 : 740) - 50, (P ? 300 : 280) + 40, 'middle']} /><Tag x={(P ? 190 : 740) + 40} y={P ? 300 : 280} s={19} text="+ route" warn /></g>}
       {cmpP > 0.001 && <Tag x={P ? 190 : 740} y={P ? 370 : 360} s={19} mono text="south-v1.cfg ≠ running" p={cmpP} />}
       <Tracker4 P={P} typed={[1, typed2]} done={[1, done2]} pPillO={pillO} laneO={1 - driftTag - weekO} />
-      {(() => { const s0 = A.since('compliance4'); return Number.isFinite(s0) && s0 >= 0 && !R ? <Burst x={P ? 257 : 492} y={46} s={s0} r={14} /> : null })()}
+      {(() => { const s0 = A.since('compliance4'); return Number.isFinite(s0) && s0 >= 0 && !R ? <Burst x={P ? tracker4Phone(1).dx[1] : 492} y={46} s={s0} r={14} /> : null })()}
     </g>
   )
 }
@@ -2958,7 +2972,7 @@ function UpgradeSteps({ A, P }) {
           </g>
         )
       })()}
-      {bootTag > 0.001 && (P ? <Tag x={270} y={46} s={19} text="boot → new image" o={bootTag} /> : <Tag x={470} y={base(4) - 7} s={19} anchor="start" text="boot → new image" o={bootTag} />)}
+      {bootTag > 0.001 && (P ? <Tag x={270} y={92} s={19} text="boot → new image" o={bootTag} /> : <Tag x={470} y={base(4) - 7} s={19} anchor="start" text="boot → new image" o={bootTag} />)}
       {!P && moonO > 0.001 && <SmallDev x={740} y={base(4) - 7} kind="router" o={listO * (1 - 0.7 * reloadDim)} />}
       {moonO > 0.001 && <StoryGlyph kind="moon" x={P ? 486 : 690} y={base(4) - 8} s={0.9} o={moonO} />}
       {backP > 0.001 && listO > 0.001 && (() => {
@@ -3000,7 +3014,7 @@ function UpgradeSteps({ A, P }) {
         return (
           <g key={k} opacity={o}>
             {P
-              ? <CurveArrow a={[x, y - 18]} b={[mix(x, 398, 0.5), 364]} p={A.p(k, 0.5, 0.2)} o={0.7} />
+              ? <CurveArrow a={i < 2 ? [x, y - 18] : [x + (i === 2 ? 1 : -1) * (tagW(text, 19) * 0.54 + 4), y]} b={[[300, 364], [420, 364], [330, 364], [372, 364]][i]} p={A.p(k, 0.5, 0.2)} o={0.7} />
               : <CurveArrow a={[x - tagW(text, 19) / 2 - 4, y]} b={[664, 160 + i * 40]} p={A.p(k, 0.5, 0.2)} o={0.7} />}
             <Tag x={x} y={y} s={19} text={typ(text, tp(A, k, text))} w={tagW(text, 19) * 1.08} />
           </g>
@@ -3034,7 +3048,7 @@ function UpgradeSteps({ A, P }) {
       })}
       {pinList && AUTO_SLOTS.map((t, i) => <Tag key={i} x={270} y={460 + i * 40} s={19} text={`${i + 1} ${t} ✓`} />)}
       <Tracker4 P={P} typed={[1, 1, typed3, typed4]} done={[1, 1, done3, done4]} pPillO={pill} laneO={1 - labLane} />
-      {(() => { const s0 = A.since('next7'); return Number.isFinite(s0) && s0 >= 0 && !R ? <Burst x={P ? 309 : 600} y={46} s={s0} r={14} /> : null })()}
+      {(() => { const s0 = A.since('next7'); return Number.isFinite(s0) && s0 >= 0 && !R ? <Burst x={P ? tracker4Phone(3).dx[3] : 600} y={46} s={s0} r={14} /> : null })()}
     </g>
   )
 }

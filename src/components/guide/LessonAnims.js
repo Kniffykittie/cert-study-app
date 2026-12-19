@@ -124,10 +124,19 @@ const isNumW = (words, i) => {
 const numInside = (words, i) => i + 1 < words.length && isNumW(words, i) && (isNumW(words, i + 1) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
 
 // subtitle display: words of one spoken number stay on one line (no-break spaces), so a wrapped line never reads as a
-// different number ("one / twenty-eight"); a line may still break right after "dot", "slash", "point" or "colon"
+// different number ("one / twenty-eight"); a line may still break right after "dot", "slash", "point" or "colon", but
+// only inside a long run (over 36 characters, e.g. a whole spoken IPv6 address): a short one ("two point one") stays whole
 export function keepNumbersTogether(text) {
   const words = text.split(' ')
-  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && !/^(dot|slash|point|colon)$/i.test(w) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
+  const runChars = new Array(words.length).fill(0)
+  for (let a = 0; a < words.length;) {
+    let z = a
+    while (numInside(words, z)) z++
+    const chars = words.slice(a, z + 1).join(' ').length
+    for (let k = a; k <= z; k++) runChars[k] = chars
+    a = z + 1
+  }
+  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && (runChars[i] <= 36 || !/^(dot|slash|point|colon)$/i.test(w)) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
 }
 
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
