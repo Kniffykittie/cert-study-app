@@ -393,10 +393,9 @@ const LESSON_1_8B = {
       page: 'vxlan',
       visual: {
         // b0–b3 = np-1-1's header-fields with CC9's ruler (the plan's data); b4–b5 = the MtuBar stage drawn by np-1-8c.js's
-        // `headers-mtu` builder, which wraps HeaderFields (it reads these same fields): when that builder registers its
-        // own name, this visual's name becomes 'headers-mtu'
+        // `headers-mtu` builder, which wraps HeaderFields (it reads these same fields)
         kind: 'anim',
-        name: 'header-fields',
+        name: 'headers-mtu',
         caption: 'VXLAN on the wire: outside in',
         fields: [
           { k: 'eth', label: 'Outer Ethernet', size: '14 bytes', cue: 'eth' },
@@ -767,13 +766,13 @@ const LESSON_1_8B = {
         // b2
         {
           say: 'Here\'s the mix-up: link-local is not APIPA. An IPv4 address starting one sixty-nine dot two fifty-four means DHCP failed. An F E eight zero address is normal, and it\'s always there, on every interface, alongside the others.',
-          cues: { mixup: 'mixup', apipa2: 'apipa', failed2: 'failed', normal2: 'normal', always2: 'always' },
+          cues: { mixup: 'mixup', apipa2: 'apipa', ip2: 'sixtynine', failed2: 'failed', normal2: 'normal', always2: 'always' },
           sfx: [['buzz', 'failed2']],
         },
         // b3
         {
           say: 'Unique local is F C zero zero, slash seven, and in practice it always starts F D: private addresses for use inside an organization, IPv6\'s version of RFC1918. Multicast is F F zero zero, slash eight: one-to-group delivery.',
-          cues: { unique3: 'unique', seven3: 'seven', fd: 'f#2', rfc19183: 'rfc1918', multicast3: 'multicast', group: 'onetogroup' },
+          cues: { unique3: 'unique', seven3: 'seven', fd: 'f#2', private3: 'private', org3: 'organization', rfc19183: 'rfc1918', multicast3: 'multicast', group: 'onetogroup' },
         },
         // b4
         {
@@ -885,7 +884,7 @@ const LESSON_1_8B = {
         // b3
         {
           say: 'Flip the bit worth two, and the byte becomes six zeros, then a one, then a zero. That\'s two. So zero zero becomes zero two.',
-          cues: { flip3: 'flip', six3: 'six', one3: 'one', last0: 'zero#2', eq2: 'two#2', become: 'zero#4' },
+          cues: { flip3: 'flip', six3: 'six', one3: 'one', last0: 'zero', eq2: 'two#2', become: 'zero#4' },
         },
         // b4
         {
@@ -923,7 +922,7 @@ const LESSON_1_8B = {
         // b0
         {
           say: 'Last big idea: living with both. IPv4 and IPv6 are different protocols, with different headers and different addresses. An IPv6-only device can\'t talk to an IPv4-only device directly, and the internet won\'t switch over in a day.',
-          cues: { both0: 'both', headers0: 'headers', addresses0: 'addresses', directly0: 'directly', day0: 'day' },
+          cues: { both0: 'both', protocols0: 'protocols', headers0: 'headers', addresses0: 'addresses', v6only0: 'ipv6only', talk0: 'talk', directly0: 'directly', day0: 'day' },
         },
         // b1
         {
@@ -961,7 +960,7 @@ const LESSON_1_8B = {
         // b1
         {
           say: 'So the router at each end wraps every IPv6 packet inside an IPv4 packet, sends it across, and unwraps it on the other side. That\'s the tunnels from chapter one point four, and the same wrapping idea as VXLAN.',
-          cues: { wraps1: 'wraps', across1: 'across', unwraps1: 'unwraps', tunnels1: 'tunnels', vxlan1: 'vxlan' },
+          cues: { wraps1: 'wraps', inside1: 'inside', across1: 'across', unwraps1: 'unwraps', tunnels1: 'tunnels', vxlan1: 'vxlan' },
         },
         // b2
         {
@@ -1104,7 +1103,9 @@ const LESSON_1_8B = {
         doneParts: true,
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         brightenCues: { software0: 0 },
-        chapterPill: { text: 'Chapter 1.8 ✓', cue: 'ch', pAt: [270, 520] },
+        // inside Part 2's card under its four items (the default desktop spot sat on the cards' bottom borders, and the
+        // plan's phone spot (270, 520) on Part 1's compact line)
+        chapterPill: { text: 'Chapter 1.8 ✓', cue: 'ch', at: [690, 420], pAt: [270, 420] },
       },
       beats: [
         // b0
