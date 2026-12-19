@@ -15,6 +15,29 @@ import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 
 const { Txt, Pill, Arrow, Check, Burst, DevShape, tint, wrapText, clamp, mix, bump } = KIT
 
+// chapter 1.8: a text's width in SVG units, from per-character widths of the app's sans-serif at weight 800 (weight 600
+// is ~3% narrower). Errs wide, so a pill or a line sized from it holds its text.
+const CHAR_W = [[0.22, ' '], [0.29, 'ijlI'], [0.36, ".,:;!'·"], [0.39, '()[]`/\\|ft'], [0.42, 'r1'], [0.48, '-^_{}ʰ'],
+  [0.59, '"*?Jakxz7sLF'], [0.62, 'cevyo'], [0.64, 'bdghnpqu'], [0.69, '+<=>~−Z&'], [0.76, 'ACDGHKNOQUVXY'], [0.86, 'w✓'],
+  [0.94, 'mM→'], [1.05, 'W%@']].reduce((m, [k, cs]) => { for (const c of cs) m[c] = k; return m }, {})
+export function textW(text, s, w = 800) {
+  let e = 0
+  for (const c of String(text ?? '')) e += CHAR_W[c] ?? 0.67
+  return e * s * (w >= 800 ? 1 : 0.97)
+}
+// lay text parts out in lines no wider than maxW, never breaking inside a part; every line but the last ends with " ·"
+// (so the lines joined with single spaces are the parts joined with " · ")
+function partLines(parts, maxW, s, w = 600) {
+  const lines = []
+  let cur = ''
+  for (const pt of parts) {
+    const t = cur ? `${cur} · ${pt}` : pt
+    if (cur && textW(`${t} ·`, s, w) > maxW) { lines.push(`${cur} ·`); cur = pt } else cur = t
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
 // ---------- title-icons (chapter titles with a row of the chapter's own icons; 1.3's `title-cloud`, shared since 1.4) ----------
 // visual: { kicker, title, sub, icons: [DevShape type | Glyph kind], pill?: { text, cue } (or pill: text + pillCue), pLines? }. Cue 'almost' fades the sub
 // in (else 1.5 s into beat 0). Long titles wrap into balanced lines: desktop one line at 72 units up to 22 characters,
@@ -234,7 +257,8 @@ function PartMap({ A, P, scene }) {
               const y = P
                 ? c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((pt.items || []).length - 1) * 34 + 46 + j * 34
                 : c.y + 70 + Math.min(2, tl.length) * 28 + 18 + ((fold ? 1 : wrapOn ? nLines : (pt.items || []).length) - 1) * 27 + 30 + j * 30
-              const w = Math.round(t.length * 19 * 0.56 + 40)
+              // chapter 1.8: never narrower than the measured text + 14 units each side ("SASE: SD-WAN + SSE" overran its pill)
+              const w = Math.max(Math.round(t.length * 19 * 0.56 + 40), Math.ceil(textW(`→ ${t}`, 19) + 28))
               // recapGlow: the chip (or one word of it) glows on a cue
               const gl = (v.recapGlow || []).filter(([gk, idx]) => A.has(gk) && !A.reduced && (idx == null || idx.includes(j))).reduce((m, [gk, , word]) => { const b = bump(A.since(gk), 1.4); return b > m.k ? { k: b, word } : m }, { k: 0 })
               const wi = gl.word ? `→ ${t}`.indexOf(gl.word) : -1
@@ -356,6 +380,43 @@ function ClassPlan({ A, P, scene, ctx }) {
   // row pitch shrinks to keep the rows' bottom 24 above it (six rows: 66 → 62); five rows or fewer are unchanged
   const fnRoom = homework && !v.labPanel && v.footNote && !P ? 24 : 0
   const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - fnRoom - top) / Math.max(1, rows.length))
+  // chapter 1.8 (homework): a pages description (pagesDesc) that the old wrap would cut with "…" is laid out by measured
+  // width with no part broken across lines (pagesFit = its lines), and the row grows to hold them (desktop label y + 24,
+  // lines 22 apart; phone label y + 22, lines 21 apart). The "Next class" row gives the space back (down to 64 with a
+  // description line, 52 without), so the rows' total height stays the same where it can.
+  const pgI = homework && v.pagesDesc ? rows.findIndex(r => r.kind === 'pages') : -1
+  const pagesFit = (() => {
+    if (pgI < 0) return null
+    const parts = v.pagesDesc.map(x => x[0])
+    const old = wrapText(parts.join(' · '), P ? 40 : 86)
+    if (old.length <= (P && rh - 8 >= 64 ? 2 : 1)) return null
+    return partLines(parts, P ? w - 72 : w - 76, P ? 19 : 18)
+  })()
+  // chapter 1.8 (homework) afterRows { rows: [{ label, sub, cue, raiseCue?, desc?, descCue? }], chain?: { from, to, cue } }
+  // (or a bare rows array): labs that come later, drawn under the "Next class" row as dashed rows at 35% (full on raiseCue).
+  // Desktop: one strip of tiles side by side (72 tall: "Lab N" + sub, the lab's name, the desc); phone: stacked rows 38 tall
+  // (58 with a desc), 6 apart (14 around a chain arrow). With it the "Next class" row is compact too, and labPanel / footNote sit under the strip.
+  const arV = homework && v.afterRows ? (Array.isArray(v.afterRows) ? { rows: v.afterRows } : v.afterRows) : null
+  const arRows = arV?.rows || []
+  const nxI = rows.findIndex(r => r.kind === 'next')
+  const hwHs = homework && (pagesFit || arRows.length)
+    ? (() => {
+      const hs = rows.map(() => rh)
+      let extra = 0
+      if (pagesFit && pagesFit.length > (P ? 2 : 1)) {
+        const nh = P ? 22 + 21 * pagesFit.length + 16 : 24 + 22 * pagesFit.length + 16
+        extra = Math.max(0, nh - hs[pgI])
+        hs[pgI] = Math.max(hs[pgI], nh)
+      }
+      if (nxI >= 0) {
+        const r = rows[nxI]
+        const min = r.desc || (v.rowDesc && v.rowDesc[cues[nxI]]) ? 64 : 52
+        if (arRows.length) hs[nxI] = min
+        else if (extra > 0) hs[nxI] = Math.max(min, hs[nxI] - extra)
+      }
+      return hs
+    })()
+    : null
   // this part's block (intro): today's video up to the next video
   const nextVid = rows.findIndex((r, i) => i > curIdx && r.kind === 'video')
   const blockEnd = nextVid < 0 ? rows.length : nextVid
@@ -379,8 +440,18 @@ function ClassPlan({ A, P, scene, ctx }) {
   // chapter 1.7: short summary-row plans are centred in the band
   const total = custom ? rowHs.reduce((a, b) => a + b, 0) : 0
   const centre = custom && (ds || ls0) && !v.compactOther && !heights && total < 0.7 * (bottom - top) ? (bottom - top - total) / 2 : 0
-  const rowY = i => (custom ? top + centre + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
-  const rowH = i => (custom ? rowHs[i] : rh)
+  const rowY = i => (custom ? top + centre + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : hwHs ? top + hwHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
+  const rowH = i => (custom ? rowHs[i] : hwHs ? hwHs[i] : rh)
+  // afterRows geometry: desktop tiles in one strip, phone stacked rows
+  const arTop = rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) : top
+  const arGeo = arRows.map((R, k) => {
+    if (!P) { const gap = 28, tw = (w - gap * (arRows.length - 1)) / arRows.length; return { x: x0 + k * (tw + gap), y: arTop, w: tw, h: 72 } }
+    // a chained pair sits 14 apart so the chain arrow between them shows
+    const gapAfter = j => (arV.chain && arV.chain.from === j && arV.chain.to === j + 1 ? 14 : 6)
+    const y = arTop + arRows.slice(0, k).reduce((a, x, j) => a + (x.desc ? 58 : 38) + gapAfter(j), 0)
+    return { x: x0, y, w, h: R.desc ? 58 : 38 }
+  })
+  const rowsBottom = arGeo.length ? arGeo[arGeo.length - 1].y + arGeo[arGeo.length - 1].h : rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0
   const sz = P ? 19 : 20
   // a row without its own cue appears with the row before it
   const os = []
@@ -519,8 +590,11 @@ function ClassPlan({ A, P, scene, ctx }) {
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
         // visual.videoShort also shortens a phone "Next class: video part N" row's description
         const nextShort = P && isNext && v.videoShort ? v.videoShort[Number((String(r.label).match(/video part (\d+)/) || [])[1])] : null
-        const allDesc = pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : rdArr && !phoneLab ? rdArr : phoneLab && rDesc ? labLines : (homework || rdV) && (nextShort || rDesc) ? wrapText(nextShort || rDesc, P ? 40 : 86) : []
-        const descLines = allDesc.slice(0, P && h >= 64 ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
+        const pgFit = pagesParts && pagesFit && i === pgI
+        const allDesc = pgFit ? pagesFit : pagesParts ? wrapText(pagesParts.map(x => x[0]).join(' · '), P ? 40 : 86) : rdArr && !phoneLab ? rdArr : phoneLab && rDesc ? labLines : (homework || rdV) && (nextShort || rDesc) ? wrapText(nextShort || rDesc, P ? 40 : 86) : []
+        // (chapter 1.8: a 54–63-unit phone lab row that only drops its "opens" line shows its purpose without a "…")
+        const keepWhole = phoneLab && !hwHs && h >= 54 && h < 64
+        const descLines = allDesc.slice(0, pgFit ? allDesc.length : P && h >= 64 ? 2 : 1).map((l, j, arr) => (j === arr.length - 1 && allDesc.length > arr.length && !keepWhole ? `${l.replace(/[\s:,;]+$/, '')}…` : l))
         // visual.lineCues { rowCue: { desc, opens } }: a lab row's purpose line and its "opens" text each type on their own cue
         const lc = cues[i] && v.lineCues ? v.lineCues[cues[i]] : null
         const typedP = descLines.length ? (cues[i] ? clamp((A.since(cues[i]) - 0.5) / 2.4) : 1) : 0
@@ -568,14 +642,24 @@ function ClassPlan({ A, P, scene, ctx }) {
         const introLab = !P && !homework && lc && r.kind === 'lab'
         const introDesc = introLab ? `${r.time ? `~${r.time} · ` : ''}${rDesc || ''}` : ''
         const introOpens = introLab ? (r.file ? `opens ${r.file}` : 'new empty file') : ''
+        // chapter 1.8: in a row too short for the right-hand "opens" line to clear the progress bar (its descenders reach
+        // the row's bottom edge), the bar stops 12 units left of that line once it has typed in
+        const opensShown = introLab ? introOpens.slice(0, Math.round(introOpens.length * (typeOn(lc.opens) ?? 0))) : ''
+        const barMax = opensShown && h / 2 + 22 > h - 3.5 ? Math.max(40, w - 18 - textW(opensShown, 18, 600) - 24) : Infinity
         // short phone rows (many rows in the plan) centre the label and one description line
-        const tight = P && h < 64
+        // (not a row the homework layout shrank (hwHs): it keeps the usual label y + 22 and 21-unit line pitch)
+        const tight = P && h < 64 && !hwHs
+        // chapter 1.8: a short phone row still 54+ tall (eight rows) spaces its two lines 21 apart, like a full row
+        const roomy = tight && h >= 54
         // chapter 1.7: a desktop intro row (46 tall) with a description keeps both lines inside it (summary-row plans only;
         // chapter 1.8: also with a doneSummary that fills the band, so it isn't centred)
         const introTight = !P && !homework && descLines.length > 0 && h <= 46 && (ls0 || centre > 0 || ds)
         // chapter 1.8 (CC6): six desktop homework rows shrunk for a footNote (54 tall) keep both lines inside the box
-        const fnTight = fnRoom > 0 && h < 58
-        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : introTight ? y + 20 : fnTight ? y + 21 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
+        // chapter 1.8: rows the homework layout (hwHs) shrank below 58 on desktop do the same; a grown pages row (pagesFit,
+        // more than one line on desktop) starts its label at y + 24 with lines 22 apart
+        const fnTight = (fnRoom > 0 || !!hwHs) && !P && h < 58
+        const grownD = pgFit && !P && allDesc.length > 1
+        const labelY = descLines.length ? (roomy ? y + h / 2 - 6 : tight ? y + h / 2 - 3 : introTight ? y + 20 : fnTight ? y + 21 : grownD ? y + 24 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
         // a video row's sub on phones: the part's short title, else cut to the row's width
         const subMax = Math.floor((w - 74) / (19 * 0.55))
         const vShort = P && r.kind === 'video' && v.videoShort?.[r.part]
@@ -591,13 +675,13 @@ function ClassPlan({ A, P, scene, ctx }) {
           const len = typeof pq.part === 'string' ? pq.part.length : (pagesParts[pq.part] || [''])[0].length
           let off = 0
           descLines.forEach((l, j) => { if (!ppRect && start >= 0 && start < off + l.length + 1) ppRect = { j, c: start - off }; off += l.length + 1 })
-          if (ppRect) { const cw = (P ? 19 : 18) * 0.49; ppRect = { x: x0 + 58 + ppRect.c * cw - 4, y: labelY + (tight ? 19 : P ? 21 : 25) * (ppRect.j + 1) - 17, w: len * cw + 8 } }
+          if (ppRect) { const cw = (P ? 19 : 18) * 0.49; ppRect = { x: x0 + 58 + ppRect.c * cw - 4, y: labelY + (tight && !roomy ? 19 : P ? 21 : grownD ? 22 : 25) * (ppRect.j + 1) - 17, w: len * cw + 8 } }
         }
         return shell(<>
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
-            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : introTight || fnTight ? 21 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight && !roomy ? 19 : introTight || fnTight ? 21 : P ? 21 : grownD ? 22 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{subP == null ? phoneSub : phoneSub.slice(0, Math.round(phoneSub.length * subP))}</Txt>}
             {appRights.map(([ln, txt], k) => <Txt key={`ar${k}`} x={x0 + w - 18} y={labelY + (fnTight ? 21 : 25) * ln} s={18} w={600} anchor="end" fill="var(--text-secondary)">{txt}</Txt>)}
             {glyphs && glyphs.map(([kind, gc], k) => {
@@ -611,15 +695,62 @@ function ClassPlan({ A, P, scene, ctx }) {
             {introLab
               ? <>
                 <Txt x={x0 + w - 18} y={y + h / 2 - 3} s={18} w={600} anchor="end" fill="var(--text-secondary)">{(() => { const q = typeOn(lc.desc) ?? clamp(cues[i] ? (A.since(cues[i]) - 0.5) / 2.4 : 1); return introDesc.slice(0, Math.round(introDesc.length * (Number.isFinite(q) ? q : 1))) })()}</Txt>
-                <Txt x={x0 + w - 18} y={y + h / 2 + 17} s={18} w={600} anchor="end" fill="var(--text-secondary)">{introOpens.slice(0, Math.round(introOpens.length * (typeOn(lc.opens) ?? 0)))}</Txt>
+                <Txt x={x0 + w - 18} y={y + h / 2 + 17} s={18} w={600} anchor="end" fill="var(--text-secondary)">{opensShown}</Txt>
               </>
               : r.sub && !P && !isToday && !(isNext && descLines.length) && <Txt x={x0 + w - 18} y={descLines.length ? labelY : cy + 6} s={18} w={600} anchor="end" fill="var(--text-secondary)">{rightP == null ? rightText : rightText.slice(0, Math.round(rightText.length * rightP))}</Txt>}
-            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 12} y={y + h - 3.5} width={(w - 24) * bar} height="3" rx="1.5" fill="var(--purple-text)" opacity="0.8" />}
+            {i === active && bar > 0 && bar < 1 && <rect x={x0 + 12} y={y + h - 3.5} width={Math.min((w - 24) * bar, barMax)} height="3" rx="1.5" fill="var(--purple-text)" opacity="0.8" />}
             {isToday && <Pill x={x0 + w - 16} y={P ? labelY - 6 : cy + 6} text={P ? 'Today' : `Today${r.sub ? ` · ${r.sub}` : ''}`} s={P ? 19 : 18} anchor="end" c="var(--purple-text)" />}
           </>)
       })}
-      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0} />}
-      {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0} />}
+      {arRows.map((R, k) => <AfterRow key={`ar${k}`} A={A} P={P} R={R} k={k} g={arGeo[k]} x0={x0} preview={!!v.previewRows} />)}
+      {arV?.chain && A.has(arV.chain.cue) && arGeo[arV.chain.from] && arGeo[arV.chain.to] && (() => {
+        const a = arGeo[arV.chain.from], b = arGeo[arV.chain.to], p = A.p(arV.chain.cue, 0.5, 0, easeInOut)
+        return P
+          ? <Arrow x1={x0 + 30} y1={a.y + 19 + 14} x2={x0 + 30} y2={b.y + 19 - 14} p={p} c="var(--purple-text)" w={2.5} />
+          : <Arrow x1={a.x + a.w + 3} y1={a.y + a.h / 2} x2={b.x - 3} y2={b.y + b.h / 2} p={p} c="var(--purple-text)" w={2.5} />
+      })()}
+      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rowsBottom} />}
+      {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rowsBottom} />}
+    </g>
+  )
+}
+
+// afterRows (chapter 1.8 homework): one later lab, dashed. 35% (from the first frame with previewRows, else from its cue),
+// its sub types in and the row glows once on its cue (0.25 s after the row before it), full strength on raiseCue, the
+// desc types on descCue. Desktop tile: "Lab N" + the sub on the right, the lab's name beside the icon, the desc under
+// both; phone row: the full label + the sub on the right, the desc as a second line.
+function AfterRow({ A, P, R, k, g, x0, preview }) {
+  const lag = k * 0.25
+  const on = R.cue && A.has(R.cue) ? clamp((A.since(R.cue) - lag) / 0.4) : R.cue ? 0 : 1
+  const raise = R.raiseCue && A.has(R.raiseCue) ? A.p(R.raiseCue, 0.4) : 0
+  const o = mix(preview ? 0.35 : 0.35 * on, 1, raise)
+  if (o <= 0.001) return null
+  const glow = R.cue && A.has(R.cue) && !A.reduced ? bump(A.since(R.cue) - lag, 1.4) : 0
+  const type = (t, key, d = 1.0, lagK = 0) => { const s = String(t || ''); if (!key) return s; if (!A.has(key)) return ''; return s.slice(0, Math.round(s.length * clamp((A.since(key) - lagK) / d))) }
+  const sub = type(R.sub, R.cue, 1.0, lag)
+  const desc = R.desc ? type(R.desc, R.descCue || R.raiseCue || R.cue, 1.4) : ''
+  const col = raise > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'
+  const m = String(R.label).match(/^([^:]+):\s*(.*)$/)
+  const head = m ? m[1] : R.label, name = m ? m[2] : ''
+  const icon = (x, y) => <g transform={`translate(${x} ${y}) scale(0.85) translate(${-x} ${-y})`}><PlanIcon kind="lab" x={x} y={y} c={col} /></g>
+  return (
+    <g opacity={clamp(o)}>
+      {glow > 0.001 && <rect x={g.x - 5} y={g.y - 5} width={g.w + 10} height={g.h + 10} rx="15" fill="var(--warning)" opacity={0.3 * glow} />}
+      <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill="var(--surface)" stroke={raise > 0.5 ? 'var(--text-primary)' : 'var(--text-secondary)'} strokeWidth="1.5" strokeDasharray="6 5" />
+      {P
+        ? <>
+          {icon(x0 + 30, g.y + 19)}
+          <Txt x={x0 + 58} y={g.y + 26} s={19} w={800} anchor="start" fill={col}>{R.label}</Txt>
+          {sub && <Txt x={g.x + g.w - 14} y={g.y + 26} s={19} w={600} anchor="end" fill="var(--text-secondary)">{sub}</Txt>}
+          {desc && <Txt x={x0 + 58} y={g.y + 47} s={19} w={600} anchor="start" fill="var(--text-secondary)">{desc}</Txt>}
+        </>
+        : <>
+          {icon(g.x + 26, g.y + 30)}
+          <Txt x={g.x + 50} y={g.y + 23} s={19} w={800} anchor="start" fill={col}>{head}</Txt>
+          {sub && <Txt x={g.x + g.w - 14} y={g.y + 23} s={18} w={600} anchor="end" fill="var(--text-secondary)">{sub}</Txt>}
+          {name && <Txt x={g.x + 50} y={g.y + 44} s={19} w={800} anchor="start" fill={col}>{name}</Txt>}
+          {desc && <Txt x={g.x + 16} y={g.y + 64} s={18} w={600} anchor="start" fill="var(--text-secondary)">{desc}</Txt>}
+        </>}
     </g>
   )
 }

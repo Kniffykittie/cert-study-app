@@ -59,6 +59,7 @@ SPOKEN = [
     (r'\b(zero|one|two|three|four|five|six|seven|eight|nine|E) A\b', r'\1 eh'),
     (r'\ban A record\b', 'an eh record'), (r'\bquad-A\b', 'quad eh'),
     (r'\bPoPs\b', 'pops'), (r'\bPoP\b', 'pop'), (r'\bSASE, pronounced\b', 'S A S E, pronounced'), (r'\bSASE\b', 'sassy'),
+    (r'\bIaC\b', 'I eh C'), (r'\bFWaaS\b', 'F W eh eh S'), (r'\bipconfig\b', 'I P config'),
     (r'\bCASB\b', 'caz-bee'), (r'\bEVPN\b', 'E V P N'), (r'\bICMPv6\b', 'I C M P version six'), (r'\bNAT64\b', 'nat sixty-four'),
     (r'\blives\b', 'livs'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),

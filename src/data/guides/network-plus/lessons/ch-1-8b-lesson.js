@@ -13,11 +13,11 @@
 // and IPv4 has run out, so the clinic's provider hands it a block like 2001:db8:10::/48; then Dana's phone gets only
 // IPv6 while WebHost has only IPv4. The four jobs go on Dana's whiteboard (1 Two customers, 2 Riverside, 3 New block,
 // 4 Dana's phone), each docking as a chip while its scenes work on it and ticked where it's solved: tenants b2, dci b2,
-// prefixes b6, nat64 b8; final closes the board. Three spoken guesses, each answered aloud in the next beat (pauses stay
+// prefixes b7, nat64 b8; final closes the board. Three spoken guesses, each answered aloud in the next beat (pauses stay
 // off by default; each carries a `predict` object written here from the plan's "Predicts" section): vxlan-walk b3 → b4
 // (G1), expand b0 → b1 (G2), nat64 b4 → b5 (G3).
 //
-// Scenes (26, 149 beats, 5,772 words): open (wrap-open) · title (title-icons) · map (part-map, current 1) · plan
+// Scenes (26, 156 beats, 6,040 words after the round 1 video panel; 149 / 5,772 before): open (wrap-open) · title (title-icons) · map (part-map, current 1) · plan
 // (class-plan intro, doneSummary) · vxlan-why · vxlan-wrap · vxlan-walk · headers (header-fields + headers-mtu) ·
 // tenants (vxlan-tenants) · dci (exam pin) · ipv6-why · hex (hex-digits, match cut) · shorten (hex-shorten) · expand
 // (hex-expand) · prefixes (ipv6-prefix) · types (ipv6-types, exam pin) · no-broadcast (ipv6-ndp) · slaac (ipv6-slaac) ·
@@ -37,7 +37,7 @@ const LESSON_1_8B = {
   partTitle: 'New wrappers, new addresses',
   blurb: 'VXLAN, the wrapper that stretches one layer 2 segment across a routed data center and between data centers, and what it costs in MTU; then IPv6: hex, shortening and expanding addresses, prefixes and Brightwater\'s /48, address types, NDP instead of broadcast, SLAAC and EUI-64 step by step, and getting from IPv4 to IPv6 with dual stack, tunneling, and NAT64 with DNS64.',
   // estimate until recording (plan "Length": ≈ 33 min at 175 wpm, ≈ 35.6 min at 162 wpm)
-  minutes: 37,
+  minutes: 39,
   // plan "Ready check" (none copied from the quiz; numbers checked with Python's ipaddress; the plan gives each question
   // and its answer, the options and explanations are written here)
   readyCheck: [
@@ -186,11 +186,12 @@ const LESSON_1_8B = {
         ...CHAPTER_1_8_MAP,
         current: 1,
         minutesCue: 'mins',
-        previewCue: 'today',
+        // round 1 (shared S3): Part 2's four items preview at 35% while b0 recaps Part 1 (on 'today' its card sat empty ~15 s)
+        previewCue: 'mins',
         doneParts: true,
         donePop: 'last',
         // recall chips inside Part 1's card (phone: replacing its compact line in turn)
-        recap: { part: 0, chips: [['one controller', 'controller0'], ['files + Git', 'git0'], ['SASE = SD-WAN + SSE', 'sase0']] },
+        recap: { part: 0, chips: [['one controller', 'controller0'], ['files + Git', 'git0'], ['SASE: SD-WAN + SSE', 'sase0']] },
         itemCues: ['i1', 'i2', 'i3', 'i4'],
         // b0 «software» Part 1's card glows; b1 «breaking» Part 2's card glows once (plan SHOW)
         brightenCues: { software0: 0, breaking1: 1 },
@@ -232,7 +233,7 @@ const LESSON_1_8B = {
       beats: [
         // b0
         {
-          say: 'You\'ve done part one and its pages. This video is today\'s class. Then your homework: page four on VXLAN, and pages nine to eleven on IPv6.',
+          say: 'You\'ve done part one and its pages. This video is today\'s class. Then your homework: page four on VXLAN, and pages nine to eleven: IPv6, then the chapter\'s quick reference.',
           cues: { prev1: 'one', prev2: 'pages', today: 'video', p: 'four', vxlan0: 'vxlan', eleven0: 'eleven' },
         },
         // b1
@@ -350,7 +351,7 @@ const LESSON_1_8B = {
         },
         // b1
         {
-          say: 'Step one. Leaf1 knows the frame belongs to fifty ten, because VM-A\'s port is configured into that segment. It looks up VM-B\'s MAC in that segment and finds it behind the VTEP at ten dot two fifty-five dot zero dot four: Leaf4. How it learned that, I\'ll name in a few minutes.',
+          say: 'Step one. Leaf1 knows the frame belongs to fifty ten, because VM-A\'s port is configured into that segment. It looks up VM-B\'s MAC in that segment and finds it behind the VTEP at ten dot two fifty-five dot zero dot four: Leaf4. How it learned that, I\'ll show you in a few minutes.',
           cues: { one1: 'one', leaf11: 'leaf1', port1: 'port', looks1: 'looks', finds1: 'finds', vtep1: 'vtep', found: 'leaf4', learned1: 'learned' },
         },
         // b2
@@ -474,7 +475,7 @@ const LESSON_1_8B = {
         },
         // b3
         {
-          say: 'Now the mix-up the exam loves: VLAN versus VXLAN. A VLAN is a twelve-bit tag inside the frame, and it stays inside one layer two network, a single switched campus.',
+          say: 'Now the mix-up the exam loves: VLAN versus VXLAN. A VLAN is a twelve-bit ID in a tag inside the frame, and it stays inside one layer two network, a single switched campus.',
           cues: { mixup: 'mixup', vlan3: 'vlan', vxlan3: 'vxlan', bits12: 'twelvebit', tag3: 'tag', network3: 'network', campus3: 'campus' },
         },
         // b4
@@ -513,25 +514,30 @@ const LESSON_1_8B = {
         },
         // b4
         {
-          say: 'Here\'s that name I promised. In real networks, the VTEPs usually learn which MAC address lives where through a control protocol called BGP EVPN. Recognize the name; its details aren\'t on this exam.',
-          cues: { promised4: 'promised', learn4: 'learn', bgp4: 'bgp', details4: 'details' },
+          say: 'Here\'s the answer I promised. On its own, a VTEP can learn like any switch: when it unwraps a frame, it notes which VTEP that source MAC came from.',
+          cues: { promised4: 'promised', learn4: 'learn', unwraps4: 'unwraps', notes4: 'notes' },
         },
         // b5
+        {
+          say: 'Real networks usually add a control protocol called BGP EVPN, so the VTEPs share that list instead of flooding to find out. Recognize the name; its details aren\'t on this exam.',
+          cues: { bgp4: 'bgp', share4: 'share', flooding4: 'flooding', details4: 'details' },
+        },
+        // b6
         {
           say: 'Here\'s a picture to hold it all together: a shipping container. The car is the original frame. The container, with its customer number painted on, is the VXLAN header and its VNI.',
           cues: { picture5: 'picture', car5: 'car', box: 'container#2', number5: 'number' },
         },
-        // b6
+        // b7
         {
           say: 'Trucks, trains and ships are the routed underlay: they only need the container\'s destination. And the ports where it\'s loaded and unloaded are the VTEPs.',
           cues: { trucks6: 'trucks', underlay6: 'underlay', destination6: 'destination', ports6: 'ports', vteps6: 'vteps' },
         },
-        // b7
+        // b8
         {
           say: 'And where the picture breaks: a container doesn\'t make the car any bigger. VXLAN makes every frame fifty bytes bigger, which is why the underlay needs a higher MTU.',
           cues: { breaks7: 'breaks', bigger7: 'bigger', vxlan7: 'vxlan', fifty7: 'fifty', mtu7: 'mtu' },
         },
-        // b8 (exam pin)
+        // b9 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: VXLAN is layer two encapsulation in UDP, port forty-seven eighty-nine. VTEPs wrap and unwrap, a twenty-four-bit VNI gives about sixteen million segments, and it stretches segments across a data center interconnect.' },
       ],
     },
@@ -548,7 +554,7 @@ const LESSON_1_8B = {
         },
         // b1
         {
-          say: 'That sounded endless when IPv4 was designed, in the early nineteen eighties. Today there are phones, laptops, cameras and sensors by the billions, and after the central pool emptied, the regional registries ran out too.',
+          say: 'That sounded endless when IPv4 was designed, in the early nineteen eighties. Today there are phones, laptops, cameras and sensors by the billions, and after the central pool emptied, most of the regional registries ran out too.',
           cues: { designed1: 'designed', eighties1: 'eighties', phones1: 'phones', billions1: 'billions', central1: 'central', registries1: 'registries' },
         },
         // b2
@@ -608,8 +614,13 @@ const LESSON_1_8B = {
         },
         // b6
         {
-          say: 'And the first digit tells you a lot. Hex two is zero, zero, one, zero. Hex three is zero, zero, one, one. Both start with zero, zero, one, and that\'s why global addresses, the public ones you\'ll meet in a few minutes, always start with a two or a three.',
-          cues: { first6: 'first', two6: 'two', three6: 'three', both6: 'both', global6: 'global', public6: 'public', always6: 'always', three6b: 'three#2' },
+          say: 'And the first digit tells you a lot. Hex two is zero, zero, one, zero. Hex three is zero, zero, one, one. Both start with zero, zero, one.',
+          cues: { first6: 'first', two6: 'two', three6: 'three', both6: 'both' },
+        },
+        // b7
+        {
+          say: 'Global addresses, the public ones you\'ll meet in a few minutes, are defined by those first three bits: zero, zero, one. Only hex two and hex three start that way, so a global address always starts with a two or a three.',
+          cues: { global6: 'global', public6: 'public', bits6: 'bits', only6: 'only', always6: 'always', three6b: 'three#3' },
         },
       ],
     },
@@ -651,8 +662,8 @@ const LESSON_1_8B = {
         },
         // b6
         {
-          say: 'Let\'s do one together, the way the exam asks. Two zero zero one, zero D B eight, then six groups of zeros, then zero zero one zero. Drop the leading zeros, and collapse the six zero groups. Two zero zero one, D B eight, double colon, one zero. Not double colon one: that zero belongs to the value.',
-          cues: { together6: 'together', two6: 'two', six6: 'six', last: 'then#2', drop6: 'drop', collapse6: 'collapse', res6: 'two#2', not6: 'not', belongs6: 'belongs' },
+          say: 'Let\'s do one together, the way the exam asks. Two zero zero one, zero D B eight, then five groups of zeros, then zero zero one zero. Drop the leading zeros, and collapse the five zero groups. Two zero zero one, D B eight, double colon, one zero. Not double colon one: that zero belongs to the value.',
+          cues: { together6: 'together', two6: 'two', five6: 'five', last: 'then#2', drop6: 'drop', collapse6: 'collapse', res6: 'two#2', not6: 'not', belongs6: 'belongs' },
         },
       ],
     },
@@ -731,15 +742,20 @@ const LESSON_1_8B = {
         },
         // b4
         {
-          say: 'So a slash fifty-six, common for homes and small sites, gives two to the eighth, two hundred fifty-six networks. A slash sixty gives sixteen. Say a site gets a slash fifty-six whose fourth group starts A B. The prefix ends halfway through that group, so the last two hex digits, eight bits, are the site\'s: A B zero zero to A B F F.',
-          cues: { fiftysix4: 'fiftysix', eighth4: 'eighth', networks4: 'networks', sixty4: 'sixty', site4: 'site', starts4: 'starts', halfway4: 'halfway', bits8: 'eight', f4: 'f' },
+          say: 'So a slash fifty-six, common for homes and small sites, gives two to the eighth: two hundred fifty-six networks. A slash sixty gives two to the fourth: sixteen.',
+          cues: { fiftysix4: 'fiftysix', eighth4: 'eighth', networks4: 'networks', sixty4: 'sixty', fourth4: 'fourth' },
         },
         // b5
+        {
+          say: 'Where does a slash fifty-six end? Forty-eight bits is three groups, and fifty-six is eight bits more: halfway into the fourth group. Say a site gets one whose fourth group starts A B. Then the last two hex digits, those eight bits, are the site\'s: A B zero zero to A B F F.',
+          cues: { end4: 'end', three4b: 'three', halfway4: 'halfway', bits8: 'eight', site4: 'site', starts4: 'starts', those4: 'those', f4: 'f' },
+        },
+        // b6
         {
           say: 'Here\'s Dana\'s plan. The clinic LAN gets one in the fourth group. Guest Wi-Fi gets two. North clinic gets one one, and remember, that\'s hex: seventeen. And Records sits on the clinic LAN at two zero zero one, D B eight, one zero, one, double colon, one zero.',
           cues: { plan5: 'plan', lan5: 'lan', two5: 'two', north5: 'north', seventeen5: 'seventeen', records5: 'records', d5: 'd', double5: 'double', rec: 'one#7' },
         },
-        // b6
+        // b7
         {
           say: 'Every LAN with hosts gets a full slash sixty-four. Nobody shrinks an IPv6 LAN to save addresses: with sixty-five thousand networks to spend, there\'s nothing to save. And you\'ll see in a moment that hosts need all sixty-four bits. That\'s job three, done.',
           cues: { full6: 'full', shrinks6: 'shrinks', spend6: 'spend', nothing6: 'nothing', hosts: 'hosts#2', bits6: 'bits', job6: 'job' },
@@ -755,8 +771,8 @@ const LESSON_1_8B = {
       beats: [
         // b0
         {
-          say: 'IPv6 addresses come in types, and the first digits give the type away. Global unicast is two zero zero zero, slash three: the public addresses, routable on the internet. Brightwater\'s example block sits in this range too, standing in for a real one.',
-          cues: { types0: 'types', first0: 'first', global0: 'global', three0: 'three', internet0: 'internet', example0: 'example', real0: 'real' },
+          say: 'IPv6 addresses come in types, and the first digits give the type away. Global unicast is two zero zero zero, slash three. Slash three means only the first three bits are fixed: zero, zero, one. These are the public addresses, routable on the internet. Brightwater\'s example block sits in this range too, standing in for a real one.',
+          cues: { types0: 'types', first0: 'first', global0: 'global', three0: 'three', fixed0: 'fixed', internet0: 'internet', example0: 'example', real0: 'real' },
         },
         // b1
         {
@@ -765,31 +781,36 @@ const LESSON_1_8B = {
         },
         // b2
         {
-          say: 'Here\'s the mix-up: link-local is not APIPA. An IPv4 address starting one sixty-nine dot two fifty-four means DHCP failed. An F E eight zero address is normal, and it\'s always there, on every interface, alongside the others.',
-          cues: { mixup: 'mixup', apipa2: 'apipa', ip2: 'sixtynine', failed2: 'failed', normal2: 'normal', always2: 'always' },
+          say: 'Here\'s the mix-up: link-local is not APIPA. An IPv4 address starting one sixty-nine dot two fifty-four means DHCP failed. An F E eight zero address is normal, and it\'s always there, on every interface, alongside the others. Run ipconfig on your own computer tonight, and you\'ll probably see one.',
+          cues: { mixup: 'mixup', apipa2: 'apipa', ip2: 'sixtynine', failed2: 'failed', normal2: 'normal', always2: 'always', ipconfig2: 'ipconfig' },
           sfx: [['buzz', 'failed2']],
         },
         // b3
         {
-          say: 'Unique local is F C zero zero, slash seven, and in practice it always starts F D: private addresses for use inside an organization, IPv6\'s version of RFC1918. Multicast is F F zero zero, slash eight: one-to-group delivery.',
-          cues: { unique3: 'unique', seven3: 'seven', fd: 'f#2', private3: 'private', org3: 'organization', rfc19183: 'rfc1918', multicast3: 'multicast', group: 'onetogroup' },
+          say: 'Unique local is F C zero zero, slash seven. In practice it always starts F D, because the F C half is set aside for later. These are private addresses for use inside an organization, IPv6\'s version of RFC1918. Brightwater could give its internal printers F D addresses that never reach the internet.',
+          cues: { unique3: 'unique', seven3: 'seven', fd: 'f#2', half3: 'half', private3: 'private', org3: 'organization', rfc19183: 'rfc1918', printers3: 'printers' },
         },
         // b4
         {
-          say: 'Two multicast groups are worth knowing. F F zero two, colon colon one reaches all nodes on the link. F F zero two, colon colon two reaches all routers. Then loopback is colon colon one, like one twenty-seven dot zero dot zero dot one. And a plain double colon, the unspecified address, means no address yet.',
-          cues: { worth4: 'worth', one4: 'one', nodes4: 'nodes', routers: 'two#4', loopback4: 'loopback', v4lo: 'one#3', plain4: 'plain', unspecified4: 'unspecified', yet4: 'yet' },
+          say: 'Multicast is F F zero zero, slash eight: one-to-group delivery. Two groups are worth knowing. F F zero two, colon colon one reaches all nodes on the link: that\'s where a router announces itself. F F zero two, colon colon two reaches all routers: that\'s where a host asks for one.',
+          cues: { multicast3: 'multicast', group: 'onetogroup', worth4: 'worth', one4: 'one', nodes4: 'nodes', announces4: 'announces', routers: 'two#4', asks4: 'asks' },
         },
         // b5
+        {
+          say: 'Then loopback is colon colon one, like one twenty-seven dot zero dot zero dot one. And a plain double colon, the unspecified address, means no address yet. Memorize the five on the exam card coming up. The rest, just recognize.',
+          cues: { loopback4: 'loopback', v4lo: 'one#2', plain4: 'plain', unspecified4: 'unspecified', yet4: 'yet', memorize5: 'memorize' },
+        },
+        // b6
         {
           say: 'Anycast has no prefix of its own. It\'s an ordinary unicast address configured on several devices, and packets go to the nearest one, as you saw in chapter one point four.',
           cues: { anycast5: 'anycast', unicast5: 'unicast', several5: 'several', nearest5: 'nearest' },
         },
-        // b6
+        // b7
         {
           say: 'And one trap from the quiz: the type comes from the start of the address. F E eight zero in the middle of an address means nothing. Only an address that begins with F E eight zero is link-local.',
           cues: { trap6: 'trap', start6: 'start', middle6: 'middle', begins6: 'begins' },
         },
-        // b7 (exam pin)
+        // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: global unicast is two zero zero zero, slash three. Link-local is F E eight zero, slash ten. Unique local is F C zero zero, slash seven. Multicast is F F zero zero, slash eight. And loopback is colon colon one.' },
       ],
     },
@@ -811,7 +832,7 @@ const LESSON_1_8B = {
         },
         // b2
         {
-          say: 'Say ExamRoom wants Records\' MAC address. It sends a Neighbor Solicitation, not to everyone, but to a small multicast group built from the end of Records\' own address. It starts F F zero two, colon colon one, colon F F, then Records\' last digits. That\'s not the all-nodes group. Normally, only Records has to look at it.',
+          say: 'Say ExamRoom wants Records\' MAC address. It sends a Neighbor Solicitation, not to everyone, but to a small multicast group built from the end of Records\' own address. It starts F F zero two, colon colon one, colon F F, then the last six hex digits of Records\' address. That\'s not the all-nodes group. Normally, only Records has to look at it.',
           cues: { examroom2: 'examroom', mac2: 'mac', solicitation2: 'solicitation', multicast2: 'multicast', end2: 'end', starts2: 'starts', ff: 'f#3', digits2: 'digits', allnodes: 'allnodes', only2: 'only' },
         },
         // b3
@@ -868,13 +889,13 @@ const LESSON_1_8B = {
       beats: [
         // b0
         {
-          say: 'EUI-64, step by step, with a MAC address you\'ve already met: the infected laptop from the start of last class. Say it\'s been cleaned up and plugged into the clinic LAN. Its MAC is zero zero, one B, six three, eight four, four five, E six. Yours in Packet Tracer will be different, but the steps are the same. A MAC is forty-eight bits, and the interface ID needs sixty-four.',
-          cues: { eui: 'eui64', met0: 'met', laptop0: 'laptop', class0: 'class', cleaned0: 'cleaned', lan0: 'lan', m1: 'zero', m2: 'b', m3: 'three', m4: 'eight', m5: 'five', m6: 'e', different0: 'different', fortyeight0: 'fortyeight', sixtyfour0: 'sixtyfour' },
+          say: 'EUI-64, step by step, with a MAC address you\'ve already met: the infected laptop from the start of last class. Say it\'s been cleaned up and plugged into the clinic LAN. Its MAC is zero zero, one B, six three, eight four, four five, E six. Yours in Packet Tracer will be different, but the steps are the same.',
+          cues: { eui: 'eui64', met0: 'met', laptop0: 'laptop', class0: 'class', cleaned0: 'cleaned', lan0: 'lan', m1: 'zero', m2: 'b', m3: 'three', m4: 'eight', m5: 'five', m6: 'e', different0: 'different' },
         },
         // b1
         {
-          say: 'Step one: split the MAC in half, and put F F, F E in the middle. Zero zero, one B, six three, then F F, F E, then eight four, four five, E six. Those two bytes add the missing sixteen bits.',
-          cues: { one1: 'one', split1: 'split', f1: 'f', middle1: 'middle', b1: 'b', then1: 'then', then2: 'then#2', bytes1: 'bytes', sixteen1: 'sixteen' },
+          say: 'A MAC is forty-eight bits, and the interface ID needs sixty-four. Step one: split the MAC in half, and put F F, F E in the middle. Zero zero, one B, six three, then F F, F E, then eight four, four five, E six. Those two bytes add the missing sixteen bits.',
+          cues: { fortyeight0: 'fortyeight', sixtyfour0: 'sixtyfour', one1: 'one', split1: 'split', f1: 'f', middle1: 'middle', b1: 'b', then1: 'then', then2: 'then#2', bytes1: 'bytes', sixteen1: 'sixteen' },
         },
         // b2
         {
@@ -898,15 +919,20 @@ const LESSON_1_8B = {
         },
         // b6
         {
-          say: 'A second one, where the flip changes more. The MAC three C, five two, eight two, one A, nine F, zero seven. The first byte is three C. In bits, that\'s two zeros, four ones, and two zeros.',
-          cues: { second6: 'second', c6: 'c', two6: 'two', eight6: 'eight', a1: 'a#2', nine6: 'nine', seven6: 'seven', first6: 'first', bits6: 'bits', ones6: 'ones', z2: 'zeros#2' },
+          say: 'A second one, where the flip changes more. The MAC three C, five two, eight two, one A, nine F, zero seven. The first byte is three C. In bits, one digit at a time: three is zero, zero, one, one, and C is one, one, zero, zero.',
+          cues: { second6: 'second', c6: 'c', two6: 'two', eight6: 'eight', a1: 'a#2', nine6: 'nine', seven6: 'seven', first6: 'first', bits6: 'bits', nib3: 'three#3', nibC: 'c#3' },
         },
         // b7
         {
-          say: 'Flip the bit worth two: two zeros, five ones, and a zero. That\'s three E. Insert F F, F E in the middle, group it, and the interface ID is three E five two, eight two F F, F E one A, nine F zero seven.',
-          cues: { flip7: 'flip', five7: 'five', three7: 'three', insert7: 'insert', group7: 'group', g2: 'eight', g3: 'a#2', g4: 'seven' },
+          say: 'Flip the bit worth two: two zeros, five ones, and a zero. Split it in fours. Zero, zero, one, one is three. And one, one, one, zero is E. That\'s three E.',
+          cues: { flip7: 'flip', five7: 'five', fours7: 'fours', three7: 'three#2', e7: 'e' },
         },
         // b8
+        {
+          say: 'Insert F F, F E in the middle, group it, and the interface ID is three E five two, eight two F F, F E one A, nine F zero seven.',
+          cues: { insert7: 'insert', group7: 'group', g2: 'eight', g3: 'a', g4: 'seven' },
+        },
+        // b9
         {
           say: 'And the flip works both ways. If that bit is already a one, as in A six, it becomes a zero, and A six becomes A four. And the F F, F E in the middle is the giveaway: when you see it in an address, it was built from a MAC.',
           cues: { ways8: 'ways', six8: 'six', zero8: 'zero', four8: 'four', giveaway8: 'giveaway', see8: 'see', mac8: 'mac' },
@@ -969,15 +995,20 @@ const LESSON_1_8B = {
         },
         // b3
         {
-          say: 'A manual tunnel like this is called six-in-four. The outer IPv4 header says protocol forty-one, which means IPv6 inside. A GRE tunnel, protocol forty-seven, carries IPv6 too: if your Packet Tracer won\'t accept the six-in-four command, it\'s what you\'ll use. Older automatic kinds, like Teredo and ISATAP, are mostly retired.',
-          cues: { sixin: 'sixinfour', fortyone3: 'fortyone', ipv63: 'ipv6', gre3: 'gre', fortyseven3: 'fortyseven', pt3: 'packet', accept3: 'accept', automatic3: 'automatic', retired3: 'retired' },
+          say: 'A manual tunnel like this is called six-in-four. The outer IPv4 header says protocol forty-one, which means IPv6 inside. That number is on the exam.',
+          cues: { sixin: 'sixinfour', fortyone3: 'fortyone', ipv63: 'ipv6', exam3: 'exam' },
         },
         // b4
+        {
+          say: 'A GRE tunnel, protocol forty-seven, carries IPv6 too. If your Packet Tracer won\'t accept the six-in-four command, GRE is what you\'ll use. Older automatic kinds, like Teredo and ISATAP, are mostly retired: just recognize the names.',
+          cues: { gre3: 'gre', fortyseven3: 'fortyseven', pt3: 'packet', accept3: 'accept', use3: 'use', automatic3: 'automatic', retired3: 'retired', names3: 'names' },
+        },
+        // b5
         {
           say: 'And remember: every wrapper costs space. The outer IPv4 header takes twenty bytes, so the largest IPv6 packet that fits inside is fifteen hundred minus twenty: fourteen eighty. GRE adds four more, so fourteen seventy-six. In the lab you\'ll see fourteen eighty, or fourteen seventy-six with GRE.',
           cues: { space4: 'space', twenty4: 'twenty', fifteen4: 'fifteen', eighty4: 'eighty', four4: 'four', seventysix4: 'seventysix', lab4: 'lab', e80b: 'eighty#2', s76b: 'seventysix#2' },
         },
-        // b5
+        // b6
         {
           say: 'One more cost. A firewall in the middle sees only IPv4 traffic between two routers. A firewall that checks only IPv4 rules lets the IPv6 inside slip past, and that matters for security.',
           cues: { firewall5: 'firewall', sees5: 'sees', checks5: 'checks', slip5: 'slip', security5: 'security' },
@@ -1013,8 +1044,8 @@ const LESSON_1_8B = {
         },
         // b4 (spoken guess G3, answered in b5)
         {
-          say: 'Your turn: fifty-one. How many sixteens fit in it, and what\'s left over? Say it in hex before I do.',
-          cues: { fiftyone: 'fiftyone', sixteens4: 'sixteens', hex4: 'hex' },
+          say: 'Your turn: fifty-one in hex. How many sixteens fit in it, and what\'s left over?',
+          cues: { fiftyone: 'fiftyone', hex4: 'hex', sixteens4: 'sixteens' },
           predict: { id: 'hex-51', q: '51 in hex?', options: ['33', '3f', '51', '23'], answer: 0, reveal: '3 sixteens = 48, remainder 3: 33' },
         },
         // b5
@@ -1079,13 +1110,13 @@ const LESSON_1_8B = {
         },
         // b1
         {
-          say: 'The clinic\'s new block: a slash forty-eight, with sixty-five thousand slash sixty-fours to plan. And the phone: DNS64 builds the address, and NAT64 translates. All four, done.',
-          cues: { block1: 'block', sixtyfive1: 'sixtyfive', phone1: 'phone', done1: 'done' },
+          say: 'The clinic\'s new block: two zero zero one, D B eight, one zero, double colon, slash forty-eight. You can read it now: three groups from the provider, and the fourth group is the clinic\'s, sixty-five thousand slash sixty-fours to plan. And the phone: DNS64 builds the address, and NAT64 translates. All four, done.',
+          cues: { block1: 'block', fortyeight1: 'fortyeight', read1: 'read', fourth1: 'fourth', sixtyfive1: 'sixtyfive', phone1: 'phone', done1: 'done' },
           sfx: [['chime', 'done1']],
         },
         // b2
         {
-          say: 'Four look-alikes to keep apart. VLAN, twelve bits inside one network, versus VXLAN, twenty-four bits across routed ones. Link-local, always there, versus APIPA, a failure. One double colon, never two. And dual stack runs both, tunneling wraps, and NAT64 translates.',
+          say: 'Four look-alikes to keep apart. VLAN, a twelve-bit ID inside one network, versus VXLAN, a twenty-four-bit ID across routed ones. Link-local, always there, versus APIPA, a failure. One double colon, never two. And dual stack runs both, tunneling wraps, and NAT64 translates.',
           cues: { la: 'lookalikes', vlan2: 'vlan', vxlan2: 'vxlan', ll: 'linklocal', apipa2: 'apipa', double2: 'double', two2: 'two', dual2: 'dual', wraps2: 'wraps', translates2: 'translates' },
         },
       ],
@@ -1104,14 +1135,16 @@ const LESSON_1_8B = {
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         brightenCues: { software0: 0 },
         // inside Part 2's card under its four items (the default desktop spot sat on the cards' bottom borders, and the
-        // plan's phone spot (270, 520) on Part 1's compact line)
-        chapterPill: { text: 'Chapter 1.8 ✓', cue: 'ch', at: [690, 420], pAt: [270, 420] },
+        // plan's phone spot (270, 520) on Part 1's compact line). Round 1 (shared S1, teacher MUST): the chapter isn't
+        // done before the quiz, so the pill says both classes, and «quiz» adds the quiz tag under it
+        chapterPill: { text: 'Both classes ✓', cue: 'ch', at: [690, 420], pAt: [270, 420] },
+        tags: [{ text: 'quiz → chapter done', cue: 'quiz0', at: [690, 456], pAt: [270, 456] }],
       },
       beats: [
         // b0
         {
-          say: 'Here\'s the map one last time. Software running the network. And today: VXLAN, reading IPv6, prefixes and types, and getting from IPv4 to IPv6. That\'s chapter one point eight.',
-          cues: { here: 'map', software0: 'software', d1: 'vxlan', d2: 'reading', d3: 'prefixes', d4: 'getting', ch: 'eight' },
+          say: 'Here\'s the map one last time. Software running the network. And today: VXLAN, reading IPv6, prefixes and types, and getting from IPv4 to IPv6. That\'s both classes of chapter one point eight. The quiz finishes it.',
+          cues: { here: 'map', software0: 'software', d1: 'vxlan', d2: 'reading', d3: 'prefixes', d4: 'getting', ch: 'eight', quiz0: 'quiz' },
           sfx: [['chime', 'ch']],
         },
       ],
@@ -1128,25 +1161,26 @@ const LESSON_1_8B = {
         sub: { d: 'Before the next chapter · about 3½ hours over 3 evenings', p: 'About 3½ hours · 3 evenings' },
         subCue: 'evenings0',
         // the pages row's text is pagesDesc alone, in spoken order
-        pagesDesc: [['Evening 1 · p4 VXLAN', 'p'], ['p9–10 IPv6', 'ten0'], ['p11 reference', 'reference0'], ['try the p9 tool', 'tool0']],
+        // round 1 (shared S2): each reading on the evening whose lab uses it (p10 before Lab 24, p11 with Lab 25)
+        pagesDesc: [['Evening 1 · p4 VXLAN · p9 IPv6', 'p'], ['try the p9 tool', 'tool0'], ['Evening 2 · p10', 'ten2'], ['Evening 3 · p11 reference', 'eleven3']],
         // this scene's own lab descriptions (each lab's evening on its row)
         labDesc: { 'ch1-8-two-stacks': 'Evening 1 · IPv6 next to IPv4', 'ch1-8-across-the-ipv4-sea': 'Evening 2 · tunnel IPv6', 'ch1-8-golden-config': 'Evening 3 · backups, drift' },
-        // + b4 «routing»: the "Next class" row's description types (plan SHOW)
+        // + b5 «routing»: the "Next class" row's description types (plan SHOW)
         lineCues: { l23: { desc: 'd23', opens: 'o23' }, l24: { desc: 'd24', opens: 'o24' }, l25: { desc: 'd25', opens: 'o25' }, next: { desc: 'routing4' } },
         descAppend: { l24: { d: [['saves brightwater-1-8-tunnel.pkt → Lab 25', 'saves3', 1]], p: [] } },
         rowGlyphs: { l23: [['router', 'r11']], l24: [['swap', 'tunnel2']], l25: [['folder', 'drift3']] },
         rowDesc: {
-          quiz: { d: 'Evening 3 · covers every page', p: ['Evening 3 · covers every page', '80% finishes the chapter'] },
+          quiz: { d: 'Evening 3 · on the chapter\'s last page', p: ['Evening 3 · last page of the chapter', '80% finishes the chapter'] },
           next: { d: 'Routing Technologies', p: 'Routing technologies' },
         },
         // the plan's rowPulse (b3 «order») + the row pulses and glows its SHOW lines name: b0 «nine»; b1 «twenty»,
-        // «SLAAC», «NDP»; b2 «twenty-two», «forty-one», «forty-seven», «GRE», «paper»; b3 «versions», «hand»; b4
-        // «eighty», «done», «domain», «there»
+        // «SLAAC», «NDP»; b2 «ten» (round 1), «twenty-two», «forty-one», «forty-seven», «GRE», «paper»; b3 «eleven»
+        // (round 1); b4 «versions», «hand», «golden» (round 1); b5 «eighty», «done», «domain», «there»
         rowPulse: {
-          nine0: 'p',
+          nine0: 'p', ten2: 'p', eleven3: 'p',
           twenty1: 'l23', slaac1: 'l23', ndp1: 'l23',
           twentytwo2: 'l24', fortyone2: 'l24', fortyseven2: 'l24', gre2: 'l24', paper2: 'l24',
-          order3: 'l25', versions3: 'l25', hand3: 'l25',
+          order3: 'l25', versions3: 'l25', hand3: 'l25', golden3: 'l25',
           eighty4: 'quiz', done4: 'quiz', domain4: 'quiz', there4: 'next',
         },
         // CC6: with six rows the phone note sits under the last row
@@ -1160,8 +1194,8 @@ const LESSON_1_8B = {
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about three and a half hours, so spread it over three evenings. Evening one: read page four, on VXLAN, then pages nine, ten and eleven, on IPv6 and the quick reference. Try the address tool on page nine.',
-          cues: { class0: 'class', homework0: 'homework', hours0: 'hours', evenings0: 'evenings', p: 'four', nine0: 'nine', ten0: 'ten', reference0: 'reference', tool0: 'tool' },
+          say: 'That\'s today\'s class. Your homework is about three and a half hours, so spread it over three evenings. Evening one: read page four, on VXLAN, and page nine, on IPv6 addresses. Packet Tracer can\'t build VXLAN, so page four is your practice for it. Try the address tool on page nine.',
+          cues: { class0: 'class', homework0: 'homework', hours0: 'hours', evenings0: 'evenings', p: 'four', nine0: 'nine', practice0: 'practice', tool0: 'tool' },
         },
         // b1
         {
@@ -1170,15 +1204,20 @@ const LESSON_1_8B = {
         },
         // b2
         {
-          say: 'Evening two: Lab twenty-four, Across the IPv4 Sea, about fifty minutes. It opens the summary file from Lab twenty-two. You\'ll build the tunnel between HQ and South, find protocol forty-one inside it, or forty-seven if you had to use GRE, and work out NAT64 addresses on paper.',
-          cues: { l24: 'twentyfour', d24: 'fifty', o24: 'opens', twentytwo2: 'twentytwo', tunnel2: 'tunnel', fortyone2: 'fortyone', fortyseven2: 'fortyseven', gre2: 'gre', paper2: 'paper' },
+          say: 'Evening two: first read page ten, on getting from IPv4 to IPv6. Then Lab twenty-four, Across the IPv4 Sea, about fifty minutes. It opens the summary file from Lab twenty-two. You\'ll build the tunnel between HQ and South, find protocol forty-one inside it, or forty-seven if you had to use GRE, and work out NAT64 addresses on paper.',
+          cues: { ten2: 'ten', l24: 'twentyfour', d24: 'fifty', o24: 'opens', twentytwo2: 'twentytwo', tunnel2: 'tunnel', fortyone2: 'fortyone', fortyseven2: 'fortyseven', gre2: 'gre', paper2: 'paper' },
         },
         // b3
         {
-          say: 'Evening three: Lab twenty-five, The Golden Config, about fifty minutes. It opens the tunnel file that Lab twenty-four saves, so keep them in order. It\'s last class\'s drift checks and saved versions, done by hand. Then take the chapter quiz.',
-          cues: { l25: 'twentyfive', d25: 'fifty', o25: 'opens', saves3: 'saves', order3: 'order', drift3: 'drift', versions3: 'versions', hand3: 'hand', quiz: 'quiz' },
+          say: 'Evening three: page eleven, the chapter\'s quick reference, then Lab twenty-five, The Golden Config, about fifty minutes. It opens the tunnel file that Lab twenty-four saves, so keep them in order.',
+          cues: { eleven3: 'eleven', l25: 'twentyfive', d25: 'fifty', o25: 'opens', saves3: 'saves', order3: 'order' },
         },
         // b4
+        {
+          say: 'It\'s last class\'s drift checks and saved versions, done by hand, and it saves the golden file that chapter two point one starts from. Then take the chapter quiz, on the chapter\'s last page.',
+          cues: { drift3: 'drift', versions3: 'versions', hand3: 'hand', golden3: 'golden', quiz: 'quiz' },
+        },
+        // b5
         {
           say: 'Keep the files these labs save: chapter two point one\'s labs open two of them. Score eighty percent, and chapter one point eight is done, and with it, all of domain one. Next class is chapter two point one: routing technologies. I\'ll see you there.',
           cues: { keep: 'keep', opens: 'open', eighty4: 'eighty', done4: 'done', domain4: 'domain', next: 'next', routing4: 'routing', there4: 'there' },

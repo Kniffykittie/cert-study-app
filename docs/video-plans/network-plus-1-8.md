@@ -1014,10 +1014,11 @@ b0 SAY: "This is chapter one point eight: modern network environments. Part one:
 
 ### 3 · map — The chapter map (`part-map`, two parts)
 visual: `CHAPTER_1_8_MAP` (Shared sections), current 0, previewCue 'preview', minutesCue 'mins', itemCues ['i1' …
-'i6'], peekCues { peek2: 1 }, brightenCues { central: 0, ipv6: 1, start: 0 }, aside { text: 'exam: what · which
-problem · features', cue: 'aside', out: 'bye', at: [920, 500], pAt: [270, 452] } (v2: 37 characters on both layouts,
-phone S20: teach.js draws `String(aside.text)`, so a `{ d, p }` text would need a code change and isn't worth one;
-desktop baseline 500 so the pill ends above the margin, motion CHECK map b2). Desktop: two cards side by side
+'i6'], peekCues { peek2: 1 }, brightenCues { central: 0, ipv6: 1, start: 0 }, tags (round 1, shared S3: v3's one end-anchored aside straddled Part 2's
+card border and was the scene's one 6 s still stretch) [{ text: 'exam: what', cue: 'aside', out: 'bye', at: [108, 512],
+pAt: [270, 452] }, { text: 'which problem', cue: 'problem2', out: 'bye', at: [266, 512], pAt: [270, 486] }, { text:
+'features', cue: 'features2', out: 'bye', at: [411, 512], pAt: [270, 520] }] (desktop under PART 1's card, x 40–468,
+below the cards' bottom at 484; phone stacked inside Part 1's card under its items). Desktop: two cards side by side
 (≈ 428 wide); phone: Part 1's card open (y 104–484, items to y ≈ 330), Part 2 one line (y 500–562).
 
 b0 SAY: "Here's the map. This chapter is two classes. Today is about networks run by software: devices configured, checked and secured from one central place, instead of one at a time. Next class: new ways to wrap traffic, and IPv6, the new addresses."
@@ -1030,37 +1031,36 @@ b1 SAY: "Today has six stops. The three planes every device has. Software-define
 - SHOW: items to full on their words: «planes→i1», «networking→i2», «code→i3», «sites→i4», «Zero→i5», «cloud→i6».
 
 b2 SAY: "None of these are things you'll configure on the exam. You need to know what each one is, which problem it solves, and its key features. So for each one, I'll start with the problem."
-- SHOW: «exam→aside» the aside tag "exam: what · which problem · features" (desktop end-anchored (920, 500),
-  under the cards; phone (270, 452), inside Part 1's card under its items); «problem» the aside's "which problem" glows;
-  «features» its "features" glows; «start→start» Part 1's card glows once (brightenCues `start`); «problem#2→bye» the aside
-  settles (it stays to the scene's end).
+- SHOW: «exam→aside» the tag "exam: what" types under Part 1's card; «problem» "which problem" types beside it;
+  «features» "features" beside that; «start→start» Part 1's card glows once (brightenCues `start`); «problem#2→bye» the
+  three tags leave (round 1, shared S3).
 - Motion: cards + "You are here", previews, the ring, each item on its word, the aside. Longest quiet ≤ 11 words.
-- Phone: Part 1's card open, the aside inside it under the six items; Part 2 glows when named.
+- Phone: Part 1's card open, the three tags stacked inside it under the six items; Part 2 glows when named.
 
 ### 4 · plan — Class plan (`class-plan` intro)
-rowCues: ['today', 'p', 'v2']; `laterSummary: { label: 'Then: video 2 · pages 4 + 9–11 · Lab 23: add IPv6 · Lab 24:
-IPv6 over IPv4 · Lab 25: backups, drift, versions · quiz', ticks: ['v2', 'p2', 'g1', 'g2', 'g3', 'quiz'], glyphs: [[2,
-'fork', 'g1'], [3, 'swap', 'g2'], [4, 'folder', 'g3']] }` (v2, motion S1: each lab's spoken purpose is now a part of its
-own, lit on the word that says it, with its glyph beside it; existing np-1-2 Glyph kinds: `fork` = two paths side by
-side (IPv4 and IPv6, Lab 23), `swap` = wrap and unwrap (the tunnel, Lab 24), `folder` = saved configuration versions
-(Lab 25)). rowPulse { eight: 'p', labs: 'v2', g3b: 'v2' }. Rows (from `classPlan()` with the 1.8 PATHS): "Class: video
-part 1" (today) · "Read pages 1–3 + 5–8" (CC1) · the later summary. Heights (Shared sections → class-plan intro, v2):
-desktop 54 + 54 + 66 = 174, phone 64 + 64 + 148 = 276, both centred.
+(Round 1, shared S1 + motion MUST 2: v2's one-row `laterSummary` crammed the whole second class into ~9 px text and
+left the lower ~55% of the frame empty for 24 s; the real rows replace it, the fix chapter 1.7's round 1 made.)
+rowCues: ['today', 'p', 'v2', 'p2', 'g1', 'g2', 'g3', 'quiz']; previewRows: true; labDesc `LAB_DESC_1_8` (exported from
+ch-1-8-lesson.js: 'Add IPv6 next to IPv4', 'Carry IPv6 over IPv4', 'Backups, versions, drift', each ≤ 30 characters);
+rowPulse { eight: 'p', td2: 'today', g3b: 'g3', g3c: 'g3' }; rowPulseMore { labs: ['g1', 'g2', 'g3'] } (only the rows
+being named pulse). Rows (from `classPlan()` with the 1.8 PATHS): "Class: video part 1" (today) · "Read pages 1–3 + 5–8"
+(CC1) · "Class: video part 2" · "Read pages 4 + 9–11" · Lab 23 · Lab 24 · Lab 25 · the chapter quiz (8 rows; 1.7 fits
+10).
 
 b0 SAY: "Here's how it works. This video is today's class. Your homework afterwards is reading only: pages one to three, and five to eight, the pages for everything we cover today."
 - SHOW: «video→today» today's row highlighted; «reading→p» the pages row "Read pages 1–3 + 5–8" lights; «eight→eight» it
   pulses (rowPulse); «cover→td2» today's row pulses once more.
 
-b1 SAY: "Then the second class, with its pages and all three labs. You'll add IPv6 next to IPv4 in the clinic, carry IPv6 across a link that only speaks IPv4, and practice today's automation habits by hand: backups, drift, a device that no longer matches its saved configuration, and versions. Then the chapter quiz."
-- SHOW: «second→v2» the later-summary row appears and "Then: video 2" lights; «pages→p2» "pages 4 + 9–11" lights;
-  «labs→labs» the summary row pulses (rowPulse; the three lab parts are still at 45%); «add→g1» "Lab 23: add IPv6"
-  lights and its `fork` glyph pops; «carry→g2» "Lab 24: IPv6 over IPv4" and the `swap` glyph; «practice→g3» "Lab 25:
-  backups, drift, versions" and the `folder` glyph; «drift→g3b» the row pulses once more; «saved→g3c» the `folder` glyph pulses (v3: the longer gloss needed a cue) (v2, beginner S15: "drift" is
-  glossed in the same breath; v3, teacher N5: the gloss is now "a device that no longer matches its saved
-  configuration", which fits both drift's 2 a.m. change and its missed-change offline routers); «quiz→quiz» "quiz" lights.
+b1 SAY: "Then the second class, with its pages and all three labs. You'll add IPv6 next to IPv4 in the clinic, carry IPv6 across a link that only speaks IPv4, and practice today's automation habits by hand: backups, versions, and catching drift, a device that no longer matches its intended configuration. Then the chapter quiz."
+- SHOW: «second→v2» the "Class: video part 2" row lights; «pages→p2» "Read pages 4 + 9–11" lights; «labs→labs» the
+  three lab rows pulse together (rowPulseMore); «add→g1» Lab 23's row lights ("Add IPv6 next to IPv4"); «carry→g2» Lab
+  24's row ("Carry IPv6 over IPv4"); «practice→g3» Lab 25's row ("Backups, versions, drift"); «drift→g3b» Lab 25's row
+  pulses; «intended→g3c» it pulses again (round 1, SME + teacher MUST: the spoken list is now "backups, versions, and
+  catching drift", the order the row shows, and drift is glossed against the INTENDED configuration, as the drift pin
+  says; "saved configuration" meant startup-config in Cisco terms); «quiz→quiz» the quiz row lights.
 - Motion: each part lights on its word; the class-plan's moving bar is not counted. Longest quiet ≤ 11 words.
-- Phone: the summary row's five lines (Shared sections → class-plan intro), 19 units, parts at 45% until they light;
-  glyphs 26 units, 30 apart; the three rows (276 units) centred in the band.
+- Phone: the eight rows as in chapter 1.7's plan scene (lab rows "~time · purpose" then "opens <file>"), all at 35% from
+  the first frame (`previewRows`) until they light.
 
 ### 5 · planes — Three jobs, three planes (`plane-stack`, new; PlaneStack, Dev, LogLines)
 Set from frame 1 (v2, motion M6 + phone M5: R1 now sits ON its own packet lane, so a packet through R1 and "out G0/1"
@@ -1086,14 +1086,16 @@ b0 SAY: "Every technology today builds on one idea. A network device does three 
   bands pulse top to bottom; «jobs» each gets a number 3, 2, 1 at its left (top = 3); «plane» a tag "plane = one job"
   (desktop start-anchored (40, 46); phone the top lane).
 
-b1 SAY: "The data plane moves traffic. For every packet, it looks up the destination in a table and sends it out the right port, millions of times a second, usually in dedicated hardware."
+b1 SAY: "The data plane, also called the forwarding plane, moves traffic. For every packet, it looks up the destination in a table and sends it out the right port, millions of times a second, usually in dedicated hardware."
+- R1 (round 1): «forwarding→fwd1» a small sub-label "= forwarding plane" under "Data plane" (SME: the objective's other name for it).
 - SHOW: «data» the bottom band fills (neutral) and types "Data plane" with its arrows glyph; «moves» Pkt chips stream
   FrontDesk → R1 → right along the packet lane (straight through R1); «table» the three-row mini table draws in its slot
   (desktop under the data band with a short leader up to it; phone inside the band's right end); «port» one row glows
   and R1's right-side port pulses; «millions» the stream speeds up (dashes) and the band's first chip "millions / sec"
   types; «hardware» a second chip "hardware" (both 19 units, on the band's one line on desktop; the phone chips line).
 
-b2 SAY: "The control plane decides what goes in that table. Routing protocols, which let routers share paths, plus spanning tree and ARP, all run here. It's the thinking part, and it only changes the table when something in the network changes."
+b2 SAY: "The control plane decides what goes in that table. Routing protocols, which let routers share paths, plus spanning tree, which stops loops, and ARP, which finds hardware addresses, all run here. It's the thinking part, and it only changes the table when something in the network changes."
+- R1 (round 1): «loops→loops2» the "spanning tree" chip gets its sub "stops loops"; «hardware→mac2» the "ARP" chip gets "finds MACs" (beginner SHOULD: each control-plane job glossed where it is named).
 - SHOW: «control» the middle band fills and types "Control plane" with its `gear` glyph; «decides» an arrow from the
   control band down into the mini table; «Routing» a chip "routing" in the band (desktop) / its chips line (phone);
   «share» (v2, beginner S9: "routing protocols" glossed where first said) two tiny routers beside the chip trade one
@@ -1220,7 +1222,7 @@ b4 SAY: "Most network APIs today are REST APIs. Each thing, a device, an interfa
   row 3 "GET /devices/R1" → ; «read» its reply "200 · data"; «POST» row 4 "PUT /devices/R1/ntp" (the chip reads "POST or
   PUT"); «change→chg4» its reply "200 · changed".
 
-b5 SAY: "The data travels as JSON: labelled name and value pairs that people and programs can both read. Here's R1's hostname and NTP server. When a controller or an automation tool talks to a router, this is how."
+b5 SAY: "The data travels as JSON: labelled name and value pairs that people and programs can both read. Here's R1's hostname and NTP server. When software talks to a router, whether it's an SDN controller, which you'll meet in a moment, or an automation tool, this is how."
 - SHOW: «JSON» (v2, motion M19 + phone M24) the reply to row 3 opens into a JSON card with an arrow from that reply:
   desktop in the LEFT lane (x 60–440, y 300–390), clear of ladder rows 4–6; phone: ladder rows 1–2 fade and the card
   takes x 40–500, y 330–410; mono 19: `{"hostname": "R1",` / `"ntp_server": "192.168.10.10"}` (two lines on both
@@ -1264,7 +1266,8 @@ b3 SAY: "SDN is drawn as three layers. At the bottom, the infrastructure layer: 
   (StoryGlyph `shield`, label "security tool") pops in the top band (desktop x 450); «dashboard» a second app icon
   (StoryGlyph `dashboard`, CC3; label "dashboard"; desktop x 650).
 
-b4 SAY: "Between the layers are two kinds of API. Applications talk to the controller through the northbound API, usually REST over HTTPS. The controller talks to the devices through the southbound API: for example OpenFlow, NETCONF, or the vendor's own protocol."
+b4 SAY: "Between the layers are two kinds of API. Applications talk to the controller through the northbound API, usually REST over HTTPS. The controller talks to the devices through the southbound API: for example OpenFlow, NETCONF, or the vendor's own protocol. Recognize those names; you won't need to know how they work."
+- R1 (round 1): «recognize→recog4» a small "recognize only" tag under the southbound sub (teacher MUST 7: say what can wait).
 - SHOW: «two» two arrow slots outline (top gap, bottom gap); «northbound» the double-headed arrow apps ↔ controller with
   its label "northbound API"; «REST» its sub "REST / HTTPS"; «southbound» arrows controller ↔ each BADGE (desktop; they
   end at the badge tops, not through them), label "southbound API" (phone: ONE arrow to a bracket over the badge row,
@@ -1327,24 +1330,27 @@ b4 SAY: "And when the vet plugs it in somewhere else, the controller applies the
   the PolicyCard; phone over the HQ room, which dims to 20% for it, centred (270, 140)), struck through (neutral),
   `chime`.
 
-b5 SAY: "The exam lists four features for SDN and SD-WAN together. Here's a second one SDN shows clearly: application aware. The controller sees every traffic flow and has APIs for applications, so the network can treat traffic by the application it belongs to, not just by address and port. Video calls get priority, and backups take a less busy path. You'll see this in full with SD-WAN."
+b5 SAY: "Before we leave SDN, back to that exam list. SDN and SD-WAN share one list of four features, and you've just met the first: central policy management. Here's the second: application aware."
+- R1 (round 1): «share→share5» the list chip's "SDN + SD-WAN" part glows; «first→first5» a chip "feature 1 ✓ central policy" types; «central→central5» it pulses (fix-a A5).
 - SHOW: «four» (v2, SME S2: N10-009 lists the four under ONE "SDN and SD-WAN" bullet, said once here) the dock chip and
   the struck line fade out for good (not on screen again until final) and a neutral chip "1 list: SDN + SD-WAN · 4
-  features" (desktop start-anchored (40, 46); phone the top lane for 2.5 s); «together→tog5» its "SDN + SD-WAN" part
-  glows; «second» a small "feature 2" tick pops on the chip (central policy management, b2, was the first);
+  features" (desktop start-anchored (40, 46); phone the top lane for 2.5 s); «second» a small "feature 2" tick pops on the chip (central policy management, b2, was the first);
   «aware» the PolicyCard fades and a tag
-  "application aware" takes its place (desktop centred (695, 370) on an opaque chip; phone the top lane, replacing the
-  list chip); «flow» (v2, motion S21 + phone M10: the rooms layout has no links, so the flows get their own drawing)
+  "application aware" takes its place (desktop centred (695, 370) on an opaque chip; phone the top lane, replacing the list chip).
+
+b6 SAY: "The controller can see traffic flows across the whole network, and it has APIs for applications. So the network can treat traffic by the application it belongs to, not just by address and port. Video calls get priority, and backups take a less busy path. You'll see this in full with SD-WAN."
+- SHOW: (round 1: split from b5, teacher + beginner MUST; "sees every traffic flow" overstated what a controller sees)
+  «flows→flow6» (v2, motion S21 + phone M10: the rooms layout has no links, so the flows get their own drawing)
   the rooms dim to 25% and two flows run from HQ's room to South's: a straight arrow desktop at x 270 from (270, 196) to (270,
   352) (v3, motion N15: at x 300 it brushed North2's dimmed switch) / phone at x 300 from (300, 190) to (300, 345), with
   a camera glyph (StoryGlyph `camera`), and a dashed arc from (240,
-  196) bulging left to x 60 and back to (240, 352) (phone (240, 190) → (240, 345)) with a `disks` Glyph; «APIs→apis5»
+  196) bulging left to x 60 and back to (240, 352) (phone (240, 190) → (240, 345)) with a `disks` Glyph; «APIs→apis6»
   two app icons pop above the controller (desktop y 52 at x 600 / 760; phone y 466 at x 210 / 330); «treat» each flow
   gets its app label (desktop, v3 motion N15: in the gap right of the rooms, "video" start-anchored at (430, 260) and
   "backup" at (430, 300), each with a thin leader to its flow; phone "video" start-anchored at (312, 274), "backup" at
   (76, 274)); «address» a crossed chip "address +
   port only" (neutral; desktop centred (695, 410); phone the lower band at (270, 610)); «priority» the straight video
-  arrow glows; «backups» the backup arc's dashes run (the longer, less busy way); «SD-WAN#2→sdwan5» a forward chip "more
+  arrow glows; «backups» the backup arc's dashes run (the longer, less busy way); «SD-WAN→sdwan6» a forward chip "more
   in SD-WAN" (desktop centred (695, 470); phone the top lane).
 - Motion: one mover per beat (the card row, the rule chips, the ✓s, the quarantine, the move, the flows). Longest quiet
   ≤ 11 words.
@@ -1377,7 +1383,8 @@ b2 SAY: "So here's my question for you. The controller goes offline. Does the tr
   can forward', 'No: devices keep forwarding with the rules they have', 'Only the northbound API stops'], answer: 1,
   reveal: 'Forwarding is the data plane, on the devices. What stops is change.' }`.
 
-b3 SAY: "No. In most SDN designs, the devices keep forwarding with the rules they already have. What stops is change: no new policy and no reroute until the controller is back. If you split it by plane, forwarding versus deciding, that's exactly the right way to think about it."
+b3 SAY: "No. Most people guess yes, because the controller sounds like the brain. But in most SDN designs, the devices keep forwarding with the rules they already have. What stops is change: no new policy and no reroute until the controller is back. If you split it by plane, forwarding versus deciding, that's exactly the right way to think about it."
+- R1 (round 1): «brain→brain3» a dim "brain?" bubble on the controller, struck 0.6 s after «No→no3» … «brain» (teacher MUST 3: the wrong instinct named; fix-a A14).
 - SHOW: «No» the "?" becomes a ✓ and Pkt chips keep running between the devices; «rules» their rule chips glow; «change»
   a new policy card falls toward the controller and stops with a neutral ✕; «reroute» a dashed reroute arrow appears and
   fades (not taken); «back» (v2, motion M9: the controller STAYS dark, b4 needs it dark) a dashed tag "when it's back:
@@ -1385,7 +1392,7 @@ b3 SAY: "No. In most SDN designs, the devices keep forwarding with the rules the
   devices' data lines glow and the controller's control band glows; «deciding» the control band pulses;
   «right→right3» praise: a small burst on the data lines.
 
-b4 SAY: "And that's where the picture breaks. Without the app, a driver can still read road signs and decide. A device without its controller can't decide anything new. That's why controllers run as redundant clusters, not one box."
+b4 SAY: "And that's where the picture breaks. Without the app, a driver can still read road signs and decide. In a pure SDN design, a device without its controller can't decide anything new. That's why controllers run as redundant clusters, not one box."
 - SHOW: «breaks» an amber "≠" between the road grid and the CtrlMap mini; «signs» a road sign (Glyph `stop`) at a corner
   and one car turns by itself; «can't» a device under the dark controller gets a neutral "no new decisions" tag (the
   b3 dashed tag fades); «clusters» the dark controller becomes three boxes linked (`cluster`): one stays dark, the other
@@ -1420,9 +1427,10 @@ under at y 510) at 40%. FileCard slot (scene-only: a page outline with a folded 
 characters): desktop x 100–480, y 110–330; phone x 24–516, y 90–330 (full width, so 32 characters ≈ 365 fit). The gear
 (the tool): desktop (640, 270) in b0–b1, then (760, 270) from b2 «two»; phone (270, 390), so the flow runs straight
 down: file → gear → routers. Lanes: desktop the two-card compare y 120–420 across x 60–700 (b2); the run counter lane
-y 460–512; phone the run counter at (270, 600) and the b5 chips at y 560 / 600.
+y 460–512; phone the run counter at (270, 600) and the b6 chips at y 560 / 600.
 
-b0 SAY: "SDN is one way to stop typing. The second is infrastructure as code. You describe your network, the devices and their settings, in text files, and a tool reads the files and applies them for you."
+b0 SAY: "Quick check before we move on: if you can say what the controller does, and what keeps working when it's gone, you're on track. SDN is one way to stop typing. The second is infrastructure as code, or IaC. You describe your network, the devices and their settings, in text files, and a tool reads the files and applies them for you."
+- R1 (round 1): (teacher MUST 6: a check-in before the next idea; SME: say IaC) «check→check0» a check-in chip "✓ controller · ✓ what keeps working" types top-left (desktop start-anchored (40, 46); phone the top lane); «controller→ctl0» its first half lights; «working→working0» its second half; «IaC→iac0» the "infrastructure as code (IaC)" tag's "(IaC)" glows (fix-a A8).
 - SHOW: «typing» a small crossed CLI glyph (neutral) top-left; «infrastructure» a tag "infrastructure as code (IaC)"
   (desktop centred (290, 70); phone the top lane); «describe» a pencil glyph writes; «text» the FileCard draws with
   three lines ("router: HQ", "ntp: 192.168.10.10", "banner: …"); «tool» a `gear` StoryGlyph between the file and the
@@ -1452,27 +1460,31 @@ b3 SAY: "Most tools lean declarative, and that gives them a useful property. Her
   options: ['Every router gets the line added again', 'Nothing: every router already matches', 'The routers reload'],
   answer: 1, reveal: 'Declarative tools only change what differs: idempotent.' }`.
 
-b4 SAY: "Nothing. Each task describes a state, not keystrokes, and every router already matches, so the tool changes nothing, and says so. That's called idempotent: run it once or ten times, and you get the same result, with no duplicates and no needless changes. If you reasoned from the end state instead of the steps, that's the right instinct."
+b4 SAY: "Nothing. If you pictured the line being added a second time, that's the keystroke way of thinking. Each task describes a state, not keystrokes, and every router already matches, so the tool changes nothing, and says so."
+- R1 (round 1): «pictured→pictured4» ghost lines "ntp server … (again)" appear on the routers, then are struck on «state» (teacher MUST 3: the keystroke instinct named; fix-a A9).
 - SHOW: «Nothing» the "?"s become "ok" ticks; «state» (v2, SME S3: a task names a STATE, which is why an ordered task
   list can still be declarative) the file's task line gets a tag "a state, not keystrokes" (desktop beside the file;
   phone the top lane); «matches» each router's line glows; «says» the counter reads "run 2 ·
-  changed: 0"; «idempotent» a tag "idempotent" (`pop`); «ten» the counter flips quickly run 3 … run 10, "changed: 0"
+  changed: 0".
+
+b5 SAY: "That's called idempotent: run it once or ten times, and you get the same result, with no duplicates and no needless changes. If you reasoned from the end state instead of the steps, that's the right instinct."
+- SHOW: (round 1: split from b4, which ran 25 s) «idempotent» a tag "idempotent" (`pop`); «ten» the counter flips quickly run 3 … run 10, "changed: 0"
   each time; «duplicates» a ghost duplicate line "ntp server … (again)" appears on a router and is crossed (neutral; desktop beside
   router 3; phone (v3, phone N12: ≈ 228 units at mono 19 would run past x 516 from router 3) centred (270, 548), between
   the router names (510) and the counter (600), with a thin leader to router 3); «needless» a second ghost line fades;
   «end» the tag "a state, not keystrokes" glows (v3, teacher N3: the declarative card cleared on b3's "playbook" cue; phone
   the tag stays in the top lane through b4 for this); «instinct» a small burst on it.
 
-b5 SAY: "You'll hear two tool names: Ansible, popular for network devices because it connects over SSH or APIs and needs no software on the device, and Terraform, popular for cloud resources. The exam asks about the ideas, not a particular tool."
+b6 SAY: "You'll hear two tool names: Ansible, popular for network devices because it connects over SSH or APIs and needs no software on the device, and Terraform, popular for cloud resources. The exam asks about the ideas, not a particular tool."
 - SHOW: «Ansible» the run counter and the ghost lines fade; a chip "Ansible: SSH / APIs · nothing installed" (desktop
   centred (290, 380); phone (270, 560)); «SSH» a thin line chip → router labelled "SSH"; «Terraform» a second chip
   "Terraform: cloud resources" under it (desktop (290, 420); phone (270, 600)); «ideas» both chips settle to 60% and a
   tag "ideas, not tools" draws BESIDE them, not over them (desktop centred (290, 470); phone the top lane; v2
   Conventions: no text on dimmed text).
-- Motion: b0 file → gear → routers; b1 the edit and run; b2 the two cards typing; b3 the run counter; b4 the counter
-  flipping; b5 the chips. Longest quiet ≤ 11 words.
+- Motion: b0 file → gear → routers; b1 the edit and run; b2 the two cards typing; b3 the run counter; b4 the ghost
+  lines; b5 the counter flipping; b6 the chips. Longest quiet ≤ 11 words.
 - Phone: FileCard / cards y 90–366 full width, the gear at (270, 390), the routers in a row at y 470 (names y 510), the
-  run counter at (270, 600), b5's chips at y 560 / 600 (the counter fades first).
+  run counter at (270, 600), b6's chips at y 560 / 600 (the counter fades first).
 
 ### 12 · playbook — A playbook, line by line (`playbook-read`, new; YamlCard, FeatureTracker)
 Set from frame 1: the YamlCard (scene-only, np-1-8a: a code panel with line numbers and indent guides) empty. Desktop
@@ -1507,7 +1519,8 @@ b1 SAY: "A playbook is a file listing tasks to run, in order, against a group of
   types "ntp_server: 192.168.10.10"; «YAML» a tag "YAML" on the YamlCard's corner; «indentation» the indent guides draw
   (vertical lines at each indent).
 
-b2 SAY: "Here's a short one. The first line names the play, this set of tasks. Hosts says which devices: every router in the group clinic routers. And tasks starts the list of steps, run in order on each device."
+b2 SAY: "Here's a short one. You won't write YAML on the exam; you only need to read it, and if it looks strange, that's normal. The first line names the play, this set of tasks. Hosts says which devices: every router in the group clinic routers. And tasks starts the list of steps, run in order on each device."
+- R1 (round 1): «read→read2» line 1 slides in (teacher MUST 7: "you won't write YAML", the struggle normalised; fix-a A12).
 - SHOW: «first» line 1 types "- name: Clinic router baseline"; «play» (v2, beginner S10: "play" ≠ "playbook", glossed
   in the same breath) a bracket "play" spans lines 1–3 at the card's right edge; «Hosts» line 2 "  hosts:
   clinic_routers"; «group» an arrow from "clinic_routers" in line 2 to the inventory card's group (phone: card 1 returns
@@ -1663,28 +1676,34 @@ b1 SAY: "Check the current version and the free space. Back up the configuration
   (desktop start-anchored (420, 184); phone under step 3 at 19 units for 2.5 s); «checksum» "4 Verify its checksum"; «fingerprint» a fingerprint Glyph beside step 4; «bit» a
   file icon with one bit flipped (amber) gets a neutral ✕ "caught".
 
-b2 SAY: "Reload in the maintenance window. Then confirm that interfaces, neighbors and routes came back, and roll back to the old image if they didn't."
+b2 SAY: "Set the new image as the one the device boots from, and reload in the maintenance window. Then confirm that interfaces, neighbors and routes came back, and roll back to the old image if they didn't."
+- R1 (round 1): «boots→boot2» step 5 relabels "5 Set boot image, reload in the window" (SME MUST 4: Lab 25 step 6 expects the boot-image step; fix-a A13).
 - SHOW: «Reload» "5 Reload in the maintenance window" with a `moon` chip (CC3); «confirm» "6 Confirm interfaces,
   neighbors, routes" (phone, v2 phone M23: "6 Confirm links, neighbors, routes", 34 characters, so the word "neighbors" the
   narration says stays); «roll» "7 Roll back if not" with a curved back-arrow from 7 to 3 drawn on the RIGHT of the
   step texts (x ≈ 640 desktop, 500 phone; motion CHECK: at the badges' left it would run inside the edge margin).
 
-b3 SAY: "And it's staged: a few devices first, then the rest, once those look healthy. In Lab twenty-five, you'll write these steps as a runbook, a step-by-step plan, for Brightwater's three routers."
-- SHOW: «staged» the fleet strip's first five cells run the steps (fill + ✓); «rest» the rest sweep ✓ (≤ 1.6 s);
-  «healthy» the strip glows; «twenty-five→lab3» (v2, teacher S6: Lab 25 step 6 is pointed to where its idea is taught; the
+b3 SAY: "And it's staged: a few devices first, then the rest, once those look healthy. Say tonight's upgrade goes to ten routers first. One doesn't get its routes back, so it rolls back to the old image, and the other two hundred ninety wait until you know why."
+- R1 (round 1): «ten→ten3» the fleet strip's first ten cells run the steps; «routes→routes3» one of them turns amber; «rolls→rolls3» it rolls back (a back-arrow, neutral); «ninety→ninety3» the other 290 cells wait (dim, "waiting"); «why→why3» a "?" over the amber cell (teacher MUST 9: a concrete staged case; fix-a A2). The staged sweep of the whole fleet is gone.
+- SHOW: «staged» the fleet strip's first five cells run the steps (fill + ✓); «rest» the rest outline (they wait);
+  «healthy» the ten glow.
+
+b4 SAY: "In Lab twenty-five, you'll write these steps as a runbook, a step-by-step plan, for Brightwater's three routers."
+- SHOW: (round 1: split from b3) «twenty-five→lab4» (v2, teacher S6: Lab 25 step 6 is pointed to where its idea is taught; the
   fleet strip owns the lower band, so no LabStrip) a top-lane chip "Lab 25 · write the upgrade runbook" (34 characters ≈
   343 units; desktop start-anchored (40, 46), the top lane's left half; phone the top lane for 2.5 s while the dots
-  fade); «steps→steps3» the StepList's seven steps pulse top to bottom (0.1 s apart); «routers» three strip cells glow,
+  fade); «steps→steps4» the StepList's seven steps pulse top to bottom (0.1 s apart); «routers» three strip cells glow,
   labelled "HQ", "North", "South" for 1.5 s (19 units; v3, motion N12: desktop ABOVE the three cells at y 432, since
   the strip ends at y 500 and labels under it would pass 516; the StepList ends at 420; phone under the strip, y 545).
 
-b4 SAY: "Feature four: dynamic inventories. Remember, the inventory is the list of devices a playbook acts on. A static inventory is a file someone keeps by hand, and it goes stale."
+b5 SAY: "Feature four: dynamic inventories. Remember, the inventory is the list of devices a playbook acts on. A static inventory is a file someone keeps by hand, and it goes stale."
 - SHOW: «four» slot 4 types "Dynamic inventories" (slot 3 gets its ✓ now); «inventory» the StepList clears; an inventory
   card (desktop x 60–380, y 120–360; phone x 24–260, y 110–360, v3 phone N4: under the tracker pill) lists "HQ · North · South · …"; «static» its title
   "static (by hand)"; «stale» one entry greys and is struck (a retired router still listed), and a new router glyph
   outside the card has no entry.
 
-b5 SAY: "A dynamic inventory is built at the moment the automation runs, by asking a source of truth: a cloud provider's API, an IP address management system, an SDN controller, or an asset database. So when cloud autoscaling adds three web servers overnight, tonight's playbook includes them, and retired devices just disappear."
+b6 SAY: "A dynamic inventory is built at the moment the automation runs, by asking a source of truth: a cloud provider's API, an IP address management system, an SDN controller, or an asset database. So when cloud autoscaling, the cloud growing by itself when it's busy, adds three web servers overnight, tonight's playbook includes them, and retired devices just disappear."
+- R1 (round 1): «autoscaling→auto6» a tag "autoscaling = the cloud grows itself" (beginner NICE: quiz Q28 uses the word; it also fills the ~6 s before «servers»).
 - SHOW: «dynamic» a second card titled "dynamic (built at run time)" (desktop x 420–660; phone x 280–516 with the title
   on two lines, "dynamic" / "(built at run time)", phone M23); «moment» a
   clock chip "at run time"; source chips type around it on their words: «cloud» "cloud API", «address» "IPAM",
@@ -1692,13 +1711,13 @@ b5 SAY: "A dynamic inventory is built at the moment the automation runs, by aski
   rows appear in the dynamic card (`pop` ×3); «disappear» the retired entry is simply absent (the static card's struck
   line pulses beside it).
 
-b6 SAY: "One catch: mistakes scale too. A typo in a playbook reaches three hundred routers as fast as a correct change does. That's why infrastructure as code files are tested, reviewed by a second person, and kept under source control, which is next."
-- SHOW: «mistakes→mist6» the cards fade; a playbook line with an amber typo; «hundred» the 300-cell fleet returns small
+b7 SAY: "One catch: mistakes scale too. A typo in a playbook reaches three hundred routers as fast as a correct change does. That's why infrastructure as code files are tested, reviewed by a second person, and kept under source control, which is next."
+- SHOW: «mistakes→mist7» the cards fade; a playbook line with an amber typo; «hundred» the 300-cell fleet returns small
   (desktop x 60–520, y 220–440; phone y 180–440) and floods amber left to right (≤ 1.2 s); «correct» a correct line ✓
   floods the same cells as fast; «why» the flood stops; «tested» a chip "tested"; «reviewed» "reviewed"; «source»
   "source control →" (all three desktop x 560–900 stacked; phone the lower band in a row); «next» slot 4 gets its ✓.
 
-b7 PIN exam SAY: "On the exam, the four automation features are playbooks, templates and reusable tasks; configuration drift and compliance; upgrades; and dynamic inventories."
+b8 PIN exam SAY: "On the exam, the four automation features are playbooks, templates and reusable tasks; configuration drift and compliance; upgrades; and dynamic inventories."
 - SHOW: the exam card (pin `at: 'top'`); the tracker (phone: the four pills as one list in the card's place under the
   scrim) stays visible.
 - Motion: one step per cue; the staged sweep; the two inventory cards; the amber flood. Longest quiet ≤ 11 words.
@@ -1711,14 +1730,17 @@ Set from frame 1: CommitGraph (scene-only, np-1-8b): a horizontal "main" line (d
 dots; phone top-lane dots). Card lane: desktop above the line y 96–250, x 470–920 (v2, motion S15: wide enough for "+
 banner motd #Authorized use only#", 35 characters ≈ 400 at mono 19); phone below it y 300–460.
 
-b0 SAY: "If the configuration lives in files, those files need the same care that programmers give their code. That's source control, and Git is by far the most common system. Careful: people also call the whole thing version control, and the exam uses that name for its first feature. The exam lists four features."
+b0 SAY: "If the configuration lives in files, those files need the same care that programmers give their code. That's source control, and Git is by far the most common system. Careful with one name: some people call the whole thing version control, but on the exam, version control is just the first of source control's four features."
 - SHOW: «files» three file glyphs drop onto the commit dots; «care» the line glows; «source» a tag "source control"
   (desktop start-anchored (40, 46); phone the top lane for 2.5 s); «Git» a chip "Git" beside it; «Careful» (v2, teacher
   S3 + SME NICE: the system and its first feature share a name, so the trap is named) an amber chip outline opens
   (desktop start-anchored (40, 84); phone the top lane for 2.5 s, replacing the tag); «version» it types "version control
-  ="; «feature» it completes "also feature 1" and pulses; «four» the tracker's four empty dots draw with the pill "4 features".
+  ="; «four» the tracker's four empty dots draw with the pill "4 features"; «features→feature0» the amber chip completes
+  "also feature 1" and the first dot is labelled "version control" (round 1, beginner SHOULD: the naming sentence
+  reworded; fix-b B7).
 
-b1 SAY: "First, version control. Every saved change is a commit: a snapshot that records exactly which lines changed, called the diff, who changed them, when, and a message saying why."
+b1 SAY: "First, version control. Every commit is a saved snapshot of the files, with who changed them, when, and a message saying why. The lines that changed between two commits are called the diff."
+- R1 (round 1): the diff is now spoken LAST ("The lines that changed between two commits are called the diff"; SME: a commit stores a snapshot, the diff is computed between commits), so the commit card types author / time / message first and the DiffCard last (fix-b B7).
 - SHOW: «version» slot 1 types "Version control" (the amber chip fades); «commit» a fourth dot pops on main (`pop`) and
   a commit card opens above it (desktop x 470–920, y 96–250; phone x 24–516, y 300–460); «diff» the card's DiffCard (np-1-4 LogLines, mono
   19) shows two lines: "  hostname HQ" (context, plain) and "+ banner motd #Authorized use only#" (added: a "+" and a
@@ -1866,16 +1888,21 @@ b2 SAY: "The design was usually hub and spoke, from chapter one point six. Every
   «firewall» a firewall (np-1-6 Dev `firewall`, s 0.7) ON that link (v2, motion M1: the `fwLink` point, desktop (620,
   146) (v3), phone (360, 170); v1's `fw` slot sat 40 units above the line, off the path the hairpin packet travels).
 
-b3 SAY: "That worked while every application lived at HQ. Now most live in the cloud: email, the practice-management system, video calls. So a branch's cloud traffic goes to HQ, then out to the internet. It's the hairpin from chapter one point six, on a bigger scale: extra delay, and expensive MPLS bandwidth spent on traffic that never needed to go there."
+b3 SAY: "That worked while every application lived at HQ. Now most live in the cloud: email, the practice-management system, video calls. So a branch's cloud traffic goes to HQ, then out to the internet."
 - SHOW: «worked» the rack pulses; «cloud» a bracket opens beside the internet cloud and three app chips stack in it on
   their words (v2, motion S14 + phone M17: three lines can't fit inside a 128 × 66 cloud): «email» "email",
   «practice-management» "practice mgmt", «video» "video calls" (v3, motion N2: desktop centred x 820, y 196 / 222 / 248,
   UNDER the cloud, off the HQ → cloud link and its firewall; phone end-anchored at x 506, y 278 / 304 / 330, under it); «HQ#2→hq3» a Pkt from North runs North → HQ;
-  «internet→inet3» → firewall → cloud; «hairpin» the whole path turns amber (the hairpin); «delay» a chip "+ delay";
+  «internet→inet3» → firewall → cloud.
+
+b4 SAY: "It's the hairpin idea from chapter one point six, on a bigger scale, and it has a name: backhauling. It costs extra delay, and expensive MPLS bandwidth spent on traffic that never needed to go there."
+- SHOW: (round 1: split from b3; SME: name backhauling, Ready Check Q3 uses it) «hairpin» the whole path turns amber (the
+  hairpin); «name→name4» a tag "backhauling" outlines (desktop under the cloud; phone the lower band); «backhauling→backhaul4»
+  it types; «delay» a chip "+ delay";
   «expensive» a coin pulses on the North–HQ MPLS link; «never» a dashed direct line North → cloud appears (what it could
   have been).
 
-b4 SAY: "Meanwhile, ordinary business broadband and 5G have become fast and cheap, but they come with no guarantees. So how do you use cheap links and still keep the calls clear?"
+b5 SAY: "Meanwhile, ordinary business broadband and 5G have become fast and cheap, but they come with no guarantees. So how do you use cheap links and still keep the calls clear?"
 - SHOW: «broadband» (v3, motion N2 + phone N7) b3's three app chips and (phone) b1's carrier label fade, since the new
   lines would cross them; North and South each get a `bb` line to the internet cloud, and HQ's existing internet link
   pulses instead of a second, identical HQ → cloud line; «5G» a tower beside each site (`towers`); «cheap»
@@ -1908,7 +1935,8 @@ b1 SAY: "The edges build encrypted tunnels to each other, IPsec from chapter one
   «Together» the tubes glow as one; «overlay» a tag "overlay" on the tubes; «real» the broadband and 5G lines under the
   tubes glow once.
 
-b2 SAY: "A central orchestrator, usually a cloud dashboard, holds the policies and the configuration for every edge. The exam lists four features. Let's take them one at a time."
+b2 SAY: "A central orchestrator, usually a cloud dashboard, holds the policies and the configuration for every edge. The exam lists four features. They're the same shared list as SDN's, so two will sound familiar. Let's take them one at a time."
+- R1 (round 1): «shared→shared2» a small chip "same list as SDN · 2 met" beside the four dots (fix-b NICE).
 - SHOW: «central» (v2, motion M16: the bar sat under the panel and its lines) the WrapBar fades; «orchestrator» the
   orchestrator panel draws (Set) with ONE thin line to HQ's edge and a short tag "→ all edges" beside the panel (v3,
   motion N16: a line to North's edge crossed HQ's tower); «policies» three dashes inside the panel (phone:
@@ -2002,7 +2030,8 @@ b3 SAY: "Your turn. Policy says calls move when loss goes over one percent. Whic
   options: ['The calls', 'The X-ray uploads', 'Both'], answer: 0, reveal: 'Only the calls: the uploads use TCP, which
   resends what was lost.' }`.
 
-b4 SAY: "Only the calls. They move to 5G automatically, and staff notice nothing. The X-ray uploads stay on broadband: TCP resends the lost pieces, so the upload still finishes, just slower. A live call can't wait for resends, so it moves. If you checked each policy row against the problem, that's application aware in action."
+b4 SAY: "Only the calls. Moving everything is tempting, but it isn't needed. The calls move to 5G automatically, and staff notice nothing. The X-ray uploads stay on broadband: TCP resends the lost pieces, so the upload still finishes, just slower. A live call can't wait for resends, so it moves. If you checked each policy row against the problem, that's the right method, and it's application aware in action."
+- R1 (round 1): «move→move4» the call flow's glide to 5G starts here (the pill stays highlighted from «calls→c4»); the row praise now names the method (teacher MUST 3).
 - SHOW: «calls→c4» the call flow glides from the broadband lane to the 5G lane (1 s, ✓); «nothing» a ✓ chip "staff
   notice nothing"; «uploads→up4» the X-ray flow stays; «resends» two lost pieces loop back and resend along the
   broadband lane; «slower» (v2, SME S1: 4% loss is severe for TCP, so not "a little"; alignment item 12) the flow's speed
@@ -2021,12 +2050,14 @@ b6 SAY: "Next month, a fourth clinic opens. The edge is shipped, the receptionis
   bolt (StoryGlyph `power`); «zero-touch» the ghost turns solid with its edge and tunnels to the others (`whoosh`);
   «same» three rule chips copy from the PolicyCard (phone: the top-lane chip) to it.
 
-b7 SAY: "And that's the answer to the old hairpin. Cloud traffic leaves each clinic directly, cheap links carry the load, and the orchestrator keeps every site on one set of rules."
+b7 SAY: "And that's the answer to the old hairpin. Cloud traffic leaves each clinic directly, which is local breakout, chosen by the edge because it's application aware. Cheap links carry the load, and the orchestrator keeps every site on one set of rules."
+- R1 (round 1): «breakout→breakout7» each site's direct Pkt gets the label "local breakout"; «aware→aware7» the "application aware" tracker slot pulses (SME MUST 2 + Ready Check Q3; fix-b B9).
 - SHOW: «hairpin» the old amber hairpin (North → HQ → cloud) ghosts in and is crossed (neutral); «directly» each site's
   local-breakout Pkt runs straight to the cloud (✓); «cheap» the broadband lines glow; «orchestrator→orch7» the
   "orchestrator" chip pulses; «rules» the PolicyCard pulses with four lines to four edges.
 
-b8 SAY: "On the exam, listen for the phrase. Use broadband, LTE, which is 4G, and MPLS together: transport agnostic. Voice on the link with the lowest jitter: application aware. Plugged in and configures itself: zero-touch. One place for every site's rules: central policy."
+b8 SAY: "On the exam, listen for the phrase. Use broadband, LTE, which is 4G, and MPLS together: transport agnostic. Voice on the link with the lowest jitter: application aware. Cloud apps straight out at the branch: local breakout, also application aware. Plugged in and configures itself: zero-touch. One place for every site's rules: central policy."
+- R1 (round 1): the phrase table gets a FIFTH row: «cloud→cloud8» "cloud apps straight out at the branch" / «breakout→breakout8» "→ local breakout (application aware)" (the card must be re-sized for five rows; fix-b B2).
 - SHOW: the map dims to 10% (v2, motion S6: the table is never drawn over a 40% map with readable labels); a four-row
   phrase table on an opaque card (desktop x 140–820, y 120–420; phone x 24–516, y 120–560, each row two lines) types row
   by row on its words: «LTE» "broadband + LTE (4G) + MPLS" (v2, teacher S5 + beginner S4: LTE glossed) / «agnostic→ag8»
@@ -2054,7 +2085,8 @@ o: 0 } }` (it then spans y 172–394); the wall x 36–504, y 100–420 with its
 590 / 620 (start-anchored at x 24, ≤ 22 characters); the decision box at (270, 142) (v3, motion N14 + phone
 N14: inside the wall's top band, box y 120–164, clear of the wall's top edge at y 100 and of the LAN from y 172).
 
-b0 SAY: "Now security. The old model was a castle and a moat: a strong firewall at the edge, and everything inside treated as trusted. Being on the clinic LAN was, in effect, a pass to everything on it."
+b0 SAY: "So far, software runs the devices and the links. The last two stops are about who gets to use them: security. The old model was a castle and a moat: a strong firewall at the edge, and everything inside treated as trusted. Being on the clinic LAN was, in effect, a pass to everything on it."
+- R1 (round 1): «devices→devices0» the open's device icons glow; «links→links0» the WAN links glow; «who→who0» a Person glyph; «security→security0» a tag "security" (top lane) before the castle draws (teacher MUST 6; fix-b B10).
 - SHOW: «castle» the wall draws around the LAN; «moat» a soft band outside it; «firewall» a firewall at the gate (np-1-6
   Dev `firewall`, s 0.7; phone at (270, 420), inside the frame); «inside» the LAN to full with a faint "trusted" tint;
   «LAN» the LAN's devices pulse; «pass» a pass badge on FrontDesk with arrows to every other device.
@@ -2065,7 +2097,7 @@ b1 SAY: "That model has three weak spots today. The inside isn't one place anymo
   500)); «cloud» a cloud app outside the wall (desktop (560, 150); phone (80, 500)); «laptops» a Laptop slides out
   through the gate and back.
 
-b2 SAY: "Attackers get inside: one phishing email or one stolen password puts them on the trusted side, and from there they move east-west to everything else. And insiders make mistakes, and a trusted network gives a mistake a wide reach."
+b2 SAY: "Attackers get inside: one phishing email or one stolen password puts them on the trusted side, and from there they move east-west, machine to machine inside the network, to everything else. And insiders make mistakes, and a trusted network gives a mistake a wide reach."
 - SHOW: «Attackers» slot 2 types "attackers get in"; «phishing» an envelope (StoryGlyph `envelope`, CC3; red: the attack)
   passes the gate; «password» an opened padlock (StoryGlyph `padlock-open`, v2 motion S2: no key kind exists) passes with
   it; «trusted» a Person "attacker" stands inside by FrontDesk; «east-west» red dashed arrows run sideways to Records and
@@ -2164,7 +2196,8 @@ b2 SAY: "Policy says vets may use the Records app. So she's authorized for that 
   «nothing» the other tiles dim; «routers» the routers tile gets a neutral ✕ gate; «shares» the
   file-shares tile gets one; «least» a tag "least privilege" (`pop`).
 
-b3 SAY: "An hour later, her laptop's antivirus reports a problem. The device no longer meets policy, so the enforcement point ends the session until it's fixed. She was checked at sign-in, and she keeps being checked."
+b3 SAY: "An hour later, her laptop's antivirus reports a problem. The device no longer meets policy, so the decision point says no, and the enforcement point ends the session until it's fixed. She was checked at sign-in, and she keeps being checked."
+- R1 (round 1): «decision→decision3» the decision point's verdict flips to "no" (neutral ✕) BEFORE the gate closes on «ends» (SME MUST 1: the decision point decides, the enforcement point enforces; fix-b B12).
 - SHOW: «hour» a clock chip "+1 hour"; «antivirus» a red alert dot on her laptop (a fault) and row 2's device check
   turns red ✕; «policy» the decision point re-checks (its rows sweep); «ends» the gate closes and the session line to
   Records cuts (neutral ✕: the policy doing its job); «fixed» a chip "until fixed"; «keeps» the session bar's re-check
@@ -2224,7 +2257,8 @@ on 5G, desktop (880, 460), phone **(470, 150)** with "farm" start-anchored at (4
 other PoP ≥ 350). The PoP slots are ClinicWan's N, H, S (v2 decision 10: PoP-H beside HQ). No FeatureTracker here
 (v2: SseStack's four slots are the list).
 
-b0 SAY: "One more problem. Security used to sit in one place: the firewall, web filter and VPN box at headquarters. Now a vet might work from a farm on 5G, using cloud apps that never touch HQ. Sending that traffic back through HQ just to be checked adds delay, and a security stack in one building doesn't follow anyone."
+b0 SAY: "One more problem. Security used to sit in one place: the firewall, web filter and VPN concentrator at headquarters. Now a vet might work from a farm on 5G, using cloud apps that never touch HQ. Sending that traffic back through HQ just to be checked adds delay, and a security stack in one building doesn't follow anyone."
+- R1 (round 1): the HQ stack's third glyph is labelled "VPN concentrator" if drawn (SME: the exam term; fix-b B13/B16).
 - SHOW: «place» the security stack chip at HQ glows; «firewall», «filter», «VPN» its three glyphs pulse in turn; «farm»
   the farm and Laptop draw; «5G» a tower line from the farm; «cloud» the cloud's "apps" chip glows; «back» a Pkt runs
   farm → HQ → cloud along an amber hairpin; «delay» a "+ delay" chip; «follow» the stack chip stays at HQ while the
@@ -2252,12 +2286,14 @@ b3 SAY: "SSE, Security Service Edge, is that security half on its own, without S
   box crossed (neutral); «likes» the edges glow ("keeps its SD-WAN"); «provider» a second-provider tag on the box;
   «equals» the equation card rewrites "SASE = SD-WAN + SSE" (stays to the scene's end).
 
-b4 SAY: "Inside SSE are usually four services. A secure web gateway filters web traffic: it blocks malicious and banned sites, and scans downloads. So a phishing link in an email is blocked before the page loads."
+b4 SAY: "Inside SSE are usually four services. A secure web gateway, or SWG, filters web traffic: it blocks malicious and banned sites, and scans downloads. So a phishing link in an email is blocked before the page loads."
+- R1 (round 1): slot 1 already reads "SWG · secure web gateway"; the "SWG" part glows on «gateway».
 - SHOW: «four» the four slots pulse; «gateway» slot 1 types "SWG · secure web gateway" (`pop`); «blocks» a web page
   glyph is stopped with a neutral ✕; «scans» a download arrow passes a scanner line ✓; «phishing» an envelope's link
   chip "link" is stopped (neutral ✕); «loads» the page glyph behind it stays blank.
 
-b5 SAY: "A cloud access security broker sees and controls how cloud apps are used, especially data going into them. Uploading patient records to a personal file-sharing account is blocked."
+b5 SAY: "A cloud access security broker, or CASB, sees and controls how cloud apps are used, especially data going into them. Uploading patient records to a personal file-sharing account is blocked."
+- R1 (round 1): «CASB→casb5» slot 2's "CASB" part glows (the pin and quiz Q26 use "CASB").
 - SHOW: «broker» slot 2 types "CASB · cloud access security broker"; «controls» a cloud-app chip inside a ring; «data»
   an upload arrow with a file "patient records"; «Uploading» it heads for a "personal account" chip; «blocked» it stops
   (neutral ✕).
@@ -2267,7 +2303,8 @@ b6 SAY: "Zero trust network access gives access to specific applications after c
   «identity» the three check rows from patel (mini) ✓✓✓; «VPN→vpn6» a "VPN" chip crossed (neutral); «home» a Laptop at a
   house reaches the Records tile (✓); «else» two other tiles with neutral ✕.
 
-b7 SAY: "And firewall as a service is a firewall run by the provider in its PoPs, so a branch's non-web traffic is filtered without a firewall box at the branch."
+b7 SAY: "And firewall as a service, or FWaaS, is a firewall run by the provider in its PoPs, so a branch's non-web traffic is filtered without a firewall box at the branch."
+- R1 (round 1): slot 4's "FWaaS" part glows on «firewall→fw7».
 - SHOW: «firewall→fw7» slot 4 types "FWaaS · firewall as a service"; «provider→prov7» a provider tag; «PoPs» a firewall
   glyph inside a PoP cloud mini; «branch's» a non-web Pkt from South passes through it ✓; «box» a firewall box at South
   crossed (neutral).
@@ -2383,20 +2420,28 @@ b3 SAY: "Six ideas, one theme: decide once, centrally, and let software apply it
   «once» they flow toward one centre point; «everywhere» rays to every site; «record→record» a history card "who · what · when
   · why" ✓ (`chime`).
 
-b4 SAY: "Before we stop, the look-alikes that cost points. SDN centralizes decisions; NFV runs functions as software. SD-WAN is SDN's idea applied to the WAN. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. SSE is SASE without the SD-WAN. Drift is a difference from the intended configuration; compliance is a test against a standard. And a static inventory is kept by hand; a dynamic one is built at run time. If you can say these, you're ready for part two."
+b4 SAY: "Before we stop, the look-alikes that cost points. First, the network ones. SDN centralizes decisions; NFV runs functions as software. And SD-WAN is SDN's idea applied to the WAN."
+- R1 (round 1): «centralizes→sdn4» the first card's title starts "SDN ↔"; «SD-WAN→sdwan4» the "SDN ↔ SD-WAN" card outlines (round 1, teacher MUST 2 + motion MF5: the 36 s beat split by family, cards lit term by term; fix-b B5).
 - SHOW: «look-alikes» the map dims to 10% (v2 Conventions: cards never over a readable half-dimmed map); np-1-7
   LookAlikes `layout: 'cards'` (its existing Part 3 layout: desktop
   2 columns × 4 rows of 420 × 60 cards at x 60 / 500 from y 110, a title "a ↔ b" at 20 / 800 and a sub at 19 / 700;
   phone one column of 492 × 96 cards, four at a time via `page`, sub ≤ 40 characters). (v2, teacher S1: every contrast
   is SPOKEN, not only carded; a card's title types on its pair's first word and its sub on the word that finishes the
   contrast:) «NFV» "SDN ↔ NFV", «software» its sub "central control vs functions as software" (40); «WAN» "SDN ↔
-  SD-WAN" / "the idea vs applied to WAN links"; «authorization» "authentication ↔ authorization" / "who you are vs what
-  you may do"; «ZTNA» "ZTNA ↔ VPN", «network» its sub "one app vs the whole network"; «SD-WAN#2→sse4» "SASE ↔ SSE" /
-  "SSE is the security half, no SD-WAN" (phone: `page` switches from [0, 4) to [4, 7) here); «Drift→drift4» "drift ↔
-  compliance", «compliance→comp4» its sub starts "differs vs", «standard» it completes "tested to a standard"; «static»
+  SD-WAN" / "the idea vs applied to WAN links".
+
+b5 SAY: "Security next. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. And SSE is SASE without the SD-WAN."
+- SHOW: «Authentication→authn5» the "authentication ↔ authorization" card outlines; «SASE→sase5» the "SASE ↔ SSE" card
+  outlines; «authorization» "authentication ↔ authorization" / "who you are vs what
+  you may do"; «ZTNA» "ZTNA ↔ VPN", «network» its sub "one app vs the whole network"; «SD-WAN→sse5» "SASE ↔ SSE" /
+  "SSE is the security half, no SD-WAN" (phone: `page` switches from [0, 4) to [4, 7) here).
+
+b6 SAY: "And automation. Drift is a difference from the intended configuration; compliance is a test against a standard. A static inventory is kept by hand; a dynamic one is built at run time. If you can say these, you're ready for part two."
+- SHOW: «Drift» "drift ↔
+  compliance", «compliance→comp6» its sub starts "differs vs", «standard» it completes "tested to a standard"; «static»
   "static ↔ dynamic inventory", «hand» its sub starts "by hand vs", «time» it completes "built at run time"; «ready» a ✓ burst over the cards.
-- Motion: b0 the room → map cross-fade; b1–b2 each piece of the modern picture on its word; b3 the chips; b4 one row per
-  pair. Longest quiet ≤ 11 words.
+- Motion: b0 the room → map cross-fade; b1–b2 each piece of the modern picture on its word; b3 the chips; b4–b6 one card per
+  pair, one family per beat. Longest quiet ≤ 11 words.
 - Phone: `wan` phone; the repo top-left (60, 110) until b2's "PoP" cue, the controller (150, 180), the orchestrator panel top-right (x 380–516, y 112–172); b3's chips
   in the lower band; LookAlikes cards four at a time (y 100 / 228 / 356 / 484), the second page from "SSE is SASE
   without the SD-WAN".
@@ -2414,15 +2459,19 @@ b1 SAY: "Next class: new wrappers and new addresses. VXLAN wraps whole frames to
   ("VXLAN"); (v2, motion S3: v1's «stretch» glyph pair needed a part-map change CC8 rules out, so it is dropped; the item
   lighting on "VXLAN" carries the beat) «IPv6→v6» Part 2's card brightens
   (brightenCues `v6`); «read→n2» "Reading IPv6 addresses"; «prefixes→n3» "Prefixes, types and EUI-64"; «builds→builds»
-  item 3 glows again (brightenCues `builds`: EUI-64 is how a device builds its own); «along→n4» "Getting from IPv4 to
-  IPv6" (the four lit in item order, reconciliation decision 3).
+  item 3 glows again (brightenCues `builds`: EUI-64 is how a device builds its own); «IPv4→n4» "Getting from IPv4 to
+  IPv6" (round 1, shared S4: "along" was the beat's last word, so the item never lit) (the four lit in item order, reconciliation decision 3).
 - Motion: a tick per topic, the move, a light per next topic. Longest quiet ≤ 9 words.
 - Phone: Part 1's card folds and Part 2's opens on "Next"; its four topics fit one per line.
 
 ### 26 · homework1 — Homework (`class-plan` homework + practice panel)
-rowCues: ['p', 'next']; previewRows: true; pagesDesc: [['About 50 min', 'fifty'], ['1–3: planes, SDN, SD-WAN', 'pa'],
-['5–6: zero trust, SASE', 'pb'], ['7–8: IaC, Git', 'pc']] (79 characters with the " · " joins: one desktop line ≤ 86;
-two phone lines);
+rowCues: ['p', 'next']; previewRows: true; pagesDesc: [['About 50 min', 'fifty'], ['4: next class', 'p4'], ['1–3:
+planes, SDN, SD-WAN', 'pa'], ['5–6: zero trust, SASE', 'pb'], ['7–8: IaC, Git', 'pc']] (round 1: + "4: next class",
+beginner handoff gap; 95 characters with the joins: two desktop lines, three phone lines; check the frame);
+`afterRows` (round 1, shared S2, NEEDS a teach.js change: the three labs as dashed rows under "Next class", 35%, desktop
+44 / phone 56 tall, sub "after class 2", a chain arrow Lab 24 → Lab 25 on `file`, Lab 25 raised on `twenty` with
+"backups · versions · drift"; the labPanel moves under the last row; when it lands, the note and the `file` /
+`twenty` pulses go);
 rowPulse { tracer: 'p', v6h: 'next', file: 'next', twenty: 'next', there: 'next' }; rowGlyphs { next: [['swap', 'wrap']] }; `labPanel` with no
 `lab` (1.7's CC3) { title: 'Tonight: reading only', outlineCue: 'read', items: [["Page 3: SD-WAN's four features",
 'four'], ["Page 6: what's inside SSE", 'inside'], ['Page 7: the playbook line by line', 'line'], ['The check at the end
@@ -2432,7 +2481,8 @@ of each page', 'check'], ['No Packet Tracer tonight', 'tracer']], notes: [['Labs
 116–260, panel y 338–512 (title y 362, items in two columns at a 36 pitch from y 388, the note as the footer at y 496);
 phone rows y 118–278, panel y 356–646 (title y 384, five items at a 31 pitch from y 416, the note at y 571).
 
-b0 SAY: "That's today's class. Your homework is reading only: pages one to three and five to eight, about fifty minutes. Pages one to three are the planes, SDN and SD-WAN. Five to eight are zero trust, SASE, infrastructure as code, and source control."
+b0 SAY: "That's today's class. Your homework is reading only: pages one to three and five to eight, about fifty minutes. Page four waits for next class. Pages one to three are the planes, SDN and SD-WAN. Five to eight are zero trust, SASE, infrastructure as code, and source control."
+- R1 (round 1): «waits→p4» the pages row's "4: next class" part types (pagesDesc).
 - SHOW: (both rows at 35% from frame 1, `previewRows`); «reading→p» the pages row lights; «fifty→fifty» its description types
   "About 50 min"; «SD-WAN→pa» "· 1–3: planes, SDN, SD-WAN"; «SASE→pb» "· 5–6: zero trust, SASE"; «control→pc» "· 7–8:
   IaC, Git".
@@ -2441,7 +2491,8 @@ b1 SAY: "While you read, say SD-WAN's four features out loud, list what's inside
 - SHOW: «read→read» the panel's outline draws and its title types "Tonight: reading only"; «four→four» item 1 types;
   «inside→inside» item 2; «line→line» item 3; «check→check» item 4.
 
-b2 SAY: "No Packet Tracer tonight. All three of this chapter's labs come after next class: two are IPv6 work, and the third opens the second one's file. That last one, Lab twenty-five, is where you'll practice today's backups, drift and versions by hand."
+b2 SAY: "No Packet Tracer tonight. All three of this chapter's labs come after next class: two are IPv6 work, and the third continues in the file the second one saves. That last one, Lab twenty-five, is where you'll practice today's backups, drift and versions by hand."
+- R1 (round 1): (teacher SHOULD + motion MF3: "opens the second one's file" was opaque) with `afterRows`, "file" (key `file`) draws the Lab 24 → Lab 25 chain arrow and "twenty-five" (key `twenty`) raises Lab 25's row.
 - SHOW: «Tracer→tracer» item 5 types "No Packet Tracer tonight" and the pages row pulses (rowPulse `tracer`); «after→after» the note
   "Labs 23–25 come after class 2" types; «IPv6→v6h» the "Next class" row pulses (it holds the IPv6 class); «file→file» it
   pulses again; «twenty-five→twenty» the "Next class" row pulses (rowPulse).
@@ -2458,13 +2509,12 @@ b3 SAY: "Next class, we wrap whole frames inside packets, and meet IPv6. I'll se
 ## Class plan rows
 Learning path: the 1.8 `PATHS` entry in "Shared sections" (video 1 → pages 1–3 + 5–8 → video 2 → pages 4 + 9–11 → Labs
 23, 24, 25 → quiz). All rows come from `classPlan()`.
-- **Intro (plan scene):** "Class: video part 1" (today, highlighted) · "Read pages 1–3 + 5–8" (CC1) · ONE
-  later-summary row (v2, motion S1) "Then: video 2 · pages 4 + 9–11 · Lab 23: add IPv6 · Lab 24: IPv6 over IPv4 · Lab 25:
-  backups, drift, versions · quiz", each lab part with its existing Glyph (`fork` = IPv4 and IPv6 side by side, Lab 23;
-  `swap` = wrap and unwrap, Lab 24; `folder` = saved configuration versions, Lab 25), each lit on the word that says it.
-  Desktop 174 / 396 units, phone 276 / 522, centred. The labs are named by what they do in narration (their numbers are on
+- **Intro (plan scene, round 1):** all eight rows ("Class: video part 1" (today, highlighted) · "Read pages 1–3 + 5–8"
+  (CC1) · "Class: video part 2" · "Read pages 4 + 9–11" · Lab 23 · Lab 24 · Lab 25 · quiz), each lit on the word that
+  says it, labs described by `LAB_DESC_1_8`. (v2's one later-summary row was replaced in round 1: ~9 px text, an empty
+  lower half.) The labs are named by what they do in narration (their numbers are on
   screen; names, start files and times are spoken in Part 2's class plan and homework, where they are homework). No
-  chain arrows: Part 1 folds every later row into one.
+  chain arrows in the intro.
 - **Homework (homework1):** "Read pages 1–3 + 5–8" (pagesDesc "About 50 min · 1–3: planes, SDN, SD-WAN · 5–6: zero
   trust, SASE · 7–8: IaC, Git") → "Next class: video part 2" (New wrappers, new addresses). Two rows only, so the practice
   panel (the existing `labPanel` without a lab) fills the lower half: five items and a note, each typed on its word:
@@ -3140,3 +3190,34 @@ banner text, the conflict diffs, the phone strings, the moved coordinates). Part
 map and Scenes table need no change (no quiz-taught line moved).
 
 Next: stage 3, the build (docs/video-build-standard.md), from this APPROVED v3 plan and Part 2's.
+
+**Round 1 (video panel, 2026-12-19).** The full five-reviewer panel on the recorded draft (scratchpad l18/r1: every
+finding checked against the transcript, the lesson data, the chapter text, Lab 25 and the frames). Narration (31 changes
+in 26 beats, l18/r1/p1/narration.md), applied here and in ch-1-8-lesson.js: plan b1 ("backups, versions, and catching
+drift … its intended configuration"), planes b1 (forwarding plane) and b2 (what spanning tree and ARP do), apis b5
+("SDN controller, which you'll meet in a moment"), sdn b4 ("recognize those names"), **quarantine b5 split** (the shared
+four-feature list, central policy named as feature 1) / b6 ("can see traffic flows", not "sees every flow"), sdn-nav b3
+(the wrong instinct named) and b4 ("in a pure SDN design"), iac b0 (a check-in; "IaC" said), **iac b4 split** (the
+keystroke instinct named) / b5 (idempotent), playbook b2 ("you won't write YAML"), upgrades b2 (**the boot-image step**,
+Lab 25 step 6), **upgrades b3 split** (a staged case: ten routers, one rolls back, 290 wait) / b4 (the Lab 25 runbook),
+upgrades b6 (autoscaling glossed), git b0 (the naming sentence) and b1 (a commit is a snapshot, the diff is between
+commits), **old-wan b3 split** / b4 (**backhauling** named), sd-wan b2 (the same shared list), tuesday b4 (the wrong
+instinct, the method praised), b7 and b8 (**local breakout ↔ application aware**, Ready Check Q3), zero-trust b0 (a
+bridge into security) and b2 (east-west glossed), patel b3 (**the decision point says no before the enforcement point
+ends the session**), sase b0 (VPN concentrator), b4 (SWG), b5 (CASB), b7 (FWaaS), **final b4 split into three**
+(network / security / automation look-alikes), homework1 b0 ("Page four waits for next class") and b2 ("continues in
+the file the second one saves"). Lesson data (shared.md): the plan scene shows **all eight rows** (`laterSummary`
+removed; `LAB_DESC_1_8`, rowPulseMore on «labs»); map b2's aside became three tags under Part 1's card; next1's `n4`
+moved to «IPv4»; homework1's pagesDesc gained "4: next class" (`p4`) and the `afterRows` data (inert until teach.js
+draws it). Chapter text (ch-1-8.js): page 3 "usually called backhauling", page 5's decision point, page 7's boot-image
+step. Split beats renumber their scenes (iac b5 → b6; upgrades b4–b7 → b5–b8; old-wan b4 → b5; quarantine, final add
+beats at the end) and the shifted beats' keys follow the beat number (four5, dynamic6, mist7, broadband5, ansible6 …);
+the old → new map is l18/r1/beatmap.md. New cue keys: fwd1, loops2, mac2, recog4, share5, first5, central5, flow6 …
+sdwan6, brain3, check0, ctl0, working0, iac0, pictured4, read2, boot2, ten3, routes3, rolls3, ninety3, why3, auto6,
+shared2, move4, breakout7, aware7, cloud8, breakout8, devices0, links0, who0, security0, decision3, casb5, sdn4,
+sdwan4, authn5, sase5, sse5, p4; changed: g3c → "intended", feature0 → "features", n4 → "ipv4". **170 beats, 6,094
+words** (164 / 5,789 before, +305 words ≈ +1.9 min → ≈ 38.5 min recorded). Pronunciation to check before recording:
+IaC, SWG, FWaaS (new), CASB, backhauling, concentrator, autoscaling, forwarding plane. Checks: static.mjs 0 cue
+failures (only "narration changed" / "not recorded"); the real phraseChunks on every SAY: 0 over budget, longest phone
+chunk 72; the plan's cues match the lesson file (parse_plan.py vs the lesson: only the known pre-round differences).
+Still needed (code, not data): teach.js `afterRows` for homework1 (S2), and the builders' scene fixes (fix-a, fix-b).

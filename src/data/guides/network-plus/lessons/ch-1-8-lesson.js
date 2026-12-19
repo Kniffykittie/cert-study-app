@@ -27,9 +27,10 @@
 // guesses, each answered aloud in the next beat and carried as the plan's `predict` object (pauses stay off by
 // default): sdn-nav b2 → b3 (G1), iac b3 → b4 (G2), tuesday b3 → b4 (G3).
 //
-// Scenes (26, 164 beats, 5,789 words): open (laptop-hunt) · title (title-icons) · map (part-map, two parts) · plan
-// (class-plan intro, laterSummary) · planes (plane-stack, exam pin) · city (plane-city) · apis (api-call) · sdn
-// (sdn-layers, match cut, exam pin) · quarantine (sdn-quarantine) · sdn-nav (sdn-nav, exam pin) · iac (iac-files) ·
+// Scenes (26, 170 beats, 6,094 words after the round 1 video panel; 164 / 5,789 before): open (laptop-hunt) · title
+// (title-icons) · map (part-map, two parts) · plan (class-plan intro, every row) · planes (plane-stack, exam pin) ·
+// city (plane-city) · apis (api-call) · sdn (sdn-layers, match cut, exam pin) · quarantine (sdn-quarantine) · sdn-nav
+// (sdn-nav, exam pin) · iac (iac-files) ·
 // playbook (playbook-read) · drift (drift-fleet, exam pin) · upgrades (upgrade-steps, exam pin) · git (git-graph) ·
 // conflict (git-conflict, match cut, exam pin) · old-wan (wan-hairpin) · sd-wan (sd-wan-overlay, match cut) · tuesday
 // (sd-wan-tuesday) · zero-trust (zero-trust, exam pin) · patel (zt-patel) · sase (sase-pops) · one-policy
@@ -40,24 +41,30 @@
 // registers the bare lesson as a draft).
 
 // The chapter map both parts share (plan "Shared sections → The chapter map"); Part 2 imports it. Both parts' items are
-// in their teaching order. `minutes` are estimates until recording (plan "Length": ≈ 36 min recorded for Part 1, ≈ 35.6
-// for Part 2); replace them with the recorded lengths (the part-map shows them on each map scene's minutes cue).
+// in their teaching order. `minutes` are the recorded lengths (Part 1 38.2 min, Part 2 38.5 min after round 1's re-recording); update them after any re-recording (the part-map shows them on each map scene's minutes cue).
 export const CHAPTER_1_8_MAP = {
   chapter: 'Chapter 1.8 · Modern networks',
   parts: [
     {
       title: 'Networks run by software',
       short: 'Networks run by software',
-      minutes: 36,
+      minutes: 38,
       items: ['Three planes', 'SDN', 'Automation and code', 'SD-WAN', 'Zero trust', 'SASE and SSE'],
     },
     {
       title: 'New wrappers, new addresses',
       short: 'New wrappers, new addresses',
-      minutes: 37,
+      minutes: 39,
       items: ['VXLAN', 'Reading IPv6 addresses', 'Prefixes, types and EUI-64', 'Getting from IPv4 to IPv6'],
     },
   ],
+}
+
+// what each lab is for, as the class plan says it (≤ 30 characters, phone-safe; same style as LAB_DESC_1_7)
+export const LAB_DESC_1_8 = {
+  'ch1-8-two-stacks': 'Add IPv6 next to IPv4',
+  'ch1-8-across-the-ipv4-sea': 'Carry IPv6 over IPv4',
+  'ch1-8-golden-config': 'Backups, versions, drift',
 }
 
 const LESSON_1_8 = {
@@ -67,7 +74,7 @@ const LESSON_1_8 = {
   partTitle: 'Networks run by software',
   blurb: 'The three planes every network device runs and why typing commands device by device doesn\'t scale; SDN and its controller; infrastructure as code with playbooks, drift checks and upgrades; source control with Git; SD-WAN and its four features; zero trust; and SASE and SSE, as an infected laptop is hunted switch by switch across Brightwater\'s three clinics and then quarantined from one place in seconds.',
   // recorded: 36.5 min
-  minutes: 36,
+  minutes: 38,
   // plan "Ready check" (none copied from the quiz or the page checks; the plan gives each question and its answer, the
   // options and explanations are written here)
   readyCheck: [
@@ -225,10 +232,14 @@ const LESSON_1_8 = {
         itemCues: ['i1', 'i2', 'i3', 'i4', 'i5', 'i6'],
         peekCues: { peek2: 1 },
         brightenCues: { central: 0, ipv6: 1, start: 0 },
-        // end-anchored under the cards on desktop, inside Part 1's card under its items on phones; it settles on the
-        // scene's last words (b2 «problem#2→bye»). The plan's glows of its "which problem" and "features" words (b2
-        // «problem», «features») need a part-map change and are left to the stillness check.
-        aside: { text: 'exam: what · which problem · features', cue: 'aside', out: 'bye', at: [920, 500], anchor: 'end', pAt: [270, 452] },
+        // round 1 (shared S3): the one end-anchored aside straddled Part 2's card border and sat still for 6 s; now three
+        // tags type on their own words under PART 1's card (desktop x 40–468 at y 500, below the cards' bottom 484; phone
+        // stacked inside Part 1's card under its items) and all leave on b2 «problem#2→bye»
+        tags: [
+          { text: 'exam: what', cue: 'aside', out: 'bye', at: [108, 500], pAt: [150, 422] },
+          { text: 'which problem', cue: 'problem2', out: 'bye', at: [266, 500], pAt: [380, 422] },
+          { text: 'features', cue: 'features2', out: 'bye', at: [411, 500], pAt: [270, 458] },
+        ],
       },
       beats: [
         // b0
@@ -255,17 +266,15 @@ const LESSON_1_8 = {
         kind: 'anim',
         name: 'class-plan',
         mode: 'intro',
-        rowCues: ['today', 'p', 'v2'],
-        // every row after this part's block folds into ONE row; each lab's spoken purpose is its own part, lit on its
-        // word with its np-1-2 Glyph (fork = IPv4 and IPv6 side by side, swap = wrap and unwrap, folder = saved versions)
-        laterSummary: {
-          label: 'Then: video 2 · pages 4 + 9–11 · Lab 23: add IPv6 · Lab 24: IPv6 over IPv4 · Lab 25: backups, drift, versions · quiz',
-          ticks: ['v2', 'p2', 'g1', 'g2', 'g3', 'quiz'],
-          glyphs: [[2, 'fork', 'g1'], [3, 'swap', 'g2'], [4, 'folder', 'g3']],
-        },
-        // the plan's rowPulse + b0 «cover→td2» (today's row pulses once more) + b1 «saved→g3c» (the plan's folder-glyph
-        // pulse: the summary row pulses, the nearest thing class-plan draws)
-        rowPulse: { eight: 'p', td2: 'today', labs: 'v2', g3b: 'v2', g3c: 'v2' },
+        // round 1 (shared S1, as chapter 1.7's round 1): the real rows replace v2's one-row laterSummary, which crammed
+        // the second class into ~9 px text and left the lower half of the frame empty
+        rowCues: ['today', 'p', 'v2', 'p2', 'g1', 'g2', 'g3', 'quiz'],
+        previewRows: true,
+        labDesc: LAB_DESC_1_8,
+        // b0 «eight»: the pages row pulses, «cover→td2» today's row once more; b1 «labs»: the three lab rows pulse
+        // together; «drift→g3b» and «intended→g3c»: Lab 25's row pulses as its purpose is said
+        rowPulse: { eight: 'p', td2: 'today', g3b: 'g3', g3c: 'g3' },
+        rowPulseMore: { labs: ['g1', 'g2', 'g3'] },
       },
       beats: [
         // b0
@@ -275,8 +284,8 @@ const LESSON_1_8 = {
         },
         // b1
         {
-          say: 'Then the second class, with its pages and all three labs. You\'ll add IPv6 next to IPv4 in the clinic, carry IPv6 across a link that only speaks IPv4, and practice today\'s automation habits by hand: backups, drift, a device that no longer matches its saved configuration, and versions. Then the chapter quiz.',
-          cues: { v2: 'second', p2: 'pages', labs: 'labs', g1: 'add', g2: 'carry', g3: 'practice', g3b: 'drift', g3c: 'saved', quiz: 'quiz' },
+          say: 'Then the second class, with its pages and all three labs. You\'ll add IPv6 next to IPv4 in the clinic, carry IPv6 across a link that only speaks IPv4, and practice today\'s automation habits by hand: backups, versions, and catching drift, a device that no longer matches its intended configuration. Then the chapter quiz.',
+          cues: { v2: 'second', p2: 'pages', labs: 'labs', g1: 'add', g2: 'carry', g3: 'practice', g3b: 'drift', g3c: 'intended', quiz: 'quiz' },
         },
       ],
     },
@@ -294,13 +303,13 @@ const LESSON_1_8 = {
         },
         // b1
         {
-          say: 'The data plane moves traffic. For every packet, it looks up the destination in a table and sends it out the right port, millions of times a second, usually in dedicated hardware.',
-          cues: { data1: 'data', moves1: 'moves', table1: 'table', port1: 'port', millions1: 'millions', hardware1: 'hardware' },
+          say: 'The data plane, also called the forwarding plane, moves traffic. For every packet, it looks up the destination in a table and sends it out the right port, millions of times a second, usually in dedicated hardware.',
+          cues: { data1: 'data', fwd1: 'forwarding', moves1: 'moves', table1: 'table', port1: 'port', millions1: 'millions', hardware1: 'hardware' },
         },
         // b2
         {
-          say: 'The control plane decides what goes in that table. Routing protocols, which let routers share paths, plus spanning tree and ARP, all run here. It\'s the thinking part, and it only changes the table when something in the network changes.',
-          cues: { control2: 'control', decides2: 'decides', routing2: 'routing', share2: 'share', tree2: 'tree', arp2: 'arp', thinking2: 'thinking', something2: 'something', chg: 'changes#2' },
+          say: 'The control plane decides what goes in that table. Routing protocols, which let routers share paths, plus spanning tree, which stops loops, and ARP, which finds hardware addresses, all run here. It\'s the thinking part, and it only changes the table when something in the network changes.',
+          cues: { control2: 'control', decides2: 'decides', routing2: 'routing', share2: 'share', tree2: 'tree', loops2: 'loops', arp2: 'arp', mac2: 'hardware', thinking2: 'thinking', something2: 'something', chg: 'changes#2' },
         },
         // b3
         {
@@ -391,7 +400,7 @@ const LESSON_1_8 = {
         },
         // b5
         {
-          say: 'The data travels as JSON: labelled name and value pairs that people and programs can both read. Here\'s R1\'s hostname and NTP server. When a controller or an automation tool talks to a router, this is how.',
+          say: 'The data travels as JSON: labelled name and value pairs that people and programs can both read. Here\'s R1\'s hostname and NTP server. When software talks to a router, whether it\'s an SDN controller, which you\'ll meet in a moment, or an automation tool, this is how.',
           cues: { json5: 'json', pairs5: 'pairs', hostname5: 'hostname', ntp5: 'ntp', controller5: 'controller', automation5: 'automation', how5: 'how' },
         },
       ],
@@ -426,8 +435,8 @@ const LESSON_1_8 = {
         },
         // b4
         {
-          say: 'Between the layers are two kinds of API. Applications talk to the controller through the northbound API, usually REST over HTTPS. The controller talks to the devices through the southbound API: for example OpenFlow, NETCONF, or the vendor\'s own protocol.',
-          cues: { two4: 'two', northbound4: 'northbound', rest4: 'rest', southbound4: 'southbound', openflow4: 'openflow', vendors4: 'vendors' },
+          say: 'Between the layers are two kinds of API. Applications talk to the controller through the northbound API, usually REST over HTTPS. The controller talks to the devices through the southbound API: for example OpenFlow, NETCONF, or the vendor\'s own protocol. Recognize those names; you won\'t need to know how they work.',
+          cues: { two4: 'two', northbound4: 'northbound', rest4: 'rest', southbound4: 'southbound', openflow4: 'openflow', vendors4: 'vendors', recog4: 'recognize' },
         },
         // b5
         {
@@ -475,8 +484,13 @@ const LESSON_1_8 = {
         },
         // b5
         {
-          say: 'The exam lists four features for SDN and SD-WAN together. Here\'s a second one SDN shows clearly: application aware. The controller sees every traffic flow and has APIs for applications, so the network can treat traffic by the application it belongs to, not just by address and port. Video calls get priority, and backups take a less busy path. You\'ll see this in full with SD-WAN.',
-          cues: { four5: 'four', tog5: 'together', second5: 'second', aware5: 'aware', flow5: 'flow', apis5: 'apis', treat5: 'treat', address5: 'address', priority5: 'priority', backups5: 'backups', sdwan5: 'sdwan#2' },
+          say: 'Before we leave SDN, back to that exam list. SDN and SD-WAN share one list of four features, and you\'ve just met the first: central policy management. Here\'s the second: application aware.',
+          cues: { share5: 'share', four5: 'four', first5: 'first', central5: 'central', second5: 'second', aware5: 'aware' },
+        },
+        // b6
+        {
+          say: 'The controller can see traffic flows across the whole network, and it has APIs for applications. So the network can treat traffic by the application it belongs to, not just by address and port. Video calls get priority, and backups take a less busy path. You\'ll see this in full with SD-WAN.',
+          cues: { flow6: 'flows', apis6: 'apis', treat6: 'treat', address6: 'address', priority6: 'priority', backups6: 'backups', sdwan6: 'sdwan' },
         },
       ],
     },
@@ -504,12 +518,12 @@ const LESSON_1_8 = {
         },
         // b3
         {
-          say: 'No. In most SDN designs, the devices keep forwarding with the rules they already have. What stops is change: no new policy and no reroute until the controller is back. If you split it by plane, forwarding versus deciding, that\'s exactly the right way to think about it.',
-          cues: { no3: 'no', rules3: 'rules', change3: 'change', reroute3: 'reroute', back3: 'back', plane3: 'plane', deciding3: 'deciding', right3: 'right' },
+          say: 'No. Most people guess yes, because the controller sounds like the brain. But in most SDN designs, the devices keep forwarding with the rules they already have. What stops is change: no new policy and no reroute until the controller is back. If you split it by plane, forwarding versus deciding, that\'s exactly the right way to think about it.',
+          cues: { no3: 'no', brain3: 'brain', rules3: 'rules', change3: 'change', reroute3: 'reroute', back3: 'back', plane3: 'plane', deciding3: 'deciding', right3: 'right' },
         },
         // b4
         {
-          say: 'And that\'s where the picture breaks. Without the app, a driver can still read road signs and decide. A device without its controller can\'t decide anything new. That\'s why controllers run as redundant clusters, not one box.',
+          say: 'And that\'s where the picture breaks. Without the app, a driver can still read road signs and decide. In a pure SDN design, a device without its controller can\'t decide anything new. That\'s why controllers run as redundant clusters, not one box.',
           cues: { breaks4: 'breaks', signs4: 'signs', cant4: 'cant', clusters4: 'clusters' },
         },
         // b5
@@ -534,8 +548,8 @@ const LESSON_1_8 = {
       beats: [
         // b0
         {
-          say: 'SDN is one way to stop typing. The second is infrastructure as code. You describe your network, the devices and their settings, in text files, and a tool reads the files and applies them for you.',
-          cues: { typing0: 'typing', infrastructure0: 'infrastructure', describe0: 'describe', text0: 'text', tool0: 'tool', applies0: 'applies' },
+          say: 'Quick check before we move on: if you can say what the controller does, and what keeps working when it\'s gone, you\'re on track. SDN is one way to stop typing. The second is infrastructure as code, or IaC. You describe your network, the devices and their settings, in text files, and a tool reads the files and applies them for you.',
+          cues: { check0: 'check', ctl0: 'controller', working0: 'working', typing0: 'typing', infrastructure0: 'infrastructure', iac0: 'iac', describe0: 'describe', text0: 'text', tool0: 'tool', applies0: 'applies' },
         },
         // b1
         {
@@ -555,14 +569,19 @@ const LESSON_1_8 = {
         },
         // b4
         {
-          say: 'Nothing. Each task describes a state, not keystrokes, and every router already matches, so the tool changes nothing, and says so. That\'s called idempotent: run it once or ten times, and you get the same result, with no duplicates and no needless changes. If you reasoned from the end state instead of the steps, that\'s the right instinct.',
-          cues: { nothing4: 'nothing', state4: 'state', matches4: 'matches', says4: 'says', idempotent4: 'idempotent', ten4: 'ten', duplicates4: 'duplicates', needless4: 'needless', end4: 'end', instinct4: 'instinct' },
-          sfx: [['pop', 'idempotent4']],
+          say: 'Nothing. If you pictured the line being added a second time, that\'s the keystroke way of thinking. Each task describes a state, not keystrokes, and every router already matches, so the tool changes nothing, and says so.',
+          cues: { nothing4: 'nothing', pictured4: 'pictured', state4: 'state', matches4: 'matches', says4: 'says' },
         },
         // b5
         {
+          say: 'That\'s called idempotent: run it once or ten times, and you get the same result, with no duplicates and no needless changes. If you reasoned from the end state instead of the steps, that\'s the right instinct.',
+          cues: { idempotent5: 'idempotent', ten5: 'ten', duplicates5: 'duplicates', needless5: 'needless', end5: 'end', instinct5: 'instinct' },
+          sfx: [['pop', 'idempotent5']],
+        },
+        // b6
+        {
           say: 'You\'ll hear two tool names: Ansible, popular for network devices because it connects over SSH or APIs and needs no software on the device, and Terraform, popular for cloud resources. The exam asks about the ideas, not a particular tool.',
-          cues: { ansible5: 'ansible', ssh5: 'ssh', terraform5: 'terraform', ideas5: 'ideas' },
+          cues: { ansible6: 'ansible', ssh6: 'ssh', terraform6: 'terraform', ideas6: 'ideas' },
         },
       ],
     },
@@ -585,8 +604,8 @@ const LESSON_1_8 = {
         },
         // b2
         {
-          say: 'Here\'s a short one. The first line names the play, this set of tasks. Hosts says which devices: every router in the group clinic routers. And tasks starts the list of steps, run in order on each device.',
-          cues: { first2: 'first', play2: 'play', hosts2: 'hosts', group2: 'group', tasks2: 'tasks#2', order2: 'order' },
+          say: 'Here\'s a short one. You won\'t write YAML on the exam; you only need to read it, and if it looks strange, that\'s normal. The first line names the play, this set of tasks. Hosts says which devices: every router in the group clinic routers. And tasks starts the list of steps, run in order on each device.',
+          cues: { read2: 'read', first2: 'first', play2: 'play', hosts2: 'hosts', group2: 'group', tasks2: 'tasks#2', order2: 'order' },
         },
         // b3
         {
@@ -673,31 +692,36 @@ const LESSON_1_8 = {
         },
         // b2
         {
-          say: 'Reload in the maintenance window. Then confirm that interfaces, neighbors and routes came back, and roll back to the old image if they didn\'t.',
-          cues: { reload2: 'reload', confirm2: 'confirm', roll2: 'roll' },
+          say: 'Set the new image as the one the device boots from, and reload in the maintenance window. Then confirm that interfaces, neighbors and routes came back, and roll back to the old image if they didn\'t.',
+          cues: { boot2: 'boots', reload2: 'reload', confirm2: 'confirm', roll2: 'roll' },
         },
         // b3
         {
-          say: 'And it\'s staged: a few devices first, then the rest, once those look healthy. In Lab twenty-five, you\'ll write these steps as a runbook, a step-by-step plan, for Brightwater\'s three routers.',
-          cues: { staged3: 'staged', rest3: 'rest', healthy3: 'healthy', lab3: 'twentyfive', steps3: 'steps', routers3: 'routers' },
+          say: 'And it\'s staged: a few devices first, then the rest, once those look healthy. Say tonight\'s upgrade goes to ten routers first. One doesn\'t get its routes back, so it rolls back to the old image, and the other two hundred ninety wait until you know why.',
+          cues: { staged3: 'staged', rest3: 'rest', healthy3: 'healthy', ten3: 'ten', routes3: 'routes', rolls3: 'rolls', ninety3: 'ninety', why3: 'why' },
         },
         // b4
         {
-          say: 'Feature four: dynamic inventories. Remember, the inventory is the list of devices a playbook acts on. A static inventory is a file someone keeps by hand, and it goes stale.',
-          cues: { four4: 'four', inventory4: 'inventory', static4: 'static', stale4: 'stale' },
+          say: 'In Lab twenty-five, you\'ll write these steps as a runbook, a step-by-step plan, for Brightwater\'s three routers.',
+          cues: { lab4: 'twentyfive', steps4: 'steps', routers4: 'routers' },
         },
         // b5
         {
-          say: 'A dynamic inventory is built at the moment the automation runs, by asking a source of truth: a cloud provider\'s API, an IP address management system, an SDN controller, or an asset database. So when cloud autoscaling adds three web servers overnight, tonight\'s playbook includes them, and retired devices just disappear.',
-          cues: { dynamic5: 'dynamic', moment5: 'moment', cloud5: 'cloud', address5: 'address', controller5: 'controller', database5: 'database', servers5: 'servers', disappear5: 'disappear' },
-          sfx: [['pop', 'servers5']],
+          say: 'Feature four: dynamic inventories. Remember, the inventory is the list of devices a playbook acts on. A static inventory is a file someone keeps by hand, and it goes stale.',
+          cues: { four5: 'four', inventory5: 'inventory', static5: 'static', stale5: 'stale' },
         },
         // b6
         {
-          say: 'One catch: mistakes scale too. A typo in a playbook reaches three hundred routers as fast as a correct change does. That\'s why infrastructure as code files are tested, reviewed by a second person, and kept under source control, which is next.',
-          cues: { mist6: 'mistakes', hundred6: 'hundred', correct6: 'correct', why6: 'why', tested6: 'tested', reviewed6: 'reviewed', source6: 'source', next6: 'next' },
+          say: 'A dynamic inventory is built at the moment the automation runs, by asking a source of truth: a cloud provider\'s API, an IP address management system, an SDN controller, or an asset database. So when cloud autoscaling, the cloud growing by itself when it\'s busy, adds three web servers overnight, tonight\'s playbook includes them, and retired devices just disappear.',
+          cues: { dynamic6: 'dynamic', moment6: 'moment', cloud6: 'cloud', address6: 'address', controller6: 'controller', database6: 'database', auto6: 'autoscaling', servers6: 'servers', disappear6: 'disappear' },
+          sfx: [['pop', 'servers6']],
         },
-        // b7 (exam pin)
+        // b7
+        {
+          say: 'One catch: mistakes scale too. A typo in a playbook reaches three hundred routers as fast as a correct change does. That\'s why infrastructure as code files are tested, reviewed by a second person, and kept under source control, which is next.',
+          cues: { mist7: 'mistakes', hundred7: 'hundred', correct7: 'correct', why7: 'why', tested7: 'tested', reviewed7: 'reviewed', source7: 'source', next7: 'next' },
+        },
+        // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam, the four automation features are playbooks, templates and reusable tasks; configuration drift and compliance; upgrades; and dynamic inventories.' },
       ],
     },
@@ -709,13 +733,13 @@ const LESSON_1_8 = {
       beats: [
         // b0
         {
-          say: 'If the configuration lives in files, those files need the same care that programmers give their code. That\'s source control, and Git is by far the most common system. Careful: people also call the whole thing version control, and the exam uses that name for its first feature. The exam lists four features.',
-          cues: { files0: 'files', care0: 'care', source0: 'source', git0: 'git', careful0: 'careful', version0: 'version', feature0: 'feature', four0: 'four' },
+          say: 'If the configuration lives in files, those files need the same care that programmers give their code. That\'s source control, and Git is by far the most common system. Careful with one name: some people call the whole thing version control, but on the exam, version control is just the first of source control\'s four features.',
+          cues: { files0: 'files', care0: 'care', source0: 'source', git0: 'git', careful0: 'careful', version0: 'version', four0: 'four', feature0: 'features' },
         },
         // b1
         {
-          say: 'First, version control. Every saved change is a commit: a snapshot that records exactly which lines changed, called the diff, who changed them, when, and a message saying why.',
-          cues: { version1: 'version', commit1: 'commit', diff1: 'diff', who1: 'who', when1: 'when', why1: 'why' },
+          say: 'First, version control. Every commit is a saved snapshot of the files, with who changed them, when, and a message saying why. The lines that changed between two commits are called the diff.',
+          cues: { version1: 'version', commit1: 'commit', who1: 'who', when1: 'when', why1: 'why', diff1: 'diff' },
           sfx: [['pop', 'commit1']],
         },
         // b2
@@ -826,13 +850,18 @@ const LESSON_1_8 = {
         },
         // b3
         {
-          say: 'That worked while every application lived at HQ. Now most live in the cloud: email, the practice-management system, video calls. So a branch\'s cloud traffic goes to HQ, then out to the internet. It\'s the hairpin from chapter one point six, on a bigger scale: extra delay, and expensive MPLS bandwidth spent on traffic that never needed to go there.',
-          cues: { worked3: 'worked', cloud3: 'cloud', email3: 'email', practicemanagement3: 'practicemanagement', video3: 'video', hq3: 'hq#2', inet3: 'internet', hairpin3: 'hairpin', delay3: 'delay', expensive3: 'expensive', never3: 'never' },
+          say: 'That worked while every application lived at HQ. Now most live in the cloud: email, the practice-management system, video calls. So a branch\'s cloud traffic goes to HQ, then out to the internet.',
+          cues: { worked3: 'worked', cloud3: 'cloud', email3: 'email', practicemanagement3: 'practicemanagement', video3: 'video', hq3: 'hq#2', inet3: 'internet' },
         },
         // b4
         {
+          say: 'It\'s the hairpin idea from chapter one point six, on a bigger scale, and it has a name: backhauling. It costs extra delay, and expensive MPLS bandwidth spent on traffic that never needed to go there.',
+          cues: { hairpin4: 'hairpin', name4: 'name', backhaul4: 'backhauling', delay4: 'delay', expensive4: 'expensive', never4: 'never' },
+        },
+        // b5
+        {
           say: 'Meanwhile, ordinary business broadband and 5G have become fast and cheap, but they come with no guarantees. So how do you use cheap links and still keep the calls clear?',
-          cues: { broadband4: 'broadband', '5g4': '5g', cheap4: 'cheap', guarantees4: 'guarantees', calls4: 'calls' },
+          cues: { broadband5: 'broadband', '5g5': '5g', cheap5: 'cheap', guarantees5: 'guarantees', calls5: 'calls' },
         },
       ],
     },
@@ -856,8 +885,8 @@ const LESSON_1_8 = {
         },
         // b2
         {
-          say: 'A central orchestrator, usually a cloud dashboard, holds the policies and the configuration for every edge. The exam lists four features. Let\'s take them one at a time.',
-          cues: { central2: 'central', orchestrator2: 'orchestrator', policies2: 'policies', four2: 'four', time2: 'time' },
+          say: 'A central orchestrator, usually a cloud dashboard, holds the policies and the configuration for every edge. The exam lists four features. They\'re the same shared list as SDN\'s, so two will sound familiar. Let\'s take them one at a time.',
+          cues: { central2: 'central', orchestrator2: 'orchestrator', policies2: 'policies', four2: 'four', shared2: 'shared', time2: 'time' },
         },
         // b3
         {
@@ -918,8 +947,8 @@ const LESSON_1_8 = {
         },
         // b4
         {
-          say: 'Only the calls. They move to 5G automatically, and staff notice nothing. The X-ray uploads stay on broadband: TCP resends the lost pieces, so the upload still finishes, just slower. A live call can\'t wait for resends, so it moves. If you checked each policy row against the problem, that\'s application aware in action.',
-          cues: { c4: 'calls', nothing4: 'nothing', up4: 'uploads', resends4: 'resends', slower4: 'slower', live4: 'live', mv4: 'moves', row: 'row' },
+          say: 'Only the calls. Moving everything is tempting, but it isn\'t needed. The calls move to 5G automatically, and staff notice nothing. The X-ray uploads stay on broadband: TCP resends the lost pieces, so the upload still finishes, just slower. A live call can\'t wait for resends, so it moves. If you checked each policy row against the problem, that\'s the right method, and it\'s application aware in action.',
+          cues: { c4: 'calls', move4: 'move', nothing4: 'nothing', up4: 'uploads', resends4: 'resends', slower4: 'slower', live4: 'live', mv4: 'moves', row: 'row' },
           sfx: [['chime', 'row']],
         },
         // b5
@@ -935,13 +964,13 @@ const LESSON_1_8 = {
         },
         // b7
         {
-          say: 'And that\'s the answer to the old hairpin. Cloud traffic leaves each clinic directly, cheap links carry the load, and the orchestrator keeps every site on one set of rules.',
-          cues: { hairpin7: 'hairpin', directly7: 'directly', cheap7: 'cheap', orch7: 'orchestrator', rules7: 'rules' },
+          say: 'And that\'s the answer to the old hairpin. Cloud traffic leaves each clinic directly, which is local breakout, chosen by the edge because it\'s application aware. Cheap links carry the load, and the orchestrator keeps every site on one set of rules.',
+          cues: { hairpin7: 'hairpin', directly7: 'directly', breakout7: 'breakout', aware7: 'aware', cheap7: 'cheap', orch7: 'orchestrator', rules7: 'rules' },
         },
         // b8
         {
-          say: 'On the exam, listen for the phrase. Use broadband, LTE, which is 4G, and MPLS together: transport agnostic. Voice on the link with the lowest jitter: application aware. Plugged in and configures itself: zero-touch. One place for every site\'s rules: central policy.',
-          cues: { lte8: 'lte', ag8: 'agnostic', voice8: 'voice', aw8: 'aware', configures8: 'configures', zt8: 'zerotouch', place8: 'place', cp8: 'policy' },
+          say: 'On the exam, listen for the phrase. Use broadband, LTE, which is 4G, and MPLS together: transport agnostic. Voice on the link with the lowest jitter: application aware. Cloud apps straight out at the branch: local breakout, also application aware. Plugged in and configures itself: zero-touch. One place for every site\'s rules: central policy.',
+          cues: { lte8: 'lte', ag8: 'agnostic', voice8: 'voice', aw8: 'aware', cloud8: 'cloud', breakout8: 'breakout', configures8: 'configures', zt8: 'zerotouch', place8: 'place', cp8: 'policy' },
         },
       ],
     },
@@ -953,8 +982,8 @@ const LESSON_1_8 = {
       beats: [
         // b0
         {
-          say: 'Now security. The old model was a castle and a moat: a strong firewall at the edge, and everything inside treated as trusted. Being on the clinic LAN was, in effect, a pass to everything on it.',
-          cues: { castle0: 'castle', moat0: 'moat', firewall0: 'firewall', inside0: 'inside', lan0: 'lan', pass0: 'pass' },
+          say: 'So far, software runs the devices and the links. The last two stops are about who gets to use them: security. The old model was a castle and a moat: a strong firewall at the edge, and everything inside treated as trusted. Being on the clinic LAN was, in effect, a pass to everything on it.',
+          cues: { devices0: 'devices', links0: 'links', who0: 'who', security0: 'security', castle0: 'castle', moat0: 'moat', firewall0: 'firewall', inside0: 'inside', lan0: 'lan', pass0: 'pass' },
         },
         // b1
         {
@@ -963,7 +992,7 @@ const LESSON_1_8 = {
         },
         // b2
         {
-          say: 'Attackers get inside: one phishing email or one stolen password puts them on the trusted side, and from there they move east-west to everything else. And insiders make mistakes, and a trusted network gives a mistake a wide reach.',
+          say: 'Attackers get inside: one phishing email or one stolen password puts them on the trusted side, and from there they move east-west, machine to machine inside the network, to everything else. And insiders make mistakes, and a trusted network gives a mistake a wide reach.',
           cues: { attackers2: 'attackers', phishing2: 'phishing', password2: 'password', trusted2: 'trusted', eastwest2: 'eastwest', mistakes2: 'mistakes', reach2: 'reach' },
         },
         // b3
@@ -1029,8 +1058,8 @@ const LESSON_1_8 = {
         },
         // b3
         {
-          say: 'An hour later, her laptop\'s antivirus reports a problem. The device no longer meets policy, so the enforcement point ends the session until it\'s fixed. She was checked at sign-in, and she keeps being checked.',
-          cues: { hour3: 'hour', antivirus3: 'antivirus', policy3: 'policy', ends3: 'ends', fixed3: 'fixed', keeps3: 'keeps' },
+          say: 'An hour later, her laptop\'s antivirus reports a problem. The device no longer meets policy, so the decision point says no, and the enforcement point ends the session until it\'s fixed. She was checked at sign-in, and she keeps being checked.',
+          cues: { hour3: 'hour', antivirus3: 'antivirus', policy3: 'policy', decision3: 'decision', ends3: 'ends', fixed3: 'fixed', keeps3: 'keeps' },
         },
         // b4
         {
@@ -1067,7 +1096,7 @@ const LESSON_1_8 = {
       beats: [
         // b0
         {
-          say: 'One more problem. Security used to sit in one place: the firewall, web filter and VPN box at headquarters. Now a vet might work from a farm on 5G, using cloud apps that never touch HQ. Sending that traffic back through HQ just to be checked adds delay, and a security stack in one building doesn\'t follow anyone.',
+          say: 'One more problem. Security used to sit in one place: the firewall, web filter and VPN concentrator at headquarters. Now a vet might work from a farm on 5G, using cloud apps that never touch HQ. Sending that traffic back through HQ just to be checked adds delay, and a security stack in one building doesn\'t follow anyone.',
           cues: { place0: 'place', firewall0: 'firewall', filter0: 'filter', vpn0: 'vpn', farm0: 'farm', '5g0': '5g', cloud0: 'cloud', back0: 'back', delay0: 'delay', follow0: 'follow' },
         },
         // b1
@@ -1088,14 +1117,14 @@ const LESSON_1_8 = {
         },
         // b4
         {
-          say: 'Inside SSE are usually four services. A secure web gateway filters web traffic: it blocks malicious and banned sites, and scans downloads. So a phishing link in an email is blocked before the page loads.',
+          say: 'Inside SSE are usually four services. A secure web gateway, or SWG, filters web traffic: it blocks malicious and banned sites, and scans downloads. So a phishing link in an email is blocked before the page loads.',
           cues: { four4: 'four', gateway4: 'gateway', blocks4: 'blocks', scans4: 'scans', phishing4: 'phishing', loads4: 'loads' },
           sfx: [['pop', 'gateway4']],
         },
         // b5
         {
-          say: 'A cloud access security broker sees and controls how cloud apps are used, especially data going into them. Uploading patient records to a personal file-sharing account is blocked.',
-          cues: { broker5: 'broker', controls5: 'controls', data5: 'data', uploading5: 'uploading', blocked5: 'blocked' },
+          say: 'A cloud access security broker, or CASB, sees and controls how cloud apps are used, especially data going into them. Uploading patient records to a personal file-sharing account is blocked.',
+          cues: { broker5: 'broker', casb5: 'casb', controls5: 'controls', data5: 'data', uploading5: 'uploading', blocked5: 'blocked' },
         },
         // b6
         {
@@ -1104,7 +1133,7 @@ const LESSON_1_8 = {
         },
         // b7
         {
-          say: 'And firewall as a service is a firewall run by the provider in its PoPs, so a branch\'s non-web traffic is filtered without a firewall box at the branch.',
+          say: 'And firewall as a service, or FWaaS, is a firewall run by the provider in its PoPs, so a branch\'s non-web traffic is filtered without a firewall box at the branch.',
           cues: { fw7: 'firewall', prov7: 'provider', pops7: 'pops', branchs7: 'branchs', box7: 'box' },
         },
         // b8
@@ -1184,8 +1213,18 @@ const LESSON_1_8 = {
         },
         // b4
         {
-          say: 'Before we stop, the look-alikes that cost points. SDN centralizes decisions; NFV runs functions as software. SD-WAN is SDN\'s idea applied to the WAN. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. SSE is SASE without the SD-WAN. Drift is a difference from the intended configuration; compliance is a test against a standard. And a static inventory is kept by hand; a dynamic one is built at run time. If you can say these, you\'re ready for part two.',
-          cues: { lookalikes4: 'lookalikes', nfv4: 'nfv', software4: 'software', wan4: 'wan', authorization4: 'authorization', ztna4: 'ztna', network4: 'network', sse4: 'sdwan#2', drift4: 'drift', comp4: 'compliance', standard4: 'standard', static4: 'static', hand4: 'hand', time4: 'time', ready4: 'ready' },
+          say: 'Before we stop, the look-alikes that cost points. First, the network ones. SDN centralizes decisions; NFV runs functions as software. And SD-WAN is SDN\'s idea applied to the WAN.',
+          cues: { lookalikes4: 'lookalikes', sdn4: 'centralizes', nfv4: 'nfv', software4: 'software', sdwan4: 'sdwan', wan4: 'wan' },
+        },
+        // b5
+        {
+          say: 'Security next. Authentication is who you are; authorization is what you may do. ZTNA reaches one app; a VPN reaches the network. And SSE is SASE without the SD-WAN.',
+          cues: { authn5: 'authentication', authorization5: 'authorization', ztna5: 'ztna', network5: 'network', sase5: 'sase', sse5: 'sdwan' },
+        },
+        // b6
+        {
+          say: 'And automation. Drift is a difference from the intended configuration; compliance is a test against a standard. A static inventory is kept by hand; a dynamic one is built at run time. If you can say these, you\'re ready for part two.',
+          cues: { drift6: 'drift', comp6: 'compliance', standard6: 'standard', static6: 'static', hand6: 'hand', time6: 'time', ready6: 'ready' },
         },
       ],
     },
@@ -1221,7 +1260,7 @@ const LESSON_1_8 = {
         // b1
         {
           say: 'Next class: new wrappers and new addresses. VXLAN wraps whole frames to stretch networks across data centers. Then IPv6: how to read and shorten its addresses, its prefixes and address types, how a device builds its own address, and how IPv4 and IPv6 get along.',
-          cues: { move: 'next', n1: 'vxlan', stretch1: 'stretch', v6: 'ipv6', n2: 'read', n3: 'prefixes', types1: 'types', builds: 'builds', n4: 'along' },
+          cues: { move: 'next', n1: 'vxlan', stretch1: 'stretch', v6: 'ipv6', n2: 'read', n3: 'prefixes', types1: 'types', builds: 'builds', n4: 'ipv4' },
         },
       ],
     },
@@ -1235,9 +1274,9 @@ const LESSON_1_8 = {
         rowCues: ['p', 'next'],
         previewRows: true,
         // the pages row's text is pagesDesc alone (the time is its first part)
-        pagesDesc: [['About 50 min', 'fifty'], ['1–3: planes, SDN, SD-WAN', 'pa'], ['5–6: zero trust, SASE', 'pb'], ['7–8: IaC, Git', 'pc']],
+        pagesDesc: [['About 50 min', 'fifty'], ['4: next class', 'p4'], ['1–3: planes, SDN, SD-WAN', 'pa'], ['5–6: zero trust, SASE', 'pb'], ['7–8: IaC, Git', 'pc']],
         // the plan's rowPulse + b3 «IPv6» (the "Next class" row pulses)
-        rowPulse: { tracer: 'p', v6h: 'next', file: 'next', twenty: 'next', ipv63: 'next', there: 'next' },
+        rowPulse: { tracer: 'p', v6h: 'next', ipv63: 'next', there: 'next' },
         // b3 «wrap»: the swap Glyph pops at the "Next class" row's right end (the plan's visual names the cue 'wrap'; its
         // SHOW line gives «wrap» with the chapter's default key, wrap3)
         rowGlyphs: { next: [['swap', 'wrap3']] },
@@ -1247,14 +1286,25 @@ const LESSON_1_8 = {
           titleCue: 'read',
           outlineCue: 'read',
           items: [['Page 3: SD-WAN\'s four features', 'four'], ['Page 6: what\'s inside SSE', 'inside'], ['Page 7: the playbook line by line', 'line'], ['The check at the end of each page', 'check'], ['No Packet Tracer tonight', 'tracer']],
-          notes: [['Labs 23–25 come after class 2', 'after']],
+        },
+        // round 1 (shared S2), drawn by teach.js's class-plan homework `afterRows`: the three labs as dashed rows under
+        // the "Next class" row (35%, desktop 44 / phone 56 tall, sub "after class 2"), a chain arrow Lab 24 → Lab 25 on
+        // «file», Lab 25 to full with its purpose typed on «twenty», and the labPanel moved under the last row. 
+        // (the old labPanel note and the rowPulse entries `file` / `twenty` were dropped once it was drawn).
+        afterRows: {
+          rows: [
+            { label: 'Lab 23: Two Stacks', sub: 'after class 2', cue: 'after' },
+            { label: 'Lab 24: Across the IPv4 Sea', sub: 'after class 2', cue: 'after' },
+            { label: 'Lab 25: The Golden Config', sub: 'after class 2', cue: 'after', raiseCue: 'twenty', desc: 'backups · versions · drift', descCue: 'twenty' },
+          ],
+          chain: { from: 1, to: 2, cue: 'file' },
         },
       },
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is reading only: pages one to three and five to eight, about fifty minutes. Pages one to three are the planes, SDN and SD-WAN. Five to eight are zero trust, SASE, infrastructure as code, and source control.',
-          cues: { p: 'reading', fifty: 'fifty', pa: 'sdwan', pb: 'sase', pc: 'control' },
+          say: 'That\'s today\'s class. Your homework is reading only: pages one to three and five to eight, about fifty minutes. Page four waits for next class. Pages one to three are the planes, SDN and SD-WAN. Five to eight are zero trust, SASE, infrastructure as code, and source control.',
+          cues: { p: 'reading', fifty: 'fifty', p4: 'waits', pa: 'sdwan', pb: 'sase', pc: 'control' },
         },
         // b1
         {
@@ -1263,7 +1313,7 @@ const LESSON_1_8 = {
         },
         // b2
         {
-          say: 'No Packet Tracer tonight. All three of this chapter\'s labs come after next class: two are IPv6 work, and the third opens the second one\'s file. That last one, Lab twenty-five, is where you\'ll practice today\'s backups, drift and versions by hand.',
+          say: 'No Packet Tracer tonight. All three of this chapter\'s labs come after next class: two are IPv6 work, and the third continues in the file the second one saves. That last one, Lab twenty-five, is where you\'ll practice today\'s backups, drift and versions by hand.',
           cues: { tracer: 'tracer', after: 'after', v6h: 'ipv6', file: 'file', twenty: 'twentyfive' },
         },
         // b3
