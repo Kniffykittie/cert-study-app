@@ -28,6 +28,8 @@ import AUDIO_NP_1_8 from './network-plus/lessons/ch-1-8-audio'
 import AUDIO_NP_1_8B from './network-plus/lessons/ch-1-8b-audio'
 import LESSON_NP_2_1 from './network-plus/lessons/ch-2-1-lesson'
 import LESSON_NP_2_1B from './network-plus/lessons/ch-2-1b-lesson'
+import AUDIO_NP_2_1 from './network-plus/lessons/ch-2-1-audio'
+import AUDIO_NP_2_1B from './network-plus/lessons/ch-2-1b-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -70,7 +72,7 @@ const LESSONS = {
     '1.8': [{ ...LESSON_NP_1_8, audio: AUDIO_NP_1_8 }, { ...LESSON_NP_1_8B, audio: AUDIO_NP_1_8B }],
     // two parts, still being built (not recorded yet: the audio modules ch-2-1-audio.js and ch-2-1b-audio.js are added
     // after recording, as `audio:` on each part; remove `draft` when the videos ship)
-    '2.1': [{ ...LESSON_NP_2_1, draft: true }, { ...LESSON_NP_2_1B, draft: true }],
+    '2.1': [{ ...LESSON_NP_2_1, audio: AUDIO_NP_2_1, draft: true }, { ...LESSON_NP_2_1B, audio: AUDIO_NP_2_1B, draft: true }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }

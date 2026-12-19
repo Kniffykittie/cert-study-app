@@ -35,7 +35,7 @@
 // yet: no audio module (lessons.js registers the bare lesson as a draft).
 
 // The chapter map both parts share (plan "Shared sections → The chapter map"); Part 2 imports it. Both parts' items are
-// in their teaching order (Part 2 teaches router on a stick before FHRP). `minutes` are estimates until recording (plan
+// in their teaching order (Part 2 teaches router on a stick before FHRP). `minutes` are the recorded lengths (35.5 / 29.9 min of narration) (plan
 // "Length": ≈ 37 min for Part 1, ≈ 31.6 for Part 2 at 152 wpm); replace them with the recorded lengths (the part-map
 // shows them on each map scene's minutes cue).
 export const CHAPTER_2_1_MAP = {
@@ -44,13 +44,13 @@ export const CHAPTER_2_1_MAP = {
     {
       title: 'How routers learn routes',
       short: 'How routers learn routes',
-      minutes: 37,
+      minutes: 36,
       items: ['Reading a route', 'Static and floating static', 'How routers share routes', 'OSPF', 'EIGRP', 'BGP'],
     },
     {
       title: 'Choosing, translating, and sharing the gateway',
       short: 'Choosing, translating, sharing',
-      minutes: 32,
+      minutes: 30,
       items: ['Choosing a route', 'NAT and PAT', 'Router on a stick', 'Sharing the gateway (FHRP)'],
     },
   ],
@@ -71,7 +71,7 @@ const LESSON_2_1 = {
   partTitle: 'How routers learn routes',
   blurb: 'How a router chooses where each packet goes next: the routing table and its route sources, reading one route line field by field, static and default routes, a floating static backup, how routing protocols share routes, OSPF step by step with its cost sums, areas and wildcard masks, EIGRP and the feasibility check, and BGP between organizations, as the link between two of Brightwater\'s clinics fails and OSPF reroutes around it.',
   // estimate until recording (plan "Length": 5,669 words ≈ 37 min at the Heart voice's ~152 wpm)
-  minutes: 37,
+  minutes: 36,
   // plan "Ready check" (none copied from the quiz or the page checks; the plan gives each question and its answer, the
   // options and explanations are written here)
   readyCheck: [

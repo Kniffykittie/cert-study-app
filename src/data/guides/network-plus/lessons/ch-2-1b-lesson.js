@@ -37,7 +37,7 @@ const LESSON_2_1B = {
   partTitle: 'Choosing, translating, and sharing the gateway',
   blurb: 'How a router chooses between routes that all match (longest prefix, then administrative distance, then metric); NAT and PAT, as the backup internet line loses the front desk\'s replies until PAT shares one public address; router on a stick, with subinterfaces carrying three VLANs over one cable; and first hop redundancy, a virtual gateway two routers share, with HSRP\'s election, failover and preemption; then one packet crosses all of it.',
   // estimate until recording (plan "Length": 4,801 words ≈ 31.6 min at 152 wpm)
-  minutes: 32,
+  minutes: 30,
   // plan "Ready check" (none copied from the quiz or the page checks; numbers checked; the plan gives each question and
   // its answer, the options and explanations are written here)
   readyCheck: [
