@@ -1703,7 +1703,8 @@ function ZeroTrust({ A, P }) {
       <Tag x={ml[0] + 22} y={ml[1] - 2} text="✓✓" tone="ok" s={19} />
     </g>)
     const rp = b === 6 ? A.p('managed6', 1.2, 0.5, easeInOut) : 1
-    if (b === 6 && rp > 0.001 && rp < 0.999) { const q = along2([ml[0] + 20, ml[1] + 10], rg, rp); els.push(<Pkt key="mlr" x={q[0]} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} />) }
+    // the request starts under the laptop, so it never passes over the ✓✓ chip
+    if (b === 6 && rp > 0.001 && rp < 0.999) { const q = along2([ml[0], ml[1] + 18], rg, rp); els.push(<Pkt key="mlr" x={q[0]} y={q[1]} t="" w={28} c="var(--accent-blue)" s={0.9} />) }
     if (b === 6) els.push(<g key="rgok" opacity={A.p('managed6', 0.3, 1.6) * fo(A, 'unknown6', 0.3)}><OkDot x={rg[0] + 16} y={rg[1] - 18} r={9} /></g>)
     const pr = [ml[0], ml[1] + 50]
     els.push(<g key="push" opacity={(b === 6 ? A.p('prompt6', 0.35) : 1) * o6}><g transform={`translate(${pr[0]} ${pr[1]}) scale(0.7)`}><Glyph kind="tablet" c={PRI} /></g><Tag x={pr[0] + 16} y={pr[1]} text="push ✓" tone="ok" /></g>)
