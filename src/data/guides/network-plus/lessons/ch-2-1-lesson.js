@@ -241,9 +241,9 @@ const LESSON_2_1 = {
         // positions computed from teach.js's part-map geometry (plan map, v2): the three exam tags under both cards on
         // desktop, inside Part 1's card under its items on phones (two rows); "→ Lab 26" on the OSPF item's line
         tags: [
-          { text: 'exam: how it works', cue: 'aside', out: 'bye', at: [150, 512], pAt: [44, 428], pAnchor: 'start' },
-          { text: 'what it measures', cue: 'measures2', out: 'bye', at: [380, 512], pAt: [276, 428], pAnchor: 'start' },
-          { text: 'where it\'s used', cue: 'used2', out: 'bye', at: [600, 512], pAt: [270, 464] },
+          { text: 'exam: how it works', cue: 'aside', out: 'bye', at: [150, 506], pAt: [44, 428], pAnchor: 'start' },
+          { text: 'what it measures', cue: 'measures2', out: 'bye', at: [380, 506], pAt: [276, 428], pAnchor: 'start' },
+          { text: 'where it\'s used', cue: 'used2', out: 'bye', at: [600, 506], pAt: [270, 464] },
           { text: '→ Lab 26', cue: 'lab2', at: [456, 336], anchor: 'end', pAt: [500, 322], pAnchor: 'end' },
         ],
       },
@@ -486,7 +486,7 @@ const LESSON_2_1 = {
       id: 'floating',
       title: 'A backup that floats',
       page: 'static-routing',
-      visual: { kind: 'anim', name: 'floating-static', enter: 'match' },
+      visual: { kind: 'anim', name: 'floating-static' },
       beats: [
         // b0
         {
@@ -932,7 +932,7 @@ const LESSON_2_1 = {
         // b10
         {
           say: 'One more EIGRP feature: unequal-cost load balancing. Most protocols share traffic only across paths with exactly equal metrics: that\'s ECMP, from chapter one point six. EIGRP can also use unequal paths, with a setting called variance.',
-          cues: { unequalcost10: 'unequalcost', equal10: 'equal', ecmp10: 'ecmp', unequal10: 'unequal', variance10: 'variance' },
+          cues: { unequalcost10: 'unequalcost', equal10: 'equal', ecmp10: 'ecmp', six10: 'six', also10: 'also', unequal10: 'unequal', variance10: 'variance' },
         },
         // b11
         {
@@ -963,7 +963,7 @@ const LESSON_2_1 = {
         // b2
         {
           say: 'BGP doesn\'t discover its neighbors the way OSPF does. An administrator names each peer by hand, and the two routers connect over TCP, port one seventy-nine. Unlike OSPF and EIGRP, BGP relies on TCP to deliver its messages reliably.',
-          cues: { discover2: 'discover', names2: 'names', hand2: 'hand', tcp2: 'tcp', seventynine2: 'seventynine', deliver2: 'deliver', reliably2: 'reliably' },
+          cues: { discover2: 'discover', names2: 'names', hand2: 'hand', tcp2: 'tcp', seventynine2: 'seventynine', unlike2: 'unlike', relies2: 'relies', deliver2: 'deliver', reliably2: 'reliably' },
         },
         // b3
         {

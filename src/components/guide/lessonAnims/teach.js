@@ -143,7 +143,11 @@ function PartMap({ A, P, scene }) {
   const lerp = (a, b, k) => a + (b - a) * k
   // phone + peekItemCues: on the peek cue the next part's card opens on top (as moveCue does) so its topics can light as
   // they are named, while "You are here" stays on the current part (Phase 223, 1.4 map b2)
-  const pkSwap = P && v.peekItemCues && cur + 1 < n ? Object.entries(v.peekCues || {}).filter(([k, pi]) => pi === cur + 1 && A.has(k)).reduce((m, [k]) => Math.max(m, A.p(k, 0.6, 0, easeInOut)), 0) : 0
+  const pkSwap0 = P && v.peekItemCues && cur + 1 < n ? Object.entries(v.peekCues || {}).filter(([k, pi]) => pi === cur + 1 && A.has(k)).reduce((m, [k]) => Math.max(m, A.p(k, 0.6, 0, easeInOut)), 0) : 0
+  // chapter 2.1: the peek ends on peekEndCue, so the phone's next-part card folds back and this part's card reopens
+  // (not when peekEndCue is itself the last peeked item's cue, as in chapter 1.4: that card stays open on its last item)
+  const endIsItem = v.peekEndCue && Object.values(v.peekItemCues || {}).some(cs => (cs || []).includes(v.peekEndCue))
+  const pkSwap = pkSwap0 * (v.peekEndCue && !endIsItem && A.has(v.peekEndCue) ? 1 - A.p(v.peekEndCue, 0.6, 0, easeInOut) : 1)
   const blend = Math.max(mv, pkSwap)
   const cards = P
     ? (() => { const a = phoneLayout(cur), b = (v.moveCue || pkSwap > 0) && cur + 1 < n ? phoneLayout(cur + 1, pkSwap > 0 && !v.moveCue ? 34 : 16) : a; return a.map((c, i) => ({ x: c.x, w: c.w, y: lerp(c.y, b[i].y, blend), h: lerp(c.h, b[i].h, blend) })) })()
@@ -692,8 +696,20 @@ function ClassPlan({ A, P, scene, ctx }) {
               const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
               if (go <= 0.001) return null
               // desktop rows that also show right-hand text (a lab row's "~time · opens …", chapter 1.6) keep their glyphs left of it
-              const rtW = !P && !introLab && r.sub && !isToday && !(isNext && descLines.length) && rightText ? String(rightText).length * 18 * 0.55 + 30 : 0
-              const gx = x0 + w - 36 - rtW - (glyphs.length - 1 - k) * 50, gy = P ? labelY - 6 : rtW ? labelY - 7 : cy
+              const rtW = !P && introLab ? Math.max(textW(introDesc, 18, 600), textW(introOpens, 18, 600)) + 30
+                : !P && r.sub && !isToday && !(isNext && descLines.length) && rightText ? String(rightText).length * 18 * 0.55 + 30 : 0
+              let gx = x0 + w - 36 - rtW - (glyphs.length - 1 - k) * 50
+              const gy = P ? labelY - 6 : rtW ? labelY - 7 : cy
+              // chapter 2.1: a long desktop lab title reaches the glyph's slot: put the glyph just after the title when it
+              // still clears the right-hand text, else leave it out (it is decoration; the row already names the lab)
+              if (!P && rtW) {
+                const labelEnd = x0 + 58 + textW(r.label, sz, 800)
+                if (gx - 15 < labelEnd + 10) {
+                  const after = labelEnd + 26 + k * 50
+                  if (after + 15 <= x0 + w - 18 - rtW + 30 - 12) gx = after
+                  else return null
+                }
+              }
               return <g key={`g${k}`} opacity={go} transform={`translate(${gx} ${gy}) scale(${0.65 * (A.reduced ? 1 : mix(0.6, 1, backOut(clamp(go))))})`}><Glyph kind={kind} c="var(--purple-text)" /></g>
             })}
             {introLab

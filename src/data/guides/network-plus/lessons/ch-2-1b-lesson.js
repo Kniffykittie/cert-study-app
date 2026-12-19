@@ -266,8 +266,9 @@ const LESSON_2_1B = {
         videoShort: { 2: 'Choosing, translating, sharing' },
         // plan SHOW: the rows that pulse or glow on their words
         rowPulse: { reference0: 'p', twentythree1: 'l27', pat1: 'l27', twentyone2: 'l28', gateway2: 'l28', finishes3: 'quiz' },
-        // the same heights as Part 1's intro (phone 516 ≤ 522; desktop teach.js's default pitch, 49.5, written out)
-        heights: { d: [49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5], p: [58, 58, 76, 58, 58, 76, 76, 56] },
+        // Part 1's intro heights, except the pages row (today's, lit): 62 so its box (54) is "roomy" and the label and
+        // its description line sit 21 apart, not 19 (they overlapped); phone 520 ≤ 522; desktop teach.js's default pitch, 49.5
+        heights: { d: [49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5], p: [58, 58, 76, 58, 62, 76, 76, 56] },
       },
       beats: [
         // b0
@@ -921,9 +922,11 @@ const LESSON_2_1B = {
         doneParts: true,
         doneCues: ['d1', 'd2', 'd3', 'd4'],
         brightenCues: { learn0: 0 },
-        // the 1.8 settled form: the chapter isn't done before the quiz; both under Part 1's compact card on phones
-        chapterPill: { text: 'Both classes ✓', cue: 'ch', at: [690, 420], pAt: [270, 470] },
-        tags: [{ text: 'quiz → chapter done', cue: 'quiz0', at: [690, 456], pAt: [270, 506] }],
+        // the 1.8 settled form: the chapter isn't done before the quiz; both under Part 1's compact card on phones (as
+        // built, Part 2's card ends ≈ y 484 and the compact card spans ≈ 500–562, so the plan's 470 / 506 sat on both cards'
+        // edges: moved to 596 / 632)
+        chapterPill: { text: 'Both classes ✓', cue: 'ch', at: [690, 420], pAt: [270, 596] },
+        tags: [{ text: 'quiz → chapter done', cue: 'quiz0', at: [690, 456], pAt: [270, 632] }],
       },
       beats: [
         // b0

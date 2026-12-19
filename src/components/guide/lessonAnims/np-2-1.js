@@ -654,8 +654,15 @@ export function RouteTable(props) {
     for (const k of ring) {
       const sp = G.span(i, k)
       if (!sp || p < 0.999) continue
-      const pl = sp.tightL ? 1 : 3, pr = sp.tightR ? 1 : 3
-      parts.push(<rect key={`r${k}`} x={sp.x0 - pl} y={sp.y - 19 * 0.86} width={sp.x1 - sp.x0 + pl + pr} height={19 * 1.22} rx="5" fill="none" stroke={warn.has(k) ? WARN : PRI} strokeWidth="2" />)
+      // a field glued to its neighbours ("10.0/24" with a ring on "/24"): no character gap for a stroked box, so it gets a
+      // soft tint behind the field plus an underline (same colour as the ring) instead of an outline through the digits
+      const col = warn.has(k) ? WARN : PRI
+      if (sp.tightL || sp.tightR) {
+        parts.push(<rect key={`r${k}`} x={sp.x0} y={sp.y - 19 * 0.86} width={sp.x1 - sp.x0} height={19 * 1.22} rx="4" fill={col} opacity="0.2" />)
+        parts.push(<line key={`u${k}`} x1={sp.x0 + 1} y1={sp.y + 6} x2={sp.x1 - 1} y2={sp.y + 6} stroke={col} strokeWidth="2.4" strokeLinecap="round" />)
+      } else {
+        parts.push(<rect key={`r${k}`} x={sp.x0 - 3} y={sp.y - 19 * 0.86} width={sp.x1 - sp.x0 + 6} height={19 * 1.22} rx="5" fill="none" stroke={col} strokeWidth="2" />)
+      }
     }
     // strike
     if (st > 0.001) {
