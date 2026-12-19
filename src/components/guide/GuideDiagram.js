@@ -839,7 +839,7 @@ const LOOKUP_ROUTES = [
   { code: 'O', prefix: '10.3.0.0/24', ad: 110, metric: 2, via: 'via 172.16.2.2' },
   { code: 'O', prefix: '10.4.0.0/24', ad: 110, metric: 2, via: 'via 172.16.1.2' },
   { code: 'O', prefix: '10.4.0.0/24', ad: 110, metric: 2, via: 'via 172.16.2.2' },
-  { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: 'via 203.0.113.2' },
+  { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: 'directly connected, Se0/0/0' },
   { code: 'S', prefix: '0.0.0.0/0', ad: 250, metric: 0, via: 'via 192.0.2.1 (floating backup)' },
 ]
 

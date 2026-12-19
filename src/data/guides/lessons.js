@@ -64,8 +64,8 @@ const LESSONS = {
     // three parts, still being built (not recorded yet: the audio modules ch-1-7-audio.js … ch-1-7c-audio.js are added
     // after recording, as `audio:` on each part; remove `draft` when each video ships)
     '1.7': [{ ...LESSON_NP_1_7, audio: AUDIO_NP_1_7 }, { ...LESSON_NP_1_7B, audio: AUDIO_NP_1_7B }, { ...LESSON_NP_1_7C, audio: AUDIO_NP_1_7C }],
-    // two parts, still being built: remove `draft` when the videos ship
-    '1.8': [{ ...LESSON_NP_1_8, audio: AUDIO_NP_1_8, draft: true }, { ...LESSON_NP_1_8B, audio: AUDIO_NP_1_8B, draft: true }],
+    // two parts (shipped 2026-12-19)
+    '1.8': [{ ...LESSON_NP_1_8, audio: AUDIO_NP_1_8 }, { ...LESSON_NP_1_8B, audio: AUDIO_NP_1_8B }],
     '2.2': { ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 },
   },
 }

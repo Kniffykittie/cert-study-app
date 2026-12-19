@@ -4095,7 +4095,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '55 min',
       domains: ['OSPF', 'Route Selection', 'Dynamic Routing'],
       description: 'Replace the three clinics\' hand-typed routes with OSPF. Watch neighbors form, see a static route and an OSPF route live side by side (and which one wins), remove the static routes, cut a link and watch OSPF reroute, then steer traffic by changing a link\'s cost.',
-      briefing: `Every route between the clinics was typed by hand, and Lab 25 showed how easily hand-made configurations drift. "Two more clinics are joining next year," Dana says. "I'm not typing routes on five routers every time something changes. Let's turn on OSPF and let the routers tell each other."\n\nThis lab follows chapter 2.1's dynamic routing, OSPF, and route selection pages.`,
+      briefing: `Every route between the clinics was typed by hand, and Lab 25 showed how easily hand-made configurations drift. "Two more clinics are joining next year," Dana says. "I'm not typing routes on five routers every time something changes. Let's turn on OSPF and let the routers tell each other."\n\nThis lab follows chapter 2.1's dynamic routing and OSPF pages, with a first look at route selection (page 7).`,
       objectives: [
         'Enable OSPF in area 0 on three routers and confirm Full neighbors',
         'Compare static and OSPF routes in the same table using prefix length and AD',
@@ -4157,7 +4157,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Static and OSPF, side by side',
           story: 'Dana: "We haven\'t removed anything yet. So which routes does HQ actually use now?"',
           commandsOn: 'HQ — CLI tab',
-          content: 'Show HQ\'s routing table again. Compare the S routes from step 1 with the new O routes, and work out which one HQ uses for a ping to 10.2.0.1 (South\'s loopback).',
+          content: 'Show HQ\'s routing table again. Compare the S routes from step 1 with the new O routes, and work out which one HQ uses for a ping to 10.2.0.1 (South\'s loopback). The rule is longest prefix first: the most specific route wins (chapter 2.1 page 7 covers route selection in full).',
           commands: ['show ip route', 'ping 10.2.0.1'],
           verify: 'The static routes are still there, and new O routes appear beside them: O 10.2.0.1/32 [110/2], O 10.1.0.1/32 to 10.1.3.1/32 [110/2] (OSPF advertises loopback interfaces as /32 host routes), and O 172.16.3.0/30 [110/2] with two "via" lines, one through North and one through South (equal-cost paths). The 10.x routes, static and OSPF, appear together under the "10.0.0.0/8 is variably subnetted" heading. The ping succeeds.',
           checkpoint: {
@@ -4572,7 +4572,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'shutdown',
             'end',
           ],
-          verify: 'StaffPC\'s ping shows a few timeouts (up to about 10 seconds, HSRP\'s default hold time), then replies continue. On BldgR2, show standby brief now shows State Active for the virtual IP 172.16.40.1. StaffPC\'s IP configuration still lists 172.16.40.1 as its gateway: nothing changed on the host.',
+          verify: 'StaffPC\'s ping shows a few timeouts, then replies continue: up to about 10 seconds (HSRP\'s default hold time), or almost none, because a router whose interface is shut down tells the standby it\'s resigning; which you see depends on the Packet Tracer version. On BldgR2, show standby brief now shows State Active for the virtual IP 172.16.40.1. StaffPC\'s IP configuration still lists 172.16.40.1 as its gateway: nothing changed on the host.',
           hints: ['Then on BldgR2: show standby brief (State Active, Active local, Virtual IP 172.16.40.1).', 'If ping -t isn\'t supported, run ping 172.16.40.1 several times in a row.', 'BldgR2 only has a Staff subinterface in this lab, so while it\'s active StaffPC can reach its gateway but not the other VLANs. A real design gives the standby router every VLAN.'],
           checkpoint: {
             question: 'What did StaffPC have to change to keep using its gateway?',

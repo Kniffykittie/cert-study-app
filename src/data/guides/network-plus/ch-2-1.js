@@ -29,7 +29,7 @@ const ch_2_1 = {
           { type: 'list', items: [
             `**O**: learned from OSPF.`,
             `**10.2.0.0/24**: the destination network (South's LAN).`,
-            `**[110/2]**: two numbers explained on the route selection page: 110 is the administrative distance (how much the router trusts OSPF) and 2 is the metric (OSPF's cost for this path).`,
+            `**[110/2]**: two numbers (more on the route selection page): 110 is the administrative distance (how much the router trusts OSPF) and 2 is the metric (OSPF's cost for this path).`,
             `**via 172.16.2.2**: the next hop. **GigabitEthernet0/1**: the exit interface. **00:04:11**: how long ago the route was learned.`,
           ] },
         ] },
@@ -81,7 +81,7 @@ const ch_2_1 = {
       id: 'dynamic-routing',
       heading: 'Dynamic routing: how routers learn',
       blocks: [
-        { type: 'p', text: `A [[routing-protocol|dynamic routing protocol]] lets routers tell each other which networks they can reach. Each router builds its routing table from what it learns, and updates it when something changes. The general process is the same for every protocol:` },
+        { type: 'p', text: `A [[routing-protocol|dynamic routing protocol]] lets routers tell each other which networks they can reach. Each router builds its routing table from what it learns, and updates it when something changes. The general process is much the same for every protocol (BGP is the exception for finding neighbors: an administrator names them, page 6):` },
         { type: 'steps', items: [
           `**Find neighbors.** Each router sends small hello messages on its interfaces. Routers that hear each other's hellos (and agree on some settings) become neighbors.`,
           `**Exchange routing information.** Neighbors share what they know: their networks, their links, or their best routes, depending on the protocol.`,
@@ -117,14 +117,14 @@ const ch_2_1 = {
         { type: 'p', text: `[[ospf|OSPF]] (Open Shortest Path First) is the most widely used open-standard IGP. It's a link-state protocol: every router learns the full map of its area and calculates the shortest path to every network itself.` },
         { type: 'p', text: `**How OSPF works, step by step:**` },
         { type: 'steps', items: [
-          `**Router ID.** Each router has a 32-bit ID written like an IPv4 address, either set by hand (router-id 1.1.1.1) or taken from its highest loopback or interface address.`,
+          `**Router ID.** Each router has a 32-bit ID written like an IPv4 address, either set by hand (router-id 1.1.1.1) or taken from its highest loopback address (with no loopback, its highest interface address).`,
           `**Hellos and neighbors.** Routers send hellos every 10 seconds (on Ethernet) to the multicast address 224.0.0.5. Neighbors must agree on details such as the area number and timers. If no hello arrives for 40 seconds (the dead interval), the neighbor is declared down.`,
-          `**Sharing link-state information.** On a shared Ethernet segment, the routers first elect a **designated router (DR)** and a backup (BDR), so each router swaps its information with the DR instead of with every other router. Neighbors exchange **LSAs** (link-state advertisements): each router describes its own links, their networks, and their costs. When two neighbors have exchanged everything, their relationship reaches the **Full** state.`,
+          `**Sharing link-state information.** On Ethernet, the routers first elect a **designated router (DR)** and a backup (BDR); where many routers share one segment, each router then swaps its information with the DR and BDR instead of with every other router. Neighbors exchange **LSAs** (link-state advertisements): each router describes its own links, their networks, and their costs. When two neighbors have exchanged everything, their relationship reaches the **Full** state.`,
           `**The map.** Every router in an area stores the same collection of LSAs, the link-state database: a complete map of routers and links.`,
           `**Shortest path first.** Each router runs the SPF (Dijkstra) algorithm on that map to find the lowest-cost path to every network and installs the results as O routes.`,
           `**Changes.** When a link fails, the routers beside it send new LSAs, every router updates its map and reruns SPF, and the network converges, usually within seconds.`,
         ] },
-        { type: 'p', text: `**Cost.** OSPF's metric is **cost**, and a path's cost is the sum of the costs of the interfaces it leaves through. By default, interface cost = 100 Mbps ÷ the interface's bandwidth, with a minimum of 1. So a 10 Mbps link costs 10 and a 100 Mbps link costs 1, but so does a 1 Gbps link, because the default reference (100 Mbps) is slower than modern links. Engineers usually raise the reference bandwidth so faster links get lower costs: with a 10 Gbps reference, a 1 Gbps link costs 10 and a 10 Gbps link costs 1.` },
+        { type: 'p', text: `**Cost.** OSPF's metric is **cost**, and a path's cost is the sum of the costs of the interfaces it leaves through, plus the cost of the destination network itself (the last router's interface on that network). By default, interface cost = 100 Mbps ÷ the interface's bandwidth, with a minimum of 1. So a 10 Mbps link costs 10 and a 100 Mbps link costs 1, but so does a 1 Gbps link, because the default reference (100 Mbps) is slower than modern links. Engineers usually raise the reference bandwidth so faster links get lower costs: with a 10 Gbps reference, a 1 Gbps link costs 10 and a 10 Gbps link costs 1.` },
         { type: 'example', title: 'Worked example: costs across the three clinics', blocks: [
           { type: 'p', text: `Every link between HQ, North, and South is gigabit, so with the default reference each costs 1. A loopback interface also costs 1.` },
           { type: 'steps', items: [
@@ -165,7 +165,7 @@ const ch_2_1 = {
         ] },
         { type: 'p', text: `**Unequal-cost load balancing.** Most protocols share traffic only across paths with exactly equal metrics (ECMP, from chapter 1.6). EIGRP can also share traffic across paths with different metrics, in proportion to how good each one is, using a setting called **variance**: with variance 3, any loop-free path whose metric is less than 3 × the best metric is also used, with more traffic sent over the better path.` },
         { type: 'example', title: 'Worked example: two paths to a branch', blocks: [
-          { type: 'p', text: `HQ reaches the North clinic over two direct links: a gigabit fiber link (metric 130,816) and a slower 100 Mbps backup link (metric 156,160). EIGRP metrics are large numbers like these because the formula multiplies the bandwidth and delay terms by 256.` },
+          { type: 'p', text: `Picture HQ running EIGRP and reaching the North clinic over two direct links, with North sending its four LANs as one summary, 10.1.0.0/22: a gigabit fiber link (metric 130,816) and a slower 100 Mbps backup link (metric 156,160). EIGRP metrics are large numbers like these because the formula multiplies the bandwidth and delay terms by 256.` },
           { type: 'list', items: [
             `The fiber path is the successor and goes in the routing table as D 10.1.0.0/22 [90/130816].`,
             `The backup path passes EIGRP's loop-free check: the neighbor at its far end (North itself) reports its own distance as 128,256, which is lower than HQ's best total of 130,816. So it's stored as the feasible successor.`,
@@ -249,15 +249,15 @@ const ch_2_1 = {
         ] },
         { type: 'p', text: `**Why the order matters.** Administrative distance and metric only compare routes to the **same prefix**. A specific OSPF route (AD 110) beats a static summary (AD 1) whenever its prefix is longer, because rule 1 is checked first. And a metric from OSPF can never be compared with a metric from EIGRP: they measure different things, which is why AD exists.` },
         { type: 'example', title: 'Worked example: three routes, one packet', blocks: [
-          { type: 'p', text: `HQ has these routes and receives a packet for 10.1.2.5. (Imagine North's 10.1.2.0/24 is a real LAN learned through OSPF, while someone also left an older static summary in place. Static routes have no metric, so they show 0.)` },
+          { type: 'p', text: `HQ has these routes and receives a packet for 10.1.2.5. (Imagine North's 10.1.2.0/24 is a real LAN learned through OSPF, while someone also left an older static summary in place, and imagine HQ also had its own internet line on a serial interface, Serial0/0/0, with a default route out of it; in the labs, HQ has no default route. Static routes have no metric, so they show 0.)` },
           { type: 'list', items: [
             `S 10.1.0.0/22 [1/0] via 172.16.1.2`,
             `O 10.1.2.0/24 [110/2] via 172.16.1.2`,
-            `S* 0.0.0.0/0 [1/0] via 203.0.113.2`,
+            `S* 0.0.0.0/0 is directly connected, Serial0/0/0`,
           ] },
           { type: 'steps', items: [
             `All three contain 10.1.2.5 (10.1.2.5 is inside 10.1.0.0–10.1.3.255, inside 10.1.2.0–10.1.2.255, and inside everything).`,
-            `Longest prefix: /24 beats /22 and /0. The OSPF route wins, even though the static route has a lower AD.`,
+            `Longest prefix: /24 beats /22 and /0. The OSPF route wins, even though the static route has a lower AD. (Here both routes point at North, so the packet goes the same way either way; the rule matters whenever a specific route and a summary point different ways.)`,
             `For 10.1.3.9, the /24 doesn't match, so the /22 static route wins. For 198.51.100.10, only the default route matches.`,
           ] },
         ] },
@@ -282,7 +282,7 @@ const ch_2_1 = {
           `**[[pat|PAT]] (port address translation, NAT overload).** Many inside devices share one public address at the same time. The router tells their conversations apart by port number (for ICMP, the query ID), recording each one in a translation table. This is what nearly every home and office router does.`,
         ] },
         { type: 'example', title: 'Worked example: two PCs, one public address', blocks: [
-          { type: 'p', text: `R1 runs PAT on its backup link, whose address is 192.0.2.2. FrontDesk and ExamRoom both open a web page on 198.51.100.10.` },
+          { type: 'p', text: `R1 runs PAT on its backup link, whose address is 192.0.2.2. FrontDesk and ExamRoom both open a web page on 198.51.100.10, out on the internet. (In Lab 27, a test server at the backup provider, 192.0.2.200, stands in for the internet.)` },
           { type: 'steps', items: [
             `FrontDesk sends from 192.168.10.11, port 49200. R1 rewrites the source to 192.0.2.2, port 49200, and records the pair.`,
             `ExamRoom sends from 192.168.10.12, also port 49200. That outside pair is taken, so R1 rewrites it to 192.0.2.2 port 49201 and records that pair.`,
@@ -390,7 +390,7 @@ const ch_2_1 = {
           ['eBGP vs iBGP', 'Between autonomous systems (AD 20) vs within one (AD 200)'],
           ['Dynamic NAT vs PAT', 'One public address per active device from a pool vs many devices sharing one address by port'],
           ['HSRP vs VRRP', 'Cisco, active/standby, preemption off by default vs open standard, master/backup, preemption on by default'],
-          ['Subinterface vs SVI', 'Logical router interface on a trunk vs virtual VLAN interface on a layer 3 switch (chapter 2.2)'],
+          ['Subinterface vs SVI', 'Logical router interface on a trunk vs a switch\'s virtual VLAN interface, which routes between VLANs on a layer 3 switch (chapter 2.2)'],
         ] },
         { type: 'drill', title: 'Which route wins?', question: {
           q: 'A router has S 10.20.0.0/16 [1/0] and O 10.20.30.0/24 [110/20]. Which route does it use for a packet to 10.20.30.7?',

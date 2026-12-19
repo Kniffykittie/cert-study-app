@@ -233,3 +233,26 @@ because its cue was the last word of the beat; a third summary route wiped 0.7 s
 reset). Process lessons: when a fix adds something to fill a blank or still frame, it must still follow
 "nothing before its word"; check the time left in the beat after a cue before typing text on it (≥ 0.6 s, or show
 it whole); a shared shell's reset cue can wipe a builder's last picture, so give the last worked picture a hold.
+
+## Chapter 1.8 (Phase 227): two videos (38 + 39 min), full panel on each, two rounds
+
+Round 1 (all ten reviews graded GOOD): SME 261 / 256 claims, 1 wrong (Part 2 said "six groups of zeros" for five);
+the blind beginners answered 30/30 and 18/20 of their part's quiz items from the videos (the two misses were Part 1
+topics). The narration changed more than in any earlier chapter (Part 1 31 lines + 5 splits, Part 2 19 + 7), so both
+parts were re-recorded before the visual fixes; five scene builders then worked from the re-recorded timings. What
+the panel caught:
+- **Order of operations stated loosely**: the zero-trust decision point must decide BEFORE the enforcement point
+  acts; local breakout only makes sense tied to application awareness; drift is measured against the INTENDED config,
+  not the last backup; an upgrade isn't done until the boot image points at the new file. The chapter pages had the
+  same looseness (pages 3, 5, 7) and were fixed with the video.
+- **Phone names**: five Part 1 scenes showed icons or pills without the feature's name on phones (the desktop label
+  didn't fit); a ✓ drawn over the last letter turned "CASB" into "CASE". Every named feature now has a phone label.
+- **Said before shown / shown before said**: a drift check turned green before the narration flagged the two routers;
+  a recap lit nothing on «breakout» and «policy»; Part 2's open was near-empty while "thirty-two bits" was spoken.
+- **Text tables where a picture was promised** (the tenants scene) and labels on the wrong link (the 6in4 tunnel's
+  IPv4 label on HQ–North instead of HQ–South).
+Round 2 (motion + phone, both parts): Part 1 phone 15 of 16 and motion 19 of 22 round-1 MUSTs fixed; Part 2 motion
+20 of 24 and phone 15. Process lessons: the shared teach.js scenes (map, plan, homework) get their own agent and a
+regression run over every earlier video's frames (20 of 19,310 changed, all improvements); short spoken numbers
+("two point one") now stay on one subtitle line everywhere; a folded phone map row returns to its title after its
+recap chip, so a closing map never ends on a chip.
