@@ -622,6 +622,16 @@ export function StoryGlyph({ kind, x = 0, y = 0, s = 1, c = 'var(--text-primary)
     )
   }
   if (kind === 'loop') body = <g {...st}><path d="M 8 -6 A 9 9 0 1 0 9 4" /><path d="M 4 -10 L 9 -5 L 3 -2" /></g>
+  // chapter 1.8 (CC3): gear (automation tools, the control plane's glyph), keycard (a hotel key card), dashboard (a
+  // panel with a chart line), moon (a crescent: night, a maintenance window), envelope (an email)
+  if (kind === 'gear') {
+    const teeth = Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3; return <rect key={i} x="-3.5" y="-16" width="7" height="7" rx="1.5" fill={c} transform={`rotate(${(a * 180) / Math.PI})`} /> })
+    body = <g>{teeth}<circle r="11" fill="var(--surface)" stroke={c} strokeWidth="2.6" /><circle r="4" fill="none" stroke={c} strokeWidth="2.4" /></g>
+  }
+  if (kind === 'keycard') body = <g><rect x="-17" y="-11" width="34" height="22" rx="3" fill="var(--surface)" stroke={c} strokeWidth="2.4" /><rect x="-17" y="-6" width="34" height="5" fill={c} /><rect x="-12" y="3" width="10" height="4" rx="1" fill={c} opacity="0.6" /></g>
+  if (kind === 'dashboard') body = <g><rect x="-17" y="-13" width="34" height="26" rx="3" fill="var(--surface)" stroke={c} strokeWidth="2.4" /><line x1="-17" y1="-6" x2="17" y2="-6" stroke={c} strokeWidth="2" /><path d="M -12 8 L -5 1 L 1 5 L 11 -2" {...st} strokeWidth="2.2" /></g>
+  if (kind === 'moon') body = <path d="M 4 -14 A 14 14 0 1 0 14 6 A 11 11 0 1 1 4 -14 Z" fill="var(--surface)" stroke={c} strokeWidth="2.4" strokeLinejoin="round" />
+  if (kind === 'envelope') body = <g><rect x="-17" y="-11" width="34" height="22" rx="3" fill="var(--surface)" stroke={c} strokeWidth="2.4" /><path d="M -16 -9 L 0 3 L 16 -9" {...st} strokeWidth="2.2" /></g>
   if (!body) {
     // fall back to the shared shape glyphs
     return <g opacity={o} transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}><Glyph kind={kind} c={c} /></g>

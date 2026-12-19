@@ -47,6 +47,8 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'dish') return <g {...st}><path d="M -16 -12 A 19 19 0 0 0 10 14 Z" /><path d="M -3 1 L 9 -11" /><circle cx="10" cy="-12" r="2.5" fill={c} stroke="none" /><path d="M 0 8 L 4 17 M -6 17 L 12 17" /></g>
   if (kind === 'tower') return <g {...st}><path d="M -9 18 L 0 -8 L 9 18 M -6 9 L 6 9 M -4 2 L 4 2" /><path d="M -12 -14 A 14 14 0 0 0 -12 -2 M 12 -14 A 14 14 0 0 1 12 -2" /><path d="M -17 -18 A 20 20 0 0 0 -17 2 M 17 -18 A 20 20 0 0 1 17 2" /><circle cx="0" cy="-9" r="2.5" fill={c} stroke="none" /></g>
   if (kind === 'motor') return <g {...st}><rect x="-17" y="-10" width="26" height="20" rx="4" /><line x1="9" y1="0" x2="17" y2="0" /><path d="M -10 -10 L -10 -14 M -2 -10 L -2 -14" /><path d="M 13 -18 L 9 -11 L 15 -11 L 11 -4" strokeWidth="2.4" /></g>
+  // chapter 1.8 (CC7): a phone (narrower than the tablet, with a speaker slot)
+  if (kind === 'phone') return <g {...st}><rect x="-9" y="-17" width="18" height="34" rx="4" /><line x1="-3" y1="-12" x2="3" y2="-12" strokeWidth="2" /><circle cx="0" cy="12" r="1.6" fill={c} stroke="none" /></g>
   if (kind === 'tablet') return <g {...st}><rect x="-12" y="-17" width="24" height="34" rx="4" /><line x1="-7" y1="-11" x2="7" y2="-11" strokeWidth="2" /><circle cx="0" cy="12" r="1.8" fill={c} stroke="none" /></g>
   if (kind === 'star-topo') {
     const pts = [0, 72, 144, 216, 288].map(a => [15 * Math.sin((a * Math.PI) / 180), -15 * Math.cos((a * Math.PI) / 180)])

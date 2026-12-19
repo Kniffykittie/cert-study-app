@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { chapterSlug } from '@/data/guides'
-import { getLearningPath, getLessonParts, pagesStepLabel, pagesStepLast, labShortName } from '@/data/guides/lessons'
+import { getLearningPath, getLessonParts, pagesStepLabel, pagesStepLast, pagesAlsoText, labShortName } from '@/data/guides/lessons'
 import { labStatus } from '@/lib/useLabProgress'
 
 const EVENTS = ['lessonprogresschange', 'guidepagechange', 'storage']
@@ -47,7 +47,7 @@ export default function LearningPath({ cert, chapter, progress, labs, labProgres
       const state = maxPage >= last || progress?.completed_at ? 'done' : maxPage > st.from || (st.from > 1 && maxPage === st.from) ? 'started' : 'todo'
       const resume = maxPage >= st.from && maxPage < st.to ? maxPage : st.from
       const span = st.from === st.to ? sectionTitle(st.from) : `${sectionTitle(st.from)} → ${sectionTitle(st.to)}`
-      return { state, href: `${base}?p=${resume}`, title: pagesStepLabel(st), sub: `${span}${(st.also || []).map(n => ` + ${sectionTitle(n)}`).join('')} · each page ends with a quick check` }
+      return { state, href: `${base}?p=${resume}`, title: pagesStepLabel(st), sub: `${span}${pagesAlsoText(st, sectionTitle)} · each page ends with a quick check` }
     }
     if (st.kind === 'labs') {
       const ls = st.ids.map(id => labById[id]).filter(Boolean)

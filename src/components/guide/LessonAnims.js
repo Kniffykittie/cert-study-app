@@ -101,15 +101,33 @@ const PARTICLE = /^(up|apart|out|lot|twist)$/i
 const PREP = /^(in|into|from|by|of|on)$/i
 const CLAUSE_GLUE = /^(and|or|but|at|to|so)$/i
 const NUM_UNIT = /^(gigabits?|megabits?|meters?|kilometers?|milliseconds?|nanometers?|microns?|percent|seconds?|minutes?|watts?)[,.:;]?$/i
-const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
+const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point|colon)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
+// chapter 1.8 (CC5): spoken hex. A CAPITAL letter A–F counts as part of a spoken number when its run of such letters
+// is two or more long ("F F, F E") or touches a number word ("zero D B eight", "six four zero A"), and "colon" joins
+// number words the way "dot" does, so a hex group never breaks across two subtitle phrases (nor across a wrapped line).
+// Case-sensitive: a lower-case "a" never counts, and a sentence-initial "A" (the article) counts only before another
+// hex letter. On the lessons before 1.8 this moves no phrase boundary; it only keeps "eight C" (8P8C), "A C" (802.11ac)
+// and "L A C P" together on a wrapped subtitle line.
+const HEX_LETTER = /^[A-F][,.:;]?$/
+const isNumW = (words, i) => {
+  const w = words[i]
+  if (w == null) return false
+  if (NUM_WORD.test(w)) return true
+  if (!HEX_LETTER.test(w)) return false
+  // a sentence-initial "A" is the article ("A slash thirty leaves…"), unless another hex letter follows ("A B zero zero")
+  if (w[0] === 'A' && (i === 0 || /[.?!]["”’)]*$/.test(words[i - 1])) && !HEX_LETTER.test(words[i + 1] || '')) return false
+  let a = i; while (a > 0 && HEX_LETTER.test(words[a - 1])) a--
+  let z = i; while (z + 1 < words.length && HEX_LETTER.test(words[z + 1])) z++
+  return z > a || NUM_WORD.test(words[a - 1] || '') || NUM_WORD.test(words[z + 1] || '')
+}
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
-const numInside = (words, i) => i + 1 < words.length && NUM_WORD.test(words[i]) && (NUM_WORD.test(words[i + 1]) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
+const numInside = (words, i) => i + 1 < words.length && isNumW(words, i) && (isNumW(words, i + 1) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
 
 // subtitle display: words of one spoken number stay on one line (no-break spaces), so a wrapped line never reads as a
-// different number ("one / twenty-eight"); a line may still break right after "dot", "slash" or "point"
+// different number ("one / twenty-eight"); a line may still break right after "dot", "slash", "point" or "colon"
 export function keepNumbersTogether(text) {
   const words = text.split(' ')
-  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && !/^(dot|slash|point)$/i.test(w) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
+  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && !/^(dot|slash|point|colon)$/i.test(w) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
 }
 
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
@@ -147,8 +165,8 @@ export function phraseChunks(say, max = 11, maxChars = 0) {
       // a spoken address or port ("ten dot twenty dot two…", "five four three two") is never split across two phrases:
       // move the cut to just before the number run, or to its end if the run starts too close to the phrase start
       if (numInside(words, cut)) {
-        let a = cut; while (a > from && NUM_WORD.test(words[a - 1]) && !/[,:;.]["”’)]*$/.test(words[a - 1]) && !(/^(point|dot|slash)$/i.test(words[a - 1]) && !NUM_WORD.test(words[a - 2] || ''))) a--
-        let z = cut + 1; while (z < s1 && NUM_WORD.test(words[z + 1]) && !/[,:;.]["”’)]*$/.test(words[z])) z++
+        let a = cut; while (a > from && isNumW(words, a - 1) && !/[,:;.]["”’)]*$/.test(words[a - 1]) && !(/^(point|dot|slash|colon)$/i.test(words[a - 1]) && !isNumW(words, a - 2))) a--
+        let z = cut + 1; while (z < s1 && isNumW(words, z + 1) && !/[,:;.]["”’)]*$/.test(words[z])) z++
         if (a - 1 >= from + 1) cut = a - 1
         else { cut = z; if (cut < s1 && NUM_UNIT.test(words[cut + 1])) cut++ }
       }

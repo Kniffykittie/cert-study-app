@@ -327,7 +327,9 @@ function PlanIcon({ kind, x, y, c }) {
 // - with doneSummary or laterSummary (and no compactOther / heights), rows that total under 70% of the band (desktop 396,
 //   phone 522) are centred vertically in it
 // - footNote { d: text, p: [line1, line2], cue, glowCue } (homework, not with a labPanel): a notes line under the rows,
-//   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578)
+//   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578).
+//   Chapter 1.8 (CC6): with six rows it moves under the last row (phone 616 / 640) and the desktop rows shrink to keep
+//   it inside the frame (rh 62, baseline 510)
 // - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
 //   14 units (phone 22) under the last row's box when the rows reach that far
 function ClassPlan({ A, P, scene, ctx }) {
@@ -350,7 +352,10 @@ function ClassPlan({ A, P, scene, ctx }) {
   const top = P ? 118 : 116, bottom = P ? 640 : 512
   // phone lab rows carry two lines (purpose, then start file) in both modes, so their rows need the taller height
   const phoneLabs = P && rows.some(r => r.kind === 'lab' && r.file !== undefined)
-  const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - top) / Math.max(1, rows.length))
+  // chapter 1.8 (CC6): a desktop homework footNote needs its baseline ≥ 24 units inside the frame, so with many rows the
+  // row pitch shrinks to keep the rows' bottom 24 above it (six rows: 66 → 62); five rows or fewer are unchanged
+  const fnRoom = homework && !v.labPanel && v.footNote && !P ? 24 : 0
+  const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - fnRoom - top) / Math.max(1, rows.length))
   // this part's block (intro): today's video up to the next video
   const nextVid = rows.findIndex((r, i) => i > curIdx && r.kind === 'video')
   const blockEnd = nextVid < 0 ? rows.length : nextVid
@@ -565,9 +570,12 @@ function ClassPlan({ A, P, scene, ctx }) {
         const introOpens = introLab ? (r.file ? `opens ${r.file}` : 'new empty file') : ''
         // short phone rows (many rows in the plan) centre the label and one description line
         const tight = P && h < 64
-        // chapter 1.7: a desktop intro row (46 tall) with a description keeps both lines inside it (summary-row plans only)
-        const introTight = !P && !homework && descLines.length > 0 && h <= 46 && (ls0 || centre > 0)
-        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : introTight ? y + 20 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
+        // chapter 1.7: a desktop intro row (46 tall) with a description keeps both lines inside it (summary-row plans only;
+        // chapter 1.8: also with a doneSummary that fills the band, so it isn't centred)
+        const introTight = !P && !homework && descLines.length > 0 && h <= 46 && (ls0 || centre > 0 || ds)
+        // chapter 1.8 (CC6): six desktop homework rows shrunk for a footNote (54 tall) keep both lines inside the box
+        const fnTight = fnRoom > 0 && h < 58
+        const labelY = descLines.length ? (tight ? y + h / 2 - 3 : introTight ? y + 20 : fnTight ? y + 21 : y + (P ? 22 : 26)) : two ? y + h / 2 - 4 : cy + 7
         // a video row's sub on phones: the part's short title, else cut to the row's width
         const subMax = Math.floor((w - 74) / (19 * 0.55))
         const vShort = P && r.kind === 'video' && v.videoShort?.[r.part]
@@ -589,9 +597,9 @@ function ClassPlan({ A, P, scene, ctx }) {
             <PlanIcon kind={r.kind} x={x0 + 30} y={cy} c={col} />
             <Txt x={x0 + 58} y={labelY} s={sz} w={800} anchor="start" fill={col}>{r.label}</Txt>
             {ppRect && <rect x={ppRect.x} y={ppRect.y} width={ppRect.w} height="23" rx="6" fill="var(--warning)" opacity={0.35 * pp} />}
-            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : introTight ? 21 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
+            {descLines.length > 0 ? shown.map((t, j) => t && <Txt key={j} x={x0 + 58} y={labelY + (tight ? 19 : introTight || fnTight ? 21 : P ? 21 : 25) * (j + 1)} s={P ? 19 : 18} w={600} anchor="start" fill="var(--text-secondary)">{t}</Txt>)
               : r.sub && two && <Txt x={x0 + 58} y={y + h / 2 + 19} s={19} w={600} anchor="start" fill="var(--text-secondary)">{subP == null ? phoneSub : phoneSub.slice(0, Math.round(phoneSub.length * subP))}</Txt>}
-            {appRights.map(([ln, txt], k) => <Txt key={`ar${k}`} x={x0 + w - 18} y={labelY + 25 * ln} s={18} w={600} anchor="end" fill="var(--text-secondary)">{txt}</Txt>)}
+            {appRights.map(([ln, txt], k) => <Txt key={`ar${k}`} x={x0 + w - 18} y={labelY + (fnTight ? 21 : 25) * ln} s={18} w={600} anchor="end" fill="var(--text-secondary)">{txt}</Txt>)}
             {glyphs && glyphs.map(([kind, gc], k) => {
               const go = gc && A.has(gc) ? A.p(gc, 0.4) : gc ? 0 : 1
               if (go <= 0.001) return null
@@ -611,7 +619,7 @@ function ClassPlan({ A, P, scene, ctx }) {
           </>)
       })}
       {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0} />}
-      {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} />}
+      {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) - 8 : 0} />}
     </g>
   )
 }
@@ -636,8 +644,10 @@ function summaryLines(S, maxW) {
   return lines
 }
 
-// footNote (homework, chapter 1.7): a notes line under the rows
-function FootNote({ A, P, F }) {
+// footNote (homework, chapter 1.7): a notes line under the rows. Chapter 1.8 (CC6): its first baseline moves down to
+// stay under the last row's box (phone: box bottom + 26, lines 24 apart; desktop: box bottom + 30) when the rows reach
+// that far (six phone rows end at 590 → baselines 616 / 640); with five rows or fewer it stays at its default
+function FootNote({ A, P, F, rowsBottom = 0 }) {
   const lines = P ? (Array.isArray(F.p) ? F.p : [F.p || F.d]) : [F.d]
   const k = F.cue && A.has(F.cue) ? clamp(A.since(F.cue) / 1.0) : F.cue ? 0 : 1
   const gl = F.glowCue && A.has(F.glowCue) && !A.reduced ? bump(A.since(F.glowCue), 1.4) : 0
@@ -647,7 +657,8 @@ function FootNote({ A, P, F }) {
       {lines.map((l, j) => {
         const before = lines.slice(0, j).join(' ').length
         const shown = String(l).slice(0, Math.max(0, Math.round(k * total - before)))
-        const x = P ? 40 : 64, y = P ? 552 + j * 26 : 500
+        const pY0 = Math.max(552, rowsBottom + 26), dY0 = Math.max(500, rowsBottom + 30)
+        const x = P ? 40 : 64, y = P ? pY0 + j * (pY0 > 552 ? 24 : 26) : dY0
         return (
           <g key={j}>
             {gl > 0.001 && <rect x={x - 8} y={y - 20} width={String(l).length * 19 * 0.53 + 16} height="27" rx="7" fill="var(--warning)" opacity={0.3 * gl} />}

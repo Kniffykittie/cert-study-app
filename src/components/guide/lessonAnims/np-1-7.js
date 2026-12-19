@@ -575,6 +575,8 @@ const fmtV = v => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) /
 // PlanBar: segs [{ from, to, kind: 'used' | 'free' | 'hole' | 'ghost' | 'out', p, label, sub, lane, o, hi, x, ok }],
 //   orient 'v', comb { every, p, label, sub, o }, flags [{ at, text, o }], candidate { from, start, size, p, ok, overlap }.
 // SplitBar: split { n, p = 1, title, titleO, labels: [{ i, text }], hi: [i], spare: [i], extra: [text…], extraO }.
+// chapter 1.8 (CC4): tickFmt (v => string, default: the value in decimal) formats the tick and minor labels and the
+// markers whose label is 'auto' (Part 2's PrefixRuler labels its ticks in hex: v => v.toString(16)).
 export function BlockLine(props) {
   if (dflt(props.o) <= 0.001) return null
   return props.orient === 'v' ? <BlockLineV {...props} /> : <BlockLineH {...props} />
@@ -596,7 +598,7 @@ function autoLabels(G, P, ticksV, band, labels) {
 
 function BlockLineH(p) {
   const { P, range = [0, 256], outline = false, o = 1, octetLabel, octetLabelO = 1, octetAt, prefix, prefixP = 1, block, ticks = 1, labels = 'auto', band, bandO = 1, whole = 0, markers = [], marker, netTag, bcTag, usable,
-    stubs, minor = [], hop, ghostBlocks = 0, pieces, endTags = [], segs = [], comb, flags = [], candidate, split, bandTag } = p
+    stubs, minor = [], hop, ghostBlocks = 0, pieces, endTags = [], segs = [], comb, flags = [], candidate, split, bandTag, tickFmt = fmtV } = p
   const G = blockGeo(p)
   const { xOf, lo, hi, y, top } = G
   const fs = P ? 19 : 20
@@ -706,8 +708,8 @@ function BlockLineH(p) {
       els.push(
         <g key={`t${v}`} opacity={tk}>
           <line x1={x} y1={outline ? G.y : G.y - 12} x2={x} y2={G.y + 10} stroke={SEC} strokeWidth={outline ? 2 : 2.4} />
-          {lab.has(v) && <Txt x={x} y={G.y + (P ? 30 : 32)} s={fs} w={700} mono fill={PRI}>{fmtV(v)}</Txt>}
-          {lab.has(v) && j === 0 && prefix && <Txt x={x - tw(fmtV(v), fs, 0.6) / 2 - 2} y={G.y + (P ? 30 : 32)} s={fs} w={700} mono anchor="end">{typ(prefix, prefixP)}</Txt>}
+          {lab.has(v) && <Txt x={x} y={G.y + (P ? 30 : 32)} s={fs} w={700} mono fill={PRI}>{tickFmt(v)}</Txt>}
+          {lab.has(v) && j === 0 && prefix && <Txt x={x - tw(tickFmt(v), fs, 0.6) / 2 - 2} y={G.y + (P ? 30 : 32)} s={fs} w={700} mono anchor="end">{typ(prefix, prefixP)}</Txt>}
         </g>,
       )
     })
@@ -715,7 +717,7 @@ function BlockLineH(p) {
   minor.forEach(v => {
     if (!inWin(v)) return
     const x = X(v)
-    els.push(<g key={`mn${v}`}><line x1={x} y1={G.y - 6} x2={x} y2={G.y + 6} stroke={SEC} strokeWidth="1.8" /><Txt x={x} y={G.y + (P ? 30 : 32)} s={19} w={600} mono fill={SEC}>{fmtV(v)}</Txt></g>)
+    els.push(<g key={`mn${v}`}><line x1={x} y1={G.y - 6} x2={x} y2={G.y + 6} stroke={SEC} strokeWidth="1.8" /><Txt x={x} y={G.y + (P ? 30 : 32)} s={19} w={600} mono fill={SEC}>{tickFmt(v)}</Txt></g>)
   })
   // stubs
   // stubs: each part keeps its place in the run (left: the run ends 10 left of the line; right: it starts 8 right of it)
@@ -821,13 +823,15 @@ function BlockLineH(p) {
     const ly = P ? G.y - (lane === 2 ? 80 : 56) : top - (lane === 2 ? 54 : 30)
     const dy = -40 * (1 - clamp(dflt(m.drop)))
     const col = toneCol(m.tone)
-    const lw = tw(m.label, fs, 0.6)
+    // chapter 1.8 (CC4): label 'auto' = the marker's value in the tick format
+    const mLabel = m.label === 'auto' ? tickFmt(v) : m.label
+    const lw = tw(mLabel, fs, 0.6)
     els.push(
       <g key={`m${j}`} opacity={mo * clamp(0.2 + dflt(m.drop))} transform={`translate(0 ${dy})`}>
         <line x1={x} y1={ly + 6} x2={x} y2={G.y - 2} stroke={m.tone === 'fault' ? FAULT : m.tone === 'ok' ? OK : PRI} strokeWidth="2.4" />
         <circle cx={x} cy={G.y - 2} r="5" fill={m.tone === 'fault' ? FAULT : PRI} />
         {m.tone === 'warn' && <rect x={x - lw / 2 - 7} y={ly - fs + 1} width={lw + 14} height={fs + 9} rx="7" fill="var(--background)" stroke={WARN} strokeWidth="2.4" />}
-        {m.label != null && <Lt x={x} y={ly} s={fs} w={800} mono fill={col}>{m.label}</Lt>}
+        {mLabel != null && <Lt x={x} y={ly} s={fs} w={800} mono fill={col}>{mLabel}</Lt>}
       </g>,
     )
   })
@@ -1037,13 +1041,16 @@ export function lanPoint(P, layout, id) { const L = lanGeo(P, layout); if (id ==
 
 // LanMap({ P, t, layout: 'full' | 'mini' | 'center', nodes = {}, links = {}, addr = 1, pings = [], hull, shift = [0, 0],
 // inetO = 1, o = 1 }) — nodes: { id: { o, hi, q, x (neutral ✕), fault (red ✕), name, nameO, addr (text), addrO, addrHi,
-// ghost } }; ids cloud, WebHost, R1, SW1, FrontDesk, ExamRoom, Records, newPC, ghost (a dashed PC, the ".90" what-if),
+// ghost, addr2 (text), addr2O, addr2Hi } }; ids cloud, WebHost, R1, SW1, FrontDesk, ExamRoom, Records, newPC, ghost (a dashed PC, the ".90" what-if),
 // laptop (a dashed laptop), tablet (center layout). Defaults: full shows cloud … newPC; mini shows R1, SW1 and the three
 // PCs (newPC only when set); center shows R1, SW1, Records, FrontDesk, tablet. Address tags (mono 19) show on `full`
 // (× addr), and on mini / center only when a node names one (addr text or addrO). links: { 'a-b': Link props } for
 // cloud-WebHost, cloud-R1, R1-SW1, SW1-<device>. pings: [{ path: [ids], p, ok: true | false | 'neutral' | null, tag,
 // stopAt, label = 'ping', o }]; 'exit' as the last id = leave the map at the top. hull { o, p, glow } = a dashed outline
 // around SW1's devices. The "internet" label sits END-anchored left of the cloud.
+// chapter 1.8 (CC10): nodes[id].addr2 = a second mono-19 address line under the node's address tag (desktop addrY + 24,
+// phone + 22; R1 start-anchored at r1Lbl + [0, 24]; WebHost under its address), drawn ONLY for nodes that pass one,
+// with addr2O (default 1) and addr2Hi (a soft glow). Without addr2 nothing changes.
 export function LanMap({ P, t = 0, reduced, layout = 'full', nodes = {}, links = {}, addr = 1, pings = [], hull, shift = [0, 0], inetO = 1, o = 1 }) {
   if (o <= 0.001) return null
   const L = lanGeo(P, layout)
@@ -1087,11 +1094,15 @@ export function LanMap({ P, t = 0, reduced, layout = 'full', nodes = {}, links =
     const aText = st.addr ?? LAN_ADDR[id]
     const showAddr = layout === 'full' ? addr * dflt(st.addrO) : st.addr != null || st.addrO != null ? dflt(st.addrO) : 0
     const lbls = []
+    // chapter 1.8 (CC10): addr2 = a second address line under the address tag, only on nodes that pass one
+    const a2 = st.addr2 != null && st.addr2 !== '' && dflt(st.addr2O) > 0.001
+    const addr2 = (ax, ay, anchor) => <g key="a2">{anchor === 'middle' ? glowR(ax - tw(st.addr2, fs, 0.6) / 2 - 2, ay - fs + 2, tw(st.addr2, fs, 0.6) + 4, fs + 4, dflt(st.addr2Hi, 0), 5) : glowR(ax - 2, ay - fs + 2, tw(st.addr2, fs, 0.6) + 4, fs + 4, dflt(st.addr2Hi, 0), 5)}<Lt x={ax} y={ay} s={fs} w={700} mono anchor={anchor} o={dflt(st.addr2O)}>{st.addr2}</Lt></g>
     if (id === 'R1') lbls.push(<Lt key="n" x={L.r1Lbl[0]} y={L.r1Lbl[1]} s={fs} w={800} anchor="start" o={nameO}>{`${name}${showAddr > 0.5 && aText ? ` · ${aText}` : ''}`}</Lt>)
     else if (id === 'SW1') lbls.push(<Lt key="n" x={x + hw + 10} y={y + 6} s={fs} w={800} anchor="start" o={nameO}>{name}</Lt>)
     else if (id === 'WebHost' && L.web) {
       lbls.push(<Lt key="n" x={L.web.name[0]} y={L.web.name[1]} s={fs} w={700} o={nameO}>{name}</Lt>)
       if (showAddr > 0.001) lbls.push(<Lt key="a" x={L.web.addr[0]} y={L.web.addr[1]} s={fs} w={700} mono o={showAddr}>{aText}</Lt>)
+      if (a2) lbls.push(addr2(L.web.addr[0], L.web.addr[1] + (P ? 22 : 24), 'middle'))
     } else if (id === 'ghost') {
       if (aText && dflt(st.addrO) > 0.001) lbls.push(<Lt key="a" x={L.ghostAddr[0]} y={L.ghostAddr[1]} s={fs} w={700} mono anchor={layout === 'full' && !P ? 'middle' : 'start'} o={dflt(st.addrO)}>{aText}</Lt>)
     } else if (id === 'laptop') {
@@ -1099,7 +1110,9 @@ export function LanMap({ P, t = 0, reduced, layout = 'full', nodes = {}, links =
     } else if (id !== 'cloud') {
       if (name) lbls.push(<Lt key="n" x={x} y={L.nameY} s={fs} w={700} o={nameO}>{name}</Lt>)
       if (aText && showAddr > 0.001) lbls.push(<g key="a">{glowR(x - tw(aText, fs, 0.6) / 2 - 2, L.addrY - fs + 2, tw(aText, fs, 0.6) + 4, fs + 4, dflt(st.addrHi, 0), 5)}<Lt x={x} y={L.addrY} s={fs} w={700} mono o={showAddr}>{aText}</Lt></g>)
+      if (a2) lbls.push(addr2(x, L.addrY + (P ? 22 : 24), 'middle'))
     }
+    if (id === 'R1' && a2) lbls.push(addr2(L.r1Lbl[0], L.r1Lbl[1] + 24, 'start'))
     els.push(
       <g key={id} opacity={no}>
         {body}

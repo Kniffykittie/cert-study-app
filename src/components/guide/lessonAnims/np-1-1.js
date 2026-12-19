@@ -22,6 +22,8 @@ const { Txt, Device, Pill, Arrow, tint, clamp, mix, typed, wrapText, along } = K
 //           on `keep` the extra slots fall away and the rest settle where the real rows will land ("lots of fields, five matter")
 //   ruler?: { cue, out?, rows: [{ label, cue, groups: [[name, bytes]] }] }   byte-for-byte size comparison drawn over the
 //           dimmed table (one box per byte, same scale for every row), e.g. UDP's 8 bytes against TCP's 20
+//           chapter 1.8 (CC9), per row, all optional: groupCues [cue per group], pWrap (phone boxes per row),
+//           total { text, cue } (see RulerRow); keep the desktop label ≤ 4 characters at 24 units ("Wrap")
 // }
 // The table's geometry (exported for wrappers such as chapter 1.4's `pair-rule`, which draw socket outlines, pills and
 // their own mini table on the same rows). n = number of fields (or the fields array).
@@ -157,8 +159,10 @@ function Ruler({ A, P, R, o, top, bottom, W }) {
     <g opacity={o}>
       <rect x={P ? 14 : 70} y={top - 6} width={W - (P ? 28 : 140)} height={bottom - top + 12} rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" opacity="0.96" />
       {R.rows.map((r, ri) => {
-        const n = r.groups.reduce((t, g) => t + g[1], 0)
         const y = top + 50 + ri * rowGap
+        // chapter 1.8 (CC9): per-group cues, a phone wrap and a typed total (all optional)
+        if (r.groupCues || (P && r.pWrap) || r.total) return <RulerRow key={r.label} A={A} P={P} r={r} y={y} x0={x0} bw={bw} top={top} W={W} />
+        const n = r.groups.reduce((t, g) => t + g[1], 0)
         const p = A.p(r.cue, 0.9)
         const shown = Math.round(n * p)
         let at = 0
@@ -181,6 +185,87 @@ function Ruler({ A, P, R, o, top, bottom, W }) {
           </g>
         )
       })}
+    </g>
+  )
+}
+
+// One ruler row with the chapter 1.8 options (CC9):
+// - groupCues: [cue per group]: each group's boxes fill left to right in 0.4 s on its own cue, its label + underline with
+//   it (the row itself appears on r.cue; without groupCues the whole row fills on r.cue as before)
+// - pWrap: n (phones): the row wraps after box n into rows of n boxes (17-unit boxes from x 40, row pitch 64), each
+//   row's group labels under it (a group split by the wrap is labelled on the side holding most of it), and the row
+//   label moves ABOVE row 1, start-anchored at (40, row 1 top − 12), 19 / 900. Row 1 sits 60 lower than the plain row
+//   (box centre top + 110: y 260 with the table's top 150)
+// - total { text, cue }: replaces the box count at the row's end, typed on its cue (0.6 s). Desktop: right of the boxes
+//   when it fits inside x 936, else end-anchored at the boxes' right end, 30 above the row; phone: end-anchored at
+//   (500, last row + 76), under the last row's group labels
+function RulerRow({ A, P, r, y, x0, bw, top, W }) {
+  const n = r.groups.reduce((t, g) => t + g[1], 0)
+  const rowO = Math.min(1, A.p(r.cue, 0.9) * 3)
+  const gc = r.groupCues
+  const starts = []
+  r.groups.reduce((a, g) => { starts.push(a); return a + g[1] }, 0)
+  // fill per box (0..1)
+  const whole = gc ? 0 : A.p(r.cue, 0.9)
+  const fillOf = i => {
+    if (!gc) return i < Math.round(n * whole) ? 1 : 0
+    const g = starts.findIndex((s, k) => i >= s && i < s + r.groups[k][1])
+    if (g < 0 || !gc[g] || !A.has(gc[g])) return gc[g] ? 0 : 1
+    const k = clamp(A.since(gc[g]) / 0.4)
+    return i - starts[g] < Math.round(r.groups[g][1] * k) ? 1 : 0
+  }
+  const groupO = g => (gc ? (gc[g] && A.has(gc[g]) ? clamp(A.since(gc[g]) / 0.4) : gc[g] ? 0 : 1) : clamp((Math.round(n * whole) - starts[g]) / r.groups[g][1]))
+  const wrap = P && r.pWrap ? r.pWrap : 0
+  const pitchX = wrap ? (P ? 18 : bw) : bw
+  const bx0 = wrap ? 40 : x0
+  const rowY0 = wrap ? top + 110 : y
+  const rowsN = wrap ? Math.ceil(n / wrap) : 1
+  const pos = i => (wrap ? [bx0 + (i % wrap) * pitchX, rowY0 + Math.floor(i / wrap) * 64] : [x0 + i * bw, y])
+  const bh = wrap ? 30 : 36
+  const boxes = Array.from({ length: n }, (_, i) => {
+    const [bx, by] = pos(i)
+    const f = fillOf(i)
+    return <rect key={i} x={bx + 1.5} y={by - bh / 2} width={pitchX - 3} height={bh} rx="4" fill={f ? tint('var(--accent-blue)', 40) : 'none'} stroke="var(--accent-blue)" strokeWidth="1.5" opacity={f ? 1 : 0.25} />
+  })
+  // group labels: one per group, on the row segment holding most of the group
+  const labels = r.groups.map(([name, b], g) => {
+    const s0 = starts[g], s1 = s0 + b
+    let seg = [s0, s1]
+    if (wrap) {
+      const segs = []
+      for (let rr = Math.floor(s0 / wrap); rr <= Math.floor((s1 - 1) / wrap); rr++) segs.push([Math.max(s0, rr * wrap), Math.min(s1, (rr + 1) * wrap)])
+      seg = segs.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m), segs[0])
+    }
+    const [ax, ay] = pos(seg[0])
+    const w = (seg[1] - seg[0]) * pitchX
+    const go = groupO(g)
+    if (go <= 0.001) return null
+    return (
+      <g key={name} opacity={go}>
+        {wrap
+          ? (() => { const out = []; for (let rr = Math.floor(s0 / wrap); rr <= Math.floor((s1 - 1) / wrap); rr++) { const a = Math.max(s0, rr * wrap), z = Math.min(s1, (rr + 1) * wrap); const [lx, ly] = pos(a); out.push(<line key={rr} x1={lx + 3} y1={ly + bh / 2 + 6} x2={lx + (z - a) * pitchX - 3} y2={ly + bh / 2 + 6} stroke="var(--text-secondary)" strokeWidth="2" />) } return out })()
+          : <line x1={ax + 3} y1={ay + 24} x2={ax + w - 3} y2={ay + 24} stroke="var(--text-secondary)" strokeWidth="2" />}
+        <Txt x={ax + w / 2} y={wrap ? ay + bh / 2 + 28 : ay + 48} s={19} w={700} fill="var(--text-secondary)">{name}</Txt>
+      </g>
+    )
+  })
+  const T = r.total
+  const tk = T ? (T.cue && A.has(T.cue) ? clamp(A.since(T.cue) / 0.6) : T.cue ? 0 : 1) : clamp(whole * 2 - 1)
+  const tText = T ? T.text : String(n)
+  const shown = T ? tText.slice(0, Math.round(tText.length * tk)) : tText
+  const tWide = tText.length * (P ? 19 : 20) * 0.58
+  let tPos
+  if (wrap) tPos = [500, rowY0 + (rowsN - 1) * 64 + 76, 'end']
+  else if (x0 + n * bw + 10 + tWide <= W - 24) tPos = [x0 + n * bw + 10, y + 8, 'start']
+  else tPos = [x0 + n * bw, y - 30, 'end']
+  return (
+    <g opacity={rowO}>
+      {wrap
+        ? <Txt x={40} y={rowY0 - bh / 2 - 12} s={19} w={900} anchor="start">{r.label}</Txt>
+        : <Txt x={x0 - 14} y={y + 8} s={P ? 21 : 24} w={900} anchor="end">{r.label}</Txt>}
+      {boxes}
+      {(T ? tk > 0.001 : tk > 0.001) && <Txt x={tPos[0]} y={tPos[1]} s={P ? 19 : 20} w={900} anchor={tPos[2]} o={T ? 1 : tk}>{shown}</Txt>}
+      {labels}
     </g>
   )
 }

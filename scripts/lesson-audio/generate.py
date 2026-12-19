@@ -51,6 +51,15 @@ SPOKEN = [
     (r'\b(PC|computer|Staff|Exam|switch|port) A\b', r'\1 eh'),
     (r'\b(to|from|where|reach|reaches|know|knows|for) A\b', r'\1 eh'),
     (r'(^|[.!?:]\s+)A (lives|sends|replies|is on|and B|can|can\'t|gets)\b', r'\1eh \2'),
+    # 1.8 (checked in context): hex letter A read as the article "uh"; PoP spelled P-O-P-S; SASE must sound like the
+    # "sassy" the narration promises (first mention spelled); EVPN / ICMPv6 garbled; NAT64 read two ways
+    (r'\bVM-A\b', 'V M eh'), (r'\bcustomers?, A and B\b', lambda m: m.group(0).replace(' A and', ' eh and')),
+    (r'\bcustomer A\b', 'customer eh'), (r'\bA is ten\b', 'eh is ten'), (r'\bthe A lands\b', 'the eh lands'),
+    (r'(?<=, )A(?=[,:.])', 'eh'), (r'\bis A:', 'is eh:'), (r'\bA(?= (?:B|six|four)\b)', 'eh'),
+    (r'\b(zero|one|two|three|four|five|six|seven|eight|nine|E) A\b', r'\1 eh'),
+    (r'\ban A record\b', 'an eh record'), (r'\bquad-A\b', 'quad eh'),
+    (r'\bPoPs\b', 'pops'), (r'\bPoP\b', 'pop'), (r'\bSASE, pronounced\b', 'S A S E, pronounced'), (r'\bSASE\b', 'sassy'),
+    (r'\bCASB\b', 'caz-bee'), (r'\bEVPN\b', 'E V P N'), (r'\bICMPv6\b', 'I C M P version six'), (r'\bNAT64\b', 'nat sixty-four'),
     (r'\blives\b', 'livs'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
 ]
