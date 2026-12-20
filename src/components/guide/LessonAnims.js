@@ -113,6 +113,8 @@ const isNumW = (words, i) => {
   const w = words[i]
   if (w == null) return false
   if (NUM_WORD.test(w)) return true
+  // chapter 2.1: an interface's letter ("G zero slash zero dot ten") belongs to the number run after it
+  if (/^[GFS]$/.test(w) && NUM_WORD.test(words[i + 1] || '') && words.slice(i + 1, i + 4).some(x => /^slash$/i.test(x))) return true
   if (!HEX_LETTER.test(w)) return false
   // a sentence-initial "A" is the article ("A slash thirty leaves…"), unless another hex letter follows ("A B zero zero")
   if (w[0] === 'A' && (i === 0 || /[.?!]["”’)]*$/.test(words[i - 1])) && !HEX_LETTER.test(words[i + 1] || '')) return false
@@ -120,8 +122,11 @@ const isNumW = (words, i) => {
   let z = i; while (z + 1 < words.length && HEX_LETTER.test(words[z + 1])) z++
   return z > a || NUM_WORD.test(words[a - 1] || '') || NUM_WORD.test(words[z + 1] || '')
 }
+// chapter 2.1: the comma in "one hundred thirty thousand, eight hundred sixteen" groups digits, it isn't a pause
+const groupComma = (words, i) => /^thousand,$/i.test(words[i] || '') && /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(-\w+)?[,.:;]?$/i.test(words[i + 1] || '')
+const endsMark = (words, i) => /[,:;.]["”’)]*$/.test(words[i]) && !groupComma(words, i)
 // true when the cut after words[i] would land between two words of one spoken number (no pause mark between them)
-const numInside = (words, i) => i + 1 < words.length && isNumW(words, i) && (isNumW(words, i + 1) || NUM_UNIT.test(words[i + 1])) && !/[,:;.]["”’)]*$/.test(words[i])
+const numInside = (words, i) => i + 1 < words.length && isNumW(words, i) && (isNumW(words, i + 1) || NUM_UNIT.test(words[i + 1])) && !endsMark(words, i)
 
 // subtitle display: words of one spoken number stay on one line (no-break spaces), so a wrapped line never reads as a
 // different number ("one / twenty-eight"); a line may still break right after "dot", "slash", "point" or "colon", but
@@ -157,7 +162,7 @@ export function phraseChunks(say, max = 11, maxChars = 0) {
     let from = s0
     for (let k = 1; k < n; k++) {
       let cut = Math.min(s1 - 1, from + size - 1)
-      const comma = [0, -1, 1, -2, 2, -3, 3].map(d => cut + d).find(c => c > from + 2 && c < s1 - 3 && /[,:—–]["”’)]*$/.test(words[c]))
+      const comma = [0, -1, 1, -2, 2, -3, 3].map(d => cut + d).find(c => c > from + 2 && c < s1 - 3 && /[,:—–]["”’)]*$/.test(words[c]) && !groupComma(words, c))
       if (comma != null) cut = comma
       const bare = w => w.replace(/[^\w’']/g, '')
       const marked = w => /[,:;—–.!?]["”’)]*$/.test(w)
@@ -174,8 +179,8 @@ export function phraseChunks(say, max = 11, maxChars = 0) {
       // a spoken address or port ("ten dot twenty dot two…", "five four three two") is never split across two phrases:
       // move the cut to just before the number run, or to its end if the run starts too close to the phrase start
       if (numInside(words, cut)) {
-        let a = cut; while (a > from && isNumW(words, a - 1) && !/[,:;.]["”’)]*$/.test(words[a - 1]) && !(/^(point|dot|slash|colon)$/i.test(words[a - 1]) && !isNumW(words, a - 2))) a--
-        let z = cut + 1; while (z < s1 && isNumW(words, z + 1) && !/[,:;.]["”’)]*$/.test(words[z])) z++
+        let a = cut; while (a > from && isNumW(words, a - 1) && !endsMark(words, a - 1) && !(/^(point|dot|slash|colon)$/i.test(words[a - 1]) && !isNumW(words, a - 2))) a--
+        let z = cut + 1; while (z < s1 && isNumW(words, z + 1) && !endsMark(words, z)) z++
         if (a - 1 >= from + 1) cut = a - 1
         else { cut = z; if (cut < s1 && NUM_UNIT.test(words[cut + 1])) cut++ }
       }
