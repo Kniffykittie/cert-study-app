@@ -52,7 +52,7 @@ one colour rule. Every lesson in docs/video-review-panel.md, through
     preemption (off by default in HSRP, on in VRRP; what Lab 28 configures); HSRP / VRRP / GLBP; a load balancer's VIP
     (chapter 1.2); the on-call phone analogy and where it breaks.
 - Reading-only extras (named at most, with the reason): VRF (page 1, Part 1's page); "outside local" is named and defined
-  once (nat-why b5) but never drilled (the chapter: "usually the same address"); GLBP's mechanics beyond "several forwarders,
+  once (nat-why b6, r1 numbering) but never drilled (the chapter: "usually the same address"); GLBP's mechanics beyond "several forwarders,
   one virtual MAC each" (no quiz item asks more); WAN subinterfaces (one sentence, stick-walk b5; the chapter gives one
   sentence); the IOS commands for NAT (`ip nat inside/outside`, `overload`) and HSRP (`standby 1 ip …`) are Lab 27/28's
   job and are NOT taught in class (the 1.3 "lab detail delivered in class" lesson); `encapsulation dot1Q` IS taught (a page
@@ -83,7 +83,7 @@ Quiz numbers are the QUIZ order in ch-2-1-practice.js (Q1–Q22). Items on Part 
 | Pretest 4: two routers share one gateway address | an FHRP | vip b0 |
 | Check route-selection 1: 10.9.0.0/24 from EIGRP and OSPF | the EIGRP route, AD 90 | ad b5 (South's 10.2.0.0/24 from both: "ninety beats one hundred ten"); ad b3 ladder |
 | Check route-selection 2 (ordering): the three rules | prefix → AD → metric | metric b4 (the funnel, in order) and b5 (exam pin); the rail chips through contains–metric |
-| Check nat-pat 1: what is the inside local address | the device's real private address | nat-why b4 (NatWords grid); pat-table b5 |
+| Check nat-pat 1: what is the inside local address | the device's real private address | nat-why b5 (NatWords grid), b7 (the mix-up, r1); pat-table b5 |
 | Check nat-pat 2: server behind PAT reachable on TCP 443 | a port forwarding rule | nat-limits b0–b1 |
 | Check fhrp 1: hosts' default gateway with an FHRP | the virtual IP | vip b0, b3; hsrp b4 ("its gateway is still dot one") |
 | Check fhrp 2: the open-standard FHRP | VRRP | fhrp-kinds b1, b6 pin |
@@ -131,7 +131,9 @@ Counted by script from the SAY lines below (scratchpad l21/p2/plancheck.py; the 
 - **Split check:** this part matches its homework exactly (pages 7–11, Labs 27–28); it can't split further without
   separating Lab 27 from the NAT pages or Lab 28 from FHRP.
 - No spoken video durations; lab times are spoken in the class plan and the homework only. The half-time line ("We're
-  about halfway through today's class") opens nat-limits b0 at 53% of the words (2,529 of 4,801, v3).
+  about halfway through today's class") opened nat-limits b0 at 53% of the words (2,529 of 4,801, v3). **Panel round 1:**
+  it moved to the topic boundary, stick-why b0 ("That's routes and NAT done, and we're past halfway…", ≈ 57% of 5,026
+  words), with one normalising line; the part is now 5,026 words, 119 beats (≈ 31 min at 162 wpm).
 
 ## Addresses and names (one source of truth: the chapter pages and the labs; every number checked by script)
 - **Brightwater Veterinary Clinic**, mentor **Dana**, the learner = the junior tech. Two lab worlds, as in the labs:
@@ -509,7 +511,8 @@ b3 SAY: "Now a packet arrives for ten dot one dot two dot five. Check it against
   the card's right edge (desktop (580, 190), phone (500, 440)).
 - Also on the words: «five» the chip pulses at HQ.
 
-b4 SAY: "Most people's first instinct is the static route: its administrative distance, one, beats OSPF's one hundred ten. That instinct is wrong. If Lab twenty-six's step three comes to mind, hold that thought. You'll have the full answer in a few minutes."
+b4 SAY: "Most people's first instinct is the static route: its administrative distance, A D for short, is one, and that beats OSPF's one hundred ten. That instinct is wrong. If you did Lab twenty-six, step three already showed you the answer, so hold that thought. You'll have the full reason in a few minutes."
+- r1 (panel round 1): beginner M3 + lead, "A D for short" where administrative distance is FIRST named in this part (the rail's "Lowest AD" and longest's "AD first? ✕" come before ad); new cue «short→short4» (a small "AD" tag beside the ringed "1"; visual-p2-c.md). Pronunciation: "A D" needs a SPOKEN rule (eh D). Teacher S: the lab step reference rephrased.
 - SHOW: «instinct» row 1 glows; «distance» row 1's "1" in "[1/0]" gets an amber ring; «hundred» row 2's "110" gets an
   amber ring; «wrong» a neutral ✕ (XBadge `tone: 'neutral'`) on row 1's glow (wrong by design, not a fault); «Lab» a small
   tag "Lab 26 · step 3" (19 / 700) beside the "?" pill (desktop start-anchored (580, 226), under the pill; phone
@@ -523,7 +526,8 @@ b5 SAY: "That's the first job on Dana's whiteboard today. Here are the other thr
   with card 1 "Which route?" / "10.1.2.5 at HQ" and a small `fork` glyph in its top-right; «three» cards 2–4 draw as
   dashed outlines with their numbers only.
 
-b6 SAY: "Two: the backup internet line from chapter one point five. When the main line fails, a floating static route sends traffic out the backup, just as you learned last class. That happens on R1, the main clinic's edge router, in your clinic file; HQ, North and South live in a separate file. R1 itself gets through. But the front desk PC doesn't: its replies never come back."
+b6 SAY: "Two: the backup internet line from chapter one point five. When the main line fails, a floating static route sends traffic out the backup, just as you learned last class. That happens on R1, the main clinic's edge router, in your clinic file, not on HQ. R1 itself gets through. But the front desk PC doesn't: its replies never come back."
+- r1 (beginner #9, teacher S): the two-files clause trimmed to "in your clinic file, not on HQ"; «HQ→hqtag» unchanged, «HQ→separate6» (the ≠ pulse now lands with the ≠ itself; "separate" is no longer spoken). The file tags stay on screen (phone #10 wants them).
 - SHOW: «backup» card 2 solid, title "Backup line", a `modem` glyph; «floating» its sub line 1 "floating route: ✓";
   «R1→r1tag» (v2, the R1-vs-HQ decision: beginner M1, teacher M2) a file tag beside the board, "R1 · clinic file" with
   "Labs 5, 15, 23, 27" under it (desktop: the free column right of the board, start-anchored x 620, y 150 / 174, 19 / 700 then
@@ -612,12 +616,14 @@ b0 SAY: "You've done part one, pages one to six, and Lab twenty-six. This video 
   «choosing→choosing0» its description types (desktop one line ≈ 61 characters ≈ 640 units; phone one line "p7 routes ·
   p8 NAT · p9–10 · p11"); «reference» the description finishes and the row glows once.
 
-b1 SAY: "Then two labs. Lab twenty-seven, Two Doors to the Internet, opens your dual-stack file from Lab twenty-three. You'll make the backup line take over by itself, and share one address with PAT."
+b1 SAY: "Then two labs. Lab twenty-seven, Two Doors to the Internet, opens your dual-stack file from Lab twenty-three. You'll make the backup line take over by itself, and let the PCs share one public address with PAT."
+- r1 (teacher M7): "let the PCs share one public address with PAT"; cues unchanged.
 - SHOW: «labs→labs» two dashed lab-row outlines; «twenty-seven→l27» the Lab 27 row "Lab 27: Two Doors to the Internet";
   «opens→o27» "opens brightwater-1-8-dualstack.pkt" types; «twenty-three» the row pulses (Lab 23 made the file);
   «backup→d27» "~50 min · Backup line: floating + PAT" types (1.2 s); «PAT» the row glows.
 
-b2 SAY: "Lab twenty-eight, One Cable, Two Routers, opens the new building's file from Lab twenty-one. You'll route three VLANs over one cable, then add a second router behind a shared gateway address."
+b2 SAY: "Lab twenty-eight, One Cable, Two Routers, opens the new building's file from Lab twenty-one. You'll route three networks over one cable, then add a second router behind a shared gateway address."
+- r1 (teacher M7): "three networks" (VLANs aren't taught yet); «networks→d28».
 - SHOW: «twenty-eight→l28» the Lab 28 row "Lab 28: One Cable, Two Routers"; «opens→o28» "opens brightwater-1-7-vlsm.pkt";
   «twenty-one» the row pulses (Lab 21 made the file); «VLANs→d28» "~65 min · Router on a stick + HSRP" types; «gateway» the row
   glows.
@@ -638,7 +644,8 @@ below, empty (desktop y 290–500; phone, v2 motion S10, moved up so no band sit
 range-text lane y 460, the axis y 500, ticks y 524, and a lower lane y 560–640 for at most two pills at a time). The why
 lane (phone y 250) sits between the card and the bars. ClinicRouters is not drawn (motion: one picture per job).
 
-b0 SAY: "Back to HQ's three routes. A router chooses with three rules, always in the same order. But before any rule, it asks one question of every route: does this route contain the destination address at all?"
+b0 SAY: "Back to HQ's three routes. A router chooses with three rules, always in the same order, and the exam tests them hard, so we'll take them one at a time. But before any rule, it asks one question of every route: does this route contain the destination address at all?"
+- r1 (teacher M5): the exam line added; new cues «exam→exam0», «time→time0» (see visual-p2-c.md).
 - SHOW: «Back» the card pulses; «rules» the RulesRail's three chips draw solid (numbers "1" "2" "3", no text yet);
   «order» a thin arrow runs left to right under the rail (0.6 s); «question» a pill "contains the address?" (20 / 800)
   in the empty why lane (desktop start-anchored (610, 240), where the /0 bar won't draw; phone the lower lane, (40, 580));
@@ -796,7 +803,8 @@ b2 SAY: "And the losing route doesn't even appear in the routing table. Show ip 
   fades to a ghost and the floating row glides up into its place (`at`), solid, tag "floats in" (amber) — the what-if
   demo (1.5 s), then both return. (This is R1's table, in the clinic: Part 1's floating scene, recalled.)
 
-b3 SAY: "Here's the trust ranking from last class. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. EIGRP routes copied in from another source, one seventy. Internal BGP, two hundred. And your floating static, two fifty. Today we add three more. Connected networks, zero, the most trusted of all. RIP, the Routing Information Protocol, one hundred twenty. And two fifty-five, which means the route is never installed."
+b3 SAY: "Here's the trust ranking from last class. Connected networks, zero, the most trusted of all. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. RIP, one hundred twenty. External EIGRP, routes EIGRP brought in from outside, one seventy. Internal BGP, two hundred. And your floating static, two fifty. Today we add one more: two fifty-five, which means the route is never installed."
+- r1 (lead: Part 1's final now teaches connected 0 and RIP 120 too; beginner #5): the whole ranking is recalled from last class, only 255 is new; «Connected» lands first; «brought→copied3»; «Today→three3» (only the 255 chip is a fresh ghost now); «RIP→info3».
 - SHOW: «trust» the R1 card and the desktop "Part 1" callback fade to 0 (phone: the HQ card, the R1 card and lanes A / B
   fade to 0 and the `v` axis draws); chips pop on
   their words, at Part 1's final-scene lanes on desktop (lane 0: static 1, EIGRP 90, EIGRP ext 170, floating 250; lane 1:
@@ -818,7 +826,8 @@ b3 SAY: "Here's the trust ranking from last class. Static, one. External BGP, tw
   two lines "↑ lower =" / "more trusted" at `arrowAt` (330, 190) (per shared request R12; v2, phone M13: at (260, 96) it
   met connected 0's "new" tag at 248–290), clear of every chip (eBGP 20 at y 156 ends x 192; EIGRP 90 sits at y 290).
 
-b4 SAY: "Here's how I remember it. What you set up yourself is trusted most: the cable you plugged in, zero, and the route you typed, one. Then the routing protocols, and the one to learn by heart is external BGP, twenty, at the top of them. And routes that arrived second-hand, copied in from another source or passed along inside your own network, sit near the bottom."
+b4 SAY: "Here's how I remember it. What you set up yourself is trusted most: the cable you plugged in, zero, and the route you typed, one. Then the routing protocols, from external BGP, twenty, to RIP, one hundred twenty. Routes that arrived second-hand sit near the bottom: external EIGRP, and internal BGP, passed between BGP routers inside your own network. Your floating static sits below them, on purpose. Learn all nine by heart; two fifty-five you only need to recognise."
+- r1 (teacher M1, SME I2, lead: the list matches Part 1's nine): new cues «RIP→rip4», «floating→floating4», «purpose→purpose4», «recognise→recognise4»; «external#2→copied4»; «heart» now lights all nine chips.
 - SHOW: «yourself» the arrow "lower = more trusted" fades on both layouts (v1.1: on desktop the brackets' row takes its place
   under the axis; on the phone the first bracket's label, at x 350 beside the 0 / 1 chips, would cross it) and a
   bracket under the axis spans the "connected 0" and "static 1" chips (desktop x 40–192, y 482, below the lane-3 chip's
@@ -884,7 +893,8 @@ b1 SAY: "HQ to South's loopback, which stands in for South's LAN: ten dot two do
   "loopback as a LAN") a note line types in the card's first row slot, "South's LAN = loopback 10.2.0.1" (19 / 700; desktop
   (500, 150); phone (40, 452)); «LAN→lan1» the LAN chip pulses. The note fades on the word "decides" as the rows type.
 
-b2 SAY: "If the costs tie, the router keeps both. In Lab twenty-six, HQ's route to the link between North and South showed two via lines with the same cost. That's equal-cost multipath, or ECMP: the traffic is shared across both paths."
+b2 SAY: "If the costs tie, the router keeps both. In Lab twenty-six, HQ's route to the small network on the cable between North and South showed two via lines with the same cost. That's equal-cost multipath, or ECMP: the traffic is shared across both paths."
+- r1 (beginner #4): "the small network on the cable"; «cable→link2».
 - SHOW: «tie» both traces glow equally; «Lab» the card's title retypes "HQ's routes" (`titleP`; v2, phone S8: it now
   holds a route that isn't to South) and a small tag "Lab 26 · step 3" types after it (desktop end-anchored (900, 110); phone
   end-anchored (506, 418)); «link» the North–South line glows and its label "172.16.3.0/30" comes on INSIDE the triangle
@@ -893,7 +903,8 @@ b2 SAY: "If the costs tie, the router keeps both. In Lab twenty-six, HQ's route 
   433 units; on the phone it is the card's third line); «ECMP» a pill "ECMP"; «shared»
   two `pkts` alternate on the two paths HQ → North → the link and HQ → South → the link (loop, 1.2 s each).
 
-b3 SAY: "Here's the trap. A metric only means something inside its own protocol. OSPF's cost of two and an EIGRP metric of one hundred thirty thousand, eight hundred sixteen measure completely different things. It's like comparing kilometres with kilograms. That's why administrative distance exists: it decides between protocols, and the metric decides within one."
+b3 SAY: "Here's the trap. A metric only means something inside its own protocol. Take OSPF's cost of two, and an EIGRP metric, say one hundred thirty thousand, eight hundred sixteen. They measure completely different things, like kilometres and kilograms. That's why administrative distance exists: it decides between protocols, and the metric decides within one."
+- r1 (lead): the six-digit metric ends its own subtitle chunk ("say one hundred thirty thousand, eight hundred sixteen."); cues unchanged.
 - SHOW: «trap» ClinicRouters and the card fade to 0; two route chips appear side by side (desktop centred at (300, 250) and
   (660, 250); phone stacked, start-anchored at x 60, y 200 / 300, so both "[" sit at character 15 and a vertical bracket can
   join the two AD values and another the two metrics): "O 10.2.0.0/24 [110/2]" and "D 10.2.0.0/24 [90/130816]" (v2, SME
@@ -910,7 +921,8 @@ b4 SAY: "So here are all three rules, in the order the router uses them. One: lo
   (/22, /0), the /24 passes; «Two» bar 2 types "2 · Same prefix: lowest AD"; «Three#2→r3» bar 3 types "3 · One protocol: lowest
   metric"; «ties» its sub "ties → ECMP" types (19 / 700).
 
-b5 SAY: "On the exam: route selection is longest prefix first, then administrative distance, then metric. Know the distances: connected zero, static one, eBGP twenty, EIGRP ninety, OSPF one hundred ten, RIP one hundred twenty, and iBGP two hundred."
+b5 SAY: "On the exam: route selection checks prefix length first, and the longest wins, then administrative distance, then metric. Know the distances: connected zero, static one, eBGP twenty, EIGRP ninety, OSPF one hundred ten, RIP one hundred twenty, external EIGRP one seventy, iBGP two hundred, and a floating static, often two fifty."
+- r1 (SME I1: the objective's words "prefix length"; lead: the list matches Part 1's nine).
 - PIN: `{ type: 'exam', at: 'bottom' }` (the card text is this narration, a static card; the funnel stays above it).
 
 b6 SAY: "Page seven has a route lookup tool. Type any destination, and it shows which routes match and which rule decides. Try it tonight."
@@ -927,7 +939,7 @@ y 130 / 270 / 410 (two-line text, 20 / 800).
 Set from frame 1: TwoDoors (Part-2 drawing; desktop in x 40–600, phone y 60–470; see "Part-2-only drawings") at full,
 names only on the nodes the beats name (R1, FrontDesk, WebHost appear with their words; SW1, ExamRoom, Records and the two
 providers are drawn unlabelled at 70% until their names come on in b0); both provider links solid, the backup link through
-its small cable modem (v2, motion M13 / phone M7: desktop (242, 216), phone (150, 210), so b4's boundary passes under it,
+its small cable modem (v2, motion M13 / phone M7: desktop (242, 216), phone (150, 210), so b5's boundary passes under it,
 not through it); the right panel (desktop x 516–920, y 84–500; phone y 480–650) empty. The dock lane holds the board's
 card 2 from b0 on. Every PktChip here is 220 wide (per shared request R15, PktChip `w`), its address and its port on
 separate lines.
@@ -947,20 +959,30 @@ b0 SAY: "Job two: the backup line. Here's R1, the main clinic's edge router from
   172), x 180–400, y 134–210, under the cloud and left of the main provider; v3, phone confirmation N4: WebHost's phone sub
   "web server" fades as the chip arrives, its name stays).
 
-b1 SAY: "The request may get there. But look at its source address: one ninety-two dot one sixty-eight dot ten dot eleven, a private address from chapter one point seven. WebHost replies to that address, and no router on the internet, the backup provider included, has a route to private addresses. The main line only ever worked because the main provider was given a route to the clinic's network back in Lab five; on the real internet, no provider would have one. The reply is lost."
+b1 SAY: "The request may get there. But look at its source address: one ninety-two dot one sixty-eight dot ten dot eleven, a private address from chapter one point seven. WebHost replies to that address, and no router on the internet, the backup provider included, has a route to private addresses. The reply is lost."
+- r1 (panel round 1, teacher M6 / beginner M1, lead: the Lab 5 sentence moved to its own beat, b2, where the learner's
+  instinct is named first; the old b2–b5 are now b3–b6).
 - SHOW: «there» a ✓ on the parked chip (v2, SME S12: "may", because real providers usually drop private sources at
   their edge; in Lab 27 it arrives); «source» the chip's ip line types "src 192.168.10.11" (b0's two R1 tags fade);
   «private» that line turns amber with a tag "private (RFC 1918)"; «replies» a reply chip (lab "reply", ip "to
   192.168.10.11") leaves WebHost; «internet→inet1» it enters the internet cloud; «included» the backup provider glows;
-  «route» the reply stops at the cloud with a "?" pill; «worked» the greyed main link glows faintly (it worked before
-  today); «given» the main provider glows; «five» (v2, teacher M4 + the brief's decision, Lab 27 step 3's own reason) a
-  chip in the right panel, amber (a look-alike: a lab shortcut, not how the internet works): "Lab 5: the main ISP" /
-  "was given a route to the clinic" (desktop start-anchored x 640, y 140 / 164; phone x 24, y 500 / 524); «real» under it a
-  tag "real internet: no route" / "to 192.168.x.x" (desktop y 204 / 228; phone y 560 / 584); «lost» a red ✕ on the reply chip
-  (a real fault); the reply, the parked request and the two right-panel tags fade (v2, motion M13: the request no longer
-  stays parked by WebHost).
+  «route» the reply stops at the cloud with a "?" pill; «lost» a red ✕ on the reply chip (a real fault); the reply stays
+  with its ✕ to the end of the beat (r1: motion M3, the reply runs back WebHost → cloud → BackupISP and dies AT BackupISP,
+  see visual-p2-d.md).
 
-b2 SAY: "So why does R1's own traffic get through? R1 sends from its own address on the backup link, one ninety-two dot zero dot two dot two. Like WebHost's address, it comes from the documentation ranges in chapter one point seven, standing in for a real public address. The backup provider is connected to that address, so its replies find their way home."
+b2 SAY: "You might be thinking: the main line worked without any of this. It did, but only because back in Lab five, the main provider was given a route to the clinic's network: a lab shortcut no real provider would take. On the real internet, the main line would need NAT too."
+- r1 (new beat, teacher M6 / beginner M1 / lead). Cue keys kept from the old b1 (worked1, given1, five1, real1) + new
+  thinking2, shortcut2, nat2.
+- SHOW: «thinking» the dead reply and the parked request fade; «worked» the greyed main link glows faintly (it worked
+  before today); «given» the main provider glows; «five» (v2, teacher M4 + the brief's decision, Lab 27 step 3's own
+  reason) a chip in the right panel, amber (a look-alike: a lab shortcut, not how the internet works): "Lab 5: the main
+  ISP" / "was given a route to the clinic" (desktop start-anchored x 640, y 214 / 256 / 280; phone x 24, y 500 / 540);
+  «shortcut» the chip gets a small "lab shortcut" tag; «real#2→real1» under it a tag "real internet: no route" / "to
+  192.168.x.x" (desktop y 320 / 344; phone y 584 / 610); «NAT→nat2» a dashed "NAT?" pill on the main link (it fades on
+  b3's "own" with the two right-panel tags).
+
+b3 SAY: "So why does R1's own traffic get through? R1 sends from its own address on the backup link, one ninety-two dot zero dot two dot two. Like WebHost's address, treat it as a real public one. The backup provider is connected to that address, so its replies find their way home."
+- r1 (beginner #8: one layer of pretend, not two; Part 1's sources b2 already taught the documentation ranges): «treat→documentation2» (the right-panel note "documentation ranges (1.7) = stand-ins for public IPs" still types, on screen only).
 - SHOW: «own» R1 glows; «link» the backup link's tag retypes "backup · G0/2 192.0.2.2" (mono 19 for the address);
   «WebHost's→wh2» WebHost's address "198.51.100.10" (mono 19) types under its sub; «documentation» (v2, beginner M3 + the
   brief's decision: these are chapter 1.7's documentation ranges standing in for public addresses, so "private can't
@@ -971,16 +993,16 @@ b2 SAY: "So why does R1's own traffic get through? R1 sends from its own address
   link; «home» a small chip "from 192.0.2.2" makes the round trip R1 → backup provider → R1 with ✓ (1.0 s).
 - Also on the words: «sends» a small chip forms at R1 (label "R1's own"); «provider» the backup provider glows (before its link glows on "connected").
 
-b3 SAY: "That's the fix. If R1 rewrites the front desk's packets so they come from one ninety-two dot zero dot two dot two, the replies come back to R1, and R1 rewrites them back. That rewriting is network address translation: NAT."
+b4 SAY: "That's the fix. If R1 rewrites the front desk's packets so they come from one ninety-two dot zero dot two dot two, the replies come back to R1, and R1 rewrites them back. That rewriting is network address translation: NAT."
 - SHOW: «fix» the documentation tag fades; a new request chip "src 192.168.10.11" leaves FrontDesk and parks AT R1, touching
   its right side (v2, motion M13 / phone M7: desktop (480, 324), x 370–590, y 286–362, clear of R1's and SW1's icons (x ≤ 348) and of
   the "floating static ✓" tag; phone (404, 300), x 294–514, y 262–338, clear of R1 and SW1 at x ≤ 291); «rewrites» on the
   spot its src strikes (amber: this changes; the rewrite happens at R1, not in a far-off chip: the 1.3 lesson); «come» it
   retypes "src 192.0.2.2"; «replies» it runs out, and a reply "to 192.0.2.2" comes back and parks in the same spot;
   «rewrites#2→rwb3» the reply's dst strikes and retypes "to 192.168.10.11"; «translation» it runs to FrontDesk with ✓ (no
-  chip is left at R1 when b4's grid draws); «NAT» a `nat` glyph pill "NAT" on R1.
+  chip is left at R1 when b5's grid draws); «NAT» a `nat` glyph pill "NAT" on R1.
 
-b4 SAY: "NAT has its own words for these addresses, and the exam uses them. Inside means your network, and outside means the internet. Local is an address as seen from inside, and global is how it's seen from outside. So the front desk's real address is its inside local address. The public address it appears as is its inside global address."
+b5 SAY: "NAT has its own words for these addresses, and the exam uses them. Inside means your network, and outside means the internet. Local is an address as seen from inside, and global is how it's seen from outside. So the front desk's real address is its inside local address. The public address it appears as is its inside global address."
 - SHOW: «own» the right panel's NatWords grid (Part-2 drawing: 2 × 2, rows "inside" / "outside", columns "local" /
   "global") draws its frame; «Inside» a dashed boundary across the map between the providers and R1 (v2, motion M13 /
   phone M7: desktop y 236, under the modem (bottom y 229) and above R1's icon (top y 242), with "outside" start-anchored at
@@ -996,17 +1018,25 @@ b4 SAY: "NAT has its own words for these addresses, and the exam uses them. Insi
   104–304 / 304–504), column headers at y 486, rows y 494–560 / 560–626; values mono 20 ("192.168.10.11" ≈ 156); subs ≤ 13
   characters on both layouts: "real address", "seen outside", "server's real", "usually same".
 
-b5 SAY: "The server's side has names too. Its real public address is the outside global address, and outside local is how it looks from inside, which is usually the same. Inside local and inside global are the two you'll use most."
+b6 SAY: "The server's side has names too. Its real public address is the outside global address, and outside local is how it looks from inside, which is usually the same. Inside local and inside global are the two you'll use most."
 - SHOW: «server's» WebHost glows; «global» cell outside-global types "198.51.100.10" with sub "server's real";
   «same» cell outside-local types "198.51.100.10" with sub "usually same" (the same address, seen from inside); «most» the two inside cells glow.
 - Also on the words: «local» the outside-local cell's frame glows (before its text on "same").
 
-Motion: one main mover per beat (the request's trip → the lost reply and the Lab 5 chip → R1's own round trip → the
-rewrite at R1 → the grid's labels → the outside cells). Longest run with nothing new: ≤ 12 words (script).
+b7 SAY: "Here's the one people trip on. Inside global sounds as if it belongs to the internet, but it's still your front desk PC, just as the internet sees it. Inside or outside says whose device it is; local or global says who's looking. If that feels slippery now, that's normal: the translation table in a minute makes it concrete."
+- r1 (new beat, teacher M2 + lead: the inside-global mix-up named and normalised).
+- SHOW: «trip» the inside-global cell glows amber; «global→ig7» its header "global" pulses; «belongs» a dashed arrow from
+  the cell toward the cloud with a small "?" (the wrong reading); «front» the arrow swings back to FrontDesk (it fades) and
+  FrontDesk glows; «sees» the cell's sub "seen outside" glows; «whose» the row labels get a bracket "whose device"
+  (desktop left of the row labels; phone over them); «looking» the column headers get a bracket "who's looking";
+  «normal» both brackets settle; «table» the grid steps back to 70% (pat-table's table comes next).
+
+Motion: one main mover per beat (the request's trip → the lost reply → the Lab 5 chip → R1's own round trip → the
+rewrite at R1 → the grid's labels → the outside cells → the mix-up on the grid). Longest run with nothing new: ≤ 12 words (script).
 Phone: TwoDoors in y 60–470 (cloud (200, 90), WebHost (420, 90), backup provider (110, 190), the modem (150, 210), main
 provider (430, 190), R1 (270, 270), SW1 (270, 330), PCs at y 400; names 19, addresses mono 19 only where spoken); chips park
 at (404, 300), x 294–514, y 262–338 (w 220), beside R1 and clear of WebHost (y ≤ 118) and of the PCs' names (y 436); the
-right panel (y 480–650) holds at most two tags at a time in b0–b3, then the grid (b4–b5).
+right panel (y 480–650) holds at most two tags at a time in b0–b4, then the grid (b5–b7).
 
 ### 10 · nat-kinds — Three kinds of NAT (`nat-kinds`, new; NatKinds)
 Set from frame 1: three empty dashed panels (desktop x 40–320 / 340–620 / 640–920, y 84–470; phone stacked x 24–516,
@@ -1017,7 +1047,8 @@ b0 SAY: "There are three kinds of NAT, and the difference is how many inside dev
   700); «static» panel 1's title "Static NAT"; «one» its sub "one-to-one"; «maps» an inside device glyph and a "public"
   tile joined by a fixed double arrow (no addresses).
 
-b1 SAY: "That's for a server the outside must reach at a fixed address. It costs one public address per server."
+b1 SAY: "That's for a server the outside must reach at a fixed address. Say the clinic hosted its own booking server: static NAT would give that one server its own public address. It costs one public address per server."
+- r1 (teacher S, a concrete static NAT example): new cue «booking→booking1».
 - SHOW: «server» the inside glyph becomes a server glyph "server"; «reach» an outside user glyph sends an arrow in to the
   public tile and on to the server, ✓; «costs» a tag "1 public address per server".
 
@@ -1079,7 +1110,8 @@ b2 SAY: "Now the exam room PC sends from dot twelve. And by chance, it also pick
 - Also on the words: «use» row 1's inside-global cell "192.0.2.2:49200" glows amber.
 - Also on the words: «port#2→port2b» the ":49200" part of that cell glows.
 
-b3 SAY: "It picks a different outside port: forty-nine two oh one. Source one ninety-two dot zero dot two dot two, port forty-nine two oh one, goes into the second row. If you saw that the port is what has to stay unique, you've got the whole idea of PAT."
+b3 SAY: "It picks a different free outside port, here forty-nine two oh one. Source one ninety-two dot zero dot two dot two, port forty-nine two oh one, goes into the second row. If you saw that the port is what has to stay unique, you've got the whole idea of PAT."
+- r1 (SME I6): "a different free outside port, here …"; cues unchanged.
 - SHOW: «different» at R1 the chip's src retypes "src 192.0.2.2" (amber); «port» its port "49200" retypes "49201" (amber);
   «Source» row 2 types its first two cells "192.168.10.12:49200" | "192.0.2.2:49201"; «row» its outside cell
   "198.51.100.10:443" and the chip runs on to WebHost; «unique» the inside-global column glows down both rows (":49200" /
@@ -1101,7 +1133,8 @@ b5 SAY: "Read the table one row at a time. Inside local is each PC's real addres
 - Phone: the cards' labels glow ("Inside local", "Inside global", "Outside", 19 / 700 at x 40; values mono 20 end-anchored
   at x 500).
 
-b6 SAY: "In Lab twenty-seven, a test server at the backup provider stands in for the internet, and you'll read this table on R1 with show ip nat translations. Pings have no port, so ICMP's query ID plays the part of the port."
+b6 SAY: "In Lab twenty-seven, WebHost sits behind the main provider, so the backup provider's test server, one ninety-two dot zero dot two dot two hundred, stands in for it. You'll give R1 a short list of the inside addresses to translate, and read this table with show ip nat translations. Pings have no port, so ICMP's query ID plays the part of the port."
+- r1 (SME M3, lead; teacher M4's list line): WebHost sits behind the main provider in Lab 27, so the backup provider's test server stands in; R1's list of inside addresses named for one-trip b3; «stands→internet6» (WebHost dims), new «main→main6», «list→list6».
 - SHOW: (v2, motion M12: np-1-4's LabStrip is one line + a sub line + up to two right-end items, so it is used that way,
   full width where nothing else is) «Lab» the boundary's two labels fade and its top end shortens to y 310 (v3, motion
   confirmation N11: they sat inside the strip band, and the strip's fill is a 12% tint), then a LabStrip, desktop x 40–920, y 238–302 (between the table, bottom 230, and the
@@ -1125,7 +1158,8 @@ fade after their run); the lab strip y 300–370 in b6; two cards y 384–504 / 
 Set from frame 1: pat-table's end state (the flow, both rows; no chips; the LabStrip gone). Records drawn on the inside
 (desktop (200, 450) beside ExamRoom; phone (190, 240)), unlabelled until named.
 
-b0 SAY: "We're about halfway through today's class. One gap in PAT: it only handles conversations that start inside. A request that arrives from the internet matches no row, so R1 has nowhere to send it."
+b0 SAY: "One gap in PAT: it only handles conversations that start inside. A request that arrives from the internet matches no row, so R1 has nowhere to send it."
+- r1 (teacher M5, lead): the halfway line moved to stick-why b0; «halfway» gone (drop the "½" pill, visual-p2-d.md).
 - SHOW: «halfway» a small "½" progress pill beside the dock chip (desktop (380, 46); phone start-anchored (40, 46), at the
   lane's other end from the dock chip, which runs x 306–506: v2, phone M24); «inside» both table rows glow (both started
   inside); «arrives» an inbound chip "to 192.0.2.2:443" (a one-line KIT Chip, mono 19 ≈ 205 wide: v2, motion S14, on the
@@ -1176,7 +1210,8 @@ Set from frame 1: BldgMap in its `cables` mode (Part-2 drawing): NewBldg (deskto
 separate cables to StaffPC, ExamPC, LabPC (desktop y 420 at x 200 / 480 / 760; phone y 420 at x 90 / 270 / 450), the PCs'
 names drawn (recalled from chapter 1.7's lab), no addresses, no port labels; BldgSW and BldgR2 not drawn.
 
-b0 SAY: "Job three: the new building. In Lab twenty-one, back in chapter one point seven, you carved its block into three subnets and gave each one its own router port and cable: staff, exam rooms, and lab equipment."
+b0 SAY: "That's routes and NAT done, and we're past halfway through today's class. If the NAT words are still settling, that's normal: Lab twenty-seven's translation table is where they click. Job three: the new building. In Lab twenty-one, back in chapter one point seven, you carved its block into three subnets and gave each one its own router port and cable: staff, exam rooms, and lab equipment."
+- r1 (teacher M5, lead): the check-in at the topic boundary, with one normalising line; new cues «done→done0», «halfway→halfway0», «normal→normal0», «click→click0»; «Lab#2→lab0» (the first "Lab" is now Lab 27).
 - SHOW: «Job» the dock chip "New building · 3 subnets, 1 cable"; «subnets» three subnet tags under the PCs' names (mono
   19): "172.16.40.0/25", "172.16.40.128/26", "172.16.40.192/27" (phone: "…40.0/25", "…40.128/26", "…40.192/27"); «port» port
   labels at NewBldg's cable ends "G0/0", "G0/1", "G0/2" (19 / 700); «staff» StaffPC glows; «rooms» ExamPC glows;
@@ -1300,7 +1335,8 @@ b3 SAY: "Three: dot thirty tags it VLAN thirty and sends it back down the same c
   «down» the chip descends the same trunk (0.8 s); «Four» step slot 4 "4 · tag removed, delivered"; «removes» the tag cell
   drops off at the switch; «delivers» the chip reaches LabPC with ✓.
 
-b4 SAY: "So every routed packet crosses the trunk twice, up and back down, and every VLAN shares that one link's bandwidth. That's router on a stick's trade-off. It saves ports and cables, and it suits a small site like the new building. Job three, done."
+b4 SAY: "So every packet routed between VLANs crosses the trunk twice, up and back down, and every VLAN shares that one link's bandwidth. That's router on a stick's trade-off. It saves ports and cables, and it suits a small site like the new building. Job three, done."
+- r1 (SME I4, lead): "every packet routed between VLANs"; cues unchanged.
 - SHOW: (v3, motion confirmation N13: b4's items get places and leave before b5) «twice» a "× 2" pill on the trunk with an
   up and a down arrow; «shares» a capacity bar split in three labelled parts "10 | 20 | 30" (19 / 700, no colour coding);
   «trade-off» a pill "trade-off"; «saves» a ✓ tag "1 port, 1 cable" (desktop: the bar, the pill and the tags in the free
@@ -1308,7 +1344,8 @@ b4 SAY: "So every routed packet crosses the trunk twice, up and back down, and e
   tags one at a time on line 2); they all fade on b5's word "layer"; «done» the dock chip retypes "New building ✓ · router on a stick" (mark `done`; sfx chime on key `done4`).
 - Also on the words: «routed» the trunk glows; «suits» a tag "small site" (in the same right-half / step-lane place); «building» the building's dashed outline glows.
 
-b5 SAY: "Bigger sites route between VLANs inside a layer three switch instead, with a virtual interface for each VLAN, called an SVI. That's chapter two point two. And subinterfaces aren't only for VLANs: on a WAN link they give one physical connection several logical circuits to different sites."
+b5 SAY: "Bigger sites route between VLANs inside a layer three switch instead, with a virtual interface for each VLAN, called an SVI. That's chapter two point two. And subinterfaces aren't only for VLANs: one physical link to a provider can carry separate connections to several sites, one subinterface each."
+- r1 (beginner #6): the WAN sentence in plain words; «provider→wan5».
 - SHOW: «layer» the route card fades, and a ghost layer 3 switch (Dev `switch` + a small "L3" badge, np-1-6 L3Badge)
   draws beside BldgSW (dashed: a what-if; desktop (640, 260), its tag ABOVE it at (640, 222), clear of the BldgSW → LabPC
   cable; phone (420, 270), its tag under it on two lines at (420, 310 / 334)); «SVI» its tag "SVI per VLAN · chapter 2.2"
@@ -1326,7 +1363,8 @@ lane.
 Set from frame 1: BldgMap `stick` (NewBldg, BldgSW, three PCs; BldgR2 not drawn); a small ConfigCard above StaffPC (desktop
 (200, 330); phone (90, 330)) empty.
 
-b0 SAY: "Job four: the staff network can't go down. Every PC has exactly one default gateway address, and StaffPC's is one seventy-two dot sixteen dot forty dot one, on NewBldg. If NewBldg fails, every staff PC is cut off."
+b0 SAY: "Job four: the staff network can't go down. Every PC has exactly one default gateway address. StaffPC's gateway, on NewBldg, is one seventy-two dot sixteen dot forty dot one. If NewBldg fails, every staff PC is cut off."
+- r1 (phone #20): no subtitle chunk ends "and StaffPC's is"; «NewBldg» now comes before the address types.
 - SHOW: «Job» the dock chip "Second router · same gateway"; «gateway» StaffPC's ConfigCard types "Default gateway" + "172.16
   .40.1" (19 / 700 + mono 19); «NewBldg» NewBldg glows with the tag ".1"; «fails» NewBldg goes dark (np-1-6 Dev `dark`, red
   ✕: a real fault); «off» StaffPC goes offline (Dev `offline`, red dot) and its packet chip stops at the switch with a red ✕.
@@ -1415,7 +1453,8 @@ b1 SAY: "In Lab twenty-eight, you'll give NewBldg a priority of one hundred ten,
   clear, NewBldg "Active" ✓, BldgR2 "Standby".
 - Also on the words: «Lab» a small tag "Lab 28" by NewBldg; «always» NewBldg's meter glows.
 
-b2 SAY: "The active router sends a hello every three seconds. Now watch the clock. NewBldg dies, and the hellos stop. BldgR2 waits for the hold time, ten seconds with no hello by default, before it decides the active router is gone."
+b2 SAY: "Both routers send a hello every three seconds, and BldgR2 listens for NewBldg's. Now watch the clock. NewBldg dies, and the hellos stop. BldgR2 waits for the hold time, ten seconds with no hello by default, before it decides the active router is gone."
+- r1 (SME I7): both routers send hellos; cues unchanged.
 - SHOW: «hello» the axis gets its tick labels ("0 s", "3 s" … "12 s", mono 19) and hello dots (np-1-3 KIT Chip "hello", 19)
   land on the hello row at −6, −3 and 0 s from NewBldg (phone −3 and 0); «three» a bracket "3 s" between two hellos;
   «clock» a playhead appears at 0 s, still, and the hello at 0 s pulses; «dies» (v2, motion M5: the failover plays at its
@@ -1543,7 +1582,8 @@ b1 SAY: "Stop one, the gateway, in the new building's network. StaffPC sends to 
   BldgR2 (neutral, fades).
 - Also on the words: «building's» a dashed outline "new building" (19 / 700) glows around StaffPC, BldgSW, NewBldg, BldgR2 and the VipPill (desktop x 40–580, y 34–250; phone x 24–516, y 50–170).
 
-b2 SAY: "Stop two, the route. NewBldg's only match for WebHost is its default route, toward R1. At R1, in the main clinic, the main default route left the table when the main line went down, so the floating static, distance two fifty, has floated in. It carries the packet to the backup line."
+b2 SAY: "Stop two, the route. NewBldg's only match for WebHost is its default route, toward R1. At R1, in the main clinic, the main default route left the table when R1's main interface went down, so the floating static, distance two fifty, has floated in. It carries the packet to the backup line."
+- r1 (SME I3): the default route leaves when R1's main interface goes down; cues unchanged.
 - SHOW: «Stop» StopCard 2 types "② Route"; «match» a mini route line at NewBldg "S* 0.0.0.0/0 → R1" (mono 19; desktop
   start-anchored (130, 236), with a short leader to NewBldg, clear of the planned link; phone card 2's first line,
   "NewBldg: 0.0.0.0/0 → R1", y 526); «R1» the chip runs the dashed planned link to R1; «left» R1's route lines (desktop the
@@ -1553,7 +1593,8 @@ b2 SAY: "Stop two, the route. NewBldg's only match for WebHost is its default ro
   side.
 - Also on the words: «clinic» a dashed outline "main clinic" glows around R1 only (desktop x 496–596, y 290–392; phone x 270–370, y 220–300; v2 motion M20 / phone M21: the larger outline crossed the mini card).
 
-b3 SAY: "Stop three, the translation, still at R1, with the new building added to its PAT list. On its way out the backup line, R1's PAT rewrites the source from one seventy-two dot sixteen dot forty dot two to R1's own one ninety-two dot zero dot two dot two, with a port of its own, and records the row. WebHost's reply comes back to that address and port, and R1 sends it home to StaffPC."
+b3 SAY: "Stop three, the translation, still at R1. The new building's addresses are private too, so they're added to the list of inside addresses R1 translates. On the way out the backup line, PAT rewrites the source, one seventy-two dot sixteen dot forty dot two, to R1's own address, one ninety-two dot zero dot two dot two, with a port of its own, and records the row. WebHost's reply comes back to that address and port, and R1 sends it home to StaffPC."
+- r1 (lead, teacher M4, beginner M2): no "PAT list"; the building's addresses are private; new «private→private3»; «PAT→pat3b» (PAT is now said once).
 - SHOW: «Stop» StopCard 3 types "③ Translation"; «list→list3» (v2, SME S13: in Lab 27 R1's PAT list covers only
   192.168.10.0/24, so Dana's plan must add the building, said and shown) a tag "PAT list + 172.16.40.0/24" (19 / 700) types
   by R1's "NAT" pill (desktop start-anchored (600, 176), above the mini card; phone card 3's line 1, y 526); «rewrites» AT
@@ -1583,7 +1624,8 @@ b0 SAY: "Back to Dana's whiteboard. Which route wins for ten dot one dot two dot
   "PAT on 192.0.2.2"; «subinterfaces» card 3's answer "subinterfaces + trunk"; «FHRP's» card 4's answer "FHRP: VIP .1".
 - Also on the words: «route» card 1 glows; «OSPF» card 1's answer starts typing; «longest» card 1's ✓ pulses; «front» card 2 glows; «Private» card 2's answer starts typing.
 
-b1 SAY: "Five look-alikes cost the most points. Distance ranks sources for the same prefix; the metric ranks paths inside one protocol. A longer prefix always beats a lower distance. Dynamic NAT lends each active device its own address from a pool; PAT shares one by port. HSRP is Cisco's; VRRP is the open standard. And a subinterface lives on a router; an SVI is a VLAN interface on a switch: a layer three switch routes between them, and even a layer two switch uses one for its own management address."
+b1 SAY: "Five look-alikes cost the most points. Distance ranks sources for the same prefix; the metric ranks paths inside one protocol. A longer prefix always beats a lower distance. Dynamic NAT lends each active device its own address from a pool; PAT shares one by port. HSRP is Cisco's; VRRP is the open standard. And a subinterface lives on a router; an SVI is a VLAN's interface inside a switch, which is how a layer three switch routes between VLANs."
+- r1 (lead, teacher M3, beginner #7): no new fact in the recap; l2b1 and management1 are gone (drop the "layer 2 switch" line, visual-p2-e.md).
 - SHOW: «look-alikes» the board fades to 0 (nothing new over a half-dimmed board) and the LookAlikes heading types "Look-alikes";
   pair cards on their words (np-1-7 LookAlikes `cards` on BOTH layouts, v2 motion M11: desktop's `lines` filled only x
   640–920 and left two-thirds of the frame empty for ≈ 30 s, and five phone cards at a 128 pitch ran off the frame; desktop
@@ -1638,12 +1680,14 @@ b0 SAY: "That's today's class. Your homework is about three hours, so spread it 
   3 evenings"; «seven→p» the pages row lights, its description "Evening 1 · p7–8"; «eight» the row glows;
   «tool→tool0» "· try the p7 tool".
 
-b1 SAY: "Then Lab twenty-seven, Two Doors to the Internet, about fifty minutes, the same evening. It opens the dual-stack file Lab twenty-three saved. You'll add the floating backup route, watch the front desk's replies get lost, fix them with PAT, and read the translation table."
+b1 SAY: "Then Lab twenty-seven, Two Doors to the Internet, about fifty minutes, the same evening. It opens the dual-stack file Lab twenty-three saved, and its first step saves a copy under a new name, so that file stays safe. You'll add the floating backup route, watch the front desk's replies get lost, fix them with PAT, and read the translation table."
+- r1 (phone #6): Lab 27's first step saves a copy; new cue «copy→copy1».
 - SHOW: «twenty-seven→l27» the Lab 27 row; «fifty→d27» "~50 min · Evening 1 · backup + PAT"; «opens→o27» "opens
   brightwater-1-8-dualstack.pkt"; «floating» the row pulses; «lost» the row's description glows; «PAT→pat1» a `nat` glyph pops
   on the row (rowGlyphs); «table» the row glows.
 
-b2 SAY: "Evening two: read pages nine and ten, on first hop redundancy and subinterfaces. Then Lab twenty-eight, One Cable, Two Routers, about sixty-five minutes. It opens the new building's file from Lab twenty-one. You'll build router on a stick, add BldgR2 behind the VIP, then fail NewBldg and watch the VIP move."
+b2 SAY: "Evening two: read pages nine and ten, on first hop redundancy and subinterfaces. Page ten, router on a stick, is the lab's first half, so you can read it first. Then Lab twenty-eight, One Cable, Two Routers, about sixty-five minutes. It opens the new building's file from Lab twenty-one. You'll build router on a stick, add BldgR2 behind the VIP, then shut NewBldg's staff subinterface and watch the VIP move."
+- r1 (SME I5, teacher S, phone #9/#19): page ten can go first; the lab SHUTS NewBldg's staff subinterface; new cues «subinterfaces→subif2», «Page→page2», «half→half2»; «stick#2→stick2»; «shut→fail2».
 - SHOW: «nine→nine2» "· Evening 2 · p9–10" types on the pages row and it pulses; «twenty-eight→l28» the
   Lab 28 row; «sixty-five→d28» "~65 min · Evening 2 · trunk + HSRP"; «opens→o28» "opens brightwater-1-7-vlsm.pkt"; «stick» the
   row pulses; «move→move2» a `router` glyph pops on the row (rowGlyphs).
@@ -1764,7 +1808,7 @@ supported by `classPlan()`, so no component change is needed:
 | A word with two meanings (1.5) | "Gateway" = a host's default gateway only (the FHRP "virtual gateway"; routers' next hops are "next hop"); "table" = routing table or translation table, always named in full on first use per scene; "port" = a switch / router port in stick-why–stick-walk and a TCP/UDP port in the NAT scenes — the two never share a scene |
 | Terms used before they're taught (1.3) | AD and metric (Part 1, recalled in the map b0); candidate (contains b3); ECMP (metric b2, from 1.6); NAT (nat-why b3); inside / outside / local / global (nat-why b4–b5); PAT (nat-kinds b3); access / trunk / 802.1Q (stick-why b2–b3); subinterface (subifs b0); FHRP / VIP (vip b0); active / standby (vip b3); priority, hello, hold time, gratuitous ARP, preemption (hsrp); SVI (stick-walk b5) |
 | A forward reference left hanging | The open's question is answered at longest b1 (≈ 4 min); the four jobs tick in their scenes and again in final; "you'll have the real answer in a few minutes" is kept |
-| No praise after think-moments / no half-time point (1.3) | G1–G3 each praise a different method; half-time at nat-limits b0 (53%) |
+| No praise after think-moments / no half-time point (1.3) | G1–G3 each praise a different method; half-time at nat-limits b0 (53%); r1: moved to stick-why b0 (the routes/NAT → subinterfaces boundary) |
 | Lab detail delivered in class (1.3) | Only what the idea needs: Lab 26's two table facts, Lab 27's test server and `show ip nat translations` + ICMP query ID, Lab 28's .125 / .126 / priority 110 / preempt / Simulation's tag. Not taught: `ip nat inside/outside`, `overload`, access-list 1, `standby` commands, `switchport mode trunk` |
 | A long homework not split into evenings (1.4) | About three hours over three evenings, lab-number order, each reading on its lab's evening |
 | Title card reusing a lab's name (1.4) | "Choosing, Translating, and Sharing the Gateway"; labs are "Two Doors to the Internet", "One Cable, Two Routers" |
@@ -2138,3 +2182,15 @@ then the reconciliation check of names across both files, and APPROVED.
 Checks re-run on every changed beat: plancheck 0 BAD (4,801 words, 117 beats, ≤ 12 words between events); chunks.mjs 0 over
 budget, 0 splits, longest phone phrase 72; checks.py 57 PASS; checks_v2.py 33 PASS. Updated: Status, Length, Scenes table
 (fhrp-kinds 265, final 149), scene-file counts (e 1,235), half-time (2,529 of 4,801), Motion plan check.
+
+### Panel round 1 (2026-12-20): narration consolidated
+Five reviews (SME, master teacher, blind beginner, motion, phone) in scratchpad l21/r1/reviews/p2-*.md. 28 beats changed
+in one batch (25 changed SAYs incl. the metric b5 pin, + 2 new beats: nat-why b2 split out of b1, nat-why b7), so the part is 119 beats, 5,026 words: every
+change is listed OLD → NEW with its finding in scratchpad l21/r1/narration-p2.md, and each changed beat above carries an
+"r1" line naming its finding and any cue retargets. Lead decisions applied: WebHost behind the main provider in Lab 27
+(pat-table b6), nat-why b1 split with the learner's instinct named (new b2), "A D for short" (open b4, where AD is first named), the memorize list =
+Part 1's nine (ad b3–b4, metric b5) with 255 the only new value, the inside-global mix-up named (new nat-why b7), no "PAT
+list" (one-trip b3), no new fact in final b1, the check-in moved to stick-why b0, "every packet routed between VLANs"
+(stick-walk b4), the six-digit metric ending its subtitle (metric b3). Visual fixes per scene file: l21/r1/visual-p2-c/d/e
+and -teach.md; chapter/lab text: l21/r1/chapter-p2.md.
+

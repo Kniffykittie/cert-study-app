@@ -71,7 +71,7 @@ sections, and merged Part 2's v2 shared requests R10–R15 into the shared specs
     OSPF stays "the open standard"), almost only on Cisco (mixed vendors → OSPF);
     advanced distance vector ("hybrid"); hellos to 224.0.0.10; full tables once, then only changes; bandwidth + delay
     (slowest bandwidth, total delay, × 256); AD 90 internal / 170 external (redistributed);
-  - DUAL: topology table, successor, feasible successor, the feasibility check (the neighbor's own distance < this
+  - DUAL: topology table, successor, feasible successor, the feasibility check (the neighbor's reported distance, its own metric, < this
     router's best total) and why it proves loop freedom; the chapter's numbers (130,816 / 156,160 / North reports
     128,256 → feasible successor); instant switchover vs OSPF's rerun; a path that FAILS the check (South reports
     130,816 = HQ's best, not less); unequal-cost load balancing with variance 2 (2 × 130,816 = 261,632 > 156,160);
@@ -204,9 +204,9 @@ l21/p1/checks.py; output in "Motion plan check → Number checks").
   three-clinic file". R1's scenes (sources, static b3–b6, floating, bgp-bw, final) never
   show HQ/North/South on the same drawing as R1 except final's two side-by-side panels.
 - **EIGRP (page 5's worked example, a what-if):** "Picture Brightwater running EIGRP" with two direct HQ–North links: a
-  **gigabit fiber** link (HQ's total **130,816**) and a **100 Mbps backup** (**156,160**); North reports its own distance
+  **gigabit fiber** link (HQ's total **130,816**) and a **100 Mbps Fast Ethernet backup** (**156,160**; R1: Fast Ethernet's 100 µs delay, SME); North's reported distance
   **128,256** (both links reach the same neighbor); successor route `D 10.1.0.0/22 [90/130816]`; variance 2 → 2 ×
-  130,816 = **261,632**. Video-only angle (V3): South reports **130,816** for North's LANs over the gigabit North–South
+  130,816 = **261,632**. Video-only angle (V3): South's reported distance is **130,816** for North's LANs over the gigabit North–South
   link (= 256 × (10 + 501), the same arithmetic as the chapter's numbers), equal to HQ's best → fails the check.
 - **BGP (page 6):** no ASNs in the chapter; the drawing labels ASes with **documentation AS numbers from RFC 5398**
   (64496–64511: Brightwater-if-it-grew 64496, the main provider 64500, BackupISP's provider 64501, two internet ASes
@@ -938,14 +938,15 @@ b2 SAY: "HQ can tell its link is gone, so it removes the route. With no other ro
   down to South's chip (v2: it overlapped South's chip at y 510); phone: a red tag "unreachable from HQ" end-anchored at
   (506, 548), under South's column, replacing the lower band's card.
 
-b3 SAY: "Now the same failure, with one change: the routers run a routing protocol called OSPF. The link goes down, the routers tell each other, and within seconds HQ has a new route, through North."
+b3 SAY: "Now the same failure, with one change: the routers run a routing protocol called OSPF. Here's HQ's route to South, learned by OSPF this time: still straight down the direct link, with a two at the end. The link goes down, the routers tell each other, and within seconds HQ has a new route, through North."
 - SHOW (v2: staggered, one mover per word): «same» the reset: the link `up`, South's chip at full, the "unreachable" card
   and the "Lab 18" tag gone; «change» the top-lane tag cross-fades to "OSPF" (0.3 s); «protocol» the card retypes `O
-  10.2.0.1/32 [110/2]` / `via 172.16.2.2` (phone one line); «OSPF» the "OSPF" tag pulses; «down→down3» HQ–South goes
+  10.2.0.1/32 [110/2]` / `via 172.16.2.2` (phone one line); «OSPF» the "OSPF" tag pulses; «down#2→down3» HQ–South goes
   `down` again (sfx buzz on `down3`); «tell» two LSA chips run from HQ and from South toward North along the two live
   links (≤ 1.0 s, sfx whoosh); «seconds» a stopwatch glyph ticks once just right of the card (desktop (346, 96); phone at
-  the card's right end); «route» the card's line rewrites: "[110/3]" and "via 172.16.1.2" in amber; «North» a Pkt runs
+  the card's right end); «route#2→route3» the card's line rewrites: "[110/3]" and "via 172.16.1.2" in amber; «North» a Pkt runs
   HQ → North → South → lan:South (1.6 s) on an `ok` trace and lands ✓.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); cue words moved: down3: «down» → «down#2»; route3: «route» → «route#2»; new cues: «learned→learned3» «two→two3»; visual changes in l21/r1/visual-p1-*.md.
 
 b4 SAY: "Two numbers changed. The two became a three, and the next hop, the router it's handed to, moved to North. By the end of today's class, you'll read that line like a sentence, and you'll know exactly why the two became a three."
 - SHOW: «numbers» the bracket "[110/3]" gets a ring; «three» the "3" pops (amber); «hop» "via 172.16.1.2" gets a ring and
@@ -1109,7 +1110,7 @@ Set from frame 1: a terminal card (RouteTable `cisco`, desktop x 40–920, y 84�
 pitch from y 158); a small R1 icon (Dev `router` s 0.5) beside the title (desktop (880, 104); phone (490, 100)); the
 legend lane under it (desktop y 420–516; phone y 420–640) empty.
 
-b0 SAY: "Every entry in the table has a source, and the router shows it with a code letter at the start of each line. This is R1, the main clinic's edge router, in the clinic file you've built since your first labs. HQ, North and South live in a separate file, the three-clinic model. Two files, two different routers. Let's read R1 line by line."
+b0 SAY: "Every entry in the table has a source, and the router shows it with a code letter at the start of each line. This one is R1, in the clinic file you've built since your first labs: the single router that connects Brightwater to the internet. HQ, North and South are a practice model of three clinics, in a separate file. R1 isn't HQ: two files, two different routers. Let's read R1 line by line."
 - SHOW: «source» the card's title types "R1# show ip route" with a small "(simplified)" after it (19 / 600, SME C5: real
   IOS also prints classful headings); «letter» the code column (the first two characters of every slot) outlines dashed
   and pulses; «R1» the R1 icon glows; «file» a tag "R1 · clinic file" types in the legend lane (desktop start-anchored
@@ -1117,6 +1118,7 @@ b0 SAY: "Every entry in the table has a source, and the router shows it with a c
   490)) and a second tag "HQ · North · South · three-clinic file" (desktop start (330, 466) → ends ≈ 760; phone (40,
   524), ≈ 40–470); «different» the "≠" pulses; «line#2→line0» the first row slot outlines. The two file tags and the "≠"
   stay until b1's "up" (the brief's R1 vs HQ decision: said plainly, once, and shown).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «internet→internet0» «practice→practice0» «isnt→isnt0»; visual changes in l21/r1/visual-p1-*.md.
 
 b1 SAY: "When an interface has an address and is up, the router adds two lines by itself. C is the connected network: the whole clinic LAN. L is local: R1's own address, as a single-address route, slash thirty-two."
 - SHOW: «up» the file tags fade and a chip "G0/0 · up/up" appears beside the R1 icon (desktop end-anchored left of it at
@@ -1126,7 +1128,7 @@ b1 SAY: "When an interface has an address and is up, the router adds two lines b
   «L» row 2 types `L 192.168.10.1/32 is directly connected, GigabitEthernet0/0` (phone `L 192.168.10.1/32 · G0/0`);
   «thirty-two» "/32" gets a ring.
 
-b2 SAY: "R1's other interfaces do the same. The main internet line and the backup line each add a C and an L. Their addresses come from the documentation ranges in chapter one point seven, standing in for real public addresses. The loopback you added in chapter one point four is a single address, so its network and its address are the same, and it gets just one line. You saw this exact table in Lab twenty."
+b2 SAY: "R1's other interfaces do the same. The main internet line and the backup line each add a C and an L, on documentation addresses standing in for public ones. The loopback from chapter one point four is a single address, so its network and its address are the same, and it gets just one line. You saw this exact table in Lab twenty."
 - SHOW: «main» rows 3–4 type `C 203.0.113.0/30 … GigabitEthernet0/1` / `L 203.0.113.1/32 …` (phone `· G0/1`); «backup» rows
   5–6 `C 192.0.2.0/30 … GigabitEthernet0/2` / `L 192.0.2.2/32 …`; «addresses» the address fields of rows 3–6 glow;
   «documentation» a tag "203.0.113.x · 192.0.2.x:
@@ -1139,6 +1141,7 @@ b2 SAY: "R1's other interfaces do the same. The main internet line and the backu
   «twenty» a bracket on the card's LEFT edge (x 50) over rows 1–7 and the tag "automatic · Lab 20" in the legend lane
   (desktop (64, 456); phone "auto · Lab 20" end-anchored (506, 270) beside a bracket at x 326: v2, the phone rows end at
   ≈ x 314).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b3 SAY: "Then the routes someone types. S is static. S with a star is a static default route, the gateway of last resort. You typed this one in Lab five: everything else goes to the internet provider."
 - SHOW: «types» a pencil glyph beside the code column; «S» row 8 types `S* 0.0.0.0/0 [1/0] via 203.0.113.2`; «star» the
@@ -1147,13 +1150,14 @@ b3 SAY: "Then the routes someone types. S is static. S with a star is a static d
   35 characters ≈ 399 units, then the title returns); «five» a tag "Lab 5" at row 8's end; «provider» a cloud glyph (Dev
   `cloud` s 0.4) pops after the tag (phone: above the "Lab 5" tag at (470, 370), clear of row 7).
 
-b4 SAY: "Then the learned routes. O comes from OSPF, D from EIGRP, and B from BGP. R1 runs none of them, so it has none of these lines. Careful with D: it doesn't stand for distance. It comes from EIGRP's algorithm, DUAL."
+b4 SAY: "Then the learned routes. O comes from OSPF, D from EIGRP, and B from BGP. R1 runs none of them, so it has none of these lines. Careful with D: it doesn't stand for distance. D means EIGRP. A handy hook for it is EIGRP's algorithm, DUAL."
 - SHOW: «learned» the "automatic" tag fades and the legend lane draws three empty code chips (desktop at x 120 / 300 /
   480, y 456; phone stacked at y 452 / 500 / 548, x 40); «O» chip 1 "O = OSPF"; «D» chip 2 "D = EIGRP"; «B» chip 3 "B =
   BGP"; «none» the three chips get a dashed outline and a tag "not on R1" (desktop (640, 456); phone end-anchored (506,
   500)); «Careful» chip 2 gets an amber outline; «distance» an amber chip "D ≠ distance" (desktop under chip 2 at (300,
   498); phone (170, 500) start-anchored, alone on its row now that "not on R1" ends at x 506); «DUAL» it rewrites "D =
   DUAL" (not amber).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b5 SAY: "So every route comes from one of three places: a connected interface, an administrator typing it, or a routing protocol. Which brings us to reading one full line."
 - SHOW: the legend's code chips fade; «connected» SourceIcons draw one by one in the legend lane: a plug "connected"
@@ -1198,11 +1202,12 @@ b2 SAY: "Now the two numbers in brackets, one hundred ten slash two. Here's my q
   path; 2 = the number of hops', '110 = the OSPF port number; 2 = the area'], answer: 0, reveal: 'The first is the
   administrative distance, the second is the metric.' }`.
 
-b3 SAY: "The first, one hundred ten, is the administrative distance: how much the router trusts OSPF as a source of routes. The second, two, is the metric: OSPF's cost for this path. If you guessed that one is about the source and one is about the path, that's exactly the right split."
+b3 SAY: "The first, one hundred ten, is the administrative distance: how much the router trusts OSPF as a source of routes. The second, two, is the metric: OSPF's cost for this path. If you reasoned that two different numbers must measure two different things, one about the source and one about the path, that's exactly how to read brackets."
 - SHOW: «administrative» the "?" for 110 becomes the label "administrative distance"; «trusts» its sub "trust in the
   source" types (above-row sub, y 134) with a small `shield` glyph; «metric» the "?" for 2 becomes "metric" and 110's sub
   fades; «cost» its sub "OSPF cost of this path" types (below-row sub, y 270); «source#2→source3» 110's label glows;
-  «path#2→path3» 2's label glows; «split» a thin divider drops between 110 and 2 inside the brackets ✓ (pop).
+  «path#2→path3» 2's label glows; «brackets→split3» a thin divider drops between 110 and 2 inside the brackets ✓ (pop).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); cue words moved: split3: «split» → «brackets»; new cues: «reasoned→reasoned3»; visual changes in l21/r1/visual-p1-*.md.
 
 b4 SAY: "Administrative distance ranks route sources offering the same prefix. The metric ranks paths within one protocol. A lower number wins in both. And next class puts them in order, with the most specific prefix checked first."
 - SHOW: «ranks» 110's label pulses and 2's sub fades; «prefix» the rules card (desktop x 40–540, y 330–420, opaque) draws
@@ -1303,7 +1308,7 @@ b6 SAY: "And they're safe at the edge. A router that isn't listening to a routin
   flies at HQ and bounces off (neutral ✕: refused by design); «internet» a small R1 + cloud inset (an opaque card,
   desktop right column y 330–420; phone y 610–640 one line "R1: S* only") pops; «default» its "S* 0.0.0.0/0" text glows.
 
-b7 SAY: "Now the weaknesses, and they're big. A static route never adapts: it can vanish when its own link goes down, but it never finds a new path. Every new network means visiting every router that needs to reach it. And one typo can send traffic in a loop, or into a black hole."
+b7 SAY: "Now the weaknesses, and they're big. A static route never adapts: it can vanish when its own link goes down, but it never finds a new path. Every new network means a visit to each router that needs it. And one typo can send traffic in a loop, or into a black hole."
 - SHOW: «weaknesses» the strengths card and the inset fade and a second StepList card "Weaknesses" (amber outline) draws
   in the same slot; «adapts» slot 1 types "never adapts"; «vanish» a small tag "it can vanish" types under slot 1;
   «down» the HQ–South link flashes the open's red ✕ once (a callback: the fault shown in the open, where the route
@@ -1311,6 +1316,7 @@ b7 SAY: "Now the weaknesses, and they're big. A static route never adapts: it ca
   «network» slot 2 "every new network, every router"; «router» the three routers each get a pencil, one after another
   (0.2 s apart); «typo» slot 3 "a typo: a loop or a black hole"; «loop» an amber loop arrow circles between North and
   South; «hole» a small dark circle swallows a Pkt beside South (amber: a what-if).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b8 SAY: "With three routers, that's manageable. With fifty, it isn't. So static routes fit simple places: a small office with one internet link, a branch with only one way out, called a stub network, a backup path, or an edge facing an untrusted network."
 - SHOW: «manageable» the three routers glow ✓; «fifty» a grid of 50 small router dots flashes across the map area for
@@ -1372,7 +1378,7 @@ b4 SAY: "Then the main line goes down. R1 can tell, because its exit interface w
   row 1's place (`at` 1 → 0, 0.8 s); «floating» a chip "floating static route" pops ✓ in the top lane (desktop the left half,
   replacing "backup: waiting"; above the table it sat on the ladder's arrow at y 380; phone the top lane).
 
-b5 SAY: "Traffic now leaves through the backup provider, with nobody typing anything. When the main line comes back, its route returns, one beats two fifty again, and the backup sinks out of view. You'll build exactly this in Lab twenty-seven, after next class."
+b5 SAY: "Routing now sends traffic out the backup line, with nobody typing anything. When the main line comes back, its route returns, one beats two fifty again, and the backup sinks out of view. You'll build this in Lab twenty-seven, after next class, with the address translation the backup line also needs."
 - SHOW: «Traffic» a Pkt runs R1 → modem → BackupISP → cloud (1.4 s) ✓; «typing» a keyboard glyph beside R1 gets a neutral
   ✕ ("no one typed"); «back» the main line's ✕ clears, the line green; «returns» row `[1/0]` types back into row 1;
   «beats» "1 < 250" glows; «sinks» the `[250/0]` row glides down to row 2 and goes ghost (35%); «twenty-seven» the
@@ -1380,6 +1386,7 @@ b5 SAY: "Traffic now leaves through the backup provider, with nobody typing anyt
   LabStrip "Lab 27 · a backup line that takes over by itself" with the sub "after next class · opens
   brightwater-1-8-dualstack.pkt" draws (desktop y 452; phone y 576, text `{ d, p: 'Lab 27 · backup line, by itself' }`,
   sub "after next class · opens …1-8-dualstack.pkt").
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «translation→translation5»; visual changes in l21/r1/visual-p1-*.md.
 
 b6 SAY: "Now the twist, because the exam likes it. A static route is removed only when the router can tell its path is gone, usually because the exit interface went down."
 - SHOW: «twist» the LabStrip fades and an amber chip "twist" pops in the top lane; «removed» the command card and the
@@ -1426,11 +1433,12 @@ b0 SAY: "So instead of typing every route, let the routers do it. A dynamic rout
   172.16.2.2` (desktop bottom lane; phone the top lane for 2.5 s); «updates» the HQ–South link flickers amber (a what-if)
   and the row's "via" rewrites to "172.16.1.2" (amber), then both settle.
 
-b1 SAY: "Routing protocols follow the same four steps. One: find neighbors. OSPF and EIGRP routers send small hello messages on their interfaces. Routers that hear each other, and agree on some settings, become neighbors."
+b1 SAY: "Most routing protocols follow the same four steps. One: find neighbors. OSPF and EIGRP routers send small hello messages on their interfaces. Routers that hear each other, and agree on some settings, become neighbors."
 - SHOW: «four» the StepList's four numbered slots draw; «One» slot 1 types "Find neighbors"; «hello» hello dots pulse both
   ways on every link (`hellos`) and a small tag "OSPF, EIGRP: hellos" types under slot 1 (SME MUST 3: BGP's neighbors are
   configured, bgp b2); «hear» each link's two ends glow; «settings» a small chip "settings match ✓" in the top lane (desktop the left half, replacing "dynamic
   routing protocol"; at the `left` anchor it crossed the HQ–North line); «neighbors#2→nb1» each link gets a small handshake ✓ at its midpoint.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b2 SAY: "Two: exchange routing information. Neighbors share what they know: their networks, their links, or their best routes, depending on the protocol."
 - SHOW: «Two» slot 2 types "Exchange routing information"; «networks» LAN-prefix chips travel along the links; «links»
@@ -1489,16 +1497,18 @@ b1 SAY: "Second, how they share. Distance vector routers tell their neighbors: h
   types "South LAN · 1 away"; «far» the middle router passes "South LAN · 2 away" to the left one; «summaries» the left
   router's bubble pulses; «map» a small map glyph over it gets a neutral ✕ ("never sees the whole map").
 
-b2 SAY: "RIP, the Routing Information Protocol, is the classic example. Its metric is hop count: how many routers a packet passes through. Fifteen hops is the most it allows, and sixteen means unreachable. That cap stops a bad route bouncing between routers, one hop longer each time, forever. EIGRP is an advanced version of distance vector."
+b2 SAY: "RIP, the Routing Information Protocol, is the classic example; your objective doesn't name it, so its details can wait. Its metric is hop count: how many routers a packet passes through. Fifteen hops is the most it allows, and sixteen means unreachable, so old news about a lost network can't keep bouncing between routers forever. EIGRP is an advanced version of distance vector."
 - SHOW: «RIP» a chip "RIP · Routing Information Protocol" at row 1's right (phone: the top lane, then "RIP" alone);
   «hop» it gains "· hop count"; «passes» a Pkt crosses row 1's three routers with a counter "1, 2, 3 hops"; «Fifteen» a
   counter "15 max" types; «sixteen» it ticks to "16 = unreachable" (amber); «bouncing» a looping arrow on row 1 starts
   counting 14, 15 …; «forever» it reaches 16 and stops ✓ (0.9 s); «EIGRP» a chip "EIGRP = advanced distance vector".
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «objective→objective2» «wait→wait2»; visual changes in l21/r1/visual-p1-*.md.
 
-b3 SAY: "Link state routers share the details of their own links with every other router, so each one builds a complete map and calculates its own paths. OSPF is the exam's example."
+b3 SAY: "Link state routers share the details of their own links with every other router in their area, so each one builds a complete map and calculates its own paths. OSPF is the exam's example."
 - SHOW: «Link» row 2 (desktop y 260–360) draws three routers, labelled "link state"; «details» each sends a small link
   card to the other two (0.8 s); «every» the cards reach every router; «complete» each router gets the same small map
   card (three copies of one small icon, no text); «calculates» their gears spin; «OSPF» a chip "OSPF = link state".
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b4 SAY: "And path vector routers share routes along with the list of autonomous systems, independent networks, each route has passed through: the AS path. That's BGP, and it gets its own scene."
 - SHOW: «path» row 3 (desktop y 380–480) draws three small hulls in a line, labelled "path vector"; «autonomous» the hulls
@@ -1559,13 +1569,14 @@ b0 SAY: "We're coming up on the halfway point of today's class, and this is the 
   "neighbors" (dots 1–2), "exchange" (3–4), "calculate" (5), "keep checking" (6); they fade with the chip (confirmation
   round: beginner 1, teacher 1); «names→names0» the chip pulses.
 
-b1 SAY: "Step one: each router needs a router ID, its name tag in every OSPF message: a thirty-two-bit number written like an IPv4 address. If you don't set one, it takes its highest loopback address, or, with no loopback, its highest interface address. You'll set them by hand in the lab: HQ is one dot one dot one dot one, North two dot two dot two dot two, and South three dot three dot three dot three."
+b1 SAY: "Step one: each router needs a router ID, its name tag in every OSPF message: a thirty-two-bit number written like an IPv4 address. If you don't set one, it takes its highest loopback address; with no loopback, its highest interface address. You'll set them by hand in the lab, with an easy pattern. HQ is one dot one dot one dot one. North is two dot two dot two dot two. South is three dot three dot three dot three."
 - SHOW: «one→one1» the tracker's slot 1 pulses; «ID» slot 1 fills ("router ID") ✓ and the title card fades (phone: the lower band clears); «tag» a chip "router
   ID = its name in OSPF" types in cardTR (desktop) / the lower band (phone); «thirty-two-bit» line 2 "32 bits"; «IPv4»
   it gains ", like an IPv4 address"; «highest» line 3 "unset: highest loopback," (phone: line 2 is replaced); «interface»
   it gains "else highest interface" (SME SHOULD 1: the loopback comes first, whatever its value); «hand» the chip fades
   and a `pencil` glyph pops beside HQ; «HQ» HQ's sub types "1.1.1.1"; «North» North's sub "2.2.2.2"; «South» South's sub
   "3.3.3.3".
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b2 SAY: "Step two: hellos. Every ten seconds on Ethernet, each router sends a hello to the multicast address two twenty-four dot zero dot zero dot five, which reaches every OSPF router on the link. Neighbors must agree on details like the area number and the timers."
 - SHOW: «hellos» slot 2 fills; «ten» hello dots pulse both ways on every link (`hellos`, every 1.2 s), and a clock chip
@@ -1581,7 +1592,7 @@ b3 SAY: "If no hello arrives for forty seconds, the dead interval, that neighbor
   (amber) at South's end; «number» the chip pulses; «quiet» the countdown runs on; «link→link3» the link stays drawn
   (not red: the interface is up) and then the hellos resume and everything resets.
 
-b4 SAY: "Step three: sharing what each router knows. On Ethernet, the routers first elect a designated router, the DR, and a backup, the BDR. Where many routers share one segment, each one then swaps its information with the DR and its backup, instead of with every other router. Even on the clinics' two-router links, your lab shows one router as DR. And don't mix it up with the other DR on the exam's acronym list: disaster recovery."
+b4 SAY: "Step three: sharing what each router knows. On Ethernet, the routers first elect a designated router, the DR, and a backup, the BDR. Where many routers share one network, say plugged into one switch, each one swaps its information with the DR and its backup, instead of with every other router, which saves a lot of exchanges. On the clinics' two-router links, your lab still shows one router as DR: it's elected anyway, with little to do. And don't mix it up with the other DR on the exam's acronym list: disaster recovery."
 - SHOW: «three» slot 3 fills ("LSAs → Full"); «Ethernet» an inset (opaque card, desktop cardTR x 630–920, y 80–230,
   replacing the clock chip; phone the lower band) draws one switch with five small routers on it; «designated» one
   router gets a "DR" badge; «backup» another "BDR"; «many» five dashed lines from every router to every other draw (a
@@ -1590,6 +1601,7 @@ b4 SAY: "Step three: sharing what each router knows. On Ethernet, the routers fi
   inset fades and HQ–North glows; «shows→shows4» a "FULL · DR" tag sits at HQ–North's link-chip anchor for 2 s (what Lab
   26 step 2 shows; phone: in the lower band, y 560, since it is longer than 6 characters); «mix→mix4» an amber "≠" pops in the top lane's left half; «acronym» it becomes the amber chip "DR ≠
   disaster recovery" (a look-alike; teacher S9).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «saves→saves4» «elected→elected4»; visual changes in l21/r1/visual-p1-*.md.
 
 b5 SAY: "What they swap are LSAs, link-state advertisements. Each router describes its own links, the networks on them, and their costs. When two neighbors have exchanged everything, their relationship reaches the Full state."
 - SHOW: «LSAs» LSA envelopes run from each router along each link (≤ 1.0 s, sfx whoosh on `lsas5`); «describes» HQ's LSA
@@ -1618,10 +1630,11 @@ b8 SAY: "And step six: changes. When a link fails, the routers beside it send ne
   «reruns» the gears spin; «seconds» a stopwatch glyph ticks beside the route card; «start» the frame fades, the link
   returns to up and a chip "the opening ↺" flashes in the top lane's left half (phone: the lower band).
 
-b9 SAY: "Neighbors, LSAs, the shared map, then the calculation. Keep that order, because the exam asks you to put it in sequence."
+b9 SAY: "Here's how the six fit the four steps you learned. Router IDs and hellos find the neighbors. The DR and the LSAs exchange what each router knows. The map and the calculation work out the best paths. And reacting to changes is keep checking. Neighbors, LSAs, the shared map, then the calculation: keep that order, because the exam can ask you to put it in sequence."
 - SHOW: an order strip (np-1-7 StepList, numStyle 'dot', on an opaque card; desktop the inner slot x 340–620, y 248–350, replacing the LsaCard (at y 240 its corners touched both HQ
   links); phone the lower band y 520–640) types one item per word: «Neighbors» "1 · hellos → neighbors"; «LSAs» "2 ·
   LSAs"; «map» "3 · same database"; «calculation» "4 · SPF"; «order» the strip glows; «sequence» its numbers pulse.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «fit→fit9» «ids→ids9» «dr→dr9» «changes→changes9» «neighbors#2→recap9»; visual changes in l21/r1/visual-p1-*.md.
 - Motion: one step per beat, each with its own move on the map (IDs typing, hello dots, the countdown, the inset, the LSA
   flood, the database filling, the tree, the failure in its frame); the tracker fills only on each step's word. Longest
   quiet ≤ 11 words.
@@ -1640,11 +1653,12 @@ phone: the top lane holds the route line when it's named). Every cost chip sits 
 (270, 426)), clear of both cards. A LAN chip's cost is its `costChip` (the same r 16 circle, replacing the chip's
 loopback ring glyph at its left end), never a tag after the chip (v2: a tag ran off the phone frame and crossed HQ–South).
 
-b0 SAY: "Now the number in the route. OSPF's metric is called cost, and a path's cost is the sum of the costs of the interfaces it leaves through, plus the cost of the destination network itself."
+b0 SAY: "Now the number in the route. OSPF's metric is called cost, and a path's cost is the sum of the costs of the interfaces it leaves through, plus the cost of the last router's own interface on the destination network."
 - SHOW: «number» the route card (cardTL, from ospf) rings its "2"; «cost» a chip "metric = cost" types at the top of the
   CostCard; «sum» it gains "· summed"; «leaves» an outgoing arrow at HQ's G0/1 lights with an empty cost slot;
   «destination→dest0» an empty dashed cost circle appears on South's LAN chip (teacher M3: the destination network's own
   cost is part of the sum).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b1 SAY: "By default, each interface's cost is one hundred megabits per second, divided by the interface's bandwidth, with a minimum of one. So a ten-megabit link costs ten, and a hundred-megabit link costs one."
 - SHOW: «default» the CostCard's formula line 1 types "cost = 100 Mbps"; «divided» line 2 types "÷ bandwidth";
@@ -1682,7 +1696,7 @@ b6 SAY: "Lowest cost wins, so OSPF picks the direct path, and HQ's routing table
   «table» the route card's line glows; «thirty-two» its "/32" gets a ring; «two#2→two6» its "2" gets a ring and pulses
   together with the sum's "= 2" (v2: no connector arrow across the map; phone M11).
 
-b7 SAY: "Why slash thirty-two, and not the slash twenty-four from the line we read earlier? Because South's LAN in the lab is a loopback, and OSPF advertises a loopback as a single-address route by default. Same network, same cost."
+b7 SAY: "Why slash thirty-two, and not slash twenty-four, like the line we read earlier? Because South's LAN in the lab is a loopback, and OSPF advertises a loopback as a single-address route by default, called a host route. A real slash twenty-four network there would cost the same: two."
 - SHOW: «thirty-two» the "/32" ring turns amber; «twenty-four» a ghost chip "/24" sits beside the card; «earlier» it gains
   "(the line we read)"; «LAN» South's LAN chip glows; «loopback» South's LAN chip retypes its text "10.2.0.0/24" →
   "10.2.0.1/32" (amber; both layouts, v2: no tag after the chip); «single-address» a chip "/32 = one address · lo0"
@@ -1690,6 +1704,7 @@ b7 SAY: "Why slash thirty-two, and not the slash twenty-four from the line we re
   settle; «cost» "[110/2]" glows and route-line's chip "lab: 10.2.0.1/32" returns with a ✓ (the
   promise from route-line b0 is closed; desktop the top lane's left half, replacing the "/32" chip; phone: the lower
   band's line "/32 = one address · lo0" retypes "lab: 10.2.0.1/32 ✓", and the top lane keeps the route line).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «host→host7» «same→same7»; visual changes in l21/r1/visual-p1-*.md.
 - Motion: the formula and one row per number; b5's sums one "+1" per spoken "one" (0.4 s apart); b6–b7 the route card.
   Longest quiet ≤ 11 words.
 - Phone: `full` geometry; the CostCard / sum card in the lower band (formula on one line at y 548, rows at y 580 / 612,
@@ -1788,7 +1803,7 @@ b2 SAY: "If Brightwater grew to forty clinics, each region could be its own area
   "area 0 · HQ"; «three» the hulls fade to 0 and the clinic triangle (ClinicRouters `left` desktop / `top` phone, names
   only) draws inside one hull; «alone» the hull's label "area 0" types; «lab» a chip "Lab 26: area 0" pops.
 
-b3 SAY: "Second, on a Cisco router you tell OSPF which interfaces to use with network commands, and those use wildcard masks. A wildcard is the inverse of a subnet mask: subtract each octet from two fifty-five."
+b3 SAY: "Second, on a Cisco router you tell OSPF which interfaces to use with network commands, and those use wildcard masks. A wildcard is the inverse of a subnet mask: subtract each octet from two fifty-five. For the slash thirty link, two fifty-five minus two fifty-two gives three. If that feels backwards, that's normal: it clicks after a couple of tries."
 - SHOW: «Second» the right column (desktop x 480–920; phone the lower band y 400–640) clears; «Cisco» a CmdCard draws
   with its prompt line `HQ(config-router)#`; «network» it types `network 172.16.1.0 0.0.0.3 area 0`; «wildcard» "0.0.0.3"
   gets a ring; «inverse» a separate block under the command starts with the mask `255.255.255.252` (mono; phone y
@@ -1796,12 +1811,14 @@ b3 SAY: "Second, on a Cisco router you tell OSPF which interfaces to use with ne
   per 0.2 s (`  0.  0.  0.  3`; phone y 528), and one worked line "255 − 252 = 3" types under them (phone y 566) (v2, motion
   + phone M19: four "255 − x = y" columns don't fit 440 or 492 units; confirmation phone 8: the block sits under the
   command, prompt y 424 and command y 452 on phones; b4's BitCells replace the block).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «minus→minus3» «backwards→backwards3»; visual changes in l21/r1/visual-p1-*.md.
 
-b4 SAY: "In a wildcard, a zero bit means this bit must match, and a one bit means any value. So zero dot zero dot zero dot three matches the four addresses of the slash thirty link between HQ and North. The command says: run OSPF on any interface in that range, in area zero."
+b4 SAY: "In a wildcard, a zero bit means this bit must match, and a one bit means any value. So zero dot zero dot zero dot three, with two any bits, matches four addresses: the slash thirty link between HQ and North. The command says: run OSPF on any interface in that range, in area zero."
 - SHOW: «zero» the mask lines fade and a BitCells row (np-1-7, the last octet, 8 cells) types "00000011"; «match» the six
   0 cells get the tag "must match"; «one» the two 1 cells get "any"; «three» four address tiles ".0 .1 .2 .3" draw under
   it; «link» the HQ–North link glows on the small map with ".1" and ".2" tags on its ends; «command» the CmdCard glows;
   «range» the tiles glow; «area→area4» the command's "area 0" glows.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «any#2→anybits4»; visual changes in l21/r1/visual-p1-*.md.
 
 b5 SAY: "Two more to try. Zero dot zero dot zero dot two fifty-five matches a whole slash twenty-four, like HQ's LAN. And a slash twenty-seven mask ends in two twenty-four, so two fifty-five minus two twenty-four gives thirty-one: zero dot zero dot zero dot thirty-one."
 - SHOW: «try» the BitCells fade and a two-row card draws; «fifty-five» row 1 "/24 → 0.0.0.255"; «LAN» HQ's LAN chip
@@ -1878,29 +1895,32 @@ start-anchored inside the triangle, confirmation motion 9). The amber what-if fr
 "what if: EIGRP" centred at (270, 338), the frame y 66–344 (confirmation phone 1: no LAN chips here, and bottom-left would
 sit in the TopoTable); the phone has no LAN chips, so a beat that pulses "North's LAN chip" pulses North's name on phones.
 
-b0 SAY: "Here's EIGRP's best trick. In our picture, call HQ's link to North a gigabit fiber link, and give HQ a second, slower hundred-megabit backup link to North. EIGRP keeps every path its neighbors report in a topology table."
+b0 SAY: "Here's EIGRP's best trick. It's the trickiest idea today, so we'll go slowly, with real numbers. You'll compare them, never work them out. In our picture, call HQ's link to North a gigabit fiber link, and give HQ a second, slower hundred-megabit Fast Ethernet backup link to North. EIGRP keeps every path its neighbors report in a topology table."
 - SHOW: «trick» a chip "EIGRP's trick" in the top lane; «fiber» the existing HQ–North link gets its label "1 Gbps fiber"
   (desktop start-anchored inside the triangle at (175, 280); phone start-anchored at (196, 200)); «second→twin0» HQ–North's
   `twin` draws (16 units outward; teacher S4 / confirmation teacher 3: only the second link is added, in the what-if);
   «backup» the twin's label "100 Mbps" (desktop end-anchored at (175, 156), outside the twin; phone end-anchored at (150,
   200)); «North#2→north0b» the twin link pulses end to end; «topology» the TopoTable draws with two empty rows.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «trickiest→trickiest0» «slowly→slowly0» «compare→compare0» «fast→fastethernet0»; visual changes in l21/r1/visual-p1-*.md.
 
-b1 SAY: "For the fiber path to North's LANs, HQ's total metric is one hundred thirty thousand, eight hundred sixteen. For the backup path, it's one hundred fifty-six thousand, one hundred sixty. EIGRP's algorithm, DUAL, chooses the best one: the successor."
+b1 SAY: "For the fiber path to North's LANs, which North sends as one slash twenty-two summary, one hundred thirty thousand, eight hundred sixteen is HQ's total metric. For the backup path, it's one hundred fifty-six thousand, one hundred sixty. EIGRP's algorithm, DUAL, chooses the best one: the successor."
 - SHOW: «fiber» row 1 "fiber" types; «LANs» the table title's "North's LANs" glows and North's LAN chip pulses (beginner
   S3: the destination is said); «sixteen» row 1's total "130,816"; «backup» row 2 "100 Mbps"; «sixty» its total
   "156,160"; «DUAL» a chip "DUAL" beside the table title; «successor» row 1 gets the tag "successor" ✓ and the fiber link
   flows.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «summary→summary1»; visual changes in l21/r1/visual-p1-*.md.
 
 b2 SAY: "The successor goes in the routing table as a D route, with distance ninety and that metric. Now the real question: can the backup path be stored as a ready spare?"
 - SHOW: «table» HQ's route card types `D 10.1.0.0/22 [90/130816]` (desktop bottom lane; phone the top lane, 25
   characters); «ninety» "90" gets a ring; «metric» "130816" gets a ring; «backup» row 2 glows; «spare» row 2 gets a "spare?"
   tag (amber).
 
-b3 SAY: "DUAL only keeps a path as a ready backup if it can prove it's loop-free, and the proof is one check. Take the distance the neighbor at the far end reports for its own path to those LANs, and compare it with HQ's current best total. It must be less."
+b3 SAY: "DUAL only keeps a path as a ready backup if it can prove it's loop-free, and the proof is one check. Take the metric the neighbor at the far end reports for its own path to those LANs. EIGRP calls it the reported distance: a metric, not the administrative distance in the brackets. It must be less than HQ's current best total."
 - SHOW: «ready→ready3» row 2's "spare?" tag pulses; «prove» a chip "loop-free?" beside the "spare?" tag; «check» the CheckCard draws with its rule typed "neighbor's
-  own distance < HQ's best total"; «reports» the TopoTable's third column header "neighbor reports" glows; «LANs→lans3»
+  reported distance < HQ's best total"; «reports» the TopoTable's third column header "neighbor reports" glows; «LANs→lans3»
   North's LAN chip pulses; «best» row 1's
   "130,816" glows; «less» the rule's "<" pulses.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «reported→reported3» «administrative→admin3»; visual changes in l21/r1/visual-p1-*.md.
 
 b4 SAY: "Why does that prove anything? If the neighbor is closer to those LANs than HQ is, it can't be routing back through HQ, because a path through HQ would cost it more than HQ's own total."
 - SHOW: «Why» the CheckCard's rule dims; «closer» two bars draw in the CheckCard: "North → LANs" (short) and "HQ → LANs"
@@ -1909,20 +1929,22 @@ b4 SAY: "Why does that prove anything? If the neighbor is closer to those LANs t
   `--surface` chip inside the triangle, "costs more than" / "HQ's total" (desktop centred (240, 262 / 286); phone centred
   (270, 206 / 230); the one-line tag didn't fit the triangle and crossed both HQ links); «total» the long bar glows and the rule returns to full.
 
-b5 SAY: "So here's my question for you. Over the backup link, North reports its own distance as one hundred twenty-eight thousand, two hundred fifty-six. HQ's best total is one hundred thirty thousand, eight hundred sixteen. Does the backup pass?"
-- SHOW: «question» a "your turn" chip in the top lane; «reports» row 2's third column types "128,256", and so does row 1's
+b5 SAY: "So here's my question for you. North's reported distance, the same over either link, is one hundred twenty-eight thousand, two hundred fifty-six. And HQ's best total: one hundred thirty thousand, eight hundred sixteen. Does the backup pass?"
+- SHOW: «question» a "your turn" chip in the top lane; «reported→reports5» row 2's third column types "128,256", and so does row 1's
   (the same neighbor reports the same distance over both links; SME MUST 2); «fifty-six» row 2's "128,256" pulses; «best»
   row 1 glows; «sixteen» its "130,816" pulses; «pass» the CheckCard shows "128,256 < 130,816 ?" with an amber "?".
-  predict G3: `{ id: 'g3-feasible', q: 'North reports 128,256 over the backup link; HQ\'s best total is 130,816. Is the
+  predict G3: `{ id: 'g3-feasible', q: 'North\'s reported distance is 128,256; HQ\'s best total is 130,816. Is the
   backup a feasible successor?', options: ['Yes: 128,256 is less than 130,816', 'No: the backup\'s own total, 156,160, is
   higher than the best', 'No: only paths with equal metrics can be backups'], answer: 0, reveal: 'The check compares the
-  neighbor\'s own distance with the best total, not the backup\'s total.' }`.
+  neighbor\'s reported distance with the best total, not the backup\'s total.' }`.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); cue words moved: reports5: «reports» → «reported»; new cues: «either→either5»; visual changes in l21/r1/visual-p1-*.md.
 
-b6 SAY: "Yes. One hundred twenty-eight thousand is less than one hundred thirty thousand, so the backup is stored as the feasible successor. Notice the backup's own total, one hundred fifty-six thousand, didn't matter. If you compared the neighbor's distance with the best total, and ignored the backup's total, that's the check done right."
+b6 SAY: "Yes. One hundred twenty-eight thousand is less than one hundred thirty thousand, so the backup is stored as the feasible successor. Notice the backup's own total, one hundred fifty-six thousand, didn't matter. If you compared the neighbor's reported distance with the best total, and ignored the backup's total, that's the check done right."
 - SHOW: «Yes» the "?" becomes ✓; «less» "<" glows; «stored» row 2 glows; «feasible» row 2's tag becomes "feasible
   successor" (no amber; phone on its own line under row 2); «total» row 2's "156,160" gets an amber ring with "not part of
   the check"; «matter» the ring pulses; «compared» "128,256" and "130,816" glow together; «ignored» "156,160" dims to 40%;
   «right» ✓ (sfx chime on `right6`).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b7 SAY: "Now cut the fiber. HQ switches to the backup at once, with no hellos to wait for, no asking its neighbors, and no recalculating. That's why EIGRP converges so fast. OSPF converges quickly too, but it has to rerun its calculation."
 - SHOW: «cut» the fiber link goes `down` (red ✕; sfx buzz on `cut7`); «once» the twin link flows and the route card
@@ -1930,11 +1952,12 @@ b7 SAY: "Now cut the fiber. HQ switches to the backup at once, with no hellos to
   neutral ✕; «recalculating» a gear gets a neutral ✕; «fast» a stopwatch "instant"; «OSPF» a small chip "OSPF" beside
   it; «rerun» it gains ": rerun SPF".
 
-b8 SAY: "Now a path that fails. With the fiber back, say HQ also hears about North's LANs through South. South reports its own distance as one hundred thirty thousand, eight hundred sixteen: equal to HQ's best total, not less."
+b8 SAY: "Now a path that fails. With the fiber back, say HQ also hears about North's LANs through South. South's reported distance is exactly HQ's best total, one hundred thirty thousand, eight hundred sixteen: equal, not less."
 - SHOW: «fails» a chip "a path that fails" (top lane); «back» the fiber's ✕ clears and the route card returns to
   `[90/130816]`; «South» the path HQ → South → North traces (neutral) and the TopoTable gains row 3 "via South" with "—"
-  in its "HQ's total" cell (the narration gives none); «reports» row 3's "neighbor reports" cell types "130,816";
+  in its "HQ's total" cell (the narration gives none); «reported→reports8» row 3's "neighbor reports" cell types "130,816";
   «equal» the CheckCard shows "130,816 < 130,816 ?" and "=" glows amber; «less» a neutral ✕ on "<" ("not less").
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); cue words moved: reports8: «reports» → «reported»; visual changes in l21/r1/visual-p1-*.md.
 
 b9 SAY: "So South's path is stored, but not as a feasible successor. That doesn't mean it loops; the check just can't prove it doesn't, so DUAL won't bet on it. If the successor fails with no feasible successor ready, EIGRP has to ask its neighbors and recalculate first, which takes longer."
 - SHOW: «stored» row 3 stays in the table; «feasible» its tag "not a feasible successor" (neutral; phone on its own line
@@ -1947,10 +1970,11 @@ b10 SAY: "One more EIGRP feature: unequal-cost load balancing. Most protocols sh
   the CheckCard fade to 0 and the card takes y 350–640: bars y 380–460, chips y 490 / 530, the sum lines y 570 / 606);
   «equal» two equal bars with "="; «ECMP» a chip "ECMP · 1.6"; «unequal» two unequal bars; «variance» a chip "variance".
 
-b11 SAY: "With variance two, any loop-free path with a metric under two times the best is used too. Two times one hundred thirty thousand, eight hundred sixteen is two hundred sixty-one thousand, six hundred thirty-two. The backup's one hundred fifty-six thousand is under that, so both links carry traffic, with more over the faster fiber."
+b11 SAY: "With variance two, any loop-free path with a metric under two times the best is used too. Two times the best, one hundred thirty thousand, eight hundred sixteen, gives two hundred sixty-one thousand, six hundred thirty-two. The backup's one hundred fifty-six thousand is under that, so both links carry traffic, with more over the faster fiber."
 - SHOW: «variance» the chip reads "variance 2"; «times» "2 × the best" types; «used» a tag "loop-free paths · used too";
   «sixteen» it reads "2 × 130,816"; «thirty-two» "= 261,632"; «under#2→under11» "156,160 < 261,632 ✓"; «both» both
   HQ–North links flow (two Pkt streams); «faster» the fiber's stream doubles (more packets).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b12 PIN exam SAY: "On the exam: EIGRP is Cisco's advanced distance-vector IGP. Its metric uses bandwidth and delay, a feasible successor makes failover immediate, and its administrative distance is ninety."
 - SHOW: the exam card (pin `at: 'top'`); the map and the table stay visible below.
@@ -2000,10 +2024,11 @@ b4 SAY: "Each route carries its AS path: the list of AS numbers it has passed th
   vector"; «loops» AS 64500 sends it on toward AS 64511 and the tag retypes "64500 64510 64511" as it leaves; «own» on
   arrival "64511" in its tag glows amber; «rejects» a neutral ✕ (blocked by design) and the chip fades.
 
-b5 SAY: "BGP chooses between routes by policy, using attributes administrators can tune: prefer one provider over another, prefer the shortest AS path, or avoid a particular network. The speed of links isn't part of it by default."
+b5 SAY: "BGP chooses between routes by policy, using attributes administrators can tune: prefer one provider over another, avoid a particular network, and, all else equal, the shortest AS path. The speed of links isn't part of it by default."
 - SHOW: «policy» a policy card (opaque, desktop x 300–620, y 300–460; phone y 480–640) titled "policy"; «tune» a slider
   glyph; «provider» row 1 "prefer provider A"; «shortest» row 2 "prefer the shortest AS path"; «avoid» row 3 "avoid one
   network"; «speed» a speedometer glyph with a neutral ✕; «default» the text "link speed: not by default" appears whole.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 
 b6 SAY: "And it's built for scale. The full internet routing table holds about a million IPv4 prefixes. BGP is built to carry that many, and to change slowly and deliberately, not to converge in seconds."
 - SHOW: «scale» the policy card fades and a tall opaque table card scrolls route rows upward (desktop x 640–900, y 80–460;
@@ -2101,12 +2126,13 @@ b3 SAY: "And the brackets in every learned route hold the same two things. The f
   AdLadder draws full width (desktop x 80–880 at y 300; phone `v` x 64, y 110–620); «place» the arrow "← lower = more
   trusted" types; «heart» the axis pulses once (teacher NICE: said as a memorize item).
 
-b4 SAY: "Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. External EIGRP, one seventy. Internal BGP, two hundred. And our floating static, two fifty. Lower is more trusted, and next class, you'll see exactly when it decides."
+b4 SAY: "Connected, zero. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. RIP, one twenty. External EIGRP, one seventy. Internal BGP, two hundred. And our floating static, two fifty. Lower is more trusted, and next class, you'll see exactly when it decides."
 - SHOW: chips land one per word (desktop lanes in brackets): «Static» "static 1" (lane 0); «twenty» "eBGP 20" (lane 1;
   the tick NUMBERS fade as it lands, `tickNumO` 1 → 0 over 0.4 s, so no lane-1 chip covers "100" or "200": motion M8);
   «ninety» "EIGRP 90" (lane 0); «ten» "OSPF 110" (lane 1); «seventy» "EIGRP ext 170" (lane 0); «Internal» "iBGP 200"
   (lane 1); «fifty» "floating 250" (lane 0, amber outline: it's a static route given a higher number on purpose);
   «Lower» the arrow glows (`arrowHi`); «decides» a tag "next class: route selection" at the ladder's right end.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «connected→connected4» «zero→zero4» «external→ebgp4» «eigrp→eigrp4» «ospf→ospf4» «rip→rip4» «twenty#2→onetwenty4» «external#2→exteigrp4» «floating→floating4»; visual changes in l21/r1/visual-p1-*.md.
 
 b5 SAY: "Before we finish, the look-alikes that cost points. IGP versus EGP: inside one organization, or between organizations. Link state versus distance vector: a full map of your own, or your neighbors' summaries."
 - SHOW: the ladder fades and LookAlikes (np-1-7 `cards`: desktop 2 columns (cards 420 × 60, one sub line ≤ 37
@@ -2121,10 +2147,11 @@ b6 SAY: "OSPF versus EIGRP: open standard, link state and cost; or Cisco, advanc
   «external» card 4 "eBGP ↔ iBGP" (phone: page 2 opens); «twenty» its sub types "between ASes · 20 ↔"; «hundred» it
   finishes "inside one · 200" (36 characters: lint it).
 
-b7 SAY: "And a default route versus a floating static: the default route catches everything with no more specific match, and a floating static is a backup that stays hidden until the main route disappears. A floating static can be a default route too, like R1's."
+b7 SAY: "And a default route versus a floating static: the default route catches everything with no more specific match, and a floating static is a backup that stays hidden until the main route disappears. R1's floating static is a default route too."
 - SHOW: «default» card 5 "default ↔ floating static"; «catches» its left term glows; «specific» its sub types
   "catches the rest ↔"; «hidden» it finishes "hidden backup" (one sub line, 32 characters); «disappears» the card's right
   term glows; «too» the card's two terms glow together; «R1's» a chip "R1: both" (an "S* 250" glyph) on the card.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); visual changes in l21/r1/visual-p1-*.md.
 - Motion: one chip per phrase on the panels; the ladder chips one per word; the cards one per pair. Longest quiet ≤ 11
   words.
 - Phone: the two panels stacked (R1 y 70–280, clinics y 290–640), chips ≥ 19 units; the vertical ladder (b3–b4: 7 chips
@@ -2156,7 +2183,7 @@ wildcards', 'wild2'], ['3 · Static and O side by side', 'side2'], ['4 · Remove
 HQ–South: [110/3]', 'cut2'], ['6 · Steer with cost 10', 'steer2']], notes: [['Step 3: longest prefix, not AD',
 'specific3', 'inst3'], ['step 1: save as …2-1-ospf.pkt', 'saves3']] }. The items now carry Lab 26's own step numbers
 (SME SHOULD 7, phone SHOULD 3: step 4 "Retire the static routes" was missing, so the cut and the cost were numbered 4
-and 5); note 1's slot appears on «instinct» and its text types on «specific»; note 2 says the save happens at step 1
+and 5); note 1's slot appears on «answer» and its text types on «specific»; note 2 says the save happens at step 1
 (phone SHOULD 2: Lab 26 saves a copy BEFORE anything else). Every item and note ≤ 30 characters (the phone column ≈ 350
 units). Rows: "Read pages 1–6", Lab 26 (its "~55 min · Evening 2 · OSPF, the clinics" and "opens brightwater-1-8-golden.pkt"
 lines), "Next class: video part 2" ("Choosing, translating, sharing"). Geometry: the 1.4 homework1 geometry (desktop rows y
@@ -2168,12 +2195,13 @@ cost · p5 the check" / "VRF, IS-IS: names", so the pages row grows by 21 and th
 build: the last note's baseline ≤ 640, ≈ 633). Evenings: evening 1 = pages 1–6 ≈ 55 min (3,342 of the chapter's 5,795
 words × 95 min); evening 2 = Lab 26, 55 min; ≈ 110 min = "about two hours".
 
-b0 SAY: "That's today's class. Your homework is about two hours, so split it over two evenings. Evening one: read pages one to six, about fifty-five minutes. The route line, the cost sums, and the feasibility check are all there to study slowly. Page one's short note on VRF, and page three's mention of IS-IS: know what they are; the detail can wait."
+b0 SAY: "That's today's class. Your homework is about two hours, so split it over two evenings. Evening one: read pages one to six, about fifty-five minutes. The route line, the cost sums, and the feasibility check are all there to study slowly. Page one's short note on VRF, one router keeping several separate routing tables, and page three's mention of IS-IS, another link-state protocol, used by big providers. For those two, the names are enough; the detail can wait."
 - SHOW: «class» the rows' frame (all rows at 35%); «hours» the sub types "About 2 hours"; «evenings→evenings0» it finishes
   "· 2 evenings"; «six→p» the pages row lights; «fifty-five→fiftyfive0» its description types "Evening 1 · about 55 min";
   «line→line0» "· p1 route line"; «cost→cost0» "· p4 cost"; «check→check0» "· p5 the check"; «slowly→slowly0» the panel's
   outline draws (empty) under the rows; «VRF» the pages row pulses (rowPulse); «IS-IS→isis0» it pulses again; «wait→wait0» "· VRF,
   IS-IS: names" types (teacher S12: what can wait, said).
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); new cues: «tables→tables0» «providers→providers0»; visual changes in l21/r1/visual-p1-*.md.
 
 b1 SAY: "Evening two is Lab twenty-six, Let the Routers Talk, about fifty-five minutes. It opens the golden file, your three-clinic model, saved at the end of Lab twenty-five."
 - SHOW: «twenty-six→l26» the Lab 26 row lights; «Talk→talk1» it pulses; «fifty-five→d26» its "~55 min · Evening 2 · OSPF,
@@ -2184,12 +2212,13 @@ b2 SAY: "You'll read HQ's hand-typed routes, turn on OSPF with router IDs and wi
   «hand-typed→tbl2» item 1; «wildcard→wild2» item 2; «side→side2» item 3; «remove→rm2» item 4; «cut→cut2» item 5;
   «become» item 5 pulses; «three» item 5's "[110/3]" glows; «steer→steer2» item 6.
 
-b3 SAY: "One step there asks which of two routes HQ uses: a static slash twenty-four, or an OSPF slash thirty-two. Your instinct will say the static, because one beats one hundred ten. But distance only compares the same prefix, and the more specific route wins. Lab twenty-six's first step saves a copy under a new name, so your golden file stays as it was."
+b3 SAY: "One step there asks which of two routes HQ uses: a static slash twenty-four, or an OSPF slash thirty-two. The answer is the OSPF one: a slash thirty-two is the more specific prefix, and the most specific match is checked before distance. If that feels strange, good: that's exactly where next class starts. Lab twenty-six's first step saves a copy under a new name, so your golden file stays as it was."
 - SHOW (teacher M1: the wrong instinct named before Lab 26 step 3 asks it): «step→step3» the Lab 26 row pulses; «static»
-  item 3 glows; «thirty-two» item 3 pulses; «instinct→inst3» the row pulses again and note 1's empty slot appears
-  (dashed); «beats» item 3's "Static" side glows amber for 1 s (the trap); «prefix» item 3 glows (not amber); «specific→specific3»
+  item 3 glows; «thirty-two» item 3 pulses; «answer→inst3» the row pulses again and note 1's empty slot appears
+  (dashed); «distance→beats3» item 3's "Static" side glows amber for 1 s (the trap); «prefix» item 3 glows (not amber); «specific→specific3»
   note 1 types "Step 3: longest prefix, not AD"; «saves→saves3» note 2 types "step 1: save as
   …2-1-ospf.pkt"; «golden→golden3» the Lab 26 row's "opens brightwater-1-8-golden.pkt" glows; «was» the panel glows.
+- R1 (panel round 1, 2026-12-20): SAY rewritten (scratchpad l21/r1/narration-p1.md); cue words moved: inst3: «instinct» → «answer»; beats3: «beats» → «distance»; new cues: «strange→strange3»; visual changes in l21/r1/visual-p1-*.md.
 
 b4 SAY: "Next class picks up exactly where this one stops: when several routes match, which one wins. I'll see you there."
 - SHOW (teacher S5: the four topics aren't listed a fourth time): «Next→next» the "Next class: video part 2" row lights;
@@ -2235,8 +2264,8 @@ Learning path: the 2.1 `PATHS` entry in "Shared sections" (video 1 → pages 1�
   become? Look at the costs on the map." → "Here's the answer… the only path left is through North. Cost three." and b2
   "If you added up the costs along the only path left, that's exactly how OSPF does it." (the series plan's ~10 min
   predict; QUIZ 7; the cold open's payoff).
-- **G3** dual b5 → b6 (≈ 28 min): "Over the backup link, North reports… Does the backup pass?" → "Yes… If you compared the
-  neighbor's distance with the best total, and ignored the backup's total, that's the check done right." (the series
+- **G3** dual b5 → b6 (≈ 28 min): "North's reported distance, the same over either link, is… Does the backup pass?" → "Yes… If you compared the
+  neighbor's reported distance with the best total, and ignored the backup's total, that's the check done right." (the series
   plan's ~15 min predict; CHECK eigrp 1's idea; the trap answer "the backup's own total is higher" is option 2).
 - The three praise lines are worded differently (the right split, how OSPF does it, the check done right). Each
   `predict` object is in its beat's SHOW; with pauses off the next beat answers it aloud and on screen (G1 the labels
@@ -2283,8 +2312,8 @@ Learning path: the 2.1 `PATHS` entry in "Shared sections" (video 1 → pages 1�
    the main route is removed, usually when its exit interface goes down (rewatch: floating).
 3. HQ–North costs 1, North–South 1, HQ–South has been raised to 5, and South's LAN costs 1. What is HQ's metric to South's
    LAN, and which neighbor does it use? → 3, through North (the direct path is 6) (rewatch: cost, heal).
-4. An EIGRP router's best total to a network is 50,000. Neighbor X reports its own distance as 48,000; neighbor Y reports
-   52,000. Which can be a feasible successor? → X only: 48,000 < 50,000 (rewatch: dual).
+4. An EIGRP router's best total to a network is 50,000. Neighbor X reports its own metric to it, its reported distance, as 48,000;
+   neighbor Y reports 52,000. Which can be a feasible successor? → X only: 48,000 < 50,000 (rewatch: dual).
 5. Brightwater gets its own address block and two providers, and runs BGP with both. Should HQ, North and South switch
    from OSPF to BGP? → No: BGP (eBGP) carries the outside world's routes; OSPF keeps carrying the clinics' own (and iBGP's
    distance of 200 ranks below OSPF's 110 on purpose) (rewatch: bgp-bw).
@@ -2292,7 +2321,7 @@ Learning path: the 2.1 `PATHS` entry in "Shared sections" (video 1 → pages 1�
 ## Lessons applied (docs/video-review-panel.md and the 1.3–1.8 Review logs, up front)
 | Finding | How this plan handles it |
 |---|---|
-| **1.8 · order of operations or a rule stated loosely** (the most common round-1 finding) | Every rule is worded as the chapter words it: AD "ranks route sources offering the same prefix", the metric "ranks paths within one protocol" (route-line b4, the compare table's wording); "best matching = the most specific entry that contains the destination: the longest prefix", and "next class puts them in order, with the most specific prefix checked first" (table b3, route-line b4) — never "lower AD wins" without "same prefix" (floating b3 says "Both routes are for exactly the same prefix… so the distance decides"); a static route "is removed only when the router can tell its path is gone, usually because the exit interface went down" (floating b6, the page's own sentence); the default route is used "only when nothing more specific matches" (static b3); OSPF's order neighbors → LSAs → database → SPF (ospf b1–b7, spoken as a list in b9); the dead interval is for a neighbor that goes quiet, a downed interface is known at once (ospf b3, heal b1); the feasibility check is the neighbor's own distance < the best total, strictly (dual b3, b8 "equal… not less"); BGP's peers are configured, THEN announcements, THEN the path, THEN policy (bgp b2–b5) |
+| **1.8 · order of operations or a rule stated loosely** (the most common round-1 finding) | Every rule is worded as the chapter words it: AD "ranks route sources offering the same prefix", the metric "ranks paths within one protocol" (route-line b4, the compare table's wording); "best matching = the most specific entry that contains the destination: the longest prefix", and "next class puts them in order, with the most specific prefix checked first" (table b3, route-line b4) — never "lower AD wins" without "same prefix" (floating b3 says "Both routes are for exactly the same prefix… so the distance decides"); a static route "is removed only when the router can tell its path is gone, usually because the exit interface went down" (floating b6, the page's own sentence); the default route is used "only when nothing more specific matches" (static b3); OSPF's order neighbors → LSAs → database → SPF (ospf b1–b7, spoken as a list in b9); the dead interval is for a neighbor that goes quiet, a downed interface is known at once (ospf b3, heal b1); the feasibility check is the neighbor's reported distance (its own metric, never bare "distance") < the best total, strictly (dual b3, b8 "equal… not less"); BGP's peers are configured, THEN announcements, THEN the path, THEN policy (bgp b2–b5) |
 | 1.8 · phone names for every feature | Every chip has its text on both layouts (route codes, AD values, cost chips, "feasible successor", "eBGP · AD 20"); no icon stands alone for a named feature; RouteLine's phone form gives every field its own labelled row |
 | 1.8 · said before shown / shown before said | Every cue sits on the word that names its thing; the cold open's [110/3] is drawn on "new" (open b3) and explained in heal; the AD chips in final land one per spoken number; nothing is pre-drawn to fill a still frame (the Set lists what is there from frame 1) |
 | 1.8 · text tables where a picture was promised | The route sources are a real IOS table being typed (sources), the comparisons are drawn (the cost sums as "+1" chips on the links, the EIGRP check as two bars, BGP's loop rule as a path tag coming home, the ADs as a ladder); the protocol-comparison table on page 6 is spoken as look-alike pairs (final b5–b7), not shown as a grid |

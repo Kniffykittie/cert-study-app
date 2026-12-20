@@ -127,7 +127,7 @@ const LESSON_2_1 = {
       rewatch: 'cost',
     },
     {
-      q: 'An EIGRP router\'s best total to a network is 50,000. Neighbor X reports its own distance as 48,000; neighbor Y reports 52,000. Which can be a feasible successor?',
+      q: 'An EIGRP router\'s best total to a network is 50,000. Neighbor X reports its own metric to it, its reported distance, as 48,000; neighbor Y reports 52,000. Which can be a feasible successor?',
       options: {
         A: 'Y only',
         B: 'X only',
@@ -137,7 +137,7 @@ const LESSON_2_1 = {
       answer: 'B',
       explain: {
         A: '52,000 is not less than the best total of 50,000, so Y fails the check.',
-        B: 'Right. The check compares the neighbor\'s own distance with the best total: 48,000 is less than 50,000, so X\'s path can\'t loop back through this router.',
+        B: 'Right. The check compares the neighbor\'s reported distance with the best total: 48,000 is less than 50,000, so X\'s path can\'t loop back through this router.',
         C: 'Y reports 52,000, which isn\'t less than 50,000. Only X passes.',
         D: 'X reports 48,000, less than the best total, so X passes the check.',
       },
@@ -187,8 +187,8 @@ const LESSON_2_1 = {
         },
         // b3
         {
-          say: 'Now the same failure, with one change: the routers run a routing protocol called OSPF. The link goes down, the routers tell each other, and within seconds HQ has a new route, through North.',
-          cues: { same3: 'same', change3: 'change', protocol3: 'protocol', ospf3: 'ospf', down3: 'down', tell3: 'tell', seconds3: 'seconds', route3: 'route', north3: 'north' },
+          say: 'Now the same failure, with one change: the routers run a routing protocol called OSPF. Here\'s HQ\'s route to South, learned by OSPF this time: still straight down the direct link, with a two at the end. The link goes down, the routers tell each other, and within seconds HQ has a new route, through North.',
+          cues: { same3: 'same', change3: 'change', protocol3: 'protocol', ospf3: 'ospf', down3: 'down#2', tell3: 'tell', seconds3: 'seconds', route3: 'route#2', north3: 'north', learned3: 'learned', two3: 'two' },
           sfx: [['buzz', 'down3'], ['whoosh', 'tell3']],
         },
         // b4
@@ -352,8 +352,8 @@ const LESSON_2_1 = {
       beats: [
         // b0
         {
-          say: 'Every entry in the table has a source, and the router shows it with a code letter at the start of each line. This is R1, the main clinic\'s edge router, in the clinic file you\'ve built since your first labs. HQ, North and South live in a separate file, the three-clinic model. Two files, two different routers. Let\'s read R1 line by line.',
-          cues: { source0: 'source', letter0: 'letter', r10: 'r1', file0: 'file', labs0: 'labs', separate0: 'separate', different0: 'different', line0: 'line#2' },
+          say: 'Every entry in the table has a source, and the router shows it with a code letter at the start of each line. This one is R1, in the clinic file you\'ve built since your first labs: the single router that connects Brightwater to the internet. HQ, North and South are a practice model of three clinics, in a separate file. R1 isn\'t HQ: two files, two different routers. Let\'s read R1 line by line.',
+          cues: { source0: 'source', letter0: 'letter', r10: 'r1', file0: 'file', labs0: 'labs', separate0: 'separate', different0: 'different', line0: 'line#2', internet0: 'internet', practice0: 'practice', isnt0: 'isnt' },
         },
         // b1
         {
@@ -362,7 +362,7 @@ const LESSON_2_1 = {
         },
         // b2
         {
-          say: 'R1\'s other interfaces do the same. The main internet line and the backup line each add a C and an L. Their addresses come from the documentation ranges in chapter one point seven, standing in for real public addresses. The loopback you added in chapter one point four is a single address, so its network and its address are the same, and it gets just one line. You saw this exact table in Lab twenty.',
+          say: 'R1\'s other interfaces do the same. The main internet line and the backup line each add a C and an L, on documentation addresses standing in for public ones. The loopback from chapter one point four is a single address, so its network and its address are the same, and it gets just one line. You saw this exact table in Lab twenty.',
           cues: { main2: 'main', backup2: 'backup', addresses2: 'addresses', documentation2: 'documentation', public2: 'public', loopback2: 'loopback', single2: 'single', same2: 'same#2', oneline2: 'line#3', exact2: 'exact', twenty2: 'twenty' },
         },
         // b3
@@ -372,7 +372,7 @@ const LESSON_2_1 = {
         },
         // b4
         {
-          say: 'Then the learned routes. O comes from OSPF, D from EIGRP, and B from BGP. R1 runs none of them, so it has none of these lines. Careful with D: it doesn\'t stand for distance. It comes from EIGRP\'s algorithm, DUAL.',
+          say: 'Then the learned routes. O comes from OSPF, D from EIGRP, and B from BGP. R1 runs none of them, so it has none of these lines. Careful with D: it doesn\'t stand for distance. D means EIGRP. A handy hook for it is EIGRP\'s algorithm, DUAL.',
           cues: { learned4: 'learned', o4: 'o', d4: 'd', b4: 'b', none4: 'none', careful4: 'careful', distance4: 'distance', dual4: 'dual' },
         },
         // b5
@@ -406,8 +406,8 @@ const LESSON_2_1 = {
         },
         // b3
         {
-          say: 'The first, one hundred ten, is the administrative distance: how much the router trusts OSPF as a source of routes. The second, two, is the metric: OSPF\'s cost for this path. If you guessed that one is about the source and one is about the path, that\'s exactly the right split.',
-          cues: { administrative3: 'administrative', trusts3: 'trusts', metric3: 'metric', cost3: 'cost', source3: 'source#2', path3: 'path#2', split3: 'split' },
+          say: 'The first, one hundred ten, is the administrative distance: how much the router trusts OSPF as a source of routes. The second, two, is the metric: OSPF\'s cost for this path. If you reasoned that two different numbers must measure two different things, one about the source and one about the path, that\'s exactly how to read brackets.',
+          cues: { administrative3: 'administrative', trusts3: 'trusts', metric3: 'metric', cost3: 'cost', source3: 'source#2', path3: 'path#2', split3: 'brackets', reasoned3: 'reasoned' },
         },
         // b4
         {
@@ -472,7 +472,7 @@ const LESSON_2_1 = {
         },
         // b7
         {
-          say: 'Now the weaknesses, and they\'re big. A static route never adapts: it can vanish when its own link goes down, but it never finds a new path. Every new network means visiting every router that needs to reach it. And one typo can send traffic in a loop, or into a black hole.',
+          say: 'Now the weaknesses, and they\'re big. A static route never adapts: it can vanish when its own link goes down, but it never finds a new path. Every new network means a visit to each router that needs it. And one typo can send traffic in a loop, or into a black hole.',
           cues: { weaknesses7: 'weaknesses', adapts7: 'adapts', vanish7: 'vanish', down7: 'down', path7: 'path', network7: 'network', router7: 'router', typo7: 'typo', loop7: 'loop', hole7: 'hole' },
         },
         // b8
@@ -516,8 +516,8 @@ const LESSON_2_1 = {
         },
         // b5
         {
-          say: 'Traffic now leaves through the backup provider, with nobody typing anything. When the main line comes back, its route returns, one beats two fifty again, and the backup sinks out of view. You\'ll build exactly this in Lab twenty-seven, after next class.',
-          cues: { traffic5: 'traffic', typing5: 'typing', back5: 'back', returns5: 'returns', beats5: 'beats', sinks5: 'sinks', twentyseven5: 'twentyseven' },
+          say: 'Routing now sends traffic out the backup line, with nobody typing anything. When the main line comes back, its route returns, one beats two fifty again, and the backup sinks out of view. You\'ll build this in Lab twenty-seven, after next class, with the address translation the backup line also needs.',
+          cues: { traffic5: 'traffic', typing5: 'typing', back5: 'back', returns5: 'returns', beats5: 'beats', sinks5: 'sinks', twentyseven5: 'twentyseven', translation5: 'translation' },
         },
         // b6
         {
@@ -551,7 +551,7 @@ const LESSON_2_1 = {
         },
         // b1
         {
-          say: 'Routing protocols follow the same four steps. One: find neighbors. OSPF and EIGRP routers send small hello messages on their interfaces. Routers that hear each other, and agree on some settings, become neighbors.',
+          say: 'Most routing protocols follow the same four steps. One: find neighbors. OSPF and EIGRP routers send small hello messages on their interfaces. Routers that hear each other, and agree on some settings, become neighbors.',
           cues: { four1: 'four', one1: 'one', hello1: 'hello', hear1: 'hear', settings1: 'settings', nb1: 'neighbors#2' },
         },
         // b2
@@ -599,12 +599,12 @@ const LESSON_2_1 = {
         },
         // b2
         {
-          say: 'RIP, the Routing Information Protocol, is the classic example. Its metric is hop count: how many routers a packet passes through. Fifteen hops is the most it allows, and sixteen means unreachable. That cap stops a bad route bouncing between routers, one hop longer each time, forever. EIGRP is an advanced version of distance vector.',
-          cues: { rip2: 'rip', hop2: 'hop', passes2: 'passes', fifteen2: 'fifteen', sixteen2: 'sixteen', bouncing2: 'bouncing', forever2: 'forever', eigrp2: 'eigrp' },
+          say: 'RIP, the Routing Information Protocol, is the classic example; your objective doesn\'t name it, so its details can wait. Its metric is hop count: how many routers a packet passes through. Fifteen hops is the most it allows, and sixteen means unreachable, so old news about a lost network can\'t keep bouncing between routers forever. EIGRP is an advanced version of distance vector.',
+          cues: { rip2: 'rip', hop2: 'hop', passes2: 'passes', fifteen2: 'fifteen', sixteen2: 'sixteen', bouncing2: 'bouncing', forever2: 'forever', eigrp2: 'eigrp', objective2: 'objective', wait2: 'wait' },
         },
         // b3
         {
-          say: 'Link state routers share the details of their own links with every other router, so each one builds a complete map and calculates its own paths. OSPF is the exam\'s example.',
+          say: 'Link state routers share the details of their own links with every other router in their area, so each one builds a complete map and calculates its own paths. OSPF is the exam\'s example.',
           cues: { link3: 'link', details3: 'details', every3: 'every', complete3: 'complete', calculates3: 'calculates', ospf3: 'ospf' },
         },
         // b4
@@ -644,7 +644,7 @@ const LESSON_2_1 = {
         },
         // b1
         {
-          say: 'Step one: each router needs a router ID, its name tag in every OSPF message: a thirty-two-bit number written like an IPv4 address. If you don\'t set one, it takes its highest loopback address, or, with no loopback, its highest interface address. You\'ll set them by hand in the lab: HQ is one dot one dot one dot one, North two dot two dot two dot two, and South three dot three dot three dot three.',
+          say: 'Step one: each router needs a router ID, its name tag in every OSPF message: a thirty-two-bit number written like an IPv4 address. If you don\'t set one, it takes its highest loopback address; with no loopback, its highest interface address. You\'ll set them by hand in the lab, with an easy pattern. HQ is one dot one dot one dot one. North is two dot two dot two dot two. South is three dot three dot three dot three.',
           cues: { one1: 'one', id1: 'id', tag1: 'tag', thirtytwobit1: 'thirtytwobit', ipv41: 'ipv4', highest1: 'highest', interface1: 'interface', hand1: 'hand', hq1: 'hq', north1: 'north', south1: 'south' },
         },
         // b2
@@ -659,8 +659,8 @@ const LESSON_2_1 = {
         },
         // b4
         {
-          say: 'Step three: sharing what each router knows. On Ethernet, the routers first elect a designated router, the DR, and a backup, the BDR. Where many routers share one segment, each one then swaps its information with the DR and its backup, instead of with every other router. Even on the clinics\' two-router links, your lab shows one router as DR. And don\'t mix it up with the other DR on the exam\'s acronym list: disaster recovery.',
-          cues: { three4: 'three', ethernet4: 'ethernet', designated4: 'designated', backup4: 'backup', many4: 'many', swaps4: 'swaps', dr4: 'dr#2', every4: 'every', tworouter4: 'tworouter', shows4: 'shows', mix4: 'mix', acronym4: 'acronym' },
+          say: 'Step three: sharing what each router knows. On Ethernet, the routers first elect a designated router, the DR, and a backup, the BDR. Where many routers share one network, say plugged into one switch, each one swaps its information with the DR and its backup, instead of with every other router, which saves a lot of exchanges. On the clinics\' two-router links, your lab still shows one router as DR: it\'s elected anyway, with little to do. And don\'t mix it up with the other DR on the exam\'s acronym list: disaster recovery.',
+          cues: { three4: 'three', ethernet4: 'ethernet', designated4: 'designated', backup4: 'backup', many4: 'many', swaps4: 'swaps', dr4: 'dr#2', every4: 'every', tworouter4: 'tworouter', shows4: 'shows', mix4: 'mix', acronym4: 'acronym', saves4: 'saves', elected4: 'elected' },
         },
         // b5
         {
@@ -685,8 +685,8 @@ const LESSON_2_1 = {
         },
         // b9
         {
-          say: 'Neighbors, LSAs, the shared map, then the calculation. Keep that order, because the exam asks you to put it in sequence.',
-          cues: { neighbors9: 'neighbors', lsas9: 'lsas', map9: 'map', calculation9: 'calculation', order9: 'order', sequence9: 'sequence' },
+          say: 'Here\'s how the six fit the four steps you learned. Router IDs and hellos find the neighbors. The DR and the LSAs exchange what each router knows. The map and the calculation work out the best paths. And reacting to changes is keep checking. Neighbors, LSAs, the shared map, then the calculation: keep that order, because the exam can ask you to put it in sequence.',
+          cues: { neighbors9: 'neighbors', lsas9: 'lsas', map9: 'map', calculation9: 'calculation', order9: 'order', sequence9: 'sequence', fit9: 'fit', ids9: 'ids', dr9: 'dr', changes9: 'changes', recap9: 'neighbors#2' },
         },
       ],
     },
@@ -698,7 +698,7 @@ const LESSON_2_1 = {
       beats: [
         // b0
         {
-          say: 'Now the number in the route. OSPF\'s metric is called cost, and a path\'s cost is the sum of the costs of the interfaces it leaves through, plus the cost of the destination network itself.',
+          say: 'Now the number in the route. OSPF\'s metric is called cost, and a path\'s cost is the sum of the costs of the interfaces it leaves through, plus the cost of the last router\'s own interface on the destination network.',
           cues: { number0: 'number', cost0: 'cost', sum0: 'sum', leaves0: 'leaves', dest0: 'destination' },
         },
         // b1
@@ -735,8 +735,8 @@ const LESSON_2_1 = {
         },
         // b7
         {
-          say: 'Why slash thirty-two, and not the slash twenty-four from the line we read earlier? Because South\'s LAN in the lab is a loopback, and OSPF advertises a loopback as a single-address route by default. Same network, same cost.',
-          cues: { thirtytwo7: 'thirtytwo', twentyfour7: 'twentyfour', earlier7: 'earlier', lan7: 'lan', loopback7: 'loopback', singleaddress7: 'singleaddress', network7: 'network', cost7: 'cost' },
+          say: 'Why slash thirty-two, and not slash twenty-four, like the line we read earlier? Because South\'s LAN in the lab is a loopback, and OSPF advertises a loopback as a single-address route by default, called a host route. A real slash twenty-four network there would cost the same: two.',
+          cues: { thirtytwo7: 'thirtytwo', twentyfour7: 'twentyfour', earlier7: 'earlier', lan7: 'lan', loopback7: 'loopback', singleaddress7: 'singleaddress', network7: 'network', cost7: 'cost', host7: 'host', same7: 'same' },
         },
       ],
     },
@@ -810,13 +810,13 @@ const LESSON_2_1 = {
         },
         // b3
         {
-          say: 'Second, on a Cisco router you tell OSPF which interfaces to use with network commands, and those use wildcard masks. A wildcard is the inverse of a subnet mask: subtract each octet from two fifty-five.',
-          cues: { second3: 'second', cisco3: 'cisco', network3: 'network', wildcard3: 'wildcard', inverse3: 'inverse', subtract3: 'subtract' },
+          say: 'Second, on a Cisco router you tell OSPF which interfaces to use with network commands, and those use wildcard masks. A wildcard is the inverse of a subnet mask: subtract each octet from two fifty-five. For the slash thirty link, two fifty-five minus two fifty-two gives three. If that feels backwards, that\'s normal: it clicks after a couple of tries.',
+          cues: { second3: 'second', cisco3: 'cisco', network3: 'network', wildcard3: 'wildcard', inverse3: 'inverse', subtract3: 'subtract', minus3: 'minus', backwards3: 'backwards' },
         },
         // b4
         {
-          say: 'In a wildcard, a zero bit means this bit must match, and a one bit means any value. So zero dot zero dot zero dot three matches the four addresses of the slash thirty link between HQ and North. The command says: run OSPF on any interface in that range, in area zero.',
-          cues: { zero4: 'zero', match4: 'match', one4: 'one', three4: 'three', link4: 'link', command4: 'command', range4: 'range', area4: 'area' },
+          say: 'In a wildcard, a zero bit means this bit must match, and a one bit means any value. So zero dot zero dot zero dot three, with two any bits, matches four addresses: the slash thirty link between HQ and North. The command says: run OSPF on any interface in that range, in area zero.',
+          cues: { zero4: 'zero', match4: 'match', one4: 'one', three4: 'three', link4: 'link', command4: 'command', range4: 'range', area4: 'area', anybits4: 'any#2' },
         },
         // b5
         {
@@ -878,13 +878,13 @@ const LESSON_2_1 = {
       beats: [
         // b0
         {
-          say: 'Here\'s EIGRP\'s best trick. In our picture, call HQ\'s link to North a gigabit fiber link, and give HQ a second, slower hundred-megabit backup link to North. EIGRP keeps every path its neighbors report in a topology table.',
-          cues: { trick0: 'trick', fiber0: 'fiber', twin0: 'second', backup0: 'backup', north0b: 'north#2', topology0: 'topology' },
+          say: 'Here\'s EIGRP\'s best trick. It\'s the trickiest idea today, so we\'ll go slowly, with real numbers. You\'ll compare them, never work them out. In our picture, call HQ\'s link to North a gigabit fiber link, and give HQ a second, slower hundred-megabit Fast Ethernet backup link to North. EIGRP keeps every path its neighbors report in a topology table.',
+          cues: { trick0: 'trick', fiber0: 'fiber', twin0: 'second', backup0: 'backup', north0b: 'north#2', topology0: 'topology', trickiest0: 'trickiest', slowly0: 'slowly', compare0: 'compare', fastethernet0: 'fast' },
         },
         // b1
         {
-          say: 'For the fiber path to North\'s LANs, HQ\'s total metric is one hundred thirty thousand, eight hundred sixteen. For the backup path, it\'s one hundred fifty-six thousand, one hundred sixty. EIGRP\'s algorithm, DUAL, chooses the best one: the successor.',
-          cues: { fiber1: 'fiber', lans1: 'lans', sixteen1: 'sixteen', backup1: 'backup', sixty1: 'sixty', dual1: 'dual', successor1: 'successor' },
+          say: 'For the fiber path to North\'s LANs, which North sends as one slash twenty-two summary, one hundred thirty thousand, eight hundred sixteen is HQ\'s total metric. For the backup path, it\'s one hundred fifty-six thousand, one hundred sixty. EIGRP\'s algorithm, DUAL, chooses the best one: the successor.',
+          cues: { fiber1: 'fiber', lans1: 'lans', sixteen1: 'sixteen', backup1: 'backup', sixty1: 'sixty', dual1: 'dual', successor1: 'successor', summary1: 'summary' },
         },
         // b2
         {
@@ -893,8 +893,8 @@ const LESSON_2_1 = {
         },
         // b3
         {
-          say: 'DUAL only keeps a path as a ready backup if it can prove it\'s loop-free, and the proof is one check. Take the distance the neighbor at the far end reports for its own path to those LANs, and compare it with HQ\'s current best total. It must be less.',
-          cues: { ready3: 'ready', prove3: 'prove', check3: 'check', reports3: 'reports', lans3: 'lans', best3: 'best', less3: 'less' },
+          say: 'DUAL only keeps a path as a ready backup if it can prove it\'s loop-free, and the proof is one check. Take the metric the neighbor at the far end reports for its own path to those LANs. EIGRP calls it the reported distance: a metric, not the administrative distance in the brackets. It must be less than HQ\'s current best total.',
+          cues: { ready3: 'ready', prove3: 'prove', check3: 'check', reports3: 'reports', lans3: 'lans', best3: 'best', less3: 'less', reported3: 'reported', admin3: 'administrative' },
         },
         // b4
         {
@@ -903,13 +903,13 @@ const LESSON_2_1 = {
         },
         // b5 (spoken guess G3, answered in b6)
         {
-          say: 'So here\'s my question for you. Over the backup link, North reports its own distance as one hundred twenty-eight thousand, two hundred fifty-six. HQ\'s best total is one hundred thirty thousand, eight hundred sixteen. Does the backup pass?',
-          cues: { question5: 'question', reports5: 'reports', fiftysix5: 'fiftysix', best5: 'best', sixteen5: 'sixteen', pass5: 'pass' },
-          predict: { id: 'g3-feasible', q: 'North reports 128,256 over the backup link; HQ\'s best total is 130,816. Is the backup a feasible successor?', options: ['Yes: 128,256 is less than 130,816', 'No: the backup\'s own total, 156,160, is higher than the best', 'No: only paths with equal metrics can be backups'], answer: 0, reveal: 'The check compares the neighbor\'s own distance with the best total, not the backup\'s total.' },
+          say: 'So here\'s my question for you. North\'s reported distance, the same over either link, is one hundred twenty-eight thousand, two hundred fifty-six. And HQ\'s best total: one hundred thirty thousand, eight hundred sixteen. Does the backup pass?',
+          cues: { question5: 'question', reports5: 'reported', fiftysix5: 'fiftysix', best5: 'best', sixteen5: 'sixteen', pass5: 'pass', either5: 'either' },
+          predict: { id: 'g3-feasible', q: 'North\'s reported distance is 128,256; HQ\'s best total is 130,816. Is the backup a feasible successor?', options: ['Yes: 128,256 is less than 130,816', 'No: the backup\'s own total, 156,160, is higher than the best', 'No: only paths with equal metrics can be backups'], answer: 0, reveal: 'The check compares the neighbor\'s reported distance with the best total, not the backup\'s total.' },
         },
         // b6
         {
-          say: 'Yes. One hundred twenty-eight thousand is less than one hundred thirty thousand, so the backup is stored as the feasible successor. Notice the backup\'s own total, one hundred fifty-six thousand, didn\'t matter. If you compared the neighbor\'s distance with the best total, and ignored the backup\'s total, that\'s the check done right.',
+          say: 'Yes. One hundred twenty-eight thousand is less than one hundred thirty thousand, so the backup is stored as the feasible successor. Notice the backup\'s own total, one hundred fifty-six thousand, didn\'t matter. If you compared the neighbor\'s reported distance with the best total, and ignored the backup\'s total, that\'s the check done right.',
           cues: { yes6: 'yes', less6: 'less', stored6: 'stored', feasible6: 'feasible', total6: 'total', matter6: 'matter', compared6: 'compared', ignored6: 'ignored', right6: 'right' },
           sfx: [['chime', 'right6']],
         },
@@ -921,8 +921,8 @@ const LESSON_2_1 = {
         },
         // b8
         {
-          say: 'Now a path that fails. With the fiber back, say HQ also hears about North\'s LANs through South. South reports its own distance as one hundred thirty thousand, eight hundred sixteen: equal to HQ\'s best total, not less.',
-          cues: { fails8: 'fails', back8: 'back', south8: 'south', reports8: 'reports', equal8: 'equal', less8: 'less' },
+          say: 'Now a path that fails. With the fiber back, say HQ also hears about North\'s LANs through South. South\'s reported distance is exactly HQ\'s best total, one hundred thirty thousand, eight hundred sixteen: equal, not less.',
+          cues: { fails8: 'fails', back8: 'back', south8: 'south', reports8: 'reported', equal8: 'equal', less8: 'less' },
         },
         // b9
         {
@@ -936,7 +936,7 @@ const LESSON_2_1 = {
         },
         // b11
         {
-          say: 'With variance two, any loop-free path with a metric under two times the best is used too. Two times one hundred thirty thousand, eight hundred sixteen is two hundred sixty-one thousand, six hundred thirty-two. The backup\'s one hundred fifty-six thousand is under that, so both links carry traffic, with more over the faster fiber.',
+          say: 'With variance two, any loop-free path with a metric under two times the best is used too. Two times the best, one hundred thirty thousand, eight hundred sixteen, gives two hundred sixty-one thousand, six hundred thirty-two. The backup\'s one hundred fifty-six thousand is under that, so both links carry traffic, with more over the faster fiber.',
           cues: { variance11: 'variance', times11: 'times', used11: 'used', sixteen11: 'sixteen', thirtytwo11: 'thirtytwo', under11: 'under#2', both11: 'both', faster11: 'faster' },
         },
         // b12 (exam pin)
@@ -977,7 +977,7 @@ const LESSON_2_1 = {
         },
         // b5
         {
-          say: 'BGP chooses between routes by policy, using attributes administrators can tune: prefer one provider over another, prefer the shortest AS path, or avoid a particular network. The speed of links isn\'t part of it by default.',
+          say: 'BGP chooses between routes by policy, using attributes administrators can tune: prefer one provider over another, avoid a particular network, and, all else equal, the shortest AS path. The speed of links isn\'t part of it by default.',
           cues: { policy5: 'policy', tune5: 'tune', provider5: 'provider', shortest5: 'shortest', avoid5: 'avoid', speed5: 'speed', default5: 'default' },
         },
         // b6
@@ -1056,8 +1056,8 @@ const LESSON_2_1 = {
         },
         // b4
         {
-          say: 'Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. External EIGRP, one seventy. Internal BGP, two hundred. And our floating static, two fifty. Lower is more trusted, and next class, you\'ll see exactly when it decides.',
-          cues: { static4: 'static', twenty4: 'twenty', ninety4: 'ninety', ten4: 'ten', seventy4: 'seventy', internal4: 'internal', fifty4: 'fifty', lower4: 'lower', decides4: 'decides' },
+          say: 'Connected, zero. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. RIP, one twenty. External EIGRP, one seventy. Internal BGP, two hundred. And our floating static, two fifty. Lower is more trusted, and next class, you\'ll see exactly when it decides.',
+          cues: { static4: 'static', twenty4: 'twenty', ninety4: 'ninety', ten4: 'ten', seventy4: 'seventy', internal4: 'internal', fifty4: 'fifty', lower4: 'lower', decides4: 'decides', connected4: 'connected', zero4: 'zero', ebgp4: 'external', eigrp4: 'eigrp', ospf4: 'ospf', rip4: 'rip', onetwenty4: 'twenty#2', exteigrp4: 'external#2', floating4: 'floating' },
         },
         // b5
         {
@@ -1071,7 +1071,7 @@ const LESSON_2_1 = {
         },
         // b7
         {
-          say: 'And a default route versus a floating static: the default route catches everything with no more specific match, and a floating static is a backup that stays hidden until the main route disappears. A floating static can be a default route too, like R1\'s.',
+          say: 'And a default route versus a floating static: the default route catches everything with no more specific match, and a floating static is a backup that stays hidden until the main route disappears. R1\'s floating static is a default route too.',
           cues: { default7: 'default', catches7: 'catches', specific7: 'specific', hidden7: 'hidden', disappears7: 'disappears', too7: 'too', r1s7: 'r1s' },
         },
       ],
@@ -1138,8 +1138,8 @@ const LESSON_2_1 = {
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about two hours, so split it over two evenings. Evening one: read pages one to six, about fifty-five minutes. The route line, the cost sums, and the feasibility check are all there to study slowly. Page one\'s short note on VRF, and page three\'s mention of IS-IS: know what they are; the detail can wait.',
-          cues: { class0: 'class', hours0: 'hours', evenings0: 'evenings', p: 'six', fiftyfive0: 'fiftyfive', line0: 'line', cost0: 'cost', check0: 'check', slowly0: 'slowly', vrf0: 'vrf', isis0: 'isis', wait0: 'wait' },
+          say: 'That\'s today\'s class. Your homework is about two hours, so split it over two evenings. Evening one: read pages one to six, about fifty-five minutes. The route line, the cost sums, and the feasibility check are all there to study slowly. Page one\'s short note on VRF, one router keeping several separate routing tables, and page three\'s mention of IS-IS, another link-state protocol, used by big providers. For those two, the names are enough; the detail can wait.',
+          cues: { class0: 'class', hours0: 'hours', evenings0: 'evenings', p: 'six', fiftyfive0: 'fiftyfive', line0: 'line', cost0: 'cost', check0: 'check', slowly0: 'slowly', vrf0: 'vrf', tables0: 'tables', isis0: 'isis', providers0: 'providers', wait0: 'wait' },
         },
         // b1
         {
@@ -1153,8 +1153,8 @@ const LESSON_2_1 = {
         },
         // b3
         {
-          say: 'One step there asks which of two routes HQ uses: a static slash twenty-four, or an OSPF slash thirty-two. Your instinct will say the static, because one beats one hundred ten. But distance only compares the same prefix, and the more specific route wins. Lab twenty-six\'s first step saves a copy under a new name, so your golden file stays as it was.',
-          cues: { step3: 'step', static3: 'static', thirtytwo3: 'thirtytwo', inst3: 'instinct', beats3: 'beats', prefix3: 'prefix', specific3: 'specific', saves3: 'saves', golden3: 'golden', was3: 'was' },
+          say: 'One step there asks which of two routes HQ uses: a static slash twenty-four, or an OSPF slash thirty-two. The answer is the OSPF one: a slash thirty-two is the more specific prefix, and the most specific match is checked before distance. If that feels strange, good: that\'s exactly where next class starts. Lab twenty-six\'s first step saves a copy under a new name, so your golden file stays as it was.',
+          cues: { step3: 'step', static3: 'static', thirtytwo3: 'thirtytwo', inst3: 'answer', beats3: 'distance', prefix3: 'prefix', specific3: 'specific', saves3: 'saves', golden3: 'golden', was3: 'was', strange3: 'strange' },
         },
         // b4
         {

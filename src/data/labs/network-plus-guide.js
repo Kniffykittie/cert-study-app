@@ -4527,7 +4527,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             question: 'StaffPC\'s ping to LabPC crosses the router–switch cable how many times on its way there?',
             options: ['Never: the switch routes it', 'Once, on the way up', 'Twice: up tagged 10, down 30', 'Three times, via both routers'],
             answer: 2,
-            why: 'The packet goes up the trunk to G0/0.10, is routed, and comes back down the same trunk from G0/0.30. That\'s router on a stick\'s trade-off: every routed packet uses the one link twice.',
+            why: 'The packet goes up the trunk to G0/0.10, is routed, and comes back down the same trunk from G0/0.30. That\'s router on a stick\'s trade-off: every packet routed between VLANs uses the one link twice.',
           },
           document: ['Draw the path of one ping from StaffPC to LabPC, marking the VLAN tag on each trip across the trunk.'],
         },

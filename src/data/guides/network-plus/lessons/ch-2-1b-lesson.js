@@ -18,7 +18,7 @@
 // spoken guesses, each answered aloud in the next beat (pauses stay off by default; each carries a `predict` object
 // written here from the plan's "Predicts" section): longest b4 → b5 (G1), pat-table b2 → b3 (G2), hsrp b5 → b6 (G3).
 //
-// Scenes (23, 117 beats, 4,801 words): open (rs-open) · title (title-icons) · map (part-map, current 1) · plan
+// Scenes (23, 119 beats after panel round 1; 4,801 words at approval, 5,026 after round 1): open (rs-open) · title (title-icons) · map (part-map, current 1) · plan
 // (class-plan intro, all 8 rows) · contains (rs-contains) · longest (rs-longest) · ad (rs-ad) · metric (rs-metric, exam
 // pin + page pin) · nat-why · nat-kinds · pat-table · nat-limits (exam pin) · stick-why · subifs · stick-walk · fhrp-why ·
 // vip (fhrp-vip) · hsrp (hsrp-time) · fhrp-kinds (exam pin) · one-trip · final (rs-final) · next (part-map closing) ·
@@ -157,8 +157,8 @@ const LESSON_2_1B = {
         },
         // b4
         {
-          say: 'Most people\'s first instinct is the static route: its administrative distance, one, beats OSPF\'s one hundred ten. That instinct is wrong. If Lab twenty-six\'s step three comes to mind, hold that thought. You\'ll have the full answer in a few minutes.',
-          cues: { instinct4: 'instinct', distance4: 'distance', hundred4: 'hundred', wrong4: 'wrong', lab4: 'lab', thought4: 'thought', minutes4: 'minutes' },
+          say: 'Most people\'s first instinct is the static route: its administrative distance, A D for short, is one, and that beats OSPF\'s one hundred ten. That instinct is wrong. If you did Lab twenty-six, step three already showed you the answer, so hold that thought. You\'ll have the full reason in a few minutes.',
+          cues: { instinct4: 'instinct', distance4: 'distance', short4: 'short', hundred4: 'hundred', wrong4: 'wrong', lab4: 'lab', thought4: 'thought', minutes4: 'minutes' },
         },
         // b5
         {
@@ -167,8 +167,8 @@ const LESSON_2_1B = {
         },
         // b6
         {
-          say: 'Two: the backup internet line from chapter one point five. When the main line fails, a floating static route sends traffic out the backup, just as you learned last class. That happens on R1, the main clinic\'s edge router, in your clinic file; HQ, North and South live in a separate file. R1 itself gets through. But the front desk PC doesn\'t: its replies never come back.',
-          cues: { backup6: 'backup', floating6: 'floating', r1tag: 'r1', hqtag: 'hq', r1ok: 'r1#2', pc6: 'pc', fails6: 'fails', learned6: 'learned', separate6: 'separate' },
+          say: 'Two: the backup internet line from chapter one point five. When the main line fails, a floating static route sends traffic out the backup, just as you learned last class. That happens on R1, the main clinic\'s edge router, in your clinic file, not on HQ. R1 itself gets through. But the front desk PC doesn\'t: its replies never come back.',
+          cues: { backup6: 'backup', floating6: 'floating', r1tag: 'r1', hqtag: 'hq', r1ok: 'r1#2', pc6: 'pc', fails6: 'fails', learned6: 'learned', separate6: 'hq' },
           sfx: [['buzz', 'fails6']],
         },
         // b7
@@ -278,13 +278,13 @@ const LESSON_2_1B = {
         },
         // b1
         {
-          say: 'Then two labs. Lab twenty-seven, Two Doors to the Internet, opens your dual-stack file from Lab twenty-three. You\'ll make the backup line take over by itself, and share one address with PAT.',
+          say: 'Then two labs. Lab twenty-seven, Two Doors to the Internet, opens your dual-stack file from Lab twenty-three. You\'ll make the backup line take over by itself, and let the PCs share one public address with PAT.',
           cues: { labs: 'labs', l27: 'twentyseven', o27: 'opens', twentythree1: 'twentythree', d27: 'backup', pat1: 'pat' },
         },
         // b2
         {
-          say: 'Lab twenty-eight, One Cable, Two Routers, opens the new building\'s file from Lab twenty-one. You\'ll route three VLANs over one cable, then add a second router behind a shared gateway address.',
-          cues: { l28: 'twentyeight', o28: 'opens', twentyone2: 'twentyone', d28: 'vlans', gateway2: 'gateway' },
+          say: 'Lab twenty-eight, One Cable, Two Routers, opens the new building\'s file from Lab twenty-one. You\'ll route three networks over one cable, then add a second router behind a shared gateway address.',
+          cues: { l28: 'twentyeight', o28: 'opens', twentyone2: 'twentyone', d28: 'networks', gateway2: 'gateway' },
         },
         // b3
         {
@@ -302,8 +302,8 @@ const LESSON_2_1B = {
       beats: [
         // b0
         {
-          say: 'Back to HQ\'s three routes. A router chooses with three rules, always in the same order. But before any rule, it asks one question of every route: does this route contain the destination address at all?',
-          cues: { back0: 'back', rules0: 'rules', order0: 'order', question0: 'question', destination0: 'destination' },
+          say: 'Back to HQ\'s three routes. A router chooses with three rules, always in the same order, and the exam tests them hard, so we\'ll take them one at a time. But before any rule, it asks one question of every route: does this route contain the destination address at all?',
+          cues: { back0: 'back', rules0: 'rules', order0: 'order', exam0: 'exam', time0: 'time', question0: 'question', destination0: 'destination' },
         },
         // b1
         {
@@ -397,13 +397,13 @@ const LESSON_2_1B = {
         },
         // b3
         {
-          say: 'Here\'s the trust ranking from last class. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. EIGRP routes copied in from another source, one seventy. Internal BGP, two hundred. And your floating static, two fifty. Today we add three more. Connected networks, zero, the most trusted of all. RIP, the Routing Information Protocol, one hundred twenty. And two fifty-five, which means the route is never installed.',
-          cues: { trust3: 'trust', static3: 'static', ext3: 'external', eigrp3: 'eigrp', ospf3: 'ospf', copied3: 'copied', internal3: 'internal', floating3: 'floating', three3: 'three', connected3: 'connected', rip3: 'rip', installed3: 'installed', info3: 'information', ff3: 'fiftyfive' },
+          say: 'Here\'s the trust ranking from last class. Connected networks, zero, the most trusted of all. Static, one. External BGP, twenty. EIGRP, ninety. OSPF, one hundred ten. RIP, one hundred twenty. External EIGRP, routes EIGRP brought in from outside, one seventy. Internal BGP, two hundred. And your floating static, two fifty. Today we add one more: two fifty-five, which means the route is never installed.',
+          cues: { trust3: 'trust', connected3: 'connected', static3: 'static', ext3: 'external', eigrp3: 'eigrp', ospf3: 'ospf', rip3: 'rip', info3: 'rip', copied3: 'brought', internal3: 'internal', floating3: 'floating', three3: 'today', installed3: 'installed', ff3: 'fiftyfive' },
         },
         // b4
         {
-          say: 'Here\'s how I remember it. What you set up yourself is trusted most: the cable you plugged in, zero, and the route you typed, one. Then the routing protocols, and the one to learn by heart is external BGP, twenty, at the top of them. And routes that arrived second-hand, copied in from another source or passed along inside your own network, sit near the bottom.',
-          cues: { yourself4: 'yourself', plugged4: 'plugged', typed4: 'typed', protocols4: 'protocols', heart4: 'heart', ext4: 'external', secondhand4: 'secondhand', bottom4: 'bottom', copied4: 'copied', passed4: 'passed' },
+          say: 'Here\'s how I remember it. What you set up yourself is trusted most: the cable you plugged in, zero, and the route you typed, one. Then the routing protocols, from external BGP, twenty, to RIP, one hundred twenty. Routes that arrived second-hand sit near the bottom: external EIGRP, and internal BGP, passed between BGP routers inside your own network. Your floating static sits below them, on purpose. Learn all nine by heart; two fifty-five you only need to recognise.',
+          cues: { yourself4: 'yourself', plugged4: 'plugged', typed4: 'typed', protocols4: 'protocols', ext4: 'external', rip4: 'rip', secondhand4: 'secondhand', bottom4: 'bottom', copied4: 'external#2', passed4: 'passed', floating4: 'floating', purpose4: 'purpose', heart4: 'heart', recognise4: 'recognise' },
         },
         // b5
         {
@@ -435,12 +435,12 @@ const LESSON_2_1B = {
         },
         // b2
         {
-          say: 'If the costs tie, the router keeps both. In Lab twenty-six, HQ\'s route to the link between North and South showed two via lines with the same cost. That\'s equal-cost multipath, or ECMP: the traffic is shared across both paths.',
-          cues: { tie2: 'tie', lab2: 'lab', link2: 'link', same2: 'same', ecmp2: 'ecmp', shared2: 'shared' },
+          say: 'If the costs tie, the router keeps both. In Lab twenty-six, HQ\'s route to the small network on the cable between North and South showed two via lines with the same cost. That\'s equal-cost multipath, or ECMP: the traffic is shared across both paths.',
+          cues: { tie2: 'tie', lab2: 'lab', link2: 'cable', same2: 'same', ecmp2: 'ecmp', shared2: 'shared' },
         },
         // b3
         {
-          say: 'Here\'s the trap. A metric only means something inside its own protocol. OSPF\'s cost of two and an EIGRP metric of one hundred thirty thousand, eight hundred sixteen measure completely different things. It\'s like comparing kilometres with kilograms. That\'s why administrative distance exists: it decides between protocols, and the metric decides within one.',
+          say: 'Here\'s the trap. A metric only means something inside its own protocol. Take OSPF\'s cost of two, and an EIGRP metric, say one hundred thirty thousand, eight hundred sixteen. They measure completely different things, like kilometres and kilograms. That\'s why administrative distance exists: it decides between protocols, and the metric decides within one.',
           cues: { trap3: 'trap', two3: 'two', sixteen3: 'sixteen', different3: 'different', kilometres3: 'kilometres', between3: 'between', within3: 'within', metric3: 'metric' },
         },
         // b4
@@ -449,7 +449,7 @@ const LESSON_2_1B = {
           cues: { rules4: 'rules', one4: 'one', two4: 'two', r3: 'three#2', ties4: 'ties' },
         },
         // b5 (exam pin)
-        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: route selection is longest prefix first, then administrative distance, then metric. Know the distances: connected zero, static one, eBGP twenty, EIGRP ninety, OSPF one hundred ten, RIP one hundred twenty, and iBGP two hundred.' },
+        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: route selection checks prefix length first, and the longest wins, then administrative distance, then metric. Know the distances: connected zero, static one, eBGP twenty, EIGRP ninety, OSPF one hundred ten, RIP one hundred twenty, external EIGRP one seventy, iBGP two hundred, and a floating static, often two fifty.' },
         // b6 (exam pin)
         { pin: { type: 'page', page: 'route-selection', at: 'bottom' }, say: 'Page seven has a route lookup tool. Type any destination, and it shows which routes match and which rule decides. Try it tonight.' },
       ],
@@ -469,29 +469,39 @@ const LESSON_2_1B = {
         },
         // b1
         {
-          say: 'The request may get there. But look at its source address: one ninety-two dot one sixty-eight dot ten dot eleven, a private address from chapter one point seven. WebHost replies to that address, and no router on the internet, the backup provider included, has a route to private addresses. The main line only ever worked because the main provider was given a route to the clinic\'s network back in Lab five; on the real internet, no provider would have one. The reply is lost.',
-          cues: { there1: 'there', source1: 'source', private1: 'private', replies1: 'replies', inet1: 'internet', included1: 'included', route1: 'route', worked1: 'worked', given1: 'given', five1: 'five', real1: 'real', lost1: 'lost' },
+          say: 'The request may get there. But look at its source address: one ninety-two dot one sixty-eight dot ten dot eleven, a private address from chapter one point seven. WebHost replies to that address, and no router on the internet, the backup provider included, has a route to private addresses. The reply is lost.',
+          cues: { there1: 'there', source1: 'source', private1: 'private', replies1: 'replies', inet1: 'internet', included1: 'included', route1: 'route', lost1: 'lost' },
           sfx: [['buzz', 'lost1']],
         },
-        // b2
+        // b2 (r1, split out of b1: the learner's instinct named, Lab 5's route called a lab shortcut; keys kept from b1)
         {
-          say: 'So why does R1\'s own traffic get through? R1 sends from its own address on the backup link, one ninety-two dot zero dot two dot two. Like WebHost\'s address, it comes from the documentation ranges in chapter one point seven, standing in for a real public address. The backup provider is connected to that address, so its replies find their way home.',
-          cues: { own2: 'own', link2: 'link', wh2: 'webhosts', documentation2: 'documentation', pub2: 'public', connected2: 'connected', home2: 'home', sends2: 'sends', provider2: 'provider' },
+          say: 'You might be thinking: the main line worked without any of this. It did, but only because back in Lab five, the main provider was given a route to the clinic\'s network: a lab shortcut no real provider would take. On the real internet, the main line would need NAT too.',
+          cues: { thinking2: 'thinking', worked1: 'worked', given1: 'given', five1: 'five', shortcut2: 'shortcut', real1: 'real#2', nat2: 'nat' },
         },
-        // b3
+        // b3 (was b2)
+        {
+          say: 'So why does R1\'s own traffic get through? R1 sends from its own address on the backup link, one ninety-two dot zero dot two dot two. Like WebHost\'s address, treat it as a real public one. The backup provider is connected to that address, so its replies find their way home.',
+          cues: { own2: 'own', link2: 'link', wh2: 'webhosts', documentation2: 'treat', pub2: 'public', connected2: 'connected', home2: 'home', sends2: 'sends', provider2: 'provider' },
+        },
+        // b4 (was b3)
         {
           say: 'That\'s the fix. If R1 rewrites the front desk\'s packets so they come from one ninety-two dot zero dot two dot two, the replies come back to R1, and R1 rewrites them back. That rewriting is network address translation: NAT.',
           cues: { fix3: 'fix', rewrites3: 'rewrites', come3: 'come', replies3: 'replies', rwb3: 'rewrites#2', translation3: 'translation', nat3: 'nat' },
         },
-        // b4
+        // b5 (was b4)
         {
           say: 'NAT has its own words for these addresses, and the exam uses them. Inside means your network, and outside means the internet. Local is an address as seen from inside, and global is how it\'s seen from outside. So the front desk\'s real address is its inside local address. The public address it appears as is its inside global address.',
           cues: { own4: 'own', inside4: 'inside', outside4: 'outside', local4: 'local', global4: 'global', real4: 'real', appears4: 'appears' },
         },
-        // b5
+        // b6 (was b5)
         {
           say: 'The server\'s side has names too. Its real public address is the outside global address, and outside local is how it looks from inside, which is usually the same. Inside local and inside global are the two you\'ll use most.',
           cues: { servers5: 'servers', global5: 'global', same5: 'same', most5: 'most', local5: 'local' },
+        },
+        // b7 (r1, new: the inside-global mix-up named and normalised; teacher M2, lead decision)
+        {
+          say: 'Here\'s the one people trip on. Inside global sounds as if it belongs to the internet, but it\'s still your front desk PC, just as the internet sees it. Inside or outside says whose device it is; local or global says who\'s looking. If that feels slippery now, that\'s normal: the translation table in a minute makes it concrete.',
+          cues: { trip7: 'trip', ig7: 'global', belongs7: 'belongs', front7: 'front', sees7: 'sees', whose7: 'whose', looking7: 'looking', normal7: 'normal', table7: 'table' },
         },
       ],
     },
@@ -508,8 +518,8 @@ const LESSON_2_1B = {
         },
         // b1
         {
-          say: 'That\'s for a server the outside must reach at a fixed address. It costs one public address per server.',
-          cues: { server1: 'server', reach1: 'reach', costs1: 'costs' },
+          say: 'That\'s for a server the outside must reach at a fixed address. Say the clinic hosted its own booking server: static NAT would give that one server its own public address. It costs one public address per server.',
+          cues: { server1: 'server', reach1: 'reach', booking1: 'booking', costs1: 'costs' },
         },
         // b2
         {
@@ -552,7 +562,7 @@ const LESSON_2_1B = {
         },
         // b3
         {
-          say: 'It picks a different outside port: forty-nine two oh one. Source one ninety-two dot zero dot two dot two, port forty-nine two oh one, goes into the second row. If you saw that the port is what has to stay unique, you\'ve got the whole idea of PAT.',
+          say: 'It picks a different free outside port, here forty-nine two oh one. Source one ninety-two dot zero dot two dot two, port forty-nine two oh one, goes into the second row. If you saw that the port is what has to stay unique, you\'ve got the whole idea of PAT.',
           cues: { different3: 'different', port3: 'port', source3: 'source', row3: 'row', unique3: 'unique', port3b: 'port#2' },
         },
         // b4
@@ -568,8 +578,8 @@ const LESSON_2_1B = {
         },
         // b6
         {
-          say: 'In Lab twenty-seven, a test server at the backup provider stands in for the internet, and you\'ll read this table on R1 with show ip nat translations. Pings have no port, so ICMP\'s query ID plays the part of the port.',
-          cues: { lab6: 'lab', test6: 'test', internet6: 'internet', table6: 'table', translations6: 'translations', port6: 'port', id6: 'id' },
+          say: 'In Lab twenty-seven, WebHost sits behind the main provider, so the backup provider\'s test server, one ninety-two dot zero dot two dot two hundred, stands in for it. You\'ll give R1 a short list of the inside addresses to translate, and read this table with show ip nat translations. Pings have no port, so ICMP\'s query ID plays the part of the port.',
+          cues: { lab6: 'lab', main6: 'main', test6: 'test', internet6: 'stands', list6: 'list', table6: 'table', translations6: 'translations', port6: 'port', id6: 'id' },
         },
       ],
     },
@@ -582,8 +592,8 @@ const LESSON_2_1B = {
       beats: [
         // b0
         {
-          say: 'We\'re about halfway through today\'s class. One gap in PAT: it only handles conversations that start inside. A request that arrives from the internet matches no row, so R1 has nowhere to send it.',
-          cues: { halfway0: 'halfway', inside0: 'inside', arrives0: 'arrives', row0: 'row', nowhere0: 'nowhere', gap0: 'gap' },
+          say: 'One gap in PAT: it only handles conversations that start inside. A request that arrives from the internet matches no row, so R1 has nowhere to send it.',
+          cues: { gap0: 'gap', inside0: 'inside', arrives0: 'arrives', row0: 'row', nowhere0: 'nowhere' },
         },
         // b1
         {
@@ -617,8 +627,8 @@ const LESSON_2_1B = {
       beats: [
         // b0
         {
-          say: 'Job three: the new building. In Lab twenty-one, back in chapter one point seven, you carved its block into three subnets and gave each one its own router port and cable: staff, exam rooms, and lab equipment.',
-          cues: { job0: 'job', subnets0: 'subnets', port0: 'port', staff0: 'staff', rooms0: 'rooms', equipment0: 'equipment', building0: 'building', lab0: 'lab', carved0: 'carved' },
+          say: 'That\'s routes and NAT done, and we\'re past halfway through today\'s class. If the NAT words are still settling, that\'s normal: Lab twenty-seven\'s translation table is where they click. Job three: the new building. In Lab twenty-one, back in chapter one point seven, you carved its block into three subnets and gave each one its own router port and cable: staff, exam rooms, and lab equipment.',
+          cues: { done0: 'done', halfway0: 'halfway', normal0: 'normal', click0: 'click', job0: 'job', subnets0: 'subnets', port0: 'port', staff0: 'staff', rooms0: 'rooms', equipment0: 'equipment', building0: 'building', lab0: 'lab#2', carved0: 'carved' },
         },
         // b1
         {
@@ -699,14 +709,14 @@ const LESSON_2_1B = {
         },
         // b4
         {
-          say: 'So every routed packet crosses the trunk twice, up and back down, and every VLAN shares that one link\'s bandwidth. That\'s router on a stick\'s trade-off. It saves ports and cables, and it suits a small site like the new building. Job three, done.',
+          say: 'So every packet routed between VLANs crosses the trunk twice, up and back down, and every VLAN shares that one link\'s bandwidth. That\'s router on a stick\'s trade-off. It saves ports and cables, and it suits a small site like the new building. Job three, done.',
           cues: { twice4: 'twice', shares4: 'shares', tradeoff4: 'tradeoff', saves4: 'saves', done4: 'done', routed4: 'routed', suits4: 'suits', building4: 'building' },
           sfx: [['chime', 'done4']],
         },
         // b5
         {
-          say: 'Bigger sites route between VLANs inside a layer three switch instead, with a virtual interface for each VLAN, called an SVI. That\'s chapter two point two. And subinterfaces aren\'t only for VLANs: on a WAN link they give one physical connection several logical circuits to different sites.',
-          cues: { layer5: 'layer', svi5: 'svi', wan5: 'wan', sites5: 'sites#2', virtual5: 'virtual', subinterfaces5: 'subinterfaces' },
+          say: 'Bigger sites route between VLANs inside a layer three switch instead, with a virtual interface for each VLAN, called an SVI. That\'s chapter two point two. And subinterfaces aren\'t only for VLANs: one physical link to a provider can carry separate connections to several sites, one subinterface each.',
+          cues: { layer5: 'layer', svi5: 'svi', wan5: 'provider', sites5: 'sites#2', virtual5: 'virtual', subinterfaces5: 'subinterfaces' },
         },
       ],
     },
@@ -719,7 +729,7 @@ const LESSON_2_1B = {
       beats: [
         // b0
         {
-          say: 'Job four: the staff network can\'t go down. Every PC has exactly one default gateway address, and StaffPC\'s is one seventy-two dot sixteen dot forty dot one, on NewBldg. If NewBldg fails, every staff PC is cut off.',
+          say: 'Job four: the staff network can\'t go down. Every PC has exactly one default gateway address. StaffPC\'s gateway, on NewBldg, is one seventy-two dot sixteen dot forty dot one. If NewBldg fails, every staff PC is cut off.',
           cues: { job0: 'job', gateway0: 'gateway', newbldg0: 'newbldg', fails0: 'fails', off0: 'off', staff0: 'staff', pc0: 'pc', staffpcs0: 'staffpcs' },
           sfx: [['buzz', 'fails0']],
         },
@@ -783,7 +793,7 @@ const LESSON_2_1B = {
         },
         // b2
         {
-          say: 'The active router sends a hello every three seconds. Now watch the clock. NewBldg dies, and the hellos stop. BldgR2 waits for the hold time, ten seconds with no hello by default, before it decides the active router is gone.',
+          say: 'Both routers send a hello every three seconds, and BldgR2 listens for NewBldg\'s. Now watch the clock. NewBldg dies, and the hellos stop. BldgR2 waits for the hold time, ten seconds with no hello by default, before it decides the active router is gone.',
           cues: { hello2: 'hello', three2: 'three', clock2: 'clock', dies2: 'dies', stop2: 'stop', hold2: 'hold', gone2: 'gone', sec2b: 'seconds#2', decides2: 'decides' },
           sfx: [['buzz', 'dies2']],
         },
@@ -875,13 +885,13 @@ const LESSON_2_1B = {
         },
         // b2
         {
-          say: 'Stop two, the route. NewBldg\'s only match for WebHost is its default route, toward R1. At R1, in the main clinic, the main default route left the table when the main line went down, so the floating static, distance two fifty, has floated in. It carries the packet to the backup line.',
+          say: 'Stop two, the route. NewBldg\'s only match for WebHost is its default route, toward R1. At R1, in the main clinic, the main default route left the table when R1\'s main interface went down, so the floating static, distance two fifty, has floated in. It carries the packet to the backup line.',
           cues: { stop2: 'stop', match2: 'match', r12: 'r1', left2: 'left', floating2: 'floating', carries2: 'carries', clinic2: 'clinic' },
         },
         // b3
         {
-          say: 'Stop three, the translation, still at R1, with the new building added to its PAT list. On its way out the backup line, R1\'s PAT rewrites the source from one seventy-two dot sixteen dot forty dot two to R1\'s own one ninety-two dot zero dot two dot two, with a port of its own, and records the row. WebHost\'s reply comes back to that address and port, and R1 sends it home to StaffPC.',
-          cues: { stop3: 'stop', list3: 'list', rewrites3: 'rewrites', records3: 'records', reply3: 'reply', home3: 'home', r13: 'r1', backup3: 'backup', pat3b: 'pat#2', own3: 'own', port3a: 'port', source3: 'source' },
+          say: 'Stop three, the translation, still at R1. The new building\'s addresses are private too, so they\'re added to the list of inside addresses R1 translates. On the way out the backup line, PAT rewrites the source, one seventy-two dot sixteen dot forty dot two, to R1\'s own address, one ninety-two dot zero dot two dot two, with a port of its own, and records the row. WebHost\'s reply comes back to that address and port, and R1 sends it home to StaffPC.',
+          cues: { stop3: 'stop', private3: 'private', list3: 'list', rewrites3: 'rewrites', records3: 'records', reply3: 'reply', home3: 'home', r13: 'r1', backup3: 'backup', pat3b: 'pat', own3: 'own', port3a: 'port', source3: 'source' },
           sfx: [['chime', 'home3']],
         },
         // b4
@@ -904,8 +914,8 @@ const LESSON_2_1B = {
         },
         // b1
         {
-          say: 'Five look-alikes cost the most points. Distance ranks sources for the same prefix; the metric ranks paths inside one protocol. A longer prefix always beats a lower distance. Dynamic NAT lends each active device its own address from a pool; PAT shares one by port. HSRP is Cisco\'s; VRRP is the open standard. And a subinterface lives on a router; an SVI is a VLAN interface on a switch: a layer three switch routes between them, and even a layer two switch uses one for its own management address.',
-          cues: { lookalikes1: 'lookalikes', distance1: 'distance', longer1: 'longer', dynamic1: 'dynamic', hsrp1: 'hsrp', subinterface1: 'subinterface', metric1: 'metric', dist1b: 'distance#2', pat1: 'pat', vrrp1: 'vrrp', svi1: 'svi', l3b1: 'three', l2b1: 'two', management1: 'management' },
+          say: 'Five look-alikes cost the most points. Distance ranks sources for the same prefix; the metric ranks paths inside one protocol. A longer prefix always beats a lower distance. Dynamic NAT lends each active device its own address from a pool; PAT shares one by port. HSRP is Cisco\'s; VRRP is the open standard. And a subinterface lives on a router; an SVI is a VLAN\'s interface inside a switch, which is how a layer three switch routes between VLANs.',
+          cues: { lookalikes1: 'lookalikes', distance1: 'distance', longer1: 'longer', dynamic1: 'dynamic', hsrp1: 'hsrp', subinterface1: 'subinterface', metric1: 'metric', dist1b: 'distance#2', pat1: 'pat', vrrp1: 'vrrp', svi1: 'svi', l3b1: 'three' },
         },
       ],
     },
@@ -975,13 +985,13 @@ const LESSON_2_1B = {
         },
         // b1
         {
-          say: 'Then Lab twenty-seven, Two Doors to the Internet, about fifty minutes, the same evening. It opens the dual-stack file Lab twenty-three saved. You\'ll add the floating backup route, watch the front desk\'s replies get lost, fix them with PAT, and read the translation table.',
-          cues: { l27: 'twentyseven', d27: 'fifty', o27: 'opens', floating1: 'floating', lost1: 'lost', pat1: 'pat', table1: 'table' },
+          say: 'Then Lab twenty-seven, Two Doors to the Internet, about fifty minutes, the same evening. It opens the dual-stack file Lab twenty-three saved, and its first step saves a copy under a new name, so that file stays safe. You\'ll add the floating backup route, watch the front desk\'s replies get lost, fix them with PAT, and read the translation table.',
+          cues: { l27: 'twentyseven', d27: 'fifty', o27: 'opens', copy1: 'copy', floating1: 'floating', lost1: 'lost', pat1: 'pat', table1: 'table' },
         },
         // b2
         {
-          say: 'Evening two: read pages nine and ten, on first hop redundancy and subinterfaces. Then Lab twenty-eight, One Cable, Two Routers, about sixty-five minutes. It opens the new building\'s file from Lab twenty-one. You\'ll build router on a stick, add BldgR2 behind the VIP, then fail NewBldg and watch the VIP move.',
-          cues: { nine2: 'nine', l28: 'twentyeight', d28: 'sixtyfive', o28: 'opens', stick2: 'stick', move2: 'move', twentyone2: 'twentyone', fail2: 'fail' },
+          say: 'Evening two: read pages nine and ten, on first hop redundancy and subinterfaces. Page ten, router on a stick, is the lab\'s first half, so you can read it first. Then Lab twenty-eight, One Cable, Two Routers, about sixty-five minutes. It opens the new building\'s file from Lab twenty-one. You\'ll build router on a stick, add BldgR2 behind the VIP, then shut NewBldg\'s staff subinterface and watch the VIP move.',
+          cues: { nine2: 'nine', subif2: 'subinterfaces', page2: 'page', half2: 'half', l28: 'twentyeight', d28: 'sixtyfive', o28: 'opens', stick2: 'stick#2', move2: 'move', twentyone2: 'twentyone', fail2: 'shut' },
         },
         // b3
         {

@@ -21,7 +21,7 @@ const ch_2_1 = {
           ['S', 'Static', 'An administrator typed it with ip route'],
           ['S*', 'Static default route', 'A static route for 0.0.0.0/0, the gateway of last resort'],
           ['O', 'OSPF', 'Learned from neighbors running OSPF'],
-          ['D', 'EIGRP', 'Learned from neighbors running EIGRP (D comes from its algorithm, DUAL)'],
+          ['D', 'EIGRP', 'Learned from neighbors running EIGRP (a handy hook: its algorithm is DUAL)'],
           ['B', 'BGP', 'Learned from BGP peers'],
         ] },
         { type: 'example', title: 'Reading one line', blocks: [
@@ -160,15 +160,15 @@ const ch_2_1 = {
           `**Neighbors.** Routers discover each other with hellos sent to the multicast address 224.0.0.10 and form neighbor relationships.`,
           `**Full exchange once, then only changes.** Neighbors swap their full routing tables when they first meet, then send only updates when something changes, instead of repeating everything on a timer like older protocols.`,
           `**The metric.** By default EIGRP combines the slowest bandwidth along a path with the total delay of the path's interfaces into one number. Faster, shorter paths get smaller metrics.`,
-          `**DUAL picks the best path and a backup.** EIGRP keeps every path its neighbors report in a **topology table**. Its algorithm, DUAL, chooses the best one (the **successor**) and, where it can prove it's loop-free, a backup (the **feasible successor**). The proof is a simple check: a neighbor's path qualifies as a backup only if that neighbor's own distance to the network is less than this router's current best total, which means the neighbor can't be routing back through this router.`,
+          `**DUAL picks the best path and a backup.** EIGRP keeps every path its neighbors report in a **topology table**. Its algorithm, DUAL, chooses the best one (the **successor**) and, where it can prove it's loop-free, a backup (the **feasible successor**). The proof is a simple check: a neighbor's path qualifies as a backup only if that neighbor's own metric to the network, its **reported distance** (a metric, not the administrative distance), is less than this router's current best total, which means the neighbor can't be routing back through this router.`,
           `**Instant switchover.** If the successor fails and a feasible successor exists, EIGRP uses it immediately, without asking neighbors or recalculating. That's why EIGRP converges so fast.`,
         ] },
         { type: 'p', text: `**Unequal-cost load balancing.** Most protocols share traffic only across paths with exactly equal metrics (ECMP, from chapter 1.6). EIGRP can also share traffic across paths with different metrics, in proportion to how good each one is, using a setting called **variance**: with variance 3, any loop-free path whose metric is less than 3 × the best metric is also used, with more traffic sent over the better path.` },
         { type: 'example', title: 'Worked example: two paths to a branch', blocks: [
-          { type: 'p', text: `Picture HQ running EIGRP and reaching the North clinic over two direct links, with North sending its four LANs as one summary, 10.1.0.0/22: a gigabit fiber link (metric 130,816) and a slower 100 Mbps backup link (metric 156,160). EIGRP metrics are large numbers like these because the formula multiplies the bandwidth and delay terms by 256.` },
+          { type: 'p', text: `Picture HQ running EIGRP and reaching the North clinic over two direct links, with North sending its four LANs as one summary, 10.1.0.0/22: a gigabit fiber link (metric 130,816) and a slower 100 Mbps Fast Ethernet backup link (metric 156,160). EIGRP metrics are large numbers like these because the formula multiplies the bandwidth and delay terms by 256.` },
           { type: 'list', items: [
             `The fiber path is the successor and goes in the routing table as D 10.1.0.0/22 [90/130816].`,
-            `The backup path passes EIGRP's loop-free check: the neighbor at its far end (North itself) reports its own distance as 128,256, which is lower than HQ's best total of 130,816. So it's stored as the feasible successor.`,
+            `The backup path passes EIGRP's loop-free check: the neighbor at its far end (North itself) reports its own metric, its reported distance, as 128,256, which is lower than HQ's best total of 130,816. So it's stored as the feasible successor.`,
             `When the fiber is cut, HQ switches to the backup at once: no hellos to wait for, no recalculation. Compare OSPF, which converges quickly but has to rerun SPF.`,
             `With variance 2 configured, both paths would be used all the time: 156,160 is less than 2 × 130,816 = 261,632, so the backup link carries a share of the traffic, with more going over the faster fiber.`,
           ] },
@@ -282,7 +282,7 @@ const ch_2_1 = {
           `**[[pat|PAT]] (port address translation, NAT overload).** Many inside devices share one public address at the same time. The router tells their conversations apart by port number (for ICMP, the query ID), recording each one in a translation table. This is what nearly every home and office router does.`,
         ] },
         { type: 'example', title: 'Worked example: two PCs, one public address', blocks: [
-          { type: 'p', text: `R1 runs PAT on its backup link, whose address is 192.0.2.2. FrontDesk and ExamRoom both open a web page on 198.51.100.10, out on the internet. (In Lab 27, a test server at the backup provider, 192.0.2.200, stands in for the internet.)` },
+          { type: 'p', text: `R1 runs PAT on its backup link, whose address is 192.0.2.2. FrontDesk and ExamRoom both open a web page on 198.51.100.10, out on the internet. (In Lab 27, the web server sits behind the main provider, so a test server at the backup provider, 192.0.2.200, stands in for it.)` },
           { type: 'steps', items: [
             `FrontDesk sends from 192.168.10.11, port 49200. R1 rewrites the source to 192.0.2.2, port 49200, and records the pair.`,
             `ExamRoom sends from 192.168.10.12, also port 49200. That outside pair is taken, so R1 rewrites it to 192.0.2.2 port 49201 and records that pair.`,
@@ -358,7 +358,7 @@ const ch_2_1 = {
             `The switch removes the tag and delivers it to LabPC's access port.`,
           ] },
         ] },
-        { type: 'p', text: `**Trade-offs.** Router on a stick saves ports and cables, but every routed packet crosses the trunk twice (up and back down), and all VLANs share that one link's bandwidth. It suits small sites. Larger networks route between VLANs in a layer 3 switch instead, using a virtual interface per VLAN (an SVI), covered in chapter 2.2. Subinterfaces are also used on WAN links, to give one physical connection several logical circuits to different sites.` },
+        { type: 'p', text: `**Trade-offs.** Router on a stick saves ports and cables, but every packet routed between VLANs crosses the trunk twice (up and back down), and all VLANs share that one link's bandwidth. It suits small sites. Larger networks route between VLANs in a layer 3 switch instead, using a virtual interface per VLAN (an SVI), covered in chapter 2.2. Subinterfaces are also used on WAN links, to give one physical connection several logical circuits to different sites.` },
         { type: 'recap', items: [
           `A subinterface (G0/0.10) is a logical interface with its own VLAN tag and IP address.`,
           `Router on a stick routes between VLANs over one trunk: each subinterface is a VLAN's gateway.`,

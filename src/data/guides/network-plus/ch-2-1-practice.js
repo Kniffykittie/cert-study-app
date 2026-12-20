@@ -297,7 +297,7 @@ export const CHECKS = {
         A: 'The point of router on a stick is one port for every VLAN.',
         B: 'It can route many VLANs, one subinterface each.',
         C: 'It depends on 802.1Q tags on the trunk.',
-        D: 'Correct. Routed traffic crosses the single trunk twice, so it becomes the bottleneck.',
+        D: 'Correct. Traffic routed between VLANs crosses the single trunk twice, so it becomes the bottleneck.',
       },
     },
   ],

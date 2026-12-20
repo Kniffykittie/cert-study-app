@@ -67,6 +67,7 @@ SPOKEN = [
     (r'\bVIP\b', 'V I P'), (r'\bRIP\b', 'rip'), (r'\bIS-IS\b', 'I S I S'),
     (r'\bBldgR2\b', 'building R two'), (r'\bNewBldg', 'new building'), (r"\bR1's\b", "R one's"),
     (r'\b(also|PCs|desk) use\b', r'\1 yooz'),
+    (r'\bA D for short\b', 'eh D for short'),
     (r'\blives\b', 'livs'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
 ]
