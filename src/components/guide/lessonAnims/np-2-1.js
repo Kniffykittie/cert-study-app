@@ -610,7 +610,8 @@ export function RouteTable(props) {
   const els = []
   rows.forEach((row, i) => {
     const ro = dflt(row.o)
-    if (ro <= 0.001) return
+    // a row that has slid all the way out (dx 1) is gone: drop it, so its 60-unit shift doesn't stretch the table past the frame
+    if (ro <= 0.001 || clamp(dflt(row.dx, 0)) >= 0.999) return
     const idx = G.idxOf[i]
     const [rx0, ry0, rx1, ry1] = G.rowRect(idx)
     const dx = clamp(dflt(row.dx, 0))

@@ -2267,12 +2267,12 @@ function OspfSteps({ A, P }) {
       )}
       {P && lowCard({ o: idCardO, lines: [[idLines[0][0], typeP(A, 'tag1', idLines[0][0])], A.on('highest1') ? [A.on('interface1') ? 'unset: highest loopback, else interface' : idLines[2][0], 1, 700] : [idLines[1][0], A.p('thirtytwobit1', 0.3), 700]] })}
       {clockO > 0.001 && (P
-        ? lowCard({ o: clockO, lines: [['every 10 s', 1], ['to 224.0.0.5', A.p('multicast2', 0.3), 700]] })
+        ? lowCard({ o: clockO, lines: [['every 10 s', 1], ['to 224.0.0.5', A.p('addr2', 2.0, 0, x => x), 700]] })
         : <g opacity={clockO}>
           <rect x={cardTR[0]} y={cardTR[1]} width={290} height={96} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
           <StoryGlyph kind="stopwatch" x={660} y={112} s={0.9} />
           <Txt x={686} y={120} s={19} w={800} anchor="start">every 10 s</Txt>
-          <Txt x={686} y={154} s={19} w={700} anchor="start" o={A.p('multicast2', 0.3)}>{typ('to 224.0.0.5', typeP(A, 'multicast2', 'to 224.0.0.5'))}</Txt>
+          <Txt x={686} y={154} s={19} w={700} anchor="start" o={A.p('addr2', 0.3)}>{typ('to 224.0.0.5', A.p('addr2', 2.0, 0, x => x))}</Txt>
         </g>)}
       {P && areaO > 0.001 && <TagPill x={270} y={560} text="area 0 = area 0 ✓" anchor="middle" o={areaO} />}
       {P && timO > 0.001 && <TagPill x={270} y={598} text="10 / 40 ✓" anchor="middle" o={timO} />}

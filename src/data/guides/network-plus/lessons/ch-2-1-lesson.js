@@ -650,7 +650,7 @@ const LESSON_2_1 = {
         // b2
         {
           say: 'Step two: hellos. Every ten seconds on Ethernet, each router sends a hello to the multicast address two twenty-four dot zero dot zero dot five, which reaches every OSPF router on the link. Neighbors must agree on details like the area number and the timers.',
-          cues: { hellos2: 'hellos', ten2: 'ten', multicast2: 'multicast', reaches2: 'reaches', agree2: 'agree', timers2: 'timers' },
+          cues: { hellos2: 'hellos', ten2: 'ten', multicast2: 'multicast', addr2: 'twenty-four', reaches2: 'reaches', agree2: 'agree', timers2: 'timers' },
         },
         // b3
         {

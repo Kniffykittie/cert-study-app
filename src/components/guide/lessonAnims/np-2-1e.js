@@ -131,7 +131,7 @@ const KIND_ROWS = [
 const KIND_COLS = [60, 170, 330, 540]
 function FhrpKinds({ A, P }) {
   const b = A.b, t = A.t
-  const tableO = b < 3 ? 1 : b === 3 ? 1 - pp(A, 'gateways3', 0.5) : 0
+  const tableO = b < 3 ? 1 : b === 3 ? 1 - pp(A, 'device3', 0.5) : 0 // crossfades with the VIP slot (no empty frame)
   const headO = b === 0 ? mix(0.35, 1, pp(A, 'only0', 0.5)) : 1
   const slotO = b === 0 ? pp(A, 'three0', 0.4) : 1
   // each row's typing progress per cell (rows typed in earlier beats are whole)
