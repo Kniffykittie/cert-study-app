@@ -1229,7 +1229,7 @@ function StaticRoutes({ A, P }) {
   const decO = b === 3 ? A.p('nothing3', 0.3, P ? 0.15 : 0) : b === 4 ? 1 - A.p('threeclinic4', 0.3) : 0
   const decText = 'more specific match? → no → default'
   const pk4 = b === 4 ? A.p('internet4', 1.2, 0, x => x) : 0
-  const pk4O = b === 4 ? 1 - A.p('threeclinic4', 0.3) : 0
+  const pk4O = b === 4 ? (1 - A.p('internet4', 0.3, 1.15)) * (1 - A.p('threeclinic4', 0.3)) : 0
   const ok4 = b === 4 ? A.p('internet4', 0.3, 1.2) * (1 - A.p('threeclinic4', 0.3)) : 0
   // ---- b4 three-clinic tag, S* → HQ tags, arrows
   const tcO = b === 4 ? A.p('threeclinic4', 0.3, 0.3) : b === 5 ? 1 - A.p('strengths5', 0.3) : 0
