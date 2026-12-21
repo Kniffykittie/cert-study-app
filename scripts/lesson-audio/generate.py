@@ -69,6 +69,15 @@ SPOKEN = [
     (r'\b(also|PCs|desk) use\b', r'\1 yooz'),
     (r'\bA D for short\b', 'eh D for short'),
     (r'\blives\b', 'livs'),
+    # 2.2 (checked in context): device names ending in SW were spelled "S double-you"; DEI read "day", TPID "tee-pid",
+    # VID "vid", CoS "co-S", ISL "isle"; plural/possessive acronyms dropped their s (PCs, SVIs, MACs, IDs, LabPC's);
+    # lower-case vlan in IOS commands read "vlan"; Po1 is taught as "P O one"
+    (r"\bBldgSW2('s)?", r"building switch two\1"), (r"\bBldgSW('s)?", r"building switch\1"),
+    (r"\bCoreSW('s)?", r"core switch\1"), (r"\bRogueSW\b", 'rogue switch'), (r"\bSW1('s)?", r'switch one\1'), (r"\bSW2('s)?", r'switch two\1'), (r"\bSW3('s)?", r'switch three\1'),
+    (r'\bDEI\b', 'D E I'), (r'\bTPID\b', 'T P I D'), (r'\bVID\b', 'V I D'), (r'\bCoS\b', 'C O S'), (r'\bISL\b', 'I S L'),
+    (r"\bPCs\b", "P C's"), (r"\bPC's", "P C's"), (r"(?<=[a-z])PC2's", " P C two's"), (r"(?<=[a-z])PC's", " P C's"),
+    (r"\bSVI(s|'s)\b", "S V I's"), (r'\bMACs\b', 'macks'), (r'\bIDs\b', "I D's"),
+    (r'\bvlans\b', 'vee-lans'), (r'\bvlan\b', 'vee-lan'), (r'\bPo1\b', 'P O one'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
