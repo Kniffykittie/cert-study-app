@@ -241,9 +241,9 @@ const LESSON_2_1 = {
         // positions computed from teach.js's part-map geometry (plan map, v2): the three exam tags under both cards on
         // desktop, inside Part 1's card under its items on phones (two rows); "→ Lab 26" on the OSPF item's line
         tags: [
-          { text: 'exam: how it works', cue: 'aside', out: 'bye', at: [150, 506], pAt: [44, 428], pAnchor: 'start' },
-          { text: 'what it measures', cue: 'measures2', out: 'bye', at: [380, 506], pAt: [276, 428], pAnchor: 'start' },
-          { text: 'where it\'s used', cue: 'used2', out: 'bye', at: [600, 506], pAt: [270, 464] },
+          { text: 'exam: how it works', cue: 'aside', out: 'bye', at: [150, 508], pAt: [44, 428], pAnchor: 'start' },
+          { text: 'what it measures', cue: 'measures2', out: 'bye', at: [380, 508], pAt: [276, 428], pAnchor: 'start' },
+          { text: 'where it\'s used', cue: 'used2', out: 'bye', at: [600, 508], pAt: [270, 464] },
           { text: '→ Lab 26', cue: 'lab2', at: [456, 336], anchor: 'end', pAt: [500, 322], pAnchor: 'end' },
         ],
       },
@@ -271,17 +271,16 @@ const LESSON_2_1 = {
       visual: {
         kind: 'anim',
         name: 'class-plan',
-        mode: 'intro',
+        mode: 'intro', doneO: 0.8,
         // all 8 real rows (the 1.8 decision: no one-row summary), each at 35% until it lights on its word
         rowCues: ['today', 'p', 'l26', 'v2', 'p2', 'l27', 'l28', 'quiz'],
         previewRows: true,
         labDesc: LAB_DESC_2_1,
         lineCues: { l26: { desc: 'd26', opens: 'o26' } },
-        rowPulse: { talk0: 'l26', opening1: 'l26', twentyfive1: 'l26', itself2: 'l27', gateway2: 'l28' },
-        rowGlyphs: { l26: [['fork', 'reroute1']] },
-        // plan "Shared sections → The class-plan intro": the phone rows' heights (516 ≤ 522). Desktop: the three lab rows
-        // (two-line descriptions) get 56, the others 45 (393 ≤ 396; round-1 motion NICE 11)
-        heights: { d: [45, 45, 56, 45, 45, 56, 56, 45], p: [58, 58, 76, 58, 58, 76, 76, 56] },
+        rowPulse: { talk0: 'l26', reroute1: 'l26', opening1: 'l26', twentyfive1: 'l26', itself2: 'l27', gateway2: 'l28' },
+        // plan "Shared sections → The class-plan intro": the phone rows' heights (516 ≤ 522). Desktop: Lab 26's row (two
+        // description lines) gets 72, Labs 27–28 (one line) 50, the others 44 (392 ≤ 396; round-2 motion N11)
+        heights: { d: [44, 44, 72, 44, 44, 50, 50, 44], p: [58, 58, 76, 58, 58, 76, 76, 56] },
       },
       beats: [
         // b0
@@ -1136,7 +1135,7 @@ const LESSON_2_1 = {
           titleCue: 'read2',
           outlineCue: 'read2',
           items: [['1 · HQ\'s hand-typed routes', 'tbl2'], ['2 · OSPF: IDs and wildcards', 'wild2'], ['3 · Static and O side by side', 'side2'], ['4 · Remove the static routes', 'rm2'], ['5 · Cut HQ–South: [110/3]', 'cut2'], ['6 · Steer with cost 10', 'steer2']],
-          notes: [['Step 3: longest prefix, not AD', 'specific3', 'inst3'], ['step 1: save as brightwater-2-1-ospf.pkt', 'saves3']],
+          notes: [['Step 1: save as brightwater-2-1-ospf.pkt', 'saves3'], ['Step 3: longest prefix, not AD', 'specific3', 'inst3']],
         },
       },
       beats: [

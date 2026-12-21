@@ -523,7 +523,7 @@ function ClassPlan({ A, P, scene, ctx }) {
         const allK = v.rowPulseAll && A.has(v.rowPulseAll) && !A.reduced ? bump(A.since(v.rowPulseAll) - i * 0.35, 1.4) : 0
         const pulse = Math.max(allK, Object.entries(pulseMap).filter(([, rk]) => rk === cues[i]).reduce((m, [k]) => Math.max(m, A.has(k) && !A.reduced ? bump(A.since(k), 1.4) : 0), 0))
         const shell = (children, dashedLater) => (
-          <g key={i} opacity={clamp(o) * (earlier ? 0.55 : 1)} transform={compact || r.kind === 'summary' || r.kind === 'later' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
+          <g key={i} opacity={clamp(o) * (earlier ? (v.doneO ?? 0.55) : 1)} transform={compact || r.kind === 'summary' || r.kind === 'later' ? undefined : `translate(${(1 - clamp(pre > 0 ? o / pre : o)) * 24} 0)`}>
             {pulse > 0.001 && <rect x={x0 - 5} y={y - 5} width={w + 10} height={h + 10} rx="15" fill="var(--warning)" opacity={0.3 * pulse} />}
             <rect x={x0} y={y} width={w} height={h} rx="12" fill={isToday ? tint('var(--accent-purple)', 16) : 'var(--surface)'} stroke={isToday || isNext ? 'var(--purple-text)' : dashedLater ? 'var(--text-secondary)' : 'var(--border)'} strokeWidth={isToday ? 2.5 : 1.5} strokeDasharray={isNext || dashedLater ? '6 5' : undefined} />
             {children}

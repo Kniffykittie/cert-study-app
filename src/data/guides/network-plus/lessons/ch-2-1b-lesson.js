@@ -253,7 +253,7 @@ const LESSON_2_1B = {
       visual: {
         kind: 'anim',
         name: 'class-plan',
-        mode: 'intro',
+        mode: 'intro', doneO: 0.8,
         // Part 1's decision for both intros: all 8 real rows, previewRows, no doneSummary; rows 1–3 tick as done on b0's
         // «one», «six», «twenty-six»
         rowCues: ['prev1', 'prev2', 'prev3', 'today', 'p', 'l27', 'l28', 'quiz'],
@@ -270,8 +270,9 @@ const LESSON_2_1B = {
         // phone: Part 1's intro heights, except the pages row (today's, lit): 62 so its box (54) is "roomy" and the label
         // and its description line sit 21 apart, not 19 (they overlapped); 520 ≤ 522. Desktop (panel round 1): the pages row
         // 66 and the lab rows 58 tall so their two lines and the moving progress bar fit inside (the bar ran through the
-        // description), the three done rows 38 (total 395 ≤ the old 396)
-        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [58, 58, 76, 58, 62, 76, 76, 56] },
+        // description), the three done rows 38 (total 395 ≤ the old 396). Phone round 2: the Lab 27 / 28 rows 84 so the
+        // moving bar runs under their "opens …pkt" line, not through it (the done rows and the quiz give the room; 522)
+        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [54, 54, 76, 58, 62, 84, 84, 50] },
       },
       beats: [
         // b0

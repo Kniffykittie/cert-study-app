@@ -247,7 +247,7 @@ function OspfCost({ A, P }) {
   // ---- the CostCard (b0–b4) and the sum card (b5–b7)
   const sumIn = A.p('add5', 0.5)
   const cardFade = A.p('default4', 0.6)
-  const cardO = (1 - 0.7 * cardFade) * (1 - (P ? A.p('loopback4', 0.4) : 0))
+  const cardO = A.p('cost0', 0.4) * (1 - 0.7 * cardFade) * (1 - (P ? A.p('loopback4', 0.4) : 0))
   const formulaO = 1 - sumIn
   // b0 header chip
   const hdrO = A.p('cost0', 0.3) * (1 - A.p('default1', 0.4))
@@ -543,9 +543,9 @@ function OspfHeal({ A, P }) {
       <MonoL x={40} y={L[2]} text="2 172.16.3.2 (or 10.2.0.1)" o={A.p('south4', 0.1)} p={tp(A, 'south4', '2 172.16.3.2 (or 10.2.0.1)')} />
     </g>)
     el.push(<g key="pcmd" opacity={cmdO}>
-      <MonoL x={40} y={L[0]} text="interface GigabitEthernet0/1" p={tp(A, 'command5', 'interface GigabitEthernet0/1', 0, 36)} />
-      <MonoL x={40} y={L[1]} text="ip ospf cost 10" p={tp(A, 'command5', 'ip ospf cost 10', 0.8, 30)} />
-      <MonoL x={40} y={L[2]} text="direct 10 + 1 = 11 · via North 3" o={sumO2} p={tp(A, 'eleven5', 'direct 10 + 1 = 11 · via North 3', 0, 40)} warn glow={pz(A, 'three5', 0.9)} />
+      <MonoL x={40} y={L[0]} text="G0/1 · ip ospf cost 10" p={tp(A, 'command5', 'G0/1 · ip ospf cost 10', 0, 30)} />
+      <MonoL x={40} y={L[1]} text="direct 10 + 1 = 11" o={sumO2} p={tp(A, 'eleven5', 'direct 10 + 1 = 11', 0, 40)} warn />
+      <MonoL x={40} y={L[2]} text="via North 1 + 1 + 1 = 3 ✓" o={A.p('three5', 0.3)} p={tp(A, 'three5', 'via North 1 + 1 + 1 = 3 ✓', 0, 40)} glow={pz(A, 'three5', 0.9)} />
     </g>)
     if (turnO > 0.001) el.push(<Chip key="turn" x={270} y={46} anchor="middle" text="guess first" o={turnO} />)
     if (steerO > 0.001) el.push(<Chip key="steer" x={270} y={46} anchor="middle" text="steer with cost" o={steerO} />)
@@ -1021,7 +1021,7 @@ function EigrpBasics({ A, P }) {
   const extO = A.p('external5', 0.3)
   const ladder = ladO > 0.001
     ? <g>
-      <AdLadder P={P} layout="h" x0={lad.x0} x1={lad.x1} y={lad.y} ticks={[0, 255]} chips={chips} arrowO={A.p('trusts5', 0.3)} arrowP={tp(A, 'trusts5', '← lower = more trusted')} arrowAt={lad.arrowAt} o={ladO} />
+      <AdLadder P={P} layout="h" x0={lad.x0} x1={lad.x1} y={lad.y} ticks={[0, 255]} chips={chips} arrowO={A.p('trusts5', 0.3)} arrowP={tp(A, 'trusts5', '← lower = more trusted', 0, 40)} arrowAt={lad.arrowAt} o={ladO} />
       {slide > 0.001 && <Chip x={rcX} y={rcY} anchor="middle" text={rcTxt} pop={pz(A, 'static5', 0.6)} />}
       <Chip x={P ? 270 : 240} y={P ? 264 : 290} anchor="middle" text="external" o={extO} pop={pz(A, 'external5', 0.6)} />
     </g>
@@ -1141,21 +1141,24 @@ function EigrpDual({ A, P }) {
   const r2Feas = on('feasible6')
   const rows = [
     {
-      o: A.p('topology0', 0.3), glow: pz(A, 'stored6', 0) ,
+      o: A.p('topology0', 0.3), glow: pz(A, 'stored6', 0), dim: fiberDown ? A.p('cut7', 0.4) : A.b === 8 ? 1 - A.p('back8', 0.4) : 0,
       path: { t: 'fiber', o: A.p('fiber1', 0.3), p: tp(A, 'fiber1', 'fiber') },
       total: { t: '130,816', o: A.p('sixteen1', 0.2), p: tp(A, 'sixteen1', '130,816'), glow: pz(A, 'best3', 1.0) + pz(A, 'best5', 0.9) + pz(A, 'sixteen5', 0.8) + pz(A, 'compared6', 1.0) },
       reports: { t: '128,256', o: A.p('reports5', 0.3, 0.4), p: tp(A, 'reports5', '128,256', 0.4), glow: pz(A, 'either5', 0.9) },
-      tag: { t: 'successor', o: A.p('successor1', 0.3), ok: A.p('successor1', 0.3, 0.4) },
+      tag: fiberDown
+        ? { t: 'down', o: A.p('cut7', 0.3, 0.2), p: tp(A, 'cut7', 'down', 0.2), neutral: true }
+        : { t: 'successor', o: A.p('successor1', 0.3) * (A.b === 8 ? A.p('back8', 0.3) : 1), ok: A.p('successor1', 0.3, 0.4) },
     },
     {
       o: A.p('topology0', 0.3), glow: pz(A, 'backup2', 0.9) + pz(A, 'stored6', 1.0),
       path: { t: '100 Mbps', o: A.p('backup1', 0.3), p: tp(A, 'backup1', '100 Mbps') },
       total: { t: '156,160', o: A.p('sixty1', 0.2), p: tp(A, 'sixty1', '156,160'), dim: A.p('ignored6', 0.4), ring: A.p('total6', 0.3) * (1 - A.p('unequalcost10', 0.3)), warn: true, pop: pz(A, 'matter6', 0.8) },
       reports: { t: '128,256', o: A.p('reports5', 0.3), p: tp(A, 'reports5', '128,256'), glow: pz(A, 'fiftysix5', 0.9) + pz(A, 'compared6', 1.0) + pz(A, 'either5', 0.9) },
-      tag: r2Feas
-        ? { t: 'feasible successor', o: 1, p: tp(A, 'feasible6', 'feasible successor'), glow: pz(A, 'feasible6', 1.0) }
-        : { t: 'spare?', o: A.p('spare2', 0.3), warn: true, glow: pz(A, 'ready3', 0.8) },
-      extra: (!P && !r2Feas && A.p('prove3', 0.3) > 0.001) ? <Chip x={T.tagX + 80} y={T.rows[1] + T.tagDy - 7} text="loop-free?" o={A.p('prove3', 0.3)} /> : null,
+      tag: fiberDown && on('once7')
+        ? { t: 'successor', o: 1, p: tp(A, 'once7', 'successor'), ok: A.p('once7', 0.3, 0.4), glow: pz(A, 'once7', 1.0) }
+        : r2Feas
+          ? { t: 'feasible successor', o: 1, p: tp(A, 'feasible6', 'feasible successor'), glow: pz(A, 'feasible6', 1.0) }
+          : { t: on('prove3') ? 'spare? · loop-free?' : 'spare?', o: A.p('spare2', 0.3), warn: true, glow: pz(A, 'ready3', 0.8) + pz(A, 'prove3', 0.9), p: on('prove3') ? mix(6 / 19, 1, tp(A, 'prove3', ' · loop-free?')) : 1 },
     },
     {
       o: A.p('south8', 0.3, 0.5),
@@ -1163,7 +1166,6 @@ function EigrpDual({ A, P }) {
       total: { t: '—', o: A.p('south8', 0.3, 0.8) },
       reports: { t: '130,816', o: A.p('reports8', 0.2), p: tp(A, 'reports8', '130,816') },
       tag: { t: 'not a feasible successor', o: A.p('feasible9', 0.3), p: tp(A, 'feasible9', 'not a feasible successor'), neutral: true },
-      extra: (P && A.p('loops9', 0.3) > 0.001) ? <Chip x={296} y={T.rows[2] + T.tagDy - 3} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} /> : null,
     },
   ]
   // ---- the check card / failover row / load-balancing card (one slot)
@@ -1210,6 +1212,7 @@ function EigrpDual({ A, P }) {
         </g>}
       </g>
       <g opacity={failO}>
+        <g opacity={P ? 1 - A.p('ospf7', 0.2) : 1}>
         {[['hellos', 'hellos7'], ['ask', 'asking7'], ['gear', 'recalculating7']].map(([k, key], i) => {
           const x = CX + 24 + i * 62, y = P ? 594 : 362
           const o = A.p(key, 0.3)
@@ -1221,10 +1224,12 @@ function EigrpDual({ A, P }) {
           </g>
         })}
         <g opacity={A.p('fast7', 0.3)}><StoryGlyph kind="stopwatch" x={CX + 222} y={P ? 594 : 362} s={0.9} /><Txt x={CX + 246} y={(P ? 594 : 362) + 7} s={19} w={800} anchor="start">instant</Txt></g>
-        <Line x={CX} y={P ? 632 : 396} text="no hellos · no asking · no recalc" w={700} fill={SEC} o={A.p('recalculating7', 0.3, 0.3) * (P ? 1 - A.p('ospf7', 0.3) : 1)} />
-        <Line x={CX} y={P ? 632 : 428} text={on('rerun7') ? 'OSPF: rerun SPF' : 'OSPF'} o={A.p('ospf7', 0.3)} w={700} fill={SEC} p={on('rerun7') ? mix(4 / 15, 1, tp(A, 'rerun7', ': rerun SPF')) : 1} />
+        </g>
+        {/* phone: the words slide up into the icon row as it fades on «OSPF», and the OSPF line takes their place */}
+        <Line x={CX} y={P ? mix(632, 600, A.p('ospf7', 0.4, 0.15)) : 396} text="no hellos · no asking · no recalc" w={700} fill={SEC} o={A.p('recalculating7', 0.3, 0.3)} />
+        <Line x={CX} y={P ? 632 : 428} text={on('rerun7') ? 'OSPF: rerun SPF' : 'OSPF'} o={A.p('ospf7', 0.3, P ? 0.45 : 0)} w={700} fill={SEC} p={on('rerun7') ? mix(4 / 15, 1, tp(A, 'rerun7', ': rerun SPF')) : 1} />
       </g>
-      {A.b === 9 && !P && <Chip x={CX - 4} y={cY.q2 - 7} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} />}
+      {A.b === 9 && <Chip x={CX - 4} y={cY.q2 - (P ? 9 : 7)} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} />}
       {/* b9: the slow path */}
       {A.b === 9 && !P && <g opacity={A.p('longer9', 0.3)}><StoryGlyph kind="stopwatch" x={CX + 300} y={cY.q2 - 7} s={0.9} /><Txt x={CX + 324} y={cY.q2} s={19} w={800} anchor="start">slower</Txt></g>}
       {A.b === 9 && P && <g opacity={A.p('longer9', 0.3)}><StoryGlyph kind="stopwatch" x={CX + 300} y={cY.q2 - 7} s={0.9} /><Txt x={CX + 324} y={cY.q2} s={19} w={800} anchor="start">slower</Txt></g>}
@@ -1352,7 +1357,7 @@ function MiniClinic({ pts, o = 1, glow = 0 }) {
     <g opacity={o}>
       {glow > 0.001 && <circle cx={(pts[0][0] + pts[1][0] + pts[2][0]) / 3} cy={(pts[0][1] + pts[1][1] + pts[2][1]) / 3} r="62" fill={PRI} opacity={0.16 * clamp(glow)} />}
       <path d={`M ${pts[0][0]} ${pts[0][1]} L ${pts[1][0]} ${pts[1][1]} L ${pts[2][0]} ${pts[2][1]} Z`} fill="none" stroke={SEC} strokeWidth="2.2" />
-      {pts.map((q, i) => <Dev key={i} type="router" x={q[0]} y={q[1]} s={0.42} />)}
+      {pts.map((q, i) => <Dev key={i} type="router" x={q[0]} y={q[1]} s={0.56} />)}
     </g>
   )
 }
@@ -1435,7 +1440,7 @@ function BgpAs({ A, P }) {
   const helloX = A.p('discover2', 0.4)
   const peerO = A.p('names2', 0.3) * (1 - A.p('tcp2', 0.3))
   const peerGlow = pz(A, 'hand2', 1.0)
-  const ladO = A.p('tcp2', 0.4) * (1 - A.p('session3', 0.4))
+  const ladO = A.p('tcp2', 0.4, 0.3) * (1 - A.p('session3', 0.4))
   const rowP = k => A.p('tcp2', 0.5, 0.3 + k * 0.55, lin)
   const tagGlow = pz(A, 'seventynine2', 1.0) + pz(A, 'relies2', 1.0)
   const upO = A.p('unlike2', 0.3)
@@ -1456,7 +1461,7 @@ function BgpAs({ A, P }) {
   const plusO = A.b === 4 ? win(A, 'out4', 'vector4', 0.3, 0.4) : 0
   const vecO = A.p('vector4', 0.3) * (1 - A.p('policy5', 0.4))
   // ---- b5 policy, b6 scale
-  const polO = A.p('policy5', 0.4) * (1 - A.p('scale6', 0.4))
+  const polO = A.p('policy5', 0.4, 0.3) * (1 - A.p('scale6', 0.4))
   const pol = P ? { x0: 24, y0: 470, x1: 516, y1: 640, ty: 498, rows: [530, 560, 590], sp: 626 } : { x0: 300, y0: 300, x1: 620, y1: 460, ty: 328, rows: [358, 386, 414], sp: 446 }
   const PX = pol.x0 + 16
   const tabO = A.p('scale6', 0.3, 0.3)
@@ -1467,18 +1472,18 @@ function BgpAs({ A, P }) {
   const tab = P ? { x0: 24, y0: 470, x1: 270, y1: 640 } : { x0: 640, y0: 80, x1: 900, y1: 460 }
   const dialA = A.b === 6 ? (-Math.PI / 2 + (R ? 0.5 : Math.max(0, A.since('slowly6')) * 0.25)) : -Math.PI / 2
   const el = []
-  // links between the AS clouds (b1 on) and Brightwater → its provider
-  const linkO = A.p('independent1', 0.4, 0.5)
-  if (linkO > 0.001) {
-    el.push(<g key="aslinks" opacity={linkO}>{AS_LINKS.map(([i, j], k) => <line key={k} x1={C[i][0]} y1={C[i][1]} x2={C[j][0]} y2={C[j][1]} stroke={SEC} strokeWidth="2" opacity="0.7" />)}<line x1={G.gate[0]} y1={G.gate[1]} x2={C[0][0]} y2={C[0][1]} stroke={SEC} strokeWidth="2" opacity="0.7" /></g>)
-  }
   // clouds under an opaque card step back first (the ladder: all; the policy card: 64501 (phone: the lower row);
   // the scrolling table: desktop 64510 + 64511, phone the lower row)
   const ladK = A.p('tcp2', 0.3) * (1 - A.p('session3', 0.4))
   const polK = A.p('policy5', 0.3) * (1 - A.p('scale6', 0.3))
   const tabK = A.p('scale6', 0.3)
-  // the scrolling table covers them completely, so those clouds go all the way to 0 (and lead the card by 0.3 s)
-  const under = i => Math.max(0.72 * Math.max(ladK, (P ? i >= 2 : i === 3) ? polK : 0), (P ? i >= 2 : i >= 1) ? tabK : 0)
+  // every card covers its clouds completely, so those clouds (and their links) go all the way to 0 and lead the card by 0.3 s
+  const under = i => Math.max(ladK, (P ? i >= 2 : i === 3) ? polK : 0, (P ? i >= 2 : i >= 1) ? tabK : 0)
+  // links between the AS clouds (b1 on) and Brightwater → its provider
+  const linkO = A.p('independent1', 0.4, 0.5)
+  if (linkO > 0.001) {
+    el.push(<g key="aslinks" opacity={linkO}>{AS_LINKS.map(([i, j], k) => <line key={k} x1={C[i][0]} y1={C[i][1]} x2={C[j][0]} y2={C[j][1]} stroke={SEC} strokeWidth="2" opacity={0.7 * (1 - Math.max(under(i), under(j)))} />)}<line x1={G.gate[0]} y1={G.gate[1]} x2={C[0][0]} y2={C[0][1]} stroke={SEC} strokeWidth="2" opacity={0.7 * (1 - under(0))} /></g>)
+  }
   for (let i = 0; i < 4; i++) {
     el.push(<AsCloud key={`c${i}`} x={C[i][0]} y={C[i][1]} t={t} reduced={R} o={cO(i) * (1 - under(i))} num={AS_NUM[i]} numO={numO(i)} role={AS_ROLE[i]} roleP={roleK[i]} ring={ringK + (i === 2 ? ownGlow : 0)} warnRing={i === 2 && ownGlow > 0.001} pulseN={numPulse} />)
   }
@@ -1710,10 +1715,13 @@ function BgpBrightwater({ A, P }) {
   if (ghostO > 0.001) {
     const [gx, gy] = E.ghost
     const dashP = A.p('inside4', 0.6, 0.2, lin)
-    const ex = mix(G1[0], gx, dashP), ey = mix(G1[1], gy, dashP)
-    const sq = spreadP > 0.001 && spreadP < 0.999 ? [mix(G1[0], gx, spreadP), mix(G1[1], gy, spreadP)] : null
+    // phone: the line leaves R1's lower-right rim, clear of its label
+    const g0 = P ? [G1[0] + 34, G1[1] + 14] : G1
+    const ex = mix(g0[0], gx, dashP), ey = mix(g0[1], gy, dashP)
+    const sq = spreadP > 0.001 && spreadP < 0.999 ? [mix(g0[0], gx, spreadP), mix(g0[1], gy, spreadP)] : null
     el.push(<g key="ghost" opacity={ghostO}>
-      <g opacity={1 - 0.6 * lineDim}><line x1={G1[0]} y1={G1[1]} x2={ex} y2={ey} stroke={PRI} strokeWidth="2.4" strokeDasharray="7 6" /></g>
+      <g opacity={1 - 0.6 * lineDim}><line x1={g0[0]} y1={g0[1]} x2={ex} y2={ey} stroke={PRI} strokeWidth="2.4" strokeDasharray="7 6" /></g>
+      {P && <Txt x={(g0[0] + gx) / 2 - 18} y={(g0[1] + gy) / 2 + 6} s={19} w={800} anchor="end" fill={SEC} o={A.p('inside4', 0.3, 0.6) * (1 - 0.6 * lineDim)}>iBGP</Txt>}
       <Dev type="router" x={gx} y={gy} s={P ? 0.62 : 0.7} ghost={1} />
       {!P && <g><Lt x={gx} y={gy + 44} s={19} w={700}>2nd BGP router</Lt><Lt x={gx} y={gy + 66} s={19} w={700} fill={SEC}>(if added)</Lt></g>}
       {sq && <rect x={sq[0] - 10} y={sq[1] - 8} width="20" height="16" rx="3" fill="var(--accent-blue)" />}
@@ -1771,8 +1779,10 @@ function FinalScene({ A, P }) {
   const F = FINAL[P ? 'p' : 'd']
   const GE = { at: F.r1, s: P ? 0.6 : 0.6 }
   const CG = routerGeo(P, F.clin.layout, { at: F.clin.at, s: F.clin.s, shift: F.clin.shift })
-  // ---- panels fade to 0 on «trusts» (b3)
-  const panO = 1 - A.p('trusts3', 0.5)
+  // ---- panels step back to 25% on «trusts» (b3) and leave as the first ladder marker lands (b4)
+  const panO = 1 - 0.75 * A.p('trusts3', 0.5) - 0.25 * A.p('connected4', 0.4)
+  // the panels' titles and text chips leave with the step back, so the ladder's numbers and legend never sit on text
+  const labO = 1 - A.p('trusts3', 0.4)
   const titleGlow = pz(A, 'together0', 1.2)
   // interface chips: [x, y] points along each link from its router
   const along = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L] }
@@ -1814,8 +1824,8 @@ function FinalScene({ A, P }) {
   const dPt = [mix(gHN.a[0], gHN.b[0], 0.72) + gHN.out[0] * 30, mix(gHN.a[1], gHN.b[1], 0.72) + gHN.out[1] * 30]
   const ciscoO = A.p('allcisco2', 0.3), fsO = A.p('spare2', 0.3)
   const bO = A.p('bgp2', 0.3)
-  const bTxt = on('providers2') ? 'B · 2 providers · own AS' : 'B'
-  const bP = on('providers2') ? mix(1 / 24, 1, tp(A, 'providers2', ' · 2 providers · own AS')) : 1
+  const bTxt = 'B · 2 providers · own AS'
+  const bP = tp(A, 'bgp2', bTxt, 0, 12)
   const links = {
     'HQ-North': { cost: { text: 'O', o: oO } },
     'HQ-South': { cost: { text: 'O', o: oO * (failing ? 0.4 : 1) }, state: failing ? 'down' : 'up', p: 1 },
@@ -1829,8 +1839,8 @@ function FinalScene({ A, P }) {
     ? <g opacity={panO}>
       <rect x={lx0} y={ly0} width={lx1 - lx0} height={ly1 - ly0} rx="16" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="8 6" />
       <rect x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="16" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="8 6" />
-      <Line x={F.t1[0]} y={F.t1[1]} text="R1 · clinic file" glow={titleGlow} />
-      <Line x={F.t2[0]} y={F.t2[1]} text={F.t2txt} glow={titleGlow} />
+      <Line x={F.t1[0]} y={F.t1[1]} text="R1 · clinic file" glow={titleGlow} o={labO} />
+      <Line x={F.t2[0]} y={F.t2[1]} text={F.t2txt} glow={titleGlow} o={labO} />
       <rect x={F.lan[0] - 22} y={F.lan[1] - 15} width="44" height="30" rx="7" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
       <Txt x={F.lan[0]} y={F.lan[1] + 7} s={19} w={800}>LAN</Txt>
       <line x1={F.lan[0] + 22} y1={F.lan[1]} x2={F.r1.R1[0] - ra1} y2={F.r1.R1[1]} stroke={SEC} strokeWidth="3" />
@@ -1842,8 +1852,8 @@ function FinalScene({ A, P }) {
       <g opacity={pencilO}><StoryGlyph kind="pencil" x={F.pencil[0]} y={F.pencil[1]} s={0.8} /></g>
       <CostCircle x={F.three[0]} y={F.three[1]} text="3" o={threeO} pulse={pz(A, 'cost2', 0.7)} />
       <CodeChip x={dPt[0]} y={dPt[1]} text="D" o={dO} dash ghost />
-      <Chip x={F.dx[0]} y={F.dx[1]} anchor={F.dx[2]} text={fsO > 0.001 ? 'Cisco only · ready spare' : 'Cisco only'} p={fsO > 0.001 ? mix(10 / 24, 1, tp(A, 'spare2', ' · ready spare')) : 1} o={ciscoO} dash />
-      <Chip x={F.bChip[0]} y={F.bChip[1]} text={bTxt} p={bP} o={bO} dash />
+      <Chip x={F.dx[0]} y={F.dx[1]} anchor={F.dx[2]} text={fsO > 0.001 ? 'Cisco only · ready spare' : 'Cisco only'} p={fsO > 0.001 ? mix(10 / 24, 1, tp(A, 'spare2', ' · ready spare')) : 1} o={ciscoO * labO} dash />
+      <Chip x={F.bChip[0]} y={F.bChip[1]} text={bTxt} p={bP} o={bO * labO} dash glow={pz(A, 'providers2', 0.9)} />
     </g>
     : null
   // ---- b3–b4: the AD ladder
@@ -1857,7 +1867,7 @@ function FinalScene({ A, P }) {
   const PDY = [-16, 18, 28, 0, -6, 12, 0, 0, 0]
   const chips = CH.map(([ad, text], i) => ({ ad, text, lane: LANE[i], dy: P ? PDY[i] : 0, o: A.p(L[i], 0.3), warn: i === 8, hi: pz(A, NK[i], 0.7, 0.2) }))
   const ladder = ladO > 0.001
-    ? <AdLadder P={P} layout={P ? 'v' : 'h'} y={300} y0={140} y1={620} chips={chips} arrowAt={P ? [88, 98] : undefined} tickNumO={P ? 1 : 1 - A.p('twenty4', 0.4)} axisP={A.p('trusts3', 0.8, 0.3, lin)} arrowO={A.p('place3', 0.3)} arrowP={tp(A, 'place3', '← lower = more trusted')} arrowHi={A.p('lower4', 0.4)} o={ladO} />
+    ? <AdLadder P={P} layout={P ? 'v' : 'h'} y={300} y0={140} y1={620} chips={chips} arrowAt={P ? [88, 98] : undefined} tickNumO={P ? 1 : 1 - A.p('twenty4', 0.4)} axisP={A.p('trusts3', 0.8, 0.3, lin)} arrowO={A.p('place3', 0.3)} arrowP={tp(A, 'place3', '← lower = more trusted', 0, 40)} arrowHi={A.p('lower4', 0.4)} o={ladO} />
     : null
   const axisPulse = pz(A, 'heart3', 1.0)
   const pulseBar = ladO > 0.001 && axisPulse > 0.001

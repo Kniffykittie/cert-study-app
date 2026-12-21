@@ -13,13 +13,13 @@
 // - `one-trip`: OneTrip (the what-if path), one PktChip, three StopCards
 // - `rs-final` (final): Dana's board (WB_DECK_21B) answered, then five look-alike cards
 // Drawings that live here: ConfigCard, ArpCard, MacRow, VipPill, HsrpTimeline, OnCall, OneTrip + StopCards (imports
-// WB_DECK_21B from np-2-1c.js, TwoDoors, NatTable and BldgMap from np-2-1d.js).
+// Board21B + WB_DECK_21B from np-2-1c.js, BldgMap from np-2-1d.js).
 import { KIT, registerAnims } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Dev, Link, Hull, Lt } from '@/components/guide/lessonAnims/np-1-6'
 import { Person } from '@/components/guide/lessonAnims/np-1-3'
 import { Board21B, WB_DECK_21B } from '@/components/guide/lessonAnims/np-2-1c'
-import { BldgMap, bldgGeo, NatTable, BLDG_ADDR } from '@/components/guide/lessonAnims/np-2-1d'
+import { BldgMap, bldgGeo, BLDG_ADDR, BLDG_ADDR_SHORT } from '@/components/guide/lessonAnims/np-2-1d'
 import { textW } from '@/components/guide/lessonAnims/np-1-8'
 import '@/components/guide/lessonAnims/np-2-1'
 
@@ -388,26 +388,27 @@ function VipPill({ x, y, text = 'VIP 172.16.40.1', lead = 'VIP ', addrP = 1, lin
 function tripGeo(P) {
   return P ? {
     nodes: { StaffPC: ['pc', 80, 100], BldgSW: ['switch', 190, 100], NewBldg: ['router', 320, 80], BldgR2: ['router', 450, 80], R1: ['router', 320, 260], ISP: ['router', 460, 260], BackupISP: ['router', 150, 360], cloud: ['cloud', 300, 380], WebHost: ['server', 450, 380] },
-    names: { StaffPC: [80, 138], BldgSW: [190, 134], NewBldg: [342, 86], BldgR2: [450, 120], R1: [296, 266], ISP: [460, 232], BackupISP: [150, 404], WebHost: [450, 426] },
-    s: 0.72, cloudS: 0.6, vip: [334, 150, 'start'], elbow: [[190, 86], [190, 44], [450, 44], [450, 60]], active: [296, 64, 'end'], vipTo: { NewBldg: [334, 98], BldgR2: [436, 98] },
+    names: { StaffPC: [80, 138], BldgSW: [190, 134], NewBldg: [342, 86], BldgR2: [472, 124], R1: [296, 266], ISP: [460, 232], BackupISP: [150, 404], WebHost: [450, 426] },
+    s: 0.72, cloudS: 0.6, vip: [334, 150, 'start'], elbow: [[190, 86], [190, 44], [450, 44], [450, 60]], active: [338, 114, 'start'], vipTo: { NewBldg: [334, 98], BldgR2: [436, 98] },
     plannedA: [320, 128], plannedB: [320, 232], plannedTag: [334, 196, 'start'],
-    chipForm: [134, 210], chipPark: [154, 296], chipW: 220,
-    bldOut: [24, 30, 516, 174], bldTag: [36, 164], clinicOut: [270, 220, 370, 324], clinicTag: [320, 238, 'middle'],
+    chipForm: [134, 210], chipPark: [154, 296], chipW: 232,
+    bldOut: [24, 30, 516, 174], bldTag: [36, 164], clinicOut: [270, 220, 370, 324], clinicTag: [320, 344, 'middle'],
     banner: [24, 440], natPill: [320, 304], privTag: [44, 242],
   } : {
-    nodes: { StaffPC: ['pc', 90, 130], BldgSW: ['switch', 220, 130], NewBldg: ['router', 370, 100], BldgR2: ['router', 370, 190], R1: ['router', 560, 330], ISP: ['router', 560, 230], BackupISP: ['router', 720, 330], cloud: ['cloud', 840, 280], WebHost: ['server', 880, 180] },
-    names: { StaffPC: [90, 176], BldgSW: [220, 166], NewBldg: [316, 106], BldgR2: [316, 196], R1: [526, 337], ISP: [526, 237], BackupISP: [720, 376], WebHost: [880, 236] },
+    nodes: { StaffPC: ['pc', 90, 130], BldgSW: ['switch', 220, 130], NewBldg: ['router', 370, 100], BldgR2: ['router', 370, 190], R1: ['router', 560, 330], ISP: ['router', 560, 230], BackupISP: ['router', 720, 326], cloud: ['cloud', 840, 280], WebHost: ['server', 880, 180] },
+    names: { StaffPC: [90, 176], BldgSW: [220, 166], NewBldg: [316, 106], BldgR2: [316, 196], R1: [526, 337], ISP: [526, 237], BackupISP: [720, 294], WebHost: [880, 236] },
     s: 0.85, cloudS: 0.7, vip: [470, 56, 'middle'], active: [406, 98, 'start'], vipTo: { NewBldg: [394, 92], BldgR2: [396, 178] },
     plannedA: [392, 122], plannedB: [540, 306], plannedTag: [474, 274, 'end'],
-    chipForm: [190, 356], chipPark: [380, 356], chipW: 220,
-    bldOut: [40, 30, 580, 244], bldTag: [56, 232], clinicOut: [496, 290, 592, 402], clinicTag: [606, 402, 'start'],
+    chipForm: [190, 356], chipPark: [380, 356], chipW: 232,
+    bldOut: [40, 30, 580, 244], bldTag: [56, 232], clinicOut: [496, 290, 592, 402], clinicTag: [534, 286, 'end'],
     banner: [40, 296], natPill: [560, 382], privTag: [276, 300],
-    // R1's corner moved to the empty top-right band (round 1: it crowded R1 and sat on the ISP router), with leaders to R1
-    routeCard: [580, 40, 880, 102], natRow: [580, 128], listTag: [556, 172],
+    // R1's route card sits in the band under BackupISP, joined to R1 by a short leader (round 1 had it top right, where it
+    // and the inside-list / PAT rows covered WebHost: round 2); the inside list and the PAT row live in stop card ③
+    routeCard: [604, 360, 904, 410],
   }
 }
 // the packet's contents, a PktChip-sized card (220 wide, three mono lines) whose lines change where it stands
-function TripChip({ x, y, w = 220, o = 1, l1, l1alt, altO = 0, l2, l2P = 1, strike = 0, strikeHi = 0, l3, l3P = 0, glow = 0 }) {
+function TripChip({ x, y, w = 232, o = 1, l1, l1alt, altO = 0, l2, l2P = 1, strike = 0, strikeHi = 0, l3, l3P = 0, glow = 0 }) {
   if (!(o > 0.001)) return null
   const x0 = x - w / 2, tx = x0 + 12
   return (
@@ -429,13 +430,19 @@ function StopCards({ P, cards = [], show, compact }) {
     return (
       <g data-obj="stop cards">
         {cards.map((c, i) => {
-          const x0 = 40 + i * 300
+          // round 2: card ③ is wider (it carries the inside list and the PAT row that used to sit on WebHost)
+          const x0 = [40, 320, 600][i], cw = [270, 270, 320][i], y0 = 420
           return (
             <g key={i}>
-              <Glow x={x0} y={410} w={280} h={100} k={c.glow || 0} rx={12} />
-              <rect x={x0} y={410} width={280} height={100} rx="12" fill={c.tp > 0.001 ? 'var(--surface)' : 'none'} stroke={c.tp > 0.001 ? PRI : SEC} strokeWidth="2" strokeDasharray={c.tp > 0.001 ? undefined : '7 6'} />
-              {c.tp > 0.001 && <Txt x={x0 + 16} y={440} s={20} w={800} anchor="start">{typ(c.title, c.tp)}</Txt>}
-              {(c.lines || []).map((l, j) => dflt(l.p, 0) > 0.001 && <Txt key={j} x={x0 + 16} y={470 + j * 26} s={19} w={700} anchor="start" mono={l.mono} fill={l.ghost ? SEC : PRI} o={l.ghost ? 0.6 : 1}>{typ(l.text, l.p)}</Txt>)}
+              <Glow x={x0} y={y0} w={cw} h={94} k={c.glow || 0} rx={12} />
+              <rect x={x0} y={y0} width={cw} height={94} rx="12" fill={c.tp > 0.001 ? 'var(--surface)' : 'none'} stroke={c.tp > 0.001 ? PRI : SEC} strokeWidth="2" strokeDasharray={c.tp > 0.001 ? undefined : '7 6'} />
+              {c.tp > 0.001 && <Txt x={x0 + 16} y={y0 + 27} s={20} w={800} anchor="start">{typ(c.title, c.tp)}</Txt>}
+              {(c.lines || []).map((l, j) => dflt(l.p, 0) > 0.001 && (
+                <g key={j}>
+                  <Glow x={x0 + 12} y={y0 + 38 + j * 26} w={(l.mono ? mw(l.text) : bw(l.text, 19)) + 8} h={22} k={l.hi || 0} rx={5} pad={1} />
+                  <Txt x={x0 + 16} y={y0 + 54 + j * 26} s={19} w={700} anchor="start" mono={l.mono} fill={l.ghost ? SEC : PRI} o={l.ghost ? 0.6 : 1}>{typ(l.text, l.p)}</Txt>
+                </g>
+              ))}
             </g>
           )
         })}
@@ -520,7 +527,8 @@ function OneTrip({ A, P }) {
     if (qh > 0.001) dot = seg([R1, NB, SW, S], qh)
     else if (qr > 0.001) dot = qr < 0.5 ? seg([bkSide, BK, CL, WH], qr * 2) : seg([WH, CL, BK, R1], (qr - 0.5) * 2)
     else dot = bkSide
-    dotO = 1
+    // phone: the parked card already shows the packet at R1, and the dot would sit on it
+    dotO = P && !(qr > 0.001 || qh > 0.001) ? 0 : 1
   }
   if (b === 4) { dot = S; dotO = 0 }
   const homeOk = b === 3 ? pp(A, 'home3', 0.3, 1.2) : b > 3 ? 1 : 0
@@ -532,13 +540,14 @@ function OneTrip({ A, P }) {
   const privK = b === 3 ? pp(A, 'private3', 0.4) * (1 - pp(A, 'rewrites3', 0.4)) : 0
   const strikeHi = b === 3 ? Math.max(bmp(A, 'source3', 1.0), privK) : 0
   const own = b === 3 ? tpc(A, 'own3', '→ 192.0.2.2') : 0
-  const port = b === 3 ? tpc(A, 'port3a', ':port') : 0
+  // round 2: a real port, the next free one after pat-table's 49200 / 49201
+  const port = b === 3 ? tpc(A, 'port3a', ':49202') : 0
   const replyK = b === 3 ? pp(A, 'reply3', 0.4) : 0
   const homeK = b === 3 ? pp(A, 'home3', 0.4) : b > 3 ? 1 : 0
   let chip
-  if (b >= 3 && homeK > 0.001) chip = { l1: 'reply from WebHost', l2: homeK > 0.5 ? 'to 172.16.40.2' : 'to 192.0.2.2:port', l2P: homeK > 0.5 ? clamp((homeK - 0.5) * 2) : 1 }
-  else if (replyK > 0.001) chip = { l1: 'to WebHost', l1alt: 'reply from WebHost', altO: replyK, l2: replyK > 0.5 ? 'to 192.0.2.2:port' : 'from 172.16.40.2', l2P: 1, strike: replyK > 0.5 ? 0 : strike, l3: replyK > 0.5 ? null : '→ 192.0.2.2:port', l3P: 1 }
-  else chip = { l1: 'to WebHost', l2: 'from 172.16.40.2', strike, strikeHi, l3: `${typ('→ 192.0.2.2', own)}${port > 0.001 ? typ(':port', port) : ''}`, l3P: own > 0.001 ? 1 : 0 }
+  if (b >= 3 && homeK > 0.001) chip = { l1: 'reply from WebHost', l2: homeK > 0.5 ? 'to 172.16.40.2' : 'to 192.0.2.2:49202', l2P: homeK > 0.5 ? clamp((homeK - 0.5) * 2) : 1 }
+  else if (replyK > 0.001) chip = { l1: 'to WebHost', l1alt: 'reply from WebHost', altO: replyK, l2: replyK > 0.5 ? 'to 192.0.2.2:49202' : 'from 172.16.40.2', l2P: 1, strike: replyK > 0.5 ? 0 : strike, l3: replyK > 0.5 ? null : '→ 192.0.2.2:49202', l3P: 1 }
+  else chip = { l1: 'to WebHost', l2: 'from 172.16.40.2', strike, strikeHi, l3: `${typ('→ 192.0.2.2', own)}${port > 0.001 ? typ(':49202', port) : ''}`, l3P: own > 0.001 ? 1 : 0 }
   // R1's route lines (desktop mini card), the NAT row, the PAT-list tag
   const nbLineP = b === 2 ? tpc(A, 'match2', 'NewBldg: S* 0.0.0.0/0 → R1') : b > 2 ? 1 : 0
   const leftO = b === 2 ? pp(A, 'left2', 0.4) : b > 2 ? 1 : 0
@@ -546,7 +555,7 @@ function OneTrip({ A, P }) {
   const floatP = b === 2 ? tpc(A, 'floating2', 'S* [250/0] via 192.0.2.1') : b > 2 ? 1 : 0
   // b3 (re-recorded): "added to the list of inside addresses R1 translates"
   const listP = b === 3 ? tpc(A, 'list3', 'inside list + 172.16.40.0/24') : b > 3 ? 1 : 0
-  const rowP = b === 3 ? tpc(A, 'records3', '172.16.40.2 → 192.0.2.2:port') : b > 3 ? 1 : 0
+  const rowP = b === 3 ? tpc(A, 'records3', '172.16.40.2 → 192.0.2.2:49202') : b > 3 ? 1 : 0
   const rowIn = b === 3 ? pp(A, 'records3', 0.4) : b > 3 ? 1 : 0
   // stop cards
   const c1 = { title: '① Gateway', short: 'VIP .1 → NewBldg', tp: b === 1 ? tpc(A, 'stop1', '① Gateway') : b > 1 ? 1 : 0, lines: [{ text: 'VIP .1 → NewBldg (active)', p: b === 1 ? tpc(A, 'vip1', 'VIP .1 → NewBldg (active)') : b > 1 ? 1 : 0 }], glow: b === 4 ? bmp(A, 'gateway4', 1.4) : 0 }
@@ -562,10 +571,11 @@ function OneTrip({ A, P }) {
   }
   const c3 = {
     title: '③ Translation', short: 'PAT at R1', tp: b === 3 ? tpc(A, 'stop3', '③ Translation') : b > 3 ? 1 : 0,
-    lines: [{ text: 'PAT: src → 192.0.2.2', p: b === 3 ? tpc(A, 'rewrites3', 'PAT: src → 192.0.2.2') : b > 3 ? 1 : 0 }],
+    // desktop: the inside list (on «list») and the recorded row (on «records»), moved here from the map (round 2)
+    lines: [{ text: 'inside list + 172.16.40.0/24', p: listP }, { text: 'PAT → 192.0.2.2:49202', mono: true, p: rowP, hi: b === 3 ? bmp(A, 'records3', 1.4) : 0 }],
     plines: [
       { text: 'inside list + 172.16.40.0/24', p: listP, y: 534 },
-      { text: '172.16.40.2 → 192.0.2.2:port', p: rowP, y: 570, mono: true },
+      { text: '172.16.40.2 → 192.0.2.2:49202', p: rowP, y: 570, mono: true },
     ],
     glow: b === 4 ? bmp(A, 'translation4', 1.4) : 0,
   }
@@ -610,22 +620,19 @@ function OneTrip({ A, P }) {
   if (!P) {
     // NewBldg's default route
     if (nbLineP > 0.001) els.push(<Txt key="nbl" x={60} y={262} s={19} w={700} mono anchor="start">{typ('NewBldg: S* 0.0.0.0/0 → R1', nbLineP)}</Txt>)
-    // R1's route card, the inside-list tag and the one-row NAT table, top right, each joined to R1 by a thin leader
+    // R1's route card, under BackupISP, joined to R1 by a short leader
     const [rx0, ry0, rx1, ry1] = G.routeCard
-    const lead = (x, y, o) => (o > 0.001 ? <line x1={x} y1={y} x2={R1[0] + 14} y2={R1[1] - 22} stroke={SEC} strokeWidth="1.6" strokeDasharray="4 4" opacity={0.8 * o} /> : null)
     if (leftO > 0.001) {
       els.push(
         <g key="r1c" opacity={leftO} data-obj="R1 routes">
-          {lead(rx0 + 40, ry1, 1)}
+          <line x1={rx0} y1={ry0 + 18} x2={R1[0] + 24} y2={R1[1] + 8} stroke={SEC} strokeWidth="1.6" strokeDasharray="4 4" opacity="0.8" />
           <rect x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-          <Txt x={rx0 + 12} y={ry0 + 24} s={19} w={700} mono anchor="start" fill={ghostK > 0.5 ? SEC : PRI} o={1 - 0.45 * ghostK}>S* [1/0] via 203.0.113.2</Txt>
-          {ghostK > 0.001 && <line x1={rx0 + 10} y1={ry0 + 18} x2={rx0 + 10 + 280 * ghostK} y2={ry0 + 18} stroke={WARN} strokeWidth="2.6" />}
-          {floatP > 0.001 && <Txt x={rx0 + 12} y={ry0 + 52} s={19} w={700} mono anchor="start">{typ('S* [250/0] via 192.0.2.1', floatP)}</Txt>}
+          <Txt x={rx0 + 12} y={ry0 + 21} s={19} w={700} mono anchor="start" fill={ghostK > 0.5 ? SEC : PRI} o={1 - 0.45 * ghostK}>S* [1/0] via 203.0.113.2</Txt>
+          {ghostK > 0.001 && <line x1={rx0 + 10} y1={ry0 + 15} x2={rx0 + 10 + 280 * ghostK} y2={ry0 + 15} stroke={WARN} strokeWidth="2.6" />}
+          {floatP > 0.001 && <Txt x={rx0 + 12} y={ry0 + 43} s={19} w={700} mono anchor="start">{typ('S* [250/0] via 192.0.2.1', floatP)}</Txt>}
         </g>,
       )
     }
-    if (rowIn > 0.001) els.push(<g key="row" opacity={rowIn}>{lead(G.natRow[0] + 20, G.natRow[1] + 10, rowIn)}<g transform={`translate(${40 * (1 - rowIn)} 0)`}><NatTable P={false} compact={{ x: G.natRow[0], y: G.natRow[1], text: '172.16.40.2 → 192.0.2.2:port', o: 1, p: rowP }} /></g></g>)
-    if (listP > 0.001) els.push(<Tag key="pl" x={G.listTag[0]} y={G.listTag[1]} anchor="start" text="inside list + 172.16.40.0/24" shown={typ('inside list + 172.16.40.0/24', listP)} pop={popS(A, 'list3')} />)
   }
   els.push(<Tag key="priv" x={G.privTag[0]} y={G.privTag[1]} anchor="start" text="private" tone="warn" o={privK} pop={popS(A, 'private3')} />)
   // the packet card and the dot
@@ -651,7 +658,7 @@ const LOOK = [
   { a: 'subinterface', b: 'SVI', sub: 'on a router ↔ a VLAN’s interface in a switch', pSub: 'router ↔ VLAN’s interface in a switch', ka: 'subinterface1', kb: 'svi1', th: 'subif' },
 ]
 // the thumbnails (40 × 28, top-left at x, y): small versions of the scenes' own pictures
-function LookThumb({ kind, x, y, o = 1 }) {
+function LookThumb({ kind, x, y, o = 1, sc = 1 }) {
   if (!(o > 0.001)) return null
   const st = { fill: 'none', stroke: PRI, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
   const g = {
@@ -666,17 +673,18 @@ function LookThumb({ kind, x, y, o = 1 }) {
     // subinterface ↔ SVI: a router with three subinterfaces, a switch with a layer 3 box
     subif: <g><circle cx="7" cy="14" r="6" {...st} />{[6, 14, 22].map(v => <line key={v} x1="13" y1="14" x2="18" y2={v} {...st} strokeWidth="1.6" />)}<rect x="22" y="8" width="18" height="12" rx="2" {...st} /><rect x="27" y="11" width="8" height="6" rx="1" fill={PRI} /></g>,
   }[kind]
-  return <g opacity={o} transform={`translate(${x} ${y})`} aria-hidden="true">{g}</g>
+  return <g opacity={o} transform={`translate(${x} ${y}) scale(${sc})`} aria-hidden="true">{g}</g>
 }
 function LookCards({ A, P }) {
   const headP = tpc(A, 'lookalikes1', 'Look-alikes')
-  const els = [<Txt key="h" x={P ? 24 : 60} y={P ? 64 : 94} s={20} w={900} anchor="start">{typ('Look-alikes', headP)}</Txt>]
+  const els = [<Txt key="h" x={P ? 24 : 60} y={P ? 56 : 58} s={20} w={900} anchor="start">{typ('Look-alikes', headP)}</Txt>]
   LOOK.forEach((pr, i) => {
     const pa = tpc(A, pr.ka, pr.a, 0, 30), pb = tpc(A, pr.kb, pr.b, 0, 30)
     const sub = P && pr.pSub ? pr.pSub : pr.sub
     const ps = tpc(A, pr.kb, sub, 0.2, 34)
-    const [cx, cy, cw] = P ? [24, 80 + i * 68, 492] : i < 4 ? [60 + (i % 2) * 440, 110 + Math.floor(i / 2) * 76, 420] : [60, 262, 860]
-    const ch = 60
+    // round 2: one column of five tall rows with big glyphs, filling the frame (the 2×2 left the bottom half empty)
+    const [cx, cy, cw] = P ? [24, 76 + i * 84, 492] : [60, 78 + i * 78, 840]
+    const ch = P ? 74 : 70
     if (!(pa > 0.001)) {
       els.push(<rect key={i} x={cx} y={cy} width={cw} height={ch} rx="10" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" />)
       return
@@ -686,14 +694,14 @@ function LookCards({ A, P }) {
       <g key={i} data-obj="look-alike">
         <Glow x={cx} y={cy} w={cw} h={ch} k={bmp(A, pr.ka, 1.2)} rx={10} />
         <rect x={cx} y={cy} width={cw} height={ch} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
-        <LookThumb kind={pr.th} x={cx + 14} y={cy + 16} o={clamp(pa * 3)} />
-        <Txt x={cx + 66} y={cy + 26} s={20} w={800} anchor="start">{title}</Txt>
-        {ps > 0.001 && <Txt x={cx + 66} y={cy + 51} s={19} w={700} anchor="start" fill={SEC}>{typ(sub, ps)}</Txt>}
+        <LookThumb kind={pr.th} x={cx + 16} y={cy + ch / 2 - 22} sc={1.5} o={clamp(pa * 3)} />
+        <Txt x={cx + 92} y={cy + ch / 2 - 4} s={20} w={800} anchor="start">{title}</Txt>
+        {ps > 0.001 && <Txt x={cx + 92} y={cy + ch / 2 + 22} s={19} w={700} anchor="start" fill={SEC}>{typ(sub, ps)}</Txt>}
       </g>,
     )
   })
   const n1 = tpc(A, 'l3b1', 'layer 3 switch: routes between VLANs')
-  if (n1 > 0.001) els.push(<Txt key="l3" x={P ? 24 : 60} y={P ? 440 : 360} s={19} w={700} anchor="start">{typ('layer 3 switch: routes between VLANs', n1)}</Txt>)
+  if (n1 > 0.001) els.push(<Txt key="l3" x={P ? 24 : 60} y={P ? 540 : 500} s={19} w={700} anchor="start">{typ('layer 3 switch: routes between VLANs', n1)}</Txt>)
   return <g opacity={pp(A, 'lookalikes1', 0.4)}>{els}</g>
 }
 function RsFinal({ A, P }) {
@@ -759,7 +767,7 @@ function InfoCard({ x0, y0, x1, y1, o = 1, rows = [], hi = 0, frameP = 1 }) {
             <Glow x={tx - 4} y={r.y - 17} w={w + 8} h={22} k={r.hi || 0} c={r.okHi ? OK : WARN} rx={5} pad={2} />
             <Txt x={tx} y={r.y} s={19} w={r.bold ? 800 : 700} mono={r.mono} anchor="start" fill={r.ghost ? SEC : r.warn ? 'var(--text-primary)' : PRI}>{shown}</Txt>
             {(r.x || 0) > 0.001 && <XBadge x={x1 - 12} y={r.y - 6} s={0.55} o={r.x} tone="neutral" />}
-            {(r.ok || 0) > 0.001 && <OkDot x={tx + w + 18} y={r.y - 6} r={9} o={r.ok} />}
+            {(r.ok || 0) > 0.001 && <OkDot x={tx + w + 18 + (r.okDx || 0)} y={r.y - 6} r={9} o={r.ok} />}
           </g>
         )
       })}
@@ -772,7 +780,7 @@ function InfoCard({ x0, y0, x1, y1, o = 1, rows = [], hi = 0, frameP = 1 }) {
 // =====================================================================================================================
 function hsrpGeo(P) {
   return P
-    ? { x0: 40, x1: 500, t0: -3, t1: 12, ping: 444, hello: 490, axis: 520, hold: [528, 536], ticks: 566, ev: 606, lblX: 40, lblPing: 424, lblHello: 472, lblHelloX: 148, hellos: [-3, 0] }
+    ? { x0: 40, x1: 500, t0: -3, t1: 12, ping: 438, hello: 494, axis: 520, hold: [528, 536], ticks: 566, ev: 606, lblX: 40, lblPing: 418, lblHello: 501, lblHelloX: 147, hellos: [-3, 0] }
     : { x0: 120, x1: 860, t0: -6, t1: 12, ping: 340, hello: 390, axis: 430, hold: [438, 446], ticks: 470, ev: 500, lblX: 104, lblPing: 346, lblHello: 396, hellos: [-6, -3, 0] }
 }
 function HsrpTimeline({ P, o = 1, ticksO = 0, playhead = null, phO = 0, hellosO = 0, hello0Hi = 0, slots = [], bracketO = 0, holdP = 0, holdLbl = null, helloWarn = 0, pings = null, backPop = 0, events = [] }) {
@@ -832,11 +840,11 @@ function HsrpTimeline({ P, o = 1, ticksO = 0, playhead = null, phO = 0, hellosO 
       if (!(show > 0.001)) continue
       const pop = tt > 10 ? 1 + 0.35 * backPop : 1
       els.push(lost
-        ? <XBadge key={`p${tt}`} x={X(tt)} y={G.ping} s={P ? 0.42 : 0.46} o={show * pings.o} />
-        : <OkDot key={`p${tt}`} x={X(tt)} y={G.ping} r={P ? 8 : 9} s={pop} o={show * pings.o} />)
+        ? <XBadge key={`p${tt}`} x={X(tt)} y={G.ping} s={P ? 0.55 : 0.64} o={show * pings.o} />
+        : <OkDot key={`p${tt}`} x={X(tt)} y={G.ping} r={P ? 10 : 12} s={pop} o={show * pings.o} />)
     }
   }
-  if (pings && (pings.lostO || 0) > 0.001) els.push(<Txt key="lost" x={X(5.5)} y={P ? 420 : G.ping - 24} s={19} w={700} fill="var(--error-text)" o={pings.lostO}>lost replies</Txt>)
+  if (pings && (pings.lostO || 0) > 0.001) els.push(<Txt key="lost" x={X(5.5)} y={P ? 420 : G.ping - 24} s={19} w={700} fill="var(--error-text)" o={pings.lostO}>10 lost replies</Txt>)
   // event pills
   events.forEach((e, i) => { if (e.o > 0.001) els.push(<Tag key={`e${i}`} x={P ? Math.min(500 - bw(e.text, 19, 800) / 2 - 12, Math.max(40 + bw(e.text, 19, 800) / 2 + 12, X(e.t))) : X(e.t)} y={G.ev} text={e.text} tone={e.tone} o={e.o} pop={e.pop || 1} />) })
   if (P && holdLbl && holdLbl.o > 0.001) els.push(<Tag key="hlp" x={270} y={G.ev} text="hold time 10 s" shown={typ('hold time 10 s', holdLbl.p)} tone="warn" o={holdLbl.o} hi={holdLbl.hi || 0} />)
@@ -908,10 +916,11 @@ function HsrpTime({ A, P }) {
     // phone (panel round 1): the HSRP pill merges into the dock chip; one note slot (x 30, y 384) holds group 1 / elect /
     // priority 0–255 / Lab 28 / the tie / the preempt toggle / better router / faster uplink in turn, each replacing the
     // last, with the MacRow on the right half of that row; the gateway card is one line under StaffPC
-    ? { vip: [270, 80], group: [270, 120], meter: { NewBldg: [104, 82, 120], BldgR2: [446, 82, 120] }, num: { NewBldg: [94, 107, 'end'], BldgR2: [456, 107, 'start'] }, role: { NewBldg: [150, 176, 'middle'], BldgR2: [400, 176, 'middle'] }, note: [30, 384], slotR: [400, 212], q: [270, 118], mac: [292, 390], card: [24, 330, 424, 362] }
+    // round 2: the MacRow moves up beside StaffPC so the note row is the note's alone
+    ? { vip: [270, 80], group: [270, 120], meter: { NewBldg: [104, 82, 120], BldgR2: [446, 82, 120] }, num: { NewBldg: [94, 107, 'end'], BldgR2: [456, 107, 'start'] }, role: { NewBldg: [140, 176, 'middle'], BldgR2: [400, 176, 'middle'] }, note: [30, 384], slotR: [400, 212], q: [270, 118], mac: [176, 282], card: [24, 330, 424, 362] }
     // desktop: each gauge sits OUTSIDE its router with an 11-unit gap and clear of the names (round 1: it covered the "N"
     // of NewBldg); the preempt toggle opens under the MacRow, not on BldgSW and "group 1"
-    : { vip: [480, 40], hsrp: [580, 40], group: [480, 100], elect: [480, 136], meter: { NewBldg: [254, 74, 120], BldgR2: [704, 74, 120] }, num: { NewBldg: [244, 90, 'end'], BldgR2: [712, 92, 'start'] }, role: { NewBldg: [262, 176, 'start'], BldgR2: [720, 118, 'start'] }, slotN: [262, 214, 'start'], slotR: [720, 154], toggle: [730, 248], q: [480, 100], mac: [576, 198], card: [40, 96, 240, 146] }
+    : { vip: [480, 40], hsrp: [580, 40], group: [480, 100], elect: [480, 136], meter: { NewBldg: [254, 74, 120], BldgR2: [704, 74, 120] }, num: { NewBldg: [244, 90, 'end'], BldgR2: [712, 92, 'start'] }, role: { NewBldg: [236, 130, 'end'], BldgR2: [720, 118, 'start'] }, slotN: [236, 170, 'end'], slotR: [720, 154], toggle: [730, 248], q: [480, 100], mac: [576, 198], card: [196, 250, 420, 302], lab: [560, 222, 900, 278] }
   // --- states across beats
   const pri0 = b === 0 ? (on(A, 'hundred0') ? 100 : null) : 100
   const newPri = b === 0 ? pri0 : b === 1 ? (on(A, 'ten1') ? 110 : 100) : 110
@@ -990,7 +999,8 @@ function HsrpTime({ A, P }) {
     // the phone's note slot: [text, cue, tone, out-cue]; the latest spoken entry shows
     const notes = b === 0 ? [['group 1', 'group0'], ['elect', 'elect0', 'sec'], ['priority 0–255', 'zero0']]
       : b === 1 ? [['priority 0–255', '#1'], ['Lab 28', 'lab1', 'sec'], ['tie: .125 < .126', 'tied1', 'warn'], ['', 'active1']]
-        : b === 5 ? [['preempt', 'preemption5'], ['preempt off · default', 'off5']]
+        : b === 4 ? [['Lab 28: ping -t .1, shut G0/0.10', 'pings4', 'sec']]
+          : b === 5 ? [['preempt', 'preemption5'], ['preempt off · default', 'off5']]
           : b === 6 ? [['preempt off · default', '#6']]
             : b === 7 ? [['preempt off · default', '#7'], ['preempt on · NewBldg', 'on7', 'ok'], ['Lab 28', 'lab7', 'sec'], ['better router', 'better7'], ['faster uplink', 'faster7']] : []
     const cur = notes.filter(([, k]) => (k[0] === '#' ? true : on(A, k))).pop()
@@ -1055,7 +1065,7 @@ function HsrpTime({ A, P }) {
     const s = since(A, 'role5')
     const k = s < 0.8 ? smooth(s / 0.8) : s < 1.6 ? 1 : 1 - smooth(clamp((s - 1.6) / 0.8))
     const from = P ? L.role.BldgR2 : L.role.BldgR2, to = L.role.NewBldg
-    els.push(<Tag key="gh" x={mix(from[0] + (P ? 0 : 40), to[0] + (P ? 0 : 40), k)} y={mix(from[1], to[1], k)} text="Active" dash tone="sec" o={0.8 * clamp(s * 3) * (s < 2.4 ? 1 : 0)} />)
+    els.push(<Tag key="gh" x={mix(from[0] + (P ? 0 : 40), to[0] + (P ? 0 : -36), k)} y={mix(from[1], to[1], k)} text="Active" dash tone="sec" o={0.8 * clamp(s * 3) * (s < 2.4 ? 1 : 0)} />)
   }
   // the VIP + HSRP pill
   els.push(<VipPill key="vip" x={L.vip[0]} y={L.vip[1]} s={P ? 19 : 20} leaders={leaders} />)
@@ -1067,15 +1077,22 @@ function HsrpTime({ A, P }) {
   if (P) {
     els.push(<InfoCard key="cfg" x0={cx0} y0={cy0} x1={cx1} y1={cy1} hi={gwHi} rows={[
       { text: 'gateway 172.16.40.1', y: 352, ok: arpP > 0.001 ? 0 : gwOk },
-      { text: '· ARP → vMAC', y: 352, tx: cx0 + 14 + bw('gateway 172.16.40.1', 19) + 8, p: arpP, ok: arpOk },
+      { text: '· ARP → vMAC', y: 352, tx: cx0 + 14 + bw('gateway 172.16.40.1', 19) + 8, p: arpP, ok: arpOk, okDx: 8 },
     ]} />)
   } else {
+    // round 2: one card right of StaffPC (the top-left cards pressed on NewBldg's gauge)
     els.push(<InfoCard key="cfg" x0={cx0} y0={cy0} x1={cx1} y1={cy1} hi={gwHi} rows={[
-      { text: 'Default gateway', y: 116, bold: true },
-      { text: '172.16.40.1', mono: true, y: 139, ok: gwOk },
+      { text: 'gateway 172.16.40.1', y: cy0 + 22, ok: gwOk },
+      { text: 'ARP .1 → virtual MAC', y: cy0 + 46, p: arpP, ok: arpOk, okDx: 2 },
     ]} />)
-    els.push(<InfoCard key="arp" x0={40} y0={156} x1={250} y1={206} o={arpP > 0.001 ? 1 : 0} rows={[{ text: 'ARP .1 → virtual MAC', y: 187, p: arpP }]} />)
-    els.push(<OkDot key="arpok" x={248} y={158} r={10} o={arpOk} />)
+  }
+  // b4: where this test happens in the lab (round 2)
+  if (!P && b === 4 && on(A, 'pings4')) {
+    const [lx0, ly0, lx1, ly1] = L.lab
+    els.push(<InfoCard key="lab28" x0={lx0} y0={ly0} x1={lx1} y1={ly1} o={pp(A, 'pings4', 0.4)} rows={[
+      { text: 'Lab 28 · ping -t 172.16.40.1', y: ly0 + 24, bold: true },
+      { text: 'then shut NewBldg G0/0.10', y: ly0 + 48 },
+    ]} />)
   }
   // the MacRow
   if (macP > 0.001) {
@@ -1157,9 +1174,9 @@ function FhrpWhy({ A, P }) {
     NewBldg: { hi: b === 0 ? bmp(A, 'newbldg0', 1.4) : 0, dark: nbDark, dead: nbDark },
     BldgR2: { o: r2O * (1 - 0.55 * r2Grey), nameO: b === 1 ? pp(A, 'bldgr21', 0.4) : 1 },
     BldgSW: {},
-    StaffPC: { offline: staffOff, addr: BLDG_ADDR.StaffPC, addrO: 1 },
-    ExamPC: { addr: BLDG_ADDR.ExamPC, addrO: 1 },
-    LabPC: { addr: BLDG_ADDR.LabPC, addrO: 1 },
+    StaffPC: { offline: staffOff, addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).StaffPC, addrO: 1 },
+    ExamPC: { addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).ExamPC, addrO: 1 },
+    LabPC: { addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).LabPC, addrO: 1 },
   }
   const links = { trunk: { thick: 1 }, trunk2: { o: r2O, p: b === 1 ? pp(A, 'second1', 0.6, 0.2) : 1, hi: b === 1 ? bmp(A, 'network1', 1.4) : 0 } }
   const hulls = { v10: { o: 1, glow: b === 0 ? bmp(A, 'staff0', 1.6) : 0 }, v20: { o: 1 }, v30: { o: 1 } }
@@ -1237,10 +1254,10 @@ function FhrpVip({ A, P }) {
     NewBldg: { hi: b === 3 ? bmp(A, 'forwards3', 1.4) : 0, o: 1 - 0.55 * nbGhost },
     BldgR2: { hi: b === 3 ? bmp(A, 'listens3', 1.4) : 0 },
     BldgSW: {},
-    StaffPC: { addr: BLDG_ADDR.StaffPC, addrO: 1, hi: b === 2 ? bmp(A, 'arp2', 1.2) : 0 },
+    StaffPC: { addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).StaffPC, addrO: 1, hi: b === 2 ? bmp(A, 'arp2', 1.2) : 0 },
     // only the staff subinterface (.1) is shared: ExamPC's gateway is .129 and LabPC's .193, so they dim (SME, round 1)
-    ExamPC: { addr: BLDG_ADDR.ExamPC, addrO: 0.4, o: 0.4 },
-    LabPC: { addr: BLDG_ADDR.LabPC, addrO: 0.4, o: 0.4 },
+    ExamPC: { addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).ExamPC, addrO: 0.4, o: 0.4 },
+    LabPC: { addr: (P ? BLDG_ADDR_SHORT : BLDG_ADDR).LabPC, addrO: 0.4, o: 0.4 },
   }
   const els = [<StickMap key="map" P={P} t={t} reduced={A.reduced} nodes={nodes} links={{ trunk: { thick: 1 }, trunk2: {}, exam: { o: 0.4 }, lab: { o: 0.4 } }} hulls={{ v10: { o: 1 }, v20: { o: 0.4 }, v30: { o: 0.4 } }} />]
   if (okPC > 0.001) els.push(<OkDot key="okStaffPC" x={G.StaffPC.x + (P ? 26 : 34)} y={G.StaffPC.y - (P ? 26 : 30)} o={okPC} />)

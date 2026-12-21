@@ -741,7 +741,7 @@ function RsOpen({ A, P }) {
             <Txt x={620} y={250} s={19} w={700} anchor="start" o={fileHQ}>HQ · North · South</Txt>
             <Txt x={620} y={274} s={19} w={700} anchor="start" o={fileHQ}>three-clinic file</Txt>
             <Txt x={620} y={298} s={19} w={600} anchor="start" fill={SEC} o={fileHQ}>Labs 18, 22, 26</Txt>
-            <MiniR1 A={A} t={A.t} R={A.reduced} o={between(A, 'r1ok', 'building7', 0.4)} />
+            <MiniR1 A={A} t={A.t} R={A.reduced} o={A.p('r1ok', 0.4) * (1 - 0.65 * A.p('building7', 0.4))} />
           </g>
         )}
     </g>
@@ -824,12 +824,14 @@ function RsContains({ A, P }) {
       <CandDots G={G} idxs={[0, 1, 2]} os={[dotsO, dotsO, dotsO]} P={P} />
       <NestBars P={P} axisO={axisP > 0 ? 1 : 0} axisP={axisP}
         bars={{
-          b22: P ? { p: b22p, text: p22.text, textP: p22.p, textO: rangeDim, pulse: rangesPulse } : { p: b22p, label: '/22', text: t22, textP: t22p, textO: A.p('up1', 0.3), pulse: rangesPulse },
+          b22: P ? { p: b22p, pulse: rangesPulse } : { p: b22p, label: '/22', text: t22, textP: t22p, textO: A.p('up1', 0.3), pulse: rangesPulse },
           b24: { p: b24p, label: P ? '/24' : null, text: P ? null : t24, textP: t24p, textO: A.p('through2', 0.3), pulse: rangesPulse },
           b0: { p: b0p, text: '/0 · every address', textP: tp(A, 'every2', '/0 · every address', 0.5), textO: A.p('every2', 0.3, 0.5), pulse: rangesPulse },
         }}
         guides={guides} markers={[m1, m2, m3]} globe={A.p('web4', 0.4)} laneText={laneText} />
-      {P && <Txt x={490} y={N.bars.b24.y + 33} s={19} w={700} anchor="end" o={A.p('through2', 0.3) * rangeDim}>{typ(t24, t24p)}</Txt>}
+      {/* phone: the two ranges sit ON TOP of the drop lines with a knock-out halo, so a marker never cuts a digit */}
+      {P && b22p > 0.5 && <Lt x={N.bars.b22.x0 + 10} y={N.bars.b22.y + 7} s={19} w={700} anchor="start" o={rangeDim}>{typ(p22.text, p22.p)}</Lt>}
+      {P && <Lt x={490} y={N.bars.b24.y + 33} s={19} w={700} anchor="end" o={A.p('through2', 0.3) * rangeDim}>{typ(t24, t24p)}</Lt>}
       <Tag x={qPos[0]} y={qPos[1]} anchor={qPos[2]} s={20} text="contains the address?" o={qO} />
       {bitsO > 0.001 && <Tag x={bitsPos[0]} y={bitsPos[1]} anchor={bitsPos[2]} text="32 − 22 = 10 host bits" o={bitsO} />}
       <PktTag x={cx} y={cy} text="to 10.1.2.5" o={chipO * (1 - A.p('drop3', 0.3, 0.45))} />
@@ -840,6 +842,78 @@ function RsContains({ A, P }) {
 // ====================================================================================================================
 // 6 · longest — rule one: longest prefix match (`rs-longest`)
 // ====================================================================================================================
+// longest b3: Lab 26's routes as ranges. The /24 (10.2.0.0 – 10.2.0.255) draws on «twenty-four», the /32 is a single
+// tick at .1 on «thirty-two», the ping chip slides onto that tick on «ping», and the tick wins (✓, the /24 dims) on «longer».
+function LabBars({ A, P, o = 1 }) {
+  if (o <= 0.001) return null
+  const G = P ? { x0: 60, x1: 480, y: 506, chipY: 458 } : { x0: 140, x1: 860, y: 486, chipY: 446 }
+  const H = 26
+  const bp = A.p('twentyfour3', 0.8, 0, lin)
+  const t32 = A.p('thirtytwo3', 0.4)
+  const win = A.p('longer3', 0.4)
+  const tx = G.x0 + Math.max(3, ((G.x1 - G.x0) * 1) / 256)
+  const slide = A.p('ping3', 1.0, 0, easeInOut)
+  const chipText = 'to 10.2.0.1'
+  const cw = monoW(chipText) + 26
+  const chipX = mix(G.x1 - cw, tx - 10, slide)
+  const drop = A.p('ping3', 0.4, 1.0)
+  const glow = win + pulse(A.since('thirtytwo3'), 1.0) * 0.6
+  const range24 = P ? '/24 · 10.2.0.0 – 10.2.0.255' : '10.2.0.0 – 10.2.0.255'
+  return (
+    <g opacity={o} data-obj="lab bars">
+      {bp > 0.001 && (
+        <g opacity={1 - 0.5 * win}>
+          <rect x={G.x0} y={G.y - H / 2} width={(G.x1 - G.x0) * bp} height={H} rx="7" fill={tint('var(--text-secondary)', 16)} stroke={SEC} strokeWidth="2" />
+          {!P && <Txt x={G.x0 - 10} y={G.y + 7} s={19} w={800} anchor="end" mono o={clamp(bp * 2 - 1)}>/24</Txt>}
+          <Txt x={P ? G.x1 : G.x1 - 10} y={P ? G.y + 38 : G.y + 7} s={19} w={700} anchor="end" o={clamp(bp * 2 - 1)}>{range24}</Txt>
+        </g>
+      )}
+      {t32 > 0.001 && (
+        <g opacity={t32}>
+          {glow > 0.001 && <rect x={tx - 7} y={G.y - H / 2 - 12} width={14} height={H + 24} rx="6" fill={WARN} opacity={0.35 * clamp(glow)} />}
+          <rect x={tx - 2.5} y={G.y - H / 2 - 8} width={5} height={H + 16} rx="2" fill={PRI} />
+          <Txt x={tx + 14} y={G.y + 7} s={19} w={700} anchor="start">/32 = 10.2.0.1</Txt>
+          <OkDot x={tx + 14 + boldW('/32 = 10.2.0.1', 19) / 1.12 + 16} y={G.y} r={9} o={win} />
+        </g>
+      )}
+      {slide > 0.001 && (
+        <g>
+          <PktTag x={chipX} y={G.chipY} anchor="start" text={chipText} o={clamp(slide * 3)} />
+          {drop > 0.001 && <line x1={tx} y1={G.chipY + 16} x2={tx} y2={mix(G.chipY + 16, G.y - H / 2 - 8, drop)} stroke={BLUE} strokeWidth="3" strokeLinecap="round" />}
+        </g>
+      )}
+    </g>
+  )
+}
+// longest b6: the exam's two routes as nested ranges: the /16 box on «sixteen», the /24 box inside it on «twenty-four», the
+// packet drops into the /24 on «seven», and the /24 wins (✓, the /16 dims) on «wins».
+function ExamNest({ A, P, o = 1 }) {
+  if (o <= 0.001) return null
+  const G = P
+    ? { out: [24, 290, 516, 552], inn: [76, 372, 464, 500], lo: [40, 318], li: [92, 400], chip: [270, 250], drop: [270, 462] }
+    : { out: [140, 318, 820, 504], inn: [330, 386, 710, 486], lo: [156, 344], li: [346, 412], chip: [64 + 87, 296], drop: [520, 456] }
+  const oo = A.p('sixteen6', 0.4), io = A.p('twentyfour6', 0.4)
+  const win = A.p('wins6', 0.4)
+  const box = (r, k, dim, hi) => (
+    <g opacity={k * (1 - 0.5 * dim)}>
+      {hi > 0.001 && <rect x={r[0] - 6} y={r[1] - 6} width={r[2] - r[0] + 12} height={r[3] - r[1] + 12} rx="16" fill={WARN} opacity={0.28 * clamp(hi)} />}
+      <rect x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} rx="12" fill={tint('var(--text-secondary)', 8)} stroke={hi > 0.5 ? PRI : SEC} strokeWidth={hi > 0.5 ? 2.6 : 2} />
+    </g>
+  )
+  const drop = A.p('seven6', 0.8, 0, easeInOut)
+  const cx = mix(G.chip[0], G.drop[0], drop), cy = mix(G.chip[1], G.drop[1], drop)
+  const cText = 'to 10.20.30.7'
+  return (
+    <g opacity={o} data-obj="exam nest">
+      {box(G.out, oo, win, pulse(A.since('sixteen6'), 1.0))}
+      <Txt x={G.lo[0]} y={G.lo[1]} s={19} w={700} anchor="start" o={oo * (1 - 0.5 * win)}>/16 · 10.20.0.0 – 10.20.255.255</Txt>
+      {box(G.inn, io, 0, Math.max(pulse(A.since('twentyfour6'), 1.0), win))}
+      <Txt x={G.li[0]} y={G.li[1]} s={19} w={700} anchor="start" o={io}>/24 · 10.20.30.0 – 10.20.30.255</Txt>
+      <PktTag x={cx} y={cy} text={cText} p={tp(A, 'seven6', cText)} o={A.p('seven6', 0.35)} />
+      <OkDot x={G.inn[2] - 22} y={G.inn[1] + 22} r={10} o={win} />
+    </g>
+  )
+}
 function RsLongest({ A, P }) {
   const t = A.t, R = A.reduced
   const b = A.b
@@ -893,7 +967,7 @@ function RsLongest({ A, P }) {
   // ---- b3: the lab card
   const nestO = turnReset ? A.p('turn4', 0.4) * (1 - exam) : 1 - A.p('already3', 0.4)
   const labO = A.p('lab3', 0.4) * (1 - A.p('turn4', 0.4))
-  const labCG = P ? { x: 24, y: 290, w: 492, h: 130, tx: 40, titleY: 316, rowsY: 350 } : { x: 60, y: 300, w: 840, h: 140, tx: 84, titleY: 326, rowsY: 366 }
+  const labCG = P ? { x: 24, y: 290, w: 492, h: 130, tx: 40, titleY: 316, rowsY: 350 } : { x: 60, y: 280, w: 840, h: 140, tx: 84, titleY: 306, rowsY: 346 }
   const labTitle = (A.on('hq3') && !P ? 'HQ · ' : '') + 'Lab 26 · step 3' + (A.on('removed3') ? ' (before step 4)' : '')
   const labTitleP = A.on('removed3') ? mix(15 / 31, 1, tp(A, 'removed3', ' (before step 4)')) : tp(A, 'lab3', 'Lab 26 · step 3')
   const labRows = [
@@ -902,8 +976,7 @@ function RsLongest({ A, P }) {
   ]
   const LG = routeTableGeo({ P, form: 'line', ...labCG, title: labTitle, rows: labRows })
   const labPill = A.on('longer3') ? { t: '/32 > /24', p: tp(A, 'longer3', '/32 > /24') } : { t: '/32 = one address', p: tp(A, 'address3', '/32 = one address') }
-  const labPillO = P ? (A.on('longer3') ? A.p('longer3', 0.3) : A.p('address3', 0.3) * (1 - A.p('ping3', 0.3))) : A.p('address3', 0.3)
-  const pingO = P ? A.p('ping3', 0.3) * (1 - A.p('longer3', 0.3)) : A.p('ping3', 0.35)
+  const labPillO = P ? (A.on('longer3') ? A.p('longer3', 0.3) : A.p('address3', 0.3)) : A.p('address3', 0.3)
   // ---- b4–b5: your turn
   const yourO = A.p('turn4', 0.4) * (1 - A.p('static5', 0.4))
   const m2 = { at: '10.1.3.9', o: A.p('nine4', 0.3) * (1 - exam), p: A.p('nine4', 0.6), tag: '10.1.3.9', tagP: tp(A, 'nine4', '10.1.3.9', 0.2), checks: { b22: A.p('left5', 0.3), b0: A.p('left5', 0.3, 0.3) }, miss: A.p('inside5', 0.35, 0, backOut) }
@@ -917,7 +990,6 @@ function RsLongest({ A, P }) {
   // ---- b6: the exam
   const ringA = A.on('sixteen6') && !A.on('wins6'), ringB = A.on('twentyfour6')
   const g16 = A.on('sixteen6') ? 1 : 0
-  const pkt6 = A.p('seven6', 0.35)
   const lost6 = A.p('wins6', 0.4, 0.4)
   // ---- positions
   const why = (i) => [P ? 270 : 610, P ? 250 : G.base(i) - 7]
@@ -1027,15 +1099,16 @@ function RsLongest({ A, P }) {
         <g opacity={labO}>
           <RouteTable P={P} form="line" {...labCG} title={labTitle} titleP={labTitleP} rows={labRows} />
           {!P && <Tag x={548} y={LG.base(1) - 7} anchor="start" text={labPill.t} p={labPill.p} o={labPillO} />}
-          {!P && <PktTag x={labCG.x} y={labCG.y + labCG.h + 22} anchor="start" text="to 10.2.0.1" p={tp(A, 'ping3', 'to 10.2.0.1')} o={pingO} />}
         </g>
       )}
       {P && labO > 0.001 && (
         <g opacity={labO}>
           <Tag x={270} y={250} text={labPill.t} p={labPill.p} o={labPillO} />
-          <PktTag x={270} y={250} text="to 10.2.0.1" p={tp(A, 'ping3', 'to 10.2.0.1')} o={pingO} />
         </g>
       )}
+      {/* b3: the lab's two routes as nested ranges; b6: the exam's /16 with its /24 inside */}
+      <LabBars A={A} P={P} o={labO} />
+      {b >= 6 && <ExamNest A={A} P={P} o={exam} />}
       {/* b4–b5 */}
       <Tag x={P ? 40 : 610} y={P ? 580 : 110} anchor="start" text="Guess first" o={yourO} />
       <QDisc x={P ? 450 : 760} y={P ? 300 : 290} o={qO} />
@@ -1057,7 +1130,6 @@ function RsLongest({ A, P }) {
       <Tag x={why(1)[0]} y={why(1)[1]} anchor={P ? 'middle' : 'start'} text="not a candidate" p={tp(A, 'candidate5', 'not a candidate')} o={notCandO * (P ? 1 - A.p('longer5', 0.3) : 1)} />
       <Tag x={why(0)[0]} y={P ? 250 : why(0)[1]} anchor={P ? 'middle' : 'start'} text="/22 > /0" mono o={p220} />
       {/* b6 */}
-      <PktTag x={P ? 270 : CG.tx} y={P ? 250 : 296} anchor={P ? 'middle' : 'start'} text="to 10.20.30.7" p={tp(A, 'seven6', 'to 10.20.30.7')} o={pkt6} />
       <Tag x={P ? 40 : 610} y={P ? 580 : G.base(0) - 7} anchor="start" text="lost: shorter prefix" o={lost6} />
       {t < -1 && null}
     </g>
@@ -1141,8 +1213,8 @@ function RsAd({ A, P }) {
   const lowerWins = A.p('lower0', 0.4)
   const laneA = (() => {
     if (!P) return null
-    if (b === 0) return A.on('ranking0') ? { t: 'trust ranking · Part 1', p: tp(A, 'ranking0', 'trust ranking · Part 1') } : A.on('saw0') ? { t: 'lower wins · Part 1', p: tp(A, 'saw0', 'lower wins · Part 1') } : { t: 'lower wins', p: lowerWins }
-    if (b === 1) return A.on('wins1') ? { t: 'lost: AD 110', p: tp(A, 'wins1', 'lost: AD 110', 0.3), o: A.p('wins1', 0.3, 0.3) } : { t: 'trust ranking · Part 1', p: 1 }
+    if (b === 0) return { t: 'lower wins', p: lowerWins }
+    if (b === 1) return A.on('wins1') ? { t: 'lost: AD 110', p: tp(A, 'wins1', 'lost: AD 110', 0.3), o: A.p('wins1', 0.3, 0.3) } : { t: 'lower wins', p: 1 }
     if (b === 2) return { t: 'lost: AD 110', p: 1, o: 1 - A.p('floating2', 0.4) }
     if (b === 5) return { t: '90 < 110', p: tp(A, 'ninety5', '90 < 110'), o: A.p('ninety5', 0.3) }
     if (b === 6) return A.on('never6') ? { t: 'prefix: checked first', p: tp(A, 'never6', 'prefix: checked first') } : { t: 'AD: same prefix only', p: tp(A, 'trap6', 'AD: same prefix only'), o: A.p('trap6', 0.3) }
@@ -1150,7 +1222,10 @@ function RsAd({ A, P }) {
   })()
   const laneB = (() => {
     if (!P) return null
+    // "trust ranking · Part 1" types once, on «ranking», in its own lane (lane A keeps "lower wins")
+    if (b === 0) return { t: 'trust ranking · Part 1', p: tp(A, 'ranking0', 'trust ranking · Part 1'), o: A.p('ranking0', 0.3) }
     if (b === 1 && A.on('nine1')) return { t: 'to 10.1.1.9', pkt: true, o: A.p('nine1', 0.35) }
+    if (b === 1) return { t: 'trust ranking · Part 1', p: 1 }
     if (b === 2) return { t: 'to 10.1.1.9', pkt: true, o: 1 - A.p('floating2', 0.4) }
     if (b === 6) return { t: '10.1.2.5: the /24 beat AD 1', p: tp(A, 'saw6', '10.1.2.5: the /24 beat AD 1', 0, 12), o: A.p('saw6', 0.3) }
     return null
@@ -1159,7 +1234,7 @@ function RsAd({ A, P }) {
   // desktop right column
   const lostO = A.p('wins1', 0.35, 0.3) * (1 - A.p('floating2', 0.4))
   const pktO = A.p('nine1', 0.35) * (1 - A.p('floating2', 0.4))
-  const part1O = A.p('saw0', 0.4) * (1 - A.p('trust3', 0.4))
+  const part1O = A.p('ranking0', 0.3) * (1 - A.p('trust3', 0.4))
   // ---- the R1 card (b2)
   const r1O = A.p('floating2', 0.4) * (1 - A.p('trust3', 0.4))
   const floatK = A.p('disappears2', 0.6, 0, easeInOut)
@@ -1238,7 +1313,7 @@ function RsAd({ A, P }) {
           <Tag x={600} y={142} anchor="start" text="lower wins" o={lowerWins * (1 - A.p('ospf1', 0.4))} />
           <Tag x={600} y={G.base(1) - 7} anchor="start" text="lost: AD 110" o={lostO} />
           <PktTag x={600} y={236} anchor="start" text="to 10.1.1.9" p={tp(A, 'nine1', 'to 10.1.1.9')} o={pktO} />
-          <Tag x={80} y={300} anchor="start" text={A.on('ranking0') ? 'trust ranking · Part 1' : 'Part 1'} p={A.on('ranking0') ? tp(A, 'ranking0', 'trust ranking · Part 1') : 1} o={part1O} />
+          <Tag x={80} y={300} anchor="start" text="trust ranking · Part 1" p={tp(A, 'ranking0', 'trust ranking · Part 1')} o={part1O} />
           <Tag x={620} y={110} anchor="start" text="AD: same prefix only" p={tp(A, 'trap6', 'AD: same prefix only')} o={t6a} />
           <Tag x={620} y={148} anchor="start" text="prefix: checked first" p={tp(A, 'never6', 'prefix: checked first')} o={t6b} />
           <Tag x={620} y={186} anchor="start" text="10.1.2.5: the /24 beat AD 1" p={tp(A, 'saw6', '10.1.2.5: the /24 beat AD 1', 0, 12)} o={t6c} />
@@ -1346,9 +1421,12 @@ function RsMetric({ A, P }) {
   // each ECMP packet stops 14 units short of the link's middle, on its own side (clear of the cost badge)
   const nsL = RG.link('North', 'South'), ux = (nsL.b[0] - nsL.a[0]) / nsL.len, uy = (nsL.b[1] - nsL.a[1]) / nsL.len
   const midN = [nsL.mid[0] - 14 * ux, nsL.mid[1] - 14 * uy], midS = [nsL.mid[0] + 14 * ux, nsL.mid[1] + 14 * uy]
+  // a packet cuts the corner at North / South (two points 56 units out along each link), so it never sits on the router icon
+  const toward = (from, to, d) => { const a = RG.at[from], c = RG.at[to], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [a[0] + ((c[0] - a[0]) * d) / L, a[1] + ((c[1] - a[1]) * d) / L] }
+  const corner = (at, from) => [toward(at, from, 56), toward(at, at === 'North' ? 'South' : 'North', 56)]
   const loop = off => (Number.isFinite(sh) && sh >= 0 ? ((sh + off) % 1.2) / 1.2 : 0)
   const pkts = A.on('shared2') && b === 2
-    ? [{ via: ['HQ', 'North', midN], p: Math.max(0.01, loop(0)) }, { via: ['HQ', 'South', midS], p: Math.max(0.01, loop(0.6)) }]
+    ? [{ via: [toward('HQ', 'North', 62), ...corner('North', 'HQ'), midN], p: Math.max(0.01, loop(0)) }, { via: [toward('HQ', 'South', 62), ...corner('South', 'HQ'), midS], p: Math.max(0.01, loop(0.6)) }]
     : []
   // ---- the card
   const CG = P ? { x: 24, y: 400, w: 492, h: 134, tx: 40, titleY: 418, rowsY: 452 } : { x: 470, y: 84, w: 450, h: 178, tx: 478, titleY: 110, rowsY: 150 }
@@ -1379,7 +1457,6 @@ function RsMetric({ A, P }) {
   const g2 = Math.max(metG, A.on('two3') ? 1 - A.p('kilometres3', 0.6) : 0) * (A.on('two3') ? 1 : metG > 0 ? 1 : 0)
   const g16 = Math.max(metG, A.on('sixteen3') ? 1 - A.p('kilometres3', 0.6) : 0)
   const neO = A.p('different3', 0.35, 0, backOut)
-  const kmO = A.p('kilometres3', 0.4)
   const brA = A.p('between3', 0.4), brM = A.p('within3', 0.4)
   // char positions: "[" at 14 for both; AD 15–17 / 15–16; metric 19 / 18–23
   const adO = [chipCharX(cAt[0][0], cAt[0][2], cO, 15), chipCharX(cAt[0][0], cAt[0][2], cO, 18)]
@@ -1440,7 +1517,6 @@ function RsMetric({ A, P }) {
                   const y0 = cAt[0][1] + 19, y1 = cAt[1][1] - 19, ym = (y0 + y1) / 2
                   const ax0 = (adO[0] + adO[1]) / 2, ax1 = (adD[0] + adD[1]) / 2, mx0 = (mO[0] + mO[1]) / 2, mx1 = (mD[0] + mD[1]) / 2
                   const gA = pulse(A.since('between3'), 1.2), gM = pulse(A.since('within3'), 1.2)
-                  const kmX = chipCharX(cAt[0][0], 'start', cO, 21) + 18, kgX = chipCharX(cAt[1][0], 'start', cD, 25) + 18
                   return (
                     <g>
                       {gA > 0.001 && <line x1={ax0} y1={y0} x2={ax1} y2={y1} stroke={WARN} strokeWidth="10" strokeLinecap="round" opacity={0.35 * gA} />}
@@ -1448,9 +1524,6 @@ function RsMetric({ A, P }) {
                       <line x1={ax0} y1={y0} x2={ax1} y2={y1} stroke={PRI} strokeWidth="2.6" opacity={brA} />
                       <line x1={mx0} y1={y0} x2={mx1} y2={y1} stroke={PRI} strokeWidth="2.4" strokeDasharray="5 4" opacity={neO} />
                       <Lt x={(mx0 + mx1) / 2 + 14} y={ym + 9} s={26} w={900} anchor="start" o={neO}>≠</Lt>
-                      <Lt x={kmX} y={cAt[0][1] + 8} s={22} w={800} anchor="start" o={kmO}>km</Lt>
-                      <Lt x={kgX} y={cAt[1][1] + 8} s={22} w={800} anchor="start" o={kmO}>kg</Lt>
-                      <Lt x={(kmX + kgX) / 2 + 14} y={ym + 9} s={26} w={900} o={kmO}>≠</Lt>
                       <g opacity={brA}>
                         <line x1={60} y1={cAt[1][1] + 66} x2={92} y2={cAt[1][1] + 66} stroke={PRI} strokeWidth="2.6" />
                         <Txt x={104} y={cAt[1][1] + 73} s={19} w={700} anchor="start">{typ('AD: between protocols', tp(A, 'between3', 'AD: between protocols'))}</Txt>
@@ -1477,15 +1550,43 @@ function RsMetric({ A, P }) {
                   <path d={`M ${(mO[0] + mO[1]) / 2} 272 L ${(mO[0] + mO[1]) / 2} 284 L ${(mD[0] + mD[1]) / 2} 284 L ${(mD[0] + mD[1]) / 2} 272`} fill="none" stroke={PRI} strokeWidth="2.4" strokeLinejoin="round" />
                   <Txt x={((mO[0] + mO[1]) / 2 + (mD[0] + mD[1]) / 2) / 2} y={310} s={19} w={700}>{typ('metric: within one protocol', tp(A, 'within3', 'metric: within one protocol'))}</Txt>
                 </g>
-                <Txt x={(mO[0] + mO[1]) / 2} y={364} s={22} w={800} o={kmO}>km</Txt>
-                <Txt x={((mO[0] + mO[1]) / 2 + (mD[0] + mD[1]) / 2) / 2} y={364} s={24} w={900} o={kmO}>≠</Txt>
-                <Txt x={(mD[0] + mD[1]) / 2} y={364} s={22} w={800} o={kmO}>kg</Txt>
               </g>
             )}
         </g>
       )}
+      {/* b3 «kilometres»: a ruler (OSPF's cost) ≠ a weight (EIGRP's metric) */}
+      {trapO > 0.001 && <UnitsPic P={P} o={trapO} k1={A.p('kilometres3', 0.4, 0, backOut)} k2={A.p('kilometres3', 0.4, 0.5, backOut)} kNe={A.p('kilometres3', 0.3, 0.9)}
+        x1={P ? 160 : (mO[0] + mO[1]) / 2} x2={P ? 380 : (mD[0] + mD[1]) / 2} y={P ? 540 : 410} />}
       {/* b4: the funnel */}
       <RuleFunnel P={P} o={fO} bars={fBars} chips={fChips.map(c => ({ ...c, o: A.p('rules4', 0.4, 0.5) }))} />
+    </g>
+  )
+}
+// metric b3's analogy as pictures: a ruler labelled km under OSPF's cost, a weight labelled kg under EIGRP's metric, ≠ between
+function UnitsPic({ P, o = 1, k1 = 0, k2 = 0, kNe = 0, x1, x2, y }) {
+  if (o <= 0.001) return null
+  const pop = k => `scale(${0.6 + 0.4 * clamp(k)})`
+  return (
+    <g opacity={o} data-obj="units">
+      {k1 > 0.001 && (
+        <g opacity={clamp(k1)}>
+          <g transform={`translate(${x1} ${y}) ${pop(k1)}`}>
+            <rect x={-56} y={-14} width={112} height={28} rx="4" fill={tint('var(--warning)', 22)} stroke={PRI} strokeWidth="2.4" />
+            {Array.from({ length: 13 }, (_, i) => <line key={i} x1={-48 + i * 8} y1={-14} x2={-48 + i * 8} y2={i % 4 === 0 ? 2 : -5} stroke={PRI} strokeWidth="2" />)}
+          </g>
+          <Txt x={x1} y={y + 50} s={22} w={800}>km</Txt>
+        </g>
+      )}
+      {k2 > 0.001 && (
+        <g opacity={clamp(k2)}>
+          <g transform={`translate(${x2} ${y}) ${pop(k2)}`}>
+            <circle cx={0} cy={-20} r={8} fill="none" stroke={PRI} strokeWidth="3" />
+            <path d="M -30 22 L -20 -12 L 20 -12 L 30 22 Z" fill={tint('var(--text-secondary)', 30)} stroke={PRI} strokeWidth="2.4" strokeLinejoin="round" />
+          </g>
+          <Txt x={x2} y={y + 50} s={22} w={800}>kg</Txt>
+        </g>
+      )}
+      <Txt x={(x1 + x2) / 2} y={y + 12} s={34} w={900} o={clamp(kNe)}>≠</Txt>
     </g>
   )
 }

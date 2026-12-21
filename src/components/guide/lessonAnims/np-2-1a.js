@@ -562,12 +562,12 @@ function SortingOffice({ P, o = 1, glow = 0, sheetP = 0, doorLit = [], namesO = 
   )
 }
 // an envelope with a label above it
-function Envelope({ x, y, label, o = 1, s = 1, lo = 1 }) {
+function Envelope({ x, y, label, o = 1, s = 1, lo = 1, right }) {
   if (o <= 0.001) return null
   return (
     <g opacity={o} data-obj="envelope">
       <StoryGlyph kind="envelope" x={x} y={y} s={s} />
-      {label && lo > 0.001 && <Lt x={x} y={y - 18 * s - 6} s={19} w={800} o={lo}>{label}</Lt>}
+      {label && lo > 0.001 && (right ? <Lt x={x + 24 * s} y={y + 7} s={19} w={800} anchor="start" o={lo}>{label}</Lt> : <Lt x={x} y={y - 18 * s - 6} s={19} w={800} o={lo}>{label}</Lt>)}
     </g>
   )
 }
@@ -714,8 +714,8 @@ function RouteTableIntro({ A, P }) {
         <g opacity={offO}>
           <SortingOffice P={P} glow={glowOff} sheetP={sheetP} doorLit={doorLit}>
             <TagPill x={P ? 120 : 175} y={P ? 318 : 332} text="= routing table" anchor="middle" o={rtChipO * mapK} />
-            <Envelope x={e1[0]} y={e1[1]} label="Main St" o={e1O} lo={1 - clamp((e1[2] - 0.65) * 5)} />
-            <Envelope x={e2[0]} y={e2[1]} label="Ohio" o={e2O} lo={A.p('ohio5', 0.3) * (1 - clamp((e2[2] - 0.65) * 5))} />
+            <Envelope x={e1[0]} y={e1[1]} label="Main St" o={e1O} lo={1 - clamp((e1[2] - 0.7) * 5)} right />
+            <Envelope x={e2[0]} y={e2[1]} label="Ohio" o={e2O} lo={A.p('ohio5', 0.3) * (1 - clamp((e2[2] - 0.7) * 5))} right />
             <Envelope x={e3at[0]} y={e3at[1]} label="?" o={e3O} lo={A.on('hub5') ? 1 - clamp((e3[2] - 0.55) * 5) : 1} />
             <Person x={O.sheet[2] + 34} y={sheetR[1] - 20} o={personO} />
             {personO > 0.001 && <StoryGlyph kind="pencil" x={O.sheet[2] + 60} y={sheetR[1] - 6} s={0.8} o={personO} />}
@@ -742,11 +742,13 @@ function RouteTableIntro({ A, P }) {
               return nO > 0.001 && <Txt key={i} x={40} y={y} s={19} w={800} anchor="start" o={nO}>{full.length && shown}</Txt>
             }
             const [dx] = O.doors[i]
-            const cy = 404 + i * 36
+            // one pill under each door: doors 1 and 3 on the first row under the box, door 2 on the second (its leader
+            // runs straight down between the other two pills)
+            const cy = i === 1 ? 498 : 460
             return eO > 0.001 && (
               <g key={i} opacity={eO}>
-                <line x1={dx + 50} y1={cy - 16} x2={dx + 30} y2={356} stroke={SEC} strokeWidth="2" />
-                <TagPill x={dx + 60} y={cy} text={m.eq} anchor="end" p={typeP(A, m.eK, m.eq)} />
+                <line x1={dx} y1={386} x2={dx} y2={cy - 16} stroke={SEC} strokeWidth="2" />
+                <TagPill x={i === 2 ? dx - 24 : dx} y={cy} text={m.eq} anchor="middle" p={typeP(A, m.eK, m.eq)} />
               </g>
             )
           })}
@@ -897,7 +899,7 @@ function RouteSources({ A, P }) {
   const leftO = b === 0 ? A.p('r10', 0.4) * (1 - filesOut) : 0
   const rightO = b === 0 ? A.p('practice0', 0.4) * (1 - filesOut) : 0
   const neqO = b === 0 ? A.p('isnt0', 0.3) * (1 - filesOut) : 0
-  const cardDim = b === 0 ? 1 - 0.85 * A.p('r10', 0.4) * (1 - filesOut) : 1
+  const cardDim = b === 0 ? 1 - A.p('r10', 0.4) * (1 - filesOut) : 1
   const upO = b === 1 ? A.p('up1', 0.3, 0.2) : b === 2 ? 1 - A.p('main2', 0.3) : 0
   const itselfO = b === 1 ? A.p('itself1', 0.3) : b === 2 ? 1 - A.p('main2', 0.3) : 0
   const addrK = b === 2 ? A.p('addresses2', 0.3) * (1 - A.p('loopback2', 0.4)) : 0
@@ -1059,7 +1061,7 @@ function RouteLineScene({ A, P }) {
   // label glows (scene-level, behind the labels)
   const labelBox = k => {
     const q = posOf(k), f = RL_FIELDS[RL_IDX[k]]
-    if (P) { const ry = G.rows[RL_IDX[k]]; return [252, ry - 22, 252 + boldW(f.label, 19) + 16, ry + 8] }
+    if (P) { const ry = G.rows[RL_IDX[k]]; return [252, ry - 22, Math.min(506, 252 + boldW(f.label, 19) + 16), ry + 8] }
     const lw = boldW(f.label, 19)
     let cx = (q.bx0 + q.bx1) / 2
     if (cx - lw / 2 < 40) cx = 40 + lw / 2
@@ -1275,7 +1277,7 @@ function StaticRoutes({ A, P }) {
   const holeO = b === 7 ? A.p('hole7', 0.3) : b === 8 ? 1 - A.p('#8', 0.3) : 0
   const holePk = b === 7 ? A.p('hole7', 0.6, 0.1, x => x) : 0
   const okK = b === 8 ? A.p('manageable8', 0.3) * (1 - A.p('fifty8', 0.3)) : 0
-  const gridK = b === 8 ? A.p('fifty8', 0.25) * (1 - A.p('fifty8', 0.3, 1.2)) : 0
+  const gridK = b === 8 ? A.p('fifty8', 0.25) * (1 - A.p('office8', 0.3)) : 0
   const branchO = b === 8 ? A.p('branch8', 0.4) : 0
   const branchHi = pulseOf(A, 'stub8', 1.0)
   // ---- routers
@@ -1298,7 +1300,7 @@ function StaticRoutes({ A, P }) {
     <g data-obj="static-routes">
       {/* the clinics */}
       <g opacity={mapO}>
-        <g opacity={1 - 0.88 * gridK}>
+        <g opacity={1 - (P ? 0.92 : 0.65) * gridK}>
         <ClinicRouters P={P} t={t} reduced={A.reduced} layout="left"
           routers={{ HQ: rt('HQ'), North: rt('North'), South: rt('South') }}
           lans={lans}
@@ -1330,9 +1332,10 @@ function StaticRoutes({ A, P }) {
         </g>
         {gridK > 0.001 && <g opacity={gridK} data-obj="fifty">{Array.from({ length: 50 }, (_, i) => {
           const c = i % 10, r = Math.floor(i / 10)
-          const x = (P ? 60 : 70) + c * (P ? 46 : 38), y = (P ? 90 : 90) + r * (P ? 52 : 70)
+          // desktop: the free band under the weaknesses card (x 500–896, y 340–484); phone: over the triangle, dimmed to 8%
+          const x = (P ? 60 : 500) + c * (P ? 46 : 44), y = (P ? 96 : 340) + r * (P ? 50 : 36)
           const k = A.p('fifty8', 0.2, i * 0.02), tk = A.p('fifty8', 0.15, i * 0.02 + 0.12)
-          return k > 0.001 && <g key={i} opacity={k}><circle cx={x} cy={y} r={P ? 8 : 9} fill={tint(WARN, 40)} stroke={WARN} strokeWidth="2" />{tk > 0.001 && <path d={`M ${x + 8} ${y - 8} l 4 4 l 8 -9`} fill="none" stroke={PRI} strokeWidth="2" strokeLinecap="round" opacity={tk} />}</g>
+          return k > 0.001 && <g key={i} opacity={k}><Dev type="router" x={x} y={y} s={0.35} hi={0.6} />{tk > 0.001 && <path d={`M ${x + 9} ${y - 9} l 4 4 l 8 -9`} fill="none" stroke={WARN} strokeWidth="2.2" strokeLinecap="round" opacity={tk} />}</g>
         })}</g>}
         {tcO > 0.001 && (P ? null : <TagPill x={240} y={490} text="three-clinic file" anchor="middle" o={tcO} />)}
       </g>
@@ -1462,7 +1465,7 @@ function FloatingStatic({ A, P }) {
   const bkRow = { code: 'S*', prefix: '0.0.0.0/0', ad: 250, metric: 0, via: '192.0.2.1', ghost: 1 - solid, ghostO: 0.35, o: b === 3 ? A.p('waits3', 0.3) : 1, at: 1 - floatK, hi: pulseOf(A, 'sight3', 1.0), ok: P && b === 4 ? A.p('floating4', 0.3) : 0 }
   const tbl = P
     ? { P, form: 'line', x: 24, y: 438, w: 492, h: 74, rowsY: 466, rows: [r1Row, bkRow] }
-    : { P, form: 'line', x: 40, y: mix(400, 330, rise), w: 420, h: 100, title: "R1's routing table", titleY: mix(400, 330, rise) + 24, rowsY: mix(400, 330, rise) + 56, rows: [r1Row, bkRow] }
+    : { P, form: 'line', x: 40, y: mix(400, 330, rise), w: 420, h: 100, tx: 52, title: "R1's routing table", titleY: mix(400, 330, rise) + 24, rowsY: mix(400, 330, rise) + 56, rows: [r1Row, bkRow] }
   const phWait = P && b === 3 ? A.p('waits3', 0.3) : P && b === 4 ? 1 - A.p('left4', 0.3) : 0
   // ---- LabStrip (b5 «twenty-seven» → b6 «twist»)
   const labO = b === 5 ? A.p('twentyseven5', 0.4, 0.4) : b === 6 ? 1 - A.p('twist6', 0.3) : 0
@@ -1494,7 +1497,7 @@ function FloatingStatic({ A, P }) {
   ]
   const tbl7 = P
     ? { P, form: 'line', x: 24, y: 438, w: 492, h: 74, rowsY: 466, rows: rows7 }
-    : { P, form: 'line', x: 40, y: 330, w: 420, h: 126, title: 'its routing table', titleY: 354, rowsY: 386, rows: rows7 }
+    : { P, form: 'line', x: 40, y: 330, w: 420, h: 126, tx: 52, title: 'its routing table', titleY: 354, rowsY: 386, rows: rows7 }
   const footText = 'main: still here · backup: still waiting'
   const footO = b === 7 ? A.p('backup7', 0.3) : b === 8 ? 1 - A.p('removes8', 0.3) : 0
   const pk7 = b === 7 ? A.p('end7', 1.2, 0, x => x) : 0
@@ -2251,7 +2254,10 @@ function OspfSteps({ A, P }) {
   const lsaP8 = b === 8 ? A.p('lsas8', 0.8, 0, x => x) : 0
   const lsas = []
   if (lsaP5 > 0.001 && lsaP5 < 0.999) [['HQ', 'North'], ['North', 'HQ'], ['HQ', 'South'], ['South', 'HQ'], ['North', 'South'], ['South', 'North']].forEach(([f2, t2]) => lsas.push({ from: f2, to: t2, p: lsaP5 }))
-  if (lsaP8 > 0.001 && lsaP8 < 0.999) { lsas.push({ from: 'North', to: 'HQ', p: lsaP8 }); lsas.push({ from: 'South', to: 'HQ', p: lsaP8 }) }
+  // the two LSAs leave together but arrive 0.4 s apart, so they never stack on HQ
+  const lsaP8b = b === 8 ? A.p('lsas8', 0.8, 0.4, x => x) : 0
+  if (lsaP8 > 0.001 && lsaP8 < 0.999) lsas.push({ from: 'North', to: 'HQ', p: lsaP8 })
+  if (lsaP8b > 0.001 && lsaP8b < 0.999) lsas.push({ from: 'South', to: 'HQ', p: lsaP8b })
   const links = {
     'HQ-North': { hi: hnGlow, cost: P ? undefined : { text: 'FULL', o: fullK(0) } },
     'HQ-South': { state: hsState, cost: P ? undefined : { text: 'FULL', o: fullK(1) } },
@@ -2273,10 +2279,13 @@ function OspfSteps({ A, P }) {
   const timO = b === 2 ? A.p('timers2', 0.3) : b === 3 ? 1 - A.p('forty3', 0.3) : 0
   const cdO = b === 3 ? A.p('forty3', 0.3, 0.15) * (1 - A.p('link3', 0.3, 0.6)) : 0
   const cdEl = b === 3 && A.on('forty3') ? (A.on('number3') ? A.since('forty3') - A.since('number3') : A.since('forty3')) : 0
-  const cdN = Math.max(0, 40 - Math.floor(Number.isFinite(cdEl) ? cdEl : 0))
-  // the pill keeps the number the narration holds on to; the countdown runs on a dim line under it and stops on «number»
+  const cdHeld = Math.max(0, 40 - Math.floor(Number.isFinite(cdEl) ? cdEl : 0))
+  // the countdown runs to «number», holds, then on «quiet» fast-forwards to 0: the neighbor is declared down
+  const cdFF = b === 3 ? A.p('quiet3', 0.9, 0, x => x) : 0
+  const cdN = Math.round(cdHeld * (1 - cdFF))
+  // the pill keeps the number the narration holds on to; the countdown runs on a dim line under it
   const cdText = A.on('interval3') ? 'dead interval · 40 s' : 'dead 40 s'
-  const cdLine = `waiting… ${cdN} s left`
+  const cdLine = cdN === 0 ? 'waiting… 0 s → neighbor down' : `waiting… ${cdN} s left`
   const downQ = b === 3 ? A.p('declared3', 0.3) * (1 - A.p('link3', 0.3, 0.6)) : 0
   const cdPulse = pulseOf(A, 'number3', 1.0)
   // DR inset
@@ -2353,7 +2362,7 @@ function OspfSteps({ A, P }) {
         {pencilO > 0.001 && <StoryGlyph kind="pencil" x={at.HQ[0] + (P ? 30 : 36)} y={at.HQ[1] - (P ? 26 : 30)} s={0.9} o={pencilO} />}
         {!P && areaO > 0.001 && <LinkChip x={270} y={277} anchor="end" text="area 0 = area 0 ✓" o={areaO} />}
         {!P && timO > 0.001 && <LinkChip x={240} y={311} anchor="end" text="10 / 40 ✓" o={timO} />}
-        {!P && cdO > 0.001 && <g><Glow x0={634} y0={177} x1={650 + boldW(cdText, 19) + 34} y1={215} k={cdPulse} rx={18} /><LinkChip x={640} y={196} anchor="start" text={cdText} o={cdO} warn={1} /><Txt x={648} y={238} s={19} w={700} anchor="start" fill={SEC} o={cdO}>{cdLine}</Txt></g>}
+        {!P && cdO > 0.001 && <g><Glow x0={634} y0={177} x1={650 + boldW(cdText, 19) + 34} y1={215} k={cdPulse} rx={18} /><LinkChip x={640} y={196} anchor="start" text={cdText} o={cdO} warn={1} /><Txt x={648} y={238} s={19} w={700} anchor="start" fill={cdN === 0 ? WARN : SEC} o={cdO}>{cdLine}</Txt></g>}
         {downQ > 0.001 && <Lt x={downAt[0]} y={downAt[1]} s={19} w={800} anchor="start" fill={WARN} o={downQ}>down?</Lt>}
         {!P && fullDrO > 0.001 && <LinkChip x={270} y={277} anchor="end" text="FULL · DR" o={fullDrO} />}
         {!P && fullDrO > 0.001 && <Lt x={255} y={313} s={19} w={700} anchor="end" o={fullDrO * A.p('elected4', 0.3)}>elected anyway</Lt>}
@@ -2408,7 +2417,7 @@ function OspfSteps({ A, P }) {
       {P && areaO > 0.001 && <TagPill x={270} y={560} text="area 0 = area 0 ✓" anchor="middle" o={areaO} />}
       {P && timO > 0.001 && <TagPill x={270} y={598} text="10 / 40 ✓" anchor="middle" o={timO} />}
       {P && cdO > 0.001 && <TagPill x={270} y={560} text={cdText} anchor="middle" warn={1} o={cdO} glow={cdPulse} />}
-      {P && cdO > 0.001 && <Txt x={270} y={598} s={19} w={700} fill={SEC} o={cdO}>{cdLine}</Txt>}
+      {P && cdO > 0.001 && <Txt x={270} y={598} s={19} w={700} fill={cdN === 0 ? WARN : SEC} o={cdO}>{cdLine}</Txt>}
       {insO > 0.001 && (
         <g opacity={insO} data-obj="dr inset">
           <rect x={IBOX[0]} y={IBOX[1]} width={IBOX[2] - IBOX[0]} height={IBOX[3] - IBOX[1]} rx="14" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
