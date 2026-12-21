@@ -700,7 +700,7 @@ function LookCards({ A, P }) {
       </g>,
     )
   })
-  const n1 = tpc(A, 'l3b1', 'layer 3 switch: routes between VLANs')
+  const n1 = tpc(A, 'l3b1', 'layer 3 switch: routes between VLANs', 0, 48)
   if (n1 > 0.001) els.push(<Txt key="l3" x={P ? 24 : 60} y={P ? 540 : 500} s={19} w={700} anchor="start">{typ('layer 3 switch: routes between VLANs', n1)}</Txt>)
   return <g opacity={pp(A, 'lookalikes1', 0.4)}>{els}</g>
 }

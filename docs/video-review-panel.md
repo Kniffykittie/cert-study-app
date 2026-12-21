@@ -256,3 +256,27 @@ Round 2 (motion + phone, both parts): Part 1 phone 15 of 16 and motion 19 of 22 
 regression run over every earlier video's frames (20 of 19,310 changed, all improvements); short spoken numbers
 ("two point one") now stay on one subtitle line everywhere; a folded phone map row returns to its title after its
 recap chip, so a closing map never ends on a chip.
+
+## Chapter 2.1 (Phase 228): two videos (37 + 31 min), full panel on each, two rounds
+
+Round 1 (all ten reviews graded GOOD): SME 279 / 237 claims, 0 wrong narration; the blind beginners answered 25/25
+and 18/19 of their part's quiz items from the videos (the miss was a Part 1 topic). What the panel caught:
+- **The picture lagging the narration**: a route card still showed [110/2] after the narration moved traffic to North;
+  R1's table beside the three-clinic map; a port-forwarded packet keeping its outside address after R1; a ✓ on
+  ExamPC/LabPC for a VLAN 10 gateway. All on-screen errors, none in the narration.
+- **Story clashes with the labs**: Lab 27 needs PAT before the backup line works, and the web host sits behind the main
+  provider (192.0.2.200 stands in for it); the video now says both, and so do the chapter pages.
+- **Teacher points**: "distance" meant the neighbour's metric in the dual scene (now "reported distance"); connected 0
+  and RIP 120 were missing from the list to learn; a new fact appeared in a recap. Part 1 29 lines and Part 2 26 + 2
+  changed, so both parts were re-recorded before the visual fixes.
+Round 2 (motion + phone, both parts): Part 1 motion 15 of 24 round-1 items fixed (8 of 10 MUSTs, 2 partly), phone
+12 of 19; Part 2 motion 17 of 26, phone 10 of 21 + 2 of 6 handoff gaps. Everything partly or not fixed went back to
+the builders with the new findings. Process lessons:
+- **Subtitles are a layout problem the capture lint never saw**: long spoken numbers ("one hundred twenty-eight
+  thousand, two hundred fifty-six") were one unbreakable block and broke mid-word on phones; labels ended a phrase
+  before their number ("VLAN / ten"); 9 phone phrases across all videos needed three lines and were clipped. The
+  chunker now fixes all three for every video, and static.mjs FAILS on a phone block that can't wrap.
+- **Shared-code changes are opt-in for shipped videos** (class-plan `doneO`), with the global switch left in the polish
+  backlog, and every shared change is checked against the shipped videos' frames (0 of the compared frames changed).
+- **A fix can move the problem**: one round-1 fix stacked three cards onto the WebHost icon, another put a gauge
+  against a card; round 2 exists to catch exactly this.
