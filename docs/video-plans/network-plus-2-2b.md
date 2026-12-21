@@ -1,6 +1,8 @@
 # Network+ 2.2 Switching Technologies and Features, Part 2 "Links and loops" — video plan
 
-Status: IN REVIEW (v2.1, motion re-check; 2026-12-21: the confirmation round's notes applied, see Review log) · Standard: docs/video-build-standard.md · Models:
+Status: APPROVED 2026-12-21 (v2.2) — plan review panel, two rounds + motion re-check
+
+Standard: docs/video-build-standard.md · Models:
 docs/video-plans/network-plus-2-1b.md (APPROVED v3, the newest Part 2: format, depth, class framing, conventions) and
 docs/video-plans/network-plus-2-1.md (how a Part 1 file owns the shared sections). **Sibling plan written at the same
 time:** docs/video-plans/network-plus-2-2.md (Part 1 "VLANs, trunks, and SVIs", pages 1–6), which OWNS the shared
@@ -415,8 +417,9 @@ at a time: desktop the band x 400–920, y 456–512; phone the lower band y 490
 (`stateCard { o, text, p, timer: { text, o } }`). Geometry is Part 1's `core`, with two Part 2 position overrides for the
 edge scene: desktop CoreSW (480, 150), StaffPC2 (200, 360), ExamPC2 (400, 360), Phone (600, 360), **LobbyPC (700, 360)**
 (beside the phone, so the band stays free), jack / RogueSW (800, 360), names y 402 (addresses off); phone CoreSW (270, 170),
-StaffPC2 (80, 330), ExamPC2 (220, 330), Phone (360, 330), **LobbyPC (300, 440)** (name (300, 476); its link leaves the
-phone's LEFT side (334, 340), so it misses the Fa0/3 tag at (360, 392) and the jack's tag; v2.1), jack / RogueSW **(466,
+StaffPC2 (80, 330), ExamPC2 (220, 330), Phone (360, 330), **LobbyPC (300, 440)** (name (300, 476); its link is L-shaped: it
+leaves the phone glyph's left edge (≈ (320, 340)), runs left to x 300, then drops straight to LobbyPC's top (300, 414), so
+it clears the "IP phone" name (x ≥ 317), ExamPC2 and the Fa0/2 / Fa0/3 tags; v2.1, route v2.2 motion R3), jack / RogueSW **(466,
 330)** with its name on two lines centered at x 466 ("spare" / "jack", y 368 / 390; "RogueSW" one line, ending ≈ x 507).
 LobbyPC is drawn only while a beat needs it (edge b2).
 
@@ -470,7 +473,10 @@ Each is linted ALONE (desktop + phone, every state, the longest text this plan g
   A "cost 0" tag under SW1's ID (546, 192) types on election b3 and stays (slow-link b3 pulses it). The cost table (np-1-5 RowTable) top-left x 40–300, y 84–232: title "path cost (exam)" y 100, rows
   y 132 / 162 / 192 / 222 ("10 Mbps · 100", "100 Mbps · 19", "1 Gbps · 4", "10 Gbps · 2", 20 / 700). "ROOT" (np-2-1
   `BadgePill`) end-anchored at (420, 132), left of SW1. Claim tags ("I'm root", 19 / 700, in opaque bubbles): SW1 (546,
-  196), SW2 (290, 484), SW3 (670, 484). BPDU chips (KIT Chip, two parts "root SW1" + "cost 4", 19) ride the links' middles.
+  196), SW2 (290, 484), SW3 (670, 484). BPDU chips (KIT Chip, two parts "root SW1" + "cost 4", 19) ride the links' middles at `s: 0.75` on desktop (≈ 150 wide:
+  parked at the s12 / s13 middles they span x ≈ 310–460 / 500–650, bottom y ≈ 283) and `s: 0.6` on phones (≈ 120 wide,
+  x ≈ 125–245 / 295–415, y ≈ 290–310) (v2.2, motion R1: at s 1 the two parked chips overlapped each other and the b1 tag).
+  The b1 tag lines "cost = distance" / "lower = closer" sit at (480, 330) / (480, 354) (phone (270, 340) / (270, 364)).
   Phone: SW1 (270, 180), SW2 (100, 420), SW3 (440, 420), s 0.75; SW1's name / ID start-anchored (318, 176) / (318, 200);
   SW2 and SW3 names y 452, IDs on two lines y 476 "32769" / y 500 "…22.2222" (centerd on the switch); cost circles (166,
   290), (374, 290), (270, 446); role pills (≤ 112 units): NO pills at SW1's ends (they'd sit on the (166, 290) / (374, 290) circles): SW1 gets a third line start-anchored (318,
@@ -892,7 +898,7 @@ b4 SAY: "And it gets worse. Every new broadcast, every ARP and every DHCP reques
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
-| «worse» | it gets worse | TtlCards and the "∞" tag fade (0.4 s); a counter "copies circling: 2" types in the center lane (480, 330) | (270, 330) |
+| «worse» | it gets worse | TtlCards and the "∞" tag fade (0.4 s); a counter "copies circling: 2" types in the center lane (480, 330) | (270, 330); the lower-band legend retypes "● broadcast copies" (ARP and DHCP copies join; v2.2, motion nit) |
 | «ARP» | every ARP | a new ARP chip leaves ImagingPC and splits; counter "4" | = |
 | «DHCP» | every DHCP request | a "DHCP" chip leaves LabPC and splits; counter "6" | = |
 | «die» | copies that never die | six chips orbit (staggered) | = |
@@ -1131,11 +1137,11 @@ b1 SAY: "First, how do the switches even agree? At the start, every switch claim
 |---|---|---|---|
 | «agree» | how do they agree | the "32768 + 1" tag fades; the three switches pulse together | = |
 | «claims» | each claims root | each switch gets a claim bubble "I'm root" | claim replaces ID line 2 |
-| «BPDUs» | in its BPDUs | three BPDU chips leave the switches along the links (one per switch, 0.8 s) | = |
+| «BPDUs» | in its BPDUs | three BPDU chips (`s: 0.75`) leave the switches along the links (one per switch, 0.8 s) | = (chips `s: 0.6`) (v2.2, motion R1) |
 | «believes» | the root it believes in | each chip's first part types "root: me" | = |
 | «cost» | the sender's cost | each chip's second part types "cost 0" | = |
-| «distance» | cost = distance | a tag "cost = distance" in the triangle's middle (480, 296) (v2.1, motion N4 / phone N6: the longer "…to the root" ran across both links) | (270, 316) |
-| «closer» | lower = closer | a second line "lower = closer" (480, 320) (≈ 146 wide, inside the triangle's x 377–583 at y 320); both fade on b2 «lower» | (270, 340) |
+| «distance» | cost = distance | a tag "cost = distance" in the triangle's middle (480, 330) (v2.1, motion N4 / phone N6: the longer "…to the root" ran across both links; v2.2, motion R1: below the parked chips) | (270, 340) |
+| «closer» | lower = closer | a second line "lower = closer" (480, 354) (inside the triangle's x ≈ 318–642 at y 354, above the s23 chip at y 377); both fade on b2 «lower» | (270, 364) |
 
 b2 SAY: "When a switch hears a lower bridge ID than its own, it accepts that switch as the root, adds the cost of the link it heard it on, and passes the news along. Within seconds, everyone agrees."
 
@@ -1525,7 +1531,7 @@ b2 SAY: "You might expect rapid spanning tree to fix this wait. It doesn't: its 
 | «Lab» | Lab thirty-one | a tag "Lab 31 · step 4" (end-anchored (920, 108)) | the CmdCard gains a header line "Lab 31 · step 4" (v2, phone S1) |
 | «desk» | desk ports one to four | the state card retypes "Fa0/1–4 · PortFast ✓" and the four port tags glow in turn (0.2 s apart) | = |
 | «phone's» | the phone's port | the phone's link glows | = |
-| «behind» | one PC behind it | LobbyPC draws beside the phone (700, 360), name "LobbyPC" (700, 402) | (300, 440), name (300, 476), its link from the phone's left side (v2.1) |
+| «behind» | one PC behind it | LobbyPC draws beside the phone (700, 360), name "LobbyPC" (700, 402) | (300, 440), name (300, 476); an L-shaped link from the phone glyph's left edge (≈ (320, 340)) left to x 300, then down to LobbyPC's top (300, 414) (v2.1; route v2.2, motion R3) |
 | «edge#2→edge2» | still an edge | Fa0/3's tag glows (last word: pops whole) | = |
 
 b3 SAY: "But PortFast trusts that nobody plugs in a switch: if someone does, the port forwards at once, before spanning tree can spot a loop. So pair it with BPDU guard. A PC never sends BPDUs. If one arrives on a BPDU guard port, a switch must be on the other end, and the port shuts itself down."
@@ -1756,11 +1762,11 @@ b4 SAY: "On the exam it's usually two one-gigabit links: two gigabits in total, 
 | «upload» | one upload | a single "upload" chip rides t23 | a dot |
 | «hundred#2→hund4» | one upload ≤ 100 | "one upload ≤ 100 Mbps"; the fat train fades | = |
 | «machines» | more imaging machines | two ghost imaging-PC outlines fade in beside ImagingPC (s 0.6, (830, 360) and (890, 360)) | one ghost outline (480, 360) |
-| «destinations» | more destinations | small destination tags "→ LabPC", "→ server 1 (via gw)", "→ server 2 (via gw)" stack left of BldgSW (start-anchored (40, 284 / 308 / 332), ≤ 200 wide, so they end above LabPC's icon top at y 354) (v2.1, SME N2: no "archive", which is Lab 31's world) | omitted (spoken); the ghost PC glows |
+| «destinations» | more destinations | small destination tags "→ LabPC", "→ server 1 · gw", "→ server 2 · gw" stack left of BldgSW (start-anchored (44, 284 / 308 / 332), ≤ 15 characters ≈ 157 units, so each ends before x 205, clear of LabPC's access link at x 220) (v2.1, SME N2: no "archive", which is Lab 31's world; v2.2, motion R2) | omitted (spoken); the ghost PC glows |
 | «IP» | a hash that also uses IP | a tag "hash: MAC + IP" in the center lane (480, 306) | (270, 316) |
 | «spreads» | spreads the uploads | upload chips from the three machines ("PC 1", "PC 2", "PC 3", A7) hash onto BOTH links | unlabelled dots on both links |
 | «cables» | over both cables | both links glow; a tag "uploads spread ✓" under the hash tag (480, 346) | (270, 346) |
-| «matters» | why IP matters | the two "(via gw)" destination tags glow | the ghost PC's dots glow |
+| «matters» | why IP matters | the two "· gw" destination tags glow | the ghost PC's dots glow |
 | «gateway's» | one MAC: the gateway's | the 346 tag retypes "servers 1 + 2: the gateway's MAC" (≈ 325 wide, x 318–642) (last word: pops whole) | the 346 tag retypes "one MAC: gw's" |
 
 b5 SAY: "A bundle has rules. Every member must match: the same speed and duplex, and the same mode: all access ports in one VLAN, or all trunks with the same allowed VLANs and native VLAN. A member that doesn't match is suspended from the bundle."
@@ -2713,6 +2719,10 @@ edge b0, duplex, homework b2) and never says "North" or the three-clinic router 
    cost circle); StpClock at 0, 15, 30 and 50 s and with the 20 s waiting segment inserted; CoreMap's device-end port tags
    with the state card; DuplexLink's left-column phone tags and two-line counter rows; HopPath's two-line names; the
    WB_DECK_22B answers (card 3 "Old slow PC" with its glyph at phone size); the final scene's one column of five cards.
+   **v2.2 (motion re-check nits):** measure hashing b0's box text "MAC · IP · (TCP/UDP ports)" (≈ 260–275 units) in the
+   280-wide HashBox (≈ 256 inside its padding); if it doesn't fit, fall back to "MAC · IP · (ports)". Check edge b1
+   «switch»'s desktop tag "never to a switch" (800, 300) against the CoreSW → jack link (≈ x 718 at y 300); if they touch,
+   start-anchor it at (740, 292). The build's capture lint is the final check on every coordinate in this plan.
 9. **Packet Tracer check C1 (SME):** look at the blocked port's link dot in Lab 30 after step 3; the narration never
    names a light or a color, so nothing in the video depends on it, but if PT shows it differently from Lab 30 step 1's
    verify text, alignment item 19 applies.
@@ -2842,3 +2852,20 @@ longest phone phrase 71), checks.mjs 20 PASS; 5,071 words, 127 beats, ≈ 33.4 m
 **Declined:** the motion nit on the phone bracket label touching the ping row by ≈ 1 unit is left for the build lint.
 
 **Shared with Part 1 (for the coordinator):** one more default-off teach.js option, `footNote.pCues` (a cue for each phone line). Only this part's homework uses it. CoreMap's `portTagAt: 'device'` now places tags under the device names, and the edge scene's phone LobbyPC override is (300, 440); both are Part 2 only. Nothing changes in the map items, the class-plan rows or `labLabel`.
+
+### Motion re-check → v2.2 (2026-12-21; "## Re-check (v2.1)" in review-motion.md)
+Motion re-check: N1–N8 resolved; R1–R3 applied exactly as the reviewer specified, coordinates only; the build's capture
+lint is the final check.
+- **R1 (election b1):** ElectionTri's BPDU chips draw at `s: 0.75` on desktop and `s: 0.6` on phones. The tag lines
+  "cost = distance" / "lower = closer" move to (480, 330) / (480, 354) on desktop and (270, 340) / (270, 364) on phones.
+  The ElectionTri spec says so.
+- **R2 (hashing b4):** the destination tags are now "→ LabPC", "→ server 1 · gw", "→ server 2 · gw". They are
+  start-anchored at x 44 and end before x 205, clear of LabPC's access link. «matters» glows the two "· gw" tags.
+- **R3 (edge b2, phone):** LobbyPC's link is L-shaped. It leaves the phone glyph's left edge (≈ (320, 340)), runs left to
+  x 300, then drops to LobbyPC's top at (300, 414).
+- **Nits:**
+  - The phone loop legend retypes "● broadcast copies" on b4 «worse», when the DHCP copies join.
+  - Two measurements go under For the build 7 for the build lint to confirm: hashing b0's box text, and edge b1's "never
+    to a switch".
+
+No narration, cue or timing changed. plancheck PASS, checks.mjs 20 PASS; 5,071 words, 127 beats, ≈ 33.4 min at 152 wpm.
