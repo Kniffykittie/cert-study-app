@@ -14,6 +14,7 @@
 // - `stick-walk`: BldgMap `stick`, one ping up the trunk and back down in four steps, the trade-off, the L3 switch, WAN
 // EXPORTED for np-2-1e.js: TwoDoors (+ doorsGeo), NatTable (+ natTableGeo, with the one-row `compact` form for
 // one-trip), BldgMap (+ bldgGeo: one position table per mode `cables` / `stick` / `stick-top` / `mini`).
+// Also EXPORTED for chapter 2.2 (np-2-2*.js, plan component change C1, exports only): TagFrame (+ TagFrameAt, tagFrameW).
 // Colours: red only for a fault the narration names (the main line down, the lost reply); amber = this changes / a trap
 // (the rewritten addresses and ports, "10 ports?", the tag 10 → 30, "NAT ≠ firewall", the Lab 5 shortcut); neutral ✕ =
 // blocked by design (the inbound request with no row, the pool's eleventh device). Never scale text: device `s` scales
@@ -1450,7 +1451,7 @@ export function bldgPoint(P, mode, id) { const q = bldgGeo(P, mode).nodes[id]; r
 // ====================================================================================================================
 // x, y = the frame body's centre; tag { text, o, slide (0..1: slides on from the left), drop (0..1: lifts off and fades),
 // warn (amber text), glow, p (typing) }; label (the body text)
-function TagFrame({ x, y, o = 1, tag, label = 'frame', glow = 0, check = 0, bodyW }) {
+export function TagFrame({ x, y, o = 1, tag, label = 'frame', glow = 0, check = 0, bodyW }) {
   if (o <= 0.001) return null
   const W = bodyW || boldW(label, 19) + 24, H = 34
   const tt = tag && tag.text ? typ(tag.text, dflt(tag.p)) : ''
@@ -1477,7 +1478,7 @@ function TagFrame({ x, y, o = 1, tag, label = 'frame', glow = 0, check = 0, body
     </g>
   )
 }
-const tagFrameW = (tagText, label = 'frame') => boldW(label, 19) + 24 + (tagText ? Math.max(48, boldW(tagText, 19) + 22) + 3 : 0)
+export const tagFrameW = (tagText, label = 'frame') => boldW(label, 19) + 24 + (tagText ? Math.max(48, boldW(tagText, 19) + 22) + 3 : 0)
 
 
 // ====================================================================================================================
@@ -1486,7 +1487,7 @@ const tagFrameW = (tagText, label = 'frame') => boldW(label, 19) + 24 + (tagText
 const SUBNET = { StaffPC: '172.16.40.0/25', ExamPC: '172.16.40.128/26', LabPC: '172.16.40.192/27' }
 const SUBNET_P = { StaffPC: '…40.0/25', ExamPC: '…40.128/26', LabPC: '…40.192/27' }
 // a TagFrame positioned by its whole chip's centre
-function TagFrameAt({ x, y, tagText, ...rest }) {
+export function TagFrameAt({ x, y, tagText, ...rest }) {
   const W = tagFrameW(tagText)
   const bodyW = boldW('frame', 19) + 24
   return <TagFrame x={x + W / 2 - bodyW / 2} y={y} {...rest} />

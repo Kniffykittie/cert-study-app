@@ -33,6 +33,8 @@ import AUDIO_NP_2_1 from './network-plus/lessons/ch-2-1-audio'
 import AUDIO_NP_2_1B from './network-plus/lessons/ch-2-1b-audio'
 import LESSON_NP_2_2 from './network-plus/lessons/ch-2-2-lesson'
 import LESSON_NP_2_2B from './network-plus/lessons/ch-2-2b-lesson'
+import AUDIO_NP_2_2 from './network-plus/lessons/ch-2-2-audio'
+import AUDIO_NP_2_2B from './network-plus/lessons/ch-2-2b-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -86,7 +88,7 @@ const LESSONS = {
     // the new parts replace it only when drafts are shown. To ship: drop the pilot branch (and its files), keep the array
     // without `draft`.
     '2.2': SHOW_DRAFTS
-      ? [{ ...LESSON_NP_2_2, draft: true }, { ...LESSON_NP_2_2B, draft: true }]
+      ? [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2, draft: true }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B, draft: true }]
       : { ...LESSON_NP_2_2_PILOT, audio: AUDIO_NP_2_2_PILOT },
   },
 }

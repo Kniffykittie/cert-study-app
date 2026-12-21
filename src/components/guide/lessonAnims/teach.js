@@ -362,6 +362,10 @@ function PlanIcon({ kind, x, y, c }) {
 //   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578).
 //   Chapter 1.8 (CC6): with six rows it moves under the last row (phone 616 / 640) and the desktop rows shrink to keep
 //   it inside the frame (rh 62, baseline 510)
+//   Chapter 2.2: footNote.pCues [cue per phone line] types each phone line on its own cue (consecutive lines that share a
+//   cue type together as one run over 1.0 s, as without it); without pCues every line keeps `cue`
+// class-plan option added for chapter 2.2: labLabel { labId: text } replaces a lab row's label (both layouts, intro and
+//   homework); with none set nothing changes
 // - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
 //   14 units (phone 22) under the last row's box when the rows reach that far
 function ClassPlan({ A, P, scene, ctx }) {
@@ -374,9 +378,12 @@ function ClassPlan({ A, P, scene, ctx }) {
   // laterSummary: every row after this part's block folds into one row
   const nvPlan = plan.rows.findIndex((r, i) => i > plan.current && r.kind === 'video')
   const ls0 = !homework && v.laterSummary && nvPlan > 0
-  const rows = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])]
+  const rows0 = homework ? [...plan.homework, ...(plan.next ? [plan.next] : [])]
     : ls0 ? [...(ds ? [{ kind: 'summary', label: v.doneSummary.label }] : plan.rows.slice(0, plan.current)), ...plan.rows.slice(plan.current, nvPlan), { kind: 'later', label: v.laterSummary.label }]
       : ds ? [{ kind: 'summary', label: v.doneSummary.label }, ...plan.rows.slice(plan.current)] : plan.rows
+  // chapter 2.2: visual.labLabel { labId: text } replaces a lab row's label (both layouts, intro and homework), for a lab
+  // whose title has no colon (so the short name would be the whole long title); without it nothing changes
+  const rows = v.labLabel ? rows0.map(r => (r.kind === 'lab' && v.labLabel[r.id] ? { ...r, label: v.labLabel[r.id] } : r)) : rows0
   const curIdx = ds ? 1 : plan.current
   const cues = v.rowCues || []
   const W = P ? 540 : 960
@@ -803,11 +810,24 @@ function FootNote({ A, P, F, rowsBottom = 0 }) {
   const k = F.cue && A.has(F.cue) ? clamp(A.since(F.cue) / 1.0) : F.cue ? 0 : 1
   const gl = F.glowCue && A.has(F.glowCue) && !A.reduced ? bump(A.since(F.glowCue), 1.4) : 0
   const total = lines.join(' ').length
+  // chapter 2.2 (pCues): each phone line's cue; a run of lines with the same cue types together
+  const pc = P && Array.isArray(F.pCues) ? lines.map((_, j) => F.pCues[j] ?? F.cue) : null
+  const runOf = j => { let a = j, b = j; while (a > 0 && pc[a - 1] === pc[j]) a--; while (b < lines.length - 1 && pc[b + 1] === pc[j]) b++; return [a, b] }
   return (
     <g>
       {lines.map((l, j) => {
-        const before = lines.slice(0, j).join(' ').length
-        const shown = String(l).slice(0, Math.max(0, Math.round(k * total - before)))
+        let shown
+        if (pc) {
+          const [a, b] = runOf(j)
+          const run = lines.slice(a, b + 1)
+          const cue = pc[j]
+          const kk = cue && A.has(cue) ? clamp(A.since(cue) / 1.0) : cue ? 0 : 1
+          const before = lines.slice(a, j).join(' ').length
+          shown = String(l).slice(0, Math.max(0, Math.round(kk * run.join(' ').length - before)))
+        } else {
+          const before = lines.slice(0, j).join(' ').length
+          shown = String(l).slice(0, Math.max(0, Math.round(k * total - before)))
+        }
         const pY0 = Math.max(552, rowsBottom + 26), dY0 = Math.max(500, rowsBottom + 30)
         const x = P ? 40 : 64, y = P ? pY0 + j * (pY0 > 552 ? 24 : 26) : dY0
         return (
