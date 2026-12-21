@@ -1,0 +1,5 @@
+[
+ "svi-mgmt-b6|hidden|VLAN 99",
+ "svi-mgmt-b6|over|VLAN 99 ✕ StaffPC → LabPC",
+ "switch-job-b2|hidden|3"
+]

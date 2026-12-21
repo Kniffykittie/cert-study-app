@@ -1030,6 +1030,8 @@ function MtuHops({ A, P }) {
     <HopPath key="hp" P={P} t={t} reduced={A.reduced} hi={hi} mtu={mtu} links={links} swName={swName.text} swNameP={swName.p}
       gate={{ o: gateO }} hull={{ o: pp(A, 'traf6', 0.4), p: tpc(A, 'traf6', 'storage VLAN', 0.2) }} planO={1} />,
   )
+  // b7 (round 1 stillness): the 3560's limit typed on «jumbo», in the free space under the path (desktop)
+  if (!P && b === 7) els.push(<TLine key="giOnly" x={540} y={392} text="3560: jumbo on gigabit ports only" p={pp(A, 'jumbo7', 1.0)} o={1 - pp(A, 'storsw7', 0.4)} />)
   const [sx, sy] = G.n.srv, [cx, cy] = G.n.sw
   // b0: the catch, the what-if drop, "split?", "layer 2: no fragmenting"
   const b0Out = 'server1'
