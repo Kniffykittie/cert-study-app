@@ -17,7 +17,7 @@
 // look-alike column, built locally like 2.1's final: np-1-5 RowTable has no two-line cells and np-1-7 LookAlikes no
 // one-column five-card layout).
 import { KIT, registerAnims } from '@/components/guide/LessonAnims'
-import { Appl } from '@/components/guide/lessonAnims/np-1-2'
+import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Dev, Lt } from '@/components/guide/lessonAnims/np-1-6'
 import { DockChip } from '@/components/guide/lessonAnims/np-1-5'
 import { StepList } from '@/components/guide/lessonAnims/np-1-7'
@@ -67,7 +67,13 @@ const x0Of = (x, w, anchor) => (anchor === 'end' ? x - w : anchor === 'middle' ?
 // a soft fill behind something (the plan's "glow": ≥ 0.4 s, never a colour change alone)
 function Glow({ x, y, w, h, k, c = WARN, rx = 8, pad = 5 }) {
   if (!(k > 0.001)) return null
-  return <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill={c} opacity={0.3 * clamp(k)} />
+  // round 1 (motion MUST #12): a 2-unit outline over a ≤ 15 % tint, so the text inside keeps its contrast
+  return (
+    <g opacity={clamp(k)}>
+      <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill={c} opacity={0.13} />
+      <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill="none" stroke={c} strokeWidth="2" />
+    </g>
+  )
 }
 // an opaque pill: y = its vertical centre; text 19 / 800; tone warn | ok | fault | sec; dash = a ghost / slot
 function Pill({ x, y, text, shown, o = 1, s = 19, anchor = 'middle', hi = 0, tone, dash, icon, w: fw, ring = 0 }) {
@@ -124,7 +130,7 @@ function TLine({ x, y, text, p = 1, o = 1, anchor = 'start', s = 19, w = 700, wa
   if (hiPart && full.includes(hiPart)) { gx = x0 + bw(full.slice(0, full.indexOf(hiPart)), s, w); gw = bw(hiPart, s, w) }
   return (
     <g opacity={o}>
-      {warn > 0.001 && <rect x={x0 - 6} y={y - s + 1} width={W + 12} height={s + 5} rx="6" fill={WARN} opacity={0.3 * clamp(warn)} />}
+      {warn > 0.001 && <rect x={x0 - 6} y={y - s + 1} width={W + 12} height={s + 5} rx="6" fill={WARN} opacity={0.12 * clamp(warn)} />}
       {warn > 0.001 && <rect x={x0 - 6} y={y - s + 1} width={W + 12} height={s + 5} rx="6" fill="none" stroke={WARN} strokeWidth="2" strokeDasharray="5 4" opacity={clamp(warn)} />}
       <Glow x={gx - 2} y={y - s} w={gw + 4} h={s + 6} k={hi} rx={6} pad={3} />
       {halo
@@ -135,7 +141,7 @@ function TLine({ x, y, text, p = 1, o = 1, anchor = 'start', s = 19, w = 700, wa
   )
 }
 // a card of centred (or start-anchored) lines on --surface: lines [{ text, p, o }], baselines ys
-function LineCard({ x, ys, lines = [], anchor = 'middle', o = 1, hi = 0, s = 19, w = 800, tone, padX = 16 }) {
+function LineCard({ x, ys, lines = [], anchor = 'middle', o = 1, hi = 0, s = 19, w = 800, tone, padX = 16, glyph }) {
   if (!(o > 0.001)) return null
   const vis = lines.map((l, i) => ({ ...l, y: ys[i] })).filter(l => l.text && dflt(l.o) > 0.001)
   if (!vis.length) return null
@@ -148,6 +154,7 @@ function LineCard({ x, ys, lines = [], anchor = 'middle', o = 1, hi = 0, s = 19,
       <Glow x={x0} y={y0} w={W} h={y1 - y0} k={hi} rx={10} />
       <rect x={x0} y={y0} width={W} height={y1 - y0} rx="10" fill="var(--surface)" stroke={c} strokeWidth="2" />
       {vis.map((l, i) => <Txt key={i} x={anchor === 'middle' ? x : x0 + padX} y={l.y} s={s} w={w} anchor={anchor === 'middle' ? 'middle' : 'start'} o={dflt(l.o)}>{typ(l.text, dflt(l.p))}</Txt>)}
+      {glyph}
     </g>
   )
 }
@@ -188,7 +195,16 @@ function Bar({ x, y, w = 140, p = 0, o = 1, label, tone = 'warn', anchor = 'midd
 // slotO (dashed config slot), q (a "?" in the slot) } }, split (0 one line → 1 two lanes), mis (0..1: the PC's half merges
 // to one shared lane), hi (the link glows), chips [{ lane: 'fwd' | 'back', u, text, o, cut, side (phone: x offset), tone,
 // dash }], marks (children drawn over the link).
-function duplexGeo(P) {
+function duplexGeo(P, near) {
+  // round 1 (phone #7): the duplex scene's phone config lines sit beside their own device, under its name
+  if (P && near) {
+    return {
+      P, sw: [270, 150], pc: [270, 400], a: [270, 172], b: [270, 374],
+      name: { sw: [330, 156], pc: [330, 406] }, nameAnchor: 'start',
+      cfg: { sw: { x: 330, ys: [182, 206], anchor: 'start' }, pc: { x: 330, ys: [432, 456], anchor: 'start' } },
+      slot: { sw: [320, 164, 516, 214], pc: [320, 414, 516, 464] }, q: { sw: [344, 189], pc: [344, 439] },
+    }
+  }
   return P
     ? {
       P, sw: [270, 150], pc: [270, 400], a: [270, 172], b: [270, 374],
@@ -217,9 +233,9 @@ function Chevron({ at, dir, o = 1 }) {
   const px = -dy, py = dx
   return <path d={`M ${x - dx * 6 + px * 6} ${y - dy * 6 + py * 6} L ${x + dx * 4} ${y + dy * 4} L ${x - dx * 6 - px * 6} ${y - dy * 6 - py * 6}`} fill="none" stroke={SEC} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity={o} />
 }
-function DuplexLink({ P, t = 0, reduced, o = 1, ends = {}, split = 0, mis = 0, hi = 0, chips = [], children }) {
+function DuplexLink({ P, t = 0, reduced, o = 1, ends = {}, split = 0, mis = 0, hi = 0, chips = [], near, children }) {
   if (!(o > 0.001)) return null
-  const G = duplexGeo(P)
+  const G = duplexGeo(P, near)
   const N = 30
   const pts = lane => Array.from({ length: N + 1 }, (_, i) => lanePt(G, lane, i / N, split, mis))
   const dir = G.P ? [0, 1] : [1, 0]
@@ -363,7 +379,6 @@ function Strip64({ P, o = 1, p = 1, fill = 0, mark = 0, markLbl = 0, marker, bur
 function DuplexBasics({ A, P }) {
   const b = A.b, t = A.t
   const els = []
-  const G = duplexGeo(P)
   // the link: one plain line (b0) → two lanes on «Full» → one on «Half» → two again on «autonegotiation»
   const split = b === 0 ? 0 : b === 1 ? pp(A, 'full1', 0.5) * (1 - pp(A, 'half1', 0.5)) : b === 2 ? pp(A, 'autonegotiation2', 0.5) : 1
   const linkHi = bmp(A, 'ethernet0', 1.4)
@@ -418,16 +433,24 @@ function DuplexBasics({ A, P }) {
     const ptx = 'can: 100 · full/half'
     const u = P ? k : mix(0.22, 0.78, k)
     chips.push({ lane: 'fwd', u, text: P ? ptx : txt, o: runO(k, 0.02, 0.9), side: -112 })
-    chips.push({ lane: 'back', u: 1 - u, text: P ? ptx : txt, o: runO(1 - k, 0.1, 0.98), side: 112 })
+    // (phone: the right-hand chip is gone before it reaches CoreSW's config lines beside the switch)
+    chips.push({ lane: 'back', u: 1 - u, text: P ? ptx : txt, o: runO(1 - k, P ? 0.3 : 0.1, 0.98), side: 112 })
   }
   els.push(
-    <DuplexLink key="dl" P={P} t={t} reduced={A.reduced} split={split} hi={linkHi} chips={chips}
+    <DuplexLink key="dl" P={P} t={t} reduced={A.reduced} split={split} hi={linkHi} chips={chips} near
       ends={{
         sw: { name: 'CoreSW · Fa0/2', cfg: cfg('sw'), slotO, q },
         pc: { name: 'ExamPC2', cfg: cfg('pc'), slotO, q },
       }}
     >
       {burstAt(A, 'collision1', ...dlPt(P, 'shared', 0.5, 0), { r: 20 })}
+      {(() => {
+        // round 1 (motion nice): the collision stays marked after its burst, until the next beat's autonegotiation
+        const co = io(A, 'collision1', 'autonegotiation2', 0.25, 0.3, 0.3)
+        if (!(co > 0.001)) return null
+        const [cx, cy] = dlPt(P, 'shared', 0.5, 0)
+        return <g opacity={co}><XBadge x={P ? cx + 34 : cx} y={P ? cy : cy - 30} s={0.6} tone="neutral" /><Lt x={P ? cx + 56 : cx + 22} y={P ? cy + 7 : cy - 24} s={19} w={800} anchor="start">collision</Lt></g>
+      })()}
       {/* «agree» (b3): two small arrows cross between the ends */}
       {b === 3 && on(A, 'agree3') && (() => {
         const k = clamp(since(A, 'agree3') / 1.4)
@@ -435,17 +458,34 @@ function DuplexBasics({ A, P }) {
         const d = P ? [0, 1] : [1, 0]
         return <g opacity={fo}><Chevron at={dlPt(P, 'fwd', k)} dir={d} /><Chevron at={dlPt(P, 'back', 1 - k)} dir={[-d[0], -d[1]]} /></g>
       })()}
+      {(() => {
+        // round 1 (motion nice): «timing» a clock slides to the end that sets the timing signal
+        const co = io(A, 'timing3', 'lab4', 0.3, 0.4)
+        if (!(co > 0.001)) return null
+        const k = smooth(pp(A, 'timing3', 0.9, 0, lin))
+        const [x, y] = P ? [232, mix(273, 205, k)] : [mix(488, 306, k), 210]
+        const ang = (A.reduced ? 0 : t * 4) % (Math.PI * 2)
+        return (
+          <g opacity={co} data-obj="clock">
+            <circle cx={x} cy={y} r={13} fill="var(--surface)" stroke={PRI} strokeWidth="2.4" />
+            <line x1={x} y1={y} x2={x} y2={y - 8} stroke={PRI} strokeWidth="2.2" strokeLinecap="round" />
+            <line x1={x} y1={y} x2={x + 7 * Math.cos(ang)} y2={y + 7 * Math.sin(ang)} stroke={PRI} strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+        )
+      })()}
     </DuplexLink>,
   )
+  // round 1 (beginner): the dock chip names job three, the old PC; this scene shows the new core working as it should
+  els.push(<TLine key="how" x={P ? 24 : 40} y={P ? 98 : 100} text="first: the new core, working as it should" p={tpc(A, 'settings0', 'first: the new core, working as it should', 0, 34)} o={io(A, 'settings0', 'lab4', 0.3, 0.4)} fill={SEC} />)
   // b1 tags (the tag spot holds one at a time)
   const tagX = P ? 330 : 480, tagY = P ? 280 : 206, tagA = P ? 'start' : 'middle'
   els.push(<Pill key="both" x={tagX} y={tagY} anchor={tagA} text="both at once ✓" o={io(A, 'time1', 'hub1', 0.3, 0.3)} />)
-  els.push(<Pill key="hub" x={tagX} y={tagY} anchor={tagA} text="1.1: hubs" o={io(A, 'hub1', 'autonegotiation2', 0.35, 0.4, 0.15)}
+  els.push(<Pill key="hub" x={tagX} y={tagY} anchor={tagA} text="1.1: hubs" o={io(A, 'hub1', 'collision1', 0.35, 0.3, 0.15)}
     icon={<Dev type="hub" x={x0Of(tagX, bw('1.1: hubs', 19, 800) + 64, tagA) + 30} y={tagY} s={0.42} />} />)
   // b2: the what-if hand setting, the rule, "rarely"
   const ghostO = io(A, 'hand2', 'same2', 0.35, 0.35)
   if (ghostO > 0.001) {
-    const gx = P ? 24 : 300, gy = P ? 448 : 456, gw = P ? 492 : 360
+    const gx = P ? 24 : 300, gy = P ? 490 : 456, gw = P ? 492 : 360
     els.push(
       <g key="ghost" opacity={ghostO} data-obj="what-if">
         <rect x={gx} y={gy} width={gw} height={44} rx="10" fill="var(--surface)" stroke={WARN} strokeWidth="2.2" strokeDasharray="7 5" />
@@ -453,7 +493,7 @@ function DuplexBasics({ A, P }) {
       </g>,
     )
   }
-  const ruleY = P ? 476 : 350
+  const ruleY = P ? 519 : 350
   els.push(<Pill key="rule" x={P ? 270 : 480} y={ruleY - 7} text="both ends the same, or neither" shown={typ('both ends the same, or neither', tpc(A, 'same2', 'both ends the same, or neither', 0.25, 34))} o={io(A, 'same2', 'exception3', 0.35, 0.4, 0.25)} hi={bmp(A, 'neither2', 1.4)} />)
   const rareO = io(A, 'med2', 'exception3')
   if (P) {
@@ -472,31 +512,33 @@ function DuplexBasics({ A, P }) {
   const exLines = P
     ? [{ text: ex.text, p: ex.p }, { text: exL2 > 0.001 ? 'autonegotiation stays on' : '', p: exL2 }, { text: timP > 0.001 ? tim : '', p: timP }]
     : [{ text: ex.text, p: ex.p }, { text: timP > 0.001 ? tim : '', p: timP }]
-  els.push(<LineCard key="ex" x={P ? 270 : 480} ys={P ? [472, 496, 520] : [330, 354]} lines={exLines} o={exO} />)
+  els.push(<LineCard key="ex" x={P ? 270 : 480} ys={P ? [508, 532, 556] : [330, 354]} lines={exLines} o={exO} />)
   const fibO = io(A, 'fiber3', 'lab4')
   const fullS = ' · always full'
   const fullO = pp(A, 'full3', 0.25)
   const fib = P
     ? [{ text: 'fiber: speed from', p: tpc(A, 'fiber3', 'fiber: speed from') }, { text: `the transceiver${fullO > 0.5 ? fullS : ''}`, p: tpc(A, 'fiber3', 'the transceiver', 0.8) }]
     : [{ text: `fiber: speed from the transceiver${fullO > 0.5 ? fullS : ''}`, p: tpc(A, 'fiber3', 'fiber: speed from the transceiver') }]
-  els.push(<LineCard key="fib" x={P ? 270 : 480} ys={P ? [572, 596] : [400]} lines={fib} o={fibO} />)
+  els.push(<LineCard key="fib" x={P ? 270 : 480} ys={P ? [600, 624] : [400]} lines={fib} o={fibO}
+    glyph={<g transform={`translate(${P ? 62 : 202} ${P ? 607 : 393}) scale(0.8)`}><Glyph kind="optic" c={PRI} /></g>} />)
   // b4: Lab 31's show interfaces status
   if (!P) els.push(<Pill key="lab" x={920} y={108} anchor="end" text="Lab 31 · step 5" o={pp(A, 'lab4', 0.35)} />)
-  else if (pp(A, 'lab4') > 0.001) els.push(<Txt key="labp" x={28} y={440} s={19} w={800} anchor="start" o={pp(A, 'lab4', 0.35)}>Lab 31 · step 5</Txt>)
   const cmdO = pp(A, 'status4', 0.35)
   if (cmdO > 0.001) {
     const L1 = 'CoreSW# show interfaces status', L2 = 'Fa0/2  connected  20  a-full  a-100'
     const hl = pp(A, 'hundred4', 0.35)
     els.push(
-      <CmdCard key="cmd" P={P} x={P ? 24 : 40} y={P ? 450 : 430} w={P ? 492 : 450} o={cmdO}
+      <CmdCard key="cmd" P={P} x={P ? 24 : 40} y={P ? 484 : 430} w={P ? 492 : 450} o={cmdO}
         lines={[
+          // phone #7: on phones "Lab 31 · step 5" is the terminal's header line
+          ...(P ? [{ text: 'Lab 31 · step 5', fill: SEC }] : []),
           { text: L1, typed: tpc(A, 'status4', L1, 0, 36) },
           { text: L2, typed: tpc(A, 'status4', L2, 0.8, 36), marks: [{ sub: 'a-full', kind: 'hl', o: hl }, { sub: 'a-100', kind: 'hl', o: hl }] },
         ]} />,
     )
   }
   const autoO = pp(A, 'autonegotiated4', 0.3)
-  if (P) els.push(<TLine key="auto" x={24} y={566} text="a- = autonegotiated" p={tpc(A, 'autonegotiated4', 'a- = autonegotiated')} o={autoO} w={800} />)
+  if (P) els.push(<TLine key="auto" x={24} y={626} text="a- = autonegotiated" p={tpc(A, 'autonegotiated4', 'a- = autonegotiated')} o={autoO} w={800} />)
   else els.push(<Pill key="auto" x={920} y={444} anchor="end" text="a- = autonegotiated" shown={typ('a- = autonegotiated', tpc(A, 'autonegotiated4', 'a- = autonegotiated'))} o={autoO} />)
   els.push(<DockChip key="dock" P={P} text="Old slow PC" o={pp(A, 'three0', 0.4)} hi={bmp(A, 'three0', 1.2)} />)
   return <g>{els}</g>
@@ -511,8 +553,10 @@ function DuplexMismatch({ A, P }) {
   // the link: plain until «full» (b2), then the mismatch shape, then two lanes end to end on «stop» (b7)
   const split = b < 2 ? 0 : b === 2 ? pp(A, 'full2', 0.5) : 1
   const mis = b < 2 ? 0 : (b === 2 ? pp(A, 'full2', 0.5) : 1) * (1 - pp(A, 'stop7', 0.6))
-  // names: the old switch port → the new core on «core»
-  const nameK = pp(A, 'core7', 0.5)
+  // names: the old switch port → the new core on «core»; round 1 (beginner, motion nice): the old hand-set and guessed
+  // settings fade first (0.35 s) so the new core never appears to carry the old port's fault
+  const nameK = pp(A, 'core7', 0.5, 0.4)
+  const oldO = 1 - pp(A, 'core7', 0.35)
   // the switch's config (set by hand), the PC's (auto, then its guess)
   const autoK = on(A, 'auto7')
   const autoP = tpc(A, 'auto7', 'speed auto · duplex auto ✓')
@@ -540,6 +584,10 @@ function DuplexMismatch({ A, P }) {
     const p1 = stage(A, [['auto0', 'auto', { pop: true }], ['signal1', 'speed: 100 ✓'], ['auto7', 'speed auto · duplex auto ✓']])
     const p2 = stage(A, [['guess1', 'duplex: ?'], ['half1', 'duplex: half', { pop: true, warn: 1 }]])
     pcCfg = [{ text: p1.text, p: p1.p, o: dflt(p1.o) }, autoK ? null : { text: p2.text, p: p2.p, o: dflt(p2.o), warn: p2.warn ? 1 : 0, hi: bmp(A, 'half2', 1.4) }]
+  }
+  if (!autoK) {
+    swCfg = swCfg.map(l => l && { ...l, o: dflt(l.o) * oldO })
+    pcCfg = pcCfg.map(l => l && { ...l, o: dflt(l.o) * oldO })
   }
   // chips
   const chips = []
@@ -581,7 +629,7 @@ function DuplexMismatch({ A, P }) {
   // the "shared?" tag on the PC's half
   els.push(<Pill key="shared" x={P ? 318 : 605} y={P ? 320 : 214} anchor={P ? 'start' : 'middle'} text="shared?" tone="warn" o={shared} />)
   // the renovation tag (retypes "new core"), the "(another problem)" ghost and "safe?"
-  const reno = stage(A, [[null, 'before the renovation'], ['core7', 'new core']])
+  const reno = stage(A, [[null, 'before the renovation'], ['core7', 'new core', { delay: 0.4 }]])
   els.push(<Pill key="reno" x={P ? 24 : 40} y={P ? 108 : 108} anchor="start" text={reno.text} shown={typ(reno.text, reno.p)} hi={bmp(A, 'mystery0', 1.4)} />)
   if (!P) {
     els.push(<TLine key="prob" x={200} y={216} anchor="middle" text="(another problem)" p={tpc(A, 'prob0', '(another problem)')} o={io(A, 'prob0', 'listens1')} fill={SEC} halo />)
@@ -776,7 +824,7 @@ function MtuSizes({ A, P }) {
   const total = stage(A, [['eighteen1', '= 1,518'], ['tag1', '= 1,522', { pop: true }], ['eighteen2', 'frame = 1,518']])
   const mtuB = stage(A, [['mtu2', 'MTU = 1,500'], ['jumbo3', 'jumbo MTU ≈ 9,000']])
   els.push(
-    <FrameBar key="fb" P={P} cells={cells} tagSlide={tagIn}
+    <FrameBar key="fb" P={P} cells={cells} tagSlide={tagIn} o={P ? 1 - 0.6 * io(A, 'scale3', 'help4', 0.4, 0.4) : 1}
       dataText={jumbo ? { text: '≤ 9,000', p: tpc(A, 'jumbo3', '≤ 9,000', 0.2) } : undefined}
       mtuBracket={on(A, 'mtu2') ? { o: pp(A, 'mtu2', 0.35), text: mtuB.text, p: mtuB.p } : undefined}
       totalBracket={totalO > 0.001 ? { o: totalO, text: total.text, p: total.p, hi: bmp(A, 'payload2', 1.6) } : undefined}
@@ -785,7 +833,7 @@ function MtuSizes({ A, P }) {
         six: clamp(since(A, 'six3') / 0.9) * 6, sixO: on(A, 'six3') ? 1 : 0,
         tagO: pp(A, 'sixth3', 0.3), hdrHi: bmp(A, 'headers3', 1.6), scaleHi: bmp(A, 'scale3', 1.4),
       } : undefined}
-      nts={0}
+      nts={P ? 0 : io(A, 'scale3', 'help4', 0.3, 0.4)}
     />,
   )
   // "14" under the three header cells (no `sizes` line: Part 2 uses the total bracket)
@@ -843,7 +891,7 @@ function hopGeo(P) {
     : {
       P, n: { srv: [140, 220], sw: [480, 220], sto: [820, 220] }, s: 0.9, sto: [28, 34],
       names: { srv: ['imaging server'], sw: ['CoreSW'], sto: ['archive storage'] }, nameY: [270], mtuY: 296,
-      links: { a: [[166, 220], [431, 220]], b: [[529, 220], [792, 220]] }, plan: [40, 164],
+      links: { a: [[166, 220], [431, 220]], b: [[529, 220], [792, 220]] }, plan: [40, 172],
       gi: { a: [404, 198], b: [556, 198] }, ok: { a: [232, 198], b: [720, 198] }, hull: [64, 178, 896, 326], hullLbl: [300, 182],
     }
 }
@@ -876,7 +924,7 @@ function HopPath({ P, t = 0, reduced, o = 1, hi = {}, swName, swNameP = 1, mtu =
       <g key={`l${id}`}>
         {(L.hi || 0) > 0.001 && <line x1={p0[0]} y1={p0[1]} x2={p1[0]} y2={p1[1]} stroke={WARN} strokeWidth="14" strokeLinecap="round" opacity={0.3 * L.hi} />}
         <line x1={p0[0]} y1={p0[1]} x2={p1[0]} y2={p1[1]} stroke={SEC} strokeWidth="3" />
-        {(L.gi || 0) > 0.001 && <Pill x={G.gi[id][0]} y={G.gi[id][1]} text="Gi" o={L.gi} />}
+        {(L.gi || 0) > 0.001 && <Pill x={G.gi[id][0]} y={G.gi[id][1]} text="Gi?" tone="warn" dash o={L.gi} />}
         <OkDot x={G.ok[id][0]} y={G.ok[id][1]} o={L.ok || 0} />
       </g>,
     )
@@ -973,8 +1021,9 @@ function MtuHops({ A, P }) {
   }
   const swName = stage(A, [[null, 'CoreSW'], ['sixty7', 'CoreSW · 3560']])
   const links = {
-    a: { gi: pp(A, 'gigabit7', 0.3), ok: pp(A, 'archive7', 0.3), hi: bmp(A, 'archive7', 1.4) },
-    b: { gi: pp(A, 'gigabit7', 0.3, 0.2), ok: pp(A, 'archive7', 0.3, 0.2), hi: bmp(A, 'archive7', 1.4, 0.2) },
+    // round 1 (narration: "would need gigabit ports"): «archive» the two links glow as the ones that would need gigabit
+    a: { gi: pp(A, 'gigabit7', 0.3), hi: bmp(A, 'archive7', 1.6) },
+    b: { gi: pp(A, 'gigabit7', 0.3, 0.2), hi: bmp(A, 'archive7', 1.6, 0.2) },
   }
   const gateO = io(A, 'drops0', 'server1', 0.3, 0.4)
   els.push(
@@ -1032,7 +1081,7 @@ function MtuHops({ A, P }) {
   els.push(<TLine key="tCopy" x={tr.b} y={tr.y} anchor="middle" text="big copy" p={tpc(A, 'copy2', 'big copy')} o={io(A, 'copy2', rowOut, 0.3, 0.35)} w={800} />)
   els.push(<XBadge key="tCopyX" x={tr.b + (P ? 58 : 60)} y={tr.y - 7} s={0.55} o={io(A, 'drop2', rowOut, 0.25, 0.35)} />)
   els.push(<Bar key="stuck" x={P ? 270 : 480} y={P ? 316 : 372} w={P ? 160 : 180} p={0.03} label="copy" o={io(A, 'hang2', rowOut, 0.3, 0.35)} />)
-  els.push(<Pill key="mm" x={P ? 270 : 480} y={P ? 342 : 400} text="MTU mismatch" tone="warn" o={io(A, 'diagnosed2', rowOut, 0.3, 0.35)} />)
+  els.push(<Pill key="mm" x={P ? 270 : 480} y={P ? 354 : 400} text="MTU mismatch" tone="warn" o={io(A, 'diagnosed2', rowOut, 0.3, 0.35)} />)
   // b3: the router inset (desktop the band x 60–460, y 440–516; phone y 380–480)
   if (b === 3) {
     const insO = pp(A, 'router3', 0.35) * (1 - pp(A, 'too3', 0.45))
@@ -1071,13 +1120,26 @@ function MtuHops({ A, P }) {
       : [{ text: C1, typed: tpc(A, 'test4', C1, 0.3, 30), marks, y: P ? 349 : 120 }]
     els.push(<CmdCard key="cmd" P={P} x={P ? 24 : 40} y={P ? 316 : 80} w={P ? 492 : 400} h={chk ? (P ? 76 : 66) : (P ? 56 : 62)} o={cmdO} lines={lines} />)
   }
+  if (has(A, 'storsw7')) {
+    // round 1 (narration: "often a storage switch of their own"): a dashed what-if switch, all gigabit
+    const so = pp(A, 'storsw7', 0.4)
+    const [gx, gy] = P ? [100, 620] : [640, 122]
+    if (so > 0.001) {
+      els.push(
+        <g key="stsw" opacity={so} data-obj="storage switch">
+          <Dev type="switch" x={gx} y={gy} s={P ? 0.55 : 0.7} ghost={1} />
+          <Lt x={P ? gx + 42 : gx} y={P ? gy + 7 : gy + 42} s={19} w={800} anchor={P ? 'start' : 'middle'} fill={SEC}>{typ('own storage switch · gigabit', tpc(A, 'storsw7', 'own storage switch · gigabit'))}</Lt>
+        </g>,
+      )
+    }
+  }
   if (!P) els.push(<Pill key="labT" x={920} y={108} anchor="end" text="Lab 31 · step 6" o={pp(A, 'detail7', 0.3)} />)
   else if (on(A, 'detail7')) els.push(<Txt key="labT" x={28} y={306} s={19} w={800} anchor="start" o={pp(A, 'detail7', 0.3)}>Lab 31 · step 6</Txt>)
   // b4–b5: the flag tags, then the test pair
   const fl1 = '-f = don\'t fragment flag', fl2 = '-l = data length'
   const flO = io(A, 'flag4', 'fails5', 0.3, 0.35)
   const fl2O = io(A, 'length4', 'fails5', 0.3, 0.35)
-  const ln = P ? { x: 24, a: 'start', y1: 566, y2: 592 } : { x: 480, a: 'middle', y1: 330, y2: 356 }
+  const ln = P ? { x: 24, a: 'start', y1: 566, y2: 592 } : { x: 462, a: 'start', y1: 106, y2: 134 }
   els.push(<TLine key="fl1" x={ln.x} y={ln.y1} anchor={ln.a} text={fl1} p={tpc(A, 'flag4', fl1)} o={flO} w={800} />)
   els.push(<TLine key="fl2" x={ln.x} y={ln.y2} anchor={ln.a} text={fl2} p={tpc(A, 'length4', fl2)} o={fl2O} w={800} />)
   const tp1 = '-l 8972 ✕ (a 1500 hop)', tp2 = 'normal ping ✓'
@@ -1113,7 +1175,7 @@ function MtuHops({ A, P }) {
     const gl = Math.max(bmp(A, 'them6', 1.4), bmp(A, 'plan7', 1.4))
     els.push(
       <g key="plan" opacity={planO} data-obj="plan">
-        <Glow x={X - 10} y={(P ? 444 : 352) - 26} w={P ? 486 : 420} h={(P ? 600 : 492) - (P ? 444 : 352) + 26} k={gl} rx={12} />
+        <Glow x={X - 10} y={(P ? 444 : 352) - 21} w={P ? 486 : 420} h={(P ? 600 : 492) - (P ? 444 : 352) + 21} k={gl} rx={12} />
         <Txt x={X} y={P ? 444 : 352} s={20} w={800} anchor="start">{typ('Jumbo plan', tpc(A, 'plan6', 'Jumbo plan'))}</Txt>
         <StepList P={P} x={X} lines={lines} steps={steps} numStyle="dot" />
       </g>,
@@ -1134,7 +1196,8 @@ function wrapW(text, max, w = 700) {
   let cur = ''
   words.forEach(wd => {
     const nx = cur ? `${cur} ${wd}` : wd
-    if (cur && bw(nx, 19, w) > max) { lines.push(cur); cur = wd } else cur = nx
+    // (bw runs ≈ 8 % wide for these labels as rendered; 0.92 keeps a line that fits on one line)
+    if (cur && bw(nx, 19, w) * 0.92 > max) { lines.push(cur); cur = wd } else cur = nx
   })
   if (cur) lines.push(cur)
   return lines
@@ -1146,8 +1209,10 @@ const SYM_ROWS = [
   { sym: 'pings OK, big transfers hang', cause: 'MTU mismatch', fix: 'same MTU every hop', pc: 'MTU mismatch', pf: 'same MTU every hop' },
   { sym: 'native VLAN mismatch log', cause: 'trunk ends\' native VLANs differ', fix: 'match both ends', pc: 'native VLANs differ', pf: 'match both ends' },
 ]
-const SYM_COLS = [{ x: 60, max: 310, w: 800 }, { x: 400, max: 235, w: 700 }, { x: 660, max: 160, w: 700 }]
-const SYM_Y = [160, 232, 304, 376, 448]
+// round 1 (motion nice): columns rebalanced so every fix fits on one line
+const SYM_COLS = [{ x: 60, max: 290, w: 800 }, { x: 368, max: 250, w: 700 }, { x: 636, max: 186, w: 700 }]
+// round 1: a 68 pitch leaves room under the table for the crawl-vs-stop contrast line
+const SYM_Y = [152, 220, 288, 356, 424]
 // a cell's lines typed in order by one progress
 function typedLines(lines, p) {
   const tot = lines.join(' ').length
@@ -1164,11 +1229,14 @@ function LlSymptoms({ A, P }) {
     const pre = s.length - last[1].length
     return { text: s, p: (pre + last[1].length * tpc(A, last[0], last[1])) / s.length }
   })()
+  // round 1 (teacher M3 / lead): «crawl» the duplex row stays outlined, «stop» the MTU row: same-looking symptoms, told apart
+  const crawlO = io(A, 'crawl2', null, 0.35)
+  const stopO = io(A, 'stop2', null, 0.35)
   const rows = [
     { sym: { text: SYM_ROWS[0].sym, p: tpc(A, 'bandwidth1', SYM_ROWS[0].sym) }, cause: tpc(A, 'blocking1', SYM_ROWS[0].cause), fix: tpc(A, 'lacp1', SYM_ROWS[0].fix), k: 'bandwidth1' },
-    { sym: r2Sym, cause: tpc(A, 'mismatch1', SYM_ROWS[1].cause), fix: pp(A, 'same1', 0.25), k: 'transfers1' },
+    { sym: r2Sym, cause: tpc(A, 'mismatch1', SYM_ROWS[1].cause), fix: pp(A, 'same1', 0.25), k: 'transfers1', hi: crawlO },
     { sym: { text: SYM_ROWS[2].sym, p: tpc(A, 'freezes2', SYM_ROWS[2].sym, 0.3, 30) }, cause: tpc(A, 'loop2', SYM_ROWS[2].cause), fix: tpc(A, 'guard2', SYM_ROWS[2].fix), k: 'freezes2' },
-    { sym: { text: SYM_ROWS[3].sym, p: tpc(A, 'hang2', SYM_ROWS[3].sym) }, cause: tpc(A, 'mismatch2', SYM_ROWS[3].cause), fix: tpc(A, 'hops2', SYM_ROWS[3].fix), k: 'hang2', hi: bmp(A, 'pings2', 1.4) },
+    { sym: { text: SYM_ROWS[3].sym, p: tpc(A, 'hang2', SYM_ROWS[3].sym) }, cause: tpc(A, 'mismatch2', SYM_ROWS[3].cause), fix: tpc(A, 'hops2', SYM_ROWS[3].fix), k: 'hang2', hi: Math.max(bmp(A, 'pings2', 1.4), stopO) },
     { sym: { text: SYM_ROWS[4].sym, p: tpc(A, 'native2', SYM_ROWS[4].sym) }, cause: pp(A, 'untagged2', 0.3), fix: pp(A, 'untagged2', 0.3, 0.5), k: 'native2' },
   ]
   const headK = mix(0.35, 1, pp(A, 'scenarios0', 0.5))
@@ -1177,10 +1245,10 @@ function LlSymptoms({ A, P }) {
   const slot5 = pp(A, 'class0', 0.25)
   const tagHi = bmp(A, 'native2', 1.4)
   if (!P) {
-    const heads = [['symptom', 60, headHi], ['likely cause', 400, 0], ['fix', 660, headHi]]
+    const heads = [['symptom', 60, headHi], ['likely cause', 368, 0], ['fix', 636, headHi]]
     heads.forEach(([h, x, g], i) => {
       els.push(<TLine key={`h${i}`} x={x} y={110} text={h} w={800} fill={SEC} o={headK} hi={g} />)
-      if (i < 2) els.push(<Txt key={`ha${i}`} x={i === 0 ? 378 : 638} y={110} s={20} w={800} fill={SEC} o={headK}>→</Txt>)
+      if (i < 2) els.push(<Txt key={`ha${i}`} x={i === 0 ? 350 : 618} y={110} s={20} w={800} fill={SEC} o={headK}>→</Txt>)
     })
     rows.forEach((r, i) => {
       const y = SYM_Y[i]
@@ -1188,13 +1256,15 @@ function LlSymptoms({ A, P }) {
       const filled = r.sym.p > 0.001
       els.push(
         <g key={`row${i}`} data-obj="row">
-          <Glow x={44} y={y - 30} w={784} h={64} k={r.hi || 0} rx={10} />
-          <rect x={44} y={y - 30} width={784} height={64} rx="10" fill={filled ? 'var(--surface)' : 'none'} stroke={SEC} strokeWidth={filled ? 2 : 1.8} strokeDasharray={filled ? undefined : '7 5'} opacity={filled ? 1 : so} />
+          <rect x={44} y={y - 30} width={856} height={62} rx="10" fill={filled ? 'var(--surface)' : 'none'} stroke={SEC} strokeWidth={filled ? 2 : 1.8} strokeDasharray={filled ? undefined : '7 5'} opacity={filled ? 1 : so} />
+          <Glow x={44} y={y - 30} w={856} h={62} k={r.hi || 0} rx={10} pad={2} />
         </g>,
       )
+      // round 1 (motion MUST #9): row 5's "Part 1" is a prefix chip at the row's left, so it never overlaps the fix
+      const x0 = i === 4 ? 156 : 60
       const cell = (ci, text, p) => {
         if (!(p > 0.001) || !text) return
-        const col = SYM_COLS[ci]
+        const col = ci === 0 ? { ...SYM_COLS[0], x: x0, max: SYM_COLS[0].max - (x0 - 60) } : SYM_COLS[ci]
         const ls = wrapW(text, col.max, col.w)
         const ps = typedLines(ls, p)
         ls.forEach((l, k) => els.push(<Txt key={`c${i}${ci}${k}`} x={col.x} y={y + (ls.length === 1 ? 8 : -4) + k * 24} s={19} w={col.w} anchor="start">{typ(l, ps[k])}</Txt>))
@@ -1210,35 +1280,34 @@ function LlSymptoms({ A, P }) {
       cell(1, SYM_ROWS[i].cause, r.cause)
       cell(2, SYM_ROWS[i].fix, r.fix)
     })
-    els.push(<Pill key="p1" x={916} y={SYM_Y[4] + 2} anchor="end" text="Part 1" o={slot5} hi={tagHi} />)
+    els.push(<Pill key="p1" x={56} y={SYM_Y[4] + 1} anchor="start" text="Part 1" o={slot5} hi={tagHi} />)
+    // the contrast line under the table: «crawl» the duplex half, «stop» the MTU half
+    const c1 = 'duplex row: copies crawl, errors climb', c2 = 'MTU row: big transfers just stop'
+    els.push(<TLine key="cr" x={250} y={494} anchor="middle" text={c1} p={tpc(A, 'crawl2', c1, 0, 30)} o={crawlO} w={800} />)
+    els.push(<Txt key="vs" x={480} y={494} s={20} w={900} fill={SEC} o={stopO}>vs</Txt>)
+    els.push(<TLine key="st" x={706} y={494} anchor="middle" text={c2} p={tpc(A, 'stop2', c2, 0, 30)} o={stopO} w={800} />)
     return <g>{els}</g>
   }
-  // phone: header line + cards two to a page
+  // phone (round 1, phone nice #3): all five rows on one screen, three lines each: symptom / cause / fix
   els.push(<TLine key="h" x={270} y={66} anchor="middle" text="symptom → likely cause → fix" w={800} fill={SEC} o={headK} hi={headHi} />)
-  const pg2 = pp(A, 'freezes2', 0.4), pg3 = pp(A, 'native2', 0.4)
-  const pageO = [1 - pg2, pp(A, 'freezes2', 0.4, 0.3) * (1 - pg3), pp(A, 'native2', 0.4, 0.3)]
-  const cardY = [90, 350]
   rows.forEach((r, i) => {
-    const pg = Math.floor(i / 2)
-    const po = pageO[pg]
-    if (!(po > 0.001)) return
-    const y0 = cardY[i % 2]
-    const so = i < 4 ? (pg === 0 ? slotsO : 1) : 1
+    const y0 = 82 + i * 110
+    const so = i < 4 ? slotsO : slot5
     const filled = r.sym.p > 0.001
     const R = SYM_ROWS[i]
     const g = []
-    g.push(<Glow key="gl" x={24} y={y0} w={492} h={240} k={r.hi || 0} rx={12} />)
-    g.push(<rect key="r" x={24} y={y0} width={492} height={240} rx="12" fill={filled ? 'var(--surface)' : 'none'} stroke={SEC} strokeWidth="2" strokeDasharray={filled ? undefined : '7 5'} opacity={filled ? 1 : so} />)
-    g.push(<Txt key="n" x={44} y={y0 + 40} s={19} w={800} anchor="start" fill={SEC} o={filled ? 1 : so}>{`${i + 1} · symptom`}</Txt>)
-    if (i === 4) g.push(<Pill key="p1" x={500} y={y0 + 33} anchor="end" text="Part 1" hi={tagHi} o={so} />)
+    g.push(<rect key="r" x={24} y={y0} width={492} height={102} rx="12" fill={filled ? 'var(--surface)' : 'none'} stroke={SEC} strokeWidth="2" strokeDasharray={filled ? undefined : '7 5'} opacity={filled ? 1 : so} />)
+    g.push(<Glow key="gl" x={24} y={y0} w={492} h={102} k={r.hi || 0} rx={12} pad={2} />)
+    if (i === 4) g.push(<Pill key="p1" x={504} y={y0 + 24} anchor="end" text="Part 1" hi={tagHi} o={so} />)
+    if (i === 1) g.push(<Pill key="cr" x={504} y={y0 + 24} anchor="end" text="copies crawl" tone="warn" o={crawlO} />)
+    if (i === 3) g.push(<Pill key="st" x={504} y={y0 + 24} anchor="end" text="just stops" tone="warn" o={stopO} />)
     if (filled) {
-      const ls = wrapW(i === 1 ? r.sym.text : R.sym, 440, 800)
-      const ps = i === 1 ? ls.map(() => r.sym.p) : typedLines(ls, r.sym.p)
-      ls.forEach((l, k) => g.push(<Txt key={`s${k}`} x={44} y={y0 + 82 + k * 26} s={19} w={800} anchor="start">{typ(l, ps[k])}</Txt>))
+      const text = i === 1 ? r.sym.text : R.sym
+      g.push(<Txt key="s" x={44} y={y0 + 31} s={19} w={800} anchor="start">{typ(text, r.sym.p)}</Txt>)
     }
-    if (r.cause > 0.001) g.push(<Txt key="c" x={44} y={y0 + 156} s={19} w={700} anchor="start">{typ(`cause: ${R.pc}`, r.cause)}</Txt>)
-    if (r.fix > 0.001) g.push(<Txt key="f" x={44} y={y0 + 204} s={19} w={700} anchor="start">{typ(`fix: ${R.pf}`, r.fix)}</Txt>)
-    els.push(<g key={`card${i}`} opacity={po} data-obj="symptom card">{g}</g>)
+    if (r.cause > 0.001) g.push(<Txt key="c" x={44} y={y0 + 60} s={19} w={700} anchor="start">{typ(`cause: ${R.pc}`, r.cause)}</Txt>)
+    if (r.fix > 0.001) g.push(<Txt key="f" x={44} y={y0 + 88} s={19} w={700} anchor="start">{typ(`fix: ${R.pf}`, r.fix)}</Txt>)
+    els.push(<g key={`card${i}`} data-obj="symptom row">{g}</g>)
   })
   return <g>{els}</g>
 }
@@ -1285,25 +1354,27 @@ function LookColumn({ A, P }) {
       g.push(<Glow key="ga" x={cx} y={cy} w={cw} h={ch} k={hiAll} rx={10} />)
       g.push(<rect key="r" x={cx} y={cy} width={cw} height={ch} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />)
       if (P) {
-        const t1 = `${pr.a}${pb > 0.001 ? ` ↔ ${pr.b}` : ''}`
-        const s1 = `${pr.psa || pr.sa}${pb > 0.001 ? ` ↔ ${pr.psb || pr.sb}` : ''}`
-        const pT = pb > 0.001 ? (pr.a.length + 3 + pr.b.length * pb) / t1.length : pa
-        g.push(<Glow key="gl" x={cx + 10} y={cy + 14} w={bw(pr.a, 19, 800) + 8} h={26} k={hiL} rx={6} pad={2} />)
+        // round 1 (phone nice #13): "vs" instead of a ~6 px "↔"
+        const t1 = `${pr.a}${pb > 0.001 ? ` vs ${pr.b}` : ''}`
+        const s1 = `${pr.psa || pr.sa}${pb > 0.001 ? ` vs ${pr.psb || pr.sb}` : ''}`
+        const pT = pb > 0.001 ? (pr.a.length + 4 + pr.b.length * pb) / t1.length : pa
+        // phone: the whole card is outlined when either half is spoken (a measured half-line box drifted off the words)
+        g.push(<Glow key="gl" x={cx} y={cy} w={cw} h={ch} k={Math.max(hiL, hiR)} rx={10} pad={0} />)
         g.push(<Txt key="t" x={cx + 18} y={cy + 36} s={19} w={800} anchor="start">{typ(t1, pT)}</Txt>)
-        g.push(<Txt key="s" x={cx + 18} y={cy + 72} s={19} w={700} anchor="start" fill={SEC}>{typ(s1, pb > 0.001 ? 1 : pa)}</Txt>)
-        if (hiR > 0.001) g.push(<Glow key="gr" x={cx + 18 + bw(`${pr.a} ↔ `, 19, 800)} y={cy + 14} w={bw(pr.b, 19, 800)} h={26} k={hiR} rx={6} pad={2} />)
+        g.push(<Txt key="s" x={cx + 18} y={cy + 72} s={19} w={700} anchor="start" fill={Math.max(hiL, hiR, hiAll) > 0.3 ? PRI : SEC}>{typ(s1, pb > 0.001 ? 1 : pa)}</Txt>)
       } else {
         const half = cw / 2
         const [la, lb] = typedLines([pr.a, pr.sa], pa)
         g.push(<Glow key="gl" x={cx + 6} y={cy + 4} w={half - 26} h={ch - 8} k={hiL} rx={8} pad={0} />)
         g.push(<Txt key="a" x={cx + 24} y={cy + 28} s={20} w={800} anchor="start">{typ(pr.a, la)}</Txt>)
-        g.push(<Txt key="sa" x={cx + 24} y={cy + 53} s={19} w={700} anchor="start" fill={SEC}>{typ(pr.sa, lb)}</Txt>)
-        g.push(<Txt key="ar" x={cx + half} y={cy + 40} s={22} w={900} fill={SEC} o={pp(A, pr.kb, 0.3, pr.kbDelay || 0)}>↔</Txt>)
+        // round 1 (motion MUST #12): a highlighted half's sub line switches to text-primary
+        g.push(<Txt key="sa" x={cx + 24} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiL, hiAll) > 0.3 ? PRI : SEC}>{typ(pr.sa, lb)}</Txt>)
+        g.push(<Txt key="ar" x={cx + half} y={cy + 40} s={22} w={900} fill={PRI} o={pp(A, pr.kb, 0.3, pr.kbDelay || 0)}>vs</Txt>)
         if (pb > 0.001) {
           const [ra, rb] = typedLines([pr.b, pr.sb], pb)
           g.push(<Glow key="gr" x={cx + half + 20} y={cy + 4} w={half - 26} h={ch - 8} k={hiR} rx={8} pad={0} />)
           g.push(<Txt key="b" x={cx + half + 34} y={cy + 28} s={20} w={800} anchor="start">{typ(pr.b, ra)}</Txt>)
-          g.push(<Txt key="sb" x={cx + half + 34} y={cy + 53} s={19} w={700} anchor="start" fill={SEC}>{typ(pr.sb, rb)}</Txt>)
+          g.push(<Txt key="sb" x={cx + half + 34} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiR, hiAll) > 0.3 ? PRI : SEC}>{typ(pr.sb, rb)}</Txt>)
         }
       }
     }
@@ -1333,6 +1404,8 @@ function LlFinal({ A, P }) {
     return { o: 1, done: 1, hi: his[i], answer: WB_ANS_22B[i], answerP: ansP[i], subO: Array.from({ length: n }, (_, k) => (k === 0 || P ? 1 : 1 - clamp(aStart * 3))) }
   })
   const els = []
+  // round 1 (motion nice): on desktop the board (x 40–600) moves 160 right, so it sits in the middle of the frame
+  const bx = P ? 0 : 160
   if (boardO > 0.001) {
     els.push(<g key="wb" opacity={boardO}><Board21B P={P} deck={deck} cards={cards} /></g>)
     // «block»: card 1's "blocking" line pulses
@@ -1348,8 +1421,7 @@ function LlFinal({ A, P }) {
       els.push(<g key={`bu${i}`}>{burstAt(A, k, G.cards[i][0] + G.check[0], G.cards[i][1] + G.check[1], { r: P ? 18 : 22, delay: d })}</g>)
     })
   }
-  if (b === 1) els.push(<LookColumn key="la" A={A} P={P} />)
-  return <g>{els}</g>
+  return <g>{bx ? <g transform={`translate(${bx} 0)`}>{els}</g> : els}{b === 1 && <LookColumn A={A} P={P} />}</g>
 }
 
 registerAnims({

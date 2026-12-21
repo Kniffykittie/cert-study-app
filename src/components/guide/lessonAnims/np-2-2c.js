@@ -73,6 +73,8 @@ const sinceX = (A, sid, key) => {
 }
 // a scene-wide clock (seconds since the scene's first beat), for orbits and LEDs that must not jump at a beat boundary
 const sceneT = (A, sid) => absAt(sid, A.b, A.t)
+// spanning tree blocks a PORT: the ✕ sits at BldgSW2's Fa0/24 end (the same fraction np-2-2d's imaging scene uses)
+const BLOCK_AT = P => (P ? 0.865 : 0.917)
 const GlyphAt = ({ kind, x, y, s = 1, o = 1, c = SEC }) => (o > 0.001 ? <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}><Glyph kind={kind} c={c} /></g> : null)
 // a soft glow box (≥ 0.4 s soft fill + a small halo pop)
 const glowBox = (x, y, w, h, k, rx = 10, c = WARN, pad = 5) => {
@@ -201,8 +203,8 @@ function bidGeo(P) {
     const ax0 = 40, ax1 = 500
     return {
       pri: [24, 120, 492, 46], mac: [24, 200, 492, 46], priLabel: [24, 112], macLabel: [24, 192], priVal: [270, 151], macVal: [270, 231],
-      lock: [500, 222], top, vlan, place: 286, youSet: [270, 360], vlanLabel: [270, 440], eq30: [400, 462],
-      guides: [[[30, 166], [46, 296]], [[510, 166], [494, 296]]], ax0, ax1, axY: 500, tickLabY: 528, markY: 484,
+      lock: [500, 222], top, vlan, place: 286, youSet: [270, 360], vlanLabel: [270, 440], eq30: [498, 462, 'end'],
+      guides: [[[26, 166], [46, 296]], [[514, 166], [494, 296]]], ax0, ax1, axY: 500, tickLabY: 528, markY: 484,
       sum: [270, 570], chips: [[140, 604], [400, 604]], labTag: [270, 640], eq: [270, 604], oldTag: [270, 552], oldTag2: [270, 576],
       trees: [[120, 274], [270, 274], [420, 274]], treeCap: [270, 300], tieTag: null, cb: [270, 600],
     }
@@ -211,9 +213,9 @@ function bidGeo(P) {
   const vlan = Array.from({ length: 12 }, (_, i) => [380 + i * 43, 250, 41, 50])
   return {
     pri: [60, 120, 210, 56], mac: [270, 120, 630, 56], priLabel: [60, 108], macLabel: [280, 108], priVal: [165, 156], macVal: [585, 156],
-    lock: [880, 148], top, vlan, place: 240, youSet: [208, 336], vlanLabel: [638, 336], eq30: [638, 360],
+    lock: [880, 148], top, vlan, place: 240, youSet: [208, 336], vlanLabel: [638, 336], eq30: [638, 360, 'middle'],
     guides: [[[60, 176], [60, 250]], [[270, 176], [896, 250]]], ax0: 80, ax1: 880, axY: 410, tickLabY: 440, markY: 392,
-    sum: [480, 470], chips: [[250, 498], [710, 498]], labTag: [480, 498], eq: [480, 498], oldTag: [480, 466], oldTag2: [480, 490],
+    sum: [480, 470], chips: [[392, 500], [600, 500]], labTag: [792, 500], eq: [494, 500], oldTag: [480, 470], oldTag2: null,
     trees: [[400, 214], [560, 214], [720, 214]], treeCap: [560, 244], tieTag: [900, 196], cb: [480, 470],
   }
 }
@@ -244,7 +246,8 @@ function UBracket({ xa, xb, y, o = 1, glow = 0 }) {
 //   { text, p, o, warn }, macVal { text, p, o }, lock (0..1), guides (0..1), cells { o, top: [bit|null ×4], vlan: [bit|null
 //   ×12], topHi, vlanHi, topO, vlanO }, places { o: [×4], hi }, half (0..1: the "÷ 2" arrow), brackets { you: { o, hi,
 //   label, labelO }, vlan: { o, hi, label, labelP, labelO, labelHi } } })
-function BridgeIdBar({ P, o = 1, barO = 1, solid = 0, split = 0, priO = 0, macO = 0, priHi = 0, macHi = 0, priLabel, macLabel, priVal, macVal, lock = 0, guides = 0, cells = {}, places = {}, half = 0, brackets = {} }) {
+// macDim (0..1, phones): the MAC block, its label and value step back to 40% while the priority bits are drawn
+function BridgeIdBar({ P, o = 1, barO = 1, solid = 0, split = 0, priO = 0, macO = 0, priHi = 0, macHi = 0, priLabel, macLabel, priVal, macVal, lock = 0, guides = 0, cells = {}, places = {}, half = 0, brackets = {}, macDim = 0 }) {
   if (o <= 0.001) return null
   const G = bidGeo(P)
   const [px, py, pw, ph] = G.pri
@@ -262,13 +265,14 @@ function BridgeIdBar({ P, o = 1, barO = 1, solid = 0, split = 0, priO = 0, macO 
   const cl = cells || {}
   return (
     <g opacity={o} data-obj="bridge id">
-      {/* the zoom guides (drawn under the MAC block on phones) */}
-      {guides > 0.001 && G.guides.map((g, i) => <path key={i} d={dOf(partialPts(g, guides))} fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />)}
+      {/* the zoom guides (desktop: under the blocks; phones: over the dimmed MAC block, from the priority block's corners) */}
+      {!P && guides > 0.001 && G.guides.map((g, i) => <path key={i} d={dOf(partialPts(g, guides))} fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />)}
       {P
         ? (
           <>
             {box(px, py, pw, ph, priO, priHi)}
-            {split > 0.001 && box(mx, my, mw, mh, macO, macHi)}
+            {split > 0.001 && <g opacity={1 - 0.6 * clamp(macDim)}>{box(mx, my, mw, mh, macO, macHi)}</g>}
+            {guides > 0.001 && G.guides.map((g, i) => <path key={i} d={dOf(partialPts(g, guides))} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="6 5" />)}
           </>
         )
         : (
@@ -278,10 +282,10 @@ function BridgeIdBar({ P, o = 1, barO = 1, solid = 0, split = 0, priO = 0, macO 
           </>
         )}
       {priLabel && <Label x={G.priLabel[0]} y={G.priLabel[1]} text={priLabel.text} o={dflt(priLabel.o)} p={dflt(priLabel.p)} hi={priLabel.hi || 0} s={P ? 19 : 20} w={800} />}
-      {macLabel && <Label x={G.macLabel[0]} y={G.macLabel[1]} text={macLabel.text} o={dflt(macLabel.o) * (P ? clamp(split * 2 - 1) : 1)} p={dflt(macLabel.p)} hi={macLabel.hi || 0} s={P ? 19 : 20} w={800} />}
+      {macLabel && <Label x={G.macLabel[0]} y={G.macLabel[1]} text={macLabel.text} o={dflt(macLabel.o) * (P ? clamp(split * 2 - 1) * (1 - 0.6 * clamp(macDim)) : 1)} p={dflt(macLabel.p)} hi={macLabel.hi || 0} s={P ? 19 : 20} w={800} />}
       {priVal && dflt(priVal.o) > 0.001 && <Txt x={G.priVal[0]} y={G.priVal[1] + (P ? 0 : 0)} s={22} w={800} mono o={dflt(priVal.o)} fill={priVal.warn ? WARN : PRI}>{typ(priVal.text, dflt(priVal.p))}</Txt>}
-      {macVal && dflt(macVal.o) > 0.001 && <Txt x={G.macVal[0]} y={G.macVal[1]} s={P ? 20 : 22} w={700} mono o={dflt(macVal.o) * (P ? clamp(split * 2 - 1) : 1)}>{typ(macVal.text, dflt(macVal.p))}</Txt>}
-      {lock > 0.001 && <GlyphAt kind="lock" x={G.lock[0]} y={G.lock[1]} s={P ? 0.55 : 0.6} o={lock} c={SEC} />}
+      {macVal && dflt(macVal.o) > 0.001 && <Txt x={G.macVal[0]} y={G.macVal[1]} s={P ? 20 : 22} w={700} mono o={dflt(macVal.o) * (P ? clamp(split * 2 - 1) * (1 - 0.6 * clamp(macDim)) : 1)}>{typ(macVal.text, dflt(macVal.p))}</Txt>}
+      {lock > 0.001 && <GlyphAt kind="lock" x={G.lock[0]} y={G.lock[1]} s={P ? 0.55 : 0.6} o={lock * (P ? 1 - 0.6 * clamp(macDim) : 1)} c={SEC} />}
       {/* the 4 + 12 cells */}
       {G.top.map(([x, y, w, h], i) => <BitCell key={`t${i}`} P={P} x={x} y={y} w={w} h={h} bit={cl.top?.[i]} o={dflt(cl.topO, dflt(cl.o, 0))} glow={cl.topHi || 0} />)}
       {G.vlan.map(([x, y, w, h], i) => <BitCell key={`v${i}`} P={P} x={x} y={y} w={w} h={h} bit={cl.vlan?.[i]} o={dflt(cl.vlanO, dflt(cl.o, 0))} glow={cl.vlanHi || 0} />)}
@@ -338,7 +342,7 @@ function PriorityLadder({ P, o = 1, p = 1, ticks = [], labelO = 1, labelHi = {},
   const y = G.axY
   const x1 = mix(G.ax0, G.ax1, p)
   const labs = P
-    ? [[0, '0', G.ax0 + 4, 'end'], [1, '4096', tickX(G, 1) - 19, 'start'], [8, '32768', tickX(G, 8), 'middle'], [15, '61440', G.ax1, 'end']]
+    ? [[1, '4096', tickX(G, 1) - 19, 'start'], [8, '32768', tickX(G, 8), 'middle'], [15, '61440', G.ax1, 'end']]
     : [[0, '0', G.ax0, 'middle'], [1, '4096', tickX(G, 1), 'middle'], [8, '32768', tickX(G, 8), 'middle'], [15, '61440', G.ax1, 'end']]
   return (
     <g opacity={o} data-obj="priority ladder">
@@ -401,7 +405,7 @@ export function triGeo(P) {
       // (the s23 pills hug the switches: "designated" at 19 / 800 is wider than the plan's 104-unit cap)
       pills: { 'SW2.s12': [151, 348, 'middle'], 'SW3.s13': [389, 348, 'middle'], 'SW2.s23': [143, 420, 'start'], 'SW3.s23': [397, 420, 'end'] },
       subs: {}, claims: { SW1: [318, 228, 'start'], SW2: [100, 500, 'middle'], SW3: [440, 500, 'middle'] }, root: [270, 140, 'middle'],
-      sum: { x: 24, y: [560, 596] }, band: 600, qSW3: [440, 380], hairpin: [270, 600], eq3: [[270, 600]], eq6: [270, 386], four6: [[202, 386], [338, 386]],
+      sum: { x: 24, y: [552, 576], y3: [608, 632] }, band: 600, qSW3: [440, 380], hairpin: [270, 600], eq3: [[270, 600]], eq6: [270, 386], four6: [[202, 386], [338, 386]],
       higher: [440, 524], arrows: true,
     }
     : {
@@ -409,11 +413,11 @@ export function triGeo(P) {
       names: { SW1: [546, 144, 'start'], SW2: [290, 432, 'middle'], SW3: [670, 432, 'middle'] },
       ids: { SW1: [546, 168, 'start'], SW2: [290, 456, 'middle'], SW3: [670, 456, 'middle'] },
       cost: { s12: [362, 258], s13: [598, 258], s23: [480, 428] },
-      speed: { s12: [346, 250, 'end'], s13: [614, 250, 'start'], s23: [480, 418, 'middle'] },
+      speed: { s12: [346, 250, 'end'], s13: [614, 250, 'start'], s23: [480, 432, 'middle'] },
       pills: { 'SW1.s12': [476, 222, 'end'], 'SW1.s13': [484, 222, 'start'], 'SW2.s12': [347, 318, 'middle'], 'SW3.s13': [613, 318, 'middle'], 'SW2.s23': [404, 390, 'middle'], 'SW3.s23': [556, 390, 'middle'] },
       subs: { 'SW3.s23': [556, 420, 'middle'], 'SW3.s13': [671, 324, 'start'] },
       claims: { SW1: [546, 196, 'start'], SW2: [290, 484, 'middle'], SW3: [670, 484, 'middle'] }, root: [420, 132, 'end'], cost0: [546, 192],
-      sumL: { x: 40, y: [290, 320] }, sumR: { x: 712, y: [290, 320] }, table: [40, 76, 300, 236], qSW3: [732, 372], hairpin: [480, 500],
+      sumL: { x: 40, y: [290, 320] }, sumR: { x: 700, y: [290, 320] }, table: [40, 76, 300, 236], qSW3: [732, 372], hairpin: [480, 500],
       eq3: [[420, 300], [480, 456]], eq6: [480, 356], four6: [[380, 356], [580, 356]], higher: [670, 482], arrows: true,
     }
   const edge = (n, to) => {
@@ -431,7 +435,7 @@ export function triGeo(P) {
   })
   // the blocked port's ✕ (fraction along the centre line from the link's first switch): s23 at its middle, s13 between
   // the cost circle and SW3's pill
-  G.blockAt = { s23: P ? 0.55 : 0.5, s13: P ? 0.58 : 0.56 }
+  G.blockAt = { s23: P ? 0.55 : 0.5, s13: 0.85 }
   return G
 }
 // a trace through switches, trimmed at both ends
@@ -442,6 +446,19 @@ export function triPath(G, path) {
   pts[0] = trim(pts[0], pts[1], d)
   pts[pts.length - 1] = trim(pts[pts.length - 1], pts[pts.length - 2], d)
   return pts
+}
+export function triOffset(G, pts, d) {
+  const c = ['SW1', 'SW2', 'SW3'].reduce((a, id) => [a[0] + G.nodes[id].x / 3, a[1] + G.nodes[id].y / 3], [0, 0])
+  const seg = (p0, p1) => {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1
+    let nx = -dy / L, ny = dx / L
+    const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2
+    if ((mx - c[0]) * nx + (my - c[1]) * ny < 0) { nx = -nx; ny = -ny }
+    return [[p0[0] + nx * d, p0[1] + ny * d], [p1[0] + nx * d, p1[1] + ny * d]]
+  }
+  const out = []
+  for (let i = 1; i < pts.length; i++) { const [a, b] = seg(pts[i - 1], pts[i]); out.push(a, b) }
+  return out
 }
 // ElectionTri({ P, t, reduced, o, sw: { SW1 | SW2 | SW3: { o, hi, nameO, priO, priP, priHi, macO, macP, macHi, ring
 //   (0..1: a ring round the MAC part), ringOk (0..1: ✓ after it), claim { text, o, p }, higher (0..1) } }, links: { s12 |
@@ -569,7 +586,7 @@ export function ElectionTri({ P, t = 0, reduced, o = 1, sw = {}, links = {}, rol
   const rb = root
   return (
     <g opacity={o} data-obj="election triangle">
-      {traces.map((tr, i) => <Trace key={`tr${i}`} pts={triPath(G, tr.path)} o={dflt(tr.o)} p={dflt(tr.p)} solid={tr.solid || 0} tone={tr.tone} />)}
+      {traces.map((tr, i) => <Trace key={`tr${i}`} pts={tr.pts || triPath(G, tr.path)} o={dflt(tr.o)} p={dflt(tr.p)} solid={tr.solid || 0} tone={tr.tone} />)}
       {['s12', 's13', 's23'].map(linkEl)}
       {['s12', 's13', 's23'].map(costEl)}
       {['s12', 's13', 's23'].map(speedEl)}
@@ -605,8 +622,9 @@ export function ElectionTri({ P, t = 0, reduced, o = 1, sw = {}, links = {}, rol
         const fromA = TRI_LINK_ENDS[bp.link][0] === bp.from
         const [a, b] = fromA ? [ca, cb] : [cb, ca]
         const q = [mix(a[0], b[0], clamp(bp.u)), mix(a[1], b[1], clamp(bp.u)) + (bp.lane || 0)]
-        const parts = (bp.parts || ['', '']).map((txt, j) => ({ t: txt, w: Math.max(j === 0 ? 96 : 76, String(txt).length * 10.5 + 18) }))
-        return <Chip key={`bp${i}`} x={q[0]} y={q[1]} o={bo} s={P ? 0.6 : 0.75} parts={parts} />
+        if (P) return <circle key={`bp${i}`} cx={q[0]} cy={q[1]} r="9" fill={PRI} stroke="var(--background)" strokeWidth="2" opacity={bo} />
+        const parts = (bp.parts || ['']).filter((txt, j) => j === 0 || txt).map((txt, j) => ({ t: txt, w: Math.max(j === 0 ? 96 : 76, String(txt).length * 10.5 + 18) }))
+        return <Chip key={`bp${i}`} x={q[0]} y={q[1]} o={bo} s={0.75} parts={parts} />
       })}
       {children}
     </g>
@@ -682,7 +700,9 @@ function cityGeo(P) {
     left: [[B.TL[0], B.TL[1] + bh / 2], [B.BL[0], B.BL[1] - bh / 2]],
     right: [[B.TR[0], B.TR[1] + bh / 2], [B.BR[0], B.BR[1] - bh / 2]],
   }
-  G.tags = P ? null : { root: [480, 334], port: [330, 250], blocked: [480, 104], unblocked: [480, 468], breaks: [480, 504] }
+  // (root bridge sits in the right wedge beside the centre, clear of the bottom-left accident road; root port sits under
+  // the top-left road with a leader to the road's midpoint, clear of the left street's barricade)
+  G.tags = P ? null : { root: [534, 270, 'start'], port: [362, 280, 'middle'], blocked: [480, 104, 'middle'], unblocked: [480, 468, 'middle'], breaks: [480, 504, 'middle'] }
   G.list = P ? { x: 24, y: [476, 512, 548, 584], breaks: 624 } : null
   return G
 }
@@ -779,10 +799,36 @@ function CityTree({ P, t = 0, reduced, o = 1, centreHi = 0, blocks = {}, line2 =
         if (P) {
           const L = G.list
           const y = k === 'breaks' ? L.breaks : L.y[['root', 'port', 'blocked', 'unblocked'].indexOf(k)]
-          return <Label key={k} x={L.x} y={y} text={text} o={dflt(v.o)} p={dflt(v.p)} hi={v.hi || 0} s={19} w={800} fill={warn ? WARN : PRI} />
+          const sy = y - 7, tx = k === 'breaks' ? L.x : L.x + 48
+          const sw = k === 'root'
+            ? <rect x={L.x + 4} y={sy - 10} width={30} height={20} rx="5" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" />
+            : k === 'port'
+              ? <line x1={L.x + 2} y1={sy} x2={L.x + 36} y2={sy} stroke={tint(SEC, 40)} strokeWidth="11" strokeLinecap="round" />
+              : k === 'blocked'
+                ? <Barricade x={L.x + 19} y={sy} vertical />
+                : k === 'unblocked'
+                  ? <line x1={L.x + 2} y1={sy} x2={L.x + 36} y2={sy} stroke={WARN} strokeWidth="4" strokeDasharray="7 5" strokeLinecap="round" />
+                  : null
+          return (
+            <g key={k} opacity={dflt(v.o)}>
+              {sw}
+              <Label x={tx} y={y} text={text} p={dflt(v.p)} hi={v.hi || 0} s={19} w={800} fill={warn ? WARN : PRI} />
+            </g>
+          )
         }
         const q = G.tags[k]
-        return <Tag key={k} x={q[0]} y={q[1]} anchor="middle" text={text} o={dflt(v.o)} p={dflt(v.p)} hi={v.hi || 0} tone={warn ? 'warn' : 'neutral'} w={800} />
+        const lead = k === 'port' ? pointAlong(G.radial.TL, 0.5) : null
+        return (
+          <g key={k}>
+            {lead && (
+              <g opacity={dflt(v.o)}>
+                <line x1={q[0]} y1={q[1] - 16} x2={lead[0]} y2={lead[1] + 4} stroke={PRI} strokeWidth="2" />
+                <circle cx={lead[0]} cy={lead[1]} r="5" fill={PRI} />
+              </g>
+            )}
+            <Tag x={q[0]} y={q[1]} anchor={q[2]} text={text} o={dflt(v.o)} p={dflt(v.p)} hi={v.hi || 0} tone={warn ? 'warn' : 'neutral'} w={800} />
+          </g>
+        )
       })}
     </g>
   )
@@ -902,8 +948,8 @@ function MacCard({ P, o = 1, rowO = 0, rowP = 1, port = '', portP = 1, portWarn 
 // dashed "TTL" cell and a neutral ✕. Desktop x 280–680, y 296–360 and 368–432; phone y 440–500 and 510–570.
 function TtlCards({ P, o = 1, c1 = 0, c1P = 1, ttlHi = 0, countP = 0, c2 = 0, c2P = 1, ghostX = 0 }) {
   if (o <= 0.001) return null
-  const R1 = P ? [24, 440, 516, 500] : [280, 296, 680, 360]
-  const R2 = P ? [24, 510, 516, 570] : [280, 368, 680, 432]
+  const R1 = P ? [24, 440, 516, 500] : [300, 290, 672, 354]
+  const R2 = P ? [24, 510, 516, 570] : [300, 362, 672, 426]
   const count = P ? '64 → 63 → … → 0' : '64 → 63 → … → 0: dropped'
   const l1 = P ? 'IP packet: TTL' : 'IP packet · TTL'
   const l2a = P ? 'Ethernet frame' : 'Ethernet frame · no TTL field'
@@ -914,7 +960,7 @@ function TtlCards({ P, o = 1, c1 = 0, c1P = 1, ttlHi = 0, countP = 0, c2 = 0, c2
     </g>
   )
   const ttlX = R1[0] + 16 + boldW(l1.replace(/TTL$/, ''), 19)
-  const cell = P ? [430, 522, 64, 36] : [612, 382, 56, 36]
+  const cell = P ? [430, 522, 64, 36] : [612, 376, 52, 36]
   return (
     <g opacity={o} data-obj="ttl cards">
       {card(R1, c1, (
@@ -1037,7 +1083,8 @@ function LlOpen({ A, P }) {
     },
     {
       o: solid('two5'), outline: outline(0), titleP: tp(A, 'two5', 'Desk ports'),
-      subO: expandSubs(P, 1, [(n) => A.p('thirty5', 0.3, n * 0.25), A.p('visitor5', 0.3)]),
+      // (while it glows, the first line is drawn again in text-primary over the highlight, so the grey one steps aside)
+      subO: expandSubs(P, 1, [(n) => A.p('thirty5', 0.3, n * 0.25) * (1 - pulse(A.since('traffic5'), 1.1)), A.p('visitor5', 0.3)]),
       subP: expandSubs(P, 1, [(n) => A.p('thirty5', 0.5, n * 0.25, lin), tp(A, 'visitor5', 'a visitor’s switch?')]),
       hi: Math.max(cardHi('out5'), cardHi('spanning8')),
       glyphHi: pulse(A.since('traffic5'), 1.0) * 0,
@@ -1065,7 +1112,6 @@ function LlOpen({ A, P }) {
     : { c3: [56, 294], cw: 262, glyphDx: 30, glyphY: 30, sub: 62, lh: 24, c2: [322, 104] }
   const ends = [[G.links.t23[0], 0], [G.links.t23[1], 1], [G.links.t24[0], 2], [G.links.t24[1], 3]]
   const qPos = P ? [[270, 140], [270, 300]] : [[480, 120], [480, 300]]
-  const pillY = qPos[1][1]
   const busyText = 'busy'
   return (
     <g data-obj="ll open">
@@ -1082,11 +1128,12 @@ function LlOpen({ A, P }) {
           ghostLink={{ o: ghostLine, p: A.p('cable0', 0.6) }}
           trunks={{
             t23: { o: t23P > 0 ? 1 : 0, p: t23P, hi: Math.max(linksGlow, bothGlow) },
-            t24: { o: t24P > 0 ? 1 : 0, p: t24P, hi: Math.max(linksGlow, upGlow, bothGlow), blocked: blk },
+            t24: { o: t24P > 0 ? 1 : 0, p: t24P, hi: Math.max(linksGlow, upGlow, bothGlow), blocked: blk, blockAt: BLOCK_AT(P) },
           }}
+          roles={P ? { 'BldgSW2.t24': { text: 'blocking', o: blk, hi: pillHi } } : {}}
           ports={{ 'BldgSW.t23': { o: A.p('switches1', 0.2), p: portP }, 'BldgSW2.t23': { o: A.p('switches1', 0.2, 0.15), p: portP }, 'BldgSW.t24': { o: A.p('switches1', 0.2, 0.3), p: portP }, 'BldgSW2.t24': { o: A.p('switches1', 0.2, 0.45), p: portP } }}
           flows={[
-            ...(fwdO > 0.001 ? [{ link: 't24', dir: -1, text: 'upload', p: Math.min(0.4, fwdP * 0.4), o: fwdO }] : []),
+            ...(fwdO > 0.001 ? [{ link: 't24', dir: 1, text: 'upload', p: Math.min(0.84, fwdP * 0.84), o: fwdO }] : []),
             ...(upTrain != null ? [0, 1, 2].map(j => { const d = upTrain - j * 0.2, u = ((d % 1) + 1) % 1; return { link: 't23', dir: -1, text: 'upload', p: u, o: d < 0 ? 0 : clamp(Math.min(u, 1 - u) / 0.07) } }) : []),
           ]}
         />
@@ -1099,8 +1146,11 @@ function LlOpen({ A, P }) {
         {/* the two "?" pills; the lower one becomes "blocking", the upper one an amber "busy" tag */}
         <QDisc x={qPos[0][0]} y={qPos[0][1]} o={qO * (1 - busy)} />
         <QDisc x={qPos[1][0]} y={qPos[1][1]} o={qO * (1 - blk)} />
-        <RolePill P={P} x={qPos[1][0]} y={pillY} text="blocking" o={blk} hi={pillHi} />
-        <Label x={qPos[1][0]} y={P ? 334 : 334} anchor="middle" text="on purpose" o={purpose} p={tp(A, 'purpose3', 'on purpose')} fill={SEC} />
+        {/* the blocked port's pill: desktop under BldgSW2's "Fa0/24" (the role lane would sit on the port name), with "on
+            purpose" on its line; phones use SwitchPair's role pill and put "on purpose" under it, between the switch names */}
+        {!P && <RolePill x={700} y={302} anchor="end" text="blocking" o={blk} hi={pillHi} />}
+        {!P && <Label x={700 - pillW('blocking') - 8} y={309} anchor="end" text="on purpose" o={purpose} p={tp(A, 'purpose3', 'on purpose')} fill={SEC} />}
+        {P && <Label x={300} y={276} anchor="middle" text="on purpose" o={purpose} p={tp(A, 'purpose3', 'on purpose')} fill={SEC} />}
         {busy > 0.001 && (
           <g opacity={busy}>
             <Tag x={qPos[0][0]} y={qPos[0][1]} anchor="middle" text={busyText} tone="warn" w={800} />
@@ -1115,8 +1165,8 @@ function LlOpen({ A, P }) {
         {/* b3: the rejected first guess */}
         {ghostO > 0.001 && (
           <g opacity={ghostO}>
-            <Tag x={qPos[1][0] - (P ? 20 : 0)} y={356} anchor="middle" text="bad cable? dead port?" tone="soft" dash />
-            <XBadge x={P ? 138 : 592} y={356} s={0.6} o={ghostX} tone="neutral" />
+            <Tag x={P ? 270 : 450} y={P ? 330 : 346} anchor="middle" text="bad cable? dead port?" tone="soft" dash />
+            <XBadge x={P ? 134 : 312} y={P ? 330 : 346} s={0.6} o={ghostX} tone="neutral" />
           </g>
         )}
         {/* phone legend for the riding dots */}
@@ -1132,7 +1182,12 @@ function LlOpen({ A, P }) {
         const gx = c3x + BG.cw - BG.glyphDx, gy = c3y + BG.glyphY
         return (
           <g>
-            {c2SubGlow > 0.001 && glowBox(c2x + 18, c2y + BG.sub - 18, P ? 120 : 200, P ? 46 : 22, c2SubGlow, 6)}
+            {c2SubGlow > 0.001 && (
+              <g opacity={c2SubGlow}>
+                <rect x={c2x + 14} y={c2y + BG.sub - 20} width={P ? 124 : 206} height={P ? 50 : 26} rx="6" fill={WARN} fillOpacity="0.12" stroke={WARN} strokeWidth="2" />
+                {(P ? ['30 s before', 'it works'] : ['30 s before it works']).map((l, i) => <Txt key={i} x={c2x + (P ? 20 : 24)} y={c2y + BG.sub + i * BG.lh} s={19} w={700} anchor="start">{l}</Txt>)}
+              </g>
+            )}
             {mystO > 0.001 && (
               <g opacity={mystO * A.p('three6', 0.3)}>
                 {mystGlow > 0.001 && <circle cx={gx - (P ? 24 : 30)} cy={gy} r={16 + 4 * mystGlow} fill={WARN} opacity={0.32 * mystGlow} />}
@@ -1168,9 +1223,20 @@ function LlOpen({ A, P }) {
 // 5 · loop — Why loops are deadly (`stp-loop`)
 // ====================================================================================================================
 // a copy riding the pair's loop: desktop KIT Chip (s 0.75), phone a text-less dot (A7)
-function CopyChip({ P, q, text = 'copy', o = 1, glow = 0 }) {
+// (phones: a 14-unit arrow pointing the way the copy travels, when `dir` [dx, dy] is given)
+function CopyChip({ P, q, text = 'copy', o = 1, glow = 0, dir }) {
   if (o <= 0.001 || !q) return null
   const gk = clamp(glow)
+  if (P && dir) {
+    const L = Math.hypot(dir[0], dir[1]) || 1, ux = dir[0] / L, uy = dir[1] / L
+    const tip = [q[0] + ux * 9, q[1] + uy * 9], bl = [q[0] - ux * 7 - uy * 7, q[1] - uy * 7 + ux * 7], br = [q[0] - ux * 7 + uy * 7, q[1] - uy * 7 - ux * 7]
+    return (
+      <g opacity={o}>
+        {gk > 0.001 && <circle cx={q[0]} cy={q[1]} r={15 + 4 * gk} fill={WARN} opacity={0.35 * gk} />}
+        <path d={`M ${tip[0]} ${tip[1]} L ${bl[0]} ${bl[1]} L ${br[0]} ${br[1]} Z`} fill={PRI} stroke="var(--background)" strokeWidth="2" strokeLinejoin="round" />
+      </g>
+    )
+  }
   return (
     <g>
       {gk > 0.001 && <circle cx={q[0]} cy={q[1]} r={(P ? 14 : 26) + 4 * gk} fill={WARN} opacity={0.35 * gk} />}
@@ -1186,12 +1252,42 @@ function loopFr(G) {
   return { a: L1 / tot, half: (L1 + V) / tot, v: V / tot }
 }
 const wrap1 = u => ((u % 1) + 1) % 1
+const plen = pts => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
+// the loop: desktop = SwitchPair's two links; phone = a racetrack (cables at y 168 / 232, 64 apart) so the circling copies
+// can be followed on a small screen (the phone pair's links are only 20 units apart)
+function loopGeo(P, G) {
+  if (!P) return { ...loopFr(G), loop: G.loop, t23: G.links.t23, t24: G.links.t24, ends: [G.links.t23[0], G.links.t24[0]], trace: [[270, 184], [690, 184], [690, 236], [270, 236], [270, 184]], box: [60, 128, 910, 306] }
+  const t23 = [[174, 194], [196, 168], [344, 168], [366, 194]], t24 = [[174, 206], [196, 232], [344, 232], [366, 206]]
+  const L1 = plen(t23), V = 12, tot = 2 * L1 + 2 * V
+  return {
+    a: L1 / tot, half: (L1 + V) / tot, v: V / tot, loop: [...t23, ...[...t24].reverse(), t23[0]], t23, t24, ends: [t23[0], t24[0]],
+    trace: [[166, 192], [190, 156], [350, 156], [374, 192], [374, 208], [350, 244], [190, 244], [166, 208], [166, 192]], box: [24, 132, 516, 312],
+  }
+}
+// the phone racetrack's two cables (hi glow, amber what-if cut on t23, the storm's red, thick)
+function RaceTrack({ LG, hi = 0, cut = 0, red = 0, thick = 0 }) {
+  const w = mix(3, 5, clamp(thick))
+  const line = (pts, k, c = SEC) => <path key={k} d={dOf(pts)} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+  const [a, b, c, d] = LG.t23
+  const t23 = cut > 0.001 ? [[a, b, [258, 168]], [[282, 168], c, d]] : [LG.t23]
+  return (
+    <g data-obj="racetrack">
+      {hi > 0.001 && [LG.t23, LG.t24].map((pts, i) => <path key={`h${i}`} d={dOf(pts)} fill="none" stroke={WARN} strokeWidth={w + 9} strokeLinecap="round" strokeLinejoin="round" opacity={0.35 * clamp(hi)} />)}
+      {t23.map((pts, i) => line(pts, `a${i}`, cut > 0.5 ? WARN : SEC))}
+      {line(LG.t24, 'b')}
+      {cut > 0.001 && [262, 278].map(x => <line key={x} x1={x - 4} y1={178} x2={x + 4} y2={158} stroke={WARN} strokeWidth="3" strokeLinecap="round" opacity={clamp(cut)} />)}
+      {red > 0.001 && [LG.t23, LG.t24].map((pts, i) => <path key={`r${i}`} d={dOf(pts)} fill="none" stroke={FAULT} strokeWidth={w + 1} strokeLinecap="round" strokeLinejoin="round" opacity={clamp(red)} />)}
+    </g>
+  )
+}
 function StpLoop({ A, P }) {
   const R = A.reduced
   const T = sceneT(A, 'loop')
   const G = pairGeo(P, 'p2')
-  const F = loopFr(G)
-  const at = u => pointAlong(G.loop, wrap1(u))
+  const F = loopGeo(P, G)
+  const at = u => pointAlong(F.loop, wrap1(u))
+  // the travel direction of a copy at u moving with sign sg along the loop (phones draw it as an arrow)
+  const dirAt = (u, sg) => { const q0 = at(u), q1 = at(u + 0.004 * sg); return [q1[0] - q0[0], q1[1] - q0[1]] }
   const ease = easeInOut
   // ---- leaves on b6 «favorite» (A8: the wall loop starts drawing at +0.3 s)
   const pairO = 1 - A.p('favorite6', 0.4)
@@ -1204,7 +1300,7 @@ function StpLoop({ A, P }) {
   const traceP = A.p('paths0', 1.0, 0, lin)
   const traceO = A.p('paths0', 0.2) * (1 - A.p('broadcast1', 0.4))
   const loopTag = A.p('loop0', 0.3) * (1 - A.p('off1', 0.35))
-  const loopRect = P ? [[170, 180], [370, 180], [370, 220], [170, 220], [170, 180]] : [[270, 184], [690, 184], [690, 236], [270, 236], [270, 184]]
+  const loopRect = F.trace
   // b1
   const topTxt = seq(A, [['box1', 'spanning tree: on by default'], ['off1', 'what if: spanning tree off']])
   const topO = A.p('box1', 0.3) * (1 - A.p('favorite6', 0.4))
@@ -1230,7 +1326,7 @@ function StpLoop({ A, P }) {
   }
   const dX = dOf2(0), dY = dOf2(0.15)
   const startU = { X: F.a, Y: F.half }
-  const named = dX == null ? [] : [{ u: startU.X - dX }, { u: startU.Y + dY }]
+  const named = dX == null ? [] : [{ u: startU.X - dX, sg: -1 }, { u: startU.Y + dY, sg: 1 }]
   const copyO = A.b === 1 ? A.p('floods1', 0.3) : 1
   // b2: BldgSW floods each copy down to LabPC and up the stub (they fade at the ends)
   const sideP = A.p('floods2', 0.8, 0, ease)
@@ -1250,22 +1346,23 @@ function StpLoop({ A, P }) {
   const d2 = Math.max(0, v * (sinceX(A, 'loop', 'arp4') - 0.6))
   const d3 = Math.max(0, v * (sinceX(A, 'loop', 'dhcp4') - 0.6))
   const more = [
-    { u: F.a - d2, o: arp2O }, { u: F.half + d2, o: arp2O },
-    { u: d3, o: A.p('dhcp4', 0.3, 0.6) }, { u: 1 - F.v - d3, o: A.p('dhcp4', 0.3, 0.6) },
+    { u: F.a - d2, o: arp2O, sg: -1 }, { u: F.half + d2, o: arp2O, sg: 1 },
+    { u: d3, o: A.p('dhcp4', 0.3, 0.6), sg: 1 }, { u: 1 - F.v - d3, o: A.p('dhcp4', 0.3, 0.6), sg: -1 },
   ]
+  // «seconds»: more broadcasts keep arriving; in this two-cable room each one adds exactly two copies (a pair every 0.25 s)
   const flood = A.p('seconds4', 0.8)
-  const extra = Array.from({ length: 8 }, (_, i) => ({ u: (i % 2 ? 1 : -1) * v * T + i * 0.125 + 0.06, o: flood * clamp(A.p('seconds4', 0.3, i * 0.12)) }))
+  const sSec = Math.max(0, sinceX(A, 'loop', 'seconds4'))
+  const pairs = A.on('seconds4') ? Math.floor(sSec / 0.25) + 1 : 0
+  const extra = Array.from({ length: 8 }, (_, i) => ({ u: (i % 2 ? 1 : -1) * v * T + i * 0.125 + 0.06, sg: i % 2 ? 1 : -1, o: Math.floor(i / 2) < pairs ? clamp((sSec - Math.floor(i / 2) * 0.25) / 0.2) : 0 }))
   const dieGlow = pulse(A.since('die4'), 1.0)
   const storm = A.p('storm4', 0.4) * (1 - A.p('favorite6', 0.4))
   const ctr = (() => {
     if (!A.on('worse4')) return null
-    if (A.on('seconds4')) {
-      const s = Math.max(0, sinceX(A, 'loop', 'seconds4'))
-      return `copies circling: ${Math.round(6 * Math.pow(2, Math.min(s, 2.4) * 3.2))}`
-    }
-    if (A.on('dhcp4')) return 'copies circling: 6'
-    if (A.on('arp4')) return 'copies circling: 4'
-    return 'copies circling: 2'
+    const lab = P ? 'copies: ' : 'copies circling: '
+    if (A.on('seconds4')) return `${lab}${6 + 2 * pairs}`
+    if (A.on('dhcp4')) return `${lab}6`
+    if (A.on('arp4')) return `${lab}4`
+    return `${lab}2`
   })()
   const ctrO = A.p('worse4', 0.35) * (1 - A.p('storm4', 0.3))
   const insetO = A.p('three4', 0.4) * (1 - A.p('tables5', 0.4))
@@ -1285,9 +1382,9 @@ function StpLoop({ A, P }) {
     ...named.map(c => ({ ...c, o: copyO * (A.b >= 6 ? 0 : 1), glow: Math.max(foreverGlow, dieGlow, A.b === 2 ? twoPulse : 0) })),
     ...more.map(c => ({ ...c, glow: dieGlow })),
     ...extra,
-  ].map(c => ({ ...c, text: dots ? '' : 'copy' }))
+  ].map(c => ({ ...c, text: dots ? '' : 'copy', dir: P ? dirAt(c.u, c.sg || 1) : null }))
   const accLab = G.access.LabPC, accImg = G.access.ImagingPC
-  const legend = seq(A, [['broadcast1', '● copies of one ARP broadcast', 'whole'], ['worse4', '● broadcast copies', 'whole']])
+  const legend = seq(A, [['broadcast1', '▸ copies of one ARP broadcast', 'whole'], ['worse4', '▸ broadcast copies', 'whole']])
   const legendO = A.p('broadcast1', 0.3) * (1 - A.p('favorite6', 0.3))
   return (
     <g data-obj="stp loop">
@@ -1295,20 +1392,28 @@ function StpLoop({ A, P }) {
         <SwitchPair P={P} t={T} reduced={R} links={2}
           nodes={{ LabPC: { addrO: 1 }, ImagingPC: { addrO: 1 }, BldgSW: { hi: arriveGlow * 0.8 } }}
           stub={{ o: 1, text: P ? 'to routers' : 'to NewBldg + BldgR2' }}
-          trunks={{
+          trunks={P ? { t23: { o: 0 }, t24: { o: 0 } } : {
             t23: { hi: redGlow, cut: cutK, thick: flood, red: storm },
             t24: { hi: redGlow, thick: flood, red: storm },
           }}
-          ports={{ 'BldgSW.t23': {}, 'BldgSW2.t23': {}, 'BldgSW.t24': {}, 'BldgSW2.t24': {} }}
-          whatIf={whatIf}
+          ports={P ? {} : { 'BldgSW.t23': {}, 'BldgSW2.t23': {}, 'BldgSW.t24': {}, 'BldgSW2.t24': {} }}
         />
+        {P && (
+          <g>
+            <RaceTrack LG={F} hi={redGlow} cut={cutK} red={storm} thick={flood} />
+            <Lt x={204} y={154} s={19} w={700} anchor="start">Fa0/23</Lt>
+            <Lt x={204} y={258} s={19} w={700} anchor="start">Fa0/24</Lt>
+          </g>
+        )}
+        {/* the what-if frame (drawn here, not by SwitchPair, so it carries no second "what if" tag: the top-lane chip says it) */}
+        {whatIf > 0.001 && <rect x={F.box[0]} y={F.box[1]} width={F.box[2] - F.box[0]} height={F.box[3] - F.box[1]} rx="16" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="10 7" opacity={whatIf} data-obj="what if" />}
         <Trace pts={loopRect} o={traceO} p={traceP} />
         <Tag x={P ? 270 : 480} y={320} anchor="middle" text="why?" tone="neutral" o={whyO} w={800} />
         <Tag x={P ? 270 : 480} y={320} anchor="middle" text="loop" tone="warn" o={loopTag} w={800} />
         <OkDot x={P ? 460 : 790} y={P ? 360 : 380} r={11} o={upOk} />
         {/* b1: the ARP broadcast leaves ImagingPC */}
         {arpO > 0.001 && <CopyChip P={P} q={pointAlong([accImg[1], accImg[0]], arpP)} text="ARP" o={arpO} />}
-        {!P && <Label x={776} y={266} text="who has .193?" o={whoO} p={tp(A, 'address1', 'who has .193?')} />}
+        {!P && <Label x={896} y={290} anchor="end" text="who has .193?" o={whoO} p={tp(A, 'address1', 'who has .193?')} />}
         {/* b2: the side copies */}
         {sideO > 0.001 && (
           <g>
@@ -1323,9 +1428,9 @@ function StpLoop({ A, P }) {
         {A.b === 5 && [dupP1, dupP2].map((k, i) => k > 0.001 && <CopyChip key={`dup${i}`} P={P} q={pointAlong([accLab[0], accLab[1]], k)} o={1 - clamp((k - 0.85) / 0.15)} />)}
         <Tag x={P ? 150 : 290} y={P ? 360 : 380} anchor="middle" text="×2" tone="warn" o={dupTag} w={800} />
         {/* the copies on the loop */}
-        {loopCopies.map((c, i) => <CopyChip key={`c${i}`} P={P} q={at(c.u)} text={c.text} o={dflt(c.o) * pairO} glow={c.glow || 0} />)}
+        {loopCopies.map((c, i) => <CopyChip key={`c${i}`} P={P} q={at(c.u)} text={c.text} o={dflt(c.o) * pairO} glow={c.glow || 0} dir={c.dir} />)}
         {/* the arriving flash at BldgSW's link ends (b5) */}
-        {arriveGlow > 0.001 && [G.links.t23[0], G.links.t24[0]].map((q, i) => <circle key={`ar${i}`} cx={q[0]} cy={q[1]} r={12 + 6 * arriveGlow} fill={WARN} opacity={0.45 * arriveGlow} />)}
+        {arriveGlow > 0.001 && F.ends.map((q, i) => <circle key={`ar${i}`} cx={q[0]} cy={q[1]} r={12 + 6 * arriveGlow} fill={WARN} opacity={0.45 * arriveGlow} />)}
         {/* b3: TTL cards + ∞ */}
         <TtlCards P={P} o={ttlO} c1={c1} c1P={c1P} ttlHi={pulse(A.since('ttl3k1'), 1.0)} countP={countP} c2={c2} c2P={c2P} ghostX={A.p('ttl3', 0.35, 0, backOut)} />
         <Tag x={P ? 270 : 480} y={P ? 290 : 270} anchor="middle" text="∞" tone="warn" o={infO} s={22} w={900} />
@@ -1334,9 +1439,9 @@ function StpLoop({ A, P }) {
         <Tag x={P ? 270 : 480} y={330} anchor="middle" text="broadcast storm" tone="fault" o={storm} w={800} />
         {/* b4: the inset: one copy in, two out, then four */}
         {insetO > 0.001 && (() => {
-          const [x0, y0, x1, y1] = P ? [24, 450, 516, 550] : [560, 458, 920, 516]
-          const cy = (y0 + y1) / 2, sx = P ? 130 : 650
-          const inA = [P ? 44 : 576, cy], inB = [sx - 30, cy]
+          const [x0, y0, x1, y1] = P ? [24, 450, 516, 550] : [540, 464, 900, 516]
+          const cy = (y0 + y1) / 2, sx = P ? 130 : 630
+          const inA = [P ? 44 : 556, cy], inB = [sx - 30, cy]
           const outs = [[[sx + 30, cy - 6], [sx + (P ? 100 : 80), cy - (P ? 26 : 22)]], [[sx + 30, cy + 6], [sx + (P ? 100 : 80), cy + (P ? 26 : 22)]]]
           const nTxt = mult2 > 0.5 ? '1 → 2 → 4' : '1 → 2'
           return (
@@ -1349,7 +1454,7 @@ function StpLoop({ A, P }) {
                 ? <circle cx={mix(inA[0], inB[0], ins1 * 2)} cy={cy} r="7" fill={PRI} opacity={clamp(ins1 * 6)} />
                 : outs.map((o2, i) => <circle key={i} cx={mix(o2[0][0], o2[1][0], (ins1 - 0.5) * 2)} cy={mix(o2[0][1], o2[1][1], (ins1 - 0.5) * 2)} r="7" fill={PRI} />)}
               {mult > 0.001 && outs.map((o2, i) => <circle key={`m${i}`} cx={o2[1][0] - 4} cy={o2[1][1] + (i ? 12 : -12)} r="6" fill={PRI} opacity={mult2} />)}
-              <Txt x={P ? 270 : 760} y={cy + 7} s={20} w={800} anchor="start" mono o={ins1 > 0.5 ? 1 : 0}>{nTxt}</Txt>
+              <Txt x={P ? 270 : 740} y={cy + 7} s={20} w={800} anchor="start" mono o={ins1 > 0.5 ? 1 : 0}>{nTxt}</Txt>
             </g>
           )
         })()}
@@ -1450,15 +1555,15 @@ function StpAnswer({ A, P }) {
         <SwitchPair P={P} t={T} reduced={R} links={2}
           nodes={{ LabPC: { addrO: 1 }, ImagingPC: { addrO: 1 }, BldgSW: { sub: 'bridge', subO: bridgeO }, BldgSW2: { sub: 'bridge', subO: bridgeO } }}
           stub={{ o: 1, text: P ? 'to routers' : 'to NewBldg + BldgR2' }}
-          trunks={{ t23: { hi: redGlow, cut: cutK }, t24: { hi: redGlow + pulse(A.since('connected1'), 1.0), blocked } }}
+          trunks={{ t23: { hi: redGlow, cut: cutK }, t24: { hi: redGlow + pulse(A.since('connected1'), 1.0), blocked, blockAt: BLOCK_AT(P) } }}
           ports={{ 'BldgSW.t23': {}, 'BldgSW2.t23': {}, 'BldgSW.t24': {}, 'BldgSW2.t24': {} }}
           traces={[{ via: ['ImagingPC', 'BldgSW2', 'BldgSW', 'LabPC'], link: 't23', o: pathO, p: pathP, tone: 'ok' }]}
           flows={[
-            ...(dataO > 0.001 ? [{ link: 't24', dir: -1, text: 'data', p: Math.min(0.42, dataP * 0.42), o: dataO }] : []),
+            ...(dataO > 0.001 ? [{ link: 't24', dir: 1, text: 'data', p: Math.min(0.82, dataP * 0.82), o: dataO }] : []),
             ...(bpduOn ? [
               { link: 't23', dir: 1, text: 'BPDU', p: bpU, o: bpO },
               { link: 't23', dir: -1, text: 'BPDU', p: clamp((bp - 0.55) / 1.1), o: bp > 0.55 ? clamp((bp - 0.55) / 0.15) * clamp((2.15 - bp) / 0.3) : 0 },
-              { link: 't24', dir: 1, text: 'BPDU', p: Math.min(0.4, bpU * 0.4), o: bpO },
+              { link: 't24', dir: 1, text: 'BPDU', p: Math.min(0.82, bpU * 0.82), o: bpO },
             ] : []),
           ]}
           bundle={{ o: 0.5 * laterO, p: A.p('aggregation5', 0.6) }}
@@ -1467,14 +1572,14 @@ function StpAnswer({ A, P }) {
         <Tag x={cx} y={320} anchor="middle" text="1 path · no loops" tone="neutral" o={treeTag} p={tp(A, 'tree0', '1 path · no loops')} w={800} />
         {shutO > 0.001 && (
           <g opacity={shutO}>
-            <Tag x={cx} y={306} anchor="middle" text="shut down?" tone="soft" dash />
-            <XBadge x={cx + (P ? 76 : 76)} y={306} s={0.55} o={shutX} tone="neutral" />
+            <Tag x={P ? 370 : 700} y={306} anchor="end" text="shut down?" tone="soft" dash />
+            <XBadge x={(P ? 370 : 700) - boldW('shut down?') - 38} y={306} s={0.55} o={shutX} tone="neutral" />
           </g>
         )}
         {linkTagO > 0.001 && (
           <g opacity={linkTagO}>
-            <Tag x={cx} y={P ? 330 : 346} anchor="middle" text={linkTag.text} tone={linkTag.k === 'fwd' ? 'ok' : 'neutral'} w={800} p={linkTag.k === 'up' ? tp(A, 'connected1', linkTag.text) : 1} />
-            {P && linkTag.k === 'up' && <Txt x={cx} y={366} s={19} w={700} o={A.p('connected1', 0.3, 0.4)}>hears BPDUs</Txt>}
+            <Tag x={P ? 370 : 700} y={P ? 330 : 344} anchor="end" text={linkTag.text} tone={linkTag.k === 'fwd' ? 'ok' : 'neutral'} w={800} p={linkTag.k === 'up' ? tp(A, 'connected1', linkTag.text) : 1} />
+            {P && linkTag.k === 'up' && <Txt x={370} y={366} s={19} w={700} anchor="end" o={A.p('connected1', 0.3, 0.4)}>hears BPDUs</Txt>}
           </g>
         )}
         <Tag x={cx} y={320} anchor="middle" text="every 2 s" tone="neutral" o={everyO * (1 - A.p('picture3', 0.4))} w={800} />
@@ -1483,7 +1588,7 @@ function StpAnswer({ A, P }) {
       </g>
       <TopTag P={P} text={top.text} p={top.p} o={topO} />
       <CityTree P={P} t={T} reduced={R} o={cityO} centreHi={Math.max(centreHi, pTypeHi('root4'))}
-        line2={A.p('switch4', 0.4)} radial={{ TL: { hi: Math.max(routeHi, pTypeHi('road4')) }, TR: { hi: routeHi }, BL: { hi: routeHi, cut: accident }, BR: { hi: routeHi } }}
+        line2={A.p('switch4', 0.4)} radial={{ TL: { hi: Math.max(routeHi, pulse(A.since('road4'), 1.4)) }, TR: { hi: routeHi }, BL: { hi: routeHi, cut: accident }, BR: { hi: routeHi } }}
         radialPulse={radialPulse} bars={bars} lift={lift} cars={cars}
         traces={[{ pts: throughPts, o: throughO, p: throughP }, { pts: detourPts, o: A.p('accident4', 0.2, 0.5) * (1 - A.p('breaks5', 0.4)), p: detourP }]}
         tags={tags} />
@@ -1504,6 +1609,7 @@ function TreeGlyph({ x, y, o = 1 }) {
     </g>
   )
 }
+const OLD1 = 'oldest switch ≈ lowest MAC (usually)'
 function BridgeId({ A, P }) {
   const G = bidGeo(P)
   const cxm = P ? 270 : 480
@@ -1579,24 +1685,15 @@ function BridgeId({ A, P }) {
     if (threeO <= 0.001) return null
     const sep = ' · '
     if (P) {
-      // two lines: "triangle · slower link" / "· imaging room"
-      const l1 = [parts3[0], sep, parts3[1]], l2 = [sep.trimStart(), parts3[2]]
-      const w1 = boldW(l1.join(''), 19), w2 = boldW(l2.join(''), 19)
-      const W = Math.max(w1, w2) + 28
-      const seg = (list, y, hiIdx, w) => {
-        let x = 270 - w / 2
-        return list.map((t, i) => {
-          const tw = boldW(t, 19), x0 = x
-          x += tw
-          const k = hiIdx[i]
-          return <g key={`${y}${i}`}>{k > 0.001 && glowBox(x0 - 2, y - 18, tw + 4, 24, k, 5)}<Txt x={x0} y={y} s={19} w={800} anchor="start">{t}</Txt></g>
-        })
-      }
+      // phones: the three items stacked, one per line (1 · 2 · 3), each glowing on its word
+      const W = Math.max(...parts3.map(t => boldW(`3 · ${t}`, 19))) + 36
       return (
         <g opacity={threeO}>
-          <rect x={270 - W / 2} y={296} width={W} height={60} rx="14" fill="var(--surface)" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />
-          {seg(l1, 320, [partHi[0], 0, partHi[1]], w1)}
-          {seg(l2, 346, [0, partHi[2]], w2)}
+          <rect x={270 - W / 2} y={282} width={W} height={92} rx="14" fill="var(--surface)" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />
+          {parts3.map((t, i) => {
+            const text = `${i + 1} · ${t}`, tw = boldW(text, 19), y = 306 + i * 28
+            return <g key={i}>{partHi[i] > 0.001 && glowBox(270 - tw / 2 - 2, y - 18, tw + 4, 24, partHi[i], 5)}<Txt x={270} y={y} s={19} w={800}>{text}</Txt></g>
+          })}
         </g>
       )
     }
@@ -1621,7 +1718,7 @@ function BridgeId({ A, P }) {
       <BridgeIdBar P={P} barO={1} solid={solid} split={split} priO={priO} macO={macO} priHi={priHi} macHi={macHi}
         priLabel={{ text: priLabelText, p: priLabelP, o: A.p('priority1', 0.3) }}
         macLabel={{ text: macLabel.text, p: macLabel.p, o: A.p('mac1', 0.3) }}
-        priVal={priVal} macVal={macVal} lock={A.p('burned1', 0.35, 0, backOut)} guides={guides}
+        priVal={priVal} macVal={macVal} lock={A.p('burned1', 0.35, 0, backOut)} guides={guides} macDim={A.p('sixteen2', 0.4) * (1 - A.p('mac6', 0.4))}
         cells={{ o: cellsO, top, vlan, topHi, vlanHi }} places={places} half={half}
         brackets={{ you: { o: youBr, hi: topHi }, vlan: { o: vlanBr, label: vlanLabel.text, labelP: vlanLabel.p, labelO: vlanLabelO, labelHi: pulse(A.since('vlan3'), 1.1) } }} />
       {threeTag}
@@ -1629,15 +1726,18 @@ function BridgeId({ A, P }) {
       {P
         ? (
           <g opacity={bidTag}>
-            <Txt x={270} y={112} s={19} w={800} anchor="end">{typ('bridge ID · ', tp(A, 'bridge0', 'bridge ID · '))}</Txt>
-            {glowBox(272, 95, boldW('lower wins', 19), 22, pulse(A.since('lower0'), 1.2), 5)}
-            <Txt x={272} y={112} s={19} w={800} anchor="start" o={lowerO}>lower wins</Txt>
+            <Txt x={24} y={112} s={19} w={800} anchor="start">{typ('bridge ID · ', tp(A, 'bridge0', 'bridge ID · '))}</Txt>
+            {glowBox(24 + boldW('bridge ID · ', 19), 95, boldW('lower wins', 19), 22, pulse(A.since('lower0'), 1.2), 5)}
+            <Txt x={24 + boldW('bridge ID · ', 19) * 0.93} y={112} s={19} w={800} anchor="start" o={lowerO}>lower wins</Txt>
           </g>
         )
         : (
           <g>
-            <Txt x={480} y={84} s={20} w={800} o={bidTag}>{typ('bridge ID', tp(A, 'bridge0', 'bridge ID'))}</Txt>
-            <Txt x={900} y={84} s={20} w={800} anchor="end" o={lowerO}>lower wins</Txt>
+            {/* one title, left-aligned over the bar (never under the step slots, which would read as step names) */}
+            {glowBox(60 + boldW('bridge ID ', 20) * 0.9, 66, boldW('· lower wins', 20) * 0.95, 24, pulse(A.since('lower0'), 1.2), 5)}
+            <text x={60} y={84} fontSize="20" fontWeight="800" fill={PRI} opacity={bidTag} xmlSpace="preserve">
+              {typ('bridge ID', tp(A, 'bridge0', 'bridge ID'))}<tspan opacity={lowerO}>{typ(' · lower wins', tp(A, 'lower0', ' · lower wins'))}</tspan>
+            </text>
           </g>
         )}
       {/* b2: one tree per VLAN */}
@@ -1653,7 +1753,7 @@ function BridgeId({ A, P }) {
       {/* b4: the ladder */}
       <PriorityLadder P={P} o={A.p('steps4', 0.3)} p={ladP} ticks={ticks} labelHi={labelHi} plus={plus} markers={[{ i: 8, text: 'default', o: dflMark }]} />
       {/* b5: = 30, the sum, the chips */}
-      <Label x={G.eq30[0]} y={G.eq30[1]} anchor="middle" text="= 30" o={eq30} s={20} w={800} />
+      <Label x={G.eq30[0]} y={G.eq30[1]} anchor={G.eq30[2]} text="= 30" o={eq30} s={20} w={800} />
       {sumO > 0.001 && <Txt x={G.sum[0]} y={G.sum[1]} s={P ? 20 : 22} w={800} mono o={sumO}>{typ(sumText, sumP)}</Txt>}
       <Tag x={G.chips[0][0]} y={G.chips[0][1]} anchor="middle" text="BldgSW 32798" tone="neutral" o={chip1} hi={chipHi} w={800} />
       <Tag x={G.chips[1][0]} y={G.chips[1][1]} anchor="middle" text="BldgSW2 32798" tone="neutral" o={chip2} hi={chipHi} w={800} />
@@ -1661,8 +1761,19 @@ function BridgeId({ A, P }) {
       {/* b6: the tie */}
       <Txt x={G.eq[0]} y={G.eq[1] + 9} s={28} w={900} fill={WARN} o={eqO}>=</Txt>
       {!P && <Label x={G.tieTag[0]} y={G.tieTag[1]} anchor="end" text="tie → lower MAC wins" o={tieTag} p={tp(A, 'mac6', 'tie → lower MAC wins')} s={20} w={800} />}
-      <Label x={G.oldTag[0]} y={G.oldTag[1]} anchor="middle" text="oldest switch = lowest MAC" o={oldO} p={tp(A, 'oldest6', 'oldest switch = lowest MAC', 0.2)} hi={oldHi} s={20} w={800} />
-      <Label x={G.oldTag2[0]} y={G.oldTag2[1]} anchor="middle" text="(not: first powered on)" o={old2} p={tp(A, 'older6', '(not: first powered on)')} fill={SEC} />
+      {/* (the narration hedges, so the label does too) desktop: one line, the guard appended on «older»; phones: two lines */}
+      {P
+        ? (
+          <g>
+            <Label x={G.oldTag[0]} y={G.oldTag[1]} anchor="middle" text={OLD1} o={oldO} p={tp(A, 'oldest6', OLD1, 0.2)} hi={oldHi} s={19} w={800} />
+            <Label x={G.oldTag2[0]} y={G.oldTag2[1]} anchor="middle" text="(not: first powered on)" o={old2} p={tp(A, 'older6', '(not: first powered on)')} fill={SEC} />
+          </g>
+        )
+        : (
+          <g>
+            <Label x={G.oldTag[0]} y={G.oldTag[1]} anchor="middle" text={A.on('older6') ? `${OLD1} · not first powered on` : OLD1} o={oldO} p={A.on('older6') ? appendP(A, 'older6', OLD1, `${OLD1} · not first powered on`) : tp(A, 'oldest6', OLD1, 0.2)} hi={oldHi} s={20} w={800} />
+          </g>
+        )}
     </g>
   )
 }
@@ -1675,10 +1786,34 @@ function SumLines({ P, side, lines = [], o = 1, hi = 0 }) {
   if (o <= 0.001) return null
   const G = triGeo(P)
   const x = P ? G.sum.x : (side === 'SW3' ? G.sumR.x : G.sumL.x)
-  const ys = P ? G.sum.y : (side === 'SW3' ? G.sumR.y : G.sumL.y)
+  // phones: SW2's two lines, then SW3's under them (both stay); desktop: SW3's lane at 19 units so it ends before x 912
+  const ys = P ? (side === 'SW3' ? G.sum.y3 : G.sum.y) : (side === 'SW3' ? G.sumR.y : G.sumL.y)
   return (
     <g opacity={o} data-obj="sums">
-      {lines.map((l, i) => l && dflt(l.o) > 0.001 && <Label key={i} x={x} y={ys[i]} text={l.text} o={dflt(l.o)} p={dflt(l.p)} fill={l.ok ? OK : WARN} hi={hi} s={P ? 19 : 20} w={800} />)}
+      {lines.map((l, i) => l && dflt(l.o) > 0.001 && <Label key={i} x={x} y={ys[i]} text={l.text} o={dflt(l.o)} p={dflt(l.p)} fill={l.ok ? OK : WARN} hi={hi} s={P || side === 'SW3' ? 19 : 20} w={800} />)}
+    </g>
+  )
+}
+const COST_STRIP = '10M·100 · 100M·19 · 1G·4 · 10G·2'
+function CostStrip({ o = 1, hi = 0, hiSeg = 0 }) {
+  if (o <= 0.001) return null
+  const segs = COST_STRIP.split(' · ')
+  const w = boldW(COST_STRIP, 19) * 0.93
+  const gap = boldW(' · ', 19) * 0.93
+  const xs = segs.map((_, i) => 270 - w / 2 + segs.slice(0, i).reduce((a, sg) => a + boldW(sg, 19) * 0.93 + gap, 0))
+  return (
+    <g opacity={o} data-obj="cost strip">
+      {glowBox(270 - w / 2 - 6, 97, w + 12, 24, hi, 6)}
+      {segs.map((sg, i) => {
+        const tw = boldW(sg, 19) * 0.93, x0 = xs[i]
+        return (
+          <g key={i}>
+            {i === 1 && glowBox(x0 - 3, 97, tw + 6, 24, hiSeg, 5)}
+            <Txt x={x0} y={114} s={19} w={800} anchor="start" fill={i === 1 && hiSeg > 0.5 ? WARN : PRI}>{sg}</Txt>
+            {i < segs.length - 1 && <Txt x={x0 + tw + gap / 2} y={114} s={19} w={800} fill={SEC}>·</Txt>}
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -1765,7 +1900,9 @@ function ElectionScene({ A, P }) {
   const cost0O = A.p('center3', 0.35)
   const measured = A.p('measured3', 0.6, 0, lin) * (A.b === 3 ? 1 : 0)
   // ---- b4
-  const tableO = P ? A.p('speed4', 0.35) * (1 - A.p('direct5', 0.35)) + A.p('short5', 0.35) * (1 - A.p('three6', 0.35)) : A.p('speed4', 0.35)
+  // phones: the 2 × 2 grid folds on «direct» and the costs stay on as one strip under the step chips (into slow-link)
+  const tableO = P ? A.p('speed4', 0.35) * (1 - A.p('direct5', 0.35)) : A.p('speed4', 0.35)
+  const stripO = P ? A.p('direct5', 0.35, 0.2) : 0
   const rows = [A.p('hundred4', 0.3), A.p('nineteen4', 0.3), A.p('gigabit4', 0.3), A.p('ten4', 0.3)]
   const row3Hi = pulse(A.since('four4'), 1.3)
   const tableHi = Math.max(pulse(A.since('short5'), 1.3), P ? pulse(A.since('bigger5'), 1.1) : 0)
@@ -1775,7 +1912,8 @@ function ElectionScene({ A, P }) {
   const tr1P = A.p('direct5', 0.8, 0, lin), tr2P = A.p('round5', 0.8, 0, lin)
   const won = A.p('cheaper5', 0.35)
   const reset6 = A.p('three6', 0.35)
-  const tr1O = A.p('direct5', 0.2) * (1 - reset6) * (1 - A.p('sw3b5', 0.35))
+  // (on «round» only the round path is lit; the direct one comes back, solid, on «cheaper»)
+  const tr1O = A.p('direct5', 0.2) * (1 - reset6) * (1 - A.p('sw3b5', 0.35)) * (1 - 0.85 * A.p('round5', 0.3) * (1 - A.p('cheaper5', 0.3)))
   const tr2O = A.p('round5', 0.2) * (1 - won)
   const sum2 = [
     { text: P ? 'SW2 direct: 4' : 'direct: 4', p: tp(A, 'direct5', P ? 'SW2 direct: 4' : 'direct: 4'), o: A.p('direct5', 0.3) },
@@ -1784,11 +1922,11 @@ function ElectionScene({ A, P }) {
   if (won > 0.5) sum2[0].ok = 1
   const sum3 = [
     { text: P ? 'SW3 direct: 4' : 'direct: 4', p: tp(A, 'sw3b5', P ? 'SW3 direct: 4' : 'direct: 4'), o: A.p('sw3b5', 0.3), ok: 1 },
-    { text: P ? 'via SW2: 4 + 4 = 8' : 'SW2: 4 + 4 = 8', p: tp(A, 'sw3b5', P ? 'via SW2: 4 + 4 = 8' : 'SW2: 4 + 4 = 8', 0.5), o: A.p('sw3b5', 0.3, 0.5) },
+    { text: 'via SW2: 4 + 4 = 8', p: tp(A, 'sw3b5', 'via SW2: 4 + 4 = 8', 0.5), o: A.p('sw3b5', 0.3, 0.5) },
   ]
-  // phone: SW2's sums give way to SW3's; both clear on «short» (the grid returns)
-  const sum2O = P ? 1 - A.p('sw3b5', 0.3) : 1 - reset6
-  const sum3O = P ? 1 - A.p('short5', 0.3) : 1 - reset6
+  // both sides' sums stay until step three (phones: SW2's two lines, SW3's under them)
+  const sum2O = 1 - reset6
+  const sum3O = 1 - reset6
   const biggerO = A.p('bigger5', 0.35) * (1 - reset6)
   // ---- roles
   const roles = {}
@@ -1797,12 +1935,16 @@ function ElectionScene({ A, P }) {
   if (!P && A.on('done6')) { roles['SW1.s12'] = { text: 'designated', o: A.p('done6', 0.35), p: tp(A, 'done6', 'designated') }; roles['SW1.s13'] = { text: 'designated', o: A.p('done6', 0.35, 0.2), p: tp(A, 'done6', 'designated', 0.2) } }
   if (A.on('designated7')) roles['SW2.s23'] = { text: 'designated', o: A.p('designated7', 0.35), p: A.p('designated7', 0.3) }
   if (A.on('alternate8')) roles['SW3.s23'] = { text: 'blocking', o: A.p('alternate8', 0.35), p: tp(A, 'alternate8', 'blocking'), sub: 'alternate', subO: A.p('alternate8', 0.35, 0.4) }
+  // the exam's other name for it (spoken right after "alternate")
+  const nonDesO = A.p('alternate8', 0.35, 0.9) * (P ? 1 : 1 - A.p('sw18', 0.35))
   // ---- b6
   const arrowO = A.p('closer6', 0.35) * (1 - A.p('sw36', 0.35))
   const arrowPulse = pulse(A.since('forwards6'), 1.0)
   const s23Hi = Math.max(pulse(A.since('sw36'), 1.2), pulse(A.since('toward8'), 1.2))
   const fourO = A.p('four6', 0.35, 0, backOut) * (1 - A.p('designated7', 0.35))
-  const eq6O = A.p('tie6', 0.35, 0, backOut) * (1 - A.p('designated7', 0.35))
+  // the SW2–SW3 link gets no arrow before the tie is explained: an "=" stands there from «closer» and turns amber on «tie»
+  const eq6O = A.p('closer6', 0.35, 0.3) * (1 - A.p('designated7', 0.35))
+  const eq6Warn = A.on('tie6')
   // ---- b7
   const sw2Ring = A.p('sw2s7', 0.35) * (1 - A.p('four8', 0.35))
   const higherO = A.p('sw2s7', 0.35, 0.3) * (1 - A.p('four8', 0.35))
@@ -1837,20 +1979,20 @@ function ElectionScene({ A, P }) {
         links={{
           s12: { hi: linkHi(0), pulse: measured, cost: { text: '4', o: costO }, speed: { text: '1 Gbps', o: speedO }, arrow: arrowO, arrowPulse },
           s13: { hi: linkHi(1), pulse: measured, cost: { text: '4', o: costO }, speed: { text: '1 Gbps', o: speedO }, arrow: arrowO, arrowPulse },
-          s23: { hi: Math.max(linkHi(2), s23Hi), cost: { text: '4', o: costO }, speed: { text: '1 Gbps', o: speedO }, arrow: arrowO, arrowPulse, blocked },
+          s23: { hi: Math.max(linkHi(2), s23Hi), cost: { text: '4', o: costO }, speed: { text: '1 Gbps', o: speedO }, blocked },
         }}
         roles={roles}
         line3={{ text: 'ends: designated', o: A.p('done6', 0.35), p: tp(A, 'done6', 'ends: designated') }}
         traces={[
           { path: ['SW2', 'SW1'], o: tr1O, p: tr1P, solid: won },
           { path: ['SW2', 'SW3', 'SW1'], o: tr2O, p: tr2P },
-          { path: ['SW2', 'SW1', 'SW3'], o: hairO, p: hairP, solid: 1 },
+          // b8: the loop trace (cut at the ✕) and the hairpin, both pushed outside the triangle and drawn UNDER the pills
+          { pts: triOffset(G, loopPts, P ? 12 : 16), o: loopO, p: loopP },
+          { pts: triOffset(G, triPath(G, ['SW2', 'SW1', 'SW3']), P ? 12 : 16), o: hairO, p: hairP, solid: 1 },
         ]}
         bpdus={bpdus}
-        root={{ o: rootO, hi: rootHi }}>
-        {/* the loop trace, cut at the ✕ */}
-        <Trace pts={loopPts} o={loopO} p={loopP} />
-      </ElectionTri>
+        root={{ o: rootO, hi: rootHi }} />
+      <CostStrip o={stripO} hi={Math.max(pulse(A.since('short5'), 1.3), pulse(A.since('bigger5'), 1.1))} />
       {/* b0: "32768 + 1" under SW1's ID; phone: one speed tag */}
       {!P && <Label x={546} y={192} text="32768 + 1" o={plusOneO} fill={SEC} mono />}
       {P && <Tag x={270} y={300} anchor="middle" text="all links 1 Gbps" tone="soft" o={pSpeedO} w={800} />}
@@ -1860,17 +2002,20 @@ function ElectionScene({ A, P }) {
       {/* b2: +4 at SW2's and SW3's ends of their SW1 links */}
       {plus4At.map((q, i) => <PointTag key={`p4${i}`} q={q} text="+4" o={plus4} tone="warn" />)}
       {/* b3: the priorities tie */}
-      {(P ? G.eq3 : G.eq3).map((q, i) => <Txt key={`eq${i}`} x={q[0]} y={q[1] + 9} s={26} w={900} fill={WARN} o={eq3O}>=</Txt>)}
+      {P
+        ? <Txt x={270} y={600} s={19} w={800} fill={WARN} o={eq3O}>32769 = 32769 = 32769 → tie</Txt>
+        : G.eq3.map((q, i) => <Txt key={`eq${i}`} x={q[0]} y={q[1] + 9} s={26} w={900} fill={WARN} o={eq3O}>=</Txt>)}
       {!P && <Label x={546} y={192} text="cost 0" o={cost0O} p={tp(A, 'center3', 'cost 0')} fill={SEC} />}
       {/* b5: sums */}
       <SumLines P={P} side="SW2" lines={sum2} o={sum2O} />
       <SumLines P={P} side="SW3" lines={sum3} o={sum3O} />
       {/* b6: the tie on the SW2–SW3 link */}
       {G.four6.map((q, i) => <PointTag key={`f${i}`} q={q} text="4" o={fourO} />)}
-      <Txt x={G.eq6[0]} y={G.eq6[1] + 9} s={26} w={900} fill={WARN} o={eq6O}>=</Txt>
+      <Txt x={G.eq6[0]} y={G.eq6[1] + 9} s={26} w={900} fill={eq6Warn ? WARN : PRI} o={eq6O}>=</Txt>
       {/* b8: "?" → "neither" at SW3's end */}
       <QDisc x={sw3End[0]} y={sw3End[1]} o={qO} glow={pulse(A.since('toward8'), 1.0)} />
       <PointTag q={sw3End} text="neither" o={neitherO} tone="warn" />
+      <Label x={P ? 270 : 480} y={P ? 560 : 484} anchor="middle" text="alternate = non-designated" o={nonDesO} p={tp(A, 'alternate8', 'alternate = non-designated', 0.9)} s={19} w={800} />
       <ArrowTag x={P ? 270 : 480} y={P ? 600 : 500} text="SW2 → SW1 → SW3" o={hairO} p={tp(A, 'sw18', 'SW2 → SW1 → SW3')} />
     </g>
   )
@@ -1897,9 +2042,8 @@ function StpSlow({ A, P }) {
   const slowO = A.p('hundred0', 0.35)
   const nineteen = A.on('nineteen0')
   const rootHi = pulse(A.since('root0'), 1.2)
-  // phone lower band: the speed tag, then the 100 Mbps cell alone for 1.5 s, then the speed tag again; sums take over in b2
-  const cellWin = hold(A, 'nineteen0', 1.5)
-  const pSpeedO = A.p('hundred0', 0.35) * (1 - cellWin) * (1 - A.p('straight2', 0.3))
+  // phones: the speed tag in the lower band (sums take over in b2); the cost strip's "100M·19" lights on «nineteen»
+  const pSpeedO = A.p('hundred0', 0.35) * (1 - A.p('straight2', 0.3))
   // b1
   const qO = A.p('question1', 0.35, 0, backOut) * (1 - A.p('toward2', 0.35))
   const qGlow = pulse(A.since('answer1'), 1.0)
@@ -1911,13 +2055,13 @@ function StpSlow({ A, P }) {
   const won = A.p('cheaper2', 0.35)
   const sum3 = [
     { text: P ? 'SW3 direct: 19' : 'direct: 19', p: tp(A, 'straight2', P ? 'SW3 direct: 19' : 'direct: 19'), o: A.p('straight2', 0.3) },
-    { text: P ? 'via SW2: 4 + 4 = 8' : 'SW2: 4 + 4 = 8', p: tp(A, 'eight2', 'SW2: 4 + 4 = 8'), o: A.p('eight2', 0.3), ok: won > 0.5 ? 1 : 0 },
+    { text: 'via SW2: 4 + 4 = 8', p: tp(A, 'eight2', 'via SW2: 4 + 4 = 8'), o: A.p('eight2', 0.3), ok: won > 0.5 ? 1 : 0 },
   ]
   const sum2 = P
     ? [{ text: 'SW2 direct: 4', p: tp(A, 'nineteen2', 'SW2 direct: 4'), o: A.p('nineteen2', 0.3), ok: 1 }, { text: 'via SW3: 4 + 19 = 23', p: tp(A, 'nineteen2', 'via SW3: 4 + 19 = 23', 0.4), o: A.p('nineteen2', 0.3, 0.4) }]
     : [{ text: 'direct: 4 · via SW3: 23', p: tp(A, 'nineteen2', 'direct: 4 · via SW3: 23'), o: A.p('nineteen2', 0.3), ok: 1 }]
   const sumsOut = 1 - A.p('zero3', 0.35)
-  const sum3O = (P ? 1 - A.p('nineteen2', 0.3) : 1) * sumsOut
+  const sum3O = sumsOut
   const methodHi = pulse(A.since('method2'), 1.3)
   // b3
   const cost0Hi = pulse(A.since('zero3'), 1.2)
@@ -1945,14 +2089,15 @@ function StpSlow({ A, P }) {
   }
   if (P) { delete roles['SW1.s12']; delete roles['SW1.s13'] }
   const sw = id => ({ nameO: 1, priO: 1, macO: 1 })
-  const fastPts = triPath(G, ['SW3', 'SW2', 'SW1'])
-  const fq = pointAlong(fastPts, fastP)
+  // (the data chip rides just outside the links, so it never crosses the role pills on them)
+  const fastPts = triOffset(G, triPath(G, ['SW3', 'SW2', 'SW1']), P ? 24 : 30)
+  const fq = pointAlong(fastPts, 0.12 + 0.88 * fastP)
   const q4At = P ? [389, 348] : [613, 318]
   return (
     <g data-obj="slow link scene">
       <StepsRail P={P} chips={rail} />
       {!P && <CostTable P={P} o={1} rows={[1, 1, 1, 1]} rowHi={[0, pulse(A.since('nineteen0'), 1.3), 0, 0]} />}
-      {P && <CostTable P={P} o={cellWin} only={1} />}
+      {P && <CostStrip o={1} hiSeg={A.p('nineteen0', 0.4)} />}
       <ElectionTri P={P} t={T} reduced={R}
         sw={{ SW1: sw('SW1'), SW2: sw('SW2'), SW3: sw('SW3') }}
         links={{
@@ -1963,7 +2108,7 @@ function StpSlow({ A, P }) {
         roles={roles}
         line3={{ text: 'ends: designated', o: 1, hi: cost0Hi }}
         traces={[
-          { path: ['SW2', 'SW1', 'SW3'], o: 1 - reset, solid: 1 },
+          { pts: triOffset(G, triPath(G, ['SW2', 'SW1', 'SW3']), P ? 12 : 16), o: 1 - reset, solid: 1 },
           { path: ['SW3', 'SW1'], o: Math.max(ghostO * 0.5, trDirectO), p: 1 },
           { path: ['SW3', 'SW2', 'SW1'], o: Math.max(ghostO * 0.5, trViaO), p: 1, solid: won },
         ]}
@@ -1988,7 +2133,7 @@ function StpSlow({ A, P }) {
       <PointTag q={q4At} text={P ? 'neither' : 'not root · not designated'} o={ndO} tone="warn" />
       {P ? <Tag x={270} y={600} anchor="middle" text="✓ slow link idle" tone="ok" o={okTag} w={800} /> : <Tag x={720} y={200} anchor="start" text="✓ slow link idle" tone="ok" o={okTag} w={800} />}
       {fastO > 0.001 && (P ? <circle cx={fq[0]} cy={fq[1]} r="8" fill={PRI} stroke="var(--background)" strokeWidth="2" opacity={fastO} /> : <Chip x={fq[0]} y={fq[1]} o={fastO} s={0.75} parts={[{ t: 'data', w: 66 }]} />)}
-      <OkDot x={G.nodes.SW1.x} y={G.nodes.SW1.y - (P ? 26 : 32)} r={10} o={arriveOk} />
+      <OkDot x={P ? G.nodes.SW1.x - 58 : G.nodes.SW1.x} y={P ? G.nodes.SW1.y - 8 : G.nodes.SW1.y - 32} r={10} o={arriveOk} />
     </g>
   )
 }

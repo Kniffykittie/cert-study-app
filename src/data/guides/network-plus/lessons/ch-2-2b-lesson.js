@@ -254,7 +254,7 @@ const LESSON_2_2B = {
         videoShort: { 2: 'Links and loops' },
         rowPulse: { reference0: 'p', jumbo0: 'p', twentynine1: 'l30', root1: 'l30', rapid1: 'l30', lacp1: 'l30', port2: 'l31', voice2: 'l31', mtu2: 'l31', finishes3: 'quiz' },
         // plan R2: 2.1 Part 2's as built (desktop 395, phone 522)
-        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [54, 54, 76, 58, 66, 82, 82, 50] },
+        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [48, 48, 62, 58, 80, 80, 80, 64] },
       },
       beats: [
         // b0
