@@ -978,7 +978,7 @@ const LESSON_2_1B = {
           next: { d: 'Switching Technologies and Features', p: 'Switching technologies' },
         },
         // plan SHOW: the rows that pulse or glow on their words
-        rowPulse: { eight0: 'p', copy1: 'l27', floating1: 'l27', table1: 'l27', nine2: 'p', page2: 'p', half2: 'l28', stick2: 'l28', twentyone2: 'l28', eleven3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
+        rowPulse: { eight0: 'p', copy1: 'l27', floating1: 'l27', table1: 'l27', nine2: 'p', page2: 'p', half2: 'l28', stick2: 'l28', twentyone2: 'l28', vip2: 'l28', fail2: 'l28', eleven3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
         footNote: {
           // round 1: the full file names (≈ 800 units on desktop, from x 64; phone three lines ≤ 31 characters)
           d: 'Keep brightwater-2-1-backup.pkt and brightwater-2-1-stick.pkt: 2.2 and 2.3 open them',
@@ -1001,7 +1001,7 @@ const LESSON_2_1B = {
         // b2
         {
           say: 'Evening two: read pages nine and ten, on first hop redundancy and subinterfaces. Page ten, router on a stick, is the lab\'s first half, so you can read it first. Then Lab twenty-eight, One Cable, Two Routers, about sixty-five minutes. It opens the new building\'s file from Lab twenty-one. You\'ll build router on a stick, add BldgR2 behind the VIP, then shut NewBldg\'s staff subinterface and watch the VIP move.',
-          cues: { nine2: 'nine', subif2: 'subinterfaces', page2: 'page', half2: 'half', l28: 'twentyeight', d28: 'sixtyfive', o28: 'opens', stick2: 'stick#2', move2: 'move', twentyone2: 'twentyone', fail2: 'shut' },
+          cues: { nine2: 'nine', subif2: 'subinterfaces', page2: 'page', half2: 'half', l28: 'twentyeight', d28: 'sixtyfive', o28: 'opens', stick2: 'stick#2', move2: 'move', twentyone2: 'twentyone', vip2: 'VIP', fail2: 'shut' },
         },
         // b3
         {
