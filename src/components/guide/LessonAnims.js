@@ -141,7 +141,7 @@ export function keepNumbersTogether(text) {
     for (let k = a; k <= z; k++) runChars[k] = chars
     a = z + 1
   }
-  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && (runChars[i] <= 36 || !/^(dot|slash|point|colon)$/i.test(w)) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
+  return words.map((w, i) => (i + 1 < words.length && numInside(words, i) && (runChars[i] <= 36 || !(/^(dot|slash|point|colon|thousand|million)$/i.test(w) || /,$/.test(w))) ? w + '\u00a0' : w + (i + 1 < words.length ? ' ' : ''))).join('')
 }
 
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so

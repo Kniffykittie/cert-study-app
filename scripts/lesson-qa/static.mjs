@@ -2,9 +2,11 @@
 // With no arguments every recorded lesson is checked. Exit code 1 on any FAIL.
 // FAIL: a cue word that isn't spoken in its beat; a cue key used in two beats of one scene (scene-scoped: the later beat
 //       silently wins); a mark / mark `out` / sfx pointing at a missing cue; more than 3 marks on screen at once; a beat
-//       whose narration changed since it was recorded (hash mismatch → re-record) or that has no recording.
+//       whose narration changed since it was recorded (hash mismatch → re-record) or that has no recording; a phone
+//       subtitle with an unbreakable block (a spoken number kept together) over 38 characters, which can't wrap on a phone.
 // WARN: stretches over 6 s with no cue (stillness risk), predicts (their answer must be spoken; listed for a read).
 import { lessonIndex, loadLesson, cueTime, textHash, schedule, beatTiming } from './lib.mjs'
+import { phraseChunks, keepNumbersTogether } from '../../src/components/guide/LessonAnims.js'
 
 // --draft (or QA_DRAFT=1): a lesson that isn't recorded yet; missing or out-of-date recordings are warnings, and cue
 // times use the player's estimate
@@ -32,6 +34,7 @@ for (const t of targets) {
         const miss = !a ? 'no recording' : a.h !== textHash(b.say) ? 'narration changed since recording (re-record)' : null
         if (miss) (DRAFT ? WARN : FAIL)(id, key, miss)
         const tm = beatTiming(L, sc, i)
+        for (const ch of phraseChunks(b.say, 8, 72)) for (const blk of keepNumbersTogether(typeof ch === 'string' ? ch : ch.text).split(' ')) if (blk.length > 38) FAIL(id, key, `phone subtitle block too wide to wrap (${blk.length} chars): "${blk.replace(/\u00a0/g, ' ')}"`)
         for (const [k, spec] of Object.entries(cues)) if (typeof spec === 'string' && !spec.startsWith('#') && cueTime(b, spec, tm) == null) FAIL(id, key, `cue ${k}: "${spec}" isn't spoken in this beat`)
       }
       for (const m of b.marks || []) {
