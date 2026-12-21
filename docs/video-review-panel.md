@@ -280,3 +280,11 @@ the builders with the new findings. Process lessons:
   backlog, and every shared change is checked against the shipped videos' frames (0 of the compared frames changed).
 - **A fix can move the problem**: one round-1 fix stacked three cards onto the WebHost icon, another put a gauge
   against a card; round 2 exists to catch exactly this.
+
+## Chapter 2.2 (Phase 229)
+
+Two parts, "VLANs, trunks, and SVIs" (30.9 min) and "Links and loops" (31.6 min). Shipped 2026-12-21.
+
+- **Round 1 (all ten reviews graded GOOD).** Part 1: SME 261 claims, 1 wrong (spare ports in VLAN 1 called "safe" though they're still open to switch spoofing); beginner 21/21 on the quiz from the video alone; teacher, beginner and phone all flagged the three audit numbering systems, which became one (the audit is listed in completion order, so item N = N of five). Part 2: SME 234 claims, 0 wrong (imprecise: 802.1D's five states, the root-adoption rule, the sending neighbor's port ID); beginner 23/25 (2 from Part 1); teacher and beginner both flagged hashing b4's unexplained gateway-MAC payoff and edge b2's undefined "handshake". Narration fixed in both parts, re-recorded; five builders fixed the pictures.
+- **Round 2 (motion + phone, both parts, all graded GOOD).** Part 1: motion 6/10 fixed + 4 partly, phone 5/6 + 1 partly; new MUSTs (VTP overwrite still not shown, two pills piled up, phone final row 7 cut off, voice terminal line on its border, a hopping label still saying "= native") all fixed. Part 2: motion 10/14 + 3 partly + hashing b3 not fixed, phone 6/8 + 2 partly; new MUSTs (hashing b3/b7, rstp b3 label on the ping dots, LobbyPC touching the phone, the phone pair back to horizontal in lacp/hashing) all fixed.
+- **What the panel taught us.** A count shown on screen and a count spoken must be the same number system. A beat that adds a new idea late ("that matters because…") needs the consequence said and drawn, not just named. A small glow is too faint for the stillness scan; a typed line on a spoken word is not.
