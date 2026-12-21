@@ -2071,7 +2071,7 @@ y 512); phone rows from y 118 (80 each), no panel title, the 6 items at a 30 pit
 description (teach.js `pagesFit`): desktop one line (74 characters ≤ 86); phone two lines. Evenings: evening 1 = pages 1–6
 ≈ 45 min; evening 2 = Lab 29, 50 min; ≈ 95 min = "about an hour and a half".
 
-b0 SAY: "That's today's class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty-five minutes. Read the tag fields on page three and the SVI rules on page six slowly. Page six's management example uses other addresses; the lab's are the ones you'll type. The VTP note on page two can wait: the name and its danger are enough."
+b0 SAY: "That's today's class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty-five minutes. Read the tag fields on page three and the SVI rules on page six slowly. Page six's management example uses the lab's own addresses, so you'll type them again in Lab twenty-nine. The VTP note on page two can wait: the name and its danger are enough."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «class→class0» | today's class | the rows' frame (all rows at 35%) | = |
@@ -2082,7 +2082,7 @@ b0 SAY: "That's today's class. Your homework is about an hour and a half, so spl
 | «three→three0» | the tag fields, page 3 | "· p3 tag fields" | = |
 | «SVI→svi0» | the SVI rules, page 6 | "· p6 SVI rules" | = |
 | «slowly→slowly0» | read them slowly | the panel's outline draws (empty) under the rows | = |
-| «addresses→addresses0» | page 6 uses other addresses | the pages row pulses (teacher S12: the book's 192.168.99.x example vs the lab's) | = |
+| «addresses→addresses0» | page 6 uses the lab's addresses | the pages row pulses (the book's example now uses Lab 29's 172.16.40.234 / .233, alignment 3 applied) | = |
 | «type» | the lab's are the ones you'll type | the Lab 29 row pulses | = |
 | «VTP→vtp0» | the VTP note | the pages row pulses | = |
 | «wait→wait0» | can wait | "· p2 VTP: the name" | = |
@@ -2144,7 +2144,7 @@ Learning path: the 2.2 `PATHS` entry in "Shared sections" (video 1 → pages 1�
   file, so they're a chain") · **Lab 31: A Switch That Routes, and a Phone That Shares a Port** (~60 min · L3 switch + phone
   + PortFast; a new file, spoken) · Chapter quiz.
 - **Homework (homework1):** "Read pages 1–6" (sub "About 1½ hours · 2 evenings"; pagesDesc "Evening 1 · about 45 min ·
-  p3 tag fields · p6 SVI rules · p2 VTP: the name"; spoken: page 6's management example uses other addresses, the lab's
+  p3 tag fields · p6 SVI rules · p2 VTP: the name"; spoken: page 6's management example uses the lab's own addresses (alignment 3 applied), the lab's
   are the ones to type) → **Lab 29: VLANs Done Properly** ("~50 min · Evening 2 · the audit, fixed", "opens
   brightwater-2-1-stick.pkt", spoken with Lab 28 as the file's maker) → "Next class: video part 2" ("Links and loops").
   The labPanel "What you'll do in Lab 29" lists its six steps by the lab's own numbers and two notes: "Step 3: NewBldg

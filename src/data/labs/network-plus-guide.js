@@ -4853,7 +4853,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             'end',
             'show spanning-tree vlan 30',
           ],
-          verify: 'BldgSW now says "This bridge is the root" (priority 4126 = 4096 + 30). On BldgSW2, Fa0/23 is the Root port (FWD) and Fa0/24 is Altn BLK.',
+          verify: 'BldgSW now says "This bridge is the root" (priority 4126 = 4096 + 30). On BldgSW2, Fa0/23 is the Root port (FWD) and Fa0/24 is Altn BLK. (Both links are FastEthernet, cost 19 each, so the tie is broken by the root\'s port ID.)',
           checkpoint: {
             question: 'Both of BldgSW2\'s links have the same cost to the root. Why does Fa0/24 block instead of Fa0/23?',
             options: ['Fa0/24 has the higher MAC address on it', 'Fa0/24 was the second cable connected', 'The root\'s Fa0/23 has the lower port ID', 'BldgSW2 always blocks its last port'],
@@ -5084,7 +5084,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-5',
           title: 'Read speed and duplex',
-          story: 'Dana: "The exam-room PC was \'slow\' at the old clinic. Check what this one negotiated."',
+          story: 'Dana: "The exam-room PC was \'slow\' before the renovation. Check what this one negotiated."',
           commandsOn: 'CoreSW — CLI tab',
           content: 'Look at the status of the desk ports and the detail for Fa0/2.',
           commands: ['show interfaces status', 'show interfaces FastEthernet0/2'],

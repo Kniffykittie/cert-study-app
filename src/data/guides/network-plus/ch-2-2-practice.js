@@ -265,7 +265,7 @@ export const CHECKS = {
       answer: 'B',
       explain: {
         A: 'Switches don\'t create broadcasts; they copy the ones that arrive.',
-        B: 'Correct. Nothing counts down, so copies circle and multiply forever.',
+        B: 'Correct. Nothing counts down, so copies circle forever and every new broadcast adds more.',
         C: 'Routers don\'t forward broadcasts.',
         D: 'BPDUs are small, regular messages; the storm is user traffic multiplying.',
       },

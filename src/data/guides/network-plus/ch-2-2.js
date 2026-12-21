@@ -62,7 +62,7 @@ const ch_2_2 = {
             `Now ExamPC (Fa0/2) and StaffPC (Fa0/1) share the switch but not a broadcast domain: an ARP from ExamPC never reaches StaffPC.`,
           ] },
         ] },
-        { type: 'note', text: `**VTP, briefly.** [[vtp|VTP]] (VLAN Trunking Protocol) is Cisco's way of copying the VLAN database from a server switch to client switches over trunks. Clients can't create VLANs themselves; switches in transparent mode keep their own list and just pass VTP messages along. The danger: a switch with a higher revision number can overwrite every switch's VLAN list, so many networks run VTP in transparent mode or turn it off. Brightwater's switches are left in the default mode, which is why a VLAN can appear on its own.` },
+        { type: 'note', text: `**VTP, briefly.** [[vtp|VTP]] (VLAN Trunking Protocol) is Cisco's way of copying the VLAN database from a server switch to client switches over trunks. Clients can't create VLANs themselves; switches in transparent mode keep their own list and just pass VTP messages along. The danger: a switch with a higher revision number can overwrite every switch's VLAN list, so many networks run VTP in transparent mode or turn it off. Brightwater's switches are left in the default mode, which is why a VLAN can appear on its own (with no VTP domain set, nothing is copied between them; each switch keeps its own list, as Lab 30 shows).` },
         { type: 'note', text: `**A port in a missing VLAN goes dark.** If someone deletes VLAN 30 from the database while ports are still assigned to it, those ports become inactive and their devices lose their connection. They come back as soon as the VLAN is recreated. (Assigning a port to a VLAN that doesn't exist yet is different: a Cisco switch in its default VTP mode creates the VLAN for you, with a default name such as VLAN0030.) You'll see this in this chapter's first lab.` },
         { type: 'recap', items: [
           `A VLAN is a separate layer 2 network (broadcast domain) on shared switches, normally one IP subnet each.`,
@@ -86,10 +86,10 @@ const ch_2_2 = {
         { type: 'p', text: `The receiving switch reads the VLAN ID, removes the tag, and forwards the frame only to ports in that VLAN. End devices never see tags. A full-size untagged frame is 1,518 bytes: a 14-byte Ethernet header, up to 1,500 bytes of payload, and a 4-byte FCS (the error check at the end). The tag adds 4 more, so a full-size tagged frame is 1,522 bytes; switches allow for that automatically.` },
         { type: 'steps', items: [
           `ExamPC sends an untagged frame into access port Fa0/2 (VLAN 20).`,
-          `The switch needs to send it across the trunk to the second switch, so it adds a tag: VID 20.`,
-          `The second switch reads VID 20, strips the tag, and delivers the frame out its own VLAN 20 access ports (or floods it within VLAN 20).`,
+          `The switch needs to send it across a trunk (to another switch, or up to a router doing router on a stick), so it adds a tag: VID 20.`,
+          `The receiving switch (or router) reads VID 20, strips the tag, and delivers the frame out its own VLAN 20 access ports (or floods it within VLAN 20).`,
         ] },
-        { type: 'p', text: `**Configuring a trunk.** On a Cisco switch: switchport mode trunk on the port. By default a trunk carries every VLAN; best practice is to list only the VLANs it needs with switchport trunk allowed vlan 10,20,30, which keeps unnecessary broadcasts (and attack paths) off the link. show interfaces trunk shows each trunk, its native VLAN, and the VLANs it's carrying.` },
+        { type: 'p', text: `**Configuring a trunk.** On a Cisco switch: switchport mode trunk on the port. By default a trunk carries every VLAN; best practice is to list only the VLANs it needs with switchport trunk allowed vlan 10,20,30, which keeps unnecessary broadcasts (and attack paths) off the link. show interfaces trunk shows each trunk, its native VLAN, and the VLANs it's carrying. Careful: switchport trunk allowed vlan replaces the whole list; to add one VLAN to an existing list, use switchport trunk allowed vlan add 70.` },
         { type: 'table', title: 'Tagged and untagged, in the words other vendors use', head: ['Cisco setting', 'Generic description'], rows: [
           ['Access port in VLAN 10', 'Untagged member of VLAN 10'],
           ['Trunk allowing VLANs 10, 20, 30', 'Tagged member of VLANs 10, 20, and 30'],
@@ -134,7 +134,7 @@ const ch_2_2 = {
           `The switch port is configured with an access VLAN for data (switchport access vlan 10) and a voice VLAN (switchport voice vlan 50).`,
           `The phone is plugged in and powers up over the same cable from a PoE switch port ([[poe|Power over Ethernet]], chapters 1.2 and 5.2).`,
           `The switch tells the phone which voice VLAN to use, through CDP (Cisco's discovery protocol from chapter 1.6) or LLDP-MED (Media Endpoint Discovery, an extension of the standard LLDP for phones that also hands over QoS priority and power needs).`,
-          `The phone tags its own voice frames with VLAN 50 and a high priority: the 3-bit priority field from the trunking page, called **CoS** (class of service), set to 5. The switch queues those frames ahead of data.`,
+          `The phone tags its own voice frames with VLAN 50 and a high priority: the 3-bit priority field from the trunking page, called **CoS** (class of service), set to 5. A switch with QoS enabled (and set to trust the phone's marking) queues those frames ahead of data.`,
           `The phone asks DHCP for an address in the voice VLAN's subnet. Frames from the PC behind the phone pass through untagged and land in access VLAN 10, where the PC gets its own address.`,
         ] },
         { type: 'p', text: `**Why it matters.** Voice and data end up in separate subnets with separate DHCP scopes and firewall rules, voice gets priority, and only one cable runs to each desk. The exam's typical scenario: "phones work but the PCs behind them get no address" (wrong access VLAN) or "calls are choppy when people download files" (no voice VLAN or QoS).` },
@@ -151,7 +151,7 @@ const ch_2_2 = {
       heading: 'SVIs: switch virtual interfaces',
       blocks: [
         { type: 'p', text: `A layer 2 switch port has no IP address. But sometimes a switch needs one, and a layer 3 switch needs one per VLAN. That's what an [[svi|SVI]] (switch virtual interface) is: a virtual interface for a VLAN, created with interface vlan 10, which you give an IP address like any router interface. It has two common uses.` },
-        { type: 'p', text: `**1. Managing a layer 2 switch.** To reach a switch over SSH or SNMP, it needs an address. You create one SVI in a management VLAN, give it an address, and point the switch at a default gateway, because a layer 2 switch doesn't route; it just needs to know where to send replies to other subnets. For example: interface vlan 99, ip address 192.168.99.2 255.255.255.0, then ip default-gateway 192.168.99.1. Management gets its own VLAN so that only IT devices share a subnet with the switches' management addresses, and a user VLAN's broadcasts or problems don't reach them.` },
+        { type: 'p', text: `**1. Managing a layer 2 switch.** To reach a switch over SSH or SNMP, it needs an address. You create one SVI in a management VLAN, give it an address, and point the switch at a default gateway, because a layer 2 switch doesn't route; it just needs to know where to send replies to other subnets. For example: interface vlan 99, ip address 172.16.40.234 255.255.255.248, then ip default-gateway 172.16.40.233. Management gets its own VLAN so that only IT devices share a subnet with the switches' management addresses, and a user VLAN's broadcasts or problems don't reach them.` },
         { type: 'p', text: `**2. Routing between VLANs on a layer 3 switch.** A [[l3switch|layer 3 (multilayer) switch]] can route. Give it one SVI per VLAN, each with the address the VLAN's hosts use as their default gateway, and turn routing on (ip routing). For example: interface vlan 10 with ip address 172.16.10.1 255.255.255.0, interface vlan 20 with 172.16.20.1, and ip routing; hosts in VLAN 10 use 172.16.10.1 as their gateway. Traffic between VLANs is now routed inside the switch, in hardware, without crossing a trunk to a router and back.` },
         { type: 'example', title: 'Worked example: router on a stick vs SVIs', blocks: [
           { type: 'table', head: ['', 'Router on a stick (chapter 2.1)', 'Layer 3 switch with SVIs'], rows: [
@@ -235,7 +235,7 @@ const ch_2_2 = {
         { type: 'steps', items: [
           `A PC sends one broadcast (an ARP request). Switch A floods it out both links to switch B.`,
           `Switch B receives two copies and floods each out every other port, including back to switch A on the other link.`,
-          `Switch A floods those again. Copies multiply with every pass: a **[[broadcast-storm|broadcast storm]]**. Within seconds the links are saturated and the switches' CPUs are overwhelmed.`,
+          `Switch A floods those again, so both copies circle forever, and every new broadcast adds two more that never die. Where a switch has three or more looped links, copies also multiply at every pass. The result is a **[[broadcast-storm|broadcast storm]]**. Within seconds the links are saturated and the switches' CPUs are overwhelmed.`,
           `Meanwhile the same source MAC keeps arriving on different ports, so the MAC table flips back and forth (MAC flapping), and devices receive duplicate frames.`,
         ] },
         { type: 'p', text: `**Spanning tree's answer.** [[stp|Spanning Tree Protocol (STP)]], IEEE 802.1D, lets switches find every redundant path and logically block just enough ports to leave exactly one active path between any two points: a tree. The blocked ports stay connected and ready. If an active link fails, spanning tree unblocks a backup. Switches exchange **[[bpdu|BPDUs]]** (bridge protocol data units) every 2 seconds to do this.` },
@@ -313,7 +313,7 @@ const ch_2_2 = {
         { type: 'example', title: 'Worked example: planning jumbo frames for a storage network', blocks: [
           { type: 'steps', items: [
             `List every device on the path: two servers' storage NICs, two switches, and the SAN's ports.`,
-            `Set MTU 9000 on all of them: the servers' NICs, every switch port and inter-switch link on the path, and the SAN.`,
+            `Set MTU 9000 on all of them: the servers' NICs, every switch port and inter-switch link on the path (on many switches this is one system-wide setting that only takes effect after a reload), and the SAN.`,
             `Test with a large ping that isn't allowed to fragment (on Windows: ping -f -l 8972 address; 8,972 bytes of data + a 20-byte IP header + an 8-byte ICMP header = 9,000). If any hop is still at 1500, this ping fails while a normal ping succeeds.`,
             `Keep the storage network separate (its own VLAN), so jumbo frames never meet devices that can't handle them.`,
           ] },
