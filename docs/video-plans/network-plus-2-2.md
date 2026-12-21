@@ -105,8 +105,9 @@ labDesc `LAB_DESC_2_2`. Heights (v1.1, Part 2's R2 adopted): **Part 1** = 2.1 Pa
 lines; Labs 30–31 show ONE line each, their purpose, as 2.1 Part 1's Labs 27–28 did); **Part 2** = 2.1 Part 2's as built,
 `{ d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [54, 54, 76, 58, 62, 84, 84, 50] }` (its two lit lab rows hold two lines
 each). **Lab 31's row label** is the lab's whole title (it has no colon, so teach.js's short name is all 52 characters,
-"A Switch That Routes, and a Phone That Shares a Port"): both intros pass the phone form `rowDesc { l31: { p: ['Lab 31:
-A Switch That Routes', '~60 min · L3 switch + phone + PortFast'] } }` (Part 2's fix; alignment item 12).
+"A Switch That Routes, and a Phone That Shares a Port"): both intros pass `labLabel { 'ch2-2-switch-that-routes': 'Lab 31: A
+Switch That Routes' }` (v2.1: Part 2's new default-off teach.js option, its alignment item 20, because teach.js ignores
+`rowDesc` on lab rows on phones; the same text in both parts; alignment item 12).
 - **Part 1** (this file, scene `plan`): today = row 1, its block = rows 1–3. lineCues { l29: { desc: 'd29', opens: 'o29'
   } }. Rows light on: «video» (today), «six» (pages 1–6), «twenty-nine» (Lab 29), «two» (video part 2), «pages» (pages
   7–12), «thirty» (Lab 30), «thirty-one» (Lab 31), «quiz». Lab 29's row: "~50 min · Audit: VLANs, mgmt, trunks" /
@@ -417,7 +418,9 @@ files as they are. Each item says what the video does about it.
 
 12. **Lab 31's title has no colon** (network-plus-guide.js line 4946: "A Switch That Routes, and a Phone That Shares a
     Port"), so teach.js's short lab name (the title before its first colon) is all 52 characters and runs off a phone
-    class-plan row (found by Part 2's plan b2). Both intros pass a phone `rowDesc` for the row (Shared sections). Optional
+    class-plan row (found by Part 2's plan b2). Both intros pass `labLabel { 'ch2-2-switch-that-routes': 'Lab 31: A Switch
+    That Routes' }` (v2.1: Part 2's default-off teach.js option, its alignment item 20; `rowDesc` is ignored on phone lab
+    rows). Optional
     lab edit, the smallest that gives a short name: `title: 'A Switch That Routes, and a Phone That Shares a Port',` →
     `title: 'A Switch That Routes: SVIs, a Voice VLAN, and Edge Ports',` (Labs 29 and 30 already use "Name: subtitle").
 13. **Page 2's "A port in a missing VLAN goes dark"** (ch-2-2.js line 66) vs Lab 29 step 2's verify, which says only that
@@ -764,9 +767,9 @@ b2 SAY: "You'll type most of today's settings yourself in the lab after this cla
 
 ### 4 · plan — Class plan (`class-plan` intro)
 rowCues: ['today', 'p', 'l29', 'v2', 'p2', 'l30', 'l31', 'quiz']; previewRows: true; labDesc `LAB_DESC_2_2`; lineCues {
-l29: { desc: 'd29', opens: 'o29' } }; rowDesc { l31: { p: ['Lab 31: A Switch That Routes', '~60 min · L3 switch + phone +
-PortFast'] } } (CHECK at build that the 38-character phone line fits one line; if not, '~60 min · L3 switch + phone +
-edge'); rowPulse { prop0: 'l29', item1: 'l29', tw1: 'l29', file2: 'l29', chain2: 'l30', loop2: 'l30', desk2: 'l31' } (no
+l29: { desc: 'd29', opens: 'o29' } }; labLabel { 'ch2-2-switch-that-routes': 'Lab 31: A Switch That Routes' } (v2.1:
+Part 2's new default-off option, the same text as Part 2's intro; CHECK at build that the phone description line "~60 min ·
+L3 switch + phone + PortFast", 38 characters, fits one line; if not, LAB_DESC 'L3 switch + phone + edge'); rowPulse { prop0: 'l29', item1: 'l29', tw1: 'l29', file2: 'l29', chain2: 'l30', loop2: 'l30', desk2: 'l31' } (no
 chain arrow: teach.js draws one only with `labSlots`, which this intro doesn't use; two row pulses carry the chain);
 heights (Shared sections, Part 1's). Rows from `classPlan()` with the 2.2 PATHS: "Class: video part 1" (today) · "Read
 pages 1–6" · Lab 29 · "Class: video part 2" · "Read pages 7–12" · Lab 30 · Lab 31 · the chapter quiz.
@@ -796,7 +799,7 @@ b2 SAY: "Then next class, part two, and its pages, with two more labs. Lab thirt
 | «file→file2» | Lab 29's file | Lab 29's row pulses | = |
 | «chain→chain2» | they're a chain | Lab 30's row pulses | = |
 | «loop→loop2» | a loop | Lab 30's row pulses again | = |
-| «thirty-one→l31» | Lab 31 | Lab 31's row lights ("~60 min · L3 switch + phone + PortFast") | rowDesc: "Lab 31: A Switch That Routes" / "~60 min · L3 switch + phone + PortFast" |
+| «thirty-one→l31» | Lab 31 | Lab 31's row lights, "Lab 31: A Switch That Routes" (`labLabel`), "~60 min · L3 switch + phone + PortFast" | = |
 | «desk→desk2» | the desk from the opening | Lab 31's row pulses | = |
 | «quiz→quiz» | the chapter quiz | the quiz row lights | = |
 - Motion: each row lights on its word; the Lab 29 → Lab 30 chain is two row pulses (no arrow). Longest quiet ≤ 10 words.
@@ -2316,8 +2319,10 @@ Phonemize every entry IN ITS WHOLE SENTENCE before recording; add SPOKEN fixes o
   CLAUDE.md's description of ch-2-2-lesson.js / ch-2-2-audio.js (the 2.2 pilot, Phases 183–185) is rewritten in the same
   commit.
 - **No other shared change (v2, lead decision 6):** np-1-5 RowTable, np-1-7 LookAlikes and BitCells, np-1-6 Hull, BldgMap,
-  CmdCard and teach.js are used as they are (no chain arrow: plan b2 uses rowPulse; the Lab 31 phone row uses the existing
-  `rowDesc`; the homework footNote uses teach.js's existing `footNote`). CoreMap's per-scene geometry override lives in the
+  CmdCard and teach.js are used as they are (no chain arrow: plan b2 uses rowPulse; the homework footNote uses teach.js's
+  existing `footNote`), except ONE default-off teach.js `class-plan` option that Part 2 adds and both intros pass:
+  `labLabel { labId: text }` (replaces a lab row's label; Part 2's Component changes and alignment item 20; no shipped video
+  passes it, so their frames are unchanged). CoreMap's per-scene geometry override lives in the
   NEW np-2-2.js (`coreGeo`), so no shipped frame can change.
 
 ## New components (build risk and what each reuses)
@@ -2359,8 +2364,8 @@ Phonemize every entry IN ITS WHOLE SENTENCE before recording; add SPOKEN fixes o
 8. **The dock chip** must leave with the title's dissolve (title-icons doesn't draw it) and return only in voice b0.
 9. **Packet Tracer check for alignment item 13:** Fa0/3's link light during Lab 29 step 2 (the video draws the ✕ at the
    port either way).
-10. **Phone class-plan rows:** the Lab 31 `rowDesc` line "~60 min · L3 switch + phone + PortFast" (38 characters) must fit
-    one line; if not, "~60 min · L3 switch + phone + edge" (plan scene note).
+10. **Phone class-plan rows:** Lab 31's row label comes from `labLabel` ("Lab 31: A Switch That Routes"); its description
+    line "~60 min · L3 switch + phone + PortFast" (38 characters) must fit one line; if not, "~60 min · L3 switch + phone + edge" (plan scene note).
 
 ## Notes for Part 2 (decisions settled by this file; Part 2's R1–R9 answered in v1.1)
 - R1 (map item order) **adopted**; R2 (Part 2's intro heights) **adopted**; R3 ("port twenty-three" after the full name)
@@ -2449,3 +2454,8 @@ S18 through the footNote. Phone S1–S13, S15; S14 kept as a build CHECK.
   symptoms, scenarios), not a restatement of what the picture already shows, so they stay.
 - Motion CHECK on the map's exam tag at y 508: moot (the tag moved to switch-job b5).
 - Motion S18's `descAppend` on the Lab 29 row: replaced by the footNote (no teach.js question to settle).
+- **v2.1 (2026-12-21):** Lab 31's long row label now uses Part 2's new default-off teach.js option `labLabel {
+  'ch2-2-switch-that-routes': 'Lab 31: A Switch That Routes' }` (Part 2's alignment item 20), the same text Part 2 passes,
+  instead of `rowDesc`, which teach.js ignores on phone lab rows (Shared sections, alignment 12, plan scene, Component
+  changes, For the build 10). Part 1's homework scene has no Lab 31 row, so nothing changes there. Plan check re-run: 0
+  problems.
