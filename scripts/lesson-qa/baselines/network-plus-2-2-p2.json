@@ -1,0 +1,11 @@
+[
+ "edge-b6|hidden|wall port",
+ "edge-b6|over|wall port ✕ BPDU",
+ "hashing-b4|hidden|backup",
+ "hashing-b4|over|backup ✕ upload",
+ "loop-b3|hidden|copy",
+ "loop-b3|over|copy ✕ copy",
+ "rstp-b4|hidden|blocking",
+ "rstp-b4|hidden|discarding",
+ "rstp-b4|over|blocking ✕ blocking"
+]
