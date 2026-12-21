@@ -1,6 +1,6 @@
 # Network+ 2.2 Switching Technologies and Features, Part 2 "Links and loops" — video plan
 
-Status: IN REVIEW (v2, 2026-12-21: the five plan reviews applied, see Review log) · Standard: docs/video-build-standard.md · Models:
+Status: IN REVIEW (v2.1, motion re-check; 2026-12-21: the confirmation round's notes applied, see Review log) · Standard: docs/video-build-standard.md · Models:
 docs/video-plans/network-plus-2-1b.md (APPROVED v3, the newest Part 2: format, depth, class framing, conventions) and
 docs/video-plans/network-plus-2-1.md (how a Part 1 file owns the shared sections). **Sibling plan written at the same
 time:** docs/video-plans/network-plus-2-2.md (Part 1 "VLANs, trunks, and SVIs", pages 1–6), which OWNS the shared
@@ -149,8 +149,8 @@ symptoms b2, final. The final scene names all five again (the board's answers an
 
 ## Length
 Counted by script from the SAY lines below (scratchpad p22b/plancheck.mjs, which also runs the real `phraseChunks`; the 4
-narrated pins included): see "Motion plan check" for the counts. **≈ 5,057 words, 127 beats, 22 scenes →
-≈ 33.3 min at 152 wpm** (the 2.1 planning rate), ≈ 31.2 min at 162 wpm (2.1 Part 2 as recorded). (v1 was 4,639 words ≈
+narrated pins included): see "Motion plan check" for the counts. **≈ 5,071 words, 127 beats, 22 scenes →
+≈ 33.4 min at 152 wpm** (the 2.1 planning rate), ≈ 31.3 min at 162 wpm (2.1 Part 2 as recorded). (v1 was 4,639 words ≈
 30.5 min; the reviews added ≈ 420 words, every one a sentence a reviewer asked for: the advance organizer, "cost" and
 "designated" defined where they first appear, why PortFast is still needed with RSTP, the root-side port-ID trap, the max-age
 order, the hashing payoff that follows from the hash, the slow PC as an old mystery, -f / -l said aloud.) Under the
@@ -298,7 +298,7 @@ order, the hashing payoff that follows from the hash, the slow PC as an old myst
 | 11 | rstp | Thirty seconds, or one | 286 | stp-election | `stp-clock` (new; StpClock, SwitchPair mini, CmdCard) | Lab 30 |
 | 12 | edge | PortFast and BPDU guard | 320 | stp-election | `stp-edge` (new; CoreMap `core` [P2], CmdCard, LogLine, WallLoop) | Lab 31 |
 | 13 | lacp | Two cables, one link | 279 | link-aggregation | `lag-bundle` (new; SwitchPair `bundle`, RowTable, ModeGrid, CmdCard) | Lab 30 |
-| 14 | hashing | One conversation, one cable | 343 | link-aggregation | `lag-hash` (new; SwitchPair `bundle`, HashBox, SpeedMeters, RuleList) | — |
+| 14 | hashing | One conversation, one cable | 356 | link-aggregation | `lag-hash` (new; SwitchPair `bundle`, HashBox, SpeedMeters, RuleList) | — |
 | 15 | duplex | Speed, duplex, and autonegotiation | 206 | speed-duplex | `duplex-basics` (new; DuplexLink, CoreMap `core` inset, CmdCard) | Lab 31 |
 | 16 | mismatch | Reading the evidence | 336 | speed-duplex | `duplex-mismatch` (new; DuplexLink, CounterCards) | exam pin |
 | 17 | mtu | MTU and frame sizes | 193 | mtu | `mtu-sizes` (new; FrameBar [P2] `mtuBracket` + `jumboRow`, UseChips) | — |
@@ -306,8 +306,8 @@ order, the hashing payoff that follows from the hash, the slow PC as an old myst
 | 19 | symptoms | Symptom to setting | 130 | compare | `ll-symptoms` (new; np-1-5 RowTable) | — |
 | 20 | final | Dana's whiteboard, done | 147 | compare | `ll-final` (new; Board21B WB_DECK_22B, np-1-7 LookAlikes) | — |
 | 21 | next | The map, complete | 39 | — | `part-map` closing (reused) | — |
-| 22 | homework | Homework | 209 | — | `class-plan` homework (reused) | Labs 30–31 |
-| | | **total** | **5,057** | ≈ 33.3 min at 152 wpm · ≈ 31.2 at 162 | | |
+| 22 | homework | Homework | 210 | — | `class-plan` homework (reused) | Labs 30–31 |
+| | | **total** | **5,071** | ≈ 33.4 min at 152 wpm · ≈ 31.3 at 162 | | |
 
 Scene files (Part 1's "Scenes → files" leaves Part 2's to this file; R7): **np-2-2c.js** = open, loop, stp, bridge-id,
 election, slow-link (owns MacCard, TtlCards, WallLoop (exported to d), CityTree, StepsRail (exported to d), BridgeIdBar,
@@ -357,7 +357,9 @@ every scene says what leaves; no teacher marks planned; text typed on a cue need
 - **A7 · Chips on the two links (v2, motion M5).** Desktop: chips riding t23 / t24 are KIT Chips at `s: 0.75` (≈ 26 tall)
   with texts ≤ 8 characters ("upload", "copy", "→ LabPC", "→ gw", "BPDU"), and the two links' chips run half a lap out
   of phase (never at the same x). Phone: chips on links are text-less np-1-2 `Pkt` dots (w 22, `s: 0.6`), and a one-line
-  legend in the center lane names them while they move (e.g. "● copies of one ARP broadcast").
+  legend names them while they move (e.g. "● copies of one ARP broadcast"): in the LOWER band whenever it is longer than
+  ≈ 10 characters (v2.1, motion N1 / phone N2: at y 380 a long legend runs into ImagingPC's icon (≈ x 384–436) and name);
+  loop's legend sits at (270, 600 / 624), hashing's at (270, 566 / 592); open b2's short "● uploads" stays at (270, 380).
 - **A8 · Full-frame swaps (v2, motion S1).** When a scene's picture is replaced (open b4, loop b6, stp b3 / b5, lacp b3 /
   b6, edge b6, rstp b5, final b1), the old picture fades over 0.4 s and the new set starts drawing at +0.3 s (the old one is
   under 25% by then): never an empty frame, never new text over a half-faded picture.
@@ -378,7 +380,7 @@ access links), names y 422, addresses mono 19 y 446 ("172.16.40.194" / "172.16.4
 x 300–660, y 300–440 (cards, counters, HashBox), the **band** x 40–920, y 460–516 (one card), the **top lane**.
 **phone** BldgSW (130, 200), BldgSW2 (410, 200) (s 0.8: icons 86 × 32), links y 190 / 210, x 174–366 (192 long); upper lane
 y 168: "Fa0/23" start-anchored x 178 and BldgSW2's role end-anchored x 362 (BldgSW's end roles are NOT drawn per port on
-phones: BldgSW's sub line says them, e.g. "root · both designated"); lower lane y 240: "Fa0/24" and BldgSW2's role;
+phones: BldgSW's sub line says them, e.g. "root · 2 designated", ≤ 19 characters); lower lane y 240: "Fa0/24" and BldgSW2's role;
 switch names under the icons at y 266 (130 / 410), sub lines y 290 (≤ 19 characters); router stub from (130, 184) up to a
 chip at (130, 112) ("to routers"); LabPC (80, 360), ImagingPC (410, 360), names y 400, addresses y 424 in the short forms
 "…40.194" / "…40.195". Free: center x 190–350, y 300–420 (≤ 2 short tags), the lower band y 440–640, the top lane.
@@ -392,7 +394,7 @@ on the same phone row: costs and roles take turns), `bundle { o, p, glow, label,
 both links that never cuts the icons (v2, motion S13): desktop x 278–682, y 181–239; phone x 176–364, y 177–223; the label
 "Po1 · port channel 1" in the center lane at (480, 320); phone "Po1" at (270, 320)), `flows [{ link, dir, o, text, fat,
 phase }]` (chips riding a link per A7: desktop KIT Chip `s: 0.75`, ≤ 8 characters, the two links half a lap out of
-phase; phone text-less `Pkt` dots + a center-lane legend; `fat` = a 3-chip train), `stub`, `copies [{ link, dir, o }]`
+phase; phone text-less `Pkt` dots + a legend (A7: lower band when long); `fat` = a 3-chip train), `stub`, `copies [{ link, dir, o }]`
 (the storm's circling copies, A7), `whatIf` (Part 1's amber dashed frame), `mini` (s 0.45 icon-only form for StpClock's
 corner: no lanes, no PCs, no names), `addrO` (0 hides the PC addresses: hashing, v2 motion S22, gives the hero more room).
 **Role pill sub "alternate" (v2, motion M8):** on desktop it sits on the SAME line as the "blocking" pill, end-anchored 8
@@ -404,14 +406,17 @@ BldgSW2's ghost; phone end-anchored (116, 152) left of the router stub, BldgSW2'
 wall-jack glyph where RogueSW will plug in: desktop (800, 360), phone (480, 330), name "spare jack"), `fa4` (link CoreSW →
 jack4 / RogueSW; `cross` 0..1 draws it as the lab's crossover with a small "crossover" tag), `rogue { o, name }` (RogueSW
 in jack4's place), `errdisabled { fa4: 0..1 }` (the link dashes, a red dot at CoreSW's end, the port tag retypes
-"err-disabled"; A4), `portTagAt: 'device'` (v2, phone M3 / motion M12; default '30%' = Part 1's): the four port tags sit at the DEVICE end,
-centered on the device's x (desktop y 322, phone y 300), and only ever say "Fa0/1" … "Fa0/4" (Part 1's 30% spots are 60 /
-42 units apart, too tight for four tags); port STATES never append to a tag: they live in a **port-state card** (one row
+"err-disabled"; A4), `portTagAt: 'device'` (v2, phone M3 / motion M12; default '30%' = Part 1's): the four port tags sit UNDER the device
+names, centered on the device's x (desktop y 426, names at 402; phone y 392, names at 368, the jack's at y 412 under its
+two-line name) (v2.1, motion N3: the v2 spot at y 322 / 300 sat on each incoming link's last stretch), and only ever say
+"Fa0/1" … "Fa0/4" (Part 1's 30% spots are 60 / 42 units apart, too tight for four tags); `errdisabled` adds a second
+line "err-disabled" under Fa0/4's tag on desktop (800, 448), above the band at 456 (phones: the LogLine's third line); port STATES never append to a tag: they live in a **port-state card** (one row
 at a time: desktop the band x 400–920, y 456–512; phone the lower band y 490–560), with the timer chip inside the row
 (`stateCard { o, text, p, timer: { text, o } }`). Geometry is Part 1's `core`, with two Part 2 position overrides for the
 edge scene: desktop CoreSW (480, 150), StaffPC2 (200, 360), ExamPC2 (400, 360), Phone (600, 360), **LobbyPC (700, 360)**
 (beside the phone, so the band stays free), jack / RogueSW (800, 360), names y 402 (addresses off); phone CoreSW (270, 170),
-StaffPC2 (80, 330), ExamPC2 (220, 330), Phone (360, 330), **LobbyPC (420, 430)** (name (420, 468)), jack / RogueSW **(466,
+StaffPC2 (80, 330), ExamPC2 (220, 330), Phone (360, 330), **LobbyPC (300, 440)** (name (300, 476); its link leaves the
+phone's LEFT side (334, 340), so it misses the Fa0/3 tag at (360, 392) and the jack's tag; v2.1), jack / RogueSW **(466,
 330)** with its name on two lines centered at x 466 ("spare" / "jack", y 368 / 390; "RogueSW" one line, ending ≈ x 507).
 LobbyPC is drawn only while a beat needs it (edge b2).
 
@@ -457,25 +462,29 @@ Each is linted ALONE (desktop + phone, every state, the longest text this plan g
   `switch` s 0.9 (98 × 36); names + bridge IDs: SW1 start-anchored (546, 144) / (546, 168) "32769 · …11.1111" (mono 19 ≈
   182 units, x 546–728); SW2 (290, 432) / (290, 456); SW3 (670, 432) / (670, 456), centerd. Cost circles (np-2-1
   `CostCircle`, r 16) at each link's midpoint pushed 26 units outward: SW1–SW2 (362, 258), SW1–SW3 (598, 258), SW2–SW3 (480,
-  428). Role pills (A1, ≤ 120 units, opaque, ON the link): SW1's ends 38% along from SW1, (408, 241) and (552, 241); SW2's
+  428). Role pills (A1, ≤ 120 units, opaque, ON the link): SW1's ends 30% along from SW1, (423, 222) and (537, 222) (v2, motion
+  M6; spec synced in v2.1, phone N1: the v1 38% spot sat on the cost circles); SW2's
   and SW3's ends 30% along: SW1–SW2 at SW2 (347, 318), SW1–SW3 at SW3 (613, 318), SW2–SW3 at SW2 (404, 390) and at SW3
-  (556, 390). Sum lanes: SW2's at x 40–250, y 280–350 (start-anchored x 40, two lines 30 apart); SW3's at x 720–920, y
-  280–350 (start x 720). The cost table (np-1-5 RowTable) top-left x 40–300, y 84–232: title "path cost (exam)" y 100, rows
+  (556, 390). Sum lanes: SW2's at x 40–250, y 280–350 (start-anchored x 40, two lines 30 apart); SW3's at x 712–896, y
+  280–350 (start x 712, ALWAYS two lines, e.g. "direct: 4" / "SW2: 4 + 4 = 8", so nothing reaches the safe margin; v2.1).
+  A "cost 0" tag under SW1's ID (546, 192) types on election b3 and stays (slow-link b3 pulses it). The cost table (np-1-5 RowTable) top-left x 40–300, y 84–232: title "path cost (exam)" y 100, rows
   y 132 / 162 / 192 / 222 ("10 Mbps · 100", "100 Mbps · 19", "1 Gbps · 4", "10 Gbps · 2", 20 / 700). "ROOT" (np-2-1
   `BadgePill`) end-anchored at (420, 132), left of SW1. Claim tags ("I'm root", 19 / 700, in opaque bubbles): SW1 (546,
   196), SW2 (290, 484), SW3 (670, 484). BPDU chips (KIT Chip, two parts "root SW1" + "cost 4", 19) ride the links' middles.
   Phone: SW1 (270, 180), SW2 (100, 420), SW3 (440, 420), s 0.75; SW1's name / ID start-anchored (318, 176) / (318, 200);
   SW2 and SW3 names y 452, IDs on two lines y 476 "32769" / y 500 "…22.2222" (centerd on the switch); cost circles (166,
-  290), (374, 290), (270, 446); role pills (≤ 112 units): SW1's ends (202, 276) / (338, 276), SW2 and SW3 ends of the
+  290), (374, 290), (270, 446); role pills (≤ 112 units): NO pills at SW1's ends (they'd sit on the (166, 290) / (374, 290) circles): SW1 gets a third line start-anchored (318,
+  224) "ends: designated" instead (v2; spec synced in v2.1, phone N1), SW2 and SW3 ends of the
   diagonals (151, 348) / (389, 348), the SW2–SW3 link's ends (202, 420) / (338, 420); "ROOT" at (270, 140); claim tags
   replace the IDs' second line for the length of the claim beats (y 500). The lower band y 530–648 holds ONE of: the cost
   table as a 2 × 2 grid (cells x 24–266 / 274–516, y 530–586 / 592–648), or the sum tags (two lines y 560 / 596, start x
   24), or a hairpin / result tag (y 600). Props `{ o, sw: { SW1 | SW2 | SW3: { o, hi, nameO, idO, idP, idHi: 'pri' | 'mac',
   claim: { text, o } } }, links: { s12 | s13 | s23: { o, hi, dash, cost: { text, o, warn }, speed: { text, o } } }, roles: {
   'SW1.s12' …: { text, o, p, sub, tone } }, traces [{ path: ['SW2', 'SW3', 'SW1'], o, p, solid, sum, sumO }], bpdus [{ link,
-  from, p, text }], root (0..1), costTable { o, rows: [o…] } }`. The link speed labels ("1 Gbps" / "100 Mbps", 19 / 700)
-  sit next to each cost circle (desktop 30 units further out; phone inside the circle's tag, one word "1G" is NOT used:
-  the phone shows the cost only and says the speed in the slow-link title tag).
+  from, p, text }], root (0..1), costTable { o, rows: [o…] } }`. The link speed labels ("1 Gbps", 19 / 700)
+  sit next to each cost circle (desktop 30 units further out) from election b0 «gigabit» until b4 «four», then fade (v2.1,
+  motion N2: at (619, 235) / (341, 235) they'd sit under SW1's pills); slow-link's "100 Mbps" is a separate label
+  start-anchored (622, 262). Phone: no per-link labels (one tag "all links 1 Gbps"; the slow-link tag in the lower band).
 - **CityTree** (c) — the city analogy, drawn: a central square (480, 270), 70 × 70, labelled "center"; four neighborhood
   blocks (150 × 64, v2 phone M16: "neighborhood" ≈ 126 units) at (230, 140), (730, 140), (230, 400), (730, 400), labelled
   "neighborhood" in 19 / 700 inside, with a second line "= a switch" added on stp b4 «switch»; four
@@ -516,14 +525,16 @@ Each is linted ALONE (desktop + phone, every state, the longest text this plan g
   below it at **y 282**, with its row label "ping" end-anchored (112, 282); the axis y
   316, ticks every 10 s, labels mono 19 y 338 ("0 s" … "50 s"); row label "rapid: 802.1w" start (120, 374); rapid band y
   382–418 (discarding 0–1 s carries NO text (15 units wide); a leader tag "discarding ≈ 1 s" start-anchored (136, 440));
-  rapid ping row **y 460**, "ping" end-anchored (112, 460); the CmdCard band y 480–516 (one line, start x 120), and the lab
-  comparison tag end-anchored (920, 500) in the same band ("lab: ≈ 30 s lost → 1–2 pings"). A **mini pair** (SwitchPair
+  rapid ping row **y 460**, "ping" end-anchored (112, 460); the CmdCard band y 480–516 (one line + its gloss, start x 120, ≈ x 120–690), and the lab
+  comparison tag end-anchored (860, 258) on the bracket-label row ("lab: ≈ 30 s lost → 1–2 pings", ≈ x 570–860; v2.1,
+  motion N5). The bracket returns to 0–30 s "≈ 30 s" when the band slides back (v2.1, motion N9). The mini pair's BPDU dots
+  run from rstp b0 «spare» to b2 «stop»; its "Lab 30 pair" tag fades while the ghost third switch is drawn (v2.1, N10). A **mini pair** (SwitchPair
   `mini`) in the top lane's right end, x 660–920, y 28–74, with the tag "Lab 30 pair" end-anchored at (650, 52); its upper link takes the amber cut (A4). (No "BPDUs stop" tag
   there: the waiting segment's own label names it.)
   Phone: chips 2 × 2 (238 × 32 at x 24 / 278, y 80 / 118); classic label (24, 196), band x 40–500, y 204–234 (9.2 units a
   second; the waiting segment x 40–224); ping row y 262; axis y 300, labels y 324 ("0", "10" … "50 s"); rapid label (24,
   366), band y 374–404 with the text "discarding ≈ 1 s → forwarding" start-anchored x 56 inside it (no separate tag); ping
-  row y 432; the mini pair y 470–520 with "Lab 30 pair" (270, 544); CmdCard y 566–604; the comparison tag y 636. The naming
+  row y 432; the mini pair y 470–520 with "Lab 30 pair" (270, 544); CmdCard y 560–616 (two lines); the comparison tag y 636. The naming
   beat (rstp b5) replaces the bands with three tags (desktop start x 120, y 200 / 270 / 330, the callback chip at y 234;
   phone y 180 / 216 / 252) and three mini trees (desktop x 620–900, y 180–330, each a 3-switch tree with its root ringed and
   a "VLAN 10 / 20 / 30" label; phone y 300–440).
@@ -555,8 +566,9 @@ Each is linted ALONE (desktop + phone, every state, the longest text this plan g
   the switch end (270, 150), the PC (270, 400) (vertical; names right of the icons, start-anchored x 330, y 156 / 406);
   **config tags in the LEFT column** (v2, phone M5 / motion M26), start-anchored x 24, one setting per line, each ≤ 17
   characters: switch end y 146 / 170 / 194 ("speed: 100", "duplex: full", "(set by hand)"), PC end y 392 / 416 ("speed: 100 ✓",
-  "duplex: half"); lanes x 256 (↓) / 284 (↑), y 172–374; the 64-byte strip y 440–480 (its "first 64 bytes" label
-  start-anchored (24, 434), "late collision" end-anchored (516, 434)); the counters as two cards side by side y 500–640 (x
+  "duplex: half"); lanes x 256 (↓) / 284 (↑), y 172–374; the 64-byte strip y 446–486 (its "first 64 bytes" label
+  start-anchored (24, 440), "late collision" end-anchored (516, 440); v2.1, motion N13 / phone N9: at 434 it touched the PC's
+  "duplex: half" at 416); the counters as two cards side by side y 500–640 (x
   24–266 / 274–516), each counter row on TWO lines (the label, then "▲ rising" in red under it; v2, phone M6). Props `{ o, ends: { sw | pc: { name,
   nameO, cfg: [{ text, o, p, warn }], hi } }, mode: 'full' | 'half' | 'mismatch', laneO, chips [{ lane, p, text, o, cut }],
   bursts [{ at, o }], strip { o, mark, cut } }`.
@@ -848,8 +860,8 @@ b1 SAY: "Switches run spanning tree out of the box, so picture it switched off f
 |---|---|---|---|
 | «box» | on by default | a tag "spanning tree: on by default" in the top lane (40, 46) | top lane (one chip) |
 | «off» | picture it off | the "loop" tag fades (A6); SwitchPair `whatIf` frame, and the top-lane tag retypes "what if: spanning tree off" (amber) | = |
-| «broadcast» | one broadcast | the loop trace fades (the what-if frame takes over); a chip "ARP" (A7) leaves ImagingPC up its access link (0.6 s) | a dot + legend "● copies of one ARP broadcast" (270, 380) |
-| «address» | who has its gateway's address | a small tag "who has .193?" beside BldgSW2 (start-anchored (800, 266)) | the legend line 2 "(who has .193?)" (270, 404) |
+| «broadcast» | one broadcast | the loop trace fades (the what-if frame takes over); a chip "ARP" (A7) leaves ImagingPC up its access link (0.6 s) | a dot + legend "● copies of one ARP broadcast" in the lower band (270, 600) (v2.1, motion N1) |
+| «address» | who has its gateway's address | a small tag "who has .193?" beside BldgSW2 (start-anchored (800, 266)) | the legend line 2 "(who has .193?)" (270, 624); it fades on «IP» with the desktop tag |
 | «floods» | floods it out every other port | the chip splits at BldgSW2 into two "copy" chips | two dots |
 | «cable» | a copy down each cable | one copy rides t23, the other t24, half a lap apart (A7), toward BldgSW (0.8 s) | = |
 
@@ -907,7 +919,7 @@ b6 SAY: "The exam's favorite version: on a switch with spanning tree off, someon
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
-| «favorite» | the exam's version | the pair, MacCard, the storm pill, the what-if frame and its top-lane tag fade (0.4 s; v2, motion M30); WallLoop draws (A8): the switch, two desk cables, two jacks "wall port" | = |
+| «favorite» | the exam's version | the pair, MacCard, the storm pill, the what-if frame and its top-lane tag fade (0.4 s; v2, motion M30); WallLoop draws (A8): the switch, two desk cables, two jacks "wall port" | = (the lower-band legend fades too) |
 | «off» | spanning tree off | WallLoop's tag "spanning tree: off" (amber) at (480, 108) | (270, 108) |
 | «patch» | one patch cable | the patch cable arc draws between the jacks (0.8 s), "one patch cable" | = |
 | «freezes» | the floor freezes | a red pill "floor frozen" (480, 500) (A4) | (270, 500) |
@@ -943,7 +955,7 @@ b1 SAY: "The blocked port isn't shut down. It stays connected, it still hears th
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «shut» | isn't shut down | "1 path · no loops" fades; a ghost tag "shut down?" with a neutral ✕ (480, 306) | (270, 306) |
-| «connected» | stays connected | the ghost tag fades; t24 stays drawn end to end; tag "link up · hears BPDUs" (480, 346) (v2, SME M3: never "listening", which is a port STATE) | (270, 346) |
+| «connected» | stays connected | the ghost tag fades; t24 stays drawn end to end; tag "link up · hears BPDUs" (480, 346) (v2, SME M3: never "listening", which is a port STATE) | two lines "link up" / "hears BPDUs" (270, 330 / 354) (v2.1, motion nit: one line reached ImagingPC) |
 | «user» | forwards no user frames | a chip "data" (A7) reaches t24's middle and stops at the ✕ | a dot |
 | «fails» | the active cable fails | t23: an amber dashed what-if cut (A4) | = |
 | «spare» | unblocks the spare | t24 goes solid, its ✕ fades, the tag retypes "forwarding" (480, 346); after 1.2 s the what-if heals, t24 returns to dashed and the tag retypes "link up · hears BPDUs" | = |
@@ -992,7 +1004,7 @@ b5 SAY: "And where the picture breaks: a city keeps its busy roads open. Classic
 
 Motion: one main mover per beat (the block + the path → the what-if failover → the BPDU pulses → the city building →
 the mapping tags → back to the idle cable). Longest run with nothing new: ≤ 12 words.
-Phone: SwitchPair phone geometry b0–b2 and b5; CityTree's phone layout b3–b4 (the city x 40–500, y 96–440, the mapping
+Phone: SwitchPair phone geometry b0–b2 and b5; CityTree's phone layout b3–b4 (the city x 24–516, y 96–440, the mapping
 list in the lower band y 476–584, "where it breaks" y 624).
 
 ### 7 · bridge-id — The bridge ID (`bridge-id`, new; StepsRail, BridgeIdBar, PriorityLadder)
@@ -1084,8 +1096,8 @@ b6 SAY: "And when two priorities tie, the lower MAC address breaks the tie. Out 
 | «MAC» | the lower MAC wins | the bar's MAC block glows; a tag "tie → lower MAC wins" (end-anchored (900, 196)) | the MAC label line (24, 192) retypes "MAC · lower MAC wins a tie" for the rest of the scene (v2, phone M9) |
 | «box» | out of the box | the two device chips glow | = |
 | «same» | the same priority out of the box | the ladder's "32768" tick gets a marker "default" (507, 392) | = |
-| «oldest» | the oldest switch | the sum line fades; a tag "oldest switch = lowest MAC" (480, 466) | (270, 576) |
-| «older» | older switches, lower MACs | the tag's second line "(not: the first one powered on)" types under it (480, 490) | line 2 (270, 600) |
+| «oldest» | the oldest switch | the sum line and the "=" fade (the tie is made); a tag "oldest switch = lowest MAC" (480, 466) | (270, 552); the sum and the "=" fade (v2.1, phone N3) |
+| «older» | older switches, lower MACs | the tag's second line "(not: first powered on)" types under it (480, 490) (≈ x 360–600, between the chips; v2.1, motion N6) | line 2 (270, 576), above the chips (y ≥ 599) |
 | «thought» | hold that thought | the tag pulses | = |
 | «minutes» | a few minutes | StepsRail chip 1 glows (step one comes next) | = |
 
@@ -1122,8 +1134,8 @@ b1 SAY: "First, how do the switches even agree? At the start, every switch claim
 | «BPDUs» | in its BPDUs | three BPDU chips leave the switches along the links (one per switch, 0.8 s) | = |
 | «believes» | the root it believes in | each chip's first part types "root: me" | = |
 | «cost» | the sender's cost | each chip's second part types "cost 0" | = |
-| «distance» | cost = distance | a tag "cost = distance to the root" in the triangle's middle (480, 300) | (270, 320) |
-| «closer» | lower = closer | the tag appends " · lower = closer" on a second line (480, 324); it fades on b2 «lower» | (270, 344) |
+| «distance» | cost = distance | a tag "cost = distance" in the triangle's middle (480, 296) (v2.1, motion N4 / phone N6: the longer "…to the root" ran across both links) | (270, 316) |
+| «closer» | lower = closer | a second line "lower = closer" (480, 320) (≈ 146 wide, inside the triangle's x 377–583 at y 320); both fade on b2 «lower» | (270, 340) |
 
 b2 SAY: "When a switch hears a lower bridge ID than its own, it accepts that switch as the root, adds the cost of the link it heard it on, and passes the news along. Within seconds, everyone agrees."
 
@@ -1158,7 +1170,7 @@ b4 SAY: "Step two: every other switch picks one root port, its cheapest path to 
 | «hundred» | 10 Mbps = 100 | row 1 "10 Mbps · 100" types | cell 1 |
 | «nineteen» | 100 Mbps = 19 | row 2 "100 Mbps · 19" | cell 2 |
 | «gigabit» | a gigabit … | row 3 "1 Gbps · 4" types whole (v2, motion M3: "gigabit" is spoken before "four") | cell 3 |
-| «four» | … costs four | the three cost circles pop "4" and row 3 glows (our links) | = |
+| «four» | … costs four | the three cost circles pop "4" and row 3 glows (our links); the three "1 Gbps" speed labels fade (the circles and row 3 now carry the speed; v2.1, motion N2: from b6 they'd sit under SW1's pills) | = |
 | «two#2→ten4» | 10 Gbps = 2 | row 4 "10 Gbps · 2" (the beat's last word: pops whole) | cell 4 |
 
 b5 SAY: "For SW2, the direct link to SW1 costs four. Going round through SW3 costs four plus four, eight. Four is cheaper, so SW2's root port faces SW1, and it forwards. SW3 works it out the same way. These are the exam's short costs: some switches show much bigger numbers for the same links."
@@ -1171,7 +1183,7 @@ b5 SAY: "For SW2, the direct link to SW1 costs four. Going round through SW3 cos
 | «cheaper» | 4 is cheaper | the direct trace goes solid ✓, the other fades to 0 | = |
 | «faces» | SW2's root port faces SW1 | role pill "root port" at SW2's end of SW1–SW2 (347, 318) | (151, 348) |
 | «forwards» | root ports forward | the pill glows | = |
-| «SW3#2→sw3b5» | SW3 the same | SW3's sum lane types "direct: 4 · via SW2: 8" (720, 290); pill "root port" at SW3's end of SW1–SW3 (613, 318) | sums retype for SW3; pill (389, 348) |
+| «SW3#2→sw3b5» | SW3 the same | SW3's sum lane types two lines, "direct: 4" (712, 290) and "SW2: 4 + 4 = 8" (712, 320) (v2.1, motion N7: one line ran into the safe margin); pill "root port" at SW3's end of SW1–SW3 (613, 318) | sums retype for SW3; pill (389, 348) |
 | «short» | the exam's short costs | the cost table (back at full) glows | the 2 × 2 grid returns |
 | «bigger» | bigger numbers elsewhere | a small tag "long method: bigger numbers" under the table (40, 266) (v2, motion S5) | omitted on phones (spoken; "what can wait"; v2, phone S12): the grid's frame pulses instead |
 
@@ -1226,7 +1238,7 @@ b0 SAY: "Now change one thing. The link between SW1 and SW3 is only a hundred me
 |---|---|---|---|
 | «change» | change one thing | every role pill except SW1's two "designated" fades to 0 (SW2's root port comes back in b2 on «keeps»); the hairpin tag clears; StepsRail chips 2–4 back to dashed (reset table, For the build 6) | = (SW1's "ends: designated" line stays) |
 | «SW3» | the SW1–SW3 link | the SW1–SW3 link glows | = |
-| «hundred» | a hundred megabits | its speed label retypes "100 Mbps" (amber, A4) | a tag "SW1–SW3: 100 Mbps" (270, 600) |
+| «hundred» | a hundred megabits | a speed label "100 Mbps" (amber, A4) types start-anchored at (622, 262), right of the SW1–SW3 cost circle (≈ x 622–707, clear of SW1's pill and the SW3 sum lane; v2.1, motion N2) | a tag "SW1–SW3: 100 Mbps" (270, 600) |
 | «nineteen» | costs nineteen | its cost circle retypes "19" (amber) | the cost grid's "100 Mbps · 19" cell shows alone in the lower band for 1.5 s, then the band hands back to the speed tag (v2, phone M14) |
 | «root» | SW1 is still the root | the ROOT badge pulses | = |
 
@@ -1259,7 +1271,7 @@ b3 SAY: "Now the designated ports. On the slow link, SW1 is the root, cost zero,
 |---|---|---|---|
 | «designated» | the designated ports | StepsRail chip 3 lights | = |
 | «slow» | the slow link | the slow link glows | = |
-| «zero» | SW1 cost 0 | the sum lanes fade; a "0" cost tag at SW1's end of the slow link (566, 196); its "designated" pill (537, 222) pulses | SW1's "ends: designated" line pulses |
+| «zero» | SW1 cost 0 | the sum lanes fade; the "cost 0" tag under SW1's ID (546, 192; election b3) pulses, no new tag (v2.1, motion N8); its "designated" pill (537, 222) pulses | SW1's "ends: designated" line pulses |
 | «four» | SW2 is 4 | tag "4" at SW2's end of SW2–SW3 (380, 368) | (202, 396) |
 | «eight» | SW3 is 8 | tag "8" at SW3's end (580, 368) | (338, 396) |
 | «designated#3→des3» | SW2's end designated | pill "designated" at SW2's end (404, 390) (the tags fade) | (202, 420) |
@@ -1301,7 +1313,7 @@ b0 SAY: "Back to the imaging room, with real numbers. Both switches start at the
 | «MAC» | the lower MAC wins | both subs append " · MAC?" | = |
 | «root» | becomes the root | a ghost dashed "ROOT?" badge alternates between the two switches (0.6 s each; BldgSW's end-anchored (160, 182), BldgSW2's start-anchored (800, 182)) | (116, 152) / (410, 152) |
 | «either» | could be either one | both ghost badges show at once (o 0.6) (the beat's second-last word) | = |
-Also on the words: «Both→both0» both switches glow; «VLAN→vlan0» a tag "for VLAN 30" in the center lane (480, 320) (phone (270, 320)); «Packet» a tag "MACs differ per file" under it (480, 344) (phone (270, 344)).
+Also on the words: «Both→both0» both switches glow; «VLAN→vlan0» a tag "for VLAN 30" in the center lane (480, 306) (phone (270, 306)); «Packet» a tag "MACs differ per file" under it (480, 346) (phone (270, 346)) (A6 spots; v2.1, motion N14).
 
 b1 SAY: "Dana wants BldgSW as the root, because that's where the routers connect. In Lab thirty, one command on BldgSW sets its priority to four thousand ninety-six for every VLAN in use."
 
@@ -1377,7 +1389,7 @@ b6 SAY: "In Lab thirty you'll see this in show spanning-tree vlan thirty. It lis
 | «job» | spanning tree did its job | StepsRail chip 4 ✓ | = |
 | «idle» | still sits idle | t24's dashes glow | = |
 | «work» | we'll put it to work | both links glow | = |
-| «time» | one more problem: time | a small clock glyph with "30 s?" start-anchored (560, 496) in the band (last word: pops whole) | (270, 620) |
+| «time» | one more problem: time | a small clock glyph with "30 s?" start-anchored (560, 496) in the band (last word: pops whole) | (270, 330) in the empty center lane (v2.1, phone N4: y 620 was inside the CmdCard) |
 
 Motion: one main mover per beat (the ghost root → the command → 4126 → the cost tie → the port-ID tie-break → the three
 roles → the CLI lines). Longest run with nothing new: ≤ 12 words.
@@ -1394,7 +1406,7 @@ b0 SAY: "So when the active cable fails, how long until the spare takes over? Wi
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «fails» | the active cable fails | the mini pair's upper link takes an amber cut (A4: Lab 30 step 4 shuts it on purpose) | = |
-| «spare» | the spare | the mini pair's lower link glows | = |
+| «spare» | the spare | the mini pair's lower link glows; small BPDU dots start crossing both mini links (they stop on b2 «stop»; v2.1, motion N10) | = |
 | «classic» | classic 802.1D | the row label "classic: 802.1D" types (120, 188) (PVST+ is added when it's named, b4; v2, teacher S9) | (24, 196) |
 | «earn» | earn its way | chip 1 "blocking" and chip 4 "forwarding" type (the start and the goal); chips 2–3 stay dashed until their words (v2, motion M4) | 2 × 2 chips |
 
@@ -1415,11 +1427,11 @@ b2 SAY: "That's about thirty seconds. And when the failure is further away, the 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «thirty» | about thirty seconds | a bracket under the band's 0–30 s (y 244), label "≈ 30 s" centered (342, 258) | under the band (270, 248) |
-| «further» | a failure further away | the mini pair's cut moves off the pair (a ghost third switch beyond BldgSW, the cut on ITS link) | the band's frame pulses |
+| «further» | a failure further away | the "Lab 30 pair" tag fades (v2.1, motion N10: the ghost lands on it); the mini pair's cut moves off the pair (a ghost third switch beyond BldgSW, the cut on ITS link) | the band's frame pulses |
 | «stop» | BPDUs stop arriving | the mini pair's BPDU dots stop | = |
 | «twenty» | waits up to 20 s in blocking, first | a dashed segment "waiting · up to 20 s" inserts at the band's START (x 120–416) and listening / learning / forwarding slide right 296 units (0.6 s) | the waiting segment x 40–224, the rest slides right at 9.2 units / s |
 | «fifty» | 30 to 50 in all | the bracket spans 0–50 s, label "30–50 s" | = |
-| «itself» | the lab shuts the port itself | the ghost third switch fades; the band slides back to the 30 s version (0.6 s) | = |
+| «itself» | the lab shuts the port itself | the ghost third switch fades and the "Lab 30 pair" tag returns; the band slides back to the 30 s version (0.6 s) and the bracket returns to 0–30 s, label "≈ 30 s" (v2.1, motion N9) | = |
 | «ping» | a continuous ping | the classic ping row (y 282, labelled "ping") draws its dots up to 0 s as ✓ | (y 262) |
 | «replies» | loses about thirty seconds | red ✕ dots from 0 to 30 s, then ✓ (A4: lost replies, a real outage) | = |
 
@@ -1429,7 +1441,7 @@ b3 SAY: "Rapid spanning tree, RSTP, eight oh two dot one w, fixes that. It keeps
 |---|---|---|---|
 | «Rapid» | rapid spanning tree | the row label "rapid: 802.1w" types (120, 374) | (24, 366) |
 | «RSTP» | RSTP | the label's "802.1w" glows | = |
-| «ready» | the alternate kept ready | the mini pair's lower link gets a "ready" tag (amber-free, neutral) | omitted (the mini pair has no lane on phones): the rapid band shows a short "ready" segment instead |
+| «ready» | the alternate kept ready | the mini pair's lower link gets a "ready" tag (amber-free, neutral) | the phone mini pair's lower link (y 470–520) glows; no "ready" segment (a 1 s segment is 9 units wide; v2.1, phone S6) |
 | «straight» | straight to forwarding | the rapid band: "discarding" for 0–1 s, then "forwarding" (the jump is a 0.3 s pop) | = |
 | «second» | about a second | the rapid ping row (y 460, labelled "ping"): one red ✕ at 0–2 s, then ✓; a leader tag "≈ 1 s" start-anchored (136, 440) points at the 1 s segment (v2, motion M11b) | the band's text "≈ 1 s → forwarding" (x 56); the ping row y 432 |
 Also on the words: «fixes» the rapid band's empty frame draws.
@@ -1441,14 +1453,14 @@ b4 SAY: "Its port states are discarding, learning and forwarding: discarding rep
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «discarding» | discarding, learning, forwarding | the leader tag retypes "discarding ≈ 1 s"; three small state chips under the rapid label's right (start x 420, y 374): "discarding · learning · forwarding" | the band's text retypes "discarding ≈ 1 s → forwarding" |
-| «replaces» | discarding = blocking + listening | the classic chips "blocking" and "listening" slide together and settle as one chip "discarding" over the rapid row's start (0.6 s) | the two classic chips glow, then retype as one "discarding" |
+| «replaces» | discarding = blocking + listening | the classic chips "blocking" and "listening" slide together and land ON the first rapid state chip "discarding" (start x 420, y 374), which pulses (0.6 s; v2.1, motion N11) | the two classic chips glow, then retype as one "discarding" |
 | «three» | four states become three | the three rapid chips pulse | = |
 | «IEEE» | the modern IEEE standard | the "802.1w" in the rapid row label glows (no separate tag; v2, motion M11c) | = |
 | «PVST+» | Cisco's classic mode: PVST+ | the classic row label appends " · PVST+" | = |
 | «start» | many switches start in it | the classic band glows once | = |
-| «rapid-pvst» | the command | CmdCard in the band "spanning-tree mode rapid-pvst" (start x 120, y 480–516) | (24, 566) |
+| «rapid-pvst» | the command | CmdCard in the band "spanning-tree mode rapid-pvst" (start x 120, y 480–516) | card y 560–616 (start x 24; two lines; v2.1, phone N8) |
 | «VLAN» | rapid spanning tree, per VLAN | the card's "rapid-pvst" glows and "= rapid, per VLAN" types after it inside the card | the card's second line "= rapid, per VLAN" |
-| «before» | 30 s lost before | the comparison tag end-anchored (920, 500) in the band types "lab: ≈ 30 s lost"; the classic ✕ run glows | comparison tag (270, 636) "lab: ≈ 30 s lost" |
+| «before» | 30 s lost before | the comparison tag end-anchored (860, 258) on the bracket-label row (between the bracket at y 244 and the classic ping row at 282; v2.1, motion N5: in the band it met the card's gloss) types "lab: ≈ 30 s lost"; the classic ✕ run glows | comparison tag (270, 636) "lab: ≈ 30 s lost" |
 | «after» | one or two after | the tag appends " → 1–2 pings"; the rapid ✕ glows (last word: pops whole) | the phone tag appends " → 1–2 pings" |
 
 b5 SAY: "One more naming pair. Cisco's PVST+ runs one spanning tree per VLAN, which is why the VLAN number sits in the bridge ID, and it lets different VLANs use different roots and links. Rapid PVST+ is the same idea, using RSTP. And MSTP, eight oh two dot one s, groups many VLANs into a few trees instead. For the exam, the names are enough."
@@ -1467,12 +1479,13 @@ Also on the words: «VLAN» tag 1 glows; «groups» the three mini trees start s
 Motion: one main mover per beat (the state chips → the classic band growing → the lost pings → the rapid band → the command
 and the comparison → the naming tags and the trees). Longest run with nothing new: ≤ 12 words.
 Phone: StpClock phone geometry (chips 2 × 2 y 80–150, bands y 204 / 374, ping rows y 262 / 432, axis y 300, the mini pair
-y 470–520 with its tag y 544, the CmdCard y 566–604, the comparison tag y 636); b5's tags y 180–252 and trees y 300–440.
+y 470–520 with its tag y 544, the CmdCard y 560–616, the comparison tag y 636); b5's tags y 180–252 and trees y 300–440.
 
 ### 12 · edge — PortFast and BPDU guard (`stp-edge`, new; CoreMap `core` [P2], CmdCard, LogLine, WallLoop)
 Set from frame 1: CoreMap `core` without SVIs, `portTagAt: 'device'` (v2, phone M3 / motion M12): CoreSW, StaffPC2 (Fa0/1),
 ExamPC2 (Fa0/2), the phone (Fa0/3), jack4 (Fa0/4), links, and the port tags "Fa0/1" … "Fa0/4" at the device ends
-(desktop y 322, phone y 300; they never carry states); names OFF; addresses off; LobbyPC and RogueSW not drawn; the
+(under the device names: desktop y 426, phone y 392, the jack's 412; v2.1, motion N3; they never carry states); names OFF
+(the tags still sit at their v2.1 spots, under where the names will type); addresses off; LobbyPC and RogueSW not drawn; the
 port-state card (desktop band x 400–920, y 456–512; phone y 490–560) empty. The top lane is free for the dock chip.
 
 b0 SAY: "Now headquarters, and job two. That thirty-second wait hits every desk port too. When StaffPC2 boots, its port spends thirty seconds listening and learning before it forwards a single frame."
@@ -1496,7 +1509,7 @@ b1 SAY: "A PC is an edge device: it can't make a loop, so there's nothing to wai
 | «skip» | skip listening + learning | the state card retypes "Fa0/1 · 0 s · forwarding" (the timer chip shows "0 s") | = |
 | «once» | forward at once | a frame passes immediately ✓ | = |
 | «end» | end devices | StaffPC2 and ExamPC2 glow | = |
-| «switch» | never to another switch | a ghost switch at jack4 with a neutral ✕ and the tag "never to a switch" (800, 300) | two lines "never to" / "a switch" centered (466, 262 / 286) (v2, phone M4) |
+| «switch» | never to another switch | a ghost switch at jack4 with a neutral ✕ and the tag "never to a switch" (800, 300) | two lines "never to" / "a switch" centered (466, 244 / 268) (v2, phone M4; v2.1, phone N5) |
 
 b2 SAY: "You might expect rapid spanning tree to fix this wait. It doesn't: its quick handshake needs a switch on the other end to agree, and a PC can't answer. So PortFast is also how you mark an edge port with rapid spanning tree. In Lab thirty-one it goes on CoreSW's desk ports, one to four, and that includes the phone's port: a phone with one PC behind it is still an edge."
 - v2 (teacher M3, beginner S1, lead decision 3): why PortFast is still needed with rapid spanning tree.
@@ -1512,7 +1525,7 @@ b2 SAY: "You might expect rapid spanning tree to fix this wait. It doesn't: its 
 | «Lab» | Lab thirty-one | a tag "Lab 31 · step 4" (end-anchored (920, 108)) | the CmdCard gains a header line "Lab 31 · step 4" (v2, phone S1) |
 | «desk» | desk ports one to four | the state card retypes "Fa0/1–4 · PortFast ✓" and the four port tags glow in turn (0.2 s apart) | = |
 | «phone's» | the phone's port | the phone's link glows | = |
-| «behind» | one PC behind it | LobbyPC draws beside the phone (700, 360), name "LobbyPC" (700, 402) | (420, 430), name (420, 468) |
+| «behind» | one PC behind it | LobbyPC draws beside the phone (700, 360), name "LobbyPC" (700, 402) | (300, 440), name (300, 476), its link from the phone's left side (v2.1) |
 | «edge#2→edge2» | still an edge | Fa0/3's tag glows (last word: pops whole) | = |
 
 b3 SAY: "But PortFast trusts that nobody plugs in a switch: if someone does, the port forwards at once, before spanning tree can spot a loop. So pair it with BPDU guard. A PC never sends BPDUs. If one arrives on a BPDU guard port, a switch must be on the other end, and the port shuts itself down."
@@ -1537,7 +1550,7 @@ b4 SAY: "In the lab you play the visitor: you plug a spare switch, RogueSW, into
 | «RogueSW» | RogueSW | name "RogueSW"; the fa4 link redraws as a crossover with the tag "crossover" | name (466, 368) |
 | «four» | desk port four | a BPDU chip leaves RogueSW toward CoreSW Fa0/4 | = |
 | «logs» | logs a message | the state card is replaced by the LogLine in the band (typed, 1.2 s) | LogLine two lines in the lower band (y 560 / 590) |
-| «err-disabled» | err-disabled | Fa0/4: `errdisabled` (dashes, a red dot at CoreSW's end of the link, A4); its port tag gets a second line "err-disabled" under "Fa0/4" (desktop y 344; ≤ 12 characters ≈ 125 units, centered x 800) | the LogLine gains a third line "Fa0/4: err-disabled" (y 616) (no room under the phone's port tag) |
+| «err-disabled» | err-disabled | Fa0/4: `errdisabled` (dashes, a red dot at CoreSW's end of the link, A4); its port tag gets a second line "err-disabled" under "Fa0/4" (desktop (800, 448); ≤ 12 characters ≈ 125 units; v2.1, motion N3: y 344 sat inside RogueSW's icon) | the LogLine gains a third line "Fa0/4: err-disabled" (y 616) (no room under the phone's port tag) |
 | «violation» | shut down for a violation | the err-disabled line glows (last word) | = |
 
 b5 SAY: "It stays down until you fix it: take the rogue switch away, then shut the port down and bring it back up with no shutdown. Job two, done."
@@ -1546,7 +1559,7 @@ b5 SAY: "It stays down until you fix it: take the rogue switch away, then shut t
 |---|---|---|---|
 | «stays» | it stays down | Fa0/4's red dot pulses | = |
 | «away» | remove the rogue switch | RogueSW fades; jack4 returns; the LogLine fades | = |
-| «shut» | shut the port down | the CmdCard retypes "interface FastEthernet0/4" / "shutdown" | phone CmdCard y 72–146, three lines (v2, phone S17) |
+| «shut» | shut the port down | the CmdCard retypes "interface FastEthernet0/4" / "shutdown" | phone CmdCard y 72–146, three lines; the "Lab 31 · step 4" header drops from here on (already shown in b2) (v2, phone S17; v2.1) |
 | «no» | no shutdown | line 3 "no shutdown" types; Fa0/4's dashes heal and the "err-disabled" line becomes "✓" | = |
 | «done» | job two, done | DockChip retypes "Desk ports ✓ · PortFast + BPDU guard" (mark `done`; sfx chime on `done5`) | = (≈ 36 characters) |
 
@@ -1568,7 +1581,7 @@ Motion: one main mover per beat (the 30-second timer → PortFast's skip → rap
 four ports → BPDU guard's what-if → RogueSW and the log → the recovery → the wall loop). Longest run with nothing new: ≤ 12
 words.
 Phone: CoreMap `core` phone geometry with Part 2's overrides (CoreSW (270, 170), PCs y 330, names y 368, jack4 / RogueSW
-(466, 330) with two-line names, LobbyPC (420, 430) only in b2), port tags at the device ends (y 300), the CmdCard at y
+(466, 330) with two-line names, LobbyPC (300, 440) only in b2), port tags under the names (y 392; the jack's 412), the CmdCard at y
 72–146 (above CoreSW; the SVI row is off), the port-state card y 490–560, the LogLine in the lower band y 560–630 (+ its
 third line y 616 in b4); WallLoop's phone geometry in b6.
 
@@ -1582,7 +1595,7 @@ b0 SAY: "We're about halfway through today's class, and the hardest part, the el
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «halfway» | halfway | DockChip "Imaging room" in the top lane (start (40, 46)) | top lane |
-| «election» | the election is behind you | the "Root FWD" / "blocking" roles glow once | = |
+| «election» | the election is behind you | the "root port" / "blocking" role pills glow once (A1: "Root FWD" is CLI-only; v2.1, motion N15) | = |
 | «idle» | the idle cable | t24's dashes glow | = |
 | «More» | more cables | a ghost third link (dashed) appears between the switches at y 252 (below t24, in the lower label lane's space; the lane's labels fade for it) | a ghost link y 226 |
 | «extra» | spanning tree blocks it | the ghost gets its own neutral ✕; it fades after 1.0 s and the labels return | = |
@@ -1676,8 +1689,9 @@ Set from frame 1: SwitchPair with the Po1 hull, both links solid, port names on 
 roles, PC addresses off (`addrO: 0`, v2 motion S22: HashBox is the hero and gets the room); the dock chip "Imaging room ✓
 · LACP Po1" stays in the top lane.
 
-b0 SAY: "Now, how does a bundle share the traffic? It doesn't split each frame across the cables. It runs a hash: a quick calculation on the addresses in each frame, the source and destination MAC or IP addresses, sometimes the TCP or UDP port numbers too, and the answer picks the cable."
+b0 SAY: "Now, how does a bundle share the traffic? It doesn't split each frame across the cables. It runs a hash: a quick calculation on the addresses in each frame, the source and destination MAC or IP addresses, and on some switches the TCP or UDP port numbers too, and the answer picks the cable."
 - v2 (teacher M4, lead decision 1): "TCP or UDP port numbers", never bare "ports": in this part "port" is a switch port.
+- v2.1 (SME N1): "on some switches" hedges the port numbers; our 2960s hash on MAC or IP only, so b4's payoff names IP alone.
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1686,7 +1700,7 @@ b0 SAY: "Now, how does a bundle share the traffic? It doesn't split each frame a
 | «hash» | a hash | the hull's label fades (v2, motion M13); HashBox draws in the center lane "hash" | center (x 150–390, y 300–346) |
 | «addresses» | addresses in each frame | two input chips "source" (630, 392) / "destination" (330, 392) slide into the box | lower band (y 460) |
 | «MAC» | MAC or IP addresses | the box's text types "MAC · IP" | = |
-| «TCP» | TCP or UDP port numbers | the box's text appends " · TCP/UDP ports" | " · TCP/UDP" |
+| «TCP» | on some switches, TCP or UDP port numbers | the box's text appends " · (TCP/UDP ports)" in parentheses (some switches) | " · (TCP/UDP)" |
 | «cable» | the answer picks the cable | an arrow leaves the box's top-right corner and rises at x 610 to t23 "→ cable" (last word: pops whole) | = |
 
 b1 SAY: "Here's a simple version. Take the last bit of the source MAC, and the last bit of the destination MAC. If they're the same, the answer is zero; if they differ, it's one. Zero means cable one, one means cable two."
@@ -1708,9 +1722,9 @@ b2 SAY: "Say ImagingPC's MAC ends in a one bit. Talking to LabPC, whose MAC ends
 | «Say» | an example | the tag "example bits" (480, 436) | (270, 530) |
 | «one» | ImagingPC's bit = 1 | input chip 1 retypes "ImagingPC …1" | = |
 | «LabPC» | to LabPC (…1) | input chip 2 retypes "LabPC …1" | = |
-| «zero» | → 0 → cable one | the box outputs "0"; a chip "→ LabPC" (A7: the input chips already say who is talking) rides t23 | a dot + legend "● ImagingPC → LabPC · cable one" (270, 380) |
+| «zero» | → 0 → cable one | the box outputs "0"; a chip "→ LabPC" (A7: the input chips already say who is talking) rides t23 | a dot + legend "● ImagingPC → LabPC · cable one" in the lower band (270, 566) (v2.1, motion N1 / phone N2: at y 380 it ran into ImagingPC) |
 | «gateway» | to its gateway (…0) | input chip 2 retypes "gateway …0" | = |
-| «two» | → 1 → cable two | the box outputs "1"; a chip "→ gw" rides t24, half a lap out of phase | a dot + legend line 2 "● → gateway · cable two" (270, 404) |
+| «two» | → 1 → cable two | the box outputs "1"; a chip "→ gw" rides t24, half a lap out of phase | a dot + legend line 2 "● → gateway · cable two" (270, 592) |
 | «both» | two conversations, both cables | both chips loop on their links (continuous, to b3's end) | = |
 
 b3 SAY: "The same pair of addresses always gives the same answer, so each conversation stays on one cable and its frames arrive in order. Many conversations spread across every cable. But one huge conversation, like a single backup stream, uses only one."
@@ -1719,16 +1733,19 @@ b3 SAY: "The same pair of addresses always gives the same answer, so each conver
 |---|---|---|---|
 | «always» | same pair, same answer | the box pulses with each passing chip | = |
 | «order» | frames in order | the t23 chips get numbers "1", "2", "3" arriving in order at BldgSW | = |
-| «Many» | many conversations | HashBox, its inputs, the rule line and both mapping tags fade (v2, motion M14); a dozen small chips spread over both links | dots; the legend fades |
+| «Many» | many conversations | HashBox, its inputs, the rule line, "example bits" and both mapping tags fade (v2, motion M14; v2.1 motion N16); a dozen small chips spread over both links | dots; the legend and "example bits" fade |
 | «huge» | one huge conversation | the small chips fade; one fat train "backup" rides t23 | = |
 | «one#3→only3» | uses only one | t24 sits empty with a tag "idle for this one" (480, 254) (last word: pops whole) | "idle" end-anchored (362, 240) |
 Also on the words: «stays→stays3» the t23 chip keeps its lane (glow).
 
-b4 SAY: "On the exam it's usually two one-gigabit links: two gigabits in total, but never two gigabits to one transfer. Our Po1 has two hundred megabits in total, and one upload still tops out at a hundred. But a busy morning brings more imaging machines and more destinations, and a hash that also uses IP addresses and TCP or UDP port numbers spreads those uploads over both cables."
+b4 SAY: "On the exam it's usually two one-gigabit links: two gigabits in total, but never two gigabits to one transfer. Our Po1 has two hundred megabits in total, and one upload still tops out at a hundred. But on a busy morning there are more conversations: more imaging machines, more destinations, and a hash that also uses IP addresses spreads those uploads over both cables. That matters because every server off our subnet shares one MAC: the gateway's."
 - v2 (lead decision 1, teacher M1, beginner M1): the payoff now FOLLOWS from the hash just taught. One address pair always
   hashes to one cable, so what spreads the uploads is more conversations (more machines, more destinations), told apart
-  even better by a hash that also uses IP addresses and TCP or UDP port numbers. The exam's 2 × 1 Gbps case is named as
-  the exam's, not derived from our cables.
+  even better by a hash that also uses IP addresses. The exam's 2 × 1 Gbps case is named as the exam's, not derived from
+  our cables.
+- v2.1 (SME N1 / N2, teacher N1): Lab 30's 2960s hash on MAC or IP only (no TCP/UDP port numbers), so the payoff names IP
+  alone; the destinations are off-subnet servers reached via the gateway, and the last line says why the IP hash matters
+  (every off-subnet destination shares the gateway's MAC). "On a busy morning there are more conversations" (teacher N1).
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1739,10 +1756,12 @@ b4 SAY: "On the exam it's usually two one-gigabit links: two gigabits in total, 
 | «upload» | one upload | a single "upload" chip rides t23 | a dot |
 | «hundred#2→hund4» | one upload ≤ 100 | "one upload ≤ 100 Mbps"; the fat train fades | = |
 | «machines» | more imaging machines | two ghost imaging-PC outlines fade in beside ImagingPC (s 0.6, (830, 360) and (890, 360)) | one ghost outline (480, 360) |
-| «destinations» | more destinations | small destination tags "→ LabPC", "→ gw", "→ archive" stack left of BldgSW (start-anchored (40, 300 / 326 / 352)) | omitted (spoken); the ghost PC glows |
-| «IP» | a hash with IP + TCP/UDP ports | a tag "hash: MAC + IP + TCP/UDP ports" in the center lane (480, 320) | "hash: + IP + TCP/UDP" (270, 320) |
+| «destinations» | more destinations | small destination tags "→ LabPC", "→ server 1 (via gw)", "→ server 2 (via gw)" stack left of BldgSW (start-anchored (40, 284 / 308 / 332), ≤ 200 wide, so they end above LabPC's icon top at y 354) (v2.1, SME N2: no "archive", which is Lab 31's world) | omitted (spoken); the ghost PC glows |
+| «IP» | a hash that also uses IP | a tag "hash: MAC + IP" in the center lane (480, 306) | (270, 316) |
 | «spreads» | spreads the uploads | upload chips from the three machines ("PC 1", "PC 2", "PC 3", A7) hash onto BOTH links | unlabelled dots on both links |
-| «cables» | over both cables | both links glow; a tag "uploads spread ✓" under the hash tag (480, 346) (last word) | (270, 346) |
+| «cables» | over both cables | both links glow; a tag "uploads spread ✓" under the hash tag (480, 346) | (270, 346) |
+| «matters» | why IP matters | the two "(via gw)" destination tags glow | the ghost PC's dots glow |
+| «gateway's» | one MAC: the gateway's | the 346 tag retypes "servers 1 + 2: the gateway's MAC" (≈ 325 wide, x 318–642) (last word: pops whole) | the 346 tag retypes "one MAC: gw's" |
 
 b5 SAY: "A bundle has rules. Every member must match: the same speed and duplex, and the same mode: all access ports in one VLAN, or all trunks with the same allowed VLANs and native VLAN. A member that doesn't match is suspended from the bundle."
 
@@ -1794,7 +1813,7 @@ b0 SAY: "Job three: the old slow PC. First, the settings behind it. Every Ethern
 | «settings» | the settings behind it | the two ends' config slots draw as dashed outlines | = |
 | «Ethernet» | every Ethernet link | the link glows end to end | = |
 | «agree» | both ends agree | small "?" tags above both ends (the config tag slots) | = |
-| «Speed» | speed | both ends' tag line 1 types "speed: 10 / 100 / 1000…" (the choices) | left column (x 24): "speed: 10/100/1000…" (19 characters; v2, phone M5) |
+| «Speed» | speed | both ends' tag line 1 types "speed: 10 / 100 / 1000…" (the choices) | left column (x 24): "speed: 10/100/1G…" (17 characters; v2, phone M5; v2.1, motion nit) |
 | «thousand» | up to a thousand or more | "1000…" glows | = |
 | «duplex» | duplex | both ends' tag line 2 "duplex: ?" (last word: pops whole) | left column "duplex: ?" |
 
@@ -1898,7 +1917,7 @@ b3 SAY: "Because the switch never waits its turn, the collision can come anywher
 |---|---|---|---|
 | «waits» | the switch never waits | the 64-byte strip draws in the band (a frame bar, x 120–840, y 450–510); the switch's chip leaves mid-way through the PC's frame on it | strip y 440–480 |
 | «anywhere» | anywhere in a frame | a small marker slides along the strip | = |
-| «sixty-four» | the first 64 bytes | the strip's first 64 bytes marked "first 64 bytes" | label start-anchored (24, 434) |
+| «sixty-four» | the first 64 bytes | the strip's first 64 bytes marked "first 64 bytes" | label start-anchored (24, 440), strip y 446–486 |
 | «late» | a late collision | a Burst on the strip PAST the mark, tagged "late collision" | tag end-anchored (516, 434) |
 | «never#2→never3» | never on a healthy link | a small tag "healthy link: never" (neutral) | omitted (spoken; no room) |
 | «collisions» | the PC counts them | the PC's CounterCard: "exam-room PC" / "late collisions ▲ rising" (red, A4) | card 2 (x 274–516, y 500–640), the row on two lines: "late collisions" / "▲ rising" (v2, phone M6) |
@@ -1942,11 +1961,11 @@ b7 SAY: "So the pattern to remember: the half side feels the crash, so it counts
 | «crash» | the half side feels the crash | the pattern's first half glows and the PC card's "late collisions" row pulses | the first line glows |
 | «pieces» | the full side gets the pieces | the second half glows and the switch card's "CRC errors" row pulses | the second line glows |
 | «cause» | the hand-set port was the cause | the switch end's "(set by hand)" gets a ring | = (left column, y 194) |
-| «core» | on the new core | the "before the renovation" tag retypes "new core" and the ends rename "CoreSW · Fa0/2" / "ExamPC2" | = |
+| «core» | on the new core | both CounterCards fade (they belong to the old switch port; v2.1, teacher N2 / motion N12); the "before the renovation" tag retypes "new core" and the ends rename "CoreSW · Fa0/2" / "ExamPC2" | = (the cards are already gone on phones) |
 | «fix» | the fix | a "fix" tag (480, 320) | (270, 600) |
 | «auto» | leave both on auto | both ends' tags retype "speed auto · duplex auto" ✓ (the amber clears) | left column "auto · auto ✓" at each end |
 | «same» | or both the same | a small alt tag "or: both the same" (480, 350) | omitted (spoken) |
-| «stop» | the errors stop | both CounterCards' "▲ rising" freeze and lose the red | (cards gone on phones: the pattern card glows) |
+| «stop» | the errors stop | the link redraws as two lanes end to end (full duplex on both ends) and the pattern card glows | the lanes redraw; the pattern card glows |
 | «speed» | full speed | a copy bar fills quickly in the center (480, 384, ≤ 150 wide) | omitted (the lower band holds the pattern card and the fix tag) |
 | «done» | job three, done | DockChip retypes "Old slow PC ✓ · duplex" (mark `done`; sfx chime on `done7`) | = |
 
@@ -1956,7 +1975,7 @@ b8 SAY: "On the exam: a duplex mismatch shows late collisions on the half duplex
 Motion: one main mover per beat (the forced end → the PC's guess → the collision → the late-collision strip → the
 question → the CRC card → the user's view → the fix). Longest run with nothing new: ≤ 12 words.
 Phone: DuplexLink phone geometry with the config tags in the LEFT column (x 24, ≤ 17 characters a line); the strip y
-440–480 with its labels at y 434; the two CounterCards side by side y 500–640 with two-line rows; the pattern card y
+446–486 with its labels at y 440; the two CounterCards side by side y 500–640 with two-line rows; the pattern card y
 500–560 and the "fix" tag (270, 600) in b7.
 
 ### 17 · mtu — MTU and frame sizes (`mtu-sizes`, new; FrameBar [P2], UseChips)
@@ -2095,7 +2114,7 @@ b5 SAY: "Add the eight-byte ICMP header, and the twenty-byte IP header. Eight th
 | «exactly» | = 9,000 | it appends " = 9,000" and the bracket closes over all three blocks | = |
 | «MTU» | the jumbo MTU | a tag "= the jumbo MTU" after it | phone: line 2 (270, 514) |
 | «fails» | fails if any hop is 1500 | the two flag tags fade; a test pair in their place: "-l 8972 ✕ (a 1500 hop)" (480, 330) | the legend slot (24, 566) (v2, phone M20) |
-| «works» | a normal one works | "normal ping ✓" (last word: pops whole) | = |
+| «works» | a normal one works | "normal ping ✓" (480, 356), under the test pair (last word: pops whole; v2.1, motion N17) | line 2 of the legend slot (24, 592) |
 Also on the words: «hop→hop5» CoreSW glows.
 
 b6 SAY: "So Dana's plan for the archive, from Lab thirty-one: list every device on the path, the server's network card, every switch port and link in between, and the storage. Set all of them to nine thousand. Test with the big ping. And keep the storage traffic in its own VLAN, so jumbo frames never meet a device that can't take them."
@@ -2120,14 +2139,14 @@ b7 SAY: "One lab detail matters. CoreSW is a thirty-five sixty, and on it only i
 | «sixty» | a 3560 | CoreSW's name retypes "CoreSW · 3560" | = |
 | «gigabit» | its two gigabit ports | CoreSW's links to the server and storage get "Gi" tags | = |
 | «archive» | both on gigabit ports | the two links glow with ✓ | = |
-| «check» | check the MTU | CmdCard retypes, two lines: "show interfaces FastEthernet0/1" / "→ MTU 1500 bytes" (card y 84–146; v2, motion M23c) | CmdCard y 316–372 (v2, phone S7) |
+| «check» | check the MTU | CmdCard retypes, two lines: "show interfaces FastEthernet0/1" / "→ MTU 1500 bytes" (card y 84–146; v2, motion M23c) | CmdCard y 316–392 (header + two lines; PacketSum is gone by now) (v2, phone S7; v2.1, phone N8) |
 | «plan» | write the plan | the StepList glows | = |
 | «done» | job four, done | DockChip retypes "Imaging archive ✓ · jumbo plan" (mark `done`; sfx chime on `done7`) | = |
 
 Motion: one main mover per beat (the what-if drop → the ping vs the copy → the DF inset → the command → the three blocks →
 the plan → the gigabit detail). Longest run with nothing new: ≤ 12 words.
-Phone: HopPath phone geometry (devices y 160, names y 198 / 220, MTU tags y 246, the test row y 290, CmdCard y 330–366,
-PacketSum y 400–514, StepList y 520–648).
+Phone: HopPath phone geometry (devices y 160, names y 198 / 220, MTU tags y 246, the test row y 290, CmdCard y 316–372 (b7: y 316–392 with its header line),
+PacketSum y 400–514, StepList y 520–648) (v2.1, phone N1: synced with the scene table).
 
 ### 19 · symptoms — Symptom to setting (`ll-symptoms`, new; np-1-5 RowTable)
 Set from frame 1: an empty RowTable (np-1-5) with faint headers "symptom → likely cause → fix" (desktop columns x 60–400 /
@@ -2253,8 +2272,9 @@ named; desktop only, a phone lab row keeps its two lines), quiz: { d: 'Evening 3
 ['Evening 3 · last page of the chapter', '80% finishes the chapter'] }, next: { d: 'Wireless Devices and Technologies', p:
 'Wireless' } }; sub { d: 'Before the next chapter · a little over 3 hours, 3 evenings', p: 'About 3 hours · 3 evenings' },
 subCue 'evenings0'; footNote { d: 'Keep brightwater-2-2-core.pkt: chapter 2.3\'s Lab 33 opens it', p: ['Lab 30 saves brightwater-2-2-loop.pkt', 'Keep
-brightwater-2-2-core.pkt:', 'chapter 2.3\'s Lab 33 opens it'], cue: 'keep', glowCue: 'open4' } (phone: the first line names
-Lab 30's save, because a phone lab row has no room for it); rowPulse { ten0: 'p', agg0: 'p', copy1: 'l30', loop1: 'l30',
+brightwater-2-2-core.pkt:', 'chapter 2.3\'s Lab 33 opens it'], cue: 'keep', pCues: ['loop1', 'keep', 'keep'], glowCue: 'open4' } (phone: the first line names
+Lab 30's save, because a phone lab row has no room for it, and types on b1's «loop#2→loop1», where it is said; `pCues` is a
+new default-off footNote option, v2.1); rowPulse { ten0: 'p', agg0: 'p', copy1: 'l30', loop1: 'l30',
 room1: 'l30', mismatch1: 'l30', half2: 'l31', voice2: 'l31', rogue2: 'l31', guard2: 'l31', plan2: 'l31', twelve3: 'p',
 eighty3: 'quiz', done3: 'quiz', there4: 'next' }. Five rows: desktop rh 72 (y 116–476) + footNote y 500; phone 5 × 80 (y
 118–518) + footNote y 552 / 578 / 604.
@@ -2271,11 +2291,11 @@ b0 SAY: "That's today's class. Your homework is a little over three hours, so sp
 | «homework→homework0» | the homework | the header sub pulses | = |
 | «evenings→evenings0» | three evenings | the sub "a little over 3 hours, 3 evenings" | "About 3 hours · 3 evenings" |
 | «seven→p» | pages seven, nine, ten | the pages row lights, "Evening 1 · p7, 9, 10" | = |
-| «tool→tool0» | the page-ten tool | "· try the p10 tool" types | = |
+| «tool→tool0» | the page-ten tool | "· p10 STP tool" types (the pagesDesc's last part) | = |
 | «ten#2→ten0» | (page ten) | the pages row glows (last word: pulse only) | = |
 Also on the words: «aggregation→agg0» the pages row pulses (rowPulse).
 
-b1 SAY: "Then Lab thirty, Two Switches, One Loop, about sixty minutes, the same evening. It opens the file Lab twenty-nine saved, and its first step saves a copy as brightwater two two loop, so that file stays safe. It's today's imaging room by hand, plus one native VLAN mismatch from last class, caused on purpose."
+b1 SAY: "Then Lab thirty, Two Switches, One Loop, about sixty minutes, the same evening. It opens the file Lab twenty-nine saved, and its first step saves a copy as brightwater two two loop, so Lab twenty-nine's file stays safe. It's today's imaging room by hand, plus one native VLAN mismatch from last class, caused on purpose."
 - v2 (teacher S18: no repeat of plan b1's step list; lead decision 7 / phone S16: Lab 30's save is named).
 
 | cue | said | shown (desktop) | phone |
@@ -2284,7 +2304,7 @@ b1 SAY: "Then Lab thirty, Two Switches, One Loop, about sixty minutes, the same 
 | «sixty→d30» | about sixty minutes | "~60 min · Evening 1 · STP + LACP · saves brightwater-2-2-loop.pkt" | "~60 min · Evening 1 · STP + LACP" |
 | «opens→o30» | opens Lab 29's file | "opens brightwater-2-2-vlans.pkt" | = |
 | «copy→copy1» | saves a copy | the row pulses | = |
-| «loop#2→loop1» | as brightwater two two loop ("One Loop" in the lab's name is the first) | the row's "saves brightwater-2-2-loop.pkt" glows | the row pulses (the name is in the footNote's first line) |
+| «loop#2→loop1» | as brightwater two two loop ("One Loop" in the lab's name is the first) | the row's "saves brightwater-2-2-loop.pkt" glows | the row pulses, and the footNote's FIRST phone line "Lab 30 saves brightwater-2-2-loop.pkt" types now (`pCues`; v2.1, phone N7: it is said here, not in b4) |
 | «room→room1» | today's imaging room, by hand | the row pulses | = |
 | «mismatch→mismatch1» | a native VLAN mismatch | the row glows | = |
 
@@ -2462,8 +2482,8 @@ the app's own `normWord`, `phraseChunks` and `keepNumbersTogether`): every cue w
 occurrence; duplicate keys per scene (default key = word + beat); the longest run of spoken words with no new event across
 each scene (beat tails joined to the next beat's head; a pin is its own still card; a scene's set counts as its first
 event); phone subtitle blocks. Target **≤ 12 spoken words between events** (≈ 4.7 s at 152 wpm, under the 6 s stillness
-gate). **Result (v2, re-run after the review fixes): every cue word found, 0 duplicate keys, longest run ≤ 12 in every scene, 0
-phone blocks over 38 characters (longest phone phrase 71 characters), 5,057 words, 127 beats, 22 scenes, 4 narrated
+gate). **Result (v2.1, re-run after the confirmation-round fixes): every cue word found, 0 duplicate keys, longest run ≤ 12 in every scene, 0
+phone blocks over 38 characters (longest phone phrase 71 characters), 5,071 words, 127 beats, 22 scenes, 4 narrated
 pins.** v1's first count found 60 runs of 13–25 words; 13 were cues landing on an EARLIER occurrence of their word (e.g.
 «tree» on "Spanning tree", «one» on "dot one D", «thirty» missing "thirty's"), fixed with «word#n»; the rest got their own
 events ("Also on the words" lines). v2's rewrite produced 3 cue-count errors and 10 new runs of 13–16 words, all fixed the
@@ -2475,7 +2495,7 @@ on the slow link and "the root bridge has no root port" against `stpElect`, and 
 |---|---|---|---|---|---|
 | open | 257 | 12 | edge | 320 | 12 |
 | title | 8 | 6 | lacp | 279 | 12 |
-| map | 59 | 12 | hashing | 343 | 11 |
+| map | 59 | 12 | hashing | 356 | 12 |
 | plan | 127 | 11 | duplex | 206 | 12 |
 | loop | 293 | 12 | mismatch | 336 | 12 |
 | stp | 229 | 11 | mtu | 193 | 11 |
@@ -2483,8 +2503,8 @@ on the slow link and "the root bridge has no root port" against `stpElect`, and 
 | election | 411 | 12 | symptoms | 130 | 12 |
 | slow-link | 217 | 12 | final | 147 | 11 |
 | imaging | 301 | 12 | next | 39 | 8 |
-| rstp | 286 | 11 | homework | 209 | 12 |
-| | | | **total** | **5,057** | |
+| rstp | 286 | 11 | homework | 210 | 12 |
+| | | | **total** | **5,071** | |
 
 Continuous motion that also covers runs (not counted, not relied on): the storm's orbiting copies (loop b3–b5), the BPDU
 pulses (stp b2), the StpClock bands growing (rstp b1), the 30-second timer (edge b0), conversation chips looping (hashing
@@ -2541,6 +2561,9 @@ ImagingPC, LabPC, LACP, BPDUs, VLAN(s), MAC, ARP, DHCP, CDP.
   `rowDesc` array (it builds its own two lines from `labDesc` and the start file), so that fix never takes effect. With
   `labLabel`, the phone Lab 31 row reads "Lab 31: A Switch That Routes" / "~60 min · …" / "new empty file". No shipped video
   passes `labLabel`, so their frames are unchanged (check one shipped intro and one homework frame after the change).
+- **v2.1: a second default-off option, `footNote.pCues` [cue per phone line]** (phone N7): each phone footNote line types
+  on its own cue; without it every line keeps `cue` (today's behavior). Used only by this part's homework (Lab 30's save is
+  said in b1, the core file in b4).
 - Everything else in teach.js is used as is: `part-map` (two parts, `recap`, `doneCues`, `chapterPill`, `tags`,
   `brightenCues`), `class-plan` (previewRows, heights, lineCues, labDesc, rowDesc, subCues, videoShort, pagesDesc,
   rowPulse, footNote with three phone lines), `title-icons`.
@@ -2768,3 +2791,54 @@ default-off teach.js option, `class-plan` `labLabel { labId: text }`, which BOTH
 alignment item 12 phone `rowDesc` fix doesn't take effect on a lab row; this part's alignment item 20). This part's phone
 homework footNote now has three lines (Part 2 only). Part 1's chapter pronunciation list may want "neighbor" spelled the US
 way if it lists it.
+
+### Confirmation round → v2.1 (2026-12-21; the "## Confirmation (v2)" sections of the same five reviews)
+Verdicts: SME, teacher, beginner and phone APPROVE (WITH NOTES); motion NOT YET (8 blockers, all coordinate or fade edits).
+Every note below is applied; only one narration line changed in meaning (hashing b4, an accuracy fix). After the edits:
+plancheck PASS (every cue spoken in its beat, ≤ 12 words between events everywhere, 0 phone blocks over 38 characters,
+longest phone phrase 71), checks.mjs 20 PASS; 5,071 words, 127 beats, ≈ 33.4 min at 152 wpm (≈ 31.3 at 162).
+
+- **Motion blockers.**
+  - **N1:** phone legends longer than ≈ 10 characters move to the lower band: loop (270, 600 / 624), hashing (270, 566 / 592). A7 now says so.
+  - **N2:** election's three "1 Gbps" labels fade on b4 «four». slow-link b0 «hundred» types "100 Mbps" at (622, 262).
+  - **N3:** CoreMap port tags sit under the device names (desktop y 426, phone y 392, the jack's 412). The err-disabled line is at (800, 448). The phone LobbyPC moves to (300, 440), with its link from the phone's left side.
+  - **N4:** election b1 tags become "cost = distance" / "lower = closer" (480, 296 / 320; phone 316 / 340).
+  - **N5:** rstp b4's comparison tag is end-anchored at (860, 258).
+  - **N6:** bridge-id b6 line 2 is "(not: first powered on)". The "=" fades on «oldest». Phone lines are at y 552 / 576.
+  - **N7:** election b5's SW3 sum is on two lines at x 712.
+  - **N8:** slow-link b3 «zero» pulses the existing "cost 0" tag instead of adding a new "0".
+- **Motion non-blocking.**
+  - **N9:** the StpClock bracket returns to "≈ 30 s" on «itself».
+  - **N10:** the "Lab 30 pair" tag fades while the ghost switch is drawn. The mini pair's BPDU dots start on b0 «spare».
+  - **N11:** the merged "discarding" chip lands on the first rapid chip.
+  - **N12:** mismatch's CounterCards fade on «core». «stop» redraws the two lanes.
+  - **N13:** the phone strip moves to y 446–486, with its labels at y 440.
+  - **N14:** imaging b0's tags move to y 306 / 346.
+  - **N15:** lacp b0 glows the "root port" pill, not "Root FWD".
+  - **N16:** "example bits" fades on hashing b3 «Many».
+  - **N17:** "normal ping ✓" goes at (480, 356).
+  - Nits taken: stp b1's phone tag on two lines; duplex b0 phone "speed: 10/100/1G…".
+- **Phone.**
+  - **N1 (stale specs):** ElectionTri now gives SW1's pills at (423, 222) / (537, 222), with no SW1 pills on phones and the "ends: designated" line instead. It also covers the sum lanes at x 712 on two lines, the "cost 0" tag, and the speed labels (fade + slow-link's own). SwitchPair's phone sub is "root · 2 designated". The stp Phone line is x 24–516. jumbo's CmdCard is y 316–372 (b7: 316–392).
+  - **N2** = motion N1.
+  - **N3** = motion N6.
+  - **N4:** imaging b6's clock tag is at (270, 330).
+  - **N5:** edge b1's "never to / a switch" is at (466, 244 / 268).
+  - **N6** = motion N4.
+  - **N7:** the homework footNote's first phone line types on b1 «loop#2→loop1» (new default-off `footNote.pCues`).
+  - **N8:** CmdCard heights are y 560–616 for rstp b4 and y 316–392 for jumbo b7.
+  - **N9:** homework b0 «tool» types "· p10 STP tool". The strip moves as in motion N13.
+  - **S6:** rstp b3's phone «ready» glows the mini pair's lower link; the "ready" segment is dropped.
+  - **S17:** edge b5 drops the CmdCard's header line on phones.
+- **SME.**
+  - **N1:** Lab 30's 2960s hash on MAC or IP only. hashing b4's payoff now says "a hash that also uses IP addresses spreads those uploads over both cables", tagged "hash: MAC + IP". b0 keeps the general port numbers, hedged with "and on some switches".
+  - **N2:** the destination tags are "→ LabPC", "→ server 1 (via gw)", "→ server 2 (via gw)" (no "archive"). A new last line says "That matters because every server off our subnet shares one MAC: the gateway's.", with «matters» / «gateway's» drawn.
+- **Teacher.**
+  - **N1:** hashing b4 says "But on a busy morning there are more conversations: more imaging machines, more destinations…".
+  - **N2:** mismatch b7's CounterCards fade on «core». This is the fade option, not the keep-the-names option.
+  - **N3:** homework b1 says "…so Lab twenty-nine's file stays safe".
+- **Beginner:** APPROVE, nothing to change.
+
+**Declined:** the motion nit on the phone bracket label touching the ping row by ≈ 1 unit is left for the build lint.
+
+**Shared with Part 1 (for the coordinator):** one more default-off teach.js option, `footNote.pCues` (a cue for each phone line). Only this part's homework uses it. CoreMap's `portTagAt: 'device'` now places tags under the device names, and the edge scene's phone LobbyPC override is (300, 440); both are Part 2 only. Nothing changes in the map items, the class-plan rows or `labLabel`.
