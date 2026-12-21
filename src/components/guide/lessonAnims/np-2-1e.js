@@ -16,9 +16,8 @@
 // WB_DECK_21B from np-2-1c.js, TwoDoors, NatTable and BldgMap from np-2-1d.js).
 import { KIT, registerAnims } from '@/components/guide/LessonAnims'
 import { Appl, Glyph } from '@/components/guide/lessonAnims/np-1-2'
-import { Dev, Link } from '@/components/guide/lessonAnims/np-1-6'
+import { Dev, Link, Hull, Lt } from '@/components/guide/lessonAnims/np-1-6'
 import { Person } from '@/components/guide/lessonAnims/np-1-3'
-import { LookAlikes } from '@/components/guide/lessonAnims/np-1-7'
 import { Board21B, WB_DECK_21B } from '@/components/guide/lessonAnims/np-2-1c'
 import { BldgMap, bldgGeo, NatTable, BLDG_ADDR } from '@/components/guide/lessonAnims/np-2-1d'
 import { textW } from '@/components/guide/lessonAnims/np-1-8'
@@ -229,8 +228,9 @@ function LbAndOnCall({ A, P }) {
   const b = A.b, t = A.t
   const lbO = b === 3 ? 1 : b === 4 ? 1 - pp(A, 'oncall4', 0.5) : 0
   const G = P
-    ? { lb: [270, 300], srv: [[150, 480], [390, 480]], cust0: [270, 110], vip: [270, 236], slotR: 44, tagAt: [270, 590], chip: [90, 300], site: [270, 488] }
-    : { lb: [300, 270], srv: [[620, 180], [620, 360]], cust0: [70, 270], vip: [300, 214], slotR: 50, tagAt: [300, 344], chip: [300, 158], site: [652, 277] }
+    // phone: the load balancer drawn twice as large (round 1: a tiny icon in an empty frame)
+    ? { lb: [270, 300], srv: [[150, 480], [390, 480]], cust0: [270, 110], vip: [270, 224], slotR: 80, tagAt: [270, 590], chip: [102, 300], site: [270, 488], lbS: 1.8, ra: 62 }
+    : { lb: [300, 270], srv: [[620, 180], [620, 360]], cust0: [70, 270], vip: [300, 214], slotR: 50, tagAt: [300, 344], chip: [300, 158], site: [652, 277], lbS: 1, ra: 34 }
   const els = []
   if (lbO > 0.001) {
     const slotO = pp(A, 'device3', 0.4)
@@ -259,13 +259,13 @@ function LbAndOnCall({ A, P }) {
         )}
         {G.srv.map((q, i) => (
           <g key={i} opacity={srvO}>
-            <Link a={[G.lb[0], G.lb[1]]} b={q} ra={34} rb={30} p={srvO} grey={i === 0 ? skip : 0} />
+            <Link a={[G.lb[0], G.lb[1]]} b={q} ra={G.ra} rb={30} p={srvO} grey={i === 0 ? skip : 0} />
             <Dev type="server" x={q[0]} y={q[1]} s={P ? 0.85 : 0.95} hi={i === 1 ? okO : 0} glowColor={OK} />
             {i === 0 && skip > 0.001 && <XBadge x={q[0] + 30} y={q[1] - 28} s={0.6} o={skip} tone="neutral" />}
           </g>
         ))}
         {srvO > 0.001 && <Txt x={G.site[0]} y={G.site[1]} s={19} w={700} anchor={P ? 'middle' : 'start'} o={srvO} fill={SEC}>booking site</Txt>}
-        {lbP > 0.001 && <Appl x={G.lb[0]} y={G.lb[1]} kind="fork" s={P ? 0.9 : 1} o={lbP} stroke={PRI} />}
+        {lbP > 0.001 && <Appl x={G.lb[0]} y={G.lb[1]} kind="fork" s={G.lbS} o={lbP} stroke={PRI} />}
         <Tag x={vipAt[0]} y={vipAt[1]} text="VIP" o={slotO} pop={popS(A, 'balancer3')} />
         <Tag x={G.tagAt[0]} y={G.tagAt[1]} text="VIP = not tied to one device" o={tagO} pop={popS(A, 'virtual3')} />
         <Tag x={G.chip[0]} y={G.chip[1]} text="chapter 1.2" o={metO} tone="sec" pop={popS(A, 'met3')} />
@@ -387,21 +387,23 @@ function VipPill({ x, y, text = 'VIP 172.16.40.1', lead = 'VIP ', addrP = 1, lin
 // =====================================================================================================================
 function tripGeo(P) {
   return P ? {
-    nodes: { StaffPC: ['pc', 80, 100], BldgSW: ['switch', 190, 100], NewBldg: ['router', 320, 80], BldgR2: ['router', 450, 80], R1: ['router', 320, 260], ISP: ['router', 460, 260], BackupISP: ['router', 150, 360], WebHost: ['server', 420, 360] },
-    names: { StaffPC: [80, 138], BldgSW: [190, 134], NewBldg: [312, 120], BldgR2: [450, 120], R1: [332, 240], ISP: [460, 232], BackupISP: [150, 404], WebHost: [420, 410] },
-    s: 0.72, vip: [334, 150, 'start'], elbow: [[190, 86], [190, 44], [450, 44], [450, 60]], active: [316, 150, 'end'], vipTo: { NewBldg: [334, 98], BldgR2: [436, 98] },
+    nodes: { StaffPC: ['pc', 80, 100], BldgSW: ['switch', 190, 100], NewBldg: ['router', 320, 80], BldgR2: ['router', 450, 80], R1: ['router', 320, 260], ISP: ['router', 460, 260], BackupISP: ['router', 150, 360], cloud: ['cloud', 300, 380], WebHost: ['server', 450, 380] },
+    names: { StaffPC: [80, 138], BldgSW: [190, 134], NewBldg: [342, 86], BldgR2: [450, 120], R1: [296, 266], ISP: [460, 232], BackupISP: [150, 404], WebHost: [450, 426] },
+    s: 0.72, cloudS: 0.6, vip: [334, 150, 'start'], elbow: [[190, 86], [190, 44], [450, 44], [450, 60]], active: [296, 64, 'end'], vipTo: { NewBldg: [334, 98], BldgR2: [436, 98] },
     plannedA: [320, 128], plannedB: [320, 232], plannedTag: [334, 196, 'start'],
     chipForm: [134, 210], chipPark: [154, 296], chipW: 220,
-    bldOut: [24, 30, 516, 174], bldTag: [36, 164], clinicOut: [270, 220, 370, 324], clinicTag: [380, 316],
-    banner: [24, 440], natPill: [320, 304],
+    bldOut: [24, 30, 516, 174], bldTag: [36, 164], clinicOut: [270, 220, 370, 324], clinicTag: [320, 238, 'middle'],
+    banner: [24, 440], natPill: [320, 304], privTag: [44, 242],
   } : {
-    nodes: { StaffPC: ['pc', 90, 130], BldgSW: ['switch', 220, 130], NewBldg: ['router', 370, 100], BldgR2: ['router', 370, 190], R1: ['router', 560, 330], ISP: ['router', 560, 230], BackupISP: ['router', 720, 330], WebHost: ['server', 870, 330] },
-    names: { StaffPC: [90, 176], BldgSW: [220, 166], NewBldg: [316, 106], BldgR2: [316, 196], R1: [526, 337], ISP: [526, 237], BackupISP: [720, 376], WebHost: [870, 386] },
-    s: 0.85, vip: [470, 56, 'middle'], active: [406, 98, 'start'], vipTo: { NewBldg: [394, 92], BldgR2: [396, 178] },
+    nodes: { StaffPC: ['pc', 90, 130], BldgSW: ['switch', 220, 130], NewBldg: ['router', 370, 100], BldgR2: ['router', 370, 190], R1: ['router', 560, 330], ISP: ['router', 560, 230], BackupISP: ['router', 720, 330], cloud: ['cloud', 840, 280], WebHost: ['server', 880, 180] },
+    names: { StaffPC: [90, 176], BldgSW: [220, 166], NewBldg: [316, 106], BldgR2: [316, 196], R1: [526, 337], ISP: [526, 237], BackupISP: [720, 376], WebHost: [880, 236] },
+    s: 0.85, cloudS: 0.7, vip: [470, 56, 'middle'], active: [406, 98, 'start'], vipTo: { NewBldg: [394, 92], BldgR2: [396, 178] },
     plannedA: [392, 122], plannedB: [540, 306], plannedTag: [474, 274, 'end'],
     chipForm: [190, 356], chipPark: [380, 356], chipW: 220,
-    bldOut: [40, 30, 580, 244], bldTag: [56, 232], clinicOut: [496, 290, 592, 402], clinicTag: [606, 402],
-    banner: [40, 296], natPill: [560, 382],
+    bldOut: [40, 30, 580, 244], bldTag: [56, 232], clinicOut: [496, 290, 592, 402], clinicTag: [606, 402, 'start'],
+    banner: [40, 296], natPill: [560, 382], privTag: [276, 300],
+    // R1's corner moved to the empty top-right band (round 1: it crowded R1 and sat on the ISP router), with leaders to R1
+    routeCard: [580, 40, 880, 102], natRow: [580, 128], listTag: [556, 172],
   }
 }
 // the packet's contents, a PktChip-sized card (220 wide, three mono lines) whose lines change where it stands
@@ -494,7 +496,7 @@ function OneTrip({ A, P }) {
   const natHi = b === 3 ? bmp(A, 'pat3b', 1.4) : 0
   const staffHi = b === 4 ? bmp(A, 'never4', 1.6) : 0
   // the travelling packet (a small dot chip) along the path
-  const S = at('StaffPC'), SW = at('BldgSW'), NB = at('NewBldg'), R1 = at('R1'), BK = at('BackupISP'), WH = at('WebHost')
+  const S = at('StaffPC'), SW = at('BldgSW'), NB = at('NewBldg'), R1 = at('R1'), BK = at('BackupISP'), CL = at('cloud'), WH = at('WebHost')
   const VIPP = P ? [G.vip[0] + 20, G.vip[1]] : [G.vip[0], G.vip[1] + 16]
   const bkSide = [mix(R1[0], BK[0], 0.35), mix(R1[1], BK[1], 0.35)]
   const seg = (pts, q) => { // position along a polyline at q (0..1)
@@ -516,7 +518,7 @@ function OneTrip({ A, P }) {
   if (b === 3) {
     const qr = pp(A, 'reply3', 1.6, 0, lin), qh = pp(A, 'home3', 1.2, 0, smooth)
     if (qh > 0.001) dot = seg([R1, NB, SW, S], qh)
-    else if (qr > 0.001) dot = qr < 0.5 ? seg([bkSide, BK, WH], qr * 2) : seg([WH, BK, R1], (qr - 0.5) * 2)
+    else if (qr > 0.001) dot = qr < 0.5 ? seg([bkSide, BK, CL, WH], qr * 2) : seg([WH, CL, BK, R1], (qr - 0.5) * 2)
     else dot = bkSide
     dotO = 1
   }
@@ -527,7 +529,8 @@ function OneTrip({ A, P }) {
   const parkK = b === 2 ? pp(A, 'r12', 1.0, 0, smooth) : b === 3 ? 1 - pp(A, 'home3', 1.0, 0.2, smooth) : b > 3 ? 0 : 0
   const chipAt = [mix(G.chipForm[0], G.chipPark[0], parkK), mix(G.chipForm[1], G.chipPark[1], parkK)]
   const strike = b === 3 ? pp(A, 'rewrites3', 0.5) : 0
-  const strikeHi = b === 3 ? bmp(A, 'source3', 1.0) : 0
+  const privK = b === 3 ? pp(A, 'private3', 0.4) * (1 - pp(A, 'rewrites3', 0.4)) : 0
+  const strikeHi = b === 3 ? Math.max(bmp(A, 'source3', 1.0), privK) : 0
   const own = b === 3 ? tpc(A, 'own3', '→ 192.0.2.2') : 0
   const port = b === 3 ? tpc(A, 'port3a', ':port') : 0
   const replyK = b === 3 ? pp(A, 'reply3', 0.4) : 0
@@ -541,7 +544,8 @@ function OneTrip({ A, P }) {
   const leftO = b === 2 ? pp(A, 'left2', 0.4) : b > 2 ? 1 : 0
   const ghostK = b === 2 ? pp(A, 'left2', 0.5, 0.5) : b > 2 ? 1 : 0
   const floatP = b === 2 ? tpc(A, 'floating2', 'S* [250/0] via 192.0.2.1') : b > 2 ? 1 : 0
-  const listP = b === 3 ? tpc(A, 'list3', 'PAT list + 172.16.40.0/24') : b > 3 ? 1 : 0
+  // b3 (re-recorded): "added to the list of inside addresses R1 translates"
+  const listP = b === 3 ? tpc(A, 'list3', 'inside list + 172.16.40.0/24') : b > 3 ? 1 : 0
   const rowP = b === 3 ? tpc(A, 'records3', '172.16.40.2 → 192.0.2.2:port') : b > 3 ? 1 : 0
   const rowIn = b === 3 ? pp(A, 'records3', 0.4) : b > 3 ? 1 : 0
   // stop cards
@@ -560,7 +564,7 @@ function OneTrip({ A, P }) {
     title: '③ Translation', short: 'PAT at R1', tp: b === 3 ? tpc(A, 'stop3', '③ Translation') : b > 3 ? 1 : 0,
     lines: [{ text: 'PAT: src → 192.0.2.2', p: b === 3 ? tpc(A, 'rewrites3', 'PAT: src → 192.0.2.2') : b > 3 ? 1 : 0 }],
     plines: [
-      { text: 'PAT list + 172.16.40.0/24', p: listP, y: 534 },
+      { text: 'inside list + 172.16.40.0/24', p: listP, y: 534 },
       { text: '172.16.40.2 → 192.0.2.2:port', p: rowP, y: 570, mono: true },
     ],
     glow: b === 4 ? bmp(A, 'translation4', 1.4) : 0,
@@ -573,24 +577,26 @@ function OneTrip({ A, P }) {
     const [x0, y0, x1, y1] = G.bldOut
     if (bldO > 0.001) els.push(<g key="bo" opacity={bldO}><rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="16" fill="none" stroke={WARN} strokeWidth="10" opacity={0.3 * bldHi} /><rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="16" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="9 7" /><Txt x={G.bldTag[0]} y={G.bldTag[1]} s={19} w={700} anchor="start" fill={SEC}>new building</Txt></g>)
     const [a0, b0, a1, b1] = G.clinicOut
-    if (clinicO > 0.001) els.push(<g key="co" opacity={clinicO}><rect x={a0} y={b0} width={a1 - a0} height={b1 - b0} rx="16" fill="none" stroke={WARN} strokeWidth="10" opacity={0.3 * clinicHi} /><rect x={a0} y={b0} width={a1 - a0} height={b1 - b0} rx="16" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="9 7" /><Txt x={G.clinicTag[0]} y={G.clinicTag[1]} s={19} w={700} anchor="start" fill={SEC}>main clinic</Txt></g>)
+    if (clinicO > 0.001) els.push(<g key="co" opacity={clinicO}><rect x={a0} y={b0} width={a1 - a0} height={b1 - b0} rx="16" fill="none" stroke={WARN} strokeWidth="10" opacity={0.3 * clinicHi} /><rect x={a0} y={b0} width={a1 - a0} height={b1 - b0} rx="16" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="9 7" /><Lt x={G.clinicTag[0]} y={G.clinicTag[1]} s={19} w={700} anchor={G.clinicTag[2]} fill={SEC}>main clinic</Lt></g>)
   }
   // links
   const L = (a, c, props = {}) => <Link key={`${a}-${c}`} a={at(a)} b={at(c)} ra={30} rb={30} t={t} reduced={A.reduced} {...props} />
-  els.push(L('StaffPC', 'BldgSW'), L('BldgSW', 'NewBldg'), L('R1', 'BackupISP'), L('BackupISP', 'WebHost'))
+  els.push(L('StaffPC', 'BldgSW'), L('BldgSW', 'NewBldg'), L('R1', 'BackupISP'), L('BackupISP', 'cloud', { rb: 36 }), L('cloud', 'WebHost', { ra: 36 }))
+  els.push(<Link key="isp-cloud" a={at('ISP')} b={CL} ra={24} rb={36} o={0.45} t={t} reduced={A.reduced} />)
   // phone: BldgSW → BldgR2 runs above the row (a straight line would cross NewBldg)
   els.push(G.elbow ? <path key="sw-r2" d={G.elbow.map((q, i) => `${i ? 'L' : 'M'} ${q[0]} ${q[1]}`).join(' ')} fill="none" stroke={SEC} strokeWidth="3" strokeLinejoin="round" /> : L('BldgSW', 'BldgR2'))
   els.push(<Link key="isp" a={R1} b={at('ISP')} ra={28} rb={24} o={0.6} cut={downO} />)
   // the planned link (dashed, a what-if)
   els.push(<line key="pl0" x1={G.plannedA[0]} y1={G.plannedA[1]} x2={G.plannedB[0]} y2={G.plannedB[1]} stroke={SEC} strokeWidth="2.4" strokeDasharray="8 7" opacity={0.4} />)
   if (plannedP > 0.001) els.push(<line key="pl1" x1={G.plannedA[0]} y1={G.plannedA[1]} x2={mix(G.plannedA[0], G.plannedB[0], plannedP)} y2={mix(G.plannedA[1], G.plannedB[1], plannedP)} stroke={PRI} strokeWidth="2.6" strokeDasharray="8 7" />)
-  els.push(<Tag key="plt" x={G.plannedTag[0]} y={G.plannedTag[1]} anchor={G.plannedTag[2]} text="planned" dash tone="sec" hi={plannedHi} pop={popS(A, 'plan0')} />)
+  els.push(<Tag key="plt" x={G.plannedTag[0]} y={G.plannedTag[1]} anchor={G.plannedTag[2]} text="planned" dash tone="sec" hi={plannedHi} pop={popS(A, 'plan0')} o={b <= 1 ? 1 : b === 2 ? 1 - A.p('#2', 0.5) : 0} />)
   // devices + names
   Object.entries(N).forEach(([id, [type, x, y]]) => {
     const hi = id === 'WebHost' ? webHi : id === 'NewBldg' ? (b === 1 ? bmp(A, 'forwards1', 1.4) : 0) : id === 'R1' ? r1Hi : id === 'StaffPC' ? staffHi : 0
-    els.push(<Dev key={id} type={type} x={x} y={y} s={G.s} t={t} reduced={A.reduced} o={id === 'ISP' ? 0.55 : 1} hi={hi} ghost={id === 'ISP' ? 0.3 : 0} />)
+    els.push(<Dev key={id} type={type} x={x} y={y} s={id === 'cloud' ? G.cloudS : G.s} t={t} reduced={A.reduced} o={id === 'ISP' ? 0.55 : 1} hi={hi} ghost={id === 'ISP' ? 0.3 : 0} />)
+    if (!G.names[id]) return
     const [nx, ny] = G.names[id]
-    const anchor = (!P && ['NewBldg', 'BldgR2', 'R1', 'ISP'].includes(id)) || (P && id === 'NewBldg') ? 'end' : P && id === 'R1' ? 'start' : 'middle'
+    const anchor = (!P && ['NewBldg', 'BldgR2', 'R1', 'ISP'].includes(id)) || (P && id === 'R1') ? 'end' : P && id === 'NewBldg' ? 'start' : 'middle'
     els.push(<Txt key={`n${id}`} x={nx} y={ny} s={19} w={700} anchor={anchor} o={namesO * (id === 'ISP' ? 0.7 : 1)} fill={SEC}>{id}</Txt>)
   })
   els.push(<Tag key="act" x={G.active[0]} y={G.active[1]} anchor={G.active[2]} text="Active" o={activeO} pop={popS(A, 'forwards1')} />)
@@ -604,21 +610,24 @@ function OneTrip({ A, P }) {
   if (!P) {
     // NewBldg's default route
     if (nbLineP > 0.001) els.push(<Txt key="nbl" x={60} y={262} s={19} w={700} mono anchor="start">{typ('NewBldg: S* 0.0.0.0/0 → R1', nbLineP)}</Txt>)
-    // R1's mini card
+    // R1's route card, the inside-list tag and the one-row NAT table, top right, each joined to R1 by a thin leader
+    const [rx0, ry0, rx1, ry1] = G.routeCard
+    const lead = (x, y, o) => (o > 0.001 ? <line x1={x} y1={y} x2={R1[0] + 14} y2={R1[1] - 22} stroke={SEC} strokeWidth="1.6" strokeDasharray="4 4" opacity={0.8 * o} /> : null)
     if (leftO > 0.001) {
       els.push(
         <g key="r1c" opacity={leftO} data-obj="R1 routes">
-          <rect x={600} y={206} width={300} height={62} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-          <Txt x={612} y={230} s={19} w={700} mono anchor="start" fill={ghostK > 0.5 ? SEC : PRI} o={1 - 0.45 * ghostK}>S* [1/0] via 203.0.113.2</Txt>
-          {ghostK > 0.001 && <line x1={610} y1={224} x2={610 + 280 * ghostK} y2={224} stroke={WARN} strokeWidth="2.6" />}
-          {floatP > 0.001 && <Txt x={612} y={258} s={19} w={700} mono anchor="start">{typ('S* [250/0] via 192.0.2.1', floatP)}</Txt>}
+          {lead(rx0 + 40, ry1, 1)}
+          <rect x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+          <Txt x={rx0 + 12} y={ry0 + 24} s={19} w={700} mono anchor="start" fill={ghostK > 0.5 ? SEC : PRI} o={1 - 0.45 * ghostK}>S* [1/0] via 203.0.113.2</Txt>
+          {ghostK > 0.001 && <line x1={rx0 + 10} y1={ry0 + 18} x2={rx0 + 10 + 280 * ghostK} y2={ry0 + 18} stroke={WARN} strokeWidth="2.6" />}
+          {floatP > 0.001 && <Txt x={rx0 + 12} y={ry0 + 52} s={19} w={700} mono anchor="start">{typ('S* [250/0] via 192.0.2.1', floatP)}</Txt>}
         </g>,
       )
     }
-    if (listP > 0.001) els.push(<Txt key="pl" x={600} y={190} s={19} w={800} anchor="start">{typ('PAT list + 172.16.40.0/24', listP)}</Txt>)
-    // the one-row NAT table (np-2-1d NatTable's compact form), slid in on «records»
-    if (rowIn > 0.001) els.push(<g key="row" transform={`translate(${40 * (1 - rowIn)} 0)`}><NatTable P={false} compact={{ x: 596, y: 296, text: '172.16.40.2 → 192.0.2.2:port', o: rowIn, p: rowP }} /></g>)
+    if (rowIn > 0.001) els.push(<g key="row" opacity={rowIn}>{lead(G.natRow[0] + 20, G.natRow[1] + 10, rowIn)}<g transform={`translate(${40 * (1 - rowIn)} 0)`}><NatTable P={false} compact={{ x: G.natRow[0], y: G.natRow[1], text: '172.16.40.2 → 192.0.2.2:port', o: 1, p: rowP }} /></g></g>)
+    if (listP > 0.001) els.push(<Tag key="pl" x={G.listTag[0]} y={G.listTag[1]} anchor="start" text="inside list + 172.16.40.0/24" shown={typ('inside list + 172.16.40.0/24', listP)} pop={popS(A, 'list3')} />)
   }
+  els.push(<Tag key="priv" x={G.privTag[0]} y={G.privTag[1]} anchor="start" text="private" tone="warn" o={privK} pop={popS(A, 'private3')} />)
   // the packet card and the dot
   els.push(<TripChip key="chip" x={chipAt[0]} y={chipAt[1]} o={chipO} glow={b === 3 ? bmp(A, 'rewrites3', 1.2) : 0} {...chip} />)
   if (dot && dotO > 0.001) els.push(<g key="dot" opacity={dotO}><circle cx={dot[0]} cy={dot[1]} r={13} fill={tint(PRI, 25)} stroke={PRI} strokeWidth="2.5" /><circle cx={dot[0]} cy={dot[1]} r={4} fill={PRI} /></g>)
@@ -629,15 +638,64 @@ function OneTrip({ A, P }) {
 // =====================================================================================================================
 // final — Dana's whiteboard, done; then five look-alikes
 // =====================================================================================================================
-// the board's answers come from WB_DECK_21B (≤ 19 characters a line, the same on both layouts)
-const WB_ANS = WB_DECK_21B.map(d => d.answer)
+// the board's answers come from WB_DECK_21B (≤ 19 characters a line), except card 3's, which reads "subinterfaces" /
+// "on a trunk" here (round 1: "subinterfaces +" / "trunk" read as a broken line)
+const WB_ANS = WB_DECK_21B.map(d => (d.n === 3 ? ['subinterfaces', 'on a trunk'] : d.answer))
+// five look-alike cards (round 1: one column of five on phones, never paged; desktop 2 × 2 + a full-width fifth card;
+// each with a 40 × 28 thumbnail drawn on its cue; the SVI pair says what b1 now says)
 const LOOK = [
-  { a: 'AD', b: 'metric', sub: 'ranks sources ↔ ranks paths', ka: 'distance1', kb: 'metric1' },
-  { a: 'longest prefix', b: 'lowest AD', sub: 'a /24 beats AD 1', ka: 'longer1', kb: 'dist1b' },
-  { a: 'dynamic NAT', b: 'PAT', sub: 'own address ↔ shared by port', ka: 'dynamic1', kb: 'pat1' },
-  { a: 'HSRP', b: 'VRRP', sub: 'Cisco ↔ open standard', ka: 'hsrp1', kb: 'vrrp1' },
-  { a: 'subinterface', b: 'SVI', sub: 'router ↔ a switch’s VLAN interface', ka: 'subinterface1', kb: 'svi1' },
+  { a: 'AD', b: 'metric', sub: 'ranks sources ↔ ranks paths', ka: 'distance1', kb: 'metric1', th: 'ruler' },
+  { a: 'longest prefix', b: 'lowest AD', sub: 'a /24 beats AD 1', ka: 'longer1', kb: 'dist1b', th: 'nest' },
+  { a: 'dynamic NAT', b: 'PAT', sub: 'own address ↔ shared by port', ka: 'dynamic1', kb: 'pat1', th: 'pool' },
+  { a: 'HSRP', b: 'VRRP', sub: 'Cisco ↔ open standard', ka: 'hsrp1', kb: 'vrrp1', th: 'pair' },
+  { a: 'subinterface', b: 'SVI', sub: 'on a router ↔ a VLAN’s interface in a switch', pSub: 'router ↔ VLAN’s interface in a switch', ka: 'subinterface1', kb: 'svi1', th: 'subif' },
 ]
+// the thumbnails (40 × 28, top-left at x, y): small versions of the scenes' own pictures
+function LookThumb({ kind, x, y, o = 1 }) {
+  if (!(o > 0.001)) return null
+  const st = { fill: 'none', stroke: PRI, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  const g = {
+    // AD ↔ metric: a distance ruler and a "1 + 1" path triangle
+    ruler: <g><line x1="0" y1="20" x2="16" y2="20" {...st} />{[0, 8, 16].map(v => <line key={v} x1={v} y1="16" x2={v} y2="24" {...st} />)}<path d="M 28 5 L 22 23 L 39 23 Z" {...st} />{[[28, 5], [22, 23], [39, 23]].map(([a, c], k) => <circle key={k} cx={a} cy={c} r="2.6" fill={PRI} />)}</g>,
+    // longest ↔ lowest AD: a /22 bar over a nested /24 bar with a drop line
+    nest: <g><rect x="0" y="3" width="40" height="7" rx="2" {...st} /><rect x="16" y="14" width="12" height="7" rx="2" fill={PRI} /><line x1="22" y1="21" x2="22" y2="28" {...st} strokeDasharray="2 2" /></g>,
+    // dynamic NAT ↔ PAT: a pool of slots, then many arrows into one
+    pool: <g>{[0, 1, 2].map(c => [0, 1].map(r => <rect key={`${c}${r}`} x={c * 6} y={6 + r * 9} width="4.5" height="6" rx="1" {...st} strokeWidth="1.6" />))}<path d="M 22 4 L 37 14 M 22 14 L 37 14 M 22 24 L 37 14" {...st} /><circle cx="38" cy="14" r="2.6" fill={PRI} /></g>,
+    // HSRP ↔ VRRP: two routers sharing one gateway
+    pair: <g><circle cx="8" cy="16" r="7" {...st} /><circle cx="32" cy="16" r="7" {...st} /><line x1="15" y1="16" x2="25" y2="16" {...st} strokeDasharray="2 3" /><circle cx="20" cy="4" r="3" fill={PRI} /></g>,
+    // subinterface ↔ SVI: a router with three subinterfaces, a switch with a layer 3 box
+    subif: <g><circle cx="7" cy="14" r="6" {...st} />{[6, 14, 22].map(v => <line key={v} x1="13" y1="14" x2="18" y2={v} {...st} strokeWidth="1.6" />)}<rect x="22" y="8" width="18" height="12" rx="2" {...st} /><rect x="27" y="11" width="8" height="6" rx="1" fill={PRI} /></g>,
+  }[kind]
+  return <g opacity={o} transform={`translate(${x} ${y})`} aria-hidden="true">{g}</g>
+}
+function LookCards({ A, P }) {
+  const headP = tpc(A, 'lookalikes1', 'Look-alikes')
+  const els = [<Txt key="h" x={P ? 24 : 60} y={P ? 64 : 94} s={20} w={900} anchor="start">{typ('Look-alikes', headP)}</Txt>]
+  LOOK.forEach((pr, i) => {
+    const pa = tpc(A, pr.ka, pr.a, 0, 30), pb = tpc(A, pr.kb, pr.b, 0, 30)
+    const sub = P && pr.pSub ? pr.pSub : pr.sub
+    const ps = tpc(A, pr.kb, sub, 0.2, 34)
+    const [cx, cy, cw] = P ? [24, 80 + i * 68, 492] : i < 4 ? [60 + (i % 2) * 440, 110 + Math.floor(i / 2) * 76, 420] : [60, 262, 860]
+    const ch = 60
+    if (!(pa > 0.001)) {
+      els.push(<rect key={i} x={cx} y={cy} width={cw} height={ch} rx="10" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" />)
+      return
+    }
+    const title = `${typ(pr.a, pa)}${pb > 0.001 ? ` ↔ ${typ(pr.b, pb)}` : ''}`
+    els.push(
+      <g key={i} data-obj="look-alike">
+        <Glow x={cx} y={cy} w={cw} h={ch} k={bmp(A, pr.ka, 1.2)} rx={10} />
+        <rect x={cx} y={cy} width={cw} height={ch} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+        <LookThumb kind={pr.th} x={cx + 14} y={cy + 16} o={clamp(pa * 3)} />
+        <Txt x={cx + 66} y={cy + 26} s={20} w={800} anchor="start">{title}</Txt>
+        {ps > 0.001 && <Txt x={cx + 66} y={cy + 51} s={19} w={700} anchor="start" fill={SEC}>{typ(sub, ps)}</Txt>}
+      </g>,
+    )
+  })
+  const n1 = tpc(A, 'l3b1', 'layer 3 switch: routes between VLANs')
+  if (n1 > 0.001) els.push(<Txt key="l3" x={P ? 24 : 60} y={P ? 440 : 360} s={19} w={700} anchor="start">{typ('layer 3 switch: routes between VLANs', n1)}</Txt>)
+  return <g opacity={pp(A, 'lookalikes1', 0.4)}>{els}</g>
+}
 function RsFinal({ A, P }) {
   const b = A.b
   const deck = WB_DECK_21B
@@ -658,39 +716,26 @@ function RsFinal({ A, P }) {
   // spread one progress over the answer's lines
   const lines = (ans, p) => { const tot = ans.join('').length; let left = p * tot; return ans.map(l => { const q = clamp(left / l.length); left -= l.length; return q }) }
   const boardHi = b === 0 ? bmp(A, 'back0', 1.4) : 0
-  // every card stays ✓ (ticked in its scene); a card's answer types over it, so its sub lines after the first fade
+  // round 1: each card is ticked as its answer finishes (the ✓ lands, the glyph fades); a card's answer types over it, so
+  // its sub lines after the first fade
   const ps = [p1, p2, p3, p4]
+  const doneK = ps.map(p => clamp((p - 0.85) / 0.15))
   const his = [Math.max(boardHi, b === 0 ? bmp(A, 'route0', 1.4) : 0), Math.max(boardHi, b === 0 ? bmp(A, 'front0', 1.4) : 0), Math.max(boardHi, b === 0 ? bmp(A, 'subinterfaces0', 1.4) : 0), Math.max(boardHi, b === 0 ? bmp(A, 'fhrps0', 1.4) : 0)]
   const cards = (deck || []).map((d, i) => {
     const n = ((P && d.pLines) || d.lines || []).length
-    return { o: 1, done: 1, hi: his[i], answer: d.answer, answerP: lines(d.answer, ps[i]), subO: Array.from({ length: n }, (_, k) => (k === 0 ? 1 : 1 - clamp(ps[i] * 3))) }
+    return { o: 1, done: doneK[i], hi: his[i], answer: WB_ANS[i], answerP: lines(WB_ANS[i], ps[i]), subO: Array.from({ length: n }, (_, k) => (k === 0 ? 1 : 1 - clamp(ps[i] * 3))) }
   })
   const els = []
   if (boardO > 0.001 && deck) {
     els.push(<g key="wb" opacity={boardO}><Board21B P={P} deck={deck} cards={cards} /></g>)
-    if (b === 0) els.push(<g key="bu">{burstAt(A, 'longest0', G.cards[0][0] + G.check[0], G.cards[0][1] + G.check[1], P ? 18 : 22)}</g>)
+    if (b === 0) {
+      // a burst on each ✓ as it lands (≈ when the answer finishes typing)
+      ;[['twentyfour0', 0], ['pat0', 0], ['subinterfaces0', 1.05], ['fhrps0', 0.55]].forEach(([k, d], i) => {
+        els.push(<g key={`bu${i}`}>{burstAt(A, k, G.cards[i][0] + G.check[0], G.cards[i][1] + G.check[1], { r: P ? 18 : 22, delay: d })}</g>)
+      })
+    }
   }
-  if (b === 1) {
-    const headP = tpc(A, 'lookalikes1', 'Look-alikes')
-    const pairs = LOOK.map(pr => {
-      const pa = tpc(A, pr.ka, pr.a, 0, 30)
-      const pb = tpc(A, pr.kb, pr.b, 0, 30)
-      const ps = tpc(A, pr.kb, pr.sub, 0.2, 34)
-      return { a: pr.a, b: pr.b, sub: pr.sub, pa, pb, ps, hi: bmp(A, pr.ka, 1.2) }
-    })
-    const page = P ? (on(A, 'hsrp1') ? [3, 5] : [0, 3]) : undefined
-    const pageK = P && on(A, 'hsrp1') ? pp(A, 'hsrp1', 0.35) : 1
-    const n1 = tpc(A, 'l3b1', 'layer 3 switch: routes between VLANs')
-    const n2 = on(A, 'l2b1') ? clamp(since(A, 'l2b1') / Math.max(0.6, since(A, 'l2b1') - since(A, 'management1'))) : 0
-    const n2b = on(A, 'management1') ? 1 : n2
-    els.push(
-      <g key="la" opacity={pp(A, 'lookalikes1', 0.4)}>
-        <g opacity={pageK}><LookAlikes P={P} layout="cards" heading={typ('Look-alikes', headP)} pairs={pairs} page={page} /></g>
-        {n1 > 0.001 && <Txt x={P ? 24 : 60} y={P ? 380 : 360} s={19} w={700} anchor="start">{typ('layer 3 switch: routes between VLANs', n1)}</Txt>}
-        {n2b > 0.001 && <Txt x={P ? 24 : 60} y={P ? 412 : 392} s={19} w={700} anchor="start">{typ('layer 2 switch: one SVI, for management', n2b)}</Txt>}
-      </g>,
-    )
-  }
+  if (b === 1) els.push(<LookCards key="la" A={A} P={P} />)
   return <g>{els}</g>
 }
 // =====================================================================================================================
@@ -713,7 +758,7 @@ function InfoCard({ x0, y0, x1, y1, o = 1, rows = [], hi = 0, frameP = 1 }) {
           <g key={i} opacity={ro}>
             <Glow x={tx - 4} y={r.y - 17} w={w + 8} h={22} k={r.hi || 0} c={r.okHi ? OK : WARN} rx={5} pad={2} />
             <Txt x={tx} y={r.y} s={19} w={r.bold ? 800 : 700} mono={r.mono} anchor="start" fill={r.ghost ? SEC : r.warn ? 'var(--text-primary)' : PRI}>{shown}</Txt>
-            {(r.x || 0) > 0.001 && <XBadge x={x1 - 22} y={r.y - 6} s={0.55} o={r.x} tone="neutral" />}
+            {(r.x || 0) > 0.001 && <XBadge x={x1 - 12} y={r.y - 6} s={0.55} o={r.x} tone="neutral" />}
             {(r.ok || 0) > 0.001 && <OkDot x={tx + w + 18} y={r.y - 6} r={9} o={r.ok} />}
           </g>
         )
@@ -737,7 +782,7 @@ function HsrpTimeline({ P, o = 1, ticksO = 0, playhead = null, phO = 0, hellosO 
   const els = []
   els.push(<line key="ax" x1={G.x0} y1={G.axis} x2={G.x1} y2={G.axis} stroke={SEC} strokeWidth="2.4" />)
   for (let tt = G.t0; tt <= G.t1; tt += 3) {
-    els.push(<line key={`tk${tt}`} x1={X(tt)} y1={G.axis - 6} x2={X(tt)} y2={G.axis + 6} stroke={SEC} strokeWidth="2" />)
+    els.push(<line key={`tk${tt}`} x1={X(tt)} y1={G.axis} x2={X(tt)} y2={G.axis + 7} stroke={SEC} strokeWidth="2" />)
     if (ticksO > 0.001) els.push(<Txt key={`tl${tt}`} x={P && tt === G.t0 ? X(tt) - 8 : P && tt === G.t1 ? X(tt) + 8 : X(tt)} y={G.ticks} s={19} w={700} mono anchor={P && tt === G.t0 ? 'start' : P && tt === G.t1 ? 'end' : 'middle'} o={ticksO} fill={SEC}>{`${tt < 0 ? '−' : ''}${Math.abs(tt)} s`}</Txt>)
   }
   // row labels
@@ -749,8 +794,9 @@ function HsrpTimeline({ P, o = 1, ticksO = 0, playhead = null, phO = 0, hellosO 
   if (holdLbl && holdLbl.o > 0.001 && !P) {
     els.push(
       <g key="hl" opacity={holdLbl.o}>
-        <Glow x={358 - bw('10 s', 19) - 2} y={434} w={bw('10 s', 19) + 4} h={20} k={holdLbl.hi || 0} rx={5} pad={2} />
-        <Txt x={358} y={448} s={19} w={700} anchor="end">{typ('hold time 10 s', holdLbl.p)}</Txt>
+        {/* centred over the hold bar, between the hello row and the axis (panel round 1: it sat on the tick labels) */}
+        <Glow x={(X(0) + X(10)) / 2 + bw('hold time 10 s', 19) / 2 - bw('10 s', 19) - 2} y={G.hold[0] - 28} w={bw('10 s', 19) + 4} h={20} k={holdLbl.hi || 0} rx={5} pad={2} />
+        <Txt x={(X(0) + X(10)) / 2 - bw('hold time 10 s', 19) / 2} y={G.hold[0] - 14} s={19} w={700} anchor="start">{typ('hold time 10 s', holdLbl.p)}</Txt>
       </g>,
     )
   }
@@ -790,8 +836,9 @@ function HsrpTimeline({ P, o = 1, ticksO = 0, playhead = null, phO = 0, hellosO 
         : <OkDot key={`p${tt}`} x={X(tt)} y={G.ping} r={P ? 8 : 9} s={pop} o={show * pings.o} />)
     }
   }
+  if (pings && (pings.lostO || 0) > 0.001) els.push(<Txt key="lost" x={X(5.5)} y={P ? 420 : G.ping - 24} s={19} w={700} fill="var(--error-text)" o={pings.lostO}>lost replies</Txt>)
   // event pills
-  events.forEach((e, i) => { if (e.o > 0.001) els.push(<Tag key={`e${i}`} x={P ? clamp(X(e.t), 120, 420) : X(e.t)} y={G.ev} text={e.text} tone={e.tone} o={e.o} pop={e.pop || 1} />) })
+  events.forEach((e, i) => { if (e.o > 0.001) els.push(<Tag key={`e${i}`} x={P ? Math.min(500 - bw(e.text, 19, 800) / 2 - 12, Math.max(40 + bw(e.text, 19, 800) / 2 + 12, X(e.t))) : X(e.t)} y={G.ev} text={e.text} tone={e.tone} o={e.o} pop={e.pop || 1} />) })
   if (P && holdLbl && holdLbl.o > 0.001) els.push(<Tag key="hlp" x={270} y={G.ev} text="hold time 10 s" shown={typ('hold time 10 s', holdLbl.p)} tone="warn" o={holdLbl.o} hi={holdLbl.hi || 0} />)
   // the playhead
   if (playhead != null && phO > 0.001) {
@@ -858,8 +905,13 @@ function HsrpTime({ A, P }) {
   const b = A.b, t = A.t
   const M = bldgMini(P)
   const L = P
-    ? { vip: [270, 80], hsrp: [24, 46], group: [270, 120], elect: [270, 150], meter: { NewBldg: [104, 82, 120], BldgR2: [446, 82, 120] }, num: { NewBldg: [94, 107, 'end'], BldgR2: [456, 107, 'start'] }, role: { NewBldg: [150, 176, 'middle'], BldgR2: [400, 176, 'middle'] }, slotN: [150, 212, 'middle'], slotR: [400, 212], toggle: [270, 150], q: [270, 110], mac: [168, 330], card: [24, 352, 320, 406] }
-    : { vip: [480, 40], hsrp: [580, 40], group: [480, 100], elect: [480, 136], meter: { NewBldg: [262, 104, 150], BldgR2: [604, 104, 150] }, num: { NewBldg: [266, 90, 'middle'], BldgR2: [604, 94, 'middle'] }, role: { NewBldg: [262, 176, 'start'], BldgR2: [700, 100, 'start'] }, slotN: [262, 214, 'start'], slotR: [700, 134], toggle: [480, 137], q: [480, 100], mac: [576, 198], card: [40, 96, 250, 146] }
+    // phone (panel round 1): the HSRP pill merges into the dock chip; one note slot (x 30, y 384) holds group 1 / elect /
+    // priority 0–255 / Lab 28 / the tie / the preempt toggle / better router / faster uplink in turn, each replacing the
+    // last, with the MacRow on the right half of that row; the gateway card is one line under StaffPC
+    ? { vip: [270, 80], group: [270, 120], meter: { NewBldg: [104, 82, 120], BldgR2: [446, 82, 120] }, num: { NewBldg: [94, 107, 'end'], BldgR2: [456, 107, 'start'] }, role: { NewBldg: [150, 176, 'middle'], BldgR2: [400, 176, 'middle'] }, note: [30, 384], slotR: [400, 212], q: [270, 118], mac: [292, 390], card: [24, 330, 424, 362] }
+    // desktop: each gauge sits OUTSIDE its router with an 11-unit gap and clear of the names (round 1: it covered the "N"
+    // of NewBldg); the preempt toggle opens under the MacRow, not on BldgSW and "group 1"
+    : { vip: [480, 40], hsrp: [580, 40], group: [480, 100], elect: [480, 136], meter: { NewBldg: [254, 74, 120], BldgR2: [704, 74, 120] }, num: { NewBldg: [244, 90, 'end'], BldgR2: [712, 92, 'start'] }, role: { NewBldg: [262, 176, 'start'], BldgR2: [720, 118, 'start'] }, slotN: [262, 214, 'start'], slotR: [720, 154], toggle: [730, 248], q: [480, 100], mac: [576, 198], card: [40, 96, 240, 146] }
   // --- states across beats
   const pri0 = b === 0 ? (on(A, 'hundred0') ? 100 : null) : 100
   const newPri = b === 0 ? pri0 : b === 1 ? (on(A, 'ten1') ? 110 : 100) : 110
@@ -897,7 +949,9 @@ function HsrpTime({ A, P }) {
   const pingReach = b === 4 ? (on(A, 'pings4') ? mix(-6, 10, pp(A, 'pings4', 1.4, 0, lin)) + (on(A, 'back4') ? 2 * pp(A, 'back4', 0.8, 0, lin) + 0.5 : 0) : -99) : b > 4 ? 13 : -99
   const events = [
     { t: 1, text: 'NewBldg dies', tone: 'warn', o: b === 2 ? pp(A, 'dies2', 0.35) * (P ? 1 - pp(A, 'hold2', 0.3) : 1) : b > 2 && !P ? 1 : 0 },
-    { t: 10, text: 'BldgR2 active', o: b === 3 ? pp(A, 'active3', 0.35) : b > 3 ? 1 : 0, pop: popS(A, 'active3') },
+    b === 7 && on(A, 'returns7')
+      ? { t: 10, text: 'NewBldg back (preempt)', o: pp(A, 'returns7', 0.35), pop: popS(A, 'returns7') }
+      : { t: 10, text: 'BldgR2 active', o: b === 3 ? pp(A, 'active3', 0.35) : b > 3 ? (b === 7 ? 1 - pp(A, 'returns7', 0.2) : 1) : 0, pop: popS(A, 'active3') },
   ]
   const holdLbl = b === 2 ? { o: pp(A, 'hold2', 0.3), p: tpc(A, 'hold2', 'hold time 10 s'), hi: bmp(A, 'sec2b', 1.4) } : b > 2 ? { o: P ? 0 : 1, p: 1 } : null
   // --- cards
@@ -924,13 +978,28 @@ function HsrpTime({ A, P }) {
   if (groupO > 0.001) {
     const y = P ? M.NewBldg[1] + 20 : M.NewBldg[1]
     els.push(<line key="gl" x1={P ? M.NewBldg[0] + 30 : 334} y1={y} x2={P ? M.BldgR2[0] - 30 : 584} y2={y} stroke={SEC} strokeWidth="2.2" strokeDasharray="6 6" opacity={groupO} />)
-    els.push(<Tag key="gt" x={L.group[0]} y={L.group[1]} text="group 1" o={groupO} pop={popS(A, 'group0')} />)
+    if (!P) els.push(<Tag key="gt" x={L.group[0]} y={L.group[1]} text="group 1" o={groupO} pop={popS(A, 'group0')} />)
   }
-  const electO = b === 0 ? io(A, 'elect0', 'zero0', 0.35, 0.3) : 0
-  const rangeO = b === 0 ? pp(A, 'zero0', 0.35) : b === 1 ? 1 - pp(A, 'tied1', 0.3) : 0
-  els.push(<Tag key="el" x={L.elect[0]} y={L.elect[1]} text="elect" o={electO} tone="sec" />)
-  els.push(<Tag key="rg" x={L.elect[0]} y={L.elect[1]} text="priority 0–255" o={rangeO} pop={popS(A, 'zero0')} />)
-  els.push(<Tag key="tie" x={L.elect[0]} y={L.elect[1]} text="tie: .125 < .126" tone="warn" o={tied} />)
+  if (!P) {
+    const electO = b === 0 ? io(A, 'elect0', 'zero0', 0.35, 0.3) : 0
+    const rangeO = b === 0 ? pp(A, 'zero0', 0.35) : b === 1 ? 1 - pp(A, 'tied1', 0.3) : 0
+    els.push(<Tag key="el" x={L.elect[0]} y={L.elect[1]} text="elect" o={electO} tone="sec" />)
+    els.push(<Tag key="rg" x={L.elect[0]} y={L.elect[1]} text="priority 0–255" o={rangeO} pop={popS(A, 'zero0')} />)
+    els.push(<Tag key="tie" x={L.elect[0]} y={L.elect[1]} text="tie: .125 < .126" tone="warn" o={tied} />)
+  } else {
+    // the phone's note slot: [text, cue, tone, out-cue]; the latest spoken entry shows
+    const notes = b === 0 ? [['group 1', 'group0'], ['elect', 'elect0', 'sec'], ['priority 0–255', 'zero0']]
+      : b === 1 ? [['priority 0–255', '#1'], ['Lab 28', 'lab1', 'sec'], ['tie: .125 < .126', 'tied1', 'warn'], ['', 'active1']]
+        : b === 5 ? [['preempt', 'preemption5'], ['preempt off · default', 'off5']]
+          : b === 6 ? [['preempt off · default', '#6']]
+            : b === 7 ? [['preempt off · default', '#7'], ['preempt on · NewBldg', 'on7', 'ok'], ['Lab 28', 'lab7', 'sec'], ['better router', 'better7'], ['faster uplink', 'faster7']] : []
+    const cur = notes.filter(([, k]) => (k[0] === '#' ? true : on(A, k))).pop()
+    if (cur && cur[0]) {
+      const fresh = cur[1][0] === '#' ? 1 : pp(A, cur[1], 0.3)
+      const hi = b === 6 ? bmp(A, 'off6', 1.4) : b === 5 ? bmp(A, 'off5', 1.2) : 0
+      els.push(<Tag key="note" x={L.note[0]} y={L.note[1]} anchor="start" text={cur[0]} tone={cur[2]} o={fresh} hi={hi} pop={cur[1][0] === '#' ? 1 : popS(A, cur[1])} />)
+    }
+  }
   // meters
   ;['NewBldg', 'BldgR2'].forEach(id => {
     const [mx, y0, y1] = L.meter[id]
@@ -945,17 +1014,17 @@ function HsrpTime({ A, P }) {
   const wouldO = b === 1 ? io(A, 'bldgr21', 'active1', 0.35, 0.3) : 0
   els.push(<Tag key="rr" x={L.role.BldgR2[0]} y={L.role.BldgR2[1]} anchor={L.role.BldgR2[2]} text={r2Txt} o={Math.max(r2Active, r2Standby * (1 - r2Active)) * (1 - wouldO)} pop={popS(A, b === 6 ? 'stays6' : 'active3')} />)
   els.push(<Tag key="ww" x={L.role.BldgR2[0]} y={L.role.BldgR2[1]} anchor={L.role.BldgR2[2]} text="would win" dash tone="warn" o={wouldO} />)
-  if (wouldO > 0.001) { const [x, y] = M.BldgR2; els.push(<rect key="wwo" x={x - 40} y={y - 36} width={80} height={72} rx="14" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="7 6" opacity={wouldO} />) }
-  if (r2Ok > 0.001) els.push(<OkDot key="rok" x={M.BldgR2[0] + (P ? 30 : 34)} y={M.BldgR2[1] - (P ? 26 : 30)} o={r2Ok} />)
+  if (wouldO > 0.001) { const [x, y] = M.BldgR2; els.push(<rect key="wwo" x={x - 34} y={y - 36} width={68} height={72} rx="14" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="7 6" opacity={wouldO} />) }
+  if (r2Ok > 0.001) els.push(<OkDot key="rok" x={M.BldgR2[0] + (P ? 30 : -34)} y={M.BldgR2[1] - (P ? 26 : 30)} o={r2Ok} />)
   // the slot under NewBldg: Lab 28 (b1) / Lab 28 → better router → faster uplink (b7)
   const slotN = b === 1 ? [['Lab 28', 'lab1']] : b === 7 ? [['Lab 28', 'lab7'], ['better router', 'better7'], ['faster uplink', 'faster7']] : []
   const cur = slotN.filter(([, k]) => on(A, k)).pop()
-  if (cur) els.push(<Tag key="sn" x={L.slotN[0]} y={L.slotN[1]} anchor={L.slotN[2]} text={cur[0]} tone={cur[0] === 'Lab 28' ? 'sec' : undefined} o={pp(A, cur[1], 0.3)} pop={popS(A, cur[1])} />)
+  if (cur && !P) els.push(<Tag key="sn" x={L.slotN[0]} y={L.slotN[1]} anchor={L.slotN[2]} text={cur[0]} tone={cur[0] === 'Lab 28' ? 'sec' : undefined} o={pp(A, cur[1], 0.3)} pop={popS(A, cur[1])} />)
   // "until it fails" (b6)
   els.push(<Tag key="uf" x={L.slotR[0]} y={L.slotR[1]} anchor={P ? 'middle' : 'start'} text="until it fails" tone="sec" o={b === 6 ? 0.7 * pp(A, 'fails6', 0.4) : 0} />)
   // preemption's toggle (b5–b7) and the "?" (b5)
   const togO = b === 5 ? pp(A, 'preemption5', 0.4) : b > 5 ? 1 : 0
-  if (togO > 0.001) {
+  if (togO > 0.001 && !P) {
     const onK = b === 7 ? pp(A, 'on7', 0.3) : 0
     const offShown = b === 5 ? on(A, 'off5') : true
     const l1 = onK > 0.5 ? 'preempt: on' : offShown ? 'preempt: off' : 'preempt'
@@ -990,15 +1059,15 @@ function HsrpTime({ A, P }) {
   }
   // the VIP + HSRP pill
   els.push(<VipPill key="vip" x={L.vip[0]} y={L.vip[1]} s={P ? 19 : 20} leaders={leaders} />)
-  els.push(<Tag key="hs" x={L.hsrp[0]} y={L.hsrp[1]} anchor="start" text="HSRP (Cisco)" o={b === 0 ? pp(A, 'hsrp0', 0.4) : 1} pop={popS(A, 'hsrp0')} />)
+  if (!P) els.push(<Tag key="hs" x={L.hsrp[0]} y={L.hsrp[1]} anchor="start" text="HSRP (Cisco)" o={b === 0 ? pp(A, 'hsrp0', 0.4) : 1} pop={popS(A, 'hsrp0')} />)
   // the gratuitous ARP from BldgR2 through BldgSW
   if (b === 3 && on(A, 'gratuitous3')) els.push(<Rings key="garp" x={M.BldgR2[0]} y={M.BldgR2[1]} s={since(A, 'gratuitous3')} r1={P ? 150 : 220} reduced={A.reduced} />)
   // StaffPC's cards
   const [cx0, cy0, cx1, cy1] = L.card
   if (P) {
     els.push(<InfoCard key="cfg" x0={cx0} y0={cy0} x1={cx1} y1={cy1} hi={gwHi} rows={[
-      { text: 'gateway 172.16.40.1', y: 372, ok: gwOk },
-      { text: 'ARP .1 → virtual MAC', y: 398, p: arpP, ok: arpOk },
+      { text: 'gateway 172.16.40.1', y: 352, ok: arpP > 0.001 ? 0 : gwOk },
+      { text: '· ARP → vMAC', y: 352, tx: cx0 + 14 + bw('gateway 172.16.40.1', 19) + 8, p: arpP, ok: arpOk },
     ]} />)
   } else {
     els.push(<InfoCard key="cfg" x0={cx0} y0={cy0} x1={cx1} y1={cy1} hi={gwHi} rows={[
@@ -1013,17 +1082,18 @@ function HsrpTime({ A, P }) {
     const [mx, my] = L.mac
     els.push(
       <g key="mac" data-obj="mac row">
-        <rect x={mx - 16} y={my - 22} width={P ? 516 - mx + 16 : 340} height={30} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+        <rect x={mx - 12} y={my - 22} width={P ? 516 - mx + 12 : 340} height={30} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
         <Glow x={mx + mw('virtual MAC → ', 19) - 3} y={my - 18} w={mw('Gi0/2') + 6} h={24} k={macWarn} rx={5} pad={1} />
         <Txt x={mx} y={my} s={19} w={700} mono anchor="start">{macRe > 0.001 ? macText : typ(macText, macP)}</Txt>
       </g>,
     )
   }
   // the timeline
-  els.push(<HsrpTimeline key="tl" P={P} ticksO={b === 2 ? pp(A, 'hello2', 0.4) : b > 2 ? 1 : 0} playhead={ph} phO={phO} hellosO={hellosO} hello0Hi={b === 2 ? bmp(A, 'clock2', 1.4) : 0} slots={slots} bracketO={b === 2 ? pp(A, 'three2', 0.35) : b === 3 ? 1 : b === 4 ? 1 - pp(A, 'pings4', 0.3) : 0} holdP={holdP} holdLbl={holdLbl} helloWarn={b === 2 ? pp(A, 'stop2', 0.3) : b > 2 ? 1 : 0} pings={{ o: b >= 4 ? 1 : 0, reach: pingReach }} backPop={b === 4 ? bmp(A, 'back4', 0.6) : 0} events={events} />)
+  els.push(<HsrpTimeline key="tl" P={P} ticksO={b === 2 ? pp(A, 'hello2', 0.4) : b > 2 ? 1 : 0} playhead={ph} phO={phO} hellosO={hellosO} hello0Hi={b === 2 ? bmp(A, 'clock2', 1.4) : 0} slots={slots} bracketO={b === 2 ? pp(A, 'three2', 0.35) : b === 3 ? 1 : b === 4 ? 1 - pp(A, 'pings4', 0.3) : 0} holdP={holdP} holdLbl={holdLbl} helloWarn={b === 2 ? pp(A, 'stop2', 0.3) : b > 2 ? 1 : 0} pings={{ o: b >= 4 ? 1 : 0, reach: pingReach, lostO: b === 4 ? pp(A, 'pings4', 0.4, 1.2) : b > 4 ? 1 : 0 }} backPop={b === 4 ? bmp(A, 'back4', 0.6) : 0} events={events} />)
   // the dock chip
   const done = b === 4 ? pp(A, 'done4', 0.3) : b > 4 ? 1 : 0
-  els.push(<Dock key="dock" P={P} text={done > 0.5 ? 'Second router ✓ · FHRP' : 'Second router · same gateway'} done={done} hi={b === 4 ? bmp(A, 'done4', 1.2) : 0} />)
+  const dockTxt = done > 0.5 ? (P ? 'Second router ✓ · HSRP' : 'Second router ✓ · FHRP') : P && (b > 0 || on(A, 'hsrp0')) ? 'Second router · HSRP (Cisco)' : 'Second router · same gateway'
+  els.push(<Dock key="dock" P={P} text={dockTxt} done={done} hi={Math.max(b === 4 ? bmp(A, 'done4', 1.2) : 0, P && b === 0 ? bmp(A, 'hsrp0', 1.2) : 0)} />)
   return <g>{els}</g>
 }
 // =====================================================================================================================
@@ -1032,17 +1102,29 @@ function HsrpTime({ A, P }) {
 function stickLanes(P) {
   return P ? {
     card: [24, 302, 244, 358], cardRows: [324, 348], cardTx: 38,
-    vip: [270, 80], vip2: [270, 96], title: [270, 80],
+    vip: [270, 90], vip2: [270, 106], title: [270, 90],
     realTag: { NewBldg: [150, 158], BldgR2: [400, 158] }, role: { NewBldg: [150, 192, 'middle'], BldgR2: [400, 192, 'middle'] },
     spof: [150, 192, 'middle'], q: [275, 120], ear: [474, 192], clock: [24, 246],
-    arp: [24, 532, 516, 598], arpRows: [556, 584], who: [130, 372, 'start'],
+    arp: [24, 532, 516, 598], arpRows: [556, 584], who: [270, 228, 'middle'],
   } : {
     card: [40, 302, 250, 358], cardRows: [324, 348], cardTx: 54,
     vip: [480, 60], vip2: [480, 64], title: [600, 46],
     realTag: { NewBldg: [300, 180], BldgR2: [660, 180] }, role: { NewBldg: [262, 112, 'end'], BldgR2: [698, 112, 'start'] },
     spof: [300, 216, 'middle'], q: [480, 110], ear: [846, 112], clock: [60, 282],
-    arp: [40, 200, 336, 292], arpRows: [224, 252, 280], who: [300, 362, 'start'],
+    arp: [40, 200, 324, 292], arpRows: [224, 252, 280], who: [300, 362, 'start'],
   }
+}
+// the stick map + its VLAN hulls. Phone hulls are drawn here, wider than BldgMap's (±86) for ExamPC and LabPC, whose
+// 13-character addresses touched the dashed boxes (panel round 1); hulls { v10 | v20 | v30: { o, glow } }
+const PHONE_HULLS = { v10: [10, 384, 178, 520], v20: [180, 384, 360, 520], v30: [362, 384, 530, 520] }
+function StickMap({ P, t, reduced, nodes, links, hulls }) {
+  if (!P) return <BldgMap P={P} t={t} reduced={reduced} mode="stick" nodes={nodes} links={links} hulls={hulls} />
+  return (
+    <g>
+      {Object.entries(hulls).map(([k, v]) => <Hull key={k} rect={PHONE_HULLS[k]} o={dflt(v.o)} glow={v.glow || 0} r={16} w={2.2} />)}
+      <BldgMap P={P} t={t} reduced={reduced} mode="stick" nodes={nodes} links={links} />
+    </g>
+  )
 }
 // the packet dot travelling on the map
 function Dot({ at, o = 1, x: badX = 0, fault, bx = 22, by = -18 }) {
@@ -1081,7 +1163,7 @@ function FhrpWhy({ A, P }) {
   }
   const links = { trunk: { thick: 1 }, trunk2: { o: r2O, p: b === 1 ? pp(A, 'second1', 0.6, 0.2) : 1, hi: b === 1 ? bmp(A, 'network1', 1.4) : 0 } }
   const hulls = { v10: { o: 1, glow: b === 0 ? bmp(A, 'staff0', 1.6) : 0 }, v20: { o: 1 }, v30: { o: 1 } }
-  const els = [<BldgMap key="map" P={P} t={t} reduced={A.reduced} mode="stick" nodes={nodes} links={links} hulls={hulls} />]
+  const els = [<StickMap key="map" P={P} t={t} reduced={A.reduced} nodes={nodes} links={links} hulls={hulls} />]
   // --- NewBldg's ".1" tag (b0) / BldgR2 "unused" (b1)
   els.push(<Tag key="nb1" x={Ln.realTag.NewBldg[0]} y={Ln.realTag.NewBldg[1]} text=".1" mono o={b === 0 ? pp(A, 'newbldg0', 0.35) : 1} pop={popS(A, 'newbldg0')} />)
   els.push(<Tag key="unused" x={Ln.realTag.BldgR2[0]} y={Ln.realTag.BldgR2[1]} text="unused" dash tone="sec" o={r2Grey} />)
@@ -1102,7 +1184,9 @@ function FhrpWhy({ A, P }) {
   const frameP = b === 0 ? pp(A, 'pc0', 0.4) : 1
   const gwP = b === 0 ? tpc(A, 'gateway0', 'Default gateway') : 1
   // the value types from "StaffPC's" to "one" (≈ 4 s)
-  const valP = b === 0 ? (on(A, 'staffpcs0') ? clamp(since(A, 'staffpcs0') / 4.0) : 0) : 1
+  // b0 (re-recorded): "StaffPC's gateway, on NewBldg, is one seventy-two …": the value types from "is" (≈ 0.9 s after
+  // «NewBldg») with the spoken address (≈ 3 s)
+  const valP = b === 0 ? (on(A, 'newbldg0') ? clamp((since(A, 'newbldg0') - 0.9) / 3.0) : 0) : 1
   const ghostK = b === 2 ? io(A, 'hand2', 'either2', 0.4, 0.4) : 0
   const cardHi = Math.max(b === 1 ? bmp(A, 'gateway1', 1.4) : 0, b === 2 ? bmp(A, 'hand2', 1.2) : 0)
   const [cx0, cy0, cx1, cy1] = Ln.card
@@ -1154,11 +1238,12 @@ function FhrpVip({ A, P }) {
     BldgR2: { hi: b === 3 ? bmp(A, 'listens3', 1.4) : 0 },
     BldgSW: {},
     StaffPC: { addr: BLDG_ADDR.StaffPC, addrO: 1, hi: b === 2 ? bmp(A, 'arp2', 1.2) : 0 },
-    ExamPC: { addr: BLDG_ADDR.ExamPC, addrO: 1 },
-    LabPC: { addr: BLDG_ADDR.LabPC, addrO: 1 },
+    // only the staff subinterface (.1) is shared: ExamPC's gateway is .129 and LabPC's .193, so they dim (SME, round 1)
+    ExamPC: { addr: BLDG_ADDR.ExamPC, addrO: 0.4, o: 0.4 },
+    LabPC: { addr: BLDG_ADDR.LabPC, addrO: 0.4, o: 0.4 },
   }
-  const els = [<BldgMap key="map" P={P} t={t} reduced={A.reduced} mode="stick" nodes={nodes} links={{ trunk: { thick: 1 }, trunk2: {} }} hulls={{ v10: { o: 1 }, v20: { o: 1 }, v30: { o: 1 } }} />]
-  if (okPC > 0.001) ['StaffPC', 'ExamPC', 'LabPC'].forEach(id => els.push(<OkDot key={`ok${id}`} x={G[id].x + (P ? 26 : 34)} y={G[id].y - (P ? 26 : 30)} o={okPC} />))
+  const els = [<StickMap key="map" P={P} t={t} reduced={A.reduced} nodes={nodes} links={{ trunk: { thick: 1 }, trunk2: {}, exam: { o: 0.4 }, lab: { o: 0.4 } }} hulls={{ v10: { o: 1 }, v20: { o: 0.4 }, v30: { o: 0.4 } }} />]
+  if (okPC > 0.001) els.push(<OkDot key="okStaffPC" x={G.StaffPC.x + (P ? 26 : 34)} y={G.StaffPC.y - (P ? 26 : 30)} o={okPC} />)
   // --- the title pill → the VipPill
   const titleO = b === 0 ? io(A, 'fhrp0', P ? 'vip0' : null, 0.4, 0.3) : P ? 0 : 1
   els.push(<Tag key="title" x={Ln.title[0]} y={Ln.title[1]} anchor={P ? 'middle' : 'start'} text="FHRP · first hop redundancy" s={P ? 19 : 20} o={titleO} pop={popS(A, 'fhrp0')} />)

@@ -2,8 +2,7 @@
 // Chapter 2.1 Part 1 scenes, file b: cost, heal, areas, eigrp, dual, bgp, bgp-bw, final.
 // Source of truth: docs/video-plans/network-plus-2-1.md (APPROVED v3), each scene's SHOW / Phone lines, + Part 1's shared
 // sections (Conventions, "Shared components (np-2-1.js) — reconciled"). Cue keys come from ch-2-1-lesson.js. Shared
-// drawings: np-2-1.js (routerGeo + ClinicRouters, RouteTable, AdLadder), np-2-1a.js (CmdCard, R1Edge), np-1-7.js (BitCells,
-// LookAlikes), np-1-6.js (Dev, Lt, StoryGlyph, Hull), np-1-5.js (DockChip), np-1-4.js (MsgLadder, LabStrip), np-1-2.js (Pkt),
+// drawings: np-2-1.js (routerGeo + ClinicRouters, RouteTable, AdLadder), np-2-1a.js (CmdCard, R1Edge), np-1-6.js (Dev, Lt, StoryGlyph, Hull), np-1-5.js (DockChip), np-1-4.js (MsgLadder, LabStrip), np-1-2.js (Pkt),
 // KIT (LessonAnims.js).
 // Drawings that live here: CostCard (cost / heal: the formula + rows card and the sum card), AreaMap (areas: four hulls
 // with router dots and ABR badges), TopoTable + CheckCard (dual), AsMap (bgp / bgp-bw: the Brightwater hull and the AS
@@ -20,7 +19,6 @@ import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/Lesso
 import { Lt, StoryGlyph, Dev, pointAlong } from '@/components/guide/lessonAnims/np-1-6'
 import { LabStrip, MsgLadder } from '@/components/guide/lessonAnims/np-1-4'
 import { DockChip } from '@/components/guide/lessonAnims/np-1-5'
-import { BitCells, LookAlikes } from '@/components/guide/lessonAnims/np-1-7'
 import { OkDot } from '@/components/guide/lessonAnims/np-1-8'
 import { ClinicRouters, routerGeo, lanBox, RouteTable, routeTableGeo, AdLadder, CostCircle, boldW } from '@/components/guide/lessonAnims/np-2-1'
 import { CmdCard, R1Edge } from '@/components/guide/lessonAnims/np-2-1a'
@@ -311,7 +309,7 @@ function OspfCost({ A, P }) {
       fly('lo5', lanSrc, SG.n, '1 + 1 + '),
     ]
     : null
-  const dGlow = A.p('lowest6', 0.4) * (1 - A.p('direct6', 0.6, 1.2)) + pz(A, 'two6', 0.9)
+  const dGlow = A.p('lowest6', 0.4) * (1 - A.p('direct6', 0.6, 1.2)) + pz(A, 'two6', 0.9) + pz(A, 'same7', 0.9)
   const nDim = A.p('lowest6', 0.5)
   // b7 chips: the ghost /24 and the top-lane /32 chip
   const ghostO = A.p('twentyfour7', 0.4)
@@ -319,6 +317,11 @@ function OspfCost({ A, P }) {
   const ghostP = A.p('earlier7', 0.1) > 0.5 ? mix(3 / 22, 1, tp(A, 'earlier7', ' (the line we read)')) : 1
   const ghostWarn = A.p('network7', 0.5) < 0.5
   const oneAddrO = win(A, 'singleaddress7', P ? null : 'cost7', 0.4, 0.3)
+  // b7 «host»: "/32 = one address · lo0" retypes to "/32 = host route · lo0" in place
+  const ONE_A = '/32 = one address · lo0', ONE_H = '/32 = host route · lo0'
+  const hostK = A.p('host7', 0.4, 0, lin)
+  const oneTxt = hostK > 0.001 ? ONE_H : ONE_A
+  const oneP = hostK > 0.001 ? mix(6 / ONE_H.length, 1, hostK) : tp(A, 'singleaddress7', ONE_A)
   const labO = A.p('cost7', 0.4)
   // ---- the stand-in tag (b4)
   const standO = win(A, 'loopback4', 'add5', 0.4, 0.4)
@@ -367,13 +370,13 @@ function OspfCost({ A, P }) {
   // top-lane chips: b3 "modern links" (desktop left half; phone the lane for 2.5 s), b7 the /32 chips
   if (modernO > 0.001) el.push(<Chip key="modern" x={P ? 270 : 40} y={46} anchor={P ? 'middle' : 'start'} text="1 Gbps, 10 Gbps links" o={modernO} p={tp(A, 'modern3', '1 Gbps, 10 Gbps links')} />)
   if (P) {
-    el.push(<Line key="onea" x={40} y={580} text={labO > 0.5 ? 'lab: 10.2.0.1/32' : '/32 = one address · lo0'} o={oneAddrO} p={labO > 0.5 ? tp(A, 'cost7', 'lab: 10.2.0.1/32') : tp(A, 'singleaddress7', '/32 = one address · lo0')} ok={labO > 0.5 ? A.p('cost7', 0.3, 0.6) : 0} />)
+    el.push(<Line key="onea" x={40} y={580} text={labO > 0.5 ? 'lab: 10.2.0.1/32' : oneTxt} o={oneAddrO} p={labO > 0.5 ? tp(A, 'cost7', 'lab: 10.2.0.1/32') : oneP} ok={labO > 0.5 ? A.p('cost7', 0.3, 0.6) : 0} />)
   } else {
-    el.push(<Chip key="onea" x={40} y={46} text="/32 = one address · lo0" o={oneAddrO} p={tp(A, 'singleaddress7', '/32 = one address · lo0')} />)
+    el.push(<Chip key="onea" x={40} y={46} text={oneTxt} o={oneAddrO} p={oneP} />)
     el.push(<Chip key="lab" x={40} y={46} text="lab: 10.2.0.1/32" ok o={labO} pop={pz(A, 'cost7', 0.8, 0.4)} />)
   }
   // the ghost /24 chip beside the route card (desktop under it; phone under the top lane)
-  if (ghostO > 0.001) el.push(<Chip key="ghost" x={P ? 24 : 40} y={P ? 82 : 244} text={ghostTxt} p={ghostP} o={ghostO} dash warn={ghostWarn && false} glow={ghostWarn ? 0 : pz(A, 'network7', 0.9)} />)
+  if (ghostO > 0.001) el.push(<Chip key="ghost" x={P ? 24 : 40} y={P ? 82 : rcG.y + rcG.h + 26} text={ghostTxt} p={ghostP} o={ghostO} dash warn={ghostWarn && false} glow={ghostWarn ? 0 : pz(A, 'network7', 0.9)} />)
   return (
     <g>
       {halos}
@@ -453,7 +456,9 @@ function OspfHeal({ A, P }) {
   }
   // ---- the route card
   const qMode = on('become0') && !on('three2')
-  const fixed = on('three2') && !on('back4')
+  // b5–b6: once the direct link costs 11 (eleven5) the route is through North again: [110/3] via 172.16.1.2
+  const steered = on('eleven5')
+  const fixed = (on('three2') && !on('back4')) || steered
   const row = { ...ROUTE_ROW }
   const ring = [], warn = []
   if (qMode) { row.metric = '?'; row.via = '?'; warn.push('metric', 'via') }
@@ -462,11 +467,12 @@ function OspfHeal({ A, P }) {
     if (on('stayed3') && !on('traceroute4')) ring.push('ad')
     if (on('brackets3') && !on('traceroute4')) ring.push('br')
     if (on('metric3') && !on('traceroute4')) ring.push('metric')
+    if (steered && on('three5')) ring.push('metric')
   }
   row.ok = fixed && on('exactly2') && !on('traceroute4') ? 1 : 0
   const rc = routeCard(P, { ...row, ring, warn })
   const rcG = routeTableGeo(rc)
-  const rcGlow = pz(A, 'route0', 1.0) + pz(A, 'becomes2', 0.8) + pz(A, 'three2', 0.7) + pz(A, 'back4', 0.8)
+  const rcGlow = pz(A, 'route0', 1.0) + pz(A, 'becomes2', 0.8) + pz(A, 'three2', 0.7) + pz(A, 'back4', 0.8) + pz(A, 'eleven5', 0.8) + pz(A, 'three5', 0.8)
   // ---- the sum card (desktop cardTR; phone lines 2–3 of the lower card)
   const dText = on('eleven5') ? '10 + 1 = 11' : '1 + 1 = 2'
   const nText = '1 + 1 + 1 = 3'
@@ -474,7 +480,7 @@ function OspfHeal({ A, P }) {
   const nGlow = pz(A, 'three1', 0.9) + pz(A, 'map0', 0.8, 0.2) + pz(A, 'three5', 0.9)
   const dGlow = pz(A, 'map0', 0.8) + pz(A, 'eleven5', 0.9)
   const dDim = on('left1') && !on('back4') ? 1 : on('three5') ? 1 : 0
-  // ---- top lane: "your turn" → the answer chip → the dock chip → "steer with cost"
+  // ---- top lane: "guess first" → the answer chip → the dock chip → "steer with cost"
   const turnO = win(A, 'question0', 'answer1', 0.3, 0.3)
   const deadO = win(A, 'dead1', 'payoff3', 0.3, 0.3)
   const dockO = win(A, 'payoff3', 'up4', 0.4, 0.4)
@@ -484,7 +490,7 @@ function OspfHeal({ A, P }) {
   const srcTxt = `110 = same source${on('ospf3') ? ' · OSPF' : ''}`
   const srcO = win(A, 'stayed3', 'traceroute4', 0.3, 0.3)
   // ---- b4 traceroute, b5 command
-  const trO = win(A, 'traceroute4', 'steer5', 0.3, 0.4)
+  const trO = win(A, 'traceroute4', 'up4', 0.3, 0.4)
   const cmdO = win(A, 'command5', 'twentysix6', 0.3, 0.4)
   const fullO = win(A, 'full4', 'steer5', 0.3, 0.3)
   // ---- b6 extras
@@ -515,14 +521,14 @@ function OspfHeal({ A, P }) {
       ]} />)
     }
     if (srcO > 0.001) el.push(<Chip key="src" x={40} y={rcG.y + rcG.h + 28} text={srcTxt} o={srcO} p={on('ospf3') ? 1 : tp(A, 'stayed3', srcTxt)} />)
-    if (turnO > 0.001) el.push(<Chip key="turn" x={40} y={46} text="your turn" o={turnO} />)
+    if (turnO > 0.001) el.push(<Chip key="turn" x={40} y={46} text="guess first" o={turnO} />)
     if (deadO > 0.001) el.push(<Chip key="dead" x={40} y={46} text="interface down → no 40 s wait" o={deadO} p={tp(A, 'dead1', 'interface down → no 40 s wait')} />)
     if (steerO > 0.001) el.push(<Chip key="steer" x={40} y={46} text="steer with cost" o={steerO} />)
   } else {
     // phone: the lower card (line 1 = the route, lines 2–4 change)
     const cardBot = mix(650, 562, labIn)
     el.push(<g key="pc"><rect x={24} y={518} width={492} height={cardBot - 518} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" /></g>)
-    const sumO = 1 - A.p('traceroute4', 0.3)
+    const sumO = clamp(1 - A.p('traceroute4', 0.3) + A.p('up4', 0.3, 0.3)) * (1 - A.p('steer5', 0.3))
     const sumO2 = A.p('eleven5', 0.3)
     const L = [574, 604, 634]
     el.push(<g key="psum" opacity={sumO}>
@@ -541,7 +547,7 @@ function OspfHeal({ A, P }) {
       <MonoL x={40} y={L[1]} text="ip ospf cost 10" p={tp(A, 'command5', 'ip ospf cost 10', 0.8, 30)} />
       <MonoL x={40} y={L[2]} text="direct 10 + 1 = 11 · via North 3" o={sumO2} p={tp(A, 'eleven5', 'direct 10 + 1 = 11 · via North 3', 0, 40)} warn glow={pz(A, 'three5', 0.9)} />
     </g>)
-    if (turnO > 0.001) el.push(<Chip key="turn" x={270} y={46} anchor="middle" text="your turn" o={turnO} />)
+    if (turnO > 0.001) el.push(<Chip key="turn" x={270} y={46} anchor="middle" text="guess first" o={turnO} />)
     if (steerO > 0.001) el.push(<Chip key="steer" x={270} y={46} anchor="middle" text="steer with cost" o={steerO} />)
   }
   // the dock chip (both layouts: the top lane)
@@ -810,16 +816,17 @@ function OspfAreas({ A, P }) {
     ? <g>
       <Card x0={bk.x0} y0={bk.y0} x1={bk.x1} y1={bk.y1} o={blockO} />
       <g opacity={maskO}>
-        <MonoL x={bk.tx} y={my[0]} text="255.255.255.252" p={tp(A, 'inverse3', '255.255.255.252')} />
+        <MonoL x={bk.tx} y={my[0]} text="255.255.255.252" p={tp(A, 'inverse3', '255.255.255.252')} glow={pz(A, 'subtract3', 0.9)} />
         <MonoL x={bk.tx} y={my[1]} text="  0.  0.  0.  3" p={wcP} />
-        <Line x={bk.tx} y={my[2]} text="255 − 252 = 3" o={A.p('subtract3', 0.3, 0.9)} p={tp(A, 'subtract3', '255 − 252 = 3', 0.9)} />
+        <Line x={bk.tx} y={my[2]} text="255 − 252 = 3" o={A.p('minus3', 0.3)} p={tp(A, 'minus3', '255 − 252 = 3')} />
+        <Line x={bk.tx} y={my[2] + 34} text="feels backwards? normal" w={700} fill={SEC} o={A.p('backwards3', 0.3)} p={tp(A, 'backwards3', 'feels backwards? normal')} />
         <Lt x={bk.tx + mw('255.255.255.252') + 16} y={my[0]} s={19} w={700} anchor="start" fill={SEC} o={A.p('inverse3', 0.3, 0.5)}>mask</Lt>
-        <Lt x={bk.tx + mw('255.255.255.252') + 16} y={my[1]} s={19} w={700} anchor="start" fill={SEC} o={A.p('subtract3', 0.3, 0.8)}>wildcard</Lt>
+        <Lt x={bk.tx + mw('255.255.255.252') + 16} y={my[1]} s={19} w={700} anchor="start" fill={SEC} o={A.p('minus3', 0.3, 0.8)}>wildcard</Lt>
       </g>
       <g opacity={bitsO}>
         <OctetCells x={cells.x} y={cells.y} cw={cells.cw} gap={cells.gap} bits="00000011" p={A.p('zero4', 0.8, 0.2, lin)}
           tags={[{ from: 0, to: 5, text: 'must match', o: A.p('match4', 0.3) }, { from: 6, to: 7, text: 'any', o: A.p('one4', 0.3) }]}
-          hi={[0, 0, 0, 0, 0, 0, pz(A, 'one4', 0.9), pz(A, 'one4', 0.9)]} />
+          hi={[0, 0, 0, 0, 0, 0, pz(A, 'one4', 0.9) + pz(A, 'anybits4', 0.9), pz(A, 'one4', 0.9) + pz(A, 'anybits4', 0.9)]} />
         <AddrTiles x={P ? 122 : 556} y={tilesY} items={['.0', '.1', '.2', '.3']} o={A.p('three4', 0.2)} p={A.p('three4', 0.8, 0, lin)} glow={pz(A, 'range4', 1.0)} />
       </g>
       <g opacity={rowsO}>
@@ -846,11 +853,11 @@ function WhatIfFrame({ P, o = 1, p = 1, labelAt, glow = 0 }) {
   if (o <= 0.001) return null
   const [x0, y0, x1, y1] = whatIfBox(P)
   const la = labelAt || (P ? [270, 390, 'middle'] : [440, 96, 'end'])
-  const per = 2 * (x1 - x0 + y1 - y0)
+  // fades in already dashed (drawing it as a growing solid stroke flickered to dashed at the end)
   return (
-    <g opacity={o} data-obj="what-if frame">
+    <g opacity={o * clamp(p)} data-obj="what-if frame">
       {glow > 0.001 && <rect x={x0 - 5} y={y0 - 5} width={x1 - x0 + 10} height={y1 - y0 + 10} rx="22" fill="none" stroke={WARN} strokeWidth="10" opacity={0.25 * clamp(glow)} />}
-      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="18" fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray={p >= 0.999 ? '10 7' : `${per * clamp(p)} ${per}`} />
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="18" fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="10 7" />
       <Lt x={la[0]} y={la[1]} s={19} w={800} anchor={la[2]} fill={WARN} o={clamp(p * 2 - 1)}>what if: EIGRP</Lt>
     </g>
   )
@@ -1037,20 +1044,20 @@ function EigrpBasics({ A, P }) {
 // desktop: the table x 480–920, y 84–318 (title, header, three rows with a tag line under each); phone y 350–560, no title
 const TOPO = {
   d: { box: [480, 84, 920, 320], titleY: 112, headY: 146, cols: [496, 616, 750], rows: [180, 234, 288], tagDy: 22, tagX: 496 },
-  p: { box: [24, 350, 516, 560], headY: 374, cols: [40, 190, 340], rows: [404, 458, 512], tagDy: 24, tagX: 60 },
+  p: { box: [24, 350, 516, 560], titleY: 374, headY: 400, cols: [40, 190, 340], rows: [428, 478, 528], tagDy: 22, tagX: 60 },
 }
 function TopoTable({ P, o = 1, titleO = 1, titleGlow = 0, headGlow = 0, rows = [], dual }) {
   if (o <= 0.001) return null
   const T = TOPO[P ? 'p' : 'd']
   const [x0, y0, x1, y1] = T.box
-  const head = P ? ['path', 'total', 'reports'] : ['path', 'HQ\'s total', 'neighbor reports']
+  const head = P ? ['path', 'HQ total', 'neighbor reports'] : ['path', 'HQ\'s total', 'neighbor reports']
   return (
     <g opacity={o} data-obj="topology table">
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-      {!P && <Line x={T.cols[0]} y={T.titleY} text="HQ's topology table · North's LANs" o={titleO} glow={titleGlow} />}
+      <Line x={T.cols[0]} y={T.titleY} text={P ? 'HQ\'s topology table' : 'HQ\'s topology table · North\'s LANs'} o={titleO} glow={titleGlow} />
       {dual && dual.o > 0.001 && <Chip x={834} y={T.titleY - 7} text="DUAL" o={dual.o} pop={dual.pop} />}
       {head.map((h, i) => <g key={h}>
-        {i === 2 && headGlow > 0.001 && <rect x={T.cols[2] - 6} y={T.headY - 20} width={(P ? 80 : 162)} height={28} rx="8" fill={PRI} opacity={0.22 * headGlow} />}
+        {i === 2 && headGlow > 0.001 && <rect x={T.cols[2] - 6} y={T.headY - 20} width={162} height={28} rx="8" fill={PRI} opacity={0.22 * headGlow} />}
         <Txt x={T.cols[i]} y={T.headY} s={19} w={700} anchor="start" fill={SEC}>{h}</Txt>
       </g>)}
       <line x1={x0 + 12} y1={T.headY + 10} x2={x1 - 12} y2={T.headY + 10} stroke={SEC} strokeWidth="1.5" />
@@ -1085,7 +1092,7 @@ function TopoTable({ P, o = 1, titleO = 1, titleGlow = 0, headGlow = 0, rows = [
     </g>
   )
 }
-const checkBox = P => (P ? [24, 566, 516, 646] : [480, 330, 920, 440])
+const checkBox = P => (P ? [24, 566, 516, 646] : [480, 326, 920, 448])
 
 // ====================================================================================================================
 // 17 · dual — eigrp-dual (match cut from eigrp)
@@ -1107,6 +1114,7 @@ function EigrpDual({ A, P }) {
       state: fiberDown ? 'down' : fiberFlicker ? 'whatif' : 'up', flow: flowF,
       label: { text: '1 Gbps fiber', o: A.p('fiber0', 0.3) * (A.b === 4 ? 1 - A.p('cost4', 0.3) : 1), at: lbAt.fiber },
       twin: { o: twinP > 0.001 ? 1 : 0, p: twinP, flow: Math.min(1, flowT), hi: pz(A, 'north0b', 1.0), label: { text: '100 Mbps', at: lbAt.twin, pAt: lbAt.twin, o: A.p('backup0', 0.3) } },
+      // b0 «Fast Ethernet»: the backup link's second label line (phone above the "100 Mbps" line, where the twin clears it)
     },
   }
   // ---- traces / packets / queries
@@ -1136,14 +1144,14 @@ function EigrpDual({ A, P }) {
       o: A.p('topology0', 0.3), glow: pz(A, 'stored6', 0) ,
       path: { t: 'fiber', o: A.p('fiber1', 0.3), p: tp(A, 'fiber1', 'fiber') },
       total: { t: '130,816', o: A.p('sixteen1', 0.2), p: tp(A, 'sixteen1', '130,816'), glow: pz(A, 'best3', 1.0) + pz(A, 'best5', 0.9) + pz(A, 'sixteen5', 0.8) + pz(A, 'compared6', 1.0) },
-      reports: { t: '128,256', o: A.p('reports5', 0.3, 0.4), p: tp(A, 'reports5', '128,256', 0.4) },
+      reports: { t: '128,256', o: A.p('reports5', 0.3, 0.4), p: tp(A, 'reports5', '128,256', 0.4), glow: pz(A, 'either5', 0.9) },
       tag: { t: 'successor', o: A.p('successor1', 0.3), ok: A.p('successor1', 0.3, 0.4) },
     },
     {
       o: A.p('topology0', 0.3), glow: pz(A, 'backup2', 0.9) + pz(A, 'stored6', 1.0),
       path: { t: '100 Mbps', o: A.p('backup1', 0.3), p: tp(A, 'backup1', '100 Mbps') },
       total: { t: '156,160', o: A.p('sixty1', 0.2), p: tp(A, 'sixty1', '156,160'), dim: A.p('ignored6', 0.4), ring: A.p('total6', 0.3) * (1 - A.p('unequalcost10', 0.3)), warn: true, pop: pz(A, 'matter6', 0.8) },
-      reports: { t: '128,256', o: A.p('reports5', 0.3), p: tp(A, 'reports5', '128,256'), glow: pz(A, 'fiftysix5', 0.9) + pz(A, 'compared6', 1.0) },
+      reports: { t: '128,256', o: A.p('reports5', 0.3), p: tp(A, 'reports5', '128,256'), glow: pz(A, 'fiftysix5', 0.9) + pz(A, 'compared6', 1.0) + pz(A, 'either5', 0.9) },
       tag: r2Feas
         ? { t: 'feasible successor', o: 1, p: tp(A, 'feasible6', 'feasible successor'), glow: pz(A, 'feasible6', 1.0) }
         : { t: 'spare?', o: A.p('spare2', 0.3), warn: true, glow: pz(A, 'ready3', 0.8) },
@@ -1155,7 +1163,7 @@ function EigrpDual({ A, P }) {
       total: { t: '—', o: A.p('south8', 0.3, 0.8) },
       reports: { t: '130,816', o: A.p('reports8', 0.2), p: tp(A, 'reports8', '130,816') },
       tag: { t: 'not a feasible successor', o: A.p('feasible9', 0.3), p: tp(A, 'feasible9', 'not a feasible successor'), neutral: true },
-      extra: (P && A.p('loops9', 0.3) > 0.001) ? <Chip x={296} y={T.rows[2] + T.tagDy - 7} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} /> : null,
+      extra: (P && A.p('loops9', 0.3) > 0.001) ? <Chip x={296} y={T.rows[2] + T.tagDy - 3} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} /> : null,
     },
   ]
   // ---- the check card / failover row / load-balancing card (one slot)
@@ -1164,8 +1172,9 @@ function EigrpDual({ A, P }) {
   const cOn = A.p('check3', 0.4) * (1 - A.p('cut7', 0.3)) + A.p('fails8', 0.4) * (1 - A.p('unequalcost10', 0.4))
   const failO = A.p('cut7', 0.3, 0.2) * (1 - A.p('fails8', 0.4))
   const lbO = A.p('unequalcost10', 0.4, 0.2)
-  const cY = P ? { rule: 590, q: 600, q2: 632, bars: [586, 618] } : { rule: 360, q: 394, q2: 424, bars: [384, 416] }
+  const cY = P ? { rule: 588, rule2: 612, q: 600, q2: 632, bars: [586, 618] } : { rule: 352, rule2: 376, q: 404, q2: 430, bars: [400, 430] }
   const ruleDim = A.b === 4 ? A.p('why4', 0.3) * (1 - A.p('total4', 0.3)) : 0
+  const repGlow = pz(A, 'reported3', 1.2)
   const barsO = A.p('closer4', 0.3) * (1 - A.p('question5', 0.3))
   const barW = P ? [170, 400] : [180, 380]
   const qLine = A.b >= 8 ? '130,816 < 130,816' : '128,256 < 130,816'
@@ -1178,7 +1187,10 @@ function EigrpDual({ A, P }) {
       <Card x0={cx0} y0={cy0} x1={cx1} y1={cy1} o={Math.max(cOn, failO)} />
       <g opacity={cOn}>
         <g opacity={(P ? 1 - barsO : 1) * (1 - 0.6 * ruleDim) * (A.b >= 5 && P ? 0 : 1)}>
-          <Line x={CX} y={cY.rule} text="neighbor's own distance < HQ's best total" p={tp(A, 'check3', 'neighbor\'s own distance < HQ\'s best total', 0, 34)} s={P ? 19 : 19} />
+          {repGlow > 0.001 && <rect x={CX + bw('neighbor\'s ') - 5} y={cY.rule - 20} width={bw('reported distance') + 10} height={27} rx="7" fill={PRI} opacity={0.24 * clamp(repGlow)} />}
+          <Line x={CX} y={cY.rule} text="neighbor's reported distance" p={tp(A, 'check3', 'neighbor\'s reported distance')} />
+          <Line x={CX} y={cY.rule2} text="< HQ's best total" o={A.p('less3', 0.2)} p={tp(A, 'less3', '< HQ\'s best total')} glow={pz(A, 'less3', 0.8, 0.4)} />
+          {A.b === 3 && <Line x={CX} y={cY.q} text="AD ≠ reported distance" w={700} fill={SEC} o={P ? 0 : A.p('admin3', 0.3)} p={tp(A, 'admin3', 'AD ≠ reported distance')} />}
         </g>
         {barsO > 0.001 && <g opacity={barsO}>
           {[['North → LANs', barW[0], 0], ['HQ → LANs', barW[1], pz(A, 'total4', 1.2)]].map(([lab, w, g], i) => <g key={i}>
@@ -1199,7 +1211,7 @@ function EigrpDual({ A, P }) {
       </g>
       <g opacity={failO}>
         {[['hellos', 'hellos7'], ['ask', 'asking7'], ['gear', 'recalculating7']].map(([k, key], i) => {
-          const x = CX + 24 + i * 62, y = P ? 594 : 370
+          const x = CX + 24 + i * 62, y = P ? 594 : 362
           const o = A.p(key, 0.3)
           return <g key={k} opacity={o}>
             {k === 'hellos' && <g><circle cx={x - 8} cy={y} r="6" fill={PRI} /><circle cx={x + 8} cy={y} r="6" fill={PRI} /></g>}
@@ -1208,8 +1220,9 @@ function EigrpDual({ A, P }) {
             <XBadge x={x + 16} y={y - 14} s={0.5} tone="neutral" o={A.p(key, 0.3, 0.2)} />
           </g>
         })}
-        <g opacity={A.p('fast7', 0.3)}><StoryGlyph kind="stopwatch" x={CX + 222} y={P ? 594 : 370} s={0.9} /><Txt x={CX + 246} y={(P ? 594 : 370) + 7} s={19} w={800} anchor="start">instant</Txt></g>
-        <Line x={CX} y={P ? 632 : 418} text={on('rerun7') ? 'OSPF: rerun SPF' : 'OSPF'} o={A.p('ospf7', 0.3)} w={700} fill={SEC} p={on('rerun7') ? mix(4 / 15, 1, tp(A, 'rerun7', ': rerun SPF')) : 1} />
+        <g opacity={A.p('fast7', 0.3)}><StoryGlyph kind="stopwatch" x={CX + 222} y={P ? 594 : 362} s={0.9} /><Txt x={CX + 246} y={(P ? 594 : 362) + 7} s={19} w={800} anchor="start">instant</Txt></g>
+        <Line x={CX} y={P ? 632 : 396} text="no hellos · no asking · no recalc" w={700} fill={SEC} o={A.p('recalculating7', 0.3, 0.3) * (P ? 1 - A.p('ospf7', 0.3) : 1)} />
+        <Line x={CX} y={P ? 632 : 428} text={on('rerun7') ? 'OSPF: rerun SPF' : 'OSPF'} o={A.p('ospf7', 0.3)} w={700} fill={SEC} p={on('rerun7') ? mix(4 / 15, 1, tp(A, 'rerun7', ': rerun SPF')) : 1} />
       </g>
       {A.b === 9 && !P && <Chip x={CX - 4} y={cY.q2 - 7} text={on('bet9') ? 'can\'t prove ≠ loops' : 'can\'t prove'} o={A.p('loops9', 0.3)} p={on('bet9') ? mix(11 / 19, 1, tp(A, 'bet9', ' ≠ loops')) : tp(A, 'loops9', 'can\'t prove')} />}
       {/* b9: the slow path */}
@@ -1253,13 +1266,19 @@ function EigrpDual({ A, P }) {
   const rtRow = { code: 'D', prefix: '10.1.0.0/22', ad: 90, metric, ring: [], warn: fiberDown ? ['metric'] : [] }
   if (on('ninety2') && A.b === 2) rtRow.ring.push('ad')
   if (on('metric2') && A.b === 2) rtRow.ring.push('metric')
+  // b3 «administrative»: the 90 in the brackets is AD, not the reported distance
+  const adS = A.since('admin3')
+  if (A.b === 3 && Number.isFinite(adS) && adS >= 0 && adS < 1.5) rtRow.ring.push('ad')
   const rcp = P ? { P, form: 'line', x: 24, y: 28, w: 492, h: 36, tx: 40, rowsY: 53 } : { P, form: 'line', x: 40, y: 466, w: 410, h: 50, tx: 58, rowsY: 498 }
   const rtTyped = A.b === 2 ? tp(A, 'table2', 'D 10.1.0.0/22 [90/130816]') : on('once7') && A.b === 7 ? 1 : 1
   const passing = (key, d = 2.5) => { const sN = A.since(key); return Number.isFinite(sN) && sN >= 0 && sN < d + 0.4 ? clamp(sN / 0.3) * (1 - clamp((sN - d) / 0.4)) : 0 }
   const trickO = P ? win(A, 'trick0', 'table2', 0.3, 0.3) : win(A, 'trick0', 'question5', 0.3, 0.3)
   const turnO = P ? passing('question5') : win(A, 'question5', 'yes6', 0.3, 0.3)
   const failsO = P ? passing('fails8') : win(A, 'fails8', 'unequalcost10', 0.3, 0.3)
-  const laneBusy = P ? Math.max(turnO, failsO) : 0
+  const adChipO = P ? passing('admin3') : 0
+  // b1 «summary»: North's four LANs are one /22 (desktop a dashed pill above North's LAN chip; phone the top lane)
+  const sumTagO = win(A, 'summary1', 'successor1', 0.3, 0.3)
+  const laneBusy = P ? Math.max(turnO, failsO, adChipO) : 0
   const topX = P ? 270 : 40, an = P ? 'middle' : 'start'
   // ---- b4 map: the dashed "back through HQ" arrow, the ✕, the two-line tag
   const backP = A.p('back4', 0.8, 0, lin)
@@ -1278,7 +1297,14 @@ function EigrpDual({ A, P }) {
   }
   if (tagO > 0.001) decor.push(<g key="tag" opacity={tagO}><rect x={tagC[0] - 84} y={tagC[1] - 22} width="168" height="58" rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" /><Txt x={tagC[0]} y={tagC[1]} s={19} w={800}>costs more than</Txt><Txt x={tagC[0]} y={tagC[1] + 24} s={19} w={800}>{'HQ\'s total'}</Txt></g>)
   // North's LANs pulse (desktop: the LAN chip; phone: North's name)
-  const nPulse = pz(A, 'lans1', 1.0) + pz(A, 'lans3', 1.0)
+  const nPulse = pz(A, 'lans1', 1.0) + pz(A, 'lans3', 1.0) + pz(A, 'summary1', 1.0)
+  // b0: the check-in line, "go slowly", "compare, never calculate", the backup's second label line
+  const TRICK = 'EIGRP\'s trick', TRICK2 = 'EIGRP\'s trick · go slowly'
+  const trickTxt = on('slowly0') ? TRICK2 : TRICK
+  const trickP = on('slowly0') ? mix(TRICK.length / TRICK2.length, 1, tp(A, 'slowly0', ' · go slowly')) : 1
+  const compareO = win(A, 'compare0', 'fiber0', 0.3, 0.4)
+  const feO = A.p('fastethernet0', 0.3)
+  const feAt = P ? [150, 178] : [175, 178]
   const lans = P ? {} : LAN_LEFT
   return (
     <g>
@@ -1288,12 +1314,16 @@ function EigrpDual({ A, P }) {
       <ClinicRouters P={P} t={t} reduced={R} layout={P ? 'top' : 'left'} lans={lans} links={links} traces={traces} lsas={lsas} routers={{ HQ: { gear: gearO } }} />
       {streams}
       {decor}
-      <TopoTable P={P} o={tabO} titleGlow={pz(A, 'lans1', 1.0)} headGlow={pz(A, 'reports3', 1.2)} rows={rows} dual={{ o: A.p('dual1', 0.3) * (P ? 0 : 1), pop: pz(A, 'dual1', 0.6) }} />
+      <TopoTable P={P} o={tabO} titleGlow={pz(A, 'lans1', 1.0)} headGlow={pz(A, 'reports3', 1.2) + pz(A, 'reported3', 1.2)} rows={rows} dual={{ o: A.p('dual1', 0.3) * (P ? 0 : 1), pop: pz(A, 'dual1', 0.6) }} />
       {check}
       {lbCard}
       <g opacity={rtO * (1 - laneBusy)}><RouteTable {...rcp} rows={[{ ...rtRow, p: rtTyped }]} /></g>
-      <Chip x={topX} y={46} anchor={an} text="EIGRP's trick" o={trickO} />
-      <Chip x={topX} y={46} anchor={an} text="your turn" o={turnO} />
+      <Chip x={topX} y={46} anchor={an} text={trickTxt} p={trickP} o={trickO * (P ? 1 - sumTagO : 1)} />
+      {compareO > 0.001 && <Lt x={40} y={P ? 84 : 80} s={19} w={700} anchor="start" fill={SEC} o={compareO}>{typ('compare, never calculate', tp(A, 'compare0', 'compare, never calculate'))}</Lt>}
+      {feO > 0.001 && <Lt x={feAt[0]} y={feAt[1]} s={19} w={700} anchor="end" o={feO}>{typ('Fast Ethernet', tp(A, 'fastethernet0', 'Fast Ethernet'))}</Lt>}
+      {sumTagO > 0.001 && <Chip x={P ? 270 : 40} y={P ? 46 : 401} anchor={P ? 'middle' : 'start'} text="one /22 summary" dash o={sumTagO} />}
+      <Chip x={topX} y={46} anchor={an} text="AD ≠ reported distance" o={adChipO} />
+      <Chip x={topX} y={46} anchor={an} text="guess first" o={turnO} />
       <Chip x={topX} y={46} anchor={an} text="a path that fails" o={failsO} />
     </g>
   )
@@ -1322,7 +1352,7 @@ function MiniClinic({ pts, o = 1, glow = 0 }) {
     <g opacity={o}>
       {glow > 0.001 && <circle cx={(pts[0][0] + pts[1][0] + pts[2][0]) / 3} cy={(pts[0][1] + pts[1][1] + pts[2][1]) / 3} r="62" fill={PRI} opacity={0.16 * clamp(glow)} />}
       <path d={`M ${pts[0][0]} ${pts[0][1]} L ${pts[1][0]} ${pts[1][1]} L ${pts[2][0]} ${pts[2][1]} Z`} fill="none" stroke={SEC} strokeWidth="2.2" />
-      {pts.map((q, i) => <g key={i}><circle cx={q[0]} cy={q[1]} r="12" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" /><path d={`M ${q[0] - 6} ${q[1]} L ${q[0] + 6} ${q[1]} M ${q[0]} ${q[1] - 6} L ${q[0]} ${q[1] + 6}`} stroke={PRI} strokeWidth="1.8" /></g>)}
+      {pts.map((q, i) => <Dev key={i} type="router" x={q[0]} y={q[1]} s={0.42} />)}
     </g>
   )
 }
@@ -1429,7 +1459,7 @@ function BgpAs({ A, P }) {
   const polO = A.p('policy5', 0.4) * (1 - A.p('scale6', 0.4))
   const pol = P ? { x0: 24, y0: 470, x1: 516, y1: 640, ty: 498, rows: [530, 560, 590], sp: 626 } : { x0: 300, y0: 300, x1: 620, y1: 460, ty: 328, rows: [358, 386, 414], sp: 446 }
   const PX = pol.x0 + 16
-  const tabO = A.p('scale6', 0.4, 0.2)
+  const tabO = A.p('scale6', 0.3, 0.3)
   const speed = on('carry6') ? 3.2 : 1
   const sc = Number.isFinite(A.since('scale6')) ? Math.max(0, A.since('scale6')) : 0
   const carryS = Number.isFinite(A.since('carry6')) ? Math.max(0, A.since('carry6')) : 0
@@ -1442,14 +1472,15 @@ function BgpAs({ A, P }) {
   if (linkO > 0.001) {
     el.push(<g key="aslinks" opacity={linkO}>{AS_LINKS.map(([i, j], k) => <line key={k} x1={C[i][0]} y1={C[i][1]} x2={C[j][0]} y2={C[j][1]} stroke={SEC} strokeWidth="2" opacity="0.7" />)}<line x1={G.gate[0]} y1={G.gate[1]} x2={C[0][0]} y2={C[0][1]} stroke={SEC} strokeWidth="2" opacity="0.7" /></g>)
   }
-  // clouds under an opaque card step back to 30% first (the ladder: all; the policy card: 64501 (phone: the lower row);
+  // clouds under an opaque card step back first (the ladder: all; the policy card: 64501 (phone: the lower row);
   // the scrolling table: desktop 64510 + 64511, phone the lower row)
   const ladK = A.p('tcp2', 0.3) * (1 - A.p('session3', 0.4))
   const polK = A.p('policy5', 0.3) * (1 - A.p('scale6', 0.3))
   const tabK = A.p('scale6', 0.3)
-  const under = i => Math.max(ladK, (P ? i >= 2 : i === 3) ? polK : 0, (P ? i >= 2 : i >= 1) ? tabK : 0)
+  // the scrolling table covers them completely, so those clouds go all the way to 0 (and lead the card by 0.3 s)
+  const under = i => Math.max(0.72 * Math.max(ladK, (P ? i >= 2 : i === 3) ? polK : 0), (P ? i >= 2 : i >= 1) ? tabK : 0)
   for (let i = 0; i < 4; i++) {
-    el.push(<AsCloud key={`c${i}`} x={C[i][0]} y={C[i][1]} t={t} reduced={R} o={cO(i) * (1 - 0.72 * under(i))} num={AS_NUM[i]} numO={numO(i)} role={AS_ROLE[i]} roleP={roleK[i]} ring={ringK + (i === 2 ? ownGlow : 0)} warnRing={i === 2 && ownGlow > 0.001} pulseN={numPulse} />)
+    el.push(<AsCloud key={`c${i}`} x={C[i][0]} y={C[i][1]} t={t} reduced={R} o={cO(i) * (1 - under(i))} num={AS_NUM[i]} numO={numO(i)} role={AS_ROLE[i]} roleP={roleK[i]} ring={ringK + (i === 2 ? ownGlow : 0)} warnRing={i === 2 && ownGlow > 0.001} pulseN={numPulse} />)
   }
   // b2 "no hellos" on the 64510–64500 link
   if (helloX > 0.001 && A.b === 2) {
@@ -1500,8 +1531,8 @@ function BgpAs({ A, P }) {
       <Line x={PX} y={pol.ty} text="policy" s={20} w={900} />
       <Slider x={PX + 90} y={pol.ty - 7} o={A.p('tune5', 0.3)} k={0.3 + 0.4 * A.p('tune5', 1.0, 0.2)} />
       <Line x={PX} y={pol.rows[0]} text="prefer provider A" o={A.p('provider5', 0.2)} p={tp(A, 'provider5', 'prefer provider A')} />
-      <Line x={PX} y={pol.rows[1]} text="prefer the shortest AS path" o={A.p('shortest5', 0.2)} p={tp(A, 'shortest5', 'prefer the shortest AS path')} />
-      <Line x={PX} y={pol.rows[2]} text="avoid one network" o={A.p('avoid5', 0.2)} p={tp(A, 'avoid5', 'avoid one network')} />
+      <Line x={PX} y={pol.rows[1]} text="avoid one network" o={A.p('avoid5', 0.2)} p={tp(A, 'avoid5', 'avoid one network')} />
+      <Line x={PX} y={pol.rows[2]} text="all else equal: shortest AS path" o={A.p('shortest5', 0.2)} p={tp(A, 'shortest5', 'all else equal: shortest AS path')} />
       <g opacity={A.p('speed5', 0.3)}><StoryGlyph kind="dashboard" x={PX + 14} y={pol.sp - 7} s={0.8} /><XBadge x={PX + 32} y={pol.sp - 22} s={0.45} tone="neutral" o={A.p('speed5', 0.3, 0.3)} /></g>
       <Line x={PX + 48} y={pol.sp} text="link speed: not by default" w={700} fill={SEC} o={A.p('default5', 0.3)} />
     </g>)
@@ -1561,8 +1592,8 @@ function BgpBrightwater({ A, P }) {
   const R = A.reduced, t = A.t
   const on = k => A.p(k, 0.1) > 0.5
   const E = P
-    ? { at: { R1: [100, 230], ISP: [300, 130], modem: [240, 330], BackupISP: [400, 330], cloud: [450, 160] }, today: [30, 150, 'start'], no: [30, 188], sChips: [[30, 334], [30, 368]], frame: [24, 70, 516, 500], outline: [32, 146, 200, 480], olab: [[100, 170], [100, 192]], block: [126, 300], clinic: [100, 440], ghost: [160, 330], tcp: [[250, 200], [300, 384]], ebgp: [[250, 236], [300, 418]], pol: [300, 270], speed: [430, 270] }
-    : { at: { R1: [300, 180], ISP: [600, 110], modem: [520, 240], BackupISP: [700, 240], cloud: [850, 175] }, today: [300, 128, 'middle'], no: [300, 290], sChips: [[262, 166], [262, 202]], frame: [40, 66, 920, 388], outline: [150, 120, 450, 388], olab: [[300, 146]], block: [300, 268], clinic: [210, 300], ghost: [362, 292], tcp: [[450, 170], [596, 262]], ebgp: [[450, 114], [596, 296]], pol: [760, 300], speed: [880, 300] }
+    ? { at: { R1: [100, 230], ISP: [300, 130], modem: [240, 330], BackupISP: [400, 330], cloud: [450, 160] }, today: [30, 150, 'start'], no: [30, 188], sChips: [[30, 334], [30, 368]], frame: [24, 70, 516, 500], outline: [32, 146, 200, 480], olab: [[100, 170], [100, 192]], block: [129, 420], clinic: [100, 440], ghost: [160, 330], tcp: [[250, 200], [300, 384]], ebgp: [[250, 236], [300, 418]], pol: [300, 270], speed: [430, 270] }
+    : { at: { R1: [300, 180], ISP: [600, 110], modem: [520, 240], BackupISP: [700, 240], cloud: [850, 175] }, today: [300, 128, 'middle'], no: [300, 290], sChips: [[262, 166], [262, 202]], frame: [40, 66, 920, 388], outline: [150, 120, 450, 388], olab: [[300, 146]], block: [300, 268], clinic: [210, 300], ghost: [392, 300], tcp: [[450, 170], [596, 262]], ebgp: [[450, 114], [596, 296]], pol: [760, 300], speed: [880, 300] }
   // ---- b0
   const todayO = 1 - A.p('grows1', 0.4)
   const todayGlow = pz(A, 'brightwater0', 1.2)
@@ -1577,7 +1608,7 @@ function BgpBrightwater({ A, P }) {
   const olO = A.p('grows1', 0.5, 0.3)
   const olLabel = P ? ['Brightwater', 'AS 64496'] : ['Brightwater · AS 64496']
   const olLabP = tp(A, 'as1', 'Brightwater · AS 64496')
-  const blockO = A.p('block1', 0.3) * (1 - A.p('announces2', 0.3))
+  const blockO = A.p('block1', 0.3) * (1 - A.p('announces2', 0.3)) * (1 - A.p('inside3', 0.3))
   const asK = A.p('providers1', 0.5)
   const tcpO = A.p('bgp1', 0.3)
   const ebgpO = A.p('external1', 0.3)
@@ -1599,8 +1630,6 @@ function BgpBrightwater({ A, P }) {
   const ghostO = A.p('inside4', 0.4)
   const lineDim = A.p('merely5', 0.4)
   const spreadP = A.p('spreading4', 1.0, 0, lin)
-  const lineLab = on('ibgp4') ? 'iBGP · AD 200' : 'inside one AS'
-  const lineLabP = on('ibgp4') ? tp(A, 'ibgp4', 'iBGP · AD 200') : tp(A, 'inside4', 'inside one AS', 0.4)
   const laddO = A.p('twenty4', 0.4)
   const lad = P ? { x0: 50, x1: 490, y: 560, arrowAt: [50, 632] } : { x0: 80, x1: 880, y: 440, arrowAt: [560, 500] }
   const chips = [
@@ -1635,8 +1664,7 @@ function BgpBrightwater({ A, P }) {
   // the what-if frame + the Brightwater outline
   if (frameP > 0.001) {
     const [x0, y0, x1, y1] = E.frame
-    const per = 2 * (x1 - x0 + y1 - y0)
-    el.push(<g key="frame"><rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="18" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray={frameP >= 0.999 ? '10 7' : `${per * frameP} ${per}`} /><Lt x={x1 - 16} y={y0 + 26} s={19} w={800} anchor="end" fill={WARN} o={clamp(frameP * 2 - 1)}>what if</Lt></g>)
+    el.push(<g key="frame" opacity={frameP}><rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="18" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="10 7" /><Lt x={x1 - 16} y={y0 + 26} s={19} w={800} anchor="end" fill={WARN} o={clamp(frameP * 2 - 1)}>what if</Lt></g>)
   }
   const under = []
   if (olO > 0.001) {
@@ -1663,7 +1691,9 @@ function BgpBrightwater({ A, P }) {
     el.push(<AsCloud key="bisp" x={E.at.BackupISP[0]} y={E.at.BackupISP[1]} o={asK} num="AS 64501" numO={1} t={t} reduced={R} />)
   }
   if (blockO > 0.001) el.push(<Chip key="block" x={E.block[0]} y={E.block[1]} anchor="middle" text="own address block" o={blockO} pop={pz(A, 'block1', 0.6)} />)
-  if (tcpO > 0.001) E.tcp.forEach((q, i) => el.push(<Chip key={`tcp${i}`} x={q[0]} y={q[1]} anchor="middle" text="TCP 179" o={tcpO} />))
+  // the TCP 179 pills were spoken in b1; they step out on «Inside» (b3) so the inside of the outline stays clear
+  const tcpO2 = tcpO * (1 - A.p('inside3', 0.3))
+  if (tcpO2 > 0.001) E.tcp.forEach((q, i) => el.push(<Chip key={`tcp${i}`} x={q[0]} y={q[1]} anchor="middle" text="TCP 179" o={tcpO2} />))
   if (ebgpO > 0.001) E.ebgp.forEach((q, i) => el.push(<Chip key={`eb${i}`} x={q[0]} y={q[1]} anchor="middle" text={ebgpTxt} o={ebgpO} glow={ebgpGlow} />))
   // b2 policy + speed
   if (polO > 0.001) el.push(<Chip key="pol" x={E.pol[0]} y={E.pol[1]} anchor="middle" text="prefer AS 64500" o={polO} pop={pz(A, 'policy2', 0.6)} />)
@@ -1686,20 +1716,19 @@ function BgpBrightwater({ A, P }) {
       <g opacity={1 - 0.6 * lineDim}><line x1={G1[0]} y1={G1[1]} x2={ex} y2={ey} stroke={PRI} strokeWidth="2.4" strokeDasharray="7 6" /></g>
       <Dev type="router" x={gx} y={gy} s={P ? 0.62 : 0.7} ghost={1} />
       {!P && <g><Lt x={gx} y={gy + 44} s={19} w={700}>2nd BGP router</Lt><Lt x={gx} y={gy + 66} s={19} w={700} fill={SEC}>(if added)</Lt></g>}
-      {!P && <Lt x={344} y={252} s={19} w={800} anchor="start" fill={on('low5') ? WARN : PRI} o={1 - 0.6 * lineDim}>{typ(lineLab, lineLabP)}</Lt>}
       {sq && <rect x={sq[0] - 10} y={sq[1] - 8} width="20" height="16" rx="3" fill="var(--accent-blue)" />}
     </g>)
   }
-  // top lane: phone the iBGP chip (b4) / both: "200 > 110 > 90" (b5)
-  if (P) {
+  // top lane (both layouts): the iBGP chip (b4) → "200 > 110 > 90" (b5)
+  {
     const ib = A.p('inside4', 0.3) * (1 - losesO)
-    el.push(<Chip key="ibp" x={270} y={46} anchor="middle" text={on('ibgp4') ? 'iBGP · AD 200' : 'iBGP: R1 ↔ a 2nd BGP router, if added'} warn={on('low5')} o={ib} p={on('ibgp4') ? tp(A, 'ibgp4', 'iBGP · AD 200') : tp(A, 'inside4', 'iBGP: R1 ↔ a 2nd BGP router, if added', 0.3, 40)} />)
+    el.push(<Chip key="ibp" x={P ? 270 : 40} y={46} anchor={P ? 'middle' : 'start'} text={on('ibgp4') ? 'iBGP · AD 200' : 'iBGP: R1 ↔ a 2nd BGP router, if added'} warn={on('low5')} o={ib} p={on('ibgp4') ? tp(A, 'ibgp4', 'iBGP · AD 200') : tp(A, 'inside4', 'iBGP: R1 ↔ a 2nd BGP router, if added', 0.3, 40)} />)
   }
   el.push(<Chip key="loses" x={P ? 270 : 40} y={P ? 46 : 46} anchor={P ? 'middle' : 'start'} text="200 > 110 > 90" o={losesO} pop={pz(A, 'loses5', 0.6)} />)
   return (
     <g>
       {under}
-      <R1Edge P={P} t={t} reduced={R} tag={{ o: 1 }} nodes={nodes} segs={segs} pkts={pk} />
+      <R1Edge P={P} t={t} reduced={R} tag={{ o: 1 - A.p('inside4', 0.4) }} nodes={nodes} segs={segs} pkts={pk} />
       {el}
       <AdLadder P={P} layout="h" x0={lad.x0} x1={lad.x1} y={lad.y} ticks={[0, 255]} chips={chips} axisP={A.p('twenty4', 0.6, 0, lin)} arrowO={A.p('trust5', 0.3)} arrowAt={lad.arrowAt} o={laddO} />
     </g>
@@ -1727,13 +1756,13 @@ const FINAL = {
     r1: { R1: [150, 260], ISP: [300, 150], cloud: [400, 250], modem: [280, 370], BackupISP: [390, 370] }, lan: [74, 260],
     left: [40, 60, 450, 440], right: [480, 60, 920, 440], t1: [56, 86], t2: [496, 86], t2txt: 'HQ · North · South · three-clinic file',
     clin: { layout: 'left', at: { HQ: [700, 120], North: [560, 330], South: [840, 330] }, s: 0.7 }, lanCL: [[110, 234], [110, 286]],
-    bChip: [56, 410], pencil: [400, 100], three: [700, 266], dx: [700, 298, 'middle'],
+    bChip: [56, 410], pencil: [400, 100], three: [700, 266], dx: [700, 412, 'middle'],
   },
   p: {
     r1: { R1: [90, 190], ISP: [300, 120], cloud: [440, 150], modem: [230, 240], BackupISP: [420, 240] }, lan: [44, 190],
     left: [24, 66, 516, 282], right: [24, 290, 516, 640], t1: [40, 96], t2: [40, 316], t2txt: 'three-clinic file',
     clin: { layout: 'top', shift: [0, 230] }, lanCL: [[44, 160], [44, 220]],
-    bChip: [186, 190], pencil: [470, 96], three: [270, 440], dx: [270, 470, 'middle'],
+    bChip: [186, 190], pencil: [470, 96], three: [270, 440], dx: [270, 612, 'middle'],
   },
 }
 function FinalScene({ A, P }) {
@@ -1813,21 +1842,26 @@ function FinalScene({ A, P }) {
       <g opacity={pencilO}><StoryGlyph kind="pencil" x={F.pencil[0]} y={F.pencil[1]} s={0.8} /></g>
       <CostCircle x={F.three[0]} y={F.three[1]} text="3" o={threeO} pulse={pz(A, 'cost2', 0.7)} />
       <CodeChip x={dPt[0]} y={dPt[1]} text="D" o={dO} dash ghost />
-      <Chip x={F.dx[0]} y={F.dx[1]} anchor={F.dx[2]} text={fsO > 0.001 ? 'Cisco only · + FS' : 'Cisco only'} p={fsO > 0.001 ? mix(10 / 17, 1, tp(A, 'spare2', ' · + FS')) : 1} o={ciscoO} dash />
+      <Chip x={F.dx[0]} y={F.dx[1]} anchor={F.dx[2]} text={fsO > 0.001 ? 'Cisco only · ready spare' : 'Cisco only'} p={fsO > 0.001 ? mix(10 / 24, 1, tp(A, 'spare2', ' · ready spare')) : 1} o={ciscoO} dash />
       <Chip x={F.bChip[0]} y={F.bChip[1]} text={bTxt} p={bP} o={bO} dash />
     </g>
     : null
   // ---- b3–b4: the AD ladder
   const ladO = A.p('trusts3', 0.5, 0.3) * (1 - A.p('#5', 0.4))
-  const L = ['static4', 'twenty4', 'ninety4', 'ten4', 'seventy4', 'internal4', 'fifty4']
-  const CH = [[1, 'static 1'], [20, 'eBGP 20'], [90, 'EIGRP 90'], [110, 'OSPF 110'], [170, 'EIGRP ext 170'], [200, 'iBGP 200'], [250, 'floating 250']]
-  const chips = CH.map(([ad, text], i) => ({ ad, text, lane: P ? 0 : i % 2, o: A.p(L[i], 0.3), warn: i === 6, hi: pz(A, L[i], 0.7, 0.2) }))
+  // each marker slides in on the protocol's NAME and its number pops on the spoken number
+  const L = ['connected4', 'static4', 'ebgp4', 'eigrp4', 'ospf4', 'rip4', 'exteigrp4', 'internal4', 'floating4']
+  const NK = ['zero4', 'static4', 'twenty4', 'ninety4', 'ten4', 'onetwenty4', 'seventy4', 'internal4', 'fifty4']
+  const CH = [[0, 'connected 0'], [1, 'static 1'], [20, 'eBGP 20'], [90, 'EIGRP 90'], [110, 'OSPF 110'], [120, 'RIP 120'], [170, 'EIGRP ext 170'], [200, 'iBGP 200'], [250, 'floating 250']]
+  // desktop lanes keep same-lane chips apart (0 / 1 / 20 and 110 / 120 sit close); phone: dy offsets on the vertical axis
+  const LANE = [2, 1, 0, 1, 0, 3, 0, 1, 0]
+  const PDY = [-16, 18, 28, 0, -6, 12, 0, 0, 0]
+  const chips = CH.map(([ad, text], i) => ({ ad, text, lane: LANE[i], dy: P ? PDY[i] : 0, o: A.p(L[i], 0.3), warn: i === 8, hi: pz(A, NK[i], 0.7, 0.2) }))
   const ladder = ladO > 0.001
-    ? <AdLadder P={P} layout={P ? 'v' : 'h'} y={300} chips={chips} tickNumO={P ? 1 : 1 - A.p('twenty4', 0.4)} axisP={A.p('trusts3', 0.8, 0.3, lin)} arrowO={A.p('place3', 0.3)} arrowP={tp(A, 'place3', '← lower = more trusted')} arrowHi={A.p('lower4', 0.4)} o={ladO * (1 + 0 * pz(A, 'heart3', 1))} />
+    ? <AdLadder P={P} layout={P ? 'v' : 'h'} y={300} y0={140} y1={620} chips={chips} arrowAt={P ? [88, 98] : undefined} tickNumO={P ? 1 : 1 - A.p('twenty4', 0.4)} axisP={A.p('trusts3', 0.8, 0.3, lin)} arrowO={A.p('place3', 0.3)} arrowP={tp(A, 'place3', '← lower = more trusted')} arrowHi={A.p('lower4', 0.4)} o={ladO} />
     : null
   const axisPulse = pz(A, 'heart3', 1.0)
   const pulseBar = ladO > 0.001 && axisPulse > 0.001
-    ? (P ? <rect x={56} y={104} width={16} height={522} rx="8" fill={PRI} opacity={0.2 * axisPulse} /> : <rect x={74} y={292} width={812} height={16} rx="8" fill={PRI} opacity={0.2 * axisPulse} />)
+    ? (P ? <rect x={56} y={134} width={16} height={492} rx="8" fill={PRI} opacity={0.2 * axisPulse} /> : <rect x={74} y={292} width={812} height={16} rx="8" fill={PRI} opacity={0.2 * axisPulse} />)
     : null
   // top lane: "[AD / metric]" (b3), phone: the "next class" tag (b4)
   const brO = A.p('brackets3', 0.3) * (1 - A.p('#5', 0.4)) * (P ? 1 - A.p('decides4', 0.3) : 1)
@@ -1838,38 +1872,83 @@ function FinalScene({ A, P }) {
     <Chip x={brX} y={46} text="[AD / metric]" o={brO} />
     <Chip x={P ? 270 : 880} y={P ? 46 : 384} anchor={P ? 'middle' : 'end'} text="next class: route selection" o={A.p('decides4', 0.3) * (1 - A.p('#5', 0.4))} />
   </g>
-  // ---- b5–b7: the look-alikes
+  // ---- b5–b7: the look-alikes, a local grid (np-1-7 LookAlikes is shared with chapter 1.7, so it isn't changed)
   const lkO = A.p('#5', 0.4, 0.3)
   const T = (key, text, d = 0) => tp(A, key, text, d)
-  const pairs = [
-    { a: 'IGP', b: 'EGP', pa: A.p('igp5', 0.3), pb: A.p('igp5', 0.3), sub: 'inside one org ↔ between orgs', ps: T('between5', 'inside one org ↔ between orgs') },
-    { a: 'link state', b: 'distance vector', pa: A.p('link5', 0.3), pb: A.p('link5', 0.3), sub: on('summaries5') ? 'own full map ↔ neighbors\' summaries' : 'own full map ↔', ps: on('summaries5') ? mix(14 / 35, 1, T('summaries5', ' neighbors\' summaries')) : T('map5', 'own full map ↔') },
-    { a: on('delay6') ? 'OSPF · cost ↔ EIGRP · bw + delay' : 'OSPF · cost ↔', b: '', pa: on('delay6') ? mix(13 / 32, 1, T('delay6', ' EIGRP · bw + delay')) : T('ospf6', 'OSPF · cost ↔'), pb: 0, sub: on('delay6') ? 'open, link state ↔ Cisco, advanced DV' : 'open, link state ↔', ps: on('delay6') ? mix(18 / 37, 1, T('delay6', ' Cisco, advanced DV')) : T('cost6', 'open, link state ↔') },
-    { a: 'eBGP', b: 'iBGP', pa: A.p('external6', 0.3), pb: A.p('external6', 0.3), sub: on('hundred6') ? 'between ASes · 20 ↔ inside one · 200' : 'between ASes · 20 ↔', ps: on('hundred6') ? mix(19 / 36, 1, T('hundred6', ' inside one · 200')) : T('twenty6', 'between ASes · 20 ↔') },
-    { a: 'default', b: 'floating static', pa: A.p('default7', 0.3), pb: A.p('default7', 0.3), sub: on('hidden7') ? 'catches the rest ↔ hidden backup' : 'catches the rest ↔', ps: on('hidden7') ? mix(18 / 32, 1, T('hidden7', ' hidden backup')) : T('specific7', 'catches the rest ↔') },
+  // each card: two terms (a, b), each with a small callback glyph; a sub split at "↔" into its two halves
+  const cards = [
+    { a: 'IGP', b: 'EGP', ga: 'org', gb: 'clouds', on: A.p('igp5', 0.3), s1: 'inside one org ↔', s2: 'between orgs', p1: T('between5', 'inside one org ↔'), p2: T('between5', 'between orgs', 0.6) },
+    { a: 'link state', b: 'distance vector', ga: 'map', gb: 'sign', on: A.p('link5', 0.3), s1: 'own full map ↔', s2: 'neighbors\' summaries', p1: T('map5', 'own full map ↔'), p2: T('summaries5', 'neighbors\' summaries') },
+    { a: 'OSPF · cost', b: 'EIGRP · bw + delay', ga: 'cost', gb: 'ring', on: A.p('ospf6', 0.3), bOn: A.p('delay6', 0.3), s1: 'open, link state ↔', s2: 'Cisco, advanced DV', p1: T('cost6', 'open, link state ↔'), p2: T('delay6', 'Cisco, advanced DV') },
+    { a: 'eBGP', b: 'iBGP', ga: 'clouds', gb: 'inbox', on: A.p('external6', 0.3), s1: 'between ASes · 20 ↔', s2: 'inside one · 200', p1: T('twenty6', 'between ASes · 20 ↔'), p2: T('hundred6', 'inside one · 200') },
+    { a: 'default', b: 'floating static', ga: 'sstar', gb: 'sfloat', on: A.p('default7', 0.3), s1: 'catches the rest ↔', s2: 'hidden backup', p1: T('specific7', 'catches the rest ↔'), p2: T('hidden7', 'hidden backup') },
   ]
-  pairs.forEach(pr => { if (pr.sub && !(pr.ps > 0.001)) pr.sub = undefined })
-  const page = P ? (on('external6') ? [3, 5] : [0, 3]) : undefined
-  const pageFade = P && A.b === 6 ? 1 - pz(A, 'external6', 0.6) * 0.0 : 1
-  // term glows on card 5 (default / floating static) + the "R1: both" chip
-  const c5 = P ? { x: 24, y: 100 + 1 * 128, ty: 134 + 128 } : { x: 60, y: 110 + 2 * 76, ty: 135 + 2 * 76 }
-  const s5 = P ? 19 : 20
   const leftK = pz(A, 'catches7', 1.2) + pz(A, 'too7', 1.2)
   const rightK = pz(A, 'disappears7', 1.2) + pz(A, 'too7', 1.2)
-  const x5 = c5.x + 16
-  const glows5 = A.b === 7
-    ? <g>
-      {leftK > 0.001 && <rect x={x5 - 5} y={c5.ty - s5} width={bw('default', s5) + 10} height={s5 + 10} rx="7" fill={PRI} opacity={0.24 * clamp(leftK)} />}
-      {rightK > 0.001 && <rect x={x5 + bw('default ↔ ', s5) - 5} y={c5.ty - s5} width={bw('floating static', s5) + 10} height={s5 + 10} rx="7" fill={PRI} opacity={0.24 * clamp(rightK)} />}
-    </g>
-    : null
   const r1sO = A.b === 7 ? A.p('r1s7', 0.3) : 0
+  const glyph = (kind, x, y) => {
+    if (kind === 'org') return <rect x={x - 14} y={y - 10} width="28" height="20" rx="5" fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="4 3" />
+    if (kind === 'clouds') return <g><path d={cloudPath(x - 4, y + 2, 0.42)} fill="none" stroke={PRI} strokeWidth="1.8" /><path d={cloudPath(x + 7, y - 4, 0.34)} fill="var(--surface)" stroke={PRI} strokeWidth="1.8" /></g>
+    if (kind === 'map') return <g><path d={`M ${x} ${y - 10} L ${x - 11} ${y + 8} L ${x + 11} ${y + 8} Z`} fill="none" stroke={PRI} strokeWidth="1.8" />{[[x, y - 10], [x - 11, y + 8], [x + 11, y + 8]].map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r="3.5" fill={PRI} />)}</g>
+    if (kind === 'sign') return <g><path d={`M ${x - 2} ${y + 12} L ${x - 2} ${y - 10}`} stroke={PRI} strokeWidth="2" /><path d={`M ${x - 2} ${y - 10} L ${x + 10} ${y - 10} L ${x + 15} ${y - 5} L ${x + 10} ${y} L ${x - 2} ${y} Z`} fill="var(--surface)" stroke={PRI} strokeWidth="1.8" /></g>
+    if (kind === 'cost') return <CostCircle x={x} y={y} r={12} text="1" />
+    if (kind === 'ring') return <g><circle cx={x} cy={y} r="11" fill="none" stroke={PRI} strokeWidth="2.2" /><line x1={x - 6} y1={y} x2={x + 6} y2={y} stroke={PRI} strokeWidth="2" /></g>
+    if (kind === 'inbox') return <g><rect x={x - 14} y={y - 11} width="28" height="22" rx="5" fill="none" stroke={PRI} strokeWidth="1.8" strokeDasharray="4 3" /><circle cx={x} cy={y} r="5" fill="none" stroke={PRI} strokeWidth="1.8" /></g>
+    if (kind === 'sstar') return <rect x={x - 13} y={y - 9} width="26" height="18" rx="5" fill="none" stroke={PRI} strokeWidth="2" />
+    if (kind === 'sfloat') return <rect x={x - 13} y={y - 9} width="26" height="18" rx="5" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="4 3" />
+    return null
+  }
+  const cardEls = cards.map((c, i) => {
+    const D = P
+      ? { x0: 24, y0: 110 + i * 106, w: 492, h: 96 }
+      : { x0: [40, 340, 640, 40, 340][i], y0: i < 3 ? 118 : 304, w: 280, h: 150 }
+    const { x0, y0, w, h } = D
+    if (!(c.on > 0.001)) return <rect key={i} x={x0} y={y0} width={w} height={h} rx="12" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" />
+    const bOn = c.bOn ?? c.on
+    const lk = i === 4 ? leftK : 0, rk = i === 4 ? rightK : 0
+    // desktop: glyph + term per line (a, then "↔ b"), the sub's halves on two lines; phone: "a ↔ b" on one line, the sub on one
+    const tA = P ? [x0 + 76, y0 + 34] : [x0 + 52, y0 + 40]
+    const tB = P ? [x0 + 76 + bw(`${c.a} ↔ `, 19), y0 + 34] : [x0 + 52, y0 + 72]
+    const gA = P ? [x0 + 22, y0 + 28] : [x0 + 26, y0 + 34]
+    const gB = P ? [x0 + 54, y0 + 28] : [x0 + 26, y0 + 66]
+    return (
+      <g key={i} opacity={c.on} data-obj="look-alike card">
+        <rect x={x0} y={y0} width={w} height={h} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+        {lk > 0.001 && <rect x={tA[0] - 5} y={tA[1] - 20} width={bw(c.a, 20) + 10} height={28} rx="7" fill={PRI} opacity={0.24 * clamp(lk)} />}
+        {rk > 0.001 && <rect x={tB[0] - 5 + (P ? 0 : bw('↔ ', 20))} y={tB[1] - 20} width={bw(c.b, 20) + 10} height={28} rx="7" fill={PRI} opacity={0.24 * clamp(rk)} />}
+        {glyph(c.ga, gA[0], gA[1])}
+        <g opacity={bOn}>{glyph(c.gb, gB[0], gB[1])}</g>
+        {P
+          ? <text x={tA[0]} y={tA[1]} fontSize="19" fontWeight="800" fill={PRI}>{`${c.a} ↔ `}<tspan opacity={bOn}>{c.b}</tspan></text>
+          : <g>
+            <Txt x={tA[0]} y={tA[1]} s={20} w={800} anchor="start">{c.a}</Txt>
+            <Txt x={tB[0]} y={tB[1]} s={20} w={800} anchor="start" o={bOn}>{`↔ ${c.b}`}</Txt>
+          </g>}
+        {P
+          ? <Txt x={x0 + 16} y={y0 + 72} s={19} w={700} anchor="start" fill={SEC}>{`${typ(c.s1, c.p1)}${c.p2 > 0.001 ? ` ${typ(c.s2, c.p2)}` : ''}`}</Txt>
+          : <g>
+            <Txt x={x0 + 16} y={y0 + 110} s={19} w={700} anchor="start" fill={SEC}>{typ(c.s1, c.p1)}</Txt>
+            <Txt x={x0 + 16} y={y0 + 134} s={19} w={700} anchor="start" fill={SEC}>{typ(c.s2, c.p2)}</Txt>
+          </g>}
+      </g>
+    )
+  })
+  // b7 «R1's»: R1's default route is also a floating static (desktop the free sixth slot; phone inside card 5)
+  const r1Card = r1sO > 0.001
+    ? (P
+      ? <g opacity={r1sO}><Chip x={500} y={110 + 4 * 106 + 30} anchor="end" text="R1: both" pop={pz(A, 'r1s7', 0.6)} /><CodeChip x={460} y={110 + 4 * 106 + 68} text="S* 250" dash ghost /></g>
+      : <g opacity={r1sO}>
+        <rect x={640} y={304} width={280} height={150} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+        <Txt x={656} y={344} s={20} w={800} anchor="start">R1: both</Txt>
+        <Txt x={656} y={414} s={19} w={700} anchor="start" fill={SEC}>a default route that floats</Txt>
+        <CodeChip x={700} y={378} text="S* 250" dash ghost />
+      </g>)
+    : null
   const look = lkO > 0.001
-    ? <g opacity={lkO * pageFade}>
-      {glows5}
-      <LookAlikes P={P} heading="Look-alikes that cost points" headingO={A.p('lookalikes5', 0.3)} pairs={pairs} page={page} />
-      <Chip x={P ? c5.x + 476 : 500} y={c5.y + (P ? 28 : 30)} anchor={P ? 'end' : 'start'} text="R1: both" o={r1sO} pop={pz(A, 'r1s7', 0.6)} />
-      <CodeChip x={P ? c5.x + 436 : 650} y={c5.y + (P ? 66 : 30)} text="S* 250" o={r1sO} dash ghost />
+    ? <g opacity={lkO}>
+      <Txt x={40} y={P ? 86 : 94} s={20} w={900} anchor="start" o={A.p('lookalikes5', 0.3)}>Look-alikes that cost points</Txt>
+      {cardEls}
+      {r1Card}
     </g>
     : null
   return <g>{panels}{pulseBar}{ladder}{top}{look}</g>

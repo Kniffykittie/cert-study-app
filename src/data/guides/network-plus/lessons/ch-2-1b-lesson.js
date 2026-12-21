@@ -131,6 +131,7 @@ const LESSON_2_1B = {
     {
       id: 'open',
       title: 'Three routes, one packet',
+      short: 'Three routes',
       noIntro: true,
       page: 'route-selection',
       visual: { kind: 'anim', name: 'rs-open' },
@@ -261,14 +262,16 @@ const LESSON_2_1B = {
         labSlots: { cue: 'labs' },
         labDesc: LAB_DESC_2_1,
         lineCues: { p: { desc: 'choosing0' }, l27: { desc: 'd27', opens: 'o27' }, l28: { desc: 'd28', opens: 'o28' } },
-        rowDesc: { p: { d: 'Route selection · NAT · FHRP · subinterfaces · quick reference', p: 'p7 routes · p8 NAT · p9–10 · p11' } },
+        rowDesc: { p: { d: 'routes · NAT · FHRP · subinterfaces · reference', p: 'p7 routes · p8 NAT · p9–10 · p11' } },
         subCues: { quiz: 'eighty' },
         videoShort: { 2: 'Choosing, translating, sharing' },
         // plan SHOW: the rows that pulse or glow on their words
         rowPulse: { reference0: 'p', twentythree1: 'l27', pat1: 'l27', twentyone2: 'l28', gateway2: 'l28', finishes3: 'quiz' },
-        // Part 1's intro heights, except the pages row (today's, lit): 62 so its box (54) is "roomy" and the label and
-        // its description line sit 21 apart, not 19 (they overlapped); phone 520 ≤ 522; desktop teach.js's default pitch, 49.5
-        heights: { d: [49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5], p: [58, 58, 76, 58, 62, 76, 76, 56] },
+        // phone: Part 1's intro heights, except the pages row (today's, lit): 62 so its box (54) is "roomy" and the label
+        // and its description line sit 21 apart, not 19 (they overlapped); 520 ≤ 522. Desktop (panel round 1): the pages row
+        // 66 and the lab rows 58 tall so their two lines and the moving progress bar fit inside (the bar ran through the
+        // description), the three done rows 38 (total 395 ≤ the old 396)
+        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [58, 58, 76, 58, 62, 76, 76, 56] },
       },
       beats: [
         // b0
@@ -622,6 +625,7 @@ const LESSON_2_1B = {
     {
       id: 'stick-why',
       title: 'Three subnets, one cable',
+      short: 'Three subnets',
       page: 'subinterfaces',
       visual: { kind: 'anim', name: 'stick-why' },
       beats: [
@@ -870,6 +874,7 @@ const LESSON_2_1B = {
     {
       id: 'one-trip',
       title: 'One packet, end to end',
+      short: 'One packet',
       page: 'compare',
       visual: { kind: 'anim', name: 'one-trip' },
       beats: [
@@ -904,6 +909,7 @@ const LESSON_2_1B = {
     {
       id: 'final',
       title: 'Dana\'s whiteboard, done',
+      short: 'The board, done',
       page: 'compare',
       visual: { kind: 'anim', name: 'rs-final' },
       beats: [
@@ -959,20 +965,24 @@ const LESSON_2_1B = {
         sub: { d: 'Before the next chapter · about 3 hours over 3 evenings', p: 'About 3 hours · 3 evenings' },
         subCue: 'evenings0',
         // the pages row's text is pagesDesc alone (desktop one line, phone two)
-        pagesDesc: [['Evening 1 · p7–8', 'p'], ['try the p7 tool', 'tool0'], ['Evening 2 · p9–10', 'nine2'], ['Evening 3 · p11', 'eleven3']],
+        // round 1: evening 2 reads page ten (router on a stick, the lab's first half) before page nine
+        pagesDesc: [['Evening 1 · p7–8', 'p'], ['try the p7 tool', 'tool0'], ['Evening 2 · p10 → p9', 'nine2'], ['Evening 3 · p11', 'eleven3']],
         // b4 «switching»: the "Next class" row's description types
         lineCues: { l27: { desc: 'd27', opens: 'o27' }, l28: { desc: 'd28', opens: 'o28' }, next: { desc: 'switching4' } },
         labDesc: { 'ch2-1-two-doors': 'Evening 1 · backup + PAT', 'ch2-1-one-cable-two-routers': 'Evening 2 · trunk + HSRP' },
-        rowGlyphs: { l27: [['nat', 'pat1']], l28: [['router', 'move2']] },
+        // round 1: rowGlyphs dropped (desktop drew only Lab 28's, phones only Lab 27's, and neither was explained)
         rowDesc: {
+          // round 1 («copy»): desktop only; the phone row keeps labDesc (≤ 30 characters)
+          l27: { d: 'Evening 1 · backup + PAT · save a copy first' },
           quiz: { d: 'Evening 3 · on the chapter\'s last page', p: ['Evening 3 · last page of the chapter', '80% finishes the chapter'] },
           next: { d: 'Switching Technologies and Features', p: 'Switching technologies' },
         },
         // plan SHOW: the rows that pulse or glow on their words
-        rowPulse: { eight0: 'p', floating1: 'l27', table1: 'l27', nine2: 'p', stick2: 'l28', twentyone2: 'l28', eleven3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
+        rowPulse: { eight0: 'p', copy1: 'l27', floating1: 'l27', table1: 'l27', nine2: 'p', page2: 'p', half2: 'l28', stick2: 'l28', twentyone2: 'l28', eleven3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
         footNote: {
-          d: 'Keep …2-1-backup.pkt and …2-1-stick.pkt: chapters 2.2 and 2.3 open them',
-          p: ['Keep …2-1-backup.pkt and …2-1-stick.pkt:', 'chapters 2.2 and 2.3 open them'],
+          // round 1: the full file names (≈ 800 units on desktop, from x 64; phone three lines ≤ 31 characters)
+          d: 'Keep brightwater-2-1-backup.pkt and brightwater-2-1-stick.pkt: 2.2 and 2.3 open them',
+          p: ['Keep brightwater-2-1-backup.pkt', 'and brightwater-2-1-stick.pkt:', 'chapters 2.2 and 2.3 open them'],
           cue: 'keep',
           glowCue: 'open4',
         },

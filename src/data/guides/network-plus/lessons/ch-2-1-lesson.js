@@ -279,9 +279,9 @@ const LESSON_2_1 = {
         lineCues: { l26: { desc: 'd26', opens: 'o26' } },
         rowPulse: { talk0: 'l26', opening1: 'l26', twentyfive1: 'l26', itself2: 'l27', gateway2: 'l28' },
         rowGlyphs: { l26: [['fork', 'reroute1']] },
-        // plan "Shared sections → The class-plan intro": the phone rows' heights (516 ≤ 522). Desktop keeps teach.js's
-        // default pitch (min(54, 396 / 8) = 49.5), written out because any `heights` switches desktop to explicit heights
-        heights: { d: [49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5, 49.5], p: [58, 58, 76, 58, 58, 76, 76, 56] },
+        // plan "Shared sections → The class-plan intro": the phone rows' heights (516 ≤ 522). Desktop: the three lab rows
+        // (two-line descriptions) get 56, the others 45 (393 ≤ 396; round-1 motion NICE 11)
+        heights: { d: [45, 45, 56, 45, 45, 56, 56, 45], p: [58, 58, 76, 58, 58, 76, 76, 56] },
       },
       beats: [
         // b0
@@ -347,6 +347,7 @@ const LESSON_2_1 = {
     {
       id: 'sources',
       title: 'Where routes come from',
+      short: 'Route sources',
       page: 'routing-basics',
       visual: { kind: 'anim', name: 'route-sources' },
       beats: [
@@ -541,6 +542,7 @@ const LESSON_2_1 = {
     {
       id: 'dynamic',
       title: 'How routers share routes',
+      short: 'Sharing routes',
       page: 'dynamic-routing',
       visual: { kind: 'anim', name: 'dyn-steps' },
       beats: [
@@ -584,6 +586,7 @@ const LESSON_2_1 = {
     {
       id: 'families',
       title: 'Three ways to sort them',
+      short: 'Sorting protocols',
       page: 'dynamic-routing',
       visual: { kind: 'anim', name: 'proto-families' },
       beats: [
@@ -790,6 +793,7 @@ const LESSON_2_1 = {
     {
       id: 'areas',
       title: 'Areas and wildcard masks',
+      short: 'Areas & wildcards',
       page: 'ospf',
       visual: { kind: 'anim', name: 'ospf-areas' },
       beats: [
@@ -1124,15 +1128,15 @@ const LESSON_2_1 = {
         // class-plan videoShort)
         videoShort: { 2: 'Choosing, translating, sharing' },
         // the plan's rowPulse + b4 «there» (SHOW: the "Next class" row pulses)
-        rowPulse: { talk1: 'l26', twentyfive1: 'l26', step3: 'l26', inst3: 'l26', vrf0: 'p', isis0: 'p', there4: 'next' },
+        rowPulse: { talk1: 'l26', twentyfive1: 'l26', step3: 'l26', inst3: 'l26', vrf0: 'p', tables0: 'p', isis0: 'p', providers0: 'p', strange3: 'next', there4: 'next' },
         // Lab 26's own step numbers; note 1's empty slot appears on «instinct» (inst3) and its text types on «specific»
         labPanel: {
           lab: 'ch2-1-let-the-routers-talk',
           title: 'What you\'ll do in Lab 26',
           titleCue: 'read2',
-          outlineCue: 'slowly0',
+          outlineCue: 'read2',
           items: [['1 · HQ\'s hand-typed routes', 'tbl2'], ['2 · OSPF: IDs and wildcards', 'wild2'], ['3 · Static and O side by side', 'side2'], ['4 · Remove the static routes', 'rm2'], ['5 · Cut HQ–South: [110/3]', 'cut2'], ['6 · Steer with cost 10', 'steer2']],
-          notes: [['Step 3: longest prefix, not AD', 'specific3', 'inst3'], ['step 1: save as …2-1-ospf.pkt', 'saves3']],
+          notes: [['Step 3: longest prefix, not AD', 'specific3', 'inst3'], ['step 1: save as brightwater-2-1-ospf.pkt', 'saves3']],
         },
       },
       beats: [

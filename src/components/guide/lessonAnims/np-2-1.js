@@ -26,6 +26,8 @@ const { Txt, XBadge, tint, clamp, mix } = KIT
 const dflt = (v, d = 1) => (v == null ? d : v)
 const WARN = 'var(--warning)', FAULT = 'var(--error)', OK = 'var(--success)', SEC = 'var(--text-secondary)', PRI = 'var(--text-primary)'
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
+// mono readouts use a slashed zero so the route code O never looks like the digit 0 (round 1, phone NICE 14)
+const ZERO = { fontVariantNumeric: 'slashed-zero', fontFeatureSettings: '"zero" 1' }
 export const MONO_K = 0.6 // mono glyph width / font size
 export const monoW = (text, s = 19) => String(text ?? '').length * s * MONO_K
 // a bold UI-font width estimate (np-1-8 textW runs ≈ 10% short for weight 800)
@@ -628,7 +630,7 @@ export function RouteTable(props) {
     const parts = []
     if (slot > 0.001) {
       parts.push(<rect key="slot" x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="7" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" opacity={slot} />)
-      if (row.code && p <= 0.001) parts.push(<text key="slotc" x={G.tx} y={G.base(idx)} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={slot}>{row.code}</text>)
+      if (row.code && p <= 0.001) parts.push(<text key="slotc" x={G.tx} y={G.base(idx)} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={slot} style={ZERO}>{row.code}</text>)
     }
     if (dflt(row.hi, 0) > 0.001) parts.push(<rect key="hi" x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="7" fill={WARN} opacity={0.28 * clamp(row.hi)} />)
     if (ghost > 0.001) parts.push(<rect key="gh" x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="7" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="7 5" opacity={ghost} />)
@@ -647,7 +649,7 @@ export function RouteTable(props) {
         if (take > 0) spans.push(<tspan key={spans.length} fill={warn.has(s.k) || (s.k === 'len' && warn.has('prefix')) || warn.has('line') ? WARN : PRI}>{s.t.slice(0, take)}</tspan>)
         at += s.t.length
       }
-      parts.push(<text key={`t${li}`} x={lx} y={by} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre' }} opacity={txtO}>{spans}</text>)
+      parts.push(<text key={`t${li}`} x={lx} y={by} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre', ...ZERO }} opacity={txtO}>{spans}</text>)
       const lineEnd = lx + line.map(s => s.t).join('').trimEnd().length * cw
       if (shownN >= len) endX = Math.max(endX, lineEnd)
     })
@@ -686,7 +688,7 @@ export function RouteTable(props) {
     <g opacity={o} data-obj="route table">
       {box && <rect x={G.x} y={G.y} width={G.w} height={G.h} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />}
       {title && titleO > 0.001 && <Txt x={G.tx} y={G.titleY} s={19} w={800} anchor="start" o={titleO}>{typ(title, titleP)}</Txt>}
-      {gw != null && gwO > 0.001 && <text x={G.tx} y={G.gwY} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={gwO}>{gw}</text>}
+      {gw != null && gwO > 0.001 && <text x={G.tx} y={G.gwY} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={gwO} style={ZERO}>{gw}</text>}
       {els}
     </g>
   )
@@ -781,7 +783,7 @@ export function RouteLine({ P, fields = [], typeP = 1, y, x, o = 1, pBreaks = ['
     rowsEls.push(
       <g key={`row${i}`} data-obj="field row">
         {(hk > 0.001 || bk > 0.001) && <rect x={28} y={ry - 26} width={484} height={f.sub || f.qual ? 64 : 38} rx="10" fill={hk > 0.001 ? WARN : PRI} opacity={(hk > 0.001 ? 0.2 * hk : 0.08 * bk)} />}
-        <Txt x={40} y={ry} s={19} w={800} anchor="start" mono o={lo} fill={f.warn ? WARN : PRI}>{rowText}</Txt>
+        {lo > 0.001 && <text x={40} y={ry} fontSize="19" fontWeight="800" fontFamily={MONO} textAnchor="start" opacity={lo} fill={f.warn ? WARN : PRI} style={ZERO}>{rowText}</text>}
         <Lt x={260} y={ry} s={19} w={800} anchor="start" o={lo}>{f.label}</Lt>
         {f.sub && so > 0.001 && <Lt x={260} y={ry + 26} s={19} w={600} anchor="start" o={so}>{f.sub}</Lt>}
         {f.qual && dflt(f.qo, 0) > 0.001 && <Lt x={40} y={ry + 26} s={19} w={600} anchor="start" o={dflt(f.qo, 0)}>{f.qual}</Lt>}
@@ -794,7 +796,7 @@ export function RouteLine({ P, fields = [], typeP = 1, y, x, o = 1, pBreaks = ['
     if (!sp.length) return null
     const first = G.pos[idxs[0]]
     return (
-      <text key={`ln${li}`} x={G.X + first.col * G.cw} y={G.Y + li * 26} fontSize={G.s} fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}>
+      <text key={`ln${li}`} x={G.X + first.col * G.cw} y={G.Y + li * 26} fontSize={G.s} fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre', ...ZERO }}>
         {sp.map(i => <tspan key={i} fill={textSp[i].fill} opacity={textSp[i].o}>{textSp[i].text}</tspan>)}
       </text>
     )

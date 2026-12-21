@@ -148,8 +148,8 @@ function Pkt3({ x, y, lab, ip, port, o = 1, glow = 0, check = 0, cross = 0, q = 
       {row(lb, y - 15, true)}
       {row(a, y + 7)}
       {row(b, y + 29)}
-      {check > 0.001 && <Check x={x0 + w - 4} y={y - 34} s={0.9} o={check} />}
-      {cross > 0.001 && <XBadge x={qLeft ? x0 + 4 : x0 + w - 4} y={y - 34} s={0.9} o={cross} />}
+      {check > 0.001 && <Check x={x0 + w - 16} y={y - 34} s={0.9} o={check} />}
+      {cross > 0.001 && <XBadge x={qLeft ? x0 + 16 : x0 + w - 16} y={y - 34} s={0.9} o={cross} />}
       {q > 0.001 && <QPill x={qLeft ? x0 - 22 : x0 + w + 22} y={y - 10} o={q} />}
     </g>
   )
@@ -245,7 +245,7 @@ export function doorsGeo(P, layout = 'map') {
     boundary: P ? { y: 238, x0: 24, x1: 516, outside: [280, 226, 'middle'], inside: [346, 266, 'start'] }
       : { y: 236, x0: 40, x1: 600, outside: [40, 226, 'start'], inside: [40, 258, 'start'] },
     park: P ? [404, 300] : [480, 324],
-    parkWeb: P ? [290, 172] : [640, 90],
+    parkWeb: P ? [404, 300] : [760, 90],
     tags: P ? { main: [338, 210, 'middle'], backup: [40, 274, 'start'], backup2: [40, 300, 'start'], file: [236, 300, 'end'], floating: [24, 470, 'start'] }
       : { main: [332, 206, 'middle'], backup: [268, 272, 'end'], backup2: [268, 298, 'end'], file: [360, 304, 'start'], floating: [400, 262, 'start'] },
   }
@@ -336,13 +336,18 @@ function natWordsGeo(P) {
     : { lx: 586, cx: [592, 756], cw: 164, hy: 282, rows: [290, 370], rh: 80, vs: 19, vdy: 34, sdy: 62 }
 }
 // cells { il, ig, ol, og: { text, p, sub, subP, o, hi, frameHi } }; rowO [inside, outside]; colO [local, global]
-function NatWords({ P, o = 1, frameO = 1, frameP = 1, rowO = [0, 0], colO = [0, 0], rowHi = [0, 0], cells = {} }) {
+function NatWords({ P, o = 1, frameO = 1, frameP = 1, rowO = [0, 0], colO = [0, 0], rowHi = [0, 0], colHi = [0, 0], cells = {} }) {
   if (o <= 0.001) return null
   const G = natWordsGeo(P)
   const key = (r, c) => ['il', 'ig', 'ol', 'og'][r * 2 + c]
   return (
     <g opacity={o} data-obj="nat words">
-      {[0, 1].map(c => <Lt key={c} x={G.cx[c] + G.cw / 2} y={G.hy} s={P ? 19 : 20} w={800} o={colO[c]}>{c ? 'global' : 'local'}</Lt>)}
+      {[0, 1].map(c => (
+        <g key={c}>
+          {(colHi[c] || 0) > 0.001 && <rect x={G.cx[c] + G.cw / 2 - 42} y={G.hy - 21} width={84} height={28} rx="8" fill={WARN} opacity={0.32 * colHi[c]} />}
+          <Lt x={G.cx[c] + G.cw / 2} y={G.hy} s={P ? 19 : 20} w={800} o={colO[c]}>{c ? 'global' : 'local'}</Lt>
+        </g>
+      ))}
       {[0, 1].map(r => (
         <g key={r}>
           {rowHi[r] > 0.001 && <rect x={G.lx - (P ? 76 : 70)} y={G.rows[r] + G.rh / 2 - 18} width={P ? 80 : 74} height="30" rx="8" fill={WARN} opacity={0.3 * rowHi[r]} />}
@@ -359,6 +364,7 @@ function NatWords({ P, o = 1, frameO = 1, frameP = 1, rowO = [0, 0], colO = [0, 
             <rect x={x0 + 2} y={y0 + 2} width={G.cw - 4} height={G.rh - 4} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="2"
               pathLength="1" strokeDasharray={frameP < 0.999 ? `${frameP} 1` : undefined} />
             {v.text && <Txt x={x0 + G.cw / 2} y={y0 + G.vdy} s={G.vs} w={700} mono o={dflt(v.o)}>{typ(v.text, dflt(v.p))}</Txt>}
+            {(v.subHi || 0) > 0.001 && <rect x={x0 + 14} y={y0 + G.sdy - 19} width={G.cw - 28} height={26} rx="6" fill={WARN} opacity={0.35 * v.subHi} />}
             {v.sub && <Txt x={x0 + G.cw / 2} y={y0 + G.sdy} s={19} w={600} fill={SEC} o={dflt(v.o)}>{typ(v.sub, dflt(v.subP))}</Txt>}
           </g>
         )
@@ -382,84 +388,140 @@ function NatWhy({ A, P }) {
   const floatO = fi(A, 'floating0') * fo(A, 'source1')
   const mainTagO = fi(A, 'mainline') * (P ? fo(A, 'out0', 0.3) : 1), bkTagO = fi(A, 'bkline')
   const down = A.p('down0', 0.4)
-  // the request (b0 → parked at WebHost in b1, fades at b2 "own")
-  const fdStart = P ? [128, 384] : [170, 426]
-  const reqPath = [fdStart, pt('SW1'), pt('R1'), pt('modem'), pt('BackupISP'), P ? [210, 120] : [330, 124], G.parkWeb]
+  // the request: a one-line chip beside FrontDesk (b0), runs the backup path to WebHost and parks beside it; it becomes
+  // the three-line packet on "source" (b1) and fades on "thinking" (b2)
+  const fdBeside = P ? [186, 358] : [246, 398]
+  const reqPath = P
+    ? [fdBeside, pt('SW1'), pt('R1'), pt('modem'), pt('BackupISP'), pt('cloud'), pt('WebHost'), G.parkWeb]
+    : [fdBeside, pt('SW1'), pt('R1'), pt('modem'), pt('BackupISP'), [330, 124], G.parkWeb]
   const run0 = A.p('out0', 1.2, 0, easeInOut)
   const reqAt = b === 0 ? along(reqPath, run0) : G.parkWeb
-  const reqO = b === 0 ? fi(A, 'request0', 0.35) : b === 1 ? (P ? fo(A, 'replies1', 0.35) : 1) : fo(A, 'own2', 0.4)
+  const big = b >= 1 ? fi(A, 'source1', 0.3) : 0
+  const reqO = b === 0 ? fi(A, 'request0', 0.35) : b === 1 ? 1 : b === 2 ? fo(A, 'thinking2', 0.4) : 0
   const srcText = 'src 192.168.10.11'
-  const reqIp = b >= 1 ? { text: srcText, p: tp(A, 'source1', srcText), warn: A.p('private1', 0.3) > 0.5, glow: pk(A, 'private1', 0.9) } : ''
-  // b1: the reply
-  const replyPath = P ? [G.parkWeb, [178, 104]] : [[640, 214], [320, 128]]
-  const repK = A.p('inet1', 1.0, 0, easeInOut)
+  const reqIp = { text: srcText, p: tp(A, 'source1', srcText), warn: A.p('private1', 0.3) > 0.5, glow: pk(A, 'private1', 0.9) }
+  // b1: the reply runs WebHost → cloud → the backup provider, stops beside it and is lost
+  const repStop = P ? [134, 112] : [136, 116]
+  const replyPath = [P ? [290, 172] : pt('WebHost'), pt('cloud'), repStop]
+  const repK = A.p('inet1', 1.2, 0, easeInOut)
   const repAt = along(replyPath, repK)
-  const repO = b === 1 ? fi(A, 'replies1', 0.35) : b === 2 ? fo(A, 'own2', 0.4) : 0
+  const repO = b === 1 ? fi(A, 'replies1', 0.35) : b === 2 ? fo(A, 'thinking2', 0.4) : 0
   const repX = b === 1 ? fi(A, 'lost1', 0.25) : b === 2 ? 1 : 0
   const repQ = b === 1 ? fi(A, 'route1', 0.3) * fo(A, 'lost1', 0.3) : 0
-  // right-panel tags in b1
-  const privO = b === 1 ? fi(A, 'private1') * (P ? fo(A, 'five1', 0.3) : 1) : b === 2 ? fo(A, 'own2') : 0
-  const lab5O = b === 1 ? fi(A, 'five1', 0.3) : b === 2 ? fo(A, 'own2') : 0
-  const realO = b === 1 ? fi(A, 'real1', 0.3) : b === 2 ? fo(A, 'own2') : 0
-  // b2
-  const docO = b === 2 ? fi(A, 'documentation2') : b === 3 ? fo(A, 'fix3') : 0
+  // right-panel tags: b1 private; b2 the Lab 5 shortcut
+  const privO = b === 1 ? fi(A, 'private1') : b === 2 ? fo(A, 'thinking2', 0.3) : 0
+  const lab5O = b === 2 ? fi(A, 'five1', 0.3) : b === 3 ? fo(A, 'own2') : 0
+  const cutO = b === 2 ? fi(A, 'shortcut2', 0.3) : b === 3 ? fo(A, 'own2') : 0
+  const realO = b === 2 ? fi(A, 'real1', 0.3) : b === 3 ? fo(A, 'own2') : 0
+  const natQO = b === 2 ? fi(A, 'nat2', 0.3) : b === 3 ? fo(A, 'own2') : 0
+  // b3: R1's own address
+  const docO = b === 3 ? fi(A, 'documentation2') : b === 4 ? fo(A, 'fix3') : 0
   const pubP = tp(A, 'pub2', '= stand-ins for public IPs')
-  const ownChipO = b === 2 ? fi(A, 'sends2', 0.35) * fo(A, 'home2', 0.3, 0.9) : 0
+  const ownChipO = b === 3 ? fi(A, 'sends2', 0.35) * fo(A, 'home2', 0.3, 0.9) : 0
   const tripOut = A.p('connected2', 0.6, 0, easeInOut), tripBack = A.p('home2', 0.5, 0, easeInOut)
   const tripPath = [G.park, pt('R1'), pt('modem'), pt('BackupISP')]
   const tripAt = tripBack > 0 ? along([...tripPath].reverse(), tripBack) : along(tripPath, tripOut)
-  // b3: the rewrite AT R1
+  // b4: the rewrite AT R1
+  const fdHome = P ? [128, 384] : [170, 426]
   const outPt = pt('BackupISP')
   let c3 = null
-  if (b === 3) {
+  if (b === 4) {
     const toR1 = A.p('fix3', 0.9, 0.2, easeInOut)
     const goOut = A.p('replies3', 0.6, 0, easeInOut), comeBack = A.p('replies3', 0.6, 0.7, easeInOut)
     const home = A.p('translation3', 0.8, 0, easeInOut)
     const isReply = comeBack > 0
-    const at = home > 0 ? along([G.park, pt('R1'), pt('SW1'), fdStart], home)
+    const at = home > 0 ? along([G.park, pt('R1'), pt('SW1'), fdHome], home)
       : isReply ? lerp2(outPt, G.park, comeBack)
-        : goOut > 0 ? lerp2(G.park, outPt, goOut) : lerp2(fdStart, G.park, toR1)
+        : goOut > 0 ? lerp2(G.park, outPt, goOut) : lerp2(fdHome, G.park, toR1)
     const o3 = fi(A, 'fix3', 0.3) * (goOut > 0 && !isReply ? 1 - clamp((goOut - 0.6) / 0.4) : 1) * (isReply ? clamp(comeBack * 3) : 1) * fo(A, 'translation3', 0.3, 1.0)
     c3 = isReply
       ? <Pkt3 x={at[0]} y={at[1]} o={o3} lab="reply" ip={{ text: 'to 192.168.10.11', old: 'to 192.0.2.2', strike: A.p('rwb3', 0.5), newP: A.p('rwb3', 0.6, 0.5, lin), warn: A.p('rwb3', 0.3, 0.5) > 0.5 }} check={fi(A, 'translation3', 0.3, 0.7)} />
       : <Pkt3 x={at[0]} y={at[1]} o={o3} lab="request" ip={{ text: 'src 192.0.2.2', old: srcText, strike: A.p('rewrites3', 0.5), newP: A.p('come3', 0.6, 0, lin), warn: A.p('come3', 0.3) > 0.5 }} />
   }
   const natO = fi(A, 'nat3', 0.3)
-  // b4–b5: the boundary and NatWords
+  // b5–b7: the boundary and NatWords
   const bdO = fi(A, 'inside4')
+  const wordsO = b === 7 ? 1 - 0.3 * fi(A, 'table7', 0.5) : 1
+  const igHi = pk(A, 'most5', 1.1) + (b === 7 ? fi(A, 'trip7', 0.3) * fo(A, 'whose7', 0.5) : 0)
   const words = (
-    <NatWords P={P} o={fi(A, 'own4', 0.3)} frameP={A.p('own4', 0.8)} rowO={[fi(A, 'inside4'), fi(A, 'outside4')]} colO={[fi(A, 'local4'), fi(A, 'global4')]}
+    <NatWords P={P} o={fi(A, 'own4', 0.3) * wordsO} frameP={A.p('own4', 0.8)} rowO={[fi(A, 'inside4'), fi(A, 'outside4')]} colO={[fi(A, 'local4'), fi(A, 'global4')]}
       rowHi={[pk(A, 'inside4', 1), pk(A, 'outside4', 1)]}
+      colHi={[0, pk(A, 'ig7', 1.2)]}
       cells={{
         il: { text: '192.168.10.11', p: tp(A, 'real4', '192.168.10.11'), sub: 'real address', subP: tp(A, 'real4', 'real address', 0.4), hi: pk(A, 'most5', 1.1) },
-        ig: { text: '192.0.2.2', p: tp(A, 'appears4', '192.0.2.2'), sub: 'seen outside', subP: tp(A, 'appears4', 'seen outside', 0.4), hi: pk(A, 'most5', 1.1) },
+        ig: { text: '192.0.2.2', p: tp(A, 'appears4', '192.0.2.2'), sub: 'seen outside', subP: tp(A, 'appears4', 'seen outside', 0.4), hi: igHi, subHi: pk(A, 'sees7', 1.4) },
         og: { text: '198.51.100.10', p: tp(A, 'global5', '198.51.100.10'), sub: 'server’s real', subP: tp(A, 'global5', 'server’s real', 0.4) },
         ol: { text: '198.51.100.10', p: tp(A, 'same5', '198.51.100.10'), sub: 'usually same', subP: tp(A, 'same5', 'usually same', 0.4), frameHi: pk(A, 'local5', 1.2) },
       }} />
   )
+  // b7: the mix-up notes
+  let mix7 = null
+  if (b === 7) {
+    const arrO = fi(A, 'belongs7', 0.3) * fo(A, 'front7', 0.4)
+    const a0 = P ? [404, 527] : [838, 330], a1 = P ? [240, 132] : [610, 156]
+    const ak = A.p('belongs7', 0.7, 0, easeInOut)
+    const aEnd = lerp2(a0, a1, ak)
+    const wO = fi(A, 'whose7', 0.3), lO = fi(A, 'looking7', 0.3)
+    const wHi = pk(A, 'whose7', 1.2), lHi = pk(A, 'looking7', 1.2)
+    mix7 = (
+      <g>
+        <g opacity={arrO}>
+          <line x1={a0[0]} y1={a0[1]} x2={aEnd[0]} y2={aEnd[1]} stroke={WARN} strokeWidth="3" strokeDasharray="8 7" strokeLinecap="round" />
+          <QPill x={aEnd[0]} y={aEnd[1]} o={clamp(ak * 2 - 1)} />
+        </g>
+        {P ? (
+          <g>
+            <g opacity={wO * (1 - lO)}>
+              {glowR(20, 442, boldW('whose device? ↓') + 8, 26, wHi, 6)}
+              <Txt x={24} y={462} s={19} w={700} anchor="start">whose device? ↓</Txt>
+            </g>
+            <g opacity={lO}>
+              {glowR(196, 442, boldW('who’s looking? ↓') + 8, 26, lHi, 6)}
+              <Txt x={200} y={462} s={19} w={700} anchor="start">who’s looking? ↓</Txt>
+            </g>
+          </g>
+        ) : (
+          <g>
+            <g opacity={wO}>
+              {wHi > 0.001 && <rect x={492} y={286} width={16} height={168} rx="6" fill={WARN} opacity={0.3 * wHi} />}
+              <path d="M 508 292 L 500 292 L 500 448 L 508 448" fill="none" stroke={PRI} strokeWidth="2.4" />
+              <Lt x={494} y={362} s={19} w={700} anchor="end">whose</Lt>
+              <Lt x={494} y={386} s={19} w={700} anchor="end">device?</Lt>
+            </g>
+            <g opacity={lO}>
+              {lHi > 0.001 && <rect x={588} y={252} width={336} height={16} rx="6" fill={WARN} opacity={0.3 * lHi} />}
+              <path d="M 594 268 L 594 260 L 918 260 L 918 268" fill="none" stroke={PRI} strokeWidth="2.4" />
+              <Lt x={756} y={248} s={19} w={700}>who’s looking?</Lt>
+            </g>
+          </g>
+        )}
+      </g>
+    )
+  }
   const whO = fi(A, 'webhost0')
   const r1Hi = pk(A, 'own2', 1.2) + pk(A, 'nat3', 1)
   const bkHi = pk(A, 'included1', 1.1) + pk(A, 'provider2', 1.1) + pk(A, 'connected2', 1.2)
   const T = G.tags
   const R1 = pt('R1')
+  const whAddr = fi(A, 'wh2', 0.2)
+  const mainMid = lerp2(pt('R1'), pt('ISP'), 0.5)
   return (
     <g>
       <TwoDoors P={P} t={t} reduced={A.reduced} layout="map"
         nodes={{
           cloud: { o: 1 },
-          WebHost: { o: 1, hi: pk(A, 'webhost0', 1) + pk(A, 'servers5', 1.2), nameO: whO, sub: 'web server', subO: fi(A, 'srv0'), addr: '198.51.100.10', addrO: fi(A, 'wh2', 0.2), addrP: tp(A, 'wh2', '198.51.100.10'), addrHi: pk(A, 'pub2', 1.2), addrAt: P ? [392, 142, 'end'] : [480, 188, 'start'] },
+          WebHost: { o: 1, hi: pk(A, 'webhost0', 1) + pk(A, 'servers5', 1.2), nameO: whO, sub: 'web server', subO: fi(A, 'srv0') * (P ? 1 - whAddr : 1), addr: '198.51.100.10', addrO: whAddr, addrP: tp(A, 'wh2', '198.51.100.10'), addrHi: pk(A, 'pub2', 1.2), addrAt: P ? [392, 118, 'end'] : [480, 188, 'start'] },
           BackupISP: { o: mix(0.7, 1, fi(A, 'bkline')), nameO: fi(A, 'bkline'), hi: bkHi },
           ISP: { o: mix(0.7, 1, fi(A, 'mainline')), nameO: fi(A, 'mainline'), hi: pk(A, 'given1', 1.2) },
           modem: { o: 1 },
           R1: { o: 1, nameO: fi(A, 'r10'), hi: r1Hi },
           SW1: { o: 0.7 },
-          FrontDesk: { o: 1, nameO: fi(A, 'front0'), hi: pk(A, 'front0', 1.1) },
+          FrontDesk: { o: 1, nameO: fi(A, 'front0'), hi: pk(A, 'front0', 1.1) + pk(A, 'front7', 1.2) },
           ExamRoom: { o: 0.7 }, Records: { o: 0.7 },
         }}
         links={{
           main: { hi: pk(A, 'mainline', 1.1) + 0.6 * pk(A, 'worked1', 1.2), cut: down, grey: down },
           backup: { hi: pk(A, 'bkline', 1.1) + pk(A, 'connected2', 1.2) },
-          bkNet: { hi: pk(A, 'connected2', 1.2) * 0 },
         }}
         boundary={{ o: bdO, p: A.p('inside4', 0.7), inside: fi(A, 'inside4'), outside: fi(A, 'outside4') }}
       >
@@ -470,15 +532,18 @@ function NatWhy({ A, P }) {
         {/* b0 tags at R1 */}
         <Lt x={T.file[0]} y={T.file[1]} s={19} w={700} anchor={T.file[2]} fill={SEC} o={fileO}>clinic file</Lt>
         <Tag x={T.floating[0]} y={T.floating[1]} anchor={T.floating[2]} text="floating static ✓" tone="neutral" o={floatO} />
-        {/* NAT pill on R1 (b3) */}
+        {/* b2: the main line would need NAT too */}
+        <Tag x={P ? 448 : mainMid[0] + 43} y={P ? 264 : mainMid[1] + 31} anchor={P ? 'end' : 'middle'} text="NAT?" dash tone="warn" o={natQO} hi={pk(A, 'nat2', 0.8)} />
+        {/* NAT pill on R1 (b4) */}
         {natO > 0.001 && <Tag x={R1[0] + (P ? 30 : 36)} y={R1[1] + (P ? 28 : 34)} anchor="start" text="NAT" tone="neutral" glyph={<Glyph kind="nat" c={PRI} />} o={natO} hi={pk(A, 'nat3', 0.6)} />}
       </TwoDoors>
-      {/* b2: R1's own chip round trip */}
-      <MiniChip x={b === 2 ? tripAt[0] : G.park[0]} y={b === 2 ? tripAt[1] : G.park[1]} lines={[{ text: 'R1’s own' }, { text: 'from 192.0.2.2', mono: true }]} o={ownChipO} check={fi(A, 'home2', 0.3, 0.5)} />
-      {/* the request (b0–b1) and the reply (b1) */}
-      {b <= 2 && <Pkt3 x={reqAt[0]} y={reqAt[1]} o={reqO} lab="request" ip={reqIp} check={b >= 1 ? fi(A, 'there1', 0.3) : 0} />}
-      {b >= 1 && b <= 2 && <Pkt3 x={repAt[0]} y={repAt[1]} o={repO} lab="reply" ip="to 192.168.10.11" cross={repX} q={repQ} qLeft glow={0} />}
-      {b === 1 && burst(A, 'lost1', repAt[0] - PKW / 2 + 4, repAt[1] - 34, 22, FAULT)}
+      {/* b3: R1's own chip round trip */}
+      <MiniChip x={b === 3 ? tripAt[0] : G.park[0]} y={b === 3 ? tripAt[1] : G.park[1]} lines={[{ text: 'R1’s own' }, { text: 'from 192.0.2.2', mono: true }]} o={ownChipO} check={fi(A, 'home2', 0.3, 0.5)} />
+      {/* the request (b0–b2) and the reply (b1–b2) */}
+      {b <= 2 && <MiniChip x={reqAt[0]} y={reqAt[1]} lines={[{ text: 'request' }]} o={reqO * (1 - big)} />}
+      {b >= 1 && b <= 2 && <Pkt3 x={reqAt[0]} y={reqAt[1]} o={reqO * big} lab="request" ip={reqIp} check={fi(A, 'there1', 0.3)} />}
+      {b >= 1 && b <= 2 && <Pkt3 x={repAt[0]} y={repAt[1]} o={repO} lab="reply" ip="to 192.168.10.11" cross={repX} q={repQ} />}
+      {b === 1 && burst(A, 'lost1', repAt[0] + PKW / 2 - 16, repAt[1] - 34, 22, FAULT)}
       {c3}
       {/* right panel */}
       {P ? (
@@ -488,9 +553,10 @@ function NatWhy({ A, P }) {
             <Tag x={24} y={500} text="Lab 5: the main ISP" tone="warn" />
             <Lt x={40} y={540} s={19} w={700} anchor="start">was given a route to the clinic</Lt>
           </g>
+          <Tag x={40} y={566} text="lab shortcut" tone="warn" o={cutO} hi={pk(A, 'shortcut2', 1)} />
           <g opacity={realO}>
-            <Lt x={40} y={584} s={19} w={700} anchor="start">real internet: no route</Lt>
-            <Lt x={40} y={610} s={19} w={700} anchor="start" mono>to 192.168.x.x</Lt>
+            <Lt x={40} y={604} s={19} w={700} anchor="start">real internet: no route</Lt>
+            <Lt x={40} y={628} s={19} w={700} anchor="start" mono>to 192.168.x.x</Lt>
           </g>
           <g opacity={docO}>
             <Lt x={40} y={510} s={19} w={700} anchor="start">doc ranges (1.7) =</Lt>
@@ -505,9 +571,10 @@ function NatWhy({ A, P }) {
             <Lt x={652} y={256} s={19} w={700} anchor="start">was given a route</Lt>
             <Lt x={652} y={280} s={19} w={700} anchor="start">to the clinic</Lt>
           </g>
+          <Tag x={652} y={310} text="lab shortcut" tone="warn" o={cutO} hi={pk(A, 'shortcut2', 1)} />
           <g opacity={realO}>
-            <Lt x={652} y={320} s={19} w={700} anchor="start">real internet: no route</Lt>
-            <Lt x={652} y={344} s={19} w={700} anchor="start" mono>to 192.168.x.x</Lt>
+            <Lt x={652} y={352} s={19} w={700} anchor="start">real internet: no route</Lt>
+            <Lt x={652} y={376} s={19} w={700} anchor="start" mono>to 192.168.x.x</Lt>
           </g>
           <g opacity={docO}>
             <Lt x={640} y={258} s={19} w={700} anchor="start" mono>192.0.2.2, 198.51.100.10:</Lt>
@@ -517,11 +584,11 @@ function NatWhy({ A, P }) {
         </g>
       )}
       {words}
+      {mix7}
       {dock}
     </g>
   )
 }
-
 
 // ====================================================================================================================
 // NatKinds — three panels: static (one-to-one), dynamic (a pool of ten), PAT (many to one by port)
@@ -586,10 +653,10 @@ function NatKinds({ P, t = 0, reduced, o = 1, panels = [], pic1 = {}, pic2 = {},
     return (
       <g key={i} opacity={v.o} data-obj="panel">
         {(v.hi || 0) > 0.001 && <rect x={(x0 + x1) / 2 - ((x1 - x0) / 2 + 6) * sc} y={(y0 + y1) / 2 - ((y1 - y0) / 2 + 6) * sc} width={(x1 - x0 + 12) * sc} height={(y1 - y0 + 12) * sc} rx="16" fill={WARN} opacity={0.22 * clamp(v.hi)} />}
-        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="12" fill="none" stroke={v.title && (v.titleP ?? 1) > 0 ? SEC : 'var(--border)'} strokeWidth="2" strokeDasharray={v.title && (v.titleP ?? 0) > 0.001 ? undefined : '8 7'} />
+        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="12" fill="none" stroke={v.title && (v.titleP ?? 1) > 0 ? SEC : 'var(--border)'} strokeWidth="2" strokeDasharray={v.title && (v.titleP ?? 0) > 0.001 ? undefined : '8 7'} opacity={dflt(v.outlineO)} />
         {v.title && <Txt x={x0 + 16} y={y0 + (P ? 30 : 34)} s={20} w={800} anchor="start">{typ(v.title, dflt(v.titleP))}</Txt>}
         {v.sub && <Txt x={P ? x1 - 16 : x0 + 16} y={y0 + (P ? 30 : 60)} s={19} w={600} anchor={P ? 'end' : 'start'} fill={SEC}>{typ(v.sub, dflt(v.subP))}</Txt>}
-        <Txt x={P ? x1 - 16 : (x0 + x1) / 2} y={y1 - (P ? 12 : 16)} s={19} w={700} anchor={P ? 'end' : 'middle'} fill={SEC} o={v.axisO || 0}>inside → public</Txt>
+        <Txt x={P ? (i === 2 ? x1 - 16 : x0 + 16) : (x0 + x1) / 2} y={y1 - (P ? 12 : 16)} s={19} w={700} anchor={P ? (i === 2 ? 'end' : 'start') : 'middle'} fill={SEC} o={v.axisO || 0}>inside → public</Txt>
       </g>
     )
   })
@@ -598,15 +665,16 @@ function NatKinds({ P, t = 0, reduced, o = 1, panels = [], pic1 = {}, pic2 = {},
     const v = pic1
     if (!(v.o > 0.001)) return null
     const [x0, y0] = G.panels[0]
-    const dev = P ? [84, y0 + 84] : [x0 + 62, y0 + 170]
-    const tile = P ? [238, y0 + 84] : [x0 + 196, y0 + 170]
-    const user = P ? [396, y0 + 84] : [x0 + 196, y0 + 262]
+    const dev = P ? [84, y0 + 78] : [x0 + 62, y0 + 170]
+    const tile = P ? [238, y0 + 78] : [x0 + 196, y0 + 170]
+    const user = P ? [396, y0 + 78] : [x0 + 196, y0 + 262]
     const srv = v.server || 0
     return (
       <g opacity={v.o}>
         <Dev type="pc" x={dev[0]} y={dev[1]} s={0.7} t={t} reduced={reduced} o={1 - srv} />
         <Dev type="server" x={dev[0]} y={dev[1]} s={0.75} t={t} reduced={reduced} o={srv} hi={v.check ? 0 : 0} />
-        <Lt x={dev[0]} y={dev[1] + (P ? 48 : 52)} s={19} w={700} o={srv}>server</Lt>
+        <Lt x={dev[0]} y={dev[1] + (P ? 48 : 52)} s={19} w={700} o={srv * (1 - (v.booking || 0))}>server</Lt>
+        <Lt x={P ? 30 : x0 + 16} y={dev[1] + (P ? 48 : 52)} s={19} w={600} anchor="start" fill={SEC} o={v.booking || 0}>booking server</Lt>
         <DArrow x1={dev[0] + 32} y1={dev[1]} x2={tile[0] - 60} y2={tile[1]} p={v.arrow ?? 1} c={v.flow > 0.001 ? PRI : SEC} />
         <PubTile x={tile[0]} y={tile[1]} hi={v.flow || 0} />
         {(v.user || 0) > 0.001 && <Person x={user[0]} y={user[1]} o={v.user} />}
@@ -615,7 +683,7 @@ function NatKinds({ P, t = 0, reduced, o = 1, panels = [], pic1 = {}, pic2 = {},
           : <DArrow x1={user[0]} y1={user[1] - 24} x2={tile[0]} y2={tile[1] + 24} p={v.userArrow || 0} single />}
         <Check x={dev[0] + (P ? 30 : 34)} y={dev[1] - (P ? 26 : 34)} s={0.8} o={v.check || 0} />
         {P
-          ? <Tag x={500} y={y0 + 128} anchor="end" text="1 public address per server" o={v.cost || 0} tone="neutral" />
+          ? <Tag x={500} y={y0 + 126} anchor="end" text="1 public address per server" o={v.cost || 0} tone="neutral" />
           : (
             <g opacity={v.cost || 0}>
               <Lt x={x0 + 18} y={y0 + 310} s={19} w={700} anchor="start">1 public address</Lt>
@@ -665,6 +733,7 @@ function NatKinds({ P, t = 0, reduced, o = 1, panels = [], pic1 = {}, pic2 = {},
             <circle cx={elevAt[0]} cy={elevAt[1] + 22} r="6" fill={(v.ok11 || 0) > 0.5 ? PRI : 'none'} stroke={PRI} strokeWidth="2" opacity={v.eleventh || 0} />
             <XBadge x={elevAt[0] + 22} y={elevAt[1] + 22} s={0.7} o={(v.x11 || 0) * (1 - (v.ok11 || 0))} tone="neutral" />
             <Check x={elevAt[0] + 22} y={elevAt[1] + 22} s={0.7} o={v.ok11 || 0} />
+            <Tag x={elevAt[0] + 44} y={elevAt[1] + 22} text="#11 dropped" tone="neutral" o={(v.x11 || 0) * (1 - (v.ok11 || 0))} />
           </g>
         ) : (
           <g>
@@ -726,12 +795,12 @@ function NatKindsScene({ A, P }) {
   const titled = (key, text) => ({ title: text, titleP: tp(A, key, text) })
   const axisO = fi(A, 'share0', 0.5)
   const panels = [
-    { ...titled('static0', 'Static NAT'), sub: 'one-to-one', subP: tp(A, 'one0', 'one-to-one'), hi: pk(A, 'three0', 1) + pk(A, 'static4', 1.2), axisO },
-    { ...titled('second2', 'Dynamic NAT'), sub: 'borrowed from a pool', subP: tp(A, 'pool2', 'borrowed from a pool'), hi: pk(A, 'three0', 1, 0.15) + pk(A, 'dynamic4', 1.2), axisO },
-    { ...titled('third3', 'PAT'), sub: 'NAT overload', subP: tp(A, 'overload3', 'NAT overload'), hi: pk(A, 'three0', 1, 0.3) + pk(A, 'many4', 1.2), axisO },
+    { ...titled('static0', 'Static NAT'), sub: 'one-to-one', subP: tp(A, 'one0', 'one-to-one'), hi: pk(A, 'static0', 1) + pk(A, 'static4', 1.2), axisO, outlineO: mix(0.45, 1, fi(A, 'three0', 0.5)) },
+    { ...titled('second2', 'Dynamic NAT'), sub: 'borrowed from a pool', subP: tp(A, 'pool2', 'borrowed from a pool'), hi: pk(A, 'second2', 1) + pk(A, 'dynamic4', 1.2), axisO, outlineO: mix(0.45, 1, fi(A, 'three0', 0.5, 0.2)) },
+    { ...titled('third3', 'PAT'), sub: 'NAT overload', subP: tp(A, 'overload3', 'NAT overload'), hi: pk(A, 'third3', 1) + pk(A, 'many4', 1.2), axisO, outlineO: mix(0.45, 1, fi(A, 'three0', 0.5, 0.4)) },
   ]
   const pic1 = {
-    o: fi(A, 'maps0'), arrow: A.p('maps0', 0.6, 0.1), server: A.p('server1', 0.5),
+    o: fi(A, 'maps0'), arrow: A.p('maps0', 0.6, 0.1), server: A.p('server1', 0.5), booking: fi(A, 'booking1', 0.4),
     user: fi(A, 'reach1', 0.3), userArrow: A.p('reach1', 0.7, 0.15), flow: pk(A, 'reach1', 1.4, 0.6), check: fi(A, 'reach1', 0.3, 1.1), cost: fi(A, 'costs1'),
   }
   // the pool
@@ -904,11 +973,14 @@ function PatTable({ A, P }) {
   const b = A.b, t = A.t
   const G = doorsGeo(P, 'pat')
   const park = G.park, wait = G.wait
-  const fdStart = P ? [134, 100] : [150, 330], exStart = P ? [134, 220] : [150, 450]
+  const fdStart = P ? [150, 340] : [150, 330], exStart = P ? [150, 340] : [150, 450]
   const outEnd = P ? [470, 196] : [800, 300]
+  // where a reply docks on its way home, with a thin leader line to its PC (one reply at a time)
+  const dockAt = P ? [270, 340] : [262, 318]
+  const pcPt = id => [G.nodes[id].x + (P ? 30 : 34), G.nodes[id].y]
   const ease = easeInOut
   // ---- the dock chip: job two is done on "done"
-  const doneK = fi(A, 'done4', 0.3)
+  const doneK = fi(A, 'done4', 0.25)
   const dock = (
     <g>
       <DockChip P={P} text="Backup line · PCs: no replies" red="no replies" mark="fault" o={1 - doneK} />
@@ -916,10 +988,17 @@ function PatTable({ A, P }) {
     </g>
   )
   const chips = []
-  // b0: two small "page" chips
+  const leader = (key, from, id, o) => (o > 0.001 ? <line key={key} x1={from[0] - (P ? 0 : 110)} y1={from[1] + (P ? -38 : 0)} x2={pcPt(id)[0]} y2={pcPt(id)[1]} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={o} /> : null)
+  // b0: two small "page" chips (phone: in the empty band, with leaders to their PCs)
   const pageO = fi(A, 'time0', 0.3)
-  chips.push(<MiniChip key="pf" x={fdStart[0]} y={fdStart[1]} lines={[{ text: 'page' }]} o={pageO * fo(A, 'sends1', 0.3)} />)
-  chips.push(<MiniChip key="pe" x={exStart[0]} y={exStart[1]} lines={[{ text: 'page' }]} o={pageO * fo(A, 'twelve2', 0.3)} />)
+  const pgF = P ? [96, 318] : [150, 330], pgE = P ? [96, 362] : [150, 450]
+  const pfO = pageO * fo(A, 'sends1', 0.3), peO = pageO * fo(A, 'twelve2', 0.3)
+  if (P) {
+    chips.push(<line key="lf" x1={pgF[0]} y1={pgF[1] - 19} x2={G.nodes.FrontDesk.x} y2={G.nodes.FrontDesk.y + 50} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={pfO} />)
+    chips.push(<line key="le" x1={pgE[0] + 40} y1={pgE[1]} x2={G.nodes.ExamRoom.x + 30} y2={G.nodes.ExamRoom.y + 50} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={peO} />)
+  }
+  chips.push(<MiniChip key="pf" x={pgF[0]} y={pgF[1]} lines={[{ text: 'page' }]} o={pfO} />)
+  chips.push(<MiniChip key="pe" x={pgE[0]} y={pgE[1]} lines={[{ text: 'page' }]} o={peO} />)
   const runOut = (key, delay = 0) => A.p(key, 0.7, delay, ease)
   // b1: the front desk's request
   if (b === 1) {
@@ -939,26 +1018,30 @@ function PatTable({ A, P }) {
       ip={b === 2 ? 'src 192.168.10.12' : { text: 'src 192.0.2.2', old: 'src 192.168.10.12', strike: A.p('different3', 0.4), newP: A.p('different3', 0.5, 0.4, lin), warn: true }}
       port={b === 2 ? { text: 'port 49200', p: tp(A, 'chance2', 'port 49200'), warn: A.p('chance2', 0.2) > 0.5 } : { text: 'port 49201', old: 'port 49200', strike: A.p('port3', 0.4), newP: A.p('port3', 0.5, 0.4, lin), warn: true, glow: pk(A, 'port3', 1.2, 0.5) }} />)
   }
-  // b4: the replies
+  // b4: the replies, one at a time. r1 is rewritten at R1, docks beside the front desk and leaves on "exam"; only then
+  // r2 (waiting outside) comes to R1, is rewritten and docks beside the exam room.
   let waitBusy = 0
   if (b === 4) {
     const r1From = P ? wait : [580, 300], r2From = P ? wait : [806, 300]
     const toPark = A.p('address4', 0.8, 0, ease)
-    const r1Home = A.p('front4', 0.8, 0, ease)
-    const r1At = r1Home > 0 ? along([park, [P ? 200 : 230, park[1] + (P ? -60 : 10)], fdStart], r1Home) : lerp2(r1From, park, toPark)
-    chips.push(<Pkt3 key="r1" x={r1At[0]} y={r1At[1]} o={fi(A, 'both4', 0.3) * fo(A, 'front4', 0.3, 1.1)} lab="reply"
+    const r1Home = A.p('front4', 0.5, 0, ease)
+    const r1At = r1Home > 0 ? lerp2(park, dockAt, r1Home) : lerp2(r1From, park, toPark)
+    const r1O = fi(A, 'both4', 0.3) * fo(A, 'exam4', 0.3)
+    chips.push(leader('l1', dockAt, 'FrontDesk', r1O * fi(A, 'front4', 0.3, 0.5)))
+    chips.push(<Pkt3 key="r1" x={r1At[0]} y={r1At[1]} o={r1O} lab="reply"
       ip={{ text: 'to 192.168.10.11', old: 'to 192.0.2.2', strike: A.p('rewrites4', 0.5), newP: A.p('rewrites4', 0.6, 0.5, lin), warn: true }}
-      port="port 49200" check={fi(A, 'front4', 0.3, 0.8)} />)
+      port="port 49200" check={fi(A, 'front4', 0.3, 0.5)} />)
     const r2Wait = P ? 1 : A.p('address4', 0.8, 0, ease)
-    const r2Park = A.p('front4', 0.6, 0.3, ease)
-    const r2Home = A.p('exam4', 0.8, 0.7, ease)
-    const r2At = r2Home > 0 ? along([park, [P ? 200 : 230, park[1] + (P ? 50 : 90)], exStart], r2Home) : r2Park > 0 ? lerp2(wait, park, r2Park) : lerp2(r2From, wait, r2Wait)
-    const r2O = (P ? fi(A, 'address4', 0.3, 0.4) : fi(A, 'both4', 0.3)) * fo(A, 'exam4', 0.3, 1.7)
+    const r2Park = A.p('exam4', 0.45, 0.25, ease)
+    const r2Home = A.p('exam4', 0.4, 1.35, ease)
+    const r2At = r2Home > 0 ? lerp2(park, dockAt, r2Home) : r2Park > 0 ? lerp2(wait, park, r2Park) : lerp2(r2From, wait, r2Wait)
+    const r2O = P ? fi(A, 'address4', 0.3, 0.5) : fi(A, 'both4', 0.3)
     waitBusy = P ? Math.max(fi(A, 'both4', 0.3) * (1 - toPark), r2O * (1 - r2Park)) : 0
+    chips.push(leader('l2', dockAt, 'ExamRoom', r2O * fi(A, 'exam4', 0.3, 1.6)))
     chips.push(<Pkt3 key="r2" x={r2At[0]} y={r2At[1]} o={r2O} lab="reply"
-      ip={{ text: 'to 192.168.10.12', old: 'to 192.0.2.2', strike: A.p('exam4', 0.35), newP: A.p('exam4', 0.4, 0.35, lin), warn: true }}
-      port={{ text: 'port 49200', old: 'port 49201', strike: A.p('exam4', 0.35), newP: A.p('exam4', 0.4, 0.35, lin), warn: true, glow: pk(A, 'other4', 1.3) }}
-      check={fi(A, 'exam4', 0.3, 1.5)} />)
+      ip={{ text: 'to 192.168.10.12', old: 'to 192.0.2.2', strike: A.p('exam4', 0.3, 0.7), newP: A.p('exam4', 0.35, 1.0, lin), warn: true }}
+      port={{ text: 'port 49200', old: 'port 49201', strike: A.p('exam4', 0.3, 0.7), newP: A.p('exam4', 0.35, 1.0, lin), warn: true, glow: pk(A, 'other4', 1.3) }}
+      check={fi(A, 'exam4', 0.3, 1.6)} />)
   }
   // the "?" at R1 (b2)
   const R1 = G.nodes.R1
@@ -974,12 +1057,12 @@ function PatTable({ A, P }) {
   const labO = fi(A, 'lab6', 0.4, 0.3)
   const trans = A.p('translations6', 0.6, 0, lin)
   const stripText = P ? (trans > 0 ? typ('show ip nat translations', trans) : 'steps 3–5') : `steps 3–5${trans > 0 ? typ(' · show ip nat translations', trans) : ''}`
-  const deskSub = 'a test server at the backup provider, 192.0.2.200, stands in for the internet'
-  const phoneSub = A.on('id6') ? 'ICMP query ID ≈ port' : A.on('port6') ? 'pings: no port' : 'test server 192.0.2.200 = the internet'
-  const phoneSubP = A.on('id6') ? tp(A, 'id6', 'ICMP query ID ≈ port') : A.on('port6') ? tp(A, 'port6', 'pings: no port') : tp(A, 'test6', phoneSub)
+  const deskSub = A.on('list6') ? '+ a list: which inside addresses to translate' : 'a test server at the backup provider, 192.0.2.200, stands in for WebHost'
+  const phoneSub = A.on('id6') ? 'ICMP query ID ≈ port' : A.on('port6') ? 'pings: no port' : A.on('list6') ? '+ inside list' : 'test server 192.0.2.200 = WebHost'
+  const phoneSubP = A.on('id6') ? tp(A, 'id6', 'ICMP query ID ≈ port') : A.on('port6') ? tp(A, 'port6', 'pings: no port') : A.on('list6') ? tp(A, 'list6', phoneSub) : tp(A, 'test6', phoneSub)
   const strip = labO > 0.001 && (
     <LabStrip P={P} x={P ? 24 : 40} y={P ? 300 : 238} w={P ? 492 : 880} lab="27" text={stripText} o={labO} hi={pk(A, 'table6', 1.2) * 0}
-      sub={b === 6 && A.on('test6') ? (P ? phoneSub : deskSub) : ' '} subP={P ? phoneSubP : tp(A, 'test6', deskSub)}
+      sub={b === 6 && A.on('test6') ? (P ? phoneSub : deskSub) : ' '} subP={P ? phoneSubP : A.on('list6') ? tp(A, 'list6', deskSub) : tp(A, 'test6', deskSub)}
       items={[{ dev: 'server', o: fi(A, 'test6', 0.3, 0.8) }]} />
   )
   const deskPortTag = !P && b === 6 && (
@@ -994,8 +1077,9 @@ function PatTable({ A, P }) {
           Records: { o: 0 },
           R1: { nameO: 1, hi: pk(A, 'rewrites1', 1) + pk(A, 'different3', 1) + pk(A, 'looks4', 1) },
           cloud: { o: 1 },
-          WebHost: { o: b === 6 ? 1 - 0.6 * fi(A, 'internet6') : 1, nameO: fi(A, 'webhost0') * (1 - waitBusy), hi: pk(A, 'webhost0', 1.1) + pk(A, 'replies4', 1.2) },
+          WebHost: { o: b === 6 ? 1 - 0.6 * fi(A, 'internet6') : 1, nameO: fi(A, 'webhost0') * (1 - waitBusy), hi: pk(A, 'webhost0', 1.1) + pk(A, 'replies4', 1.2) + pk(A, 'main6', 1.2) },
         }}
+        links={{ web: { hi: pk(A, 'main6', 1.2) } }}
         boundary={{ o: 1, labelsO: b === 6 ? fo(A, 'lab6', 0.3) : 1, top: b === 6 && !P ? mix(270, 310, A.p('lab6', 0.4)) : undefined }}
       />
       <NatTable P={P} rows={rows} frameHi={pk(A, 'conversations0', 1.2) + pk(A, 'table6', 1.2)} portO={portO}
@@ -1014,16 +1098,18 @@ function PatTable({ A, P }) {
 // nat-limits
 // ====================================================================================================================
 // a one-line inbound chip (KIT Chip look, mono 19)
-function InChip({ x, y, text = 'to 192.0.2.2:443', o = 1, cross = 0, check = 0, glow = 0 }) {
+function InChip({ x, y, text = 'to 192.0.2.2:443', o = 1, cross = 0, check = 0, glow = 0, alt, strike = 0, newP = 0 }) {
   if (o <= 0.001) return null
-  const W = monoW(text) + 24
+  const W = monoW(alt && newP > 0.001 ? alt : text) + 24
   return (
     <g opacity={o} data-obj="chip">
       {glowR(x - W / 2, y - 17, W, 34, glow, 9)}
       <rect x={x - W / 2} y={y - 17} width={W} height={34} rx="9" fill="var(--surface)" stroke={PRI} strokeWidth="2.4" />
-      <Txt x={x - W / 2 + 12} y={y + 7} s={19} w={700} mono anchor="start">{text}</Txt>
+      {alt && newP > 0.001
+        ? <Txt x={x - W / 2 + 12} y={y + 7} s={19} w={700} mono anchor="start" fill="var(--warning)">{typ(alt, newP)}</Txt>
+        : <Mono x={x - W / 2 + 12} y={y + 7} text={text} strike={strike} />}
       <XBadge x={x - W / 2 - 4} y={y - 17} s={0.8} o={cross} tone="neutral" />
-      <Check x={x - W / 2 - 4} y={y - 17} s={0.8} o={check} />
+      <Check x={x + W / 2 - 6} y={y - 17} s={0.8} o={check} />
     </g>
   )
 }
@@ -1032,14 +1118,17 @@ function NatLimits({ A, P }) {
   const G = doorsGeo(P, 'pat')
   const nd = G.nodes
   const dock = <DockChip P={P} text="Backup line ✓ · PAT" mark="done" />
-  const half = <Tag x={P ? 40 : 380} y={46} anchor={P ? 'start' : 'middle'} text="½" tone="neutral" o={fi(A, 'halfway0') * fo(A, 'outside1')} hi={pk(A, 'halfway0', 1)} />
   // b0–b1: the inbound requests
-  const E = P ? [410, 244] : [700, 340], S = P ? [370, 244] : [540, 340]
-  const recPt = P ? [nd.Records.x + 70, nd.Records.y] : [nd.Records.x + 132, nd.Records.y + 24]
+  // phone: the inbound chips wait in the empty band (y 300–380) with a leader to R1 / Records; they ride a link only while moving
+  const E = P ? [420, 322] : [700, 340], S = P ? [340, 322] : [540, 340]
+  const recPt = P ? [362, 308] : [nd.Records.x + 152, nd.Records.y + 12]
+  const atR1 = [nd.R1.x, nd.R1.y - (P ? 0 : 50)]
   const in0At = lerp2(E, S, A.p('arrives0', 0.9, 0, easeInOut))
   const in0O = b === 0 ? fi(A, 'arrives0', 0.3) : b === 1 ? fo(A, 'outside1', 0.3) : 0
-  const in1Fwd = A.p('forwarding1', 0.9, 0, easeInOut)
-  const in1At = in1Fwd > 0 ? along([S, [nd.R1.x, nd.R1.y - (P ? 0 : 50)], recPt], in1Fwd) : lerp2(E, S, A.p('ten1e', 0.7, 0, easeInOut))
+  // forwarding: to R1 (0.5 s), rewritten there (strike, then the inside address types), then on to Records
+  const fwdA = A.p('forwarding1', 0.5, 0, easeInOut), fwdB = A.p('forwarding1', 0.6, 1.2, easeInOut)
+  const in1At = fwdB > 0 ? lerp2(atR1, recPt, fwdB) : fwdA > 0 ? lerp2(S, atR1, fwdA) : lerp2(E, S, A.p('ten1e', 0.7, 0, easeInOut))
+  const in1Strike = A.p('forwarding1', 0.3, 0.5), in1New = A.p('forwarding1', 0.35, 0.85, lin)
   const in1O = b === 1 ? fi(A, 'outside1', 0.3) : b === 2 ? fo(A, 'myth2', 0.3) : 0
   const fwdPill = b === 1 ? fi(A, 'forwarding1', 0.3, 0.8) : b === 2 ? fo(A, 'myth2', 0.3) : 0
   // b2: NAT ≠ firewall
@@ -1057,7 +1146,7 @@ function NatLimits({ A, P }) {
   const rule = { o: ruleO, isNew: b === 1, p: b === 1 ? tp(A, 'public1', '192.0.2.2:443') + (A.on('f43b') ? 1 : 0) : 2, right: b === 1 && !A.on('records1') ? '…:443' : '192.168.10.10:443', glow: pk(A, 'ten1e', 1.2) }
   // b3–b4: the costs card
   const cardO = b === 3 ? fi(A, 'costs3', 0.4, 0.3) : b > 3 ? 1 : 0
-  const C = P ? { x0: 24, y0: 384, x1: 516, y1: 636, tx: 40, ty: 414, tagY: 446, items: [480, 512, 544], logY: 604 } : { x0: 480, y0: 100, x1: 920, y1: 420, tx: 500, ty: 136, tagY: 172, items: [222, 266, 310], logY: 380 }
+  const C = P ? { x0: 24, y0: 384, x1: 516, y1: 636, tx: 40, ty: 414, tagY: 446, items: [490, 522, 554], logY: 610 } : { x0: 480, y0: 100, x1: 920, y1: 420, tx: 500, ty: 136, tagY: 172, items: [222, 266, 310], logY: 380 }
   const items = [['voice3', 'voice over IP', true], ['ipsec3', 'IPsec without NAT-T (1.4)'], ['peertopeer3', 'peer-to-peer apps']]
   const card = cardO > 0.001 && (
     <Card x0={C.x0} y0={C.y0} x1={C.x1} y1={C.y1} o={cardO} obj="costs">
@@ -1093,7 +1182,7 @@ function NatLimits({ A, P }) {
           FrontDesk: { nameO: pcNameO }, ExamRoom: { nameO: pcNameO },
           Records: { nameO: fi(A, 'server1') * pcNameO, hi: pk(A, 'server1', 1.2) + pk(A, 'records1', 1.2) },
           R1: { nameO: 1, hi: pk(A, 'nowhere0', 1) + pk(A, 'firewall2', 1.1) },
-          cloud: { o: gone }, WebHost: { o: gone, nameO: P ? 1 - Math.max(in0O, in1O * (1 - clamp(in1Fwd * 3))) : 1 },
+          cloud: { o: gone }, WebHost: { o: gone, nameO: 1 },
         }}
         links={{ backup: { o: gone }, web: { o: gone } }}
         boundary={{ o: gone, labelsO: P ? (b >= 2 ? fo(A, 'myth2', 0.3) : 1) : b >= 1 ? fo(A, 'outside1', 0.3) : 1 }}
@@ -1102,7 +1191,9 @@ function NatLimits({ A, P }) {
       {/* b0: the gap */}
       <Tag x={P ? 300 : 366} y={P ? 118 : 350} text="gap" dash o={fi(A, 'gap0', 0.3) * fo(A, 'outside1', 0.3)} />
       <InChip x={in0At[0]} y={in0At[1]} o={in0O} cross={fi(A, 'nowhere0', 0.3)} />
-      <InChip x={in1At[0]} y={in1At[1]} o={in1O} check={fi(A, 'forwarding1', 0.3, 0.9)} glow={pk(A, 'ten1e', 1)} />
+      {P && <line x1={in0At[0] - 60} y1={in0At[1] - 17} x2={nd.R1.x + 10} y2={nd.R1.y + 26} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={in0O * fi(A, 'arrives0', 0.3, 0.9)} />}
+      {P && <line x1={recPt[0] - 80} y1={recPt[1] - 17} x2={nd.Records.x + 14} y2={nd.Records.y + 26} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={in1O * fi(A, 'forwarding1', 0.3, 1.8)} />}
+      <InChip x={in1At[0]} y={in1At[1]} o={in1O} check={fi(A, 'forwarding1', 0.3, 1.8)} glow={pk(A, 'ten1e', 1)} alt="to 192.168.10.10:443" strike={in1Strike} newP={in1New} />
       <Tag x={P ? 270 : 480} y={P ? 352 : 300} anchor={P ? 'middle' : 'start'} text="port forwarding = static NAT for one port" tone="neutral" o={fwdPill} />
       {/* b2 */}
       <Tag x={P ? 350 : 430} y={P ? 118 : 290} anchor="middle" text="hidden" dash o={b2O('hides2')} />
@@ -1110,14 +1201,13 @@ function NatLimits({ A, P }) {
       <Tag x={R1.x} y={R1.y + (P ? 170 : -58)} anchor="middle" text="NAT ≠ firewall" tone="warn" o={b2O('firewall2')} hi={pk(A, 'firewall2', 1)} />
       {fwO > 0.001 && (
         <g opacity={fwO}>
-          {glowR(P ? 168 : 262, P ? 140 : 452, P ? 56 : 76, P ? 42 : 56, pk(A, 'real2', 1.2), 8)}
-          <g transform={P ? 'translate(200 160) scale(0.7) translate(-200 -160)' : undefined}><Firewall x={P ? 200 : 300} y={P ? 160 : 480} /></g>
-          {!P && [0, 1, 2].map(i => <line key={i} x1={346} y1={468 + i * 13} x2={346 + [60, 44, 52][i] * A.p('rules2', 0.5, 0.1 * i)} y2={468 + i * 13} stroke={SEC} strokeWidth="3" strokeLinecap="round" />)}
+          {glowR(P ? 318 : 392, P ? 170 : 446, P ? 64 : 76, P ? 42 : 56, pk(A, 'real2', 1.2), 8)}
+          <g transform={P ? 'translate(350 190) scale(0.7) translate(-350 -190)' : undefined}><Firewall x={P ? 350 : 430} y={P ? 190 : 474} /></g>
+          {[0, 1, 2].map(i => <line key={i} x1={P ? 382 : 476} y1={(P ? 180 : 462) + i * 13} x2={(P ? 382 : 476) + [60, 44, 52][i] * (P ? 0.6 : 1) * A.p('rules2', 0.5, 0.1 * i)} y2={(P ? 180 : 462) + i * 13} stroke={SEC} strokeWidth="3" strokeLinecap="round" />)}
         </g>
       )}
       {card}
       {v6}
-      {half}
       {dock}
     </g>
   )
@@ -1201,7 +1291,7 @@ export function bldgGeo(P, mode = 'stick') {
 function hullRect(G, id, tall) {
   const q = G.nodes[id]
   if (G.mode === 'stick-top') return G.P ? [q.x - 48, 222, q.x + 48, 320] : [q.x - 92, 196, q.x + 50, 284]
-  if (G.P) return [Math.max(10, q.x - 88), 384, Math.min(530, q.x + 88), 520]
+  if (G.P) return [Math.max(10, q.x - 88), 384, Math.min(530, q.x + 88), tall === 'two' ? 540 : 520]
   return [q.x - 110, 382, q.x + 130, tall ? 498 : 474]
 }
 // props: mode; nodes { id: { o, hi, dark, offline, dead, ghost, nameO, name, addr, addrO, addrP, vlanO, vlan, vlanHi, glyph } };
@@ -1221,7 +1311,7 @@ export function BldgMap({ P, t = 0, reduced, mode = 'stick', o = 1, nodes = {}, 
       {Object.entries(hullIds).map(([h, id]) => {
         const v = hulls[h]
         if (!v || !G.nodes[id] || dflt(v.o) <= 0.001) return null
-        return <Hull key={h} rect={hullRect(G, id, anyAddr)} o={v.o} p={dflt(v.p)} glow={v.glow || 0} r={16} w={2.2} />
+        return <Hull key={h} rect={hullRect(G, id, P && Array.isArray(nodes[id]?.vlan) ? 'two' : anyAddr)} o={v.o} p={dflt(v.p)} glow={v.glow || 0} r={16} w={2.2} />
       })}
       {ghostCables && dflt(ghostCables.o) > 0.001 && G.nodes.NewBldg && (() => {
         const xs = P ? [40, 150, 200, 330, 390, 500, 512] : [120, 300, 380, 580, 650, 850, 900]
@@ -1270,7 +1360,7 @@ export function BldgMap({ P, t = 0, reduced, mode = 'stick', o = 1, nodes = {}, 
                 {Array.isArray(vl)
                   ? vl.map((line, i) => (
                     <g key={i}>
-                      {i === 0 && glowR(q.vlan[0] - 4, q.vlan[1] - 19, boldW(line) + 8, 26, v.vlanHi || 0, 6)}
+                      {i === 0 && glowR((q.vlan[2] === 'middle' ? q.vlan[0] - boldW(line) / 2 : q.vlan[2] === 'end' ? q.vlan[0] - boldW(line) : q.vlan[0]) - 4, q.vlan[1] - 19, boldW(line) + 8, 26, v.vlanHi || 0, 6)}
                       <Lt x={q.vlan[0]} y={q.vlan[1] + i * 24} s={19} w={i ? 600 : 700} anchor={q.vlan[2]} fill={i ? SEC : PRI}>{line}</Lt>
                     </g>
                   ))
@@ -1339,7 +1429,7 @@ function TagFrameAt({ x, y, tagText, ...rest }) {
   return <TagFrame x={x + W / 2 - bodyW / 2} y={y} {...rest} />
 }
 function Legend({ P, rows }) {
-  const X = P ? 24 : 596, W = P ? 492 : 304, Y = P ? [560, 594] : [110, 144]
+  const X = P ? 24 : 596, W = P ? 492 : 304, Y = P ? [574, 608] : [110, 144]
   return rows.map((r, i) => (
     <g key={i} opacity={r.slot}>
       <rect x={X} y={Y[i] - 23} width={W} height={30} rx="8" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="6 6" opacity={1 - clamp(r.p * 3)} />
@@ -1354,6 +1444,37 @@ function StickWhy({ A, P }) {
   const nd = G.nodes
   const pt = id => [nd[id].x, nd[id].y]
   const dock = <DockChip P={P} text="New building · 3 subnets, 1 cable" p={tp(A, 'job0', 'New building · 3 subnets, 1 cable')} o={fi(A, 'job0', 0.3)} />
+  // b0 preamble: the class-progress strip (jobs 1 and 2 tick, "½", the Lab 27 note); it folds away on "Job"
+  let strip = null
+  if (b === 0) {
+    const sO = fo(A, 'job0', 0.4)
+    const tick = fi(A, 'done0', 0.3)
+    const items = [
+      { text: tick > 0.5 ? '1 Route ✓' : '1 Route', o: mix(0.35, 1, tick), hi: pk(A, 'done0', 1) },
+      { text: tick > 0.5 ? '2 Backup ✓' : '2 Backup', o: mix(0.35, 1, tick), hi: pk(A, 'done0', 1, 0.15) },
+      { text: '3', o: 0.35 }, { text: '4', o: 0.35 },
+      { text: '½', o: fi(A, 'halfway0', 0.3), hi: pk(A, 'halfway0', 1), tone: 'neutral' },
+    ]
+    const w = it => tagW(it.text)
+    const gap = 8
+    const rows = P ? [[0, 1], [2, 3, 4]] : [[0, 1, 2, 3, 4]]
+    const rowY = P ? [46, 80] : [46]
+    const placed = []
+    rows.forEach((r, ri) => {
+      const tot = r.reduce((a, i) => a + w(items[i]) + gap, -gap)
+      let x = P ? 24 : 480 - tot / 2
+      r.forEach(i => { placed.push({ ...items[i], x, y: rowY[ri] }); x += w(items[i]) + gap })
+    })
+    const last = placed[placed.length - 1]
+    const noteAt = P ? [last.x + w(last) + 10, 80, 'start'] : [480, 86, 'middle']
+    strip = (
+      <g opacity={sO}>
+        {placed.map((it, i) => <Tag key={i} x={it.x} y={it.y} text={it.text} o={it.o} hi={it.hi || 0} tone={it.tone || 'soft'} />)}
+        {placed.slice(0, 2).map((it, i) => <g key={`b${i}`}>{burst(A, 'done0', it.x + w(it) - 14, it.y, 18, PRI)}</g>)}
+        <Tag x={noteAt[0]} y={noteAt[1]} anchor={noteAt[2]} text="Lab 27 · the NAT table" tone="warn" p={tp(A, 'normal0', 'Lab 27 · the NAT table')} o={fi(A, 'normal0', 0.3)} hi={pk(A, 'click0', 1.2)} />
+      </g>
+    )
+  }
   const swO = fi(A, 'switch1', 0.5)
   const morph = A.p('switch1', 0.8, 0, easeInOut)
   const swTop = k => [nd.BldgSW.x + (k - 1) * 18, nd.BldgSW.y - 20 * nd.BldgSW.s - 1]
@@ -1364,7 +1485,7 @@ function StickWhy({ A, P }) {
   const pcGlow = { StaffPC: pk(A, 'staff0', 1.1), ExamPC: pk(A, 'rooms0', 1.1), LabPC: pk(A, 'equipment0', 1.1) }
   const pcNode = id => ({
     hi: pcGlow[id], addr: P ? SUBNET_P[id] : SUBNET[id], addrO: fi(A, 'subnets0', 0.3), addrP: tp(A, 'subnets0', SUBNET[id]),
-    vlanO: fi(A, 'vlans1', 0.35), vlanHi: id === 'StaffPC' ? pk(A, 'belongs3', 1.2) : 0,
+    vlanO: fi(A, 'vlans1', 0.35), vlanHi: id === 'StaffPC' ? pk(A, 'belongs3', 1.2) : 0, vlan: P ? VLAN_OF[id] : undefined,
   })
   // ports at NewBldg's cable ends
   const portAt = P ? [[128, 180, 'end'], [188, 224, 'end'], [214, 172, 'start']] : [[270, 176, 'end'], [366, 204, 'start'], [412, 150, 'start']]
@@ -1382,16 +1503,16 @@ function StickWhy({ A, P }) {
   if (b === 3) {
     const tagText = A.on('number3') ? '802.1Q · VLAN 10' : A.on('tag3') ? '802.1Q' : ' '
     const climb = A.p('far3', 0.9, 0, easeInOut)
-    const q = lerp2(lerp2(up[0], up[1], 0.12), lerp2(up[0], up[1], 0.66), climb)
+    const q = lerp2(lerp2(up[0], up[1], 0.12), lerp2(up[0], up[1], 0.5), climb)
     frames.push(<TagFrameAt key="f3" x={q[0]} y={q[1]} tagText={tagText} o={fi(A, 'adds3', 0.3) * fo(A, 'delivering3', 0.3)}
       tag={{ text: tagText, slide: A.p('adds3', 0.6, 0, easeInOut), p: A.on('number3') ? mix(0.4, 1, A.p('number3', 0.5, 0, lin)) : A.on('tag3') ? A.p('tag3', 0.4, 0, lin) : 1, glow: pk(A, 'tag3', 1) + pk(A, 'belongs3', 1.2) }} />)
-    // the frame for LabPC: down the trunk tagged VLAN 30, the tag comes off at the switch, then out LabPC's port
+    // a VLAN 10 frame comes back down the trunk; the tag comes off at the switch, then out StaffPC's access port
     const down = A.p('delivering3', 1.1, 0, easeInOut)
     const out = A.p('removes3', 0.8, 0.4, easeInOut)
-    const lab = G.links.lab
-    const q2 = out > 0 ? lerp2(lab[0], lab[1], out) : lerp2(lerp2(up[0], up[1], 0.66), lerp2(up[0], up[1], 0.12), down)
-    const t30 = '802.1Q · VLAN 30'
-    frames.push(<TagFrameAt key="f30" x={q2[0]} y={q2[1] - (out > 0 ? 18 : 0)} tagText={A.p('removes3', 0.4) >= 0.999 ? '' : t30} o={fi(A, 'delivering3', 0.3)}
+    const lab = G.links.staff
+    const q2 = out > 0 ? lerp2(lab[0], lab[1], out) : lerp2(lerp2(up[0], up[1], 0.5), lerp2(up[0], up[1], 0.12), down)
+    const t30 = '802.1Q · VLAN 10'
+    frames.push(<TagFrameAt key="f30" x={q2[0] + (out > 0 && !P ? 30 : 0)} y={q2[1] - (out > 0 ? 18 : 0)} tagText={A.p('removes3', 0.4) >= 0.999 ? '' : t30} o={fi(A, 'delivering3', 0.3)}
       tag={{ text: t30, slide: 1, drop: A.p('removes3', 0.4) }} check={fi(A, 'removes3', 0.3, 1.2)} />)
     // three tiny VLAN chips ride the trunk once
     ;[10, 20, 30].forEach((v, i) => {
@@ -1432,6 +1553,7 @@ function StickWhy({ A, P }) {
       <Tag x={P ? 110 : 300} y={P ? 356 : 352} anchor="middle" text="untagged" o={fi(A, 'exist2', 0.3)} />
       {legend}
       {frames}
+      {strip}
       {dock}
     </g>
   )
@@ -1576,7 +1698,21 @@ function Subifs({ A, P }) {
   )
   const gwTags = !P && ['ExamPC', 'LabPC'].map(id => <Tag key={id} x={nd[id].x} y={296} anchor="middle" text="✓ gw" tone="ok" o={fi(A, 'already3', 0.3, id === 'LabPC' ? 0.2 : 0.1)} />)
   // b2 tags
-  const habit = <Tag x={P ? 270 : 50} y={P ? 474 : 232} anchor={P ? 'middle' : 'start'} text="= VLAN 10, by habit" o={b === 2 ? fi(A, 'habit2', 0.3) : b === 3 ? fo(A, 'table3', 0.4) : 0} />
+  const habitO = b === 2 ? fi(A, 'habit2', 0.3) : b === 3 ? fo(A, 'table3', 0.4) : 0
+  // desktop: in the empty table zone under the command it contrasts with (beside the lane it sat on BldgSW)
+  const habit = (
+    <g opacity={habitO}>
+      <Tag x={P ? 270 : 60} y={P ? 474 : 378} anchor={P ? 'middle' : 'start'} text="= VLAN 10, by habit" />
+    </g>
+  )
+  // b2: the real IOS lines as a card in the empty space
+  const iosO = b === 2 ? fi(A, 'name2', 0.4) : b === 3 ? fo(A, 'table3', 0.4) : 0
+  const iosLines = ['interface g0/0.10', 'encapsulation dot1Q 10', 'ip address 172.16.40.1 255.255.255.128']
+  const ios = iosO > 0.001 && (
+    <Card x0={P ? 24 : 440} y0={P ? 496 : 362} x1={P ? 516 : 920} y1={P ? 596 : 452} o={iosO} obj="ios">
+      {iosLines.map((l, i) => <Txt key={i} x={P ? 40 : 456} y={(P ? 524 : 390) + i * 26} s={19} w={700} mono anchor="start" fill={i === 1 ? PRI : SEC}>{l}</Txt>)}
+    </Card>
+  )
   const logical = <Tag x={P ? 330 : 190} y={P ? 150 : 162} text="logical" dash o={fi(A, 'logical0', 0.3) * fo(A, 'tag1', 0.4)} />
   // b3 the table
   const rowP = (k, i) => (b === 3 ? 3 * A.p(k, 0.9, 0, lin) : b > 3 ? 3 : 0) * (i >= 0 ? 1 : 0)
@@ -1616,6 +1752,7 @@ function Subifs({ A, P }) {
       {lane}
       {logical}
       {habit}
+      {ios}
       {table}
       {command}
       {gwCard}
@@ -1702,7 +1839,8 @@ function StickWalk({ A, P }) {
   else if (b === 2) at = top
   else if (b === 3) at = outK > 0 ? lerp2(sw, labAt, outK) : lerp2(top, sw, dnK)
   else if (b > 3) at = labAt
-  const label = A.on('gateway0') || b > 0 ? (P ? 'ping → gw .1' : 'ping → gw 172.16.40.1') : 'ping'
+  const label = A.on('thirty0') || b > 0 ? 'ping → LabPC' : 'ping'
+  const viaO = b === 0 ? fi(A, 'gateway0', 0.3) : b === 1 ? fo(A, 'one1', 0.3) : 0
   const tagText = b >= 3 && A.on('tags3') ? '30' : '10'
   const tag = b === 0 ? null : {
     text: tagText, slide: b === 1 ? A.p('tags1', 0.5, 0.4, easeInOut) : 1,
@@ -1711,7 +1849,10 @@ function StickWalk({ A, P }) {
   }
   const chipO = (b === 0 ? fi(A, 'ping0', 0.3) : 1) * (b === 4 ? fo(A, 'twice4', 0.4) : b > 4 ? 0 : 1)
   const chip = chipO > 0.001 && (
-    <TagFrameAt x={at[0]} y={at[1]} tagText={tag && (tag.drop || 0) < 1 ? tag.text : ''} label={label} o={chipO} tag={tag} check={b >= 3 ? fi(A, 'delivers3', 0.3, 0.8) : 0} glow={pk(A, 'gateway0', 1)} />
+    <g>
+      <TagFrameAt x={at[0]} y={at[1]} tagText={tag && (tag.drop || 0) < 1 ? tag.text : ''} label={label} o={chipO} tag={tag} check={b >= 3 ? fi(A, 'delivers3', 0.3, 0.8) : 0} glow={pk(A, 'gateway0', 1)} />
+      <Lt x={at[0]} y={at[1] - 26} s={19} w={600} fill={SEC} o={viaO * chipO}>via gw .1</Lt>
+    </g>
   )
   // the route card
   const rc = 'C 172.16.40.192/27 · G0/0.30'
@@ -1744,7 +1885,7 @@ function StickWalk({ A, P }) {
   const b4O = b === 4 ? 1 : b === 5 ? fo(A, 'layer5', 0.4) : 0
   const twice = b4O > 0.001 && (
     <g opacity={b4O * fi(A, 'twice4', 0.3)}>
-      <Tag x={lerp2(tr[0], tr[1], 0.5)[0] + (P ? 10 : 18)} y={lerp2(tr[0], tr[1], 0.5)[1]} text="× 2 ↑↓" tone="neutral" hi={pk(A, 'twice4', 1)} />
+      <Tag x={lerp2(tr[0], tr[1], 0.5)[0] + (P ? 10 : 18)} y={lerp2(tr[0], tr[1], 0.5)[1]} text="between VLANs: × 2 ↑↓" tone="neutral" hi={pk(A, 'twice4', 1)} />
     </g>
   )
   const bar = (x, y, w, o) => (
@@ -1769,7 +1910,7 @@ function StickWalk({ A, P }) {
       {bar(720, 98, 180, fi(A, 'shares4', 0.3))}
       <Tag x={560} y={148} text="trade-off" tone="warn" o={fi(A, 'tradeoff4', 0.3)} />
       <Tag x={690} y={148} text="✓ 1 port, 1 cable" tone="ok" o={fi(A, 'saves4', 0.3)} />
-      <Tag x={560} y={192} text="small site" o={fi(A, 'suits4', 0.3)} />
+      <Tag x={690} y={192} text="small site" o={fi(A, 'suits4', 0.3)} />
     </g>
   ))
   // b5: the ghost L3 switch, then the WAN picture
@@ -1802,18 +1943,18 @@ function StickWalk({ A, P }) {
       <g opacity={wan}>
         <Dev type="router" x={R[0]} y={R[1]} t={t} reduced={A.reduced} />
         <Link a={[R[0], R[1] + 30]} b={J} p={k1} ra={0} rb={0} thick={1} />
-        <Lt x={R[0] + 24} y={(R[1] + J[1]) / 2 + 8} s={19} w={700} anchor="start" o={k1}>one physical link</Lt>
+        <Lt x={R[0] + 24} y={(R[1] + J[1]) / 2 + 8} s={19} w={700} anchor="start" o={k1}>provider link</Lt>
         {H.map((h, i) => (
           <g key={i}>
             {glow > 0.001 && <line x1={J[0]} y1={J[1]} x2={h[0]} y2={h[1] - 30} stroke={WARN} strokeWidth="10" opacity={0.35 * glow} strokeLinecap="round" />}
             <line x1={J[0]} y1={J[1]} x2={mix(J[0], h[0], k2)} y2={mix(J[1], h[1] - 30, k2)} stroke={PRI} strokeWidth="3" strokeDasharray="8 7" />
             <g opacity={k2}>
               <StoryGlyph kind="house" x={h[0]} y={h[1]} s={2.2} c={PRI} />
-              <Lt x={h[0]} y={h[1] + 46} s={19} w={700}>{`site ${i + 1}`}</Lt>
+              <Lt x={h[0]} y={h[1] + 46} s={19} w={700}>site</Lt>
             </g>
           </g>
         ))}
-        <Lt x={J[0]} y={P ? 400 : 340} s={19} w={700} fill={SEC} o={k2}>logical circuits</Lt>
+        <Lt x={J[0]} y={P ? 400 : 340} s={19} w={700} fill={SEC} o={k2}>one subinterface each</Lt>
       </g>
     )
   })()
@@ -1829,7 +1970,7 @@ function StickWalk({ A, P }) {
           links={{ trunk: { thick: 1, hi: pk(A, 'trunk1', 1) + pk(A, 'down3', 1) + pk(A, 'routed4', 1.2) + pk(A, 'twice4', 1) }, staff: {}, exam: {}, lab: { hi: pk(A, 'delivers3', 1) } }}
         />
         {lane}
-        <Tag x={P ? 270 : 600} y={P ? 350 : 380} anchor="middle" text="other subnet" tone="neutral" o={otherO} />
+        <Tag x={P ? 400 : 600} y={P ? 330 : 380} anchor="middle" text="other subnet" tone="neutral" o={otherO} />
         {routeCard}
         <StepLane P={P} steps={stepsV} slotsO={1} current={cur} extra={phoneExtra} o={P && b === 5 ? fo(A, 'layer5', 0.4) : 1} />
         {twice}

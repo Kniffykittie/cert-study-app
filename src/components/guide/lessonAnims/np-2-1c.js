@@ -14,13 +14,13 @@
 //   "outline" state (the empty slot with its number). Use Board21B, not Whiteboard, so the numbers and glyphs come along.
 // Scene components (registered at the bottom): rs-open, rs-contains, rs-longest, rs-ad, rs-metric.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
-import { Lt } from '@/components/guide/lessonAnims/np-1-6'
+import { Lt, Dev } from '@/components/guide/lessonAnims/np-1-6'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { WbCard, wbGeo } from '@/components/guide/lessonAnims/np-1-5'
 import { textW } from '@/components/guide/lessonAnims/np-1-8'
 import { ClinicRouters, routerGeo, RouteTable, routeTableGeo, AdLadder, adLadderGeo } from '@/components/guide/lessonAnims/np-2-1'
 
-const { Txt, XBadge, Burst, tint, clamp, mix } = KIT
+const { Txt, XBadge, Burst, Check, tint, clamp, mix } = KIT
 
 const WARN = 'var(--warning)', PRI = 'var(--text-primary)', SEC = 'var(--text-secondary)', OK = 'var(--success)'
 const FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', BLUE = 'var(--accent-blue)'
@@ -109,14 +109,17 @@ function FieldGlow({ G, i, keys, k, c = WARN }) {
   const s = spanU(G, i, keys)
   if (!s) return null
   const pad = 4 + 2 * k
-  return <rect x={s.x0 - pad} y={s.y - 19 * 0.86 - pad} width={s.x1 - s.x0 + 2 * pad} height={19 * 1.22 + 2 * pad} rx="6" fill={c} opacity={0.32 * clamp(k)} />
+  // a box that starts at the "/" never covers the digit before it
+  const padL = keys[0] === 'len' ? 0 : pad
+  return <rect x={s.x0 - padL} y={s.y - 19 * 0.86 - pad} width={s.x1 - s.x0 + padL + pad} height={19 * 1.22 + 2 * pad} rx="6" fill={c} opacity={0.32 * clamp(k)} />
 }
 // a ring around a row's fields (scene-level, for spans the shared ring can't join: "10.1.0.0/22" as one box)
 function FieldRing({ G, i, keys, o = 1, warn }) {
   if (!(o > 0.001)) return null
   const s = spanU(G, i, keys)
   if (!s) return null
-  return <rect x={s.x0 - 3} y={s.y - 19 * 0.86 - 1} width={s.x1 - s.x0 + 6} height={19 * 1.22 + 2} rx="5" fill="none" stroke={warn ? WARN : PRI} strokeWidth="2.2" opacity={o} />
+  const padL = keys[0] === 'len' ? 0 : 3
+  return <rect x={s.x0 - padL} y={s.y - 19 * 0.86 - 1} width={s.x1 - s.x0 + padL + 3} height={19 * 1.22 + 2} rx="5" fill="none" stroke={warn ? WARN : PRI} strokeWidth="2.2" opacity={o} />
 }
 // a whole-row soft band (≥ 0.4 s glows)
 function RowGlow({ G, idx, k, c = WARN }) {
@@ -188,8 +191,8 @@ export function RulesRail({ P, chips = [], o = 1 }) {
 // addrX(G, '10.1.2.5') → the x of an address on the axis (10.1.2.5 → 50.5 %, 10.1.3.9 → 75.9 %), computed, never typed.
 export function nestGeo(P) {
   const G = P
-    ? { ax0: 60, ax1: 480, axY: 500, tickY: 524, h: 26, textY: 460, tagY: 308, tag3: [506, 284], ticks: ['10.1.0', '10.1.1', '10.1.2', '10.1.3', '10.1.4'], b0: [24, 516, 330], b22y: 380, b24y: 428, m3x: 506, globe: [452, 458], ext: 512 }
-    : { ax0: 140, ax1: 860, axY: 470, tickY: 494, h: 30, tagY: 296, tag3: [900, 300], ticks: ['10.1.0.0', '10.1.1.0', '10.1.2.0', '10.1.3.0', '10.1.4.0'], b0: [60, 900, 320], b22y: 370, b24y: 420, m3x: 916, globe: [890, 440], ext: 940 }
+    ? { ax0: 60, ax1: 480, axY: 500, tickY: 524, h: 26, textY: 460, tagY: 308, tag3: [506, 284], ticks: ['10.1.0', '10.1.1', '10.1.2', '10.1.3', '10.1.4'], b0: [24, 516, 330], b22y: 380, b24y: 428, m3x: 506, globe: [452, 425], ext: 512 }
+    : { ax0: 140, ax1: 860, axY: 470, tickY: 494, h: 30, tagY: 296, tag3: [900, 300], ticks: ['10.1.0.0', '10.1.1.0', '10.1.2.0', '10.1.3.0', '10.1.4.0'], b0: [60, 900, 320], b22y: 370, b24y: 420, m3x: 896, globe: [856, 440], ext: 912 }
   const ax = off => G.ax0 + ((G.ax1 - G.ax0) * off) / 1024
   G.ax = ax
   G.bars = { b0: { x0: G.b0[0], x1: G.b0[1], y: G.b0[2] }, b22: { x0: ax(0), x1: ax(1024), y: G.b22y }, b24: { x0: ax(512), x1: ax(768), y: G.b24y } }
@@ -403,9 +406,31 @@ export const WB_DECK_21B = [
 // Geometry: np-1-5 wbGeo (desktop board x 40–600, y 70–480, cards 262 × 170; phone x 24–516, y 70–390, cards 234 × 136).
 // The number badge covers the left stripe (desktop 22 × 30, phone 18 × 28) beside the title; the glyph sits top-right
 // (desktop (W − 30, 30), s 0.8; phone (W − 22, 24), s 0.65), the second one 34 / 26 units left of it.
+// Phone (round 1, final b0): a taller board (y 70–530, ≈ 460 units) with 234 × 204 cards, so the answers get their own
+// lines under the subs (answers at card y 132 / 158). Desktop keeps np-1-5's wbGeo.
+const WB21_PHONE = {
+  board: [24, 70, 492, 460], tab: [24, 44, 216, 26], cards: [[34, 96], [272, 96], [34, 312], [272, 312]], cw: 234, ch: 204,
+  tx: 20, title: 32, ts: 21, sub: 60, subLh: 24, ans: [134, 160], check: [214, 24], cs: 0.75,
+}
 export function board21Geo(P) {
-  const G = wbGeo(P)
+  const G = P ? WB21_PHONE : wbGeo(P)
   return { ...G, badge: P ? { w: 15, h: 28, y: 13 } : { w: 18, h: 30, y: 15 }, glyph: P ? { dx: 22, y: 24, s: 0.65, gap: 26 } : { dx: 30, y: 30, s: 0.8, gap: 34 } }
+}
+// the phone card (np-1-5 WbCard's look on the taller phone geometry): frame, stripe (purple once done), title 21 / 800,
+// answer lines 19 / 700 and the ✓ in the top-right corner
+function PhoneCard21({ G, x, y, title, titleP = 1, hi = 0, done = 0, answer = [], answerP = [] }) {
+  const W = G.cw, H = G.ch
+  return (
+    <g transform={`translate(${x} ${y})`} data-obj={`card ${title}`}>
+      {hi > 0.001 && <rect x={-5} y={-5} width={W + 10} height={H + 10} rx="12" fill={WARN} opacity={0.3 * hi} />}
+      <rect x="3" y="4" width={W} height={H} rx="6" fill="var(--background)" opacity="0.5" />
+      <rect width={W} height={H} rx="6" fill="var(--surface)" stroke={SEC} strokeWidth="2.5" />
+      <rect width="9" height={H} rx="3" fill={done > 0.5 ? 'var(--purple-text)' : SEC} />
+      <Txt x={G.tx} y={G.title} s={G.ts} w={800} anchor="start">{typ(title, titleP)}</Txt>
+      {(answer || []).map((l, i) => <Txt key={i} x={G.tx} y={G.ans[i] ?? G.ans[0] + 26 * i} s={19} w={700} anchor="start">{typ(l, dflt(answerP?.[i]))}</Txt>)}
+      {done > 0.001 && <Check x={G.check[0]} y={G.check[1]} s={G.cs * mix(0.6, 1, clamp(done * 1.4))} o={done} />}
+    </g>
+  )
 }
 export function Board21B({ P, o = 1, frameO = 1, tabO = 1, deck = WB_DECK_21B, cards = [] }) {
   if (o <= 0.001) return null
@@ -443,7 +468,9 @@ export function Board21B({ P, o = 1, frameO = 1, tabO = 1, deck = WB_DECK_21B, c
             )}
             {co > 0.001 && (
               <g opacity={co}>
-                <WbCard P={P} x={cx} y={cy} card={{ title: d.title, titleP: dflt(c.titleP), hi: dflt(c.hi, 0), done, answer: c.answer, answerP: c.answerP, o: 1 }} />
+                {P
+                  ? <PhoneCard21 G={G} x={cx} y={cy} title={d.title} titleP={dflt(c.titleP)} hi={dflt(c.hi, 0)} done={done} answer={c.answer} answerP={c.answerP} />
+                  : <WbCard P={P} x={cx} y={cy} card={{ title: d.title, titleP: dflt(c.titleP), hi: dflt(c.hi, 0), done, answer: c.answer, answerP: c.answerP, o: 1 }} />}
                 {/* number badge over the stripe */}
                 <rect x={cx} y={cy + B.y} width={B.w} height={B.h} rx="5" fill={done > 0.5 ? 'var(--purple-text)' : SEC} />
                 <Txt x={cx + B.w / 2} y={cy + B.y + B.h / 2 + 7} s={19} w={800} fill="var(--background)">{String(d.n)}</Txt>
@@ -517,6 +544,36 @@ function SrcChip({ x, y, text, o = 1, glow = 0 }) {
     </g>
   )
 }
+// open b6 (desktop): R1's own world in the right column, under the file tags. On «R1» (#2) a ✓ chip goes R1 → BackupISP
+// and back; on «PC» a chip leaves FrontDesk, crosses R1 to BackupISP, and its reply stops there with a red ✕ (the fault).
+function MiniR1({ A, t, R, o = 1 }) {
+  if (o <= 0.001) return null
+  const y = 448, xs = { pc: 652, r1: 762, modem: 822, isp: 884 }
+  const chipY = 412
+  const run = (k, a, b) => mix(a, b, clamp(k))
+  const ok = A.p('r1ok', 1.0, 0.3, easeInOut)
+  const okX = ok < 0.5 ? run(ok * 2, xs.r1, xs.isp) : run((ok - 0.5) * 2, xs.isp, xs.r1)
+  const out = A.p('pc6', 1.0, 0.1, easeInOut)
+  const back = A.p('pc6', 0.5, 1.3, easeInOut)
+  const failK = A.p('pc6', 0.3, 1.8, backOut)
+  return (
+    <g opacity={o} data-obj="mini R1">
+      <line x1={xs.pc + 30} y1={y} x2={xs.isp - 22} y2={y} stroke={SEC} strokeWidth="2.6" />
+      <Dev type="pc" x={xs.pc} y={y} s={0.6} t={t} reduced={R} />
+      <Dev type="router" x={xs.r1} y={y} s={0.6} t={t} reduced={R} />
+      <Dev type="router" x={xs.isp} y={y} s={0.6} t={t} reduced={R} />
+      <GlyphAt kind="modem" x={xs.modem} y={y - 2} s={0.7} />
+      <Txt x={xs.pc} y={y + 44} s={19} w={700}>FrontDesk</Txt>
+      <Txt x={xs.r1} y={y + 44} s={19} w={700}>R1</Txt>
+      <Txt x={920} y={y + 44} s={19} w={700} anchor="end">BackupISP</Txt>
+      {ok > 0.001 && ok < 0.999 && <PktTag x={okX} y={chipY} text="✓" mono={false} w={30} />}
+      {ok >= 0.999 && <OkDot x={xs.r1} y={chipY} r={9} o={1 - A.p('pc6', 0.3)} />}
+      {out > 0.001 && out < 0.999 && <PktTag x={run(out, xs.pc, xs.isp)} y={chipY} text="" w={28} />}
+      {out >= 0.999 && back > 0.001 && <PktTag x={run(back, xs.isp, xs.isp - 30)} y={chipY + 0} text="" w={28} o={1 - 0.4 * failK} />}
+      {failK > 0.001 && <XBadge x={xs.isp - 30} y={chipY - 2} s={0.55} o={failK} />}
+    </g>
+  )
+}
 function RsOpen({ A, P }) {
   const t = A.t, R = A.reduced
   const CG = openCard(P)
@@ -575,7 +632,7 @@ function RsOpen({ A, P }) {
   const solid = key => A.p(key, 0.45)
   const fileR1 = between(A, 'r1tag', 'building7', 0.4)
   const fileHQ = between(A, 'hqtag', 'building7', 0.4)
-  const neq = pulse(A.since('separate6'), 0.9)
+  const neq = pulse(A.since('separate6') - 0.6, 0.9)
   const r1ok = A.p('r1ok', 0.4)
   const pcRetype = A.on('pc6')
   const cardHi = k => pulse(A.since(k), 1.0)
@@ -586,7 +643,7 @@ function RsOpen({ A, P }) {
       o: solid('backup6'), outline: A.p('three5', 0.4), titleP: tp(A, 'backup6', 'Backup line'),
       subO: [A.p('floating6', 0.3), r1ok], subP: [tp(A, 'floating6', 'floating route: ✓'), pcRetype ? tp(A, 'pc6', 'PCs: no replies') : tp(A, 'r1ok', 'R1: ✓')],
       subText: [undefined, pcRetype ? 'PCs: no replies' : 'R1: ✓'], subFault: [false, pcRetype],
-      subTag: { line: 0, text: 'Part 1', o: A.p('learned6', 0.4) }, glyphX: A.p('fails6', 0.3, 0, backOut), hi: cardHi('translating9') * (1 - settle),
+      subTag: P ? null : { line: 0, text: 'Part 1', o: A.p('learned6', 0.4) }, glyphX: A.p('fails6', 0.3, 0, backOut), hi: cardHi('translating9') * (1 - settle),
     },
     {
       o: solid('building7'), outline: A.p('three5', 0.4, 0.15), titleP: tp(A, 'building7', 'New building'),
@@ -603,7 +660,7 @@ function RsOpen({ A, P }) {
   // ---- layout bits
   const cb = { text: 'Part 1: how routers learn routes', x: P ? 506 : 40, anchor: P ? 'end' : 'start' }
   const notePos = P ? [236, 104, 'end'] : [580, 250, 'start']
-  const qPos = P ? [500, 440] : [580, 190]
+  const qPos = P ? [500, 490] : [580, 190]
   const labPos = P ? [506, 392, 'end'] : [580, 230, 'start']
   const exitY = P ? 602 : 350
   const viaX = G.span(0, 'via')?.x0 ?? (CG.tx + 230)
@@ -627,7 +684,21 @@ function RsOpen({ A, P }) {
         {/* the scan bar + ✓ dots */}
         {scan > 0.001 && scan < 0.999 && <rect x={CG.x + 6} y={mix(G.base(0) - 24, G.base(2) - 4, scan)} width={CG.w - 12} height="12" rx="6" fill={PRI} opacity={0.2 * Math.sin(Math.PI * scan)} />}
         <CandDots G={G} idxs={[0, 1, 2]} os={dots} P={P} />
-        <XBadge x={(G.span(0, 'via')?.x1 ?? 452) + 22} y={G.base(0) - 7} s={0.6} o={wrongX} tone="neutral" />
+        {/* b4: «short» an "AD" tag over row 1's ringed "1"; «wrong» a strike through its "[1/0]" (both clear on «minutes») */}
+        {(() => {
+          const sp = G.span(0, 'ad'), br = G.span(0, 'br')
+          if (!sp || !br) return null
+          const shortO = between(A, 'short4', 'minutes4')
+          const k = clamp(wrongX) * (1 - A.p('minutes4', 0.35))
+          return (
+            <g>
+              {P
+                ? <Txt x={(G.span(0, 'via')?.x1 ?? 428) + 10} y={sp.y} s={19} w={800} anchor="start" fill={WARN} o={shortO}>{typ('AD: 1', tp(A, 'short4', 'AD: 1'))}</Txt>
+                : <Txt x={(sp.x0 + sp.x1) / 2} y={sp.y - 25} s={19} w={800} fill={WARN} o={shortO}>{typ('AD', tp(A, 'short4', 'AD'))}</Txt>}
+              {k > 0.001 && <line x1={br.x0 - 2} y1={br.y - 6} x2={mix(br.x0 - 2, br.x1 + 2, k)} y2={br.y - 6} stroke={WARN} strokeWidth="3" strokeLinecap="round" />}
+            </g>
+          )
+        })()}
         {/* the exits lane */}
         {exits > 0.001 && (
           <g opacity={exits} data-obj="exits">
@@ -654,11 +725,11 @@ function RsOpen({ A, P }) {
       {P
         ? (
           <g>
-            <Txt x={40} y={430} s={19} w={700} anchor="start" o={fileR1}>R1 · clinic file (Labs 5, 15, 23, 27)</Txt>
-            <Txt x={40} y={466} s={30} w={900} anchor="start" fill={WARN} o={fileHQ}>≠</Txt>
-            {neq > 0.001 && <circle cx={47} cy={455} r={14 + 3 * neq} fill={WARN} opacity={0.3 * neq * fileHQ} />}
-            <Txt x={40} y={494} s={19} w={700} anchor="start" o={fileHQ}>HQ · North · South: three-clinic file</Txt>
-            <Txt x={40} y={518} s={19} w={600} anchor="start" fill={SEC} o={fileHQ}>(Labs 18, 22, 26)</Txt>
+            <Txt x={40} y={562} s={19} w={700} anchor="start" o={fileR1}>R1 · clinic file (Labs 5, 15, 23, 27)</Txt>
+            {neq > 0.001 && <circle cx={47} cy={584} r={13 + 3 * neq} fill={WARN} opacity={0.3 * neq * fileHQ} />}
+            <Txt x={40} y={594} s={28} w={900} anchor="start" fill={WARN} o={fileHQ}>≠</Txt>
+            <Txt x={40} y={620} s={19} w={700} anchor="start" o={fileHQ}>HQ · North · South: three-clinic file</Txt>
+            <Txt x={40} y={644} s={19} w={700} anchor="start" o={fileHQ}>(Labs 18, 22, 26)</Txt>
           </g>
         )
         : (
@@ -670,6 +741,7 @@ function RsOpen({ A, P }) {
             <Txt x={620} y={250} s={19} w={700} anchor="start" o={fileHQ}>HQ · North · South</Txt>
             <Txt x={620} y={274} s={19} w={700} anchor="start" o={fileHQ}>three-clinic file</Txt>
             <Txt x={620} y={298} s={19} w={600} anchor="start" fill={SEC} o={fileHQ}>Labs 18, 22, 26</Txt>
+            <MiniR1 A={A} t={A.t} R={A.reduced} o={between(A, 'r1ok', 'building7', 0.4)} />
           </g>
         )}
     </g>
@@ -696,7 +768,7 @@ function RsContains({ A, P }) {
   // b1
   const axisP = A.p('range1', 0.6, 0, lin)
   const g22 = Math.max(pulse(A.since('twentytwo1'), 1.2), pulse(A.since('p1b'), 1.0))
-  const bitsO = P ? hold(A, 'bits1', 3.0) : A.p('bits1', 0.4) * (1 - A.p('smaller2', 0.4))
+  const bitsO = P ? A.p('bits1', 0.4) * (1 - A.p('drop3', 0.4)) : A.p('bits1', 0.4) * (1 - A.p('smaller2', 0.4))
   const b22p = A.p('runs1', 1.0, 0, lin)
   const t22 = '10.1.0.0 – 10.1.3.255' + (A.on('thousand1') ? ' · 1,024 addresses' : '')
   const t22p = A.on('thousand1') ? mix(21 / t22.length, 1, tp(A, 'thousand1', '· 1,024 addresses')) : tp(A, 'up1', '10.1.0.0 – 10.1.3.255')
@@ -729,12 +801,15 @@ function RsContains({ A, P }) {
   const cx = mix(cx0, mx, drop), cy = mix(chipAt[1], N.tagY - 4, drop)
   const qPos = P ? [40, 580, 'start'] : [610, 240, 'start']
   const bitsPos = P ? [270, 250, 'middle'] : [610, 130, 'start']
-  // phone: the range text lane (the /22 text, then the /24 text replaces it; gone on «drop»)
-  const laneText = P ? (A.on('through2') ? { text: t24, p: t24p, o: 1 - A.p('drop3', 0.3) } : { text: t22, p: t22p, o: A.p('up1', 0.3) }) : null
+  // phone: the /22 range types inside its bar after the "/22" label, the /24 range under its bar; both stay to the end of
+  // the scene (60% once the markers drop)
+  const rangeDim = 1 - 0.4 * A.p('drop3', 0.4)
+  const p22 = P ? (A.on('up1') ? { text: '/22 · ' + t22.replace(' addresses', ''), p: mix(6 / (6 + t22.length), 1, t22p) } : { text: '/22', p: 1 }) : null
+  const laneText = null
   const railArrowY = P ? 70 : 75
   return (
     <g data-obj="rs contains">
-      <RulesRail P={P} chips={[0, 1, 2].map(() => ({ solid: railSolid }))} />
+      <RulesRail P={P} chips={[0, 1, 2].map(i => ({ solid: railSolid, glow: Math.max(pulse(A.since('exam0'), 1.0), pulse(A.since('time0') - 0.3 * i, 0.7)) }))} />
       {orderArrow > 0.001 && (
         <g opacity={0.8}>
           <line x1={P ? 30 : 46} y1={railArrowY} x2={mix(P ? 30 : 46, P ? 500 : 904, orderArrow)} y2={railArrowY} stroke={SEC} strokeWidth="2.2" />
@@ -749,11 +824,12 @@ function RsContains({ A, P }) {
       <CandDots G={G} idxs={[0, 1, 2]} os={[dotsO, dotsO, dotsO]} P={P} />
       <NestBars P={P} axisO={axisP > 0 ? 1 : 0} axisP={axisP}
         bars={{
-          b22: { p: b22p, label: '/22', text: P ? null : t22, textP: t22p, textO: A.p('up1', 0.3), pulse: rangesPulse },
+          b22: P ? { p: b22p, text: p22.text, textP: p22.p, textO: rangeDim, pulse: rangesPulse } : { p: b22p, label: '/22', text: t22, textP: t22p, textO: A.p('up1', 0.3), pulse: rangesPulse },
           b24: { p: b24p, label: P ? '/24' : null, text: P ? null : t24, textP: t24p, textO: A.p('through2', 0.3), pulse: rangesPulse },
           b0: { p: b0p, text: '/0 · every address', textP: tp(A, 'every2', '/0 · every address', 0.5), textO: A.p('every2', 0.3, 0.5), pulse: rangesPulse },
         }}
         guides={guides} markers={[m1, m2, m3]} globe={A.p('web4', 0.4)} laneText={laneText} />
+      {P && <Txt x={490} y={N.bars.b24.y + 33} s={19} w={700} anchor="end" o={A.p('through2', 0.3) * rangeDim}>{typ(t24, t24p)}</Txt>}
       <Tag x={qPos[0]} y={qPos[1]} anchor={qPos[2]} s={20} text="contains the address?" o={qO} />
       {bitsO > 0.001 && <Tag x={bitsPos[0]} y={bitsPos[1]} anchor={bitsPos[2]} text="32 − 22 = 10 host bits" o={bitsO} />}
       <PktTag x={cx} y={cy} text="to 10.1.2.5" o={chipO * (1 - A.p('drop3', 0.3, 0.45))} />
@@ -961,7 +1037,7 @@ function RsLongest({ A, P }) {
         </g>
       )}
       {/* b4–b5 */}
-      <Tag x={P ? 40 : 610} y={P ? 580 : 110} anchor="start" text="Your turn" o={yourO} />
+      <Tag x={P ? 40 : 610} y={P ? 580 : 110} anchor="start" text="Guess first" o={yourO} />
       <QDisc x={P ? 450 : 760} y={P ? 300 : 290} o={qO} />
       {stepsO > 0.001 && (P
         ? (
@@ -996,11 +1072,11 @@ const AD_CHIPS = [
   { ad: 20, text: 'eBGP 20', lane: 1, k: 'ext3' },
   { ad: 90, text: 'EIGRP 90', lane: 0, k: 'eigrp3' },
   { ad: 110, text: 'OSPF 110', lane: 1, k: 'ospf3' },
-  { ad: 170, text: 'EIGRP ext 170', lane: 0, k: 'copied3' },
+  { ad: 170, text: 'ext. EIGRP 170', lane: 0, k: 'copied3' },
   { ad: 200, text: 'iBGP 200', lane: 1, k: 'internal3' },
   { ad: 250, text: 'floating 250', lane: 0, k: 'floating3' },
-  { ad: 0, text: 'connected 0', lane: 2, k: 'connected3', fresh: 'right' },
-  { ad: 120, text: 'RIP 120', lane: 2, k: 'rip3', fresh: 'right' },
+  { ad: 0, text: 'connected 0', lane: 2, k: 'connected3' },
+  { ad: 120, text: 'RIP 120', lane: 2, k: 'rip3' },
   { ad: 255, text: 'never installed 255', lane: 3, k: 'installed3', fresh: 'left' },
 ]
 const AD_DY = { 0: -14, 1: 14, 20: 6, 90: 0, 110: -6, 120: 6, 170: 0, 200: 0, 250: -12, 255: 12 }
@@ -1106,7 +1182,7 @@ function RsAd({ A, P }) {
     const chip = { ad: c.ad, text: c.text, lane: c.lane, o, dy: P ? AD_DY[c.ad] : undefined }
     if (fresh) {
       chip.ghost = 1 - A.p(c.k, 0.35)
-      chip.tag = { text: 'new', o: A.p(c.k, 0.4, 0.3), side: P ? 'right' : c.fresh }
+      chip.tag = { text: A.on('recognise4') ? 'recognise' : 'new', o: A.p(c.k, 0.4, 0.3), side: P ? 'right' : c.fresh }
     }
     let hi = 0
     if (c.ad === 120) hi = Math.max(hi, pulse(A.since('info3'), 1.0))
@@ -1115,7 +1191,14 @@ function RsAd({ A, P }) {
     if (c.ad === 1) hi = Math.max(hi, pulse(A.since('typed4'), 1.0))
     if (c.ad === 170) hi = Math.max(hi, pulse(A.since('copied4'), 1.0))
     if (c.ad === 200) hi = Math.max(hi, pulse(A.since('passed4'), 1.0))
-    if (c.ad === 20 && A.on('ext4')) { chip.warn = 1; hi = Math.max(hi, 0.6 + 0.4 * pulse(A.since('ext4'), 1.0)) }
+    // eBGP and RIP mark the two ends of the protocols bracket (b4 «external» → «RIP»)
+    const eb = between(A, 'ext4', 'rip4', 0.4)
+    if (c.ad === 20 && eb > 0.001) { chip.warn = eb > 0.5 ? 1 : 0; hi = Math.max(hi, eb * (0.6 + 0.4 * pulse(A.since('ext4'), 1.0))) }
+    if (c.ad === 120) hi = Math.max(hi, pulse(A.since('rip4'), 1.0))
+    if (c.ad === 250) hi = Math.max(hi, pulse(A.since('floating4'), 1.0))
+    // «Learn all nine by heart»: the nine pulse together; «recognise»: 255 alone
+    if (c.ad !== 255) hi = Math.max(hi, pulse(A.since('heart4'), 1.0))
+    if (c.ad === 255) hi = Math.max(hi, pulse(A.since('recognise4'), 1.0))
     if (!P && b >= 5 && (c.ad === 90 || c.ad === 110)) hi = Math.max(hi, A.p('ninety5', 0.4) * 0.9)
     chip.hi = hi
     chips.push(chip)
@@ -1155,7 +1238,7 @@ function RsAd({ A, P }) {
           <Tag x={600} y={142} anchor="start" text="lower wins" o={lowerWins * (1 - A.p('ospf1', 0.4))} />
           <Tag x={600} y={G.base(1) - 7} anchor="start" text="lost: AD 110" o={lostO} />
           <PktTag x={600} y={236} anchor="start" text="to 10.1.1.9" p={tp(A, 'nine1', 'to 10.1.1.9')} o={pktO} />
-          <Tag x={80} y={300} anchor="start" text="Part 1" o={part1O} />
+          <Tag x={80} y={300} anchor="start" text={A.on('ranking0') ? 'trust ranking · Part 1' : 'Part 1'} p={A.on('ranking0') ? tp(A, 'ranking0', 'trust ranking · Part 1') : 1} o={part1O} />
           <Tag x={620} y={110} anchor="start" text="AD: same prefix only" p={tp(A, 'trap6', 'AD: same prefix only')} o={t6a} />
           <Tag x={620} y={148} anchor="start" text="prefix: checked first" p={tp(A, 'never6', 'prefix: checked first')} o={t6b} />
           <Tag x={620} y={186} anchor="start" text="10.1.2.5: the /24 beat AD 1" p={tp(A, 'saw6', '10.1.2.5: the /24 beat AD 1', 0, 12)} o={t6c} />
@@ -1178,6 +1261,21 @@ function RsAd({ A, P }) {
       )}
       {/* the ladder */}
       <AdLadder {...ladder} o={ladO} />
+      {/* desktop: the end tick numbers stay when the middle ones fade on «External» */}
+      {!P && (
+        <g opacity={ladO * axisO * A.p('ext3', 0.4)}>
+          <Txt x={LG.pos(0)[0]} y={406} s={19} w={700} fill={SEC}>0</Txt>
+          <Txt x={LG.pos(255)[0]} y={406} s={19} w={700} fill={SEC} o={1 - A.p('three3', 0.4)}>255</Txt>
+        </g>
+      )}
+      {/* b4 «purpose»: why the floating static sits below the protocols */}
+      {(() => {
+        const o = A.p('purpose4', 0.4) * (1 - A.p('heart4', 0.4)) * ladO
+        if (o <= 0.001) return null
+        const text = 'you typed it, set high'
+        if (P) { const cb = LG.chipBox({ ad: 250, text: 'floating 250', dy: AD_DY[250] }); return <Lt x={cb.x1 + 12} y={cb.cy + 7} s={19} w={600} anchor="start" o={o}>{typ(text, tp(A, 'purpose4', text))}</Lt> }
+        return <Lt x={920} y={312} s={19} w={600} anchor="end" o={o}>{typ(text, tp(A, 'purpose4', text))}</Lt>
+      })()}
       {/* phone: a short horizontal ladder in the lower stage while the HQ card holds the top (b0–b2, b5–b6) */}
       {P && (
         <AdLadder P layout="h" x0={50} x1={490} y={520} axisO={1} axisP={A.p('ranking0', 0.6, 0, lin)}
@@ -1193,14 +1291,14 @@ function RsAd({ A, P }) {
         ? (
           <g opacity={brO}>
             <Bracket vertical x0={330} x1={vy(0) - 14} y={vy(1) + 14} label="you set them up" o={br1} />
-            <Bracket vertical x0={330} x1={vy(20) - 14} y={vy(120) + 14} lines={['routing', 'protocols']} o={br2} endGlow={pulse(A.since('heart4'), 1.2)} />
+            <Bracket vertical x0={330} x1={vy(20) - 14} y={vy(120) + 14} lines={['routing', 'protocols']} o={br2} />
             <Bracket vertical x0={330} x1={vy(170) - 14} y={vy(200) + 14} label="second-hand" o={br3} glow={pulse(A.since('bottom4'), 1.0)} />
           </g>
         )
         : (
           <g opacity={brO}>
             <Bracket x0={40} x1={126} y={482} label="you set them up" la="start" o={br1} />
-            <Bracket x0={vx(20)} x1={vx(120)} y={482} label="routing protocols" o={br2} endGlow={pulse(A.since('heart4'), 1.2)} />
+            <Bracket x0={vx(20)} x1={vx(120)} y={482} label="routing protocols" o={br2} />
             <Bracket x0={vx(170)} x1={vx(200)} y={482} label="second-hand" o={br3} glow={pulse(A.since('bottom4'), 1.0)} />
           </g>
         ))}
@@ -1245,10 +1343,12 @@ function RsMetric({ A, P }) {
   const linkLabel = A.p('link2', 0.4)
   // ECMP packets (b2 «shared», looping 1.2 s each, alternating)
   const sh = A.since('shared2')
-  const mid = RG.link('North', 'South').mid
+  // each ECMP packet stops 14 units short of the link's middle, on its own side (clear of the cost badge)
+  const nsL = RG.link('North', 'South'), ux = (nsL.b[0] - nsL.a[0]) / nsL.len, uy = (nsL.b[1] - nsL.a[1]) / nsL.len
+  const midN = [nsL.mid[0] - 14 * ux, nsL.mid[1] - 14 * uy], midS = [nsL.mid[0] + 14 * ux, nsL.mid[1] + 14 * uy]
   const loop = off => (Number.isFinite(sh) && sh >= 0 ? ((sh + off) % 1.2) / 1.2 : 0)
   const pkts = A.on('shared2') && b === 2
-    ? [{ via: ['HQ', 'North', mid], p: Math.max(0.01, loop(0)) }, { via: ['HQ', 'South', mid], p: Math.max(0.01, loop(0.6)) }]
+    ? [{ via: ['HQ', 'North', midN], p: Math.max(0.01, loop(0)) }, { via: ['HQ', 'South', midS], p: Math.max(0.01, loop(0.6)) }]
     : []
   // ---- the card
   const CG = P ? { x: 24, y: 400, w: 492, h: 134, tx: 40, titleY: 418, rowsY: 452 } : { x: 470, y: 84, w: 450, h: 178, tx: 478, titleY: 110, rowsY: 150 }
@@ -1308,7 +1408,7 @@ function RsMetric({ A, P }) {
           links={{
             'HQ-North': { cost: { text: '1', o: costO } },
             'HQ-South': { cost: { text: '1', o: costO, pulse: pulse(A.since('added0'), 0.9) }, flow: A.p('leaves0', 0.4) * (1 - A.p('north1', 0.4)) },
-            'North-South': { cost: { text: '1', o: costO }, hi: pulse(A.since('link2'), 1.2), label: { text: '172.16.3.0/30', o: linkLabel, at: P ? [270, 250, 'middle'] : [240, 316, 'middle'] } },
+            'North-South': { cost: { text: '1', o: costO }, hi: pulse(A.since('link2'), 1.2), label: { text: '172.16.3.0/30', o: linkLabel, at: P ? [270, 274, 'middle'] : [240, 316, 'middle'] } },
           }}
           traces={[
             { via: lanO > 0.5 ? ['HQ', 'South', 'lan:South'] : ['HQ', 'South'], tone: dirSolid > 0.5 ? 'ok' : 'neutral', o: tr * (0.55 + 0.45 * dirSolid) * (1 + 0.6 * tieG), p: tr },
@@ -1318,7 +1418,7 @@ function RsMetric({ A, P }) {
         <RouteTable P={P} form="line" {...CG} title={title} titleP={titleP} rows={rows} />
         <Txt x={CG.tx} y={CG.rowsY} s={19} w={700} anchor="start" o={noteO}>{typ("South's LAN = loopback 10.2.0.1", tp(A, 'stands1', "South's LAN = loopback 10.2.0.1"))}</Txt>
         {A.on('wins1') && <Burst x={(G.span(0, 'via')?.x1 ?? 880) + 18} y={G.base(0) - 6} s={A.since('wins1')} r={14} reduced={R} />}
-        <Tag x={P ? 250 : 720} y={CG.titleY - 6} anchor="start" text="lowest wins" o={lowestO * (1 - A.p('lab2', 0.3))} />
+        <Tag x={P ? 250 : 720} y={P ? CG.titleY + 3 : CG.titleY - 6} h={P ? 26 : undefined} anchor="start" text="lowest wins" o={lowestO * (1 - A.p('lab2', 0.3))} />
         <Lt x={P ? 506 : 900} y={CG.titleY} s={19} w={700} anchor="end" o={labTagO}>{typ('Lab 26 · step 3', tp(A, 'lab2', 'Lab 26 · step 3', 0.3))}</Lt>
         {/* sums */}
         <g opacity={sumsO}>

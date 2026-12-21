@@ -24,6 +24,7 @@ const { Txt, XBadge, tint, clamp, mix } = KIT
 const WARN = 'var(--warning)', PRI = 'var(--text-primary)', SEC = 'var(--text-secondary)', OK = 'var(--success)'
 const FAULT = 'var(--error)'
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
+const ZERO = { fontVariantNumeric: 'slashed-zero', fontFeatureSettings: '"zero" 1' }
 const dflt = (v, d = 1) => (v == null ? d : v)
 const typ = (text, p = 1) => { const s = String(text ?? ''); return s.slice(0, Math.round(s.length * clamp(p))) }
 const textOf = (text, s) => boldW(text, s) / 1.12
@@ -89,7 +90,7 @@ export function CmdCard(props) {
       else if (m.kind === 'under') parts.push(<line key={`m${k}`} x1={r.x0} y1={by + 5} x2={r.x1} y2={by + 5} stroke={c} strokeWidth="3" opacity={mo} />)
       else parts.push(<rect key={`m${k}`} x={r.x0 - 3} y={by - s * 0.88} width={r.x1 - r.x0 + 6} height={s * 1.24} rx="5" fill="none" stroke={c} strokeWidth="2.4" opacity={mo} />)
     })
-    parts.push(<text key="t" x={G.tx} y={by} fontSize={s} fontWeight="700" fontFamily={MONO} fill={l.fill || PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}>{shown}</text>)
+    parts.push(<text key="t" x={G.tx} y={by} fontSize={s} fontWeight="700" fontFamily={MONO} fill={l.fill || PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre', ...ZERO }}>{shown}</text>)
     els.push(<g key={i} opacity={lo}>{parts}</g>)
   })
   brackets.forEach((b, k) => {
@@ -116,7 +117,7 @@ export function CmdCard(props) {
       {frameO > 0.001 && <rect x={G.x} y={G.y} width={G.w} height={G.h} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" opacity={frameO} />}
       {frameO > 0.001 && <rect x={G.x} y={G.y} width={G.w} height={G.h} rx="10" fill={tint('var(--text-secondary)', 8)} opacity={frameO} />}
       {title && titleO > 0.001 && <Txt x={G.x + 4} y={G.y - 10} s={19} w={800} anchor="start" o={titleO}>{title}</Txt>}
-      {prompt && promptO > 0.001 && <text x={G.tx} y={G.promptY} fontSize={s} fontWeight="700" fontFamily={MONO} fill={SEC} opacity={promptO}>{prompt}</text>}
+      {prompt && promptO > 0.001 && <text x={G.tx} y={G.promptY} fontSize={s} fontWeight="700" fontFamily={MONO} fill={SEC} opacity={promptO} style={ZERO}>{prompt}</text>}
       {els}
       {tagO > 0.001 && (
         <g opacity={tagO} data-obj="cmd tag">
@@ -324,7 +325,7 @@ export function TopChip({ P, text, p = 1, o = 1, warn = 0, glow = 0, dock, x }) 
   const X = x ?? (P ? 270 - W / 2 : 40)
   return <TagPill x={X} y={46} text={full} p={p} o={o} anchor="start" w={W} warn={warn || dock ? 1 : 0} glow={glow} />
 }
-const Mono = ({ x, y, text, s = 19, o = 1, anchor = 'start', fill = PRI, w = 700 }) => (o > 0.001 ? <text x={x} y={y} fontSize={s} fontWeight={w} fontFamily={MONO} fill={fill} textAnchor={anchor} opacity={o} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}>{text}</text> : null)
+const Mono = ({ x, y, text, s = 19, o = 1, anchor = 'start', fill = PRI, w = 700 }) => (o > 0.001 ? <text x={x} y={y} fontSize={s} fontWeight={w} fontFamily={MONO} fill={fill} textAnchor={anchor} opacity={o} xmlSpace="preserve" style={{ whiteSpace: 'pre', ...ZERO }}>{text}</text> : null)
 function OkDisc({ x, y, o = 1, s = 1 }) {
   if (o <= 0.001) return null
   return (
@@ -390,7 +391,7 @@ function LinkFails({ A, P }) {
   const sRowP = typeP(A, 'route1', 'S 10.2.0.0/24 [1/0] via 172.16.2.2', 0.2)
   const strike = b === 2 ? A.p('removes2', 0.9, 0, x => x) : b > 2 ? 1 : 0
   const sRowO = b <= 1 ? 1 : b === 2 ? 1 - A.p('other2', 0.4) : 0
-  const noRouteO = b === 2 ? A.p('other2', 0.3) : b === 3 ? 1 - A.p('same3', 0.3) : 0
+  const noRouteO = b === 2 ? A.p('other2', 0.3) : b === 3 ? 1 - A.p('protocol3', 0.3) : 0
   const noRouteP = typeP(A, 'other2', 'no route to South', 0.1)
   const cursorO = b === 2 && A.on('types2') ? (A.reduced ? 1 : (Math.floor(A.since('types2') * 2.5) % 2 === 0 ? 1 : 0.15)) : 0
   const oP = typeP(A, 'protocol3', 'O 10.2.0.1/32 [110/2] via 172.16.2.2', 0.1)
@@ -406,7 +407,7 @@ function LinkFails({ A, P }) {
     rows.push({ text: 'no route to South', at: 0, p: noRouteP, o: noRouteO })
   } else {
     rows.push({ text: 'no route to South', at: 0, p: 1, o: noRouteO })
-    rows.push({ ...r2, at: 0, p: oP, o: 1 - swapK })
+    rows.push({ ...r2, at: 0, p: oP, o: 1 - swapK, ring: A.on('two3') && !A.on('route3') ? ['metric'] : [] })
     rows.push({ ...r3, at: 0, o: swapK, ring: ring3, hi: pulseOf(A, 'line4', 1.0) })
   }
   const card = P
@@ -415,6 +416,8 @@ function LinkFails({ A, P }) {
   const RG = routeTableGeo(card)
   // the metric "3" pop (b4 «three»)
   const threePop = pulseOf(A, 'three4', 0.7)
+  const twoPop = b === 3 ? pulseOf(A, 'two3', 0.7) : 0
+  const twoSpan = b === 3 ? routeTableGeo(P ? { P, form: 'line', x: 24, y: 520, w: 492, title: 'HQ → South', rows } : { P, form: 'split', x: 40, y: 80, w: 290, title: "HQ's route to South", rows }).span(1, 'metric') : null
   const mSpan = RG.span(rows.length - 1, 'metric')
   // field boxes (b4 «sentence»)
   const fieldKeys = [['code'], ['prefix', 'len'], ['br'], ['via']]
@@ -481,6 +484,7 @@ function LinkFails({ A, P }) {
       {/* the route card */}
       <g opacity={cardO}>
         <RouteTable {...card} />
+        {twoPop > 0.001 && twoSpan && <circle cx={(twoSpan.x0 + twoSpan.x1) / 2} cy={twoSpan.y - 7} r={14 + 6 * twoPop} fill={WARN} opacity={0.35 * twoPop} />}
         {threePop > 0.001 && mSpan && <circle cx={(mSpan.x0 + mSpan.x1) / 2} cy={mSpan.y - 7} r={14 + 6 * threePop} fill={WARN} opacity={0.35 * threePop} />}
         {boxes.map((bx, i) => <DashBox key={i} x0={bx.x0} y0={bx.y - 22} x1={bx.x1} y1={bx.y + 8} o={bx.o} />)}
         {cursorO > 0.001 && <Mono x={RG.tx} y={RG.base(1)} text="_" o={cursorO} />}
@@ -501,7 +505,7 @@ function LinkFails({ A, P }) {
       {/* top lane */}
       <TopChip P={P} text="every route typed by hand" p={typeP(A, 'typed0', 'every route typed by hand')} o={topTyped} />
       <TopChip P={P} text="Static routes" o={topStatic} />
-      <TopChip P={P} text="OSPF" o={topOspf} glow={pulseOf(A, 'ospf3', 0.9)} />
+      <TopChip P={P} text="OSPF" o={topOspf} glow={pulseOf(A, 'ospf3', 0.9) + pulseOf(A, 'learned3', 0.9)} />
       <TopChip P={P} text="next hop" o={topNh} />
       <TopChip P={P} text="Why did 2 become 3?" p={typeP(A, 'exactly4', 'Why did 2 become 3?', 0.15)} o={dockO} dock />
     </g>
@@ -710,8 +714,8 @@ function RouteTableIntro({ A, P }) {
         <g opacity={offO}>
           <SortingOffice P={P} glow={glowOff} sheetP={sheetP} doorLit={doorLit}>
             <TagPill x={P ? 120 : 175} y={P ? 318 : 332} text="= routing table" anchor="middle" o={rtChipO * mapK} />
-            <Envelope x={e1[0]} y={e1[1]} label="Main St" o={e1O} lo={1 - clamp((e1[2] - 0.55) * 5)} />
-            <Envelope x={e2[0]} y={e2[1]} label="Ohio" o={e2O} lo={1 - clamp((e2[2] - 0.55) * 5)} />
+            <Envelope x={e1[0]} y={e1[1]} label="Main St" o={e1O} lo={1 - clamp((e1[2] - 0.65) * 5)} />
+            <Envelope x={e2[0]} y={e2[1]} label="Ohio" o={e2O} lo={A.p('ohio5', 0.3) * (1 - clamp((e2[2] - 0.65) * 5))} />
             <Envelope x={e3at[0]} y={e3at[1]} label="?" o={e3O} lo={A.on('hub5') ? 1 - clamp((e3[2] - 0.55) * 5) : 1} />
             <Person x={O.sheet[2] + 34} y={sheetR[1] - 20} o={personO} />
             {personO > 0.001 && <StoryGlyph kind="pencil" x={O.sheet[2] + 60} y={sheetR[1] - 6} s={0.8} o={personO} />}
@@ -810,6 +814,38 @@ function SourceIcons({ P, t = 0, items = [] }) {
     </g>
   )
 }
+
+// TwoFiles({ P, t, reduced, leftO, rightO, neqO, neqK, ispHi }): the two lab files side by side (final's panel geometry,
+// np-2-1b.js FINAL): left "R1 · clinic file" with a compact R1Edge (s 0.6) and a LAN stub, right "HQ · North · South ·
+// three-clinic file" (phone "three-clinic file") with ClinicRouters `left` shifted right (phone `top` +230); an amber "≠"
+// between them.
+const TWO_FILES = {
+  d: { r1: { R1: [150, 260], ISP: [300, 150], cloud: [400, 250], modem: [280, 370], BackupISP: [390, 370] }, lan: [74, 260], left: [40, 60, 450, 440], right: [480, 60, 920, 440], t1: [56, 86], t2: [496, 86], t2txt: 'HQ · North · South · three-clinic file', clin: { layout: 'left', at: { HQ: [700, 120], North: [560, 330], South: [840, 330] }, s: 0.7 }, neq: [465, 300] },
+  p: { r1: { R1: [90, 190], ISP: [300, 120], cloud: [440, 150], modem: [230, 240], BackupISP: [420, 240] }, lan: [44, 190], left: [24, 66, 516, 282], right: [24, 290, 516, 640], t1: [40, 96], t2: [40, 316], t2txt: 'three-clinic file', clin: { layout: 'top', shift: [0, 230] }, neq: [478, 318] },
+}
+function TwoFiles({ P, t = 0, reduced, leftO = 0, rightO = 0, neqO = 0, neqK = 0, ispHi = 0 }) {
+  const F = TWO_FILES[P ? 'p' : 'd']
+  const pan = (r, o, title, at, kids) => (o > 0.001 ? (
+    <g opacity={o}>
+      <rect x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} rx="16" fill="var(--background)" stroke={SEC} strokeWidth="1.8" strokeDasharray="8 6" />
+      <Txt x={at[0]} y={at[1]} s={19} w={800} anchor="start">{title}</Txt>
+      {kids}
+    </g>
+  ) : null)
+  const ra1 = 28 * 0.6 * 1.05
+  return (
+    <g data-obj="two files">
+      {pan(F.left, leftO, 'R1 · clinic file', F.t1, <>
+        <rect x={F.lan[0] - 22} y={F.lan[1] - 15} width="44" height="30" rx="7" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+        <Txt x={F.lan[0]} y={F.lan[1] + 7} s={19} w={800}>LAN</Txt>
+        <line x1={F.lan[0] + 22} y1={F.lan[1]} x2={F.r1.R1[0] - ra1} y2={F.r1.R1[1]} stroke={SEC} strokeWidth="3" />
+        <R1Edge P={P} t={t} reduced={reduced} at={F.r1} s={0.6} nodes={{ R1: { name: 'R1' }, modem: { name: 'modem' } }} segs={{ 'ISP-cloud': { hi: ispHi } }} />
+      </>)}
+      {pan(F.right, rightO, F.t2txt, F.t2, <ClinicRouters P={P} t={t} reduced={reduced} layout={F.clin.layout} at={F.clin.at} s={F.clin.s} shift={F.clin.shift} />)}
+      {neqO > 0.001 && <g opacity={neqO} transform={`translate(${F.neq[0]} ${F.neq[1]}) scale(${1 + 0.3 * neqK})`}><circle r="20" fill="var(--background)" stroke={WARN} strokeWidth="2.4" /><Txt x={0} y={9} s={26} w={900} fill={WARN}>≠</Txt></g>}
+    </g>
+  )
+}
 function RouteSources({ A, P }) {
   const b = A.b, t = A.t
   const form = P ? 'line' : 'cisco'
@@ -850,12 +886,18 @@ function RouteSources({ A, P }) {
   const iconHi = pulseOf(A, 'r10', 1.0) + pulseOf(A, 'labs0', 1.0)
   const iconAt = P ? [490, 100] : [880, 104]
   // legend lane
-  const fileO = b === 0 ? A.p('file0', 0.3) : b === 1 ? 1 - A.p('up1', 0.3) : 0
+  const fileO = 0
   const fileP = typeP(A, 'file0', 'R1 · clinic file')
   const filePulse = pulseOf(A, 'labs0', 1.0)
-  const sepO = b === 0 ? A.p('separate0', 0.3) : b === 1 ? 1 - A.p('up1', 0.3) : 0
+  const sepO = 0
   const sepP = typeP(A, 'separate0', 'HQ · North · South · three-clinic file', 0.2)
-  const neqPulse = pulseOf(A, 'different0', 0.9)
+  const neqPulse = pulseOf(A, 'isnt0', 0.9) + pulseOf(A, 'different0', 0.9)
+  // b0: the two lab files over the dimmed table («R1» → «line»)
+  const filesOut = b === 0 ? A.p('line0', 0.4) : 1
+  const leftO = b === 0 ? A.p('r10', 0.4) * (1 - filesOut) : 0
+  const rightO = b === 0 ? A.p('practice0', 0.4) * (1 - filesOut) : 0
+  const neqO = b === 0 ? A.p('isnt0', 0.3) * (1 - filesOut) : 0
+  const cardDim = b === 0 ? 1 - 0.85 * A.p('r10', 0.4) * (1 - filesOut) : 1
   const upO = b === 1 ? A.p('up1', 0.3, 0.2) : b === 2 ? 1 - A.p('main2', 0.3) : 0
   const itselfO = b === 1 ? A.p('itself1', 0.3) : b === 2 ? 1 - A.p('main2', 0.3) : 0
   const addrK = b === 2 ? A.p('addresses2', 0.3) * (1 - A.p('loopback2', 0.4)) : 0
@@ -871,7 +913,8 @@ function RouteSources({ A, P }) {
   const cloudPop = pulseOf(A, 'provider3', 0.6)
   // b4 learned-route code chips
   const chipsO = b === 4 ? A.p('learned4', 0.4, 0.2) : b === 5 ? 1 - A.p('#5', 0.4) : 0
-  const codeTxt = [['O = OSPF', 'o4'], [A.on('dual4') ? 'D = DUAL' : 'D = EIGRP', 'd4'], ['B = BGP', 'b4']]
+  const codeTxt = [['O = OSPF', 'o4'], ['D = EIGRP', 'd4'], ['B = BGP', 'b4']]
+  const hookO = b === 4 ? A.p('dual4', 0.3) : b === 5 ? 1 - A.p('#5', 0.3) : 0
   const noneK = A.p('none4', 0.3)
   const carefulK = b === 4 ? A.p('careful4', 0.3) * (1 - A.p('dual4', 0.3)) : 0
   const distO = b === 4 ? A.p('distance4', 0.3) * (1 - A.p('dual4', 0.3)) : 0
@@ -883,7 +926,7 @@ function RouteSources({ A, P }) {
   const rowY = i => RG.base(i)
   return (
     <g data-obj="route-sources">
-      <g opacity={1}>
+      <g opacity={cardDim}>
         {exactK > 0.001 && <rect x={RG.x - 6} y={RG.y - 6} width={RG.w + 12} height={RG.h + 12} rx="16" fill={WARN} opacity={0.22 * exactK} />}
         <RouteTable {...card} title={P && gwTitle > 0.5 ? null : card.title} titleP={titleP} titleO={P ? 1 - gwTitle : 1} gw={card.gw != null ? typ(card.gw, gwTyped) : undefined} />
         {gwTitle > 0.001 && <Mono x={RG.tx} y={RG.titleY} text={gwShort} o={gwTitle} />}
@@ -915,6 +958,7 @@ function RouteSources({ A, P }) {
         {lab5O > 0.001 && <TagPill x={P ? 506 : r8End + 20} y={P ? 434 : rowY(7) - 7} text="Lab 5" anchor={P ? 'end' : 'start'} o={lab5O} />}
         {cloudO > 0.001 && <g opacity={cloudO} transform={`translate(${P ? 482 : r8End + 130} ${P ? 360 : rowY(7) - 8}) scale(${1 + 0.15 * cloudPop})`}><Dev type="cloud" x={0} y={0} s={0.4} /></g>}
       </g>
+      <TwoFiles P={P} t={t} reduced={A.reduced} leftO={leftO} rightO={rightO} neqO={neqO} neqK={neqPulse} ispHi={pulseOf(A, 'internet0', 1.0)} />
       {/* legend lane: the two files */}
       {fileO > 0.001 && <g opacity={fileO}><Glow x0={(P ? 40 : 64) - 6} y0={(P ? 456 : 466) - 22} x1={(P ? 40 : 64) + boldW('R1 · clinic file', 19) + 30} y1={(P ? 456 : 466) + 22} k={filePulse} rx={20} /><TagPill x={P ? 40 : 64} y={P ? 456 : 466} text="R1 · clinic file" p={fileP} /></g>}
       {sepO > 0.001 && (
@@ -941,6 +985,7 @@ function RouteSources({ A, P }) {
         )
       })}
       {chipsO > 0.001 && noneK > 0.001 && <TagPill x={P ? 506 : 600} y={P ? 500 : 456} text="not on R1" anchor={P ? 'end' : 'start'} o={noneK * chipsO} fill="transparent" c={SEC} />}
+      {hookO > 0.001 && <TagPill x={P ? 178 : 230 + (Math.round(boldW('D = EIGRP', 19)) + 24) / 2} y={P ? 500 : 498} text="hook: DUAL" anchor={P ? 'start' : 'middle'} fill="transparent" c={SEC} o={hookO * chipsO} />}
       {distO > 0.001 && <TagPill x={P ? 178 : 230 + (Math.round(boldW('D = EIGRP', 19)) + 24) / 2} y={P ? 500 : 498} text="D ≠ distance" anchor={P ? 'start' : 'middle'} warn={1} o={distO * chipsO} />}
       <SourceIcons P={P} t={A.reduced ? 0 : t} items={b === 5 ? icons : []} />
     </g>
@@ -992,7 +1037,7 @@ function RouteLineScene({ A, P }) {
     const F = { ...f }
     if (f.label == null) return F
     F.box = boxK(f.k)
-    F.hi = shimmer(f.k) + pulseOf(A, fillOn[f.k], 1.4) + (f.k === 'dst' ? pulseOf(A, 'about1', 0.9) : 0) + (f.k === 'ad' ? pulseOf(A, 'ten2', 0.9) : 0) + (f.k === 'met' ? pulseOf(A, 'slash2', 0.9) : 0)
+    F.hi = shimmer(f.k) + pulseOf(A, fillOn[f.k], 1.4) + (f.k === 'dst' ? pulseOf(A, 'about1', 0.9) : 0) + (f.k === 'ad' ? pulseOf(A, 'ten2', 0.9) + pulseOf(A, 'split3', 0.8) : 0) + (f.k === 'met' ? pulseOf(A, 'slash2', 0.9) + pulseOf(A, 'split3', 0.8) : 0)
     F.lo = A.p(labelOn[f.k], 0.3) * rowsO
     if (P) { F.box *= rowsO; if (F.lo <= 0.001) F.hi = 0 }
     if ((f.k === 'ad' || f.k === 'met') && !A.on(f.k === 'ad' ? 'administrative3' : 'metric3')) F.label = '?'
@@ -1022,9 +1067,6 @@ function RouteLineScene({ A, P }) {
     return [cx - lw / 2 - 8, ly - 21, cx + lw / 2 + 8, ly + 7]
   }
   // the split (b3 «split»): a thin divider drops between 110 and 2
-  const slash = posOf('s3')
-  const splitP = A.p('split3', 0.4)
-  const splitPop = pulseOf(A, 'split3', 0.8, 0.3)
   // cursor sweep (b0 «left»)
   const sweep = b === 0 ? A.p('left0', 1.2, 0, x => x) * (A.p('left0', 0.3) - A.p('left0', 0.3, 1.2)) : 0
   const sweepX = mix(G.X, G.X + 66 * G.cw, b === 0 ? A.p('left0', 1.2, 0, x => x) : 0)
@@ -1058,10 +1100,6 @@ function RouteLineScene({ A, P }) {
       {glow24 > 0.001 && <Glow x0={l24.x0} y0={l24.y - (P ? 19 : 21)} x1={l24.x1} y1={l24.y + 6} k={glow24} />}
       <RouteLine P={P} fields={fields} typeP={typeLine} />
       {ring24 > 0.001 && <rect x={l24.x0} y={l24.y - (P ? 18 : 20)} width={l24.x1 - l24.x0} height={P ? 23 : 26} rx="5" fill="none" stroke={PRI} strokeWidth="2.2" opacity={ring24} />}
-      {splitP > 0.001 && (() => {
-        const sx = (slash.x0 + slash.x1) / 2, top = slash.y - (P ? 22 : 26)
-        return <g opacity={splitP}><line x1={sx} y1={top - 18 * (1 - splitP)} x2={sx} y2={slash.y + 8} stroke={OK} strokeWidth={3 + 2 * splitPop} strokeLinecap="round" /></g>
-      })()}
       {sweep > 0.001 && <line x1={G.X} y1={(P ? 148 : 200) + 12} x2={sweepX} y2={(P ? 148 : 200) + 12} stroke={PRI} strokeWidth="3" opacity={sweep} strokeLinecap="round" />}
       {!P && (
         <ClinicRouters P={P} t={t} reduced={A.reduced} layout="mini"
@@ -1088,7 +1126,7 @@ function RouteLineScene({ A, P }) {
       {/* top lane */}
       <TopChip P={P} text={tHqText} o={tHq} />
       <TopChip P={P} text="lab: 10.2.0.1/32 → cost scene" o={t32} warn={1} />
-      <TopChip P={P} text="your turn" o={tTurn} glow={pulseOf(A, 'guess2', 1.0)} />
+      <TopChip P={P} text="guess first" o={tTurn} glow={pulseOf(A, 'guess2', 1.0)} />
       <TopChip P={P} text="lower wins · both" o={tLower} />
       <TopChip P={P} text={orderText} p={typeP(A, 'order4', '1 prefix → 2 AD → 3 metric')} o={tOrder} glow={pulseOf(A, 'specific4', 1.0)} />
       <TopChip P={P} text="first step on any routing ticket" p={typeP(A, 'ticket6', 'first step on any routing ticket', 0.15)} o={tTicket} />
@@ -1141,7 +1179,12 @@ function StaticRoutes({ A, P }) {
   const hqLines = ['ip route 10.2.0.0', '255.255.255.0 172.16.2.2']
   const r1Lines = ['ip route 0.0.0.0 0.0.0.0', '203.0.113.2']
   const retype = b === 3 ? A.p('default3', 0.8, 0.4, x => x) : b > 3 ? 1 : 0
-  const lines = (retype > 0.001 ? r1Lines : hqLines).map((txt, i) => ({ text: txt, y: i ? ln2Y : ln1Y, typed: retype > 0.001 ? clamp(retype * 2 - i) : clamp(A.p('south0', 0.9, 0.1, x => x) * 2 - i) }))
+  // b4 «three-clinic»: the card and the table swap to North's default route (Lab 18's command on North)
+  const northP = b === 4 ? A.p('threeclinic4', 0.6, 0, x => x) : b > 4 ? 1 : 0
+  const northLines = ['ip route 0.0.0.0 0.0.0.0', '172.16.1.1']
+  const lines = northP > 0.001
+    ? northLines.map((txt, i) => ({ text: txt, y: i ? ln2Y : ln1Y, typed: clamp(northP * 2 - i) }))
+    : (retype > 0.001 ? r1Lines : hqLines).map((txt, i) => ({ text: txt, y: i ? ln2Y : ln1Y, typed: retype > 0.001 ? clamp(retype * 2 - i) : clamp(A.p('south0', 0.9, 0.1, x => x) * 2 - i) }))
   const brO = b === 1 ? 1 : b === 2 ? 1 - A.p('table2', 0.3) : 0
   const brP = A.p('three1', 0.6)
   const brackets = P ? [] : [
@@ -1158,17 +1201,18 @@ function StaticRoutes({ A, P }) {
   const altText = P ? 'or: exit interface G0/1' : 'or an exit interface: GigabitEthernet0/1'
   // ---- the route row
   const rowO = b < 2 ? 0 : b === 2 ? A.p('table2', 0.3, 0.2) : b <= 4 ? 1 : b === 5 ? 1 - A.p('strengths5', 0.4) : 0
-  const rowRe = b === 3 ? A.p('slash3', 0.6) : b > 3 ? 1 : 0
+  const rowRe = b === 3 ? A.p('default3', 0.6, 0.4) : b > 3 ? 1 : 0
   const ringR = []
   if (b === 2 && A.on('twentyfour2')) ringR.push('len')
   if (b === 2 && A.on('one2')) ringR.push('ad')
   if (b === 2 && A.on('zero2')) ringR.push('metric')
   const hqRow = { code: 'S', prefix: '10.2.0.0/24', ad: 1, metric: 0, via: '172.16.2.2', p: typeP(A, 'table2', 'S 10.2.0.0/24 [1/0] via 172.16.2.2', 0.2), ring: ringR, o: 1 - rowRe }
-  const r1Row = { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', at: 0, o: rowRe, hi: pulseOf(A, 'line4', 1.0) }
+  const r1Row = { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', at: 0, o: rowRe * (northP > 0.001 ? 0 : 1), hi: pulseOf(A, 'line4', 1.0) }
+  const nRow = { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '172.16.1.1', at: 0, p: northP, o: northP > 0.001 ? 1 : 0, hi: pulseOf(A, 'north4', 1.0) }
   const tblY = P ? 474 : mix(258, 368, glide)
   const tbl = P
-    ? { P, form: 'line', x: 24, y: 476, w: 492, h: 40, rowsY: 503, rows: [hqRow, r1Row] }
-    : { P, form: 'line', x: 480, y: tblY, w: 440, h: 70, title: rowRe > 0.5 ? "R1's table" : "HQ's table", titleP: rowRe > 0.5 ? A.p('default3', 0.6, 0.6) : 1, titleY: tblY + 24, rowsY: tblY + 54, rows: [hqRow, r1Row] }
+    ? { P, form: 'line', x: 24, y: 476, w: 492, h: 40, rowsY: 503, rows: [hqRow, r1Row, nRow] }
+    : { P, form: 'line', x: 480, y: tblY, w: 440, h: 70, title: northP > 0.001 ? "North's table" : rowRe > 0.5 ? "R1's table" : "HQ's table", titleP: northP > 0.001 ? northP : rowRe > 0.5 ? A.p('default3', 0.6, 0.6) : 1, titleY: tblY + 24, rowsY: tblY + 54, rows: [hqRow, r1Row, nRow] }
   const TG = routeTableGeo(tbl)
   const adSp = TG.span(0, 'ad'), mSp = TG.span(0, 'metric')
   const ad1O = b === 2 ? A.p('one2', 0.3) : 0
@@ -1254,6 +1298,7 @@ function StaticRoutes({ A, P }) {
     <g data-obj="static-routes">
       {/* the clinics */}
       <g opacity={mapO}>
+        <g opacity={1 - 0.88 * gridK}>
         <ClinicRouters P={P} t={t} reduced={A.reduced} layout="left"
           routers={{ HQ: rt('HQ'), North: rt('North'), South: rt('South') }}
           lans={lans}
@@ -1282,7 +1327,13 @@ function StaticRoutes({ A, P }) {
             <Lt x={P ? 24 : 40} y={branchAt[1] + (P ? 38 : 36)} s={19} w={800} anchor="start">branch</Lt>
           </g>}
         </ClinicRouters>
-        {gridK > 0.001 && <g opacity={gridK} data-obj="fifty">{Array.from({ length: 50 }, (_, i) => { const c = i % 10, r = Math.floor(i / 10); return <circle key={i} cx={(P ? 60 : 70) + c * (P ? 46 : 38)} cy={(P ? 90 : 90) + r * (P ? 52 : 70)} r={P ? 8 : 9} fill={tint(WARN, 40)} stroke={WARN} strokeWidth="2" /> })}</g>}
+        </g>
+        {gridK > 0.001 && <g opacity={gridK} data-obj="fifty">{Array.from({ length: 50 }, (_, i) => {
+          const c = i % 10, r = Math.floor(i / 10)
+          const x = (P ? 60 : 70) + c * (P ? 46 : 38), y = (P ? 90 : 90) + r * (P ? 52 : 70)
+          const k = A.p('fifty8', 0.2, i * 0.02), tk = A.p('fifty8', 0.15, i * 0.02 + 0.12)
+          return k > 0.001 && <g key={i} opacity={k}><circle cx={x} cy={y} r={P ? 8 : 9} fill={tint(WARN, 40)} stroke={WARN} strokeWidth="2" />{tk > 0.001 && <path d={`M ${x + 8} ${y - 8} l 4 4 l 8 -9`} fill="none" stroke={PRI} strokeWidth="2" strokeLinecap="round" opacity={tk} />}</g>
+        })}</g>}
         {tcO > 0.001 && (P ? null : <TagPill x={240} y={490} text="three-clinic file" anchor="middle" o={tcO} />)}
       </g>
       {/* R1's edge (b3–b4) */}
@@ -1355,7 +1406,8 @@ function FloatingStatic({ A, P }) {
   const mainOk = b === 5 && A.on('back5')
   const mainState = flash0 || mainDown ? 'down' : mainOk ? 'ok' : 'up'
   // ---- R1Edge dims under the inset (b7–b9)
-  const edgeDim = b < 7 ? 0 : b === 7 ? A.p('picture7', 0.4) : 1
+  // b7–b8 the R1 map goes fully under the other office's inset; it returns at 15% behind b9's pin
+  const edgeDim = b < 7 ? 0 : b === 7 ? A.p('picture7', 0.4) : b === 8 ? 1 : 0.85
   // ---- top lane
   const bhText = `1.5 · the backhoe${A.on('fifteen1') ? ' · Lab 15' : ''}`
   const bhO = b === 0 ? A.p('backhoe0', 0.3) : b <= 2 ? 1 : b === 3 ? 1 - A.p('slash3', 0.3) : 0
@@ -1402,12 +1454,12 @@ function FloatingStatic({ A, P }) {
   const r1Dx = b === 4 ? A.p('removes4', 0.5, 0.9) : 0
   const r1Back = b === 5 ? typeP(A, 'returns5', 'S* 0.0.0.0/0 [1/0] via 203.0.113.2') : 0
   const r1Row = b <= 3
-    ? { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', p: mainP, ok: b === 3 ? A.p('main3', 0.3, 0.9) : 1, at: 0 }
+    ? { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', p: mainP, ok: !P ? 0 : b === 3 ? A.p('main3', 0.3, 0.9) : 1, at: 0 }
     : b === 4 ? { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', strike: r1Strike, dx: r1Dx, at: 0 }
-      : { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', p: r1Back, o: r1Back > 0.001 ? 1 : 0, at: 0, ok: r1Back >= 0.999 ? 1 : 0 }
+      : { code: 'S*', prefix: '0.0.0.0/0', ad: 1, metric: 0, via: '203.0.113.2', p: r1Back, o: r1Back > 0.001 ? 1 : 0, at: 0, ok: P && r1Back >= 0.999 ? 1 : 0 }
   const solid = b === 4 ? A.p('left4', 0.4) : b === 5 ? 1 - A.p('sinks5', 0.5) : 0
   const floatK = b === 4 ? A.p('floats4', 0.8) : b === 5 ? 1 - A.p('returns5', 0.5) : 0
-  const bkRow = { code: 'S*', prefix: '0.0.0.0/0', ad: 250, metric: 0, via: '192.0.2.1', ghost: 1 - solid, ghostO: 0.35, o: b === 3 ? A.p('waits3', 0.3) : 1, at: 1 - floatK, hi: pulseOf(A, 'sight3', 1.0), ok: b === 4 ? A.p('floating4', 0.3) : 0 }
+  const bkRow = { code: 'S*', prefix: '0.0.0.0/0', ad: 250, metric: 0, via: '192.0.2.1', ghost: 1 - solid, ghostO: 0.35, o: b === 3 ? A.p('waits3', 0.3) : 1, at: 1 - floatK, hi: pulseOf(A, 'sight3', 1.0), ok: P && b === 4 ? A.p('floating4', 0.3) : 0 }
   const tbl = P
     ? { P, form: 'line', x: 24, y: 438, w: 492, h: 74, rowsY: 466, rows: [r1Row, bkRow] }
     : { P, form: 'line', x: 40, y: mix(400, 330, rise), w: 420, h: 100, title: "R1's routing table", titleY: mix(400, 330, rise) + 24, rowsY: mix(400, 330, rise) + 56, rows: [r1Row, bkRow] }
@@ -1452,7 +1504,7 @@ function FloatingStatic({ A, P }) {
   const inPath = [IN.R, IN.M, IN.V]
   return (
     <g data-obj="floating-static">
-      <g opacity={1 - 0.85 * edgeDim}>
+      <g opacity={1 - edgeDim}>
         <R1Edge P={P} t={t} reduced={A.reduced} backupP={backupP} tag={{ o: 1 }}
           nodes={{ BackupISP: { hi: bkHi, nameP: b === 0 ? typeP(A, 'provider0', 'BackupISP', 0.3) : 1 } }}
           segs={{ 'R1-ISP': { state: mainState, x: mainState === 'down' ? 1 : 0 } }}
@@ -1476,7 +1528,13 @@ function FloatingStatic({ A, P }) {
       {r250(null)}
       <g opacity={tblO}><RouteTable {...tbl} /></g>
       {phWait > 0.001 && <Txt x={506} y={493} s={19} w={800} anchor="end" o={phWait}>waiting</Txt>}
-      <LabStrip P={P} y={P ? 576 : 452} lab={27} text={P ? 'backup line, by itself' : 'a backup line that takes over by itself'} sub={P ? 'after next class · opens …1-8-dualstack.pkt' : 'after next class · opens brightwater-1-8-dualstack.pkt'} o={labO} p={typeP(A, 'twentyseven5', 'Lab 27 · a backup line that takes over by itself', 0.4)} />
+      {labO > 0.001 && (() => {
+        const pre = P ? 'Lab 27 · backup line + ' : 'Lab 27 · a backup line that takes over, plus '
+        const x0 = (P ? 24 : 40) + 54 + boldW(pre, P ? 19 : 20), w = boldW('address translation', P ? 19 : 20)
+        const by = P ? 604 : 478
+        return <Glow x0={x0 - 5} y0={by - 22} x1={x0 + w + 5} y1={by + 7} k={pulseOf(A, 'translation5', 1.2) * labO} />
+      })()}
+      <LabStrip P={P} y={P ? 576 : 452} lab={27} text={P ? 'backup line + address translation' : 'a backup line that takes over, plus address translation'} sub={P ? 'after next class · opens …1-8-dualstack.pkt' : 'after next class · opens brightwater-1-8-dualstack.pkt'} o={labO} p={typeP(A, 'twentyseven5', 'Lab 27 · a backup line that takes over, plus address translation', 0.4, 1.4)} />
       {/* rule card */}
       {ruleO > 0.001 && (() => {
         const bx = P ? [24, 450, 516, 560] : [120, 330, 840, 420]
@@ -1571,12 +1629,13 @@ function DynSteps({ A, P }) {
   const setO = b === 1 ? A.p('settings1', 0.3, 0.15) : b === 2 ? 1 - A.p('two2', 0.3) : 0
   const tradeO = b === 6 ? A.p('tradeoff6', 0.3) : 0
   // ---- the mini table row (desktop bottom lane)
-  const rowUpd = b === 0 ? A.p('updates0', 0.3) * (1 - A.p('updates0', 0.3, 1.3)) : 0
+  // b0 «updates»: the route moves to via North and HOLDS (amber); b1 «four» restores the direct route (a quick retype)
+  const rowUpd = b === 0 ? A.p('updates0', 0.3) : b === 1 && !A.on('four1') ? 1 : 0
   const rowText = b < 3 || (b === 3 && !A.on('table3')) ? (rowUpd > 0.5 ? 'O 10.2.0.1/32 via 172.16.1.2' : 'O 10.2.0.1/32 via 172.16.2.2') : 'O 10.1.0.1/32 via 172.16.1.2'
-  const rowP = b === 0 ? typeP(A, 'builds0', rowText) : b === 3 && A.on('table3') ? A.p('table3', 0.3) : 1
+  const rowP = b === 0 ? typeP(A, 'builds0', rowText) : b === 1 && A.on('four1') ? A.p('four1', 0.4, 0, x => x) : b === 3 && A.on('table3') ? A.p('table3', 0.3) : 1
   const rowO = !P ? (b === 0 ? A.p('builds0', 0.3) : 1) : 0
   const viaWarn = rowUpd > 0.5
-  const updFlick = b === 0 && A.on('updates0') && !A.on('updates0', 1.3)
+  const updFlick = (b === 0 && A.on('updates0')) || (b === 1 && !A.on('four1'))
   // ---- route chips travelling (b0 «tell», b2 groups)
   const movers = []
   const chipAlong = (from, to, k, text, key) => {
@@ -1657,7 +1716,7 @@ function DynSteps({ A, P }) {
       {rowO > 0.001 && (
         <g opacity={rowO} data-obj="mini table">
           <rect x={40} y={466} width={410} height={48} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-          <text x={56} y={497} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}>
+          <text x={56} y={497} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} xmlSpace="preserve" style={{ whiteSpace: 'pre', ...ZERO }}>
             <tspan>{typ(rowText, rowP).slice(0, 18)}</tspan><tspan fill={viaWarn ? WARN : PRI}>{typ(rowText, rowP).slice(18)}</tspan>
           </text>
           <Txt x={440} y={497} s={19} w={700} anchor="end" fill={SEC}>HQ</Txt>
@@ -1681,7 +1740,7 @@ function DynSteps({ A, P }) {
         )
       })()}
       {/* convergence bar */}
-      {recapO > 0.001 && <Txt x={40} y={430} s={19} w={800} anchor="start" o={recapO}>find · exchange · calculate · check</Txt>}
+      {recapO > 0.001 && <Txt x={40} y={412} s={19} w={800} anchor="start" o={recapO}>find · exchange · calculate · check</Txt>}
       {barO > 0.001 && (
         <g opacity={barO} data-obj="convergence bar">
           <Txt x={Bx.x0 - 8} y={Bx.y + 7} s={19} w={800} anchor="end">change</Txt>
@@ -1808,6 +1867,9 @@ function ProtoFamilies({ A, P }) {
   const mapX = b === 1 ? A.p('map1', 0.3) : b === 2 ? 1 - A.p('rip2', 0.3) : 0
   const ripText = 'RIP · Routing Information Protocol'
   const ripO = b === 2 ? A.p('rip2', 0.3) : 0
+  const objO = b === 2 ? A.p('objective2', 0.3) * (1 - A.p('hop2', 0.3)) : 0
+  const objText = `not in your objective${A.on('wait2') ? ' · details later' : ''}`
+  const objP = A.on('wait2') ? mix(21 / 37, 1, typeP(A, 'wait2', ' · details later')) : typeP(A, 'objective2', 'not in your objective')
   const pk2 = b === 2 ? A.p('passes2', 1.2, 0, x => x) : 0
   const hops = pk2 > 0.001 ? Math.min(3, 1 + Math.floor(pk2 * 3)) : 0
   const cntText = b === 2 ? (A.on('sixteen2') ? 'hop count · 15 max · 16 = unreachable' : A.on('fifteen2') ? 'hop count · 15 max' : hops ? `hop count: ${Array.from({ length: hops }, (_, i) => i + 1).join(', ')} hops` : A.on('hop2') ? 'metric: hop count' : '') : ''
@@ -1858,8 +1920,8 @@ function ProtoFamilies({ A, P }) {
   const stop6 = b === 6 ? A.p('forever6', 0.3) : 0
   // ---- the metric card (b7–b8)
   const mcO = b === 7 ? A.p('measure7', 0.4) : b > 7 ? 1 : 0
-  const mRows = [['RIP · hop count', 'hop7'], ['OSPF · cost', 'cost7'], ['EIGRP · bandwidth + delay', 'bandwidth7'], ['BGP · policy attributes', 'policy7']]
-  const MC = P ? { x0: 24, y0: 120, x1: 516, first: 190, pitch: 84, tag: [40, 26] } : { x0: 200, y0: 140, x1: 760, first: 210, pitch: 56, tag: [740, 0] }
+  const MT = [['RIP', 'hop count', 'hop7'], ['OSPF', 'cost', 'cost7'], ['EIGRP', 'bandwidth + delay', 'bandwidth7'], ['BGP', 'policy', 'policy7']]
+  const MTpos = i => (P ? [i % 2 ? 280 : 24, i < 2 ? 120 : 350] : [60 + i * 215, 150])
   const lowerO = A.p('lower7', 0.3)
   const routerRow = (i, extra) => {
     const Y = rowY[i]
@@ -1902,7 +1964,7 @@ function ProtoFamilies({ A, P }) {
             </g>
             : <g>
               <TagPill x={100} y={222} text="IGP" o={chipP('igp0')} />
-              <g opacity={chipP('igp0', 0.3)}><Txt x={180} y={218} s={19} w={700} anchor="start">interior gateway protocol</Txt><Txt x={180} y={242} s={19} w={600} anchor="start" fill={SEC}>(acronym list: internal)</Txt></g>
+              <g opacity={chipP('igp0', 0.3)}><Txt x={180} y={218} s={19} w={700} anchor="start">interior gateway protocol</Txt><Txt x={180} y={242} s={19} w={600} anchor="start" fill={SEC}>(CompTIA&apos;s acronym list</Txt><Txt x={180} y={264} s={19} w={600} anchor="start" fill={SEC}>says Internal)</Txt></g>
               <TagPill x={100} y={290} text="OSPF" o={chipP('ospf0')} />
               <TagPill x={196} y={290} text="EIGRP" o={chipP('eigrp0')} />
               <TagPill x={470} y={285} text="EGP" anchor="middle" o={chipP('egp0', 0.3)} />
@@ -1917,7 +1979,7 @@ function ProtoFamilies({ A, P }) {
           {routerRow(0, <>
             <Glow x0={rx[0] - 26} y0={rowY[0] - 26} x1={rx[0] + 26} y1={rowY[0] + 26} k={b1pulse} rx={26} />
             {bubble((rx[1] + rx[2]) / 2, rowY[0] - 34, 'South LAN · 1 away', b1a)}
-            {bubble((rx[0] + rx[1]) / 2, rowY[0] + 40, 'South LAN · 2 away', b1b, b1pulse)}
+            {bubble((rx[0] + rx[1]) / 2, rowY[0] + (P ? 56 : 40), 'South LAN · 2 away', b1b, b1pulse)}
             {mapX > 0.001 && <g opacity={mapX}><StoryGlyph kind="street" x={P ? 54 : 74} y={rowY[0] - 4} s={1} /><XBadge x={(P ? 54 : 74) + 14} y={rowY[0] - 16} s={0.5} tone="neutral" /></g>}
             {pk2 > 0.001 && pk2 < 0.999 && <Pkt x={mix(rx[0], rx[2], pk2)} y={rowY[0] - 22} t="" w={24} s={0.75} />}
             {loopK > 0.001 && <g opacity={loopK}>
@@ -1926,6 +1988,7 @@ function ProtoFamilies({ A, P }) {
               <OkDisc x={(rx[0] + rx[1]) / 2 + 36} y={rowY[0] - 26} o={loopOk} s={0.8} />
             </g>}
             {!P && ripO > 0.001 && <TagPill x={480} y={rowY[0] + 14} text={ripText} o={ripO} />}
+            {!P && objO > 0.001 && <TagPill x={480} y={rowY[0] + 54} text={objText} p={objP} o={objO} dashed c={SEC} />}
             {!P && cntText && <Txt x={480} y={rowY[0] + 52} s={19} w={800} anchor="start" fill={cntWarn ? WARN : PRI}>{cntText}</Txt>}
             {eigO > 0.001 && <TagPill x={P ? 40 : 480} y={P ? rowY[0] + 86 : rowY[0] + 84} text="EIGRP = advanced distance vector" o={eigO} />}
             {r1Final > 0.001 && !P && <TagPill x={480} y={rowY[0] + 14} text="RIP · EIGRP" o={1} />}
@@ -1955,7 +2018,8 @@ function ProtoFamilies({ A, P }) {
         </g>
       )}
       {/* RIP chip on phones: the top lane */}
-      {P && <TopChip P={P} text={A.on('fifteen2') ? 'RIP' : ripText} o={ripO * (1 - (b === 2 ? A.p('eigrp2', 0.3) : 0))} />}
+      {P && <TopChip P={P} text={A.on('fifteen2') ? 'RIP' : ripText} o={ripO * (1 - objO) * (1 - (b === 2 ? A.p('eigrp2', 0.3) : 0))} />}
+      {P && objO > 0.001 && <TopChip P={P} text={objText} p={objP} o={objO} />}
       {P && cntText && <Txt x={40} y={rowY[0] + 86} s={19} w={800} anchor="start" fill={cntWarn ? WARN : PRI} o={1 - (b === 2 ? A.p('eigrp2', 0.3) : 0)}>{cntText}</Txt>}
       {/* b5–b6: the analogy */}
       {anO > 0.001 && (
@@ -1982,17 +2046,45 @@ function ProtoFamilies({ A, P }) {
       )}
       {neqO > 0.001 && !P && <TopChip P={P} text="≠ where it breaks" o={neqO} warn={1} x={40} />}
       {neqO > 0.001 && P && <TopChip P={P} text="≠ where it breaks" o={neqO} warn={1} />}
-      {/* b7: the metric card */}
+      {/* b7: four metric tiles, each with a glyph the video already used, lit on its word */}
       {mcO > 0.001 && (
-        <g opacity={mcO} data-obj="metric card">
-          <rect x={MC.x0} y={MC.y0} width={MC.x1 - MC.x0} height={P ? 400 : 280} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-          <Txt x={MC.x0 + 20} y={MC.y0 + 34} s={20} w={900} anchor="start">{"Each protocol's metric"}</Txt>
-          {mRows.map(([txt, k], i) => {
-            const y = MC.first + i * MC.pitch
+        <g opacity={mcO} data-obj="metric tiles">
+          {MT.map(([name, metric, k], i) => {
+            const [x0, y0] = MTpos(i)
+            const w = P ? 236 : 200, h = P ? 210 : 260
+            const cx = x0 + w / 2
+            const gy = y0 + (P ? 58 : 80), ny = y0 + (P ? 116 : 150), my = y0 + (P ? 144 : 182), py = y0 + (P ? 182 : 226)
+            const on = A.p(k, 0.3)
+            const pk = pulseOf(A, k, 0.9)
             return (
-              <g key={i} opacity={A.p(k, 0.3)}>
-                <Txt x={MC.x0 + 24} y={y} s={20} w={800} anchor="start">{typ(txt, typeP(A, k, txt))}</Txt>
-                {i < 3 && <TagPill x={P ? MC.x0 + 24 : MC.tag[0]} y={P ? y + 30 : y - 7} text="lower = better" anchor={P ? 'start' : 'end'} o={lowerO} c={OK} />}
+              <g key={i}>
+                <Glow x0={x0 - 5} y0={y0 - 5} x1={x0 + w + 5} y1={y0 + h + 5} k={pk} rx={16} />
+                <rect x={x0} y={y0} width={w} height={h} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" strokeDasharray={on > 0.5 ? undefined : '7 6'} opacity={mix(0.5, 1, on)} />
+                <g opacity={on}>
+                  {i === 0 && <g>
+                    <line x1={cx - 50} y1={gy + 8} x2={cx + 50} y2={gy + 8} stroke={SEC} strokeWidth="2.6" />
+                    {[-50, 0, 50].map((dx, j) => <g key={j}><circle cx={cx + dx} cy={gy + 8} r="9" fill="var(--surface)" stroke={PRI} strokeWidth="2.2" /><Txt x={cx + dx} y={gy - 12} s={19} w={800} o={A.p(k, 0.2, 0.2 + j * 0.2)}>{j + 1}</Txt></g>)}
+                  </g>}
+                  {i === 1 && <g>
+                    <line x1={cx - 60} y1={gy} x2={cx + 60} y2={gy} stroke={SEC} strokeWidth="3" />
+                    <circle cx={cx - 60} cy={gy} r="6" fill={PRI} /><circle cx={cx + 60} cy={gy} r="6" fill={PRI} />
+                    <CostCircle x={cx} y={gy} text="1" />
+                  </g>}
+                  {i === 2 && <g>
+                    <path d={`M ${cx - 62} ${gy - 18} L ${cx + 62} ${gy - 6} L ${cx + 62} ${gy + 6} L ${cx - 62} ${gy + 18} Z`} fill={tint('var(--text-secondary)', 20)} stroke={PRI} strokeWidth="2" strokeLinejoin="round" />
+                    {[0, 1, 2].map(j => <circle key={j} cx={cx - 30 + j * 30} cy={gy + 30} r="4.5" fill={PRI} opacity={0.4 + 0.2 * j} />)}
+                  </g>}
+                  {i === 3 && <g>
+                    <line x1={cx - 56} y1={gy} x2={cx + 56} y2={gy} stroke={SEC} strokeWidth="4" strokeLinecap="round" />
+                    {[-56, -28, 0, 28, 56].map(dx => <line key={dx} x1={cx + dx} y1={gy - 8} x2={cx + dx} y2={gy + 8} stroke={SEC} strokeWidth="2" />)}
+                    <circle cx={cx + 28} cy={gy} r="11" fill="var(--surface)" stroke={PRI} strokeWidth="2.6" />
+                  </g>}
+                  <Txt x={cx} y={ny} s={22} w={900}>{name}</Txt>
+                  <Txt x={cx} y={my} s={19} w={700}>{metric}</Txt>
+                </g>
+                {i < 3
+                  ? <TagPill x={cx} y={py} text="lower = better" anchor="middle" o={lowerO} c={OK} />
+                  : <TagPill x={cx} y={py} text="chosen by policy" anchor="middle" o={on} c={SEC} />}
               </g>
             )
           })}
@@ -2009,6 +2101,14 @@ const OSPF_SLOTS = ['router ID', 'hellos', 'LSAs → Full', 'same map', 'SPF', '
 // StepTracker: n numbered dots and the current step's pill (desktop: the top lane's right half, pill end-anchored at
 // (920, 46); phone: the dots centred in the top lane, the pill replacing them while pillO > 0). Before any fill the pill
 // reads `empty` ("6 OSPF steps"). A local stand-in for np-1-8 FeatureTracker, whose empty pill always reads "N features".
+export function stepDotsX(P, slots, fill = [], empty = '') {
+  const N = slots.length
+  let cur = -1
+  for (let i = 0; i < N; i++) if (fill[i] > 0.001) cur = i
+  const pill = cur >= 0 ? `${cur + 1} · ${slots[cur]}` : empty
+  const pw = boldW(pill || ' ', 19) + 26
+  return Array.from({ length: N }, (_, i) => (P ? 270 - ((N - 1) * 26) / 2 + i * 26 : 920 - pw - 20 - (N - 1 - i) * 26))
+}
 function StepTracker({ P, slots, fill = [], pulse = [], o = 1, pillO = 0, empty = '' }) {
   if (o <= 0.001) return null
   const N = slots.length
@@ -2045,10 +2145,10 @@ function StepTracker({ P, slots, fill = [], pulse = [], o = 1, pillO = 0, empty 
   )
 }
 // LsaCard({ P, box, o, frameO, pulse, titleP, tiles: [0..1 × 3], mapO, tree (0..1: HQ's tree highlighted), dimHS (0..1:
-// the HQ–South line dims), tag }): the link-state database in the `full` layout's inner slot. Desktop: title "link-state
+// the `dimLink` line of the tiny map dims; 'HQ-South' | 'North-South'), tag }): the link-state database in the `full` layout's inner slot. Desktop: title "link-state
 // database", three tiles HQ / North / South and a tiny triangle map at the right. Phone (160 wide): the title on two lines,
 // three ≤ 44-wide tiles "HQ" / "N" / "S", no tiny map.
-function LsaCard({ P, box, o = 1, frameO = 1, pulse = 0, titleP = 0, tiles = [], mapO = 0, tree = 0, dimHS = 0, tag, tagO = 0 }) {
+function LsaCard({ P, box, o = 1, frameO = 1, pulse = 0, titleP = 0, tiles = [], mapO = 0, tree = 0, dimHS = 0, dimLink = 'HQ-South', tag, tagO = 0 }) {
   if (o <= 0.001) return null
   const [x0, y0, x1, y1] = box
   const filled = titleP > 0.001 || tiles.some(k => k > 0.001)
@@ -2079,8 +2179,8 @@ function LsaCard({ P, box, o = 1, frameO = 1, pulse = 0, titleP = 0, tiles = [],
       {!P && mapO > 0.001 && (
         <g opacity={mapO}>
           <line x1={tri[0][0]} y1={tri[0][1]} x2={tri[1][0]} y2={tri[1][1]} stroke={tree > 0.001 ? OK : PRI} strokeWidth={2 + 1.5 * tree} />
-          <line x1={tri[0][0]} y1={tri[0][1]} x2={tri[2][0]} y2={tri[2][1]} stroke={tree > 0.001 ? OK : PRI} strokeWidth={2 + 1.5 * tree} opacity={1 - 0.7 * dimHS} />
-          <line x1={tri[1][0]} y1={tri[1][1]} x2={tri[2][0]} y2={tri[2][1]} stroke={PRI} strokeWidth="2" opacity={1 - 0.5 * tree} />
+          <line x1={tri[0][0]} y1={tri[0][1]} x2={tri[2][0]} y2={tri[2][1]} stroke={tree > 0.001 ? OK : PRI} strokeWidth={2 + 1.5 * tree} opacity={dimLink === 'HQ-South' ? 1 - 0.7 * dimHS : 1} />
+          <line x1={tri[1][0]} y1={tri[1][1]} x2={tri[2][0]} y2={tri[2][1]} stroke={PRI} strokeWidth="2" opacity={(1 - 0.5 * tree) * (dimLink === 'North-South' ? 1 - 0.7 * dimHS : 1)} />
           {tri.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r="4.5" fill={PRI} />)}
         </g>
       )}
@@ -2142,18 +2242,20 @@ function OspfSteps({ A, P }) {
   const helloO = b === 2 ? A.p('ten2', 0.3) * (0.6 + 0.4 * A.p('reaches2', 0.3)) : b === 3 ? 1 : 0
   const quiet = b === 3 ? A.p('forty3', 0.3) * (1 - A.p('link3', 0.3, 0.6)) : 0
   const reset3 = b === 3 && A.on('link3', 0.6)
-  const hsState = (b === 3 && A.on('forty3') && !reset3) ? 'whatif' : (b === 8 && A.on('fails8') && !A.on('start8')) ? 'down' : 'up'
+  const hsState = (b === 3 && A.on('forty3') && !reset3) ? 'whatif' : 'up'
+  // b8's "for example" failure is North–South: HQ's best path to South doesn't use it, so the route card stays true
+  const nsDown = b === 8 && A.on('fails8') && !A.on('start8')
   const fullK = i => (b === 5 ? A.p('full5', 0.3, i * 0.2) : b === 6 ? 1 - A.p('four6', 0.3) : 0)
   const hnGlow = b === 4 ? A.p('tworouter4', 0.3) * (1 - A.p('mix4', 0.3)) : 0
   const lsaP5 = b === 5 ? A.p('lsas5', 1.0, 0, x => x) : 0
   const lsaP8 = b === 8 ? A.p('lsas8', 0.8, 0, x => x) : 0
   const lsas = []
   if (lsaP5 > 0.001 && lsaP5 < 0.999) [['HQ', 'North'], ['North', 'HQ'], ['HQ', 'South'], ['South', 'HQ'], ['North', 'South'], ['South', 'North']].forEach(([f2, t2]) => lsas.push({ from: f2, to: t2, p: lsaP5 }))
-  if (lsaP8 > 0.001 && lsaP8 < 0.999) { lsas.push({ from: 'HQ', to: 'North', p: lsaP8 }); lsas.push({ from: 'South', to: 'North', p: lsaP8 }) }
+  if (lsaP8 > 0.001 && lsaP8 < 0.999) { lsas.push({ from: 'North', to: 'HQ', p: lsaP8 }); lsas.push({ from: 'South', to: 'HQ', p: lsaP8 }) }
   const links = {
     'HQ-North': { hi: hnGlow, cost: P ? undefined : { text: 'FULL', o: fullK(0) } },
     'HQ-South': { state: hsState, cost: P ? undefined : { text: 'FULL', o: fullK(1) } },
-    'North-South': { cost: P ? undefined : { text: 'FULL', o: fullK(2) } },
+    'North-South': { cost: P ? undefined : { text: 'FULL', o: fullK(2) }, state: nsDown ? 'down' : 'up' },
   }
   // ---- cards
   const titleO = b === 0 ? A.p('ospf0', 0.4) : b === 1 ? 1 - A.p('id1', 0.3) : 0
@@ -2170,14 +2272,19 @@ function OspfSteps({ A, P }) {
   const areaO = b === 2 ? A.p('agree2', 0.3, P ? 0.15 : 0) : b === 3 ? 1 - A.p('forty3', 0.3) : 0
   const timO = b === 2 ? A.p('timers2', 0.3) : b === 3 ? 1 - A.p('forty3', 0.3) : 0
   const cdO = b === 3 ? A.p('forty3', 0.3, 0.15) * (1 - A.p('link3', 0.3, 0.6)) : 0
-  const cdN = b === 3 && A.on('forty3') ? Math.max(0, 40 - Math.floor(A.since('forty3') * 1)) : 40
-  const cdText = A.on('interval3') ? `dead interval · ${cdN} s` : `dead ${cdN} s`
+  const cdEl = b === 3 && A.on('forty3') ? (A.on('number3') ? A.since('forty3') - A.since('number3') : A.since('forty3')) : 0
+  const cdN = Math.max(0, 40 - Math.floor(Number.isFinite(cdEl) ? cdEl : 0))
+  // the pill keeps the number the narration holds on to; the countdown runs on a dim line under it and stops on «number»
+  const cdText = A.on('interval3') ? 'dead interval · 40 s' : 'dead 40 s'
+  const cdLine = `waiting… ${cdN} s left`
   const downQ = b === 3 ? A.p('declared3', 0.3) * (1 - A.p('link3', 0.3, 0.6)) : 0
   const cdPulse = pulseOf(A, 'number3', 1.0)
   // DR inset
   const insO = b === 4 ? A.p('ethernet4', 0.4) * (1 - A.p('tworouter4', 0.4)) : 0
-  const IC = P ? [270, 577] : [775, 158]
-  const IR = P ? 40 : 52
+  const IC = P ? [270, 345] : [480, 316]
+  const IR = P ? 88 : 96
+  const IBOX = P ? [24, 200, 516, 470] : [300, 160, 660, 440]
+  const savesO = b === 4 ? A.p('saves4', 0.3) * (1 - A.p('tworouter4', 0.4)) : 0
   const angs = [-90, -18, 54, 126, 198]
   const rPts = angs.map(a => [IC[0] + IR * Math.cos((a * Math.PI) / 180), IC[1] + IR * Math.sin((a * Math.PI) / 180) * (P ? 1.05 : 1)])
   const drO = A.p('designated4', 0.3), bdrO = A.p('backup4', 0.3)
@@ -2185,7 +2292,8 @@ function OspfSteps({ A, P }) {
   const swapsP = b === 4 ? A.p('swaps4', 1.2, 0, x => x) : 0
   const swapsO = b === 4 ? A.p('swaps4', 0.2) * (1 - A.p('dr4', 0.3)) : 0
   const drLines = b === 4 ? A.p('dr4', 0.4) : 0
-  const fullDrO = b === 4 ? A.p('shows4', 0.3) * (1 - A.p('shows4', 0.3, 2.0)) : 0
+  const fullDrO = b === 4 ? A.p('shows4', 0.3) * (1 - A.p('mix4', 0.3)) : 0
+  const fullDrText = A.on('elected4') ? 'FULL · DR · elected anyway' : 'FULL · DR'
   // LSA card (b5)
   const lsaCardO = b === 5 ? A.p('describes5', 0.3) : b === 6 ? 1 : b === 7 ? 1 - A.p('dijkstras7', 0.3) : 0
   const costTxt = A.on('costs5') ? ' · cost ?' : ''
@@ -2206,10 +2314,15 @@ function OspfSteps({ A, P }) {
   // b8
   const frameO = b === 8 ? A.p('fails8', 0.4) * (1 - A.p('start8', 0.4)) : 0
   const swO = b === 8 ? A.p('seconds8', 0.3) * (1 - A.p('start8', 0.3, 0.6)) : 0
+  const unchO = b === 8 ? A.p('seconds8', 0.3, 0.3) * (1 - A.p('start8', 0.3)) : 0
+  // b9 «fit»: the six tracker dots bracketed into the four steps
+  const GROUPS = [[0, 1, 'find', 'ids9'], [2, 2, 'exchange', 'dr9'], [3, 4, 'calculate', 'map9'], [5, 5, 'check', 'changes9']]
+  const dotX = stepDotsX(P, OSPF_SLOTS, fill, '6 OSPF steps')
+  const labX = P ? [120, 210, 315, 420] : [620, 710, 805, 890]
   // b9 strip
   const stripO = b === 9 ? A.p('neighbors9', 0.3) : 0
   const strip = [['1 · hellos → neighbors', 'neighbors9'], ['2 · LSAs', 'lsas9'], ['3 · same database', 'map9'], ['4 · SPF', 'calculation9']]
-  const stripGlow = pulseOf(A, 'order9', 1.0)
+  const stripGlow = pulseOf(A, 'order9', 1.0) + pulseOf(A, 'recap9', 1.0)
   const numPulse = pulseOf(A, 'sequence9', 0.8)
   // phone lower-band text card helper
   const lowCard = ({ o, lines, y0 = 524, h }) => (o > 0.001 ? (
@@ -2226,7 +2339,8 @@ function OspfSteps({ A, P }) {
         <rect x={P ? 24 : 30} y={P ? 70 : 66} width={P ? 492 : 900} height={P ? 446 : 462} rx="18" fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="10 7" />
         <Txt x={P ? 40 : 904} y={P ? 94 : 94} s={19} w={800} anchor={P ? 'start' : 'end'} fill={WARN}>for example</Txt>
       </g>}
-      <LsaCard P={P} box={inner} o={lcO} pulse={pulseOf(A, 'map0', 1.0)} titleP={lcTitle} tiles={tiles} mapO={lcMap} tree={treeK} dimHS={b === 8 ? A.p('updates8', 0.4) * (1 - A.p('start8', 0.3)) : 0} tag={P ? '×3' : undefined} tagO={P ? mapsO : 0} />
+      <LsaCard P={P} box={inner} o={lcO} frameO={b < 5 ? 0 : b === 5 ? A.p('full5', 0.4) : 1} titleP={lcTitle} tiles={tiles} mapO={lcMap} tree={treeK} dimLink="North-South" dimHS={b === 8 ? A.p('updates8', 0.4) * (1 - A.p('start8', 0.3)) : 0} tag={P ? '×3' : undefined} tagO={P ? mapsO : 0} />
+      <g opacity={1 - 0.8 * insO}>
       <ClinicRouters P={P} t={t} reduced={A.reduced} layout="full" routers={routers}
         lans={{ HQ: { text: '10.0.0.0/24' }, North: { text: '10.1.0.0/22' }, South: { text: '10.2.0.0/24' } }}
         links={links}
@@ -2239,12 +2353,14 @@ function OspfSteps({ A, P }) {
         {pencilO > 0.001 && <StoryGlyph kind="pencil" x={at.HQ[0] + (P ? 30 : 36)} y={at.HQ[1] - (P ? 26 : 30)} s={0.9} o={pencilO} />}
         {!P && areaO > 0.001 && <LinkChip x={270} y={277} anchor="end" text="area 0 = area 0 ✓" o={areaO} />}
         {!P && timO > 0.001 && <LinkChip x={240} y={311} anchor="end" text="10 / 40 ✓" o={timO} />}
-        {!P && cdO > 0.001 && <g><Glow x0={684} y0={258} x1={700 + boldW(cdText, 19) + 34} y1={296} k={cdPulse} rx={18} /><LinkChip x={690} y={277} anchor="start" text={cdText} o={cdO} warn={1} /></g>}
+        {!P && cdO > 0.001 && <g><Glow x0={634} y0={177} x1={650 + boldW(cdText, 19) + 34} y1={215} k={cdPulse} rx={18} /><LinkChip x={640} y={196} anchor="start" text={cdText} o={cdO} warn={1} /><Txt x={648} y={238} s={19} w={700} anchor="start" fill={SEC} o={cdO}>{cdLine}</Txt></g>}
         {downQ > 0.001 && <Lt x={downAt[0]} y={downAt[1]} s={19} w={800} anchor="start" fill={WARN} o={downQ}>down?</Lt>}
         {!P && fullDrO > 0.001 && <LinkChip x={270} y={277} anchor="end" text="FULL · DR" o={fullDrO} />}
+        {!P && fullDrO > 0.001 && <Lt x={255} y={313} s={19} w={700} anchor="end" o={fullDrO * A.p('elected4', 0.3)}>elected anyway</Lt>}
         {P && [0, 1, 2].map(i => { const id = LINK_IDS_A[i]; const c = G.chipAt(id, 'text'); return fullK(i) > 0.001 && <LinkChip key={id} x={c[0]} y={c[1]} text="FULL" o={fullK(i)} /> })}
         {!P && mapsO > 0.001 && <g opacity={mapsO}><MapGlyph x={100} y={330} /><MapGlyph x={860} y={330} /><Txt x={100} y={372} s={19} w={800}>same map</Txt><Txt x={860} y={372} s={19} w={800}>same map</Txt></g>}
       </ClinicRouters>
+      </g>
       {/* desktop cardTL: title card → route card */}
       {!P && titleO > 0.001 && (
         <g opacity={titleO} data-obj="ospf title">
@@ -2257,6 +2373,21 @@ function OspfSteps({ A, P }) {
       )}
       {P && lowCard({ o: titleO, lines: [['OSPF · Open Shortest Path First', typeP(A, 'ospf0', 'OSPF · Open Shortest Path First', 0.4)], [l3, A.p('openstandard0', 0.3), 700]] })}
       <g opacity={routeO}><RouteTable {...route} /></g>
+      {unchO > 0.001 && <g opacity={unchO}><OkDisc x={P ? 52 : 318} y={P ? 612 : 138} s={0.8} /><Txt x={P ? 72 : 56} y={P ? 618 : 206} s={19} w={700} anchor="start" fill={SEC}>{"HQ's route: unchanged"}</Txt></g>}
+      {b === 9 && GROUPS.map(([a, c, label, key], i) => {
+        const k = A.p('fit9', 0.3, i * 0.15)
+        if (k <= 0.001) return null
+        const x0 = dotX[a] - 10, x1 = dotX[c] + 10, cx = (x0 + x1) / 2
+        const pk = pulseOf(A, key, 1.0)
+        return (
+          <g key={i} opacity={k} data-obj="step bracket">
+            <path d={`M ${x0} 60 L ${x0} 66 L ${mix(x0, x1, k)} 66 L ${mix(x0, x1, k)} 60`} fill="none" stroke={SEC} strokeWidth="2" />
+            <line x1={cx} y1={66} x2={labX[i]} y2={72} stroke={SEC} strokeWidth="1.5" />
+            <Glow x0={labX[i] - boldW(label, 19) / 2 - 6} y0={72} x1={labX[i] + boldW(label, 19) / 2 + 6} y1={96} k={pk} rx={10} />
+            <Txt x={labX[i]} y={90} s={19} w={700} fill={SEC}>{label}</Txt>
+          </g>
+        )
+      })}
       {swO > 0.001 && <StoryGlyph kind="stopwatch" x={P ? 490 : 354} y={P ? 546 : 98} s={0.9} rot={A.p('seconds8', 0.6) * 90} o={swO} />}
       {/* cardTR / phone lower band: one thing at a time */}
       {!P && idCardO > 0.001 && (
@@ -2277,21 +2408,23 @@ function OspfSteps({ A, P }) {
       {P && areaO > 0.001 && <TagPill x={270} y={560} text="area 0 = area 0 ✓" anchor="middle" o={areaO} />}
       {P && timO > 0.001 && <TagPill x={270} y={598} text="10 / 40 ✓" anchor="middle" o={timO} />}
       {P && cdO > 0.001 && <TagPill x={270} y={560} text={cdText} anchor="middle" warn={1} o={cdO} glow={cdPulse} />}
+      {P && cdO > 0.001 && <Txt x={270} y={598} s={19} w={700} fill={SEC} o={cdO}>{cdLine}</Txt>}
       {insO > 0.001 && (
         <g opacity={insO} data-obj="dr inset">
-          <rect x={P ? 24 : cardTR[0]} y={P ? 520 : cardTR[1]} width={P ? 492 : 290} height={P ? 116 : 150} rx="12" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
+          <rect x={IBOX[0]} y={IBOX[1]} width={IBOX[2] - IBOX[0]} height={IBOX[3] - IBOX[1]} rx="14" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
           {rPts.map((q, i) => <line key={`s${i}`} x1={IC[0]} y1={IC[1]} x2={q[0]} y2={q[1]} stroke={SEC} strokeWidth="2" />)}
           {tangleO > 0.001 && rPts.map((q, i) => rPts.slice(i + 1).map((r, j) => <line key={`t${i}${j}`} x1={q[0]} y1={q[1]} x2={r[0]} y2={r[1]} stroke={WARN} strokeWidth="1.6" strokeDasharray="4 4" opacity={tangleO} />))}
           {swapsO > 0.001 && rPts.map((q, i) => rPts.slice(i + 1).map((r, j) => <rect key={`c${i}${j}`} x={mix(q[0], r[0], swapsP) - 5} y={mix(q[1], r[1], swapsP) - 4} width={10} height={8} rx="2" fill={PRI} opacity={swapsO} />))}
           {drLines > 0.001 && rPts.slice(1).map((q, i) => <g key={`d${i}`} opacity={drLines}><line x1={q[0]} y1={q[1]} x2={rPts[0][0]} y2={rPts[0][1]} stroke={PRI} strokeWidth="2.2" />{i > 0 && <line x1={q[0]} y1={q[1]} x2={rPts[1][0]} y2={rPts[1][1]} stroke={PRI} strokeWidth="1.8" strokeDasharray="5 4" />}</g>)}
-          <rect x={IC[0] - 14} y={IC[1] - 7} width={28} height={14} rx="3" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
-          {rPts.map((q, i) => <Dev key={`r${i}`} type="router" x={q[0]} y={q[1]} s={0.36} />)}
-          <TagPill x={rPts[0][0] + 14} y={rPts[0][1] - 2} text="DR" anchor="start" o={drO} w={44} />
-          <TagPill x={rPts[1][0] + 14} y={rPts[1][1]} text="BDR" anchor="start" o={bdrO} w={56} />
-          <Txt x={P ? 40 : 646} y={P ? 546 : 108} s={19} w={800} anchor="start">Ethernet</Txt>
+          {rPts.map((q, i) => <Dev key={`r${i}`} type="router" x={q[0]} y={q[1]} s={0.6} />)}
+          <TagPill x={rPts[0][0] + 24} y={rPts[0][1] - 4} text="DR" anchor="start" o={drO} w={44} />
+          <TagPill x={rPts[1][0] + 24} y={rPts[1][1]} text="BDR" anchor="start" o={bdrO} w={56} />
+          <Txt x={IBOX[0] + 16} y={IBOX[1] + 28} s={19} w={800} anchor="start">one Ethernet network</Txt>
+          <rect x={IC[0] - 22} y={IC[1] - 10} width={44} height={20} rx="4" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
         </g>
       )}
-      {P && fullDrO > 0.001 && <TagPill x={270} y={560} text="FULL · DR" anchor="middle" o={fullDrO} />}
+      {savesO > 0.001 && <TagPill x={P ? 270 : 480} y={P ? 500 : 470} text="fewer exchanges ✓" anchor="middle" o={savesO} c={OK} />}
+      {P && fullDrO > 0.001 && <TagPill x={270} y={560} text={fullDrText} anchor="middle" o={fullDrO} />}
       {lsaCardO > 0.001 && (P
         ? lowCard({ o: lsaCardO * (b === 6 ? 1 - A.p('four6', 0.3) : 1), lines: [["HQ's links:", 1], [`to North${costTxt}`, A.p('links5', 0.3), 700], [`its LAN${costTxt}`, A.p('networks5', 0.3), 700]] })
         : <g opacity={lsaCardO}>
