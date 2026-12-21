@@ -4,8 +4,6 @@
  "floating-b5|hidden|internet",
  "ospf-b8|hidden|LSA",
  "ospf-b8|over|LSA ✕ LSA",
- "phone ospf-b5|hidden|1.1.1.1",
- "phone ospf-b5|over|1.1.1.1 ✕ LSA",
- "static-b4|hidden|internet",
- "static-b8|hidden|South"
+ "phone ospf-b8|hidden|LSA",
+ "phone ospf-b8|over|LSA ✕ LSA"
 ]
