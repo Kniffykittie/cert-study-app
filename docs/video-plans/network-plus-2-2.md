@@ -330,7 +330,7 @@ files as they are. Each item says what the video does about it.
    **10.1.0.0/22** (Labs 18, 22, 26), and chapter 3.5's Lab 50 (lines 7741–7778) says "Brightwater has bought the North
    clinic across town… North gets its own block, **10.62.0.0/16**, so it can never overlap with **headquarters'
    10.61.0.0/16**", i.e. 10.61.x is headquarters there. A learner who follows the story meets three different North
-   clinics. **The video follows Lab 31 exactly** ("the North clinic's renovated closet… a different Packet Tracer file,
+   clinics. **FIXED in the book (lead, commit 24f8549):** the 10.61 network is now "headquarters" in Labs 30–38 and chapter 2.4; North is always the separate 10.62 clinic. The video says "headquarters' renovated closet". (Original note: the video followed Lab 31 exactly ("the North clinic's renovated closet… a different Packet Tracer file,
    built from scratch in Lab thirty-one", svi-route b0, with a "new file · Lab 31" tag) and never calls it HQ or links it
    to the three-clinic routers. Suggested fix (owner's call; it touches 20+ labs): rename Lab 31's site in its briefing /
    description / debrief to "the main clinic's renovated wing" (so 10.61.x = headquarters everywhere, matching Lab 50),
@@ -533,7 +533,7 @@ predicts, and the slow parts the brief names (the tag fields, the SVI up / down 
   **172.16.40.195/27**, gateway .193. The native mismatch (Lab 30 step 6): BldgSW2's side set to native 1, BldgSW's 999;
   BldgSW2's console logs `%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on FastEthernet0/23 (1), with
   BldgSW FastEthernet0/23 (999)`.
-- **The North clinic's renovated closet (Lab 31, CORE_TOPOLOGY lines 232–247; a new file, brightwater-2-2-core.pkt):**
+- **Headquarters' renovated closet (Lab 31, CORE_TOPOLOGY lines 232–247; a new file, brightwater-2-2-core.pkt):**
   **CoreSW** (3560-24PS, layer 3, PoE ports): **Vlan10 10.61.10.1/24**, **Vlan20 10.61.20.1/24**, **Vlan50 10.61.50.1/24**,
   `ip routing`; **StaffPC2** Fa0/1 VLAN 10 **10.61.10.10** (gw .1); **ExamPC2** Fa0/2 VLAN 20 **10.61.20.10** (gw
   10.61.20.1); **IP Phone 7960** on **Fa0/3** (`switchport access vlan 10`, `switchport voice vlan 50`, PoE), **LobbyPC**
@@ -542,13 +542,13 @@ predicts, and the slow parts the brief names (the tag fields, the SVI up / down 
   **10.61.50.21** (the phone) and **10.61.10.21** (LobbyPC) (alignment item 8). Before the phone is plugged in, `show ip
   interface brief` shows **Vlan50 up/down** (Lab 31 step 2); after it, **up/up** (step 3). With Fa0/2 shut, **Vlan20
   up/down** and **10.61.20.0/24** leaves `show ip route` (step 2).
-- **The site name:** the video says "the North clinic's renovated closet" exactly as Lab 31 does, and nothing else about
-  "North" (alignment item 1).
+- **The site name:** the video says "headquarters' renovated closet" exactly as Lab 31 now does, and never says
+  "North" (alignment item 1, fixed in the book).
 - **Spoken numbers** are words (Shared sections → Spoken-number conventions); the three printed IOS lines the narration
   quotes are "negotiation of trunking, off" (trunk-config b7), "inactive" (vlan-db b8) and "up, down" (svi-up).
 
 ## Story
-- **Cold open (the problem):** a desk at the North clinic's renovated floor: one wall jack, one cable, an IP phone, and a
+- **Cold open (the problem):** a desk on headquarters' renovated floor: one wall jack, one cable, an IP phone, and a
   PC plugged into the back of the phone. Both get addresses from DHCP, and they land in two different subnets
   (10.61.50.21 and 10.61.10.21), with separate pools, and the phone's calls get priority over the PC's downloads. "How
   does one switch port do all that?" Promise: four settings (VLANs, 802.1Q tags, SVIs, the voice VLAN).
@@ -595,11 +595,11 @@ Set from frame 1: CoreMap `desk` at 100% (CoreSW, the cable fa3, the IP phone, t
 ("CoreSW", "IP phone", "LobbyPC"); no port tag, no addresses, no hulls, no L3 badge, no SVI row; the top lane and the
 right column (desktop x 560–920) empty. Phone: CoreMap `desk` phone geometry; the lower band (y 420–640) empty.
 
-b0 SAY: "Here's a desk at the North clinic, after its renovation. One network jack in the wall, one cable, and two devices: an IP phone, and a PC plugged into the back of the phone."
+b0 SAY: "Here's a desk at Brightwater's headquarters, after its renovation. One network jack in the wall, one cable, and two devices: an IP phone, and a PC plugged into the back of the phone."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «desk» | a desk | a dashed "desk" outline draws around the phone and LobbyPC (x 230–560, y 280–420, 0.6 s) | outline x 90–470, y 250–400 |
-| «renovation» | North clinic, renovated | top-lane tag "North clinic · renovated" | top lane |
+| «renovation» | headquarters, renovated | top-lane tag "headquarters · renovated" | top lane |
 | «jack» | one network jack | a wall-jack glyph (rounded box with an RJ45 slot, 28 × 22) pops on fa3 where it meets the desk outline (300, 280) | (150, 250) |
 | «cable» | one cable | fa3 pulses top to bottom (0.6 s) | = |
 | «phone» | an IP phone | the phone glows | = |
@@ -1496,11 +1496,11 @@ Set from frame 1: CoreMap `core` with CoreSW, StaffPC2 (Fa0/1) and ExamPC2 (Fa0/
 LobbyPC and fa3 at 0; the SVI row empty (no boxes); no L3 badge, no file tag. Desktop band y 440–516 empty. Phone: CoreMap
 `core` phone geometry; the lower band y 420–640 empty.
 
-b0 SAY: "For the second use of SVIs, we go back to the North clinic's renovated closet from the opening. That's a different Packet Tracer file, built from scratch in Lab thirty-one. Its one switch, CoreSW, is a layer three switch: a switch that can also route."
+b0 SAY: "For the second use of SVIs, we go back to headquarters' renovated closet from the opening. That's a different Packet Tracer file, built from scratch in Lab thirty-one. Its one switch, CoreSW, is a layer three switch: a switch that can also route."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «second» | the second use | top-lane chip "SVI use 2: routing" | top lane |
-| «closet» | the North clinic's closet | the chip retypes "North clinic · renovated" | = |
+| «closet» | headquarters' closet | the chip retypes "headquarters · renovated" | = |
 | «file» | a different file | fileTag "new file · brightwater-2-2-core.pkt" under CoreSW's name | "new file · …2-2-core.pkt" |
 | «thirty-one» | Lab 31 | the fileTag gains "· Lab 31" | second line "Lab 31" |
 | «CoreSW» | CoreSW | CoreSW glows | = |
@@ -2018,7 +2018,7 @@ Learning path: the 2.2 `PATHS` entry in "Shared sections" (video 1 → pages 1�
 | Finding | How this plan handles it |
 |---|---|
 | **2.1 · the picture lagging the narration** (route cards with stale values, a ✓ on the wrong PCs) | Every state change has its own cue and every beat says what resets: the end tags retype on «ninety-nine» / «back» / «fix» (native), «Picture» / «both» (hopping); the IfBriefCard rows retype on «drops» / «back» (svi-up); the Vlan50 box flips on «changed» (voice b6); the "Access Mode VLAN: 30 (Inactive)" line clears on «ping» (vlan-db b9) |
-| **2.1 · story clashes with the labs** | The addresses table is copied from the labs (Labs 28–31); Lab 29's audit items in its step order; the native mismatch in Lab 30 step 6's exact direction (alignment 6); the "North clinic" named exactly as Lab 31 names it, with the three-North conflict filed (alignment 1); DHCP leases flagged for a build check (alignment 8); the QoS claim hedged where Lab 31 doesn't configure it (alignment 11) |
+| **2.1 · story clashes with the labs** | The addresses table is copied from the labs (Labs 28–31); Lab 29's audit items in its step order; the native mismatch in Lab 30 step 6's exact direction (alignment 6); "headquarters" named exactly as Lab 31 (after the book fix) names it, with the three-North conflict filed (alignment 1); DHCP leases flagged for a build check (alignment 8); the QoS claim hedged where Lab 31 doesn't configure it (alignment 11) |
 | **2.1 · subtitles: labels before their numbers, long spoken numbers** | "VLAN" / "port" / "interface" always share a phrase with their number (Spoken-number conventions); every SAY run through the real phraseChunks at phone 8 / 72 and desktop 9 / 90: 0 chunks over budget, 0 phone blocks too wide (Motion plan check) |
 | **2.1 · a fix can move the problem** | Lanes are named per beat (top lane one chip at a time; the band holds one card; the right column and the card zones are given coordinates per scene); round 2 of the panel is planned if round 1 rebuilds scenes |
 | 1.8 · order of operations stated loosely | The voice VLAN sequence is in the page's order (power → CDP/LLDP-MED → tag + CoS → DHCP → the PC untagged); the SVI rule is the page's three conditions, "and at least one port"; deletion: "keeps its assignment… doesn't come back on its own… Recreate"; double tagging: outer stripped at the FIRST switch, inner read at the SECOND (hopping b2–b3) |
