@@ -1,8 +1,8 @@
 // Narrated video lesson for chapter 2.2 (Switching technologies and features), PART 1 of 2: "VLANs, trunks, and SVIs"
 // (chapter pages 1–6: switching-basics, vlans, trunking, native-vlan, voice-vlan, svi). An ORIGINAL script written for
 // listening, in the teacher voice, following the version 2 template documented at the top of ch-1-1-lesson.js. Part 2
-// ("Links and loops", pages 7–12) is ch-2-2b-lesson.js. It replaces the chapter's v1 pilot (ch-2-2-pilot-lesson.js), which
-// learners keep seeing until these two parts ship (lessons.js).
+// ("Links and loops", pages 7–12) is ch-2-2b-lesson.js. The two parts replaced the chapter's v1 pilot when they shipped
+// (2026-12-21, after the full five-reviewer panel in two rounds); the pilot files were deleted.
 //
 // SOURCE OF TRUTH: the approved video plan, docs/video-plans/network-plus-2-2.md (APPROVED v2.2), which also holds the
 // sections both parts share (the chapter map, the learning path, the class-plan rows of both parts, LAB_DESC_2_2, the

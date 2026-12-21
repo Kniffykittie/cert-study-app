@@ -1,6 +1,4 @@
 // chapter 2.2's v1 pilot (one legacy lesson): what learners see until the two new parts ship
-import LESSON_NP_2_2_PILOT from './network-plus/lessons/ch-2-2-pilot-lesson'
-import AUDIO_NP_2_2_PILOT from './network-plus/lessons/ch-2-2-pilot-audio'
 import LESSON_NP_1_1 from './network-plus/lessons/ch-1-1-lesson'
 import AUDIO_NP_1_1 from './network-plus/lessons/ch-1-1-audio'
 import LESSON_NP_1_1B from './network-plus/lessons/ch-1-1b-lesson'
@@ -83,13 +81,8 @@ const LESSONS = {
     // two parts, still being built (not recorded yet: the audio modules ch-2-1-audio.js and ch-2-1b-audio.js are added
     // after recording, as `audio:` on each part; remove `draft` when the videos ship)
     '2.1': [{ ...LESSON_NP_2_1, audio: AUDIO_NP_2_1 }, { ...LESSON_NP_2_1B, audio: AUDIO_NP_2_1B }],
-    // two parts, still being built (not recorded yet: the audio modules ch-2-2-audio.js and ch-2-2b-audio.js are added
-    // after recording, as `audio:` on each part). Until they ship, learners keep the v1 pilot (ch-2-2-pilot-*.js), and
-    // the new parts replace it only when drafts are shown. To ship: drop the pilot branch (and its files), keep the array
-    // without `draft`.
-    '2.2': SHOW_DRAFTS
-      ? [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2, draft: true }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B, draft: true }]
-      : { ...LESSON_NP_2_2_PILOT, audio: AUDIO_NP_2_2_PILOT },
+    // two parts (shipped 2026-12-21 after the full panel in two rounds; they replaced the v1 pilot)
+    '2.2': [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B }],
   },
 }
 
@@ -175,9 +168,8 @@ const PATHS = {
       { kind: 'quiz' },
     ],
     // the same block is in both 2.2 plans (Part 1's "Shared sections → The learning path"): 2.1's shape. Lab 30 opens Lab
-    // 29's save (a chain); Lab 31 is a new file. Only with the new two-part lessons: while they are drafts, learners keep
-    // the v1 pilot (one video) and its default path, exactly as before (null = no custom path). To ship: drop the ternary.
-    '2.2': SHOW_DRAFTS ? [
+    // 29's save (a chain); Lab 31 is a new file.
+    '2.2': [
       { kind: 'video', part: 1 },
       { kind: 'pages', from: 1, to: 6 },
       { kind: 'labs', ids: ['ch2-2-vlans-done-properly'] },
@@ -185,7 +177,7 @@ const PATHS = {
       { kind: 'pages', from: 7, to: 12 },
       { kind: 'labs', ids: ['ch2-2-two-switches-one-loop', 'ch2-2-switch-that-routes'] },
       { kind: 'quiz' },
-    ] : null,
+    ],
   },
 }
 
