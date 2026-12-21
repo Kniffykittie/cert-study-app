@@ -167,13 +167,14 @@ const LESSON_2_2 = {
     {
       id: 'open',
       title: 'One jack, two networks',
+      short: 'One jack, two nets',
       noIntro: true,
       page: 'voice-vlan',
       visual: { kind: 'anim', name: 'desk-open' },
       beats: [
         // b0
         {
-          say: 'Here\'s a desk at Brightwater\'s headquarters, after its renovation. One network jack in the wall, one cable, and two devices: an IP phone, and a PC plugged into the back of the phone.',
+          say: 'Here\'s a desk at Brightwater\'s headquarters, after its renovation. One network jack in the wall, one cable, and two devices: an IP phone, and a PC, LobbyPC, plugged into the back of the phone.',
           cues: { desk0: 'desk', renovation0: 'renovation', jack0: 'jack', cable0: 'cable', phone0: 'phone', pc0: 'pc', back0: 'back' },
         },
         // b1
@@ -188,7 +189,7 @@ const LESSON_2_2 = {
         },
         // b3
         {
-          say: 'By the end of today\'s class, you\'ll be able to explain every step of it. It takes four settings: VLANs, eight oh two dot one Q tags, switch virtual interfaces, and the voice VLAN.',
+          say: 'By the end of today\'s class, you\'ll be able to explain every step of it. It takes four ideas: VLANs, eight oh two dot one Q tags, switch virtual interfaces, and the voice VLAN.',
           cues: { class3: 'class', explain3: 'explain', four3: 'four', vlans3: 'vlans', tags3: 'tags', interfaces3: 'interfaces', voice3: 'voice' },
         },
       ],
@@ -390,7 +391,7 @@ const LESSON_2_2 = {
       beats: [
         // b0
         {
-          say: 'Lab twenty-nine starts with Dana\'s audit of this switch, five items: where the VLANs are stored, no remote management, trunks carrying every VLAN, a native VLAN that\'s still VLAN one, and unchecked desk ports. You\'ll tick off every one. First: where do those VLANs actually live?',
+          say: 'Lab twenty-nine starts with Dana\'s audit of this switch, five items: where the VLANs are stored, trunks carrying every VLAN, unchecked desk ports, a native VLAN that\'s still VLAN one, and no remote management. You\'ll tick off every one. First: where do those VLANs actually live?',
           cues: { twentynine0: 'twentynine', audit0: 'audit', stored0: 'stored', management0: 'management', carrying0: 'carrying', still0: 'still', desk0: 'desk', tick0: 'tick', live0: 'live' },
         },
         // b1
@@ -406,8 +407,8 @@ const LESSON_2_2 = {
         },
         // b3
         {
-          say: 'VLAN numbers come in ranges, and the exam asks about them. VLAN one is the default: every port starts in it, and it can\'t be deleted. Two to one thousand one is the normal range, the VLANs you create.',
-          cues: { ranges3: 'ranges', exam3: 'exam', one3: 'one', deleted3: 'deleted', normal3: 'normal', create3: 'create' },
+          say: 'VLAN numbers come in ranges, and the exam asks about them. You\'ll memorize only three facts; the rest you just need to recognize. VLAN one is the default: every port starts in it, and it can\'t be deleted. Two to one thousand one are the normal-range VLANs you create.',
+          cues: { ranges3: 'ranges', exam3: 'exam', one3: 'one', deleted3: 'deleted', normal3: 'normalrange', create3: 'create' },
         },
         // b4
         {
@@ -442,12 +443,12 @@ const LESSON_2_2 = {
         },
         // b10
         {
-          say: 'One twist for the exam. Assign a port to a VLAN that doesn\'t exist yet, say VLAN forty, and a Cisco switch in its default VTP mode creates that VLAN for you, named VLAN zero zero four zero. Deleting is what hurts. Assigning creates.',
+          say: 'One twist for the exam. Assign a port to a VLAN that doesn\'t exist yet, say VLAN forty, and a Cisco switch, with its default settings, creates that VLAN for you, named VLAN zero zero four zero. Deleting is what hurts. Assigning creates.',
           cues: { twist10: 'twist', exist10: 'exist', forty10: 'forty', creates10: 'creates', named10: 'named', hurts10: 'hurts', assigning10: 'assigning' },
         },
         // b11
         {
-          say: 'VTP is Cisco\'s protocol for copying the VLAN list from one switch to others, once it\'s set up. Many networks set it to transparent, where a switch won\'t take other switches\' lists, or turn it off, because one wrong switch can overwrite everyone\'s list. Without it, each switch keeps its own list, so a VLAN has to exist on every switch it crosses. Knowing what VTP is, is enough for now.',
+          say: 'VTP is Cisco\'s protocol for copying the VLAN list from one switch to others, once it\'s set up. Many networks set it to transparent, where a switch won\'t take other switches\' lists, or turn it off, because one wrong switch can overwrite everyone\'s list. With no VTP domain, as at Brightwater, each switch keeps its own list, so a VLAN has to exist on every switch it crosses. Knowing what VTP is, is enough for now.',
           cues: { vtp11: 'vtp', copying11: 'copying', set11: 'set', transparent11: 'transparent', lists11: 'lists', off11: 'off', overwrite11: 'overwrite', own11: 'own', every11: 'every', enough11: 'enough' },
         },
         // b12 (exam pin)
@@ -473,7 +474,7 @@ const LESSON_2_2 = {
         },
         // b2
         {
-          say: 'Inside those four bytes are four fields. First, sixteen bits called the TPID, the tag protocol identifier, and for this tag it\'s always the hex value eight one zero zero. It sits exactly where the type field used to be, and it says: a VLAN tag follows.',
+          say: 'Inside those four bytes are four fields. First, sixteen bits called the TPID, the tag protocol identifier, and for this tag it\'s always the hex value eight one zero zero. It sits where the type field normally starts, pushing the type field four bytes along, and it says: a VLAN tag follows.',
           cues: { fields2: 'fields', sixteen2: 'sixteen', tpid2: 'tpid', identifier2: 'identifier', hex2: 'hex', type2: 'type', follows2: 'follows' },
         },
         // b3
@@ -489,7 +490,7 @@ const LESSON_2_2 = {
         },
         // b5
         {
-          say: 'Two to the twelfth is four thousand ninety-six values. Zero and four thousand ninety-five are reserved, so usable VLANs run from one to four thousand ninety-four. If you reached straight for powers of two, that\'s exactly the habit chapter one point seven built.',
+          say: 'Two to the twelfth is four thousand ninety-six values. Zero and four thousand ninety-five are reserved, so usable VLANs run from one to four thousand ninety-four. If you reached for powers of two, good: that\'s the habit chapter one point seven built.',
           cues: { twelfth5: 'twelfth', zero5: 'zero', ninetyfive5: 'ninetyfive', usable5: 'usable', reached5: 'reached', powers5: 'powers', built5: 'built' },
         },
         // b6
@@ -514,7 +515,7 @@ const LESSON_2_2 = {
         },
         // b10
         {
-          say: 'One more number. A full-size Ethernet frame is one thousand five hundred eighteen bytes: fourteen of header, up to one thousand five hundred of data, and four of error check at the end. The tag adds four, so a full-size tagged frame is one thousand five hundred twenty-two. Switches allow for that automatically.',
+          say: 'One more number. A full-size Ethernet frame is one thousand five hundred eighteen bytes: fourteen of header, the two MAC addresses and the type, up to one thousand five hundred of data, and four of error check at the end. The tag adds four, so a full-size tagged frame is one thousand five hundred twenty-two. Switches allow for that automatically.',
           cues: { number10: 'number', eighteen10: 'eighteen', fourteen10: 'fourteen', data10: 'data', check10: 'check', adds10: 'adds', twentytwo10: 'twentytwo', automatically10: 'automatically' },
         },
         // b11 (exam pin)
@@ -529,28 +530,28 @@ const LESSON_2_2 = {
       beats: [
         // b0
         {
-          say: 'On BldgSW, configuring a trunk is one line on the port: switchport mode trunk. A switch like CoreSW, which you\'ll meet later today, also speaks Cisco\'s older trunk format, ISL, so it needs one more line first, to pick the standard tag; the screen shows it. By default, a trunk carries every VLAN, and Dana\'s list says both of BldgSW\'s trunks do exactly that.',
-          cues: { configuring0: 'configuring', port0: 'port', coresw0: 'coresw', format0: 'format', isl0: 'isl', line0b: 'line#2', standard0: 'standard', screen0: 'screen', every0: 'every', list0: 'list', both0: 'both' },
+          say: 'On BldgSW, configuring a trunk is one line on the port: switchport mode trunk. Some switches, like CoreSW, which you\'ll meet later today, also speak an old Cisco tag format, so they need one line first to pick the standard: switchport trunk encapsulation dot one Q. By default, a trunk carries every VLAN, and Dana\'s list says both of BldgSW\'s trunks do exactly that.',
+          cues: { configuring0: 'configuring', port0: 'port', coresw0: 'coresw', format0: 'format', isl0: 'old', line0b: 'line#2', standard0: 'standard', screen0: 'encapsulation', every0: 'every', list0: 'list', both0: 'both' },
         },
         // b1
         {
-          say: 'BldgSW has two trunks: G zero slash one, up to NewBldg, and G zero slash two, up to BldgR2, the standby router for the staff gateway. Show interfaces trunk lists both, allowing VLANs one to one thousand five. A real switch shows one to four thousand ninety-four.',
+          say: 'BldgSW has two trunks: G zero slash one, up to NewBldg, and G zero slash two, up to BldgR2, the standby router for the staff gateway. In Packet Tracer, show interfaces trunk lists both, allowing VLANs one to one thousand five; a real Cisco switch shows one to four thousand ninety-four. Either way, that means every VLAN.',
           cues: { two1: 'two', newbldg1: 'newbldg', bldgr21: 'bldgr2', standby1: 'standby', lists1: 'lists', five1: 'five', real1: 'real' },
         },
         // b2
         {
-          say: 'Why does that matter? BldgR2 only stands in for the VLAN ten gateway. Yet ExamPC\'s broadcast from earlier climbed this cable too, like every broadcast from VLANs twenty and thirty, for nothing. And every extra VLAN on a link is one more path for an attacker.',
-          cues: { matter2: 'matter', ten2: 'ten', exampcs2: 'exampcs', bc2: 'broadcast#2', nothing2: 'nothing', extra2: 'extra', attacker2: 'attacker' },
+          say: 'Why does that matter? BldgR2 only stands in for the VLAN ten gateway. Yet remember ExamPC\'s broadcast? I set BldgR2 aside then, but that broadcast climbed this cable too, like every broadcast from VLANs twenty and thirty, for nothing. And every extra VLAN on a link is one more path for an attacker.',
+          cues: { matter2: 'matter', ten2: 'ten', exampcs2: 'exampcs', bc2: 'broadcast#3', nothing2: 'nothing', extra2: 'extra', attacker2: 'attacker' },
         },
         // b3
         {
-          say: 'So list only the VLANs each trunk needs, with switchport trunk allowed vlan. On G zero slash one, VLANs ten, twenty, thirty, and ninety-nine for management. On G zero slash two, VLAN ten alone. That\'s step four of Lab twenty-nine. Trunks, done: two of five.',
-          cues: { list3: 'list', allowed3: 'allowed', one3: 'one', management3: 'management', alone3: 'alone', four3: 'four', done3: 'done' },
+          say: 'So list only the VLANs each trunk needs, with switchport trunk allowed vlan. On G zero slash one, VLANs ten, twenty, thirty, and ninety-nine for management. On G zero slash two, VLAN ten alone. You\'ll trim both trunks yourself in Lab twenty-nine. That\'s item two, done: two of five.',
+          cues: { list3: 'list', allowed3: 'allowed', one3: 'one', management3: 'management', alone3: 'alone', four3: 'trim', done3: 'done' },
           sfx: [['pop', 'done3']],
         },
         // b4
         {
-          say: 'Here\'s a trap from the job. That command replaces the whole list, which is what you wanted a moment ago. Picture a trunk carrying VLANs ten and twenty, and someone types allowed vlan seventy to add a printer VLAN. Ten and twenty are gone. To add one, there\'s a keyword: add.',
+          say: 'Here\'s a trap from the job. That command replaces the whole list, which is what you wanted a moment ago. Picture a trunk carrying VLANs ten and twenty, and someone types allowed vlan seventy to add a printer VLAN. Ten and twenty are gone. To add one, type the keyword add: switchport trunk allowed vlan add seventy.',
           cues: { trap4: 'trap', replaces4: 'replaces', wanted4: 'wanted', picture4: 'picture', seventy4: 'seventy', gone4: 'gone', keyword4: 'keyword' },
         },
         // b5
@@ -565,8 +566,8 @@ const LESSON_2_2 = {
         },
         // b7
         {
-          say: 'One more item from Dana\'s list, the desk ports, and it\'s the last step of Lab twenty-nine: check a desk port\'s switchport details for the words negotiation of trunking, off. Setting mode access is what turns it off. The desk ports, done: three of five.',
-          cues: { item7: 'item', ports7: 'ports', step7: 'step', details7: 'details', trunking7: 'trunking', access7: 'access', done7: 'done' },
+          say: 'One more item from Dana\'s list, the desk ports, and it\'s how Lab twenty-nine ends: check a desk port\'s switchport details for the words negotiation of trunking, off. Setting mode access is what turns it off. The desk ports, done: three of five.',
+          cues: { item7: 'item', ports7: 'ports', step7: 'ends', details7: 'details', trunking7: 'trunking', access7: 'access', done7: 'done' },
           sfx: [['pop', 'done7']],
         },
       ],
@@ -595,18 +596,18 @@ const LESSON_2_2 = {
         },
         // b3
         {
-          say: 'In VLAN nine ninety-nine. BldgSW sees no tag, so it files the frame under its own native VLAN. Two separate VLANs, silently joined into one. If you followed the frame to the far end and asked which native VLAN that switch uses, that\'s exactly how to think about trunks.',
-          cues: { ninetynine3: 'ninetynine', tag3: 'tag', own3: 'own', joined3: 'joined', followed3: 'followed', far3: 'far', uses3: 'uses' },
+          say: 'In VLAN nine ninety-nine. BldgSW sees no tag, so it files the frame under its own native VLAN. Two separate VLANs, silently joined into one. The trick that works every time: follow the frame to the far end, and ask which native VLAN that switch uses.',
+          cues: { ninetynine3: 'ninetynine', tag3: 'tag', own3: 'own', joined3: 'joined', followed3: 'follow', far3: 'far', uses3: 'uses' },
         },
         // b4
         {
-          say: 'Cisco switches catch this for you. CDP messages carry each side\'s native VLAN, so both switches log a native VLAN mismatch, and spanning tree may even block the link. You\'ll trigger that message yourself in Lab thirty, after next class, and then fix it.',
+          say: 'Cisco switches catch this for you. CDP messages carry each side\'s native VLAN, so both switches log a native VLAN mismatch, and spanning tree, next class\'s topic, may even block the link. You\'ll trigger that message yourself in Lab thirty, after next class, and then fix it.',
           cues: { catch4: 'catch', cdp4: 'cdp', log4: 'log', mismatch4: 'mismatch', block4: 'block', trigger4: 'trigger', fix4: 'fix' },
         },
         // b5
         {
-          say: 'For the exam, remember it this way. With a native mismatch, untagged frames aren\'t dropped, and they aren\'t tagged. They\'re delivered, into the wrong VLAN.',
-          cues: { remember5: 'remember', dropped5: 'dropped', tagged5: 'tagged', wrong5: 'wrong' },
+          say: 'For the exam, remember it this way. A native mismatch doesn\'t drop untagged frames, and doesn\'t tag them. Whatever crosses is delivered, into the wrong VLAN.',
+          cues: { remember5: 'remember', dropped5: 'drop', tagged5: 'tag', wrong5: 'wrong' },
         },
       ],
     },
@@ -655,8 +656,8 @@ const LESSON_2_2 = {
         },
         // b7
         {
-          say: 'The lab leaves the spare ports in VLAN one; that\'s safe now, because the native VLAN is nine ninety-nine, but moving them into an unused VLAN and shutting them is good advice for later. Some switches can even tag the native VLAN, so nothing crosses a trunk untagged at all.',
-          cues: { spare7: 'spare', safe7: 'safe', ninetynine7: 'ninetynine', shut7: 'shutting', advice7: 'advice', tag7: 'tag', untagged7: 'untagged' },
+          say: 'The lab leaves the spare ports in VLAN one. That\'s safe from double tagging now, but not from switch spoofing: a spare port can still negotiate a trunk. So on a real network, set spare ports to access, move them to an unused VLAN, and shut them. Some switches can even tag the native VLAN, so nothing crosses a trunk untagged at all.',
+          cues: { spare7: 'spare', safe7: 'safe', ninetynine7: 'double', spoof7: 'spoofing', shut7: 'shut', advice7: 'access', tag7: 'tag', untagged7: 'untagged' },
         },
         // b8 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: the native VLAN is the one untagged VLAN on a trunk. Both ends must match, and moving it to an unused VLAN stops double-tagging VLAN hopping. Turning DTP off stops a rogue device from forming a trunk.' },
@@ -696,7 +697,7 @@ const LESSON_2_2 = {
         },
         // b5
         {
-          say: 'Without that line, the switch can answer only devices in its own slash twenty-nine, and nothing else. That\'s a classic exam scenario: you can\'t reach a layer two switch from another subnet. Check two things: the SVI\'s address, and the default gateway. Remote management, done: five of five, and that\'s Lab twenty-nine, start to finish.',
+          say: 'Without that line, the switch normally can\'t reply beyond its own slash twenty-nine. That\'s a classic exam scenario: you can\'t reach a layer two switch from another subnet. Check two things: the SVI\'s address, and the default gateway. Remote management, done: five of five, and that\'s Lab twenty-nine, start to finish.',
           cues: { without5: 'without', own5: 'own', scenario5: 'scenario', check5: 'check', address5: 'address', gateway5: 'gateway', remote5: 'remote', done5: 'done', all5: 'five#2', finish5: 'finish' },
           sfx: [['buzz', 'own5'], ['pop', 'done5'], ['chime', 'finish5']],
         },
@@ -774,7 +775,7 @@ const LESSON_2_2 = {
         },
         // b4
         {
-          say: 'It drops to up, down. Not administratively down: you shut the port, not the SVI. And its connected route vanishes from the routing table, so nothing can be routed to VLAN twenty. Bring the port back, and the SVI comes back. If you went straight to the third rule, the active port, you\'re reading SVIs exactly the way the exam wants.',
+          say: 'It drops to up, down. Not administratively down: you shut the port, not the SVI. And its connected route vanishes from the routing table, so nothing can be routed to VLAN twenty. Bring the port back, and the SVI comes back. You\'ll do exactly this in Lab thirty-one. If you went straight to the third rule, the active port, you\'re reading SVIs exactly the way the exam wants.',
           cues: { drops4: 'drops', administratively4: 'administratively', port4: 'port', vanishes4: 'vanishes', nothing4: 'nothing', back4: 'back', rule4: 'rule', exam4: 'exam' },
           sfx: [['buzz', 'nothing4']],
         },
@@ -805,7 +806,7 @@ const LESSON_2_2 = {
         },
         // b1
         {
-          say: 'So two devices share one switch port, and they need different treatment. Voice needs low delay and jitter, and usually its own subnet and security rules. The answer is a voice VLAN: a second VLAN on the access port, just for the phone.',
+          say: 'So two devices share one switch port, and they need different treatment. Voice needs low delay and steady timing, called low jitter, and usually its own subnet and security rules. The answer is a voice VLAN: a second VLAN on the access port, just for the phone.',
           cues: { share1: 'share', treatment1: 'treatment', jitter1: 'jitter', subnet1: 'subnet', answer1: 'answer', second1: 'second', phone1: 'phone' },
         },
         // b2
@@ -827,7 +828,7 @@ const LESSON_2_2 = {
         },
         // b5
         {
-          say: 'Three: the phone tags its own voice frames with VLAN fifty, and puts five in the tag\'s PCP field: the CoS value. The phone is the one end device here that tags its own frames. And a switch with QoS turned on queues those frames ahead of the PC\'s data.',
+          say: 'Three: the phone tags its own voice frames with VLAN fifty, and puts five in the tag\'s PCP field: the CoS value. The phone is the one end device here that tags its own frames. And a switch with QoS turned on, and set to trust the phone, queues those frames ahead of the PC\'s data.',
           cues: { three5: 'three', tags5: 'tags', five5: 'five', cos5: 'cos', device5: 'device', qos5: 'qos', queues5: 'queues' },
         },
         // b6
@@ -848,7 +849,7 @@ const LESSON_2_2 = {
         },
         // b9
         {
-          say: 'Why go to this trouble? Voice and data land in separate subnets, with separate DHCP pools and firewall rules. Calls can get priority, once QoS is turned on. And each desk needs just one cable.',
+          say: 'Why go to this trouble? Voice and data land in separate subnets, with separate DHCP pools and firewall rules. Calls can get priority, once QoS is on and trusts the phone. And each desk needs just one cable.',
           cues: { trouble9: 'trouble', subnets9: 'subnets', pools9: 'pools', priority9: 'priority', cable9: 'cable' },
         },
         // b10
@@ -882,8 +883,8 @@ const LESSON_2_2 = {
         },
         // b2
         {
-          say: 'And the two phone scenarios from a minute ago. Phones work but their PCs don\'t: the access VLAN. Choppy calls: a voice VLAN with QoS. And you can\'t reach a layer two switch from another subnet: check its SVI and its default gateway.',
-          cues: { scenarios2: 'scenarios', phones2: 'phones', access2: 'access', choppy2: 'choppy', qos2: 'qos', subnet2: 'subnet', gateway2: 'gateway' },
+          say: 'And the two phone scenarios from a minute ago. Phones work but their PCs don\'t: the access VLAN. Choppy calls: a voice VLAN with QoS. And you can\'t reach a layer two switch from another subnet: check its SVI and its default gateway. And a brand-new SVI that says up, down: no active port in its VLAN yet.',
+          cues: { scenarios2: 'scenarios', phones2: 'phones', access2: 'access', choppy2: 'choppy', qos2: 'qos', subnet2: 'subnet', gateway2: 'gateway', newsvi2: 'brandnew', updown2: 'down', active2: 'active' },
         },
         // b3
         {
@@ -960,6 +961,8 @@ const LESSON_2_2 = {
           title: 'What you\'ll do in Lab 29',
           titleCue: 'read2',
           outlineCue: 'slowly0',
+          // round 1 (motion #7): the six steps show at 35% while the outline draws, so the panel never sits empty
+          previewItems: true,
           items: [['1 · Read the VLAN database', 'db2'], ['2 · Delete VLAN 30, restore it', 'del2'], ['3 · Mgmt VLAN 99: SVI + gateway', 'mg2'], ['4 · Trim both trunks', 'tr2'], ['5 · Native VLAN 999, both ends', 'nv2'], ['6 · Check a desk port, save', 'dk2']],
           // note 2 carries a slot cue (b3 «five») so teach.js draws it in the right column on desktop, typed on its own
           // «routers»; without one, the two notes joined into one footer line typed whole on «subinterface»

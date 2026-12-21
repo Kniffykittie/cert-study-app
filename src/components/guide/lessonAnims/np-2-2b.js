@@ -71,14 +71,17 @@ function growT(A, list) {
 // ---------- small shared pieces ----------
 
 // the top lane: one chip at a time (desktop start-anchored at (40, 46), phone centred). items [{ k, text, warn, dur
-// (a passing chip), out (a cue that removes it), glow }]: a later item replaces an earlier one
+// (a passing chip), out (a cue that removes it), glow, pop (appears whole with a glow: for a cue in a beat's last 2 s),
+// until: [key, delay] (fades out `delay` s after `key`; '#b' = the start of beat b, to hold a chip into the next beat) }]:
+// a later item replaces an earlier one
 function TopLane({ A, P, items }) {
   return items.map((it, i) => {
     const nx = items[i + 1]
-    let o = fi(A, it.k, 0.3) * (nx ? fo(A, nx.k, 0.25) : 1) * (it.out ? fo(A, it.out, 0.3) : 1)
+    let o = fi(A, it.k, it.pop ? 0.2 : 0.3) * (nx ? fo(A, nx.k, 0.25) : 1) * (it.out ? fo(A, it.out, 0.3) : 1)
     if (it.dur) o *= pass(A, it.k, it.dur) > 0 ? clamp(pass(A, it.k, it.dur) / clamp(fi(A, it.k, 0.3) || 1)) : 0
+    if (it.until) o *= fo(A, it.until[0], 0.3, it.until[1])
     if (o <= 0.001) return null
-    return <TopChip key={i} P={P} text={it.text} p={tp(A, it.k, it.text)} o={o} warn={it.warn ? 1 : 0} glow={it.glow || 0} />
+    return <TopChip key={i} P={P} text={it.text} p={it.pop ? 1 : tp(A, it.k, it.text)} o={o} warn={it.warn ? 1 : 0} glow={(it.glow || 0) + (it.pop ? pk(A, it.k, 1) : 0)} />
   })
 }
 // a frame chip (np-2-1d TagFrame) placed by its WHOLE width's centre; tag = { text, … } (TagFrame's tag), fault = a red
@@ -200,13 +203,15 @@ function NativeVlan({ A, P }) {
   // end tags
   const aT = seqT(A, [['one0', 'native 1'], ['ninetynine2', 'native 999']])
   const bT = seqT(A, [['one0', 'native 1'], ['fix4', 'native 999 ✓']])
+  // «fix» is the beat's last word: the fixed tag pops in whole
+  if (A.on('fix4')) bT.p = 1
   const ends = {
     a: { text: aT.text, p: aT.p, o: fi(A, 'one0', 0.3), hi: pk(A, 'match2', 1.2) + pk(A, 'own3', 1.2) },
-    b: { text: bT.text, p: bT.p, o: fi(A, 'one0', 0.3), hi: pk(A, 'match2', 1.2) + pk(A, 'back2', 1.2), warn: A.on('back2') && !A.on('fix4') ? 1 : 0 },
+    b: { text: bT.text, p: bT.p, o: fi(A, 'one0', 0.3), hi: pk(A, 'match2', 1.2) + pk(A, 'back2', 1.2) + pk(A, 'fix4', 1.2), warn: A.on('back2') && !A.on('fix4') ? 1 : 0 },
   }
   const tl = !P && joinOn
     ? { text: 'VLAN 1 = VLAN 999?', p: tp(A, 'joined3', 'VLAN 1 = VLAN 999?'), warn: 1, hi: pk(A, 'joined3', 1.2) }
-    : { text: 'native VLAN', p: !P && A.on('fix4') ? tp(A, 'fix4', 'native VLAN') : tp(A, 'native0', 'native VLAN') }
+    : { text: 'native VLAN', p: A.on('fix4') ? 1 : tp(A, 'native0', 'native VLAN') }
   const hullWarn = joinOn ? 1 : 0, hg = pk(A, 'joined3', 1.4)
   const hulls = {
     v1b: { rect: H1.rect, at: H1.at, label: 'VLAN 1', o: fi(A, 'part0', 0.3), p: A.p('part0', 0.6), warn: hullWarn, glow: hg },
@@ -227,27 +232,17 @@ function NativeVlan({ A, P }) {
     chips.push({ at, o: b === 2 ? fi(A, 'crosses2', 0.2) : 1, glow: pk(A, 'tag3', 1.2) })
   }
   if (b === 3 && A.on('followed3') && !A.on('followed3', 0.9)) chips.push({ at: lerp2(L1, L0, A.p('followed3', 0.6, 0, lin)), o: 0.35 * fo(A, 'followed3', 0.2, 0.6) })
-  // b1: CDP and DTP ride the trunk untagged, BldgSW2 → BldgSW (a loop, so their labels can be read)
+  // b1: CDP and DTP cross the trunk untagged, BldgSW2 → BldgSW, then park above the end tags (round 1, motion #6: parked
+  // on the trunk they covered its "native VLAN" label), where their names are added as they're spoken
   const msgO = b === 1 ? fi(A, 'messages1', 0.3) : b === 2 ? fo(A, 'rule2', 0.3) : 0
-  // desktop: the label under the trunk steps back while CDP / DTP ride over it
-  const desktopRide = !P
-  const sM = b === 1 ? A.since('messages1') : 0
+  const park = P ? [[200, 108], [384, 108]] : [[400, 140], [570, 140]]
   const msgs = msgO > 0.001 && [0, 1].map(i => {
-    const s = sM - 0.3 * i
-    if (b === 1 && s < 0) return null
-    // the second chip rides half a lap behind the first, so the two labels never overlap
-    const u = b === 1 ? ((s / 2.8 - 0.5 * i + 0.1 * i) % 1 + 1) % 1 : 0.35 + 0.3 * i
+    const k = b === 1 ? A.p('messages1', 1.3, 0.3 * i, easeInOut) : 1
+    if (k <= 0) return null
     const text = i === 0 ? (A.on('discovery1') ? 'CDP · discovery' : A.on('cdp1') ? 'CDP' : '') : (A.on('dtp1') ? 'DTP' : '')
-    const x = mix(xb - 20, xa + 20, u)
-    const edge = clamp(Math.min(u, 1 - u) * 7)
-    return <MsgChip key={i} x={x} y={ty} text={P ? '' : text} o={msgO * edge} h={P ? undefined : 22} />
+    const q = along([[xb - 20, ty], [park[i][0], ty], park[i]], k)
+    return <MsgChip key={i} x={q[0]} y={q[1]} text={text} o={msgO} h={text ? 26 : 22} glow={pk(A, i ? 'dtp1' : 'cdp1', 1)} />
   })
-  const phoneMsgs = P && msgO > 0.001 && (
-    <g opacity={msgO}>
-      <Tag x={270} y={530} anchor="middle" tone="neutral" text={A.on('discovery1') ? 'CDP · discovery' : 'CDP'} o={fi(A, 'cdp1', 0.3)} p={A.on('discovery1') ? growT(A, [['cdp1', 'CDP'], ['discovery1', 'CDP · discovery']]).p : tp(A, 'cdp1', 'CDP')} />
-      <Tag x={270} y={574} anchor="middle" tone="neutral" text="DTP" o={fi(A, 'dtp1', 0.3)} p={tp(A, 'dtp1', 'DTP')} />
-    </g>
-  )
   // b1: "no tag needed" ✓
   const needO = b === 1 ? fi(A, 'understand1', 0.3) : b === 2 ? fo(A, 'rule2', 0.3) : 0
   const needAt = P ? [270, 470] : [838, 370]
@@ -275,14 +270,14 @@ function NativeVlan({ A, P }) {
   const cdpO = b === 4 ? fi(A, 'cdp4', 0.2) * fo(A, 'cdp4', 0.3, 1.1) : 0
   const cdpX = mix(xb - (P ? 46 : 80), xa + (P ? 46 : 80), A.p('cdp4', 0.8, 0, easeInOut))
   const cdpChip = cdpO > 0.001 && <MsgChip x={cdpX} y={ty} text={P ? 'CDP: 1' : 'CDP · native 1'} o={cdpO} h={22} />
-  // b4: the log, then b5's three chips
+  // b4: the log (its prompt types as the card appears, round 1 nice: no empty box), then b5's three chips
   const logO = b === 4 ? fi(A, 'log4', 0.3) : b === 5 ? fo(A, 'remember5', 0.4) : 0
   const L1t = P ? 'BldgSW2: %CDP-4-NATIVE_VLAN_MISMATCH' : 'BldgSW2# %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered'
   const L2t = P ? 'Fa0/23 (1), BldgSW Fa0/23 (999)' : 'on FastEthernet0/23 (1), with BldgSW FastEthernet0/23 (999)'
   const lg = P ? { x0: 24, y0: 538, x1: 516, y1: 622, l1: 568, l2: 598, tx: 36 } : { x0: 40, y0: 440, x1: 920, y1: 516, l1: 470, l2: 500, tx: 56 }
   const log = logO > 0.001 && (
     <Card x0={lg.x0} y0={lg.y0} x1={lg.x1} y1={lg.y1} o={logO} stroke={SEC} obj="log">
-      <Txt x={lg.tx} y={lg.l1} s={19} w={700} mono anchor="start">{typ(L1t, A.p('mismatch4', 1.2, 0, lin))}</Txt>
+      <Txt x={lg.tx} y={lg.l1} s={19} w={700} mono anchor="start">{L1t.slice(0, Math.max(Math.round(8 * A.p('log4', 0.4, 0.1, lin)), Math.round(L1t.length * A.p('mismatch4', 1.2, 0, lin))))}</Txt>
       <Txt x={lg.tx} y={lg.l2} s={19} w={700} mono anchor="start">{typ(L2t, A.p('mismatch4', 1.0, 1.1, lin))}</Txt>
     </Card>
   )
@@ -290,22 +285,23 @@ function NativeVlan({ A, P }) {
   const ex = [['dropped5', 'dropped?', 0], ['tagged5', 'tagged?', 0], ['wrong5', 'delivered, wrong VLAN', 1]]
   const exO = b === 5 ? fi(A, 'remember5', 0.3, 0.2) : 0
   const exChips = exO > 0.001 && ex.map(([k, text, warn], i) => {
-    const r = P ? [120, 470 + 40 * i - 17, 420, 470 + 40 * i + 17] : [60 + 300 * i, 456, 320 + 300 * i, 496]
+    const r = P ? [120, 470 + 46 * i - 18, 420, 470 + 46 * i + 18] : [60 + 300 * i, 456, 320 + 300 * i, 496]
     const f = fi(A, k, 0.3)
     return (
       <g key={i} opacity={exO}>
         <Slot x0={r[0]} y0={r[1]} x1={r[2]} y1={r[3]} filled={f} warn={warn} hi={pk(A, k, 1)} />
-        <Txt x={(r[0] + r[2]) / 2 - (warn ? 0 : 14)} y={(r[1] + r[3]) / 2 + 7} s={19} w={800} o={f}>{typ(text, tp(A, k, text))}</Txt>
+        <Txt x={(r[0] + r[2]) / 2 - (warn ? 0 : 14)} y={(r[1] + r[3]) / 2 + 7} s={19} w={800} o={f}>{typ(text, k === 'wrong5' ? 1 : tp(A, k, text))}</Txt>
         {!warn && <XBadge x={r[2] - 22} y={(r[1] + r[3]) / 2} s={0.6} o={fi(A, k, 0.3, 0.3)} tone="neutral" />}
       </g>
     )
   })
-  const labT = seqT(A, [['thirty2', 'Lab 30 · imaging room'], ['trigger4', 'Lab 30 · step 6']])
+  // round 1 (one numbering system): no lab step numbers in the class video
+  const labT = seqT(A, [['thirty2', 'Lab 30 · imaging room'], ['trigger4', P ? 'Lab 30 · trigger + fix' : 'Lab 30 · trigger it, fix it']])
   return (
     <g>
       <SwitchPair P={P} t={t} reduced={A.reduced}
         trunks={{ t23: { hi: pk(A, 'special0', 1.4), ends } }}
-        trunkLabel={{ text: tl.text, p: tl.p, o: fi(A, 'native0', 0.3) * (1 - 0.75 * (desktopRide ? msgO : 0)), warn: tl.warn, hi: tl.hi || 0 }}
+        trunkLabel={{ text: tl.text, p: tl.p, o: fi(A, 'native0', 0.3), warn: tl.warn, hi: tl.hi || 0 }}
         nodes={{ BldgSW: { hi: pk(A, 'catch4', 1.2) }, BldgSW2: { hi: pk(A, 'bldgsw22', 1.2) + pk(A, 'catch4', 1.2) } }}
         hulls={hulls}
         labTag={{ text: labT.text, p: labT.p, o: fi(A, 'thirty2', 0.3) }}
@@ -318,11 +314,11 @@ function NativeVlan({ A, P }) {
       {cdpChip}
       {q}
       {need}
-      {phoneMsgs}
       {log}
       {stp}
       {exChips}
-      <TopLane A={A} P={P} items={[{ k: 'rule2', text: 'Rule 1: both ends match' }, { k: 'uses3', text: 'the far end\'s native VLAN ✓', dur: 2.5 }]} />
+      {/* «uses» is the beat's last word: the praise chip pops in whole and holds 2 s into b4 */}
+      <TopLane A={A} P={P} items={[{ k: 'rule2', text: 'Rule 1: both ends match' }, { k: 'uses3', text: 'the far end\'s native VLAN ✓', pop: true, until: ['#4', 2.0] }]} />
     </g>
   )
 }
@@ -340,18 +336,29 @@ function VlanHop({ A, P }) {
   // end tags
   const eT = seqT(A, [[null, 'native 999'], ['picture0', 'native 1'], ['both5', 'native 999']])
   const ends = { a: { text: eT.text, p: eT.p, hi: pk(A, 'untagged2', 1.2) }, b: { text: eT.text, p: eT.p } }
+  // phones (round 1, phone #3): the pills keep the word "native", so they sit higher and splay left / right of the
+  // trunk's middle (SwitchPair's phone end tags drop it to fit "999" at 18 % / 82 %)
+  const phoneEnds = P && (
+    <g opacity={pairO}>
+      <Tag x={262} y={104} anchor="end" text={eT.text} p={eT.p} tone="neutral" hi={ends.a.hi} />
+      <Tag x={278} y={104} anchor="start" text={eT.text} p={eT.p} tone="neutral" />
+    </g>
+  )
   const whatIf = fi(A, 'picture0', 0.4) * fo(A, 'fix5', 0.4)
   // the VLAN 1 hull with the spare ports (and the attacker)
   const v1Label = !P && A.on('native1') ? 'spare ports · VLAN 1 = native' : 'spare ports · VLAN 1'
   const v1P = !P && A.on('native1') ? growT(A, [['spare0', 'spare ports · VLAN 1'], ['native1', 'spare ports · VLAN 1 = native']]).p : tp(A, 'spare0', 'spare ports · VLAN 1')
   const hulls = {
-    v1a: { o: fi(A, 'spare0', 0.3), p: A.p('spare0', 0.6), label: v1Label, labelP: v1P, sub: P ? '= native' : null, subO: fi(A, 'native1', 0.3), subP: tp(A, 'native1', '= native') },
+    // phones: the label and "= native" sit fully below the hull (round 1, phone #3)
+    v1a: { o: fi(A, 'spare0', 0.3), p: A.p('spare0', 0.6), label: v1Label, labelP: v1P, sub: P ? '= native' : null, subO: fi(A, 'native1', 0.3), subP: tp(A, 'native1', '= native'), at: P ? [220, 436, 'middle'] : [360, 466, 'middle'], subAt: P ? [220, 460, 'middle'] : undefined },
     v30b: { o: fi(A, 'delivers3', 0.3) * fo(A, 'fix5', 0.4), p: A.p('delivers3', 0.6), label: 'VLAN 30' },
   }
   // the attack frame
   const atLap = P ? [lap.x, 268] : [lap.x, 300]
-  const atSw = P ? [150, 94] : [xa + 92, 214]
-  const atSw2 = P ? [390, 94] : [xb - 92, 214]
+  // phones (round 1, phone #3): the frame rides ON the trunk between the switches (the 168-unit phone trunk fits one
+  // 152-unit frame, so it shifts only a little as it crosses)
+  const atSw = P ? [262, 200] : [xa + 92, 214]
+  const atSw2 = P ? [278, 200] : [xb - 92, 214]
   const atImg = P ? [415, 398] : [img.x + 40 + 88, img.y]
   let fAt = atLap
   if (b === 2) fAt = A.on('trunk2') ? lerp2(atSw, atSw2, A.p('trunk2', 0.8, 0, easeInOut)) : lerp2(atLap, atSw, A.p('outer2', 0.6, 0, easeInOut))
@@ -367,25 +374,40 @@ function VlanHop({ A, P }) {
   // b5: a second attempt, stopped at BldgSW (its outer 1 no longer matches native 999)
   const fr2O = b === 5 ? fi(A, 'nowhere5', 0.3) : b > 5 ? 0 : 0
   const frame2 = fr2O > 0.001 && (
-    <DoubleTagFrame P={P} x={mix(atLap[0], P ? 140 : atSw[0], A.p('nowhere5', 0.8, 0, easeInOut))} y={mix(atLap[1], P ? 248 : atSw[1], A.p('nowhere5', 0.8, 0, easeInOut))} o={fr2O}
+    <DoubleTagFrame P={P} x={mix(atLap[0], P ? 104 : atSw[0], A.p('nowhere5', 0.8, 0, easeInOut))} y={mix(atLap[1], P ? 258 : atSw[1], A.p('nowhere5', 0.8, 0, easeInOut))} o={fr2O}
       outer={{ text: '1' }} inner={{ text: '30' }} stop={fi(A, 'nowhere5', 0.3, 0.8)} />
   )
   // b1 tags
   const b1O = (n) => fi(A, n, 0.3) * fo(A, 'outer2', 0.3)
-  const noTags = <Tag x={P ? 72 : 140} y={P ? 432 : 370} anchor={P ? 'middle' : 'end'} text="no tags" o={b1O('normal1')} p={tp(A, 'normal1', 'no tags')} />
+  const noTags = <Tag x={P ? 80 : 140} y={P ? 398 : 370} anchor={P ? 'middle' : 'end'} text="no tags" o={b1O('normal1')} p={tp(A, 'normal1', 'no tags')} />
   const sw = growT(A, [['software1', '</>'], ['included1', '</> + tags']])
   const code = <Tag x={lap.x + (P ? 22 : 26)} y={lap.y - (P ? 30 : 36)} text={sw.text} p={sw.p} tone="neutral" mono o={b1O('software1')} />
-  const nat = <Tag x={P ? atSw[0] + 86 : atSw[0]} y={P ? atSw[1] : 290} anchor={P ? 'start' : 'middle'} text="= native 1" tone="neutral" o={fi(A, 'matches2', 0.3) * fo(A, 'trunk2', 0.3)} p={tp(A, 'matches2', '= native 1')} />
+  const nat = <Tag x={P ? 270 : atSw[0]} y={P ? 242 : 290} anchor="middle" text="= native 1" tone="neutral" o={fi(A, 'matches2', 0.3) * fo(A, 'trunk2', 0.3)} p={tp(A, 'matches2', '= native 1')} />
   // b4: one way
   const wayO = b === 4 ? fi(A, 'way4', 0.3) : b === 5 ? fo(A, 'fix5', 0.4) : 0
-  const way = <Arw pts={P ? [[214, 208], [328, 208]] : [[392, 244], [572, 244]]} p={A.p('way4', 0.5)} o={wayO} />
-  // the reply runs in a lane 16 under the trunk (the end tags sit above it), its ✕ beside it
-  const rPath = (() => { const pts = pairPath(G, ['ImagingPC', 'BldgSW2', 'BldgSW']); pts[pts.length - 2] = [xb, ty + 16]; pts[pts.length - 1] = [xa + 40, ty + 16]; return pts })()
+  // the attack's direction, labelled (round 1, motion #4: unlabelled, it read as the reply's arrow)
+  const way = (
+    <g opacity={wayO}>
+      <Arw pts={P ? [[232, 262], [340, 262]] : [[400, 302], [572, 302]]} p={A.p('way4', 0.5)} />
+      {P ? <Lt x={224} y={269} s={19} w={700} anchor="end">one way</Lt> : <Lt x={486} y={288} s={19} w={700}>attack: one way</Lt>}
+    </g>
+  )
+  // the reply leaves ImagingPC, runs LEFT in a lane 16 under the trunk (the end tags sit above it) with its arrow head
+  // leading, and stops short of BldgSW with a neutral ✕ on «never» (it can't reach the attacker's VLAN 1)
+  const rPath = (() => { const pts = pairPath(G, ['ImagingPC', 'BldgSW2', 'BldgSW']); pts[pts.length - 2] = [xb, ty + 16]; pts[pts.length - 1] = [xa + (P ? 110 : 100), ty + 16]; return pts })()
   const rO = b === 4 ? fi(A, 'replies4', 0.2) : b === 5 ? fo(A, 'fix5', 0.3) : 0
   const rAt = along(rPath, A.p('replies4', 1.0, 0, easeInOut))
-  const reply = rO > 0.001 && <FrameAt x={rAt[0]} y={rAt[1]} label="reply" o={rO} stop={fi(A, 'never4', 0.3)} side />
+  const rW = frameW('reply')
+  const reply = rO > 0.001 && (
+    <g opacity={rO}>
+      <FrameAt x={rAt[0]} y={rAt[1]} label="reply" />
+      <path d={`M ${rAt[0] - rW / 2 - 16} ${rAt[1]} L ${rAt[0] - rW / 2 - 4} ${rAt[1] - 8} L ${rAt[0] - rW / 2 - 4} ${rAt[1] + 8} Z`} fill={PRI} />
+      <XBadge x={rAt[0] - rW / 2 - 36} y={rAt[1]} s={0.7} o={fi(A, 'never4', 0.3)} tone="neutral" />
+    </g>
+  )
   // b5: VLAN 999, no ports; the advice
-  const unR = P ? [160, 100, 380, 138] : [370, 118, 590, 158]
+  // phones: under the trunk (above it are the native pills and the top lane)
+  const unR = P ? [186, 232, 404, 272] : [370, 118, 590, 158]
   const unO = b === 5 ? fi(A, 'unused5', 0.3) : 0
   const unused = unO > 0.001 && (
     <g opacity={unO}>
@@ -393,7 +415,7 @@ function VlanHop({ A, P }) {
       <Lt x={(unR[0] + unR[2]) / 2} y={unR[3] - 12} s={19} w={700}>{typ('VLAN 999 · no ports', tp(A, 'unused5', 'VLAN 999 · no ports', 0.2))}</Lt>
     </g>
   )
-  const advice = <Tag x={P ? 220 : 360} y={P ? 452 : 470} anchor="middle" text={P ? 'advice: spares off VLAN 1' : 'advice: spare ports off VLAN 1'} dash tone="neutral" o={b === 5 ? fi(A, 'out5', 0.3) : 0} p={tp(A, 'out5', P ? 'advice: spares off VLAN 1' : 'advice: spare ports off VLAN 1')} />
+  const advice = <Tag x={P ? 220 : 360} y={P ? 488 : 502} anchor="middle" text={P ? 'advice: spares off VLAN 1' : 'advice: spare ports off VLAN 1'} dash tone="neutral" o={b === 5 ? fi(A, 'out5', 0.3) : 0} p={tp(A, 'out5', P ? 'advice: spares off VLAN 1' : 'advice: spare ports off VLAN 1')} />
   // ---- b6–b7: Lab 29's own picture ----
   const shY = P ? 40 : 0
   const BG = bldgGeo(P, 'mini')
@@ -403,8 +425,9 @@ function VlanHop({ A, P }) {
   const allHi = pk(A, 'agree6', 1.2)
   const nn = P ? [[226, 206 + shY - 40 + 40, 'end'], [314, 206, 'start']] : [[430, 140, 'middle'], [530, 140, 'middle']]
   const ninHi = allHi + pk(A, 'ninetynine7', 1.4)
-  const rtTags = P ? [[150, 104, 'middle'], [400, 104, 'middle']] : [[350, 88, 'start'], [710, 96, 'start']]
-  const rtText = P ? '…999 native' : 'G0/0.999 native'
+  // phones: two lines "G0/0.999" / "native" above each router (round 1, phone #3: "…999 native" cut the number)
+  const rtTags = P ? [[150, 84, 'middle'], [400, 84, 'middle']] : [[350, 88, 'start'], [710, 96, 'start']]
+  const rtText = P ? 'G0/0.999' : 'G0/0.999 native'
   const vlChip = (() => {
     const o = fi(A, 'create6', 0.3)
     if (o <= 0.001 || labO <= 0.001) return null
@@ -425,26 +448,44 @@ function VlanHop({ A, P }) {
   const subT = growT(A, [['trunks6', 'both trunks'], ['routers6', P ? 'both trunks + routers\' dot1Q 999 native' : 'both trunks + routers\' dot1Q 999 native']])
   const strip = labO > 0.001 && (
     <g>
-      <LabStrip P={P} y={P ? 576 : 452} lab={29} text={P ? 'step 5 · native 999' : 'step 5 · native VLAN 999'} p={b === 6 ? A.p('twentynine6', 0.9, 0.5, lin) : 1} o={labO}
+      <LabStrip P={P} y={P ? 576 : 452} lab={29} text="native VLAN 999" p={b === 6 ? A.p('twentynine6', 0.9, 0.5, lin) : 1} o={labO}
         sub={subT.text} subP={A.on('trunks6') ? subT.p : 0}
         items={P ? [] : [{ text: 'or: tag the native VLAN', o: fi(A, 'tag7', 0.3) }]} />
       {!P && (() => { const k = pk(A, 'untagged7', 1.2); const W = boldW('or: tag the native VLAN') + 30; return k > 0.001 && <rect x={906 - W} y={452 + 32 - 14} width={W + 8} height={36} rx="18" fill={WARN} opacity={0.3 * k} /> })()}
     </g>
   )
-  const b7 = b === 7 && (P ? (
+  // b7 (round 1, SME #1: the narration now says the spares are safe from double tagging but NOT from switch spoofing):
+  // the spare ports' status, a what-if laptop that could still negotiate a trunk on a spare port (neutral: a what-if,
+  // not a fault), then the fix built on «access» / «shut», and the tag-the-native-VLAN option in the strip
+  const fixT = growT(A, [['advice7', 'fix: access · unused VLAN'], ['shut7', 'fix: access · unused VLAN · shut']])
+  const b7lines = P
+    ? [['spare7', 'spares still VLAN 1', 410], ['safe7', '✓ safe from double tagging', 436], ['spoof7', 'not from spoofing: still dynamic auto', 462]]
+    : [['spare7', 'spare ports: still VLAN 1 after the lab', 344], ['safe7', '✓ safe from double tagging', 370], ['spoof7', 'not from switch spoofing: still dynamic auto', 396]]
+  const lapAt = [640, 300], link7 = [[524, 206], [614, 284]]
+  const b7 = b === 7 && (
     <g>
-      <Lt x={270} y={470} s={19} w={700}>{typ(growT(A, [['spare7', 'spares still VLAN 1'], ['safe7', 'spares still VLAN 1 · safe:'], ['ninetynine7', 'spares still VLAN 1 · safe: native 999']]).text, growT(A, [['spare7', 'spares still VLAN 1'], ['safe7', 'spares still VLAN 1 · safe:'], ['ninetynine7', 'spares still VLAN 1 · safe: native 999']]).p)}</Lt>
-      <Tag x={270} y={502} anchor="middle" text={A.on('advice7') ? 'advice: unused VLAN + shut' : 'unused VLAN + shut'} dash={A.on('advice7')} tone="neutral" o={fi(A, 'shut7', 0.3)} p={A.on('advice7') ? 1 : tp(A, 'shut7', 'unused VLAN + shut')} hi={pk(A, 'advice7', 1)} />
-      <Lt x={270} y={546} s={19} w={700} o={fi(A, 'tag7', 0.3)}>{typ('or: tag the native VLAN', tp(A, 'tag7', 'or: tag the native VLAN'))}</Lt>
-      {glowR(270 - boldW('or: tag the native VLAN') / 2 - 4, 528, boldW('or: tag the native VLAN') + 8, 24, pk(A, 'untagged7', 1.2), 6)}
+      {b7lines.map(([k, text, y]) => (
+        <g key={k} opacity={fi(A, k, 0.3)}>
+          {glowR((P ? 270 : 480) - boldW(text) / 2 - 4, y - 19, boldW(text) + 8, 26, k === 'spoof7' ? pk(A, k, 1.2) : 0, 6)}
+          <Lt x={P ? 270 : 480} y={y} s={19} w={700}>{typ(text, k === 'safe7' ? A.p('safe7', 0.6, 0, lin) : tp(A, k, text))}</Lt>
+        </g>
+      ))}
+      {!P && (
+        <g opacity={fi(A, 'spoof7', 0.4)}>
+          <line x1={link7[0][0]} y1={link7[0][1]} x2={mix(link7[0][0], link7[1][0], A.p('spoof7', 0.6))} y2={mix(link7[0][1], link7[1][1], A.p('spoof7', 0.6))} stroke={SEC} strokeWidth="2.4" strokeDasharray="6 5" />
+          <Lt x={604} y={252} s={19} w={700} anchor="start">trunk?</Lt>
+          <g transform={`translate(${lapAt[0]} ${lapAt[1]})`}>
+            <rect x="-22" y="-17" width="44" height="28" rx="3" fill="var(--surface)" stroke={SEC} strokeWidth="2.4" strokeDasharray="5 4" />
+            <path d="M -26 11 L 26 11 L 30 17 L -30 17 Z" fill="var(--surface)" stroke={SEC} strokeWidth="2.2" strokeDasharray="5 4" strokeLinejoin="round" />
+          </g>
+          <XBadge x={mix(link7[0][0], link7[1][0], 0.5)} y={mix(link7[0][1], link7[1][1], 0.5)} s={0.6} o={fi(A, 'advice7', 0.3)} tone="neutral" />
+        </g>
+      )}
+      <Tag x={P ? 270 : 480} y={P ? 496 : 428} anchor="middle" text={fixT.text} p={fixT.i >= 0 ? fixT.p : 0} dash tone="neutral" o={fi(A, 'advice7', 0.3)} hi={pk(A, 'advice7', 1) + pk(A, 'shut7', 1)} />
+      {P && <Lt x={270} y={546} s={19} w={700} o={fi(A, 'tag7', 0.3)}>{typ('or: tag the native VLAN', tp(A, 'tag7', 'or: tag the native VLAN'))}</Lt>}
+      {P && glowR(270 - boldW('or: tag the native VLAN') / 2 - 4, 528, boldW('or: tag the native VLAN') + 8, 24, pk(A, 'untagged7', 1.2), 6)}
     </g>
-  ) : (
-    <g>
-      <Lt x={480} y={262} s={19} w={700}>{typ('spare ports: still VLAN 1 after the lab', tp(A, 'spare7', 'spare ports: still VLAN 1 after the lab'))}</Lt>
-      {(() => { const g = growT(A, [['safe7', '✓ safe:'], ['ninetynine7', '✓ safe: the native VLAN is 999']]); return <Lt x={480} y={288} s={19} w={700} o={fi(A, 'safe7', 0.3)}>{typ(g.text, g.p)}</Lt> })()}
-      <Tag x={480} y={318} anchor="middle" text={A.on('advice7') ? 'advice: unused VLAN + shut' : 'unused VLAN + shut'} dash={A.on('advice7')} tone="neutral" o={fi(A, 'shut7', 0.3)} p={A.on('advice7') ? 1 : tp(A, 'shut7', 'unused VLAN + shut')} hi={pk(A, 'advice7', 1)} />
-    </g>
-  ))
+  )
   const lab29 = labO > 0.001 && (
     <g opacity={labO}>
       <g transform={`translate(0 ${shY})`}>
@@ -455,6 +496,7 @@ function VlanHop({ A, P }) {
         <g key={i} opacity={rtO}>
           {glowR(q[2] === 'start' ? q[0] - 4 : q[0] - boldW(rtText) / 2 - 4, q[1] - 19, boldW(rtText) + 8, 26, allHi, 6)}
           <Lt x={q[0]} y={q[1]} s={19} w={700} anchor={q[2]}>{typ(rtText, tp(A, 'routers6', rtText))}</Lt>
+          {P && <Lt x={q[0]} y={q[1] + 22} s={19} w={700} anchor={q[2]}>{typ('native', tp(A, 'routers6', 'native', 0.4))}</Lt>}
         </g>
       ))}
       {vlChip}
@@ -465,7 +507,7 @@ function VlanHop({ A, P }) {
     <g>
       <g opacity={pairO}>
         <SwitchPair P={P} t={t} reduced={A.reduced} whatIf={whatIf}
-          trunks={{ t23: { ends, hi: pk(A, 'trunk2', 1.2) } }}
+          trunks={{ t23: { ends: P ? undefined : ends, hi: pk(A, 'trunk2', 1.2) } }}
           nodes={{ LabPC: { hi: pk(A, 'normal1', 1.2) }, Spare: { o: fi(A, 'unconfigured0', 0.3) * fo(A, 'attacker1', 0.3), hi: pk(A, 'unconfigured0', 1.2) }, Attacker: { o: fi(A, 'attacker1', 0.3), ghost: 1, hi: pk(A, 'attacker1', 1) }, ImagingPC: { hi: pk(A, 'delivers3', 1.2, 0.6) } }}
           hulls={hulls}
         />
@@ -479,10 +521,11 @@ function VlanHop({ A, P }) {
         {frame}
         {frame2}
       </g>
+      {phoneEnds}
       {lab29}
       {strip}
       {b7}
-      <TopLane A={A} P={P} items={[{ k: 'rule0', text: 'Rule 2: not VLAN 1' }, { k: 'hopping3', text: 'VLAN hopping · double tagging', out: 'twentynine6' }, { k: 'done6', text: '✓ 4 of 5 · native VLAN 999' }]} />
+      <TopLane A={A} P={P} items={[{ k: 'rule0', text: 'Rule 2: not VLAN 1' }, { k: 'hopping3', text: 'VLAN hopping · double tagging', pop: true, out: 'twentynine6' }, { k: 'done6', text: '✓ 4 of 5 · native VLAN 999', pop: true }]} />
     </g>
   )
 }
@@ -497,7 +540,8 @@ function SviMgmt({ A, P }) {
   const sw = N.BldgSW, rt = N.NewBldg
   const tr = G.links.trunk // [router end, switch end]
   const staffC = G.links.staff, labC = G.links.lab
-  const box = P ? { x0: 320, y0: 240, x1: 512, y1: 296 } : { x0: 548, y0: 226, x1: 760, y1: 282 }
+  // a third line inside the box holds "IT only" (round 1, phone #5: on the hull's border it was hard to read)
+  const box = P ? { x0: 320, y0: 240, x1: 512, y1: 318 } : { x0: 548, y0: 226, x1: 760, y1: 302 }
   const bxMid = [box.x0, (box.y0 + box.y1) / 2]
   const swC = [sw.x, sw.y]
   const staffTop = staffC[1]
@@ -517,6 +561,7 @@ function SviMgmt({ A, P }) {
       {l1.text && <Txt x={box.x0 + 12} y={box.y0 + 23} s={19} w={800} anchor="start">{typ(l1.text, l1.p)}</Txt>}
       {l2.text && <Txt x={box.x0 + 12} y={box.y0 + 47} s={19} w={700} anchor="start" mono={l2.i === 1}>{typ(l2.text, l2.p)}</Txt>}
       {devG > 0.001 && <Dev type="pc" x={box.x1 - 28} y={box.y0 + 30} s={0.42} o={devG} />}
+      <Txt x={box.x0 + 12} y={box.y0 + 69} s={19} w={700} anchor="start" o={fi(A, 'it3', 0.3)}>IT only</Txt>
     </g>
   )
   const lead = <line x1={box.x0} y1={bxMid[1]} x2={sw.x + (P ? 26 : 34)} y2={sw.y} stroke={SEC} strokeWidth="2.4" strokeDasharray="5 4" opacity={fi(A, 'itself1', 0.3)} />
@@ -551,10 +596,12 @@ function SviMgmt({ A, P }) {
   if (b === 3) chips.push({ at: along(P ? [staffTop, [262, 304]] : [staffTop, staffC[0], [sw.x, sw.y]], A.p('broadcasts3', 0.8, 0, easeInOut)), o: fi(A, 'broadcasts3', 0.2), label: 'broadcast', stop: fi(A, 'broadcasts3', 0.3, 0.8) })
   if (b === 4) {
     chips.push({ at: along([staffTop, staffC[0], swC, ...trunkUp, tr[1], swC, bxMid], A.p('pings4', 1.6, 0, easeInOut)), o: fi(A, 'pings4', 0.2) * arrive(A.p('pings4', 1.6, 0, easeInOut)), label: 'ping' })
-    chips.push({ at: along([bxMid, swC, ...trunkUp], A.p('reply4', 0.8, 0, easeInOut)), o: fi(A, 'reply4', 0.2) * fo(A, 'reply4', 0.3, 0.75), label: 'reply' })
+    // it ends at the link's midpoint (round 1, phone #5: it stopped on NewBldg's icon)
+    chips.push({ at: along([bxMid, swC, tr[1], along(tr, 0.3)], A.p('reply4', 0.8, 0, easeInOut)), o: fi(A, 'reply4', 0.2) * fo(A, 'reply4', 0.3, 0.9), label: 'reply' })
   }
   if (b === 5) {
-    chips.push({ at: along([bxMid, swC], A.p('own5', 0.5, 0, easeInOut)), o: fi(A, 'own5', 0.2) * fo(A, 'gateway5', 0.3), label: 'reply', badge: fi(A, 'own5', 0.3, 0.5) })
+    // the what-if reply gets onto the link and stops there (not parked on BldgSW's icon)
+    chips.push({ at: along([bxMid, swC, tr[1], along(tr, 0.84)], A.p('own5', 0.6, 0, easeInOut)), o: fi(A, 'own5', 0.2) * fo(A, 'gateway5', 0.3), label: 'reply', badge: fi(A, 'own5', 0.3, 0.6) })
     chips.push({ at: along([bxMid, swC, ...trunkUp, tr[1], swC, staffC[0], staffTop], A.p('gateway5', 1.6, 0, easeInOut)), o: fi(A, 'gateway5', 0.2, 0.2) * fo(A, 'remote5', 0.3), label: 'reply', check: fi(A, 'gateway5', 0.3, 1.6) })
   }
   if (b === 6) chips.push({ at: along([staffTop, staffC[0], swC, ...trunkUp, tr[1], swC, labC[0], labC[1]], A.p('route6', 1.6, 0, easeInOut)), o: fi(A, 'route6', 0.2) * fo(A, 'route6', 0.3, 2.0), label: 'StaffPC → LabPC' })
@@ -568,7 +615,7 @@ function SviMgmt({ A, P }) {
   )
   const h99O = fi(A, 'separate3', 0.3)
   const h1 = P ? [192, 104, 360, 136] : [340, 96, 510, 132]
-  const h2 = P ? [314, 232, 516, 322] : [538, 216, 770, 316]
+  const h2 = P ? [314, 232, 516, 328] : [538, 216, 770, 312]
   const dir = [tr[1][0] - tr[0][0], tr[1][1] - tr[0][1]], dl = Math.hypot(...dir)
   const off = [(dir[1] / dl) * 14, (-dir[0] / dl) * 14]
   const vA = along(tr, 0.15), vB = along(tr, 0.92)
@@ -581,7 +628,6 @@ function SviMgmt({ A, P }) {
       <Hull rect={h2} p={A.p('separate3', 0.6)} glow={hHi} r={14} w={2.2} />
       <path d={`M ${vPts.map(q => q.join(' ')).join(' L ')}`} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="6 6" opacity={A.p('separate3', 0.5, 0.3)} />
       <Lt x={vMid[0] + 12} y={vMid[1] + 4} s={19} w={700} anchor="start" o={A.p('separate3', 0.4, 0.4)}>VLAN 99</Lt>
-      <Lt x={h2[0] + 12} y={h2[3] - 10} s={19} w={700} anchor="start" o={fi(A, 'it3', 0.3)}>IT only</Lt>
     </g>
   )
   // b4–b5: the gateway line
@@ -620,10 +666,11 @@ function SviMgmt({ A, P }) {
   ))
   // b5: the audit card, completed
   const auO = b === 5 ? fi(A, 'remote5', 0.4) : b === 6 ? fo(A, 'one6', 0.3) : 0
-  const ft = growT(A, [['all5', '5 of 5 ✓'], ['finish5', '5 of 5 ✓ · that\'s Lab 29']])
+  // «finish» is the beat's last word: the footer's second half pops in whole, and the card holds 2 s into b6
+  const ft = A.on('finish5') ? { text: '5 of 5 ✓ · that\'s Lab 29', p: 1 } : { text: '5 of 5 ✓', p: tp(A, 'all5', '5 of 5 ✓') }
   const audit = auO > 0.001 && AuditCard && (
     <AuditCard P={P} x0={P ? 24 : 560} y0={P ? 290 : 120} x1={P ? 516 : 920} y1={P ? 540 : 330} o={auO}
-      rows={[{ tick: 1 }, { glow: b === 5 && !A.on('done5') ? 0.6 + 0.4 * pk(A, 'remote5', 1.2) : pk(A, 'done5', 1), tick: fi(A, 'done5', 0.3) }, { tick: 1 }, { tick: 1 }, { tick: 1 }]}
+      rows={[{ tick: 1 }, { tick: 1 }, { tick: 1 }, { tick: 1 }, { glow: b === 5 && !A.on('done5') ? 0.6 + 0.4 * pk(A, 'remote5', 1.2) : pk(A, 'done5', 1), tick: fi(A, 'done5', 0.3) }]}
       footer={A.on('all5') ? { text: ft.text, p: ft.p, glow: pk(A, 'finish5', 1.4) } : undefined} />
   )
   // b6: the ghost layer 3 switch (desktop)
@@ -632,14 +679,14 @@ function SviMgmt({ A, P }) {
     <g opacity={ghO}>
       <rect x={846 - 54} y={160 - 20} width={108} height={40} rx="8" fill="var(--background)" stroke={SEC} strokeWidth="2.2" strokeDasharray="7 6" />
       <L3Badge x={846 + 54} y={160 - 20} />
-      <Lt x={920} y={214} s={19} w={700} anchor="end">{typ('next: layer 3 switch', tp(A, 'three6', 'next: layer 3 switch'))}</Lt>
+      <Lt x={920} y={214} s={19} w={700} anchor="end">next: layer 3 switch</Lt>
     </g>
   )
   const staffHi = pk(A, 'staffpc4', 1.2)
   const addrHi = staffHi > 0.001 && glowR(N.StaffPC.addr[0] - monoW('172.16.40.2') / 2 - 4, N.StaffPC.addr[1] - 19, monoW('172.16.40.2') + 8, 26, staffHi, 6)
   const items = P
-    ? [{ k: 'done0', text: 'VLANs + trunks ✓' }, { k: 'halfway0', text: 'halfway ✓' }, { k: 'remotely0', text: 'Item 2: remote management' }, { k: 'itself1', text: 'a device in the VLAN', dur: 2.5 }, { k: 'sevens2', text: 'spare block · 1.7 plan' }, { k: 'twentynine2', text: '…40.232/29 · .232–.239', out: 'forget4' }, { k: 'route4', text: 'layer 2: doesn\'t route', dur: 2.5 }, { k: 'three6', text: 'next: layer 3 switch' }]
-    : [{ k: 'done0', text: 'VLANs + trunks ✓' }, { k: 'halfway0', text: 'halfway ✓' }, { k: 'remotely0', text: 'Audit item 2: no remote management' }, { k: 'sevens2', text: 'spare block · 1.7 plan' }, { k: 'twentynine2', text: '172.16.40.232/29 · .232–.239', out: 'forget4' }]
+    ? [{ k: 'done0', text: 'VLANs + trunks ✓' }, { k: 'halfway0', text: 'halfway ✓' }, { k: 'remotely0', text: 'Item 5: remote management' }, { k: 'itself1', text: 'a device in the VLAN', dur: 2.5 }, { k: 'sevens2', text: 'spare block · 1.7 plan' }, { k: 'twentynine2', text: '…40.232/29 · .232–.239', out: 'forget4' }, { k: 'route4', text: 'layer 2: doesn\'t route', dur: 2.5 }, { k: 'three6', text: 'next: layer 3 switch', pop: true }]
+    : [{ k: 'done0', text: 'VLANs + trunks ✓' }, { k: 'halfway0', text: 'halfway ✓' }, { k: 'remotely0', text: 'Audit item 5: no remote management' }, { k: 'sevens2', text: 'spare block · 1.7 plan' }, { k: 'twentynine2', text: '172.16.40.232/29 · .232–.239', out: 'forget4' }]
   return (
     <g>
       <g opacity={mapO}>
@@ -677,10 +724,10 @@ function SviMgmt({ A, P }) {
 function StickVsSvi({ P, t = 0, reduced, o = 1, frameP = 1, left = {}, right = {} }) {
   if (o <= 0.001) return null
   const L = P
-    ? { x0: 24, y0: 76, x1: 516, y1: 320, title: [40, 104], rt: [100, 160], sw: [100, 270], s: 0.8, rtName: [140, 156], sub: [140, 182], bar: [150, 210, 290, 236], shared: [300, 229], x2: [72, 223], swName: [155, 277], tag: [330, 302] }
-    : { x0: 40, y0: 90, x1: 460, y1: 410, title: [60, 124], rt: [160, 185], sw: [160, 322], s: 0.9, rtName: [202, 178], sub: [202, 204], bar: [200, 236, 380, 266], shared: [200, 292], x2: [118, 258], swName: [220, 329], tag: [250, 384] }
+    ? { x0: 24, y0: 76, x1: 516, y1: 320, title: [40, 104], rt: [100, 160], sw: [100, 270], s: 0.8, rtName: [140, 156], sub: [140, 182], bar: [150, 210, 290, 236], shared: [300, 229], x2: [104, 306], swName: [155, 277], tag: [330, 302] }
+    : { x0: 40, y0: 90, x1: 460, y1: 410, title: [60, 124], rt: [160, 185], sw: [160, 322], s: 0.9, rtName: [202, 178], sub: [202, 204], bar: [200, 236, 380, 266], shared: [200, 292], x2: [160, 364], swName: [220, 329], tag: [250, 384] }
   const R = P
-    ? { x0: 24, y0: 334, x1: 516, y1: 566, title: [40, 362], b1: [60, 380, 160, 410], b2: [190, 380, 290, 410], sw: [175, 470], s: 0.8, swName: [230, 477], hw: [300, 522], tag: [340, 550] }
+    ? { x0: 24, y0: 334, x1: 516, y1: 574, title: [40, 362], b1: [60, 380, 160, 410], b2: [190, 380, 290, 410], sw: [175, 470], s: 0.8, swName: [230, 477], hw: [300, 516], tag: [300, 548] }
     : { x0: 500, y0: 90, x1: 920, y1: 410, title: [520, 124], b1: [560, 200, 660, 236], b2: [700, 200, 800, 236], sw: [670, 300], s: 1, swName: [736, 307], hw: [710, 354], tag: [710, 386] }
   const panel = (G, hi) => (
     <g>
@@ -711,7 +758,7 @@ function StickVsSvi({ P, t = 0, reduced, o = 1, frameP = 1, left = {}, right = {
       </g>
       <Lt x={L.sub[0]} y={L.sub[1]} s={19} w={700} anchor="start" mono o={dflt(left.subO, 0)}>{typ('G0/0.10 · .20 · .30', dflt(left.subP, 1))}</Lt>
       {ck > 0.001 && ck < 0.999 && <MsgChip x={trTop[0]} y={cy} text="" o={1} />}
-      <Lt x={L.x2[0]} y={L.x2[1]} s={20} w={800} anchor="end" o={dflt(left.x2O, 0)}>× 2</Lt>
+      <Lt x={L.x2[0]} y={L.x2[1]} s={19} w={700} o={dflt(left.x2O, 0)}>up + back down</Lt>
       <g opacity={dflt(left.barO, 0)}>
         <rect x={bar[0]} y={bar[1]} width={bar[2] - bar[0]} height={bar[3] - bar[1]} rx="7" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
         {[1, 2].map(k => <line key={k} x1={bar[0] + ((bar[2] - bar[0]) * k) / 3} y1={bar[1]} x2={bar[0] + ((bar[2] - bar[0]) * k) / 3} y2={bar[3]} stroke={PRI} strokeWidth="2" />)}
@@ -720,8 +767,9 @@ function StickVsSvi({ P, t = 0, reduced, o = 1, frameP = 1, left = {}, right = {
       </g>
       <Tag x={L.tag[0]} y={L.tag[1]} anchor="middle" text="small site, spare router" tone="neutral" o={dflt(left.tagO, 0)} p={dflt(left.tagP, 1)} />
       {/* right: a layer 3 switch with SVIs */}
-      <Txt x={R.title[0]} y={R.title[1]} s={20} w={800} anchor="start">{typ('Layer 3 switch · SVIs', dflt(right.titleP, 0))}</Txt>
-      <g opacity={dflt(right.titleP, 0) > 0 ? 1 : 0}>
+      {/* round 1 (motion nice): the right card shows at 35 % from the start, full once it's named */}
+      <Txt x={R.title[0]} y={R.title[1]} s={20} w={800} anchor="start" o={dflt(right.titleP, 0) > 0 ? 1 : 0.35}>{dflt(right.titleP, 0) > 0 ? typ('Layer 3 switch · SVIs', right.titleP) : 'Layer 3 switch · SVIs'}</Txt>
+      <g opacity={dflt(right.titleP, 0) > 0 ? 1 : 0.35}>
         {[R.b1, R.b2].map((bx, i) => (
           <g key={i}>
             <line x1={(bx[0] + bx[2]) / 2} y1={bx[3]} x2={mix((bx[0] + bx[2]) / 2, rsw[0], 0.6)} y2={rsw[1] - 20 * R.s} stroke={SEC} strokeWidth="1.6" strokeDasharray="3 4" />
@@ -813,10 +861,11 @@ function SviRoute({ A, P }) {
   const exam = b === 5 && (P ? (
     <g>
       <Lt x={270} y={596} s={19} w={800} o={fi(A, 'exam5', 0.3)}>{typ('routing on a switch:', tp(A, 'exam5', 'routing on a switch:'))}</Lt>
-      <Lt x={270} y={624} s={19} w={800} o={fi(A, 'exam5', 0.3, 0.5)}>{typ(A.on('plus5') ? 'one SVI per VLAN + ip routing' : 'one SVI per VLAN', A.on('plus5') ? growT(A, [['exam5', 'one SVI per VLAN'], ['plus5', 'one SVI per VLAN + ip routing']]).p : tp(A, 'exam5', 'one SVI per VLAN', 0.5))}</Lt>
+      <Lt x={270} y={624} s={19} w={800} o={fi(A, 'exam5', 0.3, 0.5)}>{typ(A.on('plus5') ? 'one SVI per VLAN + ip routing' : 'one SVI per VLAN', A.on('plus5') ? 1 : tp(A, 'exam5', 'one SVI per VLAN', 0.5))}</Lt>
     </g>
   ) : (
-    (() => { const g = growT(A, [['exam5', tagLine], ['plus5', `${tagLine} + ip routing`]]); return <Tag x={480} y={432} anchor="middle" tone="neutral" text={g.text} p={g.p} o={fi(A, 'exam5', 0.3)} /> })()
+    // «plus» falls in the beat's last 2 s: "+ ip routing" pops on whole
+    <Tag x={480} y={432} anchor="middle" tone="neutral" text={A.on('plus5') ? `${tagLine} + ip routing` : tagLine} p={A.on('plus5') ? 1 : tp(A, 'exam5', tagLine)} o={fi(A, 'exam5', 0.3)} hi={pk(A, 'plus5', 1)} />
   ))
   const ck = b === 4 ? A.p('trunk4', 1.2, 0, lin) : 0
   const sv = svO > 0.001 && (
@@ -838,7 +887,7 @@ function SviRoute({ A, P }) {
       </g>
       {sv}
       {exam}
-      <TopLane A={A} P={P} items={[{ k: 'second0', text: 'SVI use 2: routing' }, { k: 'renovation0', text: 'headquarters · renovated', out: 'svi1' }, { k: 'router3', text: 'no router', out: 'compare4' }]} />
+      <TopLane A={A} P={P} items={[{ k: 'second0', text: 'SVI use 2: routing' }, { k: 'renovation0', text: 'headquarters · renovated', out: 'svi1' }, { k: 'router3', text: 'no router', pop: true, out: 'compare4' }]} />
     </g>
   )
 }
@@ -857,7 +906,7 @@ function IfBriefCard({ x0, y0, x1, y1, cols, headY, headO = 1, headHi = [0, 0, 0
       {glowR(x0, y0, x1 - x0, y1 - y0, hi, 10)}
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="10" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="10" fill={tint('var(--text-secondary)', 8)} />
-      {heads.map((h, i) => (
+      {headO > 0.001 && heads.map((h, i) => (
         <g key={h} opacity={headO}>
           {glowR(cols[i] - 4, headY - 19, boldW(h) + 8, 26, headHi[i] || 0, 6)}
           <Txt x={cols[i]} y={headY} s={19} w={800} anchor="start" fill={SEC}>{h}</Txt>
@@ -993,9 +1042,14 @@ function SviUp({ A, P }) {
           <Card x0={box.x0} y0={box.y0} x1={box.x1} y1={box.y1} o={inO} stroke={SEC}>
             <line x1={box.x0 + 14} y1={box.l1 - 7} x2={box.tx - 12} y2={box.l1 - 7} stroke={SEC} strokeWidth="4" strokeLinecap="round" />
             <rect x={box.x0 + 10} y={box.l1 - 16} width="14" height="18" rx="3" fill="var(--surface)" stroke={SEC} strokeWidth="2" />
-            {glowR(box.tx + boldW('BldgSW · ') - 4, box.l1 - 19, boldW('Vlan99') + 8, 26, pk(A, 'ninetynine5', 1.2), 6)}
-            {glowR(box.tx + boldW('BldgSW · Vlan99 · ') - 4, box.l1 - 19, boldW('up up') + 8, 26, pk(A, 'up5', 1.2), 6)}
-            <Txt x={box.tx} y={box.l1} s={19} w={800} anchor="start">{typ('BldgSW · Vlan99 · up up', tp(A, 'management5', 'BldgSW · Vlan99 · up up'))}</Txt>
+            {/* three pieces, each with its glow drawn from its own start (round 1 nice: one glow on the typed line sat
+                half off "up up") */}
+            {[['BldgSW ·', 0, null], ['Vlan99 ·', boldW('BldgSW · '), 'ninetynine5'], ['up up', boldW('BldgSW · ') + boldW('Vlan99 · '), 'up5']].map(([text, dx, k], i) => (
+              <g key={i} opacity={fi(A, 'management5', 0.3, 0.25 * i)}>
+                {k && glowR(box.tx + dx - 4, box.l1 - 19, boldW(text.replace(' ·', '')) + 8, 26, pk(A, k, 1.2), 6)}
+                <Txt x={box.tx + dx} y={box.l1} s={19} w={800} anchor="start">{text}</Txt>
+              </g>
+            ))}
             <Txt x={box.tx} y={box.l2} s={19} w={700} anchor="start" o={fi(A, 'trunk5', 0.3)}>{typ('← via trunk Gi0/1 (carries 99)', tp(A, 'trunk5', '← via trunk Gi0/1 (carries 99)'))}</Txt>
           </Card>
         )}
@@ -1021,23 +1075,21 @@ function SviUp({ A, P }) {
     // phone: the card's form changes per beat (b1 header + caption + 3 rows; b2 folded to row 3; b3 rows 1–3; b4 rows
     // 1–3, folded to row 2 on «rule»; b5 leaves)
     const all = cardRows([0, 0, 0])
-    const capLine = 'Status: on? · Protocol: traffic?'
     const one = (r, y, o) => ({ ...r, y, o: dflt(r.o) * o })
     if (b === 1) {
       card = (
         <g>
-          <IfBriefCard x0={24} y0={436} x1={516} y1={590} cols={[40, 200, 330]} headY={462} o={cardO} headHi={[0, pk(A, 'status1', 1.4), pk(A, 'protocol1', 1.4)]} rows={[one(all[0], 518, 1), one(all[1], 546, 1), one(all[2], 574, 1)]} />
-          <g opacity={fi(A, 'status1', 0.3)}>
-            {glowR(40 - 4, 470, boldW('Status: on?') + 8, 26, pk(A, 'status1', 1.4), 6)}
-            {glowR(40 + boldW('Status: on? · ') - 4, 470, boldW('Protocol: traffic?') + 8, 26, pk(A, 'protocol1', 1.4), 6)}
-            <Txt x={40} y={489} s={19} w={700} anchor="start">{typ(capLine, tp(A, 'status1', capLine))}</Txt>
-          </g>
+          {/* round 1 (phone #6): the two definitions are their own lines under the rows; only the header cell being
+              defined is tinted */}
+          <IfBriefCard x0={24} y0={436} x1={516} y1={562} cols={[40, 200, 330]} headY={462} o={cardO} headHi={[0, pk(A, 'status1', 1.4), pk(A, 'protocol1', 1.4)]} rows={[one(all[0], 492, 1), one(all[1], 520, 1), one(all[2], 548, 1)]} />
+          <Txt x={36} y={592} s={19} w={700} anchor="start" o={fi(A, 'status1', 0.3)}>{typ('Status: switched on?', tp(A, 'status1', 'Status: switched on?'))}</Txt>
+          <Txt x={36} y={618} s={19} w={700} anchor="start" o={fi(A, 'protocol1', 0.3)}>{typ('Protocol: carries traffic?', tp(A, 'protocol1', 'Protocol: carries traffic?'))}</Txt>
         </g>
       )
     } else if (b === 2) {
       card = (
         <g>
-          <IfBriefCard x0={24} y0={436} x1={516} y1={590} cols={[40, 200, 330]} headY={462} o={fo(A, 'three2', 0.3)} rows={[one(all[0], 518, 1), one(all[1], 546, 1), one(all[2], 574, 1)]} />
+          <IfBriefCard x0={24} y0={436} x1={516} y1={562} cols={[40, 200, 330]} headY={462} o={fo(A, 'three2', 0.3)} rows={[one(all[0], 492, 1), one(all[1], 520, 1), one(all[2], 548, 1)]} />
           <IfBriefCard x0={24} y0={420} x1={516} y1={458} cols={[40, 200, 330]} headY={-99} headO={0} o={fi(A, 'three2', 0.3, 0.2)} rows={[one(all[2], 446, 1)]} />
         </g>
       )
@@ -1160,16 +1212,21 @@ function VoiceVlan({ A, P }) {
   const cmdO = b === 2 ? fi(A, 'ethernet2', 0.3, 0.2) : b < 9 && b > 2 ? 1 : b === 9 ? fo(A, 'trouble9', 0.4) : 0
   const cmdLines = ['interface FastEthernet0/3', 'switchport mode access', 'switchport access vlan 10', 'switchport voice vlan 50']
   const slotO = b === 2 ? fi(A, 'line2', 0.3) * fo(A, 'fifty2', 0.3) : 0
+  // phones (round 1, phone #1): the full card while it's built (b2), then a two-line summary from b3 on, so the five
+  // steps can stack up under it
+  const fullO = P ? (b === 2 ? 1 : b === 3 ? fo(A, '#3', 0.3) : 0) : 1
+  const shortO = P ? (b === 3 ? fi(A, '#3', 0.3, 0.2) : b > 3 ? 1 : 0) : 0
   const cmd = cmdO > 0.001 && (
     <g>
-      <CmdCard P={P} x={P ? 24 : 600} y={P ? 432 : 70} w={P ? 492 : 320} h={P ? 108 : 126} pitch={P ? 24 : 26} o={cmdO}
+      {shortO > 0.001 && <CmdCard P={P} x={24} y={432} w={492} h={58} pitch={24} o={cmdO * shortO} lines={[{ text: 'Fa0/3: access vlan 10' }, { text: '+ voice vlan 50' }]} />}
+      <CmdCard P={P} x={P ? 24 : 600} y={P ? 432 : 70} w={P ? 492 : 320} h={P ? 108 : 126} pitch={P ? 24 : 26} o={cmdO * fullO}
         lines={[
           { text: cmdLines[0], typed: b === 2 ? tp(A, 'ethernet2', cmdLines[0], 0.2) : 1 },
           { text: cmdLines[1], typed: b === 2 ? tp(A, 'ethernet2', cmdLines[1], 0.7) : 1 },
           { text: cmdLines[2], typed: b === 2 ? tp(A, 'ten2', cmdLines[2]) : 1, o: b === 2 ? fi(A, 'ten2', 0.2) : 1 },
           { text: cmdLines[3], typed: b === 2 ? tp(A, 'fifty2', cmdLines[3]) : 1, o: b === 2 ? fi(A, 'fifty2', 0.2) : 1, glow: pk(A, 'fifty2', 1.2) },
         ]} />
-      {slotO > 0.001 && <rect x={P ? 32 : 608} y={P ? 466 : 136} width={P ? 476 : 304} height={P ? 66 : 54} rx="7" fill={WARN} opacity={0.18 * slotO} stroke={SEC} strokeDasharray="6 5" />}
+      {slotO > 0.001 && fullO > 0.001 && <rect x={P ? 32 : 608} y={P ? 466 : 136} width={P ? 476 : 304} height={P ? 66 : 54} rx="7" fill={WARN} opacity={0.18 * slotO} stroke={SEC} strokeDasharray="6 5" />}
     </g>
   )
   // the steps
@@ -1181,17 +1238,25 @@ function VoiceVlan({ A, P }) {
   const stepsDesk = !P && <PhoneSteps ys={[240, 284, 328, 372, 416]} slots={stepO > 0 ? 1 : 0} steps={steps.map(st => ({ ...st, text: st.text.replace(/^\d · /, ''), p: st.p }))} o={stepO} />
   // phone: one step line (y 560) + line 2 (y 586)
   const line2 = (() => {
-    if (b === 5) return { text: 'CoS = PCP value', k: 'cos5', o: fi(A, 'cos5', 0.3) * fo(A, 'four6', 0.3) }
+    if (b === 3) return { text: 'no power brick', k: 'brick3', o: fi(A, 'brick3', 0.3) }
+    if (b === 5 && A.on('device5')) return { text: 'the one end device that tags', k: 'device5', o: fi(A, 'device5', 0.3) }
+    if (b === 5) return { text: 'CoS = PCP value', k: 'cos5', o: fi(A, 'cos5', 0.3) * fo(A, 'device5', 0.3) }
     if (b === 6) return { text: 'gw .1 = the Vlan50 SVI', k: 'gateway6', o: fi(A, 'gateway6', 0.3) }
     if (b === 7) return { text: 'voice marked ↑ CoS 5', k: 'priority7', o: fi(A, 'priority7', 0.3) }
     return null
   })()
+  // phones (round 1, phone #1): the five steps ACCUMULATE as a list under the two-line card (finished rows at 60 %), and
+  // one extra line under the list holds the beat's side note
   const stepsPhone = P && b >= 2 && b <= 8 && (
     <g opacity={b === 8 ? fo(A, 'notice8', 0.4) : 1}>
-      {curStep < 0
-        ? <Lt x={36} y={560} s={19} w={800} anchor="start" o={fi(A, 'five2', 0.3)}>1 · …</Lt>
-        : <Lt x={36} y={560} s={19} w={800} anchor="start">{typ(steps[curStep].text, steps[curStep].p)}</Lt>}
-      {line2 && <Lt x={36} y={586} s={19} w={700} anchor="start" o={line2.o}>{typ(line2.text, tp(A, line2.k, line2.text))}</Lt>}
+      {b === 2 && <Lt x={36} y={566} s={19} w={800} anchor="start" o={fi(A, 'five2', 0.3)}>1 · …</Lt>}
+      {b > 2 && steps.map((st, i) => (st.p > 0 ? (
+        <g key={i} opacity={i === curStep ? 1 : 0.6}>
+          {glowR(32, 512 + 24 * i - 18, boldW(st.text) + 8, 24, st.hi, 6)}
+          <Txt x={36} y={512 + 24 * i} s={19} w={i === curStep ? 800 : 700} anchor="start">{typ(st.text, st.p)}</Txt>
+        </g>
+      ) : null))}
+      {line2 && <Lt x={36} y={634} s={19} w={700} anchor="start" o={line2.o}>{typ(line2.text, tp(A, line2.k, line2.text))}</Lt>}
     </g>
   )
   // b3: the brick
@@ -1232,13 +1297,15 @@ function VoiceVlan({ A, P }) {
   })()
   // b5: the tagged voice frame, the CoS tag, the end-device tag, the QoS what-if
   const half = P ? [ph.x, 212] : [ph.x, 280]
-  const qf = P ? { x0: 330, y0: 176, x1: 510, y1: 256, lab: [342, 200], row: 232 } : { x0: 424, y0: 228, x1: 594, y1: 290, lab: [436, 248], row: 271 }
+  const qf = P ? { x0: 330, y0: 176, x1: 510, y1: 256, lab: [342, 200], row: 232 } : { x0: 424, y0: 234, x1: 594, y1: 292, lab: [436, 254], row: 275 }
   const vfO = b === 5 ? fi(A, 'tags5', 0.2) * fo(A, 'qos5', 0.25, 0.55) : 0
   const vfAt = b === 5 && A.on('qos5') ? along([half, [half[0], P ? 212 : 246], [qf.x0 + 40, qf.row]], A.p('qos5', 0.8, 0, easeInOut)) : lerp2([ph.x, ph.y - (P ? 30 : 40)], half, A.p('tags5', 0.6, 0, easeInOut))
   const vf = vfO > 0.001 && <FrameAt x={vfAt[0]} y={vfAt[1]} label="voice" tag={{ text: A.on('five5') ? '50 · PCP 5' : '50', slide: 1, p: A.on('five5') ? tp(A, 'five5', '50 · PCP 5') : 1 }} o={vfO} />
   const cosTag = !P && <Lt x={436} y={180} s={19} w={700} anchor="start" o={b === 5 ? fi(A, 'cos5', 0.3) : b === 6 ? fo(A, 'four6', 0.3) : 0}>{typ('CoS = PCP value', tp(A, 'cos5', 'CoS = PCP value'))}</Lt>
-  const devTag = <Lt x={P ? 270 : 40} y={P ? 614 : 474} s={19} w={700} anchor={P ? 'middle' : 'start'} o={b === 5 ? fi(A, 'device5', 0.3) : b === 6 ? fo(A, 'four6', 0.3) : 0}>{typ('end device that tags', tp(A, 'device5', 'end device that tags'))}</Lt>
-  const qosO = b < 5 ? 0 : b === 5 ? fi(A, 'qos5', 0.3) : b < 11 ? 1 : fo(A, 'thirtyone11', 0.3)
+  const devTag = !P && <Lt x={40} y={474} s={19} w={700} anchor={P ? 'middle' : 'start'} o={b === 5 ? fi(A, 'device5', 0.3) : b === 6 ? fo(A, 'four6', 0.3) : 0}>{typ('end device that tags', tp(A, 'device5', 'end device that tags'))}</Lt>
+  // the QoS what-if steps out for the DHCP and PC steps (round 1, motion #9: b7's frame was crowded) and returns when
+  // QoS is named again in b9
+  const qosO = b < 5 ? 0 : b === 5 ? fi(A, 'qos5', 0.3) : b === 6 ? fo(A, 'four6', 0.4) : b < 9 ? 0 : b === 9 ? fi(A, 'priority9', 0.4) : b === 10 ? 1 : fo(A, 'thirtyone11', 0.3)
   const qk = A.p('queues5', 0.6, 0, easeInOut)
   const voiceIn = b > 5 ? 1 : fi(A, 'qos5', 0.3, 0.8)
   const qw = 66
@@ -1280,7 +1347,8 @@ function VoiceVlan({ A, P }) {
   )
   // b7: the PC's untagged frame
   const pcO = b === 7 ? fi(A, 'tag7', 0.2) * fo(A, 'tag7', 0.3, 1.1) : 0
-  const pcAt = along([[lp.x - (P ? 26 : 32), lp.y], [ph.x, ph.y], fa3[1], fa3[0]], A.p('tag7', 0.8, 0, easeInOut))
+  // it stops at the wall jack (the port), not on CoreSW's name (round 1, phone #5), and fades there
+  const pcAt = along([[lp.x - (P ? 26 : 32), lp.y], [ph.x, ph.y], fa3[1], G.jack], A.p('tag7', 0.8, 0, easeInOut))
   const pcChip = pcO > 0.001 && <FrameAt x={pcAt[0]} y={pcAt[1]} label="PC data" o={pcO} />
   // a plain label between the two hull tops (a pill at (352, 300) sat across both hull outlines)
   const cos5 = !P && <Lt x={328} y={282} s={19} w={800} anchor="start" o={fi(A, 'priority7', 0.3) * (b >= 11 ? fo(A, 'thirtyone11', 0.3) : 1)}>{typ('↑ CoS 5', tp(A, 'priority7', '↑ CoS 5'))}</Lt>
@@ -1301,14 +1369,20 @@ function VoiceVlan({ A, P }) {
   // b9: the legend and the rule chip
   const legO = b === 9 ? fi(A, 'trouble9', 0.3, 0.3) : b === 10 ? fo(A, 'scenarios10', 0.3) : 0
   const leg = legO > 0.001 && (P ? (() => {
-    const g = growT(A, [['subnets9', 'subnets'], ['priority9', 'subnets · priority (QoS)'], ['cable9', 'subnets · priority (QoS) · one cable']])
-    return <Lt x={36} y={560} s={19} w={800} anchor="start" o={legO}>{typ(g.text, g.i >= 0 ? g.p : 0)}</Lt>
+    // phones (round 1, phone #1): the three reasons use the steps' slot, one numbered row each
+    return (
+      <g opacity={legO}>
+        {[['subnets9', '1 · subnets'], ['priority9', '2 · priority (QoS)'], ['cable9', '3 · one cable']].map(([k, text], i) => (
+          <Txt key={k} x={36} y={512 + 24 * i} s={19} w={800} anchor="start" o={fi(A, k, 0.3)}>{typ(text, k === 'cable9' ? 1 : tp(A, k, text))}</Txt>
+        ))}
+      </g>
+    )
   })() : (
     <g opacity={legO}>
       {[['subnets9', 'subnets'], ['priority9', 'priority (QoS)'], ['cable9', 'one cable']].map(([k, text], i) => (
         <g key={k}>
           <rect x={600} y={120 + 26 * i - 19} width={240} height={24} rx="6" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="6 5" opacity={1 - fi(A, k, 0.3)} />
-          <Txt x={608} y={120 + 26 * i} s={19} w={800} anchor="start" o={fi(A, k, 0.3)}>{typ(`${i + 1} · ${text}`, tp(A, k, `${i + 1} · ${text}`))}</Txt>
+          <Txt x={608} y={120 + 26 * i} s={19} w={800} anchor="start" o={fi(A, k, 0.3)}>{typ(`${i + 1} · ${text}`, k === 'cable9' ? 1 : tp(A, k, `${i + 1} · ${text}`))}</Txt>
         </g>
       ))}
     </g>
@@ -1326,13 +1400,13 @@ function VoiceVlan({ A, P }) {
     return (
       <Card key={i} x0={x0} y0={y0} x1={x1} y1={y1} o={o} stroke={SEC}>
         {s.l.map((l, j) => <Txt key={j} x={tx} y={y0 + 30 + 26 * j} s={19} w={800} anchor="start" o={fi(A, s.k, 0.3)}>{typ(l, tp(A, s.k, l, 0.4 * j))}</Txt>)}
-        {s.a.map(([k, text], j) => <Txt key={k} x={tx} y={y0 + 88 + 26 * j} s={19} w={700} anchor="start" o={fi(A, k, 0.3)}>{typ(text, tp(A, k, text))}</Txt>)}
+        {s.a.map(([k, text], j) => <Txt key={k} x={tx} y={y0 + 88 + 26 * j} s={19} w={700} anchor="start" o={fi(A, k, 0.3)}>{typ(text, k === 'qos10' ? 1 : tp(A, k, text))}</Txt>)}
       </Card>
     )
   })
   // b11: the lab strip
   const stripO = b === 11 ? fi(A, 'thirtyone11', 0.3) : 0
-  const strip = stripO > 0.001 && <LabStrip P={P} y={P ? 576 : 452} lab={31} text={P ? 'step 3 · phone + PC' : 'step 3 · one jack, a phone and a PC'} p={tp(A, 'thirtyone11', 'Lab 31 · step 3 · one jack, a phone and a PC')} o={stripO} sub="after next class · new file" subP={fi(A, 'next11', 0.2)} />
+  const strip = stripO > 0.001 && <LabStrip P={P} y={P ? 576 : 452} lab={31} text={P ? 'phone + PC on one jack' : 'one jack, a phone and a PC'} p={tp(A, 'thirtyone11', 'Lab 31 · one jack, a phone and a PC')} o={stripO} sub="after next class · new file" subP={fi(A, 'next11', 0.2)} />
   return (
     <g>
       <CoreMap P={P} t={t} reduced={A.reduced} layout="desk" nodes={nodes} portTags={portTags} vlan50Box={vlan50Box} hulls={hulls}
@@ -1374,20 +1448,31 @@ function VoiceVlan({ A, P }) {
 function BoardGlyph({ n, x, y, s = 1, o = 1 }) {
   if (o <= 0.001) return null
   const st = { fill: 'none', stroke: PRI, strokeWidth: 2.2, strokeLinejoin: 'round', strokeLinecap: 'round' }
+  const sw = (dx, dy, w = 18) => <rect key={`${dx}${dy}`} x={dx - w / 2} y={dy - 6} width={w} height={12} rx="3" fill="var(--surface)" {...st} />
   let body = null
-  if (n === 0) body = <g><rect x="-16" y="-12" width="26" height="22" rx="4" {...st} /><path d="M -10 -5 L 4 -5 L 4 2 L 1 2 L 1 5 L -7 5 L -7 2 L -10 2 Z" {...st} strokeWidth="1.6" /><g transform="translate(12 10) scale(0.5)"><XBadge x={0} y={0} s={1} tone="neutral" /></g></g>
-  if (n === 1) body = <g>{[-12, 12].map(dx => <rect key={dx} x={dx - 9} y="-6" width="18" height="12" rx="3" {...st} />)}<path d="M -3 0 L 3 0" {...st} strokeWidth="3" /></g>
+  // round 1 (motion #8): each row's glyph is a small callback picture of the scene that taught it
+  // 0 · the port gone dark after its VLAN was deleted (vlan-db: the red ✕ on Fa0/3)
+  if (n === 0) body = <g><rect x="-16" y="-12" width="26" height="22" rx="4" {...st} /><path d="M -10 -5 L 4 -5 L 4 2 L 1 2 L 1 5 L -7 5 L -7 2 L -10 2 Z" {...st} strokeWidth="1.6" /><g transform="translate(12 10) scale(0.5)"><XBadge x={0} y={0} s={1} /></g></g>
+  // 1 · two switches on a trunk with VLAN 20 stopped on it
+  if (n === 1) body = <g>{sw(-14, 0)}{sw(14, 0)}<path d="M -5 0 L 5 0" {...st} strokeWidth="3" /><g transform="translate(0 -12) scale(0.42)"><XBadge x={0} y={0} s={1} tone="neutral" /></g></g>
+  // 2 · the CDP log line
   if (n === 2) body = <g><rect x="-19" y="-12" width="38" height="24" rx="4" {...st} /><path d="M -13 -4 L 12 -4 M -13 4 L 5 4" {...st} strokeWidth="2.4" /></g>
-  if (n === 3) body = <g><g transform="translate(-9 -2) scale(0.62)"><Glyph kind="deskphone" c={PRI} /></g><rect x="5" y="-9" width="15" height="12" rx="2" {...st} /><path d="M 12 3 L 12 8 M 8 8 L 16 8" {...st} /></g>
-  if (n === 4) body = <g transform="scale(0.9)"><Glyph kind="queue" c={PRI} /></g>
-  if (n === 5) body = <g><rect x="-18" y="-6" width="26" height="14" rx="3" {...st} /><circle cx="14" cy="-9" r="11" fill="var(--surface)" stroke={WARN} strokeWidth="2" /><text x="14" y="-2.5" fontSize="19" fontWeight="900" textAnchor="middle" fill={PRI}>?</text></g>
+  // 3 · the phone works, the PC behind it doesn't ("?")
+  if (n === 3) body = <g><g transform="translate(-9 -2) scale(0.62)"><Glyph kind="deskphone" c={PRI} /></g><rect x="5" y="-9" width="15" height="12" rx="2" {...st} /><path d="M 12 3 L 12 8 M 8 8 L 16 8" {...st} /><text x="20" y="-12" fontSize="19" fontWeight="900" textAnchor="middle" fill={WARN}>?</text></g>
+  // 4 · a choppy call
+  if (n === 4) body = <path d="M -20 2 L -15 -7 L -11 6 L -6 -10 L -2 8 L 3 -5 L 7 9 L 12 -8 L 16 4 L 20 -2" {...st} strokeWidth="2.4" />
+  // 5 · a layer 2 switch whose reply can't get out (a broken arrow)
+  if (n === 5) body = <g>{sw(-6, 8, 26)}<path d="M -6 1 L -6 -4 M -6 -9 L -6 -12 L 8 -12" {...st} /><path d="M 8 -16 L 14 -12 L 8 -8 Z" fill={PRI} /><g transform="translate(16 2) scale(0.42)"><XBadge x={0} y={0} s={1} /></g></g>
+  // 6 · a brand-new SVI stuck at up/down (a dashed box, an amber down arrow)
+  if (n === 6) body = <g><rect x="-19" y="-11" width="26" height="20" rx="4" fill="none" stroke={PRI} strokeWidth="2.2" strokeDasharray="4 3" /><path d="M 14 -11 L 14 7 M 9 2 L 14 8 L 19 2" fill="none" stroke={WARN} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></g>
   return <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>{body}</g>
 }
 // rows [{ sym, set, symP, setP, symO, setO, glyphO, glyphS, hi }]; header { p, o, hi (the word "setting") }
 function StackBoard({ P, o = 1, frameO = 1, header = {}, rows = [] }) {
   if (o <= 0.001) return null
   const X = P ? 24 : 60, TX = P ? 68 : 116
-  const ys = P ? [124, 210, 296, 382, 468, 554] : [140, 202, 264, 326, 388, 450]
+  // seven rows (round 1, teacher M7: the brand-new SVI row): desktop a 52 pitch from y 140, phone a 74 pitch from y 118
+  const ys = rows.map((_, i) => (P ? 118 + 74 * i : 140 + 52 * i))
   const dy2 = P ? 26 : 24
   const H = 'Symptom → setting'
   return (
@@ -1411,6 +1496,30 @@ function StackBoard({ P, o = 1, frameO = 1, header = {}, rows = [] }) {
 // ====================================================================================================================
 // cards [{ o, hi, left: [[text, p, o]…], right: [[text, p, o]…], note: [text, p, o], neq (0..1), glyph: { kind, o } }]
 // phone: lines [[text, p, o]…] (full-colour lines at a 30 pitch) instead of left / right / note
+// MiniCable (round 1, motion #8): a short cable with frame chips riding it: chips [{ tag ('10' … or null = untagged), o,
+// hi }] laid out from x0; a tagged chip = a tinted number cell + a small body, an untagged one = the body alone
+function MiniCable({ x0, x1, y, o = 1, chips = [] }) {
+  if (o <= 0.001) return null
+  const xs = chips.reduce((acc, c) => [...acc, acc[acc.length - 1] + (c.tag ? 50 : 22) + 5], [x0 + 8])
+  return (
+    <g opacity={o} data-obj="mini cable">
+      <line x1={x0} y1={y} x2={x1} y2={y} stroke={SEC} strokeWidth="3" strokeLinecap="round" />
+      {chips.map((c, i) => {
+        const w = c.tag ? 50 : 22
+        const cx = xs[i]
+        if (dflt(c.o) <= 0.001) return null
+        return (
+          <g key={i} opacity={c.o}>
+            {glowR(cx, y - 12, w, 24, c.hi || 0, 6)}
+            {c.tag && <rect x={cx} y={y - 12} width={32} height={24} rx="5" fill={tint('var(--text-primary)', 14)} stroke={PRI} strokeWidth="2" />}
+            {c.tag && <Txt x={cx + 16} y={y + 6.5} s={19} w={800}>{c.tag}</Txt>}
+            <rect x={c.tag ? cx + 33 : cx} y={y - 12} width={c.tag ? 17 : 22} height={24} rx="5" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
 function PairCard({ P, cards = [] }) {
   return cards.map((c, i) => {
     if (dflt(c.o, 0) <= 0.001) return null
@@ -1441,6 +1550,7 @@ function PairCard({ P, cards = [] }) {
         {(c.left || []).map(([text, p, o], j) => (o || 0) > 0.001 && <Txt key={`l${j}`} x={60} y={y0 + 30 + 26 * j} s={j === 0 ? 20 : 19} w={j === 0 ? 800 : 700} anchor="start" o={o}>{typ(text, p)}</Txt>)}
         {(c.right || []).map(([text, p, o], j) => (o || 0) > 0.001 && <Txt key={`r${j}`} x={512} y={y0 + 30 + 26 * j} s={j === 0 ? 20 : 19} w={j === 0 ? 800 : 700} anchor="start" o={o}>{typ(text, p)}</Txt>)}
         {c.glyph && dflt(c.glyph.o, 0) > 0.001 && <g opacity={c.glyph.o} transform={`translate(870 ${y0 + 48}) scale(1.2)`}><Glyph kind={c.glyph.kind} c={PRI} /></g>}
+        {(c.pics || []).map((pc, j) => <MiniCable key={`pc${j}`} {...pc} y={y0 + 48} />)}
         {c.note && (c.note[2] || 0) > 0.001 && <Txt x={480} y={y1 + 22} s={19} w={700} o={c.note[2]}>{typ(c.note[0], c.note[1])}</Txt>}
       </g>
     )
@@ -1453,9 +1563,9 @@ function PairCard({ P, cards = [] }) {
 function Final22({ A, P }) {
   const b = A.b
   const boardO = b < 3 ? 1 : b === 3 ? fo(A, 'lookalikes3', 0.4) : 0
-  // cues with under a second of narration left in their beat type in 0.5 s, so the line is whole before the beat ends
-  const LATE = ['gateway2', 'gateway5', 'disagree1', 'native3', 'side4']
-  const tpx = (k, text, d = 0) => (LATE.includes(k) ? A.p(k, 0.5, d, lin) : tp(A, k, text, d))
+  // cues in a beat's last 2 s pop in whole (round 1, motion #1), so the line is complete before the beat ends
+  const LATE = ['gateway5', 'disagree1', 'native3', 'side4', 'deleted0']
+  const tpx = (k, text, d = 0) => (LATE.includes(k) ? 1 : tp(A, k, text, d))
   const T = (k, text, d = 0) => [text, tpx(k, text, d), fi(A, k, 0.25, d)]
   const row = (gk, symK, sym, setK, set, extra) => ({ glyphO: fi(A, gk, 0.3), glyphS: pop(A, gk), sym, symP: tpx(symK, sym), symO: fi(A, symK, 0.25), set, setP: tpx(setK, set), setO: fi(A, setK, 0.25), ...extra })
   const r2set = P
@@ -1469,6 +1579,12 @@ function Final22({ A, P }) {
     row('scenarios2', 'phones2', P ? 'Phones OK, their PCs: no address' : 'Phones OK, PCs behind them: no address', 'access2', P ? '→ wrong access (data) VLAN' : '→ the wrong access (data) VLAN'),
     { ...row('scenarios2', 'choppy2', 'Choppy calls during downloads', 'qos2', '→ a voice VLAN + QoS'), glyphS: pop(A, 'scenarios2') },
     row('subnet2', 'subnet2', P ? 'L2 switch unreachable off-subnet' : 'Can\'t reach the L2 switch from other subnets', 'gateway2', '→ SVI address + ip default-gateway'),
+    // round 1 (teacher M7): the brand-new SVI row, on the new cues
+    (() => {
+      const g = growT(A, [['newsvi2', P ? 'New SVI says' : 'A brand-new SVI says'], ['updown2', P ? 'New SVI says up/down' : 'A brand-new SVI says up/down']])
+      const set = '→ no active port in its VLAN yet'
+      return { glyphO: fi(A, 'newsvi2', 0.3), glyphS: pop(A, 'newsvi2'), sym: g.text, symP: g.i >= 0 ? g.p : 0, symO: fi(A, 'newsvi2', 0.25), set, setP: tp(A, 'active2', set), setO: fi(A, 'active2', 0.25) }
+    })(),
   ]
   // the look-alike cards
   const cardsO = b < 3 ? 0 : b === 3 ? fi(A, 'lookalikes3', 0.4, 0.4) : 1
@@ -1477,8 +1593,13 @@ function Final22({ A, P }) {
     { o: cardsO, hi: pk(A, 'side4', 1.4), lines: [T('native4', 'native VLAN: untagged, on a trunk'), [...T('voice4', '≠ voice VLAN: tagged, on an access port'), A.on('opposites4') ? 1 : 0]], glyph: { kind: 'deskphone', o: fi(A, 'phone4', 0.3), x: 488, dy: 36 } },
     { o: cardsO, lines: [T('svi5', 'SVI: interface vlan 10, on a switch'), T('subinterface5', '↔ subinterface: G0/0.10, on a router'), T('gateway5', 'both: a VLAN\'s gateway')], glyph: { kind: 'router', o: fi(A, 'router5', 0.3), x: 486, dy: 64 } },
   ] : [
-    { o: cardsO, left: [T('access3', 'access port'), T('access3', 'one data VLAN · untagged', 0.4), T('voice3', '+ a phone\'s voice VLAN')], right: [T('trunk3', 'trunk'), T('trunk3', 'many VLANs · tagged', 0.3)], note: T('native3', '(except the native VLAN)') },
-    { o: cardsO, hi: pk(A, 'side4', 1.4), left: [T('native4', 'native VLAN'), T('native4', 'untagged · on a trunk', 0.3)], right: [T('voice4', 'voice VLAN'), T('voice4', 'tagged · access port', 0.3)], neq: fi(A, 'opposites4', 0.4), glyph: { kind: 'deskphone', o: fi(A, 'phone4', 0.3) } },
+    // each half also gets the cable it describes (round 1, motion #8): access = one plain data chip (+ a tagged 50 for the
+    // phone); trunk = tagged 10 / 20 / 30 + one plain native chip; card 2 lights the plain chip on a trunk and the tagged
+    // 50 on an access cable, so the "≠" compares two pictures
+    { o: cardsO, left: [T('access3', 'access port'), T('access3', 'one data VLAN · untagged', 0.4), T('voice3', '+ a phone\'s voice VLAN')], right: [T('trunk3', 'trunk'), T('trunk3', 'many VLANs · tagged', 0.3)], note: T('native3', '(except the native VLAN)'),
+      pics: [{ x0: 340, x1: 462, o: fi(A, 'access3', 0.3), chips: [{ tag: null }, { tag: '50', o: fi(A, 'voice3', 0.3) }] }, { x0: 736, x1: 912, o: fi(A, 'trunk3', 0.3), chips: [{ tag: '10' }, { tag: '20' }, { tag: '30' }, { tag: null, o: fi(A, 'native3', 0.3), hi: pk(A, 'native3', 1.2) }] }] },
+    { o: cardsO, hi: pk(A, 'side4', 1.4), left: [T('native4', 'native VLAN'), T('native4', 'untagged · on a trunk', 0.3)], right: [T('voice4', 'voice VLAN'), T('voice4', 'tagged · access port', 0.3)], neq: fi(A, 'opposites4', 0.4), glyph: { kind: 'deskphone', o: fi(A, 'phone4', 0.3) },
+      pics: [{ x0: 300, x1: 462, o: fi(A, 'native4', 0.3), chips: [{ tag: '10' }, { tag: '20' }, { tag: null, hi: 0.6 + 0.4 * pk(A, 'native4', 1.2) }] }, { x0: 740, x1: 836, o: fi(A, 'voice4', 0.3), chips: [{ tag: null }, { tag: '50', hi: 0.6 + 0.4 * pk(A, 'voice4', 1.2) }] }] },
     { o: cardsO, left: [T('svi5', 'SVI'), T('svi5', 'interface vlan 10 · switch', 0.3)], right: [T('subinterface5', 'subinterface'), T('subinterface5', 'G0/0.10 · router', 0.3)], glyph: { kind: 'router', o: fi(A, 'router5', 0.3) }, note: T('gateway5', 'both: a VLAN\'s gateway') },
   ]
   // phone: the ≠ line glows amber (the "≠" on card 2's second line)

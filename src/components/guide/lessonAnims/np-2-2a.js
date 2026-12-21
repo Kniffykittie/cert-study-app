@@ -185,7 +185,7 @@ const splitChipW = parts => parts.reduce((a, q) => a + boldW(q.text) + 18, 0) + 
 // - rows [{ text (default AUDIT_ITEMS[i]), p (typing, default 1), tick (0..1: a ✓ in the box with a pop), glow (0..1),
 //   o (default 1) }] — up to 5; a missing row shows its empty box only.
 // - footer { text, p, o, glow } (e.g. "5 of 5 ✓" then "5 of 5 ✓ · that's Lab 29"). hi: an amber glow around the card.
-export const AUDIT_ITEMS = ['Where are the VLANs stored?', 'No remote management', 'Trunks carry every VLAN', 'Native VLAN still 1', 'Desk ports unchecked']
+export const AUDIT_ITEMS = ['Where are the VLANs stored?', 'Trunks carry every VLAN', 'Desk ports unchecked', 'Native VLAN still 1', 'No remote management']
 export function auditGeo(P, { x0, y0, x1, y1, footer } = {}) {
   const X0 = x0 ?? (P ? 24 : 560), Y0 = y0 ?? (P ? 304 : 70), X1 = x1 ?? (P ? 516 : 920), Y1 = y1 ?? (P ? 520 : 330)
   const top = Y0 + 44, bot = Y1 - (footer ? 36 : 12)
@@ -257,7 +257,6 @@ function DeskOpen({ A, P }) {
     const tops = [126, 172, 218, 286]
     return [620, tops[i], 900, tops[i] + (i === 2 ? 58 : 40)]
   }
-  const allGlow = pk(A, 'voice3', 1.2, 0.3)
   const chipsOut = fo(A, 'four3', 0.35)
   const poolO = i => fi(A, 'pools2', 0.35, i * 0.25) * chipsOut
   const poolAt = i => (P ? [40, 456 + i * 40] : [620, 150 + i * 46])
@@ -306,9 +305,9 @@ function DeskOpen({ A, P }) {
         const [x0, y0, x1, y1] = slotRect(i)
         const fill = fi(A, key, 0.3)
         return (
-          <Slot key={n} x0={x0} y0={y0} x1={x1} y1={y1} o={slotsO} fill={fill} hi={Math.max(pk(A, key, 1), allGlow)}>
+          <Slot key={n} x0={x0} y0={y0} x1={x1} y1={y1} o={slotsO} fill={fill} hi={pk(A, key, 1.2)}>
             <Txt x={x0 + 14} y={(i === 2 && !P ? y0 + 26 : (y0 + y1) / 2 + 7)} s={P ? 19 : 20} w={800} anchor="start" fill={SEC}>{n}</Txt>
-            <Txt x={x0 + 38} y={(i === 2 && !P ? y0 + 26 : (y0 + y1) / 2 + 7)} s={P ? 19 : 20} w={800} anchor="start" o={fill}>{typ(text, tp(A, key, text))}</Txt>
+            <Txt x={x0 + 38} y={(i === 2 && !P ? y0 + 26 : (y0 + y1) / 2 + 7)} s={P ? 19 : 20} w={800} anchor="start" o={fill}>{typ(text, key === 'voice3' ? 1 : tp(A, key, text))}</Txt>
             {i === 2 && !P && <Txt x={x0 + 38} y={y0 + 49} s={19} w={700} anchor="start" o={fi(A, key, 0.3, 0.3)}>switch virtual interfaces</Txt>}
           </Slot>
         )
@@ -346,7 +345,7 @@ function starGeo(P) {
     ports[id] = { at: [q[0] + nx * 16 * flip * (id === 'A' ? -1 : 1), q[1] + ny * 16 * flip * (id === 'A' ? -1 : 1) + 7], n: String(i + 1) }
   })
   const names = {}
-  Object.entries(pcs).forEach(([id, [x, y]]) => { names[id] = [x, y + 38] })
+  Object.entries(pcs).forEach(([id, [x, y]]) => { names[id] = [x, y + (P ? 44 : 46)] })
   return { sw, pcs, ps, links, ports, names, tag: P ? [270, 404] : [260, 500], line: P ? [270, 380] : [260, 470], swName: P ? [270, 272] : [260, 312] }
 }
 function StarMap({ P, t, reduced, o = 1, swHi = 0, pcHi = {}, portHi = {}, linkHi = {}, tagO = 1 }) {
@@ -476,7 +475,7 @@ function SwitchJob({ A, P }) {
       <StarMap P={P} t={t} reduced={A.reduced} o={starO}
         swHi={pk(A, 'switches0', 1.2)}
         portHi={{ A: pk(A, 'arrives1', 1.4, 0.5) }}
-        tagO={1}
+        tagO={fo(A, 'three4', 0.4)}
       />
       <Line x={S.swName[0]} y={S.swName[1] + (P ? 22 : 34)} anchor="middle" text="settings" fill={SEC} o={fi(A, 'settings0', 0.3) * fo(A, 'sends1', 0.3)} />
       <TopChip P={P} text={chip0} p={chip0P} o={chip0O} />
@@ -494,13 +493,13 @@ function SwitchJob({ A, P }) {
       })()}
       {bcK > 0.001 && ['B', 'C', 'D'].map(id => {
         const w = splitChipW([{ text: 'broadcast' }])
-        const pth = P ? copyPath(id, w).map(q => [q[0], q[1] + 28]) : [[S.pcs[id][0], S.pcs[id][1] - 26 * S.ps - 20]]
+        const pth = [[S.pcs[id][0] - (P ? 4 : 0), S.pcs[id][1] - 26 * S.ps - (P ? 14 : 20)]]
         const q = pointAlong([parked, ...pth], bcK)
         return <SplitChip key={`bc${id}`} x={q[0]} y={q[1]} parts={[{ text: 'broadcast' }]} o={copiesO * starO} />
       })}
       {/* the three-word line + in hardware */}
       {(
-        <g opacity={starO}>
+        <g opacity={starO * fo(A, 'three4', 0.4)}>
           {(() => {
             const words = [['learn', 'learn3'], ['· forward', 'forward3'], ['· flood', 'flood3']]
             const full = 'learn · forward · flood'
@@ -520,11 +519,11 @@ function SwitchJob({ A, P }) {
           })()}
         </g>
       )}
-      {!P && <Tag x={540} y={478} anchor="end" text="in hardware" tone="soft" o={fi(A, 'hardware3', 0.3) * starO} />}
+      {!P && <Tag x={540} y={478} anchor="end" text="in hardware" tone="soft" o={fi(A, 'hardware3', 0.3) * starO * fo(A, 'three4', 0.4)} />}
       {P && <TopChip P={P} text="in hardware" o={fi(A, 'hardware3', 0.3) * fo(A, 'hardware3', 0.3, 2.5)} />}
       <TopChip P={P} text="inside one VLAN" warn={1} o={fi(A, 'vlan3', 0.3, P ? 0 : 0.2) * (P ? fo(A, 'match5', 0.3) : 1)} p={tp(A, 'vlan3', 'inside one VLAN')} glow={pk(A, 'words3', 1.2)} />
       {/* LearnCard */}
-      <LearnCard P={P} o={fi(A, 'first0', 0.01) * cardO} frameO={A.p('first0', 0.5)} titleP={tp(A, 'itself0', 'MAC address table')}
+      <LearnCard P={P} o={fi(A, 'first0', 0.01) * cardO} frameO={A.p('first0', 0.5)} titleP={A.p('itself0', 0.25)}
         rows={[
           { mac: 'A', port: 'port 1', p: tp(A, 'lives1', 'A port 1'), o: fi(A, 'lives1', 0.2) },
           { flash: pk(A, 'yet2', 0.8) },
@@ -544,9 +543,9 @@ function SwitchJob({ A, P }) {
         return (
           <Slot key={i} x0={x0} y0={y0} x1={x1} y1={y1} o={slotO} fill={fi(A, k, 0.3)} hi={i === 0 ? pk(A, 'first4', 1.2) : 0}>
             <Txt x={x0 + 14} y={y0 + (twoLine ? 23 : 34)} s={P ? 19 : 20} w={800} anchor="start">{typ(title, tp(A, k, title))}</Txt>
-            {i === 0 && <Tag x={x1 - 12} y={y0 + 17} anchor="end" text="today" tone="neutral" o={todayO} />}
+            {i === 0 && <SmallPill x={x0 + 26 + textW(title, P ? 19 : 20) * 1.1} y={y0 + 17} text="today" o={todayO} />}
             {i > 0 && <Txt x={x0 + 14} y={y0 + 46} s={19} w={700} anchor="start" fill={SEC} o={todayO}>next class</Txt>}
-            {i === 0 && <Txt x={x0 + 14} y={y0 + 46} s={19} w={700} anchor="start" o={fi(A, 'interfaces4', 0.3)}>{typ('+ the switch\'s own interfaces', tp(A, 'interfaces4', '+ the switch\'s own interfaces'))}</Txt>}
+            {i === 0 && <Txt x={x0 + 14} y={y0 + 46} s={19} w={700} anchor="start" o={fi(A, 'interfaces4', 0.3)}>{'+ the switch\'s own interfaces'}</Txt>}
           </Slot>
         )
       })}
@@ -570,13 +569,13 @@ function SwitchJob({ A, P }) {
       {(() => {
         const text = 'exam: symptom → setting'
         const o = fi(A, 'match5', 0.3, 0.6)
-        if (P) return <TopChip P={P} text={text} o={o} p={tp(A, 'match5', text, 0.6)} glow={pk(A, 'setting5', 1.2)} />
+        if (P) return <TopChip P={P} text={text} o={o} glow={pk(A, 'setting5', 1.2)} />
         const W = boldW(text) + 24
         const x0 = 250 - W / 2
         const sx = x0 + 12 + boldW('exam: symptom → ') / 1.12 * 1.01
         return (
           <g opacity={o}>
-            <Tag x={250} y={460} anchor="middle" text={text} tone="neutral" p={tp(A, 'match5', text, 0.6)} />
+            <Tag x={250} y={460} anchor="middle" text={text} tone="neutral" />
             {glowR(sx - 2, 447, boldW('setting') - 2, 26, pk(A, 'setting5', 1.2), 6)}
           </g>
         )
@@ -659,7 +658,7 @@ function VlanSplit({ A, P }) {
   // b6 plain frame
   const fK = run(A, 'ordinary6', 0.6)
   const fO = fi(A, 'ordinary6', 0.2) * fo(A, 'lines7', 0.2)
-  const fPath = [[nd.BldgSW.x - (P ? 50 : 70), nd.BldgSW.y + (P ? 30 : 34)], [st[0] + (P ? 20 : 40), st[1] - (P ? 22 : 26)]]
+  const fPath = P ? [[nd.BldgSW.x - 40, nd.BldgSW.y + 26], [176, 312]] : [[nd.BldgSW.x - 70, nd.BldgSW.y + 34], [st[0] + 40, st[1] - 26]]
   const fAt = pointAlong(fPath, fK)
   const fParts = A.on('tag6') ? [{ text: 'frame' }, { text: 'no tag', fill: SEC, p: tp(A, 'tag6', 'no tag') }] : [{ text: 'frame' }]
   // b7 cards
@@ -679,7 +678,7 @@ function VlanSplit({ A, P }) {
             BldgSW: { hi: pk(A, 'bldgsw0', 1.2) },
             ...Object.fromEntries(pcs.map((id, i) => [id, {
               hi: pk(A, ['staff0', 'rooms0', 'equipment0'][i], 1.2) + (id === 'StaffPC' ? pk(A, 'desk5', 1.2) + pk(A, 'exist6', 1.2) : 0),
-              addr: P ? VSUB_P[id] : VSUB[id], addrO: fi(A, 'subnet2', 0.2, i * 0.2), addrP: tp(A, 'subnet2', VSUB[id], i * 0.2),
+              addr: P ? VSUB_P[id] : VSUB[id], addrO: fi(A, 'subnet2', 0.2, i * 0.2), addrP: 1,
               vlan: VLAN_LINES[id].map(l => typ(l, vlanP)), vlanO: fi(A, 'splits2', 0.2) * (id === 'StaffPC' ? 1 - whatIfVlan : 1),
               vlanHi: id === 'ExamPC' ? pk(A, 'twenty3', 1.2) : 0,
             }])),
@@ -689,8 +688,10 @@ function VlanSplit({ A, P }) {
             trunk: { hi: pk(A, 'here3', 1.2) },
             staff: { hi: pk(A, 'data6', 1, 0) }, exam: { hi: pk(A, 'data6', 1, 0.25) }, lab: { hi: pk(A, 'data6', 1, 0.5) },
           }}
-          hulls={{ v10: { o: 1, p: hullP, glow: hullGlow(0) }, v20: { o: 1, p: hullP, glow: hullGlow(1) }, v30: { o: 1, p: hullP, glow: hullGlow(2) } }}
+          hulls={P ? {} : { v10: { o: 1, p: hullP, glow: hullGlow(0) }, v20: { o: 1, p: hullP, glow: hullGlow(1) }, v30: { o: 1, p: hullP, glow: hullGlow(2) } }}
         />
+        {/* phone: the VLAN boxes inset to a 20-unit margin (BldgMap's phone boxes run to the frame edge) */}
+        {P && [[24, 180], [192, 348], [360, 516]].map(([x0, x1], i) => <Hull key={i} rect={[x0, 384, x1, 540]} o={1} p={hullP} glow={hullGlow(i)} r={16} w={2.2} />)}
         {/* b2 ripples */}
         {pcs.map((id, i) => <Ripple key={id} x={nd[id].x} y={nd[id].y} k={A.p('hear2', 0.9, 0, lin) || 0} r={P ? 44 : 60} />)}
         {pcs.map((id, i) => <Ripple key={`s${id}`} x={nd[id].x} y={nd[id].y} k={A.p('smaller5', 0.9, i * 0.15, lin)} r={P ? 44 : 60} />)}
@@ -764,7 +765,7 @@ function VlanSplit({ A, P }) {
           <g transform={`translate(${P ? 40 : 862} ${P ? 570 : 74})`}><Glyph kind="printer" c={PRI} /></g>
           <StoryGlyph kind="camera" x={P ? 80 : 906} y={P ? 570 : 74} c={PRI} />
         </g>
-        <Line x={P ? 100 : legAt[0]} y={legAt[1]} text="access port: one data VLAN, no tag" o={leg6O} p={tp(A, 'access6', 'access port: one data VLAN, no tag')} />
+        <Line x={P ? 112 : legAt[0]} y={legAt[1]} text="access port: one data VLAN, no tag" o={leg6O} p={tp(A, 'access6', 'access port: one data VLAN, no tag')} />
         <Line x={legLine2[0]} y={legLine2[1]} text="(+ a phone's voice VLAN: later today)" o={fi(A, 'exception6', 0.3)} p={tp(A, 'exception6', '(+ a phone\'s voice VLAN: later today)')} hi={pk(A, 'class6', 1.2)} />
         {fK > 0.001 && <SplitChip x={fAt[0]} y={fAt[1]} parts={fParts} o={fO} />}
         {fK <= 0.001 && <SplitChip x={fPath[0][0]} y={fPath[0][1]} parts={fParts} o={fO} />}
@@ -772,7 +773,7 @@ function VlanSplit({ A, P }) {
       {/* top lane */}
       <TopChip P={P} text="Lab 28 · chapter 2.1" o={fi(A, 'twentyeight0', 0.3) * fo(A, P ? 'aside0' : 'staff0', 0.3)} p={tp(A, 'twentyeight0', 'Lab 28 · chapter 2.1')} />
       {P && <TopChip P={P} text="BldgR2: set aside" o={fi(A, 'aside0', 0.3, 0.3) * fo(A, 'staff0', 0.3)} />}
-      <TopChip P={P} text="inside one VLAN ✓" o={fi(A, 'inside3', 0.3) * fo(A, 'routed4', 0.3)} p={tp(A, 'inside3', 'inside one VLAN ✓')} />
+      <TopChip P={P} text="inside one VLAN ✓" o={fi(A, 'inside3', 0.3) * fo(A, 'routed4', 0.3)} p={1} />
       {P && <TopChip P={P} text={A.on('later4') ? 'or a layer 3 switch · later today' : 'or a layer 3 switch'} o={ghostO} p={A.on('later4') ? 1 : tp(A, 'three4', 'or a layer 3 switch')} />}
       {/* b7 */}
       <CmdCard P={P} x={c1.x} y={c1.y} w={c1.w} h={c1.h} o={c1O}
@@ -883,10 +884,10 @@ function VlanDb({ A, P }) {
     <AuditCard P={P} o={stage1 * auditDim} frameO={1} titleP={tp(A, 'audit0', 'Dana\'s audit · BldgSW')} boxesO={fi(A, 'audit0', 0.4, 0.2)}
       rows={[
         { p: tp(A, 'stored0', AUDIT_ITEMS[0]), glow: pk(A, 'tick0', 0.8, 0) + pk(A, 'live0', 1.4), tick: A.p('done2', 0.35, 0, backOut) },
-        { p: tp(A, 'management0', AUDIT_ITEMS[1]), glow: pk(A, 'tick0', 0.8, 0.15) },
-        { p: tp(A, 'carrying0', AUDIT_ITEMS[2]), glow: pk(A, 'tick0', 0.8, 0.3) },
+        { p: tp(A, 'carrying0', AUDIT_ITEMS[1]), glow: pk(A, 'tick0', 0.8, 0.15) },
+        { p: tp(A, 'desk0', AUDIT_ITEMS[2]), glow: pk(A, 'tick0', 0.8, 0.3) },
         { p: tp(A, 'still0', AUDIT_ITEMS[3]), glow: pk(A, 'tick0', 0.8, 0.45) },
-        { p: tp(A, 'desk0', AUDIT_ITEMS[4]), glow: pk(A, 'tick0', 0.8, 0.6) },
+        { p: tp(A, 'management0', AUDIT_ITEMS[4]), glow: pk(A, 'tick0', 0.8, 0.6) },
       ]}
     />
   )
@@ -995,7 +996,7 @@ function VlanDb({ A, P }) {
   const inactive = A.on('inactive8')
   const l3 = 'Fa0/3: Access Mode VLAN: 30'
   const cmdLines = [
-    { text: 'no vlan 30', fill: WARN, typed: tp(A, 'thirty7', 'no vlan 30'), o: fi(A, 'thirty7', 0.1), y: card.y + 30 },
+    { text: 'no vlan 30', fill: WARN, typed: 1, o: fi(A, 'thirty7', 0.2), y: card.y + 30 },
     { text: 'show vlan brief: 30 Lab', typed: tp(A, 'vanishes8', 'show vlan brief: 30 Lab'), o: fi(A, 'vanishes8', 0.1), y: card.y + 30 + pitch, marks: [{ sub: '30 Lab', kind: 'strike', warn: 1, p: A.p('vanishes8', 0.5, 1.0), o: fi(A, 'vanishes8', 0.1, 1.0) }] },
     { text: l3, typed: tp(A, 'ethernet8', l3), o: fi(A, 'ethernet8', 0.1), y: card.y + 30 + 2 * pitch, glow: pk(A, 'miss9', 1.4), marks: [{ sub: 'Access Mode VLAN: 30', kind: 'hl', o: pk(A, 'assignment9', 1.4) }] },
     { text: 'vlan 30 · name Lab', typed: tp(A, 'recreate9', 'vlan 30 · name Lab'), o: fi(A, 'recreate9', 0.1), y: card.y + 30 + 3 * pitch },
@@ -1007,14 +1008,6 @@ function VlanDb({ A, P }) {
   const wl2 = P ? (named ? '40 VLAN0040 active' : '40 … active') : (named ? 'show vlan brief: 40 VLAN0040 active' : 'show vlan brief: 40 … active')
   const slot = P ? [392, 344, 500, 376] : [760, 404, 884, 438]
   // VTP sketch (b11)
-  const vtpO = fi(A, 'vtp11', 0.3, 0.4)
-  const gh = P ? [410, 140] : [560, 170]
-  const arA = [sw[0] + (P ? 50 : 70), sw[1]], arB = [gh[0] - (P ? 50 : 66), gh[1]]
-  const arrowO = fi(A, 'copying11', 0.3) * fo(A, 'own11', 0.3)
-  const transp = A.on('transparent11')
-  const stateText = A.on('overwrite11') ? 'overwrite!' : A.on('off11') ? 'transparent: won\'t take the list / off' : A.on('lists11') ? 'transparent: won\'t take the list' : transp ? 'transparent' : 'once set up'
-  const stateTone = A.on('overwrite11') ? 'warn' : 'soft'
-  const stateO = fi(A, 'set11', 0.3) * fo(A, 'own11', 0.3)
   // top lane
   const top = [
     ['Lab 29', 'twentynine0', 'lab1'],
@@ -1030,9 +1023,10 @@ function VlanDb({ A, P }) {
       {stage3 > 0.001 && (
         <g opacity={stage3}>
           {/* switch, LabPC, NewBldg */}
-          <Dev type="switch" x={sw[0]} y={sw[1]} s={swS} t={t} reduced={A.reduced} />
-          {P ? <Lt x={150} y={98} s={19} w={700}>BldgSW</Lt> : <Lt x={132} y={177} s={20} w={700} anchor="end">BldgSW</Lt>}
-          <ListGlyph x={sw[0] + (P ? 54 : 74)} y={sw[1] - (P ? 22 : 26)} o={fi(A, 'own11', 0.3)} />
+          <g opacity={fo(A, 'vtp11', 0.4)}>
+            <Dev type="switch" x={sw[0]} y={sw[1]} s={swS} t={t} reduced={A.reduced} />
+            {P ? <Lt x={150} y={98} s={19} w={700}>BldgSW</Lt> : <Lt x={132} y={177} s={20} w={700} anchor="end">BldgSW</Lt>}
+          </g>
           <g opacity={nodesO}>
             <Link a={linkTop} b={linkBot} ra={0} rb={0} t={t} reduced={A.reduced} />
             <Link a={[sw[0] + 54 * swS + 1, sw[1]]} b={[nb[0] - 28 * (P ? 0.9 : 1) - 1, nb[1]]} ra={0} rb={0} t={t} reduced={A.reduced} />
@@ -1069,36 +1063,15 @@ function VlanDb({ A, P }) {
           </g>
           {!P && <Tag x={560} y={320} text="delete → ports inactive" tone="warn" o={fi(A, 'hurts10', 0.3) * fo(A, 'assigning10', 0.25) * nodesO} />}
           {!P && <Tag x={560} y={320} text="assign → VLAN created" tone="neutral" o={fi(A, 'assigning10', 0.3, 0.2) * nodesO} />}
-          {/* b11 VTP sketch */}
-          {vtpO > 0.001 && (
-            <g opacity={vtpO}>
-              {!P && <Tag x={sw[0]} y={116} anchor="middle" text={A.on('enough11') ? 'can wait' : 'VTP'} tone={A.on('enough11') ? 'soft' : 'neutral'} />}
-              <Dev type="switch" x={gh[0]} y={gh[1]} s={swS} ghost={1} />
-              <ListGlyph x={gh[0] + (P ? 54 : 74)} y={gh[1] - (P ? 22 : 26)} o={fi(A, 'own11', 0.3)} />
-              <g opacity={arrowO}>
-                <Arw a={arA} b={arB} p={A.p('copying11', 0.6)} dash={transp} />
-                <Line x={(arA[0] + arB[0]) / 2} y={gh[1] - (P ? 22 : 24)} anchor="middle" text="VLAN list →" w={800} />
-                <XBadge x={arB[0] - 4} y={arB[1]} s={0.65} tone="neutral" o={fi(A, 'lists11', 0.3)} />
-              </g>
-              {P ? (() => {
-                const parts = stateText.includes(': ') ? [stateText.split(': ')[0] + ':', stateText.split(': ')[1]] : [stateText]
-                return (
-                  <g opacity={stateO}>
-                    <Tag x={196} y={180} text={parts[0]} tone={stateTone} />
-                    {parts[1] && <Line x={200} y={222} text={parts[1]} fill={SEC} />}
-                  </g>
-                )
-              })() : <Tag x={arA[0]} y={212} text={stateText} tone={stateTone} o={stateO} p={A.on('overwrite11') ? tp(A, 'overwrite11', stateText) : 1} />}
-              <Tag x={P ? 380 : gh[0]} y={P ? 258 : 250} anchor="middle" text="needs VLAN 30 too" tone="neutral" o={fi(A, 'every11', 0.3)} />
-            </g>
-          )}
         </g>
       )}
-      {top.map(([text, inK, outK, warn]) => <TopChip key={text} P={P} text={text} warn={warn ? 1 : 0} o={fi(A, inK, 0.3, inK === 'done2' ? 0.15 : 0) * fo(A, outK, 0.3)} p={tp(A, inK, text)} />)}
+      {/* b11 VTP */}
+      <VtpBoard A={A} P={P} t={t} />
+      {top.map(([text, inK, outK, warn]) => <TopChip key={text} P={P} text={text} warn={warn ? 1 : 0} o={fi(A, inK, 0.3) * fo(A, outK, 0.3)} p={inK === 'done2' ? 1 : tp(A, inK, text)} />)}
       {P && <TopChip P={P} text="≠ moved to VLAN 1" o={fi(A, 'one9', 0.3) * fo(A, 'twist10', 0.3)} />}
       {P && <TopChip P={P} text="delete → ports inactive" warn={1} o={fi(A, 'hurts10', 0.3) * fo(A, 'assigning10', 0.25)} />}
       {P && <TopChip P={P} text="assign → VLAN created" o={fi(A, 'assigning10', 0.3, 0.2) * fo(A, 'vtp11', 0.3)} />}
-      {P && <TopChip P={P} text={A.on('enough11') ? 'can wait' : 'VTP'} o={fi(A, 'vtp11', 0.3, 0.3)} />}
+      <TopChip P={P} text={A.on('enough11') ? 'VTP · can wait' : 'VTP'} o={fi(A, 'vtp11', 0.3, 0.3)} glow={pk(A, 'enough11', 1.2)} />
       {burst(A, 'done2', auditGeo(P).x0 + 51, auditGeo(P).rowY(0), 20, OK)}
     </g>
   )
@@ -1212,7 +1185,7 @@ function Dot1qTag({ A, P }) {
   }
   // b4–b5 chips
   const chipX = P ? 24 : 600
-  const chipY = P ? [470, 500, 530, 560] : [400, 428, 456, 484]
+  const chipY = P ? [492, 522, 552, 582] : [400, 428, 456, 484]
   const chipsO = fo(A, 'straight6', 0.3)
   const c1 = A.on('twelfth5') ? '2¹² = 4,096' : '2¹² = ?'
   const c2 = A.on('ninetyfive5') ? '0 ✕ · 4,095 ✕' : '0 ✕'
@@ -1281,7 +1254,7 @@ function Dot1qTag({ A, P }) {
         {b >= 7 && (
           <g>
             <Tag x={P ? 360 : 680} y={P ? 334 : 298} anchor="middle" text="Fa0/2 · access" tone="neutral" o={fi(A, 'ethernet7', 0.3)} p={tp(A, 'ethernet7', 'Fa0/2 · access')} />
-            <TagFrame x={fAt[0]} y={fAt[1]} o={frO} glow={pk(A, 'ordinary7', 1.2)} tag={{ text: 'VID 20', slide: tagIn, p: tp(A, 'vid7', 'VID 20'), o: 1, glow: pk(A, 'reads8', 1.4, 0.8) }} />
+            <TagFrame x={fAt[0]} y={fAt[1]} o={frO} glow={pk(A, 'ordinary7', 1.2)} tag={{ text: 'VID 20', slide: tagIn, p: A.on('vid7') ? 1 : 0, o: 1, glow: pk(A, 'reads8', 1.4, 0.8) }} />
             {(() => {
               const at = P ? [200, 80] : [340, 70]
               const w = boldW('G0/0.20') + 24
@@ -1298,9 +1271,10 @@ function Dot1qTag({ A, P }) {
       {/* the bar + ruler (b1–b6) */}
       {barStageO > 0.001 && (
         <g opacity={barStageO}>
-          <FrameBar P={P} y={barY} tagSlide={run(A, 'inserts1', 0.6)} typeGhost={fi(A, 'type2', 0.4)} zoomLines={rulerO}
+          <FrameBar P={P} y={barY} tagSlide={run(A, 'inserts1', 0.6)} zoomLines={rulerO}
             cells={{
               src: { hi: pk(A, 'source1', 1.4) },
+              type: { hi: pk(A, 'type2', 1.6, 1.0) },
               tag: { bytes: P ? '4' : '4 bytes', bytesO: fi(A, 'fourbyte1', 0.3) * fo(A, 'fields2', 0.3) },
             }}
             nts={fi(A, 'open1', 0.3)}
@@ -1315,13 +1289,18 @@ function Dot1qTag({ A, P }) {
               </g>
             )
           })()}
-          {/* typeGhost leader to the TPID bracket */}
+          {/* the TPID sits where the type field normally starts: a ring on the Tag cell; the type field moves 4 bytes along */}
           {(() => {
-            const FG = frameBarGeo(P, { y: barY, tag: 1 })
-            const c = FG.cells.tag
+            const FG = frameBarGeo(P, { y: barY, tag: run(A, 'inserts1', 0.6) })
+            const c = FG.cells.tag, ty = FG.cells.type
             const k = fi(A, 'type2', 0.4) * fo(A, 'three3', 0.4)
-            const t1 = span('tpid')
-            return <line x1={c.x + 10} y1={FG.yb + 2} x2={(t1[0] + t1[1]) / 2} y2={L.brY.tpid + (P ? 18 : 2)} stroke={WARN} strokeWidth="2" strokeDasharray="5 4" opacity={k * rulerO} />
+            const lk = fi(A, 'type2', 0.3, 1.0) * fo(A, 'three3', 0.4)
+            return (
+              <g>
+                <rect x={c.x - 2} y={FG.y - 5} width={c.w + 4} height={FG.h + 10} rx="8" fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="6 5" opacity={k} />
+                <Txt x={ty.cx} y={FG.y - 14} s={19} w={700} fill={SEC} o={lk}>type: 4 bytes along →</Txt>
+              </g>
+            )
           })()}
           {rulerO > 0.001 && (
             <g opacity={rulerO}>
@@ -1344,8 +1323,8 @@ function Dot1qTag({ A, P }) {
                   </g>
                 )
               })}
-              {!P && <Line x={500} y={388} anchor="end" text="voice: 5" fill={SEC} o={fi(A, 'five3', 0.3)} />}
-              {!P && <Line x={120} y={420} text={caption} o={captionO} p={tp(A, captionKey, caption)} />}
+              <Line x={P ? 24 : 500} y={P ? 428 : 388} anchor={P ? 'start' : 'end'} text="voice: 5" fill={SEC} o={fi(A, 'five3', 0.3)} />
+              <Line x={P ? 24 : 120} y={P ? 456 : 420} text={caption} o={captionO} p={tp(A, captionKey, caption)} />
               {/* b4–b5 chips */}
               <g opacity={chipsO}>
                 <SmallPill x={chipX} y={chipY[0]} text={c1} tone={A.on('twelfth5') ? 'neutral' : 'warn'} o={fi(A, 'count4', 0.3)} p={A.on('twelfth5') ? tp(A, 'twelfth5', c1) : 1} />
@@ -1360,7 +1339,6 @@ function Dot1qTag({ A, P }) {
       )}
       {/* top lane */}
       <TopChip P={P} text="slow part: the tag" o={fi(A, 'slow0', 0.3) * fo(A, 'answer1', 0.3)} p={tp(A, 'slow0', 'slow part: the tag')} glow={pk(A, 'field0', 1.2)} />
-      {P && <TopChip P={P} text="voice: CoS 5" o={fi(A, 'five3', 0.3) * fo(A, 'five3', 0.3, 2.5)} />}
       {(() => {
         const text = A.on('job6') ? 'read most: the VID' : '16 · 3 · 1 · 12'
         return <TopChip P={P} text={text} o={fi(A, 'straight6', 0.3) * fo(A, 'now7', 0.3)} p={A.on('job6') ? tp(A, 'job6', text) : tp(A, 'straight6', text)} />
@@ -1379,14 +1357,33 @@ function Dot1qTag({ A, P }) {
         </g>
       )}
       {/* sizes (b10) */}
-      {bar3O > 0.001 && (
-        <FrameBar P={P} y={200} o={bar3O} tagSlide={run(A, 'adds10', 0.6)}
-          sizes={{
-            o: 1, total: { o: fi(A, 'eighteen10', 0.3), p: tp(A, 'eighteen10', '= 1,518 bytes') }, h14: fi(A, 'fourteen10', 0.3), d1500: fi(A, 'data10', 0.3),
-            f4: fi(A, 'check10', 0.3), tag4: fi(A, 'adds10', 0.3, 0.3), total2: { o: fi(A, 'twentytwo10', 0.3), p: tp(A, 'twentytwo10', 'tagged: 1,522 bytes') }, check: A.p('automatically10', 0.35, 0, backOut),
-          }}
-        />
-      )}
+      {bar3O > 0.001 && (() => {
+        const tagK = run(A, 'adds10', 0.6)
+        const split = tagK > 0.5
+        const FG = frameBarGeo(P, { y: 200, tag: tagK })
+        const C = FG.cells
+        const brY = FG.yb + 7, brL = FG.yb + 27
+        const br = (xa, xb) => `M ${xa + 2} ${brY - 6} L ${xa + 2} ${brY} L ${xb - 2} ${brY} L ${xb - 2} ${brY - 6}`
+        const total = A.on('adds10') ? 'untagged: 1,518 bytes' : '= 1,518 bytes'
+        return (
+          <g>
+            <FrameBar P={P} y={200} o={bar3O} tagSlide={tagK}
+              sizes={{
+                o: 1, total: { o: fi(A, 'eighteen10', 0.3), text: total, p: A.on('adds10') ? 1 : tp(A, 'eighteen10', total) }, h14: split ? 0 : fi(A, 'fourteen10', 0.3), d1500: fi(A, 'data10', 0.3),
+                f4: fi(A, 'check10', 0.3), tag4: fi(A, 'adds10', 0.3, 0.3), total2: { o: fi(A, 'twentytwo10', 0.3), p: tp(A, 'twentytwo10', 'tagged: 1,522 bytes') }, check: A.p('automatically10', 0.35, 0, backOut),
+              }}
+            />
+            {split && (
+              <g opacity={bar3O * fi(A, 'fourteen10', 0.3)}>
+                <path d={br(C.dst.x, C.src.x + C.src.w)} fill="none" stroke={PRI} strokeWidth="2.2" />
+                <Txt x={(C.dst.x + C.src.x + C.src.w) / 2} y={brL} s={19} w={800}>6 + 6 MACs</Txt>
+                <path d={br(C.type.x, C.type.x + C.type.w)} fill="none" stroke={PRI} strokeWidth="2.2" />
+                <Txt x={C.type.cx} y={brL} s={19} w={800}>2</Txt>
+              </g>
+            )}
+          </g>
+        )
+      })()}
     </g>
   )
 }
@@ -1426,13 +1423,17 @@ function TrunkConfig({ A, P }) {
   // ---------- b0 ----------
   const c0O = fi(A, 'configuring0', 0.3) * fo(A, 'lists1', 0.25)
   const noteO = fi(A, 'coresw0', 0.3) * fo(A, 'two1', 0.3)
-  const isl = A.on('isl0')
-  const noteText = P ? '3560 / CoreSW first:' : `on a 3560 like CoreSW, first:${A.on('format0') ? (isl ? ' (it also speaks ISL)' : ' (it also speaks an older format)') : ''}`
-  const noteP = P ? tp(A, 'coresw0', noteText) : isl ? mix(31 / noteText.length, 1, tp(A, 'isl0', ' (it also speaks ISL)')) : A.on('format0') ? mix(31 / noteText.length, 1, tp(A, 'format0', ' (it also speaks an older format)')) : tp(A, 'coresw0', noteText)
-  const noteBox = P ? [36, 386, 504, 532] : [52, 352, 908, 426]
+  // the note: "Some switches, like CoreSW, also speak an old Cisco tag format" / "first, pick the standard:" + the command
+  const noteBox = P ? [24, 404, 516, 548] : [52, 352, 908, 426]
+  const nA1 = P ? 'Some switches, like CoreSW,' : 'Some switches, like CoreSW,'
+  const nA2 = P ? 'also speak an old Cisco tag format' : ' also speak an old Cisco tag format'
+  const nB = 'first, pick the standard:'
   const encLines = P ? ['switchport trunk', 'encapsulation dot1q'] : ['switchport trunk encapsulation dot1q']
-  const encY = P ? [452, 480] : [410]
-  const dot1qX = P ? 52 + monoW('encapsulation dot1q') + 12 : 68 + monoW('switchport trunk encapsulation dot1q') + 12
+  const noteY = P ? [430, 456, 482, 508, 534] : [376, 376, 410, 410, 410]
+  const nA2x = P ? noteBox[0] + 14 : noteBox[0] + 14 + textW(nA1, 19) * 1.0
+  const encX = P ? noteBox[0] + 14 : noteBox[0] + 14 + textW(nB + ' ', 19) * 1.03
+  const encY = P ? [noteY[3], noteY[4]] : [noteY[2]]
+  const dot1qX = encX + monoW(encLines[encLines.length - 1]) + (P ? 12 : 22)
   // streaming chips (b0) and the b2 callback broadcasts
   const stream = (pts, key, d) => {
     const k = A.p(key, 1.0, d, lin)
@@ -1443,8 +1444,8 @@ function TrunkConfig({ A, P }) {
   const bc1K = run(A, 'exampcs2', 0.8), bc2K = run(A, 'bc2', 0.8)
   const bcO = fi(A, 'exampcs2', 0.2) * fo(A, 'trap4', 0.3)
   const stopAt = A.p('alone3', 0.5, 0, easeInOut)
-  const park1 = P ? [420, 226] : [790, 150], park2 = P ? [470, 262] : [800, 192]
-  const stop = P ? [352, 226] : [574, 182]
+  const park1 = P ? [410, 242] : [790, 150], park2 = P ? [470, 278] : [800, 192]
+  const stop = P ? [352, 252] : [574, 182]
   const bc1Run = pointAlong([up2[0], up2[1], park1], bc1K)
   const bc1At = [mix(bc1Run[0], stop[0], stopAt), mix(bc1Run[1], stop[1], stopAt)]
   const bc2At = pointAlong([up2[0], up2[1], park2], bc2K)
@@ -1473,8 +1474,8 @@ function TrunkConfig({ A, P }) {
   const offK = A.on('off6')
   // ---------- b7 ----------
   const c7O = fi(A, 'details7', 0.25, 0.25)
-  const item = A.on('step7') ? (P ? 'Item 5 · Lab 29\'s last step' : 'Audit item 5: desk ports · Lab 29\'s last step') : (P ? 'Item 5: desk ports' : 'Audit item 5: desk ports')
-  const itemP = A.on('step7') ? (P ? tp(A, 'step7', item) : mix(24 / item.length, 1, tp(A, 'step7', ' · Lab 29\'s last step'))) : tp(A, 'item7', item)
+  const item = A.on('step7') ? (P ? 'Item 3 · how Lab 29 ends' : 'Audit item 3: desk ports · how Lab 29 ends') : (P ? 'Item 3: desk ports' : 'Audit item 3: desk ports')
+  const itemP = A.on('step7') ? (P ? tp(A, 'step7', item) : mix(24 / item.length, 1, tp(A, 'step7', ' · how Lab 29 ends'))) : tp(A, 'item7', item)
   return (
     <g>
       <BldgMap P={P} t={t} reduced={A.reduced} mode="mini"
@@ -1488,11 +1489,11 @@ function TrunkConfig({ A, P }) {
       {/* trunk tags */}
       {(() => {
         const a = P ? [185, 175] : [424, 128]
-        const c = P ? [352, 178] : [536, 128]
+        const c = P ? [352, 202] : [536, 128]
         return (
           <g>
-            <Tag x={a[0]} y={a[1]} anchor="middle" text="Gi0/1" tone="neutral" o={fi(A, 'newbldg1', 0.3)} />
-            <Tag x={c[0]} y={c[1]} anchor="middle" text="Gi0/2" tone="neutral" o={fi(A, 'bldgr21', 0.3)} hi={pk(A, 'matter2', 1.2)} />
+            <Tag x={a[0]} y={a[1]} anchor="middle" text="Gi0/1" tone="neutral" o={fi(A, 'newbldg1', 0.3) * (P ? fo(A, 'becomes6', 0.3) : 1)} />
+            <Tag x={c[0]} y={c[1]} anchor="middle" text="Gi0/2" tone="neutral" o={fi(A, 'bldgr21', 0.3) * (P ? fo(A, 'becomes6', 0.3) : 1)} hi={pk(A, 'matter2', 1.2)} />
           </g>
         )
       })()}
@@ -1508,7 +1509,7 @@ function TrunkConfig({ A, P }) {
       {/* b2 callback broadcasts */}
       {bc1K > 0.001 && <SplitChip x={bc1At[0]} y={bc1At[1]} parts={[{ text: A.on('alone3') ? '20, 30' : '20 · broadcast' }]} o={bcO} cross={Math.max(fi(A, 'nothing2', 0.3) * fo(A, 'alone3', 0.2), fi(A, 'alone3', 0.3, 0.5))} crossTone="neutral" />}
       {bc2K > 0.001 && <SplitChip x={bc2At[0]} y={bc2At[1]} parts={[{ text: '30' }]} o={bc2O * bcO} cross={fi(A, 'nothing2', 0.3)} crossTone="neutral" />}
-      {(() => { const q = P ? [330, 300] : [556, 196]; return <Tag x={q[0]} y={q[1]} text="extra path" tone="warn" o={fi(A, 'attacker2', 0.3) * fo(A, 'list3', 0.3)} /> })()}
+      {(() => { const q = P ? [300, 306] : [556, 196]; return <Tag x={q[0]} y={q[1]} text="extra path" tone="warn" o={fi(A, 'attacker2', 0.3) * fo(A, 'list3', 0.3)} /> })()}
       {/* b6: spare port, laptop */}
       {dtpO > 0.001 && (
         <g opacity={dtpO}>
@@ -1533,21 +1534,37 @@ function TrunkConfig({ A, P }) {
         </g>
       )}
       {/* b0 card */}
-      <CmdCard P={P} x={card.x} y={card.y} w={card.w} h={card.h} o={c0O}
+      <CmdCard P={P} x={card.x} y={card.y} w={card.w} h={P ? 52 : card.h} o={c0O}
         lines={[{ text: 'switchport mode trunk', typed: tp(A, 'port0', 'switchport mode trunk'), o: fi(A, 'port0', 0.1), y: base(0) }]}
       />
       {c0O > 0.001 && noteO > 0.001 && (
-        <g opacity={c0O * noteO}>
-          {glowR(noteBox[0], noteBox[1], noteBox[2] - noteBox[0], noteBox[3] - noteBox[1], pk(A, 'screen0', 1.4), 8)}
-          <rect x={noteBox[0]} y={noteBox[1]} width={noteBox[2] - noteBox[0]} height={noteBox[3] - noteBox[1]} rx="8" fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="6 5" />
-          <Txt x={noteBox[0] + 14} y={noteBox[1] + 24} s={19} w={700} anchor="start" fill={SEC}>{typ(noteText, noteP)}</Txt>
-          {P && <Tag x={noteBox[0] + 14 + boldW(noteText) + 2} y={noteBox[1] + 18} text="also ISL" tone="soft" o={fi(A, 'isl0', 0.3)} />}
-          {P && glowR(noteBox[0] + 10, noteBox[1] + 6, boldW(noteText) - 6, 26, pk(A, 'format0', 1.2), 6)}
-          {encLines.map((l, i) => (
-            <text key={i} x={noteBox[0] + 16} y={encY[i]} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={fi(A, 'line0b', 0.1)} xmlSpace="preserve">{typ(l, tp(A, 'line0b', l, i * 0.5))}</text>
+        <g opacity={c0O * noteO} data-obj="note">
+          {glowR(noteBox[0], noteBox[1], noteBox[2] - noteBox[0], noteBox[3] - noteBox[1], pk(A, 'line0b', 1.4), 8)}
+          <rect x={noteBox[0]} y={noteBox[1]} width={noteBox[2] - noteBox[0]} height={noteBox[3] - noteBox[1]} rx="8" fill={P ? 'var(--surface)' : 'none'} stroke={SEC} strokeWidth="1.8" strokeDasharray="6 5" />
+          {glowR(nA2x + (P ? 0 : 8), noteY[1] - 19, textW(nA2.trim(), 19) * 1.03, 26, pk(A, 'format0', 1.4), 6)}
+          {P ? (
+            <>
+              <Txt x={noteBox[0] + 14} y={noteY[0]} s={19} w={700} anchor="start">{typ(nA1, tp(A, 'coresw0', nA1))}</Txt>
+              <Txt x={nA2x} y={noteY[1]} s={19} w={700} anchor="start" o={fi(A, 'isl0', 0.1)}>{typ(nA2, tp(A, 'isl0', nA2))}</Txt>
+              <Txt x={noteBox[0] + 14} y={noteY[2]} s={19} w={700} anchor="start" o={fi(A, 'standard0', 0.1)}>{typ(nB, tp(A, 'standard0', nB))}</Txt>
+            </>
+          ) : (
+            <>
+              <text x={noteBox[0] + 14} y={noteY[0]} fontSize="19" fontWeight="700" fill={PRI} xmlSpace="preserve">
+                <tspan>{typ(nA1, tp(A, 'coresw0', nA1))}</tspan>
+                <tspan opacity={fi(A, 'isl0', 0.1)}>{typ(nA2, tp(A, 'isl0', nA2))}</tspan>
+              </text>
+              <text x={noteBox[0] + 14} y={noteY[2]} fontSize="19" fontWeight="700" fill={PRI} xmlSpace="preserve">
+                <tspan opacity={fi(A, 'standard0', 0.1)}>{typ(nB + ' ', tp(A, 'standard0', nB))}</tspan>
+                <tspan fontFamily={MONO} opacity={fi(A, 'screen0', 0.1)}>{typ(encLines[0], tp(A, 'screen0', encLines[0]))}</tspan>
+              </text>
+            </>
+          )}
+          {P && encLines.map((l, i) => (
+            <text key={i} x={encX} y={encY[i]} fontSize="19" fontWeight="700" fontFamily={MONO} fill={PRI} opacity={fi(A, 'screen0', 0.1, i * 0.6)} xmlSpace="preserve">{typ(l, tp(A, 'screen0', l, i * 0.6))}</text>
           ))}
-          {glowR(dot1qX - 12 - monoW('dot1q') - 3, encY[encY.length - 1] - 19, monoW('dot1q') + 6, 26, pk(A, 'standard0', 1.4), 5)}
-          <Tag x={dot1qX} y={encY[encY.length - 1] - 7} text="= 802.1Q" tone="neutral" o={fi(A, 'standard0', 0.3)} />
+          {glowR(dot1qX - 12 - monoW('dot1q') - 3, encY[encY.length - 1] - 19, monoW('dot1q') + 6, 26, pk(A, 'screen0', 1.4, 1.8), 5)}
+          <Tag x={dot1qX} y={encY[encY.length - 1] - 7} text="= 802.1Q" tone="neutral" o={fi(A, 'screen0', 0.3, 1.8)} />
         </g>
       )}
       {/* b1 card */}
@@ -1567,7 +1584,7 @@ function TrunkConfig({ A, P }) {
           { text: `${swAllowed} 10`, typed: tp(A, 'alone3', `${swAllowed} 10`, 0.5), o: fi(A, 'alone3', 0.1, 0.5), y: base(3) },
         ]}
       />
-      <LabStrip P={P} y={P ? 576 : 452} lab="29" text="step 4 · trim both trunks" o={fi(A, 'four3', 0.3) * fo(A, 'trap4', 0.3)} p={tp(A, 'four3', 'Lab 29 · step 4 · trim both trunks')} />
+      <LabStrip P={P} y={P ? 576 : 452} lab="29" text="trim both trunks" o={fi(A, 'four3', 0.3) * fo(A, 'trap4', 0.3)} p={tp(A, 'four3', 'Lab 29 · trim both trunks')} />
       {/* b4 what-if */}
       {wiO > 0.001 && (
         <g opacity={wiO}>
@@ -1579,9 +1596,30 @@ function TrunkConfig({ A, P }) {
             lines={[
               { text: gone ? 'trunk allowed: 70' : 'trunk allowed: 10,20', typed: gone ? mix(15 / 17, 1, A.p('gone4', 0.3, 0.5)) : tp(A, 'picture4', 'trunk allowed: 10,20'), o: fi(A, 'picture4', 0.1), y: base(0) + 4, fill: gone ? WARN : PRI },
               { text: `${swAllowed} 70`, typed: tp(A, 'seventy4', `${swAllowed} 70`), o: fi(A, 'seventy4', 0.1), y: base(1) + 4 },
-              { text: P ? `${swAllowed} add 70 ✓` : `${swAllowed} add 70   → 10,20,70 ✓`, typed: tp(A, 'keyword4', P ? `${swAllowed} add 70 ✓` : `${swAllowed} add 70   → 10,20,70 ✓`), o: fi(A, 'keyword4', 0.1), y: base(2) + 4 },
+              { text: `${swAllowed} add 70`, typed: A.p('keyword4', 2.0, 0.4, lin), o: fi(A, 'keyword4', 0.1, 0.4), y: base(2) + 4, marks: [{ sub: 'add', kind: 'hl', o: pk(A, 'keyword4', 1.4, 2.4) }] },
             ]}
           />
+          <Txt x={card.x + 16 + monoW(`${swAllowed} add 70`) + 14} y={base(2) + 4} s={19} w={800} anchor="start" o={fi(A, 'keyword4', 0.25, 2.4)}>{P ? '✓' : '→ 10,20,70 ✓'}</Txt>
+          {(() => {
+            // the same trap on a small trunk: 10 and 20 ride it, 70 lands, 10 and 20 drop off, then come back with add
+            const ty = P ? 498 : 372, tx0 = P ? 60 : 650, tx1 = P ? 480 : 900
+            const pos = P ? { 10: 150, 20: 212, 70: 290 } : { 10: 712, 20: 770, 70: 836 }
+            const dropK = A.p('gone4', 0.6, 0, easeInOut)
+            const back = A.p('keyword4', 0.4, 2.4)
+            const trunkO = fi(A, 'picture4', 0.3)
+            return (
+              <g opacity={trunkO} data-obj="trap trunk">
+                <line x1={tx0} y1={ty} x2={tx1} y2={ty} stroke={SEC} strokeWidth="3" strokeLinecap="round" />
+                <Txt x={tx0} y={ty + 26} s={19} w={700} anchor="start" fill={SEC}>trunk</Txt>
+                {['10', '20'].map(v => {
+                  const o = back > 0.001 ? back : 1 - dropK
+                  const dy = back > 0.001 ? 0 : 34 * dropK
+                  return <SmallPill key={v} x={pos[v]} y={ty - 16 + dy} anchor="middle" text={v} tone={dropK > 0.3 && back < 0.5 ? 'warn' : 'neutral'} o={o} />
+                })}
+                <SmallPill x={pos[70]} y={ty - 16 - 26 * (1 - A.p('seventy4', 0.4, 0, backOut))} anchor="middle" text="70" o={fi(A, 'seventy4', 0.2)} />
+              </g>
+            )
+          })()}
           {(() => {
             const x0 = card.x + 16 + monoW('trunk allowed: ')
             const k = A.p('gone4', 0.4)
@@ -1600,7 +1638,7 @@ function TrunkConfig({ A, P }) {
               <Line x={card.x + 16} y={card.y + 66} text="access port, VLAN 10" o={fi(A, 'access5', 0.2)} p={tp(A, 'access5', 'access port, VLAN 10')} halo={false} />
               <Line x={card.x + 36} y={card.y + 92} text="= untagged member of 10" w={800} o={fi(A, 'untagged5', 0.2)} p={tp(A, 'untagged5', '= untagged member of 10')} halo={false} />
               <Line x={card.x + 16} y={card.y + 132} text="trunk: 10, 20, 30" o={fi(A, 'trunk5', 0.2)} p={tp(A, 'trunk5', 'trunk: 10, 20, 30')} halo={false} />
-              <Line x={card.x + 36} y={card.y + 158} text="= tagged member of all three" w={800} o={fi(A, 'tagged5', 0.2)} p={tp(A, 'tagged5', '= tagged member of all three')} halo={false} />
+              <Line x={card.x + 36} y={card.y + 158} text="= tagged member of all three" w={800} o={fi(A, 'tagged5', 0.2)} halo={false} />
             </g>
           ) : (
             <g>
@@ -1610,7 +1648,7 @@ function TrunkConfig({ A, P }) {
               <Line x={60} y={card.y + 68} text="access port, VLAN 10" o={fi(A, 'access5', 0.2)} p={tp(A, 'access5', 'access port, VLAN 10')} halo={false} />
               <Line x={500} y={card.y + 68} text="untagged member of 10" w={800} o={fi(A, 'untagged5', 0.2)} p={tp(A, 'untagged5', 'untagged member of 10')} halo={false} />
               <Line x={60} y={card.y + 102} text="trunk: 10, 20, 30" o={fi(A, 'trunk5', 0.2)} p={tp(A, 'trunk5', 'trunk: 10, 20, 30')} halo={false} />
-              <Line x={500} y={card.y + 102} text="tagged member of all three" w={800} o={fi(A, 'tagged5', 0.2)} p={tp(A, 'tagged5', 'tagged member of all three')} halo={false} />
+              <Line x={500} y={card.y + 102} text="tagged member of all three" w={800} o={fi(A, 'tagged5', 0.2)} halo={false} />
             </g>
           )}
         </g>
@@ -1620,7 +1658,7 @@ function TrunkConfig({ A, P }) {
         lines={[
           { text: P ? 'switchport mode access' : `switchport mode access${offK ? '   → negotiation off' : ''}`, typed: offK && !P ? mix(22 / 41, 1, tp(A, 'off6', '   → negotiation off')) : tp(A, 'yourself6', 'switchport mode access'), y: base(0) },
           ...(P ? [{ text: '→ negotiation off', typed: tp(A, 'off6', '→ negotiation off'), o: fi(A, 'off6', 0.1), y: base(1), fill: SEC }] : []),
-          { text: 'trunks: switchport nonegotiate', typed: tp(A, 'nonegotiate6', 'trunks: switchport nonegotiate'), o: fi(A, 'nonegotiate6', 0.1), y: base(P ? 2 : 1) },
+          { text: 'trunks: switchport nonegotiate', typed: 1, o: fi(A, 'nonegotiate6', 0.2), y: base(P ? 2 : 1) },
         ]}
       />
       {/* b7 card */}
@@ -1631,10 +1669,114 @@ function TrunkConfig({ A, P }) {
         ]}
       />
       {/* top lane */}
-      <TopChip P={P} text={P ? 'Item 3: trunks carry all' : 'Audit item 3: trunks carry every VLAN'} o={fi(A, 'list0', 0.3) * fo(A, 'done3', 0.3)} p={tp(A, 'list0', P ? 'Item 3: trunks carry all' : 'Audit item 3: trunks carry every VLAN')} />
-      <TopChip P={P} text="✓ 2 of 5 · trunks trimmed" o={fi(A, 'done3', 0.3, 0.15) * fo(A, 'trap4', 0.3)} p={tp(A, 'done3', '✓ 2 of 5 · trunks trimmed', 0.15)} glow={pk(A, 'done3', 1.2)} />
+      <TopChip P={P} text={P ? 'Item 2: trunks carry all' : 'Audit item 2: trunks carry every VLAN'} o={fi(A, 'list0', 0.3) * fo(A, 'done3', 0.3)} p={tp(A, 'list0', P ? 'Item 2: trunks carry all' : 'Audit item 2: trunks carry every VLAN')} />
+      <TopChip P={P} text="✓ 2 of 5 · trunks trimmed" o={fi(A, 'done3', 0.25) * fo(A, 'replaces4', 0.3)} glow={pk(A, 'done3', 1.2)} />
       <TopChip P={P} text={item} o={fi(A, 'item7', 0.3) * fo(A, 'done7', 0.3)} p={itemP} />
-      <TopChip P={P} text="✓ 3 of 5 · desk ports checked" o={fi(A, 'done7', 0.3, 0.15)} p={tp(A, 'done7', '✓ 3 of 5 · desk ports checked', 0.15)} glow={pk(A, 'done7', 1.2)} />
+      <TopChip P={P} text="✓ 3 of 5 · desk ports checked" o={fi(A, 'done7', 0.25)} glow={pk(A, 'done7', 1.2)} />
+    </g>
+  )
+}
+
+// ====================================================================================================================
+// VtpBoard — vlan-db b11: three switches, each with its VLAN list. «copying» copies BldgSW's list along dashed arrows;
+// «transparent» BldgSW2 refuses (neutral ✕, keeps its list); «overwrite» a new switch with an empty list wipes the
+// others; «own» with no VTP each switch keeps its own list; «every» VLAN 30 must exist on each switch it crosses.
+// ====================================================================================================================
+function VtpBoard({ A, P, t }) {
+  const o = fi(A, 'vtp11', 0.4, 0.3)
+  if (o <= 0.001) return null
+  const ids = ['BldgSW', 'BldgSW2', 'CoreSW']
+  const xs = P ? [90, 270, 450] : [170, 480, 790]
+  const sy = P ? 220 : 170, ss = P ? 0.6 : 0.9
+  const hw = 54 * ss
+  const nameY = P ? 252 : 208
+  const lw = P ? 62 : 70, ly0 = P ? 264 : 224, rowY = P ? [288, 312, 336] : [252, 280, 308], ly1 = P ? 350 : 324
+  const VL = ['10', '20', '30']
+  // the copy along the arrows
+  const copy1 = A.p('copying11', 0.7, 0.4, easeInOut), copy2 = A.p('copying11', 0.7, 1.2, easeInOut)
+  const fill2 = A.p('copying11', 0.3, 1.1), fill3 = A.p('copying11', 0.3, 1.9)
+  const arrowO = fi(A, 'copying11', 0.3) * fo(A, 'own11', 0.4)
+  const transp = A.on('transparent11')
+  const xTr = fi(A, 'transparent11', 0.3) * fo(A, 'own11', 0.4)
+  const retry = A.p('lists11', 0.6, 0, easeInOut)
+  // overwrite
+  const wrongO = fi(A, 'overwrite11', 0.4) * fo(A, 'own11', 0.4)
+  const wipeK = A.p('overwrite11', 0.6, 1.0)
+  const ownK = A.p('own11', 0.5, 0.3)
+  // every: VLAN 30 along the path
+  const evK = A.p('every11', 1.6, 0, easeInOut)
+  const add30 = A.p('every11', 0.35, 1.6, backOut)
+  // rows per switch: [10, 20, 30] opacity
+  const rows = {
+    BldgSW: VL.map(() => mix(1 - wipeK, 1, ownK)),
+    BldgSW2: VL.map((v, i) => (v === '30' ? fill2 : fill2 * (1 - ownK))),
+    CoreSW: VL.map((v, i) => (v === '30' ? (A.on('own11') ? clamp(add30) : fill3 * (1 - wipeK)) : mix(fill3 * (1 - wipeK), 1, ownK))),
+  }
+  const okAt = { BldgSW: pk(A, 'every11', 0.8, 0.2), BldgSW2: pk(A, 'every11', 0.8, 0.8), CoreSW: pk(A, 'every11', 0.8, 1.6) }
+  const empty = id => (id === 'BldgSW' ? 0 : 1) * (1 - Math.max(...rows[id])) 
+  // pill lane above the arrows
+  const pill = A.on('every11') ? 'VLAN 30 on every switch it crosses'
+    : A.on('own11') ? 'no VTP domain: each keeps its own list'
+      : A.on('overwrite11') ? 'one wrong switch → overwrites every list'
+        : A.on('off11') ? 'transparent: won\'t take others\' lists · or off'
+          : A.on('lists11') ? 'transparent: won\'t take others\' lists'
+            : A.on('transparent11') ? 'many set it to transparent'
+              : A.on('set11') ? 'copies the VLAN list · once it\'s set up'
+                : 'copies the VLAN list'
+  const pillKey = A.on('every11') ? 'every11' : A.on('own11') ? 'own11' : A.on('overwrite11') ? 'overwrite11' : A.on('off11') ? 'off11' : A.on('lists11') ? 'lists11' : A.on('transparent11') ? 'transparent11' : A.on('set11') ? 'set11' : 'copying11'
+  const pillY = P ? 104 : 104
+  const arr = i => [[xs[i] + hw + 8, sy], [xs[i + 1] - hw - 8, sy]]
+  const wrong = P ? [270, 478] : [480, 430]
+  const listTop = i => [xs[i], ly1 + 2]
+  return (
+    <g opacity={o} data-obj="vtp board">
+      <Tag x={P ? 270 : 480} y={pillY} anchor="middle" text={pill} tone={A.on('overwrite11') && !A.on('own11') ? 'warn' : 'neutral'} o={fi(A, 'copying11', 0.3)} p={tp(A, pillKey, pill)} />
+      {ids.map((id, i) => {
+        const x = xs[i]
+        return (
+          <g key={id}>
+            <Dev type="switch" x={x} y={sy} s={ss} t={t} reduced={A.reduced} hi={okAt[id]} />
+            <Lt x={x} y={nameY} s={19} w={700}>{id}</Lt>
+            <rect x={x - lw} y={ly0} width={2 * lw} height={ly1 - ly0} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
+            {VL.map((v, k) => (
+              <g key={v} opacity={rows[id][k]}>
+                {glowR(x - lw + 8, rowY[k] - 18, 2 * lw - 16, 24, v === '30' ? okAt[id] : 0, 6)}
+                <Txt x={x} y={rowY[k]} s={19} w={700}>{`VLAN ${v}`}</Txt>
+              </g>
+            ))}
+            <Txt x={x} y={rowY[1]} s={19} w={600} fill={SEC} o={empty(id)}>(empty)</Txt>
+            {id === 'BldgSW' && <Txt x={x} y={rowY[1]} s={19} w={600} fill={WARN} o={wipeK * (1 - ownK)}>(empty)</Txt>}
+          </g>
+        )
+      })}
+      {/* the copy */}
+      <g opacity={arrowO}>
+        {[0, 1].map(i => <Arw key={i} a={arr(i)[0]} b={arr(i)[1]} p={A.p('copying11', 0.5)} dash />)}
+        {copy1 > 0.001 && copy1 < 0.999 && (() => { const q = pointAlong(arr(0), copy1); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" /> })()}
+        {copy2 > 0.001 && copy2 < 0.999 && (() => { const q = pointAlong(arr(1), copy2); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" /> })()}
+        {/* transparent: a new copy stops at BldgSW2 */}
+        {transp && retry > 0.001 && (() => { const q = pointAlong([arr(0)[0], [arr(0)[1][0] - 40, sy]], retry); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" o={1 - clamp(A.p('off11', 0.4))} /> })()}
+        <XBadge x={arr(0)[1][0] - 12} y={sy} s={0.65} tone="neutral" o={xTr} />
+      </g>
+      <Tag x={xs[1]} y={P ? 372 : 136} anchor="middle" text="transparent" tone="soft" o={xTr} />
+      {/* overwrite: a wrong switch with an empty list pushes it everywhere */}
+      {wrongO > 0.001 && (
+        <g opacity={wrongO}>
+          <Hull rect={[wrong[0] - hw - 14, wrong[1] - 30, wrong[0] + hw + 14, wrong[1] + 30]} o={1} c={WARN} r={12} w={2.2} dash="7 6" />
+          <Dev type="switch" x={wrong[0]} y={wrong[1]} s={ss} t={t} reduced={A.reduced} />
+          <Lt x={wrong[0] + hw + 22} y={wrong[1] - 4} s={19} w={700} anchor="start">new switch</Lt>
+          <Lt x={wrong[0] + hw + 22} y={wrong[1] + 20} s={19} w={600} anchor="start" fill={WARN}>(empty list)</Lt>
+          {[0, 2].map(i => <Arw key={i} a={[wrong[0] + (i ? hw : -hw), wrong[1] - 18]} b={[listTop(i)[0] + (i ? -lw / 2 : lw / 2), listTop(i)[1] + 6]} p={A.p('overwrite11', 0.6, 0.4)} c={WARN} dash />)}
+          <Arw a={[wrong[0], wrong[1] - 22]} b={[xs[1], listTop(1)[1] + (P ? 46 : 22)]} p={A.p('overwrite11', 0.6, 0.4)} c={WARN} dash />
+          <XBadge x={xs[1]} y={listTop(1)[1] + (P ? 44 : 20)} s={0.65} tone="neutral" o={fi(A, 'overwrite11', 0.3, 1.0)} />
+        </g>
+      )}
+      {/* every: VLAN 30 crossing the three switches */}
+      {evK > 0.001 && evK < 0.999 && (() => {
+        const q = pointAlong([[xs[0], sy - 34], [xs[2], sy - 34]], evK)
+        return <SmallPill x={q[0]} y={q[1]} anchor="middle" text="VLAN 30" />
+      })()}
+      <Burst x={xs[2]} y={rowY[2] - 6} s={A.since('every11') - 1.6} r={20} reduced={A.reduced} />
     </g>
   )
 }

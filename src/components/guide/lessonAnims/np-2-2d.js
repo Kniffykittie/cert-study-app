@@ -14,6 +14,7 @@ import { Dev, Lt, pointAlong, partialPts } from '@/components/guide/lessonAnims/
 import { textW } from '@/components/guide/lessonAnims/np-1-8'
 import { CmdCard } from '@/components/guide/lessonAnims/np-2-1a'
 import { Tag } from '@/components/guide/lessonAnims/np-2-1d'
+import { CostCircle } from '@/components/guide/lessonAnims/np-2-1'
 import { DockChip } from '@/components/guide/lessonAnims/np-1-5'
 import { StepsRail, WallLoop, wallGeo } from '@/components/guide/lessonAnims/np-2-2c'
 
@@ -28,7 +29,7 @@ const monoW = (text, s = 19) => String(text ?? '').length * s * 0.6
 const dOf = pts => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
 const bumpK = (s, dur) => (Number.isFinite(s) && s >= 0 && s <= dur ? Math.sin((Math.PI * s) / dur) : 0)
 // a soft glow pulse on a cue (≥ 0.4 s; the drawings turn it into a fill + a small halo pop)
-const pulseOf = (A, key, dur = 1.0, delay = 0) => bumpK(A.since(key) - delay, dur)
+const pulseOf = (A, key, dur = 1.0, delay = 0) => (A.has(key) ? bumpK(A.since(key) - delay, dur) : 0)
 // typing progress for a text on a cue (≈ 0.05 s a character, ≤ 1.2 s); `whole` = the beat's last word: appears whole
 const typeP = (A, key, text, delay = 0, max = 1.2, whole) => (whole ? (A.on(key, delay) ? 1 : 0) : A.p(key, Math.min(max, Math.max(0.3, String(text).length * 0.05)), delay, x => x))
 // a retyped text: before the cue the old text whole, after it the new one typing in
@@ -568,6 +569,98 @@ function RuleList({ P, o = 1, title, lines = [] }) {
 // ====================================================================================================================
 // 10 · imaging — Back to the imaging room (stp-imaging)
 // ====================================================================================================================
+// VPair: the PHONE-only imaging-room drawing (panel round 1, phone #3: the shared phone pair puts the two cables 20 units
+// apart and has no room to label all four ends). BldgSW over BldgSW2 with the two cables running DOWN between them 44
+// apart (t23 x 248, t24 x 292), every end labelled beside its cable (t23 on the left, t24 on the right), names and subs
+// right of the icons, the PCs on the left, ROOT badges above BldgSW / below BldgSW2.
+const VP = {
+  sw: { BldgSW: [270, 160], BldgSW2: [270, 360] }, s: 0.8, cx: { t23: 248, t24: 292 }, y0: 177, y1: 343,
+  name: { BldgSW: [322, 154], BldgSW2: [322, 362] }, root: { BldgSW: [270, 124], BldgSW2: [270, 400] },
+  pc: { LabPC: [84, 160], ImagingPC: [84, 360] }, chip: [120, 112],
+  port: { 'BldgSW.t23': [236, 204, 'end'], 'BldgSW2.t23': [236, 338, 'end'], 'BldgSW.t24': [304, 204, 'start'], 'BldgSW2.t24': [304, 338, 'start'] },
+  role: { 'BldgSW.t23': [236, 230, 'end'], 'BldgSW2.t23': [236, 304, 'end'], 'BldgSW.t24': [304, 230, 'start'], 'BldgSW2.t24': [304, 304, 'start'] },
+  cost: { t23: [214, 262], t24: [326, 262], eq: [270, 262] },
+}
+function VPair({ t = 0, reduced, nodes = {}, cables = {}, ports = {}, roles = {}, cost = {}, stubHi = 0 }) {
+  const cab = k => [[VP.cx[k], VP.y0], [VP.cx[k], VP.y1]]
+  return (
+    <g data-obj="imaging pair (phone)">
+      {/* router stub */}
+      <line x1={238} y1={144} x2={170} y2={120} stroke={SEC} strokeWidth="3" strokeLinecap="round" />
+      <Tag x={VP.chip[0]} y={VP.chip[1]} text="to routers" anchor="middle" tone="soft" hi={stubHi} />
+      {/* access links + PCs */}
+      {['LabPC', 'ImagingPC'].map(id => {
+        const [x, y] = VP.pc[id]
+        return (
+          <g key={id}>
+            <line x1={x + 27} y1={y} x2={226} y2={y} stroke={SEC} strokeWidth="3" />
+            <Dev type="pc" x={x} y={y} s={VP.s} t={t} reduced={reduced} />
+            <Lt x={x} y={y + 40} s={19} w={700}>{id}</Lt>
+          </g>
+        )
+      })}
+      {/* the two cables */}
+      {['t23', 't24'].map(k => {
+        const v = cables[k] || {}
+        const pts = cab(k)
+        const bl = clamp(v.blocked || 0)
+        const q = [VP.cx[k], mix(VP.y0, VP.y1, dflt(v.blockAt, 0.5))]
+        const off = reduced ? 0 : -((t * 40) % 16) * (v.dir || 1)
+        return (
+          <g key={k}>
+            {(v.hi || 0) > 0.001 && <path d={dOf(pts)} stroke={WARN} strokeWidth="12" strokeLinecap="round" opacity={0.35 * clamp(v.hi)} />}
+            <path d={dOf(pts)} stroke={SEC} strokeWidth="3" strokeLinecap="round" strokeDasharray={bl > 0.5 ? '9 7' : undefined} />
+            {(v.flow || 0) > 0.001 && <path d={dOf(pts)} stroke={PRI} strokeWidth="3" strokeDasharray="7 9" strokeDashoffset={off} opacity={clamp(v.flow)} />}
+            {bl > 0.001 && <XBadge x={q[0]} y={q[1]} s={0.62} o={bl} tone="neutral" />}
+          </g>
+        )
+      })}
+      {/* switches, names, subs, ROOT badges */}
+      {['BldgSW', 'BldgSW2'].map(id => {
+        const v = nodes[id] || {}
+        const [x, y] = VP.sw[id]
+        const [nx, ny] = VP.name[id]
+        const rb = v.root
+        return (
+          <g key={id}>
+            <Dev type="switch" x={x} y={y} s={VP.s} t={t} reduced={reduced} hi={v.hi || 0} />
+            <Lt x={nx} y={ny} s={19} w={700} anchor="start">{id}</Lt>
+            {v.sub && (v.subO || 0) > 0.001 && <Label x={nx} y={ny + 24} text={v.sub} o={v.subO} p={dflt(v.subP)} hi={v.subHi || 0} fill={v.subWarn ? WARN : PRI} />}
+            {rb && dflt(rb.o) > 0.001 && <Tag x={VP.root[id][0]} y={VP.root[id][1]} anchor="middle" text={rb.text ?? 'ROOT'} tone="neutral" dash={rb.ghost} o={dflt(rb.o) * (rb.ghost ? 0.85 : 1)} hi={rb.hi || 0} />}
+          </g>
+        )
+      })}
+      {/* costs */}
+      {['t23', 't24'].map(k => cost[k] && dflt(cost[k].o) > 0.001 ? <CostCircle key={k} x={VP.cost[k][0]} y={VP.cost[k][1]} text={cost[k].text} o={cost[k].o} /> : null)}
+      {cost.eq && dflt(cost.eq.o) > 0.001 && (
+        <g opacity={cost.eq.o}>
+          {(cost.eq.pulse || 0) > 0.001 && <circle cx={VP.cost.eq[0]} cy={VP.cost.eq[1]} r={12 + 4 * clamp(cost.eq.pulse)} fill={WARN} opacity={0.3 * clamp(cost.eq.pulse)} />}
+          <Txt x={VP.cost.eq[0]} y={VP.cost.eq[1] + 8} s={24} w={900} fill={WARN}>=</Txt>
+        </g>
+      )}
+      {/* port names */}
+      {Object.entries(VP.port).map(([k, q]) => {
+        const v = ports[k] || {}
+        return <Label key={k} x={q[0]} y={q[1]} anchor={q[2]} text={k.endsWith('t24') ? 'Fa0/24' : 'Fa0/23'} o={dflt(v.o)} hi={v.hi || 0} ring={v.ring || 0} />
+      })}
+      {/* roles */}
+      {Object.entries(roles).map(([k, v]) => {
+        const q = VP.role[k]
+        if (!q || !v || !v.text || dflt(v.o) <= 0.001) return null
+        const W = boldW(v.text) + 20
+        const x0 = q[2] === 'end' ? q[0] - W : q[0]
+        return (
+          <g key={k} opacity={dflt(v.o)}>
+            {glowR(x0, q[1] - 14, W, 28, v.hi || 0, 14)}
+            <rect x={x0} y={q[1] - 14} width={W} height="28" rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
+            <Txt x={x0 + 10} y={q[1] + 7} s={19} w={800} anchor="start">{typ(v.text, dflt(v.p))}</Txt>
+            {v.sub && dflt(v.subO) > 0.001 && <Lt x={x0 + W + 8} y={q[1] + 7} s={19} w={700} anchor="start" fill={SEC} o={dflt(v.subO)}>{v.sub}</Lt>}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
 function StpImaging({ A, P }) {
   const b = A.b, t = A.t
   // ---- the step rail: all dashed (reset), then lit / done on the words
@@ -592,7 +685,6 @@ function StpImaging({ A, P }) {
     if (A.on('twentysix2')) { sub1 = retype(A, 'twentysix2', '4096 + 30', '4126'); sub1Warn = 1 }
     if (A.on('wins2')) { sub1 = retype(A, 'wins2', '4126', '4126 · root'); sub1Warn = 0 }
   }
-  if (P && A.on('designated5')) sub1 = retype(A, 'designated5', '4126 · root', 'root · 2 designated')
   const sub1Hi = pulseOf(A, 'neighbor4', 1.2)
   const sub2Hi = pulseOf(A, 'lower2', 1.2)
   // ---- ROOT badges: the ghost alternates on «root», both at «either»; the real one on «wins»
@@ -609,40 +701,39 @@ function StpImaging({ A, P }) {
   if (b === 1) { const k = 1 - A.p('dana1', 0.4); ghostA = ghostB = 0.6 * k }
   const rootO = A.p('wins2', 0.35)
   const rootHi = pulseOf(A, 'every5')
-  // ---- center lane (A6: one tag per spot)
+  // ---- center lane (A6: one tag per spot); phones use the empty lower band
   const vlanTagO = b === 0 ? A.p('vlan0', 0.3) : b === 1 ? 1 - A.p('dana1', 0.4) : 0
   const packetTagO = b === 0 ? A.p('packet0', 0.3) : b === 1 ? 1 - A.p('dana1', 0.4) : 0
+  // b2 «lower»: one chip "4126 < 32798" between the two bridge IDs (motion #6)
   const ltO = b === 2 ? A.p('lower2', 0.3) * (1 - A.p('wins2', 0.3)) : 0
   const hundredO = b === 3 ? A.p('hundred3', 0.3) : b === 4 ? 1 - A.p('cant4', 0.3) : 0
-  const tieTagO = P ? (b === 3 ? A.p('tie3', 0.3) : b === 4 ? 1 - A.p('cant4', 0.3) : 0) : 0
-  const tieTagHi = P ? pulseOf(A, 'tie4') : 0
-  // b4's tie-break tags in the 306 spot
+  // b4's tie-break tags
   const bidO = b === 4 ? A.p('cant4', 0.3) * (1 - A.p('change4', 0.3)) : 0
   const prioO = b === 4 ? A.p('change4', 0.3) * (1 - A.p('own4', 0.3)) : 0
-  const ownO = b === 4 ? A.p('own4', 0.3) * (1 - A.p('twentythree4', 0.3)) : 0
+  const ownO = b === 4 ? A.p('own4', 0.3) * (1 - A.p('cabled4', 0.3)) : 0
   const higherO = b === 4 ? (A.on('twentyfour4') ? 1 : 0) : b >= 5 ? 1 - A.p('root5', 0.4) : 0
   const jobTagO = b === 5 ? A.p('idle5', 0.3) : b === 6 ? 1 - A.p('lab6', 0.3) : 0
   // ---- costs (b3 «nineteen» → b4 «id#2»)
   const costO = b === 3 ? A.p('nineteen3', 0.35) : b === 4 ? 1 - A.p('pid4', 0.4) : 0
-  const eqO = !P ? (b === 3 ? A.p('tie3', 0.3) : b === 4 ? 1 - A.p('pid4', 0.4) : 0) : 0
+  const eqO = b === 3 ? A.p('tie3', 0.3) : b === 4 ? 1 - A.p('pid4', 0.4) : 0
   const eqPulse = pulseOf(A, 'tie4')
   // ---- ports
   const portHi = pulseOf(A, 'ethernet3', 1.2)
   const bswPortHi = k => (k === 't23' ? pulseOf(A, 'number4', 0.8) : pulseOf(A, 'number4', 0.8, 0.6)) + pulseOf(A, 'pid4', 1.2)
-  const b2PortHi = pulseOf(A, 'own4', 1.0)
+  const ownHi = pulseOf(A, 'own4', 1.2)
   const ring23 = b === 4 ? A.p('twentythree4', 0.3) : b >= 5 ? 1 - A.p('root5', 0.4) : 0
   const ports = {
-    'BldgSW.t23': { hi: portHi + bswPortHi('t23'), ring: ring23 },
+    'BldgSW.t23': { hi: portHi + bswPortHi('t23') + ownHi, ring: ring23 },
     'BldgSW.t24': { hi: portHi + bswPortHi('t24') },
-    'BldgSW2.t23': { hi: portHi + b2PortHi },
-    'BldgSW2.t24': { hi: portHi + b2PortHi },
+    'BldgSW2.t23': { hi: portHi + pulseOf(A, 'cabled4', 1.2) },
+    'BldgSW2.t24': { hi: portHi },
   }
-  // ---- roles (b5)
+  // ---- roles: BldgSW2's Fa0/23 lights as the root port on b4 «cabled»; the rest on b5
   const roles = {}
-  const rootRoleO = A.p('root5', 0.35)
-  if (rootRoleO > 0.001) roles['BldgSW2.t23'] = { text: 'root port', o: rootRoleO, hi: pulseOf(A, 'root5') }
+  const rootRoleO = A.p('cabled4', 0.35)
+  if (rootRoleO > 0.001) roles['BldgSW2.t23'] = { text: 'root port', o: rootRoleO, p: typeP(A, 'cabled4', 'root port', 0, 0.6), hi: pulseOf(A, 'cabled4', 1.2) + pulseOf(A, 'root5') }
   const desO = A.p('designated5', 0.35)
-  if (!P && desO > 0.001) { roles['BldgSW.t23'] = { text: 'designated', o: desO }; roles['BldgSW.t24'] = { text: 'designated', o: desO } }
+  if (desO > 0.001) { roles['BldgSW.t23'] = { text: 'designated', o: desO }; roles['BldgSW.t24'] = { text: 'designated', o: desO } }
   if (b >= 5 && A.on('neither5')) {
     const blk = A.on('blocking5')
     roles['BldgSW2.t24'] = blk
@@ -651,19 +742,20 @@ function StpImaging({ A, P }) {
   }
   // ---- trunks
   const blocked = A.p('blocking5', 0.3)
-  const blockAt = mix(0.5, P ? 0.865 : 0.917, A.p('blocking5', 0.6, 0.35))
+  const blockAt = mix(0.5, P ? 0.94 : 0.917, A.p('blocking5', 0.6, 0.35))
   const towardRoot = b === 4 && A.on('same4') && !A.on('cant4', 0.6) ? 1 : 0
   const trunks = {
-    t23: { hi: pulseOf(A, 'back0', 1.2) * 0.6 + pulseOf(A, 'same4', 1.4) + pulseOf(A, 'work6', 1.2), flow: towardRoot, dir: -1 },
+    t23: { hi: pulseOf(A, 'back0', 1.2) * 0.6 + pulseOf(A, 'same4', 1.4) + pulseOf(A, 'work6', 1.2) + pulseOf(A, 'cabled4', 1.2), flow: towardRoot, dir: -1 },
     t24: { hi: pulseOf(A, 'back0', 1.2) * 0.6 + pulseOf(A, 'same4', 1.4) + pulseOf(A, 'idle5', 1.2) + pulseOf(A, 'start5', 1.0) + pulseOf(A, 'idle6', 1.2) + pulseOf(A, 'work6', 1.2), flow: towardRoot, dir: -1, blocked, blockAt },
   }
   const swHi = pulseOf(A, 'back0', 1.2) + pulseOf(A, 'both0', 1.0)
-  // ---- the command card (b1)
+  // ---- the command card (b1), typed on its spoken words: «command» "spanning-tree vlan", «list», «priority», «four»
   const cmdO = b === 1 ? A.p('command1', 0.35) : b === 2 ? 1 - A.p('vlan2', 0.4) : 0
+  const kC = A.p('command1', 0.9, 0.1, x => x), kL = A.p('list1', 0.8, 0, x => x), kP = A.p('priority1', 0.4, 0, x => x), kF = A.p('four1', 0.3, 0, x => x)
   const cmdText = 'BldgSW(config)# spanning-tree vlan 1,10,20,30,99,999 priority 4096'
-  const cmdP = typeP(A, 'command1', cmdText, 0.1, 1.4)
+  const cmdP = (35 * kC + 17 * kL + 9 * kP + 5 * kF) / 66
   const fourHi = pulseOf(A, 'four1', 1.2)
-  const useHi = pulseOf(A, 'use1', 1.0)
+  const useHi = pulseOf(A, 'use1', 1.0) + pulseOf(A, 'list1', 1.0)
   // ---- the CLI card (b6)
   const cliO = b === 6 ? A.p('show6', 0.35) : 0
   const labTagO = b === 6 ? A.p('lab6', 0.3) : 0
@@ -674,57 +766,61 @@ function StpImaging({ A, P }) {
     BldgSW2: { hi: swHi, sub: sub2.text, subP: sub2.p, subO, subHi: sub2Hi, root: ghostB > 0.001 ? { o: ghostB, text: 'ROOT?', ghost: true } : null },
     LabPC: {}, ImagingPC: {},
   }
-  const C = P ? [270, 318] : [480, 306]
-  const C2 = P ? [270, 354] : [480, 346]
+  const C = P ? [270, 456] : [480, 306]
+  const C2 = P ? [270, 492] : [480, 346]
   // phone CLI lines
   const cliLines = P
     ? [
-      { text: 'Lab 30 · BldgSW2#', y: 470, fill: SEC },
-      { text: 'show spanning-tree vlan 30', y: 496, fill: SEC },
-      { text: 'Port   Role Sts Cost', typed: typeP(A, 'lists6', 'Port   Role Sts Cost'), y: 530 },
+      { text: 'Lab 30 · BldgSW2#', y: 476, fill: SEC },
+      { text: 'show spanning-tree vlan 30', y: 502, fill: SEC },
+      { text: 'Port   Role Sts Cost', typed: typeP(A, 'lists6', 'Port   Role Sts Cost'), y: 532 },
       { text: 'Fa0/23 Root FWD 19', typed: typeP(A, 'root6', 'Fa0/23 Root FWD 19'), y: 560, marks: [{ sub: 'Root', kind: 'hl', o: shortHi }, { sub: 'FWD', kind: 'hl', o: shortHi }] },
-      { text: 'Fa0/24 Altn BLK 19', typed: typeP(A, 'alternate6', 'Fa0/24 Altn BLK 19'), y: 590, marks: [{ sub: 'Altn', kind: 'hl', o: shortHi }, { sub: 'BLK', kind: 'hl', o: shortHi }] },
+      { text: 'Fa0/24 Altn BLK 19', typed: typeP(A, 'alternate6', 'Fa0/24 Altn BLK 19'), y: 588, marks: [{ sub: 'Altn', kind: 'hl', o: shortHi }, { sub: 'BLK', kind: 'hl', o: shortHi }] },
     ]
     : [
-      { text: 'Interface  Role Sts Cost', typed: typeP(A, 'lists6', 'Interface  Role Sts Cost'), y: 366, fill: SEC },
-      { text: 'Fa0/23     Root FWD 19', typed: typeP(A, 'root6', 'Fa0/23     Root FWD 19'), y: 396, marks: [{ sub: 'Root', kind: 'hl', o: shortHi }, { sub: 'FWD', kind: 'hl', o: shortHi }] },
-      { text: 'Fa0/24     Altn BLK 19', typed: typeP(A, 'alternate6', 'Fa0/24     Altn BLK 19'), y: 426, marks: [{ sub: 'Altn', kind: 'hl', o: shortHi }, { sub: 'BLK', kind: 'hl', o: shortHi }] },
+      { text: 'Interface  Role Sts Cost', typed: typeP(A, 'lists6', 'Interface  Role Sts Cost'), y: 386, fill: SEC },
+      { text: 'Fa0/23     Root FWD 19', typed: typeP(A, 'root6', 'Fa0/23     Root FWD 19'), y: 416, marks: [{ sub: 'Root', kind: 'hl', o: shortHi }, { sub: 'FWD', kind: 'hl', o: shortHi }] },
+      { text: 'Fa0/24     Altn BLK 19', typed: typeP(A, 'alternate6', 'Fa0/24     Altn BLK 19'), y: 446, marks: [{ sub: 'Altn', kind: 'hl', o: shortHi }, { sub: 'BLK', kind: 'hl', o: shortHi }] },
     ]
   const cmdLines = P
     ? [
-      { text: 'BldgSW(config)#', typed: clamp(cmdP * 4.4), y: 478, fill: SEC },
-      { text: 'spanning-tree vlan 1,10,20,30,99,999', typed: clamp(cmdP * 1.9 - 0.22), y: 506, marks: [{ sub: '1,10,20,30,99,999', kind: 'hl', o: useHi }] },
-      { text: '  priority 4096', typed: clamp(cmdP * 4 - 3), y: 534, marks: [{ sub: '4096', kind: 'hl', o: fourHi }] },
+      { text: 'BldgSW(config)#', typed: clamp(kC * 2), y: 466, fill: SEC },
+      { text: 'spanning-tree vlan 1,10,20,30,99,999', typed: (19 * kC + 17 * kL) / 36, y: 494, marks: [{ sub: '1,10,20,30,99,999', kind: 'hl', o: useHi }] },
+      { text: '  priority 4096', typed: (10 * kP + 5 * kF) / 15, y: 522, marks: [{ sub: '4096', kind: 'hl', o: fourHi }] },
     ]
     : [{ text: cmdText, typed: cmdP, y: 493, marks: [{ sub: '4096', kind: 'hl', o: fourHi }, { sub: '1,10,20,30,99,999', kind: 'hl', o: useHi }] }]
+  const ownText = P ? "neighbor's port ID" : "neighbor's port ID (here: root)"
   return (
     <g>
       <StepsRail P={P} chips={rail} />
-      <SwitchPair P={P} t={t} reduced={A.reduced} links={2} nodes={nodes} trunks={trunks} ports={ports} roles={roles}
-        cost={{ t23: { text: '19', o: costO }, t24: { text: '19', o: costO }, eq: { o: eqO, pulse: eqPulse } }}
-        stub={{ o: 1, text: P ? 'to routers' : 'to NewBldg + BldgR2', hi: pulseOf(A, 'routers1', 1.4) }} addrO={0} />
+      {P
+        ? <VPair t={t} reduced={A.reduced} nodes={nodes} cables={trunks} ports={ports} roles={roles} stubHi={pulseOf(A, 'routers1', 1.4)}
+          cost={{ t23: { text: '19', o: costO }, t24: { text: '19', o: costO }, eq: { o: eqO, pulse: eqPulse } }} />
+        : <SwitchPair P={P} t={t} reduced={A.reduced} links={2} nodes={nodes} trunks={trunks} ports={ports} roles={roles}
+          cost={{ t23: { text: '19', o: costO }, t24: { text: '19', o: costO }, eq: { o: eqO, pulse: eqPulse } }}
+          stub={{ o: 1, text: 'to NewBldg + BldgR2', hi: pulseOf(A, 'routers1', 1.4) }} addrO={0} />}
       {/* the b4 "higher" tag next to BldgSW's Fa0/24 */}
-      <XTag x={P ? 252 : 352} y={P ? 234 : 271} text="higher" anchor="start" o={higherO} tone="soft" />
-      {/* center lane */}
+      <XTag x={P ? 374 : 352} y={P ? 198 : 271} text="higher" anchor="start" o={higherO} tone="soft" />
+      {/* the b2 comparison chip, between the two bridge IDs */}
+      <XTag x={P ? 420 : 480} y={P ? 268 : 248} text="4126 < 32798" o={ltO} tone="warn" />
+      {/* center lane (phones: the lower band) */}
       <XTag x={C[0]} y={C[1]} text="for VLAN 30" o={vlanTagO} p={typeP(A, 'vlan0', 'for VLAN 30')} />
       <XTag x={C2[0]} y={C2[1]} text="MACs differ per file" o={packetTagO} p={typeP(A, 'packet0', 'MACs differ per file')} />
-      <XTag x={C[0]} y={C[1]} text="<" o={ltO} />
       <XTag x={C[0]} y={C[1]} text="100 Mbps each" o={hundredO} p={typeP(A, 'hundred3', '100 Mbps each')} />
-      <XTag x={C2[0]} y={C2[1]} text="19 = 19" o={tieTagO} hi={tieTagHi} tone="warn" />
-      <XTag x={C[0] - (P ? 14 : 14)} y={C[1]} text={P ? 'bridge ID: same' : 'bridge ID: same switch'} o={bidO} dash x2={A.p('cant4', 0.3, 0.3)} tone="soft" />
+      <XTag x={C[0] - 14} y={C[1]} text="bridge ID: same switch" o={bidO} dash x2={A.p('cant4', 0.3, 0.3)} tone="soft" />
       <XTag x={C[0]} y={C[1]} text={P ? 'port priority: same' : 'port priority: same on both'} o={prioO} p={typeP(A, 'change4', 'port priority: same on both')} />
-      <XTag x={C[0] - 14} y={C[1]} text="not BldgSW2's own" o={ownO} dash x2={A.p('own4', 0.3, 0.3)} tone="soft" />
-      <XTag x={P ? 270 : 480} y={P ? 322 : 330} text="job 1: why it blocks ✓" o={jobTagO} p={typeP(A, 'idle5', 'job 1: why it blocks ✓', 0, 1.0, true)} />
+      <XTag x={C[0]} y={C[1]} text={ownText} o={ownO} p={typeP(A, 'own4', ownText)} />
+      <XTag x={P ? 270 : 480} y={P ? 456 : 330} text="job 1: why it blocks ✓" o={jobTagO} p={typeP(A, 'idle5', 'job 1: why it blocks ✓', 0, 1.0, true)} />
       {/* b1 command card */}
-      <CmdCard P={P} x={P ? 24 : 40} y={P ? 450 : 460} w={P ? 492 : 880} h={P ? 98 : 50} lines={cmdLines} o={cmdO} />
+      <CmdCard P={P} x={P ? 24 : 40} y={P ? 440 : 460} w={P ? 492 : 880} h={P ? 98 : 50} lines={cmdLines} o={cmdO} />
       {/* b6 CLI card + lab tag + clock */}
-      <CmdCard P={P} x={P ? 24 : 258} y={P ? 440 : 300} w={P ? 492 : 422} h={P ? 166 : 140} prompt={P ? undefined : 'BldgSW2# show spanning-tree vlan 30'} lines={cliLines} o={cliO} />
+      <CmdCard P={P} x={P ? 24 : 258} y={P ? 448 : 320} w={P ? 492 : 422} h={P ? 154 : 140} prompt={P ? undefined : 'BldgSW2# show spanning-tree vlan 30'} lines={cliLines} o={cliO} />
       {!P && <Label x={40} y={503} text="Lab 30 · steps 2–3" o={labTagO} p={typeP(A, 'lab6', 'Lab 30 · steps 2–3')} />}
       {clockO > 0 && (
         <g>
-          <ClockGlyph x={P ? 232 : 576} y={P ? 330 : 496} />
-          <Label x={P ? 254 : 598} y={P ? 337 : 503} text="30 s?" s={19} w={800} />
-          <Burst x={P ? 232 : 576} y={P ? 330 : 496} s={A.since('time6')} r={16} reduced={A.reduced} />
+          <ClockGlyph x={P ? 420 : 576} y={P ? 424 : 496} />
+          <Label x={P ? 442 : 598} y={P ? 431 : 503} text="30 s?" s={19} w={800} />
+          <Burst x={P ? 420 : 576} y={P ? 424 : 496} s={A.since('time6')} r={16} reduced={A.reduced} />
         </g>
       )}
     </g>

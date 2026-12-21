@@ -159,8 +159,8 @@ const LESSON_2_2B = {
         },
         // b5
         {
-          say: 'Two: desk ports. A PC plugged into a desk port waits about thirty seconds before the port passes any traffic, and Dana wants any switch a visitor plugs in shut out.',
-          cues: { two5: 'two', thirty5: 'thirty', traffic5: 'traffic', visitor5: 'visitor', out5: 'out' },
+          say: 'Two: desk ports. A PC plugged into a desk port waits about thirty seconds before the port passes any traffic, and Dana wants to shut out any switch a visitor plugs in.',
+          cues: { two5: 'two', thirty5: 'thirty', traffic5: 'traffic', visitor5: 'visitor', out5: 'plugs' },
         },
         // b6
         {
@@ -248,12 +248,13 @@ const LESSON_2_2B = {
         labDesc: LAB_DESC_2_2,
         labLabel: LAB_LABEL_2_2,
         lineCues: { p: { desc: 'link0' }, l30: { desc: 'd30', opens: 'o30' }, l31: { desc: 'd31', opens: 'o31' } },
-        rowDesc: { p: { d: 'aggregation · duplex · spanning tree · MTU · reference', p: 'p7 LAG · p8 duplex · p9–10 STP · p11–12' } },
+        // round 1 (phone #14): the phone pages row names p11 and p12; the phone quiz row carries its pass mark
+        rowDesc: { p: { d: 'aggregation · duplex · spanning tree · MTU · reference', p: ['p7 LAG · p8 duplex · p9–10 STP', 'p11 MTU · p12 review'] }, quiz: { p: '80% finishes the chapter' } },
         subCues: { quiz: 'eighty3' },
         videoShort: { 2: 'Links and loops' },
         rowPulse: { reference0: 'p', jumbo0: 'p', twentynine1: 'l30', root1: 'l30', rapid1: 'l30', lacp1: 'l30', port2: 'l31', voice2: 'l31', mtu2: 'l31', finishes3: 'quiz' },
         // plan R2: 2.1 Part 2's as built (desktop 395, phone 522)
-        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [54, 54, 76, 58, 62, 84, 84, 50] },
+        heights: { d: [38, 38, 38, 49.5, 66, 58, 58, 49.5], p: [54, 54, 76, 58, 66, 82, 82, 50] },
       },
       beats: [
         // b0
@@ -263,7 +264,7 @@ const LESSON_2_2B = {
         },
         // b1
         {
-          say: 'Then two labs. Lab thirty, Two Switches, One Loop, opens the file you saved in Lab twenty-nine. You\'ll watch spanning tree block a cable, choose the root, time classic against rapid recovery, then bundle both cables with LACP.',
+          say: 'Then two labs. Lab thirty, Two Switches, One Loop, opens the file you saved in Lab twenty-nine. You\'ll watch spanning tree block a port, choose the root, time classic against rapid recovery, then bundle both cables with LACP.',
           cues: { labs: 'labs', l30: 'thirty', o30: 'opens', twentynine1: 'twentynine', d30: 'block', lacp1: 'lacp', root1: 'root', rapid1: 'rapid' },
         },
         // b2
@@ -306,7 +307,7 @@ const LESSON_2_2B = {
         },
         // b4
         {
-          say: 'And it gets worse. Every new broadcast, every ARP and every DHCP request, adds two more copies that never die. Where a switch has three or more looped ports, copies multiply at every pass. Within seconds the cables are full: a broadcast storm.',
+          say: 'And it gets worse. Every new broadcast, every ARP and every DHCP request, adds two more copies that never die. In bigger networks, where a switch has three or more looped ports, copies multiply at every pass. Within seconds the cables are full: a broadcast storm.',
           cues: { worse4: 'worse', arp4: 'arp', dhcp4: 'dhcp', die4: 'die', three4: 'three', multiply4: 'multiply', seconds4: 'seconds', storm4: 'storm' },
         },
         // b5
@@ -320,12 +321,13 @@ const LESSON_2_2B = {
           cues: { favorite6: 'favorite', off6: 'off', patch6: 'patch', freezes6: 'freezes', storm6: 'storm' },
         },
         // b7 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: a layer two loop shows up as a broadcast storm, MAC addresses flapping between ports, and duplicate frames. A native VLAN mismatch message is a different problem.' },
+        { pin: { type: 'exam' }, say: 'On the exam: a layer two loop shows up as a broadcast storm, MAC addresses flapping between ports, and duplicate frames. A native VLAN mismatch message, from last class, is a different problem: it isn\'t a loop.' },
       ],
     },
     {
       id: 'stp',
       title: 'Spanning tree\'s answer',
+      short: 'STP\'s answer',
       page: 'spanning-tree',
       visual: { kind: 'anim', name: 'stp-answer' },
       beats: [
@@ -423,7 +425,7 @@ const LESSON_2_2B = {
         },
         // b2
         {
-          say: 'When a switch hears a lower bridge ID than its own, it accepts that switch as the root, adds the cost of the link it heard it on, and passes the news along. Within seconds, everyone agrees.',
+          say: 'When a switch hears a BPDU naming a lower root than the one it believes in, it accepts that root, adds the cost of the link it heard it on, and passes the news along. Within seconds, everyone agrees.',
           cues: { lower2: 'lower', accepts2: 'accepts', adds2: 'adds', passes2: 'passes', agrees2: 'agrees' },
         },
         // b3
@@ -438,13 +440,13 @@ const LESSON_2_2B = {
         },
         // b5
         {
-          say: 'For SW2, the direct link to SW1 costs four. Going round through SW3 costs four plus four, eight. Four is cheaper, so SW2\'s root port faces SW1, and it forwards. SW3 works it out the same way. These are the exam\'s short costs: some switches show much bigger numbers for the same links.',
+          say: 'For SW2, the direct link to SW1 costs four. Going round through SW3 costs four plus four, eight. Four is cheaper, so SW2\'s root port faces SW1, and it forwards. SW3 works it out the same way. These are the classic short costs the exam uses; some switches use a long method with much bigger numbers, but the rule doesn\'t change.',
           cues: { direct5: 'direct', round5: 'round', eight5: 'eight', cheaper5: 'cheaper', faces5: 'faces', forwards5: 'forwards', sw3b5: 'sw3#2', short5: 'short', bigger5: 'bigger' },
         },
         // b6
         {
-          say: 'Step three: every link gets one designated port, the end closer to the root, the one that forwards onto that link. Every port on the root is designated, so SW1\'s two ends are done. On the link between SW2 and SW3, both ends are four from the root. A tie.',
-          cues: { three6: 'three', closer6: 'closer', forwards6: 'forwards', rootb6: 'root#2', done6: 'done', sw36: 'sw3', four6: 'four', tie6: 'tie' },
+          say: 'Step three: every link gets one designated port, the end closer to the root, the one port allowed to forward onto that link, so no frame arrives twice. Every port on the root is designated, so SW1\'s two ends are done. On the link between SW2 and SW3, both ends are four from the root. A tie.',
+          cues: { three6: 'three', closer6: 'closer', forwards6: 'forward', rootb6: 'root#2', done6: 'done', sw36: 'sw3', four6: 'four', tie6: 'tie' },
         },
         // b7
         {
@@ -453,7 +455,7 @@ const LESSON_2_2B = {
         },
         // b8
         {
-          say: 'Step four: everything else blocks. SW3\'s port toward SW2 is neither a root port nor a designated port, so it becomes an alternate port, blocking. The loop is broken, and traffic from SW2 to SW3 now goes up through SW1.',
+          say: 'Step four: everything else blocks. SW3\'s port toward SW2 is neither a root port nor a designated port, so it becomes an alternate port, also called non-designated, and it blocks. The loop is broken, and traffic from SW2 to SW3 now goes up through SW1.',
           cues: { four8: 'four', toward8: 'toward', neither8: 'neither', alternate8: 'alternate', broken8: 'broken', sw18: 'sw1' },
         },
         // b9 (exam pin)
@@ -510,8 +512,8 @@ const LESSON_2_2B = {
         },
         // b1
         {
-          say: 'Dana wants BldgSW as the root, because that\'s where the routers connect. In Lab thirty, one command on BldgSW sets its priority to four thousand ninety-six for every VLAN in use.',
-          cues: { dana1: 'dana', routers1: 'routers', command1: 'command', four1: 'four', use1: 'use' },
+          say: 'Dana wants BldgSW as the root, because that\'s where the routers connect. In Lab thirty, one command on BldgSW, spanning-tree vlan, the list of VLANs, then priority four thousand ninety-six, sets it for every VLAN in use.',
+          cues: { dana1: 'dana', routers1: 'routers', command1: 'command', four1: 'four', use1: 'use', list1: 'list', priority1: 'priority' },
         },
         // b2
         {
@@ -525,8 +527,8 @@ const LESSON_2_2B = {
         },
         // b4
         {
-          say: 'When root port costs tie, a switch first picks the neighbor with the lower bridge ID. Here both cables lead to the same neighbor, so that can\'t break it. The next tie-breaker is the port ID: a port priority, the same on every port unless you change it, then the port number. And it\'s the root\'s port that counts, not BldgSW2\'s own. BldgSW\'s port twenty-three beats its port twenty-four.',
-          cues: { tie4: 'tie', neighbor4: 'neighbor', same4: 'same', cant4: 'cant', pid4: 'id#2', change4: 'change', number4: 'number', own4: 'own', twentythree4: 'twentythree', twentyfour4: 'twentyfour' },
+          say: 'When root port costs tie, a switch first picks the neighbor with the lower bridge ID. Here both cables lead to the same neighbor, so that can\'t break it. The next tie-breaker is the port ID: a port priority, the same on every port unless you change it, then the port number. And it\'s the sending neighbor\'s port ID that counts, here the root\'s, not BldgSW2\'s own. BldgSW\'s port twenty-three beats its port twenty-four, so BldgSW2\'s port twenty-three, cabled to it, becomes the root port.',
+          cues: { tie4: 'tie', neighbor4: 'neighbor', same4: 'same', cant4: 'cant', pid4: 'id#2', change4: 'change', number4: 'number', own4: 'own', twentythree4: 'twentythree', twentyfour4: 'twentyfour', cabled4: 'cabled' },
         },
         // b5
         {
@@ -543,6 +545,7 @@ const LESSON_2_2B = {
     {
       id: 'rstp',
       title: 'Thirty seconds, or one',
+      short: '30 s or 1',
       page: 'stp-election',
       visual: { kind: 'anim', name: 'stp-clock' },
       beats: [
@@ -563,25 +566,25 @@ const LESSON_2_2B = {
         },
         // b3
         {
-          say: 'Rapid spanning tree, RSTP, eight oh two dot one w, fixes that. It keeps the alternate port ready, so when the root port fails, the alternate moves straight to forwarding. Recovery takes about a second.',
-          cues: { rapid3: 'rapid', rstp3: 'rstp', ready3: 'ready', straight3: 'straight', second3: 'second', fixes3: 'fixes' },
+          say: 'Rapid spanning tree, RSTP, eight oh two dot one w, fixes that. It keeps the alternate port ready, so when the root port fails, the alternate moves straight to forwarding. Recovery takes about a second. And between two switches, a new link comes up fast too: one switch proposes, the other agrees, and the link forwards at once.',
+          cues: { rapid3: 'rapid', rstp3: 'rstp', ready3: 'ready', straight3: 'straight', second3: 'second', fixes3: 'fixes', propose3: 'proposes', agrees3: 'agrees' },
         },
         // b4
         {
-          say: 'Its port states are discarding, learning and forwarding: discarding replaces classic\'s blocking and listening, so four states become three. It\'s the modern IEEE standard. Cisco\'s classic mode is called PVST+, and many switches still start in it, so you turn rapid on with spanning-tree mode rapid-pvst: rapid spanning tree, per VLAN. In the lab: about thirty seconds of lost pings before, one or two after.',
-          cues: { discarding4: 'discarding', replaces4: 'replaces', three4: 'three', ieee4: 'ieee', pvst4: 'pvst', start4: 'start', rapidpvst4: 'rapidpvst', vlan4: 'vlan', before4: 'before', after4: 'after' },
+          say: 'Its port states are discarding, learning and forwarding: discarding covers classic\'s disabled, blocking and listening states. It\'s the modern IEEE standard. On Cisco switches you turn it on with spanning-tree mode rapid-pvst: rapid spanning tree, per VLAN. In the lab: about thirty seconds of lost pings before, one or two after.',
+          cues: { discarding4: 'discarding', replaces4: 'covers', three4: 'listening', ieee4: 'ieee', pvst4: 'cisco', start4: 'turn', rapidpvst4: 'rapidpvst', vlan4: 'vlan', before4: 'before', after4: 'after' },
         },
         // b5
         {
-          say: 'One more naming pair. Cisco\'s PVST+ runs one spanning tree per VLAN, which is why the VLAN number sits in the bridge ID, and it lets different VLANs use different roots and links. Rapid PVST+ is the same idea, using RSTP. And MSTP, eight oh two dot one s, groups many VLANs into a few trees instead. For the exam, the names are enough.',
-          cues: { naming5: 'naming', pvst5: 'pvst', bridge5: 'bridge', roots5: 'roots', rapid5: 'rapid', mstp5: 'mstp', instead5: 'instead', vlan5: 'vlan', groups5: 'groups', names5: 'names' },
+          say: 'One more set of names. Cisco\'s classic mode, PVST+, runs one spanning tree per VLAN, which is why the VLAN number sits in the bridge ID, and it lets different VLANs use different roots and links. Rapid PVST+ is the same idea, using RSTP. And MSTP, eight oh two dot one s, groups many VLANs into a few trees instead. For the exam, the names are enough.',
+          cues: { naming5: 'set', pvst5: 'pvst', bridge5: 'bridge', roots5: 'roots', rapid5: 'rapid', mstp5: 'mstp', instead5: 'instead', vlan5: 'vlan', groups5: 'groups', names5: 'names#2' },
         },
       ],
     },
     {
       id: 'edge',
       title: 'PortFast and BPDU guard',
-      short: 'PortFast + BPDU guard',
+      short: 'PortFast + guard',
       page: 'stp-election',
       visual: { kind: 'anim', name: 'stp-edge' },
       beats: [
@@ -597,8 +600,8 @@ const LESSON_2_2B = {
         },
         // b2
         {
-          say: 'You might expect rapid spanning tree to fix this wait. It doesn\'t: its quick handshake needs a switch on the other end to agree, and a PC can\'t answer. So PortFast is also how you mark an edge port with rapid spanning tree. In Lab thirty-one it goes on CoreSW\'s desk ports, one to four, and that includes the phone\'s port: a phone with one PC behind it is still an edge.',
-          cues: { expect2: 'expect', handshake2: 'handshake', agree2: 'agree', answer2: 'answer', portfast2: 'portfast', mark2: 'mark', lab2: 'lab', desk2: 'desk', phones2: 'phones', behind2: 'behind', edge2: 'edge#2' },
+          say: 'You might expect rapid spanning tree to fix this wait. It doesn\'t: that quick proposal and agreement needs a switch on the other end, and a PC can\'t agree, so the desk port still waits. That\'s why PortFast is also how you mark an edge port with rapid spanning tree. In Lab thirty-one it goes on CoreSW\'s desk ports, one to four, and that includes the phone\'s port: a phone with one PC behind it is still an edge.',
+          cues: { expect2: 'expect', handshake2: 'proposal', agree2: 'agree', answer2: 'waits', portfast2: 'portfast', mark2: 'mark', lab2: 'lab', desk2: 'desk#2', phones2: 'phones', behind2: 'behind', edge2: 'edge#2' },
         },
         // b3
         {
@@ -618,8 +621,8 @@ const LESSON_2_2B = {
         },
         // b6
         {
-          say: 'One more angle the exam likes. Someone joins two wall ports with one patch cable, on a switch where spanning tree is on and the desk ports have BPDU guard. The switch\'s own BPDU goes out one port and comes back in the other, and that port err-disables. No storm.',
-          cues: { angle6: 'angle', patch6: 'patch', on6: 'on', desk6: 'desk', guard6: 'guard', own6: 'own', back6: 'back', errdisables6: 'errdisables', storm6: 'storm' },
+          say: 'One more angle the exam likes. Someone joins two wall ports with one patch cable, on a switch where spanning tree is on and the desk ports have BPDU guard. The switch\'s own BPDU goes out one port and comes back in the other, and the receiving port err-disables. Often both do. No storm.',
+          cues: { angle6: 'angle', patch6: 'patch', on6: 'on', desk6: 'desk', guard6: 'guard', own6: 'own', back6: 'back', errdisables6: 'errdisables', storm6: 'storm', both6: 'both' },
         },
       ],
     },
@@ -631,8 +634,8 @@ const LESSON_2_2B = {
       beats: [
         // b0
         {
-          say: 'We\'re about halfway through today\'s class, and the hardest part, the election, is behind you. Now let\'s put that idle cable to work. More cables won\'t do it: spanning tree blocks every extra one. The answer is link aggregation.',
-          cues: { halfway0: 'halfway', election0: 'election', idle0: 'idle', more0: 'more', extra0: 'extra', aggregation0: 'aggregation' },
+          say: 'Back to the imaging room, and job one. We\'re about halfway through today\'s class, and the hardest part, the election, is behind you. Now let\'s put that idle cable to work. More cables won\'t do it: spanning tree blocks every extra one. The answer is link aggregation.',
+          cues: { back0: 'back', halfway0: 'halfway', election0: 'election', idle0: 'idle', more0: 'more', extra0: 'extra', aggregation0: 'aggregation' },
         },
         // b1
         {
@@ -701,8 +704,8 @@ const LESSON_2_2B = {
         },
         // b4
         {
-          say: 'On the exam it\'s usually two one-gigabit links: two gigabits in total, but never two gigabits to one transfer. Our Po1 has two hundred megabits in total, and one upload still tops out at a hundred. But on a busy morning there are more conversations: more imaging machines, more destinations, and a hash that also uses IP addresses spreads those uploads over both cables. That matters because every server off our subnet shares one MAC: the gateway\'s.',
-          cues: { exam4: 'exam', total4: 'total', transfer4: 'transfer', po14: 'po1', upload4: 'upload', hund4: 'hundred#2', machines4: 'machines', destinations4: 'destinations', ip4: 'ip', spreads4: 'spreads', cables4: 'cables', matters4: 'matters', gateways4: 'gateways' },
+          say: 'On the exam it\'s usually two one-gigabit links: two gigabits in total, but never two gigabits to one transfer. Our Po1 has two hundred megabits in total, and one upload still tops out at a hundred. On a busy morning there are more conversations: more imaging machines, more destinations. But every server off our subnet is reached through the gateway, so a hash on MAC addresses alone gives those uploads the same answer. A hash that also uses IP addresses spreads them over both cables.',
+          cues: { exam4: 'exam', total4: 'total', transfer4: 'transfer', po14: 'po1', upload4: 'upload', hund4: 'hundred#2', machines4: 'machines', destinations4: 'destinations', ip4: 'ip', spreads4: 'spreads', cables4: 'cables', matters4: 'reached', gateways4: 'gateway', same4: 'same' },
         },
         // b5
         {
@@ -716,8 +719,8 @@ const LESSON_2_2B = {
         },
         // b7
         {
-          say: 'So why LACP rather than on? With on, nothing checks that both ends really belong to the same bundle, so a miscabled bundle can make a loop. LACP only bundles links that both ends agree on.',
-          cues: { why7: 'why', nothing7: 'nothing', loop7: 'loop', agree7: 'agree', miscabled7: 'miscabled', belong7: 'belong' },
+          say: 'So why LACP rather than on? With on, nothing checks that both ends really belong to the same bundle, so if one cable is plugged into the wrong switch, it joins the bundle anyway, and that can make a loop. LACP only bundles links that both ends agree on.',
+          cues: { why7: 'why', nothing7: 'nothing', loop7: 'loop', agree7: 'agree', miscabled7: 'wrong', belong7: 'belong' },
         },
       ],
     },
@@ -750,7 +753,7 @@ const LESSON_2_2B = {
         },
         // b4
         {
-          say: 'In Lab thirty-one you\'ll read CoreSW\'s desk ports with show interfaces status. Each says full and a hundred, with a little a in front of both: the a means autonegotiated. Both ends agreed.',
+          say: 'In Lab thirty-one you\'ll read CoreSW\'s desk ports with show interfaces status. Each connected desk port says full and a hundred, with a little a in front of both: the a means autonegotiated. Both ends agreed.',
           cues: { lab4: 'lab', status4: 'status', hundred4: 'hundred', autonegotiated4: 'autonegotiated', agreed4: 'agreed' },
         },
       ],
@@ -778,7 +781,7 @@ const LESSON_2_2B = {
         },
         // b3
         {
-          say: 'Because the switch never waits its turn, the collision can come anywhere in a frame. One noticed after the first sixty-four bytes is called a late collision, and on a healthy link it never happens. So the PC\'s end counts late collisions.',
+          say: 'Because the switch never waits its turn, the collision can come anywhere in a frame. One noticed after the first sixty-four bytes is called a late collision; on a healthy cable every collision shows up before that, so it never happens. So the PC\'s end counts late collisions.',
           cues: { waits3: 'waits', anywhere3: 'anywhere', sixtyfour3: 'sixtyfour', late3: 'late', never3: 'never#2', collisions3: 'collisions' },
         },
         // b4 (spoken guess G2, answered in b5)
@@ -859,7 +862,7 @@ const LESSON_2_2B = {
         },
         // b2
         {
-          say: 'The ping works, because it\'s small enough to fit through. The big copy fails, because its full-size frames are dropped at CoreSW. Small things work and big transfers hang. If you guessed that, you\'ve just diagnosed an MTU mismatch.',
+          say: 'The ping works, because it\'s small enough to fit through. The big copy fails, because its full-size frames are dropped at CoreSW. Small things work and big transfers hang. If you reasoned it from size, small fits and big doesn\'t, you\'ve just diagnosed an MTU mismatch.',
           cues: { ping2: 'ping', copy2: 'copy', hang2: 'hang', diagnosed2: 'diagnosed', drop2: 'dropped', small2: 'small#2' },
         },
         // b3
@@ -884,8 +887,8 @@ const LESSON_2_2B = {
         },
         // b7
         {
-          say: 'One lab detail matters. CoreSW is a thirty-five sixty, and on it only its two gigabit ports can run jumbo frames. So the server and the archive go on gigabit ports. In the lab you\'ll check the MTU, one thousand five hundred today, and write that plan. Job four, done.',
-          cues: { detail7: 'detail', sixty7: 'sixty', gigabit7: 'gigabit', archive7: 'archive', check7: 'check', plan7: 'plan', done7: 'done' },
+          say: 'One lab detail matters. CoreSW is a thirty-five sixty, and on it only its two gigabit ports can run jumbo frames. So the server and the archive would need gigabit ports; in a real build, often a storage switch of their own. In the lab you\'ll check the MTU, one thousand five hundred today, and write that plan. Job four, done.',
+          cues: { detail7: 'detail', sixty7: 'sixty', gigabit7: 'gigabit', archive7: 'archive', storsw7: 'storage', check7: 'check', plan7: 'plan', done7: 'done' },
           sfx: [['chime', 'done7']],
         },
       ],
@@ -908,8 +911,8 @@ const LESSON_2_2B = {
         },
         // b2
         {
-          say: 'The whole network floods and freezes right after a cable was added: a loop, with spanning tree off. The fix: spanning tree on, and BPDU guard on the desk ports. Pings work, but large transfers hang: an MTU mismatch, with jumbo frames on some hops only. And from last class: a native VLAN mismatch message means the trunk\'s two ends disagree on the untagged VLAN.',
-          cues: { freezes2: 'freezes', loop2: 'loop', guard2: 'guard', pings2: 'pings', hang2: 'hang', mismatch2: 'mismatch', hops2: 'hops', native2: 'native', untagged2: 'untagged' },
+          say: 'The whole network floods and freezes right after a cable was added: a loop, with spanning tree off. The fix: spanning tree on, and BPDU guard on the desk ports. Pings work, but large transfers hang: an MTU mismatch, with jumbo frames on some hops only. Unlike the duplex row, where copies crawl and errors climb, here big transfers just stop. And from last class: a native VLAN mismatch message means the trunk\'s two ends disagree on the untagged VLAN.',
+          cues: { freezes2: 'freezes', loop2: 'loop', guard2: 'guard', pings2: 'pings', hang2: 'hang', mismatch2: 'mismatch', hops2: 'hops', crawl2: 'crawl', stop2: 'stop', native2: 'native', untagged2: 'untagged' },
         },
       ],
     },
@@ -983,12 +986,12 @@ const LESSON_2_2B = {
         },
         // the plan's rowPulse, plus b2 «eight» (eight2), whose table row also pulses the pages row
         rowPulse: { ten0: 'p', agg0: 'p', eight2: 'p', copy1: 'l30', loop1: 'l30', room1: 'l30', mismatch1: 'l30', half2: 'l31', voice2: 'l31', rogue2: 'l31', guard2: 'l31', plan2: 'l31', twelve3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
-        // phone: the first line names Lab 30's save and types on b1 «loop#2» (pCues, v2.1)
+        // round 1 (phone #15): on phones Lab 30's save is the Lab 30 row's third line (phoneLabExtra), typed on b1 «loop#2»
+        phoneLabExtra: { l30: ['saves brightwater-2-2-loop.pkt', 'loop1'] },
         footNote: {
           d: 'Keep brightwater-2-2-core.pkt: chapter 2.3\'s Lab 33 opens it',
-          p: ['Lab 30 saves brightwater-2-2-loop.pkt', 'Keep brightwater-2-2-core.pkt:', 'chapter 2.3\'s Lab 33 opens it'],
+          p: ['Keep brightwater-2-2-core.pkt:', 'chapter 2.3\'s Lab 33 opens it'],
           cue: 'keep',
-          pCues: ['loop1', 'keep', 'keep'],
           glowCue: 'open4',
         },
       },

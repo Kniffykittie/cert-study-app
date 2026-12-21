@@ -331,7 +331,9 @@ function PlanIcon({ kind, x, y, c }) {
 //   its cue (desc / opens); phone lab rows already did
 // - videoShort { [part]: text }: a video row's sub on phones (else it's cut with "…" at the row edge)
 // - labPanel { lab, title, titleCue?, outlineCue, items: [[text, cue]], notes: [[text, cue, slotCue?, glowCue?]],
-//   noteSlotCue?, glowCue? (= the last note's slotCue / glowCue) }
+//   noteSlotCue?, glowCue? (= the last note's slotCue / glowCue), previewItems? }
+//   chapter 2.2: previewItems: true (default off) draws every item at 35 % once the outline starts drawing, so the panel
+//   never sits empty; each item still brightens and types on its own cue
 //   (homework): a numbered checklist under the rows. Desktop: title at y 362, two columns × 4 slots at a 36 pitch (last
 //   baseline 496); phone: no title, items at 34 and notes at 30 from y 398 (panel y 370–644)
 // - rowPulse { cueKey: rowCueKey }: that row glows briefly on the word; descAppend { rowCueKey: [text, cue] }: text typed
@@ -367,6 +369,8 @@ function PlanIcon({ kind, x, y, c }) {
 // class-plan option added for chapter 2.2: labLabel { labId: text } replaces a lab row's label (both layouts, intro and
 //   homework); with none set nothing changes
 // class-plan option added for chapter 2.2: phoneOpens { rowCue: text } replaces a phone lab row's "opens <file>" line
+// class-plan option added for chapter 2.2 (round 1): phoneLabExtra { rowCue: [text, cue] } (homework, phones) adds a third
+//   line under a phone lab row, typed on its cue; that row grows by 21 units; with none set nothing changes
 // - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
 //   14 units (phone 22) under the last row's box when the rows reach that far
 function ClassPlan({ A, P, scene, ctx }) {
@@ -456,8 +460,13 @@ function ClassPlan({ A, P, scene, ctx }) {
   // chapter 1.7: short summary-row plans are centred in the band
   const total = custom ? rowHs.reduce((a, b) => a + b, 0) : 0
   const centre = custom && (ds || ls0) && !v.compactOther && !heights && total < 0.7 * (bottom - top) ? (bottom - top - total) / 2 : 0
-  const rowY = i => (custom ? top + centre + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : hwHs ? top + hwHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
-  const rowH = i => (custom ? rowHs[i] : hwHs ? hwHs[i] : rh)
+  const rowY0 = i => (custom ? top + centre + rowHs.slice(0, i).reduce((a, b) => a + b, 0) : hwHs ? top + hwHs.slice(0, i).reduce((a, b) => a + b, 0) : top + i * rh)
+  const rowH0 = i => (custom ? rowHs[i] : hwHs ? hwHs[i] : rh)
+  // chapter 2.2: phoneLabExtra { rowCue: [text, cue] } (homework, phones; default off): a third line under a phone lab
+  // row (e.g. the file the lab saves), typed on its cue; that row grows by 21 and the rows under it move down
+  const pxRow = P && homework && v.phoneLabExtra ? rows.map((r, i) => (r.kind === 'lab' && cues[i] && v.phoneLabExtra[cues[i]] ? 21 : 0)) : null
+  const rowY = i => rowY0(i) + (pxRow ? pxRow.slice(0, i).reduce((a, b) => a + b, 0) : 0)
+  const rowH = i => rowH0(i) + (pxRow ? pxRow[i] : 0)
   // afterRows geometry: desktop tiles in one strip, phone stacked rows
   const arTop = rows.length ? rowY(rows.length - 1) + rowH(rows.length - 1) : top
   const arGeo = arRows.map((R, k) => {
@@ -634,6 +643,9 @@ function ClassPlan({ A, P, scene, ctx }) {
           let left = descChars
           shown = descLines.map(l => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; return s })
         }
+        // chapter 2.2: phoneLabExtra's third line (typed over 1.0 s on its cue)
+        const pxE = pxRow && pxRow[i] && phoneLab && descLines.length ? v.phoneLabExtra[cues[i]] : null
+        if (pxE) shown = [...shown, A.has(pxE[1]) ? String(pxE[0]).slice(0, Math.round(String(pxE[0]).length * clamp(A.since(pxE[1]) / 1.0))) : '']
         // descAppend { rowCue: [text, cue] }: extra words typed onto the end of the first description line
         // chapter 1.6: an entry may also be a LIST of entries for one row ([[text, cue, lineIndex], …]), each typing on its own
         // cue, in order; a single [text, cue, line] entry works as before. A text starting with "·" also gets a space.
@@ -883,7 +895,10 @@ function LabPanel({ A, P, L, x0, w, rowsBottom = 0 }) {
       {slots.map(({ it, note }, k) => {
         const [text, cue, slotCue, glowCue] = it
         const { x, y } = pos(k)
-        const shown = typeT(text, cue)
+        const typed = typeT(text, cue)
+        // previewItems (chapter 2.2): items not yet named show whole at 35 %
+        const preview = L.previewItems && !note && cue && A.has(cue) && !(A.since(cue) >= 0)
+        const shown = preview ? text : typed
         const slotO = slotCue && A.has(slotCue) ? A.p(slotCue, 0.35) * (cue && A.has(cue) ? 1 - A.p(cue, 0.4, 1.0) : 1) : 0
         const gl = glowCue && A.has(glowCue) && !A.reduced ? bump(A.since(glowCue), 1.4) : 0
         const tw = text.length * 19 * 0.56
@@ -891,7 +906,7 @@ function LabPanel({ A, P, L, x0, w, rowsBottom = 0 }) {
           <g key={k}>
             {slotO > 0.001 && <rect x={x - 8} y={y - 20} width={tw + 16} height="27" rx="7" fill="none" stroke="var(--text-secondary)" strokeWidth="1.8" strokeDasharray="6 5" opacity={slotO} />}
             {gl > 0.001 && <rect x={x - 8} y={y - 20} width={tw + 16} height="27" rx="7" fill="var(--warning)" opacity={0.3 * gl} />}
-            {shown && <Txt x={x} y={y} s={19} w={note ? 600 : 700} anchor="start" fill="var(--text-primary)">{shown}</Txt>}
+            {shown && <Txt x={x} y={y} s={19} w={note ? 600 : 700} anchor="start" fill="var(--text-primary)" o={preview ? 0.35 * outline : 1}>{shown}</Txt>}
           </g>
         )
       })}
