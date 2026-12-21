@@ -99,6 +99,7 @@ const WEAK_END = /^(the|a|an|of|to|its|on|in|from|for|at|and|or|with|that|your|t
 // the cut moves forward so the particle stays with its verb
 const PARTICLE = /^(up|apart|out|lot|twist)$/i
 const PREP = /^(in|into|from|by|of|on)$/i
+const LABEL_BEFORE_NUM = /^(VLAN|VLANs|port|ports|chapter|Lab|lab|page|pages|step|group|part|priority|area|interface|subinterface|loopback|channel|option|class|layer)$/
 const CLAUSE_GLUE = /^(and|or|but|at|to|so)$/i
 const NUM_UNIT = /^(gigabits?|megabits?|meters?|kilometers?|milliseconds?|nanometers?|microns?|percent|seconds?|minutes?|watts?)[,.:;]?$/i
 const NUM_WORD = /^(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dot|slash|point|colon)(-(one|two|three|four|five|six|seven|eight|nine))?[,.:;]?$/i
@@ -146,7 +147,10 @@ export function keepNumbersTogether(text) {
 
 // maxChars (optional): a phrase longer than this many characters is split even when its word count would fit, so
 // a long run of long words (a list of severity names) never overflows the two-line subtitle strip
-export function phraseChunks(say, max = 11, maxChars = 0) {
+// lineChars (optional, phones): a phrase that can't wrap into two lines of about this many characters (a spoken number
+// is one unbreakable block, see keepNumbersTogether) is split once more, at the best point near its middle, so the
+// two-line subtitle strip never clips its last words (chapter 2.1 round 2: 40 matched every measured 3-line phrase)
+export function phraseChunks(say, max = 11, maxChars = 0, lineChars = 0) {
   const words = String(say || '').split(/\s+/).filter(Boolean)
   const out = []
   const runs = []
@@ -185,10 +189,40 @@ export function phraseChunks(say, max = 11, maxChars = 0) {
         else { cut = z; if (cut < s1 && NUM_UNIT.test(words[cut + 1])) cut++ }
       }
       if (s1 - cut <= 3) break
+      // chapter 2.1 round 2: a label never ends a phrase when its number follows ("VLAN / ten", "port / four forty-three",
+      // "chapter / one point four"), and "exam room" stays one name
+      if (cut > from + 3 && cut < s1 && !marked(words[cut]) && ((LABEL_BEFORE_NUM.test(bare(words[cut])) && isNumW(words, cut + 1)) || (/^exam$/i.test(bare(words[cut])) && /^room/i.test(words[cut + 1])))) cut--
       out.push([from, cut])
       from = cut + 1
     }
     out.push([from, s1])
+  }
+  if (lineChars > 0) {
+    const lines = (s, e) => {
+      let n = 1, cur = 0
+      for (const blk of keepNumbersTogether(words.slice(s, e + 1).join(' ')).split(' ')) {
+        if (!cur) cur = blk.length
+        else if (cur + 1 + blk.length <= lineChars) cur += 1 + blk.length
+        else { n++; cur = blk.length }
+      }
+      return n
+    }
+    const bare = w => w.replace(/[^\w’']/g, '')
+    for (let k = 0; k < out.length; k++) {
+      const [s, e] = out[k]
+      if (e - s < 5 || lines(s, e) <= 2) continue
+      let best = null
+      for (let c = s + 1; c <= e - 2; c++) {
+        const mark = /[,:;—–]["”’)]*$/.test(words[c]) && !groupComma(words, c)
+        // each side keeps three words, or two after a comma or colon ("minus two, / eight thousand…")
+        if (!mark && (c - s < 2 || e - c < 3)) continue
+        if (numInside(words, c) || /^(dot|slash|point|colon)$/i.test(words[c]) || lines(s, c) > 2 || lines(c + 1, e) > 2) continue
+        const weak = !mark && (WEAK_END.test(bare(words[c])) || /^(over|about|between|under|through|without|across)$/i.test(bare(words[c])) || LABEL_BEFORE_NUM.test(bare(words[c])))
+        const score = Math.abs((c - s + 1) - (e - c)) - (mark ? 3 : 0) + (weak ? 12 : 0)
+        if (!best || score < best.score) best = { c, score }
+      }
+      if (best) { out.splice(k, 1, [s, best.c], [best.c + 1, e]); k++ }
+    }
   }
   return out.map(([s, e]) => ({ start: s, end: e, text: words.slice(s, e + 1).join(' ') }))
 }

@@ -34,7 +34,7 @@ for (const t of targets) {
         const miss = !a ? 'no recording' : a.h !== textHash(b.say) ? 'narration changed since recording (re-record)' : null
         if (miss) (DRAFT ? WARN : FAIL)(id, key, miss)
         const tm = beatTiming(L, sc, i)
-        for (const ch of phraseChunks(b.say, 8, 72)) for (const blk of keepNumbersTogether(typeof ch === 'string' ? ch : ch.text).split(' ')) if (blk.length > 38) FAIL(id, key, `phone subtitle block too wide to wrap (${blk.length} chars): "${blk.replace(/\u00a0/g, ' ')}"`)
+        for (const ch of phraseChunks(b.say, 8, 72, 40)) for (const blk of keepNumbersTogether(typeof ch === 'string' ? ch : ch.text).split(' ')) if (blk.length > 38) FAIL(id, key, `phone subtitle block too wide to wrap (${blk.length} chars): "${blk.replace(/\u00a0/g, ' ')}"`)
         for (const [k, spec] of Object.entries(cues)) if (typeof spec === 'string' && !spec.startsWith('#') && cueTime(b, spec, tm) == null) FAIL(id, key, `cue ${k}: "${spec}" isn't spoken in this beat`)
       }
       for (const m of b.marks || []) {

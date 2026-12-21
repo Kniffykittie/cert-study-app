@@ -1029,7 +1029,7 @@ export default function LessonPlayer({ lesson, chapter, cert, firstLab, labs = [
   const showTable = state.table && phase === 'beats' && scene.visual.kind === 'stage'
   const sceneNo = String(sceneIdx + 1).padStart(2, '0')
   const vis = scene.visual
-  const chunks = phraseChunks(beat.say, portrait ? 8 : 9, portrait ? 72 : 90)
+  const chunks = phraseChunks(beat.say, portrait ? 8 : 9, portrait ? 72 : 90, portrait ? 40 : 0)
   const subtitle = (chunks.find(c => pos >= c.start && pos <= c.end) || chunks[0] || { text: '' }).text
   const showResume = !started && savedPos > 10 && savedPos < timeline.total - 10 && sceneIdx === 0 && beatIdx === 0
 
