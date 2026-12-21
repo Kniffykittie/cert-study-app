@@ -1441,7 +1441,7 @@ function TrunkConfig({ A, P }) {
     const q = pointAlong(pts, k * 0.55)
     return <SmallPill key={`${key}${d}`} x={q[0]} y={q[1]} anchor="middle" text="1 … 1005" o={1 - clamp((k - 0.75) * 4)} />
   }
-  const bc1K = run(A, 'exampcs2', 0.8), bc2K = run(A, 'bc2', 0.8)
+  const bc1K = A.has('climbed2') && A.on('climbed2') ? Math.max(0.02, run(A, 'climbed2', 0.9)) : A.on('exampcs2') ? 0.02 : run(A, 'exampcs2', 0.8), bc2K = run(A, 'bc2', 0.8)
   const bcO = fi(A, 'exampcs2', 0.2) * fo(A, 'trap4', 0.3)
   const stopAt = A.p('alone3', 0.5, 0, easeInOut)
   const park1 = P ? [410, 242] : [790, 150], park2 = P ? [470, 278] : [800, 192]
@@ -1499,11 +1499,11 @@ function TrunkConfig({ A, P }) {
       })()}
       {P
         ? <g opacity={fi(A, 'standby1', 0.3)}>
-          {glowR(400, 150, 104, 46, pk(A, 'ten2', 1.4), 8)}
+          {glowR(400, 150, 104, 46, pk(A, 'ten2', 1.4) + pk(A, 'aside2', 1.2), 8)}
           <Lt x={452} y={164} s={19} w={700}>standby</Lt>
           <Lt x={452} y={188} s={19} w={700}>VLAN 10 only</Lt>
         </g>
-        : <Tag x={700} y={100} text="standby · VLAN 10" tone="neutral" o={fi(A, 'standby1', 0.3)} p={tp(A, 'standby1', 'standby · VLAN 10')} hi={pk(A, 'ten2', 1.4)} />}
+        : <Tag x={700} y={100} text="standby · VLAN 10" tone="neutral" o={fi(A, 'standby1', 0.3)} p={tp(A, 'standby1', 'standby · VLAN 10')} hi={pk(A, 'ten2', 1.4) + pk(A, 'aside2', 1.2)} />}
       {stream(up1, 'every0', 0)}
       {stream(up2, 'every0', 0.15)}
       {/* b2 callback broadcasts */}

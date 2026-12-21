@@ -541,7 +541,7 @@ const LESSON_2_2 = {
         // b2
         {
           say: 'Why does that matter? BldgR2 only stands in for the VLAN ten gateway. Yet remember ExamPC\'s broadcast? I set BldgR2 aside then, but that broadcast climbed this cable too, like every broadcast from VLANs twenty and thirty, for nothing. And every extra VLAN on a link is one more path for an attacker.',
-          cues: { matter2: 'matter', ten2: 'ten', exampcs2: 'exampcs', bc2: 'broadcast#3', nothing2: 'nothing', extra2: 'extra', attacker2: 'attacker' },
+          cues: { matter2: 'matter', ten2: 'ten', exampcs2: 'exampcs', bc2: 'broadcast#3', aside2: 'aside', climbed2: 'climbed', nothing2: 'nothing', extra2: 'extra', attacker2: 'attacker' },
         },
         // b3
         {

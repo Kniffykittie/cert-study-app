@@ -888,7 +888,7 @@ const LESSON_2_2B = {
         // b7
         {
           say: 'One lab detail matters. CoreSW is a thirty-five sixty, and on it only its two gigabit ports can run jumbo frames. So the server and the archive would need gigabit ports; in a real build, often a storage switch of their own. In the lab you\'ll check the MTU, one thousand five hundred today, and write that plan. Job four, done.',
-          cues: { detail7: 'detail', sixty7: 'sixty', gigabit7: 'gigabit', archive7: 'archive', storsw7: 'storage', check7: 'check', plan7: 'plan', done7: 'done' },
+          cues: { detail7: 'detail', sixty7: 'sixty', gigabit7: 'gigabit', jumbo7: 'jumbo', archive7: 'archive', storsw7: 'storage', check7: 'check', plan7: 'plan', done7: 'done' },
           sfx: [['chime', 'done7']],
         },
       ],

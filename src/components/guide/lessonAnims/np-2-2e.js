@@ -1022,8 +1022,8 @@ function MtuHops({ A, P }) {
   const swName = stage(A, [[null, 'CoreSW'], ['sixty7', 'CoreSW · 3560']])
   const links = {
     // round 1 (narration: "would need gigabit ports"): «archive» the two links glow as the ones that would need gigabit
-    a: { gi: pp(A, 'gigabit7', 0.3), hi: bmp(A, 'archive7', 1.6) },
-    b: { gi: pp(A, 'gigabit7', 0.3, 0.2), hi: bmp(A, 'archive7', 1.6, 0.2) },
+    a: { gi: pp(A, 'gigabit7', 0.3), hi: bmp(A, 'archive7', 1.6) + bmp(A, 'jumbo7', 1.2) },
+    b: { gi: pp(A, 'gigabit7', 0.3, 0.2), hi: bmp(A, 'archive7', 1.6, 0.2) + bmp(A, 'jumbo7', 1.2, 0.2) },
   }
   const gateO = io(A, 'drops0', 'server1', 0.3, 0.4)
   els.push(
