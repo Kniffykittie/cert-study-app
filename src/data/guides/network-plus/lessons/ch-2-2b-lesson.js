@@ -34,8 +34,8 @@ const LESSON_2_2B = {
   title: 'Switching Technologies and Features, Part 2: Links and Loops',
   partTitle: 'Links and loops',
   blurb: 'Why two cables between two switches make a deadly loop, and how spanning tree decides which port to block: the bridge ID, the four-step election worked twice on a triangle, then with real numbers in the imaging room; classic versus rapid recovery, PortFast and BPDU guard; link aggregation with LACP and how a bundle shares traffic; speed, duplex and the evidence a duplex mismatch leaves; and MTU and jumbo frames, which every hop must agree on.',
-  // estimate until recording (plan "Length": 5,071 words ≈ 33.4 min at 152 wpm)
-  minutes: 33,
+  // recorded 30.7 min
+  minutes: 31,
   // plan "Ready check" (none copied from the quiz or the page checks; numbers checked; the plan gives each question, its
   // options and its answer; the explanations are written here)
   readyCheck: [

@@ -366,6 +366,7 @@ function PlanIcon({ kind, x, y, c }) {
 //   cue type together as one run over 1.0 s, as without it); without pCues every line keeps `cue`
 // class-plan option added for chapter 2.2: labLabel { labId: text } replaces a lab row's label (both layouts, intro and
 //   homework); with none set nothing changes
+// class-plan option added for chapter 2.2: phoneOpens { rowCue: text } replaces a phone lab row's "opens <file>" line
 // - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
 //   14 units (phone 22) under the last row's box when the rows reach that far
 function ClassPlan({ A, P, scene, ctx }) {
@@ -600,7 +601,10 @@ function ClassPlan({ A, P, scene, ctx }) {
         const rdArr = Array.isArray(rdV) ? rdV : null
         const rDesc = (typeof rdV === 'string' && rdV) || (r.kind === 'lab' && v.labDesc?.[r.id]) || (P && r.kind === 'quiz' && r.sub && r.desc ? `${r.sub} · ${r.desc.charAt(0).toLowerCase()}${r.desc.slice(1)}` : r.desc)
         const purpose = phoneLab ? wrapText(`${r.time ? `~${r.time} · ` : ''}${rDesc}`, 40) : []
-        const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], r.file ? `opens ${r.file}` : 'new empty file'] : []
+        // chapter 2.2: visual.phoneOpens { rowCue: text } replaces a phone lab row's "opens <file>" line (e.g. a shortened
+        // file name, so a descAppend on line 1 still fits); with none set nothing changes
+        const pOpens = phoneLab && cues[i] && v.phoneOpens ? v.phoneOpens[cues[i]] : null
+        const labLines = phoneLab ? [purpose.length > 1 ? `${purpose[0].replace(/[\s:,;·]+$/, '')}…` : purpose[0], pOpens || (r.file ? `opens ${r.file}` : 'new empty file')] : []
         // visual.pagesDesc [[text, cue], …]: the pages row's description types part by part, each on its own cue
         const pagesParts = r.kind === 'pages' && v.pagesDesc ? v.pagesDesc : null
         // visual.videoShort also shortens a phone "Next class: video part N" row's description

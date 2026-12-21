@@ -42,13 +42,13 @@ export const CHAPTER_2_2_MAP = {
     {
       title: 'VLANs, trunks, and SVIs',
       short: 'VLANs, trunks, and SVIs',
-      minutes: 33,
+      minutes: 30,
       items: ['VLANs and the VLAN database', '802.1Q trunks and tags', 'The native VLAN', 'SVIs', 'Voice VLANs'],
     },
     {
       title: 'Links and loops',
       short: 'Links and loops',
-      minutes: 33,
+      minutes: 31,
       items: ['Why loops are deadly', 'How spanning tree chooses', 'Link aggregation', 'Speed and duplex', 'MTU and jumbo frames'],
     },
   ],
@@ -72,8 +72,8 @@ const LESSON_2_2 = {
   title: 'Switching Technologies and Features, Part 1: VLANs, Trunks, and SVIs',
   partTitle: 'VLANs, trunks, and SVIs',
   blurb: 'How a switch keeps groups of devices apart and carries them between switches and routers: what a switch does by itself, VLANs and the VLAN database (vlan.dat, the ranges, what deleting a VLAN does), the 802.1Q tag field by field, trunks and their allowed lists, the native VLAN and VLAN hopping, SVIs for managing a switch and for routing on a layer 3 switch (and when an SVI is up), and the voice VLAN that puts an IP phone and the PC behind it in two networks on one port.',
-  // estimate until recording (plan "Length": 4,993 words ≈ 33 min at the Heart voice's ~152 wpm)
-  minutes: 33,
+  // recorded 30.2 min
+  minutes: 30,
   // plan "Ready check" (none copied from the quiz or the page checks; the plan gives each question, its options and its
   // answer; the explanations are written here)
   readyCheck: [
@@ -580,7 +580,7 @@ const LESSON_2_2 = {
         // b0
         {
           say: 'One VLAN on every trunk is special: its frames cross without a tag. That\'s the native VLAN, and unless you change it, it\'s VLAN one. Any frame that arrives on a trunk with no tag is treated as part of it.',
-          cues: { special0: 'special', without0: 'without', native0: 'native', one0: 'one', arrives0: 'arrives', part0: 'part' },
+          cues: { special0: 'special', without0: 'without', native0: 'native', one0: 'one#2', arrives0: 'arrives', part0: 'part' },
         },
         // b1
         {
@@ -759,7 +759,7 @@ const LESSON_2_2 = {
         // b1
         {
           say: 'Show ip interface brief gives every interface two words. The first is its status: is it switched on, or shut down, which it shows as administratively down? The second is its line protocol: can it actually carry traffic? Vlan ten and Vlan twenty say up, up. Vlan fifty says up, down: switched on, but no traffic.',
-          cues: { brief1: 'brief', status1: 'status', administratively1: 'administratively', protocol1: 'protocol', twenty1: 'twenty', down1: 'down', notraffic1: 'traffic#2' },
+          cues: { brief1: 'brief', status1: 'status', administratively1: 'administratively', protocol1: 'protocol', twenty1: 'twenty', down1: 'down#3', notraffic1: 'traffic#2' },
         },
         // b2
         {
@@ -844,7 +844,7 @@ const LESSON_2_2 = {
         // b8
         {
           say: 'Notice what didn\'t happen. Earlier I said an access port carries one data VLAN, and this is the one exception. The port never became a trunk. It\'s still an access port: only the phone\'s voice frames are tagged.',
-          cues: { notice8: 'notice', exception8: 'exception', trunk8: 'trunk', access8: 'access', tagged8: 'tagged' },
+          cues: { notice8: 'notice', said8: 'said', exception8: 'exception', trunk8: 'trunk', access8: 'access#2', tagged8: 'tagged' },
         },
         // b9
         {
@@ -950,8 +950,10 @@ const LESSON_2_2 = {
         videoShort: { 2: 'Links and loops' },
         // the plan's rowPulse, plus b0 «type» (type0), whose table row pulses the Lab 29 row
         rowPulse: { prop1: 'l29', tw1: 'l29', addresses0: 'p', type0: 'l29', vtp0: 'p', s3: 'l29', s5: 'l29', there4: 'next' },
-        // v2 (phone S10 / lead 5): the file the lab saves, named on b1 «copy»
-        footNote: { d: 'Keep brightwater-2-2-vlans.pkt: Lab 30 opens it', p: 'Saves …2-2-vlans.pkt · Lab 30 opens it', cue: 'copy1', glowCue: 'later1' },
+        // v2 (phone S10 / lead 5): the file the lab saves, named on b1 «copy». teach.js draws no footNote under a labPanel,
+        // so (as in 1.8b) it types onto the Lab 29 row: desktop under the row's right-hand text, phone after "opens …"
+        descAppend: { l29: { d: [['saves brightwater-2-2-vlans.pkt → Lab 30', 'copy1', 1]], p: [[' → saves …2-2-vlans', 'copy1', 1]] } },
+        phoneOpens: { l29: 'opens …2-1-stick.pkt' },
         // Lab 29's own step numbers; the panel's outline draws on b0 «slowly», its title on b2 «read» (desktop only)
         labPanel: {
           lab: 'ch2-2-vlans-done-properly',
@@ -959,7 +961,9 @@ const LESSON_2_2 = {
           titleCue: 'read2',
           outlineCue: 'slowly0',
           items: [['1 · Read the VLAN database', 'db2'], ['2 · Delete VLAN 30, restore it', 'del2'], ['3 · Mgmt VLAN 99: SVI + gateway', 'mg2'], ['4 · Trim both trunks', 'tr2'], ['5 · Native VLAN 999, both ends', 'nv2'], ['6 · Check a desk port, save', 'dk2']],
-          notes: [['Step 3: NewBldg needs G0/0.99', 'sub3'], ['Step 5: routers need 999 too', 'rt3']],
+          // note 2 carries a slot cue (b3 «five») so teach.js draws it in the right column on desktop, typed on its own
+          // «routers»; without one, the two notes joined into one footer line typed whole on «subinterface»
+          notes: [['Step 3: NewBldg needs G0/0.99', 'sub3'], ['Step 5: routers need 999 too', 'rt3', 's5']],
         },
       },
       beats: [
