@@ -493,7 +493,8 @@ function SwitchJob({ A, P }) {
       })()}
       {bcK > 0.001 && ['B', 'C', 'D'].map(id => {
         const w = splitChipW([{ text: 'broadcast' }])
-        const pth = [[S.pcs[id][0] - (P ? 4 : 0), S.pcs[id][1] - 26 * S.ps - (P ? 14 : 20)]]
+        // phone: parked left of each PC on its link (C's a little under it, clear of its port number); desktop: above each PC
+        const pth = P ? copyPath(id, w).map(([x, y]) => [x, y + (id === 'C' ? 12 : 0)]) : [[S.pcs[id][0], S.pcs[id][1] - 26 * S.ps - 20]]
         const q = pointAlong([parked, ...pth], bcK)
         return <SplitChip key={`bc${id}`} x={q[0]} y={q[1]} parts={[{ text: 'broadcast' }]} o={copiesO * starO} />
       })}
@@ -1444,11 +1445,12 @@ function TrunkConfig({ A, P }) {
   const bc1K = A.has('climbed2') && A.on('climbed2') ? Math.max(0.02, run(A, 'climbed2', 0.9)) : A.on('exampcs2') ? 0.02 : run(A, 'exampcs2', 0.8), bc2K = run(A, 'bc2', 0.8)
   const bcO = fi(A, 'exampcs2', 0.2) * fo(A, 'trap4', 0.3)
   const stopAt = A.p('alone3', 0.5, 0, easeInOut)
-  const park1 = P ? [410, 242] : [790, 150], park2 = P ? [470, 278] : [800, 192]
+  // phone: the chips wait and travel in the band under BldgSW's label and the Gi0/2 pill, never over the switch or the pills
+  const park1 = P ? [392, 250] : [790, 150], park2 = P ? [446, 286] : [800, 192]
   const stop = P ? [352, 252] : [574, 182]
-  const bc1Run = pointAlong([up2[0], up2[1], park1], bc1K)
+  const bc1Run = pointAlong(P ? [[300, 252], park1] : [up2[0], up2[1], park1], bc1K)
   const bc1At = [mix(bc1Run[0], stop[0], stopAt), mix(bc1Run[1], stop[1], stopAt)]
-  const bc2At = pointAlong([up2[0], up2[1], park2], bc2K)
+  const bc2At = pointAlong(P ? [[330, 288], park2] : [up2[0], up2[1], park2], bc2K)
   const bc2O = fi(A, 'bc2', 0.2) * fo(A, 'alone3', 0.3)
   // ---------- b1 card ----------
   const c1O = fi(A, 'lists1', 0.25, 0.25) * fo(A, 'list3', 0.3)
@@ -1499,9 +1501,9 @@ function TrunkConfig({ A, P }) {
       })()}
       {P
         ? <g opacity={fi(A, 'standby1', 0.3)}>
-          {glowR(400, 150, 104, 46, pk(A, 'ten2', 1.4) + pk(A, 'aside2', 1.2), 8)}
-          <Lt x={452} y={164} s={19} w={700}>standby</Lt>
-          <Lt x={452} y={188} s={19} w={700}>VLAN 10 only</Lt>
+          {glowR(380, 140, 120, 48, pk(A, 'ten2', 1.4) + pk(A, 'aside2', 1.2), 8)}
+          <Lt x={440} y={157} s={19} w={700}>standby</Lt>
+          <Lt x={440} y={181} s={19} w={700}>VLAN 10 only</Lt>
         </g>
         : <Tag x={700} y={100} text="standby · VLAN 10" tone="neutral" o={fi(A, 'standby1', 0.3)} p={tp(A, 'standby1', 'standby · VLAN 10')} hi={pk(A, 'ten2', 1.4) + pk(A, 'aside2', 1.2)} />}
       {stream(up1, 'every0', 0)}
@@ -1695,29 +1697,33 @@ function VtpBoard({ A, P, t }) {
   // the copy along the arrows
   const copy1 = A.p('copying11', 0.7, 0.4, easeInOut), copy2 = A.p('copying11', 0.7, 1.2, easeInOut)
   const fill2 = A.p('copying11', 0.3, 1.1), fill3 = A.p('copying11', 0.3, 1.9)
-  const arrowO = fi(A, 'copying11', 0.3) * fo(A, 'own11', 0.4)
+  const arrowO = fi(A, 'copying11', 0.3) * fo(A, 'overwrite11', 0.4)
   const transp = A.on('transparent11')
-  const xTr = fi(A, 'transparent11', 0.3) * fo(A, 'own11', 0.4)
+  const xTr = fi(A, 'transparent11', 0.3) * fo(A, 'overwrite11', 0.4)
   const retry = A.p('lists11', 0.6, 0, easeInOut)
-  // overwrite
+  const retryO = 1 - A.p('lists11', 0.3, 0.45)
+  // overwrite: the empty list reaches all three switches and every list cross-fades to empty
   const wrongO = fi(A, 'overwrite11', 0.4) * fo(A, 'own11', 0.4)
-  const wipeK = A.p('overwrite11', 0.6, 1.0)
+  const wipeK = A.p('overwrite11', 0.7, 1.0)
   const ownK = A.p('own11', 0.5, 0.3)
+  const own = A.on('own11')
   // every: VLAN 30 along the path
   const evK = A.p('every11', 1.6, 0, easeInOut)
   const add30 = A.p('every11', 0.35, 1.6, backOut)
-  // rows per switch: [10, 20, 30] opacity
+  // rows per switch: [10, 20, 30] opacity (BldgSW2 keeps only VLAN 30 on «own», drawn in the top row)
   const rows = {
-    BldgSW: VL.map(() => mix(1 - wipeK, 1, ownK)),
-    BldgSW2: VL.map((v, i) => (v === '30' ? fill2 : fill2 * (1 - ownK))),
-    CoreSW: VL.map((v, i) => (v === '30' ? (A.on('own11') ? clamp(add30) : fill3 * (1 - wipeK)) : mix(fill3 * (1 - wipeK), 1, ownK))),
+    BldgSW: VL.map(() => (own ? ownK : 1 - wipeK)),
+    BldgSW2: VL.map((v, i) => (own ? (i === 2 ? ownK : 0) : fill2 * (1 - wipeK))),
+    CoreSW: VL.map((v, i) => (own ? (i === 2 ? clamp(add30) : ownK) : fill3 * (1 - wipeK))),
   }
+  const rowAt = (id, k) => (id === 'BldgSW2' && own ? rowY[0] : rowY[k])
   const okAt = { BldgSW: pk(A, 'every11', 0.8, 0.2), BldgSW2: pk(A, 'every11', 0.8, 0.8), CoreSW: pk(A, 'every11', 0.8, 1.6) }
-  const empty = id => (id === 'BldgSW' ? 0 : 1) * (1 - Math.max(...rows[id])) 
+  const emptyInit = id => (id === 'BldgSW' ? 0 : 1 - (id === 'BldgSW2' ? fill2 : fill3)) * (A.on('overwrite11') ? 0 : 1)
+  const emptyWarn = A.p('overwrite11', 0.4, 1.7) * fo(A, 'own11', 0.3)
   // pill lane above the arrows
   const pill = A.on('every11') ? 'VLAN 30 on every switch it crosses'
     : A.on('own11') ? 'no VTP domain: each keeps its own list'
-      : A.on('overwrite11') ? 'one wrong switch → overwrites every list'
+      : A.on('overwrite11') ? (P ? 'wrong switch → overwrites all lists' : 'one wrong switch → overwrites everyone\'s list')
         : A.on('off11') ? 'transparent: won\'t take others\' lists · or off'
           : A.on('lists11') ? 'transparent: won\'t take others\' lists'
             : A.on('transparent11') ? 'many set it to transparent'
@@ -1730,7 +1736,7 @@ function VtpBoard({ A, P, t }) {
   const listTop = i => [xs[i], ly1 + 2]
   return (
     <g opacity={o} data-obj="vtp board">
-      <Tag x={P ? 270 : 480} y={pillY} anchor="middle" text={pill} tone={A.on('overwrite11') && !A.on('own11') ? 'warn' : 'neutral'} o={fi(A, 'copying11', 0.3)} p={tp(A, pillKey, pill)} />
+      <Tag x={P ? 270 : 480} y={pillY} anchor="middle" text={pill} tone={A.on('overwrite11') && !A.on('own11') ? 'warn' : 'neutral'} o={fi(A, 'copying11', 0.3)} p={A.p(pillKey, pill.length / 44, 0, lin)} />
       {ids.map((id, i) => {
         const x = xs[i]
         return (
@@ -1740,25 +1746,25 @@ function VtpBoard({ A, P, t }) {
             <rect x={x - lw} y={ly0} width={2 * lw} height={ly1 - ly0} rx="8" fill="var(--surface)" stroke={SEC} strokeWidth="1.8" />
             {VL.map((v, k) => (
               <g key={v} opacity={rows[id][k]}>
-                {glowR(x - lw + 8, rowY[k] - 18, 2 * lw - 16, 24, v === '30' ? okAt[id] : 0, 6)}
-                <Txt x={x} y={rowY[k]} s={19} w={700}>{`VLAN ${v}`}</Txt>
+                {glowR(x - lw + 8, rowAt(id, k) - 18, 2 * lw - 16, 24, v === '30' ? okAt[id] : 0, 6)}
+                <Txt x={x} y={rowAt(id, k)} s={19} w={700}>{`VLAN ${v}`}</Txt>
               </g>
             ))}
-            <Txt x={x} y={rowY[1]} s={19} w={600} fill={SEC} o={empty(id)}>(empty)</Txt>
-            {id === 'BldgSW' && <Txt x={x} y={rowY[1]} s={19} w={600} fill={WARN} o={wipeK * (1 - ownK)}>(empty)</Txt>}
+            <Txt x={x} y={rowY[1]} s={19} w={600} fill={SEC} o={emptyInit(id)}>(empty)</Txt>
+            <Txt x={x} y={rowY[1]} s={19} w={600} fill={WARN} o={emptyWarn}>(empty)</Txt>
           </g>
         )
       })}
       {/* the copy */}
       <g opacity={arrowO}>
         {[0, 1].map(i => <Arw key={i} a={arr(i)[0]} b={arr(i)[1]} p={A.p('copying11', 0.5)} dash />)}
-        {copy1 > 0.001 && copy1 < 0.999 && (() => { const q = pointAlong(arr(0), copy1); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" /> })()}
-        {copy2 > 0.001 && copy2 < 0.999 && (() => { const q = pointAlong(arr(1), copy2); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" /> })()}
+        {copy1 > 0.001 && copy1 < 0.999 && (() => { const q = pointAlong(arr(0), copy1); return <SmallPill x={q[0]} y={q[1] - (P ? 30 : 20)} anchor="middle" text="10 20 30" /> })()}
+        {copy2 > 0.001 && copy2 < 0.999 && (() => { const q = pointAlong(arr(1), copy2); return <SmallPill x={q[0]} y={q[1] - (P ? 30 : 20)} anchor="middle" text="10 20 30" /> })()}
         {/* transparent: a new copy stops at BldgSW2 */}
-        {transp && retry > 0.001 && (() => { const q = pointAlong([arr(0)[0], [arr(0)[1][0] - 40, sy]], retry); return <SmallPill x={q[0]} y={q[1] - 20} anchor="middle" text="10 20 30" o={1 - clamp(A.p('off11', 0.4))} /> })()}
+        {transp && retry > 0.001 && (() => { const q = pointAlong([arr(0)[0], [arr(0)[1][0] - 40, sy]], retry); return <SmallPill x={q[0]} y={q[1] - (P ? 30 : 20)} anchor="middle" text="10 20 30" o={retryO} /> })()}
         <XBadge x={arr(0)[1][0] - 12} y={sy} s={0.65} tone="neutral" o={xTr} />
       </g>
-      <Tag x={xs[1]} y={P ? 372 : 136} anchor="middle" text="transparent" tone="soft" o={xTr} />
+      <Tag x={xs[1]} y={ly1 + 22} anchor="middle" text="transparent" tone="soft" o={xTr} />
       {/* overwrite: a wrong switch with an empty list pushes it everywhere */}
       {wrongO > 0.001 && (
         <g opacity={wrongO}>
@@ -1767,8 +1773,7 @@ function VtpBoard({ A, P, t }) {
           <Lt x={wrong[0] + hw + 22} y={wrong[1] - 4} s={19} w={700} anchor="start">new switch</Lt>
           <Lt x={wrong[0] + hw + 22} y={wrong[1] + 20} s={19} w={600} anchor="start" fill={WARN}>(empty list)</Lt>
           {[0, 2].map(i => <Arw key={i} a={[wrong[0] + (i ? hw : -hw), wrong[1] - 18]} b={[listTop(i)[0] + (i ? -lw / 2 : lw / 2), listTop(i)[1] + 6]} p={A.p('overwrite11', 0.6, 0.4)} c={WARN} dash />)}
-          <Arw a={[wrong[0], wrong[1] - 22]} b={[xs[1], listTop(1)[1] + (P ? 46 : 22)]} p={A.p('overwrite11', 0.6, 0.4)} c={WARN} dash />
-          <XBadge x={xs[1]} y={listTop(1)[1] + (P ? 44 : 20)} s={0.65} tone="neutral" o={fi(A, 'overwrite11', 0.3, 1.0)} />
+          <Arw a={[wrong[0], wrong[1] - 26]} b={[xs[1], listTop(1)[1] + 6]} p={A.p('overwrite11', 0.6, 0.4)} c={WARN} dash />
         </g>
       )}
       {/* every: VLAN 30 crossing the three switches */}
