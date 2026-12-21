@@ -67,10 +67,10 @@ const x0Of = (x, w, anchor) => (anchor === 'end' ? x - w : anchor === 'middle' ?
 // a soft fill behind something (the plan's "glow": ≥ 0.4 s, never a colour change alone)
 function Glow({ x, y, w, h, k, c = WARN, rx = 8, pad = 5 }) {
   if (!(k > 0.001)) return null
-  // round 1 (motion MUST #12): a 2-unit outline over a ≤ 15 % tint, so the text inside keeps its contrast
+  // round 1–2 (motion MUST #12): a 2-unit outline over a ≤ 10 % tint, so the text inside keeps its contrast
   return (
     <g opacity={clamp(k)}>
-      <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill={c} opacity={0.13} />
+      <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill={c} opacity={0.07} />
       <rect x={x - pad} y={y - pad} width={w + 2 * pad} height={h + 2 * pad} rx={rx + 3} fill="none" stroke={c} strokeWidth="2" />
     </g>
   )
@@ -209,7 +209,7 @@ function duplexGeo(P, near) {
     ? {
       P, sw: [270, 150], pc: [270, 400], a: [270, 172], b: [270, 374],
       name: { sw: [330, 156], pc: [330, 406] }, nameAnchor: 'start',
-      cfg: { sw: { x: 24, ys: [146, 170, 194], anchor: 'start' }, pc: { x: 24, ys: [392, 416], anchor: 'start' } },
+      cfg: { sw: { x: 24, ys: [146, 170, 194], anchor: 'start' }, pc: { x: 24, ys: [388, 412], anchor: 'start' } },
       slot: { sw: [16, 128, 214, 204], pc: [16, 374, 214, 426] }, q: { sw: [44, 154], pc: [44, 400] },
     }
     : {
@@ -336,7 +336,7 @@ function CounterCard({ P, which, title, rows = [], o = 1, slot = 0, q = 0, qS = 
 // =====================================================================================================================
 // Desktop the band x 120–840, y 450–500 (labels y 440); phone x 24–516, y 446–486 (labels y 440).
 function stripGeo(P) {
-  return P ? { x0: 24, x1: 516, y: 446, h: 40, ly: 440, mark: 46, fcs: 56 } : { x0: 120, x1: 840, y: 450, h: 50, ly: 440, mark: 60, fcs: 70 }
+  return P ? { x0: 24, x1: 516, y: 452, h: 38, ly: 438, mark: 46, fcs: 56 } : { x0: 120, x1: 840, y: 450, h: 50, ly: 440, mark: 60, fcs: 70 }
 }
 function Strip64({ P, o = 1, p = 1, fill = 0, mark = 0, markLbl = 0, marker, burst, lateO = 0, neverO = 0, fcsLbl = 0, fcsHi = 0, crcO = 0, fcsX = 0, sw, children }) {
   if (!(o > 0.001)) return null
@@ -651,7 +651,7 @@ function DuplexMismatch({ A, P }) {
       <Strip64 key="strip" P={P} o={stripO} p={pp(A, 'waits3', 0.5)} fill={sweep}
         sw={b === 3 ? { u: 0.5, o: pp(A, 'waits3', 0.3, 1.0) * (1 - pp(A, 'anywhere3', 0.3)) } : null}
         mark={pp(A, 'sixtyfour3', 0.4)} markLbl={pp(A, 'sixtyfour3', 0.4)}
-        marker={{ u: mu, o: pp(A, 'anywhere3', 0.3) }}
+        marker={{ u: mu, o: io(A, 'anywhere3', 'fcs5', 0.3, 0.3) }}
         burst={burstAt(A, 'late3', bx, S.y + S.h / 2, { r: 18, color: FAULT })}
         lateO={pp(A, 'late3', 0.3) * (P ? 1 - pp(A, 'calculated5', 0.3) : 1)}
         neverO={io(A, 'never3', 'fcs5', 0.3, 0.3)}
@@ -886,13 +886,13 @@ function hopGeo(P) {
       P, n: { srv: [90, 160], sw: [270, 160], sto: [450, 160] }, s: 0.75, sto: [20, 27],
       names: { srv: ['imaging', 'server'], sw: ['CoreSW'], sto: ['archive', 'storage'] }, nameY: [198, 220], mtuY: 246,
       links: { a: [[108, 160], [229, 160]], b: [[311, 160], [430, 160]] }, plan: [24, 92],
-      gi: { a: [190, 186], b: [350, 186] }, ok: { a: [150, 186], b: [392, 186] }, hull: [30, 118, 510, 278], hullLbl: [270, 128],
+      gi: { a: [190, 186], b: [350, 186] }, ok: { a: [150, 186], b: [392, 186] }, hull: [16, 102, 524, 282], hullLbl: [270, 120],
     }
     : {
       P, n: { srv: [140, 220], sw: [480, 220], sto: [820, 220] }, s: 0.9, sto: [28, 34],
       names: { srv: ['imaging server'], sw: ['CoreSW'], sto: ['archive storage'] }, nameY: [270], mtuY: 296,
       links: { a: [[166, 220], [431, 220]], b: [[529, 220], [792, 220]] }, plan: [40, 172],
-      gi: { a: [404, 198], b: [556, 198] }, ok: { a: [232, 198], b: [720, 198] }, hull: [64, 178, 896, 326], hullLbl: [300, 182],
+      gi: { a: [404, 212], b: [556, 212] }, ok: { a: [232, 198], b: [720, 198] }, hull: [64, 178, 896, 326], hullLbl: [300, 182],
     }
 }
 function StorageIcon({ x, y, hw, hh, hi = 0 }) {
@@ -1124,15 +1124,24 @@ function MtuHops({ A, P }) {
   }
   if (has(A, 'storsw7')) {
     // round 1 (narration: "often a storage switch of their own"): a dashed what-if switch, all gigabit
-    const so = pp(A, 'storsw7', 0.4)
-    const [gx, gy] = P ? [100, 620] : [640, 122]
+    // round 2: desktop in the "3560 …" line's spot right of the plan (that line fades on «storage»), phone as row 5 of the
+    // plan list; text-primary, so it reads as part of the plan
+    const so = pp(A, 'storsw7', 0.4, P ? 0 : 0.3)
+    const sw = 'own storage switch · gigabit'
     if (so > 0.001) {
-      els.push(
-        <g key="stsw" opacity={so} data-obj="storage switch">
-          <Dev type="switch" x={gx} y={gy} s={P ? 0.55 : 0.7} ghost={1} />
-          <Lt x={P ? gx + 42 : gx} y={P ? gy + 7 : gy + 42} s={19} w={800} anchor={P ? 'start' : 'middle'} fill={SEC}>{typ('own storage switch · gigabit', tpc(A, 'storsw7', 'own storage switch · gigabit'))}</Lt>
-        </g>,
-      )
+      els.push(P
+        ? (
+          <g key="stsw" opacity={so} data-obj="storage switch">
+            <rect x={24} y={608} width={26} height={14} rx="3" fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="4 3" />
+            <Txt x={58} y={622} s={19} w={700} anchor="start">{typ(sw, tpc(A, 'storsw7', sw))}</Txt>
+          </g>
+        )
+        : (
+          <g key="stsw" opacity={so} data-obj="storage switch">
+            <Dev type="switch" x={572} y={386} s={0.6} ghost={1} />
+            <Txt x={614} y={393} s={19} w={700} anchor="start">{typ(sw, tpc(A, 'storsw7', sw, 0.3))}</Txt>
+          </g>
+        ))
     }
   }
   if (!P) els.push(<Pill key="labT" x={920} y={108} anchor="end" text="Lab 31 · step 6" o={pp(A, 'detail7', 0.3)} />)
@@ -1177,7 +1186,7 @@ function MtuHops({ A, P }) {
     const gl = Math.max(bmp(A, 'them6', 1.4), bmp(A, 'plan7', 1.4))
     els.push(
       <g key="plan" opacity={planO} data-obj="plan">
-        <Glow x={X - 10} y={(P ? 444 : 352) - 21} w={P ? 486 : 420} h={(P ? 600 : 492) - (P ? 444 : 352) + 21} k={gl} rx={12} />
+        <Glow x={X - 10} y={(P ? 444 : 352) - 21} w={P ? 486 : 420} h={(P ? (on(A, 'storsw7') ? 630 : 600) : 492) - (P ? 444 : 352) + 21} k={gl} rx={12} />
         <Txt x={X} y={P ? 444 : 352} s={20} w={800} anchor="start">{typ('Jumbo plan', tpc(A, 'plan6', 'Jumbo plan'))}</Txt>
         <StepList P={P} x={X} lines={lines} steps={steps} numStyle="dot" />
       </g>,
@@ -1363,20 +1372,20 @@ function LookColumn({ A, P }) {
         // phone: the whole card is outlined when either half is spoken (a measured half-line box drifted off the words)
         g.push(<Glow key="gl" x={cx} y={cy} w={cw} h={ch} k={Math.max(hiL, hiR)} rx={10} pad={0} />)
         g.push(<Txt key="t" x={cx + 18} y={cy + 36} s={19} w={800} anchor="start">{typ(t1, pT)}</Txt>)
-        g.push(<Txt key="s" x={cx + 18} y={cy + 72} s={19} w={700} anchor="start" fill={Math.max(hiL, hiR, hiAll) > 0.3 ? PRI : SEC}>{typ(s1, pb > 0.001 ? 1 : pa)}</Txt>)
+        g.push(<Txt key="s" x={cx + 18} y={cy + 72} s={19} w={700} anchor="start" fill={Math.max(hiL, hiR, hiAll) > 0.001 ? PRI : SEC}>{typ(s1, pb > 0.001 ? 1 : pa)}</Txt>)
       } else {
         const half = cw / 2
         const [la, lb] = typedLines([pr.a, pr.sa], pa)
         g.push(<Glow key="gl" x={cx + 6} y={cy + 4} w={half - 26} h={ch - 8} k={hiL} rx={8} pad={0} />)
         g.push(<Txt key="a" x={cx + 24} y={cy + 28} s={20} w={800} anchor="start">{typ(pr.a, la)}</Txt>)
         // round 1 (motion MUST #12): a highlighted half's sub line switches to text-primary
-        g.push(<Txt key="sa" x={cx + 24} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiL, hiAll) > 0.3 ? PRI : SEC}>{typ(pr.sa, lb)}</Txt>)
+        g.push(<Txt key="sa" x={cx + 24} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiL, hiAll) > 0.001 ? PRI : SEC}>{typ(pr.sa, lb)}</Txt>)
         g.push(<Txt key="ar" x={cx + half} y={cy + 40} s={22} w={900} fill={PRI} o={pp(A, pr.kb, 0.3, pr.kbDelay || 0)}>vs</Txt>)
         if (pb > 0.001) {
           const [ra, rb] = typedLines([pr.b, pr.sb], pb)
           g.push(<Glow key="gr" x={cx + half + 20} y={cy + 4} w={half - 26} h={ch - 8} k={hiR} rx={8} pad={0} />)
           g.push(<Txt key="b" x={cx + half + 34} y={cy + 28} s={20} w={800} anchor="start">{typ(pr.b, ra)}</Txt>)
-          g.push(<Txt key="sb" x={cx + half + 34} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiR, hiAll) > 0.3 ? PRI : SEC}>{typ(pr.sb, rb)}</Txt>)
+          g.push(<Txt key="sb" x={cx + half + 34} y={cy + 53} s={19} w={700} anchor="start" fill={Math.max(hiR, hiAll) > 0.001 ? PRI : SEC}>{typ(pr.sb, rb)}</Txt>)
         }
       }
     }

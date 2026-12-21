@@ -205,7 +205,7 @@ function bidGeo(P) {
       pri: [24, 120, 492, 46], mac: [24, 200, 492, 46], priLabel: [24, 112], macLabel: [24, 192], priVal: [270, 151], macVal: [270, 231],
       lock: [500, 222], top, vlan, place: 286, youSet: [270, 360], vlanLabel: [270, 440], eq30: [498, 462, 'end'],
       guides: [[[26, 166], [46, 296]], [[514, 166], [494, 296]]], ax0, ax1, axY: 500, tickLabY: 528, markY: 484,
-      sum: [270, 570], chips: [[140, 604], [400, 604]], labTag: [270, 640], eq: [270, 604], oldTag: [270, 552], oldTag2: [270, 576],
+      sum: [270, 566], chips: [[140, 600], [400, 600]], labTag: [270, 640], eq: [270, 600], oldTag: [270, 566], oldTag2: [270, 640],
       trees: [[120, 274], [270, 274], [420, 274]], treeCap: [270, 300], tieTag: null, cb: [270, 600],
     }
   }
@@ -406,7 +406,7 @@ export function triGeo(P) {
       pills: { 'SW2.s12': [151, 348, 'middle'], 'SW3.s13': [389, 348, 'middle'], 'SW2.s23': [143, 420, 'start'], 'SW3.s23': [397, 420, 'end'] },
       subs: {}, claims: { SW1: [318, 228, 'start'], SW2: [100, 500, 'middle'], SW3: [440, 500, 'middle'] }, root: [270, 140, 'middle'],
       sum: { x: 24, y: [552, 576], y3: [608, 632] }, band: 600, qSW3: [440, 380], hairpin: [270, 600], eq3: [[270, 600]], eq6: [270, 386], four6: [[202, 386], [338, 386]],
-      higher: [440, 524], arrows: true,
+      higher: [440, 562], arrows: true,
     }
     : {
       nodes: { SW1: N(480, 150, 0.9), SW2: N(290, 390, 0.9), SW3: N(670, 390, 0.9) },
@@ -1047,8 +1047,10 @@ function LlOpen({ A, P }) {
   const qO = A.p('wrong2', 0.35, 0, backOut)
   const blk = A.p('blocking2', 0.4)
   const upGlow = pulse(A.since('up2'), 1.0)
-  const fwdP = A.p('forwarding2', 1.1, 0, easeInOut)
-  const fwdO = A.p('forwarding2', 0.2) * (1 - A.p('uploads2', 0.4))
+  // (it runs up to the blocked port, recoils off the ✕ and fades: the port forwards nothing)
+  const fwdP = A.p('forwarding2', 1.0, 0, easeInOut) * (P ? 0.8 : 0.78) - 0.07 * Math.sin(Math.PI * A.p('forwarding2', 0.45, 1.0, lin))
+  const fwdO = A.p('forwarding2', 0.2) * (1 - A.p('forwarding2', 0.4, 1.4)) * (1 - A.p('uploads2', 0.4))
+  const fwdHit = pulse(A.since('forwarding2') - 0.95, 0.6)
   // the upload train rides t23 from BldgSW2 to BldgSW, then slows on «crawl» (position integrated so it never jumps)
   const upTrain = (() => {
     if (A.b < 2) return null
@@ -1133,7 +1135,7 @@ function LlOpen({ A, P }) {
           roles={P ? { 'BldgSW2.t24': { text: 'blocking', o: blk, hi: pillHi } } : {}}
           ports={{ 'BldgSW.t23': { o: A.p('switches1', 0.2), p: portP }, 'BldgSW2.t23': { o: A.p('switches1', 0.2, 0.15), p: portP }, 'BldgSW.t24': { o: A.p('switches1', 0.2, 0.3), p: portP }, 'BldgSW2.t24': { o: A.p('switches1', 0.2, 0.45), p: portP } }}
           flows={[
-            ...(fwdO > 0.001 ? [{ link: 't24', dir: 1, text: 'upload', p: Math.min(0.84, fwdP * 0.84), o: fwdO }] : []),
+            ...(fwdO > 0.001 ? [{ link: 't24', dir: 1, text: 'upload', p: Math.max(0, fwdP), o: fwdO }] : []),
             ...(upTrain != null ? [0, 1, 2].map(j => { const d = upTrain - j * 0.2, u = ((d % 1) + 1) % 1; return { link: 't23', dir: -1, text: 'upload', p: u, o: d < 0 ? 0 : clamp(Math.min(u, 1 - u) / 0.07) } }) : []),
           ]}
         />
@@ -1146,6 +1148,8 @@ function LlOpen({ A, P }) {
         {/* the two "?" pills; the lower one becomes "blocking", the upper one an amber "busy" tag */}
         <QDisc x={qPos[0][0]} y={qPos[0][1]} o={qO * (1 - busy)} />
         <QDisc x={qPos[1][0]} y={qPos[1][1]} o={qO * (1 - blk)} />
+        {/* the upload hits the blocked port: a short ring at the ✕ */}
+        {fwdHit > 0.001 && (() => { const q = pointAlong(G.links.t24, BLOCK_AT(P)); return <circle cx={q[0]} cy={q[1]} r={13 + 8 * fwdHit} fill="none" stroke={PRI} strokeWidth="2.4" opacity={fwdHit} /> })()}
         {/* the blocked port's pill: desktop under BldgSW2's "Fa0/24" (the role lane would sit on the port name), with "on
             purpose" on its line; phones use SwitchPair's role pill and put "on purpose" under it, between the switch names */}
         {!P && <RolePill x={700} y={302} anchor="end" text="blocking" o={blk} hi={pillHi} />}
@@ -1229,7 +1233,7 @@ function CopyChip({ P, q, text = 'copy', o = 1, glow = 0, dir }) {
   const gk = clamp(glow)
   if (P && dir) {
     const L = Math.hypot(dir[0], dir[1]) || 1, ux = dir[0] / L, uy = dir[1] / L
-    const tip = [q[0] + ux * 9, q[1] + uy * 9], bl = [q[0] - ux * 7 - uy * 7, q[1] - uy * 7 + ux * 7], br = [q[0] - ux * 7 + uy * 7, q[1] - uy * 7 - ux * 7]
+    const tip = [q[0] + ux * 11, q[1] + uy * 11], bl = [q[0] - ux * 8 - uy * 9, q[1] - uy * 8 + ux * 9], br = [q[0] - ux * 8 + uy * 9, q[1] - uy * 8 - ux * 9]
     return (
       <g opacity={o}>
         {gk > 0.001 && <circle cx={q[0]} cy={q[1]} r={15 + 4 * gk} fill={WARN} opacity={0.35 * gk} />}
@@ -1383,6 +1387,13 @@ function StpLoop({ A, P }) {
     ...more.map(c => ({ ...c, glow: dieGlow })),
     ...extra,
   ].map(c => ({ ...c, text: dots ? '' : 'copy', dir: P ? dirAt(c.u, c.sg || 1) : null }))
+  // phones, from «ARP» on: the copies (all the same arrow) sit in fixed slots spread evenly round the racetrack, all running
+  // the same way, so they never bunch mid-cable; a copy fades in at its slot
+  const SLOT = [0, 7, 3, 10, 5, 12, 1, 8, 4, 11, 2, 9, 6, 13]
+  const phoneSlots = list => list.map((c, i) => {
+    const u = 0.04 - v * T * 0.8 + SLOT[i % 14] / 14
+    return { ...c, u, dir: dirAt(u, -1) }
+  })
   const accLab = G.access.LabPC, accImg = G.access.ImagingPC
   const legend = seq(A, [['broadcast1', '▸ copies of one ARP broadcast', 'whole'], ['worse4', '▸ broadcast copies', 'whole']])
   const legendO = A.p('broadcast1', 0.3) * (1 - A.p('favorite6', 0.3))
@@ -1428,7 +1439,7 @@ function StpLoop({ A, P }) {
         {A.b === 5 && [dupP1, dupP2].map((k, i) => k > 0.001 && <CopyChip key={`dup${i}`} P={P} q={pointAlong([accLab[0], accLab[1]], k)} o={1 - clamp((k - 0.85) / 0.15)} />)}
         <Tag x={P ? 150 : 290} y={P ? 360 : 380} anchor="middle" text="×2" tone="warn" o={dupTag} w={800} />
         {/* the copies on the loop */}
-        {loopCopies.map((c, i) => <CopyChip key={`c${i}`} P={P} q={at(c.u)} text={c.text} o={dflt(c.o) * pairO} glow={c.glow || 0} dir={c.dir} />)}
+        {(P && A.on('arp4') ? phoneSlots(loopCopies) : loopCopies).map((c, i) => <CopyChip key={`c${i}`} P={P} q={at(c.u)} text={c.text} o={dflt(c.o) * pairO} glow={c.glow || 0} dir={c.dir} />)}
         {/* the arriving flash at BldgSW's link ends (b5) */}
         {arriveGlow > 0.001 && F.ends.map((q, i) => <circle key={`ar${i}`} cx={q[0]} cy={q[1]} r={12 + 6 * arriveGlow} fill={WARN} opacity={0.45 * arriveGlow} />)}
         {/* b3: TTL cards + ∞ */}
@@ -1734,8 +1745,8 @@ function BridgeId({ A, P }) {
         : (
           <g>
             {/* one title, left-aligned over the bar (never under the step slots, which would read as step names) */}
-            {glowBox(60 + boldW('bridge ID ', 20) * 0.9, 66, boldW('· lower wins', 20) * 0.95, 24, pulse(A.since('lower0'), 1.2), 5)}
-            <text x={60} y={84} fontSize="20" fontWeight="800" fill={PRI} opacity={bidTag} xmlSpace="preserve">
+            {glowBox(60 + boldW('bridge ID ', 20) * 0.9, 64, boldW('· lower wins', 20) * 0.95, 24, pulse(A.since('lower0'), 1.2), 5)}
+            <text x={60} y={82} fontSize="20" fontWeight="800" fill={PRI} opacity={bidTag} xmlSpace="preserve">
               {typ('bridge ID', tp(A, 'bridge0', 'bridge ID'))}<tspan opacity={lowerO}>{typ(' · lower wins', tp(A, 'lower0', ' · lower wins'))}</tspan>
             </text>
           </g>
@@ -1795,6 +1806,7 @@ function SumLines({ P, side, lines = [], o = 1, hi = 0 }) {
   )
 }
 const COST_STRIP = '10M·100 · 100M·19 · 1G·4 · 10G·2'
+const STRIP_Y = 528
 function CostStrip({ o = 1, hi = 0, hiSeg = 0 }) {
   if (o <= 0.001) return null
   const segs = COST_STRIP.split(' · ')
@@ -1803,14 +1815,14 @@ function CostStrip({ o = 1, hi = 0, hiSeg = 0 }) {
   const xs = segs.map((_, i) => 270 - w / 2 + segs.slice(0, i).reduce((a, sg) => a + boldW(sg, 19) * 0.93 + gap, 0))
   return (
     <g opacity={o} data-obj="cost strip">
-      {glowBox(270 - w / 2 - 6, 97, w + 12, 24, hi, 6)}
+      {glowBox(270 - w / 2 - 6, STRIP_Y - 17, w + 12, 24, hi, 6)}
       {segs.map((sg, i) => {
         const tw = boldW(sg, 19) * 0.93, x0 = xs[i]
         return (
           <g key={i}>
-            {i === 1 && glowBox(x0 - 3, 97, tw + 6, 24, hiSeg, 5)}
-            <Txt x={x0} y={114} s={19} w={800} anchor="start" fill={i === 1 && hiSeg > 0.5 ? WARN : PRI}>{sg}</Txt>
-            {i < segs.length - 1 && <Txt x={x0 + tw + gap / 2} y={114} s={19} w={800} fill={SEC}>·</Txt>}
+            {i === 1 && glowBox(x0 - 3, STRIP_Y - 17, tw + 6, 24, hiSeg, 5)}
+            <Txt x={x0} y={STRIP_Y} s={19} w={800} anchor="start" fill={i === 1 && hiSeg > 0.5 ? WARN : PRI}>{sg}</Txt>
+            {i < segs.length - 1 && <Txt x={x0 + tw + gap / 2} y={STRIP_Y} s={19} w={800} fill={SEC}>·</Txt>}
           </g>
         )
       })}

@@ -985,12 +985,13 @@ const LESSON_2_2B = {
           next: { d: 'Wireless Devices and Technologies', p: 'Wireless' },
         },
         // the plan's rowPulse, plus b2 «eight» (eight2), whose table row also pulses the pages row
-        rowPulse: { ten0: 'p', agg0: 'p', eight2: 'p', copy1: 'l30', loop1: 'l30', room1: 'l30', mismatch1: 'l30', half2: 'l31', voice2: 'l31', rogue2: 'l31', guard2: 'l31', plan2: 'l31', twelve3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next' },
+        rowPulse: { ten0: 'p', agg0: 'p', eight2: 'p', copy1: 'l30', loop1: 'l30', room1: 'l30', mismatch1: 'l30', half2: 'l31', voice2: 'l31', rogue2: 'l31', guard2: 'l31', plan2: 'l31', twelve3: 'p', eighty3: 'quiz', done3: 'quiz', there4: 'next', open4: 'l31' },
         // round 1 (phone #15): on phones Lab 30's save is the Lab 30 row's third line (phoneLabExtra), typed on b1 «loop#2»
-        phoneLabExtra: { l30: ['saves brightwater-2-2-loop.pkt', 'loop1'] },
+        phoneLabExtra: { l30: ['saves brightwater-2-2-loop.pkt', 'loop1'], l31: ['saves brightwater-2-2-core.pkt · Lab 33', 'keep'] },
         footNote: {
           d: 'Keep brightwater-2-2-core.pkt: chapter 2.3\'s Lab 33 opens it',
-          p: ['Keep brightwater-2-2-core.pkt:', 'chapter 2.3\'s Lab 33 opens it'],
+          // round 2 (phone N7): on phones the keep-file note is the Lab 31 row's third line (phoneLabExtra), so no footNote lines
+          p: [],
           cue: 'keep',
           glowCue: 'open4',
         },
