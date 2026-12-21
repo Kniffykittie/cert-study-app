@@ -1,6 +1,8 @@
 # Network+ 2.2 Switching Technologies and Features — Part 1 "VLANs, trunks, and SVIs" — video plan
 
-Status: IN REVIEW (v2, 2026-12-21: all five plan reviews applied, see "Review log") · Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-2-1.md
+Status: APPROVED 2026-12-21 (v2.2) — plan review panel, two rounds
+
+Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-2-1.md
 (APPROVED v3, the newest two-part plan: format, depth, shared sections), docs/video-plans/network-plus-2-1b.md (the
 sibling-part pattern, and the 2.1 scenes this part builds on: stick-why, subifs, stick-walk taught access vs trunk ports,
 the 4-byte tag and subinterfaces last class). Every lesson in docs/video-review-panel.md, through "Chapter 2.1 (Phase
@@ -612,8 +614,10 @@ predicts, and the slow parts the brief names (the tag fields, the SVI up / down 
   an AuditCard with five numbered items (in Lab 29's step order: 1 where the VLANs are stored, 2 no remote management, 3
   trunks carry every VLAN, 4 native VLAN still 1, 5 desk ports unchecked), ALL FIVE NAMED ALOUD in vlan-db b0 (v2, lead
   decision 3), each ticked with its number and the running count in the scene that teaches it (vlan-db b2 "item one,
-  done: one of five", trunk-config b3 "two of five" and b7 "three of five", hopping b6 "four of five", svi-mgmt b5 "item
-  two, done: all five done, and that's Lab twenty-nine, start to finish", where the whole card returns ticked). Nothing
+  done: one of five", trunk-config b3 "Trunks, done: two of five" and b7 "The desk ports, done: three of five", hopping
+  b6 "four of five", svi-mgmt b5 "Remote management, done: five of five, and that's Lab twenty-nine, start to finish",
+  where the whole card returns ticked; v2.2: a tick names its ITEM, never "item five… three of five", and no line says
+  "done" twice). Nothing
   says "last item" early (trunk-config b7 says "the last STEP of Lab twenty-nine").
 - **Payoff:** voice b3–b7: the five steps on the desk. The Vlan50 SVI flips from up/down to up/up the moment the powered
   phone's port links up (voice b3, the SVI rule from svi-up paying off on the desk), DHCP then answers on that SVI (b6),
@@ -684,7 +688,7 @@ b2 SAY: "One cable, one port, and yet the two devices sit on separate networks, 
 | «separate» | separate networks | the two address outlines glow, one after the other (0.3 s apart) | = |
 | «pools» | separate address pools | the DHCP chip leaves; two chips in the right column: "pool · 10.61.50.x" (620, 150) and "pool · 10.61.10.x" (620, 196), start-anchored | lower band y 460 / 490, x 40 |
 | «priority» | calls can get priority | a small "↑ priority" tag at (352, 300), clear of the phone glyph and the pcport cable | centered under the phone's address (150, 402) |
-| «downloads» | the PC's downloads | a "↓ download" chip at (520, 300), inside the outline | centered under LobbyPC's address (380, 402) |
+| «downloads» | the PC's downloads | a "↓ download" chip centered (540, 282), inside the outline (motion N10) | centered under LobbyPC's address (380, 402) |
 | «How» | how does one port do that? | a "?" pill (QPill, amber) on the Fa0/3 tag | = |
 
 b3 SAY: "By the end of today's class, you'll be able to explain every step of it. It takes four settings: VLANs, eight oh two dot one Q tags, switch virtual interfaces, and the voice VLAN."
@@ -823,7 +827,7 @@ b0 SAY: "Last class, routers moved packets between networks. This chapter is abo
 | «routers» | last class, routers | top-lane chip "2.1 · routers: between networks" | top lane |
 | «switches» | switches | the chip swaps to "2.2 · switches: inside a network"; the switch glows | = |
 | «frames» | move frames | a frame chip appears at PC A | = |
-| «settings» | the settings you'll change | a small "settings" tag under the switch's port numbers (260, 318) | (270, 292) |
+| «settings» | the settings you'll change | a small "settings" tag under the switch's name (260, 346) (motion N8) | (270, 292) |
 | «First» | first | the LearnCard outline draws (empty) | lower band |
 | «itself» | all by itself | the card's title and column heads type | = |
 
@@ -844,7 +848,7 @@ b2 SAY: "Then it looks up the destination. If the table knows it, the frame goes
 | «port» | that one port | the footer's "one port" glows | = |
 | «yet» | C isn't in the table yet | the card's empty row 2 flashes "C?" (neutral, 0.8 s) | = |
 | «floods» | floods out every other port | copies run to B, C and D (0.8 s, sfx whoosh); footer line 3 types "unknown: flood" | = |
-| «Broadcasts» | broadcasts too | a "broadcast" chip at A floods the same way (0.8 s); footer line 3 gains " · broadcast: flood" | footer line 3 "unknown, broadcast: flood" |
+| «Broadcasts» | broadcasts too | a "broadcast" chip at A floods the same way (0.8 s); footer line 3 retypes "unknown, broadcast: flood" (motion N8: fits the card) | = |
 
 b3 SAY: "Learn from the source, forward by the destination, flood when unsure. That's the whole job, done in hardware at full speed. And one detail for today: the flooding stays inside one VLAN. Hold on to those last three words."
 | cue | said | desktop | phone |
@@ -906,7 +910,7 @@ b1 SAY: "Every device would hear every broadcast. A broadcast from ExamPC would 
 | «ExamPC» | from ExamPC | it runs up to BldgSW (0.6 s) | = |
 | «reach» | reach StaffPC and LabPC | copies run down to StaffPC and LabPC (0.6 s, whoosh) | = |
 | «directly» | directly | dashed two-way arrows between the three PCs | = |
-| «rule» | nothing to apply a rule | a neutral tag "no rules in between", start-anchored (540, 300) | lower band y 576 |
+| «rule» | nothing to apply a rule | a neutral tag "no rules in between", start-anchored (560, 226), above the BldgSW → LabPC cable (motion S23) | lower band y 576 |
 
 b2 SAY: "A VLAN, a virtual LAN, splits one switch into separate layer two networks. Each VLAN is its own broadcast domain, the set of devices that hear each other's broadcasts. And normally, each VLAN is its own IP subnet."
 | cue | said | desktop | phone |
@@ -928,19 +932,19 @@ b3 SAY: "Now watch ExamPC's broadcast again. The switch floods it only where VLA
 | «hear» | never hear it | neutral ✕ on the StaffPC and LabPC access links | = |
 | «inside» | inside one VLAN | top-lane chip "inside one VLAN ✓" | top lane |
 
-b4 SAY: "Devices in different VLANs can't talk unless traffic is routed. That's not a weakness, it's the point: the router, or a layer three switch, a switch that can also route, which you'll meet later today, is where you put the rules about who may talk to whom."
+b4 SAY: "Devices in different VLANs can't talk unless traffic is routed. That's not a weakness, it's the point: the router is where you put the rules about who may talk to whom. So is a layer three switch, a switch that can also route; you'll meet one later today."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «routed» | routed | a chip "StaffPC → LabPC" goes up the trunk to NewBldg and back down to LabPC (1.6 s) | = |
 | «point» | it's the point | NewBldg glows | = |
-| «three» | or a layer 3 switch | a small ghost switch with the L3 badge (np-1-6 L3Badge, dashed) at (680, 110) | top lane chip "or a layer 3 switch" |
-| «later» | you'll meet it later today | the ghost gains a tag "later today" (19 / 700) | the chip gains "· later today" |
 | «rules» | rules about who may talk | a rule chip "rules: who talks to whom" start-anchored (372, 148) (v2, motion S2: clear of the trunk) | (200, 156) |
+| «three» | so is a layer 3 switch | a small ghost switch with the L3 badge (np-1-6 L3Badge, dashed) at (680, 110) | top lane chip "or a layer 3 switch" |
+| «later» | you'll meet one later today | the ghost gains a tag "later today" (19 / 700) | the chip gains "· later today" |
 
 b5 SAY: "So teams use VLANs for three reasons. Smaller broadcast domains. A place to apply security rules. And changes without recabling: moving a desk to the exam VLAN is one command, not a new cable."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «three» | three reasons | the ghost switch fades; an empty one-line legend top-right (x 600–920, y 80) (v2, motion S16: the reasons happen ON the map, the legend only labels them) | lower band line y 576 |
+| «three» | three reasons | the ghost switch fades; an empty one-line legend start-anchored (420, 80) (v2.2, motion N11: x 420–856 is free above the gateway tag; v2, motion S16: the reasons happen ON the map, the legend only labels them) | lower band line y 576 |
 | «Smaller» | smaller broadcast domains | a broadcast ripple stays inside each hull; the legend types "smaller broadcasts" | = |
 | «security» | security rules | the rule chip on NewBldg pulses; the legend gains " · rules" | = |
 | «recabling» | no recabling | the legend gains " · no recabling" | = |
@@ -952,13 +956,13 @@ b6 SAY: "How does the switch decide a device's VLAN? By the port. A port for an 
 |---|---|---|---|
 | «decide» | how does the switch decide? | the what-if chip leaves and StaffPC's tag returns to "VLAN 10 · Staff"; a "?" pill over BldgSW | = |
 | «port» | by the port | the legend and rule chip fade; port tags "Fa0/1", "Fa0/2", "Fa0/3" pop on the three access links | at 55% along each link, start-anchored 8 right of it: (176, 352), (278, 352), (380, 352) (v2, phone M9) |
-| «printer» | a PC, a printer, a camera | small printer and camera glyphs (np-1-2 Glyph `printer`, np-1-6 StoryGlyph `camera`) pop at (640, 80) | lower band y 576 |
-| «access» | an access port | legend top-right "access port: one data VLAN, no tag" | lower band line 1 (y 576) |
+| «printer» | a PC, a printer, a camera | small printer and camera glyphs (np-1-2 Glyph `printer`, np-1-6 StoryGlyph `camera`) pop at (880, 80) (motion N11) | lower band y 576, x 30–90 |
+| «access» | an access port | the legend (420, 80) "access port: one data VLAN, no tag" | lower band line 1, start-anchored (100, 576), right of the glyphs (phone N10) |
 | «data» | one data VLAN | the three access links glow, one per hull | = |
 | «ordinary» | ordinary frames | a plain frame chip runs down to StaffPC (0.6 s) | = |
 | «tag» | with no tag | the chip's tag slot shows "no tag" | = |
 | «exist» | the PC never knows | StaffPC glows | = |
-| «exception» | the one exception: voice | the legend gains a second line "(+ a phone's voice VLAN: later today)" (19 / 700) (lead decision 1: the forward point) | lower band line 2 (y 604) |
+| «exception» | the one exception: voice | the legend gains a second line "(+ a phone's voice VLAN: later today)" (19 / 700) at (420, 104) (lead decision 1: the forward point) | lower band line 2 (y 604) |
 | «class→class6» | at the end of class | the exception line pulses | = |
 
 b7 SAY: "Each access port takes two lines: switchport mode access, then switchport access vlan twenty, for ExamPC on Fast Ethernet zero slash two. And show vlan brief lists every VLAN, its name and its ports. Notice the trunk ports aren't listed under any VLAN: a trunk belongs to many."
@@ -987,9 +991,9 @@ y 70–330, drawn as an outline until b0 «audit». Phone (v2, phone M10): BldgS
 (206, 137); "VLAN database" label start-anchored (40, 174) when spoken; flash box x 40–260, y 182–292 with "flash:" at
 (52, 204); the AuditCard at x 24–516, y 304–520 (b0–b2 only).
 **The audit thread (v2, teacher M3 / beginner 4 / motion M9 / phone S1, lead decision 3):** all five items are named in
-b0; each tick says its item number and the running count ("item three, done: two of five"); from b3 the card goes to 0, and
+b0; each tick names its item and says the running count ("Trunks, done: two of five"; v2.2); from b3 the card goes to 0, and
 every later tick shows as a top-lane chip with the count, on BOTH layouts ("✓ 2 of 5 · trunks trimmed"); svi-mgmt b5 brings
-the whole card back with all five ticked and "all five done" spoken. Nothing says "last item" before the fifth tick.
+the whole card back with all five ticked and "five of five" spoken. Nothing says "last item" before the fifth tick.
 
 b0 SAY: "Lab twenty-nine starts with Dana's audit of this switch, five items: where the VLANs are stored, no remote management, trunks carrying every VLAN, a native VLAN that's still VLAN one, and unchecked desk ports. You'll tick off every one. First: where do those VLANs actually live?"
 | cue | said | desktop | phone |
@@ -1014,7 +1018,7 @@ b1 SAY: "A switch keeps its list of VLANs in the VLAN database. On a Cisco switc
 | «lab» | in the lab, show flash | a top-lane tag "Lab 29 · step 1: show flash:" | top lane |
 | «operating» | next to the OS image | a second file chip "IOS image" slides into the flash box's lower slot (y 300 desktop, 268 phone), STACKED under vlan.dat (v2, motion S4 / phone M10) | = |
 
-b2 SAY: "Here's why that matters. Forget to save, reload the switch, and the VLAN list is still there. But which port belongs to which VLAN lives in the running configuration, so that's gone. The list survives; save anyway. That's item one, done: one of five."
+b2 SAY: "Here's why that matters. Forget to save, reload the switch, and the VLAN list is still there. But which port belongs to which VLAN lives in the running configuration, so unsaved port settings are gone. The list survives; save anyway. That's item one, done: one of five."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «matters» | why it matters | both boxes glow | = |
@@ -1022,8 +1026,9 @@ b2 SAY: "Here's why that matters. Forget to save, reload the switch, and the VLA
 | «reload» | reload | a reload arrow spins once on BldgSW (0.6 s) | = |
 | «list» | the VLAN list is still there | ✓ on vlan.dat | = |
 | «port→portcfg2» | which port belongs to which VLAN | the "Fa0/3 → vlan 30" line glows (v2, SME S7 / teacher S1: the classic misreading named) | = |
-| «gone» | that's gone | the line fades (neutral) | = |
-| «anyway» | save anyway | a small "→ save!" tag under the running-config box | = |
+| «running» | lives in the running config | the running-config box glows around the line | = |
+| «gone» | unsaved port settings are gone | the line fades (neutral) | = |
+| «anyway» | save anyway | a small "→ save!" tag under the running-config box | inside the box's bottom-right, end-anchored (508, 284) (phone N11: clear of the AuditCard's top edge) |
 | «done» | item one, done: 1 of 5 | AuditCard row 1 ✓ (pop) and a top-lane chip "✓ 1 of 5 · VLANs live in vlan.dat" | the AuditCard returns to 100% for the tick; the chip in the top lane |
 
 b3 SAY: "VLAN numbers come in ranges, and the exam asks about them. VLAN one is the default: every port starts in it, and it can't be deleted. Two to one thousand one is the normal range, the VLANs you create."
@@ -1069,7 +1074,7 @@ b6 SAY: "If the ranges feel like a lot, that's fine. Memorize three: VLAN one ca
 b7 SAY: "Dana has a story about this list. Last year someone deleted a test VLAN that wasn't a test. What happens to the ports that were in it? Let's find out on purpose: delete VLAN thirty."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «story» | Dana's story | the VlanLine goes to 0; BldgSW returns at (200, 170) with LabPC (Dev `pc`, (200, 330)) under it on a link tagged "Fa0/3", and a NewBldg stub (Dev `router`, (420, 170)) linked to BldgSW and labeled "gateway .193" (v2, motion M16: the ping needs a target) | BldgSW (150, 140), LabPC (150, 270), NewBldg (330, 140) |
+| «story» | Dana's story | the VlanLine goes to 0; BldgSW returns at (200, 170) with LabPC (Dev `pc`, (200, 330)) under it on a link tagged "Fa0/3", and a NewBldg stub (Dev `router`, (420, 170)) linked to BldgSW and labeled "gateway .193" (v2, motion M16: the ping needs a target) | BldgSW (150, 140), LabPC (150, 270), NewBldg (330, 140); from here to b11 BldgSW's name sits ABOVE its icon (150, 98) and NewBldg's "gateway .193" under it (330, 184) (phone N12: clear of the link and b11's arrow) |
 | «deleted» | someone deleted a VLAN | top-lane chip "deleted a 'test' VLAN" (amber) | top lane |
 | «ports» | the ports that were in it | the Fa0/3 tag glows | = |
 | «purpose» | on purpose | a CmdCard draws in the band (desktop x 60–900, y 390–510) | x 24–516, y 330–520 |
@@ -1106,13 +1111,15 @@ b10 SAY: "One twist for the exam. Assign a port to a VLAN that doesn't exist yet
 | «hurts» | deleting hurts | a chip "delete → ports inactive" (amber) above the card, start-anchored (560, 320) (motion S5) | top lane |
 | «Assigning» | assigning creates | a chip "assign → VLAN created" replaces it at (560, 320) | top lane, replacing it |
 
-b11 SAY: "VTP is Cisco's protocol for copying the VLAN list from one switch to others, once it's set up. Many networks set it to transparent or turn it off, because one wrong switch can overwrite everyone's list. Without it, each switch keeps its own list, so a VLAN has to exist on every switch it crosses. Knowing what VTP is, is enough for now."
+b11 SAY: "VTP is Cisco's protocol for copying the VLAN list from one switch to others, once it's set up. Many networks set it to transparent, where a switch won't take other switches' lists, or turn it off, because one wrong switch can overwrite everyone's list. Without it, each switch keeps its own list, so a VLAN has to exist on every switch it crosses. Knowing what VTP is, is enough for now."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «VTP» | VTP | the card, LabPC, NewBldg and their links fade; a chip "VTP" beside BldgSW | = |
 | «copying» | copying the VLAN list | a ghost second switch (Dev `switch`, dashed) at (560, 170) and an arrow "VLAN list →" from BldgSW to it at y 170, tags above it at y 146 (motion S6) | ghost (410, 130), arrow y 130 from x 200 to 360, tags under it at y 160 (phone S11) |
 | «set» | once it's set up | a small "once set up" tag on the arrow | = |
-| «off» | transparent or off | the arrow turns dashed with a neutral "transparent / off" tag (SME S13) | = |
+| «transparent» | set it to transparent | the arrow turns dashed with a neutral "transparent" tag (SME S13) | = |
+| «lists» | won't take other switches' lists | the tag gains ": won't take the list" and a neutral ✕ at the arrow's head (v2.2, SME / beginner N3: the word explained) | the tag's second line |
+| «off» | or turn it off | the tag gains " / off" | = |
 | «overwrite» | one wrong switch can overwrite | an amber "overwrite!" tag replaces it | = |
 | «own» | each switch keeps its own list | the arrow fades; both switches gain a small list glyph | = |
 | «every» | the VLAN must exist on every switch | the ghost gains a tag "needs VLAN 30 too" (teacher S4: so final b1's "never created" was taught) | = |
@@ -1139,11 +1146,16 @@ geometry (the same place native and hopping use); **b10 «number»** the pair go
 Geometry with the ruler (desktop): "802.1Q" title (60, 116) and "not to scale" end-anchored (900, 116) (the BAR's cells
 aren't to scale; the ruler IS); bar y 130–178, byte counts y 200; two zoom lines from the tag cell's corners to the
 ruler's ends; ruler cells x 120–840 (22.5 a cell), y 250–282; bracket names y 312 (DEI's name ABOVE the row at y 238, so it
-never meets PCP's), values y 340 (mono 19), notes y 368; b4–b5's chips stacked under VID at x 600–840, y 400 / 428 / 456 /
-484; b6's sum line centered at y 420 (b5's chips are gone by then). Phone: title (24, 86), "not to scale" end-anchored
+never meets PCP's), values y 340 (mono 19) except DEI's value at y 364, "voice: 5" end-anchored (500, 388); **the
+spelled-out names (v2.2, motion N1) live in ONE caption lane at y 420, x 120–580, retyped per field** ("TPID = tag protocol
+identifier" → "PCP = priority code point" → "DEI = drop eligible indicator" → "VID = VLAN ID"), never as subs under or over
+a name; b4–b5's chips stacked under VID at x 600–840, y 400 / 428 / 456 / 484 (right of the caption lane); b6's sum line
+centered at y 420 (the caption lane and b5's chips are gone by then). Phone: title (24, 86), "not to scale" end-anchored
 (516, 86); bar y 100–144, bytes y 166; ruler row 1 = the 16 TPID cells (y 220–250, name + value at y 278), row 2 = PCP 3
-+ DEI 1 + VID 12 (y 320–350; names y 378, values y 404; DEI's name / value one line lower, y 404 / 430, so "drop 1st"
-clears PCP's "0–7"); "voice: 5" in the top lane (2.5 s); b4–b5's chips y 470–580 full width; b6's sum y 610. CHECK at
++ DEI 1 + VID 12 (y 320–350; names y 378, values y 404); PCP's value start-anchored at x 24, "CoS 0–7" only (phone N3:
+"(QoS)" is spoken); DEI's name "DEI · 1 bit" and value start-anchored at (150, 404) / (150, 430) with a 6-unit leader to
+cell 20 (its "1 bit" bracket moves onto that name line, so it never touches PCP's "3 bits"); the spelled-out names dropped
+on phones (spoken); "voice: 5" in the top lane (2.5 s); b4–b5's chips y 470–580 full width; b6's sum y 610. CHECK at
 build: BitCells' `geo` accepts x0 120 / x1 840 and a bracket label above the row (DEI) while the others sit below.
 
 b0 SAY: "This is the slowest part of today's class, so we'll take it one field at a time. When VLANs have to cross a cable, to another switch or up to a router like NewBldg, that one cable carries many VLANs. Each end of it is a trunk port, and the receiving end has to know which VLAN each frame belongs to."
@@ -1161,7 +1173,7 @@ b1 SAY: "Last class you saw the answer: a tag. Today we open it up. The standard
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «answer» | last class you saw the answer | the "?" pill pulses | = |
-| «tag» | a tag | the "?" becomes a TagFrame chip (frame + tag cell "tag") parked start-anchored right of NewBldg's name (440, 96), with a short leader to the trunk | parked left of the trunk, x 24–138, y 170–200, two lines ("frame" over "+ tag") |
+| «tag» | a tag | the "?" becomes a TagFrame chip (frame + tag cell "tag") parked start-anchored right of NewBldg's name (440, 96), with a short leader to the trunk | the "G0/0" / "Gi0/1" tags leave (phone N16: b1 doesn't use them); the chip parks left of the trunk, x 24–138, y 170–200, two lines ("frame" over "+ tag") |
 | «open» | we open it up | the FrameBar draws without a tag in the band under the map (desktop y 360–408): Dst MAC · Src MAC · Type · Data · FCS | bar y 400–444, short labels |
 | «standard» | 802.1Q | a title "802.1Q" types above the bar (desktop (60, 346)) | (24, 386) |
 | «Q» | dot one Q | the title's "Q" glows | = |
@@ -1176,7 +1188,7 @@ b2 SAY: "Inside those four bytes are four fields. First, sixteen bits called the
 | «fields» | four fields | the map and the parked chip go to 0; the FrameBar rises to y 130–178 (0.5 s, the one mover); the ruler's 32 empty cells drop under it with the two zoom lines from the tag cell | the map → 0; bar y 100–144; ruler two rows of 16 |
 | «sixteen» | 16 bits | cells 1–16 glow and their bracket draws "16 bits" | row 1 |
 | «TPID» | the TPID | bracket name "TPID" (y 312) | (y 278) |
-| «identifier» | tag protocol identifier | a sub "tag protocol identifier" under the name (19 / 700) (beginner S1 / lead 4: spelled out) | dropped on phones (the name stays) |
+| «identifier» | tag protocol identifier | the caption lane (x 120–580, y 420) types "TPID = tag protocol identifier" (19 / 700) (beginner S1 / lead 4: spelled out; motion N1: never under the name, where the values are) | dropped on phones (the name stays) |
 | «hex» | 0x8100 | value "0x8100" (y 340); the 16 cells type the bits 1000 0001 0000 0000 left to right | value beside the name |
 | «type» | where the type field was | a dashed outline (typeGhost) on the bar where Type used to start, with a leader to the TPID bracket | = |
 | «follows» | a VLAN tag follows | the TPID bracket glows | = |
@@ -1186,20 +1198,20 @@ b3 SAY: "Next, three bits called the PCP, the priority code point. The number in
 |---|---|---|---|
 | «three» | 3 bits | cells 17–19 glow; bracket "3 bits" | row 2 |
 | «PCP» | the PCP | name "PCP" | = |
-| «point» | priority code point | sub "priority code point" | dropped |
-| «CoS» | its number = the CoS | value "CoS 0–7" (lead 4: one name per thing, the PCP field holds the CoS value) | "CoS 0–7" |
-| «QoS→qos3» | QoS uses it | the value gains "(QoS)" | = |
-| «five» | phones set 5 | a note "voice: 5" under it (y 368) | top lane "voice: CoS 5", 2.5 s |
-| «one» | one bit | cell 20 glows; bracket "1 bit" | = |
-| «DEI» | the DEI | name "DEI" ABOVE the row (y 238) | name y 404 |
-| «indicator» | drop eligible indicator | sub "drop eligible indicator" above it (y 216) | dropped |
-| «dropped» | dropped first | value "drop first" (y 340, under the cell) | "drop 1st" (y 430) |
+| «point» | priority code point | the caption lane retypes "PCP = priority code point" | dropped |
+| «CoS» | its number = the CoS | value "CoS 0–7" (lead 4: one name per thing, the PCP field holds the CoS value) | "CoS 0–7" start-anchored (24, 404) (phone N3) |
+| «QoS→qos3» | QoS uses it | the value gains "(QoS)" | the value pulses ("(QoS)" is spoken, not drawn: phone N3) |
+| «five» | phones set 5 | a note "voice: 5" end-anchored (500, 388) (motion N1) | top lane "voice: CoS 5", 2.5 s |
+| «one» | one bit | cell 20 glows; bracket "1 bit" | cell 20 glows; "1 bit" waits for DEI's name line |
+| «DEI» | the DEI | name "DEI" ABOVE the row (y 238, x ≈ 540–578, clear of the zoom line) | name "DEI · 1 bit" start-anchored (150, 404), 6-unit leader to cell 20 |
+| «indicator» | drop eligible indicator | the caption lane retypes "DEI = drop eligible indicator" (motion N1: no sub above DEI, where the zoom line runs) | dropped |
+| «dropped» | dropped first | value "drop first" (y 364, under the cell; motion N1: off PCP's value line) | "drop 1st" start-anchored (150, 430) |
 
 b4 SAY: "And the last twelve bits hold the field that matters most, the VLAN identifier, or VID. Twelve bits for the VLAN number. Before I tell you, think about it: how many VLAN numbers can twelve bits count?"
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «twelve» | 12 bits | cells 21–32 glow; bracket "12 bits" | = |
-| «VID» | the VID | name "VID" + sub "VLAN ID" | "VID" |
+| «VID» | the VID | name "VID"; the caption lane retypes "VID = VLAN ID" | "VID" |
 | «number» | the VLAN number | value "VLAN number" | = |
 | «think» | think about it | the 12 cells pulse left to right (BitCells `pulse`) | = |
 | «count» | how many can 12 bits count? | chip "2¹² = ?" at (600, 400) (amber "?") | (24, 470) |
@@ -1219,7 +1231,7 @@ b5 SAY: "Two to the twelfth is four thousand ninety-six values. Zero and four th
 b6 SAY: "Here's how I keep the four fields straight: sixteen, three, one, twelve. Add them up and you get thirty-two bits, the four bytes. On the job, the one you'll read most is the last twelve, the VLAN number."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «straight» | keep the fields straight | b5's chips fade; a top-lane chip "16 · 3 · 1 · 12" types | top lane (the "voice" chip is long gone) |
+| «straight» | keep the fields straight | b5's chips and the caption lane fade; a top-lane chip "16 · 3 · 1 · 12" types | top lane (the "voice" chip is long gone) |
 | «sixteen» | sixteen | the TPID bracket glows | = |
 | «three» | three | the PCP bracket glows | = |
 | «one» | one | the DEI bracket glows | = |
@@ -1285,12 +1297,16 @@ the right half isn't left empty; 20 units below StaffPC's name); the LabStrip at
 (NewBldg (150, 100), BldgR2 (400, 100), BldgSW (270, 190), StaffPC (90, 280)); every card at y 340–540 (phone S6); the
 LabStrip at y 576.
 
-b0 SAY: "On BldgSW, configuring a trunk is one line on the port: switchport mode trunk. Bigger switches that also speak an older tag format need one more line first; the screen shows it. By default, a trunk carries every VLAN, and Dana's list says both of BldgSW's trunks do exactly that."
+b0 SAY: "On BldgSW, configuring a trunk is one line on the port: switchport mode trunk. A switch like CoreSW, which you'll meet later today, also speaks Cisco's older trunk format, ISL, so it needs one more line first, to pick the standard tag; the screen shows it. By default, a trunk carries every VLAN, and Dana's list says both of BldgSW's trunks do exactly that."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «configuring» | configuring a trunk | the CmdCard draws (x 40–920, y 312–432) | x 24–516, y 340–540 |
 | «port» | one line on the port | line 1 types "switchport mode trunk" | = |
-| «format» | an older tag format | a note under it "(on a 3560 like CoreSW: switchport trunk encapsulation dot1q first)" (19 / 700) (SME S6 / lead 5: Lab 33 types it on CoreSW) | two lines: "3560 / CoreSW first:" / "sw trunk encapsulation dot1q" |
+| «CoreSW» | a switch like CoreSW | a note frame under line 1 types "on a 3560 like CoreSW, first:" (19 / 700) | "3560 / CoreSW first:" |
+| «format» | Cisco's older trunk format | the note gains "(it also speaks an older format)" | the note line pulses (the phrase is spoken, not drawn) |
+| «ISL» | ISL | the note's last words retype "(it also speaks ISL)" (v2.2, SME: the real reason; size has nothing to do with it) | a small "also ISL" tag beside the note's first line |
+| «line#2→line0b» | one more line first | the note's line 2 types "switchport trunk encapsulation dot1q" (SME S6 / lead 5: Lab 33 types it on CoreSW) | two lines, the full command: "switchport trunk" / "encapsulation dot1q" (v2.2, SME) |
+| «standard» | to pick the standard tag | "dot1q" glows with a small "= 802.1Q" tag | = |
 | «screen→screen0» | the screen shows it | the note glows | = |
 | «every» | carries every VLAN | small chips "1 … 1005" stream up both trunks (1.0 s) | = |
 | «list» | on Dana's list | top-lane chip "Audit item 3: trunks carry every VLAN" | top lane "Item 3: trunks carry all" |
@@ -1299,7 +1315,7 @@ b0 SAY: "On BldgSW, configuring a trunk is one line on the port: switchport mode
 b1 SAY: "BldgSW has two trunks: G zero slash one, up to NewBldg, and G zero slash two, up to BldgR2, the standby router for the staff gateway. Show interfaces trunk lists both, allowing VLANs one to one thousand five. A real switch shows one to four thousand ninety-four."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «two» | two trunks | both trunks pulse; the note fades | = |
+| «two» | two trunks | both trunks pulse; the note fades (it held the 3560 lines) | = |
 | «NewBldg» | Gi0/1 to NewBldg | tag "Gi0/1" on the trunk near BldgSW | = |
 | «BldgR2» | Gi0/2 to BldgR2 | tag "Gi0/2" on trunk2 | = |
 | «standby» | standby for the staff gateway | tag under BldgR2 "standby · VLAN 10" | two lines "standby" / "VLAN 10 only" centered (452, 164) / (452, 188) (phone S6: clear of trunk2) |
@@ -1318,7 +1334,7 @@ b2 SAY: "Why does that matter? BldgR2 only stands in for the VLAN ten gateway. Y
 | «extra» | every extra VLAN | trunk2 glows (amber) | = |
 | «attacker» | a path for an attacker | an amber tag "extra path" on trunk2 | = |
 
-b3 SAY: "So list only the VLANs each trunk needs, with switchport trunk allowed vlan. On G zero slash one, VLANs ten, twenty, thirty, and ninety-nine for management. On G zero slash two, VLAN ten alone. That's step four of Lab twenty-nine, and item three, done: two of five."
+b3 SAY: "So list only the VLANs each trunk needs, with switchport trunk allowed vlan. On G zero slash one, VLANs ten, twenty, thirty, and ninety-nine for management. On G zero slash two, VLAN ten alone. That's step four of Lab twenty-nine. Trunks, done: two of five."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «list» | list only what it needs | the CmdCard's old lines fade | = |
@@ -1327,7 +1343,7 @@ b3 SAY: "So list only the VLANs each trunk needs, with switchport trunk allowed 
 | «management» | and 99 for management | line 2 gains ",99"; the "99" glows | "sw trunk allowed vlan 10,20,30,99" (33 characters, the real IOS abbreviation, phone S6) |
 | «alone» | Gi0/2: VLAN 10 alone | lines 3–4 "interface Gi0/2" / "switchport trunk allowed vlan 10"; the 20 / 30 chips now stop at BldgSW (neutral ✕) | "Gi0/2: sw trunk allowed vlan 10" |
 | «four» | step 4 of Lab 29 | LabStrip "Lab 29 · step 4 · trim both trunks" (band y 452) | band y 576 |
-| «done» | item three, done: 2 of 5 | top-lane chip "✓ 2 of 5 · trunks trimmed" (pop) | top lane |
+| «done» | trunks, done: 2 of 5 | top-lane chip "✓ 2 of 5 · trunks trimmed" (pop) | top lane |
 
 b4 SAY: "Here's a trap from the job. That command replaces the whole list, which is what you wanted a moment ago. Picture a trunk carrying VLANs ten and twenty, and someone types allowed vlan seventy to add a printer VLAN. Ten and twenty are gone. To add one, there's a keyword: add."
 | cue | said | desktop | phone |
@@ -1363,7 +1379,7 @@ b6 SAY: "Last, how a port becomes a trunk. Cisco switches can negotiate trunks w
 | «off» | negotiation off | the chips stop, the laptop fades; line 1 gains "→ negotiation off" | = |
 | «nonegotiate» | on a trunk: switchport nonegotiate | line 2 "trunks: switchport nonegotiate" (32 characters, fits the phone) (SME S2 / lead 5) | = |
 
-b7 SAY: "One more item from Dana's list, the desk ports, and it's the last step of Lab twenty-nine: check a desk port's switchport details for the words negotiation of trunking, off. Setting mode access is what turns it off. Item five, done: three of five."
+b7 SAY: "One more item from Dana's list, the desk ports, and it's the last step of Lab twenty-nine: check a desk port's switchport details for the words negotiation of trunking, off. Setting mode access is what turns it off. The desk ports, done: three of five."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «item» | one more item, the desk ports | top-lane chip "Audit item 5: desk ports" | top lane "Item 5: desk ports" |
@@ -1372,7 +1388,7 @@ b7 SAY: "One more item from Dana's list, the desk ports, and it's the last step 
 | «details» | switchport details | the CmdCard retypes "show interfaces Fa0/1 switchport" + "Administrative Mode: static access" / "Negotiation of Trunking: Off" | = (the real IOS lines: 34 and 28 characters fit; SME S3, phone M7) |
 | «trunking» | negotiation of trunking, off | line 2 glows | = |
 | «access» | mode access turns it off | line 1 glows | = |
-| «done» | item five, done: 3 of 5 | top-lane chip "✓ 3 of 5 · desk ports checked" (pop) | top lane |
+| «done» | the desk ports, done: 3 of 5 | top-lane chip "✓ 3 of 5 · desk ports checked" (pop) | top lane |
 - Motion: b0 the card, the 3560 note, the streaming chips; b1 the tags and output; b2 the callback broadcasts; b3 the trim;
   b4 the what-if; b5 the vendor card; b6 the DTP laptop and the two commands; b7 the check. Longest quiet ≤ 12 words.
 - Phone: `mini` in y 60–320; cards in y 340–540, one at a time; the LabStrip y 576 (b3); audit ticks as top-lane chips
@@ -1384,11 +1400,14 @@ names; no end tags, no hulls, no labTag) at its standard geometry. **Label lanes
 tags ABOVE the trunk at 18% / 82% (y 180, "native 1" / "native 999" ≈ 140 wide each, x ≈ 304–447 and 514–657); the label
 "native VLAN" BELOW the trunk, centered (480, 236); the VLAN 999 hull on BldgSW's side x 290–410, y 248–312 and the VLAN 1
 hull on BldgSW2's side x 760–910, y 248–312 holding a small "spare port" tag (the untagged frame's source; BldgSW2 has no
-VLAN 1 device in Lab 30, only unused ports), clear of ImagingPC's vertical cable at x 700; the join bracket ABOVE the
-trunk at y 120 with "1 = 999?" at (480, 112); the labTag "Lab 30 · imaging room" at (700, 150). Phone: switch names at y 222
-(under the icons, above the hulls); end tags show the NUMBER only, "1" / "999" (≈ 60 wide), centered (216, 158) / (324,
-158); "native VLAN" centered under the trunk (270, 206); hulls y 240–296 (VLAN 999 x 150–262, VLAN 1 x 278–390); the join
-bracket centered (270, 270); the labTag end-anchored (516, 120). The band (desktop y 440–516, phone y 432–640) is empty.
+VLAN 1 device in Lab 30, only unused ports), clear of ImagingPC's vertical cable at x 700; NO join bracket on desktop
+(v2.2, motion N5: its leg would climb through the end tag and the trunk; the join is drawn by both hulls turning amber and
+the "native VLAN" label retyping); the labTag "Lab 30 · imaging room" at (700, 150). Phone: switch names at y 222 (under the
+icons, above the hulls); end tags show the NUMBER only, "1" / "999" (≈ 60 wide), centered (216, 158) / (324, 158);
+"native VLAN" centered under the trunk (270, 206); hulls y 240–296 (VLAN 999 x 150–262, VLAN 1 x 278–390) holding ONLY
+their label (y 262) and a landing chip (y 286) (phone N1: the "spare port" tag is desktop only; on phones the untagged
+chip starts at BldgSW2's port, and b1's "no tag needed" + ✓ go to the lower band at (270, 470)); the join is an arc UNDER
+the hulls (y 302–312) with "1 = 999?" centered at (270, 332) (phone N2); the labTag end-anchored (516, 120). The band (desktop y 440–516, phone y 432–640) is empty.
 
 b0 SAY: "One VLAN on every trunk is special: its frames cross without a tag. That's the native VLAN, and unless you change it, it's VLAN one. Any frame that arrives on a trunk with no tag is treated as part of it."
 | cue | said | desktop | phone |
@@ -1403,8 +1422,8 @@ b0 SAY: "One VLAN on every trunk is special: its frames cross without a tag. Tha
 b1 SAY: "Why have it at all? So devices that don't understand tags still work across a trunk, and because some of the switches' own messages travel in it, like CDP, Cisco's discovery protocol from chapter one point six, and DTP."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «understand» | devices that don't understand tags | the hull's untagged chip gains a "no tag needed" label | = |
-| «work» | still work | a ✓ on it | = |
+| «understand» | devices that don't understand tags | the hull's untagged chip gains a "no tag needed" label | the label in the lower band at (270, 470) (phone N1) |
+| «work» | still work | a ✓ on it | the ✓ after that label |
 | «messages» | the switches' own messages | two small chips cross untagged, BldgSW2 → BldgSW (0.3 s apart) | = |
 | «CDP» | CDP | chip 1 reads "CDP" | = |
 | «discovery» | Cisco's discovery protocol | chip 1 gains "· discovery" (teacher S5: the gloss arrives with the first use) | = |
@@ -1419,7 +1438,7 @@ b2 SAY: "Rule one: both ends must match. This pair is the one you'll build in La
 | «BldgSW2» | the imaging room's switch | BldgSW2 glows | = |
 | «ninety-nine» | BldgSW uses 999 | BldgSW's end tag retypes "native 999" | "999" |
 | «back» | BldgSW2 set back to 1 | BldgSW2's end tag "native 1" turns amber (this changes) | "1" amber |
-| «crosses» | untagged VLAN 1 traffic crosses | an untagged chip leaves the VLAN 1 hull's "spare port" and crosses (0.8 s) | = |
+| «crosses» | untagged VLAN 1 traffic crosses | an untagged chip leaves the VLAN 1 hull's "spare port" and crosses (0.8 s) | the chip starts at BldgSW2's port (phone N1) and crosses |
 | «land» | where does it land? | a "?" pill at BldgSW's end | = |
 - predict G2: `{ id: 'g2-native', q: 'BldgSW: native 999. BldgSW2: native 1. Untagged traffic from VLAN 1 on BldgSW2 crosses. Where does it land on BldgSW?', options: ['In VLAN 999 on BldgSW', 'In VLAN 1 on BldgSW', 'It is dropped', 'It is tagged 999'], answer: 0, reveal: 'BldgSW files any untagged frame under its own native VLAN: 999. Two VLANs, silently joined.' }`
 
@@ -1429,7 +1448,7 @@ b3 SAY: "In VLAN nine ninety-nine. BldgSW sees no tag, so it files the frame und
 | «ninety-nine» | in VLAN 999 | the chip drops into the dashed "VLAN 999" hull on BldgSW's side; the "?" leaves | = |
 | «tag» | sees no tag | the chip's "no tag" label glows | = |
 | «own» | its own native VLAN | BldgSW's end tag glows | = |
-| «joined» | two VLANs, joined | the amber join bracket arcs above the trunk linking the two hulls' tops, tagged "1 = 999?" | bracket centered (270, 270) between the hulls |
+| «joined» | two VLANs, joined | both hulls turn amber and pulse together, and the "native VLAN" label under the trunk (480, 236) retypes amber "VLAN 1 = VLAN 999?" (≈ 385–575, clear of the hull tops at y 248) (v2.2, motion N5: no bracket) | an amber arc under the hulls (y 302–312) with "1 = 999?" centered (270, 332) (phone N2) |
 | «followed» | follow the frame to the far end | the chip's path replays faintly along the trunk (0.6 s) | = |
 | «far→far3» | to the far end | BldgSW's end of the trunk glows | = |
 | «uses» | which native VLAN that switch uses | a praise tag "the far end's native VLAN ✓" (top lane) (beginner S5) | top lane |
@@ -1443,7 +1462,7 @@ b4 SAY: "Cisco switches catch this for you. CDP messages carry each side's nativ
 | «mismatch» | a native VLAN mismatch | the log types on two lines (mono 19): "BldgSW2# %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered" / "on FastEthernet0/23 (1), with BldgSW FastEthernet0/23 (999)" (v2, motion M13 c / SME S9: two lines, labeled as BldgSW2's console) | "BldgSW2: %CDP-4-NATIVE_VLAN_MISMATCH" / "Fa0/23 (1), BldgSW Fa0/23 (999)" |
 | «block» | spanning tree may block it | a small neutral "STP may block" tag on the trunk's right half (SME S8: Lab 30 step 6 says so) | = |
 | «trigger» | you'll trigger it in Lab 30 | the labTag retypes "Lab 30 · step 6" | = |
-| «fix» | then fix it | BldgSW2's end tag retypes "native 999" ✓; the bracket fades | "999 ✓" |
+| «fix» | then fix it | BldgSW2's end tag retypes "native 999" ✓; the label returns to "native VLAN" and the hulls to neutral | "999 ✓"; the arc fades |
 
 b5 SAY: "For the exam, remember it this way. With a native mismatch, untagged frames aren't dropped, and they aren't tagged. They're delivered, into the wrong VLAN."
 | cue | said | desktop | phone |
@@ -1456,8 +1475,9 @@ b5 SAY: "For the exam, remember it this way. With a native mismatch, untagged fr
   b4 the CDP chip and the log; b5 three chips. Longest quiet ≤ 12 words.
 
 ### 11 · hopping — VLAN hopping (`vlan-hop`, new; SwitchPair, DoubleTagFrame, BldgMap `mini`, LabStrip)
-Set from frame 1: SwitchPair as native left it (both end tags "native 999"; no hulls); the Attacker slot empty; the band
-empty. The attacker frame is the NEW **DoubleTagFrame** (np-2-2.js: TagFrame's drawing COPIED, not edited, with two tag
+Set from frame 1: SwitchPair as native left it (both end tags "native 999"; no hulls); the labTag "Lab 30 · step 6" goes to
+0 in the dissolve on both layouts (v2.2, phone N13: hopping is a what-if, not Lab 30, and on phones the tag sat where b5's
+hull goes); the Attacker slot empty; the band empty. The attacker frame is the NEW **DoubleTagFrame** (np-2-2.js: TagFrame's drawing COPIED, not edited, with two tag
 cells, outer and inner; motion M18). Desktop geometry: the spare-port slot and Attacker at (360, 370) with a VLAN 1 hull
 x 300–420, y 330–440 and its label "spare ports · VLAN 1" under the laptop's name (360, 432); the VLAN 30 hull round
 ImagingPC x 640–920, y 330–440. Phone (phone M11): Attacker (220, 330); its VLAN 1 hull round the laptop and a label
@@ -1515,7 +1535,7 @@ b5 SAY: "The fix is simple. On both ends of every trunk, make the native VLAN an
 |---|---|---|---|
 | «fix» | the fix | the whatIf frame, the delivered frame and the VLAN 30 hull fade | = |
 | «both» | both ends | both end tags retype "native 999" | "999" / "999" |
-| «unused» | an unused VLAN | a small empty hull "VLAN 999 · no ports" above the trunk (desktop (480, 140)) | (270, 120) |
+| «unused» | an unused VLAN | a small empty hull "VLAN 999 · no ports" above the trunk (desktop (480, 140)) | (270, 120) (the labTag left at the set) |
 | «out» | access ports out of VLAN 1 | a dashed neutral tag "advice: spare ports off VLAN 1" under the VLAN 1 hull (it stays drawn: this is the rule, not what Lab 29 does) | second line under the hull's label |
 | «nowhere» | nowhere to start | the laptop's two-tag frame stops at BldgSW with a neutral ✕ (its outer "1" no longer matches the native 999) | = |
 
@@ -1524,21 +1544,23 @@ b6 SAY: "In Lab twenty-nine you'll do the trunk half for the new building: creat
 |---|---|---|---|
 | «twenty-nine» | Lab 29 | the pair goes to 0, then Lab 29's own picture draws: BldgMap `mini` (NewBldg, BldgR2, BldgSW, both trunks); LabStrip "Lab 29 · step 5 · native VLAN 999" (band y 452) (v2, motion M11 / lead 5: the routers and both trunks are on screen) | LabStrip title "Lab 29 · step 5 · native 999" (band y 576) |
 | «half→half6» | the trunk half | both trunks pulse | = |
-| «create→create6» | create VLAN 999 | a chip "vlan 999 · NativeUnused" pops by BldgSW (desktop (600, 176)) | (420, 212) |
-| «ports» | no ports in it | a small hull "VLAN 999 · no ports" pops by BldgSW (desktop (600, 200)) | (420, 236) |
-| «trunks» | native on both trunks | "native 999" tags at BldgSW's end of both trunks; the strip's sub types "both trunks" | sub "both trunks" |
-| «routers» | tell the routers too | "G0/0.999 native" at NewBldg's end (start-anchored (350, 88)) and BldgR2's end (end-anchored (610, 88)); the sub gains " + routers' dot1Q 999 native" | "…999 native" above each router; the sub retypes "both trunks + routers' dot1Q 999 native" (40 characters) |
+| «create→create6» | create VLAN 999 | a chip "vlan 999 · NativeUnused" pops start-anchored by BldgSW (desktop (600, 188)) | end-anchored (516, 212) (phone N14) |
+| «ports» | no ports in it | the SAME chip becomes a small dashed hull, gaining a second line "no ports" (600, 212) (motion N4: one object, not two 24 units apart) | end-anchored (516, 238) |
+| «trunks» | native on both trunks | "999" tags at BldgSW's end of both trunks, above each line: centered (430, 140) on the NewBldg trunk and (530, 140) on the BldgR2 trunk (≈ 50 wide, 10+ units clear of both lines and of the chip at x ≥ 600; motion N4); the strip's sub types "both trunks" | "999" tags (the SwitchPair convention, phone N14); sub "both trunks" |
+| «routers» | tell the routers too | "G0/0.999 native" at NewBldg's end (start-anchored (350, 88)) and at BldgR2, start-anchored RIGHT of BldgR2 (710, 96) (≈ 710–870; motion N4: the two tags no longer share x 450–510); the sub gains " + routers' dot1Q 999 native" | "…999 native" above each router; the sub retypes "both trunks + routers' dot1Q 999 native" (40 characters) |
 | «agree» | both ends agree | all four tags glow | = |
 | «done» | item four, done: 4 of 5 | top-lane chip "✓ 4 of 5 · native VLAN 999" (pop) | top lane |
 
-b7 SAY: "The lab leaves the spare ports in VLAN one. Moving them into an unused VLAN and shutting them is good advice for later. Some switches can even tag the native VLAN, so nothing crosses a trunk untagged at all."
+b7 SAY: "The lab leaves the spare ports in VLAN one; that's safe now, because the native VLAN is nine ninety-nine, but moving them into an unused VLAN and shutting them is good advice for later. Some switches can even tag the native VLAN, so nothing crosses a trunk untagged at all."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «spare» | the lab leaves spares in VLAN 1 | a tag under BldgSW's name "spare ports: still VLAN 1 after the lab" (19 / 700) (SME S4 / phone S8 / lead 5: advice, not what the lab did) | lower band y 470 |
-| «shutting→shut7» | an unused VLAN, shut | the tag's second line starts typing "unused VLAN + shut" | = |
-| «advice» | good advice for later | the second line gains "advice:" in front and turns dashed, neutral | y 498 |
-| «tag» | tag the native VLAN | an `items` pill "or: tag the native VLAN" at the LabStrip's right end (motion S21) | = (in the strip) |
-| «untagged» | nothing crosses untagged | the pill glows | = |
+| «spare» | the lab leaves spares in VLAN 1 | a tag under BldgSW's name, line 1 (480, 252) "spare ports: still VLAN 1 after the lab" (19 / 700) (SME S4 / phone S8 / lead 5: advice, not what the lab did) | lower band y 470, "spares still VLAN 1" |
+| «safe» | that's safe now | line 2 (480, 276) types "✓ safe:" (v2.2, beginner N2: why VLAN 1 is fine here) | line 1 gains " · safe:" |
+| «ninety-nine» | because the native VLAN is 999 | line 2 gains " the native VLAN is 999"; the two BldgSW-end "999" tags glow | line 1 gains " native 999" ("spares still VLAN 1 · safe: native 999", 38 characters) |
+| «shutting→shut7» | an unused VLAN, shut | line 3 (480, 300) starts typing "unused VLAN + shut" | line 2, y 498 |
+| «advice» | good advice for later | line 3 gains "advice:" in front and turns dashed, neutral | = |
+| «tag» | tag the native VLAN | an `items` pill "or: tag the native VLAN" at the LabStrip's right end (motion S21) | a lower-band line centered (270, 540), above the strip (motion N7 / phone N14: it doesn't fit beside the strip's title) |
+| «untagged» | nothing crosses untagged | the pill glows | the line glows |
 
 b8 (exam pin) SAY: "On the exam: the native VLAN is the one untagged VLAN on a trunk. Both ends must match, and moving it to an unused VLAN stops double-tagging VLAN hopping. Turning DTP off stops a rogue device from forming a trunk."
 - pin `{ type: 'exam' }`.
@@ -1569,7 +1591,7 @@ b1 SAY: "The answer is an SVI, a switch virtual interface. Think of it as the sw
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «SVI» | an SVI | the slot becomes a dashed box "SVI" | = |
-| «itself» | the switch plugs itself into a VLAN | a short dashed lead drops from the SVI box into BldgSW's body, like a cable into a port; a tag "the switch, as a device in the VLAN" (19 / 700) under the box (teacher M1 / lead 2: the mechanism, drawn) | tag in the top lane, 2.5 s |
+| «itself» | the switch plugs itself into a VLAN | a short dashed lead drops from the SVI box into BldgSW's body, like a cable into a port; a tag "a device in the VLAN" (19 / 700) at (548, 212), ABOVE the box (v2.2, motion N3: under it, the tag sat on the LabPC cable; BldgR2 is hidden, so the space is free) (teacher M1 / lead 2: the mechanism, drawn) | tag in the top lane, 2.5 s |
 | «device» | like one more device | the box pulses with a small device glyph inside it | = |
 | «number» | interface vlan + number | the box retypes "interface vlan N" | = |
 | «address» | give it an IP address | the box gains line 2 "+ IP address" | = |
@@ -1603,17 +1625,18 @@ b4 SAY: "Now the line people forget: ip default-gateway, pointing at dot two thi
 | «pings» | pings the switch | a ping chip runs StaffPC → BldgSW → up the trunk to NewBldg → back down to the SVI box (1.6 s) | = |
 | «reply» | send its reply somewhere | a reply chip leaves the SVI box toward NewBldg (0.6 s) | = |
 
-b5 SAY: "Without that line, the switch can answer only devices in its own slash twenty-nine, and nothing else. That's a classic exam scenario: you can't reach a layer two switch from another subnet. Check two things: the SVI's address, and the default gateway. That's item two, done: all five done, and that's Lab twenty-nine, start to finish."
+b5 SAY: "Without that line, the switch can answer only devices in its own slash twenty-nine, and nothing else. That's a classic exam scenario: you can't reach a layer two switch from another subnet. Check two things: the SVI's address, and the default gateway. Remote management, done: five of five, and that's Lab twenty-nine, start to finish."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Without» | without that line | the CmdCard's line strikes through (amber: a what-if) | = |
 | «own» | only its own /29 | the reply chip stops at BldgSW with a red ✕ (the fault: unreachable, sfx buzz); the VLAN 99 hulls glow | = |
-| «scenario» | a classic scenario | a chip "Can't reach the switch from another subnet?" at (40, 330) start-anchored | "Can't reach switch from other subnet?" at y 600 |
-| «Check» | check two things | two empty check boxes under the chip, "☐ SVI address · ☐ default gateway" (desktop (40, 360)) | y 628 |
+| «scenario» | a classic scenario | a two-line chip in the free top-right, start-anchored (580, 124) / (580, 150): "Can't reach the switch" / "from another subnet?" (v2.2, motion N3: at (40, 330) it crossed the StaffPC and ExamPC cables) | "Can't reach switch from other subnet?" at y 600 |
+| «Check» | check two things | two empty check boxes under the chip, "☐ SVI address" (580, 184) and "☐ default gateway" (580, 208) | y 628 |
 | «address» | the SVI's address | box 1 ✓; the SVI box glows | = |
 | «gateway» | and the default gateway | box 2 ✓; the strike clears and the CmdCard line glows; a reply reaches StaffPC ✓ | = |
-| «done» | item two, done | the map dims to 30% and the AuditCard returns whole on an opaque card (desktop x 560–920, y 120–330) with rows 1, 3, 4, 5 already ticked and their texts filled; row 2 ticks now (pop) (v2, motion M9: the list completed on screen) | the scenario and check lines fade; the AuditCard at y 290–540 over the dimmed map |
-| «done#2→all5» | all five done | the card's footer types "5 of 5 ✓" | = |
+| «Remote» | remote management | the chip and the checks fade (motion N3: before the card takes the same column); the map dims to 30% and the AuditCard returns whole on an opaque card (desktop x 560–920, y 120–330) with rows 1, 3, 4, 5 already ticked and their texts filled; row 2 glows (v2, motion M9: the list completed on screen) | the scenario and check lines fade; the AuditCard at y 290–540 over the dimmed map |
+| «done» | remote management, done | row 2 ticks (pop) | = |
+| «five#2→all5» | five of five | the card's footer types "5 of 5 ✓" (v2.2: "five of five", never "done" twice) | = |
 | «finish» | that's Lab 29, start to finish | the footer gains "· that's Lab 29" (sfx chime: the audit thread's payoff) | = |
 
 b6 SAY: "And a layer two switch needs just that one SVI. It doesn't route between VLANs ten, twenty and thirty. NewBldg still does that. Routing between VLANs with SVIs takes a layer three switch."
@@ -1702,10 +1725,11 @@ b5 SAY: "So router on a stick suits a small site with a spare router. SVIs on a 
 Set from frame 1: CoreMap `core` in svi-route's shifted geometry (CoreSW (340, 150) with the L3 badge, the SVI row with the
 Vlan10 and Vlan20 boxes, StaffPC2 and ExamPC2 with addresses; LobbyPC at 0); the ghost-phone slot (500, 360) empty until
 b0 «phones». Desktop right column x 620–920 (motion M5): the **IfBriefCard** (NEW, np-2-2b.js: a mono card "show ip
-interface brief" with three 19-unit column headings "Interface / Status / Protocol" at x 636 / 760 / 836, rows "Vlan10  up
+interface brief" with three 19-unit column headings "Interface / Status / Protocol" at x 636 / 736 / 816 (v2.2, motion N6), rows "Vlan10  up
  up", per-row retype, glow and amber state) at y 120–250, empty until b1 «brief»; the checklist at y 290–440 (19 / 700,
 line 3 on two lines). The band x 40–600, y 450–516: b4's route line (one line), then b5's inset (two lines). Phone (phone
-M13): the IfBriefCard at y 440–560 (header + three rows); the sequence in the lower band is given per beat.
+M13): the IfBriefCard at y 440–560 (header + three rows; y 436–590 while b1's caption line is in it, phone N15); the
+sequence in the lower band is given per beat.
 
 b0 SAY: "One more thing about SVIs, and it catches a lot of people. An SVI isn't up just because you configured it. CoreSW has a third SVI, Vlan fifty, at ten dot sixty-one dot fifty dot one, for the phones."
 | cue | said | desktop | phone |
@@ -1716,12 +1740,13 @@ b0 SAY: "One more thing about SVIs, and it catches a lot of people. An SVI isn't
 | «fifty» | Vlan50 | slot 3 types "Vlan50" / "10.61.50.1" | "Vlan50" + ".50.1" |
 | «phones» | for the phones | a ghost phone (dashed) at (500, 360) with "no phone yet" at (500, 402) | (360, 330), "no phone yet" (360, 368) |
 
-b1 SAY: "Show ip interface brief gives every interface two words. The first is its status: is it switched on, or shut down? The second is its line protocol: can it actually carry traffic? Vlan ten and Vlan twenty say up, up. Vlan fifty says up, down: switched on, but no traffic."
+b1 SAY: "Show ip interface brief gives every interface two words. The first is its status: is it switched on, or shut down, which it shows as administratively down? The second is its line protocol: can it actually carry traffic? Vlan ten and Vlan twenty say up, up. Vlan fifty says up, down: switched on, but no traffic."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «brief» | show ip interface brief | the IfBriefCard draws with its three column headings | lower band y 440 |
-| «status» | the first word: status | the "Status" heading glows; a caption under it "switched on?" (19 / 700) | one caption line under the header "Status: on? · Protocol: traffic?", its first half glows |
-| «protocol» | line protocol: can it carry traffic? | the "Protocol" heading glows; caption "carries traffic?" (teacher M2 / beginner M3 / lead 2: "line protocol" said aloud) | its second half glows |
+| «status» | the first word: status | the "Status" heading glows; caption line 1 UNDER the card, start-anchored (620, 272): "Status: switched on?" (19 / 700) (v2.2, motion N6: the right column's captions no longer run past the edge) | one caption line under the header "Status: on? · Protocol: traffic?", its first half glows (the card spans y 436–590 while it's there) |
+| «administratively» | shut shows as administratively down | caption line 2 (620, 296) types "(shut = admin down)" (v2.2, beginner N4: so b4's "Not administratively down" lands) | the top-lane chip retypes "shut = administratively down" (2.5 s; the b0 chip doesn't return) |
+| «protocol» | line protocol: can it carry traffic? | the "Protocol" heading glows; caption line 3 (620, 320) "Protocol: carries traffic?" (teacher M2 / beginner M3 / lead 2: "line protocol" said aloud); all three caption lines are gone by b2 «three», before the checklist draws in that space | its second half glows |
 | «twenty» | Vlan10, Vlan20: up, up | rows 1–2 type "Vlan10 up up", "Vlan20 up up" | = |
 | «down» | Vlan50: up, down | row 3 types "Vlan50 up down", "down" amber | = |
 | «traffic#2→notraffic1» | switched on, but no traffic | row 3's "up" gets a ✓ and its "down" pulses | = |
@@ -1754,7 +1779,7 @@ b4 SAY: "It drops to up, down. Not administratively down: you shut the port, not
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «drops» | it drops to up, down | row 2 retypes "Vlan20 up down" ("down" amber); the "?" leaves | = |
-| «administratively» | not administratively down | a neutral chip "≠ admin down: the SVI wasn't shut" beside row 2 (desktop (620, 270), 2.5 s) (teacher M2 / lead 2: the wrong instinct refuted) | top lane, 2.5 s |
+| «administratively» | not administratively down | a neutral chip "≠ admin down: the SVI wasn't shut" in the top lane, 2.5 s (v2.2, motion N6: beside row 2 it ran past the edge onto the checklist) (teacher M2 / lead 2: the wrong instinct refuted) | top lane, 2.5 s |
 | «port» | you shut the port, not the SVI | the fa2 "shutdown" tag glows | = |
 | «vanishes» | its route vanishes | the route line "C 10.61.20.0/24 is directly connected, Vlan20" types in the band and strikes through (amber) | y 590, short form "C 10.61.20.0/24 · Vlan20" |
 | «nothing» | nothing can be routed there | a ping chip from StaffPC2 stops at CoreSW with a red ✕ (sfx buzz) (motion S10: a failed ping is red in both demonstrations) | = |
@@ -1778,7 +1803,7 @@ b6 SAY: "The trap: testing a brand-new SVI with nothing plugged in, and deciding
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «trap» | the trap | top-lane chip "trap: new SVI, nothing plugged in" (amber) | top lane |
-| «broken» | deciding it's broken | the ghost phone and row 3 "up down" glow | = |
+| «broken» | deciding it's broken | the ghost phone and row 3 "up down" glow | only the ghost phone glows (phone N15: the card left in b5) |
 | «address» | before you blame the address | the Vlan50 box's address glows, then dims | = |
 | «active» | look for an active port | checklist line 3 pulses | = |
 
@@ -1800,8 +1825,9 @@ column x 600–920 (desktop): the CmdCard (b2) at y 70–196, the PhoneSteps (NE
 the band y 452–516 for the LabStrip (b11). The **cutaway** is a zoom bubble beside the phone, not inside the glyph (motion
 S22): desktop circle r 70 at (130, 330) with a leader to the phone body and "to switch" / "PC port" / "phone" on its three
 ports; phone circle r 60 at (150, 520) in the lower band; it lives in b0–b1 only. Phone: CoreMap `desk` phone geometry;
-the CmdCard at y 432–536 (four lines at a 24 pitch from y 456), the current step's line at y 560 / 586, b0–b1's tags at
-(270, 450) / (270, 480) / (270, 506) (they leave on b2 «Ethernet»).
+the CmdCard at y 432–536 (four lines at a 24 pitch from y 456), the current step's line at y 560 / 586, b0's tag centered
+(270, 450) and b1's tags start-anchored (230, 480) / (230, 506) (phone N4: centered, they sat on the zoom bubble at x
+90–210) (they leave on b2 «Ethernet»).
 
 b0 SAY: "Back to the desk from the opening: one jack, an IP phone, and a PC plugged into the phone. The phone is a small computer that sends voice as data, and inside it there's a tiny switch, with a second port for the PC."
 | cue | said | desktop | phone |
@@ -1819,8 +1845,8 @@ b1 SAY: "So two devices share one switch port, and they need different treatment
 |---|---|---|---|
 | «share» | share one port | the Fa0/3 tag (from the open's place, (312, 196)) glows | = |
 | «treatment» | different treatment | the phone and LobbyPC glow together | = |
-| «jitter» | low delay and jitter | a tag "low delay · low jitter" start-anchored (40, 450) | (270, 480) |
-| «subnet» | own subnet and rules | the tag gains "· own subnet + rules" (motion S24) | second line (270, 506) |
+| «jitter» | low delay and jitter | a tag "low delay · low jitter" start-anchored (40, 450) | start-anchored (230, 480) (phone N4) |
+| «subnet» | own subnet and rules | the tag gains "· own subnet + rules" (motion S24) | second line, start-anchored (230, 506) |
 | «answer» | the answer | the dock chip pulses | = |
 | «second» | a second VLAN on the access port | the Fa0/3 tag gains "+ voice VLAN" on a second line (312, 220) | = |
 | «phone» | just for the phone | the phone glows | = |
@@ -1851,11 +1877,11 @@ b4 SAY: "Two: the switch tells the phone which voice VLAN to use. It does that w
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Two» | step 2 | slot 2 types "2 · VLAN 50" | step line "2 · VLAN 50" |
-| «tells» | the switch tells the phone | a message chip "VLAN 50" runs CoreSW → phone along fa3 (0.8 s), then parks end-anchored left of fa3 at (288, 240) (motion M6 c: it never grows over the phone) | parks start-anchored (162, 232) |
-| «CDP» | CDP | the parked chip gains a line "CDP"; slot 2 gains " · CDP" | = |
-| «LLDP-MED» | or LLDP-MED | the chip's line reads "CDP / LLDP-MED"; slot 2 reads "2 · VLAN 50 · CDP/LLDP-MED" (26 characters) | = |
-| «extension» | the vendor-neutral LLDP extension | the chip gains "(LLDP extension)" (19 / 700) (SME S5) | = |
-| «priority» | priority and power needs | the chip gains "+ priority, power" (stacked lines, ≤ 160 wide, in x 120–288) | = |
+| «tells» | the switch tells the phone | a message chip "VLAN 50" runs CoreSW → phone along fa3 (0.8 s), then parks end-anchored left of fa3 at (288, 240) (motion M6 c: it never grows over the phone) | parks start-anchored (172, 244), right of fa3 (phone N5) |
+| «CDP» | CDP | the parked chip gains a line "CDP"; slot 2 gains " · CDP" | the chip reads "VLAN 50 · CDP" (one line) |
+| «LLDP-MED» | or LLDP-MED | the chip's line reads "CDP / LLDP-MED"; slot 2 reads "2 · VLAN 50 · CDP/LLDP-MED" (26 characters) | line 1 "VLAN 50 · CDP / LLDP-MED" |
+| «extension» | the vendor-neutral LLDP extension | the chip gains "(LLDP extension)" (19 / 700) (SME S5) | line 1 pulses ("(LLDP extension)" is spoken, not drawn: phone N5 / motion N2) |
+| «priority» | priority and power needs | the chip gains "+ priority, power" (stacked lines, ≤ 160 wide, in x 120–288) | line 2 "+ priority, power" (172, 268); two lines in all |
 
 b5 SAY: "Three: the phone tags its own voice frames with VLAN fifty, and puts five in the tag's PCP field: the CoS value. The phone is the one end device here that tags its own frames. And a switch with QoS turned on queues those frames ahead of the PC's data."
 | cue | said | desktop | phone |
@@ -1863,10 +1889,10 @@ b5 SAY: "Three: the phone tags its own voice frames with VLAN fifty, and puts fi
 | «Three» | step 3 | the parked CDP chip fades; slot 3 types "3 · voice tagged 50" | step line "3 · voice tagged 50" |
 | «tags» | tags its voice frames VLAN 50 | a TagFrame "50" leaves the phone up fa3 and stops halfway | = |
 | «five» | five in the PCP field | the tag cell retypes "50 · PCP 5" | = |
-| «CoS» | the CoS value | slot 3 gains " · CoS 5"; a tag "CoS = the value in the PCP" start-anchored (312, 250) under the Fa0/3 tag (lead 4 / beginner M5: one name per thing, set up in tag b3) | step line 2 "CoS = the value in the PCP" (y 586) |
-| «device» | the one end device that tags | a small tag "end device that tags" beside the phone (desktop (40, 450)) (SME S1) | top lane is the dock's, so (270, 610) |
-| «QoS» | a switch with QoS turned on | an amber dashed frame tagged "with QoS on" draws at CoreSW's Fa0/3 end (desktop x 330–470, y 170–230; teacher M4 / lead 4: Lab 31's CoreSW has no QoS, so the picture is a what-if) | tag "QoS on" (≤ 10 characters), frame x 170–300, y 180–230 |
-| «queues» | queued ahead of the PC's data | inside that frame a queue glyph: the voice chip moves ahead of a "data" chip (0.6 s) | = |
+| «CoS» | the CoS value | slot 3 gains " · CoS 5"; a tag "CoS = PCP value" start-anchored (380, 182), under the Vlan50 box and clear of the Fa0/3 tag (motion N2); it leaves on b6 «Four» (lead 4 / beginner M5: one name per thing, set up in tag b3) | step line 2 "CoS = PCP value" (y 586) |
+| «device» | the one end device that tags | a small tag "end device that tags" beside the phone (desktop (40, 450)) (SME S1); it leaves on b6 «Four» (motion N2: gone before the b11 LabStrip) | top lane is the dock's, so (270, 610) |
+| «QoS» | a switch with QoS turned on | an amber dashed frame tagged "with QoS on" draws clear of the Fa0/3 tag (desktop x 450–600, y 236–300, above LobbyPC's top at y 303; v2.2, motion N2: at x 330–470, y 170–230 it cut through the tag); the halfway TagFrame runs on up fa3 and into it (the one mover) (teacher M4 / lead 4: Lab 31's CoreSW has no QoS, so the picture is a what-if) | tag "QoS on" (≤ 10 characters), frame x 330–510, y 176–256 (motion N2: off the Fa0/3 tag) |
+| «queues» | queued ahead of the PC's data | inside that frame a queue glyph: the voice chip overtakes a "data" chip (0.6 s) | = |
 
 b6 SAY: "Four: the phone asks DHCP for an address in the voice VLAN. The request arrives on the Vlan fifty SVI, so CoreSW's voice pool answers: ten dot sixty-one dot fifty dot twenty-one, with dot one, that SVI, as its gateway. It works because VLAN fifty has an active port now."
 | cue | said | desktop | phone |
@@ -1876,7 +1902,7 @@ b6 SAY: "Four: the phone asks DHCP for an address in the voice VLAN. The request
 | «arrives» | the request arrives on the SVI | the Vlan50 box glows | = |
 | «pool» | the voice pool answers | a pool tag "VOICE pool" at (460, 196) | (380, 112) |
 | «twenty-one» | 10.61.50.21 | the phone's address types "10.61.50.21" (300, 402); slot 4 gains " → .50.21" | (150, 368) |
-| «gateway» | .1, that SVI, the gateway | a thin leader from the Vlan50 box to the phone's address, tagged "gw .1" | = |
+| «gateway» | .1, that SVI, the gateway | "gw .1" types under the phone's address at (300, 426) (motion N2: a leader from the box crossed the Fa0/3 tag) | step line 2 (y 586) "gw .1 = the Vlan50 SVI" (b5's CoS line left on «Four») |
 | «active» | an active port now | fa3 glows and the box's "up/up" pulses (no retype: it flipped in b3) | = |
 
 b7 SAY: "Five: the PC's frames pass through the phone with no tag, so the switch puts them in the access VLAN, VLAN ten. LobbyPC asks DHCP too, and the staff pool gives it ten dot sixty-one dot ten dot twenty-one. Two networks, one port, and voice marked for priority. That's the opening, solved."
@@ -1887,15 +1913,15 @@ b7 SAY: "Five: the PC's frames pass through the phone with no tag, so the switch
 | «access» | the access VLAN, 10 | hull d10 draws round LobbyPC, labeled "VLAN 10 · data" at (480, 430); slot 5 gains " → VLAN 10" | label under LobbyPC's address (380, 392) |
 | «staff» | the staff pool | a pool tag "STAFF pool" at (460, 222) | (380, 138) |
 | «twenty-one» | 10.61.10.21 | LobbyPC's address types "10.61.10.21" | = |
-| «networks» | two networks | hull d50 draws round the phone, labeled "VLAN 50 · voice" end-anchored at (190, 330) (left of the desk outline, motion S13); both hulls glow | label above the phone (150, 262) |
-| «priority» | and voice marked for priority | the open's "↑ priority" tag returns beside the phone as "↑ CoS 5" at (352, 300) (teacher M4) | (150, 402) |
+| «networks» | two networks | hull d50 draws round the phone, labeled "VLAN 50 · voice" end-anchored at (196, 330) (left of the desk outline, motion S13; 196 keeps the margin); both hulls glow | label under the phone's address (150, 392), matching d10's (380, 392) (phone N7: above the phone it sat on fa3) |
+| «priority» | and voice marked for priority | the open's "↑ priority" tag returns beside the phone as "↑ CoS 5" at (352, 300) (teacher M4) | the step line's second line (y 586) "voice marked ↑ CoS 5" (phone N7) |
 | «solved» | the opening, solved | the dock chip gains ✓ (sfx chime) | = |
 
 b8 SAY: "Notice what didn't happen. Earlier I said an access port carries one data VLAN, and this is the one exception. The port never became a trunk. It's still an access port: only the phone's voice frames are tagged."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Notice» | notice | the PhoneSteps dim to 30% | the step line fades |
-| «exception» | the one exception | an amber tag "access port + voice VLAN: the exception" in the right column's foot (600, 470) (teacher S3 / lead 1: names the vlans b6 promise) | top lane is the dock's, so (270, 586) |
+| «exception» | the one exception | an amber two-line tag in the right column's foot, (600, 444) "the exception:" / (600, 468) "access + voice VLAN" (motion N2: one line ran past the edge); it leaves on b9 «trouble» (teacher S3 / lead 1: names the vlans b6 promise) | top lane is the dock's, so (270, 586) |
 | «trunk» | never a trunk | a neutral chip "≠ trunk" on fa3 | = |
 | «access» | still an access port | the Fa0/3 tag retypes "Fa0/3 · access" (312, 196) / "+ voice VLAN" (312, 220) (motion M6 e) | = |
 | «tagged» | only voice is tagged | the phone's tag cell pulses | = |
@@ -1903,20 +1929,20 @@ b8 SAY: "Notice what didn't happen. Earlier I said an access port carries one da
 b9 SAY: "Why go to this trouble? Voice and data land in separate subnets, with separate DHCP pools and firewall rules. Calls can get priority, once QoS is turned on. And each desk needs just one cable."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «trouble» | why bother | the CmdCard and the PhoneSteps leave together (motion M6 f); an empty one-line legend in the right column (600, 120) (motion S16: the reasons happen on the desk; no slot cards) | the CmdCard leaves; legend line y 560 |
-| «subnets» | separate subnets | the two hulls glow; the legend types "subnets" | = |
-| «pools» | separate DHCP pools and rules | the pool tags glow; a small rule chip between the hulls (desktop (390, 440)) (beginner S8: "pools", the word used all class) | = |
-| «priority» | calls can get priority, with QoS | the "with QoS on" frame glows; the legend gains " · priority (QoS)" | = |
-| «cable» | one cable per desk | fa3 pulses; the legend gains " · one cable" | = |
+| «trouble» | why bother | the CmdCard, the PhoneSteps and b8's exception tag leave together (motion M6 f); an empty three-line legend in the right column, lines at (600, 120 / 146 / 172) (motion N2: one line ran past the edge; motion S16: the reasons happen on the desk; no slot cards) | the CmdCard leaves; legend line y 560 |
+| «subnets» | separate subnets | the two hulls glow; legend line 1 types "subnets" | = |
+| «pools» | separate DHCP pools and rules | the pool tags glow; a small rule chip at (360, 470), under the hulls (motion small note: at (390, 440) it sat on "VLAN 10 · data") (beginner S8: "pools", the word used all class) | = |
+| «priority» | calls can get priority, with QoS | the "with QoS on" frame glows; legend line 2 "priority (QoS)" | the legend gains " · priority (QoS)" |
+| «cable» | one cable per desk | fa3 pulses; legend line 3 "one cable" | the legend gains " · one cable" |
 
 b10 SAY: "Two exam scenarios to know. Phones work, but the PCs behind them get no address: check the access VLAN, because the working phones prove the voice VLAN is fine. And calls are choppy whenever people download files: the phones need a voice VLAN with QoS."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «scenarios» | two exam scenarios | the legend fades; two scenario cards in the right column (x 600–920, y 90–230 and 260–400) | lower band, one card at a time (y 440–560) |
-| «Phones» | phones work, PCs get no address | card 1 symptom "Phones work · PCs get no address" | = |
+| «Phones» | phones work, PCs get no address | card 1 symptom on two lines "Phones work ·" / "PCs get no address" (motion N2: one line was ≈ 358 in a 320 card) | = |
 | «access» | check the access VLAN | card 1 answer "→ the access (data) VLAN" | = |
 | «prove» | the phones prove voice is fine | card 1 gains "(voice VLAN ✓)" | = |
-| «choppy» | choppy calls during downloads | card 2 symptom "Choppy calls during downloads" | card 2 replaces card 1 |
+| «choppy» | choppy calls during downloads | card 2 symptom on two lines "Choppy calls" / "during downloads" | card 2 replaces card 1 |
 | «QoS» | voice VLAN with QoS | card 2 answer "→ voice VLAN + QoS" | = |
 
 b11 SAY: "You'll plug this exact phone and PC into CoreSW yourself in Lab thirty-one, after next class."
@@ -1940,10 +1966,11 @@ a 40-unit callback glyph at its left (a port with ✕, two switches and a trunk,
 switch with "?"; motion S17), the text shifted right by 56. Desktop rows at a 62 pitch from y 140 (row 6's setting at y
 474), each text ≤ 44 characters. Phone: header "Symptom → setting" at y 90; all six rows on screen at an 86 pitch (y 124 /
 210 / 296 / 382 / 468 / 554, line 2 at + 26, last baseline 580), glyphs 32 units, each line ≤ 40 characters (phone M6's
-forms). The **PairCard** (NEW, b3–b5): three cards, desktop x 40–920 at y 100 / 230 / 360, 110 tall, a left half and a
-right half (x 60 / 500, two lines each at 20 / 19), a center divider that becomes the amber "≠" in card 2, glyph slots
-(deskphone in card 2's right, router in card 3's right), a note line under each card; phone cards 492 × 168 at y 92 / 268 /
-444, three full-color lines each.
+forms; every phone symptom ≤ 36 characters so the 32-unit glyph and its gap fit, phone N9). The **PairCard** (NEW,
+b3–b5): three cards, desktop x 40–920 at y 100 / 230 / 360, 110 tall, a left half and a right half (x 60 / 500, two lines
+each at 20 / 19, card 1's left half a third line), a center divider that becomes the amber "≠" in card 2, glyph slots
+(deskphone in card 2's right, router in card 3's right), ONE note line under each card; phone cards 492 × 168 at y 92 /
+268 / 444, full-color lines at a 30 pitch (card 1 four lines, cards 2–3 three; phone N8).
 
 b0 SAY: "Let's put today on one board: a symptom, and the setting that fixes it. A port stops working after someone tidies up the VLANs: its VLAN was deleted from the database."
 | cue | said | desktop | phone |
@@ -1956,7 +1983,7 @@ b0 SAY: "Let's put today on one board: a symptom, and the setting that fixes it.
 b1 SAY: "Hosts in VLAN twenty on one switch can't reach VLAN twenty on another: the VLAN isn't allowed on the trunk, or was never created on one switch. A native VLAN mismatch in the logs: the two ends of a trunk disagree."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «reach» | VLAN 20 can't reach VLAN 20 | row 2 glyph + symptom "VLAN 20 ↔ VLAN 20 fails across switches" | = |
+| «reach» | VLAN 20 can't reach VLAN 20 | row 2 glyph + symptom "VLAN 20 ↔ VLAN 20 fails across switches" | "VLAN 20 fails across two switches" (33; phone N9: ≤ 36 with the glyph) |
 | «allowed» | not allowed on the trunk | row 2 setting "→ not allowed on the trunk" | = |
 | «created» | or never created | the setting gains ", or not created" (motion S25: no duplicate text; taught in vlan-db b11) | "→ not allowed on trunk, or not created" |
 | «mismatch» | a native mismatch log | row 3 glyph + symptom "'Native VLAN mismatch' in the log" | = |
@@ -1966,28 +1993,28 @@ b2 SAY: "And the two phone scenarios from a minute ago. Phones work but their PC
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «scenarios» | the two phone scenarios | rows 4–5's glyphs pop (teacher S9: a short callback, not a repeat) | = |
-| «Phones» | phones work, PCs don't | row 4 symptom "Phones OK, PCs behind them: no address" | = |
+| «Phones» | phones work, PCs don't | row 4 symptom "Phones OK, PCs behind them: no address" | "Phones OK, their PCs: no address" (32; phone N9) |
 | «access» | the access VLAN | row 4 setting "→ the wrong access (data) VLAN" | "→ wrong access (data) VLAN" |
 | «Choppy» | choppy calls | row 5 symptom "Choppy calls during downloads" | = |
 | «QoS» | voice VLAN with QoS | row 5 setting "→ a voice VLAN + QoS" | = |
-| «subnet» | can't reach the switch | row 6 glyph + symptom "Can't reach the L2 switch from other subnets" | "Can't reach L2 switch from other subnet" |
+| «subnet» | can't reach the switch | row 6 glyph + symptom "Can't reach the L2 switch from other subnets" | "L2 switch unreachable off-subnet" (32; phone N9) |
 | «gateway» | SVI + default gateway | row 6 setting "→ SVI address + ip default-gateway" | = |
 
 b3 SAY: "And three look-alikes that cost people points. An access port carries one data VLAN, untagged, plus a phone's voice VLAN if it has one. A trunk carries many, tagged, except the native VLAN."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «look-alikes» | three look-alikes | the board goes to 0, then the three PairCards draw empty | = |
-| «access» | access: one data VLAN, untagged | card 1 left "access port" / "one data VLAN · untagged" (lead decision 1, SME M2, beginner 1) | line 1 "access port: one data VLAN, untagged" |
-| «voice» | plus a phone's voice VLAN | card 1 left gains a note "(+ a phone's voice VLAN)" | = (on line 1's end: "… untagged (+ voice)") |
-| «trunk» | trunk: many, tagged | card 1 right "trunk" / "many VLANs · tagged" | line 2 "↔ trunk: many VLANs, tagged" |
-| «native» | except the native VLAN | card 1's note "(except the native VLAN)" | line 3 |
+| «access» | access: one data VLAN, untagged | card 1 left "access port" / "one data VLAN · untagged" (lead decision 1, SME M2, beginner 1) | line 1 "access port: one data VLAN, untagged" (36) |
+| «voice» | plus a phone's voice VLAN | card 1's LEFT HALF gains a third line "+ a phone's voice VLAN" (motion N9: this is not the note line) | line 2 "  + a phone's voice VLAN" (phone N8) |
+| «trunk» | trunk: many, tagged | card 1 right "trunk" / "many VLANs · tagged" | line 3 "↔ trunk: many VLANs, tagged" |
+| «native» | except the native VLAN | card 1's one note line, under the card: "(except the native VLAN)" | line 4 "(except the native VLAN)" |
 
 b4 SAY: "The native VLAN is the untagged VLAN on a trunk. A voice VLAN is a tagged VLAN on an access port, for a phone. They're near opposites, and the exam loves to put them side by side."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «native» | native: untagged, on a trunk | card 2 left "native VLAN" / "untagged · on a trunk" | line 1 "native VLAN: untagged, on a trunk" |
 | «voice» | voice: tagged, on an access port | card 2 right "voice VLAN" / "tagged · access port" | line 2 "≠ voice VLAN: tagged, on an access port" |
-| «phone» | for a phone | a deskphone glyph in card 2's right half | at line 2's end |
+| «phone» | for a phone | a deskphone glyph in card 2's right half | at line 1's end (phone N8: line 2 has no room) |
 | «opposites» | near opposites | the center divider becomes an amber "≠" | the ≠ glows amber |
 | «side» | side by side | card 2 glows | = |
 
@@ -2031,7 +2058,7 @@ evenings' }, subCue 'evenings0'; pagesDesc: [['Evening 1 · about 45 min', 'fort
 ['p6 SVI rules', 'svi0'], ['p2 VTP: the name', 'wait0']]; lineCues { l29: { desc: 'd29', opens: 'o29' } }; labDesc {
 'ch2-2-vlans-done-properly': 'Evening 2 · the audit, fixed' } (28 characters); videoShort { 2: 'Links and loops' };
 rowPulse { prop1: 'l29', tw1: 'l29', addresses0: 'p', vtp0: 'p', s3: 'l29', s5: 'l29', there4: 'next' }; footNote { d: 'Keep
-brightwater-2-2-vlans.pkt: Lab 30 opens it', p: 'Saves brightwater-2-2-vlans.pkt (Lab 30 opens it)', cue: 'copy1',
+brightwater-2-2-vlans.pkt: Lab 30 opens it', p: 'Saves …2-2-vlans.pkt · Lab 30 opens it', cue: 'copy1',
 glowCue: 'later1' } (v2, phone S10 / lead 5: the save file named); labPanel { lab: 'ch2-2-vlans-done-properly', title:
 "What you'll do in Lab 29", titleCue: 'read2', outlineCue: 'slowly0', items: [['1 · Read the VLAN database', 'db2'], ['2 ·
 Delete VLAN 30, restore it', 'del2'], ['3 · Mgmt VLAN 99: SVI + gateway', 'mg2'], ['4 · Trim both trunks', 'tr2'], ['5 ·
@@ -2068,7 +2095,7 @@ b1 SAY: "Evening two is Lab twenty-nine, VLANs Done Properly, about fifty minute
 | «fifty→d29» | about 50 minutes | "~50 min · Evening 2 · the audit, fixed" types | = |
 | «router-on-a-stick→o29» | the router-on-a-stick file | "opens brightwater-2-1-stick.pkt" types | = |
 | «twenty-eight→tw1» | from Lab 28 | the row pulses | = |
-| «copy→copy1» | saves your copy as …2-2-vlans | the footNote types "Keep brightwater-2-2-vlans.pkt: Lab 30 opens it" | "Saves brightwater-2-2-vlans.pkt (Lab 30 opens it)" |
+| «copy→copy1» | saves your copy as …2-2-vlans | the footNote types "Keep brightwater-2-2-vlans.pkt: Lab 30 opens it" | "Saves …2-2-vlans.pkt · Lab 30 opens it" (37; phone N17) |
 | «thirty→thirty1» | Lab 30 opens it | the footNote's "Lab 30" glows | = |
 | «later→later1» | Lab 30 opens it later | the footNote glows | = |
 
@@ -2229,8 +2256,9 @@ Method: scratchpad p22/plancheck.mjs (the 2.1 checker's rules, in node so it imp
 every cue word's position in its SAY (first occurrence, or #n, using `normWord`), whether it is found, duplicate keys
 per scene, and the longest run of spoken words with no new event across each scene (beat tails joined to the next beat's
 head; pins excluded; a scene's set counts as the first event). Target: **≤ 12 spoken words between new on-screen events**
-(≈ 4.7 s at 152 wpm; under the 6 s stillness gate). **v2 result: every cue word found in its own beat, 0 duplicate keys,
-0 problems; 4,952 words, 120 beats (4 narrated exam pins), 18 scenes; 2,981 words (60%) precede `svi-mgmt`.** The v2
+(≈ 4.7 s at 152 wpm; under the 6 s stillness gate). **v2.2 result: every cue word found in its own beat, 0 duplicate keys,
+0 problems; 4,993 words, 120 beats (4 narrated exam pins), 18 scenes; 3,017 words (60%) precede `svi-mgmt`.** (v2.2's
+narration edits first left one 14-word run, vlan-db b2 before «gone»; it got «running» on a spoken word. v2: 4,952 words.) The v2
 edits first left 10 runs of 13–19 words and one missing cue (vlan-db b2 «port#2», "port" occurs once); each got a named
 event on a spoken word (scratchpad p22/v2/fix1.py). 14 runs are exactly 12 words (hopping b3, native b0, open b3,
 svi-mgmt b0 ×2, svi-route b1 ×2 / b2, svi-up b1, svi-up b4, trunk-config b4, vlan-db b3, vlan-db b8, voice b0): the first places to add an event if the stillness scan complains. Subtitles: the real
@@ -2239,17 +2267,17 @@ wide" rule: **0 chunks over budget, 0 blocks too wide.**
 
 | scene | beats | words | longest run | scene | beats | words | longest run |
 |---|---|---|---|---|---|---|---|
-| open | 4 | 141 | 12 | trunk-config | 8 | 382 | 12 |
+| open | 4 | 141 | 12 | trunk-config | 8 | 395 | 12 |
 | title | 1 | 16 | 7 | native | 6 | 252 | 12 |
-| map | 3 | 120 | 10 | hopping | 9 | 354 | 12 |
-| plan | 3 | 100 | 10 | svi-mgmt | 7 | 303 | 12 |
+| map | 3 | 120 | 10 | hopping | 9 | 365 | 12 |
+| plan | 3 | 100 | 10 | svi-mgmt | 7 | 302 | 12 |
 | switch-job | 6 | 213 | 10 | svi-route | 6 | 251 | 12 |
-| vlans | 8 | 337 | 11 | svi-up | 8 | 388 | 12 |
-| vlan-db | 13 | 539 | 12 | voice | 13 | 538 | 12 |
+| vlans | 8 | 338 | 11 | svi-up | 8 | 394 | 12 |
+| vlan-db | 13 | 550 | 12 | voice | 13 | 538 | 12 |
 | tag | 12 | 527 | 11 | final | 6 | 214 | 11 |
 | | | | | next1 | 2 | 50 | 7 |
 | | | | | homework1 | 5 | 227 | 11 |
-| | | | | **total** | **120** | **4,952** | ≈ 32.6 min at 152 wpm (≈ 30.6 at 162) |
+| | | | | **total** | **120** | **4,993** | ≈ 32.8 min at 152 wpm (≈ 30.8 at 162) |
 
 **Length verdict (v2):** ≈ 33 minutes of narration (v1: 30), +401 words, all from the reviews (the SVI mechanism, the
 status / line protocol beat, the five audit items, the reload misreading, the expansions, the exception, the lab-honest
@@ -2293,7 +2321,8 @@ Phonemize every entry IN ITS WHOLE SENTENCE before recording; add SPOKEN fixes o
   fix; check "PC C" reads "P C see"); "Dana"; "headquarters".
 - **Words and commands:** "vlan dot dat" (vlan-db b1, b4, pin: "vee-lan dot dat"); "VLAN zero zero four zero" (vlan-db
   b10); "switchport mode access", "switchport access vlan twenty" (vlans b7: "switch port"); "show vlan brief" (vlans b7,
-  vlan-db b8); "switchport mode trunk", "show interfaces trunk" (trunk-config b0–b1); "switchport trunk allowed vlan"
+  vlan-db b8); "switchport mode trunk", "show interfaces trunk" (trunk-config b0–b1); "Cisco's older trunk format, ISL" (trunk-config b0, v2.2:
+  "I S L", must not read "isle"); "switchport trunk encapsulation dot1q" is on screen only, never spoken; "switchport trunk allowed vlan"
   (trunk-config b3); "allowed vlan seventy" (b4); "switch spoofing" and "switchport nonegotiate" (b6: "non-negotiate");
   "negotiation of trunking, off" (b7); "interface vlan" (svi-mgmt b1, svi-route b1, svi-up b5); "ip default-gateway"
   (svi-mgmt b4: "I P default gateway"); "ip routing" (svi-route b1, b5: "I P routing"); "Show ip interface brief" (svi-up
@@ -2366,6 +2395,18 @@ Phonemize every entry IN ITS WHOLE SENTENCE before recording; add SPOKEN fixes o
    port either way).
 10. **Phone class-plan rows:** Lab 31's row label comes from `labLabel` ("Lab 31: A Switch That Routes"); its description
     line "~60 min · L3 switch + phone + PortFast" (38 characters) must fit one line; if not, "~60 min · L3 switch + phone + edge" (plan scene note).
+11. **v2.2 placements to confirm on the first capture** (the plan gives coordinates; the round-2 reviewers asked for these
+    frames to be looked at first): tag b2–b6 (the caption lane at y 420 vs b4's chips at x ≥ 600; phone DEI start-anchored
+    at x 150 with its 6-unit leader), voice b5 (the "with QoS on" frame at x 450–600 / phone x 330–510; phone N6 offered
+    the alternative x 30–140, y 150–232 left of fa3, to use if the right-hand frame crowds the phone's pool tags in b6–b7),
+    voice b4 (the phone chip's two lines at (172, 244 / 268) vs the wall jack), hopping b6 (the two "999" tags at (430,
+    140) / (530, 140) vs both trunks and the merged chip-hull), native b3 (the amber "VLAN 1 = VLAN 999?" under the trunk
+    vs the hull tops; phone arc label at (270, 332)), svi-mgmt b5 (the two-line chip and checks at x 580 before the
+    AuditCard takes that column), svi-up b1 (three caption lines under the card, gone before the checklist).
+12. **Phone N17 CHECK:** the homework pages row's two description lines at the 30 pitch must end above the panel's first
+    item (y 396); if not, shorten the pages description's phone form (the four parts stay, the wording shortens).
+13. **Phone N15 CHECK:** svi-up's phone IfBriefCard at y 436–590 in b1 (header, caption line, three rows) must clear the
+    lower band's next item; it folds back to row 3 at b2 «three» as planned.
 
 ## Notes for Part 2 (decisions settled by this file; Part 2's R1–R9 answered in v1.1)
 - R1 (map item order) **adopted**; R2 (Part 2's intro heights) **adopted**; R3 ("port twenty-three" after the full name)
@@ -2387,7 +2428,7 @@ Phonemize every entry IN ITS WHOLE SENTENCE before recording; add SPOKEN fixes o
 - **One naming note:** Part 1's switch-job card is `LearnCard` (np-2-2a.js), so Part 2's `MacCard` (np-2-2c.js) keeps its
   name without a clash.
 
-## Self-check against the build rules (docs/video-build-standard.md; IN REVIEW v2)
+## Self-check against the build rules (docs/video-build-standard.md; APPROVED v2.2)
 - **Teaching:** every major idea has what → how → a Brightwater example → a second angle → why (VLANs: BldgSW's three VLANs
   → the contained broadcast → three reasons → the access port with its one exception; database: vlan.dat → the reload
   misreading → delete VLAN 30 → assigning creates VLAN 40 → VTP; tag: the fields → ExamPC's frame to NewBldg → LabPC's frame
@@ -2459,3 +2500,33 @@ S18 through the footNote. Phone S1–S13, S15; S14 kept as a build CHECK.
   instead of `rowDesc`, which teach.js ignores on phone lab rows (Shared sections, alignment 12, plan scene, Component
   changes, For the build 10). Part 1's homework scene has no Lab 31 row, so nothing changes there. Plan check re-run: 0
   problems.
+- **v2.2 (2026-12-21), APPROVED:** the "Confirmation (v2.1)" sections of the five reviews
+  (/tmp/lesson-review/plan-network-plus-2-2-p1/review-*.md). **Verdicts: SME APPROVE WITH NOTES · master teacher APPROVE
+  WITH NOTES · blind beginner APPROVE WITH NOTES · motion designer APPROVE WITH NOTES · phone learner APPROVE WITH NOTES; no
+  blockers.**
+  - **Narration** (every cue word still spoken; new or re-keyed cues marked): trunk-config b0 gives the real reason for the
+    extra line, "A switch like CoreSW… also speaks Cisco's older trunk format, ISL, so it needs one more line first, to
+    pick the standard tag" (no more "Bigger switches"; new «CoreSW», «ISL», «line#2→line0b», «standard»; the phone shows
+    the full `switchport trunk` / `encapsulation dot1q` on two lines). The audit ticks name their item: trunk-config b3
+    "Trunks, done: two of five", b7 "The desk ports, done: three of five", svi-mgmt b5 "Remote management, done: five of
+    five" (new «Remote»; «five#2→all5»); no line says "done" twice. hopping b7 adds "that's safe now, because the native
+    VLAN is nine ninety-nine" (new «safe», «ninety-nine»). vlan-db b11 explains transparent ("where a switch won't take
+    other switches' lists"; new «transparent», «lists»). svi-up b1 adds "which it shows as administratively down" (new
+    «administratively», key administratively1). vlans b4 is two sentences (the router holds the rules; "So is a layer
+    three switch…"; «rules» now before «three»). vlan-db b2 "so unsaved port settings are gone" (new «running» to keep the
+    run ≤ 12).
+  - **Layout:** motion N1 (tag: one caption lane for the spelled-out names, DEI's value y 364, "voice: 5" at (500, 388)),
+    N2 (voice b5's QoS frame off the Fa0/3 tag, "CoS = PCP value", two-line exception tag, three-line legend, two-line
+    scenario symptoms, "gw .1" under the address, b5 tags leave on «Four»), N3 (svi-mgmt tag above the box; chip and checks
+    top-right, fading on «Remote»), N4 (BldgR2's tag right of BldgR2, chip and hull one object, explicit "999" tag
+    positions), N5 (native: no desktop bracket, amber hulls + "VLAN 1 = VLAN 999?"), N6 (svi-up headings, captions under
+    the card, b4 chip in the top lane), N7, N8, N9, N10, N11 and the small notes (196, 330) / (360, 470); the remaining
+    parts of M1, M6, M13 and S23 are these. Phone N1–N17 all applied in the plan (N2, N3, N5–N8, N13, N14 as required;
+    N1, N4, N9–N12, N15–N17 as simple coordinate or text changes).
+  - **Moved to "For the build":** item 11 (the v2.2 frames to look at first, incl. phone N6's left-of-fa3 alternative for
+    the QoS frame, kept as the fallback because motion N2 places it right of fa3), item 12 (phone N17's pages-row CHECK),
+    item 13 (phone N15's card height CHECK).
+  - **Checks re-run:** plancheck.mjs: every cue word found, 0 duplicate keys, 0 chunk or wide-block problems, longest
+    quiet run 12 words (the same 14 runs of 12). checks.py: 50 + 47 + 34 (new v2.2 checks: the audit counts spoken once
+    each, no double "done", the new narration present, every new phone text and desktop anchor within its limit) PASS, 0
+    FAIL. 4,993 words, 120 beats, ≈ 32.8 min at 152 wpm (≈ 30.8 at 162).
