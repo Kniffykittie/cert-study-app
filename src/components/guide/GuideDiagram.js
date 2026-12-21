@@ -1310,7 +1310,7 @@ function LayerViews() {
   const v = LAYER_VIEWS[k]
   const pos = id => v.nodes.find(n => n.id === id)
   const btn = on => ({ background: on ? 'var(--accent-blue)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-primary)', border: `1px solid ${on ? 'var(--accent-blue)' : 'var(--border)'}`, borderRadius: '8px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer' })
-  const aria = `${v.label} view of the North clinic. ${v.blurb} ` + v.nodes.map(n => `${n.id}: ${n.sub}.`).join(' ') + ' ' + v.links.filter(l => l.label).map(l => `${l.a} to ${l.b}: ${l.label}.`).join(' ')
+  const aria = `${v.label} view of the headquarters network. ${v.blurb} ` + v.nodes.map(n => `${n.id}: ${n.sub}.`).join(' ') + ' ' + v.links.filter(l => l.label).map(l => `${l.a} to ${l.b}: ${l.label}.`).join(' ')
   return (
     <div style={{ margin: '8px 0 18px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px' }}>
       <div role="group" aria-label="Choose a layer" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>

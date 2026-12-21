@@ -54,8 +54,8 @@ const ch_2_4 = {
         { type: 'p', text: `**An [[idf|intermediate distribution frame (IDF)]]** is a smaller closet that serves one floor or one area. It holds the access switches and the patch panels where that area's horizontal cables end, and it connects back to the MDF over backbone cabling.` },
         { type: 'p', text: `**Why a building needs IDFs at all.** Chapter 1.5 set the copper limit: a twisted-pair link can be 100 m, split as up to **90 m of solid cable in the walls** plus about 10 m of patch cords. Every wall jack must therefore be within about 90 m of cable (not straight-line distance, since cables follow ceilings and walls) from its closet. A large floor, or a tall building, can't reach one central room within that limit, so each area gets its own IDF.` },
         { type: 'p', text: `**Why the backbone is usually fiber.** The MDF-to-IDF runs are often longer than 100 m, carry every user's traffic on the floor (so they need high speed), and cross between floors or buildings, where fiber's immunity to electrical interference is a real advantage. Floors and buildings can also sit at slightly different electrical "ground" (zero-volt) levels, which pushes unwanted current along copper but can't affect glass. Vertical runs through risers must use riser-rated (or plenum-rated) cable, as chapter 1.5 explained.` },
-        { type: 'example', title: 'Worked example: the North clinic\'s second floor', blocks: [
-          { type: 'p', text: `The renovated North clinic adds a second floor of consulting rooms. The farthest room is about 120 m of cable route from the ground-floor network room, too far for copper. Plan:` },
+        { type: 'example', title: 'Worked example: headquarters\' second floor', blocks: [
+          { type: 'p', text: `The renovated headquarters building adds a second floor of consulting rooms. The farthest room is about 120 m of cable route from the ground-floor network room, too far for copper. Plan:` },
           { type: 'list', items: [
             `**MDF:** the ground-floor network room, with the internet provider's demarc, CoreSW, the wireless controller, and the firewall.`,
             `**IDF-2:** a small closet in the middle of the second floor, with a 24-port access switch and a 24-port patch panel. Every second-floor jack is under 60 m from it.`,
@@ -190,7 +190,7 @@ const ch_2_4 = {
         ] },
         { type: 'p', text: `**Lockable doesn't mean airtight.** Cabinet doors are perforated so air can still flow front to back. A solid-door cabinet needs its own fans or cooling.` },
         { type: 'example', title: 'Worked example: an IDF in a storeroom', blocks: [
-          { type: 'p', text: `At the North clinic, IDF-2 has to share a storeroom with cleaning supplies. The plan: a lockable 12U wall cabinet with perforated doors, keys held by IT and the practice manager only, a sign-in sheet on the storeroom door, and the switch's console port protected by a password (Lab 37 sets it). The cabinet keeps the cleaner's mop from knocking a patch cord out, and keeps a curious visitor away from the console.` },
+          { type: 'p', text: `At headquarters, IDF-2 has to share a storeroom with cleaning supplies. The plan: a lockable 12U wall cabinet with perforated doors, keys held by IT and the practice manager only, a sign-in sheet on the storeroom door, and the switch's console port protected by a password (Lab 37 sets it). The cabinet keeps the cleaner's mop from knocking a patch cord out, and keeps a curious visitor away from the console.` },
         ] },
         { type: 'recap', items: [
           `Physical access defeats most network security: unplugging, rogue devices, console password recovery.`,
@@ -313,7 +313,7 @@ const ch_2_4 = {
           `**Handheld extinguishers** near the door should be rated for electrical fires (Class C in the U.S.), such as CO₂ or clean agent, never water.`,
           `**Extinguisher classes** (U.S.): A for ordinary combustibles (paper, wood), B for flammable liquids, C for live electrical equipment, D for combustible metals, K for cooking oils. Many units carry several ratings, such as ABC.`,
         ] },
-        { type: 'example', title: 'Worked example: choosing for the North clinic', blocks: [
+        { type: 'example', title: 'Worked example: choosing for headquarters', blocks: [
           { type: 'p', text: `The building has wet-pipe sprinklers throughout. For the MDF, the fire engineer offers two upgrades: convert the room's sprinkler piping to a pre-action zone (two triggers before water), or add a clean-agent system. The clinic chooses a pre-action zone plus an aspirating smoke detector, a Class C extinguisher at the door, and an EPO button. IDF-2 is small and shares the building's wet-pipe system; its protection is early detection and keeping the cabinet clear of stored boxes (fuel).` },
         ] },
         { type: 'recap', items: [
