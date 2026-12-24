@@ -136,7 +136,7 @@ function OfficeGlyph({ x, y, w = 50, h = 56, o = 1, glow = 0 }) {
     <g opacity={o}>
       {glowR(x - w / 2, y - h / 2, w, h, glow, 6)}
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" />
-      {[0, 1, 2].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={x - w / 2 + 9 + c * (w / 2 - 4)} y={y - h / 2 + 8 + r * 15} width={w / 2 - 14} height="8" rx="1.5" fill={tint(PRI, 35)} />))}
+      {[0, 1, 2].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={x - w / 2 + 9 + c * (w / 2 - 4)} y={y - h / 2 + 8 + r * 15} width={Math.max(2, w / 2 - 14)} height="8" rx="1.5" fill={tint(PRI, 35)} />))}
     </g>
   )
 }
@@ -781,7 +781,9 @@ const shapeK = name => {
   return SHAPE_K[name]
 }
 export const shapeLen = (name, R) => R * shapeK(name)
-function shapeD(name, cx, cy, R, dir = 0) {
+function shapeD(name, cx, cy, R, dir = 0, P = false) {
+  // every point stays 28 units inside the frame (a shape that would run off the edge ends flat at it)
+  const W = P ? 540 : 960, H = P ? 675 : 540, m = 28
   const f = SHAPE_F[name], L = shapeLen(name, R)
   const narrow = name === 'pencil' || name === 'beam'
   const N = narrow ? 720 : 180
@@ -791,7 +793,7 @@ function shapeD(name, cx, cy, R, dir = 0) {
     const u = -1 + (2 * i) / N
     const th = narrow ? Math.sign(u) * Math.abs(u) ** 3 * Math.PI : u * Math.PI
     const r = Math.max(name === 'circle' ? R : 0, L * f(th))
-    pts.push([cx + r * Math.cos(th + dir * D2R), cy + r * Math.sin(th + dir * D2R)])
+    pts.push([clamp(cx + r * Math.cos(th + dir * D2R), m, W - m), clamp(cy + r * Math.sin(th + dir * D2R), m, H - m)])
   }
   return `M ${pts.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' L ')} Z`
 }
@@ -802,7 +804,7 @@ function Pattern({ P, t = 0, reduced, cx, cy, R, shape = 'circle', prev, p = 1, 
   if (o <= 0.001) return null
   const layer = (name, k) => {
     if (!name || k <= 0.001) return null
-    const d = shapeD(name, cx, cy, R, dir)
+    const d = shapeD(name, cx, cy, R, dir, P)
     return (
       <g key={name} opacity={k}>
         {glow > 0.001 && <path d={d} fill={WARN} opacity={0.3 * glow} stroke={WARN} strokeWidth="10" />}
@@ -926,7 +928,7 @@ function GridDish({ x, y, o = 1 }) {
 const ANT = {
   d: {
     R: 150, ap0: [480, 290], ap1: [300, 290], lane: 132, wrong: [40, 100],
-    bars: { x: 600, y1: 430, y2: 466, unit: 60, dbTag: [712, 430] }, gainTag: [40, 452], isoTag: [620, 446], cmpTag: [620, 488],
+    bars: { x: 600, y1: 430, y2: 466, unit: 60, max: 900, dbTag: [712, 430] }, gainTag: [40, 452], isoTag: [620, 446], cmpTag: [620, 488],
     dough: { cx: 740, cy: 300, rx: 140, ry: 70, frx: 180, fry: 40, lbl: [740, 206] },
     router: [640, 438], ceiling: [820, 438], glyphLbl: 482, room: [104, 98, 496, 482], deg360: [508, 168],
     shades: [[560, 222, 920, 258], [560, 342, 920, 378]], lessTag: [740, 240], desk: [740, 418], weaker: [782, 424],
@@ -936,7 +938,7 @@ const ANT = {
   },
   p: {
     R: 100, ap0: [270, 260], ap1: [270, 260], apDir: [70, 260], lane: 150, wrong: [40, 100],
-    bars: { x: 40, y1: 470, y2: 500, unit: 50, dbTag: [40, 440] }, gainTag: [40, 396], isoTag: [40, 470], cmpTag: [40, 512],
+    bars: { x: 40, y1: 470, y2: 500, unit: 50, max: 500, dbTag: [40, 440] }, gainTag: [40, 396], isoTag: [40, 470], cmpTag: [40, 512],
     dough: { cx: 270, cy: 520, rx: 120, ry: 50, frx: 170, fry: 34, lbl: [270, 438] },
     router: [110, 612], ceiling: [330, 612], glyphLbl: null, room: [136, 124, 404, 396], deg360: [412, 160],
     shades: [[100, 448, 440, 484], [100, 556, 440, 592]], lessTag: [270, 466], desk: [270, 616], weaker: [306, 622],
@@ -974,7 +976,7 @@ function AntennasScene({ A, P }) {
   const sphereK = b === 1 ? pk(A, 'eq1', 1.6) + pk(A, 'compared1', 1.4) : 0
   els.push(
     <Pattern key="pat" P={P} t={t} reduced={R} cx={ax} cy={ay} R={Rr} shape={shape} prev={prev} p={cp} o={patternO} solidK={solid} glow={pGlow}
-      refO={sphereO > 0.001 ? 0.3 + 0.7 * sphereO : 0.3} refC={sphereO > 0.001 ? PRI : SEC} apHi={b === 2 ? pk(A, 'middle2', 1.2) : 0} />,
+      refO={sphereO > 0.001 ? 0.3 + 0.7 * sphereO : P && b >= 4 ? 0.3 * (b === 4 ? fo(A, 'directional4', 0.5) : 0) : 0.3} refC={sphereO > 0.001 ? PRI : SEC} apHi={b === 2 ? pk(A, 'middle2', 1.2) : 0} />,
   )
   if (sphereK > 0.001) els.push(<circle key="sph" cx={ax} cy={ay} r={Rr * (1 + 0.04 * sphereK)} fill="none" stroke={WARN} strokeWidth="8" opacity={0.3 * clamp(sphereK)} />)
   // ---- b0: the wrong idea, "less here"
@@ -1013,7 +1015,9 @@ function AntennasScene({ A, P }) {
         {barsO > 0.001 && (
           <g opacity={barsO}>
             <rect x={B.x} y={B.y1 - 8} width={B.unit} height="16" rx="4" fill={PRI} opacity="0.8" />
-            <rect x={B.x} y={B.y2 - 8} width={B.unit * k2} height="16" rx="4" fill={PRI} opacity="0.8" />
+            <rect x={B.x} y={B.y2 - 8} width={Math.min(B.unit * k2, B.max - B.x)} height="16" rx="4" fill={PRI} opacity="0.8" />
+            {/* past the frame's room the ×10 bar ends in a break mark (not to scale) */}
+            {B.unit * k2 > B.max - B.x && <path d={`M ${B.max - 34} ${B.y2 + 12} L ${B.max - 26} ${B.y2 - 12} M ${B.max - 24} ${B.y2 + 12} L ${B.max - 16} ${B.y2 - 12}`} stroke="var(--background)" strokeWidth="5" strokeLinecap="round" />}
             <Lt x={B.x + B.unit + 10} y={B.y1 + 7} s={19} w={700} anchor="start" fill={SEC}>×1</Lt>
             <Tag x={B.dbTag[0]} y={B.dbTag[1]} text="+ dB = ×" anchor="start" tone="neutral" o={fi(A, 'multiplies1', 0.3)} hi={pk(A, 'str1', 1.4)} />
             {A.on('double1') && !A.on('ten1') && <Lt x={B.x + B.unit * k2 + 10} y={B.y2 + 7} s={19} w={800} anchor="start" o={fi(A, 'double1', 0.3, 0.3)}>+3 dB ≈ ×2</Lt>}

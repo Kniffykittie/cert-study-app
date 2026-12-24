@@ -654,7 +654,7 @@ export function ClinicAir({ P, t = 0, reduced, layout = 'lab32', overrides, o = 
     const roomO = rid === 'waiting' ? wO : 1
     const lines = [['ssid', c.ssid], ['bssid', c.bssid]].filter(([, v]) => v && v.text)
     return (
-      <g key={rid} opacity={dflt(c.o) * roomO} data-obj="name card">
+      <g key={`card-${rid}`} opacity={dflt(c.o) * roomO} data-obj="name card">
         {lines.map(([k, v]) => {
           const [x, y, an] = at[k]
           // desktop BSSID lines are mono 19; if that would reach the room's AP icon, the line falls back to the 19 / 700 face
@@ -682,7 +682,7 @@ export function ClinicAir({ P, t = 0, reduced, layout = 'lab32', overrides, o = 
     const ro = dflt(u.o) * (rid === 'waiting' ? wO : 1)
     if (ro <= 0.001) return null
     return (
-      <g key={rid} opacity={ro} data-obj="room">
+      <g key={`room-${rid}`} opacity={ro} data-obj="room">
         {glowR(r[0], r[1], r[2] - r[0], r[3] - r[1], dflt(u.hi, 0), 12)}
         <rect x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} rx="12" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="7 6" />
       </g>
@@ -695,14 +695,14 @@ export function ClinicAir({ P, t = 0, reduced, layout = 'lab32', overrides, o = 
     const ro = dflt(u.o) * (rid === 'waiting' ? wO : 1) * dflt(u.labelO)
     if (ro <= 0.001) return null
     const [lx, ly] = G.roomLabel[rid]
-    return <OnPill key={rid} x={lx} y={ly} text={u.label || (rid === 'exam' ? 'Exam room' : 'Waiting room')} s={19} w={700} anchor="start" o={ro} />
+    return <OnPill key={`label-${rid}`} x={lx} y={ly} text={u.label || (rid === 'exam' ? 'Exam room' : 'Waiting room')} s={19} w={700} anchor="start" o={ro} />
   }
   const linkO = id => dflt(links[id]?.o, id === 'fa8' ? 0 : id === 'fa7' ? wO : 1)
   const tagEl = id => {
     const at = G.portTags[id]
     const u = portTags[id]
     if (!at || !u || dflt(u.o, 0) <= 0.001) return null
-    return <SmallPill key={id} x={at[0]} y={at[1]} text={u.text || { fa4: 'Fa0/4', fa7: 'Fa0/7', fa8: 'Fa0/8' }[id]} o={dflt(u.o, 0)} hi={dflt(u.hi, 0)} p={dflt(u.p)} />
+    return <SmallPill key={`tag-${id}`} x={at[0]} y={at[1]} text={u.text || { fa4: 'Fa0/4', fa7: 'Fa0/7', fa8: 'Fa0/8' }[id]} o={dflt(u.o, 0)} hi={dflt(u.hi, 0)} p={dflt(u.p)} />
   }
   const extra = (id, kind, at, layer) => {
     const u = nodes[id] || {}
@@ -710,7 +710,7 @@ export function ClinicAir({ P, t = 0, reduced, layout = 'lab32', overrides, o = 
     if (eo <= 0.001) return null
     const ap = G.aps.ExamAP
     const lk_ = u.link || {}
-    return <Client key={id} layer={layer} P={P} t={t} reduced={reduced} kind={u.kind || kind} x={at[0]} y={at[1]} o={eo} hi={u.hi} ghost={u.ghost} name={u.name} nameO={dflt(u.nameO, 0)} pill bars={u.bars} dropped={u.dropped} tag={u.tag} keyChip={u.keyChip} badge={u.badge} to={[ap.x, ap.y]} linkO={dflt(lk_.o, 1)} linkP={dflt(lk_.p)} flow={dflt(lk_.flow, 0)} dir={lk_.dir || 1} />
+    return <Client key={`${layer}-${id}`} layer={layer} P={P} t={t} reduced={reduced} kind={u.kind || kind} x={at[0]} y={at[1]} o={eo} hi={u.hi} ghost={u.ghost} name={u.name} nameO={dflt(u.nameO, 0)} pill bars={u.bars} dropped={u.dropped} tag={u.tag} keyChip={u.keyChip} badge={u.badge} to={[ap.x, ap.y]} linkO={dflt(lk_.o, 1)} linkP={dflt(lk_.p)} flow={dflt(lk_.flow, 0)} dir={lk_.dir || 1} />
   }
   const lapO = nodeO('VetLaptop') * dflt(laptop.o)
   return (
@@ -1184,17 +1184,20 @@ export function AirtimeLane({ P, layout = 'air', geo, o = 1, cardO = 1, title, l
                 const stroke = f > 0.5 ? FAULT : wn > 0.5 ? WARN : PRI
                 const fill = b.dashed ? 'none' : f > 0.5 ? tint(FAULT, 28) : wn > 0.5 ? tint(WARN, 26) : tint(PRI, 16)
                 const pad = text ? 3 : 6
+                // drawn only a few units past the lane's clip on each side: the clip hides the rest anyway, and a block
+                // drawn far outside the frame makes its bounding box cross the frame edge (capture lint objCut)
+                const d0 = Math.max(x0, ln.x0 - 8), d1 = Math.min(x0 + w, ln.x1 + 8)
                 return (
                   <g key={i} opacity={bo}>
-                    {glowR(x0, ln.y0 + pad, w, H - 2 * pad, dflt(b.hi, 0), 5)}
-                    <rect x={x0} y={ln.y0 + pad} width={w} height={H - 2 * pad} rx="5" fill={fill} stroke={stroke} strokeWidth={text ? 2 : 1.4} strokeDasharray={b.dashed ? '5 4' : undefined} />
+                    {glowR(d0, ln.y0 + pad, d1 - d0, H - 2 * pad, dflt(b.hi, 0), 5)}
+                    <rect x={d0} y={ln.y0 + pad} width={d1 - d0} height={H - 2 * pad} rx="5" fill={fill} stroke={stroke} strokeWidth={text ? 2 : 1.4} strokeDasharray={b.dashed ? '5 4' : undefined} />
                     {text && (() => {
                       // the label sits on the block's visible part, and only once that part is wide enough for it
                       const v0 = Math.max(x0, ln.x0), v1 = Math.min(x0 + w, ln.x1)
                       if (v1 - v0 < minW - 4) return null
                       return <Txt x={(v0 + v1) / 2} y={ln.y0 + H / 2 + 7} s={19} w={700} fill={f > 0.5 ? 'var(--error-text)' : PRI}>{text}</Txt>
                     })()}
-                    {f > 0.001 && <XBadge x={x0 + w - 2} y={ln.y0 + 2} s={0.5} o={f} />}
+                    {f > 0.001 && x0 + w <= ln.x1 + 8 && <XBadge x={x0 + w - 2} y={ln.y0 + 2} s={0.5} o={f} />}
                   </g>
                 )
               })}
@@ -1202,6 +1205,7 @@ export function AirtimeLane({ P, layout = 'air', geo, o = 1, cardO = 1, title, l
                 const ko = dflt(k.o)
                 if (ko <= 0.001 || !(k.age >= 0)) return null
                 const x = ln.x1 - k.age * rate
+                if (x > ln.x1 + 8 || x + (k.w || 0) < ln.x0 - 8) return null
                 const [ty0, ty1] = G.ticks || [ln.y1 - 8, ln.y1]
                 return (
                   <g key={`t${i}`} opacity={ko}>

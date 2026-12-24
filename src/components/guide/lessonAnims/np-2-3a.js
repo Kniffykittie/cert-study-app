@@ -51,7 +51,7 @@ const glowR = (x, y, w, h, k, rx = 8, c = WARN, pad = 5) => {
   if (!(k > 0.001)) return null
   const sc = 1 + 0.04 * clamp(k)
   const cx = x + w / 2, cy = y + h / 2
-  const W = (w + 2 * pad) * sc, H = (h + 2 * pad) * sc
+  const W = Math.max(0, (w + 2 * pad) * sc), H = Math.max(0, (h + 2 * pad) * sc)
   return <rect x={cx - W / 2} y={cy - H / 2} width={W} height={H} rx={rx + 3} fill={c} opacity={0.3 * clamp(k)} />
 }
 const burst = (A, key, x, y, r = 22, color = PRI, up) => <Burst x={x} y={y} s={A.since(key)} r={r} color={color} reduced={A.reduced} up={up} />
@@ -730,7 +730,7 @@ function BandsThree({ A, P }) {
     const lo = fi(A, blockKeys[i], 0.25) * (i === 0 ? fo(A, 'channels1', 0.2) : 1)
     return (
       <g key={i} opacity={o} data-obj="band block">
-        <rect x={x0} y={G.blockY[0]} width={x1 - x0} height={G.blockY[1] - G.blockY[0]} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+        <rect x={x0} y={G.blockY[0]} width={Math.max(0, x1 - x0)} height={G.blockY[1] - G.blockY[0]} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.2" />
         <Txt x={bc} y={G.labelY + (P ? 0 : 0)} s={19} w={800} o={lo}>{`${BANDS[i]} GHz`}</Txt>
       </g>
     )
@@ -1050,19 +1050,23 @@ function BandSteer({ A, P }) {
   if (tCrowd != null && now >= tCrowd) {
     // crowded 2.4: phones, then the reader's long block (4× a phone's) on «slow», then the cycle repeats until «slows»
     const calm = tCalm != null && now >= tCalm ? tCalm : Infinity
+    let lastEnd = tCrowd + 2.4
     push(0, 'phone', tCrowd, 1.1)
     push(0, 'phone', tCrowd + 1.3, 1.1)
     if (tSlow != null) {
       for (let c = 0; ; c++) {
         const base = tSlow + c * 10.2
-        if (base > now || base >= calm) break
-        push(0, 'reader', base, 4.8, { hi: c === 0 ? 0 : 0 })
-        ;[['phone', 5.0], ['phone', 6.3], ['tablet', 7.6], ['phone', 8.9]].forEach(([tx, d]) => { if (base + d < calm) push(0, tx, base + d, 1.1) })
+        if (base >= calm) break
+        push(0, 'reader', base, 4.8)
+        lastEnd = Math.max(lastEnd, base + 4.8)
+        ;[['phone', 5.0], ['phone', 6.3], ['tablet', 7.6], ['phone', 8.9]].forEach(([tx, d]) => { if (base + d < calm) { push(0, tx, base + d, 1.1); lastEnd = Math.max(lastEnd, base + d + 1.1) } })
       }
     }
     if (calm < Infinity) {
-      // after steering: the reader and the second tablet on 2.4, the phones' short blocks on 5
-      for (let c = 0; ; c++) { const base = calm + 0.3 + c * 6.6; if (base > now) break; push(0, 'reader', base, 4.8); push(0, 'tablet', base + 5.1, 1.2) }
+      // after steering: the reader and the second tablet on 2.4 (once the crowded blocks have played out), the phones'
+      // short blocks on 5
+      const start = Math.max(calm + 0.3, lastEnd + 0.2)
+      for (let c = 0; ; c++) { const base = start + c * 6.6; if (base > now) break; push(0, 'reader', base, 4.8); push(0, 'tablet', base + 5.1, 1.2) }
       for (let c = 0; ; c++) { const base = calm + 0.2 + c * 1.3; if (base > now) break; push(1, 'phone', base, 1.1) }
     }
   }
@@ -1072,7 +1076,7 @@ function BandSteer({ A, P }) {
   const via5 = [pTop, G.t5(pTop[0]), G.tabStop[1]]
   const probeO1 = fo(A, 'four1', 0.3)
   const readerTop = top(devs[0])
-  const r24 = [readerTop, G.t24(readerTop[0]), G.tabStop[0]]
+  const r24 = [readerTop, [G.t24(readerTop[0])[0], G.t24(readerTop[0])[1] + 6]]
   // the step list
   const stepsO = fi(A, 'four1', 0.35) * mix(1, 0.4, A.p('politer4', 0.4)) * fo(A, 'controller5', 0.4)
   const stepKeys = ['one2', 'two2', 'three2', 'four3']
@@ -1608,7 +1612,7 @@ function ChanInterfere({ A, P }) {
     return (
       <g opacity={show} data-obj="mini lane">
         <rect x={x0} y={y0} width={x1 - x0} height={h} rx="4" fill="var(--background)" stroke={SEC} strokeWidth="1.6" />
-        {[0, 1, 2].map(i => (k * 3 > i ? <rect key={i} x={x0 + 2 + i * w} y={y0 + 2} width={w - 4} height={h - 4} rx="3" fill={tint(PRI, 30)} stroke={PRI} strokeWidth="1.6" opacity={clamp(k * 3 - i)} /> : null))}
+        {[0, 1, 2].map(i => (k * 3 > i ? <rect key={i} x={x0 + 2 + i * w} y={y0 + 2} width={Math.max(0, w - 4)} height={h - 4} rx="3" fill={tint(PRI, 30)} stroke={PRI} strokeWidth="1.6" opacity={clamp(k * 3 - i)} /> : null))}
       </g>
     )
   })()

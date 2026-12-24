@@ -1036,13 +1036,15 @@ function DfsRadar({ A, P }) {
         const lim = 0.75
         const v = A.on('down3') ? mix(0.7, 0.47, A.p('down3', 0.8, 0, easeInOut)) : A.on('under3') ? mix(0.25, 0.7, A.p('under3', 0.8, 0, easeInOut)) : 0.25
         const barO = fi(A, 'cl3', 0.3)
-        g.push(<PowerMeter key="pm" P={P} box={box} o={mO} title="transmit power" limit={{ text: 'max allowed', hi: pk(A, 'maximum3', 1), at: lim }} bars={['AP', 'tab', 'tab'].map(l => ({ label: l, v, o: barO }))} />)
+        g.push(<PowerMeter key="pm" P={P} box={box} o={mO} limit={{ text: 'max allowed', hi: pk(A, 'maximum3', 1), at: lim }} bars={['AP', 'tab', 'tab'].map(l => ({ label: l, v, o: barO }))} />)
         // the chip from the AP to the meter
         if (A.on('maximum3')) {
           const mp = A.p('maximum3', 0.9, 0.2, easeInOut)
           const zb = box[3] - 34, ly = zb - (zb - box[1] - 44) * lim
           const mo = clamp(1 - (A.since('maximum3') - 1.2) / 0.5)
-          if (mo > 0.001) g.push(<TagPill key="mx" x={mix(ax + 60, (box[0] + box[2]) / 2, mp)} y={mix(ay, ly, mp)} text="max allowed" anchor="middle" o={mo} />)
+          const mpath = P ? [[236, 428], [box[0] + 66, 428], [box[0] + 66, ly]] : [[260, 412], [box[0] + 76, 412], [box[0] + 76, ly]]
+          const [mx, my] = pointAlong(mpath, mp)
+          if (mo > 0.001) g.push(<TagPill key="mx" x={mx} y={my} text="max allowed" anchor="middle" o={mo} />)
         }
         // less interference: radar and a neighbour AP get ✓
         const nO = fi(A, 'neighbors3', 0.3)
@@ -1131,14 +1133,14 @@ function DfsRadar({ A, P }) {
       const home40 = P ? [[124, 200], [144, 200], [164, 200]] : [[248, 210], [270, 210], [292, 210]]
       const home100 = P ? [[150, 260], [170, 260], [190, 260]] : [[190, 290], [212, 290], [234, 290]]
       let k = 1
-      if (b === 5) k = A.p('told5', 0.8, 0, easeInOut)
+      if (b === 5) k = A.p('told5', 0.45, 0, easeInOut)
       if (b === 6) {
-        if (A.on('again6')) k = A.p('again6', 0.8, 0, easeInOut)
-        else if (A.on('clear6')) k = 1 - A.p('clear6', 0.8, 0.3, easeInOut)
+        if (A.on('again6')) k = A.p('again6', 0.45, 0, easeInOut)
+        else if (A.on('clear6')) k = 1 - A.p('clear6', 0.45, 0.3, easeInOut)
       }
       const blink = b === 5 ? (A.on('moment5') && A.since('moment5') < 0.8 ? 1 : 0) : b === 6 ? Math.max(pk(A, 'dropping6', 0.6), 0.6 * pk(A, 'short6', 0.5)) : 0
       for (let i = 0; i < 3; i++) {
-        const kk = clamp(k * 1.25 - 0.12 * i)
+        const kk = clamp(k * 1.12 - 0.06 * i)
         const [x, y] = [mix(home100[i][0], home40[i][0], kk), mix(home100[i][1], home40[i][1], kk)]
         g.push(<MiniTab key={`mt${i}`} x={x} y={y} o={tabO} s={P ? 0.45 : 0.55} warn={blink} />)
       }
@@ -1255,6 +1257,61 @@ function ProbeChip({ x, y, text, o = 1 }) {
   if (o <= 0.001) return null
   if (!text) return <g opacity={o}><circle cx={x} cy={y} r="13" fill={SURF} stroke={PRI} strokeWidth="2.2" /><Txt x={x} y={y + 7} s={19} w={900}>?</Txt></g>
   return <TagPill x={x} y={y} text={text} anchor="middle" o={o} />
+}
+// the rooms' name cards (ClinicAir's `cards`, drawn here: inside ClinicAir a room's label and name card share the React key
+// of their room, and React leaks the label's DOM node on every render once a null slot comes before them). Desktop lines
+// start-anchored at (76 | 506, 252 / 276), the BSSID in mono 19 when it ends ≥ 8 left of the room's AP icon; phone two
+// centred lines on --surface pills under the AP's ch pill.
+function NameCard({ P, G, rid, c }) {
+  const at = G.cards[rid]
+  if (!c || !at || dflt(c.o) <= 0.001) return null
+  const ap = G.aps[rid === 'waiting' ? 'WaitingAP' : 'ExamAP']
+  return (
+    <g opacity={dflt(c.o)} data-obj="name card">
+      {[['ssid', c.ssid], ['bssid', c.bssid]].filter(([, v]) => v && v.text).map(([k, v]) => {
+        const [x, y, an] = at[k]
+        const mono = k === 'bssid' && !P && x + monoW(v.text, 19) + 6 <= ap.x - 38 * ap.s - 8
+        const full = String(v.text)
+        const W = (mono ? monoW(full, 19) : boldW(full, 19) * 0.88) + 12
+        const x0 = an === 'middle' ? x - W / 2 : x - 6
+        return (
+          <g key={k}>
+            {glowR(x0, y - 18, W, 25, dflt(v.hi, 0), 6)}
+            <rect x={x0} y={y - 16.3} width={W} height="23.2" rx="9.5" fill={SURF} />
+            <Txt x={x} y={y} s={19} w={700} anchor={an} mono={mono}>{typ(full, dflt(v.p))}</Txt>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+// the phone's pings (ClinicAir's `pings`, drawn here as dots routed through the gap between the rooms, so they never cross
+// an AP's stacked name / ch / SSID / BSSID labels): VetLaptop → the gap → the AP's side → its cable → SW1 → Records and
+// back; `fail` = amber dots that stop just above the laptop, with a "timed out" tag left of it
+function PhonePing({ G, t, reduced, k, fail, lapK, to }) {
+  if (k <= 0.001) return null
+  const ap = G.aps[to]
+  const lap = [mix(G.laptop.exam[0], G.laptop.waiting[0], lapK), mix(G.laptop.exam[1], G.laptop.waiting[1], lapK)]
+  const wait = to === 'WaitingAP'
+  const gx = wait ? 287 : 269
+  const cab = (wait ? G.links.fa7 : G.links.fa4).slice().reverse()
+  const air = [[lap[0] + (wait ? -30 : 30), lap[1] - 12], [gx, lap[1] - 30], [gx, ap.y], [ap.x + (wait ? -30 : 30), ap.y]]
+  const u = reduced ? 0.25 : (t % 1.6) / 1.6
+  if (fail > 0.5) {
+    const q = clamp(u / 0.4)
+    const [px, py] = pointAlong(air.slice(0, 2), 0.7 * q)
+    const stopped = u >= 0.4
+    return (
+      <g opacity={k}>
+        <circle cx={px} cy={py} r="7" fill={WARN} />
+        {stopped && <TagPill x={100} y={404} text="timed out" anchor="middle" warn={1} o={1 - clamp((u - 0.85) / 0.15)} />}
+      </g>
+    )
+  }
+  const full = [...air, ...cab, G.sw, ...G.links.rec, G.rec]
+  const out = u < 0.5
+  const [px, py] = pointAlong(full, out ? u * 2 : 2 - u * 2)
+  return <circle cx={px} cy={py} r="7" fill={PRI} opacity={k} />
 }
 function SsidNames({ A, P }) {
   const b = A.b, t = A.t
@@ -1432,12 +1489,14 @@ function SsidNames({ A, P }) {
       portTags={portTags}
       aps={{
         ExamAP: { arcs: 1, cell: {}, ch: { text: 'ch 1' }, beacon, hi: b === 1 ? pk(A, 'radio1', 1) : 0, off: b === 6 ? 0 : offK },
-        WaitingAP: { o: waO, arcs: 1, cell: { p: b === 3 ? A.p('six3', 0.8, 0, easeInOut) : b > 3 ? 1 : 0 }, ch: { text: 'ch 6', o: b === 3 ? fi(A, 'six3', 0.3) : b > 3 ? 1 : 0, warn: chPulse > 0.3 ? 1 : 0, hi: chPulse } },
+        WaitingAP: { o: waO, arcs: 1, cell: { rx: P ? 116 : 146, p: b === 3 ? A.p('six3', 0.8, 0, easeInOut) : b > 3 ? 1 : 0 }, ch: { text: 'ch 6', o: b === 3 ? fi(A, 'six3', 0.3) : b > 3 ? 1 : 0, warn: chPulse > 0.3 ? 1 : 0, hi: chPulse } },
       }}
-      cards={{ exam: exCard, waiting: waCard }}
       nodes={{ VetLaptop: { hi: b === 0 ? pk(A, 'dev0', 1.2) : 0 } }}
       laptop={{ k: lapK, to: lapTo, linkO: 1, linkP: lapLinkP, bars: 1 }}
-      pings={pingsK} pingFail={pingFail}>
+      pings={P ? 0 : pingsK} pingFail={pingFail}>
+      <NameCard P={P} G={G} rid="exam" c={exCard} />
+      <NameCard P={P} G={G} rid="waiting" c={waCard} />
+      {P && <PhonePing G={G} t={t} reduced={A.reduced} k={pingsK} fail={pingFail} lapK={lapK} to={lapTo} />}
       {children}
     </ClinicAir>,
   )

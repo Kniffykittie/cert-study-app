@@ -128,19 +128,23 @@ function Arrow2({ a, b, p = 1, o = 1, c = PRI, w = 2.6, dash }) {
     </g>
   )
 }
-// expanding ripples (a broadcast)
-function Ripples({ x, y, A, o = 1, r0 = 20, r1 = 200, per = 1.4 }) {
+// expanding ripples (a broadcast): dashed arcs aimed `toward` a point (±spread degrees), so they never leave the frame
+function Ripples({ x, y, A, o = 1, r0 = 20, r1 = 200, per = 1.4, toward, spread = 30 }) {
   if (!(o > 0.001)) return null
+  const mid = toward ? Math.atan2(toward[1] - y, toward[0] - x) : -Math.PI / 2
+  const sp = (spread * Math.PI) / 180
   return (
     <g opacity={o} aria-hidden="true">
       {[0, 1, 2].map(i => {
         const k = A.reduced ? (i + 1) / 3 : loop(A, per, (i * per) / 3)
-        return <circle key={i} cx={x} cy={y} r={mix(r0, r1, k)} fill="none" stroke={PRI} strokeWidth="2.2" strokeDasharray="6 6" opacity={(1 - k) * 0.8} />
+        const r = mix(r0, r1, k)
+        const a0 = mid - sp, a1 = mid + sp
+        const d = `M ${(x + r * Math.cos(a0)).toFixed(1)} ${(y + r * Math.sin(a0)).toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(x + r * Math.cos(a1)).toFixed(1)} ${(y + r * Math.sin(a1)).toFixed(1)}`
+        return <path key={i} d={d} fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="6 6" strokeLinecap="round" opacity={(1 - k) * 0.85} />
       })}
     </g>
   )
 }
-
 // a padlock (a protected link)
 function Lock({ x, y, o = 1, s = 0.8 }) {
   if (!(o > 0.001)) return null
@@ -644,7 +648,7 @@ function ApJoin({ A, P }) {
     }
   const ports = {
     'CoreSW-LAP1': { o: b === 0 ? pp(A, 'five0', 0.3) : b <= 3 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.3) : 0, at: 0.5 },
-    gi01: { o: b < 4 ? 1 : 0, at: 0.45 },
+    gi01: { o: b < 3 ? 1 : b === 3 ? 1 - pp(A, 'broadcast3', 0.2, 0.45) * (1 - pp(A, 'broadcast3', 0.3, 1.4)) : 0, at: 0.45 },
   }
   const hulls = { v60: { o: hullO, glow: 0.6 * hullGlow, label: 'VLAN 60', labelO: P ? 1 : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : b === 3 ? pp(A, 'share3', 0.4, 0.3) : 1, ...(P ? { labelAt: [500, 110, 'end'] } : {}) } }
   // ---- chips riding the map
@@ -695,7 +699,7 @@ function ApJoin({ A, P }) {
   const qO = b === 1 ? pp(A, 'finds1', 0.3) : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : b === 3 ? 1 - pp(A, 'broadcast3', 0.3, 0.8) : 0
   kids.push(<QDisc key="q" x={L1[0] + (P ? 32 : 40)} y={L1[1] - (P ? 34 : 40)} o={qO} />)
   const ripO = b === 1 ? pp(A, 'broadcasting1', 0.3) * (1 - pp(A, 'option1', 0.4, 1.2)) : b === 3 ? pp(A, 'broadcast3', 0.3) * (1 - pp(A, 'thirtythree3', 0.4)) : 0
-  kids.push(<Ripples key="rip" A={A} x={L1[0]} y={L1[1]} o={ripO} r1={P ? 230 : 250} />)
+  kids.push(<Ripples key="rip" A={A} x={L1[0]} y={L1[1]} o={ripO} r1={P ? 190 : 200} toward={W1} spread={P ? 20 : 30} />)
   // b2: the DHCP offer card (desktop under the map, phone in the band)
   if (b === 2 || (b === 3 && !on(A, 'share3', 0.4))) {
     const cO = b === 2 ? pp(A, 'numbered2', 0.4) : 1 - pp(A, 'share3', 0.4)
@@ -716,9 +720,10 @@ function ApJoin({ A, P }) {
   if (b === 3) {
     const k = pp(A, 'broadcast3', 1.2, 0.5, lin)
     const hereO = pp(A, 'broadcast3', 0.3, 0.5)
-    const path = hqPath(G, ['WLC1', 'CoreSW', 'LAP1']).concat([addrAt])
+    // starts just right of WLC1, so the wide chip never crosses the frame's left edge
+    const path = [[Math.max(W1[0], P ? 130 : 124), W1[1]], ...hqPath(G, ['CoreSW', 'LAP1']), addrAt]
     const at = along(path, k)
-    kids.push(<g key="here" opacity={hereO}><RideChip x={at[0]} y={at[1]} text="here: 10.61.60.2" tone="ok" /><OkDot x={at[0] + bw('here: 10.61.60.2', 19, 800) / 2 + 22} y={at[1]} o={k > 0.98 ? 1 : 0} /></g>)
+    if (hereO > 0.001) kids.push(<g key="here" opacity={hereO}><RideChip x={at[0]} y={at[1]} text="here: 10.61.60.2" tone="ok" /><OkDot x={at[0] + bw('here: 10.61.60.2', 19, 800) / 2 + 22} y={at[1]} o={k > 0.98 ? 1 : 0} /></g>)
     const ls = P ? { y: 576 } : { y: 452 }
     kids.push(<LabStrip key="lab" P={P} y={ls.y} lab={33} text={P ? 'LAP1 and LAP2 find WLC1' : 'LAP1 and LAP2 find WLC1 by broadcast'} sub={P ? 'by broadcast' : undefined} o={pp(A, 'thirtythree3', 0.3)} p={tpc(A, 'thirtythree3', 'Lab 33 · LAP1 and LAP2 find WLC1 by broadcast')} />)
   }

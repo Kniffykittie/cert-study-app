@@ -582,11 +582,13 @@ export const AIR = {
 export function AirScene({ P, t = 0, reduced, o = 1, cellO = 0.35, cellHi = 0, lap = {}, under, children }) {
   if (o <= 0.001) return null
   return (
-    <g opacity={o} data-obj="air scene">
+    <g opacity={o}>
       {under}
+      <g data-obj="air scene">
       <ClinicAir P={P} t={t} reduced={reduced} layout="exam" aps={{ ExamAP: { cell: { o: cellO, hi: cellHi } } }} nodes={{ VetLaptop: { nameO: 1, keyChip: lap.keyChip, badge: lap.badge } }} laptop={{ linkO: dflt(lap.linkO, 0), flow: dflt(lap.flow, 0), dir: lap.dir || 1 }}>
         {children}
       </ClinicAir>
+      </g>
     </g>
   )
 }
@@ -715,12 +717,12 @@ function WifiOpen({ A, P }) {
             {STAFF5.map((id, i) => {
               const f = fly[i]
               if (!(f > 0.001 && f < 0.999)) return null
-              const from = P ? [kc[0] + 20, kc[1]] : [kc[0] - keyChipW('one passphrase') / 2 + 20, kc[1]]
+              const from = P ? [kc[0] + 20, kc[1] - 24] : [kc[0] - keyChipW('one passphrase') / 2 + 20, kc[1] + 24]
               const to = glyphAt(P, G, id)
               const pt = lerp2(from, to, f)
-              return <KeyGlyph key={id} x={pt[0]} y={pt[1] - Math.sin(Math.PI * f) * 30} />
+              return <KeyGlyph key={id} x={pt[0]} y={pt[1] + (P ? -1 : 1) * Math.sin(Math.PI * f) * 12} />
             })}
-            {vetFly > 0.001 && vetFly < 0.999 && (() => { const from = P ? [kc[0] + 20, kc[1]] : [kc[0] - keyChipW('one passphrase') / 2 + 20, kc[1]]; const pt = lerp2(from, glyphAt(P, G, 'vetPhone'), vetFly); return <KeyGlyph x={pt[0]} y={pt[1] - Math.sin(Math.PI * vetFly) * 40} /> })()}
+            {vetFly > 0.001 && vetFly < 0.999 && (() => { const from = P ? [kc[0] + 20, kc[1] - 24] : [kc[0] + keyChipW('one passphrase') / 2 - 20, kc[1] + 24]; const pt = lerp2(from, glyphAt(P, G, 'vetPhone'), vetFly); return <KeyGlyph x={pt[0]} y={pt[1] + (P ? -1 : 1) * Math.sin(Math.PI * vetFly) * 16} /> })()}
             {STAFF5.map((id, i) => { const [x, y] = glyphAt(P, G, id); return typed[i] > 0.001 ? <circle key={`g${id}`} cx={x} cy={y} r="17" fill={WARN} opacity={0.32 * typed[i]} /> : null })}
             {(() => { const k = pk(A, 'saved1', 1.4, 0.8); const [x, y] = glyphAt(P, G, 'vetPhone'); return k > 0.001 ? <circle cx={x} cy={y} r="17" fill={WARN} opacity={0.32 * k} /> : null })()}
             {/* b3: "update" replaces each glyph */}

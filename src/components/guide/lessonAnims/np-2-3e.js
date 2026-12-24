@@ -1454,9 +1454,11 @@ function GuestLayers({ A, P }) {
   const half = pp(A, 'halfway0', 0.3) * (1 - pp(A, 'job0', 0.3))
   els.push(<TopChip key="half" P={P} text="halfway ✓ pages 8–9" o={half} glow={bmp(A, 'hardest0', 1.2)} />)
   const pr = since(A, 'promised2')
-  const cbO = Number.isFinite(pr) && pr >= 0 ? clamp(Math.min(pr / 0.3, (2.8 - pr) / 0.3)) : 0
+  // the dock chip steps aside first, the callback chip comes in after it (and leaves before the dock returns): never both
+  const cbO = Number.isFinite(pr) && pr >= 0 ? clamp(Math.min((pr - 0.3) / 0.3, (2.8 - pr) / 0.3)) : 0
+  const dkHide = Number.isFinite(pr) && pr >= 0 ? clamp(Math.min(pr / 0.25, (3.1 - pr) / 0.25)) : 0
   els.push(<TopChip key="p1cb" P={P} text={P ? 'Part 1: SSID → own VLAN' : 'Part 1: each SSID → its own VLAN'} o={cbO} />)
-  els.push(<Dock key="dock" P={P} A={A} text="3 · Waiting room" o={pp(A, 'job0', 0.3, 0.2) * (1 - cbO)} hiKey="job0" />)
+  els.push(<Dock key="dock" P={P} A={A} text="3 · Waiting room" o={pp(A, 'job0', 0.3, 0.2) * (1 - dkHide)} hiKey="job0" />)
   return <g>{els}</g>
 }
 // the latest of a list of [cue, text] steps whose cue has fired: { text, p (typing), k }
@@ -2153,8 +2155,8 @@ function DotSteps({ A, P }) {
     const bO = 1 - pp(A, 'four7', 0.4)
     const dg = glowOn(A, 'different6', 1.6)
     if (!P) {
-      els.push(<Pill key="doc" x={440} y={486} text="doctor → VLAN 10" anchor="start" o={pp(A, 'doctors6', 0.3) * bO} hi={dg} />)
-      els.push(<Pill key="rec" x={660} y={486} text="reception → another VLAN" anchor="start" o={pp(A, 'reception6', 0.3) * bO} hi={dg} />)
+      els.push(<Pill key="doc" x={280} y={486} text="doctor → VLAN 10" anchor="start" o={pp(A, 'doctors6', 0.3) * bO} hi={dg} />)
+      els.push(<Pill key="rec" x={500} y={486} text="reception → another VLAN" anchor="start" o={pp(A, 'reception6', 0.3) * bO} hi={dg} />)
     } else {
       els.push(<g key="doc" opacity={pp(A, 'doctors6', 0.3) * bO}><PersonGlyph x={44} y={588} s={0.7} /><TLine x={72} y={594} text="doctor → VLAN 10" w={800} hi={dg} /></g>)
       els.push(<g key="rec" opacity={pp(A, 'reception6', 0.3) * bO}><PersonGlyph x={44} y={626} s={0.7} /><TLine x={72} y={632} text="reception → another VLAN" w={800} hi={dg} /></g>)
