@@ -46,7 +46,7 @@ const ch_2_3 = {
       blocks: [
         { type: 'p', text: `**What it is.** The band decides how far a signal reaches and how much room there is for channels. Lower frequencies pass through walls and travel farther; higher frequencies fade faster but have much more spectrum (more and wider channels).` },
         { type: 'table', title: 'Choosing a band', head: ['Band', 'Strengths', 'Weaknesses', 'Typical use'], rows: [
-          ['2.4 GHz', 'Longest range, best through walls and floors; every Wi-Fi device supports it', 'Only three non-overlapping channels in the U.S.; crowded; microwave ovens, Bluetooth, and baby monitors share it', 'Older and simple devices (printers, sensors, smart plugs), coverage at the edges'],
+          ['2.4 GHz', 'Longest range, best through walls and floors; almost every Wi-Fi device supports it', 'Only three non-overlapping channels in the U.S.; crowded; microwave ovens, Bluetooth, and baby monitors share it', 'Older and simple devices (printers, sensors, smart plugs), coverage at the edges'],
           ['5 GHz', 'Many more channels (about 25 at 20 MHz in the U.S.); less interference; faster', 'Shorter range; some channels must watch for radar', 'Most laptops, phones, and tablets today'],
           ['6 GHz', 'A large, clean band: up to 59 channels at 20 MHz in the U.S.; only new devices, no older ones slowing it down', 'Shortest range; needs Wi-Fi 6E or Wi-Fi 7 devices; must use WPA3 (or Enhanced Open on an open network)', 'Dense, high-speed areas: conference rooms, lecture halls, new offices'],
         ] },
@@ -90,15 +90,15 @@ const ch_2_3 = {
         ] },
         { type: 'p', text: `**Why 5 GHz channel numbers jump.** In 5 GHz the numbers still go up in 5 MHz steps, but a 20 MHz channel covers four of them, so only every fourth number is used: 36, 40, 44, 48, and so on. Because they are already spaced out, neighbouring 5 GHz channels don't overlap the way 2.4 GHz ones do.` },
         { type: 'example', title: 'Worked example: width for a busy floor vs a single office', blocks: [
-          { type: 'p', text: `A small office with one AP and no neighbours can use 80 MHz on 5 GHz: there's nobody to share with, so the extra speed is free. A hospital floor with 20 APs is different. At 80 MHz, the six channels repeat so often that neighbouring APs share airtime. Dropping to 20 or 40 MHz gives each AP its own channel, and the floor carries more total traffic even though each AP's top speed is lower.` },
+          { type: 'p', text: `A small office with one AP and no neighbours can use 80 MHz on 5 GHz: there's nobody to share with, so the extra speed is free. A hospital floor with 20 APs is different. At 80 MHz, the six channels repeat so often that neighbouring APs share airtime. Dropping to 20 or 40 MHz gives many more channels (about 25 at 20 MHz), so neighbouring APs no longer have to share one, and the floor carries more total traffic even though each AP's top speed is lower.` },
         ] },
-        { type: 'analogy', text: `Channels are like lanes on a motorway. Two cars in the same lane (same channel) take turns; two cars straddling the line between lanes (overlapping channels) scrape each other. Bonding channels is like merging two lanes into one wide lane for a big truck: one vehicle moves more, but there are fewer lanes for everyone else.` },
-        { type: 'table', title: 'The motorway, mapped', head: ['Motorway', 'Wi-Fi'], rows: [
+        { type: 'analogy', text: `Channels are like lanes on a road where every lane is only as wide as one car and crosses a one-lane bridge. Cars in the same lane (same channel) take turns crossing the bridge; two cars straddling the line between lanes (overlapping channels) scrape each other. Bonding channels is like merging two lanes into one wide lane for a big truck: one vehicle moves more, but there are fewer lanes for everyone else.` },
+        { type: 'table', title: 'The road, mapped', head: ['Road', 'Wi-Fi'], rows: [
           ['A lane', 'A 20 MHz channel'],
-          ['Cars taking turns in one lane', 'Co-channel APs sharing airtime'],
+          ['Cars taking turns at a lane\'s one-lane bridge', 'Co-channel APs sharing airtime'],
           ['Straddling two lanes', 'Overlapping channels (1 and 3)'],
           ['Merging two lanes for a wide load', 'Bonding to 40 or 80 MHz'],
-          ['Where it breaks', 'Cars in one lane can travel together at once; radios on one channel truly can\'t send at the same moment. And radio lanes leak at the edges in a way painted lanes don\'t.'],
+          ['Where it breaks', 'A car waits only at the bridge, but a radio waits for every frame it sends. And radio lanes leak at the edges in a way painted lanes don\'t, which is why Wi-Fi channels must be five apart, not just next door.'],
         ] },
         { type: 'recap', items: [
           `2.4 GHz channels are 5 MHz apart but about 20 MHz wide, so only 1, 6, and 11 don't overlap (U.S.).`,
@@ -113,7 +113,7 @@ const ch_2_3 = {
       blocks: [
         { type: 'p', text: `Radio spectrum is regulated by each country. In the U.S. that's the FCC; in Europe, rules come from ETSI (the European Telecommunications Standards Institute) and national regulators. Each set of rules is called a **[[regulatory-domain|regulatory domain]]**, and it decides three things for Wi-Fi:` },
         { type: 'list', items: [
-          `**Which channels are allowed.** 2.4 GHz channels 12 and 13 are allowed in much of Europe and Asia but not for normal Wi-Fi use in the U.S.; channel 14 existed only in Japan for old 802.11b. Parts of 6 GHz are open in the U.S. but only the lower part is open in Europe.`,
+          `**Which channels are allowed.** 2.4 GHz channels 12 and 13 are allowed in much of Europe and Asia but not for normal Wi-Fi use in the U.S.; channel 14 existed only in Japan for old 802.11b. All of 6 GHz is open for Wi-Fi in the U.S., but only the lower part is open in Europe.`,
           `**How much power** an AP may transmit on each channel.`,
           `**Extra duties** on some channels, such as watching for radar.`,
         ] },
@@ -125,7 +125,7 @@ const ch_2_3 = {
         ] },
         { type: 'p', text: `In the U.S. the DFS channels are 52–64 and 100–144. Channels 36–48 and 149–165 need no radar checks. So a site near an airport might plan its 5 GHz channels from the non-DFS sets to avoid surprise channel changes, at the cost of having fewer channels to choose from.` },
         { type: 'example', title: 'Worked example: the AP that keeps moving', blocks: [
-          { type: 'p', text: `Brightwater's North clinic is two miles from a regional airport. Twice a day, staff tablets drop off Wi-Fi for a few seconds. The AP's log shows "radar detected on channel 100, moving to channel 40." That's DFS doing its job, not a fault. The fix is a channel plan that avoids DFS channels (36–48 and 149–165) for that AP, accepting fewer channels in exchange for stability.` },
+          { type: 'p', text: `Brightwater's North clinic is two miles from a regional airport. Twice a day, staff tablets drop off Wi-Fi for a few seconds. The AP's log shows "radar detected on channel 100, moving to channel 40." Channel 100 is the AP's configured channel, so after the 30-minute wait it moves back, and the next radar sweep moves it off again. That's DFS doing its job, not a fault. The fix is a channel plan that avoids DFS channels (36–48 and 149–165) for that AP, accepting fewer channels in exchange for stability.` },
         ] },
         { type: 'recap', items: [
           `Each country's regulatory domain sets allowed channels, power limits, and duties; set the AP's country correctly.`,
@@ -236,7 +236,7 @@ const ch_2_3 = {
         ] },
         { type: 'p', text: `**Compatibility.** Older devices can't do WPA3. **Transition mode** lets one network name accept WPA3 from new devices and WPA2 from old ones while you migrate. It is less strict than WPA3-only (an attacker can trick a device into using the weaker WPA2 option, and protected management frames are optional), so it's a step, not the destination. Remember that **6 GHz requires WPA3** (or Enhanced Open): WPA2 isn't allowed there at all.` },
         { type: 'example', title: 'Worked example: upgrading Brightwater', blocks: [
-          { type: 'p', text: `The clinic runs WPA2-Personal with AES. The new tablets support WPA3, but the card reader doesn't. Plan: WPA2/WPA3 transition mode on Brightwater-Staff for now; move the card reader to its own WPA2 network with a long passphrase on a restricted VLAN; switch Staff to WPA3-only once the reader is replaced.` },
+          { type: 'p', text: `The clinic runs WPA2-Personal with AES. The new tablets support WPA3, but two older staff laptops and the card reader don't. Plan: move the card reader to its own WPA2 network with a long passphrase on a restricted VLAN (it will never get WPA3); run WPA2/WPA3 transition mode on Brightwater-Staff while the two old laptops are replaced; switch Staff to WPA3-only once the last of them is gone.` },
         ] },
         { type: 'note', text: `**Turn off WPS.** Wi-Fi Protected Setup lets a device join by pressing a button on the router or typing an 8-digit PIN. The PIN is checked in two halves, so it can be guessed in hours, and then the attacker learns the real passphrase. Disable WPS on every AP and home router you manage.` },
         { type: 'recap', items: [
@@ -334,7 +334,7 @@ const ch_2_3 = {
           `A lightweight AP boots and gets an IP address by DHCP. It has no useful configuration of its own.`,
           `It finds a controller: by broadcasting on its local subnet, from a DHCP option, or from DNS. (Besides an address, DHCP can hand out extra numbered settings called options: option 3 is the default gateway, option 6 is DNS, and option 43 carries vendor-specific information, here the controller's address.)`,
           `It builds a [[capwap|CAPWAP]] tunnel to the controller: UDP 5246 for control messages and UDP 5247 for data.`,
-          `The controller downloads its configuration (SSIDs, security, VLAN mapping) and may update its software.`,
+          `The AP downloads its configuration (SSIDs, security, VLAN mapping) from the controller, which may also update the AP's software.`,
           `The controller keeps managing it: choosing channels and power across all APs, coordinating roaming, and spotting rogue APs (APs plugged into the network without permission) and evil twins (APs nearby that copy the clinic's SSID to lure clients; chapter 4.2).`,
         ] },
         { type: 'p', text: `**Where the users' data goes.** In the usual **local mode**, every client frame travels inside the CAPWAP tunnel to the controller, which puts it on the right VLAN. That makes VLAN mapping and roaming simple, because every AP's traffic appears in one place. At a branch office, sending everything back to a controller at headquarters wastes the WAN link, so APs can run in **FlexConnect** mode instead: the controller still manages them, but client traffic goes straight onto the local switch.` },

@@ -5161,7 +5161,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'A second AP, the same network name',
           story: 'Dana: "Same name, same password, different channel. To a laptop it\'s one network with two doors."',
           commandsOn: 'WaitingAP — Config tab',
-          content: 'Add an AccessPoint-PT (Network Devices → Wireless Devices) with the Display Name WaitingAP. Connect its Port 0 to SW1 FastEthernet0/7 with a Copper Straight-Through cable.\nClick WaitingAP → Config → Port 1 and set:\n• SSID: Brightwater-Staff\n• Channel: a channel that doesn\'t overlap ExamAP\'s 6 (five channels from ExamAP\'s 1, so they don\'t overlap)\n• Authentication: WPA2-PSK, PSK Pass Phrase: Clinic2026!, Encryption Type: AES\nAdd WaitingAP\'s row to your survey table.',
+          content: 'Add an AccessPoint-PT (Network Devices → Wireless Devices) with the Display Name WaitingAP. Connect its Port 0 to SW1 FastEthernet0/7 with a Copper Straight-Through cable.\nClick WaitingAP → Config → Port 1 and set:\n• SSID: Brightwater-Staff\n• Channel: 6 (five channels from ExamAP\'s 1, so they don\'t overlap)\n• Authentication: WPA2-PSK, PSK Pass Phrase: Clinic2026!, Encryption Type: AES\nAdd WaitingAP\'s row to your survey table.',
           commands: [],
           verify: 'Port 0 to SW1 turns green. Your table now has two rows with the same SSID, two different BSSIDs, and channels five or more apart (for example 1 and 6). VetLaptop stays on Brightwater-Staff (it may even move to WaitingAP; that\'s fine, it\'s the same network).',
           hints: ['The channel list may show channels 1–11 or 1–13 depending on your version. Stick to 1, 6, and 11.', 'The SSID is case-sensitive: "brightwater-staff" would be a different network.'],
