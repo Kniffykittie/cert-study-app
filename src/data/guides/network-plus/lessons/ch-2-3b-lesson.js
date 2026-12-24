@@ -473,7 +473,7 @@ const LESSON_2_3B = {
         // b4
         {
           say: 'Job two, done. One more on this page: turn off WPS, Wi-Fi Protected Setup. It lets a device join with a button or an eight-digit PIN, but the PIN is checked in two halves, so the attacker guesses each half separately, and it falls in hours. Then the attacker learns the real passphrase. Turn it off on every access point and home router you manage.',
-          cues: { done4: 'done', wps4: 'wps', button4: 'button', eightdigit4: 'eightdigit', halves4: 'halves', separately4: 'separately', hours4: 'hours', passphrase4: 'passphrase', off4: 'off', router4: 'router' },
+          cues: { done4: 'done', wps4: 'wps', button4: 'button', eightdigit4: 'eightdigit', halves4: 'halves', separately4: 'separately', hours4: 'hours', passphrase4: 'passphrase', off4: 'off#2', router4: 'router' },
           sfx: [['chime', 'done4']],
         },
         // b5 (exam pin)
@@ -533,7 +533,7 @@ const LESSON_2_3B = {
         // b3
         {
           say: 'Why lock everything until the server says yes? Until then, the laptop is a stranger. If the access point let it ask for an address, or reach a server first, a stranger would already be on your network.',
-          cues: { why3: 'why', stranger3: 'stranger', address3: 'address', server3: 'server', stranger3k2: 'stranger#2', network3: 'network' },
+          cues: { why3: 'why', stranger3: 'stranger', address3: 'address', server3: 'server#2', stranger3k2: 'stranger#2', network3: 'network' },
         },
         // b4
         {
@@ -944,7 +944,7 @@ const LESSON_2_3B = {
         // b2
         {
           say: 'Typical site: a home or small office, against a campus, a hospital or a school. And the exam clues: configure each access point individually, against central management, a controller, CAPWAP, or LWAP, short for lightweight access point.',
-          cues: { typical2: 'typical', office2: 'office', school2: 'school', clues2: 'clues', individually2: 'individually', lwap2: 'lwap', point2: 'point', central2: 'central' },
+          cues: { typical2: 'typical', office2: 'office', school2: 'school', clues2: 'clues', individually2: 'individually', lwap2: 'lwap', point2: 'point#2', central2: 'central' },
         },
         // b3
         {
@@ -980,7 +980,7 @@ const LESSON_2_3B = {
         // b3
         {
           say: 'And the wrong answers are wrong for reasons you know now. Autonomous with WPA2-Personal means forty separate configurations and one shared passphrase. A hidden SSID adds no security. And an open SSID with a portal suits guests, not staff.',
-          cues: { wrong3: 'wrong', autonomous3: 'autonomous', passphrase3: 'passphrase', hidden3: 'hidden', portal3: 'portal', staff3: 'staff' },
+          cues: { wrong3: 'wrong', autonomous3: 'autonomous', forty3: 'forty', passphrase3: 'passphrase', hidden3: 'hidden', portal3: 'portal', staff3: 'staff' },
         },
         // b4
         {
