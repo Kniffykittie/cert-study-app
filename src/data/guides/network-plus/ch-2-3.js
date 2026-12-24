@@ -16,7 +16,7 @@ const ch_2_3 = {
         { type: 'p', text: `Chapter 1.5 introduced the 802.11 standards and the three Wi-Fi bands. (A wireless access point is often written WAP in exam questions; it's the same thing as an AP.) This chapter is about the decisions you make when you **install and configure** Wi-Fi: which band and channel each access point uses, how networks are named, how devices prove who they are, how guests are kept apart, and how many access points are managed. Exam questions describe a site ("a busy clinic," "two buildings across a road," "a coffee shop") and ask which choice fits.` },
         { type: 'p', text: `Three facts about radio shape everything that follows:` },
         { type: 'list', items: [
-          `**The air is shared.** Every device on the same channel in range hears every other. Only one can transmit at a time, so Wi-Fi is half duplex: devices listen first and wait for a quiet moment ([[csmaca|CSMA/CA]]). The time a channel spends carrying one device's transmission is called **airtime**, and it's the real resource every device competes for. Ten laptops on one channel share its airtime, much like ten people sharing one walkie-talkie frequency.`,
+          `**The air is shared.** Every device on the same channel in range hears every other. Only one can transmit at a time, so Wi-Fi is half duplex: devices listen first, wait for a quiet moment, and rely on an acknowledgment for each frame that arrives ([[csmaca|CSMA/CA]]). The time a channel spends carrying one device's transmission is called **airtime**, and it's the real resource every device competes for. Ten laptops on one channel share its airtime, much like ten people sharing one walkie-talkie frequency.`,
           `**A radio signal has a frequency.** Frequency is how many times per second the radio wave repeats, measured in hertz. Wi-Fi works in three ranges of frequencies called **bands**: 2.4 GHz, 5 GHz, and 6 GHz (GHz means billions of cycles per second). Smaller amounts are measured in MHz (megahertz, millions of cycles per second): 1 GHz = 1,000 MHz. Channel widths are given in MHz.`,
           `**Each band is divided into channels.** A **channel** is a numbered slice of the band. Two access points on the same channel share airtime; two on well-separated channels can both talk at once without hearing each other.`,
         ] },
@@ -48,7 +48,7 @@ const ch_2_3 = {
         { type: 'table', title: 'Choosing a band', head: ['Band', 'Strengths', 'Weaknesses', 'Typical use'], rows: [
           ['2.4 GHz', 'Longest range, best through walls and floors; every Wi-Fi device supports it', 'Only three non-overlapping channels in the U.S.; crowded; microwave ovens, Bluetooth, and baby monitors share it', 'Older and simple devices (printers, sensors, smart plugs), coverage at the edges'],
           ['5 GHz', 'Many more channels (about 25 at 20 MHz in the U.S.); less interference; faster', 'Shorter range; some channels must watch for radar', 'Most laptops, phones, and tablets today'],
-          ['6 GHz', 'A large, clean band: up to 59 channels at 20 MHz in the U.S.; only new devices, no older ones slowing it down', 'Shortest range; needs Wi-Fi 6E or Wi-Fi 7 devices; must use WPA3', 'Dense, high-speed areas: conference rooms, lecture halls, new offices'],
+          ['6 GHz', 'A large, clean band: up to 59 channels at 20 MHz in the U.S.; only new devices, no older ones slowing it down', 'Shortest range; needs Wi-Fi 6E or Wi-Fi 7 devices; must use WPA3 (or Enhanced Open on an open network)', 'Dense, high-speed areas: conference rooms, lecture halls, new offices'],
         ] },
         { type: 'p', text: `**Why the older devices matter.** A device that only speaks 802.11b or 802.11g can't see 5 or 6 GHz networks at all. And on any channel, a slow device takes longer to send the same data, so it uses more of the shared airtime. Keeping fast devices on 5 or 6 GHz and slow ones on 2.4 GHz helps everyone.` },
         { type: 'p', text: `**[[band-steering|Band steering]]** is how a dual-band access point nudges capable devices onto the faster band. The AP broadcasts the **same network name** on both 2.4 GHz and 5 GHz. When a device looks for networks, it sends probe requests (short "is anyone there?" messages) on both bands. Here is how steering works:` },
@@ -60,7 +60,7 @@ const ch_2_3 = {
         ] },
         { type: 'p', text: `Some APs also use a newer, politer method: once a device is connected, the AP can send it a suggestion to move to a better AP or band (an 802.11v "BSS transition" request; BSS is defined on the SSID page). The device may ignore it. Either way, band steering only works when both bands carry the same network name and security, so the device sees one network rather than two.` },
         { type: 'example', title: 'Worked example: the waiting room', blocks: [
-          { type: 'p', text: `Brightwater's waiting room has an old card reader that only supports 802.11g, a dozen visitors' phones, and two staff tablets. One AP with the same network name on both bands, plus band steering, puts the phones and tablets on 5 GHz. The card reader stays on 2.4 GHz, where it no longer slows everyone else down.` },
+          { type: 'p', text: `Picture Brightwater's waiting room with a dual-band AP (Lab 32's WaitingAP is a single 2.4 GHz radio): it serves an old card reader that only supports 802.11g, a dozen visitors' phones, and two staff tablets. One AP with the same network name on both bands, plus band steering, puts the phones and tablets on 5 GHz. The card reader stays on 2.4 GHz, where it no longer slows everyone else down.` },
         ] },
         { type: 'note', text: `Band steering isn't something the client asks for; it's an AP or controller feature. If a question says "devices keep choosing the slower band even though they support the faster one," band steering is the answer. If it says "a printer can't see the network," check that the printer's band is still being broadcast.` },
         { type: 'recap', items: [
@@ -296,7 +296,7 @@ const ch_2_3 = {
         { type: 'steps', items: [
           `A separate SSID, such as Brightwater-Guest, so guests never join the staff network.`,
           `Its own VLAN and subnet on the wired side, so guest traffic is separated from staff traffic at layer 2.`,
-          `A firewall rule or ACL that allows the guest subnet out to the internet but blocks every internal range (all the RFC 1918 private addresses from chapter 1.7, except the guest subnet's own DNS and gateway).`,
+          `A firewall rule or ACL that allows the guest subnet out to the internet but blocks every internal range (all the RFC 1918 private addresses from chapter 1.7, except what guests need: DHCP for an address, and the guest subnet's own DNS server and gateway).`,
           `Client isolation on the AP: it refuses to pass frames from one wireless client directly to another on the same SSID, so guests can't reach each other's devices either.`,
           `Optional limits: bandwidth per device, time limits, and blocked content categories.`,
         ] },

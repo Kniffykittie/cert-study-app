@@ -5144,9 +5144,9 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Name, channel, and BSSID',
           story: 'Dana: "Before we add anything, write down exactly what ExamAP is broadcasting. The name is only half of it."',
           commandsOn: 'ExamAP — Config tab; VetLaptop — Desktop tab',
-          content: 'Open brightwater-2-1-backup.pkt and save a copy as brightwater-2-3-waiting.pkt. Wait for every link to turn green.\nClick ExamAP → Config → Port 1 (the radio) and write down the SSID, channel, authentication, and encryption. Then hover the mouse over ExamAP on the canvas: the pop-up lists each port with its MAC address. Write down Port 1\'s MAC address.\nOn VetLaptop, open Desktop → PC Wireless and look at the Link Information page.',
+          content: 'Open brightwater-2-1-backup.pkt and save a copy as brightwater-2-3-waiting.pkt. Wait for every link to turn green.\nClick ExamAP → Config → Port 1 (the radio) and write down the SSID, channel, authentication, and encryption. If the channel isn\'t 1, set it to 1 now, so your plan matches the rest of this lab. Then hover the mouse over ExamAP on the canvas: the pop-up lists each port with its MAC address. Write down Port 1\'s MAC address.\nOn VetLaptop, open Desktop → PC Wireless and look at the Link Information page.',
           commands: [],
-          verify: 'ExamAP\'s Port 1 shows SSID Brightwater-Staff, WPA2-PSK, AES, and a 2.4 GHz channel (often 1 or 6). The pop-up shows a MAC address for Port 1 (the radio) that is different from Port 0 (the Ethernet port). PC Wireless shows VetLaptop connected to Brightwater-Staff with a signal-strength bar.',
+          verify: 'ExamAP\'s Port 1 shows SSID Brightwater-Staff, WPA2-PSK, AES, and 2.4 GHz channel 1. The pop-up shows a MAC address for Port 1 (the radio) that is different from Port 0 (the Ethernet port). PC Wireless shows VetLaptop connected to Brightwater-Staff with a signal-strength bar.',
           hints: ['If the pop-up doesn\'t list the MACs, open VetLaptop → PC Wireless → Connect and select Brightwater-Staff: Site Information shows the AP\'s MAC address (the BSSID).', 'Every radio has its own MAC address; that radio address is what a Wi-Fi survey tool shows as the BSSID.'],
           checkpoint: {
             question: 'Which value would a Wi-Fi survey tool show as ExamAP\'s BSSID?',
@@ -5161,7 +5161,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'A second AP, the same network name',
           story: 'Dana: "Same name, same password, different channel. To a laptop it\'s one network with two doors."',
           commandsOn: 'WaitingAP — Config tab',
-          content: 'Add an AccessPoint-PT (Network Devices → Wireless Devices) with the Display Name WaitingAP. Connect its Port 0 to SW1 FastEthernet0/7 with a Copper Straight-Through cable.\nClick WaitingAP → Config → Port 1 and set:\n• SSID: Brightwater-Staff\n• Channel: a channel that doesn\'t overlap ExamAP\'s (if ExamAP is on 1, use 6; if it\'s on 6, use 1 or 11)\n• Authentication: WPA2-PSK, PSK Pass Phrase: Clinic2026!, Encryption Type: AES\nAdd WaitingAP\'s row to your survey table.',
+          content: 'Add an AccessPoint-PT (Network Devices → Wireless Devices) with the Display Name WaitingAP. Connect its Port 0 to SW1 FastEthernet0/7 with a Copper Straight-Through cable.\nClick WaitingAP → Config → Port 1 and set:\n• SSID: Brightwater-Staff\n• Channel: a channel that doesn\'t overlap ExamAP\'s 6 (five channels from ExamAP\'s 1, so they don\'t overlap)\n• Authentication: WPA2-PSK, PSK Pass Phrase: Clinic2026!, Encryption Type: AES\nAdd WaitingAP\'s row to your survey table.',
           commands: [],
           verify: 'Port 0 to SW1 turns green. Your table now has two rows with the same SSID, two different BSSIDs, and channels five or more apart (for example 1 and 6). VetLaptop stays on Brightwater-Staff (it may even move to WaitingAP; that\'s fine, it\'s the same network).',
           hints: ['The channel list may show channels 1–11 or 1–13 depending on your version. Stick to 1, 6, and 11.', 'The SSID is case-sensitive: "brightwater-staff" would be a different network.'],
@@ -5345,7 +5345,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Change once, change everywhere',
           story: 'Dana: "A passphrase leaked. Last week that meant visiting every AP. Watch."',
           commandsOn: 'WLC1 — web page; StaffLaptop — Config tab',
-          content: 'On the controller, change Brightwater-Staff\'s passphrase to Northside2026! and apply. Watch StaffLaptop. Then update the passphrase on StaffLaptop.\nCompare with Lab 32, where ExamAP and WaitingAP each had to be configured by hand.',
+          content: 'On the controller, change Brightwater-Staff\'s passphrase to Headquarters2026! and apply. Watch StaffLaptop. Then update the passphrase on StaffLaptop.\nCompare with Lab 32, where ExamAP and WaitingAP each had to be configured by hand.',
           commands: [],
           verify: 'StaffLaptop loses its wireless link soon after the change (both APs now expect the new passphrase) and reconnects once you enter it. You made one change, and both APs picked it up.',
           checkpoint: {
@@ -7738,7 +7738,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '60 min',
       domains: ['Site-to-site VPN', 'IPsec', 'IKE', 'Address planning', 'VPN redundancy'],
       description: 'Connect the new North clinic to headquarters with a site-to-site IPsec VPN between EdgeR and a new NorthR: give North its own address block, build the router and PC, enable the security licence, configure IKE and the crypto map on both ends, route North\'s traffic toward EdgeR, test with pings and DNS lookups across the tunnel, and find the redundancy gap the tunnel creates.',
-      briefing: `Brightwater has bought the North clinic across town. Its PCs need CoreServices for names and the staff network for shared files, but its only connection is an internet line. "Private addresses don't cross the internet, and patient data shouldn't either without encryption," Dana says. "One permanent tunnel, router to router, and the vets at North never think about it."\nNorth gets its own block, 10.62.0.0/16, so it can never overlap with headquarters' 10.61.0.0/16.`,
+      briefing: `Brightwater's North clinic across town is getting connected to headquarters. Its PCs need CoreServices for names and the staff network for shared files, but its only connection is an internet line. "Private addresses don't cross the internet, and patient data shouldn't either without encryption," Dana says. "One permanent tunnel, router to router, and the vets at North never think about it."\nNorth gets its own block, 10.62.0.0/16, so it can never overlap with headquarters' 10.61.0.0/16.`,
       objectives: [
         'Plan non-overlapping address blocks for two sites',
         'Configure a site-to-site IPsec VPN (IKE policy, key, transform set, crypto map)',
