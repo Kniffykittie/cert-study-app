@@ -474,7 +474,12 @@ function ClinicMap({ P, t = 0, reduced, sites = {}, links = {}, edges = 0, tower
 // ====================================================================================================================
 // FeatureTracker({ P, n, slots = [], fill = [], layout = 'line' | 'card' | 'header', line = false, box, title, numbered,
 // pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots' | 'row' | 'stack', pY = 640, pPill = 'under' |
-// 'lane', pPillO = 0, laneO = 1, rowO = 1, o = 1 }) — the "N features on the exam" checklist.
+// 'lane', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, o = 1 }) — the "N features on the exam" checklist.
+// - noun (chapter 2.3, C1; default 'features'): the pill before any fill reads "N <noun>" (2.3 passes 'decisions').
+// - teaching (chapter 2.3, C1b; default undefined = no change): teaching: i (0-based) makes the desktop dots-and-pill form
+//   show slot i's full text with a 1.5-unit dashed --purple-text outline (no fill change) and slot i's dot a static 2-unit
+//   --purple-text ring, while that slot is being taught; once fill[i] > 0 the normal ✓ and pill win. On phones ('dots')
+//   only the dot changes, and the lane / under pill (pPillO) reads slot i's text with the same dashed outline.
 // - slots[i] = the official wording; fill[i] 0..1 types it in and pops its ✓ (a slot never fills without its word).
 // - desktop 'line' (every tracker scene): the top lane's right half: n numbered dots (r 9, 26 apart; a filled dot = ✓) and
 //   the CURRENT slot's pill (19 / 700) end-anchored at (920, 46), the dots ending 14 units left of it. current = the last
@@ -491,12 +496,14 @@ function ClinicMap({ P, t = 0, reduced, sites = {}, links = {}, edges = 0, tower
 //   scene gives it 2.5 s after a fill), or IN the lane in their place with pPill 'lane' (sd-wan); 'row' = one line of n
 //   numbered pills on the baseline pY (Part 2: 640; the pills span pY − 21 … pY + 7), × rowO; 'stack' = the filled
 //   slots stacked at y 90 / 120 / 150.
-export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, o = 1 }) {
+export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, o = 1 }) {
   if (o <= 0.001) return null
   const N = n || slots.length
   const fl = i => clamp(dflt(fill[i], 0))
   const cur = current ?? (() => { let c = -1; for (let i = 0; i < N; i++) if (fl(i) > 0.001) c = i; return c })()
-  const pillText = cur >= 0 ? typ(slots[cur], fl(cur)) : `${N} features`
+  // C1b: while slot `teaching` is taught (and not yet filled) the pill shows its full text, dashed purple
+  const teach = teaching != null && teaching >= 0 && teaching < N && fl(teaching) <= 0.001 ? teaching : -1
+  const pillText = teach >= 0 ? slots[teach] : cur >= 0 ? typ(slots[cur], fl(cur)) : `${N} ${noun}`
   const fs = 19
   // ---- card
   if (layout === 'card') {
@@ -592,9 +599,9 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
     const cp = cur >= 0 ? dflt(pulse[cur], 0) : 0
     return (
       <g opacity={o} data-obj="feature tracker">
-        {dots.map((dx, i) => <TrackDot key={i} x={dx} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} />)}
+        {dots.map((dx, i) => <TrackDot key={i} x={dx} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} teach={i === teach} />)}
         {cp > 0.001 && <rect x={px - 5} y={46 - 19} width={pw + 10} height="38" rx="19" fill={WARN} opacity={0.3 * cp} />}
-        <rect x={px} y={46 - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={cur >= 0 ? PRI : SEC} strokeWidth="2" />
+        <rect x={px} y={46 - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={teach >= 0 ? 'var(--purple-text)' : cur >= 0 ? PRI : SEC} strokeWidth={teach >= 0 ? 1.5 : 2} strokeDasharray={teach >= 0 ? '5 4' : undefined} />
         <Txt x={920 - 12} y={46 + 7} s={fs} w={700} anchor="end">{pillText}</Txt>
       </g>
     )
@@ -628,10 +635,10 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
   const py = pPill === 'lane' ? 46 : 86
   return (
     <g opacity={o} data-obj="feature tracker">
-      {dotsO > 0.001 && <g opacity={dotsO}>{Array.from({ length: N }, (_, i) => <TrackDot key={i} x={x0 + i * 26} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} />)}</g>}
+      {dotsO > 0.001 && <g opacity={dotsO}>{Array.from({ length: N }, (_, i) => <TrackDot key={i} x={x0 + i * 26} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} teach={i === teach} />)}</g>}
       {pp > 0.001 && (
         <g opacity={pp}>
-          <rect x={270 - pw / 2} y={py - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={PRI} strokeWidth="2" />
+          <rect x={270 - pw / 2} y={py - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={teach >= 0 ? 'var(--purple-text)' : PRI} strokeWidth={teach >= 0 ? 1.5 : 2} strokeDasharray={teach >= 0 ? '5 4' : undefined} />
           <Txt x={270} y={py + 7} s={19} w={700}>{pillText}</Txt>
         </g>
       )}
@@ -639,10 +646,12 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
   )
 }
 // the dots carry no digits (a digit inside an r 9 dot would be under the 19-unit floor): their order is the slots' order
-function TrackDot({ x, y, f, hi = 0 }) {
+// teach (chapter 2.3, C1b): a static 2-unit --purple-text ring round the empty dot while its slot is being taught
+function TrackDot({ x, y, f, hi = 0, teach = false }) {
   return (
     <g>
       {hi > 0.001 && <circle cx={x} cy={y} r="15" fill={WARN} opacity={0.35 * hi} />}
+      {teach && f <= 0.001 && <circle cx={x} cy={y} r="12.5" fill="none" stroke="var(--purple-text)" strokeWidth="2" />}
       {f > 0.001
         ? <OkDot x={x} y={y} r={9 + 2 * Math.sin(Math.PI * clamp(f * 1.4))} o={Math.min(1, f * 3)} />
         : <circle cx={x} cy={y} r="8" fill="var(--background)" stroke={SEC} strokeWidth="2" />}

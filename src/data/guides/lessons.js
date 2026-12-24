@@ -33,6 +33,8 @@ import LESSON_NP_2_2 from './network-plus/lessons/ch-2-2-lesson'
 import LESSON_NP_2_2B from './network-plus/lessons/ch-2-2b-lesson'
 import AUDIO_NP_2_2 from './network-plus/lessons/ch-2-2-audio'
 import AUDIO_NP_2_2B from './network-plus/lessons/ch-2-2b-audio'
+import LESSON_NP_2_3 from './network-plus/lessons/ch-2-3-lesson'
+import LESSON_NP_2_3B from './network-plus/lessons/ch-2-3b-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -83,6 +85,9 @@ const LESSONS = {
     '2.1': [{ ...LESSON_NP_2_1, audio: AUDIO_NP_2_1 }, { ...LESSON_NP_2_1B, audio: AUDIO_NP_2_1B }],
     // two parts (shipped 2026-12-21 after the full panel in two rounds; they replaced the v1 pilot)
     '2.2': [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B }],
+    // two parts, still being built (not recorded yet: the audio modules ch-2-3-audio.js and ch-2-3b-audio.js are added
+    // after recording, as `audio:` on each part; remove `draft` when the videos ship)
+    '2.3': [{ ...LESSON_NP_2_3, draft: true }, { ...LESSON_NP_2_3B, draft: true }],
   },
 }
 
@@ -176,6 +181,17 @@ const PATHS = {
       { kind: 'video', part: 2 },
       { kind: 'pages', from: 7, to: 12 },
       { kind: 'labs', ids: ['ch2-2-two-switches-one-loop', 'ch2-2-switch-that-routes'] },
+      { kind: 'quiz' },
+    ],
+    // the same block is in both 2.3 plans (Part 1's "Shared sections → The learning path"): 2.1 / 2.2's shape. Lab 32 opens
+    // Lab 27's save; Lab 33 goes back to Lab 31's core switch file (not Lab 32's), and Lab 34 opens Lab 33's save (a chain).
+    '2.3': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 7 },
+      { kind: 'labs', ids: ['ch2-3-two-aps-one-network'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 8, to: 12 },
+      { kind: 'labs', ids: ['ch2-3-controller-takes-over', 'ch2-3-logins-and-guests'] },
       { kind: 'quiz' },
     ],
   },

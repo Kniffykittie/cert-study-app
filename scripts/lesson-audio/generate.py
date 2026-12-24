@@ -79,6 +79,14 @@ SPOKEN = [
     (r"\bSVI(s|'s)\b", "S V I's"), (r'\bMACs\b', 'macks'), (r'\bIDs\b', "I D's"),
     (r'\bvlans\b', 'vee-lans'), (r'\bvlan\b', 'vee-lan'), (r'\bPo1\b', 'P O one'),
     (r'\b(I|you|we|they|phones|switches|routers|devices|hosts|people|and|to|optics|points|networks|links|even|never|long|X) use\b', r'\1 yooz'),
+    # 2.3 (checked in context): BSSID read "bee-ess-sid" and dropped its plural s, ESSID/ESS/IBSS/LWAP/dBi/OWE as words,
+    # CSMA/CA "see-smah", "ac and ax" as "A C and axe", ExamAP once as "exam app", LAP1 spelled L-A-P, ACL "ackle",
+    # EAP spelled where the narration teaches "eep", PIN spelled; verb "use(s)" read as the noun "yoos"
+    (r"\bBSSIDs\b", "B S S I D's"), (r'\bBSSID\b', 'B S S I D'), (r'\bESSID\b', 'E S S I D'), (r'\bIBSS\b', 'I B S S'), (r'\bESS\b', 'E S S'),
+    (r'\bCSMA/CA\b', 'C S M eh, C eh'), (r'\bCSMA/CD\b', 'C S M eh, C D'), (r'\bdBi\b', 'D B I'), (r'\beleven ac and ax\b', 'eleven eh C and eh X'),
+    (r"\bExamAP5\b", 'exam AP five'), (r"\bExamAP", 'exam AP'), (r'\bLAP(\d)\b', r'lap \1'), (r'\bLWAP\b', 'L W eh P'),
+    (r"\bACLs\b", "eh C L's"), (r'\bACL\b', 'eh C L'), (r'\bEAPoL\b', 'eep-oll'), (r'\bEAP\b', 'eep'), (r'\bOWE\b', 'O W E'), (r'\bPIN\b', 'pin'),
+    (r'\buses\b', 'yoozes'), (r'\b(tablets|all|sharing|messages|methods) use\b', r'\1 yooz'), (r'\b(rule:|person,) use\b', r'\1 yooz'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
 SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')
