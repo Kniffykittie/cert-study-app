@@ -92,10 +92,10 @@ const ch_2_3 = {
         { type: 'example', title: 'Worked example: width for a busy floor vs a single office', blocks: [
           { type: 'p', text: `A small office with one AP and no neighbours can use 80 MHz on 5 GHz: there's nobody to share with, so the extra speed is free. A hospital floor with 20 APs is different. At 80 MHz, the six channels repeat so often that neighbouring APs share airtime. Dropping to 20 or 40 MHz gives many more channels (about 25 at 20 MHz), so neighbouring APs no longer have to share one, and the floor carries more total traffic even though each AP's top speed is lower.` },
         ] },
-        { type: 'analogy', text: `Channels are like lanes on a road where every lane is only as wide as one car and crosses a one-lane bridge. Cars in the same lane (same channel) take turns crossing the bridge; two cars straddling the line between lanes (overlapping channels) scrape each other. Bonding channels is like merging two lanes into one wide lane for a big truck: one vehicle moves more, but there are fewer lanes for everyone else.` },
+        { type: 'analogy', text: `Channels are like lanes on a road, and each lane crosses a bridge that holds one car at a time. Cars in the same lane (same channel) take turns crossing their bridge; two cars straddling the line between lanes (overlapping channels) scrape each other. Bonding channels is like merging two lanes into one wide lane for a big truck: one vehicle moves more, but there are fewer lanes for everyone else.` },
         { type: 'table', title: 'The road, mapped', head: ['Road', 'Wi-Fi'], rows: [
           ['A lane', 'A 20 MHz channel'],
-          ['Cars taking turns at a lane\'s one-lane bridge', 'Co-channel APs sharing airtime'],
+          ['Cars taking turns on a lane\'s one-car bridge', 'Co-channel APs sharing airtime'],
           ['Straddling two lanes', 'Overlapping channels (1 and 3)'],
           ['Merging two lanes for a wide load', 'Bonding to 40 or 80 MHz'],
           ['Where it breaks', 'A car waits only at the bridge, but a radio waits for every frame it sends. And radio lanes leak at the edges in a way painted lanes don\'t, which is why Wi-Fi channels must be five apart, not just next door.'],
@@ -125,7 +125,7 @@ const ch_2_3 = {
         ] },
         { type: 'p', text: `In the U.S. the DFS channels are 52–64 and 100–144. Channels 36–48 and 149–165 need no radar checks. So a site near an airport might plan its 5 GHz channels from the non-DFS sets to avoid surprise channel changes, at the cost of having fewer channels to choose from.` },
         { type: 'example', title: 'Worked example: the AP that keeps moving', blocks: [
-          { type: 'p', text: `Brightwater's North clinic is two miles from a regional airport. Twice a day, staff tablets drop off Wi-Fi for a few seconds. The AP's log shows "radar detected on channel 100, moving to channel 40." Channel 100 is the AP's configured channel, so after the 30-minute wait it moves back, and the next radar sweep moves it off again. That's DFS doing its job, not a fault. The fix is a channel plan that avoids DFS channels (36–48 and 149–165) for that AP, accepting fewer channels in exchange for stability.` },
+          { type: 'p', text: `Brightwater's North clinic is two miles from a regional airport. Twice a day, staff tablets drop off Wi-Fi for a few seconds. The AP's log shows "radar detected on channel 100, moving to channel 40." Channel 100 is the AP's configured channel, so after the 30-minute wait many APs move back (once a fresh radar check on 100 comes up clear), and the next radar detection moves them off again, dropping the tablets each time. That's DFS doing its job, not a fault. The fix is a channel plan that avoids DFS channels (36–48 and 149–165) for that AP, accepting fewer channels in exchange for stability.` },
         ] },
         { type: 'recap', items: [
           `Each country's regulatory domain sets allowed channels, power limits, and duties; set the AP's country correctly.`,
