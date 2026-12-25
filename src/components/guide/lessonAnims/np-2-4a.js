@@ -133,8 +133,8 @@ function HqOpen({ A, P }) {
 // ====================================================================================================================
 // 5 · path — From desk to core (desk-path)
 // ====================================================================================================================
-// desk-path's geometry: a cut-away of one floor (ceiling space, closet, office) with the main room beside it (desktop) or
-// below it (phone). wall = the horizontal cable, jack → up the wall → along the ceiling → down to the panel's back.
+// desk-path's geometry: a cut-away of one floor (ceiling space, closet, office) with the main room one floor down (b1 has just said
+// that same floor = horizontal, so the backbone has to change floors). wall = the horizontal cable, jack → up the wall → along the ceiling → down to the panel's back.
 function pathGeo(P) {
   return P
     ? { slab: 84, hung: 122, floor: 372, x0: 24, x1: 516, closet: [24, 122, 172, 250], closetT: [36, 146], strip: [494, 122, 22, 250], strip2: [200, 122, 12, 250], office: [212, 122, 282, 250],
@@ -147,16 +147,17 @@ function pathGeo(P) {
       pins: [[505, 208], [340, 103], [170, 393]], tagBox: [24, 566, 492, 90], tags: [[270, 592], [270, 618], [270, 644]],
       printer: [262, 338, 1.05], jack2: [228, 300], cord2: [[248, 330], [232, 308], 4], cable2: [[218, 300], [206, 300], [206, 113], [160, 113], [160, 178]], what: [[262, 316], [262, 113], [160, 113], [160, 178]], ladder: [226, 342],
       pz: [160, 436, 220, 116], pzT: [270, 424], ok: [286, 316] }
-    : { slab: 106, hung: 150, floor: 440, x0: 60, x1: 932, closet: [340, 162, 180, 278], closetT: [352, 190], strip: [898, 150, 34, 290], strip2: [526, 150, 16, 290], office: [542, 150, 356, 290],
-      panel: [352, 226, 156, 30], sw: [352, 326, 156, 30], port1: 498, port2: 478, pc: [708, 348, 0.95], desk: [658, 762, 375], jack: [878, 372],
-      cord: [[738, 354], [862, 372], 24], wall: [[893, 372], [915, 372], [915, 128], [498, 128], [498, 226]], lab: { pc: [708, 314], jack: [842, 344], c2: [820, 424], wall: [740, 178], panel: [352, 218, 'start'], sw: [352, 318, 'start'] },
-      zoom: [598, 254, 48], zoomT: [598, 328, 'middle'], lead: [[646, 254], [906, 254]], means: [['same floor = horizontal', 740, 208]], q: [766, 312],
-      fp: [[352, 402, 62, 22], [246, 402, 44, 22]], bb: [[352, 413], [290, 413]], swCord: [[383, 356], [383, 402]], stub: [[383, 356], [383, 413], [326, 413]], stubQ: [310, 413],
-      bbL: [376, 470, 'middle'], fpL: [376, 495, 'middle'], room: [96, 162, 194, 278], roomT: [193, 190, 'middle'], toCore: [[268, 402], [268, 222], [204, 222]], core: [168, 222, 0.66], coreL: [[176, 260, 'middle'], [176, 284, 'middle']],
-      routers: [130, 342, 0.62, 160, 349, 'start'], firewall: [130, 394, 0.64, 160, 401, 'start'], cloud: [64, 496, 0.55], net: [[96, 496], [130, 496], [130, 412]], netL: [146, 500],
-      pins: [[915, 250], [640, 128], [321, 413]], tagBox: [566, 192, 262, 100], tags: [[697, 220], [697, 249], [697, 278]],
-      printer: [622, 404, 1.25], jack2: [560, 372], cord2: [[602, 398], [572, 376], 8], cable2: [[545, 372], [534, 372], [534, 140], [478, 140], [478, 226]], what: [[622, 378], [622, 140], [478, 140], [478, 226]], ladder: [570, 402],
-      pz: [60, 200, 236, 160], pzT: [178, 188], ok: [660, 392] }
+    : { slab: 56, hung: 100, floor: 390, x0: 60, x1: 932, closet: [340, 112, 180, 278], closetT: [352, 140], strip: [898, 100, 34, 290], strip2: [526, 100, 16, 290], office: [542, 100, 356, 290],
+      panel: [352, 176, 156, 30], sw: [352, 276, 156, 30], port1: 498, port2: 478, pc: [708, 298, 0.95], desk: [658, 762, 325], jack: [878, 322],
+      cord: [[738, 304], [862, 322], 24], wall: [[893, 322], [915, 322], [915, 78], [498, 78], [498, 176]], lab: { pc: [708, 264], jack: [842, 294], c2: [820, 374], wall: [740, 128], panel: [352, 168, 'start'], sw: [352, 268, 'start'] },
+      zoom: [598, 204, 48], zoomT: [598, 278, 'middle'], lead: [[646, 204], [906, 204]], means: [['same floor = horizontal', 740, 158]], q: [766, 262],
+      fp: [[352, 352, 62, 22], [361, 440, 44, 22]], bb: [[383, 374], [383, 440]], swCord: [[383, 306], [383, 352]], stub: [[383, 306], [383, 372]], stubQ: [383, 387],
+      bbL: [334, 426, 'end'], fpL: [334, 452, 'end'], room: [346, 404, 586, 116], roomT: [420, 430, 'start'], toCore: [[405, 451], [466, 451]], core: [502, 451, 0.66], coreL: [[546, 458, 'start'], [546, 484, 'start']],
+      floorL: [[76, 378], [60, 426]],
+      routers: [826, 436, 0.62, 852, 443, 'start'], firewall: [826, 482, 0.6, 852, 489, 'start'], cloud: [92, 500, 0.55], net: [[122, 506], [826, 506], [826, 498]], netL: [142, 496],
+      pins: [[915, 200], [640, 78], [383, 434]], tagBox: [66, 124, 262, 100], tags: [[197, 152], [197, 181], [197, 210]],
+      printer: [622, 354, 1.25], jack2: [560, 322], cord2: [[602, 348], [572, 326], 8], cable2: [[545, 322], [534, 322], [534, 90], [478, 90], [478, 176]], what: [[622, 328], [622, 90], [478, 90], [478, 176]], ladder: [570, 352],
+      pz: [60, 150, 236, 160], pzT: [178, 138], ok: [660, 342] }
 }
 // a push pin, its tip on (x, y): "this part stays where it is"
 const PushPin = ({ x, y, s = 1, o = 1, hi = 0, drop = 0 }) => (o > 0.001 ? (
@@ -213,9 +214,9 @@ const PATH_CUE = { pc: 'desk0', jack: 'wall0', c2: 'patch0', wall: 'horizontal1'
 const hang = ([a, b, sag], wig = 0) => Array.from({ length: 13 }, (_, i) => { const q = i / 12; return [mix(a[0], b[0], q) + wig * Math.sin(Math.PI * q) * 0.4, mix(a[1], b[1], q) + (sag + wig) * Math.sin(Math.PI * q)] })
 // the installer's camera: close on the desk, back along the ceiling, close on the closet, then the whole floor
 const DESK_CAM = (A, P) => {
-  const desk = P ? { x: 366, y: 236, z: 1.55 } : { x: 686, y: 346, z: 1.75 }
-  const floor = P ? {} : { x: 640, y: 268, z: 1.3 }
-  const c = KIT.camera(A, P, [['#0', desk, 0.01, 0], ['ceiling1', floor, 1.1], ['closet2', P ? { x: 142, y: 230, z: 1.88 } : { x: 390, y: 302, z: 1.8 }, 1], ['thats2', floor, 0.9, -0.5], ['main3', {}, 1.1, -0.5]])
+  const desk = P ? { x: 366, y: 236, z: 1.55 } : { x: 686, y: 296, z: 1.75 }
+  const floor = P ? {} : { x: 640, y: 218, z: 1.3 }
+  const c = KIT.camera(A, P, [['#0', desk, 0.01, 0], ['ceiling1', floor, 1.1], ['closet2', P ? { x: 142, y: 230, z: 1.88 } : { x: 390, y: 252, z: 1.8 }, 1], ['thats2', floor, 0.9, -0.5], [P ? 'main3' : 'needs3', {}, 1.1, P ? -0.5 : -0.2]])
   return c
 }
 function DeskPath({ A, P }) {
@@ -235,7 +236,7 @@ function DeskPath({ A, P }) {
   const flow = fi(A, 'closet1', 0.5, 0.9) * fo(A, 'wall1', 0.4)
   const wallHi = pk(A, 'horizontal1', 1.6)
   // ---- the main room
-  const gone = mix(1, 0.22, fi(A, 'second5', 0.4)) * fo(A, 'waiting5', 0.3)
+  const gone = mix(1, 0.22, fi(A, 'second5', 0.4)) * (P ? fo(A, 'waiting5', 0.3) : 1)
   const mainO = fi(A, 'main3', 0.4) * gone
   const bbO = fi(A, 'backbone3', 0.1) * gone
   const pulseQ = A.reduced ? 0.5 : (t * 0.8) % 1
@@ -334,8 +335,7 @@ function DeskPath({ A, P }) {
               {A.p('core3', 0.2) > 0 && <g opacity={fi(A, 'core3', 0.25)}><Dev type="switch" x={G.core[0]} y={G.core[1]} s={G.core[2] * mix(0.7, 1, pop(A, 'core3'))} t={t} reduced={A.reduced} hi={pk(A, 'core3', 1.6)} /></g>}
               <g opacity={fo(A, 'second5', 0.3)}>
                 <TLine x={G.coreL[0][0]} y={G.coreL[0][1]} text="core switch" p={tp(A, 'core3', 'core switch')} anchor={G.coreL[0][2]} s={fs} w={800} halo={false} />
-                {P ? <TLine x={G.coreL[1][0]} y={G.coreL[1][1]} text="all switches connect here" p={tp(A, 'core3', 'all switches connect here', 0.8)} anchor="start" s={19} halo={false} />
-                  : <><TLine x={G.coreL[1][0]} y={G.coreL[1][1]} text="all switches" p={tp(A, 'core3', 'all switches', 0.8)} anchor="middle" s={19} halo={false} /><TLine x={G.coreL[1][0]} y={G.coreL[1][1] + 23} text="connect here" p={tp(A, 'core3', 'connect here', 1.35)} anchor="middle" s={19} halo={false} /></>}
+                <TLine x={G.coreL[1][0]} y={G.coreL[1][1]} text="all switches connect here" p={tp(A, 'core3', 'all switches connect here', 0.8)} anchor="start" s={19} halo={false} />
               </g>
               {icon('routers3', 'router', G.routers, 'routers')}{icon('firewall3', 'firewall', G.firewall, 'firewall')}
               {/* the provider's line comes in from outside */}
@@ -347,6 +347,7 @@ function DeskPath({ A, P }) {
               <TLine x={G.netL[0]} y={G.netL[1]} text="provider's line" p={tp(A, 'internet3', "provider's line", 0.15)} o={netO * fo(A, 'second5', 0.3)} s={fs} w={700} />
             </g>
           )}
+          {(G.floorL || []).map(([x, y], i) => <Txt key={i} x={x} y={y} s={fs} w={700} anchor="start" fill={SEC} o={fi(A, 'main3', 0.4) * fo(A, 'second5', 0.3)}>{i ? 'floor 1' : 'floor 2'}</Txt>)}
           {bbO > 0.001 && (
             <g opacity={bbO} data-obj="backbone">
               {lit(bbPart, Math.max(pk(A, 'backbone3', 1.5), pk(A, 'backbone4', 1.4)), 20)}
@@ -1188,8 +1189,8 @@ function PostOffice({ A, P }) {
       {bbP > 0.99 && lost < 0.5 && !A.reduced && [0, 0.5].map(d => { const q = (t * 0.45 + d) % 1; return <Dot key={d} at={pointAlong(postBB(G, live), q)} r={4.5} o={0.9 * clamp((q - 0.12) * 14) * clamp((0.88 - q) * 14)} /> })}
       <TLine x={P ? 180 : 320} y={P ? 470 : 321} text="backbone" p={tp(A, 'backbone1', 'backbone')} anchor="middle" s={S} w={800} />
       <TLine x={P ? 180 : 320} y={P ? 494 : 408} text="conduit" p={tp(A, 'protect3', 'conduit', 0.5)} o={fo(A, 'lab4', 0.3)} anchor="middle" s={S} w={700} />
-      {broken > 0.001 && cond < 0.999 && <XBadge x={bx} y={G.pair[0]} s={P ? 0.72 : 0.9} o={broken * fo(A, 'protect3', 0.3)} tone={back > 0.5 ? 'neutral' : undefined} />}
-      {cutK > 0.001 && (() => { const x = bx + (P ? 18 : 60), y0 = G.pair[0] - 17, y1 = G.pair[1] + 17, h = (y1 - y0) / 4; return <path d={`M ${x - 5} ${y0} L ${x + 6} ${y0 + h} L ${x - 6} ${y0 + 2 * h} L ${x + 6} ${y0 + 3 * h} L ${x - 5} ${y1}`} fill="none" stroke={WARN} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity={cutK} /> })()}
+      {broken > 0.001 && cond < 0.999 && <XBadge x={bx} y={G.pair[0]} s={P ? 0.72 : 0.9} o={broken * (1 - cutK) * fo(A, 'protect3', 0.3)} tone={back > 0.5 ? 'neutral' : undefined} />}
+      {cutK > 0.001 && (() => { const x = bx + (P ? 18 : 60), y0 = G.pair[0] - 17, y1 = G.pair[1] + 17, h = (y1 - y0) / 4; return <path d={`M ${x - 5} ${y0} L ${x + 6} ${y0 + h} L ${x - 6} ${y0 + 2 * h} L ${x + 6} ${y0 + 3 * h} L ${x - 5} ${y1}`} fill="none" stroke="var(--error)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity={cutK} /> })()}
       {/* IDF-2 */}
       {on('idf0', 0.25) > 0.001 && (
         <g opacity={on('idf0', 0.25)} data-obj="IDF-2">

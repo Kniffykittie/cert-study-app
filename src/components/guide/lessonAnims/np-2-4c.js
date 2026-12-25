@@ -716,13 +716,15 @@ function FiberScene({ A, P }) {
       <g transform={tf}><FiberBox P={P} a={{ ...box, hi: Math.max(box.hi, glowOn(A, 'idf28', 1.6), wrap9('fiber9')) }} reduced={A.reduced} /></g>
       {b === 0 && <TLine x={P ? 270 : 365} y={P ? 84 : 100} text="fiber distribution panel (FDP)" anchor="middle" s={fs} w={800} p={tpc(A, 'distribution0', 'fiber distribution panel (FDP)')} />}
       {b >= 1 && b < 8 && <Txt x={P ? 270 : 365} y={P ? 84 : 100} s={fs} w={800}>fiber distribution panel (FDP)</Txt>}
+      {/* "the same job": the copper panel, faded, stands in the still empty box until the three dangers arrive */}
+      {b === 0 && (() => { const o = 0.45 * io(A, 'job0', 'three0', 0.4, 0.3), w = P ? 380 : 420, kj = w / (SG.box[2] - SG.box[0]), jx = P ? 80 : 155, jy = P ? 300 : 236; return o > 0.001 && <g opacity={o}><g transform={`translate(${(jx - SG.box[0] * kj).toFixed(2)} ${(jy - SG.box[1] * kj).toFixed(2)}) scale(${kj.toFixed(4)})`}><PanelStrip P={P} nums={0} /></g><Txt x={jx + w / 2} y={jy + (P ? 128 : 72)} s={fs} w={800}>copper patch panel</Txt></g> })()}
       {/* the three things that hurt fiber: acted out in the empty box, then each shrinks into its pill */}
       {b < 2 && [['pull', 'pulled0', 0.5], ['bend', 'bent0', 0.6], ['dust', 'dust0', 0.35]].map(([kind, k, dur], i) => {
         const go = b === 1 ? (A.reduced ? 1 : clamp(A.t / 0.5)) : 0, D = P ? [[110, 350], [270, 350], [416, 350]] : [[196, 318], [350, 318], [506, 318]]
         return <Danger key={kind} kind={kind} x={mix(D[i][0], CH[i][0], go)} y={mix(D[i][1], CH[i][1], go * go)} s={mix(1.25, 0.3, go)} o={(b ? 1 : pp(A, 'three0', 0.4, 0.15 * i)) * clamp((1 - go) * 3)} p={b ? 1 : pp(A, k, dur, 0, lin)} t={T} reduced={A.reduced} />
       })}
-      {chipO > 0.001 && b < 7 && [['pulled0', 'pulling', 'stops1'], ['bent0', 'tight bends', 'glass4'], ['dust0', 'dust', 'causes5']].map(([k, text, done], i) => {
-        const o = b === 0 ? pp(A, k, 0.25) : 1, d = b > [1, 3, 4][i] ? 1 : pp(A, done, 0.3)
+      {chipO > 0.001 && b < 7 && [['pulled0', 'pulling', 'stops1'], ['bent0', 'tight bends', 'adapters5'], ['dust0', 'dust', 'causes5']].map(([k, text, done], i) => {
+        const o = b === 0 ? pp(A, k, 0.25) : 1, d = b > [1, 4, 4][i] ? 1 : pp(A, done, 0.3)
         return <Pill key={k} x={CH[i][0]} y={CH[i][1]} text={text} s={fs} tone={d > 0.5 ? 'ok' : 'warn'} o={o * chipO} hi={glowOn(A, k, 1)} check={d} />
       })}
       {/* b1: into the box, the clamp, the tug */}

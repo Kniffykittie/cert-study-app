@@ -40,7 +40,7 @@ export const CHAPTER_2_4_MAP = {
 
 // what each lab is for, as the class plan says it (≤ 30 characters; both class-plan intros use it)
 export const LAB_DESC_2_4 = {
-  'ch2-4-two-closets': 'Two closets, one backbone',
+  'ch2-4-two-closets': 'MDF, second switch, panel map',
   'ch2-4-power-and-air': 'Rack, amps, UPS, airflow',
   'ch2-4-healthy-closets': 'Logs, fire plan, locks',
 }
@@ -754,7 +754,7 @@ const LESSON_2_4 = {
         // b0
         {
           say: 'The backbone needs the same service for glass. That\'s the fiber distribution panel, or fiber patch panel. It\'s the same job with more protection, because three things hurt fiber: being pulled, being bent too tightly, and dust.',
-          cues: { glass0: 'glass', distribution0: 'distribution', protection0: 'protection', three0: 'three', pulled0: 'pulled', bent0: 'bent', dust0: 'dust' },
+          cues: { glass0: 'glass', job0: 'same', distribution0: 'distribution', protection0: 'protection', three0: 'three', pulled0: 'pulled', bent0: 'bent', dust0: 'dust' },
         },
         // b1
         {

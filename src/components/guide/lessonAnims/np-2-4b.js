@@ -591,7 +591,7 @@ function GapSide({ A, P, o, closed }) {
         { id: 'gap', kind: on ? 'blank' : 'empty', p: plate, text: on ? 'blanking panel' : 'empty slot', textO: closed ? 1 : on ? A.p('blanking5', 0.3, 0.3) : A.p('empty5', 0.3, 0.5), hi: closed ? glow(A, 'blanking10', 9) : Math.max(glow(A, 'empty5', 2.4, 0.4), glow(A, 'plain5', 1.6)) },
         { id: 's2', kind: 'server', text: 'server' },
       ]}
-      air={{ in: 1, out: 1, gap: closed ? 1 : (A.on('slips5') ? 1 : 0) * (1 - A.p('block5', 0.4)), gapSince: closed ? undefined : A.since('slips5'), split: shut ? 0 : A.p('breathes5', 0.3), stop: shut ? 1 : 0 }}>
+      air={{ in: 1, out: 1, gap: closed ? 1 : (A.on('slips5') ? 1 : 0) * (1 - A.p('blanking5', 0.4, 1.2)), gapSince: closed ? undefined : A.since('slips5'), split: shut ? 0 : A.p('breathes5', 0.3), stop: shut ? 1 : 0 }}>
       {sizes > 0.001 && [['1U', 18], ['2U', 36]].map(([text, h], i) => (
         <g key={text} opacity={A.p('two5', 0.3, i * 0.35)}>
           <rect x={sx[i] - 6} y={row.cy - h / 2} width="10" height={h} rx="2.5" fill={SEC} stroke={PRI} strokeWidth="2" />
