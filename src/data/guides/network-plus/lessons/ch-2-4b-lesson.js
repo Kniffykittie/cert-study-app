@@ -22,7 +22,7 @@ const LESSON_2_4B = {
   partTitle: 'Power, climate, and fire',
   blurb: 'What keeps a network room running, starting with a power cut that lasts one second: what a UPS protects against, standby versus line-interactive versus online, sizing it in VA and watts, and how long it lasts; the four grades of PDU; amps from watts and volts, the 80% rule, 208 volts, and true A and B feeds; heat in BTUs; where to measure temperature and what humidity does; smoke detection, wet, dry, pre-action and deluge sprinklers, and clean agents; and one room walked and fixed from the door in.',
   // estimate until recording (5,458 words at about 152 a minute)
-  minutes: 36,
+  minutes: 32,
   readyCheck: [
     {
       q: 'A closet gets short sags in voltage several times a day, and the battery keeps being used. Which UPS design corrects them WITHOUT the battery, at the lowest cost?',

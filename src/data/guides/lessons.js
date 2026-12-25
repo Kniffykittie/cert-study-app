@@ -39,6 +39,8 @@ import AUDIO_NP_2_3 from './network-plus/lessons/ch-2-3-audio'
 import AUDIO_NP_2_3B from './network-plus/lessons/ch-2-3b-audio'
 import LESSON_NP_2_4 from './network-plus/lessons/ch-2-4-lesson'
 import LESSON_NP_2_4B from './network-plus/lessons/ch-2-4b-lesson'
+import AUDIO_NP_2_4 from './network-plus/lessons/ch-2-4-audio'
+import AUDIO_NP_2_4B from './network-plus/lessons/ch-2-4b-audio'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -91,7 +93,7 @@ const LESSONS = {
     // two parts (shipped 2026-12-25 after the full panel in two rounds)
     '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3 }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B }],
     // two parts, still being built (not recorded yet: add `audio:` to each part after recording, remove `draft` to ship)
-    '2.4': [{ ...LESSON_NP_2_4, draft: true }, { ...LESSON_NP_2_4B, draft: true }],
+    '2.4': [{ ...LESSON_NP_2_4, audio: AUDIO_NP_2_4, draft: true }, { ...LESSON_NP_2_4B, audio: AUDIO_NP_2_4B, draft: true }],
   },
 }
 

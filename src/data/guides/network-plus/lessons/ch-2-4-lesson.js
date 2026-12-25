@@ -26,13 +26,13 @@ export const CHAPTER_2_4_MAP = {
     {
       title: 'The closets: cables, racks, and air',
       short: 'The closets',
-      minutes: 36,
+      minutes: 30,
       items: ['From desk to core', 'MDF and IDF', 'Racks', 'Airflow', 'Patch and fiber panels', 'Locks'],
     },
     {
       title: 'Power, climate, and fire',
       short: 'Power, climate, and fire',
-      minutes: 36,
+      minutes: 32,
       items: ['UPS', 'Power: PDUs, amps, volts', 'Temperature and humidity', 'Fire', 'Planning a closet'],
     },
   ],
@@ -52,7 +52,7 @@ const LESSON_2_4 = {
   partTitle: 'The closets: cables, racks, and air',
   blurb: 'How a new floor gets connected, from the desk to the core: structured cabling, and why the cable in the wall never moves; the MDF, the demarc, and the 90-meter limit that makes a floor need its own IDF; why the backbone between them is usually fiber; racks, rack units, and sizing a cabinet in five steps; hot and cold aisles, and port-side intake versus port-side exhaust; patch panels and fiber distribution panels; and the locks that keep people out without keeping the heat in.',
   // estimate until recording (5,403 words at about 152 a minute)
-  minutes: 36,
+  minutes: 30,
   readyCheck: [
     {
       q: 'A new wing\'s farthest jack needs 97 m of cable in the walls. What is the right plan?',
