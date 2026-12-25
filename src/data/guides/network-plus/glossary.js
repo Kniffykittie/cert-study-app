@@ -1740,7 +1740,7 @@ const GLOSSARY = {
     term: 'MDF (main distribution frame)',
     def: `A building's main network room, where the provider's demarc, the core equipment, and every backbone cable from the floor closets meet.`,
     does: `Connects the whole building to the outside world and to each IDF.`,
-    example: `The main clinic's ground-floor network room holds the demarc, CoreSW, the wireless controller, and the edge router.`,
+    example: `Headquarters' ground-floor network room holds the demarc, CoreSW, the wireless controller, and the edge router.`,
   },
   idf: {
     term: 'IDF (intermediate distribution frame)',
@@ -1764,7 +1764,7 @@ const GLOSSARY = {
     term: 'Patch panel',
     def: `A rack-mounted panel of numbered jacks where horizontal cables are permanently terminated (punched down) at the back.`,
     does: `Lets short patch cords connect each wall jack to a switch port, so the solid in-wall cable never moves and every port is labelled.`,
-    example: `Panel port 2A-07 connects to room 214, jack 1.`,
+    example: `Panel port 2A-07 connects to room 217, jack 1.`,
   },
   'fiber-panel': {
     term: 'Fiber distribution panel (FDP)',
@@ -1788,7 +1788,7 @@ const GLOSSARY = {
     term: 'UPS (uninterruptible power supply)',
     def: `A battery-backed device that keeps equipment powered through outages and protects it from sags, surges, and noise.`,
     does: `Bridges short outages until a generator starts or systems shut down cleanly. Types: standby, line-interactive, and online (double conversion).`,
-    example: `A 1,000 VA line-interactive UPS keeps IDF-2's switch running for about 15 minutes.`,
+    example: `A 1,000 VA line-interactive UPS keeps IDF-2's switch running for about 10–15 minutes.`,
   },
   'power-pdu': {
     term: 'PDU (power distribution unit)',
@@ -1848,7 +1848,7 @@ const GLOSSARY = {
     term: `Cable map`,
     def: `A record of each cable: its label, what's at each end, type, length, and test results.`,
     does: `Turns "this jack is dead" into a specific patch panel port and switch port to check.`,
-    example: `Room 214 jack 1 → panel 2A-07 → IDF2SW Fa0/7, Cat 6, 38 m, passed.`,
+    example: `Room 214 jack 1 → panel 2A-01 → IDF2SW Fa0/1, Cat 6, 38 m, passed.`,
   },
   'asset-inventory': {
     term: `Asset inventory`,

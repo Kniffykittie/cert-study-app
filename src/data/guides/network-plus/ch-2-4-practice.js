@@ -99,7 +99,7 @@ export const CHECKS = {
     },
     {
       q: 'Why is backbone cabling between the MDF and IDFs usually fiber?',
-      options: { A: 'Fiber is the cheapest cable per metre for any run', B: 'Copper cable isn\'t allowed inside vertical risers', C: 'IDF access switches have only fiber ports on them', D: 'Long runs, high speed, and no electrical interference' },
+      options: { A: 'Fiber is the cheapest cable per meter for any run', B: 'Copper cable isn\'t allowed inside vertical risers', C: 'IDF access switches have only fiber ports on them', D: 'Long runs, high speed, and no electrical interference' },
       answer: 'D',
       explain: {
         A: 'Fiber isn\'t chosen for being cheap.',
@@ -341,7 +341,7 @@ export const QUIZ = [
     options: { A: 'Where the provider\'s responsibility ends', B: 'The hot aisle behind each row of racks', C: 'The 80% continuous limit on a circuit', D: 'A type of connector used on fiber patch cords' },
     answer: 'A',
     explain: {
-      A: 'Correct. Everything on the building side is the organisation\'s to fix.',
+      A: 'Correct. Everything on the building side is the organization\'s to fix.',
       B: 'Aisles are about airflow.',
       C: 'That\'s the continuous-load rule.',
       D: 'Fiber connectors are LC, SC, and so on.',
@@ -561,7 +561,7 @@ export const QUIZ = [
       A: 'That describes pre-action.',
       B: 'That describes clean agents.',
       C: 'That describes deluge.',
-      D: 'Correct. Pressurised air fills the pipes until a head opens.',
+      D: 'Correct. Pressurized air fills the pipes until a head opens.',
     },
     page: 'fire',
   },

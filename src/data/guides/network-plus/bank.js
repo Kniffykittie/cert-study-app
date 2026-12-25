@@ -89,7 +89,7 @@ export const BANK = {
   'np-guide:2.4:fcb49f916a27': {"d": "M"},
   'np-guide:3.1:030ac834e55e': {"d": "M"},
   'np-guide:3.1:086f4648086b': {"d": "M"},
-  'np-guide:3.1:1d37da9ba41e': {"stem": "Which record tells you that room 214's wall jack connects to patch panel port 2A-07 and then to port Fa0/7 on the floor-2 access switch?"},
+  'np-guide:3.1:b44bf5594661': {"stem": "Which record tells you that room 214's wall jack connects to patch panel port 2A-01 and then to port Fa0/1 on the floor-2 access switch?"},
   'np-guide:3.1:27118516be51': {"drop": true},
   'np-guide:3.1:38c4733a879e': {"d": "M"},
   'np-guide:3.1:6de0d998c09f': {"d": "M"},

@@ -103,7 +103,7 @@ export const CHECKS = {
       },
     },
     {
-      q: 'Which record tells you that room 214\'s jack is patch panel port 2A-07 on IDF2SW Fa0/7?',
+      q: 'Which record tells you that room 214\'s jack is patch panel port 2A-01 on IDF2SW Fa0/1?',
       options: { A: 'The rack diagram', B: 'The SLA', C: 'The heat map', D: 'The cable map' },
       answer: 'D',
       explain: {

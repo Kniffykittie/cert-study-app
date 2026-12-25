@@ -59,16 +59,16 @@ const ch_3_1 = {
           ['Typical reader', 'Technicians on site, contractors', 'Network engineers, security teams'],
         ] },
         { type: 'p', text: `**[[rack-diagram|Rack diagrams]]** (also called rack elevations) are drawings of each rack, front and often rear, showing every device in its exact U position, plus patch panels, cable managers, PDUs, and the UPS. Chapter 2.4's Lab 36 drew one. They're used to plan space, power, and airflow, and they let a remote engineer say "the third switch down in rack 2" with confidence.` },
-        { type: 'p', text: `**[[cable-map|Cable maps and diagrams]]** record each cable: its label, what's at each end (patch panel port, switch port, wall jack, room), its type and category, its length, and its test results. A cable map is often a table rather than a picture. It's what turns "the jack in room 214 is dead" into "panel 2A port 07, switch IDF2SW Fa0/7, Cat 6, 38 m, passed certification" (certification means a cable tester confirmed it meets its category's standard).` },
+        { type: 'p', text: `**[[cable-map|Cable maps and diagrams]]** record each cable: its label, what's at each end (patch panel port, switch port, wall jack, room), its type and category, its length, and its test results. A cable map is often a table rather than a picture. It's what turns "the jack in room 214 is dead" into "panel 2A port 01, switch IDF2SW Fa0/1, Cat 6, 38 m, passed certification" (certification means a cable tester confirmed it meets its category's standard).` },
         { type: 'example', title: 'Worked example: one fault, four documents', blocks: [
           { type: 'p', text: `A vet reports that the exam room PC in room 214 can't reach the records server. The technician uses:` },
           { type: 'steps', items: [
             `The **logical diagram** to see that room 214 is in VLAN 10, 10.61.10.0/24, with the gateway on CoreSW. The records server is in the same VLAN, so no routing is involved.`,
-            `The **cable map** to find that room 214, jack 1 is patch panel port 2A-07, patched to IDF2SW Fa0/7.`,
+            `The **cable map** to find that room 214, jack 1 is patch panel port 2A-01, patched to IDF2SW Fa0/1.`,
             `The **physical diagram** to find IDF-2: the storeroom at the end of the second-floor corridor.`,
             `The **rack diagram** to find IDF2SW in that closet's cabinet, at U5, below the patch panel.`,
           ] },
-          { type: 'p', text: `At the rack, the patch cord on 2A-07 is unplugged. Two minutes to fix, because the documents pointed straight at it.` },
+          { type: 'p', text: `At the rack, the patch cord on 2A-01 is unplugged. Two minutes to fix, because the documents pointed straight at it.` },
         ] },
         { type: 'recap', items: [
           `Physical diagrams show where things are and how they're cabled; logical diagrams show how traffic flows.`,

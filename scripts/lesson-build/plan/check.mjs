@@ -13,6 +13,7 @@ for (const ln of lines) {
   if (!sc) continue
   m = ln.match(/^b(\d+)( \(([^)]*)\))? SAY: "(.*)"\s*$/)
   if (m) { beat = { b: +m[1], kind: m[3] || '', say: m[4], cues: [] }; sc.beats.push(beat); continue }
+  if (beat && /^- PIN \(/.test(ln)) { beat.kind = 'pin'; continue }
   m = ln.match(/^\| «([^»]+)»/)
   if (m && beat) beat.cues.push(m[1])
 }

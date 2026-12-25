@@ -23,12 +23,12 @@ const ch_2_4 = {
           `The access switch connects up to the building's main network room through **backbone cabling**, usually fiber, which ends on a **fiber distribution panel**.`,
           `In the main room, the core switch, routers, firewall, and the internet provider's line meet.`,
         ] },
-        { type: 'p', text: `This organised, standard way of wiring a building is called **[[structured-cabling|structured cabling]]**. Its point is that the permanent parts (cables in walls and between floors) never move, while every change (a new desk, a moved phone) is just a patch cord swap in a closet. The rest of the chapter takes each piece in turn: the rooms, the racks, the airflow, the panels, the locks, the power, and the environment.` },
+        { type: 'p', text: `This organized, standard way of wiring a building is called **[[structured-cabling|structured cabling]]**. Its point is that the permanent parts (cables in walls and between floors) never move, while every change (a new desk, a moved phone) is just a patch cord swap in a closet. The rest of the chapter takes each piece in turn: the rooms, the racks, the airflow, the panels, the locks, the power, and the environment.` },
         { type: 'table', title: 'The topics in this chapter', head: ['Topic', 'Objective items', 'Page'], rows: [
           ['Where equipment lives', 'MDF, IDF', 'MDF and IDF'],
           ['What holds it', 'Rack size, lockable', 'Racks'],
           ['How it stays cool in a rack', 'Port-side exhaust/intake', 'Airflow'],
-          ['How cables are organised', 'Patch panel, fiber distribution panel', 'Patch panels and fiber distribution panels'],
+          ['How cables are organized', 'Patch panel, fiber distribution panel', 'Patch panels and fiber distribution panels'],
           ['Who can touch it', 'Lockable', 'Locking it down'],
           ['How it keeps running', 'UPS, PDU, power load, voltage', 'Uninterruptible power supplies; PDUs, power load, and voltage'],
           ['The room around it', 'Temperature, humidity, fire suppression', 'Temperature and humidity; Fire suppression'],
@@ -85,7 +85,7 @@ const ch_2_4 = {
         { type: 'p', text: `**What a rack is.** A rack is a metal frame with two or four vertical rails, drilled so equipment can be bolted in. Network and server equipment is built to a standard width: its front panel, including its **ears** (the side brackets that bolt to the rails), is **19 inches** wide, and the opening between the rails is about 17.75 inches. So a switch from any vendor fits any standard rack.` },
         { type: 'p', text: `**Height is measured in [[rack-unit|rack units]] (U).** One rack unit is **1.75 inches (44.45 mm)**. A typical switch is 1U, a server might be 1U or 2U, and a UPS is often 2U or 3U. A full-height floor rack is commonly **42U** (about 2 m tall overall); taller 45U and 48U racks exist, and small **wall-mount** racks of 6U to 24U suit IDFs where floor space is tight.` },
         { type: 'table', title: 'Common rack types', head: ['Type', 'What it is', 'Good for', 'Watch out for'], rows: [
-          ['2-post (open frame)', 'Two upright rails; equipment held by its ears only (front- or centre-mounted)', 'Light, shallow gear: patch panels, small switches', 'Can\'t support deep or heavy servers'],
+          ['2-post (open frame)', 'Two upright rails; equipment held by its ears only (front- or center-mounted)', 'Light, shallow gear: patch panels, small switches', 'Can\'t support deep or heavy servers'],
           ['4-post (open frame)', 'Four rails; equipment supported front and back', 'Servers and heavy equipment', 'No doors or locks'],
           ['Enclosed cabinet', 'A 4-post rack with doors, side panels, and usually locks', 'Shared spaces, airflow control, security', 'Needs space for doors to open front and back'],
           ['Wall-mount', 'A short rack or cabinet fixed to a wall, often hinged', 'Small IDFs with little floor space', 'Weight limits; shallow depth'],
@@ -123,14 +123,14 @@ const ch_2_4 = {
       id: 'airflow',
       heading: 'Airflow: hot aisles, cold aisles, and port-side intake or exhaust',
       blocks: [
-        { type: 'p', text: `**Every watt becomes heat.** All the electricity a switch or server uses ends up as heat in the room. Fans inside each device pull cool air in one side and push hot air out the other. If hot air gets pulled back in, the device runs hotter, its fans speed up, and eventually it shuts down to protect itself.` },
+        { type: 'p', text: `**Every watt becomes heat.** All the electricity a switch or server uses ends up as heat in the room. (Power a switch sends out over PoE becomes heat at the phone or access point instead.) Fans inside each device pull cool air in one side and push hot air out the other. If hot air gets pulled back in, the device runs hotter, its fans speed up, and eventually it shuts down to protect itself.` },
         { type: 'p', text: `**[[hot-cold-aisle|Hot aisle / cold aisle]].** In server rooms, racks are lined up in rows that face each other: front to front, back to back. Cool air from the air conditioning is supplied to the aisles the fronts face (**cold aisles**); all the hot exhaust goes into the aisles the backs face (**hot aisles**), where it's drawn back to the air conditioning. The rule is simple: every device must breathe in on the cold side and out on the hot side. Blanking panels (blank plates, usually 1U or 2U) fill empty rack spaces so hot air can't circle back through the gaps.` },
         { type: 'p', text: `**Where switches complicate things.** Servers almost always pull air in at the front and blow it out the back. A switch, though, may be mounted either way round: in a top-of-rack position its network ports often face the **back** of the rack, because that's where the servers' network cables are. On most switches the fans and power supplies sit at the end opposite the ports, so air flows straight through from one end to the other. So switch makers sell the same model with two [[port-side-airflow|airflow directions]]:` },
         { type: 'table', title: 'Port-side intake vs port-side exhaust', head: ['Model', 'Air enters', 'Air leaves', 'Use when the ports face'], rows: [
           ['Port-side intake', 'At the port side', 'At the power-supply and fan side', 'The cold aisle (ports at the front of the rack)'],
           ['Port-side exhaust', 'At the power-supply and fan side', 'At the port side', 'The hot aisle (ports at the back of the rack, next to the servers\' cabling)'],
         ] },
-        { type: 'p', text: `Choose the airflow to match how the switch is mounted, not the other way round. Vendors often colour-code the fans and power supplies for each direction, but the colours differ between vendors, so check the model number. Mixing directions in one switch, or installing the wrong model, makes it pull in its own exhaust.` },
+        { type: 'p', text: `Choose the airflow to match how the switch is mounted, not the other way round. Vendors often color-code the fans and power supplies for each direction, but the colors differ between vendors, so check the model number. Mixing directions in one switch, or installing the wrong model, makes it pull in its own exhaust.` },
         { type: 'diagram', name: 'airflow-check' },
         { type: 'example', title: 'Worked example: a top-of-rack switch', blocks: [
           { type: 'p', text: `In Brightwater's small server rack, the servers face the cold aisle and their network ports are at the back. The new top-of-rack switch is mounted with its ports at the back too, so the patch cords stay short. Its ports therefore face the hot aisle, so the order must specify **port-side exhaust**: air in at the front (power-supply side, in the cold aisle) and out at the ports (hot aisle). Ordering the port-side intake version would have it breathing the servers' exhaust.` },
@@ -152,7 +152,7 @@ const ch_2_4 = {
         { type: 'list', items: [
           `**Solid vs stranded cable.** Cable in the walls has solid copper wires, which carry signals well over 90 m but crack if bent back and forth. Patch cords have stranded wires that flex. The patch panel lets the solid cable stay still forever.`,
           `**Changes without touching the walls.** Moving a desk from the Staff VLAN switch to another switch is one patch cord move, not a re-terminated cable.`,
-          `**Labelling and order.** Panel port 2A-07 always means "floor 2, panel A, port 7, which goes to room 214, jack 1." Documentation (chapter 3.1) depends on that.`,
+          `**Labeling and order.** Panel port 2A-07 always means "floor 2, panel A, port 7, which goes to room 217, jack 1." Documentation (chapter 3.1) depends on that.`,
         ] },
         { type: 'p', text: `**Fiber distribution panels.** A [[fiber-panel|fiber distribution panel]] (FDP, also called a fiber patch panel or fiber enclosure) does the same job for fiber, with extra protection because fiber is fragile:` },
         { type: 'steps', items: [
@@ -277,7 +277,7 @@ const ch_2_4 = {
       heading: 'Temperature and humidity',
       blocks: [
         { type: 'p', text: `**Temperature.** Network equipment is designed to run in a range of temperatures, measured at the **air intake** (the front, for most devices), not in the middle of the room. The widely used guideline from ASHRAE (the heating and cooling engineers' society) recommends intake air of about **18–27 °C (64–81 °F)**. Equipment tolerates more for short periods, but running hot shortens its life and, past its limit, makes it slow itself down or shut down.` },
-        { type: 'p', text: `**Humidity** is the amount of water vapour in the air, usually given as relative humidity (RH): how full the air is of moisture compared with the most it could hold at that temperature. Both extremes cause damage:` },
+        { type: 'p', text: `**Humidity** is the amount of water vapor in the air, usually given as relative humidity (RH): how full the air is of moisture compared with the most it could hold at that temperature. Both extremes cause damage:` },
         { type: 'table', title: 'Too dry vs too humid', head: ['Condition', 'What happens', 'Why'], rows: [
           ['Too dry (low humidity)', 'Static electricity builds up and discharges into components ([[esd|ESD]]), damaging them', 'Dry air lets charge build on people and surfaces instead of draining away'],
           ['Too humid (high humidity)', 'Condensation forms on cold surfaces; metal corrodes over time', 'Moist air leaves water on anything cooler than its dew point (the temperature at which the moisture condenses)'],
@@ -302,7 +302,7 @@ const ch_2_4 = {
         { type: 'p', text: `**Detection comes first.** Smoke detectors are standard. Equipment rooms often add **very early warning** detectors (aspirating systems) that continuously sample air through small pipes and spot smoke from overheating cables long before there are flames. An **[[epo|emergency power off (EPO)]]** button near the door cuts all power to the room so firefighters aren't facing live electrical equipment.` },
         { type: 'table', title: 'Sprinkler systems', head: ['Type', 'How it works', 'For a network room?'], rows: [
           ['Wet pipe', 'Pipes are always full of water; each head opens when its own heat-sensitive bulb breaks', 'Fastest and simplest, but a damaged pipe or head leaks immediately onto equipment'],
-          ['Dry pipe', 'Pipes hold pressurised air; when a head opens, the air escapes and water flows in', 'Made for unheated spaces where pipes could freeze; a short delay before water'],
+          ['Dry pipe', 'Pipes hold pressurized air; when a head opens, the air escapes and water flows in', 'Made for unheated spaces where pipes could freeze; a short delay before water'],
           ['[[pre-action|Pre-action]]', 'Pipes stay dry until a detector also raises an alarm; then water fills the pipes, and only heads that open release it', 'Preferred for IT rooms: two separate triggers make an accidental soaking very unlikely'],
           ['Deluge', 'Every head is open; water sprays everywhere at once', 'For high-hazard industrial areas, not network rooms'],
         ] },
