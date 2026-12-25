@@ -1056,7 +1056,7 @@ function BandSteer({ A, P }) {
     if (tSlow != null) {
       for (let c = 0; ; c++) {
         const base = tSlow + c * 10.2
-        if (base >= calm) break
+        if (base >= calm || base > now) break
         push(0, 'reader', base, 4.8)
         lastEnd = Math.max(lastEnd, base + 4.8)
         ;[['phone', 5.0], ['phone', 6.3], ['tablet', 7.6], ['phone', 8.9]].forEach(([tx, d]) => { if (base + d < calm) { push(0, tx, base + d, 1.1); lastEnd = Math.max(lastEnd, base + d + 1.1) } })
