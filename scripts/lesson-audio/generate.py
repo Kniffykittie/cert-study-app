@@ -87,6 +87,9 @@ SPOKEN = [
     (r"\bExamAP5\b", 'exam AP five'), (r"\bExamAP", 'exam AP'), (r'\bLAP(\d)\b', r'lap \1'), (r'\bLWAP\b', 'L W eh P'),
     (r"\bACLs\b", "eh C L's"), (r'\bACL\b', 'eh C L'), (r'\bEAPoL\b', 'eep-oll'), (r'\bEAP\b', 'eep'), (r'\bOWE\b', 'O W E'), (r'\bPIN\b', 'pin'),
     (r'\buses\b', 'yoozes'), (r'\bax is Wi-Fi\b', 'eh X is Wi-Fi'), (r'\bWireless-N\b', 'wireless N'), (r'\b(tablets|all|sharing|messages|methods) use\b', r'\1 yooz'), (r'\b(rule:|person,) use\b', r'\1 yooz'),
+    # chapter 2.4 (physical installations)
+    (r'\bVA\b', 'V eh'), (r'\bIDF2SW\b', 'I D F two switch'), (r'\bASHRAE\b', 'ash-ray'), (r'\b([Dd])emarc\b', r'\1ee-mark'),
+    (r'\bA (feed|side|and B)\b', r'eh \1'), (r'\b(switch|equipment|gear|it|devices|they) live\b', r'\1 liv'), (r'\b[Tt]wo A, (zero|port)\b', r'two eh, \1'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
 SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')
