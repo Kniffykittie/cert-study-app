@@ -1,6 +1,6 @@
 # Network+ 2.4 Physical Installations — Part 1 "The closets: cables, racks, and air" — video plan
 
-Status: v2, READY FOR CONFIRMATION (2026-12-25)
+Status: v2.1, APPROVED (2026-12-25)
 
 Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-2-3.md (the newest two-part plan: format, depth,
 shared sections) and docs/video-plans/network-plus-2-3b.md (the sibling pattern). Every lesson in docs/video-review-panel.md,
@@ -907,13 +907,13 @@ b2 SAY: "Here's where the picture breaks. A real branch can sort its local mail 
 b3 SAY: "What happens if that backbone breaks? The switch upstairs still has power, and its lights still blink. But the floor has lost the servers, the internet, and every other VLAN. The spare pair covers a damaged strand, once you move the patch cords. It doesn't cover a cut through the whole cable, so protect that route, inside a strong conduit."
 | cue | said | desktop | phone |
 |---|---|---|---|
-| «breaks» | if the backbone breaks | the VLAN tags leave; the backbone gets a red ✕ (a real fault); all four jacks dim | same |
+| «breaks» | if the backbone breaks | the VLAN tags leave; the backbone gets a red ✕ (a real fault); the backbone, the MDF end and jack 4's route dim; jacks 1 and 2 stay lit, their dot still looping through IDF-2 (same VLAN still works, as b2 said) | same |
 | «blink» | its lights still blink | IDF-2's port lights keep blinking, tag "power ✓" (480, 420) | (270, 440) |
 | «servers» | lost the servers | a grey "servers" chip crosses out (60, 470) start | (36, 540) |
 | «internet» | the internet | "internet" chip (200, 470) start | (170, 540) |
 | «every» | every other VLAN | "other VLANs" chip (330, 470) start | (310, 540) |
 | «spare» | the spare pair | the second pair glows beside the ✕, still DARK | same |
-| «cords» | once you move the patch cords | both patch cords hop from pair 1 to pair 2; THEN the pair lights, the ✕ greys, the jacks return | same |
+| «cords» | once you move the patch cords | both patch cords hop from pair 1 to pair 2; THEN the pair lights, the ✕ greys, the three crossed-out chips clear, jack 4's route returns | same |
 | «cut» | not a cut through the cable | an amber cut mark crosses both pairs | same |
 | «protect» | protect that route | the cut mark is taken back; a conduit closes round the cable (0.6 s) | same |
 
@@ -1935,3 +1935,5 @@ manager" (locks b6: "I T", never "it"); "Where should the second floor's switch 
     except 10's second cut mark (no time left in the beat).
   - **Beginner (22 / 22 on the quiz, 7 MUST):** 1 the console password, 2 the console-port beat, 3 ground, 4 the link light and the limit split, 5 why fiber is fast, 6 half a device, 7 high loss. SHOULDs taken except 5 (stop vs line: the map no longer says "stop number two", so the clash is gone) and 2 in part (ports b8 says a wall closet has no aisles, so clear space is what matters; no claim about switch models).
   - **Phone (NOT READY, 14 MUST):** M1 Lab 35's step numbers and "save a copy", M2 the strip, M3 the upright FiberBox, M4 sizing's column per beat, M5 ports' three cells, M6 the panel's rooms above and switch below, M7–M14 as given. SHOULDs taken. M7's jack 2 is now in the same room, following the teacher's new example.
+
+**Confirmation review (2026-12-25): APPROVE WITH NOTES**, no wrong technical claim, no v1 MUST-FIX open. Its notes are applied above (post b3: same-VLAN PCs keep working when the backbone breaks).

@@ -1,6 +1,6 @@
 # Network+ 2.4 Physical Installations, Part 2 "Power, climate, and fire" — video plan
 
-Status: v2, READY FOR CONFIRMATION (2026-12-25; plan review round 1 applied, see the Review log)
+Status: v2.1, APPROVED (2026-12-25; plan review round 1 applied, see the Review log)
 
 Standard: docs/video-build-standard.md · Models: docs/video-plans/network-plus-2-3b.md and network-plus-2-3.md. **Sibling plan:**
 docs/video-plans/network-plus-2-4.md (Part 1 "The closets: cables, racks, and air", pages 1–6), which OWNS the shared sections:
@@ -421,7 +421,7 @@ Set from frame 1: Part 1's **RackElevation** `kind: 'rails'`, `labels: 0`, empty
 bottom y 480, u 17; **phone x 64–230**, bottom y 522, u 18, numbers end at x 56), title "MDF rack". The bars are too low for text, so the names live in UList
 (desktop rows start (600, 150 / 196 / 242 / 300), total (860, 400) size 48; phone start (350, 140 / 174 / 208 / 242), total (440, 384) size 40). DockChip "1 · how many U?".
 
-b0 SAY: "The first number uses last class's skill. Then, we sized IDF-2's rack. Now, as promised, the MDF's. Count every U, including the boring parts, like patch panels and cable managers."
+b0 SAY: "The first number uses last class's skill. There, we sized IDF-2's rack. Now, as promised, the MDF's. Count every U, including the boring parts, like patch panels and cable managers."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -981,7 +981,7 @@ b3 SAY: "Monitored: it sends those readings over the network. People mix those t
 | «switched» | switched | card 4 "Switched": a toggle on each outlet | = |
 | «off» | off and on | one toggle flips off, then on | = |
 
-b4 SAY: "Why pay for switched? A device freezes at two in the morning. From home, you turn its outlet off, then on again, and it restarts. And after an outage, it can bring outlets back one by one, so all those start-up currents don't hit the circuit at once."
+b4 SAY: "Why pay for switched? A device freezes at two in the morning. From home, you turn its outlet off, then on again, and it restarts. And after a long outage, it can bring outlets back one by one, so all those start-up currents don't hit the circuit at once."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -990,7 +990,7 @@ b4 SAY: "Why pay for switched? A device freezes at two in the morning. From home
 | «home» | from home | a house with a laptop in the band, a link to card 4 | band |
 | «off» | outlet off | AuthServer goes dark | = |
 | «restarts» | it restarts | AuthServer lights ✓, "frozen" fades | = |
-| «outage» | after an outage | all three devices dark; the house leaves; a strip chart draws in the band (x 300–900, y 452–512) | x 200–340, y 596–640 |
+| «outage» | after a long outage | the UPS's battery empties first, THEN all three devices go dark; the house leaves; a strip chart draws in the band (x 300–900, y 452–512) | x 200–340, y 596–640 |
 | «one» | one by one | three low steps, one as each device lights (0.5 s apart) | = |
 | «start-up» | the start-up currents | a tall ghost spike "all at once" draws beside them (0.6 s) | x 418–442, y 576–626, text (430, 646) |
 | «once» | not at once | a neutral ✕ on the spike (drawn whole) | = |
@@ -1170,12 +1170,12 @@ b3 SAY: "Now at two hundred eight volts, still on a twenty amp circuit. Bigger c
 | «seventy-two» | about 72% | "≈ 72% of 16 A" (720, 384) | (420, 382) |
 | «fits» | it fits | ✓ (drawn whole) | = |
 
-b4 SAY: "Notice what didn't change. The watts are the same, so the heat is the same too. Only the amps went down, and that's why a higher voltage fits more equipment on one circuit."
+b4 SAY: "Notice what didn't change. The watts are the same, so the heat in the room is the same too. Only the amps went down, and that's why a higher voltage fits more equipment on one circuit."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «watts» | the same watts | "2,400" pulses in both calculation lines | = |
-| «heat» | the same heat | equal heat waves UNDER each bar at the left (x 130–220) | builder settles with the preview |
+| «heat» | the same heat | equal heat waves UNDER each bar at the left (x 130–220), tag "heat in the room" | builder settles with the preview |
 | «amps» | only the amps | a bracket between the two fills' ends (y 270–278, x 535–800), "fewer amps" | (378, 272) |
 | «more» | room for more | the free part of gauge 2 up to 16 A glows | = |
 
@@ -1509,11 +1509,11 @@ b1 SAY: "You read two numbers at the switch: thirty-one degrees at the intake, a
 | «over» | over 27 | card 1's band edge "27 °C" lights | = |
 | «under» | under forty | card 2's band edge "40%" lights (drawn whole) | = |
 
-b2 SAY: "For the heat: a vent and a small extraction fan, to carry out what the switch and the UPS give off. And for next time, a sensor at the intake, with an alert at twenty-seven degrees."
+b2 SAY: "For the heat: the vent isn't enough by itself, so add a small extraction fan, to carry out what the switch and the UPS give off. And for next time, a sensor at the intake, with an alert at twenty-seven degrees."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
-| «vent» | a vent | a vent opens low in the closet's right wall | = |
+| «vent» | the vent isn't enough | the vent (low in the closet's right wall, in the drawing from frame 1) glows, and only a little warm air leaves | = |
 | «fan» | an extraction fan | a fan spins high in the wall; the heat waves leave through it; card 1's pointer slides back toward the band | = |
 | «switch» | the switch and UPS | their heat waves join the stream | = |
 | «sensor» | a sensor | a sensor dot at the intake | = |
@@ -1745,7 +1745,7 @@ b1 SAY: "There are two families. Chemical agents: FM-200, and FK-5-1-12, sold fo
 | «inert» | inert gas | card 2 "Inert gas: doesn't react" | = |
 | «nitrogen» | nitrogen and argon | "nitrogen + argon" | = |
 | «lower» | lower the oxygen | an "O₂" bar dips, but not to zero | inside the room, x 476–494, y 130–290 |
-| «people» | people can get out | a person stands at the open door, "✓ can still get out" | = |
+| «people» | people can get out | the door is shut; a person walks to it, "✓ can still get out" (b2 shows the full order) | = |
 | «names» | the names are enough | both cards get "recognize" (drawn whole) | = |
 
 b2 SAY: "Two conditions come with it. The room has to be sealed, or the gas leaks away and the fire can come back. And an alarm sounds before the release, so people have time to leave."
@@ -1768,7 +1768,7 @@ b3 SAY: "Two gases show up as wrong answers. Halon damages the ozone layer, so i
 | «replaced» | being replaced | the cylinder is wheeled out | = |
 | «dioxide» | carbon dioxide | a new cylinder, "CO₂" | = |
 | «handheld» | handheld is fine | a person with an extinguisher, ✓ | = |
-| «harm» | flooding harms people | haze fills the room, the O₂ bar drops below its safe mark, neutral ✕ on the person's outline | = |
+| «harm» | flooding harms people | haze fills the room, tag "CO₂: too much to breathe", neutral ✕ on the person's outline (no O₂ bar: CO₂ itself is harmful) | = |
 | «kept» | kept for unoccupied spaces | the person is gone; card 2 "CO₂ flooding: unoccupied only" (drawn whole) | = |
 
 b4 SAY: "So, headquarters. The MDF gets a pre-action zone, an aspirating detector, a Class C extinguisher at the door, and an EPO button. IDF-2 is small, so it keeps the building's wet pipe, gets a smoke detector, and keeps stored boxes away from the cabinet. Boxes are fuel."
@@ -1969,14 +1969,14 @@ b0 SAY: "That's today's class. Your homework is about two and a half hours, so s
 | «calculator→calculator0» | the calculator | the pages row pulses | = |
 | «need→need0» | you'll need it | Lab 36's preview row glows | = |
 
-b1 SAY: "Then Lab thirty-six: Power, Air, and the Rack. It takes about forty-five minutes. It opens the closets file from Lab thirty-five, and saves brightwater two dash four dash power. Three of its five steps are planning in your notes, and the last one uses page four's airflow rule."
+b1 SAY: "Then Lab thirty-six: Power, Air, and the Rack. It takes about forty-five minutes. It opens the closets file from Lab thirty-five. First, save a copy as brightwater two dash four dash power. Three of its five steps are planning in your notes, and the last one uses page four's airflow rule."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
 | «thirty-six→l36» | Lab thirty-six | the Lab 36 row | = |
 | «forty-five→d36» | about 45 minutes | "~45 min · Evening 1 · saves brightwater-2-4-power.pkt" | "~45 min · Evening 1 · rack, amps, blink" |
 | «opens→o36» | opens the closets file | "opens brightwater-2-4-closets.pkt" | = |
-| «saves→saves1» | what it saves | the row pulses | = |
+| «copy→saves1» | save a copy first | the row pulses | = |
 | «power#2→power1» | saves …power | the row glows | third line "saves brightwater-2-4-power.pkt" |
 | «Three→three1» | three steps in your notes | the row pulses | = |
 | «notes→notes1» | in your notes | the row glows | = |
@@ -2189,3 +2189,5 @@ One main mover per beat; every transition dissolves; no camera moves; no match c
   - **Phone (approve after fixes):** M1–M12 adopted (MdfMap phone, chips side by side, the ruler on its own stage, rack x 64–230, printed names, thermostat strip, 40-character lab line, size and runtime label lanes, problems subs, pdu and detect places); "American commercial buildings"; H1 and H2 in homework b1–b3; next's four tags. Not taken: the 1 s bar running off the edge (motion: an arrowhead inside the
     frame) and S20's re-run of the layout script (the lead: builders lint real frames).
 - **DRAFT v1, 2026-12-25** (planner).
+
+**Confirmation review (2026-12-25): APPROVE WITH NOTES**, no wrong technical claim, no v1 MUST-FIX open. Its notes are applied above (closet b2, volts b4, pdu b4, homework b1, rack b0 narration; pdu b4, agents b1 and b3 pictures).
