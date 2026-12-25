@@ -92,8 +92,7 @@ const LESSONS = {
     '2.2': [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B }],
     // two parts (shipped 2026-12-25 after the full panel in two rounds)
     '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3 }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B }],
-    // two parts, still being built (not recorded yet: add `audio:` to each part after recording, remove `draft` to ship)
-    '2.4': [{ ...LESSON_NP_2_4, audio: AUDIO_NP_2_4, draft: true }, { ...LESSON_NP_2_4B, audio: AUDIO_NP_2_4B, draft: true }],
+    '2.4': [{ ...LESSON_NP_2_4, audio: AUDIO_NP_2_4 }, { ...LESSON_NP_2_4B, audio: AUDIO_NP_2_4B }],
   },
 }
 
