@@ -339,7 +339,7 @@ const LESSON_2_3 = {
         },
         // b6
         {
-          say: 'Setting up Wi-Fi is really a list of decisions, and the chapter is built around them. Today\'s six: which band, which channel and how wide, what the law allows, what the network is called, how devices connect, and where the signal goes. We\'ll tick them off as we go.',
+          say: 'That was today\'s first stop: sharing the air. The other six stops are decisions, because setting up Wi-Fi is really a list of decisions, and the chapter is built around them: which band, which channel and how wide, what the law allows, what the network is called, how devices connect, and where the signal goes. We\'ll tick them off as we go.',
           cues: { decisions6: 'decisions', band6: 'band', wide6: 'wide', law6: 'law', called6: 'called', connect6: 'connect', goes6: 'goes', tick6: 'tick' },
         },
       ],
@@ -382,8 +382,8 @@ const LESSON_2_3 = {
         },
         // b6
         {
-          say: 'Why do older devices matter? A device that only speaks eight oh two dot eleven b or g can\'t see five or six gigahertz networks at all. In Lab thirty-two you\'ll meet one: VetLaptop\'s wireless card only does two point four, so a five gigahertz access point is invisible to it, even with the right password.',
-          cues: { older6: 'older', speaks6: 'speaks', see6: 'see', lab6: 'lab', vetlaptops6: 'vetlaptops', card6: 'card', five6: 'five#2', invisible6: 'invisible', password6: 'password' },
+          say: 'Why do older devices matter? Remember from chapter one point five: eight oh two dot eleven is the Wi-Fi family, and each letter is a generation; ax is Wi-Fi six. A device that only speaks eight oh two dot eleven b or g can\'t see five or six gigahertz networks at all. Lab thirty-two has a close cousin: VetLaptop\'s Wireless-N card has only a two point four radio, so a five gigahertz access point is invisible to it, even with the right password.',
+          cues: { older6: 'older', speaks6: 'speaks', see6: 'see', lab6: 'lab', vetlaptops6: 'vetlaptops', card6: 'card', family6: 'family', gen6: 'generation', five6: 'five#3', invisible6: 'invisible', password6: 'password' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: range or walls points to two point four gigahertz. Speed or crowding points to five or six. And six gigahertz needs Wi-Fi six E or seven devices, and WPA3, or Enhanced Open on an open network.' },
@@ -466,7 +466,7 @@ const LESSON_2_3 = {
         },
         // b5
         {
-          say: 'Memorize those three numbers: one, six, eleven. Any other set of three crowds two signals together. Even one, five and nine fails, because four apart still touches. If this still feels slippery, that\'s normal; it clicks with practice. Try it yourself on page three: the chapter has a planner where you set three access points\' channels and watch the signals overlap.',
+          say: 'Memorize those three numbers: one, six, eleven. Any other set of three crowds two signals together. Even one, five and nine fails in the U.S. band, because four apart still touches. If this still feels slippery, that\'s normal; it clicks with practice. Try it yourself on page three: the chapter has a planner where you set three access points\' channels and watch the signals overlap.',
           cues: { memorize5: 'memorize', crowds5: 'crowds', nine5: 'nine', touches5: 'touches', slip5: 'slippery', page5: 'page', planner5: 'planner', overlap5: 'overlap' },
         },
       ],
@@ -502,18 +502,18 @@ const LESSON_2_3 = {
         },
         // b4
         {
-          say: 'Plan one is worse. One and three overlap, three and five overlap, and even one and five touch at the edges, so frames keep colliding and being resent. On six, six, six, the three just take turns: slow, but clean. If you reasoned from what each access point can hear and decode, that\'s exactly the right way to think about it. And the best plan, of course, is one, six and eleven.',
-          cues: { worse4: 'worse', three4: 'three', five4: 'five', edges4: 'edges', colliding4: 'colliding', turns4: 'turns', clean4: 'clean', reasoned4: 'reasoned', dec4b: 'decode', think4: 'think', best4: 'best', e4: 'eleven' },
+          say: 'Plan one is worse. One and three overlap heavily, and so do three and five, so frames keep colliding and being resent; even one and five sit edge to edge. On six, six, six, the three just take turns: slow, but clean. If you reasoned from what each access point can hear and decode, that\'s exactly the right way to think about it. And the best plan, of course, is one, six and eleven.',
+          cues: { worse4: 'worse', three4: 'three', five4: 'five', edges4: 'edge', colliding4: 'colliding', turns4: 'turns', clean4: 'clean', reasoned4: 'reasoned', dec4b: 'decode', think4: 'think', best4: 'best', e4: 'eleven' },
         },
         // b5
         {
-          say: 'That\'s the two point four rule: use one, six and eleven in a repeating pattern, so each access point\'s neighbors all use a different one of the three. In Lab thirty-two, ExamAP is on channel one, you\'ll put WaitingAP on six, and you\'ll plan the annex\'s future access point on paper: it gets eleven.',
+          say: 'That\'s the two point four rule: use one, six and eleven in a repeating pattern, so each access point\'s neighbors all use a different one of the three. In Lab thirty-two, you\'ll put ExamAP on channel one and WaitingAP on six, and you\'ll plan the annex\'s future access point on paper: it gets eleven.',
           cues: { rule5: 'rule', pattern5: 'pattern', neighbors5: 'neighbors', lab5: 'lab', examap5: 'examap', waitingap5: 'waitingap', paper5: 'paper', e5: 'eleven#2' },
         },
         // b6
         {
-          say: 'Here\'s a picture for it. Think of channels as lanes on a road, where each lane crosses a bridge that holds one car at a time. Cars in the same lane take turns crossing their bridge, like co-channel access points taking turns. Two cars straddling the line between lanes scrape each other: overlapping channels. Here\'s where it breaks: a car waits only at the bridge, but a radio waits for every frame it sends. And radio lanes leak at the edges, which is why the channels must be five apart, not just next door.',
-          cues: { picture6: 'picture', road6: 'road', bridge6: 'bridge', car6: 'car', turns6: 'turns', straddling6: 'straddling', scrape6: 'scrape', breaks6: 'breaks', waits6: 'waits', frame6: 'frame', leak6: 'leak', five6: 'five' },
+          say: 'Here\'s a picture for it. Think of channels as lanes on a road, where each lane ends at a toll booth that lets one car through at a time. Cars in the same lane take turns at their booth, like co-channel access points taking turns. A car drifting across the line between two lanes scrapes the cars on both sides: overlapping channels. Here\'s where the picture breaks: a real radio signal is about four lanes wide, so it always spills into the lanes beside it. That\'s why the channels must be five apart, not just next door.',
+          cues: { picture6: 'picture', road6: 'road', bridge6: 'booth', car6: 'car', turns6: 'turns', straddling6: 'drifting', scrape6: 'scrapes', breaks6: 'breaks', waits6: 'four', frame6: 'wide', leak6: 'spills', five6: 'five' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: in two point four gigahertz, only channels one, six and eleven don\'t overlap in the U.S. The same channel means taking turns: co-channel interference. Overlapping channels mean collisions and retries: adjacent-channel interference, which is worse.' },
@@ -532,12 +532,12 @@ const LESSON_2_3 = {
         },
         // b1
         {
-          say: 'The costs come in three. First, fewer separate channels. In five gigahertz in the U.S., there are about twenty-five channels at twenty megahertz, but only about twelve at forty, six at eighty, and two or three at one hundred sixty. Neighboring access points end up sharing.',
-          cues: { costs1: 'costs', fewer1: 'fewer', twentyfive1: 'twentyfive', twelve1: 'twelve', six1: 'six', sixty1: 'sixty', sharing1: 'sharing' },
+          say: 'The costs come in three. First, fewer separate channels. In five gigahertz in the U.S., there are about twenty-five channels at twenty megahertz, but only about twelve at forty, six at eighty, and two or three at one hundred sixty. Neighboring access points end up sharing. You don\'t need those counts for the exam; just remember that wider means fewer.',
+          cues: { costs1: 'costs', fewer1: 'fewer', twentyfive1: 'twentyfive', twelve1: 'twelve', six1: 'six', sixty1: 'sixty', sharing1: 'sharing', counts1: 'counts', fewer1b: 'fewer#2' },
         },
         // b2
         {
-          say: 'Second, more noise. A wider channel listens to more spectrum, so it picks up more interference, and the signal must be stronger to reach the fastest speeds. So range at full speed drops. Third, two point four has no room. A forty megahertz channel there uses most of the band, and overlaps two of the three clean channels. Keep two point four at twenty.',
+          say: 'Second, more noise. A wider channel listens to a wider slice of the radio spectrum, so it picks up more interference, and the signal must be stronger to reach the fastest speeds. So range at full speed drops. Third, two point four has no room. A forty megahertz channel there uses most of the band, and overlaps two of the three clean channels. Keep two point four at twenty.',
           cues: { noise2: 'noise', spectrum2: 'spectrum', stronger2: 'stronger', drops2: 'drops', third2: 'third', forty2: 'forty', overlaps2: 'overlaps', twenty2: 'twenty' },
         },
         // b3
@@ -571,8 +571,8 @@ const LESSON_2_3 = {
         },
         // b1
         {
-          say: 'A regulatory domain decides three things for Wi-Fi. Which channels are allowed: on two point four, channels twelve and thirteen are fine in much of Europe and Asia, but not for normal Wi-Fi in the U.S., and channel fourteen was only ever used in Japan, for old eight oh two dot eleven b. How much power an access point may send on each channel. And extra duties on some channels, like watching for radar. Don\'t try to memorize which country allows which channel; remember what a domain decides: channels, power, and duties.',
-          cues: { things1: 'things', allowed1: 'allowed', thirteen1: 'thirteen', eu1: 'europe', asia1: 'asia', us1: 'us', fourteen1: 'fourteen', jp1: 'japan', b1: 'b', power1: 'power', duties1: 'duties', radar1: 'radar', memorize1: 'memorize', dec1b: 'decides#2', duties1b: 'duties#2' },
+          say: 'A regulatory domain decides three things for Wi-Fi. Which channels are allowed: on two point four, channels twelve and thirteen are fine in much of Europe, but not for normal Wi-Fi in the U.S. How much power an access point may send on each channel. And extra duties on some channels, like watching for radar. Don\'t memorize which country allows which channel; remember what a domain decides: channels, power, and duties.',
+          cues: { things1: 'things', allowed1: 'allowed', thirteen1: 'thirteen', eu1: 'europe', us1: 'us', power1: 'power', duties1: 'duties', radar1: 'radar', memorize1: 'memorize', dec1b: 'decides#2', duties1b: 'duties#2' },
         },
         // b2
         {
@@ -614,8 +614,8 @@ const LESSON_2_3 = {
         },
         // b4
         {
-          say: 'Which channels are these? In the U.S., the DFS channels are fifty-two to sixty-four, and one hundred to one hundred forty-four. Thirty-six to forty-eight, and one hundred forty-nine to one hundred sixty-five, need no radar checks. An easy way to hold it: the lowest group and the highest group are free; everything in the middle needs radar checks.',
-          cues: { channels4: 'channels', sixtyfour4: 'sixtyfour', fortyfour4: 'fortyfour', fortyeight4: 'fortyeight', sixtyfive4: 'sixtyfive', checks4: 'checks', low4: 'lowest', high4: 'highest', mid4: 'middle' },
+          say: 'Which channels are these? In the U.S., the DFS channels are fifty-two to sixty-four, and one hundred to one hundred forty-four. Thirty-six to forty-eight, and one hundred forty-nine to one hundred sixty-five, need no radar checks. An easy way to hold it: the lowest group and the highest group are free; everything in the middle needs radar checks. This is one list worth memorizing.',
+          cues: { channels4: 'channels', sixtyfour4: 'sixtyfour', fortyfour4: 'fortyfour', fortyeight4: 'fortyeight', sixtyfive4: 'sixtyfive', checks4: 'checks', low4: 'lowest', high4: 'highest', mid4: 'middle', worth4: 'worth' },
         },
         // b5
         {
@@ -624,8 +624,8 @@ const LESSON_2_3 = {
         },
         // b6
         {
-          say: 'And why twice a day? Channel one hundred is the access point\'s configured channel. After the thirty-minute wait, many access points move back once a fresh radar check on channel one hundred comes up clear, and the next time it detects radar, it moves off again, dropping the tablets each time. That short drop twice a day isn\'t a fault. It\'s DFS doing its job.',
-          cues: { twice6: 'twice', configured6: 'configured', thirty6: 'thirtyminute', many6: 'many', fresh6: 'fresh', clear6: 'clear', detects6: 'detects', again6: 'again', dropping6: 'dropping', short6: 'short', fault6: 'fault', job6: 'job' },
+          say: 'And why twice a day? Channel one hundred is the access point\'s configured channel. After the thirty-minute wait, many access points move back once a fresh radar check on channel one hundred comes up clear. The radar isn\'t caught every minute, only when a sweep is strong enough to trigger detection, and then the access point moves off again, dropping the tablets each time. That short drop twice a day isn\'t a fault. It\'s DFS doing its job.',
+          cues: { twice6: 'twice', configured6: 'configured', thirty6: 'thirtyminute', many6: 'many', fresh6: 'fresh', clear6: 'clear', detects6: 'detection', again6: 'again', dropping6: 'dropping', short6: 'short', fault6: 'fault', job6: 'job' },
           sfx: [['chime', 'job6']],
         },
         // b7
@@ -736,14 +736,14 @@ const LESSON_2_3 = {
         },
         // b3
         {
-          say: 'Two. The BSSID column proves it. Let me show you the trick: look at the first five pairs of characters in each address. Three rows start zero zero, one a, two b, three c, four d: on most access points, that\'s one access point\'s base address. The fourth row starts zero zero, one a, two b, five e, six f: a second access point. If you went straight to the BSSIDs instead of counting names, you already have the habit a survey needs.',
-          cues: { two3: 'two', bssid3: 'bssid', trick3: 'trick', pairs3: 'pairs', three3: 'three', four3: 'four', most3: 'most', base3: 'base', fourth3: 'fourth', five3: 'five#2', second3: 'second', str3: 'straight', count3: 'counting', habit3: 'habit' },
+          say: 'Two. The BSSID column shows it. Here\'s the trick: look at the first five pairs of characters in each address. Three rows start zero zero, one a, two b, three c, four d: on many access points, that\'s one access point\'s base address. The fourth row starts zero zero, one a, two b, five e, six f: a second access point. Going straight to the BSSIDs instead of counting names is the habit every survey needs.',
+          cues: { two3: 'two', bssid3: 'bssid', trick3: 'trick', pairs3: 'pairs', three3: 'three', four3: 'four', most3: 'many', base3: 'base', fourth3: 'fourth', five3: 'five#2', second3: 'second', str3: 'straight', count3: 'counting', habit3: 'habit' },
           sfx: [['tick', 'four3']],
         },
         // b4
         {
-          say: 'Now the channel column. The first access point has three BSSIDs. Staff on channel one, which is two point four. Staff on channel forty-four, a five gigahertz channel. And Guest on channel one again. Guest is only on two point four here, so it\'s three BSSIDs, not the four it would have with both names on both radios. Only the last pair changes: the two point four names end one zero and one one, and this vendor starts its five gigahertz radio at one eight. Vendors number them differently, so don\'t memorize that part.',
-          cues: { channel4: 'channel', three4: 'three', four4: 'four', fortyfour4: 'fortyfour', again4: 'again', only4: 'only', three4b: 'three#2', both4: 'both', last4: 'last', zero4: 'zero', vendor4: 'vendor', eight4: 'eight', diff4: 'differently', mem4: 'memorize' },
+          say: 'Now the channel column. The first access point has three BSSIDs. Staff on channel one, which is two point four. Staff on channel forty-four, a five gigahertz channel. And Guest on channel one again. Guest is only on two point four here, so it\'s three BSSIDs, not the four it would have with both names on both radios. Between them, only the last pair of characters changes.',
+          cues: { channel4: 'channel', three4: 'three', four4: 'four', fortyfour4: 'fortyfour', again4: 'again', only4: 'only', three4b: 'three#2', both4: 'both', last4: 'last' },
         },
         // b5
         {
@@ -850,6 +850,7 @@ const LESSON_2_3 = {
           cues: { types4: 'types', questions4: 'questions', through4: 'through', yes4: 'yes', no4: 'no', sites4: 'sites', cov4: 'covering', links4: 'links', covers4: 'covers', decision4: 'decision' },
           sfx: [['tick', 'decision4']],
         },
+        { pin: { type: 'exam' }, say: 'On the exam: devices talking directly with no access point is ad hoc. Linking two buildings is point to point, with directional antennas. Covering an area where cables can\'t go, with access points relaying to a cabled root, is mesh.' },
       ],
     },
     {
@@ -914,7 +915,7 @@ const LESSON_2_3 = {
         },
         // b2
         {
-          say: 'A patch antenna, pointed down the corridor. An omnidirectional one would send most of its energy into the walls behind and beside it. A Yagi would also work. If your first thought was where the users are, you asked the question that picks every antenna.',
+          say: 'A patch antenna, pointed down the corridor. An omnidirectional one would send most of its energy into the walls behind and beside it. A Yagi would also work. The question that picks every antenna is the one you just asked: where are the users?',
           cues: { patch2: 'patch', omnidirectional2: 'omnidirectional', most2: 'most', yagi2: 'yagi', users2: 'users', ant2: 'antenna#2' },
         },
         // b3
