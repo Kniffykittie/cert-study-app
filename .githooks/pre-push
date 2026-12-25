@@ -34,6 +34,13 @@ while read local_ref local_sha remote_ref remote_sha; do
       exit 1
     fi
   fi
+  # Lesson videos: every lesson file must still be registered (a deleted entry takes a video off the site silently)
+  if echo "$CHANGED" | grep -q "^src/data/guides/"; then
+    if [ -d node_modules ] && ! node --no-warnings --import ./scripts/lesson-qa/register.mjs scripts/lesson-qa/registry.mjs; then
+      echo "  BLOCKED: a lesson video is missing from src/data/guides/lessons.js (see above)."
+      exit 1
+    fi
+  fi
 done
 
 exit 0
