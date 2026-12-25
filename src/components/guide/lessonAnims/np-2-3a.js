@@ -1833,7 +1833,7 @@ function ChanInterfere({ A, P }) {
       <g opacity={slotsO}>
         <Line x={G.slots[0][0]} y={G.slots[0][1]} text={slot1.text} w={800} hi={pk(A, 'cochannel0', 1)} />
         <Line x={G.slots[1][0]} y={G.slots[1][1]} text={slot2.text} w={800} hi={pk(A, 'adjacent2', 1)} />
-        <Line x={G.verdict[0][0]} y={G.verdict[0][1]} text="✓ slower, but works" o={fi(A, 'works1', 0.3) * (P ? fo(A, 'second2', 0.3) : 1)} p={tp(A, 'works1', '✓ slower, but works')} />
+        <Line x={G.verdict[0][0]} y={G.verdict[0][1]} text="✓ slower, but works" o={fi(A, 'works1', 0.3) * (P ? fo(A, 'second2', 0.3) : 1)} p={A.p('works1', 0.35)} />
         <Line x={G.verdict[1][0]} y={G.verdict[1][1]} text="✕ collisions + resends" o={fi(A, 'collide2', 0.3)} />
         {(() => {
           const o = fi(A, 'mix0', 0.3)

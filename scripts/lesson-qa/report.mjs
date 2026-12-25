@@ -31,6 +31,9 @@ if (ma) {
   for (const r of bad) say(`  ${r.v === 'p' ? 'phone' : 'desktop'} ${r.off} ${r.sc}-${r.b} ${r.cue} ${r.kind}: ${(r.flags || [r.err]).join(' | ')}`)
   fails += bad.length
 } else say('mark audit: not run')
+const cu = fs.existsSync(path.join(out, 'cuts.log')) ? fs.readFileSync(path.join(out, 'cuts.log'), 'utf8').split('\n').filter(l => /^(CUT|NAN) /.test(l)) : null
+say(cu ? `text cut off at a beat's end: ${cu.length}` : 'cut-off text: not run')
+for (const l of cu || []) { say('  ' + l); fails++ }
 const st = fs.existsSync(path.join(out, 'stillscan.log')) ? fs.readFileSync(path.join(out, 'stillscan.log'), 'utf8') : ''
 // the scan samples every 250 ms of wall time at 1.75× (≈0.44 s of video), so 6.0–6.4 s is within sampling noise of the
 // 6 s line: listed as borderline, and only 6.5 s or more fails

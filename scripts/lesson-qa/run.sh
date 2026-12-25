@@ -20,7 +20,8 @@ TAG="$CERT-${CH/./-}-p$PART"; OUT="${QA_OUT:-/tmp/lesson-qa}/$TAG"; mkdir -p "$O
 echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" $DRAFT | tee "$OUT/static.log" | grep -v '^warn'
 grep -q '^PASS' "$OUT/static.log" || { echo "static checks failed: fix these first (no point capturing)"; exit 1; }
 echo "== lint (lesson player + animations)"
-npx eslint src/components/guide/LessonAnims.js src/components/guide/lessonAnims src/components/guide/LessonPlayer.js src/components/guide/LessonVisuals.js src/data/guides/lessons.js > "$OUT/lint.log" 2>&1 || { cat "$OUT/lint.log"; echo "lint failed"; exit 1; }
+npx eslint --cache --cache-strategy content --cache-location "${QA_OUT:-/tmp/lesson-qa}/.eslintcache" --concurrency 4 src/components/guide/LessonAnims.js src/components/guide/lessonAnims src/components/guide/LessonPlayer.js src/components/guide/LessonVisuals.js src/data/guides/lessons.js > "$OUT/lint.log" 2>&1 || { cat "$OUT/lint.log"; echo "lint failed"; exit 1; }
+echo "== text cut off at a beat's end"; $NODE scripts/lesson-build/cuts.mjs "$CH" "$PART" 2>/dev/null | tee "$OUT/cuts.log"
 [[ $ONLY == static ]] && exit 0
 $NODE $QA/prep.mjs "$CERT" "$CH" "$PART" "$OUT" || exit 1
 URL=$(node -e "console.log(require('$OUT/meta.json').url)")

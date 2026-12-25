@@ -1053,6 +1053,7 @@ Build order is listed within each section. The overall priority is: Goals Setup 
         - All videos (found in 2.1 round 2): class-plan "done" rows draw at 55% opacity and phone reviewers find them hard to read. teach.js now has an opt-in `doneO` (2.1 uses 0.8); consider making 0.8 the default after a frame check of the shipped plan scenes.
         - All videos (2.1 round 2): homework mode leaves the desktop's lower half empty while the lab panel waits for its cue (2.1 Part 1 ≈ 41 s). Proposed teach.js option: `centerUntil: '<cue>'` centres the rows until the panel appears, then slides them up.
         - 1.8 Part 2 prefixes-3: the one phone subtitle phrase still over two lines ("sixty-five thousand, five hundred thirty-six slash sixty-fours, for one clinic."); only a number split or a narration change fixes it.
+        - Labels cut off at a beat's end, found by scripts/lesson-build/cuts.mjs (Phase 231; quick fixes, no recording): 1.1 Part 1 homework b2 (file note), 1.1 Part 2 plan2 b2 (two phone lab lines), 1.5 wifi-std b5 (desktop "54 Mbps max"), 1.7 Part 1 big-block b0 (phone), 1.7 Part 2 why-split b1 and b2 (phone) and boundaries b5 (desktop), 1.8 Part 1 final b4. run.sh fails for those chapters until they are fixed.
       - **Low value (recommend skipping):** layer2 b2 zoom into one byte; a 6 + 6 + 2 = 14 bracket in eth-fields; case b2 flashback to the opening "?" guesses; seven b4's Wi-Fi panel appears a second before "Wi-Fi"; VPN tunnel ends drawn as different device shapes; storage b0 invoice hand-over.
       - **For new videos (1.3 onward):** build in from the start what the backlog keeps finding: no empty half-screens on plan/homework, full-contrast labels on phone, nothing visual before its spoken word, every "said" thing drawn.
       - **All videos:** marks are now capped at 3 per beat and audited, but every new lesson must run `harness/markaudit.js` before review (see CLAUDE.md).
@@ -3553,6 +3554,11 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 ---
 
 ## Phase Log
+
+### Phase 231 — Chapter 2.4 videos (IN PROGRESS, two parts) + build tools in the repo
+- **Split:** 6,038 words of reading ≈ 55–60 min at the depth of 2.1–2.3, so two videos: Part 1 "The closets: cables, racks, and air" (pages 1–6, Lab 35), Part 2 "Power, climate, and fire" (pages 7–11, Labs 36–37, quiz). Plans in progress: docs/video-plans/network-plus-2-4.md and -2-4b.md.
+- **Tools:** scripts/lesson-build/ (preview, cut-off text check, regression, plan check, lesson generator, say-diff) moved out of the temporary folder; run.sh now fails on text that is still typing when its beat ends, and its lint step is cached.
+- **Fixed in 2.3 Part 1:** "✓ slower, but works" was cut short on phones (found by the new check).
 
 ### Phase 230 — Chapter 2.3 videos (SHIPPED 2026-12-25, two parts)
 - **Plan (stage 1):** two planners. Part 1 "The air: bands, channels, and names" (docs/video-plans/network-plus-2-3.md, v1.1: 23 scenes, 120 beats, ~34 min, pages 1–7, Lab 32; owns the shared sections: CHAPTER_2_3_MAP, PATHS, both parts' class-plan rows, LAB_DESC_2_3, shared np-2-3.js specs ApCell / Client / ClinicAir / Spectrum / ScanTable, the alignment list) and Part 2 "Locking and running Wi-Fi" (docs/video-plans/network-plus-2-3b.md, v1.1: 25 scenes, 141 beats, ~31 min, pages 8–12, Labs 33–34 + quiz; scene files np-2-3d/e/f).
