@@ -84,6 +84,12 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'mask') return <g><rect x="-20" y="-13" width="40" height="26" rx="13" fill="var(--surface)" stroke="var(--warning)" strokeWidth="2.6" /><text x="0" y="7" fontSize="19" fontWeight="900" textAnchor="middle" fill={c}>/n</text></g>
   if (kind === 'printer') return <g {...st} strokeWidth="2.4"><rect x="-10" y="-16" width="20" height="9" rx="1.5" /><rect x="-17" y="-7" width="34" height="15" rx="3" /><rect x="-10" y="3" width="20" height="13" rx="1.5" fill="var(--surface)" /><line x1="-6" y1="9" x2="6" y2="9" strokeWidth="1.8" /></g>
   if (kind === 'cardreader') return <g {...st} strokeWidth="2.4"><rect x="-12" y="-17" width="24" height="34" rx="4" /><rect x="-8" y="-13" width="16" height="9" rx="1.5" />{[-6, 0, 6].flatMap(dx => [3, 9].map(dy => <circle key={`${dx}${dy}`} cx={dx} cy={dy} r="1.6" fill={c} stroke="none" />))}<path d="M -5 -22 L 5 -22" strokeWidth="2.6" /></g>
+  // chapter 2.4 (physical installations, Part 2's title): a UPS (a box with a battery), a PDU (a strip of outlets), a
+  // thermometer, and a flame
+  if (kind === 'ups24') return <g {...st}><rect x="-19" y="-13" width="38" height="26" rx="4" /><rect x="-12" y="-6" width="20" height="12" rx="2" strokeWidth="2.4" /><path d="M 11 -2 L 11 2" strokeWidth="3.4" /><path d="M -7 -2 L -7 2 M -2 -2 L -2 2" strokeWidth="2.8" /></g>
+  if (kind === 'pdu24') return <g {...st}><rect x="-20" y="-8" width="40" height="16" rx="4" />{[-12, 0, 12].map(dx => <path key={dx} d={`M ${dx - 2.4} -2.5 L ${dx - 2.4} 2.5 M ${dx + 2.4} -2.5 L ${dx + 2.4} 2.5`} strokeWidth="2.2" />)}</g>
+  if (kind === 'thermo24') return <g {...st}><path d="M -4.5 6 L -4.5 -13 A 4.5 4.5 0 0 1 4.5 -13 L 4.5 6 A 7.5 7.5 0 1 1 -4.5 6 Z" strokeWidth="2.6" /><circle cx="0" cy="12" r="3.6" fill={c} stroke="none" /><path d="M 0 10 L 0 -6" strokeWidth="2.8" /><path d="M 9 -11 L 13 -11 M 9 -4 L 13 -4" strokeWidth="2.2" /></g>
+  if (kind === 'fire24') return <g {...st}><path d="M 1 -18 Q 3 -9 9 -4 Q 14 1 12 8 Q 9 17 0 17 Q -9 17 -12 8 Q -13 1 -7 -5 Q -6 0 -3 1 Q -5 -10 1 -18 Z" /><path d="M 0 5 Q 5 9 3 13 Q 0 16 -3 13 Q -5 9 0 5 Z" fill={c} strokeWidth="1.6" /></g>
   if (kind === 'cdp-ring') return <g><circle r="5" fill={c} /><circle r="10" fill="none" stroke={c} strokeWidth="2.2" /><path d="M -14 -9 A 17 17 0 0 0 -14 9 M 14 -9 A 17 17 0 0 1 14 9" fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round" /></g>
   return null
 }

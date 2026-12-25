@@ -37,6 +37,8 @@ import LESSON_NP_2_3 from './network-plus/lessons/ch-2-3-lesson'
 import LESSON_NP_2_3B from './network-plus/lessons/ch-2-3b-lesson'
 import AUDIO_NP_2_3 from './network-plus/lessons/ch-2-3-audio'
 import AUDIO_NP_2_3B from './network-plus/lessons/ch-2-3b-audio'
+import LESSON_NP_2_4 from './network-plus/lessons/ch-2-4-lesson'
+import LESSON_NP_2_4B from './network-plus/lessons/ch-2-4b-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -88,6 +90,8 @@ const LESSONS = {
     '2.2': [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B }],
     // two parts (shipped 2026-12-25 after the full panel in two rounds)
     '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3 }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B }],
+    // two parts, still being built (not recorded yet: add `audio:` to each part after recording, remove `draft` to ship)
+    '2.4': [{ ...LESSON_NP_2_4, draft: true }, { ...LESSON_NP_2_4B, draft: true }],
   },
 }
 
@@ -192,6 +196,17 @@ const PATHS = {
       { kind: 'video', part: 2 },
       { kind: 'pages', from: 8, to: 12 },
       { kind: 'labs', ids: ['ch2-3-controller-takes-over', 'ch2-3-logins-and-guests'] },
+      { kind: 'quiz' },
+    ],
+    // the same block is in both 2.4 plans (Part 1's "Shared sections → The learning path"): 2.1–2.3's shape. The three labs
+    // are one chain: Lab 35 opens Lab 34's save, Lab 36 opens Lab 35's, Lab 37 opens Lab 36's.
+    '2.4': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 6 },
+      { kind: 'labs', ids: ['ch2-4-two-closets'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 7, to: 11 },
+      { kind: 'labs', ids: ['ch2-4-power-and-air', 'ch2-4-healthy-closets'] },
       { kind: 'quiz' },
     ],
   },

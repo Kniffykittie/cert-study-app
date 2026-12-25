@@ -1048,7 +1048,7 @@ b2 SAY: "So amps equals watts divided by volts. And the hallway is the wire. Wha
 | «heat» | crowding makes heat | the floor warms amber | = |
 | «door» | the breaker is the door | a door at the hall's start swings shut, "= the breaker" | = |
 
-b3 SAY: "How full is too full? Hours near full load heat the wires and the breaker itself. So U.S. electrical code holds a continuous load, one that runs for three hours or more, to eighty percent of the breaker's rating. Network gear runs around the clock, so that's us."
+b3 SAY: "How full is too full? Hours near full load heat the wires and the breaker itself. So American electrical code holds a continuous load, one that runs for three hours or more, to eighty percent of the breaker's rating. Network gear runs around the clock, so that's us."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1132,7 +1132,7 @@ b0 SAY: "That's half of today's class, and most of its arithmetic. Nicely done. 
 | «down» | bring the amps down | "amps" in it shrinks and the fill draws back (drawn whole) | = |
 | «raise» | raise the volts | "volts" in it grows (drawn whole) | = |
 
-b1 SAY: "A standard office outlet in the U.S. gives one hundred twenty volts. Data centers and bigger racks often use two hundred eight, common in American commercial buildings. Most of the world uses two hundred thirty to two hundred forty."
+b1 SAY: "A standard American office outlet gives one hundred twenty volts. Data centers and bigger racks there often use two hundred eight, common in commercial buildings. Most of the world uses two hundred thirty to two hundred forty."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1592,11 +1592,11 @@ b3 SAY: "By the door, an EPO button: emergency power off. It cuts all the power 
 | «firefighters» | firefighters | a helmet steps in at the door | = |
 | «handheld» | an extinguisher | an extinguisher (800, 330), its label blank | (420, 300) |
 
-b4 SAY: "In the U.S., extinguishers come in classes. A is for paper and wood. B, flammable liquids. C, live electrical equipment: think C for current. D is for burning metals, and K for cooking oil. So here you want Class C: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment."
+b4 SAY: "American extinguishers come in classes. A is for paper and wood. B, flammable liquids. C, live electrical equipment: think C for current. D is for burning metals, and K for cooking oil. So here you want Class C: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
-| «U.S.» | in the U.S. | "U.S. classes" over the tile band | = |
+| «American» | American extinguishers | "U.S. classes" over the tile band | = |
 | «classes» | classes | five empty class tiles (y 434–512) | y 414–516 / 524–626, three + two |
 | «paper» | A: paper and wood | tile A, "paper, wood" | words at tile top + 90 |
 | «liquids» | B: liquids | tile B, "liquids" | = |

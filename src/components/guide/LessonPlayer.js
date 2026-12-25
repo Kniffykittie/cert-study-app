@@ -69,6 +69,13 @@ import '@/components/guide/lessonAnims/np-2-3c'
 import '@/components/guide/lessonAnims/np-2-3d'
 import '@/components/guide/lessonAnims/np-2-3e'
 import '@/components/guide/lessonAnims/np-2-3f'
+import '@/components/guide/lessonAnims/np-2-4'
+import '@/components/guide/lessonAnims/np-2-4a'
+import '@/components/guide/lessonAnims/np-2-4b'
+import '@/components/guide/lessonAnims/np-2-4c'
+import '@/components/guide/lessonAnims/np-2-4d'
+import '@/components/guide/lessonAnims/np-2-4e'
+import '@/components/guide/lessonAnims/np-2-4f'
 import useEscapeKey from '@/lib/useEscapeKey'
 
 const GuideDiagram = dynamic(() => import('@/components/guide/GuideDiagram'), { ssr: false })
