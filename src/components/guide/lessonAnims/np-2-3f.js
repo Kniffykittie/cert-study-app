@@ -436,9 +436,9 @@ function HeadOffice({ x, y, w = 130, h = 80, o = 1, dim = 0, hi = 0, label = 'he
 }
 function chainGeo(P) {
   return P
-    ? { shops: [100, 270, 440], y: 390, w: 120, h: 64, street: 428, tags: 458, office: [270, 170], ghost: [72, 254], ghostTag: [24, 470], staffTag: [24, 500], bracket: 446,
-      wlcTag: [346, 176], push: [270, 562], pushAnchor: 'middle', breaks: [24, 96] }
-    : { shops: [200, 480, 760], y: 330, w: 130, h: 70, street: 372, tags: 404, office: [480, 140], ghost: [90, 166], ghostTag: [40, 222], staffTag: [480, 452], bracket: 396,
+    ? { shops: [100, 270, 440], y: 390, w: 120, h: 64, street: 428, tags: 458, office: [270, 170], ghost: [80, 254], ghostTag: [24, 166], staffTag: [24, 466], bracket: 446,
+      wlcTag: [346, 176], push: [270, 562], pushAnchor: 'middle', breaks: [24, 76] }
+    : { shops: [200, 480, 760], y: 330, w: 130, h: 70, street: 372, tags: 404, office: [480, 140], ghost: [97, 166], ghostTag: [40, 222], staffTag: [480, 452], bracket: 396,
       wlcTag: [558, 146], push: [700, 206], pushAnchor: 'start', breaks: [40, 108] }
 }
 function ApSplit({ A, P }) {
@@ -456,7 +456,7 @@ function ApSplit({ A, P }) {
     const loc = b === 4
     const dark = loc ? pp(A, 'loses4', 0.5) : 0
     const apState = loc
-      ? { cell: { ...g.cell, o: 0.6 }, arcs: 1 - dark, clients: { n: 3, o: 1, dim: dark, breaks: pp(A, 'loses4', 0.4, 0.3), at: g.clientsAt }, hi: 0 }
+      ? { cell: { ...g.cell, o: 0.6 }, arcs: 1 - dark, clients: { n: 3, o: 1, dim: dark, at: g.clientsAt }, hi: 0 }
       : { arcs: 1 }
     els.push(
       <SplitCard key="split" P={P} A={A} o={splitO} lists={lists}
@@ -476,7 +476,7 @@ function ApSplit({ A, P }) {
           <TLine x={g.splitT[0]} y={g.splitT[1]} text="split MAC" p={b === 1 ? tpc(A, 'split1', 'split MAC') : 1} s={20} w={800} anchor="middle" />
           <Pill x={g.careful[0]} y={g.careful[1]} text="careful" tone="warn" o={b === 1 ? pp(A, 'careful1', 0.3) : 1} />
           {(P ? ['MAC = Wi-Fi’s', 'layer 2 duties'] : ['MAC = Wi-Fi’s layer 2 duties']).map((l, i) => <TLine key={i} x={g.duties[i][0]} y={g.duties[i][1]} text={l} p={b === 1 ? tpc(A, 'duties1', l, i * 0.5) : 1} s={20} w={800} anchor="middle" />)}
-          <Pill x={g.addr[0]} y={g.addr[1]} text="≠ a MAC address" tone="sec" strike={b === 1 ? pp(A, 'address1', 0.5, 0.5) : 1} o={b === 1 ? pp(A, 'address1', 0.3) : 1} />
+          <Pill x={g.addr[0]} y={g.addr[1]} text="≠ a MAC address" tone="sec" o={b === 1 ? pp(A, 'address1', 0.3) : 1} />
         </g>,
       )
     }
@@ -486,6 +486,9 @@ function ApSplit({ A, P }) {
         !P && <TLine key="next" x={g.localTag[0] + 82} y={g.localTag[1] + 7} text="next scenes" s={19} w={600} fill={SEC} o={pp(A, 'minute4', 0.4)} />,
         <Pill key="pair" x={g.pairTag[0]} y={g.pairTag[1]} anchor={P ? 'middle' : 'start'} text="a pair" o={pp(A, 'pairs4', 0.4, 0.3)} />,
       )
+      // «loses»: every client drops, a ✕ on each
+      const drop = pp(A, 'loses4', 0.4, 0.3)
+      if (drop > 0.001) els.push(<g key="drop">{g.clientsAt.map(([x, y], i) => <XBadge key={i} x={x} y={y} s={P ? 0.72 : 0.8} o={drop} />)}</g>)
       // «serving»: the client dots pulse (a ring per dot)
       const sv = since(A, 'serving4')
       if (Number.isFinite(sv) && sv >= 0 && sv < 1.2 && !A.reduced) {
@@ -525,8 +528,8 @@ function ApSplit({ A, P }) {
         {b === 4 && <Pill x={ox} y={oy + 4} text="closed" tone="warn" o={pp(A, 'day4', 0.4)} />}
         {map3 > 0.001 && (
           <g opacity={map3}>
-            <Shop x={c.ghost[0]} y={c.ghost[1]} w={P ? 84 : 90} h={P ? 48 : 54} sign="own shop" ghost={1} o={b === 3 ? pp(A, 'owner3', 0.4) : 1} />
-            <Pill x={c.ghostTag[0]} y={c.ghostTag[1]} anchor="start" text="= autonomous AP" o={b === 3 ? pp(A, 'owner3', 0.4, 0.2) : 1} hi={b === 3 ? bmp(A, 'autonomous3', 1.4) : 0} />
+            <Shop x={c.ghost[0]} y={c.ghost[1]} w={P ? 108 : 110} h={P ? 48 : 54} sign="own shop" ghost={1} o={b === 3 ? pp(A, 'owner3', 0.4) : 1} />
+            <Pill x={c.ghostTag[0]} y={c.ghostTag[1]} anchor="start" text={P ? '= autonomous' : '= autonomous AP'} o={b === 3 ? pp(A, 'owner3', 0.4, 0.2) : 1} hi={b === 3 ? bmp(A, 'autonomous3', 1.4) : 0} />
             {(() => {
               const k = b === 3 ? pp(A, 'staff3', 0.5) : 1
               const x0 = c.shops[0] - c.w / 2, x1 = c.shops[2] + c.w / 2
@@ -623,7 +626,8 @@ function ApJoin({ A, P }) {
     const [k, bi] = JOIN_KEYS[i]
     if (b < bi) return { n: 0, p: 0 }
     if (b > bi) return { n: 1, p: 1 }
-    return { n: pp(A, k, 0.3), p: tpc(A, k, text) }
+    const dl = i === 2 ? 0.3 : 0
+    return { n: pp(A, k, 0.3, dl), p: tpc(A, k, text, dl) }
   })
   // phone: the list folds to its title whenever the band holds something
   const fold = !P || b < 2 ? 0 : b === 2 ? pp(A, 'numbered2', 0.3)
@@ -715,7 +719,7 @@ function ApJoin({ A, P }) {
   const nm1 = N.LAP1.nameAt
   // b0: "LAP = lightweight AP" (until b1 «two»)
   const lapTagO = b === 0 ? pp(A, 'stands0', 0.3) : b === 1 ? 1 - pp(A, 'two1', 0.3) : 0
-  kids.push(<TLine key="laptag" x={nm1[0]} y={nm1[1] + (P ? 24 : 26)} text="LAP = lightweight AP" o={lapTagO} p={b === 0 ? tpc(A, 'stands0', 'LAP = lightweight AP') : 1} s={19} w={600} fill={SEC} />)
+  ;['LAP = lightweight', 'access point'].forEach((l, i) => kids.push(<TLine key={`laptag${i}`} x={nm1[0]} y={nm1[1] + (P ? 24 : 21) * (i + 1)} text={l} o={lapTagO} p={b === 0 ? tpc(A, 'stands0', l, i * 0.7) : 1} s={19} w={600} fill={SEC} />))
   // b0: PoE bolt down the link
   if (b === 0 && on(A, 'poe0')) {
     const k = pp(A, 'poe0', 0.6, 0, lin)
@@ -723,7 +727,7 @@ function ApJoin({ A, P }) {
     kids.push(<g key="poe" opacity={1 - pp(A, 'poe0', 0.3, 0.9)}><StoryGlyph kind="power" x={bx} y={by} s={0.8} /></g>)
   }
   // the address chip (b0 «DHCP» → b2 «numbered»), resting under LAP1's tag
-  const addrAt = P ? [134, 414] : [300, 370]
+  const addrAt = P ? [134, 414] : [300, 373]
   const addrO = b === 0 ? pp(A, 'dhcp0', 0.3, 0.75) : b === 1 ? 1 : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : 0
   kids.push(<RideChip key="addr" x={addrAt[0]} y={addrAt[1]} text="10.61.60.21" o={addrO} />)
   kids.push(<TLine key="addrsub" x={addrAt[0] + (P ? 78 : 82)} y={addrAt[1] + 7} text="from .21 up" o={addrO * (b === 0 ? pp(A, 'dhcp0', 0.3, 1) : 1)} s={19} w={600} fill={SEC} />)
@@ -836,7 +840,7 @@ function ApJoin({ A, P }) {
       </g>,
     )
   }
-  // b6: power bars, "example", the rogue and the evil twin, the lure, "ch 4.2"
+  // b6: power bars, "example", the rogue and the evil twin, the lure, "chapter 4.2"
   if (b === 6 || (b === 7 && !on(A, 'payoff7', 0.5))) {
     const out = b === 7 ? 1 - pp(A, 'payoff7', 0.4) : 1
     const pwO = b === 6 ? pp(A, 'power6', 0.3) : 1
@@ -865,7 +869,7 @@ function ApJoin({ A, P }) {
       const pts = Array.from({ length: 21 }, (_, i) => { const u = (i / 20) * lk; return [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ctl[0] + u * u * e[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ctl[1] + u * u * e[1]] })
       kids.push(<path key="lure" d={dOf(pts)} fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="8 6" opacity={out} />)
     }
-    kids.push(<Pill key="ch42" x={P ? 150 : 624} y={P ? 556 : 464} text="ch 4.2" o={(b === 6 ? pp(A, 'four6', 0.3) : 1) * out} />)
+    kids.push(<Pill key="ch42" x={P ? 150 : 576} y={P ? 556 : 464} anchor={P ? 'middle' : 'start'} text="chapter 4.2" o={(b === 6 ? pp(A, 'four6', 0.3) : 1) * out} />)
   }
   // b7–b8: the WLAN card + passphrase chip (band), LAPs ✓, the laptop's lines, the LabStrip
   if (b >= 7) {
@@ -901,16 +905,20 @@ function ApJoin({ A, P }) {
       kids.push(<LabStrip key="lab8" P={P} y={P ? 576 : 452} lab={33} text="step 5 · laptops by hand" o={pp(A, 'thirtythree8', 0.3, 0.3)} p={tpc(A, 'thirtythree8', 'Lab 33 · step 5 · laptops by hand', 0.3)} />)
     }
   }
-  // the b1 "DHCP option" / "DNS" chips under step 2 (desktop) or beside it (phone); gone on «three» (b4)
+  // step 2's three ways, "broadcast" / "DHCP option" / "DNS", under it (desktop) or beside it (phone); gone on «three» (b4).
+  // DNS has a second row, where step 3 lands: the chips leave before step 3 types in
+  const bcO = b < 1 ? 0 : b === 1 ? pp(A, 'broadcasting1', 0.3) : b < 4 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.3) : 0
   const optO = b < 1 ? 0 : b === 1 ? pp(A, 'option1', 0.3) : b < 4 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.3) : 0
   const dnsO = b === 1 ? pp(A, 'dns1', 0.3) : optO
   const stepChips = g => {
     const y = P ? g.rows[1] - 7 : g.rows[1] + 30
-    const x = P ? 230 : g.x + 40
+    const x = P ? 226 : g.x + 40
+    const x2 = x + bw('broadcast', 19, 800) + 34
     return (
       <g>
-        <Pill x={x} y={y} anchor="start" text="DHCP option" o={optO} />
-        <Pill x={x + bw('DHCP option', 19, 800) + 36} y={y} anchor="start" text="DNS" o={dnsO} />
+        <Pill x={x} y={y} anchor="start" text="broadcast" o={bcO} hi={b === 3 ? bmp(A, 'broadcast3', 1.8) : 0} />
+        <Pill x={x2} y={y} anchor="start" text="DHCP option" o={optO} />
+        <Pill x={x} y={y + 41} anchor="start" text="DNS" o={dnsO * (P && b === 3 ? 1 - pp(A, 'thirtythree3', 0.12) : 1)} />
       </g>
     )
   }
@@ -1004,7 +1012,7 @@ function ApLocal({ A, P }) {
       const LA = [N.StaffLaptop.x, N.StaffLaptop.y], L1 = [N.LAP1.x, N.LAP1.y]
       const at = lerpP(LA, L1, 0.15 + 0.5 * k)
       kids.push(<RideChip key="ping" x={at[0]} y={at[1]} text="ping" />)
-      kids.push(<QDisc key="pq" x={at[0] + 34} y={at[1] - 20} o={pp(A, 'where0', 0.3)} s={1 + 0.15 * bmp(A, 'where0', 1)} />)
+      kids.push(<QDisc key="pq" x={P ? L1[0] + 26 : at[0] + 34} y={P ? L1[1] - 28 : at[1] - 20} o={pp(A, 'where0', 0.3)} s={1 + 0.15 * bmp(A, 'where0', 1)} />)
     }
     if (b === 0) {
       const gO = pp(A, 'straight0', 0.5)
@@ -1107,7 +1115,8 @@ function ApLocal({ A, P }) {
     )
   }
   if (branchO > 0.001) {
-    const GB = hqGeo(P, 'branch')
+    const GB0 = hqGeo(P, 'branch')
+    const GB = P ? { ...GB0, cloud: { ...GB0.cloud, at: [440, 285] } } : GB0
     const NB = GB.nodes
     const AP = [NB.bAP.x, NB.bAP.y], SW = [NB.bSW.x, NB.bSW.y], PR = [NB.bPrinter.x, NB.bPrinter.y], W1 = [NB.WLC1.x, NB.WLC1.y], CS = [NB.CoreSW.x, NB.CoreSW.y]
     const wanPts = GB.wan.pts
@@ -1172,21 +1181,29 @@ function ApLocal({ A, P }) {
       <TLine x={P ? 44 : 460} y={P ? 330 : 176} anchor={P ? 'start' : 'middle'} text="management" s={19} w={700} />
     </g>)
     const cloudO = b < 6 ? 0 : pp(A, 'cloudmanaged6', 0.4)
-    const cloud = { o: cloudO, dashed: false, glyph: 'dashboard', label: 'vendor’s cloud dashboard', labelAt: P ? [380, 300, 'end'] : undefined, labelO: b === 6 ? pp(A, 'dashboard6', 0.3) : 1, labelP: b === 6 ? tpc(A, 'dashboard6', 'vendor’s cloud dashboard') : 1 }
+    // (phone: the label sits under the cloud on two lines, clear of the WAN link)
+    if (P && b === 6) {
+      const l1 = 'vendor’s cloud', l2 = 'dashboard'
+      kids.push(<g key="cl" opacity={cloudO}>
+        <TLine x={GB.cloud.at[0]} y={330} anchor="middle" text={l1} p={tpc(A, 'dashboard6', l1)} s={19} w={700} fill={SEC} />
+        <TLine x={GB.cloud.at[0]} y={351} anchor="middle" text={l2} p={tpc(A, 'dashboard6', l2, 0.5)} s={19} w={700} fill={SEC} />
+      </g>)
+    }
+    const cloud = { o: cloudO, dashed: false, glyph: 'dashboard', label: P ? undefined : 'vendor’s cloud dashboard', labelO: b === 6 ? pp(A, 'dashboard6', 0.3) : 1, labelP: b === 6 ? tpc(A, 'dashboard6', 'vendor’s cloud dashboard') : 1 }
     if (b === 6) {
       const c = GB.cloud.at
       const mk = pp(A, 'management6', 0.6)
       // (desktop: up between "branch office" and the box's right edge)
-      const mp = P ? [[AP[0] + 24, AP[1] - 20], [c[0] - 50, c[1] + 10]] : [[AP[0] + 22, AP[1] - 26], [724, 190], [728, c[1] + 24]]
+      const mp = P ? [[AP[0] + 24, AP[1] - 20], [c[0] - 58, c[1] + 8]] : [[AP[0] + 22, AP[1] - 26], [724, 190], [728, c[1] + 24]]
       kids.push(<g key="mgc" opacity={pp(A, 'management6', 0.3)}><path d={dOf(partialPts2(mp, mk))} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="5 5" />
-        <TLine x={P ? 262 : 742} y={P ? 390 : 200} text="management" s={19} w={700} o={mk} /></g>)
+        <TLine x={P ? 282 : 742} y={P ? 390 : 200} text="management" s={19} w={700} o={mk} /></g>)
       const e1 = P ? 'exam:' : 'exam’s big split:', ex = `${e1} autonomous vs lightweight`
       kids.push(<Pill key="exam" x={P ? 270 : 480} y={P ? 628 : 470} text={ex} o={pp(A, 'exam6', 0.3)} p={on(A, 'auton6') ? mix(e1.length / ex.length, 1, tpc(A, 'auton6', ex.slice(e1.length))) : (tpc(A, 'exam6', e1) * e1.length) / ex.length} hi={bmp(A, 'two6', 0.8)} />)
     }
     const nodes = { WLC1: { o: b === 6 ? mix(1, 0.3, pp(A, 'cloudmanaged6', 0.4)) : 1, subO: 0, hi: b === 4 ? pp(A, 'controller4', 0.4) * (1 - pp(A, 'wan4', 0.4, 1.4)) : 0 }, bAP: { arcs: 0 } }
     els.push(
       <g key="branch" opacity={branchO}>
-        <HqAir P={P} t={t} reduced={A.reduced} layout="branch" nodes={nodes} wan={wan} cloud={cloud} chips={chips}>
+        <HqAir P={P} t={t} reduced={A.reduced} layout="branch" geo={GB} nodes={nodes} wan={wan} cloud={cloud} chips={chips}>
           {kids}
         </HqAir>
       </g>,
@@ -1234,8 +1251,8 @@ function cmpGeo(P) {
   return P
     ? { left: [24, 72, 238, 186], right: [278, 72, 238, 186], title: 96, cards: [[82, 138], [204, 138]], aps: [[82, 218], [204, 218]], wlc: [334, 136], wcard: [418, 136], laps: [[326, 218], [456, 218]],
       cw: 66, ch: 40, s: 0.66, ws: 0.95, spot: [143, 138], spotR: [484, 136], cy: 230 }
-    : { left: [232, 72, 292, 192], right: [540, 72, 380, 192], title: 98, cards: [[300, 140], [456, 140]], aps: [[300, 210], [456, 210]], wlc: [676, 138], wcard: [766, 138], laps: [[628, 210], [796, 210]],
-      cw: 70, ch: 40, s: 0.72, ws: 0.95, spot: [378, 138], spotR: [866, 138], cy: 222 }
+    : { left: [232, 72, 292, 194], right: [540, 72, 380, 194], title: 98, cards: [[300, 140], [456, 140]], aps: [[300, 202], [456, 202]], wlc: [676, 138], wcard: [766, 138], laps: [[628, 202], [796, 202]],
+      cw: 70, ch: 40, s: 0.72, ws: 0.95, spot: [378, 138], spotR: [866, 138], cy: 214 }
 }
 // one config document: three text lines, or a channel once it is set
 function CfgDoc({ x, y, w, h, o = 1, hi = 0, ch, chP = 0 }) {
@@ -1386,18 +1403,32 @@ function ApCompare({ A, P }) {
         <line x1={44} y1={y + 12} x2={916} y2={y + 12} stroke="var(--border)" strokeWidth="1.5" opacity={i === 5 ? 0 : r.labelO} />
         <TLine x={378} y={y} anchor="middle" text={r.a.text} p={r.a.p} s={19} w={700} hi={r.a.hi} halo={false} />
         {i === 5
-          ? r.b.parts.map((l, j) => <TLine key={j} x={730} y={y + j * 25} anchor="middle" text={l} p={clamp((r.b.p * r.b.text.length - (j ? r.b.parts[0].length : 0)) / l.length)} s={19} w={700} halo={false} />)
+          ? r.b.parts.map((l, j) => {
+            const p = clamp((r.b.p * r.b.text.length - (j ? r.b.parts[0].length : 0)) / l.length)
+            if (!j) return <TLine key={j} x={730} y={y} anchor="middle" text={l} p={p} s={19} w={700} halo={false} />
+            // the clue's second line, with LWAP spelled out in brackets on «point» (left-aligned so nothing shifts as it types)
+            const br = '(lightweight AP)'
+            return <g key={j}>
+              <TLine x={552} y={y + 25} text={l} p={p} s={19} w={700} halo={false} />
+              <TLine x={759} y={y + 25} text={br} p={A.b > 2 ? 1 : tpc(A, 'point2', br)} o={A.b > 2 ? 1 : A.b < 2 ? 0 : pp(A, 'point2', 0.3)} s={19} w={600} fill={SEC} halo={false} />
+            </g>
+          })
           : <TLine x={730} y={y} anchor="middle" text={r.b.text} p={r.b.p} s={19} w={700} hi={r.b.hi} halo={false} />}
       </g>)
     })
-    // «lightweight access point»: LWAP spelled out beside the clue
-    if (A.b === 2 && pp(A, 'point2', 0.3) > 0) els.push(<TLine key="lwap" x={378} y={510} anchor="middle" text="LWAP = lightweight AP" s={19} w={600} fill={SEC} o={pp(A, 'point2', 0.3)} halo={false} />)
   } else {
     // phone: the two cards of this beat; the pair before fades as the next one starts
     const y0 = 270
     const pair = [[0, 1], [2, 3], [4, 5]]
     const first = ['configuration0', 'channel1', 'typical2']
-    const vs = (key, ix, o, at = y0) => <VsRows key={key} P mode="vs" heads={['Autonomous', 'Lightweight']} short={['Auto', 'Light']} rows={ix.map(q => rows[q])} pY0={at} o={o} />
+    // a line's ring is drawn here, 23 units high, so it clears the line above and the line below (cards are 94 apart)
+    const noHi = c => ({ ...c, hi: 0 })
+    const vs = (key, ix, o, at = y0) => (
+      <g key={key} opacity={o}>
+        <VsRows P mode="vs" heads={['Autonomous', 'Lightweight']} short={['Auto', 'Light']} rows={ix.map(q => ({ ...rows[q], a: noHi(rows[q].a), b: noHi(rows[q].b) }))} pY0={at} />
+        {ix.map((q, j) => [rows[q].a.hi, rows[q].b.hi].map((k, l) => <Glow key={`${q}${l}`} x={36} y={at + j * 94 + 50 + l * 24 - 17} w={468} h={23} k={k} rx={5} pad={0} />))}
+      </g>
+    )
     if (A.b < 3) {
       const inK = A.b === 0 ? 1 : pp(A, first[A.b], 0.35, 0.25), outK = A.b === 0 ? 0 : 1 - pp(A, first[A.b], 0.25)
       if (outK > 0.001) els.push(vs('old', pair[A.b - 1], outK))
@@ -1415,8 +1446,8 @@ function ApCompare({ A, P }) {
     const t1 = '1 AP, no IT → autonomous', t2 = 'a dozen → controller + LAPs'
     const v = (k, d = 0) => (A.b > 3 ? 1 : pp(A, k, 0.3, d))
     els.push(
-      <Pill key="c1" x={P ? 270 : 378} y={P ? 578 : 249} text={t1} tone="ok" check={v('autonomous3', 0.5)} o={v('autonomous3')} p={A.b > 3 ? 1 : tpc(A, 'autonomous3', t1)} />,
-      <Pill key="c2" x={P ? 270 : 730} y={P ? 622 : 249} text={t2} tone="ok" check={v('controller3', 0.5)} o={v('controller3')} p={A.b > 3 ? 1 : tpc(A, 'controller3', t2)} />,
+      <Pill key="c1" x={P ? 270 : 369} y={P ? 578 : 246} w={P ? undefined : bw(t1, 19, 800) - 14} text={t1} tone="ok" check={v('autonomous3', 0.5)} o={v('autonomous3')} p={A.b > 3 ? 1 : tpc(A, 'autonomous3', t1)} />,
+      <Pill key="c2" x={P ? 270 : 730} y={P ? 622 : 246} w={P ? undefined : bw(t2, 19, 800) - 20} text={t2} tone="ok" check={v('controller3', 0.5)} o={v('controller3')} p={A.b > 3 ? 1 : tpc(A, 'controller3', t2)} />,
     )
   }
   return <g>{els}</g>
@@ -1650,7 +1681,7 @@ function WifiLookalikes({ A, P }) {
         <Glow x={x} y={y} w={W} h={H} k={c.hi} rx={12} />
         <rect x={x} y={y} width={W} height={H} rx="12" fill={SURF} stroke={SEC} strokeWidth="1.8" />
         {lines}
-        <LookPicto i={c.i} x={x + W - (P ? 50 : 54)} y={y + (c.i === 2 && !P ? 46 : 76)} pa={c.pa} pb={c.pb} move={c.arrow} />
+        <LookPicto i={c.i} x={x + W - (P ? 50 : 54)} y={y + (c.i === 2 && !P ? 46 : c.i === 3 && P ? 84 : 76)} pa={c.pa} pb={c.pb} move={c.arrow} />
       </g>
     )
   }

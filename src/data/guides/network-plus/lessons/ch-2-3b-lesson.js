@@ -28,7 +28,7 @@
 // (exam pin) · design (wifi-design) · lookalikes (wifi-lookalikes) · final (wifi-final) · next (part-map closing) ·
 // homework (class-plan homework + footNote). Three match cuts (`visual.enter: 'match'`: offline, wpa3, local); every
 // other transition dissolves. Sound effects: `chime` on each job's "done" (migrate `done4`, leaver `done3`, portal
-// `done8`, ap-compare `done3`), join `both7` and next `ch`. Not recorded yet: no audio module.
+// `done8`, ap-compare `done3`), join `both7` and next `ch`. Recorded: ch-2-3b-audio.js.
 
 import { CHAPTER_2_3_MAP, LAB_DESC_2_3, LAB_LABEL_2_3 } from './ch-2-3-lesson'
 
@@ -1097,7 +1097,7 @@ const LESSON_2_3B = {
         sub: { d: 'Before the next chapter · about 3 hours, 3 evenings', p: 'About 3 hours · 3 evenings' },
         subCue: 'evenings0',
         // no labPanel in this scene, so the footNote draws (one phone line at y 592, under the rows)
-        footNote: { d: 'Keep brightwater-2-3-secure.pkt: chapter 2.4\'s Lab 35 opens it', p: ['Keep it: chapter 2.4\'s Lab 35 opens it'], cue: 'keep', glowCue: 'opens4' },
+        footNote: { d: 'Keep brightwater-2-3-secure.pkt: chapter 2.4\'s Lab 35 opens it', p: ['Keep …2-3-secure.pkt: Lab 35 opens it'], cue: 'keep', glowCue: 'opens4' },
         // the plan's rowPulse, plus the rows its tables pulse with no entry: b0 «types» (types0), b1 «sixty#2» (sixty1k2,
         // "Also on the words"), b2 «nine» (nine2) and «AuthServer» (authserver2, "Also on the words"), b4 «closets»
         // (closets4) and «cooling» (cooling4)

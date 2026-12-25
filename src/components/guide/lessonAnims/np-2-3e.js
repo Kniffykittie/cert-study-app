@@ -116,17 +116,17 @@ export function OkDot({ x, y, r = 11, o = 1 }) {
     </g>
   )
 }
-// a chip riding a path: a rounded box (text 19 / 800), or a dot when `text` is empty
-export function RideChip({ x, y, text, o = 1, tone, dash, s = 19, hi = 0 }) {
+// a chip riding a path: a rounded box (text 19 / 800; mono = a fixed-width box for scrambled text), or a dot when `text` is empty
+export function RideChip({ x, y, text, o = 1, tone, dash, s = 19, hi = 0, mono }) {
   if (!(o > 0.001)) return null
   if (!text) return <circle cx={x} cy={y} r={8} fill={tone === 'warn' ? WARN : tone === 'fault' ? FAULT : PRI} opacity={o} />
-  const W = bw(text, s, 800) + 22, H = s + 9
+  const W = (mono ? monoW(text, s) : bw(text, s, 800)) + 22, H = s + 9
   const c = tone === 'warn' ? WARN : tone === 'fault' ? FAULT : tone === 'ok' ? OK : SEC
   return (
     <g opacity={o} data-obj="chip">
       <Glow x={x - W / 2} y={y - H / 2} w={W} h={H} k={hi} rx={8} />
       <rect x={x - W / 2} y={y - H / 2} width={W} height={H} rx="8" fill={tone === 'warn' ? `color-mix(in srgb, ${WARN} 14%, var(--surface))` : SURF} stroke={c} strokeWidth="2.4" strokeDasharray={dash ? '6 5' : undefined} />
-      <Txt x={x} y={y + s * 0.36} s={s} w={800} fill={tone === 'fault' ? FAULT_TEXT : PRI}>{text}</Txt>
+      <Txt x={x} y={y + s * 0.36} s={s} w={800} mono={mono} fill={tone === 'fault' ? FAULT_TEXT : PRI}>{text}</Txt>
     </g>
   )
 }
@@ -1017,7 +1017,7 @@ function PskProblems({ A, P }) {
   // desktop: the open's numbers (np-2-3d OPEN.d keyChip / ssid); phones: in the SSID's spot (the open's band spot holds b0's chips here)
   const kc = P ? [270, 300] : [320, 268]
   els.push(<KeyChip key="kc" x={kc[0]} y={kc[1]} text="one passphrase" o={dimP} hi={bmp(A, 'same1', 1.4)} />)
-  els.push(<Pill key="chg" x={P ? kc[0] : kc[0] + keyChipW('one passphrase') / 2 + 8} y={P ? kc[1] - 38 : kc[1] + 22} text="change it" tone="warn" anchor={P ? 'middle' : 'start'} o={pp(A, 'change3', 0.35) * dimP} />)
+  els.push(<Pill key="chg" x={P ? kc[0] : kc[0] + keyChipW('one passphrase') / 2 + 8} y={P ? kc[1] - 38 : kc[1] + 22} text="change it" tone="warn" anchor={P ? 'middle' : 'start'} o={pp(A, 'change3', 0.35)} />)
   // the "?" glows on all six (b2 «passphrase»)
   if (qHi > 0.001) [...STAFF].forEach(id => { const [bx, by] = badgeAt(G, id); els.push(<circle key={`qg${id}`} cx={bx} cy={by} r="20" fill={WARN} opacity={0.3 * qHi * dimP} />) })
   // the vet's "?" (its badge slot carries the red ✓), and its "joined" text
@@ -1156,9 +1156,10 @@ function DotLeaver({ A, P }) {
       { label: 'Best for', labelO: pp(A, 'best1', 0.3), labelP: tpc(A, 'best1', 'Best for'), a: cell('singlepurpose1', ['homes, tiny offices,', 'single-purpose devices']), b: cell('hospitals1', 'businesses, schools, hospitals'), pa: ['PSK: homes, tiny offices,', 'single-purpose devices'] },
     ]
     els.push(<VsRows key="vs" P={P} heads={heads} short={['PSK', 'Ent.']} headHi={bmp(A, 'side0', 1.6)} rows={rows} o={vsO} />)
-    // the open's ClientList returns small in the free band (desktop only), then answers "which one?"
+    // the open's ClientList returns small in the free band (desktop only), then answers "which one?"; it holds until the
+    // best-for row's first cell types, so the names can be read
     if (!P) {
-      const lo = pp(A, 'logs1', 0.4) * (1 - pp(A, 'best1', 0.4)) * vsO
+      const lo = pp(A, 'logs1', 0.4) * (1 - pp(A, 'singlepurpose1', 0.4)) * vsO
       const rt = k => ({ text: k, p: tpc(A, 'when1', k, 0.3) })
       const macs = ['…a1:4c', '…3f:90', '…77:0b']
       const names = ['dana · 08:02', 'tablet-1 · 08:05', 'vet1 · 08:15']
@@ -1273,7 +1274,7 @@ function DotLeaver({ A, P }) {
     const uq = since(A, 'unique5')
     const keyPts = P ? [[474, 309], [434, 430], [360, 442]] : [[380, 446], [480, 446], [580, 446]]
     keyPts.forEach((kp, i) => els.push(<KeyChip key={`uk${i}`} x={kp[0]} y={kp[1]} text={String(i + 1)} o={Number.isFinite(uq) ? clamp((uq - 0.2 * i) / 0.3) : 0} />))
-    els.push(<Pill key="stays" x={P ? 24 : 320} y={P ? 448 : 330} text="802.1X stays ✓" anchor={P ? 'start' : 'middle'} o={pp(A, 'weaken5', 0.35)} />)
+    els.push(<Pill key="stays" x={P ? 24 : 320} y={P ? 448 : 314} text="802.1X stays ✓" anchor={P ? 'start' : 'middle'} o={pp(A, 'weaken5', 0.35)} />)
   }
   els.push(<Dock key="dock" P={P} A={A} text="1 · Vet who left" doneText="✓ 1 · 802.1X" doneKey="done3" hiKey="side0" />)
   return <g>{els}</g>
@@ -1306,6 +1307,8 @@ function GuestLayers({ A, P }) {
   const t = A.t, b = A.b
   const G = hqGeo(P, 'guest')
   const els = []
+  // the guest VLAN's outline: a flat top just above LAP2's cell, so the staff fence, its label and addresses stay outside
+  const v30pts = P ? [[262, 256], [518, 256], [518, 446], [262, 446]] : [[476, 212], [760, 212], [760, 414], [476, 414]]
   // the map (phones: fades for b5's ACL, returns at b6 «Four»)
   // (desktop: it steps out while the ACL is read; both return once the panel has been held into b6)
   const back6 = pp(A, 'refuses6', 0.5)
@@ -1343,20 +1346,20 @@ function GuestLayers({ A, P }) {
   const iso = pp(A, 'either6', 0.3)
   const nodes = {
     LAP2: {
-      cell: { hi: 0.45 * glowOn(A, 'separate0', 1.8) }, arcs: 1,
+      cell: { hi: 0.45 * glowOn(A, 'separate0', 1.8), ...(P ? { ry: 66 } : { rx: 124, ry: 78 }) }, arcs: 1,
       ssid: { text: 'Brightwater-Guest', at: ssidAt, p: tpc(A, 'guestssid', 'Brightwater-Guest'), o: pp(A, 'guestssid', 0.2) * (1 - riding) },
       gate: { o: pp(A, 'refuses6', 0.3), side: 'down', hi: glowOn(A, 'straight6', 1.2) },
     },
     GuestPhone: { o: pp(A, 'separate0', 0.4), hi: phonesHi, air: { x: iso } },
     phone2: { o: pp(A, 'phones1', 0.4), hi: phonesHi, air: { x: iso } },
-    phone3: { o: pp(A, 'phones1', 0.4, 0.2), hi: phonesHi, air: { x: iso } },
+    phone3: { at: P ? undefined : [732, 350], o: pp(A, 'phones1', 0.4, 0.2), hi: phonesHi, air: { x: iso } },
     StaffPC2: { subO: 1, hi: glowOn(A, 'computer1', 1.4) },
     AuthServer: { hi: glowOn(A, 'servers1', 1.4) },
   }
   const v30lab = on(A, 'twentyfour2') ? 'VLAN 30 · 10.61.30.0/24' : 'VLAN 30'
   els.push(<HqAir key="map" P={P} t={t} reduced={A.reduced} layout="guest" o={mapO} nodes={nodes}
     links={{ 'CoreSW-LAP2': { hi: Math.max(glowOn(A, 'wired2', 1.6), glowOn(A, 'fornow3', 2.2), glowOn(A, 'real3', 1.6)) } }}
-    hulls={{ v30: { o: pp(A, 'thirty2', 0.5), p: pp(A, 'thirty2', 0.8), glow: bmp(A, 'separate3', 1.6), label: P ? '' : v30lab, labelP: on(A, 'twentyfour2') ? mix(7 / 23, 1, tpc(A, 'twentyfour2', ' · 10.61.30.0/24')) : tpc(A, 'thirty2', 'VLAN 30') } }}
+    hulls={{ v30: { pts: v30pts, o: pp(A, 'thirty2', 0.5), p: pp(A, 'thirty2', 0.8), glow: bmp(A, 'separate3', 1.6), label: P ? '' : v30lab, labelP: on(A, 'twentyfour2') ? mix(7 / 23, 1, tpc(A, 'twentyfour2', ' · 10.61.30.0/24')) : tpc(A, 'thirty2', 'VLAN 30') } }}
     gates={{ guestIn: { o: pp(A, 'acl4', 0.4), text: 'GUEST-IN', textDx: P ? -50 : -26, textP: tpc(A, 'acl4', 'GUEST-IN'), sub: P ? 'permit / deny' : 'permit / deny rules', subP: tpc(A, 'rules4', 'permit / deny rules'), subO: pp(A, 'rules4', 0.2) * (1 - pp(A, 'twist5', 0.3)), hi: Math.max(glowOn(A, 'blocks4', 1.6), bmp(A, 'rules4', 1.2)) } }}
     fence={{ o: pp(A, 'else0', 0.5), tag: P ? 'staff PCs + servers' : null, tagO: 1 - riding, hi: P ? glowOn(A, 'servers1', 1.4) : 0 }}
     cloud={{ o: pp(A, 'internet0', 0.4), path: pp(A, 'internet0', 0.8, 0.3), label: 'internet (planned)', labelP: tpc(A, 'internet0', 'internet (planned)', 0.3) }}
@@ -1384,24 +1387,25 @@ function GuestLayers({ A, P }) {
   // "not ours" (b1)
   els.push(<Pill key="notours" x={P ? 330 : 540} y={P ? 440 : 424} text="not ours" o={pp(A, 'control1', 0.3) * (1 - pp(A, 'one2', 0.3)) * mapO} />)
   // the catch (b3) and the red fault tag
-  els.push(<Pill key="catch" x={P ? 24 : 360} y={P ? 600 : 486} text={P ? 'Lab 34 step 5 · the catch' : 'the catch · Lab 34 step 5'} tone="warn" anchor="start" o={pp(A, 'catch3', 0.3) * (1 - pp(A, 'three4', 0.3))} />)
+  const catchO = pp(A, 'catch3', 0.3) * (1 - pp(A, 'three4', 0.3))
+  els.push(<Pill key="catch" x={P ? 24 : 360} y={P ? 600 : 486} text={P ? 'Lab 34 step 5 · the catch' : 'the catch · Lab 34 step 5'} tone="warn" anchor="start" o={catchO} />)
   {
     const red = Number.isFinite(reach) ? pp(A, 'reach3', 0.3, 1.6) * (1 - pp(A, 'three4', 0.3)) : 0
-    els.push(<Pill key="reached" x={P ? 512 : 928} y={P ? 96 : 236} text={P ? 'guest reached staff' : 'reached staff'} tone="fault" anchor="end" o={red} />)
+    els.push(<Pill key="reached" x={P ? 512 : 934} y={P ? 96 : 236} text={P ? 'guest reached staff' : 'reached staff'} tone="fault" anchor="end" o={red} />)
   }
   // b3's tail: this drawing is the short version (the real path comes with the controller, later in class)
   {
     const sO = pp(A, 'fornow3', 0.35) * mapO
     els.push(<Pill key="simple" x={P ? 512 : 744} y={P ? 470 : 433} text="simplified path" dash anchor={P ? 'end' : 'start'} o={sO} p={tpc(A, 'fornow3', 'simplified path')} hi={glowOn(A, 'real3', 1.8)} />)
   }
-  // the layer list (left column) and, in b4, the private ranges
+  // the layer list (left column) and, in b4, the private ranges (phones: slots 4 and 5 step out while the catch pill sits there)
   const listO = 1 - pp(A, 'twist5', 0.4) * (1 - back6)
   const fold = P ? pp(A, 'private4', 0.3) * (1 - back6) : 0
   const lay = since(A, 'layers1')
   const pulse = Number.isFinite(lay) && lay >= 0 ? clamp((lay - 0.4) / 0.3) * (1 - clamp((lay - 1.2) / 0.4)) : 0
   els.push(<TLine key="ltitle" x={P ? 24 : 40} y={P ? 462 : 130} text="Guest isolation" s={20} w={900} p={tpc(A, 'layers1', 'Guest isolation')} o={pp(A, 'layers1', 0.2) * listO} />)
   const lines = P ? [490, 520, 550, 606, 636] : LAYERS.map((_, i) => 176 + 52 * i)
-  const steps = LAYERS.map(([k, text, ph], i) => ({ n: i + 1, text, ph: ph || text, p: tpc(A, k, text), pn: Math.max(on(A, k) ? 1 : 0.35 * pp(A, 'layers1', 0.3) + 0.4 * pulse, 0) }))
+  const steps = LAYERS.map(([k, text, ph], i) => ({ n: i + 1, text, ph: ph || text, p: tpc(A, k, text), pn: on(A, k) ? 1 : (0.35 * pp(A, 'layers1', 0.3) + 0.4 * pulse) * (P && i > 2 ? 1 - clamp(catchO * 2) : 1) }))
   els.push(<StepList key="list" P={P} x={P ? 24 : 40} lines={lines} steps={steps} numStyle={P ? 'dot' : 'badge'} o={listO * (1 - fold)} />)
   const rgO = pp(A, 'private4', 0.3) * (1 - pp(A, 'four6', 0.4)) * (P ? 1 - pp(A, 'twist5', 0.3) : 1 - pp(A, 'first5', 0.3))
   const rg = since(A, 'private4')
@@ -1648,16 +1652,16 @@ function CaptivePortal({ A, P }) {
   if (ladO > 0.001) {
     els.push(<MsgLadder key="lad" P={P} t={t} reduced={A.reduced} xs={xs} top={top} pitch={pitch} lifeTo={P ? 410 : 420}
       actors={[{ name: 'GuestPhone' }, { name: 'guest network' }]} rows={rows} lifeO={pp(A, 'sequence0', 0.6)} o={ladO} />)
-    // row 2's glow (http) and the hook where the gate catches it
+    // row 2's glow (http)
     if (httpHi > 0.001) els.push(<Glow key="httpg" x={P ? 180 : 270} y={rowY(2) - 30} w={P ? 170 : 230} h={26} k={httpHi * ladO} rx={8} />)
-    const hk = pp(A, 'intercepts2', 0.3)
-    if (hk > 0.001) els.push(<path key="hook" d={`M ${gx - 6} ${rowY(2) - 10} q 14 0 14 10 q 0 10 -12 10`} fill="none" stroke={WARN} strokeWidth="2.6" strokeLinecap="round" opacity={hk * ladO} />)
     // the gate on the network's lifeline
     const gO = pp(A, 'two1', 0.4) * ladO
     if (gO > 0.001) els.push(<g key="gate" opacity={gO}>
       <rect x={gx - 6} y={rowY(1) + 14} width="12" height={rowY(4) - rowY(1) + 10} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.2" />
       {[0, 1, 2, 3, 4, 5].map(i => <line key={i} x1={gx - 6} y1={rowY(1) + 30 + i * (rowY(4) - rowY(1) - 22) / 5} x2={gx + 6} y2={rowY(1) + 30 + i * (rowY(4) - rowY(1) - 22) / 5} stroke={PRI} strokeWidth="1.6" />)}
     </g>)
+    // «intercepts»: the gate lights up where the test request stopped (it leaves nothing behind)
+    els.push(<Glow key="hook" x={gx - 6} y={rowY(2) - 16} w={12} h={32} k={glowOn(A, 'intercepts2', 1.6) * ladO} rx={4} pad={4} />)
     // the "news site" chip bounces off the gate (b1 «everything»)
     const ev = since(A, 'everything1')
     if (b === 1 && Number.isFinite(ev) && ev >= 0) {
@@ -1753,7 +1757,7 @@ function CaptivePortal({ A, P }) {
       for (let i = 0; i < 3; i++) {
         const q = A.reduced ? (i + 0.5) / 3 : ((t * 0.2 + i / 3) % 1)
         const [x, y] = arc(q)
-        els.push(<RideChip key={`fr${i}`} x={x} y={y} text={plain > 0.5 ? words[i] : on(A, 'enhanced6') ? scramble(words[i], 1, t, A.reduced) : 'frame'} o={fo * clamp(Math.min(q * 5, (1 - q) * 8))} />)
+        els.push(<RideChip key={`fr${i}`} x={x} y={y} text={plain > 0.5 ? words[i] : on(A, 'enhanced6') ? scramble(words[i], 1, t, A.reduced) : 'frame'} mono={plain <= 0.5 && on(A, 'enhanced6')} o={fo * clamp(Math.min(q * 5, (1 - q) * 8))} />)
       }
     }
     const rd = pp(A, 'yes5', 0.3) * (1 - enh) * wf
@@ -1907,7 +1911,11 @@ function DotRoles({ A, P }) {
       const bandO = dO * (1 - hq)
       if (bandO > 0.001) els.push(<g key="dir" opacity={bandO}>
         <Glow x={36} y={560} w={470} h={62} k={dHi} rx={10} />
-        <line x1={x3} y1={554} x2={x3} y2={398} stroke={SEC} strokeWidth="2" strokeDasharray="4 4" opacity={1 - pp(A, 'aid5', 0.4)} />
+        {/* from the server down, with a gap where the role's name (or its empty slot) sits */}
+        <g stroke={SEC} strokeWidth="2" strokeDasharray="4 4" opacity={1 - pp(A, 'aid5', 0.4)}>
+          <line x1={x3} y1={y + srvHh + 6} x2={x3} y2={338} />
+          <line x1={x3} y1={mix(mix(338, 374, pp(A, 'three1', 0.4)), 398, pp(A, 'authentication4', 0.4))} x2={x3} y2={554} />
+        </g>
         <g transform="translate(60 590) scale(0.9)"><StoryGlyph kind="person2" /></g>
         <TLine x={96} y={584} text="directory: the list of accounts" w={700} p={tpc(A, 'directory0', 'directory: the list of accounts')} />
         <TLine x={96} y={610} text="e.g. Active Directory" w={600} fill={SEC} p={tpc(A, 'active0', 'e.g. Active Directory')} o={pp(A, 'active0', 0.2)} />
@@ -2013,7 +2021,8 @@ function DotRoles({ A, P }) {
     dn('lap16', 'LAP1 · relays', P ? x2 : 370, R.devY)
     els.push(<TypedLines key="lapsub" x={P ? x2 : 370} y={R.roleY} lines={['lightweight', 'access point']} anchor="middle" indent={0} pitch={24} w={600} fill={SEC} p={tpc(A, 'lap16', 'lightweightaccess point', 0.6)} o={pp(A, 'lap16', 0.2, 0.6)} />)
     els.push(<TLine key="addr" x={P ? R.nameX[2] : x3} y={R.roleY + 52} text="10.61.10.5" anchor={P ? 'end' : 'middle'} w={700} p={tpc(A, 'five6', '10.61.10.5')} o={pp(A, 'five6', 0.2)} />)
-    els.push(<LabStrip key="lab" P={P} y={P ? 590 : 452} lab="34" text="RADIUS logins for staff" p={tpc(A, 'thirtyfour6', 'Lab 34 · RADIUS logins for staff')} o={pp(A, 'thirtyfour6', 0.3)} />)
+    // on the spoken "Lab" (just before the number), typed fast: the scene ends a second later
+    els.push(<LabStrip key="lab" P={P} y={P ? 590 : 452} lab="34" text="RADIUS logins for staff" p={tpc(A, 'thirtyfour6', 'Lab 34 · RADIUS logins for staff', -0.23, 72)} o={pp(A, 'thirtyfour6', 0.2, -0.23)} />)
   }
   els.push(<Dock key="dock" P={P} A={A} text="1 · Vet who left" hiKey="dot1x0" />)
   return <g>{els}</g>
@@ -2114,7 +2123,8 @@ function DotSteps({ A, P }) {
   const conv = since(A, 'conversation3')
   const rowsOut = 1 - pp(A, 'three6', 0.4)
   const rows = [
-    { y: L.rows[0], from: 0, to: 1, label: 'connect', p: pp(A, 'connects0', 0.5, 0, lin) },
+    // (phones: the laptop's key lands here in b7, so step one's row steps out)
+    { y: L.rows[0], from: 0, to: 1, label: 'connect', p: pp(A, 'connects0', 0.5, 0, lin), o: P ? 1 - pp(A, 'four7', 0.4) : 1 },
   ]
   if (b <= 6) {
     const c1 = Number.isFinite(conv) ? clamp(conv / 0.8) : 0, c2 = Number.isFinite(conv) ? clamp((conv - 0.9) / 0.8) : 0

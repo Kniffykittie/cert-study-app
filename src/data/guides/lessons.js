@@ -82,14 +82,8 @@ const LESSONS = {
     '1.7': [{ ...LESSON_NP_1_7, audio: AUDIO_NP_1_7 }, { ...LESSON_NP_1_7B, audio: AUDIO_NP_1_7B }, { ...LESSON_NP_1_7C, audio: AUDIO_NP_1_7C }],
     // two parts (shipped 2026-12-19)
     '1.8': [{ ...LESSON_NP_1_8, audio: AUDIO_NP_1_8 }, { ...LESSON_NP_1_8B, audio: AUDIO_NP_1_8B }],
-    // two parts, still being built (not recorded yet: the audio modules ch-2-1-audio.js and ch-2-1b-audio.js are added
-    // after recording, as `audio:` on each part; remove `draft` when the videos ship)
-    '2.1': [{ ...LESSON_NP_2_1, audio: AUDIO_NP_2_1 }, { ...LESSON_NP_2_1B, audio: AUDIO_NP_2_1B }],
-    // two parts (shipped 2026-12-21 after the full panel in two rounds; they replaced the v1 pilot)
-    '2.2': [{ ...LESSON_NP_2_2, audio: AUDIO_NP_2_2 }, { ...LESSON_NP_2_2B, audio: AUDIO_NP_2_2B }],
-    // two parts, still being built (not recorded yet: the audio modules ch-2-3-audio.js and ch-2-3b-audio.js are added
-    // after recording, as `audio:` on each part; remove `draft` when the videos ship)
-    '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3, draft: true }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B, draft: true }],
+    // two parts (shipped 2026-12-25 after the full panel in two rounds)
+    '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3 }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B }],
   },
 }
 

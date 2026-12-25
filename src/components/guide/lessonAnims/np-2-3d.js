@@ -1126,7 +1126,7 @@ function GenGridScene({ A, P }) {
 // 58 (heads y 148). Exported for offline / wpa3's match cuts.
 export const W2 = {
   d: { xs: [170, 790], top: 200, pitch: 54, headY: 142, life: 399, title: [480, 104], keys: [[170, 418, 'middle'], [790, 418, 'middle']], keyY: 418, tagY: 452, loopY: 418 },
-  p: { xs: [90, 450], top: 210, pitch: 58, headY: 148, life: 412, title: [270, 112], keys: [[24, 440, 'start'], [516, 440, 'end']], keyY: 440, tagY: 476, loopY: 406 },
+  p: { xs: [90, 450], top: 210, pitch: 58, headY: 148, life: 412, title: [270, 112], keys: [[24, 440, 'start'], [516, 440, 'end']], keyY: 440, tagY: 506, loopY: 406 },
 }
 const W2_ROWS = [
   { d: 'random number', p: 'random no.', dir: -1 },
@@ -1366,7 +1366,7 @@ function Wpa2Handshake({ A, P }) {
   const loopO = fi(A, 'encrypted4')
   const accO = fi(A, 'acceptable5')
   const weakO = fi(A, 'weakness5')
-  const pass = P ? [270, 412] : [450, 418]
+  const pass = P ? [270, 550] : [450, 418]
   return (
     <g>
       <HeroFrame A={A} P={P} t={t} R={R} />
@@ -1381,15 +1381,15 @@ function Wpa2Handshake({ A, P }) {
             <KeyChip x={pass[0]} y={pass[1]} text="passphrase" />
             <XBadge x={pass[0] + keyChipW('passphrase') / 2 + 14} y={pass[1]} s={0.55} tone="neutral" o={A.p('itself2', 0.3, 0.3)} />
             {P
-              ? <Line x={270} y={446} text="never sent" anchor="middle" w={800} o={A.p('itself2', 0.3, 0.3)} />
+              ? <Line x={270} y={586} text="never sent" anchor="middle" w={800} o={A.p('itself2', 0.3, 0.3)} />
               : <Line x={pass[0] + keyChipW('passphrase') / 2 + 32} y={pass[1] + 7} text="never sent" w={800} o={A.p('itself2', 0.3, 0.3)} />}
           </g>
         )}
         <TagPill x={P ? 270 : 480} y={G.tagY} text="proves: both know it" anchor="middle" o={proveO} p={tp(A, 'prove2', 'proves: both know it')} />
         {formO > 0.001 && (P
           ? <g opacity={formO}>
-            <Line x={270} y={470} text="proof = made from" anchor="middle" w={700} p={tp(A, 'calculated3', 'proof = made from')} />
-            <Line x={270} y={494} text="passphrase + numbers" anchor="middle" w={700} p={A.p('calculated3', 0.8, 0.6, lin)} />
+            <Line x={270} y={500} text="proof = made from" anchor="middle" w={700} p={tp(A, 'calculated3', 'proof = made from')} />
+            <Line x={270} y={524} text="passphrase + numbers" anchor="middle" w={700} p={A.p('calculated3', 0.8, 0.6, lin)} />
           </g>
           : <Line x={480} y={G.tagY + 6} text="proof = f(passphrase, both numbers)" anchor="middle" w={700} mono o={formO} p={A.p('calculated3', 1.2, 0, lin)} />)}
         <FrameLoop t={t} reduced={R} x0={G.xs[0] + (P ? 40 : 120)} x1={G.xs[1] - (P ? 40 : 120)} y={G.loopY} o={loopO} />
@@ -1895,14 +1895,14 @@ const MIG = {
     ap: [[480, 220], [240, 200]], ap2: [480, 250],
     dev: { t1: [[240, 380], [100, 360]], t2: [[360, 380], [190, 360]], l1: [[600, 380], [280, 360]], l2: [[700, 380], [370, 360]] }, reader: [[800, 380], [480, 390]],
     oldTag: [[650, 434], [700, 434]], lbl3: [300, 300], lbl2: [700, 300], lblT2: [420, 300], tagA: [480, 96], tagB: [480, 122], tagWarnA: [580, 96], tagWarnB: [580, 122],
-    att: [860, 220], path: 470, ghz: 470, share: [240, 104], ap2Name: [480, 300], hull: [420, 352, 540, 440], hullLbl: [480, 464], risk: [145, 420], safe: [325, 420], att3: [72, 226], att3L: [72, 196, 'middle'], att3F: [88, 258],
+    att: [860, 220], path: 470, ghz: 470, share: [240, 104], ap2Name: [464, 302, 'end'], hull: [420, 352, 540, 440], hullLbl: [480, 464], risk: [145, 420], safe: [325, 420], att3: [72, 226], att3L: [72, 196, 'middle'], att3F: [88, 258],
     plan: { box: [560, 100, 920, 362], title: [580, 130], rows: [170, 250, 330] },
   },
   p: {
-    ap: [[270, 190], [200, 132]], ap2: [420, 132],
-    dev: { t1: [[70, 380], [80, 252]], t2: [[160, 380], [190, 252]], l1: [[270, 380], [300, 252]], l2: [[360, 380], [300, 310]] }, reader: [[455, 380], [420, 252]],
+    ap: [[270, 190], [200, 132]], ap2: [380, 132],
+    dev: { t1: [[70, 380], [80, 252]], t2: [[160, 380], [190, 252]], l1: [[270, 380], [300, 252]], l2: [[360, 380], [300, 310]] }, reader: [[455, 380], [380, 252]],
     oldTag: [[315, 444], [362, 444]], lbl3: [100, 296], lbl2: [372, 296], lblT2: [215, 296], tagA: [270, 96], tagB: [270, 122],
-    att: [456, 262], path: 590, ghz: 590, share: [200, 96], ap2Name: [420, 178], hull: [340, 100, 510, 300], hullLbl: [425, 322], risk: [128, 306], safe: [276, 350], att3: [66, 166], att3L: [66, 138, 'middle'], att3F: [88, 208],
+    att: [456, 262], path: 590, ghz: 590, share: [200, 96], ap2Name: [394, 184, 'start'], hull: [340, 100, 510, 300], hullLbl: [425, 322], risk: [128, 306], safe: [276, 350], att3: [66, 166], att3L: [66, 138, 'middle'], att3F: [88, 208],
     plan: { box: null, title: [24, 360], rows: [392, 468, 530] },
   },
 }
@@ -1934,7 +1934,7 @@ function WpaMigrate({ A, P }) {
   // b3 · Dana's plan
   const planO = fi(A, 'plan3', 0.5, 0.3)
   const readerO = fi(A, 'reader3')
-  const ap2K = A.p('moves3', 0.5)
+  const ap2K = A.p('moves3', 0.5), ap2LblO = A.p('moves3', 0.3, 0.75)
   const readerTo = lerp2(ap, g.ap2, A.p('moves3', 0.6, 0.2, easeInOut))
   const hullO = fi(A, 'restricted3')
   // the threat: transition mode leaves the WPA3 tablets (never the old laptops, which are on WPA2 anyway) open to a downgrade
@@ -1964,10 +1964,11 @@ function WpaMigrate({ A, P }) {
         <Line x={g.hullLbl[0]} y={g.hullLbl[1]} text="restricted VLAN" anchor="middle" w={800} o={hullO} p={tp(A, 'restricted3', 'restricted VLAN')} />
         <ApCell P={P} x={ap[0]} y={ap[1]} t={t} reduced={R} arcs={1} ssid={{ text: 'Brightwater-Staff', o: ssidO, at: [ap[0], ap[1] - (P ? 38 : 40), 'middle'] }} />
         {ap2K > 0.001 && <ApCell P={P} x={g.ap2[0]} y={g.ap2[1]} t={t} reduced={R} arcs={1} o={ap2K} />}
-        {ap2K > 0.001 && (
-          <g opacity={ap2K}>
-            <Line x={g.ap2Name[0]} y={g.ap2Name[1]} text="own WPA2" anchor="middle" w={800} />
-            <Line x={g.ap2Name[0]} y={g.ap2Name[1] + 22} text="network" anchor="middle" w={800} />
+        {/* beside the reader's link, and only once that link has swung over from the Staff AP */}
+        {ap2LblO > 0.001 && (
+          <g opacity={ap2LblO}>
+            <Line x={g.ap2Name[0]} y={g.ap2Name[1]} text="own WPA2" anchor={g.ap2Name[2]} w={800} />
+            <Line x={g.ap2Name[0]} y={g.ap2Name[1] + 22} text="network" anchor={g.ap2Name[2]} w={800} />
           </g>
         )}
         {/* devices */}

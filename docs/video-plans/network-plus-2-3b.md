@@ -1,5 +1,7 @@
 # Network+ 2.3 Wireless Devices and Technologies, Part 2 "Locking and running Wi-Fi" — video plan
 
+> **As shipped (2026-12-25):** the review panel reworded some beats after this plan was approved. The lesson file is the source of truth for the narration; this plan records the design.
+
 Status: APPROVED 2026-12-24 (v2.1) — plan review panel, two rounds (round 1 → v2; confirmation round → v2.1: coordinate
 fixes, two wording notes; see the Review log)
 

@@ -1,5 +1,7 @@
 # Network+ 2.3 Wireless Devices and Technologies — Part 1 "The air: bands, channels, and names" — video plan
 
+> **As shipped (2026-12-25):** the review panel reworded some beats after this plan was approved. The lesson file is the source of truth for the narration; this plan records the design.
+
 Status: APPROVED 2026-12-24 (v2.1) — plan review panel, two rounds (Review log). The build checks every frame again with the
 automated capture lint.
 

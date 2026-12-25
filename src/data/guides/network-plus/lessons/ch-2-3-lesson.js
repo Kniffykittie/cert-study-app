@@ -32,7 +32,7 @@
 // (dfs-radar, payoff, exam pin) · ssid (ssid-names) · multi (multi-ssid) · scan (scan-read, G2, exam pin) · types
 // (net-types) · bridge (net-bridge) · mesh (net-mesh) · antennas (ant-shape) · placements (ant-place, G3, exam pin) · final
 // (air-final) · next (part-map closing) · homework (class-plan homework + labPanel, Lab 32). Every transition dissolves (no
-// match cuts). Not recorded yet: no audio module (lessons.js registers the bare lesson as a draft).
+// match cuts). Recorded: ch-2-3-audio.js.
 
 // The chapter map both parts share (plan "Shared sections → The chapter map"); Part 2 imports it. Item order = teaching
 // order = page order in both parts. `minutes` are the recorded lengths (36.0 and 33.8);
