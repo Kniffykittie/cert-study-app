@@ -340,7 +340,7 @@ const LESSON_2_3 = {
         // b6
         {
           say: 'That was today\'s first stop: sharing the air. The other six stops are decisions, because setting up Wi-Fi is really a list of decisions, and the chapter is built around them: which band, which channel and how wide, what the law allows, what the network is called, how devices connect, and where the signal goes. We\'ll tick them off as we go.',
-          cues: { decisions6: 'decisions', band6: 'band', wide6: 'wide', law6: 'law', called6: 'called', connect6: 'connect', goes6: 'goes', tick6: 'tick' },
+          cues: { decisions6: 'decisions', list6: 'list', band6: 'band', wide6: 'wide', law6: 'law', called6: 'called', connect6: 'connect', goes6: 'goes', tick6: 'tick' },
         },
       ],
     },
@@ -383,7 +383,7 @@ const LESSON_2_3 = {
         // b6
         {
           say: 'Why do older devices matter? Remember from chapter one point five: eight oh two dot eleven is the Wi-Fi family, and each letter is a generation; ax is Wi-Fi six. A device that only speaks eight oh two dot eleven b or g can\'t see five or six gigahertz networks at all. Lab thirty-two has a close cousin: VetLaptop\'s Wireless-N card has only a two point four radio, so a five gigahertz access point is invisible to it, even with the right password.',
-          cues: { older6: 'older', speaks6: 'speaks', see6: 'see', lab6: 'lab', vetlaptops6: 'vetlaptops', card6: 'card', family6: 'family', gen6: 'generation', five6: 'five#3', invisible6: 'invisible', password6: 'password' },
+          cues: { older6: 'older', rem6: 'chapter', speaks6: 'speaks', see6: 'see', lab6: 'lab', vetlaptops6: 'vetlaptops', card6: 'card', family6: 'family', gen6: 'generation', five6: 'five#3', invisible6: 'invisible', password6: 'password' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: range or walls points to two point four gigahertz. Speed or crowding points to five or six. And six gigahertz needs Wi-Fi six E or seven devices, and WPA3, or Enhanced Open on an open network.' },
@@ -414,7 +414,7 @@ const LESSON_2_3 = {
         // b3
         {
           say: 'Four: a device that only speaks two point four keeps asking, and the access point soon answers, so nobody is locked out. The card reader still gets on, on two point four, where it no longer slows everyone else down. That\'s also why you never switch two point four off while old devices still need it: steering delays a reply, it never hides the network.',
-          cues: { four3: 'four', asking3: 'asking', answers3: 'answers', locked3: 'locked', reader3: 'reader', slows3: 'slows', sw3: 'switch', off3: 'off', need3: 'need', hides3: 'hides' },
+          cues: { four3: 'four', asking3: 'asking', answers3: 'answers', locked3: 'locked', reader3: 'reader', slows3: 'slows', sw3: 'switch', off3: 'off', need3: 'need', delays3: 'delays' },
         },
         // b4
         {
@@ -508,7 +508,7 @@ const LESSON_2_3 = {
         // b5
         {
           say: 'That\'s the two point four rule: use one, six and eleven in a repeating pattern, so each access point\'s neighbors all use a different one of the three. In Lab thirty-two, you\'ll put ExamAP on channel one and WaitingAP on six, and you\'ll plan the annex\'s future access point on paper: it gets eleven.',
-          cues: { rule5: 'rule', pattern5: 'pattern', neighbors5: 'neighbors', lab5: 'lab', examap5: 'examap', waitingap5: 'waitingap', paper5: 'paper', e5: 'eleven#2' },
+          cues: { rule5: 'rule', pattern5: 'pattern', neighbors5: 'neighbors', lab5: 'lab', examap5: 'examap', set15: 'one#3', waitingap5: 'waitingap', set65: 'six#2', paper5: 'paper', e5: 'eleven#2' },
         },
         // b6
         {
@@ -533,7 +533,7 @@ const LESSON_2_3 = {
         // b1
         {
           say: 'The costs come in three. First, fewer separate channels. In five gigahertz in the U.S., there are about twenty-five channels at twenty megahertz, but only about twelve at forty, six at eighty, and two or three at one hundred sixty. Neighboring access points end up sharing. You don\'t need those counts for the exam; just remember that wider means fewer.',
-          cues: { costs1: 'costs', fewer1: 'fewer', twentyfive1: 'twentyfive', twelve1: 'twelve', six1: 'six', sixty1: 'sixty', sharing1: 'sharing', counts1: 'counts', fewer1b: 'fewer#2' },
+          cues: { costs1: 'costs', fewer1: 'fewer', twentyfive1: 'twentyfive', twelve1: 'twelve', six1: 'six', sixty1: 'sixty', sharing1: 'sharing', counts1: 'counts', wider1b: 'wider', fewer1b: 'fewer#2' },
         },
         // b2
         {
@@ -947,7 +947,7 @@ const LESSON_2_3 = {
         // b0
         {
           say: 'Here are today\'s six decisions on one board, each with the clue that picks it on the exam. Band: range or walls, two point four; speed or crowding, five or six. Channels: on two point four, one, six, eleven, at twenty megahertz, and narrower channels on a busy five gigahertz floor. The rules: DFS near radar. The name: a BSSID per name per radio, and an ESSID across them. Connection: mesh to cover an area, point to point between buildings. Antennas: omni in the middle, directional for one way.',
-          cues: { board0: 'board', band0: 'band', speed0: 'speed', channels0: 'channels', narrower0: 'narrower', rules0: 'rules', name0: 'name', connection0: 'connection', antennas0: 'antennas', way0: 'way' },
+          cues: { board0: 'board', band0: 'band', speed0: 'speed', channels0: 'channels', ch1f: 'one#2', ch6f: 'six#3', ch11f: 'eleven', narrower0: 'narrower', rules0: 'rules', radar0: 'radar', name0: 'name', bssid0: 'bssid', essid0: 'essid', connection0: 'connection', mesh0f: 'mesh', p2p0: 'point#3', antennas0: 'antennas', omni0: 'omni', dir0: 'directional', way0: 'way' },
         },
         // b1
         {
@@ -957,7 +957,7 @@ const LESSON_2_3 = {
         // b2
         {
           say: 'And the opening\'s log line, in one sentence: a DFS channel near an airport heard radar and moved, which is DFS working; it kept coming back because one hundred was its configured channel, and the fix is a non-DFS channel plan.',
-          cues: { log2: 'log', radar2: 'radar', working2: 'working', configured2: 'configured', plan2: 'plan' },
+          cues: { log2: 'log', radar2: 'radar', working2: 'working', configured2: 'configured', fix2: 'fix', plan2: 'plan' },
           sfx: [['chime', 'plan2']],
         },
       ],

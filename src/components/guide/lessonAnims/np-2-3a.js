@@ -342,7 +342,7 @@ function NorthOpen({ A, P }) {
 // ====================================================================================================================
 // 5 · air — One channel, one talker (air-share)
 // ====================================================================================================================
-const D_AIR = [23.69, 14.22, 25.9, 9.82, 21.02, 12.25, 15.91]
+const D_AIR = [23.69, 14.22, 25.9, 9.82, 21.02, 12.25, 20.7]
 const AT_AIR = { random2: [2, 10.1], collision3: [3, 1.4], acknowledgment3: [3, 5.8], again3: [3, 9.2], shares4: [4, 7.3], slow5: [5, 0.4], data5: [5, 3.7], longer5: [5, 6.3] }
 // the desktop card is taller than airtimeGeo's (lead: the expansion line takes two lines inside the card)
 const AIR_GEO_D = { card: [500, 314, 920, 480], title: [516, 340], lines: [[516, 364], [516, 388]], lanes: [{ id: 0, x0: 516, x1: 904, y0: 398, y1: 438 }], ticks: [444, 456], bracketY: 392, rate: 60 }
@@ -378,7 +378,8 @@ function AirShare({ A, P }) {
   const waitGlow = b === 5 && A.on('waits5') ? 0.45 + 0.25 * Math.sin(A.since('waits5') * 3) : 0
   // the right-column tag (desktop) / chip lane (phone): retyped on its cues
   const tag = seqText(A, [['slice1', 'channel = a slice of frequency'], ['transmit1', '1 talker at a time'], ['duplex2', 'half duplex'], ['direction2', 'half duplex: one way at a time']])
-  const tagO = fi(A, 'slice1', 0.3) * fo(A, 'ten4', 0.3)
+  // desktop: the contrast card takes the pill's slot on «CSMA/CD», so the pill steps out
+  const tagO = fi(A, 'slice1', 0.3) * fo(A, 'ten4', 0.3) * (P ? 1 : fo(A, 'csmacd2', 0.3))
   const tagAt = P ? [40, 377] : [540, 236]
   // b0 notes
   const learnO = fi(A, 'learned0', 0.3) * fo(A, 'bridge0', 0.3)
@@ -529,11 +530,11 @@ function AirShare({ A, P }) {
           const W = boldW(r2) + 62
           return (
             <g opacity={o} data-obj="contrast">
-              <rect x={508} y={250} width={W} height={56} rx="10" fill={SURF} stroke={SEC} strokeWidth="2" />
-              <Txt x={520} y={272} s={19} w={800} anchor="start">{typ(r1, tp(A, 'csmacd2', r1))}</Txt>
-              <Txt x={520} y={297} s={19} w={700} anchor="start" o={0.6}>{typ(r2, tp(A, 'csmacd2', r2, 0.4))}</Txt>
+              <rect x={508} y={222} width={W} height={56} rx="10" fill={SURF} stroke={SEC} strokeWidth="2" />
+              <Txt x={520} y={244} s={19} w={800} anchor="start">{typ(r1, tp(A, 'csmacd2', r1))}</Txt>
+              <Txt x={520} y={269} s={19} w={700} anchor="start" o={0.6}>{typ(r2, tp(A, 'csmacd2', r2, 0.4))}</Txt>
               {/* the cable glyph on the CD row («Ethernet») */}
-              <g opacity={fi(A, 'ethernet2', 0.3)} transform={`translate(${520 + boldW(r2) + 22} 290)`}>
+              <g opacity={fi(A, 'ethernet2', 0.3)} transform={`translate(${520 + boldW(r2) + 22} 262)`}>
                 <path d="M -12 0 L 2 0" stroke={PRI} strokeWidth="3" strokeLinecap="round" />
                 <rect x="2" y="-7" width="12" height="14" rx="2" fill={SURF} stroke={PRI} strokeWidth="2.2" />
               </g>
@@ -570,7 +571,8 @@ function AirShare({ A, P }) {
       {/* b6: the decisions card shrinks into the tracker */}
       {cardIn > 0.001 && (
         <g opacity={cardIn * (1 - shrink)} transform={`translate(${mix(ccx, trackAt[0], shrink)} ${mix(ccy, trackAt[1], shrink)}) scale(${sc}) translate(${-ccx} ${-ccy})`}>
-          <DecisionsCard P={P} box={cbox} title="Today's decisions" rows={cardKeys.map((k, i) => ({ p: tp(A, k, DECISION_SLOTS[i]) }))} />
+          {/* «list»: a glow runs down the six empty rows before each is named */}
+          <DecisionsCard P={P} box={cbox} title="Today's decisions" rows={cardKeys.map((k, i) => ({ p: tp(A, k, DECISION_SLOTS[i]), hi: pk(A, 'list6', 0.7, i * 0.22) }))} />
         </g>
       )}
       <Decisions P={P} o={fi(A, 'tick6', 0.4, 0.3)} pPillO={win(A, 'tick6', 2.8)} />
@@ -619,13 +621,15 @@ const BAND_N = [3, 25, 59]
 function bandsGeo(P) {
   return P
     ? {
-      wave: [40, 500, 135, 25], notes: [[40, 500], [40, 530]], axisY: 168, blocks: [[90, 130], [270, 130], [450, 130]], blockY: [172, 200], labelY: 192,
+      wave: [40, 500, 135, 25], notes: [[40, 548], [40, 578]], axisY: 168,
+      rows: { label: [40, -26, 'start'], x0: 40, x1: 500, ys: [272, 350, 428], amp: 13 }, blocks: [[90, 130], [270, 130], [450, 130]], blockY: [172, 200], labelY: 192,
       strip: [40, 502], stripLabel: [40, 160], aps: [[251, 142], [291, 142]], bar: [251, 212], slot6: 271, slot11: 481,
       ring: [270, 320], rr: [130, 100, 76], ringLabel: [[250, 212], [250, 242], [250, 266]], wall: [330, 190, 436], wallLabel: [342, 452, 'start'],
       tradeoff: [500, 156, 'end'], decides: [270, 172], card: [24, 470, 516, 640],
     }
     : {
-      wave: [80, 600, 115, 25], notes: [[630, 116], [630, 144]], axisY: 152, blocks: [[160, 150], [340, 150], [520, 150]], blockY: [156, 186], labelY: 177,
+      wave: [80, 600, 115, 25], notes: [[630, 116], [630, 144]], axisY: 152,
+      rows: { label: [176, 7, 'end'], x0: 200, x1: 872, ys: [270, 346, 422], amp: 18 }, blocks: [[160, 150], [340, 150], [520, 150]], blockY: [156, 186], labelY: 177,
       strip: [80, 872], stripLabel: [80, 142], aps: [[456, 126], [496, 126]], bar: [476, 206], slot6: 476, slot11: 836,
       ring: [210, 330], rr: [150, 115, 85], ringLabel: [[210, 187], [210, 222], [210, 252]], wall: [280, 190, 470],
       tradeoff: [880, 146, 'end'], decides: [690, 172], tabs: [460, 200, 150, 5], panel: [460, 270, 920, 470],
@@ -677,6 +681,16 @@ function Wave({ x0, x1, yc, amp, p = 1, o = 1, cycles = 6 }) {
   for (let i = 0; i <= Math.round(N * clamp(p)); i++) { const u = i / N; pts.push([x0 + (x1 - x0) * u, yc - amp * Math.sin(u * cycles * Math.PI * 2)]) }
   return <path d={dOf(pts)} fill="none" stroke={PRI} strokeWidth="2.8" strokeLinecap="round" opacity={o} />
 }
+// bands b0: one band's wave, scrolling left at the same speed in every row (so a denser wave sends more peaks past a point
+// each second); cycles ∝ the band's frequency
+function DenseWave({ x0, x1, yc, amp, cycles, p = 1, o = 1, shift = 0 }) {
+  if (o <= 0.001 || p <= 0.001) return null
+  const N = Math.max(120, Math.round(cycles * 16)), pts = []
+  const per = (x1 - x0) / cycles
+  for (let i = 0; i <= Math.round(N * clamp(p)); i++) { const u = i / N; const x = x0 + (x1 - x0) * u; pts.push([x, yc - amp * Math.sin(((x - x0 + shift) / per) * Math.PI * 2)]) }
+  return <path d={dOf(pts)} fill="none" stroke={PRI} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity={o} />
+}
+const ROW_CYCLES = [7.2, 15, 18]
 // the panel rows of one band: [glyphs, text steps [[key, text]], cross key?]
 const PANEL_ROWS = {
   0: [
@@ -804,6 +818,22 @@ function BandsThree({ A, P }) {
           {[0, 1, 2].map(i => <Line key={i} x={wx0 + period * (i + 0.25)} y={wyc - amp - 10} anchor="middle" text={String(i + 1)} s={19} w={800} o={fi(A, 'repeats0', 0.25, i * 0.25)} />)}
           <Line x={G.notes[0][0]} y={G.notes[0][1]} text={note1.text} />
           <Line x={G.notes[1][0]} y={G.notes[1][1]} text="MHz = millions per second" p={tp(A, 'megahertz0', 'MHz = millions per second')} o={note2O} />
+          {/* one wave per band, each on its spoken number: the higher the band, the denser the wave */}
+          {[0, 1, 2].map(i => {
+            const k = blockKeys[i]
+            const o = fi(A, k, 0.3)
+            if (o <= 0.001) return null
+            const { label, x0, x1, ys, amp } = G.rows
+            const yc = ys[i]
+            const shift = R ? 0 : t * 36
+            return (
+              <g key={i} data-obj="band wave">
+                <Txt x={label[0]} y={yc + label[1]} s={19} w={800} anchor={label[2]} o={o}>{`${BANDS[i]} GHz`}</Txt>
+                <DenseWave x0={x0} x1={x1} yc={yc} amp={amp} cycles={ROW_CYCLES[i]} p={A.p(k, 0.6, 0, lin)} o={o} shift={shift} />
+              </g>
+            )
+          })}
+          <Line x={P ? 270 : 536} y={P ? 476 : 474} anchor="middle" text="higher band = more waves per second" fill={SEC} o={fi(A, 'billions0', 0.4)} p={tp(A, 'billions0', 'higher band = more waves per second')} />
         </g>
         <line x1={G.strip[0]} y1={G.axisY} x2={mix(G.blocks[2][0] + G.blocks[2][1] / 2, G.strip[1], widen)} y2={G.axisY} stroke={PRI} strokeWidth="2.4" opacity={fi(A, 'bands0', 0.4) * mix(1, 0, widen)} />
         <g opacity={dimStrip}>
@@ -908,22 +938,44 @@ function BandsThree({ A, P }) {
       })()}
       {/* ---- b6: Lab 32's world */}
       {b >= 6 && (() => {
-        const CG = clinicAirGeo(P, 'lab32')
+        // desktop: ExamAP5 in the exam room's top-left corner, clear of VetLaptop's labels
+        const ov = P ? undefined : { aps: { ExamAP5: { x: 120, y: 284, nameAt: [120, 326], chAt: [120, 352] } } }
+        const CG = clinicAirGeo(P, 'lab32', ov)
         const vl = CG.laptop.exam
         const a5 = CG.aps.ExamAP5
         const worldO = fi(A, 'older6', 0.5, 0.35)
-        const readerAt = P ? [400, 400] : [700, 392]
-        const chipAt = P ? [400, 300] : [790, 300]
+        // the old b/g device in the waiting room: desktop reader left, its "5 / 6 GHz" target right on the same line; phone
+        // stacked (the family chips leave on «speaks» first)
+        const readerAt = P ? [400, 400] : [596, 398]
+        const chipAt = P ? [400, 300] : [826, 398]
         const oldO = fi(A, 'speaks6', 0.35) * fo(A, 'vetlaptops6', 0.35)
         const lineP = A.p('see6', 0.6)
-        const xMid = [mix(readerAt[0], chipAt[0], 0.5), mix(readerAt[1], chipAt[1], 0.5)]
+        const lineA = P ? [readerAt[0], readerAt[1] - 28] : [readerAt[0] + 34, readerAt[1]]
+        const lineB = P ? [chipAt[0], chipAt[1] + 20] : [chipAt[0] - 58, chipAt[1]]
+        const xMid = [mix(lineA[0], lineB[0], 0.5), mix(lineA[1], lineB[1], 0.5)]
         const a5ghost = fi(A, 'five6', 0.3) * fo(A, 'invisible6', 0.4)
         const a5full = fi(A, 'invisible6', 0.4)
-        const xq = P ? 0.45 : 0.32
+        const xq = P ? 0.45 : 0.3
         const xAt = [mix(vl[0], a5.x, xq), mix(vl[1], a5.y, xq)]
+        // «family» / «generation»: the 802.11 family and its letters (b and g glow on «speaks»)
+        const famO = fi(A, 'family6', 0.3) * (P ? fo(A, 'speaks6', 0.35) : fo(A, 'vetlaptops6', 0.35))
+        const gens = ['b', 'g', 'n', 'ac', 'ax (Wi-Fi 6)']
+        const genEls = (() => {
+          if (famO <= 0.001) return null
+          let x = P ? 290 : 506, y = P ? 300 : 300
+          return gens.map((g, i) => {
+            const W = boldW(g) + 22
+            if (P && i === 4) { x = 290; y = 338 }
+            const el = <Chip key={g} x={x} y={y} text={g} o={fi(A, 'gen6', 0.3, i * 0.3)} hi={i < 2 ? pk(A, 'speaks6', 1.6) : 0} />
+            x += W + 8
+            return el
+          })
+        })()
+        // phone: under the room, centred under VetLaptop with a short leader up to its name
+        const pw = P ? [vl[0] - (boldW('2.4 only') + 22) / 2, 542] : [282, 380]
         return (
           <g opacity={worldO}>
-            <ClinicAir P={P} t={t} reduced={R} layout="lab32"
+            <ClinicAir P={P} t={t} reduced={R} layout="lab32" overrides={ov}
               aps={{
                 ExamAP: { arcs: 1, cell: {} },
                 WaitingAP: { o: 0 },
@@ -933,28 +985,39 @@ function BandsThree({ A, P }) {
               nodes={{ VetLaptop: { hi: pk(A, 'vetlaptops6', 1.4) } }}
               laptop={{ linkO: 1, flow: 1 }}
             >
+              {/* the 802.11 family and its generations */}
+              <Chip x={P ? 290 : 506} y={262} text="802.11 = family" o={famO} p={tp(A, 'family6', '802.11 = family')} />
+              <g opacity={famO}>{genEls}</g>
               {/* the old device in the empty waiting room */}
               <g opacity={oldO}>
-                <Client P={P} kind="reader" x={readerAt[0]} y={readerAt[1]} s={P ? 0.8 : 1} t={t} reduced={R} tag={{ text: '802.11b/g only', at: P ? [400, 452] : [734, 400, 'start'] }} />
-                {lineP > 0.001 && <line x1={readerAt[0]} y1={readerAt[1] - (P ? 28 : 34)} x2={mix(readerAt[0], chipAt[0], lineP)} y2={mix(readerAt[1] - (P ? 28 : 34), chipAt[1] + 20, lineP)} stroke={PRI} strokeWidth="2.4" strokeDasharray="6 6" />}
-                <XBadge x={xMid[0]} y={xMid[1] - 6} s={0.62} o={fi(A, 'see6', 0.3, 0.5)} tone="neutral" />
+                <Client P={P} kind="reader" x={readerAt[0]} y={readerAt[1]} s={P ? 0.8 : 1} t={t} reduced={R} tag={{ text: '802.11b/g only', at: P ? [400, 452] : [596, 352, 'middle'] }} />
+                {lineP > 0.001 && <line x1={lineA[0]} y1={lineA[1]} x2={mix(lineA[0], lineB[0], lineP)} y2={mix(lineA[1], lineB[1], lineP)} stroke={PRI} strokeWidth="2.4" strokeDasharray="6 6" />}
+                <XBadge x={xMid[0]} y={xMid[1] - (P ? 6 : 0)} s={0.62} o={fi(A, 'see6', 0.3, 0.5)} tone="neutral" />
                 <Chip x={chipAt[0]} y={chipAt[1] + 7} anchor="middle" text="5 / 6 GHz" o={fi(A, 'see6', 0.3)} />
               </g>
-              {/* VetLaptop: 2.4 only; ExamAP5 invisible to it */}
-              <Chip x={P ? 140 : 280} y={P ? 445 : 411} anchor={P ? 'end' : 'start'} text="2.4 only" o={fi(A, 'card6', 0.3)} p={tp(A, 'card6', '2.4 only')} />
-              {a5full > 0.001 && <line x1={vl[0]} y1={vl[1]} x2={mix(vl[0], a5.x, 0.7 * a5full)} y2={mix(vl[1], a5.y, 0.7 * a5full)} stroke={PRI} strokeWidth="2.2" strokeDasharray="5 6" opacity={0.8} />}
+              {/* VetLaptop: 2.4 only, and the right password beside it; ExamAP5 invisible to it */}
+              {P && <line x1={vl[0]} y1={vl[1] + 46} x2={vl[0]} y2={518} stroke={SEC} strokeWidth="2" opacity={fi(A, 'card6', 0.3)} />}
+              <Chip x={P ? pw[0] : 280} y={P ? 542 : 411} text="2.4 only" o={fi(A, 'card6', 0.3)} p={tp(A, 'card6', '2.4 only')} />
+              {a5full > 0.001 && <line x1={vl[0]} y1={vl[1]} x2={mix(vl[0], a5.x, (P ? 0.7 : 0.55) * a5full)} y2={mix(vl[1], a5.y, (P ? 0.7 : 0.55) * a5full)} stroke={PRI} strokeWidth="2.2" strokeDasharray="5 6" opacity={0.8} />}
               <XBadge x={xAt[0]} y={xAt[1]} s={0.62} o={fi(A, 'invisible6', 0.3, 0.4)} tone="neutral" />
-              <g opacity={fi(A, 'password6', 0.3)}>
-                <StoryGlyph kind="padlock" x={xAt[0] + 20} y={xAt[1] - (P ? 2 : 18)} s={0.8} />
-                <Line x={xAt[0] + 34} y={xAt[1] + (P ? 7 : -12)} text="right password" />
-              </g>
+              {(() => {
+                const x0 = P ? pw[0] + boldW('2.4 only') + 22 + 14 : pw[0]
+                return (
+                  <g opacity={fi(A, 'password6', 0.3)} data-obj="password">
+                    <StoryGlyph kind="padlock" x={x0 + 10} y={pw[1] - 8} s={0.8} />
+                    <Line x={x0 + 26} y={pw[1]} text="right password" />
+                  </g>
+                )
+              })()}
             </ClinicAir>
             <LabStrip P={P} y={P ? 576 : 452} lab={32} text="step 5 · a 5 GHz access point" p={tp(A, 'lab6', 'Lab 32 · step 5 · a 5 GHz access point')} o={fi(A, 'lab6', 0.35)}
               sub="VetLaptop's card: 2.4 GHz only" subP={tp(A, 'card6', 'VetLaptop\'s card: 2.4 GHz only')} />
           </g>
         )
       })()}
-      <Decisions P={P} teaching={teach} pPillO={lanePill(A, ['dec0'])} />
+      {/* b6 «chapter»: a short recap tag in the top lane */}
+      <TopChip P={P} text="recap · chapter 1.5" o={win(A, 'rem6', 3.6)} p={tp(A, 'rem6', 'recap · chapter 1.5')} />
+      <Decisions P={P} teaching={teach} pPillO={lanePill(A, ['dec0'])} laneO={P ? 1 - win(A, 'rem6', 3.6) : 1} />
     </g>
   )
 }
@@ -998,7 +1061,7 @@ function steerGeo(P) {
       ap: [270, 112], dx: 34, frame: [190, 80, 350, 134], name: [270, 154], whatIf: [270, 182],
       lanes: [{ x0: 24, x1: 250, y0: 196, y1: 246, label: [36, 214] }, { x0: 290, x1: 516, y0: 196, y1: 246, label: [302, 214] }],
       airGeo: { card: null, title: null, lines: [], lanes: [{ id: 0, x0: 120, x1: 246, y0: 224, y1: 244 }, { id: 1, x0: 386, x1: 512, y0: 224, y1: 244 }], ticks: null, bracketY: null, rate: 60 },
-      ssid: [[137, 277], [403, 277]], crowd: [122, 217, 'start'],
+      ssid: [[137, 277], [396, 277]], crowd: [122, 217, 'start'],
       dev: { reader: [70, 370], tablets: [[170, 370], [240, 370]], phones: [[320, 370], [390, 370], [460, 370]] }, probe: 1, phonesTag: [390, 419],
       t24: x => [clamp(x - 40, 40, 236), 248], t5: x => [clamp(x + 40, 304, 500), 248], tabStop: [[172, 112], [368, 112]], mac: [384, 94], replyAt: [174, 156, 'end'],
       steps: { x: 40, box: { x0: 24, x1: 516, y0: 468, y1: 644 }, lines: [496, 530, 564, 598] }, ok: [40, 632],
@@ -1008,7 +1071,7 @@ function steerGeo(P) {
   }
   return {
     ap: [480, 200], dx: 40, frame: [392, 158, 568, 250], name: [480, 242], whatIf: [480, 150],
-    lanes: [{ x0: 60, x1: 400, y0: 258, y1: 318, label: [70, 250] }, { x0: 560, x1: 900, y0: 258, y1: 318, label: [570, 250] }],
+    lanes: [{ x0: 60, x1: 400, y0: 258, y1: 318, label: [70, 250] }, { x0: 560, x1: 900, y0: 258, y1: 318, label: [582, 250] }],
     airGeo: { card: null, title: null, lines: [], lanes: [{ id: 0, x0: 66, x1: 394, y0: 292, y1: 314 }, { id: 1, x0: 566, x1: 894, y0: 292, y1: 314 }], ticks: null, bracketY: null, rate: 60 },
     ssid: [[230, 281], [730, 281]], crowd: [160, 252, 'start'],
     dev: { reader: [120, 452], tablets: [[260, 452], [340, 452]], phones: [[460, 452], [540, 452], [620, 452], [700, 452]] }, probe: 1, phonesTag: [724, 460],
@@ -1040,7 +1103,7 @@ function BandSteer({ A, P }) {
   const dimReader = mix(1, 0.4, A.p('dualband5', 0.4))
   const phonesTagO = fi(A, 'phones0', 0.3, 0.4) * fo(A, 'dualband5', 0.4)
   // the "2.4 radio off" what-if (b3)
-  const offK = fi(A, 'off3', 0.3) * fo(A, 'hides3', 0.4)
+  const offK = fi(A, 'off3', 0.3) * fo(A, 'delays3', 0.4)
   // ---- the lanes' traffic (a scene clock)
   const now = sceneT(A, D_STEER)
   const at = key => cueT(A, D_STEER, AT_STEER, key)
@@ -1110,7 +1173,10 @@ function BandSteer({ A, P }) {
         return (
           <g key={i}>
             <Chip x={sx} y={sy} anchor="middle" text="Brightwater-Staff" o={o} p={tp(A, 'same1', 'Brightwater-Staff')} hi={pk(A, 'same5', 1.2)} />
-            {lockO > 0.001 && <g opacity={lockO}><circle cx={sx + W / 2 + 18} cy={sy - 6} r="14" fill={SURF} stroke={PRI} strokeWidth="2" /><StoryGlyph kind="padlock" x={sx + W / 2 + 18} y={sy - 8} s={0.75} /></g>}
+            {/* desktop: a padlock disc right of the chip; phone: a corner badge on the chip (the 5 GHz chip runs to the frame edge) */}
+            {lockO > 0.001 && (P
+              ? <g opacity={lockO}><circle cx={sx + W / 2 - 12} cy={sy - 21} r="12" fill={SURF} stroke={PRI} strokeWidth="2" /><StoryGlyph kind="padlock" x={sx + W / 2 - 12} y={sy - 22} s={0.6} /></g>
+              : <g opacity={lockO}><circle cx={sx + W / 2 + 18} cy={sy - 6} r="14" fill={SURF} stroke={PRI} strokeWidth="2" /><StoryGlyph kind="padlock" x={sx + W / 2 + 18} y={sy - 8} s={0.75} /></g>)}
           </g>
         )
       })}
@@ -1166,7 +1232,7 @@ function BandSteer({ A, P }) {
           box={P ? G.steps.box : (stepsO > 0.001 ? G.steps.box : undefined)} lines={G.steps.lines} numStyle="dot"
           steps={STEER_STEPS.map((tx, i) => ({ text: tx, pn: fi(A, 'four1', 0.3, 0.1 * i), p: tp(A, stepKeys[i], tx) }))} />
       </g>
-      <g opacity={fi(A, 'locked3', 0.3) * (P ? fo(A, 'controller5', 0.4) : mix(1, 0.4, A.p('politer4', 0.4)) * fo(A, 'controller5', 0.4))}>
+      <g opacity={fi(A, 'locked3', 0.3) * (P ? fo(A, 'delays3', 0.25) : mix(1, 0.4, A.p('politer4', 0.4)) * fo(A, 'controller5', 0.4))}>
         <Check x={G.ok[0] + 10} y={G.ok[1] - 7} s={0.6} />
         <Line x={G.ok[0] + 28} y={G.ok[1]} text="nobody locked out" p={tp(A, 'locked3', 'nobody locked out')} />
       </g>
@@ -1175,7 +1241,10 @@ function BandSteer({ A, P }) {
       {P && <Chip x={G.controller[0]} y={G.controller[1]} text="decided at the AP / controller" o={fi(A, 'controller5', 0.3)} p={tp(A, 'controller5', 'decided at the AP / controller')} />}
       {P && <Chip x={G.asks[0]} y={G.asks[1]} text="no phone setting" o={fi(A, 'asks5', 0.3)} p={tp(A, 'asks5', 'no phone setting')} />}
       {/* b3: steering delays, never hides; b5: one network */}
-      <Chip x={G.hides[0]} y={G.hides[1]} anchor="middle" text="steering delays, never hides" o={fi(A, 'hides3', 0.3) * fo(A, 'politer4', 0.3)} p={tp(A, 'hides3', 'steering delays, never hides')} />
+      {/* desktop: a chip under the AP; phone: it takes the step box's last row from "nobody locked out" */}
+      {P
+        ? <Line x={G.ok[0]} y={G.ok[1]} text="steering delays, never hides" w={800} o={fi(A, 'delays3', 0.3, 0.2) * fo(A, 'controller5', 0.4) * mix(1, 0.4, A.p('politer4', 0.4))} p={tp(A, 'delays3', 'steering delays, never hides', 0.2)} />
+        : <Chip x={G.hides[0]} y={G.hides[1]} anchor="middle" text="steering delays, never hides" o={fi(A, 'delays3', 0.3) * fo(A, 'politer4', 0.3)} p={tp(A, 'delays3', 'steering delays, never hides')} />}
       {(() => {
         const o = fi(A, 'one5', 0.35)
         if (o <= 0.001) return null
@@ -1243,7 +1312,7 @@ function BigChip({ x, y, text, s = 20, o = 1, hi = 0, ring = 0 }) {
 // the page card (desktop x 300–660, y 452–508; phone x 24–516, y 560–620)
 function PageCard({ P, o = 1, p = 1, hi = 0 }) {
   if (o <= 0.001) return null
-  const [x0, y0, x1, y1] = P ? [24, 560, 516, 620] : [300, 452, 660, 508]
+  const [x0, y0, x1, y1] = P ? [24, 560, 516, 620] : [270, 452, 690, 508]
   const parts = ['p3 · channel ', 'planner', ' · Read this page ▸']
   const full = parts.join('')
   const n = Math.round(full.length * clamp(p))
@@ -1294,9 +1363,11 @@ function ChanMath({ A, P }) {
     // the what-if set 1 · 5 · 9 (b5)
     ...[1, 5, 9].map((c, i) => ({ id: `w${c}`, ch: c, ghost: 1, p: A.p('nine5', 0.6, i * 0.15), o: mix(1, 0.4, A.p('slip5', 0.4)) * fo(A, 'overlap5', 0.4) })),
   ]
-  // ---- spans
-  const sY = P ? [Y + 72, Y + 98] : [Y + 84, Y + 110]
+  // ---- spans (phone: the two bracket rows 36 apart, each text start-anchored just right of its bracket, so no end tick
+  // runs through a word)
+  const sY = P ? [Y + 78, Y + 114] : [Y + 84, Y + 110]
   const tx = P ? { tx: 40, tanchor: 'start' } : {}
+  const txR = to => (P ? { tx: specX(P, to) + 12, tanchor: 'start' } : {})
   const s20 = seqText(A, [['twenty1', '≈ 20 MHz'], ['spacing1', '≈ 20 MHz = 4 × 5 MHz']])
   const span20O = fi(A, 'twenty1', 0.3, 0.3) * fo(A, 'either1', 0.3)
   const halvesB1 = fi(A, 'either1', 0.3) * fo(A, 'covers2', 0.3)
@@ -1305,13 +1376,13 @@ function ChanMath({ A, P }) {
   const halves3 = fi(A, 'ten3', 0.3) * fo(A, 'twentyfive3', 0.3)
   const tenTxt = A.on('plus3') ? '' : '10'
   const spans = [
-    { from: 2402, to: 2422, text: s20.text, o: span20O, ...tx },
-    { from: 2402, to: 2412, text: '10', o: halvesB1, ...(P ? { tx: 62, tanchor: 'middle' } : {}) },
-    { from: 2412, to: 2422, text: '10', o: halvesB1, ...(P ? { tx: 128, tanchor: 'middle' } : {}) },
-    { from: 2412, to: 2432, text: s4.text, o: fi(A, 'four3', 0.3) * spansGone, p: A.p('four3', 0.5), ...tx },
+    { from: 2402, to: 2422, text: s20.text, o: span20O, ...txR(2422), ...(P ? { y: sY[0] } : {}) },
+    { from: 2402, to: 2412, text: '10', o: halvesB1, ...(P ? { tx: 62, tanchor: 'middle', y: sY[0] } : {}) },
+    { from: 2412, to: 2422, text: '10', o: halvesB1, ...(P ? { tx: 128, tanchor: 'middle', y: sY[0] } : {}) },
+    { from: 2412, to: 2432, text: s4.text, o: fi(A, 'four3', 0.3) * spansGone, p: A.p('four3', 0.5), ...txR(2432), ...(P ? { y: sY[0] } : {}) },
     { from: 2412, to: 2422, text: tenTxt, o: halves3, y: sY[1] },
     { from: 2422, to: 2432, text: tenTxt, o: halves3, y: sY[1] },
-    { from: 2412, to: 2437, text: '5 apart = 25 MHz', o: fi(A, 'twentyfive3', 0.3, 0.3) * spansGone, p: A.p('twentyfive3', 0.5, 0.3), y: sY[1], ...tx },
+    { from: 2412, to: 2437, text: '5 apart = 25 MHz', o: fi(A, 'twentyfive3', 0.3, 0.3) * spansGone, p: A.p('twentyfive3', 0.5, 0.3), y: sY[1], ...txR(2437) },
   ]
   const plusO = fi(A, 'plus3', 0.3) * fo(A, 'twentyfive3', 0.3)
   // ---- the jumps
@@ -1322,9 +1393,23 @@ function ChanMath({ A, P }) {
   const grow = run(A, 'memorize5', 0.6)
   const memAt = P ? [mix(230, 270, grow), mix(130, 110, grow)] : [mix(393, 480, grow), mix(120, 100, grow)]
   const memS = mix(20, P ? 24 : 28, grow)
+  // phone: the whole chart (spectrum, brackets, arrows, labels) scaled up × PK and centred: x' = 24 + PK (x − 30), y' = PYC +
+  // PK (y − 300), clipped at x 516 (the axis runs on past the U.S. end); the memory chip, rule chip, page card and tracker
+  // stay in frame coordinates
+  const PK = 1.18, PYC = 352
+  const chart = kids => (P
+    ? (
+      <g clipPath="url(#chm-clip-p)">
+        <defs><clipPath id="chm-clip-p"><rect x="0" y="0" width="516" height="675" /></clipPath></defs>
+        <g transform={`translate(24 ${PYC}) scale(${PK}) translate(-30 -300)`}>{kids}</g>
+      </g>
+    )
+    : kids)
+  const xbP = 30 + 492 / PK
   return (
     <g>
-      {glowR(x(1) - 110, Y - 4, x(11) - x(1) + 220, 8, pk(A, 'slowest0', 1.4), 4)}
+      {chart(<>
+      {glowR(x(1) - (P ? 60 : 110), Y - 4, x(11) - x(1) + (P ? 120 : 220), 8, pk(A, 'slowest0', 1.4), 4)}
       <Spectrum P={P} arches={arches}
         ticks={{ hi, mark: {} }}
         mhz={mhz}
@@ -1336,7 +1421,7 @@ function ChanMath({ A, P }) {
           { a: 'w1', b: 'w5', o: fi(A, 'touches5', 0.3) * fo(A, 'overlap5', 0.4), warn: true },
           { a: 'w5', b: 'w9', o: fi(A, 'touches5', 0.3, 0.2) * fo(A, 'overlap5', 0.4), warn: true },
         ]}
-        gaps={[{ a: 'a1', b: 'a6', o: fi(A, 'gap3', 0.3) * spansGone * (P ? fo(A, 'far4', 0.3) : 1), text: '5 MHz gap' }]}
+        gaps={[{ a: 'a1', b: 'a6', o: fi(A, 'gap3', 0.3) * spansGone * (P ? fo(A, 'far4', 0.3) : 1), text: '5 MHz gap', ...(P ? { tx: specX(P, 2424.5), tanchor: 'middle', y: Y + 48 } : {}) }]}
       >
         {/* the touching ring's pulse (b3) */}
         <Ripple x={specX(P, 2422)} y={Y} k={A.p('touch3', 0.9, 0, lin)} r={34} r0={10} c={WARN} />
@@ -1347,30 +1432,26 @@ function ChanMath({ A, P }) {
         const o = fi(A, 'band0', 0.3) * fo(A, 'catch1', 0.3)
         if (o <= 0.001) return null
         const yb = P ? 284 : 314
-        const xa = P ? 30 : 60, xb = P ? 516 : 870
+        const xa = P ? 30 : 60, xb = P ? xbP : 870
         return (
           <g opacity={o} data-obj="bracket">
             <path d={`M ${xa} ${yb + 8} L ${xa} ${yb} L ${xb} ${yb} L ${xb} ${yb + 8}`} fill="none" stroke={PRI} strokeWidth="2.2" />
-            <Chip x={P ? 270 : 465} y={yb + 6} anchor="middle" text="2.4 GHz band" p={tp(A, 'band0', '2.4 GHz band')} />
+            <Chip x={P ? (xa + xb) / 2 : 465} y={yb + 6} anchor="middle" text="2.4 GHz band" p={tp(A, 'band0', '2.4 GHz band')} />
           </g>
         )
       })()}
       {/* edge: 2.422 (b2) */}
       <Line x={P ? 149 : x(3)} y={P ? 352 : Y + 76} anchor="middle" text="edge: 2.422" o={fi(A, 'reach2', 0.3) * fo(A, 'megahertz3', 0.3)} p={tp(A, 'reach2', 'edge: 2.422')} />
       {/* 10 + 10 = 20 (b3) */}
-      <Line x={P ? 40 : specX(P, 2422)} y={P ? 420 : sY[1] - 8} anchor={P ? 'start' : 'middle'} text="10 + 10 = 20" o={plusO} p={tp(A, 'plus3', '10 + 10 = 20')} />
-      {/* the rule chip */}
-      <Chip x={40} y={P ? 527 : 104} text="≥ 5 channel numbers apart" o={fi(A, 'least3', 0.3)} p={tp(A, 'least3', '≥ 5 channel numbers apart')} hi={pk(A, 'least3', 1.2)} />
+      <Line x={P ? specX(P, 2432) + 12 : specX(P, 2422)} y={sY[1] - 8} anchor={P ? 'start' : 'middle'} text="10 + 10 = 20" o={plusO} p={tp(A, 'plus3', '10 + 10 = 20')} />
       {/* the jumps */}
       <ArcArw a={[x(1), arrY]} b={[x(6), arrY]} lift={26} p={A.p('jump4', 0.6)} o={arrO} label="+5" />
       <ArcArw a={[x(6), arrY]} b={[x(11), arrY]} lift={26} p={A.p('again4', 0.6)} o={arrO} label="+5" />
       {/* the U.S. end of the band */}
       <g opacity={fi(A, 'far4', 0.3)}>
         <line x1={specX(P, 2472)} y1={Y - 14} x2={specX(P, 2472)} y2={Y + 14} stroke={PRI} strokeWidth="3.4" />
-        <Line x={P ? 500 : specX(P, 2472) + 8} y={P ? 352 : Y - 30} anchor={P ? 'end' : 'start'} text="U.S. ends at 11" p={tp(A, 'far4', 'U.S. ends at 11')} />
+        <Line x={P ? xbP - 6 : specX(P, 2472) + 8} y={P ? Y + 48 : Y - 30} anchor={P ? 'end' : 'start'} text="U.S. ends at 11" p={tp(A, 'far4', 'U.S. ends at 11')} />
       </g>
-      {/* the memory chip */}
-      <BigChip x={memAt[0]} y={memAt[1]} text="1 · 6 · 11" s={memS} o={memO} hi={pk(A, 'slip5', 1.4)} ring={A.p('e4', 0.7)} />
       {/* the what-if frame (b5) */}
       {(() => {
         const o = fi(A, 'nine5', 0.3) * mix(1, 0.4, A.p('slip5', 0.4)) * fo(A, 'overlap5', 0.4)
@@ -1383,6 +1464,11 @@ function ChanMath({ A, P }) {
           </g>
         )
       })()}
+      </>)}
+      {/* the memory chip */}
+      <BigChip x={memAt[0]} y={memAt[1]} text="1 · 6 · 11" s={memS} o={memO} hi={pk(A, 'slip5', 1.4)} ring={A.p('e4', 0.7)} />
+      {/* the rule chip */}
+      <Chip x={40} y={P ? 527 : 104} text="≥ 5 channel numbers apart" o={fi(A, 'least3', 0.3)} p={tp(A, 'least3', '≥ 5 channel numbers apart')} hi={pk(A, 'least3', 1.2)} />
       <PageCard P={P} o={fi(A, 'page5', 0.35)} p={A.p('page5', 1.0, 0, lin)} hi={pk(A, 'planner5', 1.4)} />
       <Decisions P={P} teaching={teach} fill={[1]} pPillO={lanePill(A, ['dec8'])} />
     </g>
@@ -1392,7 +1478,7 @@ function ChanMath({ A, P }) {
 // ====================================================================================================================
 // 9 · interference — Same channel, or overlapping? (chan-interfere)
 // ====================================================================================================================
-const D_INT = [10.91, 12.38, 20.87, 11.69, 23.06, 19.72, 31.21, 17.34]
+const D_INT = [10.91, 12.38, 20.87, 11.69, 23.62, 19.54, 31.77, 17.34]
 const AT_INT = { turn1: [1, 3.0], half1: [1, 9.4], tuned2: [2, 10.6], wait2: [2, 15.4], wait2b: [2, 17.4], collide2: [2, 18.6], resend2: [2, 20.1] }
 // a small spectrum inside a plan card: x0 … x1 maps 2400 … 2475 MHz, axis y, arch height h; chs [{ ch, p, o, dashed, hi }]
 function MiniSpectrum({ x0, x1, y, h, chs = [], overlaps = [], touch = [], nums = [], numY, o = 1 }) {
@@ -1424,7 +1510,8 @@ function MiniSpectrum({ x0, x1, y, h, chs = [], overlaps = [], touch = [], nums 
         return <path key={`o${n}`} d={dOf([[X(L), y], ...top, [X(R), y]]) + ' Z'} fill={WARN} opacity={0.55 * oo} />
       })}
       <line x1={x0} y1={y} x2={x1} y2={y} stroke={PRI} strokeWidth="2.2" />
-      {touch.map(([i, j, oo], n) => (oo > 0.001 ? <circle key={`t${n}`} cx={X((chMHz(chs[i].ch) + chMHz(chs[j].ch)) / 2)} cy={y} r="8" fill="none" stroke={WARN} strokeWidth="2.6" opacity={oo} /> : null))}
+      {/* a touch: amber ring, or 'soft' = a thin neutral ring (edges that only meet, no collision) */}
+      {touch.map(([i, j, oo, tone], n) => (oo > 0.001 ? <circle key={`t${n}`} cx={X((chMHz(chs[i].ch) + chMHz(chs[j].ch)) / 2)} cy={y} r={tone === 'soft' ? 7 : 8} fill="none" stroke={tone === 'soft' ? PRI : WARN} strokeWidth={tone === 'soft' ? 2 : 2.6} strokeDasharray={tone === 'soft' ? '3 3' : undefined} opacity={oo} /> : null))}
       {nums.map(([c, oo], n) => (oo > 0.001 ? <Txt key={`n${n}`} x={X(chMHz(c))} y={numY} s={19} w={800} o={oo}>{String(c)}</Txt> : null))}
     </g>
   )
@@ -1454,7 +1541,7 @@ function PlanCard({ P, box, title, titleP = 1, o = 1, hi = 0, tag, chs, overlaps
       {tag}
       <ApTriangle x={x0 + (compact ? 52 : 64)} y={y0 + (compact ? 82 : 112)} d={compact ? 24 : 28} />
       <MiniSpectrum x0={sp.x0} x1={sp.x1} y={sp.y} h={sp.h} chs={chs} overlaps={overlaps} touch={touch} nums={nums} numY={sp.numY} />
-      {xs.map(([mhz, oo], i) => (oo > 0.001 ? <XBadge key={i} x={sp.x0 + (mhz - 2400) * ((sp.x1 - sp.x0) / 75)} y={sp.y - sp.h * 0.45} s={0.6} o={oo} /> : null))}
+      {xs.map(([mhz, oo], i) => (oo > 0.001 ? <XBadge key={i} x={sp.x0 + (mhz - 2400) * ((sp.x1 - sp.x0) / 75)} y={sp.y - sp.h * 0.42} s={0.5} o={oo} /> : null))}
       {lane}
       {children}
     </g>
@@ -1479,27 +1566,30 @@ function HexPlan({ cx, cy, r, o = 1, labelO = [], glow = [], rings = [] }) {
     </g>
   )
 }
-// BridgeRoad: three lanes ("ch 1", "ch 6", "ch 11"), each crossing a one-car bridge at bx
-function BridgeRoad({ G, o = 1, bridgeO = 0, leak = 0, children }) {
+// TollRoad: three unlabelled lanes (traffic left → right), each ending at a toll booth whose gate lets one car through at a
+// time. gates [0..1 open per lane], boothO; split 0..1 morphs the two lane lines into nine thin ones (ten lanes, one per
+// channel number: "a real signal is about four lanes wide")
+const THIN = 10
+function TollRoad({ G, o = 1, boothO = 0, gates = [], split = 0, children }) {
   if (o <= 0.001) return null
-  const { x0, x1, y0, lh, bx, bw } = G
+  const { x0, x1, y0, lh, bx } = G
+  const H = lh * 3, th = H / THIN
   return (
     <g opacity={o} data-obj="road">
-      <rect x={x0} y={y0} width={x1 - x0} height={lh * 3} rx="10" fill={tint(SEC, 14)} stroke={SEC} strokeWidth="2" />
-      {[1, 2].map(i => (
-        <g key={i}>
-          {leak > 0.001 && <line x1={x0} y1={y0 + lh * i} x2={x1} y2={y0 + lh * i} stroke={PRI} strokeWidth={4 + 14 * leak} opacity={0.18 * leak} />}
-          <line x1={x0 + 6} y1={y0 + lh * i} x2={x1 - 6} y2={y0 + lh * i} stroke={PRI} strokeWidth="2" strokeDasharray="14 10" opacity="0.75" />
-        </g>
-      ))}
-      {['ch 1', 'ch 6', 'ch 11'].map((tx, i) => <OnLabel key={tx} x={x0 + 10} y={y0 + lh * i + lh / 2 + 7} text={tx} />)}
-      {bridgeO > 0.001 && [0, 1, 2].map(i => {
-        const yt = y0 + lh * i + 4, yb = y0 + lh * (i + 1) - 4
+      <rect x={x0} y={y0} width={x1 - x0} height={H} rx="10" fill={tint(SEC, 14)} stroke={SEC} strokeWidth="2" />
+      {[1, 2].map(i => <line key={i} x1={x0 + 6} y1={y0 + lh * i} x2={x1 - 6} y2={y0 + lh * i} stroke={PRI} strokeWidth="2" strokeDasharray="14 10" opacity={0.75 * (1 - split)} />)}
+      {split > 0.001 && Array.from({ length: THIN - 1 }, (_, i) => <line key={`t${i}`} x1={x0 + 6} y1={y0 + th * (i + 1)} x2={x1 - 6} y2={y0 + th * (i + 1)} stroke={PRI} strokeWidth="1.4" strokeDasharray="8 8" opacity={0.6 * split} />)}
+      {boothO > 0.001 && [0, 1, 2].map(i => {
+        const yt = y0 + lh * i, yb = yt + lh
+        const g = clamp(dflt(gates[i], 0))
+        // the gate arm pivots at the booth: closed = across the lane, open = folded back along the lane's lower edge
+        const L = lh - 26, ang = (Math.PI / 2) * g
+        const px = bx, py = yb - 5
         return (
-          <g key={i} opacity={bridgeO} data-obj="bridge">
-            <rect x={bx - bw / 2} y={yt} width={bw} height={yb - yt} fill={tint(PRI, 10)} />
-            {[yt, yb].map((yy, j) => <line key={j} x1={bx - bw / 2} y1={yy} x2={bx + bw / 2} y2={yy} stroke={PRI} strokeWidth="4" strokeLinecap="round" />)}
-            {[-1, 1].map(sgn => [yt, yb].map((yy, j) => <line key={`${sgn}${j}`} x1={bx + sgn * bw / 2} y1={yy} x2={bx + sgn * bw / 2} y2={yy + (j ? -7 : 7)} stroke={PRI} strokeWidth="3" />))}
+          <g key={i} opacity={boothO} data-obj="toll booth">
+            <line x1={px} y1={py} x2={px - L * Math.sin(ang)} y2={py - L * Math.cos(ang)} stroke={WARN} strokeWidth="4" strokeLinecap="round" />
+            <rect x={px + 4} y={yb - 13} width="30" height="26" rx="4" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+            <rect x={px + 10} y={yb - 8} width="18" height="9" rx="2" fill="none" stroke={PRI} strokeWidth="1.8" />
           </g>
         )
       })}
@@ -1537,24 +1627,25 @@ function intGeo(P) {
       specY: 250, specH: 80, slots: [[40, 100], [40, 128]], verdict: [[40, 566], [40, 596]], alike: [256, 84, 134],
       ap: [[150, 336], [390, 336]], cell: [150, 56], q: [270, 300],
       cards: [[24, 250, 516, 390], [24, 410, 516, 550]], card3: [24, 110, 516, 230], qBetween: [270, 400], hear: [270, 400],
-      hex: [270, 300, 56], icons: [[100, 470], [270, 470], [420, 470]], strip: 576,
-      road: { x0: 24, x1: 516, y0: 180, lh: 66, bx: 300, bw: 56 }, breaks: [270, 164], tags: [[40, 420], [40, 456], [40, 492]], five: 108,
-      gates: [360, 400, 440, 480],
+      hex: [270, 300, 56], icons: [[100, 400], [270, 400], [420, 400]], strip: 576,
+      road: { x0: 24, x1: 516, y0: 172, lh: 90, bx: 432 }, breaks: [270, 156], tags: [[40, 486], [40, 520], [40, 554]], five: 44,
+      sig: [170, 470], drift: 300,
     }
     : {
       specY: 210, specH: 110, slots: [[600, 100], [600, 160]], verdict: [[620, 124], [620, 184]], alike: [586, 84, 172],
       ap: [[300, 340], [660, 340]], cell: [200, 62], q: [480, 340],
-      cards: [[120, 300, 440, 500], [520, 300, 840, 500]], card3: [340, 120, 620, 260], qBetween: [480, 400], hear: [480, 284],
+      cards: [[60, 300, 460, 500], [500, 300, 900, 500]], card3: [340, 120, 620, 260], qBetween: [480, 400], hear: [480, 284],
       hex: [480, 300, 70], icons: [[280, 380], [480, 380], [690, 380]], strip: 452,
-      road: { x0: 80, x1: 880, y0: 200, lh: 60, bx: 480, bw: 60 }, breaks: [480, 184], tags: [[80, 416], [80, 452], [80, 488]], five: 160,
-      gates: [580, 650, 720, 790, 860],
+      road: { x0: 80, x1: 880, y0: 180, lh: 80, bx: 790 }, breaks: [480, 164], tags: [[80, 452], [80, 480], [80, 508]], five: 160,
+      sig: [300, 640], drift: 520,
     }
 }
 function ChanInterfere({ A, P }) {
   const t = A.t, R = A.reduced, b = A.b
   const G = intGeo(P)
   const [a1, a2] = G.ap
-  const dimQ = A.on('rule5') ? 0 : mix(1, 0.3, A.p('question3', 0.4))
+  // dims on «question», then leaves completely as the plan cards come in («three»), so nothing peeks out around them
+  const dimQ = A.on('rule5') ? 0 : mix(1, 0.3, A.p('question3', 0.4)) * fo(A, 'three3', 0.4)
   const gone = fo(A, 'rule5', 0.4)
   const stageO = dimQ * gone
   const slotsO = (P ? fo(A, 'question3', 0.4) : mix(1, 0.3, A.p('question3', 0.4)) * fo(A, 'best4', 0.3)) * gone
@@ -1619,29 +1710,34 @@ function ChanInterfere({ A, P }) {
   // ---- hex plan and Lab 32's three APs (b5)
   const hexO = fi(A, 'rule5', 0.4, 0.3) * fo(A, 'lab5', 0.4)
   const labO = fi(A, 'lab5', 0.35, 0.3) * fo(A, 'picture6', 0.4)
-  // ---- the road (b6)
+  // ---- the road (b6): toll booths, two cars taking turns, a car drifting across a lane line; then the thin lanes
   const roadO = fi(A, 'road6', 0.45)
   const RG = G.road
   const laneY = i => RG.y0 + RG.lh * i + RG.lh / 2
   const bx = RG.bx
+  const stopX = bx - 46
   const sinceK = key => A.since(key)
-  const carA = along([[0, RG.x0 + 40], [1.4, bx]], sinceK('car6'))
-  const carAx = A.on('turns6') ? along([[0, bx], [1.2, RG.x1 - 60], [1.8, RG.x1 + 40]], sinceK('turns6')) : carA
-  const carB = A.on('car6', 0.8) ? (A.on('turns6') ? along([[0, bx - 80], [0.8, bx - 80], [1.6, bx], [2.0, bx], [3.0, RG.x1 - 60], [3.6, RG.x1 + 40]], sinceK('turns6')) : along([[0.8, RG.x0 + 30], [2.2, bx - 80]], sinceK('car6'))) : null
-  const carC = along([[0, RG.x0 + 40], [1.8, bx - 170]], sinceK('straddling6'))
-  const carD = A.on('straddling6') ? bx - 130 : null
-  const spark = pk(A, 'scrape6', 1.0)
-  const carE = along([[0, RG.x0 + 40], [1.2, bx - 50], [2.4, bx - 50], [4.2, RG.x1 + 40]], sinceK('waits6'))
-  const gateT = (() => {
-    const s = sinceK('frame6')
-    if (!(s >= 0)) return null
-    const pts = [[0, bx + 40]]
-    let tt = 0
-    G.gates.forEach(gx => { tt += 0.45; pts.push([tt, gx - 26]); tt += 0.45; pts.push([tt, gx - 26]) })
-    pts.push([tt + 0.6, RG.x1 + 40])
-    return along(pts, s)
-  })()
-  const roadTags = [['turns6', '= co-channel: take turns'], ['scrape6', '= overlapping'], ['frame6', 'radio: waits for every frame']]
+  const sT = sinceK('turns6')
+  const onTurns = Number.isFinite(sT) && sT >= 0
+  // lane A: car 1 queues at its booth on «car», car 2 behind it; on «turns» the gate lets them through one at a time
+  const carA1 = onTurns ? along([[0.4, stopX], [1.8, RG.x1 + 40]], sT) ?? stopX : along([[0, RG.x0 + 40], [1.4, stopX]], sinceK('car6'))
+  const carA2 = onTurns ? along([[1.6, stopX - 84], [2.4, stopX], [3.0, stopX], [4.4, RG.x1 + 40]], sT) ?? stopX - 84 : along([[0.8, RG.x0 + 40], [2.2, stopX - 84]], sinceK('car6'))
+  const gateA = onTurns ? clamp(sT / 0.4) * (1 - clamp((sT - 1.8) / 0.3)) + clamp((sT - 2.6) / 0.4) * (1 - clamp((sT - 4.4) / 0.3)) : 0
+  // «drifting»: one car in lane B, one in lane C, and a third that drifts onto the B/C line and stops between them
+  const sD = sinceK('straddling6')
+  const lineY = RG.y0 + RG.lh * 2
+  const carsOut = fo(A, 'breaks6', 0.4)
+  const carB = along([[0, RG.x0 + 40], [1.6, G.drift - 30]], sD)
+  const carC = along([[0.2, RG.x0 + 40], [1.8, G.drift + 30]], sD)
+  const carDx = along([[0.6, RG.x0 + 40], [2.6, G.drift]], sD)
+  const carDy = carDx == null ? null : mix(laneY(1), lineY, clamp((carDx - (RG.x0 + 40)) / Math.max(1, G.drift - 120 - RG.x0)))
+  const scrape = A.on('scrape6') ? (pk(A, 'scrape6', 1.2) > 0 ? 0.6 + 0.4 * pk(A, 'scrape6', 1.2) : 0.6) : 0
+  // the thin lanes (one per channel number) on «four»; the signal grows from one lane to four on «four» → «wide»
+  const split = A.p('waits6', 0.5)
+  const th = (RG.lh * 3) / THIN
+  const sigGrow = A.on('waits6') ? mix(1, 4, A.p('waits6', 1.1, 0.2, easeInOut)) : 0
+  const spill = fi(A, 'leak6', 0.5)
+  const roadTags = [['turns6', 'same lane = co-channel: take turns'], ['scrape6', 'across the line = overlapping'], ['waits6', 'a real signal ≈ 4 lanes wide']]
   return (
     <g>
       {/* ---- b0–b2: the compact spectrum, the two APs, the slots, the lanes */}
@@ -1704,7 +1800,7 @@ function ChanInterfere({ A, P }) {
         <Line x={G.slots[0][0]} y={G.slots[0][1]} text={slot1.text} w={800} hi={pk(A, 'cochannel0', 1)} />
         <Line x={G.slots[1][0]} y={G.slots[1][1]} text={slot2.text} w={800} hi={pk(A, 'adjacent2', 1)} />
         <Line x={G.verdict[0][0]} y={G.verdict[0][1]} text="✓ slower, but works" o={fi(A, 'works1', 0.3)} p={tp(A, 'works1', '✓ slower, but works')} />
-        <Line x={G.verdict[1][0]} y={G.verdict[1][1]} text="✕ collisions: worse" o={fi(A, 'resend2', 0.3, 0.3)} p={tp(A, 'resend2', '✕ collisions: worse', 0.3)} />
+        <Line x={G.verdict[1][0]} y={G.verdict[1][1]} text="✕ collisions + resends" o={fi(A, 'collide2', 0.3)} />
         {(() => {
           const o = fi(A, 'mix0', 0.3)
           if (o <= 0.001) return null
@@ -1723,9 +1819,9 @@ function ChanInterfere({ A, P }) {
           <PlanCard P={P} box={G.cards[0]} title="Plan 1: 1 · 3 · 5" titleP={tp(A, 'plan3', 'Plan 1: 1 · 3 · 5')} o={fi(A, 'three3', 0.35)} hi={praise}
             tag={<Chip x={G.cards[0][2] - 16} y={G.cards[0][1] + (P ? 28 : 31)} anchor="end" text="worse" tone="warn" o={fi(A, 'worse4', 0.3)} />}
             chs={[1, 3, 5].map((c, i) => ({ ch: c, p: A.p('plan3', 0.5, i * 0.2), dashed: i > 0 }))}
-            overlaps={[[0, 1, fi(A, 'three4', 0.3)], [1, 2, fi(A, 'five4', 0.3)]]} touch={[[0, 2, fi(A, 'edges4', 0.3)]]}
+            overlaps={[[0, 1, fi(A, 'three4', 0.3)], [1, 2, fi(A, 'five4', 0.3)]]} touch={[[0, 2, fi(A, 'edges4', 0.3), 'soft']]}
             nums={[1, 3, 5].map((c, i) => [c, A.p('plan3', 0.3, i * 0.2)])}
-            xs={[[2422, pk(A, 'colliding4', 0.8)], [2432, pk(A, 'colliding4', 0.8, 0.3)]]} />
+            xs={[[2417, fi(A, 'colliding4', 0.3)], [2427, fi(A, 'colliding4', 0.3, 0.3)]]} />
           <PlanCard P={P} box={G.cards[1]} title="Plan 2: 6 · 6 · 6" titleP={tp(A, 'plan3b', 'Plan 2: 6 · 6 · 6')} o={fi(A, 'plan3b', 0.35)} hi={praise}
             tag={<Line x={P ? 500 : G.cards[1][2] - 16} y={P ? G.cards[1][3] - 10 : G.cards[1][1] + 30} anchor="end" text="slow, clean" o={fi(A, 'clean4', 0.3)} p={tp(A, 'clean4', 'slow, clean')} />}
             chs={[0, 1, 2].map(i => ({ ch: 6, p: A.p('plan3b', 0.5, i * 0.2), dashed: i > 0 }))}
@@ -1757,60 +1853,90 @@ function ChanInterfere({ A, P }) {
         glow={[pk(A, 'neighbors5', 1.2), 0, 0, 0, 0, 0, 0]}
         rings={[0, 1, 2, 3, 4, 5, 6].map(i => (i ? moving(A.p('neighbors5', 0.6, 0.6 + (i - 1) * 0.15)) : 0))} />
       <g opacity={labO}>
+        {/* the three APs: outlines from «lab» (so the frame isn't empty after the hexes leave), each named on its word, and
+            each channel SET on its spoken number («one» / «six» / «eleven»): "ch ?" → the number, with a pop */}
         {['ExamAP', 'WaitingAP', 'AnnexAP'].map((nm, i) => {
           const key = ['examap5', 'waitingap5', 'paper5'][i]
-          const o = fi(A, key, 0.35)
+          const setKey = ['set15', 'set65', 'e5'][i]
+          const named = fi(A, key, 0.35)
+          const o = Math.max(0.3 * fi(A, 'lab5', 0.4, 0.3), named)
           if (o <= 0.001) return null
           const [x, y] = G.icons[i]
-          const chT = ['1', '6', '11'][i]
-          const pop = i === 2 ? pk(A, 'e5', 0.8) : 0
+          const set = A.on(setKey)
+          const chT = set ? ['1', '6', '11'][i] : '?'
+          const pop = pk(A, setKey, 0.8)
+          const chLabel = i === 2 ? (set ? 'ch 11 · plan' : 'ch ? · plan') : `ch ${chT}`
           return (
             <g key={nm} opacity={o}>
-              <Dev type="ap" x={x} y={y} s={P ? 0.7 : 0.85} ghost={i === 2 ? 1 : 0} />
+              <Dev type="ap" x={x} y={y} s={P ? 0.7 : 0.85} ghost={i === 2 ? 1 : 0} hi={pop} />
               {P
                 ? <>
-                  <Line x={x} y={512} anchor="middle" text={nm} w={800} />
-                  <Line x={x} y={536} anchor="middle" text={i === 2 ? 'ch 11 · plan' : `ch ${chT}`} hi={pop} />
+                  <Line x={x} y={y + 42} anchor="middle" text={nm} w={800} o={named} />
+                  <Line x={x} y={y + 66} anchor="middle" text={chLabel} hi={pop} o={named} />
                 </>
-                : <Line x={x} y={428} anchor="middle" text={i === 2 ? 'AnnexAP · 11 (plan)' : `${nm} · ${chT}`} w={800} hi={pop} />}
-              {i === 2 && burst(A, 'e5', x + (P ? 20 : 40), P ? 530 : 422, 20)}
+                : <Line x={x} y={428} anchor="middle" text={i === 2 ? `AnnexAP · ${set ? '11' : '?'} (plan)` : `${nm} · ${chT}`} w={800} hi={pop} o={named} />}
+              {named > 0.001 && burst(A, setKey, x + (P ? 30 : 34), y - (P ? 24 : 28), 18)}
             </g>
           )
         })}
         <LabStrip P={P} y={G.strip} lab={32} text="steps 2 + 4 · 1, 6, 11" p={tp(A, 'lab5', 'Lab 32 · steps 2 + 4 · 1, 6, 11')} sub="1 · 6 · 11 (AnnexAP on paper)" subP={tp(A, 'paper5', '1 · 6 · 11 (AnnexAP on paper)')} />
       </g>
-      {/* ---- b6: the road with its one-car bridges */}
+      {/* ---- b6: the toll road */}
       {roadO > 0.001 && (
         <g opacity={roadO}>
-          <BridgeRoad G={RG} bridgeO={fi(A, 'bridge6', 0.4)} leak={fi(A, 'leak6', 0.6)}>
-            {/* frame gates along lane 1 */}
-            {G.gates.map((gx, i) => (
-              <g key={gx} opacity={fi(A, 'frame6', 0.3, i * 0.08)} data-obj="gate">
-                <line x1={gx} y1={laneY(0) - RG.lh / 2 + 6} x2={gx} y2={laneY(0) + RG.lh / 2 - 6} stroke={PRI} strokeWidth="2.4" strokeDasharray="4 4" />
-              </g>
-            ))}
-            <Car x={carAx} y={laneY(0)} xEnd={RG.x1} />
-            <Car x={carB} y={laneY(0)} xEnd={RG.x1} />
-            <Car x={carC} y={RG.y0 + RG.lh * 2} o={fo(A, 'breaks6', 0.4)} spark={spark} />
-            <Car x={carD} y={laneY(2)} o={fi(A, 'straddling6', 0.3) * fo(A, 'breaks6', 0.4)} />
-            <Car x={carE} y={laneY(1)} xEnd={RG.x1} />
-            <Car x={gateT} y={laneY(0)} xEnd={RG.x1} />
-            {spark > 0.001 && carC != null && carC > 0 && <circle cx={carC + 26} cy={RG.y0 + RG.lh * 2 + 10} r={10 + 10 * spark} fill={WARN} opacity={0.35 * spark} />}
-            {/* 5 apart: ch 1 ↔ ch 6 */}
-            {(() => {
-              const o = fi(A, 'five6', 0.35)
-              if (o <= 0.001) return null
-              const xb = G.five
+          <TollRoad G={RG} boothO={fi(A, 'bridge6', 0.4) * carsOut} gates={[gateA, 0, 0]} split={split}>
+            <g opacity={carsOut}>
+              <Car x={carA2} y={laneY(0)} xEnd={RG.x1} s={2} />
+              <Car x={carA1} y={laneY(0)} xEnd={RG.x1} s={2} />
+              <Car x={carB} y={laneY(1)} s={2} />
+              <Car x={carC} y={laneY(2)} s={2} />
+              <Car x={carDx} y={carDy} s={2} />
+              {/* scrapes on both sides of the drifting car */}
+              {scrape > 0.001 && carDx != null && [-1, 1].map(sg => (
+                <g key={sg} opacity={scrape} data-obj="scrape">
+                  <circle cx={carDx + sg * 16} cy={carDy + sg * 19} r="13" fill={WARN} opacity="0.3" />
+                  {[-40, -15, 15, 40].map(a => <line key={a} x1={carDx + sg * 16 + 4 * Math.sin((a * Math.PI) / 180)} y1={carDy + sg * 19} x2={carDx + sg * 16 + 16 * Math.sin((a * Math.PI) / 180)} y2={carDy + sg * (19 + 9 * Math.cos((a * Math.PI) / 180))} stroke={WARN} strokeWidth="2.6" strokeLinecap="round" />)}
+                </g>
+              ))}
+            </g>
+            {/* where the picture breaks: a real signal is about four lanes wide and spills into its neighbours */}
+            {sigGrow > 0.001 && (() => {
+              const [sx0, sx1] = G.sig
+              const cy = RG.y0 + th * 2.5, hh = (th * sigGrow) / 2
+              const lane0 = RG.y0 + th * 2, lane1 = lane0 + th
               return (
-                <g opacity={o}>
-                  <path d={`M ${xb - 8} ${laneY(0)} L ${xb} ${laneY(0)} L ${xb} ${laneY(1)} L ${xb - 8} ${laneY(1)}`} fill="none" stroke={PRI} strokeWidth="2.6" />
-                  <Chip x={xb + 10} y={(laneY(0) + laneY(1)) / 2 + 7} text="5 apart" />
+                <g data-obj="signal">
+                  <rect x={sx0} y={cy - hh} width={sx1 - sx0} height={2 * hh} rx="10" fill={tint(PRI, 10)} stroke={PRI} strokeWidth="2.6" />
+                  {/* «spills»: the parts outside its own lane, in the lanes beside it */}
+                  {spill > 0.001 && <g opacity={spill}>
+                    <rect x={sx0 + 2} y={cy - hh + 2} width={sx1 - sx0 - 4} height={Math.max(0, lane0 - (cy - hh) - 2)} rx="8" fill={WARN} opacity="0.35" />
+                    <rect x={sx0 + 2} y={lane1} width={sx1 - sx0 - 4} height={Math.max(0, cy + hh - lane1 - 2)} rx="8" fill={WARN} opacity="0.35" />
+                  </g>}
+                  {/* the car itself, four lanes tall */}
+                  <g opacity={clamp((sigGrow - 1) / 3)}><StoryGlyph kind="car" x={sx1 - 17 * ((th * 2.6) / 19) - 16} y={cy + 2} s={(th * 2.6) / 19} /></g>
+                  <OnLabel x={sx0 + 14} y={cy + 7} text="ch 1 signal" o={fi(A, 'frame6', 0.3, 0.6)} />
                 </g>
               )
             })()}
-          </BridgeRoad>
+            {(() => {
+              const o = fi(A, 'five6', 0.35)
+              if (o <= 0.001) return null
+              const [sx0, sx1] = G.sig
+              const c1 = RG.y0 + th * 2.5, c2 = RG.y0 + th * 7.5
+              const xb = G.five
+              return (
+                <g opacity={o}>
+                  <rect x={sx0} y={c2 - 2 * th} width={sx1 - sx0} height={4 * th} rx="10" fill={tint(PRI, 6)} stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" />
+                  <OnLabel x={sx0 + 14} y={c2 + 7} text="ch 6 signal" />
+                  <Check x={sx1 + 22} y={(c1 + c2) / 2} s={0.55} />
+                  <path d={`M ${xb + 8} ${c1} L ${xb} ${c1} L ${xb} ${c2} L ${xb + 8} ${c2}`} fill="none" stroke={PRI} strokeWidth="2.6" />
+                  <Chip x={xb + 14} y={(c1 + c2) / 2 + 7} text="5 apart" />
+                </g>
+              )
+            })()}
+          </TollRoad>
           <Chip x={G.breaks[0]} y={G.breaks[1]} anchor="middle" text="where it breaks" tone="warn" o={fi(A, 'breaks6', 0.3)} p={tp(A, 'breaks6', 'where it breaks')} />
-          {roadTags.map(([key, text], i) => <Line key={key} x={G.tags[i][0]} y={G.tags[i][1]} text={text} o={fi(A, key, 0.3, 0.8)} p={tp(A, key, text, 0.8)} />)}
+          {roadTags.map(([key, text], i) => <Line key={key} x={G.tags[i][0]} y={G.tags[i][1]} text={text} o={fi(A, key, 0.3, i === 2 ? 0 : 0.8)} p={tp(A, key, text, i === 2 ? 0 : 0.8)} />)}
         </g>
       )}
       <Decisions P={P} teaching={1} fill={[1]} />

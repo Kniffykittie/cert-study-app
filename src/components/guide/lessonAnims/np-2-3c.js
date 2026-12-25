@@ -15,7 +15,8 @@
 // - Doughnut: the side view (an antenna stick and two lobes; normal / flattened cross-fade)
 // - Polarity: the placements' lower card (two sticks and a signal bar); in b5 np-2-3b's PowerMeter (dfs b3's picture)
 //   is laid over it, with one bar for the antenna's radiated power
-// - DecisionsCard: final b0's board = np-2-3a's DecisionsCard, grown out of the tracker and folded back into it
+// - DecisionsCard: final b0's board = np-2-3a's DecisionsCard, grown out of the tracker and folded back into it; one
+//   highlighted row follows the narration, and RowPic adds a small callback picture per row (round 1, motion #6)
 // - PairCard: final b1's three look-alike cards (a picture + two lines per half; phones stack the halves)
 // Colours: red only for a fault the narration names (the failed mesh AP, adjacent-channel collisions); amber = this
 // changes / a trap / a what-if (the wasted energy, the weaker desk, the over-the-limit antenna, the unexpected ad hoc
@@ -228,7 +229,7 @@ const TYPES = {
     la: [600, 330], lb: [800, 330], laUp: [600, 250], lbUp: [800, 250], ibss: [700, 286], ibssUp: [700, 206],
     grass: [560, 840, 364], control: [604, 404], shareCable: [[600, 350], [600, 446]], shareLbl: [614, 452, 'start'],
     weak: [602, 482], weakLbl: [620, 489, 'start'],
-    printer: [600, 424], phone: [740, 424], ghostAp: [670, 366], acts: [762, 424, 'start'], qPill: [884, 176],
+    printer: [600, 424], phone: [740, 424], ghostAp: [670, 366], noAp: [670, 330], acts: [762, 424, 'start'], qPill: [884, 176],
     misc: [700, 478, 'middle'],
   },
   p: {
@@ -239,7 +240,7 @@ const TYPES = {
     la: [150, 520], lb: [390, 520], laUp: [150, 470], lbUp: [390, 470], ibss: [270, 486], ibssUp: null,
     grass: [60, 480, 550], control: [40, 444], shareCable: [[150, 538], [150, 564]], shareLbl: [40, 590, 'start'],
     weak: [370, 582], weakLbl: [500, 590, 'end'],
-    printer: [150, 560], phone: [390, 560], ghostAp: [270, 560], acts: [500, 608, 'end'], qPill: [500, 440],
+    printer: [150, 560], phone: [390, 560], ghostAp: [270, 560], noAp: [270, 604], acts: [390, 518, 'middle'], qPill: [500, 440],
     misc: [40, 636, 'start'],
   },
 }
@@ -377,13 +378,15 @@ function TypesScene({ A, P }) {
           <AirLink a={G.printer} b={G.phone} padA={P ? 30 : 36} padB={P ? 22 : 24} p={link} t={t} reduced={R} flow={1} />
           {A.on('separate3') && (
             <g opacity={fi(A, 'separate3', 0.35)}>
+              {/* round 1 (motion): a struck-through ghost AP + its label, not a ✕ (which read as "link blocked") */}
               <Dev type="ap" x={G.ghostAp[0]} y={G.ghostAp[1]} s={P ? 0.6 : 0.75} ghost={1} t={t} reduced={R} />
-              <XB x={G.ghostAp[0] + (P ? 0 : 0)} y={G.ghostAp[1]} s={0.9} tone="neutral" />
+              <line x1={G.ghostAp[0] - (P ? 24 : 30)} y1={G.ghostAp[1] + (P ? 18 : 22)} x2={G.ghostAp[0] + (P ? 24 : 30)} y2={G.ghostAp[1] - (P ? 18 : 22)} stroke={SEC} strokeWidth="3" strokeLinecap="round" />
+              <Lt x={G.noAp[0]} y={G.noAp[1]} s={19} w={700} fill={SEC}>no separate AP</Lt>
             </g>
           )}
           {A.on('role3') && <Tag x={G.acts[0]} y={G.acts[1] - (P ? 6 : 0)} text="acts as AP" anchor={G.acts[2]} tone="neutral" o={fi(A, 'role3', 0.3)} p={tp(A, 'role3', 'acts as AP')} />}
           {A.on('unexpected3') && <Tag x={G.qPill[0]} y={G.qPill[1]} text="?" anchor="end" tone="warn" o={fi(A, 'unexpected3', 0.25)} hi={pk(A, 'unexpected3', 1.2)} />}
-          {A.on('misconfigured3') && <Tag x={G.misc[0]} y={G.misc[1] - (P ? 6 : 0)} text="check for a misconfigured device" anchor={G.misc[2]} tone="warn" o={fi(A, 'misconfigured3', 0.3)} p={tp(A, 'misconfigured3', 'check for a misconfigured device')} />}
+          {A.on('misconfigured3') && <Tag x={G.misc[0]} y={G.misc[1] - (P ? 6 : 0)} text="check for a misconfigured device" anchor={G.misc[2]} tone="warn" o={fi(A, 'misconfigured3', 0.3)} p={A.p('misconfigured3', 0.7, 0, lin)} />}
         </g>,
       )
     }
@@ -559,7 +562,7 @@ const MESH = {
     fiber: [[24, 352], [46, 352]], patch: [60, 352], fiberLbl: [[40, 384], [40, 408]],
     root: [110, 300], rootCab: [[110, 318], [110, 352], [74, 352]], trench: [[200, 404], [288, 404]], noTrench: [245, 442],
     poles: [[300, 300], [440, 420]], ground: 500, poleNames: [[330, 306, 'start'], [406, 426, 'end']], tablet: [360, 484], rootName: [78, 306, 'end'],
-    card: [24, 160, 516, 300], q1: [40, 188], q2: [40, 252], a1: [40, 216], a2: [40, 280],
+    card: [24, 160, 516, 316], q1: [40, 188], q2: [40, 252], a1: [40, 216], a2: [40, 280],
   },
 }
 // four place glyphs (warehouse, outdoor, older building, home): x, y = the glyph's centre
@@ -598,7 +601,7 @@ function MeshScene({ A, P }) {
   const fill5 = b < 4 ? 0 : A.p('decision4', 0.9, 0, lin)
   els.push(<Tracker key="tr" A={A} P={P} fill={[1, 1, 1, 1, fill5, 0]} teaching={4} lane={['decision4']} />)
   const allGlow = b === 4 ? pk(A, 'types4', 1.4) : 0
-  const second = b === 4 && !P ? [
+  const second = b >= 4 && !P ? [
     { text: '✓ through an AP', p: tp(A, 'yes4', '✓ through an AP'), o: fi(A, 'yes4', 0.2) },
     { text: '✕ no AP', p: tp(A, 'no4', '✕ no AP'), o: fi(A, 'no4', 0.2) },
     { text: 'two sites', p: tp(A, 'links4', 'two sites'), o: fi(A, 'links4', 0.2) },
@@ -678,7 +681,7 @@ function MeshScene({ A, P }) {
     )
   }
   // ---------------- the kennel yard (b3–b4) ----------------
-  const yardO = b === 3 ? fi(A, 'brightwaters3', 0.5, 0.3) : b === 4 ? 1 - 0.7 * A.p('types4', 0.5) : 0
+  const yardO = b === 3 ? fi(A, 'brightwaters3', 0.5, 0.3) : b >= 4 ? 1 - 0.7 * A.p('types4', 0.5) : 0
   if (yardO > 0.001) {
     const an = G.annex, yd = G.yard
     const fibHi = pk(A, 'fiber3', 1.4)
@@ -734,7 +737,7 @@ function MeshScene({ A, P }) {
     )
   }
   // ---------------- the two-question card (b4) ----------------
-  if (b === 4) {
+  if (b >= 4) { // b5 (the exam pin) keeps b4's settled frame
     const cardO = fi(A, 'questions4', 0.4)
     const c = G.card
     const q1 = 'Does everything go through an AP?'
@@ -1240,7 +1243,7 @@ function PlacementsScene({ A, P }) {
     const ghostO = fi(A, 'omnidirectional2', 0.4)
     const wasteO = fi(A, 'most2', 0.4)
     const yagiO = fi(A, 'yagi2', 0.4)
-    const usersHi = pk(A, 'users2', 1.4)
+    const usersHi = pk(A, 'users2', 0.8) // «users» is 0.8 s before the beat ends
     return (
       <g opacity={o}>
         <defs>
@@ -1364,21 +1367,156 @@ function aidText(A, parts) {
   for (const [k, text] of parts) { if (!A.on(k)) break; out += typ(text, tp(A, k, text)) }
   return out
 }
+// final b0's row cues: each row's own word («Band», «Channels», «The rules», «The name», «Connection», «Antennas»)
+const ROW_CUES = ['band0', 'channels0', 'rules0', 'name0', 'connection0', 'antennas0']
+// diagonal hatch lines inside a rect (np-2-3b's DFS hatching; local copy, no pattern ids)
+function hatchD(x, y, w, h, step = 7) {
+  let d = ''
+  for (let c = -h; c < w; c += step) {
+    let x1 = x + c, y1 = y + h, x2 = x + c + h, y2 = y
+    if (x1 < x) { y1 -= x - x1; x1 = x }
+    if (x2 > x + w) { y2 += x2 - (x + w); x2 = x + w }
+    if (y1 > y2) d += `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} `
+  }
+  return d
+}
+// round 1 (motion #6): a small callback picture per board row (≈ 76 × 46, centred on cx, cy), each part drawn on the
+// word that names it (inside the row's highlight band, rowCentre −18 … +16); `act` = this row is the one being spoken (its picture keeps moving: ripples, the sweep, the hop)
+function RowPic({ A, i, cx, cy, act }) {
+  const t = A.t, R = A.reduced
+  const st = { fill: 'none', stroke: PRI, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  const loop = (per, off = 0) => (R || !Number.isFinite(t) ? 0.5 : (((t + off) / per) % 1 + 1) % 1)
+  if (i === 0) {
+    // band: the three range rings (2.4 widest on «Band», 5 and 6 tighter on «speed»), a ripple while spoken
+    const big = A.p('band0', 0.6, 0.1, easeInOut), sm = A.p('speed0', 0.5, 0, easeInOut), sm2 = A.p('speed0', 0.5, 0.3, easeInOut)
+    const rp = loop(1.6)
+    return (
+      <g>
+        {act > 0.001 && !R && <circle cx={cx} cy={cy} r={5 + 13 * rp} fill="none" stroke={PRI} strokeWidth="1.6" opacity={act * 0.6 * (1 - rp)} />}
+        <circle cx={cx} cy={cy} r={17 * big} {...st} opacity={big > 0.001 ? 1 : 0} />
+        <circle cx={cx} cy={cy} r={11.5 * sm} {...st} strokeDasharray="4 3" opacity={sm > 0.001 ? 1 : 0} />
+        <circle cx={cx} cy={cy} r={6 * sm2} {...st} strokeDasharray="3 3" opacity={sm2 > 0.001 ? 1 : 0} />
+        <circle cx={cx} cy={cy} r="3.2" fill={PRI} opacity={fi(A, 'band0', 0.3)} />
+      </g>
+    )
+  }
+  if (i === 1) {
+    // channels: the 1 / 6 / 11 arches, each on its number
+    const keys = ['ch1f', 'ch6f', 'ch11f'], nums = ['1', '6', '11']
+    const base = cy - 2
+    return (
+      <g>
+        <line x1={cx - 40} y1={base} x2={cx + 40} y2={base} stroke={SEC} strokeWidth="2" opacity={fi(A, 'channels0', 0.3)} />
+        {keys.map((k, j) => {
+          const q = A.p(k, 0.4, 0, backOut)
+          if (q <= 0.001) return null
+          const x = cx + (j - 1) * 27, hh = 16 * clamp(q, 0, 1.2)
+          return (
+            <g key={j}>
+              <path d={`M ${x - 12} ${base} Q ${x} ${base - 2 * hh} ${x + 12} ${base}`} fill={tint(PRI, 14)} stroke={PRI} strokeWidth="2.4" />
+              <Txt x={x} y={base + 17} s={19} w={800} o={clamp(q)}>{nums[j]}</Txt>
+            </g>
+          )
+        })}
+      </g>
+    )
+  }
+  if (i === 2) {
+    // the rules: a hatched (DFS) channel tile on «rules», a radar sweep on «radar» that keeps turning while spoken
+    const tO = fi(A, 'rules0', 0.4), rO = fi(A, 'radar0', 0.4)
+    const a = (A.on('radar0') ? loop(2) : 0.875) * Math.PI * 2 - Math.PI / 2
+    const sx = cx + 24, sy = cy
+    return (
+      <g>
+        <g opacity={tO}>
+          <rect x={cx - 38} y={cy - 15} width="36" height="30" rx="4" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+          <path d={hatchD(cx - 36, cy - 13, 32, 26)} stroke={PRI} strokeWidth="1.6" opacity="0.55" />
+        </g>
+        <g opacity={rO}>
+          <circle cx={sx} cy={sy} r="15" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="4 3" />
+          <line x1={sx} y1={sy} x2={sx + 15 * Math.cos(a)} y2={sy + 15 * Math.sin(a)} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx={sx} cy={sy} r="2.6" fill={PRI} />
+        </g>
+      </g>
+    )
+  }
+  if (i === 3) {
+    // the name: two BSSID chips on «BSSID», one ESSID bracket over them on «ESSID»
+    const cO = fi(A, 'bssid0', 0.35), cP = pop(A, 'bssid0')
+    const bP = A.p('essid0', 0.5, 0, easeInOut)
+    return (
+      <g>
+        {[-1, 1].map(sd => (
+          <g key={sd} opacity={cO} transform={`translate(${cx + sd * 19} ${cy + 10}) scale(${cP})`}>
+            <rect x="-16" y="-7" width="32" height="14" rx="7" fill={tint(PRI, 25)} stroke={PRI} strokeWidth="1.8" />
+          </g>
+        ))}
+        {bP > 0.001 && <path d={`M ${cx - 36} ${cy - 2} L ${cx - 36} ${cy - 10} L ${cx + 36} ${cy - 10} L ${cx + 36} ${cy - 2} M ${cx} ${cy - 10} L ${cx} ${cy - 18}`} {...st} pathLength="1" strokeDasharray={`${bP} 1`} />}
+      </g>
+    )
+  }
+  if (i === 4) {
+    // connection: a mesh hop (three APs, a frame hopping toward the root) on «mesh», a point-to-point beam on «point»
+    const mO = fi(A, 'mesh0f', 0.35), bO = fi(A, 'p2p0', 0.35)
+    const pts = [[cx - 38, cy + 8], [cx - 22, cy - 8], [cx - 6, cy + 8]]
+    const hp = act > 0.001 && A.on('mesh0f') ? loop(1.8) : 1
+    const seg = Math.min(1.999, hp * 2), k = Math.floor(seg), q = easeInOut(seg - k)
+    const chip = [mix(pts[2 - k][0], pts[1 - k][0], q), mix(pts[2 - k][1], pts[1 - k][1], q)]
+    const bp = A.p('p2p0', 0.5)
+    return (
+      <g>
+        <g opacity={mO}>
+          <path d={`M ${pts[0][0]} ${pts[0][1]} Q ${pts[0][0]} ${pts[1][1]} ${pts[1][0]} ${pts[1][1]} Q ${pts[2][0]} ${pts[1][1]} ${pts[2][0]} ${pts[2][1]}`} fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="3 3" />
+          {pts.map((q2, j) => <circle key={j} cx={q2[0]} cy={q2[1]} r="5" fill={j === 0 ? PRI : SURF} stroke={PRI} strokeWidth="2" />)}
+          {act > 0.001 && !R && hp < 1 && <circle cx={chip[0]} cy={chip[1] - 7} r="3.4" fill={WARN} opacity={act} />}
+        </g>
+        <g opacity={bO}>
+          <rect x={cx + 6} y={cy - 4} width="9" height="18" rx="1.5" fill={SURF} stroke={PRI} strokeWidth="2" />
+          <rect x={cx + 31} y={cy - 4} width="9" height="18" rx="1.5" fill={SURF} stroke={PRI} strokeWidth="2" />
+          <path d={`M ${cx + 15} ${cy} L ${mix(cx + 15, cx + 31, bp)} ${cy - 3} L ${mix(cx + 15, cx + 31, bp)} ${cy + 3} Z`} fill={PRI} opacity="0.8" />
+        </g>
+      </g>
+    )
+  }
+  // antennas: an omni disc on «omni», a directional lobe on «directional»
+  const oO = fi(A, 'omni0', 0.35), oS = pop(A, 'omni0')
+  const dP = A.p('dir0', 0.5, 0, easeInOut)
+  const ox = cx - 20, lx = cx + 6
+  return (
+    <g>
+      <g opacity={oO}>
+        <circle cx={ox} cy={cy} r={16 * oS} fill={tint(PRI, 16)} stroke={PRI} strokeWidth="2.2" />
+        <circle cx={ox} cy={cy} r="3" fill={PRI} />
+      </g>
+      {dP > 0.001 && (
+        <g>
+          <path d={`M ${lx} ${cy} C ${lx + 10 * dP} ${cy - 15} ${lx + 32 * dP} ${cy - 11} ${lx + 36 * dP} ${cy} C ${lx + 32 * dP} ${cy + 11} ${lx + 10 * dP} ${cy + 15} ${lx} ${cy} Z`} fill={tint(PRI, 16)} stroke={PRI} strokeWidth="2.2" />
+          <circle cx={lx} cy={cy} r="3" fill={PRI} />
+        </g>
+      )}
+    </g>
+  )
+}
 // final b0's board: np-2-3a's DecisionsCard (the same card as air b6), grown out of the tracker on frame 1 and folded back
-// into it on b1 «pairs»; rows glow in turn on «board», each aid types on its words, the ✓ rows pulse in turn on «way»
+// into it on b1 «pairs»; each aid types on its words. Round 1 (motion #6): ONE row is highlighted at a time, from its own
+// word to the next row's word, and each row gets a small callback picture (RowPic) in a column on the right
 function DecisionsCard({ A, P, k = 1, from }) {
   if (k <= 0.001) return null
-  const box = P ? [24, 96, 516, 520] : [120, 90, 840, 470]
+  const box = P ? [24, 96, 516, 520] : [60, 90, 900, 470]
+  const pitch = P ? 62 : 56, head = P ? 44 : 50
   const sc = mix(0.08, 1, easeInOut(k))
   const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2
   const tx = mix(from[0], cx, easeInOut(k)), ty = mix(from[1], cy, easeInOut(k))
+  const hiOf = i => (A.b === 0 ? fi(A, ROW_CUES[i], 0.3) * (i < 5 ? fo(A, ROW_CUES[i + 1], 0.3) : 1) : i === 5 ? 1 : 0)
   const rows = SLOTS.map((sl, i) => {
     const aid = aidText(A, AIDS[i])
-    return { p: 1, done: 1, hi: Math.max(pk(A, 'board0', 0.9, i * 0.25), pk(A, 'way0', 0.5, i * 0.15)), aid: aid || undefined, aidP: 1, aidO: aid ? 1 : 0 }
+    return { p: 1, done: 1, hi: hiOf(i), aid: aid || undefined, aidP: 1, aidO: aid ? 1 : 0 }
   })
+  const picX = P ? 466 : 836
   return (
     <g opacity={clamp(k * 1.6)} transform={`translate(${tx} ${ty}) scale(${sc}) translate(${-cx} ${-cy})`}>
-      <DecCard P={P} box={box} title={'Today\'s six decisions'} rows={rows} pitch={P ? 62 : 56} aidX={420} />
+      <DecCard P={P} box={box} title={'Today\'s six decisions'} rows={rows} pitch={pitch} aidX={360} />
+      {SLOTS.map((sl, i) => <RowPic key={i} A={A} i={i} cx={picX} cy={box[1] + head + pitch * (i + 0.5)} act={hiOf(i)} />)}
     </g>
   )
 }
@@ -1464,7 +1602,8 @@ function LogCard({ A, P, o = 1 }) {
   const okO = fi(A, 'working2', 0.3)
   const confO = fi(A, 'configured2', 0.3)
   const fixText = 'fix: 36–48 · 149–165'
-  const fixP = tp(A, 'plan2', fixText)
+  // round 1 (phone #2): typed from «fix» (12.9 s) so it is complete ~1.8 s before the beat ends; «plan» only glows it
+  const fixP = tp(A, 'fix2', fixText)
   const confW = boldW('ch 100 = configured') + 24
   return (
     <g opacity={o} data-obj="log card">
@@ -1481,7 +1620,7 @@ function LogCard({ A, P, o = 1 }) {
       {confO > 0.001 && (P
         ? <Tag x={L.conf[0]} y={L.conf[1]} text="ch 100 = configured" anchor="middle" tone="neutral" o={confO} p={tp(A, 'configured2', 'ch 100 = configured')} />
         : <Tag x={L.conf[0]} y={L.conf[1] - 6} text="ch 100 = configured" anchor="start" tone="neutral" o={confO} p={tp(A, 'configured2', 'ch 100 = configured')} />)}
-      {A.on('plan2') && (P
+      {A.on('fix2') && (P
         ? <Tag x={L.fix[0]} y={L.fix[1]} text={fixText} anchor="middle" tone="ok" p={fixP} hi={pk(A, 'plan2', 1.2)} />
         : <Txt x={L.conf[0] + confW + 12} y={L.conf[1]} s={19} w={800} anchor="start">{`· ${typ(fixText, fixP)}`}</Txt>)}
     </g>

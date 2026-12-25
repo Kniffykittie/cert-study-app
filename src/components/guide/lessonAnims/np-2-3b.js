@@ -218,7 +218,7 @@ export function PowerMeter({ P, box, o = 1, title, titleO = 1, limit = {}, bars 
 // ---------- ChannelStrip5 ----------
 // The U.S. 5 GHz channels: row A 36–64 (a gap after 48), row B 100–144, row C 149–165 (+ the dashed 169 / 173 / 177 of
 // the newer rules). Desktop boxes 52 × 40 at a 58 pitch from x 120 (rows centred on y 250 / 330 / 410 unless `ys`);
-// phone 38 × 34 at a 41 pitch from x 26 (rows 250 / 310 / 370, the extra boxes a fourth row at 410). Numbers sit on a
+// phone 38 × 34 at a 41 pitch from x 26 (rows 250 / 310 / 370; the extra boxes continue row three on both layouts). Numbers sit on a
 // small --surface backing so the DFS hatching never runs through them.
 const ROWS5 = [[36, 40, 44, 48, 52, 56, 60, 64], [100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 140, 144], [149, 153, 157, 161, 165]]
 const EXTRA5 = [169, 173, 177]
@@ -228,7 +228,20 @@ const TIERS = {
   w80: [[[36, 48], [52, 64]], [[100, 112], [116, 128], [132, 144]], [[149, 161]]],
   w160: [[[36, 64]], [[100, 128]], []],
 }
+// Phone QUAD layout (`ys` with four entries, dfs): bigger 48 × 40 tiles at a 54 pitch from x 24 in four rows, 36–64 /
+// 100–120 / 124–144 / 149–165 (row B split in two; boxes keep their logical row r for the DFS hatching), no DFS tags.
 export function strip5Geo(P, ys) {
+  if (P && ys && ys.length === 4) {
+    const pitch = 54, bw = 48, bh = 40, x0 = 24, gap = 14
+    const boxes = {}
+    const vis = [[ROWS5[0], 0, 0], [ROWS5[1].slice(0, 6), 1, 1], [ROWS5[1].slice(6), 1, 2], [ROWS5[2], 2, 3]]
+    vis.forEach(([row, r, v]) => row.forEach((ch, i) => {
+      const x = x0 + pitch * i + (v === 0 && i >= 4 ? gap : 0)
+      boxes[ch] = { ch, r, v, x, y: ys[v] - bh / 2, w: bw, h: bh, cx: x + bw / 2, cy: ys[v] }
+    }))
+    const rowEnd = r => { const row = ROWS5[r]; const b = boxes[row[row.length - 1]]; return b.x + b.w }
+    return { Y: ys, pitch, bw, bh, boxes, rowEnd, exY: ys[3], fs: 20, quad: true }
+  }
   const Y = ys || (P ? [250, 310, 370] : [250, 330, 410])
   const pitch = P ? 41 : 58, bw = P ? 38 : 52, bh = P ? 34 : 40, x0 = P ? 26 : 120, gap = P ? 12 : 20
   const boxes = {}
@@ -236,9 +249,9 @@ export function strip5Geo(P, ys) {
     const x = x0 + pitch * i + (r === 0 && i >= 4 ? gap : 0)
     boxes[ch] = { ch, r, x, y: Y[r] - bh / 2, w: bw, h: bh, cx: x + bw / 2, cy: Y[r] }
   }))
-  const exY = P ? 410 : Y[2]
+  const exY = Y[2]
   EXTRA5.forEach((ch, i) => {
-    const x = P ? x0 + pitch * i : x0 + pitch * (5 + i)
+    const x = x0 + pitch * (5 + i)
     boxes[ch] = { ch, r: 3, x, y: exY - bh / 2, w: bw, h: bh, cx: x + bw / 2, cy: exY, extra: true }
   })
   const rowEnd = r => { const row = ROWS5[r]; const b = boxes[row[row.length - 1]]; return b.x + b.w }
@@ -275,7 +288,7 @@ export function ChannelStrip5({ P, o = 1, ys, rowsO = [1, 1, 1], rowsP = [1, 1, 
       )
     })
     // the DFS tag: desktop at the row's right end; phone on the line under the row, end-anchored at the row's end
-    if (dO > 0.001 && (r === 0 || r === 1)) {
+    if (dO > 0.001 && (r === 0 || r === 1) && !G.quad) {
       const to = dO * dflt(dfs.tagO) * dflt(dfs.rows?.[r])
       if (to > 0.001) els.push(P
         ? <Lt key={`dt${r}`} x={G.rowEnd(r)} y={G.Y[r] + 30} s={19} w={800} anchor="end" o={to * ro}>DFS</Lt>
@@ -321,15 +334,8 @@ export function ChannelStrip5({ P, o = 1, ys, rowsO = [1, 1, 1], rowsP = [1, 1, 
     els.push(<Lt key="xt" x={last.x + last.w + 12} y={last.cy + 7} s={19} w={600} anchor="start" fill={SEC} o={eo * clamp(ep * 2 - 1)}>newer rules</Lt>)
     const k = clamp(ep * 1.5 - 0.5)
     if (k > 0.001) {
-      if (!P) {
-        const a = G.boxes[149], yy = a.y - 10
-        els.push(<path key="xb" d={`M ${a.x + 2} ${yy + 6} L ${a.x + 2} ${yy} L ${mix(a.x + 2, last.x + last.w - 2, k)} ${yy}${k >= 0.999 ? ` L ${last.x + last.w - 2} ${yy + 6}` : ''}`} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="7 5" opacity={eo} />)
-      } else {
-        const a = G.boxes[149], c = G.boxes[165], f = G.boxes[169]
-        const y1 = a.y - 12, y2 = f.y - 12
-        els.push(<path key="xb1" d={`M ${a.x + 2} ${y1 + 6} L ${a.x + 2} ${y1} L ${mix(a.x + 2, c.x + c.w + 10, k)} ${y1}`} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="7 5" opacity={eo} />)
-        if (k >= 0.999) els.push(<path key="xb2" d={`M ${f.x - 8} ${y2} L ${last.x + last.w - 2} ${y2} L ${last.x + last.w - 2} ${y2 + 6}`} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="7 5" opacity={eo} />)
-      }
+      const a = G.boxes[149], yy = a.y - (P ? 12 : 10)
+      els.push(<path key="xb" d={`M ${a.x + 2} ${yy + 6} L ${a.x + 2} ${yy} L ${mix(a.x + 2, last.x + last.w - 2, k)} ${yy}${k >= 0.999 ? ` L ${last.x + last.w - 2} ${yy + 6}` : ''}`} fill="none" stroke={PRI} strokeWidth="2.6" strokeDasharray="7 5" opacity={eo} />)
     }
   }
   return <g opacity={o} data-obj="channel strip">{els}{children}</g>
@@ -354,24 +360,28 @@ function ChanWidth({ A, P }) {
     const m2 = b === 0 ? A.p('eighty0', 0.6, 0, easeInOut) : 1
     const m3 = b === 0 ? A.p('sixty0', 0.6, 0, easeInOut) : 1
     const merged = i => (i <= 1 ? Math.max(m1, m3) : i <= 5 ? Math.max(m2, m3) : m3)
+    // on «twenty#2» the 160 box shrinks to half the safe width (centred) so the 320 bar can be exactly twice as long
+    const shr = b === 0 ? A.p('w320', 0.8, 0, easeInOut) : 1
+    const SAFE = P ? [24, 516] : [40, 920]
+    const midX = (SAFE[0] + SAFE[1]) / 2, half = (SAFE[1] - SAFE[0]) / 4
     const g = []
-    // single boxes (fade as they merge)
+    // single boxes (fade as they merge; gone once the 160 box shrinks)
     for (let i = 0; i < 8; i++) {
       const wv = pk(A, 'wide0', 0.6, 0.12 * i) + (i === 0 ? pk(A, 'basic0', 0.9) : 0)
       const so = 1 - merged(i)
       g.push(
-        <g key={`b${i}`}>
+        <g key={`b${i}`} opacity={1 - shr}>
           {glowR(bx(i) + 3, by0, bW - 6, bh, wv, 6)}
           <rect x={bx(i) + 3} y={by0} width={bW - 6} height={bh} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.2" opacity={0.25 + 0.75 * so} />
         </g>,
       )
     }
-    const groupBox = (i0, i1, k, label, lo, key) => {
+    const groupBox = (i0, i1, k, label, lo, key, sk = 0) => {
       if (k <= 0.001) return null
-      const xa = bx(i0) + 3, xb = bx(i1 + 1) - 3
+      const xa = mix(bx(i0) + 3, midX - half, sk), xb = mix(bx(i1 + 1) - 3, midX + half, sk)
       const cx = (xa + xb) / 2
       // the box grows from the group's first box to the whole group
-      const xe = mix(bx(i0) + bW - 3, xb, k)
+      const xe = mix(mix(bx(i0) + bW - 3, xb, k), xb, sk)
       return (
         <g key={key}>
           <rect x={xa} y={by0} width={xe - xa} height={bh} rx="8" fill={tint(PRI, 10)} stroke={PRI} strokeWidth="2.8" />
@@ -381,7 +391,7 @@ function ChanWidth({ A, P }) {
     }
     g.push(groupBox(0, 1, m1 * (1 - m3), '40 MHz', fi(A, 'forty0', 0.3) * (1 - m3), 'g40'))
     g.push(groupBox(2, 5, m2 * (1 - m3), '80 MHz', fi(A, 'eighty0', 0.3, 0.3) * (1 - m3), 'g80'))
-    g.push(groupBox(0, 7, m3, '160 MHz', fi(A, 'sixty0', 0.3, 0.4), 'g160'))
+    g.push(groupBox(0, 7, m3, '160 MHz', fi(A, 'sixty0', 0.3, 0.4), 'g160', shr))
     els.push(<g key="row" opacity={rowO}>{g}</g>)
     // labels above the row
     const tagY = by0 - 12
@@ -394,17 +404,17 @@ function ChanWidth({ A, P }) {
     // "merged lanes" (the road analogy's callback), 2.5 s
     const ml = b === 0 ? pass(A, 'bond0', 2.5) : 0
     if (ml > 0.001) els.push(<TagPill key="ml" x={P ? 100 : bx(1)} y={by0 + bh + 26} text="merged lanes" anchor="middle" o={ml} />)
-    // the 320 MHz row (6 GHz, Wi-Fi 7): double length, runs off the right edge
+    // the 320 MHz row (6 GHz, Wi-Fi 7): grows out of the (shrinking) 160 box to the full safe width, exactly twice its length
     const r320 = b === 0 ? fi(A, 'w320', 0.4) : b === 1 ? rowO : 0
     if (r320 > 0.001) {
       const y = by0 + bh + (P ? 20 : 24), h = P ? 40 : 44
       const grow = b === 0 ? A.p('w320', 0.8, 0, easeInOut) : 1
-      const xa = bx(0) + 3, xe = mix(xa, xa + 2 * 8 * bW, grow)
+      const xa = mix(midX - half, SAFE[0], grow), xe = mix(midX + half, SAFE[1], grow)
       const lbl = '320 MHz · 6 GHz · Wi-Fi 7'
       els.push(
         <g key="r320" opacity={r320}>
           <rect x={xa} y={y} width={xe - xa} height={h} rx="8" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="9 6" />
-          <Txt x={xa + 16} y={y + h / 2 + 7} s={19} w={800} anchor="start">{typ(lbl, tp(A, 'w320', lbl, 0.3))}</Txt>
+          <Txt x={midX - boldW(lbl) / 2} y={y + h / 2 + 7} s={19} w={800} anchor="start">{typ(lbl, tp(A, 'w320', lbl, 0.5))}</Txt>
         </g>,
       )
     }
@@ -459,7 +469,13 @@ function ChanWidth({ A, P }) {
     )
     // the count chip
     const cnt = seqT(A, [['twentyfive1', '25 × 20 MHz'], ['twelve1', '12 × 40'], ['six1', '6 × 80'], ['sixty1', '2–3 × 160']])
-    if (b === 1 && cnt.i >= 0) els.push(<TagPill key="cnt" x={P ? 500 : 900} y={P ? 424 : 214} text={cnt.text} p={cnt.p} anchor="end" o={stripO} />)
+    // «counts»: the numbers step back (not for the exam); «fewer#2»: the one rule to keep
+    if (b === 1 && cnt.i >= 0) els.push(<TagPill key="cnt" x={P ? 500 : 900} y={P ? 424 : 214} text={cnt.text} p={cnt.p} anchor="end" o={stripO * mix(1, 0.35, A.p('counts1', 0.5))} />)
+    const wf = b === 1 ? fi(A, 'wider1b', 0.3) : b === 2 ? fo(A, 'noise2', 0.4) : 0
+    if (wf > 0.001) {
+      const wt = b === 1 && !A.on('fewer1b') ? 'wider' : 'wider = fewer'
+      els.push(<TagPill key="wf" x={P ? 500 : 900} y={P ? 472 : 262} text={wt} w={Math.round(boldW('wider = fewer')) + 24} anchor="end" o={wf} />)
+    }
     // two APs sitting on one 160 bracket, "sharing"
     const sh = b === 1 ? fi(A, 'sharing1', 0.25) : b === 2 ? stripO : 0
     if (sh > 0.001) {
@@ -528,18 +544,21 @@ function ChanWidth({ A, P }) {
     const keep = b === 2 ? fi(A, 'twenty2', 0.25) : b === 3 ? spO : 0
     if (keep > 0.001) els.push(<TagPill key="keep" x={P ? 270 : 480} y={P ? 420 : 430} text="2.4 GHz: keep 20 MHz" anchor="middle" o={keep} />)
   }
-  // ---- b3: row A returns and re-lays as four wide boxes with their 5 MHz step numbers
+  // ---- b3: row A returns and re-lays as four wide boxes over a continuous run of 5 MHz step numbers (34 … 50); each
+  // box is CENTRED on its channel number and spans two steps either side (36 = 34–38), so the gaps sit over 38 / 42 / 46
   if (b === 3) {
     const rO = fi(A, 'jump3', 0.4, 0.3) * fo(A, '#4', 0.4)
     const lay = A.p('jump3', 0.9, 0.9, easeInOut)
     const G = strip5Geo(P)
-    const wx = i => (P ? 40 + 115 * i : 180 + 120 * i)
-    const wW = P ? 105 : 110
+    const S = P ? 29 : 36, X0 = P ? 38 : 192
+    const nx = n => X0 + (n - 34) * S
+    const wW = 4 * S - (P ? 10 : 12)
+    const wx = j => nx(36 + 4 * j) - wW / 2
     const wy = P ? 230 : 210, wh = P ? 50 : 56
     const used = [36, 40, 44, 48]
     const stepY = wy + wh + (P ? 30 : 32)
     const g = []
-    ROWS5[0].forEach((ch, i) => {
+    ROWS5[0].forEach(ch => {
       const sb = G.boxes[ch]
       const j = used.indexOf(ch)
       if (j < 0) {
@@ -562,32 +581,29 @@ function ChanWidth({ A, P }) {
     // the gaps between the boxes pulse
     const gp = pk(A, 'spaced3', 1)
     if (gp > 0.001) for (let j = 0; j < 3; j++) g.push(<rect key={`gp${j}`} x={wx(j) + wW + 1} y={wy + 4} width={wx(j + 1) - wx(j) - wW - 2} height={wh - 8} rx="3" fill={WARN} opacity={0.45 * gp} />)
-    // step numbers under each box
+    // the step numbers: one continuous run, typed left to right; the channel numbers in bold
     const sO = fi(A, 'steps3', 0.3)
-    used.forEach((ch, j) => {
-      const cx = wx(j) + wW / 2
-      for (let k = 0; k < 4; k++) {
-        const kk = clamp(A.p('steps3', 1.2, 0, lin) * 16 - (j * 4 + k))
-        if (kk <= 0.001) continue
-        const u = k === 0
-        const glw = u ? fi(A, 'fourth3', 0.3) * (A.on('#4') ? 0 : 1) : 0
-        g.push(
-          <g key={`s${ch}-${k}`} opacity={sO * kk}>
-            {glw > 0.001 && <rect x={cx + (k - 1.5) * 29 - 15} y={stepY - 19} width="30" height="26" rx="6" fill={WARN} opacity={0.3 * glw} />}
-            <Txt x={cx + (k - 1.5) * 29} y={stepY} s={19} w={u ? 800 : 600} fill={u ? PRI : SEC}>{String(ch + k)}</Txt>
-          </g>,
-        )
-      }
-    })
-    // the bracket under box 36: "20 MHz = 4 steps"
+    for (let n = 34; n <= 50; n++) {
+      const kk = clamp(A.p('steps3', 1.2, 0, lin) * 17 - (n - 34))
+      if (kk <= 0.001) continue
+      const u = used.includes(n)
+      const glw = u ? fi(A, 'fourth3', 0.3) : 0
+      g.push(
+        <g key={`s${n}`} opacity={sO * kk}>
+          {glw > 0.001 && <rect x={nx(n) - 15} y={stepY - 19} width="30" height="26" rx="6" fill={WARN} opacity={0.3 * glw} />}
+          <Txt x={nx(n)} y={stepY} s={19} w={u ? 800 : 600} fill={u ? PRI : SEC}>{String(n)}</Txt>
+        </g>,
+      )
+    }
+    // the bracket under box 36: it spans 34 → 38, "20 MHz = 4 steps"
     const cO = fi(A, 'covers3', 0.3)
     if (cO > 0.001) {
-      const cx = wx(0) + wW / 2, yy = stepY + 12
-      const xa = cx - 1.5 * 29 - 14, xb = cx + 1.5 * 29 + 14
+      const yy = stepY + 12
+      const xa = nx(34), xb = nx(38)
       g.push(
         <g key="cov" opacity={cO}>
           <path d={`M ${xa} ${yy - 6} L ${xa} ${yy} L ${xb} ${yy} L ${xb} ${yy - 6}`} fill="none" stroke={PRI} strokeWidth="2.4" />
-          <Lt x={P ? 40 : cx} y={yy + 26} s={19} w={800} anchor={P ? 'start' : 'middle'}>20 MHz = 4 steps</Lt>
+          <Lt x={P ? 40 : nx(36)} y={yy + 26} s={19} w={800} anchor={P ? 'start' : 'middle'}>20 MHz = 4 steps</Lt>
         </g>,
       )
     }
@@ -713,8 +729,8 @@ function PowerGlyph({ x, y, o = 1 }) {
 function RegDomain({ A, P }) {
   const b = A.b, t = A.t
   const els = []
-  const axY = P ? [172, 248, 324] : [176, 272, 368]
-  const lbY = P ? [144, 220, 296] : [140, 236, 332]
+  const axY = P ? [196, 300] : [190, 300]
+  const lbY = P ? [168, 272] : [154, 264]
   const LX = P ? 40 : 60
   // ---- the three axes (b0–b1)
   const axO = b <= 1 ? 1 : b === 2 ? fo(A, 'differs2', 0.4) : 0
@@ -722,19 +738,15 @@ function RegDomain({ A, P }) {
     const tickO = b === 0 ? mix(0.3, 1, A.p('country0', 0.5)) : 1
     const dim = b === 1 ? mix(1, 0.5, A.p('memorize1', 0.5)) : 1
     const e12 = b === 1 ? fi(A, 'thirteen1', 0.4) : b > 1 ? 1 : 0
-    const e14 = b === 1 ? fi(A, 'fourteen1', 0.4) : b > 1 ? 1 : 0
     const marks = [
       { k: 'us1', kind: 'x' }, // U.S.: not for normal Wi-Fi
       { k: 'eu1', kind: 'ok' }, // Europe
-      { k: 'asia1', kind: 'ok' }, // Japan (Asia's example)
     ]
-    const jpGlow = b === 1 ? pk(A, 'jp1', 1.4) : 0
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < 2; r++) {
       const mO = b === 1 ? fi(A, marks[r].k, 0.3) : b > 1 ? 1 : 0
       els.push(
         <g key={`ax${r}`} opacity={axO * dim}>
-          {r === 2 && jpGlow > 0.001 && <rect x={LX - 10} y={axY[2] - 30} width={(P ? 516 : 880) - LX + 20} height="66" rx="12" fill={WARN} opacity={0.22 * jpGlow} />}
-          <Spectrum P={P} y={axY[r]} h={40} ticks={{ o: tickO, to: 11, extra: [12, 13, 14], extraO: { 12: e12, 13: e12, 14: r === 2 ? e14 : 0 }, extraStyle: { 14: 'dashed' }, mark: { 12: { kind: marks[r].kind, o: mO }, 13: { kind: marks[r].kind, o: mO } } }} />
+          <Spectrum P={P} y={axY[r]} h={40} ticks={{ o: tickO, to: 11, extra: [12, 13], extraO: { 12: e12, 13: e12 }, mark: { 12: { kind: marks[r].kind, o: mO }, 13: { kind: marks[r].kind, o: mO } } }} />
         </g>,
       )
     }
@@ -751,10 +763,6 @@ function RegDomain({ A, P }) {
       const rgO = P && b >= 1 ? fo(A, 'things1', 0.3) : 1
       if (A.on('regulator0') && rgO > 0.001) els.push(lab('lr', LX + boldW('Europe · ETSI', 19) + 8, lbY[1], '+ each country\'s regulator', tp(A, 'regulator0', '+ each country\'s regulator'), rgO, 600, SEC))
     }
-    if (A.on('asia1')) els.push(lab('lj', LX, lbY[2], 'Japan', tp(A, 'asia1', 'Japan')))
-    // 802.11b only
-    const bO = b === 1 ? fi(A, 'b1', 0.3) : b > 1 ? 1 : 0
-    if (bO > 0.001) els.push(<Lt key="11b" x={P ? 500 : 920} y={P ? 384 : 352} s={19} w={700} anchor="end" o={axO * bO * dim}>802.11b only</Lt>)
   }
   // ---- the heading
   const hO = b === 0 ? fi(A, 'domain0', 0.3) : 1
@@ -877,26 +885,29 @@ const MiniTab = ({ x, y, o = 1, s = 0.6, warn = 0 }) => (o > 0.001
 const Reboot = ({ x, y, o = 1, s = 1 }) => (o > 0.001
   ? <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}><circle r="13" fill={SURF} stroke={PRI} strokeWidth="2" /><path d="M 6 -5 A 7 7 0 1 0 7 2" fill="none" stroke={PRI} strokeWidth="2.4" strokeLinecap="round" /><path d="M 3 -8 L 7 -4 L 2 -2" fill="none" stroke={PRI} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></g>
   : null)
-// the AP log card (the open's log line, returned): desktop x 60–900, y 450–512; phone x 24–516, y 420–510
+// the AP log card (the open's log line, returned): desktop x 60–900, y 450–512; phone x 24–516, y 516–606 (below the
+// quad tile grid, its legend and the story band)
 const LOG_LINE = 'radar detected on channel 100, moving to channel 40'
 function LogCard({ P, o = 1, glow100 = 0, badge, badgeO = 1, badgeGlow = 0 }) {
   if (o <= 0.001) return null
-  const box = P ? [24, 420, 516, 510] : [60, 450, 900, 512]
+  const box = P ? [24, 516, 516, 606] : [60, 450, 900, 512]
   const cw = 19 * 0.6
   const lines = P ? ['radar detected on channel 100,', 'moving to channel 40'] : [LOG_LINE]
   const tx = P ? 40 : 76
-  const ly = P ? [470, 496] : [500]
+  const ly = P ? [566, 592] : [500]
   const ix = lines[0].indexOf('100')
   return (
     <g opacity={o} data-obj="log window">
       <rect x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} rx="10" fill={SURF} stroke={SEC} strokeWidth="2" />
-      <Txt x={tx} y={P ? 444 : 474} s={19} w={800} anchor="start" fill={SEC}>AP log</Txt>
-      {badge && badgeO > 0.001 && <TagPill x={P ? 500 : 890} y={P ? 438 : 468} text={badge.text} anchor="end" warn={badge.warn ? 1 : 0} glow={badgeGlow} o={badgeO} />}
+      <Txt x={tx} y={P ? 540 : 474} s={19} w={800} anchor="start" fill={SEC}>AP log</Txt>
+      {badge && badgeO > 0.001 && <TagPill x={P ? 500 : 890} y={P ? 534 : 468} text={badge.text} anchor="end" warn={badge.warn ? 1 : 0} glow={badgeGlow} o={badgeO} />}
       {glow100 > 0.001 && <rect x={tx + ix * cw - 4} y={ly[0] - 18} width={3 * cw + 8} height="25" rx="5" fill={WARN} opacity={0.4 * clamp(glow100)} />}
       {lines.map((l, i) => <Txt key={i} x={tx} y={ly[i]} s={19} w={700} anchor="start" mono>{l}</Txt>)}
     </g>
   )
 }
+// a radar wave: the quarter arc toward the upper left (where the access point's channels are), never through the label
+const qArc = (x, y, r) => `M ${x - r} ${y} A ${r} ${r} 0 0 1 ${x} ${y - r}`
 function DfsRadar({ A, P }) {
   const b = A.b, t = A.t
   const els = []
@@ -1058,13 +1069,16 @@ function DfsRadar({ A, P }) {
   }
   // ---------- b4–b8: the 5 GHz channels
   if (b >= 4) {
-    const ys = P ? [170, 230, 290] : [170, 250, 330]
+    // phone: the QUAD grid (rows 188 / 252 / 316 / 380), the legend at 424, a story band 440–510 (y 458 / 494) for every
+    // pill and bar of the log's story, then the log card; nothing of the story sits on a tile
+    const ys = P ? [188, 252, 316, 380] : [170, 250, 330]
+    const BAND = [458, 494]
     const G = strip5Geo(P, ys)
     const sO = b === 4 ? fi(A, 'channels4', 0.5, 0.3) : 1
     const dA = b === 4 ? fi(A, 'sixtyfour4', 0.4) : 1, dB = b === 4 ? fi(A, 'fortyfour4', 0.4) : 1
     const okA = b === 4 ? fi(A, 'fortyeight4', 0.3) : 1, okC = b === 4 ? fi(A, 'sixtyfive4', 0.3) : 1
     const boxHi = {}
-    const midHi = b === 4 ? pk(A, 'mid4', 1.2) : 0
+    const midHi = b === 4 ? Math.max(pk(A, 'mid4', 1.2), pk(A, 'worth4', 1.2)) : 0
     const planDim = b === 7 ? A.p('avoids7', 0.5) : 0
     if (b === 5) { boxHi[100] = pk(A, 'hundred5', 1.4); boxHi[40] = pk(A, 'forty5', 1.4) }
     if (b === 7) {
@@ -1074,21 +1088,23 @@ function DfsRadar({ A, P }) {
     const dfsHi = b === 7 ? pk(A, 'fewer7', 1) * 0.6 : midHi
     const g = []
     const c165 = G.boxes[165]
-    g.push(<ChannelStrip5 key="strip" P={P} ys={ys} o={sO} okAt={P ? { c: [c165.x + c165.w + 18, ys[2]] } : {}} dfs={{ o: 1, rows: [dA, dB], hi: dfsHi, hiCh: { 100: b === 5 ? pk(A, 'dfs5', 1.2) : 0 } }} okRows={{ a: okA, c: okC }} boxHi={boxHi} planDim={planDim} />)
+    g.push(<ChannelStrip5 key="strip" P={P} ys={ys} o={sO} okAt={P ? { c: [c165.x + c165.w + 18, ys[3]] } : {}} dfs={{ o: 1, rows: [dA, dB], hi: dfsHi, hiCh: { 100: b === 5 ? pk(A, 'dfs5', 1.2) : 0 } }} okRows={{ a: okA, c: okC }} boxHi={boxHi} planDim={planDim} />)
     const B100 = G.boxes[100], B40 = G.boxes[40]
     // legend
     const lgO = b === 4 ? fi(A, 'checks4', 0.3) : 1
     if (lgO > 0.001) {
-      if (P) g.push(<g key="lg" opacity={lgO}><Lt x={40} y={372} s={19} w={700} anchor="start">hatched = DFS</Lt><Lt x={40} y={398} s={19} w={700} anchor="start">✓ = no radar checks</Lt></g>)
-      else g.push(<Lt key="lg" x={120} y={410} s={19} w={700} anchor="start" o={lgO}>{b === 4 ? typ('hatched = DFS · ✓ = no radar checks', tp(A, 'checks4', 'hatched = DFS · ✓ = no radar checks')) : 'hatched = DFS · ✓ = no radar checks'}</Lt>)
+      g.push(<Lt key="lg" x={P ? 30 : 120} y={P ? 424 : 410} s={19} w={700} anchor="start" o={lgO}>{b === 4 ? typ('hatched = DFS · ✓ = no radar checks', tp(A, 'checks4', 'hatched = DFS · ✓ = no radar checks')) : 'hatched = DFS · ✓ = no radar checks'}</Lt>)
     }
     // the memory-aid tags (b4)
     if (b === 4 || b === 5) {
       const lo = (b === 4 ? 1 : fo(A, 'log5', 0.3))
       const tg = (k, text, x, y, anchor) => { const o2 = (b === 4 ? fi(A, k, 0.3) : 1) * lo; return o2 > 0.001 ? <TagPill key={k} x={x} y={y} text={text} anchor={anchor} o={o2} /> : null }
-      g.push(tg('low4', 'lowest: free', P ? 372 : (G.boxes[36].x + G.boxes[48].x + G.boxes[48].w) / 2, P ? ys[0] : 104, P ? 'start' : 'middle'))
-      g.push(tg('high4', 'highest: free', P ? 240 : 420, ys[2], 'start'))
-      g.push(tg('mid4', 'middle = DFS', P ? 40 : 664, P ? 338 : ys[0], 'start'))
+      g.push(tg('low4', 'lowest: free', (G.boxes[36].x + G.boxes[48].x + G.boxes[48].w) / 2, P ? 125 : 104, 'middle'))
+      g.push(tg('high4', 'highest: free', P ? c165.x + c165.w + 36 : 420, P ? ys[3] : ys[2], 'start'))
+      g.push(tg('mid4', 'middle = DFS', P ? G.boxes[120].x + G.boxes[120].w + 10 : 664, P ? (ys[1] + ys[2]) / 2 : ys[0], 'start'))
+      // «worth»: the DFS list is the one to memorize (the DFS tiles pulse with it)
+      const wO = (b === 4 ? fi(A, 'worth4', 0.3) : 1) * lo
+      if (wO > 0.001) g.push(<TagPill key="worth" x={P ? G.boxes[120].x + G.boxes[120].w + 10 : 664} y={P ? (ys[1] + ys[2]) / 2 + 38 : 122} text={P ? 'memorize' : 'memorize this list'} anchor="start" glow={b === 4 ? pk(A, 'worth4', 1.2) : 0} o={wO} />)
       const mbO = !P ? (b === 4 ? fi(A, 'mid4', 0.3) : 1) * lo : 0
       if (mbO > 0.001) {
         const br = (a, z, yy, k) => <path key={k} d={`M ${a.x + 2} ${yy + 6} L ${a.x + 2} ${yy} L ${z.x + z.w - 2} ${yy} L ${z.x + z.w - 2} ${yy + 6}`} fill="none" stroke={PRI} strokeWidth="2.4" />
@@ -1103,8 +1119,8 @@ function DfsRadar({ A, P }) {
       g.push(<LogCard key="log" P={P} o={lgc} glow100={b === 5 ? pk(A, 'hundred5', 1.4) : 0} badge={badge} badgeGlow={b === 6 ? pk(A, 'twice6', 1) : 0} badgeO={b === 6 && A.on('fault6') ? fi(A, 'fault6', 0.3) : 1} />)
     }
     // the arrows between box 100 and box 40
-    const fwd = P ? [[46, 211], [76, 189]] : [[156, 228], [190, 192]]
-    const back = P ? [[96, 189], [62, 211]] : [[214, 192], [178, 228]]
+    const fwd = P ? [[50, 230], [86, 211]] : [[156, 228], [190, 192]]
+    const back = P ? [[98, 211], [62, 230]] : [[214, 192], [178, 228]]
     const arrO = b === 8 ? fo(A, '#8', 0.01) : 1
     let fp = 0
     if (b === 5) fp = A.on('heard5') ? A.p('heard5', 0.6) : A.p('forty5', 0.6)
@@ -1124,14 +1140,22 @@ function DfsRadar({ A, P }) {
     const apO = b === 5 ? fi(A, 'miles5', 0.3) : b === 6 || b === 7 ? 1 : b === 8 ? fo(A, '#8', 0.01) : 0
     if (apO > 0.001) {
       const c5 = G.boxes[165]
-      const ax = c5.x + c5.w + (P ? 72 : 46), ay = ys[2]
-      g.push(<g key="air" opacity={apO}><StoryGlyph kind="airport" x={ax} y={ay} s={P ? 0.9 : 1} /><Lt x={ax + 28} y={ay + 7} s={19} w={800} anchor="start">2 miles</Lt></g>)
+      const [ax, ay] = P ? [410, BAND[0]] : [c5.x + c5.w + 46, ys[2]]
+      // b6: the airport radar sweeps (faint, every 1.4 s) from «fresh»; only the strong sweep on «detection» is amber
+      const sw = []
+      if (b === 6 && A.on('fresh6') && !A.reduced) {
+        const u = ((A.since('fresh6') % 1.4) + 1.4) % 1.4 / 1.4
+        if (!A.on('detects6') || A.since('detects6') > 1.6) sw.push(<path key="sw" d={qArc(ax, ay, 16 + 34 * u)} fill="none" stroke={SEC} strokeWidth="2.4" opacity={0.7 * (1 - u)} />)
+      }
+      const det = b === 6 ? pk(A, 'detects6', 1.2) : 0
+      if (det > 0.001) sw.push(<path key="det" d={qArc(ax, ay, 16 + 40 * clamp(A.since('detects6') / 1.2))} fill="none" stroke={WARN} strokeWidth="3.4" opacity={det} />)
+      g.push(<g key="air" opacity={apO}>{sw}<StoryGlyph kind="airport" x={ax} y={ay} s={P ? 0.9 : 1} /><Lt x={ax + 28} y={ay + 7} s={19} w={800} anchor="start">2 miles</Lt></g>)
     }
     // the tablets on the strip (b5 «told» → b6)
     const tabO = b === 5 ? fi(A, 'told5', 0.3) : b === 6 ? 1 : b === 7 ? fo(A, '#7', 0.01) : 0
     if (tabO > 0.001) {
-      const home40 = P ? [[124, 200], [144, 200], [164, 200]] : [[248, 210], [270, 210], [292, 210]]
-      const home100 = P ? [[150, 260], [170, 260], [190, 260]] : [[190, 290], [212, 290], [234, 290]]
+      const home40 = P ? [[102, 220], [118, 220], [134, 220]] : [[248, 210], [270, 210], [292, 210]]
+      const home100 = P ? [[34, 284], [50, 284], [66, 284]] : [[190, 290], [212, 290], [234, 290]]
       let k = 1
       if (b === 5) k = A.p('told5', 0.45, 0, easeInOut)
       if (b === 6) {
@@ -1148,14 +1172,16 @@ function DfsRadar({ A, P }) {
     // b5: the "moving to ch 40" chip and "a few seconds"
     if (b === 5) {
       const cO = fi(A, 'warn5', 0.3)
-      if (cO > 0.001) g.push(<TagPill key="mv" x={P ? 40 : 320} y={P ? 338 : 210} text="moving to ch 40" anchor="start" warn={1} glow={pk(A, 'warn5', 1)} o={cO} />)
+      if (cO > 0.001) g.push(<TagPill key="mv" x={P ? 24 : 320} y={P ? BAND[0] : 210} text="moving to ch 40" anchor="start" warn={1} glow={pk(A, 'warn5', 1)} o={cO} />)
       const fO = fi(A, 'moment5', 0.3)
-      if (fO > 0.001) g.push(<TagPill key="fs" x={P ? 216 : 500} y={P ? 338 : 210} text="a few seconds" anchor="start" warn={1} o={fO} />)
+      if (fO > 0.001) g.push(<TagPill key="fs" x={P ? 219 : 500} y={P ? BAND[0] : 210} text="a few seconds" anchor="start" warn={1} o={fO} />)
     }
     // b6: configured pin, the 30-minute timer, the fresh radar check, the next radar ping
     if (b === 6) {
       const cfO = fi(A, 'configured6', 0.3)
-      if (cfO > 0.001) g.push(<g key="cfg" opacity={cfO}><line x1={B100.cx} y1={B100.y + B100.h} x2={B100.cx} y2={B100.y + B100.h + (P ? 6 : 10)} stroke={PRI} strokeWidth="2" /><Lt x={P ? 30 : 64} y={B100.y + B100.h + (P ? 19 : 26)} s={19} w={700} anchor="start">configured</Lt></g>)
+      if (cfO > 0.001) g.push(P
+        ? <Lt key="cfg" x={24} y={BAND[1] + 7} s={19} w={700} anchor="start" o={cfO}>configured: ch 100</Lt>
+        : <g key="cfg" opacity={cfO}><line x1={B100.cx} y1={B100.y + B100.h} x2={B100.cx} y2={B100.y + B100.h + 10} stroke={PRI} strokeWidth="2" /><Lt x={64} y={B100.y + B100.h + 26} s={19} w={700} anchor="start">configured</Lt></g>)
       const tm = A.p('thirty6', 1, 0, lin)
       const tmO = fi(A, 'thirty6', 0.2) * fo(A, 'many6', 0.4)
       if (tmO > 0.001) {
@@ -1164,7 +1190,7 @@ function DfsRadar({ A, P }) {
       }
       const frO = fi(A, 'fresh6', 0.3)
       if (frO > 0.001) {
-        const [fx, fy, fw] = P ? [210, 260, 70] : [300, 290, 90]
+        const [fx, fy, fw] = P ? [244, BAND[1], 70] : [300, 290, 90]
         const fp2 = A.p('fresh6', 1.2, 0, lin)
         g.push(<g key="fr" opacity={frO}><rect x={fx} y={fy - 7} width={fw} height="14" rx="4" fill="none" stroke={PRI} strokeWidth="2" /><rect x={fx + 2} y={fy - 5} width={(fw - 4) * fp2} height="10" rx="3" fill={tint(PRI, 45)} /><Lt x={fx + fw + 10} y={fy + 7} s={19} w={700} anchor="start">listen 60 s</Lt><OkDisc x={fx + fw + 26 + boldW('listen 60 s', 19)} y={fy} o={fi(A, 'clear6', 0.3)} s={0.85} /></g>)
       }
@@ -1174,7 +1200,7 @@ function DfsRadar({ A, P }) {
     // b7: the open's three chips get their answers; 9 channels, not 25; the fix
     if (b === 7) {
       const cx0 = P ? 40 : 600
-      const cy = P ? [560, 596, 560] : [360, 394, 428]
+      const cy = P ? [BAND[0], BAND[1], BAND[0]] : [360, 394, 428]
       const helpO = fo(A, 'help7', 0.4)
       const c1 = fi(A, 'power7', 0.3) * helpO, c2 = fi(A, 'replace7', 0.3) * helpO
       const chip = (k, text, y, o, x2) => (o > 0.001 ? <g key={k} opacity={o}><TagPill x={cx0} y={y} text={text} anchor="start" warn={1} /><XBadge x={cx0 + boldW(text) + 24 + 20} y={y} s={0.6} o={x2} tone="neutral" /></g> : null)
@@ -1190,7 +1216,7 @@ function DfsRadar({ A, P }) {
         if (fade > 0.001) g.push(<TagPill key="c3" x={x} y={y} text={text} p={resolved ? (7 + (text.length - 7) * tp(A, 'fix7', text.slice(7), 1.2)) / text.length : 1} anchor="start" warn={resolved ? 0 : 1} o={c3 * fade} />)
       }
       const nO = fi(A, 'nine7', 0.3)
-      if (nO > 0.001) g.push(<TagPill key="nine" x={P ? 500 : 900} y={P ? 610 : 140} text="9 channels, not 25" p={tp(A, 'nine7', '9 channels, not 25')} anchor="end" o={nO} />)
+      if (nO > 0.001) g.push(<TagPill key="nine" x={P ? 500 : 900} y={P ? 630 : 140} text="9 channels, not 25" p={tp(A, 'nine7', '9 channels, not 25')} anchor="end" o={nO} />)
     }
     // b8: a reboot → listen 60 s before sending
     if (b === 8) {
@@ -1198,13 +1224,13 @@ function DfsRadar({ A, P }) {
       g.push(<Reboot key="rb" x={P ? B100.x + B100.w : B100.x} y={P ? B100.y : B100.y + B100.h} o={rb} s={(P ? 0.8 : 1) * pop(A, 'notice8')} />)
       const mO = fi(A, 'minute8', 0.3)
       if (mO > 0.001) {
-        const [x0, x1, y] = P ? [30, 290, 260] : [150, 390, 210]
+        const [x0, x1, y] = P ? [24, 284, BAND[0]] : [150, 390, 210]
         const mp = A.p('minute8', 1.6, 0, lin)
         const lab = 'step 1: listen · 60 s'
         g.push(<g key="mb" opacity={mO}>
           <rect x={x0} y={y - 8} width={x1 - x0} height="16" rx="5" fill="none" stroke={PRI} strokeWidth="2" />
           <rect x={x0 + 2} y={y - 6} width={(x1 - x0 - 4) * mp} height="12" rx="4" fill={tint(PRI, 45)} />
-          {A.on('listening8') && <Lt x={P ? 40 : x1 + 14} y={P ? 340 : y + 7} s={19} w={800} anchor="start">{typ(lab, tp(A, 'listening8', lab))}</Lt>}
+          {A.on('listening8') && <Lt x={P ? 24 : x1 + 14} y={P ? BAND[1] + 7 : y + 7} s={19} w={800} anchor="start">{typ(lab, tp(A, 'listening8', lab))}</Lt>}
         </g>)
       }
     }
@@ -1448,33 +1474,40 @@ function SsidNames({ A, P }) {
     const ok1 = A.on('again5') ? clamp(1 - (A.since('again5') - 1.5) / 0.4) * fi(A, 'again5', 0.2) : 0
     const lp = [mix(G.laptop.exam[0], G.laptop.waiting[0], lapK), mix(G.laptop.exam[1], G.laptop.waiting[1], lapK)]
     if (ok1 > 0.001) children.push(<OkDisc key="ok1" x={lp[0] + 40} y={lp[1] - 26} o={ok1} />)
-    const chipsO = P ? fo(A, 'auto5', 0.3) : 1
-    if (!P) {
+    // «autonomous»: the same / changes notes step aside (desktop and phone) for the autonomous note
+    const chipsO = fo(A, 'auto5', 0.4)
+    if (!P && chipsO > 0.001) {
       const rows = [['same5', 'SSID =', 316, 0], ['same5', 'IP 192.168.10.20 =', 342, 0.3], ['same5', 'gateway =', 368, 0.6], ['bssid5', 'BSSID ≠', 394, 0], ['six5', 'ch 1 → 6', 420, 0]]
       rows.forEach(([k, text, y, d], i) => {
         const o2 = fi(A, k, 0.3, d)
         if (o2 <= 0.001) return
         const warn = i >= 3
         const w = boldW(text, 19) + 14
-        children.push(<g key={`s${i}`} opacity={o2}>{warn && <rect x={503} y={y - 20} width={w} height="27" rx="7" fill={SURF} stroke={WARN} strokeWidth="2.2" />}<Lt x={510} y={y} s={19} w={800} anchor="start">{text}</Lt></g>)
+        children.push(<g key={`s${i}`} opacity={o2 * chipsO}>{warn && <rect x={503} y={y - 20} width={w} height="27" rx="7" fill={SURF} stroke={WARN} strokeWidth="2.2" />}<Lt x={510} y={y} s={19} w={800} anchor="start">{text}</Lt></g>)
       })
     } else if (chipsO > 0.001) {
-      const l1 = A.on('same5') ? 'SSID = · IP =' : ''
-      const l2 = A.on('bssid5') ? 'gateway = · BSSID ≠' : A.on('same5', 0.6) ? 'gateway =' : ''
-      if (l1) children.push(<Lt key="p1" x={290} y={516} s={19} w={800} anchor="start" o={chipsO * fi(A, 'same5', 0.3)}>{l1}</Lt>)
-      if (l2) children.push(<Lt key="p2" x={290} y={552} s={19} w={800} anchor="start" o={chipsO}>{l2}</Lt>)
+      const l1 = 'same: SSID · IP · gateway'
+      const l2 = A.on('six5') ? 'changes: BSSID · ch 1 → 6' : 'changes: BSSID'
+      if (A.on('same5')) children.push(<Lt key="p1" x={40} y={516} s={19} w={800} anchor="start" o={chipsO}>{typ(l1, tp(A, 'same5', l1))}</Lt>)
+      if (A.on('bssid5')) children.push(<Lt key="p2" x={40} y={542} s={19} w={800} anchor="start" o={chipsO}>{typ(l2, A.on('six5') ? (14 + 11 * tp(A, 'six5', ' · ch 1 → 6')) / l2.length : tp(A, 'bssid5', l2))}</Lt>)
     }
     // gears on each AP
     const gO = fi(A, 'self5', 0.3)
     if (gO > 0.001) [exAp, waAp].forEach((ap, i) => children.push(<g key={`gear${i}`} opacity={clamp(gO * 1.2 - 0.3 * i)}><circle cx={ap.x - (P ? 30 : 38)} cy={ap.y - (P ? 22 : 26)} r="13" fill={SURF} /><StoryGlyph kind="gear" x={ap.x - (P ? 30 : 38)} y={ap.y - (P ? 22 : 26)} s={0.65} /></g>))
-    // the autonomous lines
+    // the autonomous note: desktop ONE pill under the map (where the lab strip was), growing phrase by phrase
     const al = [['auto5', 'autonomous: set up one by one'], ['thirty5', 'fine for 3, painful for 30'], ['alt5', '(next class)']]
-    if (!P) al.forEach(([k, text], i) => { if (A.on(k)) children.push(<Lt key={`al${i}`} x={76} y={380 + 26 * i} s={19} w={800} anchor="start">{typ(text, tp(A, k, text))}</Lt>) })
-    else {
-      if (A.on('auto5')) children.push(<Lt key="al0" x={40} y={516} s={19} w={800} anchor="start">{typ(al[0][1], tp(A, 'auto5', al[0][1]))}</Lt>)
+    if (!P) {
+      const at = growT(A, [['auto5', 'autonomous: one by one'], ['thirty5', 'autonomous: one by one · fine for 3, painful for 30'], ['alt5', 'autonomous: one by one · fine for 3, painful for 30 · next class']])
+      if (at.i >= 0) els.push(<TagPill key="auto" x={480} y={478} text={at.text} p={at.p} w={Math.round(boldW('autonomous: one by one · fine for 3, painful for 30 · next class')) + 24} anchor="middle" o={fi(A, 'auto5', 0.3, 0.2)} />)
+    } else {
+      if (A.on('auto5', 0.4)) children.push(<Lt key="al0" x={40} y={516} s={19} w={800} anchor="start">{typ(al[0][1], tp(A, 'auto5', al[0][1], 0.4))}</Lt>)
       const l2 = A.on('alt5') ? 'fine for 3, painful for 30 (next class)' : 'fine for 3, painful for 30'
       if (A.on('thirty5')) children.push(<Lt key="al1" x={40} y={540} s={19} w={800} anchor="start">{typ(l2, A.on('alt5') ? (26 + 13 * tp(A, 'alt5', ' (next class)')) / l2.length : tp(A, 'thirty5', l2))}</Lt>)
     }
+  }
+  if (b === 6 && !P) {
+    const lo = fo(A, 'third6', 0.3)
+    if (lo > 0.001) els.push(<TagPill key="auto" x={480} y={478} text="autonomous: one by one · fine for 3, painful for 30 · next class" anchor="middle" o={lo} />)
   }
   if (b === 6 && P) {
     const lo = fo(A, 'third6', 0.3)
@@ -1523,11 +1556,11 @@ function SsidNames({ A, P }) {
     if (cO > 0.001) els.push(<TagPill key="cnt" x={40} y={174} text="1 ESSID · 2 BSSIDs" p={b === 4 ? tp(A, 'bssids4', '1 ESSID · 2 BSSIDs') : 1} anchor="start" o={cO} />)
   }
   // ---- the LabStrip (b2 step 1; b5 step 3)
-  const lsO = b === 2 ? fi(A, 'lab2', 0.3) : b === 3 ? fo(A, 'waitingap3', 0.3) : b === 5 ? fi(A, 'three5', 0.3) : b === 6 ? fo(A, 'third6', 0.3) : 0
+  const lsO = b === 2 ? fi(A, 'lab2', 0.3) : b === 3 ? fo(A, 'waitingap3', 0.3) : b === 5 ? fi(A, 'three5', 0.3) * (P ? 1 : fo(A, 'auto5', 0.3)) : b === 6 && P ? fo(A, 'third6', 0.3) : 0
   if (lsO > 0.001) {
     const step3 = b >= 5
     const text = step3 ? 'step 3 · roam' : 'step 1 · name, channel, BSSID'
-    const sub = step3 ? (P ? 'ping -t Records; radio off' : 'ping -t 192.168.10.10, ExamAP radio off') : 'hover ExamAP: Port 1 = the radio'
+    const sub = step3 ? (P ? 'ping -t 192.168.10.10 · ExamAP radio off' : 'ping -t 192.168.10.10, ExamAP radio off') : 'hover ExamAP: Port 1 = the radio'
     const subP = step3 ? (b === 5 ? tp(A, 'off5', sub) : 1) : (b === 2 ? tp(A, 'radio2', sub) : 1)
     els.push(<LabStrip key="ls" P={P} y={P ? 576 : 452} lab={32} text={text} p={b === 2 ? tp(A, 'lab2', `Lab 32 · ${text}`) : b === 5 ? tp(A, 'three5', `Lab 32 · ${text}`) : 1} sub={sub} subP={subP} o={lsO} />)
   }
@@ -1747,7 +1780,6 @@ function ScanRead({ A, P }) {
   const cellHi = []
   if (b === 4) {
     cellHi.push([2, 'band', 0])
-    cellHi.push([1, 'bssid', pk(A, 'vendor4', 1.2)])
   }
   if (b === 5) [0, 1, 3].forEach(r => cellHi.push([r, 'ssid', pk(A, 'essid5', 1.6)]))
   // prefixes (the first five pairs), suffixes (the last pair)
@@ -1788,7 +1820,7 @@ function ScanRead({ A, P }) {
   }
   const ghostO = b === 4 ? fi(A, 'both4', 0.4) : b === 5 ? (P ? fo(A, 'bssids5', 0.3) : 1) : b > 5 ? (P ? 0 : 1) : 0
   const rows = SCAN_ROWS.map((r, i) => ({ cells: r, o: rowsO[i], p: rowsP[i], hi: rowHi[i] }))
-  // overlays drawn inside the table: the "5e:6f" outline, the last-pair rings, the "(most APs)" tag, the vendor tag
+  // overlays drawn inside the table: the "5e:6f" outline, the last-pair boxes, the "(typical pattern)" tag
   const ov = []
   const lineY = i => (P ? l2(i) : G.rowY(i))
   if (b === 3 && A.on('five3')) {
@@ -1797,21 +1829,13 @@ function ScanRead({ A, P }) {
     ov.push(<g key="56" opacity={k56}><rect x={bx + 9 * cw - 3} y={y - 19} width={5 * cw + 6} height="26" rx="5" fill={WARN} opacity={0.22} /><rect x={bx + 9 * cw - 3} y={y - 19} width={5 * cw + 6} height="26" rx="5" fill="none" stroke={WARN} strokeWidth="2.2" /></g>)
   }
   if (b === 4) {
+    // «last»: a box round the last pair of each of AP 1's three BSSIDs (10 / 18 / 11), one after another
     const ring = (r, k) => <rect key={`rg${r}`} x={bx + 15 * cw - 4} y={lineY(r) - 20} width={2 * cw + 8} height="28" rx="7" fill="none" stroke={PRI} strokeWidth="2.6" opacity={clamp(k)} />
-    const r13 = Math.max(fi(A, 'zero4', 0.3) * fo(A, 'vendor4', 0.4), pk(A, 'diff4', 1))
-    const r2 = Math.max(fi(A, 'eight4', 0.3) * fo(A, 'diff4', 0.3, 0.6), pk(A, 'diff4', 1))
-    if (r13 > 0.001) { ov.push(ring(0, r13)); ov.push(ring(2, r13)) }
-    if (r2 > 0.001) ov.push(ring(1, r2))
-    const vt = fi(A, 'eight4', 0.3)
-    if (vt > 0.001) {
-      const memo = A.on('mem4')
-      const text = memo ? '(vendor detail)' : '5 GHz radio: :18 up'
-      ov.push(<Lt key="vend" x={P ? 40 : 700} y={P ? 346 : 210} s={19} w={memo ? 600 : 800} anchor="start" fill={memo ? SEC : PRI} o={vt * (memo ? mix(1, 0.6, A.p('mem4', 0.6)) : 1)}>{text}</Lt>)
-    }
+    ;[0, 1, 2].forEach(r => { const k = fi(A, 'last4', 0.3, 0.2 * r); if (k > 0.001) ov.push(ring(r, k)) })
   }
   if (b >= 3 && !P) {
     const mo = b === 3 ? fi(A, 'most3', 0.3) : 1
-    if (mo > 0.001) ov.push(<Lt key="most" x={460} y={132} s={19} w={600} anchor="start" fill={SEC} o={mo}>(most APs)</Lt>)
+    if (mo > 0.001) ov.push(<Lt key="most" x={460} y={132} s={19} w={600} anchor="start" fill={SEC} o={mo}>(typical pattern)</Lt>)
   }
   if (b === 0) {
     const g = pk(A, 'scan0', 1.2)
