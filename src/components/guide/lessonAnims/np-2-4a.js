@@ -6,8 +6,8 @@
 // np-2-2.js (WallJack), np-2-1a.js (TagPill), np-2-3e.js (TLine, Pill, OkDot), np-1-6.js (Dev, StoryGlyph),
 // np-1-4.js (LabStrip), np-1-2.js (Glyph), KIT.
 // Scene components (registered at the bottom): hq-open, desk-path, main-room, copper-limit, floor-closet, backbone-fiber, post-office.
-// Drawings that live here: BlankSheet (open), SolidZoom + PortZoom (path), PhoneFrame + DemarcStrip (rooms), NumCard (limit),
-// FloorStack (idf), GroundSign, Dial, TwoClosets, StrandPanel (backbone), PostHouse, Truck, PostTown (post).
+// Drawings that live here: BlankSheet (open), SolidZoom + PortZoom + PushPin (path), PhoneFrame + DemarcStrip (rooms), NumCard (limit),
+// FloorStack (idf), GroundSign, GroundLevel, TwoClosets, PairHero (backbone), PostHouse, Truck, PostTown (post).
 // Colours: red only for the broken backbone (post b3); amber = a trap / a what-if / past the limit; neutral ✕ = ruled out.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
@@ -61,10 +61,10 @@ function BlankSheet({ x, y, w, h, o = 1, p = 1 }) {
   const pt = (h - 30) / 6
   return (
     <g opacity={o} data-obj="blank order sheet">
-      <rect x={x} y={y} width={w} height={h} rx="14" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+      <rect x={x} y={y} width={w} height={h} rx="16" fill={SURF} stroke={PRI} strokeWidth="2.8" />
       {[0, 1, 2, 3, 4, 5].map(i => {
         const cy = y + 15 + pt * (i + 0.5), k = clamp(p * 2.2 - i * 0.24)
-        return <g key={i} opacity={k > 0.001 ? 1 : 0}><circle cx={x + 28} cy={cy} r="8" fill="none" stroke={SEC} strokeWidth="2" /><line x1={x + 50} y1={cy} x2={x + 50 + (w - 76) * k} y2={cy} stroke={SEC} strokeWidth="2.4" strokeDasharray="8 7" /></g>
+        return <g key={i} opacity={k > 0.001 ? 1 : 0}><circle cx={x + 38} cy={cy} r="12" fill="none" stroke={SEC} strokeWidth="2.6" /><line x1={x + 70} y1={cy} x2={x + 70 + (w - 104) * k} y2={cy} stroke={SEC} strokeWidth="3" strokeDasharray="11 9" /></g>
       })}
     </g>
   )
@@ -124,8 +124,8 @@ function HqOpen({ A, P }) {
       {chips.map((k, i) => (
         <TagPill key={k} x={cPos[i][0]} y={cPos[i][1] - up + 12 * (1 - pop(A, k))} text={Q_CHIPS[i]} o={fi(A, k, 0.25)} anchor={P ? 'start' : 'middle'} glow={Math.max(pk(A, k, 1), pk(A, 'answer3', 0.8, i * 0.2))} />
       ))}
-      {P ? <BlankSheet x={150} y={190} w={240} h={200} o={fi(A, 'better3', 0.25, 0.25)} p={A.p('better3', 0.6, 0.3, lin)} />
-        : <BlankSheet x={370} y={150} w={220} h={210} o={fi(A, 'better3', 0.25, 0.25)} p={A.p('better3', 0.6, 0.3, lin)} />}
+      {P ? <BlankSheet x={78} y={150} w={384} h={330} o={fi(A, 'better3', 0.25, 0.25)} p={A.p('better3', 0.6, 0.3, lin)} />
+        : <BlankSheet x={304} y={92} w={352} h={340} o={fi(A, 'better3', 0.25, 0.25)} p={A.p('better3', 0.6, 0.3, lin)} />}
     </g>
   )
 }
@@ -133,27 +133,39 @@ function HqOpen({ A, P }) {
 // ====================================================================================================================
 // 5 · path — From desk to core (desk-path)
 // ====================================================================================================================
-// desk-path's geometry: np-1-5's LinkPath, moved to the right (desktop) or scaled (phone) so the main room fits beside it
+// desk-path's geometry: a cut-away of one floor (ceiling space, closet, office) with the main room beside it (desktop) or
+// below it (phone). wall = the horizontal cable, jack → up the wall → along the ceiling → down to the panel's back.
 function pathGeo(P) {
-  const lp = P ? { px: 150, py: 236, scale: 0.72 } : { y: 300, x1: 690 }
-  const g = linkPathGeo(P, lp), dx = P ? 0 : 230
-  const S = Object.fromEntries(Object.entries(g.segs).map(([k, s]) => [k, { a: s.a + dx, b: s.b + dx, mid: s.mid + dx }]))
-  const at = v => (P ? [150, v] : [v, 300]) // a point on the path
-  const seg = k => [at(S[k].a), at(S[k].b)]
   return P
-    ? { lp, dx, S, at, seg, room: [60, 84, 440, 98], roomT: [60, 77, 'start'], bb: [[150, 223], [150, 182]], fp: [[130, 170, 40, 8], [130, 213, 40, 8]],
-      icons: [[110, 124], [212, 124], [324, 124], [440, 124]], il: [166, 166, 166, 166], bbL: [196, 209], fpL: [362, 209], zoom: [430, 330, 50], zoomT: [430, 408],
-      arrows: [[400, 336], [456, 336]], same: [['same floor', 430, 336], ['= horizontal', 430, 362]], desk: [[104, 568], [196, 568]], q: [430, 330],
-      locks: [[118, 385], [104, 202]], tags: [[411, 454], [411, 482], [411, 508]], tagBox: [300, 426, 222, 96], roomBox: [88, 440, 410, 150],
-      printer: [400, 545], what: [[424, 545], [474, 545], [474, 236], [180, 236]], ladder: [474, 380], jack2: [400, 465], cord2: [[400, 476], [400, 524]], cable2: [[400, 454], [400, 301], [173, 301]],
-      pz: [330, 190, 170, 100], ok: [440, 526] }
-    : { lp, dx, S, at, seg, room: [36, 214, 176, 178], roomT: [124, 204, 'middle'], bb: [[290, 300], [212, 300]], fp: [[198, 280, 8, 40], [280, 280, 8, 40]],
-      icons: [[78, 254], [158, 254], [78, 336], [158, 336]], il: [286, 286, 368, 368], bbL: [222, 368], fpL: [222, 394], zoom: [600, 400, 46], zoomT: [600, 472],
-      arrows: [[566, 440], [628, 440]], same: [['same floor = horizontal', 597, 440]], desk: [[838, 332], [930, 332]], q: [597, 384],
-      locks: [[597, 334], [246, 328]], tags: [[597, 412], [597, 444], [597, 474]], tagBox: [477, 384, 240, 104], roomBox: [722, 250, 214, 196],
-      printer: [884, 400], what: [[858, 400], [790, 400], [790, 372], [335, 372], [335, 324]], ladder: [620, 366], jack2: [743, 400], cord2: [[758, 400], [862, 400]], cable2: [[728, 400], [500, 400], [500, 316], [462, 316]],
-      pz: [60, 330, 190, 150], ok: [922, 374] }
+    ? { slab: 84, hung: 122, floor: 372, x0: 24, x1: 516, closet: [24, 122, 172, 250], closetT: [36, 146], strip: [494, 122, 22, 250], strip2: [200, 122, 12, 250], office: [212, 122, 282, 250],
+      panel: [36, 178, 152, 28], sw: [36, 262, 152, 28], port1: 176, port2: 160, pc: [334, 292, 0.85], desk: [292, 384, 317], jack: [470, 312],
+      cord: [[361, 298], [457, 312], 18], wall: [[482, 312], [505, 312], [505, 103], [176, 103], [176, 178]], lab: { pc: [334, 262], jack: [448, 284], c2: [430, 358], wall: [370, 148], panel: [36, 172, 'start'], sw: [36, 254, 'start'] },
+      zoom: [256, 222, 34], zoomT: [298, 212, 'start'], lead: [[290, 222], [498, 222]], means: [['horizontal = on one floor,', 270, 450], ['at any angle', 270, 482]], q: [378, 262],
+      fp: [[148, 338, 44, 22], [148, 424, 44, 20]], bb: [[170, 360], [170, 424]], swCord: [[170, 290], [170, 338]], stub: [[170, 290], [170, 392]], stubQ: [170, 408],
+      bbL: [208, 403, 'start'], fpL: [374, 403, 'start'], room: [24, 416, 492, 132], roomT: [504, 446, 'end'], toCore: [[148, 434], [72, 434], [72, 473]], core: [72, 486, 0.56], coreL: [[112, 490, 'start'], [36, 524, 'start']],
+      routers: [380, 484, 0.6, 380, 532, 'middle'], firewall: [468, 484, 0.62, 468, 532, 'middle'], cloud: [64, 602, 0.5], net: [[94, 602], [468, 602], [468, 548]], netL: [112, 592],
+      pins: [[505, 208], [340, 103], [170, 393]], tagBox: [24, 566, 492, 90], tags: [[270, 592], [270, 618], [270, 644]],
+      printer: [262, 338, 1.05], jack2: [228, 300], cord2: [[248, 330], [232, 308], 4], cable2: [[218, 300], [206, 300], [206, 113], [160, 113], [160, 178]], what: [[262, 316], [262, 113], [160, 113], [160, 178]], ladder: [226, 342],
+      pz: [160, 436, 220, 116], pzT: [270, 424], ok: [286, 316] }
+    : { slab: 106, hung: 150, floor: 440, x0: 60, x1: 932, closet: [340, 162, 180, 278], closetT: [352, 190], strip: [898, 150, 34, 290], strip2: [526, 150, 16, 290], office: [542, 150, 356, 290],
+      panel: [352, 226, 156, 30], sw: [352, 326, 156, 30], port1: 498, port2: 478, pc: [708, 348, 0.95], desk: [658, 762, 375], jack: [878, 372],
+      cord: [[738, 354], [862, 372], 24], wall: [[893, 372], [915, 372], [915, 128], [498, 128], [498, 226]], lab: { pc: [708, 314], jack: [842, 344], c2: [820, 424], wall: [740, 178], panel: [352, 218, 'start'], sw: [352, 318, 'start'] },
+      zoom: [598, 254, 48], zoomT: [598, 328, 'middle'], lead: [[646, 254], [906, 254]], means: [['same floor = horizontal', 740, 208]], q: [766, 312],
+      fp: [[352, 402, 62, 22], [246, 402, 44, 22]], bb: [[352, 413], [290, 413]], swCord: [[383, 356], [383, 402]], stub: [[383, 356], [383, 413], [326, 413]], stubQ: [310, 413],
+      bbL: [376, 470, 'middle'], fpL: [376, 495, 'middle'], room: [96, 162, 194, 278], roomT: [193, 190, 'middle'], toCore: [[268, 402], [268, 222], [204, 222]], core: [168, 222, 0.66], coreL: [[176, 260, 'middle'], [176, 284, 'middle']],
+      routers: [130, 342, 0.62, 160, 349, 'start'], firewall: [130, 394, 0.64, 160, 401, 'start'], cloud: [64, 496, 0.55], net: [[96, 496], [130, 496], [130, 412]], netL: [146, 500],
+      pins: [[915, 250], [640, 128], [321, 413]], tagBox: [566, 192, 262, 100], tags: [[697, 220], [697, 249], [697, 278]],
+      printer: [622, 404, 1.25], jack2: [560, 372], cord2: [[602, 398], [572, 376], 8], cable2: [[545, 372], [534, 372], [534, 140], [478, 140], [478, 226]], what: [[622, 378], [622, 140], [478, 140], [478, 226]], ladder: [570, 402],
+      pz: [60, 200, 236, 160], pzT: [178, 188], ok: [660, 392] }
 }
+// a push pin, its tip on (x, y): "this part stays where it is"
+const PushPin = ({ x, y, s = 1, o = 1, hi = 0, drop = 0 }) => (o > 0.001 ? (
+  <g opacity={o} transform={`translate(${x} ${y - 14 * drop}) rotate(24) scale(${s})`} data-obj="push pin">
+    {hi > 0.001 && <circle cy="-20" r="24" fill={WARN} opacity={0.36 * hi} />}
+    <path d="M 0 -12 L 0 0" stroke={PRI} strokeWidth="3" strokeLinecap="round" />
+    <path d="M -7 -36 L 7 -36 L 5 -24 L 10 -13 L -10 -13 L -5 -24 Z" fill={SURF} stroke={PRI} strokeWidth="2.8" strokeLinejoin="round" />
+  </g>
+) : null)
 // a wire seen through a magnifier: a jacket cut back to one thick solid conductor; `push` 0..1 = an arrow presses it and it stays straight
 function SolidZoom({ at, o = 1, push = 0, id, solidHi = 0 }) {
   const [x, y, r] = at
@@ -195,30 +207,40 @@ function PortZoom({ box: [x, y, w, h], o = 1, hi2 = 0, p2 = 0, short }) {
     </g>
   )
 }
-const PATH_LABELS = { sw: 'access switch', c1: 'patch cord', panel: 'patch panel', wall: 'horizontal cable', jack: 'wall jack', c2: 'patch cord', pc: 'PC' }
-const PATH_CUE = { pc: 'desk0', jack: 'wall0', c2: 'patch0', wall: 'horizontal1', panel: 'back2', c1: 'second2', sw: 'access2' }
+const PATH_LABELS = { pc: 'PC', jack: 'wall jack', c2: 'patch cord', wall: 'horizontal cable', panel: 'patch panel', sw: 'access switch' }
+const PATH_CUE = { pc: 'desk0', jack: 'wall0', c2: 'patch0', wall: 'horizontal1', panel: 'back2', sw: 'access2' }
+// a hanging cord between two points; wig swings it sideways
+const hang = ([a, b, sag], wig = 0) => Array.from({ length: 13 }, (_, i) => { const q = i / 12; return [mix(a[0], b[0], q) + wig * Math.sin(Math.PI * q) * 0.4, mix(a[1], b[1], q) + (sag + wig) * Math.sin(Math.PI * q)] })
+// the installer's camera: close on the desk, back along the ceiling, close on the closet, then the whole floor
+const DESK_CAM = (A, P) => {
+  const desk = P ? { x: 366, y: 236, z: 1.55 } : { x: 686, y: 346, z: 1.75 }
+  const floor = P ? {} : { x: 640, y: 268, z: 1.3 }
+  const c = KIT.camera(A, P, [['#0', desk, 0.01, 0], ['ceiling1', floor, 1.1], ['closet2', P ? { x: 142, y: 230, z: 1.88 } : { x: 390, y: 302, z: 1.8 }, 1], ['thats2', floor, 0.9, -0.5], ['main3', {}, 1.1, -0.5]])
+  return c
+}
 function DeskPath({ A, P }) {
-  const G = pathGeo(P), S = G.S, t = T0(A)
+  const G = pathGeo(P), t = T0(A), fs = P ? 19 : 20
   const cid = `np24a-solid-${P ? 'p' : 'd'}`
-  // ---- the path's parts
-  const drawn = { pc: 1, jack: fi(A, 'wall0', 0.35), c2: run(A, 'patch0', 0.5), wall: run(A, 'ceiling1', 0.9), panel: fi(A, 'back2', 0.4), c1: run(A, 'second2', 0.6), sw: fi(A, 'access2', 0.4) }
   const po = fo(A, 'sheet6', 0.35)
-  const wig = Number.isFinite(A.since('cord4')) && A.since('cord4') > 0 ? KIT.shake(A.since('cord4'), 7, 1.1) : 0
-  const o = { pc: 1, jack: drawn.jack, panel: drawn.panel, sw: drawn.sw, wall: drawn.wall >= 0.999 ? 1 : 0, c1: drawn.c1 >= 0.999 && !wig ? 1 : 0, c2: drawn.c2 >= 0.999 && !wig ? 1 : 0 }
-  const cordPts = k => { const [a, b] = G.seg(k); return Array.from({ length: 13 }, (_, i) => { const q = i / 12, sag = 10 * Math.sin(Math.PI * q) * (P ? 0.72 : 1) + wig * Math.sin(Math.PI * q * 2); return P ? [150 + sag, mix(a[1], b[1], q)] : [mix(a[0], b[0], q), 300 + sag] }) }
-  const whole = [G.at(S.pc.mid), G.at(S.sw.mid)]
-  const ride = run(A, 'thats2', 1.05)
-  const labO = fo(A, 'room5', 0.3) * (1 - 0.4 * fi(A, 'move4', 0.4) * (1 - fi(A, 'room5', 0.01)))
-  const slots = Object.keys(PATH_LABELS)
-  const lg = linkPathGeo(P, G.lp)
+  const wig = Number.isFinite(A.since('cord4')) && A.since('cord4') > 0 ? KIT.shake(A.since('cord4'), 9, 1.2) : 0
+  const f = legFracs(G.wall)
+  const wallP = f[1] * run(A, 'solid1', 1.3) + (f[2] - f[1]) * run(A, 'ceiling1', 1) + (1 - f[2]) * run(A, 'closet1', 0.7, 0.15)
+  const c2 = run(A, 'patch0', 0.6), c1 = run(A, 'second2', 0.6)
+  const c1Pts = (x, w = 0) => hang([[x, G.panel[1] + G.panel[3]], [x, G.sw[1]], 0], 0).map(([px, py], i) => [px + (P ? 9 : 12) * Math.sin((Math.PI * i) / 12) + w * Math.sin((Math.PI * i) / 12), py])
+  const whole = [[G.pc[0], G.pc[1]], ...hang(G.cord), ...G.wall, ...c1Pts(G.port1), [G.port1 - 10, G.sw[1] + G.sw[3] / 2]]
+  const ride = run(A, 'thats2', 1.8, 0.35)
+  const labO = fo(A, 'room5', 0.3) * (1 - 0.35 * fi(A, 'move4', 0.4))
+  const near = 1 - fi(A, 'closet2', 0.2) * fo(A, 'thats2', 0.4, 0.3) // off the frame while the camera is on the closet
   const cordHi = Math.max(pk(A, 'cord4', 1.4), pk(A, 'change4k2', 1.6))
-  const flow = fi(A, 'ceiling1', 0.5, 0.5) * fo(A, 'once1', 0.5)
+  const flow = fi(A, 'closet1', 0.5, 0.9) * fo(A, 'wall1', 0.4)
+  const wallHi = pk(A, 'horizontal1', 1.6)
   // ---- the main room
-  const mainO = fi(A, 'main3', 0.4) * mix(1, 0.25, fi(A, 'second5', 0.4)) * fo(A, 'waiting5', 0.3)
-  const bbO = fi(A, 'backbone3', 0.1) * mix(1, 0.25, fi(A, 'second5', 0.4)) * fo(A, 'waiting5', 0.3)
-  const icons = [['switch', 'core', 'core3', 0.5], ['router', 'routers', 'routers3', 0.58], ['firewall', 'firewall', 'firewall3', 0.56], ['cloud', 'internet', 'internet3', 0.5]]
+  const gone = mix(1, 0.22, fi(A, 'second5', 0.4)) * fo(A, 'waiting5', 0.3)
+  const mainO = fi(A, 'main3', 0.4) * gone
+  const bbO = fi(A, 'backbone3', 0.1) * gone
   const pulseQ = A.reduced ? 0.5 : (t * 0.8) % 1
   const bbPart = partialPts(G.bb, run(A, 'backbone3', 0.7))
+  const meet = run(A, 'meets3', 0.6), netO = P ? fo(A, 'move4', 0.3) : 1
   const sheetBox = P ? [36, 100, 504, 520] : [280, 96, 740, 430]
   const RG = orderRowGeo(P, { box: sheetBox })
   // ---- the four chips landing on the sheet
@@ -237,118 +259,135 @@ function DeskPath({ A, P }) {
   const tb = P ? [186, 28, 168, 34] : [640, 28, 282, 36]
   const cardMorph = [0, 1, 2, 3].map(i => mix([sheetBox[0], sheetBox[1], sheetBox[2] - sheetBox[0], sheetBox[3] - sheetBox[1]][i], tb[i], foldK))
   const what = fi(A, 'pulls5', 0.2) * fo(A, 'spare5', 0.35)
-  const cab2 = run(A, 'waiting5', 0.8)
-  const chipO = fi(A, 'installer0', 0.3) * fo(A, 'five0', 0.2)
+  const cab2 = run(A, 'waiting5', 0.9)
   const tagIn = fo(A, 'room5', 0.3)
+  const panelO = fi(A, 'closet2', 0.4), closetO = fi(A, 'closet1', 0.4), swO = fi(A, 'access2', 0.35)
+  const wire = (pts, w, k = 1) => <path d={dOf(k >= 1 ? pts : partialPts(pts, k))} fill="none" stroke={PRI} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+  const lit = (pts, k, w = 18) => (k > 0.001 ? <path d={dOf(pts)} fill="none" stroke={WARN} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={0.34 * k} /> : null)
+  const icon = (k, type, [x, y, s, lx, ly, an], text) => (A.p(k, 0.2) > 0 ? (
+    <g key={k} opacity={fi(A, k, 0.25)}>
+      <Dev type={type} x={x} y={y} s={s * mix(0.7, 1, pop(A, k))} t={t} reduced={A.reduced} hi={pk(A, k, 1)} />
+      <Txt x={lx} y={ly} s={fs} w={700} anchor={an} o={fo(A, 'second5', 0.3)}>{text}</Txt>
+    </g>
+  ) : null)
+  const [cx, cy, cw, ch] = G.closet, [ox, oy, ow, oh] = G.office
+  const floorHi = Math.max(pk(A, 'means1', 2))
   return (
     <g>
       {po > 0.001 && (
         <g opacity={po}>
-          {/* the baseline, desk to closet */}
-          {(() => {
-            const from = G.at(drawn.c1 > 0.5 ? S.panel.a : drawn.panel > 0.5 ? S.panel.a : drawn.wall > 0.001 ? mix(S.wall.b, S.wall.a, drawn.wall) : drawn.jack > 0.5 ? S.jack.a : S.pc.a), to = G.at(S.sw.a), k = fo(A, 'second2', 0.4)
-            return k > 0.001 && <g opacity={k}>
-              <path d={dOf([from, to])} stroke={SEC} strokeWidth="2" strokeDasharray="2 9" strokeLinecap="round" opacity="0.5" />
-              <path d={dOf(partialPts([from, to], run(A, 'path0', 0.7)))} stroke={SEC} strokeWidth="2.6" strokeDasharray="8 7" opacity={fi(A, 'path0', 0.1)} />
-            </g>
-          })()}
-          {/* the desk */}
-          <g opacity={fi(A, 'desk0', 0.35) * fo(A, 'room5', 0.3)} stroke={SEC} strokeWidth="3.4" strokeLinecap="round" fill="none"><path d={`M ${G.desk[0][0]} ${G.desk[0][1]} L ${G.desk[1][0]} ${G.desk[1][1]} M ${G.desk[0][0] + 10} ${G.desk[0][1]} l 0 16 M ${G.desk[1][0] - 10} ${G.desk[1][1]} l 0 16`} /></g>
-          <g transform={P ? undefined : `translate(${G.dx} 0)`}>
-            <LinkPath P={P} {...G.lp} labels={{ wall: 'horizontal cable', sw: P ? 'access switch' : null }} o={o} lbl={Object.fromEntries(slots.map(k => [k, 0]))}
-              hi={{ pc: pk(A, 'follow0', 1.8), jack: Math.max(pk(A, 'wall0', 1), pk(A, 'jack1', 2.2)), panel: Math.max(pk(A, 'back2', 1.2), 0), sw: pk(A, 'access2', 1.4), c1: cordHi, c2: cordHi, wall: pk(A, 'horizontal1', 1.6) }}
-              closet={fi(A, 'closet1', 0.5) * fo(A, 'second5', 0.4)} glow={Math.max(pk(A, 'thats2', 1.9), pk(A, 'underneath4', 1.6))} />
+          {/* the floor, cut open: the slab above, the ceiling space, the walls, the floor */}
+          <g data-obj="floor">
+            <rect x={G.x0} y={G.slab} width={G.x1 - G.x0} height={G.hung - G.slab} fill={tint(SEC, 9)} opacity={P ? 1 : mix(1, 1, mainO)} />
+            {floorHi > 0.001 && <rect x={cx} y={G.slab} width={G.x1 - cx} height={G.floor - G.slab} fill={WARN} opacity={0.14 * floorHi} />}
+            <line x1={G.x0} y1={G.slab} x2={G.x1} y2={G.slab} stroke={PRI} strokeWidth="4" strokeLinecap="round" />
+            <line x1={G.x0} y1={G.hung} x2={G.x1} y2={G.hung} stroke={SEC} strokeWidth="2" strokeDasharray="10 6" />
+            <line x1={G.x0} y1={G.floor} x2={G.x1} y2={G.floor} stroke={PRI} strokeWidth="4" strokeLinecap="round" />
+            {[G.strip, G.strip2].map((r, i) => <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} fill={tint(SEC, 22)} />)}
           </g>
-          {pk(A, 'closet2', 1.6) > 0.001 && (P ? <rect x="102" y="211" width="96" height="109" rx="10" fill={WARN} opacity={0.22 * pk(A, 'closet2', 1.6)} /> : <rect x="278" y="271" width="195" height="62" rx="10" fill={WARN} opacity={0.22 * pk(A, 'closet2', 1.6)} />)}
-          {/* parts while they draw */}
-          {moving(drawn.wall) > 0 && <path d={dOf(partialPts(revPts(G.seg('wall')), drawn.wall))} stroke={PRI} strokeWidth="7" strokeLinecap="round" />}
-          {drawn.wall > 0.999 && flow > 0.001 && <path d={dOf(revPts(G.seg('wall')))} stroke={BG} strokeWidth="2.6" strokeDasharray="7 11" strokeDashoffset={-t * 34} opacity={flow} />}
-          {(moving(drawn.c2) > 0 || (wig && drawn.c2 >= 0.999)) && <path d={dOf(partialPts(cordPts('c2'), drawn.c2))} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" />}
-          {(moving(drawn.c1) > 0 || (wig && drawn.c1 >= 0.999)) && <path d={dOf(wig ? cordPts('c1') : partialPts(revPts(cordPts('c1')), drawn.c1))} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" />}
-          {/* the jack's plate turns to show its back */}
-          {(() => {
-            const k = run(A, 'jack1', 0.9) * (1 - run(A, 'ceiling1', 0.5, 0.5))
-            if (!(k > 0.02)) return null
-            const c = G.at(S.jack.mid), sx = Math.max(0.05, Math.abs(1 - 2 * k)), back = k > 0.5
-            const [hw, hh] = P ? [17, 9] : [13, 24]
-            return <g transform={`translate(${c[0]} ${c[1]}) scale(${P ? 1 : sx} ${P ? sx : 1})`}><rect x={-hw} y={-hh} width={2 * hw} height={2 * hh} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.6" />{back && (P ? [-9, -3, 3, 9].map(d => <line key={d} x1={d} y1="-5" x2={d} y2="5" stroke={PRI} strokeWidth="2.4" />) : [-15, -5, 5, 15].map(d => <line key={d} x1="-7" y1={d} x2="7" y2={d} stroke={PRI} strokeWidth="2.6" />))}</g>
-          })()}
-          {/* the panel's jacks light in turn; its front edge glows */}
-          {[0, 1, 2].map(i => { const k = pk(A, 'numbered2', 0.7, i * 0.35); const c = G.at(S.panel.mid); return k > 0.001 ? <rect key={i} x={P ? 150 + [-16, -2, 12][i] * 0.72 - 7 : c[0] - 9} y={P ? c[1] - 6 : 298 + [-14, -2, 10][i]} width={P ? 14 : 18} height="12" rx="2" fill={WARN} opacity={0.7 * k} /> : null })}
-          {pk(A, 'front2', 1.5) > 0.001 && (P ? <rect x="126" y={S.panel.a - 5} width="48" height="8" rx="3" fill={WARN} opacity={0.75 * pk(A, 'front2', 1.5)} /> : <rect x={S.panel.a - 6} y="272" width="9" height="56" rx="3" fill={WARN} opacity={0.75 * pk(A, 'front2', 1.5)} />)}
-          {/* the seven labels: an empty slot until its name is said */}
-          {slots.map(k => {
-            const [lx, ly] = k === 'sw' && !P ? [312, 261] : [lg.lab[k][0] + (P ? 0 : G.dx), lg.lab[k][1] - (P ? 0 : 5)]
-            const text = PATH_LABELS[k], w = P ? 26 + text.length * 7 : 20 + text.length * 7.6, on = A.p(PATH_CUE[k], 0.2)
-            const so = fi(A, 'name0', 0.3, slots.length * 0.1 - slots.indexOf(k) * 0.1) * (1 - on)
-            return (
-              <g key={k} opacity={labO}>
-                {so > 0.001 && <rect x={P ? lx - 4 : lx - w / 2} y={ly - (P ? 16 : 17)} width={w} height={P ? 20 : 21} rx={P ? 10 : 10.5} fill="none" stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" opacity={so} />}
-                <TLine x={lx} y={ly} text={text} p={k === 'pc' ? on : tp(A, PATH_CUE[k], text)} o={on > 0 ? 1 : 0} anchor={P ? 'start' : 'middle'} s={P ? 19 : 19} w={700} halo={false} hi={k === 'wall' ? 0 : 0} />
-              </g>
-            )
-          })}
+          {/* where the cable will go, from «path» on */}
+          <path d={dOf(partialPts(G.wall, run(A, 'path0', 1.4)))} fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="3 9" strokeLinecap="round" strokeDashoffset={A.reduced ? 0 : -t * 12} opacity={fi(A, 'path0', 0.2) * (1 - fi(A, 'closet1', 0.3, 0.8))} />
+          {/* the office */}
+          {fi(A, 'room5', 0.3) > 0.001 && <rect x={ox + 8} y={oy + 8} width={ow - 16} height={oh - 14} rx="8" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="9 7" strokeDashoffset={-t * 10} opacity={fi(A, 'room5', 0.4) * fo(A, 'pulls5', 0.4)} />}
+          <g stroke={SEC} strokeWidth="4" strokeLinecap="round" fill="none"><path d={`M ${G.desk[0]} ${G.desk[2]} L ${G.desk[1]} ${G.desk[2]} M ${G.desk[0] + 10} ${G.desk[2]} L ${G.desk[0] + 10} ${G.floor - 3} M ${G.desk[1] - 10} ${G.desk[2]} L ${G.desk[1] - 10} ${G.floor - 3}`} /></g>
+          <Dev type="pc" x={G.pc[0]} y={G.pc[1]} s={G.pc[2]} t={t} reduced={A.reduced} hi={Math.max(pk(A, 'follow0', 1.8), pk(A, 'desk0', 1.2))} />
+          {/* the horizontal cable */}
+          {lit(G.wall, wallHi)}{lit(G.wall.slice(1, 3), Math.max(pk(A, 'wall1', 1.9), pk(A, 'means1', 2, 0.3)), 22)}{lit(G.wall.slice(2, 4), Math.max(pk(A, 'angle1', 1.6), pk(A, 'means1', 2, 0.3)), 22)}
+          {wallP > 0.001 && wire(G.wall, 7, wallP)}
+          {flow > 0.001 && <path d={dOf(G.wall)} fill="none" stroke={BG} strokeWidth="2.6" strokeDasharray="7 11" strokeDashoffset={-t * 34} opacity={flow} />}
+          {/* the desk's patch cord and the jack */}
+          {lit(hang(G.cord), cordHi, 14)}
+          {c2 > 0.001 && wire(hang(G.cord, wig), 4.4, c2)}
+          <WallJack x={G.jack[0]} y={G.jack[1]} s={P ? 1.05 : 1.2} hi={Math.max(pk(A, 'wall0', 1), pk(A, 'jack1', 2))} />
+          {/* the closet: its outline on its word, the rack parts in the next beat */}
+          <g opacity={closetO} data-obj="closet">
+            {glowR(cx, cy, cw, ch, Math.max(pk(A, 'closet1', 1.6), pk(A, 'closet2', 1.6)), 6)}
+            <rect x={cx} y={cy} width={cw} height={ch} fill="none" stroke={PRI} strokeWidth="2.8" />
+          </g>
+          <TLine x={G.closetT[0]} y={G.closetT[1]} text="closet" p={tp(A, 'closet1', 'closet')} s={fs} w={900} halo={false} />
+          <g opacity={panelO}>
+            <RackArt kind="patch" x0={G.panel[0]} x1={G.panel[0] + G.panel[2]} y0={G.panel[1]} h={G.panel[3]} hi={pk(A, 'front2', 1.6)} />
+            {[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const k = pk(A, 'numbered2', 0.6, i * 0.16), px = G.panel[0] + 10 + ((G.panel[2] - 20) * (i + 0.5)) / 8; return k > 0.001 ? <rect key={i} x={px - 7} y={G.panel[1] + 5} width="14" height={G.panel[3] - 10} rx="2" fill={WARN} opacity={0.6 * k} /> : null })}
+          </g>
+          {pk(A, 'back2', 1.6) > 0.001 && <circle cx={G.port1} cy={G.panel[1]} r="16" fill={WARN} opacity={0.45 * pk(A, 'back2', 1.6)} />}
+          <g opacity={swO}><RackArt kind="switch" x0={G.sw[0]} x1={G.sw[0] + G.sw[2]} y0={G.sw[1]} h={G.sw[3]} hi={Math.max(pk(A, 'access2', 1.4), pk(A, 'thats2', 1.2, 1.9))} lights={1} t={t} reduced={A.reduced} /></g>
+          {lit(c1Pts(G.port1), cordHi, 14)}
+          {c1 > 0.001 && wire(c1Pts(G.port1, wig), 4.4, c1)}
+          {/* the names, each on its word */}
+          {Object.keys(PATH_LABELS).map(k => { const [x, y, an] = G.lab[k], text = PATH_LABELS[k]; return <TLine key={k} x={x} y={y} text={text} p={tp(A, PATH_CUE[k], text)} o={labO * (k === 'panel' || k === 'sw' ? 1 : near)} anchor={an || 'middle'} s={fs} w={800} halo={false} /> })}
           {/* b0: the waiting dot */}
-          {fi(A, 'follow0', 0.3) * fo(A, 'patch0', 0.3) > 0.001 && (() => { const c = G.at(S.pc.mid); const q = A.reduced ? 0.4 : (t * 0.8) % 1; return <g opacity={fi(A, 'follow0', 0.3) * fo(A, 'patch0', 0.3)}><circle cx={c[0]} cy={c[1] - (P ? 3 : 5)} r={6 + 12 * q} fill="none" stroke={PRI} strokeWidth="2" opacity={1 - q} /><circle cx={c[0]} cy={c[1] - (P ? 3 : 5)} r="6" fill={PRI} /></g> })()}
-          <Rider pts={whole} q={ride} r={7} />
-          {/* b1: solid copper, then the word's trap */}
-          <SolidZoom at={G.zoom} id={cid} o={fi(A, 'solid1', 0.35) * fo(A, 'wall1', 0.3)} solidHi={pk(A, 'solid1', 1.5)} push={fi(A, 'still1', 0.2) * fo(A, 'closet1', 0.4)} />
-          <TLine x={G.zoomT[0]} y={G.zoomT[1]} text="solid copper" anchor="middle" s={P ? 19 : 20} w={800} p={tp(A, 'solid1', 'solid copper', 0.15)} o={fo(A, 'wall1', 0.3)} />
-          {[['wall1', 0], ['angle1', 90]].map(([k, rot], i) => { const [x, y] = G.arrows[i]; const oo = fi(A, k, 0.25) * fo(A, 'means1', 0.3); return oo > 0.001 ? <g key={k} opacity={oo} transform={`translate(${x} ${y}) rotate(${rot}) scale(${mix(0.6, 1, pop(A, k))})`}><path d="M 0 22 L 0 -20 M -12 -8 L 0 -21 L 12 -8" fill="none" stroke={PRI} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" /></g> : null })}
-          {(() => { const L = G.same, tot = L.reduce((a, l) => a + l[0].length, 0); let used = 0; return L.map(([text, x, y]) => { const p = clamp((A.p('means1', tot / 24, 0.25, lin) * tot - used) / text.length); used += text.length; return <TLine key={text} x={x} y={y} text={text} p={p} anchor="middle" s={P ? 19 : 20} w={800} o={fo(A, 'needs3', 0.3)} /> }) })()}
+          {fi(A, 'follow0', 0.3) * fo(A, 'patch0', 0.3) > 0.001 && (() => { const c = [G.pc[0], G.pc[1] - (P ? 4 : 5)]; const q = A.reduced ? 0.4 : (t * 0.8) % 1; return <g opacity={fi(A, 'follow0', 0.3) * fo(A, 'patch0', 0.3)}><circle cx={c[0]} cy={c[1]} r={6 + 12 * q} fill="none" stroke={PRI} strokeWidth="2" opacity={1 - q} /><circle cx={c[0]} cy={c[1]} r="6" fill={PRI} /></g> })()}
+          <Rider pts={whole} q={ride} r={8} />
+          {/* b1: solid copper */}
+          <path d={dOf(partialPts(G.lead, run(A, 'solid1', 0.5, 0.5)))} stroke={SEC} strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" opacity={fi(A, 'solid1', 0.2, 0.5) * fo(A, 'ceiling1', 0.25)} />
+          <SolidZoom at={G.zoom} id={cid} o={fi(A, 'solid1', 0.35) * fo(A, 'ceiling1', 0.3)} solidHi={pk(A, 'solid1', 1.5)} push={fi(A, 'still1', 0.2)} />
+          <TLine x={G.zoomT[0]} y={G.zoomT[1]} text="solid copper" anchor={G.zoomT[2]} s={fs} w={800} p={tp(A, 'solid1', 'solid copper', 0.15)} o={fo(A, 'ceiling1', 0.3)} />
+          {(() => { const L = G.means, tot = L.reduce((a, l) => a + l[0].length, 0); let used = 0; return L.map(([text, x, y]) => { const p = clamp((A.p('means1', tot / 24, 0.1, lin) * tot - used) / text.length); used += text.length; return <TLine key={text} x={x} y={y} text={text} p={p} anchor="middle" s={P ? 24 : 20} w={800} o={fo(A, '#2', 0.3, 0.2)} /> }) })()}
           {/* b3: the backbone and the main room */}
-          {(() => { const [a, b] = G.bb, k = fi(A, 'needs3', 0.4) * fo(A, P ? 'main3' : 'backbone3', 0.2), e = lerpP(a, b, 0.42); return k > 0.001 ? <g opacity={k}><path d={dOf([a, e])} stroke={PRI} strokeWidth="3.4" strokeDasharray="7 6" /><Qmark x={P ? 150 : 236} y={P ? 194 : 300} s={0.62 * (1 + 0.08 * breathe(A))} /></g> : null })()}
+          {(() => { const k = fi(A, 'needs3', 0.4) * fo(A, 'backbone3', 0.2); return k > 0.001 ? <g opacity={k}><path d={dOf(partialPts(G.stub, run(A, 'needs3', 0.7)))} fill="none" stroke={PRI} strokeWidth="3.4" strokeDasharray="7 6" /><Qmark x={G.stubQ[0]} y={G.stubQ[1]} s={0.66 * (1 + 0.08 * breathe(A))} /></g> : null })()}
           {mainO > 0.001 && (
             <g opacity={mainO} data-obj="main room">
-              {glowR(...G.room, Math.max(pk(A, 'main3', 1.2), pk(A, 'meets3', 1.6)), 8)}
-              <rect x={G.room[0]} y={G.room[1]} width={G.room[2]} height={G.room[3]} rx="8" fill={SURF} stroke={PRI} strokeWidth="2.8" />
-              <Txt x={G.roomT[0]} y={G.roomT[1]} s={P ? 19 : 20} w={800} anchor={G.roomT[2]} o={fo(A, 'second5', 0.3)}>main room</Txt>
-              {icons.map(([type, text, k, s], i) => { const kk = pop(A, k); return A.p(k, 0.2) > 0 ? <g key={k} opacity={fi(A, k, 0.25)}><Dev type={type} x={G.icons[i][0]} y={G.icons[i][1]} s={s * mix(0.7, 1, kk)} t={t} reduced={A.reduced} hi={pk(A, k, 1)} /><Txt x={G.icons[i][0]} y={G.il[i]} s={19} w={700} o={fo(A, 'second5', 0.3)}>{text}</Txt></g> : null })}
+              {glowR(...G.room, pk(A, 'main3', 1.4), 8)}
+              <rect x={G.room[0]} y={G.room[1]} width={G.room[2]} height={G.room[3]} rx="6" fill={BG} stroke={PRI} strokeWidth="2.8" />
+              <Txt x={G.roomT[0]} y={G.roomT[1]} s={fs} w={900} anchor={G.roomT[2]} o={fo(A, 'second5', 0.3)}>main room</Txt>
+              {meet > 0.001 && <g>{lit(G.toCore, pk(A, 'meets3', 1.6), 16)}{wire(G.toCore, 4.4, meet)}</g>}
+              {A.p('core3', 0.2) > 0 && <g opacity={fi(A, 'core3', 0.25)}><Dev type="switch" x={G.core[0]} y={G.core[1]} s={G.core[2] * mix(0.7, 1, pop(A, 'core3'))} t={t} reduced={A.reduced} hi={pk(A, 'core3', 1.6)} /></g>}
+              <g opacity={fo(A, 'second5', 0.3)}>
+                <TLine x={G.coreL[0][0]} y={G.coreL[0][1]} text="core switch" p={tp(A, 'core3', 'core switch')} anchor={G.coreL[0][2]} s={fs} w={800} halo={false} />
+                {P ? <TLine x={G.coreL[1][0]} y={G.coreL[1][1]} text="all switches connect here" p={tp(A, 'core3', 'all switches connect here', 0.8)} anchor="start" s={19} halo={false} />
+                  : <><TLine x={G.coreL[1][0]} y={G.coreL[1][1]} text="all switches" p={tp(A, 'core3', 'all switches', 0.8)} anchor="middle" s={19} halo={false} /><TLine x={G.coreL[1][0]} y={G.coreL[1][1] + 23} text="connect here" p={tp(A, 'core3', 'connect here', 1.35)} anchor="middle" s={19} halo={false} /></>}
+              </g>
+              {icon('routers3', 'router', G.routers, 'routers')}{icon('firewall3', 'firewall', G.firewall, 'firewall')}
+              {/* the provider's line comes in from outside */}
+              <g opacity={fi(A, 'internet3', 0.2) * netO}>
+                {lit(G.net, pk(A, 'internet3', 1.6), 14)}
+                {wire(G.net, 4, run(A, 'internet3', 0.9))}
+                <Dev type="cloud" x={G.cloud[0]} y={G.cloud[1]} s={G.cloud[2]} t={t} reduced={A.reduced} hi={pk(A, 'internet3', 1.2)} />
+              </g>
+              <TLine x={G.netL[0]} y={G.netL[1]} text="provider's line" p={tp(A, 'internet3', "provider's line", 0.15)} o={netO * fo(A, 'second5', 0.3)} s={fs} w={700} />
             </g>
           )}
           {bbO > 0.001 && (
             <g opacity={bbO} data-obj="backbone">
-              {pk(A, 'backbone3', 1.5) > 0.001 && <path d={dOf(bbPart)} stroke={WARN} strokeWidth="18" opacity={0.3 * pk(A, 'backbone3', 1.5)} />}
+              {lit(bbPart, Math.max(pk(A, 'backbone3', 1.5), pk(A, 'backbone4', 1.4)), 20)}
               <path d={dOf(bbPart)} stroke={PRI} strokeWidth="9" /><path d={dOf(bbPart)} stroke={BG} strokeWidth="3.6" />
-              {G.fp.map((b, i) => <rect key={i} x={b[0]} y={b[1]} width={b[2]} height={b[3]} rx="2" fill={SURF} stroke={PRI} strokeWidth="2.4" opacity={fi(A, 'end3', 0.3, i * 0.3)} />)}
-              {G.fp.map((b, i) => <g key={`g${i}`}>{glowR(...b, Math.max(pk(A, 'end3', 1, i * 0.3), pk(A, 'glass3', 1.6)), 3)}</g>)}
-              {fi(A, 'fiber3', 0.2) > 0.001 && fo(A, 'move4', 0.3) > 0.001 && <g opacity={fi(A, 'fiber3', 0.2) * fo(A, 'move4', 0.3)}><Dot at={lerpP(G.bb[0], G.bb[1], pulseQ)} r={5} o={clamp(pulseQ * 8) * clamp((1 - pulseQ) * 8)} /></g>}
+              <g opacity={fi(A, 'end3', 0.2)}>{wire(G.swCord, 4)}</g>
+              {G.fp.map((b, i) => <g key={i} opacity={fi(A, 'end3', 0.3, i * 0.3)}><RackArt kind="fpanel" x0={b[0]} x1={b[0] + b[2]} y0={b[1]} h={b[3]} art={[b[0] + 4, b[0] + b[2] - 4]} hi={Math.max(pk(A, 'end3', 1, i * 0.3), pk(A, 'glass3', 1.6))} /></g>)}
+              {fi(A, 'fiber3', 0.2) > 0.001 && <g opacity={fi(A, 'fiber3', 0.2)}><Dot at={lerpP(G.bb[0], G.bb[1], pulseQ)} r={5} o={clamp(pulseQ * 8) * clamp((1 - pulseQ) * 8)} /></g>}
             </g>
           )}
-          <TLine x={G.bbL[0]} y={G.bbL[1]} text="backbone: fiber" p={0.533 * tp(A, 'backbone3', 'backbone') + 0.467 * tp(A, 'fiber3', ': fiber')} s={P ? 19 : 20} w={800} o={labO * fi(A, 'backbone3', 0.1)} />
-          <TLine x={G.fpL[0]} y={G.fpL[1]} text={P ? '+ fiber panels' : 'fiber panels'} p={tp(A, 'glass3', 'fiber panels')} s={P ? 19 : 20} w={700} o={labO} />
+          <TLine x={G.bbL[0]} y={G.bbL[1]} anchor={G.bbL[2]} text="backbone: fiber" p={0.533 * tp(A, 'backbone3', 'backbone') + 0.467 * tp(A, 'fiber3', ': fiber')} s={fs} w={800} o={labO * fi(A, 'backbone3', 0.1)} />
+          <TLine x={G.fpL[0]} y={G.fpL[1]} anchor={G.fpL[2]} text="fiber panels" p={tp(A, 'glass3', 'fiber panels')} s={fs} w={700} o={labO} />
           {/* b4: what stays, what moves */}
-          <Qmark x={G.q[0]} y={G.q[1]} s={0.9 * mix(0.6, 1, pop(A, 'move4')) * (1 + 0.06 * breathe(A))} o={fi(A, 'move4', 0.25) * fo(A, 'permanent4', 0.3)} />
-          {['wall4', 'backbone4'].map((k, i) => { const [x, y] = G.locks[i]; return fi(A, k, 0.25) * tagIn > 0.001 ? <g key={k} opacity={fi(A, k, 0.25) * tagIn}>{pk(A, 'permanent4', 1.6) > 0.001 && <circle cx={x} cy={y} r="24" fill={WARN} opacity={0.32 * pk(A, 'permanent4', 1.6)} />}<StoryGlyph kind="padlock" x={x} y={y} s={1.05 * mix(0.5, 1, pop(A, k))} /></g> : null })}
+          <Qmark x={G.q[0]} y={G.q[1]} s={(P ? 0.76 : 0.9) * mix(0.6, 1, pop(A, 'move4')) * (1 + 0.06 * breathe(A))} o={fi(A, 'move4', 0.25) * fo(A, 'cord4', 0.3)} />
+          {G.pins.map(([x, y], i) => { const k = i < 2 ? 'wall4' : 'backbone4', d = i === 1 ? 0.3 : 0; return <PushPin key={i} x={x} y={y} s={P ? 0.9 : 1.1} o={fi(A, k, 0.2, d) * tagIn} drop={1 - pop(A, k, d)} hi={Math.max(pk(A, k, 1.2, d), pk(A, 'permanent4', 1.6))} /> })}
           {(() => {
-            const k = fi(A, 'structured4', 0.4) * tagIn, [x, y, w, h] = G.tagBox
+            const k = fi(A, 'permanent4', 0.3) * tagIn, [x, y, w, h] = G.tagBox
             return <g>
-              {k > 0.001 && <g opacity={k}>{glowR(x, y, w, h, pk(A, 'structured4', 1.6), 12)}<rect x={x} y={y} width={w} height={h} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.2" /></g>}
+              {k > 0.001 && <g opacity={k}>{glowR(x, y, w, h, Math.max(pk(A, 'structured4', 1.6), pk(A, 'underneath4', 1.4)), 12)}<rect x={x} y={y} width={w} height={h} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.2" /></g>}
               <TLine x={G.tags[0][0]} y={G.tags[0][1]} text="structured cabling" p={tp(A, 'structured4', 'structured cabling')} o={tagIn} anchor="middle" s={P ? 20 : 21} w={900} halo={false} />
-              <TLine x={G.tags[1][0]} y={G.tags[1][1]} text="permanent: stays" p={tp(A, 'permanent4', 'permanent: stays')} o={tagIn} anchor="middle" s={P ? 19 : 20} halo={false} />
-              <TLine x={G.tags[2][0]} y={G.tags[2][1]} text="change: a patch cord" p={tp(A, 'change4k2', 'change: a patch cord')} o={tagIn} anchor="middle" s={P ? 19 : 20} halo={false} />
+              <TLine x={G.tags[1][0]} y={G.tags[1][1]} text="permanent: stays" p={tp(A, 'permanent4', 'permanent: stays')} o={tagIn} anchor="middle" s={fs} halo={false} />
+              <TLine x={G.tags[2][0]} y={G.tags[2][1]} text="change: a patch cord" p={tp(A, 'change4k2', 'change: a patch cord')} o={tagIn} anchor="middle" s={fs} halo={false} />
             </g>
           })()}
           {/* b5: a second device */}
-          {fi(A, 'room5', 0.3) > 0.001 && <rect x={G.roomBox[0]} y={G.roomBox[1]} width={G.roomBox[2]} height={G.roomBox[3]} rx="10" fill={tint(SEC, 4)} fillOpacity="0" stroke={PRI} strokeWidth="2.4" strokeDasharray="9 7" strokeDashoffset={-t * 10} opacity={fi(A, 'room5', 0.4)} />}
-          {fi(A, 'printer5', 0.2) > 0.001 && <g opacity={fi(A, 'printer5', 0.25)} transform={`translate(${G.printer[0] + (1 - run(A, 'printer5', 0.5)) * 50} ${G.printer[1]}) scale(1.25)`} data-obj="printer"><Glyph kind="printer" c={PRI} /></g>}
-          {what > 0.001 && <g opacity={what}><path d={dOf(partialPts(G.what, run(A, 'pulls5', 1.2)))} fill="none" stroke={WARN} strokeWidth="4" strokeDasharray="10 7" strokeLinejoin="round" /><g opacity={fi(A, 'ceiling5', 0.25)}><circle cx={G.ladder[0]} cy={G.ladder[1]} r="27" fill={BG} /><ShopGlyph kind="ladder" x={G.ladder[0]} y={G.ladder[1]} s={1.25 * mix(0.6, 1, pop(A, 'ceiling5'))} c={WARN} /></g></g>}
+          {fi(A, 'printer5', 0.2) > 0.001 && <g opacity={fi(A, 'printer5', 0.25)} transform={`translate(${(1 - run(A, 'printer5', 0.5)) * 40} 0)`} data-obj="printer">
+            <path d={`M ${G.printer[0] - 24} ${G.printer[1] + 18 * G.printer[2]} L ${G.printer[0] + 24} ${G.printer[1] + 18 * G.printer[2]} M ${G.printer[0] - 18} ${G.printer[1] + 18 * G.printer[2]} L ${G.printer[0] - 18} ${G.floor - 3} M ${G.printer[0] + 18} ${G.printer[1] + 18 * G.printer[2]} L ${G.printer[0] + 18} ${G.floor - 3}`} stroke={SEC} strokeWidth="3.4" strokeLinecap="round" />
+            <g transform={`translate(${G.printer[0]} ${G.printer[1]}) scale(${G.printer[2]})`}><Glyph kind="printer" c={PRI} /></g>
+          </g>}
+          {what > 0.001 && <g opacity={what}><path d={dOf(partialPts(G.what, run(A, 'pulls5', 1.5)))} fill="none" stroke={WARN} strokeWidth="4.4" strokeDasharray="10 7" strokeLinejoin="round" /><g opacity={fi(A, 'ceiling5', 0.25)}><ShopGlyph kind="ladder" x={G.ladder[0]} y={G.ladder[1]} s={(P ? 1.6 : 2) * mix(0.6, 1, pop(A, 'ceiling5'))} c={WARN} /></g></g>}
           {fi(A, 'spare5', 0.2) > 0.001 && <g>
-            <path d={dOf(partialPts(G.cable2, cab2))} fill="none" stroke={PRI} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" opacity={cab2 > 0.001 ? 1 : 0} />
-            <path d={dOf(partialPts(revPts(G.cord2), run(A, 'spare5', 0.5, 0.4)))} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" opacity={fi(A, 'spare5', 0.1, 0.4)} />
-            <WallJack x={G.jack2[0]} y={G.jack2[1]} s={P ? 1 : 1.1} o={fi(A, 'spare5', 0.3)} hi={Math.max(pk(A, 'spare5', 1.6), pk(A, 'connected5', 1.2))} />
+            {lit(G.cable2, pk(A, 'waiting5', 1.6, 0.6), 16)}
+            {cab2 > 0.001 && wire(G.cable2, 6, cab2)}
+            {run(A, 'spare5', 0.5, 0.4) > 0.001 && wire(hang(G.cord2), 4.4, run(A, 'spare5', 0.5, 0.4))}
+            <WallJack x={G.jack2[0]} y={G.jack2[1]} s={P ? 1.05 : 1.2} o={fi(A, 'spare5', 0.3)} hi={Math.max(pk(A, 'spare5', 1.6), pk(A, 'connected5', 1.2))} />
           </g>}
           <PortZoom box={G.pz} short={P} o={fi(A, 'waiting5', 0.4, 0.4)} hi2={pk(A, 'waiting5', 1.2, 0.5)} p2={run(A, 'add5', 0.5)} />
-          {(() => { // the second cord, panel → switch
-            const q = run(A, 'add5', 0.6, 0.45); if (!(q > 0.001)) return null
-            const pts = P ? Array.from({ length: 13 }, (_, i) => [136 - 14 * Math.sin(Math.PI * i / 12), 300 - i * 50 / 12]) : Array.from({ length: 13 }, (_, i) => [438 - i * 58 / 12, 313 + 18 * Math.sin(Math.PI * i / 12)])
-            return <path d={dOf(partialPts(pts, q))} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          })()}
+          <TLine x={G.pzT[0]} y={G.pzT[1]} text="the patch panel, close up" p={fi(A, 'waiting5', 0.3, 0.4)} o={fi(A, 'waiting5', 0.3, 0.4)} anchor="middle" s={19} w={700} />
+          {run(A, 'add5', 0.6, 0.45) > 0.001 && <g>{lit(c1Pts(G.port2), pk(A, 'add5', 1.4, 0.6), 14)}{wire(c1Pts(G.port2), 4.4, run(A, 'add5', 0.6, 0.45))}</g>}
           <OkDot x={G.ok[0]} y={G.ok[1]} r={13} o={fi(A, 'connected5', 0.2)} />
         </g>
       )}
-      <LaneChip text="the installer's view" o={chipO} />
-      <LaneChip text="chapter 1.5's path" o={fi(A, 'five0', 0.25, 0.15) * fo(A, 'five0', 0.3, 2.5)} />
       {/* b6: the order sheet, the four chips, the fold */}
       {foldK > 0.001 && foldK < 0.999 && <rect x={cardMorph[0]} y={cardMorph[1]} width={cardMorph[2]} height={cardMorph[3]} rx="14" fill={SURF} stroke={PRI} strokeWidth="2.4" opacity={1 - 0.6 * foldK} />}
       <OrderSheet P={P} box={sheetBox} o={sheetO} rows={rows} titleP={tp(A, 'sheet6', 'Order sheet: floor 2', 0.4)} />
@@ -362,6 +401,13 @@ function DeskPath({ A, P }) {
     </g>
   )
 }
+DeskPath.cam = DESK_CAM
+DeskPath.hud = ({ A }) => (
+  <g>
+    <LaneChip text="the installer's view" o={fi(A, 'installer0', 0.3) * fo(A, 'five0', 0.2)} />
+    <LaneChip text="chapter 1.5's path" o={fi(A, 'five0', 0.25, 0.15) * fo(A, 'five0', 0.3, 2.5)} />
+  </g>
+)
 
 // ====================================================================================================================
 // 6 · rooms — The main room: the MDF (main-room)
@@ -397,7 +443,6 @@ function DemarcStrip({ A, P }) {
   const q1 = s2 >= 0 ? clamp(s2 / 0.2) * (1 - clamp((s2 - 0.95) / 0.2)) : 0, q2 = s2 >= 0 ? clamp((s2 - 1.1) / 0.2) * side(1) * (1 - clamp((s2 - 2.3) / 0.3)) : 0
   return (
     <g opacity={o}>
-      {!P && <g stroke={SEC} strokeWidth="1.8" opacity="0.55"><path d="M 36 428 L 56 448" /><path d="M 624 428 L 902 446" /></g>}
       <path d={dOf(partialPts([[L.x0, L.y], [L.x1, L.y]], p))} stroke={PRI} strokeWidth="4" strokeLinecap="round" />
       {half(L.x0, e0, up, hiL)}{half(e1, L.x1, past, hiR)}
       {p > 0.99 && [0, 1, 2].map(i => { const q = A.reduced ? (i + 0.5) / 3 : (t * 0.16 + i / 3) % 1; const x = mix(L.x0, L.x1, q); return Math.abs(x - L.bx) < 26 ? null : <circle key={i} cx={x} cy={L.y} r="6.5" fill={PRI} stroke={BG} strokeWidth="2" opacity={clamp(q * 10) * clamp((1 - q) * 10) * (1 - down)} /> })}
@@ -427,7 +472,8 @@ function MainRoomScene({ A, P }) {
   const G = buildingGeo(P), t = T0(A)
   const isMdf = A.p('mdf0', 0.2) > 0.5
   const slotGhost = fi(A, 'core3', 0.4)
-  const sl = (k, extra = 0) => ({ o: Math.max(0.0, slotGhost), ghost: 1 - fi(A, k, 0.3), labelO: fi(A, k, 0.3), hi: Math.max(pk(A, k, 1.2), extra) })
+  const sl = (k, extra = 0, fade = 1) => ({ o: Math.max(0.0, slotGhost), ghost: 1 - fi(A, k, 0.3), labelO: fi(A, k, 0.3) * fade, hi: Math.max(pk(A, k, 1.2), extra) })
+  const rest = P ? fo(A, 'line3', 0.3) : 1 // on a phone the clue line keeps only the three names it uses
   const full = 'main distribution frame'
   const lower0 = fo(A, 'groundfloor1', 0.3)
   const F = G.slots.fdp.box, bk = run(A, 'backbone3', 0.7, 0.15)
@@ -442,7 +488,7 @@ function MainRoomScene({ A, P }) {
         mdf={{ label: isMdf ? 'MDF' : 'network room', labelO: isMdf ? fi(A, 'mdf0', 0.25, 0.12) : fo(A, 'mdf0', 0.1), full, fullO: 1, fullP: tp(A, 'distribution0', full), hi: Math.max(pk(A, 'mdf0', 1.4), pk(A, 'groundfloor1', 1.8), 0.8 * pk(A, 'one0', 1.6), pk(A, 'recognize3', 1.6)) }}
         slots={{
           demarc: { o: fi(A, 'demarc1', 0.25), hi: Math.max(pk(A, 'demarc1', 1.4), pk(A, 'line3', 1.4)), labelO: fi(A, 'demarc1', 0.3) },
-          core: sl('coresw3', pk(A, 'core3k2', 1.4)), controller: sl('controller3'), firewall: sl('firewall3'), auth: sl('servers3'),
+          core: sl('coresw3', pk(A, 'core3k2', 1.4)), controller: sl('controller3', 0, rest), firewall: sl('firewall3', 0, rest), auth: sl('servers3', 0, rest),
           fdp: { o: slotGhost, ghost: 1 - fi(A, 'backbone3', 0.3), labelO: fi(A, 'backbone3', 0.3), hi: Math.max(pk(A, 'backbone3', 1.2), pk(A, 'ends3k2', 1.4)) },
         }}
         line={{ o: fi(A, 'line1', 0.1), p: run(A, 'line1', 0.6), hi: Math.max(pk(A, 'line1', 1.4), pk(A, 'line3', 1.4)) }}
@@ -460,10 +506,12 @@ function MainRoomScene({ A, P }) {
       <DemarcStrip A={A} P={P} />
       {P ? <g><TLine x={cl[0][0]} y={cl[0][1]} text={typedOf(clue.slice(0, 2)) || ' '} s={19} w={800} /><TLine x={cl[1][0]} y={cl[1][1]} text={typedOf(clue.slice(2)).trimStart() || ' '} s={19} w={800} /></g>
         : <TLine x={cl[0][0]} y={cl[0][1]} text={typedOf(clue) || ' '} s={22} w={800} hi={pk(A, 'recognize3', 1.8)} />}
-      <OrderTracker P={P} teaching={0} pulse={[pk(A, 'one0', 1.4)]} pPillO={P ? fi(A, 'one0', 0.25) * fo(A, 'one0', 0.3, 2.6) : 0} />
     </g>
   )
 }
+// b3: close on the MDF while its shelves are named, home again for the backbones
+MainRoomScene.cam = (A, P) => KIT.camera(A, P, P ? [] : [['core3', { x: 348, y: 356, z: 1.6 }, 0.9], ['backbone3', {}, 0.9, -0.3]])
+MainRoomScene.hud = ({ A, P }) => <OrderTracker P={P} teaching={0} pulse={[pk(A, 'one0', 1.4)]} pPillO={P ? fi(A, 'one0', 0.25) * fo(A, 'one0', 0.3, 2.6) : 0} />
 
 // ====================================================================================================================
 // 7 · limit — Ninety plus ten (copper-limit)
@@ -486,7 +534,8 @@ function CopperLimit({ A, P }) {
   const lp = P ? { px: 150, py: 110, scale: 1 } : { y: 230, x1: 900 }
   const S = linkPathGeo(P, lp).segs
   const pathO = fo(A, 'map3', 0.35)
-  const c10 = fi(A, 'ten1', 0.35), both = tp(A, 'both1', P ? '10 m in all' : '10 m, both cords')
+  const c10 = fi(A, 'ten1', 0.35), tenText = '10 m for both cords together'
+  const tenP = (4 * tp(A, 'ten1', '10 m') + (tenText.length - 4) * tp(A, 'both1', ' for both cords together')) / tenText.length
   const wallHi = Math.max(pk(A, 'ninety1', 1.6), pk(A, 'horizontal2', 1.6), pk(A, 'answer2', 1))
   const cords = Math.max(pk(A, 'ten1', 1.2), pk(A, 'both1', 1.2))
   const whole = Math.max(pk(A, 'number0', 1.6), pk(A, 'hundred0', 1.4), pk(A, 'whole2', 1.6))
@@ -500,18 +549,17 @@ function CopperLimit({ A, P }) {
   const np = f[2] * run(A, 'ceiling3', 1) + (f[3] - f[2]) * run(A, 'corner3', 0.7) + (1 - f[3]) * run(A, 'corner3', 0.5, 1)
   const longIn = run(A, 'farthest4', 1.3, 0.25)
   const L7 = G.rooms[7]
-  const listY = P ? [552, 588, 624] : [464, 464, 464], listX = P ? [36, 36, 36] : [340, 550, 780]
+  const listY = P ? [552, 588, 624] : [450, 450, 450], listX = P ? [36, 36, 36] : [340, 550, 780]
   const offers = ['better4', 'longer4', 'second4']
   const offO = [fo(A, 'limit5', 0.35), fo(A, 'limit5', 0.35), fo(A, 'light6', 0.35)]
   const x1 = fi(A, 'still5', 0.3), x2 = fi(A, 'same5', 0.3)
-  const oText = [x1 > 0.5 ? 'still 100 m' : LIMIT_CARD[0], x2 > 0.5 ? 'same 100 m' : LIMIT_CARD[1], LIMIT_CARD[2]]
-  const sw = k => 1 - 0.9 * Math.sin(Math.PI * clamp(k)) // a quick dip while the text changes
+  const why = [['still5', 'same limit: 90 + 10'], ['same5', 'same 100 m']]
   const wv = A.on('strong6') ? mix(0.76, 1, A.p('strong6', 1.3, 0, lin)) : 0.76 * A.p('fades6', 4.2, 0, lin)
   const blink = Number.isFinite(A.since('shrink5')) && A.since('shrink5') >= 0 && A.since('shrink5') < 1.2 && !A.reduced ? Math.abs(Math.sin((A.since('shrink5') / 1.2) * Math.PI * 2)) : 0
-  const ty = P ? 522 : 471
+  const ty = P ? 522 : 459
   const txt5 = fo(A, 'order5', 0.12)
   const fa = 'fiber to every desk:', fb = P ? 'most PCs use a copper jack' : 'but most PCs use a copper jack'
-  const wLine = P ? [36, 522] : [60, 510]
+  const wLine = P ? [36, 522] : [60, 511]
   const fw = P ? 192 : 204
   return (
     <g>
@@ -519,9 +567,15 @@ function CopperLimit({ A, P }) {
         <g opacity={pathO}>
           <LinkPath P={P} {...lp} labels={{ wall: 'horizontal cable' }} glow={whole}
             hi={{ wall: wallHi, c1: Math.max(cords, pk(A, 'closet1', 0.9)), c2: Math.max(cords, pk(A, 'closet1', 0.9, 0.55)) }}
-            sub={P ? { c1: '10 m in all', c2: '10 m in all', wall: '90 m' } : {}} subO={{ c1: both, c2: both, wall: fi(A, 'ninety1', 0.3) }}
-            tier1={[{ seg: 'wall', label: P ? null : '90 m', o: fi(A, 'ninety1', 0.3) }, { seg: 'c1', label: P ? null : typ('10 m, both cords', both), o: c10 }, { seg: 'c2', o: c10 }]}
+            o={{ jack: 0 }} sub={P ? { wall: '90 m' } : {}} subO={{ wall: fi(A, 'ninety1', 0.3) }}
+            tier1={[{ seg: 'wall', label: P ? null : '90 m', o: fi(A, 'ninety1', 0.3) }, ...(P ? [{ seg: 'c1', o: c10 }, { seg: 'c2', o: c10 }] : [])]}
             tier2={{ label: '100 m, switch to PC', o: fi(A, 'hundred0', 0.25) }} />
+          <WallJack x={P ? 150 : (S.jack.a + S.jack.b) / 2} y={P ? (S.jack.a + S.jack.b) / 2 : 230} s={P ? 0.8 : 1} />
+          {/* the two cords share one 10 m */}
+          {c10 > 0.001 && (P ? <path d="M 64 165 L 54 165 L 54 626 L 62 626 M 54 468 L 64 468" fill="none" stroke={SEC} strokeWidth="2.4" opacity={c10} />
+            : <path d={`M ${S.c1.a} 146 L ${S.c1.a} 136 L ${S.c1.b} 136 L ${S.c1.b} 146 M ${(S.c1.a + S.c1.b) / 2} 136 L ${(S.c1.a + S.c1.b) / 2} 112 L 284 112 M ${S.c2.a} 146 L ${S.c2.a} 136 L ${S.c2.b} 136 L ${S.c2.b} 146 M ${(S.c2.a + S.c2.b) / 2} 136 L ${(S.c2.a + S.c2.b) / 2} 112 L 640 112`} fill="none" stroke={SEC} strokeWidth="2.6" opacity={c10} />)}
+          <TLine x={P ? 68 : 462} y={P ? 632 : 119} text={tenText} p={tenP} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} w={800} hi={P ? 0 : pk(A, 'both1', 1.6)} />
+          <Txt x={P ? 516 : 904} y={P ? 632 : 296} s={19} w={700} fill={SEC} anchor="end" o={fi(A, 'ninety1', 0.4)}>not to scale</Txt>
           {pk(A, 'whole2', 1.8) > 0.001 && (P ? <rect x="26" y="88" width="16" height="480" rx="8" fill={WARN} opacity={0.3 * pk(A, 'whole2', 1.8)} /> : <rect x="56" y="315" width="848" height="42" rx="10" fill={WARN} opacity={0.2 * pk(A, 'whole2', 1.8)} />)}
           {tick > 0.001 && split.map((v, i) => { const h = 9 + 7 * pk(A, 'parts1', 0.8, i * 0.15); return P ? <line key={i} x1={34 - h} y1={v} x2={34 + h} y2={v} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" opacity={tick} /> : <line key={i} x1={v} y1={326 - h} x2={v} y2={326 + h} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" opacity={tick} /> })}
           {(() => { const k = fi(A, 'twistedpair0', 0.25) * fo(A, 'twistedpair0', 0.4, 2.2); return k > 0.001 ? <g opacity={k} transform={`translate(${P ? 92 : 451} ${P ? 315 : 118}) scale(${1.85 * mix(0.6, 1, pop(A, 'twistedpair0'))})`}><Glyph kind="twist" c={PRI} /></g> : null })()}
@@ -544,12 +598,17 @@ function CopperLimit({ A, P }) {
           routes={[
             { id: 'dots', pts: near.dots, dots: 1, w: 4.4, p: run(A, 'close3', 0.5), o: fo(A, 'counts3', 0.35) },
             { id: 'near', pts: near.route, p: np, hi: pk(A, 'counts3', 1.5), o: fo(A, 'farthest4', 0.25) },
-            { id: 'long', pts: 'long', p: longIn, warnFrom: 0.75, blinkWarn: blink, hi: pk(A, 'twenty4', 1.2), wave: wv, tick: { at: 100 / 120, text: '100 m', o: fi(A, 'hundred6', 0.3) } },
+            { id: 'long', pts: 'long', p: longIn, warnFrom: 0.75, blinkWarn: blink, hi: pk(A, 'twenty4', 1.2), wave: wv },
           ]}
           linkLight={{ o: fi(A, 'light6', 0.3), state: A.on('come6') ? 'blink' : 'on', warn: 0 }}
         >
           <OnPill x={near.tag[0]} y={near.tag[1] + 7} text="looks close" anchor="middle" s={P ? 19 : 20} o={fi(A, 'close3', 0.3, 0.3) * fo(A, 'counts3', 0.3)} />
           {fi(A, 'farthest4', 0.4) * fo(A, 'closer5', 0.4) > 0.001 && <rect x={L7.x0 - 3} y={G.roomY[0] - 3} width={L7.x1 - L7.x0 + 6} height={G.roomY[1] - G.roomY[0] + 6} rx="6" fill="none" stroke={PRI} strokeWidth="3" strokeDasharray="8 6" strokeDashoffset={-t * 14} opacity={fi(A, 'farthest4', 0.4) * fo(A, 'closer5', 0.4)} />}
+          {/* where the 90 m and the 100 m end on the route */}
+          {[[0.75, '90 m', fi(A, 'twenty4', 0.3, 1.1), P ? [440, 90, 'middle'] : [672, 155, 'middle']], [100 / 120, '100 m', fi(A, 'hundred6', 0.3), P ? [470, 160, 'end'] : [744, 155, 'middle']]].map(([q, text, k, [x, y, an]]) => {
+            const e = pointAlong(G.long, q), side = P && q > 0.8
+            return k > 0.001 ? <g key={text} opacity={k}><line x1={side ? e[0] - 13 : e[0]} y1={side ? e[1] : e[1] - 12} x2={side ? e[0] + 13 : e[0]} y2={side ? e[1] : e[1] + (P ? 12 : 26)} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" /><OnPill x={x} y={y} text={text} anchor={an} s={P ? 19 : 20} w={800} /></g> : null
+          })}
           {/* frames that don't arrive */}
           {fi(A, 'lost6', 0.2) > 0.001 && !A.reduced && [0, 1, 2].map(i => { const q = (t * 0.3 + i / 3) % 1, die = i === 1 ? 0.86 : i === 2 ? 0.93 : 1, e = pointAlong(G.long, q); return q < die ? <Dot key={i} at={e} r={5} o={clamp(q * 10) * clamp((die - q) * 14) * fi(A, 'lost6', 0.3)} c={q > 0.75 ? WARN : PRI} /> : null })}
         </Building>
@@ -559,9 +618,10 @@ function CopperLimit({ A, P }) {
       <TLine x={P ? 36 : 60} y={ty} text="count the route" p={tp(A, 'counts3', 'count the route')} o={fo(A, 'twenty4', 0.15)} s={P ? 19 : 22} w={800} />
       <TLine x={P ? 36 : 60} y={ty} text="120 m > 90 m" p={tp(A, 'twenty4', '120 m > 90 m', 0.15)} o={P ? fo(A, 'fiber5', 0.2) : fo(A, 'limit5', 0.3)} s={P ? 19 : 22} w={800} hi={pk(A, 'twenty4', 1.4)} />
       {offers.map((k, i) => (
-        <g key={k} opacity={i < 2 ? sw(i ? x2 : x1) : 1}>
-          <Pill x={listX[i]} y={listY[i] + 10 * (1 - pop(A, k))} text={oText[i]} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} o={fi(A, k, 0.25) * offO[i] * (i < 2 ? mix(1, 0.62, i ? x2 : x1) : 1)}
-            hi={Math.max(pk(A, k, 1.1), pk(A, 'which4', 0.8, i * 0.45), i === 2 ? pk(A, 'closet5', 1.6) : 0)} xMark={i === 0 ? x1 : i === 1 ? x2 : 0} check={i === 2 ? fi(A, 'closet5', 0.2) : 0} />
+        <g key={k}>
+          <Pill x={listX[i]} y={listY[i] + 10 * (1 - pop(A, k))} text={LIMIT_CARD[i]} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} o={fi(A, k, 0.25) * offO[i] * (i < 2 ? mix(1, 0.82, i ? x2 : x1) : 1)}
+            hi={Math.max(pk(A, k, 1.1), pk(A, 'which4', 0.8, i * 0.45), i === 1 ? pk(A, 'longer5', 1.1) : 0, i === 2 ? pk(A, 'closet5', 1.6) : 0)} strike={i === 0 ? x1 : i === 1 ? x2 : 0} check={i === 2 ? fi(A, 'closet5', 0.2) : 0} />
+          {i < 2 && <TLine x={P ? 208 : listX[i]} y={P ? listY[i] + 7 : 485} text={why[i][1]} p={tp(A, why[i][0], why[i][1], 0.2)} o={offO[i]} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} w={700} />}
         </g>
       ))}
       <TLine x={wLine[0]} y={wLine[1]} text={fa} p={tp(A, 'fiber5', fa, 0.1)} o={P ? fo(A, 'copper5', 0.15) : txt5} s={P ? 19 : 20} />
@@ -583,18 +643,17 @@ function CopperLimit({ A, P }) {
 const ALL_SLOTS = ['demarc', 'core', 'controller', 'firewall', 'auth', 'fdp']
 // FloorStack: a taller building (four floors, the MDF at the bottom, a closet per floor on one shaft) and one very long floor
 function FloorStack({ A, P }) {
-  const X = P ? [40, 240] : [120, 400], Y = P ? [110, 480] : [100, 420], h = (Y[1] - Y[0]) / 4
-  const sx = P ? [196, 212] : [338, 356], bw = P ? 56 : 62, bh = P ? 50 : 46
+  const X = P ? [120, 380] : [110, 390], Y = P ? [86, 336] : [100, 420], h = (Y[1] - Y[0]) / 4
+  const sx = P ? [336, 352] : [328, 346], bw = P ? 56 : 62, bh = P ? 40 : 46
   const o = fi(A, 'taller3', 0.35, 0.3), t = T0(A)
   const fy = i => Y[1] - h * (i + 1) // floor i's top (0 = ground)
   const cx = sx[0] - 8 - bw / 2, cyOf = i => fy(i) + h / 2 + 3
   const climb = run(A, 'climbs3', 1.1), mid = (sx[0] + sx[1]) / 2
   const bbPts = [[mid, cyOf(0)], [mid, cyOf(3)]]
-  // the long floor
-  const L = P ? [280, 510, 230, 310] : [540, 900, 230, 320], ly = (L[2] + L[3]) / 2
-  const c1 = L[0] + 7 + bw / 2, c2 = P ? L[0] + 158 : L[0] + 246
-  const lo = fi(A, 'long3', 0.3), a1 = [c1 + bw / 2 + 4, c2 - bw / 2 - 5], jx = L[1] - (P ? 15 : 22), a2 = [c2 + bw / 2 + 4, jx - (P ? 12 : 18)]
-  const two = pop(A, 'two3'), cover = run(A, 'two3', 0.5, 0.25)
+  // the long floor: one closet a quarter of the way along, then a second one for the far half
+  const L = P ? [30, 510, 402, 486] : [470, 916, 226, 326], ly = L[2] + (P ? 38 : 44), q = (L[1] - L[0]) / 4
+  const cs = [L[0] + q, L[0] + 3 * q], reach = q - (P ? 20 : 24)
+  const lo = fi(A, 'long3', 0.3), two = pop(A, 'two3'), cover = run(A, 'two3', 0.6, 0.25), near = run(A, 'long3', 0.6, 0.5)
   const box = (x, y, k, hi = 0, text = 'IDF') => (k > 0.001 ? (
     <g opacity={clamp(k * 2)} data-obj="closet">
       {glowR(x - bw / 2, y - bh / 2, bw, bh, hi, 4)}
@@ -607,7 +666,7 @@ function FloorStack({ A, P }) {
     <g opacity={o}>
       <rect x={X[0]} y={Y[0]} width={X[1] - X[0]} height={Y[1] - Y[0]} fill={tint(SEC, 4)} stroke={PRI} strokeWidth="3" />
       {[1, 2, 3].map(i => <line key={i} x1={X[0]} y1={fy(i - 1)} x2={X[1]} y2={fy(i - 1)} stroke={SEC} strokeWidth="5" opacity="0.6" />)}
-      {[0, 1, 2, 3].flatMap(i => (P ? [58, 90] : [140, 176, 212]).map(x => <rect key={`${i}-${x}`} x={x} y={cyOf(i) - 14} width={P ? 20 : 24} height="26" rx="2" fill="none" stroke={SEC} strokeWidth="1.8" opacity="0.55" />))}
+      {[0, 1, 2, 3].flatMap(i => (P ? [142, 178, 214] : [130, 166, 202]).map(x => <rect key={`${i}-${x}`} x={x} y={cyOf(i) - 14} width={P ? 20 : 24} height="26" rx="2" fill="none" stroke={SEC} strokeWidth="1.8" opacity="0.55" />))}
       {glowR(sx[0], Y[0] + 6, sx[1] - sx[0], Y[1] - Y[0] - 12, pk(A, 'climbs3', 2), 3)}
       <rect x={sx[0]} y={Y[0]} width={sx[1] - sx[0]} height={Y[1] - Y[0]} fill={BG} stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" />
       <line x1={X[0] - 16} y1={Y[1]} x2={X[1] + 16} y2={Y[1]} stroke={PRI} strokeWidth="4" strokeLinecap="round" />
@@ -616,17 +675,24 @@ function FloorStack({ A, P }) {
       {climb > 0.99 && !A.reduced && [0, 0.5].map(d => <Dot key={d} at={pointAlong(bbPts, 1 - ((t * 0.45 + d) % 1))} r={5} />)}
       {box(cx, cyOf(0), 1, 0, 'MDF')}
       {[1, 2, 3].map(i => <g key={i}>{box(cx, cyOf(i), pop(A, 'each3', (i - 1) * 0.35), pk(A, 'each3', 1.2, (i - 1) * 0.35))}</g>)}
-      <TLine x={P ? 258 : 418} y={P ? 388 : 267} text="one shaft" p={tp(A, 'climbs3', 'one shaft', 0.5)} s={P ? 19 : 20} w={800} />
+      <TLine x={P ? 398 : 408} y={P ? 216 : 160} text="one shaft" p={tp(A, 'climbs3', 'one shaft', 0.5)} s={P ? 19 : 20} w={800} />
       {lo > 0.001 && (
         <g opacity={lo}>
           <TLine x={(L[0] + L[1]) / 2} y={L[2] - 14} text="a very long floor" p={tp(A, 'long3', 'a very long floor')} anchor="middle" s={P ? 19 : 20} w={700} />
           <rect x={L[0]} y={L[2]} width={L[1] - L[0]} height={L[3] - L[2]} fill={tint(SEC, 4)} stroke={PRI} strokeWidth="3" />
-          <WallJack x={jx} y={ly} s={P ? 0.7 : 0.9} hi={fi(A, 'long3', 0.3, 0.6) * (1 - cover)} />
-          {box(c1, ly, pop(A, 'long3', 0.15))}
-          <KArrow x1={a1[0]} y1={ly + 14} x2={a1[1]} y2={ly + 14} p={run(A, 'long3', 0.5, 0.35)} c={cover > 0.5 ? PRI : WARN} />
-          <TLine x={(a1[0] + a1[1]) / 2} y={ly - 3} text="90 m" p={fi(A, 'long3', 0.3, 0.6)} o={fi(A, 'long3', 0.3, 0.6)} anchor="middle" s={P ? 19 : 20} w={800} halo={false} />
-          {box(c2, ly, two, pk(A, 'two3', 1))}
-          <KArrow x1={a2[0]} y1={ly} x2={a2[1]} y2={ly} p={cover} />
+          {cs.map((c, i) => {
+            const k = i ? cover : near
+            return (
+              <g key={i}>
+                {[-1, 1].map(d => <g key={d}>
+                  <WallJack x={c + d * reach} y={ly} s={P ? 0.7 : 0.9} o={i ? mix(0.45, 1, k) : 1} hi={k > 0.98 ? pk(A, i ? 'two3' : 'long3', 1.2, 0.8) : 0} />
+                  <KArrow x1={c + d * (bw / 2 + 3)} y1={ly} x2={c + d * (reach - (P ? 12 : 17))} y2={ly} p={k} />
+                </g>)}
+                {box(c, ly, i ? two : pop(A, 'long3', 0.25), i ? pk(A, 'two3', 1.2) : 0)}
+                <TLine x={c} y={L[3] - (P ? 8 : 10)} text="≤ 90 m each way" p={tp(A, i ? 'two3' : 'long3', '≤ 90 m each way', 0.5)} anchor="middle" s={P ? 19 : 20} w={700} halo={false} />
+              </g>
+            )
+          })}
         </g>
       )}
     </g>
@@ -658,7 +724,7 @@ function FloorCloset({ A, P }) {
       <Building
         P={P} t={A.t} reduced={A.reduced} o={bo}
         floors={{ f2: { hi: Math.max(pk(A, 'floor0', 1.8), pk(A, 'second1', 1.8), pk(A, 'one2', 1.8)) } }}
-        rooms={{ o: G.rooms.map((_, i) => (i > 3 ? mix(1, 0.3, sideOn) : 1)), hi: G.rooms.map((_, i) => ((i === 0 || i === 7) ? Math.max(0.8 * pk(A, 'longest1', 1.6)) : 0)), jackHi: G.rooms.map((_, i) => Math.max(pk(A, 'every1', 0.9, 0.35 + i * 0.09), pk(A, 'sixty1', 1.2), i === 4 ? pk(A, 'between0k2', 0.9, 0.7) : 0)), times2: P ? undefined : G.rooms.map((_, i) => fi(A, 'every1', 0.25, 0.35 + i * 0.08)) }}
+        rooms={{ o: G.rooms.map((_, i) => (i > 3 ? mix(1, 0.3, sideOn) : 1)), hi: G.rooms.map((_, i) => ((i === 0 || i === 7) ? Math.max(0.8 * pk(A, 'longest1', 1.6)) : 0)), jackHi: G.rooms.map((_, i) => Math.max(pk(A, 'every1', 0.9, 0.35 + i * 0.09), pk(A, 'sixty1', 1.2), i === 4 ? pk(A, 'between0k2', 0.9, 0.7) : 0)) }}
         mdf={{ label: 'MDF', fullO: 0, hi: Math.max(pk(A, 'smaller0', 1.6), pk(A, 'core2', 1.4), pk(A, 'one3', 1.4)) }}
         slots={Object.fromEntries(ALL_SLOTS.map(k => [k, { o: k === 'demarc' || k === 'core' ? mix(0.45, 1, fi(A, 'core2', 0.3)) : 0.45, labelO: k === 'demarc' || k === 'core' ? fi(A, 'core2', 0.3) : 0, hi: k === 'demarc' ? pk(A, 'core2', 1.8, 0) : k === 'core' ? Math.max(pk(A, 'core2', 1.8, 0.2)) : 0 }]))}
         idf={{
@@ -683,7 +749,7 @@ function FloorCloset({ A, P }) {
         )}
       </Building>
       <FloorStack A={A} P={P} />
-      {P && <TLine x={516} y={92} text="8 rooms × 2 jacks" p={tp(A, 'every1', '8 rooms × 2 jacks', 0.2)} o={fo(A, 'trap2', 0.3)} anchor="end" s={19} w={700} />}
+      <TLine x={P ? 516 : 840} y={P ? 92 : 470} text="8 rooms, 2 jacks each" p={tp(A, 'every1', '8 rooms, 2 jacks each', 0.2)} o={fo(A, 'trap2', 0.3)} anchor="end" s={P ? 19 : 20} w={700} />
       {/* the dock chip, answered in b1 */}
       <LaneChip text={DOCK} x={dockX} o={dockO} hi={pk(A, 'answers1', 1.4)} />
       <g opacity={dockO}>
@@ -702,8 +768,8 @@ function FloorCloset({ A, P }) {
         {judge.map(([k, text], i) => <Pill key={k} x={jx[i]} y={jy} text={text} anchor="middle" s={P ? 19 : 20} o={fi(A, k, 0.2) * mix(1, 0.6, fi(A, 'lock2', 0.3, 0.6 + i * 0.3))} hi={pk(A, k, 0.9)} strike={fi(A, 'lock2', 0.25, 0.6 + i * 0.3)} />)}
         <g transform={`translate(0 ${12 * (1 - pop(A, 'holds2'))})`}><Pill x={P ? 36 : 632} y={P ? 616 : 463} text="ask: what's inside?" anchor="start" s={P ? 19 : 20} o={fi(A, 'holds2', 0.2)} hi={Math.max(pk(A, 'holds2', 1.2), pk(A, 'core2', 1), pk(A, 'access2', 1))} check={fi(A, 'holds2', 0.2, 0.2)} /></g>
       </g>
-      <TLine x={X} y={LY} text="N IDFs" p={tp(A, 'many3', 'N IDFs', 0.15)} s={fs} w={800} hi={pk(A, 'distances3', 1.4)} />
-      <TLine x={X + (P ? 66 : 78)} y={LY} text="· 1 MDF" p={tp(A, 'one3', '· 1 MDF')} s={fs} w={800} />
+      <TLine x={X} y={LY} text="as many IDFs as needed" p={tp(A, 'many3', 'as many IDFs as needed', 0.15)} s={fs} w={800} hi={pk(A, 'distances3', 1.4)} />
+      <TLine x={X + (P ? 232 : 266)} y={LY} text="· 1 MDF" p={tp(A, 'one3', '· 1 MDF')} s={fs} w={800} />
       <OrderTracker P={P} fill={[A.p('line3', 0.4, 0, lin)]} teaching={0} laneO={P ? fi(A, 'trap2', 0.3, 0.3) * (1 - fi(A, 'line3', 0.2)) : 1} pPillO={fi(A, 'line3', 0.2)} pulse={[pk(A, 'line3', 1.4)]} />
     </g>
   )
@@ -722,14 +788,13 @@ const GroundSign = ({ x, y, from, o = 1, hi = 0 }) => (o > 0.001 ? (
     </g>
   </g>
 ) : null)
-// a small voltmeter: k 0..1 = how far the needle has swung
-const Dial = ({ x, y, k = 0, o = 1, lead }) => (o > 0.001 ? (
-  <g opacity={o} data-obj="meter">
-    {lead && <path d={lead} fill="none" stroke={SEC} strokeWidth="2.4" strokeLinejoin="round" />}
-    <circle cx={x} cy={y} r="21" fill={SURF} stroke={PRI} strokeWidth="2.6" />
-    <path d={`M ${x - 13} ${y - 3} A 13.5 13.5 0 0 1 ${x + 13} ${y - 3}`} fill="none" stroke={SEC} strokeWidth="2" />
-    {(() => { const a = mix(-Math.PI * 0.84, -Math.PI * 0.16, k); return <line x1={x} y1={y + 8} x2={x + 17 * Math.cos(a)} y2={y + 8 + 17 * Math.sin(a)} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" /> })()}
-    <circle cx={x} cy={y + 8} r="3" fill={PRI} />
+// how high one floor's ground sits: a column filled to `level` (0..1); over = the part above the other floor, in amber
+const GroundLevel = ({ x, base, h, level, over = 0, o = 1, hi = 0 }) => (o > 0.001 ? (
+  <g opacity={o} data-obj="ground level">
+    {glowR(x - 11, base - h, 22, h, hi, 4)}
+    <rect x={x - 11} y={base - h} width="22" height={h} rx="4" fill={BG} stroke={PRI} strokeWidth="2.4" />
+    <rect x={x - 7} y={base - 4 - (h - 8) * level} width="14" height={(h - 8) * level} fill={PRI} opacity="0.75" />
+    {over > 0.001 && <rect x={x - 7} y={base - 4 - (h - 8) * (level + over)} width="14" height={(h - 8) * over} fill={WARN} />}
   </g>
 ) : null)
 // TwoClosets: the two closets close up, one copper and one fiber cable between them
@@ -750,13 +815,17 @@ function TwoClosets({ A, P, o }) {
   const shield = fi(A, 'shielded3', 0.35), cur = fi(A, 'current3', 0.3) * fo(A, 'glass3', 0.3)
   const cuO = mix(1, 0.18, fi(A, 'glass3', 0.4))
   const G1 = P ? [450, 112] : [150, 372], G2 = P ? [450, 442] : [810, 372]
-  const go = fi(A, 'ground3', 0.3)
-  const swing = A.since('voltage3'), k = !Number.isFinite(swing) || swing < 0 ? 0 : A.reduced ? 0.6 : 0.6 * (1 - Math.exp(-swing * 2.6) * Math.cos(swing * 7))
+  const old = fo(A, 'two4', 0.35, 0.3) // the single cables step out for the four strands
+  const go = fi(A, 'floors3', 0.3, 0.2) * old
+  const lvO = fi(A, 'different3', 0.25) * old, lv = 0.42 * run(A, 'different3', 0.6, 0.15), ov = 0.26 * run(A, 'different3', 0.5, 0.75)
+  const LV = P ? [[400, 142, 46], [400, 472, 46]] : [[214, 406, 60], [746, 406, 60]]
+  const nc = P ? [382, 312, 98, 76] : [360, 301, 240, 31]
   const light = Math.max(fi(A, 'light2', 0.3), 0)
   return (
     <g opacity={o}>
       {/* the copper cable */}
-      <g opacity={cuO}>
+      <g opacity={cuO * old}>
+        {pk(A, 'join3', 1.8) > 0.001 && <path d={dOf([cu(0), cu(1)])} stroke={WARN} strokeWidth="24" fill="none" opacity={0.36 * pk(A, 'join3', 1.8)} />}
         {shield > 0.001 && [-8, 8].map(d => <path key={d} d={dOf([cu(0, d), cu(shield, d)])} stroke={WARN} strokeWidth="3" fill="none" />)}
         {noise < 0.999 && <path d={dOf([cu(0), cu(drawn)])} stroke={PRI} strokeWidth="5" fill="none" strokeLinecap="round" opacity={1 - noise} />}
         {noise > 0.001 && <g opacity={noise} fill="none" stroke={PRI} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><path d={dOf([cu(0), cu(n0)])} /><path d={dOf([cu(n1), cu(1)])} /><path d={dOf(jag)} stroke={WARN} strokeWidth="3.6" /></g>}
@@ -764,18 +833,25 @@ function TwoClosets({ A, P, o }) {
         <TLine x={P ? 188 : 300} y={P ? 190 : 184} text="copper" p={tp(A, 'electricity2', 'copper', 0.7)} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} w={800} hi={pk(A, 'shielded3', 1.3)} />
       </g>
       {/* the fiber cable */}
+      <g opacity={old}>
       {glowR(...(P ? [364, 154, 12, 262] : [234, 284, 492, 12]), Math.max(pk(A, 'light2', 1.6), pk(A, 'glass3', 1.6)), 5)}
       <path d={dOf([fb(0), fb(drawn)])} stroke={PRI} strokeWidth="9" fill="none" /><path d={dOf([fb(0), fb(drawn)])} stroke={BG} strokeWidth="4" fill="none" />
       {drawn > 0.99 && [0, 0.5].map(d => { const q = A.reduced ? 0.3 + d : (t * 0.42 + d) % 1; const e = fb(q); return <g key={d} opacity={mix(0.45, 1, light) * clamp(q * 14) * clamp((1 - q) * 14)}><circle cx={e[0]} cy={e[1]} r="11" fill={PRI} opacity="0.25" /><circle cx={e[0]} cy={e[1]} r="5.5" fill={PRI} /></g> })}
       <TLine x={P ? 388 : 300} y={P ? 190 : 274} text="fiber" p={tp(A, 'electricity2', 'fiber', 1)} anchor={P ? 'start' : 'middle'} s={P ? 19 : 20} w={800} />
       <OkDot x={P ? 400 : 690} y={P ? 285 : 266} r={14} o={fi(A, 'light2', 0.2, 0.5)} />
+      {fi(A, 'keep3', 0.3) > 0.001 && <rect x={nc[0]} y={nc[1]} width={nc[2]} height={nc[3]} rx="9" fill={tint(WARN, 12)} stroke={WARN} strokeWidth="2.8" opacity={fi(A, 'keep3', 0.3)} />}
+      {P ? <g>{['glass', "doesn't", 'conduct'].map((w, i) => <TLine key={w} x={393} y={334 + i * 23} text={w} p={tp(A, 'glass3', w, i * 0.3)} s={19} w={800} halo={false} />)}</g>
+        : <TLine x={480} y={323} text="glass doesn't conduct" p={tp(A, 'glass3', "glass doesn't conduct")} anchor="middle" s={20} w={800} halo={false} />}
+      </g>
+      <PairHero A={A} P={P} />
       {/* the closets */}
       {B.map(([x, y, w, h], i) => (
         <g key={i} data-obj="closet">
           {glowR(x, y, w, h, pk(A, 'floors3', 1.8, i * 0.3), 6)}
           <rect x={x} y={y} width={w} height={h} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.6" />
           <Txt x={P ? x + 16 : x + w / 2} y={P ? y + 37 : y + 30} s={P ? 19 : 20} w={800} anchor={P ? 'start' : 'middle'}>{i ? 'MDF' : 'IDF-2'}</Txt>
-          {!P && <RackArt kind={i ? 'core' : 'switch'} x0={x + 16} x1={x + w - 16} y0={y + 48} h={26} art={[x + 24, x + w - 24]} lights={1} t={t} reduced={A.reduced} />}
+          {!P && old > 0.001 && <g opacity={old}><RackArt kind={i ? 'core' : 'switch'} x0={x + 16} x1={x + w - 16} y0={y + 48} h={26} art={[x + 24, x + w - 24]} lights={1} t={t} reduced={A.reduced} /></g>}
+          {!P && old < 0.999 && <g opacity={1 - old}><RackArt kind="fpanel" x0={x + 16} x1={x + w - 16} y0={y + 47} h={26} art={[x + 24, x + w - 24]} /></g>}
           {!P && <RackArt kind="fpanel" x0={x + 16} x1={x + w - 16} y0={y + 137} h={26} art={[x + 24, x + w - 24]} />}
         </g>
       ))}
@@ -787,51 +863,65 @@ function TwoClosets({ A, P, o }) {
           {!P && <TLine x={532} y={118} text="elevator motor" p={tp(A, 'motor2', 'elevator motor')} s={20} w={700} />}
         </g>
       )}
-      {/* two grounds, two slightly different zeros */}
-      <GroundSign x={G1[0]} y={G1[1]} from={P ? 98 : 340} o={go} hi={Math.max(pk(A, 'ground3', 1.4), pk(A, 'zerovolt3', 1.2))} />
-      <GroundSign x={G2[0]} y={G2[1]} from={P ? 428 : 340} o={go} hi={Math.max(pk(A, 'ground3', 1.4, 0.3), pk(A, 'different3', 1.4))} />
-      <TLine x={P ? 420 : 150} y={P ? 127 : 420} text="0 V" p={tp(A, 'zerovolt3', '0 V')} anchor={P ? 'end' : 'middle'} s={P ? 19 : 20} w={800} />
-      <TLine x={P ? 420 : 810} y={P ? 457 : 420} text="a little above 0 V" p={tp(A, 'different3', 'a little above 0 V')} anchor={P ? 'end' : 'middle'} s={P ? 19 : 20} w={800} warnBox={undefined} fill={PRI} />
-      <Dial x={P ? 76 : 250} y={P ? 285 : 384} k={k} o={fi(A, 'voltage3', 0.3)} lead={P ? 'M 76 264 L 76 150' : 'M 230 384 L 169 384'} />
+      {/* each floor's ground, and the two not quite at the same level */}
+      <GroundSign x={G1[0]} y={G1[1]} from={P ? 98 : 340} o={go} hi={Math.max(pk(A, 'floors3', 1.4, 0.3), pk(A, 'ground3', 1.4))} />
+      <GroundSign x={G2[0]} y={G2[1]} from={P ? 428 : 340} o={go} hi={Math.max(pk(A, 'floors3', 1.4, 0.6), pk(A, 'ground3', 1.4))} />
+      {LV.map(([x, base, h], i) => <GroundLevel key={i} x={x} base={base} h={h} level={lv} over={i ? ov : 0} o={lvO} hi={Math.max(pk(A, 'voltage3', 1.4), pk(A, 'ground3', 1.6))} />)}
+      {!P && lvO > 0.001 && (() => { const y = 402 - 52 * lv, y2 = y - 52 * ov; return <g opacity={lvO} fill="none"><path d={dOf(partialPts([[227, y], [733, y]], run(A, 'different3', 0.6, 0.5)))} stroke={SEC} strokeWidth="2.2" strokeDasharray="6 6" />{ov > 0.02 && <path d={`M 733 ${y2} L 724 ${y2} L 724 ${y}`} stroke={WARN} strokeWidth="3" />}</g> })()}
+      {[0, 1].map(i => <TLine key={i} x={P ? 380 : LV[i][0]} y={P ? LV[i][1] - 14 : 427} text="voltage" p={tp(A, 'voltage3', 'voltage')} o={old} anchor={P ? 'end' : 'middle'} s={P ? 19 : 20} w={700} halo={false} />)}
+      <TLine x={P ? 270 : 480} y={P ? 250 : 372} text="not quite equal" p={tp(A, 'different3', 'not quite equal', 0.4)} o={old} anchor="middle" s={P ? 19 : 20} w={700} />
+      <TLine x={P ? 270 : 480} y={P ? 278 : 404} text="ground difference" p={tp(A, 'ground3', 'ground difference')} o={old} anchor="middle" s={P ? 19 : 20} w={800} hi={P ? 0 : pk(A, 'ground3', 1.6)} />
     </g>
   )
 }
-// StrandPanel: two pairs of fiber strands, bracketed two and two
-function StrandPanel({ A, P }) {
-  const t = T0(A), o = fi(A, 'two4', 0.3, 0.5)
+// PairHero: the riser close up, with two pairs of fiber strands between the closets
+function PairHero({ A, P }) {
+  const t = T0(A), o = fi(A, 'two4', 0.3, 0.45)
   if (!(o > 0.001)) return null
-  const ys = P ? [578, 594, 616, 632] : [454, 470, 492, 508], x0 = P ? 40 : 600, x1 = P ? 392 : 790
-  const hop = run(A, 'case4', 0.5, 0.1), draw = run(A, 'two4', 0.8, 0.5)
-  const s1 = fi(A, 'sends4', 0.2), s2 = fi(A, 'receives4', 0.2)
-  const fast = A.on('faster5') ? 1 : 0.5, live = hop > 0.5 ? 2 : 0
-  const glow = [Math.max(pk(A, 'two4', 1.4, 0.8), pk(A, 'two4k2', 1.4)), Math.max(pk(A, 'two4', 1.4, 1.1), pk(A, 'spare4', 1.4), pk(A, 'case4', 1.2))]
-  const g5 = pk(A, 'glass5', 1.8), bx = x1 + 12, ly = [(ys[0] + ys[1]) / 2 + 7, (ys[2] + ys[3]) / 2 + 7]
+  const rst = 1 - A.p('#5', 0.3) // a new beat: both pairs healthy again
+  const hop = run(A, 'case4', 0.5, 0.1) * rst, draw = run(A, 'two4', 0.8, 0.5)
+  const s1 = fi(A, 'sends4', 0.2), s2 = fi(A, 'receives4', 0.2), named = fo(A, 'case4', 0.2)
+  const c = P ? [[152, 180], [330, 358]] : [[187, 215], [276, 304]], [e0, e1] = P ? [152, 418] : [232, 728]
+  const at = (q, d) => (P ? [d, mix(e0, e1, q)] : [mix(e0, e1, q), d])
+  const both = pk(A, 'glass5', 1.8), fast = A.on('faster5')
+  const glow = [Math.max(pk(A, 'two4', 1.4, 0.8), pk(A, 'two4k2', 1.4), pk(A, 'faster5', 1.8), both), Math.max(pk(A, 'two4', 1.4, 1.1), pk(A, 'spare4', 1.4), pk(A, 'case4', 1.2), pk(A, 'faster5', 1.8), both)]
+  const S = P ? [100, 158, 338, 254] : [252, 150, 456, 180], ro = fi(A, 'riser4', 0.3)
+  const L = P ? [[194, 262], [372, 262]] : [[480, 177], [480, 266]]
+  const an = P ? 'start' : 'middle', fs = P ? 19 : 20
   return (
-    <g opacity={o} data-obj="strand panel">
-      {[0, 1].map(j => glowR(x0 - 4, ys[j * 2] - 3, x1 - x0 + 8, ys[1] - ys[0] + 6, Math.max(glow[j], g5), 6) && <g key={j}>{glowR(x0 - 4, ys[j * 2] - 3, x1 - x0 + 8, ys[1] - ys[0] + 6, Math.max(glow[j], g5), 6)}</g>)}
-      {ys.map((y, i) => {
-        const lit = i < 2 ? 1 - 0.6 * hop : mix(0.5, 1, hop)
-        const send = i % 2 === 0, on = i < 2 ? (send ? s1 : s2) * (1 - hop) : hop
+    <g opacity={o} data-obj="fiber pairs">
+      {ro > 0.001 && <g opacity={ro}>{glowR(...S, pk(A, 'riser4', 1.8), 6)}<rect x={S[0]} y={S[1]} width={S[2]} height={S[3]} rx="6" fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="8 7" /></g>}
+      <TLine x={P ? 254 : 480} y={P ? 188 : 139} text="riser" p={tp(A, 'riser4', 'riser')} anchor="middle" s={fs} w={800} halo={false} />
+      {c.map(([d0, d1], j) => {
+        const lit = j ? 1 : 1 - 0.55 * hop, live = j ? hop : 1 - hop
         return (
-          <g key={i}>
-            <line x1={x0} y1={y} x2={mix(x0, x1, draw)} y2={y} stroke={PRI} strokeWidth="5" strokeLinecap="round" opacity={lit} />
-            <line x1={x0} y1={y} x2={mix(x0, x1, draw)} y2={y} stroke={BG} strokeWidth="1.6" opacity={lit} />
-            {on > 0.001 && (A.reduced ? [0.4] : [0, 0.5]).map(d => { const q = (t * fast + d) % 1, qq = send ? q : 1 - q, x = mix(x0, x1, qq); return <path key={d} d={send ? `M ${x + 7} ${y} L ${x - 5} ${y - 7} L ${x - 5} ${y + 7} Z` : `M ${x - 7} ${y} L ${x + 5} ${y - 7} L ${x + 5} ${y + 7} Z`} fill={PRI} stroke={BG} strokeWidth="1.5" opacity={on * clamp(q * 12) * clamp((1 - q) * 12)} /> })}
+          <g key={j}>
+            {P ? glowR(d0 - 5, e0, d1 - d0 + 10, e1 - e0, glow[j], 6) : glowR(e0, d0 - 5, e1 - e0, d1 - d0 + 10, glow[j], 6)}
+            {[d0, d1].map((d, i) => {
+              const send = i === 0, on = (send ? s1 : s2) * live
+              return (
+                <g key={i} opacity={lit}>
+                  <path d={dOf([at(0, d), at(draw, d)])} stroke={PRI} strokeWidth="9" fill="none" /><path d={dOf([at(0, d), at(draw, d)])} stroke={BG} strokeWidth="4" fill="none" />
+                  {on > 0.001 && (A.reduced ? [0.4] : [0, 0.34, 0.67]).map(f => { const q = (t * (fast ? 0.85 : 0.36) + f) % 1, e = at(send ? q : 1 - q, d), rot = (P ? 90 : 0) + (send ? 0 : 180); return <path key={f} d="M 12 0 L -8 -10 L -8 10 Z" transform={`translate(${e[0]} ${e[1]}) rotate(${rot})`} fill={PRI} stroke={BG} strokeWidth="2" opacity={on * clamp(q * 14) * clamp((1 - q) * 14)} /> })}
+                </g>
+              )
+            })}
           </g>
         )
       })}
-      {hop > 0.001 && <XBadge x={(x0 + x1) / 2} y={(ys[0] + ys[1]) / 2} s={0.7} o={hop} tone="neutral" />}
-      {[0, 1].map(j => { const a = ys[j * 2] - 5, b = ys[j * 2 + 1] + 5; return <path key={j} d={`M ${bx} ${a} L ${bx + 8} ${a} L ${bx + 8} ${b} L ${bx} ${b}`} fill="none" stroke={SEC} strokeWidth="2.4" opacity={draw * (j === live / 2 ? 1 : 0.7)} /> })}
-      <TLine x={bx + 18} y={mix(ly[0], ly[1], hop)} text="link 1" p={tp(A, 'two4k2', 'link 1')} s={P ? 19 : 20} w={800} />
-      <TLine x={bx + 18} y={ly[1]} text="spare" p={tp(A, 'spare4', 'spare')} o={fo(A, 'case4', 0.15)} s={P ? 19 : 20} w={800} />
+      <TLine x={P ? 194 : 330} y={P ? 312 : 177} text="one sends" p={tp(A, 'sends4', 'one sends')} o={named} anchor={an} s={fs} w={700} />
+      <TLine x={P ? 194 : 330} y={P ? 338 : 242} text="one receives" p={tp(A, 'receives4', 'one receives')} o={named} anchor={an} s={fs} w={700} />
+      <TLine x={mix(L[0][0], L[1][0], hop)} y={mix(L[0][1], L[1][1], hop)} text="link 1" p={tp(A, 'two4k2', 'link 1')} anchor={an} s={fs} w={800} />
+      <TLine x={L[1][0]} y={L[1][1]} text="spare" p={tp(A, 'spare4', 'spare')} o={Math.max(fo(A, 'case4', 0.15), 1 - rst)} anchor={an} s={fs} w={800} />
+      {hop > 0.001 && <XBadge x={P ? 166 : 480} y={P ? 285 : 201} s={1} o={hop} tone="neutral" />}
     </g>
   )
 }
 function BackboneFiber({ A, P }) {
   const G = buildingGeo(P), t = T0(A), fs = P ? 19 : 22
-  const back = fi(A, 'two4', 0.4, 0.4)
+  const back = fi(A, 'climbs5', 0.4, 0.3)
   const bo = Math.max(fo(A, 'electricity2', 0.35), back)
-  const close = fi(A, 'electricity2', 0.35, 0.3) * fo(A, 'two4', 0.35)
+  const close = fi(A, 'electricity2', 0.35, 0.3) * fo(A, 'climbs5', 0.35)
   const rowsO = fo(A, 'two4', 0.3)
   const rx = P ? [36, 36, 36] : [60, 360, 590], ry = P ? [528, 558, 588] : [456, 456, 456]
   const rowT = ['distance', 'speed', 'electricity'], rowK = ['distance0', 'speed1', 'electricity2']
@@ -844,7 +934,7 @@ function BackboneFiber({ A, P }) {
   const swap = run(A, 'modules1', 0.9, 0.3), modO = fi(A, 'modules1', 0.25)
   const ends = P ? [[358, 279, 1], [421, 372, -1]] : [[545, 238, 1], [664, 324, 1]]
   const flameK = fi(A, 'fire5', 0.2) * (1 - A.p('fire5', 0.7, 0.8)), fl = P ? [184, 322] : [355, 276]
-  const riserText = P ? 'riser rated' : 'riser rated (OFNR)', plenumText = P ? 'or plenum' : 'or plenum (OFNP)'
+  const riserText = 'riser rated', plenumText = 'plenum: stricter, for air spaces above ceilings'
   const b5 = fi(A, 'multimode5', 0.2)
   return (
     <g>
@@ -853,12 +943,12 @@ function BackboneFiber({ A, P }) {
         mdf={{ label: 'MDF', fullO: 0 }}
         slots={Object.fromEntries(ALL_SLOTS.map(k => [k, { o: k === 'fdp' ? 1 : 0.45, labelO: 0, hi: k === 'fdp' ? Math.max(pk(A, 'link0', 1.4, 0.7), pk(A, 'modules1', 1.6)) : 0 }]))}
         idf={{ o: 1, label: 'IDF-2', gear: [1, 1, 1], gearHi: [0, pk(A, 'whole1', 1.6, 0.6), Math.max(pk(A, 'link0', 1.2), pk(A, 'modules1', 1.6))], lights: 1 }}
-        riser={{ hi: Math.max(pk(A, 'riser4', 2.4), pk(A, 'climbs5', 2), pk(A, 'riser5', 1.4), pk(A, 'fire5', 1.6)) }}
+        riser={{ hi: Math.max(pk(A, 'climbs5', 2), pk(A, 'riser5', 1.4), pk(A, 'fire5', 1.6)) }}
         rooms={{ jackHi: G.rooms.map((_, i) => (i === 1 ? pk(A, 'desk1', 1.6) : 0)) }}
         runs={G.rooms.map((_, i) => ({ p: 1, o: mix(0.4, 1, Math.max(i === 1 ? fi(A, 'desk1', 0.25) : 0, fi(A, 'whole1', 0.25)) * fo(A, 'faster1', 0.4)), hi: Math.max(i === 1 ? pk(A, 'desk1', 1.8) : 0, pk(A, 'whole1', 1.6)), dot: Math.max(i === 1 ? moving(run(A, 'desk1', 1.4, 0.2)) : 0, four[0], four[1]) }))}
         bb={{
           o: 1, p: run(A, 'link0', 0.9), fiber: fi(A, 'fiber0', 0.4), thick: fi(A, 'faster1', 0.4),
-          hi: Math.max(pk(A, 'link0', 1.8), pk(A, 'fiber0', 1.4), pk(A, 'faster1', 1.8), pk(A, 'glass1', 2.2), pk(A, 'two4', 1.4, 0.8), pk(A, 'climbs5', 1.8)),
+          hi: Math.max(pk(A, 'link0', 1.8), pk(A, 'fiber0', 1.4), pk(A, 'faster1', 1.8), pk(A, 'glass1', 2.2), pk(A, 'climbs5', 1.8)),
           pulse: fi(A, 'fiber0', 0.3), pulse2: fi(A, 'fiber1', 0.3), wait: fi(A, 'grow1', 0.3) * fo(A, 'electricity2', 0.3),
         }}
       >
@@ -867,21 +957,20 @@ function BackboneFiber({ A, P }) {
           const old = 1 - clamp(swap * 2), nw = clamp(swap * 2 - 1)
           return (
             <g key={i} opacity={modO}>
-              <Optic x={x + d * 34 * (1 - old)} y={y} rot={d > 0 ? 90 : -90} s={0.6} o={old} hi={pk(A, 'modules1', 0.6)} />
-              <Optic x={x + d * 34 * (1 - nw)} y={y} rot={d > 0 ? 90 : -90} s={0.6} o={nw} hi={pk(A, 'modules1', 1.2, 1)} />
+              <Optic x={x + d * 34 * (1 - old)} y={y} rot={d > 0 ? 90 : -90} s={P ? 1 : 0.6} o={old} hi={pk(A, 'modules1', 0.6)} />
+              <Optic x={x + d * 34 * (1 - nw)} y={y} rot={d > 0 ? 90 : -90} s={P ? 1 : 0.6} o={nw} hi={pk(A, 'modules1', 1.2, 1)} />
             </g>
           )
         })}
         {flameK > 0.001 && <g transform={`translate(${fl[0]} ${fl[1] + 10 * (1 - flameK)}) scale(${(P ? 0.75 : 0.95) * mix(0.4, 1, flameK) * (1 + (A.reduced ? 0 : 0.06 * Math.sin(t * 14)))})`} opacity={clamp(flameK * 1.5)}><Glyph kind="fire24" c={WARN} /></g>}
         {fi(A, 'fire5', 0.2, 1.4) > 0.001 && !A.reduced && [0, 1, 2].map(i => { const q = clamp(A.since('fire5') - 1.3 - i * 0.22); return q > 0 && q < 1 ? <circle key={i} cx={fl[0] + Math.sin(q * 5 + i) * 5} cy={fl[1] - 2 - 26 * q} r={4 + 4 * q} fill="none" stroke={SEC} strokeWidth="2" opacity={1 - q} /> : null })}
         {/* the riser's name */}
-        {P ? <OnPill x={186} y={206} text="riser" anchor="end" s={19} w={800} p={tp(A, 'riser4', 'riser')} o={fi(A, 'riser4', 0.2) * fo(A, 'climbs5', 0.3)} />
-          : <TLine x={384} y={82} text="riser" anchor="middle" s={20} w={800} p={tp(A, 'riser4', 'riser')} o={fo(A, 'climbs5', 0.3)} />}
-        {P && fi(A, 'riser4', 0.2) > 0.001 && <line x1="193" y1="200" x2="204" y2="200" stroke={SEC} strokeWidth="2.4" opacity={fi(A, 'riser4', 0.2)} />}
+        {P && fi(A, 'riser5', 0.2) > 0.001 && <line x1="193" y1="200" x2="204" y2="200" stroke={SEC} strokeWidth="2.4" opacity={fi(A, 'riser5', 0.2)} />}
         {P ? <OnPill x={186} y={206} text={riserText} anchor="end" s={19} w={800} p={tp(A, 'riser5', riserText)} o={fi(A, 'riser5', 0.2)} hi={pk(A, 'riser5', 1.4)} />
           : <TLine x={384} y={82} text={riserText} anchor="middle" s={20} w={800} p={fi(A, 'riser5', 0.2)} o={fi(A, 'riser5', 0.2)} />}
-        {P ? <OnPill x={186} y={236} text={plenumText} anchor="end" s={19} w={800} p={tp(A, 'plenum5', plenumText)} o={fi(A, 'plenum5', 0.2)} hi={pk(A, 'plenum5', 1.4)} />
-          : <TLine x={484} y={82} text={plenumText} s={20} w={800} p={tp(A, 'plenum5', plenumText)} />}
+        <TLine x={P ? 270 : 466} y={P ? 87 : 82} text={plenumText} anchor={P ? 'middle' : 'start'} s={P ? 19 : 20} w={800} p={tp(A, 'plenum5', plenumText)} />
+        {/* the air spaces above the ceilings */}
+        {[G.f2, G.f1].map((f, i) => { const k = Math.max(0.8 * pk(A, 'plenum5', 1.6), pk(A, 'ceilings5', 1.9)); return k > 0.001 ? <rect key={i} x={f.x0 ?? (P ? 24 : 60)} y={f.band[0]} width={P ? 492 : 780} height={f.band[1] - f.band[0]} fill={WARN} opacity={0.34 * k} /> : null })}
       </Building>
       <TwoClosets A={A} P={P} o={close} />
       {/* the three reasons */}
@@ -920,7 +1009,6 @@ function BackboneFiber({ A, P }) {
         </g>
       )}
       <TLine x={P ? 60 : 384} y={P ? 620 : 494} text="new modules, same glass" p={tp(A, 'modules1', 'new modules,') * 0.522 + tp(A, 'glass1', 'same glass') * 0.478} o={fo(A, 'electricity2', 0.2)} s={P ? 19 : 20} w={800} />
-      <StrandPanel A={A} P={P} />
       <TLine x={P ? 40 : 60} y={P ? 548 : 480} text="2 pairs, single-mode" p={tp(A, 'two4', '2 pairs, single-mode', 0.4)} o={fo(A, 'multimode5', 0.12)} s={P ? 19 : 22} w={800} />
       {b5 > 0.001 && (
         <g>
@@ -1016,7 +1104,7 @@ function PostTown({ A, P, G, o }) {
       {fi(A, 'truck1', 0.2) > 0.001 && <Truck x={mix(tx0, tx1, clamp(pos))} y={ty} s={P ? 1 : 1.3} left={left ? 1 : 0} o={fi(A, 'truck1', 0.25)} load={pin ? (cyc < 0.5 ? 4 : 0) : d2 > 0.001 || loadK > 0.95 ? 4 : 0} />}
       {loadK > 0.001 && loadK < 0.95 && [0, 1, 2, 3].map(i => <Envelope key={i} at={lerpP([G.bx - 24 + i * 16, G.ground - (P ? 74 : 92)], [tx0, ty - 4], clamp(loadK * 1.5 - i * 0.12))} s={0.5} />)}
       {aq > 0 && fo(A, 'same2', 0.3) > 0.001 && <Envelope at={pointAlong(al, aq)} s={P ? 0.55 : 0.75} o={fo(A, 'same2', 0.3)} />}
-      <TagPill x={G.bx} y={P ? 88 : 98} text="where it breaks" anchor="middle" warn={1} o={fi(A, 'breaks2', 0.25) * fo(A, 'same2', 0.3)} />
+      <TagPill x={G.bx} y={P ? 88 : 98} text="the comparison stops here" anchor="middle" warn={1} o={fi(A, 'breaks2', 0.25) * fo(A, 'same2', 0.3)} />
     </g>
   )
 }
@@ -1039,13 +1127,13 @@ function PostOffice({ A, P }) {
   const w01 = [...revPts(postWire(G, 0)), hub, ...postWire(G, 1)]
   const loopOn = (fi(A, 'talk2', 0.2) * fo(A, 'exam2', 0.2)) + (fi(A, 'breaks3', 0.4) * fo(A, 'cords3', 0.3)) + pinK
   const down = [...revPts(postWire(G, 0)), hub, ...postBB(G)], up = [...revPts(postBB(G)), hub, ...postWire(G, 3)]
-  const tags = Math.max(fo(A, 'breaks3', 0.3), fi(A, 'ten4', 0.3) * (1 - pinK))
+  const tags = Math.max(fo(A, 'breaks3', 0.3), fi(A, 'ten4', 0.3) * fo(A, 'sends4', 0.3))
   const pcK = fi(A, 'floor2pc4', 0.35)
   // the lab's DHCP request and its answer
-  const chip = P ? { w: 66, dy: -20 } : { w: 74, dy: -24 }
+  const wordY = P ? 346 : 304, wordX = x => clamp(x, P ? 96 : 150, P ? 440 : 760)
   const reqIn = run(A, 'dhcp4', 2.4, 0.2), reqDown = run(A, 'down4', 0.9, 0.1)
   const reqAt = reqDown > 0.001 ? lerpP(hub, [M[2] - (P ? 40 : 55), G.pair[0]], reqDown) : pointAlong([[G.hx[0], G.jy + 11 * G.js], [G.hx[0], G.wire[0]], [I[2], G.wire[0]], hub], reqIn)
-  const copy = run(A, 'ten4', 0.7), ans = run(A, 'sends4', 1, 0.15)
+  const ans = run(A, 'sends4', 1, 0.15)
   const ansPts = [[M[2] - 20, G.pair[0]], [I[0], G.pair[0]], hub, [I[2], G.wire[0]], [G.hx[0], G.wire[0]]]
   const chips = [['servers3', 'servers', P ? 36 : 60], ['internet3', 'internet', P ? 160 : 196], ['every3', 'other VLANs', P ? 290 : 340]]
   const chipO = fo(A, 'cords3', 0.4, 0.9)
@@ -1108,7 +1196,7 @@ function PostOffice({ A, P }) {
           {glowR(I[0], I[1], I[2] - I[0], I[3] - I[1], Math.max(pk(A, 'idf0', 1.2), pk(A, 'access2', 1.8), pk(A, 'blink3', 1.6), pk(A, 'idf5', 1.8)), 6)}
           <rect x={I[0]} y={I[1]} width={I[2] - I[0]} height={I[3] - I[1]} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.6" />
           <Txt x={(I[0] + I[2]) / 2} y={I[1] + 26} s={S} w={800}>IDF-2</Txt>
-          <RackArt kind="switch" x0={I[0] + 12} x1={I[2] - 12} y0={I[1] + 42} h={24} art={[I[0] + 18, I[2] - 18]} lights={1} t={t} reduced={A.reduced} hi={Math.max(pk(A, 'access2', 1.8), pk(A, 'blink3', 1.6), pk(A, 'access5', 1.6))} />
+          <RackArt kind="switch" x0={I[0] + 12} x1={I[2] - 12} y0={I[1] + 42} h={24} art={[I[0] + 18, I[2] - 18]} lights={1} t={t} reduced={A.reduced} hi={Math.max(pk(A, 'access2', 1.8), pk(A, 'group2', 1.8), pk(A, 'blink3', 1.6), pk(A, 'access5', 1.6))} />
           {fi(A, 'blink3', 0.2) * fo(A, 'lab4', 0.3) > 0.001 && [0, 1, 2, 3].map(i => <circle key={i} cx={I[0] + 24 + i * ((I[2] - I[0] - 48) / 3)} cy={I[1] + 75} r="4.5" fill={OK} opacity={fi(A, 'blink3', 0.2) * fo(A, 'lab4', 0.3) * (A.reduced || Math.floor(t * 3 + i * 1.7) % 2 ? 1 : 0.25)} />)}
         </g>
       )}
@@ -1125,6 +1213,13 @@ function PostOffice({ A, P }) {
           </g>
         ) : null
       })}
+      {/* one VLAN: some of the switch's ports, set apart as a group */}
+      {fi(A, 'group2', 0.25) * fo(A, 'staff2', 0.3) > 0.001 && (() => { const x0 = G.hx[0] - 26 * G.js, x1 = G.hx[1] + 26 * G.js, y0 = G.jy - 24 * G.js, y1 = G.jy + 24 * G.js; return (
+        <g opacity={fi(A, 'group2', 0.25) * fo(A, 'staff2', 0.3)}>
+          {[0, 1].map(i => <path key={i} d={dOf(postWire(G, i))} fill="none" stroke={WARN} strokeWidth="9" opacity="0.3" />)}
+          <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="10" fill="none" stroke={PRI} strokeWidth="2.8" strokeDasharray="8 6" strokeDashoffset={-t * 14} />
+        </g>
+      ) })()}
       <TLine x={P ? 436 : 780} y={P ? 470 : 422} text="horizontal" p={tp(A, 'horizontal1', 'horizontal')} o={Math.max(fo(A, 'same2', 0.3), pinK)} anchor="middle" s={S} w={800} />
       {/* VLANs */}
       {fi(A, 'staff2', 0.2) * tags > 0.001 && (
@@ -1132,7 +1227,7 @@ function PostOffice({ A, P }) {
           {(() => { const xa = G.hx[0] - 14 * G.js, xb = G.hx[1] + 14 * G.js, y = G.jy - (P ? 20 : 22); return <path d={`M ${xa} ${y + 6} L ${xa} ${y} L ${xb} ${y} L ${xb} ${y + 6}`} fill="none" stroke={SEC} strokeWidth="2.2" opacity={fi(A, 'staff2', 0.3)} /> })()}
           <TLine x={(G.hx[0] + G.hx[1]) / 2} y={P ? 346 : 298} text="staff" p={tp(A, 'staff2', 'staff')} anchor="middle" s={S} w={800} />
           <TLine x={(G.hx[0] + G.hx[1]) / 2} y={P ? 370 : 321} text="VLAN 10" p={tp(A, 'staff2', 'VLAN 10', 0.25)} anchor="middle" s={S} w={700} />
-          {P ? <TLine x={514} y={A.b >= 4 ? 496 : 470} text="exam VLAN 20" p={tp(A, 'exam2', 'exam VLAN 20')} anchor="end" s={19} w={800} />
+          {A.b >= 4 ? null : P ? <TLine x={514} y={470} text="exam VLAN 20" p={tp(A, 'exam2', 'exam VLAN 20')} anchor="end" s={19} w={800} />
             : <g><TLine x={G.hx[3]} y={298} text="exam" p={tp(A, 'exam2', 'exam')} anchor="middle" s={S} w={800} /><TLine x={G.hx[3]} y={321} text="VLAN 20" p={tp(A, 'exam2', 'VLAN 20', 0.2)} anchor="middle" s={S} w={700} /></g>}
         </g>
       )}
@@ -1150,18 +1245,14 @@ function PostOffice({ A, P }) {
       <LabStrip P={P} y={P ? 576 : 448} lab="35" text={P ? "step 3 · floor 2's switch" : 'step 3 · the second-floor switch'} o={fi(A, 'lab4', 0.3) * (1 - pinK)} p={tp(A, 'lab4', 'Lab 35 · step 3 · the second-floor switch')} hi={pk(A, 'lab4', 1.4)}
         sub={P ? 'DHCP crosses the trunk' : 'DHCP crosses the backbone trunk'} subP={tp(A, 'down4', 'DHCP crosses the backbone trunk')} />
       <TLine x={P ? 392 : G.hx[0]} y={P ? 470 : 422} text="Floor2PC" p={tp(A, 'floor2pc4', 'Floor2PC')} o={1 - pinK} anchor="middle" s={S} w={800} />
+      {/* one dot on the wire, its word riding above it */}
       {fi(A, 'dhcp4', 0.2) * fo(A, 'sends4', 0.3) > 0.001 && (
-        <g opacity={fo(A, 'sends4', 0.3)}>
-          {copy > 0.001 && reqDown < 0.999 && (
-            <g opacity={1 - reqDown}>
-              <Dot at={pointAlong([hub, ...postWire(G, 1)], copy)} r={7} />
-              <XBadge x={I[2] + (P ? 16 : 30)} y={G.wire[3] + (P ? 8 : 6)} s={P ? 0.55 : 0.65} o={fi(A, 'ten4', 0.2, 0.35)} tone="neutral" />
-            </g>
-          )}
-          <TagPill x={reqAt[0]} y={reqAt[1]} text="DHCP" anchor="middle" o={fi(A, 'dhcp4', 0.2)} glow={pk(A, 'dhcp4', 1.4)} />
+        <g opacity={fi(A, 'dhcp4', 0.2) * fo(A, 'sends4', 0.3)}>
+          {pk(A, 'dhcp4', 1.4) > 0.001 && <circle cx={reqAt[0]} cy={reqAt[1]} r="18" fill={WARN} opacity={0.4 * pk(A, 'dhcp4', 1.4)} />}
+          <Dot at={reqAt} r={8.5} /><Txt x={wordX(reqAt[0])} y={wordY} s={S} w={800}>DHCP request</Txt>
         </g>
       )}
-      {ans > 0.001 && !pin && (() => { const e = pointAlong(ansPts, ans); return <TagPill x={P ? Math.min(e[0], 456) : e[0]} y={e[1] + (P ? -2 : 0)} text="address" anchor="middle" o={fi(A, 'sends4', 0.2, 0.15)} glow={pk(A, 'sends4', 1.4, 0.3)} /> })()}
+      {ans > 0.001 && !pin && (() => { const e = pointAlong(ansPts, ans); return <g opacity={fi(A, 'sends4', 0.2, 0.15)}>{pk(A, 'sends4', 1.4, 0.3) > 0.001 && <circle cx={e[0]} cy={e[1]} r="18" fill={WARN} opacity={0.4 * pk(A, 'sends4', 1.4, 0.3)} />}<Dot at={e} r={8.5} /><Txt x={wordX(e[0])} y={wordY} s={S} w={800}>address</Txt></g> })()}
       <OrderTracker P={P} fill={[1, 1]} />
     </g>
   )

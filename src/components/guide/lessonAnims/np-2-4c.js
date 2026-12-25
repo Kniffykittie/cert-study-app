@@ -203,15 +203,22 @@ function SwitchBar({ P, box, o = 1, lit = 0, hi = 0 }) {
 // ====================================================================================================================
 // 16 · panel — The patch panel (`patch-panel`)
 // ====================================================================================================================
+// the middle of the switch bar's top-row port i (RackArt's own spacing for a two-row switch)
+function swPort(P, box, i) {
+  const [x0, y0, x1, y1] = box, a0 = x0 + 28 + bw('switch', P ? 19 : 20, 800), a1 = x1 - 12, aw = a1 - a0, up = Math.min(30, aw * 0.2)
+  const q = Math.min(8, (y1 - y0) * 0.22), k = Math.min(24, Math.floor((aw - up) / Math.max(q * 1.4, 6)))
+  return [a0 + ((aw - up) / k) * (i + 0.5), (y0 + y1) / 2 - q * 0.75]
+}
 function panelGeo(P) {
+  const sw = P ? [120, 440, 420, 484] : [440, 320, 860, 364], [X, Y] = swPort(P, sw, 4)
   return P
     ? { count: [270, 294], zoom: [36, 332, 336, 520], punched: [40, 316], tool: [348, 380], contacts: [186, 546], pairs: [[36, 560, 504, 596], [36, 602, 504, 638]],
-      reasons: [[40, 566], [40, 596], [40, 626]], sw: [120, 440, 420, 484], bypass: [[516, 290], [446, 290], [446, 410], [330, 410], [330, 440]], bypassQ: [446, 350], bypassL: [505, 316], ends: [[88, 344], [256, 344]],
-      roomY: [76, 124], rooms: [[30, 116], [342, 428]], portTop: 144, cordA: [[55, 174], [55, 190], [16, 190], [16, 462], [120, 462]], cordB: [[367, 174], [367, 190], [387, 190], [387, 440]], ghost: [[406, 174], [406, 190], [426, 190], [426, 330]],
+      reasons: [[40, 566], [40, 596], [40, 626]], sw, bypass: [[516, 290], [446, 290], [446, 410], [330, 410], [330, 440]], bypassQ: [446, 350], bypassL: [505, 316], ends: [[88, 344], [256, 344]],
+      roomY: [76, 124], rooms: [[30, 116], [342, 428]], portTop: 144, cordA: [[55, 174], [55, 190], [16, 190], [16, 424], [X, 424], [X, Y]], cordB: [[367, 174], [367, 190], [387, 190], [387, 424], [X, 424], [X, Y]], okAt: [409, 276],
       patched: [270, 512], label: [270, 336], parts: [[150, 390], [270, 390], [390, 390]], count16: [36, 450], spare: [504, 450], strip: 568, isnt: [270, 316], tiles: [[36, 336, 504, 408], [36, 420, 504, 492], [36, 504, 504, 576]] }
     : { count: [480, 276], zoom: [60, 296, 360, 486], punched: [384, 330], tool: [384, 372], contacts: [210, 509], pairs: [[392, 300, 892, 380], [392, 398, 892, 478]],
-      reasons: [[60, 330], [60, 390], [60, 450]], sw: [440, 320, 860, 364], bypass: [[912, 276], [650, 276], [650, 320]], bypassQ: [650, 292], bypassL: [890, 264], ends: [[530, 440], [742, 440]],
-      roomY: [74, 132], rooms: [[74, 194], [330, 450]], portTop: 167, cordA: [[112, 208], [112, 262], [470, 262], [470, 320]], cordB: [[368, 208], [368, 262], [470, 262], [470, 320]], ghost: [[400, 208], [400, 278], [500, 278], [500, 320]],
+      reasons: [[60, 330], [60, 390], [60, 450]], sw, bypass: [[912, 276], [650, 276], [650, 320]], bypassQ: [650, 292], bypassL: [890, 264], ends: [[530, 440], [742, 440]],
+      roomY: [74, 132], rooms: [[74, 194], [330, 450]], portTop: 167, cordA: [[112, 208], [112, 262], [X, 262], [X, Y]], cordB: [[368, 208], [368, 262], [X, 262], [X, Y]], okAt: [390, 248],
       patched: [660, 440], label: [620, 324], parts: [[490, 378], [620, 378], [750, 378]], count16: [440, 424], spare: [880, 424], strip: 450, isnt: [480, 288], tiles: [[60, 312, 320, 456], [350, 312, 610, 456], [640, 312, 900, 456]] }
 }
 const REASONS = ['1 solid vs stranded', '2 moves = one cord', '3 labels']
@@ -335,8 +342,15 @@ function PanelScene({ A, P, t }) {
       {/* the cord in front, the rooms behind */}
       {cordO > 0.001 && b < 5 && (
         <g>
-          <Cable pts={cordPts} d={cordSway ? `M ${cordPts[0][0]} ${cordPts[0][1]} ${cordPts.slice(1, -1).map(p => `L ${(p[0] + (P ? cordSway * 0.4 : 0)).toFixed(1)} ${(p[1] + cordSway).toFixed(1)}`).join(' ')} L ${cordPts[cordPts.length - 1].join(' ')}` : undefined} o={cordO * (cordKey ? 0.6 + 0.4 * Math.abs(move * 2 - 1) : 1)} hi={b === 3 ? glowOn(A, 'move3', 1.6) : 0} />
-          {(b === 2 || (b === 3 && roomsO < 0.99)) && <StoryGlyph kind="padlock" x={S.ports[0][0] + 26} y={P ? 98 : 112} s={0.95} o={pp(A, 'still2', 0.3, 0.1) * (1 - roomsO)} />}
+          <Cable pts={cordPts} d={cordSway ? `M ${cordPts[0][0]} ${cordPts[0][1]} ${cordPts.slice(1, -1).map(p => `L ${(p[0] + (P ? cordSway * 0.4 : 0)).toFixed(1)} ${(p[1] + cordSway).toFixed(1)}`).join(' ')} L ${cordPts[cordPts.length - 1].join(' ')}` : undefined} o={cordO * (cordKey ? 0.6 + 0.4 * Math.abs(move * 2 - 1) : 1)} hi={b === 3 ? Math.max(glowOn(A, 'move3', 1.6), glowOn(A, 'already3', 2)) : 0} />
+          <rect x={G.cordA[G.cordA.length - 1][0] - 5} y={G.cordA[G.cordA.length - 1][1] - 6} width="10" height="11" rx="2" fill={PRI} opacity={cordO} />
+          {(b === 2 || (b === 3 && roomsO < 0.99)) && (
+            <g opacity={pp(A, 'still2', 0.3, 0.1) * (1 - roomsO)}>
+              {/* a pin through the wall cable: it stays put */}
+              <g transform={`translate(${S.ports[0][0]} ${P ? 104 : 118})`} data-obj="pin"><path d="M 5 -5 L 17 -17" stroke={PRI} strokeWidth="3" strokeLinecap="round" /><circle cx="0" cy="0" r="3" fill={PRI} /><circle cx="20" cy="-20" r="8" fill={WARN} stroke={PRI} strokeWidth="2" /></g>
+              <Lt x={S.ports[0][0] + 36} y={P ? 110 : 122} s={fs} w={800} anchor="start">held still</Lt>
+            </g>
+          )}
         </g>
       )}
       {roomsO > 0.001 && b < 5 && (
@@ -354,9 +368,10 @@ function PanelScene({ A, P, t }) {
           <Dev type="pc" x={pc[0]} y={pc[1] - (P ? 22 : 34) * Math.sin(Math.PI * pcK) * 0} s={P ? 0.5 : 0.68} t={T} reduced={A.reduced} />
         </g>
       )}
-      {b === 3 && on(A, 'nothing3', -0.2) && (
-        <g opacity={pp(A, 'nothing3', 0.2, -0.2)}>
-          <Cable pts={G.ghost} o={P ? 0 : 1} dash="7 6" w={3.4} />
+      {/* the what-if: a cord from port 9 is already there, so nothing moves */}
+      {b === 3 && on(A, 'already3') && (
+        <g opacity={pp(A, 'already3', 0.25)}>
+          <OkDot x={G.okAt[0]} y={G.okAt[1]} r={11} o={1} />
           <Pill x={G.patched[0]} y={G.patched[1]} text="already patched? move nothing" s={fs} tone="ok" />
         </g>
       )}
@@ -422,7 +437,7 @@ function PanelScene({ A, P, t }) {
 }
 // b6: a slice of the rack (panel, cable manager, switch) with its cords: gathered, then a tangle
 function CordSlice({ A, P }) {
-  const R = P ? { x: 60, w: 420, y1: 446, u: 62 } : { x: 280, w: 400, y1: 392, u: 62 }
+  const R = P ? { x: 36, w: 468, y1: 452, u: 74 } : { x: 220, w: 520, y1: 400, u: 82 }
   const a0 = R.x + 34, a1 = R.x + R.w - 34, fs = P ? 19 : 20
   const pY = R.y1 - 2.5 * R.u, mY = R.y1 - 1.5 * R.u, sY = R.y1 - 0.5 * R.u
   const pX = i => a0 + ((a1 - a0) / 24) * (i + 0.5), gap = (a1 - a0 - 30) / 24, sX = i => a0 + gap * (i + 0.5)
@@ -436,13 +451,13 @@ function CordSlice({ A, P }) {
     const neat = [a, [a[0], mY - 6], [mix(a[0], z[0], 0.5), mY + 2], [z[0], mY + 8], z]
     const mess = [a, [a[0] + (i % 2 ? 46 : -34), mY + 4 + tw(i) * 2], [mix(a[0], z[0], 0.3) + (i % 3 - 1) * 60, R.y1 + 18 + tw(i) * 2.4], [z[0] + (i % 2 ? -52 : 44), sY + 26 - tw(i)], z]
     let pts = loose.map((p, j) => lerpP(lerpP(p, neat[j], gather), mess[j], tan))
-    if (i === 3) { const to = [R.x + R.w + (P ? -30 : 50), R.y1 + (P ? 66 : 46)]; pts = pts.map((p, j) => (j < 3 ? p : lerpP(p, [to[0] - (j === 3 ? 60 : 0), to[1] + (j === 3 ? 6 : 0)], pull))) }
+    if (i === 3) { const to = [R.x + R.w + (P ? -52 : 50), R.y1 + (P ? 86 : 46)]; pts = pts.map((p, j) => (j < 3 ? p : lerpP(p, [to[0] - (j === 3 ? 60 : 0), to[1] + (j === 3 ? 6 : 0)], pull))) }
     return pts
   }
   const handAt = P ? lerpP([516, 560], [sX(12) + 26, sY + 22], reach) : lerpP([860, 470], [sX(12) + 34, sY + 20], reach)
-  const hand = lerpP(handAt, [R.x + R.w + (P ? -14 : 66), R.y1 + (P ? 72 : 52)], pull)
+  const hand = lerpP(handAt, [R.x + R.w + (P ? -36 : 66), R.y1 + (P ? 92 : 52)], pull)
   const bl = pp(A, 'blocks6', 0.35), yB = R.y1 + (P ? 48 : 46)
-  const mir = P ? [270, 150] : [800, 180]
+  const mir = P ? [270, 158] : [836, 220]
   return (
     <g>
       <RackElevation P={P} t={clk(A)} reduced={A.reduced} o={o} x={R.x} w={R.w} y1={R.y1} u={R.u} n={3} items={[
@@ -458,11 +473,11 @@ function CordSlice({ A, P }) {
       <g opacity={io(A, 'pretty6', 'easy6', 0.25, 0.3)}>
         <ShopGlyph kind="mirror" x={mir[0] - (P ? 0 : 0)} y={mir[1]} s={P ? 1.3 : 1.7} /><XBadge x={mir[0] + 26} y={mir[1] + 14} s={0.72} tone="neutral" />
       </g>
-      {bl > 0.001 && [0.22, 0.5, 0.78].map((f, i) => <AirStream key={i} pts={[[R.x + R.w * f, P ? 610 : 516], [R.x + R.w * f, yB]]} o={bl} t={clk(A) + i * 0.2} reduced={A.reduced} />)}
+      {bl > 0.001 && [0.22, 0.5, 0.78].map((f, i) => <AirStream key={i} pts={[[R.x + R.w * f, P ? 610 : 516], [R.x + R.w * f, yB]]} o={bl * (P && i === 2 ? 1 - reach : 1)} t={clk(A) + i * 0.2} reduced={A.reduced} />)}
       <OnPill x={P ? 90 : 250} y={P ? 570 : 480} text={P ? 'no air' : 'air blocked'} anchor={P ? 'middle' : 'end'} s={fs} w={800} stroke={WARN} o={P ? 0 : bl} />
       {P && <OnPill x={270} y={636} text="air blocked" s={fs} w={800} stroke={WARN} o={bl} />}
       <ShopGlyph kind="hand" x={hand[0] + 16} y={hand[1]} s={-1.5} o={reach} rot={0} />
-      <OnPill x={P ? 506 : 892} y={P ? 488 : 410} text="the wrong one" anchor="end" s={fs} w={800} stroke={WARN} o={pp(A, 'pull6', 0.2, 0.3)} />
+      <OnPill x={P ? 506 : 928} y={P ? 486 : 408} text="the wrong one" anchor="end" s={fs} w={800} stroke={WARN} o={pp(A, 'pull6', 0.2)} />
     </g>
   )
 }
@@ -475,8 +490,8 @@ function CordSlice({ A, P }) {
 const LANES = [-54, -18, 18, 54], TIGHT = [-76, -60, -44, -28]
 function fiberGeo(P) {
   return P
-    ? { P, axis: 170, box: [40, 140, 500, 512], in0: 96, back: 140, front: 512, clamp: [154, 178], fan: 206, tray: [232, 396], trayV: [-100, 100], join: 314, coil: [[44, 274], [44, 354]], coilR: 36, lc: 470, cass: [400, 494], plug: [300, 386] }
-    : { P, axis: 260, box: [110, 120, 620, 400], in0: 24, back: 110, front: 620, clamp: [126, 152], fan: 184, tray: [226, 434], trayV: [-94, 94], join: 330, coil: [[36, 278], [36, 382]], coilR: 46, lc: 572, cass: [452, 602], plug: [320, 438] }
+    ? { P, axis: 170, box: [40, 140, 500, 512], in0: 96, back: 140, front: 512, clamp: [154, 178], fan: 206, tray: [232, 396], trayV: [-100, 100], join: 314, coil: [274, 354], coilR: 38, lc: 470, cass: [400, 494], plug: [300, 386] }
+    : { P, axis: 260, box: [110, 120, 620, 400], in0: 24, back: 110, front: 620, clamp: [126, 152], fan: 184, tray: [226, 434], trayV: [-94, 94], join: 330, coil: [278, 382], coilR: 46, lc: 572, cass: [452, 602], plug: [320, 438] }
 }
 const uv = (G, u, v) => (G.P ? [G.axis + v, u] : [u, G.axis + v])
 const uvRect = (G, u0, v0, u1, v1) => { const a = uv(G, u0, v0), c = uv(G, u1, v1); return { x: Math.min(a[0], c[0]), y: Math.min(a[1], c[1]), width: Math.abs(a[0] - c[0]), height: Math.abs(a[1] - c[1]) } }
@@ -485,6 +500,17 @@ function lanePts(G, i, tight) {
   const w = LANES[i], v = mix(w, TIGHT[i], tight), c = (i - 1.5) * 4
   return [[G.clamp[1], c], [G.fan, mix(c, v, 0.92)], [G.tray[0] + 12, v], [G.tray[1] - 12, v], [mix(G.tray[1], G.lc, 0.55), w], [G.lc, w]].map(([u, q]) => uv(G, u, q))
 }
+// how far along a lane (0..1 of its length) it passes u, so every splice sits in one column
+function fracAt(G, pts, u) {
+  const c = P2 => (G.P ? P2[1] : P2[0]), len = (a, z) => Math.hypot(a[0] - z[0], a[1] - z[1])
+  let tot = 0, at = 0
+  for (let i = 1; i < pts.length; i++) {
+    const d = len(pts[i - 1], pts[i]), a = c(pts[i - 1]), z = c(pts[i])
+    if (a <= u && z >= u) at = tot + d * ((u - a) / Math.max(1, z - a))
+    tot += d
+  }
+  return at / tot
+}
 // a: every part's own 0..1
 function FiberBox({ P, a, reduced }) {
   const G = fiberGeo(P), L = a, fs = P ? 19 : 20
@@ -492,7 +518,7 @@ function FiberBox({ P, a, reduced }) {
   const lanes = LANES.map((_, i) => lanePts(G, i, k(L.tight)))
   const jaw = mix(24, 10, k(L.clamp)), jerk = k(L.jerk)
   const cable = [uv(G, G.in0 - jerk, 0), uv(G, mix(G.in0, G.clamp[1] - 6, k(L.inP, 1)), 0)]
-  const strandsO = k(L.strandsO), jf = 0.5
+  const strandsO = k(L.strandsO)
   return (
     <g data-obj="fiber panel">
       {glowBox(x0, y0, x1 - x0, y1 - y0, k(L.hi), 8)}
@@ -500,6 +526,8 @@ function FiberBox({ P, a, reduced }) {
       {/* the backbone cable, outside and up to the clamp */}
       <g strokeLinecap="round"><path d={dOf(cable)} stroke={BG} strokeWidth="18" /><path d={dOf(cable)} stroke={SEC} strokeWidth="14" /><path d={dOf(cable)} stroke={tint(PRI, 60)} strokeWidth="2" /></g>
       {[-1, 1].map(sg => <rect key={sg} {...uvRect(G, G.clamp[0], sg * jaw, G.clamp[1], sg * (jaw + 18))} rx="3" fill={k(L.clamp) > 0.5 ? tint(PRI, 25) : SURF} stroke={PRI} strokeWidth="2.4" opacity={k(L.clampO)} />)}
+      {/* everything the cassette route replaces */}
+      <g opacity={1 - k(L.way)}>
       {/* splice tray */}
       {k(L.tray) > 0.001 && (
         <g opacity={k(L.tray)}>
@@ -509,8 +537,8 @@ function FiberBox({ P, a, reduced }) {
       {/* strands and pigtails */}
       {strandsO > 0.001 && lanes.map((pts, i) => {
         const inP = k(L.strand), pig = i ? k(L.others) : k(L.pigtail), join = i ? k(L.others) : k(L.join)
-        const gap = 0.024 * (1 - join), c0 = partialPts(pts, Math.max(0.001, (jf - gap) * inP))
-        const c1 = [...partialPts([...pts].reverse(), jf - gap)].reverse()
+        const jf = fracAt(G, pts, G.join), gap = 0.024 * (1 - join), c0 = partialPts(pts, Math.max(0.001, (jf - gap) * inP))
+        const c1 = [...partialPts([...pts].reverse(), 1 - jf - gap)].reverse()
         const e = pts[pts.length - 1], q = pointAlong(pts, jf), at = Array.isArray(q) ? q : [q.x, q.y]
         return (
           <g key={i} opacity={strandsO} fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -530,30 +558,25 @@ function FiberBox({ P, a, reduced }) {
           </g>
         )
       })}
-      {/* the spare length: two wide loops */}
-      {k(L.coil) > 0.001 && [0, 1].map(i => {
-        const [v, u] = G.coil[i], sg = i ? 1 : -1, r = G.coilR, e = uv(G, i ? G.tray[1] - 20 : G.tray[0] + 20, TIGHT[3]), c = uv(G, u + sg * r, TIGHT[3] + 6), z = uv(G, u + sg * r, v)
-        return <path key={i} d={`M ${e.join(' ')} Q ${c.join(' ')} ${z.join(' ')}`} fill="none" stroke={PRI} strokeWidth="2.6" strokeLinecap="round" opacity={clamp(k(L.coil) * (i ? 1 : 4) * 1 - (i ? 0.85 : 0)) * (i ? 6 : 1)} />
-      })}
-      {k(L.coil) > 0.001 && G.coil.map(([v, u], i) => {
-        const [cx, cy] = uv(G, u, v), r = G.coilR, p = clamp(k(L.coil) * 2 - i)
-        return p > 0.001 && (
-          <g key={i} fill="none" stroke={PRI} strokeWidth="2.6" strokeLinecap="round">
-            {[r, r - 6].map(R => <circle key={R} cx={cx} cy={cy} r={R} strokeDasharray={`${(2 * Math.PI * R * p).toFixed(1)} 999`} transform={`rotate(-90 ${cx} ${cy})`} />)}
-            {i === 0 && k(L.radius) > 0.001 && <g opacity={k(L.radius)}><path d={`M ${cx} ${cy} L ${cx + (r - 1) * 0.72} ${cy - (r - 1) * 0.69}`} stroke={WARN} strokeWidth="3.4" /><circle cx={cx} cy={cy} r="3.6" fill={WARN} stroke="none" /></g>}
-          </g>
-        )
-      })}
-      {k(L.ghost) > 0.001 && (() => {
-        const [cx, cy] = uv(G, G.coil[1][1], G.coil[1][0]), r = mix(G.coilR - 9, P ? 11 : 13, k(L.ghost)), br = k(L.broken)
-        const C = 2 * Math.PI * r
+      {/* the spare length: the last strand runs into the tray, makes a wide loop on each side of its splice, and runs on. Each
+          loop touches the strand's own line at one point. The second one is the what-if: it shrinks, leaks light, breaks */}
+      {k(L.coil) > 0.001 && G.coil.map((u, i) => {
+        const p = clamp(k(L.coil) * 2 - i), g = i ? k(L.ghost) : 0, br = i ? k(L.broken) : 0
+        if (p <= 0.001) return null
+        const r = mix(G.coilR, P ? 13 : 15, g), v0 = TIGHT[3], [cx, cy] = uv(G, u, v0 + r), C = 2 * Math.PI * r
+        const turn = P ? 180 : -90, mir = P ? `matrix(1 0 0 -1 0 ${2 * cy}) ` : ''
+        const c = g > 0.5 ? WARN : PRI
         return (
-          <g fill="none" stroke={WARN} strokeLinecap="round">
-            <circle cx={cx} cy={cy} r={r} strokeWidth="3.4" strokeDasharray={br > 0.5 ? `${(C * 0.36).toFixed(1)} ${(C * 0.14).toFixed(1)}` : undefined} transform={`translate(${(4 * br).toFixed(1)} 0) rotate(${(24 * br).toFixed(1)} ${cx} ${cy})`} />
-            {k(L.leak) > 0.001 && [20, 80, 140, 200, 260, 320].map((d, i) => { const run = reduced ? 0.5 : ((L.t || 0) * 1.1 + i * 0.17) % 1, r0 = r + 5 + 5 * run; return <path key={d} d={`M ${r0} 0 L ${r0 + 7} 0`} strokeWidth="2.6" opacity={k(L.leak) * (0.4 + 0.6 * (1 - run))} transform={`translate(${cx} ${cy}) rotate(${d})`} /> })}
+          <g key={`loop${i}`} fill="none" stroke={c} strokeWidth={g > 0.5 ? 4 : 3.4} strokeLinecap="round">
+            {br > 0.5
+              ? <circle cx={cx} cy={cy} r={r} strokeDasharray={`${(C * 0.36).toFixed(1)} ${(C * 0.14).toFixed(1)}`} transform={`rotate(24 ${cx} ${cy})`} />
+              : <circle cx={cx} cy={cy} r={r} strokeDasharray={p < 0.999 ? `${(C * p).toFixed(1)} 999` : undefined} transform={`${mir}rotate(${turn} ${cx} ${cy})`} />}
+            {i === 0 && k(L.radius) > 0.001 && <g opacity={k(L.radius)}><path d={`M ${cx} ${cy} L ${cx + (r - 1) * (P ? 1 : 0.55)} ${cy + (r - 1) * (P ? 0 : 0.83)}`} stroke={WARN} strokeWidth="3.4" /><circle cx={cx} cy={cy} r="3.6" fill={WARN} stroke="none" /></g>}
+            {i === 1 && k(L.leak) > 0.001 && [0, 1, 2, 3, 4, 5, 6].map(q => { const run = reduced ? 0.5 : ((L.t || 0) * 1.1 + q * 0.17) % 1, r0 = r + 7 + 7 * run, d = (P ? -90 : 0) + q * 30; return <path key={q} d={`M ${r0} 0 L ${r0 + 9} 0`} stroke={WARN} strokeWidth="3" opacity={k(L.leak) * (0.4 + 0.6 * (1 - run))} transform={`translate(${cx} ${cy}) rotate(${d})`} /> })}
           </g>
         )
-      })()}
+      })}
+      </g>
       {/* the quick way: an MPO plug into a cassette */}
       {k(L.mpoO) > 0.001 && (() => {
         const pu = mix(G.plug[0], G.plug[1], k(L.click)), [px, py] = uv(G, pu, 0), N = [-50, -30, -10, 10, 30, 50]
@@ -565,7 +588,7 @@ function FiberBox({ P, a, reduced }) {
                 {k(L.cassHi) > 0.001 && <rect {...uvRect(G, G.cass[0] - 7, -69, G.cass[1] + 7, 69)} rx="10" fill={WARN} opacity={0.35 * k(L.cassHi)} />}
                 <rect {...uvRect(G, G.cass[0], -62, G.cass[1], 62)} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.4" />
                 {k(L.split) > 0.001 && N.map((n, i) => [-1, 1].map(sg => <path key={`${i}${sg}`} d={dOf(partialPts([uv(G, G.cass[0] + 2, (i * 2 + (sg + 1) / 2 - 5.5) * 5), uv(G, G.cass[0] + 24, (i * 2 + (sg + 1) / 2 - 5.5) * 5), uv(G, G.cass[1] - 28, n + sg * 4), uv(G, G.cass[1] - 14, n + sg * 4)], k(L.split)))} fill="none" stroke={PRI} strokeWidth="1.8" />))}
-                {N.map((n, i) => <rect key={i} {...uvRect(G, G.cass[1] - 14, n - 8, G.cass[1] + 18, n + 8)} rx="2" fill={k(L.split) > 0.95 ? tint(OK, 30) : BG} stroke={k(L.split) > 0.95 ? OK : SEC} strokeWidth="2" opacity={clamp(k(L.split) * 3 - i * 0.3)} />)}
+                {N.map((n, i) => <g key={i} opacity={clamp(k(L.split) * 3 - i * 0.3)}><rect {...uvRect(G, G.cass[1] - 14, n - 8.5, G.cass[1] + 18, n + 8.5)} rx="2" fill={BG} stroke={PRI} strokeWidth="2" />{[-4, 4].map(dv => { const z = uv(G, G.cass[1] + 8, n + dv); return <circle key={dv} cx={z[0]} cy={z[1]} r="2.4" fill={k(L.split) > 0.95 ? WARN : SEC} /> })}</g>)}
               </g>
             )}
             <g transform={P ? undefined : `rotate(90 ${px} ${py})`}><Plug kind="mpo" x={px} y={py} s={1.05} hi={k(L.dots)} /></g>
@@ -573,9 +596,9 @@ function FiberBox({ P, a, reduced }) {
         )
       })()}
       {/* adapters on the front, and the door */}
-      {LANES.map((v, i) => { const o = clamp(k(L.adapters) * 4 - i); return o > 0.001 ? <g key={i} opacity={o}>{k(L.adHi) > 0.001 && <rect {...uvRect(G, G.front - 20, v - 17, G.front + 6, v + 17)} rx="5" fill={WARN} opacity={0.4 * k(L.adHi)} />}<rect {...uvRect(G, G.front - 16, v - 12, G.front + 2, v + 12)} rx="3" fill={BG} stroke={PRI} strokeWidth="2.4" /></g> : null })}
-      {k(L.door) > 0.001 && <rect {...uvRect(G, G.front - 20, -78, G.front + 8, mix(-78, 78, k(L.door)))} rx="4" fill={tint(SEC, 45)} fillOpacity="0.85" stroke={PRI} strokeWidth="2.4" />}
-          </g>
+      {LANES.map((v, i) => { const o = clamp(k(L.adapters) * 4 - i) * (1 - k(L.way)); return o > 0.001 ? <g key={i} opacity={o}>{k(L.adHi) > 0.001 && <rect {...uvRect(G, G.front - 20, v - 17, G.front + 6, v + 17)} rx="5" fill={WARN} opacity={0.4 * k(L.adHi)} />}<rect {...uvRect(G, G.front - 16, v - 12, G.front + 2, v + 12)} rx="3" fill={BG} stroke={PRI} strokeWidth="2.4" /></g> : null })}
+      {k(L.door) > 0.001 && <rect {...uvRect(G, G.front - 20, -78, G.front + 8, mix(-78, 78, k(L.door)))} rx="4" fill={tint(SEC, 45)} fillOpacity="0.85" stroke={PRI} strokeWidth="2.4" opacity={1 - k(L.way)} />}
+    </g>
   )
 }
 // a fiber's polished end, zoomed: glass with its core; speck 0..1 = dirt on it; scope 0..1 = seen on a fiber scope's screen
@@ -593,6 +616,34 @@ function EndZoom({ x, y, r, o = 1, speck = 0, scope = 0, wipe = 0, ok = 0, block
       <OkDot x={x + r * 0.78} y={y - r * 0.78} o={ok} r={12} />
     </g>
   )
+}
+// the three things that hurt fiber, acted out (drawn round 0, 0, about 100 wide): p 0..1 = the act, t = the clock for its loop
+function Danger({ kind, x, y, s = 1, o = 1, p = 0, t = 0, reduced }) {
+  if (!(o > 0.001)) return null
+  const wob = p > 0.99 && !reduced ? Math.sin(t * 9) : 0, st = { fill: 'none', stroke: PRI, strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  let q
+  if (kind === 'pull') {
+    const d = 13 * p + 2 * wob
+    q = (
+      <g>
+        <rect x="34" y="-15" width="14" height="30" rx="3" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+        <path d={`M ${-26 - d} 0 L ${4 - d * 0.6} 0 M ${4 + d * 0.3} 0 L 34 0`} {...st} />
+        {p > 0.5 && <path d={`M -4 -15 L -1 -8 M 3 -17 L 3 -9 M 10 -15 L 7 -8`} {...st} stroke={WARN} strokeWidth="2.6" />}
+        <g opacity={clamp(p * 3)}><path d={`M -10 26 L ${-34 - d} 26 M ${-24 - d} 17 L ${-34 - d} 26 L ${-24 - d} 35`} {...st} stroke={WARN} /></g>
+      </g>
+    )
+  } else if (kind === 'bend') {
+    const r = mix(26, 8, p)
+    q = (
+      <g>
+        <path d={`M -46 ${r - 4} L 0 ${r - 4} A ${r} ${r} 0 0 0 0 ${-r - 4} L -46 ${-r - 4}`} {...st} />
+        {p > 0.6 && [-60, -30, 0, 30, 60].map((d, i) => { const run = reduced ? 0.4 : (t * 1.3 + i * 0.2) % 1; return <path key={d} d={`M ${r + 8 + 8 * run} 0 L ${r + 19 + 8 * run} 0`} {...st} stroke={WARN} strokeWidth="3" opacity={1 - 0.6 * run} transform={`translate(0 -4) rotate(${d})`} /> })}
+      </g>
+    )
+  } else {
+    q = <g><circle r="34" fill={SURF} stroke={PRI} strokeWidth="2.4" /><circle r="26" fill={tint(SEC, 16)} stroke={SEC} strokeWidth="1.6" /><circle r="8" fill={WARN} />{p > 0.001 && <path d="M -9 -4 l 6 -7 l 9 2 l 5 8 l -5 9 l -10 1 Z" transform={`translate(${(20 * (1 - p)).toFixed(1)} ${(-44 * (1 - p)).toFixed(1)})`} fill={BG} stroke={PRI} strokeWidth="2.4" strokeLinejoin="round" />}</g>
+  }
+  return <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`} data-obj={`danger ${kind}`}>{q}</g>
 }
 // the switch at the far end of the patch cord. slot 0..1 = the SFP slid in; link 'off' | 'on' | 'warn'
 function FiberSwitch({ P, o = 1, slot = 0, link = 'off', hi = 0, slotO = 1 }) {
@@ -620,32 +671,38 @@ function FiberScene({ A, P }) {
   const s8 = pp(A, 'side8', 0.8, 0.1), big = b < 8 ? 1 : 1 - clamp(s8 * 2)
   const tug = since(A, 'tugs1'), jerk = Number.isFinite(tug) && tug >= 0 && tug < 1.6 && !A.reduced ? 14 * Math.abs(Math.sin(tug * Math.PI * 1.25)) : 0
   const others = pp(A, 'fusion2', 0.6, 0.5)
-  const back4 = pp(A, 'splices4', 0.4)
-  const strandsO = b < 2 ? 0 : b === 2 ? 1 : b === 3 ? 1 - pp(A, 'quicker3', 0.4) : back4
+  const strandsO = b < 2 ? 0 : 1
+  // b5 swaps the inside of the box for the quicker route; b6 swaps it back
+  const way = b === 5 ? pp(A, 'quicker3', 0.5, 0.1) : b === 6 ? 1 - (A.reduced ? 1 : clamp(A.t / 0.4)) : 0
   const tight = pp(A, 'trays4', 0.6), coil = pp(A, 'loops4', 1.5, 0, lin)
   const tagO = k => pp(A, k, 0.35)
   const lbl = (k, text, x, y, anchor = 'start', extra = {}) => <TLine key={k} x={x} y={y} text={text} anchor={anchor} s={fs} w={800} p={tpc(A, k, text, 0, 26)} {...extra} />
-  // the patch cord
-  const CORD = P ? [[224, 526], [224, 534], [484, 534], [484, 592]] : [[632, 278], [632, 280], [680, 280], [748, 280]]
+  // a label typed on its cue in its own beat, then standing
+  const tag = (bt, k, text, x, y, anchor, extra) => (b === bt ? lbl(k, text, x, y, anchor, extra) : <Txt key={k} x={x} y={y} s={fs} w={800} anchor={anchor}>{text}</Txt>)
+  // the patch cord is duplex: two fibers from two neighbouring adapters, one to send and one to receive
+  const CORDS = P
+    ? [[[188, 526], [188, 541], [478, 541], [478, 592]], [[224, 526], [224, 532], [490, 532], [490, 592]]]
+    : [[[632, 278], [650, 278], [690, 274], [748, 274]], [[632, 314], [650, 314], [690, 286], [748, 286]]]
   const outU = Math.max(io(A, 'unplugs6', 'back6', 0.4, 0.5), io(A, 'scope7', 'every7', 0.4, 0.6, -0.5))
   const cordP = pp(A, 'patch5', 0.8)
-  const cord = CORD.map((p, i) => (i < 2 ? (P ? [p[0], p[1] + (i ? 0 : 22 * outU * 0.36)] : [p[0] + 34 * outU, p[1]]) : p))
-  const lightOn = b === 5 ? on(A, 'light5') : b === 6 ? !(on(A, 'unplugs6') && !on(A, 'back6', 0.5)) : b === 7 ? !on(A, 'laser7') || on(A, 'every7', 0.6) : false
+  const cords = CORDS.map(c => c.map((p, i) => (P ? (i ? p : [p[0], p[1] + 9 * outU]) : i < 2 ? [p[0] + 34 * outU, p[1]] : p)))
+  const plugMid = P ? [206, cords[0][0][1]] : [cords[0][0][0], 296]
+  const lightOn = b === 4 ? on(A, 'light5') : b === 5 ? true : b === 6 ? !(on(A, 'unplugs6') && !on(A, 'back6', 0.5)) : b === 7 ? !on(A, 'laser7') || on(A, 'every7', 0.6) : false
   const thin = b === 6 ? pp(A, 'loss6', 0.6) : b === 7 ? 1 - (on(A, 'every7', 0.6) ? 1 : 0) : 0
   const link = !lightOn ? 'off' : (b === 6 && on(A, 'back6', 0.5)) || (b === 7 && !on(A, 'every7')) ? 'warn' : 'on'
-  const swO = (b < 5 ? 0 : b === 5 ? pp(A, 'patch5', 0.35, -0.4) : 1) * big
-  const zoomAt = P ? [110, 612, 34] : [690, 404, 50]
-  const zoomO = (b === 5 ? tagO('dirt5') : b === 6 ? Math.max(1 - pp(A, 'unplugs6', 0.3), pp(A, 'suspect6', 0.35)) : b === 7 ? 1 : 0) * big
-  const chipO = (b <= 5 ? 1 : 1 - pp(A, 'unplugs6', 0.3)) 
-  const CH = P ? [[110, 562], [270, 562], [416, 562]] : [[170, 470], [345, 470], [500, 470]]
+  const swO = (b < 4 ? 0 : b === 4 ? pp(A, 'patch5', 0.35, -0.4) : 1 - way) * big
+  const zoomAt = P ? (b === 4 ? [110, 624, 32] : [110, 612, 34]) : [690, 404, 50]
+  const zoomO = (b === 4 ? tagO('dirt5') : b === 5 ? 1 - pp(A, 'quicker3', 0.35) : b === 6 ? pp(A, 'suspect6', 0.35) : b === 7 ? 1 : 0) * big
+  const chipO = b <= 5 ? 1 : 1 - pp(A, 'unplugs6', 0.3)
+  const CH = P ? [[110, 563], [270, 563], [416, 563]] : [[170, 470], [345, 470], [500, 470]]
   const box = {
     t: T, inP: b === 0 ? pp(A, 'glass0', 0.7) : 1, hi: b === 9 ? 0 : glowOn(A, 'protection0', 1.8), clampO: b === 0 ? 0 : b === 1 ? pp(A, 'clamped1', 0.25, -0.5) : 1, clamp: pp(A, 'clamped1', 0.3), jerk,
     strandsO, strand: pp(A, 'strand2', 1.2), pigtail: pp(A, 'pigtail2', 0.4), lcHi: glowOn(A, 'connector2k2', 1.6), join: pp(A, 'melts2', 0.5), others, sleeve: b === 2 ? pp(A, 'fusion2', 0.35) : 1,
     spark: (() => { const s = since(A, 'arc2'); return s >= 0 && s < 0.6 ? (A.reduced ? 0.8 : 0.6 + 0.4 * Math.sin(s * 40)) : 0 })(), light: glowOn(A, 'continuous2', 1.4), dot: b === 2 ? pp(A, 'continuous2', 1.2, 0, lin) : 0,
-    tray: b >= 4 ? tagO('trays4') : 0, tight: b >= 4 ? tight : 0, coil: b >= 4 ? coil : 0, radius: b === 4 ? tagO('radius4') : b === 5 ? 1 - pp(A, 'adapters5', 0.35, -0.6) : 0,
-    ghost: b === 4 ? pp(A, 'tighter4', 0.7) : 0, leak: b === 4 ? pp(A, 'leaks4', 0.3) * (1 - pp(A, 'glass4', 0.2)) : 0, broken: pp(A, 'glass4', 0.25),
-    mpoO: b === 3 ? pp(A, 'quicker3', 0.4, 0.3) : b === 4 ? 1 - back4 : 0, dots: glowOn(A, 'many3', 2), cass: pp(A, 'cassette3', 0.35, -0.35), click: pp(A, 'cassette3', 0.45, -0.15), split: pp(A, 'splits3', 1.4, 0, lin), cassHi: glowOn(A, 'know3', 1.8),
-    adapters: b >= 5 ? pp(A, 'adapters5', 0.6) : 0, adHi: glowOn(A, 'lc5', 1.4), door: b === 5 ? pp(A, 'door5', 0.5) : b === 6 ? 1 - pp(A, 'unplugs6', 0.4, -0.4) : 0,
+    tray: b >= 3 ? tagO('trays4') : 0, tight: b >= 3 ? tight : 0, coil: b >= 3 ? coil : 0, radius: b === 3 ? tagO('radius4') : b === 4 ? 1 - pp(A, 'adapters5', 0.35, -0.6) : 0,
+    ghost: b === 3 ? pp(A, 'tighter4', 0.7) : b === 4 ? 1 - pp(A, 'adapters5', 0.4, -0.6) : 0, leak: b === 3 ? pp(A, 'leaks4', 0.3) * (1 - pp(A, 'glass4', 0.2)) : 0, broken: b === 3 ? pp(A, 'glass4', 0.25) : b === 4 && !on(A, 'adapters5', -0.6) ? 1 : 0,
+    way, mpoO: way, dots: glowOn(A, 'many3', 2), cass: pp(A, 'cassette3', 0.35, -0.35), click: pp(A, 'cassette3', 0.45, -0.15), split: pp(A, 'splits3', 1.4, 0, lin), cassHi: glowOn(A, 'know3', 1.8),
+    adapters: b >= 4 ? pp(A, 'adapters5', 0.6) : 0, adHi: glowOn(A, 'lc5', 1.4), door: b === 4 ? pp(A, 'door5', 0.5) : b === 5 ? 1 : b === 6 ? 1 - pp(A, 'unplugs6', 0.4, -0.4) : 0,
   }
   // b8: the box shrinks beside a small copper panel
   const SM = P ? { box: [32, 366, 196, 498], strip: [32, 136, 196, 180] } : { box: [592, 168, 818, 292], strip: [66, 196, 444, 233] }
@@ -659,9 +716,13 @@ function FiberScene({ A, P }) {
       <g transform={tf}><FiberBox P={P} a={{ ...box, hi: Math.max(box.hi, glowOn(A, 'idf28', 1.6), wrap9('fiber9')) }} reduced={A.reduced} /></g>
       {b === 0 && <TLine x={P ? 270 : 365} y={P ? 84 : 100} text="fiber distribution panel (FDP)" anchor="middle" s={fs} w={800} p={tpc(A, 'distribution0', 'fiber distribution panel (FDP)')} />}
       {b >= 1 && b < 8 && <Txt x={P ? 270 : 365} y={P ? 84 : 100} s={fs} w={800}>fiber distribution panel (FDP)</Txt>}
-      {/* the three things that hurt fiber */}
+      {/* the three things that hurt fiber: acted out in the empty box, then each shrinks into its pill */}
+      {b < 2 && [['pull', 'pulled0', 0.5], ['bend', 'bent0', 0.6], ['dust', 'dust0', 0.35]].map(([kind, k, dur], i) => {
+        const go = b === 1 ? (A.reduced ? 1 : clamp(A.t / 0.5)) : 0, D = P ? [[110, 350], [270, 350], [416, 350]] : [[196, 318], [350, 318], [506, 318]]
+        return <Danger key={kind} kind={kind} x={mix(D[i][0], CH[i][0], go)} y={mix(D[i][1], CH[i][1], go * go)} s={mix(1.25, 0.3, go)} o={(b ? 1 : pp(A, 'three0', 0.4, 0.15 * i)) * clamp((1 - go) * 3)} p={b ? 1 : pp(A, k, dur, 0, lin)} t={T} reduced={A.reduced} />
+      })}
       {chipO > 0.001 && b < 7 && [['pulled0', 'pulling', 'stops1'], ['bent0', 'tight bends', 'glass4'], ['dust0', 'dust', 'causes5']].map(([k, text, done], i) => {
-        const o = b === 0 ? pp(A, k, 0.25) : 1, d = b > [1, 4, 5][i] ? 1 : pp(A, done, 0.3)
+        const o = b === 0 ? pp(A, k, 0.25) : 1, d = b > [1, 3, 4][i] ? 1 : pp(A, done, 0.3)
         return <Pill key={k} x={CH[i][0]} y={CH[i][1]} text={text} s={fs} tone={d > 0.5 ? 'ok' : 'warn'} o={o * chipO} hi={glowOn(A, k, 1)} check={d} />
       })}
       {/* b1: into the box, the clamp, the tug */}
@@ -679,52 +740,67 @@ function FiberScene({ A, P }) {
       })()}
       {/* b2: strand, pigtail, fusion splice */}
       {(b === 2 || b === 3) && (
-        <g opacity={b === 3 ? 1 - pp(A, 'quicker3', 0.3) : 1}>
-          {b === 2 ? lbl('pigtail2', 'pigtail', P ? 300 : 352, P ? 380 : 188) : <Txt x={P ? 300 : 352} y={P ? 380 : 188} s={fs} w={800} anchor="start">pigtail</Txt>}
+        <g opacity={b === 3 ? 1 - pp(A, 'trays4', 0.35, -0.45) : 1}>
+          {tag(2, 'pigtail2', 'pigtail', P ? 300 : 352, P ? 380 : 188, 'start')}
           {P && <path d="M 122 374 L 292 374" stroke={SEC} strokeWidth="1.8" strokeDasharray="4 5" opacity={b === 2 ? tagO('pigtail2') : 1} />}
           <Pill x={P ? 288 : 610} y={P ? 420 : 172} text="factory-made" s={fs} anchor={P ? 'start' : 'end'} o={b === 2 ? tagO('factory2') : 1} />
-          {b === 2 ? lbl('fusion2', 'fusion splice', P ? 300 : 330, P ? 322 : 152, P ? 'start' : 'middle', { hi: glowOn(A, 'fusion2', 1.6) }) : <Txt x={P ? 300 : 330} y={P ? 322 : 152} s={fs} w={800} anchor={P ? 'start' : 'middle'}>fusion splice</Txt>}
+          {b === 3 ? <TLine x={P ? 300 : 330} y={P ? 322 : 152} text="fusion splice" s={fs} w={800} anchor={P ? 'start' : 'middle'} hi={glowOn(A, 'splices4', 1.2)} /> : lbl('fusion2', 'fusion splice', P ? 300 : 330, P ? 322 : 152, P ? 'start' : 'middle', { hi: glowOn(A, 'fusion2', 1.6) })}
           <path d={P ? 'M 130 315 L 292 315' : 'M 330 160 L 330 196'} stroke={SEC} strokeWidth="1.8" opacity={b === 2 ? tagO('fusion2') : 1} />
         </g>
       )}
-      {/* b3: MPO and cassette */}
-      {(b === 3 || (b === 4 && back4 < 1)) && (
-        <g opacity={b === 4 ? 1 - back4 : 1}>
-          {b === 3 ? lbl('mpo3', 'MPO', P ? 300 : mix(320, 424, box.click), P ? mix(307, 372, box.click) : 206, P ? 'start' : 'middle', { hi: glowOn(A, 'mpo3', 1.4) }) : <Txt x={P ? 300 : 424} y={P ? 372 : 206} s={fs} w={800} anchor={P ? 'start' : 'middle'}>MPO</Txt>}
-          {b === 3 ? lbl('cassette3', 'cassette', P ? 300 : 527, P ? 454 : 184, P ? 'start' : 'middle', { hi: glowOn(A, 'know3', 2) }) : <Txt x={P ? 300 : 527} y={P ? 454 : 184} s={fs} w={800} anchor={P ? 'start' : 'middle'}>cassette</Txt>}
-          <Pill x={P ? 296 : 527} y={P ? 486 : 356} text="page 5" s={fs} anchor={P ? 'start' : 'middle'} o={b === 3 ? pp(A, 'page3', 0.25) : 1} />
+      {/* b3: tray, loops, bend radius, and a loop made too tight */}
+      {(b === 3 || b === 4) && (
+        <g opacity={b === 4 ? 1 - pp(A, 'adapters5', 0.35, -0.6) : 1}>
+          {tag(3, 'trays4', 'splice tray', P ? 300 : 330, P ? 246 : 154, P ? 'start' : 'middle')}
+          {tag(3, 'radius4', P ? 'min. bend radius' : 'minimum bend radius', P ? 300 : 330, P ? 281 : 382, P ? 'start' : 'middle', { hi: glowOn(A, 'radius4', 1.6) })}
+          <path d={P ? 'M 222 274 L 292 274' : 'M 304 317 L 316 360'} stroke={SEC} strokeWidth="1.8" opacity={b === 3 ? tagO('radius4') : 1} />
+          {b === 3
+            ? <g><TLine x={P ? 300 : 379} y={P ? 344 : 306} text="light leaks" anchor={P ? 'start' : 'middle'} s={fs} w={800} p={tpc(A, 'leaks4', 'light leaks', 0, 26)} /><TLine x={P ? 300 : 379} y={P ? 372 : 334} text="or breaks" anchor={P ? 'start' : 'middle'} s={fs} w={800} o={pp(A, 'glass4', 0.2, -0.3)} /></g>
+            : <g>{['light leaks', 'or breaks'].map((t, i) => <Txt key={t} x={P ? 300 : 379} y={(P ? 344 : 306) + 28 * i} s={fs} w={800} anchor={P ? 'start' : 'middle'}>{t}</Txt>)}</g>}
         </g>
       )}
-      {/* b4: tray, loops, bend radius */}
-      {(b === 4 || b === 5) && (
-        <g opacity={b === 5 ? 1 - pp(A, 'adapters5', 0.35, -0.6) : 1}>
-          {b === 4 ? lbl('trays4', 'splice tray', P ? 300 : 330, P ? 250 : 154, P ? 'start' : 'middle') : <Txt x={P ? 300 : 330} y={P ? 250 : 154} s={fs} w={800} anchor={P ? 'start' : 'middle'}>splice tray</Txt>}
-          {b === 4 ? lbl('radius4', P ? 'min. bend radius' : 'minimum bend radius', P ? 300 : 330, P ? 282 : 382, P ? 'start' : 'middle', { hi: glowOn(A, 'radius4', 1.8) }) : <Txt x={P ? 300 : 330} y={P ? 282 : 382} s={fs} w={800} anchor={P ? 'start' : 'middle'}>{P ? 'min. bend radius' : 'minimum bend radius'}</Txt>}
-          {P && <path d="M 242 252 L 292 276" stroke={SEC} strokeWidth="1.8" opacity={b === 4 ? tagO('radius4') : 1} />}
+      {/* b5: the other way to build it, MPO into a cassette */}
+      {(b === 5 || (b === 6 && way > 0.001)) && (
+        <g opacity={b === 6 ? way : 1}>
+          {[['way 1: splices', 0], ['way 2: cassette', 1]].map(([text, i]) => <Pill key={text} x={P ? 292 : 770} y={P ? 176 + 42 * i : 190 + 44 * i} text={text} s={fs} anchor={P ? 'start' : 'middle'} tone={i ? undefined : 'sec'} hi={i ? glowOn(A, 'quicker3', 1.6) : 0} o={i ? way : way * 0.7} />)}
+          {tag(5, 'mpo3', 'MPO: many fibers', P ? 296 : mix(320, 342, box.click), P ? mix(307, 372, box.click) : 206, P ? 'start' : 'middle', { hi: Math.max(glowOn(A, 'mpo3', 1.4), glowOn(A, 'many3', 1.4)) })}
+          {tag(5, 'cassette3', 'cassette', P ? 296 : 527, P ? 446 : 184, P ? 'start' : 'middle', { hi: glowOn(A, 'know3', 2) })}
+          {tag(5, 'splits3', 'LC ports', P ? 296 : 640, P ? 505 : 300, 'start')}
+          <Pill x={P ? 400 : 770} y={P ? 440 : 356} text="page 5" s={fs} anchor={P ? 'start' : 'middle'} o={b === 5 ? pp(A, 'page3', 0.25) : 1} />
         </g>
       )}
-      {/* b5–b7: adapters, the cord, the switch, the dirty end */}
-      {b === 5 && lbl('lc5', 'LC / SC', P ? 300 : 606, P ? 505 : 176, P ? 'start' : 'end')}
-      {(b === 6 || b === 7) && <Txt x={P ? 300 : 606} y={P ? 505 : 176} s={fs} w={800} anchor={P ? 'start' : 'end'}>LC / SC</Txt>}
+      {/* b4–b7: adapters, the cord, the switch, the dirty end */}
+      {b >= 4 && b <= 7 && <g opacity={1 - way}>{tag(4, 'lc5', 'LC / SC', P ? 300 : 606, P ? 505 : 176, P ? 'start' : 'end')}</g>}
       {swO > 0.001 && (
         <g>
           {cordP > 0.001 && (
             <g opacity={swO} fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d={dOf(partialPts(cord, cordP))} stroke={PRI} strokeWidth="9" />
-              <path d={dOf(partialPts(cord, cordP))} stroke={BG} strokeWidth="5.6" />
-              {lightOn && <path d={dOf(cord)} stroke={WARN} strokeWidth={mix(4.4, 1.6, thin)} opacity={mix(0.95, 0.6, thin)} strokeDasharray={thin > 0.5 ? '5 7' : undefined} />}
-              {lightOn && !A.reduced && [0, 1].map(d => { const q = (T * 0.8 + d * 0.5) % 1, z = pointAlong(d ? [...cord].reverse() : cord, q), zz = Array.isArray(z) ? z : [z.x, z.y]; return <circle key={d} cx={zz[0]} cy={zz[1]} r={mix(5, 2.6, thin)} fill={WARN} stroke="none" /> })}
-              {b === 7 && !lightOn && glowOn(A, 'invisible7', 1.6) > 0.001 && <path d={dOf(cord)} stroke={WARN} strokeWidth="2.4" strokeDasharray="1 8" opacity={glowOn(A, 'invisible7', 1.6)} />}
-              {cordP > 0.1 && <rect x={cord[0][0] - (P ? 11 : 4)} y={cord[0][1] - (P ? 14 : 11)} width={P ? 22 : 24} height={P ? 18 : 22} rx="3" fill={SURF} stroke={PRI} strokeWidth="2.2" />}
+              {cords.map((cord, i) => (
+                <g key={i}>
+                  <path d={dOf(partialPts(cord, cordP))} stroke={PRI} strokeWidth="6.4" />
+                  <path d={dOf(partialPts(cord, cordP))} stroke={BG} strokeWidth="3.4" />
+                  {lightOn && <path d={dOf(cord)} stroke={WARN} strokeWidth={mix(3, 1.6, thin)} opacity={mix(0.95, 0.6, thin)} strokeDasharray={thin > 0.5 ? '5 7' : undefined} />}
+                  {lightOn && !A.reduced && (() => { const z = pointAlong(i ? [...cord].reverse() : cord, (T * 0.7 + i * 0.4) % 1), zz = Array.isArray(z) ? z : [z.x, z.y]; return <circle cx={zz[0]} cy={zz[1]} r={mix(4.6, 2.6, thin)} fill={WARN} stroke="none" /> })()}
+                  {b === 7 && !lightOn && glowOn(A, 'invisible7', 1.6) > 0.001 && <path d={dOf(cord)} stroke={WARN} strokeWidth="2.4" strokeDasharray="1 8" opacity={glowOn(A, 'invisible7', 1.6)} />}
+                </g>
+              ))}
+              {/* the duplex LC plug: two plugs joined by one clip */}
+              {cordP > 0.1 && (
+                <g stroke={PRI} strokeWidth="2.2">
+                  <rect x={P ? 182 : plugMid[0] + 6} y={P ? plugMid[1] - 6 : 272} width={P ? 48 : 9} height={P ? 9 : 48} rx="3" fill={tint(PRI, 35)} />
+                  {cords.map((c, i) => <rect key={i} x={c[0][0] - (P ? 9 : 4)} y={c[0][1] - (P ? 14 : 9)} width={P ? 18 : 24} height={P ? 18 : 18} rx="3" fill={SURF} />)}
+                </g>
+              )}
             </g>
           )}
-          <FiberSwitch P={P} o={swO} slot={pp(A, 'sfp5', 0.5)} slotO={b === 5 ? pp(A, 'sfp5', 0.2, -0.3) : 1} hi={glowOn(A, 'sfp5', 1.6)} link={link} />
-          <Txt x={P ? 460 : 758} y={P ? 594 : 318} s={fs} w={800} anchor={P ? 'end' : 'middle'} o={(b === 5 ? tagO('sfp5') : 1) * swO}>SFP</Txt>
+          <FiberSwitch P={P} o={swO} slot={pp(A, 'sfp5', 0.5)} slotO={b === 4 ? pp(A, 'sfp5', 0.2, -0.3) : 1} hi={glowOn(A, 'sfp5', 1.6)} link={link} />
+          {cordP > 0.97 && CORDS.map((c, i) => <rect key={i} opacity={swO} x={P ? c[3][0] - 4.5 : c[3][0] - 14} y={P ? c[3][1] - 14 : c[3][1] - 4.5} width={P ? 9 : 17} height={P ? 17 : 9} rx="2" fill={SURF} stroke={PRI} strokeWidth="2" />)}
+          <Txt x={P ? 460 : 758} y={P ? 597 : 318} s={fs} w={800} anchor={P ? 'end' : 'middle'} o={(b === 4 ? tagO('sfp5') : 1) * swO}>SFP</Txt>
         </g>
       )}
       {zoomO > 0.001 && (
         <g>
-          <path d={P ? 'M 134 582 L 212 540' : `M ${zoomAt[0] - 24} ${zoomAt[1] - 46} L ${cord[0][0] + 10} ${cord[0][1] + 16}`} stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" opacity={P && b < 7 ? 0 : zoomO} />
+          <path d={P ? 'M 134 582 L 212 540' : `M ${zoomAt[0] - 24} ${zoomAt[1] - 46} L ${plugMid[0] + 12} ${plugMid[1] + 32}`} stroke={SEC} strokeWidth="1.8" strokeDasharray="5 5" opacity={P && b < 7 ? 0 : zoomO} />
           <EndZoom x={zoomAt[0]} y={zoomAt[1]} r={zoomAt[2]} o={zoomO} speck={b === 7 ? 1 - pp(A, 'clean7', 0.4, 0.3) : 1} blocked={b === 7 ? (on(A, 'clean7', 0.5) ? 0 : 1) : 1} scope={b === 7 ? tagO('scope7') : 0} wipe={b === 7 ? pp(A, 'clean7', 0.8, 0, lin) : 0} ok={pp(A, 'clean7', 0.3, 0.8)} hi={Math.max(glowOn(A, 'causes5', 1.4), glowOn(A, 'suspect6', 1.6))} />
         </g>
       )}
@@ -771,10 +847,10 @@ function FiberScene({ A, P }) {
 function lockGeo(P) {
   const [x0, y0, x1, y1] = P ? [90, 200, 450, 336] : [310, 196, 650, 332]
   const px = i => x0 + 44 + (i * (x1 - x0 - 88)) / 11, sx = i => x0 + 82 + (i * (x1 - x0 - 160)) / 7
-  return { P, box: [x0, y0, x1, y1], px, patchY: y0 + 32, sx, sY: y0 + 98, con: [x0 + 40, y0 + 98], trunk: [sx(4), y0 + 98], up: [x1 - 38, y0 + 98] }
+  return { P, box: [x0, y0, x1, y1], px, patchY: y0 + 32, sx, sY: y0 + 98, con: [x0 + 40, y0 + 98], trunk: [sx(4), y0 + 98], spare: sx(5), between: (px(7) + px(8)) / 2, up: [x1 - 38, y0 + 98] }
 }
 const portBox = (x, y, q = 20, o = {}) => <rect x={x - q / 2} y={y - q / 2} width={q} height={q} rx="3" fill={o.fill || BG} stroke={o.c || SEC} strokeWidth={o.w || 2} />
-function LockRack({ P, o = 1, lights = 1, upLit = 1, con = 0, conPulse = 0, trunkHi = 0, patchHi = 0 }) {
+function LockRack({ P, o = 1, lights = 1, upLit = 1, con = 0, conPulse = 0, trunkHi = 0, spareHi = 0 }) {
   if (!(o > 0.001)) return null
   const G = lockGeo(P), [x0, y0, x1, y1] = G.box
   const unit = (a, b) => <rect x={x0 + 18} y={a} width={x1 - x0 - 36} height={b - a} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" />
@@ -782,9 +858,10 @@ function LockRack({ P, o = 1, lights = 1, upLit = 1, con = 0, conPulse = 0, trun
     <g opacity={o} data-obj="rack">
       {[x0, x1 - 14].map(x => <rect key={x} x={x} y={y0} width="14" height={y1 - y0} fill={tint(SEC, 18)} stroke={SEC} strokeWidth="2" />)}
       {unit(y0 + 6, y0 + 58)}{unit(y0 + 66, y1 - 6)}
-      {Array.from({ length: 12 }, (_, i) => <g key={i}>{i === 9 && patchHi > 0.001 && <rect x={G.px(i) - 15} y={G.patchY - 15} width="30" height="30" rx="6" fill={WARN} opacity={0.4 * patchHi} />}{portBox(G.px(i), G.patchY, 16)}</g>)}
+      {Array.from({ length: 12 }, (_, i) => <g key={i}>{portBox(G.px(i), G.patchY, 16)}</g>)}
       {Math.max(con, conPulse) > 0.001 && <circle cx={G.con[0]} cy={G.con[1]} r={19 + 6 * conPulse} fill={WARN} opacity={0.4 * Math.max(con, conPulse)} />}
       <circle cx={G.con[0]} cy={G.con[1]} r="11" fill={BG} stroke={PRI} strokeWidth="2.6" /><circle cx={G.con[0]} cy={G.con[1]} r="4" fill={PRI} />
+      {spareHi > 0.001 && <rect x={G.spare - 15} y={G.sY - 15} width="30" height="30" rx="6" fill={WARN} opacity={0.5 * spareHi} />}
       {trunkHi > 0.001 && <rect x={G.trunk[0] - 17} y={G.trunk[1] - 17} width="34" height="34" rx="6" fill={WARN} opacity={0.4 * trunkHi} />}
       {Array.from({ length: 8 }, (_, i) => <g key={`s${i}`}>{portBox(G.sx(i), G.sY)}<circle cx={G.sx(i)} cy={G.sY - 18} r="3.4" fill={lights > 0.5 && i % 3 !== 2 ? OK : 'none'} stroke={SEC} strokeWidth="1.4" /></g>)}
       <rect x={G.up[0] - 13} y={G.up[1] - 10} width="26" height="20" rx="3" fill={BG} stroke={PRI} strokeWidth="2.4" /><circle cx={G.up[0]} cy={G.up[1] - 18} r="4" fill={lights > 0.5 && upLit > 0.5 ? OK : 'none'} stroke={SEC} strokeWidth="1.4" />
@@ -810,7 +887,7 @@ function LockAttack({ A, P }) {
   const upEnd = P ? [upA, [480, 250], [484, 340]] : [upA, [806, 304], [752, 346]]
   const up = upPts.map((p, i) => lerpP(p, upEnd[i], drop))
   const apAt = P ? [118, 118] : [800, 132]
-  const apPts = P ? [[118, 140], [118, 168], [G.px(9), 168], [G.px(9), G.patchY - 4]] : [[772, 140], [G.px(9), 140], [G.px(9), G.patchY - 4]]
+  const apPts = P ? [[118, 140], [118, 168], [G.between, 168], [G.between, G.sY - 24], [G.spare, G.sY - 6]] : [[772, 140], [G.between, 140], [G.between, G.sY - 24], [G.spare, G.sY - 6]]
   const lap = P ? [110, 430] : [130, 396]
   const trPts = P ? [[146, 442], [G.trunk[0], 442], [G.trunk[0], G.sY + 4]] : [[172, 404], [G.trunk[0], 404], [G.trunk[0], G.sY + 4]]
   const coPts = P ? [[G.con[0], 408], [G.con[0], G.sY + 6]] : [[172, 396], [G.con[0], 396], [G.con[0], G.sY + 6]]
@@ -830,7 +907,7 @@ function LockAttack({ A, P }) {
           <OnPill x={P ? 504 : 840} y={P ? 118 : G.up[1] - 16} text="backbone" anchor={P ? 'end' : 'middle'} s={fs} w={800} o={b === 0 ? 0 : b === 1 ? pp(A, 'backbone1', 0.3) : 1} hi={glowOn(A, 'backbone1', 1.4)} />
         </g>
       )}
-      <LockRack P={P} lights={dark ? 0 : 1} upLit={b < 2 ? drop < 0.3 : 1} con={b === 2 ? glowOn(A, 'console2', 2.4) : 0} conPulse={b === 3 ? bmp(A, 'surprises3', 0.8) + bmp(A, 'surprises3', 0.8, 0.9) : 0} trunkHi={glowOn(A, 'many1', 2)} patchHi={glowOn(A, 'patch1', 1.5)} />
+      <LockRack P={P} lights={dark ? 0 : 1} upLit={b < 2 ? drop < 0.3 : 1} con={b === 2 ? glowOn(A, 'console2', 2.4) : 0} conPulse={b === 3 ? bmp(A, 'surprises3', 0.8) + bmp(A, 'surprises3', 0.8, 0.9) : 0} trunkHi={glowOn(A, 'trunk1', 4)} spareHi={glowOn(A, 'patch1', 1.6)} />
       {/* b0: the settings */}
       {shO > 0.001 && SHIELDS.map((t, i) => { const x = P ? [92, 270, 448][i] : [330, 480, 630][i], y = P ? 396 : 388, o = pp(A, 'settings0', 0.3, i * 0.45); return <g key={t} opacity={shO * (b === 0 ? o : 1)}>{glowOn(A, 'assume0', 1.8) > 0.001 && <circle cx={x} cy={y} r="32" fill={WARN} opacity={0.35 * glowOn(A, 'assume0', 1.8)} />}<StoryGlyph kind="shield" x={x} y={y} s={1.7} /><Txt x={x} y={y + 50} s={fs} w={800}>{t}</Txt></g> })}
       <g>
@@ -840,10 +917,17 @@ function LockAttack({ A, P }) {
       {/* b1: a rogue AP, a laptop on the trunk */}
       {gone2 > 0.001 && b >= 1 && (
         <g opacity={gone2}>
-          <Cable pts={apPts} p={b === 1 ? pp(A, 'patch1', 0.7, -0.35) : 1} />
+          {/* the AP goes into a switch port nobody uses, and that port's light comes on */}
+          <Cable pts={apPts} p={b === 1 ? pp(A, 'patch1', 0.7, -0.45) : 1} />
+          <circle cx={P ? G.spare + 1 : G.spare + 1.6} cy={G.sY - 18} r="4" fill={OK} stroke={BG} strokeWidth="1.4" opacity={b === 1 ? pp(A, 'patch1', 0.2, 0.4) : 1} />
+          <TLine x={G.between + 12} y={P ? 189 : 180} text={P ? 'spare port' : 'spare switch port'} s={fs} w={800} p={b === 1 ? tpc(A, 'patch1', 'spare switch port') : 1} />
+          <rect x={G.spare - 6} y={G.sY - 6} width="12" height="12" rx="2" fill={PRI} opacity={b === 1 ? pp(A, 'patch1', 0.15, 0.2) : 1} />
           <g opacity={b === 1 ? pp(A, 'rogue1', 0.35) : 1}><Dev type="ap" x={apAt[0]} y={apAt[1]} s={P ? 0.8 : 0.95} t={T} reduced={A.reduced} /><Txt x={P ? 158 : 848} y={P ? 124 : 139} s={fs} w={800} anchor="start">{P ? 'rogue AP' : 'rogue'}</Txt>{!P && <Txt x={848} y={163} s={fs} w={800} anchor="start">AP</Txt>}</g>
           <Cable pts={trPts} p={b === 1 ? pp(A, 'laptop1', 0.7, 0.2) : 1} />
-          <TLine x={G.trunk[0] + 14} y={P ? 386 : 386} text="trunk: many VLANs" anchor="start" s={fs} w={800} p={b === 1 ? Math.max(pp(A, 'laptop1', 0.25, 0.9) * 0.3, pp(A, 'many1', 0.3, 0, lin)) : 1} hi={glowOn(A, 'many1', 1.4)} />
+<rect x={G.trunk[0] - 6} y={G.sY - 6} width="12" height="12" rx="2" fill={PRI} opacity={b === 1 ? pp(A, 'laptop1', 0.15, 0.85) : 1} />
+          <TLine x={G.trunk[0] + 14} y={386} text="trunk: many VLANs" anchor="start" s={fs} w={800} p={b === 1 ? tpc(A, 'trunk1', 'trunk: many VLANs') : 1} hi={glowOn(A, 'many1', 1.4)} />
+          {/* the trunk carries every VLAN, so all of them reach the laptop */}
+          {['10', '20', '50'].map((v, i) => { const x = P ? 178 + i * 40 : 276 + i * 62, k = b === 1 ? pp(A, 'trunk1', 0.25, 0.5 + i * 0.2) : 1, dx = 14 * (1 - k); return k > 0.001 && <g key={v} opacity={k} data-obj="vlan tag"><rect x={x - 17 + dx} y={(P ? 442 : 404) - 13} width="34" height="26" rx="6" fill={SURF} stroke={PRI} strokeWidth="2.2" /><Txt x={x + dx} y={(P ? 442 : 404) + 7} s={19} w={800}>{v}</Txt></g> })}
         </g>
       )}
       <Laptop x={lap[0]} y={lap[1]} s={P ? 1.25 : 1.4} o={lapO} />
@@ -930,7 +1014,7 @@ function LockLayers({ A, P }) {
       })}
       {b === 4 && pull > 0.5 && <path d={`M ${jx(6)} ${sy1 + 2 + pull} L ${jx(6)} ${sy1 + 26 + pull} M ${jx(6) - 8} ${sy1 + 17 + pull} L ${jx(6)} ${sy1 + 26 + pull} L ${jx(6) + 8} ${sy1 + 17 + pull}`} fill="none" stroke={WARN} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}
       <OkDot x={jx(6) + 32} y={sy1 - 18} o={b > 4 ? 1 : pp(A, 'accident4', 0.3, 1.4)} />
-      <TLine x={cl[0]} y={P ? 436 : 392} text="3 ports" s={fs} w={800} p={b > 4 ? 1 : tpc(A, 'blank4', '3 ports')} />
+      <TLine x={sx1} y={sy0 - 9} text="3 ports" anchor="end" s={fs} w={800} p={b > 4 ? 1 : tpc(A, 'blank4', '3 ports')} />
     </g>
   )
 }
@@ -1057,7 +1141,7 @@ function LocksScene({ A, P }) {
 // ====================================================================================================================
 // 19 · final — The finished order sheet (`closet-final`)
 // ====================================================================================================================
-const QUESTIONS = { 0: ['live0', 'closet0', 'where does it live?', 'IDF-2, mid-floor · jacks < 60 m'], 2: ['holds0', 'twelve0', 'what holds it?', '12U wall cabinet'], 3: ['cool0', 'clear0', 'how does it stay cool?', 'clear sides + blanks + vent'], 5: ['touch0', 'key0', 'who can touch it?', 'locked · IT + manager'] }
+const QUESTIONS = { 0: ['live0', 'closet0', 'where does it live?', 'IDF-2, mid-floor · jacks < 60 m'], 2: ['holds0', 'twelve0', 'what holds it?', '12U wall cabinet'], 3: ['cool0', 'clear0', 'how does it stay cool?', 'clear in + out · blanks · vent'], 5: ['touch0', 'key0', 'who can touch it?', 'locked · IT + manager'] }
 const inkS = { fill: 'none', stroke: PRI, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const holes = (x, y, w, h, nx, ny, r = 1.7) => Array.from({ length: nx * ny }, (_, i) => <circle key={i} cx={x + (i % nx) * (w / (nx - 1))} cy={y + Math.floor(i / nx) * (h / (ny - 1))} r={r} fill={PRI} />)
 // the six pictures at the rows' ends, ≤ 44 units round (0, 0)
@@ -1077,9 +1161,9 @@ function sheetPics(A, k) {
 function FinalSheet({ A, P }) {
   const b = A.b
   if (b > 2) return null
-  const o = b === 0 ? (A.reduced ? 1 : clamp(A.t / 0.5)) : b === 2 ? 1 - pp(A, 'long2', 0.4, -0.3) : 1
+  const o = b === 0 ? (A.reduced ? 1 : clamp(A.t / 0.5)) : b === 2 ? 1 - pp(A, 'first2', 0.4, -0.1) : 1
   if (!(o > 0.001)) return null
-  const box = P ? [24, 96, 516, 560] : [120, 80, 840, 462], pitch = P ? 64 : 53
+  const box = P ? [24, 96, 516, 606] : [120, 72, 840, 506], pitch = P ? 64 : 53
   const all = b === 1 ? glowOn(A, 'order1', 1.2) : 0
   const add = { 1: ['backbone1', '2 pairs, single-mode'], 4: ['panels1', '1 copper + 1 fiber'] }
   const ansO = i => (QUESTIONS[i] ? (b > 0 ? 1 : pp(A, QUESTIONS[i][1], 0.3)) : b > 1 ? 1 : b === 1 ? pp(A, add[i][0], 0.3) : 0)
@@ -1099,6 +1183,20 @@ function FinalSheet({ A, P }) {
       <OrderSheet P={P} box={box} pitch={pitch} aidX={360} rows={rows} pics={pics.map((pic, i) => (
         <g key={i}>{slotO * (1 - k(i)) > 0.01 && (QUESTIONS[i] || b === 1) && <rect x="-20" y="-20" width="40" height="40" rx="5" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="6 6" opacity={slotO * (1 - k(i))} />}{pic}</g>
       ))} />
+      {/* the foot of the sheet: this time Dana signs it */}
+      {(() => {
+        const lx = P ? 186 : 480, ly = P ? 578 : 476, x1 = lx + 190, k = b > 1 ? 1 : b === 1 ? pp(A, 'dana1', 0.9, -0.15, lin) : 0
+        return (
+          <g>
+            {b === 1 && glowBox(lx - 6, ly - 28, 202, 36, glowOn(A, 'cross1', 1.6), 8)}
+            <Txt x={lx - 14} y={ly} s={P ? 19 : 20} w={800} anchor="end">approved by</Txt>
+            <line x1={lx} y1={ly + 6} x2={x1} y2={ly + 6} stroke={SEC} strokeWidth="2" strokeDasharray={k > 0.98 ? undefined : '7 6'} />
+            {k > 0.001 && <g transform={`translate(${lx + 14} ${ly - 1}) skewX(-14)`}><Txt x={0} y={0} s={26} w={700} anchor="start">{'Dana'.slice(0, Math.ceil(4 * k))}</Txt></g>}
+            {b === 1 && k > 0.001 && k < 0.999 && <StoryGlyph kind="pencil" x={lx + 30 + 66 * k} y={ly - 14} s={0.9} />}
+            <OkDot x={x1 - 22} y={ly - 10} r={12} o={b > 1 ? 1 : b === 1 ? pp(A, 'cross1', 0.3) : 0} />
+          </g>
+        )
+      })()}
     </g>
   )
 }
@@ -1106,7 +1204,7 @@ function FinalSheet({ A, P }) {
 function FinalPlan({ A, P }) {
   const b = A.b, fs = P ? 19 : 20
   if (b < 2 || b > 3) return null
-  const o = b === 2 ? pp(A, 'long2', 0.45, -0.1) : 1 - pp(A, 'pairs3', 0.35, -0.3)
+  const o = b === 2 ? pp(A, 'first2', 0.45) : 1 - pp(A, 'pairs3', 0.35, -0.3)
   if (!(o > 0.001)) return null
   const G = buildingGeo(P), was = b === 2 ? 1 - pp(A, 'short2', 0.4, -0.2) : 0, now = b === 2 ? pp(A, 'short2', 0.4) : 1
   const drawn = b === 2 ? pp(A, 'long2', 1.1, 0.35, undefined) : 1
@@ -1124,6 +1222,17 @@ function FinalPlan({ A, P }) {
       />
       {q > 0.001 && <g opacity={q}><circle cx={G.light[0] - 29} cy={G.light[1]} r="13" fill={BG} stroke={WARN} strokeWidth="2.6" /><Txt x={G.light[0] - 29} y={G.light[1] + 7} s={fs} w={800} fill={WARN}>?</Txt></g>}
       <g opacity={was}><TLine x={P ? 36 : 60} y={P ? 528 : 466} text="120 m > 90 m in the walls" s={P ? 20 : 22} w={800} p={Math.max(tpc(A, 'twenty2', '120 m') * 0.2, pp(A, 'ninety2', 0.7, 0, lin))} hi={glowOn(A, 'ninety2', 1.4)} /></g>
+      {/* the first order line, crossed out, where the opening showed it */}
+      {b === 2 && was > 0.001 && (() => {
+        const [x, y, w, h] = P ? [24, 548, 492, 56] : [420, 440, 480, 60], text = '1 × copper cable, 120 m', x2 = x + 30 + txW(text, P ? 19 : 21) * 0.92
+        return (
+          <g opacity={was} data-obj="order card">
+            <rect x={x} y={y} width={w} height={h} rx="10" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+            <Txt x={x + 24} y={y + h / 2 + 7} s={P ? 19 : 21} w={800} anchor="start">{text}</Txt>
+            <line x1={x + 18} y1={y + h / 2} x2={mix(x + 18, x2, pp(A, 'crossed2', 0.4))} y2={y + h / 2} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" opacity={pp(A, 'crossed2', 0.1)} />
+          </g>
+        )
+      })()}
     </g>
   )
 }
