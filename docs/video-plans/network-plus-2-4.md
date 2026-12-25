@@ -388,7 +388,7 @@ b1 SAY: "The installer measures the way to the farthest room. Up through the flo
 | «inside» | down inside the wall | it drops to the jack (0.4 s) | to y 241 |
 | «hundred» | about 120 meters | the tag "≈ 120 m of cable route" types under the building (480, 462) (0.7 s) | (270, 528) |
 
-b2 SAY: "Here's the first idea most people have: fine, order one long cable. The link light might even come on. So why does Dana cross that line out before the order goes in?"
+b2 SAY: "Here's the first idea most people have: fine, order one long cable. The link light might even come on. So why does Dana, your mentor at the clinic, cross that line out before the order goes in?"
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «idea» | the first idea | the "≈ 120 m" tag slides left to (60, 462), start-anchored | the tag stays at y 528 |
@@ -487,7 +487,7 @@ b1 SAY: "You'll find the main network room in Packet Tracer, add a switch for th
 | «thirty-four→o35» | at the end of Lab 34 | "opens brightwater-2-3-secure.pkt" types | row 3, line 2, the full file name |
 | «guest→guest1» | the one with the guest network | the row pulses, drawn whole | row 3 |
 
-b2 SAY: "Then next class, part two, with its pages and two more labs. Lab thirty-six opens Lab thirty-five's file and sizes the rack, the power, and the cooling. Lab thirty-seven opens Lab thirty-six's file, so all three make one chain. Its jobs are monitoring, a fire plan, and locks. And then, the chapter quiz."
+b2 SAY: "Then next class, part two, with its pages and two more labs that carry on from this one. Lab thirty-six is the rack, the power, and the cooling. Lab thirty-seven is monitoring, a fire plan, and locks. And then, the chapter quiz."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «two→v2» | part two | "Class: video part 2" lights | row 4 |
@@ -547,7 +547,7 @@ b2 SAY: "In the closet, that cable ends on the back of a patch panel, a row of n
 | «access» | the access switch | the switch draws; "access switch" types | label (183, 243) |
 | «That's» | the switch the desks connect to | the moving dot rides PC → switch once (1.0 s), the whole path glowing | dot rides up |
 
-b3 SAY: "The access switch then needs a way to the building's main network room. That link is called backbone cabling, and it's usually fiber. Each end finishes on a fiber distribution panel, the glass version of that patch panel. And in the main room, it meets the core switch, the routers, the firewall, and the internet provider's line."
+b3 SAY: "The access switch then needs a way to the building's main network room. That link is called backbone cabling, and it's usually fiber. Each end finishes on a fiber distribution panel, the glass version of that patch panel. And in the main room, it meets the core switch, the one that all the other switches connect to. The routers, the firewall, and the internet provider's line are in there too."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «needs» | needs a way | a dashed stub with a "?" at the switch's left end | at its top end |
@@ -661,7 +661,7 @@ Set from frame 1: **LinkPath**: desktop y 230, x 60–900; phone vertical at the
 600); `labels.wall: 'horizontal cable'` on both. Its bracket tiers are at 0. The Building is at 0 until b3 (LinkPath goes to 0 first, 0.4 s). The dock
 chip "120 m: how?" is back in the top lane, left.
 
-b0 SAY: "So can that one room serve the whole building? It starts with a number that you already know. A twisted-pair link, the copper we've been following, can be one hundred meters at most."
+b0 SAY: "So can that one room serve the whole building? The answer starts with a number from chapter one point five. A twisted-pair link, the copper we've been following, can be one hundred meters at most."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «room» | that one room | the dock chip pulses | chip at (40, 46), the dots faded |
@@ -709,7 +709,7 @@ b4 (predict) SAY: "Now, our farthest room: one hundred twenty meters of route fr
 | «Which» | which one? | the three cards glow in turn | same |
 - predict `{ id: 'far-room', q: 'The farthest room is 120 m of cable route from the MDF. What fixes it?', options: ['Cat 6a cable for the whole run', 'Longer patch cords at both ends', 'A second closet, on that floor'], answer: 2, reveal: 'Every twisted-pair run stops at 100 m (90 m in the walls). A closet on the floor makes the runs shorter.' }`
 
-b5 SAY: "The closet. Cat 6a is faster, but it still stops at one hundred meters. Longer cords only eat into the same hundred. Fiber to every desk would reach, but most PCs and phones use copper jacks. So the distance has to shrink: a switch, closer to the desks. If you checked the limit before the products, that's the right order."
+b5 SAY: "The closet. Cat 6a can carry faster links, but its limit is the same: ninety in the walls, and one hundred in all. Longer cords only eat into that hundred. Fiber to every desk would reach, but most PCs and phones use copper jacks. So the distance has to shrink: a switch, closer to the desks. If you checked the limit before the products, that's the right order."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «closet» | the closet | card 3 gets a ✓ (sfx pop) | y 620 |
@@ -806,7 +806,7 @@ b0 SAY: "Line two: the backbone, the link from IDF-2 down to the MDF. It's usual
 | «longer» | longer than copper's 100 m | nothing is drawn on the building; two separate **CompareBars** draw: copper x 60–230, y 494, ending at a tick with "100 m" (240, 500) start | copper y 612, x 36–200, "100 m" (210, 618) |
 | «light» | light goes much farther | the fiber bar draws x 60–560, y 512, and its light pulse runs past copper's tick and off its end, drawn whole | y 634, x 36–500, drawn whole |
 
-b1 SAY: "Reason two counts even when the run is short: speed. One desk cable carries one desk. The backbone carries the whole floor's traffic at the same time, so it needs a much faster link. Fiber gives you that, with room to grow: later, you usually change the modules at the ends, and the glass stays."
+b1 SAY: "Reason two counts even when the run is short: speed. One desk cable carries one desk. The backbone carries the whole floor's traffic at the same time, so it needs a much faster link. Fiber gives you that, with room to grow: later, you usually change the plug-in modules at the ends, and the glass stays."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «two» | reason two | the bars leave; row 2's number glows | same |
@@ -827,7 +827,7 @@ b2 SAY: "Reason three is electricity. An elevator motor or a power cable beside 
 | «noise» | adds electrical noise | a jagged trace replaces the middle 200 units of the copper line (np-1-5's interfered pair) | the middle of x 170 |
 | «light» | fiber carries light | the light pulse crosses the fiber unchanged, ✓ | down x 370 |
 
-b3 SAY: "There's a second half to that. In electricity, ground doesn't mean the floor you stand on. It's the zero-volt point that every voltage is measured from. And two floors, or two buildings, can have slightly different zeros. Join them with copper, shielded copper above all, and unwanted current can flow along the cable. Glass doesn't conduct, so nothing flows."
+b3 SAY: "There's a second half to that. The electrical systems on two floors, or in two buildings, can sit at slightly different voltages. That's called a ground difference. Join them with copper, above all a cable with a metal shield inside, and a small unwanted current can flow along it. Glass doesn't conduct, so nothing flows. If only one line sticks, keep that one."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «half» | a second half to that | row 3 continues ": noise, ground"; the motor and the trace leave | same row |
@@ -851,7 +851,7 @@ b4 SAY: "So here's the order. Two pairs of single-mode fiber, up the riser, the 
 | «spare» | a spare | bracket 2's label "spare"; strands 3–4 stay dark | (420, 630) start |
 | «case» | in case the first is damaged | the label "link 1" hops to strands 3–4 and stays there (0.5 s) | same |
 
-b5 SAY: "Multimode fiber would reach as well. Dana picks single-mode, the long-distance kind, so that faster links can use the same glass years from now. And because this cable climbs between floors, its jacket must be riser rated, or plenum rated, so it won't help a fire climb with it. That's line two."
+b5 SAY: "Multimode fiber would reach as well. Dana picks single-mode, the long-distance kind, so that faster links can use the same glass years from now. And because this cable climbs between floors, its jacket must be riser rated, so it won't help a fire climb with it. Plenum rated is fine too: that's the stricter kind, made for the air spaces above ceilings. That's line two."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Multimode» | multimode would reach | "multimode: reaches ✓" (60, 470) | (40, 540) |
@@ -891,7 +891,7 @@ b1 SAY: "The walk from the branch to each house is horizontal cabling: short, an
 | «backbone» | is the backbone | the ROAD under it glows; below, the double line IDF-2 → MDF draws, "backbone" (315, 336) | (180, 386) |
 | «one#2» | one road | four envelopes load onto the truck and it drives again (0.9 s) | same |
 
-b2 SAY: "Here's where the picture breaks. A real branch can sort its local mail alone. An IDF's access switch can only do that between ports in the same VLAN. Two PCs in the staff VLAN can talk without the MDF. A staff PC that wants the exam VLAN, or the internet, goes down the backbone to CoreSW, which does the routing."
+b2 SAY: "But here's where the comparison stops. A real branch can sort its local mail alone. Our access switch can only do that between ports in the same VLAN, the same separate group on the switch. Two PCs in the staff VLAN can talk without the MDF. A staff PC that wants the exam VLAN, or the internet, goes down the backbone to CoreSW, which does the routing."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «breaks» | where it breaks | an amber outline round the branch, tag "where it breaks" (480, 90) | (270, 84) |
@@ -917,7 +917,7 @@ b3 SAY: "What happens if that backbone breaks? The switch upstairs still has pow
 | «cut» | not a cut through the cable | an amber cut mark crosses both pairs | same |
 | «protect» | protect that route | the cut mark is taken back; a conduit closes round the cable (0.6 s) | same |
 
-b4 SAY: "You'll build this in Lab thirty-five. Floor2PC, up on the second floor, asks for an address with DHCP. Its broadcast travels inside VLAN ten, down the backbone to the MDF, and CoreSW sends an address back up."
+b4 SAY: "You'll build this in Lab thirty-five. Floor2PC, up on the second floor, asks for an address with DHCP. The request travels inside VLAN ten, down the backbone to the MDF, and CoreSW sends an address back up."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Lab» | Lab 35 | the chips leave; the LabStrip "Lab 35 · step 3 · the second-floor switch" (y 452) | y 576; "Lab 35 · step 3 · floor 2's switch" |
@@ -1038,7 +1038,7 @@ b3 SAY: "And when floor space is tight, there's the wall-mount: a short rack or 
 | «small» | for a small IDF | note 2 "small IDFs" | y 552 |
 | «pick» | what we'll pick for IDF-2 | kind 4 glows, drawn whole | same |
 
-b4 SAY: "Depth catches people out. A switch is shallow, but a server or a UPS can be seventy or eighty centimeters deep. A cabinet made only for network gear may be about sixty. So before you order, find the deepest thing on your list, and leave space behind it for plugs and cables."
+b4 SAY: "Depth catches people out. A switch is shallow, but a server or a UPS can be seventy or eighty centimeters deep, about thirty inches. A cabinet made only for network gear may be about sixty centimeters. So before you order, find the deepest thing on your list, and leave space behind it for plugs and cables."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Depth» | depth catches people out | the four kinds go to 0; the **DepthView** frames, x 160–860, y 160–400, with a ruler 0 / 30 / 60 / 80 cm under it | cabinet x 40–340 (60 cm at 5 units per cm), y 220–380, ruler y 400 |
@@ -1093,7 +1093,7 @@ b2 SAY: "Step three, room to grow. Twenty-five to fifty percent is common, becau
 | «range» | inside the range | a ✓ beside it (3 of 7 is 43%) | same |
 | «plan» | the plan is ten | "7U + 3U = 10U" on row 2's line (700, 320); the bracket reaches U10; drawn whole | (346, 282), drawn whole |
 
-b3 SAY: "Step four, check the weight and the depth. The heaviest things go at the bottom, so the rack stays stable, and here that's the UPS. Depth is the catch: wall cabinets are shallow. So the UPS must be a shallow model, or it stands on the floor beside the cabinet. For IDF-2, we'll order the shallow one."
+b3 SAY: "Step four, check the weight and the depth. The heaviest things go at the bottom, so the rack stays stable, and here that's the UPS. On a wall, check the cabinet's weight limit too. Depth is the catch: wall cabinets are shallow. So the UPS must be a shallow model, or it stands on the floor beside the cabinet. For IDF-2, we'll order the shallow one."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «check» | step four | "4 · weight, depth" (490, 384) | "4 · check" (346, 340) |
@@ -1153,7 +1153,7 @@ b7 (exam pin) SAY: "On the exam: rack gear is nineteen inches wide, and one U is
 Set from frame 1: **RackSide**: one rack cut from the side, its front at the left and its back at the right, three servers in it, no zone names yet. The tracker: dots 1–3
 ✓, `teaching: 3`. Lower lane: desktop y 474–516, phone y 580–640.
 
-b0 SAY: "We're past the halfway point, and this next part is the one I'd slow down for. Line four: the air. Every watt, all the power that a switch or a server uses, ends up as heat. So the fans inside pull cool air in on one side, and push hot air out of the other."
+b0 SAY: "We're past the halfway point, and this next part is the one to play twice, if you play any. Line four: the air. Almost all the power that a switch or a server uses ends up as heat. So the fans inside pull cool air in on one side, and push hot air out of the other."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «halfway» | past the halfway point | the tracker's three ✓ glow | the dots glow |
@@ -1279,7 +1279,7 @@ b4 (predict) SAY: "Try it. In Brightwater's server rack, the fronts of the serve
 | «exhaust» | or port-side exhaust? | the second glows, drawn whole | same |
 - predict `{ id: 'tor-airflow', q: 'The switch\'s ports are at the back of the rack, beside the servers\' ports. The servers\' fronts face the cold aisle. Which version?', options: ['Port-side intake', 'Port-side exhaust', 'Either one works'], answer: 1, reveal: 'Ports in the hot aisle must blow out: port-side exhaust. The power-supply end, in the cold aisle, breathes in.' }`
 
-b5 SAY: "Port-side exhaust. The ports face the hot aisle, so that end has to blow out. The power supply end, in the cold aisle, breathes in. The aisle first, then the model: if you worked in that order, you've got the method. Now turn it round. Same switch, ports at the front, in the cold aisle? Then it's port-side intake."
+b5 SAY: "Port-side exhaust. The ports face the hot aisle, so that end has to blow out. The power supply end, in the cold aisle, breathes in. The aisle first, then the model: if you worked in that order, you've got the method. Now a second order, for another rack. This switch goes in with its ports at the front, in the cold aisle. So that one has to be port-side intake."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «exhaust» | port-side exhaust | "exhaust?" becomes "exhaust ✓" (sfx chime); "intake?" fades | same |
@@ -1310,7 +1310,7 @@ b7 SAY: "No setting fixes that. The direction comes from the fans and power supp
 | «learn» | don't learn the colors | a neutral ✕ on the tabs, "not the color" beside them | text (270, 604) |
 | «model» | read the model number | a plate "model no." (790, 496) pops and glows | cell 3: pill (446, 560) |
 
-b8 SAY: "IDF-2 has no aisles, only a cabinet on a wall, so what matters there is a clear intake and a clear exhaust. Keep cable bundles off the vents. Cover the empty rows with blanking panels, because seven U in a twelve U cabinet leaves five gaps. And give the closet some ventilation: a closed cupboard heats up quickly."
+b8 SAY: "IDF-2 has no aisles, only a cabinet on a wall, so what matters there is a clear intake and a clear exhaust. Keep cable bundles off the vents. Cover the empty rows with blanking panels. The growth isn't in there yet, so today's seven U leaves five gaps. And give the closet some ventilation: a closed cupboard heats up quickly."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «cabinet» | a cabinet on a wall | the server rack goes to 0; the 12U wall cabinet in side view (x 420–620, y 170–400) on a wall line at x 640, inside a closet outline (x 200–660, y 100–430) | closet x 40–500, y 100–470; cabinet x 230–440; wall x 460 |
@@ -1323,7 +1323,7 @@ b8 SAY: "IDF-2 has no aisles, only a cabinet on a wall, so what matters there is
 | «ventilation» | ventilation | a vent opens in the closet's ceiling line above the cabinet; the wavy air leaves through it | same |
 | «quickly» | heats up quickly | the closet's thermometer falls back, drawn whole | same |
 
-b9 SAY: "That's line four. On page four, there's an airflow checker: try all four combinations, ports in the cold or the hot aisle, with intake or exhaust."
+b9 SAY: "That's line four. On page four, there's an airflow checker, so try all four combinations. And in Lab thirty-six, next class's homework, you'll make this same choice for the server rack."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «line» | line four | the tracker ticks "The airflow ✓" | lane pill |
@@ -1457,18 +1457,7 @@ b2 SAY: "Next, each strand needs a connector. The usual way is a pigtail: a shor
 | «fusion» | fusion splicing | "fusion splice" at the join | label (300, 300) |
 | «continuous» | one continuous piece | a light pulse runs through the join, drawn whole | same |
 
-b3 SAY: "There's a quicker way. The cable can arrive with MPO connectors already on it: the wide plug that carries many fibers at once. It clicks into a cassette, a small box that splits it out into ordinary LC ports. Know the word cassette, and leave the rest for page five."
-| cue | said | desktop | phone |
-|---|---|---|---|
-| «quicker» | a quicker way | the strands and their labels go to 0; a second cable end appears | same |
-| «MPO» | MPO connectors | an MPO plug (np-1-5 Plug `mpo`) with its label (180, 230) | plug (390, 190), "MPO" end-anchored (350, 196) |
-| «many» | many fibers at once | its row of fiber dots lights | same |
-| «cassette» | a cassette | the plug clicks into a small box (x 260–400, y 220–300) (sfx click); "cassette" | box x 300–480, y 240–300, label (390, 330) |
-| «splits» | splits it into LC ports | twelve lines fan out in pairs to six LC ports at the front | LC ports y 400 |
-| «Know» | the word to know | "cassette" glows | same |
-| «page» | the rest on page 5 | page tag "page 5" (340, 430), drawn whole | (270, 600), drawn whole |
-
-b4 SAY: "Back to the splices. They sit in splice trays, and the spare length lies in wide, gentle loops. That's because every fiber has a minimum bend radius. Bend it tighter than that, and light leaks out of the curve, or the glass breaks."
+b3 SAY: "Those splices sit in splice trays, and the spare length lies in wide, gentle loops. That's because every fiber has a minimum bend radius. Bend it tighter than that, and light leaks out of the curve, or the glass breaks."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «splices» | back to the splices | the cassette and the page tag go to 0; the strands return | same |
@@ -1479,7 +1468,7 @@ b4 SAY: "Back to the splices. They sit in splice trays, and the spare length lie
 | «leaks» | light leaks out | small light rays escape at its curve | same |
 | «glass» | or the glass breaks | the ghost loop snaps and stays broken to the end of the beat; chip "tight bends" gets a ✓; drawn whole | same |
 
-b5 SAY: "On the front are adapters, sockets for the LC or SC plugs from chapter one point five. A short patch cord goes from there to the switch's SFP, the plug-in module that sends and receives the light. And a door covers the front, because dirt on a fiber's end is one of the most common causes of a bad link."
+b4 SAY: "On the front are adapters, sockets for the LC or SC plugs from chapter one point five. A short patch cord goes from there to the switch's SFP, the plug-in module that sends and receives the light. And a door covers the front, because dirt on a fiber's end is one of the most common causes of a bad link."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «adapters» | adapters | the adapters pop along the front edge | along y 500 |
@@ -1490,6 +1479,17 @@ b5 SAY: "On the front are adapters, sockets for the LC or SC plugs from chapter 
 | «door» | a door covers the front | the door closes over the adapters (0.5 s) | same |
 | «dirt» | dirt on the end | an end zoom opens (690, 390) r 50 with a leader to the connector: a speck on the core | r 38 at (110, 604) |
 | «causes» | a common cause of bad links | the speck blocks a light ray; chip "dust" gets a ✓ | same |
+
+b5 SAY: "There's also a quicker way to build all that. The cable can arrive with MPO connectors already on it: the wide plug that carries many fibers at once. It clicks into a cassette, a small box that splits it out into those same LC ports. Know the word cassette, and leave the rest for page five."
+| cue | said | desktop | phone |
+|---|---|---|---|
+| «quicker» | a quicker way | the strands and their labels go to 0; a second cable end appears | same |
+| «MPO» | MPO connectors | an MPO plug (np-1-5 Plug `mpo`) with its label (180, 230) | plug (390, 190), "MPO" end-anchored (350, 196) |
+| «many» | many fibers at once | its row of fiber dots lights | same |
+| «cassette» | a cassette | the plug clicks into a small box (x 260–400, y 220–300) (sfx click); "cassette" | box x 300–480, y 240–300, label (390, 330) |
+| «splits» | splits it into LC ports | twelve lines fan out in pairs to six LC ports at the front | LC ports y 400 |
+| «Know» | the word to know | "cassette" glows | same |
+| «page» | the rest on page 5 | page tag "page 5" (340, 430), drawn whole | (270, 600), drawn whole |
 
 b6 SAY: "So picture this. Someone unplugs a fiber cord, plugs it back in, and now that link shows high loss: too much of the light disappears on the way. Don't start by swapping parts. Suspect dirt first."
 | cue | said | desktop | phone |
@@ -1541,7 +1541,7 @@ b0 SAY: "Last line: the lock. You've spent whole chapters on settings that keep 
 | «assume» | they assume one thing | the shields glow | same |
 | «attacker» | the attacker can't reach it | a person glyph walks round the shields to the rack (0.9 s) | from (60, 480) to (60, 280) |
 
-b1 SAY: "Now picture somebody standing right at the switch. They can unplug the uplink, the backbone link we just planned. They can plug a rogue access point into the patch panel, or a laptop into a trunk port, which carries many VLANs."
+b1 SAY: "Now picture somebody standing right at the switch. They can unplug the uplink, the backbone link we just planned. They can plug a rogue access point into a spare switch port, or a laptop into a trunk port, which carries many VLANs."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «standing» | standing at the switch | the shields fade; the person stands at (250, 290) | (60, 280) |
@@ -1630,7 +1630,7 @@ Set from frame 1: the tracker's line (six ✓) fades as the **order sheet** from
 start-anchored at x 360; phone box [24, 96, 516, 560], pitch 64, two lines per row. Each row has a 44-unit picture slot at its right end (desktop x 790, phone x 482). Lines 1, 3, 4 and 6
 show the opening's question in place of an aid until it is answered.
 
-b0 SAY: "Remember the four questions from the opening? Here they are, answered. Where does the switch live? In a closet mid-floor, with every jack under sixty meters away. What holds it? A twelve U wall cabinet. How does it stay cool? Clear sides, blanking panels, and a vent. Who can touch it? Whoever holds a key: IT, and the practice manager."
+b0 SAY: "Remember the four questions from the opening? Here they are, answered. Where does the switch live? In a closet mid-floor, with every jack under sixty meters away. What holds it? A twelve U wall cabinet. How does it stay cool? A clear intake and exhaust, blanking panels, and a vent. Who can touch it? Whoever holds a key: IT, and the practice manager."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «four» | the four questions | lines 1, 3, 4, 6 glow with their questions | same |
@@ -1644,7 +1644,7 @@ b0 SAY: "Remember the four questions from the opening? Here they are, answered. 
 | «touch» | who can touch it? | line 6's question glows | same |
 | «key» | whoever holds a key: IT, the practice manager | "locked · IT + manager"; picture: a perforated door with a padlock | same |
 
-b1 SAY: "And the two lines you added yourself. The backbone: two pairs of single-mode fiber down to the MDF. The panels: one for copper, and one for fiber. That's the order."
+b1 SAY: "And the two lines you added yourself. The backbone: two pairs of single-mode fiber down to the MDF. The panels: one for copper, and one for fiber. That's the order, and this time, Dana doesn't cross out a line."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «added» | the two lines you added | lines 2 and 5 glow | same |
@@ -1653,7 +1653,7 @@ b1 SAY: "And the two lines you added yourself. The backbone: two pairs of single
 | «copper» | one for copper | the copper panel in the picture glows, then the fiber one | same |
 | «order» | that's the order | all six ✓ glow, drawn whole | same |
 
-b2 SAY: "And that first idea, one long copper cable? One hundred twenty meters, when copper is good for one hundred, and only ninety of that in the walls. The light might come on, but you couldn't trust the link. So it becomes short copper runs on the floor, and fiber down to the main room. That's the second floor, planned."
+b2 SAY: "And that first idea, the one Dana crossed out? One long copper cable, one hundred twenty meters, when copper is good for one hundred, and only ninety of that in the walls. The light might come on, but you couldn't trust the link. So it becomes short copper runs on the floor, and fiber down to the main room. That's the second floor, planned."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «long» | one long copper cable | the sheet goes to 0; the Building draws with the struck 120 m route | Building y 100–492 |
@@ -1719,7 +1719,7 @@ panel map (on paper)', 'write2']], notes: [['Wire it in copper, document fiber',
 against network-plus-guide.js). Geometry from teach.js: desktop two columns × 3 items (y 388 / 424 / 460), note 1 as the left footer and note 2 in the right column, both y 496; phone items at y 416 + 31 n
 (last 571), notes at y 602 and 629, panel bottom 646. Evenings: pages 1–6 ≈ 42 min; Lab 35 50 min; ≈ 92 min.
 
-b0 SAY: "That's today's class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty minutes. On page three, cover the table, and size the rack again from memory. And on page four, try the airflow checker."
+b0 SAY: "That's today's class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty minutes. On page three, cover the sizing table, and size the rack again from memory. And on page four, try the airflow checker."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «class→class0» | today's class | the rows' frame (all rows at 35%) | rows y 118 / 198 / 278 |
@@ -1744,7 +1744,7 @@ b1 SAY: "Evening two is Lab thirty-five, Two Closets and a Backbone, about fifty
 | «copy→saves1» | save a copy as …2-4-closets | line 2 types "saves brightwater-2-4-closets.pkt · Lab 36 opens it" | " · saves …2-4-closets" |
 | «next→keep1» | the next lab opens it | the row pulses | row 2 |
 
-b2 SAY: "You'll find the MDF in the Physical tab, add a switch called IDF2SW with a trunk back to CoreSW, set up that switch and a PC, and move it into a closet of its own. Then, on paper, you'll sort every cable into horizontal, backbone, or patch cord, and write the panel's map."
+b2 SAY: "You'll find the MDF in the Physical tab, add a switch called IDF2SW with a trunk back to CoreSW, set up that switch and a PC, and then move the switch into a closet of its own. Then, on paper, you'll sort every cable into horizontal, backbone, or patch cord, and write the panel's map."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «find→find2» | you'll find | the panel's title "What you'll do in Lab 35" types | y 384 |
@@ -1755,7 +1755,7 @@ b2 SAY: "You'll find the MDF in the Physical tab, add a switch called IDF2SW wit
 | «sort→sort2» | sort every cable | item 5 | y 540 |
 | «write→write2» | write the panel's map | item 6, drawn whole | y 571, drawn whole |
 
-b3 SAY: "Three things to know. Look for the MDF by its core switch, because the firewall and the provider's line aren't in our file yet. Wire the backbone with copper, but document it as fiber, because that's what the building would get. And if there's no button for a new closet, rename IDF2SW, and carry on."
+b3 SAY: "Three things to know. Packet Tracer calls our MDF the Main Wiring Closet, and you'll know it by its core switch, because the firewall and the provider's line aren't in our file yet. Wire the backbone with a copper crossover cable, but document it as fiber, because that's what the building would get. And if there's no button for a new closet, add IDF-2 to the switch's display name, and carry on."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «know→know3» | three things to know | the Lab 35 row pulses | row 2 |
@@ -1766,7 +1766,7 @@ b3 SAY: "Three things to know. Look for the MDF by its core switch, because the 
 | «button→s4» | no button for a new closet | note 2's dashed slot appears | y 629 |
 | «rename→rename3» | rename IDF2SW | note 2 "No closet button? Rename IDF2SW" types | y 629 |
 
-b4 SAY: "Next class, we keep that closet running: power, climate, and fire. We'll start with a power cut that lasts one second. I'll see you there."
+b4 SAY: "Leave the chapter quiz until after next class. That's when we keep that closet running: power, climate, and fire. We'll start with a power cut that lasts one second. I'll see you there."
 | cue | said | desktop | phone |
 |---|---|---|---|
 | «Next→next» | next class | the "Next class: video part 2" row lights | row 3 |

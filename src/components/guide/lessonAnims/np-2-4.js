@@ -153,7 +153,7 @@ export const ORDER_SLOTS = ['Where it goes', 'The backbone', 'The rack', 'The ai
 // OrderTracker({ P, fill [6 × 0..1], teaching (slot index), pPillO (phone: the pill in the lane, 2.5 s after a ring or tick),
 // laneO (phone: fade the dots while a chip holds the lane), pulse, o }) — np-1-8 FeatureTracker with this chapter's settings.
 export function OrderTracker({ P, fill = [], teaching, pPillO = 0, laneO = 1, pulse = [], o = 1 }) {
-  return <FeatureTracker P={P} n={6} slots={ORDER_SLOTS} fill={fill} noun="lines" teaching={teaching} pillK={0.58} layout="line" pLayout="dots" pPill="lane" pPillO={pPillO} laneO={laneO} pulse={pulse} o={o} />
+  return <FeatureTracker P={P} n={6} slots={ORDER_SLOTS} fill={fill} noun="lines" teaching={teaching} pillK={0.58} swap="seq" layout="line" pLayout="dots" pPill="lane" pPillO={pPillO} laneO={laneO} pulse={pulse} o={o} />
 }
 // the sheet's row positions: orderRowGeo(P, { box, title, pitch }) → [{ y (the row's centre), text (its baseline), px (the
 // picture slot's centre x) }]
@@ -658,7 +658,7 @@ export function AisleView({ P, t = 0, reduced, o = 1, rowsO = 1, face = {}, turn
             <g key={i}>
               <rect x={x0} y={r.y0 + 2} width={x1 - x0} height={r.y1 - r.y0 - 4} rx="5" fill={SURF} stroke={SEC} strokeWidth="2.2" />
               {warn && <rect x={x0} y={r.y0 + 2} width={x1 - x0} height={r.y1 - r.y0 - 4} rx="5" fill="none" stroke={WARN} strokeWidth="3.4" opacity={clamp(warnB)} />}
-              {frontHi > 0.001 && <rect x={Math.min(fx, fx + d * 14) - 2} y={r.y0 + 4} width="18" height={r.y1 - r.y0 - 8} rx="4" fill={WARN} opacity={0.5 * clamp(frontHi)} />}
+              {frontHi > 0.001 && <rect x={P ? Math.min(fx, fx + d * 9) : Math.min(fx, fx + d * 14) - 2} y={r.y0 + 4} width={P ? 9 : 18} height={r.y1 - r.y0 - 8} rx="4" fill={WARN} opacity={0.5 * clamp(frontHi)} />}
               <line x1={fx + d * 5} y1={r.y0 + 8} x2={fx + d * 5} y2={r.y1 - 8} stroke={PRI} strokeWidth="6" strokeDasharray="6 4" />
               {[-0.2, 0.2].map(k => <circle key={k} cx={bx - d * 9} cy={r.cy + k * (r.y1 - r.y0)} r="5" fill="none" stroke={SEC} strokeWidth="2" />)}
             </g>

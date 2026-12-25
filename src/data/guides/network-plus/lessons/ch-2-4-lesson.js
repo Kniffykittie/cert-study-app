@@ -161,7 +161,7 @@ const LESSON_2_4 = {
         },
         // b2
         {
-          say: 'Here\'s the first idea most people have: fine, order one long cable. The link light might even come on. So why does Dana cross that line out before the order goes in?',
+          say: 'Here\'s the first idea most people have: fine, order one long cable. The link light might even come on. So why does Dana, your mentor at the clinic, cross that line out before the order goes in?',
           cues: { idea2: 'idea', long2: 'long', light2: 'light', why2: 'why', cross2: 'cross', order2k2: 'order#2' },
         },
         // b3
@@ -259,8 +259,8 @@ const LESSON_2_4 = {
         },
         // b2
         {
-          say: 'Then next class, part two, with its pages and two more labs. Lab thirty-six opens Lab thirty-five\'s file and sizes the rack, the power, and the cooling. Lab thirty-seven opens Lab thirty-six\'s file, so all three make one chain. Its jobs are monitoring, a fire plan, and locks. And then, the chapter quiz.',
-          cues: { v2: 'two', p2: 'pages', l36: 'thirtysix', size2: 'sizes', l37: 'thirtyseven', chain2: 'chain', fire2: 'fire', quiz: 'quiz' },
+          say: 'Then next class, part two, with its pages and two more labs that carry on from this one. Lab thirty-six is the rack, the power, and the cooling. Lab thirty-seven is monitoring, a fire plan, and locks. And then, the chapter quiz.',
+          cues: { v2: 'two', p2: 'pages', l36: 'thirtysix', size2: 'rack', l37: 'thirtyseven', chain2: 'carry', fire2: 'fire', quiz: 'quiz' },
         },
       ],
     },
@@ -287,7 +287,7 @@ const LESSON_2_4 = {
         },
         // b3
         {
-          say: 'The access switch then needs a way to the building\'s main network room. That link is called backbone cabling, and it\'s usually fiber. Each end finishes on a fiber distribution panel, the glass version of that patch panel. And in the main room, it meets the core switch, the routers, the firewall, and the internet provider\'s line.',
+          say: 'The access switch then needs a way to the building\'s main network room. That link is called backbone cabling, and it\'s usually fiber. Each end finishes on a fiber distribution panel, the glass version of that patch panel. And in the main room, it meets the core switch, the one that all the other switches connect to. The routers, the firewall, and the internet provider\'s line are in there too.',
           cues: { needs3: 'needs', main3: 'main', backbone3: 'backbone', fiber3: 'fiber', end3: 'end', glass3: 'glass', meets3: 'meets', core3: 'core', routers3: 'routers', firewall3: 'firewall', internet3: 'internet' },
         },
         // b4
@@ -345,7 +345,7 @@ const LESSON_2_4 = {
       beats: [
         // b0
         {
-          say: 'So can that one room serve the whole building? It starts with a number that you already know. A twisted-pair link, the copper we\'ve been following, can be one hundred meters at most.',
+          say: 'So can that one room serve the whole building? The answer starts with a number from chapter one point five. A twisted-pair link, the copper we\'ve been following, can be one hundred meters at most.',
           cues: { room0: 'room', number0: 'number', twistedpair0: 'twistedpair', hundred0: 'hundred' },
         },
         // b1
@@ -371,8 +371,8 @@ const LESSON_2_4 = {
         },
         // b5
         {
-          say: 'The closet. Cat 6a is faster, but it still stops at one hundred meters. Longer cords only eat into the same hundred. Fiber to every desk would reach, but most PCs and phones use copper jacks. So the distance has to shrink: a switch, closer to the desks. If you checked the limit before the products, that\'s the right order.',
-          cues: { closet5: 'closet', still5: 'still', same5: 'same', fiber5: 'fiber', reach5: 'reach', copper5: 'copper', shrink5: 'shrink', closer5: 'closer', limit5: 'limit', order5: 'order' },
+          say: 'The closet. Cat 6a can carry faster links, but its limit is the same: ninety in the walls, and one hundred in all. Longer cords only eat into that hundred. Fiber to every desk would reach, but most PCs and phones use copper jacks. So the distance has to shrink: a switch, closer to the desks. If you checked the limit before the products, that\'s the right order.',
+          cues: { closet5: 'closet', still5: 'same', longer5: 'longer', same5: 'eat', fiber5: 'fiber', reach5: 'reach', copper5: 'copper', shrink5: 'shrink', closer5: 'closer', limit5: 'limit#2', order5: 'order' },
           sfx: [['pop', 'closet5']],
         },
         // b6
@@ -426,7 +426,7 @@ const LESSON_2_4 = {
         },
         // b1
         {
-          say: 'Reason two counts even when the run is short: speed. One desk cable carries one desk. The backbone carries the whole floor\'s traffic at the same time, so it needs a much faster link. Fiber gives you that, with room to grow: later, you usually change the modules at the ends, and the glass stays.',
+          say: 'Reason two counts even when the run is short: speed. One desk cable carries one desk. The backbone carries the whole floor\'s traffic at the same time, so it needs a much faster link. Fiber gives you that, with room to grow: later, you usually change the plug-in modules at the ends, and the glass stays.',
           cues: { two1: 'two', speed1: 'speed', desk1: 'desk', whole1: 'whole', faster1: 'faster', fiber1: 'fiber', grow1: 'grow', modules1: 'modules', glass1: 'glass' },
         },
         // b2
@@ -436,8 +436,8 @@ const LESSON_2_4 = {
         },
         // b3
         {
-          say: 'There\'s a second half to that. In electricity, ground doesn\'t mean the floor you stand on. It\'s the zero-volt point that every voltage is measured from. And two floors, or two buildings, can have slightly different zeros. Join them with copper, shielded copper above all, and unwanted current can flow along the cable. Glass doesn\'t conduct, so nothing flows.',
-          cues: { half3: 'half', ground3: 'ground', zerovolt3: 'zerovolt', voltage3: 'voltage', floors3: 'floors', different3: 'different', shielded3: 'shielded', current3: 'current', glass3: 'glass' },
+          say: 'There\'s a second half to that. The electrical systems on two floors, or in two buildings, can sit at slightly different voltages. That\'s called a ground difference. Join them with copper, above all a cable with a metal shield inside, and a small unwanted current can flow along it. Glass doesn\'t conduct, so nothing flows. If only one line sticks, keep that one.',
+          cues: { half3: 'half', floors3: 'floors', different3: 'different', voltage3: 'voltages', ground3: 'ground', join3: 'join', shielded3: 'shield', current3: 'current', glass3: 'glass', keep3: 'keep' },
         },
         // b4
         {
@@ -446,8 +446,8 @@ const LESSON_2_4 = {
         },
         // b5
         {
-          say: 'Multimode fiber would reach as well. Dana picks single-mode, the long-distance kind, so that faster links can use the same glass years from now. And because this cable climbs between floors, its jacket must be riser rated, or plenum rated, so it won\'t help a fire climb with it. That\'s line two.',
-          cues: { multimode5: 'multimode', singlemode5: 'singlemode', faster5: 'faster', glass5: 'glass', climbs5: 'climbs', riser5: 'riser', plenum5: 'plenum', fire5: 'fire', line5: 'line' },
+          say: 'Multimode fiber would reach as well. Dana picks single-mode, the long-distance kind, so that faster links can use the same glass years from now. And because this cable climbs between floors, its jacket must be riser rated, so it won\'t help a fire climb with it. Plenum rated is fine too: that\'s the stricter kind, made for the air spaces above ceilings. That\'s line two.',
+          cues: { multimode5: 'multimode', singlemode5: 'singlemode', faster5: 'faster', glass5: 'glass', climbs5: 'climbs', riser5: 'riser', fire5: 'fire', plenum5: 'plenum', ceilings5: 'ceilings', line5: 'line' },
         },
       ],
     },
@@ -469,8 +469,8 @@ const LESSON_2_4 = {
         },
         // b2
         {
-          say: 'Here\'s where the picture breaks. A real branch can sort its local mail alone. An IDF\'s access switch can only do that between ports in the same VLAN. Two PCs in the staff VLAN can talk without the MDF. A staff PC that wants the exam VLAN, or the internet, goes down the backbone to CoreSW, which does the routing.',
-          cues: { breaks2: 'breaks', alone2: 'alone', access2: 'access', same2: 'same', staff2: 'staff', talk2: 'talk', exam2: 'exam', down2: 'down', coresw2: 'coresw' },
+          say: 'But here\'s where the comparison stops. A real branch can sort its local mail alone. Our access switch can only do that between ports in the same VLAN, the same separate group on the switch. Two PCs in the staff VLAN can talk without the MDF. A staff PC that wants the exam VLAN, or the internet, goes down the backbone to CoreSW, which does the routing.',
+          cues: { breaks2: 'stops', alone2: 'alone', access2: 'access', same2: 'same', group2: 'group', staff2: 'staff', talk2: 'talk', exam2: 'exam', down2: 'down', coresw2: 'coresw' },
         },
         // b3
         {
@@ -479,7 +479,7 @@ const LESSON_2_4 = {
         },
         // b4
         {
-          say: 'You\'ll build this in Lab thirty-five. Floor2PC, up on the second floor, asks for an address with DHCP. Its broadcast travels inside VLAN ten, down the backbone to the MDF, and CoreSW sends an address back up.',
+          say: 'You\'ll build this in Lab thirty-five. Floor2PC, up on the second floor, asks for an address with DHCP. The request travels inside VLAN ten, down the backbone to the MDF, and CoreSW sends an address back up.',
           cues: { lab4: 'lab', floor2pc4: 'floor2pc', dhcp4: 'dhcp', ten4: 'ten', down4: 'down', sends4: 'sends' },
         },
         // b5 (exam pin)
@@ -547,8 +547,8 @@ const LESSON_2_4 = {
         },
         // b4
         {
-          say: 'Depth catches people out. A switch is shallow, but a server or a UPS can be seventy or eighty centimeters deep. A cabinet made only for network gear may be about sixty. So before you order, find the deepest thing on your list, and leave space behind it for plugs and cables.',
-          cues: { depth4: 'depth', shallow4: 'shallow', seventy4: 'seventy', cabinet4: 'cabinet', sixty4: 'sixty', deepest4: 'deepest', behind4: 'behind' },
+          say: 'Depth catches people out. A switch is shallow, but a server or a UPS can be seventy or eighty centimeters deep, about thirty inches. A cabinet made only for network gear may be about sixty centimeters. So before you order, find the deepest thing on your list, and leave space behind it for plugs and cables.',
+          cues: { depth4: 'depth', shallow4: 'shallow', seventy4: 'seventy', inches4: 'inches', cabinet4: 'cabinet', sixty4: 'sixty', deepest4: 'deepest', behind4: 'behind' },
         },
       ],
     },
@@ -575,8 +575,8 @@ const LESSON_2_4 = {
         },
         // b3
         {
-          say: 'Step four, check the weight and the depth. The heaviest things go at the bottom, so the rack stays stable, and here that\'s the UPS. Depth is the catch: wall cabinets are shallow. So the UPS must be a shallow model, or it stands on the floor beside the cabinet. For IDF-2, we\'ll order the shallow one.',
-          cues: { check3: 'check', heaviest3: 'heaviest', stable3: 'stable', ups3: 'ups', shallow3: 'shallow', shallow3k2: 'shallow#2', floor3: 'floor', idf23: 'idf2' },
+          say: 'Step four, check the weight and the depth. The heaviest things go at the bottom, so the rack stays stable, and here that\'s the UPS. On a wall, check the cabinet\'s weight limit too. Depth is the catch: wall cabinets are shallow. So the UPS must be a shallow model, or it stands on the floor beside the cabinet. For IDF-2, we\'ll order the shallow one.',
+          cues: { check3: 'check', heaviest3: 'heaviest', stable3: 'stable', ups3: 'ups', weightlimit3: 'limit', shallow3: 'shallow', shallow3k2: 'shallow#2', floor3: 'floor', idf23: 'idf2' },
         },
         // b4 (spoken guess G2, answered in b5)
         {
@@ -608,8 +608,8 @@ const LESSON_2_4 = {
       beats: [
         // b0
         {
-          say: 'We\'re past the halfway point, and this next part is the one I\'d slow down for. Line four: the air. Every watt, all the power that a switch or a server uses, ends up as heat. So the fans inside pull cool air in on one side, and push hot air out of the other.',
-          cues: { halfway0: 'halfway', slow0: 'slow', four0: 'four', power0: 'power', heat0: 'heat', cool0: 'cool', hot0: 'hot' },
+          say: 'We\'re past the halfway point, and this next part is the one to play twice, if you play any. Line four: the air. Almost all the power that a switch or a server uses ends up as heat. So the fans inside pull cool air in on one side, and push hot air out of the other.',
+          cues: { halfway0: 'halfway', slow0: 'play', four0: 'four', power0: 'power', heat0: 'heat', cool0: 'cool', hot0: 'hot' },
         },
         // b1
         {
@@ -673,8 +673,8 @@ const LESSON_2_4 = {
         },
         // b5
         {
-          say: 'Port-side exhaust. The ports face the hot aisle, so that end has to blow out. The power supply end, in the cold aisle, breathes in. The aisle first, then the model: if you worked in that order, you\'ve got the method. Now turn it round. Same switch, ports at the front, in the cold aisle? Then it\'s port-side intake.',
-          cues: { exhaust5: 'exhaust', hot5: 'hot', blow5: 'blow', supply5: 'supply', first5: 'first', model5: 'model', turn5: 'turn', cold5k2: 'cold#2', intake5: 'intake' },
+          say: 'Port-side exhaust. The ports face the hot aisle, so that end has to blow out. The power supply end, in the cold aisle, breathes in. The aisle first, then the model: if you worked in that order, you\'ve got the method. Now a second order, for another rack. This switch goes in with its ports at the front, in the cold aisle. So that one has to be port-side intake.',
+          cues: { exhaust5: 'exhaust', hot5: 'hot', blow5: 'blow', supply5: 'supply', first5: 'first', model5: 'model', turn5: 'second', rack5: 'rack', front5: 'front', cold5k2: 'cold#2', intake5: 'intake' },
           sfx: [['chime', 'exhaust5']],
         },
         // b6
@@ -689,13 +689,13 @@ const LESSON_2_4 = {
         },
         // b8
         {
-          say: 'IDF-2 has no aisles, only a cabinet on a wall, so what matters there is a clear intake and a clear exhaust. Keep cable bundles off the vents. Cover the empty rows with blanking panels, because seven U in a twelve U cabinet leaves five gaps. And give the closet some ventilation: a closed cupboard heats up quickly.',
-          cues: { cabinet8: 'cabinet', intake8: 'intake', exhaust8: 'exhaust', bundles8: 'bundles', cover8: 'cover', seven8: 'seven', gaps8: 'gaps', ventilation8: 'ventilation', quickly8: 'quickly' },
+          say: 'IDF-2 has no aisles, only a cabinet on a wall, so what matters there is a clear intake and a clear exhaust. Keep cable bundles off the vents. Cover the empty rows with blanking panels. The growth isn\'t in there yet, so today\'s seven U leaves five gaps. And give the closet some ventilation: a closed cupboard heats up quickly.',
+          cues: { cabinet8: 'cabinet', intake8: 'intake', exhaust8: 'exhaust', bundles8: 'bundles', cover8: 'cover', growth8: 'growth', seven8: 'seven', gaps8: 'gaps', ventilation8: 'ventilation', quickly8: 'quickly' },
         },
         // b9
         {
-          say: 'That\'s line four. On page four, there\'s an airflow checker: try all four combinations, ports in the cold or the hot aisle, with intake or exhaust.',
-          cues: { line9: 'line', checker9: 'checker', cold9: 'cold', intake9: 'intake' },
+          say: 'That\'s line four. On page four, there\'s an airflow checker, so try all four combinations. And in Lab thirty-six, next class\'s homework, you\'ll make this same choice for the server rack.',
+          cues: { line9: 'line', checker9: 'checker', combos9: 'combinations', lab9: 'thirtysix', choice9: 'choice', rack9: 'rack' },
         },
         // b10 (exam pin)
         { pin: { type: 'exam' }, say: 'On the exam: ports in the cold aisle, port-side intake. Ports in the hot aisle, port-side exhaust. And blanking panels stop hot air from circling back to the front through the empty rack spaces.', cues: { exam10: 'exam', cold10: 'cold', intake10: 'intake', hot10: 'hot', exhaust10: 'exhaust', blanking10: 'blanking' } },
@@ -769,19 +769,19 @@ const LESSON_2_4 = {
         },
         // b3
         {
-          say: 'There\'s a quicker way. The cable can arrive with MPO connectors already on it: the wide plug that carries many fibers at once. It clicks into a cassette, a small box that splits it out into ordinary LC ports. Know the word cassette, and leave the rest for page five.',
-          cues: { quicker3: 'quicker', mpo3: 'mpo', many3: 'many', cassette3: 'cassette', splits3: 'splits', know3: 'know', page3: 'page' },
-          sfx: [['click', 'cassette3']],
+          say: 'Those splices sit in splice trays, and the spare length lies in wide, gentle loops. That\'s because every fiber has a minimum bend radius. Bend it tighter than that, and light leaks out of the curve, or the glass breaks.',
+          cues: { splices4: 'splices', trays4: 'trays', loops4: 'loops', radius4: 'radius', tighter4: 'tighter', leaks4: 'leaks', glass4: 'glass' },
         },
         // b4
         {
-          say: 'Back to the splices. They sit in splice trays, and the spare length lies in wide, gentle loops. That\'s because every fiber has a minimum bend radius. Bend it tighter than that, and light leaks out of the curve, or the glass breaks.',
-          cues: { splices4: 'splices', trays4: 'trays', loops4: 'loops', radius4: 'radius', tighter4: 'tighter', leaks4: 'leaks', glass4: 'glass' },
+          say: 'On the front are adapters, sockets for the LC or SC plugs from chapter one point five. A short patch cord goes from there to the switch\'s SFP, the plug-in module that sends and receives the light. And a door covers the front, because dirt on a fiber\'s end is one of the most common causes of a bad link.',
+          cues: { adapters5: 'adapters', lc5: 'lc', patch5: 'patch', sfp5: 'sfp', light5: 'light', door5: 'door', dirt5: 'dirt', causes5: 'causes' },
         },
         // b5
         {
-          say: 'On the front are adapters, sockets for the LC or SC plugs from chapter one point five. A short patch cord goes from there to the switch\'s SFP, the plug-in module that sends and receives the light. And a door covers the front, because dirt on a fiber\'s end is one of the most common causes of a bad link.',
-          cues: { adapters5: 'adapters', lc5: 'lc', patch5: 'patch', sfp5: 'sfp', light5: 'light', door5: 'door', dirt5: 'dirt', causes5: 'causes' },
+          say: 'There\'s also a quicker way to build all that. The cable can arrive with MPO connectors already on it: the wide plug that carries many fibers at once. It clicks into a cassette, a small box that splits it out into those same LC ports. Know the word cassette, and leave the rest for page five.',
+          cues: { quicker3: 'quicker', mpo3: 'mpo', many3: 'many', cassette3: 'cassette', splits3: 'splits', know3: 'know', page3: 'page' },
+          sfx: [['click', 'cassette3']],
         },
         // b6
         {
@@ -815,8 +815,8 @@ const LESSON_2_4 = {
         },
         // b1
         {
-          say: 'Now picture somebody standing right at the switch. They can unplug the uplink, the backbone link we just planned. They can plug a rogue access point into the patch panel, or a laptop into a trunk port, which carries many VLANs.',
-          cues: { standing1: 'standing', unplug1: 'unplug', backbone1: 'backbone', rogue1: 'rogue', patch1: 'patch', laptop1: 'laptop', many1: 'many' },
+          say: 'Now picture somebody standing right at the switch. They can unplug the uplink, the backbone link we just planned. They can plug a rogue access point into a spare switch port, or a laptop into a trunk port, which carries many VLANs.',
+          cues: { standing1: 'standing', unplug1: 'unplug', backbone1: 'backbone', rogue1: 'rogue', patch1: 'spare', laptop1: 'laptop', many1: 'many' },
         },
         // b2
         {
@@ -860,18 +860,18 @@ const LESSON_2_4 = {
       beats: [
         // b0
         {
-          say: 'Remember the four questions from the opening? Here they are, answered. Where does the switch live? In a closet mid-floor, with every jack under sixty meters away. What holds it? A twelve U wall cabinet. How does it stay cool? Clear sides, blanking panels, and a vent. Who can touch it? Whoever holds a key: IT, and the practice manager.',
+          say: 'Remember the four questions from the opening? Here they are, answered. Where does the switch live? In a closet mid-floor, with every jack under sixty meters away. What holds it? A twelve U wall cabinet. How does it stay cool? A clear intake and exhaust, blanking panels, and a vent. Who can touch it? Whoever holds a key: IT, and the practice manager.',
           cues: { four0: 'four', answered0: 'answered', live0: 'live', closet0: 'closet', holds0: 'holds', twelve0: 'twelve', cool0: 'cool', clear0: 'clear', touch0: 'touch', key0: 'key' },
         },
         // b1
         {
-          say: 'And the two lines you added yourself. The backbone: two pairs of single-mode fiber down to the MDF. The panels: one for copper, and one for fiber. That\'s the order.',
-          cues: { added1: 'added', backbone1: 'backbone', panels1: 'panels', copper1: 'copper', order1: 'order' },
+          say: 'And the two lines you added yourself. The backbone: two pairs of single-mode fiber down to the MDF. The panels: one for copper, and one for fiber. That\'s the order, and this time, Dana doesn\'t cross out a line.',
+          cues: { added1: 'added', backbone1: 'backbone', panels1: 'panels', copper1: 'copper', order1: 'order', cross1: 'cross' },
         },
         // b2
         {
-          say: 'And that first idea, one long copper cable? One hundred twenty meters, when copper is good for one hundred, and only ninety of that in the walls. The light might come on, but you couldn\'t trust the link. So it becomes short copper runs on the floor, and fiber down to the main room. That\'s the second floor, planned.',
-          cues: { long2: 'long', twenty2: 'twenty', ninety2: 'ninety', light2: 'light', trust2: 'trust', short2: 'short', fiber2: 'fiber', second2: 'second' },
+          say: 'And that first idea, the one Dana crossed out? One long copper cable, one hundred twenty meters, when copper is good for one hundred, and only ninety of that in the walls. The light might come on, but you couldn\'t trust the link. So it becomes short copper runs on the floor, and fiber down to the main room. That\'s the second floor, planned.',
+          cues: { crossed2: 'crossed', long2: 'long', twenty2: 'twenty', ninety2: 'ninety', light2: 'light', trust2: 'trust', short2: 'short', fiber2: 'fiber', second2: 'second' },
           sfx: [['chime', 'second2']],
         },
         // b3
@@ -920,7 +920,7 @@ const LESSON_2_4 = {
         previewRows: true,
         sub: { d: 'About 1½ hours · 2 evenings', p: 'About 1½ hours · 2 evenings' },
         subCue: 'evenings0',
-        pagesDesc: [['Evening 1 · about 40 min', 'forty0'], ['p3: rack', 'three0'], ['p4: airflow checker', 'checker0']],
+        pagesDesc: [['Evening 1 · about 40 min', 'forty0'], ['p3: size it again', 'three0'], ['p4: airflow checker', 'checker0']],
         lineCues: { l35: { desc: 'd35', opens: 'o35' } },
         labDesc: { 'ch2-4-two-closets': 'Evening 2 · a second closet' },
         videoShort: { 2: 'Power, climate, and fire' },
@@ -940,14 +940,14 @@ const LESSON_2_4 = {
           titleCue: 'find2',
           outlineCue: 'four0',
           previewItems: true,
-          items: [['1 · Find the MDF (Physical tab)', 'find2b'], ['2 · Add IDF2SW, trunk to CoreSW', 'trunk2'], ['3 · Set up IDF2SW + Floor2PC', 'add2'], ['4 · Move it to its own closet', 'move2'], ['5 · Sort the cables (on paper)', 'sort2'], ['6 · Write the panel map (on paper)', 'write2']],
-          notes: [['Wire it in copper, document fiber', 'copper3'], ['No closet button? Rename IDF2SW', 'rename3', 's4']],
+          items: [['1 · MDF = Main Wiring Closet (CoreSW)', 'find2b', undefined, 'main3'], ['2 · Add IDF2SW, trunk to CoreSW', 'trunk2'], ['3 · Set up IDF2SW + Floor2PC', 'add2'], ['4 · Move IDF2SW to its own closet', 'move2'], ['5 · Sort the cables (on paper)', 'sort2'], ['6 · Write the panel map (on paper)', 'write2']],
+          notes: [['Crossover cable; document as fiber', 'copper3'], ['No closet button? Name it IDF2SW (IDF-2)', 'rename3', 's4']],
         },
       },
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty minutes. On page three, cover the table, and size the rack again from memory. And on page four, try the airflow checker.',
+          say: 'That\'s today\'s class. Your homework is about an hour and a half, so split it over two evenings. Evening one: read pages one to six, about forty minutes. On page three, cover the sizing table, and size the rack again from memory. And on page four, try the airflow checker.',
           cues: { class0: 'class', half0: 'half', evenings0: 'evenings', p: 'six', forty0: 'forty', three0: 'three', mem0: 'memory', four0: 'four', checker0: 'airflow' },
         },
         // b1
@@ -957,18 +957,18 @@ const LESSON_2_4 = {
         },
         // b2
         {
-          say: 'You\'ll find the MDF in the Physical tab, add a switch called IDF2SW with a trunk back to CoreSW, set up that switch and a PC, and move it into a closet of its own. Then, on paper, you\'ll sort every cable into horizontal, backbone, or patch cord, and write the panel\'s map.',
+          say: 'You\'ll find the MDF in the Physical tab, add a switch called IDF2SW with a trunk back to CoreSW, set up that switch and a PC, and then move the switch into a closet of its own. Then, on paper, you\'ll sort every cable into horizontal, backbone, or patch cord, and write the panel\'s map.',
           cues: { find2: 'find', find2b: 'physical', trunk2: 'add', add2: 'set', move2: 'move', sort2: 'sort', write2: 'write' },
         },
         // b3
         {
-          say: 'Three things to know. Look for the MDF by its core switch, because the firewall and the provider\'s line aren\'t in our file yet. Wire the backbone with copper, but document it as fiber, because that\'s what the building would get. And if there\'s no button for a new closet, rename IDF2SW, and carry on.',
-          cues: { know3: 'know', core3: 'core', file3: 'file', copper3: 'copper', real3: 'building', s4: 'button', rename3: 'rename' },
+          say: 'Three things to know. Packet Tracer calls our MDF the Main Wiring Closet, and you\'ll know it by its core switch, because the firewall and the provider\'s line aren\'t in our file yet. Wire the backbone with a copper crossover cable, but document it as fiber, because that\'s what the building would get. And if there\'s no button for a new closet, add IDF-2 to the switch\'s display name, and carry on.',
+          cues: { know3: 'know', main3: 'main', core3: 'core', file3: 'file', copper3: 'copper', real3: 'building', s4: 'button', rename3: 'display' },
         },
         // b4
         {
-          say: 'Next class, we keep that closet running: power, climate, and fire. We\'ll start with a power cut that lasts one second. I\'ll see you there.',
-          cues: { next: 'next', power4: 'power', cut4: 'cut', there4: 'there' },
+          say: 'Leave the chapter quiz until after next class. That\'s when we keep that closet running: power, climate, and fire. We\'ll start with a power cut that lasts one second. I\'ll see you there.',
+          cues: { quiz4: 'quiz', next: 'next', power4: 'power', cut4: 'cut', there4: 'there' },
         },
       ],
     },

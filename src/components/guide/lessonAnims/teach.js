@@ -360,6 +360,7 @@ function PlanIcon({ kind, x, y, c }) {
 //   each popping on its cue. It wraps like doneSummary. Its row cue is its rowCues entry (the first tick).
 // - with doneSummary or laterSummary (and no compactOther / heights), rows that total under 70% of the band (desktop 396,
 //   phone 522) are centred vertically in it
+// - footNotes [footNote, …] (chapter 2.4, instead of footNote): one line at a time, each leaving on its outCue or when the next arrives
 // - footNote { d: text, p: [line1, line2], cue, glowCue } (homework, not with a labPanel): a notes line under the rows,
 //   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578).
 //   Chapter 1.8 (CC6): with six rows it moves under the last row (phone 616 / 640) and the desktop rows shrink to keep
@@ -398,7 +399,7 @@ function ClassPlan({ A, P, scene, ctx }) {
   const phoneLabs = P && rows.some(r => r.kind === 'lab' && r.file !== undefined)
   // chapter 1.8 (CC6): a desktop homework footNote needs its baseline ≥ 24 units inside the frame, so with many rows the
   // row pitch shrinks to keep the rows' bottom 24 above it (six rows: 66 → 62); five rows or fewer are unchanged
-  const fnRoom = homework && !v.labPanel && v.footNote && !P ? 24 : 0
+  const fnRoom = homework && !v.labPanel && (v.footNote || v.footNotes) && !P ? 24 : 0
   const rh = Math.min(P ? (homework || phoneLabs ? 80 : 64) : (homework ? 72 : 54), (bottom - fnRoom - top) / Math.max(1, rows.length))
   // chapter 1.8 (homework): a pages description (pagesDesc) that the old wrap would cut with "…" is laid out by measured
   // width with no part broken across lines (pagesFit = its lines), and the row grows to hold them (desktop label y + 24,
@@ -754,6 +755,11 @@ function ClassPlan({ A, P, scene, ctx }) {
       })()}
       {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rowsBottom} />}
       {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rowsBottom} />}
+      {homework && !v.labPanel && !v.footNote && (v.footNotes || []).map((F, i, all) => {
+        const nx = F.outCue || all[i + 1]?.cue
+        const out = nx && A.has(nx) ? clamp((A.since(nx) + 0.3) / 0.25) : 0
+        return A.has(F.cue) && A.since(F.cue) >= 0 && out < 1 ? <g key={i} opacity={1 - out}><FootNote A={A} P={P} F={F} rowsBottom={rowsBottom} /></g> : null
+      })}
     </g>
   )
 }

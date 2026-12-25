@@ -292,7 +292,7 @@ b5 SAY: "Most people's first idea is a better power strip. But a strip only shar
 | «blinks» | it blinks along | lamp, strip and devices blink together once | = |
 | «battery» | no battery anywhere | the ghost strip fades; the dashed slot and "no battery" return and pulse | = |
 
-b6 SAY: "The same week, the facilities manager wants three numbers from Dana and you. How many U, how many amps, and how many BTUs. In plain words: space, current, and heat."
+b6 SAY: "The same week, the facilities manager sends Dana and you a form, with three blanks. How many U, how many amps, and how many BTUs. In plain words: space, current, and heat."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -406,7 +406,7 @@ b2 SAY: "Lab thirty-seven, Keeping the Closets Healthy, continues in Lab thirty-
 | «fire→fire2» | the fire protection | the row pulses | = |
 | «password→password2» | a password on the console | the row pulses (drawn whole) | = |
 
-b3 SAY: "Then the chapter quiz. Eighty percent finishes chapter two point four, and with it, all of domain two."
+b3 SAY: "Then the chapter quiz, on both classes. Eighty percent finishes chapter two point four, and with it, all of domain two."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -585,7 +585,7 @@ b1 SAY: "So a UPS needs an inverter: a circuit that turns the battery's DC back 
 | «voltage» | bad voltage | question tag 1 "bad voltage?" with a wavy-level glyph by the wall card | under card 1 |
 | «when» | when it works | question tag 2 "when?" with a clock glyph on the inverter | = |
 
-b2 SAY: "The simplest is standby, also called offline. Normally, the equipment runs straight from the wall, while the battery just stays charged. When the power fails, the UPS switches over to the battery and the inverter. That switch takes a few milliseconds."
+b2 SAY: "The simplest is standby, also called offline. Normally, the equipment runs straight from the wall, while the battery just stays charged. It can't correct a sag. If the voltage drops too far, or the power fails, the UPS switches over to the battery and the inverter. That switch takes a few milliseconds."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -611,7 +611,7 @@ b3 SAY: "Next, line-interactive. It's like standby, with one addition: automatic
 | «switches» | it still switches | the arm swings; dots flow from the battery | = |
 | «few» | a few milliseconds | "gap: a few ms" again (drawn whole) | = |
 
-b4 SAY: "The third is online, also called double conversion. Here the equipment always runs from the inverter. AC from the wall becomes DC, and the inverter turns that back into fresh AC. Two conversions, all day long. The equipment never sees the wall power directly."
+b4 SAY: "The third is online, also called double conversion. Here the equipment always runs from the inverter. AC from the wall becomes DC, and the inverter turns that back into fresh AC. Two conversions, all day long. The equipment never sees the wall power directly, so a sag or a brownout out there doesn't reach it."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -641,7 +641,7 @@ b6 SAY: "Here's my question. Standby and line-interactive both leave a gap of a 
 | «gap» | a gap | the ruler, row 1: a hair-thin tick, "a few ms" (band y 452–516; builder settles with the preview) | tick x 40, y 406–432; "a few ms" (56, 424) start |
 | «restart» | restart CoreSW? | CoreSW's outline pulses (drawn whole) | = |
 
-b7 SAY: "Usually not. Most power supplies hold enough charge to ride through a few milliseconds. What they can't ride through is a whole second, which is what hit the MDF. If you weighed the gap against what a power supply can hold, that's exactly how to choose a UPS."
+b7 SAY: "Usually not. Most power supplies hold enough charge to ride through a few milliseconds. What they can't ride through is a whole second, which is what hit the MDF. Comparing the gap with what a power supply can hold: that's how you choose a UPS."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -715,7 +715,7 @@ b2 SAY: "Now the label. It gives capacity twice: in VA, and in watts. VA, volt-a
 | «apparent» | apparent power | the bar's label "VA: apparent power" types | = |
 | «tie» | tie them together | a bracket joins "VA" and "apparent" | = |
 
-b3 SAY: "But some of those carts come back still full. That part only goes back and forth, without doing useful work. What really gets delivered is the real power, in watts, and it's a bit lower."
+b3 SAY: "If every box got delivered, those two would be the same number. But some of those carts come back still full. That part only goes back and forth, without doing useful work. What really gets delivered is the real power, in watts, and it's a bit lower. This is the slippery part of the whole class, so if you keep one thing, keep this: size by watts."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1084,7 +1084,7 @@ b5 SAY: "Now the MDF. Facilities offers one circuit: one hundred twenty volts, f
 | «many» | how many amps | "930 ÷ 120 = ?" | = |
 | «fit» | does it fit? | a "?" above the gauge (drawn whole) | = |
 
-b6 SAY: "Nine hundred thirty, divided by one hundred twenty, is seven point seven five amps. The limit is twelve, not fifteen, and seven point seven five is about sixty-five percent of it. It fits. If you compared it with twelve, that's how the exam does it."
+b6 SAY: "Nine hundred thirty, divided by one hundred twenty, is seven point seven five amps. The limit is twelve, not fifteen, and seven point seven five is about sixty-five percent of it. It fits. Always compare with twelve. The exam will offer you fifteen."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1105,7 +1105,7 @@ b7 SAY: "Watch out for a load just under the breaker's number. Fifteen hundred s
 | «under#2→under7k2» | under fifteen | the 15 A end glows; "looks fine?" end (840, 166) | (500, 278) end |
 | «over» | over twelve | the hatch between 12 and 15 glows; "over the limit" (768, 292) replaces "looks fine?" | (500, 278) end |
 
-b8 SAY: "One piece of small print. Strictly, the current is VA divided by volts, so it's slightly higher than what we worked out. That's another reason to keep the margin. On the exam, use watts divided by volts."
+b8 SAY: "One piece of small print, and it can wait. Strictly, the current is VA divided by volts, so it's slightly higher than what we worked out. That's another reason to keep the margin. On the exam, use watts divided by volts."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1121,7 +1121,7 @@ Phone: gauges x 40–470; limits above the bar, loads under it; the calculation 
 ### 13 · volts — Higher voltage, fewer amps (`volts-higher`, new; OutletRow, AmpGauge, CartHall `pair`)
 Set from frame 1: amps' gauge for a 20 A circuit with its 80% line (desktop y 200; phone y 190) and the formula "amps = watts ÷ volts" under it.
 
-b0 SAY: "That's half of today's class, and most of its arithmetic. Nicely done. Now, what if a rack needs more watts than its circuit allows? Amps are watts divided by volts. So there's another way to bring the amps down: raise the volts."
+b0 SAY: "That's half of today's class, and most of its arithmetic. You've turned a list of devices into watts, a UPS, and amps. Now, what if a rack needs more watts than its circuit allows? Amps are watts divided by volts. So there's another way to bring the amps down: raise the volts."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1242,7 +1242,7 @@ b2 SAY: "So each supply goes to a different PDU, on a different circuit, and ide
 | «circuit#2→circuit2k2» | or a whole circuit | lane A's UPS, then its breaker, go dark too | = |
 | «running» | keeps running | the server stays lit ✓ on lane B (drawn whole) | = |
 
-b3 SAY: "Now go back to that split, with every device plugged into both circuits: ten amps on each. One breaker trips, and all twenty amps land on the other. That's well over its limit of sixteen, so it heats up, and in time it trips too. Everything goes dark. That was sharing a load, not redundancy."
+b3 SAY: "Now go back to that split. No UPS this time, just the two circuits, with every device plugged into both: ten amps on each. One breaker trips, and all twenty amps land on the other. That's well over its limit of sixteen, so it heats up, and it can trip too. Then everything goes dark. That was sharing a load, not redundancy."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1267,7 +1267,7 @@ b4 SAY: "For true A and B feeds, each circuit must be able to carry the whole lo
 | «eleven» | about 11.5 A | breaker A flips; breaker B reads "≈ 11.5 A" | = |
 | «either» | either can carry it | ✓ under 16 A on breaker B; the server stays lit | = |
 
-b5 SAY: "And our MDF? Facilities offered one circuit, so it has no A and B feeds. The UPS covers the short outages. But if that breaker trips and stays off, the battery only buys minutes. That's fine for now, and it's the next thing Dana will ask facilities for."
+b5 SAY: "And our MDF? Facilities offered one circuit, so it has no A and B feeds. The UPS covers the short outages. But if that breaker trips and stays off, the battery only buys minutes. That's fine for now. A second circuit, and equipment with two power supplies, is what Dana will ask for next."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1489,7 +1489,7 @@ Motion: the pointer is the thread; each end wakes its own picture. Phone: pictur
 Set from frame 1: ClosetView: the sunny room, the shared wall and the closet with IDF-2's cabinet, its switch and UPS (desktop: room x 60–170, wall 170–182, closet 182–500, y 90–440; phone: room 24–140, wall, closet 152–516, y 80–340);
 two empty reading cards at right (desktop x 560–900, y 110–240 and 270–400; phone x 24–516, y 360–480 and 496–616).
 
-b0 SAY: "Put the two together, with a real case. IDF-2's closet shares a wall with a sunny room that faces west. On the first hot afternoon, its switch logs a temperature warning."
+b0 SAY: "Let me give you a real case, with both problems at once. IDF-2's closet shares a wall with a sunny room that faces west. On the first hot afternoon, its switch logs a temperature warning."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1531,7 +1531,7 @@ b3 SAY: "For the dry air, the answer is the one you just learned: raise the humi
 | «ground» | to ground | the ground symbol at its end lights | = |
 | «touch» | before they touch a part | the hand reaches the module, no spark; card 2 ✓ (drawn whole) | = |
 
-b4 SAY: "And what if the closet goes silent? In Lab thirty-seven, you cut IDF-2's backbone. Its own messages can't get out, but CoreSW reports the dead link to MonitorServer, so you find out from your desk."
+b4 SAY: "Every one of those fixes depends on hearing about the problem. So what if the closet goes silent? In Lab thirty-seven, you cut IDF-2's backbone. Its own messages can't get out, but CoreSW reports the dead link to MonitorServer, so you find out from your desk."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1592,7 +1592,7 @@ b3 SAY: "By the door, an EPO button: emergency power off. It cuts all the power 
 | «firefighters» | firefighters | a helmet steps in at the door | = |
 | «handheld» | an extinguisher | an extinguisher (800, 330), its label blank | (420, 300) |
 
-b4 SAY: "American extinguishers come in classes. A is for paper and wood. B, flammable liquids. C, live electrical equipment: think C for current. D is for burning metals, and K for cooking oil. So here you want Class C: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment."
+b4 SAY: "American extinguishers come in classes, and the one to memorize is C: live electrical equipment. Think C for current. The rest you only need to recognize: A, paper and wood. B, flammable liquids. D, burning metals. K, cooking oil. So by this door: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1614,7 +1614,7 @@ Motion: one object lands per word; the overheating cable is the scene's small st
 Set from frame 1: PipeRig `four`: four empty rigs, each a ceiling pipe with one or two heads over a small rack (desktop 205 wide at x 40 / 265 / 490 / 715, y 90–430; phone 2 × 2, 238 × 214, from y 76 at
 a 284 pitch), names blank. Rigs not being taught sit at 50%.
 
-b0 SAY: "The building already has sprinklers. And yes, that's water, right after I said never. But a sprinkler is the last line of defense: it's there to save the building, and the people in it. So are ordinary ones good enough for the MDF? There are four types. What separates them is what has to happen before water comes out."
+b0 SAY: "The building already has sprinklers. And yes, that's water, right after I said never. But a sprinkler is the last line of defense: it's there to save the building, and the people in it. So Dana asks: are ordinary ones good enough for the MDF? There are four types. What separates them is what has to happen before water comes out."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1708,7 +1708,7 @@ b7 SAY: "The last type is deluge. Every head is open all the time, so when the s
 | «industrial» | industrial areas | a factory glyph, sub "industrial" | = |
 | «soak» | soak everything | the rack under it "soaked" (amber: a what-if) (drawn whole) | = |
 
-b8 SAY: "So Dana's answer. Wet pipe is fine for most of the building. For the MDF, one bump shouldn't be able to drown the core switch. That points to pre-action."
+b8 SAY: "So here's Dana's answer. Wet pipe is fine for most of the building. For the MDF, one bump shouldn't be able to drown the core switch. That points to pre-action."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1734,7 +1734,7 @@ b0 SAY: "What if you want no water at all? Then it's a clean-agent system. It fl
 | «residue» | no water, no residue | the room slides left to x 60–560; "no water", "no residue" at right | under the room |
 | «run» | often runs again | the haze clears; the rack's lights return | = |
 
-b1 SAY: "There are two families. Chemical agents: FM-200, and FK-5-1-12, sold for years as Novec twelve thirty. And inert gas, a gas that doesn't burn or react: blends of nitrogen and argon that lower the oxygen, enough to stop a fire while people can still get out. Recognizing the names is enough."
+b1 SAY: "There are two families, and recognizing the names is enough. Chemical agents mainly soak up the heat: FM-200, and FK-5-1-12, sold for years as Novec twelve thirty. The other family is inert gas, a gas that doesn't burn or react. Those are blends of nitrogen and argon that lower the oxygen, enough to stop a fire while people can still get out."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1758,7 +1758,7 @@ b2 SAY: "Two conditions come with it. The room has to be sealed, or the gas leak
 | «alarm» | an alarm first | a bell rings; slot 2 "alarm, then gas" | = |
 | «release» | before the release | a countdown ring runs by the nozzle (1.2 s) while the person walks out and the door shuts | = |
 
-b3 SAY: "Two gases show up as wrong answers. Halon damages the ozone layer, so it's no longer made, and old systems are being replaced. And carbon dioxide: a handheld extinguisher is fine, but flooding a room takes enough gas to harm people, so that's kept for unoccupied spaces."
+b3 SAY: "Two gases are usually the wrong answer for flooding a room. Halon damages the ozone layer, so it's no longer made, and old systems are being replaced. And carbon dioxide: a handheld extinguisher is fine, but flooding a room takes enough gas to harm people, so that's kept for unoccupied spaces."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1848,7 +1848,7 @@ Motion: one half-card per word. Phone: three cards per page; the page turns at �
 Set from frame 1: WalkTiles: eight empty tiles (desktop 4 × 2, 205 × 160 from (40, 90), pitch 225 × 180; phone 2 × 4, 238 × 130 from y 72, pitch 254 × 140). Each tile prints its number and NAME on its word
 at the top left (tile x + 14, y + 26), its picture in the middle, its line at the bottom (phone tile y + 118).
 
-b0 SAY: "Exam questions often describe a room, and ask what to fix. So walk it in the same order every time. Location: is every jack within ninety meters of cable? Rack: enough U, with room to grow? Airflow: in on the cold side?"
+b0 SAY: "Exam questions often describe a room, and ask what to fix. So walk it in the same order every time. The first five are last class's. Location: is every jack within ninety meters of cable? Rack: enough U, with room to grow? Airflow: in on the cold side?"
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1861,7 +1861,7 @@ b0 SAY: "Exam questions often describe a room, and ask what to fix. So walk it i
 | «Airflow» | airflow | "3 Airflow", arrows | = |
 | «cold» | the cold side | "in: cold side" (drawn whole) | = |
 
-b1 SAY: "Cabling: does it end on patch panels? Locks: on the room, and on the cabinet? Power: a UPS, and amps within eighty percent? Environment: eighteen to twenty-seven degrees, and the humidity in the middle? And fire: pre-action, or a clean agent?"
+b1 SAY: "Cabling: does it end on patch panels? Locks: on the room, and on the cabinet? And three from today. Power: a UPS, and amps within eighty percent? Environment: eighteen to twenty-seven degrees, and the humidity in the middle? Fire: pre-action, or a clean agent?"
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -1875,7 +1875,7 @@ b1 SAY: "Cabling: does it end on patch panels? Locks: on the room, and on the ca
 | «fire» | fire | "8 Fire", a flame | = |
 | «clean» | pre-action or clean agent | "pre-action or" / "clean agent" (drawn whole) | = |
 
-b2 SAY: "Try it on one. A switch sits in an open rack, in a shared storeroom. Boxes are stacked around it, and its intake reads thirty-one degrees. Walk it. Locks: none, so a lockable cabinet. Environment: too hot, so ventilation, and a sensor. Fire: those boxes are fuel, so out they go."
+b2 SAY: "Try it on one. A switch sits in an open rack, in a shared storeroom. Boxes are stacked around it, and its intake reads thirty-one degrees. Walk it. Nothing's said about the first four, so move on. Locks: none, so a lockable cabinet, with perforated doors. Environment: too hot, so ventilation, and a sensor. Fire: those boxes are fuel, so out they go."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|
@@ -2006,7 +2006,7 @@ b3 SAY: "Evening two: pages nine and ten, on climate and fire. Then Lab thirty-s
 | «plan→plan3» | the two plans | the row pulses | = |
 | «password→password3» | a console password | the row pulses | = |
 
-b4 SAY: "Evening three: page eleven, which plans a whole closet, then the chapter quiz. Score eighty percent, and chapter two point four is done, and domain two with it."
+b4 SAY: "Evening three: page eleven, which plans a whole closet. Then skim the recaps on pages one to six, because the quiz covers both classes, and nearly half of it is last class. Then take the quiz. Score eighty percent, and chapter two point four is done, and domain two with it."
 
 | cue | said | shown (desktop) | phone |
 |---|---|---|---|

@@ -180,7 +180,7 @@ const ch_2_4 = {
       id: 'lockable',
       heading: 'Locking it down',
       blocks: [
-        { type: 'p', text: `**Why physical access matters.** Almost every network protection assumes the attacker can't touch the hardware. Someone standing at a switch can unplug the uplink, connect their own device to a trunk port, plug a rogue access point into the patch panel, or use the console port. On Cisco devices, the console password recovery procedure works by rebooting the device with someone physically at the console: during the restart, that person interrupts the boot so the device ignores its saved configuration and passwords, then sets new ones. No password is needed, only physical access. That's why the objective lists "lockable" as an installation factor.` },
+        { type: 'p', text: `**Why physical access matters.** Almost every network protection assumes the attacker can't touch the hardware. Someone standing at a switch can unplug the uplink, plug a rogue access point into a spare switch port, connect a laptop to a trunk port, or use the console port. On Cisco devices, the console password recovery procedure works by rebooting the device with someone physically at the console: during the restart, that person interrupts the boot so the device ignores its saved configuration and passwords, then sets new ones. No password is needed, only physical access. That's why the objective lists "lockable" as an installation factor.` },
         { type: 'p', text: `Layers of physical protection, from the outside in:` },
         { type: 'list', items: [
           `**A locked room**, ideally with badge access that logs who entered and when, rather than a shared key nobody tracks.`,
@@ -260,7 +260,7 @@ const ch_2_4 = {
             `A rack holds equipment drawing 2,400 W in total.`,
             `At 120 V: 2,400 ÷ 120 = **20 A**. On a 20 A circuit, the continuous limit is 16 A. **Over the limit**: held there for hours, the breaker heats up and can trip.`,
             `At 208 V: 2,400 ÷ 208 ≈ **11.5 A**. On a 20 A, 208 V circuit (limit 16 A) that's about 72% of the limit. **Fits**, with room to grow.`,
-            `Another option at 120 V: split the load across two 20 A circuits, about 10 A each, which fits. That is **not** A/B redundancy: if every device is plugged into both and one circuit fails, the other must carry all 20 A, well over its 16 A limit, and in time it trips too. True A and B feeds need each circuit able to carry the whole load on its own, which here means 208 V or less equipment.`,
+            `Another option at 120 V: split the load across two 20 A circuits, about 10 A each, which fits. That is **not** A/B redundancy: if every device is plugged into both and one circuit fails, the other must carry all 20 A, well over its 16 A limit, and it can trip too. True A and B feeds need each circuit able to carry the whole load on its own, which here means 208 V or less equipment.`,
           ] },
         ] },
         { type: 'diagram', name: 'power-load' },

@@ -150,7 +150,7 @@ const LESSON_2_4B = {
         },
         // b6
         {
-          say: 'The same week, the facilities manager wants three numbers from Dana and you. How many U, how many amps, and how many BTUs. In plain words: space, current, and heat.',
+          say: 'The same week, the facilities manager sends Dana and you a form, with three blanks. How many U, how many amps, and how many BTUs. In plain words: space, current, and heat.',
           cues: { facilities6: 'facilities', three6: 'three', u6: 'u', amps6: 'amps', btus6: 'btus', space6: 'space', current6: 'current', heat6: 'heat' },
         },
         // b7
@@ -251,7 +251,7 @@ const LESSON_2_4B = {
         },
         // b3
         {
-          say: 'Then the chapter quiz. Eighty percent finishes chapter two point four, and with it, all of domain two.',
+          say: 'Then the chapter quiz, on both classes. Eighty percent finishes chapter two point four, and with it, all of domain two.',
           cues: { quiz: 'quiz', eighty3: 'eighty', domain3: 'domain' },
         },
       ],
@@ -348,8 +348,8 @@ const LESSON_2_4B = {
         },
         // b2
         {
-          say: 'The simplest is standby, also called offline. Normally, the equipment runs straight from the wall, while the battery just stays charged. When the power fails, the UPS switches over to the battery and the inverter. That switch takes a few milliseconds.',
-          cues: { standby2: 'standby', offline2: 'offline', straight2: 'straight', charged2: 'charged', fails2: 'fails', switches2: 'switches', inverter2: 'inverter', few2: 'few' },
+          say: 'The simplest is standby, also called offline. Normally, the equipment runs straight from the wall, while the battery just stays charged. It can\'t correct a sag. If the voltage drops too far, or the power fails, the UPS switches over to the battery and the inverter. That switch takes a few milliseconds.',
+          cues: { standby2: 'standby', offline2: 'offline', straight2: 'straight', charged2: 'charged', sag2: 'sag', fails2: 'fails', switches2: 'switches', inverter2: 'inverter', few2: 'few' },
         },
         // b3
         {
@@ -358,8 +358,8 @@ const LESSON_2_4B = {
         },
         // b4
         {
-          say: 'The third is online, also called double conversion. Here the equipment always runs from the inverter. AC from the wall becomes DC, and the inverter turns that back into fresh AC. Two conversions, all day long. The equipment never sees the wall power directly.',
-          cues: { online4: 'online', double4: 'double', always4: 'always', becomes4: 'becomes', turns4: 'turns', two4: 'two', never4: 'never' },
+          say: 'The third is online, also called double conversion. Here the equipment always runs from the inverter. AC from the wall becomes DC, and the inverter turns that back into fresh AC. Two conversions, all day long. The equipment never sees the wall power directly, so a sag or a brownout out there doesn\'t reach it.',
+          cues: { online4: 'online', double4: 'double', always4: 'always', becomes4: 'becomes', turns4: 'turns', two4: 'two', never4: 'never', sag4: 'sag' },
         },
         // b5
         {
@@ -374,8 +374,8 @@ const LESSON_2_4B = {
         },
         // b7
         {
-          say: 'Usually not. Most power supplies hold enough charge to ride through a few milliseconds. What they can\'t ride through is a whole second, which is what hit the MDF. If you weighed the gap against what a power supply can hold, that\'s exactly how to choose a UPS.',
-          cues: { usually7: 'usually', charge7: 'charge', cant7: 'cant', second7: 'second', hit7: 'hit', weighed7: 'weighed', hold7k2: 'hold#2', exactly7: 'exactly' },
+          say: 'Usually not. Most power supplies hold enough charge to ride through a few milliseconds. What they can\'t ride through is a whole second, which is what hit the MDF. Comparing the gap with what a power supply can hold: that\'s how you choose a UPS.',
+          cues: { usually7: 'usually', charge7: 'charge', cant7: 'cant', second7: 'second', hit7: 'hit', weighed7: 'comparing', hold7k2: 'hold#2', exactly7: 'choose' },
         },
         // b8
         {
@@ -410,8 +410,8 @@ const LESSON_2_4B = {
         },
         // b3
         {
-          say: 'But some of those carts come back still full. That part only goes back and forth, without doing useful work. What really gets delivered is the real power, in watts, and it\'s a bit lower.',
-          cues: { carts3: 'carts', full3: 'full', forth3: 'forth', work3: 'work', delivered3: 'delivered', real3: 'real', lower3: 'lower' },
+          say: 'If every box got delivered, those two would be the same number. But some of those carts come back still full. That part only goes back and forth, without doing useful work. What really gets delivered is the real power, in watts, and it\'s a bit lower. This is the slippery part of the whole class, so if you keep one thing, keep this: size by watts.',
+          cues: { carts3: 'carts', full3: 'full', forth3: 'forth', work3: 'work', delivered3: 'delivered', real3: 'real', lower3: 'lower', same3: 'same', slippery3: 'slippery', size3: 'size' },
         },
         // b4
         {
@@ -591,8 +591,8 @@ const LESSON_2_4B = {
         },
         // b6
         {
-          say: 'Nine hundred thirty, divided by one hundred twenty, is seven point seven five amps. The limit is twelve, not fifteen, and seven point seven five is about sixty-five percent of it. It fits. If you compared it with twelve, that\'s how the exam does it.',
-          cues: { divided6: 'divided', seven6: 'seven', twelve6: 'twelve', sixtyfive6: 'sixtyfive', fits6: 'fits', compared6: 'compared' },
+          say: 'Nine hundred thirty, divided by one hundred twenty, is seven point seven five amps. The limit is twelve, not fifteen, and seven point seven five is about sixty-five percent of it. It fits. Always compare with twelve. The exam will offer you fifteen.',
+          cues: { divided6: 'divided', seven6: 'seven', twelve6: 'twelve', sixtyfive6: 'sixtyfive', fits6: 'fits', compared6: 'compare', offer6: 'offer' },
           sfx: [['tick', 'compared6']],
         },
         // b7
@@ -602,7 +602,7 @@ const LESSON_2_4B = {
         },
         // b8
         {
-          say: 'One piece of small print. Strictly, the current is VA divided by volts, so it\'s slightly higher than what we worked out. That\'s another reason to keep the margin. On the exam, use watts divided by volts.',
+          say: 'One piece of small print, and it can wait. Strictly, the current is VA divided by volts, so it\'s slightly higher than what we worked out. That\'s another reason to keep the margin. On the exam, use watts divided by volts.',
           cues: { print8: 'print', va8: 'va', higher8: 'higher', margin8: 'margin', exam8: 'exam' },
         },
       ],
@@ -616,8 +616,8 @@ const LESSON_2_4B = {
       beats: [
         // b0
         {
-          say: 'That\'s half of today\'s class, and most of its arithmetic. Nicely done. Now, what if a rack needs more watts than its circuit allows? Amps are watts divided by volts. So there\'s another way to bring the amps down: raise the volts.',
-          cues: { half0: 'half', arithmetic0: 'arithmetic', more0: 'more', divided0: 'divided', down0: 'down', raise0: 'raise' },
+          say: 'That\'s half of today\'s class, and most of its arithmetic. You\'ve turned a list of devices into watts, a UPS, and amps. Now, what if a rack needs more watts than its circuit allows? Amps are watts divided by volts. So there\'s another way to bring the amps down: raise the volts.',
+          cues: { half0: 'half', arithmetic0: 'arithmetic', turned0: 'watts', ups0: 'ups', amps0: 'amps', more0: 'more', divided0: 'divided', down0: 'down', raise0: 'raise' },
         },
         // b1
         {
@@ -674,8 +674,8 @@ const LESSON_2_4B = {
         },
         // b3
         {
-          say: 'Now go back to that split, with every device plugged into both circuits: ten amps on each. One breaker trips, and all twenty amps land on the other. That\'s well over its limit of sixteen, so it heats up, and in time it trips too. Everything goes dark. That was sharing a load, not redundancy.',
-          cues: { split3: 'split', ten3: 'ten', trips3: 'trips', twenty3: 'twenty', sixteen3: 'sixteen', heats3: 'heats', trips3k2: 'trips#2', dark3: 'dark', sharing3: 'sharing' },
+          say: 'Now go back to that split. No UPS this time, just the two circuits, with every device plugged into both: ten amps on each. One breaker trips, and all twenty amps land on the other. That\'s well over its limit of sixteen, so it heats up, and it can trip too. Then everything goes dark. That was sharing a load, not redundancy.',
+          cues: { split3: 'split', noups3: 'ups', ten3: 'ten', trips3: 'trips', twenty3: 'twenty', sixteen3: 'sixteen', heats3: 'heats', trips3k2: 'trip', dark3: 'dark', sharing3: 'sharing' },
           sfx: [['buzz', 'trips3k2']],
         },
         // b4
@@ -685,8 +685,8 @@ const LESSON_2_4B = {
         },
         // b5
         {
-          say: 'And our MDF? Facilities offered one circuit, so it has no A and B feeds. The UPS covers the short outages. But if that breaker trips and stays off, the battery only buys minutes. That\'s fine for now, and it\'s the next thing Dana will ask facilities for.',
-          cues: { mdf5: 'mdf', no5: 'no', covers5: 'covers', trips5: 'trips', minutes5: 'minutes', next5: 'next' },
+          say: 'And our MDF? Facilities offered one circuit, so it has no A and B feeds. The UPS covers the short outages. But if that breaker trips and stays off, the battery only buys minutes. That\'s fine for now. A second circuit, and equipment with two power supplies, is what Dana will ask for next.',
+          cues: { mdf5: 'mdf', no5: 'no', covers5: 'covers', trips5: 'trips', minutes5: 'minutes', second5: 'second', dana5: 'dana', next5: 'next' },
         },
         // b6 (exam pin)
         { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: amps equals watts divided by volts. Keep a continuous load within eighty percent of the breaker: sixteen amps on a twenty amp circuit, twelve on a fifteen. Two power supplies go to separate PDUs, on separate circuits.', cues: { amps6: 'amps', eighty6: 'eighty', sixteen6: 'sixteen', twelve6: 'twelve', supplies6: 'supplies', pdus6: 'pdus', circuits6: 'circuits' } },
@@ -807,7 +807,7 @@ const LESSON_2_4B = {
       beats: [
         // b0
         {
-          say: 'Put the two together, with a real case. IDF-2\'s closet shares a wall with a sunny room that faces west. On the first hot afternoon, its switch logs a temperature warning.',
+          say: 'Let me give you a real case, with both problems at once. IDF-2\'s closet shares a wall with a sunny room that faces west. On the first hot afternoon, its switch logs a temperature warning.',
           cues: { idf0: 'idf2s', sunny0: 'sunny', west0: 'west', hot0: 'hot', warning0: 'warning' },
         },
         // b1
@@ -827,8 +827,8 @@ const LESSON_2_4B = {
         },
         // b4
         {
-          say: 'And what if the closet goes silent? In Lab thirty-seven, you cut IDF-2\'s backbone. Its own messages can\'t get out, but CoreSW reports the dead link to MonitorServer, so you find out from your desk.',
-          cues: { silent4: 'silent', thirtyseven4: 'thirtyseven', cut4: 'cut', messages4: 'messages', reports4: 'reports', find4: 'find', desk4: 'desk' },
+          say: 'Every one of those fixes depends on hearing about the problem. So what if the closet goes silent? In Lab thirty-seven, you cut IDF-2\'s backbone. Its own messages can\'t get out, but CoreSW reports the dead link to MonitorServer, so you find out from your desk.',
+          cues: { fixes4: 'fixes', hearing4: 'hearing', silent4: 'silent', thirtyseven4: 'thirtyseven', cut4: 'cut', messages4: 'messages', reports4: 'reports', find4: 'find', desk4: 'desk' },
         },
       ],
     },
@@ -862,8 +862,8 @@ const LESSON_2_4B = {
         },
         // b4
         {
-          say: 'American extinguishers come in classes. A is for paper and wood. B, flammable liquids. C, live electrical equipment: think C for current. D is for burning metals, and K for cooking oil. So here you want Class C: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment.',
-          cues: { american4: 'american', classes4: 'classes', paper4: 'paper', liquids4: 'liquids', electrical4: 'electrical', current4: 'current', metals4: 'metals', cooking4: 'cooking', here4: 'here', dioxide4: 'dioxide', never4: 'never' },
+          say: 'American extinguishers come in classes, and the one to memorize is C: live electrical equipment. Think C for current. The rest you only need to recognize: A, paper and wood. B, flammable liquids. D, burning metals. K, cooking oil. So by this door: carbon dioxide, or a clean agent, a gas that leaves nothing behind. Never aim water at live equipment.',
+          cues: { american4: 'american', classes4: 'classes', paper4: 'paper', liquids4: 'liquids', memorize4: 'memorize', electrical4: 'electrical', current4: 'current', rest4: 'rest', metals4: 'metals', cooking4: 'cooking', here4: 'door', dioxide4: 'dioxide', never4: 'never' },
         },
       ],
     },
@@ -876,7 +876,7 @@ const LESSON_2_4B = {
       beats: [
         // b0
         {
-          say: 'The building already has sprinklers. And yes, that\'s water, right after I said never. But a sprinkler is the last line of defense: it\'s there to save the building, and the people in it. So are ordinary ones good enough for the MDF? There are four types. What separates them is what has to happen before water comes out.',
+          say: 'The building already has sprinklers. And yes, that\'s water, right after I said never. But a sprinkler is the last line of defense: it\'s there to save the building, and the people in it. So Dana asks: are ordinary ones good enough for the MDF? There are four types. What separates them is what has to happen before water comes out.',
           cues: { sprinklers0: 'sprinklers', never0: 'never', last0: 'last', save0: 'save', people0: 'people', enough0: 'enough', four0: 'four', before0: 'before' },
         },
         // b1
@@ -916,7 +916,7 @@ const LESSON_2_4B = {
         },
         // b8
         {
-          say: 'So Dana\'s answer. Wet pipe is fine for most of the building. For the MDF, one bump shouldn\'t be able to drown the core switch. That points to pre-action.',
+          say: 'So here\'s Dana\'s answer. Wet pipe is fine for most of the building. For the MDF, one bump shouldn\'t be able to drown the core switch. That points to pre-action.',
           cues: { wet8: 'wet', mdf8: 'mdf', bump8: 'bump', core8: 'core', points8: 'points' },
         },
       ],
@@ -934,8 +934,8 @@ const LESSON_2_4B = {
         },
         // b1
         {
-          say: 'There are two families. Chemical agents: FM-200, and FK-5-1-12, sold for years as Novec twelve thirty. And inert gas, a gas that doesn\'t burn or react: blends of nitrogen and argon that lower the oxygen, enough to stop a fire while people can still get out. Recognizing the names is enough.',
-          cues: { families1: 'families', chemical1: 'chemical', fm2001: 'fm200', fk51121: 'fk5112', inert1: 'inert', nitrogen1: 'nitrogen', lower1: 'lower', people1: 'people', names1: 'names' },
+          say: 'There are two families, and recognizing the names is enough. Chemical agents mainly soak up the heat: FM-200, and FK-5-1-12, sold for years as Novec twelve thirty. The other family is inert gas, a gas that doesn\'t burn or react. Those are blends of nitrogen and argon that lower the oxygen, enough to stop a fire while people can still get out.',
+          cues: { families1: 'families', chemical1: 'chemical', soak1: 'soak', fm2001: 'fm200', fk51121: 'fk5112', inert1: 'inert', nitrogen1: 'nitrogen', lower1: 'lower', people1: 'people', names1: 'names' },
         },
         // b2
         {
@@ -944,7 +944,7 @@ const LESSON_2_4B = {
         },
         // b3
         {
-          say: 'Two gases show up as wrong answers. Halon damages the ozone layer, so it\'s no longer made, and old systems are being replaced. And carbon dioxide: a handheld extinguisher is fine, but flooding a room takes enough gas to harm people, so that\'s kept for unoccupied spaces.',
+          say: 'Two gases are usually the wrong answer for flooding a room. Halon damages the ozone layer, so it\'s no longer made, and old systems are being replaced. And carbon dioxide: a handheld extinguisher is fine, but flooding a room takes enough gas to harm people, so that\'s kept for unoccupied spaces.',
           cues: { wrong3: 'wrong', halon3: 'halon', ozone3: 'ozone', replaced3: 'replaced', dioxide3: 'dioxide', handheld3: 'handheld', harm3: 'harm', kept3: 'kept' },
         },
         // b4
@@ -992,18 +992,18 @@ const LESSON_2_4B = {
       beats: [
         // b0
         {
-          say: 'Exam questions often describe a room, and ask what to fix. So walk it in the same order every time. Location: is every jack within ninety meters of cable? Rack: enough U, with room to grow? Airflow: in on the cold side?',
-          cues: { room0: 'room', order0: 'order', location0: 'location', ninety0: 'ninety', rack0: 'rack', grow0: 'grow', airflow0: 'airflow', cold0: 'cold' },
+          say: 'Exam questions often describe a room, and ask what to fix. So walk it in the same order every time. The first five are last class\'s. Location: is every jack within ninety meters of cable? Rack: enough U, with room to grow? Airflow: in on the cold side?',
+          cues: { room0: 'room', order0: 'order', lastclass0: 'last', location0: 'location', ninety0: 'ninety', rack0: 'rack', grow0: 'grow', airflow0: 'airflow', cold0: 'cold' },
         },
         // b1
         {
-          say: 'Cabling: does it end on patch panels? Locks: on the room, and on the cabinet? Power: a UPS, and amps within eighty percent? Environment: eighteen to twenty-seven degrees, and the humidity in the middle? And fire: pre-action, or a clean agent?',
-          cues: { cabling1: 'cabling', locks1: 'locks', cabinet1: 'cabinet', power1: 'power', eighty1: 'eighty', environment1: 'environment', degrees1: 'degrees', fire1: 'fire', clean1: 'clean' },
+          say: 'Cabling: does it end on patch panels? Locks: on the room, and on the cabinet? And three from today. Power: a UPS, and amps within eighty percent? Environment: eighteen to twenty-seven degrees, and the humidity in the middle? Fire: pre-action, or a clean agent?',
+          cues: { cabling1: 'cabling', locks1: 'locks', cabinet1: 'cabinet', today1: 'today', power1: 'power', eighty1: 'eighty', environment1: 'environment', degrees1: 'degrees', fire1: 'fire', clean1: 'clean' },
         },
         // b2
         {
-          say: 'Try it on one. A switch sits in an open rack, in a shared storeroom. Boxes are stacked around it, and its intake reads thirty-one degrees. Walk it. Locks: none, so a lockable cabinet. Environment: too hot, so ventilation, and a sensor. Fire: those boxes are fuel, so out they go.',
-          cues: { try2: 'try', rack2: 'rack', boxes2: 'boxes', thirtyone2: 'thirtyone', locks2: 'locks', cabinet2: 'cabinet', environment2: 'environment', ventilation2: 'ventilation', fire2: 'fire', out2: 'out' },
+          say: 'Try it on one. A switch sits in an open rack, in a shared storeroom. Boxes are stacked around it, and its intake reads thirty-one degrees. Walk it. Nothing\'s said about the first four, so move on. Locks: none, so a lockable cabinet, with perforated doors. Environment: too hot, so ventilation, and a sensor. Fire: those boxes are fuel, so out they go.',
+          cues: { try2: 'try', rack2: 'rack', boxes2: 'boxes', thirtyone2: 'thirtyone', first2: 'first', locks2: 'locks', cabinet2: 'cabinet', perforated2: 'perforated', environment2: 'environment', ventilation2: 'ventilation', fire2: 'fire', out2: 'out' },
         },
         // b3
         {
@@ -1037,7 +1037,7 @@ const LESSON_2_4B = {
           { text: '2.1 ✓', cue: 'routing1', out: 'quiz1', at: [548, 456], pAt: [136, 632] },
           { text: '2.2 ✓', cue: 'switching1', out: 'quiz1', at: [643, 456], pAt: [225, 632] },
           { text: '2.3 ✓', cue: 'wireless1', out: 'quiz1', at: [738, 456], pAt: [314, 632] },
-          { text: '2.4 ✓', cue: 'rooms1', out: 'quiz1', at: [833, 456], pAt: [403, 632] },
+          { text: '2.4', cue: 'rooms1', out: 'quiz1', at: [833, 456], pAt: [403, 632] },
           { text: 'quiz → domain 2 done', cue: 'quiz1', at: [690, 456], pAt: [270, 632] },
         ],
       },
@@ -1070,13 +1070,20 @@ const LESSON_2_4B = {
         rowDesc: {
           l36: { d: 'Evening 1 · saves brightwater-2-4-power.pkt' },
           l37: { d: 'Evening 2 · saves brightwater-2-4-healthy.pkt' },
-          quiz: { d: 'Evening 3 · on the chapter\'s last page', p: ['Evening 3 · last page of the chapter', '80% finishes chapter and domain'] },
+          quiz: { d: 'Evening 3 · covers both classes', p: ['Evening 3 · covers both classes', '80% finishes chapter and domain'] },
           next: { d: 'Organizational Processes and Procedures · domain 3', p: 'Processes and procedures · domain 3' },
         },
         phoneLabExtra: { l36: ['saves brightwater-2-4-power.pkt', 'power1'], l37: ['saves brightwater-2-4-healthy.pkt', 'healthy5'] },
         sub: { d: 'Before the next chapter · about 2½ hours, 3 evenings', p: 'About 2½ hours · 3 evenings' },
         subCue: 'evenings0',
-        footNote: { d: 'Keep brightwater-2-4-healthy.pkt: chapter 3.1\'s Lab 38 opens it', p: ['Keep …2-4-healthy.pkt: Lab 38 opens it'], cue: 'keep', glowCue: 'opens5' },
+        // what is only spoken, one line at a time under the rows (review round 1)
+        footNotes: [
+          { d: 'Lab 36, step 5: use the airflow rule from page 4', p: ['Lab 36 step 5: page 4\'s airflow rule'], cue: 'airflow1' },
+          { d: 'Before you reload CoreSW: save both switches', p: ['Before the reload: save both switches'], cue: 'save2' },
+          { d: 'Timing the restart? Don\'t press Fast Forward Time', p: ['Don\'t press Fast Forward Time'], cue: 'press2', outCue: 'nine3' },
+          { d: 'Before the quiz: skim the recaps on pages 1–6', p: ['Before the quiz: skim pages 1–6'], cue: 'skim4', glowCue: 'both4' },
+          { d: 'Keep brightwater-2-4-healthy.pkt: chapter 3.1\'s Lab 38 opens it', p: ['Keep …2-4-healthy.pkt: Lab 38 opens it'], cue: 'keep', glowCue: 'opens5' },
+        ],
         // the plan's rowPulse, plus the rows its tables glow with no entry: need0, power1, notes1, numbers2
         rowPulse: { calculator0: 'p', need0: 'l36', saves1: 'l36', power1: 'l36', three1: 'l36', notes1: 'l36', airflow1: 'l36', numbers2: 'l36', paper2: 'l36', stick2: 'l36', save2: 'l36', time2: 'l36', press2: 'l36', add3: 'l37', logs3: 'l37', plan3: 'l37', password3: 'l37', eleven4: 'p', eighty4: 'quiz', domain4: 'quiz', documenting5: 'next', someone5: 'next', morning5: 'next', there5: 'next' },
       },
@@ -1103,8 +1110,8 @@ const LESSON_2_4B = {
         },
         // b4
         {
-          say: 'Evening three: page eleven, which plans a whole closet, then the chapter quiz. Score eighty percent, and chapter two point four is done, and domain two with it.',
-          cues: { eleven4: 'eleven', quiz: 'quiz', eighty4: 'eighty', domain4: 'domain' },
+          say: 'Evening three: page eleven, which plans a whole closet. Then skim the recaps on pages one to six, because the quiz covers both classes, and nearly half of it is last class. Then take the quiz. Score eighty percent, and chapter two point four is done, and domain two with it.',
+          cues: { eleven4: 'eleven', skim4: 'skim', both4: 'both', quiz: 'quiz', eighty4: 'eighty', domain4: 'domain' },
         },
         // b5
         {

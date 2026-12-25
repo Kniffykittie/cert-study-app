@@ -496,7 +496,7 @@ function ClinicMap({ P, t = 0, reduced, sites = {}, links = {}, edges = 0, tower
 //   scene gives it 2.5 s after a fill), or IN the lane in their place with pPill 'lane' (sd-wan); 'row' = one line of n
 //   numbered pills on the baseline pY (Part 2: 640; the pills span pY − 21 … pY + 7), × rowO; 'stack' = the filled
 //   slots stacked at y 90 / 120 / 150.
-export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, pillK = 0.53, o = 1 }) {
+export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, pillK = 0.53, swap = 'cross', o = 1 }) {
   if (o <= 0.001) return null
   const N = n || slots.length
   const fl = i => clamp(dflt(fill[i], 0))
@@ -631,15 +631,18 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
     )
   }
   const pp = clamp(pPillO)
-  const dotsO = clamp(laneO) * (pPill === 'lane' ? 1 - pp : 1)
+  // swap 'seq' (chapter 2.4): the dots are gone before the pill comes in, so they never overprint
+  const seq = swap === 'seq' && pPill === 'lane'
+  const pillO = seq ? clamp(pp * 2 - 1) : pp
+  const dotsO = clamp(laneO) * (pPill === 'lane' ? (seq ? clamp(1 - pp * 2) : 1 - pp) : 1)
   const x0 = 270 - ((N - 1) * 26) / 2
   const pw = tw(pillText, 19, pillK) + 26
   const py = pPill === 'lane' ? 46 : 86
   return (
     <g opacity={o} data-obj="feature tracker">
       {dotsO > 0.001 && <g opacity={dotsO}>{Array.from({ length: N }, (_, i) => <TrackDot key={i} x={x0 + i * 26} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} teach={i === teach} />)}</g>}
-      {pp > 0.001 && (
-        <g opacity={pp}>
+      {pillO > 0.001 && (
+        <g opacity={pillO}>
           <rect x={270 - pw / 2} y={py - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={teach >= 0 ? 'var(--purple-text)' : PRI} strokeWidth={teach >= 0 ? 1.5 : 2} strokeDasharray={teach >= 0 ? '5 4' : undefined} />
           <Txt x={270} y={py + 7} s={19} w={700}>{pillText}</Txt>
         </g>
