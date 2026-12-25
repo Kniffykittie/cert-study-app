@@ -5598,7 +5598,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           verify: 'show interfaces trunk on CoreSW lists Gi0/2 as trunking (802.1q) with VLANs 10,20,50 allowed (Gi0/1 to WLC1 is still listed too). The trunk forms even before you configure IDF2SW, because a new 2960\'s ports are dynamic auto and agree to trunk. The link light may stay amber for about 30 seconds while spanning tree checks it.',
           checkpoint: {
             question: 'In the real building this link would be fiber. Why?',
-            options: ['Fiber is cheaper than copper for short runs', 'The run is too long and busy for copper', 'Copper cables can\'t carry any VLAN tags', 'Trunk links must always use fiber cabling'],
+            options: ['Fiber is cheaper than copper for short runs', 'It carries the whole floor, and may pass 100 m', 'Copper cables can\'t carry any VLAN tags', 'Trunk links must always use fiber cabling'],
             answer: 1,
             why: 'Runs between closets often pass copper\'s 100 m limit, and this one carries every user on the floor, so fiber\'s distance and speed fit. Copper can carry VLAN tags; the reason is distance and capacity.',
           },
@@ -5756,7 +5756,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           commandsOn: 'Your notes; the chapter\'s power-load calculator',
           content: 'Use these planning figures for the MDF (CoreSW\'s assumes the PoE ports fill up as the clinic grows, so it\'s well above step 1\'s reading): CoreSW with its PoE loads 520 W, WLC1 60 W, AuthServer 350 W. Work out:\n1. The total watts and the amps at 120 V.\n2. The 15 A circuit\'s continuous limit, and whether the load fits.\n3. The heat in BTU/h.\n4. A UPS size (load ÷ 0.8 for headroom, in watts) and type.\n5. Which PDU type you\'d choose, and why.',
           commands: [],
-          verify: 'Total 930 W. At 120 V that\'s 7.75 A, against a continuous limit of 12 A (80% of 15 A): about 65%, so it fits. Heat ≈ 3,173 BTU/h (slightly high for this room, because PoE power turns into heat at the phones and access points). UPS: 930 ÷ 0.8 ≈ 1,163 W, so a line-interactive UPS of about 1,500 VA / 1,350 W (power factor 0.9) or larger. A metered PDU shows the load before anyone adds equipment; a switched one also allows remote power-cycling.',
+          verify: 'Total 930 W. At 120 V that\'s 7.75 A, against a continuous limit of 12 A (80% of 15 A): about 65%, so it fits. Heat ≈ 3,173 BTU/h (an overestimate for this room, and so a safe number: PoE power turns into heat out at the phones and access points). UPS: 930 ÷ 0.8 ≈ 1,163 W, so a line-interactive UPS of about 1,500 VA / 1,350 W (power factor 0.9) or larger. A metered PDU shows the load before anyone adds equipment; a switched one also allows remote power-cycling.',
           checkpoint: {
             question: 'What is the MDF\'s current draw at 120 V?',
             options: ['About 4.5 A', 'About 9.3 A', 'About 7.8 A', 'About 12 A'],

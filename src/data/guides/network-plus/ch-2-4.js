@@ -125,7 +125,7 @@ const ch_2_4 = {
       blocks: [
         { type: 'p', text: `**Every watt becomes heat.** All the electricity a switch or server uses ends up as heat in the room. (Power a switch sends out over PoE becomes heat at the phone or access point instead.) Fans inside each device pull cool air in one side and push hot air out the other. If hot air gets pulled back in, the device runs hotter, its fans speed up, and eventually it shuts down to protect itself.` },
         { type: 'p', text: `**[[hot-cold-aisle|Hot aisle / cold aisle]].** In server rooms, racks are lined up in rows that face each other: front to front, back to back. Cool air from the air conditioning is supplied to the aisles the fronts face (**cold aisles**); all the hot exhaust goes into the aisles the backs face (**hot aisles**), where it's drawn back to the air conditioning. The rule is simple: every device must breathe in on the cold side and out on the hot side. Blanking panels (blank plates, usually 1U or 2U) fill empty rack spaces so hot air can't circle back through the gaps.` },
-        { type: 'p', text: `**Where switches complicate things.** Servers almost always pull air in at the front and blow it out the back. A switch, though, may be mounted either way round: in a top-of-rack position its network ports often face the **back** of the rack, because that's where the servers' network cables are. On most switches the fans and power supplies sit at the end opposite the ports, so air flows straight through from one end to the other. So switch makers sell the same model with two [[port-side-airflow|airflow directions]]:` },
+        { type: 'p', text: `**Where switches complicate things.** Servers almost always pull air in at the front and blow it out the back. A switch, though, may be mounted either way round: in a top-of-rack position its network ports often face the **back** of the rack, because that's where the servers' network cables are. On switches built for server racks, the fans and power supplies usually sit at the end opposite the ports, so air flows straight through from one end to the other. So vendors sell many of those switches in two [[port-side-airflow|airflow directions]]:` },
         { type: 'table', title: 'Port-side intake vs port-side exhaust', head: ['Model', 'Air enters', 'Air leaves', 'Use when the ports face'], rows: [
           ['Port-side intake', 'At the port side', 'At the power-supply and fan side', 'The cold aisle (ports at the front of the rack)'],
           ['Port-side exhaust', 'At the power-supply and fan side', 'At the port side', 'The hot aisle (ports at the back of the rack, next to the servers\' cabling)'],
@@ -258,9 +258,9 @@ const ch_2_4 = {
         { type: 'example', title: 'Worked example: will this rack trip the breaker?', blocks: [
           { type: 'steps', items: [
             `A rack holds equipment drawing 2,400 W in total.`,
-            `At 120 V: 2,400 ÷ 120 = **20 A**. On a 20 A circuit, the continuous limit is 16 A. **Over the limit**: the breaker would trip under heavy load.`,
+            `At 120 V: 2,400 ÷ 120 = **20 A**. On a 20 A circuit, the continuous limit is 16 A. **Over the limit**: held there for hours, the breaker heats up and can trip.`,
             `At 208 V: 2,400 ÷ 208 ≈ **11.5 A**. On a 20 A, 208 V circuit (limit 16 A) that's about 72% of the limit. **Fits**, with room to grow.`,
-            `Another option at 120 V: split the load across two 20 A circuits, about 10 A each, which fits. That is **not** A/B redundancy: if one circuit fails, the other must carry all 20 A and trips. True A and B feeds need each circuit able to carry the whole load on its own, which here means 208 V or less equipment.`,
+            `Another option at 120 V: split the load across two 20 A circuits, about 10 A each, which fits. That is **not** A/B redundancy: if every device is plugged into both and one circuit fails, the other must carry all 20 A, well over its 16 A limit, and in time it trips too. True A and B feeds need each circuit able to carry the whole load on its own, which here means 208 V or less equipment.`,
           ] },
         ] },
         { type: 'diagram', name: 'power-load' },
@@ -285,7 +285,7 @@ const ch_2_4 = {
         { type: 'p', text: `A common simple target is roughly **40–60% relative humidity**. (Current ASHRAE guidance states the range using dew point plus a relative-humidity cap and allows a wider range on both sides, but "not too dry, not too damp, around the middle" is the idea the exam tests.) Humidifiers or dehumidifiers in the cooling system keep it there.` },
         { type: 'p', text: `**Monitoring** turns this from guesswork into alerts. Sensors for temperature, humidity, and often water leaks are placed at the rack intakes and under raised floors (a floor built above the real one, with space below for cables and cooling air). They report to a monitoring system (often by SNMP, chapter 1.4), which alerts staff when a reading crosses a threshold. A failing air conditioner is far cheaper to catch at 28 °C than at 40 °C.` },
         { type: 'example', title: 'Worked example: the summer closet', blocks: [
-          { type: 'p', text: `IDF-2's closet shares a wall with a sunny west-facing room. On the first hot afternoon, its switch logs a temperature warning. Readings: 31 °C at the switch intake, 25% humidity. Fixes: a vent and a small extraction fan to remove the switch's and UPS's heat, a temperature sensor with an alert at 27 °C, and a note that the low humidity raises static risk, so staff use an anti-static wrist strap when working inside.` },
+          { type: 'p', text: `IDF-2's closet shares a wall with a sunny west-facing room. On the first hot afternoon, its switch logs a temperature warning. Readings: 31 °C at the switch intake, 25% humidity. Fixes: a vent and a small extraction fan to remove the switch's and UPS's heat, a temperature sensor with an alert at 27 °C, and, for the dry air, raising the humidity. Until it's back up, anyone who works inside wears an anti-static wrist strap, which drains the charge safely to ground.` },
         ] },
         { type: 'recap', items: [
           `Measure temperature at the equipment intake; about 18–27 °C (64–81 °F) is the recommended range.`,
@@ -300,6 +300,7 @@ const ch_2_4 = {
       blocks: [
         { type: 'p', text: `**What a fire needs.** Fire needs heat, fuel, and oxygen (the fire triangle). Suppression systems work by removing one of them: water removes heat; inert gases and CO₂ lower the oxygen; chemical clean agents such as FM-200 and FK-5-1-12 mainly absorb heat (FM-200 also interrupts the chemical reaction). The challenge in a network room is putting out a fire without destroying the equipment or harming people.` },
         { type: 'p', text: `**Detection comes first.** Smoke detectors are standard. Equipment rooms often add **very early warning** detectors (aspirating systems) that continuously sample air through small pipes and spot smoke from overheating cables long before there are flames. An **[[epo|emergency power off (EPO)]]** button near the door cuts all power to the room so firefighters aren't facing live electrical equipment.` },
+        { type: 'p', text: `**Why sprinklers at all, if water and electronics don't mix?** A sprinkler is the last line of defense: it's there to save the building and the people in it, and many buildings must have one. What separates the types is what has to happen before water comes out, which decides how likely an accidental soaking is.` },
         { type: 'table', title: 'Sprinkler systems', head: ['Type', 'How it works', 'For a network room?'], rows: [
           ['Wet pipe', 'Pipes are always full of water; each head opens when its own heat-sensitive bulb breaks', 'Fastest and simplest, but a damaged pipe or head leaks immediately onto equipment'],
           ['Dry pipe', 'Pipes hold pressurized air; when a head opens, the air escapes and water flows in', 'Made for unheated spaces where pipes could freeze; a short delay before water'],
@@ -310,7 +311,7 @@ const ch_2_4 = {
         { type: 'list', items: [
           `**Halon**, once standard, is no longer produced because it damages the ozone layer; existing systems are being replaced.`,
           `**Carbon dioxide (CO₂)** flooding works but is dangerous to people at fire-fighting concentrations, so it's kept for unoccupied spaces.`,
-          `**Handheld extinguishers** near the door should be rated for electrical fires (Class C in the U.S.), such as CO₂ or clean agent, never water.`,
+          `**Handheld extinguishers** near the door should be rated for electrical fires (Class C in the U.S.), such as CO₂ or clean agent. Never aim water at live equipment.`,
           `**Extinguisher classes** (U.S.): A for ordinary combustibles (paper, wood), B for flammable liquids, C for live electrical equipment, D for combustible metals, K for cooking oils. Many units carry several ratings, such as ABC.`,
         ] },
         { type: 'example', title: 'Worked example: choosing for headquarters', blocks: [
