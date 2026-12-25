@@ -383,7 +383,7 @@ const LESSON_2_4B = {
           cues: { match8: 'match', price8: 'price', pcs8: 'pcs', closets8: 'closets', ours8: 'ours', data8: 'data', flicker8: 'flicker', poor8: 'poor' },
         },
         // b9 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: line-interactive adds voltage regulation, but still switches to battery in an outage. Online, or double conversion, always runs from its inverter, so there\'s no transfer time.' },
+        { pin: { type: 'exam' }, say: 'On the exam: line-interactive adds voltage regulation, but still switches to battery in an outage. Online, or double conversion, always runs from its inverter, so there\'s no transfer time.', cues: { regulation9: 'regulation', switches9: 'switches', online9: 'online', inverter9: 'inverter', transfer9: 'transfer' } },
       ],
     },
     {
@@ -670,7 +670,7 @@ const LESSON_2_4B = {
         // b2
         {
           say: 'So each supply goes to a different PDU, on a different circuit, and ideally behind a different UPS. Those two paths are called the A feed and the B feed. Lose a PDU, a UPS, or a whole circuit on one side, and the device keeps running on the other.',
-          cues: { different2: 'different', circuit2: 'circuit', ups2: 'ups', paths2: 'paths', feed2: 'feed', feed2k2: 'feed#2', lose2: 'lose', circuit2k2: 'circuit#2', running2: 'running' },
+          cues: { different2: 'different', circuit2: 'circuit', ups2: 'ups', paths2: 'paths', feed2: 'feed', feed2k2: 'feed#2', lose2: 'lose', ups2k2: 'ups#2', circuit2k2: 'circuit#2', running2: 'running' },
         },
         // b3
         {
@@ -689,7 +689,7 @@ const LESSON_2_4B = {
           cues: { mdf5: 'mdf', no5: 'no', covers5: 'covers', trips5: 'trips', minutes5: 'minutes', next5: 'next' },
         },
         // b6 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: amps equals watts divided by volts. Keep a continuous load within eighty percent of the breaker: sixteen amps on a twenty amp circuit, twelve on a fifteen. Two power supplies go to separate PDUs, on separate circuits.' },
+        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: amps equals watts divided by volts. Keep a continuous load within eighty percent of the breaker: sixteen amps on a twenty amp circuit, twelve on a fifteen. Two power supplies go to separate PDUs, on separate circuits.', cues: { amps6: 'amps', eighty6: 'eighty', sixteen6: 'sixteen', twelve6: 'twelve', supplies6: 'supplies', pdus6: 'pdus', circuits6: 'circuits' } },
       ],
     },
     {
@@ -958,7 +958,7 @@ const LESSON_2_4B = {
           cues: { which5: 'which', no5: 'no', clean5: 'clean', sprinklers5: 'sprinklers', accident5: 'accident', preaction5: 'preaction', either5: 'either', thirtyseven5: 'thirtyseven' },
         },
         // b6 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: pre-action needs two triggers, a detector\'s alarm and an open head. Dry pipe is for places that freeze. Clean agents use no water. And for live electrical equipment, Class C.' },
+        { pin: { type: 'exam' }, say: 'On the exam: pre-action needs two triggers, a detector\'s alarm and an open head. Dry pipe is for places that freeze. Clean agents use no water. And for live electrical equipment, Class C.', cues: { triggers6: 'triggers', clean6: 'clean' } },
       ],
     },
     {

@@ -474,7 +474,7 @@ function ClinicMap({ P, t = 0, reduced, sites = {}, links = {}, edges = 0, tower
 // ====================================================================================================================
 // FeatureTracker({ P, n, slots = [], fill = [], layout = 'line' | 'card' | 'header', line = false, box, title, numbered,
 // pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots' | 'row' | 'stack', pY = 640, pPill = 'under' |
-// 'lane', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, o = 1 }) — the "N features on the exam" checklist.
+// 'lane', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, pillK = 0.53, o = 1 }) — the "N features on the exam" checklist.
 // - noun (chapter 2.3, C1; default 'features'): the pill before any fill reads "N <noun>" (2.3 passes 'decisions').
 // - teaching (chapter 2.3, C1b; default undefined = no change): teaching: i (0-based) makes the desktop dots-and-pill form
 //   show slot i's full text with a 1.5-unit dashed --purple-text outline (no fill change) and slot i's dot a static 2-unit
@@ -496,7 +496,7 @@ function ClinicMap({ P, t = 0, reduced, sites = {}, links = {}, edges = 0, tower
 //   scene gives it 2.5 s after a fill), or IN the lane in their place with pPill 'lane' (sd-wan); 'row' = one line of n
 //   numbered pills on the baseline pY (Part 2: 640; the pills span pY − 21 … pY + 7), × rowO; 'stack' = the filled
 //   slots stacked at y 90 / 120 / 150.
-export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, o = 1 }) {
+export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', line = false, box, title, numbered = false, pulse = [], cross = [], aids = [], aidO = [], current, pLayout = 'dots', pY = 640, pPill = 'under', pPillO = 0, laneO = 1, rowO = 1, noun = 'features', teaching, pillK = 0.53, o = 1 }) {
   if (o <= 0.001) return null
   const N = n || slots.length
   const fl = i => clamp(dflt(fill[i], 0))
@@ -593,7 +593,7 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
   // ---- desktop
   if (!P) {
     if (line) return <g opacity={o}>{pillRow('end', 46, 20, 1)}</g>
-    const pw = tw(pillText, fs, 0.53) + 26
+    const pw = tw(pillText, fs, pillK) + 26
     const px = 920 - pw
     const dots = Array.from({ length: N }, (_, i) => px - 14 - 9 - (N - 1 - i) * 26)
     const cp = cur >= 0 ? dflt(pulse[cur], 0) : 0
@@ -631,7 +631,7 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
   const pp = clamp(pPillO)
   const dotsO = clamp(laneO) * (pPill === 'lane' ? 1 - pp : 1)
   const x0 = 270 - ((N - 1) * 26) / 2
-  const pw = tw(pillText, 19, 0.53) + 26
+  const pw = tw(pillText, 19, pillK) + 26
   const py = pPill === 'lane' ? 46 : 86
   return (
     <g opacity={o} data-obj="feature tracker">

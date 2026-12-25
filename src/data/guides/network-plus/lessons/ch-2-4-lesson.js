@@ -483,7 +483,7 @@ const LESSON_2_4 = {
           cues: { lab4: 'lab', floor2pc4: 'floor2pc', dhcp4: 'dhcp', ten4: 'ten', down4: 'down', sends4: 'sends' },
         },
         // b5 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: the MDF is the main room, with the demarc and the core. An IDF is a floor closet with access switches. Copper in the walls stops at ninety meters, and the backbone between closets is usually fiber.' },
+        { pin: { type: 'exam' }, say: 'On the exam: the MDF is the main room, with the demarc and the core. An IDF is a floor closet with access switches. Copper in the walls stops at ninety meters, and the backbone between closets is usually fiber.', cues: { main5: 'main', demarc5: 'demarc', idf5: 'idf', access5: 'access', ninety5: 'ninety', backbone5: 'backbone' } },
       ],
     },
     {
@@ -566,7 +566,7 @@ const LESSON_2_4 = {
         // b1
         {
           say: 'Step two, add them up. One, two, three, four, five, and two more for the UPS. That\'s seven U today. And look at which ones they are. Four of those seven U are the two cable managers and the UPS, the things people forget to count.',
-          cues: { add1: 'add', one1: 'one', ups1: 'ups', seven1: 'seven', which1: 'which', four1k2: 'four#2', managers1: 'managers', forget1: 'forget' },
+          cues: { add1: 'add', one1: 'one', two1: 'two', three1: 'three', four1: 'four', five1: 'five', ups1: 'ups', ups1k2: 'ups#2', seven1: 'seven', which1: 'which', four1k2: 'four#2', managers1: 'managers', forget1: 'forget' },
         },
         // b2
         {
@@ -593,10 +593,10 @@ const LESSON_2_4 = {
         // b6
         {
           say: 'The MDF needs the same five steps, with more equipment in the rack: list, add, grow, check, and round up. We\'ll work out its total together at the start of next class, and you\'ll draw it in Lab thirty-six.',
-          cues: { same6: 'same', equipment6: 'equipment', list6: 'list', grow6: 'grow', round6: 'round', total6: 'total', draw6: 'draw' },
+          cues: { same6: 'same', equipment6: 'equipment', list6: 'list', add6: 'add', grow6: 'grow', check6: 'check', round6: 'round', total6: 'total', draw6: 'draw' },
         },
         // b7 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: rack gear is nineteen inches wide, and one U is one point seven five inches. A full-height rack is usually forty-two U. Add up every device, leave room to grow, and put the heaviest at the bottom. Heavy servers need four posts, not two.' },
+        { pin: { type: 'exam' }, say: 'On the exam: rack gear is nineteen inches wide, and one U is one point seven five inches. A full-height rack is usually forty-two U. Add up every device, leave room to grow, and put the heaviest at the bottom. Heavy servers need four posts, not two.', cues: { nineteen7: 'nineteen', one7: 'one', fortytwo7: 'fortytwo', add7: 'add', grow7: 'grow', heaviest7: 'heaviest', posts7: 'posts' } },
       ],
     },
     {
@@ -698,7 +698,7 @@ const LESSON_2_4 = {
           cues: { line9: 'line', checker9: 'checker', cold9: 'cold', intake9: 'intake' },
         },
         // b10 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: ports in the cold aisle, port-side intake. Ports in the hot aisle, port-side exhaust. And blanking panels stop hot air from circling back to the front through the empty rack spaces.' },
+        { pin: { type: 'exam' }, say: 'On the exam: ports in the cold aisle, port-side intake. Ports in the hot aisle, port-side exhaust. And blanking panels stop hot air from circling back to the front through the empty rack spaces.', cues: { exam10: 'exam', cold10: 'cold', intake10: 'intake', hot10: 'hot', exhaust10: 'exhaust', blanking10: 'blanking' } },
       ],
     },
     {
@@ -799,7 +799,7 @@ const LESSON_2_4 = {
           cues: { side8: 'side', punched8: 'punched', rj458: 'rj45', horizontal8: 'horizontal', splices8: 'splices', lc8: 'lc', backbone8: 'backbone', idf28: 'idf2', line8: 'line' },
         },
         // b9 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: a patch panel is where horizontal copper is punched down. A fiber distribution panel ends the backbone fiber, and its trays protect the splices and the bend radius. And when a fiber link turns bad after somebody touched it, suspect a dirty connector first.' },
+        { pin: { type: 'exam' }, say: 'On the exam: a patch panel is where horizontal copper is punched down. A fiber distribution panel ends the backbone fiber, and its trays protect the splices and the bend radius. And when a fiber link turns bad after somebody touched it, suspect a dirty connector first.', cues: { patch9: 'patch', horizontal9: 'horizontal', punched9: 'punched', fiber9: 'fiber', backbone9: 'backbone', splices9: 'splices', dirty9: 'dirty' } },
       ],
     },
     {
@@ -849,7 +849,7 @@ const LESSON_2_4 = {
           cues: { mop7: 'mop', visitor7: 'visitor', lab7: 'lab', console7k2: 'console#2', recovery7: 'recovery', slows7: 'slows', six7: 'six', order7: 'order' },
         },
         // b8 (exam pin)
-        { pin: { type: 'exam' }, say: 'On the exam: physical access gets around most network security. In a shared space, the best choice is a lockable cabinet with perforated doors. It keeps people out, and it still lets the air through.' },
+        { pin: { type: 'exam' }, say: 'On the exam: physical access gets around most network security. In a shared space, the best choice is a lockable cabinet with perforated doors. It keeps people out, and it still lets the air through.', cues: { physical8: 'physical', lockable8: 'lockable', perforated8: 'perforated', people8: 'people', air8: 'air' } },
       ],
     },
     {
