@@ -328,7 +328,7 @@ export const CHECKS = {
     {
       type: 'ordering',
       q: 'Put a lightweight AP\'s start-up in order.',
-      items: ['Gets an IP address by DHCP', 'Finds a controller', 'Joins it over a secured CAPWAP tunnel', 'Downloads its configuration'],
+      items: ['Gets an IP address by DHCP', 'Finds a controller', 'Joins it over a CAPWAP tunnel', 'Downloads its configuration'],
       why: 'It needs an address before it can look for a controller, a controller before it can join, and the tunnel to receive its settings (and, if needed, new software).',
     },
   ],

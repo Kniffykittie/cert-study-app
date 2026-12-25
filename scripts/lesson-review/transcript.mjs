@@ -40,9 +40,9 @@ L.scenes.forEach((sc, si) => {
 })
 // the answers go to a separate file so the blind beginner, who reads transcript.txt before the quiz, never sees them
 if (L.readyCheck?.length) {
-  w(''); w('READY CHECK (optional card under the player after the video ends; answers in readycheck-answers.txt):')
-  L.readyCheck.forEach((q, i) => w(`  ${i + 1}. ${q.q} | options ${JSON.stringify(q.options)} | rewatch: ${q.rewatch}`))
-  fs.writeFileSync(outT.replace(/[^/]*$/, 'readycheck-answers.txt'), L.readyCheck.map((q, i) => `${i + 1}. ${q.q} → ${JSON.stringify(q.answer)}`).join('\n') + '\n')
+  // the questions stay out of the transcript: the blind beginner reads it before taking the quiz
+  w(''); w('READY CHECK: an optional 5-question card under the player after the video ends. Questions and answers are in readycheck-answers.txt (the beginner reviewer must not open it).')
+  fs.writeFileSync(outT.replace(/[^/]*$/, 'readycheck-answers.txt'), L.readyCheck.map((q, i) => `${i + 1}. ${q.q} | options ${JSON.stringify(q.options)} | rewatch: ${q.rewatch} → ${JSON.stringify(q.answer)}`).join('\n') + '\n')
 }
 fs.writeFileSync(outT, out.join('\n') + '\n')
 longest.sort((x, y) => y[0] - x[0])

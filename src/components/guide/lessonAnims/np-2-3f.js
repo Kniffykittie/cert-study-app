@@ -14,14 +14,17 @@
 //   payoff (one change on WLC1) and what didn't change (laptops by hand)
 // - `ap-local` (local): the `local` map (match cut from join), local mode's tunnel trip, the trunk, the guest detour, then
 //   the `branch` map: the WAN round trip, FlexConnect, cloud-managed
-// - `ap-compare` (ap-compare): Autonomous vs Lightweight, six rows (phone: stacked cards)
+// - `ap-compare` (ap-compare): a split picture (each AP's own config | one config on WLC1 pushed to two LAPs) over six rows
+//   (phone: a compact picture over the cards being spoken)
 // - `wifi-design` (design): the nine-chip rail, the school drill, the wrong answers, the need → choice table
 // - `wifi-lookalikes` (lookalikes): six look-alike cards (phone: four at once, page turn on «Two»)
 // - `wifi-final` (final): Dana's whiteboard answered, then "one idea"
 // HEADQUARTERS: join, local and branch are np-2-3e's HqAir layouts (the same device drawings, names and wires as every
-// other Part 2 headquarters scene); this file only passes their states. Rail (design) and VsRows (ap-compare, design
+// other Part 2 headquarters scene); this file only passes their states. Rail (design) and VsRows (ap-compare's phone, design
 // `need`) are np-2-3e's too; WB_DECK_23B comes from np-2-3d.
-// Local drawings: ApGrid30, ConfigCard, SplitCard, ChainStore (shops, head office, tills), OptionCards, LookCards.
+// Local drawings: ApGrid30, ConfigCard, SplitCard, ChainStore (shops, head office, tills), SubnetInset, ComparePicture,
+// OptionCards, LookCards + LookPicto. CAPWAP encrypts only its control channel by default: a padlock goes on the control label
+// (CtlLock), never on the tunnel or the data label.
 import { KIT, registerAnims } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { Dev, Lt, StoryGlyph, pointAlong } from '@/components/guide/lessonAnims/np-1-6'
@@ -30,7 +33,7 @@ import { LabStrip } from '@/components/guide/lessonAnims/np-1-4'
 import { Board21B, board21Geo } from '@/components/guide/lessonAnims/np-2-1c'
 import { ApCell, Client } from '@/components/guide/lessonAnims/np-2-3'
 import { WB_DECK_23B } from '@/components/guide/lessonAnims/np-2-3d'
-import { HqAir, hqGeo, hqPoint, hqPath, WlcBox, Rail, VsRows, Pill, TLine, RideChip, OkDot, Glow, KeyGlyph, bw } from '@/components/guide/lessonAnims/np-2-3e'
+import { HqAir, hqGeo, hqPath, WlcBox, Rail, VsRows, Pill, TLine, RideChip, OkDot, Glow, KeyGlyph, PersonGlyph, bw } from '@/components/guide/lessonAnims/np-2-3e'
 
 const { Txt, Check, XBadge, Burst, tint, clamp, mix, bump } = KIT
 
@@ -145,15 +148,10 @@ function Ripples({ x, y, A, o = 1, r0 = 20, r1 = 200, per = 1.4, toward, spread 
     </g>
   )
 }
-// a padlock (a protected link)
-function Lock({ x, y, o = 1, s = 0.8 }) {
+// a small padlock with no disc, beside the control label
+function CtlLock({ x, y, o = 1 }) {
   if (!(o > 0.001)) return null
-  return (
-    <g opacity={o}>
-      <circle cx={x} cy={y} r={15} fill={BG} stroke={PURPLE} strokeWidth="2" />
-      <StoryGlyph kind="padlock" x={x} y={y - 1} s={s} c={PURPLE} />
-    </g>
-  )
+  return <g opacity={o} data-obj="control lock"><StoryGlyph kind="padlock" x={x} y={y} s={0.72} c={PURPLE} /></g>
 }
 // a little "?" disc
 function QDisc({ x, y, o = 1, s = 1 }) {
@@ -555,7 +553,7 @@ function ApSplit({ A, P }) {
 // =====================================================================================================================
 // 18 · join — How a lightweight access point joins (`ap-join`), on np-2-3e's HqAir `join` layout
 // =====================================================================================================================
-const JOIN_STEPS = ['DHCP: an address', 'find a controller', 'secured CAPWAP tunnel', 'download config', 'keep managing']
+const JOIN_STEPS = ['DHCP: an address', 'find a controller', 'CAPWAP tunnel', 'download config', 'keep managing']
 const JOIN_KEYS = [['one0', 0], ['two1', 1], ['three4', 4], ['four5', 5], ['five6', 6]]
 // the step list (desktop right column; phone the band, folding to its title)
 function StepRail({ P, steps = [], o = 1, fold = 0, gone = 0, chips }) {
@@ -576,6 +574,43 @@ function StepRail({ P, steps = [], o = 1, fold = 0, gone = 0, chips }) {
     </g>
   )
 }
+// b3's inset: what a broadcast can and can't reach. An access point on one subnet, a router, and another subnet behind it.
+// routerP / rightO = parts drawn so far; ripO = the broadcast; stop = the neutral ✕ at the router; what = the what-if
+// (WLC1 behind the router, amber); path 0..1 = the access point reaching it once it has the address
+function insetGeo(P) {
+  return P
+    ? { ap: [107, 526], router: [270, 526], wlc: [433, 526], left: [24, 496, 166, 86], right: [350, 496, 166, 86], ly: 572, tag: [433, 488] }
+    : { ap: [104, 464], router: [325, 464], wlc: [478, 464], left: [44, 432, 200, 84], right: [398, 432, 160, 84], ly: 507, tag: [478, 423] }
+}
+function SubnetInset({ P, A, o = 1, routerP = 1, sideP = 1, ripO = 0, stop = 0, what = 0, path = 0 }) {
+  if (!(o > 0.001)) return null
+  const g = insetGeo(P)
+  const [ax, ay] = g.ap, [rx, ry] = g.router, [wx, wy] = g.wlc
+  const box = ([x, y, w, h], c) => <rect x={x} y={y} width={w} height={h} rx="12" fill="none" stroke={c} strokeWidth="2" strokeDasharray="8 6" />
+  const route = [[ax + 30, ay], [rx, ry], [wx - 36, wy]]
+  return (
+    <g opacity={o} data-obj="subnet inset">
+      <line x1={ax + 30} y1={ay} x2={mix(ax + 30, rx, routerP)} y2={ry} stroke={SEC} strokeWidth="3" opacity={routerP > 0 ? 1 : 0} />
+      <line x1={rx} y1={ry} x2={mix(rx, what > 0.5 ? wx - 36 : g.right[0], routerP)} y2={wy} stroke={SEC} strokeWidth="3" opacity={routerP > 0 ? 1 : 0} />
+      {path > 0.001 && <path d={dOf(partialPts2(route, path))} fill="none" stroke={OK} strokeWidth="5" strokeLinecap="round" />}
+      <g opacity={sideP}>
+        {box(g.left, SEC)}
+        {box(g.right, what > 0.5 ? WARN : SEC)}
+        <TLine x={g.left[0] + g.left[2] / 2} y={g.ly} anchor="middle" text="one subnet" s={19} w={600} fill={SEC} halo={false} />
+        <TLine x={g.right[0] + g.right[2] / 2} y={g.ly} anchor="middle" text="another subnet" s={19} w={600} fill={SEC} halo={false} />
+      </g>
+      <Ripples A={A} x={ax} y={ay} o={ripO} r0={34} r1={rx - ax - (P ? 34 : 44)} toward={g.router} spread={P ? 16 : 13} />
+      <ApCell P={P} t={A.t} reduced={A.reduced} x={ax} y={ay} s={P ? 0.62 : 0.68} kind="lap" arcs={0} layer="body" />
+      {routerP > 0.001 && <Dev type="router" x={rx} y={ry} s={P ? 0.72 : 0.8} o={routerP} />}
+      {what > 0.001 && <g opacity={what}>
+        <WlcBox x={wx} y={wy} s={P ? 0.8 : 0.9} t={A.t} reduced={A.reduced} />
+        <TLine x={g.tag[0]} y={g.tag[1]} anchor="middle" text="what if" s={19} w={800} />
+      </g>}
+      {stop > 0.001 && <XBadge x={rx - (P ? 32 : 40)} y={ry} s={0.7} o={stop} tone="neutral" />}
+      {path > 0.98 && <OkDot x={wx + (P ? 32 : 36)} y={wy - 18} o={1} />}
+    </g>
+  )
+}
 const ptAlong = (G, path, k) => { const pts = hqPath(G, path); return pts.length > 1 ? along(pts, k) : pts[0] }
 function ApJoin({ A, P }) {
   const b = A.b
@@ -592,8 +627,8 @@ function ApJoin({ A, P }) {
   })
   // phone: the list folds to its title whenever the band holds something
   const fold = !P || b < 2 ? 0 : b === 2 ? pp(A, 'numbered2', 0.3)
-    : b === 3 ? Math.max(1 - pp(A, 'share3', 0.3), pp(A, 'thirtythree3', 0.3))
-    : b === 4 ? pp(A, 'fortysix4', 0.3)
+    : b === 3 ? Math.max(1 - pp(A, 'hq3', 0.3, 0.2), pp(A, 'thirtythree3', 0.3))
+    : b === 4 ? Math.max(1 - pp(A, 'three4', 0.3), pp(A, 'secured4', 0.3))
     : b === 5 ? (1 - pp(A, 'four5', 0.3)) * 0 + pp(A, 'downloads5', 0.3)
     : b === 6 ? 1 - pp(A, 'five6', 0.3)
     : b === 7 ? pp(A, 'one7', 0.3) : 1
@@ -603,7 +638,7 @@ function ApJoin({ A, P }) {
   const lap2O = b < 6 ? 0.35 : b === 6 ? mix(0.35, 1, pp(A, 'five6', 0.5)) : 1
   const cellK = b < 6 ? 0 : b === 6 ? pp(A, 'five6', 0.6, 0.3) : 1
   const hullO = b === 0 ? pp(A, 'sixty0', 0.5) : b <= 3 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.4) : 0
-  const hullGlow = b === 3 ? bmp(A, 'share3', 1.6) : 0
+  const hullGlow = b === 3 ? bmp(A, 'share3b', 1.6) : 0
   const configured = b > 6 || (b === 6 && on(A, 'five6'))
   // StaffLaptop: appears in LAP2's cell on «roaming» and slides into LAP1's
   const roamK = b < 6 ? 0 : b === 6 ? pp(A, 'roaming6', 1.2, 0.4) : 1
@@ -626,15 +661,16 @@ function ApJoin({ A, P }) {
   })
   const laptopDrop = b === 8 ? pp(A, 'laptop8', 0.4) : 0
   const nodes = {
-    WLC1: { hi: b === 7 ? pp(A, 'payoff7', 0.4) * (1 - pp(A, 'one7', 0.6, 1.2)) : 0, subO: b < 3 ? 0 : b === 3 ? pp(A, 'share3', 0.3) : 1, subP: b === 3 ? tpc(A, 'share3', '10.61.60.2') : 1 },
+    WLC1: { hi: b === 7 ? pp(A, 'payoff7', 0.4) * (1 - pp(A, 'one7', 0.6, 1.2)) : 0, subO: b < 3 ? 0 : b === 3 ? pp(A, 'share3b', 0.3) : 1, subP: b === 3 ? tpc(A, 'share3b', '10.61.60.2') : 1 },
     LAP1: lapNode('LAP1', lap1O),
     LAP2: lapNode('LAP2', lap2O),
     StaffLaptop: {
       o: laptopO, at: lapAt, hi: b === 8 ? Math.max(pp(A, 'notice8', 0.4) * (1 - pp(A, 'laptop8', 0.4, 1.5)), 0) : 0,
-      dropped: laptopDrop,
       air: { to: roamK < 0.5 ? 'LAP2' : 'LAP1', o: roamK > 0.35 && roamK < 0.65 ? 0 : 1, style: laptopDrop > 0.5 ? 'warn' : 'dotted' },
     },
   }
+  // «encrypted»: the control label and its padlock (only the control channel is encrypted by default); the data label has none
+  const CTL_END = [260, 114]
   // CAPWAP tubes: LAP1's from «CAPWAP» (b4), LAP2's on «five» (b6)
   const tube1 = b < 4 ? 0 : b === 4 ? pp(A, 'capwap4', 1.0, 0, lin) : 1
   const tube2 = b < 6 ? 0 : b === 6 ? pp(A, 'five6', 0.6, 0, lin) : 1
@@ -643,14 +679,16 @@ function ApJoin({ A, P }) {
   const tubeLabels = P
     ? { above: { text: 'CAPWAP', o: b === 4 ? pp(A, 'capwap4', 0.4, 0.6) : tlO } }
     : {
-      above: { text: 'UDP 5246 · control', o: b === 4 ? pp(A, 'fortysix4', 0.3) : tlO, p: b === 4 ? tpc(A, 'fortysix4', 'UDP 5246 · control') : 1 },
+      above: { text: b === 4 && !on(A, 'fortysix4') ? 'control' : 'UDP 5246 · control', o: b === 4 ? pp(A, 'secured4', 0.3) : tlO, at: [CTL_END[0], CTL_END[1], 'end'] },
       below: { text: 'UDP 5247 · data', o: b === 4 ? pp(A, 'fortyseven4', 0.3) : tlO, p: b === 4 ? tpc(A, 'fortyseven4', 'UDP 5247 · data') : 1 },
     }
+  // WLC1's answer rides the wires as a dot: the port tags step aside for it
+  const ride3 = b === 3 ? pp(A, 'broadcast3', 0.2, 0.3) * (1 - pp(A, 'broadcast3', 0.3, 1.8)) : 0
   const ports = {
-    'CoreSW-LAP1': { o: b === 0 ? pp(A, 'five0', 0.3) : b <= 3 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.3) : 0, at: 0.5 },
-    gi01: { o: b < 3 ? 1 : b === 3 ? 1 - pp(A, 'broadcast3', 0.2, 0.45) * (1 - pp(A, 'broadcast3', 0.3, 1.4)) : 0, at: 0.45 },
+    'CoreSW-LAP1': { o: b === 0 ? pp(A, 'five0', 0.3) : b === 3 ? 1 - ride3 : b < 3 ? 1 : b === 4 ? 1 - pp(A, 'three4', 0.3) : 0, at: 0.5 },
+    gi01: { o: b < 3 ? 1 : b === 3 ? 1 - ride3 : 0, at: 0.45 },
   }
-  const hulls = { v60: { o: hullO, glow: 0.6 * hullGlow, label: 'VLAN 60', labelO: P ? 1 : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : b === 3 ? pp(A, 'share3', 0.4, 0.3) : 1, ...(P ? { labelAt: [500, 110, 'end'] } : {}) } }
+  const hulls = { v60: { o: hullO, glow: 0.6 * hullGlow, label: 'VLAN 60', labelO: P ? 1 : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : b === 3 ? pp(A, 'hq3', 0.4) : 1, ...(P ? { labelAt: [500, 110, 'end'] } : {}) } }
   // ---- chips riding the map
   const chips = []
   if (b === 0) {
@@ -685,24 +723,24 @@ function ApJoin({ A, P }) {
     kids.push(<g key="poe" opacity={1 - pp(A, 'poe0', 0.3, 0.9)}><StoryGlyph kind="power" x={bx} y={by} s={0.8} /></g>)
   }
   // the address chip (b0 «DHCP» → b2 «numbered»), resting under LAP1's tag
-  const addrAt = P ? [118, 404] : [300, 370]
+  const addrAt = P ? [134, 414] : [300, 370]
   const addrO = b === 0 ? pp(A, 'dhcp0', 0.3, 0.75) : b === 1 ? 1 : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : 0
   kids.push(<RideChip key="addr" x={addrAt[0]} y={addrAt[1]} text="10.61.60.21" o={addrO} />)
-  kids.push(<TLine key="addrsub" x={P ? addrAt[0] : addrAt[0] + 72} y={P ? addrAt[1] + 32 : addrAt[1] + 7} text="from .21 up" o={addrO * (b === 0 ? pp(A, 'dhcp0', 0.3, 1) : 1)} s={19} w={600} fill={SEC} anchor={P ? 'middle' : 'start'} />)
+  kids.push(<TLine key="addrsub" x={addrAt[0] + (P ? 78 : 82)} y={addrAt[1] + 7} text="from .21 up" o={addrO * (b === 0 ? pp(A, 'dhcp0', 0.3, 1) : 1)} s={19} w={600} fill={SEC} />)
   // "(empty)" → b5 opens into a card → b6 "config ✓"
-  const emptyAt = P ? [74, 276] : [100, 300]
+  const emptyAt = P ? [104, 276] : [100, 300]
   const emptyO = b === 0 ? pp(A, 'configuration0', 0.3) : b < 5 ? 1 : b === 5 ? 1 - pp(A, 'downloads5', 0.3) : 0
-  kids.push(<Pill key="empty" x={emptyAt[0]} y={emptyAt[1]} text="(empty)" dash o={emptyO} />)
+  kids.push(<Pill key="empty" x={P ? 118 : emptyAt[0]} y={P ? 377 : emptyAt[1]} text="(empty)" dash o={emptyO} />)
   const cfgO = b < 6 ? 0 : b === 6 ? pp(A, 'five6', 0.4, 0.3) : b === 7 ? (P ? 1 - pp(A, 'every7', 0.3) : 1) : P ? 0 : 1 - pp(A, 'notice8', 0.3)
   kids.push(<Pill key="cfgok" x={emptyAt[0]} y={emptyAt[1]} text="config ✓" o={cfgO} />)
   // b1: "?" over LAP1; ripples (b1 «broadcasting», b3 «broadcast»)
   const qO = b === 1 ? pp(A, 'finds1', 0.3) : b === 2 ? 1 - pp(A, 'numbered2', 0.3) : b === 3 ? 1 - pp(A, 'broadcast3', 0.3, 0.8) : 0
   kids.push(<QDisc key="q" x={L1[0] + (P ? 32 : 40)} y={L1[1] - (P ? 34 : 40)} o={qO} />)
   const ripO = b === 1 ? pp(A, 'broadcasting1', 0.3) * (1 - pp(A, 'option1', 0.4, 1.2)) : b === 3 ? pp(A, 'broadcast3', 0.3) * (1 - pp(A, 'thirtythree3', 0.4)) : 0
-  kids.push(<Ripples key="rip" A={A} x={L1[0]} y={L1[1]} o={ripO} r1={P ? 190 : 200} toward={W1} spread={P ? 20 : 30} />)
+  kids.push(<Ripples key="rip" A={A} x={L1[0]} y={L1[1]} o={ripO} r1={P ? 118 : 98} toward={W1} spread={P ? 20 : 30} />)
   // b2: the DHCP offer card (desktop under the map, phone in the band)
-  if (b === 2 || (b === 3 && !on(A, 'share3', 0.4))) {
-    const cO = b === 2 ? pp(A, 'numbered2', 0.4) : 1 - pp(A, 'share3', 0.4)
+  if (b === 2 || (b === 3 && !on(A, 'bcast3', 0.3))) {
+    const cO = b === 2 ? pp(A, 'numbered2', 0.4) : 1 - pp(A, 'bcast3', 0.3)
     const c = P ? { x: 24, y: 494, w: 492, h: 148, title: 520, rows: [550, 576, 602], val: 628, tx: 40 } : { x: 40, y: 360, w: 540, h: 152, title: 386, rows: [414, 442, 470], val: 496, tx: 60 }
     const rows = [['three2', 'option 3 · default gateway'], ['six2', 'option 6 · DNS'], ['fortythree2', 'option 43 · vendor-specific']]
     const val = P ? '→ controller (other subnet)' : '(when it’s on another subnet)'
@@ -716,35 +754,60 @@ function ApJoin({ A, P }) {
       </g>,
     )
   }
-  // b3: WLC1 answers "here: 10.61.60.2" (rides WLC1 → CoreSW → LAP1, settles under LAP1)
-  if (b === 3) {
-    const k = pp(A, 'broadcast3', 1.2, 0.5, lin)
-    const hereO = pp(A, 'broadcast3', 0.3, 0.5)
-    // starts just right of WLC1, so the wide chip never crosses the frame's left edge
-    const path = [[Math.max(W1[0], P ? 130 : 124), W1[1]], ...hqPath(G, ['CoreSW', 'LAP1']), addrAt]
-    const at = along(path, k)
-    if (hereO > 0.001) kids.push(<g key="here" opacity={hereO}><RideChip x={at[0]} y={at[1]} text="here: 10.61.60.2" tone="ok" /><OkDot x={at[0] + bw('here: 10.61.60.2', 19, 800) / 2 + 22} y={at[1]} o={k > 0.98 ? 1 : 0} /></g>)
-    const ls = P ? { y: 576 } : { y: 452 }
-    kids.push(<LabStrip key="lab" P={P} y={ls.y} lab={33} text={P ? 'LAP1 and LAP2 find WLC1' : 'LAP1 and LAP2 find WLC1 by broadcast'} sub={P ? 'by broadcast' : undefined} o={pp(A, 'thirtythree3', 0.3)} p={tpc(A, 'thirtythree3', 'Lab 33 · LAP1 and LAP2 find WLC1 by broadcast')} />)
+  // b3: the rule (a broadcast stops at a router), the real one (WLC1 answers "here: 10.61.60.2": a dot rides WLC1 → CoreSW →
+  // LAP1, the pill opens under LAP1), the Lab 33 strip, then the what-if (WLC1 behind a router: option 43 or DNS)
+  if (b === 3 || (b === 4 && !on(A, 'three4', 0.4))) {
+    const three = b === 3
+    const out = three ? 1 : 1 - pp(A, 'three4', 0.4)
+    if (three) {
+      const k = pp(A, 'broadcast3', 1.2, 0.5, lin)
+      const at = along(hqPath(G, ['WLC1', 'CoreSW', 'LAP1']), mix(0.12, 0.96, k))
+      if (on(A, 'broadcast3', 0.5) && k < 1) kids.push(<circle key="hered" cx={at[0]} cy={at[1]} r="9" fill={OK} stroke={BG} strokeWidth="2" />)
+    }
+    const hx = P ? 150 : 236
+    const hereO = three ? pp(A, 'broadcast3', 0.3, 1.7) : out
+    if (hereO > 0.001) kids.push(<g key="here" opacity={hereO}><RideChip x={hx} y={addrAt[1]} text="here: 10.61.60.2" tone="ok" /><OkDot x={hx + bw('here: 10.61.60.2', 19, 800) / 2 + 22} y={addrAt[1]} /></g>)
+    if (three) {
+      const labO = pp(A, 'thirtythree3', 0.3) * (1 - pp(A, 'subnet3b', 0.3, -0.5))
+      kids.push(<LabStrip key="lab" P={P} y={P ? 576 : 452} lab={33} text={P ? 'LAP1 and LAP2 find WLC1' : 'LAP1 and LAP2 find WLC1 by broadcast'} sub={P ? 'by broadcast' : undefined} o={labO} p={tpc(A, 'thirtythree3', 'Lab 33 · LAP1 and LAP2 find WLC1 by broadcast')} />)
+    }
+    const rule = three ? pp(A, 'bcast3', 0.4, 0.3) * (1 - pp(A, 'hq3', 0.4)) : 0
+    const what = three ? pp(A, 'subnet3b', 0.4) : out
+    if (rule > 0.001) kids.push(<SubnetInset key="rule" P={P} A={A} o={rule} routerP={pp(A, 'router3', 0.5, -0.2)} sideP={pp(A, 'subnet3a', 0.4)} ripO={1} stop={pp(A, 'router3', 0.3, 0.3)} />)
+    if (what > 0.001) {
+      kids.push(<SubnetInset key="what" P={P} A={A} o={what} what={1} ripO={three ? 1 - pp(A, 'fortythree3', 0.4) : 0} stop={three ? pp(A, 'subnet3b', 0.3, 0.6) * (1 - pp(A, 'fortythree3', 0.3, 0.4)) : 0} path={three ? pp(A, 'fortythree3', 0.9, 0.6) : 1} />)
+    }
+    // the words beside it (desktop: the right column; phone: under it)
+    const l1 = 'a broadcast never', l2 = 'crosses a router', l3 = 'same subnet: it works', pl = 'a broadcast never crosses a router'
+    if (rule > 0.001) kids.push(P
+      ? <g key="rtx" opacity={rule}><TLine x={270} y={612} anchor="middle" text={pl} p={tpc(A, 'bcast3', pl, 0.3)} s={19} w={800} /><TLine x={270} y={638} anchor="middle" text={l3} p={tpc(A, 'share3', l3)} s={19} w={700} fill={SEC} /></g>
+      : <g key="rtx" opacity={rule}><TLine x={600} y={452} text={l1} p={tpc(A, 'bcast3', l1, 0.3)} s={19} w={800} /><TLine x={600} y={478} text={l2} p={tpc(A, 'router3', l2, -0.3)} s={19} w={800} /><TLine x={600} y={508} text={l3} p={tpc(A, 'share3', l3)} s={19} w={700} fill={SEC} /></g>)
+    if (what > 0.001) {
+      const oO = three ? pp(A, 'fortythree3', 0.3, -0.3) : out, dO = three ? pp(A, 'dns3', 0.3) : out
+      const ot = 'option 43 → its address'
+      const ox = P ? 40 : 600, oy = P ? 616 : 454
+      kids.push(<Pill key="o43" x={ox} y={oy} anchor="start" text={ot} o={oO} hi={three ? bmp(A, 'fortythree3', 1.4) : 0} />)
+      kids.push(<Pill key="odns" x={P ? ox + bw(ot, 19, 800) + 40 : 600} y={P ? oy : 496} anchor="start" text="or DNS" o={dO} />)
+    }
   }
-  if (b === 4 && !on(A, 'three4', 0.4)) kids.push(<LabStrip key="lab" P={P} y={P ? 576 : 452} lab={33} text={P ? 'LAP1 and LAP2 find WLC1' : 'LAP1 and LAP2 find WLC1 by broadcast'} sub={P ? 'by broadcast' : undefined} o={1 - pp(A, 'three4', 0.4)} />)
-  // b4: the lock on the span, "CAPWAP (secured)" (desktop), the legend (phone) and the aid tag
+  // b4: the lock on the control label only (CAPWAP encrypts its control channel by default, not the data), "CAPWAP" on the
+  // tunnel, the legend (phone) and the aid tag
   if (b >= 4) {
     const lockO = b === 4 ? pp(A, 'secured4', 0.3) : 1
-    const mid = lerpP(W1, CS, 0.5)
-    kids.push(<Lock key="lock" x={mid[0]} y={mid[1]} o={lockO * (P ? 1 : 1)} />)
     if (!P) {
+      kids.push(<CtlLock key="lock" x={CTL_END[0] + 15} y={CTL_END[1] - 6} o={lockO} />)
       const lbO = b === 4 ? pp(A, 'capwap4', 0.4, 0.6) : b === 5 ? 1 : b === 6 ? 1 - pp(A, 'five6', 0.4) : 0
       const at = along([L1, CS], 0.35)
-      kids.push(<TLine key="capwap" x={at[0] - 18} y={at[1] + 6} text="CAPWAP (secured)" anchor="end" o={lbO} s={19} w={800} />)
+      kids.push(<TLine key="capwap" x={at[0] - 18} y={at[1] + 6} text="CAPWAP tunnel" anchor="end" o={lbO} s={19} w={800} />)
     }
     if (b === 4) {
       const aidO = pp(A, 'ctl4', 0.3)
       const aidHi = bmp(A, 'fortyseven4k2', 1.4)
       if (P) {
         kids.push(
-          <TLine key="lg1" x={270} y={548} anchor="middle" text="UDP 5246 = control" o={pp(A, 'fortysix4', 0.3)} p={tpc(A, 'fortysix4', 'UDP 5246 = control')} s={19} w={800} />,
-          <TLine key="lg2" x={270} y={576} anchor="middle" text="UDP 5247 = data" o={pp(A, 'fortyseven4', 0.3)} p={tpc(A, 'fortyseven4', 'UDP 5247 = data')} s={19} w={800} />,
+          <CtlLock key="lock" x={150} y={541} o={lockO} />,
+          <TLine key="lg1" x={172} y={548} text={on(A, 'fortysix4') ? 'control = UDP 5246' : 'control'} p={on(A, 'fortysix4') ? mix(7 / 18, 1, tpc(A, 'fortysix4', ' = UDP 5246')) : tpc(A, 'secured4', 'control')} o={lockO} s={19} w={800} />,
+          <TLine key="lg2" x={172} y={576} text="data = UDP 5247" o={pp(A, 'fortyseven4', 0.3)} p={tpc(A, 'fortyseven4', 'data = UDP 5247')} s={19} w={800} />,
           <Pill key="aid" x={270} y={614} text="control 46 → data 47" o={aidO} hi={aidHi} />,
         )
       } else kids.push(<Pill key="aid" x={300} y={486} text="control 46 → data 47" o={aidO} hi={aidHi} />)
@@ -781,28 +844,28 @@ function ApJoin({ A, P }) {
       const c = chAt(id)
       kids.push(<PowerBars key={`pw${id}`} x={c[0] + 66} y={c[1] + 2} o={pwO * chO} k={b === 6 ? pp(A, 'power6', 0.6) : 1} />)
     })
-    kids.push(<TLine key="ex" x={P ? 300 : 380} y={P ? 430 : 372} text="example" anchor="middle" o={chO} s={19} w={600} fill={SEC} />)
+    kids.push(<TLine key="ex" x={P ? 336 : 335} y={P ? 432 : 388} text="example" anchor="middle" o={chO} s={19} w={600} fill={SEC} />)
     const rogueAt = P ? [450, 150] : [530, 160]
     const rO = (b === 6 ? pp(A, 'rogue6', 0.4) : 1) * out
     kids.push(<g key="rogue" opacity={rO}>
       <path d={dOf(P ? [[CS[0] + 32, CS[1]], [rogueAt[0] - 30, rogueAt[1]]] : [[CS[0] + 48, CS[1] + 6], [rogueAt[0] - 36, rogueAt[1]]])} fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="7 6" />
       <ApCell P={P} x={rogueAt[0]} y={rogueAt[1]} ghost={1} whatIf={1} whatIfText="rogue" whatIfTag={P ? [rogueAt[0], 202] : undefined} />
     </g>)
-    const twinAt = P ? [400, 556] : [860, 372]
+    const twinAt = P ? [400, 556] : [335, 464]
     const tO = (b === 6 ? pp(A, 'twins6', 0.4) : 1) * out
     kids.push(<g key="twin" opacity={tO}>
       <ApCell P={P} x={twinAt[0]} y={twinAt[1]} ghost={1} whatIf={1} whatIfText="evil twin" />
-      <TLine x={P ? twinAt[0] : 920} y={P ? 604 : 432} anchor={P ? 'middle' : 'end'} text="Brightwater-Staff" s={19} w={700} />
+      <TLine x={P ? twinAt[0] : twinAt[0] + 54} y={P ? 604 : twinAt[1] + 7} anchor={P ? 'middle' : 'start'} text="Brightwater-Staff" s={19} w={700} />
     </g>)
     // the lure: an amber dashed curve from StaffLaptop toward the twin
     const lk = b === 6 ? pp(A, 'lure6', 0.8, 0, lin) : 1
     if (lk > 0.001) {
-      const a = [lapAt[0] + (P ? 22 : 30), lapAt[1] + 8], e = [twinAt[0] - (P ? 40 : 44), twinAt[1] + (P ? 0 : 20)]
-      const ctl = P ? [200, 560] : [480, 480]
+      const a = [lapAt[0] + (P ? 26 : 32), lapAt[1] + 6], e = [twinAt[0] - (P ? 42 : 48), twinAt[1]]
+      const ctl = P ? [262, 396] : [250, 372]
       const pts = Array.from({ length: 21 }, (_, i) => { const u = (i / 20) * lk; return [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ctl[0] + u * u * e[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ctl[1] + u * u * e[1]] })
       kids.push(<path key="lure" d={dOf(pts)} fill="none" stroke={WARN} strokeWidth="2.6" strokeDasharray="8 6" opacity={out} />)
     }
-    kids.push(<Pill key="ch42" x={P ? 150 : 860} y={P ? 556 : 474} text="ch 4.2" o={(b === 6 ? pp(A, 'four6', 0.3) : 1) * out} />)
+    kids.push(<Pill key="ch42" x={P ? 150 : 624} y={P ? 556 : 464} text="ch 4.2" o={(b === 6 ? pp(A, 'four6', 0.3) : 1) * out} />)
   }
   // b7–b8: the WLAN card + passphrase chip (band), LAPs ✓, the laptop's lines, the LabStrip
   if (b >= 7) {
@@ -824,15 +887,16 @@ function ApJoin({ A, P }) {
       if (b === 7) kids.push(<g key={`bu${id}`}>{burstAt(A, 'both7', n.x + (P ? 24 : 30), n.y - (P ? 22 : 26), { r: 16, delay: 0.8 })}</g>)
     })
     if (b === 8) {
-      const ny = lapAt[1] + (P ? 38 : 36)
-      const l1 = 'PSK: every laptop,', l2 = 'by hand ', l3 = '→ Lab 34'
+      // the note sits under StaffLaptop's name, clear of LAP1's cell; "→ Lab 34" has its own line
+      const ny = P ? 448 : 412
+      const l1 = 'PSK: every laptop, by hand', l3 = '→ Lab 34'
       const hO = pp(A, 'hand8', 0.3)
-      const costHi = bmp(A, 'cost8', 1.4)
-      const x0 = Math.max(P ? 28 : 40, lapAt[0] - bw(l1, 19, 700) / 2)
+      const costHi = bmp(A, 'cost8', 1.2)
+      const x0 = P ? 32 : 44
+      kids.push(<Pill key="nowifi" x={lapAt[0] + (P ? 34 : 38)} y={lapAt[1] + (P ? 2 : 4)} anchor="start" text="no Wi-Fi" tone="warn" o={laptopDrop} />)
       kids.push(<g key="psk" opacity={hO}>
-        <TLine x={x0} y={ny + 26} text={l1} p={tpc(A, 'hand8', l1)} s={19} w={700} hi={costHi} />
-        <TLine x={x0} y={ny + 50} text={l2} p={tpc(A, 'hand8', l2, 0.8)} s={19} w={700} hi={costHi} />
-        <TLine x={x0 + bw(l2, 19, 700)} y={ny + 50} text={l3} p={tpc(A, 'hand8', l3, 1.1)} s={19} w={800} hi={Math.max(costHi, bmp(A, 'l34fix', 1.6))} />
+        <TLine x={x0} y={ny} text={l1} p={tpc(A, 'hand8', l1)} s={19} w={700} hi={costHi} />
+        <TLine x={x0} y={ny + 27} text={l3} p={tpc(A, 'l34fix', l3, -0.3)} s={19} w={800} hi={bmp(A, 'l34fix', 1.6)} />
       </g>)
       kids.push(<LabStrip key="lab8" P={P} y={P ? 576 : 452} lab={33} text="step 5 · laptops by hand" o={pp(A, 'thirtythree8', 0.3, 0.3)} p={tpc(A, 'thirtythree8', 'Lab 33 · step 5 · laptops by hand', 0.3)} />)
     }
@@ -917,11 +981,13 @@ function ApLocal({ A, P }) {
     }
     const tubes = { lap1: { p: 1, hi: b === 2 ? bmp(A, 'tunnels2', 1.4) : 0 }, lap2: { p: 1, hi: b === 2 ? bmp(A, 'tunnels2', 1.4) : 0 } }
     const tlO = b < 2 ? 1 : b === 2 ? 1 - pp(A, 'port2', 0.4) : 0
+    // the labels sit clear of the tunnel, so a wrapped ping can ride between them (they glide there from join's places)
+    const ctl = [G.nodes.CoreSW.x - 80, G.nodes.CoreSW.y - mix(26, 34, morphK)]
     const tubeLabels = P
-      ? { above: { text: 'CAPWAP', o: tlO } }
-      : { above: { text: 'UDP 5246 · control', o: tlO }, below: { text: 'UDP 5247 · data', o: tlO } }
-    const portO = b < 2 ? 0 : b === 2 ? pp(A, 'port2', 0.4) : P ? 1 - pp(A, 'detour3', 0.3) : 1
-    const ports = { gi01: { o: portO, hi: b === 2 ? bmp(A, 'port2', 1.4) : 0, at: P ? 0.5 : 0.3 } }
+      ? { above: { text: 'CAPWAP', o: tlO, at: [G.nodes.CoreSW.x - 90, G.nodes.CoreSW.y - mix(18, 32, morphK), 'middle'] } }
+      : { above: { text: 'UDP 5246 · control', o: tlO, at: [ctl[0], ctl[1], 'end'] }, below: { text: 'UDP 5247 · data', o: tlO, at: [G.nodes.WLC1.x + 50, G.nodes.WLC1.y + mix(32, 48, morphK), 'start'] } }
+    const portO = b < 2 ? 0 : b === 2 ? pp(A, 'port2', 0.4) : 1 - pp(A, 'detour3', 0.3)
+    const ports = { gi01: { o: portO, hi: b === 2 ? bmp(A, 'port2', 1.4) : 0, at: P ? 0.5 : 0.36, text: !P && (b === 3 ? !on(A, 'earlier3', 0.4) : on(A, 'trunk2')) ? 'Gi0/1 · trunk' : 'Gi0/1' } }
     const links = { gi01: { hi: b === 3 ? Math.max(bmp(A, 'trunk3', 1.6), 0) : 0 } }
     // the GUEST-IN gate (b3), placed on the WLC1 → CoreSW span just before CoreSW
     const CS = [N.CoreSW.x, N.CoreSW.y], W1 = [N.WLC1.x, N.WLC1.y], PC = [N.StaffPC2.x, N.StaffPC2.y]
@@ -930,9 +996,8 @@ function ApLocal({ A, P }) {
     const gates = { guestIn: { o: gateO, at: gateAt, hi: b === 3 ? bmp(A, 'gateway3', 1.6) : 0 } }
     const chips = []
     const kids = []
-    // the secured tunnel's padlock on the span stays from join
-    const gN = G.nodes
-    if (!P) kids.push(<Lock key="lock" x={(gN.WLC1.x + gN.CoreSW.x) / 2} y={gN.CoreSW.y} />)
+    // the control label's padlock stays from join (the data has none)
+    if (!P) kids.push(<CtlLock key="lock" x={ctl[0] + 15} y={ctl[1] - 6} o={tlO} />)
     // b0: the ping stops at LAP1; "?"; the ghost path
     if (b === 0 && on(A, 'pings0')) {
       const k = pp(A, 'pings0', 0.5, 0, lin)
@@ -976,32 +1041,23 @@ function ApLocal({ A, P }) {
       // roaming: the laptop's traffic still arrives at WLC1 (a dot rides LAP2's tube)
       const k = pp(A, 'roaming2', 1.0, 1.2, lin)
       if (on(A, 'roaming2', 1.2) && k < 1) chips.push({ path: ['LAP2', 'CoreSW', 'WLC1'], p: mix(0.08, 0.92, k), text: '' })
-      const trunkO = pp(A, 'trunk2', 0.3), unO = pp(A, 'untagged2', 0.3), tgO = pp(A, 'tagged2', 0.3)
-      const stHi = bmp(A, 'staff2', 1.2)
-      if (!P) {
-        kids.push(
-          <TLine key="tr" x={W1[0] + 120} y={114} anchor="middle" text="Gi0/1 · trunk" p={tpc(A, 'trunk2', 'Gi0/1 · trunk')} o={trunkO} s={19} w={800} />,
-          <TLine key="v60" x={W1[0] + 46} y={172} text="VLAN 60 · untagged (native)" p={tpc(A, 'untagged2', 'VLAN 60 · untagged (native)')} o={unO} s={19} w={700} hi={bmp(A, 'tunnels2', 1.2)} />,
-          <TLine key="v10" x={W1[0] + 60} y={198} text="VLAN 10 · tagged" p={on(A, 'tagged2') ? 1 : 0} o={tgO} s={19} w={700} hi={stHi} />,
-        )
-      } else {
-        const gp = pointAlong(GL.links.gi01.pts, 0.5)
-        kids.push(
-          <path key="lead" d={`M ${gp[0]} ${gp[1] + 16} L ${gp[0]} ${480}`} stroke={SEC} strokeWidth="1.8" strokeDasharray="4 4" opacity={trunkO} />,
-          <TLine key="tr" x={24} y={500} text="Gi0/1 to WLC1: a trunk" p={tpc(A, 'trunk2', 'Gi0/1 to WLC1: a trunk')} o={trunkO} s={19} w={800} />,
-          <TLine key="v60" x={24} y={528} text="VLAN 60 · native (untagged) · tunnels" p={tpc(A, 'untagged2', 'VLAN 60 · native (untagged) · tunnels')} o={unO} s={19} w={700} hi={bmp(A, 'tunnels2', 1.2)} />,
-          <TLine key="v10" x={24} y={556} text="VLAN 10 · tagged · staff" p={on(A, 'tagged2') ? 1 : 0} o={tgO} s={19} w={700} hi={stHi} />,
-        )
-      }
+    }
+    // b2–b3 «earlier»: the trunk's label, two lines (native VLAN 60, tagged VLAN 10), held while the Lab 33 strip shows
+    if (b === 2 || b === 3) {
+      const two = b === 2
+      const hold = two ? 1 : 1 - pp(A, 'earlier3', 0.4)
+      // (desktop: the port pill itself reads "Gi0/1 · trunk", the two lines sit above the link)
+      const t0 = 'Gi0/1 to WLC1: a trunk'
+      const t1 = P ? 'VLAN 60 · native (untagged) · tunnels' : 'VLAN 60 · native, untagged'
+      const t2 = 'VLAN 10 · tagged · staff'
+      const at = P ? [[24, 500], [24, 528], [24, 556]] : [null, [W1[0] + 26, 87], [W1[0] + 26, 112]]
+      kids.push(<g key="trunk" opacity={hold}>
+        {P && <TLine x={at[0][0]} y={at[0][1]} text={t0} p={two ? tpc(A, 'trunk2', t0) : 1} s={19} w={800} hi={two ? 0 : bmp(A, 'trunk3', 1.6)} />}
+        <TLine x={at[1][0]} y={at[1][1]} text={t1} p={two ? tpc(A, 'sixty2', t1) : 1} s={19} w={700} hi={two ? bmp(A, 'tunnels2', 1.2) : 0} />
+        <TLine x={at[2][0]} y={at[2][1]} text={t2} p={two ? tpc(A, 'ten2', t2) : 1} s={19} w={700} hi={two ? bmp(A, 'staff2', 1.2) : 0} />
+      </g>)
     }
     if (b === 3) {
-      if (!P) {
-        kids.push(
-          <TLine key="tr" x={W1[0] + 120} y={114} anchor="middle" text="Gi0/1 · trunk" s={19} w={800} o={1 - pp(A, 'earlier3', 0.4)} />,
-          <TLine key="v60" x={W1[0] + 46} y={172} text="VLAN 60 · untagged (native)" s={19} w={700} o={1 - pp(A, 'earlier3', 0.4)} />,
-          <TLine key="v10" x={W1[0] + 60} y={198} text="VLAN 10 · tagged" s={19} w={700} o={1 - pp(A, 'earlier3', 0.4)} />,
-        )
-      }
       const labO = pp(A, 'l33first', 0.3) * (1 - pp(A, 'earlier3', 0.4))
       const text = P ? 'step 1 the trunk' : 'step 1 the trunk · step 6 this ping in Simulation'
       const ly = P ? 576 : 452
@@ -1011,7 +1067,7 @@ function ApLocal({ A, P }) {
       const seg = (part, k) => {
         if (!(k > 0.001)) return null
         const i = full.indexOf(part)
-        return <Glow x={tx + 0.86 * bw(full.slice(0, i), P ? 19 : 20, 800) - 2} y={ly + (P ? 10 : 15)} w={0.86 * bw(part, P ? 19 : 20, 800) + 4} h={P ? 24 : 28} k={k} rx={6} pad={2} />
+        return <Glow x={tx + 0.86 * bw(full.slice(0, i), P ? 19 : 20, 800) - 2} y={ly + (P ? 10 : 15)} w={0.74 * bw(part, P ? 19 : 20, 800) + 2} h={P ? 24 : 28} k={k} rx={6} pad={2} />
       }
       kids.push(<g key="lab" opacity={labO}>
         <LabStrip P={P} y={ly} lab={33} text={text} sub={P ? 'step 6: this ping in Simulation' : undefined} p={tpc(A, 'l33first', full)} />
@@ -1025,8 +1081,10 @@ function ApLocal({ A, P }) {
       if (on(A, 'detour3')) {
         const k1 = pp(A, 'detour3', 1.0, 0.3, lin), k2 = pp(A, 'thirty3', 0.9, 0, lin)
         const stopX = gateAt[0] - (P ? 60 : 70)
+        // the wrapped chip dips under CoreSW and its name, then runs below the WLC1 link
+        const low = CS[1] + (P ? 44 : 42)
         if (!on(A, 'thirty3')) {
-          const at = along(hqPath(GL, ['GuestPhone', 'LAP2', 'CoreSW', 'WLC1']), mix(0.05, 0.94, k1))
+          const at = along([[N.GuestPhone.x, N.GuestPhone.y], [L2[0], L2[1]], [CS[0] + (P ? 34 : 40), low], [W1[0] + (P ? 124 : 130), low]], mix(0.05, 1, k1))
           kids.push(<WrapChip key="g1" x={at[0]} y={at[1]} text="→ StaffPC2" o={pp(A, 'detour3', 0.3, 0.3)} open={0} />)
         } else {
           const x = mix(W1[0] + (P ? 26 : 40), stopX, smooth(k2))
@@ -1034,7 +1092,11 @@ function ApLocal({ A, P }) {
           kids.push(<XBadge key="gx" x={P ? x + 62 : x} y={P ? CS[1] - 30 : CS[1] + 30} s={0.6} o={pp(A, 'stops3', 0.3)} tone="neutral" />)
         }
       }
-      kids.push(<TLine key="gl" x={P ? 200 : gateAt[0] - 8} y={P ? 104 : 96} anchor={P ? 'middle' : 'end'} text="GUEST-IN" o={gateO} s={19} w={800} hi={bmp(A, 'gateway3', 1.6)} />)
+      // guest b3's promise paid off: the simplified path, then the real one
+      const pt = P ? [400, 468] : [812, 264]
+      kids.push(<Pill key="was" x={pt[0]} y={pt[1]} text="as I drew it earlier" tone="warn" o={pp(A, 'earlier3', 0.4, 0.2) * (1 - pp(A, 'headquarters3', 0.4))} />)
+      kids.push(<Pill key="real" x={pt[0]} y={pt[1]} text="the real path" tone="ok" check={pp(A, 'detour3', 0.3, 0.8)} o={pp(A, 'detour3', 0.4)} hi={bmp(A, 'detour3', 1.6)} />)
+      kids.push(<TLine key="gl" x={P ? 200 : gateAt[0] - 8} y={P ? 95 : 96} anchor={P ? 'middle' : 'end'} text="GUEST-IN" o={gateO} s={19} w={800} hi={bmp(A, 'gateway3', 1.6)} />)
     }
     els.push(
       <g key="local" opacity={localO}>
@@ -1050,7 +1112,7 @@ function ApLocal({ A, P }) {
     const AP = [NB.bAP.x, NB.bAP.y], SW = [NB.bSW.x, NB.bSW.y], PR = [NB.bPrinter.x, NB.bPrinter.y], W1 = [NB.WLC1.x, NB.WLC1.y], CS = [NB.CoreSW.x, NB.CoreSW.y]
     const wanPts = GB.wan.pts
     const wanBusy = b === 4 ? pp(A, 'wastes4', 0.3) : b === 5 ? 1 - pp(A, 'straight5', 0.3) : 0
-    const wanDrop = b === 5 ? pp(A, 'drops5', 0.3) : 0
+    const wanDrop = b === 5 ? pp(A, 'drops5', 0.3) * (1 - pp(A, 'careful5', 0.4)) : 0
     const wan = {
       o: 1, p: b === 4 ? pp(A, 'wan4', 0.6) : 1, label: 'WAN link', labelO: b === 4 ? pp(A, 'wan4', 0.3, 0.3) : P && b === 6 ? 1 - pp(A, 'cloudmanaged6', 0.3) : 1,
       warn: wanBusy > 0.5 || (wanDrop > 0.5 && b === 5), dash: wanDrop > 0.5 && b === 5,
@@ -1070,35 +1132,58 @@ function ApLocal({ A, P }) {
       const k = pp(A, key, 0.6, 0, lin)
       if (k < 1) chips.push({ path: ['bAP', 'bSW', 'bPrinter'], p: mix(0.1, 0.9, k), text: '' })
     }
-    if (b === 5) { local('straight5'); local('working5') }
+    if (b === 5) {
+      local('straight5'); local('working5'); local('lsw5')
+      // «local mode»: a dot crosses the WAN link to the controller
+      const k = pp(A, 'lmode5', 1.4, 0.2, lin)
+      if (on(A, 'lmode5', 0.2) && k < 1) { const at = along([AP, SW, ...[...wanPts].reverse(), W1], mix(0.04, 0.94, k)); kids.push(<RideChip key="lm" x={at[0]} y={at[1]} text="" />) }
+    }
     if (b === 6) local('locally6')
-    const okO = b === 5 ? pp(A, 'straight5', 0.3, 0.6) * (on(A, 'drops5') ? (on(A, 'working5', 0.6) ? 1 : 0.35) : 1) : b === 6 ? 1 : 0
+    const okO = b === 5 ? pp(A, 'straight5', 0.3, 0.6) * (on(A, 'drops5') && !on(A, 'careful5') ? (on(A, 'working5', 0.6) ? 1 : 0.35) : 1) : b === 6 ? 1 : 0
     kids.push(<OkDot key="prok" x={PR[0] + (P ? 30 : 36)} y={PR[1] - (P ? 26 : 30)} o={okO} />)
     if (b === 5) kids.push(<g key="bu">{burstAt(A, 'working5', PR[0] + (P ? 30 : 36), PR[1] - (P ? 26 : 30), { r: 14, delay: 0.6 })}</g>)
     // FlexConnect tag + sub
-    const fxO = b < 5 ? 0 : b === 5 ? pp(A, 'flexconnect5', 0.3) : 1
-    const fxAt = P ? [40, 528, 'start'] : [AP[0], 384, 'middle']
+    // (gone on «cloud-managed»; on phones the two look-alike chips take their place from «careful»)
+    const fxGone = b === 6 ? 1 - pp(A, 'cloudmanaged6', 0.3) : P && b === 5 ? 1 - pp(A, 'careful5', 0.3) : 1
+    const fxO = b < 5 || (P && b === 6) ? 0 : (b === 5 ? pp(A, 'flexconnect5', 0.3) : 1) * fxGone
+    const fxAt = P ? [40, 528, 'start'] : [648, 384, 'middle']
     kids.push(<Pill key="fx" x={fxAt[0]} y={fxAt[1] - 7} anchor={fxAt[2]} text="FlexConnect" o={fxO} p={b === 5 ? tpc(A, 'flexconnect5', 'FlexConnect') : 1} />)
-    kids.push(<TLine key="fxs" x={P ? 40 : AP[0]} y={P ? 562 : 414} anchor={fxAt[2]} text="(local switching)" o={b < 5 ? 0 : b === 5 ? pp(A, 'switching5', 0.3) : 1} s={19} w={600} fill={SEC} />)
+    kids.push(<TLine key="fxs" x={P ? 40 : fxAt[0]} y={P ? 562 : 414} anchor={fxAt[2]} text="(local switching)" o={b < 5 || (P && b === 6) ? 0 : (b === 5 ? pp(A, 'switching5', 0.3) : 1) * fxGone} s={19} w={600} fill={SEC} />)
+    // b5's tail: two names that sound alike
+    if (b === 5 || (b === 6 && fxGone > 0.001)) {
+      const five = b === 5
+      const n1 = 'local mode → controller', n2 = 'local switching → stays at the branch'
+      const typ2 = (k1, k2, a, full) => (!five ? 1 : on(A, k2) ? mix(a.length / full.length, 1, tpc(A, k2, full.slice(a.length))) : (tpc(A, k1, a) * a.length) / full.length)
+      const at = P ? [[270, 522], [270, 568], [270, 628]] : [[40, 470, 'start'], [920, 470, 'end'], [406, 470]]
+      const op = five && on(A, 'opposites5')
+      kids.push(<g key="names" opacity={five ? 1 : fxGone}>
+        <Pill x={at[0][0]} y={at[0][1]} anchor={at[0][2]} text={n1} o={five ? pp(A, 'lmode5', 0.3) : 1} p={typ2('lmode5', 'lctrl5', 'local mode', n1)} hi={five ? bmp(A, 'opposites5', 1.4) : 0} />
+        <Pill x={at[1][0]} y={at[1][1]} anchor={at[1][2]} text={n2} o={five ? pp(A, 'lsw5', 0.3) : 1} p={typ2('lsw5', 'lbranch5', 'local switching', n2)} hi={five ? bmp(A, 'opposites5', 1.4) : 0} />
+        <Pill x={at[2][0]} y={at[2][1]} text={op || !five ? 'opposites' : 'careful'} tone="warn" o={five ? pp(A, 'careful5', 0.3) : 1} />
+      </g>)
+    }
+    // b6: the same access point, now cloud-managed
+    if (b === 6) kids.push(<Pill key="cm" x={P ? 40 : 570} y={fxAt[1] - 7} anchor="start" text="cloud-managed AP" o={pp(A, 'cloudmanaged6', 0.3, 0.3)} p={tpc(A, 'cloudmanaged6', 'cloud-managed AP', 0.3)} />)
     // management to WLC1 (b5), to the cloud (b6)
     const mgO = b === 5 ? pp(A, 'manages5', 0.4) : b === 6 ? 1 - pp(A, 'cloudmanaged6', 0.4) : 0
-    const mgPts = P ? [[AP[0] - 26, AP[1] - 22], [60, AP[1] - 50], [60, 200], [W1[0] - 30, W1[1] + 8]] : [[AP[0] - 20, AP[1] - 26], [AP[0] - 60, 184], [W1[0] + 30, 184], [W1[0] + 10, W1[1] - 18]]
+    const mgPts = P ? [[AP[0] - 32, AP[1] + 8], [33, AP[1] + 8], [33, 200], [W1[0] - 34, W1[1] + 6]] : [[AP[0] - 20, AP[1] - 26], [AP[0] - 60, 184], [W1[0] + 30, 184], [W1[0] + 10, W1[1] - 18]]
     kids.push(<g key="mg" opacity={mgO}>
       <path d={dOf(mgPts)} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="5 5" />
-      <TLine x={P ? 70 : 460} y={P ? 330 : 176} anchor={P ? 'start' : 'middle'} text="management" s={19} w={700} />
+      <TLine x={P ? 44 : 460} y={P ? 330 : 176} anchor={P ? 'start' : 'middle'} text="management" s={19} w={700} />
     </g>)
     const cloudO = b < 6 ? 0 : pp(A, 'cloudmanaged6', 0.4)
-    const cloud = { o: cloudO, dashed: false, glyph: 'dashboard', label: 'vendor’s cloud dashboard', labelO: b === 6 ? pp(A, 'dashboard6', 0.3) : 1, labelP: b === 6 ? tpc(A, 'dashboard6', 'vendor’s cloud dashboard') : 1 }
+    const cloud = { o: cloudO, dashed: false, glyph: 'dashboard', label: 'vendor’s cloud dashboard', labelAt: P ? [380, 300, 'end'] : undefined, labelO: b === 6 ? pp(A, 'dashboard6', 0.3) : 1, labelP: b === 6 ? tpc(A, 'dashboard6', 'vendor’s cloud dashboard') : 1 }
     if (b === 6) {
       const c = GB.cloud.at
       const mk = pp(A, 'management6', 0.6)
-      const a = P ? [AP[0] + 24, AP[1] - 20] : [AP[0] + 14, AP[1] - 28], e = P ? [c[0] - 50, c[1] + 10] : [c[0] - 20, c[1] + 22]
-      kids.push(<g key="mgc" opacity={pp(A, 'management6', 0.3)}><path d={dOf([a, lerpP(a, e, mk)])} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="5 5" />
-        <TLine x={P ? 150 : lerpP(a, e, 0.5)[0] + 14} y={P ? 400 : lerpP(a, e, 0.5)[1]} text="management" s={19} w={700} o={mk} /></g>)
-      const ex = 'exam: autonomous vs lightweight'
-      kids.push(<Pill key="exam" x={P ? 270 : 480} y={P ? 632 : 470} text={on(A, 'two6') ? ex : 'exam:'} o={pp(A, 'exam6', 0.3)} p={on(A, 'two6') ? 1 : 1} />)
+      // (desktop: up between "branch office" and the box's right edge)
+      const mp = P ? [[AP[0] + 24, AP[1] - 20], [c[0] - 50, c[1] + 10]] : [[AP[0] + 22, AP[1] - 26], [724, 190], [728, c[1] + 24]]
+      kids.push(<g key="mgc" opacity={pp(A, 'management6', 0.3)}><path d={dOf(partialPts2(mp, mk))} fill="none" stroke={PRI} strokeWidth="2" strokeDasharray="5 5" />
+        <TLine x={P ? 262 : 742} y={P ? 390 : 200} text="management" s={19} w={700} o={mk} /></g>)
+      const e1 = P ? 'exam:' : 'exam’s big split:', ex = `${e1} autonomous vs lightweight`
+      kids.push(<Pill key="exam" x={P ? 270 : 480} y={P ? 628 : 470} text={ex} o={pp(A, 'exam6', 0.3)} p={on(A, 'auton6') ? mix(e1.length / ex.length, 1, tpc(A, 'auton6', ex.slice(e1.length))) : (tpc(A, 'exam6', e1) * e1.length) / ex.length} hi={bmp(A, 'two6', 0.8)} />)
     }
-    const nodes = { WLC1: { subO: 0, hi: b === 4 ? pp(A, 'controller4', 0.4) * (1 - pp(A, 'wan4', 0.4, 1.4)) : 0 }, bAP: { arcs: 0 } }
+    const nodes = { WLC1: { o: b === 6 ? mix(1, 0.3, pp(A, 'cloudmanaged6', 0.4)) : 1, subO: 0, hi: b === 4 ? pp(A, 'controller4', 0.4) * (1 - pp(A, 'wan4', 0.4, 1.4)) : 0 }, bAP: { arcs: 0 } }
     els.push(
       <g key="branch" opacity={branchO}>
         <HqAir P={P} t={t} reduced={A.reduced} layout="branch" nodes={nodes} wan={wan} cloud={cloud} chips={chips}>
@@ -1133,77 +1218,205 @@ function partialPts2(pts, k) {
 }
 
 // =====================================================================================================================
-// 20 · ap-compare — Autonomous vs lightweight (`ap-compare`, np-2-3e VsRows)
+// 20 · ap-compare — Autonomous vs lightweight (`ap-compare`): a split picture (each AP with its own config card | one card on
+// WLC1 pushed to two LAPs) over a six-row table; each row lights its part of the picture as it is spoken. Phone: a compact
+// picture over the two cards being spoken (np-2-3e VsRows), then the three deciding cards while the scenarios are answered.
 // =====================================================================================================================
 const CMP_ROWS = [
-  { label: 'Configuration', k: 'configuration0', b: 0, a: ['each0', 'on each AP'], bb: ['once0', 'once, on the controller'], pb: 'Light: once, on the WLC' },
-  { label: 'Needs', k: 'needs0', b: 0, a: ['else0', 'nothing else'], bb: ['hardware0', ['a controller: hardware,', 'virtual, cloud']], pb: 'Light: WLC: hardware, virtual or cloud' },
+  { label: 'Configuration', k: 'configuration0', b: 0, a: ['each0', 'on each AP'], bb: ['once0', 'once, on the controller'], pb: 'Light: once, on the controller' },
+  { label: 'Needs', k: 'needs0', b: 0, a: ['else0', 'nothing else'], bb: ['hardware0', 'a controller: hardware, virtual, cloud'], pb: 'Light: WLC: hardware, virtual or cloud' },
   { label: 'Channels + power', k: 'channel1', b: 1, a: ['manual1', 'manual, per AP'], bb: ['automatic1', 'automatic, across all'] },
-  { label: 'Roaming', k: 'roaming1', b: 1, a: ['rejoins1', 'each AP alone; client rejoins'], bb: ['faster1', ['coordinated, faster', 'WLC holds the login + keys']], pb: 'Light: faster: WLC holds login + keys' },
+  { label: 'Roaming', k: 'roaming1', b: 1, a: ['rejoins1', 'each AP alone; client rejoins'], bb: ['faster1', ['faster: ', 'WLC holds login + keys']] },
   { label: 'Typical site', k: 'typical2', b: 2, a: ['office2', 'home, small office'], bb: ['school2', 'campus, hospital, school'] },
   { label: 'Exam clue', k: 'clues2', b: 2, a: ['individually2', '“each AP individually”'], bb: ['central2', ['“central management” · “controller”', '“CAPWAP” · “LWAP”']], pb: ['Light: “central management” ·', '“controller” · “CAPWAP” · “LWAP”'] },
 ]
+function cmpGeo(P) {
+  return P
+    ? { left: [24, 72, 238, 186], right: [278, 72, 238, 186], title: 96, cards: [[82, 138], [204, 138]], aps: [[82, 218], [204, 218]], wlc: [334, 136], wcard: [418, 136], laps: [[326, 218], [456, 218]],
+      cw: 66, ch: 40, s: 0.66, ws: 0.95, spot: [143, 138], spotR: [484, 136], cy: 230 }
+    : { left: [232, 72, 292, 192], right: [540, 72, 380, 192], title: 98, cards: [[300, 140], [456, 140]], aps: [[300, 210], [456, 210]], wlc: [676, 138], wcard: [766, 138], laps: [[628, 210], [796, 210]],
+      cw: 70, ch: 40, s: 0.72, ws: 0.95, spot: [378, 138], spotR: [866, 138], cy: 222 }
+}
+// one config document: three text lines, or a channel once it is set
+function CfgDoc({ x, y, w, h, o = 1, hi = 0, ch, chP = 0 }) {
+  if (!(o > 0.001)) return null
+  return (
+    <g opacity={o} data-obj="config">
+      <Glow x={x - w / 2} y={y - h / 2} w={w} h={h} k={hi} rx={6} />
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+      {chP > 0.001
+        ? <Txt x={x} y={y + 7} s={19} w={800}>{typ(ch, chP)}</Txt>
+        : [-9, 0, 9].map((dy, i) => <line key={dy} x1={x - w / 2 + 12} y1={y + dy} x2={x + w / 2 - (i === 1 ? 24 : 12)} y2={y + dy} stroke={SEC} strokeWidth="2.6" strokeLinecap="round" />)}
+    </g>
+  )
+}
+// a building (n windows wide): a clinic-size house has its own StoryGlyph
+function Block({ x, y, w, h, o = 1 }) {
+  if (!(o > 0.001)) return null
+  return (
+    <g opacity={o} aria-hidden="true">
+      <rect x={x - w / 2} y={y - h} width={w} height={h} rx="2" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+      {[0, 1].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={x - w / 2 + 5 + c * (w - 10) / 2 + 1} y={y - h + 6 + r * 11} width="4" height="5" fill={PRI} />))}
+    </g>
+  )
+}
+function ComparePicture({ A, P }) {
+  const b = A.b, g = cmpGeo(P)
+  const at = (bi, k, d = 0.4, dl = 0) => (b > bi ? 1 : b < bi ? 0 : pp(A, k, d, dl))
+  const inB = (bi, v) => (b === bi ? v() : 0)
+  // whole panels light in b3 («small» / «dozen»)
+  const panL = inB(3, () => pp(A, 'small3', 0.4) * (1 - pp(A, 'dozen3', 0.4)))
+  const panR = inB(3, () => pp(A, 'dozen3', 0.4) * (1 - pp(A, 'done3', 0.4)))
+  const headHi = inB(0, () => bmp(A, 'side0', 1.4))
+  // «one access point»: the second one steps back while the small office is answered
+  const oneAp = inB(3, () => pp(A, 'small3', 0.4, 0.4) * (1 - pp(A, 'dozen3', 0.4)))
+  // rows: configuration (b0), needs (b0), exam clue + «hold» (b2)
+  const cardL = Math.max(inB(0, () => bmp(A, 'each0', 1.4)), inB(2, () => bmp(A, 'individually2', 1.6)))
+  const cardR = Math.max(inB(0, () => bmp(A, 'once0', 1.4)), inB(2, () => bmp(A, 'hold2', 2.4)))
+  const apsHi = inB(0, () => bmp(A, 'else0', 1.4))
+  const wlcHi = Math.max(inB(0, () => pp(A, 'hardware0', 0.3) * (1 - pp(A, 'cloud0', 0.4, 0.9))), inB(2, () => bmp(A, 'central2', 1.6)), inB(1, () => bmp(A, 'keys1', 1.8)))
+  const lapsHi = inB(2, () => bmp(A, 'lwap2', 1.6))
+  // the push: dots run WLC1 → both LAPs («once», «automatic», «hold»)
+  const push = b === 0 ? ['once0', 0.6] : b === 1 ? ['automatic1', 0.2] : b === 2 ? ['hold2', 0.6] : null
+  const pk = push ? pp(A, push[0], 0.9, push[1], lin) : 0
+  // channels: typed by hand one AP at a time on the left, sent to both at once on the right
+  const chL = [at(1, 'manual1', 0.4, 0.2), at(1, 'manual1', 0.4, 1.1)]
+  const chR = at(1, 'automatic1', 0.4, 1.0)
+  // roaming: a laptop slides from the first AP to the second
+  const roam = b === 1
+  const lapO = roam ? pp(A, 'roaming1', 0.4) : b === 2 ? 1 - pp(A, 'typical2', 0.3) : 0
+  const lapL = roam ? smooth(pp(A, 'rejoins1', 1.0, -0.3, lin)) : 1
+  const lapR = roam ? smooth(pp(A, 'faster1', 0.8, 0.2, lin)) : 1
+  const cx = (pts, k) => mix(pts[0][0] + (P ? 40 : 46), pts[1][0] - (P ? 40 : 46), k)
+  // a site picture each
+  const homeO = at(2, 'office2', 0.4), campO = at(2, 'school2', 0.4, -0.6)
+  // «virtual», «cloud»: what a controller can be, beside its card (b0 only)
+  const vmO = inB(0, () => pp(A, 'virtual0', 0.3)) + (b === 1 ? 1 - pp(A, 'channel1', 0.3) : 0)
+  const clO = inB(0, () => pp(A, 'cloud0', 0.3)) + (b === 1 ? 1 - pp(A, 'channel1', 0.3) : 0)
+  const panel = ([x, y, w, h], title, k) => (
+    <g>
+      <Glow x={x} y={y} w={w} h={h} k={k} rx={12} />
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="none" stroke="var(--border)" strokeWidth="2" />
+      <TLine x={x + w / 2} y={g.title} anchor="middle" text={title} s={P ? 19 : 20} w={800} halo={false} hi={headHi} />
+    </g>
+  )
+  const [wx, wy] = g.wlc
+  const hh = WLC_H * g.ws
+  return (
+    <g data-obj="compare picture">
+      {panel(g.left, 'Autonomous', panL)}
+      {panel(g.right, 'Lightweight', panR)}
+      {/* left: every AP has its own card */}
+      {g.aps.map(([x, y], i) => (
+        <g key={`l${i}`} opacity={i ? 1 - 0.7 * oneAp : 1}>
+          <line x1={x} y1={g.cards[i][1] + g.ch / 2} x2={x} y2={y - 22} stroke={SEC} strokeWidth="2.2" opacity={at(0, 'each0', 0.4)} />
+          <CfgDoc x={g.cards[i][0]} y={g.cards[i][1]} w={g.cw} h={g.ch} o={at(0, 'each0', 0.4, i * 0.25)} hi={cardL} ch={i ? 'ch 6' : 'ch 1'} chP={chL[i]} />
+          <ApCell P={P} t={A.t} reduced={A.reduced} x={x} y={y} s={g.s} arcs={0} hi={apsHi} layer="body" />
+        </g>
+      ))}
+      {/* right: one card, on the controller */}
+      {g.laps.map(([x, y], i) => <line key={`t${i}`} x1={wx + (i ? 12 : -12)} y1={wy + hh} x2={x} y2={y - 22} stroke={PURPLE} strokeWidth="2.6" />)}
+      {push && on(A, push[0], push[1]) && pk < 1 && g.laps.map(([x, y], i) => <circle key={`p${i}`} cx={mix(wx + (i ? 12 : -12), x, pk)} cy={mix(wy + hh, y - 20, pk)} r={P ? 6 : 7} fill={PRI} />)}
+      <WlcBox x={wx} y={wy} s={g.ws} hi={wlcHi} t={A.t} reduced={A.reduced} />
+      {!P && <TLine x={wx - 46} y={wy + 7} anchor="end" text="WLC1" s={19} w={800} halo={false} />}
+      <CfgDoc x={g.wcard[0]} y={g.wcard[1]} w={g.cw} h={g.ch} o={at(0, 'once0', 0.4)} hi={cardR} />
+      {g.laps.map(([x, y], i) => (
+        <g key={`r${i}`}>
+          <ApCell P={P} t={A.t} reduced={A.reduced} x={x} y={y} s={g.s} kind="lap" arcs={0} hi={lapsHi} layer="body" />
+          {!P && <TLine x={x + 34} y={y + 7} text={i ? 'ch 6' : 'ch 1'} s={19} w={800} p={chR > 0 ? 1 : 0} o={chR * (1 - (i ? 0 : lapO))} halo={false} />}
+        </g>
+      ))}
+      {!P && vmO > 0.001 && <WlcBox x={g.spotR[0] - 22} y={g.spotR[1]} s={0.5} o={vmO} ghost={1} />}
+      {!P && clO > 0.001 && <g opacity={clO} transform={`translate(${g.spotR[0] + 24} ${g.spotR[1]}) scale(0.34)`}><path d="M -46 18 Q -62 18 -60 2 Q -58 -14 -40 -12 Q -34 -30 -12 -26 Q 4 -38 22 -24 Q 44 -28 46 -8 Q 62 -4 58 10 Q 56 20 44 18 Z" fill={SURF} stroke={PRI} strokeWidth="6.5" /></g>}
+      {/* the roaming laptops */}
+      {lapO > 0.001 && (
+        <g opacity={lapO}>
+          <Client P={P} kind="laptop" x={cx(g.aps, lapL)} y={g.cy} s={0.6} />
+          <Client P={P} kind="laptop" x={cx(g.laps, lapR)} y={g.cy} s={0.6} />
+        </g>
+      )}
+      {!P && b === 1 && <TLine x={g.right[0] + g.right[2] / 2 - 18} y={256} anchor="middle" text="no new login ✓" s={19} w={800} p={tpc(A, 'repeat1', 'no new login ✓')} o={pp(A, 'repeat1', 0.3)} halo={false} />}
+      {!P && b === 1 && <TLine x={g.left[0] + g.left[2] / 2} y={256} anchor="middle" text="rejoins" s={19} w={700} p={tpc(A, 'rejoins1', 'rejoins')} o={pp(A, 'rejoins1', 0.3)} fill={SEC} halo={false} />}
+      {/* the typical sites */}
+      {homeO > 0.001 && <g opacity={homeO}><StoryGlyph kind="house" x={g.spot[0]} y={g.spot[1] + 2} s={P ? 1.3 : 1.7} /></g>}
+      {campO > 0.001 && <g opacity={campO}>
+        <Block x={g.spotR[0] - (P ? 8 : 26)} y={g.spotR[1] + 16} w={22} h={30} />
+        {!P && <Block x={g.spotR[0] + 2} y={g.spotR[1] + 16} w={24} h={42} />}
+        <Block x={g.spotR[0] + (P ? 14 : 32)} y={g.spotR[1] + 16} w={22} h={34} />
+      </g>}
+    </g>
+  )
+}
+const WLC_H = 17
 function ApCompare({ A, P }) {
-  const b = Math.min(A.b, 3)
   const els = []
-  const done = b === 3 && on(A, 'done3')
+  const done = A.b > 3 || (A.b === 3 && on(A, 'done3'))
   const dockText = done ? '✓ 4 · controller' : DOCK4
-  els.push(<DockChip key="dock" P={P} text={dockText} mark={done ? 'done' : 'open'} p={b === 3 && done ? tpc(A, 'done3', dockText) : 1} />)
-  if (b === 3) els.push(<g key="bu">{burstAt(A, 'done3', P ? 420 : 130, 47, { r: 20 })}</g>)
-  const cell = (key, text, rowB, partial) => {
-    if (b < rowB) return { text, p: 0, o: 0 }
-    if (b > rowB) return { text, p: 1 }
-    if (partial) return { text, p: partial, o: 1 }
-    return { text, p: tpc(A, key, Array.isArray(text) ? text.join(' ') : text), o: on(A, key) ? 1 : 0 }
-  }
+  els.push(<DockChip key="dock" P={P} text={dockText} mark={done ? 'done' : 'open'} p={A.b === 3 && done ? tpc(A, 'done3', dockText) : 1} />)
+  if (A.b === 3) els.push(<g key="bu">{burstAt(A, 'done3', P ? 420 : 130, 47, { r: 20 })}</g>)
+  els.push(<ComparePicture key="pic" A={A} P={P} />)
+  // each row's two cells: typed on their words
   const rows = CMP_ROWS.map((r, i) => {
-    let bText = r.bb[1]
-    let bCell
-    if (i === 3 && b === 1) {
-      // «faster» types line 1, «keys» line 2
-      const l1 = r.bb[1][0], l2 = r.bb[1][1]
-      const k1 = tpc(A, 'faster1', l1), k2 = tpc(A, 'keys1', l2)
-      bCell = { text: bText, p: on(A, 'keys1') ? (l1.length + k2 * l2.length) / (l1.length + l2.length) : (k1 * l1.length) / (l1.length + l2.length), o: on(A, 'faster1') ? 1 : 0 }
-    } else if (i === 5 && b === 2) {
-      // «central» types line 1, «LWAP» line 2 (whole)
-      const l1 = r.bb[1][0], l2 = r.bb[1][1]
-      bCell = { text: bText, p: on(A, 'lwap2') ? 1 : (tpc(A, 'central2', l1) * l1.length) / (l1.length + l2.length), o: on(A, 'central2') ? 1 : 0 }
-    } else bCell = cell(r.bb[0], bText, r.b)
-    const aCell = cell(r.a[0], r.a[1], r.b)
-    const hi = (i === 3 && b === 1) ? bmp(A, 'repeat1', 1.6) : 0
-    const colA = b === 3 ? pp(A, 'small3', 0.4) * (1 - pp(A, 'dozen3', 0.4)) : 0
-    const colB = b === 3 ? pp(A, 'dozen3', 0.4) * (1 - pp(A, 'done3', 0.4)) : 0
+    const typed = (key, text) => (A.b > r.b ? 1 : A.b < r.b ? 0 : on(A, key) ? tpc(A, key, text) : 0)
+    const parts = [].concat(r.bb[1])
+    const full = parts.join('')
+    let bp = typed(r.bb[0], parts[0])
+    if (parts.length > 1) {
+      // «keys» / «LWAP» bring the second half
+      const k2 = i === 3 ? 'keys1' : 'lwap2'
+      bp = (bp * parts[0].length + typed(k2, parts[1]) * parts[1].length) / full.length
+    }
+    const sel = [0, 1, 4].includes(i)
+    const colA = A.b === 3 && sel ? pp(A, 'small3', 0.4) * (1 - pp(A, 'dozen3', 0.4)) : 0
+    const colB = A.b === 3 && sel ? pp(A, 'dozen3', 0.4) * (1 - pp(A, 'done3', 0.4)) : 0
     return {
-      label: r.label, labelO: b < r.b ? 0 : b > r.b ? 1 : pp(A, r.k, 0.3), labelP: b === r.b ? tpc(A, r.k, r.label) : 1,
-      a: { ...aCell, hi: colA }, b: { ...bCell, hi: Math.max(colB, hi) },
-      pa: P ? `Auto: ${r.a[1]}` : undefined, pb: P ? (r.pb || `Light: ${Array.isArray(bText) ? bText.join(' ') : bText}`) : undefined,
+      label: r.label, labelO: A.b < r.b ? 0 : A.b > r.b ? 1 : pp(A, r.k, 0.3), labelP: A.b === r.b ? tpc(A, r.k, r.label) : 1,
+      a: { text: r.a[1], p: typed(r.a[0], r.a[1]), hi: colA },
+      b: { text: full, parts, p: bp, hi: Math.max(colB, i === 3 && A.b === 1 ? bmp(A, 'repeat1', 1.4) : 0) },
+      hold: i === 0 && A.b === 2 ? pp(A, 'hold2', 0.4) : 0,
+      pa: `Auto: ${r.a[1]}`, pb: r.pb || `Light: ${full}`,
     }
   })
-  const fold = P && b === 3 ? pp(A, 'small3', 0.4) : 0
-  const headHi = b === 0 ? bmp(A, 'side0', 1.6) : 0
-  els.push(<VsRows key="vs" P={P} heads={['Autonomous', 'Lightweight']} short={['Auto', 'Light']} headHi={headHi} rows={rows} fold={fold} pY0={72} />)
-  // desktop: "LWAP = lightweight AP" under the Lightweight clue (b2 «point», whole)
-  if (!P && b === 2) els.push(<TLine key="lwap" x={760} y={492} anchor="middle" text="LWAP = lightweight AP" s={19} w={600} fill={SEC} o={pp(A, 'point2', 0.3)} />)
-  // desktop b1: a mini roam inset in the band («keys»), gone at «Typical»
-  if (!P && b === 1) {
-    const iO = pp(A, 'keys1', 0.4)
-    if (iO > 0.001) {
-      const k = pp(A, 'keys1', 1.4, 0.3)
-      const ax = [580, 720], ay = 448
-      els.push(<g key="inset" opacity={iO}>
-        <Card x={520} y={418} w={400} h={100} />
-        {ax.map((x, i) => <ApCell key={i} P={P} x={x} y={ay} s={0.55} kind="lap" cell={{ rx: 64, ry: 30, o: 0.6 }} arcs={0} />)}
-        <Client P={P} kind="laptop" x={mix(ax[0], ax[1], smooth(k))} y={492} s={0.75} />
-        <Pill x={830} y={468} text="no new login" o={pp(A, 'keys1', 0.3, 1.5)} check={pp(A, 'keys1', 0.3, 1.7)} />
+  if (!P) {
+    rows.forEach((r, i) => {
+      const y = 300 + i * 37
+      if (r.labelO > 0.001) els.push(<g key={`row${i}`}>
+        <Glow x={40} y={y - 23} w={876} h={33} k={r.hold} rx={8} pad={2} />
+        <TLine x={44} y={y} text={r.label} p={r.labelP} o={r.labelO} s={20} w={800} halo={false} />
+        <line x1={44} y1={y + 12} x2={916} y2={y + 12} stroke="var(--border)" strokeWidth="1.5" opacity={i === 5 ? 0 : r.labelO} />
+        <TLine x={378} y={y} anchor="middle" text={r.a.text} p={r.a.p} s={19} w={700} hi={r.a.hi} halo={false} />
+        {i === 5
+          ? r.b.parts.map((l, j) => <TLine key={j} x={730} y={y + j * 25} anchor="middle" text={l} p={clamp((r.b.p * r.b.text.length - (j ? r.b.parts[0].length : 0)) / l.length)} s={19} w={700} halo={false} />)
+          : <TLine x={730} y={y} anchor="middle" text={r.b.text} p={r.b.p} s={19} w={700} hi={r.b.hi} halo={false} />}
       </g>)
+    })
+    // «lightweight access point»: LWAP spelled out beside the clue
+    if (A.b === 2 && pp(A, 'point2', 0.3) > 0) els.push(<TLine key="lwap" x={378} y={510} anchor="middle" text="LWAP = lightweight AP" s={19} w={600} fill={SEC} o={pp(A, 'point2', 0.3)} halo={false} />)
+  } else {
+    // phone: the two cards of this beat; the pair before fades as the next one starts
+    const y0 = 270
+    const pair = [[0, 1], [2, 3], [4, 5]]
+    const first = ['configuration0', 'channel1', 'typical2']
+    const vs = (key, ix, o, at = y0) => <VsRows key={key} P mode="vs" heads={['Autonomous', 'Lightweight']} short={['Auto', 'Light']} rows={ix.map(q => rows[q])} pY0={at} o={o} />
+    if (A.b < 3) {
+      const inK = A.b === 0 ? 1 : pp(A, first[A.b], 0.35, 0.25), outK = A.b === 0 ? 0 : 1 - pp(A, first[A.b], 0.25)
+      if (outK > 0.001) els.push(vs('old', pair[A.b - 1], outK))
+      if (inK > 0.001) els.push(vs('now', pair[A.b], inK))
+      // «hold»: the configuration card comes back, lit
+      if (A.b === 2) els.push(<g key="hold" transform={`translate(0 ${(1 - pp(A, 'hold2', 0.4)) * 20})`}>{vs('holdc', [0], pp(A, 'hold2', 0.4), 482)}<Glow x={24} y={482} w={492} h={86} k={pp(A, 'hold2', 0.5, 0.2)} rx={12} pad={3} /></g>)
+    } else {
+      const inK = A.b === 3 ? pp(A, 'small3', 0.35, 0.25) : 1, outK = A.b === 3 ? 1 - pp(A, 'small3', 0.25) : 0
+      if (outK > 0.001) { els.push(vs('old', pair[2], outK)); els.push(vs('oldh', [0], outK, 482)) }
+      if (inK > 0.001) els.push(vs('three', [0, 1, 4], inK))
     }
   }
-  // b3: the two ✓ tags in the band
-  if (b === 3) {
+  // b3: the two scenarios answered (desktop: at the foot of their panels; phone: under the cards)
+  if (A.b >= 3) {
     const t1 = '1 AP, no IT → autonomous', t2 = 'a dozen → controller + LAPs'
+    const v = (k, d = 0) => (A.b > 3 ? 1 : pp(A, k, 0.3, d))
     els.push(
-      <Pill key="c1" x={P ? 270 : 300} y={P ? 560 : 498} text={t1} tone="ok" check={pp(A, 'autonomous3', 0.3, 0.5)} o={pp(A, 'autonomous3', 0.3)} p={tpc(A, 'autonomous3', t1)} />,
-      <Pill key="c2" x={P ? 270 : 680} y={P ? 604 : 498} text={t2} tone="ok" check={pp(A, 'controller3', 0.3, 0.5)} o={pp(A, 'controller3', 0.3)} p={tpc(A, 'controller3', t2)} />,
+      <Pill key="c1" x={P ? 270 : 378} y={P ? 578 : 249} text={t1} tone="ok" check={v('autonomous3', 0.5)} o={v('autonomous3')} p={A.b > 3 ? 1 : tpc(A, 'autonomous3', t1)} />,
+      <Pill key="c2" x={P ? 270 : 730} y={P ? 622 : 249} text={t2} tone="ok" check={v('controller3', 0.5)} o={v('controller3')} p={A.b > 3 ? 1 : tpc(A, 'controller3', t2)} />,
     )
   }
   return <g>{els}</g>
@@ -1238,14 +1451,19 @@ function WifiDesign({ A, P }) {
     const hi = b === 2 ? (i === 8 ? bmp(A, 'management2', 1.6) : i === 6 ? bmp(A, 'login2', 1.6) : 0) : b === 4 && i === 4 ? bmp(A, 'p2p4', 1.6) : 0
     return { text: filled ? text : '', o: base, p: b === 0 && on(A, k) ? tpc(A, k, text) : 1, solid: filled ? 1 : 0, hi }
   })
-  const tags = [
-    { text: 'last class', o: b === 0 ? pp(A, 'antennas0', 0.3) : 1, row: P ? 1 : 0 },
-    { text: 'today', o: b === 0 ? pp(A, 'management0', 0.3) : 1, row: P ? 2 : 1 },
-  ]
+  const lastO = b === 0 ? pp(A, 'antennas0', 0.3) : 1, todayO = b === 0 ? pp(A, 'management0', 0.3) : 1
+  // desktop: the tags end their rows; phone: a bracket ties each tag to its rows (1–2 last class, 3 today)
+  const tags = P ? [] : [{ text: 'last class', o: lastO, row: 0 }, { text: 'today', o: todayO, row: 1 }]
   const frameHi = b === 0 ? bmp(A, 'together0', 1.6) : 0
   const fr = P ? [16, 74, 524, 196] : [44, 76, 900, 172]
   els.push(<Glow key="rf" x={fr[0]} y={fr[1]} w={fr[2] - fr[0]} h={fr[3] - fr[1]} k={frameHi} rx={14} />)
   els.push(<Rail key="rail" P={P} form="design" chips={chips} tags={tags} />)
+  if (P) [['last class', lastO, 82, 148], ['today', todayO, 158, 186]].forEach(([tx, o, ya, yb]) => els.push(
+    <g key={tx} opacity={o}>
+      <path d={`M 404 ${ya} L 412 ${ya} L 412 ${yb} L 404 ${yb}`} fill="none" stroke={SEC} strokeWidth="2.2" strokeLinejoin="round" />
+      <TLine x={420} y={(ya + yb) / 2 + 7} text={tx} s={19} w={700} fill={SEC} halo={false} />
+    </g>,
+  ))
   // «rules»: a small flag beside chip 3 (desktop after its text, phone the same)
   if (b > 0 || on(A, 'rules0')) {
     // the chip 3's right edge: approximate from the rail geometry by measuring the first three chips
@@ -1276,27 +1494,26 @@ function WifiDesign({ A, P }) {
     // b2: arrows + tags, the answer
     if (b >= 2) {
       const tx = P ? 320 : 660
-      const arrow = (fromI, ty, k) => {
-        const lx = card.hx + bw(lines[fromI][1], 19, 700) * 0.9 + 10
-        const a = [lx, card.rows[fromI] - 6], e = [tx - 8, ty - 6]
-        return <Arrow2 key={`ar${fromI}${k}`} a={a} b={e} p={b === 2 ? pp(A, k, 0.5) : 1} c={SEC} w={2.2} />
-      }
+      // every arrow starts to the right of the card's text and never crosses a line of it
+      const arrow = (y0, ty, k) => <Arrow2 key={`ar${y0}`} a={[card.x + card.w - 62, y0 - 7]} b={[tx - 10, ty - 7]} p={b === 2 ? pp(A, k, 0.5) : 1} c={SEC} w={2.2} />
       const tO = (k, k2) => (b === 2 ? pp(A, k, 0.3) * (k2 ? 1 : 1) : 1)
       if (!P) {
         els.push(<g key="arrows" opacity={mainO}>
-          {arrow(0, 210, 'management2')}
-          {arrow(1, 290, 'login2')}
-          {arrow(2, 290, 'login2')}
-          <TLine x={tx} y={210} text="→ lightweight + controller" p={b === 2 ? tpc(A, 'lightweight2', '→ lightweight + controller') : 1} o={tO('lightweight2')} s={19} w={800} halo={false} />
-          <TLine x={tx} y={290} text="→ Enterprise + RADIUS" p={b === 2 ? tpc(A, 'enterprise2', '→ Enterprise + RADIUS') : 1} o={tO('enterprise2')} s={19} w={800} halo={false} />
-          <TLine x={tx} y={340} text="→ WPA3" p={b === 2 ? tpc(A, 'protection2', '→ WPA3') : 1} o={tO('protection2')} s={19} w={800} halo={false} />
+          {arrow(card.hy, 228, 'protection2')}
+          {arrow(card.rows[0], 264, 'management2')}
+          {arrow(card.rows[1], 312, 'login2')}
+          {arrow(card.rows[2], 312, 'login2')}
+          <TLine x={tx} y={228} text="WPA3 on top" p={b === 2 ? tpc(A, 'protection2', 'WPA3 on top') : 1} o={tO('protection2')} s={19} w={800} halo={false} />
+          <TLine x={tx} y={264} text="lightweight + controller" p={b === 2 ? tpc(A, 'lightweight2', 'lightweight + controller') : 1} o={tO('lightweight2')} s={19} w={800} halo={false} />
+          <TLine x={tx} y={312} text="Enterprise + RADIUS" p={b === 2 ? tpc(A, 'enterprise2', 'Enterprise + RADIUS') : 1} o={tO('enterprise2')} s={19} w={800} halo={false} />
         </g>)
       } else {
         els.push(<g key="arrows" opacity={mainO}>
-          {[['lightweight2', ['→ lightweight', '+ controller'], 276], ['enterprise2', ['→ Enterprise', '+ RADIUS'], 336]].map(([k, ls, y]) => (
+          {[['lightweight2', ['→ lightweight', '+ controller'], 284], ['enterprise2', ['→ Enterprise', '+ RADIUS'], 340]].map(([k, ls, y]) => (
             <g key={k} opacity={tO(k)}>{ls.map((l, i) => <TLine key={i} x={tx} y={y + i * 24} text={l} p={b === 2 ? tpc(A, k, l, i * 0.4) : 1} s={19} w={800} halo={false} />)}</g>
           ))}
-          <TLine x={tx} y={396} text="→ WPA3" p={b === 2 ? tpc(A, 'protection2', '→ WPA3') : 1} o={tO('protection2')} s={19} w={800} halo={false} />
+          <path d="M 284 306 L 294 306 L 294 356 L 284 356" fill="none" stroke={SEC} strokeWidth="2.2" strokeLinejoin="round" opacity={tO('login2')} />
+          <TLine x={tx} y={252} text="→ WPA3 on top" p={b === 2 ? tpc(A, 'protection2', '→ WPA3 on top') : 1} o={tO('protection2')} s={19} w={800} halo={false} />
         </g>)
       }
       const ansO = b === 2 ? pp(A, 'so2', 0.4) : 1
@@ -1364,6 +1581,29 @@ const LOOKS = [
   { a: ['ssid3', 'SSID'], b: ['bssid3', 'BSSID'], sub: [['bssid3', 'the name vs one radio’s address']] },
   { a: ['overlapping3', 'Overlapping channels'], b: ['sharing3', 'One shared channel'], sub: [['sharing3', 'overlap is worse', 'whole']] },
 ]
+// a small picture per card: its left half comes with the first name, its right half with the second
+function LookPicto({ i, x, y, pa = 0, pb = 0, move = 0 }) {
+  const st = { fill: 'none', stroke: PRI, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  const lock = (dx, c = PURPLE) => <StoryGlyph kind="padlock" x={x + dx} y={y} s={0.95} c={c} />
+  const box = (dx, dy, w = 16, h = 11) => <rect x={x + dx - w / 2} y={y + dy - h / 2} width={w} height={h} rx="2.5" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+  const L = [
+    lock(-17),
+    <g key="d" transform={`translate(${x - 17} ${y}) scale(0.8)`}><Glyph kind="door" c={PRI} /></g>,
+    <g key="own">{box(-29, 9, 14)}{box(-11, 9, 14)}{[-29, -11].map(d => <path key={d} d={`M ${x + d - 5} ${y - 11} L ${x + d + 5} ${y - 11} M ${x + d - 5} ${y - 6} L ${x + d + 3} ${y - 6}`} {...st} />)}</g>,
+    <g key="fork"><path d={`M ${x - 32} ${y} L ${x - 24} ${y} L ${x - 10} ${y - 11} M ${x - 24} ${y} L ${x - 10} ${y + 11}`} {...st} /><circle cx={x - 32} cy={y} r="3.4" fill={PRI} /></g>,
+    <g key="tag"><path d={`M ${x - 32} ${y} L ${x - 25} ${y - 9} L ${x - 6} ${y - 9} L ${x - 6} ${y + 9} L ${x - 25} ${y + 9} Z`} {...st} /><circle cx={x - 23} cy={y} r="2" fill={PRI} /></g>,
+    <g key="arch"><path d={`M ${x - 36} ${y + 11} A 11 20 0 0 1 ${x - 14} ${y + 11}`} {...st} /><path d={`M ${x - 26} ${y + 11} A 11 20 0 0 1 ${x - 4} ${y + 11}`} {...st} stroke={WARN} /></g>,
+  ][i]
+  const R = [
+    <PersonGlyph key="p" x={x + 17} y={y} s={0.9} />,
+    lock(17),
+    <g key="wlc"><path d={`M ${x + 23} ${y - 5} L ${x + 15} ${y + 4} M ${x + 23} ${y - 5} L ${x + 32} ${y + 4}`} {...st} stroke={PURPLE} />{box(23, -10, 24, 10)}{box(14, 9, 14)}{box(32, 9, 14)}</g>,
+    <g key="roam"><circle cx={x + 8} cy={y} r="5" {...st} /><circle cx={x + 32} cy={y} r="5" {...st} /><path d={`M ${x + 15} ${y - 7} Q ${x + 20} ${y - 14} ${x + 26} ${y - 8} M ${x + 26} ${y - 14} L ${x + 26} ${y - 8} L ${x + 20} ${y - 7}`} {...st} opacity={move} /></g>,
+    <g key="w" transform={`translate(${x + 18} ${y + 2}) scale(0.85)`}><Glyph kind="wifi" c={PRI} /></g>,
+    <g key="one"><path d={`M ${x + 8} ${y + 11} A 12 20 0 0 1 ${x + 32} ${y + 11}`} {...st} /><path d={`M ${x + 4} ${y + 11} L ${x + 36} ${y + 11}`} {...st} stroke={SEC} /></g>,
+  ][i]
+  return <g aria-hidden="true">{pa > 0.001 && <g opacity={clamp(pa * 2)}>{L}</g>}{pb > 0.001 && <g opacity={clamp(pb * 2)}>{R}</g>}</g>
+}
 function lookBeat(i) { return [0, 1, 1, 2, 3, 3][i] }
 function WifiLookalikes({ A, P }) {
   const b = A.b
@@ -1382,12 +1622,12 @@ function WifiLookalikes({ A, P }) {
     const subs = c.sub.map(([k, t, wh]) => ({ text: t, p: typed(i, k, t, wh === 'whole') }))
     const hi = c.hi && b === lookBeat(i) ? bmp(A, c.hi, 1.6) : 0
     const arrow = c.arrow ? typed(i, c.arrow, '→', true) : 0
-    return { ...c, pa, pb, subs, hi, arrow }
+    return { ...c, i, pa, pb, subs, hi, arrow }
   })
   const W = P ? 492 : 420
   const titleLines = c => {
     const full = `${c.a[1]} ↔ ${c.b[1]}`
-    if (P || bw(full, 20, 800) * 0.9 <= W - 40) return [{ text: full, p: c.pb > 0.001 ? (c.a[1].length + 3 + c.pb * c.b[1].length) / full.length : (c.pa * c.a[1].length) / full.length }]
+    if (P || bw(full, 20, 800) * 0.9 <= W - 120) return [{ text: full, p: c.pb > 0.001 ? (c.a[1].length + 3 + c.pb * c.b[1].length) / full.length : (c.pa * c.a[1].length) / full.length }]
     return [{ text: c.a[1], p: c.pa }, { text: `↔ ${c.b[1]}`, p: c.pb }]
   }
   const drawCard = (c, x, y, o = 1) => {
@@ -1410,7 +1650,7 @@ function WifiLookalikes({ A, P }) {
         <Glow x={x} y={y} w={W} h={H} k={c.hi} rx={12} />
         <rect x={x} y={y} width={W} height={H} rx="12" fill={SURF} stroke={SEC} strokeWidth="1.8" />
         {lines}
-        {c.arrow > 0.001 && <Arrow2 a={[x + W - 70, y + 30]} b={[x + W - 24, y + 30]} o={c.arrow} c={PRI} w={2.6} />}
+        <LookPicto i={c.i} x={x + W - (P ? 50 : 54)} y={y + (c.i === 2 && !P ? 46 : 76)} pa={c.pa} pb={c.pb} move={c.arrow} />
       </g>
     )
   }
@@ -1435,7 +1675,9 @@ function WifiLookalikes({ A, P }) {
 const IDEA_TAGS = { d: ['know who logs in', 'protect the frames', 'keep visitors apart', 'manage from one place'], p: ['know who logs in', 'protect the frames', 'keep visitors apart', 'one place for APs'] }
 function WifiFinal({ A, P }) {
   const b = A.b
-  const deck = WB_DECK_23B
+  // job two's answer says what Staff ends up running: both generations at once (transition mode), with 802.1X logins
+  // (the phone card has no room for the login: card 1 above it carries 802.1X)
+  const deck = WB_DECK_23B.map(d => (d.id === 'tablets' ? { ...d, answer: [d.answer[0], P ? 'Staff: WPA2/WPA3' : 'Staff: WPA2/3 + 802.1X'] } : d))
   const G = board21Geo(P)
   const bx = P ? 0 : 160
   // per card: [lines-fade cue, answer line cues, ✓ cue, beat]

@@ -303,7 +303,7 @@ const LESSON_2_3B = {
         // b0
         {
           say: 'For the lock itself, let\'s go back to the main clinic\'s exam room from last class: ExamAP runs the same WPA2-Personal as headquarters\' staff Wi-Fi, so what we find there applies here too. The vet is job one, but its fix builds on the lock that protects every frame, which is job two, so job two comes first. On a cable, an eavesdropper needs to get to the cable. On Wi-Fi, anyone within range, in the parking lot or the next office, can record every frame.',
-          cues: { clinic0: 'clinics', protects0: 'protects', job0: 'job#2', cable0: 'cable', eavesdropper0: 'eavesdropper', wifi0: 'wifi#2', range0: 'range', parking0: 'parking', office0: 'office', record0: 'record' },
+          cues: { clinic0: 'clinics', examap0: 'examap', personal0: 'wpa2personal', hq0: 'headquarters', applies0: 'applies', vet0: 'vet', builds0: 'builds', lock0: 'lock#2', protects0: 'protects', job0: 'job#2', comes0: 'comes', cable0: 'cable', eavesdropper0: 'eavesdropper', wifi0: 'wifi#2', range0: 'range', parking0: 'parking', office0: 'office', record0: 'record' },
         },
         // b1
         {
@@ -323,7 +323,7 @@ const LESSON_2_3B = {
         // b4
         {
           say: 'Two separate choices. The generation, WPA2 or WPA3, decides how well the frames are protected. Personal or Enterprise decides who gets in. That\'s the vet\'s job, and we\'ll get to it as soon as we\'ve seen how the frames are locked.',
-          cues: { separate4: 'separate', generation4: 'generation', protected4: 'protected', personal4: 'personal', next4: 'soon' },
+          cues: { separate4: 'separate', generation4: 'generation', protected4: 'protected', personal4: 'personal', vet4: 'vets', next4: 'soon', locked4: 'locked' },
         },
       ],
     },
@@ -342,7 +342,7 @@ const LESSON_2_3B = {
         // b1
         {
           say: 'Next, the passphrase is not the key. A key is the secret number the encryption actually uses. The passphrase is only the starting point that keys are worked out from.',
-          cues: { passphrase1: 'passphrase', key1: 'key', number1: 'number', starting1: 'starting', worked1: 'worked' },
+          cues: { passphrase1: 'passphrase', key1: 'key', number1: 'number', uses1: 'uses', starting1: 'starting', worked1: 'worked' },
         },
         // b2
         {
@@ -468,12 +468,12 @@ const LESSON_2_3B = {
         // b3
         {
           say: 'So here\'s Dana\'s plan. Can they all share one network? The card reader will never get WPA3, so it moves to its own WPA2 network, with a long passphrase, on a restricted VLAN. Transition mode then runs on Brightwater-Staff, but only while the two old laptops last, because it leaves even the WPA3 devices open to a downgrade to WPA2. Once they\'re replaced, Staff switches to WPA3 only.',
-          cues: { plan3: 'plan', share3: 'share', reader3: 'reader', moves3: 'moves', passphrase3: 'passphrase', restricted3: 'restricted', transition3: 'transition', only3k1: 'only', last3: 'last', downgrade3: 'downgrade', replaced3: 'replaced', only3: 'only#2' },
+          cues: { plan3: 'plan', share3: 'share', reader3: 'reader', moves3: 'moves', passphrase3: 'passphrase', restricted3: 'restricted', transition3: 'transition', only3k1: 'only', last3: 'last', devices3: 'wpa3#2', downgrade3: 'downgrade', replaced3: 'replaced', only3: 'only#2' },
         },
         // b4
         {
           say: 'Job two, done. One more on this page: turn off WPS, Wi-Fi Protected Setup. It lets a device join with a button or an eight-digit PIN, but the PIN is checked in two halves, so the attacker guesses each half separately: about eleven thousand tries instead of ten million, and it falls in hours. Then the attacker learns the real passphrase. Turn it off on every access point and home router you manage.',
-          cues: { done4: 'done', wps4: 'wps', button4: 'button', eightdigit4: 'eightdigit', halves4: 'halves', separately4: 'separately', tries4: 'tries', hours4: 'hours', passphrase4: 'passphrase', off4: 'off#2', router4: 'router' },
+          cues: { done4: 'done', wps4: 'wps', button4: 'button', eightdigit4: 'eightdigit', halves4: 'halves', separately4: 'separately', eleven4: 'eleven', thousand4: 'thousand', tries4: 'tries', million4: 'million', hours4: 'hours', passphrase4: 'passphrase', off4: 'off#2', router4: 'router' },
           sfx: [['chime', 'done4']],
         },
         // b5 (exam pin)
@@ -687,7 +687,7 @@ const LESSON_2_3B = {
         // b5
         {
           say: 'There\'s one twist. The guests\' own gateway, ten dot sixty-one dot thirty dot one, is a private address too, inside ten dot zero dot zero dot zero. An ACL is read top down, and the first line that matches wins, so the lines guests need come first: DHCP for an address, a ping to their own gateway so you, the admin, can test it, and DNS if you run a server for them. Then it denies the private ranges, and permits everything else.',
-          cues: { twist5: 'twist', gateway5: 'gateway', inside5: 'inside', zero5k3: 'zero#3', private5: 'private', first5: 'first', dhcp5: 'dhcp', gw5k2: 'gateway#2', dns5: 'dns', denies5: 'denies', everything5: 'everything' },
+          cues: { twist5: 'twist', gateway5: 'gateway', inside5: 'inside', zero5k3: 'zero#3', private5: 'private', first5: 'first', dhcp5: 'dhcp', gw5k2: 'gateway#2', dns5: 'dns', denies5: 'denies', permits5: 'permits', everything5: 'everything' },
         },
         // b6
         {
@@ -746,7 +746,7 @@ const LESSON_2_3B = {
         // b7
         {
           say: 'One more limit. Portals can only redirect plain HTTP requests. If a browser goes straight to an HTTPS site, the network would have to pretend to be that site to redirect it. But it can\'t show that site\'s certificate, its digital ID card, so the browser warns that something\'s wrong. That\'s why devices rely on that automatic test address.',
-          cues: { limit7: 'limit', http7: 'http', https7: 'https', pretend7: 'pretend', warning7: 'warns', id7: 'id', rely7: 'rely' },
+          cues: { limit7: 'limit', http7: 'http', https7: 'https', pretend7: 'pretend', cert7: 'certificate', warning7: 'warns', id7: 'id', rely7: 'rely' },
         },
         // b8
         {
@@ -850,7 +850,7 @@ const LESSON_2_3B = {
         // b3
         {
           say: 'A broadcast never crosses a router, so it only works when the access point and the controller share a subnet. At headquarters, LAP1 and WLC1 share VLAN sixty, so a broadcast finds it, which is exactly what you\'ll watch in Lab thirty-three. Put the controller on another subnet, or at another site, and the access point needs option forty-three or DNS instead.',
-          cues: { share3: 'share', router3: 'router', broadcast3: 'broadcast#2', thirtythree3: 'thirtythree', subnet3b: 'subnet#2', fortythree3: 'fortythree' },
+          cues: { bcast3: 'broadcast', router3: 'router', share3: 'share', subnet3a: 'subnet', hq3: 'headquarters', share3b: 'share#2', broadcast3: 'broadcast#2', thirtythree3: 'thirtythree', subnet3b: 'subnet#2', fortythree3: 'fortythree', dns3: 'dns' },
         },
         // b4
         {
@@ -900,7 +900,7 @@ const LESSON_2_3B = {
         // b2
         {
           say: 'That central path makes VLAN mapping and roaming simple: every access point\'s traffic appears in one place. It\'s also why the controller\'s switch port is a trunk. It carries VLAN sixty untagged, as the native VLAN, for the tunnels, and VLAN ten tagged, for staff traffic.',
-          cues: { central2: 'central', roaming2: 'roaming', place2: 'place', port2: 'port', trunk2: 'trunk', untagged2: 'untagged', tunnels2: 'tunnels', tagged2: 'tagged', staff2: 'staff' },
+          cues: { central2: 'central', roaming2: 'roaming', place2: 'place', port2: 'port', trunk2: 'trunk', sixty2: 'sixty', untagged2: 'untagged', tunnels2: 'tunnels', ten2: 'ten', tagged2: 'tagged', staff2: 'staff' },
         },
         // b3
         {
@@ -915,12 +915,12 @@ const LESSON_2_3B = {
         // b5
         {
           say: 'So access points there can run in FlexConnect mode, with local switching. The controller still manages them, but client traffic goes straight onto the local switch, and if the WAN link drops, those clients can keep working. Careful with the names: local mode sends client traffic to the controller; local switching keeps it at the branch. They sound alike, but they\'re opposites.',
-          cues: { flexconnect5: 'flexconnect', switching5: 'switching', manages5: 'manages', straight5: 'straight', drops5: 'drops', working5: 'working', careful5: 'careful', opposites5: 'opposites' },
+          cues: { flexconnect5: 'flexconnect', switching5: 'switching', manages5: 'manages', straight5: 'straight', drops5: 'drops', working5: 'working', careful5: 'careful', lmode5: 'mode#2', lctrl5: 'controller#2', lsw5: 'switching#2', lbranch5: 'branch', opposites5: 'opposites' },
         },
         // b6
         {
           say: 'And a third model: cloud-managed access points. The controller\'s job moves to a vendor\'s cloud dashboard. The access points forward traffic locally, and only management goes to the cloud. On the exam, the big split is still autonomous against lightweight.',
-          cues: { cloudmanaged6: 'cloudmanaged', dashboard6: 'dashboard', locally6: 'locally', management6: 'management', exam6: 'exam', two6: 'lightweight' },
+          cues: { cloudmanaged6: 'cloudmanaged', dashboard6: 'dashboard', locally6: 'locally', management6: 'management', exam6: 'exam', auton6: 'autonomous', two6: 'lightweight' },
         },
       ],
     },
@@ -934,7 +934,7 @@ const LESSON_2_3B = {
         // b0
         {
           say: 'Side by side. Configuration: on each access point, against once, on the controller. Needs: nothing else, against a controller, which can be hardware, virtual, or in the cloud.',
-          cues: { side0: 'side', configuration0: 'configuration', each0: 'each', once0: 'once', needs0: 'needs', else0: 'else', hardware0: 'hardware' },
+          cues: { side0: 'side', configuration0: 'configuration', each0: 'each', once0: 'once', needs0: 'needs', else0: 'else', hardware0: 'hardware', virtual0: 'virtual', cloud0: 'cloud' },
         },
         // b1
         {
@@ -1026,7 +1026,7 @@ const LESSON_2_3B = {
       beats: [
         // b0
         {
-          say: 'Here\'s Dana\'s whiteboard again, with every answer. The vet who left: eight oh two dot one X, so one disabled account locks out one person. The new tablets: the card reader gets its own network, and Staff runs transition mode until the old laptops are gone.',
+          say: 'Here\'s Dana\'s whiteboard again, with every answer. The vet who left: eight oh two dot one X, so one disabled account locks out one person. The new tablets: the card reader gets its own network, and Staff, with its new logins, runs transition mode until the old laptops are gone.',
           cues: { whiteboard0: 'whiteboard', vet0: 'vet', disabled0: 'disabled', tablets0: 'tablets', network0: 'network', transition0: 'transition', gone0: 'gone' },
         },
         // b1

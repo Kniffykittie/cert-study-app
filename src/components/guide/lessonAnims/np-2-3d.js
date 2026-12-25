@@ -10,24 +10,26 @@
 // Drawings that live here (EXPORTED for np-2-3e / np-2-3f; every one is presentational: opacities / progress values in,
 // no cue reading): WB_DECK_23B (the whiteboard deck), PromiseRow (+ PROMISE_TEXT), ClientList, KeyChip (+ keyChipW),
 // KeyGlyph, PersonGlyph, RecordingFile, GuessBox (+ guessGeo), GenGrid (+ genGeo), WpsCard (+ wpsGeo), AirScene (+ AIR),
-// W2 (wpa2's ladder geometry). Local: HandshakeLadder (MsgLadder + numbered slots), FrameLoop, Wpa3List, SaeCross,
+// W2 (wpa2's ladder geometry). Local: SameLock + JobOrder (air b0: the shared WPA2-Personal, job two moving ahead of job
+// one), HeroFrame + KeyMachine (wpa2 b0–b1: the big frame, AES lock, CCMP bracket, check; passphrase → key),
+// HighSecurity (wpa3 b5), HandshakeLadder (MsgLadder + numbered slots), FrameLoop, Wpa3List, SaeCross,
 // MgmtChips, FakeChip, Cafe, StepPath, GhzRow, PlanList, LoopArc, SpeechBubble, WiredInset, HouseOutline, Spinner.
 // Deviations from the plan's coordinates (each to clear a collision the lint or the frames showed): the open's desktop
 // key chip (320, 268) and SSID tag (320, 312) (the plan's 300 / 340 put the SSID pill over the key glyphs above the
 // devices; the SSID fades at «fix» so the "update" tags stay clear); the client log x 592–934 from y 70 (six entries at a
 // 25 pitch + the "which one is the vet?" footer inside the window, clear of the vet's phone); wpa3's narrowed ladder xs
-// [110, 490] (ExamAP's head clear of the list card at x 548); air's "what-if" label right of the attacker (the frame bar
+// [110, 490] (ExamAP's head clear of the list card at x 548); air's "eavesdropper" label right of the laptop (the frame bar
 // sits above it); the phone GuessBox 12 lower (clear of the file). (ClientList is drawn in np-1-4 LogLines' look — tinted window, mono
 // MACs — but built here: a desktop entry "…a1:4c · knows the passphrase ✓" in mono 19 is ≈ 350 units, wider than the
 // plan's 280-unit window, so the MAC is mono and the verdict proportional, end-anchored, as LogLines' `verdict` does.)
 // Colours: red only for a fault the narration names (the vet's phone still joining, WEP / TKIP broken, the passphrase
 // found, the session decrypted, the fake disconnect's break, the WPS PIN giving up the passphrase); amber = a what-if /
-// change / weak point (attackers are amber dashed ghosts tagged "what-if"); neutral ✕ = blocked by design. Never scale
+// change / weak point (attackers are amber dashed ghosts labelled "attacker"); neutral ✕ = blocked by design. Never scale
 // text: labels ≥ 20 desktop / ≥ 19 phone units, mono ≥ 19.
 import { KIT, registerAnims, easeInOut, backOut } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
 import { MsgLadder, PacketBar } from '@/components/guide/lessonAnims/np-1-4'
-import { DockChip } from '@/components/guide/lessonAnims/np-1-5'
+import { DockChip, dockChipBox } from '@/components/guide/lessonAnims/np-1-5'
 import { Dev, Lt, Hull, StoryGlyph } from '@/components/guide/lessonAnims/np-1-6'
 import { textW } from '@/components/guide/lessonAnims/np-1-8'
 import { TagPill } from '@/components/guide/lessonAnims/np-2-1a'
@@ -47,8 +49,13 @@ const monoW = (text, s = 19) => String(text ?? '').length * s * 0.6
 // a one-shot 0 → 1 → 0 pulse; safe for since() = ±Infinity
 const bumpK = (s, dur = 1) => (Number.isFinite(s) && s >= 0 && s <= dur ? Math.sin((Math.PI * s) / dur) : 0)
 const pk = (A, key, dur = 1, delay = 0) => bumpK(A.since(key) - delay, dur)
-// typing progress (≈ 22 characters a second, at least 0.35 s, at most 1.2 s)
-const tp = (A, key, text, delay = 0) => A.p(key, Math.min(1.2, Math.max(0.35, String(text || '').length / 22)), delay, lin)
+// typing progress: a label of 16 characters or fewer appears complete on its cue (never a half-typed "tr"); a longer one
+// types quickly (at most 0.5 s up to 30 characters, 0.8 s beyond), so it never lags behind the voice
+const tp = (A, key, text, delay = 0) => {
+  const n = String(text || '').length
+  if (n <= 16) return A.p(key, 0.01, delay) > 0 ? 1 : 0
+  return A.p(key, n <= 30 ? Math.min(0.5, n / 48) : 0.8, delay, lin)
+}
 const fi = (A, key, dur = 0.4, delay = 0) => A.p(key, dur, delay)
 const fo = (A, key, dur = 0.4, delay = 0) => 1 - A.p(key, dur, delay)
 const popK = (A, key) => mix(0.6, 1, A.p(key, 0.35, 0, backOut))
@@ -106,15 +113,15 @@ function Arw({ a, b, p = 1, o = 1, c = PRI, w = 2.6, dash }) {
     </g>
   )
 }
-// a small amber "what-if" label (the first time an attacker appears in a scene, A1)
-const WhatIf = ({ x, y, o = 1, anchor = 'middle' }) => <Line x={x} y={y} text="what-if" o={o} s={19} w={800} anchor={anchor} fill={WARN} />
-// the vet's / an attacker's laptop as a ghost (amber dashed) with its what-if label above
-function Attacker({ P, x, y, o = 1, kind = 'laptop', label = 1, labelAt, t, reduced }) {
+// the amber label of the dashed laptop: what it is ("attacker", or the word the narration uses)
+const WhoTag = ({ x, y, o = 1, anchor = 'middle', text = 'attacker' }) => <Line x={x} y={y} text={text} o={o} s={19} w={800} anchor={anchor} fill={WARN} />
+// an attacker's laptop as a ghost (amber dashed) with its label above
+function Attacker({ P, x, y, o = 1, kind = 'laptop', label = 1, labelAt, text, t, reduced }) {
   if (o <= 0.001) return null
   return (
     <g opacity={o} data-obj="attacker">
       <Client P={P} kind={kind} x={x} y={y} ghost={1} t={t} reduced={reduced} />
-      {label > 0.001 && <WhatIf x={labelAt ? labelAt[0] : x} y={labelAt ? labelAt[1] : y - (kind === 'laptop' ? 30 : 40)} o={label} anchor={labelAt?.[2] || 'middle'} />}
+      {label > 0.001 && <WhoTag text={text} x={labelAt ? labelAt[0] : x} y={labelAt ? labelAt[1] : y - (kind === 'laptop' ? 30 : 40)} o={label} anchor={labelAt?.[2] || 'middle'} />}
     </g>
   )
 }
@@ -334,7 +341,7 @@ export function RecordingFile({ P, x, y, w, o = 1, open = 1, title = 'recorded j
         const hs = L.hiSub && L.text.indexOf(L.hiSub)
         return (
           <g key={i} opacity={lo}>
-            {L.hiSub && hs >= 0 && dflt(L.hi, 0) > 0.001 && glowR(x0 + 16 + boldW(L.text.slice(0, hs), 19) * 0.9 - 2, ly - 18, boldW(L.hiSub, 19) * 0.9 + 4, 24, L.hi, 6)}
+            {L.hiSub && hs >= 0 && dflt(L.hi, 0) > 0.001 && glowR(x0 + 16 + boldW(L.text.slice(0, hs), 19) * 0.97 - 1, ly - 18, boldW(L.hiSub, 19) * 0.95 + 2, 24, L.hi, 6)}
             <Txt x={x0 + 16} y={ly} s={19} w={700} anchor="start" fill={L.fault ? FAULT_TEXT : PRI}>{shown}</Txt>
             {i === 1 && passX > 0.001 && <XBadge x={x0 + W - 22} y={ly - 6} s={0.5} o={passX} tone="neutral" />}
           </g>
@@ -373,7 +380,7 @@ export function guessGeo(P) {
     ? { box: [24, 462, 516, 582], title: [40, 488], guess: [40, 520], f: [40, 556], chip: [428, 550] }
     : { box: [520, 320, 920, 440], title: [536, 346], guess: [536, 378], f: [536, 414], chip: [846, 408] }
 }
-export function GuessBox({ P, o = 1, titleO = 1, title = 'offline, at home', guess, fO = 0, chip, cmp }) {
+export function GuessBox({ P, o = 1, titleO = 1, title = 'offline, at home', example = 0, guess, fO = 0, chip, cmp }) {
   if (o <= 0.001) return null
   const G = guessGeo(P)
   const [bx0, by0, bx1, by1] = G.box
@@ -383,6 +390,7 @@ export function GuessBox({ P, o = 1, titleO = 1, title = 'offline, at home', gue
     <g opacity={o} data-obj="guess box">
       <rect x={bx0} y={by0} width={bx1 - bx0} height={by1 - by0} rx="12" fill={SURF} stroke={SEC} strokeWidth="2" />
       <Txt x={G.title[0]} y={G.title[1]} s={19} w={800} anchor="start" fill={SEC} o={titleO}>{title}</Txt>
+      <Txt x={P ? 412 : bx1 - 16} y={G.title[1]} s={19} w={700} anchor="end" fill={SEC} o={example}>a weak example</Txt>
       {guess && dflt(guess.o) > 0.001 && (
         <g opacity={dflt(guess.o)}>
           <Txt x={G.guess[0]} y={G.guess[1]} s={19} w={700} anchor="start">guess:</Txt>
@@ -396,9 +404,9 @@ export function GuessBox({ P, o = 1, titleO = 1, title = 'offline, at home', gue
           <TagPill x={cAt[0]} y={cAt[1] - 6} text={chip.text} anchor="middle" fault={cmp?.found} />
           {cmp && dflt(cmp.o) > 0.001 && (
             <g opacity={dflt(cmp.o)}>
-              <Txt x={cAt[0] - 70} y={cAt[1]} s={22} w={900} fill={cmp.found ? FAULT_TEXT : PRI}>{cmp.mark}</Txt>
+              <Txt x={cAt[0] - (P ? 58 : 70)} y={cAt[1]} s={22} w={900} fill={cmp.found ? FAULT_TEXT : PRI}>{cmp.mark}</Txt>
               {cmp.found
-                ? <TagPill x={cAt[0] - 92} y={cAt[1] - 6} text="found" anchor="end" fault />
+                ? <TagPill x={cAt[0] - (P ? 72 : 92)} y={cAt[1] - 6} text="found" anchor="end" fault />
                 : <XBadge x={cAt[0] - 100} y={cAt[1] - 6} s={0.6} tone="neutral" />}
             </g>
           )}
@@ -412,7 +420,8 @@ export function GuessBox({ P, o = 1, titleO = 1, title = 'offline, at home', gue
 // GenGrid (air b3–b4): generation × form
 // ====================================================================================================================
 // GenGrid({ P, o, frameO, rows: [{ o, hi }] (WPA2, WPA3 heads), cols: [{ o, hi, subP, dim }] (Personal, Enterprise),
-//   cells: [o x4] (row-major), brackets: { row, col }, tags: { gen: { o, check }, who: { o }, next: { o } } }).
+//   cells: [o x4] (row-major), brackets: { row, col }, tags: { gen: { o, check, glow }, who: { o }, job: { o } } }): `job` = the "job one: the vet" pill
+//   beside "who gets in" (the whole header row lights with it, cols[].hi).
 //   Desktop x 280–900, y 150–420: row heads x 280–380, columns 390–640 / 650–900; column heads y 152–216, rows y 224–316 /
 //   324–416. Phone x 24–516, y 120–480: row heads x 24–118, columns 126–318 / 326–516.
 const GEN_ROWS = ['WPA2', 'WPA3'], GEN_COLS = ['Personal', 'Enterprise']
@@ -485,6 +494,7 @@ export function GenGrid({ P, o = 1, rows = [], cols = [], cells = [], brackets =
   if (tg.gen && dflt(tg.gen.o, 0) > 0.001) {
     const at = P ? [24, 512, 'start'] : [G.rh[0] - 20, 286, 'end']
     els.push(<g key="tgen" opacity={dflt(tg.gen.o, 0)}>
+      {glowR(P ? at[0] - 4 : at[0] - 146, at[1] - 20, 150, 50, dflt(tg.gen.glow, 0), 8)}
       <Line x={at[0]} y={at[1]} text="how well frames" p={dflt(tg.gen.p)} w={700} anchor={at[2]} />
       <Line x={at[0]} y={at[1] + 24} text="are protected" p={clamp(dflt(tg.gen.p) * 2 - 1)} w={700} anchor={at[2]} />
       {dflt(tg.gen.check, 0) > 0.001 && <g opacity={dflt(tg.gen.check, 0)}>
@@ -493,33 +503,39 @@ export function GenGrid({ P, o = 1, rows = [], cols = [], cells = [], brackets =
       </g>}
     </g>)
   }
-  if (tg.who && dflt(tg.who.o, 0) > 0.001) els.push(<TagPill key="twho" x={(G.cols[0][0] + G.cols[1][1]) / 2} y={P ? 84 : 116} text="who gets in" anchor="middle" o={dflt(tg.who.o, 0)} p={dflt(tg.who.p)} />)
-  if (tg.next && dflt(tg.next.o, 0) > 0.001) els.push(<TagPill key="tnext" x={(G.cols[1][0] + G.cols[1][1]) / 2} y={P ? 500 : 446} text="next: logins" anchor="middle" o={dflt(tg.next.o, 0)} p={dflt(tg.next.p)} />)
+  if (tg.who && dflt(tg.who.o, 0) > 0.001) els.push(<TagPill key="twho" x={P ? 126 : (G.cols[0][0] + G.cols[1][1]) / 2} y={P ? 84 : 116} text="who gets in" anchor={P ? 'start' : 'middle'} o={dflt(tg.who.o, 0)} p={dflt(tg.who.p)} />)
+  if (tg.job && dflt(tg.job.o, 0) > 0.001) els.push(<TagPill key="tjob" x={P ? 276 : 730} y={P ? 84 : 116} text="job one: the vet" anchor="start" warn={1} o={dflt(tg.job.o, 0)} glow={dflt(tg.job.glow, 0)} />)
   return <g opacity={o} data-obj="gen grid">{els}</g>
 }
 
 // ====================================================================================================================
 // WpsCard (migrate b4)
 // ====================================================================================================================
-// WpsCard({ P, o, press (0..1 the button press), digitsO, split (0..1), fill: [left 0..1, right 0..1], splitTag, clock,
-//   pass: { o, k (0..1 pop-out) }, off (0..1 the switch flips), router }) — desktop x 240–720, y 150–420; phone x 24–516,
-//   y 200–480.
+// WpsCard({ P, t, reduced, o, press (0..1 the button press), digitsO, split (0..1), splitTag, fill: [left 0..1, right 0..1]
+//   (a half's digits spin while it is being guessed, then lock), counts: [left o, right o] ("10,000" + "1,000"; the eighth
+//   digit greys out as the checksum with the right count), total ("11,000 tries"), million ("instead of 10,000,000"),
+//   clock, pass: { o, k (0..1 pop-out) }, off (0..1 the switch flips), router }) — desktop card x 240–720, y 128–460;
+//   phone x 24–516, y 150–520.
 export function wpsGeo(P) {
   return P
-    ? { box: [24, 200, 516, 480], btn: [52, 236], title: [80, 243], sw: [458, 236], digY: 274, digW: 40, digG: 6, split: 26, cx: 270, splitTag: 384, clock: [110, 436], pass: [[380, 436], [380, 524]], router: [270, 576] }
-    : { box: [240, 150, 720, 420], btn: [278, 188], title: [306, 195], sw: [664, 188], digY: 236, digW: 44, digG: 8, split: 30, cx: 480, splitTag: 326, clock: [330, 380], pass: [[600, 380], [812, 300]], router: [480, 470] }
+    ? { box: [24, 150, 516, 520], btn: [52, 188], title: [80, 195], sw: [458, 188], digY: 262, digW: 40, digG: 6, split: 26, cx: 270, splitTag: 244, cnt: 346, note: 372, total: [138, 416], inst: [242, 423], clock: [110, 476], pass: [[380, 470], [380, 552]], router: [270, 606] }
+    : { box: [240, 128, 720, 460], btn: [278, 164], title: [306, 171], sw: [664, 164], digY: 230, digW: 44, digG: 8, split: 30, cx: 480, splitTag: 214, cnt: 318, note: 344, total: [354, 384], inst: [458, 391], clock: [330, 436], pass: [[600, 430], [812, 330]], router: [480, 494] }
 }
-export function WpsCard({ P, o = 1, press = 0, digitsO = 0, split = 0, fill = [0, 0], splitTag = 0, clock = 0, pass = {}, off = 0, router = 0, routerP = 1 }) {
+const PIN = '73950219'
+export function WpsCard({ P, t = 0, reduced, o = 1, press = 0, digitsO = 0, split = 0, fill = [0, 0], splitTag = 0, counts = [0, 0], total = 0, million = 0, clock = 0, pass = {}, off = 0, router = 0, routerP = 1 }) {
   if (o <= 0.001) return null
   const G = wpsGeo(P)
   const [x0, y0, x1, y1] = G.box
-  const total = 8 * G.digW + 6 * G.digG + mix(G.digG, G.split, clamp(split))
-  const dx0 = G.cx - total / 2
+  const wide = 8 * G.digW + 6 * G.digG + mix(G.digG, G.split, clamp(split))
+  const dx0 = G.cx - wide / 2
+  const halfW = 4 * G.digW + 3 * G.digG
+  const hc = [dx0 + halfW / 2, dx0 + wide - halfW / 2]
   const pr = clamp(press)
   const pressIn = Math.sin(Math.PI * pr)
   const ofk = clamp(off)
   const pk_ = clamp(dflt(pass.k, 0))
   const pAt = lerp2(G.pass[0], G.pass[1], pk_)
+  const chkO = clamp(counts[1])
   return (
     <g opacity={o} data-obj="wps card">
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="14" fill={SURF} stroke={SEC} strokeWidth="2" />
@@ -543,19 +559,32 @@ export function WpsCard({ P, o = 1, press = 0, digitsO = 0, split = 0, fill = [0
           {Array.from({ length: 8 }, (_, i) => {
             const half = i < 4 ? 0 : 1
             const x = dx0 + i * (G.digW + G.digG) + (half ? mix(0, G.split - G.digG, clamp(split)) : 0)
-            const f = clamp((dflt(fill[half], 0) * 4) - (i % 4))
+            const f = clamp(dflt(fill[half], 0))
+            const lockd = f >= 0.9 || reduced
+            const sum = i === 7 ? chkO : 0
+            const spin = (Math.floor(t * 14) * [3, 7, 9, 1, 7, 3, 1, 9][i] + i * 4) % 10
             return (
               <g key={i}>
-                <rect x={x} y={G.digY} width={G.digW} height={G.digW + 4} rx="6" fill={f > 0.5 ? tint(WARN, 18) : SURF} stroke={f > 0.5 ? WARN : SEC} strokeWidth="2" />
-                {f > 0.5 && <Txt x={x + G.digW / 2} y={G.digY + G.digW / 2 + 9} s={20} w={800} mono>{'73950216'[i]}</Txt>}
+                <rect x={x} y={G.digY} width={G.digW} height={G.digW + 4} rx="6" fill={f > 0.01 ? tint(sum > 0.5 ? SEC : WARN, 18) : SURF} stroke={f > 0.01 && sum < 0.5 ? WARN : SEC} strokeWidth="2" strokeDasharray={sum > 0.5 ? '5 4' : undefined} />
+                {f > 0.01 && <Txt x={x + G.digW / 2} y={G.digY + G.digW / 2 + 9} s={20} w={800} mono fill={sum > 0.5 ? SEC : PRI}>{lockd ? PIN[i] : String(spin)}</Txt>}
               </g>
             )
           })}
-          {[0, 1].map(h => dflt(fill[h], 0) >= 0.999 && <Check key={h} x={dx0 + (h ? 6 : 2) * (G.digW + G.digG) + (h ? G.split - G.digG : 0) - G.digG / 2} y={G.digY + G.digW + 30} s={0.6} />)}
-          {split > 0.001 && <line x1={G.cx} y1={G.digY - 8} x2={G.cx} y2={G.digY + G.digW + 12} stroke={PRI} strokeWidth="2.4" strokeDasharray="4 4" opacity={clamp(split)} />}
+          {split > 0.001 && <line x1={G.cx} y1={G.digY - 6} x2={G.cx} y2={G.digY + G.digW + 10} stroke={PRI} strokeWidth="2.4" strokeDasharray="4 4" opacity={clamp(split)} />}
         </g>
       )}
-      {splitTag > 0.001 && <Line x={G.cx} y={G.splitTag + (P ? 0 : 0)} text="checked separately" anchor="middle" o={splitTag} w={700} />}
+      {splitTag > 0.001 && <Line x={G.cx} y={G.splitTag} text="two halves, checked separately" anchor="middle" o={splitTag} w={700} />}
+      {/* the arithmetic: 10,000 + 1,000 = 11,000, not 10,000,000 */}
+      {counts[0] > 0.001 && <Txt x={hc[0]} y={G.cnt} s={24} w={900} o={counts[0]}>10,000</Txt>}
+      {chkO > 0.001 && (
+        <g opacity={chkO}>
+          <Txt x={G.cx} y={G.cnt} s={24} w={900}>+</Txt>
+          <Txt x={hc[1]} y={G.cnt} s={24} w={900}>1,000</Txt>
+          <Txt x={hc[1]} y={G.note} s={19} w={600} fill={SEC}>8th digit: a checksum</Txt>
+        </g>
+      )}
+      {total > 0.001 && <TagPill x={G.total[0]} y={G.total[1]} text="= 11,000 tries" anchor="middle" warn={1} o={total} glow={dflt(total) < 1 ? 1 - total : 0} />}
+      {million > 0.001 && <Txt x={G.inst[0]} y={G.inst[1]} s={19} w={700} anchor="start" fill={SEC} o={million}>instead of 10,000,000</Txt>}
       {clock > 0.001 && (
         <g opacity={clock}>
           <StoryGlyph kind="stopwatch" x={G.clock[0] - 36} y={G.clock[1] - 8} s={1} c={WARN} />
@@ -636,8 +665,8 @@ const glyphAt = (P, G, id) => {
   return [n.x, n.y - hh - 18]
 }
 const OPEN = {
-  d: { vetTag: [650, 120], counter: [640, 196], keyChip: [320, 268], ssid: [320, 312], ghostTag: [650, 140], cost: [650, 168], person: [[78, 400], [30, 400]], loop: [320, 430, 246, 34], loopTag: [320, 490], still: [700, 410], qAt: 0.2, which: [820, 308], file1: [620, 150], file2: [620, 230], bubble: [780, 330] },
-  p: { vetTag: [24, 470], counter: [510, 104], keyChip: [24, 446], ssid: [270, 300], ghostTag: [292, 462], cost: [292, 488], person: [[44, 412], [10, 412]], loop: [270, 404, 230, 26], loopTag: [270, 600], still: [276, 506], qAt: 0.18, which: [270, 412], file1: [24, 556], file2: [24, 582] },
+  d: { walk: [[320, 322], [716, 322]], counter: [640, 196], keyChip: [320, 268], ssid: [320, 312], ghostTag: [650, 140], cost: [650, 168], person: [[78, 400], [30, 400]], loop: [320, 430, 246, 34], loopTag: [320, 490], still: [700, 410], qAt: 0.2, which: [820, 308], file1: [620, 150], file2: [620, 230], bubble: [780, 330] },
+  p: { walk: [[270, 300], [150, 500]], counter: [500, 108], keyChip: [24, 446], ssid: [270, 300], ghostTag: [292, 462], cost: [270, 490], person: [[44, 412], [10, 412]], loop: [270, 404, 230, 26], loopTag: [270, 600], still: [276, 506], qAt: 0.18, which: [270, 412], file1: [24, 556], file2: [24, 582] },
 }
 function WifiOpen({ A, P }) {
   const t = A.t, R = A.reduced
@@ -648,7 +677,9 @@ function WifiOpen({ A, P }) {
   const cellO = mix(0.35, 1, fi(A, 'wifi0', 0.5))
   const phoneO = fi(A, 'phone0')
   const linkP = A.p('should0', 0.5, 0, easeInOut)
-  const b0TagsO = fo(A, P ? 'why1' : 'tell2')
+  const walkK = A.b > 0 ? 1 : A.p('vet0', 3.2, 0.5, easeInOut)
+  const walkAt = lerp2(g.walk[0], g.walk[1], walkK)
+  const walkO = A.b > 0 ? 0 : fi(A, 'vet0', 0.3) * fo(A, 'wifi0', 0.5)
   const counterO = fi(A, 'should0') * fo(A, 'tell2')
   // b1
   const qO = fi(A, 'why1') * fo(A, 'works1')
@@ -744,11 +775,13 @@ function WifiOpen({ A, P }) {
             )}
           </HqAir>
         </g>
-        {/* b0 tags (parking lot column) */}
-        <g opacity={b0TagsO}>
-          <Line x={g.vetTag[0]} y={g.vetTag[1]} text="a vet left last week" w={800} o={fi(A, 'vet0')} p={tp(A, 'vet0', 'a vet left last week')} />
-          <Line x={g.vetTag[0]} y={g.vetTag[1] + 24} text="on bad terms" w={800} o={fi(A, 'terms0')} p={tp(A, 'terms0', 'on bad terms')} />
-        </g>
+        {/* b0: the vet walks out of headquarters toward the parking lot */}
+        {walkO > 0.001 && (
+          <g opacity={walkO}>
+            <PersonGlyph x={walkAt[0]} y={walkAt[1] - (R ? 0 : Math.abs(Math.sin(walkK * Math.PI * 5)) * 5)} s={1.35} />
+            <Line x={walkAt[0]} y={walkAt[1] + 50} text="vet, last week" anchor="middle" w={800} />
+          </g>
+        )}
         {counterO > 0.001 && (P
           ? <g opacity={counterO}>
             <Line x={g.counter[0]} y={g.counter[1]} text="on Wi-Fi: 6" anchor="end" w={800} />
@@ -872,12 +905,90 @@ function Dock2({ P, o = 1, hi = 0, text = '2 · New tablets', mark = 'open', p =
 // ====================================================================================================================
 // 5 · air — Anyone in range (air-range)
 // ====================================================================================================================
+// b0's opening: headquarters' staff Wi-Fi beside the exam room, joined by the one thing they share ("WPA2-Personal"), and a
+// pulse that carries "what we find there" to headquarters on «applies here».
+const HQL = {
+  d: { box: [690, 184, 914, 334], ap: [802, 268], title: [802, 210], name: [802, 320], pill: [566, 280], a: [396, 280], b: [686, 280] },
+  p: { box: [330, 292, 516, 436], ap: [423, 372], title: [423, 316], name: [423, 424], pill: [400, 240], a: [186, 254], b: [423, 288] },
+}
+function SameLock({ P, A, t, R }) {
+  const o = fo(A, 'vet0')
+  const pillO = fi(A, 'personal0') * o, hqO = fi(A, 'hq0') * o
+  if (A.b > 0 || o <= 0.001) return null
+  const g = P ? HQL.p : HQL.d
+  const W = Math.round(boldW('WPA2-Personal', 19)) + 24
+  const lnA = A.p('personal0', 0.4), lnB = A.p('hq0', 0.5)
+  const pA = [g.pill[0] - W / 2, g.pill[1]], pB = P ? [g.b[0], g.pill[1] + 16] : [g.pill[0] + W / 2, g.pill[1]]
+  const sAp = sinceIn(A, 'applies0')
+  const q = sAp == null ? -1 : R ? 1 : sAp / 0.9
+  const seg = q < 0 || q > 1 ? null : q < 0.35 ? lerp2(g.a, pA, q / 0.35) : q > 0.65 ? lerp2(pB, g.b, (q - 0.65) / 0.35) : null
+  const okO = A.p('applies0', 0.3, 0.8, backOut)
+  return (
+    <g data-obj="same lock">
+      {hqO > 0.001 && (
+        <g opacity={hqO}>
+          {glowR(g.box[0], g.box[1], g.box[2] - g.box[0], g.box[3] - g.box[1], pk(A, 'applies0', 1.4, 0.7), 14)}
+          <rect x={g.box[0]} y={g.box[1]} width={g.box[2] - g.box[0]} height={g.box[3] - g.box[1]} rx="14" fill={SURF} stroke={SEC} strokeWidth="2.4" strokeDasharray="8 6" />
+          <Txt x={g.title[0]} y={g.title[1]} s={19} w={800} fill={SEC}>headquarters</Txt>
+          <ApCell P={P} x={g.ap[0]} y={g.ap[1]} t={t} reduced={R} arcs={1} />
+          <Txt x={g.name[0]} y={g.name[1]} s={19} w={800}>staff Wi-Fi</Txt>
+        </g>
+      )}
+      {pillO > 0.001 && <line x1={g.a[0]} y1={g.a[1]} x2={mix(g.a[0], pA[0], lnA)} y2={mix(g.a[1], pA[1], lnA)} stroke={PRI} strokeWidth="2.6" opacity={pillO} />}
+      {lnB > 0.001 && <line x1={pB[0]} y1={pB[1]} x2={mix(pB[0], g.b[0], lnB)} y2={mix(pB[1], g.b[1], lnB)} stroke={PRI} strokeWidth="2.6" opacity={hqO} />}
+      {pillO > 0.001 && <TagPill x={g.pill[0]} y={g.pill[1]} text="WPA2-Personal" anchor="middle" o={pillO} glow={pk(A, 'personal0', 1.2) + (q >= 0.3 && q <= 0.75 ? 1 : 0)} />}
+      {pillO > 0.001 && <Line x={g.pill[0]} y={g.pill[1] - 26} text="the same lock" anchor="middle" w={700} fill={SEC} o={hqO} />}
+      {seg && <circle cx={seg[0]} cy={seg[1]} r="7" fill={WARN} opacity={o} />}
+      {okO > 0.001 && <Check x={g.box[2] - 18} y={g.box[1] + 2} s={0.7 * okO} o={o} />}
+    </g>
+  )
+}
+// b0's job order: job one (the vet) stands on "the lock on every frame" = job two, so on «comes first» the two chips swap
+// places (each swings wide, so they never cover each other): job two on top, job one waiting under it.
+const JOBQ = {
+  d: { one: [730, 236], base: [730, 342], w: 300 },
+  p: { one: [270, 528], base: [270, 610], w: 330 },
+}
+function JobOrder({ P, A }) {
+  if (A.b > 0) return null
+  const g = P ? JOBQ.p : JOBQ.d
+  const out = fo(A, 'cable0', 0.3)
+  const oneO = fi(A, 'vet0') * out
+  if (oneO <= 0.001) return null
+  const k = A.p('comes0', 0.7, 0.2, easeInOut)
+  const T1 = '1 · Vet who left', T2 = '2 · New tablets'
+  const b1 = dockChipBox(P, T1, 0, 'start'), b2 = dockChipBox(P, T2, 0, 'start')
+  const H = b1.H
+  const c1 = [g.one[0] - b1.W / 2, g.one[1] - H / 2], c2 = [g.base[0] - b2.W / 2, g.base[1] + 1]
+  const swing = Math.sin(Math.PI * k) * 112
+  const at1 = [c1[0] - swing, mix(c1[1], c2[1], k)], at2 = [c2[0] + swing, mix(c2[1], c1[1], k)]
+  const stay = fo(A, 'comes0', 0.2)
+  const bO = fi(A, 'builds0') * out * stay
+  const [bx, by] = [g.base[0] - g.w / 2, g.base[1] - 34]
+  return (
+    <g data-obj="job order">
+      {bO > 0.001 && (
+        <g opacity={bO}>
+          <Arw a={[g.one[0], g.one[1] + H / 2 + 4]} b={[g.base[0], by - 4]} p={A.p('builds0', 0.4)} />
+          <Line x={g.one[0] + 14} y={(g.one[1] + H / 2 + by) / 2 + 6} text="builds on" w={700} fill={SEC} />
+          {glowR(bx, by, g.w, 74, pk(A, 'lock0', 1) + pk(A, 'protects0', 1.4), 12)}
+          <rect x={bx} y={by} width={g.w} height="74" rx="12" fill={SURF} stroke={PRI} strokeWidth="2.4" strokeDasharray={A.on('lock0') ? undefined : '7 6'} />
+          {A.on('lock0') && <g transform={`translate(${bx + 34} ${by + 17}) scale(${0.8 * popK(A, 'lock0')})`}><Glyph kind="lock" c={PRI} /></g>}
+          <Txt x={bx + 58} y={by + 26} s={20} w={800} anchor="start">{A.on('lock0') ? (A.on('protects0') ? 'the lock on every frame' : 'the lock') : ''}</Txt>
+        </g>
+      )}
+      <DockChip P={P} text={T1} x={at1[0]} y={at1[1]} anchor="start" o={oneO * mix(1, 0.6, k)} hi={pk(A, 'vet0', 1.2)} />
+      {fi(A, 'job0') > 0.001 && <DockChip P={P} text={T2} x={at2[0]} y={at2[1]} anchor="start" o={fi(A, 'job0') * out} hi={pk(A, 'job0', 1.2) + pk(A, 'comes0', 0.9, 0.5)} />}
+    </g>
+  )
+}
 function AirRange({ A, P }) {
   const t = A.t, R = A.reduced
   const g = P ? AIR.p : AIR.d
   const airO = fo(A, 'history2')
   // b0 · the cable and the air
   const cellO = mix(0.35, 0.6, fi(A, 'protects0', 0.6))
+  const apHi = A.b === 0 ? pk(A, 'examap0', 1.2) : 0
   const insetO = fi(A, 'cable0') * fo(A, 'wifi0')
   const sCab = sinceIn(A, 'cable0')
   const runK = sCab == null ? 0 : ((sCab % 1.3) / 0.8)
@@ -905,8 +1016,10 @@ function AirRange({ A, P }) {
   const lapKey = { text: 'key', o: keyO, at: P ? [80, g.lap[1]] : [160, g.lap[1]] }
   return (
     <g>
-      <AirScene P={P} t={t} reduced={R} o={airO} cellO={cellO} under={under} lap={{ linkO: airK, flow: P ? airK : 0, keyChip: lapKey }}>
-        <Line x={g.tag[0]} y={g.tag[1]} text="main clinic · Part 1" o={fi(A, 'clinic0')} p={tp(A, 'clinic0', 'main clinic · Part 1')} w={700} fill={SEC} />
+      <AirScene P={P} t={t} reduced={R} o={airO} cellO={cellO} cellHi={apHi} under={under} lap={{ linkO: airK, flow: P ? airK : 0, keyChip: lapKey }}>
+        <Line x={g.tag[0]} y={g.tag[1]} text="main clinic · last class" o={fi(A, 'clinic0')} p={tp(A, 'clinic0', 'main clinic · last class')} w={700} fill={SEC} />
+        <SameLock P={P} A={A} t={t} R={R} />
+        <JobOrder P={P} A={A} />
         <WiredInset P={P} o={insetO} run={runK} hand={A.p('eavesdropper0', 0.5)} handTag={fi(A, 'eavesdropper0', 0.4, 0.3)} t={t} />
         {/* frames in the air (desktop: labelled chips on an arc) */}
         {!P && airK > 0.001 && <Chip x={fp[0]} y={fp[1]} parts={[{ t: chipText, w: 74, mono: inFlightScr }]} s={0.75} o={airK * (q < 0.08 ? q / 0.08 : q > 0.92 ? (1 - q) / 0.08 : 1)} />}
@@ -916,7 +1029,7 @@ function AirRange({ A, P }) {
         {/* the what-if attacker outside the wall */}
         {attO > 0.001 && (
           <g opacity={attO}>
-            <Attacker P={P} x={g.attacker[0]} y={g.attacker[1]} t={t} reduced={R} labelAt={[g.attacker[0] + (P ? 32 : 38), g.attacker[1] + 7, 'start']} />
+            <Attacker P={P} x={g.attacker[0]} y={g.attacker[1]} t={t} reduced={R} text="eavesdropper" labelAt={P ? [g.attacker[0], g.attacker[1] - 28, 'middle'] : [g.attacker[0] + 38, g.attacker[1] + 7, 'start']} />
             <TagPill x={g.aTag[0]} y={g.aTag[1]} text="anyone in range" anchor="middle" warn={1} />
           </g>
         )}
@@ -927,7 +1040,7 @@ function AirRange({ A, P }) {
       </AirScene>
       <AirHistory A={A} P={P} />
       <GenGridScene A={A} P={P} />
-      <Dock2 P={P} o={fi(A, 'job0')} hi={pk(A, 'job0', 1)} />
+      <Dock2 P={P} o={A.b > 0 ? 1 : fi(A, 'comes0', 0.4, 1.0)} />
     </g>
   )
 }
@@ -961,6 +1074,10 @@ function AirHistory({ A, P }) {
     <g opacity={tlO}>
       {axP > 0.001 && <line x1={ax[0]} y1={ay} x2={mix(ax[0], ax[1], axP)} y2={ay} stroke={SEC} strokeWidth="3" strokeLinecap="round" />}
       <g transform={oldShift ? `translate(${oldShift} 0)` : undefined} opacity={P ? 1 - slide : 1}>
+        {[['WEP · 1999', 'wep2'], ['WPA (TKIP)', 'tkip2']].map(([tx, key], i) => {
+          const W = Math.round(boldW(tx, 19)) + 24
+          return <rect key={key} x={oldX[i] - W / 2} y={ay - 16} width={W} height="32" rx="16" fill="var(--background)" stroke={SEC} strokeWidth="2.2" strokeDasharray="6 5" opacity={fi(A, 'history2', 0.3, 0.3 + i * 0.25) * fo(A, key, 0.2)} />
+        })}
         <g opacity={oldDim}>
           {chip(oldX[0], ay, 'WEP · 1999', fi(A, 'wep2'), { p: tp(A, 'wep2', 'WEP · 1999'), x: brokenO })}
           {chip(oldX[1], ay, 'WPA (TKIP)', fi(A, 'tkip2'), { p: tp(A, 'tkip2', 'WPA (TKIP)'), x: brokenO })}
@@ -983,17 +1100,20 @@ function GenGridScene({ A, P }) {
   if (A.b < 3) return null
   const o = fi(A, 'forms3', 0.5, 0.2)
   const cells = [0, 1, 2, 3].map(i => fi(A, 'separate4', 0.3, i * 0.15))
+  // «the vet's job»: the whole "who gets in" row lights and holds; «how the frames are locked»: the generation column lights
+  const rowHi = clamp(pk(A, 'personal4', 1.6) + hold(A, 'vet4') * fo(A, 'locked4'))
+  const genHi = clamp(pk(A, 'generation4', 1.6) + hold(A, 'locked4'))
   return (
     <g>
       <GenGrid P={P} o={o}
-        rows={[{ hi: pk(A, 'generation4', 1.6) }, { hi: pk(A, 'generation4', 1.6) }]}
+        rows={[{ hi: genHi }, { hi: genHi }]}
         cols={[
-          { o: fi(A, 'personal3'), subP: tp(A, 'shared3', 'one shared passphrase'), hi: pk(A, 'personal4', 1.6) },
-          { o: fi(A, 'enterprise3'), subP: tp(A, 'person3', 'a login per person'), hi: pk(A, 'personal4', 1.6), dim: A.p('next4', 0.5) },
+          { o: fi(A, 'personal3'), subP: tp(A, 'shared3', 'one shared passphrase'), hi: rowHi },
+          { o: fi(A, 'enterprise3'), subP: tp(A, 'person3', 'a login per person'), hi: rowHi },
         ]}
         cells={cells}
         brackets={{ row: A.p('separate4', 0.5, 0.6), col: A.p('separate4', 0.5, 0.6) }}
-        tags={{ gen: { o: fi(A, 'generation4'), p: tp(A, 'generation4', 'how well frames are protected'), check: fi(A, 'protected4') }, who: { o: fi(A, 'personal4'), p: tp(A, 'personal4', 'who gets in') }, next: { o: fi(A, 'next4'), p: tp(A, 'next4', 'next: logins') } }}
+        tags={{ gen: { o: fi(A, 'generation4'), p: tp(A, 'generation4', 'how well frames are protected'), check: fi(A, 'protected4'), glow: fi(A, 'locked4') }, who: { o: fi(A, 'personal4'), p: tp(A, 'personal4', 'who gets in') }, job: { o: fi(A, 'vet4'), glow: pk(A, 'vet4', 1.2) + pk(A, 'next4', 1.2) } }}
       />
     </g>
   )
@@ -1050,8 +1170,8 @@ function HandshakeLadder({ P, t, reduced, xs, top, pitch, headY, lifeTo, actorsO
     </g>
   )
 }
-// scrambled frame chips between the lifelines (desktop chips; phone dots)
-function FrameLoop({ P, t, reduced, x0, x1, y, o = 1, n = 2 }) {
+// scrambled frame chips between the lifelines
+function FrameLoop({ t, reduced, x0, x1, y, o = 1, n = 2 }) {
   if (o <= 0.001) return null
   return (
     <g opacity={o} aria-hidden="true">
@@ -1059,35 +1179,178 @@ function FrameLoop({ P, t, reduced, x0, x1, y, o = 1, n = 2 }) {
         const q = reduced ? 0.35 + i * 0.3 : ((t / 1.6) + i / n) % 1
         const x = mix(x0, x1, q)
         const fade = q < 0.1 ? q / 0.1 : q > 0.9 ? (1 - q) / 0.1 : 1
-        return P
-          ? <circle key={i} cx={x} cy={y} r="6" fill={PRI} opacity={fade} />
-          : <Chip key={i} x={x} y={y} parts={[{ t: scrText('frame', t + i, reduced), w: 74, mono: true }]} s={0.75} o={fade} />
+        return <Chip key={i} x={x} y={y} parts={[{ t: scrText('frame', t + i, reduced), w: 74, mono: true }]} s={0.75} o={fade} />
       })}
+    </g>
+  )
+}
+// b0–b1's hero: ONE frame, big, on screen from the first moment. b0: readable until the AES lock lands on its payload and
+// scrambles it; CCMP's bracket wraps the whole frame; the check slides into its slot. b1: it steps down and the key (worked
+// out from the passphrase) plugs into its lock.
+const HERO = {
+  d: { x: 130, w: [140, 400, 160], y: [214, 410], h: 80, s: 26, brY: 176, ccmp: [480, 146], cap: [470, 328], chg: [830, 328], minis: [[190, 392], [500, 392]], miniW: 270 },
+  p: { x: 24, w: [112, 250, 130], y: [286, 544], h: 80, s: 22, brY: 246, ccmp: [270, 214], cap: [261, 402], chg: [516, 402], minis: [[24, 492], [282, 492]], miniW: 234 },
+}
+const PAY = 'patient: Rex'
+function HeroFrame({ A, P, t, R }) {
+  const o = fo(A, 'joins2')
+  if (o <= 0.001 || A.b > 2) return null
+  const g = P ? HERO.p : HERO.d
+  const k = A.p('#1', 0.7, 0, easeInOut)
+  const b0 = 1 - clamp(k * 2.5)
+  const y = mix(g.y[0], g.y[1], k), h = g.h
+  const xs = [g.x, g.x + g.w[0], g.x + g.w[0] + g.w[1]], xEnd = xs[2] + g.w[2]
+  const cy = y + h / 2
+  // the lock drops onto the payload's top edge and stamps it
+  const drop = A.p('aes0', 0.35, 0, x => x * x)
+  const amt = A.p('aes0', 0.7, 0.3, lin)
+  const stamp = pk(A, 'aes0', 0.8, 0.3)
+  const sweep = sinceIn(A, 'scramble0')
+  const sw = sweep != null && A.b === 0 && sweep < 1.2 ? sweep / 1.2 : null
+  const chk = A.p('check0', 0.5, 0, backOut), chkO = fi(A, 'check0', 0.25)
+  const chg = fi(A, 'changed0') * b0
+  const side = mix(1, 0.45, k)
+  const lbl = (tx, i, q = 1) => <Txt x={xs[i] + g.w[i] / 2} y={cy + g.s * 0.36} s={P ? 21 : 24} w={800} o={q}>{tx}</Txt>
+  const chars = PAY.split('')
+  const cw = g.s * 0.6, px0 = xs[1] + g.w[1] / 2 - (chars.length * cw) / 2 + (P ? 14 : 16), ty = cy + g.s * 0.36 + 6
+  const done = amt * (chars.length + 3)
+  const useK = A.p('uses1', 0.6, 0, easeInOut)
+  const aesW = Math.round(boldW('AES', 21)) + 58
+  const aesX = xs[1] + g.w[1] / 2, aesY = mix(y - 70, y, drop)
+  const br = A.p('applies0', 0.7, 0, easeInOut)
+  const brO = fi(A, 'ccmp0') * b0
+  const bx0 = g.x - (P ? 0 : 10), bx1 = xEnd + (P ? 0 : 10), mid = (bx0 + bx1) / 2
+  return (
+    <g opacity={o} data-obj="hero frame">
+      {/* «each frame»: more frames, locked the same way */}
+      {g.minis.map(([mx, my], i) => {
+        const mo = fi(A, 'frame0', 0.35, i * 0.25) * b0
+        if (mo <= 0.001) return null
+        const slide = (1 - A.p('frame0', 0.5, i * 0.25)) * 24
+        return (
+          <g key={i} opacity={mo * 0.8} transform={`translate(0 ${-slide})`}>
+            <rect x={mx} y={my} width="70" height="36" rx="7" fill={tint(SEC, 16)} stroke={SEC} strokeWidth="2.2" />
+            <rect x={mx + 74} y={my} width={g.miniW - 74} height="36" rx="7" fill={SURF} stroke={SEC} strokeWidth="2.2" strokeDasharray="7 5" />
+            <g transform={`translate(${mx + 98} ${my + 14}) scale(0.62)`}><Glyph kind="lock" c={SEC} /></g>
+            <Txt x={mx + 74 + (g.miniW - 74) / 2 + 12} y={my + 25} s={19} w={700} mono fill={SEC}>{scrText(i ? 'next one' : 'each one', t + i, R)}</Txt>
+          </g>
+        )
+      })}
+      {/* CCMP's bracket around the whole frame */}
+      {brO > 0.001 && (
+        <g opacity={brO}>
+          {br > 0.001 && <path d={`M ${mix(mid, bx0, br)} ${br > 0.98 ? y - 6 : g.brY} L ${mix(mid, bx0, br)} ${g.brY} L ${mix(mid, bx1, br)} ${g.brY} L ${mix(mid, bx1, br)} ${br > 0.98 ? y - 6 : g.brY}`} fill="none" stroke={PRI} strokeWidth="2.8" strokeLinejoin="round" />}
+          <TagPill x={g.ccmp[0]} y={g.ccmp[1]} text="CCMP" anchor="middle" dashed={br < 0.5} glow={pk(A, 'ccmp0', 1.2) + pk(A, 'applies0', 1.4)} />
+          {br > 0.001 && <line x1={mid} y1={g.ccmp[1] + 16} x2={mid} y2={g.brY} stroke={PRI} strokeWidth="2.8" />}
+        </g>
+      )}
+      {/* the frame */}
+      <g opacity={side}>
+        <rect x={xs[0] + 2} y={y} width={g.w[0] - 4} height={h} rx="9" fill={tint(SEC, 16)} stroke={PRI} strokeWidth="2.6" />
+        {lbl('header', 0)}
+        <rect x={xs[2] + 2} y={y} width={g.w[2] - 4} height={h} rx="9" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="7 6" opacity={0.7 * (1 - chkO)} />
+        {chkO > 0.001 && (
+          <g opacity={chkO} transform={`translate(${(1 - chk) * (P ? 0 : 46)} ${(1 - chk) * (P ? 34 : 0)})`}>
+            {glowR(xs[2] + 2, y, g.w[2] - 4, h, pk(A, 'check0', 1.2) + pk(A, 'changed0', 1.2), 9)}
+            <rect x={xs[2] + 2} y={y} width={g.w[2] - 4} height={h} rx="9" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+            {lbl('check', 2)}
+          </g>
+        )}
+      </g>
+      {glowR(xs[1] + 2, y, g.w[1] - 4, h, stamp + pk(A, 'uses1', 1.2, 0.5), 9)}
+      <rect x={xs[1] + 2} y={y} width={g.w[1] - 4} height={h} rx="9" fill={SURF} stroke={PRI} strokeWidth="2.6" strokeDasharray={amt > 0.5 ? '8 6' : undefined} />
+      {sw != null && <rect x={mix(xs[1] + 6, xs[2] - 46, sw)} y={y + 5} width="40" height={h - 10} rx="7" fill={WARN} opacity={0.32 * Math.sin(Math.PI * sw)} />}
+      {chars.map((ch, i) => (ch === ' ' ? null : (
+        <text key={i} x={px0 + (i + 0.5) * cw} y={ty} fontSize={g.s} fontWeight="800" fontFamily="ui-monospace, monospace" textAnchor="middle" fill={PRI}>{done > i + 1 ? scrText(ch, t + i * 0.37, R) : ch}</text>
+      )))}
+      {/* the AES lock */}
+      {fi(A, 'aes0', 0.15) > 0.001 && (
+        <g opacity={fi(A, 'aes0', 0.15)} transform={`translate(${aesX} ${aesY}) scale(${1 + 0.18 * stamp})`}>
+          {glowR(-aesW / 2, -18, aesW, 36, pk(A, 'cipher0', 1.6), 18)}
+          <rect x={-aesW / 2} y="-18" width={aesW} height="36" rx="18" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+          <g transform={`translate(${-aesW / 2 + 22} 0) scale(0.75)`}><Glyph kind="lock" c={PRI} /></g>
+          <Txt x={12} y={8} s={21} w={900}>AES</Txt>
+        </g>
+      )}
+      {/* captions */}
+      {b0 > 0.001 && (P
+        ? <g opacity={b0 * fo(A, 'changed0', 0.3)}>
+          <Line x={g.cap[0]} y={g.cap[1]} text="AES = the cipher" anchor="middle" w={700} o={fi(A, 'cipher0', 0.2)} />
+          <Line x={g.cap[0]} y={g.cap[1] + 24} text="strong, widely trusted" anchor="middle" w={600} fill={SEC} o={fi(A, 'cipher0', 0.3, 0.9)} />
+        </g>
+        : <g opacity={b0 * fo(A, 'changed0', 0.3)}><Line x={g.cap[0] - 176} y={g.cap[1]} text="AES = the cipher" w={700} o={fi(A, 'cipher0', 0.2)} /><Line x={g.cap[0] - 18} y={g.cap[1]} text="· strong, widely trusted" w={600} fill={SEC} o={fi(A, 'cipher0', 0.3, 0.9)} /></g>)}
+      {chg > 0.001 && (
+        <g opacity={chg}>
+          <rect x={px0 + 2 * cw - 3} y={ty - g.s * 0.92} width={2 * cw + 6} height={g.s * 1.25} rx="5" fill="none" stroke={WARN} strokeWidth="3" />
+          <XBadge x={xEnd - 16} y={y + 6} s={0.7} tone="neutral" />
+          <Line x={g.chg[0]} y={g.chg[1]} text="changed → dropped" anchor="end" w={800} />
+        </g>
+      )}
+      {/* b1: the key feeds the lock */}
+      {useK > 0.001 && (() => {
+        const K = P ? KEYM.p : KEYM.d
+        const a = [K.key[0], K.key[1] + K.h / 2 + 4], b = [aesX, y - 22]
+        const bend = (a[1] + b[1]) / 2
+        const pts = P ? [[b[0], a[1]], b] : [a, [a[0], bend], [b[0], bend], b]
+        return <path d={pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0]} ${q[1]}`).join(' ')} fill="none" stroke={PRI} strokeWidth="3" strokeLinejoin="round" pathLength="1" strokeDasharray={`${useK} 1`} opacity={useK} />
+      })()}
+    </g>
+  )
+}
+// b1: the passphrase and the key as two big cards; ≠ between them, then "worked out" with bits running across
+const KEYM = {
+  d: { w: 280, h: 150, pass: [250, 210], key: [710, 210] },
+  p: { w: 340, h: 118, pass: [270, 158], key: [270, 396] },
+}
+function KeyMachine({ A, P, t, R }) {
+  const o = fo(A, 'joins2')
+  const pO = fi(A, 'passphrase1') * o, kO = fi(A, 'key1') * o
+  if (pO <= 0.001 || A.b > 2) return null
+  const g = P ? KEYM.p : KEYM.d
+  const mid = lerp2(g.pass, g.key, 0.5)
+  const work = A.p('worked1', 0.5, 0, easeInOut)
+  const from = P ? [g.pass[0], g.pass[1] + g.h / 2 + 8] : [g.pass[0] + g.w / 2 + 10, g.pass[1]]
+  const to = P ? [g.key[0], g.key[1] - g.h / 2 - 8] : [g.key[0] - g.w / 2 - 10, g.key[1]]
+  const neq = kO * fo(A, 'starting1', 0.3)
+  const sN = sinceIn(A, 'number1')
+  // the secret number: bits that settle left to right
+  const target = '1011 0010 1101'
+  const settled = A.b > 1 ? 99 : sN == null ? 0 : sN / 0.07
+  const bits = target.split('').map((ch, i) => (ch === ' ' || i < settled || R ? ch : (Math.floor(t * 12) * 7 + i * 5) % 3 ? '1' : '0')).join('')
+  const card = (c, o2, hi, title, glyph, body) => o2 > 0.001 && (
+    <g opacity={o2} transform={`translate(0 ${(1 - o2) * 10})`}>
+      {glowR(c[0] - g.w / 2, c[1] - g.h / 2, g.w, g.h, hi, 16)}
+      <rect x={c[0] - g.w / 2} y={c[1] - g.h / 2} width={g.w} height={g.h} rx="16" fill={SURF} stroke={PRI} strokeWidth="2.8" />
+      {glyph}
+      <Txt x={c[0] + (P ? 18 : 22)} y={c[1] + (P ? -10 : -12)} s={P ? 26 : 30} w={900}>{title}</Txt>
+      {body}
+    </g>
+  )
+  const by = P ? 32 : 40
+  return (
+    <g data-obj="key machine">
+      {card(g.pass, pO, pk(A, 'starting1', 1.6), 'passphrase',
+        <g transform={`translate(${g.pass[0] - (P ? 100 : 104)} ${g.pass[1] - (P ? 19 : 22)})`} fill="none" stroke={PRI} strokeWidth="2.8" strokeLinejoin="round"><rect x="-15" y="-11" width="30" height="22" rx="4" /><path d="M -9 4 L 9 4 M -9 -4 L -7 -4 M -1 -4 L 1 -4 M 7 -4 L 9 -4" strokeLinecap="round" /></g>,
+        <>
+          <Txt x={g.pass[0]} y={g.pass[1] + by} s={24} w={800} mono fill={SEC} o={fo(A, 'starting1', 0.3)}>••••••••••</Txt>
+          <Txt x={g.pass[0]} y={g.pass[1] + by} s={P ? 20 : 21} w={700} o={fi(A, 'starting1', 0.3, 0.2)}>the starting point</Txt>
+        </>)}
+      {card(g.key, kO, pk(A, 'number1', 1.4) + pk(A, 'worked1', 1.2, 0.5), 'key',
+        <KeyGlyph x={g.key[0] - (P ? 44 : 48)} y={g.key[1] - (P ? 19 : 22)} s={1.7} />,
+        <Txt x={g.key[0]} y={g.key[1] + by} s={24} w={800} mono o={fi(A, 'number1', 0.2)}>{bits}</Txt>)}
+      {neq > 0.001 && <g opacity={neq} transform={`translate(${mid[0]} ${mid[1]}) scale(${mix(0.6, 1, A.p('key1', 0.35, 0, backOut))})`}><Txt x={0} y={P ? 20 : 22} s={62} w={900}>≠</Txt></g>}
+      {work > 0.001 && (
+        <g opacity={o}>
+          <Arw a={from} b={to} p={work} w={4} />
+          {P ? <Line x={mid[0] + 22} y={mid[1] + 6} text="worked out" w={800} s={21} /> : <Line x={mid[0]} y={mid[1] - 22} text="worked out" anchor="middle" w={800} s={22} />}
+        </g>
+      )}
     </g>
   )
 }
 function Wpa2Handshake({ A, P }) {
   const t = A.t, R = A.reduced
   const G = P ? W2.p : W2.d
-  // b0 · AES + CCMP
-  const aesO = fi(A, 'aes0') * fo(A, 'passphrase1')
-  const aesW = Math.round(boldW('AES', 19)) + 24
-  const ax = P ? 24 : 40, ay = P ? 97 : 103
-  const ccmpX = ax + aesW + 34
-  const barO = fi(A, 'frame0') * fo(A, 'passphrase1')
-  const chk = A.p('check0', 0.5)
-  const chg = fi(A, 'changed0')
-  const barX = P ? 24 : 160, barY = P ? 576 : 456
-  const blocks = P
-    ? [{ label: 'header', w: 130, kind: 'hdr' }, { label: 'data data', w: 222, kind: 'enc' }, { label: 'check', w: 140, kind: chg > 0.001 ? 'hdr' : 'new', p: chk, hi: pk(A, 'changed0', 1.2) }]
-    : [{ label: 'header', w: 150, kind: 'hdr' }, { label: 'data data data', w: 330, kind: 'enc' }, { label: 'check', w: 160, kind: chg > 0.001 ? 'hdr' : 'new', p: chk, hi: pk(A, 'changed0', 1.2) }]
-  const cellX = P ? [236, 272] : [440, 484]
-  // b1 · passphrase vs key
-  const pk1 = fi(A, 'passphrase1') * fo(A, 'joins2')
-  const kk1 = fi(A, 'key1') * fo(A, 'joins2')
-  const pAt = P ? [140, 160] : [300, 140], kAt = P ? [400, 160] : [660, 140]
-  const neq = fi(A, 'key1') * fo(A, 'worked1', 0.3)
-  const work = A.p('worked1', 0.6, 0, easeInOut)
   // b2–b5 · the ladder
   const ladO = fi(A, 'joins2')
   const lifeP = A.p('joins2', 0.5, 0, easeInOut)
@@ -1106,47 +1369,8 @@ function Wpa2Handshake({ A, P }) {
   const pass = P ? [270, 412] : [450, 418]
   return (
     <g>
-      {/* b0 */}
-      {aesO > 0.001 && (
-        <g opacity={aesO}>
-          <TagPill x={ax} y={ay} text="AES" anchor="start" glow={0} />
-          <g opacity={fi(A, 'ccmp0')}>
-            <Txt x={ax + aesW + 17} y={ay + 8} s={22} w={900}>+</Txt>
-            <TagPill x={ccmpX} y={ay} text="CCMP" anchor="start" glow={pk(A, 'applies0', 1.6)} />
-          </g>
-          {P
-            ? <>
-              <Line x={24} y={140} text="the cipher" p={tp(A, 'cipher0', 'the cipher')} o={fi(A, 'cipher0', 0.2)} w={600} fill={SEC} />
-              <Line x={24} y={164} text="strong, widely trusted" p={tp(A, 'scramble0', 'strong, widely trusted')} o={fi(A, 'scramble0', 0.2)} w={600} fill={SEC} />
-            </>
-            : <>
-              <Lt x={40} y={148} s={19} w={600} anchor="start" fill={SEC} o={fi(A, 'cipher0', 0.2)}>{typ('the cipher', tp(A, 'cipher0', 'the cipher')) + typ(' · strong, widely trusted', tp(A, 'scramble0', ' · strong, widely trusted'))}</Lt>
-            </>}
-        </g>
-      )}
-      {barO > 0.001 && (
-        <g opacity={barO}>
-          <PacketBar P={P} x={barX} y={barY} vertical={false} h={P ? 50 : 56} t={t} reduced={R} blocks={blocks} />
-          {chg > 0.001 && (
-            <g opacity={chg}>
-              <rect x={cellX[0]} y={barY + 7} width={cellX[1] - cellX[0]} height={(P ? 50 : 56) - 14} rx="4" fill="none" stroke={WARN} strokeWidth="3" />
-              <XBadge x={P ? 494 : 776} y={barY + (P ? 25 : 28)} s={0.55} tone="neutral" />
-              <Line x={P ? 516 : 800} y={barY - 14} text="changed → dropped" anchor="end" w={800} p={tp(A, 'changed0', 'changed → dropped')} />
-            </g>
-          )}
-        </g>
-      )}
-      {/* b1 */}
-      <KeyChip x={pAt[0]} y={pAt[1]} text="passphrase" o={pk1} hi={pk(A, 'starting1', 1.6)} />
-      <KeyChip x={kAt[0]} y={kAt[1]} text="key" o={kk1} />
-      {kk1 > 0.001 && <Line x={kAt[0]} y={kAt[1] + 40} text="1011 0010 …" anchor="middle" mono o={kk1 * fi(A, 'number1')} p={tp(A, 'number1', '1011 0010 …')} />}
-      {neq > 0.001 && <Txt x={(pAt[0] + kAt[0]) / 2 + (P ? 4 : 0)} y={pAt[1] + 9} s={26} w={900} o={neq * pk1}>≠</Txt>}
-      {work > 0.001 && pk1 > 0.001 && (
-        <g opacity={pk1}>
-          <Arw a={[pAt[0] + keyChipW('passphrase') / 2 + 8, pAt[1]]} b={[kAt[0] - keyChipW('key') / 2 - 8, kAt[1]]} p={work} />
-          <Line x={(pAt[0] + kAt[0]) / 2 + (P ? 14 : 0)} y={pAt[1] - 22} text="worked out" anchor="middle" o={clamp(work * 2 - 1)} w={700} />
-        </g>
-      )}
+      <HeroFrame A={A} P={P} t={t} R={R} />
+      <KeyMachine A={A} P={P} t={t} R={R} />
       {/* b2–b5: the handshake */}
       <HandshakeLadder P={P} t={t} reduced={R} lifeTo={lifeTo} actorsO={ladO} o={ladO} slots={slots} rowP={rowP}
         rowHi={[0, pk(A, 'two5', 1.6) + (A.b === 5 ? A.p('two5', 0.4) : 0)]} proofHi={pk(A, 'proof3', 1.6)} ok={fi(A, 'checks4')}
@@ -1168,12 +1392,12 @@ function Wpa2Handshake({ A, P }) {
             <Line x={270} y={494} text="passphrase + numbers" anchor="middle" w={700} p={A.p('calculated3', 0.8, 0.6, lin)} />
           </g>
           : <Line x={480} y={G.tagY + 6} text="proof = f(passphrase, both numbers)" anchor="middle" w={700} mono o={formO} p={A.p('calculated3', 1.2, 0, lin)} />)}
-        <FrameLoop P={P} t={t} reduced={R} x0={G.xs[0] + (P ? 20 : 120)} x1={G.xs[1] - (P ? 20 : 120)} y={G.loopY} o={loopO} />
+        <FrameLoop t={t} reduced={R} x0={G.xs[0] + (P ? 40 : 120)} x1={G.xs[1] - (P ? 40 : 120)} y={G.loopY} o={loopO} />
         {P
-          ? <TagPill x={270} y={G.tagY} text={weakO > 0.001 ? 'weakness: WPA2-Personal' : 'WPA2 + AES: acceptable ✓'} anchor="middle" o={accO} warn={weakO > 0.5 ? 1 : 0} p={weakO > 0.001 ? A.p('weakness5', 0.3, 0, lin) * 0.45 + A.p('personal5', 0.6, 0, lin) * 0.55 : tp(A, 'acceptable5', 'WPA2 + AES: acceptable ✓')} />
+          ? <TagPill x={270} y={G.tagY} text={weakO > 0.001 ? 'best-known weakness: WPA2-Personal' : 'WPA2 + AES: acceptable ✓'} anchor="middle" o={accO} warn={weakO > 0.5 ? 1 : 0} p={weakO > 0.001 ? A.p('weakness5', 0.25, 0, lin) * 0.6 + A.p('personal5', 0.3, 0, lin) * 0.4 : tp(A, 'acceptable5', 'WPA2 + AES: acceptable ✓')} />
           : <>
-            <TagPill x={400} y={G.tagY} text="WPA2 + AES: acceptable ✓" anchor="middle" o={accO} p={tp(A, 'acceptable5', 'WPA2 + AES: acceptable ✓')} />
-            <TagPill x={548} y={G.tagY} text="weakness: WPA2-Personal" anchor="start" warn={1} o={weakO} p={A.p('weakness5', 0.3, 0, lin) * 0.45 + A.p('personal5', 0.6, 0, lin) * 0.55} />
+            <TagPill x={364} y={G.tagY} text="WPA2 + AES: acceptable ✓" anchor="middle" o={accO} p={tp(A, 'acceptable5', 'WPA2 + AES: acceptable ✓')} />
+            <TagPill x={524} y={G.tagY} text="best-known weakness: WPA2-Personal" anchor="start" warn={1} o={weakO} p={A.p('weakness5', 0.25, 0, lin) * 0.6 + A.p('personal5', 0.3, 0, lin) * 0.4} />
           </>}
       </HandshakeLadder>
       <Dock2 P={P} />
@@ -1191,8 +1415,8 @@ const lerpLad = (P, k, to) => {
   return { xs: [mix(a.xs[0], b.xs[0], k), mix(a.xs[1], b.xs[1], k)], top: mix(a.top, b.top, k), pitch: mix(a.pitch, b.pitch, k), life: mix(a.life, b.life, k) }
 }
 const OFF = {
-  d: { att: [560, 200], attTag: [560, 248], file: [790, 214], house: [560, 236], inHouse: [560, 258], q: [902, 144], cost: [560, 330], form: [790, 312], pass: [[560, 404], [790, 122]], vet: [700, 122], wpa2p: [790, 372], counter: [720, 472], counter2: [720, 498], reader: [556, 466], chipTo: [800, 312] },
-  p: { att: [110, 370], attTag: [24, 414], file: [389, 380], house: [110, 382], inHouse: [110, 394], q: [482, 310], cost: [110, 470], form: [389, 470], pass: [[110, 520], [400, 294]], vet: [389, 524], wpa2p: [389, 562], counter: [270, 608], counter2: [270, 634], reader: [100, 634], chipTo: [430, 518] },
+  d: { att: [540, 200], attTag: [540, 248], file: [790, 214], house: [560, 236], inHouse: [560, 258], q: [902, 144], cost: [560, 330], form: [790, 312], pass: [[560, 404], [790, 122]], vet: [700, 122], wpa2p: [790, 372], counter: [720, 472], counter2: [720, 498], reader: [556, 466], chipTo: [800, 309] },
+  p: { att: [110, 370], attTag: [24, 414], file: [389, 380], house: [110, 382], inHouse: [110, 394], q: [482, 310], cost: [110, 470], form: [389, 470], pass: [[110, 520], [368, 291]], vet: [389, 524], wpa2p: [389, 562], counter: [270, 608], counter2: [270, 634], reader: [100, 634], chipTo: [430, 518] },
 }
 const GUESSES = ['qwerty12', 'letmein!', 'dragon77', 'summer24', 'welcome1', 'monkey99', 'vetclinic', 'pa55word', 'iloveyou', 'abc12345']
 // a house outline that draws itself (p) around (x, y); w × h
@@ -1254,7 +1478,7 @@ function OfflineGuess({ A, P }) {
   const passAt = lerp2(g.pass[0], g.pass[1], passK)
   const dec = [0, 1, 2].map(i => A.p('decrypt4', 0.3, i * 0.35))
   const fileLines = P
-    ? [{ text: 'msg 1: no. 1', p: tp(A, 'numbers0', 'msg 1: no. 1') }, { text: 'msg 2: no. 2 + proof', p: tp(A, 'two0', 'msg 2: no. 2 + proof'), o: fi(A, 'two0', 0.2), hiSub: 'proof', hi: pk(A, 'proof0', 1.6) + pk(A, 'compares2', 1.4, 0.4) }]
+    ? [{ text: '1: random 1', p: tp(A, 'numbers0', '1: random 1') }, { text: '2: random 2 + proof', p: tp(A, 'two0', '2: random 2 + proof'), o: fi(A, 'two0', 0.2), hiSub: 'proof', hi: pk(A, 'proof0', 1.6) + pk(A, 'compares2', 1.4, 0.4) }]
     : [{ text: 'msg 1: number 1', p: tp(A, 'numbers0', 'msg 1: number 1') }, { text: 'msg 2: number 2 + proof', p: tp(A, 'two0', 'msg 2: number 2 + proof'), o: fi(A, 'two0', 0.2), hiSub: 'proof', hi: pk(A, 'proof0', 1.6) + pk(A, 'compares2', 1.4, 0.4) }]
   return (
     <g>
@@ -1278,7 +1502,7 @@ function OfflineGuess({ A, P }) {
       {attO > 0.001 && (
         <g opacity={attO}>
           <Client P={P} kind="laptop" x={attAt[0]} y={attAt[1]} ghost={1} t={t} reduced={R} />
-          <WhatIf x={P ? g.att[0] + 32 : g.att[0]} y={P ? g.att[1] + 7 : g.att[1] - 30} anchor={P ? 'start' : 'middle'} o={fo(A, 'home1')} />
+          <WhoTag x={P ? g.att[0] + 32 : g.att[0]} y={P ? g.att[1] + 7 : g.att[1] - 30} anchor={P ? 'start' : 'middle'} o={fo(A, 'home1')} />
           {P
             ? <TagPill x={g.attTag[0]} y={g.attTag[1]} text="in the parking lot" anchor="start" warn={1} o={tagO} />
             : <TagPill x={g.attTag[0]} y={g.attTag[1]} text="in the parking lot" anchor="middle" warn={1} o={tagO} />}
@@ -1296,7 +1520,7 @@ function OfflineGuess({ A, P }) {
           <Line x={450} y={g.house[1] - 16} text="no contact" anchor="middle" w={800} o={A.p('contact1', 0.3, 0.5)} />
         </g>)}
       {/* the guessing loop */}
-      <GuessBox P={P} o={boxO} titleO={fi(A, 'offline2')}
+      <GuessBox P={P} o={boxO} titleO={fi(A, 'offline2')} example={fi(A, 'same3', 0.3, 0.3)}
         guess={{ text: guess, p: gp, o: 1, fault: found, hi: found ? hold(A, 'passphrase3') : 0 }}
         fO={fi(A, 'calculation2')}
         chip={{ text: found ? 'proof' : 'proof?', o: fi(A, 'calculation2'), k: chipK, to: g.chipTo }}
@@ -1345,16 +1569,19 @@ const W3_ROWS = [
   { d: ['192-bit mode (Enterprise)', 'government, finance'], p: '4 · 192-bit (Enterprise)' },
   { d: ['Enhanced Open (OWE)', 'encrypts open networks'], p: '5 · Enhanced Open (OWE)' },
 ]
-function Wpa3List({ P, o = 1, titleO = 1, titleP = 1, rows = [], sub }) {
+// phone: each row's second line opens right under ITS row (open 0..1 per row) and pushes the rows below it down
+// desktop: `tall` 0..1 (from «can wait») grows the card and drops row 5 by 10, so row 4's pill fits between them
+const w3RowY = (P, i, open = [], tall = 0) => (P ? 140 + 40 * i + 24 * open.slice(0, i).reduce((a, v) => a + clamp(v || 0), 0) : 166 + 60 * i + (i === 4 ? 10 * tall : 0))
+function Wpa3List({ P, o = 1, titleO = 1, titleP = 1, rows = [], subs = [], open = [], tall = 0 }) {
   if (o <= 0.001) return null
   const els = []
   if (!P) {
-    els.push(<rect key="card" x={548} y={92} width={372} height={352} rx="14" fill={SURF} stroke={SEC} strokeWidth="2" />)
+    els.push(<rect key="card" x={548} y={92} width={372} height={mix(352, 396, tall)} rx="14" fill={SURF} stroke={SEC} strokeWidth="2" />)
     els.push(<Txt key="t" x={568} y={126} s={20} w={800} anchor="start" o={titleO}>{typ('What WPA3 changes', titleP)}</Txt>)
   } else if (titleO > 0.001) els.push(<Txt key="t" x={24} y={104} s={20} w={800} anchor="start" o={titleO}>What WPA3 changes</Txt>)
   W3_ROWS.forEach((R, i) => {
     const q = rows[i] || {}
-    const y = P ? 140 + 40 * i : 166 + 60 * i
+    const y = w3RowY(P, i, open, tall)
     const slotO = dflt(q.slot, 0), fill = dflt(q.o, 0)
     if (slotO <= 0.001 && fill <= 0.001) return
     const hi = dflt(q.hi, 0)
@@ -1363,6 +1590,7 @@ function Wpa3List({ P, o = 1, titleO = 1, titleP = 1, rows = [], sub }) {
         {glowR(20, y - 20, 300, 28, hi, 8)}
         <Txt x={24} y={y} s={19} w={800} anchor="start" fill={fill > 0.5 ? PRI : SEC}>{fill > 0.001 ? typ(R.p, dflt(q.p)) : `${i + 1} ·`}</Txt>
         {fill <= 0.001 && <line x1={56} y1={y + 4} x2={200} y2={y + 4} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" />}
+        {subs[i] && dflt(subs[i].o) > 0.001 && <Line x={52} y={y + 24} text={subs[i].text} p={dflt(subs[i].p)} o={dflt(subs[i].o)} w={600} fill={SEC} />}
       </g>)
       return
     }
@@ -1385,7 +1613,6 @@ function Wpa3List({ P, o = 1, titleO = 1, titleP = 1, rows = [], sub }) {
       })}
     </g>)
   })
-  if (P && sub && dflt(sub.o) > 0.001) els.push(<Line key="sub" x={24} y={334} text={sub.text} p={dflt(sub.p)} o={dflt(sub.o)} w={600} fill={SEC} />)
   return <g opacity={o} data-obj="wpa3 list">{els}</g>
 }
 // two SAE commit arrows that start together and cross mid-span
@@ -1442,7 +1669,7 @@ function Wpa3Changes({ A, P }) {
   const gX = cyc != null && cyc > 1 && cyc < 2.6 ? 1 : 0
   const fileO = fi(A, 'recording1') * fo(A, 'second2')
   const sOne = sinceIn(A, 'one1'), sSlow = sinceIn(A, 'slow1')
-  let ctr = 'what-if', ctrWarn = true
+  let ctr = 'attacker', ctrWarn = true
   if (A.b === 1 && sOne != null) { ctr = '1 guess per exchange'; ctrWarn = false }
   if (A.b === 1 && sSlow != null) ctr = `guesses: ${[1, 2, 3].slice(0, Math.min(3, 1 + Math.floor(sSlow / 0.6))).join(' … ')}`
   if (A.b === 1 && A.on('passphrase1')) ctr = 'decent passphrase: holds ✓'
@@ -1450,14 +1677,15 @@ function Wpa3Changes({ A, P }) {
   const f2O = fi(A, 'later2') * fo(A, 'third3')
   const p2K = A.p('learns2', 0.8, 0, easeInOut)
   // b3–b4 · management frames
-  const b3O = fo(A, 'wait5')
+  const b3O = fo(A, 'bit192', 0.3)
   const chipsO = [0, 1, 2].map(i => fi(A, 'housekeeping3', 0.3, i * 0.2))
   const fakeK = A.p('fake3', 1.0, 0, easeInOut)
   const fake2K = A.p('ignored4', 0.7, 0, easeInOut)
   const offK = fi(A, 'off3') * fo(A, 'protected4')
   const reLink = A.b >= 4 ? A.p('protected4', 0.5, 0, easeInOut) : 1
   // b5–b6
-  const cafeO = fi(A, 'picture6')
+  const cafeO = fi(A, 'enhanced5', 0.4, 0.2)
+  const orgO = fi(A, 'bit192', 0.4, 0.2) * fo(A, 'enhanced5', 0.3)
   const ownK = fi(A, 'own6')
   // the list
   const rows = [
@@ -1467,13 +1695,16 @@ function Wpa3Changes({ A, P }) {
     { o: fi(A, 'bit192'), p: tp(A, 'bit192', '192-bit mode (Enterprise)'), p2: tp(A, 'organizations5', 'government, finance'), slot: P ? fi(A, 'second2') : k },
     { o: fi(A, 'enhanced5'), p: tp(A, 'enhanced5', 'Enhanced Open (OWE)'), p2: tp(A, 'password5', 'encrypts open networks'), slot: P ? fi(A, 'second2') : k, hi: pk(A, 'again5', 1.4), dashHi: fi(A, 'again5') },
   ]
-  let pSub = null
-  if (P && A.b === 3) pSub = { text: 'protected management frames', p: tp(A, 'third3', 'protected management frames', 0.4) }
-  if (P && A.b === 5 && A.on('organizations5')) pSub = { text: 'government, finance', p: tp(A, 'organizations5', 'government, finance') }
-  if (P && A.b === 5 && A.on('password5')) pSub = { text: 'encrypts open networks', p: tp(A, 'password5', 'encrypts open networks') }
-  if (P && A.b === 6) pSub = { text: 'encrypts open networks', p: 1 }
-  const tag4 = fi(A, 'wait5'), tag5 = fi(A, 'again5') * fo(A, 'certification6', 0.3), tagCert = fi(A, 'certification6', 0.3, 0.2)
-  const rowY = i => (P ? 140 + 40 * i : 166 + 60 * i)
+  const sub3 = fi(A, 'third3', 0.3) * fo(A, 'wait5'), sub4 = fi(A, 'organizations5', 0.3) * fo(A, 'enhanced5', 0.3), sub5 = fi(A, 'password5', 0.3)
+  const open = [0, 0, sub3, sub4, sub5]
+  const subs = [null, null,
+    { text: 'protected management frames', o: sub3, p: tp(A, 'third3', 'protected management frames', 0.3) },
+    { text: 'government, finance', o: sub4, p: tp(A, 'organizations5', 'government, finance') },
+    { text: 'encrypts open networks', o: sub5, p: tp(A, 'password5', 'encrypts open networks') }]
+  // the row pills live inside their own row (docked at its right end) and leave when the café comes in
+  const tag4 = fi(A, 'wait5') * fo(A, 'picture6', 0.3), tag5 = fi(A, 'again5') * fo(A, 'picture6', 0.3), tagCert = fi(A, 'certification6', 0.3)
+  const tall = A.p('wait5', 0.4)
+  const rowY = i => w3RowY(P, i, open, tall)
   // the phone top lane: the list's title owns it from «fixes» until b2; the dock chip returns at «Picture»
   const dockO = P ? (A.b < 6 ? 0 : fi(A, 'picture6')) : 1
   const laneTitleO = P ? fi(A, 'fixes0') * fo(A, 'second2') : 0
@@ -1503,7 +1734,7 @@ function Wpa3Changes({ A, P }) {
           {chipQ > 0.001 && chipQ < 0.999 && <TagPill x={gAt[0]} y={gAt[1]} text="guess" anchor="middle" warn={1} dashed />}
           <XBadge x={guessTo[0] + 18} y={guessTo[1]} s={0.6} o={gX} tone="neutral" />
           {P
-            ? (ctrWarn ? <WhatIf x={g.attLbl[0]} y={g.attLbl[1]} anchor="start" /> : <Line x={270} y={A.on('passphrase1') ? 626 : 600} text={ctr} anchor="middle" w={800} />)
+            ? (ctrWarn ? <WhoTag x={g.attLbl[0]} y={g.attLbl[1]} anchor="start" /> : <Line x={270} y={A.on('passphrase1') ? 626 : 600} text={ctr} anchor="middle" w={800} />)
             : <Line x={g.attLbl[0]} y={g.attLbl[1]} text={ctr} w={800} fill={ctrWarn ? WARN : PRI} />}
         </g>
       )}
@@ -1512,7 +1743,7 @@ function Wpa3Changes({ A, P }) {
       {/* b2 */}
       {f2O > 0.001 && (
         <g opacity={f2O}>
-          <RecordingFile P={P} x={g.f2[0]} y={g.f2[1]} w={g.f2W} lines={P ? [{ text: 'msg 1: no. 1' }, { text: 'msg 2: no. 2 + proof' }] : [{ text: 'msg 1: number 1' }, { text: 'msg 2: number 2 + proof' }]} frames={{ o: 1, dec: [0, 0] }} t={t} reduced={R} />
+          <RecordingFile P={P} x={g.f2[0]} y={g.f2[1]} w={g.f2W} lines={P ? [{ text: '1: random 1' }, { text: '2: random 2 + proof' }] : [{ text: 'msg 1: number 1' }, { text: 'msg 2: number 2 + proof' }]} frames={{ o: 1, dec: [0, 0] }} t={t} reduced={R} />
           <KeyChip x={lerp2(g.pass2[0], g.pass2[1], p2K)[0]} y={lerp2(g.pass2[0], g.pass2[1], p2K)[1]} text="passphrase" />
           {fi(A, 'private2') > 0.001 && (
             <g opacity={fi(A, 'private2')}>
@@ -1527,27 +1758,29 @@ function Wpa3Changes({ A, P }) {
       {A.b >= 3 && b3O > 0.001 && (
         <g opacity={b3O}>
           <MgmtChips P={P} y={g.chips} o={chipsO} lock={fi(A, 'important4')} hi={[pk(A, 'housekeeping3', 1.0, 1.4), pk(A, 'housekeeping3', 1.0, 2.15), pk(A, 'housekeeping3', 1.2, 2.95) + pk(A, 'fake3', 1.2)]} />
-          <TagPill x={g.unprot[0]} y={g.unprot[1]} text="WPA2: usually unprotected" anchor="middle" warn={1} o={fi(A, 'unprotected3')} p={tp(A, 'unprotected3', 'WPA2: usually unprotected')} />
-          {fi(A, 'fake3') > 0.001 && (
-            <g opacity={fi(A, 'fake3', 0.3)}>
+          <TagPill x={g.unprot[0]} y={g.unprot[1]} text="WPA3: protected ✓" anchor="middle" o={fi(A, 'protected4')} glow={pk(A, 'protected4', 1.2)} />
+          <TagPill x={g.unprot[0]} y={g.unprot[1]} text="WPA2: usually unprotected" anchor="middle" warn={1} o={fi(A, 'unprotected3') * fo(A, 'protected4', 0.2)} p={tp(A, 'unprotected3', 'WPA2: usually unprotected')} />
+          <g opacity={fi(A, 'third3', 0.4)}>
               <ApCell P={P} x={g.ap3[0]} y={g.ap3[1]} t={t} reduced={R} arcs={1} />
-              <Client P={P} kind="laptop" x={g.lap3[0]} y={g.lap3[1]} t={t} reduced={R} to={g.ap3} linkP={reLink} dropped={offK} linkX={{ o: offK, tone: 'fault', at: P ? 0.5 : 0.6 }} toPad={P ? 26 : 30} />
-              <Attacker P={P} x={g.att3[0]} y={g.att3[1]} t={t} reduced={R} labelAt={P ? [g.att3[0], g.att3[1] - 28, 'middle'] : undefined} />
+              <Client P={P} kind="laptop" x={g.lap3[0]} y={g.lap3[1]} t={t} reduced={R} to={g.ap3} linkP={reLink} dropped={offK} flow={A.b === 3 && !A.on('off3') ? 1 : reLink >= 0.999 ? 1 : 0} linkX={{ o: offK, tone: 'fault', at: P ? 0.5 : 0.6 }} toPad={P ? 26 : 30} />
+              <Attacker P={P} x={g.att3[0]} y={g.att3[1]} o={fi(A, 'fake3', 0.3)} t={t} reduced={R} labelAt={P ? [g.att3[0], g.att3[1] - 28, 'middle'] : undefined} />
               <FakeChip P={P} from={g.att3} to={g.lap3} k={fakeK} o={fo(A, 'off3', 0.3)} />
               <FakeChip P={P} from={g.att3} to={g.lap3} k={fake2K} stop={A.p('ignored4', 0.3, 0.6)} />
               {A.b >= 4 && <Check x={g.lap3[0] + (P ? 30 : 34)} y={g.lap3[1] - (P ? 22 : 26)} s={0.6} o={A.p('ignored4', 0.3, 0.6)} />}
-            </g>
-          )}
+          </g>
         </g>
       )}
-      {/* b6 · the café */}
+      {/* b5 · the first of the two: 192-bit mode for high-security organisations */}
+      {orgO > 0.001 && <HighSecurity P={P} A={A} x={P ? 270 : 294} y={P ? 440 : 226} o={orgO} />}
+      {/* b5–b6 · an open network; b6 makes it a café */}
       {cafeO > 0.001 && <Cafe P={P} A={A} g={g} t={t} R={R} o={cafeO} ownK={ownK} />}
       {/* the list */}
-      <Wpa3List P={P} rows={rows} o={P ? 1 : (A.b > 0 ? 1 : A.p('#0', 0.5, 0.35))} titleO={P ? fi(A, 'second2') : 1} titleP={P ? 1 : tp(A, 'fixes0', 'What WPA3 changes')} sub={pSub} />
-      {/* row tags: desktop left of the card (end-anchored at 536), phone end-anchored at 516 on the row's line */}
-      <TagPill x={P ? 516 : 536} y={rowY(3) - (P ? 7 : 7)} text="can wait" anchor="end" o={tag4} dashed />
-      <TagPill x={P ? 516 : 536} y={P ? 366 : rowY(4) - 7} text="needed again today" anchor="end" o={tag5} glow={pk(A, 'again5', 1.4)} />
-      <TagPill x={P ? 516 : 536} y={P ? 366 : rowY(4) - 7} text="separate certification" anchor="end" o={tagCert} p={tp(A, 'certification6', 'separate certification', 0.2)} />
+      <Wpa3List P={P} rows={rows} o={P ? 1 : (A.b > 0 ? 1 : A.p('#0', 0.5, 0.35))} titleO={P ? fi(A, 'second2') : 1} titleP={P ? 1 : tp(A, 'fixes0', 'What WPA3 changes')} subs={subs} open={open} tall={tall} />
+      {/* the row pills: desktop inside the card (row 4 on its second line, row 5 on its own third line), phone on the row's line
+          ("separate certification" is too wide for it there, so it sits under the row on both) */}
+      <TagPill x={P ? 516 : 908} y={P ? rowY(3) - 7 : rowY(3) + 26} text="can wait" anchor="end" w={102} o={tag4} dashed />
+      <TagPill x={P ? 516 : 908} y={P ? rowY(4) - 7 : rowY(4) + 50} text="needed again today" anchor="end" o={tag5} glow={pk(A, 'again5', 1.4)} />
+      <TagPill x={P ? 516 : 908} y={rowY(4) + 50} text="separate certification" anchor="end" o={tagCert} glow={pk(A, 'certification6', 1.2)} />
       {/* phone: the top lane + the SAE caption */}
       {P && <TagPill x={270} y={46} text="What WPA3 changes" anchor="middle" o={laneTitleO} p={tp(A, 'fixes0', 'What WPA3 changes')} />}
       {P && capO > 0.001 && (
@@ -1601,30 +1834,47 @@ function FakeChip({ P, from, to, k = 0, stop = 0, o = 1 }) {
     </g>
   )
 }
-// wpa3 b6: the café's open network
+// wpa3 b5: a columned building with a big lock (the 192-bit mode's audience)
+function HighSecurity({ P, A, x, y, o }) {
+  const lk = A.p('bit192', 0.4, 0.4, backOut)
+  return (
+    <g opacity={o} data-obj="high security">
+      <g transform={`translate(${x} ${y})`} fill={SURF} stroke={SEC} strokeWidth="3" strokeLinejoin="round">
+        <path d="M -92 -34 L 0 -82 L 92 -34 Z" />
+        {[-76, -42, 26, 60].map(cx => <rect key={cx} x={cx} y="-26" width="16" height="72" rx="2" />)}
+        <rect x="-92" y="50" width="184" height="16" rx="3" />
+      </g>
+      {lk > 0.001 && <g transform={`translate(${x} ${y + 6}) scale(${1.7 * lk})`}><Glyph kind="lock" c={PRI} /></g>}
+      <TagPill x={x} y={y + 98} text="192-bit mode" anchor="middle" o={fi(A, 'bit192', 0.3, 0.3)} glow={pk(A, 'bit192', 1.2, 0.3)} />
+      <Line x={x} y={y + 146} text="high-security organizations" anchor="middle" w={700} o={fi(A, 'organizations5')} p={tp(A, 'organizations5', 'high-security organizations')} />
+    </g>
+  )
+}
+// wpa3 b5–b6: an open network, then the café's
 function Cafe({ P, A, g, t, R, o, ownK }) {
   const readO = fi(A, 'table6') * fo(A, 'own6')
   const xO = fi(A, 'others6')
   const [p1, p2] = g.ph6
-  const linkMid = lerp2(p1, g.ap6, 0.45)
+  const linkMid = lerp2(p1, g.ap6, 0.45), chipAt = lerp2(p1, g.ap6, 0.7)
   return (
     <g opacity={o} data-obj="cafe">
       <ApCell P={P} x={g.ap6[0]} y={g.ap6[1]} t={t} reduced={R} arcs={1} />
-      <TagPill x={g.tag6[0]} y={g.tag6[1]} text="café · open, no password" anchor="middle" p={tp(A, 'picture6', 'café · open, no password')} />
+      <TagPill x={g.tag6[0]} y={g.tag6[1]} text="open network · no password" anchor="middle" o={fi(A, 'password5') * fo(A, 'picture6', 0.2)} />
+      <TagPill x={g.tag6[0]} y={g.tag6[1]} text="café · open, no password" anchor="middle" o={fi(A, 'picture6', 0.3)} />
       <Client P={P} kind="phone" x={p1[0]} y={p1[1]} t={t} reduced={R} to={g.ap6} flow={1} />
       <Client P={P} kind="phone" x={p2[0]} y={p2[1]} t={t} reduced={R} to={g.ap6} />
-      {/* what-if: the next table reads the frames */}
+      {/* without OWE: the next table reads the frames */}
       {readO > 0.001 && (
         <g opacity={readO}>
           <line x1={linkMid[0]} y1={linkMid[1]} x2={p2[0] - 16} y2={p2[1] - 24} stroke={WARN} strokeWidth="2.4" strokeDasharray="6 5" />
-          <TagPill x={g.read6[0]} y={g.read6[1]} text="what-if: readable" anchor="middle" warn={1} />
+          <TagPill x={g.read6[0]} y={g.read6[1]} text="without OWE: readable" anchor="middle" warn={1} />
         </g>
       )}
       {ownK > 0.001 && (
         <g opacity={ownK}>
           <KeyChip x={g.keys6[0][0]} y={g.keys6[0][1]} text="key A" />
           <KeyChip x={g.keys6[1][0]} y={g.keys6[1][1]} text="key B" />
-          {!P && <Chip x={linkMid[0]} y={linkMid[1]} parts={[{ t: scrText('frame', t, R), w: 74, mono: true }]} s={0.75} />}
+          {!P && <Chip x={chipAt[0]} y={chipAt[1]} parts={[{ t: scrText('frame', t, R), w: 74, mono: true }]} s={0.75} />}
         </g>
       )}
       <XBadge x={g.x6[0]} y={g.x6[1]} s={0.6} o={xO} tone="neutral" />
@@ -1645,14 +1895,14 @@ const MIG = {
     ap: [[480, 220], [240, 200]], ap2: [480, 250],
     dev: { t1: [[240, 380], [100, 360]], t2: [[360, 380], [190, 360]], l1: [[600, 380], [280, 360]], l2: [[700, 380], [370, 360]] }, reader: [[800, 380], [480, 390]],
     oldTag: [[650, 434], [700, 434]], lbl3: [300, 300], lbl2: [700, 300], lblT2: [420, 300], tagA: [480, 96], tagB: [480, 122], tagWarnA: [580, 96], tagWarnB: [580, 122],
-    att: [860, 220], path: 470, ghz: 470, share: [240, 104], ap2Name: [480, 300], hull: [420, 352, 540, 440], hullLbl: [480, 464], down: [240, 266],
+    att: [860, 220], path: 470, ghz: 470, share: [240, 104], ap2Name: [480, 300], hull: [420, 352, 540, 440], hullLbl: [480, 464], risk: [145, 420], safe: [325, 420], att3: [72, 226], att3L: [72, 196, 'middle'], att3F: [88, 258],
     plan: { box: [560, 100, 920, 362], title: [580, 130], rows: [170, 250, 330] },
   },
   p: {
     ap: [[270, 190], [200, 132]], ap2: [420, 132],
     dev: { t1: [[70, 380], [80, 252]], t2: [[160, 380], [190, 252]], l1: [[270, 380], [300, 252]], l2: [[360, 380], [300, 310]] }, reader: [[455, 380], [420, 252]],
     oldTag: [[315, 444], [362, 444]], lbl3: [100, 296], lbl2: [372, 296], lblT2: [215, 296], tagA: [270, 96], tagB: [270, 122],
-    att: [456, 262], path: 590, ghz: 590, share: [200, 96], ap2Name: [420, 178], hull: [340, 100, 510, 300], hullLbl: [425, 322], down: [200, 190],
+    att: [456, 262], path: 590, ghz: 590, share: [200, 96], ap2Name: [420, 178], hull: [340, 100, 510, 300], hullLbl: [425, 322], risk: [128, 306], safe: [276, 350], att3: [66, 166], att3L: [66, 138, 'middle'], att3F: [88, 208],
     plan: { box: null, title: [24, 360], rows: [392, 468, 530] },
   },
 }
@@ -1687,7 +1937,9 @@ function WpaMigrate({ A, P }) {
   const ap2K = A.p('moves3', 0.5)
   const readerTo = lerp2(ap, g.ap2, A.p('moves3', 0.6, 0.2, easeInOut))
   const hullO = fi(A, 'restricted3')
-  const downO = A.p('downgrade3', 0.3) * (1 - A.p('downgrade3', 0.4, 1.5))
+  // the threat: transition mode leaves the WPA3 tablets (never the old laptops, which are on WPA2 anyway) open to a downgrade
+  const devO = fi(A, 'devices3') * fo(A, 'replaced3'), downO = fi(A, 'downgrade3') * fo(A, 'replaced3')
+  const downK = [0, 1].map(i => A.p('downgrade3', 0.75, 0.15 + i * 0.8, easeInOut))
   const s1 = [tp(A, 'moves3', 'reader: own WPA2 network'), tp(A, 'passphrase3', 'long passphrase'), tp(A, 'restricted3', 'restricted VLAN')]
   const steps = [
     { n: 1, text: 'reader: own WPA2 network', lines: ['reader: own WPA2 network', 'long passphrase', 'restricted VLAN'], ps: s1, o: fi(A, 'moves3') },
@@ -1719,8 +1971,8 @@ function WpaMigrate({ A, P }) {
           </g>
         )}
         {/* devices */}
-        {dev('t1', 'tablet', tabO, tabLink)}
-        {dev('t2', 'tablet', tabO, tabLink)}
+        {dev('t1', 'tablet', tabO, tabLink, { hi: pk(A, 'devices3', 1.6) })}
+        {dev('t2', 'tablet', tabO, tabLink, { hi: pk(A, 'devices3', 1.6) })}
         {dev('l1', 'laptop', oldO * oldGone, oldLink, { hi: pk(A, 'last3', 1.6) + (A.b === 0 ? pk(A, 'wpa20', 0.8) : 0) })}
         {dev('l2', 'laptop', oldO * oldGone, oldLink, { hi: pk(A, 'last3', 1.6) })}
         <Client P={P} kind="reader" x={g.reader[0][0]} y={g.reader[0][1]} t={t} reduced={R} o={readerO0} to={ap} linkP={oldLink} linkO={oldLink > 0.001 ? 1 : 0} />
@@ -1764,16 +2016,33 @@ function WpaMigrate({ A, P }) {
         {ghzO > 0.001 && <GhzRow P={P} y={g.ghz} o={ghzO} a={fi(A, 'wpa32')} b={fi(A, 'wpa22')} hi={pk(A, 'all2', 1.4)} />}
         {/* b3: callback, downgrade tag, the plan */}
         <TagPill x={g.share[0]} y={g.share[1]} text="share one network?" anchor="middle" o={fi(A, 'share3') * fo(A, 'replaced3')} p={tp(A, 'share3', 'share one network?')} />
-        {downO > 0.001 && (
-          <g opacity={downO}>
-            <TagPill x={g.down[0]} y={g.down[1]} text="less strict" anchor="middle" warn={1} />
-            <Line x={g.down[0]} y={g.down[1] + 32} text="downgrade → WPA2" anchor="middle" w={800} />
+        {devO > 0.001 && (
+          <g opacity={devO}>
+            {downO > 0.001 && ['t1', 't2'].map((id, i) => {
+              const to = g.dev[id][1], on = clamp(downK[i] * 4 - 3)
+              const a = lerp2(ap, to, 0.2), b = lerp2(ap, to, P ? 0.74 : 0.8)
+              return on > 0.001 && <line key={id} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={WARN} strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" opacity={on} />
+            })}
+            <TagPill x={g.risk[0]} y={g.risk[1]} text={downO > 0.001 ? 'WPA3 → WPA2' : 'WPA3'} anchor="middle" warn={downO > 0.001 ? 1 : 0} glow={pk(A, 'devices3', 1.2) + pk(A, 'downgrade3', 1.4)} />
+            {downO > 0.001 && (
+              <g opacity={downO}>
+                <Line x={g.safe[0]} y={g.safe[1]} text="already WPA2" anchor="middle" w={700} fill={SEC} o={A.p('downgrade3', 0.3, 1.2)} />
+                <Attacker P={P} x={g.att3[0]} y={g.att3[1]} t={t} reduced={R} labelAt={g.att3L} />
+                {['t1', 't2'].map((id, i) => {
+                  if (!(downK[i] > 0.001 && downK[i] < 0.999)) return null
+                  const to = g.dev[id][1]
+                  const pt = lerp2(g.att3F, [to[0], to[1] - (P ? 26 : 34)], downK[i])
+                  return <TagPill key={id} x={pt[0]} y={pt[1]} text="use WPA2" anchor="middle" warn={1} dashed />
+                })}
+              </g>
+            )}
           </g>
         )}
+        <TagPill x={g.risk[0]} y={g.risk[1]} text="WPA3 only ✓" anchor="middle" o={fi(A, 'only3')} glow={pk(A, 'only3', 0.6)} />
         {planO > 0.001 && <PlanList P={P} g={g} o={planO} steps={steps} />}
       </g>
-      <WpsCard P={P} o={wpsO} press={A.p('button4', 0.3, 0, lin)} digitsO={fi(A, 'eightdigit4')} split={A.p('halves4', 0.5, 0, easeInOut)} splitTag={fi(A, 'halves4', 0.4, 0.4)}
-        fill={[A.p('separately4', 0.4, 0, lin), A.p('separately4', 0.4, 0.45, lin)]} clock={fi(A, 'hours4')} pass={{ o: fi(A, 'passphrase4'), k: A.p('passphrase4', 0.5, 0, backOut) }}
+      <WpsCard P={P} t={t} reduced={R} o={wpsO} press={A.p('button4', 0.3, 0, lin)} digitsO={fi(A, 'eightdigit4')} split={A.p('halves4', 0.5, 0, easeInOut)} splitTag={fi(A, 'halves4', 0.4, 0.4)}
+        fill={[A.p('separately4', 1.0, 0, lin), A.p('separately4', 1.0, 0.6, lin)]} counts={[fi(A, 'eleven4', 0.25), fi(A, 'thousand4', 0.25)]} total={fi(A, 'tries4', 0.3)} million={fi(A, 'million4', 0.3)} clock={fi(A, 'hours4')} pass={{ o: fi(A, 'passphrase4'), k: A.p('passphrase4', 0.5, 0, backOut) }}
         off={A.p('off4', 0.4)} router={fi(A, 'router4')} routerP={tp(A, 'router4', 'every AP and home router')} />
       <Dock2 P={P} text={done ? (P ? '✓ 2 · transition' : '✓ 2 · reader apart + transition') : '2 · New tablets'} mark={done ? 'done' : 'open'} hi={pk(A, 'job0', 1.2) + pk(A, 'done4', 1.2)} p={done && A.b === 4 ? A.p('done4', 0.6, 0, lin) : 1} />
       {A.b === 4 && burst(A, 'done4', P ? 330 : 56, 47, 24, 'var(--purple-text)')}
