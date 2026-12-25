@@ -182,14 +182,16 @@ function RangeBar({ P, x0, x1, y0, y1, v0, v1, scaleP = 1, step = 5, band, bandP
 // ====================================================================================================================
 function TempIntake({ A, P }) {
   const t = A.t, R = A.reduced, s = fsOf(P)
-  const box = P ? { x0: 24, x1: 516, y0: 150, y1: 340 } : { x0: 60, x1: 680, y0: 84, y1: 330, rackX: [236, 484] }
+  // b0–b1 have no scale yet, so the rack is tall; it makes room when the scale is named, and again for the water sensor
+  const up = pp(A, 'range2', 0.6, 0, ease), lift = pp(A, 'water5', 0.5, 0, ease)
+  const box = P ? { x0: 24, x1: 516, y0: 150, y1: mix(mix(480, 340, up), 322, lift) } : { x0: 60, x1: 680, y0: mix(112, 84, up), y1: mix(mix(430, 330, up), 296, lift), rackX: [236, 484] }
   const failing = pp(A, 'failing5', 0.7), inK = mix(0.5, 1, pp(A, 'breathe0', 0.4)) * (1 - failing), early = pp(A, 'early4', 0.5)
   const off = pp(A, 'shuts3', 0.18) * (1 - early)
   const torO = pp(A, 'switch1', 0.35) * (1 - pp(A, 'range2', 0.35))
   const slots = [
-    { id: 'tor', kind: 'switch', ports: 'right', text: 'switch', o: torO, p: pp(A, 'switch1', 0.6), portsHi: glowOn(A, 'ports1', 1.6), air: { out: pp(A, 'ports1', 0.3), in: pp(A, 'switch1', 0.3, 0.6), outSince: since(A, 'ports1') } },
-    { id: 'core', kind: 'switch', ports: 'right', text: 'CoreSW', dark: off, lights: 1 - off, spin: off > 0.5 ? 0 : 0.4, air: { in: (1 - off) * inK, out: 1 - off } },
-    { id: 'auth', kind: 'server', text: 'AuthServer' },
+    { id: 'tor', h: Math.max(0.02, pp(A, 'switch1', 0.5, -0.4, ease) * (1 - up)), kind: 'switch', ports: 'right', text: 'switch', o: torO, p: pp(A, 'switch1', 0.6), portsHi: glowOn(A, 'ports1', 2.4), air: { out: pp(A, 'ports1', 0.3), outSince: since(A, 'ports1') } },
+    { id: 'core', kind: 'switch', ports: 'left', text: 'CoreSW', dark: off, lights: 1 - off, spin: off > 0.5 ? 0 : 0.4, portsHi: glowOn(A, 'front1', 2.2), air: { out: 1 - off } },
+    { id: 'auth', kind: 'server', text: 'AuthServer', frontHi: glowOn(A, 'front1', 2.2) },
   ]
   const G = rackSideGeo(P, { ...box, slots })
   const hotGlow = pp(A, 'hot1', 0.4) * (1 - pp(A, 'switch1', 0.5))
@@ -203,7 +205,7 @@ function TempIntake({ A, P }) {
   })()
   const caught = pp(A, 'twentyeight5', 0.3)
   // the sensor of b0–b1
-  const thermo = P ? [430, 106] : [740, 170], hover = P ? [170, 114] : [360, 56]
+  const thermo = P ? [430, 106] : [740, 246], hover = P ? [170, 114] : [360, 72]
   const seat = [G.cold[1] - (P ? 14 : 22), G.rows[1].cy]
   const k1 = pp(A, 'thermostat0', 0.6, 0.1, ease), k2 = pp(A, 'intake1', 0.8, 0.1, ease)
   let sx = mix(hover[0], thermo[0], k1), sy = mix(hover[1], thermo[1], k1)
@@ -218,36 +220,41 @@ function TempIntake({ A, P }) {
   const bell = P ? [470, 108] : [790, 150]
   const bellO = pp(A, 'report4', 0.3)
   const ride = P ? [seats[0], [G.cold[1] - 14, 132], [bell[0] - 30, 132], [bell[0] - 24, 118]] : [seats[0], [seats[0][0], 58], [720, 58], [bell[0] - 26, bell[1] - 14]]
+  // the air going in: it stops short of a sensor that hangs in it
+  const airEnd = i => mix(G.sx0 - 3, G.cold[1] - (P ? 32 : 42), i === 0 ? 0 : clamp(put + (i === 1 ? k2 * sO : 0)))
+  const airIn = [torO * pp(A, 'switch1', 0.3, 0.6), (1 - off) * inK, inK]
   const rk = pp(A, 'report4', 1, 0.25, ease), rk2 = pp(A, 'snmp4', 0.9, 0, ease)
   const q1 = pointAlong(ride, rk), q2 = pointAlong(ride, rk2 * (P ? 0.52 : 0.6))
   const snmpO = pp(A, 'snmp4', 0.2) * (1 - pp(A, 'thirtyseven4', 0.4))
   // b3: the traffic leaving CoreSW
   const slowS = inBeat(A, 'slows3') ? since(A, 'slows3') : 0
   const flow = (t - slowS) * 95 + slowS * 13
-  const wy = G.rows[1].cy + (P ? 16 : 20), wx0 = G.rack[1] + 2, wx1 = P ? 510 : 900
+  const wy = G.rows[1].cy - (P ? 20 : 24), wx = G.cold[1] - (P ? 10 : 24), wt = G.y0 - (P ? 18 : 20)
+  const wire = [[G.sx0 - 2, wy], [wx, wy], [wx, wt], [P ? 510 : 900, wt]], wireL = wire.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - wire[i][0], q[1] - wire[i][1]), 0)
   const wireO = pp(A, 'warmer3', 0.4) * (1 - pp(A, 'sensors4', 0.35))
-  const water = P ? [270, 372] : [360, 366]
+  const water = P ? [270, 356] : [290, 342]
   const waterO = pp(A, 'water5', 0.35), leak = pp(A, 'leak5', 0.55)
   const flagY = P ? 418 : 392
   return (
     <g>
       {/* the door, outside both aisles */}
       <g opacity={wallO}>
-        <Door x0={P ? 454 : 810} x1={P ? 486 : 880} y0={P ? 78 : 150} y1={P ? 136 : 330} />
+        <Door x0={P ? 454 : 810} x1={P ? 486 : 880} y0={P ? 78 : 216} y1={P ? 136 : 430} />
         <g data-obj="thermostat" transform={`translate(${thermo[0]} ${thermo[1]})`}>
           <rect x="-15" y="-19" width="30" height="38" rx="6" fill={SURF} stroke={PRI} strokeWidth="2.4" />
           <circle cx="0" cy="-4" r="8" fill="none" stroke={SEC} strokeWidth="2" /><path d="M 0 -4 L 4 -9 M -7 12 L 7 12" stroke={SEC} strokeWidth="2" strokeLinecap="round" />
         </g>
         {P ? <Txt x={404} y={112} s={19} w={700} anchor="end" >{pp(A, 'thermostat0', 0.01) || A.b > 0 ? 'thermostat by the door' : ''}</Txt>
-          : <TLine x={740} y={220} text="thermostat" p={tpc(A, 'thermostat0', 'thermostat')} s={20} anchor="middle" />}
+          : <TLine x={740} y={296} text="thermostat" p={tpc(A, 'thermostat0', 'thermostat')} s={20} anchor="middle" />}
       </g>
       <RackSide P={P} t={t} reduced={R} {...box} slots={slots}
-        zones={{ cold: { text: 'cold', y: P ? 334 : undefined, hi: clamp(0.8 * glowOn(A, 'gets1', 1.6) + 0.8 * glowOn(A, 'breathe0', 1.4)) }, hot: { text: 'hot', y: P ? 334 : undefined, hi: hotGlow * 1.6, hiColor: WARN } }}
-        air={{ in: inK, out: 1 }} />
+        zones={{ cold: { text: 'cold', y: P ? box.y1 - 8 : undefined, hi: clamp(0.8 * glowOn(A, 'gets1', 1.6) + 0.8 * glowOn(A, 'breathe0', 1.4)) }, hot: { text: 'hot', y: P ? box.y1 - 8 : undefined, hi: hotGlow * 1.6, hiColor: WARN } }}
+        air={{ in: 0, out: 1 }} />
+      {airIn.map((k, i) => <AirStream key={i} pts={[[G.cold[0] + 10, G.rows[i].cy], [airEnd(i), G.rows[i].cy]]} o={k} t={t + i * 0.13} reduced={R} />)}
       {/* b1: what the hot zone is for */}
-      {['supposed', 'to be hot'].map((l, i) => <OnPill key={l} x={(G.hot[0] + G.hot[1]) / 2} y={(P ? 180 : 122) + i * 25} text={l} s={s} w={800} o={pp(A, 'supposed1', 0.3, 0.1 * i) * (1 - pp(A, 'switch1', 0.4))} />)}
+      {['supposed', 'to be hot'].map((l, i) => <OnPill key={l} x={(G.hot[0] + G.hot[1]) / 2} y={G.y0 + 28 + i * 25} text={l} s={s} w={800} o={pp(A, 'supposed1', 0.3, 0.1 * i) * (1 - pp(A, 'switch1', 0.4))} />)}
       <OnPill x={(G.cold[0] + G.cold[1]) / 2 - (P ? 6 : 14)} y={(G.rows[1].cy + G.rows[2].cy) / 2 + 7} text="intake" s={s} w={800} o={pp(A, 'front1', 0.25) * (1 - pp(A, 'range2', 0.35))} p={tpc(A, 'front1', 'intake')} hi={glowOn(A, 'gets1', 1.6)} />
-      <Pill x={P ? 270 : 700} y={P ? 366 : 112} anchor={P ? 'middle' : 'start'} text="port-side exhaust" check={1} o={pp(A, 'exhaust1', 0.18) * (1 - pp(A, 'range2', 0.3))} s={s} />
+      <Pill x={P ? 270 : 896} y={P ? 508 : G.rows[0].cy} anchor={P ? 'middle' : 'end'} text="port-side exhaust" check={1} o={pp(A, 'exhaust1', 0.18) * (1 - pp(A, 'range2', 0.3))} s={s} />
       {/* b0–b1: the loose sensor */}
       <SensorGlyph x={sx} y={sy} s={0.8} o={sO} hi={k1 * (1 - k2) * 0.9} />
       <Txt x={sx - (P ? 24 : 26)} y={sy + 8} s={24} w={900} o={sO * (1 - k1)}>?</Txt>
@@ -257,9 +264,9 @@ function TempIntake({ A, P }) {
       {/* b3: traffic out of CoreSW */}
       {wireO > 0.001 && (
         <g opacity={wireO}>
-          <line x1={wx0} y1={wy} x2={wx1} y2={wy} stroke={SEC} strokeWidth="3" />
-          {off < 0.5 && Array.from({ length: P ? 5 : 14 }, (_, i) => { const span = wx1 - wx0, x = wx0 + ((flow + (i * span) / (P ? 5 : 14)) % span); return <circle key={i} cx={x} cy={wy} r="5" fill={PRI} opacity={clamp((x - wx0) / 8) * clamp((wx1 - x) / 8)} /> })}
-          <TLine x={P ? 453 : 800} y={wy + 27} text="traffic" p={tpc(A, 'warmer3', 'traffic', 0.2)} s={s} anchor="middle" />
+          <path d={dOf(wire)} fill="none" stroke={SEC} strokeWidth="3" strokeLinejoin="round" />
+          {off < 0.5 && Array.from({ length: P ? 11 : 18 }, (_, i) => { const n = P ? 11 : 18, d = (Math.max(0, flow) + (i * wireL) / n) % wireL, q = pointAlong(wire, d / wireL); return <circle key={i} cx={q[0]} cy={q[1]} r="5" fill={PRI} opacity={clamp(d / 8) * clamp((wireL - d) / 8)} /> })}
+          <TLine x={P ? 453 : 800} y={wt + (P ? -13 : 30)} text="traffic" p={tpc(A, 'warmer3', 'traffic', 0.2)} s={s} anchor="middle" />
         </g>
       )}
       {/* b4: sensors → bell */}
@@ -280,14 +287,14 @@ function TempIntake({ A, P }) {
       </g>
       {waterO > 0.001 && (
         <g opacity={waterO} data-obj="water sensor">
-          <ellipse cx={mix(water[0] + 118, water[0] + 48, leak)} cy={water[1] + 11} rx={mix(0, 62, leak)} ry={mix(0, 7, leak)} fill={tint(SEC, 40)} stroke={PRI} strokeWidth="2" />
+          <ellipse cx={P ? mix(water[0] + 118, water[0] + 48, leak) : mix(water[0] - 110, water[0] - 44, leak)} cy={water[1] + 11} rx={mix(0, 62, leak)} ry={mix(0, 7, leak)} fill={tint(SEC, 40)} stroke={PRI} strokeWidth="2" />
           <rect x={water[0] - 17} y={water[1] - 18} width="34" height="30" rx="8" fill={SURF} stroke={PRI} strokeWidth="2.4" />
           <Drop x={water[0]} y={water[1] - 1} s={0.8} />
-          <TLine x={water[0] - 28} y={water[1] + 4} text="water sensor" p={tpc(A, 'water5', 'water sensor')} s={s} anchor="end" />
+          <TLine x={P ? water[0] - 28 : water[0] + 27} y={water[1] + (P ? 4 : 5)} text="water sensor" p={tpc(A, 'water5', 'water sensor')} s={s} anchor={P ? 'end' : 'start'} />
         </g>
       )}
       {/* the bar */}
-      <RangeBar P={P} {...B} scaleP={pp(A, 'range2', 0.8)} band={[18, 27]} bandO={pp(A, 'eighteen2', 0.2)} bandP={mix(0.02, 1, pp(A, 'twentyseven2', 0.5))}
+      <RangeBar P={P} {...B} o={pp(A, 'range2', 0.4)} scaleP={pp(A, 'range2', 0.8)} band={[18, 27]} bandO={pp(A, 'eighteen2', 0.2)} bandP={mix(0.02, 1, pp(A, 'twentyseven2', 0.5))}
         lo={{ text: '18 °C', p: pp(A, 'eighteen2', 0.25) }} hi={{ text: '27 °C', p: pp(A, 'twentyseven2', 0.25, 0.3) }}
         zone={{ from: 41, to: 45, o: pp(A, 'limit3', 0.25) * (1 - early) }}
         ghost={{ v: 40, text: '40 °C', o: pp(A, 'forty5', 0.35) * 0.9, ty: P ? 426 : 404 }}
@@ -416,20 +423,24 @@ function HumidityRange({ A, P }) {
   const bad = v < 39 || v > 61
   const ptrText = b === 4 ? (since(A, 'eightyfive4') >= 0 ? (since(A, 'condensation4') >= 0.2 ? '' : '85%') : since(A, 'twentytwo4') >= 0 && since(A, 'humidifier4') < 0.2 ? '22%' : '') : ''
   // the glass
-  const gO = pp(A, '#0', 0.3) * (1 - pp(A, 'instinct0', 0.4)), gx = P ? 250 : 462, gy0 = P ? 330 : 132, gy1 = P ? 420 : 290, gw = P ? 24 : 22
+  const gO = pp(A, '#0', 0.3) * (1 - pp(A, 'instinct0', 0.4)), gx = P ? 250 : 456, gy0 = P ? 118 : 104, gy1 = P ? 360 : 340, gw = P ? 66 : 62
   const lv = mix(gy1, mix(gy1, gy0, 0.5), pp(A, 'full0', 1.4, 0, ease))
   const tagO = pp(A, 'drier0', 0.18) * (1 - pp(A, 'builds1', 0.4))
   const spark = Math.max(pp(A, 'discharges1', 1.4, 0, lin) * (1 - pp(A, 'moist2', 0.3)), inBeat(A, 'shocks4') ? pp(A, 'shocks4', 1.4, 0, lin) * (1 - pp(A, 'raise4', 0.4)) : 0)
   const p1 = pp(A, 'builds1', 0.4), p2 = pp(A, 'moist2', 0.4)
+  // picture 1 stands in the middle until picture 2 needs its half; before it, "electronics hate water": the module alone
+  const sl1 = (P ? 270 : 480) - (F1[0] + F1[2]) / 2, dx1 = sl1 * (1 - pp(A, 'moist2', 0.6, 0, ease))
+  const hate = pp(A, 'instinct0', 0.4, 0.1), join = pp(A, 'builds1', 0.6, 0, ease), hateO = hate * (1 - pp(A, 'builds1', 0.25, 0.6))
+  const mod = [mix(P ? 270 : 480, F1[2] - (P ? 50 : 66) + sl1, join), mix(P ? 236 : 222, (F1[1] + F1[3]) / 2, join)], modS = mix(1.7, 1, join), wetO = hateO * (1 - pp(A, 'isnt1', 0.4, 0.6))
   const o1 = p1 * mix(1, 0.45, clamp(pp(A, 'moist2', 0.4) - pp(A, 'january4', 0.4) + pp(A, 'eightyfive4', 0.4)))
   const o2 = p2 * mix(1, 0.45, clamp(pp(A, 'middle3', 0.4) - pp(A, 'eightyfive4', 0.4)))
   const dryOut = pp(A, 'condensation4', 1.1)
   return (
     <g>
       {[[F1, glowOn(A, 'builds1', 1.2) + glowOn(A, 'shocks4', 1.4)], [F2, glowOn(A, 'moist2', 1.2) + glowOn(A, 'eightyfive4', 1.4)]].map(([F, k], i) => (
-        <g key={i}>
+        <g key={i} opacity={i ? p2 : p1} transform={i ? undefined : `translate(${dx1.toFixed(1)} 0)`}>
           <Glow x={F[0]} y={F[1]} w={F[2] - F[0]} h={F[3] - F[1]} k={clamp(k) * 0.9} rx={12} pad={4} c={PRI} />
-          <rect x={F[0]} y={F[1]} width={F[2] - F[0]} height={F[3] - F[1]} rx="12" fill={tint(SEC, 5)} stroke={SEC} strokeWidth="2" strokeDasharray={(i ? p2 : p1) > 0.5 ? undefined : '8 7'} />
+          <rect x={F[0]} y={F[1]} width={F[2] - F[0]} height={F[3] - F[1]} rx="12" fill={tint(SEC, 5)} stroke={SEC} strokeWidth="2" />
         </g>
       ))}
       {/* b0: the glass that stands for the air */}
@@ -440,20 +451,26 @@ function HumidityRange({ A, P }) {
           <path d={`M ${gx - gw} ${gy0} L ${gx - gw} ${gy1} L ${gx + gw} ${gy1} L ${gx + gw} ${gy0}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinejoin="round" />
           <line x1={gx - gw - 5} y1={gy0} x2={gx + gw + 5} y2={gy0} stroke={WARN} strokeWidth="6" strokeLinecap="round" opacity={pp(A, 'most0', 0.35)} />
           <TLine x={P ? gx - gw - 12 : gx + 1} y={P ? gy0 + 8 : gy0 - 12} text="100%" p={tpc(A, 'most0', '100%')} s={s} w={800} anchor={P ? 'end' : 'middle'} />
-          <TLine x={P ? gx - gw - 12 : gx} y={P ? gy1 - 18 : gy1 + 30} text="the air" p={tpc(A, 'full0', 'the air')} s={s} anchor={P ? 'end' : 'middle'} />
-          <g opacity={pp(A, 'temperature0', 0.35)} transform={`translate(${P ? 316 : 514} ${P ? 378 : 216}) scale(${1.5 + 0.25 * bmp(A, 'temperature0', 1)})`}><Glyph kind="thermo24" c={PRI} /></g>
+          <TLine x={P ? gx - gw - 12 : gx} y={gy1 - (P ? 18 : -30)} text="the air" p={tpc(A, 'full0', 'the air')} s={s} anchor={P ? 'end' : 'middle'} />
+          <g opacity={pp(A, 'temperature0', 0.35)} transform={`translate(${P ? 372 : 580} ${P ? 240 : 222}) scale(${2.4 + 0.25 * bmp(A, 'temperature0', 1)})`}><Glyph kind="thermo24" c={PRI} /></g>
         </g>
       )}
-      <g opacity={o1}><StaticPic P={P} F={F1} t={t} reduced={R} build={b === 1 ? pp(A, 'builds1', 3.2, 0.2, lin) : b > 1 ? 1 : 0} touch={b === 4 ? mix(1, 0.55, pp(A, 'january4', 0.5)) + 0.45 * pp(A, 'shocks4', 0.4, -0.35) * (since(A, 'shocks4') > -0.35 ? 1 : 0) : pp(A, 'touch1', 0.7, 0, ease)} spark={spark} crack={b === 1 ? pp(A, 'damage1', 0.18) : b < 4 ? (b > 1 ? 1 : 0) : 1 - pp(A, 'january4', 0.4)} puff={pp(A, 'humidifier4', 0.5)} /></g>
+      {hateO > 0.001 && (
+        <g opacity={hateO}>
+          <g transform={`translate(${mod[0].toFixed(1)} ${mod[1].toFixed(1)}) scale(${modS.toFixed(3)})`}><Module x={0} y={0} /></g>
+          <g opacity={wetO / Math.max(0.01, hateO)}><Drop x={mod[0] - (P ? 112 : 124)} y={mod[1]} s={2.4} /><LineArrow a={[mod[0] - 88, mod[1] + 2]} b={[mod[0] - 68, mod[1] + 2]} p={hate} /><XBadge x={mod[0] - (P ? 92 : 104)} y={mod[1] - 26} s={0.8} tone="neutral" /></g>
+        </g>
+      )}
+      <g opacity={o1} transform={dx1 > 0.05 ? `translate(${dx1.toFixed(1)} 0)` : undefined}><StaticPic P={P} F={F1} t={t} reduced={R} build={b === 1 ? pp(A, 'builds1', 3.2, 0.2, lin) : b > 1 ? 1 : 0} touch={b === 4 ? mix(1, 0.55, pp(A, 'january4', 0.5)) + 0.45 * pp(A, 'shocks4', 0.4, -0.35) * (since(A, 'shocks4') > -0.35 ? 1 : 0) : pp(A, 'touch1', 0.7, 0, ease)} spark={spark} crack={b === 1 ? pp(A, 'damage1', 0.18) : b < 4 ? (b > 1 ? 1 : 0) : 1 - pp(A, 'january4', 0.4)} puff={pp(A, 'humidifier4', 0.5)} /></g>
       <g opacity={o2}><DewPic P={P} F={F2} t={t} reduced={R} haze={p2 * (1 - dryOut) * mix(1, 0.6, pp(A, 'middle3', 0.4) - pp(A, 'eightyfive4', 0.4))} drops={pp(A, 'water2', 1.6, 0, lin) * (1 - dryOut)} glass={io(A, 'glass2', 'corrodes2')} rust={pp(A, 'corrodes2', 1.8, 0.2) * (1 - pp(A, 'january4', 0.4))} dew={pp(A, 'called2', 0.2) * (1 - pp(A, 'january4', 0.4))} /></g>
       {/* names under the pictures */}
-      <TLine x={(F1[0] + F1[2]) / 2} y={P ? 326 : 355} text="ESD" p={tpc(A, 'esd1', 'ESD')} s={P ? 21 : 23} w={900} anchor="middle" o={mix(1, 0.6, p2)} />
-      {(P ? ['electrostatic', 'discharge'] : ['electrostatic discharge']).map((l, i) => <TLine key={l} x={(F1[0] + F1[2]) / 2} y={(P ? 350 : 379) + i * 24} text={l} p={tpc(A, 'electrostatic1', l, i * 0.45)} s={s} anchor="middle" o={mix(1, 0.6, p2)} />)}
+      <TLine x={(F1[0] + F1[2]) / 2 + dx1} y={P ? 326 : 355} text="ESD" p={tpc(A, 'esd1', 'ESD')} s={P ? 21 : 23} w={900} anchor="middle" o={mix(1, 0.6, p2)} />
+      {(P ? ['electrostatic', 'discharge'] : ['electrostatic discharge']).map((l, i) => <TLine key={l} x={(F1[0] + F1[2]) / 2 + dx1} y={(P ? 350 : 379) + i * 24} text={l} p={tpc(A, 'electrostatic1', l, i * 0.45)} s={s} anchor="middle" o={mix(1, 0.6, p2)} />)}
       <TLine x={(F2[0] + F2[2]) / 2} y={P ? 326 : 355} text="condensation" p={tpc(A, 'condensation2', 'condensation')} s={P ? 21 : 23} w={900} anchor="middle" o={mix(1, 0.6, pp(A, 'middle3', 0.4))} />
       {/* the bar */}
       <RangeBar P={P} {...B} step={10} scaleP={pp(A, '#0', 1.4)} band={[40, 60]} bandO={pp(A, 'forty3', 0.2)} bandP={mix(0.02, 1, pp(A, 'sixty3', 0.5))} id="rh"
         lo={{ text: '40%', p: pp(A, 'forty3', 0.25) }} hi={{ text: '60%', p: pp(A, 'sixty3', 0.25, 0.2) }}
-        wide={[18, 78, pp(A, 'wider3', 0.5) * (1 - pp(A, 'wait3', 0.5))]}
+        wide={[10, 70, pp(A, 'wider3', 0.5) * (1 - pp(A, 'wait3', 0.5))]}
         ptr={{ v, o: pp(A, 'instinct0', 0.3), tone: bad ? 'warn' : undefined, text: ptrText }} />
       <TLine x={(B.x0 + B.x1) / 2} y={P ? 532 : 511} text="relative humidity" p={tpc(A, 'full0', 'relative humidity')} s={s} anchor="middle" fill={SEC} />
       <TLine x={B.x0} y={P ? 502 : 484} text="ESD" p={pp(A, 'dry3', 0.18)} s={s} w={800} hi={glowOn(A, 'dry3', 1.4)} />
@@ -503,7 +520,7 @@ function ClosetView({ P, sun = 0, west = 0, wallHot = 0, name = 1, nameHi = 0, v
     </g>
   )
 }
-// a reading card: a small RangeBar in a box; empty (dashed) until its numbers are read
+// a reading card: a small RangeBar in a box; dashed, with only its glyph, until its numbers are read
 function ReadCard({ P, box, k = 0, o = 1, hi = 0, glyph, bar, ok = 0, tag, tagP = 0 }) {
   if (!(o > 0.001)) return null
   const [x0, y0, x1, y1] = box, by = y0 + (P ? 62 : 66)
@@ -511,9 +528,9 @@ function ReadCard({ P, box, k = 0, o = 1, hi = 0, glyph, bar, ok = 0, tag, tagP 
     <g opacity={o} data-obj="reading card">
       <Glow x={x0} y={y0} w={x1 - x0} h={y1 - y0} k={hi} rx={12} />
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="12" fill={tint(SEC, 5)} stroke={SEC} strokeWidth="2.2" strokeDasharray={k > 0.5 ? undefined : '8 7'} />
+      <g opacity={mix(0.55, 1, k)} transform={`translate(${mix((x0 + x1) / 2, x0 + 30, ease(k)).toFixed(1)} ${mix((y0 + y1) / 2, y0 + 32, ease(k)).toFixed(1)}) scale(${mix(1.9, 1.05, ease(k)).toFixed(3)})`}>{glyph === 'drop' ? <Drop x={0} y={0} s={1.1} /> : <Glyph kind="thermo24" c={PRI} />}</g>
       {k > 0.001 && (
         <g opacity={k}>
-          <g transform={`translate(${x0 + 30} ${y0 + 32}) scale(1.05)`}>{glyph === 'drop' ? <Drop x={0} y={0} s={1.1} /> : <Glyph kind="thermo24" c={PRI} />}</g>
           <RangeBar P={P} x0={x0 + 24} x1={x1 - 24} y0={by} y1={by + 22} {...bar} ptr={{ ...bar.ptr, ty: y0 + 36 }} />
           {tag && <TLine x={x1 - 22} y={y0 + 36} text={tag} p={tagP} s={fsOf(P)} w={800} anchor="end" />}
         </g>
@@ -541,7 +558,8 @@ function SummerCloset({ A, P }) {
   const t1 = mix(31, 24, pp(A, 'fan2', 3.4, 0.4, ease))
   const rh = mix(25, 46, b === 3 ? clamp((since(A, 'until3')) / 7) : b > 3 ? 1 : 0)
   const ok1 = pp(A, 'alert2', 0.15, 0.25), ok2 = pp(A, 'touch3', 0.15, 0.2)
-  const cardO = 1 - silent
+  const cardO = pp(A, 'both0', 0.4) * (1 - silent)
+  const fixHi = glowOn(A, 'fixes4', 1.4), hearHi = glowOn(A, 'hearing4', 2.6)
   // b3: the hand, its strap and the cord to ground
   const strap = pp(A, 'strap3', 0.45) * (1 - silent), reach = pp(A, 'touch3', 0.35, 0, ease)
   const hs = P ? 1.25 : 1.5, hx = mix(cl - (P ? 26 : 38), cl - (P ? 6 : 6), reach), hy = (G.bay[0] + G.bay[1]) / 2
@@ -550,7 +568,7 @@ function SummerCloset({ A, P }) {
   const bell = P ? [404, 136] : [446, 176]
   const bellO = pp(A, 'warning0', 0.12) * (1 - pp(A, 'vent2', 0.4))
   // b4: the three devices
-  const D = P ? [[80, 470], [260, 470], [440, 466]] : [[640, 130], [640, 250], [640, 370]]
+  const D = P ? [[80, 470], [260, 470], [440, 466]] : [[640, 124], [640, 274], [640, 408]]
   const dv = i => pp(A, 'silent4', 0.35, i * 0.12)
   const mid = [(D[0][0] + D[1][0]) / 2, (D[0][1] + D[1][1]) / 2]
   const cut = pp(A, 'cut4', 0.25)
@@ -559,7 +577,7 @@ function SummerCloset({ A, P }) {
   return (
     <g>
       <ClosetView P={P} t={t} reduced={R} o={mix(1, 0.42, silent)} sun={pp(A, 'sunny0', 0.5) * mix(1, 0.4, pp(A, 'dry3', 0.5))} west={pp(A, 'west0', 0.3)} wallHot={pp(A, 'west0', 0.9, 0.2) * mix(1, 0.4, pp(A, 'dry3', 0.5))}
-        name={tpc(A, 'idf0', 'IDF-2')} nameHi={glowOn(A, 'idf0', 1.4)} ventHi={glowOn(A, 'vent2', 1.8)} />
+        name={tpc(A, 'idf0', 'IDF-2')} nameHi={glowOn(A, 'idf0', 1.4)} ventHi={clamp(glowOn(A, 'vent2', 1.8) + fixHi)} />
       <AirStream pts={fanK > 0 ? top : [top[0], [cr + 14, top[0][1]]]} wavy t={t} since={since(A, 'hot0')} o={inO} reduced={R} s={0.85} c={WARN} />
       {lanes.map(y => <AirStream key={y} pts={[[hx0, y], [inEnd, y]]} wavy t={t} since={since(A, 'hot0')} o={inO * (1 - fanK)} reduced={R} s={0.85} c={WARN} />)}
       <AirStream pts={[[G.closet[1] - 44, ventMid], [G.closet[1] + 46, ventMid]]} wavy t={t} since={since(A, 'vent2')} o={io(A, 'vent2', 'switch2') * 0.8} reduced={R} s={0.8} gap={70} c={WARN} />
@@ -571,7 +589,8 @@ function SummerCloset({ A, P }) {
         </g>
       )}
       <Bell x={bell[0]} y={bell[1]} s={0.9} o={bellO} t={t} ring={bmp(A, 'warning0', 1)} />
-      <SensorGlyph x={cl - (P ? 20 : 24)} y={swy} s={0.85} o={pp(A, 'sensor2', 0.25) * (1 - silent)} hi={glowOn(A, 'sensor2', 1.6)} />
+      <SensorGlyph x={cl - (P ? 20 : 24)} y={swy} s={0.85} o={pp(A, 'sensor2', 0.25) * (1 - silent)} hi={clamp(glowOn(A, 'sensor2', 1.6) + hearHi)} />
+      <Bell x={bell[0]} y={bell[1]} s={0.9} o={pp(A, 'hearing4', 0.15) * (1 - silent)} t={t} ring={bmp(A, 'hearing4', 1.4, 0.2)} />
       {/* b3 */}
       {strap > 0.001 && (
         <g opacity={strap}>
@@ -588,28 +607,29 @@ function SummerCloset({ A, P }) {
         </g>
       )}
       {/* the two readings */}
-      <ReadCard P={P} box={c1} o={cardO} k={pp(A, 'thirtyone1', 0.3)} hi={clamp(glowOn(A, 'both1', 1.2) + glowOn(A, 'alert2', 1.4))} ok={ok1} tag="alert: 27 °C" tagP={pp(A, 'alert2', 0.15)}
+      <ReadCard P={P} box={c1} o={cardO} k={pp(A, 'thirtyone1', 0.3)} hi={clamp(glowOn(A, 'both1', 1.2) + glowOn(A, 'alert2', 1.4) + glowOn(A, 'both0', 1) + fixHi + hearHi)} ok={ok1} tag="alert: 27 °C" tagP={pp(A, 'alert2', 0.15)}
         bar={{ id: 'c1', v0: 10, v1: 45, band: [18, 27], bandP: 1, lo: { text: '18 °C' }, hi: { text: '27 °C', hi: clamp(glowOn(A, 'over1', 1.8) + glowOn(A, 'alert2', 1.6)) }, ptr: { v: t1, text: t1 > 30.6 ? '31 °C' : '', tone: both > 0.5 && t1 > 27 ? 'warn' : undefined } }} />
-      <ReadCard P={P} box={c2} o={cardO} k={pp(A, 'twentyfive1', 0.3)} glyph="drop" hi={clamp(glowOn(A, 'both1', 1.2) + glowOn(A, 'dry3', 1.6))} ok={ok2}
-        bar={{ id: 'c2', v0: 0, v1: 100, step: 10, band: [40, 60], bandP: 1, lo: { text: '40%', hi: glowOn(A, 'under1', 1.8) }, hi: { text: '60%' }, ptr: { v: rh, text: rh < 25.6 ? '25%' : '', anchor: 'end', tx: c2[0] + 24 + (c2[2] - c2[0] - 48) * 0.25 - 12, tone: both > 0.5 && rh < 40 ? 'warn' : undefined } }} />
+      <ReadCard P={P} box={c2} o={cardO} k={pp(A, 'twentyfive1', 0.3)} glyph="drop" hi={clamp(glowOn(A, 'both1', 1.2) + glowOn(A, 'dry3', 1.6) + glowOn(A, 'both0', 1) + fixHi)} ok={ok2}
+        bar={{ id: 'c2', v0: 0, v1: 100, step: 10, band: [40, 60], bandP: 1, lo: { text: '40%', hi: glowOn(A, 'under1', 1.8) }, hi: { text: '60%' }, ptr: { v: rh, text: rh < 25.6 ? '25%' : '', anchor: 'end', tx: c2[0] + 24 + (c2[2] - c2[0] - 48) * 0.25 - (P ? 12 : 1), tone: both > 0.5 && rh < 40 ? 'warn' : undefined } }} />
       {(() => { const x0 = c2[0] + 24, w = c2[2] - c2[0] - 48; return <LaneArrow x0={x0 + w * 0.27} x1={x0 + w * 0.47} y={c2[1] + (P ? 36 : 40)} p={pp(A, 'raise3', 0.6)} o={cardO * (1 - ok2)} text="raise it" tx={x0 + w * 0.47 + 14} ty={c2[1] + (P ? 42 : 46)} anchor="start" s={s} /> })()}
       {/* b4 */}
       {silent > 0.001 && (
         <g>
           <Link a={D[0]} b={D[1]} t={t} reduced={R} p={dv(1)} cut={cut} red={cut * 0.9} ra={P ? 44 : 24} rb={P ? 44 : 24} flow={dv(1) * (1 - cut) * 0.7} />
           <Link a={D[1]} b={D[2]} t={t} reduced={R} p={dv(2)} flow={dv(2) * 0.7} />
-          <TLine x={P ? 40 : 682} y={P ? 384 : 198} text="Lab 37" p={tpc(A, 'thirtyseven4', 'Lab 37')} s={s} w={900} hi={glowOn(A, 'thirtyseven4', 1.6)} />
-          {mk > 0.001 && <RideChip x={P ? mix(D[0][0], mid[0] - 24, mk) : D[0][0]} y={P ? D[0][1] - 52 : mix(D[0][1], mid[1] - 26, mk)} text="log" tone="warn" o={clamp(mk * 4) * (1 - 0.5 * pp(A, 'reports4', 0.4))} />}
+          <TLine x={P ? 504 : 605} y={P ? 384 : 78} text="Lab 37" p={tpc(A, 'thirtyseven4', 'Lab 37')} s={s} w={900} anchor={P ? 'end' : 'start'} hi={glowOn(A, 'thirtyseven4', 1.6)} />
+          {mk > 0.001 && <RideChip x={P ? mix(D[0][0], mid[0] - 40, mk) : D[0][0]} y={P ? D[0][1] - 48 : mix(D[0][1], mid[1] - 34, mk)} text="log" tone="warn" o={clamp(mk * 4) * (1 - 0.5 * pp(A, 'reports4', 0.4))} />}
+          <TLine x={P ? 40 : 672} y={P ? 394 : mid[1] + 7} text={'can\'t get out'} p={tpc(A, 'messages4', 'can\'t get out', 0.4)} s={s} o={1 - 0.4 * pp(A, 'reports4', 0.4)} />
           {[['switch', 'IDF2SW'], ['switch', 'CoreSW'], ['server', 'MonitorServer']].map(([k, n], i) => (
             <g key={n}>
               <Dev type={k} x={D[i][0]} y={D[i][1]} s={P ? 0.86 : 0.9} t={t} reduced={R} o={dv(i)} hi={i === 2 ? glowOn(A, 'find4', 1.4) : i === 1 ? glowOn(A, 'reports4', 1) : 0} />
               <Txt x={P ? D[i][0] : D[i][0] + 60} y={P ? 520 : D[i][1] + lblY} s={s} w={800} anchor={P ? 'middle' : 'start'} o={dv(i)}>{n}</Txt>
             </g>
           ))}
-          {rp > 0.001 && <RideChip x={P ? mix(D[1][0], D[2][0] - 88, rp) : mix(D[1][0] + 0, D[2][0], rp)} y={P ? 423 : mix(D[1][1] + 34, (D[1][1] + D[2][1]) / 2 + 6, rp)} text="Gi0/2 down" o={clamp(rp * 5)} />}
-          <Bell x={P ? 440 : 886} y={P ? 572 : 370} s={0.95} o={pp(A, 'find4', 0.2)} t={t} ring={bmp(A, 'find4', 1.2)} />
+          {rp > 0.001 && <RideChip x={P ? mix(D[1][0], D[2][0] - 88, rp) : mix(D[1][0] + 0, D[2][0], rp)} y={P ? 423 : mix(D[1][1] + 34, (D[1][1] + D[2][1]) / 2 - 4, rp)} text="Gi0/2 down" o={clamp(rp * 5)} />}
+          <Bell x={P ? 440 : 886} y={P ? 572 : 408} s={0.95} o={pp(A, 'find4', 0.2)} t={t} ring={bmp(A, 'find4', 1.2)} />
           <OkDot x={D[2][0] + 22} y={D[2][1] - 26} r={11} o={pp(A, 'find4', 0.2)} />
-          <DeskPic x={P ? 330 : 860} y={P ? 572 : 288} o={pp(A, 'desk4', 0.12)} />
+          <DeskPic x={P ? 330 : 860} y={P ? 572 : 320} o={pp(A, 'desk4', 0.12)} />
         </g>
       )}
     </g>
@@ -742,34 +762,36 @@ function FireTri({ cx, cy, S, sides, flame = 0, flameHint = 1, s, t, reduced }) 
     </g>
   )
 }
-const FIRE_CLASSES = [['A', ['paper,', 'wood'], 'paper, wood', 'paper4'], ['B', null, 'liquids', 'liquids4'], ['C', null, 'C = current', 'electrical4'], ['D', null, 'metals', 'metals4'], ['K', null, 'cooking oil', 'cooking4']]
+const REST_CLASSES = [['A', 'paper, wood', 'paper4'], ['B', 'liquids', 'liquids4'], ['D', 'metals', 'metals4'], ['K', 'cooking oil', 'cooking4']]
 function FireTriangle({ A, P }) {
   const t = A.t, R = A.reduced, s = fsOf(P)
   const S = P ? 220 : 260, slide = pp(A, 'water1', 0.6, 0, ease)
   const cx = P ? 270 : mix(480, 270, slide), cy = P ? 230 : 270
   const gone = pp(A, 'noticing2', 0.4), triO = 1 - gone
-  const off = pp(A, 'away0', 0.6, 0, ease) * (1 - pp(A, 'suppression0', 0.6, 0.2, ease))
+  const off = pp(A, 'away0', 0.6, 0, ease) * (1 - pp(A, '#1', 0.4, 0, ease))
+  // b1: whatever the water or the gas takes away fades out, and the flame with it; the next one starts from a burning triangle
+  const act = (k, next) => pp(A, k, 0.35, 0.85) * (next ? 1 - pp(A, next, 0.3) : 1)
+  const wA = act('water1', 'gases1'), gA = act('gases1', 'others1'), oA = act('others1')
   const h = S * 0.866, hr = [cx + S / 4 + 8, cy - h / 6], ol = [cx - S / 4 - 8, cy - h / 6]
   const dim = 1 - 0.65 * pp(A, 'both1', 0.4)
   const drop = P ? [470, 326] : [660, 150], c1 = P ? [92, 424] : [92, 400], c2 = P ? [394, 424] : [660, 350]
   const heatEnd = P ? [hr[0] + 32, hr[1] + 22] : [hr[0] + 82, hr[1] - 6]
   // the room
-  const g = P ? { x0: 24, x1: 516, y0: 84, y1: 380, rack: [150, 256, 176], door: [446, 500, 210], box: [66, 164], pipeY: 108, holes: [150, 268, 370], pipeX: 420, det: 322, epo: [420, 166], ext: [418, 316] }
-    : { x0: 60, x1: 900, y0: 84, y1: 420, rack: [280, 440, 190], door: [830, 886, 200], box: [116, 180], pipeY: 116, holes: [230, 340, 461, 580], pipeX: 640, det: 700, epo: [800, 220], ext: [800, 330] }
+  const g = P ? { x0: 24, x1: 516, y0: 84, y1: 380, rack: [150, 256, 176], door: [440, 506, 210], box: [66, 164], pipeY: 108, holes: [150, 268, 370], pipeX: 420, det: 322, epo: [408, 166], ext: [413, 316] }
+    : { x0: 60, x1: 900, y0: 84, y1: 420, rack: [280, 440, 190], door: [818, 886, 200], box: [116, 180], pipeY: 116, holes: [230, 340, 461, 580], pipeX: 640, det: 700, epo: [776, 220], ext: [776, 330] }
   const roomO = pp(A, 'noticing2', 0.4, 0.15)
-  const cut = pp(A, 'cuts3', 0.2), upsCut = pp(A, 'included3', 0.2)
-  const helmet = pp(A, 'firefighters3', 0.7, 0, ease)
+  const relit = pp(A, '#4', 0.4), cut = pp(A, 'cuts3', 0.2) * (1 - relit), upsCut = pp(A, 'included3', 0.2) * (1 - relit) // b4 is about LIVE equipment, so the power is back
+  const helmet = pp(A, 'firefighters3', 0.7, 0, ease) * (1 - relit)
   const here = pp(A, 'here4', 0.4)
-  const tiles = P ? FIRE_CLASSES.map((_, i) => [24 + (i % 3) * 167, i < 3 ? 414 : 524, 158, 102]) : FIRE_CLASSES.map((_, i) => [214 + i * 138, 434, 130, 78])
-  const tb = pp(A, 'classes4', 0.35)
-  const tileFocus = i => (i === 2 ? 1 : 1 - 0.62 * here)
+  const tiles = REST_CLASSES.map((_, i) => (P ? [[24, 146], [176, 102], [284, 102], [392, 124]].map(([x, w]) => [x, 524, w, 86])[i] : [214 + i * 174, 434, 164, 78])), cb = P ? [24, 422, 492, 86] : [474, 200, 204, 122]
+  const cCard = pp(A, 'memorize4', 0.35), rest = pp(A, 'rest4', 0.35)
   return (
     <g>
       {triO > 0.001 && (
         <g opacity={triO}>
           <TLine x={P ? 270 : 480} y={P ? 58 : 62} text="fire suppression" p={tpc(A, 'suppression0', 'fire suppression')} s={P ? 22 : 24} w={900} anchor="middle" />
-          <FireTri cx={cx} cy={cy} S={S} s={s} t={t} reduced={R} flame={pp(A, 'fire0', 0.5) * (1 - pp(A, 'away0', 0.5, 0.35))}
-            sides={{ heat: { p: pp(A, 'heat0', 0.4), hi: Math.max(glowOn(A, 'water1', 2), glowOn(A, 'others1', 1.8)) }, fuel: { p: pp(A, 'fuel0', 0.35), off }, oxygen: { p: pp(A, 'oxygen0', 0.4), hi: glowOn(A, 'gases1', 1.6) } }} />
+          <FireTri cx={cx} cy={cy} S={S} s={s} t={t} reduced={R} flame={pp(A, 'fire0', 0.5) * (1 - pp(A, 'away0', 0.5, 0.35) * (1 - pp(A, '#1', 0.35, 0.15))) * (1 - Math.max(wA, gA, oA))}
+            sides={{ heat: { p: pp(A, 'heat0', 0.4), o: 1 - 0.7 * Math.max(wA, oA), hi: Math.max(glowOn(A, 'water1', 2), glowOn(A, 'others1', 1.8)) }, fuel: { p: pp(A, 'fuel0', 0.35), off }, oxygen: { p: pp(A, 'oxygen0', 0.4), o: 1 - 0.7 * gA, hi: glowOn(A, 'gases1', 1.6) } }} />
           {/* b1: what takes a side away */}
           <g opacity={pp(A, 'water1', 0.3, 0.3) * (1 - 0.65 * pp(A, 'without1', 0.4))}>
             <Drop x={drop[0]} y={drop[1]} s={P ? 1.9 : 2.3} />
@@ -798,28 +820,37 @@ function FireTriangle({ A, P }) {
           </RoomShell>
           <TLine x={P ? 32 : g.box[0]} y={g.box[1] + 44} text="aspirating" p={tpc(A, 'aspirating2', 'aspirating')} s={s} w={800} anchor={P ? 'start' : 'middle'} />
           <Epo x={g.epo[0]} y={g.epo[1]} o={pp(A, 'epo3', 0.3)} press={cut} hi={Math.max(glowOn(A, 'epo3', 1.4), glowOn(A, 'cuts3', 1.2))} />
-          <TLine x={P ? 394 : 774} y={P ? 166 : 216} text="EPO" p={tpc(A, 'epo3', 'EPO')} s={s + 1} w={900} anchor="end" />
-          {(P ? ['emergency', 'power off'] : ['emergency power off']).map((l, i) => <TLine key={l} x={P ? 394 : 774} y={P ? 190 + 22 * i : 240} text={l} p={tpc(A, 'emergency3', l, i * 0.4)} s={s} anchor="end" />)}
+          <TLine x={P ? 382 : 750} y={P ? 166 : 216} text="EPO" p={tpc(A, 'epo3', 'EPO')} s={s + 1} w={900} anchor="end" />
+          {(P ? ['emergency', 'power off'] : ['emergency power off']).map((l, i) => <TLine key={l} x={P ? 382 : 750} y={P ? 190 + 22 * i : 240} text={l} p={tpc(A, 'emergency3', l, i * 0.4)} s={s} o={1 - relit} anchor="end" />)}
           {/* the firefighter at the door */}
-          <g opacity={helmet}><Firefighter x={mix(g.door[1] - 6, (g.door[0] + g.door[1]) / 2 + (P ? 2 : 4), helmet)} y={g.y1 - 3} s={P ? 1 : 1.15} /></g>
-          <Extinguisher x={g.ext[0]} y={g.ext[1]} s={P ? 0.85 : 0.95} o={pp(A, 'handheld3', 0.3)} hi={Math.max(glowOn(A, 'handheld3', 1.6), glowOn(A, 'here4', 1.6))} label="C" labelO={pp(A, 'here4', 0.2)} fs={s} />
-          {/* b4: the five classes */}
-          <TLine x={P ? 24 : 60} y={P ? 405 : 480} text="U.S. classes" p={tpc(A, 'american4', 'U.S. classes')} s={s} w={800} />
-          {tb > 0.001 && FIRE_CLASSES.map(([L, two, words, cue], i) => {
-            const [x, y, w, hh] = tiles[i], k = pp(A, cue, 0.3), cur = pp(A, 'current4', 0.3), show = i === 2 ? tpc(A, 'current4', words) : tpc(A, cue, words)
+          <g opacity={helmet}><Firefighter x={mix(g.door[1] - 6, g.door[0] + (g.door[1] - g.door[0]) * 0.67, helmet)} y={g.y1 - 3} s={P ? 0.95 : 1.05} /></g>
+          <Extinguisher x={g.ext[0]} y={g.ext[1]} s={P ? 0.85 : 0.95} o={pp(A, 'handheld3', 0.3)} hi={Math.max(glowOn(A, 'handheld3', 1.6), glowOn(A, 'american4', 1.8), glowOn(A, 'here4', 1.6))} label="C" labelO={pp(A, 'here4', 0.2)} fs={s} />
+          {/* b4: the one class to memorize, then the four to recognize */}
+          <TLine x={P ? 24 : 60} y={P ? 408 : 480} text="U.S. classes" p={tpc(A, 'classes4', 'U.S. classes')} s={s} w={800} />
+          {cCard > 0.001 && (
+            <g opacity={cCard} data-obj="class C card">
+              <Glow x={cb[0]} y={cb[1]} w={cb[2]} h={cb[3]} k={cCard * 0.95} rx={12} pad={4} />
+              <rect x={cb[0]} y={cb[1]} width={cb[2]} height={cb[3]} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.8" />
+              <Txt x={cb[0] + (P ? 42 : 36)} y={cb[1] + (P ? 57 : 50)} s={P ? 44 : 40} w={900}>C</Txt>
+              <ClassPic k="C" x={cb[0] + (P ? 110 : 88)} y={cb[1] + (P ? 42 : 36)} s={P ? 1.7 : 1.5} o={pp(A, 'electrical4', 0.25)} glow={pp(A, 'electrical4', 0.3)} />
+              <TLine x={cb[0] + (P ? 160 : 20)} y={cb[1] + (P ? 36 : 82)} text="live electrical" p={tpc(A, 'electrical4', 'live electrical')} s={P ? 22 : 21} w={900} halo={false} />
+              <TLine x={cb[0] + (P ? 160 : 20)} y={cb[1] + (P ? 65 : 108)} text="C = current" p={tpc(A, 'current4', 'C = current')} s={P ? 21 : 20} w={800} hi={glowOn(A, 'current4', 1.2)} halo={false} />
+            </g>
+          )}
+          {rest > 0.001 && REST_CLASSES.map(([L, words, cue], i) => {
+            const [x, y, w, hh] = tiles[i], k = pp(A, cue, 0.3)
             return (
-              <g key={L} opacity={tb * tileFocus(i)}>
-                <Glow x={x} y={y} w={w} h={hh} k={i === 2 ? Math.max(glowOn(A, 'current4', 1.2), 0.9 * here) : 0} rx={10} pad={3} />
-                <rect x={x} y={y} width={w} height={hh} rx="10" fill={k > 0.5 ? SURF : 'none'} stroke={k > 0.5 ? PRI : SEC} strokeWidth="2.2" strokeDasharray={k > 0.5 ? undefined : '7 6'} />
-                <Txt x={x + (P ? 26 : 22)} y={y + (P ? 38 : 32)} s={24} w={900} o={k}>{L}</Txt>
-                <ClassPic k={L} x={x + (P ? 104 : 88)} y={y + (P ? 36 : 25)} s={P ? 1.05 : 0.86} o={k} glow={i === 2 ? cur : 0} />
-                <TLine x={x + w / 2} y={y + (P ? 88 : 66)} text={words} p={show} s={s} w={700} anchor="middle" halo={false} />
+              <g key={L} opacity={rest * mix(0.75, 0.5, here)}>
+                <rect x={x} y={y} width={w} height={hh} rx="10" fill={k > 0.5 ? SURF : 'none'} stroke={SEC} strokeWidth="2" strokeDasharray={k > 0.5 ? undefined : '7 6'} />
+                <Txt x={x + (P ? 24 : 26)} y={y + (P ? 36 : 32)} s={22} w={900} o={mix(0.5, 1, k)}>{L}</Txt>
+                <ClassPic k={L} x={x + (P ? 76 : 100)} y={y + (P ? 30 : 25)} s={0.82} o={k} />
+                <TLine x={x + w / 2} y={y + (P ? 72 : 66)} text={words} p={tpc(A, cue, words)} s={s} w={700} anchor="middle" halo={false} />
               </g>
             )
           })}
-          {P ? ['CO₂ or', 'clean agent'].map((l, i) => <TLine key={l} x={437} y={549 + 25 * i} text={l} p={tpc(A, 'dioxide4', l, i * 0.6)} s={s} w={800} anchor="middle" />)
-            : <TLine x={764} y={336} text="CO₂ / clean agent" p={tpc(A, 'dioxide4', 'CO₂ / clean agent')} s={s} w={800} anchor="end" />}
-          <g opacity={pp(A, 'never4', 0.15)}><Drop x={P ? 430 : 552} y={P ? 604 : 330} s={P ? 1.25 : 1.7} /><XBadge x={P ? 456 : 566} y={P ? 604 : 308} s={0.7} tone="neutral" /></g>
+          {P ? ['CO₂ or', 'clean agent'].map((l, i) => <TLine key={l} x={376} y={300 + 24 * i} text={l} p={tpc(A, 'dioxide4', l, i * 0.6)} s={s} w={800} anchor="end" />)
+            : <TLine x={738} y={352} text="CO₂ / clean agent" p={tpc(A, 'dioxide4', 'CO₂ / clean agent')} s={s} w={800} anchor="end" />}
+          <g opacity={pp(A, 'never4', 0.15)}><Drop x={P ? 300 : 494} y={P ? 356 : 384} s={P ? 1 : 1.4} /><LineArrow a={P ? [286, 358] : [474, 387]} b={P ? [264, 358] : [450, 387]} p={pp(A, 'never4', 0.3, 0.1)} /><XBadge x={P ? 322 : 520} y={P ? 350 : 372} s={0.7} tone="neutral" /></g>
         </g>
       )}
     </g>
@@ -832,12 +863,30 @@ function LineArrow({ a, b, p = 1, c = PRI, w = 3, dash }) {
   return <g fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"><path d={`M ${a[0]} ${a[1]} L ${e[0]} ${e[1]}`} strokeDasharray={dash} /><path d={`M ${hd(0.5)} L ${e[0]} ${e[1]} L ${hd(-0.5)}`} /></g>
 }
 // a gas cylinder (44 × 92 at s 1)
-const Cylinder = ({ x, y, s = 1, o = 1, hi = 0 }) => (o > 0.001 ? (
+// family 'chemical' (solid) | 'inert' (stripes), drawn in by famK, so a cylinder can be matched with its card
+const Cylinder = ({ x, y, s = 1, o = 1, hi = 0, family, famK = 0 }) => (o > 0.001 ? (
   <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`} data-obj="gas cylinder">
     {hi > 0.001 && <rect x="-29" y="-56" width="58" height="112" rx="18" fill={WARN} opacity={0.34 * hi} />}
     <path d="M -20 46 L -20 -20 Q -20 -36 0 -38 Q 20 -36 20 -20 L 20 46 Z" fill={SURF} stroke={PRI} strokeWidth="2.8" strokeLinejoin="round" /><path d="M -5 -38 L -5 -48 L 5 -48 L 5 -38 M -11 -48 L 11 -48" fill="none" stroke={PRI} strokeWidth="2.8" strokeLinecap="round" /><path d="M -20 -10 L 20 -10" stroke={SEC} strokeWidth="2" />
+    {family && famK > 0.001 && <g opacity={famK}>{family === 'chemical' ? <rect x="-14" y="-3" width="28" height="42" rx="3" fill={PRI} /> : [0, 1, 2, 3].map(i => <rect key={i} x="-14" y={-3 + i * 12} width="28" height="5.5" rx="2" fill={PRI} />)}</g>}
   </g>
 ) : null)
+// a small fire triangle for the family cards: the side this agent takes away fades to a dashed amber line, and the flame goes with it
+function MiniTri({ x, y, S = 66, side, k = 0, o = 1, t = 0, reduced }) {
+  if (!(o > 0.001)) return null
+  const h = S * 0.866, top = [x, y - (h * 2) / 3], bl = [x - S / 2, y + h / 3], br = [x + S / 2, y + h / 3], q = clamp(k)
+  return (
+    <g opacity={o} data-obj="small fire triangle">
+      {[['heat', top, br], ['fuel', br, bl], ['oxygen', bl, top]].map(([n, a, b]) => (
+        <g key={n} strokeLinecap="round">
+          {n === side && <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={WARN} strokeWidth="4.5" strokeDasharray="6 9" opacity={q} />}
+          <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={PRI} strokeWidth="5" opacity={n === side ? 1 - q : 1} />
+        </g>
+      ))}
+      <Flame x={x} y={y + 2} s={S / 82} k={1 - q} t={t} reduced={reduced} />
+    </g>
+  )
+}
 const Firefighter = ({ x, y, s = 1 }) => (
   <g transform={`translate(${x} ${y - 44 * s}) scale(${s})`} fill={SURF} stroke={PRI} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" data-obj="firefighter">
     <path d="M -16 42 L -16 8 Q -16 -8 0 -8 Q 16 -8 16 8 L 16 42 Z" /><circle cy="-21" r="10" /><path d="M -17 -25 Q -13 -41 0 -41 Q 13 -41 17 -25 Z" fill={tint(WARN, 40)} /><path d="M -16 12 L 16 12" stroke={WARN} />
@@ -901,10 +950,10 @@ function Pipe({ G, p = 1, fill = 0, air = 0, airOut = 0, airAt = 0, valve = null
     </g>
   )
 }
-function PipeRig({ P, x, y, w, h, t = 0, reduced, o = 1, hi = 0, on = 1, pipeP = 1, fill, air, airOut, airAt = 0, valve = null, full, crack, open = [0, 0], bulbHi = [0, 0], flame = 0, wet = [], wetO = 1, ladder = 0, ladderX = 0, soak, noFire = 0, ask = 0, detector = 0, ring = 0, badge1, badge2, snow, factory = 0, person = 0, ok2 = 0, rackText, rackOk = 0 }) {
+function PipeRig({ P, x, y, w, h, t = 0, reduced, o = 1, hi = 0, on = 1, pipeP = 1, fill, air, airOut, airAt = 0, valve = null, full, crack, open = [0, 0], bulbHi = [0, 0], flame = 0, wet = [], wetO = 1, ladder = 0, ladderX = 0, soak, noFire = 0, ask = 0, detector = 0, ring = 0, badge1, badge2, snow, factory = 0, person = 0, ok2 = 0, rackText, rackOk = 0, rackX = 0 }) {
   if (!(o > 0.001)) return null
   const G = rigGeo(P, x, y, w, h), s = fsOf(P), [rx0, ry0, rx1, ry1] = G.rack, rh = (ry1 - ry0 - 12) / 3
-  const soaked = soak && soak.o > 0.001, faultC = soaked && soak.tone === 'warn' ? WARN : FAULT
+  const soaked = soak && soak.o > 0.001, faultC = WARN // every soaking here is a "what if", so all of them are amber
   const lk = clamp(ladder), base = [x + w - (P ? 8 : 9), G.floor], tip = [mix(x + w - 16, G.hx[1] + 13, ease(lk)), G.hy - 2], lay = Math.hypot(tip[0] - base[0], tip[1] - base[1]), la = (Math.atan2(tip[1] - base[1], tip[0] - base[0]) * 180) / Math.PI + 90
   return (
     <g opacity={o} data-obj="sprinkler rig">
@@ -913,9 +962,10 @@ function PipeRig({ P, x, y, w, h, t = 0, reduced, o = 1, hi = 0, on = 1, pipeP =
       <line x1={x + 8} y1={G.floor} x2={x + w - 8} y2={G.floor} stroke={SEC} strokeWidth="2.4" />
       {/* the rack */}
       <rect x={rx0} y={ry0} width={rx1 - rx0} height={ry1 - ry0} rx="4" fill={BG} stroke={soaked ? faultC : PRI} strokeWidth="2.6" />
-      {[0, 1, 2].map(i => <g key={i}><rect x={rx0 + 6} y={ry0 + 4 + i * (rh + 2)} width={rx1 - rx0 - 12} height={rh} rx="3" fill={SURF} stroke={SEC} strokeWidth="1.8" />{!(rackText && rackText.o > 0.5 && i === 1) && [0, 1, 2, 3].map(k => <circle key={k} cx={rx0 + 18 + k * 9} cy={ry0 + 4 + i * (rh + 2) + rh / 2} r="2.8" fill={soaked && soak.tone !== 'warn' ? SEC : OK} />)}</g>)}
+      {[0, 1, 2].map(i => <g key={i}><rect x={rx0 + 6} y={ry0 + 4 + i * (rh + 2)} width={rx1 - rx0 - 12} height={rh} rx="3" fill={SURF} stroke={SEC} strokeWidth="1.8" />{!(rackText && rackText.o > 0.5 && i === 1) && [0, 1, 2, 3].map(k => <circle key={k} cx={rx0 + 18 + k * 9} cy={ry0 + 4 + i * (rh + 2) + rh / 2} r="2.8" fill={soaked ? SEC : OK} />)}</g>)}
       {rackText && <Txt x={(rx0 + rx1) / 2} y={ry0 + 6 + rh * 1.5 + 7} s={s} w={800} o={rackText.o}>{rackText.t}</Txt>}
       <OkDot x={rx0} y={ry0} r={11} o={rackOk} />
+      <XBadge x={rx0} y={ry0} s={0.8} tone="neutral" o={rackX} />
       {person > 0.001 && <PersonGlyph x={G.hx[0] + 2} y={G.floor - 24} s={1.05} o={person} />}
       {factory > 0.001 && <g opacity={factory} transform={`translate(${G.hx[0] + 3} ${G.floor - 22})`} fill={SURF} stroke={PRI} strokeWidth="2.6" strokeLinejoin="round" data-obj="factory"><path d="M -30 21 L -30 -4 L -14 6 L -14 -4 L 2 6 L 2 -26 L 13 -26 L 13 21 Z" /><path d="M 13 21 L 28 21 L 28 2 L 13 2 M -22 12 L -16 12 M -8 12 L -2 12" fill="none" /></g>}
       {flame > 0.001 && <Flame x={G.hx[0]} y={G.floor - 22} s={h < 200 ? 0.95 : 1.15} k={flame} t={t} reduced={reduced} />}
@@ -943,14 +993,14 @@ function PipeRig({ P, x, y, w, h, t = 0, reduced, o = 1, hi = 0, on = 1, pipeP =
       )}
       <XBadge x={(base[0] + tip[0]) / 2 + 2} y={(base[1] + tip[1]) / 2 - 8} s={0.75} tone="neutral" o={ladderX} />
       {snow && snow.o > 0.001 && <g><Flake x={G.hx[0] + 2} y={(G.hy + G.floor) / 2 + 12} s={h < 230 ? 1.25 : 1.6} o={snow.o} /><OkDot x={G.hx[0] + 26} y={(G.hy + G.floor) / 2 - 10} r={10} o={snow.ok} /></g>}
-      {soaked && <Pill x={(rx0 + rx1) / 2} y={(ry0 + ry1) / 2} text="soaked" o={soak.o} tone={soak.tone || 'fault'} anchor="middle" s={s} />}
+      {soaked && <Pill x={(rx0 + rx1) / 2} y={(ry0 + ry1) / 2} text="soaked" o={soak.o} tone="warn" anchor="middle" s={s} />}
       <OnPill x={G.hx[0] + 4} y={G.floor - 14} text="no fire" s={s} w={800} o={noFire} />
     </g>
   )
 }
 function SprinklerTypes({ A, P }) {
   const t = A.t, R = A.reduced, s = fsOf(P), b = A.b
-  const box = P ? [0, 1, 2, 3].map(i => ({ x: 24 + (i % 2) * 254, y: 76 + (i > 1 ? 292 : 0), w: 238, h: 214 })) : [40, 265, 490, 715].map(x => ({ x, y: 90, w: 205, h: 340 }))
+  const box = P ? [0, 1, 2, 3].map(i => ({ x: 24 + (i % 2) * 254, y: 76 + (i > 1 ? 292 : 0), w: 238, h: 208 })) : [40, 265, 490, 715].map(x => ({ x, y: 90, w: 205, h: 340 }))
   const testO = pp(A, 'two6', 0.4, 0.3) * (1 - pp(A, 'deluge7', 0.35)), fourO = 1 - pp(A, 'two6', 0.35) + pp(A, 'deluge7', 0.4, 0.3)
   const idle = b >= 7
   const S = k => (inBeat(A, k) ? since(A, k) : undefined)
@@ -967,13 +1017,13 @@ function SprinklerTypes({ A, P }) {
   ]
   const r2 = 1 - pp(A, '#2', 0.4), r4 = 1 - pp(A, '#4', 0.4)
   const rigs = [
-    idle ? { fill: 1 } : {
+    idle ? { fill: 1, rackX: 1 } : {
       fill: pp(A, 'full1', 0.8, 0, lin), full: glowOn(A, 'full1', 1.8),
       open: [pp(A, 'opens1', 0.1) * r2, pp(A, 'straight2', 0.1)], bulbHi: [io(A, 'bulb1', 'opens1', 0.4, 0.3), 0], flame: pp(A, 'bulb1', 0.4) * (1 - pp(A, 'opens1', 2.4, 0.7, lin)),
       wet: [b === 1 ? S('opens1') : undefined, b === 2 ? S('straight2') : b === 3 ? 99 : undefined], wetO: b === 1 ? 1 : 1 - pp(A, 'dry3', 0.4), ok2: pp(A, 'just1', 0.25) * r2,
       ladder: pp(A, 'ladder2', 0.6, 0, ease), crack: pp(A, 'cracks2', 0.3), soak: { o: pp(A, 'straight2', 0.2, 0.55) }, noFire: pp(A, 'fire2', 0.15),
     },
-    idle ? { air: 1 } : {
+    idle ? { air: 1, rackX: 1 } : {
       air: pp(A, 'air3', 0.6), full: glowOn(A, 'air3', 1.6), airOut: b === 3 ? pp(A, 'escapes3', 0.9, 0, lin) : pp(A, 'escapes4', 0.9, 0, lin), airAt: b === 3 ? 0 : 1,
       open: [pp(A, 'opens3', 0.1, 0.3) * r4, pp(A, 'escapes4', 0.1)], bulbHi: [glowOn(A, 'opens3', 1.2), 0],
       flame: pp(A, 'opens3', 0.3) * (1 - pp(A, 'flows3', 1.8, 0.9, lin)) * r4,
@@ -990,7 +1040,7 @@ function SprinklerTypes({ A, P }) {
     idle ? {
       valve: pp(A, 'sprays7', 0.25, -0.5) * (1 - pp(A, 'wet8', 0.3)), open: [pp(A, 'open7', 0.2), pp(A, 'open7', 0.2)], bulbHi: [glowOn(A, 'open7', 1.4), glowOn(A, 'open7', 1.4)],
       fill: pp(A, 'sprays7', 0.4, -0.45, lin) * (1 - pp(A, 'wet8', 0.3)), wet: b === 7 && inBeat(A, 'sprays7') ? [since(A, 'sprays7') + 0.01, since(A, 'sprays7') + 0.01] : b === 8 ? [99, 99] : [], wetO: 1 - pp(A, 'wet8', 0.35),
-      factory: pp(A, 'industrial7', 0.35), soak: { o: pp(A, 'soak7', 0.12), tone: 'warn' },
+      factory: pp(A, 'industrial7', 0.35), soak: { o: pp(A, 'soak7', 0.12) },
     } : { valve: 0 },
   ]
   if (!idle && b < 5) rigs[2] = { valve: 0 }
@@ -1011,7 +1061,7 @@ function SprinklerTypes({ A, P }) {
     { flame: pp(A, 'real6', 0.35) * (1 - 0.3 * pp(A, 'water6k2', 0.5)), badge1: { o: 1, on: pp(A, 'both6', 0.12) }, badge2: { o: 1, on: pp(A, 'both6', 0.12), at: 0 }, ring: glowOn(A, 'both6', 1.8), open: [pp(A, 'both6', 0.1), 0], bulbHi: [glowOn(A, 'both6', 1.2), 0], valve: pp(A, 'both6', 0.2), fill: pp(A, 'both6', 0.5, 0.05, lin), wet: [inBeat(A, 'water6k2') ? since(A, 'water6k2') + 0.8 : undefined] },
   ]
   const tags = [[P ? ['alarm only'] : ['alarm only'], 'false6', 'no water out', 'nothing6'], [P ? ['knocked', 'head only'] : ['knocked head only'], 'knocked6', 'no water out', 'behind6'], [['a real fire'], 'real6', 'water', 'water6k2']]
-  const chip = pp(A, 'enough0', 0.3, 0.25), done = pp(A, 'points8', 0.15), early = 1 - pp(A, 'enough0', 0.3), lane = P ? 46 : 50
+  const chip = pp(A, 'enough0', 0.3, 0.25), done = pp(A, 'points8', 0.15), early = 1 - pp(A, 'enough0', 0.3), lane = P ? 43 : 50
   const saveO = pp(A, 'save0', 0.5) * early
   return (
     <g>
@@ -1019,17 +1069,17 @@ function SprinklerTypes({ A, P }) {
       <g opacity={pp(A, 'never0', 0.3) * early}><Drop x={P ? 40 : 58} y={lane} s={1.35} /><XBadge x={P ? 54 : 72} y={lane - 10} s={0.6} tone="neutral" /></g>
       <TLine x={P ? 72 : 92} y={lane + 7} text="by hand: never" p={tpc(A, 'never0', 'by hand: never')} o={early} s={s} w={800} />
       <Pill x={P ? 516 : 480} y={lane} text={P ? 'last line' : 'last line of defense'} o={pp(A, 'last0', 0.3) * early} anchor={P ? 'end' : 'middle'} s={s} />
-      {saveO > 0.001 && [8, 3].map((sw, i) => <rect key={i} x={P ? 14 : 28} y={P ? 66 : 78} width={P ? 512 : 904} height={P ? 528 : 364} rx="14" fill="none" stroke={i ? PRI : WARN} strokeWidth={sw} opacity={saveO * (i ? 1 : 0.35)} />)}
-      {chip > 0.001 && done < 0.5 && <TopChip P={P} text="good enough for the MDF?" p={1} o={chip * (1 - done)} />}
+      {saveO > 0.001 && [8, 3].map((sw, i) => <rect key={i} x={P ? 15 : 28} y={P ? 67 : 78} width={P ? 510 : 904} height={P ? 518 : 364} rx="14" fill="none" stroke={i ? PRI : WARN} strokeWidth={sw} opacity={saveO * (i ? 1 : 0.35)} />)}
+      {chip > 0.001 && done < 0.5 && <TopChip P={P} text="Dana: good enough for the MDF?" p={1} o={chip * (1 - done)} />}
       {done > 0.001 && <TopChip P={P} text="✓ MDF: pre-action" p={1} o={done} glow={glowOn(A, 'points8', 2)} />}
       {fourO > 0.001 && (
         <g opacity={clamp(fourO)}>
           {box.map((q, i) => (
             <g key={i}>
               <PipeRig P={P} {...q} t={t} reduced={R} o={lit[i]} on={b > 0 ? 1 : pipeP(i)} pipeP={pipeP(i)} hi={Math.max(turn(i), i === 0 ? glowOn(A, 'wet8', 1.4) : 0, i === 2 ? glowOn(A, 'mdf8', 1.4) : 0)} ask={ask} person={i % 2 === 0 ? person : 0} {...rigs[i]} />
-              <TLine x={q.x + q.w / 2} y={q.y + q.h + (P ? 24 : 28)} text={names[i][0]} p={tpc(A, names[i][1], names[i][0])} o={lit[i]} s={P ? 21 : 23} w={900} anchor="middle" />
-              {subs[i].lines.map((l, k) => <TLine key={l} x={q.x + q.w / 2} y={q.y + q.h + (P ? 45 : 54) + k * (P ? 22 : 23)} text={l} p={i === 2 ? (b >= 7 ? 1 : 0) : tpc(A, subs[i].k, l, k * 0.6)} o={lit[i] * (subs[i].out ? 1 - pp(A, subs[i].out, 0.25) : 1)} s={s} anchor="middle" fill={SEC} />)}
-              {last[i] && <TLine x={q.x + q.w / 2} y={q.y + q.h + (P ? 45 : 54)} text={last[i].text} p={tpc(A, last[i].k, last[i].text, 0.25)} o={lit[i]} s={s} w={800} anchor="middle" />}
+              <TLine x={q.x + q.w / 2} y={q.y + q.h + (P ? 28 : 33)} text={names[i][0]} p={tpc(A, names[i][1], names[i][0])} o={lit[i]} s={P ? 21 : 23} w={900} anchor="middle" />
+              {subs[i].lines.map((l, k) => <TLine key={l} x={q.x + q.w / 2} y={q.y + q.h + (P ? 49 : 58) + k * (P ? 21 : 23)} text={l} p={i === 2 ? (b >= 7 ? 1 : 0) : tpc(A, subs[i].k, l, k * 0.6)} o={lit[i] * (subs[i].out ? 1 - pp(A, subs[i].out, 0.25) : 1)} s={s} anchor="middle" fill={SEC} />)}
+              {last[i] && <TLine x={q.x + q.w / 2} y={q.y + q.h + (P ? 49 : 58)} text={last[i].text} p={tpc(A, last[i].k, last[i].text, 0.25)} o={lit[i]} s={s} w={800} anchor="middle" />}
             </g>
           ))}
         </g>
@@ -1092,21 +1142,22 @@ function CleanAgents({ A, P }) {
   const X0 = P ? 24 : 230, Y0 = P ? 80 : 90, Y1 = P ? 330 : 430, X1 = X0 + (P ? 492 : 500)
   const dx = P ? 0 : -170 * pp(A, 'residue0', 0.6, 0, ease)
   const gasO = 1 - pp(A, 'headquarters4', 0.4)
-  const rack = [X0 + 118, X0 + 226], ry0 = P ? 168 : 216, noz = [X0 + 282, Y0 + 22], door = [X0 + 410, X0 + 460], dy0 = P ? 196 : 250
+  const rack = [X0 + 118, X0 + 226], ry0 = P ? 168 : 216, noz = [X0 + 282, Y0 + 22], door = [X0 + 396, X0 + 460], dy0 = P ? 196 : 250
   const cyl = [X0 + 34, X0 + 80], cyY = Y1 - (P ? 50 : 56)
-  const flameO = b === 0 ? 1 - pp(A, 'puts0', 0.9, 0.1) : b === 2 ? io(A, 'leaks2', 'alarm2', 0.6, 0.4, 1.1) : 0
+  const flameO = b === 0 ? 1 - pp(A, 'puts0', 0.9, 0.1) : b === 1 ? (pp(A, 'inert1', 0.01) > 0 ? pp(A, 'inert1', 0.4, 0.2) * (1 - pp(A, 'lower1', 1.1, 0.6)) : pp(A, 'chemical1', 0.4) * (1 - pp(A, 'soak1', 1.1, 0.6))) : b === 2 ? io(A, 'leaks2', 'release2', 0.5, 0.9, 0.9, 1.3) : 0
   const lightsOff = b === 0 ? pp(A, 'floods0', 0.3) * (1 - pp(A, 'run0', 0.3)) : 0
   // haze: b0 floods and clears; b1 a thin one with the lower oxygen; b2 out through the gap, then the release; b3 the CO₂ flood
-  const hz = b === 0 ? pp(A, 'floods0', 1.3, 0, lin) : b === 1 ? pp(A, 'lower1', 1.6, 0, lin) : b === 2 ? (has(A, 'release2') && pp(A, 'alarm2', 0.01) > 0 ? pp(A, 'release2', 1.4, 1.3, lin) : 1) : b === 3 ? pp(A, 'harm3', 1.1, 0, lin) : 0
-  const hzO = b === 0 ? 1 - pp(A, 'run0', 0.9) : b === 1 ? 0.7 : b === 2 ? mix(pp(A, 'leaks2', 0.2) * (1 - pp(A, 'leaks2', 1.5, 0.4, lin)), 1, pp(A, 'release2', 0.4, 1.3)) : b === 3 ? 1 : 0
+  const hz = b === 0 ? pp(A, 'floods0', 1.3, 0, lin) : b === 1 ? (pp(A, 'inert1', 0.4) >= 1 ? pp(A, 'lower1', 1.6, 0, lin) : pp(A, 'soak1', 1.4, 0, lin)) : b === 2 ? (has(A, 'release2') && pp(A, 'alarm2', 0.01) > 0 ? pp(A, 'release2', 1.4, 1.3, lin) : 1) : b === 3 ? pp(A, 'harm3', 1.1, 0, lin) : 0
+  const hzO = b === 0 ? 1 - pp(A, 'run0', 0.9) : b === 1 ? 0.7 * (pp(A, 'inert1', 0.4) >= 1 ? 1 : 1 - Math.max(pp(A, 'fk51121', 1.5), pp(A, 'inert1', 0.3))) : b === 2 ? mix(pp(A, 'leaks2', 0.2) * (1 - pp(A, 'leaks2', 1.5, 0.4, lin)), 1, pp(A, 'release2', 0.4, 1.3)) : b === 3 ? 1 : 0
   const gap = io(A, 'leaks2', 'alarm2', 0.35, 0.4), gx = [X0 + 336, X0 + 396]
   // the person
-  const walk = b === 1 ? pp(A, 'people1', 1.6, 0, ease) * 0.8 : b === 2 ? 0.8 * pp(A, 'alarm2', 1.1, 0.3, ease) + 0.3 * pp(A, 'release2', 0.8, 0.2, ease) : 0
-  const perX = mix(X0 + 300, X0 + 434, clamp(walk)), perO = b === 1 ? pp(A, 'people1', 0.3) : b === 2 ? 1 - pp(A, 'release2', 0.25, 0.85) : b === 3 ? pp(A, 'handheld3', 0.3) * (1 - pp(A, 'kept3', 0.12)) : 0
+  const again = b === 2 ? since(A, '#2') : 0 // b2 starts again from someone inside: the one who left fades at the door first
+  const walk = b === 1 || again < 0.35 ? (b === 1 ? pp(A, 'people1', 1.3, 0, ease) : b === 2 ? 1 : 0) : b === 2 ? 0.75 * pp(A, 'alarm2', 1.1, 0.3, ease) + 0.25 * pp(A, 'release2', 0.8, 0.2, ease) : 0
+  const perX = mix(X0 + 310, X0 + 440, clamp(walk)), perO = b === 1 ? pp(A, 'people1', 0.3) : b === 2 ? (again < 0.35 ? 1 - again / 0.35 : clamp((again - 0.35) / 0.4)) - pp(A, 'release2', 0.25, 0.85) : b === 3 ? pp(A, 'handheld3', 0.3) * (1 - pp(A, 'kept3', 0.12)) : 0
   const perS = P ? 2 : 2.3, perY = Y1 - 13 * perS - 4, harm = b === 3 ? pp(A, 'harm3', 0.3, 0.3) : 0
-  const dOpen = b === 2 ? pp(A, 'alarm2', 0.4, 0.5) * (1 - pp(A, 'release2', 0.3, 0.95)) : 0
+  const dOpen = b === 1 ? pp(A, 'people1', 0.4, 0.15) : b === 2 ? (1 - clamp(again / 0.35)) + pp(A, 'alarm2', 0.4, 0.5) * (1 - pp(A, 'release2', 0.3, 0.95)) : 0
   // the O₂ bar
-  const o2O = pp(A, 'lower1', 0.3) * (1 - pp(A, 'conditions2', 0.35)), o2 = mix(0.92, 0.55, pp(A, 'lower1', 1.6, 0.2, ease)), oy0 = P ? 134 : 150, oy1 = P ? 290 : 340, ox = X0 + (P ? 468 : 472)
+  const o2O = pp(A, 'lower1', 0.3) * (1 - pp(A, 'conditions2', 0.35)), o2 = mix(0.92, 0.55, pp(A, 'lower1', 1.6, 0.2, ease)), oy0 = P ? 152 : 164, oy1 = P ? 300 : 370, ox = X0 + 246
   // the cylinders: the clean agent's, then halon wheeled out, then CO₂
   const out = pp(A, 'replaced3', 0.8, 0, ease), co2 = pp(A, 'dioxide3', 0.4)
   const cylTag = b < 3 ? null : co2 > 0.01 ? ['CO₂', co2] : ['Halon', pp(A, 'halon3', 0.25) * (1 - out)]
@@ -1115,13 +1166,16 @@ function CleanAgents({ A, P }) {
   const c1 = P ? [24, 350, 516, 460] : [600, 100, 920, 246], c2 = P ? [24, 474, 516, 584] : [600, 262, 920, 408]
   const fam = pp(A, 'families1', 0.35) * (1 - pp(A, 'conditions2', 0.35)), rec = pp(A, 'names1', 0.12)
   const sl = P ? [[24, 366, 516, 426], [24, 444, 516, 504]] : [[600, 150, 920, 216], [600, 240, 920, 306]]
+  const h1 = P ? [24, 384, 516, 440] : [600, 146, 920, 206], h2 = P ? [24, 456, 516, 538] : [600, 226, 920, 318]
   const slO = pp(A, 'conditions2', 0.35, 0.2) * (1 - pp(A, 'wrong3', 0.35)), wrO = pp(A, 'wrong3', 0.35, 0.2) * gasO
+  // a name shown faintly before its word, then typed over
+  const faint = (text, x, y, k, extra = {}) => <Txt key={`f-${text}`} x={x} y={y} s={s} w={800} o={0.35 * (1 - pp(A, k, 0.2))} anchor="start" {...extra}>{text}</Txt>
   const line = (text, x, y, k, extra = {}) => <TLine key={text} x={x} y={y} text={text} p={typeof k === 'number' ? k : tpc(A, k, text)} s={s} w={700} halo={false} {...extra} />
   // headquarters: the two real rooms
   const hqO = pp(A, 'headquarters4', 0.4, 0.2) * (1 - pp(A, 'which5', 0.4))
-  const M = P ? { x0: 24, x1: 516, y0: 80, y1: 346, py: 126, hx: [186, 330], samp: 164, box: [58, 208], rack: [108, 208, 206], door: [452, 500, 212], epo: [414, 200], ext: [414, 288], tx: 226, ty: [214, 244, 274, 304], det: 270, holes: [120, 215, 300], sx: 340 }
+  const M = P ? { x0: 24, x1: 516, y0: 80, y1: 330, py: 124, hx: [186, 330], samp: 164, box: [58, 208], rack: [108, 208, 206], door: [452, 500, 212], epo: [408, 200], ext: [408, 276], tx: 226, ty: [216, 245, 274, 303], det: 270, holes: [120, 215, 300], sx: 340 }
     : { x0: 40, x1: 500, y0: 90, y1: 430, py: 138, hx: [180, 330], samp: 186, box: [76, 242], rack: [122, 230, 254], door: [434, 486, 262], epo: [396, 252], ext: [396, 348], tx: 248, ty: [284, 316, 348, 380], det: 256, holes: [140, 215, 290], sx: 330 }
-  const I = P ? { x0: 24, x1: 516, y0: 376, y1: 596, py: 412, hx: [110, 330], cab: [58, 158, 460, 562], det: 226, tx: 214, ty: [474, 504], bx: [166, 390], floor: 594 }
+  const I = P ? { x0: 24, x1: 516, y0: 398, y1: 612, py: 434, hx: [110, 330], cab: [58, 158, 478, 578], det: 226, tx: 214, ty: [492, 522], bx: [166, 390], floor: 610 }
     : { x0: 540, x1: 920, y0: 90, y1: 430, py: 138, hx: [620, 800], cab: [566, 676, 220, 360], det: 712, tx: 712, ty: [252, 284], bx: [650, 786], floor: 428 }
   const away = pp(A, 'boxes4', 1, 0.1, ease)
   // which one?
@@ -1140,10 +1194,10 @@ function CleanAgents({ A, P }) {
             <path d={`M ${noz[0] - 8} ${noz[1] - 2} L ${noz[0] + 8} ${noz[1] - 2} L ${noz[0] + 14} ${noz[1] + 11} L ${noz[0] - 14} ${noz[1] + 11} Z`} fill={SURF} stroke={PRI} strokeWidth="2.6" strokeLinejoin="round" data-obj="nozzle" />
             {flameO > 0.001 && <Flame x={rack[1] - 18} y={ry0 + 30} s={P ? 1.35 : 1.6} k={flameO} t={t} reduced={R} />}
             <g opacity={hzO}><Haze x0={X0 + 6} y0={Y0 + 30} x1={X1 - 6} y1={Y1 - 6} from={noz} k={hz} t={t} n={P ? 34 : 42} reduced={R} c={PRI} o={0.6} /></g>
-            {[0, 1].map(i => <Cylinder key={i} x={cyl[i] - 34 * out * (co2 > 0.01 ? 0 : 1)} y={cyY} s={0.96} o={out > 0.001 ? Math.max(1 - out * 1.2, co2) : 1} hi={Math.max(glowOn(A, 'cleanagent0', 2), glowOn(A, 'halon3', 1.6), glowOn(A, 'dioxide3', 1.6))} />)}
+            {[0, 1].map(i => <Cylinder key={i} x={cyl[i] - 34 * out * (co2 > 0.01 ? 0 : 1)} y={cyY} s={0.96} o={out > 0.001 ? Math.max(1 - out * 1.2, co2) : 1} family={i ? 'inert' : 'chemical'} famK={pp(A, i ? 'inert1' : 'chemical1', 0.3) * (1 - pp(A, 'wrong3', 0.3))} hi={Math.max(glowOn(A, 'families1', 1.6), glowOn(A, i ? 'inert1' : 'chemical1', 2), glowOn(A, i ? 'lower1' : 'soak1', 1.6), glowOn(A, 'cleanagent0', 2), glowOn(A, 'halon3', 1.6), glowOn(A, 'dioxide3', 1.6))} />)}
           </RoomShell>
-          <OnPill x={X0 + 8} y={P ? 152 : 190} text="clean agent" anchor="start" p={tpc(A, 'cleanagent0', 'clean agent')} o={pp(A, 'cleanagent0', 0.2) * (1 - pp(A, 'residue0', 0.4))} s={s} w={800} />
-          {cylTag && <Pill x={(cyl[0] + cyl[1]) / 2 + (P ? 0 : 2)} y={P ? 176 : 232} text={cylTag[0]} o={cylTag[1]} s={s} anchor="middle" xMark={cylTag[0] === 'Halon' ? 1 : 0} />}
+          <OnPill x={X0 + 100} y={P ? 132 : 164} text="clean agent" anchor="start" p={tpc(A, 'cleanagent0', 'clean agent')} o={pp(A, 'cleanagent0', 0.2) * (1 - pp(A, 'residue0', 0.4))} s={s} w={800} />
+          {cylTag && <Pill x={(cyl[0] + cyl[1]) / 2 + (P ? 0 : 2)} y={P ? 176 : 232} text={cylTag[0]} o={cylTag[1]} s={s} anchor="middle" xMark={cylTag[0] === 'Halon' ? 1 : harm} />}
           {gap > 0.001 && (
             <g opacity={gap}>
               <rect x={gx[0]} y={Y0 - 5} width={gx[1] - gx[0]} height="10" fill={BG} />{gx.map(x => <line key={x} x1={x} y1={Y0 - 9} x2={x} y2={Y0 + 9} stroke={WARN} strokeWidth="4" strokeLinecap="round" />)}
@@ -1151,43 +1205,52 @@ function CleanAgents({ A, P }) {
             </g>
           )}
           <Bell x={X0 + 352} y={Y0 + 38} s={0.85} o={io(A, 'alarm2', 'wrong3', 0.25)} t={t} ring={glowOn(A, 'alarm2', 2.6)} />
-          <CountRing x={noz[0]} y={Y0 + 58} k={pp(A, 'release2', 1.2, 0, lin)} o={pp(A, 'release2', 0.2) * (1 - pp(A, 'wrong3', 0.3))} />
+          <CountRing x={noz[0]} y={Y0 + 58} k={pp(A, 'release2', 1.2, 0, lin)} o={pp(A, 'release2', 0.2) * (1 - pp(A, 'release2', 0.3, 1.25))} />
           {perO > 0.001 && <PersonGlyph x={perX} y={perY} s={perS} o={perO} dashed={harm > 0.5} />}
           <Extinguisher x={X0 + 354} y={Y1 - 40} s={0.8} o={b === 3 ? pp(A, 'handheld3', 0.3) * (1 - harm) : 0} />
           <OkDot x={X0 + 382} y={Y1 - 82} r={12} o={b === 3 ? pp(A, 'handheld3', 0.3, 0.2) * (1 - harm) : 0} />
           <XBadge x={perX + 26} y={perY - 30} s={0.9} tone="neutral" o={harm * perO} />
           <OnPill x={X1 - 14} y={P ? 154 : 190} text="CO₂: too much to breathe" s={s} w={800} anchor="end" o={harm * (1 - pp(A, 'kept3', 0.12))} />
-          <OnPill x={X0 + 402} y={P ? 176 : 226} text="✓ can still get out" s={s} w={800} anchor="end" o={pp(A, 'people1', 0.3, 0.8) * (1 - pp(A, 'conditions2', 0.3))} />
-          {o2O > 0.001 && <g opacity={o2O} data-obj="oxygen bar"><rect x={ox} y={oy0} width="18" height={oy1 - oy0} rx="5" fill={BG} stroke={PRI} strokeWidth="2.4" /><rect x={ox + 3} y={mix(oy1 - 3, oy0 + 3, o2)} width="12" height={(oy1 - oy0 - 6) * o2} rx="3" fill={OK} /><OnPill x={ox + 7} y={oy0 - 12} text="O₂" s={s} w={800} /></g>}
+          <OnPill x={X1 - 14} y={dy0 - 12} text="✓ can still get out" s={s} w={800} anchor="end" o={pp(A, 'people1', 0.3, 0.6) * (1 - pp(A, 'conditions2', 0.3))} />
+          {o2O > 0.001 && <g opacity={o2O} data-obj="oxygen bar"><rect x={ox} y={oy0} width="18" height={oy1 - oy0} rx="5" fill={BG} stroke={PRI} strokeWidth="2.4" /><rect x={ox + 3} y={mix(oy1 - 3, oy0 + 3, o2)} width="12" height={(oy1 - oy0 - 6) * o2} rx="3" fill={OK} /><OnPill x={ox + 9} y={oy0 - 10} text="O₂" s={s} w={800} /></g>}
           {ozK > 0.001 && <path d={`M ${X0 + 60} ${Y0 - 12} Q ${(X0 + X1) / 2} ${Y0 - 62} ${X1 - 60} ${Y0 - 12}`} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" strokeDasharray={broken > 0.01 ? `${mix(40, 8, broken).toFixed(1)} ${mix(2, 26, broken).toFixed(1)}` : undefined} opacity={ozK * mix(1, 0.55, broken)} />}
         </g>
       )}
       {['no water', 'no residue'].map((l, i) => <Pill key={l} x={P ? (i ? 290 : 60) : 640} y={P ? 378 : 224 + i * 56} text={l} anchor="start" check={1} o={pp(A, 'residue0', 0.35, 0.25 + i * 0.45) * (1 - pp(A, 'families1', 0.3))} s={s} />)}
       {fam > 0.001 && (
         <g opacity={fam}>
-          <TextCard box={c1} k={pp(A, 'chemical1', 0.2)} hi={glowOn(A, 'chemical1', 1.4)}>
-            {line('Chemical', c1[0] + 20, c1[1] + (P ? 32 : 36), 'chemical1', { w: 900 })}
-            {line('FM-200', c1[0] + 20, c1[1] + (P ? 62 : 70), 'fm2001')}
-            {line('FK-5-1-12 (Novec 1230)', c1[0] + 20, c1[1] + (P ? 92 : 100), 'fk51121')}
-          </TextCard>
-          <TextCard box={c2} k={pp(A, 'inert1', 0.2)} hi={glowOn(A, 'inert1', 1.4)}>
-            {line("Inert gas: doesn't react", c2[0] + 20, c2[1] + (P ? 32 : 36), 'inert1', { w: 900 })}
-            {line('nitrogen + argon', c2[0] + 20, c2[1] + (P ? 62 : 70), 'nitrogen1')}
-            {line('lowers the oxygen', c2[0] + 20, c2[1] + (P ? 92 : 100), 'lower1')}
-          </TextCard>
-          <Pill x={(c1[0] + c1[2]) / 2} y={c2[3] + (P ? 34 : 30)} text="recognize the names" anchor="middle" o={rec} s={s} hi={rec * 0.7} />
+          {[[c1, 'chemical1', 'Chemical', [['soaks up the heat', 'soak1', 0], ['FM-200', 'fm2001', 0], ['FK-5-1-12 (Novec 1230)', 'fk51121', 0]], 'heat', 'soak1'],
+            [c2, 'inert1', 'Inert gas', [['lowers the oxygen', 'lower1', 0], ['nitrogen + argon', 'nitrogen1', 0], ["doesn't burn or react", 'inert1', 1]], 'oxygen', 'lower1']].map(([c, k, name, lines, side, act], i) => {
+            const ly = j => c[1] + (P ? 27 : 33) + j * (P ? 25 : 30)
+            return (
+              <TextCard key={k} box={c} k={1} o={pp(A, k, 0.3)} hi={glowOn(A, k, 1.4)}>
+                <Cylinder x={c[0] + 26} y={ly(0) - 10} s={0.27} family={i ? 'inert' : 'chemical'} famK={1} />
+                {line(name, c[0] + 44, ly(0), k, { w: 900, s: s + 1 })}
+                {lines.map(([l, q, d], j) => line(l, c[0] + 20, ly(j + 1), tpc(A, q, l, d), j ? {} : { w: 800, hi: glowOn(A, q, 1.4) }))}
+                <MiniTri x={c[2] - (P ? 72 : 54)} y={c[1] + (P ? 64 : 58)} S={P ? 78 : 66} side={side} k={pp(A, act, 1, 0.5)} t={t + i} reduced={R} />
+              </TextCard>
+            )
+          })}
+          <Pill x={(c1[0] + c1[2]) / 2} y={c2[3] + (P ? 36 : 32)} text="recognize the names" anchor="middle" o={rec} s={s} hi={glowOn(A, 'names1', 1.4) * 0.7} />
         </g>
       )}
       {slO > 0.001 && [['sealed room', 'sealed2'], ['alarm, then gas', 'alarm2']].map(([l, k], i) => (
         <TextCard key={k} box={sl[i]} k={pp(A, k, 0.2)} o={slO} hi={glowOn(A, k, 1.4)}>
           <Badge n={i + 1} x={sl[i][0] + 34} y={(sl[i][1] + sl[i][3]) / 2} on={0} s={s} />
+          {faint(l, sl[i][0] + 64, (sl[i][1] + sl[i][3]) / 2 + 7, k)}
           {line(l, sl[i][0] + 64, (sl[i][1] + sl[i][3]) / 2 + 7, k, { w: 800 })}
         </TextCard>
       ))}
-      {wrO > 0.001 && [[['Halon: ozone, not made'], 'ozone3'], [P ? ['CO₂ flooding: unoccupied only'] : ['CO₂ flooding:', 'unoccupied only'], 'kept3']].map(([ls, k], i) => {
-        const c = P ? sl[i] : [600, i ? 256 : 160, 920, i ? 342 : 226]
-        return <TextCard key={k} box={c} k={pp(A, k, 0.15)} o={wrO} hi={glowOn(A, k, 1.4)}>{ls.map((l, j) => line(l, c[0] + 20, (c[1] + c[3]) / 2 + 7 + (j - (ls.length - 1) / 2) * 28, i ? pp(A, k, 0.15) : k, { w: 800 }))}</TextCard>
-      })}
+      {wrO > 0.001 && (
+        <g opacity={wrO}>
+          <Pill x={(sl[0][0] + sl[0][2]) / 2} y={P ? 360 : 116} text="wrong for flooding a room" anchor="middle" s={s} hi={glowOn(A, 'wrong3', 1.4) * 0.7} />
+          <TextCard box={h1} k={1} o={pp(A, 'halon3', 0.3)} hi={glowOn(A, 'ozone3', 1.4)}>{line('Halon: ozone, not made', h1[0] + 20, (h1[1] + h1[3]) / 2 + 7, (pp(A, 'halon3', 0.25, 0, lin) * 6 + pp(A, 'ozone3', 0.7, 0, lin) * 16) / 22, { w: 800 })}</TextCard>
+          <TextCard box={h2} k={1} o={pp(A, 'handheld3', 0.3)} hi={glowOn(A, 'kept3', 1.4)}>
+            {line('CO₂ handheld: fine ✓', h2[0] + 20, h2[1] + (P ? 34 : 38), 'handheld3', { w: 800 })}
+            {line('flooding: unoccupied only', h2[0] + 20, h2[1] + (P ? 63 : 70), pp(A, 'kept3', 0.15), { w: 800 })}
+          </TextCard>
+        </g>
+      )}
       {hqO > 0.001 && (
         <g opacity={hqO}>
           <Txt x={M.x0 + 4} y={M.y0 - 12} s={s + 2} w={900} anchor="start">MDF</Txt>
@@ -1217,7 +1280,8 @@ function CleanAgents({ A, P }) {
           <TextCard box={q1} k={pp(A, 'no5', 0.2)} hi={Math.max(glowOn(A, 'no5', 1.4), glowOn(A, 'clean5', 1.2), glowOn(A, 'clean6', 2))}>
             <TLine x={mid(q1)} y={q1[1] + (P ? 48 : 66)} text="no water at all" p={tpc(A, 'no5', 'no water at all')} s={s + 1} w={800} anchor="middle" halo={false} />
             <line x1={q1[0] + 30} y1={q1[1] + (P ? 84 : 116)} x2={q1[2] - 30} y2={q1[1] + (P ? 84 : 116)} stroke={SEC} strokeWidth="2" strokeDasharray="6 6" />
-            <g opacity={pp(A, 'clean5', 0.35)}><Cylinder x={mid(q1)} y={q1[1] + (P ? 142 : 180)} s={P ? 0.95 : 1.05} /></g>
+            <g opacity={mix(0.35, 1, pp(A, 'clean5', 0.35))}><Cylinder x={mid(q1)} y={q1[1] + (P ? 142 : 180)} s={P ? 0.95 : 1.05} /></g>
+            {faint('clean agent', mid(q1), q1[1] + (P ? 216 : 262), 'clean5', { s: s + 3, w: 900, anchor: 'middle' })}
             <TLine x={mid(q1)} y={q1[1] + (P ? 216 : 262)} text="clean agent" p={tpc(A, 'clean5', 'clean agent')} s={s + 3} w={900} anchor="middle" halo={false} />
             <Pill x={P ? q1[2] - 24 : mid(q1)} y={P ? q1[1] + 142 : q1[3] - 26} text="✓ MDF" anchor={P ? 'end' : 'middle'} o={mdf} s={s} tone="ok" />
           </TextCard>
@@ -1225,7 +1289,8 @@ function CleanAgents({ A, P }) {
             <TLine x={mid(q2)} y={q2[1] + (P ? 34 : 50)} text="sprinklers required" p={tpc(A, 'sprinklers5', 'sprinklers required')} s={s + 1} w={800} anchor="middle" halo={false} />
             <TLine x={mid(q2)} y={q2[1] + (P ? 63 : 84)} text="accidental release unlikely" p={tpc(A, 'accident5', 'accidental release unlikely')} s={s + 1} w={800} anchor="middle" halo={false} />
             <line x1={q2[0] + 30} y1={q2[1] + (P ? 84 : 116)} x2={q2[2] - 30} y2={q2[1] + (P ? 84 : 116)} stroke={SEC} strokeWidth="2" strokeDasharray="6 6" />
-            <g opacity={pp(A, 'preaction5', 0.35)}><TwoTriggers x={mid(q2)} y={q2[1] + (P ? 142 : 180)} s={s} /></g>
+            <g opacity={mix(0.35, 1, pp(A, 'preaction5', 0.35))}><TwoTriggers x={mid(q2)} y={q2[1] + (P ? 142 : 180)} s={s} /></g>
+            {faint('pre-action', mid(q2), q2[1] + (P ? 216 : 262), 'preaction5', { s: s + 3, w: 900, anchor: 'middle' })}
             <TLine x={mid(q2)} y={q2[1] + (P ? 216 : 262)} text="pre-action" p={tpc(A, 'preaction5', 'pre-action')} s={s + 3} w={900} anchor="middle" halo={false} />
             <Pill x={P ? q2[2] - 24 : mid(q2)} y={P ? q2[1] + 142 : q2[3] - 26} text="✓ MDF" anchor={P ? 'end' : 'middle'} o={mdf} s={s} tone="ok" />
           </TextCard>
@@ -1240,12 +1305,12 @@ function CleanAgents({ A, P }) {
 // lookalikes — power-lookalikes
 // ====================================================================================================================
 const PAIRS = [
-  { a: ['UPS', 'ups0'], b: ['PDU', 'pdu0'], sub: [['keeps it on · shares it out', 'keeps0']] },
-  { a: ['VA', 'va0'], b: ['watts', 'watts0'], sub: [['size by watts', 'size0', 1]] },
-  { a: ['line-interactive', 'lineinteractive1'], b: ['online', 'online1'], sub: [['small gap · no gap', 'switches1']] },
-  { a: ['dry pipe', 'dry1'], b: ['pre-action', 'preaction1'], sub: [['freezing · accidents', 'freezing1', 1]] },
-  { a: ['shared load', 'sharing2'], b: ['A and B feeds', 'feeds2'], sub: [['can one carry it all?', 'alone2']] },
-  { a: ['too dry', 'low2'], b: ['too damp', 'high2', 1], sub: [['ESD', 'static2'], [' · condensation', 'high2', 1]] },
+  { a: ['UPS', 'ups0'], b: ['PDU', 'pdu0'], subs: [['keeps power on', 'keeps0'], ['shares it out', 'shares0']] },
+  { a: ['VA', 'va0'], b: ['watts', 'watts0'], sub: [['size it by the watts', 'size0', 1]] },
+  { a: ['line-interactive', 'lineinteractive1'], b: ['online', 'online1'], subs: [['a very small gap', 'switches1'], ['never has a gap', 'always1']] },
+  { a: ['dry pipe', 'dry1'], b: ['pre-action', 'preaction1'], subs: [['against freezing', 'freezing1'], ['against accidents', 'accidents1', 1]] },
+  { a: ['shared load', 'sharing2'], b: ['A and B feeds', 'feeds2'], sub: [['can one circuit carry it all?', 'alone2']] },
+  { a: ['too dry', 'low2'], b: ['too damp', 'high2', 1], subs: [['static (ESD)', 'static2'], ['condensation', 'high2', 1]] },
 ]
 // the half pictures, each drawn around (0, 0) in about 110 × 48
 function PairPic({ A, i, half, t, s }) {
@@ -1323,21 +1388,20 @@ function PowerLookalikes({ A, P }) {
         const [x, y] = pos(i), dx = P ? (i < 3 ? -40 * turn : 40 * (1 - turn)) : 0
         const halves = [c.a, c.b].map(([, k, whole]) => pp(A, k, whole ? 0.2 : 0.35))
         const later = Math.max(...PAIRS.slice(i + 1).map(n => pp(A, n.a[1], 0.4)), 0)
-        const hot = Math.max(...[c.a[1], c.b[1], ...c.sub.map(q => q[1])].map(k => glowOn(A, k, 1.1)))
-        const full = c.sub.map(q => q[0]).join('')
+        const hot = Math.max(...[c.a[1], c.b[1], ...(c.sub || c.subs).map(q => q[1])].map(k => glowOn(A, k, 1.1)))
         return (
           <g key={i} opacity={o * mix(1, 0.62, later)} transform={dx ? `translate(${dx.toFixed(1)} 0)` : undefined}>
             <TextCard box={[x, y, x + W, y + H]} k={halves[0]} hi={hot}>
-              <line x1={x + W / 2} y1={y + 14} x2={x + W / 2} y2={sy + y - 24} stroke={SEC} strokeWidth="2" strokeDasharray="5 6" />
+              <line x1={x + W / 2} y1={y + 14} x2={x + W / 2} y2={c.subs ? y + H - 14 : sy + y - 24} stroke={SEC} strokeWidth="2" strokeDasharray="5 6" />
               {[c.a, c.b].map(([name, k, whole], j) => (
                 <g key={k}>
+                  <Txt x={x + hx[j]} y={y + 29} s={s} w={900} o={0.35 * (1 - pp(A, k, 0.2))}>{name}</Txt>
                   <TLine x={x + hx[j]} y={y + 29} text={name} p={whole ? pp(A, k, 0.2) : tpc(A, k, name, 0, 30)} s={s} w={900} anchor="middle" halo={false} />
                   {halves[j] > 0.001 && <g opacity={halves[j]} transform={`translate(${x + hx[j]} ${y + py}) scale(${P ? 1.4 : 1})`}><PairPic A={A} i={i} half={j} t={t} s={P ? 19 : s} /></g>}
                 </g>
               ))}
-              {c.sub.length === 1
-                ? <TLine x={x + W / 2} y={y + sy} text={full} p={c.sub[0][2] ? pp(A, c.sub[0][1], 0.15) : tpc(A, c.sub[0][1], full)} s={s} w={800} anchor="middle" halo={false} />
-                : (() => { const w0 = bw(full, s, 800), w1 = bw(c.sub[0][0], s, 800); return <g><TLine x={x + (W - w0) / 2} y={y + sy} text={c.sub[0][0]} p={tpc(A, c.sub[0][1], c.sub[0][0])} s={s} w={800} halo={false} /><TLine x={x + (W - w0) / 2 + w1 + 6} y={y + sy} text={c.sub[1][0].trim()} p={pp(A, c.sub[1][1], 0.2)} s={s} w={800} halo={false} /></g> })()}
+              {c.sub && <TLine x={x + W / 2} y={y + sy} text={c.sub[0][0]} p={c.sub[0][2] ? pp(A, c.sub[0][1], 0.15) : tpc(A, c.sub[0][1], c.sub[0][0])} s={s} w={800} anchor="middle" halo={false} />}
+              {c.subs && c.subs.map(([text, k, whole], j) => <TLine key={text} x={x + hx[j]} y={y + sy} text={text} p={whole ? pp(A, k, 0.15) : tpc(A, k, text)} s={s} w={800} anchor="middle" halo={false} />)}
             </TextCard>
           </g>
         )
@@ -1364,49 +1428,76 @@ function StopPic({ i, t, reduced }) {
   if (i === 4) return <StoryGlyph kind="padlock" s={1.7} x={0} y={2} />
   return <g transform="scale(1.25)"><Glyph kind={['ups24', 'thermo24', 'fire24'][i - 5]} c={PRI} /></g>
 }
+// b0–b1: the eight stops in two groups, five from last class and three from today. Desktop = a row per group, phone = a list
 function WalkTiles({ A, P, o, t }) {
   if (!(o > 0.001)) return null
-  const s = fsOf(P), W = P ? 238 : 205, H = P ? 130 : 160, ordS = since(A, 'order0')
+  const s = fsOf(P), ordS = since(A, 'order0'), H = P ? 58 : 156
+  const place = i => (P ? [24, (i < 5 ? 58 : 94) + i * 64, 492] : i < 5 ? [40 + i * 178, 90, 168] : [40 + (i - 5) * 297, 304, 286])
+  const heads = [['last class', 'lastclass0', P ? [24, 48] : [42, 76]], ['today', 'today1', P ? [24, 404] : [42, 290]]]
   return (
     <g opacity={o}>
+      {heads.map(([name, k, [x, y]]) => (
+        <g key={name}>
+          <Txt x={x} y={y} s={s + 1} w={900} anchor="start" fill={SEC} o={0.35 * (1 - pp(A, k, 0.25))}>{name}</Txt>
+          <TLine x={x} y={y} text={name} p={pp(A, k, 0.25)} s={s + 1} w={900} halo={false} />
+        </g>
+      ))}
+      {[[0, 4, 'lastclass0', 1.1], [5, 7, 'today1', 0.6]].map(([a, b, k, hold]) => { const p0 = place(a), p1 = place(b); const g = glowOn(A, k, hold); return g > 0.001 && <rect key={k} x={p0[0] - 6} y={p0[1] - 5} width={p1[0] + p1[2] - p0[0] + 12} height={p1[1] + H - p0[1] + 11} rx="15" fill={tint(WARN, 10)} stroke={WARN} strokeWidth="2.6" opacity={g} /> })}
       {STOPS.map(([name, k, line, lk, whole], i) => {
-        const x = P ? 24 + (i % 2) * 254 : 40 + (i % 4) * 225, y = P ? 72 + Math.floor(i / 2) * 140 : 90 + Math.floor(i / 4) * 180
-        const num = pp(A, 'order0', 0.2, i * 0.1), lit = pp(A, k, 0.3), ls = Array.isArray(line) ? line : [line], two = ls.length > 1
+        const [x, y, W] = place(i)
+        const num = mix(0.35, 1, pp(A, 'order0', 0.2, i * 0.1)), lit = pp(A, k, 0.3), full = Array.isArray(line) ? line : [line], ls = P ? full : [full.join(' ')]
         const wave = Number.isFinite(ordS) && ordS >= 0 ? clamp(1 - Math.abs(ordS - 0.15 - i * 0.1) / 0.35) : 0
-        const cy = P ? (two ? 57 : 68) : two ? 74 : 84
         return (
-          <TextCard key={name} box={[x, y, x + W, y + H]} k={lit} hi={Math.max(glowOn(A, 'room0', 1.6), wave * (A.reduced ? 0 : 1), glowOn(A, k, 1.4), glowOn(A, lk, 1.2))}>
-            <Txt x={x + 14} y={y + 27} s={s} w={900} anchor="start" fill={lit > 0.5 ? PRI : SEC} o={num}>{i + 1}</Txt>
-            <TLine x={x + 34} y={y + 27} text={name} p={tpc(A, k, name)} s={s} w={900} halo={false} />
-            {lit > 0.001 && <g opacity={lit} transform={`translate(${x + W / 2} ${y + cy})${P && two ? ' scale(0.88)' : ''}`}><StopPic i={i} t={t} reduced={A.reduced} /></g>}
-            {ls.map((l, j) => <TLine key={l} x={x + W / 2} y={y + H - (P ? 12 : 16) - (ls.length - 1 - j) * 24} text={l} p={whole ? pp(A, lk, 0.2) : tpc(A, lk, l, lk === k ? 0.4 : 0)} s={s} w={700} anchor="middle" halo={false} />)}
+          <TextCard key={name} box={[x, y, x + W, y + H]} k={lit} hi={Math.max(wave * (A.reduced ? 0 : 1), glowOn(A, k, 1.4), glowOn(A, lk, 1.2))}>
+            <Txt x={x + 14} y={y + (P ? 36 : 29)} s={s} w={900} anchor="start" fill={lit > 0.5 ? PRI : SEC} o={num}>{i + 1}</Txt>
+            <Txt x={x + 34} y={y + (P ? 36 : 29)} s={s} w={900} anchor="start" o={0.35 * (1 - pp(A, k, 0.2))}>{name}</Txt>
+            <TLine x={x + 34} y={y + (P ? 36 : 29)} text={name} p={tpc(A, k, name)} s={s} w={900} halo={false} />
+            {lit > 0.001 && <g opacity={lit} transform={P ? `translate(${x + 232} ${y + H / 2}) scale(0.8)` : `translate(${x + W / 2} ${y + 84})`}><StopPic i={i} t={t} reduced={A.reduced} /></g>}
+            {ls.map((l, j) => <TLine key={l} x={P ? x + W - 14 : x + W / 2} y={P ? y + 36 + (j - (ls.length - 1) / 2) * 24 : y + H - 16} text={l} p={whole ? pp(A, lk, 0.2) : tpc(A, lk, l, lk === k ? 0.4 : 0)} s={s} w={700} anchor={P ? 'end' : 'middle'} halo={false} />)}
           </TextCard>
         )
       })}
     </g>
   )
 }
-// b2's strip of the eight stops: state per stop { lit (amber 0..1), ok 0..1 }
-function StopStrip({ P, o, state, s }) {
+// b2's strip of the eight stops, five and three: state per stop { lit (amber 0..1), ok 0..1, skip 0..1 (passed over: nothing said) }
+function StopStrip({ P, o, state, s, skipped = 0 }) {
   if (!(o > 0.001)) return null
   const chip = (i, x, y, w, h) => {
-    const q = state[i] || {}, lit = dflt(q.lit, 0)
+    const q = state[i] || {}, lit = dflt(q.lit, 0), skip = dflt(q.skip, 0)
     return (
       <g key={i} data-obj="stop">
-        <Glow x={x} y={y} w={w} h={h} k={lit * (1 - dflt(q.ok, 0))} rx={9} />
+        <Glow x={x} y={y} w={w} h={h} k={Math.max(lit * (1 - dflt(q.ok, 0)), dflt(q.pass, 0))} rx={9} />
         <rect x={x} y={y} width={w} height={h} rx="9" fill={lit > 0.5 && !(q.ok > 0.5) ? tint(WARN, 24) : SURF} stroke={q.ok > 0.5 ? OK : lit > 0.5 ? WARN : SEC} strokeWidth="2.4" />
-        <Txt x={x + 8} y={y + h / 2 + 7} s={s} w={900} anchor="start">{P ? i + 1 : `${i + 1} ${STOPS[i][0]}`}</Txt>
-        {P && <g transform={`translate(${x + w - 42} ${y + h / 2}) scale(0.66)`}><StopPic i={i} t={0} reduced /></g>}
+        <g opacity={1 - 0.45 * skip}>
+          <Txt x={P ? x + 9 : x + w / 2} y={y + h / 2 + 7} s={s} w={900} anchor={P ? 'start' : 'middle'}>{P ? i + 1 : `${i + 1} ${STOPS[i][0]}`}</Txt>
+          {P && <g transform={`translate(${x + w - 38} ${y + h / 2}) scale(${i === 2 || i === 3 ? 0.46 : 0.6})`}><StopPic i={i} t={0} reduced /></g>}
+        </g>
+        {skip > 0.001 && <g opacity={skip}><circle cx={x + w - 9} cy={y + 2} r="9" fill={SURF} stroke={SEC} strokeWidth="2.2" /><line x1={x + w - 13.5} y1={y + 2} x2={x + w - 4.5} y2={y + 2} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" /></g>}
         <OkDot x={x + w - 4} y={y + 2} r={11} o={dflt(q.ok, 0)} />
       </g>
     )
   }
+  const head = (text, x, y) => <Txt x={x} y={y} s={s} w={800} anchor="start" fill={SEC}>{text}</Txt>
   if (P) {
     const on = state.findIndex(q => q && q.lit > 0.5 && !(q.gone > 0.5))
-    return <g opacity={o}>{STOPS.map((_, i) => chip(i, 24 + (i % 4) * 125, 64 + Math.floor(i / 4) * 54, 117, 44))}{on >= 0 && <Txt x={24} y={196} s={s + 1} w={900} anchor="start">{`${on + 1} ${STOPS[on][0]}`}</Txt>}</g>
+    return (
+      <g opacity={o}>
+        {head('last class', 24, 46)}{head('today', 24, 132)}
+        <Txt x={516} y={46} s={s} w={800} anchor="end" o={on < 0 ? skipped : 0}>1–4: not mentioned</Txt>
+        {STOPS.map((_, i) => chip(i, 24 + (i < 5 ? i : i - 5) * 100, i < 5 ? 58 : 144, 92, 42))}
+        {on >= 0 && <Txt x={on < 5 ? 516 : 330} y={on < 5 ? 47 : 172} s={on < 5 ? s : s + 1} w={900} anchor={on < 5 ? 'end' : 'start'}>{`${on + 1} ${STOPS[on][0]}`}</Txt>}
+      </g>
+    )
   }
-  const ws = STOPS.map((q, i) => bw(`${i + 1} ${q[0]}`, s, 700) * 0.93 + 19), gap = Math.max(4, (900 - ws.reduce((a, b) => a + b, 0)) / 7)
-  return <g opacity={o}>{ws.map((w, i) => chip(i, 30 + ws.slice(0, i).reduce((a, b) => a + b + gap, 0), 80, w, 40))}</g>
+  const ws = STOPS.map((q, i) => bw(`${i + 1} ${q[0]}`, s, 800) + 26), at = (from, i) => 178 + ws.slice(from, i).reduce((a, b) => a + b + 14, 0)
+  return (
+    <g opacity={o}>
+      {head('last class', 62, 57)}{head('today', 62, 109)}
+      {ws.map((w, i) => chip(i, at(i < 5 ? 0 : 5, i), i < 5 ? 32 : 84, w, 36))}
+      <Txt x={at(5, 8) + 16} y={109} s={s} w={800} anchor="start" o={skipped}>1–4: not mentioned</Txt>
+    </g>
+  )
 }
 // b2's shared storeroom: an open rack, a switch, boxes; then the three fixes
 function StoreRoom({ A, P, o, t }) {
@@ -1414,7 +1505,7 @@ function StoreRoom({ A, P, o, t }) {
   const R = A.reduced, s = fsOf(P)
   const G = P ? { x0: 24, x1: 516, y0: 214, y1: 596, rk: [206, 334, 300], cab: [194, 346, 288], sw: 346, bl: [58, 118], br: [356, 416], rd: 118, fan: [76, 262], door: [462, 504, 440], nm: [270, 246] }
     : { x0: 140, x1: 820, y0: 150, y1: 444, rk: [410, 550, 216], cab: [398, 562, 204], sw: 264, bl: [236, 312], br: [572, 634], rd: 312, fan: [200, 204], door: [752, 802, 290], nm: [690, 184] }
-  const cabK = pp(A, 'cabinet2', 0.8, 0, ease), vent = pp(A, 'ventilation2', 0.35), cool = pp(A, 'ventilation2', 1.1, 0.35, ease), out = pp(A, 'out2', 0.45, 0, ease)
+  const cabK = pp(A, 'cabinet2', 0.8, 0, ease), vent = pp(A, 'ventilation2', 0.35), cool = pp(A, 'ventilation2', 1.1, 0.35, ease), perf = pp(A, 'perforated2', 0.9, 0, lin), out = pp(A, 'out2', 0.45, 0, ease)
   const deg = Math.round(mix(31, 24, cool)), warn = cool < 0.6
   const bx = (x, y, i) => ({ x: x + out * (P ? 150 : 210), y, o: pp(A, 'boxes2', 0.25, i * 0.22) * (1 - pp(A, 'out2', 0.4, 0.1)) })
   const [cx0, cx1, cy0] = G.cab, floor = G.y1 - 2
@@ -1436,6 +1527,22 @@ function StoreRoom({ A, P, o, t }) {
         {cabK > 0.001 && (
           <g data-obj="lockable cabinet">
             <path d={dOf(partialPts([[cx0, floor], [cx0, cy0], [cx1, cy0], [cx1, floor], [cx0, floor]], cabK))} fill="none" stroke={PRI} strokeWidth="4" strokeLinejoin="round" />
+            {perf > 0.001 && (() => {
+              // the front door in place, full of holes: rows of holes from the top down, clear of the switch and the lock
+              const step = 14, nx = Math.floor((cx1 - cx0 - 24) / step), ny = Math.floor((floor - cy0 - 24) / step), mx = (cx0 + cx1) / 2
+              return (
+                <g fill="none" stroke={PRI}>
+                  <rect x={cx0 + 7} y={cy0 + 7} width={cx1 - cx0 - 14} height={floor - cy0 - 12} rx="3" strokeWidth="2.2" opacity={clamp(perf * 4)} />
+                  {Array.from({ length: (nx + 1) * (ny + 1) }, (_, n) => {
+                    const c = n % (nx + 1), r = Math.floor(n / (nx + 1)), x = mx + (c - nx / 2) * step, y = cy0 + 16 + r * step
+                    if (Math.abs(y - G.sw) < 25 || Math.hypot(x - mx, y - G.sw - 74) < 27) return null
+                    const k = clamp(perf * (ny + 4) - r)
+                    return k > 0.001 ? <circle key={n} cx={x} cy={y} r="3" strokeWidth="1.6" opacity={0.8 * k} /> : null
+                  })}
+                </g>
+              )
+            })()}
+            <OnPill x={(cx0 + cx1) / 2} y={cy0 - 13} text="perforated door" anchor="middle" s={s} w={800} o={pp(A, 'perforated2', 0.25)} />
             <g opacity={pp(A, 'cabinet2', 0.25, 0.7)} transform={`translate(${(cx0 + cx1) / 2} ${G.sw + 74})`}><circle r="19" fill={SURF} stroke={PRI} strokeWidth="2.4" /><StoryGlyph kind="padlock" s={1} x={0} y={0} /></g>
           </g>
         )}
@@ -1452,6 +1559,7 @@ function WalkRoom({ A, P }) {
   const tiles = 1 - pp(A, 'try2', 0.4), strip = pp(A, 'try2', 0.4, 0.2) * (1 - pp(A, 'form3', 0.4)), form = pp(A, 'form3', 0.4, 0.2)
   const state = Array(8).fill(null)
   const stop = (i, on, ok, d) => { const k = pp(A, ok, 0.25, d); state[i] = { lit: pp(A, on, 0.2), ok: k } }
+  for (let i = 0; i < 4; i++) { const d = Number.isFinite(since(A, 'first2')) ? since(A, 'first2') - i * 0.3 : -1; state[i] = { lit: 0, skip: pp(A, 'first2', 0.25, 0.1 + i * 0.3), pass: d >= 0 ? clamp(1 - Math.abs(d - 0.2) / 0.3) : 0 } }
   stop(4, 'locks2', 'cabinet2', 0.8); stop(6, 'environment2', 'ventilation2', 1.2); stop(7, 'fire2', 'out2', 0.4)
   state[4].gone = pp(A, 'environment2', 0.1); state[6].gone = pp(A, 'fire2', 0.1)
   const val = (k, value) => ({ value, valueP: tpc(A, k, value), valueO: pp(A, k, 0.05), slotHi: glowOn(A, k, 1.4), glossO: 0 })
@@ -1464,7 +1572,7 @@ function WalkRoom({ A, P }) {
   return (
     <g>
       <WalkTiles A={A} P={P} o={tiles} t={t} />
-      <StopStrip P={P} o={strip} state={state} s={s} />
+      <StopStrip P={P} o={strip} state={state} s={s} skipped={pp(A, 'first2', 0.3, 0.3)} />
       <StoreRoom A={A} P={P} o={strip} t={t} />
       {form > 0.001 && (
         <g opacity={form}>

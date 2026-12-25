@@ -47,6 +47,10 @@ function Dim({ x0, x1, y, p = 1, o = 1, c = PRI }) {
   const m = (x0 + x1) / 2, h = ((x1 - x0) / 2) * p
   return <path d={`M ${m - h} ${y} L ${m + h} ${y} M ${m - h} ${y - 6} L ${m - h} ${y + 6} M ${m + h} ${y - 6} L ${m + h} ${y + 6}`} fill="none" stroke={c} strokeWidth="2.6" strokeLinecap="round" opacity={o} />
 }
+// a push pin: "this stays put" (a padlock means a real lock in this chapter)
+function PinGlyph({ x, y, s = 1, o = 1, c = PRI }) {
+  return o > 0.001 ? <g opacity={o} transform={`translate(${x} ${y}) rotate(24) scale(${s})`} stroke={c} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" data-obj="pin"><path d="M 0 4 L 0 15" fill="none" /><path d="M -5 -13 L 5 -13 L 4 -5 L 9 3 L -9 3 L -4 -5 Z" fill={c} /></g> : null
+}
 // a standing person, `h` tall, feet at (x, y)
 function PersonFull({ x, y, h, o = 1, c = PRI }) {
   if (!(o > 0.001)) return null
@@ -82,11 +86,12 @@ function RackBasics({ A, P }) {
   const three = secs(A, 'three2'), threeO = three >= 0 ? clamp(Math.min(three / 0.25, (1.7 - three) / 0.3)) : 0
   const noteX = P ? 394 : 690
   // the 42U rack (b3, b4)
-  const F = P ? { x: 60, w: 160, y1: 478, u: 9, n: 42 } : { x: 130, w: 140, y1: 440, u: 8.33, n: 42 }
+  const F = P ? { x: 60, w: 160, y1: 478, u: 9, n: 42 } : { x: 164, w: 140, y1: 440, u: 8.33, n: 42 }
   const GF = rackGeo(F)
   const full = A.p('slip3', 0.4, 0.35)
   const sums = 1 - A.p('nineteen4', 0.35)
-  const sx = P ? 250 : 320, px = P ? 446 : 720
+  const sx = P ? 250 : 354, px = P ? 446 : 754
+  const mid = (P ? 38 : 142) * A.p('nineteen4', 0.7, 0.1, smooth) // b4: the rack moves to the middle
   const sl = secs(A, 'thats4')
   const topU = sl >= 0 && !A.reduced ? (sl < 0.6 ? mix(42, 12, smooth(sl / 0.6)) : sl < 0.8 ? 12 : mix(12, 42, smooth(clamp((sl - 0.8) / 0.6)))) : 42
   const waistY = GF.top(24)
@@ -118,7 +123,7 @@ function RackBasics({ A, P }) {
         </g>
       )}
       {full > 0.001 && (
-        <g opacity={full}>
+        <g opacity={full} transform={mid ? `translate(${mid.toFixed(1)} 0)` : undefined}>
           <RackElevation P={P} t={t} reduced={A.reduced} {...F} topSlide={topU} numbers={{ o: 1, only: topU < 41.9 ? [1] : [1, 42] }}
             items={[{ id: 'one', at: 8, h: 1, kind: 'blank', p: 1, o: A.p('standard4', 0.3), hi: glow(A, 'standard4', 3) }]}
             bracket={arrowed > 0.001
@@ -128,7 +133,7 @@ function RackBasics({ A, P }) {
           <g opacity={sums}>
             <PersonFull x={px} y={F.y1} h={F.y1 - GF.y0} o={A.p('waist3', 0.4)} />
             {A.on('waist3') && <line x1={F.x - 4} y1={waistY} x2={mix(F.x, px + (P ? 58 : 80), A.p('waist3', 0.7, 0.2))} y2={waistY} stroke={PRI} strokeWidth="2.6" strokeDasharray="9 7" />}
-            <OnPill x={P ? 312 : 520} y={waistY + 7} text="42 inches" s={fs} w={800} o={A.p('waist3', 0.3, 0.6)} />
+            <OnPill x={P ? 312 : 554} y={waistY + 7} text="42 inches" s={fs} w={800} o={A.p('waist3', 0.3, 0.6)} />
             <Say A={A} k="common3" x={sx} y={P ? 134 : 130} P={P}>42U: full height</Say>
             <Say A={A} k="inches3" x={sx} y={P ? 176 : 180} P={P}>42 inches</Say>
             <XBadge x={sx + (P ? 108 : 114)} y={P ? 169 : 173} s={0.62} o={A.p('inches3', 0.25, 0.4)} tone="neutral" />
@@ -144,8 +149,8 @@ function RackBasics({ A, P }) {
           {/* nineteen is the width, U is the height */}
           <Dim x0={F.x} x1={F.x + F.w} y={F.y1 + (P ? 16 : 16)} p={A.p('nineteen4', 0.5, 0.2)} />
           <Say A={A} k="nineteen4" x={F.x} y={P ? 526 : 484} P={P} delay={0.4}>gear: 19 in wide, fixed</Say>
-          <StoryGlyph kind="padlock" x={P ? 306 : 378} y={P ? 518 : 476} s={0.85} o={A.p('never4', 0.25)} />
-          <Pop A={A} k="never4" x={P ? 306 : 378} y={P ? 518 : 476} />
+          <PinGlyph x={P ? 288 : 402} y={P ? 519 : 477} o={A.p('never4', 0.25)} />
+          <Pop A={A} k="never4" x={P ? 288 : 402} y={P ? 519 : 477} />
           <Say A={A} k="u4" x={sx} y={P ? 290 : 277} P={P} delay={0.2}>U tall: you choose</Say>
         </g>
       )}
@@ -300,6 +305,7 @@ function DepthView({ A, P, o }) {
       {bar(Y.l, lg, 80, false, deep)}
       <Txt x={x0 + 14} y={(Y.s[0] + Y.s[1]) / 2 + 7} s={fs} w={800} anchor="start" o={sw}>switch</Txt>
       <Say A={A} k="seventy4" x={x0 + 14} y={(Y.l[0] + Y.l[1]) / 2 + 7} P={P} delay={0.3}>server / UPS: 70–80 cm</Say>
+      <Say A={A} k="inches4" x={X(80) - 14} y={(Y.l[0] + Y.l[1]) / 2 + 7} P={P} anchor="end" whole>≈ 30 in</Say>
       <path d={`M ${X(0)} ${Y.r} L ${X(P ? 92 : 94)} ${Y.r} ${[0, 30, 60, 80].map(c => `M ${X(c)} ${Y.r - 7} L ${X(c)} ${Y.r + 7}`).join(' ')}`} stroke={SEC} strokeWidth="2.4" fill="none" strokeLinecap="round" />
       {[0, 30, 60, 80].map(c => <Txt key={c} x={X(c)} y={Y.r + 32} s={fs} w={700} fill={SEC}>{c === 80 ? '80 cm' : c}</Txt>)}
       <Txt x={x0} y={Y.r + 58} s={fs} w={700} fill={SEC} anchor="start">front</Txt>
@@ -328,7 +334,8 @@ function RackTypes({ A, P }) {
           {KINDS.map((kd, i) => {
             const cx = P ? 270 : 150 + i * 220
             const G = P ? { fx0: 66, fx1: 176, sx0: 216, sx1: 474, y0: 126, y1: 440 } : { fx0: cx - 100, fx1: cx - 42, sx0: cx - 24, sx1: cx + 104, y0: 124, y1: 336 }
-            let dx = 0, o = 1
+            // desktop: a finished rack steps back while the next one is taught; all four are back for "a small IDF"
+            let dx = 0, o = i < 3 ? 1 - 0.58 * A.p(KINDS[i + 1].inK, 0.5) * (1 - A.p('small3', 0.5)) : 1
             if (P) {
               const inP = i === 0 ? 1 : A.p(kd.inK, 0.45), outP = i < 3 ? A.p(KINDS[i + 1].inK, 0.35) : 0
               o = (i === 0 ? 1 : inP) * (1 - outP); dx = (1 - inP) * 120 - outP * 120
@@ -367,35 +374,100 @@ function RackTypes({ A, P }) {
 // ====================================================================================================================
 // A small view from the side: a shallow wall cabinet, the wall behind it, and a UPS that is too deep, on the floor, or shallow
 function DepthInset({ A, P }) {
-  const o = io(A, 'shallow3', 'buy4', 0.4, 0.3)
+  const o = io(A, 'weightlimit3', 'buy4', 0.4, 0.3, -0.3) // "On a wall, check the cabinet's weight limit too"
   if (!(o > 0.001)) return null
   const fs = fsOf(P)
   const G = P ? { x0: 352, wx: 484, y0: 382, y1: 432, fl: 484, cap: 510 } : { x0: 740, wx: 878, y0: 136, y1: 194, fl: 252, cap: 280 }
   const fit = A.p('shallow3k2', 0.6, 0, smooth), over = P ? 20 : 24
   const u0 = G.x0 + 8, u1 = mix(G.wx + over, G.wx - (P ? 44 : 50), fit), uy = (G.y0 + G.y1) / 2, uh = P ? 32 : 36
   const gO = io(A, 'floor3', 'idf23', 0.35, 0.35)
-  const amber = fit < 0.5 ? 1 : 0, hi = glow(A, 'idf23', 9)
+  const amber = fit < 0.5 ? 1 : 0, hi = glow(A, 'idf23', 9), ups = A.p('shallow3', 0.4), load = A.p('weightlimit3', 0.35) * (1 - A.p('shallow3', 0.25)), lx = (G.x0 + G.wx) / 2
   return (
     <g opacity={o} data-obj="depth inset">
       <path d={`M ${G.wx} ${G.y0 - 18} L ${G.wx} ${G.fl} M ${G.x0 - 6} ${G.fl} L ${G.wx + 26} ${G.fl}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinecap="round" />
       {[0, 1, 2, 3, 4].map(i => { const y = mix(G.y0 - 8, G.fl - 12, i / 4); return <line key={i} x1={G.wx + 4} y1={y + 6} x2={G.wx + 12} y2={y - 4} stroke={SEC} strokeWidth="2" /> })}
       <rect x={G.x0} y={G.y0} width={G.wx - G.x0 - 2} height={G.y1 - G.y0} rx="4" fill={tint(SEC, 9)} stroke={PRI} strokeWidth="2.6" />
       {hi > 0.001 && <rect x={u0 - 5} y={uy - uh / 2 - 5} width={u1 - u0 + 10} height={uh + 10} rx="8" fill={WARN} opacity={0.3 * hi} />}
-      <rect x={u0} y={uy - uh / 2} width={u1 - u0} height={uh} rx="3" fill={SURF} stroke={amber ? WARN : PRI} strokeWidth="2.8" />
-      <Txt x={u0 + 10} y={uy + 7} s={fs} w={800} anchor="start">UPS</Txt>
+      {ups > 0.001 && <g opacity={ups}><rect x={u0} y={uy - uh / 2} width={u1 - u0} height={uh} rx="3" fill={SURF} stroke={amber ? WARN : PRI} strokeWidth="2.8" /><Txt x={u0 + 10} y={uy + 7} s={fs} w={800} anchor="start">UPS</Txt></g>}
+      {load > 0.001 && <g opacity={load}><Txt x={lx} y={uy + 7} s={fs} w={800}>max weight</Txt><path d={`M ${lx} ${G.y1 + 5} l 0 ${(26 * load + 3 * bmp(A, 'weightlimit3', 1.6, 0.4)).toFixed(1)} m -8 -9 l 8 9 l 8 -9`} fill="none" stroke={PRI} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></g>}
       <Check x={G.wx - (P ? 22 : 25)} y={uy} s={0.6} o={A.p('shallow3k2', 0.3, 0.6)} />
       {gO > 0.001 && <g opacity={gO}><rect x={G.x0 + 6} y={G.fl - 34} width={G.wx - G.x0 - 20} height="32" rx="3" fill={SURF} stroke={PRI} strokeWidth="2.4" strokeDasharray="7 6" /><Txt x={G.x0 + 18} y={G.fl - 11} s={fs} w={700} anchor="start">or here</Txt></g>}
       <Txt x={(G.x0 + G.wx) / 2} y={G.cap} s={fs} w={700} fill={SEC}>from the side</Txt>
     </g>
   )
 }
+// b4 and b5: the three wall cabinets a supplier sells, at their true heights beside the 10U plan. A copy of the plan slides into
+// each one: 9U can't hold it, 24U is far bigger, 12U is the next size up.
+const cabGeo = P => (P ? { x: 36, w: 92, y1: 500, u: 15, cx: [232, 343, 454], end: 508 } : { x: 170, w: 140, y1: 436, u: 13.5, cx: [476, 646, 816], end: 896 })
+const STACK = [['ups', 1, 2], ['fpanel', 3, 1], ['manager', 4, 1], ['switch', 5, 1], ['manager', 6, 1], ['patch', 7, 1], ['patch', 8, 1], ['manager', 9, 1], ['switch', 10, 1]]
+function CabinetSizes({ A, P, o }) {
+  if (!(o > 0.001)) return null
+  const G = cabGeo(P), fs = fsOf(P), top = U => G.y1 - U * G.u, X = i => G.cx[i] - G.w / 2
+  const sizes = [[9, 'nine4'], [12, 'twelve4'], [24, 'twentyfour4']]
+  const out = [A.p('planned5', 0.25, 0.7), 0, A.p('bigger5', 0.25)]
+  const won = A.p('twelve5', 0.3), lose = 0.5 * A.p('five5', 0.4)
+  // the copy: out of the plan → 9U → 24U → 12U
+  const go = [A.p('nine5', 0.6, 0, smooth), A.p('twentyfour5', 0.7, 0, smooth), A.p('plan5', 0.7, 0, smooth)]
+  const sx = mix(mix(mix(G.x, X(0), go[0]), X(2), go[1]), X(1), go[2])
+  const plan = A.p('planned5', 0.35), over = plan > 0.5 && go[1] < 0.35
+  const line = A.p('ten4', 0.8, 0, smooth), empty = glow(A, 'bigger5', 1.9), spare = A.p('spare5', 0.3)
+  const L = P ? { x: G.x, y: 130 } : { x: X(0), y: 134 }
+  return (
+    <g opacity={o} data-obj="cabinet sizes">
+      <path d={`M ${G.x - 6} ${G.y1} L ${mix(G.x + G.w + 6, G.end, A.p('supplier4', 0.8))} ${G.y1}`} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" />
+      {sizes.map(([n, k], i) => {
+        const p = A.p(k, 0.5, 0, smooth), h = n * G.u * p
+        if (!(p > 0.001)) return null
+        const hi = i === 1 ? glow(A, 'twelve5', 1.6) : 0
+        return (
+          <g key={n} opacity={i === 1 ? 1 : 1 - lose} data-obj={`${n}U cabinet`}>
+            {hi > 0.001 && <rect x={X(i) - 11} y={G.y1 - h - 11} width={G.w + 22} height={h + 14} rx="10" fill={WARN} opacity={0.3 * hi} />}
+            <rect x={X(i) - 4} y={G.y1 - h - 4} width={G.w + 8} height={h + 4} rx="4" fill={SURF} stroke={PRI} strokeWidth="3.4" />
+            {Array.from({ length: Math.floor(n * p) }, (_, j) => j > 0 && <line key={j} x1={X(i) + 4} y1={top(j)} x2={X(i) + G.w - 4} y2={top(j)} stroke="var(--border)" strokeWidth="1.4" />)}
+          </g>
+        )
+      })}
+      {empty > 0.001 && <rect x={X(2)} y={top(24)} width={G.w} height={14 * G.u} fill={WARN} opacity={0.3 * empty} />}
+      {spare > 0.001 && <rect x={X(1)} y={top(12)} width={G.w} height={2 * G.u} fill={WARN} opacity={0.45 * spare} />}
+      {/* the plan's height, carried across */}
+      {line > 0.001 && <path d={`M ${G.x - (P ? 0 : 14)} ${top(10)} L ${mix(G.x, G.end, line)} ${top(10)}`} stroke={PRI} strokeWidth="2.6" strokeDasharray="8 6" />}
+      {!P && A.on('seven4') && <path d={`M ${G.x - 14} ${top(7)} L ${G.x + G.w * A.p('seven4', 0.4)} ${top(7)}`} stroke={PRI} strokeWidth="2.6" strokeDasharray="8 6" />}
+      {go[0] > 0.001 && STACK.map(([kind, at, h]) => {
+        const g = at > 7, po = g ? plan : 1
+        return po > 0.001 && <g key={at} opacity={po} transform={g && plan < 1 ? `translate(0 ${(-18 * (1 - plan)).toFixed(1)})` : undefined}><RackArt kind={kind} x0={sx} x1={sx + G.w} y0={top(at + h - 1) + 0.8} h={h * G.u - 1.6} ear={6} ghost={g ? 1 : 0} warn={at === 10 && over ? 1 : 0} />{at === 10 && over && <rect x={sx} y={top(10)} width={G.w} height={G.u} rx="3" fill={WARN} opacity="0.5" />}</g>
+      })}
+      {sizes.map(([n, k], i) => {
+        const p = A.p(k, 0.3), y = G.y1 + (P ? 34 : 38), tw = n > 9 ? 27 : 20
+        return p > 0.001 && (
+          <g key={n} opacity={i === 1 ? 1 : 1 - lose}>
+            <OnPill x={G.cx[i]} y={y} text={`${n}U`} s={24} w={900} o={p} hi={Math.max(glow(A, k, 0.8), glow(A, 'which4', 1.4), glow(A, 'other4', 0.6, i * 0.35), i === 1 ? glow(A, 'plan5', 2) : 0)} />
+            {i === 1 ? <Check x={G.cx[i] + tw + 18} y={y - 8} s={0.7} o={won} /> : <XBadge x={G.cx[i] + tw + 18} y={y - 8} s={0.7} o={out[i]} tone="neutral" />}
+          </g>
+        )
+      })}
+      <OnPill x={P ? G.x + G.w / 2 : G.x - 22} y={P ? G.y1 + 32 : top(7) + 7} text="today 7U" s={fs} w={800} anchor={P ? 'middle' : 'end'} o={A.p('buy4', 0.3, 0.4) * (1 - 0.6 * A.p('today5', 0.4))} hi={glow(A, 'seven4', 1.4)} />
+      <OnPill x={P ? G.x + G.w / 2 : G.x - 22} y={P ? G.y1 + 62 : top(10) + 7} text="plan 10U" s={fs} w={800} anchor={P ? 'middle' : 'end'} o={A.p('buy4', 0.3, 0.4)} hi={Math.max(glow(A, 'ten4', 1.6), glow(A, 'planned5', 1.4), glow(A, 'plan5', 2))} />
+      {/* step five, in the space above the small cabinets */}
+      {glow(A, 'which4', 1.8) > 0.001 && <rect x={L.x - 10} y={L.y - 25} width="180" height="36" rx="10" fill={WARN} opacity={0.3 * glow(A, 'which4', 1.8)} />}
+      <Txt x={L.x} y={L.y} s={22} w={900} anchor="start" o={io(A, 'which4', 'twelve5', 0.3, 0.3)}>5 · which size?</Txt>
+      <Say A={A} k="five5" x={L.x} y={L.y} P={P} s={22} w={900}>5 · next size up</Say>
+      <Check x={L.x + 184} y={L.y - 8} s={0.62} o={A.p('did5', 0.25)} />
+      <Say A={A} k="plan5" x={L.x} y={L.y + 34} P={P} delay={0.2}>plan 10U → 12U</Say>
+      <Txt x={G.cx[1]} y={top(12) - 18} s={fs} w={800} o={spare}>2U spare</Txt>
+      <Pop A={A} k="spare5" x={G.cx[1]} y={top(11)} r={40} up />
+    </g>
+  )
+}
 function RackSizing({ A, P }) {
   const t = A.t, fs = fsOf(P)
-  const R = P ? { x: 62, w: 264, y1: 560, u: 37, n: 12 } : { x: 90, w: 320, y1: 440, u: 27, n: 12 }
+  // b4 and b5: the rack shrinks to the 10U plan, at the same scale as the cabinets; b6 brings it back, in its 12U cabinet
+  const sh = A.p('buy4', 0.7, 0, smooth) * (1 - A.p('same6', 0.6, 0.1, smooth)), sm = sh > 0.12, CG = cabGeo(P)
+  const B = P ? { x: 62, w: 264, y1: 560, u: 37, n: 12 } : { x: 90, w: 320, y1: 440, u: 27, n: 12 }
+  const R = { n: 12, ...Object.fromEntries(['x', 'w', 'y1', 'u'].map(k => [k, mix(B[k], CG[k], sh)])) }
   const G = rackGeo(R)
   const L = P ? 346 : 540, C = P ? 346 : 736 // the list column, the sums beside it
-  const nm = P ? { textX: 82, artX: [232, 310] } : {}
-  const which = io(A, 'which1', 'grow2', 0.35, 0.3), end = 1 - A.p('same6', 0.35)
+  const nm = P && !sm ? { textX: 82, artX: [232, 310] } : {}
+  const which = io(A, 'which1', 'grow2', 0.35, 0.3)
   const four = k => Math.max(glow(A, 'four1k2', 2.2), glow(A, k, 1.6), glow(A, 'forget1', 9), k === 'ups1k2' ? Math.max(glow(A, 'ups1', 1.2), glow(A, 'ups3', 3), glow(A, 'heaviest7', 3)) : 0)
   const all = glow(A, 'add7', 2)
   const dev = [
@@ -406,30 +478,21 @@ function RackSizing({ A, P }) {
     { id: 'fp', at: 3, h: 1, kind: 'fpanel', text: 'fiber panel', p: A.p('fiber0', 0.55), hi: glow(A, 'five1', 0.7), dim: which },
     { id: 'ups', at: 1, h: 2, kind: 'ups', text: P ? 'UPS 2U' : 'UPS', p: A.p('bottom0', 0.55), hi: four('ups1k2') },
   ].map(d => ({ ...nm, ...d, hi: Math.max(d.hi, all) }))
-  const planned = Math.max(glow(A, 'planned5', 2.2), glow(A, 'grow7', 2))
+  const planned = glow(A, 'grow7', 2)
   const grow = [
     { id: 'g8', at: 8, h: 1, kind: 'patch', text: 'patch panel', k: 'panel2' },
     { id: 'g9', at: 9, h: 1, kind: 'manager', text: 'cable manager', k: 'manager2' },
     { id: 'g10', at: 10, h: 1, kind: 'switch', text: 'switch', k: 'switch2' },
   ]
   const holds = grow.map(g => ({ id: `e${g.at}`, at: g.at, h: 1, kind: 'blank', ghost: 1, p: 1, o: A.p('real2', 0.4) * (1 - A.p(g.k, 0.3)) }))
-  const ghosts = grow.map(g => ({ ...nm, ...g, ghost: 1, p: A.p(g.k, 0.5), hi: Math.max(planned, g.at === 10 ? glow(A, 'nine5', 2.4) : 0) }))
-  // the bracket: 7U, then 10U; the guess goes back over both
-  const to = mix(7, 10, A.p('plan2', 0.35)) - 3 * A.p('seven4', 0.4) + 3 * A.p('ten4', 0.4)
+  const ghosts = grow.map(g => ({ ...nm, ...g, ghost: 1, p: A.p(g.k, 0.5), hi: planned }))
+  const to = mix(7, 10, A.p('plan2', 0.35)) // the bracket: 7U, then 10U
   const sag = P ? io(A, 'heaviest3', 'shallow3', 0.3, 0.3) : 0
-  const brO = A.p('seven1', 0.1) * (1 - A.p('same6', 0.3)) * (1 - sag)
+  const brO = A.p('seven1', 0.1) * (1 - A.p('buy4', 0.25)) * (1 - sag)
   const sw = secs(A, 'stable3'), sway = sw > 0 && sw < 2.6 && !A.reduced ? 2 * Math.sin(sw * 7) * Math.exp(-sw * 1.5) : 0
-  const w5 = glow(A, 'nine5', 2.6), others = [glow(A, 'other4', 0.6), glow(A, 'other4', 0.6, 0.4), glow(A, 'other4', 0.6, 0.8)]
-  const tagX = P ? 346 : 438, lx1 = P ? 340 : 432, tagsO = k => A.p(k, 0.3) * end
-  const tops = [
-    { u: 9, text: '9U', o: tagsO('nine4'), x: tagX, y: G.top(9) + 7, x1: lx1, p: A.p('nine4', 0.4), warn: w5 > 0.3 ? 1 : 0, hi: Math.max(glow(A, 'nine4', 1), others[0]), xMark: A.p('nine5', 0.25, 0.5) },
-    { u: 12, text: '12U', o: tagsO('twelve4'), x: tagX, y: G.top(12) + 7, x1: lx1, p: A.p('twelve4', 0.4), hi: Math.max(glow(A, 'twelve4', 1), others[1], glow(A, 'twelve5', 2)) },
-    { u: 24, up: 1, text: '24U ↑', o: tagsO('twentyfour4'), x: tagX, y: G.top(12) - (P ? 18 : 22), hi: Math.max(glow(A, 'twentyfour4', 1.2), others[2]), xMark: A.p('bigger5', 0.25) },
-  ]
-  // phone: the sums step aside when the buying starts
-  const buyP = P ? 1 - A.p('buy4', 0.35) : 1
+  const buyO = 1 - A.p('buy4', 0.3) // the sums step aside when the buying starts
   const count = A.on('seven1') ? ': 7U' : A.on('ups1', 0.3) ? ': 7' : ['five1', 'four1', 'three1', 'two1', 'one1'].reduce((a, k, i) => a || (A.on(k) ? `: ${5 - i}` : ''), '')
-  const y = P ? { list: 130, add: 164, four: 200, grow: 234, half: 256, plan: 282, chk: 340, five: 450, cab: 478, next: 508 } : { list: 112, add: 320, four: 320, grow: 352, half: 352, plan: 320, chk: 384, five: 416, cab: 416, next: 416 }
+  const y = P ? { list: 130, add: 164, four: 200, grow: 234, half: 256, plan: 282, chk: 340 } : { list: 112, add: 320, four: 320, grow: 352, half: 352, plan: 320, chk: 384 }
   const mark = (yy, x1, k) => k > 0.001 && <rect x={L - 8} y={yy - 21} width={x1 - L + 16} height="30" rx="8" fill={WARN} opacity={0.3 * k} />
   const three = A.on('three2k3')
   const heads = ['1 · list', '2 · add', '3 · grow', '4 · check', '5 · round up']
@@ -441,58 +504,39 @@ function RackSizing({ A, P }) {
   return (
     <g>
       <OrderTracker P={P} fill={[1, 1, A.p('line5', 0.2)]} teaching={2} pPillO={lane(A, 'line5')} pulse={[0, 0, bmp(A, 'line5', 0.9)]} />
-      <RackElevation P={P} t={t} reduced={A.reduced} {...R} topO={0} sway={sway} cabinetP={A.p('twelve5', 0.8)} cabinetU={12} cabHi={Math.max(glow(A, 'twelve5', 2), glow(A, 'round6', 9), glow(A, 'fortytwo7', 2))}
-        railHi={glow(A, 'posts7', 9)} numbers={{ o: 1, x: P ? 50 : undefined }} items={[...dev, ...holds, ...ghosts]} tops={tops}
-        slotHi={[{ from: 11, to: 12, k: glow(A, 'spare5', 9) }]}
-        bracket={{ from: 1, to, p: A.p('seven1', 0.5), o: brO, x: P ? 330 : 416, w: P ? 7 : 10, hi: Math.max(glow(A, 'seven4', 1.2), glow(A, 'ten4', 1.4), glow(A, 'plan2', 2)) }}>
-        <Txt x={G.cx} y={G.top(11) + 7} s={fs} w={800} o={A.p('spare5', 0.25) * end}>2U spare</Txt>
-      </RackElevation>
+      <RackElevation P={P} t={t} reduced={A.reduced} {...R} topO={0} sway={sway} frameO={1 - sh} labels={sm ? 0 : 1} cabinetP={A.p('same6', 0.7, 0.4)} cabinetU={12} cabHi={Math.max(glow(A, 'round6', 9), glow(A, 'fortytwo7', 2))}
+        railHi={glow(A, 'posts7', 9)} numbers={{ o: clamp(1 - sh * 4), x: P ? 50 : undefined }} items={[...dev, ...holds, ...ghosts]}
+        bracket={{ from: 1, to, p: A.p('seven1', 0.5), o: brO, x: P ? 330 : 416, w: P ? 7 : 10, hi: glow(A, 'plan2', 2) }} />
+      <CabinetSizes A={A} P={P} o={A.p('buy4', 0.35, 0.35) * (1 - A.p('same6', 0.3))} />
       {nin > 0.001 && <Dim x0={G.x0} x1={G.x1} y={G.y0 - 18} p={nin} />}
       {(() => { const k = P ? sag : io(A, 'heaviest3', 'shallow3', 0.4, 0.3); if (!(k > 0.001)) return null; const x = P ? 338 : 452, a = G.top(10) + 4, b = mix(a, G.y1 - 4, A.p('heaviest3', 0.9)); return <path d={`M ${x} ${a} L ${x} ${b} M ${x - 9} ${b - 12} L ${x} ${b} L ${x + 9} ${b - 12}`} fill="none" stroke={PRI} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" opacity={k} /> })()}
       {/* steps 1 to 5 */}
-      {end > 0.001 && (
-        <g opacity={end}>
-          <g opacity={buyP}>
-            <Say A={A} k="list0" x={L} y={y.list} P={P}>1 · list</Say>
-            {!P && listN.map(([k, text, tk], i) => (
-              <g key={i}>
-                <Say A={A} k={k} x={L} y={144 + i * 28} P={P} w={700} delay={0.15} o={1 - 0.55 * (tk ? 0 : which)}>{text}</Say>
-                {tk && <Check x={L + 194} y={137 + i * 28} s={0.55} o={tickO(tk)} />}
-              </g>
-            ))}
-            {P && [[6, 'managers1'], [4, 'managers1'], [1.5, 'ups1k2']].map(([U, k]) => <Check key={U} x={360} y={G.mid(U)} s={0.6} o={tickO(k)} />)}
-            {!P && mark(y.add, L + 128, glow(A, 'seven4', 1.4))}
-            {A.on('add1') && <Txt x={L} y={y.add} s={fs} w={800} anchor="start">{count ? <>2 · add{count.length > 3 ? ':' : count}{count.length > 3 && <tspan opacity={1 - 0.6 * A.p('today5', 0.4)}> 7U</tspan>}</> : typ('2 · add', tp(A, 'add1', '2 · add'))}</Txt>}
-            <OnPill x={C + (P ? 7 : 7)} y={y.four} text="4 of 7U" s={fs} w={800} anchor="start" o={io(A, 'four1k2', 'grow2', 0.3, 0.3)} hi={glow(A, 'four1k2', 2)} />
-            {!three && <Say A={A} k="grow2" x={L} y={y.grow} P={P}>3 · grow</Say>}
-            {!three && A.on('fifty2') && <Txt x={L + (P ? 80 : 86)} y={y.grow} s={fs} w={800} anchor="start">{typ('25–50%', tp(A, 'fifty2', '25–50%'))}</Txt>}
-            {three && <Say A={A} k="three2k3" x={L} y={y.grow} P={P} rate={40}>3 · grow: + 3U</Say>}
-            <Check x={L + (P ? 144 : 156)} y={y.grow - 7} s={0.55} o={A.p('range2', 0.25)} />
-            <Say A={A} k="half2" x={C} y={y.half} P={P} w={700} o={(1 - 0.6 * A.p('real2', 0.4)) * (1 - A.p('check3', 0.3))}>half of 7 = 3.5</Say>
-            {(() => {
-              const o = io(A, 'buy2', 'real2', 0.3, 0.35)
-              if (!(o > 0.001)) return null
-              const x = P ? 380 : 754, yy = P ? 288 : 388
-              return <g opacity={o} data-obj="half a switch"><path d={`M ${x} ${yy - 12} L ${x + 44} ${yy - 12} l -7 6 l 7 6 l -7 6 l 7 6 L ${x} ${yy + 12} Z`} fill={SURF} stroke={PRI} strokeWidth="2.4" strokeLinejoin="round" />{[8, 18, 28].map(d => <rect key={d} x={x + d - 3} y={yy - 3} width="6" height="6" fill={PRI} opacity="0.8" />)}<XBadge x={x + 72} y={yy} s={0.66} tone="neutral" /></g>
-            })()}
-            {!P && mark(y.plan, L, 0)}
-            {!P && glow(A, 'ten4', 1.6) > 0.001 && <rect x={C - 8} y={y.plan - 21} width="168" height="30" rx="8" fill={WARN} opacity={0.3 * glow(A, 'ten4', 1.6)} />}
-            <Say A={A} k="plan2" x={C} y={y.plan} P={P} whole>7U + 3U = 10U</Say>
-            <Say A={A} k="check3" x={L} y={y.chk} P={P}>4 · weight, depth</Say>
-          </g>
-          {P && A.on('buy4') && (
-            <g opacity={A.p('buy4', 0.3, 0.35)}>
-              {mark(286, 430, glow(A, 'seven4', 1.4))}{mark(316, 438, glow(A, 'ten4', 1.6))}
-              <Txt x={L} y={286} s={fs} w={800} anchor="start" o={1 - 0.6 * A.p('today5', 0.4)}>today 7U</Txt>
-              <Txt x={L} y={316} s={fs} w={800} anchor="start">plan 10U</Txt>
+      {buyO > 0.001 && (
+        <g opacity={buyO}>
+          <Say A={A} k="list0" x={L} y={y.list} P={P}>1 · list</Say>
+          {!P && listN.map(([k, text, tk], i) => (
+            <g key={i}>
+              <Say A={A} k={k} x={L} y={144 + i * 28} P={P} w={700} delay={0.15} o={1 - 0.55 * (tk ? 0 : which)}>{text}</Say>
+              {tk && <Check x={L + 194} y={137 + i * 28} s={0.55} o={tickO(tk)} />}
             </g>
-          )}
-          {mark(y.five, L + 44, glow(A, 'which4', 2))}
-          {!A.on('five5') && <Say A={A} k="buy4" x={L} y={y.five} P={P}>5 · ?</Say>}
-          <Say A={A} k="five5" x={L} y={y.five} P={P}>5 · next size up</Say>
-          <Check x={L + (P ? 159 : 174)} y={y.five - 7} s={0.55} o={A.p('did5', 0.25)} />
-          <Say A={A} k="supplier4" x={C} y={y.cab} P={P} w={700} o={1 - A.p('plan5', 0.25)}>wall cabinets:</Say>
-          <Say A={A} k="plan5" x={C} y={y.next} P={P} delay={0.25}>10U → 12U</Say>
+          ))}
+          {P && [[6, 'managers1'], [4, 'managers1'], [1.5, 'ups1k2']].map(([U, k]) => <Check key={U} x={360} y={G.mid(U)} s={0.6} o={tickO(k)} />)}
+          {A.on('add1') && <Txt x={L} y={y.add} s={fs} w={800} anchor="start">{count ? <>2 · add{count.length > 3 ? ':' : count}{count.length > 3 && <tspan> 7U</tspan>}</> : typ('2 · add', tp(A, 'add1', '2 · add'))}</Txt>}
+          <OnPill x={C + (P ? 7 : 7)} y={y.four} text="4 of 7U" s={fs} w={800} anchor="start" o={io(A, 'four1k2', 'grow2', 0.3, 0.3)} hi={glow(A, 'four1k2', 2)} />
+          {!three && <Say A={A} k="grow2" x={L} y={y.grow} P={P}>3 · grow</Say>}
+          {!three && A.on('fifty2') && <Txt x={L + (P ? 80 : 86)} y={y.grow} s={fs} w={800} anchor="start">{typ('25–50%', tp(A, 'fifty2', '25–50%'))}</Txt>}
+          {three && <Say A={A} k="three2k3" x={L} y={y.grow} P={P} rate={40}>3 · grow: + 3U</Say>}
+          <Check x={L + (P ? 144 : 156)} y={y.grow - 7} s={0.55} o={A.p('range2', 0.25)} />
+          <Say A={A} k="half2" x={C} y={y.half} P={P} w={700} o={(1 - 0.6 * A.p('real2', 0.4)) * (1 - A.p('check3', 0.3))}>half of 7 = 3.5</Say>
+          {(() => {
+            const o = io(A, 'buy2', 'real2', 0.3, 0.35)
+            if (!(o > 0.001)) return null
+            const x = P ? 380 : 754, yy = P ? 288 : 388
+            return <g opacity={o} data-obj="half a switch"><path d={`M ${x} ${yy - 12} L ${x + 44} ${yy - 12} l -7 6 l 7 6 l -7 6 l 7 6 L ${x} ${yy + 12} Z`} fill={SURF} stroke={PRI} strokeWidth="2.4" strokeLinejoin="round" />{[8, 18, 28].map(d => <rect key={d} x={x + d - 3} y={yy - 3} width="6" height="6" fill={PRI} opacity="0.8" />)}<XBadge x={x + 72} y={yy} s={0.66} tone="neutral" /></g>
+          })()}
+          <Say A={A} k="plan2" x={C} y={y.plan} P={P} whole>7U + 3U = 10U</Say>
+          {mark(y.chk, L + (P ? 92 : 96), glow(A, 'weightlimit3', 2.2))}
+          <Say A={A} k="check3" x={L} y={y.chk} P={P}>4 · weight, depth</Say>
         </g>
       )}
       <DepthInset A={A} P={P} />
@@ -505,7 +549,7 @@ function RackSizing({ A, P }) {
           <Say A={A} k="total6" x={P ? 429 : 828} y={P ? 470 : 308} P={P} w={700} anchor="middle" delay={0.3}>next class</Say>
         </g>
       )}
-      <LabStrip P={P} y={P ? 582 : 460} h={P ? 48 : 52} lab={36} text="step 2 · size the MDF's rack" o={A.p('draw6', 0.3)} p={1} hi={glow(A, 'draw6', 1.4)} />
+      <LabStrip P={P} y={P ? 582 : 460} h={P ? 48 : 52} lab={36} text="step 2 · size the MDF's rack" o={A.p('draw6', 0.3) * (1 - A.p('#7', 0.3))} p={1} hi={glow(A, 'draw6', 1.4)} />
     </g>
   )
 }
@@ -574,7 +618,7 @@ function HotCold({ A, P }) {
   return (
     <g>
       <OrderTracker P={P} fill={[1, 1, 1]} teaching={3} pPillO={lane(A, 'four0')} laneO={1 - chip} pulse={[0, 1, 2].map(i => bmp(A, 'halfway0', 1.2, i * 0.2))} />
-      <OnPill x={P ? 40 : 40} y={P ? 52 : 53} text="slow down here" s={fsOf(P)} w={800} anchor="start" o={chip} stroke={WARN} hi={glow(A, 'slow0', 1.4)} />
+      <OnPill x={P ? 40 : 40} y={P ? 52 : 53} text="worth playing twice" s={fsOf(P)} w={800} anchor="start" o={chip} stroke={WARN} hi={glow(A, 'slow0', 1.4)} />
       {sideO > 0.001 && (
         <RackSide P={P} t={t} reduced={A.reduced} o={sideO}
           slots={[{ ...srv(0), dark, fanTurn: run * 0.4 + fast * 1.5, air: { in: 1 - dark, out: 1 - dark } }, srv(1), srv(2)].map(s => ({ ...s, air: { in: A.on('cool0') ? s.air?.in ?? 1 : 0, out: A.on('hot0') ? s.air?.out ?? 1 : 0 } }))}
@@ -586,11 +630,17 @@ function HotCold({ A, P }) {
         </RackSide>
       )}
       {topO > 0.001 && (
-        <AisleView P={P} t={t} reduced={A.reduced} o={topO} face={{ A: 'left', B: 'left' }} turnA={A.p('turn3', 0.6)} marksO={A.p('same2', 0.3)}
+        <AisleView P={P} t={t} reduced={A.reduced} o={topO} face={{ A: 'left', B: 'left' }} turnA={A.p('turn3', 0.6)} marksO={0}
           ghostRows={A.p('back3', 0.4)} warnB={A.p('breathes2', 0.3) * (1 - A.p('turn3', 0.3))} hi={{ B: glow(A, 'second2', 1.6) }} frontHi={glow(A, 'front3k2', 2)}
           names={{ middle: A.on('cold3') && { text: 'cold aisle', p: tp(A, 'cold3', 'cold aisle'), hi: glow(A, 'in4', 1.8) }, left: A.on('hot3') && { text: 'hot aisle', p: tp(A, 'hot3', 'hot aisle'), hi: glow(A, 'out4', 1.8) }, right: A.on('hot3') && { text: 'hot aisle', p: tp(A, 'hot3', 'hot aisle'), hi: glow(A, 'out4', 1.8) } }}
           ac={A.p('conditioning3', 0.3)} acHi={glow(A, 'conditioning3', 1.6)}
           air={{ theater: A.on('behind2') ? 1 - A.p('turn3', 0.25) : 0, theaterSince: A.since('behind2') * 1.8, cold: A.on('conditioning3') ? coldO : 0, coldSince: A.since('conditioning3') * 2.4, hot: A.on('hot3') ? hotO : 0, hotSince: A.since('hot3') * 2, back: A.on('goes3') ? hotO : 0, backSince: A.since('goes3') * 2.4, thick: glow(A, 'out4', 1.8) }}>
+          {/* front and back, both on the SAME rack: each word at its own edge */}
+          {A.on('same2') && ['A', 'B'].map(id => {
+            const tk = id === 'A' ? A.p('turn3', 0.6) : 0, [x0, x1] = M[id], left = tk <= 0.5, d = left ? 1 : -1, r = M.racks[0], e = P ? 20 : 22
+            const mo = A.p('same2', 0.3) * clamp((Math.abs(Math.cos(Math.PI * tk)) - 0.6) * 2.5)
+            return mo > 0.001 && <g key={id} opacity={mo}><Txt x={(left ? x0 : x1) + d * e} y={r.cy - (P ? 27 : 12)} s={fsOf(P)} w={800} anchor={left ? 'start' : 'end'}>front</Txt><Txt x={(left ? x1 : x0) - d * (P ? 18 : 22)} y={r.cy + (P ? 37 : 26)} s={fsOf(P)} w={800} anchor={left ? 'end' : 'start'} fill={SEC}>back</Txt></g>
+          })}
           {arrows > 0.001 && [M.A, M.B].map(([x0, x1], i) => <path key={i} d={`M ${x1 - 6} ${ay} L ${mix(x1 - 6, x0 + 6, A.p('theater2', 0.4, i * 0.3))} ${ay} m 10 -8 l -10 8 l 10 8`} fill="none" stroke={PRI} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" opacity={arrows * A.p('theater2', 0.15, i * 0.3)} />)}
           {facing > 0.001 && <path d={`M ${M.mid[0] + 14} ${fy} L ${M.mid[1] - 14} ${fy} M ${M.mid[0] + 25} ${fy - 9} L ${M.mid[0] + 14} ${fy} L ${M.mid[0] + 25} ${fy + 9} M ${M.mid[1] - 25} ${fy - 9} L ${M.mid[1] - 14} ${fy} L ${M.mid[1] - 25} ${fy + 9}`} fill="none" stroke={PRI} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" opacity={facing} />}
         </AisleView>
@@ -648,7 +698,7 @@ const CLOSET_GEAR = [0.72, 0.72, 0.2, 0.3, 0.46, 0.3, 0.2] // how deep U1 … U7
 function WallCloset({ A, P, o }) {
   if (!(o > 0.001)) return null
   const t = A.t, fs = fsOf(P)
-  const G = P ? { X0: 40, X1: 500, Y0: 110, Y1: 480, c0: 226, c1: 436, u: 20, cy1: 440, wall: 456, up: 384, th: [84, 176], ox: 410 } : { X0: 200, X1: 680, Y0: 96, Y1: 436, c0: 420, c1: 626, u: 19, cy1: 412, wall: 646, up: 566, th: [250, 162], ox: 592 }
+  const G = P ? { X0: 40, X1: 500, Y0: 110, Y1: 566, c0: 206, c1: 436, u: 26, cy1: 536, wall: 456, up: 382, th: [84, 176], ox: 412 } : { X0: 160, X1: 802, Y0: 92, Y1: 478, c0: 480, c1: 744, u: 21.5, cy1: 454, wall: 766, up: 664, th: [222, 166], ox: 694 }
   const cy0 = G.cy1 - 12 * G.u, yU = U => G.cy1 - U * G.u, iy = yU(4) + 2
   const vent = 26, inO = A.p('intake8', 0.3), outO = A.on('exhaust8') ? 1 : 0
   const drop = A.p('bundles8', 0.4), aside = A.p('cover8', 0.5, -0.3, smooth)
@@ -682,9 +732,37 @@ function WallCloset({ A, P, o }) {
           <path d="M -24 -4 L 24 -4 M -24 3 L 24 3 M -10 -10 L -10 10 M 10 -10 L 10 10" stroke={aside < 0.5 ? WARN : SEC} strokeWidth="2.2" fill="none" />
         </g>
       )}
-      {seven > 0.001 && <OnPill x={G.c0 - 16} y={yU(5) + (P ? -2 : 0)} text="7U" s={fs} w={800} anchor="end" o={seven} />}
-      {gaps > 0.001 && <g opacity={gaps}><path d={`M ${G.c0 - 8} ${yU(12) + 3} L ${G.c0 - 16} ${yU(12) + 3} L ${G.c0 - 16} ${yU(7) - 3} L ${G.c0 - 8} ${yU(7) - 3}`} {...line} strokeWidth="2.4" /><Txt x={G.c0 - 26} y={(yU(12) + yU(7)) / 2 + 7} s={fs} w={800} anchor="end">5 blanks</Txt></g>}
+      <OnPill x={(G.c0 + G.c1) / 2} y={P ? G.Y1 + 34 : G.Y1 + 27} text="IDF-2: 12U wall cabinet" s={fs} w={800} />
+      {/* the growth of the plan: not bought yet */}
+      {(() => { const go = io(A, 'growth8', 'seven8', 0.35, 0.35); return go > 0.001 && <g opacity={go}>{[8, 9, 10].map((U, i) => <rect key={U} x={G.c0 + 22} y={yU(U) + 2} width={[0.2, 0.3, 0.46][i] * (G.c1 - G.c0)} height={G.u - 4} rx="2.5" fill={tint(SEC, 7)} stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />)}<OnPill x={G.c0 - 16} y={yU(9) + 18} text="growth: later" s={fs} w={800} anchor="end" hi={glow(A, 'growth8', 1.2)} /></g> })()}
+      {seven > 0.001 && <OnPill x={G.c0 - 16} y={yU(6)} text="7U" s={fs} w={800} anchor="end" o={seven} />}
+      {gaps > 0.001 && <g opacity={gaps}><path d={`M ${G.c0 - 8} ${yU(12) + 3} L ${G.c0 - 16} ${yU(12) + 3} L ${G.c0 - 16} ${yU(7) - 3} L ${G.c0 - 8} ${yU(7) - 3}`} {...line} strokeWidth="2.4" /><Txt x={G.c0 - 26} y={(yU(12) + yU(7)) / 2 + 7} s={fs} w={800} anchor="end">5 gaps</Txt></g>}
       <Thermo x={G.th[0]} y={G.th[1]} k={heat} o={1} s={1.1} />
+    </g>
+  )
+}
+// b9: page 4's airflow checker, as the four combinations to try. No answers: that's the learner's job.
+function CheckerGrid({ A, P, o }) {
+  if (!(o > 0.001)) return null
+  const fs = fsOf(P)
+  const G = P ? { t: 150, h: 226, x: [262, 416], w: 138, y: [286, 392], c: 86, lx: 40 } : { t: 132, h: 192, x: [510, 710], w: 180, y: [248, 348], c: 82, lx: 200 }
+  return (
+    <g opacity={o} data-obj="airflow checker">
+      <rect x={P ? 24 : 176} y={G.t - 44} width={P ? 492 : 648} height={P ? 368 : 318} rx="14" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+      <Txt x={P ? 270 : 500} y={G.t} s={24} w={900}>page 4: airflow checker</Txt>
+      <Txt x={G.lx} y={G.h} s={fs} w={700} fill={SEC} anchor="start">ports in the</Txt>
+      {['cold aisle', 'hot aisle'].map((l, i) => <Txt key={l} x={G.lx} y={G.y[i] + 7} s={fs} w={800} anchor="start">{l}</Txt>)}
+      {['intake', 'exhaust'].map((l, i) => <Txt key={l} x={G.x[i]} y={G.h} s={fs} w={800}>{l}</Txt>)}
+      {[0, 1, 2, 3].map(i => {
+        const cx = G.x[i % 2], cy = G.y[i >> 1], k = A.p('combos9', 0.25, i * 0.32), g = glow(A, 'combos9', 0.5, i * 0.32)
+        return (
+          <g key={i}>
+            {g > 0.001 && <rect x={cx - G.w / 2 - 6} y={cy - G.c / 2 - 6} width={G.w + 12} height={G.c + 12} rx="14" fill={WARN} opacity={0.35 * g} />}
+            <rect x={cx - G.w / 2} y={cy - G.c / 2} width={G.w} height={G.c} rx="10" fill={tint(SEC, 7)} stroke={k > 0.5 ? PRI : SEC} strokeWidth="2.4" strokeDasharray={k > 0.5 ? undefined : '7 6'} />
+            <Txt x={cx} y={cy + 11} s={32} w={900} o={k}>?</Txt>
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -704,27 +782,30 @@ function PortSide({ A, P }) {
   const side1 = 1 - A.p('two2', 0.35)
   const pairA = A.p('two2', 0.45, 0.35) * (1 - A.p('server4', 0.3)), pairB = A.p('exam10', 0.4, 0.3) * (1 - A.p('blanking10', 0.3))
   const side2 = A.p('server4', 0.45, 0.3) * (1 - A.p('cabinet8', 0.35))
-  const closet = A.p('cabinet8', 0.45, 0.35) * (1 - A.p('exam10', 0.3))
+  const closet = A.p('cabinet8', 0.45, 0.35) * (1 - A.p('checker9', 0.35))
   const on = k => (A.on(k) ? 1 : 0)
 
   // the first rack: one switch, drawn large, turned round, and mounted at the top
   const has = A.on('ports0'), solo = has ? 1 - A.p('top1', 0.7, 0, smooth) : 0
   const lab = (1 - A.p('top1', 0.2)) * (1 - glow(A, 'either1', 0.4))
   const sBack = A.p('servers1', 0.3), dimS = 0.8 * A.p('switches0', 0.4) * (1 - sBack)
-  const ride = [A.p('straight0', 0.9, 0.1, lin), A.p('straight0', 0.9, 1.1, lin)]
-  const S = G.solo, midY = (S[1] + S[3]) / 2, off = P ? 26 : 30
-  const chev = (x, dir, y, o) => o > 0.001 && <path d={`M ${x - dir * 6} ${y - 11} L ${x + dir * 6} ${y} L ${x - dir * 6} ${y + 11}`} fill="none" stroke={PRI} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity={o} />
-  const waitO = A.p('air0', 0.25) * (1 - A.p('switch1', 0.3))
+  // b0: the air goes straight through, first one way, then the other: which way isn't decided yet
+  const ride = [0.05, 1.4].map(d => ({ p: A.p('air0', 1, d, smooth), o: A.p('air0', 0.2, d) * (1 - A.p('air0', 0.25, d + 1)) }))
+  const S = G.solo, midY = (S[1] + S[3]) / 2, off = P ? 28 : 32
+  const through = ({ p: q, o: ao }, i) => { // an arrow with a tail, riding the length of the switch
+    if (!(ao > 0.001)) return null
+    const d = i ? -1 : 1, a = i ? S[2] + 34 : S[0] - 34, b = i ? S[0] - 46 : S[2] + 46, x = mix(a, b, q), y = midY - off, tail = Math.min(90, Math.abs(x - a) + 14)
+    return <path key={i} d={`M ${x - d * tail} ${y} L ${x} ${y} M ${x - d * 12} ${y - 11} L ${x} ${y} L ${x - d * 12} ${y + 11}`} fill="none" stroke={PRI} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" opacity={ao} data-obj="air" />
+  }
   const look = io(A, 'look1', null, 0.4)
 
-  // the mounted rack of b4 to b7
-  const wrong = A.p('wrong6', 0.6), turned = A.p('turn5', 0.6) * (1 - wrong), bad = A.on('wrong6', 0.3), fine = A.on('intake5')
-  const swAir = A.on('wrong6')
-    ? { in: A.p('wrong6', 0.3, 0.6), out: A.p('wrong6', 0.3, 0.6), rev: 1, inSince: undefined, outSince: undefined }
-    : A.on('turn5')
-      ? { in: fine ? 1 : 0, out: fine ? 1 : 0, inSince: A.since('intake5') * 6, outSince: A.since('intake5') * 6 }
-      : { in: on('supply5'), out: on('blow5'), inSince: A.since('supply5') * 2, outSince: A.since('blow5') * 2 }
-  const tags = A.on('wrong6') ? 1 - A.p('wrong6', 0.3) : 1
+  // the server rack of b4 to b7. It steps out for the second order (b5) and comes back for "the wrong one" (b6)
+  const away = A.p('turn5', 0.35) * (1 - A.p('#6', 0.4, 0.15, smooth)), again = A.on('#6'), bad = A.on('wrong6')
+  const swAir = bad
+    ? { in: A.p('wrong6', 0.3, 0.7), out: A.p('wrong6', 0.3, 0.7), rev: 1, inSince: undefined, outSince: undefined }
+    : { in: on('supply5'), out: on('blow5'), inSince: A.since('supply5') * 2, outSince: A.since('blow5') * 2 }
+  const next = A.p('turn5', 0.45, 0.18) * (1 - A.p('#6', 0.3)) // the other rack
+  const lab36 = A.p('lab9', 0.45, 0.25) * (1 - A.p('exam10', 0.3)) // b9: the server rack again, for Lab 36
   const optO = A.p('version4', 0.3), won = A.on('exhaust5')
   const O = P ? { y: 566, a: 150, b: 390, m: 270, s: 604, s1: 40, s2: 160 } : { y: 494, a: 370, b: 590, m: 480, s: 494, s1: 60, s2: 170 }
   const L = P ? { y: 560, ty: 612, sl: 90, st: 90, f: [246, 294], ft: 270, m: 450, my: 567 } : { y: 496, ty: 503, sl: 92, st: 133, f: [420, 472], ft: 506, m: 800, my: 503 }
@@ -746,12 +827,7 @@ function PortSide({ A, P }) {
           air={{ in: on('front0') * (1 - 0.8 * dimS), out: on('front0') * (1 - 0.8 * dimS), inSince: A.since('front0') * 2.5, outSince: A.since('front0') * 2.5 - 2 }}
           cord={{ p: A.p('short1', 0.6), a: 'sw', b: 'srv' }}>
           <Txt x={(top.x0 + top.x1) / 2} y={top.cy + 12} s={36} w={900} o={io(A, 'backwards0', 'ports0', 0.3, 0.25)}>?</Txt>
-          {waitO > 0.001 && (
-            <g opacity={waitO}>
-              {chev(mix(S[0] - 14, S[2] + 14, ride[0]), 1, midY - off, 1)}
-              {chev(mix(S[2] + 14, S[0] - 14, ride[1]), -1, midY + off, 1)}
-            </g>
-          )}
+          {ride.map(through)}
           {look > 0.001 && <path d={`M ${top.x1 + 8} ${top.cy} L ${mix(top.x1 + 8, G.hot[0] + (P ? 78 : 130), look)} ${top.cy} m -13 -10 l 13 10 l -13 10`} fill="none" stroke={PRI} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />}
         </RackSide>
       )}
@@ -765,12 +841,13 @@ function PortSide({ A, P }) {
       {pairA > 0.001 && (P
         ? <g opacity={pairA}><Say A={A} k="question3" x={270} y={90} P={P} s={22} w={900} anchor="middle">Which aisle do</Say><Say A={A} k="question3" x={270} y={116} P={P} s={22} w={900} anchor="middle" delay={0.6}>the ports face?</Say></g>
         : <g opacity={pairA}><Say A={A} k="question3" x={480} y={98} P={P} s={22} w={900} anchor="middle">Which aisle do the ports face?</Say></g>)}
-      {side2 > 0.001 && (
-        <RackSide P={P} t={t} reduced={A.reduced} o={side2} soloId="none"
-          zones={{ cold: { text: cold, hi: Math.max(glow(A, 'cold4', 2), glow(A, 'cold5k2', 9)) }, hot: { text: hot, q: 1 - A.p('hot5', 0.3), hi: Math.max(glow(A, 'hot5', 1.8), glow(A, 'breathing6', 1.4), glow(A, 'hottest6', 2)) } }}
+      {side2 * (1 - away) > 0.001 && (
+        <g transform={away > 0.001 ? `translate(${(-70 * away).toFixed(1)} 0)` : undefined}>
+        <RackSide P={P} t={t} reduced={A.reduced} o={side2 * (1 - away) * (1 - 0.55 * A.p('vendors7', 0.4))} soloId="none"
+          zones={{ cold: { text: cold, hi: glow(A, 'cold4', 2) }, hot: { text: hot, q: 1 - A.p('hot5', 0.3), hi: Math.max(glow(A, 'hot5', 1.8), glow(A, 'breathing6', 1.4), glow(A, 'hottest6', 2)) } }}
           slots={[
-            A.on('top4')
-              ? { id: 'sw', kind: 'switch', ports: 'right', p: A.p('top4', 0.7), text: bad ? 'intake' : 'switch', warn: bad ? 1 : 0, turn: turned, lights: A.p('work6', 0.3), portsHi: Math.max(glow(A, 'ports4', 1.4), glow(A, 'blow5', 1.2), glow(A, 'cold5k2', 9), glow(A, 'breathing6', 1.6)), fansHi: Math.max(glow(A, 'supply5', 2.4), glow(A, 'fans7', 2)), air: swAir }
+            A.on(again ? 'wrong6' : 'top4')
+              ? { id: 'sw', kind: 'switch', ports: 'right', p: A.p(again ? 'wrong6' : 'top4', again ? 0.6 : 0.7), text: bad ? 'intake' : 'switch', warn: bad ? 1 : 0, lights: A.p('work6', 0.3), portsHi: Math.max(glow(A, 'ports4', 1.4), glow(A, 'blow5', 1.2), glow(A, 'breathing6', 1.6)), fansHi: Math.max(glow(A, 'supply5', 2.4), glow(A, 'fans7', 2)), air: swAir }
               : { id: 'e0', kind: 'empty' },
             { id: 's1', kind: 'server', text: 'server', portsO: 1, frontHi: glow(A, 'cold4', 2), portsHi: glow(A, 'beside4', 1.8) },
             { id: 's2', kind: 'server', text: 'server', portsO: 1, frontHi: glow(A, 'cold4', 2), portsHi: glow(A, 'beside4', 1.8) },
@@ -779,16 +856,47 @@ function PortSide({ A, P }) {
           thermo={{ slot: 'sw', o: A.p('runs6', 0.3), k: 0.3 + 0.7 * A.p('runs6', 1.1, 0.1), red: A.p('runs6', 0.2, 1) }}>
           <OnPill x={(G.hot[0] + G.hot[1]) / 2} y={P ? 134 : 128} text="link ✓" s={fs} w={800} o={A.p('work6', 0.3)} />
           <OnPill x={P ? 270 : (G.cold[0] + G.cold[1]) / 2} y={P ? 234 : 220} text="overheating" s={fs} w={800} o={A.p('runs6', 0.3, 0.9)} fill={FAULT_TEXT} stroke={FAULT} />
-          {/* the guess, then its answer */}
-          <g opacity={tags}>
-            <OnPill x={O.a} y={O.y} text="intake?" s={22} w={800} stroke={SEC} o={optO * (won ? 1 - A.p('exhaust5', 0.3) : 1)} hi={glow(A, 'intake4', 1.4)} />
-            <OnPill x={O.b} y={O.y} text={won ? 'exhaust ✓' : 'exhaust?'} s={22} w={800} stroke={won ? PRI : SEC} o={optO * (1 - A.p('cold5k2', 0.3))} hi={Math.max(glow(A, 'exhaust4', 9), glow(A, 'exhaust5', 2))} />
-            <OnPill x={O.m} y={O.y} text="intake ✓" s={22} w={800} stroke={PRI} o={A.p('intake5', 0.25)} hi={glow(A, 'intake5', 9)} />
-            <Say A={A} k="first5" x={O.s1} y={O.s} P={P}>1 · aisle</Say>
-            <Say A={A} k="model5" x={O.s2} y={O.s} P={P}>2 · model</Say>
-          </g>
+          <Say A={A} k="server4" x={270 + (P ? 0 : 210)} y={G.nameY} P={P} anchor="middle" whole>server rack</Say>
+          {/* the guess, then its answer: both leave with this rack */}
+          <OnPill x={O.a} y={O.y} text="intake?" s={22} w={800} stroke={SEC} o={optO * (won ? 1 - A.p('exhaust5', 0.3) : 1)} hi={glow(A, 'intake4', 1.4)} />
+          <OnPill x={O.b} y={O.y} text={won ? 'exhaust ✓' : 'exhaust?'} s={22} w={800} stroke={won ? PRI : SEC} o={optO * (again ? 0 : 1)} hi={Math.max(glow(A, 'exhaust4', 9), glow(A, 'exhaust5', 2))} />
           <Pop A={A} k="exhaust5" x={O.b} y={O.y - 8} r={46} />
         </RackSide>
+        </g>
+      )}
+      {/* the second order: another rack, and another switch, its ports at the front beside the patch panels */}
+      {next > 0.001 && (
+        <g transform={next < 1 && !again ? `translate(${(70 * (1 - next)).toFixed(1)} 0)` : undefined}>
+          <RackSide P={P} t={t} reduced={A.reduced} o={next} soloId="none"
+            zones={{ cold: { text: cold, hi: glow(A, 'cold5k2', 9) }, hot: { text: hot } }}
+            slots={[
+              A.on('goes5')
+                ? { id: 'sw2', kind: 'switch', ports: 'left', p: A.p('goes5', 0.7), text: 'switch', portsHi: Math.max(glow(A, 'front5', 1), glow(A, 'cold5k2', 9)), air: { in: on('air5'), out: on('air5'), inSince: A.since('air5') * 4, outSince: A.since('air5') * 4 - 2 } }
+                : { id: 'e2', kind: 'empty' },
+              { id: 'pp1', kind: 'empty', o: 0 }, { id: 'pp2', kind: 'empty', o: 0 },
+            ]}>
+            {[G.rows[1], G.rows[2]].map((q, i) => {
+              const h = Math.min(q.h - 12, P ? 84 : 78), w = P ? 44 : 56
+              return (
+                <g key={i} data-obj="patch panel">
+                  <rect x={q.x0} y={q.cy - h / 2} width={w} height={h} rx="5" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+                  {[0, 1, 2, 3, 4].map(j => <rect key={j} x={q.x0 + 4} y={q.cy - h / 2 + 7 + j * ((h - 6) / 5)} width="9" height="9" rx="1.5" fill="none" stroke={PRI} strokeWidth="2" />)}
+                  <Txt x={q.x0 + w + 14} y={q.cy + 7} s={fs} w={800} anchor="start">patch panel</Txt>
+                </g>
+              )
+            })}
+            <Say A={A} k="rack5" x={P ? 270 : 480} y={G.nameY} P={P} anchor="middle" whole>another rack</Say>
+            <OnPill x={O.a} y={O.y} text="intake ✓" s={22} w={800} stroke={PRI} o={A.p('intake5', 0.2)} hi={glow(A, 'intake5', 9)} />
+            <Pop A={A} k="intake5" x={O.a} y={O.y - 8} r={46} />
+          </RackSide>
+        </g>
+      )}
+      {/* the method, for both orders */}
+      {!again && A.on('first5') && (
+        <g>
+          <OnPill x={O.s1} y={O.s} text="1 · aisle" s={fs} w={800} anchor="start" o={A.p('first5', 0.3)} hi={Math.max(glow(A, 'first5', 1), glow(A, 'cold5k2', 1.6))} />
+          <OnPill x={O.s2} y={O.s} text="2 · model" s={fs} w={800} anchor="start" o={A.p('model5', 0.3)} hi={Math.max(glow(A, 'model5', 1), glow(A, 'intake5', 9))} />
+        </g>
       )}
       {/* no setting, not the color, read the model number */}
       {A.on('setting7') && facts > 0.001 && (
@@ -804,14 +912,21 @@ function PortSide({ A, P }) {
         </g>
       )}
       <WallCloset A={A} P={P} o={closet} />
-      {A.on('checker9') && closet > 0.001 && (
-        <g opacity={closet}>
-          <OnPill x={P ? 270 : 480} y={P ? 552 : 471} text="page 4: airflow checker" s={21} w={800} stroke={PRI} o={A.p('checker9', 0.3)} hi={glow(A, 'checker9', 1.8)} />
-          {[['cold', P ? 84 : 316, 'cold9', 0], ['hot', P ? 160 : 396, 'cold9', 0.6], ['intake', P ? 288 : 556, 'intake9', 0], ['exhaust', P ? 408 : 668, 'intake9', 0.35]].map(([text, x, k, d]) => (
-            <OnPill key={text} x={x} y={P ? 606 : 509} text={text} s={fs} w={800} stroke={SEC} o={A.p(k, 0.25)} hi={glow(A, k, d || k === 'intake9' ? 1.6 : 0.4, d)} />
-          ))}
-        </g>
+      <CheckerGrid A={A} P={P} o={A.p('checker9', 0.4, 0.3) * (1 - A.p('lab9', 0.3))} />
+      {/* the same choice, in Lab 36 */}
+      {lab36 > 0.001 && (
+        <RackSide P={P} t={t} reduced={A.reduced} o={lab36} soloId="none" y1={P ? 440 : 376}
+          zones={{ cold: { text: cold }, hot: { text: hot } }}
+          slots={[
+            { id: 'sw', kind: 'switch', ports: 'right', p: A.p('lab9', 0.7, 0.9), text: 'switch', portsHi: glow(A, 'choice9', 9), air: { in: 0, out: 0 } },
+            { id: 's1', kind: 'server', text: 'server', portsO: 1 }, { id: 's2', kind: 'server', text: 'server', portsO: 1 },
+          ]} air={{ in: 1, out: 1 }}>
+          <Say A={A} k="lab9" x={P ? 270 : 480} y={P ? 470 : 406} P={P} anchor="middle" whole>server rack</Say>
+          <OnPill x={P ? 190 : 400} y={P ? 540 : 438} text="intake?" s={22} w={800} stroke={SEC} o={A.p('choice9', 0.25)} hi={glow(A, 'choice9', 9)} />
+          <OnPill x={P ? 350 : 560} y={P ? 540 : 438} text="exhaust?" s={22} w={800} stroke={SEC} o={A.p('choice9', 0.25, 0.25)} hi={glow(A, 'choice9', 9, 0.25)} />
+        </RackSide>
       )}
+      <LabStrip P={P} y={P ? 582 : 464} h={P ? 48 : 50} lab={36} text="step 5 · airflow" o={A.p('lab9', 0.3) * (1 - A.p('exam10', 0.3))} p={1} hi={glow(A, 'lab9', 1.6)} />
       {/* the exam card: the pair again, then the panel in the gap */}
       <PairView A={A} P={P} o={pairB} st={{
         l1: 1, l2: 1, name: 0, in1: 1, out1: 1, in2: 1, out2: 1, coldO: 1, hotO: 1, ports1: glow(A, 'cold10', 2.6), ports2: glow(A, 'hot10', 2.6),

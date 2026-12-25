@@ -369,7 +369,7 @@ const LESSON_2_4B = {
         // b6 (spoken guess G1, answered in b7)
         {
           say: 'Here\'s my question. Standby and line-interactive both leave a gap of a few milliseconds. Is that gap long enough to restart CoreSW?',
-          cues: { question6: 'question', gap6: 'gap', restart6: 'restart' },
+          cues: { question6: 'question', standby6: 'standby', line6: 'lineinteractive', gap6: 'gap', restart6: 'restart' },
           predict: { id: 'g1-gap', q: 'A standby or line-interactive UPS leaves a gap of a few milliseconds. Does that restart a switch?', options: ['Yes: any gap restarts it', 'Usually not: its power supply rides through', 'Only if the battery is old'], answer: 1, reveal: 'Most power supplies hold enough charge for a few milliseconds. A whole second is another matter.' },
         },
         // b7
@@ -522,7 +522,7 @@ const LESSON_2_4B = {
         // b0
         {
           say: 'Next: sharing the power out. A PDU, or power distribution unit, is a strip of outlets mounted in the rack. One larger cable comes in from the UPS, and the rack\'s devices plug into the strip. Ours mounts upright, at the side, so it adds nothing to our fifteen U.',
-          cues: { pdu0: 'pdu', distribution0: 'distribution', outlets0: 'outlets', larger0: 'larger', plug0: 'plug', upright0: 'upright', fifteen0: 'fifteen' },
+          cues: { pdu0: 'pdu', distribution0: 'distribution', outlets0: 'outlets', larger0: 'larger', plug0: 'plug', upright0: 'upright', adds0: 'adds', fifteen0: 'fifteen' },
         },
         // b1
         {
@@ -617,7 +617,7 @@ const LESSON_2_4B = {
         // b0
         {
           say: 'That\'s half of today\'s class, and most of its arithmetic. You\'ve turned a list of devices into watts, a UPS, and amps. Now, what if a rack needs more watts than its circuit allows? Amps are watts divided by volts. So there\'s another way to bring the amps down: raise the volts.',
-          cues: { half0: 'half', arithmetic0: 'arithmetic', turned0: 'watts', ups0: 'ups', amps0: 'amps', more0: 'more', divided0: 'divided', down0: 'down', raise0: 'raise' },
+          cues: { half0: 'half', arithmetic0: 'arithmetic', list0: 'list', turned0: 'watts', ups0: 'ups', amps0: 'amps', more0: 'more', divided0: 'divided', down0: 'down', raise0: 'raise' },
         },
         // b1
         {
@@ -675,7 +675,7 @@ const LESSON_2_4B = {
         // b3
         {
           say: 'Now go back to that split. No UPS this time, just the two circuits, with every device plugged into both: ten amps on each. One breaker trips, and all twenty amps land on the other. That\'s well over its limit of sixteen, so it heats up, and it can trip too. Then everything goes dark. That was sharing a load, not redundancy.',
-          cues: { split3: 'split', noups3: 'ups', ten3: 'ten', trips3: 'trips', twenty3: 'twenty', sixteen3: 'sixteen', heats3: 'heats', trips3k2: 'trip', dark3: 'dark', sharing3: 'sharing' },
+          cues: { split3: 'split', noups3: 'ups', every3: 'every', ten3: 'ten', trips3: 'trips', twenty3: 'twenty', sixteen3: 'sixteen', heats3: 'heats', trips3k2: 'trip', dark3: 'dark', sharing3: 'sharing' },
           sfx: [['buzz', 'trips3k2']],
         },
         // b4
@@ -686,7 +686,7 @@ const LESSON_2_4B = {
         // b5
         {
           say: 'And our MDF? Facilities offered one circuit, so it has no A and B feeds. The UPS covers the short outages. But if that breaker trips and stays off, the battery only buys minutes. That\'s fine for now. A second circuit, and equipment with two power supplies, is what Dana will ask for next.',
-          cues: { mdf5: 'mdf', no5: 'no', covers5: 'covers', trips5: 'trips', minutes5: 'minutes', second5: 'second', dana5: 'dana', next5: 'next' },
+          cues: { mdf5: 'mdf', no5: 'no', covers5: 'covers', trips5: 'trips', minutes5: 'minutes', second5: 'second', supplies5: 'supplies', dana5: 'dana', next5: 'next' },
         },
         // b6 (exam pin)
         { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: amps equals watts divided by volts. Keep a continuous load within eighty percent of the breaker: sixteen amps on a twenty amp circuit, twelve on a fifteen. Two power supplies go to separate PDUs, on separate circuits.', cues: { amps6: 'amps', eighty6: 'eighty', sixteen6: 'sixteen', twelve6: 'twelve', supplies6: 'supplies', pdus6: 'pdus', circuits6: 'circuits' } },
@@ -808,7 +808,7 @@ const LESSON_2_4B = {
         // b0
         {
           say: 'Let me give you a real case, with both problems at once. IDF-2\'s closet shares a wall with a sunny room that faces west. On the first hot afternoon, its switch logs a temperature warning.',
-          cues: { idf0: 'idf2s', sunny0: 'sunny', west0: 'west', hot0: 'hot', warning0: 'warning' },
+          cues: { both0: 'both', idf0: 'idf2s', sunny0: 'sunny', west0: 'west', hot0: 'hot', warning0: 'warning' },
         },
         // b1
         {
@@ -970,12 +970,12 @@ const LESSON_2_4B = {
         // b0
         {
           say: 'Now the look-alikes, in pairs. UPS and PDU: one keeps the power on, the other shares it out. VA and watts: apparent power, and real power. Size by the watts.',
-          cues: { ups0: 'ups', pdu0: 'pdu', keeps0: 'keeps', va0: 'va', watts0: 'watts', size0: 'size' },
+          cues: { ups0: 'ups', pdu0: 'pdu', keeps0: 'keeps', shares0: 'shares', va0: 'va', watts0: 'watts', size0: 'size' },
         },
         // b1
         {
           say: 'Line-interactive and online: one switches to battery when it has to, the other always runs from its inverter. Dry pipe and pre-action: one guards against freezing, the other against accidents.',
-          cues: { lineinteractive1: 'lineinteractive', online1: 'online', switches1: 'switches', always1: 'always', dry1: 'dry', preaction1: 'preaction', freezing1: 'freezing' },
+          cues: { lineinteractive1: 'lineinteractive', online1: 'online', switches1: 'switches', always1: 'always', dry1: 'dry', preaction1: 'preaction', freezing1: 'freezing', accidents1: 'accidents' },
         },
         // b2
         {

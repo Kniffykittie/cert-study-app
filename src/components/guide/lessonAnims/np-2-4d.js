@@ -239,9 +239,9 @@ const MDF = {
   d: {
     room: [40, 90, 520, 430], label: [56, 117], s: { core: 1, wlc: 0.95, auth: 0.74, ap: 0.72, pc: 0.9, idf: 0.8, lap: 1, phone: 1 },
     at: { lamp: [100, 360], slot: [270, 360], core: [420, 250], wlc: [110, 190], auth: [270, 190], phone: [640, 130], lap1: [640, 220], lap2: [640, 310], laptop: [810, 220], idf: [640, 400], pc: [810, 400] },
-    name: { lamp: [100, 407], core: [420, 293], wlc: [110, 156], auth: [270, 150], phone: [640, 171], lap1: [640, 260], lap2: [640, 350], laptop: [810, 258], idf: [640, 440], pc: [810, 444] },
+    name: { lamp: [100, 407], core: [420, 293], wlc: [110, 156], auth: [270, 150], phone: [674, 137, 'start'], lap1: [640, 260], lap2: [640, 350], laptop: [810, 258], idf: [640, 440], pc: [810, 444] },
     slot: [66, 44], slotName: [270, 407], floor2: [896, 407], floor2A: 'middle',
-    off: { core: [420, 222], wlc: [160, 196], auth: [312, 196] }, gw: [420, 222, 'middle'], noWifi: [810, 282], pcPower: [810, 470],
+    off: { core: [420, 222], wlc: [176, 196], auth: [312, 196] }, gw: [420, 222, 'middle'], noWifi: [810, 282], pcPower: [810, 470],
     power: { core: [[270, 360], [306, 350], [374, 270]], auth: [[270, 360], [258, 336], [258, 217]], wlc: [[270, 360], [234, 350], [90, 304], [90, 208]] },
     feed: [[122, 360], [237, 360]],
     net: { wlc: [[110, 207], [110, 256], [366, 256]], auth: [[282, 216], [282, 242], [366, 242]], phone: [[474, 244], [614, 138]], lap1: [[474, 250], [612, 223]], lap2: [[474, 256], [612, 303]], idf: [[458, 271], [592, 388]], pc: [[684, 400], [778, 400]] },
@@ -249,14 +249,14 @@ const MDF = {
   },
   p: {
     room: [24, 78, 516, 318], label: [40, 104], s: { core: 0.86, wlc: 0.72, auth: 0.62, ap: 0.6, pc: 0.74, idf: 0.66, lap: 0.86, phone: 0.86 },
-    at: { lamp: [84, 146], slot: [196, 146], core: [270, 268], wlc: [330, 146], auth: [450, 146], phone: [82, 390], lap1: [180, 390], lap2: [290, 390], laptop: [180, 492], idf: [440, 390], pc: [440, 492] },
-    name: { lamp: [80, 188], core: [216, 274, 'end'], wlc: [330, 188], auth: [450, 191], phone: [82, 430], lap1: [150, 397, 'end'], lap2: [320, 397, 'start'], laptop: [180, 530], idf: [512, 362, 'end'], pc: [440, 532] },
+    at: { lamp: [84, 146], slot: [196, 146], core: [270, 268], wlc: [330, 146], auth: [450, 146], phone: [82, 390], lap1: [176, 390], lap2: [304, 390], laptop: [176, 492], idf: [440, 390], pc: [440, 492] },
+    name: { lamp: [80, 188], core: [216, 274, 'end'], wlc: [330, 188], auth: [450, 191], phone: [82, 430], lap1: [206, 397, 'start'], lap2: [334, 397, 'start'], laptop: [176, 530], idf: [512, 362, 'end'], pc: [440, 532] },
     slot: [56, 38], slotName: [204, 188], floor2: [404, 498], floor2A: 'end',
-    off: { core: [324, 274, 'start'], wlc: [362, 152, 'start'], auth: [476, 152, 'start'] }, gw: [216, 300, 'end'], noWifi: [180, 556], pcPower: [440, 558],
+    off: { core: [324, 274, 'start'], wlc: [362, 152, 'start'], auth: [476, 152, 'start'] }, gw: [216, 300, 'end'], noWifi: [176, 556], pcPower: [440, 558],
     power: { core: [[196, 146], [270, 146], [270, 250]], auth: [[196, 146], [270, 146], [270, 216], [450, 216], [450, 198]], wlc: [[196, 146], [270, 146], [270, 216], [330, 216], [330, 196]] },
     feed: [[104, 146], [168, 146]],
-    net: { phone: [[240, 286], [94, 372]], lap1: [[256, 286], [188, 373]], lap2: [[274, 286], [287, 373]], idf: [[300, 284], [410, 376]], pc: [[440, 404], [440, 472]] },
-    air: [[180, 410], [180, 474]],
+    net: { phone: [[240, 286], [94, 372]], lap1: [[256, 286], [184, 373]], lap2: [[274, 286], [300, 373]], idf: [[300, 284], [410, 376]], pc: [[440, 404], [440, 472]] },
+    air: [[176, 410], [176, 474]],
   },
 }
 // MdfMap({ P, t, reduced, o, nameO, roomHi, roomLabelHi, lamp (0..1 lit), lampHi, dark: { core, wlc, auth, phone, lap1, lap2 } (0..1: unpowered),
@@ -285,7 +285,7 @@ export function MdfMap({ P, t = 0, reduced, o = 1, roomHi = 0, labelHi = 0, lamp
   const pkPts = P ? [[440, 474], [440, 404], [410, 376], [300, 284]] : [[778, 400], [684, 400], [592, 388], [492, 302]]
   const pkAt = packet && dflt(packet.o) > 0.001 ? pointAlong(pkPts, clamp(packet.p)) : null
   const small = P ? 0.72 : 0.8
-  const okAt = { core: [at.core[0] + (P ? 48 : 54), at.core[1] - (P ? 22 : 24)], wlc: [at.wlc[0] + (P ? 30 : 38), at.wlc[1] - 20], auth: [at.auth[0] + (P ? 20 : 22), at.auth[1] - (P ? 22 : 26)], laptop: [at.laptop[0] + 28, at.laptop[1] - 20], pc: [at.pc[0] + 30, at.pc[1] - 24], phone: [at.phone[0] + 22, at.phone[1] - 18], lap1: [at.lap1[0] + 26, at.lap1[1] - 18], lap2: [at.lap2[0] + 26, at.lap2[1] - 18], lamp: [at.lamp[0] + 20, at.lamp[1] - 20], gw: P ? [324, 304] : [518, 318] }
+  const okAt = { core: [at.core[0] + (P ? 48 : 54), at.core[1] - (P ? 22 : 24)], wlc: [at.wlc[0] + (P ? 30 : 38), at.wlc[1] - 20], auth: [at.auth[0] + (P ? 20 : 22), at.auth[1] - (P ? 22 : 26)], laptop: [at.laptop[0] + 28, at.laptop[1] - 20], idf: [at.idf[0] + (P ? 36 : 44), at.idf[1] + (P ? 18 : -20)], pc: [at.pc[0] + 30, at.pc[1] - 24], phone: [at.phone[0] + 22, at.phone[1] - 18], lap1: [at.lap1[0] + 26, at.lap1[1] - (P ? 24 : 18)], lap2: [at.lap2[0] + 26, at.lap2[1] - (P ? 24 : 18)], lamp: [at.lamp[0] + 20, at.lamp[1] - 20], gw: P ? [324, 304] : [518, 318] }
   return (
     <g opacity={o} data-obj="network room map">
       {glowR(rx0, ry0, rx1 - rx0, ry1 - ry0, roomHi, 14, WARN, 4)}
@@ -450,18 +450,22 @@ function BlinkOpen({ A, P, t }) {
   const R = A.reduced, T = t ?? A.t
   const on = k => A.on(k)
   // the power itself
-  const blip = Math.max(plateau(A, 'cut4', 0.8), plateau(A, 'blinks5', 0.7)), reload = plateau(A, 'reloading4', 0.8)
+  const blip = Math.max(plateau(A, 'cut4', 1), plateau(A, 'blinks5', 1)), reload = plateau(A, 'reloading4', 0.8)
+  // after each cut the wall is back within a second and the room is not: the devices stay dark (b4: until the next line of thought)
+  const down = Math.max(A.p('cut4', 0.12) * (1 - A.p('first5', 0.4)), A.p('blinks5', 0.12))
   const lamp = (1 - A.p('blinks0', 0.12) * (1 - A.p('back0', 0.12))) * (1 - blip)
   const up = d => A.p('start3', 0.35, d) // the three devices start again
   const gone = A.p('blinks0', 0.15)
   const poeGone = (k, d = 0) => gone * mix(0.62, 1, A.p(k, 0.25, d))
   const apUp = 0.6 * A.p('access3', 0.5, 0.4) + 0.4 * A.p('does3', 0.4)
   const dark = {
-    core: Math.max(gone * (1 - up(0)), blip, reload), wlc: Math.max(gone * (1 - up(0.5)), blip), auth: Math.max(gone * (1 - up(0.8)), blip),
-    phone: Math.max(poeGone('phone1') * (1 - A.p('access3', 0.5, 0.4)), blip, reload), lap1: Math.max(poeGone('access1') * (1 - apUp), blip, reload), lap2: Math.max(poeGone('access1', 0.2) * (1 - apUp), blip, reload),
+    core: Math.max(gone * (1 - up(0)), down, reload), wlc: Math.max(gone * (1 - up(0.5)), down), auth: Math.max(gone * (1 - up(0.8)), down),
+    phone: Math.max(poeGone('phone1') * (1 - A.p('access3', 0.5, 0.4)), down, reload), lap1: Math.max(poeGone('access1') * (1 - apUp), down, reload), lap2: Math.max(poeGone('access1', 0.2) * (1 - apUp), down, reload),
   }
-  const wifi = Math.max(1 - gone, A.p('does3', 0.5)) * (1 - Math.max(blip, reload))
+  const wifi = Math.max(1 - gone, A.p('does3', 0.5)) * (1 - Math.max(down, reload))
   const off = { core: fi(A, 'coresw1', 0.2) * (1 - A.p('gw2', 0.2) + A.p('back3', 0.3)) * (1 - up(0)), wlc: fi(A, 'wlc11', 0.2) * (1 - up(0.5)), auth: fi(A, 'authserver1', 0.2) * (1 - up(0.8)) }
+  const offAgain = A.p('blinks5', 0.2, 0.15)
+  for (const k of ['core', 'wlc', 'auth']) off[k] = Math.max(off[k], offAgain)
   const mapO = fo(A, 'facilities6', 0.4)
   const slotIn = fi(A, 'battery4', 0.3)
   const stripIn = A.p('strip5', 0.45, 0, easeInOut), stripOut = A.p('battery5', 0.35)
@@ -479,7 +483,7 @@ function BlinkOpen({ A, P, t }) {
       <MdfMap
         P={P} t={T} reduced={R} o={mapO} roomHi={pk(A, 'room0', 1.2)} labelHi={pk(A, 'room0', 1.2)} lamp={lamp} lampOk={fi(A, 'back3', 0.3) * fo(A, 'blink4', 0.3)} dark={dark} off={off}
         ups={!on('battery4') ? 'none' : on('strip5') && stripOut < 1 ? 'strip' : 'slot'} slotO={slotIn} slotWarn={1} slotText={slotText} slotHi={Math.max(pk(A, 'battery5', 1.2), 0.7 * pk(A, 'battery4', 0.9))} stripO={stripIn * (1 - stripOut)} stripX={(1 - stripIn) * (P ? -40 : -70)} slotDark={blip}
-        flow={(1 - gone * (1 - A.p('does3', 0.5))) * (1 - Math.max(blip, reload)) * (1 + 0)} power={lamp * (1 - gone * (1 - up(0)))} powerHi={Math.max(0, A.p('shares5', 0.5) * fo(A, 'store5', 0.4))}
+        flow={(1 - gone * (1 - A.p('does3', 0.5))) * (1 - Math.max(down, reload))} power={lamp * (1 - gone * (1 - up(0))) * (1 - down)} powerHi={Math.max(0, A.p('shares5', 0.5) * fo(A, 'store5', 0.4))}
         live={{ phone: 1 - dark.phone, lap1: 1 - dark.lap1, lap2: 1 - dark.lap2 }} air={wifi} airCut={fi(A, 'stafflaptop2', 0.25) * b2out}
         bolts={bolts} packet={on('reach2') ? { p: pkP * 0.985, stop: fi(A, 'reach2', 0.15, 0.9), o: b2out } : null} find={A.p('controller3', 1.1, 0, easeInOut) * fo(A, 'blink4', 0.4)}
         gwTag={fi(A, 'gw2', 0.2) * b2out} noWifi={fi(A, 'wifi2', 0.2) * b2out} pcPower={fi(A, 'floor2pc2', 0.25) * b2out} floorHi={pk(A, 'upstairs2', 1.4)}
@@ -508,7 +512,8 @@ function BlinkOpen({ A, P, t }) {
 // ====================================================================================================================
 // UList({ P, rows: [{ lines: [text…], ps: [typed 0..1…], u, uo }], total, totalO, label }) — what is in the rack, its U, and the running total
 const ULIST_Y = { d: [150, 218, 260, 302], p: [140, 200, 232, 264] }
-function UList({ P, o = 1, rows, total, totalO = 1, totalHi = 0 }) {
+// sum: { today, growth, rule, total (0..1 each), hi: [today, growth, total] } — from b2 the running total becomes three lines that add up
+function UList({ P, o = 1, rows, total, totalO = 1, totalHi = 0, sum }) {
   if (!(o > 0.001)) return null
   const fs = fsOf(P), x = P ? 264 : 590, xe = P ? 510 : 904, Y = ULIST_Y[P ? 'p' : 'd']
   return (
@@ -519,9 +524,22 @@ function UList({ P, o = 1, rows, total, totalO = 1, totalHi = 0 }) {
           <Line x={xe} y={Y[i] + (r.lines.length - 1) * (P ? 26 : 28)} text={r.u} s={fs} w={800} anchor="end" o={r.uo} />
         </g>
       ))}
-      {totalO > 0.001 && (
-        <g opacity={totalO}>
-          <line x1={x} y1={P ? 336 : 340} x2={xe} y2={P ? 336 : 340} stroke={SEC} strokeWidth="2" />
+      {totalO > 0.001 && <line x1={x} y1={P ? 336 : 332} x2={xe} y2={P ? 336 : 332} stroke={SEC} strokeWidth="2" />}
+      {sum && [['today', '10U', sum.today, P ? 364 : 364], ['growth', '+ 5U', sum.growth, P ? 392 : 396]].map(([text, val, k, y], i) => k > 0.001 && (
+        <g key={text} opacity={k}>
+          <Line x={x} y={y} text={text} s={fs} w={800} hi={sum.hi[i]} /><Line x={xe} y={y} text={val} s={fs} w={800} anchor="end" hi={sum.hi[i]} />
+        </g>
+      ))}
+      {sum && sum.total > 0.001 && (
+        <g opacity={sum.total}>
+          <line x1={xe - (P ? 120 : 140)} y1={P ? 402 : 408} x2={xe} y2={P ? 402 : 408} stroke={PRI} strokeWidth="2.6" />
+          <Line x={x} y={P ? 440 : 456} text="total" s={fs} w={800} />
+          {glowR(xe - (P ? 96 : 116), P ? 408 : 416, P ? 96 : 116, P ? 42 : 50, sum.hi[2], 8)}
+          <Txt x={xe} y={P ? 443 : 460} s={P ? 40 : 48} w={900} anchor="end">15U</Txt>
+        </g>
+      )}
+      {totalO > 0.001 && !(sum && sum.today > 0.999) && (
+        <g opacity={totalO * (1 - (sum ? sum.today : 0))}>
           <Line x={P ? 300 : 700} y={P ? 382 : 396} text="total" s={fs} w={700} fill={SEC} />
           {glowR(xe - (P ? 96 : 116), P ? 346 : 352, P ? 96 : 116, P ? 44 : 54, totalHi, 8)}
           <Txt x={xe} y={P ? 384 : 400} s={P ? 40 : 48} w={900} anchor="end">{total}</Txt>
@@ -532,7 +550,7 @@ function UList({ P, o = 1, rows, total, totalO = 1, totalHi = 0 }) {
 }
 function MdfRack({ A, P }) {
   const R = A.reduced, on = k => A.on(k), fs = fsOf(P)
-  const x = P ? 64 : 80, w = P ? 166 : 220, y1 = P ? 522 : 480, u = P ? 18 : 17
+  const x = P ? 64 : 80, w = P ? 166 : 220, y1 = P ? 522 : 480, u = P ? 18 : 16.5
   const G = rackGeo({ x, y1, w, u, n: 24 })
   const dimAll = A.p('ups3k2', 0.18), dm = 1 - 0.7 * dimAll
   const it = (id, kind, at, h, cue, delay = 0) => ({ id, kind, at, h, p: A.p(cue, 0.5, delay, easeInOut), o: on(cue) ? (kind === 'ups' ? 1 : dm) : 0, hi: pk(A, cue, 0.9, delay + 0.35) + (kind === 'ups' ? Math.max(pk(A, 'bottom3', 1.4), 0.9 * dimAll) : 0), lights: 1 })
@@ -542,8 +560,8 @@ function MdfRack({ A, P }) {
     it('m1', 'manager', 6, 1, 'managers1'), it('p1', 'patch', 7, 1, 'panels1'), it('m2', 'manager', 8, 1, 'managers1', 0.18), it('p2', 'patch', 9, 1, 'panels1', 0.18), it('f', 'fpanel', 10, 1, 'fiber1'),
     { id: 'g1', kind: shaped ? 'patch' : 'bar', at: 13, h: 1, o: ghostO, ghost: 1, hi: pk(A, 'patch0', 0.8) }, { id: 'g2', kind: shaped ? 'manager' : 'bar', at: 12, h: 1, o: ghostO, ghost: 1, hi: pk(A, 'mgr0', 0.5) },
   ]
-  const total = on('fifteen2') ? '15U' : on('ten1') ? '10U' : on('eight1') ? '8U' : on('six1') ? '6U' : '4U'
-  const th = ['four1', 'six1', 'eight1', 'ten1', 'fifteen2'].reduce((m, k) => Math.max(m, pk(A, k, 0.8)), 0)
+  const total = on('ten1') ? '10U' : on('eight1') ? '8U' : on('six1') ? '6U' : '4U'
+  const th = ['four1', 'six1', 'eight1', 'ten1'].reduce((m, k) => Math.max(m, pk(A, k, 0.8)), 0)
   const cnt = A.since('count0'), wave = Number.isFinite(cnt) && cnt > 0 && cnt < 1.3 ? cnt / 1.3 : -1
   const slotHi = wave >= 0 ? Array.from({ length: 24 }, (_, i) => ({ from: i + 1, to: i + 1, k: 1.6 * clamp(1 - Math.abs((i + 0.5) / 24 - wave) * 7) })) : [{ from: 16, to: 24, k: 1.8 * plateau(A, 'spare2', 0.9) }]
   const small = fi(A, 'small2', 0.2)
@@ -559,7 +577,8 @@ function MdfRack({ A, P }) {
       <DockChip P={P} text={doneO > 0.5 ? '1 · 15U, 24U cabinet' : '1 · how many U?'} mark={doneO > 0.5 ? 'done' : 'open'} hi={Math.max(pk(A, 'number0', 1.2), pk(A, 'done3', 1.2))} />
       <g opacity={dm}>
         <Line x={G.cx} y={y1 + (P ? 32 : 30)} text="MDF rack" s={fs} w={800} anchor="middle" hi={pk(A, 'mdf0', 1.4)} />
-        <UList P={P} rows={rows.map((r, i) => ({ ...r, u: cap[i][0], uo: fi(A, cap[i][1], 0.15) }))} total={total} totalO={fi(A, 'four1', 0.2)} totalHi={th} />
+        <UList P={P} rows={rows.map((r, i) => ({ ...r, u: cap[i][0], uo: fi(A, cap[i][1], 0.15) }))} total={total} totalO={fi(A, 'four1', 0.2)} totalHi={th}
+          sum={{ today: fi(A, 'today2', 0.25), growth: fi(A, 'growth2', 0.2), total: fi(A, 'fifteen2', 0.2), hi: [pk(A, 'today2', 1.2), pk(A, 'growth2', 1.2), pk(A, 'fifteen2', 1.2)] }} />
       </g>
       <RackElevation
         P={P} t={A.t} reduced={R} x={x} w={w} y1={y1} u={u} n={24} kind="rails" labels={0} numbers={{ only: [1, 12, 24], x: P ? 50 : 66, o: dm }}
@@ -569,8 +588,9 @@ function MdfRack({ A, P }) {
           { u: 12, text: '12U cabinet', o: fi(A, 'twelve2', 0.2) * fo(A, 'twentyfour2', 0.35), p: A.p('twelve2', 0.5), x: tx, y: (P ? 302 : G.top(12) + 7), warn: 1 },
           { u: 24, text: '24U ✓', o: fi(A, 'twentyfour2', 0.2, 0.7) * dm, p: 1, x: tx, y: P ? 106 : G.top(24) + 14, x0: x + w + 6, x1: x + w + (P ? 14 : 22), dashed: 0 },
         ]}
-        bracket={{ from: 1, to: 10, text: 'today: 10U', o: fi(A, 'today2', 0.2) * fo(A, 'bottom3', 0.3) * dm, p: A.p('today2', 0.5), tx, ty: P ? 440 : 402 }}
+        bracket={{ from: 1, to: 10, text: 'today: 10U', o: fi(A, 'today2', 0.2) * fo(A, 'bottom3', 0.3) * dm, p: A.p('today2', 0.5), tx, ty: P ? 486 : 402 }}
       />
+      <OnPill x={G.cx} y={G.top(13.5) + 7} text="+5U" s={fs} w={900} o={fi(A, 'growth2', 0.2, 0.4) * dm} hi={pk(A, 'growth2', 1.2, 0.4)} />
       <Line x={tx} y={P ? 328 : G.top(12) + 34} text="too small" s={fs} w={800} o={small * fo(A, 'twentyfour2', 0.35)} />
       {/* last class's rack */}
       {lastO > 0.001 && (P
@@ -636,21 +656,21 @@ function Core({ x, y, s, t, reduced, dark = 0, hi = 0, o = 1 }) {
   )
 }
 
-// KindTabs({ P, on: [0..1 ×3] (named), hi: [ ], active, subs: [text], subO, pos: [[x, y] ×3], o }) — the three kinds, as empty tabs until named
+// KindTabs({ P, named: [0..1 ×3], hi: [ ], active (an index or a list), preview (0..1: the unspoken names show at 40%), dimmed: [ ], pos: [[x, y] ×3], o })
 const KINDS = ['standby', 'line-interactive', 'online']
 const TAB = { d: { w: 184, x: [280, 480, 680], y: 46 }, p: { w: 160, x: [104, 270, 436], y: 46 } }
-function KindTabs({ P, o = 1, named = [0, 0, 0], hi = [0, 0, 0], active = -1, pos }) {
+function KindTabs({ P, o = 1, named = [0, 0, 0], hi = [0, 0, 0], active = -1, preview = 0, dimmed = [0, 0, 0], pos }) {
   if (!(o > 0.001)) return null
   const T = TAB[P ? 'p' : 'd'], fs = fsOf(P)
   return (
     <g opacity={o} data-obj="tabs">
       {KINDS.map((k, i) => {
-        const x = pos ? pos[i][0] : T.x[i], y = pos ? pos[i][1] : T.y, act = active === i
+        const x = pos ? pos[i][0] : T.x[i], y = pos ? pos[i][1] : T.y, act = Array.isArray(active) ? active.includes(i) : active === i
         return (
-          <g key={k}>
+          <g key={k} opacity={1 - 0.6 * clamp(dimmed[i])}>
             {glowR(x - T.w / 2, y - 16, T.w, 32, hi[i], 16)}
             <rect x={x - T.w / 2} y={y - 16} width={T.w} height="32" rx="16" fill={act ? tint(WARN, 16) : SURF} stroke={named[i] > 0.5 ? PRI : SEC} strokeWidth={act ? 3 : 2.2} strokeDasharray={named[i] > 0.5 ? undefined : '6 5'} />
-            <Txt x={x} y={y + 7} s={fs} w={800} o={named[i]}>{k}</Txt>
+            <Txt x={x} y={y + 7} s={fs} w={800} o={Math.max(named[i], 0.4 * preview)}>{k}</Txt>
           </g>
         )
       })}
@@ -668,7 +688,8 @@ const VT = {
 }
 const NOISE = [0, -0.7, 0.5, -0.3, 0.9, -0.9, 0.35, -0.55, 0.8, -0.2, 0.6, -1, 0.45, -0.6, 1, -0.4, 0.7, -0.8, 0.25, -0.5, 0.85, -0.65, 0.4, 0]
 const ZONE = ['blackout', 'sag', 'brownout', 'surge', 'noise']
-function VoltTrace({ P, t = 0, reduced, drawP = 1, k = [0, 0, 0, 0, 0], names = [], subs = [], zoneO = 0, zo = [1, 1, 1, 1, 1], hi = [0, 0, 0, 0, 0], mark = [] }) {
+function VoltTrace({ P, o = 1, t = 0, reduced, drawP = 1, k = [0, 0, 0, 0, 0], names = [], subs = [], zoneO = 0, zo = [1, 1, 1, 1, 1], hi = [0, 0, 0, 0, 0], mark = [] }) {
+  if (!(o > 0.001)) return null
   const V = VT[P ? 'p' : 'd'], zw = (V.x1 - V.x0) / 5, fs = fsOf(P), n = V.norm
   const lv = (y, i) => mix(n, y, clamp(k[i]))
   const shift = reduced ? 0 : Math.floor(clock(t) * 14) % (NOISE.length - 2)
@@ -681,7 +702,7 @@ function VoltTrace({ P, t = 0, reduced, drawP = 1, k = [0, 0, 0, 0, 0], names = 
     return [[a, n], ...NOISE.map((_, j) => [f(0.08 + (0.84 * j) / (NOISE.length - 1)), n + (j === 0 || j === NOISE.length - 1 ? 0 : NOISE[1 + ((j + shift) % (NOISE.length - 2))]) * (P ? 13 : 17) * clamp(k[4])]), [a + zw, n]]
   }
   return (
-    <g data-obj="voltage trace">
+    <g opacity={o} data-obj="voltage trace">
       <rect x={V.x0} y={V.y0} width={V.x1 - V.x0} height={V.y1 - V.y0} rx="8" fill={SURF} stroke={SEC} strokeWidth="2.2" />
       {zoneO > 0.001 && [0, 1, 2, 3, 4].map(i => (
         <g key={i} opacity={zoneO}>
@@ -721,11 +742,11 @@ function UpsProblems({ A, P }) {
   const live = 1 - clamp(dark * 2)
   const half = cs * 54
   const w1 = [[X[0] + 20, y], [X[1] - bw / 2, y]], w2 = [[X[1] + bw / 2, y], [X[2] - half, y]], wAll = [[X[0] + 20, y], [X[2] - half, y]], wb = [[X[1] + bw * 0.24, y], [X[1] + bw / 2, y], [X[2] - half, y]]
-  const low = Math.max(A.p('low3', 0.3) * fo(A, 'high4', 0.25), A.p('both5', 0.25) * fo(A, 'ups6', 0.3)), high = fi(A, 'high4', 0.25) * fo(A, 'mix5', 0.3)
+  const low = Math.max(A.p('low3', 0.3) * fo(A, 'high4', 0.25), A.p('both5', 0.25) * fo(A, 'ups6', 0.3)), high = fi(A, 'high4', 0.25) * fo(A, 'mix5', 0.3), low2 = A.p('brownout3', 0.25)
   const dimO = on('mix5') ? mix(1, 0.35, A.p('mix5', 0.4)) : 1, all = A.p('ups6', 0.4)
   const z0 = mix(mix(dimO, 1, A.p('blink5', 0.3)), 1, all), zx = mix(dimO, 1, all)
   const replay = A.since('off5'), k0 = Number.isFinite(replay) && replay >= 0 && replay < 0.9 ? clamp((replay - 0.12) / 0.5) : A.p('blackout2', 0.5)
-  const zw = (V.x1 - V.x0) / 5, xl = V.x0 + 2 * zw, xh = V.x0 + 3 * zw + (P ? 18 : 28)
+  const zw = (V.x1 - V.x0) / 5, xh = V.x0 + 3 * zw + (P ? 18 : 28)
   // the effect line: one line, or two on the phone
   const eff = [
     [on('stops2') ? 1 : 0, fo(A, 'low3', 0.3), ['everything goes down', on('config2') ? 'unsaved config lost' : ''], 'stops2'],
@@ -741,8 +762,11 @@ function UpsProblems({ A, P }) {
     return <g key={kind + d} transform={`translate(${x} ${y})`} opacity={clamp(q * 8) * clamp((1 - q) * 6)}>{kind === 'peak' ? <path d={`M -14 0 L -4 0 L 0 ${-H} L 4 0 L 14 0`} fill="none" stroke={WARN} strokeWidth="3.6" strokeLinejoin="round" /> : <path d="M -20 0 L -15 -10 L -10 9 L -5 -11 L 0 8 L 5 -9 L 10 11 L 15 -8 L 20 0" fill="none" stroke={WARN} strokeWidth="3.2" strokeLinejoin="round" />}</g>
   }
   const winO = io(A, 'inside4', 'noise4', 0.25)
+  // b0: only the chain is on screen, lower and a little larger; it climbs to its place when the trace is named
+  const rise = A.b === 0 ? 0 : A.p('mains1', 0.6, 0, easeInOut), z = P ? 1 : mix(1.12, 1, rise), scopeO = A.b === 0 ? 0 : A.p('mains1', 0.4, 0.55)
   return (
     <g><g transform={P ? 'translate(0 46)' : undefined}>
+      <g transform={`translate(${(480 * (1 - z)).toFixed(2)} ${((P ? 130 : 134) * (1 - rise)).toFixed(2)}) scale(${z.toFixed(4)})`}>
       {/* the chain */}
       {noUps < 0.999 && <g opacity={1 - noUps}><Wire pts={w1} w={3.6} c={failed && !range ? SEC : range ? WARN : PRI} o={failed && !range ? 0.35 : range ? 0.35 + 0.65 * flick : 0.75} /><Wire pts={w2} w={3.6} c={PRI} o={0.75} /></g>}
       {noUps > 0.001 && <Wire pts={wAll} w={3.6} c={PRI} o={noUps * (live > 0.5 ? 0.75 : 0.3)} />}
@@ -770,8 +794,9 @@ function UpsProblems({ A, P }) {
       {/* the peak and the fuzz, and the level line that leaves */}
       {ride(0, 'peak')}{ride(0.9, 'fuzz')}{ride(1.9, 'peak')}{ride(2.8, 'fuzz')}
       {on('guards6') && <Wire pts={w2} w={5} c={OK} p={A.p('guards6', 0.7, 0.9)} o={fo(A, 'low6', 0.4) * 0.9} />}
+      </g>
       <VoltTrace
-        P={P} t={t} reduced={R} drawP={A.p('trace1', 1.2, 0, easeInOut)} zoneO={fi(A, 'wrong1', 0.18)}
+        o={scopeO} P={P} t={t} reduced={R} drawP={A.p('trace1', 1.2, 0, easeInOut)} zoneO={fi(A, 'wrong1', 0.18)}
         k={[k0, A.p('dip3', 0.6), A.p('brownout3', 0.7, 0.2), A.p('surge4', 0.4), A.p('noise4', 0.4)]} zo={[z0, 1, 1, zx, zx]}
         hi={[Math.max(pk(A, 'blackout2', 1), pk(A, 'blink5', 1)), Math.max(pk(A, 'sag3', 1), pk(A, 'short5', 1)), Math.max(pk(A, 'brownout3', 1), pk(A, 'long5', 1)), pk(A, 'surge4', 1), pk(A, 'noise4', 1)].map(v => 0.7 * v)}
         names={[fi(A, 'blackout2', 0.15), fi(A, 'sag3', 0.15), fi(A, 'brownout3', 0.15), fi(A, 'surge4', 0.15), fi(A, 'noise4', 0.15)]}
@@ -784,15 +809,16 @@ function UpsProblems({ A, P }) {
       {(() => { const o = fi(A, 'strong1', 0.2) * fo(A, 'away1', 0.3); if (!(o > 0.001)) return null; const x = P ? 190 : 330, a = V.norm - (P ? 50 : 58), b = V.norm + (P ? 56 : 66), k = A.p('strong1', 0.5); return (
         <g opacity={o}><path d={`M ${x} ${mix(V.norm, a, k)} L ${x} ${mix(V.norm, b, k)} M ${x - 8} ${mix(V.norm, a, k) + 10} L ${x} ${mix(V.norm, a, k)} L ${x + 8} ${mix(V.norm, a, k) + 10} M ${x - 8} ${mix(V.norm, b, k) - 10} L ${x} ${mix(V.norm, b, k)} L ${x + 8} ${mix(V.norm, b, k) - 10}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <Line x={x + 16} y={a + 18} text="stronger" s={fs} w={700} halo={false} o={A.p('strong1', 0.2, 0.3)} /><Line x={x + 16} y={b - 6} text="weaker" s={fs} w={700} halo={false} o={A.p('strong1', 0.2, 0.3)} /></g>) })()}
-      {[[low, xl, 1, 'low'], [high, xh, -1, 'high']].map(([o, x, d, text]) => o > 0.001 && (
-        <g key={text} opacity={o}><path d={`M ${x} ${V.norm + d * 8} L ${x} ${V.norm + d * 32} M ${x - 7} ${V.norm + d * 23} L ${x} ${V.norm + d * 33} L ${x + 7} ${V.norm + d * 23}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><Line x={x} y={V.norm + (d > 0 ? 54 : -42)} text={text} s={fs} w={800} anchor="middle" halo /></g>
-      ))}
-      <Line x={V.x0 + zw / 2} y={V.y0 - 8} text="our blink" s={fs} w={800} anchor="middle" o={fi(A, 'blink5', 0.15) * fo(A, 'ups6', 0.3)} hi={pk(A, 'blink5', 1.2)} />
+      {[[low, V.x0 + 1.49 * zw, 1, 'low'], [Math.min(low, low2), V.x0 + 2.53 * zw, 1, 'low'], [high, xh, -1, 'high']].map(([o, x, d, text], i) => o > 0.001 && (() => {
+        const a = d > 0 ? V.norm - 34 : V.norm - 8, b = d > 0 ? V.norm - 8 : V.norm - 33 // low: pointing down at the dip, from above the line
+        return <g key={i} opacity={o}><path d={`M ${x} ${a} L ${x} ${b} M ${x - 7} ${b - d * 10} L ${x} ${b} L ${x + 7} ${b - d * 10}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><Line x={x} y={V.norm - 42} text={text} s={fs} w={800} anchor="middle" halo /></g>
+      })())}
+      <Line x={V.x0 + zw / 2} y={V.y0 + 28} text="our blink" s={fs} w={800} anchor="middle" o={fi(A, 'blink5', 0.15) * fo(A, 'ups6', 0.3)} hi={pk(A, 'blink5', 1.2)} />
       {eff.map(([a, b, L, key]) => a * b > 0.001 && (P
         ? L.map((l, i) => l && <Line key={key + i} x={270} y={470 + 26 * i} text={l} p={i && key === 'stops2' ? 1 : A.p(key, 0.4, i * 0.3, lin)} s={fs} w={800} anchor="middle" o={b} />)
         : <Line key={key} x={480} y={502} text={L.filter(Boolean).join(key === 'stops2' ? ' · ' : ' ')} p={key === 'stops2' && !on('config2') ? A.p(key, 0.4, 0, lin) : A.p(key, 0.6, 0, lin)} s={fs} w={800} anchor="middle" o={b} />))}
       </g>
-      <KindTabs P={P} o={A.p('three6', 0.18)} hi={[0, 1, 2].map(i => pk(A, 'three6', 0.8, i * 0.12))} />
+      <KindTabs P={P} o={A.p('three6', 0.18)} preview={1} hi={[0, 1, 2].map(i => pk(A, 'three6', 0.8, i * 0.12))} />
     </g>
   )
 }
@@ -835,20 +861,20 @@ const PP = {
     ups: [172, 126, 776, 458], upsT: [190, 154],
     wall: [110, 260], wallName: [110, 306, 'middle'], direct: [[130, 260], [200, 260], [200, 198], [716, 198], [716, 224]], reg: [370, 164, 590, 232], first: [290, 300, 400, 348], inv: [560, 296, 670, 352], bat: [480, 398], batName: [480, 440, 'middle'],
     toFirst: [[130, 260], [200, 260], [200, 324], [290, 324]], bus1: [[400, 324], [480, 324], [480, 380]], bus2: [[480, 380], [480, 324], [560, 324]], bus: [[400, 324], [560, 324]], out: [[670, 324], [716, 324], [716, 294]],
-    c: [[716, 232], [716, 288]], pivot: [760, 260], end: [[760, 260], [791, 260]], core: [840, 260], coreName: [840, 306, 'middle'], cs: 0.9, gap: [840, 346, 'middle'],
-    b: { direct: [290, 198], ac1: [245, 324], dc1: [440, 324], dc2: [520, 324], dcb: [480, 354], ac2: [694, 324] }, unused: [524, 405, 'start'], div: [[480, 150], [480, 280]], x: [480, 198], num: [[290, 300], [560, 296]], ride: [[230, 198], [352, 198], [608, 198], [700, 198]],
+    c: [[716, 232], [716, 288]], pivot: [760, 260], end: [[760, 260], [791, 260]], corner: [716, 260], core: [840, 260], coreName: [840, 306, 'middle'], cs: 0.9, gap: [840, 346, 'middle'],
+    b: { direct: [290, 198], ac1: [245, 324], dc1: [440, 324], dc2: [520, 324], dcb: [480, 354], ac2: [694, 324] }, unused: [524, 405, 'start'], div: [[480, 150], [480, 280]], x: [480, 198], num: [[290, 300], [560, 296]], lvl: { in: [285, 198], out: [653, 198], sag: [[350, 198], [640, 198]], inT: [285, 0, 'middle'], outT: [653, 0, 'middle'] }, note: [474, 488],
   },
   p: {
     ups: [36, 158, 504, 544], upsT: [52, 186],
     wall: [270, 122], wallName: [298, 129, 'start'], direct: [[270, 140], [270, 184], [131, 184], [131, 488], [238, 488]], reg: [56, 300, 206, 366], first: [310, 216, 430, 262], inv: [310, 408, 430, 468], bat: [450, 338], batName: [450, 378, 'middle'],
     toFirst: [[270, 140], [270, 184], [370, 184], [370, 216]], bus1: [[370, 262], [370, 338], [426, 338]], bus2: [[426, 338], [370, 338], [370, 408]], bus: [[370, 262], [370, 408]], out: [[370, 468], [370, 488], [302, 488]],
-    c: [[244, 488], [296, 488]], pivot: [270, 526], end: [[270, 526], [270, 548]], core: [270, 566], coreName: [270, 606, 'middle'], cs: 0.94, gap: [334, 526, 'start'],
-    b: { direct: [131, 240], ac1: [320, 184], dc1: [370, 292], dc2: [370, 382], ac2: [336, 488] }, unused: [450, 403, 'middle'], div: [[56, 333], [206, 333]], x: [131, 333], num: [[310, 216], [310, 408]], ride: [[131, 206], [131, 290], [131, 376], [131, 470]],
+    c: [[244, 488], [296, 488]], pivot: [270, 526], end: [[270, 526], [270, 548]], corner: [270, 488], core: [270, 566], coreName: [270, 606, 'middle'], cs: 0.94, gap: [334, 526, 'start'],
+    b: { direct: [131, 240], ac1: [320, 184], dc1: [370, 292], dc2: [370, 382], ac2: [336, 488] }, unused: [450, 403, 'middle'], div: [[56, 333], [206, 333]], x: [131, 333], num: [[310, 216], [310, 408]], lvl: { in: [131, 242], out: [131, 427], sag: [[131, 290], [131, 430]], inT: [168, 249, 'start'], outT: [150, 434, 'start'] }, note: [270, 642],
   },
 }
 // a bump of voltage riding the wire: d −1 = up (too high), 1 = down (sagging), 0 = level
-const RideLevel = ({ x, y, d, vert, o, len = 26, amp = 15 }) => (
-  <g opacity={o} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})${vert ? ' rotate(90)' : ''}`}><path d={`M ${-len} 0 L ${-len * 0.55} ${d * amp} L ${len * 0.55} ${d * amp} L ${len} 0`} fill="none" stroke={d ? WARN : OK} strokeWidth="4.4" strokeLinejoin="round" strokeLinecap="round" /></g>
+const RideLevel = ({ x, y, d, vert, o, len = 40, amp = 25 }) => (
+  <g opacity={o} data-obj="voltage level" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})${vert ? ' rotate(90)' : ''}`}><path d={`M ${-len} 0 L ${len} 0`} stroke={BG} strokeWidth="11" /><path d={`M ${-len} 0 L ${-len * 0.55} ${d * amp} L ${len * 0.55} ${d * amp} L ${len} 0`} fill="none" stroke={d ? WARN : OK} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" /></g>
 )
 
 const JOBS = [['PCs, home'], ['closets, small racks'], ['data centers', 'no flicker allowed', 'poor power']]
@@ -865,37 +891,34 @@ function UpsTypes({ A, P }) {
   const dcP = A.p('one0', 0.7, 0, easeInOut)
   // ---- PowerPath (b2–b7) ----
   const M = PP[P ? 'p' : 'd']
-  const ppIn = A.p('standby2', 0.6, 0.35), online = A.b < 8 ? A.p('always4', 0.5) : 1
+  const ppIn = A.p('standby2', 0.6, 0.35), back = A.p('standby6', 0.4) // b6 is about the two kinds that switch: the circuit behind turns back into theirs
+  const li = on('standby6'), online = A.p('online4', 0.6, 0.25) * (1 - back)
   const mode2 = on('lineinteractive3'), mode3 = on('online4')
-  const wallDead = mode3 ? on('fails5') : mode2 ? on('blackout3') : on('fails2')
+  const wallDead = li ? false : mode3 ? on('fails5') : mode2 ? on('blackout3') : on('fails2')
   const lampO = wallDead ? 0 : 1
-  const arm = mode3 ? 1 - A.p('online4', 0.3) + A.p('always4', 0.3) : mode2 ? (1 - A.p('lineinteractive3', 0.3)) + A.p('switches3', 0.25) : A.p('switches2', 0.3)
-  const onBat = mode3 ? on('fails5') : mode2 ? on('switches3') : on('inverter2') || on('switches2')
+  const arm = li ? 1 - A.p('standby6', 0.3) : mode3 ? 1 : mode2 ? (1 - A.p('lineinteractive3', 0.3)) + A.p('switches3', 0.25) : A.p('switches2', 0.3)
+  const onBat = li ? false : mode3 ? on('fails5') : mode2 ? on('switches3') : on('inverter2') || on('switches2')
   const ppO = ppIn * fo(A, 'match8', 0.4), q6 = A.p('question6', 0.45)
   const rest = P ? 1 - q6 : mix(1, 0.3, q6)
   const armTip = [mix(M.c[0][0], M.c[1][0], clamp(arm)), mix(M.c[0][1], M.c[1][1], clamp(arm))]
   const directO = 1 - 0.75 * online, conI = online > 0.5
   const flowDirect = on('straight2') && !wallDead && !conI && !(mode3 && online > 0.2)
   const trickle = on('charged2') && !wallDead && !conI
-  const outPts = [...M.out, M.pivot, M.end[1]]
+  const outPts = conI ? [...M.out, M.corner, M.pivot, M.end[1]] : [...M.out, M.pivot, M.end[1]]
   const draw = (pts, d = 0) => partialPts(pts, clamp((ppIn * 1.4 - d) / 1))
-  const regO = A.p('regulation3', 0.35) * (1 - A.p('online4', 0.4))
-  const rides = (key, d) => {
-    const s = A.since(key)
-    if (!Number.isFinite(s) || s < 0 || regO < 0.5) return null
-    const lim = key === 'boosts3' ? 2.8 : 1.5
-    if (s > lim) return null
-    const q = R ? 0.3 : (s % 1.4) / 1.4, [a, b, c, e] = M.ride
-    const first = q < 0.5, k = first ? q / 0.5 : (q - 0.5) / 0.5, pa = first ? a : c, pb = first ? b : e
-    return <RideLevel x={mix(pa[0], pb[0], k)} y={mix(pa[1], pb[1], k)} d={(first ? d : 0) * (P ? -1 : 1)} vert={P} o={clamp(k * 6) * clamp((1 - k) * 6)} />
-  }
+  const regO = A.p('regulation3', 0.35) * (1 - A.p('online4', 0.4) * (1 - back))
+  // what the voltage looks like on the wire: standby passes a sag straight on; line-interactive takes a low (then a high) level in and sends a normal one out
+  const lvIn = io(A, 'boosts3', 'blackout3', 0.25), lvHigh = on('trims3'), lvOut = fi(A, 'boosts3', 0.25, 0.5) * fo(A, 'blackout3', 0.25)
+  const sagP = R ? 1 : A.p('sag2', 2, 0, easeInOut), sagO = io(A, 'sag2', 'fails2', 0.2)
+  const note = on('sag4') ? 'sag: rebuilt' : on('without3') ? 'sag: boosted, no battery' : on('boosts3') ? 'sag: boosted' : 'sag: not corrected'
+  const noteO = Math.max(io(A, 'sag2', 'lineinteractive3', 0.2), io(A, 'boosts3', 'online4', 0.2), io(A, 'sag4', 'question6', 0.2))
   const gapO = Math.max(mode2 ? fo(A, 'lineinteractive3', 0.3) : fi(A, 'few2', 0.15), fi(A, 'few3', 0.15) * fo(A, 'online4', 0.3), fi(A, 'none5', 0.15) * fo(A, 'question6', 0.3))
   const gapText = on('none5') ? 'gap: none' : 'gap: a few ms'
   const gapHi = Math.max(pk(A, 'few2', 0.9), pk(A, 'few3', 0.7), pk(A, 'none5', 0.9), pk(A, 'fact5', 1.6))
   const subO = (k, k2) => fi(A, k, 0.2) * fo(A, k2, 0.3)
   // ---- the gap against the reservoir (b6–b7) ----
   const rulO = fi(A, 'question6', 0.3, 0.2) * fo(A, 'match8', 0.4)
-  const s7 = A.since('charge7'), smallDrain = Number.isFinite(s7) ? 0.24 * Math.sin(Math.PI * clamp(s7 / 1.6)) : 0
+  const s7 = A.since('charge7'), smallDrain = Number.isFinite(s7) ? 0.24 * Math.sin(Math.PI * clamp((s7 - 0.4) / 1.6)) : 0
   const level = clamp(1 - smallDrain - 0.45 * A.p('cant7', 1.2, 0, easeInOut) - 0.55 * A.p('second7', 1.1, 0, easeInOut) + 1.0 * A.p('weighed7', 0.7))
   const resWarn = level < 0.7 && on('cant7') && !on('weighed7')
   const cant = on('cant7') && !on('weighed7')
@@ -906,7 +929,7 @@ function UpsTypes({ A, P }) {
   const TT = TAB[P ? 'p' : 'd']
   const cardAt = i => (P ? { x: 24, y: 84 + 184 * i, w: 492, h: 168 } : { x: 46 + 294 * i, y: 78, w: 280, h: 380 })
   const pos = [0, 1, 2].map(i => { const c = cardAt(i); return P ? [mix(TT.x[i], 116, jobs), mix(46, c.y + 28, jobs)] : [mix(TT.x[i], 186 + 294 * i, jobs), mix(46, 112, jobs)] })
-  const active = on('match8') ? -1 : mode3 ? 2 : mode2 ? 1 : on('standby2') ? 0 : -1
+  const active = on('match8') ? -1 : on('question6') ? (on('line6') ? [0, 1] : li ? 0 : -1) : mode3 ? 2 : mode2 ? 1 : on('standby2') ? 0 : -1
   const cardHi = [0, Math.max(pk(A, 'regulation9', 2), pk(A, 'switches9', 2)), Math.max(pk(A, 'online9', 1.6), pk(A, 'inverter9', 1.8), pk(A, 'transfer9', 1.4))]
   const coin = (i, j) => A.p('price8', 0.25, 0.18 * i + 0.1 * j)
   const lineO = [[fi(A, 'pcs8', 0.15)], [fi(A, 'closets8', 0.15)], [fi(A, 'data8', 0.15), fi(A, 'flicker8', 0.15), fi(A, 'poor8', 0.12)]]
@@ -960,7 +983,8 @@ function UpsTypes({ A, P }) {
               {/* the switch */}
               <g opacity={ppIn}>
                 {M.c.map((c, i) => <circle key={i} cx={c[0]} cy={c[1]} r="5" fill={BG} stroke={PRI} strokeWidth="2.4" opacity={i ? 1 - online : directO} />)}
-                <line x1={M.pivot[0]} y1={M.pivot[1]} x2={armTip[0]} y2={armTip[1]} stroke={PRI} strokeWidth={mix(5, 3.4, online)} strokeLinecap="round" opacity={mix(1, 0.75, online)} />
+                <line x1={M.pivot[0]} y1={M.pivot[1]} x2={armTip[0]} y2={armTip[1]} stroke={PRI} strokeWidth="5" strokeLinecap="round" opacity={1 - online} />
+                {online > 0.001 && <Wire pts={[M.out[M.out.length - 1], M.corner, M.pivot]} w={3.4} c={PRI} o={0.75 * online} />}
                 <circle cx={M.pivot[0]} cy={M.pivot[1]} r="5" fill={PRI} opacity={1 - online} />
               </g>
               {/* dots = power arriving */}
@@ -977,40 +1001,47 @@ function UpsTypes({ A, P }) {
               <Outlet x={M.wall[0]} y={M.wall[1]} r={P ? 18 : 20} lamp={lampO} o={ppIn} />
               <Line x={M.wallName[0]} y={M.wallName[1]} text="wall" s={fs} w={700} anchor={M.wallName[2]} o={ppIn} />
               <PartBox x0={M.reg[0]} y0={M.reg[1]} x1={M.reg[2]} y1={M.reg[3]} text="voltage" sub={P ? 'reg. (AVR)' : 'regulation (AVR)'} s={fs} o={regO} hi={Math.max(pk(A, 'regulation3', 1.2), 0.6 * pk(A, 'boosts3', 2.6), 0.6 * pk(A, 'trims3', 1.4))} />
-              <PartBox x0={M.first[0]} y0={M.first[1]} x1={M.first[2]} y1={M.first[3]} text={on('becomes4') ? 'AC → DC' : 'charger'} s={fs} o={ppIn} hi={Math.max(pk(A, 'charged2', 1), pk(A, 'becomes4', 1.2), pk(A, 'two4', 0.8))} />
-              <PartBox x0={M.inv[0]} y0={M.inv[1]} x1={M.inv[2]} y1={M.inv[3]} text="inverter" sub="DC → AC" s={fs} o={ppIn} hi={Math.max(pk(A, 'inverter2', 1), pk(A, 'turns4', 1.2), pk(A, 'two4', 0.8, 0.3), pk(A, 'same5', 1.4))} />
+              <PartBox x0={M.first[0]} y0={M.first[1]} x1={M.first[2]} y1={M.first[3]} text={on('becomes4') && !li ? 'AC → DC' : 'charger'} s={fs} o={ppIn} hi={Math.max(pk(A, 'charged2', 1), pk(A, 'becomes4', 1.2), pk(A, 'two4', 0.8))} />
+              <PartBox x0={M.inv[0]} y0={M.inv[1]} x1={M.inv[2]} y1={M.inv[3]} text="inverter" sub="DC → AC" s={fs} o={ppIn} hi={Math.max(pk(A, 'inverter2', 1), pk(A, 'always4', 1.4), pk(A, 'turns4', 1.2), pk(A, 'two4', 0.8, 0.3), pk(A, 'same5', 1.4))} />
               <Battery x={M.bat[0]} y={M.bat[1]} w={P ? 48 : 54} h={P ? 28 : 32} fill={onBat && wallDead ? 1 - 0.12 * clamp((T % 12) / 12) : 1} o={ppIn} hi={Math.max(pk(A, 'charged2', 1), pk(A, 'battery5', 1.2), pk(A, 'without3', 1.2))} />
               <Line x={M.batName[0]} y={M.batName[1]} text="battery" s={fs} w={700} anchor={M.batName[2]} o={ppIn} />
-              <Line x={M.unused[0]} y={M.unused[1]} text="not used" s={fs} w={700} anchor={M.unused[2]} fill={SEC} o={fi(A, 'without3', 0.2) * fo(A, 'blackout3', 0.25)} />
+              <Line x={M.unused[0]} y={M.unused[1]} text="not used" s={fs} w={700} anchor={M.unused[2]} hi={pk(A, 'without3', 1.2)} o={fi(A, 'without3', 0.2) * fo(A, 'blackout3', 0.25)} />
               {/* the wire's shape on every stretch */}
-              <WaveBadge x={M.b.direct[0]} y={M.b.direct[1]} kind="ac" o={ppIn * directO * (on('boosts3') && !on('without3') ? 0 : 1)} t={t} reduced={R} />
+              <WaveBadge x={M.b.direct[0]} y={M.b.direct[1]} kind="ac" o={ppIn * directO * (1 - lvIn)} t={t} reduced={R} />
               <WaveBadge x={M.b.ac1[0]} y={M.b.ac1[1]} kind="ac" o={ppIn} t={t} reduced={R} hi={pk(A, 'becomes4', 1)} />
               <WaveBadge x={M.b.dc1[0]} y={M.b.dc1[1]} kind="dc" o={ppIn} hi={Math.max(pk(A, 'becomes4', 1, 0.5), pk(A, 'turns4', 1))} />
               <WaveBadge x={M.b.dc2[0]} y={M.b.dc2[1]} kind="dc" o={ppIn} hi={pk(A, 'turns4', 1)} />
               <WaveBadge x={M.b.ac2[0]} y={M.b.ac2[1]} kind="ac" o={ppIn} t={t} reduced={R} hi={pk(A, 'turns4', 1, 0.5)} />
-              {rides('boosts3', 1)}{rides('trims3', -1)}
+              {sagO > 0.001 && <RideLevel x={mix(M.lvl.sag[0][0], M.lvl.sag[1][0], sagP)} y={mix(M.lvl.sag[0][1], M.lvl.sag[1][1], sagP)} d={P ? -1 : 1} vert={P} o={sagO} />}
+              {lvIn > 0.001 && <g>
+                <RideLevel x={M.lvl.in[0]} y={M.lvl.in[1]} d={(lvHigh ? -1 : 1) * (P ? -1 : 1)} vert={P} o={lvIn} />
+                <Line x={M.lvl.inT[0]} y={P ? M.lvl.inT[1] : lvHigh ? 226 : 184} text={lvHigh ? 'high' : 'low'} s={fs} w={800} anchor={M.lvl.inT[2]} o={lvIn} hi={Math.max(pk(A, 'boosts3', 1), pk(A, 'trims3', 1))} />
+                <RideLevel x={M.lvl.out[0]} y={M.lvl.out[1]} d={0} vert={P} o={lvOut} />
+                <Line x={M.lvl.outT[0]} y={P ? M.lvl.outT[1] : 184} text="normal" s={fs} w={800} anchor={M.lvl.outT[2]} o={lvOut} hi={Math.max(pk(A, 'boosts3', 1, 0.5), pk(A, 'trims3', 1, 0.5))} />
+              </g>}
               {/* online: two conversions, and no way straight through */}
-              {M.num.map(([x, y], i) => { const o = fi(A, 'two4', 0.2, i * 0.3); return o > 0.001 && <g key={i} opacity={o}><circle cx={x} cy={y} r="14" fill={PRI} /><Txt x={x} y={y + 7} s={fs} w={900} fill={BG}>{i + 1}</Txt></g> })}
-              {(() => { const o = A.p('never4', 0.2); return o > 0.001 && <g opacity={o}><path d={dOf(M.div)} stroke={SEC} strokeWidth="3" strokeDasharray="8 7" /><XBadge x={M.x[0]} y={M.x[1]} s={0.9} tone="neutral" /></g> })()}
+              {M.num.map(([x, y], i) => { const o = fi(A, 'two4', 0.2, i * 0.3) * (1 - back); return o > 0.001 && <g key={i} opacity={o}><circle cx={x} cy={y} r="14" fill={PRI} /><Txt x={x} y={y + 7} s={fs} w={900} fill={BG}>{i + 1}</Txt></g> })}
+              {(() => { const o = A.p('never4', 0.2) * (1 - back); return o > 0.001 && <g opacity={o}><path d={dOf(M.div)} stroke={SEC} strokeWidth="3" strokeDasharray="8 7" /><XBadge x={M.x[0]} y={M.x[1]} s={0.9} tone="neutral" /></g> })()}
             </g>
           )}
           {/* CoreSW */}
-          <Core x={CX} y={CY} s={P ? mix(M.cs, 1.28, q6) : M.cs} t={t} reduced={R} o={ppIn} hi={Math.max(pk(A, 'straight2', 1, 0.8), pk(A, 'restart6', 0.8), pk(A, 'question6', 1.2))} />
+          <Core x={CX} y={CY} s={P ? mix(M.cs, 1.28, q6) : M.cs} t={t} reduced={R} dark={A.p('second7', 0.25, 0.95) * (1 - A.p('weighed7', 0.3, 0.2))} o={ppIn} hi={Math.max(pk(A, 'straight2', 1, 0.8), pk(A, 'restart6', 0.8), pk(A, 'question6', 1.2))} />
           <Line x={CX} y={P ? mix(M.coreName[1], 248, q6) : M.coreName[1]} text="CoreSW" s={fs} w={800} anchor="middle" o={ppIn} />
           <OnPill x={M.gap[0]} y={M.gap[1]} text={gapText} s={fs} w={800} anchor={M.gap[2]} o={gapO} hi={gapHi} stroke={on('none5') ? OK : WARN} pad={10} />
+          <OnPill x={M.note[0]} y={M.note[1]} text={note} s={fs} w={800} o={noteO} stroke={on('boosts3') ? OK : WARN} pad={12} hi={Math.max(pk(A, 'sag2', 1.4), pk(A, 'boosts3', 1.2), pk(A, 'without3', 1.2), pk(A, 'sag4', 1.2))} />
         </g>
       )}
       {/* the gap against what a power supply holds */}
       {rulO > 0.001 && (
         <g opacity={rulO}>
-          <g data-obj="reservoir">
+          <g data-obj="reservoir" opacity={fi(A, 'charge7', 0.25)}>
             {glowR(res.x, res.y, res.w, res.h, pk(A, 'hold7k2', 1.4), 5)}
             <rect x={res.x} y={res.y} width={res.w} height={res.h} rx="5" fill={BG} stroke={PRI} strokeWidth="2.4" />
             <rect x={res.x + 3} y={res.y + 3} width={Math.max(0, (res.w - 6) * level)} height={res.h - 6} rx="3" fill={resWarn ? WARN : OK} opacity="0.85" />
             <Line x={P ? 364 : 840} y={P ? 291 : 184} text={P ? 'its charge' : 'its stored charge'} s={fs} w={700} anchor={P ? 'start' : 'middle'} o={fi(A, 'charge7', 0.2)} hi={pk(A, 'charge7', 1)} />
           </g>
           <QPill x={P ? 270 : 840} y={P ? 332 : 340} o={(1 - rideO) * fi(A, 'question6', 0.2)} s={1.1 + 0.15 * pk(A, 'restart6', 0.8)} />
-          <OnPill x={P ? 270 : cant ? 816 : 840} y={P ? 338 : 346} text={cant ? 'can’t ride through' : '✓ rides through'} s={fs} w={800} o={rideO} hi={Math.max(pk(A, 'usually7', 1), pk(A, 'cant7', 1), pk(A, 'exactly7', 1.4))} stroke={cant ? WARN : OK} pad={10} />
+          <OnPill x={P ? 270 : cant ? 818 : 840} y={P ? 338 : 362} text={cant ? 'can’t ride through' : '✓ rides through'} s={fs} w={800} o={rideO} hi={Math.max(pk(A, 'usually7', 1), pk(A, 'cant7', 1), pk(A, 'exactly7', 1.4))} stroke={cant ? WARN : OK} pad={10} />
           {(() => {
             const g = fi(A, 'gap6', 0.2), b2 = A.p('second7', 0.9, 0, easeInOut), x0 = P ? 40 : 60, y1 = P ? 406 : 452, y2 = P ? 492 : 488, xe = P ? 504 : 900, bh = P ? 28 : 24, x2 = mix(x0, xe - 12, b2)
             return (
@@ -1043,7 +1074,7 @@ function UpsTypes({ A, P }) {
           </g>
         )
       })}
-      <KindTabs P={P} pos={pos} named={[fi(A, 'standby2', 0.15), fi(A, 'lineinteractive3', 0.15), fi(A, 'online4', 0.15)]} active={active} hi={[0, 1, 2].map(i => Math.max(pk(A, 'three1', 0.9, i * 0.45), pk(A, ['standby2', 'lineinteractive3', 'online4'][i], 1.2)))} />
+      <KindTabs P={P} pos={pos} preview={1} dimmed={[0, 0, back * fo(A, 'exactly7', 0.3) * fo(A, 'match8', 0.3)]} named={[fi(A, 'standby2', 0.15), fi(A, 'lineinteractive3', 0.15), fi(A, 'online4', 0.15)]} active={active} hi={[0, 1, 2].map(i => Math.max(pk(A, 'three1', 0.9, i * 0.45), pk(A, ['standby2', 'lineinteractive3', 'online4'][i], 1.2), i < 2 ? pk(A, ['standby6', 'line6'][i], 1.2) : 0, pk(A, 'exactly7', 1.2)))} />
       <Line x={P ? 30 : TT.x[0]} y={P ? 86 : 86} text="= offline" s={fs} w={700} anchor={P ? 'start' : 'middle'} o={subO('offline2', 'lineinteractive3')} hi={pk(A, 'offline2', 1)} />
       <Line x={P ? 512 : TT.x[2]} y={P ? 86 : 86} text="= double conversion" s={fs} w={700} anchor={P ? 'end' : 'middle'} o={subO('double4', 'question6')} hi={pk(A, 'double4', 1)} />
     </g>
@@ -1179,18 +1210,19 @@ function UpsSize({ A, P }) {
   const back = A.p('full3', 0.9, 0, easeInOut), lift = P ? 44 : 70
   const sf = A.since('full3')
   const shuttleX = Number.isFinite(sf) && sf > 0 ? mix(s10[6], s10[0], R ? 0.6 : sf < 1.9 ? easeInOut(clamp((sf - 0.3) / 1.6)) : 0.5 + 0.5 * Math.cos(((sf - 1.9) / 2.2) * Math.PI)) : s10[6]
-  const unload = A.p('delivered3', 0.9)
+  // b3 starts as a what-if: all ten carts deliver, so watts = VA. Then one of them comes back still full: 27 of 30 boxes
+  const unload = A.p('delivered3', 0.9), one = A.p('carts3', 0.7, 0, easeInOut)
   const carts = va
     ? s10.map((x, i) => i === 6
-      ? { x: shuttleX, dy: lift * clamp(back * 3), n: 3, o: swap * clamp(A.p('everything2', 1, 0.32) * 12 - (9 - i)), warn: on('carts3') ? 1 : 0, hi: Math.max(pk(A, 'cart2', 1.2), pk(A, 'carts3', 1.2)) }
+      ? { x: shuttleX, dy: lift * clamp(back * 3), n: 3 * (1 - unload + unload * one), o: swap * clamp(A.p('everything2', 1, 0.32) * 12 - (9 - i)), warn: on('carts3') ? 1 : 0, hi: Math.max(pk(A, 'cart2', 1.2), pk(A, 'carts3', 1.2)) }
       : { x, n: 3 * (1 - unload), o: swap * clamp(A.p('everything2', 1, 0.32) * 12 - (9 - i)), hi: Math.max(pk(A, 'cart2', 1.2), 0.6 * pk(A, 'delivered3', 1.2)) })
     : s4.map((x, i) => {
       if (i === 3) return { x, n: 3 * A.p('volts1', 0.8, 0.15, lin), o: fi(A, 'volts1', 0.2) * swap, hi: pk(A, 'volts1', 1.4) }
       const k = A.p('amps1', 0.6, (2 - i) * 0.22, easeInOut)
       return { x: x - (1 - k) * 90, n: 3, o: clamp(k * 2) * swap, hi: 0 }
     })
-  const shelfN = va ? 27 * unload : 12 * A.p('watts1', 1.4, 0, lin)
-  const shelf = { n: shelfN, rows: va ? 9 : 4, cols: 3, o: va ? swap : fi(A, 'boxes1', 0.3) * swap, hi: Math.max(pk(A, 'work1', 1.2), pk(A, 'delivered3', 1.2), pk(A, 'boxes1', 1)) }
+  const shelfN = va ? (30 - 3 * one) * unload : 12 * A.p('watts1', 1.4, 0, lin)
+  const shelf = { n: shelfN, rows: va ? 8 : 4, cols: va ? 4 : 3, o: va ? swap : fi(A, 'boxes1', 0.3) * swap, hi: Math.max(pk(A, 'work1', 1.2), pk(A, 'delivered3', 1.2), pk(A, 'boxes1', 1)) }
   const words = [['watts', 'watts1', '= boxes a minute', '12'], ['volts', 'volts1', '= boxes per cart', '3'], ['amps', 'amps1', '= carts a minute', '4']]
   const wordsO = fi(A, 'three1', 0.2) * fo(A, 'label2', 0.35)
   const wy = P ? [340, 390, 440] : [370, 410, 450], wx = P ? 40 : 80
@@ -1202,13 +1234,13 @@ function UpsSize({ A, P }) {
   const above = by - 14, under = by + bh + 27
   const labX = P ? 24 : 620, labY = P ? mix(330, 140, glide) : 28
   const labO = fi(A, 'label2', 0.3, 0.2) * fo(A, 'idf26', 0.35)
-  const hatchP = A.p('forth3', 0.4), realP = A.p('real3', 0.9, 0, easeInOut)
+  const hatchP = A.p('forth3', 0.4), realP = A.p('delivered3', 1, 0.1, easeInOut), realV = mix(1500, 1350, one)
   const loadY = P ? 294 : 222, off5 = on('shut5')
   const vaMove = A.p('trap5', 0.45, 0, easeInOut)
   const vaX = P ? mix(500, 462, vaMove) : mix(840, 756, vaMove), vaY = P ? mix(above, 248, vaMove) : mix(above, 184, vaMove)
   const x09 = fi(A, 'zero4', 0.15) * fo(A, 'trap5', 0.3)
   // ---- b6–b8: IDF-2 ----
-  const idf = fi(A, 'idf26', 0.3, 0.35)
+  const idf = fi(A, 'idf26', 0.3, 0.35), still = fi(A, 'total6', 0.3) // from the total on, only the sum and the bar move
   const L = P ? { x0: 24, x1: 516, y0: 250, y1: 480 } : { x0: 56, x1: 500, y0: 126, y1: 386 }
   const ry = P ? [280, 307, 332, 361, 397, 435, 463] : [158, 190, 220, 254, 296, 338, 368]
   const C = P ? { x0: 150, y0: 66, x1: 516, y1: 234 } : { x0: 560, y0: 90, x1: 900, y1: 366 }
@@ -1241,9 +1273,14 @@ function UpsSize({ A, P }) {
       })}
       {!P && <Line x={40} y={52} text="watts: boxes · volts: boxes per cart · amps: carts" s={20} w={700} fill={SEC} o={fi(A, 'label2', 0.3, 0.3) * fo(A, 'factor4', 0.3)} />}
       <Line x={P ? 266 : 40} y={P ? 366 : 106} text="VA = volts × amps" p={tp(A, 'times2', 'VA = volts × amps')} s={fs} w={800} o={fi(A, 'times2', 0.15) * fo(A, P ? 'factor4' : 'factor4', 0.3)} hi={pk(A, 'times2', 1.4)} />
-      {(() => { const o = fi(A, 'cart2', 0.2) * fo(A, 'carts3', 0.25), o2 = fi(A, 'delivered3', 0.2) * fo(A, 'factor4', 0.3), y = P ? 316 : 356, x = P ? 516 - 4 : 880; return <g><Line x={x} y={y} text="10 carts × 3 boxes" s={fs} w={800} anchor="end" o={o} hi={pk(A, 'cart2', 1.2)} /><Line x={x} y={y} text="9 of 10 delivered" s={fs} w={800} anchor="end" o={o2} hi={pk(A, 'delivered3', 1.2)} /></g> })()}
+      {(() => { const y = P ? 316 : 356, x = P ? 512 : 880; return <g>
+        <Line x={x} y={y} text="a busier minute: 10 carts × 3 boxes" s={fs} w={800} anchor="end" o={fi(A, 'everything2', 0.2, 0.3) * fo(A, 'delivered3', 0.2)} hi={Math.max(pk(A, 'everything2', 1.2, 0.3), pk(A, 'cart2', 1.2))} />
+        <Line x={x} y={y} text="if all 10 deliver" s={fs} w={800} anchor="end" o={fi(A, 'delivered3', 0.2, 0.2) * fo(A, 'carts3', 0.2)} hi={pk(A, 'delivered3', 1.2, 0.2)} />
+        <Line x={x} y={y} text="9 of 10 delivered" s={fs} w={800} anchor="end" o={fi(A, 'carts3', 0.2, 0.2) * fo(A, 'factor4', 0.3)} hi={pk(A, 'carts3', 1.2, 0.2)} />
+        <Line x={g.shelfX - 14} y={g.floor - lift - 10} text={P ? 'still full' : 'back, still full'} s={fs} w={800} anchor="end" o={fi(A, 'full3', 0.2) * hallO} hi={pk(A, 'full3', 1.4)} />
+      </g> })()}
       {/* the rating label */}
-      <UpsLabel P={P} x={labX} y={labY} o={labO} hi={pk(A, 'label2', 1.2)} vaO={fi(A, 'va2', 0.15)} wO={fi(A, 'watts2', 0.15)} hiVa={Math.max(pk(A, 'va2', 1.2), 0)} hiW={Math.max(pk(A, 'watts2', 1.2), pk(A, 'real3', 1))} va={on('hundred4') ? '1,500' : ''} w={on('thirteen4') ? '1,350' : ''} lamp={off5 ? 0 : 1} />
+      <UpsLabel P={P} x={labX} y={labY} o={labO} hi={pk(A, 'label2', 1.2)} vaO={fi(A, 'va2', 0.15)} wO={fi(A, 'watts2', 0.15)} hiVa={Math.max(pk(A, 'va2', 1.2), 0)} hiW={Math.max(pk(A, 'watts2', 1.2), pk(A, 'real3', 1), pk(A, 'size3', 1.4))} va={on('hundred4') ? '1,500' : ''} w={on('thirteen4') ? '1,350' : ''} lamp={off5 ? 0 : 1} />
       {/* power factor */}
       {(() => { const o = fi(A, 'factor4', 0.25, 0.3) * fo(A, 'trap5', 0.3); return o > 0.001 && (P
         ? <g opacity={o}><Line x={268} y={166} text="9 of 10 → 0.9" s={fs} w={800} hi={pk(A, 'zero4', 1)} /><Line x={268} y={196} text="power factor" s={fs} w={800} hi={pk(A, 'factor4', 1.4, 0.3)} /><Line x={268} y={222} text="= W ÷ VA" s={fs} w={800} /></g>
@@ -1251,20 +1288,21 @@ function UpsSize({ A, P }) {
       {/* the rating bar */}
       {barsO > 0.001 && (
         <g opacity={barsO}>
-          <RatingBar x0={x0} x1={x1} y={by} h={bh} max={1500} p={A.p('everything2', 0.8, 0, easeInOut)} real={1350} realP={realP} hatchP={hatchP} hatchHi={pk(A, 'times4', 1.4)} shuttle={hatchP * fo(A, 'hundred4', 0.3)} endHi={Math.max(A.p('lower3', 0.15) * fo(A, 'factor4', 0.3), pk(A, 'more5', 1.4), pk(A, 'thirteen4', 0.8))} t={t} reduced={R}
+          <RatingBar x0={x0} x1={x1} y={by} h={bh} max={1500} p={A.p('everything2', 0.8, 0, easeInOut)} real={realV} realP={realP} hi={0.7 * pk(A, 'slippery3', 1.8)} hatchP={hatchP} hatchHi={pk(A, 'times4', 1.4)} shuttle={hatchP * fo(A, 'hundred4', 0.3)} endHi={Math.max(A.p('lower3', 0.15) * fo(A, 'slippery3', 0.4), pk(A, 'more5', 1.4), pk(A, 'thirteen4', 0.8))} t={t} reduced={R}
             load={{ v: 1400, p: A.p('plug5', 0.9, 0, easeInOut), y: loadY, h: P ? 24 : 22, over: 1350, overP: A.p('overloaded5', 0.2), hi: pk(A, 'plug5', 1.2) }} />
           <Line x={x0} y={above} text="VA: apparent power" p={A.p('apparent2', 0.5, 0, lin)} s={fs} w={800} o={fi(A, 'apparent2', 0.1) * fo(A, 'trap5', 0.3)} />
           {on('tie2') && <path d={`M ${x0 + 12} ${above - 22} l 0 -8 L ${mix(x0 + 12, x0 + 92, A.p('tie2', 0.4))} ${above - 30} l 0 8`} fill="none" stroke={WARN} strokeWidth="3" strokeLinecap="round" opacity={fo(A, 'forth3', 0.3)} />}
           <Line x={x1} y={above} text="no useful work" s={fs} w={700} anchor="end" o={fi(A, 'work3', 0.2) * fo(A, 'hundred4', 0.25)} hi={pk(A, 'work3', 1.2)} />
-          <Line x={x0} y={under} text="watts: real power" p={A.p('real3', 0.5, 0.1, lin)} s={fs} w={800} o={fi(A, 'real3', 0.1)} />
+          <Line x={x0} y={under} text="watts: the same number" s={fs} w={800} o={io(A, 'same3', 'carts3', 0.2)} hi={pk(A, 'same3', 1.4)} />
+          <Line x={x0} y={under} text="watts: real power" p={A.p('real3', 0.5, 0.1, lin)} s={fs} w={800} o={fi(A, 'real3', 0.1)} hi={pk(A, 'real3', 1.2)} />
           {/* 1,500 VA (above) and 1,350 W (under) */}
           {(() => { const o = fi(A, 'hundred4', 0.2, 0.15); return o > 0.001 && <g opacity={o}>
             {vaMove > 0.001 && <path d={`M ${vaX + 6} ${vaY - 7} L ${mix(vaX + 6, x1, vaMove)} ${vaY - 7} L ${x1} ${mix(vaY - 7, by, vaMove)}`} fill="none" stroke={SEC} strokeWidth="2" />}
-            <Line x={P ? vaX - (P ? 60 * x09 : 0) : vaX} y={vaY} text="1,500 VA" s={fs} w={800} anchor="end" hi={Math.max(pk(A, 'hundred4', 1), pk(A, 'less5', 1.6))} />
+            <Line x={P ? vaX - 78 * x09 : vaX} y={vaY} text="1,500 VA" s={fs} w={800} anchor="end" hi={Math.max(pk(A, 'hundred4', 1), pk(A, 'less5', 1.6))} />
           </g> })()}
           <Line x={P ? 500 : 850} y={above} text="× 0.9" s={fs} w={800} anchor={P ? 'end' : 'start'} o={x09} hi={pk(A, 'zero4', 1)} />
           <Line x={X(1350)} y={under} text="1,350 W" s={fs} w={800} anchor="middle" o={A.p('thirteen4', 0.15)} hi={Math.max(pk(A, 'thirteen4', 0.8), pk(A, 'more5', 1.6))} />
-          <Line x={P ? 500 : 828} y={under + 28} text="size by watts" s={fs} w={800} anchor="end" o={fi(A, 'size5', 0.2)} hi={pk(A, 'size5', 1.2)} />
+          <Line x={P ? 500 : 828} y={under + 28} text="size by watts" s={fs} w={800} anchor="end" o={Math.max(io(A, 'size3', 'factor4', 0.2), fi(A, 'size5', 0.2))} hi={Math.max(pk(A, 'size3', 1.4), pk(A, 'size5', 1.2))} />
           <Line x={x0} y={loadY - 11} text="load 1,400 W" s={fs} w={800} o={fi(A, 'plug5', 0.2)} hi={pk(A, 'plug5', 1)} />
           <OnPill x={P ? 186 : 268} y={loadY - 11} text="looks fine?" s={fs} w={800} anchor="start" stroke={WARN} pad={9} o={fi(A, 'less5', 0.2) * fo(A, 'more5', 0.25)} />
           <Line x={P ? 496 : 826} y={loadY - 11} text="overloaded" s={fs} w={900} anchor="end" fill={FAULT_TEXT} o={fi(A, 'overloaded5', 0.15)} />
@@ -1290,13 +1328,13 @@ function UpsSize({ A, P }) {
             <Line x={C.x0 + 14} y={C.y1 - 12} text="closet, floor 2" s={fs} w={700} fill={SEC} halo={false} />
             {(P ? [[238, 186], [300, 186], [362, 186]] : [[640, 276], [700, 276], [760, 276]]).map(([px, py], i) => {
               const o = fi(A, 'power6', 0.3), k = R ? 0.6 : ((T / 1.5) + i / 3) % 1, a = [sx + (i - 1) * (P ? 22 : 26), sy + 22], b = [px, py - (P ? 10 : 22)]
-              return o > 0.001 && <g key={i} opacity={o}><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={SEC} strokeWidth="2.6" /><StoryGlyph kind="power" x={mix(a[0], b[0], k)} y={mix(a[1], b[1], k)} s={0.75} o={clamp(k * 6) * clamp((1 - k) * 6)} /></g>
+              return o > 0.001 && <g key={i} opacity={o}><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={SEC} strokeWidth="2.6" /><StoryGlyph kind="power" x={mix(a[0], b[0], k)} y={mix(a[1], b[1], k)} s={0.75} o={clamp(k * 6) * clamp((1 - k) * 6) * (1 - still)} /><StoryGlyph kind="power" x={mix(a[0], b[0], 0.55)} y={mix(a[1], b[1], 0.55)} s={0.75} o={still} /></g>
             })}
             <g opacity={fi(A, 'switch6', 0.3)}><Dev type="switch" x={sx} y={sy} s={P ? 1 : 1.2} t={t} reduced={R} ghost={1} stroke={PRI} hi={pk(A, 'switch6', 1)} /></g>
-            <OnPill x={sx} y={sy - (P ? 28 : 36)} text="planned" s={fs} w={800} stroke={WARN} pad={9} o={fi(A, 'planned6', 0.2)} />
+            <OnPill x={sx} y={sy - (P ? 28 : 36)} text={on('planned6') ? 'PoE switch, planned' : 'PoE switch'} s={fs} w={800} stroke={on('planned6') ? WARN : SEC} pad={9} o={fi(A, 'switch6', 0.2)} hi={pk(A, 'planned6', 1.2)} />
             {(() => { const o = fi(A, 'transceivers6', 0.3), [fx, fy] = P ? [200, 118] : [604, 178]; return o > 0.001 && <g opacity={o}>
               {[-11, 11].map(d => <g key={d} data-obj="transceiver"><rect x={fx - 15} y={fy + d - 8} width="30" height="15" rx="3" fill={SURF} stroke={PRI} strokeWidth="2.2" /><circle cx={fx - 7} cy={fy + d - 0.5} r="2.4" fill={PRI} /><circle cx={fx + 2} cy={fy + d - 0.5} r="2.4" fill={PRI} /></g>)}
-              <g transform={`translate(${fx} ${fy + (P ? 40 : 52)})`} data-obj="fan"><circle r="15" fill={SURF} stroke={PRI} strokeWidth="2.2" /><g transform={`rotate(${R ? 20 : (T * 200) % 360})`} fill={PRI}>{[0, 120, 240].map(a => <ellipse key={a} cx="0" cy="-7" rx="3.6" ry="6.4" transform={`rotate(${a})`} />)}</g></g>
+              <g transform={`translate(${fx} ${fy + (P ? 40 : 52)})`} data-obj="fan"><circle r="15" fill={SURF} stroke={PRI} strokeWidth="2.2" /><g transform={`rotate(${R || on('total6') ? 20 : (T * 200) % 360})`} fill={PRI}>{[0, 120, 240].map(a => <ellipse key={a} cx="0" cy="-7" rx="3.6" ry="6.4" transform={`rotate(${a})`} />)}</g></g>
             </g> })()}
           </g>
           {/* 420 W on a rating bar */}
@@ -1418,7 +1456,7 @@ function BridgePic({ A, P, o }) {
             )}
             <Line x={(nx[1] + fx[0]) / 2} y={cy - 32 + (P ? 0 : 0)} text="UPS" s={fs} w={900} anchor="middle" o={i ? k : fi(A, 'bridge3', 0.3)} hi={i ? 0 : pk(A, 'bridge3', 1.2)} />
             {i === 0 && lab > 0.001 && <g opacity={lab}>{P ? <Outlet x={cx} y={a + 62} r={19} /> : <Outlet x={fx[0] + 50} y={(a + b) / 2} r={21} />}{P ? <Line x={cx} y={a + 122} text="power returns" s={fs} w={800} anchor="middle" halo={false} /> : <Line x={fx[0] + 88} y={(a + b) / 2 + 7} text="power returns" s={fs} w={800} halo={false} />}</g>}
-            {i === 1 && lab > 0.001 && <g opacity={lab}>{P ? <Generator x={cx} y={a + 54} s={0.95} t={t} reduced={R} /> : <Generator x={fx[0] + 56} y={(a + b) / 2 + 2} t={t} reduced={R} />}{P ? <g><Line x={cx} y={a + 112} text="generator" s={fs} w={800} anchor="middle" halo={false} /><Line x={cx} y={a + 140} text="≈ 1 min" s={fs} w={800} anchor="middle" halo={false} /></g> : <g><Line x={fx[0] + 112} y={(a + b) / 2 - 5} text="generator" s={fs} w={800} halo={false} /><Line x={fx[0] + 112} y={(a + b) / 2 + 23} text="≈ 1 min" s={fs} w={800} halo={false} /></g>}</g>}
+            {i === 1 && lab > 0.001 && <g opacity={lab}>{P ? <Generator x={cx} y={a + 54} s={0.95} t={t} reduced={R} /> : <Generator x={fx[0] + 56} y={(a + b) / 2 + 2} t={t} reduced={R} />}{P ? <g><Line x={cx} y={a + 112} text="generator" s={fs} w={800} anchor="middle" halo={false} /><Line x={cx} y={a + 140} text="within 1 min" s={fs} w={800} anchor="middle" halo={false} /></g> : <g><Line x={fx[0] + 112} y={(a + b) / 2 - 5} text="generator" s={fs} w={800} halo={false} /><Line x={fx[0] + 112} y={(a + b) / 2 + 23} text="within 1 min" s={fs} w={800} halo={false} /></g>}</g>}
             {i === 2 && <g opacity={fi(A, 'servers3', 0.25, 0.4)}>{P ? <Dev type="server" x={cx} y={a + 48} s={0.9} t={t} reduced={R} stroke={PRI} /> : <Dev type="server" x={fx[0] + 50} y={(a + b) / 2} s={1} t={t} reduced={R} stroke={PRI} />}{P ? <Line x={cx} y={a + 104} text="AuthServer" s={fs} w={800} anchor="middle" halo={false} /> : <Line x={fx[0] + 88} y={(a + b) / 2 - 7} text="AuthServer" s={fs} w={800} halo={false} />}{P ? <g opacity={A.p('cleanly3', 0.18)}><Line x={cx} y={a + 129} text="clean" s={fs} w={800} anchor="middle" halo={false} hi={pk(A, 'cleanly3', 0.7)} /><Line x={cx} y={a + 154} text="shutdown ✓" s={fs} w={800} anchor="middle" halo={false} /></g> : <Line x={fx[0] + 88} y={(a + b) / 2 + 23} text="clean shutdown ✓" s={fs} w={800} halo={false} o={A.p('cleanly3', 0.18)} hi={pk(A, 'cleanly3', 0.7)} />}</g>}
           </g>
         )
@@ -1438,8 +1476,8 @@ function UpsRuntime({ A, P }) {
   const base = 1 - 0.035 * clamp(s0, 0, 6.9), f0 = clamp(!on('extra0') ? base : Number.isFinite(ex) ? 0.76 - 0.2 * Math.min(ex, 1.7) : 0.42)
   // b1: two batteries, the same UPS at half and at full load
   const half = 1 - A.p('twenty1', 5.5, 0.1, lin)
-  const rep = A.since('fast1'), full = Number.isFinite(rep) && rep >= 0 ? 1 - 0.8 * easeInOut(clamp(rep / 0.26)) : 1 - 0.8 * A.p('ten1', 3.2, 0, lin)
-  const twoO = fi(A, 'different1', 0.3, 0.1) * fo(A, 'calculate2', 0.4), strand = on('energy1') ? (Number.isFinite(rep) && rep >= 0 ? clamp((rep - 0.22) / 0.04) : A.p('energy1', 0.2)) : 0
+  const rep = A.since('fast1'), full = Number.isFinite(rep) && rep >= 0 ? 1 - 0.8 * easeInOut(clamp(rep / 0.26)) : 1 - 0.8 * A.p('ten1', 1.45, 0, lin)
+  const twoO = fi(A, 'different1', 0.3, 0.1) * fo(A, 'calculate2', 0.4), strand = on('eight1') ? (Number.isFinite(rep) && rep >= 0 ? clamp((rep - 0.22) / 0.04) : A.p('eight1', 0.2)) : 0
   const B = P ? { hx: 150, fx: 390, y: 470, w: 104, h: 46, ly: 576, dy: 44, s: 0.72, gap: 30, ty: 430 } : { hx: 636, fx: 806, y: 210, w: 112, h: 52, ly: 336, dy: 56, s: 0.8, gap: 32, ty: 150 }
   // b2: the maker's sheet
   const SH = P ? { x0: 24, x1: 516, y0: 412, y1: 558, ty: 438, gy: 464, rows: [486, 514, 540] } : { x0: 560, x1: 904, y0: 110, y1: 330, ty: 142, gy: 172, rows: [206, 236, 266, 296] }
@@ -1468,10 +1506,10 @@ function UpsRuntime({ A, P }) {
         <g opacity={twoO}>
           <Line x={(B.hx + B.fx) / 2} y={B.ty} text="a different UPS" s={fs} w={700} anchor="middle" fill={SEC} />
           <LoadedBattery x={B.hx} y={B.y} w={B.w} h={B.h} fill={half} n={2} gap={B.gap} s={B.s} dy={B.dy} t={t} reduced={R} run={on('twenty1') && half > 0.01 ? 1 : 0} />
-          <LoadedBattery x={B.fx} y={B.y} w={B.w} h={B.h} fill={full} n={4} gap={B.gap} s={B.s} dy={B.dy} t={t} reduced={R} run={on('ten1') && full > 0.21 ? 1 : 0} stranded={strand} strandHi={pk(A, 'energy1', 1.4)} />
+          <LoadedBattery x={B.fx} y={B.y} w={B.w} h={B.h} fill={full} n={4} gap={B.gap} s={B.s} dy={B.dy} t={t} reduced={R} run={on('ten1') && full > 0.21 ? 1 : 0} stranded={strand} strandHi={Math.max(pk(A, 'eight1', 1.2), pk(A, 'energy1', 1.4))} />
           <Line x={B.hx} y={B.ly} text="half load" s={fs} w={800} anchor="middle" hi={pk(A, 'twenty1', 1)} />
           <Line x={B.fx} y={B.ly} text="full load" s={fs} w={800} anchor="middle" hi={pk(A, 'ten1', 1)} />
-          <Line x={P ? 510 : B.fx} y={P ? 604 : B.ly + 32} text="charge left over" s={fs} w={700} anchor={P ? 'end' : 'middle'} o={fi(A, 'energy1', 0.2)} />
+          <Line x={P ? 510 : B.fx} y={P ? 604 : B.ly + 32} text="charge left over" s={fs} w={700} anchor={P ? 'end' : 'middle'} o={fi(A, 'eight1', 0.2, 0.2)} hi={pk(A, 'energy1', 1.2)} />
         </g>
       )}
       {shO > 0.001 && (
@@ -1555,7 +1593,11 @@ function BlinkAgain({ A, P }) {
     : { wlc: [560, 136], core: [560, 236], auth: [560, 350], phone: [806, 146], lap1: [764, 266], lap2: [850, 266], wn: [606, 143, 'start'], cn: [560, 280, 'middle'], an: [596, 357, 'start'], pn: [806, 188, 'middle'], ln: [807, 308, 'middle'] }
   const lit = k => 0.3 + 0.7 * A.p(k, 0.3)
   const cx = C.core[0] + 50
-  const poe = [[[cx, C.core[1] - 8], [C.phone[0] - 28, C.phone[1]]], [[cx, C.core[1] + 4], [C.lap1[0] - 30, C.lap1[1]]]]
+  const poe = [ // three cables, three ports
+    [[cx, C.core[1] - 10], [C.phone[0] - 28, C.phone[1]]],
+    [[cx, C.core[1] + 9], [C.lap1[0] - 26, C.lap1[1]]],
+    P ? [[cx, C.core[1]], [330, 436], [C.lap2[0], 436], [C.lap2[0], C.lap2[1] - 16]] : [[cx, C.core[1]], [700, 216], [C.lap2[0], 216], [C.lap2[0], C.lap2[1] - 16]],
+  ]
   const poeO = fi(A, 'coresw0', 0.3, 0.4), boltK = R ? 0.6 : (clock(t) / 1.5) % 1
   // ---- the bars ----
   const x0 = P ? 40 : 120, x1 = P ? 500 : 840, by = P ? 414 : 386, bh = P ? 36 : 34, ly = P ? 388 : 360, lh = 20, under = by + bh + 28, lane = ly - 10, lane2 = P ? 350 : 326
@@ -1570,7 +1612,7 @@ function BlinkAgain({ A, P }) {
   const zero = on('zero4'), chipT = zero ? 'outage: 0 s' : 'power off: 1 s'
   const plan = fi(A, 'planning5', 0.2), done = on('answered5')
   const mt = A.p('today5', 0.7, 0, easeInOut), M = P ? { x: 332, y: 244, w: 100, tx: 440, ty: 260, ta: 'start' } : { x: 432, y: 138, w: 80, tx: 472, ty: 180, ta: 'middle' }
-  const ghosts = P ? [[82, 478, 'deskphone'], [292, 478, 'wifi'], [82, 556, 'wifi']] : [[560, 118, 'deskphone'], [740, 118, 'deskphone'], [740, 316, 'wifi']]
+  const ghosts = P ? [[82, 478, 'deskphone'], [292, 478, 'wifi'], [82, 556, 'wifi']] : [[560, 118, 'deskphone'], [832, 128, 'deskphone'], [740, 316, 'wifi']]
   return (
     <g>
       <DockChip P={P} text={done ? 'Dana · keeps running' : 'Dana · if the power blinks?'} mark={done ? 'done' : 'open'} hi={Math.max(pk(A, 'fix0', 1.2), pk(A, 'answered5', 1.2))} />
@@ -1590,8 +1632,7 @@ function BlinkAgain({ A, P }) {
       {picO > 0.001 && (
         <g opacity={picO}>
           {poe.map((pts, i) => <Wire key={i} pts={pts} w={3} o={0.35 + 0.65 * poeO} />)}
-          <Wire pts={[[C.lap1[0] + 26, C.lap1[1]], [C.lap2[0] - 26, C.lap2[1]]]} w={3} o={0.35 + 0.65 * poeO} />
-          {poe.map((pts, i) => { const q = pointAlong(pts, (boltK + i * 0.4) % 1), k = (boltK + i * 0.4) % 1; return <StoryGlyph key={i} kind="power" x={q[0]} y={q[1]} s={0.85} o={poeO * clamp(k * 6) * clamp((1 - k) * 6)} /> })}
+          {poe.map((pts, i) => { const q = pointAlong(pts, (boltK + i * 0.3) % 1), k = (boltK + i * 0.3) % 1; return <StoryGlyph key={i} kind="power" x={q[0]} y={q[1]} s={0.85} o={poeO * clamp(k * 6) * clamp((1 - k) * 6)} /> })}
           <g opacity={lit('coresw0')}><Dev type="switch" x={C.core[0]} y={C.core[1]} s={1} t={t} reduced={R} stroke={PRI} hi={Math.max(pk(A, 'coresw0', 1.2), pk(A, 'five0', 1))} /></g>
           <g opacity={lit('sixty0')}><WlcBox x={C.wlc[0]} y={C.wlc[1]} s={0.95} t={t} reduced={R} hi={pk(A, 'sixty0', 1)} /></g>
           <g opacity={lit('three0')}><Dev type="server" x={C.auth[0]} y={C.auth[1]} s={0.9} t={t} reduced={R} stroke={PRI} hi={pk(A, 'three0', 1)} /></g>
@@ -1618,7 +1659,7 @@ function BlinkAgain({ A, P }) {
           <XBadge x={q1[0]} y={q1[1]} s={0.78} o={fi(A, 'no2', 0.2)} tone="neutral" />
           <Line x={X1(900)} y={under} text="900 W" s={fs} w={800} anchor="middle" o={fi(A, 'limit2', 0.2, 0.2)} hi={Math.max(pk(A, 'limit2', 1.2, 0.2), pk(A, 'watts2k2', 1.4))} />
           <Line x={P ? 500 : 786} y={lane} text="over 900 W" s={fs} w={900} anchor="end" fill={FAULT_TEXT} o={fi(A, 'past2', 0.15)} />
-          {gh > 0.001 && <g opacity={clamp(gh * 3)}><rect x={X1(930) + 2} y={ly} width={(P ? 40 : 120) * gh} height={lh} rx="3" fill="none" stroke={PRI} strokeWidth="2.2" strokeDasharray="6 5" /><Line x={P ? 512 : 798} y={P ? lane2 : lane} text="+ headroom" s={fs} w={800} anchor={P ? 'end' : 'start'} hi={pk(A, 'headroom2', 1.2, 0.2)} /></g>}
+          {gh > 0.001 && <g opacity={clamp(gh * 3)}><rect x={X1(930) + 2} y={ly} width={(P ? 40 : 120) * gh} height={lh} rx="3" fill="none" stroke={PRI} strokeWidth="2.2" strokeDasharray="6 5" /><Line x={P ? 512 : 798} y={lane2} text="+ headroom" s={fs} w={800} anchor={P ? 'end' : 'start'} hi={pk(A, 'headroom2', 1.2, 0.2)} /></g>}
           <Line x={P ? 500 : 828} y={under + 28} text="size by watts" s={fs} w={800} anchor="end" o={A.p('habit2', 0.15)} hi={pk(A, 'habit2', 0.7)} />
         </g>
       )}
@@ -1636,7 +1677,7 @@ function BlinkAgain({ A, P }) {
       {mapO > 0.001 && (
         <MdfMap
           P={P} t={t} reduced={R} o={mapO} ups="on" slotText="UPS" lamp={1 - blip} feed={1 - blip} power={1} powerHi={pk(A, 'battery4', 1.8)} slotHi={Math.max(pk(A, 'battery4', 1.4), pk(A, 'battery4', 1.4, 1.2))}
-          ok={{ core: fi(A, 'coresw4', 0.2) * fo(A, 'gateway4', 0.15), gw: A.p('gateway4', 0.15, 0.3) * fo(A, 'answered5', 0.3), wlc: fi(A, 'authserver4', 0.2) * fo(A, 'planning5', 0.4), auth: fi(A, 'authserver4', 0.2, 0.15) * fo(A, 'planning5', 0.4), laptop: fi(A, 'laptop4', 0.2, 0.2) * fo(A, 'planning5', 0.4), phone: fi(A, 'poe4', 0.2, 1) * fo(A, 'planning5', 0.4), lap1: fi(A, 'poe4', 0.2, 1.1) * fo(A, 'planning5', 0.4), lap2: fi(A, 'poe4', 0.2, 1.2) * fo(A, 'planning5', 0.4) }}
+          ok={{ core: fi(A, 'coresw4', 0.2) * fo(A, 'gateway4', 0.15), gw: A.p('gateway4', 0.15, 0.3) * fo(A, 'answered5', 0.3), idf: A.p('gateway4', 0.15, 0.3) * fo(A, 'planning5', 0.4), pc: A.p('gateway4', 0.15, 0.4) * fo(A, 'planning5', 0.4), wlc: fi(A, 'authserver4', 0.2) * fo(A, 'planning5', 0.4), auth: fi(A, 'authserver4', 0.2, 0.15) * fo(A, 'planning5', 0.4), laptop: fi(A, 'laptop4', 0.2, 0.2) * fo(A, 'planning5', 0.4), phone: fi(A, 'poe4', 0.2, 1) * fo(A, 'planning5', 0.4), lap1: fi(A, 'poe4', 0.2, 1.1) * fo(A, 'planning5', 0.4), lap2: fi(A, 'poe4', 0.2, 1.2) * fo(A, 'planning5', 0.4) }}
           bolts={{ p: A.p('poe4', 1, 0, easeInOut), stop: 0.64, o: fi(A, 'poe4', 0.15) * fo(A, 'fill5', 0.3) }}
           packet={on('floor2pc4') ? { p: pkP * 0.985, stop: 0, o: fo(A, 'answered5', 0.3) } : null}
           gwTag={A.p('gateway4', 0.15) * fo(A, 'answered5', 0.3)} floorHi={pk(A, 'floor2pc4', 1.2)}
@@ -1646,7 +1687,7 @@ function BlinkAgain({ A, P }) {
       {mapO > 0.001 && <GlyphChip x={P ? 24 : 386} text={chipT} o={(P ? A.p('zero4', 0.15) : fi(A, 'drops4', 0.15)) * fo(A, 'answered5', 0.3)} hi={Math.max(pk(A, 'zero4', 0.6), pk(A, 'drops4', 1))} />}
       {plan > 0.001 && (P
         ? <Line x={270} y={568} text="520 W = planning figure" s={fs} w={800} anchor="middle" o={plan * fo(A, 'thirtysix5', 0.25)} hi={pk(A, 'planning5', 1.4)} />
-        : <g opacity={plan}><path d="M 400 126 L 400 214" stroke={SEC} strokeWidth="2" strokeDasharray="4 5" /><Line x={508} y={118} text="520 W = planning figure" s={fs} w={800} anchor="end" hi={pk(A, 'planning5', 1.4)} /></g>)}
+        : <g opacity={plan}><Line x={354} y={326} text="520 W" s={fs} w={900} hi={pk(A, 'planning5', 1.4)} /><Line x={354} y={352} text="planning figure" s={fs} w={700} /></g>)}
       {ghosts.map(([gx, gy, k], i) => <GhostPoe key={i} x={gx} y={gy} kind={k} o={A.p('fill5', 0.3, i * 0.3) * (P && i === 2 ? fo(A, 'thirtysix5', 0.25) : 1)} />)}
       {on('thirtysix5') && <LabStrip P={P} y={P ? 580 : 456} lab="36" text="read the PoE load" p={tp(A, 'thirtysix5', 'Lab 36 · read the PoE load')} o={fi(A, 'thirtysix5', 0.2)} sub={' '} subP={0} hi={pk(A, 'thirtysix5', 1.2)} />}
       {on('show5') && <Txt x={(P ? 24 : 40) + 54} y={P ? 636 : 508} s={19} w={700} anchor="start" fill={PRI} o={A.p('show5', 0.15)}>show power inline</Txt>}
@@ -1722,6 +1763,7 @@ function PduCard({ P, x, y, w, h, level, o = 1, shown = 0, hi = 0, disp = 1, nee
     <g opacity={o} data-obj="PDU card">
       {glowR(x, y, w, h, hi, 12)}
       <rect x={x} y={y} width={w} height={h} rx="12" fill={shown > 0.5 ? SURF : 'none'} stroke={shown > 0.5 ? PRI : SEC} strokeWidth="2.4" strokeDasharray={shown > 0.5 ? undefined : '8 7'} />
+      {shown < 0.999 && <Txt x={x + 14} y={y + 28} s={fs} w={900} anchor="start" o={0.35 * (1 - shown)}>{PDU_NAMES[level]}</Txt>}
       {shown > 0.001 && (
         <g opacity={shown}>
           <Txt x={x + 14} y={y + 28} s={fs} w={900} anchor="start">{PDU_NAMES[level]}</Txt>
@@ -1780,9 +1822,12 @@ function PduGrades({ A, P }) {
   const offIdx = (on('off3') && !on('pay4') && Number.isFinite(A.since('off3')) && A.since('off3') < 0.75) || srvOff > 0.5 ? 3 : -1
   const bellS = A.since('alerts3'), bell = on('alerts3') ? (Number.isFinite(bellS) ? bellS / 0.9 : 1) : null
   const sh2 = fi(A, 'metered2', 0.3), sh3 = fi(A, 'monitored3', 0.3), sh4 = fi(A, 'switched3', 0.3)
-  // the little rack in card slot 1
-  const rackO = fi(A, 'upright0', 0.3) * fo(A, 'protocol1', 0.3), b0 = box(0)
-  const rx = b0.x + 34, ry = b0.y + 18, rh = b0.h - 36, side = A.p('upright0', 0.6, 0.35, easeInOut)
+  // b0–b1: the MDF rack alone in the lower half; the upright PDU hangs at its side. The four cards arrive on «four»
+  const cardIn = i => fi(A, 'four2', 0.3, 0.1 + i * 0.16)
+  const rackO = fo(A, 'four2', 0.3) * (1 - 0.5 * A.p('protocol1', 0.4) * (1 - A.p('shares1', 0.3))), side = A.p('upright0', 0.7, 0.1, easeInOut)
+  const RK = P ? { x: 150, w: 190, y1: 562, u: 13.4, px: 350, nx: 388, name: [245, 592], ty: [330, 362, 398] } : { x: 370, w: 200, y1: 496, u: 10, px: 582, nx: 622, name: [352, 382], ty: [330, 362, 398] }
+  const rkTop = RK.y1 - 24 * RK.u, rkH = RK.y1 - rkTop - 16
+  const rkItems = ['ups', 'server', 'wlc', 'switch', 'manager', 'patch', 'manager', 'patch', 'fpanel'].map((kind, i) => ({ id: `r${i}`, kind, at: i ? i + 2 : 1, h: i ? 1 : 2, p: 1, o: 1, lights: 1 }))
   // ---- the band under the cards ----
   const homeO = fi(A, 'home4', 0.25) * fo(A, 'outage4', 0.3), H = P ? [308, 612] : [730, 482]
   const chO = fi(A, 'outage4', 0.3, 1) * fo(A, 'metered5', 0.35)
@@ -1814,27 +1859,33 @@ function PduGrades({ A, P }) {
       <Line x={M.ups} y={M.tagY} text="battery" s={fs} w={800} anchor="middle" o={fi(A, 'battery1', 0.2) * fo(A, 'four2', 0.3)} hi={pk(A, 'battery1', 1.2)} />
       <Line x={M.pdu} y={M.tagY} text="shares" s={fs} w={800} anchor="middle" o={A.p('shares1', 0.15) * fo(A, 'four2', 0.3)} hi={pk(A, 'shares1', 0.7)} />
       {frozen > 0.001 && <OnPill x={M.frozen[0]} y={M.frozen[1]} text="frozen" s={fs} w={800} anchor={M.frozen[2]} stroke={WARN} pad={9} o={frozen} hi={pk(A, 'freezes4', 1.2)} />}
+      {/* our own rack, with the PDU upright at its side */}
+      {rackO > 0.001 && (
+        <g opacity={rackO} data-obj="rack">
+          <RackElevation P={P} t={t} reduced={R} x={RK.x} w={RK.w} y1={RK.y1} u={RK.u} n={24} kind="rails" labels={0} items={rkItems} hatch={{ from: 11, to: 15, p: 1, o: 0.8 }} slotHi={[{ from: 1, to: 15, k: 0.9 * pk(A, 'fifteen0', 1) }]} />
+          <Line x={RK.name[0]} y={RK.name[1]} text="MDF rack" s={fs} w={800} anchor={P ? 'middle' : 'end'} />
+          {side > 0.001 && (
+            <g transform={`translate(${(60 * (1 - side)).toFixed(1)} 0)`} opacity={clamp(side * 3)} data-obj="upright PDU">
+              {glowR(RK.px, rkTop + 8, 20, rkH, Math.max(pk(A, 'upright0', 1.6, 0.5), pk(A, 'shares1', 0.7)), 5)}
+              <rect x={RK.px} y={rkTop + 8} width="20" height={rkH} rx="5" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+              {Array.from({ length: 10 }, (_, i) => <rect key={i} x={RK.px + 5} y={rkTop + 18 + (i * (rkH - 18)) / 10} width="10" height="11" rx="2" fill={BG} stroke={OK} strokeWidth="2" />)}
+            </g>
+          )}
+          <Line x={RK.nx} y={RK.ty[0]} text={P ? 'PDU: upright' : 'PDU: upright, at the side'} s={fs} w={800} o={fi(A, 'upright0', 0.2, 0.2)} hi={pk(A, 'upright0', 1.4, 0.2)} />
+          <Line x={RK.nx} y={RK.ty[1]} text="+ 0U" s={fs} w={800} o={fi(A, 'adds0', 0.2)} hi={pk(A, 'adds0', 1)} />
+          <Line x={RK.nx} y={RK.ty[2]} text="still 15U ✓" s={fs} w={900} o={A.p('fifteen0', 0.15)} hi={pk(A, 'fifteen0', 0.75)} />
+        </g>
+      )}
       {/* the four grades */}
-      <PduCard P={P} {...box(0)} level={0} o={dimO[0]} hi={Math.max(turn(0), pk(A, 'basic2', 1.2))} shown={fi(A, 'basic2', 0.3)} t={t} reduced={R}>
-        {rackO > 0.001 && (
-          <g opacity={rackO} data-obj="rack">
-            <rect x={rx} y={ry} width={P ? 76 : 70} height={rh} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.6" />
-            {Array.from({ length: 6 }, (_, i) => <rect key={i} x={rx + 9} y={ry + 8 + i * ((rh - 14) / 6)} width={P ? 58 : 52} height={(rh - 14) / 6 - 4} rx="2" fill={i < 4 ? tint(SEC, 35) : BG} stroke={SEC} strokeWidth="1.6" />)}
-            <g transform={`translate(${26 * (1 - side)} 0)`} opacity={clamp(side * 4)}><rect x={rx + (P ? 80 : 74)} y={ry + 6} width="14" height={rh - 12} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" />{Array.from({ length: 7 }, (_, i) => <rect key={i} x={rx + (P ? 84 : 78)} y={ry + 14 + i * ((rh - 26) / 7)} width="6" height="7" rx="1.5" fill={OK} />)}</g>
-            {glowR(rx + (P ? 80 : 74), ry + 6, 14, rh - 12, pk(A, 'upright0', 1.4, 0.6), 4)}
-            <Line x={rx + (P ? 106 : 100)} y={ry + 34} text="PDU" s={fs} w={800} o={side} />
-            <Line x={rx + (P ? 106 : 100)} y={ry + rh / 2 + 16} text="15U ✓" s={fs} w={900} o={A.p('fifteen0', 0.15)} hi={pk(A, 'fifteen0', 0.75)} />
-          </g>
-        )}
-      </PduCard>
-      <PduCard P={P} {...box(1)} level={1} o={dimO[1]} hi={Math.max(turn(1), pk(A, 'metered2', 1.2), pk(A, 'mix3', 1.4), pk(A, 'metered5', 1.2))} shown={sh2} t={t} reduced={R}
+      <PduCard P={P} {...box(0)} level={0} o={dimO[0] * cardIn(0)} hi={Math.max(turn(0), pk(A, 'basic2', 1.2))} shown={fi(A, 'basic2', 0.3)} t={t} reduced={R} />
+      <PduCard P={P} {...box(1)} level={1} o={dimO[1] * cardIn(1)} hi={Math.max(turn(1), pk(A, 'metered2', 1.2), pk(A, 'mix3', 1.4), pk(A, 'metered5', 1.2))} shown={sh2} t={t} reduced={R}
         needle={on('amps2') ? needle : null} amps={fi(A, 'amps2', 0.2)} limit={fi(A, 'limit2', 0.2)} limitHi={Math.max(pk(A, 'limit2', 1.2), pk(A, 'limit2k2', 0.7))} bracket={A.p('limit2', 0.5, 0.35) * fo(A, 'monitored3', 0.3)}
         q={A.p('limit2k2', 0.15) * fo(A, 'monitored3', 0.25)} ghostPlug={fi(A, 'device2', 0.25) * fo(A, 'monitored3', 0.25)} feet={fi(A, 'stand3', 0.25) * fo(A, 'rack3', 0.15)} person={P ? 0 : fi(A, 'rack3', 0.25)}
         sub="read at the rack" subO={fi(A, 'rack3', 0.2, 0.1)} subHi={Math.max(pk(A, 'rack3', 1.2), pk(A, 'metered5', 1))} tag="MDF ✓" tagO={fi(A, 'metered5', 0.2, 0.2)} />
-      <PduCard P={P} {...box(2)} level={2} o={dimO[2]} hi={Math.max(turn(2), pk(A, 'monitored3', 1.2), pk(A, 'mix3', 1.4))} shown={sh3} t={t} reduced={R}
+      <PduCard P={P} {...box(2)} level={2} o={dimO[2] * cardIn(2)} hi={Math.max(turn(2), pk(A, 'monitored3', 1.2), pk(A, 'mix3', 1.4))} shown={sh3} t={t} reduced={R}
         needle={clamp(0.5 + sway)} link={fi(A, 'monitored3', 0.4, 0.4)} bell={bell} feet={fi(A, 'stand3', 0.25, 0.2) * fo(A, 'desk3', 0.15)} sub="read at your desk" subO={fi(A, 'desk3', 0.2, 0.1)} subHi={pk(A, 'desk3', 1.2)} />
-      <PduCard P={P} {...box(3)} level={3} o={dimO[3]} hi={Math.max(turn(3), pk(A, 'switched3', 1.2), pk(A, 'pay4', 1.2), pk(A, 'switched5', 1.2))} shown={sh4} t={t} reduced={R}
-        needle={clamp(0.5 + sway)} toggles={A.p('switched3', 0.8, 0.3, lin)} offIdx={offIdx} sub="remote restarts" subO={fi(A, 'remote5', 0.2)} subHi={pk(A, 'remote5', 1.2)} />
+      <PduCard P={P} {...box(3)} level={3} o={dimO[3] * cardIn(3)} hi={Math.max(turn(3), pk(A, 'switched3', 1.2), pk(A, 'pay4', 1.2), pk(A, 'switched5', 1.2))} shown={sh4} t={t} reduced={R}
+        needle={clamp(0.5 + sway)} toggles={A.p('switched3', 0.8, 0.3, lin)} offIdx={offIdx} sub={on('remote5') ? 'remote restarts' : 'on/off remotely'} subO={fi(A, 'switched3', 0.2, 0.3)} subHi={Math.max(pk(A, 'off3', 1.2), pk(A, 'remote5', 1.2))} />
       {/* from home */}
       {homeO > 0.001 && (
         <g opacity={homeO} data-obj="home">

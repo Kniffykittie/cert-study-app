@@ -146,8 +146,8 @@ const gaugeH = P => (P ? 34 : 36)
 const ampX = (P, max, a) => { const [x0, x1] = gaugeX(P); return mix(x0, x1, a / max) }
 // { y (the bar's top), max, o, end (0..1 the rating's label), limP / limText / limHi, hatch 0..1, hatchHi, val (amps), tone 'warn',
 //   red 0..1 (the part past the limit), ghost (amps, outline), ghostO, load (label under the fill's end), loadO, endHi, freeHi (the space up to the limit),
-//   sliver 0..1 (a thin hatched extra), br { o, warm, flip } — the breaker at the bar's end }
-function AmpGauge({ P, y, max, o = 1, end = 1, endHi = 0, limP = 1, limText, limO = 1, limHi = 0, hatch = 1, hatchHi = 0, val = 0, tone, red = 0, ghost, ghostO = 0, load, loadO = 1, loadX, loadDy = 0, freeHi = 0, sliver = 0, warmEnd = 0, br, t = 0, reduced }) {
+//   limRing / endRing 0..1 (b6: the limit ringed green, the rating ringed amber and dashed), sliver 0..1 (a thin hatched extra), br { o, warm, flip } — the breaker at the bar's end }
+function AmpGauge({ P, y, max, o = 1, end = 1, endHi = 0, limP = 1, limText, limO = 1, limHi = 0, hatch = 1, hatchHi = 0, val = 0, tone, red = 0, ghost, ghostO = 0, load, loadO = 1, loadX, loadDy = 0, freeHi = 0, sliver = 0, warmEnd = 0, br, limRing = 0, endRing = 0 }) {
   if (!(o > 0.001)) return null
   const [x0, x1] = gaugeX(P), h = gaugeH(P), lim = max * 0.8, X = a => ampX(P, max, a), fs = P ? 19 : 20
   const v = clamp(val, 0, max), blue = tint('var(--accent-blue)', 62)
@@ -176,6 +176,8 @@ function AmpGauge({ P, y, max, o = 1, end = 1, endHi = 0, limP = 1, limText, lim
         </g>
       )}
       {limText && <Txt x={X(lim)} y={y - 15} s={fs + 1} w={800} o={limO}>{limText}</Txt>}
+      {limRing > 0.001 && limText && <rect x={X(lim) - bw(limText, fs + 1) / 2 - (P ? 3 : 7)} y={y - 36} width={bw(limText, fs + 1) + (P ? 6 : 14)} height="28" rx="14" fill="none" stroke={OK} strokeWidth="2.8" opacity={limRing} />}
+      {endRing > 0.001 && <rect x={x1 - bw(`${max} A`, fs + 1) - (P ? 1 : 5)} y={y - 36} width={bw(`${max} A`, fs + 1) + (P ? 7 : 14)} height="28" rx="14" fill="none" stroke={WARN} strokeWidth="2.8" strokeDasharray="6 5" opacity={endRing} />}
       {end > 0.001 && (
         <g opacity={end}>
           <Glow x={x1 - bw(`${max} A`, fs + 1) - 2} y={y - 34} w={bw(`${max} A`, fs + 1) + 4} h={26} k={endHi} />
@@ -279,15 +281,16 @@ function AmpsRule({ A, P }) {
   // ---- b1–b2: the hallway and the three words
   const hallO = pp(A, 'hallway1', 0.4) * (1 - pp(A, 'full3', 0.35)), slotO = pp(A, 'load1', 0.35, 0.4) * (1 - pp(A, 'full3', 0.35))
   const crowd = pp(A, 'carts2', 1.5)
+  const vals = 1 - pp(A, 'carts2', 0.35) // the worked numbers are for four carts: they leave when more squeeze in
   if (slotO > 0.001) {
     const sx = P ? 40 : 80, ys = P ? [376, 426, 476] : [374, 414, 454], s = P ? 21 : 23
     els.push(<Txt key="pl" x={sx} y={P ? 94 : 112} s={P ? 22 : 24} w={800} anchor="start" o={slotO}>power load</Txt>)
-    ;[['watts1', 'watts = boxes a minute: 12', 'watts'], ['volts1', 'volts = boxes per cart: 3', 'volts'], ['amps1', 'amps = carts a minute: 4', 'amps']].forEach(([k, text], i) => {
+    ;[['watts1', 'watts = boxes a minute: 12', 'watts'], ['volts1', 'volts = boxes per cart: 3', 'volts'], ['amps1', 'amps = carts a minute: 4', 'amps']].forEach(([k, text, word], i) => {
       const p = tpc(A, k, text, 0, 26)
       els.push(
-        <g key={k} opacity={slotO}>
+        <g key={k} opacity={slotO * vals}>
           <Glow x={sx - 4} y={ys[i] - s} w={bw(text, s) + 4} h={s + 10} k={bmp(A, k, 1.6)} />
-          <path d={`M ${sx} ${ys[i] + 8} L ${sx + 330} ${ys[i] + 8}`} stroke={SEC} strokeWidth="2" strokeDasharray="6 6" opacity={1 - p} />
+          <Txt x={sx} y={ys[i]} s={s} w={800} anchor="start" fill={SEC} o={0.6 * (p > 0.02 ? 0 : 1)}>{word}</Txt>
           <Txt x={sx} y={ys[i]} s={s} w={800} anchor="start">{typ(text, p)}</Txt>
         </g>,
       )
@@ -302,11 +305,13 @@ function AmpsRule({ A, P }) {
     els.push(<OnPill key="wire" x={P ? 350 : 520} y={P ? 146 : 166} text="= the wire" s={P ? 20 : 22} w={800} stroke={PRI} o={hallO * pp(A, 'hallway2', 0.3, 0.2)} hi={bmp(A, 'hallway2', 1.4, 0.2)} />)
     els.push(<OnPill key="brk" x={P ? 146 : 212} y={P ? 146 : 166} text="= the breaker" s={P ? 20 : 22} w={800} stroke={WARN} o={hallO * pp(A, 'door2', 0.3, 0.35)} />)
   }
+  const mt = 'more carts = more amps'
+  els.push(<Txt key="more" x={P ? 270 : 480} y={P ? 446 : 418} s={P ? 26 : 32} w={800} fill={WARN} o={slotO}>{typ(mt, tpc(A, 'carts2', mt, 0.35, 26))}</Txt>)
   // ---- the formula: large in b2, small from b3
   const ft = 'amps = watts ÷ volts', fk = pp(A, 'full3', 0.4), fp = tpc(A, 'equals2', ft, 0, 26)
   const fO = pp(A, 'equals2', 0.1) * (1 - pp(A, 'print8', 0.3)) * (P ? 1 - io(A, 'ups4', 'mdf5', 0.3, 0.3) : 1)
-  els.push(<Txt key="f" x={P ? 270 : mix(400, 480, fk)} y={P ? mix(566, 638, fk) : mix(508, 510, fk)} s={mix(P ? 27 : 32, P ? 20 : 22, fk)} w={800} fill={fk > 0.6 ? SEC : PRI} o={fO}>{typ(ft, fp)}</Txt>)
-  els.push(<Txt key="fx" x={P ? 270 : 700} y={P ? 608 : 508} s={P ? 25 : 30} w={800} o={pp(A, 'divided2', 0.25, 0.35) * (1 - pp(A, 'full3', 0.3))}>12 ÷ 3 = 4</Txt>)
+  els.push(<Txt key="f" x={P ? 270 : mix(400, 480, 1 - vals)} y={P ? mix(mix(566, 520, 1 - vals), 638, fk) : mix(mix(508, 484, 1 - vals), 510, fk)} s={mix(P ? 27 : 32, P ? 20 : 22, fk)} w={800} fill={fk > 0.6 ? SEC : PRI} o={fO}>{typ(ft, fp)}</Txt>)
+  els.push(<Txt key="fx" x={P ? 270 : 700} y={P ? 608 : 508} s={P ? 25 : 30} w={800} o={pp(A, 'divided2', 0.25, 0.35) * vals}>12 ÷ 3 = 4</Txt>)
 
   // ---- b3–b8: the gauges
   const g1O = pp(A, 'full3', 0.4, 0.35) * (1 - pp(A, 'mdf5', 0.35)), g1y = P ? 190 : 200
@@ -337,7 +342,7 @@ function AmpsRule({ A, P }) {
   const wi = 13 * pp(A, 'thirteen7', 0.9), vis = whatIf > 0.5 ? wi : real
   if (g2O > 0.001) {
     els.push(<AmpGauge key="g2" P={P} y={g2y} max={15} o={g2O} endHi={bmp(A, 'under7k2', 1.6)} limText="12 A" limO={pp(A, 'twelve4', 0.3)} limP={pp(A, 'fifteen4', 0.4)} limHi={bmp(A, 'twelve4', 1.4) + bmp(A, 'twelve6', 2.0)}
-      val={vis} tone={whatIf > 0.5 ? 'warn' : undefined} ghost={7.75} ghostO={whatIf} hatchHi={io(A, 'over7', 'print8', 0.3, 0.3)} load={whatIf > 0.5 ? '13 A' : '7.75 A'} loadX={whatIf > 0.5 ? ampX(P, 15, 13) : ampX(P, 15, 7.75)}
+      val={vis} tone={whatIf > 0.5 ? 'warn' : undefined} ghost={7.75} ghostO={whatIf} hatchHi={io(A, 'over7', 'print8', 0.3, 0.3)} limRing={io(A, 'compared6', 'watch7', 0.3, 0.3)} endRing={io(A, 'offer6', 'watch7', 0.25, 0.3)} load={whatIf > 0.5 ? '13 A' : '7.75 A'} loadX={whatIf > 0.5 ? ampX(P, 15, 13) : ampX(P, 15, 7.75)}
       loadO={whatIf > 0.5 ? pp(A, 'thirteen7', 0.3, 0.6) * (1 - pp(A, 'print8', 0.2)) : pp(A, 'seven6', 0.3, 0.7) * (A.b === 8 ? pp(A, 'print8', 0.3, 0.3) : 1)} freeHi={A.b === 8 ? bmp(A, 'margin8', 1.8) : bmp(A, 'fits6', 1.4)} sliver={pp(A, 'higher8', 0.35)} br={{}} />)
     const tg = 'MDF circuit', tg2 = ' · 120 V · 15 A'
     els.push(<Txt key="tg" x={tx} y={P ? 148 : 152} s={P ? 21 : 23} w={800} anchor="start" o={pp(A, 'mdf5', 0.3, 0.4)}>{tg + typ(tg2, tpc(A, 'volts5', tg2, 0, 22))}</Txt>)
@@ -355,6 +360,25 @@ function AmpsRule({ A, P }) {
   els.push(<Txt key="pct" x={P ? 262 : 660} y={P ? 380 : cY} s={P ? 22 : 26} w={800} o={pct}>{typ(pt, tpc(A, 'sixtyfive6', pt, 0, 22))}</Txt>)
   els.push(<OkDot key="ok" x={P ? 366 : 772} y={P ? 373 : cY - 9} r={P ? 12 : 14} o={pp(A, 'fits6', 0.2) * (1 - pp(A, 'watch7', 0.3)) + pp(A, 'print8', 0.3, 0.35)} />)
   els.push(burstAt(A, 'fits6', P ? 366 : 772, P ? 373 : cY - 9, { color: OK }))
+  // b6: which number to compare with
+  const cmpO = io(A, 'compared6', 'watch7', 0.3, 0.3), c6y = P ? 494 : 428, offer = pp(A, 'offer6', 0.3)
+  if (cmpO > 0.001) {
+    const choice = (key, x, text, c, k, dash) => (
+      <g key={key} opacity={k}>
+        <rect x={x - (P ? 62 : 74)} y={c6y - (P ? 27 : 31)} width={P ? 124 : 148} height={P ? 54 : 62} rx="12" fill={tint(c, 16)} stroke={c} strokeWidth="3" strokeDasharray={dash ? '8 6' : undefined} />
+        <Txt x={x - (dash ? 0 : 14)} y={c6y + (P ? 10 : 12)} s={P ? 28 : 34} w={900}>{text}</Txt>
+      </g>
+    )
+    els.push(
+      <g key="cmp" opacity={cmpO}>
+        <Txt x={P ? 270 : 180} y={P ? c6y - 46 : c6y + 9} s={P ? 22 : 24} w={800} anchor={P ? 'middle' : 'start'}>compare with</Txt>
+        {choice('twelve', P ? 170 : 430, '12 A', OK, 1)}
+        <OkDot x={P ? 214 : 484} y={c6y} r={P ? 12 : 14} o={pp(A, 'compared6', 0.2, 0.3)} />
+        {choice('fifteen', P ? 370 : 640, '15 A', WARN, offer, true)}
+        <Txt x={P ? 370 : 732} y={P ? c6y + 56 : c6y + 8} s={P ? 20 : 22} w={800} fill={WARN} anchor={P ? 'middle' : 'start'} o={offer}>tempting</Txt>
+      </g>,
+    )
+  }
   // b7
   els.push(<TagPill key="wi" x={P ? 506 : 840} y={P ? 141 : 145} text="what if" anchor="end" warn={1} o={whatIf} />)
   const nx = P ? 500 : 840, ny = P ? 278 : 296
@@ -362,6 +386,8 @@ function AmpsRule({ A, P }) {
   els.push(<Txt key="ov" x={nx} y={ny} s={P ? 20 : 22} w={800} anchor="end" fill={WARN} o={io(A, 'over7', 'print8', 0.25, 0.3, 0.15)}>over the limit</Txt>)
   // b8: the band
   const st = 'strictly: VA ÷ volts', ex = 'exam: watts ÷ volts', by = P ? 596 : 446
+  const sp = 'small print: it can wait'
+  els.push(<Txt key="sp" x={P ? 270 : 480} y={by - 34} s={P ? 20 : 21} w={700} fill={SEC} o={io(A, 'print8', 'exam8', 0.2, 0.25)}>{typ(sp, tpc(A, 'print8', sp, 0, 18))}</Txt>)
   els.push(<TagPill key="st" x={P ? 270 : 480} y={by} text={st} anchor="middle" dashed s={P ? 21 : 23} w={P ? 280 : 300} p={tpc(A, 'va8', st, 0, 26)} o={io(A, 'va8', 'exam8', 0.2, 0.2)} />)
   els.push(<TagPill key="ex" x={P ? 270 : 480} y={by} text={ex} anchor="middle" s={P ? 21 : 23} w={P ? 280 : 300} p={tpc(A, 'exam8', ex, 0.1, 26)} o={pp(A, 'exam8', 0.25, 0.1)} glow={bmp(A, 'exam8', 1.6, 0.3)} />)
   return <g>{els}</g>
@@ -420,16 +446,32 @@ function InputLabel({ x, y, w, h, head, input, inputP = 1, tag, tagO = 0, o = 1,
 
 function VoltsHigher({ A, P }) {
   const t = clock(A), reduced = A.reduced, els = [], fs = P ? 19 : 20
-  const X = a => ampX(P, 20, a), y1 = P ? 192 : 204, y2 = P ? 322 : 324, gh = gaugeH(P), cs = P ? 21 : 26, cx = P ? 40 : 120
+  const X = a => ampX(P, 20, a), lift = pp(A, 'eight3', 0.6) * (1 - pp(A, 'stays6', 0.5)), y1 = P ? mix(192, 142, lift) : mix(204, 134, lift), y2 = P ? mix(322, 258, lift) : mix(324, 250, lift), gh = gaugeH(P), cs = P ? 21 : 26, cx = P ? 40 : 120
   // ---- b0: amps' gauge, half-time, the formula
   const b0 = 1 - pp(A, 'outlet1', 0.4)
   if (b0 > 0.001) {
-    const over = pp(A, 'more0', 0.9), down = pp(A, 'down0', 0.9)
-    els.push(<AmpGauge key="g0" P={P} y={P ? 190 : 200} max={20} o={b0} limText="16 A" val={12 + 7 * over - 8.5 * down} tone={over > 0.45 && down < 0.4 ? 'warn' : undefined} hatchHi={io(A, 'more0', 'down0', 0.5, 0.4, 0.3)} br={{}} />)
-    const hO = b0 * io(A, 'half0', 'arithmetic0', 0.3, 0.4, 0, 2.6)
-    els.push(<OnPill key="ht" x={P ? 270 : 480} y={P ? 66 : 62} text="half-time ✓" s={P ? 24 : 27} w={900} stroke={OK} fill={PRI} o={hO} hi={bmp(A, 'half0', 1.2)} />)
-    ;['✓ 1', '✓ Dana', '✓ 2'].forEach((c, i) => els.push(<OnPill key={`h${i}`} x={(P ? 270 : 480) + (i - 1) * 110} y={P ? 116 : 116} text={c} s={P ? 20 : 22} w={800} stroke={SEC} o={b0 * pp(A, 'arithmetic0', 0.2, i * 0.2) * (1 - pp(A, 'arithmetic0', 0.4, 2.6))} />))
-    const s = P ? 29 : 42, fy = P ? 356 : 352, k1 = down, k2 = pp(A, 'raise0', 0.6)
+    // the MDF's own gauge from amps (7.75 A of 12 A on a 15 A circuit); from «more» it stands for a rack that needs too much
+    const over = pp(A, 'more0', 0.9), down = pp(A, 'down0', 0.9), g0y = P ? 232 : 240
+    els.push(<AmpGauge key="g0" P={P} y={g0y} max={15} o={b0} limText="12 A" val={7.75 + 6.5 * over - 7 * down} tone={over > 0.6 && down < 0.4 ? 'warn' : undefined} hatchHi={io(A, 'more0', 'down0', 0.5, 0.4, 0.3)} br={{}} />)
+    els.push(<OnPill key="ht" x={P ? 270 : 480} y={P ? 66 : 62} text="half-time ✓" s={P ? 24 : 27} w={900} stroke={OK} fill={PRI} o={b0 * io(A, 'half0', 'more0', 0.3, 0.4)} hi={bmp(A, 'half0', 1.2)} />)
+    // the list → watts → UPS → amps, each on its word
+    const chain = [['list0', null, P ? 46 : 160], ['turned0', '930 W', P ? 142 : 340], ['ups0', '1,500 VA UPS', P ? 298 : 560], ['amps0', '7.75 A', P ? 460 : 780]], cS0 = P ? 20 : 25, cy0 = P ? 132 : 134, chO = b0 * (1 - pp(A, 'more0', 0.4))
+    chain.forEach(([k, text, x], i) => {
+      const o = chO * pp(A, k, 0.3), half = q => (q[1] ? (bw(q[1], cS0) * 0.98) / 2 + 9 : 18)
+      if (i) {
+        const pr = chain[i - 1], xa = pr[2] + half(pr) + 5, xb = x - half(chain[i]) - 6
+        els.push(<path key={`ca${i}`} d={`M ${xa} ${cy0} L ${xb} ${cy0} M ${xb - 7} ${cy0 - 6} L ${xb} ${cy0} L ${xb - 7} ${cy0 + 6}`} fill="none" stroke={SEC} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity={o} />)
+      }
+      els.push(text
+        ? <OnPill key={`ch${i}`} x={x} y={cy0 + cS0 * 0.36} text={text} s={cS0} w={800} stroke={PRI} o={o} hi={bmp(A, k, 1.2)} />
+        : (
+          <g key="chl" opacity={o} transform={`translate(${x} ${cy0}) scale(${P ? 0.95 : 1.15})`} data-obj="device list">
+            <rect x="-17" y="-22" width="34" height="44" rx="4" fill={SURF} stroke={PRI} strokeWidth="2.6" />
+            {[-12, -2, 8].map(dy => <path key={dy} d={`M -10 ${dy} L -8 ${dy} M -3 ${dy} L 10 ${dy}`} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" />)}
+          </g>
+        ))
+    })
+    const s = P ? 29 : 42, fy = P ? 386 : 384, k1 = down, k2 = pp(A, 'raise0', 0.6)
     els.push(<Glow key="fg" x={(P ? 270 : 480) - (P ? 160 : 232)} y={fy - s} w={P ? 320 : 464} h={s * 1.45} k={b0 * bmp(A, 'divided0', 1.8)} />)
     els.push(
       <text key="f0" x={P ? 270 : 480} y={fy} fontWeight="800" textAnchor="middle" opacity={b0} fill={PRI} fontSize={s}>
@@ -449,7 +491,7 @@ function VoltsHigher({ A, P }) {
       glyph={(x, y) => <GlyphAt kind="globe" x={x} y={y} s={gs} c={PRI} />} />)
   }
   // ---- b2–b6: the bigger rack
-  const tagO = pp(A, 'bigger2', 0.3, 0.2), w2 = ' · 2,400 W', tx = P ? 72 : 104, ty = P ? 96 : 110
+  const tagO = pp(A, 'bigger2', 0.3, 0.2), w2 = ' · 2,400 W', tx = P ? 72 : 104, ty = P ? mix(96, 66, lift) : mix(110, 64, lift)
   if (tagO > 0.001) {
     els.push(<GlyphAt key="rk" kind="rack" x={P ? 44 : 72} y={ty - 7} s={P ? 0.85 : 0.95} c={SEC} />)
     els.push(<Txt key="rt" x={tx} y={ty} s={P ? 21 : 24} w={800} anchor="start" o={tagO}>{`bigger rack${typ(w2, tpc(A, 'twentyfour2', w2))}`}</Txt>)
@@ -458,12 +500,12 @@ function VoltsHigher({ A, P }) {
   const stays = pp(A, 'stays6', 0.4), back3 = pp(A, 'eight3', 0.4), trip = pp(A, 'trip2', 0.2) * (1 - back3), cut = pp(A, 'trip2', 0.45, 0.1) * (1 - back3)
   const split = pp(A, 'split6', 0.8), run1 = 20 * pp(A, 'amps2', 1.2) * (1 - cut)
   const v1 = A.b < 6 ? run1 : mix(20, 10, split)
-  const pastRed = pp(A, 'over2', 0.35) * (1 - cut) * (1 - stays)
+  const pastRed = pp(A, 'over2', 0.35) * (1 - cut) * (1 - back3)
   const hours = io(A, 'hours2', 'eight3', 0.3, 0.3)
   const warm = pp(A, 'hours2', 1.6) * (1 - pp(A, 'trip2', 0.8, 0.6))
   const g1O = pp(A, 'circuit2', 0.4)
   if (g1O > 0.001) {
-    els.push(<AmpGauge key="g1" P={P} y={y1} max={20} o={g1O} endHi={bmp(A, 'circuit2', 1.2)} limText="16 A" limO={pp(A, 'sixteen2', 0.2)} limP={pp(A, 'circuit2', 0.4)} limHi={bmp(A, 'sixteen2', 1.6)} val={v1} tone={v1 > 16.2 ? 'warn' : undefined} red={pastRed}
+    els.push(<AmpGauge key="g1" P={P} y={y1} max={20} o={g1O} endHi={bmp(A, 'circuit2', 1.2)} limText="16 A" limO={pp(A, 'sixteen2', 0.2)} limP={pp(A, 'circuit2', 0.4)} limHi={bmp(A, 'sixteen2', 1.6)} val={v1} tone={v1 > 16.2 ? 'warn' : undefined} red={pastRed} hatchHi={back3 * (1 - stays)}
       ghost={20} ghostO={cut} br={{ warm, flip: trip }} />)
     els.push(<ClockFace key="ck" x={P ? 496 : 900} y={P ? 158 : 160} r={P ? 15 : 17} o={hours} turn={Number.isFinite(since(A, 'hours2')) ? since(A, 'hours2') * 0.8 : 0} />)
   }
@@ -472,6 +514,8 @@ function VoltsHigher({ A, P }) {
   if (g2O > 0.001) {
     els.push(<AmpGauge key="g2" P={P} y={y2} max={20} o={g2O} limText="16 A" val={v2} freeHi={pp(A, 'more4', 0.6) * (1 - pp(A, 'plug5', 0.4))} br={{}} />)
   }
+  const ol = 'over the limit'
+  els.push(<Txt key="ol" x={gaugeX(P)[1]} y={y1 + gh + 27} s={P ? 20 : 22} w={800} anchor="end" fill={WARN} o={pp(A, 'eight3', 0.3, 0.4) * (1 - stays)}>{ol}</Txt>)
   // voltage tags over each gauge
   const vx = P ? 318 : 560
   els.push(<OnPill key="v1" x={vx} y={y1 - 16} text="120 V" s={P ? 20 : 22} w={800} stroke={SEC} o={pp(A, 'volts2', 0.25)} hi={bmp(A, 'volts2', 1.2)} />)
@@ -482,15 +526,14 @@ function VoltsHigher({ A, P }) {
   const wattsW = bw('2,400', cs)
   if (w4 > 0.001) [y1, y2].forEach((y, i) => els.push(<Glow key={`wg${i}`} x={cx - 3} y={y - 15 - cs} w={wattsW} h={cs + 9} k={w4} />))
   els.push(<CalcText key="c1" x={cx} y={y1 - 15} s={cs} anchor="start" o={cO * pp(A, 'volts2', 0.25, 0.3)} parts={[['2,400 ÷ 120'], [pp(A, 'amps2', 0.1, 0.4) > 0.5 ? ' = 20 A' : '']]} />)
-  els.push(<CalcText key="c2" x={cx} y={y2 - 15} s={cs} anchor="start" o={cO * pp(A, 'divided3', 0.25)} parts={[['2,400 ÷ 208']]} />)
+  els.push(<CalcText key="c2" x={cx} y={y2 - 15} s={cs} anchor="start" o={cO * pp(A, 'divided3', 0.25)} parts={[['2,400 ÷ 208'], [pp(A, 'eleven3', 0.1) > 0.5 ? ' ≈ 11.5 A' : '']]} />)
   const ten = '1,200 ÷ 120 = 10 A'
   ;[y1, y2].forEach((y, i) => {
     els.push(<CalcText key={`t${i}`} x={cx} y={y - 15} s={cs} anchor="start" o={pp(A, 'ten6', 0.3, i * 0.25)} parts={[[ten]]} />)
     els.push(<OkDot key={`to${i}`} x={P ? 254 : 396} y={y - (P ? 22 : 24)} r={P ? 11 : 14} o={pp(A, 'fits6', 0.2, i * 0.15)} />)
   })
   // readings under gauge 2
-  const rO = 1 - stays, ry = y2 + gh + 27
-  els.push(<Txt key="r1" x={P ? 250 : 535} y={ry} s={P ? 21 : 23} w={800} o={rO * pp(A, 'eleven3', 0.25, 0.7)}>≈ 11.5 A</Txt>)
+  const rO = (1 - stays) * (P ? 1 - pp(A, 'amps4', 0.25) + pp(A, 'plug5', 0.3, 0.3) : 1), ry = y2 + gh + 27
   const p72 = '≈ 72% of 16 A'
   els.push(<Txt key="r2" x={P ? 332 : 634} y={ry} s={P ? 20 : 22} w={800} anchor="start" o={rO}>{typ(p72, tpc(A, 'seventytwo3', p72))}</Txt>)
   els.push(<OkDot key="r3" x={P ? 492 : 812} y={ry - 7} r={P ? 11 : 13} o={rO * pp(A, 'fits3', 0.2)} />)
@@ -498,36 +541,40 @@ function VoltsHigher({ A, P }) {
   // b3: the same sixty boxes, twice
   const laneO = 1 - pp(A, 'plug5', 0.35)
   if (laneO > 0.001) {
-    const p1 = pp(A, 'carts3', 0.6, 0, lin), p2 = pp(A, 'same3', 1.5, 0.1, lin), l1 = P ? '120 V: 20 carts, 3 boxes each' : '120 V', l2 = P ? '208 V: 12 carts, 5 boxes each' : '208 V'
-    const cap = 'the same 60 boxes'
-    els.push(<Txt key="l1" x={40} y={P ? 456 : 436} s={P ? 20 : 21} w={800} anchor="start" o={laneO}>{typ(l1, tpc(A, 'carts3', l1, 0, 40))}</Txt>)
-    els.push(<Txt key="l2" x={40} y={P ? 550 : 479} s={P ? 20 : 21} w={800} anchor="start" o={laneO}>{typ(l2, tpc(A, 'same3', l2, 0, 40))}</Txt>)
-    if (p1 > 0.001) els.push(<CartLane key="cl1" x={P ? 40 : 114} y={P ? 486 : 438} n={20} per={3} u={P ? 11 : 9} pitch={P ? 46 : 40} cols={P ? 10 : 20} rowH={27} p={p1} o={laneO} />)
-    if (p2 > 0.001) els.push(<CartLane key="cl2" x={P ? 40 : 114} y={P ? 580 : 482} n={12} per={5} u={P ? 11 : 9} pitch={P ? 76 : 66.6} cols={P ? 6 : 12} rowH={27} p={p2} o={laneO} />)
-    els.push(<Txt key="cap" x={P ? 270 : 474} y={P ? 640 : 511} s={P ? 20 : 21} w={800} o={laneO * pp(A, 'same3', 0.3, 1.4)}>{cap}</Txt>)
+    // four rows of carts against three, big enough to count: side by side on desktop, stacked on phones
+    const p1 = pp(A, 'carts3', 0.6, 0, lin), p2 = pp(A, 'same3', 1.5, 0.1, lin), l1 = '120 V: 20 carts, 3 boxes each', l2 = '208 V: 12 carts, 5 boxes each'
+    const cap = 'the same 60 boxes', lo = laneO * (1 - 0.55 * pp(A, 'heat4', 0.5))
+    const x2 = P ? 40 : 480, ly1 = P ? 354 : 358, ly2 = P ? 510 : 358, u = P ? 17 : 18, rh = P ? 29 : 31
+    els.push(<Txt key="l1" x={P ? 40 : 72} y={ly1} s={P ? 20 : 21} w={800} anchor="start" o={lo}>{typ(l1, tpc(A, 'carts3', l1, 0, 40))}</Txt>)
+    els.push(<Txt key="l2" x={x2} y={ly2} s={P ? 20 : 21} w={800} anchor="start" o={lo}>{typ(l2, tpc(A, 'same3', l2, 0, 40))}</Txt>)
+    if (p1 > 0.001) els.push(<CartLane key="cl1" x={P ? 40 : 72} y={ly1 + 38} n={20} per={3} u={u} pitch={P ? 70 : 74} cols={5} rowH={rh} p={p1} o={lo} />)
+    if (p2 > 0.001) els.push(<CartLane key="cl2" x={x2} y={ly2 + 38} n={12} per={5} u={u} pitch={P ? 116 : 112} cols={4} rowH={rh} p={p2} o={lo} />)
+    els.push(<Txt key="cap" x={P ? 270 : 700} y={P ? 640 : 503} s={P ? 20 : 23} w={800} o={lo * pp(A, 'same3', 0.3, 1.4)}>{cap}</Txt>)
   }
   // b4: equal heat, fewer amps
   const hO = pp(A, 'heat4', 0.5) * (1 - pp(A, 'plug5', 0.35)), hx = P ? 56 : 132
   if (hO > 0.001) {
     ;[y1, y2].forEach((y, i) => els.push(<HeatWaves key={`hw${i}`} x={hx} y={y + gh + 32} n={P ? 3 : 4} dx={24} h={P ? 14 : 18} s={P ? 0.8 : 0.9} o={hO} t={t} reduced={reduced} />))
-    const ht = 'heat in the room'
-    els.push(<Txt key="ht" x={P ? 130 : 230} y={y1 + gh + 27} s={P ? 19 : 21} w={700} anchor="start" o={hO}>{typ(ht, tpc(A, 'heat4', ht, 0.2, 30))}</Txt>)
-    if (!P) els.push(<Txt key="ht2" x={230} y={y2 + gh + 27} s={21} w={700} anchor="start" o={hO * pp(A, 'heat4', 0.3, 0.9)}>the same heat</Txt>)
+    const ht = P ? 'same heat' : 'same heat in the room'
+    ;[y1, y2].forEach((y, i) => els.push(<Txt key={`ht${i}`} x={P ? 130 : 236} y={y + gh + 27} s={P ? 20 : 22} w={700} anchor="start" o={hO}>{typ(ht, tpc(A, 'heat4', ht, 0.2 + i * 0.5, 30))}</Txt>))
   }
-  const bO = pp(A, 'amps4', 0.4) * (1 - pp(A, 'plug5', 0.35)), by = P ? 248 : 262
+  // the amps that went away: inside the 208 V bar, from 20 A back to 11.5 A
+  const bO = pp(A, 'amps4', 0.4) * (1 - pp(A, 'plug5', 0.35)), by = y2 + gh / 2
   if (bO > 0.001) {
-    const a = P ? 468 : 838, z = mix(a, X(11.54) + 4, pp(A, 'amps4', 0.7))
-    els.push(<g key="br" opacity={bO}><path d={`M ${a} ${by} L ${z} ${by} M ${z + 9} ${by - 6} L ${z} ${by} L ${z + 9} ${by + 6}`} fill="none" stroke={PRI} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></g>)
-    els.push(<OnPill key="fa" x={P ? 394 : 690} y={by + 7} text="fewer amps" s={P ? 20 : 22} w={800} stroke={PRI} o={bO} />)
+    const a = gaugeX(P)[1] - 10, z = mix(a, X(11.54) + 8, pp(A, 'amps4', 0.8))
+    els.push(<g key="br" opacity={bO}><path d={`M ${a} ${by} L ${z} ${by} M ${z + 10} ${by - 7} L ${z} ${by} L ${z + 10} ${by + 7}`} fill="none" stroke={PRI} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></g>)
+    if (P) els.push(<Txt key="fa" x={gaugeX(P)[1]} y={y2 + gh + 27} s={20} w={800} anchor="end" o={bO}>fewer amps</Txt>)
+    else els.push(<OnPill key="fa" x={(X(11.54) + X(16)) / 2 + 4} y={by + 7} text="fewer amps" s={19} w={800} o={bO} pad={5} />)
   }
   // b5: read the label
   const lO = pp(A, 'plug5', 0.4, 0.3) * (1 - stays), sl = (1 - pp(A, 'plug5', 0.5, 0.3)) * 40
   if (lO > 0.001) {
-    const in1 = 'INPUT 100–240 V', c1 = P ? [40, 420 + sl, 460, 96] : [120, 408 + sl, 380, 100], c2 = P ? [40, 534, 460, 90] : [530, 408, 310, 100]
+    const in1 = 'INPUT 100–240 V', c1 = P ? [40, 366 + sl, 460, 104] : [120, 356 + sl, 380, 108], c2 = P ? [40, 490, 460, 100] : [530, 356, 310, 108]
     els.push(<InputLabel key="i1" x={c1[0]} y={c1[1]} w={c1[2]} h={c1[3]} head="power supply" input={in1} inputP={tpc(A, 'hundred5k2', in1)} tag="auto-ranging" tagO={pp(A, 'autoranging5', 0.3)} o={lO} mag={pp(A, 'label5', 0.35)} hi={bmp(A, 'label5', 1.4)} s={P ? 20 : 21} />)
     els.push(<InputLabel key="i2" x={c2[0]} y={c2[1]} w={c2[2]} h={c2[3]} head="another one" input="INPUT 115 V" warn o={lO * pp(A, 'most5k2', 0.35)} mag={pp(A, 'label5', 0.35, 0.2)} s={P ? 20 : 21} />)
   }
   // b6
+  ;[y1, y2].forEach((y, i) => els.push(<Txt key={`cn${i}`} x={cx} y={y + gh + 27} s={P ? 20 : 22} w={700} fill={SEC} anchor="start" o={pp(A, 'split6', 0.3, i * 0.2)}>{`circuit ${i + 1}`}</Txt>))
   els.push(<TagPill key="bk" x={P ? 270 : 480} y={P ? 251 : 262} text="backup?" anchor="middle" warn={1} s={P ? 21 : 24} o={pp(A, 'backup6', 0.2)} glow={bmp(A, 'backup6', 1.4)} />)
   return <g>{els}</g>
 }
@@ -565,6 +612,9 @@ function HeatBtu({ A, P }) {
   els.push(<DockChip key="c1" P={P} text="✓ 3 · ≈ 3,200 BTU/h" mark="done" o={done} hi={bmp(A, 'done3', 0.9)} />)
   const picO = 1 - pp(A, 'power4', 0.4)
   if (picO > 0.001) {
+    // b0 is the picture alone, large in the middle; it moves aside, and its heat dims, when the rows start
+    const hero = 1 - pp(A, 'one1', 0.6), calm = 1 - 0.6 * pp(A, 'one1', 0.8) * (1 - io(A, 'cooling2', 'mdf3', 0.5, 0.5)), PC = P ? { from: [278, 130], to: [270, 330], z: 1.02 } : { from: [230, 200], to: [480, 290], z: 1.5 }
+    const hz = mix(1, PC.z, hero), hx = mix(PC.from[0], PC.to[0], hero) - PC.from[0] * hz, hy = mix(PC.from[1], PC.to[1], hero) - PC.from[1] * hz
     // ---- the picture: watts in, heat out, the air conditioner carries it off
     const core = P ? [390, 130] : [110, 290], ac = P ? [130, 120] : [320, 140], plate = P ? [496, 130] : [256, 290]
     const cord = P ? [[474, 130], [448, 130]] : [[232, 290], [168, 290]]
@@ -574,38 +624,36 @@ function HeatBtu({ A, P }) {
     const g = []
     g.push(<Wire key="cord" pts={cord} t={t} reduced={reduced} on={flow} gap={20} speed={44} w={4.5} />)
     g.push(<Outlet key="plate" x={plate[0]} y={plate[1]} s={P ? 0.76 : 0.95} lit={bmp(A, 'watt0', 1.4)} />)
-    g.push(<AirStream key="heat" pts={cool > 0.5 ? up : local} wavy o={rise} p={cool > 0.5 ? Math.max(P ? 0.3 : 0.4, cool) : rise} t={t} reduced={reduced} thick={0.8} c={WARN} speed={36} />)
-    if (!P) g.push(<AirStream key="heat2" pts={cool > 0.5 ? [[142, 262], [142, 212], [190, 172], [254, 160]] : [[142, 262], [142, 194]]} wavy o={rise} p={cool > 0.5 ? Math.max(0.4, cool) : rise} t={t + 0.6} reduced={reduced} thick={0.8} c={WARN} speed={36} />)
+    g.push(<AirStream key="heat" pts={cool > 0.5 ? up : local} wavy o={rise * calm} p={cool > 0.5 ? Math.max(P ? 0.3 : 0.4, cool) : rise} t={t} reduced={reduced} thick={0.8} c={WARN} speed={36} />)
+    if (!P) g.push(<AirStream key="heat2" pts={cool > 0.5 ? [[142, 262], [142, 212], [190, 172], [254, 160]] : [[142, 262], [142, 194]]} wavy o={rise * calm} p={cool > 0.5 ? Math.max(0.4, cool) : rise} t={t + 0.6} reduced={reduced} thick={0.8} c={WARN} speed={36} />)
     g.push(<Dev key="core" type="switch" x={core[0]} y={core[1]} t={t} reduced={reduced} stroke={PRI} />)
     g.push(<Txt key="cn" x={core[0]} y={core[1] + 48} s={P ? 19 : 20} w={800}>CoreSW</Txt>)
     // the heat leaves the room, bigger on «remove»
     if (cool > 0.5) {
       const out = P ? [[100, 88], [100, 40]] : [[336, 108], [336, 52]], out2 = P ? [[150, 88], [150, 40]] : [[368, 108], [368, 52]]
-      g.push(<AirStream key="out" pts={out} wavy o={pp(A, 'cooling0', 0.5, 1)} t={t} reduced={reduced} speed={34} thick={big} c={WARN} />)
-      g.push(<AirStream key="out2" pts={out2} wavy o={big} t={t + 0.4} reduced={reduced} speed={34} thick={1} c={WARN} />)
+      g.push(<AirStream key="out" pts={out} wavy o={pp(A, 'cooling0', 0.5, 1) * calm} t={t} reduced={reduced} speed={34} thick={big} c={WARN} />)
+      g.push(<AirStream key="out2" pts={out2} wavy o={big * calm} t={t + 0.4} reduced={reduced} speed={34} thick={1} c={WARN} />)
     }
     g.push(<Aircon key="ac" x={ac[0]} y={ac[1]} on={cool} hi={bmp(A, 'cooling0', 1.4) + bmp(A, 'cooling2', 1.8) + bmp(A, 'remove2', 1.4)} />)
     const lx = P ? 130 : 320, ly = P ? 172 : 194, u2 = 'British thermal unit'
     g.push(<Txt key="u1" x={lx} y={ly} s={P ? 22 : 24} w={900} o={pp(A, 'btus0', 0.2)}>BTU/h</Txt>)
     g.push(<Txt key="u2" x={lx} y={ly + 27} s={P ? 19 : 20} w={700} fill={SEC}>{typ(u2, tpc(A, 'thermal0', u2))}</Txt>)
-    // × 3.4
-    const mx = P ? 130 : 332, my = P ? 262 : 388, ms = P ? 38 : 46, pop = pp(A, 'remember1', 0.35)
-    g.push(<Glow key="mg" x={mx - ms * 1.7} y={my - ms * 0.95} w={ms * 3.4} h={ms * 1.25} k={bmp(A, 'remember1', 1.6, 0.2) + bmp(A, 'times2', 1.8)} />)
-    g.push(<Txt key="m" x={mx} y={my} s={ms} w={900} o={pop * (P ? 1 : 1)}>× 3.4</Txt>)
     // PoE: heat out at the phone and the access points
     const poe = pp(A, 'poe3', 0.7), ph = pp(A, 'phone3', 0.35), out = pp(A, 'phone3', 0.5, 0.3)
     if (poe > 0.001) {
       const ends = P ? [[318, 238], [440, 238]] : [[72, 456], [196, 456]]
       ends.forEach(([ex, ey], i) => {
-        const sx = core[0] + (i ? 46 : -46), y0 = core[1] + (P ? 20 : 20), midY = P ? 200 : 372
+        const sx = core[0] + (i ? 52 : -52), y0 = core[1] + (P ? 20 : 20), midY = P ? 200 : 372
         const pts = [[sx, y0], [sx, P ? 204 : midY], [ex, P ? 204 : midY], [ex, ey - (i ? 28 : 24)]]
         g.push(<Wire key={`p${i}`} pts={pts} t={t} reduced={reduced} p={poe} on={poe} gap={24} speed={52} w={3.6} />)
         if (i) g.push(<Dev key="ap" type="ap" x={ex} y={ey} s={P ? 0.72 : 0.86} t={t} reduced={reduced} stroke={PRI} o={0.35 + 0.65 * ph} />)
         else g.push(<g key="ph" opacity={0.35 + 0.65 * ph}><GlyphAt kind="deskphone" x={ex} y={ey} s={P ? 1.05 : 1.25} c={PRI} /></g>)
-        g.push(<HeatWaves key={`hw${i}`} x={ex + (P ? 38 : 46)} y={ey + 14} n={2} dx={16} h={20} o={out} t={t} reduced={reduced} />)
+        g.push(<Txt key={`pn${i}`} x={P ? (i ? ex - 32 : ex - 62) : ex} y={P ? ey + 7 : ey + 46} s={P ? 19 : 20} w={700} fill={SEC} anchor={P ? 'end' : 'middle'} o={ph}>{i ? (P ? 'APs' : 'access points') : 'phone'}</Txt>)
+        g.push(<HeatWaves key={`hw${i}`} x={ex + (P ? (i ? 38 : -48) : 46)} y={ey + 14} n={2} dx={16} h={20} o={out} t={t} reduced={reduced} />)
       })
     }
-    // ---- the rows
+    const pic = g.splice(0)
+    // ---- the rows, under one × 3.4 for the arrow column
     const ys = P ? [334, 394, 454, 524] : [160, 220, 280, 340], x0 = P ? 40 : 460, ax = P ? 274 : 706, vx = P ? 308 : 740, s = P ? 21 : 22
     const rows = [
       ['1 W', 'one1', 0, '3.41 BTU/h', 'point1'], ['1,000 W', 'thousand1', 0, '≈ 3,400 BTU/h', 'thirtyfour1'],
@@ -613,17 +661,19 @@ function HeatBtu({ A, P }) {
     ]
     rows.forEach(([a, ka, grey, b, kb], i) => {
       const y = ys[i], on = pp(A, ka, 0.2), k = pp(A, kb, 0.3), w = P ? 474 : 480, c = grey ? SEC : PRI
-      g.push(<rect key={`s${i}`} x={x0 - 12} y={y - 29} width={w} height="42" rx="9" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="7 6" opacity={0.6 * (1 - on)} />)
       if (i === 3) g.push(<rect key="ours" x={x0 - 12} y={y - 29} width={w} height="42" rx="9" fill={SURF} stroke={PRI} strokeWidth="2.6" opacity={on} />)
-      g.push(<Glow key={`g${i}`} x={vx - 6} y={y - 24} w={bw(b, s) + 8} h={32} k={bmp(A, kb, 1.4)} />)
+      g.push(<Glow key={`g${i}`} x={vx - 6} y={y - 24} w={bw(b, s) + 8} h={32} k={bmp(A, kb, 1.4) + (i === 2 ? bmp(A, 'remove2', 1.4) : 0)} />)
       g.push(<Txt key={`a${i}`} x={x0} y={y} s={s} w={800} anchor="start" fill={c}>{typ(a, tpc(A, ka, a, 0, 34))}</Txt>)
       g.push(<path key={`r${i}`} d={`M ${ax} ${y - 7} L ${ax + 22} ${y - 7} M ${ax + 14} ${y - 14} L ${ax + 22} ${y - 7} L ${ax + 14} ${y}`} fill="none" stroke={c} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity={k} />)
       g.push(<Txt key={`v${i}`} x={vx} y={y} s={s} w={900} anchor="start" fill={c} o={k}>{b}</Txt>)
     })
+    const mx = ax + 11, my = P ? 292 : 112, ms = P ? 32 : 38
+    g.push(<Glow key="mg" x={mx - ms * 1.6} y={my - ms * 0.92} w={ms * 3.2} h={ms * 1.2} k={bmp(A, 'remember1', 1.6, 0.2) + bmp(A, 'times2', 1.8)} />)
+    g.push(<Txt key="m" x={mx} y={my} s={ms} w={900} o={pp(A, 'remember1', 0.35)}>× 3.4</Txt>)
     const os = 'overestimate = safe', oy = ys[3] + (P ? 42 : 46)
     g.push(<Txt key="os" x={x0} y={oy} s={P ? 20 : 21} w={700} anchor="start">{typ(os, tpc(A, 'overestimate3', os, 0, 30))}</Txt>)
     g.push(<OkDot key="ok" x={x0 + bw(os, P ? 20 : 21) + 18} y={oy - 7} r={P ? 11 : 13} o={pp(A, 'safe3', 0.2)} />)
-    els.push(<g key="pic" opacity={picO}>{g}</g>)
+    els.push(<g key="pic" opacity={picO}><g transform={`translate(${hx} ${hy}) scale(${hz})`}>{pic}</g>{g}</g>)
   }
   // ---- b4: two plans, one clip
   const shO = 1 - pp(A, 'form4', 0.35), S1 = P ? [90, 92, 330, 214] : [180, 110, 290, 300], S2 = P ? [90, 350, 330, 214] : [494, 110, 290, 300]
@@ -745,23 +795,17 @@ function TwoPsuServer({ P, G, o = 1, lit = 1, psu = [1, 1], psuHi = [0, 0], dead
     </g>
   )
 }
-const LaneSlots = ({ P, G, o }) => (o > 0.001 ? (
-  <g opacity={o}>
-    {['A', 'B'].map(k => ['br', 'ups', 'pdu'].map(n => {
-      const [x, y] = G[k][n], w = n === 'br' ? 40 : n === 'ups' ? 76 : 96, h = n === 'br' ? 50 : n === 'ups' ? 50 : 30
-      return <rect key={k + n} x={x - w / 2} y={y - h / 2} width={w} height={h} rx="7" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="6 5" />
-    }))}
-  </g>
-) : null)
-
 function AbFeeds({ A, P }) {
   const G = feedGeo(P), t = clock(A), reduced = A.reduced, fs = P ? 19 : 20
   const els = []
   // ---- b6 recap takes the stage under the exam card
   const recapIn = pp(A, 'amps6', 0.4, 0.35), oldO = 1 - pp(A, '#6', 0.35)
-  // ---- the lanes' slots (b0)
-  const same = pp(A, 'same1', 0.35)
-  els.push(<LaneSlots key="slots" P={P} G={G} o={0.55 * (1 - same)} />)
+  // ---- b0: the server alone, large in the middle; it moves to its place when the first PDU is named
+  const same = pp(A, 'same1', 0.35), big = 1 - pp(A, 'same1', 0.55)
+  const C = P ? { from: [270, 492], to: [270, 372], z: 1.28 } : { from: [795, 260], to: [510, 272], z: 1.8 }
+  const hz = mix(1, C.z, big), hx = mix(C.from[0], C.to[0], big) - C.from[0] * hz, hy = mix(C.from[1], C.to[1], big) - C.from[1] * hz
+  const hero = kids => <g transform={`translate(${hx} ${hy}) scale(${hz})`}>{kids}</g>
+  const heroEls = []
 
   // ---- power states
   const dies = pp(A, 'dies0', 0.25), revive = pp(A, 'same1', 0.3)
@@ -770,7 +814,7 @@ function AbFeeds({ A, P }) {
   const oneDark = dark1 * (1 - pp(A, 'different2', 0.01, 0.35))
   // b2: lane A fails piece by piece
   const loseP = pp(A, 'lose2', 0.25, 0.25), loseU = pp(A, 'ups2k2', 0.25), loseC = pp(A, 'circuit2k2', 0.25), heal3 = pp(A, 'split3', 0.35)
-  const upsGone = pp(A, 'split3', 0.4)
+  const upsGone = pp(A, 'noups3', 0.4)
   // b3: A trips, B climbs, B trips
   const aFlip = pp(A, 'trips3', 0.25), climb = pp(A, 'twenty3', 0.6), bFlip = pp(A, 'trips3k2', 0.25, 0.1)
   const bDark = pp(A, 'trips3k2', 0.3, 0.55), fix4 = pp(A, 'true4', 0.35)
@@ -791,15 +835,15 @@ function AbFeeds({ A, P }) {
   // cords' stubs in b0: the supplies have power from somewhere off the picture
   const stubO = 1 - same
   const stub = i => (P ? [[G.psuIn[i][0], 388], G.psuIn[i]] : [[628, G.psuIn[i][1]], G.psuIn[i]])
-  if (stubO > 0.001) [0, 1].forEach(i => els.push(<Wire key={`stub${i}`} pts={stub(i)} t={t} reduced={reduced} o={stubO} on={1} gap={20} />))
+  if (stubO > 0.001) [0, 1].forEach(i => heroEls.push(<Wire key={`stub${i}`} pts={stub(i)} t={t} reduced={reduced} o={stubO} on={1} gap={20} />))
   const plugQ = pp(A, 'plug0', 0.18) * stubO
-  if (plugQ > 0.001) [0, 1].forEach(i => { const [x, y] = stub(i)[0]; els.push(<Qmark key={`q${i}`} x={x - (P ? 0 : 14)} y={y - (P ? 14 : 0)} s={0.86} o={plugQ} />) })
+  if (plugQ > 0.001) [0, 1].forEach(i => { const [x, y] = stub(i)[0]; heroEls.push(<Qmark key={`q${i}`} x={x - (P ? 0 : 14)} y={y - (P ? 14 : 0)} s={0.86} o={plugQ} />) })
 
   // ---- b1: both cords in one PDU
-  const oneO = pp(A, 'same1', 0.4, 0.3) * (1 - pp(A, 'different2', 0.35))
+  const oneO = pp(A, 'same1', 0.4, 0.4) * (1 - pp(A, 'different2', 0.35))
   if (oneO > 0.001) {
     const flip = pp(A, 'breaker1', 0.25, 0.15), drain = pp(A, 'minutes1', 1.35, 0, lin)
-    els.push(<Lane key="one" P={P} G={G} L={G.one} cords={[0, 1]} t={t} reduced={reduced} cordP={pp(A, 'same1', 0.6, 0.5)}
+    els.push(<Lane key="one" P={P} G={G} L={G.one} cords={[0, 1]} t={t} reduced={reduced} cordP={pp(A, 'same1', 0.6, 0.55)}
       st={{ o: oneO, flip, live: 1 - flip, mid: 1 - dark1, charge: 1 - 0.18 * pp(A, 'breaker1', 2.4, 0.4, lin) - 0.82 * drain, batt: flip * (1 - dark1), pduHi: io(A, 'itself1', 'breaker1', 0.3, 0.3), upsHi: io(A, 'ups1', 'breaker1', 0.3, 0.3), upsDead: dark1, pduDead: dark1 }} />)
     const nm = (n, text, k, d) => { const [x, y] = G.one[n]; return P ? <Txt key={`n${n}`} x={x - (n === 'br' ? 34 : n === 'ups' ? 52 : 62)} y={y + 7} s={fs} w={700} anchor="end" fill={SEC} o={oneO * pp(A, k, 0.3, d)}>{text}</Txt> : <Txt key={`n${n}`} x={x} y={y + 54} s={fs} w={700} fill={SEC} o={oneO * pp(A, k, 0.3, d)}>{text}</Txt> }
     els.push(nm('br', 'breaker', 'same1', 0.6), nm('ups', 'UPS', 'same1', 0.7), nm('pdu', 'PDU', 'same1', 0.8))
@@ -829,11 +873,11 @@ function AbFeeds({ A, P }) {
     const lx = (k, n) => k * two * (1 - heal3) > 0.001 && els.push(<XBadge key={`lx${n}`} x={G.A[n][0] + (n === 'pdu' ? 44 : 34)} y={G.A[n][1] - (n === 'pdu' ? 16 : 24)} s={0.68} o={k * two * (1 - heal3)} />)
     lx(loseP, 'pdu'); lx(loseU, 'ups')
     // the shared names between the lanes
-    const nm = (n, text, o) => o > 0.001 && els.push(<Txt key={`mid-${n}`} x={P ? 270 : G.A[n][0]} y={P ? G.A[n][1] + 7 : 267} s={fs} w={700} fill={SEC} o={o * two}>{text}</Txt>)
-    nm('pdu', P ? 'PDU' : 'PDUs', 1); nm('br', P ? 'breaker' : 'breakers', brO * (1 - pp(A, P ? 'split3' : 'eleven4', 0.3))); nm('ups', P ? 'UPS' : 'UPSs', upsO)
-    els.push(<Txt key="ideally" x={P ? 270 : 320} y={P ? 245 : 293} s={fs} w={800} o={upsO * two * pp(A, 'ups2', 0.3, 0.3)}>ideally</Txt>)
+    const nm = (n, text, o) => o > 0.001 && els.push(<Txt key={`mid-${n}`} x={P ? 270 : G.A[n][0]} y={P ? G.A[n][1] + 7 : 258} s={fs} w={700} fill={SEC} o={o * two}>{text}</Txt>)
+    nm('pdu', P ? 'PDU' : 'PDUs', 1); nm('br', P ? 'breaker' : 'breakers', brO * (1 - pp(A, P ? 'ten3' : 'eleven4', 0.3))); nm('ups', P ? 'UPS' : 'UPSs', upsO)
+    els.push(<Txt key="ideally" x={P ? 270 : 320} y={P ? 245 : 284} s={fs} w={800} o={upsO * two * pp(A, 'ups2', 0.3, 0.3)}>ideally</Txt>)
     els.push(<Txt key="fa" x={P ? 150 : 50} y={P ? 90 : 122} s={P ? 20 : 22} w={800} anchor={P ? 'middle' : 'start'} o={pp(A, 'feed2', 0.25) * two}>A feed</Txt>)
-    els.push(<Txt key="fb" x={P ? 390 : 50} y={P ? 90 : 302} s={P ? 20 : 22} w={800} anchor={P ? 'middle' : 'start'} o={pp(A, 'feed2k2', 0.25) * two}>B feed</Txt>)
+    els.push(<Txt key="fb" x={P ? 390 : 50} y={P ? 90 : 312} s={P ? 20 : 22} w={800} anchor={P ? 'middle' : 'start'} o={pp(A, 'feed2k2', 0.25) * two}>B feed</Txt>)
     // readings
     const rd = (key, L, text, o, tone, dy = 0, hi = 0) => o > 0.001 && els.push(<OnPill key={key} x={P ? L.br[0] + 32 : L.br[0]} y={P ? L.br[1] + (dy ? 22 : -6) : L.br[1] + 56 + dy} text={text} s={fs} w={800} anchor={P ? 'start' : 'middle'} fill={tone ? FAULT_TEXT : PRI} o={o * two} hi={hi} pad={5} />)
     const ten = pp(A, 'ten3', 0.3) * (1 - fix4), overB = pp(A, 'sixteen3', 0.3)
@@ -841,6 +885,7 @@ function AbFeeds({ A, P }) {
     const bA = Math.round(mix(10, 20, climb))
     rd('rb', G.B, `${bA} A`, ten * (1 - bFlip), overB > 0.5 && bFlip < 0.5, 0, bmp(A, 'twenty3', 1.2))
     rd('mx', G.B, 'max 16 A', overB * (1 - bFlip) * (1 - fix4), 0, 26)
+    els.push(<Txt key="can" x={P ? 420 : 130} y={P ? 137 : 406} s={fs} w={800} anchor={P ? 'start' : 'middle'} fill={FAULT_TEXT} o={io(A, 'trips3k2', 'true4', 0.25, 0.25, 0.25) * two}>can trip</Txt>)
     rd('ra4', G.A, '≈ 11.5 A', swapA)
     rd('rb4', G.B, '≈ 11.5 A', a4 * (1 - swapB), 0, 0, bmp(A, 'eleven4', 1.0, 0.2))
     rd('mb4', G.B, 'max 16 A', a4 * (1 - swapB), 0, 26); rd('ma4', G.A, 'max 16 A', swapA, 0, 26)
@@ -853,18 +898,19 @@ function AbFeeds({ A, P }) {
   }
   // ---- the server (b0–b4)
   const srvO = 1 - m5
-  els.push(<TwoPsuServer key="srv" P={P} G={G} o={srvO} t={t} reduced={reduced} lit={lit} psu={[psu1, psu2]} dead={[dead1, 0]} psuHi={[bmp(A, 'two0', 1.4), bmp(A, 'two0', 1.4, 0.15)]}
-    names={[tpc(A, 'psus0', 'PSU 1'), tpc(A, 'psus0', 'PSU 2', 0.2)]} inFlow={flowIn} name={1 - pp(A, 'split3', 0.3)} stack={pp(A, 'split3', 0.4, 0.2)} off={io(A, 'dark3', 'true4', 0.25, 0.25)} />)
+  heroEls.push(<TwoPsuServer key="srv" P={P} G={G} o={srvO} t={t} reduced={reduced} lit={lit} psu={[psu1, psu2]} dead={[dead1, 0]} psuHi={[bmp(A, 'two0', 1.4), bmp(A, 'two0', 1.4, 0.15)]}
+    names={[tpc(A, 'psus0', 'PSU 1'), tpc(A, 'psus0', 'PSU 2', 0.2)]} inFlow={flowIn} name={1 - pp(A, 'every3', 0.3)} stack={pp(A, 'every3', 0.5)} off={io(A, 'dark3', 'true4', 0.25, 0.25)} />)
+  els.push(<g key="hero">{hero(heroEls)}</g>)
   if (okO > 0.001) [0, 1].forEach(i => els.push(<OkDot key={`ok${i}`} x={P ? (i ? 412 : 128) : 822} y={P ? 446 : (i ? 292 : 228)} o={okO} r={11} />))
   els.push(<OkDot key="run" x={P ? 270 : 890} y={P ? 440 : 196} r={14} o={io(A, 'running2', 'split3', 0.2, 0.25)} />)
-  const tag = pp(A, 'split3', 0.35, 0.3) * srvO
+  const tag = pp(A, 'every3', 0.35, 0.2) * srvO
   if (tag > 0.001) {
     if (P) els.push(<Txt key="tag" x={270} y={586} s={19} w={700} o={tag}>the whole rack, two cords each</Txt>)
     else els.push(<Txt key="tag1" x={804} y={372} s={20} w={700} o={tag}>the whole rack,</Txt>, <Txt key="tag2" x={804} y={398} s={20} w={700} o={tag}>two cords each</Txt>)
   }
   // ---- top chip
   const c120 = 'bigger rack at 120 V, no UPS', c208 = 'bigger rack at 208 V, no UPS'
-  els.push(<TopChip key="c1" P={P} text={c120} o={io(A, 'split3', 'eight4', 0.3, 0.2)} />)
+  els.push(<TopChip key="c1" P={P} text={c120} p={mix(20 / c120.length, 1, tpc(A, 'noups3', ', no UPS', 0, 22))} o={io(A, 'split3', 'eight4', 0.3, 0.2)} />)
   els.push(<TopChip key="c2" P={P} text={c208} o={io(A, 'eight4', 'mdf5', 0.3, 0.3, 0.2)} glow={bmp(A, 'eight4', 1.2, 0.2)} />)
   els.push(<TopChip key="c3" P={P} text="MDF: one circuit" o={pp(A, 'mdf5', 0.3, 0.4)} />)
   // ---- band
@@ -896,10 +942,45 @@ function AbFeeds({ A, P }) {
     els.push(<Txt key="min5" x={P ? 200 : 320} y={P ? 247 : 130} s={fs} w={800} anchor={P ? 'start' : 'middle'} o={pp(A, 'minutes5', 0.25) * mO}>minutes</Txt>)
     // lane B's place: a dashed outline, then the question
     const box = P ? { x: 326, y: 96, w: 180, h: 340 } : { x: 64, y: 304, w: 780, h: 92 }
-    const nB = pp(A, 'no5', 0.4), ask = 'a second circuit?', as = P ? ['a second', 'circuit?'] : [ask], ap = tpc(A, 'next5', ask, 0, 16)
-    els.push(<rect key="ghostB" {...{ x: box.x, y: box.y, width: box.w, height: box.h }} rx="14" fill="none" stroke={pp(A, 'next5', 0.3) > 0.5 ? WARN : SEC} strokeWidth="2.6" strokeDasharray="9 7" opacity={nB * mO} />)
-    els.push(<Txt key="noB" x={box.x + box.w / 2} y={box.y + box.h / 2 + 7} s={P ? 20 : 22} w={700} fill={SEC} o={nB * (1 - pp(A, 'next5', 0.25)) * mO}>no B feed</Txt>)
-    as.forEach((l, i) => els.push(<Txt key={`ask${i}`} x={box.x + box.w / 2} y={box.y + box.h / 2 + 8 + (P ? i * 28 - 14 : 0)} s={P ? 22 : 24} w={800} o={ap > 0 ? mO : 0}>{typ(l, P ? ap * 2 - i : ap)}</Txt>))
+    const nB = pp(A, 'no5', 0.4) * (1 - pp(A, 'second5', 0.35))
+    els.push(<rect key="ghostB" {...{ x: box.x, y: box.y, width: box.w, height: box.h }} rx="14" fill="none" stroke={SEC} strokeWidth="2.6" strokeDasharray="9 7" opacity={nB * mO} />)
+    els.push(<Txt key="noB" x={box.x + box.w / 2} y={box.y + box.h / 2 + 7} s={P ? 20 : 22} w={700} fill={SEC} o={nB * mO}>no B feed</Txt>)
+    // what Dana will ask for, dashed because none of it exists yet: a second circuit, then a device with two power supplies
+    const rq = pp(A, 'second5', 0.9, 0.1), rqO = pp(A, 'second5', 0.3) * mO, sup = pp(A, 'supplies5', 0.4), ask5 = pp(A, 'dana5', 0.3)
+    const D = P ? [416, 414] : [790, 350], dash = { fill: SURF, stroke: WARN, strokeWidth: 2.8, strokeDasharray: '7 5' }
+    const wB = P ? [[[416, 158], [416, 280]], [[416, 312], [416, 330], [438, 330], [438, 386]]] : [[[64, 350], [109, 350]], [[151, 350], [461, 350]], [[559, 350], [736, 350]]]
+    const wA = P ? [[164, 312], [164, 344], [394, 344], [394, 386]] : [[560, 179], [640, 179], [640, 262], [772, 262], [772, 322]]
+    if (rqO > 0.001) {
+      const n = wB.length
+      els.push(
+        <g key="ask" opacity={rqO}>
+          {wB.slice(0, n - 1).map((pts, i) => <path key={i} d={dOf(partialPts(pts, clamp(rq * (n - 1) - i)))} fill="none" stroke={WARN} strokeWidth="3.4" strokeDasharray="8 7" strokeLinecap="round" />)}
+          <g opacity={pp(A, 'second5', 0.3, 0.2)}>
+            <rect x={P ? 396 : 110} y={P ? 103 : 323} width="40" height="54" rx="6" {...dash} />
+            <rect x={P ? 408 : 122} y={P ? 114 : 334} width="16" height="16" rx="4" fill={WARN} />
+          </g>
+          <g opacity={pp(A, 'second5', 0.3, 0.7)}>
+            <rect x={P ? 368 : 462} y={P ? 281 : 335} width="96" height="30" rx="6" {...dash} />
+            {[-22, -4, 14, 32].map(dx => <path key={dx} d={`M ${(P ? 416 : 510) + dx - 8} ${(P ? 296 : 350) - 4} l 0 8 m 6 -8 l 0 8`} stroke={WARN} strokeWidth="2.6" strokeLinecap="round" />)}
+          </g>
+          <OnPill x={P ? 416 : 306} y={P ? 226 : 357} text={P ? 'second circuit' : 'a second circuit'} s={P ? 20 : 23} w={800} o={pp(A, 'second5', 0.15)} pad={P ? 5 : 9} />
+        </g>,
+      )
+      if (sup > 0.001) els.push(
+        <g key="ask2" opacity={sup * mO}>
+          {[wA, wB[n - 1]].map((pts, i) => <path key={i} d={dOf(partialPts(pts, pp(A, 'supplies5', 0.7, 0.15)))} fill="none" stroke={WARN} strokeWidth="3.4" strokeDasharray="8 7" strokeLinecap="round" />)}
+          <rect x={D[0] - 54} y={D[1] - 28} width="108" height="56" rx="8" {...dash} />
+          {[-22, 22].map(dx => (
+            <g key={dx}>
+              <rect x={D[0] + dx - 16} y={D[1] - 15} width="32" height="30" rx="4" fill={tint(WARN, 26)} stroke={PRI} strokeWidth="2.4" />
+              <path d={`M ${D[0] + dx - 4} ${D[1] - 6} l 0 12 M ${D[0] + dx + 4} ${D[1] - 6} l 0 12`} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+          ))}
+          <Txt x={P ? 510 : 790} y={D[1] + 54} s={P ? 20 : 21} w={800} anchor={P ? 'end' : 'middle'}>two power supplies</Txt>
+        </g>,
+      )
+      els.push(<TagPill key="dn" x={P ? 270 : 480} y={P ? 526 : 472} text="Dana's next request" anchor="middle" warn={1} s={P ? 21 : 23} o={ask5 * mO} glow={bmp(A, 'dana5', 1.4)} />)
+    }
   }
   if (P && els.length > from5) { const b5 = els.splice(from5); els.push(<g key="b5" transform="translate(0 62)">{b5}</g>) }
   // ---- b6: the recap above the exam card

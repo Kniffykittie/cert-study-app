@@ -566,7 +566,7 @@ const LESSON_2_4 = {
         // b1
         {
           say: 'Step two, add them up. One, two, three, four, five, and two more for the UPS. That\'s seven U today. And look at which ones they are. Four of those seven U are the two cable managers and the UPS, the things people forget to count.',
-          cues: { add1: 'add', one1: 'one', two1: 'two', three1: 'three', four1: 'four', five1: 'five', ups1: 'ups', ups1k2: 'ups#2', seven1: 'seven', which1: 'which', four1k2: 'four#2', managers1: 'managers', forget1: 'forget' },
+          cues: { add1: 'add', one1: 'one', two1: 'two#2', three1: 'three', four1: 'four', five1: 'five', ups1: 'ups', ups1k2: 'ups#2', seven1: 'seven', which1: 'which', four1k2: 'four#2', managers1: 'managers', forget1: 'forget' },
         },
         // b2
         {
@@ -587,7 +587,7 @@ const LESSON_2_4 = {
         // b5
         {
           say: 'Twelve U. Nine holds today\'s seven, but not the ten you planned for. Twenty-four would hold it all, but it\'s far bigger than this closet needs. So step five: take the next standard size up, from the plan and not from today. If that\'s what you did, you\'ve got it. That leaves two U spare. And that\'s line three.',
-          cues: { twelve5: 'twelve', nine5: 'nine', planned5: 'planned', bigger5: 'bigger', five5: 'five', plan5: 'plan', today5: 'today', did5: 'did', spare5: 'spare', line5: 'line' },
+          cues: { twelve5: 'twelve', nine5: 'nine', planned5: 'planned', twentyfour5: 'twentyfour', bigger5: 'bigger', five5: 'five', plan5: 'plan', today5: 'today', did5: 'did', spare5: 'spare', line5: 'line' },
           sfx: [['chime', 'twelve5']],
         },
         // b6
@@ -674,7 +674,7 @@ const LESSON_2_4 = {
         // b5
         {
           say: 'Port-side exhaust. The ports face the hot aisle, so that end has to blow out. The power supply end, in the cold aisle, breathes in. The aisle first, then the model: if you worked in that order, you\'ve got the method. Now a second order, for another rack. This switch goes in with its ports at the front, in the cold aisle. So that one has to be port-side intake.',
-          cues: { exhaust5: 'exhaust', hot5: 'hot', blow5: 'blow', supply5: 'supply', first5: 'first', model5: 'model', turn5: 'second', rack5: 'rack', front5: 'front', cold5k2: 'cold#2', intake5: 'intake' },
+          cues: { exhaust5: 'exhaust', hot5: 'hot', blow5: 'blow', supply5: 'supply', first5: 'first', model5: 'model', turn5: 'second', rack5: 'rack', goes5: 'goes', front5: 'front', cold5k2: 'cold#2', air5: 'has#2', intake5: 'intake' },
           sfx: [['chime', 'exhaust5']],
         },
         // b6
@@ -725,7 +725,7 @@ const LESSON_2_4 = {
         // b3
         {
           say: 'The second reason is change. Say the PC in room two fourteen moves to room two eighteen. Room two eighteen has its own cable, already on the panel. So in IDF-2 you move one patch cord, or, if that port is already patched, nothing at all.',
-          cues: { change3: 'change', fourteen3: 'fourteen', eighteen3: 'eighteen', own3: 'own', move3: 'move', nothing3: 'nothing' },
+          cues: { change3: 'change', fourteen3: 'fourteen', eighteen3: 'eighteen', own3: 'own', move3: 'move', already3: 'already#2', nothing3: 'nothing' },
         },
         // b4
         {
@@ -754,7 +754,7 @@ const LESSON_2_4 = {
         // b0
         {
           say: 'The backbone needs the same service for glass. That\'s the fiber distribution panel, or fiber patch panel. It\'s the same job with more protection, because three things hurt fiber: being pulled, being bent too tightly, and dust.',
-          cues: { glass0: 'glass', distribution0: 'distribution', protection0: 'protection', pulled0: 'pulled', bent0: 'bent', dust0: 'dust' },
+          cues: { glass0: 'glass', distribution0: 'distribution', protection0: 'protection', three0: 'three', pulled0: 'pulled', bent0: 'bent', dust0: 'dust' },
         },
         // b1
         {
@@ -816,7 +816,7 @@ const LESSON_2_4 = {
         // b1
         {
           say: 'Now picture somebody standing right at the switch. They can unplug the uplink, the backbone link we just planned. They can plug a rogue access point into a spare switch port, or a laptop into a trunk port, which carries many VLANs.',
-          cues: { standing1: 'standing', unplug1: 'unplug', backbone1: 'backbone', rogue1: 'rogue', patch1: 'spare', laptop1: 'laptop', many1: 'many' },
+          cues: { standing1: 'standing', unplug1: 'unplug', backbone1: 'backbone', rogue1: 'rogue', patch1: 'spare', laptop1: 'laptop', trunk1: 'trunk', many1: 'many' },
         },
         // b2
         {
@@ -866,12 +866,12 @@ const LESSON_2_4 = {
         // b1
         {
           say: 'And the two lines you added yourself. The backbone: two pairs of single-mode fiber down to the MDF. The panels: one for copper, and one for fiber. That\'s the order, and this time, Dana doesn\'t cross out a line.',
-          cues: { added1: 'added', backbone1: 'backbone', panels1: 'panels', copper1: 'copper', order1: 'order', cross1: 'cross' },
+          cues: { added1: 'added', backbone1: 'backbone', panels1: 'panels', copper1: 'copper', order1: 'order', dana1: 'dana', cross1: 'cross' },
         },
         // b2
         {
           say: 'And that first idea, the one Dana crossed out? One long copper cable, one hundred twenty meters, when copper is good for one hundred, and only ninety of that in the walls. The light might come on, but you couldn\'t trust the link. So it becomes short copper runs on the floor, and fiber down to the main room. That\'s the second floor, planned.',
-          cues: { crossed2: 'crossed', long2: 'long', twenty2: 'twenty', ninety2: 'ninety', light2: 'light', trust2: 'trust', short2: 'short', fiber2: 'fiber', second2: 'second' },
+          cues: { first2: 'first', crossed2: 'crossed', long2: 'long', twenty2: 'twenty', ninety2: 'ninety', light2: 'light', trust2: 'trust', short2: 'short', fiber2: 'fiber', second2: 'second' },
           sfx: [['chime', 'second2']],
         },
         // b3
