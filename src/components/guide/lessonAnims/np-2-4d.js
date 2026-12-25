@@ -582,7 +582,7 @@ function MdfRack({ A, P }) {
       </g>
       <RackElevation
         P={P} t={A.t} reduced={R} x={x} w={w} y1={y1} u={u} n={24} kind="rails" labels={0} numbers={{ only: [1, 12, 24], x: P ? 50 : 66, o: dm }}
-        frameO={1 - 0.5 * dimAll} items={items} slotHi={slotHi} hatch={{ from: 11, to: 15, p: A.p('growth2', 0.8, 0, easeInOut), warnFrom: small > 0.4 ? 13 : undefined, o: fi(A, 'growth2', 0.2) * dm }}
+        frameO={1 - 0.5 * dimAll} items={items} slotHi={slotHi} hatch={{ from: 11, to: 15, p: A.p('growth2', 0.8, 0, easeInOut), warnFrom: small > 0.4 && !on('twentyfour2') ? 13 : undefined, o: fi(A, 'growth2', 0.2) * dm }}
         cabinetP={A.p('twentyfour2', 0.9, 0, easeInOut)} cabHi={pk(A, 'cabinet3', 1.4)}
         tops={[
           { u: 12, text: '12U cabinet', o: fi(A, 'twelve2', 0.2) * fo(A, 'twentyfour2', 0.35), p: A.p('twelve2', 0.5), x: tx, y: (P ? 302 : G.top(12) + 7), warn: 1 },
@@ -1043,7 +1043,7 @@ function UpsTypes({ A, P }) {
           <QPill x={P ? 270 : 840} y={P ? 332 : 340} o={(1 - rideO) * fi(A, 'question6', 0.2)} s={1.1 + 0.15 * pk(A, 'restart6', 0.8)} />
           <OnPill x={P ? 270 : cant ? 818 : 840} y={P ? 338 : 362} text={cant ? 'can’t ride through' : '✓ rides through'} s={fs} w={800} o={rideO} hi={Math.max(pk(A, 'usually7', 1), pk(A, 'cant7', 1), pk(A, 'exactly7', 1.4))} stroke={cant ? WARN : OK} pad={10} />
           {(() => {
-            const g = fi(A, 'gap6', 0.2), b2 = A.p('second7', 0.9, 0, easeInOut), x0 = P ? 40 : 60, y1 = P ? 406 : 452, y2 = P ? 492 : 488, xe = P ? 504 : 900, bh = P ? 28 : 24, x2 = mix(x0, xe - 12, b2)
+            const g = fi(A, 'gap6', 0.2), b2 = A.p('cant7', 1.6, 0, easeInOut), x0 = P ? 40 : 60, y1 = P ? 406 : 452, y2 = P ? 492 : 488, xe = P ? 504 : 900, bh = P ? 28 : 24, x2 = mix(x0, xe - 12, b2)
             return (
               <g>
                 <g opacity={g}>{glowR(x0 - 1, y1, 5, P ? 26 : 22, Math.max(pk(A, 'gap6', 1.4), pk(A, 'weighed7', 1.4)), 4)}<rect x={x0} y={y1} width="3" height={P ? 26 : 22} fill={WARN} /><Line x={x0 + 16} y={y1 + (P ? 19 : 18)} text="a few ms" s={fs} w={800} /></g>
@@ -1148,6 +1148,7 @@ function TwinDials({ A, P, o }) {
       </g>
       <Line x={mix(c[0][0], c[1][0], k)} y={ly - up} text="capacity" s={fs} w={800} anchor="middle" o={fi(A, 'capacity0', 0.15)} hi={pk(A, 'mix0', 1.3)} />
       <Line x={mix(c[1][0], c[0][0], k)} y={ly + up} text="runtime" s={fs} w={800} anchor="middle" o={fi(A, 'runtime0', 0.15) * d2} hi={pk(A, 'mix0', 1.3)} />
+      {k > 0.001 && <QPill x={(c[0][0] + c[1][0]) / 2} y={ly - 7} s={0.9} o={clamp(k * 2 - 1)} />}
       <Line x={c[0][0]} y={c[0][1] + r + 34} text="how much?" s={fs} w={700} anchor="middle" o={fi(A, 'much0', 0.15)} />
       <Line x={c[1][0]} y={c[1][1] + r + 34} text="how long?" s={fs} w={700} anchor="middle" o={fi(A, 'long0', 0.15) * d2} />
     </g>
@@ -1687,7 +1688,7 @@ function BlinkAgain({ A, P }) {
       {mapO > 0.001 && <GlyphChip x={P ? 24 : 386} text={chipT} o={(P ? A.p('zero4', 0.15) : fi(A, 'drops4', 0.15)) * fo(A, 'answered5', 0.3)} hi={Math.max(pk(A, 'zero4', 0.6), pk(A, 'drops4', 1))} />}
       {plan > 0.001 && (P
         ? <Line x={270} y={568} text="520 W = planning figure" s={fs} w={800} anchor="middle" o={plan * fo(A, 'thirtysix5', 0.25)} hi={pk(A, 'planning5', 1.4)} />
-        : <g opacity={plan}><Line x={354} y={326} text="520 W" s={fs} w={900} hi={pk(A, 'planning5', 1.4)} /><Line x={354} y={352} text="planning figure" s={fs} w={700} /></g>)}
+        : <g opacity={plan}><Line x={366} y={326} text="520 W" s={fs} w={900} hi={pk(A, 'planning5', 1.4)} /><Line x={366} y={352} text="planning figure" s={fs} w={700} /></g>)}
       {ghosts.map(([gx, gy, k], i) => <GhostPoe key={i} x={gx} y={gy} kind={k} o={A.p('fill5', 0.3, i * 0.3) * (P && i === 2 ? fo(A, 'thirtysix5', 0.25) : 1)} />)}
       {on('thirtysix5') && <LabStrip P={P} y={P ? 580 : 456} lab="36" text="read the PoE load" p={tp(A, 'thirtysix5', 'Lab 36 · read the PoE load')} o={fi(A, 'thirtysix5', 0.2)} sub={' '} subP={0} hi={pk(A, 'thirtysix5', 1.2)} />}
       {on('show5') && <Txt x={(P ? 24 : 40) + 54} y={P ? 636 : 508} s={19} w={700} anchor="start" fill={PRI} o={A.p('show5', 0.15)}>show power inline</Txt>}
@@ -1711,6 +1712,8 @@ const CH = {
 }
 const CH_DEV = [['CoreSW', 'switch', 0.46], ['WLC1', 'wlc', 0.56], ['AuthServer', 'server', 0.5]]
 // a strip of n outlets (the PDU itself): x, y = its centre; k 0..1 draws the outlets left to right
+// off: one outlet's index, or a list of them
+const isOff = (off, i) => (Array.isArray(off) ? off.includes(i) : off === i)
 function Strip({ x, y, w, h, n = 5, k = 1, dash = 0, hi = 0, off = -1 }) {
   return (
     <g data-obj="PDU">
@@ -1718,7 +1721,7 @@ function Strip({ x, y, w, h, n = 5, k = 1, dash = 0, hi = 0, off = -1 }) {
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="7" fill={dash > 0.5 ? BG : SURF} stroke={dash > 0.5 ? SEC : PRI} strokeWidth="2.6" strokeDasharray={dash > 0.5 ? '7 6' : undefined} />
       {Array.from({ length: n }, (_, i) => {
         const q = clamp(k * n - i), px = x - w / 2 + (w * (i + 0.5)) / n, s = Math.min(9, w / n / 2.6)
-        return q > 0.001 && <g key={i} opacity={q * (off === i ? 0.4 : 1)}><rect x={px - s} y={y - s} width={2 * s} height={2 * s} rx="3" fill={BG} stroke={SEC} strokeWidth="1.8" /><path d={`M ${px - s * 0.36} ${y - s * 0.4} l 0 ${s * 0.8} M ${px + s * 0.36} ${y - s * 0.4} l 0 ${s * 0.8}`} stroke={PRI} strokeWidth="2" strokeLinecap="round" /></g>
+        return q > 0.001 && <g key={i} opacity={q * (isOff(off, i) ? 0.4 : 1)}><rect x={px - s} y={y - s} width={2 * s} height={2 * s} rx="3" fill={BG} stroke={SEC} strokeWidth="1.8" /><path d={`M ${px - s * 0.36} ${y - s * 0.4} l 0 ${s * 0.8} M ${px + s * 0.36} ${y - s * 0.4} l 0 ${s * 0.8}`} stroke={PRI} strokeWidth="2" strokeLinecap="round" /></g>
       })}
     </g>
   )
@@ -1785,7 +1788,7 @@ function PduCard({ P, x, y, w, h, level, o = 1, shown = 0, hi = 0, disp = 1, nee
               {bell != null && bell < 1 && (() => { const p = pointAlong(lk, bell); return <g transform={`translate(${p[0]} ${p[1]})`} data-obj="alert"><circle r="13" fill={SURF} stroke={WARN} strokeWidth="2.4" /><g transform="scale(0.55)"><Glyph kind="bell" c={PRI} /></g></g> })()}
             </g>
           )}
-          {level > 2 && toggles > 0.001 && Array.from({ length: n }, (_, i) => { const px = sx - sw / 2 + (sw * (i + 0.5)) / n, on = offIdx !== i, k = clamp(toggles * n - i); return k > 0.001 && <g key={i} opacity={k} data-obj="toggle"><rect x={px - 11} y={sy + 22} width="22" height="13" rx="6.5" fill={on ? tint(OK, 60) : BG} stroke={PRI} strokeWidth="2" /><circle cx={on ? px + 4.5 : px - 4.5} cy={sy + 28.5} r="4" fill={PRI} /></g> })}
+          {level > 2 && toggles > 0.001 && Array.from({ length: n }, (_, i) => { const px = sx - sw / 2 + (sw * (i + 0.5)) / n, on = !isOff(offIdx, i), k = clamp(toggles * n - i); return k > 0.001 && <g key={i} opacity={k} data-obj="toggle"><rect x={px - 11} y={sy + 22} width="22" height="13" rx="6.5" fill={on ? tint(OK, 60) : BG} stroke={PRI} strokeWidth="2" /><circle cx={on ? px + 4.5 : px - 4.5} cy={sy + 28.5} r="4" fill={PRI} /></g> })}
           {ghostPlug > 0.001 && <g transform={`translate(${sx + sw * 0.375} ${sy + 42 - (reduced ? 0 : 3 * Math.sin(clock(t) * 4))})`} opacity={ghostPlug}><PlugGlyph x={0} y={0} s={0.72} /></g>}
           {q > 0.001 && <QPill x={mx0 + mw - 4} y={my - 14} s={0.62} o={q} />}
           {feet > 0.001 && [-9, 9].map(d => <ellipse key={d} cx={cx + d} cy={y + h - 24 + (d > 0 ? -4 : 3)} rx="5.5" ry="10" fill={WARN} opacity={feet} />)}
@@ -1819,7 +1822,7 @@ function PduGrades({ A, P }) {
   const sway = R ? 0 : 0.02 * Math.sin(T * 1.7)
   const swing = d => 0.5 * A.p('amps2', 0.8, d, backOut) + sway * (on('amps2') ? 1 : 0)
   const needle = clamp(swing(0) + 0.16 * pk(A, 'check5', 1.6))
-  const offIdx = (on('off3') && !on('pay4') && Number.isFinite(A.since('off3')) && A.since('off3') < 0.75) || srvOff > 0.5 ? 3 : -1
+  const offIdx = (on('off3') && !on('pay4') && Number.isFinite(A.since('off3')) && A.since('off3') < 0.75) || srvOff > 0.5 ? 3 : blackout > 0.5 && !on('metered5') ? [0, 1, 2, 3].filter(i => back(Math.min(i, 2)) < 0.5) : -1
   const bellS = A.since('alerts3'), bell = on('alerts3') ? (Number.isFinite(bellS) ? bellS / 0.9 : 1) : null
   const sh2 = fi(A, 'metered2', 0.3), sh3 = fi(A, 'monitored3', 0.3), sh4 = fi(A, 'switched3', 0.3)
   // b0–b1: the MDF rack alone in the lower half; the upright PDU hangs at its side. The four cards arrive on «four»
@@ -1831,7 +1834,7 @@ function PduGrades({ A, P }) {
   // ---- the band under the cards ----
   const homeO = fi(A, 'home4', 0.25) * fo(A, 'outage4', 0.3), H = P ? [308, 612] : [730, 482]
   const chO = fi(A, 'outage4', 0.3, 1) * fo(A, 'metered5', 0.35)
-  const G = P ? { x0: 124, x1: 262, base: 621, hgt: 13, sp: 430, sh: 48, cx: 24, cy: 616, l1: [193, 645, 'middle'], l2: [430, 645, 'middle'] } : { x0: 320, x1: 500, base: 508, hgt: 15, sp: 676, sh: 52, cx: 220, cy: 497, l1: [516, 497, 'start'], l2: [706, 497, 'start'] }
+  const G = P ? { x0: 124, x1: 262, base: 621, hgt: 13, sp: 430, sh: 48, cx: 24, cy: 616, l1: [193, 645, 'middle'], l2: [430, 645, 'middle'] } : { x0: 320, x1: 500, base: 508, hgt: 15, sp: 676, sh: 66, cx: 220, cy: 497, l1: [516, 497, 'start'], l2: [706, 497, 'start'] }
   const seg = (G.x1 - G.x0 - 12) / 3
   const steps = [[G.x0, G.base]]
   for (let i = 0; i < 3; i++) { const x = G.x0 + 12 + i * seg, lo = G.base - i * G.hgt * 0.62; steps.push([x, lo], [x + 3, lo - G.hgt], [x + 9, lo - G.hgt * 0.62], [x + seg, lo - G.hgt * 0.62]) }
@@ -1906,7 +1909,7 @@ function PduGrades({ A, P }) {
             <g>
               <path d={`M ${G.sp - 16} ${G.base} L ${G.sp} ${G.base - G.sh * spike} L ${G.sp + 16} ${G.base} Z`} fill={tint(WARN, 14)} stroke={WARN} strokeWidth="2.6" strokeDasharray="6 4" strokeLinejoin="round" />
               <Line x={G.l2[0]} y={G.l2[1]} text="all at once" s={fs} w={800} anchor={G.l2[2]} o={fi(A, 'startup4', 0.2, 0.3)} />
-              <XBadge x={G.sp} y={G.base - G.sh * 0.42} s={0.8} o={A.p('once4', 0.15)} tone="neutral" />
+              <XBadge x={G.sp + 20} y={G.base - G.sh * 0.72} s={0.7} o={A.p('once4', 0.15)} tone="neutral" />
             </g>
           )}
         </g>

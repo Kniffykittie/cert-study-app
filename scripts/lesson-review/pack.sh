@@ -7,6 +7,8 @@ CH=${1:?chapter}; PART=${2:-1}; TAG="network-plus-${CH/./-}-p$PART"; QA="${QA_OU
 NODE="node --no-warnings --import ./scripts/lesson-qa/register.mjs"
 PAGES=$($NODE --input-type=module -e "const {getChapter}=await import('./src/data/guides/index.js');console.log(getChapter('network-plus','${CH/-/.}').sections.length)")
 FROM=${3:-1}; TO=${4:-$PAGES}
+[[ -f $QA/report.txt ]] || { echo "no finished check for $TAG (still running, or never run): run scripts/lesson-qa/run.sh $CH $PART first"; exit 1; }
+grep 'checked commit' "$QA/report.txt" || true
 mkdir -p "$OUT"
 $NODE scripts/lesson-review/transcript.mjs "${CH/-/.}" "$PART" "$OUT/transcript.txt" "$OUT/stats.txt" "$QA/stillscan.log"
 $NODE scripts/lesson-review/quizpack.mjs "${CH/-/.}" "$FROM" "$TO" "$OUT"

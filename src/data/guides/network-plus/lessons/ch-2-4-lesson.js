@@ -32,7 +32,7 @@ export const CHAPTER_2_4_MAP = {
     {
       title: 'Power, climate, and fire',
       short: 'Power, climate, and fire',
-      minutes: 32,
+      minutes: 33,
       items: ['UPS', 'Power: PDUs, amps, volts', 'Temperature and humidity', 'Fire', 'Planning a closet'],
     },
   ],

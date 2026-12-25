@@ -17,6 +17,8 @@ BUILD=1; ONLY=""; ACCEPT=""; DRAFT=""
 while [[ $# -gt 0 ]]; do case $1 in --no-build) BUILD=0;; --only) ONLY=$2; shift;; --accept) ACCEPT=--accept;; --draft) DRAFT=--draft;; esac; shift; done
 QA=scripts/lesson-qa; NODE="node --no-warnings --import ./$QA/register.mjs"
 TAG="$CERT-${CH/./-}-p$PART"; OUT="${QA_OUT:-/tmp/lesson-qa}/$TAG"; mkdir -p "$OUT"
+# an old report must never be read as this run's result: it goes first, and the new one names the commit it checked
+rm -f "$OUT/report.txt"; COMMIT="$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo +edits)"; echo "== checking $TAG at $COMMIT"
 echo "== static checks"; $NODE $QA/static.mjs "$CERT" "$CH" "$PART" $DRAFT | tee "$OUT/static.log" | grep -v '^warn'
 grep -q '^PASS' "$OUT/static.log" || { echo "static checks failed: fix these first (no point capturing)"; exit 1; }
 echo "== lint (lesson player + animations)"
@@ -43,4 +45,4 @@ B=$QA/browser; echo "== browser checks ($URL)"
 [[ -z $ONLY || $ONLY == still ]] && node $B/stillscan.js "$URL" > "$OUT/stillscan.log" 2>&1 &
 wait
 [[ -f $OUT/lints.json ]] || echo '[]' > "$OUT/lints.json"
-echo "== report"; node $QA/report.mjs "$OUT" $ACCEPT
+echo "== report"; QA_COMMIT=$COMMIT node $QA/report.mjs "$OUT" $ACCEPT

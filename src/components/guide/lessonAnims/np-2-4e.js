@@ -380,7 +380,7 @@ function AmpsRule({ A, P }) {
     )
   }
   // b7
-  els.push(<TagPill key="wi" x={P ? 506 : 840} y={P ? 141 : 145} text="what if" anchor="end" warn={1} o={whatIf} />)
+  els.push(<TagPill key="wi" x={P ? 506 : 840} y={P ? 128 : 140} text="what if" anchor="end" warn={1} o={whatIf} />)
   const nx = P ? 500 : 840, ny = P ? 278 : 296
   els.push(<Txt key="lf" x={nx} y={ny} s={P ? 20 : 22} w={800} anchor="end" o={io(A, 'under7k2', 'over7', 0.25, 0.2)}>looks fine?</Txt>)
   els.push(<Txt key="ov" x={nx} y={ny} s={P ? 20 : 22} w={800} anchor="end" fill={WARN} o={io(A, 'over7', 'print8', 0.25, 0.3, 0.15)}>over the limit</Txt>)
@@ -503,7 +503,7 @@ function VoltsHigher({ A, P }) {
   const pastRed = pp(A, 'over2', 0.35) * (1 - cut) * (1 - back3)
   const hours = io(A, 'hours2', 'eight3', 0.3, 0.3)
   const warm = pp(A, 'hours2', 1.6) * (1 - pp(A, 'trip2', 0.8, 0.6))
-  const g1O = pp(A, 'circuit2', 0.4)
+  const g1O = pp(A, 'twentyfour2', 0.4, 0.3)
   if (g1O > 0.001) {
     els.push(<AmpGauge key="g1" P={P} y={y1} max={20} o={g1O} endHi={bmp(A, 'circuit2', 1.2)} limText="16 A" limO={pp(A, 'sixteen2', 0.2)} limP={pp(A, 'circuit2', 0.4)} limHi={bmp(A, 'sixteen2', 1.6)} val={v1} tone={v1 > 16.2 ? 'warn' : undefined} red={pastRed} hatchHi={back3 * (1 - stays)}
       ghost={20} ghostO={cut} br={{ warm, flip: trip }} />)
@@ -660,12 +660,12 @@ function HeatBtu({ A, P }) {
       ['bigger rack: 2,400 W', 'bigger2', 1, '≈ 8,200 BTU/h', 'eightytwo2'], ['MDF: 930 W', 'mdf3', 0, '≈ 3,200 BTU/h', 'thirtytwo3'],
     ]
     rows.forEach(([a, ka, grey, b, kb], i) => {
-      const y = ys[i], on = pp(A, ka, 0.2), k = pp(A, kb, 0.3), w = P ? 474 : 480, c = grey ? SEC : PRI
+      const y = ys[i], on = pp(A, ka, 0.2), k = pp(A, kb, 0.3), w = P ? 474 : 480, c = PRI, ro = grey ? 1 - 0.45 * pp(A, 'mdf3', 0.4) : 1 // the bigger rack steps back once ours is the subject
       if (i === 3) g.push(<rect key="ours" x={x0 - 12} y={y - 29} width={w} height="42" rx="9" fill={SURF} stroke={PRI} strokeWidth="2.6" opacity={on} />)
       g.push(<Glow key={`g${i}`} x={vx - 6} y={y - 24} w={bw(b, s) + 8} h={32} k={bmp(A, kb, 1.4) + (i === 2 ? bmp(A, 'remove2', 1.4) : 0)} />)
-      g.push(<Txt key={`a${i}`} x={x0} y={y} s={s} w={800} anchor="start" fill={c}>{typ(a, tpc(A, ka, a, 0, 34))}</Txt>)
-      g.push(<path key={`r${i}`} d={`M ${ax} ${y - 7} L ${ax + 22} ${y - 7} M ${ax + 14} ${y - 14} L ${ax + 22} ${y - 7} L ${ax + 14} ${y}`} fill="none" stroke={c} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity={k} />)
-      g.push(<Txt key={`v${i}`} x={vx} y={y} s={s} w={900} anchor="start" fill={c} o={k}>{b}</Txt>)
+      g.push(<Txt key={`a${i}`} x={x0} y={y} s={s} w={800} anchor="start" fill={c} o={ro}>{typ(a, tpc(A, ka, a, 0, 34))}</Txt>)
+      g.push(<path key={`r${i}`} d={`M ${ax} ${y - 7} L ${ax + 22} ${y - 7} M ${ax + 14} ${y - 14} L ${ax + 22} ${y - 7} L ${ax + 14} ${y}`} fill="none" stroke={c} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity={k * ro} />)
+      g.push(<Txt key={`v${i}`} x={vx} y={y} s={s} w={900} anchor="start" fill={c} o={k * ro}>{b}</Txt>)
     })
     const mx = ax + 11, my = P ? 292 : 112, ms = P ? 32 : 38
     g.push(<Glow key="mg" x={mx - ms * 1.6} y={my - ms * 0.92} w={ms * 3.2} h={ms * 1.2} k={bmp(A, 'remember1', 1.6, 0.2) + bmp(A, 'times2', 1.8)} />)

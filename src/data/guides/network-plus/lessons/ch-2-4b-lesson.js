@@ -22,7 +22,7 @@ const LESSON_2_4B = {
   partTitle: 'Power, climate, and fire',
   blurb: 'What keeps a network room running, starting with a power cut that lasts one second: what a UPS protects against, standby versus line-interactive versus online, sizing it in VA and watts, and how long it lasts; the four grades of PDU; amps from watts and volts, the 80% rule, 208 volts, and true A and B feeds; heat in BTUs; where to measure temperature and what humidity does; smoke detection, wet, dry, pre-action and deluge sprinklers, and clean agents; and one room walked and fixed from the door in.',
   // estimate until recording (5,458 words at about 152 a minute)
-  minutes: 32,
+  minutes: 33,
   readyCheck: [
     {
       q: 'A closet gets short sags in voltage several times a day, and the battery keeps being used. Which UPS design corrects them WITHOUT the battery, at the lowest cost?',
@@ -980,7 +980,7 @@ const LESSON_2_4B = {
         // b2
         {
           say: 'Two circuits sharing a load, and A and B feeds: ask whether one circuit could carry everything alone. And humidity: too low means static, and too high means condensation.',
-          cues: { sharing2: 'sharing', feeds2: 'feeds', alone2: 'alone', low2: 'low', static2: 'static', high2: 'high' },
+          cues: { sharing2: 'sharing', feeds2: 'feeds', ask2: 'ask', alone2: 'alone', low2: 'low', static2: 'static', high2: 'high' },
         },
       ],
     },
@@ -1080,7 +1080,7 @@ const LESSON_2_4B = {
         footNotes: [
           { d: 'Lab 36, step 5: use the airflow rule from page 4', p: ['Lab 36 step 5: page 4\'s airflow rule'], cue: 'airflow1' },
           { d: 'Before you reload CoreSW: save both switches', p: ['Before the reload: save both switches'], cue: 'save2' },
-          { d: 'Timing the restart? Don\'t press Fast Forward Time', p: ['Don\'t press Fast Forward Time'], cue: 'press2', outCue: 'nine3' },
+          { d: 'Timing the restart? Don\'t press Fast Forward Time', p: ['Don\'t press Fast Forward Time'], cue: 'press2', outCue: 'l37' },
           { d: 'Before the quiz: skim the recaps on pages 1–6', p: ['Before the quiz: skim pages 1–6'], cue: 'skim4', glowCue: 'both4' },
           { d: 'Keep brightwater-2-4-healthy.pkt: chapter 3.1\'s Lab 38 opens it', p: ['Keep …2-4-healthy.pkt: Lab 38 opens it'], cue: 'keep', glowCue: 'opens5' },
         ],

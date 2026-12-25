@@ -1118,7 +1118,7 @@ function RoomPipe({ x0, x1, py, hx, fill = 0, valve = null, o = 1, full = 0, bad
     <g opacity={o}>
       <Pipe G={G} p={1} fill={fill} valve={valve} full={full} t={t} reduced={reduced} />
       {hx.map((x, i) => <g key={i} transform={`translate(${x} ${py + 9})`} data-obj="sprinkler head"><path d="M 0 0 L 0 4 M -7 4 L 7 4 L 7 15 L -7 15 Z" fill={SURF} stroke={PRI} strokeWidth="2.2" strokeLinejoin="round" /><ellipse cy="9.5" rx="3.4" ry="4.6" fill={PRI} /><line x1="-10" y1="18" x2="10" y2="18" stroke={PRI} strokeWidth="3.2" strokeLinecap="round" /></g>)}
-      {badges > 0.001 && <g><Badge n="1" x={det} y={py - 27} o={badges} s={s} /><Badge n="2" x={hx[1] + 28} y={py + 25} o={badges} s={s} /></g>}
+      {badges > 0.001 && <g><Badge n="1" x={det} y={py - 27} o={badges} on={0} s={s} /><Badge n="2" x={hx[1] + 28} y={py + 25} o={badges} on={0} s={s} /></g>}
     </g>
   )
 }
@@ -1151,9 +1151,9 @@ function CleanAgents({ A, P }) {
   const hzO = b === 0 ? 1 - pp(A, 'run0', 0.9) : b === 1 ? 0.7 * (pp(A, 'inert1', 0.4) >= 1 ? 1 : 1 - Math.max(pp(A, 'fk51121', 1.5), pp(A, 'inert1', 0.3))) : b === 2 ? mix(pp(A, 'leaks2', 0.2) * (1 - pp(A, 'leaks2', 1.5, 0.4, lin)), 1, pp(A, 'release2', 0.4, 1.3)) : b === 3 ? 1 : 0
   const gap = io(A, 'leaks2', 'alarm2', 0.35, 0.4), gx = [X0 + 336, X0 + 396]
   // the person
-  const again = b === 2 ? since(A, '#2') : 0 // b2 starts again from someone inside: the one who left fades at the door first
+  const again = b === 2 ? since(A, '#2') : 0 // b2: the one who left fades at the door; somebody is inside again only when the alarm sounds
   const walk = b === 1 || again < 0.35 ? (b === 1 ? pp(A, 'people1', 1.3, 0, ease) : b === 2 ? 1 : 0) : b === 2 ? 0.75 * pp(A, 'alarm2', 1.1, 0.3, ease) + 0.25 * pp(A, 'release2', 0.8, 0.2, ease) : 0
-  const perX = mix(X0 + 310, X0 + 440, clamp(walk)), perO = b === 1 ? pp(A, 'people1', 0.3) : b === 2 ? (again < 0.35 ? 1 - again / 0.35 : clamp((again - 0.35) / 0.4)) - pp(A, 'release2', 0.25, 0.85) : b === 3 ? pp(A, 'handheld3', 0.3) * (1 - pp(A, 'kept3', 0.12)) : 0
+  const perX = mix(X0 + 310, X0 + 440, clamp(walk)), perO = b === 1 ? pp(A, 'people1', 0.3) : b === 2 ? (again < 0.35 ? 1 - again / 0.35 : pp(A, 'alarm2', 0.3)) - pp(A, 'release2', 0.25, 0.85) : b === 3 ? pp(A, 'handheld3', 0.3) * (1 - pp(A, 'kept3', 0.12)) : 0
   const perS = P ? 2 : 2.3, perY = Y1 - 13 * perS - 4, harm = b === 3 ? pp(A, 'harm3', 0.3, 0.3) : 0
   const dOpen = b === 1 ? pp(A, 'people1', 0.4, 0.15) : b === 2 ? (1 - clamp(again / 0.35)) + pp(A, 'alarm2', 0.4, 0.5) * (1 - pp(A, 'release2', 0.3, 0.95)) : 0
   // the O₂ bar
@@ -1309,7 +1309,7 @@ const PAIRS = [
   { a: ['VA', 'va0'], b: ['watts', 'watts0'], sub: [['size it by the watts', 'size0', 1]] },
   { a: ['line-interactive', 'lineinteractive1'], b: ['online', 'online1'], subs: [['a very small gap', 'switches1'], ['never has a gap', 'always1']] },
   { a: ['dry pipe', 'dry1'], b: ['pre-action', 'preaction1'], subs: [['against freezing', 'freezing1'], ['against accidents', 'accidents1', 1]] },
-  { a: ['shared load', 'sharing2'], b: ['A and B feeds', 'feeds2'], sub: [['can one circuit carry it all?', 'alone2']] },
+  { a: ['shared load', 'sharing2'], b: ['A and B feeds', 'feeds2'], sub: [['can one circuit carry it all?', 'ask2']] },
   { a: ['too dry', 'low2'], b: ['too damp', 'high2', 1], subs: [['static (ESD)', 'static2'], ['condensation', 'high2', 1]] },
 ]
 // the half pictures, each drawn around (0, 0) in about 110 × 48

@@ -45,5 +45,6 @@ say(`stillness: ${stats ? stats.replace(/^STATS \S+: /, '') : 'not run'}`)
 for (const l of hard) { say('  ' + l); fails++ }
 for (const l of border) say('  borderline (sampling noise, check by eye): ' + l)
 say(fails ? `FAIL (${fails})` : 'PASS')
+if (process.env.QA_COMMIT) say(`checked commit: ${process.env.QA_COMMIT}, ${new Date().toISOString().slice(0, 16)}Z`)
 const text = lines.join('\n'); console.log(text); fs.writeFileSync(path.join(out, 'report.txt'), text + '\n')
 process.exit(fails ? 1 : 0)

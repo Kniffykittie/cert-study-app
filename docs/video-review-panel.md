@@ -299,6 +299,6 @@ Two parts, "The air: bands, channels, and names" (36.0 min) and "Locking and run
 
 ## Chapter 2.4 (Phase 231)
 
-Two parts, "The closets: cables, racks, and air" and "Keeping it running: power, climate, and fire".
+Two parts, "The closets: cables, racks, and air" and "Power, climate, and fire".
 
 - **Round 1 (all ten reviews graded GOOD).** Part 1: SME 313 claims, 1 wrong (a rogue access point plugged "into the patch panel"; a patch panel jack isn't a network port. The book had the same error, fixed with it); beginner 22/22; teacher, SME and motion all caught that turning the same switch round appeared to change its airflow type; the homework told learners to find "the MDF", a name Packet Tracer never uses. Part 2: SME about 310 claims, 0 wrong (1 overstated, also in the book: a breaker at its rating "trips", now "can trip"); beginner 22/22; four reviewers noticed that the class asked what each UPS kind does about low voltage and never answered for the standby kind; the teacher caught that the quiz was assigned as if it covered only today's pages. 47 beats reworded and re-recorded; one scene's beats reordered; six builders fixed the pictures.
