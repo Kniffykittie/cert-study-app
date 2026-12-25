@@ -107,6 +107,7 @@ several beats); it covers the changed scenes with the motion designer and phone 
 | Review panel briefs | `scripts/lesson-review/panel_briefs.py` |
 | Check a plan before review (cue words, late cues, long beats, phone subtitles) | `node --no-warnings --import ./scripts/lesson-qa/register.mjs scripts/lesson-build/plan/check.mjs <plan.md>` |
 | Generate a lesson file from an approved plan, then prove it matches | `scripts/lesson-build/plan/gen.mjs`, then `plan/saydiff.mjs` (usage in each header) |
+| Brief for scene builders (every chapter; add a short chapter sheet) | `scripts/lesson-build/BUILDER_BRIEF.md` |
 | Preview scenes while building: frames at every cue, lint, contact sheets, no server (~10 s) | `… scripts/lesson-build/preview.mjs <chapter> <part> <scene,scene> <outdir>` |
 | Text still typing when its beat ends, or NaN coordinates (~10 s a chapter; also part of run.sh) | `… scripts/lesson-build/cuts.mjs <chapter> [part]` |
 | Prove a shared change left every shipped frame alone (~30 s) | `… scripts/lesson-build/regress.mjs snapshot before.json`, change, `snapshot after.json`, `compare` |
