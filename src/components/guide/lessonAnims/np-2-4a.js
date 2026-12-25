@@ -870,7 +870,7 @@ function TwoClosets({ A, P, o }) {
       {LV.map(([x, base, h], i) => <GroundLevel key={i} x={x} base={base} h={h} level={lv} over={i ? ov : 0} o={lvO} hi={Math.max(pk(A, 'voltage3', 1.4), pk(A, 'ground3', 1.6))} />)}
       {!P && lvO > 0.001 && (() => { const y = 402 - 52 * lv, y2 = y - 52 * ov; return <g opacity={lvO} fill="none"><path d={dOf(partialPts([[227, y], [733, y]], run(A, 'different3', 0.6, 0.5)))} stroke={SEC} strokeWidth="2.2" strokeDasharray="6 6" />{ov > 0.02 && <path d={`M 733 ${y2} L 724 ${y2} L 724 ${y}`} stroke={WARN} strokeWidth="3" />}</g> })()}
       {[0, 1].map(i => <TLine key={i} x={P ? 380 : LV[i][0]} y={P ? LV[i][1] - 14 : 427} text="voltage" p={tp(A, 'voltage3', 'voltage')} o={old} anchor={P ? 'end' : 'middle'} s={P ? 19 : 20} w={700} halo={false} />)}
-      <TLine x={P ? 270 : 480} y={P ? 250 : 372} text="not quite equal" p={tp(A, 'different3', 'not quite equal', 0.4)} o={old} anchor="middle" s={P ? 19 : 20} w={700} />
+      <TLine x={P ? 270 : 480} y={P ? 250 : 372} text="voltages differ =" p={tp(A, 'different3', 'voltages differ =', 0.4)} o={old} anchor="middle" s={P ? 19 : 20} w={700} />
       <TLine x={P ? 270 : 480} y={P ? 278 : 404} text="ground difference" p={tp(A, 'ground3', 'ground difference')} o={old} anchor="middle" s={P ? 19 : 20} w={800} hi={P ? 0 : pk(A, 'ground3', 1.6)} />
     </g>
   )
@@ -1009,7 +1009,7 @@ function BackboneFiber({ A, P }) {
           )}
         </g>
       )}
-      <TLine x={P ? 60 : 384} y={P ? 620 : 494} text="new modules, same glass" p={tp(A, 'modules1', 'new modules,') * 0.522 + tp(A, 'glass1', 'same glass') * 0.478} o={fo(A, 'electricity2', 0.2)} s={P ? 19 : 20} w={800} />
+      <TLine x={P ? 134 : 384} y={P ? 558 : 494} text="new modules, same glass" p={tp(A, 'modules1', 'new modules,') * 0.522 + tp(A, 'glass1', 'same glass') * 0.478} o={fo(A, 'electricity2', 0.2)} s={P ? 19 : 20} w={800} />
       <TLine x={P ? 40 : 60} y={P ? 548 : 480} text="2 pairs, single-mode" p={tp(A, 'two4', '2 pairs, single-mode', 0.4)} o={fo(A, 'multimode5', 0.12)} s={P ? 19 : 22} w={800} />
       {b5 > 0.001 && (
         <g>

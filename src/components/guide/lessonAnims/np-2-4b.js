@@ -612,7 +612,7 @@ function HotCold({ A, P }) {
   const front = io(A, 'danger1', 'front1', 0.3, 0.4)
   // the room: which stream is being talked about in b4
   const rule = A.p('rule4', 0.3), coldO = 1 - 0.65 * rule * (1 - A.p('in4', 0.3)), hotO = 1 - 0.65 * rule * (1 - A.p('out4', 0.3))
-  const arrows = io(A, 'theater2', 'turn3', 0.35, 0.25), ay = P ? 84 : 92
+  const arrows = io(A, 'theater2', 'turn3', 0.35, 0.25), ay = P ? 68 : 92
   const facing = io(A, 'front3k2', 'cold3', 0.3, 0.3), fy = M.racks[0].cy
   const tag = topO * A.p('racks2', 0.3, 0.6)
   return (
@@ -637,9 +637,10 @@ function HotCold({ A, P }) {
           air={{ theater: A.on('behind2') ? 1 - A.p('turn3', 0.25) : 0, theaterSince: A.since('behind2') * 1.8, cold: A.on('conditioning3') ? coldO : 0, coldSince: A.since('conditioning3') * 2.4, hot: A.on('hot3') ? hotO : 0, hotSince: A.since('hot3') * 2, back: A.on('goes3') ? hotO : 0, backSince: A.since('goes3') * 2.4, thick: glow(A, 'out4', 1.8) }}>
           {/* front and back, both on the SAME rack: each word at its own edge */}
           {A.on('same2') && ['A', 'B'].map(id => {
-            const tk = id === 'A' ? A.p('turn3', 0.6) : 0, [x0, x1] = M[id], left = tk <= 0.5, d = left ? 1 : -1, r = M.racks[0], e = P ? 20 : 22
+            const tk = id === 'A' ? A.p('turn3', 0.6) : 0, [x0, x1] = M[id], left = tk <= 0.5, d = left ? 1 : -1, r = M.racks[0], e = 22
             const mo = A.p('same2', 0.3) * clamp((Math.abs(Math.cos(Math.PI * tk)) - 0.6) * 2.5)
-            return mo > 0.001 && <g key={id} opacity={mo}><Txt x={(left ? x0 : x1) + d * e} y={r.cy - (P ? 27 : 12)} s={fsOf(P)} w={800} anchor={left ? 'start' : 'end'}>front</Txt><Txt x={(left ? x1 : x0) - d * (P ? 18 : 22)} y={r.cy + (P ? 37 : 26)} s={fsOf(P)} w={800} anchor={left ? 'end' : 'start'} fill={SEC}>back</Txt></g>
+            if (P) return mo > 0.001 && <g key={id} opacity={mo}><Txt x={left ? x0 : x1} y={93} s={19} w={800}>front</Txt><Txt x={left ? x1 : x0} y={93} s={19} w={800} fill={SEC}>back</Txt></g> // a phone's rack is too narrow for both words: each stands over its own edge
+            return mo > 0.001 && <g key={id} opacity={mo}><Txt x={(left ? x0 : x1) + d * e} y={r.cy - 12} s={fsOf(P)} w={800} anchor={left ? 'start' : 'end'}>front</Txt><Txt x={(left ? x1 : x0) - d * 22} y={r.cy + 26} s={fsOf(P)} w={800} anchor={left ? 'end' : 'start'} fill={SEC}>back</Txt></g>
           })}
           {arrows > 0.001 && [M.A, M.B].map(([x0, x1], i) => <path key={i} d={`M ${x1 - 6} ${ay} L ${mix(x1 - 6, x0 + 6, A.p('theater2', 0.4, i * 0.3))} ${ay} m 10 -8 l -10 8 l 10 8`} fill="none" stroke={PRI} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" opacity={arrows * A.p('theater2', 0.15, i * 0.3)} />)}
           {facing > 0.001 && <path d={`M ${M.mid[0] + 14} ${fy} L ${M.mid[1] - 14} ${fy} M ${M.mid[0] + 25} ${fy - 9} L ${M.mid[0] + 14} ${fy} L ${M.mid[0] + 25} ${fy + 9} M ${M.mid[1] - 25} ${fy - 9} L ${M.mid[1] - 14} ${fy} L ${M.mid[1] - 25} ${fy + 9}`} fill="none" stroke={PRI} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" opacity={facing} />}
