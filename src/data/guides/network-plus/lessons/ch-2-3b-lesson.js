@@ -39,7 +39,7 @@ const LESSON_2_3B = {
   partTitle: 'Locking and running Wi-Fi',
   blurb: 'How Wi-Fi is locked and run: WPA2\'s four-way handshake and why a recording of it allows offline guessing; what WPA3 changes (SAE, forward secrecy, protected management frames, Enhanced Open) and how old and new devices share a network; one shared passphrase versus 802.1X with a supplicant, an authenticator and a RADIUS server, step by step, until the vet who left is locked out alone; guest networks with their own SSID, VLAN, ACL and captive portal; and autonomous versus lightweight access points, split MAC, how a lightweight AP joins its controller over CAPWAP, and local mode versus FlexConnect.',
   // estimate until recording (plan "Length": 5,063 words ≈ 33.3 min at 152 wpm)
-  minutes: 33,
+  minutes: 34,
   // plan "Ready check" (none copied from the quiz, the page checks or the labs' checkpoints; the plan gives each question,
   // its options, its answer and the scene to rewatch; the explanations are written here)
   readyCheck: [

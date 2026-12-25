@@ -129,7 +129,7 @@ function Radar({ x, y, s = 1, o = 1, kind = 'weather', hi = 0 }) {
   )
 }
 // a dashed amber "?" / an amber-outlined field box with typed text (the setup field)
-function Field({ x, y, text, p = 1, o = 1, warn = 0, ok = 0, anchor = 'start', lines, s = 19 }) {
+function Field({ x, y, text, p = 1, o = 1, warn = 0, ok = 0, okLeft, anchor = 'start', lines, s = 19 }) {
   if (o <= 0.001) return null
   const ls = lines || [text]
   const W = Math.max(...ls.map(l => monoW(l, s))) + 28
@@ -142,7 +142,7 @@ function Field({ x, y, text, p = 1, o = 1, warn = 0, ok = 0, anchor = 'start', l
     <g opacity={o} data-obj="field">
       <rect x={x0} y={y - H / 2} width={W} height={H} rx="8" fill={warn > 0.5 ? tint(WARN, 14) : SURF} stroke={warn > 0.5 ? WARN : PRI} strokeWidth="2.2" strokeDasharray={warn > 0.5 ? '6 4' : undefined} />
       {ls.map((l, i) => { const shown = l.slice(0, Math.max(0, shownN - starts[i])); return <Txt key={i} x={x0 + 14} y={y - H / 2 + 9 + 26 * (i + 1) - 6} s={s} w={700} anchor="start" mono>{shown}</Txt> })}
-      {ok > 0.001 && <OkDisc x={x0 + W + 18} y={y} o={ok} s={0.9} />}
+      {ok > 0.001 && <OkDisc x={okLeft ? x0 - 20 : x0 + W + 18} y={y} o={ok} s={0.9} />}
     </g>
   )
 }
@@ -624,7 +624,7 @@ function ChanWidth({ A, P }) {
     g.push(<Hull key="o2" rect={L.hos} o={sO} glow={fl} />)
     g.push(<Lt key="ol" x={L.off[0] + 16} y={L.off[1] + 26} s={19} w={800} anchor="start" o={offO}>small office</Lt>)
     g.push(<Lt key="hl" x={L.hos[0] + 16} y={L.hos[1] + 26} s={19} w={800} anchor="start" o={hosO}>hospital floor</Lt>)
-    // the office: one AP on 80 MHz, no neighbours, free speed
+    // the office: one AP on 80 MHz, no neighbors, free speed
     const apX = P ? 150 : 240, apY = P ? 196 : 280
     if (offO > 0.001) {
       g.push(<ApCell key="ap" P={P} x={apX} y={apY} t={t} reduced={A.reduced} arcs={1} o={offO} ch={{ text: '80 MHz', o: fi(A, 'eighty4', 0.3) }} />)
@@ -637,7 +637,7 @@ function ChanWidth({ A, P }) {
         g.push(<g key="m80" opacity={e8}>{boxes}<path d={`M ${mx} ${my - 4} L ${mx} ${my - 10} L ${xe} ${my - 10} L ${xe} ${my - 4}`} fill="none" stroke={PRI} strokeWidth="2.4" /><Lt x={(mx + xe) / 2} y={my - 16} s={19} w={800}>80</Lt></g>)
       }
       const nn = fi(A, 'share4', 0.3)
-      if (nn > 0.001) g.push(<TagPill key="nn" x={P ? 500 : 404} y={L.off[1] + 20} text="no neighbours" anchor="end" o={nn} />)
+      if (nn > 0.001) g.push(<TagPill key="nn" x={P ? 500 : 404} y={L.off[1] + 20} text="no neighbors" anchor="end" o={nn} />)
       const fr = fi(A, 'free4', 0.3)
       if (fr > 0.001) g.push(<g key="fr" opacity={fr}><OkDisc x={P ? 290 : 160} y={P ? 268 : 460} /><Lt x={P ? 310 : 180} y={P ? 275 : 467} s={19} w={800} anchor="start">free speed</Lt></g>)
     }
@@ -649,15 +649,18 @@ function ChanWidth({ A, P }) {
       const df = b === 4 ? pk(A, 'diff4', 0.8) : 0
       // the labels: none → six 80 MHz numbers → twenty 20 MHz numbers
       const lab80 = i => W80[i % 6]
-      const relab = b === 5 ? A.p('drop5', 0.9, 0, lin) : 0
-      const share = b === 5 ? fi(A, 'share5', 0.4) * fo(A, 'neighbors5', 0.4) : 0
+      // «Drop»: the sharing picture (fills, rings, pill) clears first, then the numbers flip
+      const relab = b === 5 ? A.p('drop5', 0.9, 0.35, lin) : 0
+      const clear = b === 5 ? fo(A, 'drop5', 0.3) : 0
+      const share = b === 5 ? fi(A, 'share5', 0.3) * clear : 0
+      const same = b === 5 ? fi(A, 'repeat5', 0.4, 1) * clear : 0
       const hot = new Set([0, 6, 12, 18, 2, 8, 14])
       for (let i = 0; i < 20; i++) {
         const x = dx(i), y = dy(i)
         const isHot = hot.has(i)
         const ring = b === 5 ? pk(A, 'neighbors5', 0.35, 0.05 * i) : 0
-        const amber = isHot ? share : 0
-        const num = b === 5 && A.on('repeat5') ? (relab > clamp(i / 20) && A.on('drop5') ? W20[i] : lab80(i)) : null
+        const amber = isHot ? same : 0
+        const num = b === 5 && A.on('repeat5') ? (relab > clamp(i / 20) ? W20[i] : lab80(i)) : null
         const numO = b === 5 ? fi(A, 'repeat5', 0.3, 0.04 * i) : 0
         g.push(
           <g key={`d${i}`} opacity={hosO * clamp(A.p('hospital4', 0.25, 0.03 * i) * 1.2)}>
@@ -673,7 +676,7 @@ function ChanWidth({ A, P }) {
         const R = P ? 60 : 64
         g.push(<clipPath key="clip" id={clipId}><rect x={L.hos[0]} y={L.hos[1]} width={L.hos[2] - L.hos[0]} height={L.hos[3] - L.hos[1]} rx="16" /></clipPath>)
         g.push(<g key="rings" opacity={share} clipPath={`url(#${clipId})`}>{[...hot].map(i => <circle key={i} cx={dx(i)} cy={dy(i)} r={R} fill="none" stroke={WARN} strokeWidth="1.8" strokeDasharray="6 5" opacity={P ? 0.25 : 0.4} />)}</g>)
-        g.push(<TagPill key="shr" x={P ? 500 : 884} y={L.hos[1] + 20} text="sharing" anchor="end" warn={1} o={share * (P ? fo(A, 'many5', 0.3) : 1)} />)
+        g.push(<TagPill key="shr" x={P ? 500 : 884} y={L.hos[1] + 20} text="sharing" anchor="end" warn={1} o={share} />)
       }
       // the count chip on the hospital's title line
       const cc = b === 5 ? fi(A, 'many5', 0.3) : 0
@@ -838,7 +841,7 @@ function RegDomain({ A, P }) {
     const arO = !P ? (b === 2 ? fi(A, 'rules2', 0.3) : fo(A, 'wrong3', 0.3)) : 0
     if (arO > 0.001) els.push(<Arw key="arr" pts={[[620, 298], [560, 118]]} p={b === 2 ? A.p('rules2', 0.6) : 1} o={arO} />)
     if (fieldO > 0.001) {
-      els.push(<Field key="fld" x={P ? 270 : 530} y={P ? (lines ? 372 : 362) : ay} text={ftext} lines={lines} p={fp} o={fieldO} warn={wrong ? 1 : 0} ok={right ? fi(A, 'right3', 0.3, 0.4) : 0} anchor={P ? 'middle' : 'start'} />)
+      els.push(<Field key="fld" x={P ? 228 : 530} y={ay} okLeft={P} text={ftext} lines={lines} p={fp} o={fieldO} warn={wrong ? 1 : 0} ok={right ? fi(A, 'right3', 0.3, 0.4) : 0} anchor={P ? 'end' : 'start'} />)
     }
     // the same model in regional versions
     const mO = b === 2 ? fi(A, 'model2', 0.3) : b === 3 ? fo(A, 'wrong3', 0.3) : 0
@@ -864,9 +867,9 @@ function RegDomain({ A, P }) {
       if (phO > 0.001) {
         const [px, py] = P ? [420, 470] : [720, 440]
         const xO = fo(A, 'right3', 0.3)
-        els.push(<Client key="ph" P={P} kind="phone" x={px} y={py} t={t} reduced={A.reduced} o={phO} to={P ? [ax + 44, ay + 6] : [ax, ay + 26]} toPad={P ? 8 : 12} linkX={{ o: xO, at: 0.45 }} linkO={0.9} />)
+        els.push(<Client key="ph" P={P} kind="phone" x={px} y={py} t={t} reduced={A.reduced} o={phO} to={P ? [ax + 24, ay + 22] : [ax, ay + 26]} toPad={P ? 6 : 12} linkX={{ o: xO, at: 0.45 }} linkO={0.9} />)
         const fbO = fi(A, 'forbids3', 0.3)
-        if (fbO > 0.001) els.push(<TagPill key="fb" x={P ? 300 : px} y={P ? 520 : 494} text="U.S. phone: no ch 13" p={tp(A, 'forbids3', 'U.S. phone: no ch 13')} anchor={P ? 'start' : 'middle'} o={fbO} />)
+        if (fbO > 0.001) els.push(<TagPill key="fb" x={P ? 516 : px} y={P ? 520 : 494} text="U.S. phone: no ch 13" p={tp(A, 'forbids3', 'U.S. phone: no ch 13')} anchor={P ? 'end' : 'middle'} o={fbO} />)
       }
     }
   }
@@ -900,7 +903,7 @@ function LogCard({ P, o = 1, glow100 = 0, badge, badgeO = 1, badgeGlow = 0 }) {
     <g opacity={o} data-obj="log window">
       <rect x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} rx="10" fill={SURF} stroke={SEC} strokeWidth="2" />
       <Txt x={tx} y={P ? 540 : 474} s={19} w={800} anchor="start" fill={SEC}>AP log</Txt>
-      {badge && badgeO > 0.001 && <TagPill x={P ? 500 : 890} y={P ? 534 : 468} text={badge.text} anchor="end" warn={badge.warn ? 1 : 0} glow={badgeGlow} o={badgeO} />}
+      {badge && badgeO > 0.001 && <TagPill x={P ? 500 : 890} y={P ? 526 : 468} text={badge.text} anchor="end" warn={badge.warn ? 1 : 0} glow={badgeGlow} o={badgeO} />}
       {glow100 > 0.001 && <rect x={tx + ix * cw - 4} y={ly[0] - 18} width={3 * cw + 8} height="25" rx="5" fill={WARN} opacity={0.4 * clamp(glow100)} />}
       {lines.map((l, i) => <Txt key={i} x={tx} y={ly[i]} s={19} w={700} anchor="start" mono>{l}</Txt>)}
     </g>
@@ -1047,17 +1050,15 @@ function DfsRadar({ A, P }) {
         const lim = 0.75
         const v = A.on('down3') ? mix(0.7, 0.47, A.p('down3', 0.8, 0, easeInOut)) : A.on('under3') ? mix(0.25, 0.7, A.p('under3', 0.8, 0, easeInOut)) : 0.25
         const barO = fi(A, 'cl3', 0.3)
-        g.push(<PowerMeter key="pm" P={P} box={box} o={mO} limit={{ text: 'max allowed', hi: pk(A, 'maximum3', 1), at: lim }} bars={['AP', 'tab', 'tab'].map(l => ({ label: l, v, o: barO }))} />)
-        // the chip from the AP to the meter
+        g.push(<PowerMeter key="pm" P={P} box={box} o={mO} limit={{ text: typ('max allowed', tp(A, 'maximum3', 'max allowed')), hi: pk(A, 'maximum3', 1), at: lim }} bars={['AP', 'tab', 'tab'].map(l => ({ label: l, v, o: barO }))} />)
+        // «maximum»: the announcement goes from the AP to each tablet (three dots), then shows under them
         if (A.on('maximum3')) {
-          const mp = A.p('maximum3', 0.9, 0.2, easeInOut)
-          const zb = box[3] - 34, ly = zb - (zb - box[1] - 44) * lim
-          const mo = clamp(1 - (A.since('maximum3') - 1.2) / 0.5)
-          const mpath = P ? [[236, 428], [box[0] + 66, 428], [box[0] + 66, ly]] : [[260, 412], [box[0] + 76, 412], [box[0] + 76, ly]]
-          const [mx, my] = pointAlong(mpath, mp)
-          if (mo > 0.001) g.push(<TagPill key="mx" x={mx} y={my} text="max allowed" anchor="middle" o={mo} />)
+          const mp = A.p('maximum3', 0.7, 0, easeInOut)
+          if (mp < 0.999) G.tabs.forEach(([x, y], i) => g.push(<circle key={`an${i}`} cx={mix(ax, x, mp)} cy={mix(ay + G.pill + 6, y - 28, mp)} r="7" fill={PRI} stroke="var(--background)" strokeWidth="2" />))
+          const mo = fi(A, 'maximum3', 0.3, 0.7) * fo(A, 'cl3', 0.4)
+          if (mo > 0.001) g.push(<TagPill key="mx" x={G.tabs[1][0]} y={P ? 524 : 454} text="power limit" anchor="middle" o={mo} />)
         }
-        // less interference: radar and a neighbour AP get ✓
+        // less interference: radar and a neighbor AP get ✓
         const nO = fi(A, 'neighbors3', 0.3)
         if (nO > 0.001) {
           const ny = P ? 614 : 474, nx = P ? [300, 400] : [660, 770]
@@ -1120,17 +1121,19 @@ function DfsRadar({ A, P }) {
     }
     // the arrows between box 100 and box 40
     const fwd = P ? [[50, 230], [86, 211]] : [[156, 228], [190, 192]]
-    const back = P ? [[98, 211], [62, 230]] : [[214, 192], [178, 228]]
+    const back = P ? [[90, 210], [54, 230]] : [[214, 192], [178, 228]]
     const arrO = b === 8 ? fo(A, '#8', 0.01) : 1
     let fp = 0
     if (b === 5) fp = A.on('heard5') ? A.p('heard5', 0.6) : A.p('forty5', 0.6)
     if (b === 6) fp = A.on('again6') ? A.p('again6', 0.6) : 1
     if (b === 7) fp = A.on('leave7') ? A.p('leave7', 0.6) : 1
     if (b === 5 && A.on('heard5') && A.p('heard5', 0.6) < 0.05) fp = 0
-    if (fp > 0.001 && arrO > 0.001) g.push(<Arw key="fwd" pts={fwd} p={fp} o={arrO} />)
+    // phone: the two arrows share one narrow gap, so the way out steps aside while the way back is drawn
+    const fwdO = !P ? 1 : b === 6 && !A.on('again6') ? fo(A, 'many6', 0.2) : b === 7 ? fo(A, 'back7', 0.2) : 1
+    if (fp > 0.001 && arrO * fwdO > 0.001) g.push(<Arw key="fwd" pts={fwd} p={fp} o={arrO * fwdO} />)
     // the dashed amber way back (b6: half, then whole; b7: redrawn with a neutral ✕)
     let bp = 0, bO = 0
-    if (b === 6) { bO = fi(A, 'many6', 0.2); bp = A.on('clear6') ? mix(0.5, 1, A.p('clear6', 0.4)) : 0.5 * A.p('many6', 0.6); if (A.on('detects6')) bO *= fo(A, 'detects6', 0.4) }
+    if (b === 6) { bO = fi(A, 'many6', 0.2); const h = P ? 0.75 : 0.5; bp = A.on('clear6') ? mix(h, 1, A.p('clear6', 0.4)) : h * A.p('many6', 0.6); if (A.on('detects6')) bO *= fo(A, 'detects6', 0.4) }
     if (b === 7) { bO = fi(A, 'back7', 0.2); bp = A.p('back7', 0.6) }
     if (bO > 0.001) {
       g.push(<Arw key="back" pts={back} p={bp} o={bO} c={WARN} dash="5 4" w={2.6} />)
@@ -1140,7 +1143,7 @@ function DfsRadar({ A, P }) {
     const apO = b === 5 ? fi(A, 'miles5', 0.3) : b === 6 || b === 7 ? 1 : b === 8 ? fo(A, '#8', 0.01) : 0
     if (apO > 0.001) {
       const c5 = G.boxes[165]
-      const [ax, ay] = P ? [410, BAND[0]] : [c5.x + c5.w + 46, ys[2]]
+      const [ax, ay] = P ? [416, BAND[0]] : [c5.x + c5.w + 46, ys[2]]
       // b6: the airport radar sweeps (faint, every 1.4 s) from «fresh»; only the strong sweep on «detection» is amber
       const sw = []
       if (b === 6 && A.on('fresh6') && !A.reduced) {
@@ -1174,7 +1177,7 @@ function DfsRadar({ A, P }) {
       const cO = fi(A, 'warn5', 0.3)
       if (cO > 0.001) g.push(<TagPill key="mv" x={P ? 24 : 320} y={P ? BAND[0] : 210} text="moving to ch 40" anchor="start" warn={1} glow={pk(A, 'warn5', 1)} o={cO} />)
       const fO = fi(A, 'moment5', 0.3)
-      if (fO > 0.001) g.push(<TagPill key="fs" x={P ? 219 : 500} y={P ? BAND[0] : 210} text="a few seconds" anchor="start" warn={1} o={fO} />)
+      if (fO > 0.001) g.push(<TagPill key="fs" x={P ? 217 : 518} y={P ? BAND[0] : 210} text="a few seconds" anchor="start" warn={1} o={fO} />)
     }
     // b6: configured pin, the 30-minute timer, the fresh radar check, the next radar ping
     if (b === 6) {
@@ -1373,7 +1376,7 @@ function SsidNames({ A, P }) {
   const bss2 = b === 3 ? A.p('own3', 0.5) : b > 3 ? 1 : 0
   const ess = b === 3 ? A.p('extended3', 0.6) : b > 3 ? 1 : 0
   const H1 = P ? [30, 244, 256, 480] : [194, 236, 462, 440]
-  const H2 = P ? [284, 244, 510, 480] : [600, 236, 890, 440]
+  const H2 = P ? [284, 244, 510, 480] : [636, 236, 890, 440]
   const HE = P ? [24, 204, 516, 494] : [50, 192, 910, 448]
   const under = (
     <g>
@@ -1410,7 +1413,7 @@ function SsidNames({ A, P }) {
   // beacons: the tag "AP calls out"; the probe from VetLaptop
   if (b === 0) {
     const ac = fi(A, 'beacons0', 0.3)
-    if (ac > 0.001) children.push(<TagPill key="calls" x={P ? 400 : 560} y={P ? 240 : 284} text="AP calls out" anchor={P ? 'middle' : 'start'} o={ac} />)
+    if (ac > 0.001) children.push(<TagPill key="calls" x={P ? 400 : 560} y={P ? 262 : 284} text="AP calls out" anchor={P ? 'middle' : 'start'} o={ac} />)
     if (A.on('probe0')) {
       const lap = G.laptop.exam
       const q = ((A.since('probe0')) % 1.4) / 1.4
@@ -1477,7 +1480,7 @@ function SsidNames({ A, P }) {
     // «autonomous»: the same / changes notes step aside (desktop and phone) for the autonomous note
     const chipsO = fo(A, 'auto5', 0.4)
     if (!P && chipsO > 0.001) {
-      const rows = [['same5', 'SSID =', 316, 0], ['same5', 'IP 192.168.10.20 =', 342, 0.3], ['same5', 'gateway =', 368, 0.6], ['bssid5', 'BSSID ≠', 394, 0], ['six5', 'ch 1 → 6', 420, 0]]
+      const rows = [['same5', 'SSID =', 316, 0], ['same5', 'IP =', 342, 0.3], ['same5', 'gateway =', 368, 0.6], ['bssid5', 'BSSID ≠', 394, 0], ['six5', 'ch 1 → 6', 420, 0]]
       rows.forEach(([k, text, y, d], i) => {
         const o2 = fi(A, k, 0.3, d)
         if (o2 <= 0.001) return
@@ -1662,9 +1665,9 @@ function MultiSsid({ A, P }) {
     } else {
       const l2 = full.slice(5)
       els.push(<g key="base" opacity={baseO}>
-        {A.on('digits0') && <rect x={30 + 14 * cw - 3} y={270 - 18} width={3 * cw + 6} height="25" rx="5" fill={WARN} opacity={0.4 * clamp(dg)} />}
-        <Lt x={30} y={244} s={19} w={800} anchor="start">base</Lt>
-        <Lt x={30} y={270} s={19} w={700} anchor="start" mono>{typ(l2, dp)}</Lt>
+        {A.on('digits0') && <rect x={30 + 14 * cw - 3} y={290 - 18} width={3 * cw + 6} height="25" rx="5" fill={WARN} opacity={0.4 * clamp(dg)} />}
+        <Lt x={30} y={264} s={19} w={800} anchor="start">base</Lt>
+        <Lt x={30} y={290} s={19} w={700} anchor="start" mono>{typ(l2, dp)}</Lt>
       </g>)
     }
   }
@@ -1677,7 +1680,7 @@ function MultiSsid({ A, P }) {
     formula={{ text: '2 names × 2 radios = 4 BSSIDs', o: b === 1 ? fi(A, 'times1', 0.2) : b > 1 ? 1 : 0, p: b === 1 ? tp(A, 'times1', '2 names × 2 radios = 4 BSSIDs') : 1 }}
     dim={b === 2 ? A.p('beacons2', 0.5) : 0} />)
   const tagO = b === 0 ? fi(A, 'radio0', 0.3, 0.3) : b === 1 ? 1 : b === 2 ? fo(A, 'wired2', 0.4) : 0
-  if (tagO > 0.001) els.push(<Lt key="per" x={P ? 270 : 660} y={P ? 300 : 334} s={19} w={700} fill={SEC} o={tagO}>one per SSID, per radio</Lt>)
+  if (tagO > 0.001) els.push(<Lt key="per" x={P ? 270 : 660} y={P ? 326 : 334} s={19} w={700} fill={SEC} o={tagO}>one per SSID, per radio</Lt>)
   // ---- b2: the wired side (each SSID → its own VLAN)
   if (b === 2) {
     const wO = fi(A, 'wired2', 0.3, 0.2) * fo(A, 'beacons2', 0.4)
@@ -1841,9 +1844,15 @@ function ScanRead({ A, P }) {
     const g = pk(A, 'scan0', 1.2)
     if (g > 0.001) ov.push(<rect key="sg" x={P ? 24 : 120} y={P ? 70 : 82} width={P ? 160 : 140} height={P ? 24 : 26} rx="8" fill={WARN} opacity={0.3 * g} />)
   }
+  // phone: the channel is its own column on line 1 (x 244), so both highlight boxes fit their own text in any font
+  if (P) SCAN_ROWS.forEach((r, i) => {
+    if (rowsO[i] <= 0.001) return
+    const text = `ch ${r.ch}`, y = 186 + 100 * i, k = clamp(dflt(colHi.ch, 0))
+    ov.push(<g key={`ch${i}`} opacity={rowsO[i]}>{k > 0.001 && <rect x={238} y={y - 19} width={boldW(text) + 10} height="26" rx="6" fill={WARN} opacity={0.25 * k} />}<Txt x={244} y={y} s={19} w={800} anchor="start">{typ(text, clamp(rowsP[i] * 2 - 1))}</Txt></g>)
+  })
   els.push(
     <ScanTable key="tbl" P={P} o={tableO} title="survey app" frameO={1}
-      cols={[{ k: 'ssid', head: 'SSID' }, { k: 'bssid', head: 'BSSID', mono: true }, { k: 'ch', head: 'Channel' }]}
+      cols={P ? [{ k: 'ssid', head: 'SSID · Channel' }, { k: 'bssid', head: 'BSSID', mono: true }] : [{ k: 'ssid', head: 'SSID' }, { k: 'bssid', head: 'BSSID', mono: true }, { k: 'ch', head: 'Channel' }]}
       rows={rows} colHi={colHi} cellHi={cellHi} prefix={prefix} suffix={suffix} brackets={brackets} derived={derived}
       ghostRow={ghostO > 0.001 ? { text: 'Guest · 5 GHz: not broadcast', pText: 'Guest on 5 GHz: not broadcast', o: ghostO } : undefined}>
       {ov}
@@ -1856,23 +1865,25 @@ function ScanRead({ A, P }) {
   // ---- the chip lane
   const lane = []
   if (b >= 1 && b <= 5) {
-    const ly = P ? 112 : 100
+    const ly = P ? 112 : 90
+    // desktop b5: «ESSID» replaces the AP chips
     if (!P) {
       const nO = b === 1 ? fi(A, 'names1', 0.3) : b === 2 ? 1 : b === 3 ? fo(A, 'count3', 0.4) : 0
       if (nO > 0.001) lane.push(<TagPill key="n" x={300} y={ly} text="2 names" anchor="start" o={nO} />)
       const x3 = b === 1 ? fi(A, 'three1b', 0.25) : b === 2 ? 1 : b === 3 ? fo(A, 'count3', 0.4) : 0
       if (x3 > 0.001) lane.push(<TagPill key="x3" x={406} y={ly} text="×3" anchor="start" o={x3} glow={b === 2 ? pk(A, 'question2', 1) : 0} />)
-      const apsO = b === 2 ? fi(A, 'many2', 0.3) : b >= 3 ? 1 : 0
+      const apGone = b === 5 ? fo(A, 'essid5', 0.3) : 1
+      const apsO = b === 2 ? fi(A, 'many2', 0.3) : b >= 3 ? apGone : 0
       if (apsO > 0.001) {
         const txt = b >= 3 ? '2 APs' : '? APs'
         const slide = b === 3 ? A.p('count3', 0.6, 0.2, easeInOut) : b > 3 ? 1 : 0
         lane.push(<TagPill key="aps" x={mix(466, 300, slide)} y={ly} text={txt} anchor="start" warn={b === 2 ? 1 : 0} o={apsO} p={b === 3 ? (txt.length - 1 + A.p('two3', 0.2)) / txt.length : 1} glow={b === 3 ? pk(A, 'two3', 1) : 0} />)
       }
       if (b === 5) {
-        const a2 = fi(A, 'sec5', 0.3)
-        if (a2 > 0.001) lane.push(<TagPill key="ap2" x={mix(160, 384, A.p('sec5', 0.6, 0, easeInOut))} y={mix(G.rowY(3), ly, A.p('sec5', 0.6, 0, easeInOut))} text="AP 2" anchor="start" o={a2} />)
-        const es = fi(A, 'essid5', 0.3)
-        if (es > 0.001) lane.push(<TagPill key="es" x={460} y={ly} text="1 ESSID" anchor="start" o={es} />)
+        const a2 = fi(A, 'sec5', 0.3) * apGone
+        if (a2 > 0.001) lane.push(<TagPill key="ap2" x={mix(160, 396, A.p('sec5', 0.6, 0, easeInOut))} y={mix(G.rowY(3), ly, A.p('sec5', 0.6, 0, easeInOut))} text="AP 2" anchor="start" o={a2} />)
+        const es = fi(A, 'essid5', 0.3, 0.3)
+        if (es > 0.001) lane.push(<TagPill key="es" x={300} y={ly} text="1 ESSID" anchor="start" o={es} />)
       }
       if (b === 5) {
         const ov5 = fi(A, 'overlap5', 0.3)

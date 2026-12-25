@@ -35,22 +35,21 @@
 // match cuts). Not recorded yet: no audio module (lessons.js registers the bare lesson as a draft).
 
 // The chapter map both parts share (plan "Shared sections → The chapter map"); Part 2 imports it. Item order = teaching
-// order = page order in both parts. `minutes` are estimates until recording (plan "Length": 5,772 words ≈ 38 min for
-// Part 1; Part 2's plan: 5,063 ≈ 33 min, at 152 wpm); replace them with the recorded lengths (the part-map shows them on
-// each map scene's minutes cue).
+// order = page order in both parts. `minutes` are the recorded lengths (36.0 and 33.8);
+// the part-map shows them on each map scene's minutes cue.
 export const CHAPTER_2_3_MAP = {
   chapter: 'Chapter 2.3 · Wireless',
   parts: [
     {
       title: 'The air: bands, channels, and names',
       short: 'The air',
-      minutes: 38,
+      minutes: 36,
       items: ['Sharing the air', 'Bands', 'Channels', 'Rules for the air (DFS)', 'Names: SSID and BSSID', 'Network types', 'Antennas'],
     },
     {
       title: 'Locking and running Wi-Fi',
       short: 'Locking and running Wi-Fi',
-      minutes: 33,
+      minutes: 34,
       items: ['Encryption: WPA2 and WPA3', 'Logins: PSK and 802.1X', 'Guest networks', 'Controllers and lightweight APs'],
     },
   ],
@@ -75,7 +74,7 @@ const LESSON_2_3 = {
   partTitle: 'The air: bands, channels, and names',
   blurb: 'How Wi-Fi shares the air and the decisions behind every wireless network: half duplex, CSMA/CA and airtime; the 2.4, 5 and 6 GHz bands and band steering; why only channels 1, 6 and 11 count on 2.4 GHz, co-channel versus adjacent-channel interference, and channel width; each country\'s rules, with radar and DFS solving the North clinic\'s twice-a-day drop; SSIDs, BSSIDs and ESSIDs and how to read a scan; infrastructure, ad hoc, point to point and mesh; and how antennas shape the signal.',
   // estimate until recording (plan "Length": 5,772 words ≈ 38 min at the Heart voice's ~152 wpm)
-  minutes: 38,
+  minutes: 36,
   // plan "Ready check" (none copied from the quiz or the page checks; the plan gives each question, its options, its
   // answer and the scene to rewatch (question 5 names "bridge, placements": the first is used); the explanations are
   // written here)
@@ -867,7 +866,7 @@ const LESSON_2_3 = {
         // b1
         {
           say: 'The amount of focusing is the antenna\'s gain, measured in dBi. A decibel compares two strengths on a scale where adding numbers multiplies the power. Here\'s how I keep it straight: plus three decibels is about double, and plus ten is ten times. The i is for isotropic: an imaginary antenna that sends equally in every direction, which is what gain is compared with.',
-          cues: { gain1: 'gain', dbi1: 'dbi', decibel1: 'decibel', multiplies1: 'multiplies', str1: 'straight', double1: 'double', ten1: 'ten', isotropic1: 'isotropic', eq1: 'equally', compared1: 'compared' },
+          cues: { gain1: 'gain', dbi1: 'dbi', decibel1: 'decibel', multiplies1: 'multiplies', str1: 'straight', double1: 'double', ten1: 'ten', isotropic1: 'isotropic', eq1: 'equally', gain1b: 'gain#2', compared1: 'compared' },
         },
         // b2
         {
@@ -952,7 +951,7 @@ const LESSON_2_3 = {
         // b1
         {
           say: 'Three pairs people mix up. Band steering picks a band on one access point; roaming moves between access points. Co-channel means taking turns; adjacent-channel means collisions, and it\'s worse. And a BSSID is one radio\'s network; an ESSID is one name across many.',
-          cues: { pairs1: 'pairs', steering1: 'steering', roaming1: 'roaming', cochannel1: 'cochannel', worse1: 'worse', bssid1: 'bssid', many1: 'many' },
+          cues: { pairs1: 'pairs', steering1: 'steering', roaming1: 'roaming', cochannel1: 'cochannel', worse1: 'worse', bssid1: 'bssid', essid1: 'essid' },
         },
         // b2
         {

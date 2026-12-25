@@ -22,7 +22,7 @@ import { Dev, Lt, StoryGlyph, pointAlong } from '@/components/guide/lessonAnims/
 import { StepList } from '@/components/guide/lessonAnims/np-1-7'
 import { FeatureTracker, Laptop, OkDot, textW } from '@/components/guide/lessonAnims/np-1-8'
 import { TopChip } from '@/components/guide/lessonAnims/np-2-1a'
-import { ApCell, Client, ClinicAir, clinicAirGeo, Spectrum, chX, chMHz, specX, AirtimeLane, apTabXY } from '@/components/guide/lessonAnims/np-2-3'
+import { ApCell, apGeo, Client, ClinicAir, clinicAirGeo, Spectrum, chX, chMHz, specX, AirtimeLane, apTabXY } from '@/components/guide/lessonAnims/np-2-3'
 
 const { Txt, Check, XBadge, Burst, tint, clamp, mix } = KIT
 
@@ -1097,6 +1097,10 @@ function BandSteer({ A, P }) {
   G.dev.phones.forEach((at, i) => devs.push({ id: `ph${i}`, kind: 'phone', at, o: fi(A, 'phones0', 0.35, i * 0.12), probe: i === G.probe }))
   const probeDev = devs.find(d => d.probe)
   const top = d => [d.at[0], d.at[1] - half(d.kind) - 4]
+  // where a link meets its band: under the lane box; phone: under the network-name pill once it's there («same»), so no
+  // link or moving dot crosses a name
+  const portY = P ? mix(248, 290, A.p('same1', 0.3)) : 320
+  const t24 = x => [G.t24(x)[0], portY], t5 = x => [G.t5(x)[0], portY]
   // who swings to 5 GHz on «connects»: every phone and the first tablet (0.15 s apart, the probing phone first)
   const swingOrder = ['ph1', 'ph0', 'ph2', 'ph3', 'tab0']
   const swing = d => { const i = swingOrder.indexOf(d.id); return i < 0 ? 0 : run(A, 'connects2', 0.5, i * 0.15) }
@@ -1135,11 +1139,15 @@ function BandSteer({ A, P }) {
   }
   // ---- probes and replies
   const pTop = probeDev ? top(probeDev) : [0, 0]
-  const via24 = [pTop, G.t24(pTop[0]), G.tabStop[0]]
-  const via5 = [pTop, G.t5(pTop[0]), G.tabStop[1]]
+  const via24 = [pTop, t24(pTop[0]), G.tabStop[0]]
+  const via5 = [pTop, t5(pTop[0]), G.tabStop[1]]
+  // phone: a reply stops just above its device (which is drawn over it) instead of on the device's top edge
+  const above = pt => (P ? [pt[0], pt[1] - 17] : pt)
+  const via5In = [G.tabStop[1], t5(pTop[0]), above(pTop)]
+  const replyO = fi(A, 'answer2', 0.2) * fo(A, 'connects2', 0.3, 0.4)
   const probeO1 = fo(A, 'four1', 0.3)
   const readerTop = top(devs[0])
-  const r24 = [readerTop, [G.t24(readerTop[0])[0], G.t24(readerTop[0])[1] + 6]]
+  const r24 = [readerTop, [P ? 62 : t24(readerTop[0])[0], t24(readerTop[0])[1] + (P ? 12 : 6)]]
   // the step list
   const stepsO = fi(A, 'four1', 0.35) * mix(1, 0.4, A.p('politer4', 0.4)) * fo(A, 'controller5', 0.4)
   const stepKeys = ['one2', 'two2', 'three2', 'four3']
@@ -1147,11 +1155,21 @@ function BandSteer({ A, P }) {
   const steerTag = seqText(A, [['steering1', 'band steering'], ['controller5', 'decided at the AP / controller']])
   const vetO = fi(A, 'dualband5', 0.4)
   const vetX = mix(P ? 600 : 980, G.vet[0], run(A, 'dualband5', 0.7))
+  // VetLaptop's link towards 5 GHz, crossed out (phone: drawn behind the "1 network" chip)
+  const vetLink = (() => {
+    const from = [G.vet[0] - 10, G.vet[1] - 22]
+    const to = t5(G.vet[0] - 120)
+    const p = A.p('steered5', 0.5)
+    return <g opacity={vetO}>
+      <AirLink a={from} b={[to[0], to[1] + 4]} p={p} o={fi(A, 'steered5', 0.2)} t={t} reduced={R} flow={0} dash="6 6" />
+      <XBadge x={mix(from[0], to[0], 0.5)} y={mix(from[1], to[1], 0.5)} s={0.6} o={fi(A, 'steered5', 0.3, 0.4)} tone="neutral" />
+    </g>
+  })()
   const sugg = seqText(A, [['suggestion4', 'move to 5 GHz?'], ['v4', '802.11v · move to 5 GHz?']])
   const suggO = fi(A, 'suggestion4', 0.3) * (b >= 5 ? fo(A, '#5', 0.4) : 1)
   const tab1 = devs.find(d => d.id === 'tab1')
-  return (
-    <g>
+  const bandLanes = (
+    <>
       {/* the two band lanes, side by side */}
       <g opacity={lanesO}>
         {G.lanes.map((ln, i) => (
@@ -1180,18 +1198,40 @@ function BandSteer({ A, P }) {
           </g>
         )
       })}
+    </>
+  )
+  const movers = (
+    <>
+      {/* b1: two probes, then b2's probe / reply chips */}
+      <Mover pts={via24} k={A.p('probe1', 0.7, 0, lin)} o={fi(A, 'probe1', 0.2) * probeO1} hi={pk(A, 'anyone1', 1.2)} />
+      <Mover pts={via5} k={A.p('probe1', 0.7, 0, lin)} o={fi(A, 'probe1', 0.2) * probeO1} hi={pk(A, 'anyone1', 1.2)} />
+      <Mover pts={via5} k={A.p('hears2', 0.7, 0, lin)} o={fi(A, 'hears2', 0.2) * fo(A, 'three2', 0.3)} />
+      <Mover pts={via24} k={A.p('probes2', 0.7, 0, lin)} o={fi(A, 'probes2', 0.2) * fo(A, 'three2', 0.3)} />
+      <Mover pts={via24} k={A.p('ignores2', 0.5, 0, lin) * (P ? 0.35 : 0.42)} o={fi(A, 'ignores2', 0.2) * fo(A, 'three2', 0.3)} cross={fi(A, 'ignores2', 0.3, 0.6)} />
+      <Mover pts={via5In} k={A.p('answer2', 0.7, 0, lin)} text="reply" o={replyO} />
+      {/* b3: the reader keeps asking; the AP soon answers */}
+      {[0, 1, 2].map(i => <Mover key={i} pts={r24} k={A.p('asking3', 0.7, i * 0.4, lin)} o={A.p('asking3', 0.2, i * 0.4) * fo(A, 'answers3', 0.3, 0.3)} />)}
+      <Mover pts={[r24[1], above(readerTop)]} k={A.p('answers3', 0.7, 0, lin)} text="reply" o={fi(A, 'answers3', 0.2) * fo(A, 'locked3', 0.3, 0.6)} />
+    </>
+  )
+  return (
+    <g>
+      {!P && bandLanes}
       {!P && <Line x={480} y={287} anchor="middle" text="same security" o={fi(A, 'security5', 0.3, 0.2) * fo(A, 'one5', 0.3)} />}
       {/* the association lines (behind the devices) */}
       {devs.map(d => {
         const k = swing(d)
         const isReader = d.id === 'reader'
         const from = top(d)
-        const to = [mix(G.t24(from[0])[0], G.t5(from[0])[0], k), mix(G.t24(from[0])[1], G.t5(from[0])[1], k)]
+        const to = [mix(t24(from[0])[0], t5(from[0])[0], k), mix(t24(from[0])[1], t5(from[0])[1], k)]
         const p = A.p('join0', 0.5, 0.05 * devs.indexOf(d))
         const amberK = isReader ? offK : 0
         const solid = d.id === 'tab1' && A.on('conn4')
         return <AirLink key={d.id} a={from} b={to} p={p} o={d.o * (isReader ? dimReader * mix(1, 0.5, amberK) : 1)} c={amberK > 0.5 ? WARN : PRI} t={t + devs.indexOf(d) * 0.13} reduced={R} dash={solid ? undefined : '3 6'} />
       })}
+      {/* phone: the probes and the band boxes + name pills go over the links, so a passing probe slides behind them */}
+      {P && movers}
+      {P && bandLanes}
       {/* the AP: a dual-band what-if */}
       <g opacity={apO}>
         <ApCell P={P} x={ax} y={ay} t={t} reduced={R} name="waiting room AP" nameAt={G.name} arcs={1} radios={2} radiosDx={G.dx}
@@ -1210,21 +1250,12 @@ function BandSteer({ A, P }) {
         const bars = d.kind === 'phone' ? mix(0.66, 1, A.p('stronger0', 0.4)) : undefined
         return <Client key={d.id} P={P} kind={d.kind} x={d.at[0]} y={d.at[1]} t={t} reduced={R} o={o} bars={bars}
           hi={(d.probe ? pk(A, 'looks1', 1.2) : 0) + (isReader ? pk(A, 'reader3', 1.2) + pk(A, 'need3', 1.2) : 0) + (d.id === 'tab1' ? pk(A, 'politer4', 1.2) : 0)}
-          tag={isReader ? { text: '802.11g only', at: P ? [30, 419, 'start'] : [120, 507] } : d.probe ? { text: A.on('asks5') && !P ? 'no phone setting' : 'dual-band', o: A.on('asks5') ? (P ? 0 : fi(A, 'asks5', 0.3)) : fi(A, 'dualband2', 0.3) * fo(A, 'politer4', 0.3), at: [G.dualTag[0], G.dualTag[1], 'middle'] } : undefined} />
+          tag={isReader ? { text: '802.11g only', at: P ? [30, 419, 'start'] : [120, 507] } : d.probe ? { text: A.on('asks5') && !P ? 'no phone setting' : 'dual-band', o: A.on('asks5') ? (P ? 0 : fi(A, 'asks5', 0.3)) : fi(A, 'dualband2', 0.3) * fo(A, 'politer4', 0.3) * (P ? 1 - replyO : 1), at: [G.dualTag[0], G.dualTag[1], 'middle'] } : undefined} />
       })}
       <Line x={G.phonesTag[0]} y={G.phonesTag[1]} anchor={P ? 'middle' : 'start'} text="phones ×12" o={phonesTagO} />
-      {/* b1: two probes, then b2's probe / reply chips */}
-      <Mover pts={via24} k={A.p('probe1', 0.7, 0, lin)} o={fi(A, 'probe1', 0.2) * probeO1} hi={pk(A, 'anyone1', 1.2)} />
-      <Mover pts={via5} k={A.p('probe1', 0.7, 0, lin)} o={fi(A, 'probe1', 0.2) * probeO1} hi={pk(A, 'anyone1', 1.2)} />
-      <Mover pts={via5} k={A.p('hears2', 0.7, 0, lin)} o={fi(A, 'hears2', 0.2) * fo(A, 'three2', 0.3)} />
+      {!P && movers}
       <Chip x={G.mac[0]} y={G.mac[1]} text="MAC" o={fi(A, 'mac2', 0.3) * fo(A, 'three2', 0.3)} p={tp(A, 'mac2', 'MAC')} />
-      <Mover pts={via24} k={A.p('probes2', 0.7, 0, lin)} o={fi(A, 'probes2', 0.2) * fo(A, 'three2', 0.3)} />
       <Chip x={G.replyAt[0]} y={G.replyAt[1]} anchor={G.replyAt[2]} text="reply" o={fi(A, 'delays2', 0.3) * fo(A, 'answer2', 0.3)} glyph={<StoryGlyph kind="stopwatch" x={0} y={0} s={0.62} />} />
-      <Mover pts={via24} k={A.p('ignores2', 0.5, 0, lin) * 0.42} o={fi(A, 'ignores2', 0.2) * fo(A, 'three2', 0.3)} cross={fi(A, 'ignores2', 0.3, 0.6)} />
-      <Mover pts={via5.slice().reverse()} k={A.p('answer2', 0.7, 0, lin)} text="reply" o={fi(A, 'answer2', 0.2) * fo(A, 'connects2', 0.3, 0.4)} />
-      {/* b3: the reader keeps asking; the AP soon answers */}
-      {[0, 1, 2].map(i => <Mover key={i} pts={r24} k={A.p('asking3', 0.7, i * 0.4, lin)} o={A.p('asking3', 0.2, i * 0.4) * fo(A, 'answers3', 0.3, 0.3)} />)}
-      <Mover pts={r24.slice().reverse()} k={A.p('answers3', 0.7, 0, lin)} text="reply" o={fi(A, 'answers3', 0.2) * fo(A, 'locked3', 0.3, 0.6)} />
       {/* steps */}
       <g opacity={P ? fi(A, 'steering1', 0.3) * fo(A, 'controller5', 0.4) : 1}>
         <StepList P={P} x={G.steps.x} o={P ? mix(1, 0.4, A.p('politer4', 0.4)) * (A.on('four1') ? 1 : 0.999) : stepsO}
@@ -1245,6 +1276,7 @@ function BandSteer({ A, P }) {
       {P
         ? <Line x={G.ok[0]} y={G.ok[1]} text="steering delays, never hides" w={800} o={fi(A, 'delays3', 0.3, 0.2) * fo(A, 'controller5', 0.4) * mix(1, 0.4, A.p('politer4', 0.4))} p={tp(A, 'delays3', 'steering delays, never hides', 0.2)} />
         : <Chip x={G.hides[0]} y={G.hides[1]} anchor="middle" text="steering delays, never hides" o={fi(A, 'delays3', 0.3) * fo(A, 'politer4', 0.3)} p={tp(A, 'delays3', 'steering delays, never hides')} />}
+      {P && vetLink}
       {(() => {
         const o = fi(A, 'one5', 0.35)
         if (o <= 0.001) return null
@@ -1266,7 +1298,7 @@ function BandSteer({ A, P }) {
         const tTop = top(tab1)
         return (
           <g>
-            <Arw a={[tTop[0] + 14, tTop[1] - 4]} b={[G.t5(tTop[0])[0], G.t5(tTop[0])[1] + 4]} p={A.p('band4', 0.6)} o={fi(A, 'band4', 0.2) * fo(A, 'ignore4', 0.4)} dash />
+            <Arw a={[tTop[0] + 14, tTop[1] - 4]} b={[t5(tTop[0])[0], t5(tTop[0])[1] + 4]} p={A.p('band4', 0.6)} o={fi(A, 'band4', 0.2) * fo(A, 'ignore4', 0.4)} dash />
             <Chip x={pos[0]} y={pos[1] + 7} anchor="middle" text={sugg.full || ''} p={sugg.full ? sugg.text.length / sugg.full.length : 0} o={suggO} />
             <XBadge x={pos[0] + (boldW(sugg.full || '') + 22) / 2 + 6} y={pos[1] - 4} s={0.6} o={fi(A, 'ignore4', 0.3) * suggO} tone="neutral" />
             <Line x={pos[0] + (boldW(sugg.full || '') + 22) / 2 + 28} y={pos[1] + 7} text="ignored" o={fi(A, 'ignore4', 0.3, 0.2) * suggO * (P ? 0 : 1)} />
@@ -1276,15 +1308,7 @@ function BandSteer({ A, P }) {
       {/* b5: VetLaptop's 2.4 card can never be steered */}
       <g opacity={vetO}>
         <Client P={P} kind="laptop" x={vetX} y={G.vet[1]} t={t} reduced={R} name="VetLaptop" tag={{ text: '2.4 only', at: G.vetTag }} />
-        {(() => {
-          const from = [G.vet[0] - 10, G.vet[1] - 22]
-          const to = G.t5(G.vet[0] - 120)
-          const p = A.p('steered5', 0.5)
-          return <>
-            <AirLink a={from} b={[to[0], to[1] + 4]} p={p} o={fi(A, 'steered5', 0.2)} t={t} reduced={R} flow={0} dash="6 6" />
-            <XBadge x={mix(from[0], to[0], 0.5)} y={mix(from[1], to[1], 0.5)} s={0.6} o={fi(A, 'steered5', 0.3, 0.4)} tone="neutral" />
-          </>
-        })()}
+        {!P && vetLink}
       </g>
       {/* top lane: Lab 32's real AP (2.5 s) */}
       <TopChip P={P} text="Lab 32: one 2.4 GHz AP" o={win(A, 'simple0', 2.5)} p={tp(A, 'simple0', 'Lab 32: one 2.4 GHz AP')} />
@@ -1365,9 +1389,11 @@ function ChanMath({ A, P }) {
   ]
   // ---- spans (phone: the two bracket rows 36 apart, each text start-anchored just right of its bracket, so no end tick
   // runs through a word)
-  const sY = P ? [Y + 78, Y + 114] : [Y + 84, Y + 110]
+  const sY = P ? [Y + 78, Y + 114] : [Y + 84, Y + 120]
   const tx = P ? { tx: 40, tanchor: 'start' } : {}
   const txR = to => (P ? { tx: specX(P, to) + 12, tanchor: 'start' } : {})
+  // the two brackets that stay up together ("4 apart" / "5 apart"): label right of the bracket on both layouts
+  const endR = to => ({ tx: specX(P, to) + 12, tanchor: 'start' })
   const s20 = seqText(A, [['twenty1', '≈ 20 MHz'], ['spacing1', '≈ 20 MHz = 4 × 5 MHz']])
   const span20O = fi(A, 'twenty1', 0.3, 0.3) * fo(A, 'either1', 0.3)
   const halvesB1 = fi(A, 'either1', 0.3) * fo(A, 'covers2', 0.3)
@@ -1379,10 +1405,10 @@ function ChanMath({ A, P }) {
     { from: 2402, to: 2422, text: s20.text, o: span20O, ...txR(2422), ...(P ? { y: sY[0] } : {}) },
     { from: 2402, to: 2412, text: '10', o: halvesB1, ...(P ? { tx: 62, tanchor: 'middle', y: sY[0] } : {}) },
     { from: 2412, to: 2422, text: '10', o: halvesB1, ...(P ? { tx: 128, tanchor: 'middle', y: sY[0] } : {}) },
-    { from: 2412, to: 2432, text: s4.text, o: fi(A, 'four3', 0.3) * spansGone, p: A.p('four3', 0.5), ...txR(2432), ...(P ? { y: sY[0] } : {}) },
+    { from: 2412, to: 2432, text: s4.text, o: fi(A, 'four3', 0.3) * spansGone, p: A.p('four3', 0.5), ...endR(2432), y: sY[0] },
     { from: 2412, to: 2422, text: tenTxt, o: halves3, y: sY[1] },
     { from: 2422, to: 2432, text: tenTxt, o: halves3, y: sY[1] },
-    { from: 2412, to: 2437, text: '5 apart = 25 MHz', o: fi(A, 'twentyfive3', 0.3, 0.3) * spansGone, p: A.p('twentyfive3', 0.5, 0.3), y: sY[1], ...txR(2437) },
+    { from: 2412, to: 2437, text: '5 apart = 25 MHz', o: fi(A, 'twentyfive3', 0.3, 0.3) * spansGone, p: A.p('twentyfive3', 0.5, 0.3), y: sY[1], ...endR(2437) },
   ]
   const plusO = fi(A, 'plus3', 0.3) * fo(A, 'twentyfive3', 0.3)
   // ---- the jumps
@@ -1456,10 +1482,11 @@ function ChanMath({ A, P }) {
       {(() => {
         const o = fi(A, 'nine5', 0.3) * mix(1, 0.4, A.p('slip5', 0.4)) * fo(A, 'overlap5', 0.4)
         if (o <= 0.001) return null
-        const [x0, y0, x1, y1] = P ? [34, 162, 382, 316] : [70, 150, 640, 346]
+        const [x0, y0, x1, y1] = P ? [34, 162, 382, Y - 4] : [70, 150, 640, Y - 4]
         return (
           <g opacity={o} data-obj="what-if">
-            <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="12" fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="8 6" />
+            {/* top and sides only, ending at the axis: a bottom edge would run through the channel numbers */}
+            <path d={`M ${x0} ${y1} L ${x0} ${y0 + 12} Q ${x0} ${y0} ${x0 + 12} ${y0} L ${x1 - 12} ${y0} Q ${x1} ${y0} ${x1} ${y0 + 12} L ${x1} ${y1}`} fill="none" stroke={WARN} strokeWidth="2.4" strokeDasharray="8 6" />
             <Chip x={(x0 + x1) / 2} y={y0 + 7} anchor="middle" text="1 · 5 · 9?" tone="warn" />
           </g>
         )
@@ -1570,12 +1597,13 @@ function HexPlan({ cx, cy, r, o = 1, labelO = [], glow = [], rings = [] }) {
 // time. gates [0..1 open per lane], boothO; split 0..1 morphs the two lane lines into nine thin ones (ten lanes, one per
 // channel number: "a real signal is about four lanes wide")
 const THIN = 10
-function TollRoad({ G, o = 1, boothO = 0, gates = [], split = 0, children }) {
+function TollRoad({ G, o = 1, hi = 0, boothO = 0, gates = [], split = 0, children }) {
   if (o <= 0.001) return null
   const { x0, x1, y0, lh, bx } = G
   const H = lh * 3, th = H / THIN
   return (
     <g opacity={o} data-obj="road">
+      {glowR(x0, y0, x1 - x0, H, hi, 12)}
       <rect x={x0} y={y0} width={x1 - x0} height={H} rx="10" fill={tint(SEC, 14)} stroke={SEC} strokeWidth="2" />
       {[1, 2].map(i => <line key={i} x1={x0 + 6} y1={y0 + lh * i} x2={x1 - 6} y2={y0 + lh * i} stroke={PRI} strokeWidth="2" strokeDasharray="14 10" opacity={0.75 * (1 - split)} />)}
       {split > 0.001 && Array.from({ length: THIN - 1 }, (_, i) => <line key={`t${i}`} x1={x0 + 6} y1={y0 + th * (i + 1)} x2={x1 - 6} y2={y0 + th * (i + 1)} stroke={PRI} strokeWidth="1.4" strokeDasharray="8 8" opacity={0.6 * split} />)}
@@ -1624,18 +1652,18 @@ const along = (pts, s) => {
 function intGeo(P) {
   return P
     ? {
-      specY: 250, specH: 80, slots: [[40, 100], [40, 128]], verdict: [[40, 566], [40, 596]], alike: [256, 84, 134],
+      specY: 250, specH: 80, slots: [[40, 100], [40, 128]], verdict: [[40, 566], [40, 566]], alike: [256, 84, 134],
       ap: [[150, 336], [390, 336]], cell: [150, 56], q: [270, 300],
-      cards: [[24, 250, 516, 390], [24, 410, 516, 550]], card3: [24, 110, 516, 230], qBetween: [270, 400], hear: [270, 400],
-      hex: [270, 300, 56], icons: [[100, 400], [270, 400], [420, 400]], strip: 576,
+      cards: [[24, 250, 516, 390], [24, 410, 516, 550]], card3: [24, 104, 516, 236], qBetween: [270, 400], hear: [270, 400],
+      hex: [270, 300, 56], hexUp: [216, 46], icons: [[100, 400], [270, 400], [420, 400]], strip: 576,
       road: { x0: 24, x1: 516, y0: 172, lh: 90, bx: 432 }, breaks: [270, 156], tags: [[40, 486], [40, 520], [40, 554]], five: 44,
       sig: [170, 470], drift: 300,
     }
     : {
       specY: 210, specH: 110, slots: [[600, 100], [600, 160]], verdict: [[620, 124], [620, 184]], alike: [586, 84, 172],
-      ap: [[300, 340], [660, 340]], cell: [200, 62], q: [480, 340],
+      ap: [[300, 330], [660, 330]], cell: [200, 62], q: [480, 330],
       cards: [[60, 300, 460, 500], [500, 300, 900, 500]], card3: [340, 120, 620, 260], qBetween: [480, 400], hear: [480, 284],
-      hex: [480, 300, 70], icons: [[280, 380], [480, 380], [690, 380]], strip: 452,
+      hex: [480, 300, 70], hexUp: [206, 48], icons: [[280, 380], [480, 380], [690, 380]], strip: 452,
       road: { x0: 80, x1: 880, y0: 180, lh: 80, bx: 790 }, breaks: [480, 164], tags: [[80, 452], [80, 480], [80, 508]], five: 160,
       sig: [300, 640], drift: 520,
     }
@@ -1654,6 +1682,10 @@ function ChanInterfere({ A, P }) {
   const adjO = fi(A, 'three2', 0.3)
   const chText = i => (A.on('three2') ? (i ? 'ch 3' : 'ch 1') : 'ch 6')
   const chO = A.on('three2') ? adjO : coO
+  // «one»: the dashed "= one AP" box. Desktop: it ends between the icons and the names (the APs sit 10 higher than their
+  // labels for that); phone: it encloses the names and the channel pills. The radio arcs step out while it is up.
+  const oneO = fi(A, 'one1b', 0.35) * fo(A, 'second2', 0.3)
+  const lab0 = i => apGeo({ P, x: G.ap[i][0], y: G.ap[i][1] + (P ? 0 : 10) })
   const overlapGlow = pk(A, 'wrong0', 1.4) + pk(A, 'nearby0', 1.2)
   // the slots
   const slot1 = seqText(A, [['kinds0', '1 · ?'], ['cochannel0', '1 · co-channel']])
@@ -1685,7 +1717,7 @@ function ChanInterfere({ A, P }) {
     blocks.push({ lane: 0, age: ag(tR), dur: 1.4, text: 'resend' })
     blocks.push({ lane: 1, age: ag(tR), dur: 1.4, text: 'resend' })
   }
-  const laneTitle = seqText(A, [['#0', 'airtime'], ['air1', 'one channel\'s airtime']])
+  const laneTitle = seqText(A, [['#0', 'airtime'], ['air1', 'one channel\'s airtime'], ['second2', 'airtime']])
   // ---- plan cards (b3–b4)
   const cardsO = fi(A, 'three3', 0.4) * fo(A, 'rule5', 0.4)
   const qO = fi(A, 'worse3', 0.3) * fo(A, 'worse4', 0.3)
@@ -1708,10 +1740,13 @@ function ChanInterfere({ A, P }) {
     )
   })()
   // ---- hex plan and Lab 32's three APs (b5)
-  const hexO = fi(A, 'rule5', 0.4, 0.3) * fo(A, 'lab5', 0.4)
-  const labO = fi(A, 'lab5', 0.35, 0.3) * fo(A, 'picture6', 0.4)
+  // on «lab» the honeycomb shrinks into the empty band above the AP row and stays there, dimmed
+  const hexUp = run(A, 'lab5', 0.6)
+  const hexO = fi(A, 'rule5', 0.4, 0.3) * mix(1, 0.4, hexUp) * fo(A, 'picture6', 0.4)
+  const labO = fi(A, 'lab5', 0.35, 0.5) * fo(A, 'picture6', 0.4)
   // ---- the road (b6): toll booths, two cars taking turns, a car drifting across a lane line; then the thin lanes
-  const roadO = fi(A, 'road6', 0.45)
+  // the empty road crossfades with the Lab 32 picture («picture»), so the frame is never bare; it glows on «road»
+  const roadO = fi(A, 'picture6', 0.4, 0.15)
   const RG = G.road
   const laneY = i => RG.y0 + RG.lh * i + RG.lh / 2
   const bx = RG.bx
@@ -1758,10 +1793,10 @@ function ChanInterfere({ A, P }) {
           </g>
         )}
         {[a1, a2].map(([x, y], i) => (
-          <ApCell key={i} P={P} x={x} y={y} t={t} reduced={R} name={`AP ${i + 1}`} arcs={1}
+          <ApCell key={i} P={P} x={x} y={y} t={t} reduced={R} name={`AP ${i + 1}`} nameAt={lab0(i).name} arcs={(1 - oneO) * (P ? fo(A, 'noise2', 0.3) : 1)}
             hi={pk(A, 'nearby0', 1.2) + (i === 0 ? pk(A, 'hears1', 1, 0) : pk(A, 'hears1', 1, 0.8))}
             cell={{ rx: G.cell[0], ry: G.cell[1], hi: pk(A, 'nearby0', 1.2) }}
-            ch={{ text: chText(i), o: chO + (A.on('three2') ? 0 : 0), hi: i === 0 ? pk(A, 'tuned2', 1.2) : 0 }} />
+            ch={{ text: chText(i), at: lab0(i).ch, o: chO, hi: i === 0 ? pk(A, 'tuned2', 1.2) : 0 }} />
         ))}
         {/* hearing ring: AP 1 → AP 2 → back */}
         {(() => {
@@ -1773,12 +1808,11 @@ function ChanInterfere({ A, P }) {
         })()}
         {/* = one AP */}
         {(() => {
-          const o = fi(A, 'one1b', 0.35) * fo(A, 'second2', 0.3)
-          if (o <= 0.001) return null
-          const pad = P ? 32 : 46
+          if (oneO <= 0.001) return null
+          const pad = P ? 44 : 46
           return (
-            <g opacity={o} data-obj="one ap">
-              <rect x={a1[0] - pad} y={a1[1] - (P ? 26 : 30)} width={a2[0] - a1[0] + 2 * pad} height={P ? 52 : 60} rx="14" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" />
+            <g opacity={oneO} data-obj="one ap">
+              <rect x={a1[0] - pad} y={a1[1] - (P ? 30 : 31)} width={a2[0] - a1[0] + 2 * pad} height={P ? 108 : 60} rx="14" fill="none" stroke={PRI} strokeWidth="2.4" strokeDasharray="8 6" />
               <Chip x={(a1[0] + a2[0]) / 2} y={a1[1] + 7} anchor="middle" text="= one AP" />
             </g>
           )
@@ -1799,7 +1833,7 @@ function ChanInterfere({ A, P }) {
       <g opacity={slotsO}>
         <Line x={G.slots[0][0]} y={G.slots[0][1]} text={slot1.text} w={800} hi={pk(A, 'cochannel0', 1)} />
         <Line x={G.slots[1][0]} y={G.slots[1][1]} text={slot2.text} w={800} hi={pk(A, 'adjacent2', 1)} />
-        <Line x={G.verdict[0][0]} y={G.verdict[0][1]} text="✓ slower, but works" o={fi(A, 'works1', 0.3)} p={tp(A, 'works1', '✓ slower, but works')} />
+        <Line x={G.verdict[0][0]} y={G.verdict[0][1]} text="✓ slower, but works" o={fi(A, 'works1', 0.3) * (P ? fo(A, 'second2', 0.3) : 1)} p={tp(A, 'works1', '✓ slower, but works')} />
         <Line x={G.verdict[1][0]} y={G.verdict[1][1]} text="✕ collisions + resends" o={fi(A, 'collide2', 0.3)} />
         {(() => {
           const o = fi(A, 'mix0', 0.3)
@@ -1848,7 +1882,7 @@ function ChanInterfere({ A, P }) {
         </g>
       )}
       {/* ---- b5: the hex pattern, then Lab 32's three APs */}
-      <HexPlan cx={G.hex[0]} cy={G.hex[1]} r={G.hex[2]} o={hexO}
+      <HexPlan cx={G.hex[0]} cy={mix(G.hex[1], G.hexUp[0], hexUp)} r={mix(G.hex[2], G.hexUp[1], hexUp)} o={hexO}
         labelO={[0, 1, 2, 3, 4, 5, 6].map(i => A.p('pattern5', 0.25, i * 0.18))}
         glow={[pk(A, 'neighbors5', 1.2), 0, 0, 0, 0, 0, 0]}
         rings={[0, 1, 2, 3, 4, 5, 6].map(i => (i ? moving(A.p('neighbors5', 0.6, 0.6 + (i - 1) * 0.15)) : 0))} />
@@ -1879,12 +1913,12 @@ function ChanInterfere({ A, P }) {
             </g>
           )
         })}
-        <LabStrip P={P} y={G.strip} lab={32} text="steps 2 + 4 · 1, 6, 11" p={tp(A, 'lab5', 'Lab 32 · steps 2 + 4 · 1, 6, 11')} sub="1 · 6 · 11 (AnnexAP on paper)" subP={tp(A, 'paper5', '1 · 6 · 11 (AnnexAP on paper)')} />
+        <LabStrip P={P} y={G.strip} lab={32} text="steps 2 + 4 · 1, 6, 11" p={tp(A, 'lab5', 'Lab 32 · steps 2 + 4 · 1, 6, 11')} sub="AnnexAP: planned on paper only" subP={tp(A, 'paper5', 'AnnexAP: planned on paper only')} />
       </g>
       {/* ---- b6: the toll road */}
       {roadO > 0.001 && (
         <g opacity={roadO}>
-          <TollRoad G={RG} boothO={fi(A, 'bridge6', 0.4) * carsOut} gates={[gateA, 0, 0]} split={split}>
+          <TollRoad G={RG} hi={pk(A, 'road6', 1.4)} boothO={fi(A, 'bridge6', 0.4) * carsOut} gates={[gateA, 0, 0]} split={split}>
             <g opacity={carsOut}>
               <Car x={carA2} y={laneY(0)} xEnd={RG.x1} s={2} />
               <Car x={carA1} y={laneY(0)} xEnd={RG.x1} s={2} />

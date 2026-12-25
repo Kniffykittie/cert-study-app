@@ -137,7 +137,7 @@ function OfficeGlyph({ x, y, w = 50, h = 56, o = 1, glow = 0 }) {
     <g opacity={o}>
       {glowR(x - w / 2, y - h / 2, w, h, glow, 6)}
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" />
-      {[0, 1, 2].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={x - w / 2 + 9 + c * (w / 2 - 4)} y={y - h / 2 + 8 + r * 15} width={Math.max(2, w / 2 - 14)} height="8" rx="1.5" fill={tint(PRI, 35)} />))}
+      {[0, 1, 2].map(r => [0, 1].map(c => <rect key={`${r}${c}`} x={x + w * (-0.32 + c * 0.42)} y={y + h * (-0.357 + r * 0.268)} width={w * 0.22} height={h * 0.143} rx={h * 0.027} fill={tint(PRI, 35)} />))}
     </g>
   )
 }
@@ -784,11 +784,15 @@ const shapeK = name => {
   return SHAPE_K[name]
 }
 export const shapeLen = (name, R) => R * shapeK(name)
+// the wide lobe is squeezed along x (and stretched by the same factor across, so its area stays πR²) when its tip would
+// pass the frame margin: phones, where a flat-cut tip looked like a clipping bug (round 2)
+const lobeSx = (cx, R, P) => Math.min(1, ((P ? 540 : 960) - 32 - cx) / shapeLen('lobe', R))
 function shapeD(name, cx, cy, R, dir = 0, P = false) {
   // every point stays 28 units inside the frame (a shape that would run off the edge ends flat at it)
   const W = P ? 540 : 960, H = P ? 675 : 540, m = 28
   const f = SHAPE_F[name], L = shapeLen(name, R)
   const narrow = name === 'pencil' || name === 'beam'
+  const sx = name === 'lobe' ? lobeSx(cx, R, P) : 1
   const N = narrow ? 720 : 180
   const pts = []
   for (let i = 0; i <= N; i++) {
@@ -796,7 +800,7 @@ function shapeD(name, cx, cy, R, dir = 0, P = false) {
     const u = -1 + (2 * i) / N
     const th = narrow ? Math.sign(u) * Math.abs(u) ** 3 * Math.PI : u * Math.PI
     const r = Math.max(name === 'circle' ? R : 0, L * f(th))
-    pts.push([clamp(cx + r * Math.cos(th + dir * D2R), m, W - m), clamp(cy + r * Math.sin(th + dir * D2R), m, H - m)])
+    pts.push([clamp(cx + r * sx * Math.cos(th + dir * D2R), m, W - m), clamp(cy + (r / sx) * Math.sin(th + dir * D2R), m, H - m)])
   }
   return `M ${pts.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' L ')} Z`
 }
@@ -931,7 +935,7 @@ function GridDish({ x, y, o = 1 }) {
 const ANT = {
   d: {
     R: 150, ap0: [480, 290], ap1: [300, 290], lane: 132, wrong: [40, 100],
-    bars: { x: 600, y1: 430, y2: 466, unit: 60, max: 900, dbTag: [712, 430] }, gainTag: [40, 452], isoTag: [620, 446], cmpTag: [620, 488],
+    bars: { x: 620, ys: [412, 446, 480], unit: 30, dbTag: [732, 412] }, gainTag: [40, 452], isoTag: [620, 446], cmpTag: [620, 488],
     dough: { cx: 740, cy: 300, rx: 140, ry: 70, frx: 180, fry: 40, lbl: [740, 206] },
     router: [640, 438], ceiling: [820, 438], glyphLbl: 482, room: [104, 98, 496, 482], deg360: [508, 168],
     shades: [[560, 222, 920, 258], [560, 342, 920, 378]], lessTag: [740, 240], desk: [740, 418], weaker: [782, 424],
@@ -941,7 +945,7 @@ const ANT = {
   },
   p: {
     R: 100, ap0: [270, 260], ap1: [270, 260], apDir: [70, 260], lane: 150, wrong: [40, 100],
-    bars: { x: 40, y1: 470, y2: 500, unit: 50, max: 500, dbTag: [40, 440] }, gainTag: [40, 396], isoTag: [40, 470], cmpTag: [40, 512],
+    bars: { x: 40, ys: [472, 504, 536], unit: 46, dbTag: [40, 440] }, gainTag: [40, 396], isoTag: [40, 470], cmpTag: [40, 512],
     dough: { cx: 270, cy: 520, rx: 120, ry: 50, frx: 170, fry: 34, lbl: [270, 438] },
     router: [110, 612], ceiling: [330, 612], glyphLbl: null, room: [136, 124, 404, 396], deg360: [412, 160],
     shades: [[100, 448, 440, 484], [100, 556, 440, 592]], lessTag: [270, 466], desk: [270, 616], weaker: [306, 622],
@@ -999,11 +1003,13 @@ function AntennasScene({ A, P }) {
   }
   // ---- b1: gain, the dB bars, isotropic
   if (b === 1) {
-    const L = shapeLen('lobe', Rr)
+    const L = shapeLen('lobe', Rr) * lobeSx(ax, Rr, P)
     const bo = fi(A, 'gain1', 0.4)
     const B = G.bars
     const barsO = fi(A, 'decibel1', 0.4, 0.3) * fo(A, 'isotropic1', 0.4)
-    const k2 = A.on('ten1') ? mix(2, 10, A.p('ten1', 0.8, 0, easeInOut)) : A.on('double1') ? mix(1, 2, A.p('double1', 0.6, 0, easeInOut)) : 1
+    // round 2: three bars to scale (×1, ×2, ×10); the +3 dB bar and its label stay while +10 dB draws below them
+    const k2 = A.on('double1') ? mix(1, 2, A.p('double1', 0.6, 0, easeInOut)) : 1
+    const k10 = A.on('ten1') ? 10 * A.p('ten1', 0.7, 0, easeInOut) : 0
     const gainText = A.on('dbi1') ? 'gain = how focused (dBi)' : 'gain = how focused'
     els.push(
       <g key="b1">
@@ -1017,18 +1023,15 @@ function AntennasScene({ A, P }) {
         {/* the dB bars */}
         {barsO > 0.001 && (
           <g opacity={barsO}>
-            <rect x={B.x} y={B.y1 - 8} width={B.unit} height="16" rx="4" fill={PRI} opacity="0.8" />
-            <rect x={B.x} y={B.y2 - 8} width={Math.min(B.unit * k2, B.max - B.x)} height="16" rx="4" fill={PRI} opacity="0.8" />
-            {/* past the frame's room the ×10 bar ends in a break mark (not to scale) */}
-            {B.unit * k2 > B.max - B.x && <path d={`M ${B.max - 34} ${B.y2 + 12} L ${B.max - 26} ${B.y2 - 12} M ${B.max - 24} ${B.y2 + 12} L ${B.max - 16} ${B.y2 - 12}`} stroke="var(--background)" strokeWidth="5" strokeLinecap="round" />}
-            <Lt x={B.x + B.unit + 10} y={B.y1 + 7} s={19} w={700} anchor="start" fill={SEC}>×1</Lt>
+            {[1, k2, k10].map((k, i) => k > 0.01 && <rect key={i} x={B.x} y={B.ys[i] - 8} width={B.unit * k} height="16" rx="4" fill={PRI} opacity="0.8" />)}
+            <Lt x={B.x + B.unit + 10} y={B.ys[0] + 7} s={19} w={700} anchor="start" fill={SEC}>×1</Lt>
             <Tag x={B.dbTag[0]} y={B.dbTag[1]} text="+ dB = ×" anchor="start" tone="neutral" o={fi(A, 'multiplies1', 0.3)} hi={pk(A, 'str1', 1.4)} />
-            {A.on('double1') && !A.on('ten1') && <Lt x={B.x + B.unit * k2 + 10} y={B.y2 + 7} s={19} w={800} anchor="start" o={fi(A, 'double1', 0.3, 0.3)}>+3 dB ≈ ×2</Lt>}
-            {A.on('ten1') && <Lt x={B.x} y={B.y2 + (P ? 32 : 36)} s={19} w={800} anchor="start" o={fi(A, 'ten1', 0.3, 0.5)}>+10 dB = ×10 (not to scale)</Lt>}
+            {A.on('double1') && <Lt x={B.x + B.unit * k2 + 10} y={B.ys[1] + 7} s={19} w={800} anchor="start" o={fi(A, 'double1', 0.3, 0.2)}>+3 dB ≈ ×2</Lt>}
+            {A.on('ten1') && <Lt x={B.x} y={B.ys[2] + (P ? 31 : 29)} s={19} w={800} anchor="start" o={fi(A, 'ten1', 0.3, 0.2)}>+10 dB = ×10</Lt>}
           </g>
         )}
         <Tag x={G.isoTag[0]} y={G.isoTag[1]} text="isotropic: same everywhere" anchor="start" tone="neutral" o={fi(A, 'isotropic1', 0.3, 0.3)} p={tp(A, 'isotropic1', 'isotropic: same everywhere', 0.3)} hi={pk(A, 'eq1', 1.6) * 0.5} />
-        <Tag x={G.cmpTag[0]} y={G.cmpTag[1]} text="gain vs isotropic" anchor="start" tone="neutral" o={fi(A, 'compared1', 0.3)} p={tp(A, 'compared1', 'gain vs isotropic')} hi={pk(A, 'compared1', 1.4)} />
+        <Tag x={G.cmpTag[0]} y={G.cmpTag[1]} text="gain vs isotropic" anchor="start" tone="neutral" o={fi(A, 'gain1b', 0.3)} p={tp(A, 'gain1b', 'gain vs isotropic')} hi={pk(A, 'compared1', 1.4)} />
       </g>,
     )
   }
@@ -1106,7 +1109,8 @@ function AntennasScene({ A, P }) {
     const dirGlow = pk(A, 'dir5', 1.4)
     const rows = [
       { key: 'around5', cap: 'users all around', res: '→ omni', pic: 'around' },
-      { key: 'hallway5', cap: A.on('warehouse5') ? 'a long hallway, or one side' : 'a long hallway', capP: A.on('warehouse5') ? tp(A, 'warehouse5', ', or one side') : tp(A, 'hallway5', 'a long hallway'), res: '→ directional', pic: 'hall' },
+      // two caption lines, each on its own words; the answer follows the second one
+      { key: 'hallway5', cap: 'a long hallway', key2: 'warehouse5', cap2: 'one side of a warehouse', res: '→ directional', pic: 'hall' },
       { key: 'building5', cap: 'a distant building', res: '→ directional', pic: 'far' },
     ]
     els.push(
@@ -1117,16 +1121,16 @@ function AntennasScene({ A, P }) {
           const o = fi(A, r.key, 0.3)
           if (o <= 0.001) return null
           const x = Rw.pic
-          const capText = i === 1 && A.on('warehouse5') ? r.cap : r.cap
-          const capP = i === 1 && A.on('warehouse5') ? (14 + tp(A, 'warehouse5', ', or one side') * 13) / 27 : tp(A, r.key, r.cap)
+          const yc = r.cap2 ? y - 17 : y - 4, yr = r.cap2 ? y + 35 : y + 24
           return (
             <g key={i} opacity={o}>
               {r.pic === 'around' && <g><circle cx={x} cy={y} r="24" fill="none" stroke={SEC} strokeWidth="2" strokeDasharray="4 4" />{[0, 1, 2, 3, 4, 5].map(k => <circle key={k} cx={x + 24 * Math.cos(k * 1.047)} cy={y + 24 * Math.sin(k * 1.047)} r="4.5" fill={PRI} />)}<rect x={x - 8} y={y - 5} width="16" height="10" rx="2" fill={SURF} stroke={PRI} strokeWidth="2" /></g>}
               {r.pic === 'hall' && <g><rect x={x - 40} y={y - 9} width="80" height="18" rx="3" fill="none" stroke={SEC} strokeWidth="2" /><rect x={x - 38} y={y - 5} width="12" height="10" rx="2" fill={SURF} stroke={PRI} strokeWidth="2" />{[14, 24, 34].map(dx => <circle key={dx} cx={x + dx} cy={y} r="3.6" fill={PRI} />)}</g>}
               {r.pic === 'far' && <g><rect x={x - 40} y={y - 5} width="14" height="10" rx="2" fill={SURF} stroke={PRI} strokeWidth="2" /><line x1={x - 24} y1={y} x2={x + 18} y2={y} stroke={PRI} strokeWidth="2" strokeDasharray="3 5" /><OfficeGlyph x={x + 32} y={y} w={22} h={28} /></g>}
-              <Txt x={Rw.txt} y={y - 4} s={19} w={800} anchor="start">{typ(capText, capP)}</Txt>
-              {glowR(Rw.txt - 4, y + 6, boldW(r.res) + 8, 26, i > 0 ? dirGlow : 0, 8)}
-              <Txt x={Rw.txt} y={y + 24} s={19} w={700} anchor="start" fill={PRI}>{typ(r.res, A.p(r.key, 0.5, 0.5, lin))}</Txt>
+              <Txt x={Rw.txt} y={yc} s={19} w={800} anchor="start">{typ(r.cap, tp(A, r.key, r.cap))}</Txt>
+              {r.cap2 && A.on(r.key2) && <Txt x={Rw.txt} y={y + 9} s={19} w={800} anchor="start">{typ(r.cap2, tp(A, r.key2, r.cap2))}</Txt>}
+              {glowR(Rw.txt - 4, yr - 17, boldW(r.res) + 8, 21, i > 0 ? dirGlow : 0, 8, WARN, 3)}
+              <Txt x={Rw.txt} y={yr} s={19} w={700} anchor="start" fill={PRI}>{typ(r.res, A.p(r.key2 || r.key, 0.5, 0.5, lin))}</Txt>
             </g>
           )
         })}
@@ -1510,12 +1514,18 @@ function DecisionsCard({ A, P, k = 1, from }) {
   const hiOf = i => (A.b === 0 ? fi(A, ROW_CUES[i], 0.3) * (i < 5 ? fo(A, ROW_CUES[i + 1], 0.3) : 1) : i === 5 ? 1 : 0)
   const rows = SLOTS.map((sl, i) => {
     const aid = aidText(A, AIDS[i])
-    return { p: 1, done: 1, hi: hiOf(i), aid: aid || undefined, aidP: 1, aidO: aid ? 1 : 0 }
+    return { p: 1, done: 1, hi: hiOf(i), aid: aid || undefined, aidO: 0 }
   })
   const picX = P ? 466 : 836
+  // round 2 (contrast): the clues are drawn here, not by DecCard: text-primary while their row is highlighted, grey after
+  const clue = (r, i) => (r.aid ? (
+    <Txt key={`c${i}`} x={P ? box[0] + 52 : 360} y={box[1] + head + pitch * i + (P ? pitch * 0.38 + 33 : pitch * 0.5 + 7)} s={19} w={600} anchor="start"
+      fill={`color-mix(in srgb, ${PRI} ${Math.round(100 * clamp(r.hi * 2))}%, ${SEC})`}>{r.aid}</Txt>
+  ) : null)
   return (
     <g opacity={clamp(k * 1.6)} transform={`translate(${tx} ${ty}) scale(${sc}) translate(${-cx} ${-cy})`}>
       <DecCard P={P} box={box} title={'Today\'s six decisions'} rows={rows} pitch={pitch} aidX={360} />
+      {rows.map(clue)}
       {SLOTS.map((sl, i) => <RowPic key={i} A={A} i={i} cx={picX} cy={box[1] + head + pitch * (i + 0.5)} act={hiOf(i)} />)}
     </g>
   )
@@ -1546,7 +1556,7 @@ function PairPic({ kind, x, y }) {
 const PAIRS = [
   { l: ['steer', 'band steering', 'one AP picks a band', 'steering1'], r: ['roam', 'roaming', 'moves between APs', 'roaming1'] },
   { l: ['cochan', 'co-channel', 'take turns', 'cochannel1'], r: ['adj', 'adjacent', 'collisions (worse)', 'worse1'] },
-  { l: ['bssid', 'BSSID', 'one radio, one SSID', 'bssid1'], r: ['essid', 'ESSID', 'one name, many APs', 'many1'] },
+  { l: ['bssid', 'BSSID', 'one radio, one SSID', 'bssid1'], r: ['essid', 'ESSID', 'one name, many APs', 'essid1'] },
 ]
 function PairCard({ A, P, i, o = 1 }) {
   if (o <= 0.001) return null
