@@ -153,7 +153,7 @@ export const ORDER_SLOTS = ['Where it goes', 'The backbone', 'The rack', 'The ai
 // OrderTracker({ P, fill [6 × 0..1], teaching (slot index), pPillO (phone: the pill in the lane, 2.5 s after a ring or tick),
 // laneO (phone: fade the dots while a chip holds the lane), pulse, o }) — np-1-8 FeatureTracker with this chapter's settings.
 export function OrderTracker({ P, fill = [], teaching, pPillO = 0, laneO = 1, pulse = [], o = 1 }) {
-  return <FeatureTracker P={P} n={6} slots={ORDER_SLOTS} fill={fill} noun="lines" teaching={teaching} pillK={0.6} layout="line" pLayout="dots" pPill="lane" pPillO={pPillO} laneO={laneO} pulse={pulse} o={o} />
+  return <FeatureTracker P={P} n={6} slots={ORDER_SLOTS} fill={fill} noun="lines" teaching={teaching} pillK={0.58} layout="line" pLayout="dots" pPill="lane" pPillO={pPillO} laneO={laneO} pulse={pulse} o={o} />
 }
 // the sheet's row positions: orderRowGeo(P, { box, title, pitch }) → [{ y (the row's centre), text (its baseline), px (the
 // picture slot's centre x) }]

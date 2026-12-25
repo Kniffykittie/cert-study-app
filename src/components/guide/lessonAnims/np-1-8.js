@@ -602,7 +602,9 @@ export function FeatureTracker({ P, n, slots = [], fill = [], layout = 'line', l
         {dots.map((dx, i) => <TrackDot key={i} x={dx} y={46} f={fl(i)} hi={dflt(pulse[i], 0)} teach={i === teach} />)}
         {cp > 0.001 && <rect x={px - 5} y={46 - 19} width={pw + 10} height="38" rx="19" fill={WARN} opacity={0.3 * cp} />}
         <rect x={px} y={46 - 14} width={pw} height="28" rx="14" fill="var(--surface)" stroke={teach >= 0 ? 'var(--purple-text)' : cur >= 0 ? PRI : SEC} strokeWidth={teach >= 0 ? 1.5 : 2} strokeDasharray={teach >= 0 ? '5 4' : undefined} />
-        <Txt x={920 - 12} y={46 + 7} s={fs} w={700} anchor="end">{pillText}</Txt>
+        {pillK === 0.53
+          ? <Txt x={920 - 12} y={46 + 7} s={fs} w={700} anchor="end">{pillText}</Txt>
+          : <Txt x={px + pw / 2} y={46 + 7} s={fs} w={700}>{pillText}</Txt>}
       </g>
     )
   }
