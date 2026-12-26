@@ -3555,6 +3555,10 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 
 ## Phase Log
 
+### Phase 232 — Chapter 3.1 videos (IN PROGRESS, two parts)
+- **Split:** 6,800 words of reading, so two videos: Part 1 "Knowing what you have" (pages 1–7, Lab 38), Part 2 "Changing it safely" (pages 8–12, Labs 39–40, quiz). Plans being written: docs/video-plans/network-plus-3-1.md and -3-1b.md.
+- **Book aligned before planning:** chapter 3.1's 2 a.m. call, label printer and wireless survey now happen at headquarters, where CoreSW, IDF2SW and IDF-2 are (they said "the main clinic"); the service-request example uses room 217 (panel port 2A-07), because room 214 is 2A-01 everywhere else; chapter 3.1 and Labs 38–40 use US spelling. One pretest/check question changed spelling, so it gets a new id the next time the owner presses "Sync study-guide questions".
+
 ### Phase 231 — Chapter 2.4 videos (SHIPPED 2026-12-25, two parts) + build tools in the repo
 - **Split:** 6,038 words of reading ≈ 55–60 min at the depth of 2.1–2.3, so two videos: Part 1 "The closets: cables, racks, and air" (pages 1–6, Lab 35), Part 2 "Power, climate, and fire" (pages 7–11, Labs 36–37, quiz). Plans in progress: docs/video-plans/network-plus-2-4.md and -2-4b.md.
 - **Tools:** scripts/lesson-build/ (preview, cut-off text check, regression, plan check, lesson generator, say-diff) moved out of the temporary folder; run.sh now fails on text that is still typing when its beat ends, and its lint step is cached.

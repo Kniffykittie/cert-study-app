@@ -5976,7 +5976,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Layer 2: VLANs and trunks',
           story: 'Dana: "Now forget the cables. Which VLANs live where, and what crosses the backbone?"',
           commandsOn: 'CoreSW — CLI tab; IDF2SW — CLI tab',
-          content: 'On CoreSW and on IDF2SW, list the VLANs with their ports, and the trunks with the VLANs they allow. Draw the layer 2 diagram: each switch with its VLANs, access ports labelled with their VLAN, and trunks labelled with their allowed list.',
+          content: 'On CoreSW and on IDF2SW, list the VLANs with their ports, and the trunks with the VLANs they allow. Draw the layer 2 diagram: each switch with its VLANs, access ports labeled with their VLAN, and trunks labeled with their allowed list.',
           commands: ['enable', 'show vlan brief', 'show interfaces trunk'],
           verify: 'CoreSW has VLANs 10, 20, 30, 50, and 60; IDF2SW has 10, 20, and 50. The backbone trunk (CoreSW Gi0/2 to IDF2SW Gi0/1) allows 10,20,50, and CoreSW Gi0/1 to WLC1 allows 10,30,60 with native VLAN 60. IDF2SW\'s desk ports are access VLAN 10 with voice VLAN 50.',
           hints: ['Ports with a voice VLAN (CoreSW Fa0/3, IDF2SW\'s desk ports) may be listed under both VLAN 10 and VLAN 50 in show vlan brief; use show interfaces FastEthernet0/1 switchport to confirm the access and voice VLANs.', 'IDF2SW has been locked since Lab 37: press Enter, type the console password Console2026!, then type enable and the secret Brightwater2026!. The console logs you out after 5 idle minutes; just log in again.'],
@@ -6359,7 +6359,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Remove it from every record',
           story: 'Dana: "The switch is clean. Now clean up everywhere else it\'s mentioned."',
           commandsOn: 'Your notes',
-          content: 'List every record that would mention OldSW in a real organisation, and what you\'d do with each: asset inventory, IPAM, monitoring and syslog, backups, diagrams, licenses and support contracts, and disposal. Then remove OldSW from the Packet Tracer file.',
+          content: 'List every record that would mention OldSW in a real organization, and what you\'d do with each: asset inventory, IPAM, monitoring and syslog, backups, diagrams, licenses and support contracts, and disposal. Then remove OldSW from the Packet Tracer file.',
           commands: [],
           verify: 'A complete list: inventory (mark retired with the date, keep the history), IPAM (release its management address), monitoring (remove it so it stops alerting), backups (archive or delete its config backups, since they contain the old secrets), diagrams (remove it), licenses/support (cancel or transfer the contract), and disposal (certified e-waste recycler, with a record of the serial number).',
           checkpoint: {

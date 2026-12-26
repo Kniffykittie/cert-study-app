@@ -7,7 +7,7 @@ const ch_3_1 = {
   title: 'Organizational Processes and Procedures',
   objective: 'Explain the purpose of organizational processes and procedures.',
   minutes: 90,
-  summary: 'How organisations keep networks understandable and under control: physical, logical, rack, and cable diagrams; layer 1, 2, and 3 network diagrams; asset inventory with licensing and warranty support; IP address management; service-level agreements; wireless surveys and heat maps; end-of-life and end-of-support planning; patches, OS, and firmware; decommissioning; change management; and production, backup, and golden configurations.',
+  summary: 'How organizations keep networks understandable and under control: physical, logical, rack, and cable diagrams; layer 1, 2, and 3 network diagrams; asset inventory with licensing and warranty support; IP address management; service-level agreements; wireless surveys and heat maps; end-of-life and end-of-support planning; patches, OS, and firmware; decommissioning; change management; and production, backup, and golden configurations.',
   sections: [
     {
       id: 'why-processes',
@@ -15,7 +15,7 @@ const ch_3_1 = {
       blocks: [
         { type: 'p', text: `Domain 2 was about building the network. Domain 3, Network Operations, is about running it, day after day, without surprises. This chapter covers the processes and documents that make that possible. They can sound like bureaucracy until you picture the alternative.` },
         { type: 'example', title: 'The 2 a.m. call', blocks: [
-          { type: 'p', text: `A storm knocks out power at the main clinic overnight. When it returns, the second floor has no network. The on-call technician has never been inside the building. Compare two versions of the same night:` },
+          { type: 'p', text: `A storm knocks out power at headquarters overnight. When it returns, the second floor has no network. The on-call technician has never been inside the building. Compare two versions of the same night:` },
           { type: 'table', head: ['Without documentation', 'With documentation'], rows: [
             ['Guesses which closet serves the second floor', 'The diagram shows IDF-2, the rack position of IDF2SW, and the backbone port on CoreSW'],
             ['Doesn\'t know what the switch\'s configuration should be', 'A backup from last night is on the server, and the golden configuration shows the standard settings'],
@@ -87,7 +87,7 @@ const ch_3_1 = {
           ['Layer 2 (data link)', 'Switches, VLANs, trunks and which VLANs they carry, port channels, spanning-tree root and blocked ports', 'IP routing', 'Understand broadcast domains, VLAN reach, and loops'],
           ['Layer 3 (network)', 'Subnets, router and SVI addresses, default gateways, routing protocols and areas, firewalls between zones', 'Individual switch ports and cables', 'Understand reachability and plan addressing'],
         ] },
-        { type: 'p', text: `**Why not one big diagram?** Put every port, VLAN, and subnet on one page and nobody can read it. Separate layers let you answer one kind of question at a time. Most real documentation sets have a layer 1/physical view per site, a layer 2 view per switched area, and a layer 3 view for the whole organisation.` },
+        { type: 'p', text: `**Why not one big diagram?** Put every port, VLAN, and subnet on one page and nobody can read it. Separate layers let you answer one kind of question at a time. Most real documentation sets have a layer 1/physical view per site, a layer 2 view per switched area, and a layer 3 view for the whole organization.` },
         { type: 'diagram', name: 'layer-views' },
         { type: 'p', text: `**Where the information comes from.** You don't have to draw from memory. Each layer has commands that reveal it, and you'll use them in Lab 38:` },
         { type: 'list', items: [
@@ -95,7 +95,7 @@ const ch_3_1 = {
           `Layer 2: \`show vlan brief\`, \`show interfaces trunk\`, \`show spanning-tree\`, \`show etherchannel summary\`.`,
           `Layer 3: \`show ip interface brief\`, \`show ip route\`, and the DHCP pool settings (\`show ip dhcp pool\`).`,
         ] },
-        { type: 'p', text: `Many organisations use network discovery tools that run these queries automatically (often over SNMP, LLDP, and CDP) and draw or update the diagrams. Even so, someone has to check that the result matches reality and add what tools can't see, such as which room a cable goes to.` },
+        { type: 'p', text: `Many organizations use network discovery tools that run these queries automatically (often over SNMP, LLDP, and CDP) and draw or update the diagrams. Even so, someone has to check that the result matches reality and add what tools can't see, such as which room a cable goes to.` },
         { type: 'recap', items: [
           `Layer 1: devices, ports, media, speeds. Layer 2: VLANs, trunks, spanning tree. Layer 3: subnets, gateways, routing.`,
           `Separate layers keep diagrams readable; each answers one kind of question.`,
@@ -107,16 +107,16 @@ const ch_3_1 = {
       id: 'inventory',
       heading: 'Asset inventory: hardware, software, licensing, and warranty',
       blocks: [
-        { type: 'p', text: `**What it is.** An [[asset-inventory|asset inventory]] is the organisation's list of everything it owns that matters to the network, with the facts needed to manage, secure, and pay for it. It's often kept in an inventory system or a configuration management database (a CMDB: a database of IT assets and how they relate), but a well-kept spreadsheet works for a small site. A CMDB also records relationships: for example, that IDF2SW connects to CoreSW and serves the second-floor phones, so you can see what a failure would affect.` },
+        { type: 'p', text: `**What it is.** An [[asset-inventory|asset inventory]] is the organization's list of everything it owns that matters to the network, with the facts needed to manage, secure, and pay for it. It's often kept in an inventory system or a configuration management database (a CMDB: a database of IT assets and how they relate), but a well-kept spreadsheet works for a small site. A CMDB also records relationships: for example, that IDF2SW connects to CoreSW and serves the second-floor phones, so you can see what a failure would affect.` },
         { type: 'table', title: 'What the inventory records', head: ['Area', 'Typical fields', 'Why it matters'], rows: [
-          ['Hardware', 'Make, model, serial number, asset tag (the organisation\'s own numbered label on the device), location (site, room, rack, U), owner, purchase date, IP/hostname', 'Finding devices, insurance, audits, and spotting anything unknown on the network'],
+          ['Hardware', 'Make, model, serial number, asset tag (the organization\'s own numbered label on the device), location (site, room, rack, U), owner, purchase date, IP/hostname', 'Finding devices, insurance, audits, and spotting anything unknown on the network'],
           ['Software', 'Name, version, where it\'s installed, who uses it', 'Knowing which devices are affected when a vulnerability is announced'],
           ['Licensing', 'License type, number of seats (one seat = one licensed user or device) or devices, features unlocked, start and expiry dates, renewal cost', 'Staying legal, avoiding surprise feature shut-offs, budgeting renewals'],
           ['Warranty support', 'Warranty end date, support contract, service level (next business day, 24×7 with 4-hour replacement), contract number, vendor contact', 'Knowing whether a failed device will be replaced, and how fast'],
         ] },
-        { type: 'p', text: `**Licensing in more detail.** Network software and features are licensed in several ways. A **perpetual** license is bought once and kept (support usually still costs extra each year). A **subscription** license must be renewed, often yearly, and features may stop working if it lapses. Licenses can be counted **per device**, **per user**, or **per feature** (for example, a switch's routing or security features unlocked by a license). Using more than you've paid for is a compliance problem that audits find; paying for licenses nobody uses wastes money. The inventory is how you tell which is happening. A lapsed subscription can bite quietly: if a firewall's threat-signature subscription expires, it keeps passing traffic but stops recognising new attacks.` },
+        { type: 'p', text: `**Licensing in more detail.** Network software and features are licensed in several ways. A **perpetual** license is bought once and kept (support usually still costs extra each year). A **subscription** license must be renewed, often yearly, and features may stop working if it lapses. Licenses can be counted **per device**, **per user**, or **per feature** (for example, a switch's routing or security features unlocked by a license). Using more than you've paid for is a compliance problem that audits find; paying for licenses nobody uses wastes money. The inventory is how you tell which is happening. A lapsed subscription can bite quietly: if a firewall's threat-signature subscription expires, it keeps passing traffic but stops recognizing new attacks.` },
         { type: 'p', text: `**The EULA.** Most software comes with an **end user license agreement (EULA)**: the legal terms you accept when installing it, such as how many devices it may run on, whether it can be moved to new hardware, and what the vendor is responsible for. The inventory's licensing record should note anything in the EULA that limits how you use the product.` },
-        { type: 'p', text: `**Warranty and support contracts.** A warranty is the manufacturer's promise to repair or replace faulty hardware for a period. A support contract adds things like software updates, access to the vendor's support engineers, and faster hardware replacement. When a device fails, the RMA process (return merchandise authorisation: the vendor approves a return and ships a replacement) depends on having the serial number and contract details at hand.` },
+        { type: 'p', text: `**Warranty and support contracts.** A warranty is the manufacturer's promise to repair or replace faulty hardware for a period. A support contract adds things like software updates, access to the vendor's support engineers, and faster hardware replacement. When a device fails, the RMA process (return merchandise authorization: the vendor approves a return and ships a replacement) depends on having the serial number and contract details at hand.` },
         { type: 'example', title: 'Worked example: a vulnerability announcement', blocks: [
           { type: 'p', text: `A switch vendor announces a serious vulnerability affecting the 3560 running software versions below 15.2(7). (Versions are compared part by part: 15.2(4) is older than 15.2(7), and 15.1 is older than both.) With an inventory, Brightwater filters on that model and version in a minute: one switch, CoreSW, affected, and under a support contract that includes software updates. Without one, someone would have to log into every device at three sites to find out.` },
         ] },
@@ -131,7 +131,7 @@ const ch_3_1 = {
       id: 'ipam',
       heading: 'IP address management (IPAM)',
       blocks: [
-        { type: 'p', text: `**What it is.** [[ipam|IP address management]] is tracking and planning every IP address and subnet the organisation uses: which ranges exist, what each is for, which addresses are taken, by what, and which are free. It ties together three things chapter 1 introduced separately: subnetting (1.7), DHCP, and DNS (1.4).` },
+        { type: 'p', text: `**What it is.** [[ipam|IP address management]] is tracking and planning every IP address and subnet the organization uses: which ranges exist, what each is for, which addresses are taken, by what, and which are free. It ties together three things chapter 1 introduced separately: subnetting (1.7), DHCP, and DNS (1.4).` },
         { type: 'p', text: `**What an IPAM record holds**, for each subnet: the network and mask, VLAN, site and purpose, gateway, DHCP scope and exclusions, reserved and static addresses (servers, printers, switches, APs) with what they belong to, and how full it is.` },
         { type: 'p', text: `**Spreadsheet vs IPAM tool.** Small sites often use a spreadsheet. It works until two people edit it at once or someone forgets to update it. Dedicated IPAM tools (often combined with DNS and DHCP in a single product called DDI: DNS, DHCP, and IPAM together) improve on this:` },
         { type: 'list', items: [
@@ -142,7 +142,7 @@ const ch_3_1 = {
           `They prevent overlapping subnets when new networks are planned.`,
         ] },
         { type: 'example', title: 'Worked example: the duplicate address', blocks: [
-          { type: 'p', text: `A new label printer at the main clinic is given 10.61.10.40 by hand, because "it looked free." But 10.61.10.40 is inside CoreSW's DHCP pool, and a tablet already has that lease. Now both devices answer ARP requests for .40, so traffic flips between them and both drop off the network intermittently. The IPAM record for 10.61.10.0/24 would have shown that .1–.20 are excluded for static devices and .21 upward belong to DHCP. The fix: give the printer a free static address below .21 (say .12) and record it.` },
+          { type: 'p', text: `A new label printer at headquarters is given 10.61.10.40 by hand, because "it looked free." But 10.61.10.40 is inside CoreSW's DHCP pool, and a tablet already has that lease. Now both devices answer ARP requests for .40, so traffic flips between them and both drop off the network intermittently. The IPAM record for 10.61.10.0/24 would have shown that .1–.20 are excluded for static devices and .21 upward belong to DHCP. The fix: give the printer a free static address below .21 (say .12) and record it.` },
         ] },
         { type: 'recap', items: [
           `IPAM tracks subnets, purposes, gateways, DHCP scopes, and every static or reserved address.`,
@@ -155,7 +155,7 @@ const ch_3_1 = {
       id: 'sla',
       heading: 'Service-level agreements (SLAs)',
       blocks: [
-        { type: 'p', text: `**What it is.** A [[sla|service-level agreement]] is a written agreement between a service provider and a customer that defines the level of service in measurable terms, and what happens if it isn't met. The provider might be an internet provider, a cloud company, a managed service provider (an outside company paid to run some of your IT), or the organisation's own IT team serving its departments.` },
+        { type: 'p', text: `**What it is.** A [[sla|service-level agreement]] is a written agreement between a service provider and a customer that defines the level of service in measurable terms, and what happens if it isn't met. The provider might be an internet provider, a cloud company, a managed service provider (an outside company paid to run some of your IT), or the organization's own IT team serving its departments.` },
         { type: 'table', title: 'What an SLA usually defines', head: ['Item', 'Example'], rows: [
           ['Availability (uptime)', '99.9% per month, excluding scheduled maintenance windows (times agreed in advance, usually nights or weekends, when planned work may interrupt service)'],
           ['Response time', 'A critical ticket is acknowledged within 15 minutes'],
@@ -186,9 +186,9 @@ const ch_3_1 = {
         { type: 'p', text: `**Worked example: does the outage count?** The internet provider's SLA promises 99.9% per month, excluding the agreed maintenance window (Sundays 01:00–03:00). Last month the link was down for 50 minutes: 20 of them on Sunday at 02:00, during the window, and 30 on a Wednesday afternoon. Only the 30 minutes count, and 30 is less than the 43.2 minutes 99.9% allows, so the SLA wasn't breached, even though users suffered. If you want maintenance downtime counted, it has to be negotiated into the agreement.` },
         { type: 'table', title: 'Other agreements you may be asked to tell apart', head: ['Agreement', 'Between', 'What it does'], rows: [
           ['SLA (service-level agreement)', 'Provider and customer', 'Promises measurable service levels, with remedies if they\'re missed'],
-          ['MOU (memorandum of understanding)', 'Two parties, often departments or partner organisations', 'Records what each side intends to do; usually less formal and less binding than a contract'],
-          ['NDA (non-disclosure agreement)', 'An organisation and a contractor, vendor, or employee', 'Promises to keep shared information, such as network diagrams, confidential'],
-          ['AUP (acceptable use policy)', 'An organisation and its users', 'States what users may and may not do with the network and devices; users usually agree to it before getting access'],
+          ['MOU (memorandum of understanding)', 'Two parties, often departments or partner organizations', 'Records what each side intends to do; usually less formal and less binding than a contract'],
+          ['NDA (non-disclosure agreement)', 'An organization and a contractor, vendor, or employee', 'Promises to keep shared information, such as network diagrams, confidential'],
+          ['AUP (acceptable use policy)', 'An organization and its users', 'States what users may and may not do with the network and devices; users usually agree to it before getting access'],
           ['EULA (end user license agreement)', 'Software vendor and user', 'The terms for using a piece of software (inventory page)'],
         ] },
         { type: 'note', text: `Some MOUs set out service expectations between departments; an internal agreement like that is sometimes called an operational-level agreement. On the exam, the cue words are: measurable targets and credits → SLA; intentions between partners → MOU; keep it secret → NDA; rules for users → AUP.` },
@@ -203,13 +203,13 @@ const ch_3_1 = {
       id: 'survey',
       heading: 'Wireless surveys and heat maps',
       blocks: [
-        { type: 'p', text: `**What a wireless survey is.** A [[site-survey|wireless site survey]] measures or predicts how Wi-Fi signals behave in a real building, so access points (chapter 2.3) go in the right places on the right channels. Walls, metal shelving, lift shafts, mirrors, and even people absorb or reflect radio signals, so you can't place APs well from a floor plan alone.` },
+        { type: 'p', text: `**What a wireless survey is.** A [[site-survey|wireless site survey]] measures or predicts how Wi-Fi signals behave in a real building, so access points (chapter 2.3) go in the right places on the right channels. Walls, metal shelving, elevator shafts, mirrors, and even people absorb or reflect radio signals, so you can't place APs well from a floor plan alone.` },
         { type: 'table', title: 'Three kinds of survey', head: ['Type', 'How it\'s done', 'When'], rows: [
           ['Predictive', 'Software models the building from a floor plan and wall materials and predicts coverage', 'Before installing anything, for a first design and AP count'],
-          ['Passive', 'A technician walks the site with a survey tool that listens to every AP and measures signal strength, noise, and channels', 'After installation, or to check an existing network and spot interference or rogue APs (access points nobody authorised)'],
+          ['Passive', 'A technician walks the site with a survey tool that listens to every AP and measures signal strength, noise, and channels', 'After installation, or to check an existing network and spot interference or rogue APs (access points nobody authorized)'],
           ['Active', 'The survey device connects to the network while walking and measures real throughput, latency, packet loss, and roaming', 'To prove the network meets the requirement, such as voice calls while moving'],
         ] },
-        { type: 'p', text: `**[[heat-map|Heat maps]]** are the result: a colour overlay on the floor plan showing a measurement at every point, most often signal strength. Signal strength, reported by devices as RSSI (received signal strength indicator), is measured in dBm (decibels relative to one milliwatt). Received Wi-Fi signals are tiny fractions of a milliwatt, so the numbers are negative, and closer to zero is stronger. Using chapter 2.3's decibel rules, every 10 dB weaker is ten times less power, so −70 dBm is 100 times weaker than −50 dBm:` },
+        { type: 'p', text: `**[[heat-map|Heat maps]]** are the result: a color overlay on the floor plan showing a measurement at every point, most often signal strength. Signal strength, reported by devices as RSSI (received signal strength indicator), is measured in dBm (decibels relative to one milliwatt). Received Wi-Fi signals are tiny fractions of a milliwatt, so the numbers are negative, and closer to zero is stronger. Using chapter 2.3's decibel rules, every 10 dB weaker is ten times less power, so −70 dBm is 100 times weaker than −50 dBm:` },
         { type: 'table', title: 'Reading signal strength (RSSI)', head: ['Signal', 'Meaning'], rows: [
           ['−30 to −50 dBm', 'Excellent: close to the AP'],
           ['About −67 dBm or better', 'A common minimum for voice and video calls'],
@@ -218,11 +218,11 @@ const ch_3_1 = {
         ] },
         { type: 'p', text: `Signal alone isn't enough: the **signal-to-noise ratio** (SNR, how far the signal stands above background radio noise, in dB) matters too, and around 25 dB or more is a common target for good performance. Example: signal −65 dBm, noise −90 dBm, so SNR = 25 dB. Survey tools also produce heat maps of SNR, channel overlap, and expected data rate.` },
         { type: 'example', title: 'Worked example: the second floor', blocks: [
-          { type: 'p', text: `Before the main clinic's second floor opens, a predictive survey suggests three APs. A passive survey after installation shows a red patch (−78 dBm) in consulting room 218, behind the X-ray room's lead-lined wall. Moving one AP 4 m and re-surveying brings room 218 to −64 dBm. An active survey then confirms that a Wi-Fi phone call stays clear while walking the corridor. The final heat maps go into the documentation as the baseline for future checks. Re-survey whenever walls, shelving, or how a room is used change, because the radio environment changes with them.` },
+          { type: 'p', text: `Before headquarters' second floor opens, a predictive survey suggests three APs. A passive survey after installation shows a red patch (−78 dBm) in consulting room 218, behind the X-ray room's lead-lined wall. Moving one AP 4 m and re-surveying brings room 218 to −64 dBm. An active survey then confirms that a Wi-Fi phone call stays clear while walking the corridor. The final heat maps go into the documentation as the baseline for future checks. Re-survey whenever walls, shelving, or how a room is used change, because the radio environment changes with them.` },
         ] },
         { type: 'recap', items: [
           `Predictive surveys model coverage before install; passive surveys listen; active surveys connect and measure performance.`,
-          `Heat maps colour a floor plan by signal strength (dBm), SNR, or channel; −67 dBm is a common voice target.`,
+          `Heat maps color a floor plan by signal strength (dBm), SNR, or channel; −67 dBm is a common voice target.`,
           `Survey before deploying, after installing, and after building changes; keep the heat maps as documentation.`,
         ] },
       ],
@@ -242,7 +242,7 @@ const ch_3_1 = {
         { type: 'steps', items: [
           `Raise a change request (change management, later in this chapter) and move its services to the replacement.`,
           `Back up the configuration one last time, for the records.`,
-          `Remove its data: erase the configuration and any stored data. Configuration files hold passwords, keys, SNMP communities, and VPN secrets. For storage, sanitise to the right level: clear (overwrite), purge (methods such as degaussing or a cryptographic erase, so even specialist lab equipment can't recover the data), or destroy (shred or crush), as described in standards such as NIST SP 800-88.`,
+          `Remove its data: erase the configuration and any stored data. Configuration files hold passwords, keys, SNMP communities, and VPN secrets. For storage, sanitize to the right level: clear (overwrite), purge (methods such as degaussing or a cryptographic erase, so even specialist lab equipment can't recover the data), or destroy (shred or crush), as described in standards such as NIST SP 800-88.`,
           `Remove it everywhere else: monitoring, backups, IPAM and DNS entries, firewall rules that mention it, diagrams, and the asset inventory. Reclaim its licenses and revoke its certificates or credentials (cancel the digital identity it used to prove who it is, so a stolen copy can't pretend to be it).`,
           `Dispose of it properly: certified e-waste recycling, with a certificate of destruction for storage media if required.`,
         ] },
@@ -252,7 +252,7 @@ const ch_3_1 = {
         { type: 'recap', items: [
           `EOL: no longer made or sold. EOS: no more fixes, patches, support, or replacements.`,
           `Record EOL/EOS dates in the inventory and replace equipment before end of support.`,
-          `Decommission with a change request, a final backup, data erasure or sanitisation, removal from every system, and proper disposal.`,
+          `Decommission with a change request, a final backup, data erasure or sanitization, removal from every system, and proper disposal.`,
         ] },
       ],
     },
@@ -278,11 +278,11 @@ const ch_3_1 = {
           `**Deploy in stages**: one device or site first, then the rest once it's proven.`,
           `**Verify and document:** check the version and that services work, then update the inventory.`,
         ] },
-        { type: 'p', text: `Many organisations standardise on an approved version for each model (sometimes called a golden image) and keep everything on it, rather than leaving each device on whatever it shipped with. That ties directly into configuration management at the end of this chapter.` },
+        { type: 'p', text: `Many organizations standardize on an approved version for each model (sometimes called a golden image) and keep everything on it, rather than leaving each device on whatever it shipped with. That ties directly into configuration management at the end of this chapter.` },
         { type: 'recap', items: [
           `Patches fix specific bugs or vulnerabilities; OS upgrades replace the device software; firmware is low-level software in hardware.`,
           `Track → assess → read release notes → verify the hash → test → plan the change and backup → stage → verify and document.`,
-          `Keep a rollback path (the old image) and standardise on an approved version per model.`,
+          `Keep a rollback path (the old image) and standardize on an approved version per model.`,
         ] },
       ],
     },
@@ -307,7 +307,7 @@ const ch_3_1 = {
           ['Normal', 'Goes through the full review and approval', 'Adding a new VLAN and subnet to the core'],
           ['Emergency', 'Needed urgently to restore service or fix a critical risk; approved quickly by a small group and fully documented afterwards', 'Patching an actively exploited vulnerability tonight'],
         ] },
-        { type: 'p', text: `**Service requests vs changes.** A **service request** is a user asking for something standard ("please activate the jack in room 214," "I need guest Wi-Fi for a visitor"). Service requests are tracked in the same ticketing system and handled by a known procedure, often as standard changes. Tracking them gives the team a record of who asked for what and how long it took, which feeds back into SLAs. Example: a vet asks for the jack in room 214 to be activated. The service request ticket triggers the standard change procedure (patch 2A-07 to a free port in VLAN 10, test, update the cable map), and the ticket closes the same morning without a CAB meeting.` },
+        { type: 'p', text: `**Service requests vs changes.** A **service request** is a user asking for something standard ("please activate the jack in room 217," "I need guest Wi-Fi for a visitor"). Service requests are tracked in the same ticketing system and handled by a known procedure, often as standard changes. Tracking them gives the team a record of who asked for what and how long it took, which feeds back into SLAs. Example: a vet asks for the jack in room 217 to be activated. The service request ticket triggers the standard change procedure (patch 2A-07 to a free port in VLAN 10, test, update the cable map), and the ticket closes the same morning without a CAB meeting.` },
         { type: 'example', title: 'Worked example: the trunk that broke the second floor', blocks: [
           { type: 'p', text: `A technician adds VLAN 70 for new printers and types \`switchport trunk allowed vlan 70\` on the backbone trunk. That command **replaces** the allowed list instead of adding to it, so the second floor loses VLANs 10, 20, and 50. With change management, this happens in a maintenance window, the test plan ("Floor2PC pings its gateway") fails within a minute, and the backout plan restores the old allowed list. Without it, it happens at 10 a.m. and nobody knows what changed. The safe command is \`switchport trunk allowed vlan add 70\`, which adds VLAN 70 and keeps the others, and a reviewer reading the exact planned command during approval could have caught the mistake before it ran. Lab 39 recreates this.` },
         ] },
@@ -455,7 +455,7 @@ const ch_3_1 = {
     ['Wireless survey', 'Coverage measurement', 'Predictive, passive, active; heat maps in dBm', 'Channel plan'],
     ['EOL / EOS', 'Vendor milestones', 'No longer sold / no longer supported or patched', 'Each other'],
     ['Software management', 'Updates', 'Patches, OS, firmware; test, back up, stage, verify hash', 'Change management'],
-    ['Decommissioning', 'Retiring a device', 'Erase/sanitise, remove from all systems, dispose', 'EOS'],
+    ['Decommissioning', 'Retiring a device', 'Erase/sanitize, remove from all systems, dispose', 'EOS'],
     ['Change management', 'Controlled changes', 'Request, risk, backout plan, approval (CAB), window, verify, close', 'Config management'],
     ['Config management', 'Tracking settings', 'Production, backup, golden; detect drift', 'Change management'],
   ] },

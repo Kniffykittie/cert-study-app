@@ -482,7 +482,7 @@ export const QUIZ = [
     page: 'survey',
   },
   {
-    q: 'A heat map is most often coloured by which measurement?',
+    q: 'A heat map is most often colored by which measurement?',
     options: { A: 'Signal strength in dBm', B: 'Rack position in U', C: 'Power draw in watts', D: 'Uptime as a percentage' },
     answer: 'A',
     explain: {
