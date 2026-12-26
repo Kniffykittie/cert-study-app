@@ -6010,7 +6010,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'The asset inventory',
           story: 'Dana: "If a switch dies, the vendor will ask for its model and serial number. Get them now."',
           commandsOn: 'CoreSW — CLI tab; IDF2SW — CLI tab',
-          content: 'On CoreSW and IDF2SW, show the version information. For each, record in an inventory table: hostname, model, software version and image file, serial number (often shown as Processor board ID or System serial number), uptime, location (closet and rack U from Lab 36), and management address. Add columns for warranty end date and support contract, and fill them with "unknown — ask purchasing" for now.',
+          content: 'On CoreSW and IDF2SW, show the version information. For each, record in an inventory table: hostname, model, software version and image file, serial number (often shown as Processor board ID or System serial number), uptime, location (closet and rack U: CoreSW from Lab 36\'s elevation, IDF2SW at U5 in IDF-2\'s cabinet, from chapter 3.1 page 2), and management address. Add columns for warranty end date and support contract, and fill them with "unknown — ask purchasing" for now.',
           commands: ['enable', 'show version'],
           verify: 'show version shows the IOS version and image name, the model (WS-C3560-24PS on CoreSW, WS-C2960-24TT-L on IDF2SW), a board ID or serial number, and the uptime. Your table has one row per switch with every column filled or explicitly marked unknown.',
           hints: ['IDF2SW has been locked since Lab 37: press Enter, type the console password Console2026!, then type enable and the secret Brightwater2026!. The console logs you out after 5 idle minutes; just log in again.', 'Some versions also accept show inventory, which lists the serial number (SN) for the chassis.', 'Real inventories also cover WLC1, the APs, servers, and the UPS. Add rows for them with what you can see.'],
@@ -6043,7 +6043,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           title: 'Do the physical and logical views agree?',
           story: 'Dana: "Last check. Hand me a jack number and I want to find it on every document."',
           commandsOn: 'Your notes',
-          content: 'Pick Floor2PC and trace it through every document you have: its jack and patch panel port (Lab 35\'s port map), its closet and rack (physical diagram and Lab 36\'s rack elevation), its switch port and cable (layer 1), its VLAN (layer 2), and its subnet and gateway (layer 3). Note anything that doesn\'t match.',
+          content: 'Pick Floor2PC and trace it through every document you have: its jack and patch panel port (Lab 35\'s port map), its closet and rack (IDF-2\'s cabinet, IDF2SW at U5, from chapter 3.1 page 2), its switch port and cable (layer 1), its VLAN (layer 2), and its subnet and gateway (layer 3). Note anything that doesn\'t match.',
           commands: [],
           verify: 'A consistent trace: room 214 jack 1 → patch panel 2A-01 → IDF2SW Fa0/1 in the IDF-2 cabinet → backbone trunk → CoreSW in the MDF; VLAN 10; 10.61.10.0/24 via 10.61.10.1. Any mismatch (for example a port map that says Fa0/7) gets fixed in the documents now.',
           checkpoint: {
@@ -6075,7 +6075,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       objectives: [
         'Write a change request with risk, test, and backout plans',
         'Back up device configurations to a server before a change',
-        'Recognise a failed change from its test and back it out',
+        'Recognize a failed change from its test and back it out',
         'Complete the change, then save, back up, and document it',
       ],
       topology: CHANGE_TOPOLOGY,
@@ -6229,7 +6229,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
       duration: '50 min',
       domains: ['Configuration management', 'Golden configuration', 'Software management', 'Decommissioning'],
       description: 'Catch an unsaved change by comparing running and startup configurations, audit IDF2SW against Brightwater\'s golden access-switch standard and fix the drift through a change, record the software version for an upgrade plan, and decommission an old switch by erasing it and removing it from every record.',
-      briefing: `Brightwater has written its first golden configuration for access switches. "Today we check IDF2SW against it," Dana says. "And that old spare switch in the cupboard, the one from the original clinic, is being retired. Properly, not into a skip."\nYou'll continue the file from Lab 39.`,
+      briefing: `Brightwater has written its first golden configuration for access switches. "Today we check IDF2SW against it," Dana says. "And that old spare switch in the closet, the one from the original clinic, is being retired. Properly, not into a dumpster."\nYou'll continue the file from Lab 39.`,
       objectives: [
         'Compare running and startup configurations to find unsaved changes',
         'Audit a switch against a golden configuration and fix drift',

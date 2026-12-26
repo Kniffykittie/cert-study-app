@@ -399,7 +399,7 @@ export const QUIZ = [
   {
     type: 'multi',
     q: 'Which TWO belong in an asset inventory?',
-    options: { A: 'Serial number and location of each switch', B: 'Current CPU utilisation of each device', C: 'Warranty end date and support level', D: 'The full running configuration text' },
+    options: { A: 'Serial number and location of each switch', B: 'Current CPU utilization of each device', C: 'Warranty end date and support level', D: 'The full running configuration text' },
     answers: ['A', 'C'],
     explain: {
       A: 'Correct. Hardware details identify and locate each asset.',
@@ -438,7 +438,7 @@ export const QUIZ = [
     options: { A: 'It shows the whole subnet is insecure', B: 'It means the DHCP server has just failed', C: 'It forces every client lease to renew now', D: 'You can grow it before DHCP runs out' },
     answer: 'D',
     explain: {
-      A: 'Utilisation isn\'t a security measure.',
+      A: 'Utilization isn\'t a security measure.',
       B: 'The server is fine; it\'s just nearly full.',
       C: 'IPAM doesn\'t force renewals.',
       D: 'Correct. Capacity warnings let you act before devices go without addresses.',

@@ -65,7 +65,7 @@ const ch_3_1 = {
           { type: 'steps', items: [
             `The **logical diagram** to see that room 214 is in VLAN 10, 10.61.10.0/24, with the gateway on CoreSW. The records server is in the same VLAN, so no routing is involved.`,
             `The **cable map** to find that room 214, jack 1 is patch panel port 2A-01, patched to IDF2SW Fa0/1.`,
-            `The **physical diagram** to find IDF-2: the storeroom at the end of the second-floor corridor.`,
+            `The **physical diagram** to find IDF-2: the storeroom in the middle of the second floor.`,
             `The **rack diagram** to find IDF2SW in that closet's cabinet, at U5, below the patch panel.`,
           ] },
           { type: 'p', text: `At the rack, the patch cord on 2A-01 is unplugged. Two minutes to fix, because the documents pointed straight at it.` },
@@ -237,7 +237,7 @@ const ch_3_1 = {
           ['[[eos|End of support (EOS)]]', 'The vendor stops supporting it: no more software fixes or security patches, no technical support, and no hardware replacements', 'Keep it running at your own risk; plan to replace it before this date'],
         ] },
         { type: 'p', text: `(Vendors may split these further into end of sale, end of software maintenance, end of security updates, and last date of support, but the exam idea is the same: after end of support, nobody will fix it.)` },
-        { type: 'p', text: `**Why EOS matters.** An unsupported device that develops a new vulnerability stays vulnerable forever. Many security standards and regulations treat unsupported equipment as a finding (an audit problem that must be fixed) in its own right. And if it fails, there's no replacement under contract. The inventory (two pages back) should record EOL and EOS dates so replacements are budgeted a year or two ahead, not discovered in a crisis.` },
+        { type: 'p', text: `**Why EOS matters.** An unsupported device that develops a new vulnerability stays vulnerable forever. Many security standards and regulations treat unsupported equipment as a finding (an audit problem that must be fixed) in its own right. And if it fails, there's no replacement under contract. The asset inventory (page 4) should record EOL and EOS dates so replacements are budgeted a year or two ahead, not discovered in a crisis.` },
         { type: 'p', text: `**[[decommissioning|Decommissioning]]** is the controlled removal of a device from service. It's a process, not just unplugging, because the device and the systems that know about it both hold information:` },
         { type: 'steps', items: [
           `Raise a change request (change management, later in this chapter) and move its services to the replacement.`,
@@ -272,7 +272,7 @@ const ch_3_1 = {
           `**Track.** Watch vendor advisories and release notes for the models in your inventory.`,
           `**Assess.** How severe is the problem, does it affect your features and configuration, and is the fix urgent? Severity scores such as CVSS (a 0–10 vulnerability rating; 9.0–10 is critical, 7.0–8.9 high) help.`,
           `**Read the release notes.** Check compatibility, hardware and memory requirements, licensing changes, and known issues.`,
-          `**Verify the file** as soon as it's downloaded: run a hash tool (such as SHA-256) on it and compare the result with the value on the vendor's website. Change even one bit of the file and the hash comes out completely different, so a match proves you have the vendor's exact file, uncorrupted and untampered.`,
+          `**Verify the file** as soon as it's downloaded: run a hash tool (such as SHA-256) on it and compare the result with the value on the vendor's website. Change even one bit of the file and the hash comes out completely different, so a match shows you have the exact file the vendor published, uncorrupted and untampered.`,
           `**Test** the new version on a lab or spare device first, where possible.`,
           `**Plan the change:** a change request, a maintenance window (a pre-agreed low-impact time, defined on the change management page), a configuration backup, and a rollback plan. Flash can usually hold both images, so if the new version misbehaves you tell the device to boot the old file and reload.`,
           `**Deploy in stages**: one device or site first, then the rest once it's proven.`,

@@ -1842,7 +1842,7 @@ const GLOSSARY = {
     term: `Rack diagram (rack elevation)`,
     def: `A drawing of a rack showing each device in its exact U position, plus patch panels, cable managers, PDUs, and the UPS.`,
     does: `Lets people plan space, power, and airflow, and find a device remotely by position.`,
-    example: `"IDF2SW is at U5, below patch panel 2A at U6."`,
+    example: `"IDF2SW is at U5, below patch panel 2A at U7."`,
   },
   'cable-map': {
     term: `Cable map`,
@@ -1852,13 +1852,13 @@ const GLOSSARY = {
   },
   'asset-inventory': {
     term: `Asset inventory`,
-    def: `The list of an organisation's IT assets with hardware, software, licensing, and warranty/support details.`,
+    def: `The list of an organization's IT assets with hardware, software, licensing, and warranty/support details.`,
     does: `Supports audits, budgeting, vulnerability checks, and fast replacements. Licensing records include each product's EULA (end-user license agreement), the terms accepted when installing it.`,
     example: `Filtering the inventory finds every switch of one model running an affected software version.`,
   },
   'ipam': {
     term: `IPAM (IP address management)`,
-    def: `Tracking and planning every subnet and IP address an organisation uses, often with a tool tied to DHCP and DNS.`,
+    def: `Tracking and planning every subnet and IP address an organization uses, often with a tool tied to DHCP and DNS.`,
     does: `Prevents duplicate addresses and overlapping subnets, warns when subnets fill, and keeps assignment history.`,
     example: `The IPAM record shows 10.61.10.1–.20 for static devices and .21 upward for DHCP.`,
   },
@@ -1870,13 +1870,13 @@ const GLOSSARY = {
   },
   'site-survey': {
     term: `Wireless site survey`,
-    def: `Measuring or predicting how Wi-Fi signals behave in a building: predictive (modelled), passive (listening), or active (connected and testing).`,
+    def: `Measuring or predicting how Wi-Fi signals behave in a building: predictive (modeled), passive (listening), or active (connected and testing).`,
     does: `Places APs and chooses channels and power so coverage and performance meet requirements.`,
     example: `A passive survey finds a weak spot behind the X-ray room wall.`,
   },
   'heat-map': {
     term: `Heat map`,
-    def: `A colour overlay on a floor plan showing a Wi-Fi measurement, such as signal strength in dBm, at every point.`,
+    def: `A color overlay on a floor plan showing a Wi-Fi measurement, such as signal strength in dBm, at every point.`,
     does: `Makes coverage gaps, overlap, and interference easy to see.`,
     example: `Room 218 shows red at −78 dBm until an AP is moved.`,
   },
@@ -1900,7 +1900,7 @@ const GLOSSARY = {
   },
   'decommissioning': {
     term: `Decommissioning`,
-    def: `The controlled removal of a device from service: final backup, data erasure or sanitisation, removal from every system, and proper disposal.`,
+    def: `The controlled removal of a device from service: final backup, data erasure or sanitization, removal from every system, and proper disposal.`,
     does: `Prevents leaked secrets and stale records when equipment is retired.`,
     example: `The old switch's configuration is erased and it's removed from IPAM, monitoring, and the inventory before recycling.`,
   },
@@ -1919,7 +1919,7 @@ const GLOSSARY = {
   'config-management': {
     term: `Configuration management`,
     def: `Tracking each device's production, backup, and approved (golden) configurations.`,
-    does: `Lets you restore after failures, standardise new devices, and detect drift.`,
+    does: `Lets you restore after failures, standardize new devices, and detect drift.`,
     example: `Nightly backups plus a monthly comparison of every switch with the golden template.`,
   },
   'golden-config': {
