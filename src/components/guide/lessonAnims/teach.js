@@ -361,6 +361,8 @@ function PlanIcon({ kind, x, y, c }) {
 // - with doneSummary or laterSummary (and no compactOther / heights), rows that total under 70% of the band (desktop 396,
 //   phone 522) are centred vertically in it
 // - footNotes [footNote, …] (chapter 2.4, instead of footNote): one line at a time, each leaving on its outCue or when the next arrives
+//   chapter 3.1: footNotes also draw under a labPanel that has no `notes`, in the notes' place: desktop the panel's footer line, phone
+//   y 602 / 629 (footNotesY { d, p } moves them); with notes, or without footNotes, nothing changes
 // - footNote { d: text, p: [line1, line2], cue, glowCue } (homework, not with a labPanel): a notes line under the rows,
 //   19 / 600, typed on `cue` (1.0 s), glowing on glowCue; desktop start-anchored at (64, 500), phone (40, 552 / 578).
 //   Chapter 1.8 (CC6): with six rows it moves under the last row (phone 616 / 640) and the desktop rows shrink to keep
@@ -754,6 +756,14 @@ function ClassPlan({ A, P, scene, ctx }) {
           : <Arrow x1={a.x + a.w + 3} y1={a.y + a.h / 2} x2={b.x - 3} y2={b.y + b.h / 2} p={p} c="var(--purple-text)" w={2.5} />
       })()}
       {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rowsBottom} />}
+      {/* chapter 3.1: footNotes in a panel that has no notes of its own, in the notes' place */}
+      {homework && v.labPanel && v.footNotes && !(v.labPanel.notes || []).length && v.footNotes.map((F, i, all) => {
+        const nx = F.outCue || all[i + 1]?.cue
+        const out = nx && A.has(nx) ? clamp((A.since(nx) + 0.3) / 0.25) : 0
+        const half = Math.ceil((v.labPanel.items || []).length / 2)
+        const place = P ? [x0 + 26, v.footNotesY?.p ?? 602, 27] : [x0 + 24, v.footNotesY?.d ?? 388 + Math.max(half, 3) * 36, 26]
+        return A.has(F.cue) && A.since(F.cue) >= 0 && out < 1 ? <g key={i} opacity={1 - out}><FootNote A={A} P={P} F={F} place={place} /></g> : null
+      })}
       {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rowsBottom} />}
       {homework && !v.labPanel && !v.footNote && (v.footNotes || []).map((F, i, all) => {
         const nx = F.outCue || all[i + 1]?.cue
@@ -827,7 +837,7 @@ function summaryLines(S, maxW) {
 // footNote (homework, chapter 1.7): a notes line under the rows. Chapter 1.8 (CC6): its first baseline moves down to
 // stay under the last row's box (phone: box bottom + 26, lines 24 apart; desktop: box bottom + 30) when the rows reach
 // that far (six phone rows end at 590 → baselines 616 / 640); with five rows or fewer it stays at its default
-function FootNote({ A, P, F, rowsBottom = 0 }) {
+function FootNote({ A, P, F, rowsBottom = 0, place }) {
   const lines = P ? (Array.isArray(F.p) ? F.p : [F.p || F.d]) : [F.d]
   const k = F.cue && A.has(F.cue) ? clamp(A.since(F.cue) / 1.0) : F.cue ? 0 : 1
   const gl = F.glowCue && A.has(F.glowCue) && !A.reduced ? bump(A.since(F.glowCue), 1.4) : 0
@@ -851,7 +861,7 @@ function FootNote({ A, P, F, rowsBottom = 0 }) {
           shown = String(l).slice(0, Math.max(0, Math.round(k * total - before)))
         }
         const pY0 = Math.max(552, rowsBottom + 26), dY0 = Math.max(500, rowsBottom + 30)
-        const x = P ? 40 : 64, y = P ? pY0 + j * (pY0 > 552 ? 24 : 26) : dY0
+        const x = place ? place[0] : P ? 40 : 64, y = place ? place[1] + j * place[2] : P ? pY0 + j * (pY0 > 552 ? 24 : 26) : dY0
         return (
           <g key={j}>
             {gl > 0.001 && <rect x={x - 8} y={y - 20} width={String(l).length * 19 * 0.53 + 16} height="27" rx="7" fill="var(--warning)" opacity={0.3 * gl} />}

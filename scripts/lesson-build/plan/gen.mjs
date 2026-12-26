@@ -1,6 +1,6 @@
 // Generate a lesson file from an APPROVED plan: every `say`, cue and sound comes from the plan word for word.
 //   node --no-warnings --import ./scripts/lesson-qa/register.mjs scripts/lesson-build/plan/gen.mjs <chapter> <plan.md> <cfg.mjs> <out.js>
-// cfg.mjs exports `cfg = { pageCol, predictSection, head({ scenes, beats, words }) → string, scenes: { id: { short?, noIntro?,
+// cfg.mjs exports `cfg = { pageCol, predictSection, head({ scenes, beats, words }) → string, scenes: { id: { title?, short?, noIntro?,
 // page?, comment?, visual? } }, tail }`: the scene-level data a plan gives as prose (map / class-plan options, ready check,
 // exports). pageCol = the "## Scenes" table column that holds the page id; predictSection = true when the predict objects are
 // in "## Predicts". Model for the head/scene/tail content: src/data/guides/network-plus/lessons/ch-2-3-lesson.js.
@@ -32,9 +32,11 @@ function beatJs(sc, b) {
   const out = [`${I}// b${b.n}${note}`]
   if (b.pin) {
     if (b.pin.type === 'exam' && !b.say.startsWith('On the exam')) throw new Error(`${sc.id} b${b.n}: exam pin without "On the exam"`)
-    if (b.cues.length || b.sfx.length) throw new Error(`${sc.id} b${b.n}: pin with cues`)
+    // a pin may have its own said → shown table (chapter 3.1): the picture in the free band answers the card's words
+    if (b.sfx.length) throw new Error(`${sc.id} b${b.n}: pin with sfx`)
+    const cues = b.cues.length ? `, cues: { ${b.cues.map(([k, s]) => `${key(k)}: ${q(s)}`).join(', ')} }` : ''
     const pin = Object.entries(b.pin).map(([k, v]) => `${k}: ${q(v)}`).join(', ')
-    out.push(`${I}{ pin: { ${pin} }, say: ${q(b.say)} },`)
+    out.push(`${I}{ pin: { ${pin} }, say: ${q(b.say)}${cues} },`)
     return out.join('\n')
   }
   if (b.say.startsWith('On the exam')) throw new Error(`${sc.id} b${b.n}: "On the exam" without a pin`)
@@ -52,7 +54,7 @@ function sceneJs(sc, cfg, page) {
   const I = '    '
   const out = [`${I}{`]
   if (cfg.comment) for (const ln of cfg.comment.trim().split('\n')) out.push(`${I}  // ${ln}`.trimEnd())
-  out.push(`${I}  id: ${q(sc.id)},`, `${I}  title: ${q(sc.title)},`)
+  out.push(`${I}  id: ${q(sc.id)},`, `${I}  title: ${q(cfg.title || sc.title)},`)
   if (cfg.short) out.push(`${I}  short: ${q(cfg.short)},`)
   if (cfg.noIntro) out.push(`${I}  noIntro: true,`)
   if (page) out.push(`${I}  page: ${q(page)},`)

@@ -41,6 +41,10 @@ import LESSON_NP_2_4 from './network-plus/lessons/ch-2-4-lesson'
 import LESSON_NP_2_4B from './network-plus/lessons/ch-2-4b-lesson'
 import AUDIO_NP_2_4 from './network-plus/lessons/ch-2-4-audio'
 import AUDIO_NP_2_4B from './network-plus/lessons/ch-2-4b-audio'
+import AUDIO_NP_3_1 from './network-plus/lessons/ch-3-1-audio'
+import AUDIO_NP_3_1B from './network-plus/lessons/ch-3-1b-audio'
+import LESSON_NP_3_1 from './network-plus/lessons/ch-3-1-lesson'
+import LESSON_NP_3_1B from './network-plus/lessons/ch-3-1b-lesson'
 import MARKS_NP_1_1 from './network-plus/lessons/ch-1-1-marks'
 import MARKS_NP_1_1B from './network-plus/lessons/ch-1-1b-marks'
 import MARKS_NP_1_2 from './network-plus/lessons/ch-1-2-marks'
@@ -93,6 +97,9 @@ const LESSONS = {
     // two parts (shipped 2026-12-25 after the full panel in two rounds)
     '2.3': [{ ...LESSON_NP_2_3, audio: AUDIO_NP_2_3 }, { ...LESSON_NP_2_3B, audio: AUDIO_NP_2_3B }],
     '2.4': [{ ...LESSON_NP_2_4, audio: AUDIO_NP_2_4 }, { ...LESSON_NP_2_4B, audio: AUDIO_NP_2_4B }],
+    // two parts, still being built (not recorded yet: add `audio:` to each part after recording; remove `draft` when each
+    // video ships)
+    '3.1': [{ ...LESSON_NP_3_1, audio: AUDIO_NP_3_1, draft: true }, { ...LESSON_NP_3_1B, audio: AUDIO_NP_3_1B, draft: true }],
   },
 }
 
@@ -210,6 +217,17 @@ const PATHS = {
       { kind: 'labs', ids: ['ch2-4-power-and-air', 'ch2-4-healthy-closets'] },
       { kind: 'quiz' },
     ],
+    // the same block is in both 3.1 plans (Part 1's "Shared sections → The learning path"): 2.1–2.4's shape. The three labs
+    // are one chain: Lab 38 opens Lab 37's save, Lab 39 opens Lab 38's, Lab 40 opens Lab 39's.
+    '3.1': [
+      { kind: 'video', part: 1 },
+      { kind: 'pages', from: 1, to: 7 },
+      { kind: 'labs', ids: ['ch3-1-draw-it-three-ways'] },
+      { kind: 'video', part: 2 },
+      { kind: 'pages', from: 8, to: 12 },
+      { kind: 'labs', ids: ['ch3-1-the-change-window', 'ch3-1-golden-and-retired'] },
+      { kind: 'quiz' },
+    ],
   },
 }
 
@@ -260,7 +278,7 @@ export function labShortName(title) {
 
 export function getLearningPath(cert, chapterId, { parts = 0, pages = 0, labs = [] } = {}) {
   const custom = PATHS[cert]?.[chapterId]
-  if (custom) return custom
+  if (custom) return parts ? custom : custom.filter(st => st.kind !== 'video')
   const steps = []
   for (let p = 1; p <= parts; p++) steps.push({ kind: 'video', part: p })
   if (pages) steps.push({ kind: 'pages', from: 1, to: pages })

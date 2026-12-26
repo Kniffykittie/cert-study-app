@@ -3565,6 +3565,10 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 - **Both plans v2, APPROVED 2026-12-26** (Part 1: 26 scenes, 127 beats, ~37 min; Part 2: 22 scenes, 130 beats, ~35 min). Every hero drawing has a planned box on both frames. Lab 38 step 1 says to record the backbone as fiber; Lab 40 step 3 calls the fix a standard change because its procedure is pre-approved.
 - **Tool fix:** `scripts/lesson-review/quizpack.mjs` printed ordering and matching questions in the right order and left their answers out of the key; it now shuffles them and writes the answers.
 
+- **Recorded and built (drafts, not visible to learners):** Part 1 34.0 min (127 clips), Part 2 30.2 min (130 clips), in the `lessons` bucket at network-plus/3-1 and 3-1b. Shared drawings in `np-3-1.js`, every scene in `np-3-1a…h.js` (eight builders); registered as `draft: true` with PATHS['3.1']. Shared-code regression: 0 of 38,194 frames of the shipped lessons changed. Next: run.sh on both parts, then the full panel.
+- **Bug fixed before it shipped:** a chapter page whose videos are all hidden drafts crashed (the learning path read a video that wasn't there); `getLearningPath` now drops the video steps when no part is visible.
+- **Recording can resume:** `generate.py` saves every finished line to `progress.jsonl` in the output folder, so a recording that is stopped continues where it was (the first 3.1 run lost 200 lines to a time limit).
+
 ### Phase 231 — Chapter 2.4 videos (SHIPPED 2026-12-25, two parts) + build tools in the repo
 - **Split:** 6,038 words of reading ≈ 55–60 min at the depth of 2.1–2.3, so two videos: Part 1 "The closets: cables, racks, and air" (pages 1–6, Lab 35), Part 2 "Power, climate, and fire" (pages 7–11, Labs 36–37, quiz). Plans in progress: docs/video-plans/network-plus-2-4.md and -2-4b.md.
 - **Tools:** scripts/lesson-build/ (preview, cut-off text check, regression, plan check, lesson generator, say-diff) moved out of the temporary folder; run.sh now fails on text that is still typing when its beat ends, and its lint step is cached.

@@ -773,13 +773,16 @@ export function runPts(P, i) {
 // - bb { o, p, thick, hi, pulse (light pulses running down), pulse2 (twice as many), wait (two faint ones beside it), fiber (0..1: one line → the
 //   double fiber line; default 1), dir }.
 // - [P2] dark { mdf, idf } 0..1 = that room is without power (its gear at 35%, a red dot); sensor { room: 'mdf' | 'idf' | index, o, hi }.
-export function Building({ P, t = 0, reduced, o = 1, dim = 0, textO = 1, outlineHi = 0, floors = {}, rooms = {}, idf = {}, mdf = {}, slots = {}, line = {}, routes = [], runs = [], bb = {}, riser = {}, linkLight, ntsO = 0, dark = {}, sensor, children }) {
+// - chapter 3.1 (both default off): mdf.box [x0, y0, x1, y1] replaces the MDF's box (its name moves with its left edge; the slots stay); under = a node drawn on
+//   the shell and behind everything else (np-3-1 HqNight's daylight and night).
+export function Building({ P, t = 0, reduced, o = 1, dim = 0, textO = 1, outlineHi = 0, floors = {}, rooms = {}, idf = {}, mdf = {}, slots = {}, line = {}, routes = [], runs = [], bb = {}, riser = {}, linkLight, ntsO = 0, dark = {}, sensor, under, children }) {
   if (!(o > 0.001)) return null
   const G = buildingGeo(P), fs = fsOf(P), T = clock(t, reduced)
   const F = { f2: { tag: 'floor 2', ...floors.f2 }, f1: { tag: 'floor 1', ...floors.f1 } }
   const body = mix(1, 0.35, clamp(dim))
   const f2o = dflt(F.f2.o)
-  const IB = G.idf.box, MB = G.mdf.box
+  const IB = G.idf.box, MB = mdf.box || G.mdf.box
+  const mdx = MB[0] - G.mdf.box[0] // chapter 3.1: a narrower MDF box takes its name with it
   const dMdf = clamp(dflt(dark.mdf, 0)), dIdf = clamp(dflt(dark.idf, 0))
   const boxPath = (b, p) => dOf(partialPts([[(b[0] + b[2]) / 2, b[3]], [b[0], b[3]], [b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [(b[0] + b[2]) / 2, b[3]]], p))
   const gear = i => clamp(at8(idf.gear, i))
@@ -796,8 +799,8 @@ export function Building({ P, t = 0, reduced, o = 1, dim = 0, textO = 1, outline
   for (const f of ['f2', 'f1']) label(`tag-${f}`, ...G.tags[f].slice(0, 2), F[f].tag, { anchor: 'start', o: dflt(F[f].tagO, 0) })
   label('nts', ...G.tags.nts.slice(0, 2), 'not to scale', { anchor: 'end', o: ntsO, w: 600, fill: SEC, pill: !P })
   if (idf.label) label('idf', ...G.idf.label, idf.label, { o: dflt(idf.labelO), p: dflt(idf.labelP) })
-  if (mdf.label) label('mdf', ...G.mdf.label, mdf.label, { anchor: 'start', o: dflt(mdf.labelO) * dflt(mdf.o), p: dflt(mdf.labelP) })
-  if (mdf.full) label('full', ...G.mdf.full, mdf.full, { anchor: 'start', o: dflt(mdf.fullO) * dflt(mdf.o), p: dflt(mdf.fullP), w: 700, fill: SEC })
+  if (mdf.label) label('mdf', G.mdf.label[0] + mdx, G.mdf.label[1], mdf.label, { anchor: 'start', o: dflt(mdf.labelO) * dflt(mdf.o), p: dflt(mdf.labelP) })
+  if (mdf.full) label('full', G.mdf.full[0] + mdx, G.mdf.full[1], mdf.full, { anchor: 'start', o: dflt(mdf.fullO) * dflt(mdf.o), p: dflt(mdf.fullP), w: 700, fill: SEC })
   G.rooms.forEach((r, i) => { if (rooms.labels?.[i]) label(`r${i}`, r.cx, G.roomY[0] + 24, rooms.labels[i], { o: at8(rooms.o, i, 1) }) })
   if (!P) G.rooms.forEach((r, i) => label(`x2${i}`, r.cx, G.plateY + 28, '× 2', { o: at8(rooms.times2, i) * at8(rooms.o, i, 1), w: 700 }))
   const glOn = [0, 1, 2].map(i => clamp(at8(idf.gearLabels, i)))
@@ -836,6 +839,7 @@ export function Building({ P, t = 0, reduced, o = 1, dim = 0, textO = 1, outline
         {/* shell */}
         {outlineHi > 0.001 && <rect x={G.x0} y={G.f2.y0} width={G.x1 - G.x0} height={G.ground - G.f2.y0} fill="none" stroke={WARN} strokeWidth="13" opacity={0.3 * clamp(outlineHi)} rx="3" />}
         <rect x={G.x0} y={G.f2.y0} width={G.x1 - G.x0} height={G.ground - G.f2.y0} fill={tint(SEC, 4)} stroke="none" />
+        {under}
         {['f2', 'f1'].map(f => (dflt(F[f].hi, 0) > 0.001 ? <rect key={f} x={G.x0} y={G[f].y0} width={G.x1 - G.x0} height={G[f].y1 - G[f].y0} fill={WARN} opacity={0.14 * clamp(F[f].hi)} /> : null))}
         {['f2', 'f1'].map(f => <rect key={f} x={G.x0} y={G[f].band[0]} width={G.x1 - G.x0} height={G[f].band[1] - G[f].band[0]} fill={tint(SEC, 9)} opacity={dflt(F[f].o)} />)}
         <rect x={G.x0} y={G.f2.y1} width={G.x1 - G.x0} height={G.f1.y0 - G.f2.y1} fill={tint(SEC, 34)} />

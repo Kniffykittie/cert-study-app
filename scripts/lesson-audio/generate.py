@@ -92,6 +92,12 @@ SPOKEN = [
     (r'\b([Ss])eparate (PDUs|circuits)\b', r'\1epret \2'), (r'\b([Ss])uspect (dirt|a)\b', r'\1uspekt \2'), (r'\b(often|exam,) use\b', r'\1 yooz'),
     (r'\bVA\b', 'V eh'), (r'\bIDF2SW\b', 'I D F two switch'), (r'\bASHRAE\b', 'ash-ray'), (r'\b([Dd])emarc\b', r'\1ee-mark'),
     (r'\bA (feed|side|and B)\b', r'eh \1'), (r'\b(switch|equipment|gear|it|devices|they) live\b', r'\1 liv'), (r'\b[Tt]wo A, (zero|port)\b', r'two eh, \1'),
+    # chapter 3.1 (processes and procedures)
+    (r'\bF A zero\b', 'F eh zero'), (r'\bIPAM\b', 'eye-pam'), (r'\bMOU\b', 'M O U'), (r'\bAUP\b', 'eh U P'),
+    (r'\bwith lead\b', 'with led'), (r'\bLead stops\b', 'Led stops'), (r'\babout the lead\b', 'about the led'),
+    (r"\bYou'd use\b", "You'd yooz"), (r'\bVendors use\b', 'Vendors yooz'), (r'\bFor those, use\b', 'For those, yooz'), (r'\bjack use\?', 'jack yooz?'),
+    (r'\bswitch read its\b', 'switch red its'), (r'\bsomebody read the\b', 'somebody reed the'),
+    (r'\bWhich record prevents\b', 'Which reckerd prevents'), (r'\bcopies live\b', 'copies liv'), (r'\band close\.', 'and cloze.'),
 ]
 PAUSE_AFTER = re.compile(r'[,;:—–]$')
 SENTENCE_END = re.compile(r'[.!?…]["”’)]*$')
@@ -189,6 +195,17 @@ def main():
         name, _ = VOICES[vid]
         os.makedirs(os.path.join(out_dir, vid), exist_ok=True)
         beats = {}
+        # Every finished line is also written to progress.jsonl beside the mp3s, so a run that is stopped halfway carries on
+        # where it was. The key holds the SPOKEN text too: a line whose pronunciation rule changed is recorded again.
+        prog_path = os.path.join(out_dir, vid, 'progress.jsonl')
+        done = {}
+        if os.path.exists(prog_path):
+            for ln in open(prog_path):
+                try:
+                    d = json.loads(ln)
+                    done[d['key'], d['s']] = d['beat']
+                except Exception:
+                    pass
         for scene in lesson['scenes']:
             for bi, beat in enumerate(scene['beats']):
                 if not beat.get('say'):
@@ -199,11 +216,18 @@ def main():
                     beats[key] = prev
                     print(vid, key, 'reused', flush=True)
                     continue
+                sp = fnv1a(beat['say'] + '|' + spoken(beat['say']))
+                if (key, sp) in done and os.path.exists(os.path.join(out_dir, vid, key + '.mp3')):
+                    beats[key] = done[key, sp]
+                    print(vid, key, 'resumed', flush=True)
+                    continue
                 audio, starts, dur = record_beat(v, beat['say'], name)
                 with tempfile.NamedTemporaryFile(suffix='.wav') as tmp:
                     sf.write(tmp.name, audio, SR)
                     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp.name, '-ac', '1', '-b:a', '40k', os.path.join(out_dir, vid, key + '.mp3')], check=True)
                 beats[key] = {'h': fnv1a(beat['say']), 'd': dur, 'w': starts}
+                with open(prog_path, 'a') as pf:
+                    pf.write(json.dumps({'key': key, 's': sp, 'beat': beats[key]}) + '\n')
                 print(vid, key, dur, flush=True)
         data[vid] = beats
     base = '/' + os.path.relpath(out_dir, 'public').replace(os.sep, '/')

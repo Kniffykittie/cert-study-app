@@ -90,6 +90,15 @@ export function Glyph({ kind, c = 'var(--text-secondary)' }) {
   if (kind === 'pdu24') return <g {...st}><rect x="-20" y="-8" width="40" height="16" rx="4" />{[-12, 0, 12].map(dx => <path key={dx} d={`M ${dx - 2.4} -2.5 L ${dx - 2.4} 2.5 M ${dx + 2.4} -2.5 L ${dx + 2.4} 2.5`} strokeWidth="2.2" />)}</g>
   if (kind === 'thermo24') return <g {...st}><path d="M -4.5 6 L -4.5 -13 A 4.5 4.5 0 0 1 4.5 -13 L 4.5 6 A 7.5 7.5 0 1 1 -4.5 6 Z" strokeWidth="2.6" /><circle cx="0" cy="12" r="3.6" fill={c} stroke="none" /><path d="M 0 10 L 0 -6" strokeWidth="2.8" /><path d="M 9 -11 L 13 -11 M 9 -4 L 13 -4" strokeWidth="2.2" /></g>
   if (kind === 'fire24') return <g {...st}><path d="M 1 -18 Q 3 -9 9 -4 Q 14 1 12 8 Q 9 17 0 17 Q -9 17 -12 8 Q -13 1 -7 -5 Q -6 0 -3 1 Q -5 -10 1 -18 Z" /><path d="M 0 5 Q 5 9 3 13 Q 0 16 -3 13 Q -5 9 0 5 Z" fill={c} strokeWidth="1.6" /></g>
+  // chapter 3.1 (processes and procedures, Part 2): a month page with one day marked, a file with an arrow going up (an
+  // update), a job ticket with notched ends, and a settings card with a star (the golden configuration)
+  if (kind === 'calendar31') return <g {...st}><rect x="-16" y="-12" width="32" height="28" rx="4" /><path d="M -16 -3 L 16 -3 M -8 -17 L -8 -8 M 8 -17 L 8 -8" /><rect x="3" y="3" width="8" height="7" rx="1.5" fill={c} stroke="none" /></g>
+  if (kind === 'update31') return <g {...st}><path d="M -13 -17 L 4 -17 L 13 -8 L 13 17 L -13 17 Z" /><path d="M 4 -17 L 4 -8 L 13 -8" strokeWidth="2.2" /><path d="M 0 12 L 0 -2 M -6 4 L 0 -3 L 6 4" /></g>
+  if (kind === 'ticket31') return <g {...st}><path d="M -19 -12 L 19 -12 L 19 -4 A 4 4 0 0 0 19 4 L 19 12 L -19 12 L -19 4 A 4 4 0 0 0 -19 -4 Z" /><path d="M -9 -4 L 9 -4 M -9 4 L 4 4" strokeWidth="2.4" /></g>
+  if (kind === 'golden31') {
+    const pts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.2 : 9.5; return `${(r * Math.cos(a)).toFixed(1)},${(-3 + r * Math.sin(a)).toFixed(1)}` }).join(' ')
+    return <g><rect x="-15" y="-17" width="30" height="34" rx="4" {...st} /><polygon points={pts} fill={c} /><line x1="-8" y1="11" x2="8" y2="11" stroke={c} strokeWidth="2.4" strokeLinecap="round" /></g>
+  }
   if (kind === 'cdp-ring') return <g><circle r="5" fill={c} /><circle r="10" fill="none" stroke={c} strokeWidth="2.2" /><path d="M -14 -9 A 17 17 0 0 0 -14 9 M 14 -9 A 17 17 0 0 1 14 9" fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round" /></g>
   return null
 }
