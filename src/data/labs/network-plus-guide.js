@@ -5962,7 +5962,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
           content: 'Open brightwater-2-4-healthy.pkt and save a copy as brightwater-3-1-docs.pkt.\nOn CoreSW, list its CDP neighbors and the status of every port. Draw the layer 1 diagram: each device, the CoreSW port it uses, the cable type, and the speed.',
           commands: ['enable', 'show cdp neighbors', 'show interfaces status'],
           verify: 'show cdp neighbors lists Cisco devices with their ports: IDF2SW on Gig 0/2, the IP phone on Fas 0/3, and, depending on your version, the two lightweight APs on Fas 0/5 and Fas 0/6 and WLC1 on Gig 0/1. PCs and servers don\'t appear. show interfaces status fills the gaps: each connected port with its speed and duplex (for example a-100 / a-full on PC ports).',
-          hints: ['CDP is a Cisco protocol, so only Cisco network devices answer it. Add PCs and servers from the canvas and show interfaces status.', 'If a device is missing from CDP, wait a minute: CDP announcements are sent every 60 seconds.'],
+          hints: ['CDP is a Cisco protocol, so only Cisco network devices answer it. Add PCs and servers from the canvas and show interfaces status.', 'If a device is missing from CDP, wait a minute: CDP announcements are sent every 60 seconds.', 'The backbone between CoreSW and IDF2SW is a copper cable in Packet Tracer, but fiber in the building (Lab 35). Record it as fiber.'],
           checkpoint: {
             question: 'Why are StaffPC2 and MonitorServer missing from show cdp neighbors?',
             options: ['Their patch cables are faulty', 'They\'re in a different VLAN from CoreSW', 'CDP only works on trunk ports', 'PCs and servers here don\'t run CDP'],
@@ -6290,7 +6290,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
         {
           id: 'step-3',
           title: 'Fix the drift, through a change',
-          story: 'Dana: "A standard change: it\'s on the checklist and it\'s low risk. Still logged, still saved, still backed up."',
+          story: 'Dana: "A standard change: low risk, routine, and the procedure is already approved. Still logged, still saved, still backed up."',
           commandsOn: 'IDF2SW — CLI tab',
           content: 'Under a standard change ticket, add BPDU guard to the desk ports, save, and back up the compliant configuration to MonitorServer as idf2sw-golden-compliant.',
           commands: [
@@ -6309,7 +6309,7 @@ export const NETWORK_PLUS_GUIDE_LAB_SET = {
             question: 'Why is this a standard change rather than an emergency one?',
             options: ['It\'s routine, low-risk, pre-approved', 'Nothing is broken, so it needs no ticket', 'It was done during business hours', 'Standard changes don\'t need saving'],
             answer: 0,
-            why: 'Applying a setting from the approved golden standard is routine and low risk. It still gets a ticket, a save, and a backup.',
+            why: 'Applying a setting from the golden standard is routine and low risk, and its procedure was approved in advance. It still gets a ticket, a save, and a backup.',
           },
           document: ['Update the audit: BPDU guard now passes, with the ticket number and the backup file name.'],
         },
