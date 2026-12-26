@@ -586,6 +586,10 @@ function AssetRecord({ A, P }) {
           <ConfigCard P={P} x={cg[0]} y={cg[1]} w={P ? 300 : 200} h={P ? 124 : 120} name="settings" n={3} bars={[1, 1, 1]} o={cgIn} />
           <XBadge x={cg[0] + (P ? 294 : 194)} y={cg[1] + 6} s={P ? 1.5 : 1.1} o={cgIn * fi(A, 'settings3', 0.25, 0.5)} tone="neutral" />
           {[0, 1].map(i => <Wire key={i} pts={ln(i)} p={A.p(i ? 'phones3' : 'hangs3', 0.6)} w={3.4} hi={glow(A, i ? 'phones3' : 'hangs3', 1.8)} o={mix(1, 0.4, i ? down2 : 0)} dash={i === 1 && down2 > 0.5} />)}
+          {/* the two ends of each link light up as it is named */}
+          {glowR(D[0][0] - (P ? 95 : 78), D[0][1] - (P ? 36 : 30), P ? 190 : 156, P ? 72 : 60, glow(A, 'hangs3', 1.6, 0.5), 10, WARN, 3)}
+          {glowR(D[1][0] - (P ? 95 : 78), D[1][1] - (P ? 36 : 30), P ? 190 : 156, P ? 72 : 60, Math.max(glow(A, 'hangs3', 1), glow(A, 'phones3', 1.6, 0.9)), 10, WARN, 3)}
+          {glowR(D[2][0] - (P ? 100 : 74), D[2][1] - (P ? 36 : 28), P ? 200 : 148, P ? 72 : 56, glow(A, 'phones3', 1.4), 10, WARN, 3)}
           <Dev type="switch" x={D[0][0]} y={D[0][1]} s={P ? 1.7 : 1.4} t={t} reduced={reduced} o={pc(0)} />
           <g opacity={pc(1)}>
             {glowR(D[1][0] - (P ? 95 : 78), D[1][1] - (P ? 36 : 30), P ? 190 : 156, P ? 72 : 60, down, 10, WARN, 3)}

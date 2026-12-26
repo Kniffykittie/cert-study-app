@@ -1009,7 +1009,7 @@ export function MiniHQ({ P, t = 0, reduced, o = 1, at = 'left', box, day = 1, fl
     const v = ports[key]
     if (v == null || G.bar) return null
     const q = typeof v === 'object' ? v : { o: v }
-    return num(q.o, 1) > 0.001 ? <Tag key={key} x={G.ports[key][0]} y={G.ports[key][1] + 7} text={q.text || text} s={19} w={800} o={num(q.o, 1)} hi={num(q.hi)} pad={6} /> : null
+    return num(q.o, 1) > 0.001 ? <Tag key={`port ${key}`} x={G.ports[key][0]} y={G.ports[key][1] + 7} text={q.text || text} s={19} w={800} o={num(q.o, 1)} hi={num(q.hi)} pad={6} /> : null
   }
   const st = num(stairs.o, G.bar ? 0 : 1)
   const sx = x0 + (P ? 8 : 12), sy = G.f2[1] - (P ? 8 : 20)

@@ -31,7 +31,7 @@ if (ma) {
   for (const r of bad) say(`  ${r.v === 'p' ? 'phone' : 'desktop'} ${r.off} ${r.sc}-${r.b} ${r.cue} ${r.kind}: ${(r.flags || [r.err]).join(' | ')}`)
   fails += bad.length
 } else say('mark audit: not run')
-const cu = fs.existsSync(path.join(out, 'cuts.log')) ? fs.readFileSync(path.join(out, 'cuts.log'), 'utf8').split('\n').filter(l => /^(CUT|NAN) /.test(l)) : null
+const cu = fs.existsSync(path.join(out, 'cuts.log')) ? fs.readFileSync(path.join(out, 'cuts.log'), 'utf8').split('\n').filter(l => /^(CUT|NAN|DUPKEY) /.test(l)) : null
 say(cu ? `text cut off at a beat's end: ${cu.length}` : 'cut-off text: not run')
 for (const l of cu || []) { say('  ' + l); fails++ }
 const st = fs.existsSync(path.join(out, 'stillscan.log')) ? fs.readFileSync(path.join(out, 'stillscan.log'), 'utf8') : ''

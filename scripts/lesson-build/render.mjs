@@ -1,9 +1,25 @@
 // Offline rendering of lesson scenes (no server, no browser): shared by preview.mjs, cuts.mjs and regress.mjs.
 // Imports every animation file, so a new chapter needs no change here.
 import { readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beatTiming, chapterId, getLessonParts, loadLesson, cueTime } from '../lesson-qa/lib.mjs'
+
+// DUPLICATE KEYS: two siblings with the same React key render fine here but pile up as ghost copies in the browser
+// (chapters 2.3 and 3.1), so every element's children are checked while a frame renders. dupKeys() returns and clears them.
+const dups = new Set()
+const checkKeys = kids => {
+  if (!Array.isArray(kids)) return
+  const seen = new Set()
+  for (const k of kids) {
+    if (Array.isArray(k)) checkKeys(k)
+    else if (k && typeof k === 'object' && k.key != null) { if (seen.has(k.key)) dups.add(k.key); seen.add(k.key) }
+  }
+}
+export const dupKeys = () => { const d = [...dups]; dups.clear(); return d }
+const jsxRuntime = createRequire(import.meta.url)('react/jsx-runtime')
+for (const fn of ['jsx', 'jsxs']) { const real = jsxRuntime[fn]; jsxRuntime[fn] = (type, props, key) => { checkKeys(props?.children); return real(type, props, key) } }
 
 const { AnimScreen, resolveCues } = await import('@/components/guide/LessonAnims')
 await import('@/components/guide/lessonAnims/teach')

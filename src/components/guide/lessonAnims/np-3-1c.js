@@ -518,7 +518,9 @@ function UptimeSteps({ A, P }) {
           <g>
             <Txt x={mix(from[0], to[0], q)} y={mix(from[1], to[1], q)} s={s} w={800} anchor="start" o={1 - clamp(back * 3)}>8.76 h</Txt>
             <Line x={to[0] + textW('8.76 h', sumS) * 1.02} y={to[1]} anchor="start" text=" ÷ 10" s={sumS} w={800} p={ty(A, 'less3', ' ÷ 10')} o={1 - clamp(back * 3)} />
-            <Txt x={mix(to[0] + textW('8.76 h ÷ 10 = ', sumS) * 1.02, tgt[0], back)} y={mix(to[1], tgt[1], back)} s={mix(sumS, R.s, back)} w={900} anchor="start" o={fi(A, 'fiftythree3', 0.2)}>52.6 min</Txt>
+            {/* it fades from the sum into its row: flying there crossed the 99.9% row */}
+            <Txt x={to[0] + textW('8.76 h ÷ 10 = ', sumS) * 1.02} y={to[1]} s={sumS} w={900} anchor="start" o={fi(A, 'fiftythree3', 0.2) * (1 - clamp(back * 3))}>52.6 min</Txt>
+            <Txt x={tgt[0]} y={tgt[1]} s={R.s} w={900} anchor="start" o={clamp(back * 2 - 0.6)}>52.6 min</Txt>
             <Txt x={to[0] + textW('8.76 h ÷ 10', sumS) * 1.02 + 4} y={to[1]} s={sumS} w={800} anchor="start" o={fi(A, 'fiftythree3', 0.2) * (1 - clamp(back * 3))}>=</Txt>
           </g>
         ) : null
