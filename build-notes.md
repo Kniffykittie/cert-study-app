@@ -3566,6 +3566,7 @@ Typography/spacing pass · left-border card diversification · empty-state redes
 - **Tool fix:** `scripts/lesson-review/quizpack.mjs` printed ordering and matching questions in the right order and left their answers out of the key; it now shuffles them and writes the answers.
 
 - **Recorded and built (drafts, not visible to learners):** Part 1 34.0 min (127 clips), Part 2 30.2 min (130 clips), in the `lessons` bucket at network-plus/3-1 and 3-1b. Shared drawings in `np-3-1.js`, every scene in `np-3-1a…h.js` (eight builders); registered as `draft: true` with PATHS['3.1']. Shared-code regression: 0 of 38,194 frames of the shipped lessons changed. Next: run.sh on both parts, then the full panel.
+- **Fixed before the panel (lead's look at the frames):** nobody walks up the cable riser or through the ceiling any more (Part 1 final, Part 2 open: they use the end of the building); the cable-map scene sits in the middle of the frame until its page arrives; the change ticket's header line no longer touches its first row.
 - **Bug fixed before it shipped:** a chapter page whose videos are all hidden drafts crashed (the learning path read a video that wasn't there); `getLearningPath` now drops the video steps when no part is visible.
 - **Recording can resume:** `generate.py` saves every finished line to `progress.jsonl` in the output folder, so a recording that is stopped continues where it was (the first 3.1 run lost 200 lines to a time limit).
 

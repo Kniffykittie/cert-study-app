@@ -247,7 +247,10 @@ function DarkMorning({ A, P, t }) {
   }
   // the helper who runs upstairs
   const from = P ? [60, 440] : [700, 394], to = G.person.closet
-  const runP = A.p('hardware2', 1.1, 0.1, easeInOut), personO = fi(A, 'hardware2', 0.2) * fo(A, 'question3', 0.3)
+  // they leave at the end of the building and come out upstairs: never through the ceiling or up the cable riser
+  const runP = A.p('hardware2', 2, 0.1, lin), stairs = P ? [60, 440] : [812, 394], landing = P ? [60, 272] : [812, 222], upst = runP > 0.38
+  const at2 = upst ? lerp(landing, to, easeInOut(clamp((runP - 0.42) / 0.58))) : lerp(from, stairs, easeInOut(clamp(runP / 0.34)))
+  const personO = fi(A, 'hardware2', 0.2) * fo(A, 'question3', 0.3) * (upst ? clamp((runP - 0.42) / 0.07) : 1 - clamp((runP - 0.31) / 0.06))
   // IDF2SW's own front, always at full strength: the switch is healthy, only its way out is cut
   const re = A.since('restart2'), ledOff = Number.isFinite(re) && re > 0.15 && re < 1.5 ? 1 : 0, starting = Number.isFinite(re) && re >= 1.5 && re < 2.4
   const sy = B.idf.bars[1], sx = B.idf.cx - B.idf.barW / 2
@@ -267,7 +270,7 @@ function DarkMorning({ A, P, t }) {
       <HqNight P={P} t={T} reduced={R} day={1} floor2={dark} clock={clockT} clockHi={Math.max(pk(A, 'ten0', 1.3), pk(A, 'ten1', 1.1), pk(A, 'time2', 0.9))} tagsO={0} cut={dark}
         slots={{ core: { o: 1, hi: Math.max(pk(A, 'backbone0', 1.4), 0) } }} bb={{ o: 1, p: 1, lights: 1, pulse: 1, hi: Math.max(pk(A, 'backbone0', 1.4), 0.9 * A.p('cable2', 0.3) * fo(A, 'restart2', 0.4)) }}
         names={{ idf: names }} printer={{ room: 7, solid: 0, o: fi(A, 'printer0', 0.2), hi: pk(A, 'printer0', 1.3, 0.5), at: [G.roomAt(7)[0], G.roomAt(7)[1] - 60 * (1 - A.p('printer0', 0.6, 0, backOut))] }}
-        person={personO > 0.01 ? { at: lerp(from, to, runP), o: personO } : null}>
+        person={personO > 0.01 ? { at: at2, o: personO } : null}>
         {/* the PC in room 214 */}
         <Dev type="pc" x={pc[0]} y={pc[1]} s={P ? 0.55 : 0.72} t={T} reduced={R} stroke={PRI} o={mix(mix(1, 0.4, dark), 1, A.p('gateway1', 0.3))} hi={pk(A, 'gateway1', 1.2)} />
         {upPhones.map(i => <g key={i} opacity={fi(A, 'quiet1', 0.3, i ? 0.1 : 0) * fo(A, 'broken4', 0.5) * 0.9} transform={`translate(${G.rooms[i].cx} ${P ? 226 : 200}) scale(${P ? 0.8 : 0.95})`} data-obj="desk phone"><Glyph kind="deskphone" c={PRI} /></g>)}

@@ -719,7 +719,8 @@ function RackCable({ A, P }) {
   const rowsT = [['jack', '214, jack 1'], ['panel', '2A-01'], ['switch', 'IDF2SW Fa0/1'], ['cable', 'Cat 6 · 38 m'], ['certified', '✓']]
   const keys4 = ['twofourteen4', 'panel4', 'patched4', 'cat4', 'certification4']
   const G = docGeo(P, { box, rows: 5 })
-  const sheetO = b > 3 ? 1 : b === 3 ? A.p('map3', 0.3) : 0
+  const sheetO = b > 3 ? 1 : b === 3 ? A.p('map3', 0.3, 0.35) : 0
+  const midY = b === 3 ? (P ? 170 : 134) * sl * (1 - run(A, 'map3', 0.6)) : 0
   const lightRow = i => {
     if (b !== 5) return 0
     return Math.max(pk(A, 'forward5', 0.7, i * 0.3), pk(A, 'backward5', 0.7, 0.35 + (2 - i) * 0.3))
@@ -814,9 +815,9 @@ function RackCable({ A, P }) {
           {b === 2 && handK > 0.001 && <g><path d={`M ${there[0] - (P ? 16 : 20)} ${there[1] + 8} Q ${(there[0] + handX) / 2 + 14} ${handY + 34} ${handX + (P ? 20 : 26)} ${handY + 1}`} fill="none" stroke={PRI} strokeWidth="4" strokeLinecap="round" opacity={clamp(handK * 3)} /><Hand x={handX} y={handY} dir={-1} s={P ? 1.15 : 1.4} o={clamp(handK * 4)} /></g>}
         </g>
       )}
-      {/* ---- the cable map ---- */}
+      {/* ---- the cable map: centred until its page arrives ---- */}
       {sl > 0.02 && (
-        <g>
+        <g transform={midY > 0.1 ? `translate(0 ${midY.toFixed(1)})` : undefined}>
           <Slice P={P} box={sBox} from={5} to={7} o={clamp(sl * 2.4)} t={A.t} reduced={A.reduced} hi={{ 7: Math.max(pk(A, 'ends3', 1.3), pk(A, 'panel4', 1.2)), 5: pk(A, 'patched4', 1.4) }} />
           {cabP > 0.001 && (
             <g data-obj="cable">
