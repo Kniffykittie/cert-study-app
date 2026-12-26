@@ -1,7 +1,7 @@
 // node --import ./scripts/lesson-qa/register.mjs scripts/lesson-review/quizpack.mjs <chapter e.g. 1.3> <fromPage> <toPage> <out dir>
 // Writes quiz.txt (the chapter quiz + page-check items for those pages, NO answers), key.json, and chapter.txt (the
 // chapter's reading pages in that range as plain text, for the SME to check the video against the book).
-import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path'
+import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path'; import { createHash } from 'node:crypto'
 const [ch, from, to, out] = process.argv.slice(2)
 const slug = ch.replace('.', '-')
 const C = (await import(pathToFileURL(resolve(`src/data/guides/network-plus/ch-${slug}.js`)).href)).default
@@ -14,15 +14,21 @@ const inRange = id => { const n = idx(id); return pageSet ? pageSet.has(n) : n >
 const items = [...P.QUIZ.filter(q => inRange(q.page)), ...C.sections.filter(s => inRange(s.id)).flatMap(s => (P.CHECKS[s.id] || []).map(c => ({ ...c, page: c.page || s.id })))]
 const strip = s => String(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\*\*/g, '').replace(/`/g, '')
 const q = [], key = []
+// Ordering items and matching definitions are stored in the right order, so print them shuffled (same shuffle every run)
+const shuffled = list => {
+  const h = x => createHash('sha1').update(x).digest('hex'), o = list.map((_, i) => i).sort((a, b) => h(list[a]).localeCompare(h(list[b])))
+  return o.every((v, i) => v === i) ? o.reverse() : o
+}
 items.forEach((it, i) => {
   const n = i + 1
   q.push(`Q${n}. ${strip(it.q)}`)
   if (it.options) for (const [k, v] of Object.entries(it.options)) q.push(`   ${k}. ${strip(v)}`)
-  if (it.items) q.push(`   Put these in order: ${it.items.map(strip).join(' | ')}`)
-  if (it.terms) { q.push(`   Match each term: ${it.terms.map(strip).join(' | ')}`); q.push(`   to one of: ${it.defs.map(strip).join(' | ')}`) }
+  const order = it.items ? shuffled(it.items) : it.terms ? shuffled(it.defs) : null
+  if (it.items) order.forEach((v, i) => q.push(`   ${i + 1}) ${strip(it.items[v])}`), q.push('   Put these in order.'))
+  if (it.terms) { q.push(`   Match each term: ${it.terms.map(strip).join(' | ')}`); q.push('   to one of:'); order.forEach((v, i) => q.push(`   ${i + 1}) ${strip(it.defs[v])}`)) }
   if (it.answers) q.push('   (choose ALL that apply)')
   q.push('')
-  key.push({ n, answer: it.answer ?? it.answers ?? null, page: idx(it.page), type: it.answers ? 'multi' : it.items ? 'ordering' : it.terms ? 'matching' : 'mc' })
+  key.push({ n, answer: it.answer ?? it.answers ?? (it.items ? it.items.map((_, i) => order.indexOf(i) + 1) : it.terms ? Object.fromEntries(it.terms.map((t, i) => [strip(t), order.indexOf(i) + 1])) : null), page: idx(it.page), type: it.answers ? 'multi' : it.items ? 'ordering' : it.terms ? 'matching' : 'mc' })
 })
 fs.writeFileSync(`${out}/quiz.txt`, q.join('\n'))
 fs.writeFileSync(`${out}/key.json`, JSON.stringify(key, null, 1))
