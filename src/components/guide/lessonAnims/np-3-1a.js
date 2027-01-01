@@ -553,9 +553,10 @@ function TwoDiagrams({ A, P }) {
   const gx = (LP.v10[2] + LP.v20[0]) / 2
   // --- the two exam cards
   const ck = b === 5 ? fi(A, '#5', 0.3, 0.27) : 0
-  const C1 = P ? [24, 84, 262, 280] : [60, 84, 470, 300], C2 = P ? [278, 84, 516, 280] : [490, 84, 900, 300]
-  const bar = P ? [36, 124, 250, 268] : [78, 128, 452, 284], B = miniGeo(P, 'bar', bar)
-  const c2x = (C2[0] + C2[2]) / 2, cg = [c2x, P ? 142 : 146], ow = P ? 106 : 170, oy = P ? [190, 262] : [198, 276]
+  const C1 = P ? [24, 84, 516, 326] : [60, 84, 470, 300], C2 = P ? [24, 346, 516, 588] : [490, 84, 900, 300]
+  // phones: one card above the other, the building drawn 1.35 times as large
+  const bz = P ? 1.35 : 1, bar = P ? [0, 0, 341, 134] : [78, 128, 452, 284], B = miniGeo(P, 'bar', bar)
+  const c2x = (C2[0] + C2[2]) / 2, cg = [c2x, P ? 418 : 146], ow = P ? 206 : 170, oy = P ? [474, 568] : [198, 276]
   const e10 = [c2x - ow - 5, oy[0], c2x - 5, oy[1]], e20 = [c2x + 5, oy[0], c2x + ow + 5, oy[1]]
   const eflow = [[c2x - ow / 2 - 5, oy[0]], [c2x - ow / 2 - 5, cg[1]], cg, [c2x + ow / 2 + 5, cg[1]], [c2x + ow / 2 + 5, oy[0]]]
   return (
@@ -582,7 +583,7 @@ function TwoDiagrams({ A, P }) {
               {glowR(tx1 - w1, ty1 - 20, 2 * w1, 28, Math.max(pk(A, 'physical1', 1.2), pk(A, 'which4', 1.8, 0.3)), 8, WARN, 2)}
               <Txt x={tx1} y={ty1} s={22} w={800}>{typ(TITLE1, b > 1 ? 1 : A.p('physical1', 0.5, 0, lin))}</Txt>
               <Txt x={P ? 36 : mix(60, 40, glide)} y={P ? 480 : 440} s={F} w={700} anchor="start" fill={WARN} o={(b > 1 ? 1 : A.p('vlan1', 0.2)) * (P ? 1 - clamp(glide * 3) : 1)}>{OUT1}</Txt>
-              {wrong1 > 0.001 && <TagPill x={P ? tx1 + w1 + 6 : 434} y={P ? ty1 - 7 : 230} anchor={P ? 'start' : 'end'} text="out of date" p={1} o={wrong1} warn={1} />}
+              {wrong1 > 0.001 && <TagPill x={tx1 + w1 + (P ? 6 : 2)} y={ty1 - 7} anchor="start" text="out of date" p={1} o={wrong1} warn={1} />}
             </g>
           )}
           {b === 0 && <Qmark x={P ? 270 : 800} y={P ? 490 : 176} s={A.p('one0', 0.35, 0, backOut) * 1.2} o={fi(A, 'one0', 0.15)} />}
@@ -620,8 +621,10 @@ function TwoDiagrams({ A, P }) {
         <g opacity={ck}>
           <Page box={C1} hi={pk(A, 'physical5', 1.8)} cf={16} />
           <Txt x={C1[0] + 16} y={C1[1] + 29} s={P ? 21 : 22} w={800} anchor="start">{TITLE1}</Txt>
-          <MiniHQ P={P} t={A.t} reduced={A.reduced} at="bar" box={bar} tagsO={P ? 0 : 1} links={{ bb: { p: 1, hi: pk(A, 'plugged5', 1.8) } }} />
+          <g transform={P ? `translate(40 130) scale(${bz})` : undefined}>
+          <MiniHQ P={P} t={A.t} reduced={A.reduced} at="bar" box={bar} tagsO={1} links={{ bb: { p: 1, hi: pk(A, 'plugged5', 1.8) } }} />
           {A.on('where5') && <MapPin x={B.nodes.IDF2SW[0] + 14} y={B.nodes.IDF2SW[1] + 4 - 40 * (1 - A.p('where5', 0.4, 0, backOut))} o={fi(A, 'where5', 0.15)} s={P ? 1 : 1.2} />}
+          </g>
           <Page box={C2} hi={pk(A, 'logical5', 1.8)} cf={16} />
           <Txt x={C2[0] + 16} y={C2[1] + 29} s={P ? 21 : 22} w={800} anchor="start">{TITLE2}</Txt>
           <path d={dOf(eflow)} fill="none" stroke={PRI} strokeWidth="3" strokeLinejoin="round" />

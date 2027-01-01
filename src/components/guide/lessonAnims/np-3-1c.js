@@ -15,7 +15,7 @@ import { BinderTracker, DocIcon, DocSheet, docGeo } from '@/components/guide/les
 
 const { Txt, XBadge, Ring, tint, clamp, mix, bump, shake } = KIT
 
-const WARN = 'var(--warning)', FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', OK = 'var(--success)'
+const WARN = 'var(--warning)', FAULT = 'var(--error)', FAULT_TEXT = 'var(--error-text)', OK = 'var(--success)', PURPLE = 'var(--purple-text)'
 const PRI = 'var(--text-primary)', SEC = 'var(--text-secondary)', SURF = 'var(--surface)', BG = 'var(--background)'
 const LAMP = 'color-mix(in srgb, var(--warning) 32%, var(--text-primary))' // np-3-1's lamplight
 const lin = x => x
@@ -222,7 +222,14 @@ function LostAfternoon({ x, y, o = 1, k = 1 }) {
 }
 
 const SLA_ROWS = [['availability', '99.9% a month'], ['response', '15 min'], ['resolution', '4 h'], ['latency', '< 30 ms'], ['loss', '< 0.1%'], ['support', '24×7'], ['report', 'monthly'], ['if missed', 'credits']]
-const slaBox = P => (P ? [28, 234, 512, 594] : [270, 84, 690, 484])
+const slaBox = P => (P ? [28, 234, 512, 602] : [270, 84, 690, 484])
+// the two signatures, clear of both the last row and the sheet's bottom edge
+const Signatures = ({ box: [x0, , x1, y1], p }) => (p > 0.001 ? [x0 + 30, x1 - 160].map((sx, i) => (
+  <g key={i} data-obj="signature">
+    <path d={`M ${sx} ${y1 - 13} L ${sx + 130} ${y1 - 13}`} stroke={SEC} strokeWidth="1.6" />
+    <path d={i ? `M ${sx + 12} ${y1 - 17} q 6 -7 11 -1 q 5 4 9 -3 q 6 -4 10 2 q 8 4 14 -2 l 16 1` : `M ${sx + 12} ${y1 - 17} q 4 -7 10 -3 q 2 5 9 0 q 9 -6 12 1 q 5 4 12 -1 q 8 -2 14 2`} fill="none" stroke={PURPLE} strokeWidth="2.2" strokeLinecap="round" pathLength="1" strokeDasharray={`${clamp(p * 2 - i)} 1`} />
+  </g>
+)) : null)
 function SlaContract({ A, P }) {
   const b = A.b, t = A.t, RM = A.reduced
   const E = P
@@ -335,8 +342,9 @@ function SlaContract({ A, P }) {
       })()}
       {/* ---- the page */}
       <g transform={rise > 0.001 ? `translate(0 ${60 * rise})` : undefined}>
-        <DocSheet P={P} o={page} box={box} kind="sla" title={title} titleP={titleP} rows={rowsNow} pitch={four ? pp : P ? 36 : 40} feature="sla" featureP={b === 1 ? A.p('written1', 1.1, 0, lin) : b === 0 ? 0 : 1} hi={b === 3 ? gl(A, 'expect3', 1.3) : 0}>
+        <DocSheet P={P} o={page} box={box} kind="sla" title={title} titleP={titleP} rows={rowsNow} pitch={four ? pp : P ? 36 : 40} hi={b === 3 ? gl(A, 'expect3', 1.3) : 0}>
           {four && kA.map((k, i) => { const q = kp(i) * (1 - got(i)) * (b === 4 ? fo(A, 'ours4', 0.3) : 1); return q > 0.001 ? <line key={k} x1={PG.vx} y1={PG.y(i) + 3} x2={PG.x1 - 40} y2={PG.y(i) + 3} stroke={SEC} strokeWidth="2.2" strokeDasharray="7 6" opacity={q} /> : null })}
+          <Signatures box={box} p={b === 1 ? A.p('written1', 1.1, 0, lin) : b === 0 ? 0 : 1} />
         </DocSheet>
       </g>
       {/* b2: the pizza words on their way to the page */}

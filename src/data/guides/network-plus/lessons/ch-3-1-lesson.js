@@ -918,7 +918,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'Active means that the survey tool joins the network and uses it. Now you measure throughput, the real speed, then latency and packet loss, and whether the connection survives the walk from one access point to the next. Passive tells you that the signal is there. Active tells you that it works.',
-          cues: { active3: 'active', joins3: 'joins', throughput3: 'throughput', lat3: 'latency', loss3: 'loss', survives3: 'survives', next3: 'next', there3: 'there', works3: 'works' },
+          cues: { active3: 'active', joins3: 'joins', throughput3: 'throughput', lat3: 'latency', loss3: 'loss', survives3: 'survives', next3: 'next', passive3: 'passive', there3: 'there', active3b: 'active#2', works3: 'works' },
           sfx: [['tick', 'survives3']],
         },
         // b4
@@ -999,7 +999,7 @@ const LESSON_3_1 = {
         {
           say: 'Two forty. The second floor\'s lights come on. Forty minutes, and the technician writes down what was wrong and what they did. What changed? That\'s the storm\'s last question, and it\'s for next class. Nobody was a genius tonight. Weeks ago, on a quiet afternoon, somebody wrote down what we have. And every time something moved, they fixed the page. After Lab thirty-eight, that somebody is you.',
           cues: { forty5: 'forty', lights5: 'lights', writes5: 'writes', did5: 'did', chg5: 'changed', nxt5: 'next', gen5: 'genius', quiet5: 'quiet', wrote5: 'wrote', thirtyeight5: 'thirtyeight', fixed5: 'fixed' },
-          sfx: [['chime', 'lights5'], ['thud', 'did5']],
+          sfx: [['chime', 'lights5'], ['thud', 'did5', 0.35]],
         },
       ],
     },
