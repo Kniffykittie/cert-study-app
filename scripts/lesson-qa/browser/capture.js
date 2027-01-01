@@ -13,7 +13,8 @@ async function open(ctx) {
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', e => errors.push('pageerror ' + e.message))
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ' ' + m.text()) })
+  // newer Chromium warns about the site's old `interest-cohort` header entry: harmless and not about the lesson
+  page.on('console', m => { if (m.text().includes("Unrecognized feature: 'interest-cohort'")) return; if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ' ' + m.text()) })
   await page.goto(`${BASE}${URLP}`); await page.waitForTimeout(1500)
   return { page, errors }
 }

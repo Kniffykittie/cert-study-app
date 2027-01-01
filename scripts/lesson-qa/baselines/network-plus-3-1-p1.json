@@ -1,5 +1,4 @@
 [
- "commands-b3|hidden|Gi0/2",
  "heatmap-b0|objCut|floor plan",
  "heatmap-b1|objCut|floor plan",
  "heatmap-b2|objCut|floor plan",
@@ -8,17 +7,17 @@
  "layers-b8|hidden|100 Mbps",
  "layers-b8|hidden|20",
  "layers-b8|hidden|50",
+ "layers-b8|hidden|Cat 6",
+ "layers-b8|hidden|Fa0/1",
  "layers-b8|hidden|fiber · 1 Gbps",
  "layers-b8|over|10.61.20.1 ✕ ✕",
- "layers-b8|over|100 Mbps ✕ 10.61.20.0/24",
  "layers-b8|over|100 Mbps ✕ VLAN 10",
- "layers-b8|over|100 Mbps ✕ VLAN 10 + 50",
  "layers-b8|over|100 Mbps ✕ VLAN 20",
  "layers-b8|over|20 ✕ ✕",
  "layers-b8|over|50 ✕ 10.61.20.1",
+ "layers-b8|over|Fa0/1 ✕ VLAN 10 + 50",
  "layers-b8|over|fiber · 1 Gbps ✕ trunk",
  "open-b0|hidden|not to scale",
- "phone heatmap-b0|objCut|floor plan",
  "phone heatmap-b1|objCut|floor plan",
  "phone heatmap-b2|objCut|floor plan",
  "phone layers-b8|hidden|10",
@@ -28,5 +27,6 @@
  "phone layers-b8|over|10 ✕ 10.61.10.1",
  "phone layers-b8|over|Cat 6 ✕ 10.61.20.1",
  "phone layers-b8|over|Cat 6 ✕ VLAN 10 + 50",
+ "phone layers-b8|over|VLAN 10 + 50 ✕ 10.61.20.1",
  "phone layers-b8|over|fiber · 1 Gbps ✕ trunk"
 ]

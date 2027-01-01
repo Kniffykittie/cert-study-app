@@ -297,7 +297,7 @@ function LayerThreeViews({ A, P }) {
   const splitK = A.p('two0', 0.6, 0.15, easeInOut)
   const peek = b === 0 ? fi(A, 'page0', 0.35) : b === 1 ? fo(A, 'layer1', 0.35) : 0
   const page = P ? [28, 122, 498, 466] : [120, 128, 846, 432]
-  const tagAt = P ? [270, 484] : [772, 138]
+  const tagAt = P ? [270, 484] : [748, 138]
   const tag5 = b === 5 ? fi(A, 'phones5', 0.3) : b === 6 ? 0.75 * fo(A, 'for6', 0.3) : 0, tag5K = b === 5 ? A.p('two5', 0.4, 0, easeInOut) : 1
   const tag5W = mix(60, 82 + boldW('a subnet too, left off here', 19), tag5K)
   // ---- b8: the pile, then the fan
