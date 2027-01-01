@@ -18,7 +18,7 @@ import { WallJack } from '@/components/guide/lessonAnims/np-2-2'
 import { Glow, KeyGlyph, OkDot, PersonGlyph, Pill, TLine } from '@/components/guide/lessonAnims/np-2-3e'
 import { ShopGlyph } from '@/components/guide/lessonAnims/np-2-4'
 import { OpenSlots, openSlotBox } from '@/components/guide/lessonAnims/np-3-1d'
-import { BinderTracker, ConfigCard, DocIcon, DocSheet, GoldStar, HqNight, NightBoard, Ticket, hqGeo } from '@/components/guide/lessonAnims/np-3-1'
+import { BinderTracker, ConfigCard, DocIcon, DocSheet, GoldStar, HqNight, Ticket, hqGeo } from '@/components/guide/lessonAnims/np-3-1'
 
 const { Txt, XBadge, Burst, tint, clamp, mix, bump } = KIT
 
@@ -83,12 +83,29 @@ function Floppy({ x, y, s = 1, o = 1, hi = 0 }) {
 const BackArrow = ({ x, y, s = 1, o = 1, c = PRI }) => (o > 0.001 ? <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`} fill="none" stroke={c} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M -14 -4 L 4 -4 Q 16 -4 16 6 Q 16 15 4 15 L -4 15" /><path d="M -6 -12 L -15 -4 L -6 4" /></g> : null)
 const QDot = ({ x, y, o = 1, r = 13.5, s = 19 }) => (o > 0.001 ? <g opacity={o}><circle cx={x} cy={y} r={r} fill={SURF} stroke={WARN} strokeWidth="2.2" /><Txt x={x} y={y + s * 0.36} s={s} w={900}>?</Txt></g> : null)
 
+// a question on a card, its answer on the line below (empty until it's said): `icon` sits at the left
+function QCard({ P, box, q, qP = 1, ans, ansP = 0, ok = 0, hi = 0, o = 1, icon }) {
+  if (!(o > 0.001)) return null
+  const [x, y, w, h] = box, s = fsOf(P), tx = x + (icon ? 78 : 20)
+  return (
+    <g opacity={o} data-obj="question card">
+      <Glow x={x} y={y} w={w} h={h} k={hi} />
+      <rect x={x} y={y} width={w} height={h} rx="11" fill={SURF} stroke={PRI} strokeWidth="2.2" />
+      {icon}
+      <TLine x={tx} y={y + h / 2 - 8} text={q} p={qP} s={s} w={800} anchor="start" />
+      <line x1={tx} y1={y + h - 11} x2={x + w - 52} y2={y + h - 11} stroke={SEC} strokeWidth="2" strokeDasharray="5 5" opacity={1 - ansP} />
+      <Txt x={tx} y={y + h - 13} s={s + 1} w={900} anchor="start" fill={OK} o={ansP}>{ans}</Txt>
+      <OkDot x={tx + String(ans || '').length * 12.4 + 24} y={y + h - 20} r={11} o={ok} />
+    </g>
+  )
+}
+
 // ====================================================================================================================
 // 15 · versions — `three-configs`
 // ====================================================================================================================
 const verGeo = P => (P
-  ? { c: [[176, 100], [176, 244], [176, 388]], w: 336, h: 126, n: 3, name: i => [28, 136 + 144 * i], q: i => [28, 166 + 144 * i], a: 'start', sw: [270, 140], srv: [62, 344], back: [-5, -5], drop: [128, 340] }
-  : { c: [[260, 120], [480, 120], [700, 120]], w: 200, h: 176, n: 4, name: i => [360 + 220 * i, 326], q: i => [360 + 220 * i, 356], a: 'middle', sw: [150, 205], srv: [456, 394], back: [4, -7], drop: [580, 86] })
+  ? { c: [[176, 100], [176, 244], [176, 388]], w: 336, h: 126, n: 3, name: i => [28, 136 + 144 * i], q: i => [28, 166 + 144 * i], a: 'start', sw: [270, 140], srv: [62, 344], back: [-5, -5], drop: [128, 340], card: [51, 546, 438, 80] }
+  : { c: [[260, 120], [480, 120], [700, 120]], w: 200, h: 176, n: 4, name: i => [360 + 220 * i, 326], q: i => [360 + 220 * i, 356], a: 'middle', sw: [150, 205], srv: [456, 394], back: [4, -7], drop: [580, 86], card: [261, 426, 438, 78] })
 const lineY = (y, i) => y + 58 + 28 * i // baseline of a ConfigCard's line i
 // a config card of this scene: gray lines, the trunk list in line 2, `crook` 0..1 = line 3 is badly configured; `ownO` shows
 // the two slots a golden card leaves open (name, address), `ownP` fills them
@@ -99,7 +116,12 @@ function VCard({ P, G, at, list, listP = 1, crook = 0, ownO = 0, ownP = 0, bars 
   const w0 = (G.w - 32) * 0.52, w1 = (G.w - 32) * 0.4, by = lineY(y, 0) - 17
   return (
     <ConfigCard P={P} x={x} y={y} w={G.w} h={G.h} lines={lines} bars={b} ps={[1, listP, 1, 1]} {...rest}>
-      {crook > 0.001 && <rect x={x + 16} y={lineY(y, 2) - 14 - (P ? 3 : 0)} width={(G.w - 32) * 0.84} height="14" rx="3" fill={WARN} opacity={clamp(crook * 2)} transform={`rotate(${((P ? -3 : -5.5) * clamp(crook)).toFixed(2)} ${x + G.w / 2} ${lineY(y, 2) - 7})`} />}
+      {crook > 0.001 && (
+        <g opacity={clamp(crook * 2)}>
+          <rect x={x + 16} y={lineY(y, 2) - 14 - (P ? 3 : 0)} width={P ? 170 : 60} height="14" rx="3" fill={WARN} transform={`rotate(${((P ? -3 : -8) * clamp(crook)).toFixed(2)} ${x + 16 + (P ? 85 : 30)} ${lineY(y, 2) - 7})`} />
+          <Txt x={x + (P ? 200 : 86)} y={lineY(y, 2) - (P ? 2 : 0)} s={19} w={800} anchor="start" fill={WARN}>wrong line</Txt>
+        </g>
+      )}
       {ownO > 0.001 && [[x + 14, w0, 0], [x + 22 + w0, w1, 1]].map(([a, w, i]) => (
         <g key={i} opacity={ownO}>
           <rect x={a} y={by} width={w} height="20" rx="5" fill="none" stroke={PURPLE} strokeWidth="2" strokeDasharray={ownP > 0.95 ? undefined : '5 4'} />
@@ -121,7 +143,7 @@ function ThreeConfigs({ A, P }) {
   // card 1 · production
   const list1 = since(A, 'typed1') >= 0 ? LIST70 : LIST
   const list1P = since(A, 'typed1') >= 0 ? mix(8.01 / 11, 1, pp(A, 'typed1', 0.5, 0.15, lin)) : 1
-  const crook1 = seq(A, 0, [['bad3', 1, 0.35], ['restore3', 0, 0.2, 0.65], ['badly5', 1, 0.35], ['new6', 0, 0.35]])
+  const crook1 = seq(A, 0, [['bad3', 1, 0.35], ['restore3', 0, 0.15, 1], ['badly5', 1, 0.35], ['new6', 0, 0.35]])
   const crook2 = seq(A, 0, [['copy5', 1, 0.05, 0.7], ['new6', 0, 0.35]])
   const blank = pp(A, 'new6', 0.4), fromG = pp(A, 'golden6', 0.75, 0, ease), built = fromG >= 0.999 ? 1 : 0
   const own = pp(A, 'name6', 0.7, 0, lin), prod = pp(A, 'production6', 0.4)
@@ -135,7 +157,7 @@ function ThreeConfigs({ A, P }) {
   const turn = f ? pp(A, faces[f][0], 0.35, 0, ease) : 1
   const backs = seq(A, 0, [['many2', 2, 0.5]])
   const tagO = P ? 1 : 1 - pp(A, 'last2', 0.2)
-  const back1 = pp(A, 'restore3', 0.75, 0, ease), copy5 = pp(A, 'copy5', 0.7, 0, ease)
+  const back1 = pp(A, 'restore3', 1.05, 0, ease), copy5 = pp(A, 'copy5', 0.7, 0, ease)
   const face = (i, k, dx, dy) => k > 0.001 && <g key={i} opacity={k} transform={`translate(${dx} ${dy})`}><VCard P={P} G={G} at={c1} list={faces[i][2]} name={faces[i][1]} tag="backup" tagO={tagO} crook={crook2} hi={i === f ? 0.8 * Math.max(glowOn(A, faces[f][0], 1.1), glowOn(A, 'twice3', 1.2), glowOn(A, 'copy5', 1.8) * (copy5 >= 0.999 ? 1 : 0)) : 0} /></g>
   // card 3 · golden
   const gold = pp(A, 'approved4', 0.45), tag3 = P ? 1 : 1 - pp(A, 'type4', 0.2)
@@ -143,14 +165,17 @@ function ThreeConfigs({ A, P }) {
   const flyA = P ? [250, 534] : [520, 86], fly = inBeat(A, 'version4') && flyQ < 0.999
   const q3 = i => seq(A, 0, [[['now1', 'then2', 'should4'][i], 1, 0.35]])
   const grow = i => bmp(A, 'now5b', 1.3, 0.25 * i)
-  const board = pp(A, 'storm3', 0.35, 0.25) * (1 - pp(A, 'trap5', 0.3))
+  const board = pp(A, 'storm3', 0.35, 0.25) * (1 - pp(A, 'should4', 0.35)), then3 = pp(A, 'backup3b', 0.15)
+  // b6: the new switch starts a stack of its own, in the slot the old one left
+  const n1 = pp(A, 'night6', 0.5, 0, ease), n2 = pp(A, 'before6', 0.45, 0.05, ease)
   const trap = pp(A, 'trap5', 0.35, 0.3) * (1 - pp(A, 'three5', 0.3)), isnt = pp(A, 'isnt5', 0.25)
   const trapY = P ? 590 : 484, trapX = P ? 270 : 480
-  const drops = [['night6', 'moon'], ['change6', 'ticket']]
+  const drops = [['night6', 'moon'], ['before6', 'ticket']]
   const swO = P ? 1 - three : 1
   return (
     <g>
       <Tracker A={A} P={P} slot={3} />
+      <g transform={P ? undefined : 'translate(0 20)'}>
       {/* b0: the switch, the old list, the backups that waited on the server */}
       {swO > 0.001 && (
         <g opacity={swO}>
@@ -177,23 +202,23 @@ function ThreeConfigs({ A, P }) {
       )}
       {/* the three places */}
       <g opacity={rowO}>
-        {G.c.map(([x, y], i) => <ConfigCard key={i} P={P} x={x} y={y} w={G.w} h={G.h} dash={1} o={foc(i) * pp(A, 'three0', 0.35, 0.3 + 0.12 * i) * (1 - [live * (1 - blank) + built, deck, gold][i])} hi={glowOn(A, ['production0', 'backup0', 'golden0'][i], 1.2)} />)}
+        {G.c.map(([x, y], i) => <ConfigCard key={i} P={P} x={x} y={y} w={G.w} h={G.h} dash={1} o={foc(i) * pp(A, 'three0', 0.35, 0.3 + 0.12 * i) * (1 - [live * (1 - blank) + built, deck * (1 - blank) + (n1 >= 0.999 ? 1 : 0), gold][i])} hi={glowOn(A, ['production0', 'backup0', 'golden0'][i], 1.2)} />)}
         {!P && cordO > 0.001 && <Flow pts={[[G.sw[0] + 41, G.sw[1]], [c0[0], G.sw[1]]]} o={cordO} t={t} reduced={A.reduced} />}
         <g opacity={foc(0)}>
-          <VCard P={P} G={G} at={c0} list={list1} listP={list1P} name="IDF2SW" tag="running" tagO={pp(A, 'runningconfig1', 0.35)} crook={crook1} o={live * (1 - blank)} diff={[0, clamp(pp(A, 'changed1', 0.25) - pp(A, 'then2', 0.3))]}
+          <VCard P={P} G={G} at={c0} list={list1} listP={list1P} name="IDF2SW" tag="running" tagO={pp(A, 'runningconfig1', 0.35)} crook={crook1} o={live * (1 - blank) * (back1 > 0 && back1 < 0.999 ? clamp(1 - back1 * 6) : 1)} diff={[0, clamp(pp(A, 'changed1', 0.25) - pp(A, 'then2', 0.3))]}
             his={[0, glowOn(A, 'typed1', 1.6)]} hi={glowOn(A, 'runningconfig1', 1.3)} />
           {inBeat(A, 'typed1') && A.since('typed1') < 1.4 && <rect x={c0[0] + 19 + list1P * 11 * 11.4} y={lineY(c0[1], 1) - 15} width="9" height="19" fill={PRI} opacity={Math.floor(A.since('typed1') * 4) % 2 ? 0 : 0.9} />}
           {built > 0 && <VCard P={P} G={G} at={c0} ownO={1} ownP={own} name={P ? 'new switch' : null} hi={glowOn(A, 'production6', 1.4)} />}
           {P && live > 0.001 && <g opacity={live * (1 - blank) + prod}><Leds x={c0[0] + (built ? 146 : 132)} y={c0[1] + 17} n={6} on={1} t={t} reduced={A.reduced} /></g>}
         </g>
-        {drops.map(([k]) => {
-          const q = pp(A, k, 0.45, 0.3, ease)
-          if (!(q > 0.001 && q < 0.999)) return null
-          const p = lerp(P ? [G.drop[0] + 26, G.drop[1]] : [G.drop[0], G.drop[1] + 12], P ? [c1[0] + 26, c1[1] + 60] : [580, 190], q)
-          return <ConfigCard key={k} P={P} x={p[0] - 22} y={p[1] - 18} w={44} h={38} n={2} />
-        })}
-        {deck > 0 && (
+        {n1 >= 0.999 && (
           <g opacity={foc(1)}>
+            <VCard P={P} G={G} at={lerp(c1, [c1[0] + G.back[0], c1[1] + G.back[1]], pp(A, 'before6', 0.4))} ownO={1} ownP={1} name="night 1" />
+            {n2 >= 0.999 && <VCard P={P} G={G} at={c1} ownO={1} ownP={1} name="before change" hi={glowOn(A, 'change6', 1.4)} />}
+          </g>
+        )}
+        {deck > 0 && blank < 0.999 && (
+          <g opacity={foc(1) * (1 - blank)}>
             {[2, 1].map(k => <VCard key={k} P={P} G={G} at={[c1[0] + G.back[0] * k, c1[1] + G.back[1] * k]} bars={0} o={clamp(backs - (k - 1))} />)}
             {turn < 0.999 && face(f - 1, clamp(1 - turn * 2.5), -16 * turn, 12 * turn)}
             {face(f, f ? clamp((turn - 0.4) * 2.5) : 1, G.back[0] * (1 - turn), G.back[1] * (1 - turn))}
@@ -201,7 +226,7 @@ function ThreeConfigs({ A, P }) {
         )}
         {gold > 0.001 && (
           <g opacity={foc(2) * gold} transform={`translate(0 ${(12 * (1 - gold)).toFixed(1)})`}>
-            <VCard P={P} G={G} at={c2} name="access switch" nameO={pp(A, 'type4', 0.35, 0.1)} tag="golden" tagO={tag3} ownO={1} hi={Math.max(glowOn(A, 'approved4', 1.6), glowOn(A, 'type4', 1.3), inBeat(A, 'version4') && flyQ > 0.99 ? glowOn(A, 'version4', 2.4) : 0, glowOn(A, 'golden6', 1.2))} />
+            <VCard P={P} G={G} at={c2} name="access switch" nameO={pp(A, 'type4', 0.35, 0.1)} tag="golden" tagO={tag3} ownO={1} hi={Math.max(glowOn(A, 'approved4', 1.6), glowOn(A, 'type4', 1.3), glowOn(A, 'settings4', 1.8), inBeat(A, 'version4') && flyQ > 0.99 ? glowOn(A, 'version4', 2.4) : 0, glowOn(A, 'golden6', 1.2))} />
             <GoldStar x={star[0]} y={star[1]} s={0.85 * (1 + 0.5 * bmp(A, 'version4', 0.7, 0.75))} />
           </g>
         )}
@@ -212,7 +237,8 @@ function ThreeConfigs({ A, P }) {
       {back1 > 0.001 && back1 < 0.999 && <VCard P={P} G={G} at={lerp(c1, c0, back1)} list={LIST70} name="last night" hi={0.7} />}
       {copy5 > 0.001 && copy5 < 0.999 && <VCard P={P} G={G} at={lerp(c0, c1, copy5)} list={LIST70} name="IDF2SW" crook={1} hi={0.7} />}
       {fromG > 0.001 && fromG < 0.999 && <VCard P={P} G={G} at={lerp(c2, c0, fromG)} ownO={1} hi={0.7} />}
-      <OkDot x={P ? c0[0] + G.w - 4 : G.sw[0] + 42} y={P ? c0[1] + G.h - 6 : G.sw[1] - 20} r={12} o={pp(A, 'restore3', 0.25, 0.75) * (1 - pp(A, 'week3', 0.3))} />
+      {[n1, n2].map((q, i) => (q > 0.001 && q < 0.999 ? <VCard key={`n${i}`} P={P} G={G} at={lerp(c0, c1, P ? mix(0.5, 1, q) : q)} ownO={1} ownP={1} o={clamp(q * 6)} hi={0.7} /> : null))}
+      <OkDot x={P ? c0[0] + G.w - 4 : G.sw[0] + 42} y={P ? c0[1] + G.h - 6 : G.sw[1] - 20} r={12} o={pp(A, 'restore3', 0.25, 1.05) * (1 - pp(A, 'week3', 0.3))} />
       <Pill x={P ? 474 : 652} y={P ? 324 : 280} text="×2" o={pp(A, 'twice3', 0.3) * (1 - pp(A, 'week3', 0.3))} hi={glowOn(A, 'twice3', 1.4)} />
       {fly && <Pill x={mix(flyA[0], star[0] - (P ? 70 : 60), flyQ)} y={mix(flyA[1], star[1], flyQ)} text="approved" o={clamp(since(A, 'version4') / 0.15) * clamp((1 - flyQ) * 5)} icon={<GoldStar x={0} y={0} s={0.62} />} iconW={24} />}
       {/* names and questions */}
@@ -225,7 +251,7 @@ function ThreeConfigs({ A, P }) {
                 <TLine x={x} y={y} text={n} p={k} w={800} s={P ? 20 : 22} anchor={G.a} hi={glowOn(A, ['production0', 'backup0', 'golden0'][i], 1)} />
                 {i === 2 && <GoldStar x={P ? 116 : x + 54} y={y - 7} s={0.6} o={pp(A, 'golden0', 0.3, 0.25) * (1 - gold)} />}
                 <TLine x={qx} y={qy} text="?" o={pp(A, 'question0', 0.3) * (1 - kq)} w={900} s={22} anchor={G.a} hi={glowOn(A, 'question0', 1.6)} />
-                <TLine x={qx} y={qy} text={['now?', 'then?', 'should?'][i]} o={kq} w={800} s={(P ? 20 : 22) * (1 + 0.14 * g)} anchor={G.a} fill={PURPLE} hi={Math.max(glowOn(A, ['now1', 'then2', 'should4'][i], 1.6), g)} />
+                <TLine x={qx} y={qy} text={['now?', 'then?', 'should?'][i]} o={kq} w={800} s={(P ? 20 : 22) * (1 + 0.14 * g)} anchor={G.a} fill={PURPLE} hi={Math.max(glowOn(A, ['now1', 'then2', 'should4'][i], 1.6), i === 1 ? glowOn(A, 'thenq3', 2) : 0, g)} />
               </g>
             )
           })}
@@ -251,7 +277,8 @@ function ThreeConfigs({ A, P }) {
           </g>
         )
       })()}
-      <NightBoard P={P} o={board} form="single" cards={[null, { p: board, next: since(A, 'backup3b') >= 0 ? 0 : 1, ans: since(A, 'settings4') >= 0 ? 'backup + golden' : 'backup', ansP: since(A, 'settings4') >= 0 ? 1 : tpc(A, 'backup3b', 'backup'), hi: Math.max(glowOn(A, 'backup3b', 1.2), glowOn(A, 'start3', 1.6), glowOn(A, 'settings4', 1.6)), ok: pp(A, 'settings4', 0.3) }]} />
+      <QCard P={P} box={G.card} o={board} q="What settings did it have before?" qP={tpc(A, 'settings3', 'What settings did it have before?', 0, 30)} ans="backup" ansP={then3} ok={then3} hi={Math.max(glowOn(A, 'start3', 1.4), glowOn(A, 'backup3b', 1.6))}
+        icon={<CloudBolt x={G.card[0] + 42} y={G.card[1] + 40} s={0.68} />} />
       {trap > 0.001 && (
         <g opacity={trap}>
           <Glow x={trapX - 118} y={trapY - 27} w={236} h={38} k={Math.max(glowOn(A, 'trap5', 2), glowOn(A, 'isnt5', 1.8))} />
@@ -259,9 +286,9 @@ function ThreeConfigs({ A, P }) {
           <Txt x={trapX} y={trapY} s={24} w={800} o={isnt}>backup ≠ golden</Txt>
         </g>
       )}
-      {/* b6: each night, and before each change, one more card drops on the stack */}
+      {/* b6: each night, and before each change, one more copy joins the stack */}
       {drops.map(([k, what], i) => {
-        const o = pp(A, k, 0.25) * (i ? 1 : 1 - pp(A, 'change6', 0.25))
+        const o = pp(A, k, 0.25) * (i ? 1 : 1 - pp(A, 'before6', 0.25))
         if (!(o > 0.001)) return null
         return (
           <g key={k} opacity={o}>
@@ -269,6 +296,7 @@ function ThreeConfigs({ A, P }) {
           </g>
         )
       })}
+      </g>
     </g>
   )
 }
@@ -278,9 +306,9 @@ function ThreeConfigs({ A, P }) {
 // ====================================================================================================================
 const runGeo = P => (P
   ? { out: [23, 91, 494, 430], mem: [28, 96, 484, 204], sav: [28, 316, 484, 200], ml: [44, 118], sl: [44, 338], w: 420, h: 134, c1: [60, 134], c2: [60, 354], leds: [78, 284, 12, 28], lock: [422, 337, 0.72], pill: [462, 308],
-    mon: { y: 548, ly: 574, x: [80, 215, 350] }, person: [270, 580], nc: [210, 606], off: [210, 638], pc: [450, 592], cloud: [270, 584], cmd: [28, 548, 484, 78], tag: [270, 546], slim: [28, 562, 484, 48], bolt: [270, 78], save: [110, 566], rem: [270, 566], strip: [24, 592, 492, 50] }
+    mon: { y: 548, ly: 574, x: [80, 215, 350] }, person: [270, 580], nc: [210, 606], off: [210, 638], pc: [450, 592], cloud: [270, 584], cmd: [28, 548, 484, 78], tag: [270, 546], slim: [28, 562, 484, 48], bolt: [270, 78], save: [92, 566], rem: [262, 566], strip: [24, 592, 492, 50] }
   : { out: [55, 105, 850, 280], mem: [60, 110, 410, 270], sav: [490, 110, 410, 270], ml: [80, 140], sl: [510, 140], w: 362, h: 176, c1: [84, 154], c2: [514, 154], leds: [104, 355, 12, 26], lock: [863, 132, 0.85], pill: [480, 244],
-    mon: { y: 452, ly: 480, x: [240, 400, 560] }, person: [470, 478], nc: [400, 508], off: [480, 412], pc: [785, 480], cloud: [660, 476], cmd: [60, 440, 500, 76], tag: [480, 416], slim: [280, 446, 400, 48], bolt: [480, 90], save: [330, 422], rem: [480, 422], strip: [40, 452, 880, 60] })
+    mon: { y: 452, ly: 480, x: [240, 400, 560] }, person: [470, 478], nc: [400, 508], off: [480, 412], pc: [785, 480], cloud: [660, 476], cmd: [60, 440, 500, 76], tag: [480, 416], slim: [280, 446, 400, 48], bolt: [480, 90], save: [330, 422], rem: [500, 422], strip: [40, 452, 880, 60] })
 // one config line (its text, or a gray bar) on its way from card to card, on an opaque strip
 function FlyLine({ x, y, text, w = 200, o = 1 }) {
   return (
@@ -324,12 +352,14 @@ function RunningStartup({ A, P }) {
   // card 1's line 2
   let r2 = V10, s2 = V10
   if (on('only1')) r2 = V20
+  if (on('march2')) r2 = V10 // March: the port is still where it was
+  if (on('exam2')) r2 = V20
   if (on('startupconfig3')) r2 = V10
   if (on('cure4')) r2 = V20
   if (slide4 >= 0.999) s2 = V20
   if (lab > 0.5) { r2 = TEMP; s2 = 'Fa0/24:' }
   const labIn = lab > 0 && lab < 1 ? Math.abs(lab - 0.5) * 2 : 1
-  const r2P = lab > 0.5 ? (7 + desc * 10) / 17 : inBeat(A, 'only1') ? mix(13.01 / 15, 1, moved) : 1
+  const r2P = lab > 0.5 ? (7 + desc * 10) / 17 : inBeat(A, 'only1') ? mix(13.01 / 15, 1, moved) : inBeat(A, 'exam2') ? mix(13.01 / 15, 1, pp(A, 'exam2', 0.35, 0, lin)) : inBeat(A, 'march2') ? mix(13.01 / 15, 1, pp(A, 'march2', 0.3, 0, lin)) : 1
   const gone3 = i => (on('startupconfig3') ? (back3(i) >= 0.999 ? 0 : 1) : fall3)
   const gone4 = i => (i === 0 ? 0 : arrived4 ? 0 : back4(i - 1) >= 0.999 ? 0 : fall4)
   const lose1 = [0, 1, 2].map(i => Math.max(gone3(i), gone4(i), lost5))
@@ -379,7 +409,7 @@ function RunningStartup({ A, P }) {
         {pp(A, 'startup6', 0.3) > 0.001 && <rect x={L(G.c2, 1)[0] + 8 * 11.4 + 2} y={L(G.c2, 1)[1] - 19} width={10 * 11.4} height="25" rx="5" fill={tint(WARN, 10)} stroke={WARN} strokeWidth="2.2" strokeDasharray="7 5" opacity={pp(A, 'startup6', 0.3)} />}
         <g opacity={pp(A, 'startupconfig0', 0.35)} transform={`translate(${G.lock[0]} ${G.lock[1]})`}>
           {Math.max(glowOn(A, 'survives3', 2.4), glowOn(A, 'copy4a', 1.6)) > 0.001 && <circle r="21" fill={WARN} opacity={0.35 * Math.max(glowOn(A, 'survives3', 2.4), glowOn(A, 'copy4a', 1.6))} />}
-          <StoryGlyph kind="padlock" x={0} y={0} s={G.lock[2]} />
+          <Floppy x={0} y={0} s={G.lock[2] * 0.86} />
         </g>
         <OkDot x={G.lock[0] - 30} y={G.lock[1] + 1} r={11} o={io(A, 'survives3', 'switch4', 0.25)} />
         {start > 0.001 && (P
@@ -410,7 +440,7 @@ function RunningStartup({ A, P }) {
       {person2 > 0.001 && (P
         ? <PersonGlyph x={80 - 36 * logQ} y={612} s={1.3} o={person2} />
         : <PersonGlyph x={190 - 90 * logQ} y={456} s={1.4} o={person2} />)}
-      <TLine x={G.off[0]} y={G.off[1]} text="power out · 1 hour" p={tpc(A, 'power2', 'power out · 1 hour', 0.2)} o={month} w={800} s={s} anchor="middle" hi={glowOn(A, 'power2', 2)} />
+      <TLine x={G.off[0]} y={G.off[1]} text="power out · 1 hour" p={tpc(A, 'power2', 'power out · 1 hour', 0.2)} o={month * (1 - pp(A, 'comes2', 0.35, 0.7))} w={800} s={s} anchor="middle" hi={glowOn(A, 'power2', 2)} />
       <TLine x={G.nc[0]} y={G.nc[1]} text="no changes since March" p={tpc(A, 'touched2', 'no changes since March')} o={month} w={700} s={s} anchor="middle" hi={glowOn(A, 'touched2', 1.8)} />
       <Dev type="pc" x={G.pc[0]} y={G.pc[1]} s={P ? 0.9 : 1} t={t} reduced={A.reduced} o={io(A, 'wrong2', 'storm4')} q={pp(A, 'wrong2', 0.3, 0.2)} hi={glowOn(A, 'wrong2', 2)} />
       <CloudBolt x={G.cloud[0]} y={G.cloud[1]} s={P ? 1.4 : 1.3} o={io(A, 'storm4', 'cure4', 0.4, 0.3)} />
@@ -428,7 +458,7 @@ function RunningStartup({ A, P }) {
       <Bolt x={G.bolt[0]} y={G.bolt[1]} s={0.95} o={pp(A, 'power6', 0.3)} />
       {inBeat(A, 'power6') && <circle cx={G.bolt[0]} cy={G.bolt[1]} r="19" fill={WARN} opacity={0.25 * glowOn(A, 'power6', 2)} />}
       {pp(A, 'find6', 0.3) > 0.001 && <StoryGlyph kind="magnifier" x={G.c1[0] + G.w - (P ? 100 : 60)} y={L(G.c1, 1)[1] - 6 + (A.reduced ? 0 : 2.5 * Math.sin(t * 2.4))} s={1.1} o={pp(A, 'find6', 0.3)} />}
-      <TLine x={G.save[0]} y={G.save[1]} text="save it" p={tpc(A, 'save6b', 'save it')} w={800} s={22} hi={glowOn(A, 'save6b', 1.4)} />
+      <TLine x={G.save[0]} y={G.save[1]} text="ticket + save" p={Math.max((6.01 / 13) * tpc(A, 'ticket6', 'ticket'), pp(A, 'save6b', 0.01) * mix(6.01 / 13, 1, tpc(A, 'save6b', ' + save')))} w={800} s={22} hi={Math.max(glowOn(A, 'ticket6', 1.2), glowOn(A, 'save6b', 1.2))} />
       <TLine x={G.rem[0]} y={G.rem[1]} text="or remove it" p={tpc(A, 'remove6', 'or remove it')} w={800} s={22} hi={glowOn(A, 'remove6', 1.4)} />
       <LabStrip P={P} x={G.strip[0]} y={G.strip[1]} w={G.strip[2]} h={G.strip[3]} lab={40} text="find the unsaved line" o={pp(A, 'forty6', 0.35, 0.25)} hi={glowOn(A, 'forty6', 2)} />
     </g>
@@ -441,14 +471,16 @@ function RunningStartup({ A, P }) {
 const AUDIT_ROWS = ['login banner', 'console password + timeout', 'enable secret', 'password encryption', 'logs, with time', 'PortFast + BPDU guard']
 const AUDIT_KEYS = ['banner1', 'console1', 'secret1', 'stored1', 'logs1', 'desk1']
 const REAL = ['banner ▮▮▮▮', 'exec-timeout 5 0', 'enable secret ▮▮▮▮', 'service password-encryption', 'logging 10.61.10.6', 'spanning-tree portfast']
+// gray bars stand for lines nobody has read yet
+const AUDIT_BARS = [150, 262, 138, 204, 160, 222]
 const auditGeo = P => (P
   ? { box: k => [28, 96, 512, mix(424, 228, k)], first: 168, okX: 483, front: [120, 438, 300, 82], fName: [270, 543], aud: [270, 577], strip: [24, 592, 492, 50], gap: [52, 388, 290, 28],
-    demo: { port: [220, 506], sw: [310, 506], pcs: [50, 98, 146], y: 506, tx: [376, 512] }, drift: [[28, 472], [28, 506]], noT: [180, 532, 180, 84], exc: { x: 44, y: 258, pitch: 34, pr: [424, 354], tk: [28, 408, 484, 52], tag: [270, 494] },
-    q: [[270, 556, 'middle'], [270, 556, 'middle'], [270, 608, 'middle']], fix: { rout: [28, 456], low: [124, 456], gate: [65, 522], std: [104, 546], tk: [305, 510], disk: [389, 512], card: [430, 476, 78, 78], ride: 510, from: 65 },
+    demo: { mid: 90, a: [28, 104, 484, 214], b: [28, 340, 484, 214], pcs: [66, 116, 166], port: 250, sw: 448, cy: 122, s: 0.46, sws: 0.62 }, fast: { pc: [70, 500], x1: 104, x2: 190, sw: [236, 500], tx: [292, 507] }, drift: [[28, 472], [28, 506]], noT: [180, 532, 180, 84], exc: { x: 44, y: 258, pitch: 34, pr: [424, 354], tk: [28, 408, 484, 52], tag: [270, 494] },
+    q: [[270, 556, 'middle'], [270, 556, 'middle'], [270, 608, 'middle']], fix: { rout: [28, 479], low: [124, 479], gate: [250, 472], std: [286, 479], tk: [110, 568], disk: [250, 568], card: [352, 529, 84, 78], ar: [[152, 218], [282, 342]] },
     grid: { x: 40, y: 100, dx: 57.5, dy: 58, w: 48, h: 44 }, moon: [440, 440], list: [90, 490, 360, 78] }
   : { box: k => [60, 96, 450, mix(440, 236, k)], first: 168, okX: 424, front: [540, 136, 340, 114], fName: [710, 282], aud: [710, 118], strip: [40, 452, 880, 60], gap: [474, 393, 326, 28],
-    demo: { port: [420, 482], sw: [560, 482], pcs: [96, 166, 236, 306], y: 482, tx: [680, 489] }, drift: [[60, 488]], noT: [700, 448, 180, 62], exc: { x: 484, y: 168, pitch: 42, pr: [745, 288], tk: [80, 264, 320, 62], tag: [240, 362] },
-    q: [[60, 488, 'start'], [60, 488, 'start'], [330, 488, 'start']], fix: { rout: [60, 484], low: [152, 484], gate: [283, 480], std: [320, 508], tk: [535, 470], disk: [635, 478], card: [690, 450, 90, 62], ride: 466, from: 283 },
+    demo: { mid: 84, a: [60, 104, 840, 176], b: [60, 300, 840, 176], pcs: [110, 196, 282, 368], port: 520, sw: 790, cy: 108, s: 0.66, sws: 0.8 }, fast: { pc: [110, 484], x1: 148, x2: 282, sw: [326, 484], tx: [392, 491] }, drift: [[60, 488]], noT: [700, 448, 180, 62], exc: { x: 484, y: 168, pitch: 42, pr: [745, 288], tk: [80, 264, 320, 62], tag: [240, 362] },
+    q: [[60, 488, 'start'], [60, 488, 'start'], [330, 488, 'start']], fix: { rout: [60, 489], low: [156, 489], gate: [288, 482], std: [326, 489], tk: [600, 482], disk: [706, 482], card: [778, 449, 92, 66], ar: [[642, 676], [734, 768]] },
     grid: { x: 200, y: 110, dx: 70, dy: 60, w: 58, h: 48 }, moon: [830, 140], list: [300, 432, 360, 72] })
 // a switch's front: a small console port and screen at the left, 24 ports, one uplink
 function ConfigFront({ x, y, w, h, o = 1, hi = 0, screen = 0, cons = 0, ports = 0, t = 0, reduced }) {
@@ -504,23 +536,33 @@ function GoldenAudit({ A, P }) {
   const cur = since(A, 'clean5') >= 0 ? null : since(A, 'fix5') >= 0 ? 5 : since(A, 'different4') >= 0 ? null : since(A, 'portfast2') >= 0 ? 5 : null
   const rows = AUDIT_ROWS.map((v, i) => ({
     v, p: tpc(A, AUDIT_KEYS[i], v),
-    ok: i < 5 ? pp(A, 'five2', 0.2, 0.25 * i) : pp(A, 'clean5', 0.25), hi: i === 5 ? Math.max(glowOn(A, 'guard1', 1.4), glowOn(A, 'gap3', 2.2), glowOn(A, 'fix5', 2.4), glowOn(A, 'clean5', 1.4)) : glowOn(A, AUDIT_KEYS[i], 1.3),
+    ok: i < 5 ? pp(A, 'five2', 0.2, 0.25 * i) : pp(A, 'clean5', 0.25), hi: i === 5 ? Math.max(glowOn(A, 'sixth1', 1.4), glowOn(A, 'guard1', 1.4), glowOn(A, 'gap3', 2.2), glowOn(A, 'fix5', 2.4), glowOn(A, 'clean5', 1.4)) : glowOn(A, AUDIT_KEYS[i], 1.3),
     warn: i === 5 ? pp(A, 'no2', 0.3) * (1 - pp(A, 'add5', 0.4, 0.5)) : 0, warnMark: 0,
   }))
-  const six = pp(A, 'six0', 0.35)
+  // phones have room for one sheet: from "Run it on IDF2SW" it is IDF2SW's own (`mine`), never the golden one with a gap
+  const mine = AUDIT_ROWS.map((v, i) => (i < 5
+    ? { v, p: 1, ok: pp(A, 'five2', 0.2, 0.25 * i), warnMark: 0 }
+    : { v: 'PortFast', p: tpc(A, 'portfast2', 'PortFast'), ok: pp(A, 'portfast2', 0.25, 0.3), hi: glowOn(A, 'portfast2', 1.4), warnMark: 0 }))
+  const barsOf = (rs, o) => o * (1 - fold) > 0.001 && rs.map((r, i) => { const k = clamp(1 - r.p * 5); return k > 0.001 && (
+    <g key={i} opacity={k * o * (1 - fold)}>
+      <Glow x={box[0] + 20} y={y(i) - 19} w={AUDIT_BARS[i] + 8} h={26} k={bmp(A, 'six0', 0.7, 0.16 * i)} pad={0} rx={6} />
+      <rect x={box[0] + 24} y={y(i) - 14} width={AUDIT_BARS[i]} height="15" rx="3" fill={tint(SEC, 48)} />
+    </g>
+  ) })
   const rul = pp(A, 'line0', 1.5, 0, ease), rulO = inBeat(A, 'line0') ? clamp(Math.min(since(A, 'line0') / 0.2, (2 - since(A, 'line0')) / 0.3)) : 0
   const gapO = pp(A, 'no2', 0.35) * (1 - fold), filled = pp(A, 'add5', 0.3, 0.55)
   const glyphs = [['banner1', 'screen'], ['console1', 'port'], ['secret1', 'key'], ['stored1', 'lock'], ['logs1', 'server'], ['desk1', 'ports']]
   // the desk port demo
-  const D = G.demo, demo = io(A, 'matters2', 'gap3', 0.35, 0.35), plug = pp(A, 'shuts2', 0.55, 0, ease), shut = pp(A, 'shuts2', 0.25, 0.65), wo = pp(A, 'without2', 0.35), closed = shut * (1 - wo)
-  const rip = inBeat(A, 'floor2') || since(A, 'floor2') >= 0 ? since(A, 'floor2') : -1
+  const D = G.demo, demo = io(A, 'matters2', 'gap3', 0.35, 0.35), sheetO = 1 - demo, bpdu = pp(A, 'comes2b', 1, 0, ease), shut = pp(A, 'comes2b', 0.25, 1), known = pp(A, 'plugged2', 0.35), wo = pp(A, 'without2', 0.35)
+  const rip = since(A, 'trouble2') >= 0 ? since(A, 'trouble2') : -1
+  const fast = io(A, 'portfast2', 'matters2', 0.35, 0.3), online = pp(A, 'online2', 0.3)
   // drift, spelled out as it is said
   const d1 = tpc(A, 'drift3', 'drift'), d2 = tpc(A, 'difference3', ' = a difference'), d3 = pp(A, 'recorded3', 0.25, 0, lin), lane3 = 1 - pp(A, 'different4', 0.3)
   const full = P ? 'drift = a difference' : 'drift = a difference nobody recorded'
   const X = G.exc, exY = i => X.y + X.pitch * i
   const EX = [['hostname IDF2SW', 'name4', 1], ['10.61.10.3', 'address4', 1], ['Fa0/9  · VLAN 10', 'other4', 0], ['Fa0/10 · VLAN 70', 'seventy4', 0], ['Fa0/11 · VLAN 10', 'other4', 0]]
   const wrongQ = io(A, 'different4', 'diff4b', 0.35, 0.3, 0.3), diffQ = io(A, 'diff4b', 'fix5'), recQ = io(A, 'recorded4', 'fix5', 0.3)
-  const F = G.fix, fixO = all, open = pp(A, 'approved5', 0.5, 0, ease), rideQ = pp(A, 'ticket5', 1.1, 0, ease)
+  const F = G.fix, fixO = all, open = pp(A, 'approved5', 0.5, 0, ease), rideQ = pp(A, 'ticket5', 0.5, 0, ease)
   // forty tiles
   const g = G.grid, tile = i => [g.x + g.w / 2 + g.dx * (i % 8), g.y + g.h / 2 + g.dy * Math.floor(i / 8)], ME = P ? 19 : 20, OFF = [11, 29]
   const one = pp(A, 'one6', 0.6, 0, ease), forty = i => pp(A, 'forty6', 0.3, 0.035 * ((i * 7) % 40))
@@ -533,15 +575,24 @@ function GoldenAudit({ A, P }) {
       <Tracker A={A} P={P} slot={3} />
       {all > 0.001 && (
         <g opacity={all}>
-          <DocSheet P={P} box={box} kind="golden" title="Golden · access switch" pitch={42} rows={rows} focus={cur} fold={{ at: 0, rows: 5, text: '5 lines ✓', p: fold }} hi={Math.max(glowOn(A, 'golden0b', 1.6), glowOn(A, 'clean5', 1.2))}>
-            {six * (1 - fold) > 0.001 && rows.map((r, i) => r.p < 0.02 && <line key={i} x1={box[0] + 24} x2={box[2] - 60} y1={y(i) + 5} y2={y(i) + 5} stroke={SEC} strokeWidth="2" strokeDasharray="6 5" opacity={six} />)}
+          <g opacity={sheetO}>
+          <DocSheet P={P} box={box} kind="golden" title="Golden · access switch" pitch={42} rows={rows} o={P ? 1 - run : 1} fold={{ at: 0, rows: 5, text: '5 lines ✓', p: fold }} hi={Math.max(glowOn(A, 'golden0b', 1.6), P ? 0 : glowOn(A, 'clean5', 1.2))}>
+            {barsOf(rows, 1)}
+            {/* five of the six are the learner's own, from Lab 37 */}
+            {[0, 1, 2, 3, 4].map(i => <Txt key={i} x={P ? 432 : 438} y={y(i)} s={19} w={700} anchor="end" fill={PURPLE} o={pp(A, 'five1', 0.3, 0.3 + 0.12 * i) * (1 - pp(A, 'run2', 0.3))}>Lab 37</Txt>)}
           </DocSheet>
-          <GoldStar x={box[2] - 46} y={box[1] + 21} s={0.72} />
+          <GoldStar x={box[2] - 46} y={box[1] + 21} s={0.72} o={P ? 1 - run : 1} />
+          {P && run > 0.001 && (
+            <g opacity={run}>
+              <DocSheet P={P} box={box} kind="config" title="IDF2SW" sub="checked against golden" pitch={42} rows={mine} focus={cur} fold={{ at: 0, rows: 5, text: '5 lines ✓', p: fold }} hi={Math.max(glowOn(A, 'run2', 1.6), glowOn(A, 'clean5', 1.2))}>{barsOf(mine, 1)}</DocSheet>
+              <GoldStar x={248} y={box[1] + 20} s={0.6} />
+            </g>
+          )}
           {/* phones: what each line is about, at the row's end, until the audit ticks it */}
           {P && fold < 0.5 && glyphs.map(([k, kind], i) => {
-            const o = pp(A, k, 0.3, 0.2) * (1 - (i < 5 ? pp(A, 'five2', 0.15, 0.25 * i) : pp(A, 'run2', 0.3))) * (cur != null && cur !== i ? 0.45 : 1)
+            const o = pp(A, k, 0.3, 0.2) * (1 - pp(A, 'run2', 0.3))
             if (!(o > 0.001)) return null
-            const gx = G.okX, gy = y(i) - 7
+            const gx = G.okX - 2, gy = y(i) - 7
             if (kind === 'key') return <KeyGlyph key={k} x={gx} y={gy} o={o} />
             if (kind === 'lock') return <StoryGlyph key={k} kind="padlock" x={gx} y={gy} s={0.62} o={o} />
             if (kind === 'server') return <g key={k} opacity={o}><Dev type="server" x={gx + 2} y={gy} s={0.36} t={t} reduced={A.reduced} /><StoryGlyph kind="stopwatch" x={gx - 30} y={gy} s={0.62} o={pp(A, 'time1', 0.3)} /></g>
@@ -581,21 +632,42 @@ function GoldenAudit({ A, P }) {
               <TLine x={G.gap[0] + 10} y={G.gap[1] + 20} text={`${P ? '+ ' : ''}bpduguard enable`} p={tpc(A, 'add5', 'bpduguard enable')} mono s={19} w={700} />
             </g>
           )}
-          {!P && <OkDot x={872} y={G.gap[1] + 14} r={11} o={pp(A, 'clean5', 0.25) * real} />}
-          {/* b2: what BPDU guard does on a desk port */}
-          {demo > 0.001 && (
-            <g opacity={demo}>
-              {D.pcs.map((px, i) => { const hit = rip >= 0 ? clamp((rip - 0.12 * (D.pcs.length - 1 - i)) / 0.25) : 0; return <Dev key={i} type="pc" x={px} y={D.y} s={P ? 0.44 : 0.62} t={t} reduced={A.reduced} hi={hit * 0.9} /> })}
-              <line x1={D.pcs[0]} y1={D.y + (P ? 22 : 28)} x2={D.port[0]} y2={D.y + (P ? 22 : 28)} stroke={wo > 0.5 ? WARN : SEC} strokeWidth="3" strokeLinecap="round" strokeDasharray={rip >= 0 ? '8 8' : undefined} strokeDashoffset={rip >= 0 && !A.reduced ? (t * 30) % 16 : 0} />
-              {plug > 0.001 && <line x1={mix(D.port[0] + 76, D.port[0] + 4, plug)} y1={D.y} x2={mix(D.sw[0] + 60, D.sw[0], plug)} y2={D.y} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" opacity={plug} />}
-              <rect x={D.port[0] - 24} y={D.y - 24} width="48" height="48" rx="7" fill={wo > 0.5 ? tint(WARN, 24) : SURF} stroke={wo > 0.5 ? WARN : PRI} strokeWidth="2.6" />
-              <WallJack x={D.port[0]} y={D.y} s={1.1} />
-              {closed > 0.001 && <g opacity={clamp(closed * 3)}><rect x={D.port[0] - 20} y={D.y - 20} width="40" height={40 * closed} rx="4" fill={tint(SEC, 55)} />{closed > 0.9 && <XBadge x={D.port[0]} y={D.y} s={0.72} tone="neutral" />}</g>}
-              <Dev type="switch" x={mix(D.sw[0] + (P ? 40 : 60), D.sw[0], plug)} y={D.y} s={P ? 0.6 : 0.75} t={t} reduced={A.reduced} o={clamp(plug * 3)} />
-              <TLine x={D.tx[0]} y={D.tx[1]} text="with guard" p={tpc(A, 'shuts2', 'with guard', 0.6)} o={1 - wo} w={800} s={s} hi={glowOn(A, 'shuts2', 2.6)} />
-              <TLine x={D.tx[0]} y={D.tx[1]} text="without" p={tpc(A, 'without2', 'without', 0.15)} w={800} s={s} hi={glowOn(A, 'without2', 2)} />
+          <OkDot x={P ? G.okX : 872} y={G.gap[1] + 14} r={11} o={pp(A, 'clean5', 0.25) * real} />
+          </g>
+          {/* b2: what PortFast gives a PC */}
+          {fast > 0.001 && (
+            <g opacity={fast}>
+              <Flow pts={[[G.fast.x1, G.fast.pc[1]], [G.fast.x2, G.fast.pc[1]]]} t={t} on={online} reduced={A.reduced} />
+              <Dev type="pc" x={G.fast.pc[0]} y={G.fast.pc[1]} s={P ? 0.8 : 0.9} t={t} reduced={A.reduced} hi={glowOn(A, 'online2', 1.4)} />
+              <Dev type="switch" x={G.fast.sw[0]} y={G.fast.sw[1]} s={P ? 0.72 : 0.9} t={t} reduced={A.reduced} />
+              <TLine x={G.fast.tx[0]} y={G.fast.tx[1]} text="online, no wait" p={Math.max((6.01 / 15) * tpc(A, 'online2', 'online'), pp(A, 'wait2', 0.01) * mix(6.01 / 15, 1, tpc(A, 'wait2', ', no wait')))} w={800} s={22} hi={glowOn(A, 'wait2', 1.4)} />
             </g>
           )}
+          {/* b2: what BPDU guard does on a desk port: the same desk, with it and without it */}
+          {demo > 0.001 && [0, 1].map(k => {
+            const o = demo * (k ? pp(A, 'without2', 0.35, 0.2) : 1), [x, y0, w, h] = k ? D.b : D.a, yy = k ? y0 : y0 + D.mid * (1 - pp(A, 'without2', 0.45, 0, ease)), cy = yy + D.cy, sh = k ? 0 : shut, cx = D.port, mx = P ? 128 : 239
+            if (!(o > 0.001)) return null
+            return (
+              <g key={k} opacity={o} data-obj="desk port">
+                <rect x={x} y={yy} width={w} height={h} rx="12" fill={tint(SEC, 8)} stroke={SEC} strokeWidth="2" />
+                <TLine x={x + 18} y={yy + 33} text={k ? 'no BPDU guard' : 'with BPDU guard'} p={k ? tpc(A, 'without2', 'no BPDU guard') : 1} w={800} s={22} hi={k ? glowOn(A, 'without2', 1.8) : glowOn(A, 'shuts2', 1.6)} />
+                <line x1={D.pcs[0]} y1={cy} x2={cx - 26} y2={cy} stroke={k && rip >= 0 ? WARN : SEC} strokeWidth="3.4" strokeDasharray={k && rip >= 0 ? '9 8' : undefined} strokeDashoffset={k && rip >= 0 && !A.reduced ? (t * 34) % 17 : 0} />
+                {D.pcs.map((px, i) => { const hit = k && rip >= 0 ? clamp((rip - 0.14 * (D.pcs.length - 1 - i)) / 0.25) : 0; return <Dev key={i} type="pc" x={px} y={cy} s={D.s} t={t} reduced={A.reduced} hi={hit * 0.9} /> })}
+                {k > 0 && <TLine x={mx} y={cy + (P ? 56 : 54)} text="the whole floor" p={tpc(A, 'whole2', 'the whole floor', 0, 40)} anchor="middle" w={800} s={s} hi={glowOn(A, 'floor2', 1.6)} />}
+                {/* the cable and whatever is at its end */}
+                <line x1={cx + 26} y1={cy} x2={D.sw - (P ? 34 : 44)} y2={cy} stroke={PRI} strokeWidth="3.4" strokeLinecap="round" opacity={k ? 1 : pp(A, 'comes2b', 0.25)} />
+                {!k && <g opacity={pp(A, 'comes2b', 0.25) * (1 - known)}><rect x={D.sw - 36} y={cy - 26} width="72" height="52" rx="9" fill={SURF} stroke={SEC} strokeWidth="2.4" strokeDasharray="7 6" /><Txt x={D.sw} y={cy + 9} s={26} w={900}>?</Txt></g>}
+                <Dev type="switch" x={D.sw} y={cy} s={D.sws} t={t} reduced={A.reduced} o={k ? 1 : known} hi={k ? 0 : glowOn(A, 'plugged2', 1.6)} />
+                {!k && <TLine x={D.sw} y={cy + (P ? 52 : 48)} text="a switch" p={tpc(A, 'plugged2', 'a switch', 0.1)} anchor="middle" w={800} s={s} />}
+                <rect x={cx - 26} y={cy - 26} width="52" height="52" rx="7" fill={k ? tint(WARN, 24) : SURF} stroke={k ? WARN : PRI} strokeWidth="2.6" />
+                <WallJack x={cx} y={cy} s={1.2} />
+                {sh > 0.001 && <g><rect x={cx - 22} y={cy - 22} width="44" height={44 * sh} rx="4" fill={`color-mix(in srgb, ${SEC} 55%, ${SURF})`} />{sh > 0.9 && <XBadge x={cx} y={cy} s={0.78} tone="neutral" />}</g>}
+                {!k && <TLine x={cx} y={cy + (P ? 52 : 50)} text="port shut" p={pp(A, 'comes2b', 0.25, 1.05)} anchor="middle" w={800} s={s} hi={glowOn(A, 'msg2', 1.6)} />}
+                {/* the message itself */}
+                {!k && bpdu > 0.001 && <Pill x={mix(D.sw - (P ? 78 : 92), cx + (P ? 74 : 80), bpdu)} y={cy} text="BPDU" o={clamp(bpdu * 8)} hi={glowOn(A, 'msg2', 1.4)} />}
+              </g>
+            )
+          })}
           {/* b3: drift */}
           <Glow x={G.drift[0][0] - 8} y={G.drift[0][1] - 25} w={74} h={34} k={glowOn(A, 'drift3', 1.6) * lane3} />
           <TLine x={G.drift[0][0]} y={G.drift[0][1]} text={full} p={P ? (5 * d1 + 15 * d2) / 20 : (5 * d1 + 15 * d2 + 16 * d3) / 36} o={lane3} s={24} w={800} />
@@ -652,14 +724,15 @@ function GoldenAudit({ A, P }) {
                 </g>
               )}
               <TLine x={F.std[0]} y={F.std[1]} text="standard change" p={tpc(A, 'standard5', 'standard change')} w={800} s={s} hi={glowOn(A, 'standard5', 1.6)} />
-              {rideQ > 0.001 && <MiniTicket x={mix(F.from, F.tk[0], rideQ)} y={mix(F.gate[1] + 16, F.tk[1], clamp(rideQ * 3))} w={P ? 62 : 66} h={P ? 30 : 32} o={clamp(rideQ * 6)} />}
+              {F.ar.map(([a, b], i) => <KIT.Arrow key={i} x1={a} y1={F.tk[1]} x2={b} y2={F.tk[1]} p={pp(A, ['save5', 'backup5'][i], 0.3)} w={2.6} />)}
+              {rideQ > 0.001 && <MiniTicket x={mix(F.tk[0] - 28, F.tk[0], rideQ)} y={F.tk[1]} w={P ? 62 : 66} h={P ? 30 : 32} o={clamp(rideQ * 6)} />}
               <Floppy x={F.disk[0]} y={F.disk[1]} s={1.15} o={pp(A, 'save5', 0.3)} hi={glowOn(A, 'save5', 1.2)} />
               <ConfigCard P={P} x={F.card[0]} y={F.card[1]} w={F.card[2]} h={F.card[3]} n={3} o={pp(A, 'backup5', 0.35)} hi={glowOn(A, 'backup5', 1.4)} />
             </g>
           )}
         </g>
       )}
-      {pp(A, 'lab0', 0.35) * (1 - pp(A, 'matters2', 0.3)) > 0.001 && <LabStrip P={P} x={G.strip[0]} y={G.strip[1]} w={G.strip[2]} h={G.strip[3]} lab={40} text="the audit" o={pp(A, 'lab0', 0.35) * (1 - pp(A, 'matters2', 0.3))} hi={glowOn(A, 'lab0', 1.8)} />}
+      {pp(A, 'lab0', 0.35) * (1 - pp(A, 'run2', 0.3)) > 0.001 && <LabStrip P={P} x={G.strip[0]} y={G.strip[1]} w={G.strip[2]} h={G.strip[3]} lab={40} text="the audit" o={pp(A, 'lab0', 0.35) * (1 - pp(A, 'run2', 0.3))} hi={glowOn(A, 'lab0', 1.8)} />}
       {/* b6: one, then forty, then only the differences */}
       {one > 0.001 && (
         <g>
@@ -688,9 +761,9 @@ function GoldenAudit({ A, P }) {
 // 18 · recipes — `recipe-kitchen` (KitchenPics, SafePic)
 // ====================================================================================================================
 const kitGeo = P => (P
-  ? { lamp: [456, 118], c: [[135, 170], [135, 336], [135, 502]], z: 0.78, shelf: 72, n: i => [246, 176 + 166 * i], na: 'start', ne: [300, 256], dr: [324, 254], two: [[140, 280], [400, 280]], eq: [270, 290], card: [[40, 180], [300, 180]],
+  ? { lamp: [456, 118], c: [[135, 170], [135, 336], [135, 502]], z: 0.78, shelf: 72, n: i => [246, 176 + 166 * i], na: 'start', ne: [300, 256], dr: [324, 254], two: [[140, 300], [400, 300]], eq: [270, 306], tz: 1.46, card: [[28, 150], [284, 150]], cs: [228, 300, 60, 34, 126, 150, 30],
     safe: [50, 96, 260, 234], ms: [180, 360], who: [[375, 186], [465, 186]], bld: [270, 465], as: [270, 570], sw: [135, 418], plan: [135, 494], ch: [135, 534], q: [320, 370, 140, 100], hope: [390, 500], ex: [[34, 96], [200, 96], [366, 96]], ew: 140, eh: 100, en: 224, eq2: 252 }
-  : { lamp: [480, 92], c: [[200, 218], [480, 218], [760, 218]], z: 1, shelf: 90, n: i => [200 + 280 * i, 344], na: 'middle', ne: [340, 226], dr: [340, 258], two: [[330, 236], [630, 236]], eq: [480, 248], card: [[230, 140], [530, 140]],
+  : { lamp: [480, 92], c: [[200, 218], [480, 218], [760, 218]], z: 1, shelf: 90, n: i => [200 + 280 * i, 344], na: 'middle', ne: [340, 226], dr: [340, 258], two: [[330, 236], [630, 236]], eq: [480, 248], tz: 1.15, card: [[210, 120], [530, 120]], cs: [220, 226, 52, 26, 100, 110, 23],
     safe: [130, 110, 260, 240], ms: [260, 380], who: [[482, 214], [588, 214]], bld: [785, 226], as: [785, 330], sw: [555, 200], plan: [555, 274], ch: [555, 318], q: [720, 140, 130, 104], hope: [785, 276], ex: [[120, 100], [400, 100], [680, 100]], ew: 160, eh: 110, en: 240, eq2: 270 })
 function RecipeCard({ x, y, z = 1, o = 1, hi = 0 }) {
   if (!(o > 0.001)) return null
@@ -719,13 +792,14 @@ function Plate({ x, y, z = 1, o = 1, hi = 0, salt = 0 }) {
     </g>
   )
 }
-function Photo({ x, y, rot = 0, o = 1, ring = 0, tab, z = 1 }) {
+function Photo({ x, y, rot = 0, o = 1, ring = 0, tab, z = 1, salt = 0 }) {
   if (!(o > 0.001)) return null
   return (
     <g opacity={o} transform={`translate(${x} ${y}) rotate(${rot}) scale(${z})`} data-obj="photo">
       <rect x="-50" y="-52" width="100" height="108" rx="5" fill={SURF} stroke={ring > 0.5 ? WARN : PRI} strokeWidth={ring > 0.5 ? 4 : 2.4} />
       <rect x="-41" y="-43" width="82" height="66" rx="3" fill={tint(SEC, 16)} stroke={SEC} strokeWidth="1.6" />
       <circle cx="0" cy="-10" r="26" fill={SURF} stroke={PRI} strokeWidth="2" /><path d="M -13 -8 Q -9 -20 3 -18 Q 14 -16 11 -7 Q 6 0 -4 -1 Q -12 1 -13 -8 Z" fill={tint(WARN, 30)} stroke={PRI} strokeWidth="1.6" />
+      {salt > 0.001 && [[-8, -9], [-1, -13], [4, -7], [8, -12], [-4, -5]].map(([a, b]) => <circle key={a} cx={a} cy={b} r="2.1" fill={PRI} opacity={salt} />)}
       {tab === true ? <rect x="-20" y="33" width="40" height="11" rx="3" fill={tint(SEC, 55)} /> : tab ? <Txt x={0} y={46} s={20} w={800}>{tab}</Txt> : null}
     </g>
   )
@@ -766,7 +840,7 @@ function RecipeKitchen({ A, P }) {
   const kit = 1 - pp(A, 'limit1', 0.4), same = pp(A, 'identical1', 0.55, 0, ease), sw = pp(A, 'switches1', 0.4), gone1 = 1 - pp(A, 'album2', 0.35)
   const lit = pp(A, 'kitchen0', 0.4), fan = pp(A, 'photos1', 0.5, 0, ease), filed = pp(A, 'files0', 0.7, 0, ease)
   const flash = inBeat(A, 'photo0') ? clamp(1 - (since(A, 'photo0') - 0.05) / 0.5) * clamp(since(A, 'photo0') / 0.05) : 0
-  const p1 = lerp(k1, G.two[0], same), plateZ = mix(z, P ? 1.15 : 1.15, same)
+  const p1 = lerp(k1, G.two[0], same), plateZ = mix(z, G.tz, same)
   const names = [['golden · should', 'golden0'], ['production · now', 'production0'], ['backups · then', 'backups0']]
   const saltFall = inBeat(A, 'salt1') ? clamp(Math.min(since(A, 'salt1') / 0.3, (3.2 - since(A, 'salt1')) / 0.4)) : 0
   // the safe
@@ -779,6 +853,7 @@ function RecipeKitchen({ A, P }) {
   return (
     <g>
       <Tracker A={A} P={P} slot={3} cue="three3b" />
+      <g transform={P ? undefined : 'translate(480 98) scale(1.12) translate(-480 -74)'}>
       {/* the kitchen */}
       {kit > 0.001 && (
         <g opacity={kit}>
@@ -792,7 +867,7 @@ function RecipeKitchen({ A, P }) {
             const top = fan > 0.3 ? 2 : 3
             const o = i === 3 ? pp(A, 'photo0', 0.3, 0.1) : pp(A, 'files0', 0.3, 0.12 * (2 - i)), j = i - 1.5
             const x = k2[0] + (mix((i - 3) * 9 * filed, j * 38, fan)) * z, y = k2[1] + (mix((i - 3) * 7 * filed, Math.abs(j) * 8 - 6, fan) + 16) * z
-            return <Photo key={i} x={x} y={y} rot={mix(0, j * 11, fan)} z={z} o={o} ring={i === 2 ? pp(A, 'photos1', 0.2, 0.55) : 0} tab={filed > 0.3 ? (i === top ? ['Mon', 'Tue', 'Wed', 'Thu'][i] : true) : null} />
+            return <Photo key={i} x={x} y={y} rot={mix(0, j * 11, fan)} z={z} o={o} ring={i === 2 ? pp(A, 'photos1', 0.2, 0.55) : 0} tab={filed > 0.3 ? (i === top ? ['Mon', 'Tue', 'Wed', 'Thu'][i] : true) : null} salt={i > 1 ? pp(A, 'photos1', 0.3, 0.35) : 0} />
           })}
           {flash > 0.001 && <circle cx={k2[0]} cy={k2[1]} r={(50 + 40 * (1 - flash)) * z} fill={PRI} opacity={0.55 * flash} />}
           {names.map(([n, k], i) => { const [x, y] = G.n(i); return <TLine key={n} x={x} y={y} text={n} p={i === 2 ? 1 : tpc(A, k, n)} o={pp(A, k, 0.2)} anchor={G.na} w={800} s={P ? 20 : 21} hi={glowOn(A, k, 1.6)} /> })}
@@ -802,26 +877,28 @@ function RecipeKitchen({ A, P }) {
       )}
       <Plate x={p1[0]} y={p1[1]} z={plateZ} o={pp(A, 'plate0', 0.4) * (1 - sw)} hi={Math.max(glowOn(A, 'plate0', 1.4), glowOn(A, 'production0', 1.4), glowOn(A, 'limit1', 1.4))} salt={clamp((since(A, 'salt1') - 0.3) / 2) * (1 - pp(A, 'limit1', 0.4))} />
       <Shaker x={k1[0] + 52 * z} y={k1[1] - 62 * z} s={z} o={saltFall} t={t} reduced={A.reduced} />
-      <Plate x={mix(P ? 440 : 700, G.two[1][0], same)} y={G.two[1][1]} z={1.15} o={same * (1 - sw)} />
+      <Plate x={mix(P ? 440 : 700, G.two[1][0], same)} y={G.two[1][1]} z={G.tz} o={same * (1 - sw)} />
       <Txt x={G.eq[0]} y={G.eq[1] + 4} s={34} w={900} o={same * (1 - sw)}>=</Txt>
       {/* two switches share the recipe, and each has something of its own */}
       {sw * gone1 > 0.001 && (
         <g opacity={sw * gone1}>
           {G.card.map(([x, y], i) => {
-            const own = pp(A, 'name1', 0.45, 0.25 * i, ease), h = P ? 200 : 190
+            const own = pp(A, 'name1', 0.45, 0.25 * i, ease), [w, h, ny, nh, ry, rh, rp] = G.cs, nw = i ? w * 0.48 : w - 28
             return (
               <g key={i} data-obj="switch card">
-                <rect x={x} y={y} width="200" height={h} rx="10" fill={SURF} stroke={PRI} strokeWidth="2.4" />
-                <Dev type="switch" x={x + 44} y={y + 28} s={0.52} t={t} reduced={A.reduced} />
-                <Glow x={x + 14} y={y + 88} w={172} h={92} k={glowOn(A, 'top1', 0.45)} pad={3} />
-                <rect x={x + 14} y={y + 88} width="172" height="92" rx="7" fill={tint(SEC, 12)} stroke={SEC} strokeWidth="1.8" />
-                {[140, 108, 128, 92].map((w, j) => <rect key={j} x={x + 26} y={y + 98 + 20 * j} width={w} height="11" rx="3" fill={tint(SEC, 55)} />)}
-                <Glow x={x + 14} y={y + 56} w={i ? 96 : 140} h={20} k={glowOn(A, 'top1', 2.4) * pp(A, 'top1', 0.2, 0.3)} pad={3} />
-                <rect x={x + 14} y={y + 56} width={(i ? 96 : 140) * own} height="20" rx="5" fill={PURPLE} />
+                <rect x={x} y={y} width={w} height={h} rx="10" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+                <Dev type="switch" x={x + w / 2} y={y + ny / 2 + 2} s={P ? 0.7 : 0.6} t={t} reduced={A.reduced} />
+                <Glow x={x + 14} y={y + ry} w={w - 28} h={rh} k={glowOn(A, 'share1', 1.5)} pad={3} />
+                <rect x={x + 14} y={y + ry} width={w - 28} height={rh} rx="7" fill={tint(SEC, 12)} stroke={SEC} strokeWidth="1.8" />
+                {[0.82, 0.62, 0.74, 0.52].map((k, j) => <rect key={j} x={x + 26} y={y + ry + rp * 0.55 + rp * j} width={(w - 52) * k} height={rp * 0.5} rx="3" fill={tint(SEC, 55)} />)}
+                <Glow x={x + 14} y={y + ny} w={w - 28} h={nh} k={glowOn(A, 'top1', 2)} pad={3} />
+                <rect x={x + 14} y={y + ny} width={w - 28} height={nh} rx="6" fill="none" stroke={PURPLE} strokeWidth="2" strokeDasharray="6 5" opacity={1 - own} />
+                <rect x={x + 14} y={y + ny} width={nw * own} height={nh} rx="6" fill={PURPLE} />
               </g>
             )
           })}
-          <Txt x={G.eq[0]} y={G.card[0][1] + 146} s={34} w={900}>=</Txt>
+          <Txt x={G.eq[0]} y={G.card[0][1] + G.cs[2] + G.cs[3] / 2 + 12} s={P ? 32 : 36} w={900} fill={WARN} o={pp(A, 'differ1', 0.25)}>≠</Txt>
+          <Txt x={G.eq[0]} y={G.card[0][1] + G.cs[4] + G.cs[5] / 2 + 12} s={P ? 32 : 36} w={900} o={pp(A, 'share1', 0.25)}>=</Txt>
         </g>
       )}
       {/* the album becomes a stack of config cards, and a safe closes round it */}
@@ -861,11 +938,13 @@ function RecipeKitchen({ A, P }) {
           <TLine x={G.hope[0]} y={G.hope[1]} text="a hope" p={tpc(A, 'hope3', 'a hope')} anchor="middle" w={800} s={22} hi={glowOn(A, 'hope3', 1.6)} />
         </g>
       )}
+      </g>
       {/* the exam card's three words, above it */}
       {exam > 0.001 && (
         <g opacity={exam}>
           {G.ex.map(([x, y], i) => (
             <g key={i}>
+              <Glow x={x} y={y} w={G.ew} h={G.eh} k={glowOn(A, ['production4', 'saved4', 'approved4'][i], 2.6)} pad={6} />
               <ConfigCard P={P} x={x} y={y} w={G.ew} h={G.eh} n={P ? 3 : 2} bars={1} star={i === 2 ? 1 : 0} mini />
               <Txt x={x + G.ew / 2} y={G.en} s={P ? 20 : 22} w={800}>{['production', 'backup', 'golden'][i]}</Txt>
               <Txt x={x + G.ew / 2} y={G.eq2} s={P ? 20 : 22} w={800} fill={PURPLE}>{['now?', 'then?', 'should?'][i]}</Txt>
@@ -897,45 +976,46 @@ function FamilyDoor({ P, i, full = 0, open = 0, hi = 0 }) {
     </g>
   )
 }
+// one question at a time: the need (`k`), then the family's door (`f` opens on `fk`), then the clue word (`ck`), and only then the item (`a`)
 const NEEDS = [
-  { k: 'jack1', a: 'map1', need: 'this jack: which port?', icon: 'cablemap', ans: 'cable map' },
-  { k: 'same1', a: 'ipam1', need: 'two devices, one address', icon: 'ipam', ans: 'IPAM' },
-  { k: 'uptime1', a: 'sla1', need: 'how much uptime?', icon: 'sla', ans: 'SLA', whole: 1 },
-  { k: 'patches2', a: 'support2', need: 'patches stop: when?', icon: 'inventory', ans: 'EOS date · inventory' },
-  { k: 'router2', a: 'decommissioning2', need: 'an old router must leave', icon: 'runbook', ans: 'decommissioning' },
-  { k: 'reviewed2', a: 'management2', need: 'reviewed, and undoable', icon: 'ticket', ans: 'change management', whole: 1 },
-  { k: 'broke3', a: 'backup3', need: 'yesterday back', icon: 'backup', ans: 'backup' },
-  { k: 'agreed3', a: 'golden3', need: 'set up as agreed?', icon: 'golden', ans: 'golden' },
+  { k: 'jack1', f: 0, fk: 'document1', clue: 'both ends of a cable', ck: 'both1', a: 'map1', need: 'this jack: which port?', icon: 'cablemap', ans: 'cable map' },
+  { k: 'same1', f: 0, fk: 'document2', clue: 'who has each address', ck: 'who1', a: 'ipam1', need: 'two devices, one address', icon: 'ipam', ans: 'IPAM' },
+  { k: 'uptime1', f: 0, fk: 'document3', clue: 'numbers', ck: 'numbers1', a: 'sla1', need: 'how much uptime?', icon: 'sla', ans: 'SLA', whole: 1 },
+  { k: 'patches2', f: 1, fk: 'life2', clue: 'patches', ck: 'clue2', a: 'support2', need: 'patches stop: when?', icon: 'calendar', ans: 'end of support', icon2: 'inventory', a2: 'dates2', ans2: ' · inventory' },
+  { k: 'router2', f: 1, fk: 'life2b', a: 'decommissioning2', need: 'an old router must leave', icon: 'runbook', ans: 'decommissioning' },
+  { k: 'reviewed2', f: 2, fk: 'management2', a: 'management2', need: 'reviewed, and undoable', icon: 'ticket', ans: 'change management', whole: 1 },
+  { k: 'broke3', f: 3, fk: 'same3', clue: 'then?', ck: 'then3', a: 'backup3', need: 'yesterday back', icon: 'backup', ans: 'backup' },
+  { k: 'agreed3', f: 3, fk: 'again3', clue: 'should?', ck: 'should3', a: 'golden3', need: 'set up as agreed?', icon: 'golden', ans: 'golden', whole: 1 },
 ]
-// the picture of need i, centred on (x, y), about 170 × 84
+// the picture of need i, centred on (x, y), about 170 × 84: what somebody needs, never the page that serves it
 function NeedPic({ A, i, x, y, t }) {
   const R = A.reduced, dev = (type, dx, s = 1) => <Dev type={type} x={x + dx} y={y} s={s} t={t} reduced={R} />
   if (i === 0) return <g><WallJack x={x - 72} y={y} s={1.4} /><Flow pts={[[x - 52, y], [x - 4, y]]} t={t} reduced={R} /><QDot x={x - 28} y={y} />{dev('switch', 46, 0.85)}</g>
   if (i === 1) return <g>{dev('pc', -52, 1.05)}{dev('pc', 52, 1.05)}<path d={`M ${x - 52} ${y + 24} L ${x - 52} ${y + 36} L ${x + 52} ${y + 36} L ${x + 52} ${y + 24}`} fill="none" stroke={WARN} strokeWidth="2.6" /><rect x={x - 40} y={y + 25} width="80" height="22" rx="6" fill={SURF} stroke={WARN} strokeWidth="2.2" />{[0, 1, 2, 3].map(j => <rect key={j} x={x - 31 + 16.5 * j} y={y + 32} width="12" height="8" rx="2" fill={SEC} />)}</g>
-  if (i === 2) return <StoryGlyph kind="stopwatch" x={x} y={y} s={2.6} />
-  if (i === 3) return <g transform={`translate(${x} ${y})`}><g transform="translate(-42 0) scale(2.1)"><Glyph kind="update31" c={PRI} /></g><g transform="translate(42 0) scale(2.1)"><Glyph kind="calendar31" c={PRI} /></g></g>
+  if (i === 2) return <g><Flow pts={[[x - 34, y], [x + 2, y]]} t={t} reduced={R} />{dev('pc', -62, 0.95)}{dev('cloud', 38, 0.8)}</g>
+  if (i === 3) return <g transform={`translate(${x} ${y})`}><g transform="translate(-54 0) scale(1.9)"><Glyph kind="update31" c={PRI} /></g><XBadge x={-30} y={-24} s={0.75} tone="neutral" /><Dev type="switch" x={42} y={0} s={0.9} t={t} reduced={R} /></g>
   if (i === 4) return <g>{dev('router', -48, 1.15)}<ShopGlyph kind="truck" x={x + 46} y={y} s={1.9} /></g>
-  if (i === 5) return <g><MiniTicket x={x - 34} y={y} w={96} h={54} /><BackArrow x={x + 56} y={y} s={1.8} /></g>
+  if (i === 5) return <g><PersonGlyph x={x - 56} y={y} s={2} /><OkDot x={x - 24} y={y - 20} r={13} /><BackArrow x={x + 56} y={y} s={1.8} /></g>
   if (i === 6) return <g>{dev('switch', -44)}<BackArrow x={x + 56} y={y} s={1.6} /></g>
-  return <g>{dev('switch', -46, 0.95)}<DocIcon kind="golden" x={x + 50} y={y} s={1.5} /></g>
+  return <g>{dev('switch', -52, 0.75)}<Txt x={x + 12} y={y + 9} s={25} w={900}>=?</Txt><PersonGlyph x={x + 52} y={y} s={1.3} /><PersonGlyph x={x + 80} y={y} s={1.3} /></g>
 }
 function NeedMatch({ A, P }) {
   const t = A.t
-  const C = P ? { up: [28, 216, 484, 204], low: [28, 436, 484, 170], pic: [270, 286], need: [270, 390], ic: [270, 496], ans: [270, 582] } : { up: [200, 190, 560, 140], low: [200, 330, 560, 140], pic: [316, 260], need: [424, 268], ic: [316, 400], ans: [424, 408] }
-  const door = (a, b) => io(A, a, b, 0.4, 0.35)
-  const open = [door('document1', 'patches2'), door('life2', 'reviewed2'), door('management2', 'broke3'), pp(A, 'backup3', 0.4)]
+  const C = P ? { up: [28, 216, 484, 204], low: [28, 436, 484, 170], pic: [270, 286], need: [270, 390], ic: [98, 521], ans: [156, 530], clue: [156, 500], ans2: [156, 556] } : { up: [200, 190, 560, 140], low: [200, 330, 560, 140], pic: [316, 260], need: [424, 268], ic: [316, 400], ans: [424, 410], clue: [424, 380], ans2: [424, 432] }
+  // a door opens when its family is said, and closes when the next need arrives
+  const open = FAMS.map((_, f) => NEEDS.reduce((m, q, i) => (q.f === f ? Math.max(m, io(A, q.fk, NEEDS[i + 1]?.k || 'metrics4', 0.4, 0.3)) : m), 0))
+  const doorHi = f => NEEDS.reduce((m, q) => (q.f === f ? Math.max(m, glowOn(A, q.fk, 1.4)) : m), glowOn(A, 'family2', 1.5))
   const named = ['document0', 'cycle0', 'change0', 'configuration0']
-  const pair = pp(A, 'same3', 0.4), pair2 = pp(A, 'pair4', 0.4), one = (1 - pair), half = pp(A, 'item0', 0.4, 0, ease)
+  const pair2 = pp(A, 'pair4', 0.4), one = 1 - pair2, half = pp(A, 'item0', 0.4, 0, ease)
   const cards = P ? [[28, 216, 484, 194], [28, 426, 484, 194]] : [[130, 190, 330, 250], [500, 190, 330, 250]]
   const needO = pp(A, 'need0', 0.35) * (1 - pp(A, 'jack1', 0.25))
-  const words = [['then?', 'then3', 6, 'backup', 'backup'], ['should?', 'should3', 7, 'golden', 'golden']]
   const line = (x, y, w, h, k) => { const n = 40, m = Math.max(1, Math.round(n * k)); return Array.from({ length: m + 1 }, (_, j) => `${j ? 'L' : 'M'} ${(x + (w * j) / n).toFixed(1)} ${(y + h / 2 - h * 0.2 * Math.sin(j * 0.62) - h * 0.09 * Math.sin(j * 1.7)).toFixed(1)}`).join(' ') }
   const gp = P ? { x: 300, y: 474, w: 184, h: 92 } : { x: 545, y: 286, w: 240, h: 84 }
   const tx = c => c[0] + 24, an = 'start'
   return (
     <g>
       <Tracker A={A} P={P} slot={4} cue="other4" />
-      {FAMS.map((_, i) => <FamilyDoor key={i} P={P} i={i} full={pp(A, named[i], 0.3)} open={open[i]} hi={glowOn(A, named[i], 1.4)} />)}
+      {FAMS.map((_, i) => <FamilyDoor key={i} P={P} i={i} full={pp(A, named[i], 0.3)} open={open[i]} hi={Math.max(glowOn(A, named[i], 1.4), doorHi(i))} />)}
       {/* one card at a time: a need above, what serves it below */}
       {one > 0.001 && (
         <g opacity={one}>
@@ -943,23 +1023,24 @@ function NeedMatch({ A, P }) {
           {half > 0.001 && <g opacity={half}><rect x={C.low[0]} y={C.low[1] - 30 * (1 - half)} width={C.low[2]} height={C.low[3]} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.4" /></g>}
           {needO > 0.001 && (
             <g opacity={needO}>
-              <TLine x={P ? 250 : 460} y={P ? 296 : 242} text="a need" p={tpc(A, 'need0', 'a need')} anchor="middle" s={28} w={800} />
-              <QDot x={P ? 336 : 540} y={P ? 286 : 232} r={19} s={25} o={pp(A, 'need0', 0.25, 0.3)} />
+              <TLine x={P ? 250 : 460} y={P ? 280 : 232} text="a need" p={tpc(A, 'need0', 'a need')} anchor="middle" s={28} w={800} />
+              <QDot x={P ? 336 : 540} y={P ? 270 : 222} r={19} s={25} o={pp(A, 'need0', 0.25, 0.3)} />
               {[['family', 'document0', 0, -126], ['exact item', 'item0', 0.4, 22]].map(([tx, k, d, dx], i) => {
-                const cx = (P ? 270 : 480) + dx, y = P ? 370 : 300
+                const cx = (P ? 270 : 480) + dx, y = P ? 344 : 280
                 return (
                   <g key={tx} opacity={pp(A, 'two0', 0.3, d)}>
                     {i === 1 && <Txt x={cx - 34} y={y} s={24} w={800} fill={SEC}>→</Txt>}
                     <circle cx={cx} cy={y - 8} r="14" fill="none" stroke={PURPLE} strokeWidth="2.4" />
                     <Txt x={cx} y={y - 1} s={20} w={800}>{i + 1}</Txt>
                     <TLine x={cx + 24} y={y} text={tx} s={P ? 22 : 24} w={800} hi={glowOn(A, k, 1.6)} />
+                    {i === 0 && <TLine x={cx + 24} y={y + 34} text="+ a clue" p={tpc(A, 'clue0', '+ a clue')} s={P ? 22 : 24} w={800} fill={WARN} hi={glowOn(A, 'clue0', 1.6)} />}
                   </g>
                 )
               })}
             </g>
           )}
           {/* the lower half waits with a "?" until the answer is said */}
-          {[['before0', 'map1'], ['same1', 'ipam1'], ['uptime1', 'sla1'], ['patches2', 'support2'], ['router2', 'decommissioning2'], ['reviewed2', 'management2'], ['broke3', 'backup3'], ['agreed3', 'golden3']].map(([a, b]) => { const o = io(A, a, b, 0.3, 0.2); return o > 0.001 ? <QDot key={a} x={C.low[0] + C.low[2] / 2} y={C.low[1] + C.low[3] / 2} r={26} s={34} o={o * half} /> : null })}
+          {[['before0', 'map1'], ['same1', 'ipam1'], ['uptime1', 'sla1'], ['patches2', 'support2'], ['router2', 'decommissioning2'], ['reviewed2', 'management2'], ['broke3', 'backup3'], ['agreed3', 'golden3']].map(([a, b]) => { const o = io(A, a, b, 0.3, 0.2); return o > 0.001 ? <QDot key={a} x={C.ic[0]} y={C.ic[1]} r={26} s={34} o={o * half} /> : null })}
           {NEEDS.map((q, i) => {
             const nx = NEEDS[i + 1]?.k, o = pp(A, q.k, 0.3, i ? 0.22 : 0.15) * (nx ? 1 - pp(A, nx, 0.22) : 1)
             if (!(o > 0.001)) return null
@@ -969,28 +1050,16 @@ function NeedMatch({ A, P }) {
                 <NeedPic A={A} i={i} x={C.pic[0]} y={C.pic[1]} t={t} />
                 <TLine x={C.need[0]} y={C.need[1]} text={q.need} p={tpc(A, q.k, q.need, 0.2, 34)} anchor={P ? 'middle' : 'start'} s={24} w={800} />
                 <Glow x={C.low[0]} y={C.low[1]} w={C.low[2]} h={C.low[3]} k={g} rx={12} pad={3} />
-                <DocIcon kind={q.icon} x={C.ic[0]} y={C.ic[1]} s={P ? 1.7 : 1.9} o={pp(A, q.a, 0.25)} />
-                <TLine x={C.ans[0]} y={C.ans[1]} text={q.ans} p={q.whole ? 1 : tpc(A, q.a, q.ans)} o={pp(A, q.a, 0.2)} anchor={P ? 'middle' : 'start'} s={26} w={900} />
+                <DocIcon kind={q.icon} x={C.ic[0]} y={C.ic[1]} s={P ? 1.7 : 1.9} o={pp(A, q.a, 0.25) * (q.a2 ? 1 - pp(A, q.a2, 0.25) : 1)} />
+                {q.a2 && <DocIcon kind={q.icon2} x={C.ic[0]} y={C.ic[1]} s={P ? 1.7 : 1.9} o={pp(A, q.a2, 0.25)} />}
+                {q.clue && <TLine x={C.clue[0]} y={C.clue[1]} text={q.clue} p={tpc(A, q.ck, q.clue, 0, 30)} s={24} w={800} fill={WARN} hi={glowOn(A, q.ck, 1.5)} />}
+                <TLine x={C.ans[0]} y={q.clue ? C.ans2[1] : C.ans[1]} text={q.ans} p={q.whole ? 1 : tpc(A, q.a, q.ans)} o={pp(A, q.a, 0.2)} s={q.a2 ? 24 : 27} w={900} />
+                {q.a2 && <TLine x={C.ans[0] + 180} y={C.ans2[1]} text={q.ans2.slice(1)} p={tpc(A, q.a2, q.ans2)} s={24} w={900} />}
               </g>
             )
           })}
         </g>
       )}
-      {/* the two from one family */}
-      {pair * (1 - pair2) > 0.001 && words.map(([w, k, i, icon, name], j) => {
-        const c = cards[j], g = glowOn(A, k, 2.4), wp = pp(A, k, 0.25)
-        return (
-          <g key={k} opacity={pair * (1 - pair2)}>
-            <Glow x={c[0]} y={c[1]} w={c[2]} h={c[3]} k={g} rx={12} pad={3} />
-            <rect x={c[0]} y={c[1]} width={c[2]} height={c[3]} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.4" />
-            <NeedPic A={A} i={i} x={P ? c[0] + 130 : c[0] + c[2] / 2} y={P ? c[1] + 64 : c[1] + 62} t={t} />
-            <Txt x={P ? c[0] + 130 : c[0] + c[2] / 2} y={P ? c[1] + 150 : c[1] + 134} s={22} w={700}>{NEEDS[i].need}</Txt>
-            <DocIcon kind={icon} x={P ? c[0] + 340 : c[0] + 84} y={P ? c[1] + 62 : c[1] + 192} s={P ? 1.3 : 1.3} />
-            <Txt x={P ? c[0] + 376 : c[0] + 122} y={P ? c[1] + 70 : c[1] + 200} s={22} w={900} anchor="start">{name}</Txt>
-            <Txt x={P ? c[0] + 360 : c[0] + 262} y={P ? c[1] + 152 : c[1] + 201} s={P ? 28 : 26} w={900} fill={WARN} o={wp}>{w}</Txt>
-          </g>
-        )
-      })}
       {/* two different things are called "baseline" */}
       {pair2 > 0.001 && cards.map((c, j) => {
         const X = tx(c), sub = j ? 'metrics' : 'configuration', k = j ? 'metrics4' : 'settings4', eq = j ? '= chapter 3.2' : '= golden', e = j ? 'measurements4' : 'golden4'
@@ -1042,15 +1111,19 @@ function TuesdayAgain({ A, P }) {
   const pre = '… allowed vlan ', gap = pp(A, 'add1', 0.35, 0, ease), addX = tx + pre.length * cw, cmdO = io(A, 'exact1', 'tests1', 0.3, 0.25)
   const solid = pp(A, 'notices1', 0.3) * (1 - wi)
   const row = (text, key, end, extra = {}) => <TLine x={tx} y={ty} text={text} p={tpc(A, key, text)} o={end ? 1 - pp(A, end, 0.22) : 1} w={800} s={s} {...extra} />
+  // b4: the line itself, with the word it was missing
+  const cmdK = pp(A, 'line4', 0.4), wordK = pp(A, 'word4', 0.3, 0, ease), safeK = pp(A, 'anymore4', 0.35), cmdBox = P ? [28, 220, 484, 150] : [210, 200, 540, 130]
+  const cmd1 = P ? 'switchport trunk allowed' : '', cmd2 = P ? 'vlan ' : 'switchport trunk allowed vlan ', cs = P ? 22 : 22, cwid = cs * 0.6, cX = P ? 82 : 249, cY = P ? [276, 322] : [276, 276]
+  const qBox = P ? [146, 586, 248, 64] : [690, 438, 220, 76]
   const slotGlow = glowOn(A, 'just4', 2.6), habitsO = 1 - pp(A, 'three4', 0.35)
   const f2 = [H.x0, H.f2.y0, H.x1 - H.x0, H.f2.y1 - H.f2.y0]
   return (
     <g>
       <Glow x={H.x0} y={H.f2.y0} w={H.x1 - H.x0} h={H.ground - H.f2.y0} k={glowOn(A, 'equipment3', 0.8)} pad={4} />
-      <g opacity={mix(1, 0.1, away)}>
+      <g opacity={mix(1, 0.1, away) * (1 - 0.8 * cmdK)}>
         <HqNight P={P} t={t} reduced={R} day={1} floor2={0.85 * dark} cut={dark} clock={clock} clockO={1 - away} tagsO={0}
           clockHi={Math.max(glowOn(A, 'tuesday0', 1.6), glowOn(A, 'ten1', 1.4), glowOn(A, 'sunday1', 1.6), glowOn(A, 'monday2', 1.6))}
-          slots={{ core: { o: 1, labelO: 1 } }} bb={{ o: 1, p: 1, lights: 1, pulse: 1, hi: Math.max(glowOn(A, 'backbone0', 1.6), pp(A, 'line4', 0.3)) }} names={{ idf: 1 }}
+          slots={{ core: { o: 1, labelO: 1 } }} bb={{ o: 1, p: 1, lights: 1, pulse: 1, hi: glowOn(A, 'backbone0', 1.6) }} names={{ idf: 1 }}
           printer={{ room: 7, o: 1, solid, hi: Math.max(glowOn(A, 'printer0', 1.6), glowOn(A, 'notices1', 1.6)) }}>
           <Dev type="pc" x={pc[0]} y={pc[1]} s={P ? 0.55 : 0.72} t={t} reduced={R} stroke={PRI} o={mix(1, 0.4, dark)} />
         </HqNight>
@@ -1078,8 +1151,21 @@ function TuesdayAgain({ A, P }) {
           {row('backout: 10, 20, 50', 'backout2', 'monday2', { hi: glowOn(A, 'backout2', 1.4) })}
         </Ticket>
       )}
-      <NightBoard P={P} form="single" at={P ? [151, 588] : [688, 448]} o={1 - bye} cards={[null, null, null, { p: pp(A, 'question2', 0.35), hi: Math.max(glowOn(A, 'question2', 1.2), glowOn(A, 'changed2', 2.2)), ans: 'CR-1042', ansP: pp(A, 'changed2', 0.2), next: A.on('changed2') ? 0 : 1, ok: pp(A, 'changed2', 0.25, 0.1) }]} />
-      {burstAt(A, 'changed2', P ? 381 : 892, P ? 589 : 449, 13)}
+      <QCard P={P} box={qBox} o={pp(A, 'question2', 0.35) * (1 - bye)} q="What changed?" ans="CR-1042" ansP={pp(A, 'changed2', 0.15)} ok={pp(A, 'changed2', 0.2)} hi={Math.max(glowOn(A, 'question2', 1.2), glowOn(A, 'changed2', 2.2))} />
+      {burstAt(A, 'changed2', qBox[0] + 124, qBox[1] + qBox[3] - 20, 13)}
+      {cmdK > 0.001 && (
+        <g opacity={cmdK} data-obj="the command">
+          <Glow x={cmdBox[0]} y={cmdBox[1]} w={cmdBox[2]} h={cmdBox[3]} k={glowOn(A, 'line4', 1.4)} rx={12} />
+          <rect x={cmdBox[0]} y={cmdBox[1]} width={cmdBox[2]} height={cmdBox[3]} rx="12" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+          {P && <Txt x={cX} y={cY[0]} s={cs} w={700} anchor="start" mono>{cmd1}</Txt>}
+          <Txt x={cX} y={cY[1]} s={cs} w={700} anchor="start" mono>{cmd2.trimEnd()}</Txt>
+          <rect x={cX + cmd2.length * cwid - 6} y={cY[1] - cs - 2} width={3 * cwid + 12} height={cs + 12} rx="6" fill={wordK > 0.01 ? tint(safeK > 0.5 ? OK : WARN, 24 * wordK) : 'none'} stroke={safeK > 0.5 ? OK : WARN} strokeWidth="2.6" strokeDasharray={wordK > 0.5 ? undefined : '6 5'} />
+          <Txt x={cX + cmd2.length * cwid} y={cY[1]} s={cs} w={900} anchor="start" mono o={wordK}>add</Txt>
+          <Txt x={cX + (cmd2.length + 4) * cwid} y={cY[1]} s={cs} w={700} anchor="start" mono>70</Txt>
+          <Glow x={cX + cmd2.length * cwid - 6} y={cY[1] - cs - 2} w={3 * cwid + 12} h={cs + 12} k={glowOn(A, 'word4', 1.6)} pad={4} />
+          <TLine x={P ? 270 : 480} y={cmdBox[1] + cmdBox[3] + 46} text="just a change" o={pp(A, 'just4', 0.15)} anchor="middle" s={28} w={900} hi={glowOn(A, 'just4', 2)} />
+        </g>
+      )}
       {/* five habits, one card each */}
       {habitsO > 0.001 && A.on('five3') && (
         <g opacity={habitsO}>

@@ -293,7 +293,7 @@ const LESSON_3_1 = {
         // b4
         {
           say: 'One more thing about the exam. Many of these questions give you a situation and ask which document or process fits. So for every page we add to the binder today, ask two things. What question does it answer? And what does it leave out?',
-          cues: { exam4: 'exam', qs4: 'questions', fits4: 'fits', binder4: 'binder', answer4: 'answer', leave4: 'leave' },
+          cues: { exam4: 'exam', qs4: 'questions', fits4: 'fits', binder4: 'binder', answer4: 'question', leave4: 'leave' },
         },
       ],
     },
@@ -348,12 +348,12 @@ const LESSON_3_1 = {
         // b1
         {
           say: 'Here\'s the one for IDF-2. The patch panel, at U seven. Our switch, IDF2SW, at U five. The fiber panel at three, and the battery backup at the bottom. So you can plan. Is there space for one more switch? Is there a free outlet on the PDU, the rack\'s power strip? And is there room for the air to move?',
-          cues: { idf21: 'idf2', patch1: 'patch', five1: 'five', fiber1: 'fiber', battery1: 'battery', space1: 'space', pdu1: 'pdu', air1: 'air' },
+          cues: { idf21: 'idf2', patch1: 'patch', five1: 'five', fiber1: 'fiber', battery1: 'battery', space1: 'space', outlet1: 'outlet', pdu1: 'pdu', strip1: 'power', air1: 'air' },
         },
         // b2
         {
           say: 'And you can talk to somebody who\'s standing there. You both have the same drawing. You say: the switch at U five. And their hand goes to the right box. What it leaves out is where each cable goes after it leaves the rack.',
-          cues: { talk2: 'talk', same2: 'same', five2: 'five', hand2: 'hand', leaves2: 'leaves' },
+          cues: { talk2: 'talk', same2: 'same', five2: 'five', hand2: 'hand', leaves2: 'leaves', goes2: 'cable' },
           sfx: [['tick', 'hand2']],
         },
         // b3
@@ -383,7 +383,7 @@ const LESSON_3_1 = {
         // b0
         {
           say: 'Let me show you all four working together. It\'s an ordinary day, and a vet calls. Floor2PC, the computer in room two-fourteen, can\'t reach the records server. Everybody else can. Only this PC can\'t. Four documents, four questions, and one fault to find.',
-          cues: { four0: 'four', vet0: 'vet', records0: 'records', everybody0: 'everybody', only0: 'only', questions0: 'questions', pc0: 'floor2pc' },
+          cues: { four0: 'four', vet0: 'vet', records0: 'records', everybody0: 'everybody', only0: 'only', questions0: 'questions', pc0: 'floor2pc', rm0: 'room' },
           sfx: [['buzz', 'vet0']],
         },
         // b1
@@ -444,7 +444,7 @@ const LESSON_3_1 = {
         // b4
         {
           say: 'Two more things from chapter two point two go here. Port channels: several links bundled into one. And what spanning tree decided: which switch is the root, and which port is blocked. So you open this page to see how far a VLAN reaches, or where a loop could form. What does it leave out? Routing. You can see VLAN ten and VLAN twenty. You can\'t see how anything gets from one to the other.',
-          cues: { channels4: 'channels', root4: 'root', blocked4: 'blocked', reaches4: 'reaches', loop4: 'loop', lv4: 'leave', routing4: 'routing', ten4: 'ten', twenty4: 'twenty', one4: 'one' },
+          cues: { channels4: 'channels', root4: 'root', blocked4: 'blocked', reaches4: 'reaches', loop4: 'loop', lv4: 'leave', routing4: 'routing', ten4: 'ten', twenty4: 'twenty', one4: 'one#2' },
         },
         // b5
         {
@@ -526,7 +526,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'You\'ll also hear a bigger name: configuration management database, or CMDB. Careful: here, configuration means more than a switch\'s settings. It\'s the inventory, plus how the pieces depend on each other. IDF2SW hangs off CoreSW, and the second floor\'s phones hang off IDF2SW. So if that switch fails, you can see who\'s going to call you.',
-          cues: { lng3: 'bigger', database3: 'database', cmdb3: 'cmdb', settings3: 'settings', pieces3: 'pieces', hangs3: 'hangs', phones3: 'phones', fails3: 'fails', call3: 'call', plus3: 'inventory' },
+          cues: { lng3: 'bigger', database3: 'database', cmdb3: 'cmdb', settings3: 'settings', pieces3: 'pieces', hangs3: 'hangs', phones3: 'phones', fails3: 'fails', call3: 'call', plus3: 'inventory', conf3: 'configuration#2' },
         },
         // b4
         {
@@ -555,7 +555,7 @@ const LESSON_3_1 = {
         // b2
         {
           say: 'Here\'s the one that bites quietly. The clinic\'s firewall has a signature subscription. Signatures are descriptions of known attacks, and new ones arrive all the time. Say nobody renews it. The firewall doesn\'t stop. Traffic keeps passing, and everything looks fine. But no new signatures arrive, so a new attack can walk straight through. The early warning was a date, sitting in the inventory.',
-          cues: { firewall2: 'firewall', learns2: 'signatures', renews2: 'renews', passing2: 'passing', fine2: 'fine', walk2: 'walk', date2: 'date', nosig2: 'signatures#2' },
+          cues: { firewall2: 'firewall', learns2: 'signatures', renews2: 'renews', passing2: 'passing', fine2: 'fine', walk2: 'walk', date2: 'date', nosig2: 'signatures#2', sub2: 'subscription' },
         },
         // b3
         {
@@ -608,7 +608,7 @@ const LESSON_3_1 = {
         {
           pin: { type: 'exam', at: 'bottom' },
           say: 'On the exam: which devices run this version, or how fast will this one be replaced? That\'s the asset inventory. A license you have to renew is a subscription. One you buy once is perpetual.',
-          cues: { run4: 'run', inventory4: 'inventory', renew4: 'renew', perpetual4: 'perpetual' },
+          cues: { run4: 'run', replaced4: 'replaced', inventory4: 'inventory', renew4: 'renew', perpetual4: 'perpetual' },
         },
       ],
     },
@@ -639,7 +639,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'They have the same address. Dot forty sits inside CoreSW\'s DHCP pool, or scope: the addresses it hands out by itself. And the tablet already had it. It was only asleep when somebody checked. No answer doesn\'t mean nobody\'s home. So now a computer sends its ARP question, who has dot forty, and both of them answer. Traffic goes to one, then the other, and each keeps dropping out.',
-          cues: { same3: 'same', pool3: 'pool', scope3: 'scope', asleep3: 'asleep', home3: 'home', arp3: 'arp', both3: 'both', traffic3: 'traffic', drop2: 'dropping' },
+          cues: { same3: 'same', pool3: 'pool', scope3: 'scope', hands3: 'hands', asleep3: 'asleep', home3: 'home', arp3: 'arp', both3: 'both', traffic3: 'traffic', drop2: 'dropping' },
         },
         // b4
         {
@@ -718,7 +718,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'And here\'s where the pizza helps the most. A free pizza doesn\'t save a party that\'s already ruined. A credit on your bill doesn\'t pay for an afternoon of canceled appointments. The SLA tells you what to expect. It doesn\'t stop the failure. That part is still your job.',
-          cues: { piz3: 'pizza', party3: 'party', ruined3: 'ruined', credit3: 'credit', appointments3: 'appointments', expect3: 'expect', stop3: 'stop', job3: 'job' },
+          cues: { piz3: 'pizza', party3: 'party', ruined3: 'ruined', credit3: 'credit', appointments3: 'appointments', expect3: 'expect', stop3: 'stop', job3: 'part' },
         },
         // b4
         {
@@ -763,7 +763,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'People call ninety-nine point nine three nines. You may also see it per year. I wouldn\'t learn a table. Learn one line: three nines, forty-three minutes a month. Twelve of those is almost nine hours a year. Then move by ten. Four nines: divide by ten, and it\'s about fifty-three minutes. Five nines, divide again: about five minutes.',
-          cues: { three3: 'three', year3: 'year', line3: 'line', ft3: 'fortythree', hours3: 'hours', move3: 'move', div3: 'divide', less3: 'ten#2', fiftythree3: 'fiftythree', again3: 'again', five3k2: 'five#2', twelve3: 'twelve' },
+          cues: { three3: 'three', year3: 'year', line3: 'line', ft3: 'fortythree', hours3: 'hours', move3: 'move', div3: 'divide', less3: 'ten#2', fiftythree3: 'fiftythree', again3: 'again', fivenines3: 'five', five3k2: 'about#2', twelve3: 'twelve' },
         },
       ],
     },
@@ -872,7 +872,7 @@ const LESSON_3_1 = {
         // b1
         {
           say: 'Two things trip people up. The first: the numbers are negative. On this scale, zero doesn\'t mean nothing. It means exactly one milliwatt. What reaches your laptop is a tiny part of that, so it lands below zero. And that means closer to zero is stronger. Minus fifty beats minus seventy, even though seventy looks bigger.',
-          cues: { negative1: 'negative', zer1: 'nothing', mw1: 'milliwatt', tiny1: 'tiny', below1: 'below', closer1: 'closer', fifty1: 'fifty', seventy1: 'seventy', looks1: 'looks' },
+          cues: { negative1: 'negative', zer1: 'nothing', exact1: 'exactly', mw1: 'milliwatt', tiny1: 'tiny', below1: 'below', closer1: 'closer', fifty1: 'fifty', seventy1: 'seventy', looks1: 'looks' },
         },
         // b2
         {
@@ -908,7 +908,7 @@ const LESSON_3_1 = {
         // b1
         {
           say: 'Predictive comes first, before anything is installed. You give the software your floor plan, and what the walls are made of. It works out how many access points you need, and where. But nobody has measured anything yet. If you tell it the wrong wall, it draws you the wrong map.',
-          cues: { predictive1: 'predictive', software1: 'software', made1: 'made', points1: 'points', measured1: 'measured', wrong1: 'wrong' },
+          cues: { predictive1: 'predictive', software1: 'software', made1: 'made', points1: 'points', where1: 'where', measured1: 'measured', wrong1: 'wrong' },
         },
         // b2
         {
@@ -954,7 +954,7 @@ const LESSON_3_1 = {
         // b3
         {
           say: 'Last, the active survey. Somebody walks the corridor on a Wi-Fi call, and the call stays clear. And then the heat maps go in the binder, because they\'re the baseline. When somebody says the Wi-Fi was better last year, you can measure again, and compare.',
-          cues: { active3: 'active', corr3: 'corridor', clear3: 'clear', binder3: 'binder', baseline3: 'baseline', bett3: 'better', compare3: 'compare' },
+          cues: { active3: 'active', corr3: 'corridor', clear3: 'clear', binder3: 'binder', baseline3: 'baseline', bett3: 'better', meas3: 'measure', compare3: 'compare' },
         },
         // b4
         {
@@ -978,7 +978,7 @@ const LESSON_3_1 = {
         // b1
         {
           say: 'Which closet? The physical diagram: the second floor hangs off IDF-2, the storeroom in the middle of the floor. Which box? The rack diagram: U five. And what\'s it plugged into? The layer one diagram: gig zero slash one, over fiber, to CoreSW. That\'s the first question answered, before they\'ve climbed the stairs.',
-          cues: { physical1: 'physical', storeroom1: 'storeroom', rack1: 'rack', five1: 'five', layer1: 'layer', gig1: 'gig', coresw1: 'coresw', answered1: 'answered', stairs1: 'stairs' },
+          cues: { physical1: 'physical', storeroom1: 'storeroom', rack1: 'rack', five1: 'five', layer1: 'layer', gig1: 'gig', fib1: 'fiber', coresw1: 'coresw', answered1: 'answered', stairs1: 'stairs' },
         },
         // b2
         {
@@ -998,7 +998,7 @@ const LESSON_3_1 = {
         // b5
         {
           say: 'Two forty. The second floor\'s lights come on. Forty minutes, and the technician writes down what was wrong and what they did. What changed? That\'s the storm\'s last question, and it\'s for next class. Nobody was a genius tonight. Weeks ago, on a quiet afternoon, somebody wrote down what we have. And every time something moved, they fixed the page. After Lab thirty-eight, that somebody is you.',
-          cues: { forty5: 'forty', lights5: 'lights', writes5: 'writes', did5: 'did', chg5: 'changed', nxt5: 'next', gen5: 'genius', quiet5: 'quiet', thirtyeight5: 'thirtyeight', fixed5: 'fixed' },
+          cues: { forty5: 'forty', lights5: 'lights', writes5: 'writes', did5: 'did', chg5: 'changed', nxt5: 'next', gen5: 'genius', quiet5: 'quiet', wrote5: 'wrote', thirtyeight5: 'thirtyeight', fixed5: 'fixed' },
           sfx: [['chime', 'lights5'], ['thud', 'did5']],
         },
       ],

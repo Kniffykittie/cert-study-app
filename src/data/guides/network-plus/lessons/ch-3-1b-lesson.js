@@ -270,7 +270,7 @@ const LESSON_3_1B = {
         // b3
         {
           say: 'Here\'s the memory aid I use. At end of life, it leaves the store. At end of support, nobody picks up the phone. The store first, the help last. One warning, once you have that: some vendors call the first date end of sale, and some even shorten it to EOS too. So read the words, not the letters.',
-          cues: { store3: 'store', sale3: 'sale', eos3: 'eos', letters3: 'letters', phone3: 'phone', first3: 'first', last3: 'last' },
+          cues: { store3: 'store', sale3: 'sale', eos3: 'eos', vendors3: 'vendors', words3: 'words', phone3: 'phone', first3: 'first', last3: 'last' },
         },
         // b4
         {
@@ -331,7 +331,7 @@ const LESSON_3_1B = {
         // b5
         {
           say: 'So erase both, restart it, and it comes up blank. Wiping a server\'s disk is called sanitizing, and it has three levels. Clear means you overwrite it. Purge goes deeper, with an erase command built into the drive, for example, so that even a specialist lab can\'t get the data back. And destroy means you shred it, or crush it. The more private the data, the further down that list you go.',
-          cues: { both5: 'both', blank5: 'blank', disk5: 'disk', three5: 'three', clear5: 'clear', purge5: 'purge', lab5: 'lab', destroy5: 'destroy', private5: 'private', sanitizing5: 'sanitizing' },
+          cues: { both5: 'both', blank5: 'blank', disk5: 'disk', three5: 'three', clear5: 'clear', purge5: 'purge', lab5: 'lab', destroy5: 'destroy', private5: 'private', sanitizing5: 'sanitizing', command5: 'command', back5: 'back' },
         },
         // b6
         {
@@ -515,13 +515,13 @@ const LESSON_3_1B = {
         // b1
         {
           say: 'Let\'s rewind, to before that Tuesday, as if nobody had typed anything yet. This time, the printer gets a ticket: change request ten forty-two. Following that ticket, from the first request to the end, is what the objective calls request process tracking. It goes through eight stages. They\'re for any change, not only software, and I\'ll stamp them one at a time.',
-          cues: { rewind1: 'rewind', typed1: 'typed', ticket1: 'ticket', ten1: 'ten', tracking1: 'tracking', steps1: 'software', stages1: 'eight', stamp1: 'stamp' },
+          cues: { rewind1: 'rewind', typed1: 'typed', ticket1: 'ticket', ten1: 'ten', first1: 'first', tracking1: 'tracking', steps1: 'software', stages1: 'eight', stamp1: 'stamp' },
         },
         // b2
         {
           say: 'Stage one, the request. What, why, who\'s asking, and where. What: add VLAN seventy for printers, and carry it upstairs. Why: printers get a network of their own. Who: the practice manager. Where: two switches, CoreSW and IDF2SW.',
           cues: { request2: 'request', what2: 'what', seventy2: 'seventy', upstairs2: 'upstairs', own2: 'own', manager2: 'manager', two2: 'two' },
-          sfx: [['pop', 'request2']],
+          sfx: [['pop', 'two2', 1.3]],
         },
         // b3
         {
@@ -597,7 +597,7 @@ const LESSON_3_1B = {
         // b6
         {
           say: 'Now ping again. The first tries can still time out, for up to about half a minute, while spanning tree, the switches\' loop protection, settles. Then it answers. If you chose to put it back, that\'s the right order: service first, reasons second.',
-          cues: { ping6: 'ping', first6: 'first', half6: 'half', settles6: 'settles', answers6: 'answers', service6: 'service', reasons6: 'reasons' },
+          cues: { ping6: 'ping', first6: 'first', half6: 'half', tree6: 'tree', settles6: 'settles', answers6: 'answers', service6: 'service', reasons6: 'reasons' },
           sfx: [['chime', 'answers6']],
         },
       ],
@@ -617,7 +617,7 @@ const LESSON_3_1B = {
         // b1
         {
           say: 'The guard doesn\'t add seventy to the old list. The old list goes in the trash. That\'s the whole trap: the command replaces the list. It doesn\'t add to it. So ten, twenty, and fifty are turned away at the door, and the second floor goes dark.',
-          cues: { add1: 'add', trash1: 'trash', replaces1: 'replaces', ten1: 'ten', away1: 'away', dark1: 'dark' },
+          cues: { add1: 'add', trash1: 'trash', replaces1: 'replaces', notadd1: 'add#2', ten1: 'ten', away1: 'away', dark1: 'dark' },
         },
         // b2
         {
@@ -627,7 +627,7 @@ const LESSON_3_1B = {
         // b3
         {
           say: 'Now the old list is on the door again, and you want one more name on it. You met the command in chapter two point two: switchport trunk allowed vlan add seventy. One extra word, and all four are on the list. In Lab thirty-nine, you\'ll type both: the line that breaks the floor, and the one that doesn\'t.',
-          cues: { old3: 'old', name3: 'name', two3: 'two', switchport3: 'switchport', add3: 'add', extra3: 'extra', four3: 'four', lab39: 'thirtynine' },
+          cues: { old3: 'old', name3: 'name', two3: 'two', switchport3: 'switchport', add3: 'add', extra3: 'extra', four3: 'four', lab39: 'thirtynine', breaks3: 'breaks' },
         },
         // b4
         {
@@ -723,7 +723,7 @@ const LESSON_3_1B = {
         // b3
         {
           say: 'So a backup helps you twice. After a bad change, you restore it. And when something went wrong at some point this week, you lay two nights side by side, and the difference is the change. In last class\'s storm, the technician needed the settings from before the lights went out. That\'s a then question, so it\'s last night\'s backup.',
-          cues: { twice3: 'twice', bad3: 'bad', restore3: 'restore', week3: 'week', side3: 'side', difference3: 'difference', storm3: 'storm', backup3b: 'backup#2', start3: 'before', thenq3: 'then' },
+          cues: { twice3: 'twice', bad3: 'bad', restore3: 'restore', week3: 'week', side3: 'side', difference3: 'difference', storm3: 'storm', backup3b: 'backup#2', start3: 'before', thenq3: 'then', settings3: 'settings' },
         },
         // b4
         {
@@ -738,7 +738,7 @@ const LESSON_3_1B = {
         // b6
         {
           say: 'And here\'s how they work together. A new access switch arrives. You build it from golden, and then give it its own name and address. From that moment it\'s in production, and it gets backed up each night, and before each change.',
-          cues: { new6: 'new', golden6: 'golden', name6: 'name', production6: 'production', night6: 'night', change6: 'change' },
+          cues: { new6: 'new', golden6: 'golden', name6: 'name', production6: 'production', night6: 'night', change6: 'change', before6: 'before' },
         },
       ],
     },
@@ -806,7 +806,7 @@ const LESSON_3_1B = {
         // b2
         {
           say: 'Run it on IDF2SW. Lines one to five, all there. Line six: PortFast, yes, so a PC gets online without the spanning tree wait. BPDU guard, no. And that matters. BPDU guard shuts a desk port when a BPDU comes in, a spanning tree message. That means somebody plugged in a switch. Without the guard, that switch could cause trouble on the whole floor.',
-          cues: { run2: 'run', five2: 'five', portfast2: 'portfast', no2: 'no', matters2: 'matters', shuts2: 'shuts', without2: 'without', floor2: 'floor', wait2: 'wait', msg2: 'message', plugged2: 'plugged' },
+          cues: { run2: 'run', five2: 'five', portfast2: 'portfast', no2: 'no', matters2: 'matters', shuts2: 'shuts', without2: 'without#2', floor2: 'floor', wait2: 'wait', msg2: 'message', plugged2: 'plugged', online2: 'online', comes2b: 'comes', trouble2: 'trouble', whole2: 'whole' },
           sfx: [['tick', 'five2']],
         },
         // b3
@@ -847,7 +847,7 @@ const LESSON_3_1B = {
         // b1
         {
           say: 'One evening, a cook adds more salt, and tells nobody. That\'s drift: the plate no longer matches the card, and the photos show you which night it began. But the picture has a limit. Two plates of one dish should be identical. Two switches share the recipe, and still differ: each has its own name and address on top.',
-          cues: { salt1: 'salt', drift1: 'drift', photos1: 'photos', limit1: 'limit', identical1: 'identical', switches1: 'switches', name1: 'name', top1: 'top', differ1: 'differ' },
+          cues: { salt1: 'salt', drift1: 'drift', photos1: 'photos', limit1: 'limit', identical1: 'identical', switches1: 'switches', name1: 'name', top1: 'top', differ1: 'differ', share1: 'share' },
         },
         // b2
         {
@@ -860,7 +860,7 @@ const LESSON_3_1B = {
           cues: { try3: 'try', spare3: 'spare', comes3: 'comes', never3: 'never', hope3: 'hope', plan3: 'plan', three3b: 'three' },
         },
         // b4 (exam pin)
-        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: production is what\'s running now. A backup is a saved copy from a point in time. Golden, also called the baseline, is the approved standard. A difference from golden that nobody recorded is drift.' },
+        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: production is what\'s running now. A backup is a saved copy from a point in time. Golden, also called the baseline, is the approved standard. A difference from golden that nobody recorded is drift.', cues: { production4: 'production', saved4: 'backup', approved4: 'golden' } },
       ],
     },
     {
@@ -878,12 +878,12 @@ const LESSON_3_1B = {
         // b1
         {
           say: 'Which switch port does this wall jack use? That\'s a document, the one that lists both ends of a cable. The cable map. Two devices end up with the same address. Which record prevents that? A document again, the one that says who has each address. IPAM. How much uptime did the provider promise? Still a document, the one with numbers in it. The SLA.',
-          cues: { jack1: 'jack', document1: 'document', map1: 'map', same1: 'same', ipam1: 'ipam', uptime1: 'uptime', sla1: 'sla', document2: 'document#2', document3: 'document#3' },
+          cues: { jack1: 'jack', document1: 'document', map1: 'map', same1: 'same', ipam1: 'ipam', uptime1: 'uptime', sla1: 'sla', document2: 'document#2', document3: 'document#3', both1: 'both', who1: 'who', numbers1: 'numbers' },
         },
         // b2
         {
           say: 'Which switches stop getting patches this year? That\'s a life cycle question, and the clue is patches. End of support, and the dates are in your inventory. An old router has to leave, without its passwords? Life cycle again. Decommissioning. A change has to be reviewed, and possible to undo? There, the family is the answer. Change management.',
-          cues: { patches2: 'patches', life2: 'life', support2: 'support', router2: 'router', decommissioning2: 'decommissioning', reviewed2: 'reviewed', management2: 'management', life2b: 'life#2', family2: 'family' },
+          cues: { patches2: 'patches', life2: 'life', support2: 'support', router2: 'router', decommissioning2: 'decommissioning', reviewed2: 'reviewed', management2: 'management', life2b: 'life#2', family2: 'family', clue2: 'patches#2', dates2: 'inventory' },
         },
         // b3
         {
@@ -926,7 +926,7 @@ const LESSON_3_1B = {
         // b4
         {
           say: 'At the start of class, three things were missing. Now the plan is reviewed. It\'s tested. And there\'s a way back. And that line has the word it was missing. It isn\'t dangerous anymore. It\'s just a change.',
-          cues: { three4: 'three', reviewed4: 'reviewed', tested4: 'tested', way4: 'way', line4: 'line', just4: 'just', word4: 'word' },
+          cues: { three4: 'three', reviewed4: 'reviewed', tested4: 'tested', way4: 'way', line4: 'line', just4: 'just', word4: 'word', anymore4: 'anymore' },
           sfx: [['chime', 'just4']],
         },
       ],

@@ -6,7 +6,7 @@
 //   reviewer at stage 4, the full ticket, and the eight stamps split at a keyboard
 // Colours: red only while floor 2 is really cut off (window b3 «cut» to b5 «fifty»); amber = the dangerous line, a what-if, the
 // replay; a neutral ✕ = turned away by the list, or an option not taken.
-// From the moment the command has run (window b2) a gray cover with a "?" hides the allowed list; `replaces` shows what it became.
+// From the moment the command has run (window b2) a gray cover with a "?" (plain from b4 on) hides the allowed list; `replaces` shows what it became.
 // The command is never readable before window b2 «Switchport»: gray bars stand in for it.
 import { KIT, registerAnims } from '@/components/guide/LessonAnims'
 import { Glyph } from '@/components/guide/lessonAnims/np-1-2'
@@ -110,11 +110,11 @@ function Note({ box, k = 0, o = 1, lines = [], p = 1, at, size = 60, hi = 0, q =
 // text + typed; bars 0..1 = the covered line: gray word-shaped bars that `typed` replaces one by one; edge 'warn' | 'plain';
 // dash = an empty dashed place; ok = a gray ✓ at its top right; ring = [word, 0..1]; lineO.
 const cmdBox = P => (P ? { x: 28, y: 548, w: 484, h: 78 } : { x: 60, y: 444, w: 500, h: 72 })
-function CmdLine({ P, o = 1, dash = 0, promptO = 1, text = '', typed = 1, lineO = 1, bars = 0, barsText = '', barsHi = 0, edge = 0, edgeHi = 0, ok = 0, ring, cursor = 0, hi = 0, wordHi, dy = 0 }) {
+function CmdLine({ P, o = 1, dash = 0, promptO = 1, text = '', typed = 1, lineO = 1, bars = 0, barsText = '', barsHi = 0, edge = 0, edgeHi = 0, ok = 0, ring, cursor = 0, hi = 0, wordHi, dy = 0, prompt = PROMPT }) {
   if (!(o > 0.001)) return null
   const B = cmdBox(P), s = P ? 19 : 20, base = B.y + (P ? 59 : 56)
   const lines = [{ text, y: base, typed, o: lineO, marks: [...(ring ? [{ sub: ring[0], kind: 'ring', o: clamp(ring[1]), c: PURPLE }] : []), ...(wordHi ? [{ sub: wordHi[0], kind: 'hl', o: clamp(wordHi[1]) }] : [])] }]
-  const G = cmdGeo({ P, ...B, s, lines, prompt: PROMPT })
+  const G = cmdGeo({ P, ...B, s, lines, prompt })
   const shown = clamp(typed) * String(text).length
   const words = []
   if (bars > 0.001) { let i = 0; for (const w of barsText.split(' ')) { words.push([i, w.length]); i += w.length + 1 } }
@@ -124,7 +124,7 @@ function CmdLine({ P, o = 1, dash = 0, promptO = 1, text = '', typed = 1, lineO 
       <Glow box={box} k={hi} />
       {dash > 0.001 && <rect x={B.x} y={B.y} width={B.w} height={B.h} rx="10" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="8 7" opacity={dash} />}
       <g opacity={1 - dash}>
-        <CmdCard P={P} {...B} s={s} lines={lines} prompt={PROMPT} promptO={promptO} />
+        <CmdCard P={P} {...B} s={s} lines={lines} prompt={prompt} promptO={promptO} />
         {edge > 0.001 && <rect x={B.x} y={B.y} width={B.w} height={B.h} rx="10" fill="none" stroke={WARN} strokeWidth="3" opacity={clamp(edge)} />}
         {edgeHi > 0.001 && <rect x={B.x - 6} y={B.y - 6} width={B.w + 12} height={B.h + 12} rx="15" fill="none" stroke={WARN} strokeWidth="3.4" opacity={clamp(edgeHi)} />}
         {words.map(([at, n], i) => {
@@ -228,9 +228,9 @@ function ChangeWindow({ A, P }) {
   const closedO = io(A, 'closed0', 'closed0', 0.35, 0.4, 0, 2.2)
   const closedK = Number.isFinite(A.since('closed0')) && !A.reduced ? 6 * Math.exp(-1.6 * Math.max(0, A.since('closed0'))) * Math.sin(5 * A.since('closed0')) : 0
   // ---- b1–b2: the weak spot, the note, the covered line
-  const stepO = A.p('weak1', 0.35) * (1 - A.p('covering2', 0.35))
+  const planO = A.p('weak1', 0.35) * (1 - A.p('covering2', 0.35)), plan = miniPlan(P), noteBox = P ? [28, 466, 512, 534] : [590, 444, 910, 512]
   const cmdIn = A.p('command1', 0.4), solid = A.p('types1', 0.3)
-  const noteIn = A.p('sticky1', 0.35), noteOpen = A.p('seventy1', 0.45, -0.25), noteP = A.p('seventy1', 1.3, 0.1, lin)
+  const noteIn = A.p('sticky1', 0.25), fly = smooth(A.p('sticky1', 0.7, 0.3, lin)), noteFrom = [noteBox[0] + 30, (noteBox[1] + noteBox[3]) / 2], noteOpen = A.p('seventy1', 0.45, -0.25), noteP = A.p('seventy1', 1.3, 0.1, lin)
   const noteFold = A.p('covering2', 0.4), noteO = noteIn * (1 - A.p('covering2', 0.3, 0.35))
   const bars = A.p('sounds1', 0.9, -0.5, lin)
   const typed2 = A.p('switchport2', 2.7, -0.1, lin)
@@ -248,14 +248,14 @@ function ChangeWindow({ A, P }) {
   const lost = 'Request timed out.'
   const lostO = 1 - A.p('next4', 0.4)
   // ---- the clock
-  const times = [[1, '9:00'], [A.p('verify3', 0.5), '9:41'], [A.p('minute3', 0.5), '9:42'], [A.p('next4', 0.5, 0.3), '9:43'], [A.p('answers6', 0.5), '9:44']]
+  const times = [[1, '9:00'], [A.p('monitorserver0', 0.5), '9:25'], [A.p('backbone1', 0.5), '9:40'], [A.p('#2', 0.5), '9:41'], [A.p('clock3', 0.5, 0.1), '9:42'], [A.p('next4', 0.5, 0.3), '9:43'], [A.p('answers6', 0.5), '9:44']]
   // ---- b4–b5: three next moves; the backout row
   const boxes = P ? [[28, 464, 512, 514], [28, 524, 512, 574], [28, 584, 512, 634]] : [[60, 446, 306, 510], [326, 446, 628, 510], [648, 446, 900, 510]]
   const cIn = ['work4', 'better4', 'back4'].map((k, i) => A.p(k, i === 2 ? 0.25 : 0.4, i === 2 ? -0.1 : 0))
   const okC = A.p('put5', 0.35)
   const aO = cIn[0] * (1 - A.p('wait5', 0.45, 0.15)), bO = cIn[1] * (1 - A.p('guess5', 0.4, 0.55))
   const morph = smooth(A.p('backout5', 0.55, 0, lin)), slide = smooth(A.p('think5', 0.5, -0.35, lin))
-  const rowMid = P ? [28, 510, 512, 570] : [320, 444, 640, 512], rowEnd = P ? [28, 474, 512, 534] : [590, 444, 910, 512]
+  const rowMid = P ? [28, 510, 512, 570] : [320, 450, 640, 516], rowEnd = P ? [28, 474, 512, 534] : [590, 450, 910, 516]
   const rowBox = mixBox(mixBox(boxes[2], rowMid, morph), rowEnd, slide)
   const rowO = cIn[2] * (1 - A.p('ping6', 0.4))
   const rowTx = clamp(morph * 2 - 1)
@@ -284,7 +284,7 @@ function ChangeWindow({ A, P }) {
       <SmallNet
         P={P} t={t} reduced={A.reduced} geo="trio"
         nodes={{ CoreSW: { hi: bmp(A, 'seventy0', 1.2) }, Floor2PC: { hi: Math.max(bmp(A, 'pings3', 1.2), bmp(A, 'answers6', 1.2)) } }}
-        links={{ up: { hi: Math.max(bmp(A, 'backbone1', 1.8), bmp(A, 'settles6', 1.2)) } }}
+        links={{ up: { hi: Math.max(bmp(A, 'backbone1', 1.8), bmp(A, 'tree6', 1.6), bmp(A, 'settles6', 1.2)) } }}
         uplink={{ lights: 1, blink: waiting ? 1 : 0 }}
         trunk={{ allowed: ['10', '20', '50'], os: [0, 1, 2].map(() => 1 - clamp(cover * 2 - 1)), pill: cover, hi: bmp(A, 'fifty5', 1.2), core: chip70, coreOk: good0, coreHi: bmp(A, 'seventy0', 1.4) }}
         dark={{ idf: dark * (1 - 0.35 * bmp(A, 'tuesday3', 1.3)), dot: 1 - A.p('fifty5', 0.35) }}
@@ -295,7 +295,7 @@ function ChangeWindow({ A, P }) {
           { pts: pingPts(P, true), q: go * (1 - back), o: goO },
         ]}
       />
-      <Txt x={dx} y={(P ? 253 : 273) + 8} s={P ? 21 : 22} w={900} o={clamp(cover * 2 - 1)}>?</Txt>
+      <Txt x={dx} y={(P ? 253 : 273) + 8} s={P ? 21 : 22} w={900} o={clamp(cover * 2 - 1) * (1 - A.p('next4', 0.3))}>?</Txt>
       {cutPulse > 0.001 && <g opacity={cutPulse * cut}><circle cx={dx} cy={dy} r={24 + 5 * cutPulse} fill="none" stroke={FAULT} strokeWidth="3" /><circle cx={idf.x + idf.half[0]} cy={idf.y - idf.half[1]} r={13 + 4 * cutPulse} fill="none" stroke={FAULT} strokeWidth="3" /></g>}
       {b === 6 && burstAt(A, 'answers6', pc.x, pc.y, 34)}
       {/* the sign on the door of a closed clinic */}
@@ -318,13 +318,15 @@ function ChangeWindow({ A, P }) {
       <OkDot x={srv[0] + 28} y={srv[1] - 31} r={11} o={good0 * (1 - out3)} />
       {b === 0 && cards.map((c, i) => c.o > 0.001 && <g key={i} transform={`translate(${c.x} ${c.y}) scale(${c.k})`}><ConfigCard P={P} x={-23} y={-24} w={46} h={48} o={c.o} /></g>)}
       {/* the plan's third step */}
-      {!P && stepO > 0.001 && <StepTag x={69} y={433} o={stepO} hi={bmp(A, 'third1', 1.5)} />}
+      <MiniPlan P={P} o={planO} third={A.p('third1', 0.3)} hi={bmp(A, 'third1', 1.5)} />
       <CmdLine
         P={P} o={firstCmd} dash={1 - solid} promptO={solid} text={CMD} typed={typed2} bars={bars} barsText={CMD} barsHi={bmp(A, 'covering2', 1.7)}
         cursor={solid * blink * (1 - A.p('error2', 0.2))} ok={A.p('good2', 0.35)} edge={A.p('meant2', 0.3, -0.1)} edgeHi={bmp(A, 'changed3', 1.5)}
       />
-      <Note box={P ? [28, 466, 512, 534] : [590, 444, 910, 512]} k={noteOpen * (1 - noteFold)} o={noteO} p={noteP} lines={['allow VLAN 70', 'on the backbone']} dy={-26 * (1 - noteIn)} hi={bmp(A, 'sticky1', 1.4)} />
-      {P && stepO > 0.001 && <StepTag x={P ? 424 : 0} y={507} o={stepO} hi={bmp(A, 'third1', 1.5)} />}
+      {/* the note comes out of the plan's third line */}
+      <g transform={fly < 1 ? `translate(${mix(plan.third[0], noteFrom[0], clamp(fly * 1.6 - 0.6)).toFixed(1)} ${mix(plan.third[1], noteFrom[1], clamp(fly * 2.2)).toFixed(1)}) scale(${mix(0.45, 1, fly).toFixed(3)}) translate(${-noteFrom[0]} ${-noteFrom[1]})` : undefined}>
+        <Note box={noteBox} k={noteOpen * (1 - noteFold)} o={noteO} p={noteP} lines={['allow VLAN 70', 'on the backbone']} hi={bmp(A, 'sticky1', 1.6)} />
+      </g>
       <Txt x={lane.x} y={P ? 510 : 484} s={P ? 19 : 20} w={800} anchor="start" o={A.p('error2', 0.35) * (1 - out3)}>no error</Txt>
       {/* two tests that never come back */}
       {b === 3 || b === 4 ? <g opacity={lostO}>
@@ -336,8 +338,9 @@ function ChangeWindow({ A, P }) {
       <NextCard P={P} box={boxes[1]} icon="prompt" text="try another command" o={bO} dim={okC * 0.8} x={A.p('guess5', 0.3)} hi={bmp(A, 'better4', 1.2)} />
       <NextCard P={P} box={rowBox} icon="undo" text="put it back" o={rowO} ok={okC * (1 - morph)} textO={1 - clamp(morph * 2)} hi={Math.max(bmp(A, 'put5', 1.3), bmp(A, 'backout5', 1.4, 0.3))}>
         {rowTx > 0.001 && <g opacity={rowTx}>
-          <Txt x={rowBox[0] + 18} y={(rowBox[1] + rowBox[3]) / 2 - 6} s={P ? 19 : 20} w={600} anchor="start" fill={SEC}>backout plan</Txt>
-          <Txt x={rowBox[0] + 18} y={(rowBox[1] + rowBox[3]) / 2 + 21} s={P ? 19 : 20} w={800} anchor="start">list back to 10, 20, 50</Txt>
+          <Txt x={rowBox[0] + 18} y={(rowBox[1] + rowBox[3]) / 2 - 6} s={P ? 19 : 20} w={600} anchor="start" fill={SEC}>{P ? 'backout plan' : 'backout:'}</Txt>
+          {!P && <Txt x={rowBox[0] + 108} y={(rowBox[1] + rowBox[3]) / 2 - 6} s={19} w={700} anchor="start" mono>switchport trunk</Txt>}
+          <Txt x={rowBox[0] + 18} y={(rowBox[1] + rowBox[3]) / 2 + 21} s={19} w={700} anchor="start" mono>{P ? OLD : 'allowed vlan 10,20,50'}</Txt>
         </g>}
       </NextCard>
       {/* curiosity waits */}
@@ -349,6 +352,9 @@ function ChangeWindow({ A, P }) {
         <StoryGlyph kind="stopwatch" x={watchAt[0]} y={watchAt[1]} s={P ? 1.5 : 1.7} c={PRI} />
         <g transform={`translate(${watchAt[0]} ${watchAt[1] + (P ? 4.5 : 5.1)}) rotate(${A.reduced ? 90 : clamp(Math.max(0, Number.isFinite(A.since('half6')) ? A.since('half6') : 0) / 6) * 180})`}><path d={`M 0 0 L 0 ${P ? -13 : -15}`} stroke={WARN} strokeWidth="3.4" strokeLinecap="round" /></g>
         <Txt x={P ? 90 : 654} y={P ? 508 : 486} s={P ? 20 : 22} w={800} anchor="start">up to 30 s</Txt>
+      </g>}
+      {b === 6 && <g opacity={1 - A.p('service6', 0.35)}>
+        {['spanning tree', 'loop protection'].map((tx, i) => <Txt key={tx} x={dx} y={dy + (P ? -58 : -62) + 26 * i} s={P ? 19 : 20} w={i ? 600 : 800} fill={i ? SEC : PRI}>{typ(tx, tpc(A, 'tree6', tx, i * 0.9 - 0.3))}</Txt>)}
       </g>}
       {b === 6 && A.on('answers6') && <g>
         <OkDot x={lane.x + 10} y={lane.y1 - 7} r={11} o={A.p('answers6', 0.3)} />
@@ -369,15 +375,16 @@ function span2(A, a, b, lag) {
   if (A.reduced) return s >= 0 ? 1 : 0
   return clamp((s - lag) / Math.max(0.3, s - e - lag))
 }
-// "step 3", amber: the plan's one step that was never a command
-function StepTag({ x, y, o = 1, hi = 0 }) {
+// the plan as a small sheet of four numbered lines; third 0..1 = its third line turns out not to be one
+const miniPlan = P => { const [x0, y0, x1, y1] = P ? [416, 262, 512, 424] : [778, 232, 900, 408], row = i => y0 + (P ? 27 : 30) + i * (P ? 36 : 39); return { box: [x0, y0, x1, y1], row, third: [x0 + (P ? 60 : 72), row(2)] } }
+function MiniPlan({ P, o = 1, third = 0, hi = 0 }) {
   if (!(o > 0.001)) return null
+  const { box: [x0, y0, x1, y1], row } = miniPlan(P)
   return (
-    <g opacity={o} data-obj="step 3">
-      <rect x={x - 9} y={y - 21} width="78" height="28" rx="8" fill={tint(WARN, 16)} stroke={WARN} strokeWidth="2" />
-      <Txt x={x} y={y} s={20} w={800} anchor="start">step</Txt>
-      {hi > 0.001 && <circle cx={x + 53} cy={y - 7} r={14 + 2 * hi} fill={WARN} opacity={0.5 * hi} />}
-      <Txt x={x + 53} y={y} s={20} w={900}>3</Txt>
+    <g opacity={o} data-obj="plan">
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="8" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+      {third > 0.001 && <rect x={x0 + 6} y={row(2) - 17} width={x1 - x0 - 12} height="34" rx="7" fill={tint(WARN, 16 + 26 * hi)} stroke={WARN} strokeWidth="2" opacity={third} />}
+      {[0, 1, 2, 3].map(i => <g key={i}><Txt x={x0 + 22} y={row(i) + 7} s={P ? 19 : 20} w={800}>{i + 1}</Txt><rect x={x0 + 38} y={row(i) - 5} width={x1 - x0 - 38 - [16, 30, 22, 26][i]} height="10" rx="4" fill={tint(SEC, 48)} opacity={i === 2 ? 1 - third : 1} /></g>)}
     </g>
   )
 }
@@ -459,8 +466,8 @@ function Reader({ x, y, h = 150, o = 1, hi = 0, children }) {
   return (
     <g opacity={o} data-obj="person">
       {hi > 0.001 && <circle cx={x} cy={y - h / 2 + r} r={r + 9} fill={WARN} opacity={0.35 * hi} />}
-      <path d={`M ${x - h * 0.3} ${by} L ${x - h * 0.3} ${sh + h * 0.2} Q ${x - h * 0.3} ${sh} ${x} ${sh} Q ${x + h * 0.3} ${sh} ${x + h * 0.3} ${sh + h * 0.2} L ${x + h * 0.3} ${by} Z`} fill={tint(SEC, 26)} stroke={PRI} strokeWidth="2.8" strokeLinejoin="round" />
-      <circle cx={x} cy={y - h / 2 + r} r={r} fill={SURF} stroke={PRI} strokeWidth="2.8" />
+      <path d={`M ${x - h * 0.3} ${by} L ${x - h * 0.3} ${sh + h * 0.2} Q ${x - h * 0.3} ${sh} ${x} ${sh} Q ${x + h * 0.3} ${sh} ${x + h * 0.3} ${sh + h * 0.2} L ${x + h * 0.3} ${by}`} fill="none" stroke={PRI} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x} cy={y - h / 2 + r} r={r} fill="none" stroke={PRI} strokeWidth="4" />
       {children}
     </g>
   )
@@ -513,7 +520,8 @@ function ListReplaced({ A, P }) {
   else trunk = { allowed: ALL, place: 'past', from: 'queue', ks: [...passK, 1], os: [1, 1, 1, four], his: [0, 0, 0, bmp(A, 'four3', 1.0)] }
   const doorSwing = !A.on('guest0') ? 0 : !queueing ? A.p('guest0', 0.4) : !passing ? 1 - A.p('ten1', 0.3, -0.15) : A.p('first2', 0.18, -0.32)
   const dark = A.p('dark1', 0.35, -0.1) * (1 - A.p('first2', 0.3, -0.2))
-  const replayO = A.p('dark1', 0.3, -0.1) * (1 - A.p('first2', 0.3, -0.2))
+  const replayO = A.p('dark1', 0.3, -0.1) * (1 - A.p('add2', 0.3, -0.1))
+  const stampO = A.p('replaces1', 0.3) * (1 - A.p('again2', 0.35))
   // ---- the command card
   const OLD = `${BASE}10,20,50`, BAD = `${BASE}70`, ADD = `${BASE}add 70`
   const toBad = A.p('line0', 0.3), clr1 = A.p('again2', 0.35), clr2 = A.p('first2', 0.3, -0.2)
@@ -526,7 +534,7 @@ function ListReplaced({ A, P }) {
   else if (b === 2) cmd = { text: ADD, typed: addTyped, lineO: mix(1, 0.4, A.p('gone2', 0.4)) * (1 - clr2), edge: 0.75 * (1 - A.p('nothing2', 0.35)), cursor: blink * (1 - A.p('nothing2', 0.2)), wordHi: ['add', bmp(A, 'add2', 1.2, 0.8)] }
   else cmd = { text: ADD, typed: b === 3 ? said : 1, cursor: b === 3 ? blink * (1 - A.p('four3', 0.2)) : 0, ring: ['add', A.p('add3', 0.3, 0.35)], wordHi: ['add', bmp(A, 'extra3', 1.4)] }
   const lane = P ? { x: 185, y: 500 } : { x: 599, y: 484 }
-  const addsO = A.p('add1', 0.35) * (1 - clr1), whatO = A.p('add2', 0.35) * (1 - clr2)
+  const addsO = io(A, 'add1', 'replaces1', 0.35, 0.3), whatO = A.p('add2', 0.35) * (1 - clr2)
   // ---- b4: the other end, then both tests
   const prP = A.p('port4', 0.5), addr = '10.61.70.21'
   const t1 = A.p('answers4', 1.5, 0, lin), t1O = A.p('answers4', 0.2) * (1 - A.p('answers4', 0.3, 1.5))
@@ -561,6 +569,7 @@ function ListReplaced({ A, P }) {
           ]}
         />
       )}
+      <XBadge x={P ? 330 : 585} y={idf.y} s={1} o={dark} />
       {/* the "?" comes off its shelf */}
       {b === 0 && <Shelf P={P} o={1 - A.p('curious0', 0.4, 0.45)} />}
       <QDot x={mix(S.q[0], qTo[0], qf)} y={mix(S.q[1], qTo[1], qf) - 40 * Math.sin(Math.PI * qf)} o={qO} s={1 + 0.22 * bmp(A, 'curious0', 0.8, 0.55)} hi={1 - qf} />
@@ -569,7 +578,7 @@ function ListReplaced({ A, P }) {
       {listIn > 0.001 && netO > 0.001 && (
         <g opacity={netO}>
           <TrashCan P={P} o={A.p('trash1', 0.3, -0.35) * (1 - A.p('first2', 0.3))} />
-          <Clipboard P={P} o={listIn} drop={-14 * (1 - listIn)} header={A.on('replaces1') && !A.on('old2', 0.5) ? 'replaces' : 'allowed list'} big={A.on('replaces1') && !A.on('old2', 0.5) ? 1 : 0} hi={Math.max(bmp(A, 'replaces1', 1.6), bmp(A, 'guest0', 1.4, 0.4))} />
+          <Clipboard P={P} o={listIn} drop={-14 * (1 - listIn)} header="allowed list" hi={bmp(A, 'guest0', 1.4, 0.4)} />
           {(() => {
             const oldNames = [0, 1, 2].map(i => ({ text: `VLAN ${ALL[i]}`, p: nameP(i), hi: Math.max(bmp(A, 'twenty0', 0.8, (i - 1) * 0.5)) }))
             oldNames.push({ text: 'VLAN 70', p: A.p('four3', 0.35), hi: bmp(A, 'four3', 1.2), dash: A.p('name3', 0.35) * (1 - A.p('four3', 0.25)), warn: 0 })
@@ -578,6 +587,7 @@ function ListReplaced({ A, P }) {
             const fresh = newIn > 0.001 && replaced ? <Sheet key="new" P={P} edge={1} bare={A.on('old2', -0.1) && backP > 0.97 ? 1 : 0} dx={(P ? -230 : -240) * (1 - smooth(newIn))} o={clamp(newIn * 2.5)} names={[{ text: 'VLAN 70', p: newP, hi: Math.max(bmp(A, 'seventy0', 1), bmp(A, 'already2', 1.8)) }, ...[0, 1, 2].map(i => ({ dash: A.p('gone2', 0.3, -0.5 + i * 0.22) }))]} /> : null
             return <>{A.on('old2', -0.1) ? [fresh, old] : [old, fresh]}</>
           })()}
+          {stampO > 0.001 && (() => { const x = (L.sheet[0] + L.sheet[2]) / 2, y = (L.line(1) + L.line(3)) / 2 - 7; return <g opacity={stampO} transform={`translate(${x} ${y}) rotate(-3) scale(${mix(1.3, 1, stampO).toFixed(3)})`} data-obj="stamp"><rect x="-80" y="-36" width="160" height="72" rx="7" fill={SURF} stroke={WARN} strokeWidth="3" /><Txt x={0} y={-9} s={22} w={900}>replaces,</Txt><Txt x={0} y={24} s={20} w={800}>{typ("doesn't add", tpc(A, 'notadd1', "doesn't add", -0.2))}</Txt></g> })()}
           <TrashCan P={P} front o={A.p('trash1', 0.3, -0.35) * (1 - A.p('first2', 0.3))} />
         </g>
       )}
@@ -585,11 +595,17 @@ function ListReplaced({ A, P }) {
       <CmdLine P={P} o={cmdO * (b > 4 ? 0 : 1)} {...cmd} />
       {addsO > 0.001 && <g opacity={addsO}><Txt x={lane.x} y={lane.y} s={fs} w={800} anchor="start">adds 70?</Txt><XBadge x={lane.x + textW('adds 70?', fs) + 24} y={lane.y - 7} s={0.74} o={A.p('add1', 0.3, 0.35)} tone="neutral" /></g>}
       <Label x={lane.x} y={lane.y} text="what if" o={whatO} tone="warn" />
-      <Label x={P ? 37 : 599} y={P ? 500 : 484} text="chapter 2.2" o={io(A, 'two3', 'other4')} hi={bmp(A, 'two3', 1.3)} />
+      <Label x={P ? 37 : 599} y={P ? 500 : 484} text="chapter 2.2" o={io(A, 'two3', 'lab39', 0.4, 0.3)} hi={bmp(A, 'two3', 1.3)} />
+      <LabBar A={A} P={P} o={io(A, 'lab39', 'other4', 0.4, 0.35, 0.15)} />
       <Label x={P ? 330 : 739} y={P ? 466 : 376} anchor={P ? 'middle' : 'start'} text="replay" o={replayO} tone="warn" />
       {/* the other end and the two tests */}
+      {b === 4 && (() => {
+        const line = A.on('port4', -0.2) ? ['switchport access vlan 70', 'port4', -0.2] : A.on('own4', -0.25) ? [ADD, 'own4', -0.25] : ['vlan 70', 'create4', 0]
+        return <CmdLine P={P} o={A.p('other4', 0.4, 0.45) * (1 - A.p('tests4', 0.35, -0.3))} prompt={line[1] === 'create4' ? 'IDF2SW(config)#' : 'IDF2SW(config-if)#'} text={line[0]} typed={tpc(A, line[1], line[0], line[2], 30)} cursor={blink} ring={line[1] === 'own4' ? ['add', A.p('own4', 0.3, 0.9)] : undefined} />
+      })()}
       {b >= 4 && netO > 0.001 && <g opacity={netO}>
-        <OkDot x={P ? 379 : 656} y={P ? 171 : 187} r={P ? 10 : 11} o={A.p('own4', 0.3, 0.2)} />
+        {(() => { const k = A.p('create4', 0.35), x = idf.x + idf.half[0] + 34; return k > 0.001 ? <g opacity={k} data-obj="VLAN 70 on IDF2SW"><Glow box={[x - 22, idf.y - 15, x + 22, idf.y + 15]} k={bmp(A, 'create4', 1.4)} rx={7} pad={3} /><rect x={x - 22} y={idf.y - 15} width="44" height="30" rx="7" fill={SURF} stroke={PRI} strokeWidth="2.2" /><Txt x={x} y={idf.y + 7} s={fs} w={800}>70</Txt></g> : null })()}
+        <OkDot x={P ? 379 : 656} y={P ? 171 : 187} r={P ? 10 : 11} o={A.p('own4', 0.3, 0.9)} />
         <Txt x={P ? 456 : 840} y={P ? 464 : 443} s={fs} w={800} o={A.on('address4') || b > 4 ? 1 : 0}>{typ(addr, A.p('address4', 2.2, 0.2, lin))}</Txt>
         {tests.map((r, i) => {
           const done = i ? okT2 : okT1, o = testsO(i), cy = (r[1] + r[3]) / 2
@@ -612,31 +628,62 @@ function ListReplaced({ A, P }) {
   )
 }
 
+// b3: the lab that types both lines. A bar over the command on phones, a card at the right on desktop
+function LabBar({ A, P, o }) {
+  if (!(o > 0.001)) return null
+  if (P) {
+    const head = 'Lab 39 · type both lines yourself', tx = "vlan 70 breaks it, vlan add 70 doesn't"
+    return (
+      <g opacity={o} data-obj="lab bar">
+        <rect x={28} y={456} width={484} height={78} rx="10" fill={tint(PURPLE, 12)} stroke={PURPLE} strokeWidth="2.4" />
+        <Txt x={46} y={488} s={19} w={900} anchor="start" fill={PURPLE}>{typ(head, tpc(A, 'lab39', head, 0.2))}</Txt>
+        <Txt x={46} y={517} s={19} w={700} anchor="start">{typ(tx, tpc(A, 'breaks3', tx, -0.2, 18))}</Txt>
+      </g>
+    )
+  }
+  const x = 764, late = A.p('breaks3', 0.3, 1.3)
+  return (
+    <g opacity={o} data-obj="lab card">
+      <rect x={746} y={134} width={186} height={264} rx="12" fill={tint(PURPLE, 12)} stroke={PURPLE} strokeWidth="2.4" />
+      <Txt x={x} y={170} s={24} w={900} anchor="start" fill={PURPLE}>Lab 39</Txt>
+      {['type both lines', 'yourself'].map((tx, i) => <Txt key={tx} x={x} y={200 + 25 * i} s={20} w={700} anchor="start">{typ(tx, tpc(A, 'lab39', tx, 0.4 + i * 0.5))}</Txt>)}
+      {[['vlan 70', 'breaks it', A.p('breaks3', 0.3, -0.3)], ['vlan add 70', "doesn't", late]].map(([c, v, k], i) => k > 0.001 && (
+        <g key={c} opacity={k}>
+          <Txt x={x} y={274 + 62 * i} s={20} w={700} anchor="start" mono>{c}</Txt>
+          <Txt x={x} y={299 + 62 * i} s={20} w={800} anchor="start" fill={SEC}>{v}</Txt>
+          {i ? <OkDot x={910} y={353} r={11} o={k} /> : <XBadge x={910} y={291} s={0.8} o={k} tone="neutral" />}
+        </g>
+      ))}
+    </g>
+  )
+}
+
 // b5: a sticky note can't be reviewed; an exact command can
 function Reviewed({ A, P, o = 1 }) {
   const box = P ? [28, 130, 512, 330] : [400, 130, 906, 330]
   const rows = [{ k: '1', v: 'back up both switches' }, { k: '2', v: 'VLAN 70 on CoreSW' }, { k: '3', v: '' }, { k: '4', v: 'IDF2SW + Fa0/10' }]
   const D = docGeo(P, { box, rows, pitch: 36, keyW: 26 })
-  const sheet = A.p('exact5', 0.45), look = A.p('read5', 0.45), fix = A.p('forgot5', 0.35), add = A.p('forgot5', 0.45, 0.75, lin)
+  const sheet = A.p('approved5', 0.45, -0.2), stampK = A.p('approved5', 0.3, 0.45), typed3 = A.p('exact5', 1.1, 0.1, lin), look = A.p('read5', 0.45), fix = A.p('forgot5', 0.35), add = A.p('forgot5', 0.45, 0.75, lin)
   const y3 = D.y(2), cw = 19 * 0.6, x0 = D.vx, gap = 4 * cw * smooth(A.p('forgot5', 0.4, 0.35, lin)), gx = x0 + BASE.length * cw
   const who = P ? { x: 270, y: 556, h: 148 } : { x: 160, y: 250, h: 160 }
   const whoO = A.p('four5', 0.4)
   const eye = P ? [270, 482] : [184, 200]
   const cone = P ? [[190, 334], [350, 334]] : [[396, y3 - 26], [396, y3 + 14]]
-  const note = P ? [270, 220] : [320, 245], size = P ? 116 : 104
-  const pull = io(A, 'sticky5', 'exact5', 0.4, 0.35)
+  const noteO = 1 - A.p('exact5', 0.3, -0.1), stX = box[2] - 142, stY = D.y(3) - 7
   return (
     <g opacity={o} transform={P ? undefined : 'translate(0 44)'}>
       <Reader {...who} o={whoO} hi={bmp(A, 'four5', 1.4)} />
       <Txt x={P ? 366 : 160} y={P ? 548 : 362} s={P ? 19 : 20} w={800} anchor={P ? 'start' : 'middle'} o={whoO}>stage 4</Txt>
       <Txt x={P ? 366 : 160} y={P ? 574 : 388} s={P ? 19 : 20} w={600} anchor={P ? 'start' : 'middle'} fill={SEC} o={whoO}>approve</Txt>
-      <Note at={note} size={size} o={pull} q={A.p('sticky5', 0.35, 0.45)} hi={bmp(A, 'sticky5', 1.5)} dy={-20 * (1 - A.p('sticky5', 0.4))} />
       {look > 0.001 && <path d={`M ${eye[0]} ${eye[1]} L ${mix(eye[0], cone[0][0], look)} ${mix(eye[1], cone[0][1], look)} L ${mix(eye[0], cone[1][0], look)} ${mix(eye[1], cone[1][1], look)} Z`} fill={WARN} opacity="0.2" data-obj="view cone" />}
-      <DocSheet P={P} o={sheet} box={box} kind="runbook" title="the plan: exact steps" rows={rows} pitch={36} keyW={26}>
+      <DocSheet P={P} o={sheet} box={box} kind="runbook" title={A.on('exact5') ? 'the plan: exact steps' : 'the plan'} rows={rows} pitch={36} keyW={26}>
         <Glow box={[box[0] + 12, box[1] + 8, box[0] + 280, box[1] + 38]} k={A.p('exact5b', 0.3, -0.1)} rx={5} pad={0} />
         {look > 0.001 && <rect x={box[0] + 12} y={y3 - 23} width={box[2] - box[0] - 24} height="32" rx="6" fill={WARN} opacity={0.22 * look} />}
-        <Txt x={x0} y={y3} s={19} w={700} anchor="start" mono>{BASE.trim()}</Txt>
-        <Txt x={gx + gap} y={y3} s={19} w={700} anchor="start" mono>70</Txt>
+        <Txt x={x0} y={y3} s={19} w={700} anchor="start" mono>{typ(BASE.trim(), typed3 * (BASE.length + 2) / BASE.length)}</Txt>
+        <Txt x={gx + gap} y={y3} s={19} w={700} anchor="start" mono>{typ('70', typed3 * (BASE.length + 2) / 2 - BASE.length / 2)}</Txt>
+        <Note at={[x0 + 22, y3 - 7]} size={31} o={noteO} hi={bmp(A, 'sticky5', 1.8)} />
+        {(() => { const k = A.p('sticky5', 0.35, 0.45) * noteO; return k > 0.001 ? <g opacity={k} data-obj="question"><circle cx={x0 + 66} cy={y3 - 7} r="15" fill={SURF} stroke={WARN} strokeWidth="2.6" /><Txt x={x0 + 66} y={y3} s={21} w={900}>?</Txt></g> : null })()}
+        {stampK > 0.001 && <g opacity={noteO}><StampBox x={stX} y={stY - 14} s={28} p={stampK} /><Txt x={stX + 38} y={stY + 7} s={P ? 19 : 20} w={800} anchor="start" fill={PURPLE} o={stampK}>approved</Txt></g>}
         {add > 0.001 && <g><rect x={gx - 4} y={y3 - 18} width={3 * cw + 7} height="25" rx="5" fill={tint(WARN, 30)} stroke={WARN} strokeWidth="2" opacity={clamp(add * 3)} /><Txt x={gx} y={y3} s={19} w={900} anchor="start" mono>{typ('add', add)}</Txt></g>}
         {fix > 0.001 && <path d={`M ${gx - 3 + gap / 2 - 9} ${y3 + 19} L ${gx - 3 + gap / 2} ${y3 + 8} L ${gx - 3 + gap / 2 + 9} ${y3 + 19}`} fill="none" stroke={WARN} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" opacity={fix} />}
       </DocSheet>
@@ -690,14 +737,14 @@ function CloseTicket({ A, P, o = 1, shrink = 0 }) {
 
 // b7: the eight stages, split at the keyboard
 function StampSplit({ A, P, k }) {
-  const to = i => (P ? (i < 5 ? [40, 170 + 76 * i] : [356, 246 + 76 * (i - 5)]) : [[68, 160, 246, 336, 436, 666, 768, 862][i] - 20, 262])
+  const to = i => (P ? (i < 5 ? [36, 170 + 78 * i] : [346, 248 + 78 * (i - 5)]) : [[72, 166, 250, 342, 446, 668, 776, 870][i] - 27, 252])
   const keys = ['request7', 'assess7', 'plan7', 'approve7', 'schedule7', 'implement7', 'verify7', 'close7']
-  const kb = P ? [204, 306, 328, 380] : [504, 246, 600, 318]
+  const kb = P ? [196, 306, 332, 392] : [502, 234, 616, 324]
   const sweep = i => bmp(A, 'order7', 0.45, -0.25 + i * 0.07)
   const tap = Number.isFinite(A.since('five7')) && !A.reduced ? clamp((A.since('five7') - 0.3) / 1.6) : 0
   const brackets = P
-    ? [{ key: 'five7', text: 'before', x: 110, y: 146, d: null }, { key: 'three7', text: 'after', x: 426, y: 222, d: null }]
-    : [{ key: 'five7', text: 'before', x: 266, y: 198, a: 50, z: 482 }, { key: 'three7', text: 'after', x: 766, y: 198, a: 620, z: 912 }]
+    ? [{ key: 'five7', text: 'before', x: 110, y: 146, d: null }, { key: 'three7', text: 'once you start', x: 426, y: 222, d: null }]
+    : [{ key: 'five7', text: 'before', x: 259, y: 184, a: 45, z: 473 }, { key: 'three7', text: 'once you start', x: 769, y: 184, a: 641, z: 897 }]
   return (
     <g>
       {brackets.map(q => {
@@ -706,8 +753,8 @@ function StampSplit({ A, P, k }) {
         const m = P ? 0 : (q.a + q.z) / 2, half = P ? 0 : ((q.z - q.a) / 2) * p
         return (
           <g key={q.key} opacity={clamp(p * 2)}>
-            <Txt x={P ? q.x : q.x} y={q.y} s={22} w={900} fill={PURPLE}>{q.text}</Txt>
-            {P ? <path d={`M ${q.x - 60} ${q.y + 8} L ${q.x + 60} ${q.y + 8}`} stroke={PURPLE} strokeWidth="2.6" strokeLinecap="round" /> : <path d={`M ${m - half} 230 L ${m - half} 213 L ${m + half} 213 L ${m + half} 230`} fill="none" stroke={PURPLE} strokeWidth="2.6" strokeLinejoin="round" />}
+            <Txt x={P ? q.x : q.x} y={q.y} s={P ? 22 : 26} w={900} fill={PURPLE}>{q.text}</Txt>
+            {P ? <path d={`M ${q.x - 76} ${q.y + 8} L ${q.x + 76} ${q.y + 8}`} stroke={PURPLE} strokeWidth="2.6" strokeLinecap="round" /> : <path d={`M ${m - half} 220 L ${m - half} 202 L ${m + half} 202 L ${m + half} 220`} fill="none" stroke={PURPLE} strokeWidth="2.6" strokeLinejoin="round" />}
           </g>
         )
       })}
@@ -716,8 +763,8 @@ function StampSplit({ A, P, k }) {
         const hi = Math.max(bmp(A, keys[i], 0.8), sweep(i))
         return (
           <g key={n}>
-            <StampBox x={x} y={y} s={mix(30, P ? 36 : 40, k)} p={1} hi={hi} />
-            {q > 0.001 && <Txt x={P ? z[0] + 48 : z[0] + 20} y={P ? z[1] + 25 : 332} s={20} w={800} anchor={P ? 'start' : 'middle'} o={q}>{n}</Txt>}
+            <StampBox x={x} y={y} s={mix(30, P ? 44 : 54, k)} p={1} hi={hi} />
+            {q > 0.001 && <Txt x={P ? z[0] + 54 : z[0] + 27} y={P ? z[1] + 29 : 340} s={20} w={800} anchor={P ? 'start' : 'middle'} o={q}>{n}</Txt>}
           </g>
         )
       })}

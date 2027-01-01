@@ -95,6 +95,76 @@ function Track({ A, P, teaching, done, fillKey, showKey, o = 1, laneO = 1 }) {
   return <BinderTracker P={P} teaching={teaching} fill={Array.from({ length: 6 }, (_, i) => (i < done ? 1 : i === teaching ? f : 0))} pulse={Array.from({ length: 6 }, (_, i) => (fillKey && i === teaching ? glow(A, fillKey, 1.4) : 0))} pPillO={pill} laneO={laneO} o={o} />
 }
 
+// a small lab pointer: "Lab 38" with the strip's monitor
+function LabPill({ x, y, o = 1, hi = 0, text = 'Lab 38' }) {
+  if (!(o > 0.001)) return null
+  const W = boldW(text, 19) + 48, x0 = x - W / 2
+  return (
+    <g opacity={clamp(o)} data-obj="lab pill">
+      {glowR(x0, y - 15, W, 30, hi, 9, WARN, 3)}
+      <rect x={x0} y={y - 15} width={W} height="30" rx="9" fill={tint('var(--accent-purple)', 12)} stroke={PURPLE} strokeWidth="2" />
+      <g fill="none" stroke={PURPLE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><rect x={x0 + 11} y={y - 8} width="19" height="12" rx="2.5" /><path d={`M ${x0 + 16} ${y + 8} h 9 M ${x0 + 20.5} ${y + 4} v 4`} /></g>
+      <Txt x={x0 + 38} y={y + 7} s={19} w={800} anchor="start">{text}</Txt>
+    </g>
+  )
+}
+// Floor2PC's own line in the layer 2 dress: the desk phone sits BETWEEN the switch and the PC, which plugs into the phone
+function PhoneLeg({ P, x, o = 1, tagO = 1, tagHi = 0, extraP = 1, phoneO = 1, phoneHi = 0 }) {
+  if (!(o > 0.001)) return null
+  const ty = P ? 294 : 264, py = P ? 329 : 307, W = mix(boldW('VLAN 10', 19), boldW('VLAN 10 + 50', 19), clamp(extraP)) + 16
+  return (
+    <g opacity={clamp(o)}>
+      <g opacity={clamp(tagO)} data-obj="tag">
+        {glowR(x - W / 2, ty - 21, W, 28, tagHi, 7, WARN, 3)}
+        <rect x={x - W / 2} y={ty - 21} width={W} height="28" rx="7" fill={SURF} stroke={SEC} strokeWidth="1.9" />
+        <Txt x={x - W / 2 + 8} y={ty} s={19} w={800} anchor="start">{`VLAN 10${extraP > 0.5 ? ' + 50' : ''}`}</Txt>
+      </g>
+      {phoneO > 0.001 && (
+        <g opacity={clamp(phoneO)} data-obj="desk phone">
+          {glowR(x - 27, py - 19, 54, 38, phoneHi, 8, WARN, 3)}
+          <rect x={x - 27} y={py - 19} width="54" height="38" rx="8" fill={BG} stroke={PRI} strokeWidth="2.2" />
+          <g transform={`translate(${x} ${py})`}><Glyph kind="deskphone" c={PRI} /></g>
+          <Txt x={x + 36} y={py + 7} s={19} w={700} anchor="start">phone</Txt>
+        </g>
+      )}
+    </g>
+  )
+}
+// a what-if of its own, off the real network: two links between two switches, bundled, or one of them blocked
+function SecondCable({ P, t, reduced, o = 1, ring = 0, root = 0, block = 0, blockHi = 0, loop = 0, loopO = 0 }) {
+  if (!(o > 0.001)) return null
+  const B = P ? [28, 446, 512, 524] : [584, 430, 920, 514]
+  const ax = P ? 166 : 668, bx = P ? 366 : 788, y = P ? 500 : 489, hw = 23, d = 8
+  const up = y - d, lo = y + d, x0 = ax + hw, x1 = bx - hw
+  const dot = pointAlong([[x0, lo], [x1, lo], [x1, up], [x0, up], [x0, lo]], loop)
+  return (
+    <g opacity={clamp(o)} data-obj="what if">
+      <rect x={B[0]} y={B[1]} width={B[2] - B[0]} height={B[3] - B[1]} rx="10" fill={BG} stroke={WARN} strokeWidth="1.8" strokeDasharray="7 6" />
+      <Txt x={(B[0] + B[2]) / 2} y={B[1] + 24} s={19} w={700} fill={SEC}>if there were a second cable</Txt>
+      <line x1={x0} y1={lo} x2={x1} y2={lo} stroke={SEC} strokeWidth="3.4" />
+      <line x1={x0} y1={up} x2={x1} y2={up} stroke={SEC} strokeWidth="3.4" strokeDasharray={block > 0.5 ? '7 6' : undefined} opacity={mix(1, 0.6, block)} />
+      {ring > 0.001 && <g opacity={ring}><ellipse cx={(x0 + x1) / 2} cy={y} rx="9" ry="18" fill="none" stroke={PRI} strokeWidth="2.6" /></g>}
+      <Dev type="switch" x={ax} y={y} s={0.5} t={t} reduced={reduced} />
+      <Dev type="switch" x={bx} y={y} s={0.5} t={t} reduced={reduced} />
+      <Txt x={ax - hw - 10} y={y + 7} s={19} w={800} anchor="end" o={root}>root</Txt>
+      {block > 0.001 && <g opacity={block}>{glowR(x1 - 19, up - 9, 18, 18, blockHi, 3, WARN, 3)}<rect x={x1 - 19} y={up - 9} width="18" height="18" rx="3" fill={SURF} stroke={PRI} strokeWidth="2.2" /><path d={`M ${x1 - 15} ${up + 5} l 10 -10`} stroke={PRI} strokeWidth="2.4" /><Txt x={bx + hw + 8} y={y + 7} s={19} w={800} anchor="start">blocked</Txt></g>}
+      {loopO > 0.001 && <Dot x={dot[0]} y={dot[1]} r={6} o={loopO} tone={WARN} />}
+    </g>
+  )
+}
+// "Cat 6 · 100 Mbps": one pill per cable, which grows as the speed is named
+function CablePill({ x, y, o = 1, speed = 1, hi = 0 }) {
+  if (!(o > 0.001)) return null
+  const a = 'Cat 6', z = 'Cat 6 · 100 Mbps', W = mix(boldW(a, 19), boldW(z, 19), clamp(speed)) + 12
+  return (
+    <g opacity={clamp(o)} data-obj="tag">
+      {glowR(x - W / 2, y - 21, W, 28, hi, 7, WARN, 3)}
+      <rect x={x - W / 2} y={y - 21} width={W} height="28" rx="7" fill={SURF} stroke={SEC} strokeWidth="1.9" />
+      <Txt x={x - W / 2 + 6} y={y} s={19} w={700} anchor="start">{speed > 0.9 ? z : a}</Txt>
+    </g>
+  )
+}
+
 // ====================================================================================================================
 // layers: the same network, three times
 // ====================================================================================================================
@@ -149,14 +219,14 @@ function LayerThreeViews({ A, P }) {
   // VLAN 10's reach (b4)
   const reach = b === 4 ? A.p('reaches4', 0.9, 0, lin) * fo(A, 'loop4', 0.3) : 0
   add(['StaffPC2'], clamp(reach * 6)); add(['CoreSW'], clamp(reach * 6 - 1.6)); add(['IDF2SW'], clamp(reach * 6 - 3.4)); add(['Floor2PC'], clamp(reach * 6 - 5))
-  add(['CoreSW'], glow(A, 'coresw5', 2)); add(['CoreSW'], glow(A, 'core6', 1.6)); add(['CoreSW'], glow(A, 'does6', 1.2))
+  add(['CoreSW'], glow(A, 'coresw5', 2)); add(['CoreSW'], glow(A, 'core6', 1.6))
   // ---- links
   const linkO = b === 5 ? fo(A, 'layer5', 0.35) : b > 5 && b < 8 ? 0 : 1
   const links = {
     up: { o: linkO, hi: Math.max(glow(A, 'fiber1', 1.6), glow(A, 'line3', 2), clamp(reach * 6 - 2.4)) },
     staff: { o: linkO, blink: glow(A, 'missing2', 1.1), hi: clamp(reach * 6 - 0.8) },
     exam: { o: linkO },
-    floor: { o: linkO, hi: Math.max(glow(A, 'floor2pc1', 1.6), glow(A, 'perfect2', 1.6), clamp(reach * 6 - 4.2)), ok: b === 2 ? fi(A, 'perfect2') : 0, okAt: P ? 0.88 : undefined },
+    floor: { o: linkO, hi: Math.max(glow(A, 'floor2pc1', 1.6), glow(A, 'perfect2', 1.6), clamp(reach * 6 - 4.2)), ok: b === 2 ? fi(A, 'perfect2') : 0, okAt: 0.93 },
   }
   // ---- layer 1 labels
   const pt = (d = 0) => pop(A, 'ports1', d)
@@ -167,8 +237,8 @@ function LayerThreeViews({ A, P }) {
     staff: { o: clamp(pt(0.2)) }, exam: { o: clamp(pt(0.3)) },
     floor: { o: clamp(pt(0.4)), hi: Math.max(glow(A, 'floor2pc1', 2), glow(A, 'port2', 1.6)) },
   }
-  const med = d => ({ o: fi(A, 'cable1', 0.3, d), speedO: fi(A, 'speed1', 0.3, d) })
-  const media = { staff: med(0), exam: med(0.12), floor: { ...med(0.24), hi: glow(A, 'cat1', 2) } }
+  const e1 = k1 * clamp(1 - 2 * k2), e2 = b < 5 ? (k1 > 0 ? clamp(k2 * 2 - 1) : k2) : k2 * clamp(1 - 5 * k3) // the dresses' own labels, as SmallNet fades them
+  const cables = (P ? [['floor', 410, 314]] : [['staff', 232, 312], ['exam', 424, 312], ['floor', 680, 312]]).map(([k, x, y], i) => ({ k, x, y, o: e1 * fi(A, 'cable1', 0.3, i * 0.12), speed: fi(A, 'speed1', 0.35, i * 0.12), hi: k === 'floor' ? glow(A, 'cat1', 2) : 0 }))
   const uplink = {
     fiber: b < 1 ? 0 : k1 * (b === 1 ? A.p('fiber1', 0.4) : 1) * (1 - clamp(k2 * 2)),
     l1: { o: fi(A, 'fiber1'), p: tp(A, 'fiber1', 'fiber · 1 Gbps'), warn: glow(A, 'slower2', 1.5) > 0.5 ? 1 : 0, hi: glow(A, 'slower2', 1.5) },
@@ -178,27 +248,28 @@ function LayerThreeViews({ A, P }) {
   const vlans = {
     staff: { o: fi(A, 'staffpc23', 0.3), hi: Math.max(glow(A, 'ten4', 1.6), clamp(reach * 6 - 0.8) * 0.9) },
     exam: { o: fi(A, 'exampc23', 0.3), hi: glow(A, 'twenty4', 1.6) },
-    floor: { o: fi(A, 'floor2pc3', 0.3), extra: ' + 50', extraP: fi(A, 'fifty3', 0.01), hi: Math.max(glow(A, 'fifty3', 1.3), glow(A, 'ten4', 1.6), clamp(reach * 6 - 4.6) * 0.9) },
-    phone: fi(A, 'fifty3', 0.3),
+    floor: 0, phone: 0,
   }
+  const leg = { o: e2, tagO: fi(A, 'floor2pc3', 0.3), extraP: fi(A, 'fifty3', 0.3), tagHi: Math.max(glow(A, 'fifty3', 1.3), glow(A, 'ten4', 1.6), clamp(reach * 6 - 4.6) * 0.9), phoneO: fi(A, 'fifty3', 0.35, 0.2), phoneHi: glow(A, 'fifty3', 1.6, 0.2) }
   const trunk = { allowed: ['10', '20', '50'], o: b >= 3 ? 1 : 0, os: [0, 0.22, 0.44].map(d => fi(A, 'carrying3', 0.25, d)), his: [clamp(reach * 6 - 2.4), 0, 0] }
-  const chO = b === 4 ? Math.max(io(A, 'channels4', 'reaches4', 0.3), io(A, 'loop4', 'lv4', 0.3)) : 0
-  const channel = chO > 0.001 ? { o: chO, ring: io(A, 'channels4', 'root4', 0.3), block: io(A, 'blocked4', 'reaches4', 0.25) } : undefined
+  const inset = b === 4 ? { o: io(A, 'channels4', 'lv4', 0.35), ring: fi(A, 'channels4', 0.3, 0.9) * fo(A, 'root4', 0.3), root: io(A, 'root4', 'reaches4', 0.25), block: io(A, 'blocked4', 'reaches4', 0.25), blockHi: glow(A, 'blocked4', 1.6), loop: A.p('loop4', 1.6, 0.1, lin), loopO: fi(A, 'loop4', 0.1) * fo(A, 'loop4', 0.3, 1.8) } : null
   // ---- layer 3
   const l3In = b < 8
   const hulls = b < 5 || !l3In ? [0, 0] : [0.24 * A.p('subnets5', 0.6) + 0.76 * A.p('holds5', 0.8), 0.24 * A.p('subnets5', 0.6, 0.15) + 0.76 * A.p('twenty5', 0.7)]
   const gws = b < 5 || !l3In ? [0, 0] : [0, 0.2].map(d => 0.3 * A.p('coresw5', 0.5, d) + 0.7 * A.p('gateway5', 0.5, d))
   const subnets = b < 5 || !l3In ? [0, 0] : [A.p('holds5', 0.45, 0.1, lin), A.p('twenty5', 0.45, 0.1, lin)]
+  const l3Vlan = b < 5 || !l3In ? [0, 0] : [0, 0.25].map(d => fi(A, 'matches5', 0.3, d))
   const holeO = b === 6 ? fi(A, 'missing6', 0.3) : b === 7 ? 1 : 0
-  const ghost = b === 6 ? Math.max(glow(A, 'first6', 1.5), io(A, 'working6', 'why6', 0.25)) : 0
-  const hole = holeO > 0.001 ? { o: holeO, hi: Math.max(glow(A, 'missing6', 2), glow(A, 'route7', 1.2), glow(A, 'does6', 3, 0.9)), ghost, q: b === 6 ? fi(A, 'why6', 0.25) : fo(A, 'route7', 0.2), text: '', textO: 0 } : undefined
-  const host = b === 7 ? { o: fi(A, 'address7', 0.3), hi: Math.max(glow(A, 'address7', 1), glow(A, 'host7', 2)) } : undefined
+  const ghost = b === 6 ? 0.55 * fi(A, 'missing6', 0.3) + 0.35 * glow(A, 'first6', 2) : 0.55
+  const hole = holeO > 0.001 ? { o: holeO, hi: Math.max(glow(A, 'missing6', 2), glow(A, 'working6', 1.6), glow(A, 'route7', 1.2)), ghost, text: 'IDF2SW', textO: 0.65 } : undefined
+  // IDF2SW as one more host of the .10 subnet: a dot, then its name and address, then an icon like the PCs'
+  const hostO = b === 7 ? fi(A, 'address7', 0.3) : 0, drawn = b === 7 ? A.p('draw7', 0.5, 0, easeInOut) : 0
+  const HO = P ? [162, 338] : [204, 322]
+  const why7 = b === 6 ? fi(A, 'for6', 0.3) : b === 7 ? 1 : 0
   // ---- dots
   const travel = []
-  if (b === 2) travel.push({ pts: [[n.Floor2PC.x, n.Floor2PC.y - 20], [n.IDF2SW.x, n.IDF2SW.y], [n.IDF2SW.x - n.IDF2SW.half[0] - 7, n.IDF2SW.y]], q: A.p('cut2', 0.7, 0, lin), o: fi(A, 'cut2', 0.1), tone: 'warn', qMark: fi(A, 'why2', 0.2), qAt: P ? [-10, -36] : [-14, -36] })
+  if (b === 2) travel.push({ pts: [[n.Floor2PC.x, n.Floor2PC.y - 20], [n.IDF2SW.x, n.IDF2SW.y], [n.IDF2SW.x - n.IDF2SW.half[0] - 7, n.IDF2SW.y]], q: A.p('cut2', 0.7, 0, lin), o: fi(A, 'cut2', 0.1), tone: 'warn' })
   if (b === 4) {
-    const [ux0, uy, ux1] = G.up
-    travel.push({ pts: [[ux0, uy], [ux0 + 34, uy - 15], [ux1 - 34, uy - 15], [ux1, uy], [ux0, uy]], q: A.p('loop4', 1.5, 0.15, lin), o: fi(A, 'loop4', 0.1) * fo(A, 'loop4', 0.3, 1.7), tone: 'warn' })
     travel.push({ pts: [[n.ExamPC2.x, n.ExamPC2.y - 20], lerpPt([n.ExamPC2.x, n.ExamPC2.y], [n.CoreSW.x, n.CoreSW.y], P ? 0.87 : 0.85)], q: A.p('one4', 0.55, 0, lin), o: fi(A, 'one4', 0.1), qMark: fi(A, 'one4', 0.2, 0.55), qAt: [P ? 40 : 46, -2] })
   }
   if (b === 7) {
@@ -209,15 +280,14 @@ function LayerThreeViews({ A, P }) {
   const netO = b === 8 ? 1 - A.p('split8', 0.4) : 1
   // ---- the tabs and the strip
   const cur = b < 1 ? 0 : b < 3 ? (A.on('layer1') ? 1 : 0) : b < 5 ? (A.on('layer3') ? 2 : 1) : b === 5 && !A.on('layer5') ? 2 : 3
-  const tabHi = i => Math.max(glow(A, 'layer0', 0.8, i * 0.4), i === 0 ? glow(A, 'one0', 1.4) : glow(A, 'two0', 1.6), i < 2 ? glow(A, 'first6', 1.6) : glow(A, 'dia5', 2), i === 0 ? glow(A, 'layer1', 1) : i === 1 ? glow(A, 'layer3', 1) : glow(A, 'layer5', 1), glow(A, 'got6', 1.6))
+  const tabHi = i => Math.max(glow(A, 'layer0', 0.8, i * 0.4), i === 0 ? glow(A, 'one0', 1.4) : glow(A, 'two0', 1.6), i < 2 ? glow(A, 'first6', 1.6) : glow(A, 'dia5', 2), i === 0 ? glow(A, 'layer1', 1) : i === 1 ? glow(A, 'layer3', 1) : Math.max(glow(A, 'layer5', 1), glow(A, 'for6', 2.6)))
   const tabO = b === 8 ? fo(A, 'split8', 0.35) : 1
   const T = tabGeo(P)
   const stripO = b === 8 ? fo(A, 'big8', 0.3) : fi(A, 'disappears0', 0.3)
   const sx = P ? 44 : 60, S = P ? [28, 534, 512, 606] : [44, 458, 560, 500]
   const wx = P ? sx : sx + 114, wy = P ? 592 : 486
   const words = [
-    ['VLANs', b === 2 ? 1 : b === 3 ? fo(A, 'layer3', 0.3) : 0, tp(A, 'vlans2', 'VLANs'), 0],
-    ['· IP addresses', b === 2 ? 1 : b === 3 ? fo(A, 'layer3', 0.3) : 0, tp(A, 'addresses2', '· IP addresses'), boldW('VLANs', fsOf(P)) + 10],
+    ['VLANs · IP addresses', b === 2 ? 1 : b === 3 ? fo(A, 'layer3', 0.3) : 0, (5 * fi(A, 'vlans2', 0.01) + 15 * A.p('addresses2', 0.3, 0, lin)) / 20, 0],
     ['routing between subnets', b === 4 ? 1 : b === 5 ? fo(A, 'layer5', 0.3) : 0, tp(A, 'routing4', 'routing between subnets'), 0],
     ['switch ports, cables', b === 5 ? fi(A, 'ports5', 0.25) : b > 5 ? 1 : 0, 1, 0],
   ]
@@ -227,11 +297,9 @@ function LayerThreeViews({ A, P }) {
   const splitK = A.p('two0', 0.6, 0.15, easeInOut)
   const peek = b === 0 ? fi(A, 'page0', 0.35) : b === 1 ? fo(A, 'layer1', 0.35) : 0
   const page = P ? [28, 122, 498, 466] : [120, 128, 846, 432]
-  const tag5 = b < 5 ? 0 : b < 8 ? 1 : 0
-  const ovS = b === 5 ? A.since('phones5') : -1
-  const ovO = b === 5 ? fi(A, 'phones5', 0.3) * fo(A, 'two5', 0.4, 0.2) : 0
-  const ovAt = P ? [430, 190] : [832, 196], tagAt = P ? [270, 484] : [786, 134]
-  const ovK = b === 5 ? A.p('two5', 0.5, 0, easeInOut) : 1
+  const tagAt = P ? [270, 484] : [772, 138]
+  const tag5 = b === 5 ? fi(A, 'phones5', 0.3) : b === 6 ? 0.75 * fo(A, 'for6', 0.3) : 0, tag5K = b === 5 ? A.p('two5', 0.4, 0, easeInOut) : 1
+  const tag5W = mix(60, 82 + boldW('a subnet too, left off here', 19), tag5K)
   // ---- b8: the pile, then the fan
   const pile = b === 8 ? fo(A, 'split8', 0.3) : 0
   const PG = P ? { w: 150, h: 160, y: 200, xs: [28, 195, 362] } : { w: 260, h: 180, y: 170, xs: [60, 350, 640] }
@@ -249,18 +317,44 @@ function LayerThreeViews({ A, P }) {
       {/* layer 1's page without its walls: the devices stay */}
       <DocIcon kind="cablemap" x={ix(0)} y={T.y} s={is} o={ico * fi(A, 'walls0', 0.4)} />
 
-      <SmallNet P={P} t={t} reduced={reduced} o={netO} geo="full" k1={k1} k2={k2} k3={k3} nodes={nodes} links={links} uplink={uplink} ports={ports} media={media} vlans={vlans} trunk={trunk} hulls={hulls} hullHi={[Math.max(glow(A, 'holds5', 1.6), glow(A, 'sub6', 1.8)), glow(A, 'twenty5', 1.6)]} gws={gws} subnets={subnets} badge={b === 5 ? fi(A, 'coresw5') : b > 5 && b < 8 ? 1 : 0} hole={hole} host={host} channel={channel} root={b === 4 ? io(A, 'root4', 'reaches4', 0.25) : 0} travel={travel}>
-        {b >= 3 && b < 6 && vlans.phone > 0.001 && k2 > 0.5 && <line x1={n.Floor2PC.x + n.Floor2PC.half[0] + 4} y1={G.phone[1]} x2={G.phone[0] - (P ? 19 : 23)} y2={G.phone[1]} stroke={SEC} strokeWidth="2.6" opacity={vlans.phone} />}
+      <SmallNet P={P} t={t} reduced={reduced} o={netO} geo="full" k1={k1} k2={k2} k3={k3} nodes={nodes} links={links} uplink={uplink} ports={ports} media={{ staff: 0, exam: 0, floor: 0 }} vlans={vlans} trunk={trunk} hulls={hulls} hullHi={[Math.max(glow(A, 'holds5', 1.6), glow(A, 'sub6', 1.8)), glow(A, 'twenty5', 1.6)]} gws={gws} subnets={subnets} badge={b === 5 ? fi(A, 'routes5') : b > 5 && b < 8 ? 1 : 0} hole={hole} travel={travel}>
+        {cables.map(c => <CablePill key={c.k} {...c} />)}
+        {P && [['Fa0/1', 104, 0.2], ['Fa0/2', 196, 0.3]].map(([w, x, d]) => <Tag key={w} x={x} y={302} text={w} w={800} pad={5} o={e1 * clamp(pt(d))} />)}
+        {b > 2 && b < 6 && <PhoneLeg P={P} x={n.Floor2PC.x} {...leg} />}
       </SmallNet>
+      {inset && <SecondCable P={P} t={t} reduced={reduced} {...inset} />}
+      {b === 2 && <Mark x={n.Floor2PC.x + (P ? 50 : 58)} y={n.Floor2PC.y - 4} o={fi(A, 'why2', 0.2)} />}
+      {/* each subnet is one VLAN (b5) */}
+      {[0, 1].map(i => <Tag key={i} x={P ? [90, 426][i] : [98, 882][i]} y={P ? [267, 344][i] : 290} text={['VLAN 10', 'VLAN 20'][i]} w={800} o={l3Vlan[i]} hi={glow(A, 'matches5', 1.5, i * 0.25)} />)}
+      {/* IDF2SW on this page, if at all: one more host */}
+      {hostO > 0.001 && (
+        <g opacity={hostO} data-obj="host">
+          {glowR(HO[0] - 24, HO[1] - 18, boldW('IDF2SW .3', 19) + 64, 34, Math.max(glow(A, 'address7', 1), glow(A, 'draw7', 1.6), glow(A, 'host7', 2)), 8)}
+          <circle cx={HO[0]} cy={HO[1]} r="7" fill={PRI} opacity={1 - drawn} />
+          <Dev type="switch" x={HO[0]} y={HO[1]} s={mix(0.2, 0.46, drawn)} t={t} reduced={reduced} o={drawn} stroke={PRI} />
+          <Lt x={HO[0] + 32} y={HO[1] + 7} s={19} w={700} anchor="start" o={fi(A, 'dot7', 0.2)}>IDF2SW .3</Lt>
+          <Burst x={HO[0]} y={HO[1]} s={A.since('got6')} r={34} color={PURPLE} reduced={reduced} />
+        </g>
+      )}
+      {b === 7 && <LabPill x={P ? 440 : 490} y={P ? 478 : 378} o={fi(A, 'got6', 0.15)} hi={glow(A, 'got6', 1.6)} />}
       {/* the what-if of b2: one port in VLAN 30, a trunk that doesn't carry it */}
       <Tag x={P ? 430 : 742} y={P ? 275 : 259} text="VLAN 30" anchor="start" tone="warn" dash o={whatif} hi={glow(A, 'thirty2', 1.4)} />
       <Tag x={P ? 280 : 505} y={P ? 162 : 182} text="no VLAN 30" tone="warn" dash o={noThirty} hi={glow(A, 'carry2', 1.4)} />
       {/* IDF2SW's ghost: its link light blinks */}
-      {ghost > 0.001 && b === 6 && <circle cx={L.hole[0] + (P ? 24 : 30)} cy={L.hole[1] - (P ? 9 : 11)} r="4.5" fill={OK} stroke={BG} strokeWidth="1.5" opacity={ghost * (reduced || Math.floor(clock(t) * 3) % 2 ? 1 : 0.25)} />}
+      {b === 6 && A.on('working6') && <circle cx={L.hole[0] + (P ? 24 : 30)} cy={L.hole[1] - (P ? 9 : 11)} r="4.5" fill={OK} stroke={BG} strokeWidth="1.5" opacity={reduced || Math.floor(clock(t) * 3) % 2 ? 1 : 0.25} />}
+      {b > 5 && b < 8 && <Mark x={L.hole[0] + (P ? 48 : 62)} y={L.hole[1] - (P ? 20 : 22)} o={b === 6 ? fi(A, 'why6', 0.25) : fo(A, 'route7', 0.2)} s={0.9} />}
       {b === 7 && <Txt x={P ? L.hole[0] : L.hole[0] + 50} y={P ? L.hole[1] - 27 : L.hole[1] + 7} s={fsOf(P)} w={800} anchor={P ? 'middle' : 'start'} o={fi(A, 'route7', 0.3)}>{"doesn't route"}</Txt>}
-      {/* the phones' subnet: shown, then a tag's worth */}
-      {ovO > 0.001 && Number.isFinite(ovS) && (() => { const [x, y] = lerpPt(ovAt, tagAt, ovK), q = 1 - 0.45 * ovK; return <g opacity={ovO} data-obj="phones subnet"><ellipse cx={x} cy={y} rx={78 * q} ry={30 * q} fill={BG} stroke={PRI} strokeWidth="2.2" strokeDasharray="8 6" /><Txt x={x} y={y + 7} s={19} w={700} o={1 - clamp(ovK * 3)}>10.61.50.0/24</Txt></g> })()}
-      <Tag x={tagAt[0]} y={tagAt[1]} text="2 of CoreSW's 5 subnets" o={tag5 * (b === 5 ? fi(A, 'two5', 0.3, 0.3) : 1)} dash />
+      {/* the phones' subnet: named, and left off */}
+      {tag5 > 0.001 && (
+        <g opacity={tag5} data-obj="phones subnet">
+          {glowR(tagAt[0] - tag5W / 2, tagAt[1] - 23, tag5W, 33, b === 5 ? glow(A, 'phones5', 1.6) : 0, 9)}
+          <rect x={tagAt[0] - tag5W / 2} y={tagAt[1] - 23} width={tag5W} height="33" rx="9" fill={SURF} stroke={SEC} strokeWidth="1.9" strokeDasharray="7 6" />
+          <g transform={`translate(${tagAt[0] - tag5W / 2 + 30} ${tagAt[1] - 7}) scale(0.84)`}><Glyph kind="deskphone" c={PRI} /></g>
+          <Txt x={tagAt[0] - tag5W / 2 + 58} y={tagAt[1]} s={19} w={700} anchor="start" o={clamp(tag5K * 6 - 5)}>a subnet too, left off here</Txt>
+        </g>
+      )}
+      {/* what this page is for: asked in b6, answered in b7 */}
+      {why7 > 0.001 && (() => { const a = b === 7 && A.on('packets7'), w = a ? 'layer 3: subnet to subnet' : 'layer 3 is for … ?'; return <Tag x={P && b === 7 ? 190 : tagAt[0]} y={tagAt[1]} text={w} s={19} w={800} o={why7} tone={a ? 'ok' : 'warn'} dash={!a} hi={Math.max(glow(A, 'for6', 2), glow(A, 'packets7', 1.6))} /> })()}
 
       {stripO > 0.001 && (
         <g opacity={stripO} data-obj="leaves out">
@@ -274,13 +368,13 @@ function LayerThreeViews({ A, P }) {
       {/* b8: everything on one page (overlapping on purpose), then three pages */}
       {pile > 0.001 && (
         <g opacity={pile} data-obj="clutter">
+          <Hull rect={P ? [26, 340, 482, 452] : [150, 322, 752, 432]} p={fi(A, 'pile8', 0.5)} c={PRI} r={18} />
           <SmallNet P={P} t={t} reduced={reduced} o={fi(A, 'big8', 0.35)} geo="full" k1={1} nodes={noNames} />
-          <SmallNet P={P} t={t} reduced={reduced} o={fi(A, 'pile7', 0.35)} geo="full" k2={1} nodes={noNames} trunk={{ allowed: ['10', '20', '50'], o: 1 }} vlans={{ staff: 1, exam: 1, floor: { o: 1, extra: ' + 50' }, phone: 1 }} />
+          <SmallNet P={P} t={t} reduced={reduced} o={fi(A, 'pile7', 0.35)} geo="full" k2={1} nodes={noNames} trunk={{ allowed: ['10', '20', '50'], o: 1 }} vlans={{ staff: 1, exam: 1, floor: 0, phone: 0 }}><PhoneLeg P={P} x={n.Floor2PC.x} /></SmallNet>
           {(() => {
             const q = fi(A, 'pile8', 0.5)
             if (!(q > 0.001)) return null
-            const rs = P ? [[40, 330, 270, 446], [280, 330, 500, 446]] : [[160, 316, 500, 432], [580, 316, 870, 432]]
-            return <g>{rs.map((r, i) => <g key={i}><Hull rect={r} p={q} c={PRI} r={18} /><Lt x={(r[0] + r[2]) / 2} y={r[1] + 24} s={fsOf(P)} w={800} o={q}>{i ? '10.61.20.0/24' : '10.61.10.0/24'}</Lt></g>)}<Tag x={P ? 200 : 400} y={P ? 268 : 282} text="10.61.10.1" o={q} /><Tag x={P ? 330 : 560} y={P ? 286 : 296} text="10.61.20.1" o={q} /></g>
+            return <g><Hull rect={P ? [158, 324, 282, 466] : [370, 300, 510, 448]} p={q} c={PRI} r={18} /><Lt x={P ? 410 : 230} y={P ? 478 : 458} s={fsOf(P)} w={800} o={q}>10.61.10.0/24</Lt><Lt x={P ? 220 : 440} y={P ? 492 : 474} s={fsOf(P)} w={800} o={q}>10.61.20.0/24</Lt><Tag x={P ? 200 : 400} y={P ? 268 : 282} text="10.61.10.1" o={q} /><Tag x={P ? 330 : 560} y={P ? 286 : 296} text="10.61.20.1" o={q} /></g>
           })()}
           <XBadge x={P ? 280 : 505} y={P ? 300 : 300} s={P ? 2.2 : 2.6} o={fi(A, 'read8', 0.25)} tone="neutral" />
         </g>
@@ -293,7 +387,7 @@ function LayerThreeViews({ A, P }) {
           <Txt x={P ? 190 : 400} y={P ? 449 : 437} s={20} w={800} anchor="start">page 3 · layer views</Txt>
         </g>
       )}
-      {Burst && b === 7 && T.xs.map((x, i) => <Burst key={i} x={x} y={T.y} s={A.since('got6') - i * 0.08} r={26} color={PURPLE} reduced={reduced} />)}
+
     </g>
   )
 }
@@ -329,10 +423,10 @@ function Term({ x0, y0, x1, y1, head, lines = [], rows = 6, pitch = 27, o = 1, c
   )
 }
 const LANES = [
-  [['show cdp neighbors', 1], [', lldp neighbors', 0], ['show interfaces status', 0]],
-  [['show vlan brief', 1], null, ['show interfaces trunk', 0]],
-  [['show ip interface brief', 0], null, ['show ip route', 1]],
-]
+  [['show cdp neighbors', 'cdp1'], ['show interfaces status', 'status1'], ['show lldp neighbors', 'lldp1']],
+  [['show vlan brief', 'vlan2'], ['show interfaces trunk', 'trunk2']],
+  [['show ip route', 'route2'], ['show ip interface brief', 'interface2']],
+] // per layer: the one to learn, then its helpers
 function AskSwitches({ A, P }) {
   const t = A.t, b = A.b, reduced = A.reduced
   const G = smallGeo(P, 'flat'), n = G.nodes
@@ -340,7 +434,7 @@ function AskSwitches({ A, P }) {
   // ---- the drawing's one dress at a time
   const k1 = b === 1 ? fi(A, 'lists1', 0.4) : b === 2 ? fo(A, '#2', 0.5) : b === 3 ? fi(A, 'discovery3', 0.4, 0.6) : b === 4 ? 1 : 0
   const k2 = b === 2 ? fi(A, 'vlan2', 0.3) * fo(A, 'three2', 0.35) : b === 4 ? fi(A, 'vlans4', 0.5) : 0
-  const k3 = b === 2 ? A.p('interface2', 1.1, 0, easeInOut) : b === 3 ? 1 - A.p('#3', 0.9, 0.05, easeInOut) : b === 4 ? A.p('subnets4', 1, 0, easeInOut) : 0
+  const k3 = b === 2 ? A.p('route2', 1.1, 0, easeInOut) : b === 3 ? 1 - A.p('#3', 0.9, 0.05, easeInOut) : b === 4 ? A.p('subnets4', 1, 0, easeInOut) : 0
   const K1 = b === 4 && A.on('subnets4') ? 0 : k1
   const found = b > 1 || (b === 1 && A.on('lists1'))
   const sweep = b === 3 ? A.p('discovery3', 1.6, 0.1, lin) : 0
@@ -349,16 +443,17 @@ function AskSwitches({ A, P }) {
   const pI = d => (b === 1 ? pop(A, 'port1', d) : lab1(0.35 + d))
   const ports = { core: { o: clamp(pI(0)), hi: Math.max(tell, glow(A, 'port1', 1.4)) }, idf: { o: clamp(pI(0.15)), hi: Math.max(tell, glow(A, 'port1', 1.4)) } }
   const spd = b === 1 ? fi(A, 'speed1', 0.3) : 1
-  const media = b < 3 ? { staff: { o: spd, text: '100 Mbps', hi: Math.max(tell, glow(A, 'speed1', 1.4)) }, exam: 0, floor: 0 } : { staff: { o: lab1(0), hi: tell }, exam: { o: lab1(0.2), hi: tell }, floor: { o: lab1(0.6), hi: tell } }
+  const cat = b === 3 ? fi(A, 'cat3', 0.3) : b > 3 ? 1 : 0
+  const media = b < 3 ? { staff: { o: spd, text: '100 Mbps', hi: Math.max(tell, glow(A, 'speed1', 1.4)) }, exam: 0, floor: 0 } : { staff: { o: lab1(0), hi: tell, text: '100 Mbps' }, exam: { o: lab1(0.2), hi: tell, text: '100 Mbps' }, floor: { o: lab1(0.6), hi: Math.max(tell, glow(A, 'cat3', 1.6)), text: cat > 0.5 ? 'Cat 6 · 100 Mbps' : '100 Mbps' } }
   const vl = (i, d) => ({ o: b === 2 ? fi(A, 'por2', 0.3, d) : 1, hi: b === 2 ? glow(A, 'por2', 1.4, d) : glow(A, 'vlans4', 1.6, 0.3) })
   const uplink = { fiber: 0, l1: { o: b > 2 ? lab1(0.45) : 0, text: b > 2 ? 'fiber · 1 Gbps' : undefined }, l2: { o: b === 2 ? fi(A, 'trunk2', 0.3, 0.3) : 1, hi: b === 2 ? glow(A, 'trunk2', 1.6, 0.3) : glow(A, 'vlans4', 1.4, 2) } }
-  const late = b === 2 ? { gws: [fi(A, 'interface2', 0.4, 1), fi(A, 'interface2', 0.4, 1.2)], hulls: [A.p('route2', 0.6), A.p('route2', 0.6, 0.15)], badge: 0 } : b === 3 ? { gws: [0, 0], hulls: [0, 0], badge: 0 } : {}
+  const late = b === 2 ? { gws: [fi(A, 'interface2', 0.4, 0.3), fi(A, 'interface2', 0.4, 0.5)], hulls: [A.p('route2', 0.6, 0.9), A.p('route2', 0.6, 1.05)], badge: 0 } : b === 3 ? { gws: [0, 0], hulls: [0, 0], badge: 0 } : {}
   const nodes = {
-    CoreSW: { hi: Math.max(glow(A, 'switches0', 1.8), glow(A, 'cdp1', 1.2)) }, IDF2SW: { hi: Math.max(glow(A, 'switches0', 1.8, 0.15), glow(A, 'lists1', 1.6)) }, StaffPC2: {}, ExamPC2: {}, Floor2PC: {},
+    CoreSW: { hi: Math.max(glow(A, 'switches0', 1.8), glow(A, 'cdp1', 1.2), glow(A, 'check3', 0.6, 0.2)) }, IDF2SW: { hi: Math.max(glow(A, 'switches0', 1.8, 0.15), glow(A, 'lists1', 1.6), glow(A, 'check3', 0.6, 0.7)) }, StaffPC2: {}, ExamPC2: {}, Floor2PC: { hi: glow(A, 'check3', 0.6, 1.2) },
   }
   const links = { up: { dash: found ? 0 : 1, p: b === 1 && found ? A.p('lists1', 0.5) : 1, hi: Math.max(glow(A, 'cab1', 1.8), glow(A, 'lists1', 1)) } }
   // ---- the terminal
-  const TB = P ? [28, 280, 512, 420] : [470, 96, 920, 300]
+  const TB = P ? [28, 280, 512, 420] : [470, 90, 920, 290], TD = P ? [28, 299, 512, 424] : TB
   const L1 = [
     { text: 'CoreSW# show cdp neighbors', p: tp(A, 'cdp1', 'show cdp neighbors, typed'), cmd: 1, hi: glow(A, 'prot1', 2.2) },
     { text: 'IDF2SW   Gig 0/2   Gig 0/1', p: tp(A, 'lists1', 'IDF2SW Gig 0/2 Gig 0/1'), hi: glow(A, 'port1', 1.6) },
@@ -373,50 +468,40 @@ function AskSwitches({ A, P }) {
     { text: 'Gi0/2    10,20,50', p: tp(A, 'trunk2', 'x', 0.5) },
   ]
   const L3 = [
+    { text: 'CoreSW# show ip route', p: tp(A, 'route2', 'show ip route, typed'), cmd: 1 },
+    { text: 'C  10.61.10.0/24   Vlan10', p: tp(A, 'route2', 'x', 0.6) },
+    { text: 'C  10.61.20.0/24   Vlan20', p: tp(A, 'route2', 'x', 0.8) },
     { text: 'CoreSW# show ip interface brief', p: tp(A, 'interface2', 'show ip interface brief'), cmd: 1 },
     { text: 'Vlan10   10.61.10.1', p: tp(A, 'interface2', 'x', 0.6) },
     { text: 'Vlan20   10.61.20.1', p: tp(A, 'interface2', 'x', 0.8) },
-    { text: 'CoreSW# show ip route', p: tp(A, 'route2', 'show ip route, typed'), cmd: 1 },
-    { text: 'C  10.61.10.0/24   Vlan10', p: tp(A, 'route2', 'x', 0.5) },
-    { text: 'C  10.61.20.0/24   Vlan20', p: tp(A, 'route2', 'x', 0.7) },
   ]
   const tool = [
-    { text: 'asking CoreSW ...  5 devices', p: tp(A, 'discovery3', 'asking CoreSW ... 5 devices', 0.3) },
-    { text: 'asking IDF2SW ...  ports, speeds', p: tp(A, 'discovery3', 'asking IDF2SW ... ports, speeds', 0.9) },
+    { text: 'asking CoreSW ...  done', p: tp(A, 'discovery3', 'asking CoreSW ... 5 devices', 0.3) },
+    { text: 'asking IDF2SW ...  done', p: tp(A, 'discovery3', 'asking IDF2SW ... ports, speeds', 0.9) },
     { text: 'drawing: first version', p: tp(A, 'first3', 'drawing: first version') },
   ]
-  tool[0].text = 'asking CoreSW ...  done'; tool[1].text = 'asking IDF2SW ...  done'
+
   const lines = b === 0 ? [{ text: 'CoreSW#', p: 1, cmd: 1 }] : b === 1 ? L1 : b === 2 ? (A.on('three2', 0.25) ? L3 : L2) : []
   const termO = b === 2 ? (P ? fo(A, 'thirtyeight2', 0.3) : 1) : b < 2 ? 1 : 0
   const lineO = b === 2 ? (A.on('three2', 0.25) ? 1 : fo(A, 'three2', 0.2)) : 1
   const toolO = b === 3 ? fi(A, P ? '#3' : 'discovery3', 0.35, P ? 0.4 : 0) : 0
   // ---- the lanes
   const up = P ? (b === 2 ? A.p('thirtyeight2', 0.5, 0.1, easeInOut) : b === 3 ? 1 - A.p('#3', 0.5, 0, easeInOut) : 0) : 0
-  const LY = i => (P ? 456 + 60 * i - 156 * up : 340 + 40 * i)
+  const laneH = i => (P ? [86, 60, 60][i] : 32), laneTop = i => (P ? [428, 520, 586][i] - 142 * up : 336 + 38 * i)
   const laneO = b === 4 ? fo(A, '#4', 0.3) : 1
   const choice = i => (b === 2 ? [A.since('cdp2'), A.since('vb2'), A.since('rt2')][i] >= 0 ? 1 : 0 : 0)
   const only = b === 2 ? fi(A, 'one2', 0.3) * fo(A, 'thirtyeight2', 0.3) : 0
-  const segP = (i, j) => {
-    if (i === 0) return b > 1 ? 1 : b < 1 ? 0 : j === 0 ? tp(A, 'cdp1', 'show cdp neighbors') : j === 1 ? tp(A, 'lldp1', ', lldp neighbors!!') : tp(A, 'status1', 'show interfaces status')
-    if (b > 2) return 1
-    if (b < 2) return 0
-    return i === 1 ? (j === 0 ? tp(A, 'vlan2', 'show vlan brief..') : tp(A, 'trunk2', 'show interfaces trunk')) : j === 0 ? tp(A, 'interface2', 'show ip interface brief') : tp(A, 'route2', 'show ip route')
-  }
-  const fs = fsOf(P), cX = P ? 118 : 150, slotX = P ? 486 : 890
-  const segX = (i, j) => { // desktop: every command on one line; phone: two lines per lane
-    const Ls = LANES[i]
-    if (P) return j === 1 ? cX + boldW(Ls[0][0], fs) + 5 : cX
-    let x = cX
-    for (let k = 0; k < j; k++) if (Ls[k]) x += boldW(Ls[k][0], fs)
-    return j === 2 ? x + 34 : j === 1 ? x + 5 : x
-  }
-  const slotY = i => LY(i) + (P ? 8 : -7)
+  const noLldp = b === 2 ? fi(A, 'lldp2', 0.25) : b === 3 ? fo(A, '#3', 0.3) : 0
+
+  const segP = (i, j) => { const at = i ? 2 : 1; return b > at ? 1 : b < at ? 0 : tp(A, LANES[i][j][1], LANES[i][j][0]) }
+  const fs = fsOf(P), cX = P ? 118 : 146, slotX = P ? 486 : 890
+  const segX = j => (P ? cX : [cX, 378, 622][j]), segY = (i, j) => laneTop(i) + (P ? 25 + 26 * j : 23)
+  const slotY = i => laneTop(i) + (P ? 30 : 16)
   const park = [b > 1 ? 1 : b === 1 ? A.p('pg1b', 0.45, 0, easeInOut) : 0, b > 2 ? 1 : b === 2 ? A.p('three2', 0.6, 0, easeInOut) : 0, b > 2 ? 1 : b === 2 ? A.p('one2', 0.6, 0, easeInOut) : 0]
   const src = P ? [280, 160] : [255, 200]
   // ---- b3's check
-  const eyeQ = b === 3 ? A.p('check3', 1.8, 0, easeInOut) : 0
-  const eye = pointAlong([[n.CoreSW.x, n.CoreSW.y], [n.IDF2SW.x, n.IDF2SW.y], [n.Floor2PC.x, n.Floor2PC.y]], eyeQ)
-  const roomX = n.Floor2PC.x - n.Floor2PC.half[0] - 14, roomY = n.Floor2PC.y + 7
+  const draft = P ? [256, 94] : [232, 118], roomX = n.Floor2PC.x, roomY = P ? 285 : 321
+  const pen = lerpPt([roomX + (P ? 84 : -99), P ? 166 : 226], [roomX + 66, roomY - 6], b === 3 ? A.p('room3', 0.3, -0.1, easeInOut) : 0)
   const pinTag = b === 4 ? (A.on('subnets4') ? 3 : A.on('vlans4') ? 2 : A.on('cable4') ? 1 : 0) : 0
   return (
     <g>
@@ -426,43 +511,48 @@ function AskSwitches({ A, P }) {
       {b === 0 && (() => { const q = A.p('write0', 1.5, 0, lin), o = fi(A, 'write0', 0.25); const x = mix(G.up[0] + 14, G.up[2] - 14, q); return o > 0.001 ? <g opacity={o}><Wire pts={[[G.up[0] + 14, G.up[1] + 14], [G.up[2] - 14, G.up[1] + 14]]} p={q} c={PRI} w={2.4} dash /><StoryGlyph kind="pencil" x={x + 13} y={G.up[1] + 1} s={0.95} /></g> : null })()}
 
       <Term x0={TB[0]} y0={TB[1]} x1={TB[2]} y1={TB[3]} head="CoreSW" lines={lines.map(l => ({ ...l, o: lineO }))} rows={P ? 3 : 5} o={termO} pitch={P ? 26 : 27} cursor={b === 0 ? blink(1) : b < 3 ? blink(0.8) : 0} hi={glow(A, 'switches0', 1.6)} right="works at layer 2" rightO={b === 1 ? fi(A, 'prot1', 0.25) : 0} rightTone="warn" />
-      <Term x0={TB[0]} y0={TB[1]} x1={TB[2]} y1={TB[3]} head="discovery tool" icon={<StoryGlyph kind="gear" x={TB[0] + 25} y={TB[1] + 17} s={0.75} rot={reduced ? 0 : (clock(t) * 40) % 360} />} lines={tool} rows={P ? 3 : 5} o={toolO} pitch={P ? 26 : 27} />
+      {b === 1 && [0, 1].map(i => { const q = A.p('cab1', 1.1, 0.15 + i * 0.5, easeInOut), [x0, y, x1] = G.up; return <Dot key={i} x={i ? mix(x1, x0, q) : mix(x0, x1, q)} y={y + (i ? 8 : -8)} r={6} o={clamp(q * 8) * clamp((1 - q) * 8)} /> })}
+      <Term x0={TD[0]} y0={TD[1]} x1={TD[2]} y1={TD[3]} head="discovery tool" icon={<StoryGlyph kind="gear" x={TD[0] + 25} y={TD[1] + 17} s={0.75} rot={reduced ? 0 : (clock(t) * 40) % 360} />} lines={tool} rows={P ? 3 : 5} o={toolO} pitch={P ? 26 : 27} />
       {b === 3 && sweep > 0 && sweep < 1 && (() => { const x = mix(P ? 40 : 60, P ? 480 : 420, sweep), y0 = P ? 74 : 98, y1 = P ? 264 : 304; return <g data-obj="sweep"><line x1={x} y1={y0 + 26} x2={x} y2={y1} stroke={PURPLE} strokeWidth="3" opacity="0.7" /><StoryGlyph kind="gear" x={x} y={y0 + 12} s={0.9} rot={sweep * 300} /></g> })()}
 
       {/* the three lanes */}
       <g opacity={laneO}>
+
         {[0, 1, 2].map(i => {
-          const y = LY(i), h = P ? 52 : 34, y0 = y - (P ? 22 : 24), lit = Math.max(glow(A, 'commands0', 0.9, i * 0.4), i === 0 ? glow(A, 'tell1', 0.01) : 0)
+          const y0 = laneTop(i), h = laneH(i), lit = Math.max(glow(A, 'commands0', 0.9, i * 0.4), glow(A, 'learn1', 0.9, 0.2 + i * 0.3))
           return (
             <g key={i} data-obj={`lane ${i + 1}`}>
               {glowR(P ? 28 : 44, y0, P ? 484 : 872, h, lit, 8, WARN, 2)}
               <rect x={P ? 28 : 44} y={y0} width={P ? 484 : 872} height={h} rx="8" fill={SURF} stroke={SEC} strokeWidth="1.8" strokeDasharray={park[i] > 0.9 ? undefined : '6 5'} />
-              <Txt x={P ? 38 : 60} y={y + (P ? 11 : 0)} s={fs} w={800} anchor="start" fill={PURPLE}>{`layer ${i + 1}`}</Txt>
+              <Txt x={P ? 38 : 60} y={segY(i, 0)} s={fs} w={800} anchor="start" fill={PURPLE}>{`layer ${i + 1}`}</Txt>
               {LANES[i].map((sg, j) => {
-                if (!sg) return null
-                const p = segP(i, j)
+                const p = segP(i, j), x = segX(j), y = segY(i, j), s = j ? 19 : 21
                 if (!(p > 0)) return null
-                const k = sg[1] ? choice(i) : 0, W = boldW(sg[0], fs)
-                return <g key={j} opacity={mix(1, k ? 1 : 0.4, only)}>{glowR(segX(i, j) - 2, y + (P && j === 2 ? 26 : 0) - 18, W + 4, 24, k * (only > 0 ? 1 : 0), 6, WARN, 2)}<Txt x={segX(i, j)} y={y + (P && j === 2 ? 26 : 0)} s={fs} w={700} anchor="start">{typ(sg[0], p)}</Txt></g>
+                const k = j ? 0 : choice(i), off = i === 0 && j === 2 ? noLldp : 0
+                return (
+                  <g key={j}>
+                    <g opacity={mix(1, k ? 1 : 0.35, only) * mix(1, 0.45, off)}>{glowR(x - 4, y - 19, boldW(sg[0], s) + 8, 26, k * only, 6, WARN, 2)}<Txt x={x} y={y} s={s} w={j ? 600 : 800} anchor="start" fill={j ? SEC : PRI}>{typ(sg[0], p)}</Txt></g>
+                    {off > 0.001 && <Tag x={P ? x + boldW(sg[0], 19) + 12 : x + boldW(sg[0], 19) / 2} y={P ? y : 322} text="not in Lab 38" anchor={P ? 'start' : 'middle'} pad={6} o={off} dash />}
+                  </g>
+                )
               })}
-              {!P && LANES[i][2] && segP(i, 2) > 0 && <Txt x={segX(i, 2) - 17} y={y} s={fs} w={800} fill={SEC} o={mix(1, 0.4, only)}>·</Txt>}
               <rect x={slotX - 13} y={slotY(i) - 15} width="26" height="30" rx="3" fill="none" stroke={SEC} strokeWidth="1.6" strokeDasharray="4 4" opacity={1 - clamp(park[i] * 2 - 1)} />
             </g>
           )
         })}
         {[0, 1, 2].map(i => { const q = park[i]; if (!(q > 0.001)) return null; const p0 = lerpPt(src, [slotX, slotY(i)], q); return <DocIcon key={i} kind={['cablemap', 'logical', 'ipam'][i]} x={p0[0]} y={p0[1]} s={mix(2.2, 0.66, q)} o={clamp(q * 5)} hi={q > 0.98 && b < 3 ? glow(A, ['pg1b', 'three2', 'one2'][i], 1.6) : 0} /> })}
-        {b === 1 && <Mark x={P ? 446 : 846} y={slotY(0) + (P ? 11 : 0)} ch="!" o={fi(A, 'trap1', 0.25)} s={P ? 0.8 : 0.95} />}
+        {b === 1 && <Mark x={P ? 446 : 850} y={slotY(0)} ch="!" o={fi(A, 'trap1', 0.25)} s={P ? 0.8 : 0.95} />}
       </g>
       {b === 2 && fi(A, 'thirtyeight2') > 0.001 && <LabStrip P={P} y={P ? 580 : 452} h={P ? 54 : 58} lab="38" text="you run these" o={fi(A, 'thirtyeight2', 0.3)} hi={glow(A, 'thirtyeight2', 1.4)} />}
       {b === 3 && fo(A, 'discovery3', 0.3) > 0.001 && <LabStrip P={P} y={P ? 580 : 452} h={P ? 54 : 58} lab="38" text="you run these" o={P ? fo(A, '#3', 0.25) : fo(A, 'discovery3', 0.3)} />}
 
       {/* b3: a first version, checked by a person */}
       {b === 3 && <g>
-        <Tag x={P ? 280 : 255} y={P ? 94 : 118} text="draft" tone="warn" dash o={fi(A, 'first3', 0.3)} hi={glow(A, 'first3', 1.2)} />
-        {A.on('check3') && <g opacity={fi(A, 'check3', 0.2) * fo(A, 'see3', 0.3, 0.3)} data-obj="eye"><circle cx={eye[0]} cy={eye[1]} r="19" fill={SURF} stroke={PRI} strokeWidth="2.2" /><g transform={`translate(${eye[0]} ${eye[1]}) scale(0.68)`}><Glyph kind="eye" c={PRI} /></g></g>}
-        <Mark x={roomX - 12} y={roomY - 7} o={fi(A, 'see3', 0.25) * fo(A, 'room3', 0.2)} />
-        <Tag x={roomX} y={roomY} text="room 214" anchor="end" o={fi(A, 'room3', 0.2)} hi={glow(A, 'room3', 1.6)} />
-        <StoryGlyph kind="pencil" x={roomX - 58} y={roomY - 34} s={0.85} o={fi(A, 'room3', 0.2)} />
+        <Tag x={draft[0]} y={draft[1]} text="draft" tone="warn" dash o={fi(A, 'first3', 0.3)} hi={glow(A, 'first3', 1.2)} />
+        {A.on('check3') && <g opacity={fi(A, 'check3', 0.2)} data-obj="eye"><circle cx={draft[0] + 56} cy={draft[1] - 7} r="17" fill={SURF} stroke={PRI} strokeWidth="2.2" /><g transform={`translate(${draft[0] + 56} ${draft[1] - 7}) scale(0.62)`}><Glyph kind="eye" c={PRI} /></g></g>}
+        <Mark x={n.Floor2PC.x + n.Floor2PC.half[0] + 20} y={n.Floor2PC.y} o={fi(A, 'see3', 0.25) * fo(A, 'room3', 0.2)} />
+        <Tag x={roomX} y={roomY} text="room 214" o={fi(A, 'room3', 0.2)} hi={glow(A, 'room3', 1.6)} />
+        <StoryGlyph kind="pencil" x={pen[0]} y={pen[1]} s={0.85} o={fi(A, 'cat3', 0.2)} />
       </g>}
       {b === 4 && (P
         ? pinTag > 0 && <Tag x={270} y={52} s={20} w={800} text={`layer ${pinTag}`} tone="ok" />
@@ -528,7 +618,7 @@ function AssetRecord({ A, P }) {
   const rows = [
     R('model', 'Cisco 2960', 'model1', 1), R('serial', '▮▮▮▮▮▮', 'serial1', 1), R('asset tag', '▮▮▮▮', 'tag1', 1), R('place', 'HQ, IDF-2, U5', 'position1', 1), R('owner', 'IT', 'owns1', 1), R('bought', '▮▮▮▮', 'bought1', 1),
     R('software', 'IOS ▮▮▮▮', 'version2', 2, { hi: Math.max(glow(A, 'version2', 1.6), glow(A, 'gives2', 1.8), mon(0.15)) }),
-    R('on', 'IDF2SW, …', 'installed2', 2, { hi: Math.max(glow(A, 'installed2', 1.6), mon(0.3)) }),
+    R('installed on', 'IDF2SW, …', 'installed2', 2, { hi: Math.max(glow(A, 'installed2', 1.6), mon(0.3)) }),
     R('licenses', '?', 'licenses2', 2, { hi: Math.max(glow(A, 'licenses2', 1.4), costly, mon(0.45)) }), R('warranty', '?', 'warranty2', 2, { hi: Math.max(glow(A, 'warranty2', 1.4), costly, mon(0.6)) }), R('support', '?', 'support2', 2, { hi: Math.max(glow(A, 'support2', 1.4), costly, mon(0.75)) }),
   ]
   const f = b < 2 ? 0 : b === 2 ? A.p('software2', 0.8, 0, easeInOut) : 1
@@ -544,17 +634,20 @@ function AssetRecord({ A, P }) {
   const ringer = b === 1 ? glow(A, 'ven1', 1.8) : 0
   const stackK = b === 0 ? clamp(A.p('everything0', 0.7) - A.p('net0', 0.6)) * 2 : 0
   // ---- b3: how the pieces fit together
-  const D = P ? [[220, 282], [220, 432], [220, 584]] : [[200, 290], [480, 290], [760, 290]]
-  const pc = i => fi(A, 'pieces3', 0.35, i * 0.25)
+  const D = P ? [[220, 306], [220, 448], [220, 590]] : [[200, 318], [480, 318], [760, 318]]
+  const pc = i => fi(A, 'plus3', 0.35, i * 0.25)
+  const eq = P ? [118, 350, 196, 246] : [346, 572, 425, 214] // "inventory" + "what depends on what"
   const down = b === 3 ? A.p('fails3', 0.4) : 0, down2 = b === 3 ? A.p('fails3', 0.4, 0.8) : 0
   const ln = i => (P ? [[D[i][0], D[i][1] + 38], [D[i + 1][0], D[i + 1][1] - (i ? 36 : 40)]] : [[D[i][0] + 80, D[i][1]], [D[i + 1][0] - 80, D[i + 1][1]]])
-  const cg = P ? [120, 320] : [380, 190], cgIn = b === 3 ? fi(A, 'settings3', 0.3) * fo(A, 'pieces3', 0.3) : 0
+  const cg = P ? [120, 320] : [380, 190], cgIn = b === 3 ? fi(A, 'settings3', 0.3) * fo(A, 'plus3', 0.25) : 0
   // ---- b4: two things turned away
   const door = P ? [472, 166] : [318, 340], from = P ? [462, 118] : [190, 340]
   const chipM = P ? [270, 594] : [650, 487], chipS = P ? [270, 634] : [190, 487]
   const tryA = A.p('busy4', 0.7, 0.15, easeInOut), goA = A.p('monitoring4', 0.8, 0, easeInOut)
   const tryB = A.p('set4', 0.7, 0.1, easeInOut), goB = A.p('backup4', 0.8, 0, easeInOut)
   const mAt = goA > 0 ? lerpPt(door, chipM, goA) : lerpPt(from, door, tryA), cAt = goB > 0 ? lerpPt(door, chipS, goB) : lerpPt(from, door, tryB)
+  const stock = b === 0 ? d => fi(A, 'everything0', 0.3, d) : b === 1 ? () => fo(A, 'page1', 0.35, 0.2) : () => 0 // the whole list, before one page of it
+  const cfW = 0.9 * boldW('configuration', P ? 27 : 26), cfX = 270 - boldW('configuration management', 27) / 2, cfXd = 480 - boldW('configuration management database', 26) / 2
   return (
     <g>
       <Track A={A} P={P} teaching={2} done={2} showKey="inventory0" />
@@ -565,6 +658,7 @@ function AssetRecord({ A, P }) {
           <DocIcon kind="physical" x={pg[0]} y={pg[1]} s={P ? 1.05 : 1.7} o={pageO} hi={glow(A, 'where0', 1.8)} />
           {newO > 0.001 && <g opacity={newO} data-obj="new box"><rect x={nb[0] - nb[2]} y={nb[1] - nb[3]} width={nb[2] * 2} height={nb[3] * 2} rx="8" fill="none" stroke={PRI} strokeWidth="2.2" strokeDasharray="7 6" /><Txt x={nb[0]} y={nb[1] + 7} s={fs} w={800}>new?</Txt></g>}
           <DocSheet P={P} box={box} kind="inventory" title="Asset inventory" titleP={b > 0 ? 1 : tp(A, 'inventory0', 'Asset inventory')} rows={rows} fold={fold} feature="inventory" featureP={b > 0 ? 1 : fi(A, 'inventory0', 0.5, 0.2)} stack={stackK} focus={P && last >= 0 ? last : undefined} hi={Math.max(glow(A, 'page1', 1.4), b === 0 ? glow(A, 'inventory0', 1.6) : 0, b === 0 ? glow(A, 'net0', 0.9, 0.4) : 0)}>
+            {b < 2 && ['switch', 'switch', 'router', 'ap', 'server', 'pc'].map((ty, i) => { const o = stock(i * 0.22), y = G.y(i) - 7; return o > 0.001 ? <g key={i} opacity={o} data-obj="stock"><Dev type={ty} x={G.kx + 26} y={y} s={0.42} reduced={reduced} t={t} /><rect x={G.kx + 66} y={y - 7} width={[92, 92, 74, 84, 110, 96][i]} height="14" rx="3" fill={tint(SEC, 50)} /><rect x={G.vx + 40} y={y - 7} width={[130, 110, 140, 96, 120, 104][i]} height="14" rx="3" fill={tint(SEC, 32)} /></g> : null })}
             {tag && <Tag x={P ? 318 : 690} y={G.y0 + 28} text={tag[0]} o={tag[1]} s={19} />}
             {ringer > 0.001 && <g opacity={ringer} transform={`translate(${G.x1in - 24} ${G.y(1) - 7}) scale(0.72) rotate(${reduced ? 0 : 9 * Math.sin(clock(t) * 22)})`}><Glyph kind="phone" c={PRI} /></g>}
             {b === 2 && fi(A, 'installed2') > 0.001 && [0, 1].map(i => <g key={i} opacity={fi(A, 'installed2', 0.3, i * 0.2)} transform={`translate(${G.x1in - 34 - 58 * i} ${G.y(2) - 7}) scale(0.5)`}><Dev type="switch" x={0} y={0} s={1} reduced={reduced} t={t} /></g>)}
@@ -572,19 +666,25 @@ function AssetRecord({ A, P }) {
           </DocSheet>
           <BigSwitch box={SW} t={t} reduced={reduced} hi={glow(A, 'model1', 1.6)} q={b === 0 ? fi(A, 'made0', 0.25) * fo(A, 'inventory0', 0.3) : 0} logoHi={Math.max(glow(A, 'made0', 1.4), glow(A, 'mod2', 2))} serialHi={Math.max(glow(A, 'serial1', 1.8), glow(A, 'mod2', 2, 0.6))} sticker={b < 1 ? 0 : b > 1 ? 1 : A.p('tag1', 0.6, 0.15, easeInOut)} stickerFrom={[G.vx, G.y(2) - 7]} stickerHi={glow(A, 'label1', 1.8)} />
           <Txt x={P ? 420 : 320} y={P ? 176 : 276} s={fs} w={800} anchor="end">IDF2SW</Txt>
-          {b === 2 && fi(A, 'show2') > 0.001 && <g opacity={fi(A, 'show2', 0.25)} data-obj="command"><rect x={P ? 128 : 104} y={P ? 158 : 312} width={P ? 168 : 172} height="34" rx="7" fill={BG} stroke={PRI} strokeWidth="2" /><Txt x={P ? 140 : 116} y={P ? 181 : 335} s={19} w={800} anchor="start" mono>{typ('show version', A.p('show2', 0.5, 0, lin))}</Txt></g>}
+          {b === 2 && fi(A, 'show2') > 0.001 && <g opacity={fi(A, 'show2', 0.25)} data-obj="command"><rect x={P ? 162 : 104} y={P ? 158 : 312} width={P ? 168 : 172} height="34" rx="7" fill={BG} stroke={PRI} strokeWidth="2" /><Txt x={P ? 174 : 116} y={P ? 181 : 335} s={19} w={800} anchor="start" mono>{typ('show version', A.p('show2', 0.5, 0, lin))}</Txt></g>}
         </g>
       )}
+      {b === 2 && <LabPill x={P ? 270 : 190} y={P ? 604 : 374} o={fi(A, 'show2', 0.3, 0.7)} hi={glow(A, 'show2', 1.4, 0.7)} />}
       {!P && b === 2 && A.on('gives2') && !reduced && [0, 1, 2].map(i => { const q = A.p('gives2', 0.8, i * 0.2, easeInOut), [x, y] = pointAlong([[284, 340], [338, 340], [338, G.y(i === 1 ? 1 : 0) - 7]], q); return q > 0 && q < 1 ? <Dot key={i} x={x} y={y} r={5} tone={PURPLE} /> : null })}
 
       {b === 3 && (
         <g>
+          {P ? glowR(cfX - 5, 88, cfW + 10, 32, glow(A, 'conf3', 2.2), 6, WARN, 2) : glowR(cfXd - 5, 87, cfW + 10, 31, glow(A, 'conf3', 2.2), 6, WARN, 2)}
           {P
             ? [['configuration management', 112, 0, 24], ['database', 146, 24, 32]].map(([w, y, a, z]) => <Txt key={w} x={270} y={y} s={27} w={800}>{typ(w, (A.p('database3', 0.7, 0, lin) * 32 - a) / (z - a))}</Txt>)
             : <Txt x={480} y={110} s={26} w={800}>{typ('configuration management database', A.p('database3', 0.7, 0, lin))}</Txt>}
           <Tag x={270 + (P ? 0 : 210)} y={P ? 198 : 152} text="CMDB" s={P ? 26 : 24} w={900} o={fi(A, 'cmdb3', 0.2)} hi={glow(A, 'cmdb3', 1.6)} />
           <ConfigCard P={P} x={cg[0]} y={cg[1]} w={P ? 300 : 200} h={P ? 124 : 120} name="settings" n={3} bars={[1, 1, 1]} o={cgIn} />
-          <XBadge x={cg[0] + (P ? 294 : 194)} y={cg[1] + 6} s={P ? 1.5 : 1.1} o={cgIn * fi(A, 'settings3', 0.25, 0.5)} tone="neutral" />
+          <Txt x={P ? 270 : 480} y={cg[1] + (P ? 160 : 152)} s={P ? 22 : 21} w={800} o={cgIn * fi(A, 'settings3', 0.25, 0.4)}>more than this</Txt>
+          <Tag x={eq[0]} y={eq[3]} text="inventory" s={fs} w={800} o={fi(A, 'plus3', 0.25)} hi={glow(A, 'plus3', 1.4)} />
+          <Txt x={eq[2]} y={eq[3]} s={24} w={800} o={fi(A, 'pieces3', 0.25)}>+</Txt>
+          <Tag x={eq[1]} y={eq[3]} text="what depends on what" s={fs} w={800} pad={13} o={fi(A, 'pieces3', 0.25)} hi={glow(A, 'pieces3', 1.6)} />
+          {[0, 1].map(i => <Wire key={`d${i}`} pts={ln(i)} p={A.p('pieces3', 0.5, 0.2 + i * 0.3)} w={2.2} dash o={1 - A.p(i ? 'phones3' : 'hangs3', 0.4)} />)}
           {[0, 1].map(i => <Wire key={i} pts={ln(i)} p={A.p(i ? 'phones3' : 'hangs3', 0.6)} w={3.4} hi={glow(A, i ? 'phones3' : 'hangs3', 1.8)} o={mix(1, 0.4, i ? down2 : 0)} dash={i === 1 && down2 > 0.5} />)}
           {/* the two ends of each link light up as it is named */}
           {glowR(D[0][0] - (P ? 95 : 78), D[0][1] - (P ? 36 : 30), P ? 190 : 156, P ? 72 : 60, glow(A, 'hangs3', 1.6, 0.5), 10, WARN, 3)}
@@ -592,9 +692,8 @@ function AssetRecord({ A, P }) {
           {glowR(D[2][0] - (P ? 100 : 74), D[2][1] - (P ? 36 : 28), P ? 200 : 148, P ? 72 : 56, glow(A, 'phones3', 1.4), 10, WARN, 3)}
           <Dev type="switch" x={D[0][0]} y={D[0][1]} s={P ? 1.7 : 1.4} t={t} reduced={reduced} o={pc(0)} />
           <g opacity={pc(1)}>
-            {glowR(D[1][0] - (P ? 95 : 78), D[1][1] - (P ? 36 : 30), P ? 190 : 156, P ? 72 : 60, down, 10, WARN, 3)}
             <g opacity={mix(1, 0.4, down)}><Dev type="switch" x={D[1][0]} y={D[1][1]} s={P ? 1.7 : 1.4} t={down > 0.5 ? 0 : t} reduced={reduced || down > 0.5} /></g>
-            <XBadge x={D[1][0] + (P ? 90 : 74)} y={D[1][1] - (P ? 38 : 30)} s={P ? 1.3 : 0.95} o={down} tone="neutral" />
+            <XBadge x={D[1][0] + (P ? 90 : 74)} y={D[1][1] - (P ? 38 : 30)} s={P ? 1.3 : 1.1} o={down} />
           </g>
           <g opacity={pc(2) * mix(1, 0.4, down2)}>{(P ? [-64, 0, 64] : [-44, 0, 44]).map(dx => <g key={dx} transform={`translate(${D[2][0] + dx} ${D[2][1]}) scale(${P ? 1.4 : 1.05})`}><Glyph kind="deskphone" c={PRI} /></g>)}</g>
           {['CoreSW', 'IDF2SW', 'phones, floor 2'].map((w, i) => <Txt key={w} x={P ? D[i][0] + 116 : D[i][0]} y={P ? D[i][1] + 8 : D[i][1] + 54} s={P ? 24 : fs} w={800} anchor={P ? 'start' : 'middle'} o={pc(i)}>{P && i === 2 ? 'phones' : w}</Txt>)}
@@ -662,13 +761,13 @@ function LicenseSupport({ A, P }) {
   const failK = b === 3 ? clamp(A.p('fai3', 0.3) - A.p('fai3', 0.4, 1.5)) : 0
   const w1 = P ? [212, 176] : [240, 212], w2 = P ? [304, 226] : [336, 290]
   const ex = P ? [[100, 336], [270, 336], [440, 336]] : [[570, 160], [570, 240], [570, 320]]
-  const strip = P ? [56, 416, 484, 504] : [250, 396, 710, 474]
-  const stripO = b === 3 ? fi(A, 'end3', 0.3) : b === 4 ? fo(A, 'business4', 0.35) : 0
+  const b3at = P ? 'translate(270 336) scale(1.15) translate(-270 -236)' : `translate(${mix(180, 0, A.p('updates3', 0.6, -0.3, easeInOut))} 18)` // desktop: in the middle until the extras need the room
   // ---- b4: how fast
-  const wk = P ? [28, 150, 512, 230] : [80, 150, 880, 230], cw = (wk[2] - wk[0]) / 4
+  const wk = P ? [28, 172, 512, 264] : [80, 142, 880, 228], cw = (wk[2] - wk[0]) / 4
   const cellX = i => wk[0] + cw * (i + 0.5)
   const roll = b === 4 ? A.p('monday4', 1.1, -0.35, easeInOut) : 0
-  const ck = P ? [270, 392] : [480, 370], cr = P ? 66 : 62
+  const ck = P ? [270, 464] : [480, 388], cr = P ? 84 : 78, lev2 = P ? 350 : 296
+  const b4y = (P ? 116 : 96) * (1 - (b === 4 ? A.p('clock4', 0.5, -0.45, easeInOut) : 0)) // one level: in the middle; two: one above the other
   const run = b === 4 ? A.p('three4', 0.8, 0, easeInOut) : 0
   const arc = b === 4 ? A.p('fr4', 0.7) : 0
   const hand = h => { const a = ((h / 12) * 360 - 90) * (Math.PI / 180); return [Math.cos(a), Math.sin(a)] }
@@ -681,10 +780,13 @@ function LicenseSupport({ A, P }) {
   const form = P ? [72, 262, 468, 346] : [270, 246, 690, 338]
   const ship = b === 5 ? A.p('ship5', 1.1, 0, easeInOut) : 0
   const shipY = P ? 412 : 396
+  const b5y = mix(P ? 150 : 110, P ? 56 : 0, b === 5 ? A.p('rma5', 0.5, -0.3, easeInOut) : 0)
   return (
     <g>
       <Track A={A} P={P} teaching={2} done={2} />
-      <DocSheet P={P} box={page} kind="blank" title="licenses" o={pageO} />
+      <DocSheet P={P} box={page} kind="blank" title="licenses" o={pageO}>
+        <rect x={page[0] + 12} y={page[1] + 4} width="30" height="35" fill={SURF} /><ShopGlyph kind="key" x={page[0] + 27} y={page[1] + 21} s={0.72} />
+      </DocSheet>
       {b0o > 0.001 && (
         <g opacity={b0o}>
           <g opacity={fi(A, 'permission0')} transform={`translate(${cx - 96} ${P ? 168 : 158})`}><ShopGlyph kind="key" x={0} y={0} s={1.1} /></g>
@@ -715,6 +817,7 @@ function LicenseSupport({ A, P }) {
           <Txt x={X0 + (P ? 0 : 10)} y={P ? 266 : 262} s={fs + 1} w={800} anchor="start" o={fi(A, 'twenty1', 0.2)}>paid: 20</Txt>
           <Txt x={X1 - (P ? 0 : 10)} y={P ? 266 : 262} s={fs + 1} w={800} anchor="end" o={fi(A, 'twentythree1', 0.2) * (1 - clamp(less * 3))}>used: 23</Txt>
           <Txt x={X1 - (P ? 0 : 10)} y={P ? 266 : 262} s={fs + 1} w={800} anchor="end" o={clamp(less * 3 - 1.5)}>used: 12</Txt>
+          {(() => { const o = fi(A, 'seat1', 0.25) * (P ? 1 : fo(A, 'audit1', 0.25)), x = P ? 96 : 188, y = P ? 522 : 384; return o > 0.001 ? <g opacity={o} data-obj="one seat">{glowR(x - 20, y - 24, boldW('= one user, or one device', fs) + 52, 46, glow(A, 'seat1', 1.8), 9)}<Chair x={x} y={y} /><Txt x={x + 22} y={y + 7} s={fs} w={800} anchor="start">= one user, or one device</Txt></g> : null })()}
           {Array.from({ length: 20 }, (_, i) => { const [x, y] = seat(i), q = sit(i), gone = i >= 12 ? less : 0; return <g key={i}><Chair x={x} y={y} o={seatO(i)} c={gone > 0.5 ? SEC : PRI} dash={gone > 0.5} />{q > 0.001 && gone < 1 && <circle cx={x + 2} cy={mix(y - 40, y - 7, q)} r="8" fill={PRI} opacity={clamp(q * 3) * (1 - gone)} />}</g> })}
           {[0, 1, 2].map(i => { const q = sit(20 + i), [x, y] = extra(i); return q > 0.001 && less < 1 ? <g key={i} opacity={clamp(q * 3) * (1 - less)}>{glowR(x - 12, mix(y - 40, y, q) - 12, 24, 24, glow(A, 'audit1', 2.2, 0.7), 12)}<circle cx={x} cy={mix(y - 40, y, q)} r="8" fill={WARN} /></g> : null })}
           {!P && <Txt x={612} y={379} s={fs} w={700} anchor="end" o={sit(22) * (1 - less)}>3 with no seat</Txt>}
@@ -725,7 +828,7 @@ function LicenseSupport({ A, P }) {
       )}
 
       {b2o > 0.001 && (
-        <g opacity={b2o}>
+        <g opacity={b2o} transform={P ? 'translate(0 40)' : 'translate(0 14)'}>
           <Wire pts={[[lane[0], fw[1]], [lane[1], fw[1]]]} w={2.4} dash />
           <Txt x={lane[0] - (P ? 14 : 30)} y={fw[1] + (P ? 64 : 58)} s={fs} w={700} anchor="start">internet</Txt>
           <Txt x={lane[1] + (P ? 14 : 30)} y={fw[1] + (P ? 64 : 58)} s={fs} w={700} anchor="end">clinic</Txt>
@@ -733,10 +836,12 @@ function LicenseSupport({ A, P }) {
           <g transform={`translate(${fw[0]} ${fw[1]}) scale(1.7) translate(${-fw[0]} ${-fw[1]})`}><Firewall x={fw[0]} y={fw[1]} /></g>
           {glowR(fw[0] - 58, fw[1] - 41, 116, 82, glow(A, 'firewall2', 1.6), 8)}
           <Txt x={fw[0]} y={fw[1] + 66} s={fs} w={800}>firewall</Txt>
-          <Tag x={fw[0]} y={calY} text="subscription" s={fs} o={fi(A, 'learns2', 0.25)} tone={A.on('renews2') ? 'warn' : undefined} dash={A.on('renews2')} />
-          {A.on('learns2') && <Wire pts={[[fw[0], calY + 12], [fw[0], fw[1] - 46]]} w={2.2} dash o={fi(A, 'learns2') * mix(1, 0.35, fi(A, 'renews2'))} />}
+          <Tag x={fw[0]} y={calY} text="signature subscription" s={fs} o={fi(A, 'sub2', 0.25)} hi={glow(A, 'sub2', 1.6)} tone={A.on('renews2') ? 'warn' : undefined} dash={A.on('renews2')} />
+          {['one signature =', 'a known attack,', 'described'].map((w, i) => <Txt key={w} x={fw[0] - 36} y={calY + 40 + 24 * i} s={fs} w={i ? 700 : 800} fill={i ? PRI : PURPLE} anchor="end" o={fi(A, 'learns2', 0.3, 0.2 + i * 0.25) * fo(A, 'renews2', 0.3)}>{w}</Txt>)}
+          {fi(A, 'nosig2') > 0.001 && (() => { const y = mix(calY + 22, calY + 44, A.p('nosig2', 0.4, 0, easeInOut)); return <g opacity={fi(A, 'nosig2', 0.2)} data-obj="signature"><g transform={`translate(${fw[0]} ${y})`}><rect x="-22" y="-13" width="44" height="26" rx="4" fill={SURF} stroke={SEC} strokeWidth="2.2" strokeDasharray="5 4" /><path d="M -14 -4 L 2 -4 M -14 4 L 8 4" stroke={SEC} strokeWidth="2.6" /></g><XBadge x={fw[0] + 24} y={y + 12} s={0.72} tone="neutral" /></g> })()}
+          {A.on('sub2') && <Wire pts={[[fw[0], calY + 12], [fw[0], fw[1] - 46]]} w={2.2} dash o={fi(A, 'sub2') * mix(1, 0.35, fi(A, 'renews2'))} />}
           {cards.map(({ i, q }) => <g key={i} opacity={clamp(q * 5) * clamp((1 - q) * 5)} transform={`translate(${fw[0]} ${mix(calY + 22, fw[1] - 48, q)})`} data-obj="signature"><rect x="-22" y="-13" width="44" height="26" rx="4" fill={SURF} stroke={PURPLE} strokeWidth="2.2" /><path d="M -14 -4 L 2 -4 M -14 4 L 8 4" stroke={SEC} strokeWidth="2.6" /><circle cx="13" cy="-3" r="4" fill={PURPLE} /></g>)}
-          {fi(A, 'renews2') > 0.001 && <g opacity={fi(A, 'renews2')}><StoryGlyph kind="calendar" x={fw[0] + (P ? 100 : 108)} y={calY - 7} s={1.15} c={WARN} /><Tag x={fw[0] + (P ? 124 : 134)} y={calY} text="expired" tone="warn" anchor="start" hi={glow(A, 'renews2', 1.6)} s={fs} /></g>}
+          {fi(A, 'renews2') > 0.001 && <g opacity={fi(A, 'renews2')}><Tag x={fw[0] + (P ? 138 : 148)} y={calY} text="expired" tone="warn" anchor="start" hi={glow(A, 'renews2', 1.6)} s={fs} /></g>}
           <g opacity={fi(A, 'fine2') * (1 - clamp((walk - 0.6) * 5))}><OkDot x={lane[1] - (P ? 52 : 90)} y={fw[1] - 34} r={14} o={1} /><Burst x={lane[1] - (P ? 52 : 90)} y={fw[1] - 34} s={A.since('fine2')} r={24} color={OK} reduced={reduced} /></g>
           {walk > 0.001 && (() => { const x = mix(lane[0], lane[1] - 10, walk); return <g data-obj="new attack"><circle cx={x} cy={fw[1]} r="19" fill={WARN} opacity="0.25" /><circle cx={x} cy={fw[1]} r="12" fill={BG} stroke={WARN} strokeWidth="3" /><path d={`M ${x - 7} ${fw[1] + 6} L ${x + 6} ${fw[1] - 7} M ${x - 2} ${fw[1] + 9} L ${x + 9} ${fw[1] - 2}`} stroke={WARN} strokeWidth="3" /></g> })()}
           <Tag x={lane[1] - (P ? 40 : 60)} y={fw[1] - (P ? 78 : 72)} text="new attack" tone="warn" o={clamp((walk - 0.85) * 8)} s={fs} anchor={P ? 'end' : 'middle'} />
@@ -745,7 +850,7 @@ function LicenseSupport({ A, P }) {
       )}
 
       {b3o > 0.001 && (
-        <g opacity={b3o}>
+        <g opacity={b3o} transform={b3at}>
           <BigShield x={hw[0]} y={hw[1] + (P ? 2 : 8)} w={w2[0]} h={w2[1]} label="contract" o={fi(A, 'contract3', 0.4)} dx={(1 - A.p('contract3', 0.6, 0, easeInOut)) * -50} hi={glow(A, 'contract3', 1.8)} />
           <BigShield x={hw[0]} y={hw[1]} w={w1[0]} h={w1[1]} label="warranty" o={fi(A, 'warranty3', 0.4)} dx={(1 - A.p('warranty3', 0.6, 0, easeInOut)) * -50} hi={glow(A, 'warranty3', 1.8)} />
           {(() => { const W = P ? 150 : 176, H = 38, y0 = hw[1] - 34 + (1 - unbox) * 46, bx = P ? 88 : 102, by = hw[1] + 8, bo = 1 - A.p('warranty3', 0.35); return <g><g opacity={clamp(unbox * 5)}><RackArt kind="switch" x0={hw[0] - W / 2} x1={hw[0] + W / 2} y0={y0} h={H} lights={1 - failK} dim={failK * 0.8} t={t} reduced={reduced} />{glowR(hw[0] - W / 2, y0, W, H, failK * 0.9, 4)}</g>
@@ -757,24 +862,15 @@ function LicenseSupport({ A, P }) {
           <Coin x={hw[0] + (P ? 112 : 118)} y={hw[1] + (P ? 93 : 121)} s={1} o={pop(A, 'contract3', 0.5)} />
           {[['updates', 'updates3'], ['engineers', 'engineers3'], ['faster', 'faster3']].map(([w, c], i) => {
             const [x, y] = ex[i], o = fi(A, c, 0.3)
-            return o > 0.001 ? <g key={c} opacity={o} data-obj={w}>{glowR(x - 26, y - 24, 52, 48, glow(A, c, 1.5), 10)}{i === 0 ? <g transform={`translate(${x} ${y}) scale(1.05)`}><Glyph kind="update31" c={PRI} /></g> : i === 1 ? <g><PersonGlyph x={x} y={y + 2} s={1.3} /><path d={`M ${x - 11} ${y - 7} A 11 12 0 0 1 ${x + 11} ${y - 7} M ${x + 11} ${y - 7} L ${x + 11} ${y - 1} L ${x + 4} ${y + 1}`} fill="none" stroke={PURPLE} strokeWidth="3" strokeLinecap="round" /></g> : <ShopGlyph kind="truck" x={x} y={y} s={1.2} />}<Txt x={P ? x : x + 40} y={P ? y + 46 : y + 7} s={fs} w={800} anchor={P ? 'middle' : 'start'}>{w}</Txt></g> : null
+            return o > 0.001 ? <g key={c} opacity={o} data-obj={w}>{glowR(x - 26, y - 24, 52, 48, Math.max(glow(A, c, 1.5), i === 2 && b === 4 ? glow(A, '#4', 1.6, 0.3) : 0), 10)}{i === 0 ? <g transform={`translate(${x} ${y}) scale(1.05)`}><Glyph kind="update31" c={PRI} /></g> : i === 1 ? <g><PersonGlyph x={x} y={y + 2} s={1.3} /><path d={`M ${x - 11} ${y - 7} A 11 12 0 0 1 ${x + 11} ${y - 7} M ${x + 11} ${y - 7} L ${x + 11} ${y - 1} L ${x + 4} ${y + 1}`} fill="none" stroke={PURPLE} strokeWidth="3" strokeLinecap="round" /></g> : <ShopGlyph kind="truck" x={x} y={y} s={1.2} />}<Txt x={P ? x : x + 40} y={P ? y + 46 : y + 7} s={fs} w={800} anchor={P ? 'middle' : 'start'}>{w}</Txt></g> : null
           })}
         </g>
       )}
-      {stripO > 0.001 && (
-        <g opacity={stripO} data-obj="record strip">
-          <rect x={strip[0]} y={strip[1]} width={strip[2] - strip[0]} height={strip[3] - strip[1]} rx="10" fill={SURF} stroke={PRI} strokeWidth="2.2" />
-          {glowR(strip[0] + 8, strip[1] + 8, strip[2] - strip[0] - 16, 28, glow(A, 'end3', 1.5), 6, WARN, 0)}
-          <Txt x={strip[0] + 20} y={strip[1] + (P ? 32 : 30)} s={fs} w={600} anchor="start" fill={SEC}>warranty ends</Txt>
-          <BTxt x={strip[0] + 190} y={strip[1] + (P ? 32 : 30)} text="▮▮▮▮▮▮" s={fs} />
-          {(b > 3 || A.on('con3')) && <g>{glowR(strip[0] + 180, strip[1] + (P ? 48 : 43), 76, 28, Math.max(glow(A, 'con3', 1.5), glow(A, 'level4', 2.4)), 6, WARN, 0)}<Txt x={strip[0] + 20} y={strip[1] + (P ? 70 : 64)} s={fs} w={600} anchor="start" fill={SEC}>contract</Txt><Txt x={strip[0] + 190} y={strip[1] + (P ? 70 : 64)} s={fs} w={800} anchor="start">level</Txt></g>}
-        </g>
-      )}
-
       {b === 4 && (
-        <g opacity={1}>
+        <g transform={`translate(0 ${b4y})`}>
           <g opacity={fi(A, 'business4', 0.3)}>
-            <Txt x={wk[0]} y={P ? 134 : 130} s={fs + 2} w={800} anchor="start">{typ('next business day', tp(A, 'business4', 'next business day'))}</Txt>
+            <Tag x={wk[2] - 8} y={wk[1] - 20} text="IDF2SW's level" anchor="end" s={fs} w={800} o={fi(A, 'ours4', 0.25)} hi={glow(A, 'ours4', 1.8)} />
+            <Txt x={wk[0]} y={wk[1] - 18} s={fs + 2} w={800} anchor="start">{typ('next business day', tp(A, 'business4', 'next business day'))}</Txt>
             {['Fri', 'Sat', 'Sun', 'Mon'].map((d, i) => <g key={d}>{glowR(cellX(i) - cw / 2 + 4, wk[1] + 3, cw - 8, wk[3] - wk[1] - 6, i === 0 ? glow(A, 'friday4', 1.4) : i === 3 ? glow(A, 'monday4', 1.6, 0.6) : 0, 6, WARN, 0)}<rect x={wk[0] + cw * i} y={wk[1]} width={cw} height={wk[3] - wk[1]} fill={i === 1 || i === 2 ? tint(SEC, 14) : SURF} stroke={PRI} strokeWidth="2" /><Txt x={wk[0] + cw * i + 12} y={wk[1] + 24} s={fs} w={700} anchor="start" fill={i === 1 || i === 2 ? SEC : PRI}>{d}</Txt></g>)}
             <g opacity={fi(A, 'friday4', 0.25)} transform={`translate(${cellX(0) + cw * 0.3} ${wk[1] + 34}) scale(0.95)`}><Glyph kind="phone" c={PRI} /></g>
             {roll > 0.001 && <g><Wire pts={[[cellX(0) + 6, wk[3] - 10], [mix(cellX(0), cellX(3), roll), wk[3] - 10]]} w={2} dash /><ShopGlyph kind="truck" x={mix(cellX(0), cellX(3), roll)} y={wk[3] - 28} s={1.15} /></g>}
@@ -782,8 +878,8 @@ function LicenseSupport({ A, P }) {
           </g>
           {fi(A, 'clock4') > 0.001 && (
             <g opacity={fi(A, 'clock4', 0.3)}>
-              <Txt x={wk[0]} y={P ? 304 : 300} s={fs + 2} w={800} anchor="start">{typ('24×7 · 4 hours', tp(A, 'clock4', '24×7 · 4 hours'))}</Txt>
-              {[0, 1].map(i => <Coin key={i} x={wk[0] + 178 + i * 30} y={(P ? 304 : 300) - 7} s={1.05} o={pop(A, 'more4', i * 0.2)} />)}
+              <Txt x={wk[0]} y={lev2} s={fs + 2} w={800} anchor="start">{typ('24×7 · 4 hours', tp(A, 'clock4', '24×7 · 4 hours'))}</Txt>
+              {[0, 1].map(i => <Coin key={i} x={wk[0] + 178 + i * 30} y={lev2 - 7} s={1.05} o={pop(A, 'more4', i * 0.2)} />)}
               <circle cx={ck[0]} cy={ck[1]} r={cr} fill={SURF} stroke={PRI} strokeWidth="2.8" />
               {arc > 0.001 && <path d={sector(arc)} fill={tint(PURPLE, 40)} stroke={PURPLE} strokeWidth="2.4" />}
               {Array.from({ length: 12 }, (_, i) => { const [a, c] = hand(i); return <line key={i} x1={ck[0] + a * (cr - 9)} y1={ck[1] + c * (cr - 9)} x2={ck[0] + a * (cr - 3)} y2={ck[1] + c * (cr - 3)} stroke={PRI} strokeWidth={i % 3 ? 2 : 3.4} /> })}
@@ -798,6 +894,7 @@ function LicenseSupport({ A, P }) {
 
       {b === 5 && (
         <g>
+          <g transform={`translate(0 ${b5y})`}>
           {(() => { const q = fi(A, 'vendor5', 0.35), dx = (1 - q) * -40; return q > 0.001 ? <g opacity={q} transform={`translate(${dx} 0)`} data-obj="record strip"><rect x={P ? 28 : 120} y="88" width={P ? 484 : 720} height={P ? 66 : 48} rx="9" fill={SURF} stroke={PRI} strokeWidth="2.2" /><DocIcon kind="inventory" x={P ? 54 : 148} y={P ? 121 : 112} s={0.76} /><Txt x={P ? 80 : 174} y={P ? 127 : 119} s={fs} w={800} anchor="start">IDF2SW</Txt>
             <Txt x={P ? 180 : 278} y={P ? 113 : 119} s={fs} w={600} anchor="start" fill={SEC}>serial</Txt><BTxt x={P ? 276 : 346} y={P ? 113 : 119} text="▮▮▮▮▮▮▮▮" s={fs} />
             <Txt x={P ? 180 : 500} y={P ? 142 : 119} s={fs} w={600} anchor="start" fill={SEC}>contract</Txt><BTxt x={P ? 276 : 594} y={P ? 142 : 119} text="▮▮▮▮▮▮" s={fs} /></g> : null })()}
@@ -822,6 +919,7 @@ function LicenseSupport({ A, P }) {
             const W = P ? 128 : 150, x = i ? mix(P ? 440 : 800, cx, ship) : mix(cx, P ? 100 : 160, ship), o = i ? clamp(ship * 3) : 1 - clamp((ship - 0.6) * 2.5)
             return o > 0.001 ? <g key={i} opacity={o}><RackArt kind="switch" x0={x - W / 2} x1={x + W / 2} y0={shipY - 18} h={34} lights={i} dim={i ? 0 : 0.8} t={t} reduced={reduced} /><Txt x={x} y={shipY - 26} s={fs} w={800}>{i ? 'new' : 'old'}</Txt></g> : null
           })}
+          </g>
           <NightBoard P={P} form="single" cards={[null, null, { p: fi(A, 'short5', 0.35), ok: fi(A, 'short5', 0.25, 0.3), hi: glow(A, 'short5', 1.8, 0.3) }]} />
         </g>
       )}
@@ -836,6 +934,31 @@ function LicenseSupport({ A, P }) {
 function VersionTile({ x, y, w, parts, h = 30, o = 1, hi = [], P }) {
   if (!(o > 0.001)) return null
   return <g opacity={o} data-obj="version">{parts.map((q, i) => { const x0 = x + i * (w + 12); return <g key={i}>{glowR(x0, y - h / 2, w, h, hi[i] || 0, 6, WARN, 2)}<rect x={x0} y={y - h / 2} width={w} height={h} rx="6" fill={SURF} stroke={PRI} strokeWidth="2" /><Txt x={x0 + w / 2} y={y + 7} s={P ? 21 : 22} w={900}>{q}</Txt>{i < parts.length - 1 && <circle cx={x0 + w + 6} cy={y + 9} r="2.6" fill={PRI} />}</g> })}</g>
+}
+// the exam pin's picture: the record that answers, and the two kinds of license
+function FlawRecap({ A, P, t, reduced, o }) {
+  if (!(o > 0.001)) return null
+  const fs = fsOf(P), box = P ? [28, 84, 512, 232] : [40, 92, 560, 250]
+  const cols = P ? [46, 150, 288] : [60, 170, 340], hy = box[1] + 66, ry = [hy + 32, hy + 64].map(y => y + (P ? -2 : 2))
+  const bx = P ? 186 : 600, ex = P ? 496 : 900, py = P ? 270 : 160, sy = P ? 322 : 234, bw = (ex - bx - 20) / 3
+  const verHi = glow(A, 'run4', 2), supHi = glow(A, 'replaced4', 2), perHi = glow(A, 'perpetual4', 3), subHi = Math.max(glow(A, 'renew4', 2.6))
+  const name = (w, y, hi) => <g>{glowR(P ? 24 : bx - 6, P ? y - 21 : y - 50, boldW(w, fs) + 12, 28, hi, 6, WARN, 2)}<Txt x={P ? 30 : bx} y={P ? y : y - 29} s={fs} w={800} anchor="start">{w}</Txt></g>
+  return (
+    <g opacity={o}>
+      <DocSheet P={P} box={box} kind="inventory" title="Asset inventory" feature="inventory" hi={glow(A, 'inventory4', 2)}>
+        {['device', 'version', 'replacement'].map((w, i) => <Txt key={w} x={cols[i]} y={hy} s={19} w={600} anchor="start" fill={SEC}>{w}</Txt>)}
+        {glowR(cols[1] - 8, ry[0] - 21, P ? 122 : 132, 60, verHi, 7, WARN, 0)}
+        {glowR(cols[2] - 8, ry[0] - 21, P ? 204 : 200, 60, supHi, 7, WARN, 0)}
+        {[['CoreSW', 'older 12.2', '▮▮▮▮▮▮'], ['IDF2SW', '▮▮▮▮', 'next business day']].map((r, i) => r.map((w, c) => <BTxt key={`${i}${c}`} x={cols[c]} y={ry[i]} text={w} s={fs} w={c ? 700 : 800} />))}
+      </DocSheet>
+      {name('perpetual', py + (P ? 7 : 0), perHi)}
+      <Wire pts={[[bx + 14, py], [ex - 6, py]]} w={8} c={PURPLE} hi={perHi} />
+      <path d={`M ${ex - 14} ${py - 12} L ${ex} ${py} L ${ex - 14} ${py + 12}`} fill="none" stroke={PURPLE} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <Coin x={bx + 14} y={py} s={1.05 + 0.25 * glow(A, 'perpetual4', 1)} />
+      {name('subscription', sy + (P ? 7 : 0), subHi)}
+      {[0, 1, 2].map(i => { const x = bx + i * (bw + 10), hop = reduced ? 0 : bumpK(A.since('renew4') - i * 0.3, 0.5); return <g key={i}>{glowR(x, sy - 17, bw, 34, glow(A, 'renew4', 1.6, i * 0.3), 8, WARN, 3)}<rect x={x} y={sy - 17} width={bw} height="34" rx="8" fill={tint(PURPLE, 22)} stroke={PURPLE} strokeWidth="2.2" /><Coin x={x + bw / 2} y={sy - 9 * hop} s={0.95} /></g> })}
+    </g>
+  )
 }
 function FlawSearch({ A, P }) {
   const t = A.t, b = A.b, reduced = A.reduced, fs = fsOf(P)
@@ -877,16 +1000,21 @@ function FlawSearch({ A, P }) {
   const [y44, y55] = [ty(0 + down), ty(1 + down)]
   const tO = d => (b === 2 ? fi(A, 'part2', 0.3, d) : 1)
   const less = b === 2 ? glow(A, 'less2', 2.4) : 0, mid = b === 2 ? glow(A, 'v2', 4) : 0
-  const lx = TX + 3 * tw + 24 + (P ? 14 : 26), tagx = P ? 490 : 640
+  const lx = TX + 3 * tw + 24 + (P ? 18 : 20)
   const eq = (i, o) => (o > 0.001 ? <g key={i} opacity={o} data-obj="equal"><circle cx={TX + i * (tw + 12) + tw / 2} cy={(y44 + y55) / 2} r={P ? 12 : 9.5} fill={SURF} stroke={OK} strokeWidth="2.2" /><path d={`M ${TX + i * (tw + 12) + tw / 2 - 5} ${(y44 + y55) / 2 - 2.6} h 10 m -10 5.2 h 10`} stroke={PRI} strokeWidth="2.4" strokeLinecap="round" /></g> : null)
   const q3 = i => (b === 0 ? fi(A, 'affected0', 0.2, i * 0.05) : b < 3 ? 1 : i === 0 ? fo(A, 'aff3', 0.2) : fo(A, 'coresw3', 0.3))
   const core = Math.max(glow(A, 'coresw3', 2.4), glow(A, 'aff3', 2))
   const pack = P ? [104, 480] : [194, 436]
   const pk0 = b === 3 ? A.p('download3', 0.5, 0, backOut) : 0
   const relText = 'older 12.2 release'
+  // the comparison has the frame to itself; b4 draws its own small picture
+  const cmp = b === 2 ? A.p('part2', 0.45, -0.2, easeInOut) : b === 3 ? 1 - A.p('one3', 0.4, -0.15, easeInOut) : 0
+  const room = b === 4 ? fo(A, '#4', 0.35) : 1 - cmp
+  const tiles = P ? 'translate(270 338) scale(1.5) translate(-199 -478)' : 'translate(480 296) scale(1.75) translate(-432 -446)'
   return (
     <g>
-      <Track A={A} P={P} teaching={2} done={2} fillKey={b === 3 ? 'download3' : undefined} laneO={1} />
+      <Track A={A} P={P} teaching={2} done={b === 4 ? 3 : 2} fillKey={b === 3 ? 'download3' : undefined} laneO={1} />
+      <g opacity={room}>
       {SX.map((x, i) => (
         <g key={i}>
           <SiteBox P={P} x={x} y={SY} hq={i === 0} s={P ? 1.35 : 1.45} name={['HQ', 'North', 'South'][i]} nameAt={[x, nameY, 'middle']} hi={i === 0 ? Math.max(glow(A, 'man0', 1.6), core * 0.6) : 0} />
@@ -904,8 +1032,11 @@ function FlawSearch({ A, P }) {
       <Mark x={SX[0] + (P ? 34 : 44)} y={SY - (P ? 24 : 32)} ch="!" o={b === 3 ? fi(A, 'aff3', 0.2) : 0} s={P ? 0.95 : 1.1} />
       {b === 0 && <g><PersonGlyph x={SX[0] + (P ? 58 : 74)} y={SY + 14} s={1.25} o={fi(A, 'man0', 0.3)} /></g>}
 
+      </g>
+      {b === 4 && <FlawRecap A={A} P={P} t={t} reduced={reduced} o={fi(A, '#4', 0.4, 0.2)} />}
+
       {/* the inventory: folded shut, then filtered down to one row */}
-      <DocSheet P={P} box={sheet} kind="inventory" title="inventory" o={1} hi={glow(A, 'filter2', 1.2)}>
+      <DocSheet P={P} box={sheet} kind="inventory" title="inventory" o={room} hi={glow(A, 'filter2', 1.2)}>
         <g opacity={open} data-obj="filter"><rect x={fw[0]} y={fw[1]} width={fw[2] - fw[0]} height={fw[3] - fw[1]} rx="7" fill={BG} stroke={PRI} strokeWidth="2" /><StoryGlyph kind="magnifier" x={fw[0] + 18} y={fw[1] + 15} s={0.72} /><Txt x={fw[0] + 38} y={fw[1] + 21} s={19} w={800} anchor="start">{b > 2 ? 'model: 3560' : typ('model: 3560', A.p('model2', 0.4, 0, lin))}</Txt></g>
         {open > 0.9 && <g opacity={clamp((open - 0.9) * 10)}>{['device', 'model', 'version', 'support'].map((w, i) => <Txt key={w} x={cols[i]} y={headY} s={19} w={600} anchor="start" fill={SEC}>{w}</Txt>)}
           {[0, 1, 2, 3, 4, 5].map(i => {
@@ -927,16 +1058,13 @@ function FlawSearch({ A, P }) {
         </g>}
       </DocSheet>
       {tilesO > 0.001 && A.on('part2') !== false && b >= 2 && (
-        <g opacity={tilesO}>
+        <g opacity={tilesO} transform={tiles}>
           <VersionTile P={P} x={TX} y={y44} w={tw} parts={['12', '2', '44']} o={tO(0)} hi={[glow(A, 'v44', 1.6), Math.max(glow(A, 'v44', 1.6), mid), Math.max(glow(A, 'v44', 1.6), less)]} />
           <VersionTile P={P} x={TX} y={y55} w={tw} parts={['12', '2', '55']} o={tO(0.25)} hi={[glow(A, 'v55', 1.6), Math.max(glow(A, 'v55', 1.6), mid), Math.max(glow(A, 'v55', 1.6), less)]} />
           {b === 2 && [0, 1].map(i => eq(i, fi(A, 'v55', 0.25, 0.5 + i * 0.2)))}
-          <Txt x={lx} y={y44 + 7} s={fs} w={700} anchor="start" fill={SEC} o={b === 2 ? fi(A, 'v44', 0.2) : 1}>12.2(44)</Txt>
-          <Txt x={lx} y={y55 + 7} s={fs} w={700} anchor="start" fill={SEC} o={b === 2 ? fi(A, 'v55', 0.2) : 1}>12.2(55)</Txt>
-          <Tag x={tagx} y={y44 + 7} text="older" s={fs} anchor={P ? 'end' : 'start'} tone="warn" o={b === 2 ? fi(A, 'less2', 0.25) : 1} />
+          <Tag x={lx} y={y44 + 7} text="older" s={fs} anchor="start" tone="warn" o={b === 2 ? fi(A, 'less2', 0.25) : 1} />
           <VersionTile P={P} x={TX - (1 - down) * 40} y={ty(0)} w={tw} parts={['12', '1']} o={b === 2 ? fi(A, 'v1', 0.35, 0.15) : 1} hi={[0, mid]} />
-          <Txt x={lx} y={ty(0) + 7} s={fs} w={700} anchor="start" fill={SEC} o={b === 2 ? fi(A, 'v1', 0.2, 0.3) : 1}>12.1</Txt>
-          <Tag x={tagx} y={ty(0) + 7} text="oldest" s={fs} anchor={P ? 'end' : 'start'} tone="warn" o={b === 2 ? fi(A, 'both2', 0.25) : 1} />
+          <Tag x={lx} y={ty(0) + 7} text="oldest" s={fs} anchor="start" tone="warn" o={b === 2 ? fi(A, 'both2', 0.25) : 1} />
         </g>
       )}
 
@@ -954,7 +1082,7 @@ function FlawSearch({ A, P }) {
 
       {/* the vendor's letter; from b1 a chip */}
       {(b > 0 || inP > 0.001) && (
-        <g opacity={clamp(inP * 2)} transform={`translate(0 ${(1 - inP) * -26})`} data-obj="letter">
+        <g opacity={clamp(inP * 2) * (b === 4 ? fo(A, '#4', 0.35) : 1)} transform={`translate(0 ${(1 - inP) * -26})`} data-obj="letter">
           <rect x={lb[0]} y={lb[1]} width={lb[2] - lb[0]} height={lb[3] - lb[1]} rx="8" fill={SURF} stroke={WARN} strokeWidth="2.6" />
           {dock < 0.5 && (
             <g opacity={1 - clamp(dock * 3)}>
@@ -1028,7 +1156,7 @@ function IpamDuplicate({ A, P }) {
   // ---- the page
   const SB = P ? [28, 280, 512, 640] : [40, 84, 520, 440]
   const foldK = P ? (b < 5 ? 0 : b === 5 ? A.p('page5', 0.6, 0, easeInOut) : 1) : 0
-  const sb = P ? [28, mix(SB[1], 72, foldK), 512, mix(SB[3], 114, foldK)] : SB
+  const sb = P ? [28, mix(SB[1], 72, foldK), 512, mix(SB[3], 146, foldK)] : SB
   const shO = b === 4 ? fi(A, 'ipam4', 0.4, 0.3) : b > 4 ? 1 : 0
   const row = (k, v, cue, x = {}) => ({ k, v, p: b === 4 ? tp(A, cue, `${k}${v}xxxx`) : b > 4 ? 1 : 0, kP: b === 4 ? fi(A, cue, 0.01) : b > 4 ? 1 : 0, hi: b === 4 ? glow(A, cue, 1.7) : 0, ...x })
   const rows = [
@@ -1041,27 +1169,28 @@ function IpamDuplicate({ A, P }) {
   const lines = b === 4 ? A.p('every4', 0.7) : 0
   const hull = P ? [28, 78, 512, 270] : [548, 86, 932, 404]
   // ---- the twenty tiles
-  const TL = P ? { x: 28, y: 160, w: 43, h: 52, gx: 6, gy: 8, n: 10 } : { x: 560, y: 114, w: 60, h: 36, gx: 10, gy: 8, n: 5 }
+  const TL = P ? { x: 28, y: 198, w: 90, h: 42, gx: 8.5, gy: 8, n: 5 } : { x: 560, y: 114, w: 60, h: 36, gx: 10, gy: 8, n: 5 }
   const tile = n => { const i = n - 1; return [TL.x + (i % TL.n) * (TL.w + TL.gx), TL.y + Math.floor(i / TL.n) * (TL.h + TL.gy)] }
   const tiles5 = b === 5 ? 1 : b > 5 ? 1 : 0
-  const fillOf = n => (b < 5 ? 0 : n === 1 ? (b > 5 ? 1 : fi(A, 'gateway5')) : n === 3 ? (b > 5 ? 1 : fi(A, 'idf2sw5')) : n === 6 ? (b > 5 ? 1 : fi(A, 'monitoring5')) : [2, 5, 10].includes(n) ? (b > 5 ? 1 : fi(A, 'monitoring5', 0.3, 0.8)) : n === 12 && b === 7 ? fi(A, 'write7') : 0)
-  const tileHi = n => (n === 1 ? glow(A, 'gateway5', 1.6) : n === 3 ? glow(A, 'idf2sw5', 1.6) : n === 6 ? Math.max(glow(A, 'monitoring5', 1.4), glow(A, 'taken7', 1.6)) : n === 12 ? Math.max(b === 7 ? glow(A, 'static7', 2.6) : 0, glow(A, 'write7', 2)) : 0)
+  const fillOf = n => (b < 5 ? 0 : n === 1 ? (b > 5 ? 1 : fi(A, 'gateway5')) : n === 3 ? (b > 5 ? 1 : fi(A, 'idf2sw5')) : n === 6 ? (b > 5 ? 1 : fi(A, 'monitoring5')) : [2, 5, 10].includes(n) ? (b > 5 ? 1 : fi(A, 'monitoring5', 0.3, 1)) : n === 12 && b === 7 ? fi(A, 'write7') : 0)
+  const tileHi = n => (b === 6 ? (fillOf(n) > 0 ? glow(A, 'have6', 1.6) : 0) : n === 1 ? glow(A, 'gateway5', 1.6) : n === 3 ? glow(A, 'idf2sw5', 1.6) : n === 6 ? Math.max(glow(A, 'monitoring5', 1.4), glow(A, 'taken7', 1.6)) : n === 12 ? Math.max(b === 7 ? glow(A, 'static7', 2.6) : 0, glow(A, 'write7', 2)) : 0)
   const caps = [['.1 · gateway', 'gateway5', 'idf2sw5'], ['.3 · IDF2SW', 'idf2sw5', 'monitoring5'], ['.6 · MonitorServer', 'monitoring5', 'twentyone5']]
-  const capY = P ? 306 : 316, cx = P ? 270 : 730
-  const band = P ? [28, 334, 512, 372] : [560, 338, 900, 376]
+  const capY = P ? 420 : 316, cx = P ? 270 : 730
+  const band = P ? [28, 440, 512, 480] : [560, 338, 900, 376]
   const bandO = b === 5 ? fi(A, 'twentyone5', 0.35) : b > 5 ? 1 : 0
   // ---- the three offers
-  const pr2 = P ? [80, 470] : [592, 432], cxs = P ? [210, 330, 450] : [694, 782, 870], cy = P ? 470 : 432, reaY = cy + (P ? 52 : 52)
+  const pr2 = P ? [80, 538] : [592, 432], cxs = P ? [210, 330, 450] : [694, 782, 870], cy = P ? 538 : 432, reaY = cy + 52
   const cues6 = ['fortyone6', 'six6', 'twelve6']
   const outK = [b === 7 ? fi(A, 'fortyone7', 0.3) : 0, b === 7 ? fi(A, 'taken7', 0.3) : 0, 0]
-  const magQ = b === 7 ? A.p('bef6', 1.2, 0, easeInOut) : 0
+  const magQ = b === 7 ? A.p('bef6', 0.7, 0, easeInOut) : 0
   return (
     <g>
       <Track A={A} P={P} teaching={3} done={3} showKey="addresses0" />
       {bin > 0.001 && (
         <g opacity={bin}>
           <Binder P={P} x={P ? 270 : 480} y={P ? 300 : 240} form="open" w={P ? 360 : 360} h={220} hi={glow(A, 'halfway0', 1.6)} pages={BINDER6.map((kind, i) => ({ kind, p: i < 3 ? 1 : 0, hi: i < 3 ? Math.max(three, glow(A, ['diagrams0', 'views0', 'inventory0'][i], 1.4)) : i === 3 ? glow(A, 'addresses0', 2.6) : 0 }))} />
-          <Tag x={P ? 270 : 480} y={P ? 158 : 106} text="halfway" s={P ? 22 : 24} w={900} o={fi(A, 'halfway0', 0.25)} />
+          <Tag x={P ? 270 : 480} y={P ? 158 : 106} text="halfway" s={P ? 22 : 24} w={900} o={fi(A, 'halfway0', 0.25) * fo(A, 'blur0', 0.25)} />
+          <Tag x={P ? 270 : 480} y={P ? 158 : 106} text="tonight: page 2, the worked example" s={fs + 1} o={fi(A, 'blur0', 0.3, 0.2)} hi={glow(A, 'blur0', 3, 0.2)} />
           {[['which box?', 'diagrams0', 'physical'], ['how is it connected?', 'views0', 'layers'], ['who replaces it?', 'inventory0', 'inventory']].map(([w, c, k], i) => {
             const q = b > 0 ? 1 : A.p(c, 0.45, 0, easeInOut), [x, y] = cardAt(i), W = P ? 320 : 280, H = P ? 46 : 52
             return q > 0.001 ? <g key={c} opacity={clamp(q * 2)} transform={`translate(0 ${(1 - q) * -34})`} data-obj="page card">{glowR(x - W / 2, y - H / 2, W, H, Math.max(three, glow(A, c, 1.4)), 10)}<rect x={x - W / 2} y={y - H / 2} width={W} height={H} rx="10" fill={SURF} stroke={PRI} strokeWidth="2" /><DocIcon kind={k} x={x - W / 2 + 32} y={y} s={0.82} /><Txt x={x - W / 2 + 62} y={y + 7} s={fs} w={800} anchor="start">{w}</Txt></g> : null
@@ -1108,6 +1237,7 @@ function IpamDuplicate({ A, P }) {
           <Txt x={BR[0]} y={BR[3] + 24} s={fs} w={700} anchor="start">.1</Txt><Txt x={bx(21) + 4} y={BR[3] + 24} s={fs} w={700} anchor="start">.21</Txt><Txt x={BR[2]} y={BR[3] + 24} s={fs} w={700} anchor="end">.254</Txt>
           <Txt x={(bx(60) + BR[2]) / 2 - 44} y={BR[1] + 28} s={fs} w={800}>DHCP pool</Txt>
           <Txt x={(bx(60) + BR[2]) / 2 + 12} y={BR[1] + 28} s={fs} w={800} anchor="start" o={fi(A, 'scope3', 0.2)}>= scope</Txt>
+          <Txt x={(bx(40) + BR[2]) / 2 + (P ? 4 : 0)} y={BR[3] + 24} s={fs} w={700} fill={SEC}>{typ('hands these out by itself', tp(A, 'hands3', 'hands these out by itself'))}</Txt>
           <g opacity={fi(A, 'pool3', 0.3, 0.4)}><line x1={bx(40)} y1={BR[1] - 6} x2={bx(40)} y2={BR[3] + 5} stroke={FAULT} strokeWidth="4" /><Txt x={bx(40) + 22} y={BR[3] + 24} s={fs} w={900} anchor="start" fill={FAULT_TEXT}>.40</Txt></g>
         </g>
       )}
@@ -1115,23 +1245,26 @@ function IpamDuplicate({ A, P }) {
       {shO > 0.001 && (
         <DocSheet P={P} box={sb} kind="ipam" title="IPAM · VLAN 10" rows={foldK > 0.05 ? [] : rows} pitch={P ? 44 : undefined} o={shO} hi={Math.max(glow(A, 'ipam4', 1.6, 0.4), glow(A, 'page5', 1.6), glow(A, 'habit7', 2.2))}>
           {lines > 0.001 && [1, 2, 3, 4, 5, 6].map(i => { const q = clamp(lines * 3 - i * 0.3), done = (rows[i].kP || 0) > 0; return done ? null : <line key={i} x1={SG.kx} y1={SG.y(i) + 4} x2={mix(SG.kx, SG.x1in, q)} y2={SG.y(i) + 4} stroke={SEC} strokeWidth="2" strokeDasharray="6 5" /> })}
+          {P && foldK > 0.6 && <g opacity={clamp((foldK - 0.6) * 3)}>{glowR(sb[0] + 156, sb[1] + 45, 126, 26, b === 5 ? glow(A, 'gateway5', 1.6) : 0, 5, WARN, 0)}<Txt x={sb[0] + 22} y={sb[1] + 64} s={fs} w={700} anchor="start">10.61.10.0/24</Txt><Txt x={sb[0] + 164} y={sb[1] + 64} s={fs} w={700} anchor="start">gateway .1</Txt></g>}
           {b === 4 && <StoryGlyph kind="pencil" x={SG.kx + 14} y={SG.y(1) - 14} s={0.9} o={fi(A, 'lst4', 0.25) * fo(A, 'mask4', 0.25)} />}
         </DocSheet>
       )}
 
+      {b === 5 && <LabPill x={P ? 270 : 280} y={P ? 190 : 472} o={fi(A, 'page5', 0.3, 0.6) * (P ? fo(A, 'twenty5', 0.2) : fo(A, 'gateway5', 0.3))} hi={glow(A, 'page5', 1.4, 0.6)} />}
       {tiles5 > 0 && (
         <g>
           {Array.from({ length: 20 }, (_, i) => {
             const n = i + 1, o = b > 5 ? 1 : fi(A, 'twenty5', 0.25, i * 0.03), [x, y] = tile(n), f = fillOf(n)
-            return o > 0.001 ? <g key={n} opacity={o} data-obj={`tile ${n}`}>{glowR(x, y, TL.w, TL.h, tileHi(n), 6, WARN, 2)}<rect x={x} y={y} width={TL.w} height={TL.h} rx="6" fill={SURF} stroke={f > 0.5 ? PRI : SEC} strokeWidth="2" />{f > 0.001 && <rect x={x + 2} y={y + 2} width={TL.w - 4} height={TL.h - 4} rx="4" fill={[2, 5, 10].includes(n) ? tint(SEC, 34) : tint(PURPLE, 38)} opacity={f} />}<Txt x={x + TL.w / 2} y={y + TL.h / 2 + 7} s={fs} w={800}>{`.${n}`}</Txt></g> : null
+            return o > 0.001 ? <g key={n} opacity={o} data-obj={`tile ${n}`}>{glowR(x, y, TL.w, TL.h, tileHi(n), 6, WARN, 2)}<rect x={x} y={y} width={TL.w} height={TL.h} rx="6" fill={SURF} stroke={f > 0.5 ? PRI : SEC} strokeWidth="2" />{f > 0.001 && <rect x={x + 2} y={y + 2} width={TL.w - 4} height={TL.h - 4} rx="4" fill={tint(SEC, 46)} opacity={f} />}<Txt x={x + TL.w / 2} y={y + TL.h / 2 + 7} s={fs} w={800}>{`.${n}`}</Txt></g> : null
           })}
-          {(b > 5 || A.on('excluded5')) && (() => { const q = b > 5 ? 1 : fi(A, 'static5', 0.2), a = 'excluded from DHCP'; return <g>{q < 1 && <Tag x={cx} y={P ? 148 : 99} text={a} s={fs} o={fi(A, 'excluded5', 0.2) * (1 - clamp(q * 3))} hi={glow(A, 'excluded5', 1.2)} />}{q > 0.3 && <Tag x={cx} y={P ? 148 : 99} text={`${a} · static`} s={fs} o={q} hi={b === 5 ? glow(A, 'static5', 1.4) : 0} />}</g> })()}
+          {(b > 5 || A.on('excluded5')) && (() => { const q = b > 5 ? 1 : fi(A, 'static5', 0.2), a = 'excluded from DHCP', ay = P ? 181 : 99; return <g>{q < 1 && <Tag x={cx} y={ay} text={a} s={fs} o={fi(A, 'excluded5', 0.2) * (1 - clamp(q * 3))} hi={glow(A, 'excluded5', 1.2)} />}{q > 0.3 && <Tag x={cx} y={ay} text={`${a} · static`} s={fs} o={q} hi={b === 5 ? glow(A, 'static5', 1.4) : glow(A, 'range6', 1.8)} />}</g> })()}
           {b === 5 && caps.map(([w, c, z]) => <Tag key={w} x={cx} y={capY} text={w} s={fs} o={fi(A, c, 0.2) * fo(A, z, 0.2)} />)}
+          {(() => { const o = b === 5 ? fi(A, 'twentyone5', 0.3, 0.3) : b === 6 ? 1 : fo(A, 'write7', 0.2); return o > 0.001 ? <g opacity={o} data-obj="key">{glowR(cx - 72, capY - 21, 144, 29, glow(A, 'have6', 1.8), 7, WARN, 1)}<rect x={cx - 62} y={capY - 16} width="28" height="19" rx="4" fill={tint(SEC, 46)} stroke={PRI} strokeWidth="1.8" /><Txt x={cx - 24} y={capY} s={fs} w={800} anchor="start">= taken</Txt></g> : null })()}
           {b === 7 && <Tag x={cx} y={capY} text=".12 · label printer" s={fs} o={fi(A, 'write7', 0.2)} hi={glow(A, 'write7', 2)} />}
-          {bandO > 0.001 && <g opacity={bandO} data-obj="DHCP band">{glowR(band[0], band[1], band[2] - band[0], band[3] - band[1], Math.max(glow(A, 'twentyone5', 1.6), glow(A, 'cl6', 2)), 8)}<rect x={band[0]} y={band[1]} width={band[2] - band[0]} height={band[3] - band[1]} rx="8" fill={tint(PURPLE, 24)} stroke={PURPLE} strokeWidth="2.2" /><Txt x={(band[0] + band[2]) / 2} y={band[1] + 26} s={fs} w={800}>DHCP · .21 and up</Txt></g>}
-          {b === 5 && A.on('where5') && <Txt x={P ? 36 : 560} y={P ? 416 : 432} s={fs} w={800} anchor="start">{typ('leaves out: where it is', tp(A, 'where5', 'leaves out: where it is'))}</Txt>}
-          {b === 5 && <DocIcon kind="inventory" x={P ? 440 : 850} y={P ? 410 : 426} s={1} o={fi(A, 'inventorys5', 0.2)} hi={glow(A, 'inventorys5', 3)} />}
-          {b === 6 && fo(A, 'printer6', 0.3) > 0.001 && <g opacity={fo(A, 'printer6', 0.3)}><Txt x={P ? 36 : 560} y={P ? 416 : 432} s={fs} w={800} anchor="start">leaves out: where it is</Txt><DocIcon kind="inventory" x={P ? 440 : 850} y={P ? 410 : 426} s={1} /></g>}
+          {bandO > 0.001 && <g opacity={bandO} data-obj="DHCP band">{glowR(band[0], band[1], band[2] - band[0], band[3] - band[1], Math.max(glow(A, 'twentyone5', 1.6), glow(A, 'cl6', 2), glow(A, 'range6', 1.8)), 8)}<rect x={band[0]} y={band[1]} width={band[2] - band[0]} height={band[3] - band[1]} rx="8" fill={tint(PURPLE, 24)} stroke={PURPLE} strokeWidth="2.2" /><Txt x={(band[0] + band[2]) / 2} y={band[1] + 26} s={fs} w={800}>DHCP · .21 and up</Txt></g>}
+          {b === 5 && A.on('where5') && <Txt x={P ? 36 : 560} y={P ? 532 : 432} s={fs} w={800} anchor="start">{typ('leaves out: where it is', tp(A, 'where5', 'leaves out: where it is'))}</Txt>}
+          {b === 5 && <DocIcon kind="inventory" x={P ? 440 : 850} y={P ? 526 : 426} s={1} o={fi(A, 'inventorys5', 0.2)} hi={glow(A, 'inventorys5', 3)} />}
+          {b === 6 && fo(A, 'printer6', 0.3) > 0.001 && <g opacity={fo(A, 'printer6', 0.3)}><Txt x={P ? 36 : 560} y={P ? 532 : 432} s={fs} w={800} anchor="start">leaves out: where it is</Txt><DocIcon kind="inventory" x={P ? 440 : 850} y={P ? 526 : 426} s={1} /></g>}
         </g>
       )}
 
@@ -1147,7 +1280,8 @@ function IpamDuplicate({ A, P }) {
               {i < 2 && <Txt x={x} y={reaY} s={fs} w={800} o={outK[i]}>{i ? 'taken' : "DHCP's"}</Txt>}</g> : null
           })}
           {b === 7 && (() => { const q = A.p('cl6', 0.8, 0.2, easeInOut), [x, y] = lerpPt([cxs[0] + 30, band[3]], [cxs[0], cy - 26], q); return q > 0 && q < 1 ? <Dot x={x} y={y} tone={PURPLE} /> : null })()}
-          {magQ > 0 && magQ < 1 && (() => { const x = mix(TL.x + 20, TL.x + (TL.w + TL.gx) * TL.n - 30, magQ), y = tile(12)[1] + TL.h / 2; return <g fill="none" stroke={PRI} strokeWidth="4" data-obj="magnifier"><circle cx={x} cy={y} r="26" /><path d={`M ${x + 18} ${y + 18} L ${x + 36} ${y + 36}`} strokeWidth="7" strokeLinecap="round" /></g> })()}
+          {(b === 6 || (b === 7 && fo(A, 'twelve7', 0.3) > 0.001)) && [['1 · whose range?', 'range6'], ['2 · taken already?', 'have6']].map(([w, c], i) => <Txt key={c} x={cxs[0] - 36} y={reaY + (P ? 28 * i : 24 * i - 3)} s={fs} w={800} anchor="start" o={b === 7 ? fo(A, 'twelve7', 0.3) : 1}>{b === 7 ? w : typ(w, tp(A, c, w))}</Txt>)}
+          {magQ > 0 && fo(A, 'bef6', 0.3, 2.6) > 0.001 && (() => { const [x, y] = lerpPt(tile(1), tile(12), magQ).map((v, i) => v + (i ? TL.h : TL.w) / 2); return <g opacity={fo(A, 'bef6', 0.3, 2.6)} fill="none" stroke={PRI} strokeWidth="4" data-obj="magnifier"><circle cx={x} cy={y} r="26" fill="none" /><path d={`M ${x + 18} ${y + 18} L ${x + 36} ${y + 36}`} strokeWidth="7" strokeLinecap="round" /></g> })()}
         </g>
       )}
     </g>
@@ -1181,7 +1315,7 @@ function DdiTool({ A, P }) {
   const first = b === 0 && !A.on('two0', 0.5) ? 0 : 1
   const ty = (cue, d = 0) => (b === 1 ? A.p(cue, 0.45, d, lin) : b > 1 ? 1 : 0)
   const rows = [
-    R('.12', 'label printer', 1), R('.13', over ? 'door lock' : 'camera', first, { warn: b === 0 ? over : 0, warnMark: 0, hi: b === 0 ? glow(A, 'two0', 2.6, 0.5) : 0 }),
+    R('.12', 'label printer', 1, { hi: b === 1 ? glow(A, 'static1', 1.8) : 0 }), R('.13', over ? 'door lock' : 'camera', first, { warn: b === 0 ? over : 0, warnMark: 0, hi: b === 0 ? glow(A, 'two0', 2.6, 0.5) : glow(A, 'static1', 1.8) }),
     R('.21', 'tablet', ty('leases1'), { hi: glow(A, 'leases1', 1.5) }), R('.22', 'laptop', ty('leases1', 0.45), { hi: glow(A, 'leases1', 1.5, 0.45) }), R('.14', 'new printer', ty('scans1', 0.9), { hi: Math.max(glow(A, 'scans1', 1.2, 0.9), glow(A, 'wrote1', 1.6)) }),
   ]
   const G = docGeo(P, { box, rows: 5, dense: true, keyW: kw })
@@ -1200,7 +1334,8 @@ function DdiTool({ A, P }) {
   const b1o = b === 1 ? 1 : b === 2 ? fo(A, 'warning2', 0.35) : 0
   const sweep = b === 1 ? A.p('scans1', 1.2, 0, lin) : 0
   const HS = P ? [60, 424, 480, 474] : [500, 226, 880, 276], cw = (HS[2] - HS[0]) / 7
-  const OV = P ? [60, 506, 480, 576] : [500, 310, 880, 380]
+  const OV = P ? [60, 512, 480, 582] : [500, 318, 880, 388]
+  const lent = i => { const [x, y] = P ? [226 + 88 * i, 428] : [645 + 88 * i, 236], up = b === 1 ? A.p('hands1', 0.5, 0.2 * i, easeInOut) : 0, go = b === 1 ? A.p('leases1', 0.55, 0.45 * i, easeInOut) : 0; return [lerpPt(lerpPt([P ? 270 : 689, by + bh], [x, y], up), P ? [x, y] : [G.vx + 40, G.y(2 + i)], go), clamp(up * 2) * (1 - (P ? clamp(go * 2) : clamp((go - 0.7) * 4)))] }
   const slide = b === 1 ? A.p('overlap1', 0.25, 0, easeInOut) : b > 1 ? 1 : 0, plan = b === 1 ? fi(A, 'planning1', 0.35) : 1
   // ---- b2, b3: the warning
   const BA = P ? [mix(40, 292, narrow), mix(342, 130, narrow), mix(500, 502, narrow), mix(386, 178, narrow)] : [500, 128, 880, 174]
@@ -1235,21 +1370,24 @@ function DdiTool({ A, P }) {
         <g opacity={b1o}>
           {['DNS', 'DHCP', 'IPAM'].map((w, i) => {
             const o = b > 1 ? 1 : i === 2 ? fi(A, 'tool1', 0.3, 0.2) : fi(A, 'prod1', 0.3, i * 0.15), typed = b > 1 || i === 2 || A.on(i ? 'dhcp1' : 'dns1'), x = b > 1 ? (P ? [94, 211, 328] : [513, 630, 747])[i] : bxs[i]
-            return o > 0.001 ? <g key={w} opacity={o}>{glowR(x, by, bwid, bh, i === 2 ? Math.max(glow(A, 'tool1', 1.3), glow(A, 'ip1', 1.2)) : glow(A, i ? 'dhcp1' : 'dns1', 1.2), 8)}<rect x={x} y={by} width={bwid} height={bh} rx="8" fill={typed ? tint(PURPLE, 20) : SURF} stroke={PURPLE} strokeWidth="2.4" strokeDasharray={typed ? undefined : '6 5'} />{typed && <Txt x={x + bwid / 2} y={by + bh / 2 + 8} s={22} w={900}>{w}</Txt>}</g> : null
+            return o > 0.001 ? <g key={w} opacity={o}>{glowR(x, by, bwid, bh, i === 2 ? Math.max(glow(A, 'tool1', 1.3), glow(A, 'ip1', 1.2), glow(A, 'leases1', 2)) : i ? Math.max(glow(A, 'dhcp1', 1.2), glow(A, 'hands1', 1.6)) : glow(A, 'dns1', 1.2), 8)}<rect x={x} y={by} width={bwid} height={bh} rx="8" fill={typed ? tint(PURPLE, 20) : SURF} stroke={PURPLE} strokeWidth="2.4" strokeDasharray={typed ? undefined : '6 5'} />{typed && <Txt x={x + bwid / 2} y={by + bh / 2 + 8} s={22} w={900}>{w}</Txt>}</g> : null
           })}
           <Txt x={P ? 270 : 689} y={P ? 382 : 184} s={26} w={900} o={b > 1 ? 1 : fi(A, 'ip1', 0.25, 0.35)}>DDI</Txt>
+          {b === 1 && [0, 1].map(i => { const [[x, y], o] = lent(i); return o > 0.001 ? <Tag key={`lent${i}`} x={x} y={y} text={['.21', '.22'][i]} s={fs} o={o} /> : null })}
           {fi(A, 'tuesday1') > 0.001 || b > 1 ? <g opacity={b > 1 ? 1 : fi(A, 'tuesday1', 0.3)} data-obj="history">
             <Txt x={HS[0]} y={HS[1] - 9} s={fs} w={700} anchor="start">who had .40?</Txt>
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <g key={i}>{i === 1 && glowR(HS[0] + cw + 1, HS[1] + 1, cw - 2, HS[3] - HS[1] - 2, glow(A, 'tuesday1', 2.6, 0.2), 5)}<rect x={HS[0] + cw * i} y={HS[1]} width={cw} height={HS[3] - HS[1]} fill={i === 1 ? tint(PURPLE, 26) : SURF} stroke={PRI} strokeWidth="1.8" /><Txt x={HS[0] + cw * i + (i === 1 ? 16 : cw / 2)} y={HS[1] + 32} s={fs} w={i === 1 ? 900 : 600} fill={i === 1 ? PRI : SEC}>{d}</Txt></g>)}
             <g transform={`translate(${HS[0] + cw * 1.68} ${HS[1] + 25}) scale(0.82)`}><Glyph kind="tablet" c={PRI} /></g>
           </g> : null}
           {plan > 0.001 && (() => {
-            const h = 32, aw = (OV[2] - OV[0]) * 0.62, y2 = OV[1] + h + 6, x1 = OV[0], sx = x1 + aw, x2 = OV[2] - aw
+            const h = 32, y2 = OV[1] + h + 6, x1 = OV[0], sx = OV[2], x2 = (x1 + sx) / 2, aw = sx - x2
             return <g opacity={plan} data-obj="overlap">
               {glowR(x2, OV[1], sx - x2, y2 + h - OV[1], slide, 6, WARN, 3)}
-              <rect x={x1} y={OV[1]} width={aw} height={h} rx="6" fill={tint(PURPLE, 22)} stroke={PURPLE} strokeWidth="2.2" /><Txt x={x1 + 14} y={OV[1] + 23} s={19} w={800} anchor="start">10.61.10.0/24</Txt>
-              <g transform={`translate(0 ${mix(P ? 30 : 34, 0, slide)})`}><rect x={x2} y={y2} width={aw} height={h} rx="6" fill={tint(slide > 0.5 ? WARN : PURPLE, 18)} stroke={slide > 0.5 ? WARN : PURPLE} strokeWidth="2.2" /><Txt x={OV[2] - 14} y={y2 + 23} s={19} w={800} anchor="end">10.61.10.128/25</Txt></g>
-              <XBadge x={(x2 + sx) / 2} y={OV[1] + h + 3} s={1.05} o={b > 1 ? 1 : fi(A, 'overlap1', 0.1, 0.15)} tone="neutral" />
+              {[[x1, '.0', 'start'], [x2, '.128', 'middle'], [sx, '.255', 'end']].map(([x, w, a]) => <Txt key={w} x={x} y={OV[1] - 12} s={19} w={700} anchor={a} fill={SEC}>{w}</Txt>)}
+              <rect x={x1} y={OV[1]} width={sx - x1} height={h} rx="6" fill={tint(PURPLE, 22)} stroke={PURPLE} strokeWidth="2.2" /><Txt x={x1 + 14} y={OV[1] + 23} s={19} w={800} anchor="start">10.61.10.0/24</Txt>
+              <g transform={`translate(0 ${mix(P ? 30 : 34, 0, slide)})`}><rect x={x2} y={y2} width={aw} height={h} rx="6" fill={tint(slide > 0.5 ? WARN : PURPLE, 18)} stroke={slide > 0.5 ? WARN : PURPLE} strokeWidth="2.2" /><Txt x={OV[2] - 24} y={y2 + 23} s={19} w={800} anchor="end">10.61.10.128/25</Txt></g>
+              <line x1={x2} y1={OV[1] + 3} x2={x2} y2={OV[1] + h - 3} stroke={PURPLE} strokeWidth="2" strokeDasharray="5 4" />
+              <XBadge x={sx} y={OV[1] + h + 3} s={1.05} o={b > 1 ? 1 : fi(A, 'overlap1', 0.1, 0.15)} tone="neutral" />
             </g>
           })()}
         </g>

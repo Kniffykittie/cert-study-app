@@ -88,21 +88,23 @@ const Person = ({ x, y, s = 1, o = 1, hi = 0 }) => (o > 0.001 ? (
 // fpGeo(P, at) → { box, roomY, cor, wallY, rooms: { id: { x0, x1, cx } }, aps: [[x, y] × 3], k }. at 0 = `big` (the whole floor), 1 =
 // `near` (218, 219, 220 and their corridor), anything between = on the way: the walls move, text keeps its size.
 export const FP_ROOMS = [214, 215, 216, 217, 'IDF', 218, 219, 220, 221]
+// The first two access points keep their rooms (outside 214 and 216) at every zoom, so 219's is clearly the closest one to 218.
+const AP_ROOM = [214, 216]
 export function fpGeo(P, at = 0) {
   const k = clamp(at === 'big' ? 0 : at === 'near' ? 1 : at)
   const B = P
-    ? { box: [24, 100, 516, 300], y: [100, 230, 300], e: [24, 76, 128, 180, 232, 308, 360, 412, 464, 516], aps: [[90, 247], [270, 247], [400, 247]] }
-    : { box: [60, 96, 900, 330], y: [96, 250, 330], e: [60, 150, 240, 330, 420, 540, 630, 720, 810, 900], aps: [[200, 272], [480, 272], [700, 272]] }
+    ? { box: [24, 100, 516, 300], y: [100, 230, 300], e: [24, 76, 128, 180, 232, 308, 360, 412, 464, 516], aps: [[54, 247], [154, 247], [400, 247]] }
+    : { box: [60, 96, 900, 330], y: [96, 250, 330], e: [60, 150, 240, 330, 420, 540, 630, 720, 810, 900], aps: [[110, 272], [285, 272], [700, 272]] }
   const N = P
-    ? { box: [24, 100, 516, 400], y: [100, 260, 400], e3: [24, 200, 376, 516, 692], aps: [[-560, 335], [-120, 335], [330, 335]] }
-    : { box: [150, 96, 810, 400], y: [96, 270, 400], e3: [150, 370, 590, 810, 1030], aps: [[-680, 340], [20, 340], [530, 340]] }
+    ? { box: [24, 100, 516, 400], y: [100, 260, 400], e3: [24, 200, 376, 516, 692], aps: [[0, 335], [0, 335], [330, 335]] }
+    : { box: [150, 96, 810, 400], y: [96, 270, 400], e3: [150, 370, 590, 810, 1030], aps: [[0, 340], [0, 340], [530, 340]] }
   const u = P ? 176 : 220, nx0 = N.e3[0]
   const near = i => (i >= 5 ? N.e3[i - 5] : nx0 - u * (5 - i) - (i <= 4 ? u * 0.3 : 0))
   const e = B.e.map((x, i) => mix(x, near(i), k))
   const rooms = {}
   FP_ROOMS.forEach((id, i) => { rooms[id] = { x0: e[i], x1: e[i + 1], cx: (e[i] + e[i + 1]) / 2 } })
   const y = B.y.map((v, i) => mix(v, N.y[i], k))
-  return { k, box: B.box.map((v, i) => mix(v, N.box[i], k)), roomY: [y[0], y[1]], cor: [y[1], y[2]], midY: mix(P ? 281 : 311, P ? 335 : 340, k), rooms, aps: B.aps.map((a, i) => lerpP(a, N.aps[i], k)) }
+  return { k, box: B.box.map((v, i) => mix(v, N.box[i], k)), roomY: [y[0], y[1]], cor: [y[1], y[2]], midY: mix(P ? 281 : 311, P ? 335 : 340, k), rooms, aps: B.aps.map((a, i) => (i < 2 ? [rooms[AP_ROOM[i]].cx + (a[0] - (B.e[2 * i] + B.e[2 * i + 1]) / 2), mix(a[1], N.aps[i][1], k)] : lerpP(a, N.aps[i], k))) }
 }
 // FloorPlan({ P, at, o, p, inner, rooms, aps, lead, shade, walker, hi, under, children })
 // - p = the outline draws; inner = the walls between the rooms draw. rooms { id: { hi, warn, name, nameO } } (nameO: the number's
@@ -168,8 +170,9 @@ export function FloorPlan({ P, at = 0, o = 1, p = 1, inner = 1, rooms = {}, aps 
     </g>
   )
 }
-// The plan as a small picture (a page): the same walls, no words. x, y = centre. weak = room 218 hatched; warn 0..1 = amber outline.
-function PlanPage({ P, x, y, w, h, o = 1, spread = 1, weak = 1, page = 1, warn = 0 }) {
+// The plan as a small picture (a page): the same walls, no words. x, y = centre. weak = the room that is dark and hatched;
+// ring 0..1 rings `ringRoom`; warn 0..1 = amber outline.
+function PlanPage({ P, x, y, w, h, o = 1, spread = 1, weak, ring = 0, ringRoom, page = 1, warn = 0 }) {
   const id = 'pp' + useId().replace(/[^a-zA-Z0-9]/g, '')
   if (!(o > 0.001) || w < 4) return null
   const G = fpGeo(P, 0), [bx0, by0, bx1, by1] = G.box, pad = page * Math.min(12, w * 0.05)
@@ -181,14 +184,18 @@ function PlanPage({ P, x, y, w, h, o = 1, spread = 1, weak = 1, page = 1, warn =
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="8" fill={SURF} stroke={warn > 0.5 ? WARN : PRI} strokeWidth="2.6" opacity={page} />
       <g clipPath={spread < 0.999 ? `url(#${id}s)` : undefined}>
         <rect x={X(bx0)} y={Y(G.cor[0])} width={X(bx1) - X(bx0)} height={Y(by1) - Y(G.cor[0])} fill={HEAT} opacity="0.5" />
-        {FP_ROOMS.map(id2 => { const q = G.rooms[id2], hatch = id2 === 218 && weak > 0.5; return <rect key={id2} x={X(q.x0)} y={Y(by0)} width={X(q.x1) - X(q.x0)} height={Y(G.roomY[1]) - Y(by0)} fill={hatch ? `url(#${id}h)` : HEAT} opacity={hatch ? 0.8 : 0.62 * (SHADE_OK[id2]?.s ?? 0.5)} /> })}
+        {FP_ROOMS.map(id2 => { const q = G.rooms[id2], hatch = id2 === weak; return <rect key={id2} x={X(q.x0)} y={Y(by0)} width={X(q.x1) - X(q.x0)} height={Y(G.roomY[1]) - Y(by0)} fill={hatch ? `url(#${id}h)` : HEAT} opacity={hatch ? 0.8 : 0.62 * (SHADE_OK[id2]?.s ?? 0.5)} /> })}
       </g>
       <g stroke={PRI} strokeWidth={sw} fill="none"><rect x={X(bx0)} y={Y(by0)} width={X(bx1) - X(bx0)} height={Y(by1) - Y(by0)} /><path d={`M ${X(bx0)} ${Y(G.cor[0])} L ${X(bx1)} ${Y(G.cor[0])} ${FP_ROOMS.slice(1).map(q => `M ${X(G.rooms[q].x0)} ${Y(by0)} L ${X(G.rooms[q].x0)} ${Y(G.cor[0])}`).join(' ')}`} /></g>
+      {ring > 0.001 && ringRoom && <rect x={X(G.rooms[ringRoom].x0) - 6} y={Y(by0) - 6} width={X(G.rooms[ringRoom].x1) - X(G.rooms[ringRoom].x0) + 12} height={Y(G.roomY[1]) - Y(by0) + 12} rx="7" fill="none" stroke={WARN} strokeWidth="4.5" opacity={clamp(ring)} />}
     </g>
   )
 }
 // how strong the signal is in each room (one hue): three access points in the corridor, 218 weak until the move
-const SHADE_OK = { 214: { s: 0.62 }, 215: { s: 0.86 }, 216: { s: 0.66 }, 217: { s: 0.6 }, IDF: { s: 0.86 }, 218: { s: 0.8 }, 219: { s: 0.5 }, 220: { s: 0.84 }, 221: { s: 0.6 } }
+// SHADE_PRE = what the predictive survey promised; SHADE_OK = after the move (219 stays darker: lead all round).
+const SHADE_PRE = { 214: { s: 0.86 }, 215: { s: 0.7 }, 216: { s: 0.86 }, 217: { s: 0.66 }, IDF: { s: 0.58 }, 218: { s: 0.72 }, 219: { s: 0.84 }, 220: { s: 0.8 }, 221: { s: 0.6 } }
+const SHADE_OK = { 214: { s: 0.86 }, 215: { s: 0.7 }, 216: { s: 0.86 }, 217: { s: 0.66 }, IDF: { s: 0.76 }, 218: { s: 0.84 }, 219: { s: 0.45 }, 220: { s: 0.66 }, 221: { s: 0.52 } }
+const shadeMix = (k, weak) => Object.fromEntries(FP_ROOMS.map(r => [r, { s: mix(SHADE_PRE[r].s, SHADE_OK[r].s, r === 219 ? Math.max(k, weak) : k) }]))
 
 // ====================================================================================================================
 // 21 · signal — Reading a signal in d B m (`signal-ladder`)
@@ -239,7 +246,7 @@ function Signal({ A, P }) {
     ? track(A, lap0, [['#3', near, 1.1], ['walk3', P ? 158 : 230, 3.6], ['sixtyseven3', P ? 290 : 480, 2.6, -1.6], ['web3', P ? 380 : 640, 2.2, -1.6], ['eighty3', G.far, 2.4, -0.6]])
     : track(A, G.far, [['#4', P ? 290 : 480, 1.2]])
   const reach = (lapX - G.ap) / (G.far - G.ap)
-  const bars = b === 3 ? track(A, 4, [['sixtyseven3', 3, 0.4, -0.4], ['web3', 2, 0.4, -0.4], ['eighty3', 1, 0.4]]) : 3
+  const bars = b === 3 ? track(A, 4, [['sixtyseven3', 3, 0.4, -0.4], ['web3', 2, 0.4, -0.4], ['eighty3', 1, 0.4]]) : b === 4 ? track(A, 3, [['struggles4', 1, 0.5, -0.3]]) : 3
   const waveO = b === 0 ? (A.on('strong0') ? 1 : 0.45) : b === 5 ? 0 : b === 3 || b === 4 ? 0.9 : 0.55
   // ---- the ladder's numbers
   const marks = Array.from({ length: 10 }, (_, i) => (b === 0 ? (i ? 0 : A.p('milliwatt0', 0.3)) : b > 1 ? 1 : i ? A.p('negative1', 0.3, (i - 1) * 0.2) : 1))
@@ -260,7 +267,7 @@ function Signal({ A, P }) {
         <Dev type="ap" x={G.ap} y={G.cy} s={P ? 0.72 : 0.84} />
         {b === 0 && glowOn(A, 'strong0', 2, 0.6) > 0.001 && <circle cx={lapX} cy={G.cy + 2} r={P ? 34 : 40} fill={WARN} opacity={0.34 * glowOn(A, 'strong0', 2, 0.6)} />}
         <Laptop x={lapX} y={G.cy + 2} s={P ? 1.05 : 1.2} />
-        {(b === 3 || b === 4) && <Bars4 x={lapX} y={G.cy - (P ? 34 : 38)} n={bars} o={b === 3 ? A.p('walk3', 0.3) : 1} warn={b === 3 ? A.p('eighty3', 0.3, 0.2) : 1 - A.p('#4', 0.5)} />}
+        {(b === 3 || b === 4) && <Bars4 x={lapX} y={G.cy - (P ? 34 : 38)} n={bars} o={b === 3 ? A.p('walk3', 0.3) : 1} warn={b === 3 ? A.p('eighty3', 0.3, 0.2) : Math.max(1 - A.p('#4', 0.5), A.p('struggles4', 0.25, -0.2))} />}
       </g>
       {b === 0 && <SignalOpen A={A} P={P} G={G} fs={fs} />}
       <LadderPic P={P} G={G} p={ladP} marks={marks} taper={taper} wob={wob} glow={glow} flat={out} />
@@ -307,21 +314,20 @@ function SignalOpen({ A, P, G, fs }) {
 // b1: the numbers are negative
 function SignalMinus({ A, P, G, fs, y }) {
   const fall = A.p('tiny1', 1.1, 0.15, x => x * x), gx = G.x1 - 34
-  const mw = A.p('mw1', 0.35)
+  const mw = A.p('mw1', 0.35), ex = A.p('exact1', 0.25, -0.1)
   const pX = P ? 348 : 646
   return (
     <g>
-      <TLine x={G.nx} y={G.y0 + 7} text={P ? '0 dBm = 1 mW' : '0 dBm = 1 milliwatt'} s={fs} w={800} o={Math.max(1 - A.p('zer1', 0.3, -0.7), mw)} />
-      <TLine x={G.nx} y={G.y0 + 7} text="= nothing" s={fs} w={800} o={A.p('zer1', 0.3, -0.3) * (1 - A.p('mw1', 0.3, -0.2))} strike={A.p('zer1', 0.4, 0.35)} />
+      <TLine x={G.nx} y={G.y0 + 7} text={P ? '0 dBm = 1 mW' : '0 dBm = 1 milliwatt'} s={fs} w={800} o={Math.max(1 - A.p('zer1', 0.3, -0.7), ex)} />
+      <TLine x={G.nx} y={G.y0 + 7} text="= nothing" s={fs} w={800} o={A.p('zer1', 0.3, -0.3) * (1 - A.p('exact1', 0.2, -0.3))} strike={A.p('zer1', 0.4, 0.35)} />
       {mw > 0.001 && <g opacity={mw}><rect x={G.x0 + 4} y={G.y0 - 9} width={G.x1 - G.x0 - 8} height="18" rx="6" fill={LIGHT} opacity="0.3" /><rect x={G.x0 + 8} y={G.y0 - 6} width={G.x1 - G.x0 - 16} height="12" rx="4" fill={LIGHT} /></g>}
       {A.on('tiny1') && <g><circle cx={gx} cy={mix(y(0) + 8, y(50) - 8, fall)} r="12" fill={LIGHT} opacity="0.3" /><circle cx={gx} cy={mix(y(0) + 8, y(50) - 8, fall)} r="6" fill={LIGHT} stroke={BG} strokeWidth="1.5" /></g>}
       <Arrow x1={G.nx + 6} y1={y(90)} x2={G.nx + 6} y2={y(6)} p={A.p('closer1', 0.9)} w={4} />
       <TLine x={G.nx + 24} y={y(P ? 16 : 18)} text="stronger" s={fs} w={800} p={tpc(A, 'closer1', 'stronger', 0.4)} hi={glowOn(A, 'closer1', 1.8, 0.6)} />
       {[[50, 'fifty1'], [70, 'seventy1']].map(([v, k]) => {
         const o = A.p(k, 0.3)
-        return o > 0.001 && <g key={v} opacity={o}><Pill x={pX} y={y(v)} text={`−${v}`} s={fs} anchor="start" hi={v === 50 ? glowOn(A, 'seventy1', 3, 0.4) : 0} check={v === 50 ? A.p('seventy1', 0.3, 0.4) : 0} /></g>
+        return o > 0.001 && <g key={v} opacity={o}><Pill x={pX} y={y(v)} text={`−${v}`} s={fs} anchor="start" hi={v === 50 ? Math.max(glowOn(A, 'seventy1', 1.4, 0.4), glowOn(A, 'looks1', 2, 0.2)) : 0} check={v === 50 ? A.p('seventy1', 0.3, 0.4) : 0} /></g>
       })}
-      <TLine x={P ? 418 : 748} y={y(60) + 7} text="70 > 50 ?" s={fs} w={800} o={A.p('looks1', 0.25, -0.5)} strike={A.p('looks1', 0.3, -0.15)} />
     </g>
   )
 }
@@ -376,7 +382,7 @@ function SignalGood({ A, P, G, fs, y }) {
 // b4: the gap over the noise
 function SignalNoise({ A, P, G, fs, y, t }) {
   const nz = A.p('noise4', 0.5), up = smooth(A, 'noisy4', 1.6, 0.1)
-  const sig = track(A, 40, [['sixtyfive4', 65, 0.9, -0.5]]), nv = mix(90, 70, up)
+  const sig = 65, nv = mix(90, 70, up)
   const sO = A.p('above4', 0.45, -0.3), brO = A.p('signaltonoise4', 0.4)
   const gap = Math.round(nv - sig), warn = up > 0.6
   const jit = i => (A.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * (5 + (i % 4)) + i * 2.1))
@@ -392,14 +398,14 @@ function SignalNoise({ A, P, G, fs, y, t }) {
           <path d={dOf(Array.from({ length: 23 }, (_, i) => [G.x0 + 4 + ((G.x1 - G.x0 - 8) * i) / 22, yn + 7 - 13 * jit(i) * (i % 2 ? 1 : 0.35)]))} fill="none" stroke={up > 0.5 ? WARN : SEC} strokeWidth="2.6" strokeLinejoin="round" />
         </g>
       )}
-      {sO > 0.001 && <line x1={G.x0 + 2} y1={ys} x2={mix(G.x0 + 2, G.x1 - 2, sO)} y2={ys} stroke={PRI} strokeWidth="5.5" strokeLinecap="round" />}
+      {sO > 0.001 && <line x1={G.x0 + 2} y1={ys} x2={mix(G.x0 + 2, G.x1 - 2, sO)} y2={ys} stroke={PRI} strokeWidth={5.5 + 4 * glowOn(A, 'same4', 1.2)} strokeLinecap="round" />}
       {brO > 0.001 && <Brace x={bx} y0={ys + 5} y1={yn - 4} o={brO} side={-1} c={warn ? WARN : PRI} d={8} />}
       {clP > 0 && clP < 1 && <g><circle cx={bx} cy={mix(y(90), y(65), clP)} r="13" fill={LIGHT} opacity="0.3" /><circle cx={bx} cy={mix(y(90), y(65), clP)} r="6.5" fill={LIGHT} stroke={BG} strokeWidth="1.5" /></g>}
       {A.p('twentyfive4', 0.3, -0.1) > 0.001 && <Pill x={bx + 14} y={mix((ys + yn) / 2, ys - 27, over)} text={`${gap} dB`} s={fs} anchor="start" o={A.p('twentyfive4', 0.3, -0.1)} hi={Math.max(glowOn(A, 'twentyfive4', 1.8), up > 0.95 ? 1 : 0)} tone={warn ? 'warn' : undefined} />}
       {P
         ? <g><TLine x={G.nx} y={374} text="signal-to-noise" s={fs} w={800} p={tpc(A, 'signaltonoise4', 'signal-to-noise', 0, 30)} /><TLine x={G.nx} y={400} text={A.on('snr4') ? 'ratio = SNR' : 'ratio'} s={fs} w={800} p={A.on('snr4') ? mix(5 / 11, 1, tpc(A, 'snr4', ' = SNR')) : A.p('signaltonoise4', 0.2, 0.5)} hi={glowOn(A, 'snr4', 1.6, 0.2)} /></g>
         : <TLine x={G.nx} y={334} text="signal-to-noise ratio = SNR" s={fs} w={800} p={A.on('snr4') ? mix(21 / 27, 1, tpc(A, 'snr4', ' = SNR')) : (21 / 27) * tpc(A, 'signaltonoise4', 'signal-to-noise ratio', 0, 32)} hi={glowOn(A, 'snr4', 1.6, 0.2)} />}
-      <TLine x={G.nx} y={P ? 428 : 366} text={P ? 'aim for 25 or more' : 'aim for 25 or more'} s={fs} w={700} p={tpc(A, 'targ4', 'aim for 25 or more', -1.6, 20)} />
+      <TLine x={G.nx} y={P ? 428 : 366} text="aim for 25 or more" s={fs} w={700} p={tpc(A, 'targ4', 'aim for 25 or more', -0.1, 20)} />
       <Pill x={pX} y={ys} text="−65" s={fs} anchor="start" o={A.p('sixtyfive4', 0.3)} />
       <Pill x={pX} y={nPill} text={`−${Math.round(nv)}`} s={fs} anchor="start" o={A.p('ninety4', 0.3)} tone={warn ? 'warn' : undefined} />
       <TLine x={pX + (P ? 72 : 78)} y={ys + 7} text="signal" s={fs} o={A.p('sixtyfive4', 0.3)} /><TLine x={pX + (P ? 72 : 78)} y={nPill + 7} text="noise" s={fs} o={A.p('ninety4', 0.3)} />
@@ -428,7 +434,7 @@ function SignalPin({ A, P, G, fs }) {
 }
 
 // ====================================================================================================================
-// 22 · surveys — Before, after, and in use (`three-surveys`)
+// 22 · surveys — Predict, listen, connect (`three-surveys`)
 // ====================================================================================================================
 // a small half-dial; v 0..1 = the needle
 function Meter({ x, y, v = 0.5, o = 1, w = 21 }) {
@@ -439,7 +445,8 @@ function Meter({ x, y, v = 0.5, o = 1, w = 21 }) {
 // a metal shelf from above, w wide
 const Shelf = ({ x, y, w = 60, h = 18, o = 1, hi = 0 }) => (o > 0.001 ? <g opacity={o} data-obj="shelf"><Glow x={x - w / 2} y={y - h / 2} w={w} h={h} k={hi} pad={4} /><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="2" fill={SURF} stroke={PRI} strokeWidth="2.6" />{[1, 2, 3].map(i => <line key={i} x1={x - w / 2 + (w * i) / 4} y1={y - h / 2} x2={x - w / 2 + (w * i) / 4} y2={y + h / 2} stroke={PRI} strokeWidth="2" />)}</g> : null)
 
-const surveyCards = P => (P ? [0, 1, 2].map(i => [28, 320 + 104 * i, 484, 96]) : [0, 1, 2].map(i => [60 + 285 * i, 366, 270, 130]))
+// k 0..1: the cards move up to where the plan was, clear of the exam card (b4)
+const surveyCards = (P, k = 0) => (P ? [0, 1, 2].map(i => [28, mix(320 + 104 * i, 78 + 72 * i, k), 484, mix(96, 62, k)]) : [0, 1, 2].map(i => [60 + 285 * i, mix(366, 92, k), 270, 130]))
 function SurveyCard({ P, box, title, titleP = 0, tag, tagO = 0, lines = [], hi = 0, o = 1, children }) {
   const [x, y, w, h] = box, fs = P ? 19 : 20, solid = titleP > 0.02
   return (
@@ -447,73 +454,100 @@ function SurveyCard({ P, box, title, titleP = 0, tag, tagO = 0, lines = [], hi =
       <Glow x={x} y={y} w={w} h={h} k={hi} rx={12} />
       <rect x={x} y={y} width={w} height={h} rx="12" fill={SURF} stroke={solid ? PRI : SEC} strokeWidth="2.4" strokeDasharray={solid ? undefined : '8 7'} />
       <TLine x={x + 18} y={y + (P ? 38 : 40)} text={title} s={P ? 21 : 23} w={800} p={titleP} />
-      <OnPill x={x + w - 16} y={y + (P ? 37 : 39)} text={tag} s={fs} w={700} anchor="end" o={tagO} />
-      {lines.map((l, i) => <TLine key={i} x={x + 18} y={y + (P ? 74 : 78) + i * 30} text={l.text} s={fs} w={600} p={l.p} />)}
+      <Txt x={x + w - 20} y={y + (P ? 37 : 39)} s={fs} w={700} anchor="end" o={tagO}>{tag}</Txt>
+      {lines.map((l, i) => <TLine key={i} x={x + 18} y={y + (P ? 74 : 78) + i * 30} text={l.text} s={fs} w={600} o={l.o ?? 1} p={l.p} />)}
       {children}
     </g>
   )
 }
+const WALK = P => (P ? { a: 48, in: [338, 200], out: 438, j: 196, j2: 360 } : { a: 92, in: [592, 206], out: 765, j: 336, j2: 640 })
+const doorX = q => q.x0 + (q.x1 - q.x0) * 0.24
+// how far along a list of points: [x, y] at the fraction f
+const onPath = (pts, f) => { const q = partialPts(pts, clamp(f)); return q[q.length - 1] }
 function Surveys({ A, P }) {
-  const b = A.b, t = clock(A), G = fpGeo(P, 0), C = surveyCards(P), fs = P ? 19 : 20
-  const py = P ? 281 : 311, [ax1, ax2, ax3] = G.aps.map(a => a[0]), ay = G.aps[0][1]
-  // ---- who walks where
-  const e = P ? { a: 48, weak: 345, end: 492, j: 128, j2: 236 } : { a: 92, weak: 640, end: 868, j: 262, j2: 424 }
-  const wx = b === 2 ? track(A, e.a, [['walk2', e.weak, 10.6, 0.2], ['weak2', e.end, 4.2, 0.2]]) : b === 3 ? track(A, e.j, [['loss3', e.j2, 6, 0.4]]) : e.a
-  const wxL = b === 2 ? (() => { const s1 = since(A, 'walk2'), s2 = since(A, 'weak2'); return s2 > 0.2 ? mix(e.weak, e.end, clamp((s2 - 0.2) / 4.2)) : mix(e.a, e.weak, clamp((s1 - 0.2) / 10.7)) })() : wx
-  const wo = b === 2 ? A.p('walk2', 0.35, -0.3) : b === 3 ? A.p('#3', 0.4) : 0
+  const b = A.b, t = clock(A), G = fpGeo(P, 0), up = b === 4 ? smooth(A, '#4', 0.8, 0.1) : 0, C = surveyCards(P, up), fs = P ? 19 : 20
+  const py = P ? 281 : 311, ay = G.aps[0][1]
+  // ---- who walks where: b2 along the corridor, in at 218's door and out again; b3 from the middle access point to the next
+  const e = WALK(P), dx = doorX(G.rooms[218])
+  const go = [[e.a, py], [dx, py], [dx, e.in[1] + 12], e.in], back = [e.in, [dx, e.in[1] + 12], [dx, py], [e.out, py]]
+  const s1 = since(A, 'walk2'), s2 = since(A, 'weak2'), inAt = Math.max(2, s1 - s2 - 0.2), leave = 1.1
+  const fGo = b === 2 ? clamp((s1 - 0.2) / inAt) : 0, fBack = b === 2 ? clamp((s2 - leave) / 3.4) : 0
+  const at2 = fBack > 0 ? onPath(back, fBack) : onPath(go, fGo)
+  // the link changes over halfway, where the next access point gets closer
+  const w1 = since(A, 'throughput3'), w2 = since(A, 'survives3'), half = (G.aps[1][0] + G.aps[2][0]) / 2 + 4
+  const wx = b === 3 ? (w2 > 0 ? mix(half, e.j2, clamp(w2 / 3.4)) : mix(e.j, half, clamp(w1 / Math.max(1, w1 - w2)))) : e.a
+  const wo = b === 2 ? A.p('walk2', 0.35, -0.3) : b === 3 ? A.p('#3', 0.4) : b === 4 ? 1 : 0
+  const weak = b === 2 ? A.p('weak2', 0.35) : 0
   // ---- the access points
   const drop = i => A.p('points1', 0.5, i * 0.45)
   const solid = b >= 2 ? A.p('#2', 0.4, 0.3) : 0
   const co = b === 3 ? A.p('next3', 0.4) : 0
   const aps = [0, 1, 2].map(i => {
     const o = b === 0 ? 0 : b === 1 ? drop(i) : 1, dy = b === 1 ? (1 - drop(i)) * -26 : 0
-    return { o, ghost: b < 2 || (b === 2 && solid < 0.5) ? 1 : 0, at: [G.aps[i][0], ay + dy], hi: Math.max(b === 2 ? glowOn(A, '#2', 1.2, 0.3) : 0, b === 3 && i === 1 ? co * (1 - A.p('there3', 0.5)) : 0, b === 3 && i === 0 ? glowOn(A, 'joins3', 1.6) : 0) }
+    return { o, ghost: b < 2 || (b === 2 && solid < 0.5) ? 1 : 0, at: [G.aps[i][0], ay + dy], hi: Math.max(b === 2 ? glowOn(A, '#2', 1.2, 0.3) : 0, b === 3 && i === 2 ? co * (1 - A.p('there3', 0.5)) : 0, b === 3 && i === 1 ? glowOn(A, 'joins3', 1.6) : 0) }
   })
+  // ---- the software's map (b1): a pale wash grows out of the planned places; the room behind the wrong wall is in doubt
+  const wash = b === 1 ? 0.62 : b === 2 ? 0.62 * (1 - A.p('#2', 0.4)) : 0
+  const shade = wash > 0.001 ? { o: wash, spread: b === 1 ? smooth(A, 'where1', 2.2, -0.1) : 1, rooms: SHADE_PRE } : undefined
+  const wrong = b === 1 ? A.p('wrong1', 0.35) : 0
   // ---- the cards
-  const tags = i => (b === 0 ? A.p('before0', 0.35, i * 0.55) : 1)
+  const TAGS = [['predicts', 'before0'], ['listens', 'listens0'], ['connects', 'connects0']], PINS = ['pred4', 'pass4', 'act4']
+  const tags = i => (b === 0 ? A.p(TAGS[i][1], 0.3, -0.1) : 1)
+  const pinned = i => (b === 4 ? A.p(PINS[i], 0.3, -0.1) * (i < 2 ? 1 - A.p(PINS[i + 1], 0.3, -0.1) : 1) : 0)
   const all = b === 0 ? glowOn(A, 'three0', 1.6) : 0
+  const cardHi = i => Math.max(all, b === 0 ? glowOn(A, TAGS[i][1], 0.9) : 0, pinned(i))
   const cur = b === 0 ? -1 : b - 1
-  const co1 = i => (cur < 0 || i === cur || i > cur ? 1 : 0.62)
   const g2 = b === 3 ? glowOn(A, 'there3', 1.9) : 0, g3 = b === 3 ? A.p('works3', 0.25) : 0
+  const co1 = i => (b === 4 ? 1 : cur < 0 || i >= cur ? 1 : i === 1 ? Math.max(0.62, g2) : 0.62)
+  const line = P ? 1 - clamp(up * 2) : 1 // on phones the raised cards keep only their names
   const T3 = ['throughput', 'latency', 'loss'], K3 = ['throughput3', 'lat3', 'loss3'], xs = P ? [46, 184, 282] : [644, 760, 838]
-  const c3 = C[2]
+  const c3 = C[2], kp = i => (b === 3 ? A.p(K3[i], 0.3) : 1)
   const frame = b === 1 ? A.p('software1', 0.6, -0.1) : b === 2 ? 1 - A.p('#2', 0.4) : 0
   const plan = <PlanFront A={A} P={P} G={G} b={b} t={t} fs={fs} />
+  const titleO = b === 0 ? 1 : b === 1 ? 1 - A.p('#1', 0.4) : 0
   return (
     <g>
-      {b === 0 && <TLine x={P ? 270 : 400} y={P ? 86 : 78} text="wireless survey = site survey" anchor="middle" s={P ? 20 : 21} w={800} p={tpc(A, 'site0', 'wireless survey = site survey', -0.9)} />}
-      {b === 1 && 1 - A.p('#1', 0.4) > 0.001 && <TLine x={P ? 270 : 400} y={P ? 86 : 78} text="wireless survey = site survey" anchor="middle" s={P ? 20 : 21} w={800} o={1 - A.p('#1', 0.4)} />}
-      {/* a laptop round the plan: this survey is software */}
-      {frame > 0.001 && (
-        <g opacity={frame} transform={`translate(0 ${(1 - frame) * 16})`} data-obj="laptop frame">
-          <rect x={P ? 13 : 46} y={P ? 89 : 84} width={P ? 514 : 868} height={P ? 218 : 258} rx="12" fill="none" stroke={SEC} strokeWidth="7" />
-          <path d={P ? 'M 4 311 L 536 311' : 'M 24 349 L 936 349'} stroke={SEC} strokeWidth="8" strokeLinecap="round" />
+      {titleO > 0.001 && <TLine x={P ? 28 : 62} y={P ? 88 : 82} text="wireless survey = site survey" s={P ? 20 : 21} w={800} o={titleO} p={b === 0 ? tpc(A, 'site0', 'wireless survey = site survey', -0.9) : 1} />}
+      {up < 0.6 && (
+        <g opacity={1 - clamp(up / 0.6)}>
+          {/* a laptop round the plan: this survey is software */}
+          {frame > 0.001 && (
+            <g opacity={frame} transform={`translate(0 ${(1 - frame) * 16})`} data-obj="laptop frame">
+              <rect x={P ? 13 : 46} y={P ? 89 : 84} width={P ? 514 : 868} height={P ? 218 : 258} rx="12" fill="none" stroke={SEC} strokeWidth="7" />
+              <path d={P ? 'M 4 311 L 536 311' : 'M 24 349 L 936 349'} stroke={SEC} strokeWidth="8" strokeLinecap="round" />
+            </g>
+          )}
+          {b === 0 && 1 - A.p('predicts0', 0.5) > 0.001 && <rect x={G.box[0]} y={G.box[1]} width={G.box[2] - G.box[0]} height={G.box[3] - G.box[1]} fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="8 8" opacity={0.6 * (1 - A.p('predicts0', 0.5))} />}
+          <FloorPlan P={P} p={b === 0 ? A.p('predicts0', 1.4) : 1} inner={b === 0 ? smooth(A, 'real0', 1.2) : 1} hi={b === 0 ? glowOn(A, 'plan0', 1.6) : 0} aps={aps} shade={shade} rooms={{ 215: { warn: wrong }, 218: { warn: weak } }}>
+            {plan}
+            {b === 2 && <PassiveWalk A={A} P={P} G={G} at={at2} go={partialPts(go, fGo)} back={fBack > 0 ? partialPts(back.slice(2), clamp((fBack * pathLen(back) - pathLen(back.slice(0, 3))) / pathLen(back.slice(2)))) : null} weak={weak} o={wo} y={py} ay={ay} t={t} />}
+            {b > 2 && <ActiveWalk A={A} P={P} x={b === 3 ? wx : e.j2} o={wo} y={py} a1={[G.aps[1][0], ay]} a2={[G.aps[2][0], ay]} t={t} />}
+          </FloorPlan>
         </g>
       )}
-      {b === 0 && 1 - A.p('predicts0', 0.5) > 0.001 && <rect x={G.box[0]} y={G.box[1]} width={G.box[2] - G.box[0]} height={G.box[3] - G.box[1]} fill="none" stroke={SEC} strokeWidth="2.4" strokeDasharray="8 8" opacity={0.6 * (1 - A.p('predicts0', 0.5))} />}
-      <FloorPlan P={P} p={b === 0 ? A.p('predicts0', 1.4) : 1} inner={b === 0 ? smooth(A, 'real0', 1.2) : 1} hi={b === 0 ? glowOn(A, 'plan0', 1.6) : 0} aps={aps}>
-        {plan}
-        {b === 2 && <PassiveWalk A={A} P={P} G={G} x={wxL} o={wo} y={py} ay={ay} t={t} fs={fs} />}
-        {b === 3 && <ActiveWalk A={A} P={P} x={wx} o={wo} y={py} a1={[ax1, ay]} a2={[ax2, ay]} t={t} ax3={ax3} />}
-      </FloorPlan>
-      <SurveyCard P={P} box={C[0]} title="predictive" titleP={b === 0 ? 0 : tpc(A, 'predictive1', 'predictive', 0, 14)} tag="before" tagO={tags(0)} hi={all} o={co1(0)} lines={[{ text: 'nothing measured yet', p: b === 0 ? 0 : tpc(A, 'measured1', 'nothing measured yet', -1.2) }]} />
-      <SurveyCard P={P} box={C[1]} title="passive" titleP={b < 2 ? 0 : tpc(A, 'passive2', 'passive', 0, 14)} tag="after" tagO={tags(1)} hi={Math.max(all, g2)} o={Math.max(co1(1), g2)} lines={P ? [{ text: 'strength · noise · channel', p: b < 2 ? 0 : tpc(A, 'chan2', 'strength · noise · channel', -2.4, 9) }] : [{ text: 'strength · noise', p: b < 2 ? 0 : tpc(A, 'chan2', 'strength · noise', -2.4, 9) }, { text: 'channel', p: b < 2 ? 0 : tpc(A, 'chan2', 'channel', -0.3) }]} />
-      <SurveyCard P={P} box={C[2]} title="active" titleP={b < 3 ? 0 : tpc(A, 'active3', 'active', 0, 14)} tag="in use" tagO={tags(2)} hi={Math.max(all, g3)}>
-        {b === 3 && T3.map((w, i) => {
-          const o = A.p(K3[i], 0.3), v = [0.78, 0.24, 0.1][i] * A.p(K3[i], 0.8, 0.2) + (A.reduced ? 0 : 0.05 * Math.sin(t * (2.2 + i) + i))
-          return (
-            <g key={w}>
-              <TLine x={xs[i]} y={c3[1] + (P ? 74 : 78)} text={w} s={19} w={600} p={tpc(A, K3[i], w)} />
-              {P ? null : <Meter x={xs[i] + textW(w, 19) / 2} y={c3[1] + 116} v={v} o={o} />}
-            </g>
-          )
-        })}
-        {b === 3 && P && [1, 2].map(i => <circle key={i} cx={xs[i] - 14} cy={c3[1] + 68} r="2.6" fill={SEC} opacity={A.p(K3[i], 0.2)} />)}
+      <SurveyCard P={P} box={C[0]} title="predictive" titleP={b === 0 ? 0 : tpc(A, 'predictive1', 'predictive', 0, 14)} tag={TAGS[0][0]} tagO={tags(0)} hi={cardHi(0)} o={co1(0)} lines={[{ text: 'nothing measured yet', o: line, p: b === 0 ? 0 : tpc(A, 'measured1', 'nothing measured yet', -1.2) }]} />
+      <SurveyCard P={P} box={C[1]} title="passive" titleP={b < 2 ? 0 : tpc(A, 'passive2', 'passive', 0, 14)} tag={TAGS[1][0]} tagO={tags(1)} hi={Math.max(cardHi(1), g2)} o={co1(1)} lines={P ? [{ text: 'strength · noise · channel', o: line, p: b < 2 ? 0 : tpc(A, 'chan2', 'strength · noise · channel', -2.4, 9) }] : [{ text: 'strength · noise', p: b < 2 ? 0 : tpc(A, 'chan2', 'strength · noise', -2.4, 9) }, { text: 'channel', p: b < 2 ? 0 : tpc(A, 'chan2', 'channel', -0.3) }]} />
+      <SurveyCard P={P} box={C[2]} title="active" titleP={b < 3 ? 0 : tpc(A, 'active3', 'active', 0, 14)} tag={TAGS[2][0]} tagO={tags(2)} hi={Math.max(cardHi(2), g3)}>
+        {b > 2 && line > 0.001 && (
+          <g opacity={line}>
+            {T3.map((w, i) => {
+              const v = [0.78, 0.24, 0.1][i] * (b === 3 ? A.p(K3[i], 0.8, 0.2) : 1) + (A.reduced ? 0 : 0.05 * Math.sin(t * (2.2 + i) + i))
+              return (
+                <g key={w}>
+                  <TLine x={xs[i]} y={c3[1] + (P ? 74 : 78)} text={w} s={19} w={600} p={b === 3 ? tpc(A, K3[i], w) : 1} />
+                  {P ? null : <Meter x={xs[i] + textW(w, 19) / 2} y={c3[1] + 116} v={v} o={kp(i)} />}
+                </g>
+              )
+            })}
+            {P && [1, 2].map(i => <circle key={i} cx={xs[i] - 14} cy={c3[1] + 68} r="2.6" fill={SEC} opacity={kp(i)} />)}
+          </g>
+        )}
       </SurveyCard>
       <BinderTracker P={P} fill={[1, 1, 1, 1, 1, 0]} teaching={5} pPillO={0} />
     </g>
   )
 }
+const pathLen = pts => pts.slice(1).reduce((v, q, i) => v + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
 // b0 what gets in the way; b1 what the walls are made of
 function PlanFront({ A, P, G, b, t, fs }) {
   if (b === 0) {
@@ -538,35 +572,34 @@ function PlanFront({ A, P, G, b, t, fs }) {
     <g>
       <Glow x={w1 - 2} y={G.roomY[0]} w={4} h={G.roomY[1] - G.roomY[0]} k={Math.max(glowOn(A, 'made1', 1.6, -0.3), q)} pad={4} rx={3} />
       <OnPill x={w1} y={ty} text={q > 0.5 ? 'drywall ?' : 'drywall'} s={19} w={700} o={m} stroke={q > 0.5 ? WARN : undefined} hi={q} />
+      <OnPill x={G.rooms[215].cx} y={P ? 164 : 170} text="?" s={P ? 21 : 23} w={800} o={q} stroke={WARN} />
       {!P && <Glow x={w2 - 2} y={G.roomY[0]} w={4} h={G.roomY[1] - G.roomY[0]} k={glowOn(A, 'made1', 1.6, 0.3)} pad={4} rx={3} />}
       {!P && <OnPill x={w2} y={ty} text="glass" s={19} w={700} o={m2} />}
     </g>
   )
 }
-// b2: a walk that only listens
-function PassiveWalk({ A, P, G, x, o, y, ay, t, fs }) {
+// b2: a walk that only listens: along the corridor, into 218, and back out to what sits in 220
+function PassiveWalk({ A, P, G, at, go, back, weak, o, y, ay, t }) {
   if (!(o > 0.001)) return null
-  const hears = A.p('hears2', 0.4), weak = A.p('weak2', 0.4), inf = A.p('interference2', 0.35), rog = A.p('rogue2', 0.35)
-  const r8 = G.rooms[218], tx0 = P ? 48 : 92, tr = Math.max(tx0, x - 18), wa = r8.x0, wb = Math.min(tr, r8.x1)
-  const seg = (a, z, w, c, op = 1) => z > a + 4 && <line x1={a} y1={y + 6} x2={z} y2={y + 6} stroke={c} strokeWidth={w} strokeDasharray="0.1 11" strokeLinecap="round" opacity={op} />
-  const bars = [[290, 3], [385, 3], [585, 1], [822, 3]]
+  const [x, wy] = at, r8 = G.rooms[218]
+  const hears = A.p('hears2', 0.4), inf = A.p('interference2', 0.35), rog = A.p('rogue2', 0.35)
+  const dots = (pts, k) => pts && pathLen(pts) > 6 && <path key={k} d={dOf(pts.map(q => [q[0], q[1] + 6]))} fill="none" stroke={PRI} strokeWidth="5" strokeDasharray="0.1 11" strokeLinecap="round" strokeLinejoin="round" />
+  const bars = [[197, 3], [385, 3], [492, 2]]
   const fl = A.reduced ? 1 : 0.55 + 0.45 * Math.sin(t * 13)
-  const [r0x, r0y] = [G.rooms[215].cx, P ? 180 : 190]
+  const [r0x, r0y] = [G.rooms[220].cx, P ? 176 : 186], inside = clamp((y - wy) / 60)
   return (
     <g opacity={o}>
-      {seg(tx0, Math.min(tr, wa), 5, PRI)}
-      {tr > wa && seg(wa, wb, mix(5, 2.6, weak), weak > 0.5 ? WARN : PRI)}
-      {tr > r8.x1 && seg(r8.x1, tr, 5, PRI)}
-      <Glow x={r8.x0 + 6} y={y - 8} w={r8.x1 - r8.x0 - 12} h={24} k={glowOn(A, 'weak2', 2)} pad={3} />
-      {!P && bars.map(([bx, n]) => <Bars4 key={bx} x={bx} y={ay} n={n} s={0.78} warn={n === 1 ? weak : 0} o={hears * clamp((x - bx + 10) / 20) * (n === 1 ? 1 - inf : 1)} />)}
-      {G.aps.map(([ax], i) => { const d = Math.hypot(ax - x, ay - y), k = clamp(1.5 - d / (P ? 130 : 230)) * A.p('listens2', 0.3); return k > 0.02 && d > (P ? 40 : 56) ? <Waves key={i} a={[ax, ay + 8]} b={[x, y - 6]} t={t} reduced={A.reduced} o={k * (1 - inf)} n={4} h={P ? 10 : 13} k={() => 0.8} w={2.8} speed={0.5} start={P ? 0.25 : 0.22} /> : null })}
-      {inf > 0.001 && [1, 2].map(i => { const a = G.aps[i][0], z = G.aps[3 - i][0], s = Math.sign(z - a), u = P ? 24 : 32; return <Waves key={i} a={[a + s * u, ay]} b={[z - s * u, ay]} t={t} reduced={A.reduced} o={inf * (i === 1 ? fl : 1.45 - fl)} n={5} h={P ? 11 : 13} k={() => 0.9} c={WARN} w={3} speed={0.35} /> })}
+      <g opacity={1 - 0.5 * inf}>{dots(go, 'go')}{dots(back, 'back')}</g>
+      {!P && bars.map(([bx, n]) => <Bars4 key={bx} x={bx} y={ay} n={n} s={0.78} o={hears * clamp((x - bx + 10) / 20) * (bx > 300 ? 1 - inf : 1)} />)}
+      <Bars4 x={r8.cx} y={P ? 158 : 162} n={1} s={P ? 0.8 : 1} warn={1} o={weak} />
+      {G.aps.map(([ax], i) => { const d = Math.hypot(ax - x, ay - wy), k = clamp(1.5 - d / (P ? 130 : 230)) * A.p('listens2', 0.3) * (1 - 0.65 * inside); return k > 0.02 && d > (P ? 40 : 56) ? <Waves key={i} a={[ax, ay + 8]} b={[x, wy - 6]} t={t} reduced={A.reduced} o={k * (1 - inf)} n={4} h={P ? 10 : 13} k={q => mix(0.8, 0.8 - 0.55 * q, inside)} w={2.8} speed={0.5} start={P ? 0.25 : 0.22} /> : null })}
+      {inf > 0.001 && [1, 2].map(i => { const a = G.aps[i][0], z = G.aps[3 - i][0], s = Math.sign(z - a), u = P ? 24 : 32; return <Waves key={i} a={[a + s * u, ay]} b={[z - s * u, ay]} t={t} reduced={A.reduced} o={inf * (i === 1 ? fl : 1.45 - fl)} n={P ? 6 : 8} h={P ? 11 : 13} k={() => 0.9} c={WARN} w={3} speed={0.2} /> })}
       {inf > 0.001 && [1, 2].map(i => <OnPill key={i} x={G.aps[i][0]} y={P ? 220 : 240} text="ch 6" s={19} w={700} o={inf} stroke={WARN} />)}
-      <Person x={x} y={y} s={P ? 0.95 : 1.05} />
-      <GlyphAt kind="ear" x={x + (P ? 18 : 22)} y={y - (P ? 34 : 36)} s={P ? 0.7 : 0.8} o={A.p('listens2', 0.3) * (1 - A.p('listens2', 0.4, 2.2))} />
+      <Person x={x} y={wy} s={P ? 0.95 : 1.05} />
+      <GlyphAt kind="ear" x={x + (P ? 24 : 28)} y={wy - (P ? 3 : 5)} s={P ? 0.7 : 0.8} o={A.p('listens2', 0.3) * (1 - A.p('listens2', 0.4, 2.2))} />
       {rog > 0.001 && (
         <g opacity={rog}>
-          <Waves a={[r0x, r0y]} b={[r0x, r0y + (P ? 48 : 58)]} t={t} reduced={A.reduced} n={3} h={12} c={WARN} k={() => 0.8} start={0.35} speed={0.5} />
+          <Waves a={[r0x, r0y]} b={[r0x, r0y + (P ? 48 : 62)]} t={t} reduced={A.reduced} n={3} h={12} c={WARN} k={() => 0.8} start={0.35} speed={0.5} />
           <circle cx={r0x} cy={r0y} r={P ? 24 : 31} fill={WARN} opacity="0.25" />
           <Dev type="ap" x={r0x} y={r0y} s={P ? 0.5 : 0.62} />
           <OnPill x={r0x + (P ? 17 : 28)} y={r0y - (P ? 12 : 14)} text="?" s={19} w={800} stroke={WARN} />
@@ -578,15 +611,15 @@ function PassiveWalk({ A, P, G, x, o, y, ay, t, fs }) {
 // b3: a walk that uses the network: the link hops from one access point to the next
 function ActiveWalk({ A, P, x, o, y, a1, a2, t }) {
   if (!(o > 0.001)) return null
-  const j = A.p('joins3', 0.4), hop = A.p('survives3', 0.3), to = hop > 0.5 ? a2 : a1, lk = hop > 0.5 ? hop * 2 - 1 : 1 - hop * 2
+  const last = A.b === 4, j = last ? 1 : A.p('joins3', 0.4), hop = last ? 1 : A.p('survives3', 0.3), to = hop > 0.5 ? a2 : a1, lk = hop > 0.5 ? hop * 2 - 1 : 1 - hop * 2
   const h = [x, y - 8], d = Math.hypot(to[0] - x, to[1] - y) || 1, u = (P ? 26 : 32) / d
   const s = lerpP(to, h, Math.min(0.5, u))
   return (
     <g opacity={o}>
       {j > 0.001 && <line x1={s[0]} y1={s[1]} x2={h[0]} y2={h[1]} stroke={OK} strokeWidth="4" strokeLinecap="round" opacity={j * lk} />}
       {j > 0.001 && [0, 1].map(i => { const f = ((A.reduced ? 0.4 : t * 0.9) + i * 0.5) % 1, e = lerpP(s, h, i ? 1 - f : f); return <circle key={i} cx={e[0]} cy={e[1]} r="5.5" fill={PRI} stroke={BG} strokeWidth="1.5" opacity={j * lk} /> })}
-      <Person x={x} y={y} s={P ? 0.95 : 1.05} hi={glowOn(A, 'survives3', 1.4)} />
-      {burstAt(A, 'survives3', x, y - 8, { r: 24, color: OK })}
+      <Person x={x} y={y} s={P ? 0.95 : 1.05} hi={last ? 0 : glowOn(A, 'survives3', 1.4)} />
+      {!last && burstAt(A, 'survives3', x, y - 8, { r: 24, color: OK })}
     </g>
   )
 }
@@ -632,9 +665,11 @@ function HeatMap({ A, P }) {
     218: { hi: b === 0 ? glowOn(A, 'twoeighteen0', 2) : 0, warn: (b === 0 ? A.p('twoeighteen0', 0.3) : 1) * (1 - fixed) },
     214: { name: cj > 0.5 ? 'lab' : '214', hi: b === 4 ? glowOn(A, 'job4', 2) : 0 },
   }
+  // the predicted map is strong everywhere; the passive survey finds 218 on «patch»
+  const found = b === 0 ? A.p('patch0', 0.6, -0.1) : 1, base = shadeMix(fixed, found)
   const shade = {
     spread: b === 0 ? smooth(A, 'heat0', 2.8) : 1,
-    rooms: { ...SHADE_OK, 218: { s: mix(0.06, 0.66, fixed), h: 1 - fixed } },
+    rooms: { ...base, 218: { s: mix(base[218].s, 0.06, found * (1 - fixed)), h: found * (1 - fixed) } },
   }
   // the plan becomes a page (b3) and comes back (b4)
   const pg = b === 3 ? A.p('binder3', 0.35, -0.35) : b === 4 ? 1 - A.p('chg4', 0.4, 0.1) : 0
@@ -660,11 +695,11 @@ function HeatMap({ A, P }) {
       {b === 0 && <TagLeft x={G.box[0]} y={P ? 88 : 84} text="floor 2" o={A.p('flr0', 0.3, -0.1)} hi={glowOn(A, 'flr0', 1.4)} />}
       {(b === 1 || b === 2) && <TagLeft x={G.box[0]} y={P ? 88 : 84} text="floor 2" o={1} />}
       {b === 3 && <Keep A={A} P={P} pg={pg} fs={fs} />}
-      {b === 4 && pg > 0.001 && <Compare P={P} o={pg} fs={fs} />}
+      {b === 4 && pg > 0.001 && <Compare P={P} o={pg} fs={fs} ring={1} />}
       {b === 4 && (
         <g>
           {lane > 0.001 && <Binder P={P} form="lane" x={P ? 270 : 480} y={P ? 420 : 420} o={lane} pages={Array.from({ length: 6 }, (_, i) => ({ p: A.p('tod4', 0.3, i * 0.12), hi: i === 5 ? glowOn(A, 'tod4', 2, 0.7) : 0 }))} />}
-          <OnPill x={(G.box[0] + G.box[2]) / 2} y={P ? 288 : 317} text="out of date" s={P ? 22 : 24} w={800} o={A.p('true4', 0.3)} stroke={WARN} pad={14} />
+          <OnPill x={(G.box[0] + G.box[2]) / 2} y={P ? 344 : 364} text="out of date" s={P ? 22 : 24} w={800} o={A.p('true4', 0.3)} stroke={WARN} pad={14} />
         </g>
       )}
       <BinderTracker P={P} fill={[1, 1, 1, 1, 1, b === 4 ? A.p('tod4', 0.6) : 0]} teaching={5} pPillO={b === 4 ? glowOn(A, 'tod4', 2.5) : 0} pulse={[0, 0, 0, 0, 0, b === 4 ? glowOn(A, 'tod4', 1.6) : 0]} />
@@ -796,7 +831,7 @@ function CallWave({ x, y, t, reduced, o, P, k }) {
 function Keep({ A, P, pg, fs }) {
   if (!(pg > 0.001)) return null
   const G = fpGeo(P, 0), [x0, y0, x1, y1] = G.box, B = P ? [230, 300] : [500, 290]
-  const sh = smooth(A, 'binder3', 0.9, -0.1), cmp = A.p('compare3', 0.25, -0.05), rest = 1 - cmp
+  const sh = smooth(A, 'binder3', 0.9, -0.1), cmp = A.p('meas3', 0.4, -0.5), rest = 1 - cmp
   const w = mix(x1 - x0, P ? 250 : 320, sh), h = mix(y1 - y0, P ? 130 : 150, sh)
   const cx = mix((x0 + x1) / 2, B[0] + (P ? 84 : 120), sh), cy = mix((y0 + y1) / 2, B[1] + 6, sh)
   const bo = A.p('binder3', 0.4, 0.05), be = A.p('bett3', 0.3), base = A.p('baseline3', 0.3)
@@ -805,7 +840,7 @@ function Keep({ A, P, pg, fs }) {
     <g>
       {rest > 0.001 && (
         <g opacity={rest}>
-          <PlanPage P={P} x={cx} y={cy} w={w} h={h} o={pg} weak={0} page={clamp(sh * 3)} />
+          <PlanPage P={P} x={cx} y={cy} w={w} h={h} o={pg} page={clamp(sh * 3)} />
           <Binder P={P} x={B[0]} y={B[1]} w={P ? 140 : 160} h={P ? 170 : 190} o={bo} pages={Array.from({ length: 6 }, () => ({ p: 1 }))} hi={glowOn(A, 'baseline3', 1.6)} />
           <OnPill x={B[0] + (P ? 144 : 200)} y={B[1] - (P ? 53 : 63)} text="baseline" s={fs} w={800} o={base} stroke={PRI} />
           {be > 0.001 && (
@@ -817,14 +852,15 @@ function Keep({ A, P, pg, fs }) {
           )}
         </g>
       )}
-      <Compare P={P} o={cmp} fs={fs} />
+      <Compare P={P} o={cmp} fs={fs} now={smooth(A, 'meas3', 1.1, 0.1)} ring={A.p('compare3', 0.25, -0.1)} />
     </g>
   )
 }
-function Compare({ P, o, fs }) {
+// last year's map and today's: room 220 got weaker (b4's metal shelves stand there), and «compare» rings it on both
+function Compare({ P, o, fs, now = 1, ring = 0 }) {
   if (!(o > 0.001)) return null
-  const S = P ? [[270, 220], [270, 460]] : [[260, 300], [700, 300]], w = P ? 440 : 390, h = P ? 160 : 140
-  return <g opacity={o}>{[['last year', 0], ['now', 1]].map(([tx, i]) => <g key={tx}><Txt x={S[i][0]} y={S[i][1] - h / 2 - 14} s={fs + 2} w={800}>{tx}</Txt><PlanPage P={P} x={S[i][0]} y={S[i][1]} w={w} h={h} weak={0} /></g>)}</g>
+  const S = P ? [[270, 220], [270, 460]] : [[258, 290], [702, 290]], w = P ? 468 : 412, h = P ? 172 : 158
+  return <g opacity={o}>{[['last year', 0], ['now', 1]].map(([tx, i]) => <g key={tx}><Txt x={S[i][0]} y={S[i][1] - h / 2 - 14} s={fs + 2} w={800}>{tx}</Txt><PlanPage P={P} x={S[i][0]} y={S[i][1]} w={w} h={h} spread={i ? now : 1} weak={i ? 220 : undefined} ring={ring} ringRoom={220} /></g>)}</g>
 }
 // b4: three changes to the building
 function Changes({ A, P, G, cw, cs }) {
@@ -861,7 +897,7 @@ function LanePage({ P, kind, title, fact, factP = 1, o = 1, hi = 0, ok = 0, dy =
 }
 // the lane's pages, each from its cue until the next one's: [cue, kind, title, fact, factCue, extra]
 const NIGHT_PAGES = {
-  1: [['physical1', 'physical', 'physical diagram', '2nd floor: IDF-2'], ['rack1', 'rack', 'rack diagram', 'U5', 'five1'], ['layer1', 'layers', 'layer 1', 'Gi0/1 – fiber – Gi0/2'], ['answered1']],
+  1: [['physical1', 'physical', 'physical diagram', '2nd floor: IDF-2'], ['rack1', 'rack', 'rack diagram', 'U5', 'five1'], ['layer1', 'layers', 'layer 1', 'Gi0/1 – fiber – Gi0/2', 'gig1'], ['answered1']],
   2: [['layer2', 'layers', 'layer 2', 'trunk carries 10, 20, 50', 'ten2'], ['lose2']],
   3: [['inventory3', 'inventory', 'inventory', 'serial ▮▮▮▮▮▮'], ['contr3', 'inventory', 'inventory', 'next business day'], ['address3', 'ipam', 'IPAM', '.3 · IDF2SW'], ['third3']],
 }
@@ -872,7 +908,7 @@ function LanePages({ A, P }) {
     const nx = L[i + 1], same = nx && nx[2] === e[2], came = i && L[i - 1][2] === e[2]
     const o = (came ? A.p(e[0], 0.05) : A.p(e[0], 0.3)) * (1 - A.p(nx[0], same ? 0.05 : 0.2, same ? 0 : -0.15))
     const hi = e[0] === 'address3' ? A.p('guessing3', 0.3) : glowOn(A, e[0], came ? 1.2 : 0.7)
-    return <LanePage key={e[0]} P={P} kind={e[1]} title={e[2]} fact={e[3]} factP={e[4] === 'ten2' ? mix(13 / 24, 1, tpc(A, 'ten2', '10, 20, 50', -0.1)) * A.p('layer2', 0.6, 0.2, lin) : tpc(A, e[4] || e[0], e[3], e[4] ? 0 : 0.2)} o={o} hi={hi} dy={came ? 0 : (1 - A.p(e[0], 0.3)) * 10} ok={e[0] === 'layer2' ? A.p('matches2', 0.3) : 0} />
+    return <LanePage key={e[0]} P={P} kind={e[1]} title={e[2]} fact={e[3]} factP={e[4] === 'ten2' ? mix(13 / 24, 1, tpc(A, 'ten2', '10, 20, 50', -0.1)) * A.p('layer2', 0.6, 0.2, lin) : e[4] === 'gig1' ? (5 * A.p('gig1', 0.5, 0, lin) + 8 * A.p('fib1', 0.35, 0, lin) + 8 * A.p('coresw1', 0.4, 0.5, lin)) / 21 : tpc(A, e[4] || e[0], e[3], e[4] ? 0 : 0.2)} o={o} hi={hi} dy={came ? 0 : (1 - A.p(e[0], 0.3)) * 10} ok={e[0] === 'layer2' ? A.p('matches2', 0.3) : 0} />
   })
 }
 function NightBinder({ A, P }) {
@@ -924,7 +960,7 @@ function NightBinder({ A, P }) {
         bb={{ o: bbO, p: bbP, lights: bbP > 0.98 ? 1 : 0, hi: b === 1 ? glowOn(A, 'coresw1', 2, 0.4) : 0, pulse: b === 2 ? A.p('matches2', 0.4, 0.3) : b > 2 ? 0.8 * (1 - whatIf) : 0 }}
         slots={{ core: { o: core, labelO: core, hi: b === 1 ? glowOn(A, 'coresw1', 2, 0.7) : 0 }, demarc: { o: b === 4 ? A.p('sla4', 0.3) : 0, labelO: P ? 0 : 1, hi: b === 4 ? glowOn(A, 'sla4', 2) : 0 } }}
         line={{ o: b === 4 ? A.p('sla4', 0.3) : 0, p: b === 4 ? A.p('sla4', 0.8) : 1 }}
-        rooms={{ hi: b === 4 ? glowOn(A, 'mov4', 1.6) : 0 }} floors={{ f2: { hi: b === 4 ? glowOn(A, 'mov4', 1.8) : 0 } }}
+        
         person={person}
       >
         {path > 0.001 && b === 1 && <path d={dOf(partialPts(R, path))} fill="none" stroke={PRI} strokeWidth="4.4" strokeDasharray="0.1 12" strokeLinecap="round" opacity={1 - A.p('layer1', 0.5)} />}
@@ -934,11 +970,13 @@ function NightBinder({ A, P }) {
         {whatIf > 0.001 && <rect x={bcx - bw / 2 - 5} y={bar - bh / 2 - 4} width={bw + 10} height={bh + 8} rx="5" fill="none" stroke={newSw > 0.5 ? PRI : WARN} strokeWidth="3" strokeDasharray="7 5" opacity={whatIf} />}
         {newSw > 0.001 && <OnPill x={P ? 392 : 580} y={P ? 196 : 172} text="10.61.10.3" s={fs} w={800} o={newSw} hi={b === 3 ? glowOn(A, 'same3', 1.8) : 0} />}
         {b === 1 && <OnPill x={P ? 206 : 376} y={P ? 254 : 246} text="Gi0/1" s={fs} w={800} anchor="end" o={A.p('gig1', 0.3)} hi={glowOn(A, 'gig1', 2)} />}
-        {b === 1 && <OnPill x={P ? 500 : 610} y={P ? 396 : 302} text="Gi0/2" s={fs} w={800} anchor={P ? 'end' : 'start'} o={A.p('coresw1', 0.3, 0.6)} hi={glowOn(A, 'coresw1', 2, 0.7)} />}
+        {/* nobody moved a wall: only the wall lines light up */}
+        {b === 4 && glowOn(A, 'mov4', 1.8) > 0.001 && <g stroke={WARN} strokeWidth="5" strokeLinecap="round" opacity={glowOn(A, 'mov4', 1.8)}>{[...new Set(G.rooms.flatMap(q => [q.x0, q.x1]).map(v => Math.round(v)))].map(v => <line key={v} x1={v} y1={G.roomY[0]} x2={v} y2={G.roomY[1]} />)}</g>}
+        {b === 1 && <OnPill x={P ? 500 : 614} y={P ? 396 : 287} text="Gi0/2" s={fs} w={800} anchor={P ? 'end' : 'start'} o={A.p('coresw1', 0.3, 0.6)} hi={glowOn(A, 'coresw1', 2, 0.7)} />}
         {chips > 0.001 && <OnPill x={P ? 350 : 490} y={P ? 334 : 287} text="10 · 20 · 50" s={fs} w={800} o={chips} hi={glowOn(A, 'ten2', 2)} />}
         {b === 2 && A.p('matches2', 0.3) > 0.001 && <OkDot x={bcx + bw / 2 + 2} y={bar - bh / 2} r={11} o={A.p('matches2', 0.3) * (1 - A.p('lose2', 0.5))} />}
         {b === 4 && <OkDot x={G.line[0][0] + (P ? 16 : 20)} y={G.line[0][1] + (P ? 22 : -20)} r={13} o={A.p('sla4', 0.3, 0.6) * (1 - A.p('need4', 0.4, 0.1))} />}
-        {b === 3 && <WaitCalendar x={P ? 472 : 720} y={P ? 254 : 200} o={A.p('waits3', 0.35)} />}
+        {b === 3 && <WaitCalendar x={P ? 438 : 742} y={P ? 256 : 194} o={A.p('waits3', 0.35)} />}
         {day > 0.001 && (
           <g opacity={day}>
             <Person x={closet[0]} y={closet[1]} s={P ? 1.35 : 1.3} />
@@ -966,9 +1004,25 @@ function NightBinder({ A, P }) {
 const SIX = Array.from({ length: 6 }, () => ({ p: 1 }))
 // the way to the storeroom: up at the left end of the building, then along floor 2's corridor (never through the riser: that's a cable shaft)
 const stairPath = (P, a) => (P ? [[36, a[1] - 20], [36, 310], [272, 310], [272, 300]] : [[68, a[1] - 34], [68, 258], [450, 258], [450, 251]])
+// b5: a switch moved up one unit, so its rack page is corrected by hand
+function FixedPage({ A, P, o }) {
+  if (!(o > 0.001)) return null
+  const x = P ? 106 : 348, y = P ? 585 : 497, s = P ? 21 : 22, old = A.p('fixed5', 0.3, 0.15), neu = A.p('fixed5', 0.3, 0.5)
+  const ux = x + textW('IDF2SW · ', s) * 1.06, nx = ux + textW('U4', s) * 1.1 + 16
+  return (
+    <g>
+      <LanePage P={P} kind="rack" title="rack diagram" fact="IDF2SW ·" o={o} />
+      <g opacity={o}>
+        <TLine x={ux} y={y} text="U4" s={s} w={800} fill={SEC} halo={false} strike={old} />
+        <TLine x={nx} y={y} text="U5" s={s} w={800} halo={false} o={neu} hi={neu} />
+        <StoryGlyph kind="pencil" x={nx + textW('U5', s) + 32 + (A.reduced ? 0 : 3 * Math.sin(clock(A) * 9))} y={y - 12} s={1.15} />
+      </g>
+    </g>
+  )
+}
 function WaitCalendar({ x, y, o }) {
   if (!(o > 0.001)) return null
-  return <g opacity={o} data-obj="calendar"><rect x={x - 34} y={y - 30} width="68" height="60" rx="7" fill={SURF} stroke={PRI} strokeWidth="2.6" /><path d={`M ${x - 34} ${y - 14} h 68 M ${x - 16} ${y - 36} v 12 M ${x + 16} ${y - 36} v 12`} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" /><Txt x={x} y={y + 16} s={22} w={800}>Mon</Txt></g>
+  return <g opacity={o} data-obj="calendar"><rect x={x - 70} y={y - 34} width="140" height="74" rx="7" fill={SURF} stroke={PRI} strokeWidth="2.6" /><path d={`M ${x - 70} ${y - 19} h 140 M ${x - 38} ${y - 41} v 13 M ${x + 38} ${y - 41} v 13`} stroke={PRI} strokeWidth="2.6" strokeLinecap="round" /><Txt x={x} y={y + 5} s={19} w={800}>next</Txt><Txt x={x} y={y + 29} s={19} w={800}>business day</Txt></g>
 }
 function LaneRest({ A, P, lane, fs, boxH }) {
   const b = A.b
@@ -1025,13 +1079,15 @@ function LaneRest({ A, P, lane, fs, boxH }) {
     )
   }
   const tO = io(A, 'writes5', 'chg5', 0.35, 0.3, -0.1, P ? 0.35 : 1.3), cO = io(A, 'chg5', 'gen5', 0.3, 0.35, P ? 0.45 : 0, -0.1)
-  const nx = A.p('nxt5', 0.5, 0, lin)
+  const nx = A.p('nxt5', 0.5, 0, lin), fix = io(A, 'fixed5', 'thirtyeight5', 0.3, 0.3, -0.35, -0.35)
   return (
     <g>
       <Binder P={P} form="lane" x={lane[0]} y={lane[1]} o={1 - A.p('writes5', 0.3, -0.5)} pages={SIX} />
       {tO > 0.001 && <Ticket P={P} o={tO} form="card" box={P ? [28, 526, 512, 632] : [434, 432, 900, 516]} keyW={P ? 90 : 72} no="TICKET" title="floor 2 down" rows={[{ k: 'wrong', v: 'settings missing', p: tpc(A, 'writes5', 'wrong settings missing', 0.1, 16) }, { k: 'did', v: 'restored the backup', p: tpc(A, 'writes5', 'did restored the backup', 1.5, 16) }]} status="CLOSED · 40 min" statusP={A.p('did5', 0.25)} />}
       <NightBoard P={P} form="single" at={P ? undefined : [200, 446]} o={cO} cards={[{}, {}, {}, { p: 1, next: nx, hi: Math.max(glowOn(A, 'chg5', 1.4), glowOn(A, 'nxt5', 1.4)) }]} />
-      <Binder P={P} form="lane" x={lane[0]} y={lane[1]} o={A.p('thirtyeight5', 0.25)} pages={SIX} hi={A.p('thirtyeight5', 0.3)} label={P ? 'Lab 38' : undefined} />
+      {/* weeks ago: the binder's four pages get written; one of them is corrected; then they're yours to make */}
+      <Binder P={P} form="lane" x={lane[0]} y={lane[1]} o={A.p('quiet5', 0.4, 0.2) * (1 - fix)} pages={SIX.map((q, i) => ({ p: i < 4 && b === 5 ? A.p('wrote5', 0.3, i * 0.22 - 0.2) : 1, hi: i < 4 ? Math.max(0.85 * io(A, 'wrote5', 'fixed5', 0.4, 0.3, i * 0.22, -0.4), A.p('thirtyeight5', 0.3)) : 0, out: i === 0 ? io(A, 'fixed5', 'thirtyeight5', 0.35, 0.1, -0.75, -0.5) : 0 }))} label={P && A.on('thirtyeight5') ? 'Lab 38' : undefined} />
+      <FixedPage A={A} P={P} o={fix} />
       {!P && <Pill x={712} y={479} text="Lab 38" s={22} anchor="start" o={A.p('thirtyeight5', 0.25)} hi={A.p('thirtyeight5', 0.3)} />}
     </g>
   )

@@ -227,12 +227,13 @@ function SlaContract({ A, P }) {
   const b = A.b, t = A.t, RM = A.reduced
   const E = P
     ? { hq: [90, 150, 96, 72], pv: [452, 150, 72, 64], ly: 150, hx: 140, px: 414, bad: 170, lab: 212, ph: [176, 104], bub: [366, 98], bt: [428, 128], pers: [226, 190] }
-    : { hq: [130, 240, 112, 92], pv: [830, 240, 88, 78], ly: 240, hx: 188, px: 784, bad: 225, lab: 314, ph: [130, 166], bub: [752, 160], bt: [806, 206], pers: [228, 292] }
+    : { hq: [130, 240, 112, 92], pv: [830, 240, 88, 78], ly: 240, hx: 188, px: 784, bad: 225, lab: 314, ph: [130, 166], bub: [752, 160], bt: [806, 206], pers: [222, 352] }
   const box = slaBox(P)
   // the line: down from «down» until «fixed»; b5 replays it along the timeline
   const down = b === 0 ? fi(A, 'down0', 0.2) : b < 4 ? 1 : b === 4 ? fo(A, 'fixed4', 0.25) : b === 5 ? clamp(fi(A, 'apart5', 0.3) - fi(A, 'works5', 0.3) + fi(A, 'still5', 0.3) - fi(A, 'team5', 0.3)) : 0
-  // phones: the two ends step out for the pizza and come back for «stop»
-  const ends = !P ? 1 : b === 2 ? fo(A, 'pizza2', 0.3) : b === 3 ? fi(A, 'stop3', 0.3) : 1
+  // the two ends step back for the pizza (phones: out) and come back for «your job» (phones: «stop»); the page is the pizza shop's then
+  const back = P ? 'stop3' : 'job3', shop = b === 2 ? fi(A, 'pizza2', 0.3) : b === 3 ? fo(A, back, 0.3) : 0
+  const ends = mix(1, P ? 0 : 0.15, shop)
   const page = b === 0 ? 0 : b === 1 ? fi(A, 'servicelevel1', 0.45, 0.35) : b === 5 ? fo(A, 'pair5', 0.4, 0.3) : b === 6 ? fi(A, 'rest6', 0.35, 0.25) : 1
   const rise = b === 1 ? 1 - fi(A, 'servicelevel1', 0.6, 0.35) : 0
   const four = b < 4 || (b === 4 && !A.on('ours4', 0.3))
@@ -241,7 +242,7 @@ function SlaContract({ A, P }) {
   // pizza words → rows (fly 0.55 s, then the row has them)
   const F = P ? { box: [152, 150, 212, 110], app: [398, 150, 176] } : { box: [142, 392, 208, 112], app: [142, 484, 180] }
   const FLY = [['target2', '30 minutes', [F.box[0], F.box[1] - 14]], ['tracker2', 'the app’s tracker', [F.app[0], F.app[1]]], ['free2k2', 'it’s free', [F.box[0], F.box[1] + 14]], ['storms2', 'storms', [F.box[0], F.box[1] + 44]]]
-  const got = i => (b > 2 ? 1 : b < 2 ? 0 : A.on(FLY[i][0], 0.6) ? 1 : 0)
+  const got = i => (b > 3 || b < 2 ? 0 : b === 3 ? shop : A.on(FLY[i][0], 0.6) ? 1 : 0) // the pizza words leave with the pizza shop
   const kA = ['target', 'measured by', 'if missed', 'doesn’t count']
   const kp = i => (i === 3 ? (b > 2 ? 1 : b === 2 ? ty(A, 'storms2', kA[3]) : 0) : b > 1 ? 1 : b === 1 ? ty(A, ['level1', 'measured1', 'happens1'][i], kA[i]) : 0)
   const hA = i => (b === 2 ? (i === 1 ? gl(A, 'meas2', 1.2) : i === 3 ? fi(A, 'count2', 0.25) : got(i) ? gl(A, FLY[i][0], 0.6, 0.6) : 0) : 0)
@@ -256,7 +257,8 @@ function SlaContract({ A, P }) {
   const rowsB = SLA_ROWS.map(([k, v], i) => ({ k, v, p: pB[i], kP: kpB(i), hi: hB[i] }))
   const rowsNow = four ? rowsA.map(r => ({ ...r, o: b === 4 ? fo(A, 'ours4', 0.3) : 1 })) : rowsB
   const longT = 'Service-level agreement', ourT = 'SLA: our internet line'
-  const title = four ? longT : ourT, titleP = b === 1 ? ty(A, 'servicelevel1', longT, 0.5) : b === 4 && !four ? ty(A, 'ours4', ourT, 0.3) : 1
+  const shopT = 'Pizza shop’s SLA', shopOn = (b === 2 && A.on('pizza2')) || (b === 3 && !A.on(back))
+  const title = shopOn ? shopT : four ? longT : ourT, titleP = b === 2 && shopOn ? ty(A, 'pizza2', shopT) : b === 1 ? ty(A, 'servicelevel1', longT, 0.5) : b === 4 && !four ? ty(A, 'ours4', ourT, 0.3) : 1
   // b5: the timeline
   const TL = P ? { a: [90, 246], m1: [90, 336], m2: [90, 556], z: [90, 600] } : { a: [124, 396], m1: [300, 396], m2: [700, 396], z: [840, 396] }
   const tl = b === 5 ? go(A, 'apart5', 0.9) : b === 6 ? 1 : 0, tlO = b === 5 ? mix(1, 0.4, fi(A, 'team5')) : b === 6 ? fo(A, 'rest6', 0.25) * 0.4 : 0
@@ -299,8 +301,8 @@ function SlaContract({ A, P }) {
           <Txt x={E.hq[0]} y={E.lab} s={P ? 19 : 20}>headquarters</Txt>
           <ProviderBox x={E.pv[0]} y={E.pv[1]} w={E.pv[2]} h={E.pv[3]} o={1 - team} hi={b === 0 ? gl(A, 'promise0', 1.6) : 0} />
           <Txt x={E.pv[0] - (P ? 6 : 0)} y={E.lab} s={P ? 19 : 20} o={1 - team}>{P ? 'provider' : 'internet provider'}</Txt>
-          <g transform={b === 0 ? `translate(${shake(sec(A, 'down0'), 4)} 0)` : undefined}><XBadge x={E.bad} y={E.ly} s={1 + 0.35 * (b === 3 ? bump(sec(A, 'stop3'), 0.5) + bump(sec(A, 'stop3') - 0.6, 0.5) : 0)} o={down} /></g>
-          {b === 3 && <Ring x={E.bad} y={E.ly} s={sec(A, 'stop3')} r={22} color={FAULT} reduced={RM} />}
+          <g transform={b === 0 ? `translate(${shake(sec(A, 'down0'), 4)} 0)` : undefined}><XBadge x={E.bad} y={E.ly} s={1 + 0.35 * (b === 3 ? bump(sec(A, back), 0.5) + bump(sec(A, back) - 0.6, 0.5) : 0)} o={down} /></g>
+          {b === 3 && <Ring x={E.bad} y={E.ly} s={sec(A, back)} r={22} color={FAULT} reduced={RM} />}
           {/* b0 */}
           {b < 2 && <g opacity={b === 0 ? fi(A, 'call0', 0.25) : fo(A, 'servicelevel1')} transform={`translate(${E.ph[0] + (b === 0 ? shake(sec(A, 'call0'), 3, 1) : 0)} ${E.ph[1]}) scale(1.2)`} data-obj="phone"><circle r="24" fill={WARN} opacity={0.28 * gl(A, 'call0', 1.2)} /><Glyph kind="deskphone" c={PRI} /></g>}
           {b < 2 && <Bubble x={E.bub[0]} y={E.bub[1]} text={'“soon”'} tail={E.bt} o={b === 0 ? fi(A, 'soon0', 0.25) : fo(A, 'level1')} strike={b === 1 ? fi(A, 'servicelevel1', 0.4) : 0} />}
@@ -334,7 +336,7 @@ function SlaContract({ A, P }) {
       {/* ---- the page */}
       <g transform={rise > 0.001 ? `translate(0 ${60 * rise})` : undefined}>
         <DocSheet P={P} o={page} box={box} kind="sla" title={title} titleP={titleP} rows={rowsNow} pitch={four ? pp : P ? 36 : 40} feature="sla" featureP={b === 1 ? A.p('written1', 1.1, 0, lin) : b === 0 ? 0 : 1} hi={b === 3 ? gl(A, 'expect3', 1.3) : 0}>
-          {four && kA.map((k, i) => { const q = kp(i) * (1 - got(i)) * (b === 4 ? fo(A, 'ours4', 0.3) : 1); return q > 0.001 && b < 3 ? <line key={k} x1={PG.vx} y1={PG.y(i) + 3} x2={PG.x1 - 40} y2={PG.y(i) + 3} stroke={SEC} strokeWidth="2.2" strokeDasharray="7 6" opacity={q} /> : null })}
+          {four && kA.map((k, i) => { const q = kp(i) * (1 - got(i)) * (b === 4 ? fo(A, 'ours4', 0.3) : 1); return q > 0.001 ? <line key={k} x1={PG.vx} y1={PG.y(i) + 3} x2={PG.x1 - 40} y2={PG.y(i) + 3} stroke={SEC} strokeWidth="2.2" strokeDasharray="7 6" opacity={q} /> : null })}
         </DocSheet>
       </g>
       {/* b2: the pizza words on their way to the page */}
@@ -425,12 +427,13 @@ function UptimeSteps({ A, P }) {
   const settled = b === 1 ? clamp((sec(A, 'divide1') - 1.35) / 0.3) : 1
   const digO = b === 1 ? fi(A, 'divide1', 0.25) : b === 2 ? fo(A, '#2', 0.4, 0.3) : 0
   // ---- the ladder
-  const lab = [b < 2 ? 0 : b === 2 ? fi(A, 'plain2', 0.25) : 1, b < 1 ? 0 : b === 1 ? ty(A, 'fortythree1', '99.9%') : 1, b < 2 ? 0 : b === 2 ? fi(A, 'lab2', 0.25) : 1, b < 2 ? 0 : b === 2 ? fi(A, 'four2', 0.4, 1) : 1]
-  const mon = [b < 2 ? 0 : b === 2 ? fi(A, 'seven2', 0.3) : 1, b < 1 ? 0 : b === 1 ? ty(A, 'fortythree1', '43.2 min', 0.15) : 1, b < 2 ? 0 : b === 2 ? fi(A, 'four2', 0.3) : 1, lab[3]]
+  const lab = [b < 2 ? 0 : b === 2 ? fi(A, 'plain2', 0.25) : 1, b < 1 ? 0 : b === 1 ? ty(A, 'fortythree1', '99.9%') : 1, b < 2 ? 0 : b === 2 ? fi(A, 'lab2', 0.25) : 1, b < 3 ? 0 : fi(A, 'fivenines3', 0.3)]
+  const mon = [b < 2 ? 0 : b === 2 ? fi(A, 'seven2', 0.3) : 1, b < 1 ? 0 : b === 1 ? ty(A, 'fortythree1', '43.2 min', 0.15) : 1, b < 2 ? 0 : b === 2 ? fi(A, 'four2', 0.3) : 1, b < 3 ? 0 : fi(A, 'again3', 0.3, 0.3)]
+  const come = i => (b === 0 ? fi(A, 'fortythree0', 0.35, i * 0.12) : 1) // the empty rows come in with the month's minutes
   const land3 = b === 3 ? go(A, 'fiftythree3', 0.55, 0.45) : 0
-  const yr = b < 3 ? [0, 0, 0, 0] : [fi(A, 'five3k2', 0.3, 0.55), fi(A, 'hours3', 0.3), land3 >= 1 ? 1 : 0, fi(A, 'five3k2', 0.25)]
+  const yr = b < 3 ? [0, 0, 0, 0] : [fi(A, 'five3k2', 0.3, 0.1), fi(A, 'hours3', 0.3), land3 >= 1 ? 1 : 0, fi(A, 'five3k2', 0.25)]
   const dimR = b === 3 ? fi(A, 'line3', 0.3) * fo(A, 'move3', 0.3) : 0
-  const hiR = [b === 2 ? gl(A, 'seven2', 1.6) : 0, b === 1 ? Math.max(gl(A, 'fortythree1', 1.4), fi(A, 'kept1', 0.2)) : b === 3 ? Math.max(fi(A, 'line3', 0.3) * fo(A, 'move3', 0.3)) : 0, b === 2 ? gl(A, 'four2', 1.4) : b === 3 ? gl(A, 'fiftythree3', 1.2, 0.9) : 0, b === 3 ? gl(A, 'five3k2', 1.6) : 0]
+  const hiR = [b === 2 ? gl(A, 'seven2', 1.6) : 0, b === 1 ? Math.max(gl(A, 'fortythree1', 1.4), fi(A, 'kept1', 0.2)) : b === 3 ? Math.max(fi(A, 'line3', 0.3) * fo(A, 'move3', 0.3)) : 0, b === 2 ? gl(A, 'four2', 1.4) : b === 3 ? gl(A, 'fiftythree3', 1, 0.7) : 0, b === 3 ? Math.max(gl(A, 'fivenines3', 1), gl(A, 'five3k2', 1.6)) : 0]
   const yh = b === 3 ? fi(A, 'year3', 0.35) : 0
   // the arrow beside the ladder: from rung a to rung z
   const ax = P ? 80 : 176, mid = i => R.y(i) + R.h / 2
@@ -491,7 +494,7 @@ function UptimeSteps({ A, P }) {
       {/* ---- the ladder of nines */}
       {b === 3 && <g opacity={yh}><Txt x={R.mx} y={P ? 386 : 326} s={19} w={700} anchor="start" fill={SEC}>a month</Txt><Txt x={R.yx} y={P ? 386 : 326} s={19} w={700} anchor="start" fill={SEC}>a year</Txt></g>}
       {RUNGS.map(([l, m, y], i) => {
-        const on = Math.max(lab[i], mon[i]), y0 = R.y(i), base = mid(i) + 8, o = i === 1 ? 1 : 1 - 0.65 * dimR
+        const on = Math.max(lab[i], mon[i]), y0 = R.y(i), base = mid(i) + 8, o = come(i) * (i === 1 ? 1 : 1 - 0.65 * dimR)
         const two = P && i === 1 && (b === 1 || b === 3), by = two ? y0 + 24 : base
         const nines = b === 3 && i === 1 ? ty(A, 'three3', 'three nines') : 0
         return (
@@ -511,6 +514,8 @@ function UptimeSteps({ A, P }) {
         )
       })}
       {arrows}
+      {/* the year comes from the month: twelve of them */}
+      {b === 3 && (() => { const o = fo(A, 'move3', 0.3), x = P ? 40 : 330, y = P ? L1 : L1 + 14, a = '43 min × 12'; return o > 0.001 && A.on('twelve3') ? <g opacity={o} data-obj="twelve months"><Txt x={x} y={y} s={sumS} w={800} anchor="start">{typ(a, ty(A, 'twelve3', a))}</Txt><Txt x={x + tw(a, sumS) + 10} y={y} s={sumS} w={900} anchor="start" o={fi(A, 'hours3', 0.25, -0.2)}>= almost 9 h</Txt></g> : null })()}
       {b === 3 && (() => {
         const from = [R.yx, mid(1) + 8], to = P ? [40, L1] : [330, L1 + 14], q = lift, back = land3, tgt = [R.yx, mid(2) + 8]
         const s = mix(R.s, sumS, q)
@@ -554,7 +559,7 @@ function FiftyMinutes({ A, P }) {
   const b = A.b, RM = A.reduced
   const K = P ? { x: 28, y: 112, w: 69, hh: 30, h: 50 } : { x: 60, y: 104, w: 71.4, hh: 36, h: 59 }
   const cell = (c, r) => [K.x + c * K.w, K.y + K.hh + r * K.h]
-  const T = P ? { nx: 46, lx: 76, vx: 500, y: i => 436 + 48 * i, cy: 630, cx: 280 } : { nx: 628, lx: 656, vx: 904, y: i => 134 + 50 * i, cy: 366, cx: 790 }
+  const T = P ? { nx: 46, lx: 76, vx: 500, y: i => 436 + 48 * i, cy: 630, cx: 280 } : { nx: 628, lx: 656, vx: 904, y: i => 134 + 50 * i, cy: 366, cx: 772 }
   const sunO = b === 0 ? fi(A, 'sunday0', 0.3) : 1, wedO = b === 0 ? fi(A, 'wednesday0', 0.2) : 1
   const taken = b < 2 ? 0 : b === 2 ? go(A, 'take2', 0.8) : 1
   const br = b === 0 ? 0 : b === 1 ? fi(A, 'window1', 0.4) : 1, tag = b === 0 ? 0 : b === 1 ? ty(A, 'sundays1', 'Sun 01:00–03:00') : 1
@@ -562,8 +567,8 @@ function FiftyMinutes({ A, P }) {
   const wedK = b === 0 ? gl(A, 'wednesday0', 1.2) : b === 2 ? gl(A, 'thirty2', 1.2) : b === 3 ? Math.max(fi(A, 'terrible3', 0.2) * (0.65 + 0.35 * Math.cos(Math.min(sec(A, 'terrible3'), 1.8) * 7)) * fo(A, 'cmp3', 0.3), 0) : 0
   const vals = [
     ['down', '50 min', b === 0 ? ty(A, 'fifty0', '50 min') : 1, b === 0 ? gl(A, 'fifty0', 1.2) : b === 1 ? gl(A, 'fifty1', 1.4) : b === 2 ? gl(A, 'fifty2', 1.4) : 0],
-    ['doesn’t count', '− 20', b < 2 ? 0 : b === 2 ? (taken >= 1 ? 1 : 0) : 1, b === 2 ? gl(A, 'take2', 1, 0.8) : 0],
-    ['counts', '30 min', b < 2 ? 0 : b === 2 ? ty(A, 'thirty2', '30 min') : 1, b === 2 ? gl(A, 'thirty2', 1.4) : 0],
+    ['doesn’t count', '− 20', b < 2 ? 0 : b === 2 ? (taken >= 1 ? 1 : 0) : 1, b === 1 ? gl(A, 'count1', 2) : b === 2 ? gl(A, 'take2', 1, 0.8) : 0],
+    ['counts', '30 min', b < 2 ? 0 : b === 2 ? ty(A, 'thirty2', '30 min') : 1, b === 1 ? gl(A, 'count1', 2) : b === 2 ? gl(A, 'thirty2', 1.4) : 0],
     ['allowed', '43.2 min', b < 1 ? 0 : b === 1 ? ty(A, 'fortythree1', '43.2 min') : 1, b === 1 ? Math.max(gl(A, 'fortythree1', 1.4), gl(A, 'fifty1', 1.4)) : b === 2 ? gl(A, 'compare2', 1) : 0],
   ]
   const nk = i => (b === 2 ? gl(A, 'order2', 0.5, i * 0.25) : b === 3 ? gl(A, 'method3', 0.45, i * 0.3) : 0), no = i => (b < 2 ? 0 : b === 2 ? fi(A, 'order2', 0.25, i * 0.25) : 1)
@@ -626,6 +631,7 @@ function FiftyMinutes({ A, P }) {
             <line x1={T.lx} y1={T.y(i) + 13} x2={T.vx} y2={T.y(i) + 13} stroke={i === 1 ? PRI : SEC} strokeWidth={i === 1 ? 2.4 : 1.4} opacity={i === 1 ? 0.9 : 0.45} />
             <Txt x={T.lx} y={T.y(i)} s={P ? 21 : 22} w={600} anchor="start" fill={SEC} o={0.45 + 0.55 * lit}>{l}</Txt>
             <Txt x={T.vx} y={T.y(i)} s={P ? 23 : 25} w={900} anchor="end">{typ(v, p)}</Txt>
+            {(i === 1 || i === 2) && (b === 1 || b === 2) && <Txt x={T.vx} y={T.y(i)} s={P ? 23 : 25} w={900} anchor="end" fill={WARN} o={b === 1 ? fi(A, 'count1', 0.25) : fo(A, i === 1 ? 'take2' : 'thirty2', 0.2)}>?</Txt>}
           </g>
         )
       })}
@@ -641,8 +647,8 @@ function FiftyMinutes({ A, P }) {
         <g opacity={cmpO} data-obj="comparison">
           <Glow x={T.cx - 112} y={T.cy - s4 + 6} w={222} h={s4 + 6} k={b === 2 ? gl(A, 'compare2', 1) : gl(A, 'cmp3', 1.5)} pad={2} />
           <Txt x={T.cx} y={T.cy + 3} s={s4} w={900}>30 &lt; 43.2</Txt>
-          {okK > 0.001 && <circle cx={P ? T.cx + 142 : T.cx + 136} cy={T.cy - 12} r="28" fill={OK} opacity={0.35 * okK} />}
-          <OkDot x={P ? T.cx + 142 : T.cx + 136} y={T.cy - 12} r={18} o={b === 2 ? fi(A, 'kept2', 0.25) : 1} />
+          {okK > 0.001 && <circle cx={P ? T.cx + 142 : T.cx + 132} cy={T.cy - 12} r="28" fill={OK} opacity={0.35 * okK} />}
+          <OkDot x={P ? T.cx + 142 : T.cx + 132} y={T.cy - 12} r={18} o={b === 2 ? fi(A, 'kept2', 0.25) : 1} />
         </g>
       )}
       {/* ---- b3: ask before it signs */}
@@ -703,7 +709,9 @@ function TwoLinks({ A, P }) {
   const L2 = G.l2.map((p, i) => [0, 1].map(k => mix(mix(p[k], G.l2a[i][k], apart), G.l2t[i][k], trench)))
   const draw2 = b === 0 ? fi(A, 'one0', 0.35) : b === 3 ? go(A, 'second3', 0.8) : 1
   const solid2 = b === 0 ? 0 : b === 1 ? fi(A, 'second1', 0.3) : b === 3 ? fi(A, 'second3', 0.1) : 1
-  const dead = b === 2 ? fi(A, 'backhoe2', 0.2, 0.35) : 0
+  // b1: for the shared moment both lines really are down
+  const both = b === 1 ? fi(A, 'both1', 0.2, 1) * fo(A, 'million1', 0.35) : 0
+  const dead = b === 2 ? fi(A, 'backhoe2', 0.2, 0.35) : both
   // line 1 rests while the traffic takes line 2
   const sw = b === 2 ? fi(A, 'switch2', 0.35) * fo(A, 'sec2', 0.35) : b === 3 ? fi(A, 'failover3', 0.35) * fo(A, 'design3', 0.2) : 0
   const both3 = b === 3 ? fi(A, 'design3', 0.25) : 0
@@ -716,13 +724,13 @@ function TwoLinks({ A, P }) {
     </g>
   )
   // ---- b1: the two time bars
-  const B = P ? { x0: 100, x1: 500, y: [536, 562], h: 15, lx: 40 } : { x0: 130, x1: 790, y: [370, 402], h: 18, lx: 70 }
+  const B = P ? { x0: 100, x1: 388, y: [536, 562], h: 15, lx: 40 } : { x0: 130, x1: 740, y: [370, 402], h: 18, lx: 70 }
   const bars = b === 1 ? fi(A, 'one1', 0.4) : b === 2 ? fo(A, 'conditions2', 0.35) : 0
   const meet = b === 1 ? go(A, 'both1', 1.1) : 1, W = B.x1 - B.x0
   const slv = [B.x0 + W * mix(0.3, 0.5, meet), B.x0 + W * mix(0.72, 0.5, meet)], red = b === 1 ? fi(A, 'both1', 0.2, 1) : 1
-  const S = P ? { x: 40, y: 614, y2: 642, s: 21, s2: 20 } : { x: 236, y: 470, y2: 508, s: 28, s2: 24 }
-  const sA = '0.1% of 0.1%', sB = ' = 1 in 1,000,000', sC = '99.99% allows 1 in 10,000'
-  const pA = b === 1 ? ty(A, 'thousandth1', sA) : 1, pB = b === 1 ? ty(A, 'million1', sB) : 1, wA = textW(sA, S.s) * 1.07, wB = textW(sB, S.s) * 1.05
+  const S = P ? { x: 40, y: 611, y2: 643, s: 21, s2: 20 } : { x: 130, y: 470, y2: 508, s: 28, s2: 24 }
+  const sA = P ? '1/1,000 × 1/1,000' : '1/1,000 of 1/1,000', sB = ' = 1 in 1,000,000', sC = P ? '99.99%: ' : '99.99% allows ', sD = '100 in 1,000,000'
+  const pA = b === 1 ? ty(A, 'thousandth1', sA) : 1, pB = b === 1 ? ty(A, 'million1', sB) : 1, wA = tw(sA, S.s) + 5, wB = tw(sB, S.s)
   const sumO = b === 1 ? 1 : b === 2 ? fo(A, 'conditions2', 0.35) : 0
   const chip = (x, y, o, key) => o > 0.001 && <g key={key} opacity={o} data-obj="Wed 30"><rect x={x - 56} y={y - 17} width="112" height="34" rx="6" fill={SURF} stroke={FAULT} strokeWidth="2.4" /><rect x={x - 56} y={y - 17} width="112" height="34" rx="6" fill={FAULT} opacity="0.25" /><Txt x={x} y={y + 7} s={20} w={800}>Wed · 30</Txt></g>
   const pv = b === 2 ? fi(A, 'providers2', 0.3) : 0
@@ -775,7 +783,8 @@ function TwoLinks({ A, P }) {
             )
           })}
           {red > 0.001 && <g opacity={red}><rect x={slv[0] - 13} y={B.y[0] - 9} width="26" height={B.y[1] - B.y[0] + B.h + 18} rx="7" fill={FAULT} opacity="0.25" /><rect x={slv[0] - 13} y={B.y[0] - 9} width="26" height={B.y[1] - B.y[0] + B.h + 18} rx="7" fill="none" stroke={FAULT} strokeWidth="2.6" /></g>}
-          {!P && <Txt x={802} y={400} s={19} w={600} anchor="start" fill={SEC}>not to scale</Txt>}
+          {[0, 1].map(i => <Txt key={`k${i}`} x={B.x1 + 12} y={B.y[i] + 15} s={P ? 19 : 20} w={800} anchor="start" o={b === 1 ? (i ? fi(A, 'two1', 0.3, 0.4) : fi(A, 'part1', 0.3)) : 1}>1 in 1,000</Txt>)}
+          {!P && <Txt x={130} y={360} s={19} w={600} anchor="start" fill={SEC}>not to scale</Txt>}
         </g>
       )}
       {sumO > 0.001 && (b === 2 || pA > 0.001) && (
@@ -784,20 +793,21 @@ function TwoLinks({ A, P }) {
           <Glow x={S.x + wA + 6} y={S.y - S.s + (P ? 2 : 0)} w={wB} h={S.s + (P ? 2 : 8)} k={b === 1 ? gl(A, 'million1', 1.4) : 0} pad={1} rx={6} />
           <Txt x={S.x + wA + 8} y={S.y} s={S.s} w={900} anchor="start">{typ(sB.trim(), pB)}</Txt>
           <Txt x={S.x} y={S.y2} s={S.s2} w={600} anchor="start" fill={SEC}>{typ(sC, b === 1 ? ty(A, 'four1', sC) : 1)}</Txt>
-          <OkDot x={S.x + wA + wB + 26} y={S.y - S.s * 0.36} r={P ? 13 : 16} o={b === 1 ? fi(A, 'beat1', 0.25) : 1} />
-          <Tag x={P ? S.x + textW(sC, S.s2) * 1.07 + 14 : S.x + wA + wB + 56} y={P ? S.y2 - 7 : S.y - 10} anchor="start" tone="ok" text="100 × better" s={P ? 19 : 22} o={b === 1 ? fi(A, 'hundred1', 0.3) : 1} />
+          <Txt x={S.x + tw(sC, S.s2)} y={S.y2} s={S.s2} w={800} anchor="start">{typ(sD, b === 1 ? ty(A, 'hunm1', sD) : 1)}</Txt>
+          <OkDot x={S.x + wA + wB + 26} y={S.y - S.s * 0.36} r={P ? 11 : 16} o={b === 1 ? fi(A, 'beat1', 0.25) : 1} />
+          <Tag x={P ? S.x + tw(sC + sD, S.s2) + 20 : S.x + wA + wB + 56} y={P ? S.y2 - 7 : S.y - 10} anchor="start" tone="ok" text="100 × better" s={P ? 19 : 22} o={b === 1 ? fi(A, 'hundred1', 0.3) : 1} />
         </g>
       )}
       {/* ---- b2: the two conditions */}
       {b === 2 && (() => {
-        const o = fi(A, 'conditions2', 0.3), xs = P ? [40, 40] : [96, 560], ys = P ? [76, 104] : [92, 92], s = P ? 20 : 24
+        const o = fi(A, 'conditions2', 0.3, 0.25), xs = P ? [40, 40] : [96, 96], ys = P ? [556, 584] : [96, 130], s = P ? 21 : 24
         return (
           <g opacity={o}>
             {['1', '2'].map((n, i) => {
               const text = ['automatic failover', 'independent lines'][i], k = i ? 'independent2' : 'switch2'
               return (
                 <g key={n} data-obj={`condition ${n}`}>
-                  <Glow x={xs[i] - 2} y={ys[i] - s + 1} w={s * 0.62 + 2} h={s + 2} k={Math.max(gl(A, 'conditions2', 0.7, i * 0.35), i ? gl(A, 'sec2', 1) : gl(A, 'switch2', 0.8))} pad={P ? 1 : 3} rx={5} />
+                  <Glow x={xs[i] - 2} y={ys[i] - s + 1} w={s * 0.62 + 2} h={s + 2} k={Math.max(gl(A, 'conditions2', 0.7, 0.3 + i * 0.35), i ? gl(A, 'sec2', 1) : gl(A, 'switch2', 0.8))} pad={P ? 1 : 3} rx={5} />
                   <Txt x={xs[i]} y={ys[i]} s={s} w={900} anchor="start">{n}</Txt>
                   <Txt x={xs[i] + s * 0.78} y={ys[i]} s={s} w={800} anchor="start">{typ(`· ${text}`, ty(A, k, text))}</Txt>
                 </g>
@@ -810,9 +820,9 @@ function TwoLinks({ A, P }) {
       {pv > 0.001 && <Tag x={P ? 183 : 700} y={P ? 262 : 192} anchor={P ? 'end' : 'middle'} text="provider A" o={pv} />}
       {pv > 0.001 && <Tag x={P ? mix(357, 336, apart * (1 - trench)) : mix(700, 726, trench)} y={P ? 262 : mix(mix(308, 400, apart), 380, trench)} anchor={P ? 'start' : 'middle'} text="provider B" o={pv} />}
       {b === 2 && (() => { const q = go(A, 'backhoe2', 0.45), hit = sec(A, 'backhoe2') - 0.4; return <Backhoe x={G.bh[0] + G.bhIn * (1 - q)} y={G.bh[1] + (hit > 0 ? 5 * bump(hit, 0.3) : 0)} s={G.bh[2]} o={fi(A, 'backhoe2', 0.2)} /> })()}
-      <XBadge x={G.x1[0]} y={G.x1[1]} s={0.95} o={dead} /><XBadge x={G.x2[0]} y={G.x2[1]} s={0.95} o={dead} />
-      {miss > 0.001 && <g transform={`translate(${shake(sec(A, 'mil2'), 7, 0.8)} 0)`}><Line x={P ? 186 : 420} y={P ? 604 : 468} text="1 in 1,000,000" s={P ? 28 : 34} w={900} fill={A.on('mil2') ? PRI : SEC} o={miss * (A.on('mil2') ? 1 : 0.7)} hi={gl(A, 'mil2', 1.6)} /></g>}
-      {b === 2 && chip(P ? 392 : 640, P ? 594 : 456, fi(A, 'wednesday2', 0.25), 'wed2')}
+      <XBadge x={b === 1 ? (L1[2][0] + L1[3][0]) / 2 : G.x1[0]} y={b === 1 ? mix(L1[2][1], L1[3][1], P ? 0.8 : 0.5) : G.x1[1]} s={0.95} o={dead} /><XBadge x={b === 1 ? (L2[2][0] + L2[3][0]) / 2 : G.x2[0]} y={b === 1 ? mix(L2[2][1], L2[3][1], P ? 0.8 : 0.5) : G.x2[1]} s={0.95} o={dead} />
+      {miss > 0.001 && <g transform={`translate(${shake(sec(A, 'mil2'), 7, 0.8)} 0)`}><Line x={P ? 186 : 420} y={P ? 638 : 468} text="1 in 1,000,000" s={P ? 28 : 34} w={900} fill={A.on('mil2') ? PRI : SEC} o={miss * (A.on('mil2') ? 1 : 0.7)} hi={gl(A, 'mil2', 1.6)} /></g>}
+      {b === 2 && chip(P ? 392 : 640, P ? 628 : 456, fi(A, 'wednesday2', 0.25), 'wed2')}
       {/* ---- b3: the design */}
       {b === 3 && (
         <g>
@@ -830,9 +840,9 @@ function TwoLinks({ A, P }) {
 // 20 · agreement-cards
 // ====================================================================================================================
 const AG = [
-  { n: 'SLA', full: 'service-level agreement', line: 'a number, and what if it’s missed' },
+  { n: 'SLA', full: 'service-level agreement', line: 'a number, and what if it’s missed', slim: 'numbers, credits' },
   { n: 'EULA', full: 'end user license agreement', line: 'terms for software' },
-  { n: 'MOU', full: 'memorandum of understanding', line: 'what partners intend' },
+  { n: 'MOU', full: 'memorandum of understanding', line: 'what partners intend', slim: 'partners’ intent' },
   { n: 'NDA', full: 'non-disclosure agreement', line: 'keep it secret' },
   { n: 'AUP', full: 'acceptable use policy', line: 'rules for users' },
 ]
@@ -868,12 +878,12 @@ function AgreementCards({ A, P }) {
   st0.forEach(([bb, k, i]) => { const q = b > bb ? 1 : b === bb ? go(A, k, 0.5) : 0; for (let j = 0; j < 5; j++) u[j] = mix(u[j], j === i ? 1 : 0, q) })
   const seen = AG.map((_, i) => (i === 0 ? 1 : b > st0[i - 1][0] ? 1 : b === st0[i - 1][0] ? fi(A, st0[i - 1][1], 0.3) : 0))
   const slim = b === 2 ? go(A, 'case2', 0.6) : b > 2 ? 1 : 0
-  const X0 = P ? 28 : mix(120, 40, slim), X1 = P ? mix(512, 512, slim) : mix(840, 340, slim), bw = P ? 150 : 210
-  const ht = u.map(v => mix(52 + 98 * v, P ? 48 : 52, slim))
+  const X0 = P ? 28 : mix(120, 40, slim), X1 = P ? mix(512, 512, slim) : mix(840, 340, slim)
+  const ht = u.map((v, i) => mix(52 + (P && i === 2 ? 154 : 98) * v, P ? 48 : 52, slim))
   const ys = []; let y = P ? 84 : mix(80, 90, slim)
   ht.forEach(h => { ys.push(y); y += h + (P ? mix(8, 6, slim) : 8) })
   const tiles = b === 3 ? fi(A, '#3', 0.3) : 0
-  const tx = P ? (i => (i === 2 ? 240 : 190)) : (i => X0 + (i === 2 ? 290 : 236))
+  const tx = P ? (i => (i === 2 ? 240 : 190)) : (i => X0 + (i === 2 ? 340 : 236))
   const typK = [null, 'lic0', 'understanding0', 'nondisclosure1', 'policy1'], linK = [null, 'acc0', 'intends0', 'promises1', 'users1'], bb = [0, 0, 0, 1, 1]
   const tp = (i, k, text) => (i === 0 || b > bb[i] ? 1 : b === bb[i] ? ty(A, k[i], text) : 0)
   const verdict = [b === 2 ? fi(A, 'sla2', 0.3) : 0, 0, 0, b === 2 ? fi(A, 'nda2', 0.3) : 0, b === 2 ? fi(A, 'aup2', 0.3) : 0]
@@ -882,14 +892,14 @@ function AgreementCards({ A, P }) {
     if (i === 0) return <StoryGlyph kind="stopwatch" x={cx} y={cy + 6} s={3.4} />
     if (i === 1) { const s = b === 0 ? sec(A, 'acc0') : 9, pr = s > 0 ? bump(s, 0.35) : 0; return <g><Page x={cx} y={cy} w={118} h={122}><path d={`M ${cx - 44} ${cy - 38} l 52 0 M ${cx - 44} ${cy - 22} l 84 0 M ${cx - 44} ${cy - 6} l 70 0`} {...st(SEC, 3.4)} /><Btn x={cx} y={cy + 32} w={94} h={34} text="I accept" press={pr} done={s > 0.15 ? 1 : 0} /></Page><Mouse x={mix(cx + 46, cx + 26, b === 0 ? go(A, 'acc0', 0.3, -0.3) : 1)} y={mix(cy + 52, cy + 38, b === 0 ? go(A, 'acc0', 0.3, -0.3) : 1)} o={b === 0 ? fi(A, 'lic0', 0.3) : 1} /></g> }
     if (i === 2) {
-      const lab = b === 0 ? fi(A, 'shelter0', 0.3) : 1, vac = b === 0 ? fi(A, 'vaccination0', 0.3) : 1, d = P ? 56 : 62, mx = P ? X0 + 100 : X0 + 144
+      const lab = b === 0 ? fi(A, 'shelter0', 0.3) : 1, vac = b === 0 ? fi(A, 'vaccination0', 0.3) : 1, d = P ? 57 : 84, mx = P ? X0 + 109 : X0 + 152, by = cy + (P ? 16 : 6), ky = by - (P ? 78 : 50)
       return (
         <g>
-          <HqBox x={mx - d} y={cy - 2} w={58} h={46} cols={3} /><Shelter x={mx + d} y={cy - 1} />
-          <Shake x={mx} y={cy + 4 + 15 * vac} s={mix(1.05, 0.8, vac)} />
-          <Line x={P ? X0 + 14 : mx - d} y={cy - 47} anchor={P ? 'start' : 'middle'} text="Brightwater" s={19} o={lab} />
-          <Line x={P ? X0 + 192 : mx + d - 6} y={cy + 52} anchor={P ? 'end' : 'middle'} text="animal shelter" s={19} o={lab} />
-          <g opacity={vac} data-obj="vaccination day"><rect x={mx - 15} y={cy - 34} width="30" height="30" rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" /><path d={`M ${mx - 15} ${cy - 25} l 30 0`} {...st(PRI, 2.4)} /><path d={`M ${mx - 8} ${cy - 12} l 5 4 l 10 -9`} {...st(OK, 3)} /></g>
+          <HqBox x={mx - d} y={by - 1} w={58} h={46} cols={3} /><Shelter x={mx + d} y={by} />
+          <Shake x={mx} y={by + 4} s={P ? 0.95 : 1.15} />
+          <Line x={P ? X0 + 14 : mx - d} y={P ? by - 38 : by + 49} anchor={P ? 'start' : 'middle'} text="Brightwater" s={19} o={lab} />
+          <Line x={P ? X0 + 196 : mx + d} y={by + (P ? 52 : 49)} anchor={P ? 'end' : 'middle'} text="animal shelter" s={19} o={lab} />
+          <g opacity={vac} data-obj="vaccination day"><rect x={mx - 15} y={ky - 15} width="30" height="30" rx="4" fill={SURF} stroke={PRI} strokeWidth="2.4" /><path d={`M ${mx - 15} ${ky - 6} l 30 0`} {...st(PRI, 2.4)} /><path d={`M ${mx - 8} ${ky + 7} l 5 4 l 10 -9`} {...st(OK, 3)} /></g>
         </g>
       )
     }
@@ -914,20 +924,20 @@ function AgreementCards({ A, P }) {
     <g opacity={1 - tiles}>
       {AG.map((a, i) => {
         const y0 = ys[i], h = ht[i], v = u[i] * (1 - slim), was = i < 4 ? b > st0[i][0] || (b === st0[i][0] && A.on(st0[i][1])) : b > 1, fo1 = was ? clamp(1 - 3 * v) : 0, op = clamp(v * 3 - 1.6) * seen[i]
-        const pulse = b === 0 ? (i === 0 ? gl(A, 'names0', 1.5) : gl(A, 'relatives0', 0.5, (i - 1) * 0.15)) : b === 2 && i === 3 ? fi(A, 'nda2', 0.2) : 0
+        const pulse = b === 0 ? (i === 0 ? gl(A, 'unlike0', 1.6) : gl(A, 'relatives0', 0.5, (i - 1) * 0.15)) : b === 2 && i === 3 ? fi(A, 'nda2', 0.2) : 0
         const tq = b === 0 && i > 0 ? sec(A, 'turn0') - (i - 1) * 0.12 : -1, flip = tq > 0 && !RM ? 1 - 0.6 * bump(tq, 0.7) : 1
         const grey = i === 3 ? 0 : verdict[i], full = tp(i, typK, a.full), ln = tp(i, linK, a.line)
         return (
           <g key={a.n} transform={flip < 1 ? `translate(0 ${(y0 + h / 2) * (1 - flip)}) scale(1 ${flip})` : undefined} data-obj={`card ${a.n}`}>
             <Glow x={X0} y={y0} w={X1 - X0} h={h} k={pulse} pad={2} />
-            <rect x={X0} y={y0} width={X1 - X0} height={h} rx="10" fill={SURF} stroke={seen[i] > 0.5 ? PRI : SEC} strokeWidth="2.4" opacity={mix(1, 0.5, grey)} />
-            {seen[i] < 0.999 && <g opacity={0.5 * (1 - seen[i])}>{Array.from({ length: P ? 11 : 17 }, (_, j) => <path key={j} d={`M ${X0 + 22 + j * 41} ${y0 + 17} l 9 9 l -9 9 l -9 -9 Z`} {...st(SEC, 1.8)} />)}</g>}
+            <rect x={X0} y={y0} width={X1 - X0} height={h} rx="10" fill={SURF} stroke={seen[i] > 0.5 ? PRI : SEC} strokeWidth="2.4" strokeDasharray={seen[i] > 0.5 ? undefined : '8 7'} opacity={mix(1, 0.5, grey)} />
             {fo1 > 0.001 && (
               <g opacity={fo1 * mix(1, 0.5, grey)}>
                 <Txt x={X0 + 20} y={y0 + h / 2 + 9} s={24} w={900} anchor="start">{a.n}</Txt>
-                <Txt x={X0 + 112} y={y0 + h / 2 + 8} s={P ? 19 : 21} w={600} anchor="start" fill={SEC} o={(1 - slim) * (i === 0 && P ? 1 : 1)}>{a.line}</Txt>
+                <Txt x={X0 + 112} y={y0 + h / 2 + 8} s={P ? 19 : 21} w={600} anchor="start" fill={SEC} o={1 - slim}>{a.line}</Txt>
               </g>
             )}
+            {slim > 0.001 && <Txt x={X0 + 100} y={y0 + h / 2 + 7} s={P ? 20 : 19} w={600} anchor="start" fill={SEC} o={slim * (1 - clamp(grey * 2))}>{a.slim || a.line}</Txt>}
             {op > 0.001 && (
               <g opacity={op}>
                 {pic(i)}
@@ -935,11 +945,11 @@ function AgreementCards({ A, P }) {
                 <Txt x={tx(i)} y={y0 + (P && i === 2 ? 64 : 72)} s={P ? 19 : 22} w={800} anchor="start">{P && i === 2 ? typ(a.full, full).slice(0, 13) : typ(a.full, full)}</Txt>
                 {P && i === 2 && <Txt x={tx(i)} y={y0 + 87} s={19} w={800} anchor="start">{typ(a.full, full).slice(14)}</Txt>}
                 <Txt x={tx(i)} y={y0 + (P && i === 2 ? 112 : 102)} s={P ? 19 : 21} w={600} anchor="start" fill={SEC}>{typ(a.line, ln)}</Txt>
-                {i === 2 && <Txt x={tx(i)} y={y0 + (P ? 136 : 131)} s={P ? 19 : 21} w={600} anchor="start" fill={SEC} o={b === 0 ? fi(A, 'vaccination0', 0.3) : 1}>less formal than a contract</Txt>}
+                {i === 2 && [['target0', P ? 'no measured target' : 'no measured target,', 0], ['credit0', 'no credit', P ? 0 : tw('no measured target,', 21) + 7]].map(([k, text, dx], j) => <Txt key={k} x={tx(i) + dx} y={y0 + (P ? 146 + 28 * j : 131)} s={P ? 20 : 21} w={800} anchor="start">{typ(text, b === 0 ? ty(A, k, text) : 1)}</Txt>)}
               </g>
             )}
             {i === 3 && <OkDot x={X1 - 24} y={y0 + h / 2} r={15} o={verdict[3]} />}
-            {(i === 0 || i === 4) && grey > 0.001 && <g><XBadge x={X1 - 24} y={y0 + h / 2} tone="neutral" s={0.9} o={grey} /><Txt x={X0 + (P ? 100 : 90)} y={y0 + h / 2 + 7} s={P ? 20 : 20} w={700} anchor="start" o={grey}>{i ? 'no login' : 'no service level'}</Txt></g>}
+            {(i === 0 || i === 4) && grey > 0.001 && <g><XBadge x={X1 - 24} y={y0 + h / 2} tone="neutral" s={0.9} o={grey} /><Txt x={X0 + 100} y={y0 + h / 2 + 7} s={P ? 20 : 19} w={700} anchor="start" o={clamp(grey * 2 - 1)}>{i ? 'no login' : 'no service level'}</Txt></g>}
           </g>
         )
       })}
@@ -972,6 +982,7 @@ function AgreementCards({ A, P }) {
           <g key={a.n} opacity={tiles} data-obj={`tile ${a.n}`}>
             <Glow x={x0} y={y0} w={w} h={h} k={Math.max(cur, gl(A, 'cue3', 0.35, i * 0.12))} pad={P ? 0 : 2} />
             <rect x={x0} y={y0} width={w} height={h} rx="10" fill={SURF} stroke={PRI} strokeWidth="2.4" />
+            {cur > 0.001 && <rect x={x0} y={y0} width={w} height={h} rx="10" fill={WARN} opacity={0.3 * cur} />}
             <MiniAg i={i} x={x0 + w / 2} y={y0 + (P ? 43 : 56)} s={P ? 0.9 : 1.2} />
             <Txt x={x0 + w / 2} y={y0 + h - (P ? 14 : 16)} s={P ? 23 : 26} w={900}>{a.n}</Txt>
           </g>
