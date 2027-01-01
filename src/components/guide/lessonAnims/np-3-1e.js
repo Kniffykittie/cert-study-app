@@ -220,9 +220,13 @@ const STAGE_ON = ['stamp1', 'assess3', 'plan4', 'approval6', 'schedule7', 'six8'
 function ChangeTicket({ A, P }) {
   const T = clock(A), fs = fsOf(P), L = P ? 1 : 0
   const at2 = (d, p) => (P ? p : d)
-  const N = (k, dur) => bmp(A, k, dur)
+  const N = (k, dur) => bmp(A, k, dur), G0 = ticketGeo(P, 'full')
   // ---- the ticket's own state
   const at = pp(A, 'six8', 0.01) ? 5 : pp(A, 'schedule7', 0.01) ? 4 : pp(A, 'approval6', 0.01) ? 3 : pp(A, 'plan4', 0.01) ? 2 : pp(A, 'assess3', 0.01) ? 1 : pp(A, 'stamp1', 0.01) ? 0 : undefined
+  // until the printer gets its ticket (b1) the request is a small blank form and the story has the middle of the frame
+  const grow = smooth(pp(A, 'ticket1', 0.6, -0.45, lin)), blankO = 1 - pp(A, 'ticket1', 0.25, -0.45)
+  const aside = smooth(pp(A, 'update0', 0.6, -0.5, lin)) // alone in the middle, then aside for the first change
+  const blank = at2([mix(350, 110, aside), 190, mix(610, 370, aside), 400], [110, mix(240, 96, aside), 430, mix(380, 236, aside)]), ghostBox = [G0.x0, G0.y0, G0.x1, G0.y1].map((v, i) => mix(blank[i], v, grow))
   const clear = pp(A, 'tuesday8', 0.4) // that Tuesday there was no ticket, and no stamps
   const stamps = STAMP_CUES.map(([k, d]) => pp(A, k, 0.32, d) * (1 - clear))
   const stageHi = Array.from({ length: 8 }, (_, i) => Math.max(bmp(A, 'stages1', 0.7, 0.15 + i * 0.13), i < 5 ? bmp(A, 'stamps8', 0.6, i * 0.28) : 0, i === 5 ? pp(A, 'six8', 0.3, -0.1) : 0))
@@ -304,7 +308,15 @@ function ChangeTicket({ A, P }) {
     <g>
       <Tracker P={P} lane={1 - tueO} />
       {/* dashed = not written yet (b0), or never written (that Tuesday) */}
-      <Ticket P={P} form="full" no="" stages={0} ghost={1} o={Math.max(1 - pp(A, 'ticket1', 0.35), 0.6 * clear)} hi={bmp(A, 'request0', 1.4)} />
+      <Ticket P={P} form="full" no="" box={ghostBox} stages={0} ghost={1} o={Math.max(1 - pp(A, 'ticket1', 0.35), 0.6 * clear)} hi={Math.max(bmp(A, 'request0', 1.4), bmp(A, 'record0', 1.6))}>
+        {blankO > 0.001 && (() => { const [x0, y0, x1] = ghostBox, lines = at2([88, 120], [68, 94]); return (
+          <g opacity={blankO} data-obj="blank request">
+            <Txt x={(x0 + x1) / 2} y={y0 + at2(33, 28)} s={at2(22, 20)} w={800}>{typ('change request', tpc(A, 'request0', 'change request', 0, 28))}</Txt>
+            {lines.map((d, i) => <path key={i} d={`M ${x0 + 24} ${y0 + d} L ${x1 - 24 - 60 * i} ${y0 + d}`} stroke={SEC} strokeWidth="2.4" strokeDasharray="3 7" strokeLinecap="round" opacity="0.7" />)}
+            <Txt x={(x0 + x1) / 2} y={y0 + at2(174, 126)} s={at2(22, 20)} w={800} fill={PURPLE}>{typ('the record', tpc(A, 'record0', 'the record', 0, 30))}</Txt>
+          </g>
+        ) })()}
+      </Ticket>
       <Ticket P={P} form="full" o={pp(A, 'ticket1', 0.35) * (1 - clear)} no={P ? 'CR-1042' : ''} noP={tpc(A, 'ten1', 'CR-1042', 0, 14)} title={P ? 'Printer VLAN, floor 2' : undefined} titleP={tpc(A, 'ticket1', 'Printer VLAN, floor 2')} stages={0} rows={rows} fold={fold} hi={bmp(A, 'ticket1', 1.2)}>
         {!P && <g><Txt x={G.x0 + 18} y={G.y0 + 33} s={22} w={800} anchor="start" mono>{typ('CR-1042', tpc(A, 'ten1', 'CR-1042', 0, 14))}</Txt><Txt x={G.x0 + 126} y={G.y0 + 33} s={fs} w={600} anchor="start" fill={SEC}>{typ('Printer VLAN, floor 2', tpc(A, 'ticket1', 'Printer VLAN, floor 2'))}</Txt></g>}
         {undoO > 0.001 && <g opacity={undoO} data-obj="back arrow" transform={`translate(${G.vx + 16} ${undoY}) scale(0.9)`} fill="none" stroke={PURPLE} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M 14 9 A 12 10 0 0 0 4 -7 L -12 -7" /><path d="M -5 -14 L -13 -7 L -5 0" /></g>}
@@ -316,25 +328,27 @@ function ChangeTicket({ A, P }) {
         const S = stampGeo(P, i), cur = at === i && !(i === 4 && clear > 0), k = pp(A, STAGE_ON[i], 0.3) * (P ? (cur ? 1 - five : 0) : 1), half = bw(n, fs) / 2
         return (
           <g key={n}>
-            <StampBox x={S.box[0]} y={S.box[1]} p={stamps[i] || 0} on={cur ? 1 : 0} hi={stageHi[i]} />
+            <StampBox x={S.box[0]} y={S.box[1]} p={stamps[i] || 0} on={cur ? 1 : 0} hi={stageHi[i]} o={pp(A, 'ticket1', 0.3, i * 0.05)} />
             {k > 0.001 && <Txt x={P ? Math.max(28 + half, S.box[0] + 15) : S.name[0]} y={S.name[1]} s={fs} w={cur ? 800 : 700} anchor={P ? 'middle' : 'start'} o={k * (!P && i < 5 ? 1 - 0.55 * clear : 1)}>{n}</Txt>}
           </g>
         )
       })}
       {tool}
 
-      {/* b0 */}
+      {/* b0, large beside the small form */}
+      <g transform={at2('translate(670 295) scale(1.4) translate(-768 -250)', 'translate(270 446) scale(1.35) translate(-270 -548)')}>
       <TwoChanges P={P} at={at2([700, 835, 235, 650, 890, 304], [160, 375, 525, 100, 440, 582])} up={pp(A, 'update0', 0.35) * kinds} vlan={pp(A, 'vlan0', 0.35) * kinds} line={pp(A, 'vlan0', 0.4, 0.45) * kinds} text="changes" />
-      <BrokenCable x={at2(700, 125)} y={at2(214, 544)} w={at2(108, 128)} o={cabO} />
+      <BrokenCable x={at2(700, 158)} y={at2(214, 544)} w={at2(108, 128)} o={cabO} />
       {bigO > 0.001 && <FoldedNote x={at2(825, 355)} y={mix(at2(262, 520), at2(285, 545), bigO)} w={at2(120, 138)} o={bigO} rot={-4 * bigO} hi={bmp(A, 'come0b', 1.6, 0.2)} />}
       {['deliberate', 'reviewed', 'reversible'].map((w, i) => { const k = pp(A, `${w}0`, 0.3, i ? 0 : 0.2) * tagsOut; return k > 0.001 ? <g key={w} opacity={k} transform={around(px, at2(183 + 70 * i, 490 + 58 * i), k)}><WordChip x={px + (P ? 0 : 2)} y={at2(183 + 70 * i, 490 + 58 * i)} w={at2(220, 240)} h={at2(46, 46)} text={w} ok={1} /></g> : null })}
+      </g>
 
-      {/* b1 */}
-      <ClockFace x={at2(700, 85)} y={at2(176, 507)} r={at2(31, 29)} o={clkO} turn={turn} back={1} />
-      {clkO > 0.001 && (() => { const [nx, ny, w] = at2([830, 196, 54], [446, 516, 50]); return (
+      {/* b1: clock and pad stand large until the ticket needs the room */}
+      <ClockFace x={mix(at2(560, 145), at2(700, 85), grow)} y={mix(at2(295, 420), at2(176, 507), grow)} r={mix(at2(64, 60), at2(31, 29), grow)} o={clkO} turn={turn} back={1} />
+      {clkO > 0.001 && (() => { const [nx, ny, w] = at2([[780, 310, 108], [830, 196, 54]], [[408, 436, 96], [446, 516, 50]]).reduce((a, z) => a.map((v, i) => mix(v, z[i], grow))), q = w / at2(54, 50); return (
         <g opacity={clkO}>
           <NotePad x={nx} y={ny} w={w} />
-          <FoldedNote x={mix(nx - (P ? 62 : 16), nx, slide)} y={mix(ny - (P ? 14 : 52), ny + 4, slide)} w={w - 8} rot={mix(-12, 0, slide)} o={1 - clamp((slide - 0.75) * 4)} />
+          <FoldedNote x={mix(nx - (P ? 62 : 16) * q, nx, slide)} y={mix(ny - (P ? 14 : 52) * q, ny + 4, slide)} w={w - 8} rot={mix(-12, 0, slide)} o={1 - clamp((slide - 0.75) * 4)} />
         </g>
       ) })()}
       {b1Out > 0.001 && since(A, 'tracking1') >= 0 && (() => { const [x, y, dy] = at2([768, 150, 30], [270, 482, 28]); const k = tpc(A, 'tracking1', 'exam: requestprocess tracking', -0.9, 30); return <g opacity={b1Out}><Txt x={x} y={y} s={fs} w={600} fill={SEC}>{typ('exam: request', k * 2.1)}</Txt><Txt x={x} y={y + dy} s={at2(22, 20)} w={800} fill={PURPLE}>{typ('process tracking', k * 2.1 - 1.05)}</Txt></g> })()}
@@ -633,17 +647,18 @@ function ChangeTypes({ A, P }) {
 
       {/* b7: the exam pin, three gates side by side in the free band */}
       {pinP > 0.001 && [0, 1, 2].map(i => {
-        const o = pp(A, '#7', 0.35, 0.2 + i * 0.08), x = cols[i], gx = x - (P ? 40 : 0), gy = at2(180, 142)
+        const o = pp(A, '#7', 0.35, 0.2 + i * 0.08), x = cols[i], gx = x - (P ? 40 : 0), gy = at2(180, 129)
         const px = at2(280, 134) + (x - cols[0])
         return (
           <g key={i} opacity={o} data-obj={`gate ${i + 1}`}>
-            {said[i] > 0.001 && <rect x={at2(x - 100, x - 79)} y={at2(102, 74)} width={at2(236, 158)} height={at2(166, 182)} rx="12" fill={tint(WARN, 9)} stroke={WARN} strokeWidth="2.4" opacity={said[i]} />}
-            <Txt x={at2(x + 18, x)} y={at2(128, 97)} s={at2(22, 20)} w={900}>{['Standard', 'Normal', 'Emergency'][i]}</Txt>
-            <Gate x={gx} y={gy} w={P ? 40 : 44} h={P ? 64 : 80} open={i === 0 ? 1 : i === 1 ? said[1] : said[2]} />
+            {said[i] > 0.001 && <rect x={at2(x - 100, x - 79)} y={at2(102, 66)} width={at2(236, 158)} height={at2(166, 130)} rx="12" fill={tint(WARN, 9)} stroke={WARN} strokeWidth="2.4" opacity={said[i]} />}
+            <Txt x={at2(x + 18, x)} y={at2(128, 89)} s={at2(22, 20)} w={900}>{['Standard', 'Normal', 'Emergency'][i]}</Txt>
+            <Gate x={gx} y={gy} w={P ? 40 : 44} h={P ? 56 : 80} open={i === 0 ? 1 : i === 1 ? said[1] : said[2]} />
             {i === 0
               ? <StampBox x={px - 20} y={gy - 20} s={40} p={1} />
               : Array.from({ length: i === 1 ? 3 : 2 }, (_, j) => { const n = i === 1 ? 3 : 2, st = at2(27, 24); return <PersonGlyph key={j} x={px + (j - (n - 1) / 2) * st} y={gy + 2} s={at2(1.25, 1.1)} /> })}
-            {(P && i === 2 ? ['fast,', 'documented', 'after'] : [['pre-approved', 'full review', 'fast, documented after'][i]]).map((tx, j) => <Txt key={j} x={at2(x + 18, x)} y={at2(252, 198) + j * 23} s={fs} w={700}>{tx}</Txt>)}
+            {/* one line on phones: the exam card starts just below */}
+            <Txt x={at2(x + 18, x)} y={at2(252, 184)} s={fs} w={700}>{['pre-approved', 'full review', at2('fast, documented after', 'fast, docs after')][i]}</Txt>
           </g>
         )
       })}

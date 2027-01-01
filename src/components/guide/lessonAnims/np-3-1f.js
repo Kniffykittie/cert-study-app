@@ -709,7 +709,20 @@ function CloseTicket({ A, P, o = 1, shrink = 0 }) {
   return (
     <g>
       <g opacity={o * (1 - clamp(shrink * 5))} transform={shrink > 0 ? `translate(${(T.x0 + T.x1) / 2} ${(T.y0 + T.y1) / 2}) scale(${s}) translate(${-(T.x0 + T.x1) / 2} ${-(T.y0 + T.y1) / 2})` : undefined}>
-        <Ticket P={P} form="full" title={TITLE} rows={rows} stages={0} status="CLOSED" statusP={closed}>
+        <Ticket P={P} form="full" no={P ? undefined : ''} title={P ? TITLE : undefined} rows={rows} stages={0} status={P ? 'CLOSED' : undefined} statusP={closed}>
+          {/* desktop: number, title and stamp on one header line; ", floor 2" makes room for the stamp */}
+          {!P && (
+            <g>
+              <Txt x={T.x0 + 18} y={T.y0 + 33} s={22} w={800} anchor="start" mono>CR-1042</Txt>
+              <Txt x={T.x0 + 126} y={T.y0 + 33} s={20} w={600} anchor="start" fill={SEC}>{typ(TITLE, 1 - (9 / TITLE.length) * A.p('same6', 0.3, -0.42, lin))}</Txt>
+              {closed > 0.001 && (
+                <g opacity={clamp(closed * 2)} transform={`translate(${T.x1 - 62} ${T.y0 + 25}) rotate(-3) scale(${mix(1.35, 1, 1 - (1 - closed) ** 3).toFixed(3)})`} data-obj="status">
+                  <rect x="-48" y="-14" width="96" height="28" rx="5" fill={tint('var(--success)', 18)} stroke="var(--success)" strokeWidth="2.4" />
+                  <Txt x={0} y={7} s={19} w={900}>CLOSED</Txt>
+                </g>
+              )}
+            </g>
+          )}
           <g opacity={A.p('save6', 0.35, 0.3)} transform={`translate(${T.x1 - 40} ${T.y(1) - 7}) scale(0.72)`} data-obj="disk"><Glyph kind="disks" c={PRI} /></g>
         </Ticket>
       </g>
@@ -737,14 +750,14 @@ function CloseTicket({ A, P, o = 1, shrink = 0 }) {
 
 // b7: the eight stages, split at the keyboard
 function StampSplit({ A, P, k }) {
-  const to = i => (P ? (i < 5 ? [36, 170 + 78 * i] : [346, 248 + 78 * (i - 5)]) : [[72, 166, 250, 342, 446, 668, 776, 870][i] - 27, 252])
+  const to = i => (P ? (i < 5 ? [36, 170 + 78 * i] : [346, 248 + 78 * (i - 5)]) : [[72, 166, 250, 342, 446, 680, 788, 882][i] - 27, 252])
   const keys = ['request7', 'assess7', 'plan7', 'approve7', 'schedule7', 'implement7', 'verify7', 'close7']
   const kb = P ? [196, 306, 332, 392] : [502, 234, 616, 324]
   const sweep = i => bmp(A, 'order7', 0.45, -0.25 + i * 0.07)
   const tap = Number.isFinite(A.since('five7')) && !A.reduced ? clamp((A.since('five7') - 0.3) / 1.6) : 0
   const brackets = P
     ? [{ key: 'five7', text: 'before', x: 110, y: 146, d: null }, { key: 'three7', text: 'once you start', x: 426, y: 222, d: null }]
-    : [{ key: 'five7', text: 'before', x: 259, y: 184, a: 45, z: 473 }, { key: 'three7', text: 'once you start', x: 769, y: 184, a: 641, z: 897 }]
+    : [{ key: 'five7', text: 'before', x: 259, y: 184, a: 45, z: 473 }, { key: 'three7', text: 'once you start', x: 781, y: 184, a: 653, z: 909 }]
   return (
     <g>
       {brackets.map(q => {
