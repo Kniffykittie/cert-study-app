@@ -1046,7 +1046,7 @@ const LESSON_3_1 = {
         lineCues: { l38: { desc: 'd38', opens: 'o38' } },
         labDesc: { 'ch3-1-draw-it-three-ways': 'Evening 2 · draw what\'s there' },
         videoShort: { 2: 'Changing it safely' },
-        rowPulse: { calc0: 'p', file1: 'l38', sv1: 'l38', keep1: 'l38', papers1: 'l38', core2b: 'l38', both2b: 'l38', sta5b: 'l38', per3b: 'l38', tech4: 'l38', quiz6: 'next', there6: 'next', parts6: 'p' },
+        rowPulse: { calc0: 'p', file1: 'l38', sv1: 'l38', keep1: 'l38', papers1: 'l38', core2b: 'l38', both2b: 'l38', sta5b: 'l38', per3b: 'l38', tech4: 'l38', quiz6: 'next', there6: 'next' },
         descAppend: {
           l38: { d: [['saves brightwater-3-1-docs.pkt · Lab 39 opens it', 'saves1', 1]], p: [] },
           next: { d: [[' · starts with one short command', 'cmd6']], p: [['First: one short command', 'cmd6', 1]] },
@@ -1104,7 +1104,7 @@ const LESSON_3_1 = {
         // b5
         {
           say: 'Leave the chapter quiz until after next class. It covers both parts. Next time, somebody types one short command at ten in the morning, and the whole second floor goes quiet. I\'ll see you there.',
-          cues: { quiz6: 'quiz', next: 'class', parts6: 'parts', cmd6: 'command', there6: 'quiet' },
+          cues: { quiz6: 'quiz', next: 'class', cmd6: 'command', there6: 'quiet' },
         },
       ],
     },

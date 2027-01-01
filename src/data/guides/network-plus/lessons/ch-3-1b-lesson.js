@@ -979,10 +979,13 @@ const LESSON_3_1B = {
         lineCues: { l39: { desc: 'd39', opens: 'o39' }, l40: { desc: 'd40', opens: 'o40' }, next: { desc: 'monitoring5' } },
         labDesc: { 'ch3-1-the-change-window': 'Evening 1 · ticket + mistake', 'ch3-1-golden-and-retired': 'Evening 2 · audit, retire' },
         rowDesc: {
-          l39: { d: 'Evening 1 · saves brightwater-3-1-change.pkt' },
-          l40: { d: 'Evening 2 · saves brightwater-3-1-golden.pkt' },
           quiz: { d: 'Evening 3 · covers both classes', p: ['Evening 3 · covers both classes', '80% finishes the chapter'] },
           next: { d: 'Network Monitoring Technologies', p: 'Network Monitoring Technologies' },
+        },
+        // desktop: the file each lab saves types under its right-hand text, on the word
+        descAppend: {
+          l39: { d: [['saves brightwater-3-1-change.pkt', 'change1', 1]], p: [] },
+          l40: { d: [['saves brightwater-3-1-golden.pkt', 'golden3', 1]], p: [] },
         },
         phoneLabExtra: { l39: ['saves brightwater-3-1-change.pkt', 'change1'], l40: ['saves brightwater-3-1-golden.pkt', 'golden3'] },
         sub: { d: 'Before the next chapter · about 2¾ hours, 3 evenings', p: 'About 2¾ hours · 3 evenings' },
@@ -994,9 +997,14 @@ const LESSON_3_1B = {
           { d: 'The sticky note: type it exactly as shown', p: ['Sticky note: type it exactly'], cue: 'exactly2' },
           { d: 'Ping fails? Back out first, then fix it', p: ['Ping fails? Back out first'], cue: 'back2' },
           { d: 'Still no reply? Wait 30 seconds and ping again', p: ['Still no reply? Wait 30 s, ping again'], cue: 'thirty2', outCue: 'l40' },
-          { d: 'Lab 40: an unsaved line · the audit · an upgrade plan · erase OldSW', p: ['Unsaved line, audit, plan, erase'], cue: 'unsaved3' },
+          { d: 'Lab 40: leave one line unsaved, and catch it', p: ['Lab 40: one unsaved line'], cue: 'unsaved3' },
+          { d: 'Lab 40: run the audit · write an upgrade plan', p: ['Lab 40: audit · upgrade plan'], cue: 'audit3' },
+          { d: 'Lab 40: add OldSW, then erase it', p: ['Lab 40: add OldSW, then erase it'], cue: 'then3' },
           { d: 'When OldSW reloads, answer no twice: to saving, and to the setup dialog', p: ['OldSW reloads: answer no twice'], cue: 'no3', glowCue: 'both3', outCue: 'twelve4' },
           { d: 'Before the quiz: skim the recaps on pages 1–7', p: ['Before the quiz: skim pages 1–7'], cue: 'recaps4' },
+          { d: 'By heart: the eight change stages, in order', p: ['By heart: the eight stages'], cue: 'heart4' },
+          { d: 'By heart: standard, normal, emergency', p: ['By heart: standard, normal, emergency'], cue: 'standard4' },
+          { d: 'By heart: now, then, should', p: ['By heart: now, then, should'], cue: 'now4', outCue: 'take4' },
           { d: 'Keep brightwater-3-1-golden.pkt: chapter 3.2\'s Lab 41 opens it', p: ['Keep …3-1-golden.pkt: Lab 41 opens it'], cue: 'keep', glowCue: 'opens5' },
         ],
         rowPulse: { longest0: 'p', copy1: 'l39', passwords1: 'l39', sticky2: 'l39', fail2: 'l39', before2: 'l39', still2: 'l39', spanning2: 'l39', unsaved3: 'l40', plan3: 'l40', erase3: 'l40', warning3: 'l40', process4: 'p', eighty4: 'quiz', tells5: 'next', phone5: 'next' },
@@ -1020,12 +1028,12 @@ const LESSON_3_1B = {
         // b3
         {
           say: 'Evening two: page eleven, on configurations. Then Lab forty, about fifty minutes, in Lab thirty-nine\'s file. Save a copy first, ending in golden. You\'ll leave one line unsaved and catch it, run the audit, and write an upgrade plan. Then you add OldSW, and erase it. One warning: when it reloads, it asks two questions. Save first? And run the setup dialog? Say no to both. Saving would undo the erase.',
-          cues: { eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no', both3: 'both' },
+          cues: { eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', audit3: 'audit', then3: 'then#2', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no', both3: 'both' },
         },
         // b4
         {
           say: 'Evening three: page twelve, which matches each need to its document or process. Then skim the recaps on pages one to seven, because the quiz covers both classes. Learn three things by heart: the eight change stages, in order. Standard, normal, emergency. And now, then, should. The rest, you can work out. Then take the quiz. Eighty percent, and chapter three point one is done.',
-          cues: { twelve4: 'twelve', process4: 'process', recaps4: 'recaps', quiz: 'quiz', eighty4: 'eighty', heart4: 'heart', stages4: 'stages', emergency4: 'emergency', should4: 'should' },
+          cues: { twelve4: 'twelve', process4: 'process', recaps4: 'recaps', quiz: 'quiz', eighty4: 'eighty', heart4: 'heart', standard4: 'standard', now4: 'now', take4: 'take' },
         },
         // b5
         {
