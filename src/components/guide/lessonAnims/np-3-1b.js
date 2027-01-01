@@ -354,7 +354,7 @@ function LayerThreeViews({ A, P }) {
           {glowR(tagAt[0] - tag5W / 2, tagAt[1] - 23, tag5W, 33, b === 5 ? glow(A, 'phones5', 1.6) : 0, 9)}
           <rect x={tagAt[0] - tag5W / 2} y={tagAt[1] - 23} width={tag5W} height="33" rx="9" fill={SURF} stroke={SEC} strokeWidth="1.9" strokeDasharray="7 6" />
           <g transform={`translate(${tagAt[0] - tag5W / 2 + 30} ${tagAt[1] - 7}) scale(0.84)`}><Glyph kind="deskphone" c={PRI} /></g>
-          <Txt x={tagAt[0] - tag5W / 2 + 58} y={tagAt[1]} s={19} w={700} anchor="start" o={clamp(tag5K * 6 - 5)}>a subnet too, left off here</Txt>
+          {tag5K > 0.834 && <Txt x={tagAt[0] - tag5W / 2 + 58} y={tagAt[1]} s={19} w={700} anchor="start" o={clamp(tag5K * 6 - 5)}>a subnet too, left off here</Txt>}
         </g>
       )}
       {/* what this page is for: asked in b6, answered in b7 */}
