@@ -249,7 +249,8 @@ function Signal({ A, P }) {
   const bars = b === 3 ? track(A, 4, [['sixtyseven3', 3, 0.4, -0.4], ['web3', 2, 0.4, -0.4], ['eighty3', 1, 0.4]]) : b === 4 ? track(A, 3, [['struggles4', 1, 0.5, -0.3]]) : 3
   const waveO = b === 0 ? (A.on('strong0') ? 1 : 0.45) : b === 5 ? 0 : b === 3 || b === 4 ? 0.9 : 0.55
   // ---- the ladder's numbers
-  const marks = Array.from({ length: 10 }, (_, i) => (b === 0 ? (i ? 0 : A.p('milliwatt0', 0.3)) : b > 1 ? 1 : i ? A.p('negative1', 0.3, (i - 1) * 0.2) : 1))
+  // (b4: when the gap closes, its number takes the scale's −70 place; the noise pill on the right still says −70)
+  const marks = Array.from({ length: 10 }, (_, i) => (b === 4 && i === 7 ? 1 - gapShut(A) : b === 0 ? (i ? 0 : A.p('milliwatt0', 0.3)) : b > 1 ? 1 : i ? A.p('negative1', 0.3, (i - 1) * 0.2) : 1))
   const ladP = b === 0 ? smooth(A, 'read0', 1.4, 0.35) : 1
   const taper = b === 2 ? smooth(A, 'ruler2', 1.1) : b === 3 ? 1 - smooth(A, '#3', 0.6) : 0
   const s2 = b === 2 ? A.since('ruler2') : -1
@@ -314,12 +315,12 @@ function SignalOpen({ A, P, G, fs }) {
 // b1: the numbers are negative
 function SignalMinus({ A, P, G, fs, y }) {
   const fall = A.p('tiny1', 1.1, 0.15, x => x * x), gx = G.x1 - 34
-  const mw = A.p('mw1', 0.35), ex = A.p('exact1', 0.25, -0.1)
+  const mw = A.p('mw1', 0.35), ex = A.p('exact1', 0.25, -0.35)
   const pX = P ? 348 : 646
   return (
     <g>
       <TLine x={G.nx} y={G.y0 + 7} text={P ? '0 dBm = 1 mW' : '0 dBm = 1 milliwatt'} s={fs} w={800} o={Math.max(1 - A.p('zer1', 0.3, -0.7), ex)} />
-      <TLine x={G.nx} y={G.y0 + 7} text="= nothing" s={fs} w={800} o={A.p('zer1', 0.3, -0.3) * (1 - A.p('exact1', 0.2, -0.3))} strike={A.p('zer1', 0.4, 0.35)} />
+      <TLine x={G.nx} y={G.y0 + 7} text="= nothing" s={fs} w={800} o={A.p('zer1', 0.3, -0.3) * (1 - A.p('exact1', 0.2, -0.55))} strike={A.p('zer1', 0.3, 0.1)} />
       {mw > 0.001 && <g opacity={mw}><rect x={G.x0 + 4} y={G.y0 - 9} width={G.x1 - G.x0 - 8} height="18" rx="6" fill={LIGHT} opacity="0.3" /><rect x={G.x0 + 8} y={G.y0 - 6} width={G.x1 - G.x0 - 16} height="12" rx="4" fill={LIGHT} /></g>}
       {A.on('tiny1') && <g><circle cx={gx} cy={mix(y(0) + 8, y(50) - 8, fall)} r="12" fill={LIGHT} opacity="0.3" /><circle cx={gx} cy={mix(y(0) + 8, y(50) - 8, fall)} r="6" fill={LIGHT} stroke={BG} strokeWidth="1.5" /></g>}
       <Arrow x1={G.nx + 6} y1={y(90)} x2={G.nx + 6} y2={y(6)} p={A.p('closer1', 0.9)} w={4} />
@@ -380,16 +381,20 @@ function SignalGood({ A, P, G, fs, y }) {
   )
 }
 // b4: the gap over the noise
+// how far the gap has closed, 0 (25 dB) … 1 (under 14 dB: its number no longer fits between the two lines)
+const noiseAt = A => mix(90, 70, smooth(A, 'noisy4', 1.6, 0.1))
+const gapShut = A => clamp((21 - (noiseAt(A) - 65)) / 7)
 function SignalNoise({ A, P, G, fs, y, t }) {
   const nz = A.p('noise4', 0.5), up = smooth(A, 'noisy4', 1.6, 0.1)
-  const sig = 65, nv = mix(90, 70, up)
+  const sig = 65, nv = noiseAt(A)
   const sO = A.p('above4', 0.45, -0.3), brO = A.p('signaltonoise4', 0.4)
   const gap = Math.round(nv - sig), warn = up > 0.6
   const jit = i => (A.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * (5 + (i % 4)) + i * 2.1))
-  const bx = G.x0 + (P ? 62 : 74), cl = A.since('count4'), clP = Number.isFinite(cl) ? clamp(cl / 2.4) : 0
+  const over = gapShut(A), bx = G.x0 + mix(P ? 62 : 74, 20, over), cl = A.since('count4'), clP = Number.isFinite(cl) ? clamp(cl / 2.4) : 0
   const pX = G.x1 + (P ? 12 : 14)
   const ys = y(sig), yn = y(nv)
-  const nPill = Math.max(yn, ys + 38), over = clamp((21 - gap) / 7) // the closing gap's number steps up, clear of both lines
+  const nPill = Math.max(yn, ys + 38), gy = (ys + yn) / 2, dbX = G.x0 - (P ? 14 : 56), dbO = A.p('twentyfive4', 0.3, -0.1)
+  const db = { text: `${gap} dB`, s: fs, hi: Math.max(glowOn(A, 'twentyfive4', 1.8), up > 0.95 ? 1 : 0), tone: warn ? 'warn' : undefined }
   return (
     <g>
       {nz > 0.001 && (
@@ -399,9 +404,11 @@ function SignalNoise({ A, P, G, fs, y, t }) {
         </g>
       )}
       {sO > 0.001 && <line x1={G.x0 + 2} y1={ys} x2={mix(G.x0 + 2, G.x1 - 2, sO)} y2={ys} stroke={PRI} strokeWidth={5.5 + 4 * glowOn(A, 'same4', 1.2)} strokeLinecap="round" />}
-      {brO > 0.001 && <Brace x={bx} y0={ys + 5} y1={yn - 4} o={brO} side={-1} c={warn ? WARN : PRI} d={8} />}
+      {brO > 0.001 && <Brace x={bx} y0={mix(ys + 5, ys, over)} y1={mix(yn - 4, yn, over)} o={brO} side={-1} c={warn ? WARN : PRI} d={8} />}
       {clP > 0 && clP < 1 && <g><circle cx={bx} cy={mix(y(90), y(65), clP)} r="13" fill={LIGHT} opacity="0.3" /><circle cx={bx} cy={mix(y(90), y(65), clP)} r="6.5" fill={LIGHT} stroke={BG} strokeWidth="1.5" /></g>}
-      {A.p('twentyfive4', 0.3, -0.1) > 0.001 && <Pill x={bx + 14} y={mix((ys + yn) / 2, ys - 27, over)} text={`${gap} dB`} s={fs} anchor="start" o={A.p('twentyfive4', 0.3, -0.1)} hi={Math.max(glowOn(A, 'twentyfive4', 1.8), up > 0.95 ? 1 : 0)} tone={warn ? 'warn' : undefined} />}
+      {/* the gap's number: inside the gap, then beside it on a short leader once the gap is too small for it */}
+      {dbO * (1 - over) > 0.001 && <Pill x={G.x0 + (P ? 76 : 88)} y={gy} {...db} anchor="start" o={dbO * (1 - over)} />}
+      {dbO * over > 0.001 && <g opacity={over}><line x1={dbX} y1={gy} x2={bx} y2={gy} stroke={WARN} strokeWidth="2.8" strokeLinecap="round" /><Pill x={dbX} y={gy} {...db} anchor="end" o={dbO} /></g>}
       {P
         ? <g><TLine x={G.nx} y={374} text="signal-to-noise" s={fs} w={800} p={tpc(A, 'signaltonoise4', 'signal-to-noise', 0, 30)} /><TLine x={G.nx} y={400} text={A.on('snr4') ? 'ratio = SNR' : 'ratio'} s={fs} w={800} p={A.on('snr4') ? mix(5 / 11, 1, tpc(A, 'snr4', ' = SNR')) : A.p('signaltonoise4', 0.2, 0.5)} hi={glowOn(A, 'snr4', 1.6, 0.2)} /></g>
         : <TLine x={G.nx} y={334} text="signal-to-noise ratio = SNR" s={fs} w={800} p={A.on('snr4') ? mix(21 / 27, 1, tpc(A, 'snr4', ' = SNR')) : (21 / 27) * tpc(A, 'signaltonoise4', 'signal-to-noise ratio', 0, 32)} hi={glowOn(A, 'snr4', 1.6, 0.2)} />}
@@ -484,7 +491,7 @@ function Surveys({ A, P }) {
   const co = b === 3 ? A.p('next3', 0.4) : 0
   const aps = [0, 1, 2].map(i => {
     const o = b === 0 ? 0 : b === 1 ? drop(i) : 1, dy = b === 1 ? (1 - drop(i)) * -26 : 0
-    return { o, ghost: b < 2 || (b === 2 && solid < 0.5) ? 1 : 0, at: [G.aps[i][0], ay + dy], hi: Math.max(b === 2 ? glowOn(A, '#2', 1.2, 0.3) : 0, b === 3 && i === 2 ? co * (1 - A.p('there3', 0.5)) : 0, b === 3 && i === 1 ? glowOn(A, 'joins3', 1.6) : 0) }
+    return { o, ghost: b < 2 || (b === 2 && solid < 0.5) ? 1 : 0, at: [G.aps[i][0], ay + dy], hi: Math.max(b === 2 ? glowOn(A, '#2', 1.2, 0.3) : 0, b === 3 && i === 2 ? co * (1 - A.p('passive3', 0.3, -0.2)) : 0, b === 3 && i === 1 ? glowOn(A, 'joins3', 1.6) : 0) }
   })
   // ---- the software's map (b1): a pale wash grows out of the planned places; the room behind the wrong wall is in doubt
   const wash = b === 1 ? 0.62 : b === 2 ? 0.62 * (1 - A.p('#2', 0.4)) : 0
@@ -497,7 +504,8 @@ function Surveys({ A, P }) {
   const all = b === 0 ? glowOn(A, 'three0', 1.6) : 0
   const cardHi = i => Math.max(all, b === 0 ? glowOn(A, TAGS[i][1], 0.9) : 0, pinned(i))
   const cur = b === 0 ? -1 : b - 1
-  const g2 = b === 3 ? glowOn(A, 'there3', 1.9) : 0, g3 = b === 3 ? A.p('works3', 0.25) : 0
+  // «Passive tells you … Active tells you»: the glow moves with the two names
+  const g2 = b === 3 ? io(A, 'passive3', 'active3b', 0.25, 0.2, -0.05, -0.1) : 0, g3 = b === 3 ? A.p('active3b', 0.25, -0.05) * mix(0.75, 1, A.p('works3', 0.3)) : 0
   const co1 = i => (b === 4 ? 1 : cur < 0 || i >= cur ? 1 : i === 1 ? Math.max(0.62, g2) : 0.62)
   const line = P ? 1 - clamp(up * 2) : 1 // on phones the raised cards keep only their names
   const T3 = ['throughput', 'latency', 'loss'], K3 = ['throughput3', 'lat3', 'loss3'], xs = P ? [46, 184, 282] : [644, 760, 838]
@@ -736,8 +744,20 @@ function HeatOpen({ A, P, G, fs, at }) {
     </g>
   )
 }
-// where AP3's line to the middle of 218 meets the lead: fractions of the way
-const leadCuts = P => (P ? { door: 75 / 155, wall: 130 / 218 } : { door: 70 / 160, wall: 160 / 270 })
+// AP3's signal toward the middle of 218, from beside room 219: it stops at the lead in 219's corridor wall. big 0..1 = more power
+function StoppedWaves({ P, from, t, reduced, o, big = 0 }) {
+  const id = 'sw' + useId().replace(/[^a-zA-Z0-9]/g, ''), wall = P ? 266 : 276, end = P ? [148, 206] : [300, 206]
+  const door = (from[1] - wall) / (from[1] - end[1])
+  if (!(o > 0.001)) return null
+  return (
+    <g>
+      <defs><clipPath id={id}><rect x={P ? 24 : 150} y={wall} width={P ? 492 : 660} height="130" /></clipPath></defs>
+      <g clipPath={`url(#${id})`}><Waves a={from} b={end} t={t} reduced={reduced} o={o} n={mix(9, 12, big) | 0} h={mix(P ? 22 : 26, P ? 32 : 40, big)} k={q => 1 - clamp((q - door) / 0.07)} speed={0.3} w={mix(3.8, 6.5, big)} start={0.14} /></g>
+    </g>
+  )
+}
+// where that signal meets the lead
+const LeadHit = ({ P, k }) => <Glow x={P ? 208 : 384} y={P ? 254 : 264} w={P ? 70 : 96} h={12} k={k} pad={3} />
 // the X-ray room's own words, from b1 on
 function XrayRoom({ P, o = 1, wo = o, lead = 0, hi = 0 }) {
   const cx = P ? 288 : 480
@@ -751,16 +771,16 @@ function XrayRoom({ P, o = 1, wo = o, lead = 0, hi = 0 }) {
 }
 // b1: why it's weak
 function HeatWhy({ A, P, fs, t, pin, ap }) {
-  const C = leadCuts(P), bl = A.p('blocks1', 0.4, -0.4), th = A.p('thr1', 0.5)
-  const end = P ? [148, 206] : [300, 206]
-  const k = q => (q < C.door ? 1 : q < C.wall ? 0.3 : 0.05 + 0.17 * th)
+  const bl = A.p('blocks1', 0.4, -0.4)
   const wx = P ? 200 : 370, st = A.p('steps1', 1.4, -0.3, lin), sx1 = P ? 312 : 506, sx0 = P ? 70 : 212, n = P ? 8 : 9
   const lapX = P ? 420 : 660, lapY = P ? 474 : 462, so = A.p('software1', 0.35, -0.1), td = A.p('told1', 0.35)
   return (
     <g>
       <Glow x={wx - 4} y={P ? 104 : 100} w={8} h={P ? 152 : 166} k={glowOn(A, 'wall1', 2.6)} pad={6} />
       <XrayRoom P={P} o={A.p('xray1', 0.35)} wo={A.p('xray1', 0.35, 0.2)} lead={A.p('lead1', 0.35)} hi={glowOn(A, 'xray1', 1.6)} />
-      <Waves a={[ap[0], ap[1]]} b={end} t={t} reduced={A.reduced} o={bl} n={7} h={P ? 22 : 26} k={k} speed={0.3} w={3.8} start={0.14} />
+      <StoppedWaves P={P} from={[ap[0], ap[1]]} t={t} reduced={A.reduced} o={bl} />
+      <LeadHit P={P} k={glowOn(A, 'blocks1', 2.2, 0.3)} />
+      <Bars4 x={pin[0]} y={P ? 226 : 228} n={1} s={P ? 0.9 : 1.1} warn={1} o={A.p('thr1', 0.3)} />
       <Dev type="ap" x={ap[0]} y={ap[1]} s={P ? 0.72 : 0.9} />
       <Halo x={ap[0]} y={ap[1]} k={glowOn(A, 'closest1', 1.8)} s={P ? 0.72 : 0.9} />
       {st > 0.001 && Array.from({ length: n }, (_, i) => (i / n < st ? <ellipse key={i} cx={mix(sx1, sx0, i / (n - 1))} cy={(P ? 377 : 376) + (i % 2 ? 6 : -4)} rx="6.5" ry="3.6" fill={PRI} opacity={1 - 0.6 * A.p('software1', 0.5)} /> : null))}
@@ -782,9 +802,8 @@ function HeatWhy({ A, P, fs, t, pin, ap }) {
 }
 // b2: more power doesn't help; moving four metres does
 function HeatMove({ A, P, t, pin, ap, moved, fs }) {
-  const C = leadCuts(P), pw = A.p('power2', 0.6), st = A.p('still2', 0.35), gone = 1 - A.p('move2', 0.4)
-  const end = P ? [148, 206] : [300, 206], up = P ? [108, 214] : [252, 210]
-  const k1 = q => (q < C.door ? 1 : q < C.wall ? 0.3 : 0.2 * (1 - st))
+  const pw = A.p('power2', 0.6), st = A.p('still2', 0.35), gone = 1 - A.p('move2', 0.4)
+  const up = P ? [108, 214] : [252, 210]
   const mi = Math.max(A.p('misses2', 0.4, -0.5), 0.35 * A.p('four2', 0.5, 0.7)), four = A.p('four2', 0.6, -0.2), new64 = A.p('sixtyfour2', 0.25)
   const again = io(A, 'again2', 'enough2', 0.35, 0.4, -0.2), left = 1 - A.p('#2', 0.4)
   const x0 = P ? 96 : 237, x1 = P ? 330 : 530, ty = P ? 380 : 378
@@ -794,8 +813,9 @@ function HeatMove({ A, P, t, pin, ap, moved, fs }) {
     <g>
       {left > 0.001 && <TLine x={P ? 36 : 150} y={440} text="leaves out: why" s={P ? 20 : 21} w={800} o={left} />}
       <XrayRoom P={P} lead={1} />
-      {gone > 0.001 && <Waves a={[ap[0], ap[1]]} b={end} t={t} reduced={A.reduced} o={gone} n={mix(7, 9, pw) | 0} h={mix(P ? 22 : 26, P ? 32 : 40, pw)} k={k1} speed={0.3} w={mix(3.8, 6.5, pw)} start={0.14} />}
-      {gone > 0.001 && st > 0.001 && <Glow x={P ? 200 : 370} y={P ? 254 : 264} w={P ? 70 : 96} h={12} k={st * gone} pad={3} />}
+      <StoppedWaves P={P} from={[ap[0], ap[1]]} t={t} reduced={A.reduced} o={gone} big={pw} />
+      <Bars4 x={pin[0]} y={P ? 226 : 228} n={1} s={P ? 0.9 : 1.1} warn={1} o={1 - A.p('four2', 0.4, 0.3)} />
+      <LeadHit P={P} k={st * gone} />
       {pw * gone > 0.001 && <g opacity={gone}><OnPill x={pX} y={(P ? 335 : 340) + 7} text="more power" s={P ? 19 : 20} w={800} anchor="start" o={pw} stroke={SEC} /><XBadge x={pX + (P ? 128 : 140)} y={(P ? 335 : 340) - 16} s={0.72} o={st} tone="neutral" /></g>}
       {four > 0.001 && (
         <g opacity={1 - 0.45 * A.p('enough2', 0.5)} data-obj="tape">
@@ -911,6 +931,19 @@ function LanePages({ A, P }) {
     return <LanePage key={e[0]} P={P} kind={e[1]} title={e[2]} fact={e[3]} factP={e[4] === 'ten2' ? mix(13 / 24, 1, tpc(A, 'ten2', '10, 20, 50', -0.1)) * A.p('layer2', 0.6, 0.2, lin) : e[4] === 'gig1' ? (5 * A.p('gig1', 0.5, 0, lin) + 8 * A.p('fib1', 0.35, 0, lin) + 8 * A.p('coresw1', 0.4, 0.5, lin)) / 21 : tpc(A, e[4] || e[0], e[3], e[4] ? 0 : 0.2)} o={o} hi={hi} dy={came ? 0 : (1 - A.p(e[0], 0.3)) * 10} ok={e[0] === 'layer2' ? A.p('matches2', 0.3) : 0} />
   })
 }
+// the backbone's last stretch inside the MDF, as two thin lines into CoreSW's side: np-3-1d's LastCable at="face" (Part 2's `open`), plus
+// p (0..1: it draws toward CoreSW) and hi
+function LastCable({ G, p = 1, o = 1, hi = 0 }) {
+  if (!(o > 0.001) || !(p > 0.001)) return null
+  const [mx, my] = G.bb[G.bb.length - 1], c = G.slots.core, ex = c.x + (c.x < 200 ? 36 : 42)
+  const line = d => partialPts([[mx + d, my + 6], [mx + d, c.y + d], [ex, c.y + d]], clamp(p))
+  return (
+    <g opacity={o} data-obj="backbone cable">
+      {hi > 0.001 && <path d={dOf(line(0))} fill="none" stroke={WARN} strokeWidth="18" strokeLinejoin="round" opacity={0.32 * clamp(hi)} />}
+      {[4, -4].map(d => <path key={d} d={dOf(line(d))} fill="none" stroke={PRI} strokeWidth="1.8" strokeLinejoin="round" opacity="0.8" />)}
+    </g>
+  )
+}
 function NightBinder({ A, P }) {
   const b = A.b, G = hqGeo(P), t = clock(A), fs = P ? 19 : 20
   const street = G.person.street, closet = G.person.closet, lane = P ? [270, 583] : [480, 479]
@@ -922,7 +955,8 @@ function NightBinder({ A, P }) {
   const day = b === 5 ? io(A, 'quiet5', 'thirtyeight5', 0.6, 0.35, -0.2, -0.4) : 0
   const dot = b === 0 ? A.p('storm0', 0.25, 0.3) : b === 5 ? 1 - clamp(back * 3) : 1
   const flash = Math.max(pk(A, 'storm0', 0.22), pk(A, 'storm0', 0.3, 0.34))
-  const min = b === 5 ? mix(120, 160, smooth(A, 'forty5', 1.3, -0.1)) : 120
+  // a true clock: at the door at quarter past two (as in the first telling), at the closet at 2:20, the backup checked at 2:30, done at 2:40
+  const min = b === 0 ? 120 : b === 1 ? mix(120, 135, smooth(A, '#1', 0.9, 0.1)) : b === 2 ? 135 + 5 * smooth(A, '#2', 0.8, 0.5) + 10 * smooth(A, 'matches2', 0.9, 0.2) : b < 5 ? 150 : mix(150, 160, smooth(A, 'forty5', 0.9, -0.1))
   // ---- the closets: three doors, then the middle one has a name
   const named = b === 0 ? 0 : b === 1 ? A.p('storeroom1', 0.5) : 1, opened = b === 0 ? 0 : b === 1 ? A.p('storeroom1', 0.5, 0.9) : 1
   const gearO = b < 1 ? 0 : b === 1 ? A.p('five1', 0.35) : 1
@@ -931,9 +965,9 @@ function NightBinder({ A, P }) {
   const ports = b === 2 ? A.p('matches2', 0.4, 0.2) : b > 2 ? 1 - whatIf : 0
   const swHi = b === 1 ? glowOn(A, 'five1', 2.2) : b === 2 ? glowOn(A, 'power2', 1.6) : 0
   // ---- the backbone (its light never went out)
-  const bbP = b === 1 ? smooth(A, 'coresw1', 1) : b > 1 ? 1 : 0
+  const bbP = b === 1 ? A.p('coresw1', 0.75, -0.1, lin) : b > 1 ? 1 : 0, lastP = b === 1 ? A.p('coresw1', 0.55, 0.65, lin) : b > 1 ? 1 : 0
   const bbO = b === 0 ? 0 : b === 1 ? A.p('coresw1', 0.2) : b === 2 ? 1 : 0.6
-  const core = b === 1 ? A.p('coresw1', 0.35, 0.5) : b > 1 ? 1 : 0
+  const core = b === 1 ? A.p('coresw1', 0.35) : b > 1 ? 1 : 0, gi2 = b === 1 ? A.p('coresw1', 0.3, 1.1) : b > 1 ? 1 : 0
   const chips = b === 2 ? io(A, 'ten2', 'lose2', 0.3, 0.4) : 0
   // ---- the technician
   // up the first steps at the street door, then at the closet
@@ -972,7 +1006,9 @@ function NightBinder({ A, P }) {
         {b === 1 && <OnPill x={P ? 206 : 376} y={P ? 254 : 246} text="Gi0/1" s={fs} w={800} anchor="end" o={A.p('gig1', 0.3)} hi={glowOn(A, 'gig1', 2)} />}
         {/* nobody moved a wall: only the wall lines light up */}
         {b === 4 && glowOn(A, 'mov4', 1.8) > 0.001 && <g stroke={WARN} strokeWidth="5" strokeLinecap="round" opacity={glowOn(A, 'mov4', 1.8)}>{[...new Set(G.rooms.flatMap(q => [q.x0, q.x1]).map(v => Math.round(v)))].map(v => <line key={v} x1={v} y1={G.roomY[0]} x2={v} y2={G.roomY[1]} />)}</g>}
-        {b === 1 && <OnPill x={P ? 500 : 614} y={P ? 396 : 287} text="Gi0/2" s={fs} w={800} anchor={P ? 'end' : 'start'} o={A.p('coresw1', 0.3, 0.6)} hi={glowOn(A, 'coresw1', 2, 0.7)} />}
+        {/* the fiber goes on inside the MDF, into CoreSW's side; its port is named at that end */}
+        <LastCable G={G} p={lastP} o={bbO} hi={b === 1 ? glowOn(A, 'coresw1', 2, 0.7) : 0} />
+        <OnPill x={P ? 200 : 274} y={P ? 408 : 351} text="Gi0/2" s={fs} w={800} anchor="start" o={gi2} hi={b === 1 ? glowOn(A, 'coresw1', 2, 1.1) : 0} />
         {chips > 0.001 && <OnPill x={P ? 350 : 490} y={P ? 334 : 287} text="10 · 20 · 50" s={fs} w={800} o={chips} hi={glowOn(A, 'ten2', 2)} />}
         {b === 2 && A.p('matches2', 0.3) > 0.001 && <OkDot x={bcx + bw / 2 + 2} y={bar - bh / 2} r={11} o={A.p('matches2', 0.3) * (1 - A.p('lose2', 0.5))} />}
         {b === 4 && <OkDot x={G.line[0][0] + (P ? 16 : 20)} y={G.line[0][1] + (P ? 22 : -20)} r={13} o={A.p('sla4', 0.3, 0.6) * (1 - A.p('need4', 0.4, 0.1))} />}
@@ -1078,12 +1114,12 @@ function LaneRest({ A, P, lane, fs, boxH }) {
       </g>
     )
   }
-  const tO = io(A, 'writes5', 'chg5', 0.35, 0.3, -0.1, P ? 0.35 : 1.3), cO = io(A, 'chg5', 'gen5', 0.3, 0.35, P ? 0.45 : 0, -0.1)
+  const tO = io(A, 'writes5', 'chg5', 0.35, 0.3, -0.1, P ? 0.5 : 1.3), cO = io(A, 'chg5', 'gen5', 0.3, 0.35, P ? 0.65 : 0, -0.1)
   const nx = A.p('nxt5', 0.5, 0, lin), fix = io(A, 'fixed5', 'thirtyeight5', 0.3, 0.3, -0.35, -0.35)
   return (
     <g>
       <Binder P={P} form="lane" x={lane[0]} y={lane[1]} o={1 - A.p('writes5', 0.3, -0.5)} pages={SIX} />
-      {tO > 0.001 && <Ticket P={P} o={tO} form="card" box={P ? [28, 526, 512, 632] : [434, 432, 900, 516]} keyW={P ? 90 : 72} no="TICKET" title="floor 2 down" rows={[{ k: 'wrong', v: 'settings missing', p: tpc(A, 'writes5', 'wrong settings missing', 0.1, 16) }, { k: 'did', v: 'restored the backup', p: tpc(A, 'writes5', 'did restored the backup', 1.5, 16) }]} status="CLOSED · 40 min" statusP={A.p('did5', 0.25)} />}
+      {tO > 0.001 && <Ticket P={P} o={tO} form="card" box={P ? [28, 526, 512, 632] : [434, 432, 900, 516]} keyW={P ? 90 : 72} no="TICKET" title="floor 2 down" rows={[{ k: 'wrong', v: 'settings missing', p: tpc(A, 'writes5', 'wrong settings missing', 0.1, 18) }, { k: 'did', v: 'restored the backup', p: tpc(A, 'did5', 'did restored the backup', -0.45, 32) }]} status="CLOSED · 40 min" statusP={A.p('did5', 0.25, 0.35)} />}
       <NightBoard P={P} form="single" at={P ? undefined : [200, 446]} o={cO} cards={[{}, {}, {}, { p: 1, next: nx, hi: Math.max(glowOn(A, 'chg5', 1.4), glowOn(A, 'nxt5', 1.4)) }]} />
       {/* weeks ago: the binder's four pages get written; one of them is corrected; then they're yours to make */}
       <Binder P={P} form="lane" x={lane[0]} y={lane[1]} o={A.p('quiet5', 0.4, 0.2) * (1 - fix)} pages={SIX.map((q, i) => ({ p: i < 4 && b === 5 ? A.p('wrote5', 0.3, i * 0.22 - 0.2) : 1, hi: i < 4 ? Math.max(0.85 * io(A, 'wrote5', 'fixed5', 0.4, 0.3, i * 0.22, -0.4), A.p('thirtyeight5', 0.3)) : 0, out: i === 0 ? io(A, 'fixed5', 'thirtyeight5', 0.35, 0.1, -0.75, -0.5) : 0 }))} label={P && A.on('thirtyeight5') ? 'Lab 38' : undefined} />
