@@ -468,6 +468,7 @@ function ClassPlan({ A, P, scene, ctx }) {
   // chapter 2.2: phoneLabExtra { rowCue: [text, cue] } (homework, phones; default off): a third line under a phone lab
   // row (e.g. the file the lab saves), typed on its cue; that row grows by 21 and the rows under it move down
   const pxRow = P && homework && v.phoneLabExtra ? rows.map((r, i) => (r.kind === 'lab' && cues[i] && v.phoneLabExtra[cues[i]] ? 21 : 0)) : null
+  const rowsGrown = pxRow ? pxRow.reduce((a, b) => a + b, 0) : 0
   const rowY = i => rowY0(i) + (pxRow ? pxRow.slice(0, i).reduce((a, b) => a + b, 0) : 0)
   const rowH = i => rowH0(i) + (pxRow ? pxRow[i] : 0)
   // afterRows geometry: desktop tiles in one strip, phone stacked rows
@@ -755,13 +756,13 @@ function ClassPlan({ A, P, scene, ctx }) {
           ? <Arrow x1={x0 + 30} y1={a.y + 19 + 14} x2={x0 + 30} y2={b.y + 19 - 14} p={p} c="var(--purple-text)" w={2.5} />
           : <Arrow x1={a.x + a.w + 3} y1={a.y + a.h / 2} x2={b.x - 3} y2={b.y + b.h / 2} p={p} c="var(--purple-text)" w={2.5} />
       })()}
-      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rowsBottom} />}
+      {homework && v.labPanel && <LabPanel A={A} P={P} L={v.labPanel} x0={x0} w={w} rowsBottom={rowsBottom} grown={rowsGrown} />}
       {/* chapter 3.1: footNotes in a panel that has no notes of its own, in the notes' place */}
       {homework && v.labPanel && v.footNotes && !(v.labPanel.notes || []).length && v.footNotes.map((F, i, all) => {
         const nx = F.outCue || all[i + 1]?.cue
         const out = nx && A.has(nx) ? clamp((A.since(nx) + 0.3) / 0.25) : 0
         const half = Math.ceil((v.labPanel.items || []).length / 2)
-        const place = P ? [x0 + 26, v.footNotesY?.p ?? 602, 27] : [x0 + 24, v.footNotesY?.d ?? 388 + Math.max(half, 3) * 36, 26]
+        const place = P ? [x0 + 26, v.footNotesY?.p ?? 602 + rowsGrown, 27] : [x0 + 24, v.footNotesY?.d ?? 388 + Math.max(half, 3) * 36, 26]
         return A.has(F.cue) && A.since(F.cue) >= 0 && out < 1 ? <g key={i} opacity={1 - out}><FootNote A={A} P={P} F={F} place={place} /></g> : null
       })}
       {homework && !v.labPanel && v.footNote && <FootNote A={A} P={P} F={v.footNote} rowsBottom={rowsBottom} />}
@@ -874,11 +875,12 @@ function FootNote({ A, P, F, rowsBottom = 0, place }) {
 }
 
 // The homework's lab checklist (labPanel): an outline that draws itself, then items and notes typing on their words.
-function LabPanel({ A, P, L, x0, w, rowsBottom = 0 }) {
+function LabPanel({ A, P, L, x0, w, rowsBottom = 0, grown = 0 }) {
   // phone: the title sits inside the panel too (panel round 1 of 1.4: without it the checklist had no heading)
   const g0 = P ? { top: 356, bot: 646, title: 384, first: 416 } : { top: 338, bot: 512, title: 362, first: 388 }
   // chapter 1.7 (CC3): a panel without a lab moves down to stay clear of the rows (its bottom stays put)
-  const dTop = L.lab ? 0 : Math.max(0, rowsBottom + (P ? 22 : 14) - g0.top)
+  // chapter 3.1: under rows that phoneLabExtra made taller, a lab's panel moves down by the same amount
+  const dTop = L.lab ? grown : Math.max(0, rowsBottom + (P ? 22 : 14) - g0.top)
   const g = { top: g0.top + dTop, bot: g0.bot, title: g0.title + dTop, first: g0.first + dTop }
   // item / note texts may be { d, p } (desktop / phone)
   const txt = t => (t && typeof t === 'object' && !Array.isArray(t) ? (P ? t.p ?? t.d : t.d ?? t.p) : t)

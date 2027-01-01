@@ -23,13 +23,13 @@ export const CHAPTER_3_1_MAP = {
     {
       title: 'Knowing what you have',
       short: 'Knowing what you have',
-      minutes: 34,
+      minutes: 36,
       items: ['Four kinds of diagram', 'Diagrams by layer', 'Asset inventory', 'IP address management', 'Service-level agreements', 'Wireless surveys'],
     },
     {
       title: 'Changing it safely',
       short: 'Changing it safely',
-      minutes: 30,
+      minutes: 32,
       items: ['End of life, end of support', 'Software updates', 'Change management', 'Configuration management', 'Which document, which process'],
     },
   ],
@@ -52,7 +52,7 @@ const LESSON_3_1 = {
   partTitle: 'Knowing what you have',
   blurb: 'What you should know about a network before anything goes wrong. A storm night with no paperwork, and the documents that would have helped: physical and logical diagrams, rack diagrams and cable maps, and the same network drawn at layers 1, 2, and 3. The asset inventory, with licenses, warranties, and support contracts. IP address management, and how to pick a safe address. Service-level agreements, and what 99.9% means in minutes. And wireless surveys: reading a signal in dBm, and what a heat map shows you.',
   // the plan's estimate until recording (5,904 words at 156–181 a minute)
-  minutes: 34,
+  minutes: 36,
   readyCheck: [
     {
       q: 'The label on a wall jack is gone, and you need to know which switch port it goes to. Which document do you open?',
@@ -150,7 +150,7 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'It\'s two o\'clock in the morning. A storm has knocked out the power at headquarters, long enough to empty the batteries. When it comes back, the second floor\'s network doesn\'t. No phones up there, no Wi-Fi, no computers. And the technician on call tonight has never been inside this building.',
+          say: 'It\'s two o\'clock in the morning. A storm has knocked out the power at Brightwater\'s headquarters, long enough to empty the batteries. When it comes back, the second floor\'s network doesn\'t. No phones up there, no Wi-Fi, no computers. And the technician on call tonight has never been inside this building.',
           cues: { two0: 'two', storm0: 'storm', hq0: 'headquarters', batteries0: 'batteries', back0: 'back', second0: 'second', phones0: 'phones', wifi0: 'wifi', computers0: 'computers', technician0: 'technician', never0: 'never' },
           sfx: [['buzz', 'second0']],
         },
@@ -347,13 +347,13 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'Here\'s the one for IDF-2. The patch panel, at U seven. Our switch, IDF2SW, at U five. The fiber panel at three, and the battery backup at the bottom. So you can plan. Is there space for one more switch? Is there enough power on the PDU, the rack\'s power strip? And is there room for the air to move?',
+          say: 'Here\'s the one for IDF-2. The patch panel, at U seven. Our switch, IDF2SW, at U five. The fiber panel at three, and the battery backup at the bottom. So you can plan. Is there space for one more switch? Is there a free outlet on the PDU, the rack\'s power strip? And is there room for the air to move?',
           cues: { idf21: 'idf2', patch1: 'patch', five1: 'five', fiber1: 'fiber', battery1: 'battery', space1: 'space', pdu1: 'pdu', air1: 'air' },
         },
         // b2
         {
-          say: 'And you can talk to somebody who\'s standing there. You both have the same drawing. You say: the switch at U five. And their hand goes to the right box.',
-          cues: { talk2: 'talk', same2: 'same', five2: 'five', hand2: 'hand' },
+          say: 'And you can talk to somebody who\'s standing there. You both have the same drawing. You say: the switch at U five. And their hand goes to the right box. What it leaves out is where each cable goes after it leaves the rack.',
+          cues: { talk2: 'talk', same2: 'same', five2: 'five', hand2: 'hand', leaves2: 'leaves' },
           sfx: [['tick', 'hand2']],
         },
         // b3
@@ -382,8 +382,8 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'Let me show you all four working together. It\'s an ordinary day, and a vet calls: the PC in room two-fourteen can\'t reach the records server. Everybody else can reach it. Only this PC can\'t. Four documents, four questions, and one fault to find.',
-          cues: { four0: 'four', vet0: 'vet', records0: 'records', everybody0: 'everybody', only0: 'only', questions0: 'questions' },
+          say: 'Let me show you all four working together. It\'s an ordinary day, and a vet calls. Floor2PC, the computer in room two-fourteen, can\'t reach the records server. Everybody else can. Only this PC can\'t. Four documents, four questions, and one fault to find.',
+          cues: { four0: 'four', vet0: 'vet', records0: 'records', everybody0: 'everybody', only0: 'only', questions0: 'questions', pc0: 'floor2pc' },
           sfx: [['buzz', 'vet0']],
         },
         // b1
@@ -433,7 +433,7 @@ const LESSON_3_1 = {
         },
         // b2
         {
-          say: 'What does it leave out? VLANs, and IP addresses. It helps you spot a missing cable, or a link that\'s slower than it should be. But say somebody puts Floor2PC\'s port in VLAN thirty, and the line between the switches doesn\'t carry thirty. The cable\'s perfect, the link light is on, and the PC is still cut off. This page won\'t show you why.',
+          say: 'What does it leave out? VLANs, and IP addresses. It helps you spot a missing cable, or a link that\'s slower than it should be. But say somebody puts Floor2PC\'s port in VLAN thirty, and the line between the switches isn\'t set up to carry thirty. The cable\'s perfect, the link light is on, and the PC is still cut off. This page won\'t show you why.',
           cues: { leave2: 'leave', vlans2: 'vlans', addresses2: 'addresses', missing2: 'missing', slower2: 'slower', port2: 'port', thirty2: 'thirty', carry2: 'carry', perfect2: 'perfect', cut2: 'cut', why2: 'why' },
         },
         // b3
@@ -443,24 +443,24 @@ const LESSON_3_1 = {
         },
         // b4
         {
-          say: 'Port channels go on this page too, and spanning tree\'s root and blocked ports. So you open it to see how far a VLAN reaches, or where a loop could form. What does it leave out? Routing. You can see VLAN ten and VLAN twenty. You can\'t see how anything gets from one to the other.',
+          say: 'Two more things from chapter two point two go here. Port channels: several links bundled into one. And what spanning tree decided: which switch is the root, and which port is blocked. So you open this page to see how far a VLAN reaches, or where a loop could form. What does it leave out? Routing. You can see VLAN ten and VLAN twenty. You can\'t see how anything gets from one to the other.',
           cues: { channels4: 'channels', root4: 'root', blocked4: 'blocked', reaches4: 'reaches', loop4: 'loop', lv4: 'leave', routing4: 'routing', ten4: 'ten', twenty4: 'twenty', one4: 'one' },
         },
         // b5
         {
-          say: 'Layer three, and the picture comes apart. The boxes are now subnets. Ten dot sixty-one dot ten holds StaffPC2 and Floor2PC. Ten dot sixty-one dot twenty holds ExamPC2. And CoreSW stands between them, because it owns the gateway address in each one. The phones have a subnet too, left off here to keep it small. What does it leave out? Ports and cables.',
-          cues: { layer5: 'layer', apart5: 'apart', subnets5: 'subnets', holds5: 'holds', twenty5: 'twenty', coresw5: 'coresw', gateway5: 'gateway', phones5: 'phones', two5: 'small', out4: 'leave', ports5: 'ports' },
+          say: 'Layer three, and the picture comes apart. The boxes are now subnets, and each one matches a VLAN. Ten dot sixty-one dot ten holds StaffPC2 and Floor2PC. Ten dot sixty-one dot twenty holds ExamPC2. CoreSW stands between them. It\'s a switch that can also route, so it\'s the gateway you saw on the logical diagram. The phones have a subnet too, left off here. What does it leave out? Ports and cables.',
+          cues: { layer5: 'layer', apart5: 'apart', subnets5: 'subnets', holds5: 'holds', twenty5: 'twenty', coresw5: 'coresw', gateway5: 'gateway', phones5: 'phones', two5: 'left', out4: 'leave', ports5: 'ports', matches5: 'matches', routes5: 'route' },
         },
         // b6 (spoken guess G1, answered in b7)
         {
-          say: 'Now look again, because a box is missing. IDF2SW was on the first two pages. It\'s still plugged in, and it\'s still working. So why isn\'t it on the layer three diagram? Take a second.',
-          cues: { missing6: 'missing', first6: 'first', working6: 'working', why6: 'why', dia5: 'diagram' },
+          say: 'Now look again, because a box is missing. IDF2SW was on the first two pages. It\'s still plugged in, and it\'s still working. So why isn\'t it on the layer three diagram? Don\'t think about where it is. Think about what this page is for.',
+          cues: { missing6: 'missing', first6: 'first', working6: 'working', why6: 'why', dia5: 'diagram', for6: 'page' },
           predict: { id: 'missing-switch', q: 'IDF2SW is working. Why isn\'t it on the layer 3 diagram?', options: ['It has no IP address', 'It doesn\'t route between subnets', 'It\'s on a different floor'], answer: 1, reveal: 'Layer 3 shows how packets get from one subnet to another. IDF2SW only moves frames inside a VLAN.' },
         },
         // b7
         {
-          say: 'Because it doesn\'t route. Layer three shows how packets get from one subnet to another, and that\'s CoreSW\'s job. IDF2SW only moves frames along, inside a VLAN. It does have an address, so we can manage it, but that makes it one more host in the ten subnet. If you asked what the box does, you\'ve got it.',
-          cues: { route7: 'route', packets7: 'packets', core6: 'coresws', frames7: 'frames', address7: 'address', host7: 'host', sub6: 'ten', does6: 'does#2', got6: 'got' },
+          say: 'Because it doesn\'t route. Layer three shows how packets get from one subnet to another, and that\'s CoreSW\'s job. IDF2SW only moves frames along, inside a VLAN. It does have an address, dot three, so we can manage it. So if you draw it on this page at all, draw it like the PCs: one more host in the ten subnet. That\'s how you\'ll do it in Lab thirty-eight.',
+          cues: { route7: 'route', packets7: 'packets', core6: 'coresws', frames7: 'frames', address7: 'address', host7: 'host', sub6: 'ten', got6: 'thirtyeight', dot7: 'three#2', draw7: 'draw' },
           sfx: [['pop', 'got6']],
         },
         // b8
@@ -483,18 +483,18 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'For layer one: show CDP neighbors. It lists the Cisco devices on the other end of your cables, and which port they\'re on. For other vendors there\'s show LLDP neighbors. Add show interfaces status, for each port\'s speed. One trap I\'d watch for: CDP and LLDP work at layer two. But what they tell you, ports and cables, goes on the layer one page.',
-          cues: { cdp1: 'cdp', lists1: 'lists', cab1: 'cables', port1: 'port', lldp1: 'lldp', status1: 'status', speed1: 'speed', trap1: 'trap', prot1: 'work', tell1: 'tell', pg1b: 'page' },
+          say: 'I\'ll give you one to learn for each layer. Layer one: show CDP neighbors. Cisco devices introduce themselves to whatever they\'re plugged into, and this command lists them, with the port. For other vendors, it\'s show LLDP neighbors. Show interfaces status adds each port\'s speed. One trap I\'d watch for: CDP and LLDP work at layer two. But sort a command by what it tells you. Ports and cables? That goes on the layer one page.',
+          cues: { cdp1: 'cdp', lists1: 'lists', cab1: 'introduce', port1: 'port', lldp1: 'lldp', status1: 'status', speed1: 'speed', trap1: 'trap', prot1: 'work', tell1: 'tells', pg1b: 'page', learn1: 'learn' },
         },
         // b2
         {
-          say: 'For layer two, show VLAN brief lists each VLAN and its ports, and show interfaces trunk lists what each trunk carries. For layer three, show IP interface brief gives the gateway addresses, and show IP route gives the subnets. If you learn only one per layer: CDP neighbors, VLAN brief, IP route. In Lab thirty-eight, you\'ll run them all.',
-          cues: { vlan2: 'vlan', por2: 'ports', trunk2: 'trunk', three2: 'three', interface2: 'interface', route2: 'route', one2: 'one', cdp2: 'cdp', vb2: 'vlan#3', rt2: 'route#2', thirtyeight2: 'thirtyeight' },
+          say: 'Layer two: learn show VLAN brief, each VLAN and its ports. The helper is show interfaces trunk, what each trunk carries. Layer three: learn show IP route, the subnets. The helper is show IP interface brief, the gateway addresses. So the three to learn are CDP neighbors, VLAN brief, IP route. In Lab thirty-eight, you\'ll run all of these except the LLDP one.',
+          cues: { vlan2: 'vlan', por2: 'ports', trunk2: 'trunk', three2: 'three', interface2: 'interface', route2: 'route', one2: 'learn#3', cdp2: 'cdp', vb2: 'vlan#3', rt2: 'route#2', thirtyeight2: 'thirtyeight', lldp2: 'lldp' },
         },
         // b3
         {
-          say: 'There are also discovery tools that ask every device for you, and draw a first version. But somebody still has to check it, and add what a tool can\'t see, like which room a cable goes to.',
-          cues: { discovery3: 'discovery', first3: 'first', check3: 'check', see3: 'see', room3: 'room' },
+          say: 'There are also discovery tools that ask every device for you, and draw a first version. But somebody still has to check it, and add what a tool can\'t see, like a cable\'s category, or which room it goes to.',
+          cues: { discovery3: 'discovery', first3: 'first', check3: 'check', see3: 'see', room3: 'room', cat3: 'category' },
         },
         // b4 (exam pin)
         { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: cable types, ports, and speeds are layer one. VLANs and trunks are layer two. Subnets, gateways, and routes are layer three.', cues: { cable4: 'cable', vlans4: 'vlans', subnets4: 'subnets' } },
@@ -525,8 +525,8 @@ const LESSON_3_1 = {
         },
         // b3
         {
-          say: 'You\'ll also hear a longer name: configuration management database, or CMDB. Careful: here, configuration doesn\'t mean a switch\'s settings. It means how the pieces fit together. IDF2SW hangs off CoreSW, and the second floor\'s phones hang off IDF2SW. So if that switch fails, you can see who\'s going to call you.',
-          cues: { lng3: 'longer', database3: 'database', cmdb3: 'cmdb', settings3: 'settings', pieces3: 'pieces', hangs3: 'hangs', phones3: 'phones', fails3: 'fails', call3: 'call' },
+          say: 'You\'ll also hear a bigger name: configuration management database, or CMDB. Careful: here, configuration means more than a switch\'s settings. It\'s the inventory, plus how the pieces depend on each other. IDF2SW hangs off CoreSW, and the second floor\'s phones hang off IDF2SW. So if that switch fails, you can see who\'s going to call you.',
+          cues: { lng3: 'bigger', database3: 'database', cmdb3: 'cmdb', settings3: 'settings', pieces3: 'pieces', hangs3: 'hangs', phones3: 'phones', fails3: 'fails', call3: 'call', plus3: 'inventory' },
         },
         // b4
         {
@@ -549,23 +549,23 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'They\'re counted in different ways too: per device, per user, or per feature. So the inventory answers a money question. Say you paid for twenty seats, and twenty-three people use them. The vendor\'s audit will find that. Or you paid for twenty, and only twelve are used. Then you\'re wasting money every year.',
-          cues: { device1: 'device', user1: 'user', feature1: 'feature', twenty1: 'twenty', twentythree1: 'twentythree', audit1: 'audit', twelve1: 'twelve', wasting1: 'wasting' },
+          say: 'They\'re counted in different ways too: per device, per user, or per feature. So the inventory answers a money question. Say you paid for twenty seats. A seat is one user, or one device, that\'s allowed to use it. And twenty-three people use it. The vendor\'s audit will find that. Or only twelve use it, and you\'re wasting money every year.',
+          cues: { device1: 'device', user1: 'user', feature1: 'feature', twenty1: 'twenty', twentythree1: 'twentythree', audit1: 'audit', twelve1: 'twelve', wasting1: 'wasting', seat1: 'seat' },
         },
         // b2
         {
-          say: 'Here\'s the one that bites quietly. The clinic\'s firewall learns about new attacks from a subscription. Say nobody renews it. The firewall doesn\'t stop. Traffic keeps passing, and everything looks fine. But it has stopped learning, so a new attack can walk straight through. The early warning was a date, sitting in the inventory.',
-          cues: { firewall2: 'firewall', learns2: 'learns', renews2: 'renews', passing2: 'passing', fine2: 'fine', walk2: 'walk', date2: 'date' },
+          say: 'Here\'s the one that bites quietly. The clinic\'s firewall has a signature subscription. Signatures are descriptions of known attacks, and new ones arrive all the time. Say nobody renews it. The firewall doesn\'t stop. Traffic keeps passing, and everything looks fine. But no new signatures arrive, so a new attack can walk straight through. The early warning was a date, sitting in the inventory.',
+          cues: { firewall2: 'firewall', learns2: 'signatures', renews2: 'renews', passing2: 'passing', fine2: 'fine', walk2: 'walk', date2: 'date', nosig2: 'signatures#2' },
         },
         // b3
         {
-          say: 'Now the hardware. New equipment usually comes with a warranty: the maker\'s promise to repair or replace it if it fails, until a certain date. A support contract is something you pay for on top. It can add software updates, engineers you can call, and a faster replacement. So write down both: when the warranty ends, and what the contract promises.',
-          cues: { hardware3: 'hardware', warranty3: 'warranty', fai3: 'fails', dat3: 'date', contract3: 'contract', updates3: 'updates', engineers3: 'engineers', faster3: 'faster', end3: 'ends', con3: 'contract#2' },
+          say: 'Now the hardware. New equipment usually comes with a warranty: the maker\'s promise to repair or replace it if it fails, until a certain date. A support contract is something you pay for on top. It can add software updates, engineers you can call, and a faster replacement.',
+          cues: { hardware3: 'hardware', warranty3: 'warranty', fai3: 'fails', dat3: 'date', contract3: 'contract', updates3: 'updates', engineers3: 'engineers', faster3: 'faster' },
         },
         // b4
         {
-          say: 'How fast is faster? That\'s the level you bought. Next business day: call on a Friday morning, and the new switch arrives on Monday. Around the clock with four-hour replacement costs more, but the new one comes within about four hours, even if you call at three in the morning.',
-          cues: { level4: 'level', business4: 'business', friday4: 'friday', monday4: 'monday', clock4: 'clock', more4: 'more', fr4: 'four', three4: 'three' },
+          say: 'How fast is faster? That\'s the level you bought. Next business day, the level we bought for IDF2SW: call on a Friday morning, and the new switch arrives on Monday. Around the clock with four-hour replacement costs more, but the new one comes within about four hours, even if you call at three in the morning.',
+          cues: { level4: 'level', business4: 'business', friday4: 'friday', monday4: 'monday', clock4: 'clock', more4: 'more', fr4: 'four', three4: 'three', ours4: 'bought#2' },
           sfx: [['tick', 'monday4']],
         },
         // b5
@@ -604,6 +604,12 @@ const LESSON_3_1 = {
           cues: { one3: 'one', coresw3: 'coresw', onl3: 'only', release3: 'release', aff3: 'affected', minute3: 'minute', contract3: 'contract', download3: 'download', next3: 'next' },
           sfx: [['chime', 'minute3']],
         },
+        // b4
+        {
+          pin: { type: 'exam', at: 'bottom' },
+          say: 'On the exam: which devices run this version, or how fast will this one be replaced? That\'s the asset inventory. A license you have to renew is a subscription. One you buy once is perpetual.',
+          cues: { run4: 'run', inventory4: 'inventory', renew4: 'renew', perpetual4: 'perpetual' },
+        },
       ],
     },
     {
@@ -615,8 +621,8 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'I want to stop for a moment, because you\'re halfway. The diagrams find the box. The layer views show how it\'s connected. The inventory tells you who made it, and who replaces it. If those three feel different now, you\'re in good shape. Next, addresses.',
-          cues: { halfway0: 'halfway', diagrams0: 'diagrams', views0: 'views', inventory0: 'inventory', th0: 'three', addresses0: 'addresses' },
+          say: 'I want to stop for a moment, because you\'re halfway. The diagrams find the box. The layer views show how it\'s connected. The inventory tells you who made it, and who replaces it. If those three feel different now, you\'re in good shape. If they still blur together, start tonight with page two\'s worked example. Next, addresses.',
+          cues: { halfway0: 'halfway', diagrams0: 'diagrams', views0: 'views', inventory0: 'inventory', th0: 'three', addresses0: 'addresses', blur0: 'blur' },
         },
         // b1
         {
@@ -632,12 +638,12 @@ const LESSON_3_1 = {
         },
         // b3
         {
-          say: 'They have the same address. Dot forty sits inside CoreSW\'s DHCP pool, its scope, and the tablet already had it. It was only asleep when somebody checked. No answer doesn\'t mean nobody\'s home. So now a computer sends its ARP question, who has dot forty, and both of them answer. Traffic goes to one, then the other, and each keeps dropping out.',
+          say: 'They have the same address. Dot forty sits inside CoreSW\'s DHCP pool, or scope: the addresses it hands out by itself. And the tablet already had it. It was only asleep when somebody checked. No answer doesn\'t mean nobody\'s home. So now a computer sends its ARP question, who has dot forty, and both of them answer. Traffic goes to one, then the other, and each keeps dropping out.',
           cues: { same3: 'same', pool3: 'pool', scope3: 'scope', asleep3: 'asleep', home3: 'home', arp3: 'arp', both3: 'both', traffic3: 'traffic', drop2: 'dropping' },
         },
         // b4
         {
-          say: 'What was missing is IPAM, IP address management: one record of every subnet and every address. For each one, it lists the network and its mask, the VLAN, what it\'s for, the gateway, which part DHCP hands out, and who has each static address. And it tells you how full it is.',
+          say: 'What was missing is IPAM, IP address management: one record of every subnet and every address. For each subnet, it lists the network and its mask, the VLAN, what it\'s for, the gateway, which part DHCP hands out, and who has each static address. And it tells you how full it is.',
           cues: { ipam4: 'ipam', management4: 'management', every4: 'every', lst4: 'lists', mask4: 'mask', vlan4: 'vlan', gateway4: 'gateway', dhcp4: 'dhcp', static4: 'static', full4: 'full' },
         },
         // b5
@@ -647,8 +653,8 @@ const LESSON_3_1 = {
         },
         // b6 (spoken guess G2, answered in b7)
         {
-          say: 'So, the printer. Here are three offers. Dot forty-one. Dot six. Or dot twelve. Which one would you give it? Take a second and pick.',
-          cues: { printer6: 'printer', fortyone6: 'fortyone', six6: 'six', twelve6: 'twelve', which6: 'which' },
+          say: 'So, the printer. Here are three offers. Dot forty-one. Dot six. Or dot twelve. Which one would you give it? Hold each one against the page. Whose range is it in? And does somebody have it already?',
+          cues: { printer6: 'printer', fortyone6: 'fortyone', six6: 'six', twelve6: 'twelve', which6: 'which', range6: 'range', have6: 'have' },
           predict: { id: 'printer-address', q: 'Which address would you give the new printer?', options: ['10.61.10.41', '10.61.10.6', '10.61.10.12'], answer: 2, reveal: '.41 is in the DHCP scope, so a client can be given it later. .6 is MonitorServer. .12 is in the static range and free: use it, and write it down.' },
         },
         // b7
@@ -673,13 +679,13 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'So bigger networks use an IPAM tool, often sold as one product called DDI: DNS, DHCP, and IPAM. Because they\'re connected, new leases and names show up by themselves. It scans for addresses nobody wrote down. It remembers who had an address last Tuesday. And it stops you from planning two subnets that overlap.',
-          cues: { tool1: 'tool', prod1: 'product', dns1: 'dns', dhcp1: 'dhcp', ip1: 'ipam#2', leases1: 'leases', scans1: 'scans', wrote1: 'wrote', tuesday1: 'tuesday', planning1: 'planning', overlap1: 'overlap' },
+          say: 'So bigger networks use an IPAM tool, often sold as one product called DDI: DNS, DHCP, and IPAM. Don\'t mix up the last two. DHCP hands out addresses. IPAM keeps the record of all of them, the static ones too. It also scans for addresses nobody wrote down, remembers who had one last Tuesday, and stops you from planning two subnets that overlap.',
+          cues: { tool1: 'tool', prod1: 'product', dns1: 'dns', dhcp1: 'dhcp', ip1: 'ipam#2', leases1: 'record', scans1: 'scans', wrote1: 'wrote', tuesday1: 'tuesday', planning1: 'planning', overlap1: 'overlap', hands1: 'hands', static1: 'static' },
         },
         // b2
         {
-          say: 'My favorite is the warning. Say it tells you that a subnet is ninety-two percent full. Nothing is broken yet. You\'ve got time to make room, or plan a second subnet. Wait until it\'s really full, and the next laptop gets no lease. It gives itself a one sixty-nine dot two fifty-four address, and reaches nothing.',
-          cues: { warning2: 'warning', ninetytwo2: 'ninetytwo', time2: 'time', second2: 'second', full2k2: 'full#2', laptop2: 'laptop', sixtynine2: 'sixtynine', reaches2: 'reaches' },
+          say: 'My favorite is the warning. Say it tells you that a subnet is ninety-two percent full. Nothing is broken yet. You\'ve got time to make room, or plan a second subnet. Wait until it\'s really full, and the next laptop gets no lease. It gives itself a one sixty-nine dot two fifty-four address, and can\'t reach anything it needs.',
+          cues: { warning2: 'warning', ninetytwo2: 'ninetytwo', time2: 'time', second2: 'second', full2k2: 'full#2', laptop2: 'laptop', sixtynine2: 'sixtynine', reaches2: 'reach' },
           sfx: [['buzz', 'laptop2']],
         },
         // b3 (exam pin)
@@ -721,12 +727,12 @@ const LESSON_3_1 = {
         },
         // b5
         {
-          say: 'This is the pair people mix up, so I\'ll pull them apart. Response: somebody has answered, and taken the ticket. Resolution: it works again. So fifteen minutes after your call, the line can still be down, and the promise is kept. And your own team can be a provider too. Promise the clinic fifteen minutes, and that ticket goes to the top of your list.',
+          say: 'This is the pair people mix up, so I\'ll pull them apart. Response: somebody has answered, and taken the ticket. Resolution: it works again. So fifteen minutes after your call, the line can still be down, and the promise is kept. One more thing: your own team can be the provider too. Promise the clinic fifteen minutes, and that ticket goes to the top of your list.',
           cues: { pair5: 'pair', apart5: 'apart', answered5: 'answered', works5: 'works', still5: 'still', kept5: 'kept', team5: 'team', cli5: 'clinic', top5: 'top' },
         },
         // b6
         {
-          say: 'The rest is shorter. Performance: the most latency, or delay, and the most packet loss you should see. Support hours, and who to escalate to: who comes in when the first person can\'t solve it. A monthly report. And service credits, money off the bill when they miss a target.',
+          say: 'The rest, you only need to recognize. Performance: the most latency, or delay, and the most packet loss you should see. Support hours, and who to escalate to: who comes in when the first person can\'t solve it. A monthly report. And service credits, money off the bill when they miss a target.',
           cues: { rest6: 'rest', latency6: 'latency', loss6: 'loss', hours6: 'hours', escalate6: 'escalate', slv6: 'solve', report6: 'report', credits6: 'credits', target6: 'target' },
         },
       ],
@@ -756,8 +762,8 @@ const LESSON_3_1 = {
         },
         // b3
         {
-          say: 'People call ninety-nine point nine three nines. The exam also asks per year. I wouldn\'t learn a table. Learn one line: three nines, forty-three minutes a month, almost nine hours a year. Then move by ten. Four nines: divide nine hours by ten, and it\'s a bit less than one hour, about fifty-three minutes. Five nines, divide again: about five minutes.',
-          cues: { three3: 'three', year3: 'year', line3: 'line', ft3: 'fortythree', hours3: 'hours', move3: 'move', div3: 'divide', less3: 'less', fiftythree3: 'fiftythree', again3: 'again', five3k2: 'five#2' },
+          say: 'People call ninety-nine point nine three nines. You may also see it per year. I wouldn\'t learn a table. Learn one line: three nines, forty-three minutes a month. Twelve of those is almost nine hours a year. Then move by ten. Four nines: divide by ten, and it\'s about fifty-three minutes. Five nines, divide again: about five minutes.',
+          cues: { three3: 'three', year3: 'year', line3: 'line', ft3: 'fortythree', hours3: 'hours', move3: 'move', div3: 'divide', less3: 'ten#2', fiftythree3: 'fiftythree', again3: 'again', five3k2: 'five#2', twelve3: 'twelve' },
         },
       ],
     },
@@ -770,14 +776,14 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'Here\'s how the exam likes to test this. Last month, our line was down for fifty minutes in all. Twenty of them were on a Sunday, at two in the morning, while the provider did planned work. The other thirty were on a Wednesday afternoon, with a full waiting room.',
-          cues: { exam0: 'exam', fifty0: 'fifty', sunday0: 'sunday', planned0: 'planned', wednesday0: 'wednesday', waiting0: 'waiting' },
+          say: 'Here\'s the kind of question to be ready for. Last month, our line was down for fifty minutes in all. Twenty of them were on a Sunday, at two in the morning, while the provider did planned work. The other thirty were on a Wednesday afternoon, with a full waiting room.',
+          cues: { exam0: 'question', fifty0: 'fifty', sunday0: 'sunday', planned0: 'planned', wednesday0: 'wednesday', waiting0: 'waiting' },
           sfx: [['buzz', 'wednesday0']],
         },
         // b1 (spoken guess G3, answered in b2)
         {
-          say: 'The SLA says ninety-nine point nine percent a month, and that\'s forty-three minutes. It also says: not counting the maintenance window, the hours agreed in advance for planned work. Ours is Sundays, from one to three. So, fifty minutes down. Did the provider break the promise?',
-          cues: { says1: 'says', fortythree1: 'fortythree', window1: 'window', sundays1: 'sundays', fifty1: 'fifty', break1: 'break' },
+          say: 'The SLA says ninety-nine point nine percent a month, and that\'s forty-three minutes. It also says: not counting the maintenance window, the hours agreed in advance for planned work. Ours is Sundays, from one to three. So, fifty minutes down. Did the provider break the promise? Before you compare, look at which minutes count.',
+          cues: { says1: 'says', fortythree1: 'fortythree', window1: 'window', sundays1: 'sundays', fifty1: 'fifty', break1: 'break', count1: 'count' },
           predict: { id: 'fifty', q: '50 minutes down: 20 inside the maintenance window, 30 outside. The SLA is 99.9% a month, maintenance excluded. Broken?', options: ['Yes: 50 is more than 43.2', 'No: only 30 minutes count', 'Yes: any daytime outage breaks it'], answer: 1, reveal: 'Take out the 20 minutes in the window. 30 is less than 43.2, so the SLA is met, even though users suffered.' },
         },
         // b2
@@ -807,8 +813,8 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'Add a second line. Line one is down point one percent of the time. Line two, the same. You only lose the internet when both are down at the same moment. That\'s one thousandth of one thousandth: one in a million. Four nines allows one in ten thousand. So two ordinary lines beat it, a hundred times over.',
-          cues: { second1: 'second', one1: 'one', two1: 'two', both1: 'both', thousandth1: 'thousandth', million1: 'million', four1: 'four', beat1: 'beat', hundred1: 'hundred' },
+          say: 'Add a second line. Say line one is down point one percent of the time: one part in a thousand. Line two, the same. You only lose the internet when both are down at the same moment. That\'s a thousandth of a thousandth: one in a million. Four nines allows a hundred in a million. So two ordinary lines beat it, a hundred times over.',
+          cues: { second1: 'second', one1: 'one', two1: 'two', both1: 'both', thousandth1: 'thousandth', million1: 'million', four1: 'four', beat1: 'beat', hundred1: 'hundred#2', part1: 'thousand', hunm1: 'hundred' },
         },
         // b2
         {
@@ -831,8 +837,8 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'The SLA has four relatives. The objective names only the SLA, but any of these can turn up as an answer choice. The EULA, the end user license agreement, is what you accept when you install software. The MOU, a memorandum of understanding: two partners write down what each intends to do. Say, Brightwater and an animal shelter plan a vaccination day together.',
-          cues: { relatives0: 'relatives', names0: 'names', turn0: 'turn', eula0: 'eula', lic0: 'license', acc0: 'accept', mou0: 'mou', understanding0: 'understanding', intends0: 'intends', shelter0: 'shelter', vaccination0: 'vaccination' },
+          say: 'The SLA has four relatives, and any of them can turn up as an answer choice. The EULA, the end user license agreement: you accept it when you install software. The MOU, a memorandum of understanding: two partners write down what each intends to do. Say, Brightwater and an animal shelter plan a vaccination day together. Unlike an SLA, there\'s no measured target, and no credit if somebody\'s late.',
+          cues: { relatives0: 'relatives', turn0: 'turn', eula0: 'eula', lic0: 'license', acc0: 'accept', mou0: 'mou', understanding0: 'understanding', intends0: 'intends', shelter0: 'shelter', vaccination0: 'vaccination', unlike0: 'unlike', target0: 'target', credit0: 'credit' },
           sfx: [['click', 'acc0']],
         },
         // b1
@@ -860,7 +866,7 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'The last page in the binder is a picture of something you can\'t see: Wi-Fi coverage. To read it, you need one kind of number. How strong is the signal when it arrives? A device reports that as RSSI, received signal strength indicator, and it\'s usually given in d B m: decibels, compared with one milliwatt.',
+          say: 'The last page in the binder is a picture of something you can\'t see: Wi-Fi coverage. To read it, you need one kind of number. How strong is the signal when it arrives? A device reports that as RSSI, received signal strength indicator, and it\'s usually given in dBm: decibels, compared with one milliwatt.',
           cues: { picture0: 'picture', read0: 'read', strong0: 'strong', rssi0: 'rssi', received0: 'received', dec0: 'decibels', milliwatt0: 'milliwatt' },
         },
         // b1
@@ -880,24 +886,24 @@ const LESSON_3_1 = {
         },
         // b4
         {
-          say: 'One more number goes with it. There\'s always some radio noise, and the signal has to stand out above it. That gap is the signal-to-noise ratio, SNR. Signal at minus sixty-five, noise at minus ninety. Count up from minus ninety to minus sixty-five: that\'s twenty-five d B. Twenty-five or more is a common target. In a noisy room, even a strong signal can disappoint.',
-          cues: { num4: 'number', noise4: 'noise', above4: 'above', signaltonoise4: 'signaltonoise', snr4: 'snr', sixtyfive4: 'sixtyfive', ninety4: 'ninety', count4: 'count', twentyfive4: 'twentyfive', targ4: 'target', noisy4: 'noisy' },
+          say: 'One more number goes with it. There\'s always some radio noise, and the signal has to stand out above it. That gap is the signal-to-noise ratio, SNR. Signal at minus sixty-five, noise at minus ninety: a gap of twenty-five dB. Aim for twenty-five or more. Now raise the noise to minus seventy. The same signal, but the gap is only five, and the connection struggles.',
+          cues: { num4: 'number', noise4: 'noise', above4: 'above', signaltonoise4: 'signaltonoise', snr4: 'snr', sixtyfive4: 'sixtyfive', ninety4: 'ninety', count4: 'gap#2', twentyfive4: 'twentyfive', targ4: 'aim', noisy4: 'raise', same4: 'same', struggles4: 'struggles' },
         },
         // b5 (exam pin)
-        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: signal strength is in d B m, it\'s negative, and closer to zero is stronger. For voice, look for minus sixty-seven or better.', cues: { strength5: 'strength', neg5: 'negative', zero5: 'zero', voice5: 'voice' } },
+        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: signal strength is in dBm, it\'s negative, and closer to zero is stronger. For voice, look for minus sixty-seven or better.', cues: { strength5: 'strength', neg5: 'negative', zero5: 'zero', voice5: 'voice' } },
       ],
     },
     {
       id: 'surveys',
-      title: 'Before, after, and in use',
+      title: 'Predict, listen, connect',
       short: 'Three surveys',
       page: 'survey',
       visual: { kind: 'anim', name: 'three-surveys' },
       beats: [
         // b0
         {
-          say: 'A wireless survey, or site survey, predicts, or measures, how Wi-Fi behaves in a real building. A floor plan alone won\'t tell you, because walls, metal shelves, and even people get in the way of the signal. There are three kinds. Think of them as before, after, and in use.',
-          cues: { site0: 'site', predicts0: 'predicts', real0: 'real', plan0: 'plan', walls0: 'walls', shelves0: 'shelves', people0: 'people', three0: 'three', before0: 'before' },
+          say: 'A wireless survey, or site survey, predicts, or measures, how Wi-Fi behaves in a real building. A floor plan alone won\'t tell you, because walls, metal shelves, and even people get in the way of the signal. There are three kinds. One predicts, one listens, and one connects.',
+          cues: { site0: 'site', predicts0: 'predicts', real0: 'real', plan0: 'plan', walls0: 'walls', shelves0: 'shelves', people0: 'people', three0: 'three', before0: 'predicts#2', listens0: 'listens', connects0: 'connects' },
         },
         // b1
         {
@@ -906,7 +912,7 @@ const LESSON_3_1 = {
         },
         // b2
         {
-          say: 'Passive comes after the access points are up. You walk the building with a survey tool that only listens. It hears each access point around you: how strong, how noisy, on which channel. That\'s how you find a weak corner, interference, or a rogue access point, one that nobody approved.',
+          say: 'Passive usually comes once the access points are up. You walk the building with a survey tool that only listens. It hears each access point around you: how strong, how noisy, on which channel. That\'s how you find a weak corner, interference, or a rogue access point, one that nobody approved.',
           cues: { passive2: 'passive', walk2: 'walk', listens2: 'listens', hears2: 'hears', chan2: 'channel', weak2: 'weak', interference2: 'interference', rogue2: 'rogue' },
         },
         // b3
@@ -914,6 +920,12 @@ const LESSON_3_1 = {
           say: 'Active means that the survey tool joins the network and uses it. Now you measure throughput, the real speed, then latency and packet loss, and whether the connection survives the walk from one access point to the next. Passive tells you that the signal is there. Active tells you that it works.',
           cues: { active3: 'active', joins3: 'joins', throughput3: 'throughput', lat3: 'latency', loss3: 'loss', survives3: 'survives', next3: 'next', there3: 'there', works3: 'works' },
           sfx: [['tick', 'survives3']],
+        },
+        // b4
+        {
+          pin: { type: 'exam', at: 'bottom' },
+          say: 'On the exam: a floor plan and software, nothing installed yet: predictive. Walk around and only listen: passive. Join the network, and measure how fast it really is: active.',
+          cues: { pred4: 'predictive', pass4: 'passive', act4: 'active' },
         },
       ],
     },
@@ -985,8 +997,8 @@ const LESSON_3_1 = {
         },
         // b5
         {
-          say: 'Two forty. The second floor\'s lights come on. Forty minutes, and the technician writes down what was wrong and what they did. What changed? That\'s the storm\'s last question, and it\'s for next class. Nobody was a genius tonight. Weeks ago, on a quiet afternoon, somebody wrote down what we have. After Lab thirty-eight, that somebody is you.',
-          cues: { forty5: 'forty', lights5: 'lights', writes5: 'writes', did5: 'did', chg5: 'changed', nxt5: 'next', gen5: 'genius', quiet5: 'quiet', thirtyeight5: 'thirtyeight' },
+          say: 'Two forty. The second floor\'s lights come on. Forty minutes, and the technician writes down what was wrong and what they did. What changed? That\'s the storm\'s last question, and it\'s for next class. Nobody was a genius tonight. Weeks ago, on a quiet afternoon, somebody wrote down what we have. And every time something moved, they fixed the page. After Lab thirty-eight, that somebody is you.',
+          cues: { forty5: 'forty', lights5: 'lights', writes5: 'writes', did5: 'did', chg5: 'changed', nxt5: 'next', gen5: 'genius', quiet5: 'quiet', thirtyeight5: 'thirtyeight', fixed5: 'fixed' },
           sfx: [['chime', 'lights5'], ['thud', 'did5']],
         },
       ],
@@ -1008,8 +1020,8 @@ const LESSON_3_1 = {
       beats: [
         // b0
         {
-          say: 'Here\'s the map again. Today: four kinds of diagram, the same network by layer, the inventory, IP addresses, service-level agreements, and wireless surveys. All six done.',
-          cues: { here: 'map', d1: 'four', d2: 'layer', d3: 'inventory', d4: 'addresses', d5: 'servicelevel', d6: 'wireless', done0: 'done' },
+          say: 'Here\'s the map again, and this time, each page has its question. Diagrams: where is it, and how does traffic flow? The layers: which ports, which VLANs, which subnets? The inventory: what is it, and who replaces it? IP addresses: who has which, and what\'s free? Service levels: what were we promised? And wireless surveys: where does the signal reach? Match the question to the page, and you\'ve got today.',
+          cues: { here: 'map', d1: 'diagrams', d2: 'layers', d3: 'inventory', d4: 'addresses', d5: 'levels', d6: 'wireless', done0: 'match' },
           sfx: [['pop', 'done0']],
         },
         // b1
@@ -1034,14 +1046,12 @@ const LESSON_3_1 = {
         lineCues: { l38: { desc: 'd38', opens: 'o38' } },
         labDesc: { 'ch3-1-draw-it-three-ways': 'Evening 2 · draw what\'s there' },
         videoShort: { 2: 'Changing it safely' },
-        // the plan's rowPulse, plus Lab 38's row standing in for three glows the panel has no cue left for: per3b (item 4),
-        // war5b (the panel's outline) and sta5b (item 1)
-        rowPulse: { calc0: 'p', file1: 'l38', sv1: 'l38', keep1: 'l38', core2b: 'l38', drw3: 'l38', per3b: 'l38', war5b: 'l38', sta5b: 'l38', hin5b: 'l38', quiz6: 'next', there6: 'next', parts6: 'p' },
+        rowPulse: { calc0: 'p', file1: 'l38', sv1: 'l38', keep1: 'l38', papers1: 'l38', core2b: 'l38', both2b: 'l38', sta5b: 'l38', per3b: 'l38', tech4: 'l38', quiz6: 'next', there6: 'next', parts6: 'p' },
         descAppend: {
-          l38: { d: [['saves brightwater-3-1-docs.pkt · Lab 39 opens it', 'saves1', 1]], p: [[' · saves …3-1-docs', 'saves1', 1]] },
+          l38: { d: [['saves brightwater-3-1-docs.pkt · Lab 39 opens it', 'saves1', 1]], p: [] },
           next: { d: [[' · starts with one short command', 'cmd6']], p: [['First: one short command', 'cmd6', 1]] },
         },
-        phoneOpens: { l38: 'opens …2-4-healthy.pkt' },
+        phoneLabExtra: { l38: ['saves brightwater-3-1-docs.pkt', 'saves1'] },
         // the blank second line takes the phone's typed "First: one short command"
         rowDesc: { next: { p: ['Changing it safely', ' '] } },
         // the item numbers are Lab 38's own step numbers; the fourth value is the item's glow cue
@@ -1049,20 +1059,20 @@ const LESSON_3_1 = {
           lab: 'ch3-1-draw-it-three-ways',
           title: 'What you\'ll do in Lab 38',
           titleCue: 'i1b',
-          outlineCue: 'panel0',
+          outlineCue: 'l38',
           previewItems: true,
-          items: [['1 · Layer 1: CDP, interfaces status', 'i1b', undefined, 'gear5b'], ['2 · Layer 2: VLANs, trunks, twice', 'i2b'], ['3 · Layer 3: subnets, gateways', 'i3b', undefined, 'two2b'], ['4 · Inventory: show version, twice', 'i4b', undefined, 'tab3b'], ['5 · Addresses: show ip dhcp binding', 'i5b'], ['6 · Trace Floor2PC, page by page', 'i6b']],
+          items: [['1 · Layer 1: CDP, interfaces status', 'i1b', undefined, 'sta5b'], ['2 · Layer 2: VLANs, trunks', 'i2b', undefined, 'both2b'], ['3 · Layer 3: subnets, gateways', 'i3b', undefined, 'two2b'], ['4 · Inventory: show version', 'i4b', undefined, 'tab3b'], ['5 · Addresses: show ip dhcp binding', 'i5b', undefined, 'n5b'], ['6 · Trace Floor2PC, page by page', 'i6b', undefined, 'agree4']],
         },
         // one reminder at a time in the panel's notes place (each leaves when the next arrives)
         footNotes: [
-          { d: '5 subnets here, not 2', p: ['5 subnets here, not 2'], cue: 'n0b' },
-          { d: 'CoreSW\'s rack place: Lab 36\'s drawing', p: ['CoreSW\'s rack place: Lab 36\'s drawing'], cue: 'n2b' },
-          { d: 'IDF2SW: IDF-2, U5', p: ['IDF2SW: IDF-2, U5'], cue: 'n3b' },
-          { d: 'No warranty date? Write unknown', p: ['No warranty date? Write unknown'], cue: 'n4b', glowCue: 'unk3b' },
-          { d: 'Jack and port: Lab 35\'s port map', p: ['Jack and port: Lab 35\'s port map'], cue: 'n5b', glowCue: 'keep4b' },
+          { d: 'Beside you: Lab 35 port map, Lab 36 rack', p: ['Beside you: Lab 35 port map, Lab 36 rack'], cue: 'papers1', glowCue: 'rack1' },
           { d: 'CDP: no PCs, no servers', p: ['CDP: no PCs, no servers'], cue: 'n6b' },
-          { d: 'PCs, servers: interfaces status', p: ['PCs, servers: interfaces status'], cue: 'n7b' },
-          { d: 'IDF2SW\'s passwords: hints, steps 2, 4', p: ['IDF2SW\'s passwords: hints, steps 2, 4'], cue: 'n8b', glowCue: 'rep5b' },
+          { d: 'PCs, servers: from the canvas', p: ['PCs, servers: from the canvas'], cue: 'n7b' },
+          { d: 'Passwords: in the lab\'s hints', p: ['Passwords: in the lab\'s hints'], cue: 'n8b', glowCue: 'rep5b' },
+          { d: '5 subnets here, not 2', p: ['5 subnets here, not 2'], cue: 'n0b' },
+          { d: 'No warranty date? Write unknown', p: ['No warranty date? Write unknown'], cue: 'n4b', glowCue: 'unk3b' },
+          { d: 'Half are leases, half set by hand', p: ['Half are leases, half set by hand'], cue: 'n5b' },
+          { d: 'Beside you: Lab 35 port map, Lab 36 rack', p: ['Beside you: Lab 35 port map, Lab 36 rack'], cue: 'i6b' },
         ],
       },
       beats: [
@@ -1073,30 +1083,25 @@ const LESSON_3_1 = {
         },
         // b1
         {
-          say: 'Evening two is Lab thirty-eight, Draw It Three Ways, about fifty minutes. It opens the file you saved at the end of Lab thirty-seven, brightwater two dash four dash healthy. First, save a copy as brightwater three dash one dash docs, because the next lab opens that one.',
-          cues: { l38: 'thirtyeight', d38: 'fifty', file1: 'file', sv1: 'saved', o38: 'healthy', saves1: 'copy', keep1: 'next' },
+          say: 'Evening two is Lab thirty-eight, Draw It Three Ways, about fifty minutes. It opens the file you saved at the end of Lab thirty-seven, brightwater two dash four dash healthy. First, save a copy as brightwater three dash one dash docs, because the next lab opens that one. And keep two papers beside you: your port map from Lab thirty-five, and your rack drawing from Lab thirty-six.',
+          cues: { l38: 'thirtyeight', d38: 'fifty', file1: 'file', sv1: 'saved', o38: 'healthy', saves1: 'copy', keep1: 'next', papers1: 'papers', map1: 'map', rack1: 'rack' },
         },
         // b2
         {
-          say: 'You\'ll start on CoreSW: ask it what\'s plugged in where, and draw layer one. Then VLANs and trunks, on both switches, for layer two. Then subnets and gateways for layer three. Your drawing will be bigger than mine: CoreSW has five subnets, not two.',
-          cues: { core2b: 'coresw', i1b: 'plugged', i2b: 'vlans', i3b: 'subnets', n0b: 'bigger', two2b: 'five' },
+          say: 'Layer one starts on CoreSW. Show CDP neighbors won\'t list the PCs and servers, because they don\'t introduce themselves. For those, look at the canvas, and use show interfaces status for the speed. Layer two is VLANs and trunks, on both switches. IDF2SW will ask for the passwords you set in Lab thirty-seven, and the hint in that step repeats them.',
+          cues: { core2b: 'coresw', i1b: 'one', i2b: 'vlans', n6b: 'cdp', n7b: 'canvas', sta5b: 'status', both2b: 'both', n8b: 'passwords', rep5b: 'repeats' },
         },
         // b3
         {
-          say: 'Then the paper part. Show version, on both switches, fills your inventory table. CoreSW\'s place is in your rack drawing from Lab thirty-six. IDF2SW is at U five, from today. And if you don\'t know when a warranty ends, write unknown. That\'s an honest answer, and it tells the next person what to find out.',
-          cues: { i4b: 'version', tab3b: 'table', n2b: 'place', drw3: 'drawing', n3b: 'five', n4b: 'warranty', unk3b: 'unknown', per3b: 'person' },
+          say: 'Layer three is subnets and gateways, and yours will be bigger than mine: CoreSW has five subnets, not two. Then show version, on both switches, fills your inventory table. If you don\'t know when a warranty ends, write unknown. That\'s an honest answer, and it tells the next person what to find out.',
+          cues: { i4b: 'version', tab3b: 'table', n4b: 'warranty', unk3b: 'unknown', per3b: 'person', i3b: 'three', n0b: 'bigger', two2b: 'five' },
         },
         // b4
         {
-          say: 'The DHCP bindings fill your address sheet. And for the last step, you trace Floor2PC through every page you made. Its jack and panel port are in your port map from Lab thirty-five, so keep that beside you.',
-          cues: { i5b: 'bindings', i6b: 'trace', n5b: 'port', keep4b: 'beside' },
+          say: 'The DHCP bindings fill half of your address sheet. The other half is the static addresses, the ones you set by hand in earlier labs. And for the last step, you trace Floor2PC through every page you made. If all the pages agree, you could hand them to that technician, at two in the morning.',
+          cues: { i5b: 'bindings', i6b: 'trace', n5b: 'static', agree4: 'agree', tech4: 'technician' },
         },
         // b5
-        {
-          say: 'Two warnings. Show CDP neighbors only lists Cisco devices that announce themselves: switches, phones, access points. So the PCs and servers won\'t be there. For those, use show interfaces status. And IDF2SW will ask for the passwords you set in Lab thirty-seven. The hints in steps two and four repeat them.',
-          cues: { war5b: 'warnings', n6b: 'cdp', gear5b: 'access', n7b: 'servers', sta5b: 'status', n8b: 'passwords', hin5b: 'hints', rep5b: 'repeat' },
-        },
-        // b6
         {
           say: 'Leave the chapter quiz until after next class. It covers both parts. Next time, somebody types one short command at ten in the morning, and the whole second floor goes quiet. I\'ll see you there.',
           cues: { quiz6: 'quiz', next: 'class', parts6: 'parts', cmd6: 'command', there6: 'quiet' },

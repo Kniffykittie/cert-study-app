@@ -1,0 +1,183 @@
+
+## open b0
+SAY: It's two o'clock in the morning. A storm has knocked out the power at Brightwater's headquarters, long enough to empty the batteries. When it comes back, the second floor's network doesn't. No phones up there, no Wi-Fi, no computers. And the technician on call tonight has never been inside this building.
+cues changed: none
+
+## closer b1
+SAY: Here's the one for IDF-2. The patch panel, at U seven. Our switch, IDF2SW, at U five. The fiber panel at three, and the battery backup at the bottom. So you can plan. Is there space for one more switch? Is there a free outlet on the PDU, the rack's power strip? And is there room for the air to move?
+cues changed: none
+
+## closer b2
+SAY: And you can talk to somebody who's standing there. You both have the same drawing. You say: the switch at U five. And their hand goes to the right box. What it leaves out is where each cable goes after it leaves the rack.
+cues changed: leaves2: 'leaves' NEW
+
+## trace b0
+SAY: Let me show you all four working together. It's an ordinary day, and a vet calls. Floor2PC, the computer in room two-fourteen, can't reach the records server. Everybody else can. Only this PC can't. Four documents, four questions, and one fault to find.
+cues changed: pc0: 'floor2pc' NEW
+
+## layers b2
+SAY: What does it leave out? VLANs, and IP addresses. It helps you spot a missing cable, or a link that's slower than it should be. But say somebody puts Floor2PC's port in VLAN thirty, and the line between the switches isn't set up to carry thirty. The cable's perfect, the link light is on, and the PC is still cut off. This page won't show you why.
+cues changed: none
+
+## layers b4
+SAY: Two more things from chapter two point two go here. Port channels: several links bundled into one. And what spanning tree decided: which switch is the root, and which port is blocked. So you open this page to see how far a VLAN reaches, or where a loop could form. What does it leave out? Routing. You can see VLAN ten and VLAN twenty. You can't see how anything gets from one to the other.
+cues changed: none
+
+## layers b5
+SAY: Layer three, and the picture comes apart. The boxes are now subnets, and each one matches a VLAN. Ten dot sixty-one dot ten holds StaffPC2 and Floor2PC. Ten dot sixty-one dot twenty holds ExamPC2. CoreSW stands between them. It's a switch that can also route, so it's the gateway you saw on the logical diagram. The phones have a subnet too, left off here. What does it leave out? Ports and cables.
+cues changed: two5: 'left' (was 'small'), matches5: 'matches' NEW, routes5: 'route' NEW
+
+## layers b6
+SAY: Now look again, because a box is missing. IDF2SW was on the first two pages. It's still plugged in, and it's still working. So why isn't it on the layer three diagram? Don't think about where it is. Think about what this page is for.
+cues changed: for6: 'page' NEW
+
+## layers b7
+SAY: Because it doesn't route. Layer three shows how packets get from one subnet to another, and that's CoreSW's job. IDF2SW only moves frames along, inside a VLAN. It does have an address, dot three, so we can manage it. So if you draw it on this page at all, draw it like the PCs: one more host in the ten subnet. That's how you'll do it in Lab thirty-eight.
+cues changed: got6: 'thirtyeight' (was 'got'), dot7: 'three#2' NEW, draw7: 'draw' NEW
+cues REMOVED: does6
+
+## commands b1
+SAY: I'll give you one to learn for each layer. Layer one: show CDP neighbors. Cisco devices introduce themselves to whatever they're plugged into, and this command lists them, with the port. For other vendors, it's show LLDP neighbors. Show interfaces status adds each port's speed. One trap I'd watch for: CDP and LLDP work at layer two. But sort a command by what it tells you. Ports and cables? That goes on the layer one page.
+cues changed: cab1: 'introduce' (was 'cables'), tell1: 'tells' (was 'tell'), learn1: 'learn' NEW
+
+## commands b2
+SAY: Layer two: learn show VLAN brief, each VLAN and its ports. The helper is show interfaces trunk, what each trunk carries. Layer three: learn show IP route, the subnets. The helper is show IP interface brief, the gateway addresses. So the three to learn are CDP neighbors, VLAN brief, IP route. In Lab thirty-eight, you'll run all of these except the LLDP one.
+cues changed: one2: 'learn#3' (was 'one'), lldp2: 'lldp' NEW
+
+## commands b3
+SAY: There are also discovery tools that ask every device for you, and draw a first version. But somebody still has to check it, and add what a tool can't see, like a cable's category, or which room it goes to.
+cues changed: cat3: 'category' NEW
+
+## record b3
+SAY: You'll also hear a bigger name: configuration management database, or CMDB. Careful: here, configuration means more than a switch's settings. It's the inventory, plus how the pieces depend on each other. IDF2SW hangs off CoreSW, and the second floor's phones hang off IDF2SW. So if that switch fails, you can see who's going to call you.
+cues changed: lng3: 'bigger' (was 'longer'), plus3: 'inventory' NEW
+
+## license b1
+SAY: They're counted in different ways too: per device, per user, or per feature. So the inventory answers a money question. Say you paid for twenty seats. A seat is one user, or one device, that's allowed to use it. And twenty-three people use it. The vendor's audit will find that. Or only twelve use it, and you're wasting money every year.
+cues changed: seat1: 'seat' NEW
+
+## license b2
+SAY: Here's the one that bites quietly. The clinic's firewall has a signature subscription. Signatures are descriptions of known attacks, and new ones arrive all the time. Say nobody renews it. The firewall doesn't stop. Traffic keeps passing, and everything looks fine. But no new signatures arrive, so a new attack can walk straight through. The early warning was a date, sitting in the inventory.
+cues changed: learns2: 'signatures' (was 'learns'), nosig2: 'signatures#2' NEW
+
+## license b3
+SAY: Now the hardware. New equipment usually comes with a warranty: the maker's promise to repair or replace it if it fails, until a certain date. A support contract is something you pay for on top. It can add software updates, engineers you can call, and a faster replacement.
+cues changed: none
+cues REMOVED: end3, con3
+
+## license b4
+SAY: How fast is faster? That's the level you bought. Next business day, the level we bought for IDF2SW: call on a Friday morning, and the new switch arrives on Monday. Around the clock with four-hour replacement costs more, but the new one comes within about four hours, even if you call at three in the morning.
+cues changed: ours4: 'bought#2' NEW
+
+## flaw b4 (NEW BEAT) [exam pin]
+SAY: On the exam: which devices run this version, or how fast will this one be replaced? That's the asset inventory. A license you have to renew is a subscription. One you buy once is perpetual.
+cues changed: run4: 'run' NEW, inventory4: 'inventory' NEW, renew4: 'renew' NEW, perpetual4: 'perpetual' NEW
+
+## ipam b0
+SAY: I want to stop for a moment, because you're halfway. The diagrams find the box. The layer views show how it's connected. The inventory tells you who made it, and who replaces it. If those three feel different now, you're in good shape. If they still blur together, start tonight with page two's worked example. Next, addresses.
+cues changed: blur0: 'blur' NEW
+
+## ipam b3
+SAY: They have the same address. Dot forty sits inside CoreSW's DHCP pool, or scope: the addresses it hands out by itself. And the tablet already had it. It was only asleep when somebody checked. No answer doesn't mean nobody's home. So now a computer sends its ARP question, who has dot forty, and both of them answer. Traffic goes to one, then the other, and each keeps dropping out.
+cues changed: none
+
+## ipam b4
+SAY: What was missing is IPAM, IP address management: one record of every subnet and every address. For each subnet, it lists the network and its mask, the VLAN, what it's for, the gateway, which part DHCP hands out, and who has each static address. And it tells you how full it is.
+cues changed: none
+
+## ipam b6
+SAY: So, the printer. Here are three offers. Dot forty-one. Dot six. Or dot twelve. Which one would you give it? Hold each one against the page. Whose range is it in? And does somebody have it already?
+cues changed: range6: 'range' NEW, have6: 'have' NEW
+
+## ddi b1
+SAY: So bigger networks use an IPAM tool, often sold as one product called DDI: DNS, DHCP, and IPAM. Don't mix up the last two. DHCP hands out addresses. IPAM keeps the record of all of them, the static ones too. It also scans for addresses nobody wrote down, remembers who had one last Tuesday, and stops you from planning two subnets that overlap.
+cues changed: leases1: 'record' (was 'leases'), hands1: 'hands' NEW, static1: 'static' NEW
+
+## ddi b2
+SAY: My favorite is the warning. Say it tells you that a subnet is ninety-two percent full. Nothing is broken yet. You've got time to make room, or plan a second subnet. Wait until it's really full, and the next laptop gets no lease. It gives itself a one sixty-nine dot two fifty-four address, and can't reach anything it needs.
+cues changed: reaches2: 'reach' (was 'reaches')
+
+## sla b5
+SAY: This is the pair people mix up, so I'll pull them apart. Response: somebody has answered, and taken the ticket. Resolution: it works again. So fifteen minutes after your call, the line can still be down, and the promise is kept. One more thing: your own team can be the provider too. Promise the clinic fifteen minutes, and that ticket goes to the top of your list.
+cues changed: none
+
+## sla b6
+SAY: The rest, you only need to recognize. Performance: the most latency, or delay, and the most packet loss you should see. Support hours, and who to escalate to: who comes in when the first person can't solve it. A monthly report. And service credits, money off the bill when they miss a target.
+cues changed: none
+
+## nines b3
+SAY: People call ninety-nine point nine three nines. You may also see it per year. I wouldn't learn a table. Learn one line: three nines, forty-three minutes a month. Twelve of those is almost nine hours a year. Then move by ten. Four nines: divide by ten, and it's about fifty-three minutes. Five nines, divide again: about five minutes.
+cues changed: less3: 'ten#2' (was 'less'), twelve3: 'twelve' NEW
+
+## fifty b0
+SAY: Here's the kind of question to be ready for. Last month, our line was down for fifty minutes in all. Twenty of them were on a Sunday, at two in the morning, while the provider did planned work. The other thirty were on a Wednesday afternoon, with a full waiting room.
+cues changed: exam0: 'question' (was 'exam')
+
+## fifty b1
+SAY: The SLA says ninety-nine point nine percent a month, and that's forty-three minutes. It also says: not counting the maintenance window, the hours agreed in advance for planned work. Ours is Sundays, from one to three. So, fifty minutes down. Did the provider break the promise? Before you compare, look at which minutes count.
+cues changed: count1: 'count' NEW
+
+## links b1
+SAY: Add a second line. Say line one is down point one percent of the time: one part in a thousand. Line two, the same. You only lose the internet when both are down at the same moment. That's a thousandth of a thousandth: one in a million. Four nines allows a hundred in a million. So two ordinary lines beat it, a hundred times over.
+cues changed: hundred1: 'hundred#2' (was 'hundred'), part1: 'thousand' NEW, hunm1: 'hundred' NEW
+
+## agreements b0
+SAY: The SLA has four relatives, and any of them can turn up as an answer choice. The EULA, the end user license agreement: you accept it when you install software. The MOU, a memorandum of understanding: two partners write down what each intends to do. Say, Brightwater and an animal shelter plan a vaccination day together. Unlike an SLA, there's no measured target, and no credit if somebody's late.
+cues changed: unlike0: 'unlike' NEW, target0: 'target' NEW, credit0: 'credit' NEW
+cues REMOVED: names0
+
+## signal b0
+SAY: The last page in the binder is a picture of something you can't see: Wi-Fi coverage. To read it, you need one kind of number. How strong is the signal when it arrives? A device reports that as RSSI, received signal strength indicator, and it's usually given in dBm: decibels, compared with one milliwatt.
+cues changed: none
+
+## signal b4
+SAY: One more number goes with it. There's always some radio noise, and the signal has to stand out above it. That gap is the signal-to-noise ratio, SNR. Signal at minus sixty-five, noise at minus ninety: a gap of twenty-five dB. Aim for twenty-five or more. Now raise the noise to minus seventy. The same signal, but the gap is only five, and the connection struggles.
+cues changed: count4: 'gap#2' (was 'count'), targ4: 'aim' (was 'target'), noisy4: 'raise' (was 'noisy'), same4: 'same' NEW, struggles4: 'struggles' NEW
+
+## signal b5 [exam pin]
+SAY: On the exam: signal strength is in dBm, it's negative, and closer to zero is stronger. For voice, look for minus sixty-seven or better.
+cues changed: none
+
+## surveys b0
+SAY: A wireless survey, or site survey, predicts, or measures, how Wi-Fi behaves in a real building. A floor plan alone won't tell you, because walls, metal shelves, and even people get in the way of the signal. There are three kinds. One predicts, one listens, and one connects.
+cues changed: before0: 'predicts#2' (was 'before'), listens0: 'listens' NEW, connects0: 'connects' NEW
+
+## surveys b2
+SAY: Passive usually comes once the access points are up. You walk the building with a survey tool that only listens. It hears each access point around you: how strong, how noisy, on which channel. That's how you find a weak corner, interference, or a rogue access point, one that nobody approved.
+cues changed: none
+
+## surveys b4 (NEW BEAT) [exam pin]
+SAY: On the exam: a floor plan and software, nothing installed yet: predictive. Walk around and only listen: passive. Join the network, and measure how fast it really is: active.
+cues changed: pred4: 'predictive' NEW, pass4: 'passive' NEW, act4: 'active' NEW
+
+## final b5
+SAY: Two forty. The second floor's lights come on. Forty minutes, and the technician writes down what was wrong and what they did. What changed? That's the storm's last question, and it's for next class. Nobody was a genius tonight. Weeks ago, on a quiet afternoon, somebody wrote down what we have. And every time something moved, they fixed the page. After Lab thirty-eight, that somebody is you.
+cues changed: fixed5: 'fixed' NEW
+
+## next b0
+SAY: Here's the map again, and this time, each page has its question. Diagrams: where is it, and how does traffic flow? The layers: which ports, which VLANs, which subnets? The inventory: what is it, and who replaces it? IP addresses: who has which, and what's free? Service levels: what were we promised? And wireless surveys: where does the signal reach? Match the question to the page, and you've got today.
+cues changed: d1: 'diagrams' (was 'four'), d2: 'layers' (was 'layer'), d5: 'levels' (was 'servicelevel'), done0: 'match' (was 'done')
+
+## homework b1
+SAY: Evening two is Lab thirty-eight, Draw It Three Ways, about fifty minutes. It opens the file you saved at the end of Lab thirty-seven, brightwater two dash four dash healthy. First, save a copy as brightwater three dash one dash docs, because the next lab opens that one. And keep two papers beside you: your port map from Lab thirty-five, and your rack drawing from Lab thirty-six.
+cues changed: papers1: 'papers' NEW, map1: 'map' NEW, rack1: 'rack' NEW
+
+## homework b2
+SAY: Layer one starts on CoreSW. Show CDP neighbors won't list the PCs and servers, because they don't introduce themselves. For those, look at the canvas, and use show interfaces status for the speed. Layer two is VLANs and trunks, on both switches. IDF2SW will ask for the passwords you set in Lab thirty-seven, and the hint in that step repeats them.
+cues changed: i1b: 'one' (was 'plugged'), n6b: 'cdp' NEW, n7b: 'canvas' NEW, sta5b: 'status' NEW, both2b: 'both' NEW, n8b: 'passwords' NEW, rep5b: 'repeats' NEW
+cues REMOVED: i3b, n0b, two2b
+
+## homework b3
+SAY: Layer three is subnets and gateways, and yours will be bigger than mine: CoreSW has five subnets, not two. Then show version, on both switches, fills your inventory table. If you don't know when a warranty ends, write unknown. That's an honest answer, and it tells the next person what to find out.
+cues changed: i3b: 'three' NEW, n0b: 'bigger' NEW, two2b: 'five' NEW
+cues REMOVED: n2b, drw3, n3b
+
+## homework b4
+SAY: The DHCP bindings fill half of your address sheet. The other half is the static addresses, the ones you set by hand in earlier labs. And for the last step, you trace Floor2PC through every page you made. If all the pages agree, you could hand them to that technician, at two in the morning.
+cues changed: n5b: 'static' (was 'port'), agree4: 'agree' NEW, tech4: 'technician' NEW
+cues REMOVED: keep4b
+
+## homework b5
+SAY: Leave the chapter quiz until after next class. It covers both parts. Next time, somebody types one short command at ten in the morning, and the whole second floor goes quiet. I'll see you there.
+cues changed: quiz6: 'quiz' NEW, next: 'class' NEW, parts6: 'parts' NEW, cmd6: 'command' NEW, there6: 'quiet' NEW
+cues REMOVED: war5b, n6b, gear5b, n7b, sta5b, n8b, hin5b, rep5b

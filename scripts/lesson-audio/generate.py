@@ -93,6 +93,7 @@ SPOKEN = [
     (r'\bVA\b', 'V eh'), (r'\bIDF2SW\b', 'I D F two switch'), (r'\bASHRAE\b', 'ash-ray'), (r'\b([Dd])emarc\b', r'\1ee-mark'),
     (r'\bA (feed|side|and B)\b', r'eh \1'), (r'\b(switch|equipment|gear|it|devices|they) live\b', r'\1 liv'), (r'\b[Tt]wo A, (zero|port)\b', r'two eh, \1'),
     # chapter 3.1 (processes and procedures)
+    (r'\bEOL\b', 'E O L'), (r'\bEOS\b', 'E O S'), (r'\btwelve use it\b', 'twelve yooz it'),
     (r'\bF A zero\b', 'F eh zero'), (r'\bIPAM\b', 'eye-pam'), (r'\bMOU\b', 'M O U'), (r'\bAUP\b', 'eh U P'),
     (r'\bwith lead\b', 'with led'), (r'\bLead stops\b', 'Led stops'), (r'\babout the lead\b', 'about the led'),
     (r"\bYou'd use\b", "You'd yooz"), (r'\bVendors use\b', 'Vendors yooz'), (r'\bFor those, use\b', 'For those, yooz'), (r'\bjack use\?', 'jack yooz?'),

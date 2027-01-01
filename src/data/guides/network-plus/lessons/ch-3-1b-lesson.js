@@ -22,7 +22,7 @@ const LESSON_3_1B = {
   partTitle: 'Changing it safely',
   blurb: 'How to change a network without breaking it, starting with one short command that takes a whole floor down. End of life versus end of support, and retiring a switch so that nothing is left behind. Patches, operating systems, and firmware: reading the release notes, checking the hash, and updating one device first. A change ticket from the request to the closing note, with a backout plan, plus standard, normal, and emergency changes. Production, backup, and golden configurations, running versus startup, and finding drift. And last, which document or process fits which need.',
   // the plan's estimate until recording (5,394 words at about 152 a minute)
-  minutes: 30,
+  minutes: 32,
   readyCheck: [
     {
       q: 'A switch model went end of life last month. Its support ends in two years. Today someone publishes a new flaw in it. What can you expect?',
@@ -184,7 +184,7 @@ const LESSON_3_1B = {
         minutesCue: 'mins',
         doneParts: true,
         donePop: 'last',
-        recap: { part: 0, chips: [['2A-01 → Fa0/1', 'jack0'], ['99.9% ≈ 43 min', 'uptime0'], ['−67 dBm', 'surveys0']] },
+        recap: { part: 0, chips: [['jack 2A-01 → Fa0/1', 'jack0'], ['99.9% ≈ 43 min', 'uptime0'], ['−67 dBm', 'surveys0']] },
         itemCues: ['i1', 'i2', 'i3', 'i4', 'i5'],
         brightenCues: { today: 1, have0: 0 },
       },
@@ -259,18 +259,18 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'End of life, E O L, comes first. The vendor stops making the product, selling it, or developing it. That sounds final, but your switch doesn\'t notice. It keeps working, and support and updates usually continue for a while.',
-          cues: { eol1: 'o', selling1: 'selling', final1: 'final', working1: 'working', continue1: 'continue' },
+          say: 'End of life, EOL, comes first. The vendor stops making the product, selling it, or developing it. That sounds final, but your switch doesn\'t notice. It keeps working, and support and updates usually continue for a while.',
+          cues: { eol1: 'eol', selling1: 'selling', final1: 'final', working1: 'working', continue1: 'continue' },
         },
         // b2
         {
-          say: 'End of support, E O S, comes later, often years later. That\'s the day the help stops. No more software fixes or security patches. No technical support. And no replacement hardware.',
-          cues: { eos2: 'o', later2: 'later', stops2: 'stops', fixes2: 'fixes', technical2: 'technical', replacement2: 'replacement' },
+          say: 'End of support, EOS, comes later, often years later. That\'s the day the help stops. No more software fixes or security patches. No technical support. And no replacement hardware.',
+          cues: { eos2: 'eos', later2: 'later', stops2: 'stops', fixes2: 'fixes', technical2: 'technical', replacement2: 'replacement' },
         },
         // b3
         {
-          say: 'Here\'s the memory aid I use. At end of life, it leaves the store. Some vendors call that date end of sale, and some even shorten it to E O S, so read the words, not the letters. At end of support, nobody picks up the phone. The store first, the help last.',
-          cues: { store3: 'store', sale3: 'sale', eos3: 'o', letters3: 'letters', phone3: 'phone', first3: 'first', last3: 'last' },
+          say: 'Here\'s the memory aid I use. At end of life, it leaves the store. At end of support, nobody picks up the phone. The store first, the help last. One warning, once you have that: some vendors call the first date end of sale, and some even shorten it to EOS too. So read the words, not the letters.',
+          cues: { store3: 'store', sale3: 'sale', eos3: 'eos', letters3: 'letters', phone3: 'phone', first3: 'first', last3: 'last' },
         },
         // b4
         {
@@ -320,8 +320,8 @@ const LESSON_3_1B = {
         },
         // b3
         {
-          say: 'Step three is the one people skip: erase it. A device\'s configuration can hold passwords, keys, and the S N M P community, which works like a password for monitoring tools. On a router, V P N secrets too. And some Cisco passwords are only scrambled. Anyone can unscramble those in seconds.',
-          cues: { three3: 'three', configuration3: 'configuration', passwords3: 'passwords', keys3: 'keys', community3: 'community', tools3: 'tools', vpn3: 'v#1', scrambled3: 'scrambled', seconds3: 'seconds' },
+          say: 'Step three is the one people skip: erase it. A device\'s configuration can hold passwords, keys, and the SNMP community, which works like a password for monitoring tools. On a router, VPN secrets too. And some Cisco passwords are only scrambled. Anyone can unscramble those in seconds.',
+          cues: { three3: 'three', configuration3: 'configuration', passwords3: 'passwords', keys3: 'keys', community3: 'community', tools3: 'tools', vpn3: 'vpn', scrambled3: 'scrambled', seconds3: 'seconds' },
         },
         // b4
         {
@@ -330,8 +330,8 @@ const LESSON_3_1B = {
         },
         // b5
         {
-          say: 'So erase both, restart it, and it comes up blank. A server\'s disk needs more thought, and there are three levels. Clear means you overwrite it. Purge goes deeper, so that even a specialist lab can\'t get the data back. And destroy means you shred it, or crush it. The more private the data, the further down that list you go.',
-          cues: { both5: 'both', blank5: 'blank', disk5: 'disk', three5: 'three', clear5: 'clear', purge5: 'purge', lab5: 'lab', destroy5: 'destroy', private5: 'private' },
+          say: 'So erase both, restart it, and it comes up blank. Wiping a server\'s disk is called sanitizing, and it has three levels. Clear means you overwrite it. Purge goes deeper, with an erase command built into the drive, for example, so that even a specialist lab can\'t get the data back. And destroy means you shred it, or crush it. The more private the data, the further down that list you go.',
+          cues: { both5: 'both', blank5: 'blank', disk5: 'disk', three5: 'three', clear5: 'clear', purge5: 'purge', lab5: 'lab', destroy5: 'destroy', private5: 'private', sanitizing5: 'sanitizing' },
         },
         // b6
         {
@@ -340,7 +340,7 @@ const LESSON_3_1B = {
         },
         // b7
         {
-          say: 'Firewall rules and DNS names that mention it go. The diagrams lose a box. You take back its licenses. And you cancel its certificates, its digital I D, so nobody can pretend to be that switch.',
+          say: 'Firewall rules and DNS names that mention it go. The diagrams lose a box. You take back its licenses. And you cancel its certificates, its digital ID, so nobody can pretend to be that switch.',
           cues: { firewall7: 'firewall', diagrams7: 'diagrams', licenses7: 'licenses', certificates7: 'certificates', pretend7: 'pretend' },
         },
         // b8
@@ -356,8 +356,8 @@ const LESSON_3_1B = {
         },
         // b10
         {
-          say: 'In Lab forty, you\'ll do it on another old switch: OldSW, the original clinic\'s spare. You\'ll erase it, and work through every record that mentions it.',
-          cues: { forty10: 'forty', oldsw10: 'oldsw', erase10: 'erase', record10: 'record' },
+          say: 'In Lab forty, you\'ll do it yourself. You\'ll add an old switch, OldSW, and give it some old secrets. Then you\'ll erase it, and work through every record that mentions it.',
+          cues: { forty10: 'forty', oldsw10: 'oldsw', erase10: 'erase', record10: 'record', secrets10: 'secrets' },
         },
       ],
     },
@@ -370,8 +370,8 @@ const LESSON_3_1B = {
       beats: [
         // b0
         {
-          say: 'Now the equipment you\'re keeping. It runs software, and software needs looking after too. The exam names three kinds of update. You can tell them apart by asking which part of the device each one touches.',
-          cues: { keeping0: 'keeping', software0: 'software', three0: 'three', part0: 'part' },
+          say: 'Now the equipment you\'re keeping. It runs software, and software needs looking after too. The exam names three kinds of update. Two of them you can tell apart by where they live in the device. The third, by how small it is.',
+          cues: { keeping0: 'keeping', software0: 'software', three0: 'three', part0: 'live', small0: 'small' },
         },
         // b1
         {
@@ -380,7 +380,7 @@ const LESSON_3_1B = {
         },
         // b2
         {
-          say: 'Above that runs the operating system. On a Cisco switch it\'s one file, the I O S image, and the switch loads it from flash, its built-in storage, when it starts. An upgrade swaps that file for a newer version, often with new features.',
+          say: 'Above that runs the operating system. On a Cisco switch it\'s one file, the IOS image, and the switch loads it from flash, its built-in storage, when it starts. An upgrade swaps that file for a newer version, often with new features.',
           cues: { operating2: 'operating', file2: 'file', flash2: 'flash', starts2: 'starts', upgrade2: 'upgrade', swaps2: 'swaps', features2: 'features' },
         },
         // b3
@@ -414,8 +414,8 @@ const LESSON_3_1B = {
         },
         // b2
         {
-          say: 'Step two, assess. How bad is it? Advisories often carry a severity score, C V S S, from zero to ten. Nine and above is critical. Seven to eight point nine is high. Then ask what no score can answer: do we use the broken part? Say ours scores an eight, and we do use it. So it\'s soon, but not tonight.',
-          cues: { assess2: 'assess', score2: 'score', ten2: 'ten', critical2: 'critical', high2: 'high', broken2: 'broken', mark2: 'eight#2', do2b: 'do#2', soon2: 'soon' },
+          say: 'Step two, assess. How bad is it? Advisories often carry a severity score, CVSS, from zero to ten. Nine and above is critical. Seven to eight point nine is high. Nine is the one to remember. Then ask what no score can answer: do we use the broken part? Say ours scores an eight, and we do use it. So it\'s soon, but not tonight.',
+          cues: { assess2: 'assess', score2: 'score', ten2: 'ten', critical2: 'critical', high2: 'high', broken2: 'broken', mark2: 'eight#2', do2b: 'do#2', soon2: 'soon', rem2: 'remember' },
         },
         // b3
         {
@@ -443,18 +443,18 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'They\'d look the same in your downloads folder. So you run a hash tool, such as SHA two fifty-six. A hash is a fingerprint of a file. Put in a file of any size, and out comes a short code, always the same length.',
+          say: 'They\'d look the same in your downloads folder. So you run the file through a hash tool, such as SHA two fifty-six. A hash is a file\'s fingerprint. Put in a file of any size. Out comes a short code. And that code is always the same length.',
           cues: { same1: 'same', tool1: 'tool', fingerprint1: 'fingerprint', any1: 'any', code1: 'code', length1: 'length' },
         },
         // b2
         {
-          say: 'The same file always gives the same code. Now change one bit in it, from a one to a zero. You\'d expect the code to change a little. But look what comes out. A completely different code, from the first character to the last.',
-          cues: { same2: 'same', bit2: 'bit', zero2: 'zero', expect2: 'expect', comes2: 'comes', completely2: 'completely', different2: 'different', last2: 'last' },
+          say: 'The same file always gives the same code. Now watch. I change one bit in it, from a one to a zero. You\'d expect the code to change a little. But look what comes out. It\'s a completely different code. So even the smallest change shows.',
+          cues: { same2: 'same', bit2: 'bit', zero2: 'zero', expect2: 'expect', comes2: 'comes', completely2: 'completely', different2: 'different', last2: 'smallest' },
         },
         // b3
         {
-          say: 'And that\'s the check. The vendor publishes the code of the real file on its website. You work out yours, and compare the two. If they match, you have the exact file the vendor published, neither damaged nor altered. If they don\'t, delete it, and download it again.',
-          cues: { vendor3: 'vendor', website3: 'website', yours3: 'yours', compare3: 'compare', match3: 'match', damaged3: 'damaged', altered3: 'altered', delete3: 'delete', again3: 'again' },
+          say: 'And that\'s how you check a file\'s integrity. The vendor publishes the code of the real file on its website. You work out yours, and compare the two. If they match, you have the exact file the vendor published, neither damaged nor altered. If they don\'t, delete it, and download it again.',
+          cues: { vendor3: 'vendor', website3: 'website', yours3: 'yours', compare3: 'compare', match3: 'match', damaged3: 'damaged', altered3: 'altered', delete3: 'delete', again3: 'again', integrity3: 'integrity' },
           sfx: [['pop', 'match3']],
         },
         // b4
@@ -483,13 +483,13 @@ const LESSON_3_1B = {
         },
         // b2
         {
-          say: 'On a switch, that way back is often easy, because flash usually has room for both images. Leave the old one there. If the new one misbehaves, you tell the switch to start from the old file, and reload.',
-          cues: { flash2: 'flash', both2: 'both', leave2: 'leave', misbehaves2: 'misbehaves', old2b: 'old#2', reload2: 'reload' },
+          say: 'On a switch, that way back is often easy, if flash has room for both images. Check that first, and leave the old one there. If the new one misbehaves, you tell the switch to start from the old file, and reload.',
+          cues: { flash2: 'flash', both2: 'both', leave2: 'leave', misbehaves2: 'misbehaves', old2b: 'old#2', reload2: 'reload', check2: 'check' },
         },
         // b3
         {
-          say: 'Step seven, deploy: one device first, and then the rest. Today, CoreSW is the only one. But in Lab forty you\'ll plan an upgrade for both switches, and there the order matters. IDF2SW goes first, because one floor depends on it. CoreSW goes later, because everybody does. That way, a bad surprise hits one floor, and not the whole building.',
-          cues: { deploy3: 'deploy', only3: 'only', forty3: 'forty', both3: 'both', idf2sw3: 'idf2sw', later3: 'later', surprise3: 'surprise', whole3: 'whole' },
+          say: 'Step seven, deploy: one device first, and then the rest. Start where a surprise hurts least. In Lab forty, you\'ll plan it for both switches. IDF2SW goes first, because one floor depends on it. CoreSW goes later, because everybody does. That way, a mistake in how you do it hits one floor, and not the whole building.',
+          cues: { deploy3: 'deploy', only3: 'least', forty3: 'forty', both3: 'both', idf2sw3: 'idf2sw', later3: 'later', surprise3: 'mistake', whole3: 'whole' },
         },
         // b4
         {
@@ -514,8 +514,8 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'Let\'s rewind, to before that Tuesday, as if nobody had typed anything yet. This time, the printer gets a ticket: change request ten forty-two. The objective calls that request process tracking. The eight steps were only for software. These eight stages are for any change, and I\'ll stamp them one at a time.',
-          cues: { rewind1: 'rewind', typed1: 'typed', ticket1: 'ticket', ten1: 'ten', tracking1: 'tracking', steps1: 'steps', stages1: 'stages', stamp1: 'stamp' },
+          say: 'Let\'s rewind, to before that Tuesday, as if nobody had typed anything yet. This time, the printer gets a ticket: change request ten forty-two. Following that ticket, from the first request to the end, is what the objective calls request process tracking. It goes through eight stages. They\'re for any change, not only software, and I\'ll stamp them one at a time.',
+          cues: { rewind1: 'rewind', typed1: 'typed', ticket1: 'ticket', ten1: 'ten', tracking1: 'tracking', steps1: 'software', stages1: 'eight', stamp1: 'stamp' },
         },
         // b2
         {
@@ -525,8 +525,8 @@ const LESSON_3_1B = {
         },
         // b3
         {
-          say: 'Stage two, assess the risk and the impact. What could break, for whom, and for how long? Look at the drawing. The backbone trunk is the second floor\'s only way out. One mistake on it, and the whole floor is cut off until somebody undoes it. So write that on the ticket.',
-          cues: { assess3: 'assess', break3: 'break', drawing3: 'drawing', only3: 'only', mistake3: 'mistake', undoes3: 'undoes', write3: 'write', ticket3: 'ticket' },
+          say: 'Stage two, assess the risk and the impact. What could break, for whom, and for how long? Look at the backbone trunk, the line between the two switches. It has an allowed list, the VLANs it may carry: ten, twenty, and fifty. It\'s also the second floor\'s only way out. One mistake there, and the whole floor is cut off until somebody undoes it. So write that on the ticket.',
+          cues: { assess3: 'assess', break3: 'break', drawing3: 'backbone', only3: 'only', mistake3: 'mistake', undoes3: 'undoes', write3: 'write', ticket3: 'ticket', allowed3: 'allowed', tentwenty3: 'ten', fifty3: 'fifty' },
         },
         // b4
         {
@@ -535,7 +535,7 @@ const LESSON_3_1B = {
         },
         // b5
         {
-          say: 'Backout plan, rollback plan: two names for the same thing. You write it before the change, while you\'re calm and everything still works. Ours says: put the trunk\'s list back to ten, twenty, and fifty. If that isn\'t enough, restore the backups you made just before the change.',
+          say: 'Backout plan, rollback plan: two names for the same thing. You write it before the change, while you\'re calm and everything still works. Ours says: put the trunk\'s allowed list back to ten, twenty, and fifty. If that isn\'t enough, restore the backups you made just before the change.',
           cues: { rollback5: 'rollback', before5: 'before', calm5: 'calm', list5: 'list', enough5: 'enough', restore5: 'restore' },
         },
         // b6
@@ -550,7 +550,7 @@ const LESSON_3_1B = {
         },
         // b8
         {
-          say: 'Count the stamps. That\'s five stages, and nobody has typed a thing yet. In our first Tuesday, somebody started at stage six.',
+          say: 'Count the stamps. That\'s five stages, and nobody has typed a thing yet. On that Tuesday, somebody started at stage six.',
           cues: { stamps8: 'stamps', five8: 'five', typed8: 'typed', tuesday8: 'tuesday', six8: 'six' },
         },
       ],
@@ -569,8 +569,8 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'Now the backbone. And here\'s the weak spot in the plan. The third step was never typed out as a command. It\'s a sticky note, and it says: allow VLAN seventy on the backbone. So the technician types what that sounds like.',
-          cues: { backbone1: 'backbone', weak1: 'weak', third1: 'third', command1: 'command', sticky1: 'sticky', seventy1: 'seventy', types1: 'types', sounds1: 'sounds' },
+          say: 'Now the backbone. And here\'s the weak spot in the plan. One of those exact steps isn\'t exact. The third one is a sticky note, and it says: allow VLAN seventy on the backbone. So you type what that sounds like. Most people would.',
+          cues: { backbone1: 'backbone', weak1: 'weak', third1: 'third', command1: 'exact#2', sticky1: 'sticky', seventy1: 'seventy', types1: 'type', sounds1: 'sounds' },
         },
         // b2
         {
@@ -596,7 +596,7 @@ const LESSON_3_1B = {
         },
         // b6
         {
-          say: 'Now ping again. The first tries can still time out, for up to about half a minute, while spanning tree settles. Then it answers. If you chose to put it back, that\'s the right order: service first, reasons second.',
+          say: 'Now ping again. The first tries can still time out, for up to about half a minute, while spanning tree, the switches\' loop protection, settles. Then it answers. If you chose to put it back, that\'s the right order: service first, reasons second.',
           cues: { ping6: 'ping', first6: 'first', half6: 'half', settles6: 'settles', answers6: 'answers', service6: 'service', reasons6: 'reasons' },
           sfx: [['chime', 'answers6']],
         },
@@ -626,19 +626,19 @@ const LESSON_3_1B = {
         },
         // b3
         {
-          say: 'Now the old list is on the door again, and you want one more name on it. You met the command in chapter two point two: switchport trunk allowed vlan add seventy. One extra word, and all four are on the list.',
-          cues: { old3: 'old', name3: 'name', two3: 'two', switchport3: 'switchport', add3: 'add', extra3: 'extra', four3: 'four' },
+          say: 'Now the old list is on the door again, and you want one more name on it. You met the command in chapter two point two: switchport trunk allowed vlan add seventy. One extra word, and all four are on the list. In Lab thirty-nine, you\'ll type both: the line that breaks the floor, and the one that doesn\'t.',
+          cues: { old3: 'old', name3: 'name', two3: 'two', switchport3: 'switchport', add3: 'add', extra3: 'extra', four3: 'four', lab39: 'thirtynine' },
         },
         // b4
         {
-          say: 'The other end needs it too. IDF2SW gets VLAN seventy, its own end of the trunk, and the printer\'s port. Then both tests. Floor2PC answers. And Printer2 gets its address: ten dot sixty-one dot seventy dot twenty-one. Stages six and seven get their stamps.',
-          cues: { other4: 'other', own4: 'own', port4: 'port', tests4: 'tests', answers4: 'answers', address4: 'address', stamps4: 'stamps' },
+          say: 'The other end needs it too. So on IDF2SW, you create VLAN seventy, add it to that end of the trunk, and put the printer\'s port in it. Then both tests. Floor2PC answers. And Printer2 gets its address: ten dot sixty-one dot seventy dot twenty-one. Stages six and seven get their stamps.',
+          cues: { other4: 'other', own4: 'add', port4: 'port', tests4: 'tests', answers4: 'answers', address4: 'address', stamps4: 'stamps', create4: 'create' },
           sfx: [['pop', 'stamps4']],
         },
         // b5
         {
-          say: 'Could someone have stopped it earlier? Yes, at stage four. Nobody can check a sticky note. But put the exact command in the plan, and a reviewer can read it, and say: you forgot the word add. That\'s why the plan says exact.',
-          cues: { earlier5: 'earlier', four5: 'four', sticky5: 'sticky', exact5: 'exact', read5: 'read', forgot5: 'forgot', exact5b: 'exact#2' },
+          say: 'Could someone have stopped it earlier? Yes, at stage four. The plan was approved with a sticky note in it, and nobody can check a sticky note. But put the exact command in the plan, and a reviewer can read it, and say: you forgot the word add. That\'s why the plan says exact.',
+          cues: { earlier5: 'earlier', four5: 'four', sticky5: 'sticky', exact5: 'exact', read5: 'read', forgot5: 'forgot', exact5b: 'exact#2', approved5: 'approved' },
         },
         // b6
         {
@@ -648,7 +648,7 @@ const LESSON_3_1B = {
         },
         // b7
         {
-          say: 'And that\'s the list worth learning, so split it at the keyboard. Five before anybody types: request, assess, plan, approve, schedule. Three after: implement, verify, and close. If the exam asks you for the order, that\'s it.',
+          say: 'And that\'s the list worth learning, so split it at the keyboard. Five before anybody types: request, assess, plan, approve, schedule. Then three, once you start: implement, verify, and close. If the exam asks you for the order, that\'s it.',
           cues: { split7: 'split', five7: 'five', request7: 'request', assess7: 'assess', plan7: 'plan', approve7: 'approve', schedule7: 'schedule', three7: 'three', implement7: 'implement', verify7: 'verify', close7: 'close', order7: 'order' },
         },
       ],
@@ -692,8 +692,8 @@ const LESSON_3_1B = {
         },
         // b6
         {
-          say: 'So the request is the asking, and the change is the doing. Both live in the same ticketing system, and it knows when each one was opened, and when it was closed. Say your team promised that a new jack works within a day. That\'s a service level too, and this time, you\'re the provider.',
-          cues: { asking6: 'asking', doing6: 'doing', system6: 'system', opened6: 'opened', closed6: 'closed', day6: 'day', service6: 'service', provider6: 'provider' },
+          say: 'So the request is the asking, and the change is the doing. Both live in the same ticketing system, and it knows when each one was opened, and when it was closed. So you can see how long it took.',
+          cues: { asking6: 'asking', doing6: 'doing', system6: 'system', opened6: 'opened', closed6: 'closed', day6: 'long' },
         },
         // b7 (exam pin)
         { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: a standard change is pre-approved. A normal change gets the full review. An emergency change is approved fast, and documented fully after. And the backout plan is written before the change.', cues: { standard7: 'standard', normal7: 'normal', emergency7: 'emergency', backout7: 'backout' } },
@@ -717,17 +717,17 @@ const LESSON_3_1B = {
         },
         // b2
         {
-          say: 'A backup answers, what was it doing then? It\'s a copy from one moment, and you store it somewhere else, not on the switch. And you keep many. Last night\'s. The night before\'s. And the one from just before C R ten forty-two.',
+          say: 'A backup answers, what was it doing then? It\'s a copy from one moment, and you store it somewhere else, not on the switch. And you keep many. Last night\'s. The night before\'s. And the one from just before change request ten forty-two.',
           cues: { then2: 'then', moment2: 'moment', somewhere2: 'somewhere', many2: 'many', last2: 'last', befores2: 'befores', ten2: 'ten' },
         },
         // b3
         {
-          say: 'So a backup helps you twice. After a bad change, you restore it. And when something went wrong at some point this week, you lay two nights side by side, and the difference is the change. The technician in last class\'s storm asked, what settings should this switch have? Last night\'s backup is where you start.',
-          cues: { twice3: 'twice', bad3: 'bad', restore3: 'restore', week3: 'week', side3: 'side', difference3: 'difference', storm3: 'storm', backup3b: 'backup#2', start3: 'start' },
+          say: 'So a backup helps you twice. After a bad change, you restore it. And when something went wrong at some point this week, you lay two nights side by side, and the difference is the change. In last class\'s storm, the technician needed the settings from before the lights went out. That\'s a then question, so it\'s last night\'s backup.',
+          cues: { twice3: 'twice', bad3: 'bad', restore3: 'restore', week3: 'week', side3: 'side', difference3: 'difference', storm3: 'storm', backup3b: 'backup#2', start3: 'before', thenq3: 'then' },
         },
         // b4
         {
-          say: 'Golden answers, what should it be? It\'s the approved, known-good standard for one type of device, such as every access switch. It\'s also called the baseline configuration. Remember the approved version? Same idea, for settings.',
+          say: 'Golden answers, what should it be? It\'s the approved, known-good standard for one type of device, such as the access switches, the ones that desks connect to. It\'s also called the baseline configuration. Remember the approved version? Same idea, for settings.',
           cues: { should4: 'should', approved4: 'approved', type4: 'type', baseline4: 'baseline', version4: 'version', settings4: 'settings' },
         },
         // b5
@@ -782,8 +782,8 @@ const LESSON_3_1B = {
         },
         // b6
         {
-          say: 'In Lab forty, you\'ll play the careless tester. You type a description on a port of IDF2SW, and you don\'t save it. Then you compare, and find your own line in running, and not in startup. And then you decide: save it, or remove it. What you don\'t do is leave it for the next power cut.',
-          cues: { forty6: 'forty', description6: 'description', dont6: 'dont', find6: 'find', startup6: 'startup', save6b: 'save#2', remove6: 'remove', power6: 'power' },
+          say: 'In Lab forty, you\'ll play the careless tester. You type a description on a port of IDF2SW, and you don\'t save it. Then you compare, and find your own line in running, and not in startup. And then you decide: open a ticket and save it, or remove it. What you don\'t do is leave it for the next power cut.',
+          cues: { forty6: 'forty', description6: 'description', dont6: 'dont', find6: 'find', startup6: 'startup', save6b: 'save#2', remove6: 'remove', power6: 'power', ticket6: 'ticket' },
         },
       ],
     },
@@ -800,13 +800,13 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'A login banner. A console password, with a timeout. A secret for the admin level. Stored passwords that aren\'t in plain text. Logs that go to MonitorServer, with the time on them. And on each desk port, PortFast and BPDU guard.',
-          cues: { banner1: 'banner', console1: 'console', secret1: 'secret', stored1: 'stored', logs1: 'logs', time1: 'time', desk1: 'desk', guard1: 'guard' },
+          say: 'You typed five of them yourself, in Lab thirty-seven. A login banner. A console password, with a timeout. A secret for the admin level. Stored passwords that are scrambled, so nobody reads them at a glance. Logs that go to MonitorServer, with the time on them. And the sixth: on each desk port, PortFast and BPDU guard.',
+          cues: { banner1: 'banner', console1: 'console', secret1: 'secret', stored1: 'stored', logs1: 'logs', time1: 'time', desk1: 'desk', guard1: 'guard', five1: 'five', sixth1: 'sixth' },
         },
         // b2
         {
-          say: 'Run it on IDF2SW. Lines one to five, all there. Line six: PortFast, yes. BPDU guard, no. And that matters. BPDU guard shuts a desk port when somebody plugs a switch into it. Without it, that switch could cause trouble on the whole floor.',
-          cues: { run2: 'run', five2: 'five', portfast2: 'portfast', no2: 'no', matters2: 'matters', shuts2: 'shuts', without2: 'without', floor2: 'floor' },
+          say: 'Run it on IDF2SW. Lines one to five, all there. Line six: PortFast, yes, so a PC gets online without the spanning tree wait. BPDU guard, no. And that matters. BPDU guard shuts a desk port when a BPDU comes in, a spanning tree message. That means somebody plugged in a switch. Without the guard, that switch could cause trouble on the whole floor.',
+          cues: { run2: 'run', five2: 'five', portfast2: 'portfast', no2: 'no', matters2: 'matters', shuts2: 'shuts', without2: 'without', floor2: 'floor', wait2: 'wait', msg2: 'message', plugged2: 'plugged' },
           sfx: [['tick', 'five2']],
         },
         // b3
@@ -816,7 +816,7 @@ const LESSON_3_1B = {
         },
         // b4
         {
-          say: 'But different isn\'t always wrong. IDF2SW has its own name and address, and it should. And one port up there is in VLAN seventy, when every other desk port is in ten. That\'s Printer2, and C R ten forty-two explains it. It\'s an approved exception. So I don\'t want you to ask, is it different? Ask, is it recorded?',
+          say: 'But different isn\'t always wrong. IDF2SW has its own name and address, and it should. And one port up there is in VLAN seventy, when every other desk port is in ten. That\'s Printer2, and change request ten forty-two explains it. It\'s an approved exception. So I don\'t want you to ask, is it different? Ask, is it recorded?',
           cues: { different4: 'different', name4: 'name', address4: 'address', seventy4: 'seventy', other4: 'other', printer24: 'printer2', ten4c: 'ten#2', exception4: 'exception', diff4b: 'different#2', recorded4: 'recorded' },
         },
         // b5
@@ -846,8 +846,8 @@ const LESSON_3_1B = {
         },
         // b1
         {
-          say: 'One evening, a cook adds more salt, and tells nobody. That\'s drift: the plate no longer matches the card, and the photos show you which night it began. But the picture has a limit. Two plates of one dish should be identical. Two switches shouldn\'t be. Each has its own name and address, on top of the recipe.',
-          cues: { salt1: 'salt', drift1: 'drift', photos1: 'photos', limit1: 'limit', identical1: 'identical', switches1: 'switches', name1: 'name', top1: 'top' },
+          say: 'One evening, a cook adds more salt, and tells nobody. That\'s drift: the plate no longer matches the card, and the photos show you which night it began. But the picture has a limit. Two plates of one dish should be identical. Two switches share the recipe, and still differ: each has its own name and address on top.',
+          cues: { salt1: 'salt', drift1: 'drift', photos1: 'photos', limit1: 'limit', identical1: 'identical', switches1: 'switches', name1: 'name', top1: 'top', differ1: 'differ' },
         },
         // b2
         {
@@ -860,7 +860,7 @@ const LESSON_3_1B = {
           cues: { try3: 'try', spare3: 'spare', comes3: 'comes', never3: 'never', hope3: 'hope', plan3: 'plan', three3b: 'three' },
         },
         // b4 (exam pin)
-        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: production is what\'s running now. A backup is a saved copy from a point in time. Golden, also called the baseline, is the approved standard. A difference from golden that nobody recorded is drift. And a change that disappears after a restart was never saved to startup.' },
+        { pin: { type: 'exam', at: 'bottom' }, say: 'On the exam: production is what\'s running now. A backup is a saved copy from a point in time. Golden, also called the baseline, is the approved standard. A difference from golden that nobody recorded is drift.' },
       ],
     },
     {
@@ -872,23 +872,23 @@ const LESSON_3_1B = {
       beats: [
         // b0
         {
-          say: 'The exam likes to describe a need, and ask what serves it. So make two moves. First the family: a document, a life cycle, a change, or a configuration. Then the exact item. I\'ll describe a need, and you name what serves it, before I do.',
-          cues: { need0: 'need', two0: 'two', document0: 'document', cycle0: 'cycle', change0: 'change', configuration0: 'configuration', item0: 'item', before0: 'before' },
+          say: 'The exam likes to describe a need, and ask what serves it. So make two moves. First the family: a document, a life cycle, a change, or a configuration. Then the exact item. I\'ll say the family and a clue first. See if you can get to the item before I do.',
+          cues: { need0: 'need', two0: 'two', document0: 'document', cycle0: 'cycle', change0: 'change', configuration0: 'configuration', item0: 'item', before0: 'before', clue0: 'clue' },
         },
         // b1
         {
-          say: 'Which switch port does this wall jack use? A document: the cable map. Two devices end up with the same address. Which record prevents that? A document again: IPAM. How much uptime did the provider promise? The SLA.',
-          cues: { jack1: 'jack', document1: 'document', map1: 'map', same1: 'same', ipam1: 'ipam', uptime1: 'uptime', sla1: 'sla' },
+          say: 'Which switch port does this wall jack use? That\'s a document, the one that lists both ends of a cable. The cable map. Two devices end up with the same address. Which record prevents that? A document again, the one that says who has each address. IPAM. How much uptime did the provider promise? Still a document, the one with numbers in it. The SLA.',
+          cues: { jack1: 'jack', document1: 'document', map1: 'map', same1: 'same', ipam1: 'ipam', uptime1: 'uptime', sla1: 'sla', document2: 'document#2', document3: 'document#3' },
         },
         // b2
         {
-          say: 'Which switches stop getting patches this year? That\'s life cycle: the end of support dates, in your inventory. An old router has to leave, without its passwords? Life cycle again: decommissioning. A change has to be reviewed, and possible to undo? Change management.',
-          cues: { patches2: 'patches', life2: 'life', support2: 'support', router2: 'router', decommissioning2: 'decommissioning', reviewed2: 'reviewed', management2: 'management' },
+          say: 'Which switches stop getting patches this year? That\'s a life cycle question, and the clue is patches. End of support, and the dates are in your inventory. An old router has to leave, without its passwords? Life cycle again. Decommissioning. A change has to be reviewed, and possible to undo? There, the family is the answer. Change management.',
+          cues: { patches2: 'patches', life2: 'life', support2: 'support', router2: 'router', decommissioning2: 'decommissioning', reviewed2: 'reviewed', management2: 'management', life2b: 'life#2', family2: 'family' },
         },
         // b3
         {
-          say: 'Last night\'s change broke a switch, and you want yesterday back? The backup. Is this switch set up the way we agreed? Golden. Those two come from the same family, configuration, so listen for the word: then, or should.',
-          cues: { broke3: 'broke', backup3: 'backup', agreed3: 'agreed', golden3: 'golden', same3: 'same', then3: 'then', should3: 'should' },
+          say: 'Last night\'s change broke a switch, and you want yesterday back? That\'s configuration, and the word is then. The backup. Is this switch set up the way we agreed? Configuration again, and the word is should. Golden.',
+          cues: { broke3: 'broke', backup3: 'backup', agreed3: 'agreed', golden3: 'golden', same3: 'configuration', then3: 'then', should3: 'should', again3: 'configuration#2' },
         },
         // b4
         {
@@ -925,8 +925,8 @@ const LESSON_3_1B = {
         },
         // b4
         {
-          say: 'At the start of class, three things were missing. Now the plan is reviewed. It\'s tested. And there\'s a way back. That line isn\'t dangerous anymore. It\'s just a change.',
-          cues: { three4: 'three', reviewed4: 'reviewed', tested4: 'tested', way4: 'way', line4: 'line', just4: 'just' },
+          say: 'At the start of class, three things were missing. Now the plan is reviewed. It\'s tested. And there\'s a way back. And that line has the word it was missing. It isn\'t dangerous anymore. It\'s just a change.',
+          cues: { three4: 'three', reviewed4: 'reviewed', tested4: 'tested', way4: 'way', line4: 'line', just4: 'just', word4: 'word' },
           sfx: [['chime', 'just4']],
         },
       ],
@@ -942,8 +942,8 @@ const LESSON_3_1B = {
         current: 1,
         doneParts: true,
         doneCues: ['d1', 'd2', 'd3', 'd4', 'd5'],
-        // the plan's last0, plus the card glows its tables name with no entry: have0, find1, change1
-        brightenCues: { last0: 0, have0: 0, find1: 0, change1: 1 },
+        // the plan's last0, plus the card glows its tables name with no entry: find1, change1 (have0 made the card blink twice)
+        brightenCues: { last0: 0, find1: 0, change1: 1 },
         chapterPill: { text: 'Both classes ✓', cue: 'ch', at: [690, 420], pAt: [270, 596] },
         // one tag line under the pill
         tags: [
@@ -990,11 +990,12 @@ const LESSON_3_1B = {
         // one reminder at a time under the rows
         footNotes: [
           { d: 'Write first: the risk, the test, the way back', p: ['Write first: risk, test, way back'], cue: 'before1' },
-          { d: 'IDF2SW asks for Lab 37\'s passwords: they\'re in the hints', p: ['IDF2SW\'s passwords are in the hints'], cue: 'hints1' },
+          { d: 'IDF2SW asks for Lab 37\'s passwords: they\'re in the hints', p: ['IDF2SW\'s passwords are in the hints'], cue: 'passwords1', glowCue: 'hints1' },
           { d: 'The sticky note: type it exactly as shown', p: ['Sticky note: type it exactly'], cue: 'exactly2' },
           { d: 'Ping fails? Back out first, then fix it', p: ['Ping fails? Back out first'], cue: 'back2' },
           { d: 'Still no reply? Wait 30 seconds and ping again', p: ['Still no reply? Wait 30 s, ping again'], cue: 'thirty2', outCue: 'l40' },
-          { d: 'When reload asks to save, answer no', p: ['When reload asks to save, answer no'], cue: 'no3', outCue: 'twelve4' },
+          { d: 'Lab 40: an unsaved line · the audit · an upgrade plan · erase OldSW', p: ['Unsaved line, audit, plan, erase'], cue: 'unsaved3' },
+          { d: 'When OldSW reloads, answer no twice: to saving, and to the setup dialog', p: ['OldSW reloads: answer no twice'], cue: 'no3', glowCue: 'both3', outCue: 'twelve4' },
           { d: 'Before the quiz: skim the recaps on pages 1–7', p: ['Before the quiz: skim pages 1–7'], cue: 'recaps4' },
           { d: 'Keep brightwater-3-1-golden.pkt: chapter 3.2\'s Lab 41 opens it', p: ['Keep …3-1-golden.pkt: Lab 41 opens it'], cue: 'keep', glowCue: 'opens5' },
         ],
@@ -1003,7 +1004,7 @@ const LESSON_3_1B = {
       beats: [
         // b0
         {
-          say: 'That\'s today\'s class. Your homework is about two and three-quarter hours, so spread it over three evenings. Evening one is the longest. Read pages eight, nine, and ten: equipment, updates, and change management.',
+          say: 'That\'s today\'s class. Your homework is about two and three-quarter hours, so spread it over three evenings. Evening one is the longest, about an hour and twenty minutes. Read pages eight, nine, and ten: equipment, updates, and change management.',
           cues: { class0: 'class', hours0: 'hours', evenings0: 'evenings', longest0: 'longest', p: 'eight' },
         },
         // b1
@@ -1013,18 +1014,18 @@ const LESSON_3_1B = {
         },
         // b2
         {
-          say: 'When you get to the sticky note, type it exactly as the lab shows it, and watch the ping fail. Then go back first, before you try to fix it. If the ping still times out, give it thirty seconds, and ping again. That\'s spanning tree, not a typing mistake.',
-          cues: { sticky2: 'sticky', exactly2: 'exactly', fail2: 'fail', back2: 'back', before2: 'before', still2: 'still', thirty2: 'thirty', spanning2: 'spanning' },
+          say: 'When Dana hands you the sticky note, type it exactly as the lab shows it, and watch the ping fail. Then go back first, before you try to fix it. If the ping still times out, give it thirty seconds, and ping again. That\'s spanning tree, not a typing mistake.',
+          cues: { sticky2: 'sticky', exactly2: 'exactly', fail2: 'fail', back2: 'back', before2: 'before', still2: 'still', thirty2: 'thirty', spanning2: 'spanning', dana2: 'dana' },
         },
         // b3
         {
-          say: 'Evening two: page eleven, on configurations. Then Lab forty, about fifty minutes, in Lab thirty-nine\'s file. Save a copy first, ending in golden. You\'ll leave one line unsaved and catch it, run the audit, write an upgrade plan, and erase OldSW. One warning: when it reloads, it may ask you to save. Say no, or you\'ll undo the erase.',
-          cues: { eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no' },
+          say: 'Evening two: page eleven, on configurations. Then Lab forty, about fifty minutes, in Lab thirty-nine\'s file. Save a copy first, ending in golden. You\'ll leave one line unsaved and catch it, run the audit, and write an upgrade plan. Then you add OldSW, and erase it. One warning: when it reloads, it asks two questions. Save first? And run the setup dialog? Say no to both. Saving would undo the erase.',
+          cues: { eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no', both3: 'both' },
         },
         // b4
         {
-          say: 'Evening three: page twelve, which matches each need to its document or process. Then skim the recaps on pages one to seven, because the quiz covers both classes. Then take it. Eighty percent, and chapter three point one is done.',
-          cues: { twelve4: 'twelve', process4: 'process', recaps4: 'recaps', quiz: 'quiz', eighty4: 'eighty' },
+          say: 'Evening three: page twelve, which matches each need to its document or process. Then skim the recaps on pages one to seven, because the quiz covers both classes. Learn three things by heart: the eight change stages, in order. Standard, normal, emergency. And now, then, should. The rest, you can work out. Then take the quiz. Eighty percent, and chapter three point one is done.',
+          cues: { twelve4: 'twelve', process4: 'process', recaps4: 'recaps', quiz: 'quiz', eighty4: 'eighty', heart4: 'heart', stages4: 'stages', emergency4: 'emergency', should4: 'should' },
         },
         // b5
         {

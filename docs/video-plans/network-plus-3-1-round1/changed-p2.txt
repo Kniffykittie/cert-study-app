@@ -1,0 +1,177 @@
+
+## eol b1
+SAY: End of life, EOL, comes first. The vendor stops making the product, selling it, or developing it. That sounds final, but your switch doesn't notice. It keeps working, and support and updates usually continue for a while.
+cues changed: eol1: 'eol' (was 'o')
+
+## eol b2
+SAY: End of support, EOS, comes later, often years later. That's the day the help stops. No more software fixes or security patches. No technical support. And no replacement hardware.
+cues changed: eos2: 'eos' (was 'o')
+
+## eol b3
+SAY: Here's the memory aid I use. At end of life, it leaves the store. At end of support, nobody picks up the phone. The store first, the help last. One warning, once you have that: some vendors call the first date end of sale, and some even shorten it to EOS too. So read the words, not the letters.
+cues changed: eos3: 'eos' (was 'o')
+
+## retire b3
+SAY: Step three is the one people skip: erase it. A device's configuration can hold passwords, keys, and the SNMP community, which works like a password for monitoring tools. On a router, VPN secrets too. And some Cisco passwords are only scrambled. Anyone can unscramble those in seconds.
+cues changed: vpn3: 'vpn' (was 'v#1')
+
+## retire b5
+SAY: So erase both, restart it, and it comes up blank. Wiping a server's disk is called sanitizing, and it has three levels. Clear means you overwrite it. Purge goes deeper, with an erase command built into the drive, for example, so that even a specialist lab can't get the data back. And destroy means you shred it, or crush it. The more private the data, the further down that list you go.
+cues changed: sanitizing5: 'sanitizing' NEW
+
+## retire b7
+SAY: Firewall rules and DNS names that mention it go. The diagrams lose a box. You take back its licenses. And you cancel its certificates, its digital ID, so nobody can pretend to be that switch.
+cues changed: none
+
+## retire b10
+SAY: In Lab forty, you'll do it yourself. You'll add an old switch, OldSW, and give it some old secrets. Then you'll erase it, and work through every record that mentions it.
+cues changed: secrets10: 'secrets' NEW
+
+## kinds b0
+SAY: Now the equipment you're keeping. It runs software, and software needs looking after too. The exam names three kinds of update. Two of them you can tell apart by where they live in the device. The third, by how small it is.
+cues changed: part0: 'live' (was 'part'), small0: 'small' NEW
+
+## kinds b2
+SAY: Above that runs the operating system. On a Cisco switch it's one file, the IOS image, and the switch loads it from flash, its built-in storage, when it starts. An upgrade swaps that file for a newer version, often with new features.
+cues changed: none
+
+## steps b2
+SAY: Step two, assess. How bad is it? Advisories often carry a severity score, CVSS, from zero to ten. Nine and above is critical. Seven to eight point nine is high. Nine is the one to remember. Then ask what no score can answer: do we use the broken part? Say ours scores an eight, and we do use it. So it's soon, but not tonight.
+cues changed: rem2: 'remember' NEW
+
+## hash b1
+SAY: They'd look the same in your downloads folder. So you run the file through a hash tool, such as SHA two fifty-six. A hash is a file's fingerprint. Put in a file of any size. Out comes a short code. And that code is always the same length.
+cues changed: none
+
+## hash b2
+SAY: The same file always gives the same code. Now watch. I change one bit in it, from a one to a zero. You'd expect the code to change a little. But look what comes out. It's a completely different code. So even the smallest change shows.
+cues changed: last2: 'smallest' (was 'last')
+
+## hash b3
+SAY: And that's how you check a file's integrity. The vendor publishes the code of the real file on its website. You work out yours, and compare the two. If they match, you have the exact file the vendor published, neither damaged nor altered. If they don't, delete it, and download it again.
+cues changed: integrity3: 'integrity' NEW
+
+## rollout b2
+SAY: On a switch, that way back is often easy, if flash has room for both images. Check that first, and leave the old one there. If the new one misbehaves, you tell the switch to start from the old file, and reload.
+cues changed: check2: 'check' NEW
+
+## rollout b3
+SAY: Step seven, deploy: one device first, and then the rest. Start where a surprise hurts least. In Lab forty, you'll plan it for both switches. IDF2SW goes first, because one floor depends on it. CoreSW goes later, because everybody does. That way, a mistake in how you do it hits one floor, and not the whole building.
+cues changed: only3: 'least' (was 'only'), surprise3: 'mistake' (was 'surprise')
+
+## ticket b1
+SAY: Let's rewind, to before that Tuesday, as if nobody had typed anything yet. This time, the printer gets a ticket: change request ten forty-two. Following that ticket, from the first request to the end, is what the objective calls request process tracking. It goes through eight stages. They're for any change, not only software, and I'll stamp them one at a time.
+cues changed: steps1: 'software' (was 'steps'), stages1: 'eight' (was 'stages')
+
+## ticket b3
+SAY: Stage two, assess the risk and the impact. What could break, for whom, and for how long? Look at the backbone trunk, the line between the two switches. It has an allowed list, the VLANs it may carry: ten, twenty, and fifty. It's also the second floor's only way out. One mistake there, and the whole floor is cut off until somebody undoes it. So write that on the ticket.
+cues changed: drawing3: 'backbone' (was 'drawing'), allowed3: 'allowed' NEW, tentwenty3: 'ten' NEW, fifty3: 'fifty' NEW
+
+## ticket b5
+SAY: Backout plan, rollback plan: two names for the same thing. You write it before the change, while you're calm and everything still works. Ours says: put the trunk's allowed list back to ten, twenty, and fifty. If that isn't enough, restore the backups you made just before the change.
+cues changed: none
+
+## ticket b8
+SAY: Count the stamps. That's five stages, and nobody has typed a thing yet. On that Tuesday, somebody started at stage six.
+cues changed: none
+
+## window b1
+SAY: Now the backbone. And here's the weak spot in the plan. One of those exact steps isn't exact. The third one is a sticky note, and it says: allow VLAN seventy on the backbone. So you type what that sounds like. Most people would.
+cues changed: command1: 'exact#2' (was 'command'), types1: 'type' (was 'types')
+
+## window b6
+SAY: Now ping again. The first tries can still time out, for up to about half a minute, while spanning tree, the switches' loop protection, settles. Then it answers. If you chose to put it back, that's the right order: service first, reasons second.
+cues changed: none
+
+## replaces b3
+SAY: Now the old list is on the door again, and you want one more name on it. You met the command in chapter two point two: switchport trunk allowed vlan add seventy. One extra word, and all four are on the list. In Lab thirty-nine, you'll type both: the line that breaks the floor, and the one that doesn't.
+cues changed: lab39: 'thirtynine' NEW
+
+## replaces b4
+SAY: The other end needs it too. So on IDF2SW, you create VLAN seventy, add it to that end of the trunk, and put the printer's port in it. Then both tests. Floor2PC answers. And Printer2 gets its address: ten dot sixty-one dot seventy dot twenty-one. Stages six and seven get their stamps.
+cues changed: own4: 'add' (was 'own'), create4: 'create' NEW
+
+## replaces b5
+SAY: Could someone have stopped it earlier? Yes, at stage four. The plan was approved with a sticky note in it, and nobody can check a sticky note. But put the exact command in the plan, and a reviewer can read it, and say: you forgot the word add. That's why the plan says exact.
+cues changed: approved5: 'approved' NEW
+
+## replaces b7
+SAY: And that's the list worth learning, so split it at the keyboard. Five before anybody types: request, assess, plan, approve, schedule. Then three, once you start: implement, verify, and close. If the exam asks you for the order, that's it.
+cues changed: none
+
+## types b6
+SAY: So the request is the asking, and the change is the doing. Both live in the same ticketing system, and it knows when each one was opened, and when it was closed. So you can see how long it took.
+cues changed: day6: 'long' (was 'day')
+cues REMOVED: service6, provider6
+
+## versions b2
+SAY: A backup answers, what was it doing then? It's a copy from one moment, and you store it somewhere else, not on the switch. And you keep many. Last night's. The night before's. And the one from just before change request ten forty-two.
+cues changed: none
+
+## versions b3
+SAY: So a backup helps you twice. After a bad change, you restore it. And when something went wrong at some point this week, you lay two nights side by side, and the difference is the change. In last class's storm, the technician needed the settings from before the lights went out. That's a then question, so it's last night's backup.
+cues changed: start3: 'before' (was 'start'), thenq3: 'then' NEW
+
+## versions b4
+SAY: Golden answers, what should it be? It's the approved, known-good standard for one type of device, such as the access switches, the ones that desks connect to. It's also called the baseline configuration. Remember the approved version? Same idea, for settings.
+cues changed: none
+
+## running b6
+SAY: In Lab forty, you'll play the careless tester. You type a description on a port of IDF2SW, and you don't save it. Then you compare, and find your own line in running, and not in startup. And then you decide: open a ticket and save it, or remove it. What you don't do is leave it for the next power cut.
+cues changed: ticket6: 'ticket' NEW
+
+## audit b1
+SAY: You typed five of them yourself, in Lab thirty-seven. A login banner. A console password, with a timeout. A secret for the admin level. Stored passwords that are scrambled, so nobody reads them at a glance. Logs that go to MonitorServer, with the time on them. And the sixth: on each desk port, PortFast and BPDU guard.
+cues changed: five1: 'five' NEW, sixth1: 'sixth' NEW
+
+## audit b2
+SAY: Run it on IDF2SW. Lines one to five, all there. Line six: PortFast, yes, so a PC gets online without the spanning tree wait. BPDU guard, no. And that matters. BPDU guard shuts a desk port when a BPDU comes in, a spanning tree message. That means somebody plugged in a switch. Without the guard, that switch could cause trouble on the whole floor.
+cues changed: wait2: 'wait' NEW, msg2: 'message' NEW, plugged2: 'plugged' NEW
+
+## audit b4
+SAY: But different isn't always wrong. IDF2SW has its own name and address, and it should. And one port up there is in VLAN seventy, when every other desk port is in ten. That's Printer2, and change request ten forty-two explains it. It's an approved exception. So I don't want you to ask, is it different? Ask, is it recorded?
+cues changed: none
+
+## recipes b1
+SAY: One evening, a cook adds more salt, and tells nobody. That's drift: the plate no longer matches the card, and the photos show you which night it began. But the picture has a limit. Two plates of one dish should be identical. Two switches share the recipe, and still differ: each has its own name and address on top.
+cues changed: differ1: 'differ' NEW
+
+## recipes b4 [exam pin]
+SAY: On the exam: production is what's running now. A backup is a saved copy from a point in time. Golden, also called the baseline, is the approved standard. A difference from golden that nobody recorded is drift.
+cues changed: none
+
+## which b0
+SAY: The exam likes to describe a need, and ask what serves it. So make two moves. First the family: a document, a life cycle, a change, or a configuration. Then the exact item. I'll say the family and a clue first. See if you can get to the item before I do.
+cues changed: clue0: 'clue' NEW
+
+## which b1
+SAY: Which switch port does this wall jack use? That's a document, the one that lists both ends of a cable. The cable map. Two devices end up with the same address. Which record prevents that? A document again, the one that says who has each address. IPAM. How much uptime did the provider promise? Still a document, the one with numbers in it. The SLA.
+cues changed: document2: 'document#2' NEW, document3: 'document#3' NEW
+
+## which b2
+SAY: Which switches stop getting patches this year? That's a life cycle question, and the clue is patches. End of support, and the dates are in your inventory. An old router has to leave, without its passwords? Life cycle again. Decommissioning. A change has to be reviewed, and possible to undo? There, the family is the answer. Change management.
+cues changed: life2b: 'life#2' NEW, family2: 'family' NEW
+
+## which b3
+SAY: Last night's change broke a switch, and you want yesterday back? That's configuration, and the word is then. The backup. Is this switch set up the way we agreed? Configuration again, and the word is should. Golden.
+cues changed: same3: 'configuration' (was 'same'), again3: 'configuration#2' NEW
+
+## final b4
+SAY: At the start of class, three things were missing. Now the plan is reviewed. It's tested. And there's a way back. And that line has the word it was missing. It isn't dangerous anymore. It's just a change.
+cues changed: word4: 'word' NEW
+
+## homework b0
+SAY: That's today's class. Your homework is about two and three-quarter hours, so spread it over three evenings. Evening one is the longest, about an hour and twenty minutes. Read pages eight, nine, and ten: equipment, updates, and change management.
+cues changed: none
+
+## homework b2
+SAY: When Dana hands you the sticky note, type it exactly as the lab shows it, and watch the ping fail. Then go back first, before you try to fix it. If the ping still times out, give it thirty seconds, and ping again. That's spanning tree, not a typing mistake.
+cues changed: dana2: 'dana' NEW
+
+## homework b3
+SAY: Evening two: page eleven, on configurations. Then Lab forty, about fifty minutes, in Lab thirty-nine's file. Save a copy first, ending in golden. You'll leave one line unsaved and catch it, run the audit, and write an upgrade plan. Then you add OldSW, and erase it. One warning: when it reloads, it asks two questions. Save first? And run the setup dialog? Say no to both. Saving would undo the erase.
+cues changed: both3: 'both' NEW
+
+## homework b4
+SAY: Evening three: page twelve, which matches each need to its document or process. Then skim the recaps on pages one to seven, because the quiz covers both classes. Learn three things by heart: the eight change stages, in order. Standard, normal, emergency. And now, then, should. The rest, you can work out. Then take the quiz. Eighty percent, and chapter three point one is done.
+cues changed: heart4: 'heart' NEW, stages4: 'stages' NEW, emergency4: 'emergency' NEW, should4: 'should' NEW
