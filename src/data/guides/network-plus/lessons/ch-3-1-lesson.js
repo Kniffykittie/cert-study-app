@@ -449,7 +449,7 @@ const LESSON_3_1 = {
         // b5
         {
           say: 'Layer three, and the picture comes apart. The boxes are now subnets, and each one matches a VLAN. Ten dot sixty-one dot ten holds StaffPC2 and Floor2PC. Ten dot sixty-one dot twenty holds ExamPC2. CoreSW stands between them. It\'s a switch that can also route, so it\'s the gateway you saw on the logical diagram. The phones have a subnet too, left off here. What does it leave out? Ports and cables.',
-          cues: { layer5: 'layer', apart5: 'apart', subnets5: 'subnets', holds5: 'holds', twenty5: 'twenty', coresw5: 'coresw', gateway5: 'gateway', phones5: 'phones', two5: 'left', out4: 'leave', ports5: 'ports', matches5: 'matches', routes5: 'route' },
+          cues: { layer5: 'layer', apart5: 'apart', subnets5: 'subnets', holds5: 'holds', twenty5: 'twenty', coresw5: 'coresw', between5: 'between', gateway5: 'gateway', phones5: 'phones', two5: 'left', out4: 'leave', ports5: 'ports', matches5: 'matches', routes5: 'route' },
         },
         // b6 (spoken guess G1, answered in b7)
         {
@@ -1051,6 +1051,7 @@ const LESSON_3_1 = {
           l38: { d: [['saves brightwater-3-1-docs.pkt · Lab 39 opens it', 'saves1', 1]], p: [] },
           next: { d: [[' · starts with one short command', 'cmd6']], p: [['First: one short command', 'cmd6', 1]] },
         },
+        phoneBarRoom: 7,
         phoneLabExtra: { l38: ['saves brightwater-3-1-docs.pkt', 'saves1'] },
         // the blank second line takes the phone's typed "First: one short command"
         rowDesc: { next: { p: ['Changing it safely', ' '] } },
@@ -1072,7 +1073,8 @@ const LESSON_3_1 = {
           { d: '5 subnets here, not 2', p: ['5 subnets here, not 2'], cue: 'n0b' },
           { d: 'No warranty date? Write unknown', p: ['No warranty date? Write unknown'], cue: 'n4b', glowCue: 'unk3b' },
           { d: 'Half are leases, half set by hand', p: ['Half are leases, half set by hand'], cue: 'n5b' },
-          { d: 'Beside you: Lab 35 port map, Lab 36 rack', p: ['Beside you: Lab 35 port map, Lab 36 rack'], cue: 'i6b' },
+          { d: 'Beside you: Lab 35 port map, Lab 36 rack', p: ['Beside you: Lab 35 port map, Lab 36 rack'], cue: 'i6b', outCue: 'quiz6' },
+          { d: 'Chapter quiz: after part 2', p: ['Chapter quiz: after part 2'], cue: 'quiz6' },
         ],
       },
       beats: [

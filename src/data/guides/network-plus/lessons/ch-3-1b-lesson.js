@@ -987,6 +987,7 @@ const LESSON_3_1B = {
           l39: { d: [['saves brightwater-3-1-change.pkt', 'change1', 1]], p: [] },
           l40: { d: [['saves brightwater-3-1-golden.pkt', 'golden3', 1]], p: [] },
         },
+        phoneBarRoom: 7,
         phoneLabExtra: { l39: ['saves brightwater-3-1-change.pkt', 'change1'], l40: ['saves brightwater-3-1-golden.pkt', 'golden3'] },
         sub: { d: 'Before the next chapter · about 2¾ hours, 3 evenings', p: 'About 2¾ hours · 3 evenings' },
         subCue: 'evenings0',
@@ -996,7 +997,7 @@ const LESSON_3_1B = {
           { d: 'IDF2SW asks for Lab 37\'s passwords: they\'re in the hints', p: ['IDF2SW\'s passwords are in the hints'], cue: 'passwords1', glowCue: 'hints1' },
           { d: 'The sticky note: type it exactly as shown', p: ['Sticky note: type it exactly'], cue: 'exactly2' },
           { d: 'Ping fails? Back out first, then fix it', p: ['Ping fails? Back out first'], cue: 'back2' },
-          { d: 'Still no reply? Wait 30 seconds and ping again', p: ['Still no reply? Wait 30 s, ping again'], cue: 'thirty2', outCue: 'l40' },
+          { d: 'Still no reply? Wait 30 seconds and ping again', p: ['Still no reply? Wait 30 s, ping again'], cue: 'thirty2', outCue: 'evening3' },
           { d: 'Lab 40: leave one line unsaved, and catch it', p: ['Lab 40: one unsaved line'], cue: 'unsaved3' },
           { d: 'Lab 40: run the audit · write an upgrade plan', p: ['Lab 40: audit · upgrade plan'], cue: 'audit3' },
           { d: 'Lab 40: add OldSW, then erase it', p: ['Lab 40: add OldSW, then erase it'], cue: 'then3' },
@@ -1028,7 +1029,7 @@ const LESSON_3_1B = {
         // b3
         {
           say: 'Evening two: page eleven, on configurations. Then Lab forty, about fifty minutes, in Lab thirty-nine\'s file. Save a copy first, ending in golden. You\'ll leave one line unsaved and catch it, run the audit, and write an upgrade plan. Then you add OldSW, and erase it. One warning: when it reloads, it asks two questions. Save first? And run the setup dialog? Say no to both. Saving would undo the erase.',
-          cues: { eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', audit3: 'audit', then3: 'then#2', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no', both3: 'both' },
+          cues: { evening3: 'evening', eleven3: 'eleven', l40: 'forty', d40: 'fifty', o40: 'file', golden3: 'golden', unsaved3: 'unsaved', audit3: 'audit', then3: 'then#2', plan3: 'plan', erase3: 'erase', warning3: 'warning', no3: 'no', both3: 'both' },
         },
         // b4
         {

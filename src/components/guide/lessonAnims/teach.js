@@ -372,6 +372,8 @@ function PlanIcon({ kind, x, y, c }) {
 // class-plan option added for chapter 2.2: labLabel { labId: text } replaces a lab row's label (both layouts, intro and
 //   homework); with none set nothing changes
 // class-plan option added for chapter 2.2: phoneOpens { rowCue: text } replaces a phone lab row's "opens <file>" line
+// class-plan option added for chapter 3.1 (with phoneLabExtra, phones; default 0): phoneBarRoom n makes lab and quiz rows n units
+// taller, so the moving bar along the bottom edge doesn't touch the row's last text line
 // class-plan option added for chapter 2.2 (round 1): phoneLabExtra { rowCue: [text, cue] } (homework, phones) adds a third
 //   line under a phone lab row, typed on its cue; that row grows by 21 units; with none set nothing changes
 // - labPanel without `lab` (a practice checklist, CC3): item and note texts may be { d, p }; its top moves down to stay
@@ -467,7 +469,7 @@ function ClassPlan({ A, P, scene, ctx }) {
   const rowH0 = i => (custom ? rowHs[i] : hwHs ? hwHs[i] : rh)
   // chapter 2.2: phoneLabExtra { rowCue: [text, cue] } (homework, phones; default off): a third line under a phone lab
   // row (e.g. the file the lab saves), typed on its cue; that row grows by 21 and the rows under it move down
-  const pxRow = P && homework && v.phoneLabExtra ? rows.map((r, i) => (r.kind === 'lab' && cues[i] && v.phoneLabExtra[cues[i]] ? 21 : 0)) : null
+  const pxRow = P && homework && v.phoneLabExtra ? rows.map((r, i) => (r.kind === 'lab' && cues[i] && v.phoneLabExtra[cues[i]] ? 21 : 0) + (r.kind === 'lab' || r.kind === 'quiz' ? v.phoneBarRoom || 0 : 0)) : null
   const rowsGrown = pxRow ? pxRow.reduce((a, b) => a + b, 0) : 0
   const rowY = i => rowY0(i) + (pxRow ? pxRow.slice(0, i).reduce((a, b) => a + b, 0) : 0)
   const rowH = i => rowH0(i) + (pxRow ? pxRow[i] : 0)
