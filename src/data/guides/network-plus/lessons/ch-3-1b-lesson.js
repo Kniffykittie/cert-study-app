@@ -326,7 +326,7 @@ const LESSON_3_1B = {
         // b4
         {
           say: 'On a Cisco switch, there are two things to erase. The saved configuration, and a separate file called vlan dot dat, which holds the VLAN list. Miss the second one, and whoever gets the switch next can still read how your network was divided.',
-          cues: { two4: 'two', saved4: 'saved', separate4: 'separate', list4: 'list', miss4: 'miss', next4: 'next', divided4: 'divided' },
+          cues: { two4: 'two', saved4: 'saved', separate4: 'separate', dat4: 'vlan', list4: 'list', miss4: 'miss', next4: 'next', divided4: 'divided' },
         },
         // b5
         {

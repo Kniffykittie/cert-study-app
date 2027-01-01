@@ -217,13 +217,27 @@ export function OpenSlots({ P, o = 1, items = [], dots = 0, light = [] }) {
   )
 }
 // the backbone's last stretch inside the MDF, as two thin lines (the shared building stops it at the ceiling): 'face' enters CoreSW's side, 'top' its roof
-function LastCable({ G, at = 'top', o = 1 }) {
+export function LastCable({ G, at = 'top', o = 1 }) {
   if (!(o > 0.001)) return null
   const [mx, my] = G.bb[G.bb.length - 1], c = G.slots.core, d = 4
   const line = k => (at === 'face' ? [[mx + k * d, my + 6], [mx + k * d, c.y + k * d], [c.x + (c.x < 200 ? 36 : 42), c.y + k * d]] : [[mx + k * d, my + 6], [mx + k * d, c.y - 38 + k * d], [c.x - k * d, c.y - 38 + k * d], [c.x - k * d, c.y - 16]])
   return <g opacity={o} data-obj="backbone cable">{[1, -1].map(k => <path key={k} d={dOf(line(k))} fill="none" stroke={PRI} strokeWidth="1.8" strokeLinejoin="round" opacity="0.8" />)}</g>
 }
-const WhatIf = ({ o = 1, hi = 0 }) => <Pill x={40} y={46} text="what if" w={boldW('what if') * 0.97} anchor="start" tone="warn" o={o} hi={hi} />
+// the whole last stretch for the scenes with the Tuesday building: the cable into CoreSW's face, with the light pulses of the shared backbone carried on along it
+// (same speed and phase, so a dot that reaches the MDF's ceiling goes on to the switch); flow 0..1 = the pulses, 0 while the floor is cut off
+export function CoreCable({ G, t = 0, reduced, o = 1, flow = 1 }) {
+  if (!(o > 0.001)) return null
+  const [mx, my] = G.bb[G.bb.length - 1], c = G.slots.core, pts = [[mx, my], [mx, c.y], [c.x + (c.x < 200 ? 36 : 42), c.y]]
+  return (
+    <g opacity={o}>
+      <LastCable G={G} at="face" />
+      {flow > 0.001 && (reduced ? [0.5] : [0, 0.5].map(k => (Math.max(0, t) * 0.42 + k) % 1)).map((q, i) => { const e = pointAlong(pts, q); return <g key={i} opacity={clamp(flow) * clamp(q * 12) * clamp((1 - q) * 12)} data-obj="light pulse"><circle cx={e[0]} cy={e[1]} r="8" fill={PRI} opacity="0.25" /><circle cx={e[0]} cy={e[1]} r="4" fill={PRI} /></g> })}
+    </g>
+  )
+}
+// where the backbone is marked as cut (a red ✕ on the riser)
+export const cutAt = P => (P ? [212, 312] : [384, 252])
+export const WhatIf = ({ o = 1, hi = 0 }) => (o > 0.001 ? <g opacity={o}><Pill x={40} y={46} text="what if" p={0} w={boldW('what if') * 0.97} anchor="start" tone="warn" hi={hi} /><Txt x={52 + (boldW('what if') * 0.97) / 2} y={53} s={19} w={800}>what if</Txt></g> : null)
 
 // ====================================================================================================================
 // 1 · open: dark-morning
@@ -232,7 +246,7 @@ function DarkMorning({ A, P, t }) {
   const R = A.reduced, T = t ?? A.t, on = k => A.on(k)
   const G = hqGeo(P), B = buildingGeo(P)
   const dark = A.p('second1', 0.4), dead = fi(A, 'second1', 0.3)
-  const cross = P ? [212, 312] : [384, 252]
+  const cross = cutAt(P)
   // the clock: 9:58, 10:00, then it runs to 10:25
   const run = A.p('time2', 0.5, 0, lin), clockT = !on('ten1') ? '9:58' : `10:${String(Math.round(25 * run)).padStart(2, '0')}`
   // the card, the note, and where the note goes
@@ -283,7 +297,7 @@ function DarkMorning({ A, P, t }) {
         {/* the PC in room 214 */}
         <Dev type="pc" x={pc[0]} y={pc[1]} s={P ? 0.55 : 0.72} t={T} reduced={R} stroke={PRI} o={mix(mix(1, 0.4, dark), 1, A.p('gateway1', 0.3))} hi={pk(A, 'gateway1', 1.2)} />
         {upPhones.map(i => <g key={i} opacity={fi(A, 'quiet1', 0.3, i ? 0.1 : 0) * fo(A, 'broken4', 0.5) * 0.9} transform={`translate(${G.rooms[i].cx} ${P ? 226 : 200}) scale(${P ? 0.8 : 0.95})`} data-obj="desk phone"><Glyph kind="deskphone" c={PRI} /></g>)}
-        <LastCable G={G} at="face" o={1} />
+        <CoreCable G={G} t={T} reduced={R} flow={1 - dark} />
         {upPhones.map(i => <XBadge key={`x${i}`} x={G.rooms[i].cx} y={P ? 254 : 226} s={0.58} o={fi(A, 'quiet1', 0.25, 0.35) * fo(A, 'hardware2', 0.4)} tone="neutral" />)}
         {/* IDF2SW's lights */}
         <g data-obj="IDF2SW" opacity={dark}>
@@ -320,7 +334,7 @@ function DarkMorning({ A, P, t }) {
         <Cap P={P} x={l2[0]} y={l2[2]} text="phones: no service" anchor="start" w={800} o={fi(A, 'quiet1', 0.2)} />
       </g>
       <StickyNote P={P} box={nb} o={noteO} hi={Math.max(pk(A, 'typed3', 1.4), 0.9 * A.p('change4', 0.3, 0.3), pk(A, 'covered5', 1.2, 0.3))} q={fi(A, 'guess5', 0.2)} clip={A.p('hold5', 0.4, 0, backOut)} />
-      {chips.map(([text, k, b]) => <g key={text} opacity={fo(A, 'question3', 0.25)}><Card P={P} box={b} text={text} o={fi(A, k, 0.2)} dim={A.p('fine2', 0.3)} dimO={0.62} /><XBadge x={b[2] - 2} y={b[1] + 2} s={0.68} o={fi(A, 'fine2', 0.25)} tone="neutral" /></g>)}
+      {chips.map(([text, k, b]) => <g key={text} opacity={fo(A, 'question3', 0.25)}><Card P={P} box={b} text={text} o={fi(A, k, 0.2)} dim={A.p('dark2', 0.3)} dimO={0.62} /><OkDot x={b[2] - 2} y={b[1] + 2} r={13} o={fi(A, 'fine2', 0.25)} /></g>)}
       <Card P={P} box={P ? [110, 508, 348, 564] : [150, 452, 362, 508]} text="What changed?" o={fi(A, 'question3', 0.35) * fo(A, 'broken4', 0.3)} hi={Math.max(pk(A, 'question3', 1.4, 0.4), pk(A, 'back3', 1))} />
       {people.map(([x, y], i) => <Person key={i} x={x} y={y} s={1.1} o={fi(A, 'nobody3b', 0.2, i * 0.12) * fo(A, 'typed3', 0.3)} q={fi(A, 'nobody3b', 0.2, 0.3 + i * 0.15)} />)}
       <Person x={walker[0]} y={walker[1] - (walk > 0 && walk < 1 && !R ? Math.abs(3 * Math.sin(walk * 34)) : 0)} s={1.3} o={fi(A, 'typed3', 0.25, 0.3) * (1 - A.p('site3', 0.4, 1.1)) * fo(A, 'written3', 0.15)} />
@@ -722,7 +736,7 @@ function RetireSwitch({ A, P, t }) {
   const lit = ['passwords3', 'keys3', 'community3', 'vpn3', 'scrambled3']
   // b4
   const K1 = P ? [28, 110, 234, 230] : [120, 130, 300, 240], K2 = P ? [278, 110, 234, 230] : [480, 130, 300, 240]
-  const lose1 = i => clamp((A.since('saved4') - 0.9 - i * 0.12) / 0.5), lose2 = i => clamp((A.since('both5') - i * 0.12) / 0.5)
+  const lose1 = i => clamp((A.since('miss4') - i * 0.06) / 0.35), lose2 = i => clamp((A.since('both5') - i * 0.12) / 0.5)
   const tabs = [K1, K2].map((K, i) => { const o = fi(A, i ? 'separate4' : 'saved4', 0.2) * b4o, tx = on('blank5') ? 'Switch' : 'SW1', w = boldW(tx, fs) + 20; return <g key={i} opacity={o} data-obj="tab"><path d={`M ${K[0] + 12} ${K[1]} L ${K[0] + 12} ${K[1] - 20} Q ${K[0] + 12} ${K[1] - 26} ${K[0] + 18} ${K[1] - 26} L ${K[0] + 6 + w} ${K[1] - 26} Q ${K[0] + 12 + w} ${K[1] - 26} ${K[0] + 12 + w} ${K[1] - 20} L ${K[0] + 12 + w} ${K[1]}`} fill={on('blank5') ? tint(OK, 14) : SURF} stroke={PRI} strokeWidth="2" /><Txt x={K[0] + 12 + w / 2} y={K[1] - 6} s={fs} w={800}>{tx}</Txt></g> })
   const thief = P ? [400, 440] : [856, 316]
   // b5
@@ -797,9 +811,9 @@ function RetireSwitch({ A, P, t }) {
       <g opacity={b4o}>
         {[K1, K2].map((K, i) => <rect key={i} x={K[0]} y={K[1]} width={K[2]} height={K[3]} rx="9" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="8 7" opacity={fi(A, 'two4', 0.3, 0.2 + i * 0.15) * fo(A, i ? 'separate4' : 'saved4', 0.2)} />)}
         <ConfigCard P={P} x={K1[0]} y={K1[1]} w={K1[2]} h={K1[3]} name="startup-config" n={5} bars={[1, 1, 1, 1, 1]} lose={[0, 1, 2, 3, 4].map(lose1)} o={fi(A, 'saved4', 0.25)} />
-        <Txt x={K1[0] + K1[2] / 2} y={K1[1] + K1[3] / 2 + 22} s={22} w={900} o={fi(A, 'saved4', 0.25, 1.7)}>erased</Txt>
+        <Txt x={K1[0] + K1[2] / 2} y={K1[1] + K1[3] / 2 + 22} s={22} w={900} o={fi(A, 'miss4', 0.2, 0.4)}>erased</Txt>
         <ConfigCard P={P} x={K2[0]} y={K2[1]} w={K2[2]} h={K2[3]} name="vlan.dat" o={fi(A, 'separate4', 0.25)} n={1} bars={[0]} hi={Math.max(A.p('miss4', 0.3) * (1 - A.p('both5', 0.3)), 0)}>
-          {[0, 1, 2].map(i => { const f = lose2(i), y = K2[1] + 78 + 46 * i, x = K2[0] + (P ? 18 : 28); return f < 1 ? <g key={i} opacity={fi(A, 'list4', 0.2, i * 0.15) * (1 - f)} transform={f > 0 ? `translate(0 ${30 * f * f}) rotate(${6 * f * (i % 2 ? -1 : 1)} ${x} ${y})` : undefined}>{glowR(x - 5, y - 19, K2[2] - 46, 26, pk(A, 'divided4', 0.7, i * 0.12), 5, WARN, 1)}<Txt x={x} y={y} s={fs} w={800} anchor="start" mono>VLAN</Txt><Bar x={x + 56} y={y} w={24} /><Txt x={x + 91} y={y} s={fs} w={800}>·</Txt><Bar x={x + 102} y={y} w={[78, 60, 88][i]} /></g> : null })}
+          {[0, 1, 2].map(i => { const f = lose2(i), y = K2[1] + 78 + 46 * i, x = K2[0] + (P ? 18 : 28); return f < 1 ? <g key={i} opacity={fi(A, 'dat4', 0.2, i * 0.15) * (1 - f)} transform={f > 0 ? `translate(0 ${30 * f * f}) rotate(${6 * f * (i % 2 ? -1 : 1)} ${x} ${y})` : undefined}>{glowR(x - 5, y - 19, K2[2] - (P ? 26 : 46), 26, Math.max(pk(A, 'list4', 0.7, i * 0.12), pk(A, 'divided4', 0.7, i * 0.12)), 5, WARN, 1)}<Txt x={x} y={y} s={fs} w={800} anchor="start" mono>VLAN</Txt><Bar x={x + 56} y={y} w={24} /><Txt x={x + 91} y={y} s={fs} w={800}>·</Txt><Bar x={x + 102} y={y} w={[78, 60, 88][i]} /></g> : null })}
         </ConfigCard>
         <Txt x={K2[0] + K2[2] / 2} y={K2[1] + K2[3] / 2 + 22} s={22} w={900} o={fi(A, 'both5', 0.25, 0.7)}>erased</Txt>
         {tabs}
@@ -1231,8 +1245,8 @@ function HashTool({ box, P, o = 1, print = 0, hi = 0, run = 0 }) {
     <g opacity={o} data-obj="hash tool">
       {glowR(x0, y0, x1 - x0, y1 - y0, Math.max(hi, run * 0.8), 14)}
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="14" fill={SURF} stroke={PURPLE} strokeWidth="3" />
-      <Txt x={P ? x0 + 20 : cx} y={P ? (y0 + y1) / 2 + 8 : y0 + 40} s={22} w={900} anchor={P ? 'start' : 'middle'}>SHA-256</Txt>
-      {print > 0.001 && <g opacity={print} transform={`translate(${P ? x1 - 44 : cx} ${P ? (y0 + y1) / 2 : y0 + 104}) scale(${P ? 1.9 : 2.5})`}><Glyph kind="fingerprint" c={PRI} /></g>}
+      <Txt x={P ? x0 + 26 : cx} y={P ? (y0 + y1) / 2 + 8 : y0 + 40} s={22} w={900} anchor={P ? 'start' : 'middle'}>SHA-256</Txt>
+      {print > 0.001 && <g opacity={print} transform={`translate(${P ? x1 - 54 : cx} ${P ? (y0 + y1) / 2 : (y0 + 40 + y1) / 2}) scale(${P ? 2.2 : 3})`}><Glyph kind="fingerprint" c={PRI} /></g>}
     </g>
   )
 }
@@ -1243,11 +1257,11 @@ function Trash({ box, o = 1, hi = 0 }) {
 }
 function HashCheck({ A, P, t }) {
   const R = A.reduced, T = t ?? A.t, on = k => A.on(k), fs = fsOf(P)
-  const file = P ? [175, 104, 365, 270] : [90, 190, 260, 382], tool = P ? [150, 290, 390, 388] : [370, 206, 540, 366]
+  const file = P ? [165, 100, 375, 290] : [80, 160, 270, 400], tool = P ? [130, 316, 410, 430] : [370, 186, 550, 386]
   // b0
-  const core = P ? [270, 374] : [720, 286], two = fo(A, 'two0', 0.3), coreO = fi(A, 'core0', 0.3) * two
-  const slots = P ? [[28, 300, 262, 528], [278, 300, 512, 528]] : [[340, 160, 600, 412], [630, 160, 890, 412]]
-  const inS = i => (P ? [slots[i][0] + (i ? 24 : 62), slots[i][1] + 24, slots[i][0] + (i ? 138 : 176), slots[i][1] + 166] : [slots[i][0] + (i ? 30 : 70), slots[i][1] + 26, slots[i][0] + (i ? 150 : 190), slots[i][1] + 184])
+  const core = P ? [270, 420] : [720, 286], two = fo(A, 'two0', 0.3), coreO = fi(A, 'core0', 0.3) * two
+  const slots = P ? [[28, 322, 262, 586], [278, 322, 512, 586]] : [[340, 136, 600, 440], [630, 136, 890, 440]]
+  const inS = i => (P ? [slots[i][0] + (i ? 18 : 51), slots[i][1] + 24, slots[i][0] + (i ? 150 : 183), slots[i][1] + 196] : [slots[i][0] + (i ? 24 : 55), slots[i][1] + 26, slots[i][0] + (i ? 174 : 205), slots[i][1] + 226])
   const plain = A.p('same1', 0.35), slotsO = fo(A, 'tool1', 0.3)
   // b1: a small file, then a huge one
   const s = A.since('any1'), any = Number.isFinite(s) && s >= 0 && !R ? s : -1
@@ -1259,8 +1273,8 @@ function HashCheck({ A, P, t }) {
   const [fcx, fcy] = mid(file), [tcx, tcy] = mid(tool), bx = k => [fcx - ((file[2] - file[0]) / 2) * k, fcy - ((file[3] - file[1]) / 2) * k, fcx + ((file[2] - file[0]) / 2) * k, fcy + ((file[3] - file[1]) / 2) * k]
   const ghost = go >= 0 ? (() => { const e = easeInOut(clamp(go)), b = bx(size * mix(1, 0.55, e)), dx = (tcx - fcx) * e, dy = (tcy - fcy) * e; return [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy] })() : null
   // the codes of b1 and b2
-  const cx = P ? 155 : 635, k2 = P ? 0 : A.p('same2', 0.4, 0, easeInOut), y1 = P ? 462 : mix(280, 250, k2), y2 = P ? 520 : 324
-  const c12 = fo(A, 'vendor3', 0.3), clear = fo(A, 'bit2', 0.25), bit = P ? [381, 196] : [121, 416], one = !on('zero2')
+  const cx = P ? 155 : 635, k2 = P ? 0 : A.p('same2', 0.4, 0, easeInOut), y1 = P ? 506 : mix(280, 250, k2), y2 = P ? 572 : 324
+  const c12 = fo(A, 'vendor3', 0.3), clear = fo(A, 'bit2', 0.25), bit = P ? [390, 204] : [116, 438], one = !on('zero2')
   // b3: the published code
   const b3 = fi(A, 'vendor3', 0.35, 0.3), page = P ? [28, 84, 512, 184] : [440, 110, 900, 230], hx = P ? 176 : 598, vy = P ? 162 : 200, my = P ? 222 : 276
   const cmp = A.since('compare3'), grp = g => (Number.isFinite(cmp) ? bumpK(cmp - 0.45 * g, 0.75) : 0), lx = P ? 48 : 462
@@ -1275,9 +1289,9 @@ function HashCheck({ A, P, t }) {
     <g>
       {!P && <Tracker P={P} fill={[1]} teaching={1} o={1} />}
       <StepChip P={P} text={on('next4') ? 'step 5 · test' : 'step 4 · verify'} hi={pk(A, 'next4', 1)} />
-      <Pill x={P ? 232 : 236} y={47} text="integrity" w={boldW('integrity') * 0.97} anchor="start" o={fi(A, 'integrity3', 0.25) * fo(A, 'match4', 0.3)} hi={Math.max(pk(A, 'integrity3', 1.4), pk(A, 'damaged3', 1))} />
+      <OnPill x={(P ? 232 : 236) + 12 + boldW('integrity', fs) * 0.49} y={54} text="integrity" s={fs} w={800} pad={12} stroke={PRI} o={fi(A, 'integrity3', 0.25) * fo(A, 'match4', 0.3)} hi={Math.max(pk(A, 'integrity3', 1.4), pk(A, 'damaged3', 1))} />
       {/* the file goes to the core switch */}
-      {coreO > 0.001 && <line x1={P ? 270 : 272} y1={P ? 282 : 286} x2={P ? 270 : mix(272, 634, A.p('core0', 0.5))} y2={P ? mix(282, 336, A.p('core0', 0.5)) : 286} stroke={SEC} strokeWidth="3" strokeDasharray="8 7" strokeDashoffset={R ? 0 : -T * 24} opacity={coreO} />}
+      {coreO > 0.001 && <line x1={P ? 270 : 282} y1={P ? 302 : 286} x2={P ? 270 : mix(282, 634, A.p('core0', 0.5))} y2={P ? mix(302, 382, A.p('core0', 0.5)) : 286} stroke={SEC} strokeWidth="3" strokeDasharray="8 7" strokeDashoffset={R ? 0 : -T * 24} opacity={coreO} />}
       <Sw x={core[0]} y={core[1]} s={1.45} o={coreO} t={T} reduced={R} hi={pk(A, 'core0', 1.2, 0.2)} />
       <Cap P={P} x={core[0]} y={core[1] + 65} text="CoreSW" w={800} o={coreO} />
       {/* two things could be wrong */}
@@ -1289,7 +1303,7 @@ function HashCheck({ A, P, t }) {
             <rect x={b[0]} y={b[1]} width={b[2] - b[0]} height={b[3] - b[1]} rx="12" fill="none" stroke={SEC} strokeWidth="2.2" strokeDasharray="8 7" opacity={bad} />
             <FileCard P={P} box={f} o={fi(A, key, 0.3)} torn={i ? 0 : A.p('damaged0', 0.4, 0.15) * bad} bug={i ? A.p('changed0', 0.25, 0.1) * bad : 0} hi={pk(A, 'same1', 1.1)} />
             <Cap P={P} x={(b[0] + b[2]) / 2} y={b[3] - (P ? 20 : 24)} text={i ? 'changed' : 'damaged'} w={800} o={fi(A, key, 0.2) * bad} />
-            {i === 1 && <Person x={P ? 466 : 846} y={P ? 394 : 268} s={P ? 1.7 : 1.9} o={fi(A, 'purpose0', 0.25) * bad} />}
+            {i === 1 && <Person x={P ? 470 : 847} y={P ? 432 : 262} s={P ? 1.9 : 2.1} o={fi(A, 'purpose0', 0.25) * bad} />}
           </g>
         )
       })}
@@ -1297,21 +1311,27 @@ function HashCheck({ A, P, t }) {
       <g opacity={c12}>
         {ghost && <FileCard P={P} box={ghost} o={mix(1, 0.5, clamp(go))} arrow={size > 0.5 ? 1 : 0} />}
         <HashTool P={P} box={tool} o={fi(A, 'tool1', 0.35, 0.25)} print={fi(A, 'fingerprint1', 0.3)} hi={Math.max(pk(A, 'tool1', 1.2, 0.3), pk(A, 'fingerprint1', 1.1))} run={go >= 0.6 ? 1 : 0} />
-        {!P && <ArrowLine pts={[[552, 286], [610, 286]]} p={A.p('code1', 0.25)} o={fi(A, 'code1', 0.1)} />}
-        <Cap P={P} x={P ? 270 : 750} y={P ? 424 : mix(226, 206, k2)} text="example" w={700} fill={SEC} o={fi(A, 'code1', 0.2)} />
+        {!P && <ArrowLine pts={[[562, 286], [616, 286]]} p={A.p('code1', 0.25)} o={fi(A, 'code1', 0.1)} />}
+        <Cap P={P} x={P ? 270 : 750} y={P ? 466 : mix(226, 206, k2)} text="example" w={700} fill={SEC} o={fi(A, 'code1', 0.2)} />
         <Code x={cx} y={y1} text={HASH_A} p={A.p('code1', 0.7, 0.1, lin)} o={mix(1, 0.4, A.p('expect2', 0.3) * fo(A, 'comes2', 0.3))} hi={Math.max(pk(A, 'length1', 1), pk(A, 'same2', 0.8, 0.5), pk(A, 'last2', 0.9))} marks={A.p('completely2', 0.9, 0, lin)} than={HASH_B} />
         <g opacity={fi(A, 'length1', 0.2) * fo(A, 'same2', 0.25)}><path d={`M ${cx} ${y1 + 14} L ${cx} ${y1 + 22} L ${cx + 230} ${y1 + 22} L ${cx + 230} ${y1 + 14}`} fill="none" stroke={PRI} strokeWidth="2.4" /><Cap P={P} x={cx + 115} y={y1 + (P ? 46 : 56)} text="always 64 characters" w={800} /></g>
         <Code x={cx} y={y2} text={HASH_A} p={A.p('same2', 0.5, 1, lin)} o={clear} hi={pk(A, 'same2', 0.8, 1.4)} />
-        <Cap P={P} x={P ? 436 : 900} y={P ? 503 : 300} text="=" s={34} w={900} o={fi(A, 'same2', 0.2, 1.4) * clear} />
+        <Cap P={P} x={P ? 436 : 900} y={P ? 551 : 300} text="=" s={34} w={900} o={fi(A, 'same2', 0.2, 1.4) * clear} />
         {/* one bit */}
         <g opacity={fi(A, 'bit2', 0.25)}>
-          <rect x={bit[0] + 8 * fs * 0.602 - 1.5} y={bit[1] - fs + 1} width={fs * 0.6 + 4} height={fs + 6} rx="5" fill={WARN} opacity={0.5 * pk(A, 'zero2', 1)} />
-          <Txt x={bit[0]} y={bit[1]} s={P ? 19 : 20} w={800} anchor="start" mono>{one ? '0110 0101' : '0110 0100'}</Txt>
-          <rect x={bit[0] + 8 * fs * 0.602 - 1.5} y={bit[1] - fs + 1} width={fs * 0.6 + 4} height={fs + 6} rx="5" fill="none" stroke={WARN} strokeWidth="2.8" />
+          {/* the last digit stands 10 off the others, so its box touches nothing */}
+          {(() => { const c = fs * 0.602, lx1 = bit[0] + 8 * c + 10, bp = [lx1 - 5, bit[1] - fs, c + 10, fs + 7]; return (
+            <g>
+              <Txt x={bit[0]} y={bit[1]} s={fs} w={800} anchor="start" mono>0110 010</Txt>
+              <rect x={bp[0]} y={bp[1]} width={bp[2]} height={bp[3]} rx="5" fill={WARN} opacity={0.5 * pk(A, 'zero2', 1)} />
+              <Txt x={lx1} y={bit[1]} s={fs} w={800} anchor="start" mono>{one ? '1' : '0'}</Txt>
+              <rect x={bp[0]} y={bp[1]} width={bp[2]} height={bp[3]} rx="5" fill="none" stroke={WARN} strokeWidth="2.8" />
+            </g>
+          ) })()}
         </g>
         <Cap P={P} x={cx + 115} y={y2} text="a little?" s={22} w={800} o={fi(A, 'expect2', 0.2) * fo(A, 'comes2', 0.15)} />
         <Code x={cx} y={y2} text={HASH_B} p={A.p('comes2', 1, 0.2, lin)} hi={pk(A, 'last2', 0.9)} marks={A.p('completely2', 0.9, 0, lin)} than={HASH_A} />
-        <Cap P={P} x={P ? 436 : 896} y={P ? 508 : 305} text="≠" s={P ? 46 : 50} w={900} o={fi(A, 'different2', 0.2)} hi={pk(A, 'different2', 1)} />
+        <Cap P={P} x={P ? 436 : 896} y={P ? 556 : 305} text="≠" s={P ? 46 : 50} w={900} o={fi(A, 'different2', 0.2)} hi={pk(A, 'different2', 1)} />
       </g>
       <FileCard P={P} box={b3 > 0 && P ? [190, 308, 350, 428] : bx(size)} name="new image" nameO={size > 0.9 ? 1 : 0} o={(P && A.b === 3 ? Math.max(fo(A, 'vendor3', 0.3), b3) : mainO) * mix(1, A.b === 0 && P ? 1 : 1, 1) * fo(A, 'damaged3', 0.3)} hi={Math.max(pk(A, 'file0', 1.3), pk(A, 'bit2', 0.8), pk(A, 'yours3', 1.2))} />
       {/* the check */}
@@ -1381,7 +1401,7 @@ function UpdateRollout({ A, P, t }) {
   // b0: the bench
   const c0 = (on('plan1') ? mix(1, 0.4, A.p('plan1', 0.3)) : 1) * fo(A, 'request1', 0.25), bench = P ? [240, 167] : [220, 256], sw2 = P ? [270, 465] : [700, 333], win = P ? [130, 270, 410, 410] : [560, 120, 840, 280]
   const f0 = P ? [50, 120, 140, 216] : [175, 110, 265, 206], inK = A.p('spare0', 0.7, 0.45, easeInOut), fc = lerp(mid(f0), bench, inK), fk = mix(1, 0.4, inK)
-  const wrong = on('wrong0') && !on('plan1') ? 1 : 0, wo = on('building0') && !on('plan1') ? 0.55 + 0.45 * Math.sin((R ? 0.25 : A.since('building0')) * 5) : 0
+  const wrong = on('wrong0') && !on('plan1') ? 1 : 0, outK = fo(A, 'plan1', 0.3), down = on('building0') ? outK : 0 // the what-if ends with the beat
   // b1: the ticket
   const c12 = fi(A, 'request1', 0.3, 0.2) * fo(A, 'deploy3', 0.3), tk = P ? [28, 110, 512, 356] : [60, 110, 480, 340], py = P ? 62 : 54
   const c1 = fo(A, 'flash2', 0.3), cfg = P ? [100, 384, 240, 490] : [540, 140, 690, 260], srv = P ? [350, 440] : [790, 205], slide = A.p('backup1', 0.8, 0.35, easeInOut)
@@ -1421,16 +1441,20 @@ function UpdateRollout({ A, P, t }) {
         <g opacity={fi(A, 'afternoon0', 0.25)}><StoryGlyph kind="stopwatch" x={P ? 405 : 392} y={P ? 162 : 246} s={1.6} /><Cap P={P} x={P ? 405 : 392} y={P ? 226 : 320} text="1 afternoon" w={800} hi={pk(A, 'afternoon0', 1.1)} /></g>
         <g opacity={fi(A, 'coresw0', 0.35)}>
           <rect x={win[0] - 14} y={win[1] - 14} width={win[2] - win[0] + 28} height={win[3] - win[1] + 28} rx="6" fill={SURF} stroke={PRI} strokeWidth="2.6" />
-          {[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const w = (win[2] - win[0]) / 4, h = (win[3] - win[1]) / 2, x = win[0] + w * (i % 4) + 8, y = win[1] + h * Math.floor(i / 4) + 9; return <g key={i}><rect x={x} y={y} width={w - 16} height={h - 18} rx="3" fill={tint(BLUE, 26)} stroke={SEC} strokeWidth="2" />{wo > 0.001 && <rect x={x} y={y} width={w - 16} height={h - 18} rx="3" fill={WARN} opacity={0.75 * wo} />}<path d={`M ${x + w / 2 - 8} ${y} L ${x + w / 2 - 8} ${y + h - 18}`} stroke={SEC} strokeWidth="1.8" /></g> })}
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const w = (win[2] - win[0]) / 4, h = (win[3] - win[1]) / 2, x = win[0] + w * (i % 4) + 8, y = win[1] + h * Math.floor(i / 4) + 9; return <g key={i}><rect x={x} y={y} width={w - 16} height={h - 18} rx="3" fill={tint(BLUE, 26)} stroke={SEC} strokeWidth="2" /><rect x={x} y={y} width={w - 16} height={h - 18} rx="3" fill={BG} opacity={0.94 * outK * fi(A, 'building0', 0.15, 0.07 * i)} /><path d={`M ${x + w / 2 - 8} ${y} L ${x + w / 2 - 8} ${y + h - 18}`} stroke={SEC} strokeWidth="1.8" /></g> })}
           <path d={`M ${sw2[0]} ${win[3] + 16} L ${sw2[0]} ${sw2[1] - 32}`} stroke={SEC} strokeWidth="3.4" />
-          <Sw x={sw2[0]} y={sw2[1]} s={1.45} t={T} reduced={R} crash={wo > 0 ? 1 : 0} hi={pk(A, 'coresw0', 1.1)} />
+          <Sw x={sw2[0]} y={sw2[1]} s={1.45} t={T} reduced={R} crash={down > 0.5 ? 1 : 0} hi={pk(A, 'coresw0', 1.1)} />
+          <XBadge x={sw2[0] + 84} y={sw2[1] + 4} s={0.95} o={outK * fi(A, 'building0', 0.25)} />
           <Cap P={P} x={sw2[0]} y={sw2[1] + 65} text="CoreSW" w={800} />
         </g>
       </g>
       {/* b1–b2: the change request */}
-      <Ticket P={P} o={c12} box={tk} no="Upgrade CoreSW" keyW={P ? 124 : 120} pitch={py} hi={pk(A, 'request1', 1.2)} dim={0}
-        rows={[{ k: 'window', bars: 2, kP: tp(A, 'window1', 'window'), p: A.p('window1', 0.35), hi: pk(A, 'window1', 1.1) }, { k: 'backup', v: 'configuration', kP: tp(A, 'backup1', 'backup'), p: tp(A, 'backup1', 'configuration'), hi: pk(A, 'backup1', 1.1), ok: A.p('backup1', 0.2, 1.1) }, { k: 'way back', v: on('leave2') ? 'the old image' : '= rollback plan', kP: tp(A, 'way1', 'way back'), p: on('rollback1') ? 1 : 0, hi: Math.max(pk(A, 'way1', 1.2), pk(A, 'rollback1', 1), pk(A, 'leave2', 1.1), pk(A, 'old2b', 1)) }]}>
-        <g opacity={fi(A, 'window1', 0.25)} transform={`translate(${tk[2] - 40} ${tk[1] + (P ? 60 : 69)}) scale(0.8)`}><Glyph kind="calendar31" c={PRI} /></g>
+      <Ticket P={P} o={c12} box={tk} no={P ? 'Upgrade CoreSW' : ''} keyW={P ? 124 : 120} pitch={py} hi={pk(A, 'request1', 1.2)} dim={0}
+        rows={[{ k: 'window', bars: 2, kP: tp(A, 'window1', 'window'), p: A.p('window1', 0.35) }, { k: 'backup', v: 'configuration', kP: tp(A, 'backup1', 'backup'), p: tp(A, 'backup1', 'configuration'), hi: pk(A, 'backup1', 1.1), ok: A.p('backup1', 0.2, 1.1) }, { k: 'way back', v: on('leave2') ? 'the old image' : '= rollback plan', kP: tp(A, 'way1', 'way back'), p: on('rollback1') ? 1 : 0, hi: Math.max(pk(A, 'way1', 1.2), pk(A, 'rollback1', 1), pk(A, 'leave2', 1.1), pk(A, 'old2b', 1)) }]}>
+        {/* the title on one line in a tall header, as in the ticket scene; the first row's glow would sit on the dotted line, so the calendar glows instead */}
+        {!P && <Txt x={tk[0] + 18} y={tk[1] + 33} s={22} w={800} anchor="start" mono>Upgrade CoreSW</Txt>}
+        {pk(A, 'window1', 1.3) > 0.001 && <circle cx={tk[2] - 40} cy={tk[1] + (P ? 63 : 74)} r="19" fill={WARN} opacity={0.5 * pk(A, 'window1', 1.3)} />}
+        <g opacity={fi(A, 'window1', 0.25)} transform={`translate(${tk[2] - 40} ${tk[1] + (P ? 63 : 74)}) scale(0.8)`}><Glyph kind="calendar31" c={PRI} /></g>
       </Ticket>
       <g opacity={c1}>
         <Dev type="server" x={srv[0]} y={srv[1]} s={P ? 1.7 : 1.9} t={T} reduced={R} stroke={PRI} o={fi(A, 'backup1', 0.3)} />

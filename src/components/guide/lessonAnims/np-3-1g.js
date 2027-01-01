@@ -17,7 +17,7 @@ import { CmdCard } from '@/components/guide/lessonAnims/np-2-1a'
 import { WallJack } from '@/components/guide/lessonAnims/np-2-2'
 import { Glow, KeyGlyph, OkDot, PersonGlyph, Pill, TLine } from '@/components/guide/lessonAnims/np-2-3e'
 import { ShopGlyph } from '@/components/guide/lessonAnims/np-2-4'
-import { OpenSlots, openSlotBox } from '@/components/guide/lessonAnims/np-3-1d'
+import { CoreCable, OpenSlots, WhatIf, cutAt, openSlotBox } from '@/components/guide/lessonAnims/np-3-1d'
 import { BinderTracker, ConfigCard, DocIcon, DocSheet, GoldStar, HqNight, Ticket, hqGeo } from '@/components/guide/lessonAnims/np-3-1'
 
 const { Txt, XBadge, Burst, tint, clamp, mix, bump } = KIT
@@ -1126,11 +1126,13 @@ function TuesdayAgain({ A, P }) {
           slots={{ core: { o: 1, labelO: 1 } }} bb={{ o: 1, p: 1, lights: 1, pulse: 1, hi: glowOn(A, 'backbone0', 1.6) }} names={{ idf: 1 }}
           printer={{ room: 7, o: 1, solid, hi: Math.max(glowOn(A, 'printer0', 1.6), glowOn(A, 'notices1', 1.6)) }}>
           <Dev type="pc" x={pc[0]} y={pc[1]} s={P ? 0.55 : 0.72} t={t} reduced={R} stroke={PRI} o={mix(1, 0.4, dark)} />
+          <CoreCable G={H} t={t} reduced={R} flow={1 - dark} />
+          <XBadge x={cutAt(P)[0]} y={cutAt(P)[1]} s={0.95 + 0.25 * glowOn(A, 'minute2', 1.2)} o={dark} />
         </HqNight>
       </g>
       {dark > 0.001 && <rect x={f2[0]} y={f2[1]} width={f2[2]} height={f2[3]} fill="none" stroke={WARN} strokeWidth="3" strokeDasharray="10 7" opacity={dark} />}
       {glowOn(A, 'notices1', 1.8) > 0.001 && <rect x={f2[0]} y={f2[1]} width={f2[2]} height={f2[3]} fill="none" stroke={OK} strokeWidth="4" opacity={glowOn(A, 'notices1', 1.8)} />}
-      <Pill x={40} y={46} text="what if" anchor="start" tone="warn" o={wi} hi={glowOn(A, 'missed2', 1.4)} />
+      <WhatIf o={wi} hi={glowOn(A, 'missed2', 1.4)} />
       {/* the lower lane */}
       {glowOn(A, 'technician0', 1.4) > 0.001 && <circle cx={man[0]} cy={man[1]} r="34" fill={WARN} opacity={0.32 * glowOn(A, 'technician0', 1.4)} />}
       <PersonGlyph x={man[0] - (P ? 0 : 34) * step} y={man[1]} s={P ? 1.7 : 2.4} o={pp(A, 'technician0', 0.3) * (1 - step)} />
