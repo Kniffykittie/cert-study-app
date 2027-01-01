@@ -99,7 +99,7 @@ const LESSONS = {
     '2.4': [{ ...LESSON_NP_2_4, audio: AUDIO_NP_2_4 }, { ...LESSON_NP_2_4B, audio: AUDIO_NP_2_4B }],
     // two parts, still being built (not recorded yet: add `audio:` to each part after recording; remove `draft` when each
     // video ships)
-    '3.1': [{ ...LESSON_NP_3_1, audio: AUDIO_NP_3_1, draft: true }, { ...LESSON_NP_3_1B, audio: AUDIO_NP_3_1B, draft: true }],
+    '3.1': [{ ...LESSON_NP_3_1, audio: AUDIO_NP_3_1 }, { ...LESSON_NP_3_1B, audio: AUDIO_NP_3_1B }],
   },
 }
 
